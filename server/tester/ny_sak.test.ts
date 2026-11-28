@@ -13,7 +13,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { opprettelse } from '../../kjerne/kommandoer/opprettelse.ts';
-import { forhaandsvis, laastTekst } from '../../kjerne/kommandoer/skriving.ts';
+import { forhaandsvis, forhaandsvistBrev } from '../../kjerne/kommandoer/skriving.ts';
 import type { Journalrad, Sakskode, Vedlegg } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { catendaId } from '../autorisasjon.ts';
@@ -45,13 +45,14 @@ const KRAV = { ...PAABEROPELSE, innhold: INNHOLD };
 let neste: Sakskode = { kode: 'koe', loepenummer: 0 };
 
 /** Den låste teksten kjernen gir for påberopelsen i en sak som ennå ikke finnes (LV-U2). */
-function brevtekst(
+function brevfeltene(
   sakId: string,
   aktoer: string,
   tittel = TITTEL,
   krav: Record<string, unknown> = KRAV,
-  vedlegg: ReadonlyMap<string, Vedlegg> = new Map()
-): unknown {
+  vedlegg: ReadonlyMap<string, Vedlegg> = new Map(),
+  kontraktsforkortelse: string | null = KONTRAKTSFORKORTELSE
+) {
   const ny = opprettelse({ type: 'opprett_sak', sakstittel: tittel }, 'TE');
   if (!ny.godtatt) throw new Error('Opprettelsen ble avvist.');
   const opprettet: Journalrad = {
@@ -75,7 +76,7 @@ function brevtekst(
       part: 'TE',
       teamId: null,
       sakskode: neste,
-      kontraktsforkortelse: KONTRAKTSFORKORTELSE,
+      kontraktsforkortelse,
       kontraktsfrister: [],
       tidspunkt: () => new Date(),
       nyId: randomUUID,
@@ -86,7 +87,7 @@ function brevtekst(
   );
   if (!vist.godtatt)
     throw new Error(`Forhåndsvisningen avviste: ${JSON.stringify(vist.avvisning)}`);
-  return laastTekst(vist.hendelser[0]);
+  return forhaandsvistBrev(vist.hendelser[0]);
 }
 
 describe.skipIf(!TESTBASE_URL)('saken og den første påberopelsen i én handling (#1487)', () => {
@@ -110,7 +111,7 @@ describe.skipIf(!TESTBASE_URL)('saken og den første påberopelsen i én handlin
     ny_sak_id: sakId,
     tittel: TITTEL,
     paaberopelse: KRAV,
-    brevtekst: brevtekst(sakId, o.te.id),
+    ...brevfeltene(sakId, o.te.id),
     ...endring,
   });
 
@@ -220,9 +221,10 @@ describe.skipIf(!TESTBASE_URL)('saken og den første påberopelsen i én handlin
 
     const annenSak = randomUUID();
     for (const endret of [
-      { ...k, tittel: 'Annen tittel', brevtekst: brevtekst(k.ny_sak_id, o.te.id, 'Annen tittel') },
+      { ...k, tittel: 'Annen tittel', ...brevfeltene(k.ny_sak_id, o.te.id, 'Annen tittel') },
       // Samme brevtekst, så bare saks-ID-en skiller kommandoene.
       { ...k, ny_sak_id: annenSak },
+      { ...k, merking: 'K999-KOE-1-01' },
     ]) {
       const avvist = await send(endret);
       expect(avvist.status, JSON.stringify(avvist.kropp)).toBe(422);
@@ -356,7 +358,7 @@ describe.skipIf(!TESTBASE_URL)('saken og den første påberopelsen i én handlin
       const oppslag = new Map(vedlegg.map((v) => [v.vedlegg_id, v]));
       return kropp(sakId, {
         paaberopelse: krav,
-        brevtekst: brevtekst(sakId, o.te.id, TITTEL, krav, oppslag),
+        ...brevfeltene(sakId, o.te.id, TITTEL, krav, oppslag),
         ...(varsel ? { varsel } : {}),
       });
     }
@@ -592,7 +594,7 @@ describe.skipIf(!TESTBASE_URL)('et prosjekt uten kontraktsforkortelse (S2 A i #1
         ny_sak_id: sakId,
         tittel: TITTEL,
         paaberopelse: KRAV,
-        brevtekst: brevtekst(sakId, o.te.id),
+        ...brevfeltene(sakId, o.te.id, TITTEL, KRAV, new Map(), o.kontraktsforkortelse),
       },
     });
     expect(svar.status, JSON.stringify(svar.kropp)).toBe(409);

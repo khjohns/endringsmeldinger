@@ -11,7 +11,7 @@ import type { Svarutkast } from '../../kjerne/kommandoer/kommando.ts';
 import { kravposterI } from '../../kjerne/spor/vederlag/format.ts';
 import {
   forhaandsvis,
-  laastTekst,
+  forhaandsvistBrev,
   utledJournal,
   vurder,
 } from '../../kjerne/kommandoer/skriving.ts';
@@ -96,14 +96,8 @@ function utledning(krav: object[]): Utledning {
     };
     // Avsenderen godkjenner teksten kjernen viser (LV-U2).
     const vist = forhaandsvis(structuredClone(k), kontekst, journal, KJERNE);
-    const tekst = vist.godtatt ? laastTekst(vist.hendelser[0]) : null;
-    const utfall = vurder(
-      tekst ? { ...k, brevtekst: tekst } : k,
-      kontekst,
-      journal,
-      KJERNE,
-      new Map()
-    );
+    const brev = vist.godtatt ? forhaandsvistBrev(vist.hendelser[0]) : null;
+    const utfall = vurder({ ...k, ...brev }, kontekst, journal, KJERNE, new Map());
     if (!utfall.godtatt)
       throw new Error(`Forutsetning: kravet ble avvist: ${JSON.stringify(utfall)}`);
     utfall.hendelser.forEach((h) => journal.push({ ...h, versjon: journal.length + 1 }));

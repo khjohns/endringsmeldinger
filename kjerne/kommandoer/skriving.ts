@@ -17,10 +17,12 @@ import { iSporet } from '../frosset/byggeklosser.ts';
 import { avvisning } from './avvisning.ts';
 import { akseptfristeneIBrevet } from './nyttelast.ts';
 import {
+  BREVFELTENE,
   erRegistrering,
   formfeil,
   vedleggI,
   type Kommando,
+  type ForhaandsvistBrev,
   type Varselposten,
   type Endringsordren,
   type Registrering,
@@ -569,8 +571,8 @@ function dokument(
 
 /**
  * Kommandoen vurdert og skrevet som rader, uten å lagre dem: alle radene handlingen gir,
- * laget med samme kontekst etter hverandre. Den låste teksten kommandoen bærer, må være den
- * serveren lager (LV-U2, A1 i paragrafmatrisen).
+ * laget med samme kontekst etter hverandre. Brevet kommandoen bærer, må stemme med det
+ * kjernen lager (MM-U58, LV-U2).
  */
 export function vurder(
   kommando: unknown,
@@ -608,9 +610,8 @@ function hele(utfall: Utfall, kontekst: Kontekst, journal: Journalrad[]): Utfall
 
 /**
  * Det klienten viser avsenderen før brevet sendes: raden kommandoen ville gitt,
- * med brevteksten, uten kontrollen av teksten kommandoen bærer og uten kravet til
- * begrunnelse og beskrivelse, som ikke endrer den låste teksten. Klienten sender
- * den låste teksten herfra med kommandoen (A1). Forhåndsvisningen trenger vedleggene
+ * med det kjernen fryser i brevet. Kontrollen av det forhåndsviste brevet (MM-U58)
+ * og kravene til begrunnelse og beskrivelse gjelder ved sending. Forhåndsvisningen trenger vedleggene
  * kommandoen viser til: et registrert brev godtas med dem, og et brev fra appen har
  * filnavnene i teksten (A4), som fristkravet med varselet (OV-U5).
  */
@@ -634,6 +635,19 @@ export const laastTekstIAvsnittene = (avsnitt: readonly Avsnitt[] | null): strin
 /** Den låste teksten i en rad (`laastTekstIAvsnittene`). `null` for et registrert brev. */
 export const laastTekst = (rad: Journalrad): string[] | null =>
   laastTekstIAvsnittene(brevtekstI(rad));
+
+/** Feltene kommandoen bærer fra brevets forhåndsviste rad (MM-U58). */
+export function forhaandsvistBrev(rad: Journalrad): ForhaandsvistBrev | null {
+  const brevtekst = laastTekst(rad);
+  if (brevtekst === null) return null;
+  const { brevtittel, merking, deres_ref: deresRef } = rad.data;
+  return {
+    brevtittel: typeof brevtittel === 'string' ? brevtittel : null,
+    merking: typeof merking === 'string' ? merking : null,
+    deres_ref: Array.isArray(deresRef) ? deresRef : [],
+    brevtekst,
+  };
+}
 
 /** Avvisningen av formen, eller `null`. */
 function formen(kommando: unknown): Utfall | null {
@@ -707,7 +721,6 @@ function skriv(
   foer: LestSak,
   vedKravet: readonly string[] = []
 ): Utfall {
-  const kommando: unknown = k;
   // Saken kan være delt med de andre radene i handlingen (`Skrivesteg.saken`).
   const lestSak = saken(journal);
   const lest = [...lestSak.lest];
@@ -837,6 +850,9 @@ function skriv(
     // Sakstittelen og filnavnene er lagret, ikke i kommandoen, så de nevnes for seg (#1138).
     // Bare noen brev nevner saken (KA-U22); filnavnene står i hvert brev som binder dem (A4).
     const teksten = brevtekst.map((a) => a.laast).join('\n');
+    const kommando = Object.fromEntries(
+      Object.entries(k).filter(([felt]) => !BREVFELTENE.includes(felt))
+    );
     const sak = lest.find((h) => h.art === 'sak');
     const tegn =
       (sak?.art === 'sak' && teksten.includes(`«${sak.tittel}»`)
@@ -864,12 +880,11 @@ function skriv(
     if (kontekst.kontraktsforkortelse) {
       data.merking = brevmerking(kontekst.kontraktsforkortelse, kontekst.sakskode, brevnummer);
       // LV-U23, LV-U27, A-3 A i #1497: Deres ref. fryses med hodet, slik journalen står nå.
-      // Versjonssjekken før sending sørger for at det er den avsenderen godkjente (LV-U2, LV-U51).
       if (deresRef.length) data.deres_ref = deresRef;
     }
   }
   if (sendes) {
-    const avvik = tekstavvik(k.brevtekst, brevtekst);
+    const avvik = tekstavvik(k, forhaandsvistBrev(rad));
     if (avvik) return { godtatt: false, feil: 'REGELBRUDD', avvisning: avvik };
   }
   // Kjernen må forstå det den selv skriver (MM-U2, 7.1.2 i designnotatet). Hver rad leses
@@ -903,32 +918,36 @@ function nesteBrevnummer(lest: ReturnType<typeof lesJournal>): number {
   );
 }
 
-/**
- * A1 i paragrafmatrisen (LV-U2, B-13 om regelversjon): teksten avsenderen
- * godkjente, er den som fryses. Kommandoen bærer de låste avsnittene klienten
- * viste, og de må være like dem serveren lager, i samme rekkefølge. Mangler
- * teksten, avvises kommandoen; kontrollen er ikke fail-open.
- */
-function tekstavvik(vist: string[] | undefined, laget: Avsnitt[] | null): Avvisning | null {
+const likeTekstlister = (vist: string[] | undefined, laget: string[]): boolean =>
+  vist !== undefined && vist.length === laget.length && laget.every((t, i) => t === vist[i]);
+
+/** MM-U58: sammenlikner det avsenderen har sett med det kjernen fryser. */
+function tekstavvik(
+  vist: Partial<ForhaandsvistBrev>,
+  laget: ForhaandsvistBrev | null
+): Avvisning | null {
   if (laget === null)
-    return vist === undefined
-      ? null
-      : avvis(
+    return BREVFELTENE.some((felt) => felt in vist)
+      ? avvis(
           'ANNEN_BREVTEKST',
-          'Dette brevet får ingen tekst herfra, så kommandoen kan ikke ha en.'
-        );
-  if (vist === undefined)
+          'Et brev lagt til som korrespondanse har ingen brevtekst fra løsningen.'
+        )
+      : null;
+  if (vist.brevtekst === undefined)
     return avvis(
       'BREVTEKST_MANGLER',
-      'Kommandoen må ha den låste teksten avsenderen har sett og godkjent.'
+      'Brevteksten du har sett, mangler. Åpne brevet på nytt før du sender.'
     );
-  const laast = laget.map((a) => a.laast);
-  return laast.length === vist.length && laast.every((t, i) => t === vist[i])
-    ? null
-    : avvis(
-        'ANNEN_BREVTEKST',
-        'Teksten avsenderen har sett, er ikke den serveren lager. Last inn saken på nytt, og last inn appen på nytt om den er oppdatert.'
-      );
+  const avvik = (del: string) =>
+    avvis(
+      'ANNEN_BREVTEKST',
+      `${del} har endret seg siden forhåndsvisningen. Last inn saken på nytt og kontroller brevet.`
+    );
+  if (vist.brevtittel !== laget.brevtittel) return avvik('Brevets tittel');
+  if (vist.merking !== laget.merking) return avvik('Vår ref. (merkingen)');
+  if (!likeTekstlister(vist.deres_ref, laget.deres_ref)) return avvik('Deres ref.');
+  if (!likeTekstlister(vist.brevtekst, laget.brevtekst)) return avvik('Brevteksten');
+  return null;
 }
 
 /** U-3 i BF-50: om rettingen gjelder et varsel eller et krav, for tittelen. */

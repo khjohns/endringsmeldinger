@@ -16,7 +16,7 @@ import { forkast, reservasjon, sql, type Utlaan } from '../datalag.ts';
 import { opprettelse } from '../../kjerne/kommandoer/opprettelse.ts';
 import {
   forhaandsvis,
-  laastTekst,
+  forhaandsvistBrev,
   type Vedleggsoppslag,
 } from '../../kjerne/kommandoer/skriving.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
@@ -79,6 +79,8 @@ export interface Oppsett {
   utenfor: Testbruker;
   /** Catendas team-API, slik serverne får det i miljøet (`TESTMILJO_TEAMMEDLEMMER`). */
   teammedlemmer: Record<string, string[]>;
+  /** Forkortelsen brevene i prosjektet merkes med, eller `null` uten kontraktsparter (S2 A i #1497). */
+  kontraktsforkortelse: string | null;
 }
 
 export interface Datalag {
@@ -208,6 +210,7 @@ export async function lagOppsett(
         [p.bhTeam]: [bh.subjekt],
         [annet.teTeam]: [utenfor.subjekt],
       },
+      kontraktsforkortelse: utenKontraktsforkortelse ? null : KONTRAKTSFORKORTELSE,
     };
   } catch (feil) {
     await base.slett();
@@ -430,7 +433,7 @@ export async function medLaastTekst(
       part: 'TE',
       teamId: null,
       sakskode: await sakskodeFor(o, sakId),
-      kontraktsforkortelse: KONTRAKTSFORKORTELSE,
+      kontraktsforkortelse: o.kontraktsforkortelse,
       kontraktsfrister: [],
       tidspunkt: () => new Date(),
       nyId: randomUUID,
@@ -442,7 +445,7 @@ export async function medLaastTekst(
   if (!vist.godtatt)
     throw new Error(`Forhåndsvisningen avviste kommandoen: ${JSON.stringify(vist.avvisning)}`);
   // Brevet er den siste raden handlingen gir (VS-U53).
-  return { ...kommando, brevtekst: laastTekst(vist.hendelser.at(-1)!) };
+  return { ...kommando, ...forhaandsvistBrev(vist.hendelser.at(-1)!) };
 }
 
 /** Sender TEs kommando med den låste teksten til saken over HTTP, som brevskjemaet gjør. */

@@ -16,7 +16,7 @@ import { brevmerking } from '../frosset/brevtittel.ts';
 import {
   forhaandsvis,
   frysBrev,
-  laastTekst,
+  forhaandsvistBrev,
   vurder,
   Skrivefeil,
   utledJournal,
@@ -202,9 +202,9 @@ export class Kjoering {
         vedlegg
       );
       // Brevet er den siste raden handlingen gir (VS-U53).
-      const tekst = vist.godtatt ? laastTekst(vist.hendelser.at(-1)!) : null;
+      const brev = vist.godtatt ? forhaandsvistBrev(vist.hendelser.at(-1)!) : null;
+      if (brev && h.brevtekst !== false) Object.assign(k, brev);
       if (Array.isArray(h.brevtekst)) k.brevtekst = h.brevtekst as string[];
-      else if (tekst && h.brevtekst !== false) k.brevtekst = tekst;
       const utfall = vurder(structuredClone(k), this.kontekst(h), journal, this.kjerne, vedlegg);
       return { kommando: k, utfall };
     } catch (feil) {

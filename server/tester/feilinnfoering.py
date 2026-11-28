@@ -246,7 +246,7 @@ FEILINNFOERINGER = [
      "        if (utfall.varsel) {", "        if (false) {",
      "flytter vedlegget inn i saken med samme ID"),
     ("S65", "summen for den nye saken utelater varselet (#418, VS-U38)", "server/saker.ts",
-     "      brevtekst,\n      varsel,\n    }),", "      brevtekst,\n    }),",
+     "      ...brev,\n      varsel,\n    }),", "      ...brev,\n    }),",
      "flytter vedlegget inn i saken med samme ID"),
     ("S64", "slettingen av et vedlegg uten sak sletter ingenting (#1037)",
      "database/migrasjoner/20261102130000_vedlegg_foer_saken.sql",

@@ -18,7 +18,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { lesSaken } from '../lager.ts';
 import { gjengirTro } from '../../kjerne/frosset/brevtekst.ts';
-import { forhaandsvis, laastTekst } from '../../kjerne/kommandoer/skriving.ts';
+import { forhaandsvis, forhaandsvistBrev } from '../../kjerne/kommandoer/skriving.ts';
 import type { Avsnitt } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { gjengiOppdrag, OPPDRAGSFORMAT } from '../levering.ts';
@@ -105,8 +105,8 @@ describe.skipIf(!TESTBASE_URL)(
           journal,
           KJERNE
         );
-        const tekst = vist.godtatt ? laastTekst(vist.hendelser[0]) : null;
-        if (tekst) kropp = { ...(kropp as object), kommando: { ...k, brevtekst: tekst } };
+        const brev = vist.godtatt ? forhaandsvistBrev(vist.hendelser[0]) : null;
+        if (brev) kropp = { ...(kropp as object), kommando: { ...k, ...brev } };
       }
       return { kommando_id: randomUUID(), ...(kropp as object) };
     };

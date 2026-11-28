@@ -45,7 +45,7 @@ import {
   type Skriveutfall,
 } from './kommandoer.ts';
 import { filnavn, KontraktsforkortelseMangler, lagOppdrag } from './levering.ts';
-import { feilINySak, vedleggIder } from '../src/lib/kontroll/nysak.ts';
+import { brevfeltINySak, feilINySak, vedleggIder } from '../src/lib/kontroll/nysak.ts';
 import {
   finnesIkke,
   medSide,
@@ -372,22 +372,21 @@ async function opprettMedPaaberopelse(
     ny_sak_id: sakId,
     tittel,
     paaberopelse,
-    brevtekst,
     varsel,
   } = kropp as {
     kommando_id: string;
     ny_sak_id: string;
     tittel: string;
     paaberopelse: Record<string, unknown> & { innhold: Record<string, unknown> };
-    brevtekst?: unknown;
     varsel?: Record<string, unknown>;
   };
   const vedleggider = vedleggIder(paaberopelse);
+  const brev = brevfeltINySak(kropp);
   const krav = {
     ...paaberopelse,
     // LV-U43: tittelen er sakstittelen og navnet på forholdet; kravet har ingen egen.
     innhold: paaberopelse.innhold,
-    ...(brevtekst === undefined ? {} : { brevtekst }),
+    ...brev,
   };
   const kommando = {
     id,
@@ -396,7 +395,7 @@ async function opprettMedPaaberopelse(
       ny_sak_id: sakId,
       tittel,
       paaberopelse,
-      brevtekst,
+      ...brev,
       varsel,
     }),
   };

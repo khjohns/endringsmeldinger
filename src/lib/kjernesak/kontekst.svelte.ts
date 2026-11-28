@@ -6,7 +6,15 @@
 
 import { getContext, setContext } from 'svelte';
 import { ApiError } from '#lib/api/client.ts';
-import { brevFor, laastTekstI, utledetMed, type Brev, type GjeldendeFristdato } from './brevtekst';
+import { BREVFELTENE, type ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
+import {
+  brevFor,
+  brevfeltene,
+  harTekst,
+  utledetMed,
+  type Brev,
+  type GjeldendeFristdato,
+} from './brevtekst';
 import type { Registrertfrist } from '#kjerne/spor/frist/format.ts';
 import { datoenEtterForlengelsene } from '#kjerne/spor/frist/visning.ts';
 import { somJournal } from './journal';
@@ -132,7 +140,7 @@ export interface Kjernesakvalg {
 }
 
 /**
- * En konflikt, eller en tekst serveren ville laget annerledes (`ANNEN_BREVTEKST`), for
+ * En konflikt, eller et brev serveren ville laget annerledes (`ANNEN_BREVTEKST`), for
  * eksempel fordi en annen sak har fått nummeret (LV-U46). Saken lastes da på nytt, og
  * serverens melding står.
  */
@@ -140,7 +148,7 @@ const maaLastesPaaNytt = (e: unknown) =>
   (e instanceof ApiError && e.status === 409) || tekstenKanVaereUtdatert(e);
 
 /**
- * Teksten eller nummeret kan være utdatert (LV-U46). Kjernen avviser teksten (regelen
+ * Brevet eller nummeret kan være utdatert (MM-U58, LV-U46). Kjernen avviser brevet (regelen
  * `ANNEN_BREVTEKST` i `rule`), også når appen er en annen versjon, eller serveren avviser
  * nummeret (`LOEPENUMMER_TATT`). Om nummeret er endret, avgjøres av teksten bygget på nytt.
  */
@@ -354,17 +362,16 @@ export function lagKjernesak(valg: Kjernesakvalg) {
   }
 
   /**
-   * Sender kommandoen med den låste teksten. `true` når serveren lagret den; `utdatert`
-   * sier om saken ikke kunne lastes på nytt etterpå. Med `sett` sendes teksten
-   * avsenderen har kontrollert, og serveren avviser den hvis saken nå gir en annen
-   * (LV-U2). Uten `sett` sendes ingenting kjernen avviser (#695). Er det samme
+   * Sender kommandoen med brevet. `true` når serveren lagret den; `utdatert`
+   * sier om saken ikke kunne lastes på nytt etterpå. Med `sett` sendes brevet
+   * avsenderen har kontrollert (MM-U58, LV-U2). Uten `sett` sendes ingenting kjernen avviser (#695). Er det samme
    * kommandoen mot samme versjon som en ventende, er det samme brukerhandling, og den
    * sendes med samme ID. `vedlegg` er vedleggene et registrert brev viser til, som
    * kjernen trenger for å godta det uten tekst (MM-U17 (opphevet av MM-U50)).
    */
   async function sendMedBrev(
     kommando: Record<string, unknown>,
-    sett?: string[],
+    sett?: ForhaandsvistBrev,
     vedlegg?: Vedleggsoppslag
   ): Promise<boolean> {
     if (sender) {
@@ -376,7 +383,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
       feil = 'Saken er ikke lastet. Last den på nytt og prøv igjen.';
       return false;
     }
-    let tekst = sett ?? null;
+    let brevet = sett;
     if (!sett) {
       if (!part) {
         feil = 'Du har ingen kontraktsside i saken og kan ikke sende brev i den.';
@@ -387,11 +394,11 @@ export function lagKjernesak(valg: Kjernesakvalg) {
         feil = brevhindring(vurdert);
         return false;
       }
-      tekst = laastTekstI(vurdert);
+      if (harTekst(vurdert)) brevet = brevfeltene(vurdert);
     }
     // Kommandoen kan komme fra tilstanden i et skjema; det som sendes, er verdiene, ikke proxyene.
     const ren = $state.snapshot(kommando) as Record<string, unknown>;
-    const innhold = tekst ? { ...ren, brevtekst: tekst } : ren;
+    const innhold = { ...ren, ...brevet };
     const igjen =
       ventende?.versjon === sak.versjon &&
       JSON.stringify(ventende.kommando) === JSON.stringify(innhold);
@@ -555,11 +562,13 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     get usikkertUtfall() {
       return ventende !== null;
     },
-    /** Den ventende kommandoen er `kommando`, med eller uten brevteksten som ble sendt. */
+    /** Den ventende kommandoen er `kommando`, uten feltene fra brevet som ble sendt. */
     venterPaa(kommando: Record<string, unknown>) {
-      const utenTekst = (k: Record<string, unknown>) =>
-        JSON.stringify({ ...k, brevtekst: undefined });
-      return !!ventende && utenTekst(ventende.kommando) === utenTekst($state.snapshot(kommando));
+      const utenBrev = (k: Record<string, unknown>) =>
+        JSON.stringify(
+          Object.fromEntries(Object.entries(k).filter(([felt]) => !BREVFELTENE.includes(felt)))
+        );
+      return !!ventende && utenBrev(ventende.kommando) === utenBrev($state.snapshot(kommando));
     },
     get sendeavvisning() {
       return sendeavvisning;

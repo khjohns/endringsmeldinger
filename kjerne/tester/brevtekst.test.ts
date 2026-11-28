@@ -22,7 +22,7 @@ import { brevmerking } from '../frosset/brevtittel.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { kroner, medHardeMellomrom } from '../frosset/tekst.ts';
 import { kalenderdag, lesJournal } from '../format/leser.ts';
-import { forhaandsvis, laastTekst, vurder } from '../kommandoer/skriving.ts';
+import { forhaandsvis, forhaandsvistBrev, vurder } from '../kommandoer/skriving.ts';
 import { P1 } from './klient.ts';
 import type { Avsnitt, Dokument, Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
@@ -651,58 +651,88 @@ describe('den låste delen og utdypningen hver for seg (B-13 om begrunnelsesteks
   });
 });
 
-describe('teksten avsenderen godkjenner, er den som fryses (LV-U2, A1)', () => {
-  it('kontrollsak: kommandoen med teksten fra forhåndsvisningen godtas', () => {
-    expect(sak().avvist('TE', PAABEROPELSE)).toBeNull();
+describe('brevet avsenderen godkjenner, er det som fryses (MM-U58, LV-U2)', () => {
+  const oppsett = (kontraktsforkortelse: string | null = 'K201') => {
+    const s = sak();
+    const kontekst = {
+      sakId: SAK,
+      aktoerId: 'te',
+      part: 'TE' as const,
+      teamId: null,
+      sakskode: KOE_17,
+      kontraktsforkortelse,
+      kontraktsfrister: [],
+      tidspunkt: () => new Date('2026-10-02T10:00:00Z'),
+      nyId: randomUUID,
+    };
+    const vist = forhaandsvis(PAABEROPELSE, kontekst, s.journal, KJERNE);
+    if (!vist.godtatt) expect.fail('Forutsetning: påberopelsen kan forhåndsvises');
+    const brev = forhaandsvistBrev(vist.hendelser[0]);
+    if (!brev) expect.fail('Forutsetning: påberopelsen har brevtekst');
+    const kommando = { ...PAABEROPELSE, ...brev };
+    const send = (k: Data = kommando, sending = kontekst) =>
+      vurder(k, sending, s.journal, KJERNE, new Map());
+    return { brev, kommando, kontekst, send };
+  };
+
+  it('godtar kommandoen når tittelen, merkingen, Deres ref. og avsnittene er like', () => {
+    const { brev, send } = oppsett();
+    const utfall = send();
+    expect(utfall.godtatt).toBe(true);
+    if (utfall.godtatt) expect(forhaandsvistBrev(utfall.hendelser[0])).toEqual(brev);
   });
 
-  it('en kommando uten teksten avvises, også når alt annet stemmer (ikke fail-open)', () => {
-    const s = sak();
-    const u = vurder(
-      PAABEROPELSE,
-      {
-        sakId: SAK,
-        aktoerId: 'te',
-        part: 'TE',
-        teamId: null,
-        sakskode: { kode: 'koe' as const, loepenummer: 17 },
-        kontraktsforkortelse: 'K201',
-        kontraktsfrister: [],
-        tidspunkt: () => new Date(),
-        nyId: randomUUID,
-      },
-      s.journal,
-      KJERNE,
-      new Map()
-    );
-    expect(u.godtatt ? null : u.avvisning.regel).toBe('BREVTEKST_MANGLER');
+  it('avviser en kommando uten teksten', () => {
+    const { kommando, send } = oppsett();
+    expect(send(utenFelt(kommando, 'brevtekst'))).toMatchObject({
+      godtatt: false,
+      feil: 'REGELBRUDD',
+      avvisning: { regel: 'BREVTEKST_MANGLER' },
+    });
   });
 
-  it('en annen tekst enn den serveren lager, avvises', () => {
-    const s = sak();
-    const vist = forhaandsvis(
-      PAABEROPELSE,
-      {
-        sakId: SAK,
-        aktoerId: 'te',
-        part: 'TE',
-        teamId: null,
-        sakskode: { kode: 'koe' as const, loepenummer: 17 },
-        kontraktsforkortelse: 'K201',
-        kontraktsfrister: [],
-        tidspunkt: () => new Date(),
-        nyId: randomUUID,
-      },
-      s.journal,
-      KJERNE
-    );
-    const t = vist.godtatt ? laastTekst(vist.hendelser[0])! : [];
-    expect(t, 'forutsetning: forhåndsvisningen har teksten').toHaveLength(1);
-    expect(s.avvist('TE', { ...PAABEROPELSE, brevtekst: [t[0].replace('32.1', '32.2')] })).toBe(
-      'ANNEN_BREVTEKST'
-    );
-    expect(s.avvist('TE', { ...PAABEROPELSE, brevtekst: [...t, t[0]] })).toBe('ANNEN_BREVTEKST');
-    expect(s.avvist('TE', { ...PAABEROPELSE, brevtekst: t })).toBeNull();
+  it.each([
+    ['tittel', { brevtittel: 'En annen tittel 😀' }, 'Brevets tittel'],
+    ['merkingen', { merking: 'K999-KOE-017-01' }, 'merkingen'],
+    ['Deres ref.', { deres_ref: ['K201-KOE-017-02'] }, 'Deres ref.'],
+    ['avsnittene', { brevtekst: ['En annen tekst.'] }, 'Brevteksten'],
+  ])('avviser avvik i %s og nevner delen', (_del, endring, melding) => {
+    const { kommando, send } = oppsett();
+    expect(send({ ...kommando, ...endring })).toMatchObject({
+      godtatt: false,
+      feil: 'REGELBRUDD',
+      avvisning: { regel: 'ANNEN_BREVTEKST', melding: expect.stringContaining(melding) },
+    });
+  });
+
+  it('avviser et ekstra avsnitt selv om de øvrige avsnittene er like', () => {
+    const { kommando, send } = oppsett();
+    expect(
+      send({ ...kommando, brevtekst: [...kommando.brevtekst, kommando.brevtekst[0]] })
+    ).toMatchObject({
+      godtatt: false,
+      avvisning: { regel: 'ANNEN_BREVTEKST', melding: expect.stringContaining('Brevteksten') },
+    });
+  });
+
+  it('avviser sendingen når kontraktsforkortelsen er endret etter forhåndsvisningen', () => {
+    const { kommando, kontekst, send } = oppsett();
+    const endret = { ...kontekst, kontraktsforkortelse: 'K305' };
+    const utfall = send(kommando, endret);
+    expect(utfall).toMatchObject({
+      godtatt: false,
+      feil: 'REGELBRUDD',
+      avvisning: { melding: expect.stringContaining('merkingen') },
+    });
+    expect(send({ ...kommando, merking: 'K305-KOE-017-01' }, endret).godtatt).toBe(true);
+  });
+
+  it('vurderer en påberopelse uten kontraktsforkortelse og lar merkingen stå tom', () => {
+    const { brev, send } = oppsett(null);
+    expect(brev.merking).toBeNull();
+    const utfall = send();
+    expect(utfall.godtatt).toBe(true);
+    if (utfall.godtatt) expect(utfall.hendelser[0].data).not.toHaveProperty('merking');
   });
 
   it('en registrering bærer ingen tekst (MM-U17, MM-U50)', () => {
@@ -717,7 +747,8 @@ describe('teksten avsenderen godkjenner, er den som fryses (LV-U2, A1)', () => {
     };
     expect(s.avvist('TE', { ...varsel, brevtekst: ['x'] })).toBe('UGYLDIG_FORM');
     const rad = s.send('TE', varsel);
-    expect(rad.data.brevtekst).toBeUndefined();
+    for (const felt of ['brevtittel', 'merking', 'deres_ref', 'brevtekst'])
+      expect(rad.data).not.toHaveProperty(felt);
     expect(utenAvsnitt(rad)).toEqual([]);
   });
 });
@@ -1070,10 +1101,10 @@ describe('tegn PDF-en av brevet ikke kan vise, avvises når brevet skrives (#801
       ]);
     const kontroll = forhaandsvis(FRISTKRAV, kontekst, s.journal, KJERNE, lager('varsel.pdf'));
     expect(kontroll.godtatt, 'kontrollsak').toBe(true);
-    const vist = kontroll.godtatt ? laastTekst(kontroll.hendelser.at(-1)!)! : [];
+    const vist = kontroll.godtatt ? forhaandsvistBrev(kontroll.hendelser.at(-1)!) : null;
     const melding =
       'Filnavnet til vedlegget «varsel 😀.pdf» har tegnet «😀» (U+1F600), som PDF-en av brevet ikke kan vise.';
-    for (const kommando of [FRISTKRAV, { ...FRISTKRAV, brevtekst: vist }]) {
+    for (const kommando of [FRISTKRAV, { ...FRISTKRAV, ...vist }]) {
       const u = vurder(kommando, kontekst, s.journal, KJERNE, lager('varsel 😀.pdf'));
       expect(u.godtatt ? null : u.avvisning).toEqual({ regel: 'UGYLDIG_FORM', melding });
     }

@@ -914,17 +914,25 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F113',
     feilklasse: 'serveren godtar en annen tekst enn den den lager (A1, LV-U2)',
     fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [['laast.length === vist.length && laast.every((t, i) => t === vist[i])', 'true']],
-    mal: ['en annen tekst enn den serveren lager'],
+    endringer: [
+      [
+        "  if (!likeTekstlister(vist.brevtekst, laget.brevtekst)) return avvik('Brevteksten');\n",
+        '',
+      ],
+    ],
+    mal: ['avviser avvik i avsnittene og nevner delen'],
   },
   {
     id: 'F114',
     feilklasse: 'kontrollen av teksten er fail-open: en kommando uten tekst godtas (A1)',
     fil: `${K}/kommandoer/skriving.ts`,
     endringer: [
-      ['  if (vist === undefined)\n', '  if (vist === undefined) return null;\n  if (false)\n'],
+      [
+        '  if (vist.brevtekst === undefined)\n',
+        '  if (vist.brevtekst === undefined) return null;\n  if (false)\n',
+      ],
     ],
-    mal: ['en kommando uten teksten avvises'],
+    mal: ['avviser en kommando uten teksten'],
   },
   {
     id: 'F117',
@@ -9022,6 +9030,15 @@ const MUTASJONER: Mutasjon[] = [
     mal: [
       'når kravet selv er varselet, avvises et nytt svar bare på varselet som tier om den stående innsigelsen etter punkt 34.1.2',
     ],
+  },
+  {
+    id: 'F2295a',
+    feilklasse: 'merkingen fra forhåndsvisningen sammenliknes ikke ved sending (MM-U58)',
+    fil: `${K}/kommandoer/skriving.ts`,
+    endringer: [
+      ["  if (vist.merking !== laget.merking) return avvik('Vår ref. (merkingen)');\n", ''],
+    ],
+    mal: ['avviser sendingen når kontraktsforkortelsen er endret etter forhåndsvisningen'],
   },
 ];
 

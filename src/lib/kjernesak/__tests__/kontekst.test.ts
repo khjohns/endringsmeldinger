@@ -17,7 +17,7 @@ import {
   tekstenKanVaereUtdatert,
   PROGRAMFEIL,
 } from '#lib/kjernesak/kontekst.svelte.ts';
-import { forhaandsvis, laastTekst, utledJournal } from '#kjerne/kommandoer/skriving.ts';
+import { forhaandsvis, forhaandsvistBrev, utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { handlinger } from '#kjerne/kommandoer/handlinger.ts';
 import { visning, type Visning } from '#kjerne/utledning/visning.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
@@ -163,15 +163,15 @@ describe('sakskonteksten for en TS-sak', () => {
       send,
     });
     await sak.last();
-    const forventet = laastTekst(skrevet(grunnlagskrav, [opprettet]));
-    expect(forventet?.length).toBeGreaterThan(0);
+    const forventet = forhaandsvistBrev(skrevet(grunnlagskrav, [opprettet]));
+    expect(forventet?.brevtekst.length).toBeGreaterThan(0);
 
     expect(await sak.send(grunnlagskrav)).toBe(true);
     expect(send).toHaveBeenCalledWith(
       SAK,
       1,
       expect.stringMatching(UUID),
-      { ...grunnlagskrav, brevtekst: forventet },
+      { ...grunnlagskrav, ...forventet },
       'p-1'
     );
   });

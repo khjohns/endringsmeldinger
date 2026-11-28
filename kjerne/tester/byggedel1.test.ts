@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { KRAVINNHOLD, UTREGNINGSSKJEMA } from '../format/format.ts';
 import { lesJournal } from '../format/leser.ts';
 import { feilI, objekt } from '../format/skjema.ts';
-import { forhaandsvis, laastTekst, vurder } from '../kommandoer/skriving.ts';
+import { forhaandsvis, forhaandsvistBrev, vurder } from '../kommandoer/skriving.ts';
 import { mellomlager } from './klient.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import type { Journalrad } from '../typer.ts';
@@ -96,14 +96,8 @@ describe('tekst basen ikke kan lagre, avvises av kjernen (#373)', () => {
   const utfall = async (k: Data) => {
     const journal = await minnebane().journal();
     const vist = forhaandsvis(structuredClone(k), kontekst, journal, KJERNE);
-    const tekst = vist.godtatt ? laastTekst(vist.hendelser[0]) : null;
-    return vurder(
-      tekst ? { ...k, brevtekst: tekst } : k,
-      kontekst,
-      journal,
-      KJERNE,
-      mellomlager(k)
-    );
+    const brev = vist.godtatt ? forhaandsvistBrev(vist.hendelser[0]) : null;
+    return vurder({ ...k, ...brev }, kontekst, journal, KJERNE, mellomlager(k));
   };
 
   it.each([
