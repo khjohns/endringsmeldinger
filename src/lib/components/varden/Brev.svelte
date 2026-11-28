@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import type { Avsnitt, Part } from '#kjerne/typer.ts';
+  import type { Avsnitt, Avsnittsdel, Part } from '#kjerne/typer.ts';
   import {
     cellene,
     erLagslinje,
@@ -47,7 +47,10 @@
     dato: string;
     tittel: string;
     /** Avsnittene kjernen lager. Et punkt med overskrift har den først i `laast` (#1824). */
-    avsnitt: Pick<Avsnitt, 'gjelder' | 'laast' | 'punkt' | 'overskrift' | 'utdypning'>[];
+    avsnitt: Pick<
+      Avsnitt,
+      'gjelder' | 'laast' | 'punkt' | 'overskrift' | 'utdypning' | 'oppbygning'
+    >[];
     /** Tidspunktet brevet ble sendt. Bare et sendt brev har stempelet. */
     sendt?: string;
     /** Brevet i brevkontrollen før sending. */
@@ -72,9 +75,32 @@
   const mottaker = $derived<Part>(avsender === 'TE' ? 'BH' : 'TE');
   const hentOrganisasjoner = organisasjonene();
   const organisasjoner = $derived(hentOrganisasjoner());
-  // Avsnittet som navngir kravposten, først i et punkt for en kravpost (KA-U53).
-  const kravposten = (a: (typeof avsnitt)[number]) => punkteneMedBegrunnelse([a])[0]?.kravpost;
+  function avsnittsdelene(a: (typeof avsnitt)[number]): Avsnittsdel[] {
+    if (a.oppbygning?.art === 'avsnitt') return a.oppbygning.deler ?? [];
+    const kravpost = punkteneMedBegrunnelse([a])[0]?.kravpost;
+    return underOverskriften(a).map((tekst, i) => {
+      if (erLagslinje(tekst)) {
+        const [etikett] = tekst.split(', ');
+        return { art: 'lagslinje', etikett, fortsettelse: tekst.slice(etikett.length) };
+      }
+      if (i === 0 && tekst === kravpost && a.punkt !== undefined)
+        return { art: 'kravpost', betegnelse: a.punkt, fortsettelse: tekst.slice(a.punkt.length) };
+      return { art: 'tekst', tekst };
+    });
+  }
 </script>
+
+{#snippet delene(deler: Avsnittsdel[])}
+  {#each deler as del, k (k)}
+    {#if del.art === 'lagslinje'}
+      <p class="lagslinje"><b>{del.etikett}</b>{del.fortsettelse ?? ''}</p>
+    {:else if del.art === 'kravpost'}
+      <p class="postlinje"><b>{del.betegnelse}</b>{del.fortsettelse ?? ''}</p>
+    {:else}
+      <p>{del.tekst}</p>
+    {/if}
+  {/each}
+{/snippet}
 
 <article
   class="brev"
@@ -127,9 +153,8 @@
     {#each avsnitt as a, i (i)}
       {#if a.punkt !== undefined}
         {#if a.overskrift}<h3>{a.overskrift}</h3>{/if}
-        {#if a.punkt === OVERSIKTEN}
-          {#each underOverskriften(a) as del, k (k)}
-            {@const [kolonner, ...rader] = cellene(del)}
+        {#if a.oppbygning?.art === 'tabell' || (a.oppbygning === undefined && a.punkt === OVERSIKTEN)}
+          {#each a.oppbygning?.art === 'tabell' ? [a.oppbygning.rader] : underOverskriften(a).map(cellene) as [kolonner, ...rader], k (k)}
             <!-- Tabellen kan rulles på smal skjerm, så rammen kan få fokus med tastaturet (WCAG 2.1.1). -->
             <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
             <div class="tabell" role="region" aria-label={a.overskrift} tabindex="0">
@@ -152,19 +177,10 @@
             </div>
           {/each}
         {:else}
-          {#each underOverskriften(a) as del, k (k)}
-            {#if erLagslinje(del)}
-              {@const [etikett, ...vilkaar] = del.split(', ')}
-              <p class="lagslinje">
-                <b>{etikett}</b>{vilkaar.length ? `, ${vilkaar.join(', ')}` : ''}
-              </p>
-            {:else if k === 0 && del === kravposten(a)}
-              <p class="postlinje"><b>{a.punkt}</b>{del.slice(a.punkt!.length)}</p>
-            {:else}
-              <p>{del}</p>
-            {/if}
-          {/each}
+          {@render delene(avsnittsdelene(a))}
         {/if}
+      {:else if a.oppbygning?.art === 'avsnitt'}
+        {@render delene(a.oppbygning.deler ?? [])}
       {:else}
         <p>{a.laast}</p>
       {/if}

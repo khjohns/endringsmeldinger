@@ -15,6 +15,7 @@ import {
   BREVTEKST,
   HJEMMEL,
   DOKUMENT,
+  FORMAT_MED_BREVOPPBYGNING,
   KRAV,
   OPPLYSNING,
   SAK_OPPRETTET,
@@ -34,6 +35,7 @@ import {
 } from '../frosset/brevtittel.ts';
 import {
   FORBEHOLDET,
+  laastMedOppbygning,
   OVERSIKTEN,
   postradene,
   tabellenIAvsnittet,
@@ -69,6 +71,7 @@ import type {
   Korrespondansetype,
   Sendemaate,
   IkkeFyltUt,
+  Tittelopplysninger,
 } from '../typer.ts';
 
 /**
@@ -392,7 +395,24 @@ const PART_FOR_UTSAGN: Record<Utsagnsart, Part | null> = {
  */
 export function brevtekstI(rad: Journalrad): Avsnitt[] | null {
   const t = rad.data.brevtekst;
-  return t !== undefined && !feilI(t, BREVTEKST).length ? (t as Avsnitt[]) : null;
+  if (t === undefined || feilI(t, BREVTEKST).length) return null;
+  const avsnitt = t as Avsnitt[];
+  return avsnitt.every((a) => avvikIOppbygningen(a, rad.format) === null) ? avsnitt : null;
+}
+
+function avvikIOppbygningen(a: Avsnitt, format: Journalrad['format']): string | null {
+  if (a.oppbygning === undefined) return null;
+  if ((format ?? 0) < FORMAT_MED_BREVOPPBYGNING)
+    return 'brevtekstens oppbygning krever format 2 (B-10)';
+  if (a.oppbygning.art === 'tabell') {
+    if (a.punkt !== OVERSIKTEN) return 'tabellen i brevteksten står utenfor oversiktspunktet';
+    const [kolonner, ...rader] = a.oppbygning.rader;
+    if (rader.some((rad) => rad.length !== kolonner.length))
+      return 'radene i tabellen har ulikt antall kolonner';
+  }
+  if (laastMedOppbygning(a) !== a.laast)
+    return 'oppbygningen i brevteksten gjengir ikke den låste teksten (MM-U57, LV-U2)';
+  return null;
 }
 
 function lesDokument(h: Journalrad): Dokument {
@@ -405,6 +425,8 @@ function lesDokument(h: Journalrad): Dokument {
     dokumentasjon?: Vedlegg[];
     brevtekst?: Avsnitt[];
     brevtittel?: string;
+    tittelopplysninger?: Tittelopplysninger;
+    traadtittel?: string;
     brevnummer?: number;
     merking?: string;
     deres_ref?: string[];
@@ -417,6 +439,12 @@ function lesDokument(h: Journalrad): Dokument {
     avsender?: Part;
     ikke_fylt_ut?: IkkeFyltUt;
   };
+  if (data.tittelopplysninger !== undefined || data.traadtittel !== undefined) {
+    if ((h.format ?? 0) < FORMAT_MED_BREVOPPBYGNING)
+      throw new Uforstaatt('tittelopplysningene krever format 2 (B-10)');
+    if (!data.brevtekst || (data.tittelopplysninger !== undefined && !data.brevtittel))
+      throw new Uforstaatt('tittelopplysningene står uten den frosne teksten eller tittelen');
+  }
   if (data.ikke_i_saken) return ikkeISaken(h, data);
   // OV-U13: opplysningen om § 31.3 gis bare i brevet selv, som hører til registrert
   // korrespondanse med et svar på forholdet. Kontrollen står foran kontrollen av et tomt
@@ -502,6 +530,7 @@ function lesDokument(h: Journalrad): Dokument {
     svar: (data.svar ?? []).map((v, i) => lesSvar(v, id, `$.svar[${i}]`)),
     brevtekst: data.brevtekst ?? null,
     brevtittel: data.brevtittel ?? null,
+    ...(data.traadtittel === undefined ? {} : { traadtittel: data.traadtittel }),
     brevnummer: data.brevnummer ?? null,
     merking: data.merking ?? null,
     deresRef: data.deres_ref ?? [],
@@ -633,7 +662,7 @@ function lesDokument(h: Journalrad): Dokument {
   if (innlegg && data.brevtekst && data.brevtittel === undefined)
     throw new Uforstaatt('innlegget har ingen tittel');
   if (data.brevtittel !== undefined) {
-    const avvik = avvikITittelen(data.brevtittel, dokument);
+    const avvik = avvikITittelen(data.brevtittel, dokument, data.tittelopplysninger);
     if (avvik) throw new Uforstaatt(avvik);
   }
   if (data.merking !== undefined) {
@@ -643,7 +672,8 @@ function lesDokument(h: Journalrad): Dokument {
       erRegistrert(dokument.opplysninger)
     );
     if (avvik) throw new Uforstaatt(avvik);
-    if (data.brevtittel !== undefined && ulikSakIMerkingenOgTittelen(data.merking, data.brevtittel))
+    const sakenITittelen = data.tittelopplysninger?.sak ?? data.brevtittel;
+    if (sakenITittelen !== undefined && ulikSakIMerkingenOgTittelen(data.merking, sakenITittelen))
       throw new Uforstaatt('merkingen og brevtittelen nevner ulike saker (LV-U27, LV-U48)');
   }
   // LV-U27, LV-U23: Deres ref. står i hodet på et brev fra løsningen, som har merkingen.
@@ -705,14 +735,18 @@ function lesDokument(h: Journalrad): Dokument {
       if (
         a.overskrift !== undefined &&
         (a.punkt === undefined ||
-          (a.laast !== a.overskrift && !a.laast.startsWith(`${a.overskrift}\n\n`)))
+          (a.oppbygning === undefined &&
+            a.laast !== a.overskrift &&
+            !a.laast.startsWith(`${a.overskrift}\n\n`)))
       )
         throw new Uforstaatt('overskriften i et avsnitt i brevteksten står ikke først i punktet');
+      const avvik = avvikIOppbygningen(a, h.format);
+      if (avvik) throw new Uforstaatt(avvik);
       // Svaret 16.11 i #1997 (`Avsnitt.poster`).
-      const radene =
-        a.punkt === OVERSIKTEN && dokument.svar.some((s) => s.id === a.gjelder)
-          ? postradene(tabellenIAvsnittet(a))
-          : null;
+      const oversikten = a.punkt === OVERSIKTEN && svarene.has(a.gjelder);
+      if (a.oppbygning !== undefined && (a.oppbygning.art === 'tabell') !== oversikten)
+        throw new Uforstaatt('tabellen må stå i oversiktspunktet i svaret');
+      const radene = oversikten ? postradene(tabellenIAvsnittet(a)) : null;
       if (
         (radene === null) !== (a.poster === undefined) ||
         (a.poster &&

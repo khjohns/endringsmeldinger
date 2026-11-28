@@ -28,6 +28,7 @@ import { gjengirTro } from '../../kjerne/frosset/brevtekst.ts';
 import type { Avsnitt } from '../../kjerne/typer.ts';
 import { brevprofil, lesBrevPdf } from '../brevpdf.ts';
 import {
+  brevdokument,
   KontraktsforkortelseMangler,
   lagOppdrag,
   merkingI,
@@ -1631,6 +1632,34 @@ describe('oppdraget, brevteksten og brevprofilen (#926, #1177)', () => {
     expect(innhold.oppdragsformat).toBe(10);
     expect((innhold.brev as { brevprofil: unknown }).brevprofil, 'LV-U26, #1177').toEqual(
       brevprofil('BH')
+    );
+  });
+
+  it('PDF-en setter cellene fra den frosne tabellen, og et brev der teksten har andre skilletegn enn radene, gjengis ikke (MM-U57, LV-U2, OV-U73)', async () => {
+    const rader = [
+      ['Kravpost', 'Godkjent beløp'],
+      ['P1', '10 kr'],
+      ['Til sammen', '10 kr'],
+    ];
+    const oversikt = { gjelder: 'svar', punkt: 'oversikt', overskrift: 'Oversikt' };
+    const laast = `Oversikt\n\n${rader.map((r) => r.join('\t')).join('\n')}`;
+    const gammel = rad({ merking: 'K201-KOE-005-03', brevtekst: [{ ...oversikt, laast }] });
+    const brevtekst: Avsnitt[] = [{ ...oversikt, laast, oppbygning: { art: 'tabell', rader } }];
+    const ny = { ...gammel, format: 2, data: { ...gammel.data, brevtekst } };
+    const pdf = (brev: Journalrad) => {
+      const oppdrag = lagOppdrag(brev, maal, 'sendt' as never, KJERNE, () => 'o1');
+      return brevdokument(oppdrag.innhold, oppdrag.dokumentnoekkel);
+    };
+    const kontroll = await pdf(gammel);
+    const lest = await pdf(ny);
+    expect(lesBrevPdf(kontroll.innhold)).toContain('Godkjent beløp');
+    expect(lest.innhold).toEqual(kontroll.innhold);
+    expect(gjengirTro(lesBrevPdf(lest.innhold), brevtekst)).toBe(true);
+    const annenTekst = [
+      { ...brevtekst[0], laast: 'Oversikt\nKravpost Godkjent beløp\nP1 10 kr\nTil sammen 10 kr' },
+    ];
+    expect(() => pdf({ ...ny, data: { ...ny.data, brevtekst: annenTekst } })).toThrow(
+      UgjengivbartBrev
     );
   });
 

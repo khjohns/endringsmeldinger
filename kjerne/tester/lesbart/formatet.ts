@@ -26,6 +26,7 @@ export const FORMATET: Lesbar[] = [
     ],
   ],
   ['format/format.ts', 'kontekst', 'FORMAT LESERFORMAT', ['versjon.ts']],
+  ['format/format.ts', 'rad', 'FORMAT_MED_BREVOPPBYGNING', ['format/leser.ts']],
   // Arbeidsvalget i #479: metodene byggherren kan oppgi etter § 34.2.2.
   [
     'spor/vederlag/format.ts',

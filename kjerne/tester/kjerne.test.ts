@@ -347,7 +347,7 @@ describe('formatet (7.1.2, 4.4)', () => {
     ['et krav på 0 dager', kravet('K-f1', (k) => ((k.frister as Data[])[0]!.dager = 0))],
     // B-17: en rad uten format er ikke skrevet av TS-kjernen.
     ['en rad uten format', (r, k) => (radMed(r, k, 'D6').format = null)],
-    ['en rad i et nyere format', (r, k) => (radMed(r, k, 'D6').format = 2)],
+    ['en rad i et nyere format', (r, k) => (radMed(r, k, 'D6').format = KJERNE.leserformat + 1)],
     ['en rad med referstoid', (r, k) => (radMed(r, k, 'D6').refererer_til_event_id = randomUUID())],
     [
       'en ukjent hendelsestype',

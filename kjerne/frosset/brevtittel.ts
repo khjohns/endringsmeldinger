@@ -11,6 +11,7 @@ import {
   type Spor,
   type Svar,
   type SvarbarVarselhjemmel,
+  type Tittelopplysninger,
   type Vederlagsvarselhjemmel,
 } from '../typer.ts';
 import { liste } from './brevdeler.ts';
@@ -80,14 +81,14 @@ const SAKEN_I_TITTELEN = new RegExp(I_SAK);
  * Merkingen og tittelen i samme brev nevner hver sin sak (LV-U27, LV-U48). En sak har én kode, så
  * de må være like når begge står i brevet (MM-U2, #1588). Usann når en av dem ikke nevner saken.
  */
-export function ulikSakIMerkingenOgTittelen(merking: string, tittel: string): boolean {
+export function ulikSakIMerkingenOgTittelen(merking: string, tittel: string | Sakskode): boolean {
   const saken = (tekst: string, uttrykk: RegExp) => {
     const m = uttrykk.exec(tekst);
     return m ? `${m[1]}-${Number(m[2])}` : null;
   };
   const [i, j] = [
     saken(merking.slice(0, merking.lastIndexOf('-')), MERKINGEN),
-    saken(tittel, SAKEN_I_TITTELEN),
+    typeof tittel === 'string' ? saken(tittel, SAKEN_I_TITTELEN) : sakensKode(tittel),
   ];
   return i !== null && j !== null && i !== j;
 }
@@ -242,8 +243,20 @@ function tittelen(
  */
 export function avvikITittelen(
   tittel: string,
-  d: Pick<Dokument, 'krav' | 'svar' | 'utsagn'>
+  d: Pick<Dokument, 'krav' | 'svar' | 'utsagn'>,
+  opplysninger?: Tittelopplysninger
 ): string | null {
+  if (opplysninger !== undefined) {
+    if (
+      !d.krav.length &&
+      !d.svar.length &&
+      !d.utsagn.some((x) => x.art in UTSAGNSTITTEL || x.art === 'retting' || x.art === 'innlegg')
+    )
+      return 'brevet har en tittel, men løsningen gir ikke slike brev en (MM-U50)';
+    return opplysninger.paaberopt_forhold === paaberoptForhold(d)?.kode
+      ? null
+      : 'brevtittelen nevner ikke forholdet kravet påberoper (GR-U31)';
+  }
   // MM-U47, designdelen: innlegget har tittelen parten skriver.
   if (erInnlegg(d)) return null;
   // U-3 i BF-50: rettingen står alene i brevet (`leser.ts`) og har en tittel uansett hva den retter.

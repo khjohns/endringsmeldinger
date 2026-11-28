@@ -424,6 +424,23 @@ export interface Avsnitt {
   utdypning?: string;
   /** Nøkkelen til posten for hver rad i oversiktstabellen (OV-U73, svaret 16.11 i #1997). */
   poster?: string[];
+  /** Inndelingen av den låste teksten (MM-U57). */
+  oppbygning?: Avsnittsoppbygning;
+}
+
+export type Avsnittsdel =
+  | { art: 'tekst'; tekst: string }
+  | { art: 'lagslinje'; etikett: string; fortsettelse?: string }
+  | { art: 'kravpost'; betegnelse: string; fortsettelse?: string };
+
+export type Avsnittsoppbygning =
+  | { art: 'avsnitt'; deler?: Avsnittsdel[] }
+  | { art: 'tabell'; rader: string[][] };
+
+/** Saken og forholdet den frosne brevtittelen nevner (MM-U57). */
+export interface Tittelopplysninger {
+  sak: Sakskode;
+  paaberopt_forhold?: string;
 }
 
 /**
@@ -453,6 +470,8 @@ export interface Dokument {
   brevtekst: Avsnitt[] | null;
   /** Tittelen på et brev løsningen sendte, frosset med teksten (LV-U2, LV-U25, MM-U9, MM-U50, #1536). `null` ellers. */
   brevtittel: string | null;
+  /** Brevets frosne betegnelse i tråden (MM-U57). */
+  traadtittel?: string;
   /**
    * Brevets nummer i saken (LV-U44, N3 i #1497), satt av kjernen for et brev fra løsningen.
    * Korrespondanse lagt til har ikke noe nummer før LV-U45 bygges (G-15 i BF-49). Ikke unikt i saken.

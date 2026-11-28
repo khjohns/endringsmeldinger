@@ -19,7 +19,7 @@ const sendemaaten = (s: Sendemaate) => {
  * Brevtråden, felles for sidene for forholdet, vederlaget og fristen (#1898, U-5, U-8 og U-16 i
  * BF-44, prototypen `vederlagsoversikt.html` i oppsett B).
  */
-export const TRAADEN = haerdet({
+const TEKSTENE = haerdet({
   tittel: (spor: Spor) =>
     spor === 'forhold' ? 'Brevene i saken, nyeste først' : 'Brevene, nyeste først',
   /** Hva brevet er, kort: «Svar på krav om vederlagsjustering». Et registrert brev har partens beskrivelse. */
@@ -120,3 +120,9 @@ export const TRAADEN = haerdet({
   brevetSomSendt: (b: Pick<Brevet, 'nummer'>) =>
     b.nummer === null ? 'Brevet slik det ble sendt' : `Brev ${b.nummer} slik det ble sendt`,
 });
+
+export const TRAADEN = {
+  ...TEKSTENE,
+  hva: (b: Parameters<typeof TEKSTENE.hva>[0] & Pick<Brevet, 'traadtittel'>) =>
+    b.traadtittel ?? TEKSTENE.hva(b),
+};

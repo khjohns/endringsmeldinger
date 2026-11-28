@@ -2,11 +2,35 @@ import { expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/svelte';
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
-import { MERKING, linje, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
+import { MERKING, linje, medVederlag, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
+import { utledJournal } from '#kjerne/utledning/utled.ts';
+import { KJERNE } from '#kjerne/versjon.ts';
+import { brevene } from '#lib/components/varden/lesing.ts';
+import { TRAADEN } from '#lib/components/varden/tekster/traaden.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { registrerOppsett } from './vardenOppsett.ts';
 
 registrerOppsett();
+
+it('bruker den frosne trådtittelen med en annen ordlyd i brevtittelen (MM-U57)', () => {
+  const brev = (journal: typeof medVederlag) => brevene(utledJournal(journal, KJERNE)).at(-1)!;
+  expect(TRAADEN.hva(brev(medVederlag))).toBe('Krav om vederlagsjustering');
+
+  const rad = medVederlag.at(-1)!;
+  const ny = {
+    ...rad,
+    format: 2,
+    data: {
+      ...rad.data,
+      brevtittel: 'Vederlaget for pelingen · KOE-17',
+      tittelopplysninger: { sak: MERKING.sakskode },
+      traadtittel: 'Krav for pelingen etter punkt 34.1.1',
+    },
+  };
+  const lest = brev([...medVederlag.slice(0, -1), ny]);
+  expect(lest.brevtittel).toBe('Vederlaget for pelingen · KOE-17');
+  expect(TRAADEN.hva(lest)).toBe('Krav for pelingen etter punkt 34.1.1');
+});
 
 it('viser det nyeste brevet i vederlagstråden til høyre (BF-08, #2242)', async () => {
   const demosak = lagDemosak(finnForloep('BF-08')!, 'te-har-mottatt-svaret', 'TE');
