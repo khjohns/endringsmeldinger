@@ -13,7 +13,7 @@ Temaet er [GR-U10](#gr-u10), [GR-U12](#gr-u12), [GR-U13](#gr-u13) (#451, #454). 
 - Regelradene: [`docs/domenetabell/regler.json`](../../domenetabell/regler.json)
 - Bevis-sakene: [`docs/domenetabell/bevis-saker-maalmodell.json`](../../domenetabell/bevis-saker-maalmodell.json)
 
-Kontrollsum (SHA-256 over utdraget visningen leser): `ed0f32fca20b49f5a58b7fa032d6344014a4684e008bfaaa4879d66b6da4230e`
+Kontrollsum (SHA-256 over utdraget visningen leser): `64234aa5d2cf9302a563c99c12470fdee9b624ae4c6a74a4040f01b8c96c6ed0`
 
 Lag visningen på nytt med `python3 docs/verktoy/temavisning.py`.
 
@@ -1202,7 +1202,7 @@ Forholdene etter `forhold` i registeret. Forhold som Følge bare sier med ord, s
 
 **Regelrader:** [KA-55](#rad-ka-55), [KA-56](#rad-ka-56)
 
-**Bevis-saker som viser til vedtaket:** F-MM-KA-U59 (målmodellen)
+**Bevis-saker som viser til vedtaket:** F-MM-KA-U59 (målmodellen), F-MM-U66-4 (målmodellen)
 
 ### <a id="ka-u84"></a>KA-U84
 
@@ -3638,7 +3638,7 @@ Forholdene etter `forhold` i registeret. Forhold som Følge bare sier med ord, s
 
 **Regelrader:** [KA-21](#rad-ka-21), [KA-42](#rad-ka-42), [KA-44](#rad-ka-44), [KA-61](#rad-ka-61)
 
-**Bevis-saker som viser til vedtaket:** F-MM-E9 (målmodellen), F-1377a (målmodellen), F-1377b (målmodellen), F-1377c (målmodellen)
+**Bevis-saker som viser til vedtaket:** F-MM-E9 (målmodellen), F-1377a (målmodellen), F-1377b (målmodellen), F-1377c (målmodellen), F-MM-U66-2 (målmodellen), F-MM-U66-7 (målmodellen), F-MM-U66-8 (målmodellen), F-MM-U66-10 (målmodellen)
 
 ### <a id="mm-u48"></a>MM-U48
 
@@ -3680,7 +3680,7 @@ Forholdene etter `forhold` i registeret. Forhold som Følge bare sier med ord, s
 
 **Regelrader:** [KA-22](#rad-ka-22), [KA-23](#rad-ka-23), [KA-27](#rad-ka-27), [KA-30](#rad-ka-30), [GR-29](#rad-gr-29), [GR-31](#rad-gr-31), [GR-32](#rad-gr-32), [GR-33](#rad-gr-33), [GR-36](#rad-gr-36), [GR-38](#rad-gr-38), [KA-32](#rad-ka-32), [KA-33](#rad-ka-33), [KA-36](#rad-ka-36), [VS-06](#rad-vs-06), [KA-47](#rad-ka-47), [KA-48](#rad-ka-48), [KA-49](#rad-ka-49)
 
-**Bevis-saker som viser til vedtaket:** F-MM-A (målmodellen), F-MM-A5b (målmodellen), F-MM-C (målmodellen), F-MM-C3b (målmodellen), F-MM-C3c (målmodellen), F-MM-C3d (målmodellen), F-MM-C3e (målmodellen), F-MM-C3d-kontroll (målmodellen), F-MM-D-godtatt (målmodellen), F-MM-AC (målmodellen), F-MM-G10 (målmodellen), F-MM-EO2 (målmodellen), F-MM-D-itide (målmodellen), F-MM-G45 (målmodellen), F-MM-G45-regel (målmodellen), F-MM-R1-kontroll (målmodellen), F-VS-07b (målmodellen), F-MM-U20b-kontroll (målmodellen), F-VS-U15c (målmodellen), F-MM-V-34-1-2-nei (målmodellen), F-MM-V-34-1-2-ja (målmodellen), F-MM-V-34-2-2-nei (målmodellen), F-MM-F-33-6-1-ja (målmodellen), F-MM-V-34-1-2-og-34-2-2-nei (målmodellen), F-MM-F-33-6-1-alle-dagene (målmodellen)
+**Bevis-saker som viser til vedtaket:** F-MM-A (målmodellen), F-MM-A5b (målmodellen), F-MM-C (målmodellen), F-MM-C3b (målmodellen), F-MM-C3c (målmodellen), F-MM-C3d (målmodellen), F-MM-C3e (målmodellen), F-MM-C3d-kontroll (målmodellen), F-MM-D-godtatt (målmodellen), F-MM-AC (målmodellen), F-MM-G10 (målmodellen), F-MM-EO2 (målmodellen), F-MM-D-itide (målmodellen), F-MM-G45 (målmodellen), F-MM-G45-regel (målmodellen), F-MM-R1-kontroll (målmodellen), F-VS-07b (målmodellen), F-MM-U20b-kontroll (målmodellen), F-VS-U15c (målmodellen), F-MM-V-34-1-2-nei (målmodellen), F-MM-V-34-1-2-ja (målmodellen), F-MM-V-34-2-2-nei (målmodellen), F-MM-F-33-6-1-ja (målmodellen), F-MM-V-34-1-2-og-34-2-2-nei (målmodellen), F-MM-F-33-6-1-alle-dagene (målmodellen), F-MM-U66-10 (målmodellen)
 
 ### <a id="mm-u51"></a>MM-U51
 
@@ -4024,7 +4024,7 @@ Forholdene etter `forhold` i registeret. Forhold som Følge bare sier med ord, s
 
 **Regelrader:** [GR-36](#rad-gr-36), [GR-37](#rad-gr-37), [GR-38](#rad-gr-38)
 
-**Bevis-saker som viser til vedtaket:** F-MM-A5a (målmodellen), F-MM-B1 (målmodellen), F-MM-B2 (målmodellen), F-MM-KORR1 (målmodellen), F-MM-KORR2 (målmodellen), F-MM-KORR3 (målmodellen), F-MM-KORR4 (målmodellen), F-MM-RETT1 (målmodellen)
+**Bevis-saker som viser til vedtaket:** F-MM-A5a (målmodellen), F-MM-B1 (målmodellen), F-MM-B2 (målmodellen), F-MM-KORR1 (målmodellen), F-MM-KORR2 (målmodellen), F-MM-KORR3 (målmodellen), F-MM-KORR4 (målmodellen), F-MM-RETT1 (målmodellen), F-MM-U66-2 (målmodellen), F-MM-U66-4 (målmodellen), F-MM-U66-7 (målmodellen)
 
 ### <a id="ov-u123"></a>OV-U123
 
@@ -4206,7 +4206,7 @@ Forholdene etter `forhold` i registeret. Forhold som Følge bare sier med ord, s
 
 **Regelrader:** —
 
-**Bevis-saker som viser til vedtaket:** —
+**Bevis-saker som viser til vedtaket:** F-MM-U66-8 (målmodellen)
 
 ### <a id="mm-u67"></a>MM-U67
 
@@ -5531,8 +5531,8 @@ Radene i [domenetabellen](../../domenetabell/README.md#tabellen) som viser til e
 | <a id="rad-ka-41"></a>KA-41 | Byggherren registrerer et brev sendt utenfor appen med et svar uten sammenfall på et krav etter at TE har trukket det, for eksempel et avslag, eller et frafall av pålegget etter at grunnlaget er trukket. | [MM-U43](#mm-u43), [OV-U80](#ov-u80), [OV-U98](#ov-u98) | F-MM-U20g (målmodellen), F-MM-U20i (målmodellen) |
 | <a id="rad-vs-01"></a>VS-01 | En part vil gjøre gjeldende at motpartens varsel, krav eller svar kom for sent, i et eget brev, eller totalentreprenøren vil påberope byggherrens passivitet etter § 32.3 annet ledd. | [VS-U89](#vs-u89), [VS-U90](#vs-u90), [MM-U48](#mm-u48) | F-VS-U89a (målmodellen) |
 | <a id="rad-vs-05"></a>VS-05 | Partene har inngått en enighet i et spor, også en betinget enighet, ved aksept eller ved sammenfall, eller kravene er avgjort, og en part sender en kommando. | [MM-U34](#mm-u34), [GR-U27](#gr-u27) | F-MM-A5a (målmodellen) |
-| <a id="rad-vs-06"></a>VS-06 | TE sender et eget varsel etter § 33.4 fra appen, uten dager, før fristkravet. | [MM-U50](#mm-u50) | F-VS-U15a (målmodellen), F-VS-U15b (målmodellen), F-VS-U15c (målmodellen), F-VS-U15d (målmodellen) |
-| <a id="rad-vs-07"></a>VS-07 | TE sender et eget varsel etter § 34.1.2 fra appen, uten beløp, eller registrerer et varsel sendt utenfor appen. | [OV-U5](#ov-u5), [OV-U15](#ov-u15), [LV-U19](#lv-u19) | F-VS-07a (målmodellen), F-VS-07b (målmodellen) |
+| <a id="rad-vs-06"></a>VS-06 | TE sender et eget varsel etter § 33.4 fra appen, uten dager, før fristkravet. | [MM-U50](#mm-u50) | F-VS-U15a (målmodellen), F-VS-U15b (målmodellen), F-VS-U15c (målmodellen), F-VS-U15d (målmodellen), F-MM-U66-8 (målmodellen) |
+| <a id="rad-vs-07"></a>VS-07 | TE sender et eget varsel etter § 34.1.2 fra appen, uten beløp, eller registrerer et varsel sendt utenfor appen. | [OV-U5](#ov-u5), [OV-U15](#ov-u15), [LV-U19](#lv-u19) | F-VS-07a (målmodellen), F-VS-07b (målmodellen), F-MM-U66-8 (målmodellen) |
 | <a id="rad-vs-08"></a>VS-08 | TE sender et vederlagskrav med en kravpost med regningsarbeid eller justerte enhetspriser som er varsel for seg, og oppgir at varselet for posten alt er gitt i et varsel som står i saken. | [VS-U49](#vs-u49), [VS-U50](#vs-u50), [VS-U54](#vs-u54), [VS-U55](#vs-u55) | F-MM-VS-U50 (målmodellen) |
 | <a id="rad-vs-09"></a>VS-09 | TE legger i kravskjemaet til et dokument sendt utenfor løsningen som varselet etter § 34.3.3 eller § 34.4 for en kravpost. | [VS-U52](#vs-u52), [VS-U50](#vs-u50), [VS-U51](#vs-u51), [VS-U54](#vs-u54) | F-MM-VS-U51 (målmodellen) |
 | <a id="rad-ka-42"></a>KA-42 | Byggherren sender fra appen en senere begrunnelse av sitt svar. | [MM-U47](#mm-u47), [MM-U48](#mm-u48) | F-1377a (målmodellen) |
@@ -5546,10 +5546,10 @@ Radene i [domenetabellen](../../domenetabell/README.md#tabellen) som viser til e
 | <a id="rad-ka-50"></a>KA-50 | En part registrerer et brev sendt utenfor appen med et krav, et svar, en aksept eller et trekk. | [OV-U5](#ov-u5), [OV-U6](#ov-u6), [GR-U22](#gr-u22), [GR-U10](#gr-u10), [OV-U80](#ov-u80), [OV-U98](#ov-u98), [OV-U102](#ov-u102), [OV-U103](#ov-u103), [OV-U104](#ov-u104) | F-MM-G44 (målmodellen), F-MM-G44-kontroll (målmodellen), F-MM-G46 (målmodellen) |
 | <a id="rad-ka-52"></a>KA-52 | Byggherren har registrert et brev sendt utenfor appen som dokumentasjon, med feil dato, mens grunnlagskravet venter på svar. Byggherren registrerer brevet på nytt med henvisning til den feil registreringen. TE forsøker å rette byggherrens registrering. | [OV-U4](#ov-u4), [OV-U20](#ov-u20) | F-MM-OV-U17-retting (målmodellen) |
 | <a id="rad-ka-53"></a>KA-53 | Byggherren har registrert et brev i feil sak, mens grunnlagskravet venter på svar. Byggherren registrerer en retting som sier at brevet ikke hører til saken. | [OV-U19](#ov-u19), [OV-U20](#ov-u20), [OV-U4](#ov-u4) | F-MM-OV-U18-feil-sak (målmodellen) |
-| <a id="rad-ka-55"></a>KA-55 | TE har sendt et vederlagskrav med kravposten P1. TE sender en ny kravversjon som verken tar med eller trekker P1, en som tar med P1, og en som trekker P1. Etter trekket sender TE en ny kravversjon som tar med P1 igjen. | [KA-U56](#ka-u56), [KA-U75](#ka-u75), [KA-U53](#ka-u53), [OV-U115](#ov-u115) | F-MM-KA-U56 (målmodellen), F-MM-KA-U75 (målmodellen) |
+| <a id="rad-ka-55"></a>KA-55 | TE har sendt et vederlagskrav med kravposten P1. TE sender en ny kravversjon som verken tar med eller trekker P1, en som tar med P1, og en som trekker P1. Etter trekket sender TE en ny kravversjon som tar med P1 igjen. | [KA-U56](#ka-u56), [KA-U75](#ka-u75), [KA-U53](#ka-u53), [OV-U115](#ov-u115) | F-MM-KA-U56 (målmodellen), F-MM-KA-U75 (målmodellen), F-MM-U66-4 (målmodellen) |
 | <a id="rad-ka-56"></a>KA-56 | TE har sendt et vederlagskrav. Byggherren svarer med ett beløp for hele kravet, når kravet har én kravpost med fast sum, og når det har flere kravposter. | [KA-U59](#ka-u59), [OV-U115](#ov-u115) | F-MM-KA-U59 (målmodellen) |
 | <a id="rad-ka-57"></a>KA-57 | TE har sendt et fristkrav med dager for én eller flere frister i kontrakten. TE sender en ny kravversjon som utelater en frist uten å trekke den, en som trekker den, en som tar den med igjen etter trekket, en som bytter en registrert frist med en annen, og en som erstatter en frist som ikke er registrert, med den registrerte fristen. TE sender også et krav om en frist som ikke står i fristtabellen for prosjektet. | [KA-U76](#ka-u76), [KA-U79](#ka-u79) | F-MM-KA-U76 (målmodellen), F-MM-KA-U76-igjen (målmodellen), F-MM-KA-U79-tilbake (målmodellen), F-MM-GFK-U23 (målmodellen) |
 | <a id="rad-ka-58"></a>KA-58 | TE har sendt et vederlagskrav med den særskilte vederlagsjusteringen etter § 34.1.3 annet ledd. TE sender en ny kravversjon som verken tar med eller trekker posten, en som trekker den, og en som tar den med igjen etter trekket. TE trekker også posten når den er den eneste i kravet. | [KA-U83](#ka-u83) | F-MM-KA-U83 (målmodellen) |
 | <a id="rad-ka-59"></a>KA-59 | Byggherren setter en akseptfrist i et svar: på vederlag eller frist, som godkjenner en del av kravet prinsipalt eller subsidiært, som avslår helt eller godkjenner hele kravet, eller på forholdet. Fristen ligger før svaret, på svarets dato, på en lørdag, en søndag eller en helligdag. TE godtar svaret senest den dagen fristen gjelder, eller senere. | [HF-U23](#hf-u23) | F-MM-HF-U23-akseptfrist (målmodellen) |
 | <a id="rad-ka-60"></a>KA-60 | En part legger til et brev sendt utenfor appen med et krav eller en påberopelse, sendt før totalentreprenørens siste krav i sporet, med annet innhold enn de andre kravversjonene: færre eller andre kravposter eller frister, et annet forhold eller en annen dato for pålegget eller kunnskapen. | [OV-U98](#ov-u98), [OV-U102](#ov-u102), [OV-U104](#ov-u104), [OV-U118](#ov-u118), [OV-U119](#ov-u119), [OV-U120](#ov-u120), [OV-U121](#ov-u121), [OV-U122](#ov-u122) | F-MM-OV-U118 (målmodellen), F-MM-OV-U118-frist (målmodellen), F-MM-OV-U121 (målmodellen) |
-| <a id="rad-ka-61"></a>KA-61 | En part sender et innlegg i fritekst som viser til et brev i saken, med tittel, tekst og eventuelt vedlegg. | [OV-U97](#ov-u97), [MM-U47](#mm-u47), [MM-U44](#mm-u44), [MM-U56](#mm-u56), [GR-U27](#gr-u27) | F-1377a (målmodellen) |
+| <a id="rad-ka-61"></a>KA-61 | En part sender et innlegg i fritekst som viser til et brev i saken, med tittel, tekst og eventuelt vedlegg. | [OV-U97](#ov-u97), [MM-U47](#mm-u47), [MM-U44](#mm-u44), [MM-U56](#mm-u56), [GR-U27](#gr-u27) | F-1377a (målmodellen), F-MM-U66-2 (målmodellen), F-MM-U66-7 (målmodellen), F-MM-U66-8 (målmodellen), F-MM-U66-10 (målmodellen) |
