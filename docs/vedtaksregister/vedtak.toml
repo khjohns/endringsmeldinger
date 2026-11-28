@@ -18609,6 +18609,44 @@ tekst = '''
 Regnes det begrunnede varselet etter 34.2.2 annet ledd med? Ja; da må det lagres som et varsel løsningen leser, med en ny handling etter OV-U97.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "VS-U104"
+dato = 2026-11-28
+hvem = "oppdragsgiver"
+kilde = ["#2529", "spørsmål 2 i runde 12 i #1065"]
+klasse = "vedtak"
+sporsmal = '''
+# Spørsmål 2: nytt svar på et varsel når byggherren har gjort gjeldende at varselet om vederlagsjustering kom for sent
+Bakgrunn. Byggherren svarer på et varsel om regningsarbeid (34.4) og gjør samtidig gjeldende at varselet om vederlagsjustering (34.1.2) kom for sent (VS-U100). Senere gir byggherren et nytt svar på samme varsel.
+
+Det vedtakene sier. For varselet om enhetspriser (34.3.3) gjentar eller gir et nytt svar uttrykkelig opp påberopelsen (VS-U96 punkt 9, 12 og 33, og VS-U80). Taushet leses da som at påberopelsen står. Vedtakene sier ikke uttrykkelig at det samme gjelder påberopelsen etter 34.1.2 i svar på de andre varslene.
+
+- A (anbefalt): Samme regel. Et nytt svar på varselet må gjenta eller uttrykkelig gi opp påberopelsen etter 34.1.2, og taushet betyr at den står. Ellers kan en påberopelse falle bort uten at byggherren har sagt det, og et sendt brev skal bety det det sa da.
+- B: Ingen slik regel. Et nytt svar på varselet gjelder bare varselet. Påberopelsen etter 34.1.2 står uansett til byggherren selv gir den opp i svaret på kravet.
+
+Valget styrer om skjemaet krever at byggherren tar stilling på nytt, og hva det frosne brevet sier om påberopelsen ved et nytt svar. Svar «A», «B» eller rett meg.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 28.11, ordrett: «2A». Valgt: A.'''
+forhold = [
+  { art = "utvider", vedtak = "vs-u96" },
+  { art = "presiserer", vedtak = "vs-u100" },
+]
+folge = '''
+Spørsmålet står slik det ble lagt fram i runde 12 i #1065. Spørsmålet oppga ikke forhold; forholdene er en arbeidsvurdering. Alternativene A og B står uten spørsmålet foran, slik de ble lagt fram.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Samme regel. Et nytt svar på varselet må gjenta eller uttrykkelig gi opp påberopelsen etter 34.1.2, og taushet betyr at den står. Ellers kan en påberopelse falle bort uten at byggherren har sagt det, og et sendt brev skal bety det det sa da.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Ingen slik regel. Et nytt svar på varselet gjelder bare varselet. Påberopelsen etter 34.1.2 står uansett til byggherren selv gir den opp i svaret på kravet.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Endringsordre og forsering"
 etter = '''
