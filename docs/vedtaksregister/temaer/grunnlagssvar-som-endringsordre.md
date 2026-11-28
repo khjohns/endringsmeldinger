@@ -13,7 +13,7 @@ Temaet er [GR-U10](#gr-u10), [GR-U12](#gr-u12), [GR-U13](#gr-u13) (#451, #454). 
 - Regelradene: [`docs/domenetabell/regler.json`](../../domenetabell/regler.json)
 - Bevis-sakene: [`docs/domenetabell/bevis-saker-maalmodell.json`](../../domenetabell/bevis-saker-maalmodell.json)
 
-Kontrollsum (SHA-256 over utdraget visningen leser): `d06916516e5a84a4cee9df0098983af234bfb1190e302de7c3f2ee81fdcab24f`
+Kontrollsum (SHA-256 over utdraget visningen leser): `1614a6c472f111a99d468307b3bd479ddd5a448f2551fcef143fc55f842aead9`
 
 Lag visningen på nytt med `python3 docs/verktoy/temavisning.py`.
 
@@ -4039,7 +4039,7 @@ Forholdene etter `forhold` i registeret. Forhold som Følge bare sier med ord, s
 
 **Regelrader:** [GR-36](#rad-gr-36), [GR-37](#rad-gr-37), [GR-38](#rad-gr-38)
 
-**Bevis-saker som viser til vedtaket:** F-MM-A5a (målmodellen), F-MM-B1 (målmodellen), F-MM-B2 (målmodellen), F-MM-KORR1 (målmodellen), F-MM-KORR2 (målmodellen), F-MM-KORR3 (målmodellen), F-MM-KORR4 (målmodellen), F-MM-RETT1 (målmodellen), F-MM-U66-2 (målmodellen), F-MM-U66-4 (målmodellen), F-MM-U66-7 (målmodellen)
+**Bevis-saker som viser til vedtaket:** F-MM-A5a (målmodellen), F-MM-B1 (målmodellen), F-MM-B2 (målmodellen), F-MM-KORR1 (målmodellen), F-MM-KORR2 (målmodellen), F-MM-KORR3 (målmodellen), F-MM-KORR4 (målmodellen), F-MM-RETT1 (målmodellen), F-MM-U66-2 (målmodellen), F-MM-U66-4 (målmodellen), F-MM-U66-5 (målmodellen), F-MM-U66-7 (målmodellen)
 
 ### <a id="ov-u123"></a>OV-U123
 
@@ -5488,7 +5488,7 @@ Radene i [domenetabellen](../../domenetabell/README.md#tabellen) som viser til e
 | <a id="rad-ka-05"></a>KA-05 | TE sender en ny kravversjon etter å ha godtatt et avslag. | [MM-U34](#mm-u34) | F-MM-K3 (målmodellen) |
 | <a id="rad-ka-08b"></a>KA-08b | TE godtar et gjeldende svar som er delvis godkjent. | [HF-U9](#hf-u9) | utsatt (AV-1791) |
 | <a id="rad-ka-10"></a>KA-10 | TE godtar et grunnlagssvar som påberoper at grunnlaget er varslet for sent (§ 32.2). | [HF-U35](#hf-u35), [HF-U37](#hf-u37) | F-MM-C (målmodellen) |
-| <a id="rad-ka-12"></a>KA-12 | Byggherren reviderer et svar som ikke er godtatt, på gjeldende kravversjon, og revisjonen senker ikke noe byggherren har innrømmet i svaret. | [HF-U5](#hf-u5) | F-MM-A (målmodellen), F-MM-E4 (målmodellen), F-MM-HF-U5-vederlag (målmodellen), F-MM-HF-U14 (målmodellen), F-MM-HF-U5-frist (målmodellen), F-MM-HF-U5-spesifisering (målmodellen), F-MM-HF-U5-grunnlag (målmodellen), F-MM-HF-U21 (målmodellen) |
+| <a id="rad-ka-12"></a>KA-12 | Byggherren reviderer et svar som ikke er godtatt, på gjeldende kravversjon, og revisjonen senker ikke noe byggherren har innrømmet i svaret. | [HF-U5](#hf-u5) | F-MM-A (målmodellen), F-MM-E4 (målmodellen), F-MM-HF-U5-vederlag (målmodellen), F-MM-HF-U14 (målmodellen), F-MM-HF-U5-frist (målmodellen), F-MM-HF-U5-spesifisering (målmodellen), F-MM-HF-U5-grunnlag (målmodellen), F-MM-HF-U21 (målmodellen), F-MM-U66-5 (målmodellen) |
 | <a id="rad-ka-13"></a>KA-13 | TE har godtatt et svar og sender en ny kravversjon for å få et nytt svar å godta. | [MM-U34](#mm-u34) | F-MM-K2 (målmodellen) |
 | <a id="rad-ka-17"></a>KA-17 | TE sender en ny kravversjon etter at kravene er avgjort: grunnlaget er avklart, og partene er enige om vederlag og frist. | [HF-U9](#hf-u9) | F-MM-K7 (målmodellen) |
 | <a id="rad-ka-20"></a>KA-20 | TE har sendt et spesifisert fristkrav uten registrert varsel etter § 33.4, og byggherren har påberopt at varselet kom for sent. TE registrerer deretter varselet med en tidligere sendedato. | [OV-U5](#ov-u5) | F-MM-D (målmodellen), F-MM-D-godtatt (målmodellen) |
