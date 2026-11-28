@@ -397,7 +397,7 @@ describe('standpunkt etter punkt 34.1.2 i svaret på varselet (VS-U100)', () => 
   });
 
   it.each(HJEMLER)(
-    'et nytt svar fra løsningen på punkt %s må gjenta eller gi opp den stående innsigelsen etter punkt 34.1.2 (oppdragsgiver 28.11, spørsmål 2 A i #2529)',
+    'et nytt svar fra løsningen på punkt %s må gjenta eller gi opp den stående innsigelsen etter punkt 34.1.2 (VS-U104)',
     (h) => {
       const s = paaberopt();
       const gjelder = utsagn(s.send('TE', sendVarsel(h)))[0].id;
@@ -422,7 +422,7 @@ describe('standpunkt etter punkt 34.1.2 i svaret på varselet (VS-U100)', () => 
     }
   );
 
-  it('et nytt svar lagt til som er taust om den stående innsigelsen etter punkt 34.1.2, fryser justeringen subsidiært (oppdragsgiver 28.11, spørsmål 2 A i #2529)', () => {
+  it('et nytt svar lagt til som er taust om den stående innsigelsen etter punkt 34.1.2, fryser justeringen subsidiært (VS-U104)', () => {
     const s = paaberopt();
     const gjelder = utsagn(s.send('TE', sendVarsel('34.3.3')))[0].id;
     const foerste = s.send('BH', {
@@ -556,7 +556,7 @@ describe('standpunkt etter punkt 34.1.2 i svaret på varselet (VS-U100)', () => 
     expect(laast(rad).join(' ')).toContain('Varselet om vederlagsjustering (punkt\u00a034.1.2)');
   });
 
-  it('når kravet selv er varselet, avvises et nytt svar bare på varselet som tier om den stående innsigelsen etter punkt 34.1.2 (oppdragsgiver 28.11, spørsmål 2 A i #2529)', () => {
+  it('når kravet selv er varselet, avvises et nytt svar bare på varselet som tier om den stående innsigelsen etter punkt 34.1.2 (VS-U104)', () => {
     const s = paaberopt();
     s.send('TE', {
       ...VEDERLAGSKRAV,

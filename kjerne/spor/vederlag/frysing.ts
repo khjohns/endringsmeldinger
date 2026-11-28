@@ -357,7 +357,7 @@ function godkjennerHeleKravet(svar: Svarinnhold, v: Standpunktsvirkning[]): bool
 /**
  * Kravpostene i `krav` med et varsel etter § 34.3.3 eller § 34.4 som svaret ikke sier noe om, eller
  * varslene etter § 34.3.3 og § 34.1.2 et varselsvar ikke sier noe om. Svaret leses med
- * byggherrens tidligere innsigelse (VS-U77 punkt 9 og 12, VS-U80, spørsmål 2 A i #2529).
+ * byggherrens tidligere innsigelse (VS-U77 punkt 9 og 12, VS-U80, VS-U104).
  */
 function tausOmVarselet(svar: Svarinnhold, krav: Krav | null | undefined): VarselIKravet[] {
   if (svaretGjelderEtVarsel(svar)) {
