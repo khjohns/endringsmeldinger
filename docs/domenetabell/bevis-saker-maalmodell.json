@@ -12290,6 +12290,80 @@
       ]
     },
     {
+      "id": "F-MM-U66-4",
+      "forslag": "Totalentreprenøren tilbød fast sum for kravposten P1, men mente regningsarbeid. Etter byggherrens svar sender totalentreprenøren en ny kravversjon med regningsarbeid for P1.",
+      "rader": ["KA-55", "KA-01"],
+      "start": "godkjent_forhold",
+      "forventningsgrunnlag": "avklart_tolkning",
+      "steg": [
+        {
+          "handling": "krav",
+          "spor": "vederlag",
+          "navn": "K-v1",
+          "kravposter": [{ "oppgjoersform": "tilbud", "belop": 100000 }]
+        },
+        {
+          "handling": "brev",
+          "svar": [
+            {
+              "spor": "vederlag",
+              "gjelder": "K-v1",
+              "navn": "S-v1",
+              "kravposter": [{ "post": "P1", "vurdering": "delvis", "godkjent_belop": 60000 }]
+            }
+          ]
+        },
+        {
+          "handling": "krav",
+          "spor": "vederlag",
+          "navn": "K-v2",
+          "kravposter": [{ "post": "P1", "oppgjoersform": "regningsarbeid" }]
+        },
+        {
+          "handling": "brev",
+          "svar": [
+            {
+              "spor": "vederlag",
+              "gjelder": "K-v2",
+              "navn": "S-v2",
+              "kravposter": [{ "post": "P1", "metode_akseptert": true }]
+            }
+          ]
+        }
+      ],
+      "kontroller": [
+        {
+          "etter": 2,
+          "rolle": "forutsetning",
+          "kilde": ["OV-U115"],
+          "forventet": {
+            "gjeldende_svar.vederlag": "S-v1",
+            "svar.S-v1.gjelder": "K-v1"
+          }
+        },
+        {
+          "etter": 3,
+          "rolle": "mal",
+          "kilde": ["MM-U59", "OV-U115"],
+          "forventet": {
+            "avvist": false,
+            "gjeldende_krav.vederlag": "K-v2",
+            "gjeldende_svar.vederlag": null,
+            "svar.S-v1.gjelder": "K-v1"
+          }
+        },
+        {
+          "etter": 4,
+          "rolle": "mal",
+          "kilde": ["MM-U59", "OV-U115"],
+          "forventet": {
+            "svar.S-v2.gjelder": "K-v2",
+            "standpunkt.S-v2.oppgjoersform.hjemmel": "34.4"
+          }
+        }
+      ]
+    },
+    {
       "id": "F-MM-U66-7",
       "forslag": "Totalentreprenøren viste til feil tegning i fristkravet og sender et innlegg med riktig tegningsnummer.",
       "rader": ["KA-61"],
