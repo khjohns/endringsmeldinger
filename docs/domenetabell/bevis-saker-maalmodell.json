@@ -12364,6 +12364,77 @@
       ]
     },
     {
+      "id": "F-MM-U66-5",
+      "forslag": "Byggherren svarte at kravposten skulle gjøres opp etter enhetspriser og sender deretter et nytt svar som godtar regningsarbeid. Forløpet prøver svarene i kjernen. Godkjenningen etter punkt 7 ligger i serveren.",
+      "rader": ["KA-12"],
+      "start": "godkjent_forhold",
+      "forventningsgrunnlag": "avklart_tolkning",
+      "steg": [
+        {
+          "handling": "krav",
+          "spor": "vederlag",
+          "navn": "K-v1",
+          "kravposter": [{ "oppgjoersform": "regningsarbeid" }]
+        },
+        {
+          "handling": "brev",
+          "navn": "D4",
+          "svar": [
+            {
+              "spor": "vederlag",
+              "gjelder": "K-v1",
+              "navn": "S-v1",
+              "kravposter": [{ "post": "P1", "metode_akseptert": false, "oensket_metode": "enhetspriser" }]
+            }
+          ]
+        },
+        {
+          "handling": "revisjon",
+          "spor": "vederlag",
+          "gjelder": "K-v1",
+          "erstatter": "S-v1",
+          "navn": "S-v2",
+          "dokument": "D5",
+          "kravposter": [{ "post": "P1", "metode_akseptert": true }]
+        }
+      ],
+      "kontroller": [
+        {
+          "etter": 2,
+          "rolle": "forutsetning",
+          "kilde": ["MM-U59"],
+          "forventet": {
+            "gjeldende_svar.vederlag": "S-v1",
+            "svar.S-v1.gjelder": "K-v1",
+            "svar.S-v1.dokument": "D4",
+            "standpunkt.S-v1.oppgjoersform.aksepterer": false,
+            "standpunkt.S-v1.oppgjoersform.oensket": "enhetspriser",
+            "vaar_ref.D4": "04",
+            "deres_ref.D4": ["03"]
+          }
+        },
+        {
+          "etter": 3,
+          "rolle": "mal",
+          "kilde": ["MM-U59"],
+          "forventet": {
+            "avvist": false,
+            "gjeldende_svar.vederlag": "S-v2",
+            "svar.S-v2.gjelder": "K-v1",
+            "svar.S-v2.erstatter": "S-v1",
+            "svar.S-v2.dokument": "D5",
+            "standpunkt.S-v2.oppgjoersform.aksepterer": true,
+            "svar.S-v1.gjelder": "K-v1",
+            "svar.S-v1.dokument": "D4",
+            "standpunkt.S-v1.oppgjoersform.aksepterer": false,
+            "standpunkt.S-v1.oppgjoersform.oensket": "enhetspriser",
+            "vaar_ref.D4": "04",
+            "deres_ref.D4": ["03"]
+          }
+        }
+      ]
+    },
+    {
       "id": "F-MM-U66-7",
       "forslag": "Totalentreprenøren viste til feil tegning i fristkravet og sender et innlegg med riktig tegningsnummer.",
       "rader": ["KA-61"],
