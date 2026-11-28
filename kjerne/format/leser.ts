@@ -410,8 +410,7 @@ function avvikIOppbygningen(a: Avsnitt, format: Journalrad['format']): string | 
     if (rader.some((rad) => rad.length !== kolonner.length))
       return 'radene i tabellen har ulikt antall kolonner';
   }
-  const ordrett = (t: string) => t.replace(/\s+/g, ' ').trim();
-  if (ordrett(laastMedOppbygning(a)!) !== ordrett(a.laast))
+  if (laastMedOppbygning(a) !== a.laast)
     return 'oppbygningen i brevteksten gjengir ikke den låste teksten (MM-U57, LV-U2)';
   return null;
 }

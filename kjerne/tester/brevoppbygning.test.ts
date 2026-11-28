@@ -71,7 +71,7 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
       brevtekst: [
         {
           ...post,
-          laast: `${post.overskrift}\nArbeidspost 1: Fundamentet endres.`,
+          laast: `${post.overskrift}\n\nArbeidspost 1: Fundamentet endres.`,
           oppbygning: {
             art: 'avsnitt',
             deler: [
@@ -124,11 +124,26 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     expect(tabellenIAvsnittet(gammel)).toEqual(rader);
     const ny = {
       ...oversikt,
-      laast: 'Oversikt\nKravpost Godkjent beløp\nP1 10 kr\nTil sammen 10 kr',
+      laast: gammel.laast,
       oppbygning: { art: 'tabell', rader },
     } satisfies Avsnitt;
     const endret = medFormat2(brev, { brevtekst: [...tekst(brev), ny] });
     expect(les(endret)).toMatchObject({ art: 'dokument' });
+    // LV-U2: PDF-en gjengir tabellen fra radene, så den låste teksten må være den samme, også
+    // mellomrommene.
+    expect(
+      les(
+        medFormat2(brev, {
+          brevtekst: [
+            ...tekst(brev),
+            { ...ny, laast: 'Oversikt\nKravpost Godkjent beløp\nP1 10 kr\nTil sammen 10 kr' },
+          ],
+        })
+      )
+    ).toMatchObject({
+      art: 'ukjent',
+      grunn: expect.stringContaining('gjengir ikke den låste teksten'),
+    });
     expect(tabellenIAvsnittet(ny)).toEqual(rader);
     expect(
       les(

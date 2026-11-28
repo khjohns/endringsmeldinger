@@ -403,7 +403,8 @@ med `tekst`, `lagslinje` med `etikett`, eller `kravpost` med `betegnelse`.
 Lagslinjen og kravposten kan ha `fortsettelse` med teksten etter det fremhevede
 leddet, inkludert skilletegn. For `art = tabell` står `rader` som lister med
 én tekst per celle, med kolonneoverskriftene først og summen sist.
-Oppbygningen gjengir ordene i `laast` i samme rekkefølge."""
+Oppbygningen gjengir `laast` tegn for tegn: overskriften og delene står
+atskilt med en tom linje, cellene med tabulator og radene med linjeskift (LV-U2)."""
 felt = ["gjelder", "punkt", "overskrift", "laast", "utdypning", "poster", "oppbygning"]
 grunnlag = "LV-U2, LV-U3, LV-U4, B-13 om begrunnelsestekst, KA-U22, KA-U25, OV-U73, MM-U50"
 
