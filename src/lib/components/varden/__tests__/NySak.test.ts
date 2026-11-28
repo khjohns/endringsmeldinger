@@ -571,6 +571,33 @@ describe('skjemaet for ny sak (BF-05)', () => {
     expect(nySakKropp(send.mock.calls[1][0], 'id').brevtekst.join(' ')).toContain('KOE-18');
   });
 
+  it('MM-U58: endres bare kontraktsforkortelsen, står serverens melding om merkingen og ikke meldingen om nummeret, og brevet kontrolleres på nytt', async () => {
+    let forkortelse = DEMOMERKING.kontraktsforkortelse;
+    const melding = 'Vår ref. (merkingen) har endret seg siden forhåndsvisningen.';
+    const send = vi
+      .fn<SendNySak>()
+      .mockImplementationOnce(async () => {
+        forkortelse = 'K305';
+        throw new ApiError(400, melding, { error: 'REGELBRUDD', rule: 'ANNEN_BREVTEKST' });
+      })
+      .mockResolvedValue({ sakId: 'ny-sak' });
+    const hentMerking = async (): Promise<Saksmerking> => ({
+      ...DEMOMERKING,
+      kontraktsforkortelse: forkortelse,
+      sakskode: { kode: 'koe' as const, loepenummer: 17 },
+    });
+    aapne(send, { hentMerking });
+    await fyllIrregulaerEndring();
+    await sendBrevet();
+    await screen.findByText(melding, { exact: false });
+    expect(screen.queryByText(SENDEFEIL.nyttNummer)).toBeNull();
+    expect(screen.getByTestId('vaar-ref')).toHaveTextContent('K305-KOE-017-01');
+    const avkrysning = screen.getByRole('checkbox', {
+      name: 'Jeg har kontrollert brevet',
+    }) as HTMLInputElement;
+    expect(avkrysning.checked, 'brevet med den nye merkingen er ikke kontrollert').toBe(false);
+  });
+
   it('LV-U46: er teksten annerledes av en annen grunn, står serverens melding og ikke meldingen om nummeret', async () => {
     const melding = 'Teksten avsenderen har sett, er ikke den serveren lager.';
     const send = vi

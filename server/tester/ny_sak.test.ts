@@ -50,7 +50,8 @@ function brevfeltene(
   aktoer: string,
   tittel = TITTEL,
   krav: Record<string, unknown> = KRAV,
-  vedlegg: ReadonlyMap<string, Vedlegg> = new Map()
+  vedlegg: ReadonlyMap<string, Vedlegg> = new Map(),
+  kontraktsforkortelse: string | null = KONTRAKTSFORKORTELSE
 ) {
   const ny = opprettelse({ type: 'opprett_sak', sakstittel: tittel }, 'TE');
   if (!ny.godtatt) throw new Error('Opprettelsen ble avvist.');
@@ -75,7 +76,7 @@ function brevfeltene(
       part: 'TE',
       teamId: null,
       sakskode: neste,
-      kontraktsforkortelse: KONTRAKTSFORKORTELSE,
+      kontraktsforkortelse,
       kontraktsfrister: [],
       tidspunkt: () => new Date(),
       nyId: randomUUID,
@@ -593,7 +594,7 @@ describe.skipIf(!TESTBASE_URL)('et prosjekt uten kontraktsforkortelse (S2 A i #1
         ny_sak_id: sakId,
         tittel: TITTEL,
         paaberopelse: KRAV,
-        ...brevfeltene(sakId, o.te.id),
+        ...brevfeltene(sakId, o.te.id, TITTEL, KRAV, new Map(), o.kontraktsforkortelse),
       },
     });
     expect(svar.status, JSON.stringify(svar.kropp)).toBe(409);

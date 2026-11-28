@@ -241,9 +241,15 @@
       sendefeil = e instanceof Error ? e.message : String(e);
       if (tekstenKanVaereUtdatert(e)) {
         // Avsenderen ser brevet med det nye nummeret og godkjenner det på nytt (LV-U46).
+        const foer = merking?.sakskode;
         const lest = kontrollbrev(await brevetMedNummer());
         if (lest && kontroll && detSomKontrolleres(lest) !== detSomKontrolleres(kontroll)) {
-          const nyttNummer = lest.merking !== kontroll.merking;
+          // En ny kontraktsforkortelse endrer merkingen, men ikke saksnummeret (MM-U58).
+          const naa = merking?.sakskode;
+          const nyttNummer =
+            foer && naa
+              ? foer.kode !== naa.kode || foer.loepenummer !== naa.loepenummer
+              : lest.merking !== kontroll.merking;
           kontroll = { ...kontroll, ...lest };
           nummerEndret = nyttNummer;
         }

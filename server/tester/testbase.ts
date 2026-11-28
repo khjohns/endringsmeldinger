@@ -79,6 +79,8 @@ export interface Oppsett {
   utenfor: Testbruker;
   /** Catendas team-API, slik serverne får det i miljøet (`TESTMILJO_TEAMMEDLEMMER`). */
   teammedlemmer: Record<string, string[]>;
+  /** Forkortelsen brevene i prosjektet merkes med, eller `null` uten kontraktsparter (S2 A i #1497). */
+  kontraktsforkortelse: string | null;
 }
 
 export interface Datalag {
@@ -208,6 +210,7 @@ export async function lagOppsett(
         [p.bhTeam]: [bh.subjekt],
         [annet.teTeam]: [utenfor.subjekt],
       },
+      kontraktsforkortelse: utenKontraktsforkortelse ? null : KONTRAKTSFORKORTELSE,
     };
   } catch (feil) {
     await base.slett();
@@ -430,7 +433,7 @@ export async function medLaastTekst(
       part: 'TE',
       teamId: null,
       sakskode: await sakskodeFor(o, sakId),
-      kontraktsforkortelse: KONTRAKTSFORKORTELSE,
+      kontraktsforkortelse: o.kontraktsforkortelse,
       kontraktsfrister: [],
       tidspunkt: () => new Date(),
       nyId: randomUUID,
