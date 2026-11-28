@@ -14,7 +14,7 @@
  * utdypningen (KA-U16, KA-U19).
  */
 
-import { sakensKode } from './tekst.ts';
+import { laastMedOppbygning, sakensKode } from './tekst.ts';
 import { dagenSendt, erRegistrert, registrertDato } from '../format/leser.ts';
 import { etterAkseptfristen } from '../regler/akseptfrist.ts';
 import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
@@ -1349,8 +1349,12 @@ export function gjengi(brevtekst: Avsnitt[]): string {
   // partens tekst, som mellomrom, så PDF-en ikke leser teksten som en rad i tabellen.
   return brevtekst
     .flatMap((a) => {
-      const tekst = a.utdypning ? [a.laast, a.utdypning] : [a.laast];
-      return tekst.map((t, i) => (a.punkt === OVERSIKTEN && i === 0 ? t : t.replace(/\t/g, ' ')));
+      const laast = laastMedOppbygning(a) ?? a.laast;
+      const tabell = a.oppbygning ? a.oppbygning.art === 'tabell' : a.punkt === OVERSIKTEN;
+      return [
+        tabell ? laast : laast.replace(/\t/g, ' '),
+        ...(a.utdypning ? [a.utdypning.replace(/\t/g, ' ')] : []),
+      ];
     })
     .join('\n\n');
 }

@@ -14,6 +14,7 @@ import { kravetOgSvaret } from './vederlagsoversikt';
 
 import { omtalen } from '#kjerne/frosset/brevdeler.ts';
 import { svaretGjelder } from '#kjerne/frosset/brevtittel.ts';
+import { tekstenIDelen } from '#kjerne/frosset/tekst.ts';
 import {
   innholdIForholdet,
   innsigelsenIForholdet,
@@ -93,6 +94,7 @@ export interface Brevet {
   omtale: string | null;
   /** Tittelen som ble frosset med brevet (MM-U3, MM-U50), eller `null` når brevet ikke har en. */
   brevtittel: string | null;
+  traadtittel?: string;
   /** Teksten slik den ble frosset da brevet ble skrevet; `null` for et registrert brev (MM-U17, MM-U50). */
   avsnitt: Avsnitt[] | null;
   /** Beskrivelsen den som la brevet til, oppga (OV-U16, OV-U79), og `null` for et brev sendt herfra. */
@@ -216,6 +218,7 @@ function lesBrevene(u: Utledning): Brevet[] {
         deresRef: d.deresRef,
         omtale: omtalen(d),
         brevtittel: d.brevtittel,
+        ...(d.traadtittel === undefined ? {} : { traadtittel: d.traadtittel }),
         avsnitt: d.brevtekst,
         // OV-U79: også et varsel, krav eller svar lagt til har beskrivelsen (krav fra #2074 i #807).
         beskrivelse: d.beskrivelse,
@@ -1103,10 +1106,15 @@ export function kravposterUtenFastBeloep(utfall: Utfall, krav: readonly Krav[]):
  * Avsnittene i et punkt i brevet, uten overskriften, som står først i den låste delen. Står den
  * ikke først, står hele den låste delen, så ingen tekst faller bort (#1824).
  */
-export const underOverskriften = (a: Pick<Avsnitt, 'laast' | 'overskrift'>): string[] =>
-  (a.overskrift && a.laast.startsWith(a.overskrift)
-    ? a.laast.slice(a.overskrift.length).trimStart()
-    : a.laast
+export function underOverskriften(
+  a: Pick<Avsnitt, 'laast' | 'overskrift' | 'oppbygning'>
+): string[] {
+  if (a.oppbygning?.art === 'avsnitt') return (a.oppbygning.deler ?? []).map(tekstenIDelen);
+  return (
+    a.overskrift && a.laast.startsWith(a.overskrift)
+      ? a.laast.slice(a.overskrift.length).trimStart()
+      : a.laast
   )
     .split('\n\n')
     .filter((del) => del !== '');
+}

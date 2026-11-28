@@ -16,7 +16,7 @@ import { bygg, type Baner } from './baner.ts';
 const NYERE: Kjerne = {
   ...KJERNE,
   projeksjonsversjon: KJERNE.projeksjonsversjon + 1,
-  format: KJERNE.format + 1,
+  format: KJERNE.leserformat + 1,
   leserformat: KJERNE.leserformat + 1,
 };
 
@@ -68,7 +68,7 @@ export function bufferen(lagBaner: () => Baner): void {
     });
 
     it('stopper en sak med en hendelse i et nyere format etter tilbakerullingen, og lar andre saker gå (E2-2)', async () => {
-      // Den nye kjernen skriver format 2 i sak A og leser sak B, som bare har format 1.
+      // Den nye kjernen skriver et nyere format i sak A og leser sak B i dagens skriveformat.
       const baneA = await baner.bane();
       const a = await bygg(baneA, ['krav_eo']);
       a.kjerne = NYERE;

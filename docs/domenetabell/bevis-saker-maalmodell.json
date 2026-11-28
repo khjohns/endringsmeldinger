@@ -3091,7 +3091,7 @@
           "navn": "S-v1",
           "dokument": "D4",
           "gjelder": "K-v1",
-          "format": 2,
+          "format": 999,
           "vurdering": "delvis",
           "godkjent_belop": 60000
         }

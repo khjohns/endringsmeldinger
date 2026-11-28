@@ -4,7 +4,7 @@
  */
 
 import { beloep } from '../regler/beloep.ts';
-import type { Avsnitt, Hjemmel, Korrespondansetype, Sakskode } from '../typer.ts';
+import type { Avsnitt, Avsnittsdel, Hjemmel, Korrespondansetype, Sakskode } from '../typer.ts';
 
 /**
  * Typen korrespondanse i ubestemt og bestemt form (OV-U79): brevet omtaler den med den ubestemte
@@ -120,9 +120,29 @@ export const FORHOLDET = 'forholdet';
 export const cellene = (tabell: string): string[][] =>
   tabell.split('\n').map((rad) => rad.split('\t'));
 
-/** Oversiktstabellen i avsnittet for punktet `OVERSIKTEN`, under overskriften (`cellene`). */
-export const tabellenIAvsnittet = (a: { laast: string; overskrift?: string }): string[][] =>
-  cellene(a.laast.slice(a.overskrift?.length ?? 0).trimStart());
+/** Oversiktstabellen i avsnittet for punktet `OVERSIKTEN`, under overskriften. */
+export const tabellenIAvsnittet = (
+  a: Pick<Avsnitt, 'laast' | 'overskrift' | 'oppbygning'>
+): string[][] =>
+  a.oppbygning?.art === 'tabell'
+    ? a.oppbygning.rader
+    : cellene(a.laast.slice(a.overskrift?.length ?? 0).trimStart());
+
+export const tekstenIDelen = (del: Avsnittsdel): string =>
+  del.art === 'tekst'
+    ? del.tekst
+    : (del.art === 'lagslinje' ? del.etikett : del.betegnelse) + (del.fortsettelse ?? '');
+
+/** Den låste teksten i den lagrede inndelingen, med skilletegnene PDF-en bruker. */
+export function laastMedOppbygning(a: Avsnitt): string | undefined {
+  const oppbygning = a.oppbygning;
+  if (oppbygning === undefined) return undefined;
+  const deler =
+    oppbygning.art === 'tabell'
+      ? [oppbygning.rader.map((rad) => rad.join('\t')).join('\n')]
+      : (oppbygning.deler ?? []).map(tekstenIDelen);
+  return (a.overskrift === undefined ? deler : [a.overskrift, ...deler]).join('\n\n');
+}
 
 /** Radene for postene i tabellen, i rekkefølgen i `Avsnitt.poster` (svaret 16.11 i #1997). */
 export const postradene = (tabell: string[][]): string[][] => tabell.slice(1, -1);
@@ -166,6 +186,17 @@ export interface PunktMedBegrunnelse {
 export function punkteneMedBegrunnelse(avsnitt: readonly Avsnitt[]): PunktMedBegrunnelse[] {
   return avsnitt.flatMap((a) => {
     if (a.punkt === undefined || UTEN_BEGRUNNELSE.has(a.punkt)) return [];
+    if (a.oppbygning?.art === 'avsnitt') {
+      const foerste = a.oppbygning.deler?.[0];
+      return [
+        {
+          punkt: a.punkt,
+          ...(a.overskrift === undefined ? {} : { overskrift: a.overskrift }),
+          ...(foerste?.art === 'kravpost' ? { kravpost: tekstenIDelen(foerste) } : {}),
+          foerstIPunktet: a.overskrift ?? (foerste ? tekstenIDelen(foerste) : ''),
+        },
+      ];
+    }
     const linjene = a.laast.split('\n\n');
     const foersteAvsnitt = a.overskrift === undefined ? linjene[0] : linjene[1];
     const kravpost =

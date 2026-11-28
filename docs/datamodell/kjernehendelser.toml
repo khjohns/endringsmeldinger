@@ -1,4 +1,5 @@
-# Hendelsestypene TS-kjernen skriver i `hendelse` (#320, B-10, B-17), i format 1.
+# Hendelsestypene TS-kjernen skriver i `hendelse` (#320, B-10, B-17).
+# Kjernen skriver format 1 og leser også felt som er merket med format 2.
 #
 # Rett her, ikke i kjernehendelser.md. Den lages av
 #   /tmp/venv/bin/python docs/verktoy/datamodell.py
@@ -61,8 +62,14 @@ Det som ikke kunne gis på den datoen, et svar på en kravversjon som da ikke va
 gjeldende eller en aksept av et svar som da ikke var byggherrens gjeldende svar,
 står uten virkning. Et krav sendt før totalentreprenørens siste krav i sporet
 blir ikke gjeldende, men datoen regnes med for hvilket varsel som kom først
-(OV-U102)."""
-felt = ["krav", "svar", "utsagn", "opplysninger", "dokumentasjon", "brevtekst", "brevtittel", "brevnummer", "merking", "deres_ref", "korrespondansetype", "sendemaate", "beskrivelse", "spor", "retter", "ikke_i_saken", "avsender", "ikke_fylt_ut"]
+(OV-U102).
+
+Format 2 kan ha `tittelopplysninger` sammen med `brevtittel`: `sak` med `kode`
+(`koe` eller `eo`) og positivt heltall `loepenummer`, og `paaberopt_forhold`
+med underkategorien når tittelen nevner en påberopelse. `traadtittel` er brevets
+frosne betegnelse i brevtråden. Feltene hører til brev med tekst fra løsningen
+(MM-U57)."""
+felt = ["krav", "svar", "utsagn", "opplysninger", "dokumentasjon", "brevtekst", "brevtittel", "tittelopplysninger", "traadtittel", "brevnummer", "merking", "deres_ref", "korrespondansetype", "sendemaate", "beskrivelse", "spor", "retter", "ikke_i_saken", "avsender", "ikke_fylt_ut"]
 grunnlag = "MM-U10, LV-U2, OV-U4, OV-U16, OV-U17, OV-U18, OV-U80, OV-U98, MM-U43 punkt 9, designnotatet 4.1. Navnene `retter` og `ikke_i_saken` er arbeidsvalget 22.10 i #1045. `brevtittel` er MM-U3 og svaret 03.11 i #1488. `brevnummer` er arbeidsvalget N3 A i #1497. `korrespondansetype` er D1 A i #1497, med `moetereferat` og `notat` fra kapittel D i kontraktsgrunnlaget (B i #2056). `sendemaate` er OV-U79, med verdiene fra skjemaet i Varden (#807). At sendemåten og beskrivelsen er valgfrie til skjemaet i Varden har dem, er arbeidsvalget 2 A 16.11 i #807. `merking` er avgjørelsen fra oppdragsgiver 04.11 i #1570. `deres_ref` er arbeidsvalget A-3 A i #1497. `avsender` er OV-U79 og OV-U80 (#2069): parten som sendte et brev registrert som dokumentasjon, bare når det er motparten av den som la det til. `ikke_fylt_ut` er svaret 27.11 i #807 (D-12 i BF-49): skjemaet for kravet eller svaret parten avbrøt, `krav` eller `svar`, bare i et brev registrert som dokumentasjon og ikke i et brev motparten sendte. Ingen regel leser det"
 
 # ---------------------------------------------------------------------------
@@ -388,8 +395,16 @@ overskriften med nummeret (`overskrift`), som også står først i `laast` (B-1 
 Punktet med oversiktstabellen i et svar på vederlaget har nøkkelen til posten for hver
 rad (`poster`), i samme rekkefølge som radene mellom kolonnene og summen (OV-U73,
 svaret 16.11 i #1997). Det som ikke står i teksten, regnes ikke som meddelt. Appens vurdering står
-ikke i teksten, og ingen regel leser den. Et registrert brev har ingen (MM-U17)."""
-felt = ["gjelder", "punkt", "overskrift", "laast", "utdypning", "poster"]
+ikke i teksten, og ingen regel leser den. Et registrert brev har ingen (MM-U17).
+
+Format 2 kan ha `oppbygning` i avsnittet (MM-U57). For `art = avsnitt` står
+delene under overskriften i `deler` i brevets rekkefølge. En del er `tekst`
+med `tekst`, `lagslinje` med `etikett`, eller `kravpost` med `betegnelse`.
+Lagslinjen og kravposten kan ha `fortsettelse` med teksten etter det fremhevede
+leddet, inkludert skilletegn. For `art = tabell` står `rader` som lister med
+én tekst per celle, med kolonneoverskriftene først og summen sist.
+Oppbygningen gjengir ordene i `laast` i samme rekkefølge."""
+felt = ["gjelder", "punkt", "overskrift", "laast", "utdypning", "poster", "oppbygning"]
 grunnlag = "LV-U2, LV-U3, LV-U4, B-13 om begrunnelsestekst, KA-U22, KA-U25, OV-U73, MM-U50"
 
 [[del]]

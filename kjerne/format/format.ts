@@ -1,5 +1,5 @@
 /**
- * Lagringsformatet for hendelsene TS-kjernen skriver, format 1 (B-10, #273,
+ * Lagringsformatet for hendelsene TS-kjernen skriver og leser (B-10, #273,
  * designnotatet `docs/design-hendelsesformat-2026-10-09.md`). Én rad per
  * dokument. Hvert krav, svar, utsagn og hver opplysning har en UUID fra
  * serveren, og relasjonene står som `gjelder` og `erstatter`.
@@ -49,12 +49,14 @@ import {
 /** Formatversjonen kjernen skriver. Står i kolonnen `format`. */
 export const FORMAT = 1;
 
+export const FORMAT_MED_BREVOPPBYGNING = 2;
+
 /**
  * Det høyeste formatet kjernen leser. Et nytt format leses i én versjon av
  * kjernen før det skrives i den neste, så en tilbakerulling ett trinn ikke
  * stopper noen sak (B-10, #316). `FORMAT` er aldri høyere.
  */
-export const LESERFORMAT = 1;
+export const LESERFORMAT = 2;
 
 export const HENDELSESTYPER = ['sak_opprettet', 'dokument_registrert'] as const;
 
@@ -293,6 +295,41 @@ export const OPPLYSNING: Record<(typeof OPPLYSNINGSSLAG)[number], Skjema> = {
   ),
 };
 
+const AVSNITTSDEL: Skjema = {
+  anyOf: [
+    objekt({ art: { const: 'tekst' }, tekst: TEKST }, ['art', 'tekst']),
+    objekt({ art: { const: 'lagslinje' }, etikett: TEKST, fortsettelse: TEKST }, [
+      'art',
+      'etikett',
+    ]),
+    objekt({ art: { const: 'kravpost' }, betegnelse: TEKST, fortsettelse: TEKST }, [
+      'art',
+      'betegnelse',
+    ]),
+  ],
+};
+
+const AVSNITTSOPPBYGNING: Skjema = {
+  anyOf: [
+    objekt({ art: { const: 'avsnitt' }, deler: liste(AVSNITTSDEL) }, ['art']),
+    objekt(
+      {
+        art: { const: 'tabell' },
+        rader: {
+          type: 'array',
+          minItems: 3,
+          items: {
+            type: 'array',
+            minItems: 2,
+            items: { type: 'string', pattern: '^[^\\t\\n\\r\\f\\v]+$' },
+          },
+        },
+      },
+      ['art', 'rader']
+    ),
+  ],
+};
+
 /**
  * Brevteksten i et brev appen sender (LV-U2, LV-U3, #369): ett avsnitt per element, eller per
  * punkt i et element med punkter (LV-U70), med den låste delen og utdypningen hver for
@@ -307,9 +344,21 @@ export const BREVTEKST: Skjema = liste(
       laast: TEKST,
       utdypning: TEKST,
       poster: liste(ID),
+      oppbygning: AVSNITTSOPPBYGNING,
     },
     ['gjelder', 'laast']
   )
+);
+
+const TITTEL_OPPLYSNINGER: Skjema = objekt(
+  {
+    sak: objekt({ kode: { enum: ['koe', 'eo'] }, loepenummer: { type: 'integer', minimum: 1 } }, [
+      'kode',
+      'loepenummer',
+    ]),
+    paaberopt_forhold: ID,
+  },
+  ['sak']
 );
 
 /**
@@ -341,6 +390,8 @@ export const DOKUMENT: Skjema = objekt(
     dokumentasjon: liste(VEDLEGG),
     brevtekst: BREVTEKST,
     brevtittel: TEKST,
+    tittelopplysninger: TITTEL_OPPLYSNINGER,
+    traadtittel: TEKST,
     brevnummer: { type: 'integer', minimum: 1 },
     merking: TEKST,
     deres_ref: liste(TEKST),

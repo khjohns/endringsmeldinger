@@ -4265,9 +4265,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'leseren forstår et punkt i brevteksten der overskriften ikke står først i den låste delen (MM-U2, LV-U70)',
     fil: `${K}/format/leser.ts`,
-    endringer: [
-      ['(a.laast !== a.overskrift && !a.laast.startsWith(`${a.overskrift}\\n\\n`))', 'false'],
-    ],
+    endringer: [['!a.laast.startsWith(`${a.overskrift}\\n\\n`)', 'false']],
     mal: ['en overskrift som ikke står først, gjør saken ikke forstått'],
   },
   {
@@ -9039,6 +9037,18 @@ const MUTASJONER: Mutasjon[] = [
       ["  if (vist.merking !== laget.merking) return avvik('Vår ref. (merkingen)');\n", ''],
     ],
     mal: ['avviser sendingen når kontraktsforkortelsen er endret etter forhåndsvisningen'],
+  },
+  {
+    id: 'F2296a',
+    feilklasse: 'leseren tolker ordlyden i tittelen selv om tittelopplysningene er lagret (MM-U57)',
+    fil: `${K}/format/leser.ts`,
+    endringer: [
+      [
+        'avvikITittelen(data.brevtittel, dokument, data.tittelopplysninger)',
+        'avvikITittelen(data.brevtittel, dokument)',
+      ],
+    ],
+    mal: ['saken er forstått når tittelopplysningene nevner forholdet med en annen ordlyd'],
   },
 ];
 

@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/svelte';
 import Brev from '#lib/components/varden/Brev.svelte';
 import { SKJEMA, brevrefFra } from '#lib/components/varden/tekster/index.ts';
+import type { Avsnitt } from '#kjerne/typer.ts';
 
 afterEach(cleanup);
 
@@ -22,6 +23,87 @@ const brev = (ekstra: Record<string, unknown> = {}) =>
     avsnitt: [{ gjelder: 'svar', laast: 'Byggherren svarer.' }],
     ...ekstra,
   });
+
+describe('et sendt brev med frosset oppbygning (MM-U57)', () => {
+  const vis = (avsnitt: Avsnitt) => brev({ sendt: '2026-10-20T08:12:00Z', avsnitt: [avsnitt] });
+
+  it('fremhever lagslinjen fra avsnittsdelen også med en annen ordlyd (LV-U34)', () => {
+    vis({ gjelder: 'svar', punkt: 'P1', laast: 'Subsidiært, hvis innsigelsen fører frem' });
+    const fetLagslinje = () => screen.getByTestId('laast-tekst').querySelector('.lagslinje b');
+    expect(fetLagslinje()?.textContent).toBe('Subsidiært');
+    cleanup();
+    const oppbygning = {
+      art: 'avsnitt',
+      deler: [
+        {
+          art: 'lagslinje',
+          etikett: 'I andre rekke',
+          fortsettelse: ' – dersom innsigelsen fører frem.',
+        },
+        { art: 'tekst', tekst: 'Subsidiært' },
+      ],
+    } satisfies Avsnitt['oppbygning'];
+    vis({
+      gjelder: 'svar',
+      punkt: 'P1',
+      laast: 'I andre rekke – dersom innsigelsen fører frem.\n\nSubsidiært',
+      oppbygning,
+    });
+    expect(fetLagslinje()?.textContent).toBe('I andre rekke');
+    expect(screen.getByText('Subsidiært')).toHaveTextContent('Subsidiært');
+    expect(screen.getByText('Subsidiært')).not.toHaveClass('lagslinje');
+  });
+
+  it('viser lagrede avsnittsgrenser og fremhever kravpostens betegnelse (KA-U53, LV-U70)', () => {
+    vis({ gjelder: 'krav', punkt: 'P1', laast: 'P1 Fundamentet.\n\nKravet gjelder arbeid.' });
+    const avsnittene = () => [...screen.getByTestId('laast-tekst').querySelectorAll('p')];
+    expect(avsnittene().map((p) => p.textContent)).toEqual([
+      'P1 Fundamentet.',
+      'Kravet gjelder arbeid.',
+    ]);
+    expect(avsnittene()[0]?.querySelector('b')?.textContent).toBe('P1');
+    cleanup();
+    vis({
+      gjelder: 'krav',
+      punkt: 'P1',
+      laast: 'Arbeidspost 1: Fundamentet. Kravet gjelder arbeid.',
+      oppbygning: {
+        art: 'avsnitt',
+        deler: [
+          { art: 'kravpost', betegnelse: 'Arbeidspost 1', fortsettelse: ': Fundamentet.' },
+          { art: 'tekst', tekst: 'Kravet gjelder arbeid.' },
+        ],
+      },
+    });
+    expect(avsnittene().map((p) => p.textContent)).toEqual([
+      'Arbeidspost 1: Fundamentet.',
+      'Kravet gjelder arbeid.',
+    ]);
+    expect(avsnittene()[0]?.querySelector('b')?.textContent).toBe('Arbeidspost 1');
+  });
+
+  it('viser kolonner, poster og sum fra den lagrede tabellen (OV-U73)', () => {
+    const rader = [
+      ['Post', 'Godkjent'],
+      ['P1', '10 kr'],
+      ['Sum', '10 kr'],
+    ];
+    vis({ gjelder: 'svar', punkt: 'oversikt', laast: rader.map((r) => r.join('\t')).join('\n') });
+    expect(screen.getByRole('columnheader', { name: 'Godkjent' })).toBeVisible();
+    cleanup();
+    vis({
+      gjelder: 'svar',
+      punkt: 'oversikt',
+      laast: 'Post Godkjent beløp\nP1 10 kr\nTil sammen 10 kr',
+      oppbygning: {
+        art: 'tabell',
+        rader: [['Post', 'Godkjent beløp'], rader[1], ['Til sammen', '10 kr']],
+      },
+    });
+    expect(screen.getByRole('columnheader', { name: 'Godkjent beløp' })).toBeVisible();
+    expect(screen.getByRole('rowheader', { name: 'Til sammen' }).closest('tr')).toHaveClass('sum');
+  });
+});
 
 describe('Brevhodet', () => {
   it('har avsender, mottaker, referansene og datoen, med partene skrevet fullt ut (prototypen, LV-U23, sprak.md «Partene»)', () => {

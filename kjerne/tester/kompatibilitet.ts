@@ -14,8 +14,8 @@
  * versjon som møter et nyere format, stopper saken for bindende kommandoer uten
  * å hoppe over raden eller skrive om noe.
  *
- * Format 2 er her bare et høyere nummer på samme skjema; prøven gjelder
- * versjonsgrensen, ikke innholdet i et framtidig format.
+ * Tabellen prøver versjonsgrensen. Feltene i format 2 prøves i
+ * `brevoppbygning.test.ts`.
  */
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -25,17 +25,14 @@ import { visning } from '../utledning/visning.ts';
 import { KJERNE, type Kjerne } from '../versjon.ts';
 import { bygg, type Baner } from './baner.ts';
 import type { Handling } from './klient.ts';
+import type { Avsnitt } from '../typer.ts';
 
-const V1: Kjerne = { ...KJERNE };
-const V2A: Kjerne = {
-  ...KJERNE,
-  projeksjonsversjon: KJERNE.projeksjonsversjon + 1,
-  leserformat: KJERNE.leserformat + 1,
-};
+const V1: Kjerne = { ...KJERNE, format: 1, leserformat: 1 };
+const V2A: Kjerne = { ...KJERNE, format: 1, leserformat: 2 };
 const V2B: Kjerne = {
   ...V2A,
-  projeksjonsversjon: KJERNE.projeksjonsversjon + 2,
-  format: KJERNE.format + 1,
+  projeksjonsversjon: KJERNE.projeksjonsversjon + 1,
+  format: 2,
 };
 export const VERSJONER: Record<string, Kjerne> = { v1: V1, v2a: V2A, v2b: V2B };
 
@@ -125,6 +122,40 @@ export function kompatibiliteten(lagBaner: () => Baner): void {
       expect((await b.prov(FRIST)).godtatt).toBe(true);
       expect(await ny.journal()).toEqual(journalA);
       expect(await gammel.journal()).toEqual(journalB);
+    });
+
+    it('leser frosne tittelopplysninger fra en lagret format 2-rad etter tilbakerulling (MM-U57, B-10)', async () => {
+      const bane = await baner.bane();
+      const k = await bygg(bane, ['krav_eo'], V2A);
+      const foer = await bane.journal();
+      const utfall = await k.prov(VEDERLAG);
+      if (!utfall.godtatt) throw new Error('Forutsetning: vederlagskravet ble avvist');
+      const brev = utfall.hendelser.at(-1)!;
+      const [foerste, ...resten] = brev.data.brevtekst as Avsnitt[];
+      const sak = bane.sakskode ?? { kode: 'koe' as const, loepenummer: 17 };
+      const tekst = 'Kravet gjelder justering av vederlaget.';
+      expect(brev.format).toBe(1);
+      expect((await lesSak(bane.sakId, foer, baner.buffer(), V1)).kilde).toBe('utledet');
+      const data = {
+        ...brev.data,
+        brevtittel: 'Justering av vederlaget',
+        tittelopplysninger: { sak },
+        traadtittel: 'Krav om justering',
+        brevtekst: [
+          {
+            ...foerste,
+            laast: [foerste.overskrift, tekst].filter(Boolean).join('\n'),
+            oppbygning: { art: 'avsnitt', deler: [{ art: 'tekst', tekst }] },
+          },
+          ...resten,
+        ] satisfies Avsnitt[],
+      };
+      await bane.skriv([{ ...brev, format: 2, data }], foer.at(-1)!.versjon);
+      const journal = await bane.journal();
+      expect(journal.at(-1)?.format).toBe(2);
+      expect(journal.at(-1)?.data).toEqual(data);
+      expect((await lesSak(bane.sakId, journal, baner.buffer(), V2A)).kilde).toBe('utledet');
+      expect((await lesSak(bane.sakId, journal, baner.buffer(), V1)).kilde).toBe('stoppet');
     });
   });
 }

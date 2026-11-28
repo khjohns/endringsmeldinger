@@ -63,6 +63,30 @@ async function vis(steg: Handling[]) {
 }
 
 describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
+  it('vederlagsoversikten leser kolonnene fra den frosne tabellen (MM-U57, OV-U73)', async () => {
+    const u = await utledning(BF44.steg);
+    const kontroll = kravetOgSvaretI(u)!;
+    const rader = kontroll.tabell!.map((r) => r.map((c) => (c === 'Sum' ? 'Til sammen' : c)));
+    expect(kontroll.tabell!.at(-1)![0]).toBe('Sum');
+
+    const brev = brevene(u).map(
+      (b): Brevet => ({
+        ...b,
+        avsnitt:
+          b.avsnitt?.map((a) =>
+            a.punkt === 'oversikt'
+              ? {
+                  ...a,
+                  laast: [a.overskrift, ...rader.map((r) => r.join(' '))].join('\n'),
+                  oppbygning: { art: 'tabell', rader },
+                }
+              : a
+          ) ?? null,
+      })
+    );
+    expect(kravetOgSvaret(u, brev)?.tabell).toEqual(rader);
+  });
+
   it('svaret med tre lag: 0 kr prinsipalt, 110 000 kr subsidiært og 130 000 kr videre subsidiært, som i brevet (D-1, D-2, OV-U31, OV-U73)', async () => {
     const k = kravetOgSvaretI(await utledning(BF44.steg))!;
     expect(k.krevd).toBe(190000);
