@@ -1653,6 +1653,13 @@
       "dato": "2026-11-27",
       "ref": "../plans/vedtak.md#mm-u63",
       "radetikett": "MM-U63: Totalentreprenørens retting av datoen for et varsel sendt utenfor løsningen etter punkt 8 i samlevedtaket for retting av sendt brev"
+    },
+    {
+      "id": "MM-U65",
+      "type": "vedtak",
+      "dato": "2026-11-28",
+      "ref": "../plans/vedtak.md#mm-u65",
+      "radetikett": "MM-U65: Før den fullstendige rettingsflyten etter punkt 1–7 er bygget, retter avsenderen en feil kategori eller et feil varsel etter punkt 9 med et innlegg med henvisning til brevet."
     }
   ],
   "rader": [
