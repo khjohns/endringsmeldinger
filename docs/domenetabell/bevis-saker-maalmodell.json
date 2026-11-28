@@ -12196,6 +12196,320 @@
           }
         }
       ]
+    },
+    {
+      "id": "F-MM-U66-2",
+      "forslag": "Totalentreprenøren oppga feil dato for når arbeidet ble utført. Totalentreprenøren sender et innlegg om datoen og sender deretter en ny versjon av fristkravet.",
+      "rader": ["KA-61", "KA-01"],
+      "start": null,
+      "forventningsgrunnlag": "avklart_tolkning",
+      "steg": [
+        { "handling": "krav", "spor": "forhold", "underkategori": "irregulaer_endring", "navn": "K-g1" },
+        {
+          "handling": "krav",
+          "spor": "frist",
+          "dager": 20,
+          "utdypning": "Arbeidet ble utført 16. september 2026 og forsinket arbeidet som skulle følge.",
+          "navn": "K-f1"
+        },
+        {
+          "handling": "brev",
+          "navn": "D3",
+          "svar": [
+            {
+              "spor": "frist",
+              "gjelder": "K-f1",
+              "varsel_i_tide": true,
+              "spesifisering_i_tide": true,
+              "hindring": true,
+              "dager": 10,
+              "navn": "S-f1"
+            }
+          ]
+        },
+        {
+          "handling": "innlegg",
+          "part": "TE",
+          "gjelder": "K-f1",
+          "navn": "D4",
+          "tittel": "Datoen arbeidet ble utført",
+          "utdypning": "Arbeidet ble utført 17. september 2026."
+        },
+        {
+          "handling": "krav",
+          "spor": "frist",
+          "dager": 20,
+          "utdypning": "Arbeidet ble utført 17. september 2026 og forsinket arbeidet som skulle følge.",
+          "navn": "K-f2"
+        },
+        {
+          "handling": "brev",
+          "navn": "D6",
+          "svar": [
+            {
+              "spor": "frist",
+              "gjelder": "K-f2",
+              "varsel_i_tide": true,
+              "spesifisering_i_tide": true,
+              "hindring": true,
+              "dager": 10,
+              "navn": "S-f2"
+            }
+          ]
+        }
+      ],
+      "kontroller": [
+        {
+          "etter": 4,
+          "rolle": "mal",
+          "kilde": ["MM-U59", "MM-U47"],
+          "forventet": {
+            "avvist": false,
+            "gjeldende_krav.frist": "K-f1",
+            "gjeldende_svar.frist": "S-f1"
+          }
+        },
+        {
+          "etter": 5,
+          "rolle": "mal",
+          "kilde": ["MM-U59"],
+          "forventet": {
+            "gjeldende_krav.frist": "K-f2",
+            "gjeldende_svar.frist": null
+          }
+        },
+        {
+          "etter": 6,
+          "rolle": "mal",
+          "kilde": ["MM-U59"],
+          "forventet": {
+            "gjeldende_svar.frist": "S-f2",
+            "svar.S-f2.gjelder": "K-f2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F-MM-U66-4",
+      "forslag": "Totalentreprenøren tilbød fast sum for kravposten P1, men mente regningsarbeid. Etter byggherrens svar sender totalentreprenøren en ny kravversjon med regningsarbeid for P1.",
+      "rader": ["KA-55", "KA-01"],
+      "start": "godkjent_forhold",
+      "forventningsgrunnlag": "avklart_tolkning",
+      "steg": [
+        {
+          "handling": "krav",
+          "spor": "vederlag",
+          "navn": "K-v1",
+          "kravposter": [{ "oppgjoersform": "tilbud", "belop": 100000 }]
+        },
+        {
+          "handling": "brev",
+          "svar": [
+            {
+              "spor": "vederlag",
+              "gjelder": "K-v1",
+              "navn": "S-v1",
+              "kravposter": [{ "post": "P1", "vurdering": "delvis", "godkjent_belop": 60000 }]
+            }
+          ]
+        },
+        {
+          "handling": "krav",
+          "spor": "vederlag",
+          "navn": "K-v2",
+          "kravposter": [{ "post": "P1", "oppgjoersform": "regningsarbeid" }]
+        },
+        {
+          "handling": "brev",
+          "svar": [
+            {
+              "spor": "vederlag",
+              "gjelder": "K-v2",
+              "navn": "S-v2",
+              "kravposter": [{ "post": "P1", "metode_akseptert": true }]
+            }
+          ]
+        }
+      ],
+      "kontroller": [
+        {
+          "etter": 2,
+          "rolle": "forutsetning",
+          "kilde": ["OV-U115"],
+          "forventet": {
+            "gjeldende_svar.vederlag": "S-v1",
+            "svar.S-v1.gjelder": "K-v1"
+          }
+        },
+        {
+          "etter": 3,
+          "rolle": "mal",
+          "kilde": ["MM-U59", "OV-U115"],
+          "forventet": {
+            "avvist": false,
+            "gjeldende_krav.vederlag": "K-v2",
+            "gjeldende_svar.vederlag": null,
+            "svar.S-v1.gjelder": "K-v1"
+          }
+        },
+        {
+          "etter": 4,
+          "rolle": "mal",
+          "kilde": ["MM-U59", "OV-U115"],
+          "forventet": {
+            "svar.S-v2.gjelder": "K-v2",
+            "standpunkt.S-v2.oppgjoersform.hjemmel": "34.4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F-MM-U66-7",
+      "forslag": "Totalentreprenøren viste til feil tegning i fristkravet og sender et innlegg med riktig tegningsnummer.",
+      "rader": ["KA-61"],
+      "start": null,
+      "forventningsgrunnlag": "avklart_tolkning",
+      "steg": [
+        { "handling": "krav", "spor": "forhold", "underkategori": "irregulaer_endring", "navn": "K-g1" },
+        {
+          "handling": "krav",
+          "spor": "frist",
+          "dager": 20,
+          "navn": "K-f1",
+          "utdypning": "Endringen vist på tegning A-12 forsinket arbeidet som skulle følge."
+        },
+        {
+          "handling": "innlegg",
+          "part": "TE",
+          "gjelder": "K-f1",
+          "navn": "D3",
+          "tittel": "Tegningen som viser endringen",
+          "utdypning": "Endringen er vist på tegning A-21."
+        }
+      ],
+      "kontroller": [
+        {
+          "etter": 3,
+          "rolle": "mal",
+          "kilde": ["MM-U59", "MM-U47"],
+          "forventet": {
+            "avvist": false,
+            "gjeldende_krav.frist": "K-f1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F-MM-U66-8",
+      "forslag": "Totalentreprenøren varslet etter punkt 34.1.2, men mente punkt 33.4. Totalentreprenøren sender et innlegg om feilen og sender deretter varselet etter punkt 33.4.",
+      "rader": ["KA-61", "VS-06", "VS-07"],
+      "start": null,
+      "forventningsgrunnlag": "avklart_tolkning",
+      "steg": [
+        { "handling": "krav", "spor": "forhold", "underkategori": "irregulaer_endring", "navn": "K-g1" },
+        { "handling": "varsel", "spor": "vederlag", "navn": "D2" },
+        {
+          "handling": "innlegg",
+          "part": "TE",
+          "gjelder": "D2",
+          "navn": "D3",
+          "tittel": "Bestemmelsen varselet skulle vise til",
+          "utdypning": "Totalentreprenøren mente å varsle om fristforlengelse etter punkt 33.4."
+        },
+        { "handling": "varsel", "spor": "frist", "navn": "D4" }
+      ],
+      "kontroller": [
+        {
+          "etter": 3,
+          "rolle": "mal",
+          "kilde": ["MM-U65", "MM-U47"],
+          "forventet": {
+            "avvist": false,
+            "varsel.vederlag": "D2",
+            "varsel.frist": null
+          }
+        },
+        {
+          "etter": 4,
+          "rolle": "mal",
+          "kilde": ["MM-U65", "VS-U15"],
+          "forventet": {
+            "avvist": false,
+            "varsel.vederlag": "D2",
+            "varsel.frist": "D4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F-MM-U66-10",
+      "forslag": "Totalentreprenørens innlegg viser til svaret på fristkravet ved en feil. Totalentreprenøren sender et nytt innlegg som viser til svaret på vederlagskravet.",
+      "rader": ["KA-61"],
+      "start": "krav_irreg",
+      "forventningsgrunnlag": "avklart_tolkning",
+      "steg": [
+        {
+          "handling": "brev",
+          "navn": "D4",
+          "svar": [
+            {
+              "spor": "vederlag",
+              "navn": "S-v1",
+              "vurdering": "delvis",
+              "godkjent_belop": 60000
+            }
+          ]
+        },
+        {
+          "handling": "brev",
+          "navn": "D5",
+          "svar": [
+            {
+              "spor": "frist",
+              "navn": "S-f1",
+              "varsel_i_tide": true,
+              "spesifisering_i_tide": true,
+              "hindring": true,
+              "dager": 10
+            }
+          ]
+        },
+        {
+          "handling": "innlegg",
+          "part": "TE",
+          "gjelder": "D5",
+          "navn": "D6",
+          "tittel": "Merknad til svaret på vederlagskravet",
+          "utdypning": "Transportkostnadene inngår i vederlagskravet."
+        },
+        {
+          "handling": "innlegg",
+          "part": "TE",
+          "gjelder": "D4",
+          "navn": "D7",
+          "tittel": "Riktig henvisning for merknaden til svaret",
+          "utdypning": "Merknaden om transportkostnadene gjelder svaret på vederlagskravet."
+        }
+      ],
+      "kontroller": [
+        {
+          "etter": 3,
+          "rolle": "mal",
+          "kilde": ["MM-U47"],
+          "forventet": {
+            "deres_ref.D6": ["05"]
+          }
+        },
+        {
+          "etter": 4,
+          "rolle": "mal",
+          "kilde": ["MM-U47", "MM-U50"],
+          "forventet": {
+            "deres_ref.D6": ["05"],
+            "deres_ref.D7": ["04"]
+          }
+        }
+      ]
     }
   ],
   "genererte": {
