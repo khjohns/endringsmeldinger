@@ -16,6 +16,7 @@ import {
   Skrivefeil,
   type Utfall,
   forhaandsvis,
+  forhaandsvistBrev,
   frysBrev,
   laastTekst,
   utledJournal,
@@ -137,18 +138,10 @@ export function sak(sakstittel = TITTEL, sakskode?: Sakskode, forkortelse: strin
   const prov = (part: Part, kommando: Data, kjerne = KJERNE): Utfall => {
     const k = medIder(kommando);
     try {
-      if (!('brevtekst' in k)) {
-        const vist = forhaandsvis(
-          structuredClone(k),
-          kontekst(part),
-          journal,
-          kjerne,
-          mellomlager(k)
-        );
-        const t = vist.godtatt ? laastTekst(vist.hendelser.at(-1)!) : null;
-        if (t) k.brevtekst = t;
-      }
-      return vurder(k, kontekst(part), journal, kjerne, mellomlager(k));
+      const vedlegg = mellomlager(k);
+      const vist = forhaandsvis(structuredClone(k), kontekst(part), journal, kjerne, vedlegg);
+      const brev = vist.godtatt ? forhaandsvistBrev(vist.hendelser.at(-1)!) : null;
+      return vurder({ ...brev, ...k }, kontekst(part), journal, kjerne, vedlegg);
     } catch (feil) {
       // 7.1.2 i designnotatet: kjernen skal forstå det den selv skriver.
       if (feil instanceof Skrivefeil) throw new AssertionError({ message: feil.message });

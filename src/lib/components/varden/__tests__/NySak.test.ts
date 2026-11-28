@@ -21,8 +21,9 @@ import {
   type VedleggForNySak,
 } from '#lib/components/varden/nysak.ts';
 import type { Kjernevedlegg } from '#lib/api/kjerne.ts';
-import { kravMotNySak, laastTekstI, type Saksmerking } from '#lib/kjernesak/brevtekst.ts';
+import { brevfeltene, harTekst, kravMotNySak, type Saksmerking } from '#lib/kjernesak/brevtekst.ts';
 import { ApiError } from '#lib/api/client.ts';
+import { nySakKropp } from '#lib/api/kjerne.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { brevtittel, NYSAK, SENDEFEIL } from '#lib/components/varden/tekster/index.ts';
 import { STOERSTE_VEDLEGG } from '#lib/components/varden/vedlegg.ts';
@@ -365,7 +366,15 @@ describe('skjemaet for ny sak (BF-05)', () => {
       paalegg_mottatt: '2026-09-15',
     });
     expect(sendt.paaberopelse.utdypning).toBe(BESKRIVELSE);
-    expect(sendt.tekst.length).toBeGreaterThan(0);
+    expect(sendt).toMatchObject({
+      brev: {
+        brevtittel: screen.getByRole('article').getAttribute('aria-label'),
+        merking: 'K201-KOE-017-01',
+        deres_ref: [],
+        brevtekst: expect.arrayContaining([expect.stringContaining('Teglforblending på fasaden')]),
+      },
+    });
+    expect(screen.getByRole('article')).toHaveTextContent('K201-KOE-017-01');
   });
 
   it('#1037: vedleggene lastes opp før saken finnes, og påberopelsen og brevet binder dem', async () => {
@@ -382,7 +391,7 @@ describe('skjemaet for ny sak (BF-05)', () => {
     );
     expect(sendt.paaberopelse.dokumentasjon).toEqual(ider);
     // Brevet kjernen lager, oppgir vedleggene (LV-U14).
-    expect(sendt.tekst.join('\n')).toContain('tegning.pdf');
+    expect(sendt.brev.brevtekst.join('\n')).toContain('tegning.pdf');
     expect(sendt.utkast.vedlegg.map((v) => v.filnavn)).toEqual(['tegning.pdf', 'referat.pdf']);
   });
 
@@ -458,7 +467,7 @@ describe('skjemaet for ny sak (BF-05)', () => {
     const nytt = andre.send.mock.calls[0][0];
     expect(nytt.opprettelse).toEqual(forsoek.opprettelse);
     expect(nytt.paaberopelse).toEqual(forsoek.paaberopelse);
-    expect(nytt.tekst).toEqual(forsoek.tekst);
+    expect(nySakKropp(nytt, 'id')).toEqual(nySakKropp(forsoek, 'id'));
     expect(andre.vedleggForNySak.lastOpp).not.toHaveBeenCalled();
   });
 
@@ -547,7 +556,7 @@ describe('skjemaet for ny sak (BF-05)', () => {
     await fyllIrregulaerEndring();
     await sendBrevet();
     await screen.findByText(SENDEFEIL.nyttNummer);
-    expect(send.mock.calls[0][0].tekst.join(' ')).toContain('KOE-17');
+    expect(nySakKropp(send.mock.calls[0][0], 'id').brevtekst.join(' ')).toContain('KOE-17');
     const avkrysning = screen.getByRole('checkbox', {
       name: 'Jeg har kontrollert brevet',
     }) as HTMLInputElement;
@@ -559,7 +568,7 @@ describe('skjemaet for ny sak (BF-05)', () => {
     await fireEvent.click(avkrysning);
     await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
     await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(2));
-    expect(send.mock.calls[1][0].tekst.join(' ')).toContain('KOE-18');
+    expect(nySakKropp(send.mock.calls[1][0], 'id').brevtekst.join(' ')).toContain('KOE-18');
   });
 
   it('LV-U46: er teksten annerledes av en annen grunn, står serverens melding og ikke meldingen om nummeret', async () => {
@@ -607,7 +616,7 @@ describe('saken i demoruta før opprettelsen (G-1, KT-U11)', () => {
   const opprettelse = { type: 'opprett_sak', sakstittel: 'Teglforblending' };
   const sakId = lagDemosak(forloep, 'start', 'TE').sakId;
   // Brevteksten har sakstittelen som navnet på forholdet (LV-U43).
-  const brev = kravMotNySak(
+  const vist = kravMotNySak(
     opprettelse,
     { ...paaberopelse, utdypning: BESKRIVELSE },
     'TE',
@@ -616,27 +625,28 @@ describe('saken i demoruta før opprettelsen (G-1, KT-U11)', () => {
     new Map(),
     sakId
   );
-  const tekst = 'avsnitt' in brev ? laastTekstI(brev)! : [];
+  if (!harTekst(vist)) throw new Error('Påberopelsen må kunne forhåndsvises.');
+  const brev = brevfeltene(vist);
 
   it('starter uten sak, og en avvist påberopelse etterlater ingen sak', async () => {
     const demosak = lagDemosak(forloep, 'start', 'TE');
     expect(demosak.journal()).toEqual([]);
-    await expect(
-      demosak.opprett({ sakId, opprettelse, paaberopelse, tekst })
-    ).rejects.toMatchObject({
-      data: { rule: 'BESKRIVELSE_MANGLER' },
-    });
+    await expect(demosak.opprett({ sakId, opprettelse, paaberopelse, brev })).rejects.toMatchObject(
+      {
+        data: { rule: 'BESKRIVELSE_MANGLER' },
+      }
+    );
     expect(demosak.journal()).toEqual([]);
   });
 
   it('skriver saken og påberopelsen når kjernen godtar dem, til versjonen ved neste kontrollpunkt', async () => {
     const demosak = lagDemosak(forloep, 'start', 'TE');
-    expect(tekst.length).toBeGreaterThan(0);
+    expect(brev.brevtekst.length).toBeGreaterThan(0);
     await demosak.opprett({
       sakId,
       opprettelse,
       paaberopelse: { ...paaberopelse, utdypning: BESKRIVELSE },
-      tekst,
+      brev,
     });
     const journal = demosak.journal();
     expect(journal[0].event_type).toBe('sak_opprettet');
@@ -647,12 +657,12 @@ describe('saken i demoruta før opprettelsen (G-1, KT-U11)', () => {
   it('#1526 punkt 3: demoruta avviser en kropp som serveren avviser, og etterlater ingen sak', async () => {
     const gyldig = { ...paaberopelse, utdypning: BESKRIVELSE };
     const avvist = [
-      { sakId, opprettelse: { sakstittel: 'Teglforblending ' }, paaberopelse: gyldig, tekst },
+      { sakId, opprettelse: { sakstittel: 'Teglforblending ' }, paaberopelse: gyldig, brev },
       {
         sakId,
         opprettelse,
         paaberopelse: { ...gyldig, innhold: { ...gyldig.innhold, tittel: 'Teglforblending' } },
-        tekst,
+        brev,
       },
     ];
     for (const kropp of avvist) {
@@ -687,9 +697,10 @@ describe('saken i demoruta før opprettelsen (G-1, KT-U11)', () => {
       new Map([[vedlegg.vedlegg_id, bundet]]),
       sakId
     );
-    const brevtekst = 'avsnitt' in brevet ? laastTekstI(brevet)! : [];
-    expect(brevtekst.join('\n')).toContain('tegning.pdf');
-    await demosak.opprett({ sakId, opprettelse, paaberopelse: medVedlegg, tekst: brevtekst });
+    if (!harTekst(brevet)) expect.fail('Påberopelsen med vedlegg må kunne forhåndsvises.');
+    const feltene = brevfeltene(brevet);
+    expect(feltene.brevtekst.join('\n')).toContain('tegning.pdf');
+    await demosak.opprett({ sakId, opprettelse, paaberopelse: medVedlegg, brev: feltene });
     expect(JSON.stringify(demosak.journal().at(-1)!.data)).toContain(vedlegg.vedlegg_id);
   });
 

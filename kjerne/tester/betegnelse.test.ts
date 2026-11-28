@@ -8,7 +8,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { forhaandsvis, laastTekst, utledJournal, vurder } from '../kommandoer/skriving.ts';
+import { forhaandsvis, forhaandsvistBrev, utledJournal, vurder } from '../kommandoer/skriving.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { type Svarvurdering } from '../frosset/byggeklosser.ts';
 import { enighetensVirkning } from '../utledning/utled.ts';
@@ -64,9 +64,9 @@ class Sak {
     };
     const vist = forhaandsvis(kommando, kontekst, this.journal, KJERNE, mellomlager(kommando));
     expect(vist.godtatt, JSON.stringify(vist)).toBe(true);
-    const laast = vist.godtatt ? laastTekst(vist.hendelser[0]!) : null;
-    const medTekst = laast ? { ...kommando, brevtekst: laast } : kommando;
-    const utfall = vurder(medTekst, kontekst, this.journal, KJERNE, mellomlager(kommando));
+    const brev = vist.godtatt ? forhaandsvistBrev(vist.hendelser[0]!) : null;
+    const medBrev = { ...kommando, ...brev };
+    const utfall = vurder(medBrev, kontekst, this.journal, KJERNE, mellomlager(kommando));
     expect(utfall.godtatt, JSON.stringify(utfall)).toBe(true);
     if (utfall.godtatt) this.journal.push(...utfall.hendelser);
   }

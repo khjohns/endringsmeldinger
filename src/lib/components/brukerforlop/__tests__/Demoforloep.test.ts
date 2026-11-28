@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { finnForloep, lagDemosak, type Demosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
-import { laastTekstI } from '#lib/kjernesak/brevtekst.ts';
+import { brevfeltene } from '#lib/kjernesak/brevtekst.ts';
 import { tomPost, vederlagssvaret, type Svarvalg } from '#lib/components/varden/kommandoer.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
 import {
@@ -65,9 +65,9 @@ async function bhSenderSvaret(demosak: Demosak) {
   const brevet = kjernesak.brev(kommando, undefined, true);
   if (!brevet || !('avsnitt' in brevet) || !brevet.avsnitt)
     throw new Error('Kjernen ga ikke noe brev for svaret.');
-  const vist = laastTekstI(brevet)!;
+  const vist = brevfeltene({ ...brevet, avsnitt: brevet.avsnitt });
   expect(await kjernesak.send(kommando, vist)).toBe(true);
-  return vist;
+  return vist.brevtekst;
 }
 
 beforeEach(() => vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Ingen nettverk.'))));

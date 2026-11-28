@@ -12,7 +12,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { catendaId } from '../autorisasjon.ts';
 import { sql } from '../datalag.ts';
-import { forhaandsvis, laastTekst } from '../../kjerne/kommandoer/skriving.ts';
+import { forhaandsvis, forhaandsvistBrev } from '../../kjerne/kommandoer/skriving.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { skrivHendelse } from '../kommandoer.ts';
 import { lesSaken } from '../lager.ts';
@@ -129,7 +129,7 @@ describe.skipIf(!TESTBASE_URL)('lesingen av vedleggene i skrivingen', () => {
     if (!vist.godtatt) throw new Error('Kravet ble ikke godtatt i forhåndsvisningen');
     const svar = await send(sakId, 1, {
       ...PAABEROPELSE,
-      brevtekst: laastTekst(vist.hendelser[0]),
+      ...forhaandsvistBrev(vist.hendelser[0]),
     });
     if (svar.status !== 201) throw new Error(`Kravet ble avvist: ${svar.status}`);
     return sakId;

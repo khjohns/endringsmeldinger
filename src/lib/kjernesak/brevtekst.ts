@@ -5,6 +5,7 @@ import {
   type Kontekst,
   type Vedleggsoppslag,
 } from '#kjerne/kommandoer/skriving.ts';
+import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import { opprettelse as opprett } from '#kjerne/kommandoer/opprettelse.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import type { Kjerne } from '#kjerne/versjon.ts';
@@ -15,8 +16,7 @@ import type { Avsnitt, Avvisning, Journalrad, Part, Sakskode } from '#kjerne/typ
  * Brevet kjernen lager for kommandoen mot journalen slik den er lastet (B-15):
  * avsnittene, eller avvisningen. `avsnitt` er `null` når kommandoen ikke lager
  * en tekst, som et registrert brev; da trenger kjernen vedleggene kommandoen viser
- * til (`vedlegg`). Avsenderen ser teksten, og kommandoen bærer den;
- * serveren avviser en annen (LV-U2). `brevnummer` og `brevtittel` er det kjernen fryser i
+ * til (`vedlegg`). Kommandoen bærer hodet og avsnittene avsenderen så (MM-U58, LV-U2). `brevnummer` og `brevtittel` er det kjernen fryser i
  * raden (LV-U44, LV-U27), så nettleseren ikke regner dem ut selv. Med `sendes` vurderes kommandoen med teksten slik
  * serveren vurderer den, med kravet til begrunnelse og beskrivelse, så et brev serveren
  * vil avvise, ikke vises til kontroll (#1254). Uten den kan teksten vises før
@@ -41,9 +41,15 @@ export type BrevMedTekst = Extract<Brev, { avsnitt: unknown }> & { avsnitt: Avsn
 export const harTekst = (b: Brev | { programfeil: string } | null | undefined): b is BrevMedTekst =>
   !!b && 'avsnitt' in b && b.avsnitt !== null;
 
-/** Den låste teksten kommandoen bærer, og som serveren sammenligner med sin egen (LV-U2). */
-export const laastTekstI = (brev: { avsnitt: Avsnitt[] | null }): string[] | null =>
-  brev.avsnitt?.map((a) => a.laast) ?? null;
+/** Feltene som sendes fra det samme brevet som vises i brevkontrollen (MM-U58). */
+export const brevfeltene = (
+  brev: Pick<BrevMedTekst, 'avsnitt' | 'brevtittel' | 'merking' | 'deresRef'>
+): ForhaandsvistBrev => ({
+  brevtittel: brev.brevtittel,
+  merking: brev.merking,
+  deres_ref: brev.deresRef,
+  brevtekst: brev.avsnitt.map((a) => a.laast),
+});
 
 /**
  * Sakens kode og kontraktsforkortelsen, lest fra serveren før forhåndsvisningen. Teksten
@@ -132,9 +138,8 @@ export function brevFor(
     deresRef: Array.isArray(rad.data.deres_ref) ? (rad.data.deres_ref as string[]) : [],
   };
   if (!sendes) return brev;
-  const tekst = laastTekstI(brev);
-  const medTekst = tekst ? { ...kommando, brevtekst: tekst } : kommando;
-  const vurdert = vurder(medTekst, kontekst, journal, kjerne, vedlegg ?? new Map());
+  const medBrev = harTekst(brev) ? { ...kommando, ...brevfeltene(brev) } : kommando;
+  const vurdert = vurder(medBrev, kontekst, journal, kjerne, vedlegg ?? new Map());
   return vurdert.godtatt ? brev : { avvisning: vurdert.avvisning };
 }
 

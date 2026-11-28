@@ -1172,6 +1172,12 @@
       "radetikett": "GR-U15: TEs varsel etter § 32.2 fra appen må ha en beskrivelse av pålegget"
     },
     {
+      "id": "MM-U58",
+      "type": "vedtak",
+      "ref": "../plans/vedtak.md#mm-u58",
+      "radetikett": "MM-U58: Regelversjonen angir reglene og sammensetningen av brevet"
+    },
+    {
       "id": "LV-U2",
       "type": "vedtak",
       "dato": "2026-10-11",
@@ -3909,13 +3915,14 @@
     },
     {
       "id": "KA-51",
-      "tilfelle": "Avsenderen sender et brev der teksten avsenderen har sett, ikke er den serveren lager, for eksempel fordi klienten regnet med et regelsett som er erstattet.",
-      "forventet": "Brevet avvises og lagres ikke. Med teksten serveren lager, godtas det.",
+      "tilfelle": "Avsenderen sender et brev der tittelen, merkingen, Deres ref. eller avsnittene avviker fra forhåndsvisningen.",
+      "forventet": "Brevet avvises og lagres ikke. Brevet godtas når alle fire delene stemmer.",
       "bh_standpunkt": "—",
       "rettslig_virkning": "Brevet er ikke sendt.",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
+        "MM-U58",
         "LV-U2"
       ],
       "tolkningsstatus": "avklart_tolkning",

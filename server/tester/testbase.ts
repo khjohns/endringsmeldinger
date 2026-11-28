@@ -16,7 +16,7 @@ import { forkast, reservasjon, sql, type Utlaan } from '../datalag.ts';
 import { opprettelse } from '../../kjerne/kommandoer/opprettelse.ts';
 import {
   forhaandsvis,
-  laastTekst,
+  forhaandsvistBrev,
   type Vedleggsoppslag,
 } from '../../kjerne/kommandoer/skriving.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
@@ -442,7 +442,7 @@ export async function medLaastTekst(
   if (!vist.godtatt)
     throw new Error(`Forhåndsvisningen avviste kommandoen: ${JSON.stringify(vist.avvisning)}`);
   // Brevet er den siste raden handlingen gir (VS-U53).
-  return { ...kommando, brevtekst: laastTekst(vist.hendelser.at(-1)!) };
+  return { ...kommando, ...forhaandsvistBrev(vist.hendelser.at(-1)!) };
 }
 
 /** Sender TEs kommando med den låste teksten til saken over HTTP, som brevskjemaet gjør. */

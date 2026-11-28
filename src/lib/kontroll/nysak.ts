@@ -4,6 +4,7 @@
  * kroppen med samme funksjon som serveren (#1526 punkt 3, `src/lib/kjernesak/demosak.ts`).
  */
 
+import { BREVFELTENE } from '../../../kjerne/kommandoer/kommando.ts';
 import { erObjekt } from '../../../kjerne/format/skjema.ts';
 import { ukjenteFeltmelding } from './kroppsfelt.ts';
 
@@ -12,9 +13,15 @@ const NY_SAK = new Set([
   'ny_sak_id',
   'tittel',
   'paaberopelse',
-  'brevtekst',
+  ...BREVFELTENE,
   'varsel',
 ]);
+
+/** Brevfeltene i den kontrollerte kroppen for ny sak. */
+export const brevfeltINySak = (kropp: Record<string, unknown>): Record<string, unknown> =>
+  Object.fromEntries(
+    BREVFELTENE.filter((felt) => Object.hasOwn(kropp, felt)).map((felt) => [felt, kropp[felt]])
+  );
 
 /** Kjernen prøver verdiene, også at korrespondansetypen er oppgitt (LV-U45, D1 A i #1497). */
 const VARSEL_I_NY_SAK = new Set([
@@ -54,7 +61,8 @@ export function feilINySak(kropp: Record<string, unknown>): string | null {
     return 'paaberopelse må være et krav i sporet forhold.';
   if (!erObjekt(paaberopelse.innhold) || 'tittel' in paaberopelse.innhold)
     return 'paaberopelse.innhold må være et objekt uten tittel; tittelen står i tittel.';
-  if ('brevtekst' in paaberopelse) return 'paaberopelse har ikke brevtekst; den står i brevtekst.';
+  const brevfelt = BREVFELTENE.find((felt) => felt in paaberopelse);
+  if (brevfelt) return `paaberopelse har ikke ${brevfelt}. Feltet står i kroppen for ny sak.`;
   if (varsel !== undefined) {
     if (!erObjekt(varsel))
       return 'varsel må være et objekt med sendt, korrespondansetype og dokumentasjon.';

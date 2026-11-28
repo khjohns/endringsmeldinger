@@ -62,14 +62,12 @@ export interface Svarutkast {
   akseptfrist?: string;
 }
 
-/**
- * Den låste teksten klienten viste avsenderen, ett avsnitt per element i
- * rekkefølgen i brevet (LV-U2, A1 i paragrafmatrisen). Serveren lager teksten
- * selv og avviser en annen. Påkrevd i hver kommando som gir et brev fra appen;
- * et registrert brev har ingen tekst fra appen (MM-U17 (opphevet av MM-U50)).
- */
-interface Brevtekst {
-  brevtekst?: string[];
+/** Det avsenderen har sett. Registrert korrespondanse har ingen av feltene (MM-U58, LV-U2). */
+export interface ForhaandsvistBrev {
+  brevtittel: string | null;
+  merking: string | null;
+  deres_ref: string[];
+  brevtekst: string[];
 }
 
 /**
@@ -305,7 +303,7 @@ export type Kommando = (
       dokumentasjon?: string[];
     }
 ) &
-  Brevtekst;
+  Partial<ForhaandsvistBrev>;
 
 const SPOR = { enum: [...SPORENE] };
 /** LV-U45, D1 A i #1497: påkrevd i hver registrering av korrespondanse sendt utenfor løsningen. */
@@ -329,7 +327,13 @@ const SVARUTKAST = objekt(
   ['spor', 'gjelder', 'regelversjon', 'vurderinger', 'resultat']
 );
 
-const BREVTEKST = { brevtekst: liste(TEKST) };
+const BREVFELT = {
+  brevtittel: { type: ['string', 'null'] },
+  merking: { type: ['string', 'null'] },
+  deres_ref: { type: 'array', items: TEKST },
+  brevtekst: liste(TEKST),
+};
+export const BREVFELTENE = Object.keys(BREVFELT);
 /** Varslene i brevet, minst ett (`Varselposten`). */
 const varslene = (hjemler: string[]) => ({
   varsler: {
@@ -370,7 +374,7 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
       utdypning: TEKST,
       utdypninger: UTDYPNINGER,
       forbehold: TEKST,
-      ...BREVTEKST,
+      ...BREVFELT,
       ...REGISTRERING,
     },
     ['type', 'spor', 'innhold']
@@ -379,7 +383,7 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
     {
       type: { const: 'brev' },
       svar: { type: 'array', items: SVARUTKAST },
-      ...BREVTEKST,
+      ...BREVFELT,
       ...REGISTRERING,
       endringsordre: { const: true },
     },
@@ -390,7 +394,7 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
       type: { const: 'revisjon' },
       erstatter: ID,
       svar: SVARUTKAST,
-      ...BREVTEKST,
+      ...BREVFELT,
       ...REGISTRERING,
       endringsordre: { const: true },
     },
@@ -402,12 +406,12 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
       spor: SPOR,
       svar: ID,
       regelversjon: { type: 'integer' },
-      ...BREVTEKST,
+      ...BREVFELT,
       ...REGISTRERING,
     },
     ['type', 'spor', 'svar', 'regelversjon']
   ),
-  trekk: objekt({ type: { const: 'trekk' }, spor: SPOR, ...BREVTEKST }, ['type', 'spor']),
+  trekk: objekt({ type: { const: 'trekk' }, spor: SPOR, ...BREVFELT }, ['type', 'spor']),
   varsel: objekt(
     {
       type: { const: 'varsel' },
@@ -441,12 +445,12 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
     {
       type: { const: 'send_varsel' },
       ...varslene(Object.keys(VARSELSPOR).filter((h) => h !== '32.2')),
-      ...BREVTEKST,
+      ...BREVFELT,
     },
     ['type', 'varsler']
   ),
   ingen_krav: objekt(
-    { type: { const: 'ingen_krav' }, spor: { enum: [...KRAVSPOR] }, ...BREVTEKST },
+    { type: { const: 'ingen_krav' }, spor: { enum: [...KRAVSPOR] }, ...BREVFELT },
     ['type', 'spor']
   ),
   foresporsel: objekt(
@@ -454,12 +458,12 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
       type: { const: 'foresporsel' },
       spor: { const: 'frist' },
       hjemmel: { const: '33.6.2' },
-      ...BREVTEKST,
+      ...BREVFELT,
     },
     ['type', 'spor', 'hjemmel']
   ),
   foresporselssvar: objekt(
-    { type: { const: 'foresporselssvar' }, gjelder: ID, utdypning: TEKST, ...BREVTEKST },
+    { type: { const: 'foresporselssvar' }, gjelder: ID, utdypning: TEKST, ...BREVFELT },
     ['type', 'gjelder', 'utdypning']
   ),
   korrigering: objekt(
@@ -469,7 +473,7 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
       paalegg_mottatt: DATO,
       klar_over_forholdet: DATO,
       utdypning: TEKST,
-      ...BREVTEKST,
+      ...BREVFELT,
     },
     ['type', 'gjelder'],
     [
@@ -483,12 +487,12 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
       gjelder: ID,
       klar_over_utgiftene: DATO,
       utdypning: TEKST,
-      ...BREVTEKST,
+      ...BREVFELT,
     },
     ['type', 'gjelder', 'klar_over_utgiftene']
   ),
   retting: objekt(
-    { type: { const: 'retting' }, gjelder: ID, dato: DATO, utdypning: TEKST, ...BREVTEKST },
+    { type: { const: 'retting' }, gjelder: ID, dato: DATO, utdypning: TEKST, ...BREVFELT },
     ['type', 'gjelder', 'dato']
   ),
   innlegg: objekt(
@@ -498,7 +502,7 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
       tittel: TEKST,
       utdypning: TEKST,
       dokumentasjon: liste(ID),
-      ...BREVTEKST,
+      ...BREVFELT,
     },
     ['type', 'gjelder', 'tittel', 'utdypning']
   ),
@@ -633,7 +637,7 @@ function varselfeil(k: Extract<Kommando, { type: 'varsel' | 'send_varsel' }>): s
 
 /** OV-U80: feltene med tekst fra løsningen, som et krav lagt til ikke har. */
 export const KRAVTEKSTENE = [
-  'brevtekst',
+  ...BREVFELTENE,
   'utdypning',
   'utdypninger',
   'forbehold',
@@ -746,7 +750,9 @@ export function formfeil(kommando: unknown): string[] {
     // OV-U80: registreringen har ingen tekst fra løsningen.
     feil.push(
       ...registreringensForm(kommando, () => [
-        ...('brevtekst' in kommando ? ['$.brevtekst: en registrering har ingen brevtekst'] : []),
+        ...BREVFELTENE.filter((felt) => felt in kommando).map(
+          (felt) => `$.${felt}: en registrering har ikke feltet`
+        ),
         ...(utkast.some((s) => SVARTEKSTENE.some((felt) => s[felt] !== undefined))
           ? ['$.svar: et registrert svar har ingen utdypning']
           : []),

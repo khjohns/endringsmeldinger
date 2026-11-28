@@ -4,6 +4,7 @@
  */
 
 import { ApiError, apiFetch } from '#lib/api/client.ts';
+import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
 import type { Journalrad, Korrespondansetype, Part, Sakskode, Vedlegg } from '#kjerne/typer.ts';
 import type { Fristtabellsvar } from '#kjerne/spor/frist/visning.ts';
@@ -200,7 +201,7 @@ export const opprettSak = (kommandoId: string, kommando: unknown, prosjektId: st
   });
 
 /** Det skjemaet for ny sak sender (`NySak` i `src/lib/components/varden/nysak.ts`, #1492). */
-export interface NySakTilServeren {
+export type NySakTilServeren = {
   sakId: string;
   opprettelse: { sakstittel: string };
   paaberopelse: {
@@ -211,13 +212,12 @@ export interface NySakTilServeren {
     /** Vedleggene lastet opp med `lastOppVedleggForNySak` (#1037). */
     dokumentasjon?: string[];
   };
-  tekst: string[];
   /**
    * Varselet etter punkt 32.2 TE alt har sendt, med datoen og dokumentet (VS-U38). Dokumentet
    * står også i `paaberopelse.dokumentasjon`; ellers avviser serveren kallet (svar 2 i #1487).
    */
   varsel?: { sendt: string; korrespondansetype: Korrespondansetype; dokumentasjon: string[] };
-}
+} & ({ brev: ForhaandsvistBrev } | { tekst: string[] });
 
 /**
  * Grensen `SendNySak` for saksruta: saken og den første påberopelsen i én handling
@@ -240,7 +240,8 @@ export const nySakKropp = (nySak: NySakTilServeren, kommandoId: string) => ({
   ny_sak_id: nySak.sakId,
   tittel: nySak.opprettelse.sakstittel,
   paaberopelse: nySak.paaberopelse,
-  brevtekst: nySak.tekst,
+  // Et eldre forsøk med usikkert utfall må beholde kroppen for å få kvitteringen (#418).
+  ...('brev' in nySak ? nySak.brev : { brevtekst: nySak.tekst }),
   ...(nySak.varsel ? { varsel: nySak.varsel } : {}),
 });
 

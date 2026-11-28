@@ -7,6 +7,7 @@
 
 import { KRAV_STRUKTUR_NS8407 } from '#lib/constants/categories.ts';
 import { getKontraktsregel, type Kontraktsregel } from '#lib/constants/kontraktsregler.ts';
+import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import { kravMotNySak, type Brev, type Saksmerking } from '#lib/kjernesak/brevtekst.ts';
 import {
   PROGRAMFEIL,
@@ -33,11 +34,11 @@ export type Kontrollbrev = {
 
 /** Opprettelsen og påberopelsen, med brevteksten kjernen laget i brevkontrollen. */
 export interface NySak {
-  /** ID-en saken får. Brevteksten har saksnummeret (LV-U4), så den er bestemt før sendingen. */
+  /** ID-en saken får, bestemt før sendingen (LV-U4). */
   sakId: string;
   opprettelse: { type: 'opprett_sak'; sakstittel: string };
   paaberopelse: Paaberopelse;
-  tekst: string[];
+  brev: ForhaandsvistBrev;
   /** Brevet avsenderen så, når forsøket skal gjenopptas etter ny innlasting. */
   kontrollertBrev?: Kontrollbrev;
   /** Skjemaet slik det var sendt, så et nytt forsøk etter ny innlasting sender det samme (#1526). */
@@ -256,6 +257,6 @@ export interface Brevsending {
   /** Det usikre utfallet gjelder `kommando`, så «Prøv å sende igjen» sender det samme brevet. */
   venterPaa?(kommando: Record<string, unknown>): boolean;
   provIgjen?(): Promise<boolean>;
-  send(kommando: Record<string, unknown>, tekst?: string[]): Promise<boolean>;
+  send(kommando: Record<string, unknown>, brev?: ForhaandsvistBrev): Promise<boolean>;
   fjernFeil(): void;
 }

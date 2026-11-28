@@ -47,7 +47,12 @@ describe('klienten mot TS-serveren', () => {
       sakId: 'ny-sak',
       opprettelse: { type: 'opprett_sak', sakstittel: 'Endret fundamentering' },
       paaberopelse: { type: 'krav' as const, spor: 'forhold' as const, innhold: { a: 1 } },
-      tekst: ['brev'],
+      brev: {
+        brevtittel: 'Påberopelse',
+        merking: 'K201-KOE-017-01',
+        deres_ref: [],
+        brevtekst: ['brev'],
+      },
     };
     const send = sendNySak('prosjekt-2', ID);
     expect(await send(nySak)).toEqual({ sakId: 's' });
@@ -59,7 +64,7 @@ describe('klienten mot TS-serveren', () => {
         ny_sak_id: 'ny-sak',
         tittel: 'Endret fundamentering',
         paaberopelse: nySak.paaberopelse,
-        brevtekst: ['brev'],
+        ...nySak.brev,
       });
     expect(new Headers(kall[0][1].headers).get('X-Project-ID')).toBe('prosjekt-2');
   });
@@ -84,7 +89,12 @@ describe('klienten mot TS-serveren', () => {
       sakId: 'ny-sak',
       opprettelse: { sakstittel: 'T' },
       paaberopelse,
-      tekst: ['brev'],
+      brev: {
+        brevtittel: 'Påberopelse',
+        merking: 'K201-KOE-017-01',
+        deres_ref: [],
+        brevtekst: ['brev'],
+      },
       varsel,
     });
     expect(JSON.parse(kall[0][1].body as string)).toMatchObject({ paaberopelse, varsel });

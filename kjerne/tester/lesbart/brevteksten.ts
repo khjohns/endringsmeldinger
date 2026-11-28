@@ -70,18 +70,30 @@ export const BREVTEKSTEN: Lesbar[] = [
     'utdypning',
     ['kommandoer/skriving.ts:dokument', 'kommandoer/nyttelast.ts:kravetsUtdypning'],
   ],
-  // A1: den låste teksten klienten viste, sammenliknet med teksten serveren lager.
-  ['Brevtekst', 'kommando', 'brevtekst', ['kommandoer/skriving.ts:skriv']],
+  // MM-U58: bare sammenlikningen leser brevet klienten viste.
+  [
+    'ForhaandsvistBrev',
+    'kommando',
+    'brevtittel merking deres_ref brevtekst',
+    ['kommandoer/skriving.ts:tekstavvik'],
+  ],
+  [
+    'kommandoer/kommando.ts',
+    'skjema',
+    'BREVFELTENE',
+    ['kommandoer/skriving.ts:skriv', 'kommandoer/skriving.ts:tekstavvik'],
+  ],
+  [
+    'Journalrad.data',
+    'rad',
+    'brevtittel merking deres_ref',
+    ['kommandoer/skriving.ts:forhaandsvistBrev'],
+  ],
   // #864: brevteksten i en lagret rad leses ett sted, med formen i formatet.
   ['Journalrad.data', 'rad', 'brevtekst', ['format/leser.ts:brevtekstI']],
   ['format/format.ts', 'skjema', 'BREVTEKST', ['format/leser.ts:brevtekstI']],
   ['format/leser.ts', 'rad', 'brevtekstI', ['kommandoer/skriving.ts:laastTekst']],
-  [
-    'Avsnitt',
-    'brevtekst',
-    'laast',
-    ['kommandoer/skriving.ts:laastTekstIAvsnittene', 'kommandoer/skriving.ts:tekstavvik'],
-  ],
+  ['Avsnitt', 'brevtekst', 'laast', ['kommandoer/skriving.ts:laastTekstIAvsnittene']],
   [
     'frosset/brevtekst.ts',
     'brevtekst',

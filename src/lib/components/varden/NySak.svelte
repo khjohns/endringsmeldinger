@@ -276,7 +276,8 @@
     },
     // Skjemaet har bare ett brev, så det ventende forsøket er alltid brevet i kontrollen.
     venterPaa: () => ventende !== null,
-    send(_kommando, tekst) {
+    send(_kommando, brev) {
+      if (!brev) return Promise.resolve(false);
       const utkast = utfylling();
       const { opprettelse, paaberopelse } = kommandoene(utkast, KJERNE);
       const kontrollertBrev = kontroll && {
@@ -289,7 +290,7 @@
         sakId,
         opprettelse,
         paaberopelse,
-        tekst: tekst ?? [],
+        brev,
         utkast,
         kontrollertBrev: kontrollertBrev ?? undefined,
       });

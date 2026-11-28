@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest';
 import {
   forhaandsvis,
   frysBrev,
-  laastTekst,
+  forhaandsvistBrev,
   utledJournal,
   vurder,
 } from '../../kjerne/kommandoer/skriving.ts';
@@ -67,7 +67,7 @@ class Sak {
     };
     const vist = forhaandsvis(kommando, kontekst, this.journal, KJERNE);
     expect(vist.godtatt, JSON.stringify(vist)).toBe(true);
-    const medTekst = vist.godtatt ? { ...kommando, brevtekst: laastTekst(vist.hendelser[0]!) } : {};
+    const medTekst = vist.godtatt ? { ...kommando, ...forhaandsvistBrev(vist.hendelser[0]!) } : {};
     const utfall = vurder(medTekst, kontekst, this.journal, KJERNE, new Map());
     expect(utfall.godtatt, JSON.stringify(utfall)).toBe(true);
     if (utfall.godtatt) this.journal.push(...utfall.hendelser);

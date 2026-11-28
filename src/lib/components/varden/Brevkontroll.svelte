@@ -6,21 +6,18 @@
 -->
 <script module lang="ts">
   import type { Kontrollbrev } from './nysak';
-  import { harTekst, laastTekstI, type Brev as Kjernebrev } from '#lib/kjernesak/brevtekst.ts';
+  import { brevfeltene, harTekst, type Brev as Kjernebrev } from '#lib/kjernesak/brevtekst.ts';
   import { IKKE_SENDT } from '#lib/kjernesak/kontekst.svelte.ts';
 
-  /**
-   * Brevet kjernen lager for kommandoen, slik brevkontrollen viser det: avsnittene med punktene
-   * og utdypningene (#1824), og Vår ref., Deres ref. og tittelen kjernen fryser i raden
-   * forhåndsvisningen gir (LV-U27, LV-U49, LV-U44). Nettleseren regner dem ikke ut selv, og de
-   * er en del av det avsenderen godkjenner (LV-U2, U-4 i BF-07).
-   */
   /**
    * Det avsenderen godkjenner i brevet, som én tekst: endres en av delene, kontrolleres brevet
    * på nytt (LV-U2, LV-U46).
    */
+  const kontrollerteFelt = ({ tittel, ...brev }: Kontrollbrev) =>
+    brevfeltene({ ...brev, brevtittel: tittel });
+
   export const detSomKontrolleres = (b: Kontrollbrev): string =>
-    JSON.stringify([b.merking, b.deresRef, b.tittel, laastTekstI(b)]);
+    JSON.stringify(kontrollerteFelt(b));
 
   /**
    * Det et skjema sender til brevkontrollen: kommandoen, brevet kjernen lager av den og det
@@ -139,8 +136,6 @@
   const mottaker = $derived<Part>(avsender === 'TE' ? 'BH' : 'TE');
   const hentOrganisasjoner = organisasjonene();
   const partnavn = (p: Part) => hentOrganisasjoner()[p] ?? stor(PARTEN[p]);
-  // Teksten kommandoen bærer, og som serveren sammenligner med sin egen (LV-U2).
-  const tekst = $derived(laastTekstI({ avsnitt })!);
   let kontrollert = $state(false);
   // Et brev som er endret, for eksempel med et nytt nummer eller en ny Deres ref., kontrolleres
   // på nytt (LV-U46, LV-U51).
@@ -188,7 +183,12 @@
     }
     harSendt = true;
     sendtMedMerking = merking;
-    const sendt = await (proevIgjen ? proevIgjen() : kjernesak.send(kommando, tekst));
+    const sendt = await (proevIgjen
+      ? proevIgjen()
+      : kjernesak.send(
+          kommando,
+          $state.snapshot(kontrollerteFelt({ avsnitt, merking, deresRef, tittel }))
+        ));
     if (sendt) onsendt();
     else if (!kjernesak.venterPaa?.(kommando)) onavvist?.();
   }

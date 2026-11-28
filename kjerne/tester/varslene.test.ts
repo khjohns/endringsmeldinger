@@ -16,7 +16,7 @@ import { lesJournal } from '../format/leser.ts';
 import {
   Skrivefeil,
   forhaandsvis,
-  laastTekst,
+  forhaandsvistBrev,
   utledJournal,
   vurder,
   vurderTrinnvis,
@@ -2539,10 +2539,10 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
       expect(vist.godtatt && vist.hendelser.length, 'forhåndsvisningen har hele handlingen').toBe(
         3
       );
-      const brevtekst = vist.godtatt ? laastTekst(vist.hendelser.at(-1)!) : null;
+      const brev = vist.godtatt ? forhaandsvistBrev(vist.hendelser.at(-1)!) : null;
       const journal = [...s.journal];
       let utfall = vurderTrinnvis(
-        { ...kommando, brevtekst },
+        { ...kommando, ...brev },
         kontekst('2026-10-07'),
         journal,
         KJERNE,

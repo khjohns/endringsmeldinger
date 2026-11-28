@@ -22,7 +22,7 @@ import {
   type NySakTilServeren,
   type sendKommando,
 } from '#lib/api/kjerne.ts';
-import { feilINySak } from '../kontroll/nysak';
+import { brevfeltINySak, feilINySak } from '../kontroll/nysak';
 import { opprettelse } from '#kjerne/kommandoer/opprettelse.ts';
 import { vurder } from '#kjerne/kommandoer/skriving.ts';
 import type { Journalrad, Part, Vedlegg } from '#kjerne/typer.ts';
@@ -239,8 +239,7 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part) {
       data: opprettet.data,
     });
     try {
-      const { paaberopelse, brevtekst } = kropp;
-      await send(sakId, 1, '', { ...paaberopelse, brevtekst }, DEMOPROSJEKT);
+      await send(sakId, 1, '', { ...kropp.paaberopelse, ...brevfeltINySak(kropp) }, DEMOPROSJEKT);
     } catch (e) {
       rader.length = 0;
       throw e;

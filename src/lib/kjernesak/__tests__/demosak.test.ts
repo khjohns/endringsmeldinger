@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import startjournaler from '../../../../docs/domenetabell/brukerforlop/startjournaler.json';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { utledJournal } from '#kjerne/utledning/utled.ts';
-import { brevFor, harTekst, laastTekstI } from '../brevtekst.ts';
+import { brevFor, brevfeltene, harTekst } from '../brevtekst.ts';
 import { finnForloep, FORLOEP, lagDemosak, medGjeldendeRegelversjon } from '../demosak.ts';
 
 /** Hver verdi med feltet `regelversjon` i `data`, i alle nivåer. */
@@ -48,9 +48,9 @@ describe('klokka i demoruta (BF-46 G-1, U-5)', () => {
     const kommando = { type: 'aksept', spor: 'frist', svar, regelversjon: KJERNE.regler.versjon };
     const brev = brevFor(kommando, demosak.sakId, 'TE', saken.merking!, journal, KJERNE);
     if (!harTekst(brev)) throw new Error(`Brevkontrollen ga ingen tekst: ${JSON.stringify(brev)}`);
-    const tekst = laastTekstI(brev)!;
-    await demosak.send(demosak.sakId, saken.versjon, '', { ...kommando, brevtekst: tekst }, '');
-    return { tekst: tekst.join(' '), sendt: demosak.journal().at(-1)!.tidsstempel };
+    const vist = brevfeltene(brev);
+    await demosak.send(demosak.sakId, saken.versjon, '', { ...kommando, ...vist }, '');
+    return { tekst: vist.brevtekst.join(' '), sendt: demosak.journal().at(-1)!.tidsstempel };
   }
 
   // Kilder: BF-46 U-5 og D-3, HF-U23 punkt 7.
