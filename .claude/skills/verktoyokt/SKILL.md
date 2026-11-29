@@ -74,7 +74,7 @@ denne skillen.
    `git merge-base --is-ancestor <bestilt> <head>` (#2337).
 2. **Klargjør klonen og kjøremappa** etter codex-skillen eller gemini-skillen, én per oppdrag.
    Hent commiten fra `origin` ved review. Ved bygging bruker Codex
-   [byggeprofilen og grenen fra `main`](../codex/SKILL.md#bygging).
+   [byggeprofilen og grenen fra `main`](../codex/bygging.md).
 3. **Bestillingen til verktøyet** følger malen under for review og bygging. For sparring
    bruker du teksten fra byggeøkta. Codex leser diffen for review fra `diff.patch` i kjøremappa.
    For Gemini står den i bestillingen (gemini-skillen, «Kartlegging og review uten skriving»).

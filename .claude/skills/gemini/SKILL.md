@@ -194,7 +194,7 @@ legges fram slik [vedtaksskillen](../vedtak/SKILL.md) sier.
 ## Kontrollen
 
 Claude bruker også denne kontrollen når Codex bygger. Byggeprofilen står i
-[codex-skillen](../codex/SKILL.md#bygging). Hvem som pusher og åpner utkastet, står i
+[codex-skillen](../codex/bygging.md). Hvem som pusher og åpner utkastet, står i
 [verktøyøkt-skillen, «Svaret»](../verktoyokt/SKILL.md#svaret).
 
 - Hent commitene med `git fetch "$KLON" <gren>`, og se forfatteren og `--stat`.
