@@ -349,7 +349,11 @@ nærmer seg grensene over, gjør den dette:
    nytt issue med sporets milepæl eller etikett: hva som er merget, de åpne PR-ene med
    økt-ID, ID-en til verktøyøkta når den finnes, de neste issuene i rekkefølge,
    avgjørelsene fra oppdragsgiver ordrett eller med lenke, og filene det parallelle
-   sporet arbeider i. Har bølgeissuet en rekkefølge i beskrivelsen, begynner overleveringen med trinnet runden står på, og sier hvorfor
+   sporet arbeider i. Overleveringen begynner med et kort avsnitt som står for seg:
+   neste steg, statusen for verktøyøkta og Codex, og grensene som gjelder for neste økt, som en tidsgrense hos Codex.
+   Gjelder noe fortsatt fra en eldre overlevering, lenker avsnittet dit, så neste økt
+   leser bare den siste. Har bølgeissuet en rekkefølge i beskrivelsen, står trinnet
+   runden står på, i dette avsnittet, og hvorfor
    et issue eventuelt er tatt fra et senere trinn. Rekkefølgen endres bare av
    oppdragsgiver, og da i beskrivelsen (#1065).
 3. Sletter sjekkene sine.

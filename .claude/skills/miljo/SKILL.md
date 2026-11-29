@@ -129,11 +129,24 @@ det, så svarene holdes små:
 - `git diff --stat` eller `--name-only` før `git diff`, og diffen fil for fil.
 - Store JSON-svar, også fra MCP-verktøy, lagres til fil og leses med et kort
   skript som skriver ut bare det som trengs.
+- Les ikke hele tråden i et issue. De siste `n` kommentarene, forkortet:
+
+  ```bash
+  R=repos/khjohns/endringsmeldinger/issues; nr=1065; n=3
+  side=$(( ($(gh api $R/$nr --jq .comments)+99)/100 ))
+  gh api "$R/$nr/comments?per_page=100&page=$side" --jq ".[-$n:][] | \"--- \(.created_at) \(.html_url)\n\(.body[0:1500])\""
+  ```
+
+  Står færre enn `n` kommentarer på siste side, gir den bare dem. Kommentarene etter et
+  tidspunkt: `gh api "$R/$nr/comments?since=2026-11-28T00:00:00Z&per_page=100" --jq …`.
 
 `.claude/settings.json` setter `bashOutputMaxChars` til 10 000 tegn. Lengre
 utdata fra Bash lagres til fil, og økta får en kort forhåndsvisning og stien.
 Les den lagrede fila med `Read` med `offset` og `limit`, eller med `grep`. `cat`
-av hele fila gir bare en ny fil og en ny forhåndsvisning.
+av hele fila gir bare en ny fil og en ny forhåndsvisning. Setter miljøet
+`CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS`, gir `Read` av en fil over grensen bare
+første side og en merknad om resten
+([tools-reference](https://code.claude.com/docs/en/tools-reference)).
 
 ## Feilinnføringer
 
