@@ -55,16 +55,28 @@ describe('Bash', () => {
     'npx wrangler@4.147.0 deploy',
     'cp x .claude/settings.json',
     'rm .claude/hooks/brokervakt.mjs',
+    'cat .claude/settings.json > /tmp/x && cp /tmp/x .claude/settings.json',
+    'cat x | tee .claude/settings.json',
+    'ls .claude && sed -i s/a/b/ .claude/settings.json',
+    'grep -l x .claude/settings.json; wrangler deploy',
+    'cat $(echo .claude/settings.json)',
+    'cat .claude/settings.json & wrangler deploy',
+    'cat <<EOF > .claude/settings.json\n{}\nEOF',
+    "gh api -X POST repos/x/issues -f body='se .claude/settings.json'",
   ])('avviser %s', (kommando) => {
     expect(bash(kommando)).toBe('avvist');
   });
 
-  it.each(['npx vitest run verktoy', 'git status', 'ls server'])(
-    'slipper %s gjennom',
-    (kommando) => {
-      expect(bash(kommando)).toBeNull();
-    }
-  );
+  it.each([
+    'npx vitest run verktoy',
+    'git status',
+    'ls server',
+    'cat .claude/settings.json && ls .claude/hooks',
+    'grep -n matcher .claude/settings.json | head -5',
+    'wc -c .claude/hooks/brokervakt.mjs verktoy/catenda-broker/wrangler.toml',
+  ])('slipper %s gjennom', (kommando) => {
+    expect(bash(kommando)).toBeNull();
+  });
 });
 
 it('avviser når kallet ikke kan leses', () => {

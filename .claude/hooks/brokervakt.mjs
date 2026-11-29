@@ -12,6 +12,18 @@ const SKRIVEVERKTOY = ['Edit', 'Write', 'MultiEdit', 'NotebookEdit'];
 const VERNET_FIL =
   /(^|\/)(verktoy\/catenda-broker(\/|$)|\.claude\/(settings(\.local)?\.json|hooks\/brokervakt\.mjs)$)/;
 const VERNET_I_BASH = /catenda-broker|brokervakt|wrangler|settings(\.local)?\.json/;
+// Et kall som bare består av disse lesende programmene, uten omdirigering, utvidelse eller
+// underskall, slipper gjennom (#1764). Programmene kan ikke skrive uten omdirigering.
+const LESENDE_LEDD = /^(cat|ls|head|tail|wc|grep)(\s[^]*)?$/;
+const SKALLTEGN = /[<>`$()\\]/;
+
+function barelesing(kommando) {
+  if (SKALLTEGN.test(kommando)) return false;
+  return kommando
+    .split(/&&|\|\||[;|&\n\r]/)
+    .map((ledd) => ledd.trim())
+    .every((ledd) => LESENDE_LEDD.test(ledd));
+}
 
 function avvis(grunn) {
   process.stderr.write(
@@ -36,6 +48,13 @@ if (SKRIVEVERKTOY.includes(verktoy)) {
   const fil = inn.file_path ?? inn.notebook_path ?? '';
   if (VERNET_FIL.test(path.resolve(cwd, fil).split(path.sep).join('/')))
     avvis(`Skriving i ${fil} er sperret.`);
-} else if (verktoy === 'Bash' && VERNET_I_BASH.test(inn.command ?? '')) {
-  avvis('Kommandoen nevner brokeren, wrangler eller hookoppsettet.');
+} else if (verktoy === 'Bash') {
+  const kommando = inn.command ?? '';
+  if (VERNET_I_BASH.test(kommando) && !barelesing(kommando))
+    avvis(
+      'Kommandoen nevner brokeren, wrangler eller hookoppsettet. Les oppsettet med Read, ' +
+        'Grep eller cat, ls, head, tail, wc og grep uten omdirigering. En tekst som nevner ' +
+        'oppsettet, for eksempel et issue, skrives til fil med Write og sendes med ' +
+        '-F body=@fil.'
+    );
 }
