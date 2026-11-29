@@ -101,6 +101,9 @@ verktøysvar tidlig i økta leses på nytt i hvert kall etter det
 - **Arbeid mens CI går.** Mens CI eller feilinnføringene går, arbeider økta videre med
   reviewet, rettingene eller det neste relaterte issuet i oppdraget.
   Den venter med en bakgrunnskommando først når den ikke har mer å gjøre.
+- **Statusen i CI hentes av agenten `ci-status`** (Haiku), som svarer med noen få linjer.
+  Sjekkene fra GitHub er flere tusen tokens JSON, og i hovedtråden leses de på nytt i
+  hvert kall etterpå. En rød jobb leses av `ci-logg`.
 - **Neste PR i en rekke venter ikke på feilinnføringene.** Bygger neste PR i oppdraget
   på en PR som ikke er merget, starter grenen fra den siste committen i den PR-en så
   snart den er pushet og `--ankre` er grønn lokalt. Den nye PR-en har grenen til den
