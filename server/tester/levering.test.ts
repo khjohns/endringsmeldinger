@@ -1648,7 +1648,15 @@ describe('oppdraget, brevteksten og brevprofilen (#926, #1177)', () => {
       format: 1,
     };
     const brevtekst: Avsnitt[] = [{ ...oversikt, laast, oppbygning: { art: 'tabell', rader } }];
-    const ny = { ...gammel, format: 2, data: { ...gammel.data, brevtekst } };
+    const brevhode = {
+      prosjektnavn: 'Prosjektet',
+      kontraktsnavn: null,
+      websak_saksnummer: null,
+      avsender: { navn: 'Frida Foss', organisasjon: 'Foss Anlegg' },
+      mottaker: { navn: 'Rita Røed', stilling: null, organisasjon: 'Røed Utbygging' },
+      kopi: [],
+    };
+    const ny = { ...gammel, format: 2, data: { ...gammel.data, brevtekst, brevhode } };
     const pdf = (brev: Journalrad) => {
       const oppdrag = lagOppdrag(brev, maal, 'sendt' as never, KJERNE, () => 'o1');
       return brevdokument(oppdrag.innhold, oppdrag.dokumentnoekkel);

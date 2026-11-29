@@ -38,6 +38,7 @@ import type { Brevdokument } from './catenda.ts';
 import { norskDato } from '../kjerne/frosset/brevdeler.ts';
 import { deleneTilGjengivelse, gjengi, gjengirTro } from '../kjerne/frosset/brevtekst.ts';
 import { brevhodeI, brevtekstI } from '../kjerne/format/leser.ts';
+import { FORMAT_MED_BREVHODE } from '../kjerne/format/format.ts';
 import { sakensKode } from '../kjerne/frosset/tekst.ts';
 import {
   type BrevhodePdf,
@@ -152,7 +153,9 @@ function gjengiBrevhodet(brev: Oppdragsbrev): BrevhodePdf | string {
   const fra = byggherren ? 'Byggherren' : 'Totalentreprenøren';
   const vaarRef = `Vår ref.: ${brev.merking}`;
   const dato = `Dato: ${norskDato(brev.tidsstempel)}`;
-  if (dokument?.brevhode === undefined) {
+  // MM-U2: formatet avgjør om hodet skal finnes, ikke om feltet er der. Uten format er
+  // raden eldre enn formatene, som i `brevhodeI`.
+  if (!dokument || (brev.hendelsesformat ?? 0) < FORMAT_MED_BREVHODE) {
     return [
       ...(tittel ? [tittel, ''] : []),
       ...deresRef.map((kode, i) => `${i === 0 ? 'Deres ref.:' : '           '} ${kode}`),
@@ -162,7 +165,10 @@ function gjengiBrevhodet(brev: Oppdragsbrev): BrevhodePdf | string {
     ].join('\n');
   }
   const hode = brevhodeI({ data: dokument, format: brev.hendelsesformat } as Journalrad);
-  if (!hode) throw new UgjengivbartBrev('Brevhodet i oppdraget har ikke formen i formatet');
+  if (!hode)
+    throw new UgjengivbartBrev(
+      'Oppdraget mangler brevhodet, eller hodet har ikke formen i formatet'
+    );
   const sak = dokument.tittelopplysninger?.sak;
   // Brev uten brevtittel har sakens kode i merkingen.
   const merketSak = /-(KOE|EO)-0*([1-9]\d*)-\d+$/.exec(brev.merking);

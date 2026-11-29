@@ -179,6 +179,15 @@ describe('det frosne brevhodet (#1173)', () => {
     };
     await expect(brevdokument({ ...o, brev }, 'n')).rejects.toBeInstanceOf(UgjengivbartBrev);
   });
+
+  it('avviser et brev i format 2 uten brevhode, og gir det ikke det gamle hodet (MM-U2)', async () => {
+    const o = oppdragMedHode('BH');
+    const utenHode: Record<string, unknown> = { ...o.brev.dokument };
+    delete utenHode.brevhode;
+    const brev = { ...o.brev, dokument: utenHode };
+    expect(() => gjengiOppdrag({ ...o, brev })).toThrow(UgjengivbartBrev);
+    await expect(brevdokument({ ...o, brev }, 'n')).rejects.toBeInstanceOf(UgjengivbartBrev);
+  });
 });
 
 describe('PDF-en av brevet (#371 del 2)', () => {

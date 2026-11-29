@@ -755,6 +755,11 @@ FEILINNFOERINGER = [
      "  if (!gjengirTro(tekst.slice(start.length, tekst.length - slutt.length), brev.brevtekst))",
      "if (!gjengirTro(lest, brev.brevtekst))",
      "avviser et brevhode med hodelinje"),
+    ("S189", "Et brev i format 2 uten brevhode får det gamle hodet (MM-U2, #1173)",
+     "server/levering.ts",
+     "if (!dokument || (brev.hendelsesformat ?? 0) < FORMAT_MED_BREVHODE) {",
+     "if (!dokument || dokument.brevhode === undefined) {",
+     "avviser et brev i format 2 uten brevhode"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.
