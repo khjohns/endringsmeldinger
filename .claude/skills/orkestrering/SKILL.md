@@ -88,6 +88,57 @@ Reglene og etikettene står i [GitHub-skillen](../github/SKILL.md). Unntak fra
 rekkefølgen i AF-06 står i hovedplanen, ikke i issuet.
 
 
+## 1. Kartlegg før du fordeler
+
+- Les hvert issue og avgrens det: hva det endrer, hvilke filer det rører, og hva det
+  venter på (B-ID, annet issue, rekkefølgen i
+  [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065) eller føringen
+  AF-06 i hovedplanen).
+- Må koden leses for å avgrense et issue, for eksempel hvilke kallere eller
+  hendelsestyper som berøres, gjør en Explore-subagent det og leverer konklusjonen.
+  Orkestratoren leser ikke kode eller differ selv.
+- Er rekkefølgen i #1065 eller AF-06 til hinder, spør oppdragsgiver. Et godkjent
+  avvik fra AF-06 får en datert merknad i hovedplanen i en egen liten PR. En endret
+  rekkefølge føres i #1065.
+- **Filoverlapp.** Issues som rører samme filer, tas etter hverandre i én økt eller i
+  senere runder. Kontroller overlappen med
+  `git fetch origin <branch> && git diff --name-only origin/main...origin/<branch>`,
+  ikke med `get_files` fra GitHub-MCP.
+- Feil som stopper appen, går foran opprydding.
+- **Review-oppfølging i hver runde.** Når filene er fordelt, tas de åpne punktene i
+  issuene med `review-oppfølging` i filene hver økt likevel endrer, med i bestillingen
+  med issuenummer og punkt. Byggeøkta legger ikke til punkter selv. Punkter i filer
+  runden ikke rører, venter, men ikke mer enn fire uker: eldre punkter legges fram for
+  oppdragsgiver ved starten av runden, med en anbefaling for hvert om en egen
+  ryddrunde eller avvisning med én linje i issuet. Regelen gjelder også i FK og F0b
+  før #310.
+- **Spørsmål før bygging.** For `kjerne/` kartlegger en subagent i orkestratoren
+  først og samler domenespørsmålene etter «Spørsmål og vedtak», og byggeøkta starter
+  med svarene i oppdraget. Utenfor kjernen kartlegger og spør økta selv når det er
+  mange spørsmål, og bygger videre hvis svarene kommer mens konteksten er varm; ellers
+  tar en ny økt over med svarene («Mens et spørsmål venter» i arbeidsøkt-skillen,
+  #484).
+- **Kjernen før visningen.** Manglene kontrollen i «Klar til bygging» i
+  [`brukerforlop`](../brukerforlop/SKILL.md#klar-til-bygging) finner, går til en
+  kjerneøkt før byggeøkta for visningen starter. Mens de bygges, tar Varden-økta et
+  issue som ikke trenger dem.
+
+**Størrelsen på runden.** Ingen fast grense på antall PR-er. Runden avgrenses av hvor
+mange spørsmål og skjermbilder oppdragsgiver skal se på samtidig, av filoverlapp og av
+at hver økt får arbeid som henger sammen (#425). Tekniske issues uten spørsmål kan den
+ta mange av, så lenge filoverlappen tillater det, og de tekniske valgene tas mellom
+orkestratoren og øktene, ikke av oppdragsgiver. Et valg som blir en kontrakt, en regel i domenekjernen eller
+et lagret navn, venter på oppdragsgiver («Spørsmål» i arbeidsøkt-skillen).
+
+Ber oppdragsgiver om en etikett («ta review-oppfølging»), velges runden slik:
+
+1. Ta bort issues med `venter-på-beslutning` og issues som #1065 eller AF-06 holder
+   igjen. Ett spørsmål om et avvik er greit; flere hører til en egen runde.
+2. Feil som stopper appen eller gir gale data, går foran opprydding.
+3. Grupper etter filoverlapp. Det som ikke får plass, venter til neste runde; si
+   hvilke issues og hvorfor. Punktene i et samleissue `review-oppfølging` grupperes
+   likt og føres etter stoppregelen for funn i leveranseskillen.
+
 ## 2. Fordel og skriv oppdragene
 
 **Fordelingen.**
@@ -240,54 +291,3 @@ tabellen gjentar dem ikke (#1338).
 | Review i ny økt | Fortsetter en PR fra en byggeøkt som har overlevert | `code-review`, og `/simplify` når den er bestilt («`/simplify`») | Leveranseskillen, «Review og funn» |
 
 En PR som blander typene, følger den strengeste.
-
-## 1. Kartlegg før du fordeler
-
-- Les hvert issue og avgrens det: hva det endrer, hvilke filer det rører, og hva det
-  venter på (B-ID, annet issue, rekkefølgen i
-  [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065) eller føringen
-  AF-06 i hovedplanen).
-- Må koden leses for å avgrense et issue, for eksempel hvilke kallere eller
-  hendelsestyper som berøres, gjør en Explore-subagent det og leverer konklusjonen.
-  Orkestratoren leser ikke kode eller differ selv.
-- Er rekkefølgen i #1065 eller AF-06 til hinder, spør oppdragsgiver. Et godkjent
-  avvik fra AF-06 får en datert merknad i hovedplanen i en egen liten PR. En endret
-  rekkefølge føres i #1065.
-- **Filoverlapp.** Issues som rører samme filer, tas etter hverandre i én økt eller i
-  senere runder. Kontroller overlappen med
-  `git fetch origin <branch> && git diff --name-only origin/main...origin/<branch>`,
-  ikke med `get_files` fra GitHub-MCP.
-- Feil som stopper appen, går foran opprydding.
-- **Review-oppfølging i hver runde.** Når filene er fordelt, tas de åpne punktene i
-  issuene med `review-oppfølging` i filene hver økt likevel endrer, med i bestillingen
-  med issuenummer og punkt. Byggeøkta legger ikke til punkter selv. Punkter i filer
-  runden ikke rører, venter, men ikke mer enn fire uker: eldre punkter legges fram for
-  oppdragsgiver ved starten av runden, med en anbefaling for hvert om en egen
-  ryddrunde eller avvisning med én linje i issuet. Regelen gjelder også i FK og F0b
-  før #310.
-- **Spørsmål før bygging.** For `kjerne/` kartlegger en subagent i orkestratoren
-  først og samler domenespørsmålene etter «Spørsmål og vedtak», og byggeøkta starter
-  med svarene i oppdraget. Utenfor kjernen kartlegger og spør økta selv når det er
-  mange spørsmål, og bygger videre hvis svarene kommer mens konteksten er varm; ellers
-  tar en ny økt over med svarene («Mens et spørsmål venter» i arbeidsøkt-skillen,
-  #484).
-- **Kjernen før visningen.** Manglene kontrollen i «Klar til bygging» i
-  [`brukerforlop`](../brukerforlop/SKILL.md#klar-til-bygging) finner, går til en
-  kjerneøkt før byggeøkta for visningen starter. Mens de bygges, tar Varden-økta et
-  issue som ikke trenger dem.
-
-**Størrelsen på runden.** Ingen fast grense på antall PR-er. Runden avgrenses av hvor
-mange spørsmål og skjermbilder oppdragsgiver skal se på samtidig, av filoverlapp og av
-at hver økt får arbeid som henger sammen (#425). Tekniske issues uten spørsmål kan den
-ta mange av, så lenge filoverlappen tillater det, og de tekniske valgene tas mellom
-orkestratoren og øktene, ikke av oppdragsgiver. Et valg som blir en kontrakt, en regel i domenekjernen eller
-et lagret navn, venter på oppdragsgiver («Spørsmål» i arbeidsøkt-skillen).
-
-Ber oppdragsgiver om en etikett («ta review-oppfølging»), velges runden slik:
-
-1. Ta bort issues med `venter-på-beslutning` og issues som #1065 eller AF-06 holder
-   igjen. Ett spørsmål om et avvik er greit; flere hører til en egen runde.
-2. Feil som stopper appen eller gir gale data, går foran opprydding.
-3. Grupper etter filoverlapp. Det som ikke får plass, venter til neste runde; si
-   hvilke issues og hvorfor. Punktene i et samleissue `review-oppfølging` grupperes
-   likt og føres etter stoppregelen for funn i leveranseskillen.
