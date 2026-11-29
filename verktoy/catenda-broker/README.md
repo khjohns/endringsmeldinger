@@ -114,8 +114,8 @@ Cloudflare-kontoen. Repoet ruller ikke ut noe av seg selv.
 - **Brokervakten** (`.claude/hooks/brokervakt.mjs`) avviser i alle Claude-økter
   skriving i denne mappa, i `.claude/settings*.json` og i vakten selv. Den
   avviser også Bash-kommandoer som nevner brokeren, `wrangler` eller
-  hookoppsettet. Unntatt er en kommando der hvert ledd er `cat`, `ls`, `head`,
-  `tail`, `wc` eller `grep`, uten omdirigering, utvidelse eller underskall (#1764). Skal en økt endre brokeren, start den med `BROKERVAKT_AV=1` i
+  hookoppsettet. Unntatt er en kommando der hvert ledd er et lesende program i `LESENDE`
+  i vakten, uten omdirigering, utvidelse eller underskall (#1764). Skal en økt endre brokeren, start den med `BROKERVAKT_AV=1` i
   miljøet. Vakten leser miljøet til Claude, ikke til kommandoen, så en agent
   kan ikke låse den opp med `BROKERVAKT_AV=1 <kommando>`.
 - Vakten er et vern mot uhell, ikke en sikkerhetsgrense. Den kjenner igjen

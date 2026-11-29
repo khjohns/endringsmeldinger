@@ -61,6 +61,7 @@ describe('Bash', () => {
     'grep -l x .claude/settings.json; wrangler deploy',
     'cat $(echo .claude/settings.json)',
     'cat .claude/settings.json & wrangler deploy',
+    'cat\u00a0.claude/settings.json',
     'cat <<EOF > .claude/settings.json\n{}\nEOF',
     "gh api -X POST repos/x/issues -f body='se .claude/settings.json'",
   ])('avviser %s', (kommando) => {
@@ -73,6 +74,7 @@ describe('Bash', () => {
     'ls server',
     'cat .claude/settings.json && ls .claude/hooks',
     'grep -n matcher .claude/settings.json | head -5',
+    'cat .claude/settings.json;',
     'wc -c .claude/hooks/brokervakt.mjs verktoy/catenda-broker/wrangler.toml',
   ])('slipper %s gjennom', (kommando) => {
     expect(bash(kommando)).toBeNull();

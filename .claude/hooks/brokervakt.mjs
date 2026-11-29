@@ -14,14 +14,16 @@ const VERNET_FIL =
 const VERNET_I_BASH = /catenda-broker|brokervakt|wrangler|settings(\.local)?\.json/;
 // Et kall som bare består av disse lesende programmene, uten omdirigering, utvidelse eller
 // underskall, slipper gjennom (#1764). Programmene kan ikke skrive uten omdirigering.
-const LESENDE_LEDD = /^(cat|ls|head|tail|wc|grep)(\s[^]*)?$/;
+const LESENDE = ['cat', 'ls', 'head', 'tail', 'wc', 'grep'];
+const LESENDE_LEDD = new RegExp(`^(${LESENDE.join('|')})([ \\t][^]*)?$`);
 const SKALLTEGN = /[<>`$()\\]/;
 
 function barelesing(kommando) {
   if (SKALLTEGN.test(kommando)) return false;
   return kommando
     .split(/&&|\|\||[;|&\n\r]/)
-    .map((ledd) => ledd.trim())
+    .map((ledd) => ledd.replace(/^[ \t]+|[ \t]+$/g, ''))
+    .filter(Boolean)
     .every((ledd) => LESENDE_LEDD.test(ledd));
 }
 
@@ -53,7 +55,8 @@ if (SKRIVEVERKTOY.includes(verktoy)) {
   if (VERNET_I_BASH.test(kommando) && !barelesing(kommando))
     avvis(
       'Kommandoen nevner brokeren, wrangler eller hookoppsettet. Les oppsettet med Read, ' +
-        'Grep eller cat, ls, head, tail, wc og grep uten omdirigering. En tekst som nevner ' +
+        `Grep eller ${LESENDE.join(', ')}, uten tegnene < > \` $ ( ) \\ | ; & i argumentene. ` +
+        'En tekst som nevner ' +
         'oppsettet, for eksempel et issue, skrives til fil med Write og sendes med ' +
         '-F body=@fil.'
     );
