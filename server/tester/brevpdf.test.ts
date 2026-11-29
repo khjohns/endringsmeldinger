@@ -3,13 +3,14 @@
  * gjengir den frosne brevteksten tro, uten utelatelser ved sidebrekk eller skrift.
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { gjengirTro } from '../../kjerne/frosset/brevtekst.ts';
-import type { Avsnitt } from '../../kjerne/typer.ts';
+import type { Avsnitt, Brevhode } from '../../kjerne/typer.ts';
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { tegnSomIkkeKanVises } from '../../kjerne/format/skjema.ts';
 import { createHash } from 'node:crypto';
+import * as brevpdf from '../brevpdf.ts';
 import {
   brevprofil,
   fraWoff,
@@ -43,6 +44,142 @@ const LANG: Avsnitt[] = Array.from({ length: 40 }, (_, i) => ({
   laast: `Avsnitt ${i}: Totalentreprenøren krever endring etter NS 8407 § 33.4 – «varsel» om ÆØÅ æøå.`,
   utdypning: `Utdypning ${i}: ${'Byggherren har pålagt en annen fundamentering. '.repeat(6)}`,
 }));
+
+const FROSSET_HODE: Brevhode = {
+  prosjektnavn:
+    'Fornyelse av hovedanlegget for vannforsyning fra Nordmarka gjennom de nordlige bydelene i Oslo',
+  kontraktsnavn:
+    'Totalentreprise for prosjektering, bygging og idriftsetting av ny overføringstunnel med tilhørende tekniske anlegg',
+  websak_saksnummer: '26/0042',
+  avsender: { navn: 'Frida Foss', organisasjon: 'Foss Anlegg' },
+  mottaker: { navn: 'Rita Røed', stilling: 'Prosjektleder', organisasjon: 'Røed Utbygging' },
+  kopi: [
+    { navn: 'Kim Moen', organisasjon: 'Kontraktsoppfølging' },
+    { navn: 'Siv Lund', organisasjon: 'Prosjektarkivet' },
+  ],
+};
+
+function oppdragMedHode(part: 'TE' | 'BH', deres_ref = ['K201-KOE-005-01', 'K201-KOE-005-02']) {
+  const grunnlag = oppdrag([{ gjelder: 'a', laast: 'Første avsnitt i brevet.' }], part);
+  return {
+    ...grunnlag,
+    brev: {
+      ...grunnlag.brev,
+      hendelsesformat: 2,
+      dokument: {
+        brevtittel: 'Svar på kravet i sak KOE-5',
+        tittelopplysninger: { sak: { kode: 'koe', loepenummer: 5 } },
+        deres_ref,
+        brevhode: structuredClone(FROSSET_HODE),
+      },
+    },
+  };
+}
+
+describe('det frosne brevhodet (#1173)', () => {
+  const normaliser = (tekst: string) => tekst.replace(/\s+/g, ' ').trim();
+
+  it.each([
+    ['BH', 'Byggherren', 'K201-KOE-005-02\nVår ref.: K201-KOE-005-03\nWebsak: 26/0042'],
+    ['TE', 'Totalentreprenøren', 'K201-KOE-005-02\nWebsak: 26/0042\nVår ref.: K201-KOE-005-03'],
+  ] as const)('gjengir hodet for %s med Websak under riktig referanse', async (part, fra, ref) => {
+    // LV-U88, LV-U2 og #1173, kommentarene 6349599039 og 6706928580.
+    const o = oppdragMedHode(part);
+    const pdf = (await brevdokument(o, 'n')).innhold;
+    const lest = lesBrevPdf(pdf);
+    expect(lest).toContain(
+      `Fra: ${fra}, Foss Anlegg, Frida Foss\nSak: KOE-5\nDeres ref.: K201-KOE-005-01\n${ref}\nDato: 1. oktober 2026`
+    );
+    expect(lest).toMatch(/^Rita Røed\nProsjektleder\nRøed Utbygging\n/);
+    expect(normaliser(lest)).toContain(
+      `Prosjekt: ${FROSSET_HODE.prosjektnavn} Kontrakt: ${FROSSET_HODE.kontraktsnavn}`
+    );
+    expect(lest).toMatch(
+      /Svar på kravet i sak KOE-5\nFørste avsnitt i brevet\.\nKopi:\nKim Moen, Kontraktsoppfølging\nSiv Lund, Prosjektarkivet$/
+    );
+    expect(normaliser(lest)).toBe(normaliser(gjengiOppdrag(o)!));
+  });
+
+  it.each([
+    [false, false],
+    [false, true],
+    [true, true],
+  ])(
+    'holder Dato til høyre for Vår ref. med Deres ref. = %s og Websak = %s',
+    async (medRef, medWebsak) => {
+      // #1173, kommentaren 6706928580. Kontroller plassene i sideinnholdet.
+      const o = oppdragMedHode('TE', medRef ? ['K201-KOE-005-01', 'K201-KOE-005-02'] : []);
+      if (!medWebsak) o.brev.dokument.brevhode.websak_saksnummer = null;
+      const pdf = (await brevdokument(o, 'n')).innhold;
+      const stroem = [...objekter(pdf).values()]
+        .map(({ stroem }) => (stroem ? new TextDecoder().decode(stroem) : ''))
+        .find((tekst) => tekst.includes('/Hodefelt MP'))!;
+      const posisjoner = [...stroem.matchAll(/(-?[\d.]+) (-?[\d.]+) Tm/g)].map(([, x, y]) => [
+        Number(x),
+        Number(y),
+      ]);
+      const linjer = lesBrevPdf(pdf).split('\n');
+      const posisjon = (forstavelse: string) =>
+        posisjoner[linjer.findIndex((linje) => linje.startsWith(forstavelse))];
+      const [sakX, sakY] = posisjon('Sak:');
+      const [vaarX, vaarY] = posisjon('Vår ref.:');
+      const [datoX, datoY] = posisjon('Dato:');
+      expect(sakX).toBe(vaarX);
+      expect(sakY).toBeGreaterThan(vaarY);
+      expect(datoX).toBeGreaterThan(vaarX);
+      expect(datoY).toBe(vaarY);
+      if (medRef) expect(posisjon('Deres ref.:')).toEqual([datoX, sakY]);
+      else expect(posisjon('Deres ref.:')).toBeUndefined();
+      if (medWebsak) {
+        const [websakX, websakY] = posisjon('Websak:');
+        expect(websakX).toBe(datoX);
+        expect(websakY).toBeLessThan(sakY);
+        expect(websakY).toBeGreaterThan(datoY);
+      }
+    }
+  );
+
+  it.each(['utelatt', 'byttet om'] as const)(
+    'avviser et brevhode med hodelinje %s',
+    async (avvik) => {
+      // LV-U2 og #1173, kommentaren 6806023321. Lag en PDF med intakt brevtekst.
+      const o = oppdragMedHode('BH');
+      await expect(brevdokument(o, 'n')).resolves.toHaveProperty('innhold');
+      const skriv = brevpdf.skrivBrevPdf;
+      const feil = vi
+        .spyOn(brevpdf, 'skrivBrevPdf')
+        .mockImplementationOnce((innhold, tittel, tidspunkt, avsender, hode) =>
+          skriv(innhold, tittel, tidspunkt, avsender, {
+            ...hode!,
+            foerReferansene:
+              avvik === 'utelatt'
+                ? hode!.foerReferansene.slice(1)
+                : [
+                    hode!.foerReferansene[1],
+                    hode!.foerReferansene[0],
+                    ...hode!.foerReferansene.slice(2),
+                  ],
+          })
+        );
+      try {
+        const svar = brevdokument(o, 'n');
+        await expect(svar).rejects.toBeInstanceOf(UgjengivbartBrev);
+        await expect(svar).rejects.toThrow('PDF-en gjengir ikke brevhodet og kopilisten tro');
+      } finally {
+        feil.mockRestore();
+      }
+    }
+  );
+
+  it('avviser et lagret brevhode med ugyldig form (MM-U2)', async () => {
+    const o = oppdragMedHode('TE');
+    const brev = {
+      ...o.brev,
+      dokument: { ...o.brev.dokument, brevhode: { ...FROSSET_HODE, kopi: null } },
+    };
+    await expect(brevdokument({ ...o, brev }, 'n')).rejects.toBeInstanceOf(UgjengivbartBrev);
+  });
+});
 
 describe('PDF-en av brevet (#371 del 2)', () => {
   it('gjengir en tekst over flere sider tro, med hodet først, og har navnet med dokumentnøkkelen', async () => {
@@ -456,7 +593,9 @@ describe('PDF-en av brevet (#371 del 2)', () => {
   });
 
   it('avviser et oppdrag uten dokument, som et registrert brev (LV-U11)', async () => {
-    await expect(brevdokument(oppdrag(null), 'n')).rejects.toBeInstanceOf(UgjengivbartBrev);
+    const registrert = oppdrag(null);
+    expect(gjengiOppdrag(registrert)).toBeNull();
+    await expect(brevdokument(registrert, 'n')).rejects.toBeInstanceOf(UgjengivbartBrev);
   });
 });
 

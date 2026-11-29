@@ -22,7 +22,8 @@ import { forhaandsvis, forhaandsvistBrev } from '../../kjerne/kommandoer/skrivin
 import { brevhodeI, lesJournal } from '../../kjerne/format/leser.ts';
 import type { Avsnitt } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
-import { gjengiOppdrag, OPPDRAGSFORMAT } from '../levering.ts';
+import { brevdokument, gjengiOppdrag, OPPDRAGSFORMAT } from '../levering.ts';
+import { lesBrevPdf } from '../brevpdf.ts';
 import { kanonisk, sjekksum } from '../sjekksum.ts';
 import { sql } from './sqlserver.ts';
 import { iTransaksjon } from './sqlserver_migrert.ts';
@@ -224,6 +225,16 @@ describe.skipIf(!TESTBASE_URL)(
           art: 'dokument',
           dokument: { brevhode: hode },
         });
+        const { oppdrag } = await lesSaken(
+          o.datalag.kjoeretid.pool,
+          { aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' },
+          sakId
+        );
+        const [brev] = oppdrag;
+        const pdf = await brevdokument(brev.innhold, brev.dokumentnoekkel);
+        const tekst = lesBrevPdf(pdf.innhold);
+        expect(tekst).toMatch(/^Per Vik\nProsjektleder\nByggherre AS\n/);
+        expect(tekst).toMatch(/\nKopi:\nAda Li, Kontroll AS$/);
       } finally {
         await o.datalag.base.pool.request().input('prosjekt', o.prosjekt.id).batch(`
           DELETE FROM koe.kopimottaker WHERE prosjekt_id = @prosjekt;
@@ -421,10 +432,9 @@ describe.skipIf(!TESTBASE_URL)(
       const loepenummer = /^Vår ref\.: K201-KOE-(\d{3})-01\n/m.exec(g)?.[1];
       expect(loepenummer).toBeDefined();
       expect(v).toMatch(new RegExp(`^Vår ref\\.: K201-KOE-${loepenummer}-02\\n`, 'm'));
-      // #1533 punkt 2: tittelen kjernen frøs, står øverst i det som leveres (GR-U31, MM-U3 (opphevet av MM-U50)).
-      expect(g.split('\n')[0]).toBe(
-        (innhold[0].brev.dokument as { brevtittel: string }).brevtittel
-      );
+      // #1173 og LV-U88: den frosne tittelen står etter referansene og før brevteksten.
+      const tittel = (innhold[0].brev.dokument as { brevtittel: string }).brevtittel;
+      expect(g).toContain(`\n${tittel}\n\n${tekst(innhold[0])[0].laast}`);
       // Et krav uten motpartens brev har ingen Deres ref. (U-3 i BF-07).
       expect(v).not.toContain('Deres ref.');
       // LV-U43: sakstittelen er navnet på forholdet i påberopelsen.
