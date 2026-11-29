@@ -85,13 +85,7 @@ node scripts/testbase/ekte_innlogging.ts [--bh <team> …] [--te <team> …]
 Utenfor skyøktene: `python3 -m venv /tmp/venv` og `pip install -r
 verktoy/tester/requirements.txt` (systempython mangler pytest).
 
-I skyøkta kan hele `npx vitest run` ta over 120 s, standardgrensen for Bash. Gi kallet
-`timeout` på 300000 eller mer, eller kjør det med `run_in_background`.
-
-**`npm run lint` håndhever prettier** for omfanget i `.prettierignore` og
-navnereglene i eslint for `kjerne/`, og `npm run format` skriver prettier.
-Utenfor er JSON som et verktøy skriver (som `regler.json`), tsconfig-filene og
-`docs/`: der ville prettier og verktøyet skrevet om hverandres form.
+Timeouten for en hel vitest-kjøring står i «Miljø» i `CLAUDE.md`.
 
 ### Rask kjøring under arbeidet
 

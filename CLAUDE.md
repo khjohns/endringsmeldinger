@@ -30,9 +30,14 @@ byggherren»). **All synlig tekst i visningen og brevene følger
 blant annet at partene skrives fullt ut, og hvordan en bestemmelse i NS 8407 vises.
 Les den før du skriver eller endrer synlig tekst.
 
-**Tilpass betegnelsen til teksten**: «løsningen» i vedtak og produktbeskrivelser, delen
-som menes i en teknisk beskrivelse, og handlingen i brukerrettet tekst. Regelen og
-eksemplene står i [språkfila](docs/sprak.md#hva-løsningen-kalles).
+**Tilpass betegnelsen til teksten.** I vedtak og produktbeskrivelser brukes normalt
+«løsningen». I tekniske beskrivelser navngis den aktuelle delen, for eksempel kjernen,
+visningen eller registreringen. I brukerrettet tekst foretrekkes konkrete beskrivelser
+av handlingen. Partenes brev omtaler normalt partene, handlingene og dokumentene, ikke
+programvaren. Ikke endre sitater, lagrede navn, et sendt brev eller ordlyd som står i
+en post i vedtaksregisteret, som en ren språkretting. Et vedtak angir budskapet, ikke
+ordlyden (vedtaksskillen). Begrunnelsen og eksemplene står i
+[språkfila](docs/sprak.md#hva-løsningen-kalles).
 
 Egne funksjoner, klasser, variabler og regel- og feilkoder har norske navn:
 `hent_saker`, ikke `fetch_cases`; `SAK_AVSLUTTET`, ikke `CASE_CLOSED`. Engelsk
@@ -128,24 +133,47 @@ du arbeider i `kjerne/`. Lagringstestene mot testbasen i SQL Server står i
 
 ## Miljø
 
-Kommandoene for testene, typesjekkene og verktøykjeden, testbasen i SQL Server
-([DL-U1](docs/plans/vedtak.md#dl-u1)) og omveiene i skyøkta står i
-[miljø-skillen](.claude/skills/miljo/SKILL.md) (`miljo`). Testene er raske. Kjør dem ofte.
+Kommandoene for testene, typesjekkene og verktøykjeden står i
+[miljø-skillen](.claude/skills/miljo/SKILL.md) (`miljo`).
+Omveiene i skyøktene står i denne fila, og kommandoene for dem står i skillen.
+Skyøkta har en testbase for SQL Server
+([DL-U1](docs/plans/vedtak.md#dl-u1)); kommandoene står i miljø-skillen.
+**En skyøkt startes med bare dette repoet som kilde.** En økt med flere repoer
+starter over klonene og leser ikke hookene i `.claude/settings.json`, så verken
+oppstartshooken eller vaktene kjører (#1319). Trengs `khjohns/kontrakt`, legges det til
+underveis med `add_repo`.
+Oppstartshooken starter SQL Server-testbasen i bakgrunnen. Katalogen i den er kilden for TS-stien
+([`database.md`](.claude/rules/database.md)), og `docs/verktoy/katalog.py` leser
+den.
 
-- **En skyøkt startes med bare dette repoet som kilde.** En økt med flere repoer
-  starter over klonene og leser ikke hookene i `.claude/settings.json`, så verken
-  oppstartshooken eller vaktene kjører (#1319). Trengs `khjohns/kontrakt`, legges det
-  til underveis med `add_repo`.
-- **Nettleserkontroll av den ekte saksruta og demoruta går gjennom skillen
-  `mockup-nettleser`.** Kjør aldri `npm i playwright` eller `playwright install`; skillen
-  sier hvorfor.
-- **`ruff format` er ikke en port.** Repoet er aldri formatert med den. Kjør den ikke
-  på hele treet.
-- **Kjøretidstilstanden i basen avgjøres av katalogen, ikke av migrasjonsfilene, og
-  skjemaet endres bare gjennom en migrasjonsfil — aldri med DDL rett mot en base eller
-  et verktøy som stempler sin egen versjon.** Reglene står i
-  [`.claude/rules/database.md`](.claude/rules/database.md), som lastes for migrasjonene
-  og TS-serveren; les den før du endrer en base.
+`svelte-check` ser ikke `kjerne/`, `sprakprove/` og `server/`, så de har hver sin
+`tsc -p`-kommando.
+
+I skyøkta kan hele `npx vitest run` ta over 120 s, standardgrensen for Bash. Gi kallet
+`timeout` på 300000 eller mer, eller kjør det med `run_in_background`.
+
+Testene er raske. Kjør dem ofte.
+Med `KOE_SQLSERVER_TILKOBLING` kjører `npm test` også testene mot SQL Server i
+`server/` og kjernens lagringstester i `sprakprove/kjernelagring/`.
+Sett etiketten `feilinnfoering` på en PR som rører kjernen, ved første push. Hva den kjører,
+står i miljø-skillen.
+
+**Nettleserkontroll av den ekte saksruta og demoruta går gjennom skillen `mockup-nettleser`.** Kjør
+aldri `npm i playwright` eller `playwright install`; skillen sier hvorfor.
+
+**`npm run lint` håndhever prettier** for omfanget i `.prettierignore` og
+navnereglene i eslint for `kjerne/`, og `npm run format` skriver prettier.
+Utenfor er JSON som et verktøy skriver (som `regler.json`), tsconfig-filene og
+`docs/`: der ville prettier og verktøyet skrevet om hverandres form.
+
+**`ruff format` er ikke en port.** Repoet er aldri formatert med den. Kjør den
+ikke på hele treet.
+
+**Kjøretidstilstanden i basen avgjøres av katalogen, ikke av migrasjonsfilene,
+og skjemaet endres bare gjennom en migrasjonsfil — aldri med DDL rett mot en
+base eller et verktøy som stempler sin egen versjon.** Reglene står i
+[`.claude/rules/database.md`](.claude/rules/database.md), som lastes for
+migrasjonene og TS-serveren; les den før du endrer en base.
 
 ## Sikkerhetsinvarianter
 
@@ -252,7 +280,7 @@ vedtak kan bare stå sammen med posten som opphever det, eller i en test merket 
 
 | Hva | Hvor |
 | --- | --- |
-| Vedtakene og beslutningene | Vedtaksfila, generert fra [vedtaksregisteret](docs/vedtaksregister/README.md) og rettet bare der. Skjemaet, visningen og arbeidsflyten står i brukerforløpet eller `system.md`. Hva som er hva, avgjøres av testen i [vedtaksskillen](.claude/skills/vedtak/SKILL.md) |
+| Vedtakene og beslutningene | Vedtaksfila, generert fra [vedtaksregisteret](docs/vedtaksregister/README.md) og rettet bare der. Til #1020 var den avsnitt 3.1 i hovedplanen. Skjemaet, visningen og arbeidsflyten står i brukerforløpet eller `system.md`. Hva som er hva, avgjøres av testen i [vedtaksskillen](.claude/skills/vedtak/SKILL.md) |
 | Funnstatus og alvorlighet, åpne beslutninger, føringer og krav til leveransene | Hovedplanen, med lenker til arbeidspakkene i issues |
 | Historiske funn, arbeidspakker og leveransemerknader | Arkivet. Flyttet tekst beholder dato, ID og belegg. Historisk funnstatus er ikke en vurdering av dagens kode. Åpnes et avsluttet funn igjen, flyttes raden tilbake til hovedplanen |
 | Invarianter og regler som står seg | Denne fila |
@@ -328,14 +356,34 @@ resultatet blir feil: et vedtak, NS 8407, en sikkerhetsinvariant eller en test. 
 navn, kommentarer og ytelse uten måling er ikke feil. Prioriteten P0–P3 og utfallet står i
 stoppregelen i leveranseskillen (#1958).
 
-**Hold hurtigbufferen varm**, i alle skyøkter, også en direkte økt (#425). Grensene for
-konteksten, ventingen og overleveringen står i
-[arbeidsøkt-skillen](.claude/skills/arbeidsokt/SKILL.md#tid-og-kontekst).
+**Hold hurtigbufferen varm**, i alle skyøkter, også en direkte økt som ikke er
+orkestrert (#425). Hele konteksten sendes på nytt ved hvert kall til modellen, og
+hurtigbufferen gjør det billig bare når det er under en time siden forrige kall. Hvor
+lenge økta har pågått, betyr ikke noe.
 
-**En subagent brukes bare når den sparer mer enn den koster**, i alle økter: for store
-rådata med et kort svar, for uavhengig kontroll og for parallelt arbeid. Ellers gjør økta
-det selv. Tilfellene og bestillingen står i
-[skillen `subagenter`](.claude/skills/subagenter/SKILL.md).
+- Fortsett så lenge konteksten trengs for det som gjenstår, og stopp ved om lag 800 000
+  tokens, før Claude Code komprimerer samtalen.
+- Arbeid videre mens CI går, og vent med en bakgrunnskommando som vekker økta, ikke
+  med en pause.
+- Har økta passert om lag 150 000 tokens og ikke mer å gjøre uten et svar som kan ta
+  over en time, for eksempel fra oppdragsgiver, skriver den tilstanden i PR-en og
+  stopper. En ny, liten økt tar over derfra.
+
+Kontekstgrensene og hvor reviewet kjøres, står i
+[arbeidsøkt-skillen](.claude/skills/arbeidsokt/SKILL.md).
+
+**En subagent brukes bare når den sparer mer enn den koster**, i alle økter. Den betaler
+grunnkonteksten på nytt og leverer et sammendrag som kan miste det ordrette. Bruk en i tre
+tilfeller:
+
+- **Store rådata, kort svar:** en CI-logg, fullt testutdata eller et søk over mange filer.
+- **Uavhengig kontroll** som ikke skal farges av det økta tror.
+- **Parallelt arbeid:** flere uavhengige spørsmål som kan gå samtidig.
+
+Ellers gjør økta det selv: et oppslag på under om lag fem verktøykall med et lite svar, og
+innsamling et skript eller `gh api` kan gjøre. Skal en subagent startes, følg
+[skillen `subagenter`](.claude/skills/subagenter/SKILL.md) for modellen, størrelsen og
+bestillingen.
 
 **Oppdragsgiver vil ha spørsmål, ikke dokumenter å lese.** Kartlegg selv. Der
 noe bare oppdragsgiver kan avgjøre, still konkrete spørsmål med alternativer og

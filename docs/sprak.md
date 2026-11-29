@@ -36,8 +36,8 @@ Rådene under er med egne ord.
 
 ## Hva løsningen kalles
 
-Regelen står kort i [`CLAUDE.md`](../CLAUDE.md), «Språk». Her står tabellen,
-begrunnelsen og eksemplene.
+Regelen står i [`CLAUDE.md`](../CLAUDE.md), «Språk». Her står begrunnelsen og
+eksemplene.
 
 «Appen» er forståelig mellom oss som utvikler løsningen, men den som leser et vedtak,
 et skjema eller et brev, trenger noe annet. Et vedtak skal kunne leses som en
