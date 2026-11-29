@@ -1663,8 +1663,14 @@ describe('oppdraget, brevteksten og brevprofilen (#926, #1177)', () => {
       const oppdrag = lagOppdrag(brev, maal, 'sendt' as never, KJERNE, () => 'o1');
       return brevdokument(oppdrag.innhold, oppdrag.dokumentnoekkel);
     };
-    const kontroll = await pdf(gammel);
+    // Kontrollen har samme format og hode, men teksten uten tabellen, så bare
+    // tabellsettingen skiller de to PDF-ene.
+    const kontroll = await pdf({
+      ...ny,
+      data: { ...ny.data, brevtekst: [{ ...oversikt, laast }] },
+    });
     const lest = await pdf(ny);
+    expect(lesBrevPdf((await pdf(gammel)).innhold)).toContain('Godkjent beløp');
     expect(lesBrevPdf(kontroll.innhold)).toContain('Godkjent beløp');
     expect(pdfsum(lest.innhold)).not.toBe(pdfsum(kontroll.innhold));
     expect(gjengirTro(lesBrevPdf(lest.innhold), brevtekst)).toBe(true);
