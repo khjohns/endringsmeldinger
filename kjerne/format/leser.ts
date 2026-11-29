@@ -729,7 +729,6 @@ function lesDokument(h: Journalrad): Dokument {
         a.overskrift !== undefined &&
         (a.punkt === undefined ||
           (a.oppbygning === undefined &&
-            (h.format ?? 0) >= FORMAT_MED_BREVOPPBYGNING &&
             a.laast !== a.overskrift &&
             !a.laast.startsWith(`${a.overskrift}\n\n`)))
       )

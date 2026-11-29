@@ -234,7 +234,7 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
       gjelder: brevtekst[0].gjelder,
       punkt: 'oversikt',
       overskrift: 'Oversikt',
-      laast: 'Post\tBeløp\nP1\t10 kr\nSum\t10 kr',
+      laast: 'Oversikt\n\nPost\tBeløp\nP1\t10 kr\nSum\t10 kr',
       poster: ['post-1', 'post-2'],
     };
     svarbrev.data.brevtekst = [...brevtekst, oversikt];
@@ -247,6 +247,21 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     const punktene = punkteneMedBegrunnelse(tekst(krav));
     expect(punktene[0].punkt).toBe('P1');
     expect(punktene[0]).not.toHaveProperty('kravpost');
+  });
+
+  it('i format 1: en overskrift som ikke står først, gjør saken ikke forstått (LV-U70, MM-U2)', () => {
+    const brev = utenTittelopplysninger(sakMedKrav().journal[2]!);
+    expect(les(brev).art).toBe('dokument');
+    const [foerste, ...resten] = tekst(brev);
+    expect(foerste.overskrift).toBeDefined();
+    brev.data.brevtekst = [
+      { ...foerste, laast: `Kravet gjelder peling.\n\n${foerste.laast}` },
+      ...resten,
+    ];
+    expect(les(brev)).toMatchObject({
+      art: 'ukjent',
+      grunn: expect.stringContaining('overskriften i et avsnitt i brevteksten står ikke først'),
+    });
   });
 
   it('leser format 1 og 2, mens den gamle leseren stopper ved en format 2-rad (B-10)', () => {

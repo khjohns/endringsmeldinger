@@ -10,6 +10,7 @@ import { cleanup, render, screen } from '@testing-library/svelte';
 import Brev from '#lib/components/varden/Brev.svelte';
 import { SKJEMA, brevrefFra } from '#lib/components/varden/tekster/index.ts';
 import type { Avsnitt } from '#kjerne/typer.ts';
+import { SVAR_MED_TABELL } from '../../../../routes/demo/komponenter/svarmedtabell';
 
 afterEach(cleanup);
 
@@ -89,6 +90,19 @@ describe('et sendt brev med frosset oppbygning (MM-U57)', () => {
     });
     expect(screen.getByRole('columnheader', { name: 'Godkjent beløp' })).toBeVisible();
     expect(screen.getByRole('rowheader', { name: 'Til sammen' }).closest('tr')).toHaveClass('sum');
+  });
+
+  it('viser lagslinjene og oversiktstabellen i komponentdemoens svar (#2547)', () => {
+    brev({ avsnitt: SVAR_MED_TABELL });
+    expect(screen.getByRole('columnheader', { name: 'Videre subsidiært' })).toBeVisible();
+    expect(screen.getAllByRole('row')).toHaveLength(4);
+    const linjer = screen.getByTestId('laast-tekst').querySelectorAll('.lagslinje b');
+    expect(Array.from(linjer, (linje) => linje.textContent)).toEqual([
+      'Prinsipalt',
+      'Subsidiært',
+      'Subsidiært',
+      'Videre subsidiært',
+    ]);
   });
 });
 

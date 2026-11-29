@@ -3,11 +3,24 @@
  * i `kjerne/tester/saerskilt.test.ts` («det særskilte kravet etter § 34.1.3 annet ledd»): ett punkt
  * per post og lagslinjen med navnet på innsigelsen (LV-U78, LV-U79). Begrunnelsene er eksempler.
  */
-import { FORBEHOLDET, INNLEDNINGEN, INNSIGELSEN_MOT } from '#kjerne/frosset/tekst.ts';
-import type { Avsnitt } from '#kjerne/typer.ts';
+import {
+  FORBEHOLDET,
+  INNLEDNINGEN,
+  INNSIGELSEN_MOT,
+  laastMedOppbygning,
+} from '#kjerne/frosset/tekst.ts';
+import type { Avsnitt, Avsnittsdel, Avsnittsoppbygning } from '#kjerne/typer.ts';
 
 const kr = (n: string) => `${n.replace(/ /g, '\u00a0')}\u00a0kr`;
-const sub = `Subsidiært, hvis ${INNSIGELSEN_MOT.varselet('34.1.2')} ikke fører frem`;
+const subsidiaert = {
+  art: 'lagslinje',
+  etikett: 'Subsidiært',
+  fortsettelse: `, hvis ${INNSIGELSEN_MOT.varselet('34.1.2')} ikke fører frem`,
+} satisfies Avsnittsdel;
+
+function medOppbygning(a: Omit<Avsnitt, 'laast'> & { oppbygning: Avsnittsoppbygning }): Avsnitt {
+  return { ...a, laast: laastMedOppbygning(a)! };
+}
 
 export const SVAR_MED_TABELL: Avsnitt[] = [
   {
@@ -16,43 +29,80 @@ export const SVAR_MED_TABELL: Avsnitt[] = [
     laast:
       'Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-05 av 20. oktober 2026. Beløpene i brevet er eks. mva.',
   },
-  {
+  medOppbygning({
     gjelder: 's',
     punkt: '34.1.2',
     overskrift: '1. Varselet om vederlagsjustering (punkt 34.1.2)',
-    laast:
-      '1. Varselet om vederlagsjustering (punkt 34.1.2)\n\nPrinsipalt\n\nByggherren gjør gjeldende at varselet om vederlagsjustering etter NS 8407 punkt 34.1.2 i brev K201-KOE-017-03 av 6. oktober 2026 kom for sent.',
+    oppbygning: {
+      art: 'avsnitt',
+      deler: [
+        { art: 'lagslinje', etikett: 'Prinsipalt' },
+        {
+          art: 'tekst',
+          tekst:
+            'Byggherren gjør gjeldende at varselet om vederlagsjustering etter NS 8407 punkt 34.1.2 i brev K201-KOE-017-03 av 6. oktober 2026 kom for sent.',
+        },
+      ],
+    },
     utdypning:
       'Forholdet ble oppdaget ved pelingen 12. september, jf. totalentreprenørens dagbok samme dag. Varselet kom 6. oktober, mer enn tre uker senere.',
-  },
-  {
+  }),
+  medOppbygning({
     gjelder: 's',
     punkt: 'P1',
     overskrift: '2. Vederlagsjustering for P1 Peling i akse D (punkt 34.1.2)',
-    laast: `2. Vederlagsjustering for P1 Peling i akse D (punkt 34.1.2)\n\n${sub}\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner ${kr('100 000')} av de krevde ${kr('150 000')}.`,
+    oppbygning: {
+      art: 'avsnitt',
+      deler: [
+        subsidiaert,
+        {
+          art: 'tekst',
+          tekst: `Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner ${kr('100 000')} av de krevde ${kr('150 000')}.`,
+        },
+      ],
+    },
     utdypning:
       'Beløpet bygger på enhetsprisene for peling i kontrakten. Det er trukket fra 50 000 kr for rigg som allerede er dekket i kontraktssummen.',
-  },
-  {
+  }),
+  medOppbygning({
     gjelder: 's',
     punkt: 'produktivitet',
     overskrift: '3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)',
-    laast: `3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)\n\n${sub}\n\nByggherren gjør gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter punkt 34.1.3 tredje ledd i brev K201-KOE-017-05 av 20. oktober 2026 kom for sent, og at totalentreprenøren har tapt retten til å påberope seg påløpte utgifter som grunnlag for kravet. Byggherren godkjenner etter dette ${kr('10 000')} av de krevde ${kr('40 000')}.\n\nVidere subsidiært, hvis heller ikke ${INNSIGELSEN_MOT.varselet('34.1.3')} fører frem\n\nByggherren godkjenner ${kr('30 000')} av de krevde ${kr('40 000')}.`,
-  },
-  {
+    oppbygning: {
+      art: 'avsnitt',
+      deler: [
+        subsidiaert,
+        {
+          art: 'tekst',
+          tekst: `Byggherren gjør gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter punkt 34.1.3 tredje ledd i brev K201-KOE-017-05 av 20. oktober 2026 kom for sent, og at totalentreprenøren har tapt retten til å påberope seg påløpte utgifter som grunnlag for kravet. Byggherren godkjenner etter dette ${kr('10 000')} av de krevde ${kr('40 000')}.`,
+        },
+        {
+          art: 'lagslinje',
+          etikett: 'Videre subsidiært',
+          fortsettelse: `, hvis heller ikke ${INNSIGELSEN_MOT.varselet('34.1.3')} fører frem`,
+        },
+        {
+          art: 'tekst',
+          tekst: `Byggherren godkjenner ${kr('30 000')} av de krevde ${kr('40 000')}.`,
+        },
+      ],
+    },
+  }),
+  medOppbygning({
     gjelder: 's',
     punkt: 'oversikt',
     overskrift: '4. Oversikt',
-    laast: [
-      '4. Oversikt',
-      [
-        'Post\tKrevd\tPrinsipalt\tSubsidiært\tVidere subsidiært',
-        `Vederlagsjustering\t${kr('150 000')}\t${kr('0')}\t${kr('100 000')}\t${kr('100 000')}`,
-        `Særskilt vederlagsjustering\t${kr('40 000')}\t${kr('0')}\t${kr('10 000')}\t${kr('30 000')}`,
-        `Sum\t${kr('190 000')}\t${kr('0')}\t${kr('110 000')}\t${kr('130 000')}`,
-      ].join('\n'),
-    ].join('\n\n'),
-  },
+    poster: ['P1', 'produktivitet'],
+    oppbygning: {
+      art: 'tabell',
+      rader: [
+        ['Post', 'Krevd', 'Prinsipalt', 'Subsidiært', 'Videre subsidiært'],
+        ['Vederlagsjustering', kr('150 000'), kr('0'), kr('100 000'), kr('100 000')],
+        ['Særskilt vederlagsjustering', kr('40 000'), kr('0'), kr('10 000'), kr('30 000')],
+        ['Sum', kr('190 000'), kr('0'), kr('110 000'), kr('130 000')],
+      ],
+    },
+  }),
   {
     gjelder: 's',
     punkt: FORBEHOLDET,
