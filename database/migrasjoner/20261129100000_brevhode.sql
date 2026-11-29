@@ -24,6 +24,8 @@ CREATE TABLE koe.kopimottaker (
   plass int NOT NULL CONSTRAINT kopimottaker_plass CHECK (plass >= 1),
   navn nvarchar(400) NOT NULL CONSTRAINT kopimottaker_navn CHECK (koe.navn_paa_en_linje(navn) = 1),
   organisasjon nvarchar(400) NOT NULL CONSTRAINT kopimottaker_organisasjon CHECK (koe.navn_paa_en_linje(organisasjon) = 1),
+  CONSTRAINT kopimottaker_side_tegnklasse
+    CHECK (NOT side COLLATE Latin1_General_100_BIN2_UTF8 LIKE N'%[^!-~]%'),
   CONSTRAINT kopimottaker_pk PRIMARY KEY (prosjekt_id, side, plass)
 );
 GO
