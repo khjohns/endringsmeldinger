@@ -10,6 +10,7 @@ import type { Regelsett } from '../regler/regelsett.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { KORRESPONDANSETYPEN, kroner } from './tekst.ts';
 import type {
+  Avsnittsdel,
   Dokument,
   Domenehendelse,
   Krav,
@@ -257,9 +258,8 @@ export interface Tekst {
 export interface Brevpunkt {
   punkt?: string;
   overskrift: string | null;
-  avsnitt: string[];
-  /** Nøkkelen til posten i hver rad i oversiktstabellen (`Avsnitt.poster`). */
-  poster?: string[];
+  avsnitt: (string | Avsnittsdel)[];
+  oversikt?: Oversikten;
   /** Overskriften har ikke nummer, som overskriften på svaret på hvert krav (LV-U80, LV-U34). */
   unummerert?: true;
 }
@@ -402,7 +402,7 @@ export interface Tema {
 
 /** Oversiktstabellen i svaret (OV-U73) med nøklene til postene (`Avsnitt.poster`). */
 export interface Oversikten {
-  tabell: string;
+  rader: string[][];
   poster: string[];
 }
 

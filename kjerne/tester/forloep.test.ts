@@ -14,7 +14,7 @@ describe('forløp A–E i minnet', () => {
     const k = await kjoer(forloep, bane, {
       paastand: (holder, melding) => expect(holder, melding).toBe(true),
     });
-    // 7.1.2: hver rad kjernen skrev, har formen i format 1.
+    // 7.1.2: hver rad kjernen skrev, har formen i skriveformatet.
     const skrevet = (await bane.journal()).filter((r) => k.skrevet.includes(r.event_id));
     expect(skrevet.flatMap(avvikFraFormatet)).toEqual([]);
     // LV-U3: hvert utsagn i et brev appen sendte, står i brevteksten.

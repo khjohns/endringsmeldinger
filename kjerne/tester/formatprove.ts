@@ -1,10 +1,11 @@
 /**
- * Kontrollen av en lagret rad mot format 1 (7.1.2 i designnotatet for #273),
+ * Kontrollen av en lagret rad mot skriveformatet (7.1.2 i designnotatet for #273),
  * brukt både i minnet og mot testbasen: `format` er satt, `referstoid` er ikke
  * brukt, og `data` har ingen `null`, ingen tom liste og ingen tom streng (4.4).
  * At leseren forstår raden, prøves for seg.
  */
 
+import { FORMAT } from '../format/format.ts';
 import type { Journalrad } from '../typer.ts';
 
 type Data = Record<string, unknown>;
@@ -20,10 +21,10 @@ export function tommeVerdier(v: unknown, sti = '$'): string[] {
   return [];
 }
 
-/** Avvikene fra format 1 i raden, tomme når raden har formen. */
+/** Avvikene fra skriveformatet i raden, tomme når raden har formen. */
 export function avvikFraFormatet(rad: Journalrad): string[] {
   const avvik = tommeVerdier(rad.data).map((sti) => `${rad.event_type} ${sti}: tom eller null`);
-  if (rad.format !== 1) avvik.push(`${rad.event_type}: format ${String(rad.format)}`);
+  if (rad.format !== FORMAT) avvik.push(`${rad.event_type}: format ${String(rad.format)}`);
   if (rad.refererer_til_event_id !== null) avvik.push(`${rad.event_type}: referstoid er satt`);
   return avvik;
 }

@@ -454,7 +454,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'skriveren utelater `gjelder` i svaret (7.2)',
     fil: `${K}/kommandoer/skriving.ts`,
     endringer: [['    gjelder: s.gjelder,\n    ...(s.bare_varselet', '    ...(s.bare_varselet']],
-    mal: ['F-MM-A', 'hvert dokument er én rad med format 1'],
+    mal: ['F-MM-A', 'hvert dokument er én rad med skriveformatet'],
   },
   {
     id: 'F30',
@@ -3259,7 +3259,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         '          avsnitt.push(lagslinje(l.plass, l.post), tekst);',
-        '          avsnitt.push(`${lagslinje(l.plass, l.post)} ${tekst}`);',
+        '          avsnitt.push(`${tekstenIDelen(lagslinje(l.plass, l.post))} ${tekst}`);',
       ],
     ],
     mal: ['§ 33.4 for sent, ingen hindring og dagene står i lag 1, 2 og 3'],
@@ -3456,8 +3456,8 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F440',
     feilklasse: 'brevtittelen fryses uten sakens kode (LV-U27, LV-U44)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [['tittel && medSakskode(tittel, sakskode)', 'tittel']],
+    fil: `${K}/frosset/brevtittel.ts`,
+    endringer: [['brevtittel: medSakskode(tittel, sak)', 'brevtittel: tittel']],
     mal: ['tittelen har sakens kode uten utfylling, og leseren forstår den'],
   },
   {
@@ -3543,8 +3543,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        'return { tabell, poster: poster.map((p) => p.post) };',
-        'return { tabell, poster: poster.map((p) => p.post).reverse() };',
+        '    poster: poster.map((p) => p.post),',
+        '    poster: poster.map((p) => p.post).reverse(),',
       ],
     ],
     mal: ['bare § 34.1.3 påberopt: justeringen ellers er upåvirket'],
@@ -9049,6 +9049,19 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['saken er forstått når tittelopplysningene nevner forholdet med en annen ordlyd'],
+  },
+  {
+    id: 'F2296b',
+    feilklasse:
+      'skrivingen bruker et annet skilletegn i låst tekst enn i oppbygningen (MM-U57, LV-U2)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        'laastMedOppbygning({ overskrift, oppbygning })!',
+        "laastMedOppbygning({ overskrift, oppbygning })!.replace('\\n\\n', '\\n')",
+      ],
+    ],
+    mal: ['skriver kravpostens betegnelse og fortsettelse fra samme kilde'],
   },
 ];
 

@@ -61,6 +61,7 @@ import {
 } from './format.ts';
 import { erKravpostvarselhjemmel, utenGren } from '../../typer.ts';
 import type {
+  Avsnittsdel,
   Krav,
   Kravpost,
   Kravpostvarselet,
@@ -71,8 +72,9 @@ import type {
 
 // ---------- Brevteksten (LV-U4) ----------
 
+const kravpostbeskrivelsen = (p: Kravpost) => punktum(p.beskrivelse).slice(0, -1);
 /** Betegnelsen og beskrivelsen av kravposten, uten punktum: «P1 Ny fundamentering» (KA-U53). */
-const kravpostnavnet = (p: Kravpost) => `${p.betegnelse} ${punktum(p.beskrivelse).slice(0, -1)}`;
+const kravpostnavnet = (p: Kravpost) => `${p.betegnelse} ${kravpostbeskrivelsen(p)}`;
 
 const SAERSKILT_JUSTERING = 'Særskilt vederlagsjustering';
 
@@ -90,8 +92,8 @@ function kravposttekst(
   p: Kravpost,
   varselet: Kravpostvarselet | undefined,
   t: Pick<Tekst, 'j' | 'saken' | 'nytt'>
-): string {
-  const deler = [`${kravpostnavnet(p)}${p.pns ? ` (PNS ${p.pns})` : ''}.`];
+): Avsnittsdel {
+  const deler = [`${kravpostbeskrivelsen(p)}${p.pns ? ` (PNS ${p.pns})` : ''}.`];
   if (p.oppgjoersform === 'tilbud') deler.push(`Totalentreprenøren krever ${eksMva(p.beloep!)}`);
   else if (p.oppgjoersform === 'enhetspriser') {
     deler.push(
@@ -130,7 +132,7 @@ function kravposttekst(
         `Kostnadsoverslaget er ${eksMva(p.kostnadsoverslag)} Overslaget er en opplysning og ikke et tilbud.`
       );
   } else utenGren(p.oppgjoersform);
-  return deler.join(' ');
+  return { art: 'kravpost', betegnelse: p.betegnelse, fortsettelse: ` ${deler.join(' ')}` };
 }
 
 /**
@@ -210,7 +212,11 @@ function vederlagstekst(k: Krav, t: Tekst, regler: Regelsett): Brevpunkt[] {
       punkt: p.betegnelse,
       overskrift: null,
       avsnitt: [
-        `${kravpostnavnet(p)}. Totalentreprenøren trekker kravet i ${p.betegnelse}, fremsatt i ${j.brevet(forrige.dokument)}.`,
+        {
+          art: 'kravpost',
+          betegnelse: p.betegnelse,
+          fortsettelse: ` ${kravpostbeskrivelsen(p)}. Totalentreprenøren trekker kravet i ${p.betegnelse}, fremsatt i ${j.brevet(forrige.dokument)}.`,
+        },
       ],
     });
   }
@@ -420,14 +426,14 @@ function oversikt(
       kroner(tilTall(poster.reduce((s, p) => s + iOere(iLaget(p.post, lag)), 0n)))
     ),
   ];
-  const tabell = [
-    ['Post', 'Krevd', ...kolonner.map((lag) => stor(etikett(lag + forskyvning)))],
-    ...rader,
-    sum,
-  ]
-    .map((rad) => rad.join('\t'))
-    .join('\n');
-  return { tabell, poster: poster.map((p) => p.post) };
+  return {
+    rader: [
+      ['Post', 'Krevd', ...kolonner.map((lag) => stor(etikett(lag + forskyvning)))],
+      ...rader,
+      sum,
+    ],
+    poster: poster.map((p) => p.post),
+  };
 }
 
 /** Kravet i sporet med kontraktens ord (`kravetOm`). */

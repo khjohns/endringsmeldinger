@@ -74,7 +74,7 @@ describe.skipIf(!TESTBASE_URL)('gjenoppbyggingen mot testbasen', () => {
     lager = sqlBuffer(o, o.prosjekt);
     const lag = async (navn: string, steg: Parameters<typeof bygg>[1]) => {
       const bane = await basebane(o);
-      await bygg(bane, steg);
+      await bygg(bane, steg, VERSJONER.v2a);
       saker[navn] = bane.sakId;
       await lesSak(bane.sakId, await bane.journal(), lager, KJERNE);
     };
@@ -124,7 +124,7 @@ describe.skipIf(!TESTBASE_URL)('gjenoppbyggingen mot testbasen', () => {
     for (const id of Object.values(saker)) await lesSak(id, await journalen(o, id), lager, KJERNE);
     expect(await utdaterteSaker(o, o.prosjekt, KJERNE)).toEqual([]);
     const bane = await basebane(o);
-    const k = await bygg(bane, ['krav_eo']);
+    const k = await bygg(bane, ['krav_eo'], VERSJONER.v2a);
     await lesSak(bane.sakId, await bane.journal(), lager, KJERNE);
     expect(await utdaterteSaker(o, o.prosjekt, KJERNE)).toEqual([]);
     expect((await k.send({ handling: 'krav', spor: 'frist', dager: 30 }))?.godtatt).toBe(true);

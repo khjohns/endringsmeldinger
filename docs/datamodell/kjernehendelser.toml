@@ -1,5 +1,5 @@
 # Hendelsestypene TS-kjernen skriver i `hendelse` (#320, B-10, B-17).
-# Kjernen skriver format 1 og leser også felt som er merket med format 2.
+# Kjernen skriver format 2 og leser format 1 og 2.
 #
 # Rett her, ikke i kjernehendelser.md. Den lages av
 #   /tmp/venv/bin/python docs/verktoy/datamodell.py
@@ -12,7 +12,7 @@
 #
 # `grunnlag` viser til vedtak i hovedplanen (3.1) eller avsnitt i designnotatet.
 
-format = 1
+format = 2
 
 # ---------------------------------------------------------------------------
 # Typene. Kolonnen `format` er satt på hver rad TS-kjernen skriver.
@@ -64,7 +64,7 @@ står uten virkning. Et krav sendt før totalentreprenørens siste krav i sporet
 blir ikke gjeldende, men datoen regnes med for hvilket varsel som kom først
 (OV-U102).
 
-Format 2 kan ha `tittelopplysninger` sammen med `brevtittel`: `sak` med `kode`
+Fra format 2 skrives `tittelopplysninger` sammen med `brevtittel`: `sak` med `kode`
 (`koe` eller `eo`) og positivt heltall `loepenummer`, og `paaberopt_forhold`
 med underkategorien når tittelen nevner en påberopelse. `traadtittel` er brevets
 frosne betegnelse i brevtråden. Feltene hører til brev med tekst fra løsningen
@@ -397,7 +397,8 @@ rad (`poster`), i samme rekkefølge som radene mellom kolonnene og summen (OV-U7
 svaret 16.11 i #1997). Det som ikke står i teksten, regnes ikke som meddelt. Appens vurdering står
 ikke i teksten, og ingen regel leser den. Et registrert brev har ingen (MM-U17).
 
-Format 2 kan ha `oppbygning` i avsnittet (MM-U57). For `art = avsnitt` står
+Fra format 2 skriver kjernen `oppbygning` i avsnitt med lagslinje, kravpost
+eller tabell (MM-U57). For `art = avsnitt` står
 delene under overskriften i `deler` i brevets rekkefølge. En del er `tekst`
 med `tekst`, `lagslinje` med `etikett`, eller `kravpost` med `betegnelse`.
 Lagslinjen og kravposten kan ha `fortsettelse` med teksten etter det fremhevede

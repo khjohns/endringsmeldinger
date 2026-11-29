@@ -5,6 +5,7 @@ import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { MERKING, linje, medVederlag, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
 import { utledJournal } from '#kjerne/utledning/utled.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
+import type { Avsnitt } from '#kjerne/typer.ts';
 import { brevene } from '#lib/components/varden/lesing.ts';
 import { TRAADEN } from '#lib/components/varden/tekster/traaden.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
@@ -30,6 +31,21 @@ it('bruker den frosne trådtittelen med en annen ordlyd i brevtittelen (MM-U57)'
   const lest = brev([...medVederlag.slice(0, -1), ny]);
   expect(lest.brevtittel).toBe('Vederlaget for pelingen · KOE-17');
   expect(TRAADEN.hva(lest)).toBe('Krav for pelingen etter punkt 34.1.1');
+});
+
+it('leser trådtittelen likt fra skrevne opplysninger og fra den opprinnelige ordlyden (MM-U57)', () => {
+  const rad = medVederlag.at(-1)!;
+  const tittelITråden = (brev: typeof rad) =>
+    TRAADEN.hva(brevene(utledJournal([...medVederlag.slice(0, -1), brev], KJERNE)).at(-1)!);
+  expect(rad.data.traadtittel).toBe('Krav om vederlagsjustering');
+  const gammel = structuredClone({ ...rad, format: 1 });
+  delete gammel.data.traadtittel;
+  delete gammel.data.tittelopplysninger;
+  for (const a of gammel.data.brevtekst as Avsnitt[]) delete a.oppbygning;
+  expect(tittelITråden(gammel)).toBe('Krav om vederlagsjustering');
+  expect(
+    tittelITråden({ ...rad, data: { ...rad.data, brevtittel: 'Justering for pelingen' } })
+  ).toBe(tittelITråden(gammel));
 });
 
 it('viser det nyeste brevet i vederlagstråden til høyre (BF-08, #2242)', async () => {

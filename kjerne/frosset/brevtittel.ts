@@ -6,6 +6,7 @@
 import {
   erVederlagsvarselhjemmel,
   SPOR,
+  VARSELSPOR,
   type Dokument,
   type Sakskode,
   type Spor,
@@ -205,19 +206,68 @@ export function lagBrevtittel(
   d: Pick<Dokument, 'krav' | 'svar' | 'utsagn'>,
   rettes?: RettingenGjelder
 ): string | null {
-  const tittel = tittelen(d, rettes);
+  const tittel = tittelen(d, paaberoptForhold(d), rettes);
   return tittel === null ? null : medHardeMellomrom(tittel);
 }
 
+/** Titlene i brevet og tråden, med opplysningene om hva tittelen nevner (MM-U57). */
+export function lagBrevetsTitler(
+  d: Pick<Dokument, 'krav' | 'svar' | 'utsagn'>,
+  sak: Sakskode,
+  rettes: RettingenGjelder,
+  partensTittel: string | null
+): { brevtittel?: string; tittelopplysninger?: Tittelopplysninger; traadtittel: string } {
+  const forhold = paaberoptForhold(d);
+  const laget = tittelen(d, forhold, rettes);
+  const tittel = partensTittel ?? (laget === null ? null : medHardeMellomrom(laget));
+  if (!tittel) return { traadtittel: tittelUtenBrevtittel(d) };
+  const traadtittel =
+    d.svar.length > 1
+      ? `Svar på ${iBrevetsRekkefoelge(d.svar)
+          .map((s) => (s.spor === 'forhold' ? 'påberopelsen' : svaretGjelder(s).tittel))
+          .join(' og ')}`
+      : tittel;
+  return {
+    brevtittel: medSakskode(tittel, sak),
+    tittelopplysninger: { sak, ...(forhold ? { paaberopt_forhold: forhold.kode } : {}) },
+    traadtittel,
+  };
+}
+
+function tittelUtenBrevtittel({ utsagn }: Pick<Dokument, 'utsagn'>): string {
+  const hjemler = utsagn.flatMap((x) => (x.art === 'varsel' ? [x.hjemmel] : []));
+  const [foerste] = hjemler;
+  if (foerste === undefined) return 'Brev';
+  if (hjemler.length === 1 && erVederlagsvarselhjemmel(foerste))
+    return VEDERLAGSVARSLENES_NAVN[foerste];
+  const spor = new Set(hjemler.map((h) => VARSELSPOR[h]));
+  const krav: Record<Spor, string> = {
+    forhold: 'forholdet',
+    vederlag: 'vederlagsjustering',
+    frist: 'fristforlengelse',
+  };
+  return `Varsel om ${SPOR.filter((s) => spor.has(s))
+    .map((s) => krav[s])
+    .join(' og ')}`;
+}
+
+/** Navnene på varslene i vederlagskravskjemaet og på enkeltvarslene i tråden (BF-45 U-8, #2360). */
+export const VEDERLAGSVARSLENES_NAVN: Record<Vederlagsvarselhjemmel, string> = {
+  '34.1.2': 'Varsel om vederlagsjustering',
+  '34.1.3': 'Varsel om særskilt vederlagsjustering',
+  '34.3.3': 'Varsel om justering av enhetsprisene',
+  '34.4': 'Varsel før regningsarbeidet settes i gang',
+};
+
 function tittelen(
   d: Pick<Dokument, 'krav' | 'svar' | 'utsagn'>,
+  forhold: ReturnType<typeof paaberoptForhold>,
   rettes: RettingenGjelder | undefined
 ): string | null {
   // LV-U80, LV-U34: tittelen nevner alle kravene brevet svarer på.
   if (d.svar.length)
     return `Svar på ${liste(iBrevetsRekkefoelge(d.svar).map((s) => svaretGjelder(s).tittel))}`;
-  const f = paaberoptForhold(d);
-  if (f) return paaberopelsenAv(f.navn);
+  if (forhold) return paaberopelsenAv(forhold.navn);
   if (d.krav.length) return KRAVTITTEL[d.krav[0].spor];
   for (const x of d.utsagn) {
     if (

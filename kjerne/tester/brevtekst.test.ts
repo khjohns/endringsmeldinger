@@ -207,6 +207,16 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
         punkt: 'P1',
         overskrift: '1. Vederlagsjustering',
         laast: `1. Vederlagsjustering\n\nP1 Ny fundamentering. Totalentreprenøren krever ${KR('125 000')}`,
+        oppbygning: {
+          art: 'avsnitt',
+          deler: [
+            {
+              art: 'kravpost',
+              betegnelse: 'P1',
+              fortsettelse: ` Ny fundamentering. Totalentreprenøren krever ${KR('125 000')}`,
+            },
+          ],
+        },
       },
       {
         gjelder: s.krav('vederlag'),
@@ -896,6 +906,8 @@ describe('leseren kontrollerer brevteksten (HF-U1, MM-U17 (opphevet av MM-U50))'
         delete d.merking;
         delete d.brevnummer;
         delete d.brevtittel;
+        delete d.tittelopplysninger;
+        delete d.traadtittel;
         if (!medBrevtekst) delete d.brevtekst;
       });
     expect(registrert(false).art, 'kontrollsak uten brevtekst').toBe('dokument');
@@ -1198,11 +1210,15 @@ describe('brevtittelen fryses med brevet (MM-U3, MM-U50, svaret 03.11 i #1488)',
   });
 
   // #1533, MM-U2: leseren avviser en tittel skrivingen ikke lager.
-  const lestMed = (s: ReturnType<typeof sak>, rad: Journalrad, data: Data) =>
-    lesJournal(
-      [...s.journal.slice(0, -1), { ...rad, data: { ...rad.data, ...data } }],
+  const lestMed = (s: ReturnType<typeof sak>, rad: Journalrad, endring: Data) => {
+    const data = { ...rad.data, ...endring };
+    delete data.tittelopplysninger;
+    delete data.traadtittel;
+    return lesJournal(
+      [...s.journal.slice(0, -1), { ...rad, format: 1, data }],
       KJERNE.leserformat
     ).at(-1)!.art;
+  };
 
   it('en påberopelse med tittelen for et annet forhold er ikke forstått (#1533)', () => {
     const s = sak();
@@ -1426,6 +1442,10 @@ describe('henvisningen til et tidligere brev (LV-U42, LV-U53, S3 i #1497)', () =
       expect(
         med({
           merking: 'K201-KOE-1017-01',
+          tittelopplysninger: {
+            sak: { kode: 'koe', loepenummer: 1017 },
+            paaberopt_forhold: 'irregulaer_endring',
+          },
           brevtittel: (rad.data.brevtittel as string).replace('KOE-17', 'KOE-1017'),
         }),
         'kontrollsak med fire sifre, og tittelen med samme sak'

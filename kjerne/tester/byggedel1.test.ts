@@ -51,6 +51,8 @@ function endre(rader: Journalrad[], k: Kjoering, navn: string, endring: (e: Data
         endring(e);
         // Tittelen ble frosset av det opprinnelige innholdet, og leseren avviser den (#1533).
         delete r.data.brevtittel;
+        delete r.data.tittelopplysninger;
+        delete r.data.traadtittel;
       }
     return r;
   });

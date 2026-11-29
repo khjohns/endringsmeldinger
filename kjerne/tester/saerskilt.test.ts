@@ -6,7 +6,8 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { postlisten } from '../spor/vederlag/frysing.ts';
-import { kroner } from '../frosset/tekst.ts';
+import { kroner, tabellenIAvsnittet } from '../frosset/tekst.ts';
+import { brevtekstI, lesJournal } from '../format/leser.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { P1, medP1IkkeAkseptert } from './klient.ts';
 import type { Avsnitt, Journalrad, Standpunkt } from '../typer.ts';
@@ -347,6 +348,42 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     // Svaret 16.11 i #1997: avsnittet med tabellen har nøkkelen til posten i hver rad, i samme
     // rekkefølge, og bare det avsnittet har den.
     const avsnittene = rad.data.brevtekst as Avsnitt[];
+    // MM-U57, LV-U79 og OV-U73: les oppbygningen skrivingen fryser sammen med teksten.
+    expect(lesJournal([rad], KJERNE.leserformat)[0]?.art).toBe('dokument');
+    const avsnitt = brevtekstI(rad);
+    const saerskilt = avsnitt?.find((a) => a.punkt === 'produktivitet');
+    expect(saerskilt?.oppbygning).toEqual({
+      art: 'avsnitt',
+      deler: [
+        { art: 'lagslinje', etikett: 'Prinsipalt' },
+        {
+          art: 'tekst',
+          tekst: `${saerskiltForSent} Byggherren godkjenner etter dette ${kr('10 000')} av de krevde ${kr('40 000')}.`,
+        },
+        {
+          art: 'lagslinje',
+          etikett: 'Subsidiært',
+          fortsettelse: `, hvis ${MOT.varselet('34.1.3')} ikke fører frem`,
+        },
+        {
+          art: 'tekst',
+          tekst: `Byggherren godkjenner ${kr('30 000')} av de krevde ${kr('40 000')}.`,
+        },
+      ],
+    });
+    const tabell = avsnitt?.find((a) => a.punkt === 'oversikt');
+    expect(tabell?.oppbygning).toEqual({
+      art: 'tabell',
+      rader: [
+        ['Post', 'Krevd', 'Prinsipalt', 'Subsidiært'],
+        ['Vederlagsjustering', kr('150 000'), kr('100 000'), kr('100 000')],
+        ['Særskilt vederlagsjustering', kr('40 000'), kr('10 000'), kr('30 000')],
+        ['Sum', kr('190 000'), kr('110 000'), kr('130 000')],
+      ],
+    });
+    expect(tabellenIAvsnittet(tabell!)).toEqual(
+      tabellenIAvsnittet({ ...tabell!, oppbygning: undefined })
+    );
     expect(avsnittene.filter((a) => a.poster).map((a) => [a.punkt, a.poster])).toEqual([
       ['oversikt', ['P1', 'produktivitet']],
     ]);
