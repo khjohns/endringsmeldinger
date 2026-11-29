@@ -1,7 +1,7 @@
 ---
 name: ci-logg
 description: Finner første feilende steg i en CI-kjøring og rapporterer kommandoen, feilen og fila den peker på. Bruk når CI er rød, i stedet for å lese loggen i hovedøkta.
-model: sonnet
+model: haiku
 effort: low
 maxTurns: 10
 omitClaudeMd: true

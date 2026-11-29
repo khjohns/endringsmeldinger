@@ -62,8 +62,8 @@ Passer ikke:
    `agy -p "Svar med ordet OK og ingenting annet." --mode plan --model gemini-4-neon-high --output-format json --print-timeout 5m`.
    `status` `SUCCESS` og svaret `OK` bekrefter innloggingen. Prøvd i verktøyøkta 25.11 med
    `--mode default`: svaret kom, men stderr hadde advarselen
-   «unrecognized --mode value "default" (valid: accept-edits, auto, plan)». Med `--mode plan`
-   er statusprøven ikke kjørt (#2337).
+   «unrecognized --mode value "default" (valid: accept-edits, auto, plan)». Med `--mode plan` ga
+   statusprøven `SUCCESS` og `OK`, uten advarsel, 29.11 (#2546).
 
 Innstillingene til `agy` har samme filnavn som hookoppsettet. Brokervakten stopper derfor
 skallkommandoer som nevner det filnavnet. Les fila med Read (#1764).
