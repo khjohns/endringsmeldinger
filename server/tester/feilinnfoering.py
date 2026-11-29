@@ -288,7 +288,7 @@ FEILINNFOERINGER = [
      "  if (false)\n    throw new KontraktsforkortelseMangler(",
      "KONTRAKTSFORKORTELSE_MANGLER"),
     ("S75", "hodet viser ikke merkingen som Vår ref. (LV-U27, #1497)", "server/levering.ts",
-     "    `Vår ref.: ${brev.merking}`,", "    'Vår ref.:',",
+     "const vaarRef = `Vår ref.: ${brev.merking}`;", "const vaarRef = 'Vår ref.:';",
      "merkingen og dokumentnøkkelen i navnet"),
     ("S76", "leseinngangen sier at nummeret ikke er tildelt etter sakens første brev (LV-U46, #1497)",
      "server/saker.ts",
@@ -748,6 +748,18 @@ FEILINNFOERINGER = [
      "const kopi = fraBh ? rad?.bh_kopiliste : rad?.te_kopiliste;",
      "const kopi = fraBh ? rad?.te_kopiliste : rad?.bh_kopiliste;",
      "sender med forhåndsvisningens hode og beholder det i journalen"),
+    ("S188", "PDF-en godtas uten kontroll av hodelinjenes rekkefølge (#1596, #1173, LV-U2)",
+     "server/levering.ts",
+     "if (!tekst.startsWith(start) || !tekst.endsWith(slutt))\n"
+     "    throw new UgjengivbartBrev('PDF-en gjengir ikke brevhodet og kopilisten tro');\n"
+     "  if (!gjengirTro(tekst.slice(start.length, tekst.length - slutt.length), brev.brevtekst))",
+     "if (!gjengirTro(lest, brev.brevtekst))",
+     "avviser et brevhode med hodelinje"),
+    ("S189", "Et brev i format 2 uten brevhode får det gamle hodet (MM-U2, #1173)",
+     "server/levering.ts",
+     "if (!dokument || (brev.hendelsesformat ?? 0) < FORMAT_MED_BREVHODE) {",
+     "if (!dokument || dokument.brevhode === undefined) {",
+     "avviser et brev i format 2 uten brevhode"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.

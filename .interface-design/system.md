@@ -114,9 +114,13 @@ Skriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevsk
   - Begge har linjehøyde 1,6. Oslo Sans i 11 pt, Source Serif 4 i 16 px og Inter i 14 px
     har nesten samme x-høyde (7,6–7,8 px), så brevene og grensesnittet ser like store ut.
   - PDF-en som sendes, skal ha samme skrift og størrelse som forhåndsvisningen (#1652).
-- **Referansene i brevhodet står på faste plasser**, som i Oslo kommunes brevmal: to kolonner,
-  også på smal skjerm, med Sak og Vår ref. under til venstre og Deres ref. og Dato under til
-  høyre. Mangler et felt, står plassen tom, så Dato alltid står nederst til høyre. Det fulle hodet er #1173.
+- **Referansene i brevhodet står på faste plasser i én linje**, som i Oslo kommunes brevmal:
+  Deres ref., Vår ref. og Dato i hver sin kolonne, med ledeteksten over verdien, også på smal
+  skjerm. Mangler Deres ref., står kolonnen tom, så Dato alltid står øverst til høyre. Websak-nummeret
+  står under Vår ref. hos byggherren og under Deres ref. hos totalentreprenøren, og ledeteksten får
+  «(saksnr.)». Sakens kode står i tittelen og referansene, ikke i et eget felt. Avsenderen står i
+  brevhodet ved logoen, mottakeren som organisasjon, «v/ navn» og part, og prosjektet dempet over
+  tittelen ([LV-U90](../docs/plans/vedtak.md#lv-u90)).
 - Hierarkiet bygges med vekt og blekknivå før størrelse.
 
 ## Avstand, mål og radius

@@ -325,7 +325,9 @@ describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => 
     expect(navn).toBe(`${merking}-${brev.event_id}.pdf`);
     const { brevtekst } = oppdrag.innhold.brev as { brevtekst: Avsnitt[] };
     expect(gjengirTro(lesBrevPdf(dokument.innhold), brevtekst)).toBe(true);
-    expect(lesBrevPdf(dokument.innhold)).toContain(`Vår ref.: ${merking}\n`);
+    expect(lesBrevPdf(dokument.innhold)).toMatch(
+      new RegExp(`\\nVår ref\\.[^\\n]*:\\n${merking}\\n`)
+    );
     expect(await brevdokumentene(sakId)).toEqual([
       { pdf_sha256: pdfsum(dokument.innhold), pdf: dokument.innhold },
     ]);
@@ -1648,13 +1650,27 @@ describe('oppdraget, brevteksten og brevprofilen (#926, #1177)', () => {
       format: 1,
     };
     const brevtekst: Avsnitt[] = [{ ...oversikt, laast, oppbygning: { art: 'tabell', rader } }];
-    const ny = { ...gammel, format: 2, data: { ...gammel.data, brevtekst } };
+    const brevhode = {
+      prosjektnavn: 'Prosjektet',
+      kontraktsnavn: null,
+      websak_saksnummer: null,
+      avsender: { navn: 'Frida Foss', organisasjon: 'Foss Anlegg' },
+      mottaker: { navn: 'Rita Røed', stilling: null, organisasjon: 'Røed Utbygging' },
+      kopi: [],
+    };
+    const ny = { ...gammel, format: 2, data: { ...gammel.data, brevtekst, brevhode } };
     const pdf = (brev: Journalrad) => {
       const oppdrag = lagOppdrag(brev, maal, 'sendt' as never, KJERNE, () => 'o1');
       return brevdokument(oppdrag.innhold, oppdrag.dokumentnoekkel);
     };
-    const kontroll = await pdf(gammel);
+    // Kontrollen har samme format og hode, men teksten uten tabellen, så bare
+    // tabellsettingen skiller de to PDF-ene.
+    const kontroll = await pdf({
+      ...ny,
+      data: { ...ny.data, brevtekst: [{ ...oversikt, laast }] },
+    });
     const lest = await pdf(ny);
+    expect(lesBrevPdf((await pdf(gammel)).innhold)).toContain('Godkjent beløp');
     expect(lesBrevPdf(kontroll.innhold)).toContain('Godkjent beløp');
     expect(pdfsum(lest.innhold)).not.toBe(pdfsum(kontroll.innhold));
     expect(gjengirTro(lesBrevPdf(lest.innhold), brevtekst)).toBe(true);

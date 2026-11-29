@@ -10,8 +10,8 @@
  *
  * Lesingen følger sidetreet og leser tekstoperatorene i sideinnholdet, slik en leser
  * viser dem, og gjør glyfene om til tekst med `ToUnicode` for skriften i `Tf`. Løp med
- * samme `Tm`-høyde er én linje. Den kjenner bare formen `skrivBrevPdf` lager, og kaster
- * for annet.
+ * samme `Tm`-høyde er én linje inntil merket for høyre referansefelt. Lesingen kjenner
+ * formen `skrivBrevPdf` lager.
  */
 
 import { createHash } from 'node:crypto';
@@ -40,6 +40,9 @@ import {
 const A4 = [595.28, 841.89] as const;
 const MARG = 56;
 const DELT = 'Delt';
+const HODEFELT = 'Hodefelt';
+/** Ledetekstene og opplysningene under hovedlinjen i hodet. */
+const DEMPET = rgb(0.4, 0.4, 0.4);
 /** Brevteksten har et tegn PDF-en ikke kan sette tro: emoji, eller et usynlig tegn som U+200B. */
 export class TegnUtenforSkriften extends Error {}
 
@@ -522,12 +525,63 @@ export async function skrivBrevPdf(
   innhold: string | (string | string[][])[],
   tittel: string,
   tidspunkt: Date,
-  avsender: Avsender
+  avsender: Avsender,
+  hode?: BrevhodePdf
 ): Promise<Uint8Array> {
   if (!Object.hasOwn(BREVSKRIFT, avsender))
     throw new Error(`Brevet har avsenderen ${String(avsender)}, som ikke har noen brevskrift`);
-  return settBrevPdf(innhold, tittel, tidspunkt, BREVSKRIFT[avsender], MED_LOGO[avsender]);
+  return settBrevPdf(innhold, tittel, tidspunkt, BREVSKRIFT[avsender], MED_LOGO[avsender], hode);
 }
+
+/** En linje i hodet. Dempet er en ledetekst eller en opplysning under hovedlinjen. */
+export interface Hodelinje {
+  tekst: string;
+  dempet?: boolean;
+}
+
+export interface Referansefelt {
+  etikett: string;
+  verdier: string[];
+}
+
+/**
+ * Hodet i brevet, i rekkefølgen det står i (#1173): avsenderen i brevhodet, ved siden av
+ * logoen når brevet har den (LV-U25), mottakeren, referanselinjen med én kolonne per felt og
+ * ledeteksten over verdiene, emnet og tittelen. Et felt som mangler, står som en tom kolonne,
+ * så de andre beholder plassen. Etter brevteksten står underskriften og kopilisten.
+ */
+export interface BrevhodePdf {
+  avsender: Hodelinje[];
+  mottaker: Hodelinje[];
+  referanser: (Referansefelt | null)[];
+  emne: Hodelinje[];
+  tittel: string | null;
+  /** Navnet på plassen til underskriften, til underskriverne bygges (#818). */
+  underskrift: Hodelinje[];
+  kopi: string[];
+}
+
+const feltlinjer = (felt: Referansefelt | null): Hodelinje[] =>
+  felt ? [{ tekst: felt.etikett, dempet: true }, ...felt.verdier.map((tekst) => ({ tekst }))] : [];
+
+/**
+ * Linjene i hodet i den rekkefølgen PDF-en setter og lesingen gir dem tilbake: venstre
+ * referansefelt før høyre. Ren tekst og lesekontrollen bruker den samme rekkefølgen.
+ */
+export const hodelinjene = (hode: BrevhodePdf): string[] =>
+  [
+    ...hode.avsender,
+    ...hode.mottaker,
+    ...hode.referanser.flatMap(feltlinjer),
+    ...hode.emne,
+    ...(hode.tittel ? [{ tekst: hode.tittel }] : []),
+  ].map((l) => l.tekst);
+
+/** Linjene etter brevteksten, i rekkefølgen PDF-en setter dem: underskriften og kopilisten. */
+export const sluttlinjene = (hode: BrevhodePdf): string[] => [
+  ...hode.underskrift.map((l) => l.tekst),
+  ...hode.kopi,
+];
 
 /**
  * Skriften og filene et brev fra avsenderen settes med: brevskriften, reserveskriftene og,
@@ -572,7 +626,8 @@ export async function settBrevPdf(
   tittel: string,
   tidspunkt: Date,
   brevskrift: Skriftnavn,
-  medLogo: boolean
+  medLogo: boolean,
+  hode?: BrevhodePdf
 ): Promise<Uint8Array> {
   const { stoerrelse } = SKRIFTER[brevskrift];
   const pdf = await PDFDocument.create();
@@ -586,7 +641,8 @@ export async function settBrevPdf(
   const deler = (typeof innhold === 'string' ? [innhold] : innhold).map((del) =>
     typeof del === 'string' ? normaliser(del) : del.map((rad) => rad.map(normaliser))
   );
-  const tegn = deler
+  const hodelinjer = hode ? [...hodelinjene(hode), ...sluttlinjene(hode)] : [];
+  const tegn = [...hodelinjer.map(normaliser), ...deler]
     .map((del) => (typeof del === 'string' ? del : del.map((rad) => rad.join(' ')).join('\n')))
     .join('\n')
     .replace(/\n/g, '');
@@ -600,10 +656,10 @@ export async function settBrevPdf(
         : null
     )
   );
-  const settes = (t: string) =>
+  const settes = (t: string, str = stoerrelse) =>
     loep(t, brevskrift, brukte).map((l) => {
       const skrift = innbygd[l.skrift]!;
-      return { ...l, skrift, bredde: skrift.widthOfTextAtSize(l.tekst, stoerrelse) };
+      return { ...l, skrift, bredde: skrift.widthOfTextAtSize(l.tekst, str) };
     });
   const bredder = new Map<string, number>();
   const maal = (t: string) => {
@@ -611,7 +667,10 @@ export async function settBrevPdf(
     if (b === undefined) bredder.set(t, (b = settes(t).reduce((sum, l) => sum + l.bredde, 0)));
     return b;
   };
+  const maalIStoerrelse = (str: number) => (t: string) =>
+    str === stoerrelse ? maal(t) : settes(t, str).reduce((sum, l) => sum + l.bredde, 0);
   const bredde = A4[0] - 2 * MARG;
+  const linjehoeyde = stoerrelse * LINJEHOEYDE;
 
   let side = pdf.addPage([...A4]);
   let y = A4[1] - MARG;
@@ -619,28 +678,74 @@ export async function settBrevPdf(
     tegnLogo(side);
     y -= logohoeyde() + stoerrelse * LINJEHOEYDE * 2;
   }
-  const nyLinje = () => {
-    if (y < MARG) {
+  const nyLinje = (antall = 1) => {
+    if (y - (antall - 1) * linjehoeyde < MARG) {
       side = pdf.addPage([...A4]);
       y = A4[1] - MARG;
     }
   };
-  const tegnLoep = (t: string, x: number) => {
-    for (const l of settes(t)) {
-      side.drawText(l.tekst, { x, y, size: stoerrelse, font: l.skrift });
+  type Stil = { str: number; dempet: boolean };
+  const BROED: Stil = { str: stoerrelse, dempet: false };
+  const tegnLoep = (t: string, x: number, stil = BROED) => {
+    for (const l of settes(t, stil.str)) {
+      side.drawText(l.tekst, {
+        x,
+        y,
+        size: stil.str,
+        font: l.skrift,
+        ...(stil.dempet ? { color: DEMPET } : {}),
+      });
       x += l.bredde;
     }
   };
-  const tegnLinje = (tekst: string) => {
-    for (const linje of linjer(tekst, bredde, maal)) {
+  type Linje = ReturnType<typeof linjer>[number] & { stil?: Stil };
+  const tegnLinjer = (tekstlinjer: Linje[], x: number) => {
+    for (const linje of tekstlinjer) {
+      const lh = (linje.stil?.str ?? stoerrelse) * LINJEHOEYDE;
       if (linje.tekst) {
         nyLinje();
         if (linje.delt) side.pushOperators(beginMarkedContent(DELT));
-        tegnLoep(linje.tekst, MARG);
+        tegnLoep(linje.tekst, x, linje.stil);
         if (linje.delt) side.pushOperators(endMarkedContent());
       }
-      y -= stoerrelse * LINJEHOEYDE;
+      y -= lh;
     }
+  };
+  const tegnLinje = (tekst: string) => tegnLinjer(linjer(tekst, bredde, maal), MARG);
+  const bryt = (l: Hodelinje, b: number, str = stoerrelse): Linje[] => {
+    const stil = { str, dempet: l.dempet === true };
+    return normaliser(l.tekst)
+      .split('\n')
+      .flatMap((del) => linjer(del, b, maalIStoerrelse(str)))
+      .map((linje) => ({ ...linje, stil }));
+  };
+  const tegnHodelinjer = (felt: Hodelinje[], str = stoerrelse, x = MARG) => {
+    for (const l of felt) tegnLinjer(bryt(l, bredde - (x - MARG), str), x);
+  };
+  const tegnReferanselinjen = (felt: BrevhodePdf['referanser']) => {
+    const mellomrom = 2 * stoerrelse;
+    const kolonnebredde = (bredde - (felt.length - 1) * mellomrom) / felt.length;
+    const kolonner = felt.map((f) => feltlinjer(f).flatMap((l) => bryt(l, kolonnebredde)));
+    const plassPaaEnSide = Math.floor((A4[1] - 2 * MARG) / linjehoeyde) + 1;
+    nyLinje(Math.min(Math.max(...kolonner.map((k) => k.length)), plassPaaEnSide));
+    const topp = y;
+    const startside = side;
+    let bunn = y;
+    let tegnet = false;
+    for (const [i, linjene] of kolonner.entries()) {
+      if (linjene.length === 0) continue;
+      // En lang kolonne kan fortsette på neste side. Da fortsetter neste kolonne under den.
+      if (side === startside) y = topp;
+      // Merket skiller kolonnene, så lesingen ikke slår sammen løp på samme høyde.
+      if (tegnet)
+        side.pushOperators(
+          PDFOperator.of(PDFOperatorNames.MarkedContentPoint, [PDFName.of(HODEFELT)])
+        );
+      tegnLinjer(linjene, MARG + i * (kolonnebredde + mellomrom));
+      tegnet = true;
+      if (side === startside) bunn = Math.min(bunn, y);
+    }
+    if (side === startside) y = bunn;
   };
   // OV-U73: kolonnene får bredden til den bredeste cellen. En bred tabell settes som tekst.
   const tegnTabell = (rader: string[][]) => {
@@ -663,13 +768,46 @@ export async function settBrevPdf(
       y -= stoerrelse * LINJEHOEYDE;
     }
   };
+  if (hode) {
+    if (medLogo) {
+      // Avsenderen står til høyre for logoen, midt på den i høyden.
+      const etterLogoen = y;
+      const topp = A4[1] - MARG;
+      y = topp - logohoeyde() / 2 + (hode.avsender.length * linjehoeyde) / 2 - stoerrelse;
+      tegnHodelinjer(hode.avsender, stoerrelse, MARG + LOGOBREDDE + 2 * stoerrelse);
+      y = etterLogoen;
+    } else {
+      tegnHodelinjer(hode.avsender);
+      y -= 2 * linjehoeyde;
+    }
+    tegnHodelinjer(hode.mottaker);
+    tegnLinje('');
+    tegnReferanselinjen(hode.referanser);
+    tegnLinje('');
+    tegnHodelinjer(hode.emne);
+    if (hode.tittel) {
+      const str = Math.round(stoerrelse * 1.45);
+      if (hode.emne.length) y -= linjehoeyde / 2 + (str - stoerrelse);
+      tegnHodelinjer([{ tekst: hode.tittel }], str);
+    }
+  }
   for (const [i, del] of deler.entries()) {
-    if (i > 0) tegnLinje('');
+    if (i > 0 || hode) tegnLinje('');
     if (typeof del === 'string') {
       for (const linje of del.split('\n')) tegnLinje(linje);
     } else if (del.length > 0) {
       tegnTabell(del);
     }
+  }
+  if (hode) {
+    // Plass til underskriften over navnet (#818).
+    nyLinje(4 + hode.underskrift.length);
+    y -= 3 * linjehoeyde;
+    tegnHodelinjer(hode.underskrift);
+  }
+  if (hode?.kopi.length) {
+    tegnLinje('');
+    tegnHodelinjer(hode.kopi.map((tekst, i) => ({ tekst, dempet: i === 0 })));
   }
   await pdf.flush();
   skrifter(brevskrift).forEach((s, i) => {
@@ -788,10 +926,10 @@ export function lesBrevPdf(pdf: Uint8Array): string {
     for (const [, m] of innhold.matchAll(/(\d+) 0 R/g)) {
       const stroem = hent(Number(m)).stroem;
       if (!stroem) throw new Error('Sideinnholdet er ikke en strøm');
-      for (const [, navn, tm, merke, annet, hex, slutt] of latin1
+      for (const [, navn, tm, merke, punkt, annet, hex, slutt] of latin1
         .decode(stroem)
         .matchAll(
-          /\/([\w-]+) [\d.]+ Tf|(-?[\d.]+) Tm|\/(\w+) BMC|\b(BDC|MP|DP)\b|<([0-9A-Fa-f]*)> Tj|\b(EMC)\b/g
+          /\/([\w-]+) [\d.]+ Tf|(-?[\d.]+) Tm|\/(\w+) BMC|\/(\w+) MP|\b(BDC|MP|DP)\b|<([0-9A-Fa-f]*)> Tj|\b(EMC)\b/g
         )) {
         if (annet) throw new Error(`PDF-en har det ukjente merket ${annet}`);
         if (navn !== undefined) {
@@ -800,6 +938,10 @@ export function lesBrevPdf(pdf: Uint8Array): string {
           glyfer = glyferI(ref);
         } else if (tm !== undefined) {
           hoeyde = tm;
+        } else if (punkt !== undefined) {
+          if (punkt !== HODEFELT || delt !== 'ingen')
+            throw new Error(`PDF-en har merket /${punkt} der det ikke hører hjemme`);
+          forrige = null;
         } else if (merke !== undefined) {
           if (merke !== DELT || delt !== 'ingen')
             throw new Error(`PDF-en har merket /${merke} der det ikke hører hjemme`);
