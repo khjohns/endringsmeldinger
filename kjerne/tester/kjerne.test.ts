@@ -397,7 +397,7 @@ describe('lesereglene for referansene (4.2)', () => {
     return rad;
   };
 
-  it('et varsel fra løsningen med en tittel skrivingen ikke gir det, er ikke forstått (MM-U3, MM-U50, #1533)', async () => {
+  it('et varsel med tittelopplysninger for en tittel skrivingen ikke gir det, er ikke forstått (MM-U3, MM-U50, #1533)', async () => {
     const bane = minnebane();
     await bygg(bane, varselet as Parameters<typeof bygg>[1]);
     const rader = structuredClone(await bane.journal());
@@ -407,6 +407,7 @@ describe('lesereglene for referansene (4.2)', () => {
       const u = { id: randomUUID(), art: 'varsel', hjemmel: '34.1.3' };
       const rad: Journalrad = {
         ...siste,
+        format: 2,
         event_id: randomUUID(),
         versjon: siste.versjon + 1,
         aktor_rolle: 'TE',
@@ -419,7 +420,9 @@ describe('lesereglene for referansene (4.2)', () => {
     varsel(kontroll);
     expect(utled(lesJournal(kontroll, KJERNE.leserformat), GJELDENDE_REGLER).forstaatt).toBe(true);
     // En tittel løsningen gir andre brev, som ikke påberoper et forhold (GR-U31).
-    varsel(rader).data.brevtittel = 'Aksept av svaret';
+    const feil = varsel(rader);
+    feil.data.brevtittel = 'Aksept av svaret';
+    feil.data.tittelopplysninger = { sak: { kode: 'koe', loepenummer: 17 } };
     expect(utled(lesJournal(rader, KJERNE.leserformat), GJELDENDE_REGLER).forstaatt).toBe(false);
   });
 

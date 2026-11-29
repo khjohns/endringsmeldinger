@@ -489,14 +489,14 @@ plass til, eller formatet lagrer noe kjernen ikke leser:
   kjernens og sakens ([`kjerne/utledning/buffer.ts`](../kjerne/utledning/buffer.ts)).
 - Kompatibilitetstesten er tabellstyrt
   ([`kjerne/tester/kompatibilitet.ts`](../kjerne/tester/kompatibilitet.ts)) og
-  kjøres i minnet og mot testbasen. Tabellen har tre versjoner rundt et nytt
-  format:
+  kjøres i minnet og mot testbasen. Tabellen har fire versjoner rundt format 2:
 
   | Versjon | Leser format | Skriver format |
   | --- | --- | --- |
   | v1 | 1 | 1 |
   | v2a | 1–2 | 1 |
   | v2b | 1–2 | 2 |
+  | v2c (#2547) | 1–2 | 2 |
 
   Alle par av skriver og leser prøves, med utrulling og tilbakerulling. En
   leser forstår saken når skriverens format er høyst leserens `LESERFORMAT`;
@@ -509,9 +509,15 @@ oppbygning står i [hendelsesregisteret](datamodell/kjernehendelser.md).
 Skriverutgivelsen (v2b) skriver format 2. Den fryser trådtittelen på sendte
 brev, tittelopplysningene når brevet har en tittel, og oppbygningen i avsnitt
 med lagslinje, kravpost eller tabell. Oppbygningen gjengir den låste teksten
-tegn for tegn. Brev uten feltene leses som før. Leserutgivelsen (v2a) skriver
+tegn for tegn. Leserutgivelsen (v2a) skriver
 format 1 og kan lese de nye feltene etter en tilbakerulling. v1 stopper en sak
 med en format 2-rad etter MM-U2.
+
+**Lesing fra v2c (#2547).** For brev i format 1 bruker kjernen de lagrede
+kravene, svarene og utsagnene og hopper over kontroller som trenger
+tittelopplysninger eller oppbygning. Varden viser vanlig tekst og bruker
+den lagrede brevtittelen, eller «Brev» hvis tittelen mangler. PDF-en gjengir
+teksten uten tabell. Format 2 bruker de frosne opplysningene.
 
 ## 5. Når saken er forstått
 

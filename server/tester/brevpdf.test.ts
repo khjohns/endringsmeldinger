@@ -116,17 +116,19 @@ describe('PDF-en av brevet (#371 del 2)', () => {
   });
 
   it('setter oversiktstabellen i byggherrens svar i kolonner, og lesingen gir cellene tilbake med mellomrom (OV-U73)', async () => {
-    const tabell = [
-      'Post\tKrevd\tPrinsipalt\tSubsidiært',
-      'Vederlagsjustering\t150\u00a0000\u00a0kr\t0\u00a0kr\t100\u00a0000\u00a0kr',
-      'Sum\t150\u00a0000\u00a0kr\t0\u00a0kr\t100\u00a0000\u00a0kr',
-    ].join('\n');
+    const rader = [
+      ['Post', 'Krevd', 'Prinsipalt', 'Subsidiært'],
+      ['Vederlagsjustering', '150\u00a0000\u00a0kr', '0\u00a0kr', '100\u00a0000\u00a0kr'],
+      ['Sum', '150\u00a0000\u00a0kr', '0\u00a0kr', '100\u00a0000\u00a0kr'],
+    ];
+    const tabell = rader.map((rad) => rad.join('\t')).join('\n');
     const tekst: Avsnitt[] = [
       {
         gjelder: 's',
         punkt: 'oversikt',
         overskrift: '3. Oversikt',
         laast: `3. Oversikt\n\n${tabell}`,
+        oppbygning: { art: 'tabell', rader },
       },
     ];
     const lest = lesBrevPdf((await brevdokument(oppdrag(tekst), 'n')).innhold);
@@ -134,6 +136,33 @@ describe('PDF-en av brevet (#371 del 2)', () => {
       tabell.split('\n').map((r) => r.replace(/\t/g, ' '))
     );
     expect(gjengirTro(lest, tekst)).toBe(true);
+  });
+
+  it('setter tabulatorer og linjeskift i den låste oversiktsteksten som vanlig tekst i format 1 (#2547)', async () => {
+    const gammel: Avsnitt = {
+      gjelder: 's',
+      punkt: 'oversikt',
+      overskrift: 'Oversikt',
+      laast: 'Oversikt\n\nPost\tBeløp\nP1\t10 kr\nSum\t10 kr',
+    };
+    const lagPdf = async (avsnitt: Avsnitt) =>
+      Buffer.from((await brevdokument(oppdrag([avsnitt]), 'n')).innhold);
+    const pdf = await lagPdf(gammel);
+    const renTekst = await lagPdf({ ...gammel, laast: gammel.laast.replaceAll('\t', ' ') });
+    const tabell = await lagPdf({
+      ...gammel,
+      oppbygning: {
+        art: 'tabell',
+        rader: [
+          ['Post', 'Beløp'],
+          ['P1', '10 kr'],
+          ['Sum', '10 kr'],
+        ],
+      },
+    });
+    expect(pdf.equals(renTekst)).toBe(true);
+    expect(pdf.equals(tabell)).toBe(false);
+    expect(gjengirTro(lesBrevPdf(pdf), [gammel])).toBe(true);
   });
 
   it('en tabulator i partens tekst settes som mellomrom og leses ikke som en rad i tabellen (OV-U73)', async () => {
@@ -151,13 +180,14 @@ describe('PDF-en av brevet (#371 del 2)', () => {
   });
 
   it('en tabell som ikke får plass i bredden, settes som tekst, så ingen celle står over en annen (OV-U73)', async () => {
-    const bred = Array.from({ length: 8 }, () => 'Videre subsidiært').join('\t');
+    const rad = ['Post', ...Array.from({ length: 8 }, () => 'Videre subsidiært')];
     const tekst: Avsnitt[] = [
       {
         gjelder: 's',
         punkt: 'oversikt',
         overskrift: '1. Oversikt',
-        laast: `1. Oversikt\n\nPost\t${bred}`,
+        laast: `1. Oversikt\n\n${rad.join('\t')}`,
+        oppbygning: { art: 'tabell', rader: [rad] },
       },
     ];
     const lest = lesBrevPdf((await brevdokument(oppdrag(tekst), 'n')).innhold);

@@ -6,7 +6,7 @@
  * Modulen avgjør ingenting selv.
  */
 
-import { OVERSIKTEN, tabellenIAvsnittet } from '#kjerne/frosset/tekst.ts';
+import { OVERSIKTEN } from '#kjerne/frosset/tekst.ts';
 import { beloep, tilTall, type Oere } from '#kjerne/regler/beloep.ts';
 import {
   beloepeneILagene,
@@ -146,7 +146,7 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
     beloep: l.iSporet < 1 ? null : iLaget(l.iSporet),
   }));
   const oversikten = svarbrev.avsnitt?.find((a) => a.punkt === OVERSIKTEN);
-  const tabell = oversikten ? tabellenIAvsnittet(oversikten) : null;
+  const tabell = oversikten?.oppbygning?.art === 'tabell' ? oversikten.oppbygning.rader : null;
   return {
     ...ut,
     poster: ut.poster.map((p) => ({
@@ -154,7 +154,7 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
       innsigelser: p.kravpost ? innsigelserIPosten(svar, p.kravpost.id) : [],
     })),
     // MM-U50: leseren har kontrollert at nøklene svarer til radene.
-    postradene: oversikten?.poster ?? [],
+    postradene: tabell ? (oversikten?.poster ?? []) : [],
     lagene,
     tabell,
     forbehold: medForbehold(u, svar, svarbrev),

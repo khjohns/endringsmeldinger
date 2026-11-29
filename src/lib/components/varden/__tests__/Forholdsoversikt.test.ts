@@ -23,7 +23,6 @@ import {
   type Brevet,
   type Brevinnholdet,
 } from '#lib/components/varden/lesing.ts';
-import { TRAADEN } from '#lib/components/varden/tekster/index.ts';
 import { createRawSnippet } from 'svelte';
 import Brevtraad from '#lib/components/varden/Brevtraad.svelte';
 import type { Spor } from '#kjerne/typer.ts';
@@ -648,13 +647,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     expect(oppfoelgingene(u('b1'), alle).has('b1')).toBe(false);
     // Kontrollsaken: uten påberopelsen i brevet er brev 1 oppdatert i brev 3.
     expect(oppfoelgingene(u(null), alle).get('b1')?.nummer).toBe(3);
-  });
-
-  it('en påberopelse som også krever vederlag, sier det i tittelen (U-5 i BF-44)', () => {
-    expect(TRAADEN.hva(brev('b1', 1, 'krav', ['forhold', 'vederlag']))).toBe(
-      'Påberopelse av forholdet og krav om vederlagsjustering'
-    );
-    expect(TRAADEN.hva(brev('b1', 1, 'krav', ['forhold']))).toBe('Påberopelse av forholdet');
   });
 });
 

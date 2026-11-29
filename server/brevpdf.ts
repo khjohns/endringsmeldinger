@@ -1,5 +1,5 @@
 /**
- * PDF-en av brevet (L-1c1, #371 del 2): teksten fra `gjengiOppdrag` satt på A4-sider
+ * PDF-en av brevet (L-1c1, #371 del 2): brevets frosne tekst og tabell satt på A4-sider
  * i brevskriften til avsenderen (`BREVSKRIFT`), og teksten lest ut igjen av PDF-en, så
  * leveringen kan kontrollere at den gjengir den frosne brevteksten tro (LV-U2, merknaden
  * 12.10 i #371).
@@ -511,22 +511,22 @@ function linjer(
 
 /**
  * Brevet som PDF. Tidspunktet i metadataene er brevets, så samme tekst gir samme fil.
- * CR, FF og VT settes som linjeskift og mellomrom, som `gjengirTro` tåler. En linje med tab er en
- * rad i oversiktstabellen (OV-U73), og cellene står i kolonner med mellomrom foran.
+ * CR settes som linjeskift, og tabulator, FF og VT som mellomrom. De lagrede cellene i
+ * oversiktstabellen (OV-U73) settes i kolonner.
  * Et delt ord merkes `/Delt`, så lesingen setter delene sammen igjen.
  *
  * @throws TegnUtenforSkriften når skriftene mangler et tegn eller tegnet er usynlig (unntatt
  *   mykt bindestrek), i stedet for å sette en tom glyf eller et mellomrom
  */
 export async function skrivBrevPdf(
-  tekst: string,
+  innhold: string | (string | string[][])[],
   tittel: string,
   tidspunkt: Date,
   avsender: Avsender
 ): Promise<Uint8Array> {
   if (!Object.hasOwn(BREVSKRIFT, avsender))
     throw new Error(`Brevet har avsenderen ${String(avsender)}, som ikke har noen brevskrift`);
-  return settBrevPdf(tekst, tittel, tidspunkt, BREVSKRIFT[avsender], MED_LOGO[avsender]);
+  return settBrevPdf(innhold, tittel, tidspunkt, BREVSKRIFT[avsender], MED_LOGO[avsender]);
 }
 
 /**
@@ -568,7 +568,7 @@ export const sammeBrevprofil = (profil: unknown, avsender: Avsender): boolean =>
  * Tegntabellen prøver hver skrift.
  */
 export async function settBrevPdf(
-  tekst: string,
+  innhold: string | (string | string[][])[],
   tittel: string,
   tidspunkt: Date,
   brevskrift: Skriftnavn,
@@ -582,10 +582,14 @@ export async function settBrevPdf(
   pdf.setCreationDate(tidspunkt);
   pdf.setModificationDate(tidspunkt);
   pdf.registerFontkit(fontkitMedBindestrek);
-  // En linje med tabulator er en rad i oversiktstabellen (OV-U73) og settes i kolonner.
-  const radene = tekst.replace(/\r\n?/g, '\n').replace(/[\f\v]/g, ' ');
-  const normalisert = radene.replace(/\t/g, ' ');
-  const tegn = normalisert.replace(/\n/g, '');
+  const normaliser = (tekst: string) => tekst.replace(/\r\n?/g, '\n').replace(/[\t\f\v]/g, ' ');
+  const deler = (typeof innhold === 'string' ? [innhold] : innhold).map((del) =>
+    typeof del === 'string' ? normaliser(del) : del.map((rad) => rad.map(normaliser))
+  );
+  const tegn = deler
+    .map((del) => (typeof del === 'string' ? del : del.map((rad) => rad.join(' ')).join('\n')))
+    .join('\n')
+    .replace(/\n/g, '');
   const brukte = new Set([...tegn].map((t) => t.codePointAt(0)!));
   const brukt = new Set(loep(tegn, brevskrift, brukte).map((l) => l.skrift));
   // En skrift som ikke brukes, bygges ikke inn, så brev uten reservetegn er uendret.
@@ -627,41 +631,8 @@ export async function settBrevPdf(
       x += l.bredde;
     }
   };
-  // OV-U73: kolonnene i tabellen er så brede som det bredeste innholdet. Får tabellen ikke
-  // plass i bredden, settes radene som vanlig tekst, så ingen celle står over en annen.
-  const kolonnene = new Map<number, number[]>();
-  const alle = radene.split('\n');
-  for (let i = 0; i < alle.length; i++) {
-    if (!alle[i].includes('\t') || alle[i - 1]?.includes('\t')) continue;
-    let k = i;
-    const blokk: string[][] = [];
-    while (alle[k]?.includes('\t')) blokk.push(alle[k++].split('\t'));
-    const maalt = blokk[0].map((_, c) =>
-      Math.max(...blokk.map((r) => maal(c ? ` ${r[c] ?? ''}` : (r[c] ?? ''))))
-    );
-    if (maalt.reduce((sum, b) => sum + b + stoerrelse, 0) <= bredde) kolonnene.set(i, maalt);
-  }
-  let kolonner: number[] | null = null;
-  for (const [nr, avsnitt] of alle.entries()) {
-    if (avsnitt.includes('\t')) {
-      if (!alle[nr - 1]?.includes('\t')) kolonner = kolonnene.get(nr) ?? null;
-      if (kolonner) {
-        // Den første kolonnen står til venstre, og beløpene til høyre i kolonnen. Hver celle
-        // etter den første har mellomrommet foran seg, så lesingen gir teksten tilbake.
-        const celler = avsnitt.split('\t');
-        nyLinje();
-        tegnLoep(celler[0], MARG);
-        let hoeyre = MARG + kolonner[0] + stoerrelse;
-        celler.slice(1).forEach((c, i) => {
-          hoeyre += kolonner![i + 1] + stoerrelse;
-          const t = ` ${c}`;
-          tegnLoep(t, hoeyre - stoerrelse - maal(t));
-        });
-        y -= stoerrelse * LINJEHOEYDE;
-        continue;
-      }
-    }
-    for (const linje of linjer(avsnitt.replace(/\t/g, ' '), bredde, maal)) {
+  const tegnLinje = (tekst: string) => {
+    for (const linje of linjer(tekst, bredde, maal)) {
       if (linje.tekst) {
         nyLinje();
         if (linje.delt) side.pushOperators(beginMarkedContent(DELT));
@@ -669,6 +640,35 @@ export async function settBrevPdf(
         if (linje.delt) side.pushOperators(endMarkedContent());
       }
       y -= stoerrelse * LINJEHOEYDE;
+    }
+  };
+  // OV-U73: kolonnene får bredden til den bredeste cellen. En bred tabell settes som tekst.
+  const tegnTabell = (rader: string[][]) => {
+    const kolonner = rader[0].map((_, c) =>
+      Math.max(...rader.map((rad) => maal(c ? ` ${rad[c] ?? ''}` : (rad[c] ?? ''))))
+    );
+    if (kolonner.reduce((sum, b) => sum + b + stoerrelse, 0) > bredde) {
+      for (const rad of rader) tegnLinje(rad.join(' '));
+      return;
+    }
+    for (const [foerste, ...resten] of rader) {
+      nyLinje();
+      tegnLoep(foerste, MARG);
+      let hoeyre = MARG + kolonner[0] + stoerrelse;
+      for (const [i, celle] of resten.entries()) {
+        hoeyre += kolonner[i + 1] + stoerrelse;
+        const tekst = ` ${celle}`;
+        tegnLoep(tekst, hoeyre - stoerrelse - maal(tekst));
+      }
+      y -= stoerrelse * LINJEHOEYDE;
+    }
+  };
+  for (const [i, del] of deler.entries()) {
+    if (i > 0) tegnLinje('');
+    if (typeof del === 'string') {
+      for (const linje of del.split('\n')) tegnLinje(linje);
+    } else if (del.length > 0) {
+      tegnTabell(del);
     }
   }
   await pdf.flush();

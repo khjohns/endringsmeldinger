@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { brevtekstI, lesJournal } from '../format/leser.ts';
-import { punkteneMedBegrunnelse, tabellenIAvsnittet } from '../frosset/tekst.ts';
+import { punkteneMedBegrunnelse } from '../frosset/tekst.ts';
 import { utledJournal } from '../utledning/utled.ts';
 import type { Avsnitt, Journalrad, Tittelopplysninger } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
@@ -21,6 +21,11 @@ function utenTittelopplysninger(brev: Journalrad): Journalrad {
   const data = { ...brev.data };
   delete data.tittelopplysninger;
   delete data.traadtittel;
+  data.brevtekst = (data.brevtekst as Avsnitt[]).map((a) => {
+    const avsnitt = { ...a };
+    delete avsnitt.oppbygning;
+    return avsnitt;
+  });
   return { ...brev, format: 1, data };
 }
 
@@ -39,14 +44,8 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     const endret = medFormat2(brev, {
       brevtittel: 'Krav som følge av et irregulært pålegg · KOE-17',
     });
-    const gammel = utenTittelopplysninger(brev);
     const lesSaken = (rad: Journalrad) => utledJournal([...s.journal.slice(0, -1), rad], KJERNE);
     expect(s.u().forstaatt).toBe(true);
-    expect(lesSaken(gammel).forstaatt).toBe(true);
-    expect(
-      lesSaken({ ...gammel, data: { ...gammel.data, brevtittel: endret.data.brevtittel } })
-        .forstaatt
-    ).toBe(false);
     const utledet = lesSaken(endret);
     expect(utledet.begrensninger.map((b) => b.grunn)).toEqual([]);
     expect(utledet.forstaatt).toBe(true);
@@ -54,9 +53,14 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
       art: 'dokument',
       dokument: { brevtittel: endret.data.brevtittel },
     });
+  });
+
+  it('avviser tittelopplysninger for et annet forhold (GR-U31, MM-U2)', () => {
+    const brev = sak().send('TE', PAABEROPELSE);
+    expect(les(brev).art).toBe('dokument');
     expect(
       les(
-        medFormat2(endret, {
+        medFormat2(brev, {
           tittelopplysninger: { ...tittelopplysninger, paaberopt_forhold: 'grunnforhold' },
         })
       )
@@ -79,8 +83,7 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
       ],
     });
     expect(les(brev).art).toBe('dokument');
-    const utenOppbygning = tekst(brev).map((a) => ({ ...a, oppbygning: undefined }));
-    expect(punkteneMedBegrunnelse(avsnitt!)).toEqual(punkteneMedBegrunnelse(utenOppbygning));
+    expect(punkteneMedBegrunnelse(avsnitt!)[0].kravpost).toContain('P1 Ny fundamentering');
   });
 
   it('skriver trådtittelen for et varsel uten brevtittel (MM-U57, BF-45 U-8)', () => {
@@ -169,9 +172,6 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
       ...oversikt,
       laast: `Oversikt\n\n${rader.map((rad) => rad.join('\t')).join('\n')}`,
     };
-    const kontroll = { ...brev, data: { ...brev.data, brevtekst: [...tekst(brev), gammel] } };
-    expect(les(kontroll)).toMatchObject({ art: 'dokument' });
-    expect(tabellenIAvsnittet(gammel)).toEqual(rader);
     const ny = {
       ...oversikt,
       laast: gammel.laast,
@@ -194,7 +194,6 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
       art: 'ukjent',
       grunn: expect.stringContaining('gjengir ikke den låste teksten'),
     });
-    expect(tabellenIAvsnittet(ny)).toEqual(rader);
     expect(
       les(
         medFormat2(brev, { brevtekst: [...tekst(brev), { ...ny, poster: ['post-1', 'post-2'] }] })
@@ -209,6 +208,47 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     ).toMatchObject({ art: 'ukjent', grunn: expect.stringContaining('den låste teksten') });
   });
 
+  it('forstår saken med en lagret tittel som nevner et annet forhold og en annen sak i format 1 (#2547)', () => {
+    const s = sak();
+    const brev = utenTittelopplysninger(s.send('TE', PAABEROPELSE));
+    brev.data.brevtittel = 'Påberopelse av forsinkelse i sak KOE-3';
+    const lest = utledJournal([...s.journal.slice(0, -1), brev], KJERNE);
+    expect(lest.forstaatt).toBe(true);
+    expect(lest.spor.forhold.gjeldendeKrav?.id).toBe(s.krav('forhold'));
+    expect(lest.journal.at(-1)).toMatchObject({
+      art: 'dokument',
+      dokument: { brevtittel: brev.data.brevtittel },
+    });
+  });
+
+  it('forstår saken med oversikt og kravposttekst uten oppbygning i format 1 (#2547)', () => {
+    const s = sakMedKrav();
+    const brev = s.send('BH', {
+      type: 'brev',
+      svar: [svar('vederlag', s.krav('vederlag'), ...VEDERLAG_DELVIS)],
+    });
+    const krav = utenTittelopplysninger(s.journal[2]!);
+    const svarbrev = utenTittelopplysninger(brev);
+    const brevtekst = tekst(svarbrev);
+    const oversikt = {
+      gjelder: brevtekst[0].gjelder,
+      punkt: 'oversikt',
+      overskrift: 'Oversikt',
+      laast: 'Post\tBeløp\nP1\t10 kr\nSum\t10 kr',
+      poster: ['post-1', 'post-2'],
+    };
+    svarbrev.data.brevtekst = [...brevtekst, oversikt];
+    const lest = utledJournal([...s.journal.slice(0, 2), krav, svarbrev], KJERNE);
+    expect(lest.forstaatt).toBe(true);
+    expect(lest.journal.at(-1)).toMatchObject({
+      art: 'dokument',
+      dokument: { brevtekst: [...brevtekst, oversikt] },
+    });
+    const punktene = punkteneMedBegrunnelse(tekst(krav));
+    expect(punktene[0].punkt).toBe('P1');
+    expect(punktene[0]).not.toHaveProperty('kravpost');
+  });
+
   it('leser format 1 og 2, mens den gamle leseren stopper ved en format 2-rad (B-10)', () => {
     const s = sak();
     const ny = s.send('TE', PAABEROPELSE);
@@ -221,6 +261,17 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     expect(les(gammel)).toMatchObject({ art: 'dokument' });
     expect(les(ny, 1)).toMatchObject({ art: 'ukjent', grunn: 'format 2' });
     expect(les(ny)).toMatchObject({ art: 'dokument' });
-    expect(les({ ...ny, format: 1 })).toMatchObject({ art: 'ukjent' });
+    expect(les({ ...ny, format: 1 })).toMatchObject({
+      art: 'ukjent',
+      grunn: expect.stringContaining('tittelopplysningene krever format 2'),
+    });
+    const krav = sakMedKrav().journal[2]!;
+    const medOppbygning = utenTittelopplysninger(krav);
+    medOppbygning.data.brevtekst = krav.data.brevtekst;
+    expect(les(medOppbygning)).toMatchObject({
+      art: 'ukjent',
+      grunn: expect.stringContaining('brevtekstens oppbygning krever format 2'),
+    });
+    expect(brevtekstI(medOppbygning)).toBeNull();
   });
 });

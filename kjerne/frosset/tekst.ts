@@ -64,13 +64,6 @@ export function iLagene<T>(ledd: T[], plass: (l: T) => number | null, foerste: n
 /** Sakens kode slik brevene omtaler saken, uten utfylling: «KOE-17» (LV-U44, LV-U45). */
 export const sakensKode = (s: Sakskode): string => `${s.kode.toUpperCase()}-${s.loepenummer}`;
 
-/**
- * Lagslinjen i byggherrens svar (LV-U34, LV-U40): etiketten, eventuelt med innsigelsene laget
- * bygger på. Visningen og PDF-en viser den for seg.
- */
-export const erLagslinje = (avsnitt: string): boolean =>
-  /^(Prinsipalt|Subsidiært|Videre subsidiært)(, hvis .+ fører frem)?$/.test(avsnitt);
-
 /** Navnet lagslinjen gir innsigelsen et lag bygger på, etter hva den gjelder (LV-U79, LV-U34). */
 export const INNSIGELSEN_MOT = {
   forholdet: 'innsigelsen mot forholdet',
@@ -116,18 +109,6 @@ export const VARSELPUNKTET = 'varsel';
  */
 export const FORHOLDET = 'forholdet';
 
-/** Radene og cellene i oversiktstabellen; den første raden er kolonnene, den siste summen. */
-export const cellene = (tabell: string): string[][] =>
-  tabell.split('\n').map((rad) => rad.split('\t'));
-
-/** Oversiktstabellen i avsnittet for punktet `OVERSIKTEN`, under overskriften. */
-export const tabellenIAvsnittet = (
-  a: Pick<Avsnitt, 'laast' | 'overskrift' | 'oppbygning'>
-): string[][] =>
-  a.oppbygning?.art === 'tabell'
-    ? a.oppbygning.rader
-    : cellene(a.laast.slice(a.overskrift?.length ?? 0).trimStart());
-
 export const tekstenIDelen = (del: Avsnittsdel): string =>
   del.art === 'tekst'
     ? del.tekst
@@ -145,9 +126,6 @@ export function laastMedOppbygning(
       : (oppbygning.deler ?? []).map(tekstenIDelen);
   return (a.overskrift === undefined ? deler : [a.overskrift, ...deler]).join('\n\n');
 }
-
-/** Radene for postene i tabellen, i rekkefølgen i `Avsnitt.poster` (svaret 16.11 i #1997). */
-export const postradene = (tabell: string[][]): string[][] => tabell.slice(1, -1);
 
 /** Et punkt for en kravpost har kravpostens faste betegnelse som navn (KA-U53). */
 export const erKravpostpunkt = (punkt: string | undefined): boolean =>
@@ -188,29 +166,14 @@ export interface PunktMedBegrunnelse {
 export function punkteneMedBegrunnelse(avsnitt: readonly Avsnitt[]): PunktMedBegrunnelse[] {
   return avsnitt.flatMap((a) => {
     if (a.punkt === undefined || UTEN_BEGRUNNELSE.has(a.punkt)) return [];
-    if (a.oppbygning?.art === 'avsnitt') {
-      const foerste = a.oppbygning.deler?.[0];
-      return [
-        {
-          punkt: a.punkt,
-          ...(a.overskrift === undefined ? {} : { overskrift: a.overskrift }),
-          ...(foerste?.art === 'kravpost' ? { kravpost: tekstenIDelen(foerste) } : {}),
-          foerstIPunktet: a.overskrift ?? (foerste ? tekstenIDelen(foerste) : ''),
-        },
-      ];
-    }
-    const linjene = a.laast.split('\n\n');
-    const foersteAvsnitt = a.overskrift === undefined ? linjene[0] : linjene[1];
-    const kravpost =
-      erKravpostpunkt(a.punkt) && foersteAvsnitt?.startsWith(`${a.punkt} `)
-        ? foersteAvsnitt
-        : undefined;
+    const foerste = a.oppbygning?.art === 'avsnitt' ? a.oppbygning.deler?.[0] : undefined;
     return [
       {
         punkt: a.punkt,
         ...(a.overskrift === undefined ? {} : { overskrift: a.overskrift }),
-        ...(kravpost === undefined ? {} : { kravpost }),
-        foerstIPunktet: linjene[0]!,
+        ...(foerste?.art === 'kravpost' ? { kravpost: tekstenIDelen(foerste) } : {}),
+        foerstIPunktet:
+          a.overskrift ?? (foerste ? tekstenIDelen(foerste) : a.laast.split('\n\n', 1)[0]!),
       },
     ];
   });

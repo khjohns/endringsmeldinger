@@ -1209,56 +1209,6 @@ describe('brevtittelen fryses med brevet (MM-U3, MM-U50, svaret 03.11 i #1488)',
     );
   });
 
-  // #1533, MM-U2: leseren avviser en tittel skrivingen ikke lager.
-  const lestMed = (s: ReturnType<typeof sak>, rad: Journalrad, endring: Data) => {
-    const data = { ...rad.data, ...endring };
-    delete data.tittelopplysninger;
-    delete data.traadtittel;
-    return lesJournal(
-      [...s.journal.slice(0, -1), { ...rad, format: 1, data }],
-      KJERNE.leserformat
-    ).at(-1)!.art;
-  };
-
-  it('en påberopelse med tittelen for et annet forhold er ikke forstått (#1533)', () => {
-    const s = sak();
-    const rad = s.send('TE', PAABEROPELSE);
-    expect(lestMed(s, rad, {}), 'kontrollsak').toBe('dokument');
-    expect(lestMed(s, rad, { brevtittel: 'Påberopelse av forsinkelse' })).toBe('ukjent');
-    expect(lestMed(s, rad, { brevtittel: 'Krav om endring' })).toBe('ukjent');
-    expect(lestMed(s, rad, { brevtittel: 'Påberopelse av irregulær endringsordre' })).toBe(
-      'ukjent'
-    );
-    expect(lestMed(s, rad, { brevtittel: 'Påberopelse av irregulær endring og forsinkelse' })).toBe(
-      'ukjent'
-    );
-    expect(
-      lestMed(s, rad, { brevtittel: 'Påberopelse av irregulær endring i sak KOE-3 og forsinkelse' })
-    ).toBe('ukjent');
-    // Leseren kjenner igjen formen fra medSakskode. Koden står ikke for seg i journalen (DM-06), men
-    // merkingen i samme brev har den, og de to må nevne samme sak (#1588).
-    expect(
-      lestMed(s, rad, { brevtittel: 'Påberopelse av irregulær endring i sak KOE-17' }),
-      'kontrollsak: samme sak som merkingen'
-    ).toBe('dokument');
-    expect(lestMed(s, rad, { brevtittel: 'Påberopelse av irregulær endring i sak KOE-3' })).toBe(
-      'ukjent'
-    );
-  });
-
-  it('et svar med tittelen for en påberopelse er ikke forstått (#1533)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    const rad = s.send('BH', {
-      type: 'brev',
-      svar: [
-        svar('forhold', s.krav('forhold'), { resultat: 'godkjent', grunnlag_varslet_i_tide: true }),
-      ],
-    });
-    expect(lestMed(s, rad, {}), 'kontrollsak').toBe('dokument');
-    expect(lestMed(s, rad, { brevtittel: 'Påberopelse av irregulær endring' })).toBe('ukjent');
-  });
-
   it('en brevtittel uten tekst fra appen er ikke forstått, og kontrollsaken med teksten er det', () => {
     const s = sak();
     const rad = s.send('TE', PAABEROPELSE);

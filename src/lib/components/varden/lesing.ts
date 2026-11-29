@@ -104,11 +104,10 @@ export interface Brevet {
   /** Bestemmelsene for varslene i brevet, tom for et brev uten varsel (OV-U25, VS-U48, VS-U52). */
   varselhjemler: Varselhjemmel[];
   /**
-   * Varselet hvert svar i brevet bare på et varsel gjelder, per spor, med ordene i brevtittelen:
-   * `tittel` «varsel om fristforlengelse» og `del` «varselet om fristforlengelse». Et svar på
-   * kravet står ikke her (VS-U96 punkt 39, #2481).
+   * Varselet hvert svar bare på et varsel gjelder, per spor. Tidslinjen bruker navnet i
+   * bestemt form, som «varselet om fristforlengelse» (VS-U96 punkt 39, #2481).
    */
-  svarPaaVarselet: Partial<Record<Spor, { tittel: string; del: string }>>;
+  svarPaaVarselet: Partial<Record<Spor, string>>;
   /** Typen og sendemåten for korrespondanse lagt til (OV-U79), og `null` for et brev herfra. */
   korrespondansetype: Korrespondansetype | null;
   sendemaate: Sendemaate | null;
@@ -225,7 +224,7 @@ function lesBrevene(u: Utledning): Brevet[] {
         vedlegg: d.dokumentasjon.map((v) => v.filnavn),
         varselhjemler: d.utsagn.flatMap((x) => (x.art === 'varsel' ? [x.hjemmel] : [])),
         svarPaaVarselet: Object.fromEntries(
-          d.svar.filter((s) => varselsvar.has(s.id)).map((s) => [s.spor, svaretGjelder(s)])
+          d.svar.filter((s) => varselsvar.has(s.id)).map((s) => [s.spor, svaretGjelder(s).del])
         ),
         korrespondansetype: d.korrespondansetype,
         sendemaate: d.sendemaate,
@@ -1111,9 +1110,11 @@ export function underOverskriften(
 ): string[] {
   if (a.oppbygning?.art === 'avsnitt') return (a.oppbygning.deler ?? []).map(tekstenIDelen);
   return (
-    a.overskrift && a.laast.startsWith(a.overskrift)
-      ? a.laast.slice(a.overskrift.length).trimStart()
-      : a.laast
+    a.laast === a.overskrift
+      ? ''
+      : a.overskrift && a.laast.startsWith(`${a.overskrift}\n\n`)
+        ? a.laast.slice(a.overskrift.length + 2)
+        : a.laast
   )
     .split('\n\n')
     .filter((del) => del !== '');

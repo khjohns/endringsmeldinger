@@ -33,7 +33,7 @@ it('bruker den frosne trådtittelen med en annen ordlyd i brevtittelen (MM-U57)'
   expect(TRAADEN.hva(lest)).toBe('Krav for pelingen etter punkt 34.1.1');
 });
 
-it('leser trådtittelen likt fra skrevne opplysninger og fra den opprinnelige ordlyden (MM-U57)', () => {
+it('viser den lagrede brevtittelen eller «Brev» når trådtittelen mangler i format 1 (#2547)', () => {
   const rad = medVederlag.at(-1)!;
   const tittelITråden = (brev: typeof rad) =>
     TRAADEN.hva(brevene(utledJournal([...medVederlag.slice(0, -1), brev], KJERNE)).at(-1)!);
@@ -42,10 +42,12 @@ it('leser trådtittelen likt fra skrevne opplysninger og fra den opprinnelige or
   delete gammel.data.traadtittel;
   delete gammel.data.tittelopplysninger;
   for (const a of gammel.data.brevtekst as Avsnitt[]) delete a.oppbygning;
-  expect(tittelITråden(gammel)).toBe('Krav om vederlagsjustering');
+  expect(tittelITråden(gammel)).toBe('Krav om vederlagsjustering i sak KOE-17');
+  delete gammel.data.brevtittel;
+  expect(tittelITråden(gammel)).toBe('Brev');
   expect(
     tittelITråden({ ...rad, data: { ...rad.data, brevtittel: 'Justering for pelingen' } })
-  ).toBe(tittelITråden(gammel));
+  ).toBe('Krav om vederlagsjustering');
 });
 
 it('viser det nyeste brevet i vederlagstråden til høyre (BF-08, #2242)', async () => {

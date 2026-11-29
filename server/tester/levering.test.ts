@@ -1643,7 +1643,10 @@ describe('oppdraget, brevteksten og brevprofilen (#926, #1177)', () => {
     ];
     const oversikt = { gjelder: 'svar', punkt: 'oversikt', overskrift: 'Oversikt' };
     const laast = `Oversikt\n\n${rader.map((r) => r.join('\t')).join('\n')}`;
-    const gammel = rad({ merking: 'K201-KOE-005-03', brevtekst: [{ ...oversikt, laast }] });
+    const gammel = {
+      ...rad({ merking: 'K201-KOE-005-03', brevtekst: [{ ...oversikt, laast }] }),
+      format: 1,
+    };
     const brevtekst: Avsnitt[] = [{ ...oversikt, laast, oppbygning: { art: 'tabell', rader } }];
     const ny = { ...gammel, format: 2, data: { ...gammel.data, brevtekst } };
     const pdf = (brev: Journalrad) => {
@@ -1653,7 +1656,7 @@ describe('oppdraget, brevteksten og brevprofilen (#926, #1177)', () => {
     const kontroll = await pdf(gammel);
     const lest = await pdf(ny);
     expect(lesBrevPdf(kontroll.innhold)).toContain('Godkjent beløp');
-    expect(lest.innhold).toEqual(kontroll.innhold);
+    expect(pdfsum(lest.innhold)).not.toBe(pdfsum(kontroll.innhold));
     expect(gjengirTro(lesBrevPdf(lest.innhold), brevtekst)).toBe(true);
     const annenTekst = [
       { ...brevtekst[0], laast: 'Oversikt\nKravpost Godkjent beløp\nP1 10 kr\nTil sammen 10 kr' },

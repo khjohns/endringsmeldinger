@@ -8,12 +8,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { Avsnitt, Avsnittsdel, Part } from '#kjerne/typer.ts';
-  import {
-    cellene,
-    erLagslinje,
-    OVERSIKTEN,
-    punkteneMedBegrunnelse,
-  } from '#kjerne/frosset/tekst.ts';
   import { organisasjonene } from './kontrakt';
   import { underOverskriften } from './lesing';
   import Utkaststempel from './Utkaststempel.svelte';
@@ -75,19 +69,6 @@
   const mottaker = $derived<Part>(avsender === 'TE' ? 'BH' : 'TE');
   const hentOrganisasjoner = organisasjonene();
   const organisasjoner = $derived(hentOrganisasjoner());
-  function avsnittsdelene(a: (typeof avsnitt)[number]): Avsnittsdel[] {
-    if (a.oppbygning?.art === 'avsnitt') return a.oppbygning.deler ?? [];
-    const kravpost = punkteneMedBegrunnelse([a])[0]?.kravpost;
-    return underOverskriften(a).map((tekst, i) => {
-      if (erLagslinje(tekst)) {
-        const [etikett] = tekst.split(', ');
-        return { art: 'lagslinje', etikett, fortsettelse: tekst.slice(etikett.length) };
-      }
-      if (i === 0 && tekst === kravpost && a.punkt !== undefined)
-        return { art: 'kravpost', betegnelse: a.punkt, fortsettelse: tekst.slice(a.punkt.length) };
-      return { art: 'tekst', tekst };
-    });
-  }
 </script>
 
 {#snippet delene(deler: Avsnittsdel[])}
@@ -153,31 +134,34 @@
     {#each avsnitt as a, i (i)}
       {#if a.punkt !== undefined}
         {#if a.overskrift}<h3>{a.overskrift}</h3>{/if}
-        {#if a.oppbygning?.art === 'tabell' || (a.oppbygning === undefined && a.punkt === OVERSIKTEN)}
-          {#each a.oppbygning?.art === 'tabell' ? [a.oppbygning.rader] : underOverskriften(a).map(cellene) as [kolonner, ...rader], k (k)}
-            <!-- Tabellen kan rulles på smal skjerm, så rammen kan få fokus med tastaturet (WCAG 2.1.1). -->
-            <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-            <div class="tabell" role="region" aria-label={a.overskrift} tabindex="0">
-              <table>
-                <thead>
-                  <tr
-                    >{#each kolonner as c, m (m)}<th scope="col">{c}</th>{/each}</tr
-                  >
-                </thead>
-                <tbody>
-                  {#each rader as rad, r (r)}
-                    <tr class:sum={r === rader.length - 1}>
-                      {#each rad as c, m (m)}
-                        {#if m === 0}<th scope="row">{c}</th>{:else}<td>{c}</td>{/if}
-                      {/each}
-                    </tr>
-                  {/each}
-                </tbody>
-              </table>
-            </div>
-          {/each}
+        {#if a.oppbygning?.art === 'tabell'}
+          {@const [kolonner, ...rader] = a.oppbygning.rader}
+          <!-- Tabellen kan rulles på smal skjerm, så rammen kan få fokus med tastaturet (WCAG 2.1.1). -->
+          <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+          <div class="tabell" role="region" aria-label={a.overskrift} tabindex="0">
+            <table>
+              <thead>
+                <tr>
+                  {#each kolonner as c, m (m)}<th scope="col">{c}</th>{/each}
+                </tr>
+              </thead>
+              <tbody>
+                {#each rader as rad, r (r)}
+                  <tr class:sum={r === rader.length - 1}>
+                    {#each rad as c, m (m)}
+                      {#if m === 0}<th scope="row">{c}</th>{:else}<td>{c}</td>{/if}
+                    {/each}
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+        {:else if a.oppbygning?.art === 'avsnitt'}
+          {@render delene(a.oppbygning.deler ?? [])}
         {:else}
-          {@render delene(avsnittsdelene(a))}
+          {#each underOverskriften(a) as tekst, k (k)}
+            <p>{tekst}</p>
+          {/each}
         {/if}
       {:else if a.oppbygning?.art === 'avsnitt'}
         {@render delene(a.oppbygning.deler ?? [])}

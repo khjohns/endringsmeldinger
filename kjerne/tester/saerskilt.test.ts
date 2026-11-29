@@ -6,7 +6,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { postlisten } from '../spor/vederlag/frysing.ts';
-import { kroner, tabellenIAvsnittet } from '../frosset/tekst.ts';
+import { kroner } from '../frosset/tekst.ts';
 import { brevtekstI, lesJournal } from '../format/leser.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { P1, medP1IkkeAkseptert } from './klient.ts';
@@ -381,9 +381,6 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         ['Sum', kr('190 000'), kr('110 000'), kr('130 000')],
       ],
     });
-    expect(tabellenIAvsnittet(tabell!)).toEqual(
-      tabellenIAvsnittet({ ...tabell!, oppbygning: undefined })
-    );
     expect(avsnittene.filter((a) => a.poster).map((a) => [a.punkt, a.poster])).toEqual([
       ['oversikt', ['P1', 'produktivitet']],
     ]);

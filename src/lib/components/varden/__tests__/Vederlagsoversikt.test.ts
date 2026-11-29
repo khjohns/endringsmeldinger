@@ -87,6 +87,20 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
     expect(kravetOgSvaret(u, brev)?.tabell).toEqual(rader);
   });
 
+  it('vederlagsoversikten viser ingen tabell fra låst tekst i format 1 (#2547)', async () => {
+    const u = await utledning(BF44.steg);
+    expect(kravetOgSvaretI(u)?.tabell).not.toBeNull();
+    const brev = brevene(u).map(
+      (b): Brevet => ({
+        ...b,
+        avsnitt:
+          b.avsnitt?.map((a) => (a.punkt === 'oversikt' ? { ...a, oppbygning: undefined } : a)) ??
+          null,
+      })
+    );
+    expect(kravetOgSvaret(u, brev)).toMatchObject({ tabell: null, postradene: [] });
+  });
+
   it('svaret med tre lag: 0 kr prinsipalt, 110 000 kr subsidiært og 130 000 kr videre subsidiært, som i brevet (D-1, D-2, OV-U31, OV-U73)', async () => {
     const k = kravetOgSvaretI(await utledning(BF44.steg))!;
     expect(k.krevd).toBe(190000);

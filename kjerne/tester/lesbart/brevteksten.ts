@@ -39,7 +39,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     [
       'format/leser.ts',
       'frosset/tekst.ts',
-      'frosset/brevtekst.ts:gjengi',
+      'frosset/brevtekst.ts:deleneTilGjengivelse',
       'kommandoer/skriving.ts:skriv',
     ],
   ],
@@ -47,13 +47,13 @@ export const BREVTEKSTEN: Lesbar[] = [
     'Avsnittsoppbygning',
     'brevtekst',
     'art',
-    ['format/leser.ts', 'frosset/tekst.ts', 'frosset/brevtekst.ts:gjengi'],
+    ['format/leser.ts', 'frosset/tekst.ts', 'frosset/brevtekst.ts:deleneTilGjengivelse'],
   ],
   [
     'Avsnittsoppbygning',
     'brevtekst',
     'rader',
-    ['format/leser.ts:avvikIOppbygningen', 'frosset/tekst.ts'],
+    ['format/leser.ts', 'frosset/tekst.ts', 'frosset/brevtekst.ts:deleneTilGjengivelse'],
   ],
   ['Avsnittsoppbygning', 'brevtekst', 'deler', ['frosset/tekst.ts']],
   [
@@ -93,7 +93,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   // Stedet i brevteksten en avvisning for tegnene viser til (`avsnittsnavn`).
   ['Avsnitt', 'brevtekst', 'gjelder punkt overskrift', ['kommandoer/skriving.ts:avsnittsnavn']],
   // Et element med punkter har ingen utdypning for hele elementet (`Journalen.utdypning`).
-  ['Avsnitt', 'brevtekst', 'punkt', ['frosset/brevdeler.ts', 'frosset/brevtekst.ts:gjengi']],
+  ['Avsnitt', 'brevtekst', 'punkt', ['frosset/brevdeler.ts']],
   [
     'frosset/brevdeler.ts',
     'brevtekst',
@@ -165,7 +165,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'KanIkkeUttrykkes',
     ['kommandoer/skriving.ts:brevtekstFor'],
   ],
-  // MM-U3, MM-U50, #1536: brevtittelen fryses med teksten, og leseren avviser en tittel skrivingen ikke lager (#1533).
+  // MM-U57, #1533: leseren kontrollerer tittelopplysningene mot innholdet i brevet.
   ['frosset/brevtittel.ts', 'brevtekst', 'avvikITittelen', ['format/leser.ts:lesDokument']],
   ['frosset/brevtittel.ts', 'brevtekst', 'lagBrevetsTitler', ['kommandoer/skriving.ts']],
   [
@@ -253,9 +253,12 @@ export const BREVTEKSTEN: Lesbar[] = [
   ],
   // Svaret 16.11 i #1997: leseren kontrollerer nøklene i punktet med tabellen.
   ['frosset/tekst.ts', 'brevtekst', 'OVERSIKTEN', ['frosset/brevtekst.ts', 'format/leser.ts']],
-  ['frosset/tekst.ts', 'brevtekst', 'postradene tabellenIAvsnittet', ['format/leser.ts']],
-  ['Avsnitt', 'brevtekst', 'laast overskrift', ['frosset/tekst.ts:tabellenIAvsnittet']],
-  ['Avsnitt', 'brevtekst', 'overskrift', ['frosset/tekst.ts:laastMedOppbygning']],
+  [
+    'Avsnitt',
+    'brevtekst',
+    'overskrift',
+    ['frosset/tekst.ts:laastMedOppbygning', 'frosset/brevtekst.ts:deleneTilGjengivelse'],
+  ],
   // Svaret 16.11 i #2049: hardt mellomrom etter «punkt», «pkt.» og «kl.» i brevet.
   [
     'frosset/tekst.ts',
