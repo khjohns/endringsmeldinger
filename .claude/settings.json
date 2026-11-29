@@ -26,6 +26,16 @@
             "onFailure": "block"
           }
         ]
+      },
+      {
+        "matcher": "mcp__github__pull_request_read|mcp__github__get_job_logs|mcp__github__get_check_run|mcp__github__actions_get|mcp__github__actions_list",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/ci-vakt.mjs\"",
+            "onFailure": "block"
+          }
+        ]
       }
     ]
   }
