@@ -67,7 +67,9 @@ verktøysvar tidlig i økta leses på nytt i hvert kall etter det
 - **Små verktøysvar.** Les smalt og tell før du leser: se «Utdata» i
   [miljø-skillen](../miljo/SKILL.md#utdata). Et svar som er lagret til fil, leses med
   `grep`, `tail` eller et skript, aldri helt med `Read`, og er det stort og uoversiktlig,
-  gjør en subagent det (#2401).
+  gjør en subagent det (#2401). Hooken `lesevakt.mjs` avviser `Read` av et lagret svar
+  uten `limit` i hovedtråden, og `CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS` i
+  innstillingene gir første side av en stor fil (#2551).
 - **Review i byggeøkta.** Byggeøkta kjører `/code-review` og rettingene selv, etter
   [leveranseskillen, «Review og funn»](../leveranse/SKILL.md#review-og-funn), og
   markerer PR-en klar når reviewet er gjort og de lokale sjekkene er grønne. Den har
