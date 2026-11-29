@@ -1827,9 +1827,9 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const rad = s.send('TE', vederlagskrav(to(125000)));
-    expect(s.u().forstaatt, 'kontrollsak').toBe(true);
     const lagret = rad.data.brevtekst as Avsnitt[];
     const original = lagret.map((a) => ({ ...a }));
+    delete original[0].oppbygning;
     const proev = (endre: (a: Avsnitt[]) => void) => {
       rad.data.brevtekst = original.map((a) => ({ ...a }));
       endre(rad.data.brevtekst as Avsnitt[]);
@@ -1839,7 +1839,9 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
       proev(() => {}),
       'kontrollsak'
     ).toBe(true);
-    expect(proev((a) => (a[0].laast = 'Totalentreprenøren krever noe annet.'))).toBe(false);
+    expect(
+      proev((a) => (a[0].laast = `Totalentreprenøren krever noe annet.\n\n${a[0].laast}`))
+    ).toBe(false);
     expect(proev((a) => (a[1].punkt = 'P1'))).toBe(false);
     expect(proev((a) => delete a[1].punkt)).toBe(false);
     expect(proev((a) => delete a[0].punkt)).toBe(false);

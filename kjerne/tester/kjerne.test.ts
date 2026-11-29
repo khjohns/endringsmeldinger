@@ -259,9 +259,9 @@ describe('formen på kravet', () => {
  * 4.4). Kontrollsaken er journalen fra forløp A slik kjernen skrev den.
  */
 describe('formatet (7.1.2, 4.4)', () => {
-  async function forloepA() {
+  async function forloepA(kjerne = KJERNE) {
     const bane = minnebane();
-    const k = await bygg(bane, ['forlop_a']);
+    const k = await bygg(bane, ['forlop_a'], kjerne);
     const rader = await bane.journal();
     if (!forstaatt(rader)) throw new Error('Forutsetning: kontrollsaken er ikke forstått');
     return { k, rader };
@@ -286,6 +286,12 @@ describe('formatet (7.1.2, 4.4)', () => {
     expect((s.beslutningsgrunnlag as Data).linje).toBe(
       'Byggherrens standpunkt: subsidiært godkjent med 70\u00a0000\u00a0kr.'
     );
+  });
+
+  it('en rad uten format gjør saken ikke forstått (B-17, 4.4)', async () => {
+    const { k, rader } = await forloepA({ ...KJERNE, format: 1 });
+    radMed(rader, k, 'D6').format = null;
+    expect(grunner(rader)).toEqual(['raden har ikke et format kjernen kjenner (null)']);
   });
 
   const svarIBrevet =
@@ -347,8 +353,6 @@ describe('formatet (7.1.2, 4.4)', () => {
     // KA-U8: en kravversjon på 0 kr eller 0 dager finnes ikke.
     ['et krav på 0 kr', kravet('K-v1', (k) => (k.beloep = 0))],
     ['et krav på 0 dager', kravet('K-f1', (k) => ((k.frister as Data[])[0]!.dager = 0))],
-    // B-17: en rad uten format er ikke skrevet av TS-kjernen.
-    ['en rad uten format', (r, k) => (radMed(r, k, 'D6').format = null)],
     ['en rad i et nyere format', (r, k) => (radMed(r, k, 'D6').format = KJERNE.leserformat + 1)],
     ['en rad med referstoid', (r, k) => (radMed(r, k, 'D6').refererer_til_event_id = randomUUID())],
     [
