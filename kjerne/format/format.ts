@@ -47,7 +47,7 @@ import {
 } from '../typer.ts';
 
 /** Formatversjonen kjernen skriver. Står i kolonnen `format`. */
-export const FORMAT = 1;
+export const FORMAT = 2;
 
 export const FORMAT_MED_BREVOPPBYGNING = 2;
 

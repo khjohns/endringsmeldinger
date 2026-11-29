@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lesJournal } from '../format/leser.ts';
+import { brevtekstI, lesJournal } from '../format/leser.ts';
 import { punkteneMedBegrunnelse, tabellenIAvsnittet } from '../frosset/tekst.ts';
 import { utledJournal } from '../utledning/utled.ts';
 import type { Avsnitt, Journalrad, Tittelopplysninger } from '../typer.ts';
@@ -17,18 +17,37 @@ const medFormat2 = (brev: Journalrad, data: Journalrad['data']): Journalrad => (
   data: { ...brev.data, ...data },
 });
 
+function utenTittelopplysninger(brev: Journalrad): Journalrad {
+  const data = { ...brev.data };
+  delete data.tittelopplysninger;
+  delete data.traadtittel;
+  return { ...brev, format: 1, data };
+}
+
 const les = (brev: Journalrad, format = KJERNE.leserformat) => lesJournal([brev], format)[0]!;
 
 describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
   it('saken er forstått når tittelopplysningene nevner forholdet med en annen ordlyd (MM-U2)', () => {
     const s = sak();
     const brev = s.send('TE', PAABEROPELSE);
+    expect(brev.format).toBe(2);
+    expect(brev.data).toMatchObject({
+      tittelopplysninger,
+      traadtittel: 'Påberopelse av irregulær endring',
+      brevtittel: 'Påberopelse av irregulær endring i sak KOE-17',
+    });
     const endret = medFormat2(brev, {
       brevtittel: 'Krav som følge av et irregulært pålegg · KOE-17',
-      tittelopplysninger,
     });
+    const gammel = utenTittelopplysninger(brev);
+    const lesSaken = (rad: Journalrad) => utledJournal([...s.journal.slice(0, -1), rad], KJERNE);
     expect(s.u().forstaatt).toBe(true);
-    const utledet = utledJournal([...s.journal.slice(0, -1), endret], KJERNE);
+    expect(lesSaken(gammel).forstaatt).toBe(true);
+    expect(
+      lesSaken({ ...gammel, data: { ...gammel.data, brevtittel: endret.data.brevtittel } })
+        .forstaatt
+    ).toBe(false);
+    const utledet = lesSaken(endret);
     expect(utledet.begrensninger.map((b) => b.grunn)).toEqual([]);
     expect(utledet.forstaatt).toBe(true);
     expect(les(endret)).toMatchObject({
@@ -42,6 +61,37 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
         })
       )
     ).toMatchObject({ art: 'ukjent', grunn: expect.stringContaining('GR-U31') });
+  });
+
+  it('skriver kravpostens betegnelse og fortsettelse fra samme kilde som låst tekst (MM-U57, KA-U53)', () => {
+    const s = sakMedKrav();
+    const brev = s.journal[2]!;
+    const avsnitt = brevtekstI(brev);
+    expect(avsnitt?.[0]?.oppbygning).toEqual({
+      art: 'avsnitt',
+      deler: [
+        {
+          art: 'kravpost',
+          betegnelse: 'P1',
+          fortsettelse:
+            ' Ny fundamentering. Totalentreprenøren krever 125\u00a0000\u00a0kr eks. mva.',
+        },
+      ],
+    });
+    expect(les(brev).art).toBe('dokument');
+    const utenOppbygning = tekst(brev).map((a) => ({ ...a, oppbygning: undefined }));
+    expect(punkteneMedBegrunnelse(avsnitt!)).toEqual(punkteneMedBegrunnelse(utenOppbygning));
+  });
+
+  it('skriver trådtittelen for et varsel uten brevtittel (MM-U57, BF-45 U-8)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const brev = s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.3' }] });
+    expect(les(brev)).toMatchObject({
+      art: 'dokument',
+      dokument: { brevtittel: null, traadtittel: 'Varsel om særskilt vederlagsjustering' },
+    });
+    expect(brev.data).not.toHaveProperty('tittelopplysninger');
   });
 
   it('sammenlikner saken i merkingen med sakskoden i tittelopplysningene (LV-U27, LV-U48)', () => {
@@ -161,8 +211,8 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
 
   it('leser format 1 og 2, mens den gamle leseren stopper ved en format 2-rad (B-10)', () => {
     const s = sak();
-    const gammel = s.send('TE', PAABEROPELSE);
-    const ny = medFormat2(gammel, { tittelopplysninger });
+    const ny = s.send('TE', PAABEROPELSE);
+    const gammel = utenTittelopplysninger(ny);
     expect(gammel.format).toBe(1);
     expect(gammel.data).not.toHaveProperty('tittelopplysninger');
     expect(gammel.data).not.toHaveProperty('traadtittel');

@@ -501,15 +501,17 @@ plass til, eller formatet lagrer noe kjernen ikke leser:
   Alle par av skriver og leser prøves, med utrulling og tilbakerulling. En
   leser forstår saken når skriverens format er høyst leserens `LESERFORMAT`;
   ellers stopper saken etter MM-U2, uten at noen rad hoppes over eller skrives
-  om. Format 2 er her bare et høyere nummer på samme skjema. Ved en reell
-  formatendring legges det nye formatet inn i tabellen, og utviklerne
-  dokumenterer kompatibiliteten for den (B-10).
+  om. Ved en formatendring legges det nye formatet inn i tabellen, og
+  kompatibiliteten dokumenteres (B-10).
 
 **Format 2 i #2296.** Brevets tittelopplysninger, trådtittel og avsnittenes
 oppbygning står i [hendelsesregisteret](datamodell/kjernehendelser.md).
-Leserutgivelsen (v2a) forstår format 1 og 2 og skriver format 1. Brev uten de
-nye feltene leses som før. Når v2b skriver format 2, kan v2a lese de nye feltene
-etter en tilbakerulling. v1 stopper en sak med en format 2-rad etter MM-U2.
+Skriverutgivelsen (v2b) skriver format 2. Den fryser trådtittelen på sendte
+brev, tittelopplysningene når brevet har en tittel, og oppbygningen i avsnitt
+med lagslinje, kravpost eller tabell. Oppbygningen gjengir den låste teksten
+tegn for tegn. Brev uten feltene leses som før. Leserutgivelsen (v2a) skriver
+format 1 og kan lese de nye feltene etter en tilbakerulling. v1 stopper en sak
+med en format 2-rad etter MM-U2.
 
 ## 5. Når saken er forstått
 

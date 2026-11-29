@@ -105,7 +105,7 @@ describe.skipIf(!TESTBASE_URL)('opprettelsen av en sak over HTTP (#370)', () => 
       versjon: 1,
       aktor_rolle: 'TE',
       aktor_team_id: catendaId(o.prosjekt.teTeam),
-      format: 1,
+      format: 2,
       prosjekt_id: o.prosjekt.id,
       sakstype: 'standard',
     });

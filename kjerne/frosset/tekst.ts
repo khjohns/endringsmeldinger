@@ -134,7 +134,9 @@ export const tekstenIDelen = (del: Avsnittsdel): string =>
     : (del.art === 'lagslinje' ? del.etikett : del.betegnelse) + (del.fortsettelse ?? '');
 
 /** Den låste teksten i den lagrede inndelingen, med skilletegnene PDF-en bruker. */
-export function laastMedOppbygning(a: Avsnitt): string | undefined {
+export function laastMedOppbygning(
+  a: Pick<Avsnitt, 'overskrift' | 'oppbygning'>
+): string | undefined {
   const oppbygning = a.oppbygning;
   if (oppbygning === undefined) return undefined;
   const deler =

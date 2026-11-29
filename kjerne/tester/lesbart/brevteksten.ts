@@ -26,12 +26,22 @@ export const BREVTEKSTEN: Lesbar[] = [
     'paaberopt_forhold',
     ['frosset/brevtittel.ts:avvikITittelen'],
   ],
-  ['Forholdet', 'brevtekst', 'kode', ['frosset/brevtittel.ts:avvikITittelen']],
+  [
+    'Forholdet',
+    'brevtekst',
+    'kode',
+    ['frosset/brevtittel.ts:avvikITittelen', 'frosset/brevtittel.ts:lagBrevetsTitler'],
+  ],
   [
     'Avsnitt',
     'brevtekst',
     'oppbygning',
-    ['format/leser.ts', 'frosset/tekst.ts', 'frosset/brevtekst.ts:gjengi'],
+    [
+      'format/leser.ts',
+      'frosset/tekst.ts',
+      'frosset/brevtekst.ts:gjengi',
+      'kommandoer/skriving.ts:skriv',
+    ],
   ],
   [
     'Avsnittsoppbygning',
@@ -46,7 +56,13 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['format/leser.ts:avvikIOppbygningen', 'frosset/tekst.ts'],
   ],
   ['Avsnittsoppbygning', 'brevtekst', 'deler', ['frosset/tekst.ts']],
-  ['Avsnittsdel', 'brevtekst', 'art', ['frosset/tekst.ts']],
+  [
+    'Avsnittsdel',
+    'brevtekst',
+    'art',
+    ['frosset/tekst.ts', 'frosset/brevtekst.ts:oppbygningenIPunktet'],
+  ],
+  ['Avsnittsdel', 'brevtekst', 'tekst fortsettelse', ['frosset/brevtekst.ts:oppbygningenIPunktet']],
   [
     'Avsnittsdel',
     'brevtekst',
@@ -57,12 +73,13 @@ export const BREVTEKSTEN: Lesbar[] = [
     'frosset/tekst.ts',
     'brevtekst',
     'laastMedOppbygning',
-    ['format/leser.ts:avvikIOppbygningen', 'frosset/brevtekst.ts:gjengi'],
+    ['format/leser.ts:avvikIOppbygningen', 'frosset/brevtekst.ts'],
   ],
+  ['frosset/tekst.ts', 'brevtekst', 'tekstenIDelen', ['frosset/brevtekst.ts:tekstenIPunktet']],
   [
     'Brevpunkt',
     'brevtekst',
-    'punkt overskrift avsnitt poster unummerert',
+    'punkt overskrift avsnitt oversikt unummerert',
     ['frosset/brevtekst.ts'],
   ],
   // LV-U71: utdypningen per punkt kopieres til teksten under punktet.
@@ -149,11 +166,13 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['kommandoer/skriving.ts:brevtekstFor'],
   ],
   // MM-U3, MM-U50, #1536: brevtittelen fryses med teksten, og leseren avviser en tittel skrivingen ikke lager (#1533).
+  ['frosset/brevtittel.ts', 'brevtekst', 'avvikITittelen', ['format/leser.ts:lesDokument']],
+  ['frosset/brevtittel.ts', 'brevtekst', 'lagBrevetsTitler', ['kommandoer/skriving.ts']],
   [
-    'frosset/brevtittel.ts',
+    'frosset/brevtittel.ts:lagBrevetsTitler',
     'brevtekst',
-    'lagBrevtittel avvikITittelen medSakskode',
-    ['kommandoer/skriving.ts:brevtekstFor', 'format/leser.ts:lesDokument'],
+    'brevtittel',
+    ['kommandoer/skriving.ts:skriv'],
   ],
   // MM-U47, designdelen: innlegget har tittelen parten skrev (`leser.ts`).
   ['frosset/brevtittel.ts', 'brevtekst', 'erInnlegg', ['format/leser.ts:lesDokument']],
@@ -181,7 +200,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'kommandoer/skriving.ts:brevtekstFor',
     'brevtekst',
-    'tekst tittel deresRef',
+    'tekst titler deresRef',
     ['kommandoer/skriving.ts:skriv'],
   ],
   ['BrevetAvvises', 'brevtekst', 'regel', ['kommandoer/skriving.ts:skriv']],
@@ -297,7 +316,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['Lagbeloep', 'brevtekst', 'plass', ['frosset/brevtekst.ts']],
   ['PostenIOversikten', 'brevtekst', 'post navn krevd', ['spor/vederlag/tekst.ts']],
   // Svaret 16.11 i #1997: tabellen fryses med nøkkelen til posten i hver rad.
-  ['Oversikten', 'brevtekst', 'tabell poster', ['frosset/brevtekst.ts']],
+  ['Oversikten', 'brevtekst', 'rader poster', ['frosset/brevtekst.ts']],
   ['Kravsporsbrevtekst', 'brevtekst', 'enigI kravetOm trukket', ['frosset/brevtekst.ts']],
   [
     'spor/vederlag/tekst.ts',

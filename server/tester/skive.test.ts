@@ -220,9 +220,9 @@ describe.skipIf(!TESTBASE_URL)(
       // Journalen i basen: kjernens rader, med aktøren fra sesjonen.
       const journal = await journalen(sakId);
       expect(journal.map((r) => [r.versjon, r.event_type, r.format])).toEqual([
-        [1, 'sak_opprettet', 1],
-        [2, 'dokument_registrert', 1],
-        [3, 'dokument_registrert', 1],
+        [1, 'sak_opprettet', 2],
+        [2, 'dokument_registrert', 2],
+        [3, 'dokument_registrert', 2],
       ]);
       const [, g, v] = journal;
       expect(g.event_id).toBe(forhold.kropp.event_id);

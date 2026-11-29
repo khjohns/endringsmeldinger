@@ -1,4 +1,5 @@
 import { opplistet } from '#kjerne/frosset/brevdeler.ts';
+import { VEDERLAGSVARSLENES_NAVN } from '#kjerne/frosset/brevtittel.ts';
 import { KORRESPONDANSETYPEN, kroner } from '#kjerne/frosset/tekst.ts';
 import type { Korrespondansetype } from '#kjerne/typer.ts';
 import type { Brevref } from '../lesing';
@@ -136,12 +137,7 @@ export const KRAVSKJEMA = haerdet({
   varsleneIntroLagtTil:
     'Varslene kravet trenger, ut fra postene over. Har du ikke varslet før, er varselet gitt i dokumentet du legger til.',
   varselkolonnerLagtTil: ['Punkt', 'Varselet', 'Slik står det i dokumentet'],
-  varselnavn: {
-    '34.1.2': 'Varsel om vederlagsjustering',
-    '34.1.3': 'Varsel om særskilt vederlagsjustering',
-    '34.3.3': 'Varsel om justering av enhetsprisene',
-    '34.4': 'Varsel før regningsarbeidet settes i gang',
-  } as Record<string, string>,
+  varselnavn: { ...VEDERLAGSVARSLENES_NAVN } as Record<string, string>,
   gjelderHele: 'Gjelder hele kravet',
   gjelderSaerskilt: 'Gjelder den særskilte posten',
   gjelderPost: (post: string) => `Gjelder ${post}`,

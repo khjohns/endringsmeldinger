@@ -14,7 +14,7 @@
  * utdypningen (KA-U16, KA-U19).
  */
 
-import { laastMedOppbygning, sakensKode } from './tekst.ts';
+import { laastMedOppbygning, sakensKode, tekstenIDelen } from './tekst.ts';
 import { dagenSendt, erRegistrert, registrertDato } from '../format/leser.ts';
 import { etterAkseptfristen } from '../regler/akseptfrist.ts';
 import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
@@ -92,6 +92,8 @@ import {
 } from '../typer.ts';
 import type {
   Avsnitt,
+  Avsnittsdel,
+  Avsnittsoppbygning,
   Dokument,
   Domenehendelse,
   Hjemmel,
@@ -163,7 +165,7 @@ export function lagBrevtekst(
     oppgitt: Utdypning = utdypninger.get(gjelder) ?? {}
   ) => {
     if (!brevpunkter.some((p) => p.punkt !== undefined))
-      return legg(gjelder, brevpunkter.flatMap((p) => p.avsnitt).join('\n\n'));
+      return legg(gjelder, brevpunkter.flatMap((p) => p.avsnitt.map(tekstenIPunktet)).join('\n\n'));
     const { utdypning, utdypninger: perPunktet, forbehold } = oppgitt;
     const perPunkt: Record<string, string> = { ...perPunktet };
     if (utdypning) {
@@ -199,20 +201,24 @@ export function lagBrevtekst(
         .map((e) => ({ punkt: e.punkt, overskrift: e.overskrift, avsnitt: [] as string[] })),
       ...brevpunkter.filter((p) => p.punkt === AKSEPTFRISTEN),
     ];
-    for (const { punkt, overskrift: o, avsnitt: a, poster, unummerert } of punktene) {
+    for (const { punkt, overskrift: o, avsnitt: a, oversikt, unummerert } of punktene) {
       if (punkt === undefined)
         throw new KanIkkeUttrykkes(`et punkt i brevteksten for ${gjelder} har ikke noe navn`);
       const overskrift =
         o === null ? undefined : medHardeMellomrom(unummerert ? o : `${++nummer}. ${o}`);
       const tekst = perPunkt[punkt];
       delete perPunkt[punkt];
+      const oppbygning = oppbygningenIPunktet(a, oversikt?.rader);
       avsnitt.push({
         gjelder,
         punkt,
         ...(overskrift ? { overskrift } : {}),
-        laast: [...(overskrift ? [overskrift] : []), ...a.map(medHardeMellomrom)].join('\n\n'),
+        laast: oppbygning
+          ? laastMedOppbygning({ overskrift, oppbygning })!
+          : [...(overskrift ? [overskrift] : []), ...a.map(tekstenIPunktet)].join('\n\n'),
+        ...(oppbygning ? { oppbygning } : {}),
         ...(tekst ? { utdypning: tekst } : {}),
-        ...(poster ? { poster } : {}),
+        ...(oversikt ? { poster: oversikt.poster } : {}),
       });
     }
     const ukjent = Object.keys(perPunkt);
@@ -315,6 +321,26 @@ export function lagBrevtekst(
   if (nytt.dokumentasjon.length)
     legg(nytt.id, `Brevet har vedlegg: ${liste(nytt.dokumentasjon.map((v) => `«${v.filnavn}»`))}.`);
   return avsnitt;
+}
+
+function tekstenIPunktet(del: string | Avsnittsdel): string {
+  return medHardeMellomrom(typeof del === 'string' ? del : tekstenIDelen(del));
+}
+
+function oppbygningenIPunktet(
+  avsnitt: Brevpunkt['avsnitt'],
+  rader: Oversikten['rader'] | undefined
+): Avsnittsoppbygning | undefined {
+  if (rader) return { art: 'tabell', rader: rader.map((rad) => rad.map(medHardeMellomrom)) };
+  if (avsnitt.every((del) => typeof del === 'string')) return undefined;
+  return {
+    art: 'avsnitt',
+    deler: avsnitt.map((del): Avsnittsdel => {
+      if (typeof del === 'string') return { art: 'tekst', tekst: medHardeMellomrom(del) };
+      if (del.art === 'tekst') return { ...del, tekst: medHardeMellomrom(del.tekst) };
+      return del.fortsettelse ? { ...del, fortsettelse: medHardeMellomrom(del.fortsettelse) } : del;
+    }),
+  };
 }
 
 /** Teksten i punktet «Forbehold» for svaret `s` (LV-U81, KA-U87, GR-U34): byggherrens forbehold, eller ingen. */
@@ -530,13 +556,14 @@ function punkteneISvaret(
     ...(fra.vilkaar.get(lag) ?? []),
     ...ledd.flatMap((l) => (l.vilkaar && l.plass === lag ? [l.vilkaar] : [])),
   ];
-  const lagslinje = (plass: number, post: PostenISvaret) => {
+  const lagslinje = (plass: number, post: PostenISvaret): Avsnittsdel => {
+    const linje = { art: 'lagslinje', etikett: stor(etikett(plass)) } as const;
     for (let lag = plass - 1; lag >= 1; lag--) {
       const navnene = [...new Set(vilkaarI(lag).flatMap((v) => (v.rammer(post) ? [v.navn] : [])))];
       if (navnene.length)
-        return `${stor(etikett(plass))}, ${vilkaaretILagslinjen(navnene, plass > 2)}`;
+        return { ...linje, fortsettelse: `, ${vilkaaretILagslinjen(navnene, plass > 2)}` };
     }
-    return stor(etikett(plass));
+    return linje;
   };
 
   const brevpunkter: Brevpunkt[] = [
@@ -548,9 +575,8 @@ function punkteneISvaret(
     },
   ];
   for (const p of punkter) {
-    const avsnitt: string[] = [];
-    if (p.punkt === OVERSIKTEN) avsnitt.push(oversikten!.tabell);
-    else {
+    const avsnitt: Brevpunkt['avsnitt'] = [];
+    if (p.punkt !== OVERSIKTEN) {
       // OV-U32: et upåvirket standpunkt står uten etikett, så det står foran lagene i punktet.
       const iPunktet = ledd
         .filter((l) => l.punkt === p.punkt)
@@ -570,7 +596,7 @@ function punkteneISvaret(
       punkt: p.punkt,
       overskrift: p.overskrift,
       avsnitt,
-      ...(p.punkt === OVERSIKTEN ? { poster: oversikten!.poster } : {}),
+      ...(p.punkt === OVERSIKTEN && oversikten ? { oversikt: oversikten } : {}),
     });
   }
   brevpunkter.push(...akseptfristpunktet(s));

@@ -43,7 +43,8 @@ import {
   type Saken,
   type Utdypning,
 } from '../frosset/brevdeler.ts';
-import { brevmerking, lagBrevtittel, medSakskode } from '../frosset/brevtittel.ts';
+import { brevmerking, lagBrevetsTitler } from '../frosset/brevtittel.ts';
+import { FORMAT_MED_BREVOPPBYGNING } from '../format/format.ts';
 import { detSomRettes } from './rettingen.ts';
 import { medRettingeneTil } from '../utledning/rettingen.ts';
 import {
@@ -818,11 +819,9 @@ function skriv(
     format: kjerne.format,
     data,
   };
-  let brevtekst: Avsnitt[] | null;
-  let brevtittel: string | null = null;
-  let deresRef: string[] = [];
+  let brevet: ReturnType<typeof brevtekstFor>;
   try {
-    const brevet = brevtekstFor(
+    brevet = brevtekstFor(
       rad,
       lest,
       u,
@@ -831,9 +830,6 @@ function skriv(
       kontekst,
       k.type === 'innlegg' ? k.tittel.trim() : null
     );
-    brevtekst = brevet?.tekst ?? null;
-    brevtittel = brevet?.tittel ?? null;
-    deresRef = brevet?.deresRef ?? [];
   } catch (feil) {
     if (feil instanceof BrevetAvvises)
       return {
@@ -845,7 +841,8 @@ function skriv(
       return ugyldigForm({ regel: 'UGYLDIG_FORM', melding: feil.message });
     throw feil;
   }
-  if (brevtekst) {
+  if (brevet) {
+    const { tekst: brevtekst, titler, deresRef } = brevet;
     // #801: brevet PDF-en lages av, har bare tegn den kan vise. Et registrert brev har ingen PDF.
     // Sakstittelen og filnavnene er lagret, ikke i kommandoen, så de nevnes for seg (#1138).
     // Bare noen brev nevner saken (KA-U22); filnavnene står i hvert brev som binder dem (A4).
@@ -869,8 +866,17 @@ function skriv(
         null
       );
     if (tegn) return ugyldigForm(tegn);
-    data.brevtekst = brevtekst;
-    if (brevtittel) data.brevtittel = brevtittel;
+    if (kjerne.format >= FORMAT_MED_BREVOPPBYGNING) {
+      data.brevtekst = brevtekst;
+      Object.assign(data, titler);
+    } else {
+      data.brevtekst = brevtekst.map((a) => {
+        const avsnitt = { ...a };
+        delete avsnitt.oppbygning;
+        return avsnitt;
+      });
+      if (titler.brevtittel) data.brevtittel = titler.brevtittel;
+    }
     // LV-U44: nummeret etter det høyeste i saken.
     const brevnummer = nesteBrevnummer(lest);
     data.brevnummer = brevnummer;
@@ -972,7 +978,7 @@ function brevtekstFor(
   { sakskode }: Pick<Kontekst, 'sakskode'>,
   /** MM-U47, designdelen: tittelen parten skrev på innlegget. */
   partensTittel: string | null = null
-): { tekst: Avsnitt[]; tittel: string | null; deresRef: string[] } | null {
+): { tekst: Avsnitt[]; titler: ReturnType<typeof lagBrevetsTitler>; deresRef: string[] } | null {
   const [ny] = lesJournal([rad], kjerne.leserformat);
   if (ny.art !== 'dokument')
     throw new Skrivefeil(
@@ -1017,11 +1023,14 @@ function brevtekstFor(
         ny.dokument.krav.find((k) => k.spor === 'forhold') ?? u.spor.forhold.gjeldendeKrav,
     };
     const tekst = lagBrevtekst(ny.dokument, lest, saken, kjerne.regler, utdypninger);
-    // LV-U27: sakens kode står i tittelen, «Krav om endring i sak KOE-17».
-    const tittel = partensTittel ?? lagBrevtittel(ny.dokument, (gjelder) => rettes(u, gjelder));
     return {
       tekst,
-      tittel: tittel && medSakskode(tittel, sakskode),
+      titler: lagBrevetsTitler(
+        ny.dokument,
+        sakskode,
+        (gjelder) => rettes(u, gjelder),
+        partensTittel
+      ),
       deresRef: lagDeresRef(ny.dokument, lest, forbeholdetBestrider(ny.dokument, lest, saken)),
     };
   } catch (feil) {

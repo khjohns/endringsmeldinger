@@ -41,8 +41,9 @@ def les(sti: pathlib.Path = REGISTER) -> dict:
 def valider(register: dict) -> list[str]:
     """Feilene i formen på registeret, tomme når det er gyldig."""
     feil = []
-    if register.get("format") != 1:
-        feil.append("format: skal være 1")
+    formatnummer = register.get("format")
+    if type(formatnummer) is not int or formatnummer < 1:
+        feil.append("format: skal være et positivt heltall")
     ukjente = set(register) - set(SEKSJONER) - {"format"}
     feil += [f"{s}: ukjent seksjon" for s in sorted(ukjente)]
     for seksjon, (noekkel, felt) in SEKSJONER.items():
