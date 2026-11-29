@@ -96,7 +96,7 @@ verktøysvar tidlig i økta leses på nytt i hvert kall etter det
   før den melder PR-en klar. Den melder fra når den vanlige CI-en er grønn og de nye
   feilinnføringene er prøvd lokalt. Orkestratoren venter på kjøringen på committen som
   merges, fordi en oppdatering mot `main` etter en annen kjerne-PR gir en ny kjøring
-  uansett ([orkestreringsskillen, punkt 4](../orkestrering/SKILL.md#4-merge),
+  uansett ([orkestreringsskillen, punkt 4](../orkestrering/merge.md#4-merge),
   oppdragsgiver 24.11).
 - **Arbeid mens CI går.** Mens CI eller feilinnføringene går, arbeider økta videre med
   reviewet, rettingene eller det neste relaterte issuet i oppdraget.
@@ -159,7 +159,7 @@ uten at oppdraget gjentar det:
   24.11).
 - **Sparring fra verktøyøkta.** Sier oppdraget at et spørsmål skal ha sparring fra verktøyøkta, bestilles den rett etter første lesing, og økta skriver sin egen vurdering mens sparringen går. Oppdraget sier hvem som poster svaret, og om oppfølgingen går i samme samtale ([verktøyøkt-skillen](../verktoyokt/SKILL.md#bestillingen-fra-byggeøkta), #2256).
 - **`/simplify`.** Før `/code-review` ser byggeøkta om et av kriteriene i
-  [orkestreringsskillen, «`/simplify`»](../orkestrering/SKILL.md#simplify) gjelder for
+  [orkestreringsskillen, «`/simplify`»](../orkestrering/simplify.md) gjelder for
   grenen. Gjelder et, sier den fra til orkestratoren hvilket, og arbeider videre mens
   den venter. Er `/simplify` ikke bestilt, kjører den den ikke.
 - **PR-beskrivelsen er rapporten til orkestratoren:** hva som er endret,

@@ -19,7 +19,7 @@ Regelsettet står i `kjerne/regler/`; endres det, økes `REGELVERSJON` der. Endr
 Vakten sammenlikner med `main` slik den er når jobben kjører, så en annen kjerne-PR som
 merges først, kan kreve et nytt tall. Orkestratoren oppdaterer da PR-en med
 `.github/scripts/oppdater_kjerne_pr.py`, som fletter, øker og skriver de genererte
-filene i én push ([orkestreringsskillen](../skills/orkestrering/SKILL.md#4-merge)). Løs
+filene i én push ([orkestreringsskillen](../skills/orkestrering/merge.md#4-merge)). Løs
 ikke en konflikt i `REGELVERSJON` eller `PROJEKSJONSVERSJON` ved å ta grenens tall: det
 nye tallet må være høyere enn det `main` har.
 
