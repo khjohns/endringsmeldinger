@@ -139,6 +139,11 @@ etter [gemini-skillen, «Kontrollen»](../gemini/SKILL.md#kontrollen). Verktøy�
 grenen og åpner PR-en som utkast. Økta som bestilte byggingen, får lenken til utkastet
 og beskjed om hva som gjenstår.
 
+**Agenten `verktoy-svar`** (Haiku) gjør punkt 1 og 2 for et review og en sparring, og svarer med
+lenken og funnene på én linje hver. Da står svaret ikke to ganger i økta som poster det, først
+når det leses og så i kallet som poster det. Økta gir agenten stien til svarfila, arten,
+nummeret, verktøyet med modellen og commiten.
+
 **Review** postes som kommentar i PR-en, og byggeøkta får en melding om det:
 
 1. **Se etter tokener før svaret postes.** PR-en er like offentlig som repoet.
