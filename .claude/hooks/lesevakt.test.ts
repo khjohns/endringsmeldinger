@@ -13,10 +13,13 @@ const lagretSvar = {
 };
 
 describe('lesevakt', () => {
-  it('avviser et lagret verktøysvar uten limit i hovedtråden og viser til grep og subagent', () => {
+  it('avviser et lagret verktøysvar uten begrenset limit i hovedtråden og viser til grep og subagent', () => {
     for (const tool_input of [
       lagretSvar.tool_input,
       { ...lagretSvar.tool_input, offset: 40 },
+      { ...lagretSvar.tool_input, limit: 0 },
+      { ...lagretSvar.tool_input, limit: null },
+      { ...lagretSvar.tool_input, limit: 40, allow_large: true },
       { file_path: 'C:\\Users\\x\\.claude\\projects\\p\\tool-results\\b1.txt' },
     ]) {
       const svar = kjor({ ...lagretSvar, tool_input });
@@ -45,6 +48,10 @@ describe('lesevakt', () => {
         .status
     ).toBe(0);
     expect(kjor({ tool_name: 'Grep', tool_input: lagretSvar.tool_input }).status).toBe(0);
+  });
+
+  it('slipper en Read uten tool_input gjennom', () => {
+    expect(kjor({ tool_name: 'Read', tool_input: null }).status).toBe(0);
   });
 
   it('avviser et kall den ikke kan lese', () => {

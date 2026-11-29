@@ -1,17 +1,17 @@
 #!/usr/bin/env node
-// PreToolUse-hook: hovedtråden leser ikke et lagret verktøysvar helt. Svaret leses på nytt i hvert
-// kall etterpå. Det leses med grep, et utsnitt eller av en subagent (arbeidsøkt-skillen, «Små
-// verktøysvar», #2551). Et kall fra en agent har agent_type og slipper gjennom.
+// PreToolUse-hook: avviser Read av et lagret verktøysvar uten en begrenset limit i hovedtråden
+// (arbeidsøkt-skillen, «Små verktøysvar», #2551). Et kall fra en agent har agent_type.
 import { readFileSync } from 'node:fs';
 
 const LAGRET_VERKTOYSVAR = /[\\/]tool-results[\\/]/;
 
 /** Grunnen til at kallet avvises, eller null. */
-export function vurder({ tool_name: verktoy, tool_input: inn = {}, agent_type }) {
+export function vurder({ tool_name: verktoy, tool_input, agent_type }) {
   if (agent_type || verktoy !== 'Read') return null;
-  if (LAGRET_VERKTOYSVAR.test(String(inn.file_path ?? '')) && inn.limit === undefined)
-    return 'Et lagret verktøysvar leses ikke helt';
-  return null;
+  const inn = tool_input ?? {};
+  if (!LAGRET_VERKTOYSVAR.test(String(inn.file_path ?? ''))) return null;
+  const begrenset = Number.isInteger(inn.limit) && inn.limit > 0 && inn.allow_large !== true;
+  return begrenset ? null : 'Et lagret verktøysvar leses ikke helt';
 }
 
 try {
