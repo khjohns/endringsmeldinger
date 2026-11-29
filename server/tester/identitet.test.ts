@@ -214,6 +214,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
         'koe.kontraktsfrist.prosjekt_id',
         'koe.kontraktsparter.prosjekt_id',
         'koe.kontraktssum.prosjekt_id',
+        'koe.kopimottaker.prosjekt_id',
         'koe.kvittering.prosjekt_id',
         'koe.leveringskvittering.prosjekt_id',
         'koe.leveringsoppdrag.prosjekt_id',
