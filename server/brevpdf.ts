@@ -41,6 +41,8 @@ const A4 = [595.28, 841.89] as const;
 const MARG = 56;
 const DELT = 'Delt';
 const HODEFELT = 'Hodefelt';
+/** Ledetekstene og opplysningene under hovedlinjen i hodet. */
+const DEMPET = rgb(0.4, 0.4, 0.4);
 /** Brevteksten har et tegn PDF-en ikke kan sette tro: emoji, eller et usynlig tegn som U+200B. */
 export class TegnUtenforSkriften extends Error {}
 
@@ -531,12 +533,46 @@ export async function skrivBrevPdf(
   return settBrevPdf(innhold, tittel, tidspunkt, BREVSKRIFT[avsender], MED_LOGO[avsender], hode);
 }
 
+/** En linje i hodet. Dempet er en ledetekst eller en opplysning under hovedlinjen. */
+export interface Hodelinje {
+  tekst: string;
+  dempet?: boolean;
+}
+
+export interface Referansefelt {
+  etikett: string;
+  verdier: string[];
+}
+
+/**
+ * Hodet i brevet, i rekkefølgen det står i (#1173, føringen 07.11): avsenderen, mottakeren,
+ * referansene i to kolonner med ledeteksten over verdiene, emnet og tittelen. Kopilisten
+ * står etter brevteksten og plassen til underskriftene.
+ */
 export interface BrevhodePdf {
-  foerReferansene: string[];
-  referanser: [venstre: string[], hoeyre: string[]][];
-  etterReferansene: string[];
+  avsender: Hodelinje[];
+  mottaker: Hodelinje[];
+  referanser: [venstre: Referansefelt | null, hoeyre: Referansefelt | null][];
+  emne: Hodelinje[];
+  tittel: string | null;
   kopi: string[];
 }
+
+const feltlinjer = (felt: Referansefelt | null): Hodelinje[] =>
+  felt ? [{ tekst: felt.etikett, dempet: true }, ...felt.verdier.map((tekst) => ({ tekst }))] : [];
+
+/**
+ * Linjene i hodet i den rekkefølgen PDF-en setter og lesingen gir dem tilbake: venstre
+ * referansefelt før høyre. Ren tekst og lesekontrollen bruker den samme rekkefølgen.
+ */
+export const hodelinjene = (hode: BrevhodePdf): string[] =>
+  [
+    ...hode.avsender,
+    ...hode.mottaker,
+    ...hode.referanser.flatMap(([v, h]) => [...feltlinjer(v), ...feltlinjer(h)]),
+    ...hode.emne,
+    ...(hode.tittel ? [{ tekst: hode.tittel }] : []),
+  ].map((l) => l.tekst);
 
 /**
  * Skriften og filene et brev fra avsenderen settes med: brevskriften, reserveskriftene og,
@@ -596,9 +632,7 @@ export async function settBrevPdf(
   const deler = (typeof innhold === 'string' ? [innhold] : innhold).map((del) =>
     typeof del === 'string' ? normaliser(del) : del.map((rad) => rad.map(normaliser))
   );
-  const hodelinjer = hode
-    ? [...hode.foerReferansene, ...hode.referanser.flat(2), ...hode.etterReferansene, ...hode.kopi]
-    : [];
+  const hodelinjer = hode ? [...hodelinjene(hode), ...hode.kopi] : [];
   const tegn = [...hodelinjer.map(normaliser), ...deler]
     .map((del) => (typeof del === 'string' ? del : del.map((rad) => rad.join(' ')).join('\n')))
     .join('\n')
@@ -613,10 +647,10 @@ export async function settBrevPdf(
         : null
     )
   );
-  const settes = (t: string) =>
+  const settes = (t: string, str = stoerrelse) =>
     loep(t, brevskrift, brukte).map((l) => {
       const skrift = innbygd[l.skrift]!;
-      return { ...l, skrift, bredde: skrift.widthOfTextAtSize(l.tekst, stoerrelse) };
+      return { ...l, skrift, bredde: skrift.widthOfTextAtSize(l.tekst, str) };
     });
   const bredder = new Map<string, number>();
   const maal = (t: string) => {
@@ -624,6 +658,8 @@ export async function settBrevPdf(
     if (b === undefined) bredder.set(t, (b = settes(t).reduce((sum, l) => sum + l.bredde, 0)));
     return b;
   };
+  const maalIStoerrelse = (str: number) => (t: string) =>
+    str === stoerrelse ? maal(t) : settes(t, str).reduce((sum, l) => sum + l.bredde, 0);
   const bredde = A4[0] - 2 * MARG;
   const linjehoeyde = stoerrelse * LINJEHOEYDE;
 
@@ -639,37 +675,50 @@ export async function settBrevPdf(
       y = A4[1] - MARG;
     }
   };
-  const tegnLoep = (t: string, x: number) => {
-    for (const l of settes(t)) {
-      side.drawText(l.tekst, { x, y, size: stoerrelse, font: l.skrift });
+  type Stil = { str: number; dempet: boolean };
+  const BROED: Stil = { str: stoerrelse, dempet: false };
+  const tegnLoep = (t: string, x: number, stil = BROED) => {
+    for (const l of settes(t, stil.str)) {
+      side.drawText(l.tekst, {
+        x,
+        y,
+        size: stil.str,
+        font: l.skrift,
+        ...(stil.dempet ? { color: DEMPET } : {}),
+      });
       x += l.bredde;
     }
   };
-  const tegnLinjer = (tekstlinjer: ReturnType<typeof linjer>, x: number) => {
+  type Linje = ReturnType<typeof linjer>[number] & { stil?: Stil };
+  const tegnLinjer = (tekstlinjer: Linje[], x: number) => {
     for (const linje of tekstlinjer) {
+      const lh = (linje.stil?.str ?? stoerrelse) * LINJEHOEYDE;
       if (linje.tekst) {
         nyLinje();
         if (linje.delt) side.pushOperators(beginMarkedContent(DELT));
-        tegnLoep(linje.tekst, x);
+        tegnLoep(linje.tekst, x, linje.stil);
         if (linje.delt) side.pushOperators(endMarkedContent());
       }
-      y -= linjehoeyde;
+      y -= lh;
     }
   };
   const tegnLinje = (tekst: string) => tegnLinjer(linjer(tekst, bredde, maal), MARG);
-  const tegnHodefelt = (felt: string[]) => {
-    for (const tekst of felt) for (const linje of normaliser(tekst).split('\n')) tegnLinje(linje);
+  const bryt = (l: Hodelinje, b: number, str = stoerrelse): Linje[] => {
+    const stil = { str, dempet: l.dempet === true };
+    return normaliser(l.tekst)
+      .split('\n')
+      .flatMap((del) => linjer(del, b, maalIStoerrelse(str)))
+      .map((linje) => ({ ...linje, stil }));
+  };
+  const tegnHodelinjer = (felt: Hodelinje[], str = stoerrelse) => {
+    for (const l of felt) tegnLinjer(bryt(l, bredde, str), MARG);
   };
   const tegnReferanserad = ([venstre, hoeyre]: BrevhodePdf['referanser'][number]) => {
     const kolonnebredde = (bredde - 2 * stoerrelse) / 2;
-    const bryt = (felt: string[]) =>
-      felt.flatMap((tekst) =>
-        normaliser(tekst)
-          .split('\n')
-          .flatMap((linje) => linjer(linje, kolonnebredde, maal))
-      );
-    const venstreLinjer = bryt(venstre);
-    const hoeyreLinjer = bryt(hoeyre);
+    const kolonne = (felt: Referansefelt | null) =>
+      feltlinjer(felt).flatMap((l) => bryt(l, kolonnebredde));
+    const venstreLinjer = kolonne(venstre);
+    const hoeyreLinjer = kolonne(hoeyre);
     const plassPaaEnSide = Math.floor((A4[1] - 2 * MARG) / linjehoeyde) + 1;
     nyLinje(Math.min(Math.max(venstreLinjer.length, hoeyreLinjer.length), plassPaaEnSide));
     const topp = y;
@@ -708,12 +757,20 @@ export async function settBrevPdf(
     }
   };
   if (hode) {
-    tegnHodefelt(hode.foerReferansene);
+    tegnHodelinjer(hode.avsender);
     tegnLinje('');
-    for (const rad of hode.referanser) tegnReferanserad(rad);
-    if (hode.etterReferansene.length) {
-      tegnLinje('');
-      tegnHodefelt(hode.etterReferansene);
+    tegnHodelinjer(hode.mottaker);
+    tegnLinje('');
+    for (const [i, rad] of hode.referanser.entries()) {
+      if (i > 0) y -= linjehoeyde / 2;
+      tegnReferanserad(rad);
+    }
+    tegnLinje('');
+    tegnHodelinjer(hode.emne);
+    if (hode.tittel) {
+      const str = Math.round(stoerrelse * 1.45);
+      if (hode.emne.length) y -= linjehoeyde / 2 + (str - stoerrelse);
+      tegnHodelinjer([{ tekst: hode.tittel }], str);
     }
   }
   for (const [i, del] of deler.entries()) {
@@ -728,7 +785,7 @@ export async function settBrevPdf(
     // Plass til underskriftene foran kopilisten (#818).
     nyLinje(5);
     y -= 3 * linjehoeyde;
-    tegnHodefelt(hode.kopi);
+    tegnHodelinjer(hode.kopi.map((tekst, i) => ({ tekst, dempet: i === 0 })));
   }
   await pdf.flush();
   skrifter(brevskrift).forEach((s, i) => {

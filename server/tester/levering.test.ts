@@ -325,7 +325,9 @@ describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => 
     expect(navn).toBe(`${merking}-${brev.event_id}.pdf`);
     const { brevtekst } = oppdrag.innhold.brev as { brevtekst: Avsnitt[] };
     expect(gjengirTro(lesBrevPdf(dokument.innhold), brevtekst)).toBe(true);
-    expect(lesBrevPdf(dokument.innhold)).toContain(`Vår ref.: ${merking}\n`);
+    expect(lesBrevPdf(dokument.innhold)).toMatch(
+      new RegExp(`\\nVår ref\\.[^\\n]*:\\n${merking}\\n`)
+    );
     expect(await brevdokumentene(sakId)).toEqual([
       { pdf_sha256: pdfsum(dokument.innhold), pdf: dokument.innhold },
     ]);

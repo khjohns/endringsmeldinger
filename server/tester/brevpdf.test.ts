@@ -80,25 +80,37 @@ describe('det frosne brevhodet (#1173)', () => {
   const normaliser = (tekst: string) => tekst.replace(/\s+/g, ' ').trim();
 
   it.each([
-    ['BH', 'Byggherren', 'K201-KOE-005-02\nVår ref.: K201-KOE-005-03\nWebsak: 26/0042'],
-    ['TE', 'Totalentreprenøren', 'K201-KOE-005-02\nWebsak: 26/0042\nVår ref.: K201-KOE-005-03'],
-  ] as const)('gjengir hodet for %s med Websak under riktig referanse', async (part, fra, ref) => {
-    // LV-U88, LV-U2 og #1173, kommentarene 6349599039 og 6706928580.
-    const o = oppdragMedHode(part);
-    const pdf = (await brevdokument(o, 'n')).innhold;
-    const lest = lesBrevPdf(pdf);
-    expect(lest).toContain(
-      `Fra: ${fra}, Foss Anlegg, Frida Foss\nSak: KOE-5\nDeres ref.: K201-KOE-005-01\n${ref}\nDato: 1. oktober 2026`
-    );
-    expect(lest).toMatch(/^Rita Røed\nProsjektleder\nRøed Utbygging\n/);
-    expect(normaliser(lest)).toContain(
-      `Prosjekt: ${FROSSET_HODE.prosjektnavn} Kontrakt: ${FROSSET_HODE.kontraktsnavn}`
-    );
-    expect(lest).toMatch(
-      /Svar på kravet i sak KOE-5\nFørste avsnitt i brevet\.\nKopi:\nKim Moen, Kontraktsoppfølging\nSiv Lund, Prosjektarkivet$/
-    );
-    expect(normaliser(lest)).toBe(normaliser(gjengiOppdrag(o)!));
-  });
+    [
+      'BH',
+      'Byggherren\nFrida Foss\nRøed Utbygging\nv/ Rita Røed, Prosjektleder\nTotalentreprenøren',
+      'Deres ref.:\nK201-KOE-005-01\nK201-KOE-005-02\nVår ref. (saksnr.):\nK201-KOE-005-03\n26/0042',
+    ],
+    [
+      'TE',
+      'Totalentreprenøren\nFrida Foss\nRøed Utbygging\nv/ Rita Røed, Prosjektleder\nByggherren',
+      'Deres ref. (saksnr.):\nK201-KOE-005-01\nK201-KOE-005-02\n26/0042\nVår ref.:\nK201-KOE-005-03',
+    ],
+  ] as const)(
+    'gjengir hodet for %s med Websak under riktig referanse',
+    async (part, parter, ref) => {
+      // LV-U88, LV-U2 og #1173, kommentarene 6349599039 og 6706928580.
+      const o = oppdragMedHode(part);
+      const pdf = (await brevdokument(o, 'n')).innhold;
+      const lest = lesBrevPdf(pdf);
+      expect(
+        lest.startsWith(
+          `Foss Anlegg\n${parter}\nSak:\nKOE-5\n${ref}\nDato:\n1. oktober 2026\nProsjekt: `
+        )
+      ).toBe(true);
+      expect(normaliser(lest)).toContain(
+        `Prosjekt: ${FROSSET_HODE.prosjektnavn} Kontrakt: ${FROSSET_HODE.kontraktsnavn}`
+      );
+      expect(lest).toMatch(
+        /Svar på kravet i sak KOE-5\nFørste avsnitt i brevet\.\nKopi:\nKim Moen, Kontraktsoppfølging\nSiv Lund, Prosjektarkivet$/
+      );
+      expect(normaliser(lest)).toBe(normaliser(gjengiOppdrag(o)!));
+    }
+  );
 
   it.each([
     [false, false],
@@ -122,16 +134,17 @@ describe('det frosne brevhodet (#1173)', () => {
       const posisjon = (forstavelse: string) =>
         posisjoner[linjer.findIndex((linje) => linje.startsWith(forstavelse))];
       const [sakX, sakY] = posisjon('Sak:');
-      const [vaarX, vaarY] = posisjon('Vår ref.:');
+      const [vaarX, vaarY] = posisjon('Vår ref.');
       const [datoX, datoY] = posisjon('Dato:');
       expect(sakX).toBe(vaarX);
       expect(sakY).toBeGreaterThan(vaarY);
       expect(datoX).toBeGreaterThan(vaarX);
       expect(datoY).toBe(vaarY);
-      if (medRef) expect(posisjon('Deres ref.:')).toEqual([datoX, sakY]);
-      else expect(posisjon('Deres ref.:')).toBeUndefined();
+      // Websak står under Deres ref. hos totalentreprenøren, også uten koder (6349599039).
+      if (medRef || medWebsak) expect(posisjon('Deres ref.')).toEqual([datoX, sakY]);
+      else expect(posisjon('Deres ref.')).toBeUndefined();
       if (medWebsak) {
-        const [websakX, websakY] = posisjon('Websak:');
+        const [websakX, websakY] = posisjon('26/0042');
         expect(websakX).toBe(datoX);
         expect(websakY).toBeLessThan(sakY);
         expect(websakY).toBeGreaterThan(datoY);
@@ -151,14 +164,10 @@ describe('det frosne brevhodet (#1173)', () => {
         .mockImplementationOnce((innhold, tittel, tidspunkt, avsender, hode) =>
           skriv(innhold, tittel, tidspunkt, avsender, {
             ...hode!,
-            foerReferansene:
+            avsender:
               avvik === 'utelatt'
-                ? hode!.foerReferansene.slice(1)
-                : [
-                    hode!.foerReferansene[1],
-                    hode!.foerReferansene[0],
-                    ...hode!.foerReferansene.slice(2),
-                  ],
+                ? hode!.avsender.slice(1)
+                : [hode!.avsender[1], hode!.avsender[0], ...hode!.avsender.slice(2)],
           })
         );
       try {

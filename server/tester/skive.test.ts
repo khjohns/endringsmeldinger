@@ -233,7 +233,7 @@ describe.skipIf(!TESTBASE_URL)(
         const [brev] = oppdrag;
         const pdf = await brevdokument(brev.innhold, brev.dokumentnoekkel);
         const tekst = lesBrevPdf(pdf.innhold);
-        expect(tekst).toMatch(/^Per Vik\nProsjektleder\nByggherre AS\n/);
+        expect(tekst).toContain('\nByggherre AS\nv/ Per Vik, Prosjektleder\nByggherren\n');
         expect(tekst).toMatch(/\nKopi:\nAda Li, Kontroll AS$/);
       } finally {
         await o.datalag.base.pool.request().input('prosjekt', o.prosjekt.id).batch(`
@@ -429,9 +429,9 @@ describe.skipIf(!TESTBASE_URL)(
       expect(gjengirTro(g, tekst(innhold[0]))).toBe(true);
       expect(gjengirTro(v, tekst(innhold[1]))).toBe(true);
       // Vår ref. er merkingen med brevets nummer i saken (LV-U27, LV-U44, LV-U48).
-      const loepenummer = /^Vår ref\.: K201-KOE-(\d{3})-01\n/m.exec(g)?.[1];
+      const loepenummer = /^Vår ref\.[^\n]*:\nK201-KOE-(\d{3})-01\n/m.exec(g)?.[1];
       expect(loepenummer).toBeDefined();
-      expect(v).toMatch(new RegExp(`^Vår ref\\.: K201-KOE-${loepenummer}-02\\n`, 'm'));
+      expect(v).toMatch(new RegExp(`^Vår ref\\.[^\\n]*:\\nK201-KOE-${loepenummer}-02\\n`, 'm'));
       // #1173 og LV-U88: den frosne tittelen står etter referansene og før brevteksten.
       const tittel = (innhold[0].brev.dokument as { brevtittel: string }).brevtittel;
       expect(g).toContain(`\n${tittel}\n\n${tekst(innhold[0])[0].laast}`);

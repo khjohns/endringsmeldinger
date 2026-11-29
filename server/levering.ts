@@ -42,6 +42,8 @@ import { FORMAT_MED_BREVHODE } from '../kjerne/format/format.ts';
 import { sakensKode } from '../kjerne/frosset/tekst.ts';
 import {
   type BrevhodePdf,
+  hodelinjene,
+  type Referansefelt,
   brevprofil,
   type Brevprofil,
   lesBrevPdf,
@@ -174,27 +176,41 @@ function gjengiBrevhodet(brev: Oppdragsbrev): BrevhodePdf | string {
   const merketSak = /-(KOE|EO)-0*([1-9]\d*)-\d+$/.exec(brev.merking);
   const sakskode = sak ? sakensKode(sak) : merketSak && `${merketSak[1]}-${merketSak[2]}`;
   if (!sakskode) throw new UgjengivbartBrev('Oppdraget har ingen sakskode i brevhodet');
-  const websak = hode.websak_saksnummer ? [`Websak: ${hode.websak_saksnummer}`] : [];
-  const motpartensRef = deresRef.map((kode, i) => (i === 0 ? `Deres ref.: ${kode}` : kode));
-  if (!byggherren && websak.length > 0) {
-    if (motpartensRef.length === 0) motpartensRef.push('');
-    motpartensRef.push(...websak);
-  }
-  const mottaker = [hode.mottaker.navn, hode.mottaker.stilling, hode.mottaker.organisasjon].filter(
-    (felt) => felt !== null
-  );
+  const websak = hode.websak_saksnummer ? [hode.websak_saksnummer] : [];
+  const tilParten = byggherren ? 'Totalentreprenøren' : 'Byggherren';
+  const { navn, stilling, organisasjon } = hode.mottaker;
+  const ved = [navn, stilling].filter((felt) => felt !== null).join(', ');
+  const vaar: Referansefelt = {
+    etikett: byggherren && websak.length ? 'Vår ref. (saksnr.):' : 'Vår ref.:',
+    verdier: [brev.merking, ...(byggherren ? websak : [])],
+  };
+  const deresVerdier = [...deresRef, ...(byggherren ? [] : websak)];
+  const deres: Referansefelt | null = deresVerdier.length
+    ? {
+        etikett: !byggherren && websak.length ? 'Deres ref. (saksnr.):' : 'Deres ref.:',
+        verdier: deresVerdier,
+      }
+    : null;
   return {
-    foerReferansene: [
-      ...mottaker,
-      ...(hode.prosjektnavn ? [`Prosjekt: ${hode.prosjektnavn}`] : []),
-      ...(hode.kontraktsnavn ? [`Kontrakt: ${hode.kontraktsnavn}`] : []),
-      `Fra: ${[fra, hode.avsender.organisasjon, hode.avsender.navn].filter(Boolean).join(', ')}`,
+    avsender: [
+      { tekst: hode.avsender.organisasjon ?? fra },
+      ...(hode.avsender.organisasjon ? [{ tekst: fra, dempet: true }] : []),
+      ...(hode.avsender.navn ? [{ tekst: hode.avsender.navn, dempet: true }] : []),
+    ],
+    mottaker: [
+      ...(organisasjon ? [{ tekst: organisasjon }] : []),
+      ...(ved ? [{ tekst: `v/ ${ved}` }] : []),
+      { tekst: tilParten, dempet: true },
     ],
     referanser: [
-      [[`Sak: ${sakskode}`], motpartensRef],
-      [[vaarRef, ...(byggherren ? websak : [])], [dato]],
+      [{ etikett: 'Sak:', verdier: [sakskode] }, deres],
+      [vaar, { etikett: 'Dato:', verdier: [norskDato(brev.tidsstempel)] }],
     ],
-    etterReferansene: tittel ? [tittel] : [],
+    emne: [
+      ...(hode.prosjektnavn ? [{ tekst: `Prosjekt: ${hode.prosjektnavn}`, dempet: true }] : []),
+      ...(hode.kontraktsnavn ? [{ tekst: `Kontrakt: ${hode.kontraktsnavn}`, dempet: true }] : []),
+    ],
+    tittel: tittel ?? null,
     kopi: hode.kopi.length
       ? ['Kopi:', ...hode.kopi.map(({ navn, organisasjon }) => `${navn}, ${organisasjon}`)]
       : [],
@@ -202,12 +218,7 @@ function gjengiBrevhodet(brev: Oppdragsbrev): BrevhodePdf | string {
 }
 
 function hodelinjer(hode: BrevhodePdf | string): string[] {
-  if (typeof hode === 'string') return hode.split('\n');
-  return [
-    ...hode.foerReferansene,
-    ...hode.referanser.flat(2).filter(Boolean),
-    ...hode.etterReferansene,
-  ];
+  return typeof hode === 'string' ? hode.split('\n') : hodelinjene(hode);
 }
 
 const kopilinjer = (hode: BrevhodePdf | string) => (typeof hode === 'string' ? [] : hode.kopi);
