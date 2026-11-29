@@ -132,6 +132,11 @@ erDiagram
     koe_kontraktssum {
         nvarchar_100 prosjekt_id PK, FK
     }
+    koe_kopimottaker {
+        nvarchar_100 prosjekt_id PK, FK
+        nvarchar_2 side PK
+        int plass PK
+    }
     koe_kvittering {
         nvarchar_100 prosjekt_id PK, FK
         uniqueidentifier aktor_id PK "uten fremmednøkkel"
@@ -314,6 +319,7 @@ erDiagram
     koe_projects ||--o{ koe_kontraktsfrist : "prosjekt_id"
     koe_projects ||--o| koe_kontraktssum : "prosjekt_id"
     koe_projects ||--o| koe_kontraktsparter : "prosjekt_id"
+    koe_kontraktsparter ||--o{ koe_kopimottaker : "prosjekt_id"
     koe_sak_metadata ||--o{ koe_godkjenningspakke : "(sak_id, prosjekt_id)"
     koe_godkjenningspakke |o--o{ koe_godkjenningspakke : "forrige_pakke_id"
     koe_app_users ||--o{ koe_godkjenningspakke : "aktor_id"
@@ -405,6 +411,7 @@ erDiagram
 | `koe.kontraktsfrist.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Prosjektet fristen gjelder i. ID-en, kontraktens nummer og navnet er hver unike i prosjektet (GFK-U18, #721). | — | L 13.11: migrasjonen. K 13.11: `server/tester/kontraktsfrister.test.ts`. |
 | `koe.kontraktssum.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Prosjektet kontraktssummen gjelder i. Uten rad kan satsen av kontraktssummen ikke regnes (GFK-U3). | — | L 13.11: migrasjonen. K 13.11: `server/tester/kontraktsfrister.test.ts`. |
 | `koe.kontraktsparter.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Prosjektet navnene gjelder i. Uten rad har prosjektet ingen navn på partene (#1398). | — | L 30.10: migrasjonen. K 30.10: `server/tester/prosjekter.test.ts`. |
+| `koe.kopimottaker.prosjekt_id` | `koe.kontraktsparter.prosjekt_id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Kontrakten kopilisten gjelder i (LV-U88). | — | Migrasjonen `20261129100000_brevhode.sql`. |
 | `koe.godkjenningspakke.(sak_id, prosjekt_id)` | `koe.sak_metadata.(sak_id, prosjekt_id)` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Saken svaret i pakken gjelder, i samme prosjekt. | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
 | `koe.godkjenningspakke.forrige_pakke_id` | `koe.godkjenningspakke.pakke_id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Pakken som ble returnert eller trukket, og som denne erstatter. | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
 | `koe.godkjenningspakke.aktor_id` | `koe.app_users.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Saksbehandleren som utarbeidet svaret. | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
@@ -606,6 +613,7 @@ flowchart LR
 | `koe.kontraktsfrist` | — | — | — |
 | `koe.kontraktssum` | — | — | — |
 | `koe.kontraktsparter` | — | — | — |
+| `koe.kopimottaker` | — | — | — |
 | `koe.godkjenningspakke` | — | — | — |
 | `koe.godkjenningssteg` | — | — | — |
 | `koe.godkjenningshandling` | — | — | — |

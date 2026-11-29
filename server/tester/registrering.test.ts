@@ -726,6 +726,14 @@ describe.skipIf(!TESTBASE_URL)('registreringen mot SQL Server', () => {
       'Byggherre: (ikke satt)',
       'Totalentreprenør: (ikke satt)',
       'Kontraktsforkortelse: (ikke satt)',
+      'Kontraktsnavn: (ikke satt)',
+      'Saksnummer i Websak: (ikke satt)',
+      'Byggherrens representant: (ikke satt)',
+      'Byggherrens representants stilling: (ikke satt)',
+      'Totalentreprenørens representant: (ikke satt)',
+      'Totalentreprenørens representants stilling: (ikke satt)',
+      'Byggherrens kopiliste: []',
+      'Totalentreprenørens kopiliste: []',
     ]);
     await skript(
       'kontraktsparter',
@@ -753,7 +761,97 @@ describe.skipIf(!TESTBASE_URL)('registreringen mot SQL Server', () => {
       'Byggherre: Ny byggherre',
       'Totalentreprenør: Ny TE',
       'Kontraktsforkortelse: K202',
+      'Kontraktsnavn: (ikke satt)',
+      'Saksnummer i Websak: (ikke satt)',
+      'Byggherrens representant: (ikke satt)',
+      'Byggherrens representants stilling: (ikke satt)',
+      'Totalentreprenørens representant: (ikke satt)',
+      'Totalentreprenørens representants stilling: (ikke satt)',
+      'Byggherrens kopiliste: []',
+      'Totalentreprenørens kopiliste: []',
     ]);
+  });
+
+  it('drift fører og retter brevhodet og den ordnede kopilisten for hver side (LV-U88)', async () => {
+    const { prosjekt } = await nyttProsjekt([]);
+    const parter = [
+      'kontraktsparter',
+      prosjekt,
+      '--byggherre',
+      'B',
+      '--totalentreprenoer',
+      'T',
+      '--kontraktsforkortelse',
+      'K201',
+    ];
+    const bhKopi =
+      '[{"navn":"Éva Vik","organisasjon":"Drift"},{"navn":"Ada Li","organisasjon":"Tilsyn"}]';
+    const teKopi = '[{"navn":"Ola Mo","organisasjon":"Bygg"}]';
+    await skript(
+      ...parter,
+      '--kontraktsnavn',
+      'Ombygging',
+      '--websak-saksnummer',
+      '26/0042',
+      '--bh-representant',
+      'Per Vik',
+      '--bh-representant-stilling',
+      'Prosjektleder',
+      '--te-representant',
+      'Mia Berg',
+      '--te-representant-stilling',
+      'Anleggsleder',
+      '--bh-kopiliste',
+      bhKopi,
+      '--te-kopiliste',
+      teKopi
+    );
+    linjer.length = 0;
+    await skript('kontraktsparter', prosjekt);
+    expect(linjer.slice(3)).toEqual([
+      'Kontraktsnavn: Ombygging',
+      'Saksnummer i Websak: 26/0042',
+      'Byggherrens representant: Per Vik',
+      'Byggherrens representants stilling: Prosjektleder',
+      'Totalentreprenørens representant: Mia Berg',
+      'Totalentreprenørens representants stilling: Anleggsleder',
+      `Byggherrens kopiliste: ${bhKopi}`,
+      `Totalentreprenørens kopiliste: ${teKopi}`,
+    ]);
+    await expect(
+      skript(
+        ...parter,
+        '--bh-representant',
+        'Ulagret',
+        '--te-kopiliste',
+        '[{"navn":42,"organisasjon":"Bygg"}]'
+      )
+    ).rejects.toThrow(/kopimottaker/);
+    expect(await lesKontraktsparter(drift.pool, prosjekt)).toMatchObject({
+      byggherre_representant_navn: 'Per Vik',
+      bh_kopiliste: bhKopi,
+      te_kopiliste: teKopi,
+    });
+
+    await skript(
+      ...parter,
+      '--bh-representant',
+      'Ola Li',
+      '--te-kopiliste',
+      '[]',
+      '--websak-saksnummer='
+    );
+    expect(await lesKontraktsparter(drift.pool, prosjekt)).toMatchObject({
+      kontraktsnavn: 'Ombygging',
+      websak_saksnummer: null,
+      byggherre_representant_navn: 'Ola Li',
+      byggherre_representant_stilling: 'Prosjektleder',
+      totalentreprenor_representant_navn: 'Mia Berg',
+      bh_kopiliste: bhKopi,
+    });
+    linjer.length = 0;
+    await skript('kontraktsparter', prosjekt);
+    expect(linjer).toContain('Totalentreprenørens kopiliste: []');
   });
 
   it('kontraktsparter avviser ett navn alene, et tomt navn, et prosjekt som ikke er registrert og en prosjekt-ID med mellomrom til slutt (#1398)', async () => {

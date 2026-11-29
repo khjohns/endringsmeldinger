@@ -44,10 +44,11 @@ import {
   type Utdypning,
 } from '../frosset/brevdeler.ts';
 import { brevmerking, lagBrevetsTitler } from '../frosset/brevtittel.ts';
-import { FORMAT_MED_BREVOPPBYGNING } from '../format/format.ts';
+import { FORMAT_MED_BREVHODE, FORMAT_MED_BREVOPPBYGNING } from '../format/format.ts';
 import { detSomRettes } from './rettingen.ts';
 import { medRettingeneTil } from '../utledning/rettingen.ts';
 import {
+  brevhodeI,
   brevtekstI,
   datoForDokumentet,
   erRegistrert,
@@ -78,6 +79,7 @@ import {
   type Avsnitt,
   type Avvisning,
   type Beslutningsgrunnlag,
+  type Brevhode,
   type Journalrad,
   type Krav,
   type Domenehendelse,
@@ -112,6 +114,8 @@ export interface Kontekst {
    * viser til et tidligere brev med merkingen, og merkingen begynner med den (LV-U44).
    */
   kontraktsforkortelse: string | null;
+  /** Opplysningene til brevhodet for avsenderens side (LV-U88). */
+  brevhode?: Brevhode;
   /**
    * Fristtabellen for prosjektet (GFK-U18, GFK-U23), lest i skrivetransaksjonen. Et fristkrav
    * viser til en frist i den, og kravet lagrer nummeret og navnet derfra (KA-U79). Tom når
@@ -642,8 +646,10 @@ export function forhaandsvistBrev(rad: Journalrad): ForhaandsvistBrev | null {
   const brevtekst = laastTekst(rad);
   if (brevtekst === null) return null;
   const { brevtittel, merking, deres_ref: deresRef } = rad.data;
+  const brevhode = brevhodeI(rad);
   return {
     brevtittel: typeof brevtittel === 'string' ? brevtittel : null,
+    ...(brevhode === null ? {} : { brevhode }),
     merking: typeof merking === 'string' ? merking : null,
     deres_ref: Array.isArray(deresRef) ? deresRef : [],
     brevtekst,
@@ -877,6 +883,7 @@ function skriv(
       });
       if (titler.brevtittel) data.brevtittel = titler.brevtittel;
     }
+    if (kjerne.format >= FORMAT_MED_BREVHODE) data.brevhode = frysBrevhode(kontekst.brevhode);
     // LV-U44: nummeret etter det høyeste i saken.
     const brevnummer = nesteBrevnummer(lest);
     data.brevnummer = brevnummer;
@@ -927,6 +934,18 @@ function nesteBrevnummer(lest: ReturnType<typeof lesJournal>): number {
 const likeTekstlister = (vist: string[] | undefined, laget: string[]): boolean =>
   vist !== undefined && vist.length === laget.length && laget.every((t, i) => t === vist[i]);
 
+/** LV-U88: journalraden eier en kopi av opplysningene fra konteksten. */
+function frysBrevhode(hode: Brevhode | undefined): Brevhode {
+  return {
+    prosjektnavn: hode?.prosjektnavn ?? null,
+    kontraktsnavn: hode?.kontraktsnavn ?? null,
+    websak_saksnummer: hode?.websak_saksnummer ?? null,
+    avsender: hode ? { ...hode.avsender } : { navn: null, organisasjon: null },
+    mottaker: hode ? { ...hode.mottaker } : { navn: null, stilling: null, organisasjon: null },
+    kopi: hode?.kopi.map((mottaker) => ({ ...mottaker })) ?? [],
+  };
+}
+
 /** MM-U58: sammenlikner det avsenderen har sett med det kjernen fryser. */
 function tekstavvik(
   vist: Partial<ForhaandsvistBrev>,
@@ -952,7 +971,31 @@ function tekstavvik(
   if (vist.brevtittel !== laget.brevtittel) return avvik('Brevets tittel');
   if (vist.merking !== laget.merking) return avvik('Vår ref. (merkingen)');
   if (!likeTekstlister(vist.deres_ref, laget.deres_ref)) return avvik('Deres ref.');
+  const hode = avvikIBrevhodet(vist.brevhode, laget.brevhode);
+  if (hode) return avvik(hode);
   if (!likeTekstlister(vist.brevtekst, laget.brevtekst)) return avvik('Brevteksten');
+  return null;
+}
+
+/** Feltet som avviker i brevhodet, med betegnelsen avsenderen får se (MM-U58). */
+function avvikIBrevhodet(vist: Brevhode | undefined, laget: Brevhode | undefined): string | null {
+  if (!vist || !laget) return vist === laget ? null : 'Brevhodet';
+  if (vist.prosjektnavn !== laget.prosjektnavn) return 'Prosjektnavnet';
+  if (vist.kontraktsnavn !== laget.kontraktsnavn) return 'Kontraktsnavnet';
+  if (vist.websak_saksnummer !== laget.websak_saksnummer) return 'Saksnummeret i Websak';
+  if (vist.avsender.navn !== laget.avsender.navn) return 'Avsenderens navn';
+  if (vist.avsender.organisasjon !== laget.avsender.organisasjon) return 'Avsenderens organisasjon';
+  if (vist.mottaker.navn !== laget.mottaker.navn) return 'Mottakerens navn';
+  if (vist.mottaker.stilling !== laget.mottaker.stilling) return 'Mottakerens stilling';
+  if (vist.mottaker.organisasjon !== laget.mottaker.organisasjon) return 'Mottakerens organisasjon';
+  if (
+    vist.kopi.length !== laget.kopi.length ||
+    vist.kopi.some(
+      (mottaker, i) =>
+        mottaker.navn !== laget.kopi[i].navn || mottaker.organisasjon !== laget.kopi[i].organisasjon
+    )
+  )
+    return 'Kopilisten';
   return null;
 }
 

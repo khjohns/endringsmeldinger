@@ -26,8 +26,7 @@ import {
   type KjorendeServer,
   type Oppsett,
   type Testbruker,
-  sakskodeFor,
-  KONTRAKTSFORKORTELSE,
+  brevgrunnlagFor,
 } from './testbase.ts';
 import { iTransaksjon } from './sqlserver_migrert.ts';
 
@@ -110,6 +109,7 @@ describe.skipIf(!TESTBASE_URL)('lesingen av vedleggene i skrivingen', () => {
   /** Saken med TEs påberopelse, så et varsel kan registreres (versjon 2). */
   async function sakMedPaaberopelse(): Promise<string> {
     const sakId = await opprettKjernesak(o);
+    const { kode, loepenummer, brevhode, kontraktsforkortelse } = await brevgrunnlagFor(o, sakId);
     const vist = forhaandsvis(
       PAABEROPELSE,
       {
@@ -117,8 +117,9 @@ describe.skipIf(!TESTBASE_URL)('lesingen av vedleggene i skrivingen', () => {
         aktoerId: o.te.id,
         part: 'TE',
         teamId: null,
-        sakskode: await sakskodeFor(o, sakId),
-        kontraktsforkortelse: KONTRAKTSFORKORTELSE,
+        sakskode: { kode, loepenummer },
+        kontraktsforkortelse,
+        brevhode,
         kontraktsfrister: [],
         tidspunkt: () => new Date(),
         nyId: randomUUID,

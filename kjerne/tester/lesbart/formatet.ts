@@ -29,7 +29,7 @@ export const FORMATET: Lesbar[] = [
   [
     'format/format.ts',
     'rad',
-    'FORMAT_MED_BREVOPPBYGNING',
+    'FORMAT_MED_BREVOPPBYGNING FORMAT_MED_BREVHODE',
     ['format/leser.ts', 'kommandoer/skriving.ts:skriv'],
   ],
   // Arbeidsvalget i #479: metodene byggherren kan oppgi etter § 34.2.2.

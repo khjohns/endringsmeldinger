@@ -288,6 +288,7 @@
       const { opprettelse, paaberopelse } = kommandoene(utkast, KJERNE);
       const kontrollertBrev = kontroll && {
         avsnitt: $state.snapshot(kontroll.avsnitt),
+        brevhode: $state.snapshot(kontroll.brevhode),
         merking: kontroll.merking,
         deresRef: $state.snapshot(kontroll.deresRef),
         tittel: kontroll.tittel,

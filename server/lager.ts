@@ -8,10 +8,11 @@
  * (#705, #712). `skrevetAvKjernen` avgjør det for både lesingen og skrivingen.
  */
 
-import type { Journalrad, Part, Sakskode } from '../kjerne/typer.ts';
+import type { Brevhode, Journalrad, Kopimottaker, Part, Sakskode } from '../kjerne/typer.ts';
 import {
   sql,
   Tilbakerulling,
+  UgyldigKontekst,
   transaksjon,
   type Foresp,
   type Kontekst,
@@ -144,6 +145,7 @@ export interface LestSak {
   oppdrag: LagretOppdrag[];
   sakskode: Sakskode | null;
   kontraktsforkortelse: string | null;
+  brevhode: Brevhode | null;
   /** Tidspunktet i basen i UTC, med `merking`; ellers `null` (U-5 i BF-46). */
   klokkaIBasen: string | null;
   /** Navnet bak hver aktør med navn; tomt uten `navn`, og når oppslaget feilet. */
@@ -180,13 +182,13 @@ export async function lesSaken(
     if (!skrevetAvKjernen(journal))
       throw new SakFinnesIkke(`Saken ${sakId} finnes ikke i prosjektet.`);
     const oppdrag = await lesOppdrag(foresp, sakId, journal.at(-1)!.versjon);
-    const kontraktsforkortelse =
-      sakskode && kontekst.side ? await lesKontraktsforkortelse(foresp, kontekst) : null;
+    const brevgrunnlag = sakskode && kontekst.side ? await lesBrevgrunnlag(foresp, kontekst) : null;
     const lest = {
       journal,
       oppdrag,
       sakskode,
-      kontraktsforkortelse,
+      kontraktsforkortelse: brevgrunnlag?.kontraktsforkortelse ?? null,
+      brevhode: brevgrunnlag?.brevhode ?? null,
       klokkaIBasen: merking ? await lesKlokkaIBasen(foresp) : null,
       navn: new Map<string, string>(),
     };
@@ -209,16 +211,58 @@ export async function lesKlokkaIBasen(foresp: Foresp): Promise<string> {
   return svar.recordset[0].naa.toISOString();
 }
 
-/** Kontraktsforkortelsen for merkingen av brevet (LV-U44), eller `null` når den mangler. */
-export async function lesKontraktsforkortelse(
-  foresp: Foresp,
-  kontekst: Kontekst
-): Promise<string | null> {
+interface Brevgrunnlagsrad {
+  kontraktsforkortelse: string | null;
+  prosjektnavn: string;
+  kontraktsnavn: string | null;
+  websak_saksnummer: string | null;
+  avsender_navn: string | null;
+  byggherre_navn: string | null;
+  byggherre_representant_navn: string | null;
+  byggherre_representant_stilling: string | null;
+  totalentreprenor_navn: string | null;
+  totalentreprenor_representant_navn: string | null;
+  totalentreprenor_representant_stilling: string | null;
+  bh_kopiliste: string | null;
+  te_kopiliste: string | null;
+}
+
+export interface Brevgrunnlag {
+  kontraktsforkortelse: string | null;
+  brevhode: Brevhode;
+}
+
+/** Opplysningene for den autoriserte aktøren og kontraktssiden (LV-U88). */
+export async function lesBrevgrunnlag(foresp: Foresp, kontekst: Kontekst): Promise<Brevgrunnlag> {
+  if (!kontekst.side) throw new UgyldigKontekst('Konteksten har ingen kontraktsside.');
   const svar = await foresp()
     .input('aktor', sql.UniqueIdentifier, kontekst.aktor)
     .input('prosjekt', sql.NVarChar(4000), kontekst.prosjekt)
-    .execute<{ kontraktsforkortelse: string }>('koe_api.kontraktsparter');
-  return svar.recordset[0]?.kontraktsforkortelse ?? null;
+    .input('med_brevhode', sql.Bit, true)
+    .execute<Brevgrunnlagsrad>('koe_api.kontraktsparter');
+  const rad = svar.recordset[0];
+  const fraBh = kontekst.side === 'BH';
+  const avsender = fraBh ? 'byggherre' : 'totalentreprenor';
+  const mottaker = fraBh ? 'totalentreprenor' : 'byggherre';
+  const kopi = fraBh ? rad?.bh_kopiliste : rad?.te_kopiliste;
+  return {
+    kontraktsforkortelse: rad?.kontraktsforkortelse ?? null,
+    brevhode: {
+      prosjektnavn: rad?.prosjektnavn ?? null,
+      kontraktsnavn: rad?.kontraktsnavn ?? null,
+      websak_saksnummer: rad?.websak_saksnummer ?? null,
+      avsender: {
+        navn: rad?.avsender_navn || null,
+        organisasjon: rad?.[`${avsender}_navn`] ?? null,
+      },
+      mottaker: {
+        navn: rad?.[`${mottaker}_representant_navn`] ?? null,
+        stilling: rad?.[`${mottaker}_representant_stilling`] ?? null,
+        organisasjon: rad?.[`${mottaker}_navn`] ?? null,
+      },
+      kopi: kopi ? (JSON.parse(kopi) as Kopimottaker[]) : [],
+    },
+  };
 }
 
 /**

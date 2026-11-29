@@ -798,6 +798,7 @@ describe('vedleggene står i teksten (A4)', () => {
     utsagn: [{ id: 'u', art: 'foresporsel', hjemmel: '33.6.2' }],
     brevtekst: null,
     brevtittel: null,
+    brevhode: null,
     brevnummer: null,
     merking: null,
     deresRef: [],

@@ -52,7 +52,8 @@ import {
   IngenLeveringsmaal,
   lesJournal,
   lesKlokkaIBasen,
-  lesKontraktsforkortelse,
+  lesBrevgrunnlag,
+  type Brevgrunnlag,
   lesLeveringsmaal,
   SakFinnesIkke,
   skrevetAvKjernen,
@@ -348,7 +349,7 @@ export async function opprettSak<A>(
 }
 
 /** Det skrivingen ser inne i transaksjonen, før raden lages. */
-export interface Skrivegrunnlag {
+export interface Skrivegrunnlag extends Brevgrunnlag {
   /** Journalen, lest etter at saken er låst. */
   journal: Journalrad[];
   /** Basens klokke for skrivingen; raden må ha nøyaktig dette tidspunktet. */
@@ -359,8 +360,6 @@ export interface Skrivegrunnlag {
   vedlegg: Vedleggsoppslag;
   /** Sakens kode og løpenummer, eller dem sakens første brev fra løsningen vil få. */
   sakskode: Sakskode;
-  /** Kontraktsforkortelsen i prosjektinnstillingene, `null` når prosjektet ikke har den. */
-  kontraktsforkortelse: string | null;
   /** Fristtabellen for prosjektet, som et fristkrav viser til (GFK-U23, KA-U79). */
   kontraktsfrister: Registrertfrist[];
 }
@@ -401,14 +400,14 @@ export async function lesNesteSakskode(
   pool: Pool,
   kontekst: Kontekst,
   sakId: string
-): Promise<Sakskode & { kontraktsforkortelse: string | null; klokkaIBasen: string }> {
+): Promise<Sakskode & Brevgrunnlag & { klokkaIBasen: string }> {
   try {
     return await transaksjon(pool, kontekst, async (foresp) => {
       if (!kontekst.side) throw new SkrivingAvvist('Konteksten har ingen kontraktsside.');
       const sakskode = await lesSakskode(foresp, sakId);
       return {
         ...sakskode,
-        kontraktsforkortelse: await lesKontraktsforkortelse(foresp, kontekst),
+        ...(await lesBrevgrunnlag(foresp, kontekst)),
         klokkaIBasen: await lesKlokkaIBasen(foresp),
       };
     });
@@ -524,7 +523,7 @@ export async function skrivHendelse<A>(
       if (versjon !== forventet) throw new Versjonskonflikt(forventet, versjon);
       // Før tidspunktet, så ventingen på låsen på vedleggene ikke eldes det (#880-1).
       const vedlegg = await lesVedlegg(foresp, kontekst, sakId, vedleggider);
-      const kontraktsforkortelse = await lesKontraktsforkortelse(foresp, kontekst);
+      const brevgrunnlag = await lesBrevgrunnlag(foresp, kontekst);
       const kontraktsfrister = await registrerteFrister(foresp);
       const tid = await foresp()
         .output('tidspunkt', sql.DateTime2(3))
@@ -536,7 +535,7 @@ export async function skrivHendelse<A>(
         maal,
         vedlegg,
         sakskode,
-        kontraktsforkortelse,
+        ...brevgrunnlag,
         kontraktsfrister,
       });
       const skrevet = [...journal];
@@ -616,13 +615,10 @@ export async function opprettSakMedPaaberopelse<A>(
   sakId: string,
   kommando: Kommando,
   vedleggider: readonly string[],
-  lag: (grunnlag: {
-    tidspunkt: Date;
-    vedlegg: Vedleggsoppslag;
-    sakskode: Sakskode;
-    kontraktsforkortelse: string | null;
-    kontraktsfrister: Registrertfrist[];
-  }) => Opprettelsesutfall<A>
+  lag: (
+    grunnlag: Pick<Skrivegrunnlag, 'tidspunkt' | 'vedlegg' | 'sakskode' | 'kontraktsfrister'> &
+      Brevgrunnlag
+  ) => Opprettelsesutfall<A>
 ): Promise<{ skriv: true; rad: Journalrad } | Gjentatt | Avvist<A>> {
   const forsoek = () =>
     transaksjon<{ skriv: true; rad: Journalrad } | Gjentatt | Avvist<A>>(
@@ -645,14 +641,14 @@ export async function opprettSakMedPaaberopelse<A>(
         // Bare TE oppretter en sak; for en annen side avvises kommandoen etter `lag`. Kjernen
         // trenger koden for teksten også da (S3 i #1497), og `koe_api.sakskode` gir EO for BH.
         const sakskode = await lesSakskode(foresp, sakId);
-        const kontraktsforkortelse = await lesKontraktsforkortelse(foresp, kontekst);
+        const brevgrunnlag = await lesBrevgrunnlag(foresp, kontekst);
         const kontraktsfrister = await registrerteFrister(foresp);
         const tidspunkt = await skrivetidspunkt(foresp);
         const utfall = lag({
           tidspunkt,
           vedlegg,
           sakskode,
-          kontraktsforkortelse,
+          ...brevgrunnlag,
           kontraktsfrister,
         });
         if (!utfall.skriv) return new Tilbakerulling(utfall);

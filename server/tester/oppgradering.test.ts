@@ -25,6 +25,7 @@ import { avvisning, katalog, opprettMigrertTestbase } from './sqlserver_migrert.
 import { opprettTestbase, slettAlle, SQLSERVER_TILKOBLING, type Testbase } from './sqlserver.ts';
 
 const GRENSE = '20261020000000';
+const BREVHODE = '20261129100000';
 const TOM_ID = '00000000-0000-0000-0000-000000000000';
 const EKTE_ID = '6f1c2a8e-3b4d-4e5f-8a9b-0c1d2e3f4a5b';
 
@@ -49,7 +50,18 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oppgradering av en base med data', () =>
       INSERT koe.app_membership_sync (project_id, catenda_project_id, synced_at)
       VALUES (N'p_markoer', @tom, '2026-10-19T12:00:00.000'),
              (N'p_koblet', @ekte, '2026-10-19T13:00:00.000');`);
-    anvendt = await migrer(oppgradert.pool, filer);
+    anvendt = await migrer(
+      oppgradert.pool,
+      filer.filter((f) => f.versjon < BREVHODE)
+    );
+    await oppgradert.pool
+      .request()
+      .input('prosjekt', 'p_markoer')
+      .input('byggherre', 'Byggherre AS')
+      .input('totalentreprenor', 'Bygg AS')
+      .input('kontraktsforkortelse', 'K201')
+      .execute('koe_drift.sett_kontraktsparter');
+    anvendt.push(...(await migrer(oppgradert.pool, filer)));
   }, 480_000);
   afterAll(async () => {
     await slettAlle(oppgradert, fraTom);
@@ -88,6 +100,27 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oppgradering av en base med data', () =>
       },
       { project_id: 'p_markoer', catenda_project_id: null, synced_at: '2026-10-19T12:00:00.000Z' },
     ]);
+  });
+
+  it('beholder kontraktspartene ved oppgradering og lar de nye opplysningene stå tomme (LV-U88)', async () => {
+    const { recordset } = await oppgradert.pool
+      .request()
+      .input('prosjekt', 'p_markoer')
+      .execute('koe_drift.kontraktsparter');
+    expect(recordset[0]).toMatchObject({
+      byggherre_navn: 'Byggherre AS',
+      totalentreprenor_navn: 'Bygg AS',
+      kontraktsforkortelse: 'K201',
+      kontraktsnavn: null,
+      websak_saksnummer: null,
+      byggherre_representant_navn: null,
+      byggherre_representant_stilling: null,
+      totalentreprenor_representant_navn: null,
+      totalentreprenor_representant_stilling: null,
+    });
+    expect(
+      (await oppgradert.pool.request().query('SELECT * FROM koe.kopimottaker')).recordset
+    ).toEqual([]);
   });
 
   it('beholder prosjektene', async () => {

@@ -1020,6 +1020,7 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
       utsagn: [{ id: 'v', art: 'varsel', hjemmel: '33.4', dokument: 'brevet' }],
       brevtekst: null,
       brevtittel: null,
+      brevhode: null,
       brevnummer: null,
       merking: null,
       deresRef: [],

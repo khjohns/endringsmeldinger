@@ -64,6 +64,7 @@ it('begge senderutene avviser merkingen når skriveren leser en ny kontraktsfork
   const vist = forhaandsvis(PAABEROPELSE, kontekst, journal, KJERNE);
   if (!vist.godtatt) expect.fail('Forutsetning: påberopelsen kan forhåndsvises');
   const brev = forhaandsvistBrev(vist.hendelser[0]);
+  if (!brev?.brevhode) expect.fail('Forutsetning: påberopelsen har brevhode');
   expect(brev?.merking).toBe('K201-KOE-017-01');
 
   const vedlegg = new Map();
@@ -72,6 +73,7 @@ it('begge senderutene avviser merkingen når skriveren leser en ny kontraktsfork
     vedlegg,
     sakskode: { ...kontekst.sakskode, tildelt: false },
     kontraktsforkortelse: 'K305',
+    brevhode: brev.brevhode,
     kontraktsfrister: [],
   };
   // Bare SQL-grensen erstattes. Rutene bruker den virkelige kjernen med skriverens kontekst.

@@ -593,7 +593,13 @@
      ["prosjekt_id", "nvarchar(100)", "NOT NULL"],
      ["byggherre_navn", "nvarchar(400)", "NOT NULL"],
      ["totalentreprenor_navn", "nvarchar(400)", "NOT NULL"],
-     ["kontraktsforkortelse", "nvarchar(20)", "NOT NULL"]
+     ["kontraktsforkortelse", "nvarchar(20)", "NOT NULL"],
+     ["kontraktsnavn", "nvarchar(400)", "NULL"],
+     ["websak_saksnummer", "nvarchar(400)", "NULL"],
+     ["byggherre_representant_navn", "nvarchar(400)", "NULL"],
+     ["byggherre_representant_stilling", "nvarchar(400)", "NULL"],
+     ["totalentreprenor_representant_navn", "nvarchar(400)", "NULL"],
+     ["totalentreprenor_representant_stilling", "nvarchar(400)", "NULL"]
     ],
     "primærnøkkel": ["prosjekt_id"],
     "unike": [],
@@ -620,6 +626,26 @@
       "kolonner": ["prosjekt_id"],
       "til": "koe.projects",
       "til_kolonner": ["id"],
+      "ved_sletting": "NO ACTION"
+     }
+    ]
+   },
+   "koe.kopimottaker": {
+    "kolonner": [
+     ["prosjekt_id", "nvarchar(100)", "NOT NULL"],
+     ["side", "nvarchar(2)", "NOT NULL"],
+     ["plass", "int", "NOT NULL"],
+     ["navn", "nvarchar(400)", "NOT NULL"],
+     ["organisasjon", "nvarchar(400)", "NOT NULL"]
+    ],
+    "primærnøkkel": ["prosjekt_id", "side", "plass"],
+    "unike": [],
+    "unike_indekser": [],
+    "fremmednøkler": [
+     {
+      "kolonner": ["prosjekt_id"],
+      "til": "koe.kontraktsparter",
+      "til_kolonner": ["prosjekt_id"],
       "ved_sletting": "NO ACTION"
      }
     ]

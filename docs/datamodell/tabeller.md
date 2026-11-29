@@ -34,6 +34,7 @@ Hver tabell i appens databaser, og data som ligger utenfor dem. Feltene og typen
 | [`koe.kontraktsfrist`](#koekontraktsfrist) | SQL Server | grunndata | i bruk | Nei | Ja |
 | [`koe.kontraktssum`](#koekontraktssum) | SQL Server | grunndata | i bruk | Nei | Ja |
 | [`koe.kontraktsparter`](#koekontraktsparter) | SQL Server | grunndata | i bruk | Nei | Ja |
+| [`koe.kopimottaker`](#koekopimottaker) | SQL Server | grunndata | i bruk | Nei | Ja |
 | [`koe.godkjenningspakke`](#koegodkjenningspakke) | SQL Server | transaksjon | i bruk | Ja | Nei |
 | [`koe.godkjenningssteg`](#koegodkjenningssteg) | SQL Server | transaksjon | i bruk | Ja | Nei |
 | [`koe.godkjenningshandling`](#koegodkjenningshandling) | SQL Server | transaksjon | i bruk | Ja | Nei |
@@ -294,7 +295,7 @@ Sakens kode, `koe` eller `eo`, og løpenummeret for koden i prosjektet (LV-U44, 
 
 ### `koe.hendelse`
 
-Journalen: ett dokument per brev, med teksten slik den ble sendt. En trigger avviser endring og sletting. Teamet står bare når det er entydig (DL-U4). Sakslisten leser hendelsene i prosjektet gjennom `koe_api.saksliste` og regner statusen og tallene i kjernen ved lesing; ingen oppsummering lagres (#1022).
+Journalen: ett dokument per brev, med teksten og brevhodet slik de ble sendt (LV-U88). En trigger avviser endring og sletting. Teamet står bare når det er entydig (DL-U4). Sakslisten leser hendelsene i prosjektet gjennom `koe_api.saksliste` og regner statusen og tallene i kjernen ved lesing; ingen oppsummering lagres (#1022).
 
 | Felt | Innhold |
 | --- | --- |
@@ -304,7 +305,7 @@ Journalen: ett dokument per brev, med teksten slik den ble sendt. En trigger avv
 | Data fra Catenda | Delvis. Sakstittelen i `sak_opprettet` kan være tittelen på en topic i Catenda (KT-U6, C22). Dataflyt: fra Catenda i C22 (arket Dataflyt). |
 | Relasjoner | Nøkler: primærnøkkel (event_id); unik (event_id, sak_id, prosjekt_id); unik (sak_id, versjon). Viser til: (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); aktor_id → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION); aktor_team_id → koe.catenda_contract_teams.team_id (uten fremmednøkkel); refererer_til_event_id → koe.hendelse.event_id (uten fremmednøkkel). Vises til fra: koe.kvittering.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.leveringsoppdrag.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.notat.refererer_til_event_id (uten fremmednøkkel); koe.vedlegg.(bundet_av_event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Journalen er kilden alt annet regnes fra. |
-| Personopplysninger | `aktor_id` peker på en bruker. Fritekst i `data` kan inneholde personopplysninger. |
+| Personopplysninger | `aktor_id` peker på en bruker. Brevhodet fryser navnene på avsenderen, mottakeren og kopimottakerne (LV-U88). Fritekst i `data` kan også inneholde personopplysninger. |
 | Skrives av | database/migrasjoner/20261116130000_opprettelse_med_kontraktsteamene.sql (`koe_api.opprett_sak`, innført i `20261016120000_kommandoer.sql`); database/migrasjoner/20261104100000_sakskode.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`); server/kommandoer.ts |
 | Funn | — |
 | Belegg | L 16.10: migrasjonene og `server/kommandoer.ts`. K 16.10: `server/tester/kommandoer.test.ts`. L 20.10: `20261020180000_saksliste.sql`. K 20.10: `server/tester/saksliste.test.ts` mot testbasen. |
@@ -481,20 +482,37 @@ Kontraktssummen i prosjektet, som satsen for en frist med grunnlaget `kontraktss
 
 ### `koe.kontraktsparter`
 
-Navnene på byggherren og totalentreprenøren i prosjektet (#1398), og kontraktsforkortelsen i merkingen av brevene (LV-U44, arbeidsvalget N1 04.11 i #1497). Ett prosjekt er én kontrakt (DL-U14). Navnene og forkortelsen settes sammen, og uten rad har prosjektet ingen. Et sendt brev fryser navnene det viste (LV-U1, #1173), og en rettet forkortelse gjelder bare nye brev (LV-U24).
+Navnene på byggherren og totalentreprenøren i prosjektet (#1398), og kontraktsforkortelsen i merkingen av brevene (LV-U44, arbeidsvalget N1 04.11 i #1497). Ett prosjekt er én kontrakt (DL-U14). Navnene og forkortelsen settes sammen, og uten rad har prosjektet ingen. Kontraktens navn, saksnummeret i Websak og hver sides representant med navn og stilling kan føres her (LV-U88). Endringer gjelder nye brev.
 
 | Felt | Innhold |
 | --- | --- |
 | Type | grunndata |
 | Status | i bruk |
-| Hvor fra appen lagres og redigeres | Driftsskriptet `server/registrering.ts kontraktsparter`. Lest av `koe_api.kontraktsparter` fra `server/prosjekter.ts` (`GET /api/projects/:id`, `settings.contract`). |
+| Hvor fra appen lagres og redigeres | Driftsskriptet `server/registrering.ts kontraktsparter`. `koe_api.kontraktsparter` leser opplysningene for prosjektinnstillingene og brevhodet. |
 | Data fra Catenda | Nei. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
-| Relasjoner | Nøkler: primærnøkkel (prosjekt_id). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). |
+| Relasjoner | Nøkler: primærnøkkel (prosjekt_id). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.kopimottaker.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Kontrakten er kilden. |
-| Personopplysninger | Navnene er normalt virksomheter. Et enkeltpersonforetak har innehaverens navn i foretaksnavnet. |
-| Skrives av | database/migrasjoner/20261113100000_kontraktsfrister.sql (`koe_drift.sett_kontraktsparter`, innført i `20261030100000_kontraktsparter.sql`, kalt fra `server/registrering.ts`) |
+| Personopplysninger | Representantenes navn og stillinger. Et enkeltpersonforetak har innehaverens navn i foretaksnavnet. |
+| Skrives av | database/migrasjoner/20261129100000_brevhode.sql (`koe_drift.sett_kontraktsparter`, kalt fra `server/registrering.ts`) |
 | Funn | — |
 | Belegg | L 30.10: migrasjonen. K 30.10: `server/tester/registrering.test.ts` og `server/tester/prosjekter.test.ts`. L 04.11: `20261104100000_sakskode.sql`. K 04.11: de samme testene. |
+
+### `koe.kopimottaker`
+
+Én rad per plass i kopilisten for en kontraktsside i prosjektet. Nye brev fryser navnet og organisasjonen for hver mottaker på avsenderens liste (LV-U88).
+
+| Felt | Innhold |
+| --- | --- |
+| Type | grunndata |
+| Status | i bruk |
+| Hvor fra appen lagres og redigeres | Driftsskriptet `server/registrering.ts kontraktsparter`. |
+| Data fra Catenda | Nei. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
+| Relasjoner | Nøkler: primærnøkkel (prosjekt_id, side, plass). Viser til: prosjekt_id → koe.kontraktsparter.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
+| Kan bygges opp igjen | nei. Drift fører listen. |
+| Personopplysninger | Kopimottakernes navn og organisasjoner. |
+| Skrives av | database/migrasjoner/20261129100000_brevhode.sql (`koe_drift.sett_kontraktsparter`) |
+| Funn | — |
+| Belegg | Migrasjonen og `server/tester/registrering.test.ts`. |
 
 ### `koe.godkjenningspakke`
 

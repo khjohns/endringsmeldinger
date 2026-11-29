@@ -67,6 +67,7 @@ const UTEN_TRIGGER: Record<string, string> = {
     'Innloggingsforsøket slettes når det brukes, og når det er utløpt (B-19, #656).',
   kontraktsfrist:
     'Driften registrerer og retter fristene, og fjerner en frist så lenge prosjektet ikke har saker (GFK-U22, #721).',
+  kopimottaker: 'Drift fører kopilistene for nye brev (LV-U88).',
   kontraktsparter:
     'Driften setter og retter navnene på partene; et sendt brev fryser navnene det viste (#1398, LV-U1).',
   kontraktssum: 'Driften setter og retter kontraktssummen (GFK-U16, GFK-U22).',

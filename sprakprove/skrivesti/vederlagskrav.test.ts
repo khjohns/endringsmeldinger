@@ -29,6 +29,7 @@ import {
 import { somJournal } from '../../src/lib/kjernesak/journal.ts';
 import type { Kjernesak } from '../../src/lib/api/kjerne.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
+import type { Brevhode } from '../../kjerne/typer.ts';
 
 const { paaberopelse: PAABEROPELSE } = kommandoene(
   {
@@ -81,12 +82,13 @@ describe.skipIf(!TESTBASE_URL)('vederlagskravet med kravposter mot TS-serveren',
       prosjektId: o.prosjekt.id,
     });
     expect(svar.status, JSON.stringify(svar.kropp)).toBe(200);
-    const { kode, loepenummer, kontraktsforkortelse } = svar.kropp as {
+    const { kode, loepenummer, kontraktsforkortelse, brevhode } = svar.kropp as {
       kode: 'koe' | 'eo';
       loepenummer: number;
       kontraktsforkortelse: string | null;
+      brevhode: Brevhode;
     };
-    return { sakskode: { kode, loepenummer }, kontraktsforkortelse };
+    return { sakskode: { kode, loepenummer }, kontraktsforkortelse, brevhode };
   };
 
   /** Som skjemaet: teksten kjernen lager for saken slik den er lastet, og kravet med den. */

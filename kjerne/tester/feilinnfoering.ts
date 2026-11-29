@@ -9054,6 +9054,35 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['skriver kravpostens betegnelse og fortsettelse fra samme kilde'],
   },
+  {
+    id: 'F1173a',
+    feilklasse: 'skrivingen utelater brevhodet fra format 2 (LV-U88)',
+    fil: `${K}/kommandoer/skriving.ts`,
+    endringer: [['data.brevhode = frysBrevhode(kontekst.brevhode);', 'void kontekst.brevhode;']],
+    mal: ['fryser brevhodet i format 2 og leser det tilbake fra journalen'],
+  },
+  {
+    id: 'F1173b',
+    feilklasse: 'leseren gir ikke tilbake det frosne brevhodet (LV-U88)',
+    fil: `${K}/format/leser.ts`,
+    endringer: [['brevhode: data.brevhode ?? null,', 'brevhode: null,']],
+    mal: ['fryser brevhodet i format 2 og leser det tilbake fra journalen'],
+  },
+  {
+    id: 'F1173c',
+    feilklasse: 'endring av kopimottakernes organisasjon avviser ikke sending (MM-U58)',
+    fil: `${K}/kommandoer/skriving.ts`,
+    endringer: [[' || mottaker.organisasjon !== laget.kopi[i].organisasjon', '']],
+    mal: ['avviser sendingen og peker på feltet når Kopilisten avviker fra forhåndsvisningen'],
+  },
+  {
+    id: 'F1173d',
+    feilklasse:
+      'journalraden deler kopimottakernes opplysninger med prosjektinnstillingene (LV-U88)',
+    fil: `${K}/kommandoer/skriving.ts`,
+    endringer: [['hode?.kopi.map((mottaker) => ({ ...mottaker }))', 'hode?.kopi']],
+    mal: ['et sendt brev beholder mottakeren og kopilisten når prosjektinnstillingene endres'],
+  },
 ];
 
 /** En kopi av arbeidstreet. */

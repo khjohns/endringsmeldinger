@@ -23,7 +23,7 @@ import {
 } from './autorisasjon.ts';
 import { UsikkertUtfall, UUID, type Kontekst, type Pool } from './datalag.ts';
 import { fast, lagret, ugyldig, feilsvar, ukjenteFelt } from './inngang.ts';
-import { lesSaken, lesSakensMaal, type Leveringsmaal } from './lager.ts';
+import { lesSaken, lesSakensMaal, type Brevgrunnlag, type Leveringsmaal } from './lager.ts';
 import type { Sakslenke } from './catenda.ts';
 import {
   IngenTopicBoard,
@@ -155,7 +155,16 @@ export async function sakssvar(
     if (feil instanceof SakFinnesIkke) return finnesIkke();
     throw feil;
   }
-  const { journal, oppdrag, navn, navnefeil, sakskode, kontraktsforkortelse, klokkaIBasen } = saken;
+  const {
+    journal,
+    oppdrag,
+    navn,
+    navnefeil,
+    sakskode,
+    kontraktsforkortelse,
+    brevhode,
+    klokkaIBasen,
+  } = saken;
   // Et navneoppslag som feiler, gir identiteten (CLAUDE.md). Loggen har feilen, ingen navn.
   if ('navnefeil' in saken) loggFeil('Navneoppslaget i saken feilet', navnefeil, 'warn');
   return [
@@ -165,6 +174,7 @@ export async function sakssvar(
       part,
       sakskode,
       kontraktsforkortelse,
+      brevhode,
       klokka_i_basen: klokkaIBasen,
       kan_foreslaa_sakskode: sakskode === null && kanForeslaaSakskode,
       ...sakenSomVises(journal, avh.kjerne),
@@ -259,7 +269,16 @@ async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Prom
       sakId,
       forventet,
       kommando,
-      ({ journal, tidspunkt, maal, vedlegg, sakskode, kontraktsforkortelse, kontraktsfrister }) => {
+      ({
+        journal,
+        tidspunkt,
+        maal,
+        vedlegg,
+        sakskode,
+        kontraktsforkortelse,
+        brevhode,
+        kontraktsfrister,
+      }) => {
         const kjernekontekst = (t: Date, kode: Sakskode) => ({
           sakId,
           aktoerId: kontekst.aktor,
@@ -269,6 +288,7 @@ async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Prom
           nyId: avh.nyId,
           sakskode: tilKjernen(kode),
           kontraktsforkortelse,
+          brevhode,
           kontraktsfrister,
         });
         // VS-U53: et dokument fra kravskjemaet skrives som et registrert varsel før kravet, og
@@ -408,7 +428,7 @@ async function opprettMedPaaberopelse(
       sakId,
       kommando,
       vedleggider,
-      ({ tidspunkt, vedlegg, sakskode, kontraktsforkortelse, kontraktsfrister }) => {
+      ({ tidspunkt, vedlegg, sakskode, kontraktsforkortelse, brevhode, kontraktsfrister }) => {
         const nySak = opprettelse({ type: 'opprett_sak', sakstittel: tittel }, side.rolle);
         if (!nySak.godtatt) return { skriv: false, avvisning: nySak };
         const opprettet: Journalrad = {
@@ -434,6 +454,7 @@ async function opprettMedPaaberopelse(
           nyId: avh.nyId,
           sakskode: tilKjernen(sakskode),
           kontraktsforkortelse,
+          brevhode,
           kontraktsfrister,
         });
         const vurdert = vurder(krav, kjernekontekst(tidspunkt), [opprettet], avh.kjerne, vedlegg);
@@ -562,11 +583,11 @@ const sakskodesvar = ({
   kode,
   loepenummer,
   tildelt,
-  kontraktsforkortelse,
   klokkaIBasen,
-}: Sakskode & { kontraktsforkortelse: string | null; klokkaIBasen: string }): Svar => [
+  ...brevgrunnlag
+}: Sakskode & Brevgrunnlag & { klokkaIBasen: string }): Svar => [
   200,
-  { success: true, kode, loepenummer, tildelt, kontraktsforkortelse, klokka_i_basen: klokkaIBasen },
+  { success: true, kode, loepenummer, tildelt, ...brevgrunnlag, klokka_i_basen: klokkaIBasen },
 ];
 
 async function visSakskode(f: Forespoersel, avh: Required<Avhengigheter>): Promise<Svar> {
