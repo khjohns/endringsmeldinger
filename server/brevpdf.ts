@@ -545,10 +545,10 @@ export interface Referansefelt {
 }
 
 /**
- * Hodet i brevet, i rekkefølgen det står i (#1173): avsenderen, mottakeren, referanselinjen
- * med én kolonne per felt og ledeteksten over verdiene, emnet og tittelen. Et felt som mangler,
- * står som en tom kolonne, så de andre beholder plassen. Kopilisten står etter brevteksten og
- * plassen til underskriftene.
+ * Hodet i brevet, i rekkefølgen det står i (#1173): avsenderen i brevhodet, ved siden av
+ * logoen når brevet har den (LV-U25), mottakeren, referanselinjen med én kolonne per felt og
+ * ledeteksten over verdiene, emnet og tittelen. Et felt som mangler, står som en tom kolonne,
+ * så de andre beholder plassen. Etter brevteksten står underskriften og kopilisten.
  */
 export interface BrevhodePdf {
   avsender: Hodelinje[];
@@ -556,6 +556,8 @@ export interface BrevhodePdf {
   referanser: (Referansefelt | null)[];
   emne: Hodelinje[];
   tittel: string | null;
+  /** Navnet på plassen til underskriften, til underskriverne bygges (#818). */
+  underskrift: Hodelinje[];
   kopi: string[];
 }
 
@@ -574,6 +576,12 @@ export const hodelinjene = (hode: BrevhodePdf): string[] =>
     ...hode.emne,
     ...(hode.tittel ? [{ tekst: hode.tittel }] : []),
   ].map((l) => l.tekst);
+
+/** Linjene etter brevteksten, i rekkefølgen PDF-en setter dem: underskriften og kopilisten. */
+export const sluttlinjene = (hode: BrevhodePdf): string[] => [
+  ...hode.underskrift.map((l) => l.tekst),
+  ...hode.kopi,
+];
 
 /**
  * Skriften og filene et brev fra avsenderen settes med: brevskriften, reserveskriftene og,
@@ -633,7 +641,7 @@ export async function settBrevPdf(
   const deler = (typeof innhold === 'string' ? [innhold] : innhold).map((del) =>
     typeof del === 'string' ? normaliser(del) : del.map((rad) => rad.map(normaliser))
   );
-  const hodelinjer = hode ? [...hodelinjene(hode), ...hode.kopi] : [];
+  const hodelinjer = hode ? [...hodelinjene(hode), ...sluttlinjene(hode)] : [];
   const tegn = [...hodelinjer.map(normaliser), ...deler]
     .map((del) => (typeof del === 'string' ? del : del.map((rad) => rad.join(' ')).join('\n')))
     .join('\n')
@@ -711,8 +719,8 @@ export async function settBrevPdf(
       .flatMap((del) => linjer(del, b, maalIStoerrelse(str)))
       .map((linje) => ({ ...linje, stil }));
   };
-  const tegnHodelinjer = (felt: Hodelinje[], str = stoerrelse) => {
-    for (const l of felt) tegnLinjer(bryt(l, bredde, str), MARG);
+  const tegnHodelinjer = (felt: Hodelinje[], str = stoerrelse, x = MARG) => {
+    for (const l of felt) tegnLinjer(bryt(l, bredde - (x - MARG), str), x);
   };
   const tegnReferanselinjen = (felt: BrevhodePdf['referanser']) => {
     const mellomrom = 2 * stoerrelse;
@@ -761,8 +769,17 @@ export async function settBrevPdf(
     }
   };
   if (hode) {
-    tegnHodelinjer(hode.avsender);
-    tegnLinje('');
+    if (medLogo) {
+      // Avsenderen står til høyre for logoen, midt på den i høyden.
+      const etterLogoen = y;
+      const topp = A4[1] - MARG;
+      y = topp - logohoeyde() / 2 + (hode.avsender.length * linjehoeyde) / 2 - stoerrelse;
+      tegnHodelinjer(hode.avsender, stoerrelse, MARG + LOGOBREDDE + 2 * stoerrelse);
+      y = etterLogoen;
+    } else {
+      tegnHodelinjer(hode.avsender);
+      y -= 2 * linjehoeyde;
+    }
     tegnHodelinjer(hode.mottaker);
     tegnLinje('');
     tegnReferanselinjen(hode.referanser);
@@ -782,10 +799,14 @@ export async function settBrevPdf(
       tegnTabell(del);
     }
   }
-  if (hode?.kopi.length) {
-    // Plass til underskriftene foran kopilisten (#818).
-    nyLinje(5);
+  if (hode) {
+    // Plass til underskriften over navnet (#818).
+    nyLinje(4 + hode.underskrift.length);
     y -= 3 * linjehoeyde;
+    tegnHodelinjer(hode.underskrift);
+  }
+  if (hode?.kopi.length) {
+    tegnLinje('');
     tegnHodelinjer(hode.kopi.map((tekst, i) => ({ tekst, dempet: i === 0 })));
   }
   await pdf.flush();

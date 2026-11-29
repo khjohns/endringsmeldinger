@@ -82,12 +82,12 @@ describe('det frosne brevhodet (#1173)', () => {
   it.each([
     [
       'BH',
-      'Byggherren\nFrida Foss\nRøed Utbygging\nv/ Rita Røed\nTotalentreprenøren',
+      'Byggherren\nRøed Utbygging\nv/ Rita Røed\nTotalentreprenøren',
       'Deres ref.:\nK201-KOE-005-01\nK201-KOE-005-02\nVår ref. (saksnr.):\nK201-KOE-005-03\n26/0042',
     ],
     [
       'TE',
-      'Totalentreprenøren\nFrida Foss\nRøed Utbygging\nv/ Rita Røed\nByggherren',
+      'Totalentreprenøren\nRøed Utbygging\nv/ Rita Røed\nByggherren',
       'Deres ref. (saksnr.):\nK201-KOE-005-01\nK201-KOE-005-02\n26/0042\nVår ref.:\nK201-KOE-005-03',
     ],
   ] as const)(
@@ -108,7 +108,7 @@ describe('det frosne brevhodet (#1173)', () => {
       expect(lest).not.toContain(FROSSET_HODE.kontraktsnavn!);
       expect(lest).not.toContain('Prosjektleder');
       expect(lest).toMatch(
-        /Svar på kravet i sak KOE-5\nFørste avsnitt i brevet\.\nKopi:\nKim Moen, Kontraktsoppfølging\nSiv Lund, Prosjektarkivet$/
+        /Svar på kravet i sak KOE-5\nFørste avsnitt i brevet\.\nFrida Foss\nKopi:\nKim Moen, Kontraktsoppfølging\nSiv Lund, Prosjektarkivet$/
       );
       expect(normaliser(lest)).toBe(normaliser(gjengiOppdrag(o)!));
     }

@@ -42,6 +42,7 @@ import { FORMAT_MED_BREVHODE } from '../kjerne/format/format.ts';
 import {
   type BrevhodePdf,
   hodelinjene,
+  sluttlinjene,
   type Referansefelt,
   brevprofil,
   type Brevprofil,
@@ -139,7 +140,7 @@ export function gjengiOppdrag(innhold: Record<string, unknown>): string | null {
   const brev = innhold.brev as Oppdragsbrev;
   if (!brev.brevtekst) return null;
   const hode = gjengiBrevhodet(brev);
-  return [hodelinjer(hode).join('\n'), gjengi(brev.brevtekst), kopilinjer(hode).join('\n')]
+  return [hodelinjer(hode).join('\n'), gjengi(brev.brevtekst), sluttlinjer(hode).join('\n')]
     .filter(Boolean)
     .join('\n\n');
 }
@@ -188,7 +189,6 @@ function gjengiBrevhodet(brev: Oppdragsbrev): BrevhodePdf | string {
     avsender: [
       { tekst: hode.avsender.organisasjon ?? fra },
       ...(hode.avsender.organisasjon ? [{ tekst: fra, dempet: true }] : []),
-      ...(hode.avsender.navn ? [{ tekst: hode.avsender.navn, dempet: true }] : []),
     ],
     mottaker: [
       ...(organisasjon ? [{ tekst: organisasjon }] : []),
@@ -200,6 +200,7 @@ function gjengiBrevhodet(brev: Oppdragsbrev): BrevhodePdf | string {
       ...(hode.prosjektnavn ? [{ tekst: `Prosjekt: ${hode.prosjektnavn}`, dempet: true }] : []),
     ],
     tittel: tittel ?? null,
+    underskrift: hode.avsender.navn ? [{ tekst: hode.avsender.navn }] : [],
     kopi: hode.kopi.length
       ? ['Kopi:', ...hode.kopi.map(({ navn, organisasjon }) => `${navn}, ${organisasjon}`)]
       : [],
@@ -210,7 +211,8 @@ function hodelinjer(hode: BrevhodePdf | string): string[] {
   return typeof hode === 'string' ? hode.split('\n') : hodelinjene(hode);
 }
 
-const kopilinjer = (hode: BrevhodePdf | string) => (typeof hode === 'string' ? [] : hode.kopi);
+const sluttlinjer = (hode: BrevhodePdf | string) =>
+  typeof hode === 'string' ? [] : sluttlinjene(hode);
 
 interface Oppdragsbrev {
   tidsstempel: string;
@@ -291,7 +293,7 @@ export async function brevdokument(
   const normaliser = (tekst: string) => tekst.replace(/\s+/g, ' ').trim();
   const tekst = normaliser(lest);
   const start = `${normaliser(hodelinjer(hode).join(' '))} `;
-  const kopi = normaliser(kopilinjer(hode).join(' '));
+  const kopi = normaliser(sluttlinjer(hode).join(' '));
   const slutt = kopi ? ` ${kopi}` : '';
   if (!tekst.startsWith(start) || !tekst.endsWith(slutt))
     throw new UgjengivbartBrev('PDF-en gjengir ikke brevhodet og kopilisten tro');
