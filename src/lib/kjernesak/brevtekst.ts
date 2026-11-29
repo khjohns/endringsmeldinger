@@ -9,8 +9,8 @@ import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import { opprettelse as opprett } from '#kjerne/kommandoer/opprettelse.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import type { Kjerne } from '#kjerne/versjon.ts';
-import { brevtekstI } from '#kjerne/format/leser.ts';
-import type { Avsnitt, Avvisning, Journalrad, Part, Sakskode } from '#kjerne/typer.ts';
+import { brevhodeI, brevtekstI } from '#kjerne/format/leser.ts';
+import type { Avsnitt, Avvisning, Brevhode, Journalrad, Part, Sakskode } from '#kjerne/typer.ts';
 
 /**
  * Brevet kjernen lager for kommandoen mot journalen slik den er lastet (B-15):
@@ -28,6 +28,7 @@ export type Brev =
       avsnitt: Avsnitt[] | null;
       brevnummer: number | null;
       brevtittel: string | null;
+      brevhode?: Brevhode;
       /** Vår ref. og Deres ref. slik kjernen fryser dem i hodet (LV-U27, LV-U49, U-4 i BF-07). */
       merking: string | null;
       deresRef: string[];
@@ -43,9 +44,10 @@ export const harTekst = (b: Brev | { programfeil: string } | null | undefined): 
 
 /** Feltene som sendes fra det samme brevet som vises i brevkontrollen (MM-U58). */
 export const brevfeltene = (
-  brev: Pick<BrevMedTekst, 'avsnitt' | 'brevtittel' | 'merking' | 'deresRef'>
+  brev: Pick<BrevMedTekst, 'avsnitt' | 'brevtittel' | 'brevhode' | 'merking' | 'deresRef'>
 ): ForhaandsvistBrev => ({
   brevtittel: brev.brevtittel,
+  ...(brev.brevhode === undefined ? {} : { brevhode: brev.brevhode }),
   merking: brev.merking,
   deres_ref: brev.deresRef,
   brevtekst: brev.avsnitt.map((a) => a.laast),
@@ -58,7 +60,7 @@ export const brevfeltene = (
  * frist, som for en ny sak.
  */
 export type Saksmerking = Pick<Kontekst, 'sakskode' | 'kontraktsforkortelse'> &
-  Partial<Pick<Kontekst, 'kontraktsfrister'>> & {
+  Partial<Pick<Kontekst, 'kontraktsfrister' | 'brevhode'>> & {
     fristdatoer?: readonly Fristdato[];
     /** Sakene i prosjektet kjernen ikke forstår, som kan ha forlenget en frist (MM-U2, KA-U77). */
     sakerIkkeForstaatt?: readonly string[];
@@ -106,6 +108,7 @@ const stemplet = (sakId: string, part: Part, merking: Saksmerking): Kontekst => 
   // Aktøren, klokkeslettet og ID-ene settes av serveren og endrer ikke den låste teksten.
   sakskode: merking.sakskode,
   kontraktsforkortelse: merking.kontraktsforkortelse,
+  brevhode: merking.brevhode,
   sakId,
   aktoerId: '',
   part,
@@ -132,6 +135,7 @@ export function brevFor(
   const rad = vist.hendelser.at(-1)!;
   const brev = {
     avsnitt: brevtekstI(rad),
+    brevhode: brevhodeI(rad) ?? undefined,
     brevnummer: typeof rad.data.brevnummer === 'number' ? rad.data.brevnummer : null,
     brevtittel: typeof rad.data.brevtittel === 'string' ? rad.data.brevtittel : null,
     merking: typeof rad.data.merking === 'string' ? rad.data.merking : null,

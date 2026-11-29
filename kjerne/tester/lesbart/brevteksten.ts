@@ -132,7 +132,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'ForhaandsvistBrev',
     'kommando',
-    'brevtittel merking deres_ref brevtekst',
+    'brevtittel brevhode merking deres_ref brevtekst',
     ['kommandoer/skriving.ts:tekstavvik'],
   ],
   [
@@ -147,6 +147,30 @@ export const BREVTEKSTEN: Lesbar[] = [
     'brevtittel merking deres_ref',
     ['kommandoer/skriving.ts:forhaandsvistBrev'],
   ],
+  // LV-U88: Hodet leses som frosne opplysninger, av leseren og til brevkontrollen.
+  [
+    'format/format.ts',
+    'skjema',
+    'BREVHODE',
+    ['format/leser.ts:brevhodeI', 'kommandoer/kommando.ts'],
+  ],
+  ['Journalrad.data', 'rad', 'brevhode', ['format/leser.ts:brevhodeI']],
+  ['format/leser.ts:lesDokument', 'rad', 'brevhode', ['format/leser.ts:lesDokument']],
+  ['format/leser.ts', 'rad', 'brevhodeI', ['kommandoer/skriving.ts:forhaandsvistBrev']],
+  ['Kontekst', 'kontekst', 'brevhode', ['kommandoer/skriving.ts:skriv']],
+  [
+    'Brevhode',
+    'brevtekst',
+    'prosjektnavn kontraktsnavn websak_saksnummer avsender mottaker kopi',
+    ['kommandoer/skriving.ts:frysBrevhode', 'kommandoer/skriving.ts:avvikIBrevhodet'],
+  ],
+  [
+    'Brevhode',
+    'brevtekst',
+    'avsender.navn avsender.organisasjon mottaker.navn mottaker.stilling mottaker.organisasjon',
+    ['kommandoer/skriving.ts:avvikIBrevhodet'],
+  ],
+  ['Kopimottaker', 'brevtekst', 'navn organisasjon', ['kommandoer/skriving.ts:avvikIBrevhodet']],
   // #864: brevteksten i en lagret rad leses ett sted, med formen i formatet.
   ['Journalrad.data', 'rad', 'brevtekst', ['format/leser.ts:brevtekstI']],
   ['format/format.ts', 'skjema', 'BREVTEKST', ['format/leser.ts:brevtekstI']],

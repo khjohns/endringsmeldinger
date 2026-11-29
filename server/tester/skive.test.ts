@@ -19,6 +19,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { lesSaken } from '../lager.ts';
 import { gjengirTro } from '../../kjerne/frosset/brevtekst.ts';
 import { forhaandsvis, forhaandsvistBrev } from '../../kjerne/kommandoer/skriving.ts';
+import { brevhodeI, lesJournal } from '../../kjerne/format/leser.ts';
 import type { Avsnitt } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { gjengiOppdrag, OPPDRAGSFORMAT } from '../levering.ts';
@@ -36,8 +37,7 @@ import {
   TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
-  sakskodeFor,
-  KONTRAKTSFORKORTELSE,
+  brevgrunnlagFor,
 } from './testbase.ts';
 
 const ENDRINGSORDRE = { hovedkategori: 'endring', underkategori: 'endringsordre' };
@@ -89,15 +89,22 @@ describe.skipIf(!TESTBASE_URL)(
       const k = (kropp as { kommando?: unknown }).kommando;
       if (k && typeof k === 'object' && !('brevtekst' in k)) {
         const journal = await journalen(sakId);
+        const part = bruker === o.bh ? 'BH' : 'TE';
+        const { kode, loepenummer, brevhode, kontraktsforkortelse } = await brevgrunnlagFor(
+          o,
+          sakId,
+          part
+        );
         const vist = forhaandsvis(
           k,
           {
             sakId,
             aktoerId: bruker.id,
-            part: bruker === o.bh ? 'BH' : 'TE',
+            part,
             teamId: null,
-            sakskode: await sakskodeFor(o, sakId, bruker === o.bh ? 'BH' : 'TE'),
-            kontraktsforkortelse: KONTRAKTSFORKORTELSE,
+            sakskode: { kode, loepenummer },
+            kontraktsforkortelse,
+            brevhode,
             kontraktsfrister: [],
             tidspunkt: () => new Date(),
             nyId: randomUUID,
@@ -151,6 +158,83 @@ describe.skipIf(!TESTBASE_URL)(
     afterAll(async () => {
       await server?.stopp();
       if (o) await rydd(o);
+    });
+
+    it('sender med forhåndsvisningens hode og beholder det i journalen etter at drift retter kildene (LV-U88, MM-U57, MM-U58)', async () => {
+      const sakId = await opprettKjernesak(o);
+      const saksti = `/api/kjerne/saker/${sakId}`;
+      const teKopi = [{ navn: 'Ada Li', organisasjon: 'Kontroll AS' }];
+      const bhKopi = [{ navn: 'Mia Berg', organisasjon: 'Tilsyn AS' }];
+      const sett = (representant: string, kopi: typeof teKopi) =>
+        o.datalag.base.pool
+          .request()
+          .input('prosjekt', o.prosjekt.id)
+          .input('byggherre', 'Byggherre AS')
+          .input('totalentreprenor', 'Bygg AS')
+          .input('kontraktsforkortelse', 'K201')
+          .input('kontraktsnavn', 'Ombygging')
+          .input('websak_saksnummer', '26/0042')
+          .input('byggherre_representant_navn', representant)
+          .input('byggherre_representant_stilling', 'Prosjektleder')
+          .input('totalentreprenor_representant_navn', 'Ola Mo')
+          .input('totalentreprenor_representant_stilling', 'Anleggsleder')
+          .input('te_kopiliste', JSON.stringify(kopi))
+          .input('bh_kopiliste', JSON.stringify(bhKopi))
+          .execute('koe_drift.sett_kontraktsparter');
+
+      await sett('Per Vik', teKopi);
+      try {
+        const hent = (sti: string, bruker = o.te) =>
+          kall(server.url, sti, { bruker, prosjektId: o.prosjekt.id });
+        const { kropp } = await hent(`${saksti}/sakskode`);
+        const hode = {
+          prosjektnavn: 'Testmiljøet',
+          kontraktsnavn: 'Ombygging',
+          websak_saksnummer: '26/0042',
+          avsender: { navn: 'Testbruker', organisasjon: 'Bygg AS' },
+          mottaker: { navn: 'Per Vik', stilling: 'Prosjektleder', organisasjon: 'Byggherre AS' },
+          kopi: teKopi,
+        };
+        expect(kropp.brevhode).toEqual(hode);
+
+        const sendt = await send(sakId, { expected_version: 1, kommando: PAABEROPELSE });
+        expect(sendt.status, JSON.stringify(sendt.kropp)).toBe(201);
+        const vederlag = await laas(sakId, { expected_version: 2, kommando: VEDERLAGSKRAV });
+        await sett('Anne Mo', []);
+        const avvist = await sendSom(sakId, vederlag);
+        expect(avvist.status).toBe(400);
+        expect(avvist.kropp).toMatchObject({
+          rule: 'ANNEN_BREVTEKST',
+          message: expect.stringContaining('Mottakerens navn'),
+        });
+        const naa = await hent(saksti);
+        expect(naa.kropp.brevhode).toMatchObject({ mottaker: { navn: 'Anne Mo' }, kopi: [] });
+        const bh = await hent(saksti, o.bh);
+        expect(bh.kropp.brevhode).toMatchObject({
+          avsender: { organisasjon: 'Byggherre AS' },
+          mottaker: { navn: 'Ola Mo', stilling: 'Anleggsleder', organisasjon: 'Bygg AS' },
+          kopi: bhKopi,
+        });
+
+        const journal = await journalen(sakId);
+        expect(journal).toHaveLength(2);
+        const rad = journal[1];
+        expect(brevhodeI(rad)).toEqual(kropp.brevhode);
+        expect(lesJournal(journal, KJERNE.leserformat)[1]).toMatchObject({
+          art: 'dokument',
+          dokument: { brevhode: hode },
+        });
+      } finally {
+        await o.datalag.base.pool.request().input('prosjekt', o.prosjekt.id).batch(`
+          DELETE FROM koe.kopimottaker WHERE prosjekt_id = @prosjekt;
+          UPDATE koe.kontraktsparter
+          SET byggherre_navn = N'Byggherren', totalentreprenor_navn = N'Totalentreprenøren',
+              kontraktsnavn = NULL, websak_saksnummer = NULL,
+              byggherre_representant_navn = NULL, byggherre_representant_stilling = NULL,
+              totalentreprenor_representant_navn = NULL, totalentreprenor_representant_stilling = NULL
+          WHERE prosjekt_id = @prosjekt;
+        `);
+      }
     });
 
     // Kilde: invariant 4 i 2.3 i hovedplanen og kravet fra #711 i #418: et nytt forsøk

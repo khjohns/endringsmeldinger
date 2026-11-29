@@ -359,16 +359,16 @@ lagring = "SQL Server"
 type = ["transaksjon"]
 status = "i bruk"
 beskrivelse = """
-Journalen: ett dokument per brev, med teksten slik den ble sendt. En trigger
-avviser endring og sletting. Teamet står bare når det er entydig (DL-U4).
+Journalen: ett dokument per brev, med teksten og brevhodet slik de ble sendt (LV-U88).
+En trigger avviser endring og sletting. Teamet står bare når det er entydig (DL-U4).
 Sakslisten leser hendelsene i prosjektet gjennom `koe_api.saksliste` og regner
 statusen og tallene i kjernen ved lesing; ingen oppsummering lagres (#1022)."""
 lagres_fra = "`koe_api.opprett_sak` skriver `sak_opprettet` og `koe_api.skriv_hendelse` de andre brevene, kalt fra `server/kommandoer.ts`. `koe_api.skriv_hendelse` kalles fra `POST /api/kjerne/saker/<sak_id>/kommandoer` (#661), og `koe_api.opprett_sak` fra `POST /api/kjerne/saker` (#370)."
 fra_catenda = "Delvis. Sakstittelen i `sak_opprettet` kan være tittelen på en topic i Catenda (KT-U6, C22)."
 kan_gjenoppbygges = "nei. Journalen er kilden alt annet regnes fra."
 personopplysninger = """
-`aktor_id` peker på en bruker. Fritekst i `data` kan inneholde
-personopplysninger."""
+`aktor_id` peker på en bruker. Brevhodet fryser navnene på avsenderen, mottakeren og
+kopimottakerne (LV-U88). Fritekst i `data` kan også inneholde personopplysninger."""
 skrivere = [
     "database/migrasjoner/20261116130000_opprettelse_med_kontraktsteamene.sql (`koe_api.opprett_sak`, innført i `20261016120000_kommandoer.sql`)",
     "database/migrasjoner/20261104100000_sakskode.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`)",
@@ -586,15 +586,31 @@ beskrivelse = """
 Navnene på byggherren og totalentreprenøren i prosjektet (#1398), og
 kontraktsforkortelsen i merkingen av brevene (LV-U44, arbeidsvalget N1 04.11 i #1497).
 Ett prosjekt er én kontrakt (DL-U14). Navnene og forkortelsen settes sammen, og uten
-rad har prosjektet ingen. Et sendt brev fryser navnene det viste (LV-U1, #1173), og en
-rettet forkortelse gjelder bare nye brev (LV-U24)."""
-lagres_fra = "Driftsskriptet `server/registrering.ts kontraktsparter`. Lest av `koe_api.kontraktsparter` fra `server/prosjekter.ts` (`GET /api/projects/:id`, `settings.contract`)."
+rad har prosjektet ingen. Kontraktens navn, saksnummeret i Websak og hver sides
+representant med navn og stilling kan føres her (LV-U88). Endringer gjelder nye brev."""
+lagres_fra = "Driftsskriptet `server/registrering.ts kontraktsparter`. `koe_api.kontraktsparter` leser opplysningene for prosjektinnstillingene og brevhodet."
 fra_catenda = "Nei."
 kan_gjenoppbygges = "nei. Kontrakten er kilden."
-personopplysninger = "Navnene er normalt virksomheter. Et enkeltpersonforetak har innehaverens navn i foretaksnavnet."
-skrivere = ["database/migrasjoner/20261113100000_kontraktsfrister.sql (`koe_drift.sett_kontraktsparter`, innført i `20261030100000_kontraktsparter.sql`, kalt fra `server/registrering.ts`)"]
+personopplysninger = "Representantenes navn og stillinger. Et enkeltpersonforetak har innehaverens navn i foretaksnavnet."
+skrivere = ["database/migrasjoner/20261129100000_brevhode.sql (`koe_drift.sett_kontraktsparter`, kalt fra `server/registrering.ts`)"]
 funn = []
 belegg = "L 30.10: migrasjonen. K 30.10: `server/tester/registrering.test.ts` og `server/tester/prosjekter.test.ts`. L 04.11: `20261104100000_sakskode.sql`. K 04.11: de samme testene."
+
+[[tabell]]
+navn = "koe.kopimottaker"
+lagring = "SQL Server"
+type = ["grunndata"]
+status = "i bruk"
+beskrivelse = """
+Én rad per plass i kopilisten for en kontraktsside i prosjektet. Nye brev
+fryser navnet og organisasjonen for hver mottaker på avsenderens liste (LV-U88)."""
+lagres_fra = "Driftsskriptet `server/registrering.ts kontraktsparter`."
+fra_catenda = "Nei."
+kan_gjenoppbygges = "nei. Drift fører listen."
+personopplysninger = "Kopimottakernes navn og organisasjoner."
+skrivere = ["database/migrasjoner/20261129100000_brevhode.sql (`koe_drift.sett_kontraktsparter`)"]
+funn = []
+belegg = "Migrasjonen og `server/tester/registrering.test.ts`."
 
 [[tabell]]
 navn = "koe.godkjenningspakke"

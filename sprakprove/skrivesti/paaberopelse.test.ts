@@ -27,7 +27,7 @@ import {
 } from '../../src/lib/kjernesak/brevtekst.ts';
 import type { Kjernesak } from '../../src/lib/api/kjerne.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
-import type { Journalrad } from '../../kjerne/typer.ts';
+import type { Brevhode, Journalrad } from '../../kjerne/typer.ts';
 
 /** Skjemaet slik TE fyller det ut i Varden, med katalogens koder for forholdet. */
 const utfylling = (endring: Partial<Utfylling>): Utfylling => ({
@@ -80,12 +80,13 @@ describe.skipIf(!TESTBASE_URL)('påberopelsen fra skjemaet i Varden mot TS-serve
       prosjektId: o.prosjekt.id,
     });
     expect(svar.status, JSON.stringify(svar.kropp)).toBe(200);
-    const { kode, loepenummer, kontraktsforkortelse } = svar.kropp as {
+    const { kode, loepenummer, kontraktsforkortelse, brevhode } = svar.kropp as {
       kode: 'koe' | 'eo';
       loepenummer: number;
       kontraktsforkortelse: string | null;
+      brevhode: Brevhode;
     };
-    return { sakskode: { kode, loepenummer }, kontraktsforkortelse };
+    return { sakskode: { kode, loepenummer }, kontraktsforkortelse, brevhode };
   };
 
   /** Som skjemaet: teksten kjernen lager for saken slik den er lastet, og kravet med den. */

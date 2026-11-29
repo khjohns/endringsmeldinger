@@ -22,11 +22,12 @@ import {
   UNDERKATEGORI_FRA_KATALOGEN,
 } from '#kjerne/format/koder.ts';
 import type { Kjerne } from '#kjerne/versjon.ts';
-import type { Avsnitt, Part, Vedlegg } from '#kjerne/typer.ts';
+import type { Avsnitt, Brevhode, Part, Vedlegg } from '#kjerne/typer.ts';
 
 /** Brevet avsenderen kontrollerer i brevkontrollen. */
 export type Kontrollbrev = {
   avsnitt: Avsnitt[];
+  brevhode?: Brevhode;
   merking: string | null;
   deresRef: string[];
   tittel: string | null;

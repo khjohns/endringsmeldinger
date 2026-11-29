@@ -42,7 +42,13 @@
     b: Kjernebrev | { programfeil: string } | null
   ): Kontrollbrev | null {
     if (!harTekst(b)) return null;
-    return { avsnitt: b.avsnitt, merking: b.merking, deresRef: b.deresRef, tittel: b.brevtittel };
+    return {
+      avsnitt: b.avsnitt,
+      brevhode: b.brevhode,
+      merking: b.merking,
+      deresRef: b.deresRef,
+      tittel: b.brevtittel,
+    };
   }
 </script>
 
@@ -69,6 +75,7 @@
     avsnitt,
     merking,
     deresRef,
+    brevhode,
     tittel,
     svarerPaa,
     relasjoner = [],
@@ -141,7 +148,7 @@
   // på nytt (LV-U46, LV-U51).
   let kontrollertTekst: string | null = null;
   $effect.pre(() => {
-    const naa = detSomKontrolleres({ avsnitt, merking, deresRef, tittel });
+    const naa = detSomKontrolleres({ avsnitt, brevhode, merking, deresRef, tittel });
     if (kontrollertTekst !== null && naa !== kontrollertTekst) kontrollert = false;
     kontrollertTekst = naa;
   });
@@ -187,7 +194,7 @@
       ? proevIgjen()
       : kjernesak.send(
           kommando,
-          $state.snapshot(kontrollerteFelt({ avsnitt, merking, deresRef, tittel }))
+          $state.snapshot(kontrollerteFelt({ avsnitt, brevhode, merking, deresRef, tittel }))
         ));
     if (sendt) onsendt();
     else if (!kjernesak.venterPaa?.(kommando)) onavvist?.();

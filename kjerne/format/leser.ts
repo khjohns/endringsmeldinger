@@ -12,9 +12,11 @@
 
 import {
   BESLUTNINGSGRUNNLAG,
+  BREVHODE,
   BREVTEKST,
   HJEMMEL,
   DOKUMENT,
+  FORMAT_MED_BREVHODE,
   FORMAT_MED_BREVOPPBYGNING,
   KRAV,
   OPPLYSNING,
@@ -45,6 +47,7 @@ import {
 import type {
   Avsnitt,
   Beslutningsgrunnlag,
+  Brevhode,
   Dokument,
   Domenehendelse,
   Hjemmel,
@@ -393,6 +396,14 @@ export function brevtekstI(rad: Journalrad): Avsnitt[] | null {
   return avsnitt.every((a) => avvikIOppbygningen(a, rad.format) === null) ? avsnitt : null;
 }
 
+/** De frosne opplysningene til brevhodet, når raden har dem. */
+export function brevhodeI(rad: Journalrad): Brevhode | null {
+  const hode = rad.data.brevhode;
+  if ((rad.format ?? 0) < FORMAT_MED_BREVHODE || hode === undefined || feilI(hode, BREVHODE).length)
+    return null;
+  return hode as Brevhode;
+}
+
 function avvikIOppbygningen(a: Avsnitt, format: Journalrad['format']): string | null {
   if (a.oppbygning === undefined) return null;
   if ((format ?? 0) < FORMAT_MED_BREVOPPBYGNING)
@@ -418,6 +429,7 @@ function lesDokument(h: Journalrad): Dokument {
     dokumentasjon?: Vedlegg[];
     brevtekst?: Avsnitt[];
     brevtittel?: string;
+    brevhode?: Brevhode;
     tittelopplysninger?: Tittelopplysninger;
     traadtittel?: string;
     brevnummer?: number;
@@ -523,6 +535,7 @@ function lesDokument(h: Journalrad): Dokument {
     svar: (data.svar ?? []).map((v, i) => lesSvar(v, id, `$.svar[${i}]`)),
     brevtekst: data.brevtekst ?? null,
     brevtittel: data.brevtittel ?? null,
+    brevhode: data.brevhode ?? null,
     ...(data.traadtittel === undefined ? {} : { traadtittel: data.traadtittel }),
     brevnummer: data.brevnummer ?? null,
     merking: data.merking ?? null,
@@ -645,6 +658,12 @@ function lesDokument(h: Journalrad): Dokument {
         : 'korrespondansetypen står i et dokument som ikke er registrert korrespondanse'
     );
   // G-15 i BF-49, kravet 11.11 i #807: nummeret avsenderen ga korrespondansen, venter på LV-U45.
+  if (data.brevhode !== undefined) {
+    if ((h.format ?? 0) < FORMAT_MED_BREVHODE)
+      throw new Uforstaatt('brevhodet krever format 2 (B-10)');
+    if (!data.brevtekst || registrert)
+      throw new Uforstaatt('brevhodet står bare i et sendt brev med tekst fra løsningen (LV-U88)');
+  }
   if (data.brevnummer !== undefined && erRegistrert(dokument.opplysninger))
     throw new Uforstaatt('korrespondanse lagt til har ikke noe nummer i saken ennå (LV-U45)');
   if (data.sendemaate !== undefined && data.korrespondansetype !== 'brev')
@@ -778,6 +797,7 @@ function ikkeISaken(h: Journalrad, data: Record<string, unknown>): Dokument {
     utsagn: [],
     brevtekst: null,
     brevtittel: null,
+    brevhode: null,
     brevnummer: null,
     merking: null,
     deresRef: [],

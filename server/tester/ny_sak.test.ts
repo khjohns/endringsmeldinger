@@ -14,7 +14,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { opprettelse } from '../../kjerne/kommandoer/opprettelse.ts';
 import { forhaandsvis, forhaandsvistBrev } from '../../kjerne/kommandoer/skriving.ts';
-import type { Journalrad, Sakskode, Vedlegg } from '../../kjerne/typer.ts';
+import type { Brevhode, Journalrad, Sakskode, Vedlegg } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { catendaId } from '../autorisasjon.ts';
 import { STOERSTE_VEDLEGG, VEDLEGG_FOER_SAKEN } from '../vedlegg.ts';
@@ -32,7 +32,7 @@ import {
   startServer,
   TESTBASE_URL,
   type Testbruker,
-  sakskodeFor,
+  brevgrunnlagFor,
   KONTRAKTSFORKORTELSE,
 } from './testbase.ts';
 
@@ -42,7 +42,8 @@ const INNHOLD: Record<string, unknown> = { ...PAABEROPELSE.innhold };
 const KRAV = { ...PAABEROPELSE, innhold: INNHOLD };
 
 /** Det neste nummeret for KOE i prosjektet, som en ny sak får; lest før hver test (LV-U46). */
-let neste: Sakskode = { kode: 'koe', loepenummer: 0 };
+let neste: Sakskode;
+let brevhode: Brevhode;
 
 /** Den låste teksten kjernen gir for påberopelsen i en sak som ennå ikke finnes (LV-U2). */
 function brevfeltene(
@@ -76,6 +77,7 @@ function brevfeltene(
       part: 'TE',
       teamId: null,
       sakskode: neste,
+      brevhode,
       kontraktsforkortelse,
       kontraktsfrister: [],
       tidspunkt: () => new Date(),
@@ -99,7 +101,9 @@ describe.skipIf(!TESTBASE_URL)('saken og den første påberopelsen i én handlin
     server = await startServer(o);
   });
   beforeEach(async () => {
-    neste = await sakskodeFor(o);
+    const grunnlag = await brevgrunnlagFor(o, randomUUID());
+    neste = { kode: grunnlag.kode, loepenummer: grunnlag.loepenummer };
+    brevhode = grunnlag.brevhode;
   });
   afterAll(async () => {
     await server?.stopp();
@@ -568,7 +572,9 @@ describe.skipIf(!TESTBASE_URL)('et prosjekt uten kontraktsforkortelse (S2 A i #1
     server = await startServer(o);
   });
   beforeEach(async () => {
-    neste = await sakskodeFor(o);
+    const grunnlag = await brevgrunnlagFor(o, randomUUID());
+    neste = { kode: grunnlag.kode, loepenummer: grunnlag.loepenummer };
+    brevhode = grunnlag.brevhode;
   });
   afterAll(async () => {
     await server?.stopp();

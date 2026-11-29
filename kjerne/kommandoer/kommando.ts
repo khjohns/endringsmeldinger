@@ -9,6 +9,7 @@
 
 import { KRAVFORM_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
+import { BREVHODE } from '../format/format.ts';
 import { vedleggsnoekkel } from './vedlegg.ts';
 import {
   DATO,
@@ -28,6 +29,7 @@ import {
   SPOR as SPORENE,
   VARSELSPOR,
   erKravpostvarselhjemmel,
+  type Brevhode,
   type Kravspor,
   type Part,
   type Spor,
@@ -65,6 +67,7 @@ export interface Svarutkast {
 /** Det avsenderen har sett. Registrert korrespondanse har ingen av feltene (MM-U58, LV-U2). */
 export interface ForhaandsvistBrev {
   brevtittel: string | null;
+  brevhode?: Brevhode;
   merking: string | null;
   deres_ref: string[];
   brevtekst: string[];
@@ -329,6 +332,7 @@ const SVARUTKAST = objekt(
 
 const BREVFELT = {
   brevtittel: { type: ['string', 'null'] },
+  brevhode: BREVHODE,
   merking: { type: ['string', 'null'] },
   deres_ref: { type: 'array', items: TEKST },
   brevtekst: liste(TEKST),

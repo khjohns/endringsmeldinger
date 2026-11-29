@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, apiFetch } from '../client';
-import { hentKjernesakMedMerking } from '../kjerne';
+import { hentKjernesakMedMerking, hentSaksmerkingForNySak } from '../kjerne';
 
 vi.mock('../client', async (original) => ({
   ...(await original<typeof import('../client')>()),
@@ -31,6 +31,24 @@ describe('saken med merkingen (review av #2202)', () => {
       '/api/kjerne/saker/s-1',
       '/api/projects/p-1/kontraktsfrister',
     ]);
+  });
+
+  it('gir forhåndsvisningen hodet fra både en tildelt sak og en ny sak (LV-U88, MM-U58)', async () => {
+    const sakskode = { kode: 'koe', loepenummer: 17 };
+    const brevhode = {
+      prosjektnavn: 'Skolegården',
+      kontraktsnavn: 'Ombygging',
+      websak_saksnummer: '26/0042',
+      avsender: { navn: 'Ada Li', organisasjon: 'Bygg AS' },
+      mottaker: { navn: 'Per Vik', stilling: 'Prosjektleder', organisasjon: 'Kommunen' },
+      kopi: [{ navn: 'Mia Berg', organisasjon: 'Tilsyn AS' }],
+    };
+    vi.mocked(apiFetch)
+      .mockResolvedValueOnce({ ...SAKEN, sakskode, brevhode, kontraktsforkortelse: 'K201' })
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ ...sakskode, brevhode, kontraktsforkortelse: 'K201' });
+    expect((await hentKjernesakMedMerking('s-1', 'p-1')).merking?.brevhode).toEqual(brevhode);
+    expect((await hentSaksmerkingForNySak('p-1')).brevhode).toEqual(brevhode);
   });
 
   it('en 403 fra merkingen etter at saken er lest, sier ikke at saken mangler tilgang', async () => {

@@ -267,7 +267,7 @@ describe('formatet (7.1.2, 4.4)', () => {
     return { k, rader };
   }
 
-  it('hvert dokument er én rad med skriveformatet, uten null og uten tomme verdier, også brevet med tre svar', async () => {
+  it('hvert dokument er én rad med skriveformatet, også brevet med tre svar', async () => {
     const { k, rader } = await forloepA();
     expect(rader.map((r) => r.versjon)).toEqual(rader.map((_r, i) => i + 1));
     expect(

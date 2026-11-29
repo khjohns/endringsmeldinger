@@ -401,13 +401,17 @@ export async function sakskodeFor(
   sakId: string = randomUUID(),
   side: 'TE' | 'BH' = 'TE'
 ): Promise<{ kode: 'koe' | 'eo'; loepenummer: number }> {
+  const { kode, loepenummer } = await brevgrunnlagFor(o, sakId, side);
+  return { kode, loepenummer };
+}
+
+export async function brevgrunnlagFor(o: Oppsett, sakId: string, side: 'TE' | 'BH' = 'TE') {
   const [bruker, team] = side === 'TE' ? [o.te, o.prosjekt.teTeam] : [o.bh, o.prosjekt.bhTeam];
-  const { kode, loepenummer } = await lesNesteSakskode(
+  return lesNesteSakskode(
     o.datalag.kjoeretid.pool,
     { aktor: bruker.id, prosjekt: o.prosjekt.id, side, team: catendaId(team)! },
     sakId
   );
-  return { kode, loepenummer };
 }
 
 /**
@@ -425,6 +429,10 @@ export async function medLaastTekst(
     { aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' as const },
     sakId
   );
+  const { kode, loepenummer, brevhode, kontraktsforkortelse, klokkaIBasen } = await brevgrunnlagFor(
+    o,
+    sakId
+  );
   const vist = forhaandsvis(
     kommando,
     {
@@ -432,10 +440,11 @@ export async function medLaastTekst(
       aktoerId: o.te.id,
       part: 'TE',
       teamId: null,
-      sakskode: await sakskodeFor(o, sakId),
-      kontraktsforkortelse: o.kontraktsforkortelse,
+      sakskode: { kode, loepenummer },
+      kontraktsforkortelse,
+      brevhode,
       kontraktsfrister: [],
-      tidspunkt: () => new Date(),
+      tidspunkt: () => new Date(klokkaIBasen),
       nyId: randomUUID,
     },
     journal,

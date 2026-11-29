@@ -4,7 +4,7 @@
  * dokument. Hvert krav, svar, utsagn og hver opplysning har en UUID fra
  * serveren, og relasjonene står som `gjelder` og `erstatter`.
  *
- * `data` har ingen `null`, ingen tom liste og ingen tom streng. Et felt som
+ * Utenom brevhodet har `data` ingen `null` eller tom liste, og ingen tom streng. Et felt som
  * mangler, betyr at parten ikke har sagt det, eller at det ikke hører til arten.
  * Et ukjent felt, en ukjent art eller et felt arten krever som mangler, gjør
  * raden ikke forstått (4.4, MM-U2). Skjemaene her er formen, sammen med skjemaene for et spor
@@ -50,6 +50,7 @@ import {
 export const FORMAT = 2;
 
 export const FORMAT_MED_BREVOPPBYGNING = 2;
+export const FORMAT_MED_BREVHODE = 2;
 
 /**
  * Det høyeste formatet kjernen leser. Et nytt format leses i én versjon av
@@ -370,6 +371,29 @@ export const VEDLEGG: Skjema = objekt(
   ['vedlegg_id', 'filnavn', 'innhold_sha256']
 );
 
+const HODETEKST = { type: ['string', 'null'], minLength: 1 };
+const PART_I_HODET = { navn: HODETEKST, organisasjon: HODETEKST };
+
+/** LV-U88: kildene til brevhodet i format 2, med tom liste og null for manglende opplysninger. */
+export const BREVHODE: Skjema = objekt(
+  {
+    prosjektnavn: HODETEKST,
+    kontraktsnavn: HODETEKST,
+    websak_saksnummer: HODETEKST,
+    avsender: objekt(PART_I_HODET, ['navn', 'organisasjon']),
+    mottaker: objekt({ ...PART_I_HODET, stilling: HODETEKST }, [
+      'navn',
+      'stilling',
+      'organisasjon',
+    ]),
+    kopi: {
+      type: 'array',
+      items: objekt({ navn: TEKST, organisasjon: TEKST }, ['navn', 'organisasjon']),
+    },
+  },
+  ['prosjektnavn', 'kontraktsnavn', 'websak_saksnummer', 'avsender', 'mottaker', 'kopi']
+);
+
 /**
  * `data` i `dokument_registrert`. Elementene kontrolleres hver for seg etter `spor` eller `art`.
  * `spor` hører til et brev registrert som dokumentasjon (OV-U4, OV-U16), som har beskrivelsen
@@ -390,6 +414,7 @@ export const DOKUMENT: Skjema = objekt(
     dokumentasjon: liste(VEDLEGG),
     brevtekst: BREVTEKST,
     brevtittel: TEKST,
+    brevhode: BREVHODE,
     tittelopplysninger: TITTEL_OPPLYSNINGER,
     traadtittel: TEKST,
     brevnummer: { type: 'integer', minimum: 1 },

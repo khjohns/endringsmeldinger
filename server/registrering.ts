@@ -13,7 +13,11 @@
  *   KOE_DRIFT_TILKOBLING=… node server/registrering.ts kontraktsteam oslobygg \
  *     [--bh … --te … --en-totalentreprenoer]
  *   KOE_DRIFT_TILKOBLING=… node server/registrering.ts kontraktsparter oslobygg \
- *     [--byggherre "…" --totalentreprenoer "…" --kontraktsforkortelse K201]
+ *     [--byggherre "…" --totalentreprenoer "…" --kontraktsforkortelse K201
+ *       --kontraktsnavn "…" --websak-saksnummer "…"
+ *       --bh-representant "…" --bh-representant-stilling "…"
+ *       --te-representant "…" --te-representant-stilling "…"
+ *       --bh-kopiliste '[{"navn":"…","organisasjon":"…"}]' --te-kopiliste '[]']
  *   KOE_DRIFT_TILKOBLING=… node server/registrering.ts kontraktsfrister oslobygg \
  *     [kontraktssum <kroner> | ny | rett <frist-id> | fjern <frist-id>] \
  *     [--nummer E.1.2 | --uten-nummer] [--frist "Sluttfrist"] [--dato 2027-06-30] \
@@ -28,7 +32,9 @@
  * `--te` ha flere team (`--bh a b`). Med `--en-totalentreprenoer` bekrefter drift at
  * alle TE-teamene hører til samme totalentreprenør, og uten den avvises teamene (DL-U14).
  * `kontraktsparter` setter navnene på byggherren og totalentreprenøren og
- * kontraktsforkortelsen, alle sammen, og viser dem uten flaggene (#1398, #1497).
+ * kontraktsforkortelsen samlet ved skriving. Brevhodeflagg som utelates, lar verdien stå.
+ * En tom streng fjerner en opplysning. En kopiliste erstattes i oppgitt rekkefølge, og
+ * `[]` tømmer den. Uten flagg vises innstillingene (LV-U88).
  * `kontraktsfrister` viser kontraktssummen og fristtabellen med satsen, setter
  * kontraktssummen, registrerer en ny frist, retter det som oppgis for en frist og
  * lar resten stå, eller fjerner en frist så lenge prosjektet ikke har saker (GFK-U16, GFK-U18, GFK-U22).
@@ -174,6 +180,14 @@ export interface Kontraktsparter {
   totalentreprenor_navn: string;
   /** K201 i merkingen `K201-KOE-17-03` (LV-U44). Bare A–Z og 0–9. */
   kontraktsforkortelse: string;
+  kontraktsnavn: string | null;
+  websak_saksnummer: string | null;
+  byggherre_representant_navn: string | null;
+  byggherre_representant_stilling: string | null;
+  totalentreprenor_representant_navn: string | null;
+  totalentreprenor_representant_stilling: string | null;
+  bh_kopiliste: string | null;
+  te_kopiliste: string | null;
 }
 
 /** Navnene på partene, eller `null` når de ikke er satt. */
@@ -198,6 +212,26 @@ async function settKontraktsparter(
       .input('byggherre', sql.NVarChar(4000), parter.byggherre_navn)
       .input('totalentreprenor', sql.NVarChar(4000), parter.totalentreprenor_navn)
       .input('kontraktsforkortelse', sql.NVarChar(4000), parter.kontraktsforkortelse)
+      .input('kontraktsnavn', sql.NVarChar(4000), parter.kontraktsnavn)
+      .input('websak_saksnummer', sql.NVarChar(4000), parter.websak_saksnummer)
+      .input('byggherre_representant_navn', sql.NVarChar(4000), parter.byggherre_representant_navn)
+      .input(
+        'byggherre_representant_stilling',
+        sql.NVarChar(4000),
+        parter.byggherre_representant_stilling
+      )
+      .input(
+        'totalentreprenor_representant_navn',
+        sql.NVarChar(4000),
+        parter.totalentreprenor_representant_navn
+      )
+      .input(
+        'totalentreprenor_representant_stilling',
+        sql.NVarChar(4000),
+        parter.totalentreprenor_representant_stilling
+      )
+      .input('bh_kopiliste', sql.NVarChar(sql.MAX), parter.bh_kopiliste)
+      .input('te_kopiliste', sql.NVarChar(sql.MAX), parter.te_kopiliste)
       .execute('koe_drift.sett_kontraktsparter'),
     [52043, 52065, 52073, 52074]
   );
@@ -348,6 +382,14 @@ const VALG = {
   byggherre: { type: 'string' },
   totalentreprenoer: { type: 'string' },
   kontraktsforkortelse: { type: 'string' },
+  kontraktsnavn: { type: 'string' },
+  'websak-saksnummer': { type: 'string' },
+  'bh-representant': { type: 'string' },
+  'bh-representant-stilling': { type: 'string' },
+  'te-representant': { type: 'string' },
+  'te-representant-stilling': { type: 'string' },
+  'bh-kopiliste': { type: 'string' },
+  'te-kopiliste': { type: 'string' },
   frist: { type: 'string' },
   dato: { type: 'string' },
   nummer: { type: 'string' },
@@ -363,7 +405,19 @@ const VALG = {
 
 type Valg = keyof typeof VALG;
 const FELLES = ['prosjekt', 'bh', 'te', 'en-totalentreprenoer'];
-const PARTER: Valg[] = ['byggherre', 'totalentreprenoer', 'kontraktsforkortelse'];
+const PARTER: Valg[] = [
+  'byggherre',
+  'totalentreprenoer',
+  'kontraktsforkortelse',
+  'kontraktsnavn',
+  'websak-saksnummer',
+  'bh-representant',
+  'bh-representant-stilling',
+  'te-representant',
+  'te-representant-stilling',
+  'bh-kopiliste',
+  'te-kopiliste',
+];
 const FRISTER: Valg[] = [
   'nummer',
   'uten-nummer',
@@ -518,24 +572,42 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
     const prosjekt = prosjektFra();
     avvisFlagg(BARE_REGISTRER, 'registrer');
     if (oppgittTeam) throw new Registreringsfeil('--bh og --te gjelder bare «kontraktsteam».');
-    if (
-      v.byggherre === undefined &&
-      v.totalentreprenoer === undefined &&
-      v.kontraktsforkortelse === undefined
-    ) {
+    if (PARTER.every((flagg) => v[flagg] === undefined)) {
       const parter = await lesKontraktsparter(await a.pool(), prosjekt);
       a.skriv(`Byggherre: ${parter?.byggherre_navn ?? '(ikke satt)'}`);
       a.skriv(`Totalentreprenør: ${parter?.totalentreprenor_navn ?? '(ikke satt)'}`);
       a.skriv(`Kontraktsforkortelse: ${parter?.kontraktsforkortelse ?? '(ikke satt)'}`);
+      a.skriv(`Kontraktsnavn: ${parter?.kontraktsnavn ?? '(ikke satt)'}`);
+      a.skriv(`Saksnummer i Websak: ${parter?.websak_saksnummer ?? '(ikke satt)'}`);
+      a.skriv(`Byggherrens representant: ${parter?.byggherre_representant_navn ?? '(ikke satt)'}`);
+      a.skriv(
+        `Byggherrens representants stilling: ${parter?.byggherre_representant_stilling ?? '(ikke satt)'}`
+      );
+      a.skriv(
+        `Totalentreprenørens representant: ${parter?.totalentreprenor_representant_navn ?? '(ikke satt)'}`
+      );
+      a.skriv(
+        `Totalentreprenørens representants stilling: ${parter?.totalentreprenor_representant_stilling ?? '(ikke satt)'}`
+      );
+      a.skriv(`Byggherrens kopiliste: ${parter?.bh_kopiliste ?? '[]'}`);
+      a.skriv(`Totalentreprenørens kopiliste: ${parter?.te_kopiliste ?? '[]'}`);
       return;
     }
     const parter = {
       byggherre_navn: paakrevd(v.byggherre, 'byggherre'),
       totalentreprenor_navn: paakrevd(v.totalentreprenoer, 'totalentreprenoer'),
       kontraktsforkortelse: paakrevd(v.kontraktsforkortelse, 'kontraktsforkortelse'),
+      kontraktsnavn: v.kontraktsnavn ?? null,
+      websak_saksnummer: v['websak-saksnummer'] ?? null,
+      byggherre_representant_navn: v['bh-representant'] ?? null,
+      byggherre_representant_stilling: v['bh-representant-stilling'] ?? null,
+      totalentreprenor_representant_navn: v['te-representant'] ?? null,
+      totalentreprenor_representant_stilling: v['te-representant-stilling'] ?? null,
+      bh_kopiliste: v['bh-kopiliste'] ?? null,
+      te_kopiliste: v['te-kopiliste'] ?? null,
     };
     await settKontraktsparter(await a.pool(), prosjekt, parter);
-    a.skriv(`Navnene og kontraktsforkortelsen i ${prosjekt} er lagret.`);
+    a.skriv(`Kontraktsopplysningene i ${prosjekt} er lagret.`);
     return;
   }
 

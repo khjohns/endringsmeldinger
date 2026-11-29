@@ -895,6 +895,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('migrasjonene i database/migrasjoner', ()
         'kontraktsfrist',
         'kontraktsparter',
         'kontraktssum',
+        'kopimottaker',
         'kvittering',
         'leveringskvittering',
         'leveringsoppdrag',

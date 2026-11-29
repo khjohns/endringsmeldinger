@@ -23,7 +23,7 @@ import {
   vurder,
 } from '../kommandoer/skriving.ts';
 import { P1, medKravpostIder, mellomlager } from './klient.ts';
-import type { Avsnitt, Journalrad, Krav, Opplysning, Part, Sakskode } from '../typer.ts';
+import type { Avsnitt, Brevhode, Journalrad, Krav, Opplysning, Part, Sakskode } from '../typer.ts';
 import type { Utledning } from '../utledning/utled.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -66,7 +66,12 @@ export function medFristrad(r: Data | undefined, krav: Krav | null): Data | unde
   return { frister: [{ gjelder: innholdIFristen(krav).frister[0]!.id, ...r }] };
 }
 
-export function sak(sakstittel = TITTEL, sakskode?: Sakskode, forkortelse: string | null = 'K201') {
+export function sak(
+  sakstittel = TITTEL,
+  sakskode?: Sakskode,
+  forkortelse: string | null = 'K201',
+  brevhode?: Brevhode
+) {
   // Driften kan endre kontraktsforkortelsen etter at saken har brev (`koe_drift.sett_kontraktsparter`).
   let kontraktsforkortelse = forkortelse;
   const journal: Journalrad[] = [
@@ -94,6 +99,7 @@ export function sak(sakstittel = TITTEL, sakskode?: Sakskode, forkortelse: strin
       teamId: null,
       sakskode: sakskode ?? KOE_17,
       kontraktsforkortelse,
+      brevhode,
       kontraktsfrister: [],
       tidspunkt: () => tid,
       nyId: randomUUID,
@@ -157,8 +163,7 @@ export function sak(sakstittel = TITTEL, sakskode?: Sakskode, forkortelse: strin
     journal.push(...utfall.hendelser);
     return utfall.hendelser.at(-1)!;
   };
-  /** Den låste teksten forhåndsvisningen gir, eller `null` når den avvises (A1). */
-  const vis = (part: Part, kommando: Data, kjerne = KJERNE): string[] | null => {
+  const visRad = (part: Part, kommando: Data, kjerne = KJERNE): Journalrad | null => {
     try {
       const vist = forhaandsvis(
         medIder(kommando),
@@ -167,11 +172,16 @@ export function sak(sakstittel = TITTEL, sakskode?: Sakskode, forkortelse: strin
         kjerne,
         mellomlager(kommando)
       );
-      return vist.godtatt ? laastTekst(vist.hendelser.at(-1)!) : null;
+      return vist.godtatt ? vist.hendelser.at(-1)! : null;
     } catch (feil) {
       if (feil instanceof Skrivefeil) throw new AssertionError({ message: feil.message });
       throw feil;
     }
+  };
+  /** Den låste teksten forhåndsvisningen gir, eller `null` når den avvises (A1). */
+  const vis = (part: Part, kommando: Data, kjerne = KJERNE): string[] | null => {
+    const rad = visRad(part, kommando, kjerne);
+    return rad ? laastTekst(rad) : null;
   };
   /** Avvisningen kommandoen får, eller `null` når den godtas. */
   const avvisning = (part: Part, kommando: Data, kjerne = KJERNE) => {
@@ -221,7 +231,19 @@ export function sak(sakstittel = TITTEL, sakskode?: Sakskode, forkortelse: strin
   };
   const u = () => utledJournal(journal, KJERNE);
   const krav = (spor: 'forhold' | 'vederlag' | 'frist') => gjeldendeKrav(u(), spor).id;
-  return { journal, send, vis, avvisning, avvist, rad, u, krav, endreForkortelse };
+  return {
+    journal,
+    kontekst,
+    send,
+    vis,
+    visRad,
+    avvisning,
+    avvist,
+    rad,
+    u,
+    krav,
+    endreForkortelse,
+  };
 }
 
 /** Det gjeldende kravet i sporet. Mangler det, feiler testen med en assertion. */

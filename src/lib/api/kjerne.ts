@@ -6,7 +6,14 @@
 import { ApiError, apiFetch } from '#lib/api/client.ts';
 import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
-import type { Journalrad, Korrespondansetype, Part, Sakskode, Vedlegg } from '#kjerne/typer.ts';
+import type {
+  Brevhode,
+  Journalrad,
+  Korrespondansetype,
+  Part,
+  Sakskode,
+  Vedlegg,
+} from '#kjerne/typer.ts';
 import type { Fristtabellsvar } from '#kjerne/spor/frist/visning.ts';
 import type { Visning } from '#kjerne/utledning/visning.ts';
 
@@ -33,6 +40,7 @@ export interface Kjernesak {
   part: Part | null;
   sakskode: Sakskode | null;
   kontraktsforkortelse: string | null;
+  brevhode: Brevhode | null;
   /** Tidspunktet i basen i UTC, som brevkontrollen lager teksten med (U-5 i BF-46). */
   klokka_i_basen: string;
   kan_foreslaa_sakskode: boolean;
@@ -85,6 +93,7 @@ interface Sakskodesvar {
   loepenummer: number;
   tildelt: boolean;
   kontraktsforkortelse: string | null;
+  brevhode: Brevhode | null;
   klokka_i_basen: string;
 }
 
@@ -92,10 +101,12 @@ const somMerking = ({
   kode,
   loepenummer,
   kontraktsforkortelse,
+  brevhode,
   klokka_i_basen,
 }: Sakskodesvar): Saksmerking => ({
   sakskode: { kode, loepenummer },
   kontraktsforkortelse,
+  brevhode: brevhode ?? undefined,
   klokka: { iBasen: klokka_i_basen, iNettleserenVedLastingen: Date.now() },
 });
 
@@ -156,7 +167,7 @@ export const hentSaksmerkingForNySak = (prosjektId: string) =>
  * Saken med merkingen brevteksten lages med. `null` når saken ikke har fått kode, og leseren
  * ikke kan få et forslag til koden.
  */
-export interface LastetKjernesak extends Omit<Kjernesak, 'klokka_i_basen'> {
+export interface LastetKjernesak extends Omit<Kjernesak, 'brevhode' | 'klokka_i_basen'> {
   merking: Saksmerking | null;
 }
 
@@ -168,12 +179,13 @@ export async function hentKjernesakMedMerking(
   sakId: string,
   prosjektId: string
 ): Promise<LastetKjernesak> {
-  const { klokka_i_basen, ...sak } = await hentKjernesak(sakId, prosjektId);
+  const { brevhode, klokka_i_basen, ...sak } = await hentKjernesak(sakId, prosjektId);
   if (sak.sakskode) {
     const merking = await medFristtabell(
       {
         sakskode: sak.sakskode,
         kontraktsforkortelse: sak.kontraktsforkortelse,
+        brevhode: brevhode ?? undefined,
         klokka: { iBasen: klokka_i_basen, iNettleserenVedLastingen: Date.now() },
       },
       prosjektId

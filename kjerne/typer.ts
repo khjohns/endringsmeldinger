@@ -453,6 +453,21 @@ export interface Vedlegg {
   innhold_sha256: string;
 }
 
+export interface Kopimottaker {
+  navn: string;
+  organisasjon: string;
+}
+
+/** Opplysningene fra prosjektet og avsenderen, frosset med brevet (LV-U88). */
+export interface Brevhode {
+  prosjektnavn: string | null;
+  kontraktsnavn: string | null;
+  websak_saksnummer: string | null;
+  avsender: { navn: string | null; organisasjon: string | null };
+  mottaker: { navn: string | null; stilling: string | null; organisasjon: string | null };
+  kopi: Kopimottaker[];
+}
+
 export interface Dokument {
   id: string;
   /** Parten som sendte dokumentet: den som la det til, eller den oppgitte (OV-U79, OV-U80). */
@@ -470,6 +485,7 @@ export interface Dokument {
   brevtekst: Avsnitt[] | null;
   /** Tittelen på et brev løsningen sendte, frosset med teksten (LV-U2, LV-U25, MM-U9, MM-U50, #1536). `null` ellers. */
   brevtittel: string | null;
+  brevhode: Brevhode | null;
   /** Brevets frosne betegnelse i tråden (MM-U57). */
   traadtittel?: string;
   /**
