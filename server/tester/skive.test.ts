@@ -233,7 +233,7 @@ describe.skipIf(!TESTBASE_URL)(
         const [brev] = oppdrag;
         const pdf = await brevdokument(brev.innhold, brev.dokumentnoekkel);
         const tekst = lesBrevPdf(pdf.innhold);
-        expect(tekst).toContain('\nByggherre AS\nv/ Per Vik, Prosjektleder\nByggherren\n');
+        expect(tekst).toContain('\nByggherre AS\nv/ Per Vik\nByggherren\n');
         expect(tekst).toMatch(/\nKopi:\nAda Li, Kontroll AS$/);
       } finally {
         await o.datalag.base.pool.request().input('prosjekt', o.prosjekt.id).batch(`

@@ -172,8 +172,7 @@ function gjengiBrevhodet(brev: Oppdragsbrev): BrevhodePdf | string {
     );
   const websak = hode.websak_saksnummer ? [hode.websak_saksnummer] : [];
   const tilParten = byggherren ? 'Totalentreprenøren' : 'Byggherren';
-  const { navn, stilling, organisasjon } = hode.mottaker;
-  const ved = [navn, stilling].filter((felt) => felt !== null).join(', ');
+  const { navn, organisasjon } = hode.mottaker;
   const vaar: Referansefelt = {
     etikett: byggherren && websak.length ? 'Vår ref. (saksnr.):' : 'Vår ref.:',
     verdier: [brev.merking, ...(byggherren ? websak : [])],
@@ -193,13 +192,12 @@ function gjengiBrevhodet(brev: Oppdragsbrev): BrevhodePdf | string {
     ],
     mottaker: [
       ...(organisasjon ? [{ tekst: organisasjon }] : []),
-      ...(ved ? [{ tekst: `v/ ${ved}` }] : []),
+      ...(navn ? [{ tekst: `v/ ${navn}` }] : []),
       { tekst: tilParten, dempet: true },
     ],
     referanser: [deres, vaar, { etikett: 'Dato:', verdier: [norskDato(brev.tidsstempel)] }],
     emne: [
       ...(hode.prosjektnavn ? [{ tekst: `Prosjekt: ${hode.prosjektnavn}`, dempet: true }] : []),
-      ...(hode.kontraktsnavn ? [{ tekst: `Kontrakt: ${hode.kontraktsnavn}`, dempet: true }] : []),
     ],
     tittel: tittel ?? null,
     kopi: hode.kopi.length

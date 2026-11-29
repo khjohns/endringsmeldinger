@@ -82,12 +82,12 @@ describe('det frosne brevhodet (#1173)', () => {
   it.each([
     [
       'BH',
-      'Byggherren\nFrida Foss\nRøed Utbygging\nv/ Rita Røed, Prosjektleder\nTotalentreprenøren',
+      'Byggherren\nFrida Foss\nRøed Utbygging\nv/ Rita Røed\nTotalentreprenøren',
       'Deres ref.:\nK201-KOE-005-01\nK201-KOE-005-02\nVår ref. (saksnr.):\nK201-KOE-005-03\n26/0042',
     ],
     [
       'TE',
-      'Totalentreprenøren\nFrida Foss\nRøed Utbygging\nv/ Rita Røed, Prosjektleder\nByggherren',
+      'Totalentreprenøren\nFrida Foss\nRøed Utbygging\nv/ Rita Røed\nByggherren',
       'Deres ref. (saksnr.):\nK201-KOE-005-01\nK201-KOE-005-02\n26/0042\nVår ref.:\nK201-KOE-005-03',
     ],
   ] as const)(
@@ -100,9 +100,13 @@ describe('det frosne brevhodet (#1173)', () => {
       expect(
         lest.startsWith(`Foss Anlegg\n${parter}\n${ref}\nDato:\n1. oktober 2026\nProsjekt: `)
       ).toBe(true);
+      // D.1.2.1: prosjektets navn, og deretter hva saken gjelder. Kontrakten og mottakerens
+      // stilling vises ikke (oppdragsgiver 29.11), men fryses fortsatt med hodet.
       expect(normaliser(lest)).toContain(
-        `Prosjekt: ${FROSSET_HODE.prosjektnavn} Kontrakt: ${FROSSET_HODE.kontraktsnavn}`
+        `Prosjekt: ${FROSSET_HODE.prosjektnavn} Svar på kravet i sak KOE-5`
       );
+      expect(lest).not.toContain(FROSSET_HODE.kontraktsnavn!);
+      expect(lest).not.toContain('Prosjektleder');
       expect(lest).toMatch(
         /Svar på kravet i sak KOE-5\nFørste avsnitt i brevet\.\nKopi:\nKim Moen, Kontraktsoppfølging\nSiv Lund, Prosjektarkivet$/
       );
