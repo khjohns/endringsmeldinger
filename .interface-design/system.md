@@ -120,7 +120,7 @@ Skriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevsk
   står under Vår ref. hos byggherren og under Deres ref. hos totalentreprenøren, og ledeteksten får
   «(saksnr.)». Sakens kode står i tittelen og referansene, ikke i et eget felt. Avsenderen står i
   brevhodet ved logoen, mottakeren som organisasjon, «v/ navn» og part, og prosjektet dempet over
-  tittelen (oppdragsgiver 29.11, PDF-en i #2556, Varden i #1173).
+  tittelen ([LV-U90](../docs/plans/vedtak.md#lv-u90)).
 - Hierarkiet bygges med vekt og blekknivå før størrelse.
 
 ## Avstand, mål og radius

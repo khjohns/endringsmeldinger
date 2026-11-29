@@ -33663,6 +33663,41 @@ kilde = "hovedplanen"
 tekst = "for rigg og drift eller for produktivitet hver for seg"
 utdrag = true
 
+[[gruppe.vedtak]]
+id = "LV-U90"
+dato = 2026-11-29
+hvem = "oppdragsgiver"
+kilde = ["#2556", "#1173"]
+klasse = "design"
+bindende_i = ["lv-u88"]
+sporsmal = '''
+Spørsmålene om feltene i brevhodet, stilt i tekst 29.11 i den direkte økta som bygde PDF-en i #2556 (PR B av #1173), med PDF-ene av et byggherrebrev og et totalentreprenørbrev ved siden av. Spørsmålene ordrett:
+
+1. «Skal «Sak:» ut av hodet, i PDF-en nå og i Varden i PR C?» og «Hvis ja, skal vi bruke den andre plasseringen, med Vår ref. nederst til venstre og Dato nederst til høyre?»
+2. Etter svaret på 1 la økta fram én rad med tre kolonner, «Deres ref. | Vår ref. (saksnr.) | Dato», med PDF-en, og spurte: «Kontrakt: beholde, eller fjerne fordi prosjektet har én kontrakt?», «Mottakerens stilling: beholde, eller bare «v/ navn»?» og «Avsenderens navn: beholde til #818?»
+3. Om avsenderblokken: «Ta bort blokken under logoen. Legg organisasjonen og parten i brevhodet øverst, til høyre for logoen hos byggherren, og øverst til venstre hos totalentreprenøren, som ikke har logo. Til underskriften er bygget med #818, settes avsenderens navn på plassen som allerede er satt av til underskriften.» «Skal jeg gjøre det slik?»
+4. «Kan du bekrefte oppsettet slik det står i bildene? Skal noe endres?» Bildene i PR-beskrivelsen til #2556 viste avsenderens organisasjon og part til høyre for logoen og øverst i totalentreprenørens brev, mottakeren med organisasjon, «v/ navn» og part, referansene i én rad med ledeteksten over verdien (Deres ref., Vår ref. og Dato, med en tom kolonne når Deres ref. mangler), prosjektets navn over tittelen, tittelen med sakens kode, og avsenderens navn etter brevteksten.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 29.11, ordrett, i rekkefølgen over: 1: «Vi kan fjerne sak. Dato kanskje plassert oppe til høyre? Da får vi ikke tre felter i en 2x2 grid. Ber deg uansett tenke litt rundt hva som gir best mulig layout». 2: «Fjern kontrakt. Fjern stilling, bruk bare v/navn.» og «Trenger vi avsender blokk?». 3: «Ja gjør det slik». 4: «Det er ok. Merge begge PRs når grønn CI». Valgt: A.'''
+forhold = [
+  { art = "endrer", vedtak = "lv-u88" },
+]
+folge = '''
+Endrer LV-U88 punkt 2 for kontrakten, som ikke vises i hodet. Bygges i #2556 for PDF-en og i #1173 for Varden.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Brevhodet har avsenderens organisasjon og part øverst, til høyre for logoen i byggherrens brev og øverst i totalentreprenørens. Mottakeren står med organisasjon, «v/ navn» og part. Referansene står i én linje, Deres ref., Vår ref. og Dato i hver sin kolonne med ledeteksten over verdien, og Dato øverst til høyre. Mangler Deres ref., står kolonnen tom. Sakens kode står i tittelen og referansene, ikke i et eget felt. Prosjektets navn står over tittelen. Kontrakten og mottakerens stilling vises ikke. Avsenderens navn står etter brevteksten, på plassen til underskriften.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Referansene i to kolonner, med Vår ref. nederst til venstre og Dato nederst til høyre, og en tom plass øverst til venstre.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Fullmakt og intern godkjenning"
 etter = '''
