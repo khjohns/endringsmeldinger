@@ -1369,19 +1369,24 @@ function sisteSvarPaa(krav: string, j: Journalen): string[] {
 
 // ---------- Gjengivelsen (LV-U2) ----------
 
-/** Teksten i avsnittene slik et dokument gjengir den: den låste delen, så utdypningen. */
+/** Delene i brevet i leserekkefølge, med cellene fra den frosne oppbygningen. */
+export function deleneTilGjengivelse(brevtekst: Avsnitt[]): (string | string[][])[] {
+  return brevtekst.flatMap((a): (string | string[][])[] => [
+    ...(a.oppbygning?.art === 'tabell'
+      ? [...(a.overskrift === undefined ? [] : [a.overskrift]), a.oppbygning.rader]
+      : [laastMedOppbygning(a) ?? a.laast]),
+    ...(a.utdypning ? [a.utdypning] : []),
+  ]);
+}
+
+/** Teksten i avsnittene slik et dokument gjengir den. */
 export function gjengi(brevtekst: Avsnitt[]): string {
-  // Bare tabellen etter OV-U73 har tabulator mellom cellene. Ellers settes tabulator, også i
-  // partens tekst, som mellomrom, så PDF-en ikke leser teksten som en rad i tabellen.
-  return brevtekst
-    .flatMap((a) => {
-      const laast = laastMedOppbygning(a) ?? a.laast;
-      const tabell = a.oppbygning ? a.oppbygning.art === 'tabell' : a.punkt === OVERSIKTEN;
-      return [
-        tabell ? laast : laast.replace(/\t/g, ' '),
-        ...(a.utdypning ? [a.utdypning.replace(/\t/g, ' ')] : []),
-      ];
-    })
+  return deleneTilGjengivelse(brevtekst)
+    .map((del) =>
+      typeof del === 'string'
+        ? del.replace(/\t/g, ' ')
+        : del.map((rad) => rad.join('\t')).join('\n')
+    )
     .join('\n\n');
 }
 

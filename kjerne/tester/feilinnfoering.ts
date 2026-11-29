@@ -3431,27 +3431,25 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F438',
-    feilklasse: 'leseren godtar en påberopelse med tittelen for et annet forhold (GR-U31, #1533)',
+    feilklasse: 'leseren godtar tittelopplysninger for et annet forhold (GR-U31, #1533)',
     fil: `${K}/frosset/brevtittel.ts`,
-    endringer: [
-      ['if (forventet ? !somForventet : paaberoper)', 'if (forventet ? !paaberoper : paaberoper)'],
-    ],
-    mal: ['en påberopelse med tittelen for et annet forhold er ikke forstått'],
-  },
-  {
-    id: 'F441',
-    feilklasse: 'leseren godtar tekst etter forholdet i påberopelsens tittel (GR-U31, #1533)',
-    fil: `${K}/frosset/brevtittel.ts`,
-    endringer: [['SAKSKODE_ETTER_TITTELEN.test(tittel.slice(forventet.length))', 'true']],
-    mal: ['en påberopelse med tittelen for et annet forhold er ikke forstått'],
+    endringer: [['opplysninger.paaberopt_forhold === paaberoptForhold(d)?.kode', 'true']],
+    mal: ['avviser tittelopplysninger for et annet forhold'],
   },
   {
     id: 'F439',
     feilklasse:
       'leseren godtar en tittel i et brev løsningen ikke gir en tittel (MM-U3, MM-U50, #1533)',
     fil: `${K}/frosset/brevtittel.ts`,
-    endringer: [['if (lagBrevtittel(d) === null)', 'if (false)']],
-    mal: ['et varsel fra løsningen med en tittel skrivingen ikke gir det, er ikke forstått'],
+    endringer: [
+      [
+        "!d.utsagn.some((x) => x.art in UTSAGNSTITTEL || x.art === 'retting' || x.art === 'innlegg')",
+        'false',
+      ],
+    ],
+    mal: [
+      'et varsel med tittelopplysninger for en tittel skrivingen ikke gir det, er ikke forstått',
+    ],
   },
   {
     id: 'F440',
@@ -3554,7 +3552,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'leseren godtar nøkler til postene som ikke svarer til radene i tabellen (MM-U2, svaret 16.11 i #1997)',
     fil: `${K}/format/leser.ts`,
-    endringer: [['a.poster.length !== radene!.length ||', 'false ||']],
+    endringer: [['a.poster.length !== tabell.slice(1, -1).length ||', 'false ||']],
     mal: ['nøkler til postene som ikke svarer til radene i tabellen'],
   },
   {
@@ -5513,7 +5511,12 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F619',
     feilklasse: 'merkingen og brevtittelen kan nevne ulike saker (LV-U27, LV-U48, #1588)',
     fil: `${K}/frosset/brevtittel.ts`,
-    endringer: [['  return i !== null && j !== null && i !== j;', '  return false;']],
+    endringer: [
+      [
+        '  return treff !== null && `${treff[1]}-${Number(treff[2])}` !== sakensKode(sak);',
+        '  return false;',
+      ],
+    ],
     mal: ['en merking med en annen sak enn brevtittelen er ikke forstått'],
   },
   {
@@ -9037,18 +9040,6 @@ const MUTASJONER: Mutasjon[] = [
       ["  if (vist.merking !== laget.merking) return avvik('Vår ref. (merkingen)');\n", ''],
     ],
     mal: ['avviser sendingen når kontraktsforkortelsen er endret etter forhåndsvisningen'],
-  },
-  {
-    id: 'F2296a',
-    feilklasse: 'leseren tolker ordlyden i tittelen selv om tittelopplysningene er lagret (MM-U57)',
-    fil: `${K}/format/leser.ts`,
-    endringer: [
-      [
-        'avvikITittelen(data.brevtittel, dokument, data.tittelopplysninger)',
-        'avvikITittelen(data.brevtittel, dokument)',
-      ],
-    ],
-    mal: ['saken er forstått når tittelopplysningene nevner forholdet med en annen ordlyd'],
   },
   {
     id: 'F2296b',

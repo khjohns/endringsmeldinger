@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import { lesJournal } from '../format/leser.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
-import { erLagslinje, FORBEHOLDET as PUNKTET_FORBEHOLD } from '../frosset/tekst.ts';
+import { tekstenIDelen, FORBEHOLDET as PUNKTET_FORBEHOLD } from '../frosset/tekst.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import type { Avsnitt, Journalrad } from '../typer.ts';
@@ -79,10 +79,14 @@ const lest = (t: string) => t.replaceAll(' ', ' ');
 const overskriftene = (rad: Journalrad) =>
   tekst(rad).flatMap((a) => (a.overskrift ? [lest(a.overskrift)] : []));
 /** Lagslinjene i punktet med overskriften som begynner med `punkt`. */
-const lagslinjeneI = (rad: Journalrad, punkt: string) =>
-  lest(tekst(rad).find((a) => a.overskrift?.startsWith(punkt))!.laast)
-    .split('\n\n')
-    .filter(erLagslinje);
+const lagslinjeneI = (rad: Journalrad, punkt: string) => {
+  const oppbygning = tekst(rad).find((a) => a.overskrift?.startsWith(punkt))?.oppbygning;
+  return oppbygning?.art === 'avsnitt'
+    ? (oppbygning.deler ?? [])
+        .filter((d) => d.art === 'lagslinje')
+        .map((d) => lest(tekstenIDelen(d)))
+    : [];
+};
 const avsnittet = (rad: Journalrad, punkt: string) =>
   lest(tekst(rad).find((a) => a.overskrift?.startsWith(punkt))!.laast);
 const mot = (t: string) => lest(t);

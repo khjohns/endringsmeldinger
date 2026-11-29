@@ -36,7 +36,7 @@
 import { createHash } from 'node:crypto';
 import type { Brevdokument } from './catenda.ts';
 import { norskDato } from '../kjerne/frosset/brevdeler.ts';
-import { gjengi, gjengirTro } from '../kjerne/frosset/brevtekst.ts';
+import { deleneTilGjengivelse, gjengi, gjengirTro } from '../kjerne/frosset/brevtekst.ts';
 import { brevtekstI } from '../kjerne/format/leser.ts';
 import {
   brevprofil,
@@ -133,7 +133,7 @@ export function lagOppdrag(
  */
 export function gjengiOppdrag(innhold: Record<string, unknown>): string | null {
   const brev = innhold.brev as Oppdragsbrev;
-  return brev.brevtekst ? gjengiBrev(brev, brev.brevtekst) : null;
+  return brev.brevtekst ? `${gjengiBrevhodet(brev)}\n\n${gjengi(brev.brevtekst)}` : null;
 }
 
 /**
@@ -141,7 +141,7 @@ export function gjengiOppdrag(innhold: Record<string, unknown>): string | null {
  * én kode per linje (LV-U49, U-2 og U-3 i BF-07), Vår ref., avsenderen og datoen. Uten koder
  * står ikke «Deres ref.». Websak-nummeret kommer med #1173.
  */
-function gjengiBrev(brev: Oppdragsbrev, brevtekst: Avsnitt[]): string {
+function gjengiBrevhodet(brev: Oppdragsbrev): string {
   const fra = brev.avsender.part === 'TE' ? 'Totalentreprenøren (TE)' : 'Byggherren (BH)';
   if (!brev.merking) throw new UgjengivbartBrev('Oppdraget har brevtekst, men ingen merking');
   const tittel = brev.dokument?.brevtittel;
@@ -152,8 +152,6 @@ function gjengiBrev(brev: Oppdragsbrev, brevtekst: Avsnitt[]): string {
     `Vår ref.: ${brev.merking}`,
     `Fra: ${fra}`,
     `Dato: ${norskDato(brev.tidsstempel)}`,
-    '',
-    gjengi(brevtekst),
   ].join('\n');
 }
 
@@ -209,7 +207,7 @@ export async function brevdokument(
   let pdf: Uint8Array;
   try {
     pdf = await skrivBrevPdf(
-      gjengiBrev(brev, brev.brevtekst),
+      [gjengiBrevhodet(brev), ...deleneTilGjengivelse(brev.brevtekst)],
       tittel,
       new Date(brev.tidsstempel),
       brev.avsender.part

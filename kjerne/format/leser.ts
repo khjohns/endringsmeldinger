@@ -33,14 +33,7 @@ import {
   ulikSakIMerkingenOgTittelen,
   erInnlegg,
 } from '../frosset/brevtittel.ts';
-import {
-  FORBEHOLDET,
-  laastMedOppbygning,
-  OVERSIKTEN,
-  postradene,
-  tabellenIAvsnittet,
-  VARSELPUNKTET,
-} from '../frosset/tekst.ts';
+import { FORBEHOLDET, laastMedOppbygning, OVERSIKTEN, VARSELPUNKTET } from '../frosset/tekst.ts';
 import {
   erKalenderdato,
   erObjekt,
@@ -661,8 +654,8 @@ function lesDokument(h: Journalrad): Dokument {
   // MM-U47, designdelen: innlegget fra løsningen har tittelen parten skrev.
   if (innlegg && data.brevtekst && data.brevtittel === undefined)
     throw new Uforstaatt('innlegget har ingen tittel');
-  if (data.brevtittel !== undefined) {
-    const avvik = avvikITittelen(data.brevtittel, dokument, data.tittelopplysninger);
+  if (data.tittelopplysninger !== undefined) {
+    const avvik = avvikITittelen(dokument, data.tittelopplysninger);
     if (avvik) throw new Uforstaatt(avvik);
   }
   if (data.merking !== undefined) {
@@ -672,7 +665,7 @@ function lesDokument(h: Journalrad): Dokument {
       erRegistrert(dokument.opplysninger)
     );
     if (avvik) throw new Uforstaatt(avvik);
-    const sakenITittelen = data.tittelopplysninger?.sak ?? data.brevtittel;
+    const sakenITittelen = data.tittelopplysninger?.sak;
     if (sakenITittelen !== undefined && ulikSakIMerkingenOgTittelen(data.merking, sakenITittelen))
       throw new Uforstaatt('merkingen og brevtittelen nevner ulike saker (LV-U27, LV-U48)');
   }
@@ -746,11 +739,13 @@ function lesDokument(h: Journalrad): Dokument {
       const oversikten = a.punkt === OVERSIKTEN && svarene.has(a.gjelder);
       if (a.oppbygning !== undefined && (a.oppbygning.art === 'tabell') !== oversikten)
         throw new Uforstaatt('tabellen må stå i oversiktspunktet i svaret');
-      const radene = oversikten ? postradene(tabellenIAvsnittet(a)) : null;
+      const tabell = a.oppbygning?.art === 'tabell' ? a.oppbygning.rader : undefined;
       if (
-        (radene === null) !== (a.poster === undefined) ||
-        (a.poster &&
-          (a.poster.length !== radene!.length || new Set(a.poster).size !== a.poster.length))
+        (a.poster !== undefined && !oversikten) ||
+        (tabell !== undefined &&
+          (a.poster === undefined ||
+            a.poster.length !== tabell.slice(1, -1).length ||
+            new Set(a.poster).size !== a.poster.length))
       )
         throw new Uforstaatt('nøklene til postene i brevteksten svarer ikke til radene i tabellen');
       sett.add(a.gjelder);

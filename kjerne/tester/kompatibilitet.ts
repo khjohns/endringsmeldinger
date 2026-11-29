@@ -1,12 +1,13 @@
 /**
- * Kompatibilitetsmatrisen mellom TS-versjoner (B-10, #316, invariant 9). Tre
- * versjoner av kjernen rundt et nytt format 2:
+ * Kompatibilitetsmatrisen mellom TS-versjoner (B-10, #316, invariant 9). Fire
+ * versjoner av kjernen rundt format 2:
  *
  * | Versjon | Leser format | Skriver format |
  * | ------- | ------------ | -------------- |
  * | v1      | 1            | 1              |
  * | v2a     | 1–2          | 1              |
  * | v2b     | 1–2          | 2              |
+ * | v2c     | 1–2          | 2              |
  *
  * Et nytt format leses i én versjon før det skrives i den neste. Forventningen
  * er invariant 9 og MM-U2: en versjon leser det den selv og alle eldre
@@ -15,7 +16,7 @@
  * å hoppe over raden eller skrive om noe.
  *
  * Tabellen prøver versjonsgrensen. Feltene i format 2 prøves i
- * `brevoppbygning.test.ts`.
+ * `brevoppbygning.test.ts`, som også prøver v2c uten ordtolkning for brev i format 1 (#2547).
  */
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -28,13 +29,18 @@ import type { Handling } from './klient.ts';
 import type { Avsnitt } from '../typer.ts';
 
 const V1: Kjerne = { ...KJERNE, format: 1, leserformat: 1 };
-const V2A: Kjerne = { ...KJERNE, format: 1, leserformat: 2 };
+const V2A: Kjerne = {
+  ...KJERNE,
+  projeksjonsversjon: KJERNE.projeksjonsversjon - 2,
+  format: 1,
+  leserformat: 2,
+};
 const V2B: Kjerne = {
   ...V2A,
-  projeksjonsversjon: KJERNE.projeksjonsversjon + 1,
+  projeksjonsversjon: KJERNE.projeksjonsversjon - 1,
   format: 2,
 };
-export const VERSJONER: Record<string, Kjerne> = { v1: V1, v2a: V2A, v2b: V2B };
+export const VERSJONER: Record<string, Kjerne> = { v1: V1, v2a: V2A, v2b: V2B, v2c: KJERNE };
 
 /** Kravet etter `krav_eo`. Godtas i en sak kjernen forstår. */
 const FRIST: Handling = { handling: 'krav', spor: 'frist', dager: 30 };
@@ -98,7 +104,7 @@ export function kompatibiliteten(lagBaner: () => Baner): void {
       const journal = await bane.journal();
       expect(journal.slice(0, -3).every((r) => r.format === 1)).toBe(true);
       expect(journal.slice(-3).map((r) => r.format)).toEqual([1, 2, 1]);
-      for (const leser of [V2A, V2B])
+      for (const leser of [V2A, V2B, KJERNE])
         expect((await lesSak(bane.sakId, journal, baner.buffer(), leser)).kilde).toBe('utledet');
     });
 

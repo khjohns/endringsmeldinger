@@ -10,6 +10,7 @@ import { cleanup, render, screen } from '@testing-library/svelte';
 import Brev from '#lib/components/varden/Brev.svelte';
 import { SKJEMA, brevrefFra } from '#lib/components/varden/tekster/index.ts';
 import type { Avsnitt } from '#kjerne/typer.ts';
+import { SVAR_MED_TABELL } from '../../../../routes/demo/komponenter/svarmedtabell';
 
 afterEach(cleanup);
 
@@ -28,10 +29,7 @@ describe('et sendt brev med frosset oppbygning (MM-U57)', () => {
   const vis = (avsnitt: Avsnitt) => brev({ sendt: '2026-10-20T08:12:00Z', avsnitt: [avsnitt] });
 
   it('fremhever lagslinjen fra avsnittsdelen også med en annen ordlyd (LV-U34)', () => {
-    vis({ gjelder: 'svar', punkt: 'P1', laast: 'Subsidiært, hvis innsigelsen fører frem' });
     const fetLagslinje = () => screen.getByTestId('laast-tekst').querySelector('.lagslinje b');
-    expect(fetLagslinje()?.textContent).toBe('Subsidiært');
-    cleanup();
     const oppbygning = {
       art: 'avsnitt',
       deler: [
@@ -55,14 +53,7 @@ describe('et sendt brev med frosset oppbygning (MM-U57)', () => {
   });
 
   it('viser lagrede avsnittsgrenser og fremhever kravpostens betegnelse (KA-U53, LV-U70)', () => {
-    vis({ gjelder: 'krav', punkt: 'P1', laast: 'P1 Fundamentet.\n\nKravet gjelder arbeid.' });
     const avsnittene = () => [...screen.getByTestId('laast-tekst').querySelectorAll('p')];
-    expect(avsnittene().map((p) => p.textContent)).toEqual([
-      'P1 Fundamentet.',
-      'Kravet gjelder arbeid.',
-    ]);
-    expect(avsnittene()[0]?.querySelector('b')?.textContent).toBe('P1');
-    cleanup();
     vis({
       gjelder: 'krav',
       punkt: 'P1',
@@ -88,9 +79,6 @@ describe('et sendt brev med frosset oppbygning (MM-U57)', () => {
       ['P1', '10 kr'],
       ['Sum', '10 kr'],
     ];
-    vis({ gjelder: 'svar', punkt: 'oversikt', laast: rader.map((r) => r.join('\t')).join('\n') });
-    expect(screen.getByRole('columnheader', { name: 'Godkjent' })).toBeVisible();
-    cleanup();
     vis({
       gjelder: 'svar',
       punkt: 'oversikt',
@@ -102,6 +90,19 @@ describe('et sendt brev med frosset oppbygning (MM-U57)', () => {
     });
     expect(screen.getByRole('columnheader', { name: 'Godkjent beløp' })).toBeVisible();
     expect(screen.getByRole('rowheader', { name: 'Til sammen' }).closest('tr')).toHaveClass('sum');
+  });
+
+  it('viser lagslinjene og oversiktstabellen i komponentdemoens svar (#2547)', () => {
+    brev({ avsnitt: SVAR_MED_TABELL });
+    expect(screen.getByRole('columnheader', { name: 'Videre subsidiært' })).toBeVisible();
+    expect(screen.getAllByRole('row')).toHaveLength(4);
+    const linjer = screen.getByTestId('laast-tekst').querySelectorAll('.lagslinje b');
+    expect(Array.from(linjer, (linje) => linje.textContent)).toEqual([
+      'Prinsipalt',
+      'Subsidiært',
+      'Subsidiært',
+      'Videre subsidiært',
+    ]);
   });
 });
 
@@ -235,40 +236,35 @@ describe('Punktene i brevet (#1824, prototype v4 i BF-14)', () => {
     expect(screen.getByTestId('laast-tekst').textContent).toContain('Byggherren svarer.');
   });
 
-  // Kravposten er avsnittet kjernen finner først i punktet (`punkteneMedBegrunnelse`, KA-U53).
-  const kravpostlinjen = () =>
-    [...document.querySelectorAll('.postlinje')].map((p) => [
-      p.querySelector('b')?.textContent,
-      p.textContent,
-    ]);
-
-  it('et punkt for en kravpost har kravposten først, med betegnelsen i fet skrift (KA-U53)', () => {
+  it('viser lagslinjer, kravposter og tabelltekst som vanlige avsnitt i format 1 (#2547)', () => {
+    const setning = 'Byggherren godkjenner enhetsprisene.';
+    const rader = 'Post\tBeløp\nP1\t10 kr\nSum\t10 kr';
     brev({
+      sendt: '2026-10-20T08:12:00Z',
       avsnitt: [
         {
           gjelder: 'svar',
           punkt: 'P1',
           overskrift: 'Spunt',
-          laast: 'Spunt\n\nP1 Spunt langs nordveggen\n\nByggherren godkjenner enhetsprisene.',
+          laast: `Spunt\n\nP1 Spunt langs nordveggen\n\nPrinsipalt\n\nSubsidiært, hvis innsigelsen fører frem\n\n${setning}`,
+        },
+        {
+          gjelder: 'svar',
+          punkt: 'oversikt',
+          overskrift: 'Oversikt',
+          laast: `Oversikt\n\n${rader}`,
         },
       ],
     });
-    expect(kravpostlinjen()).toEqual([['P1', 'P1 Spunt langs nordveggen']]);
-  });
-
-  it('to punkter med samme kravpost har hver sin linje for kravposten (#2131)', () => {
-    brev({
-      avsnitt: ['Spunt langs nordveggen', 'Spunt langs sørveggen'].map((post) => ({
-        gjelder: 'svar',
-        punkt: 'P1',
-        overskrift: 'Spunt',
-        laast: `Spunt\n\nP1 ${post}\n\nByggherren godkjenner enhetsprisene.`,
-      })),
-    });
-    expect(kravpostlinjen()).toEqual([
-      ['P1', 'P1 Spunt langs nordveggen'],
-      ['P1', 'P1 Spunt langs sørveggen'],
+    const tekst = screen.getByTestId('laast-tekst');
+    expect([...tekst.querySelectorAll('p')].map((p) => p.textContent)).toEqual([
+      'P1 Spunt langs nordveggen',
+      'Prinsipalt',
+      'Subsidiært, hvis innsigelsen fører frem',
+      setning,
+      rader,
     ]);
+    expect(tekst.querySelector('table, .postlinje, .lagslinje, b')).toBeNull();
   });
 
   it('et punkt for en kravpost uten kravposten først har ingen linje for kravposten (kontrollsak)', () => {
@@ -282,6 +278,6 @@ describe('Punktene i brevet (#1824, prototype v4 i BF-14)', () => {
         },
       ],
     });
-    expect(kravpostlinjen()).toEqual([]);
+    expect(screen.getByTestId('laast-tekst').querySelector('.postlinje')).toBeNull();
   });
 });
