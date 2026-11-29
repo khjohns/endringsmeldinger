@@ -545,14 +545,15 @@ export interface Referansefelt {
 }
 
 /**
- * Hodet i brevet, i rekkefølgen det står i (#1173, føringen 07.11): avsenderen, mottakeren,
- * referansene i to kolonner med ledeteksten over verdiene, emnet og tittelen. Kopilisten
- * står etter brevteksten og plassen til underskriftene.
+ * Hodet i brevet, i rekkefølgen det står i (#1173): avsenderen, mottakeren, referanselinjen
+ * med én kolonne per felt og ledeteksten over verdiene, emnet og tittelen. Et felt som mangler,
+ * står som en tom kolonne, så de andre beholder plassen. Kopilisten står etter brevteksten og
+ * plassen til underskriftene.
  */
 export interface BrevhodePdf {
   avsender: Hodelinje[];
   mottaker: Hodelinje[];
-  referanser: [venstre: Referansefelt | null, hoeyre: Referansefelt | null][];
+  referanser: (Referansefelt | null)[];
   emne: Hodelinje[];
   tittel: string | null;
   kopi: string[];
@@ -569,7 +570,7 @@ export const hodelinjene = (hode: BrevhodePdf): string[] =>
   [
     ...hode.avsender,
     ...hode.mottaker,
-    ...hode.referanser.flatMap(([v, h]) => [...feltlinjer(v), ...feltlinjer(h)]),
+    ...hode.referanser.flatMap(feltlinjer),
     ...hode.emne,
     ...(hode.tittel ? [{ tekst: hode.tittel }] : []),
   ].map((l) => l.tekst);
@@ -713,27 +714,30 @@ export async function settBrevPdf(
   const tegnHodelinjer = (felt: Hodelinje[], str = stoerrelse) => {
     for (const l of felt) tegnLinjer(bryt(l, bredde, str), MARG);
   };
-  const tegnReferanserad = ([venstre, hoeyre]: BrevhodePdf['referanser'][number]) => {
-    const kolonnebredde = (bredde - 2 * stoerrelse) / 2;
-    const kolonne = (felt: Referansefelt | null) =>
-      feltlinjer(felt).flatMap((l) => bryt(l, kolonnebredde));
-    const venstreLinjer = kolonne(venstre);
-    const hoeyreLinjer = kolonne(hoeyre);
+  const tegnReferanselinjen = (felt: BrevhodePdf['referanser']) => {
+    const mellomrom = 2 * stoerrelse;
+    const kolonnebredde = (bredde - (felt.length - 1) * mellomrom) / felt.length;
+    const kolonner = felt.map((f) => feltlinjer(f).flatMap((l) => bryt(l, kolonnebredde)));
     const plassPaaEnSide = Math.floor((A4[1] - 2 * MARG) / linjehoeyde) + 1;
-    nyLinje(Math.min(Math.max(venstreLinjer.length, hoeyreLinjer.length), plassPaaEnSide));
+    nyLinje(Math.min(Math.max(...kolonner.map((k) => k.length)), plassPaaEnSide));
     const topp = y;
     const startside = side;
-    tegnLinjer(venstreLinjer, MARG);
-    const bunnVenstre = y;
-    // En lang venstrecelle kan fortsette på neste side.
-    if (side === startside) y = topp;
-    if (hoeyreLinjer.length > 0) {
-      side.pushOperators(
-        PDFOperator.of(PDFOperatorNames.MarkedContentPoint, [PDFName.of(HODEFELT)])
-      );
-      tegnLinjer(hoeyreLinjer, MARG + kolonnebredde + 2 * stoerrelse);
+    let bunn = y;
+    let tegnet = false;
+    for (const [i, linjene] of kolonner.entries()) {
+      if (linjene.length === 0) continue;
+      // En lang kolonne kan fortsette på neste side. Da fortsetter neste kolonne under den.
+      if (side === startside) y = topp;
+      // Merket skiller kolonnene, så lesingen ikke slår sammen løp på samme høyde.
+      if (tegnet)
+        side.pushOperators(
+          PDFOperator.of(PDFOperatorNames.MarkedContentPoint, [PDFName.of(HODEFELT)])
+        );
+      tegnLinjer(linjene, MARG + i * (kolonnebredde + mellomrom));
+      tegnet = true;
+      if (side === startside) bunn = Math.min(bunn, y);
     }
-    if (side === startside) y = Math.min(y, bunnVenstre);
+    if (side === startside) y = bunn;
   };
   // OV-U73: kolonnene får bredden til den bredeste cellen. En bred tabell settes som tekst.
   const tegnTabell = (rader: string[][]) => {
@@ -761,10 +765,7 @@ export async function settBrevPdf(
     tegnLinje('');
     tegnHodelinjer(hode.mottaker);
     tegnLinje('');
-    for (const [i, rad] of hode.referanser.entries()) {
-      if (i > 0) y -= linjehoeyde / 2;
-      tegnReferanserad(rad);
-    }
+    tegnReferanselinjen(hode.referanser);
     tegnLinje('');
     tegnHodelinjer(hode.emne);
     if (hode.tittel) {

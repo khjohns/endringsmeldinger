@@ -39,7 +39,6 @@ import { norskDato } from '../kjerne/frosset/brevdeler.ts';
 import { deleneTilGjengivelse, gjengi, gjengirTro } from '../kjerne/frosset/brevtekst.ts';
 import { brevhodeI, brevtekstI } from '../kjerne/format/leser.ts';
 import { FORMAT_MED_BREVHODE } from '../kjerne/format/format.ts';
-import { sakensKode } from '../kjerne/frosset/tekst.ts';
 import {
   type BrevhodePdf,
   hodelinjene,
@@ -52,7 +51,7 @@ import {
   TegnUtenforSkriften,
 } from './brevpdf.ts';
 import { sjekksum } from './sjekksum.ts';
-import type { Avsnitt, Journalrad, Tittelopplysninger } from '../kjerne/typer.ts';
+import type { Avsnitt, Journalrad } from '../kjerne/typer.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
 import type { Visning } from '../kjerne/utledning/visning.ts';
 import type { Leveringsmaal, Oppdragsrad } from './lager.ts';
@@ -171,11 +170,6 @@ function gjengiBrevhodet(brev: Oppdragsbrev): BrevhodePdf | string {
     throw new UgjengivbartBrev(
       'Oppdraget mangler brevhodet, eller hodet har ikke formen i formatet'
     );
-  const sak = dokument.tittelopplysninger?.sak;
-  // Brev uten brevtittel har sakens kode i merkingen.
-  const merketSak = /-(KOE|EO)-0*([1-9]\d*)-\d+$/.exec(brev.merking);
-  const sakskode = sak ? sakensKode(sak) : merketSak && `${merketSak[1]}-${merketSak[2]}`;
-  if (!sakskode) throw new UgjengivbartBrev('Oppdraget har ingen sakskode i brevhodet');
   const websak = hode.websak_saksnummer ? [hode.websak_saksnummer] : [];
   const tilParten = byggherren ? 'Totalentreprenøren' : 'Byggherren';
   const { navn, stilling, organisasjon } = hode.mottaker;
@@ -202,10 +196,7 @@ function gjengiBrevhodet(brev: Oppdragsbrev): BrevhodePdf | string {
       ...(ved ? [{ tekst: `v/ ${ved}` }] : []),
       { tekst: tilParten, dempet: true },
     ],
-    referanser: [
-      [{ etikett: 'Sak:', verdier: [sakskode] }, deres],
-      [vaar, { etikett: 'Dato:', verdier: [norskDato(brev.tidsstempel)] }],
-    ],
+    referanser: [deres, vaar, { etikett: 'Dato:', verdier: [norskDato(brev.tidsstempel)] }],
     emne: [
       ...(hode.prosjektnavn ? [{ tekst: `Prosjekt: ${hode.prosjektnavn}`, dempet: true }] : []),
       ...(hode.kontraktsnavn ? [{ tekst: `Kontrakt: ${hode.kontraktsnavn}`, dempet: true }] : []),
@@ -233,7 +224,6 @@ interface Oppdragsbrev {
   dokument?: Record<string, unknown> & {
     brevtittel?: string;
     deres_ref?: string[];
-    tittelopplysninger?: Tittelopplysninger;
   };
 }
 

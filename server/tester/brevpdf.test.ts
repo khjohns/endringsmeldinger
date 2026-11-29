@@ -93,14 +93,12 @@ describe('det frosne brevhodet (#1173)', () => {
   ] as const)(
     'gjengir hodet for %s med Websak under riktig referanse',
     async (part, parter, ref) => {
-      // LV-U88, LV-U2 og #1173, kommentarene 6349599039 og 6706928580.
+      // LV-U88, LV-U2, #1173 kommentaren 6349599039, og referanselinjen fra oppdragsgiver 29.11.
       const o = oppdragMedHode(part);
       const pdf = (await brevdokument(o, 'n')).innhold;
       const lest = lesBrevPdf(pdf);
       expect(
-        lest.startsWith(
-          `Foss Anlegg\n${parter}\nSak:\nKOE-5\n${ref}\nDato:\n1. oktober 2026\nProsjekt: `
-        )
+        lest.startsWith(`Foss Anlegg\n${parter}\n${ref}\nDato:\n1. oktober 2026\nProsjekt: `)
       ).toBe(true);
       expect(normaliser(lest)).toContain(
         `Prosjekt: ${FROSSET_HODE.prosjektnavn} Kontrakt: ${FROSSET_HODE.kontraktsnavn}`
@@ -115,17 +113,20 @@ describe('det frosne brevhodet (#1173)', () => {
   it.each([
     [false, false],
     [false, true],
+    [true, false],
     [true, true],
   ])(
-    'holder Dato til høyre for Vår ref. med Deres ref. = %s og Websak = %s',
+    'holder Deres ref., Vår ref. og Dato på faste plasser i én linje med Deres ref. = %s og Websak = %s',
     async (medRef, medWebsak) => {
-      // #1173, kommentaren 6706928580. Kontroller plassene i sideinnholdet.
+      // Oppdragsgiver 29.11: referanselinjen i én rad etter Oslo kommunes mal, Dato øverst til
+      // høyre, og en tom plass når Deres ref. mangler. Websak under Deres ref. hos
+      // totalentreprenøren (#1173, kommentaren 6349599039). Kontroller plassene i sideinnholdet.
       const o = oppdragMedHode('TE', medRef ? ['K201-KOE-005-01', 'K201-KOE-005-02'] : []);
       if (!medWebsak) o.brev.dokument.brevhode.websak_saksnummer = null;
       const pdf = (await brevdokument(o, 'n')).innhold;
       const stroem = [...objekter(pdf).values()]
         .map(({ stroem }) => (stroem ? new TextDecoder().decode(stroem) : ''))
-        .find((tekst) => tekst.includes('/Hodefelt MP'))!;
+        .find((tekst) => tekst.includes('Tm'))!;
       const posisjoner = [...stroem.matchAll(/(-?[\d.]+) (-?[\d.]+) Tm/g)].map(([, x, y]) => [
         Number(x),
         Number(y),
@@ -133,21 +134,18 @@ describe('det frosne brevhodet (#1173)', () => {
       const linjer = lesBrevPdf(pdf).split('\n');
       const posisjon = (forstavelse: string) =>
         posisjoner[linjer.findIndex((linje) => linje.startsWith(forstavelse))];
-      const [sakX, sakY] = posisjon('Sak:');
       const [vaarX, vaarY] = posisjon('Vår ref.');
       const [datoX, datoY] = posisjon('Dato:');
-      expect(sakX).toBe(vaarX);
-      expect(sakY).toBeGreaterThan(vaarY);
-      expect(datoX).toBeGreaterThan(vaarX);
+      const kolonne = (595.28 - 2 * 56) / 3;
+      expect(vaarX).toBeGreaterThan(56 + kolonne);
+      expect(datoX).toBeGreaterThan(56 + 2 * kolonne);
       expect(datoY).toBe(vaarY);
-      // Websak står under Deres ref. hos totalentreprenøren, også uten koder (6349599039).
-      if (medRef || medWebsak) expect(posisjon('Deres ref.')).toEqual([datoX, sakY]);
+      if (medRef || medWebsak) expect(posisjon('Deres ref.')).toEqual([56, vaarY]);
       else expect(posisjon('Deres ref.')).toBeUndefined();
       if (medWebsak) {
         const [websakX, websakY] = posisjon('26/0042');
-        expect(websakX).toBe(datoX);
-        expect(websakY).toBeLessThan(sakY);
-        expect(websakY).toBeGreaterThan(datoY);
+        expect(websakX).toBe(56);
+        expect(websakY).toBeLessThan(vaarY);
       }
     }
   );
