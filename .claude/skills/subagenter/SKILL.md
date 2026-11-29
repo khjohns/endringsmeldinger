@@ -5,8 +5,16 @@ description: Hvordan en subagent bestilles i endringsmeldinger, med eksempler p�
 
 # Subagenter
 
-Når en subagent brukes, står i `CLAUDE.md`, «Arbeidsform»: de tre tilfellene, og hva økta
-gjør selv. Her står hvordan den bestilles, i alle økter.
+En subagent brukes bare når den sparer mer enn den koster, i alle økter (`CLAUDE.md`,
+«Arbeidsform»). Den betaler grunnkonteksten på nytt og leverer et sammendrag som kan miste
+det ordrette. Bruk en i tre tilfeller:
+
+- **Store rådata, kort svar:** en CI-logg, fullt testutdata eller et søk over mange filer.
+- **Uavhengig kontroll** som ikke skal farges av det økta tror.
+- **Parallelt arbeid:** flere uavhengige spørsmål som kan gå samtidig.
+
+Ellers gjør økta det selv: et oppslag på under om lag fem verktøykall med et lite svar, og
+innsamling et skript eller `gh api` kan gjøre. Her står også hvordan subagenten bestilles.
 
 - **Eksempler på de tre tilfellene.** Store rådata: en CI-logg (`ci-logg`), fullt
   testutdata, et søk over hele registeret, transkripsjonene i forbruksskillen. Uavhengig
