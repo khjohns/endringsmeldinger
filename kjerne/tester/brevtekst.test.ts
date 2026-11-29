@@ -906,6 +906,7 @@ describe('leseren kontrollerer brevteksten (HF-U1, MM-U17 (opphevet av MM-U50))'
         d.korrespondansetype = 'e_post';
         delete d.merking;
         delete d.brevnummer;
+        delete d.brevhode;
         delete d.brevtittel;
         delete d.tittelopplysninger;
         delete d.traadtittel;

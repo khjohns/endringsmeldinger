@@ -39,6 +39,7 @@ it('viser den lagrede brevtittelen eller «Brev» når trådtittelen mangler i f
     TRAADEN.hva(brevene(utledJournal([...medVederlag.slice(0, -1), brev], KJERNE)).at(-1)!);
   expect(rad.data.traadtittel).toBe('Krav om vederlagsjustering');
   const gammel = structuredClone({ ...rad, format: 1 });
+  delete gammel.data.brevhode;
   delete gammel.data.traadtittel;
   delete gammel.data.tittelopplysninger;
   for (const a of gammel.data.brevtekst as Avsnitt[]) delete a.oppbygning;

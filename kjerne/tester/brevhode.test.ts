@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { forhaandsvistBrev } from '../kommandoer/skriving.ts';
+import { forhaandsvistBrev, vurder } from '../kommandoer/skriving.ts';
 import { lesJournal } from '../format/leser.ts';
 import type { Brevhode, Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
@@ -63,9 +63,11 @@ it('avviser et brev når forhåndsvisningen mangler brevhodet (MM-U58)', () => {
   const brev = rad && forhaandsvistBrev(rad);
   if (!brev?.brevhode) expect.fail('Forutsetning: påberopelsen har brevhode');
   delete brev.brevhode;
-  expect(s.avvisning('TE', { ...PAABEROPELSE, ...brev })).toMatchObject({
-    regel: 'ANNEN_BREVTEKST',
-    melding: expect.stringContaining('Brevhodet'),
+  expect(
+    vurder({ ...PAABEROPELSE, ...brev }, s.kontekst('TE'), s.journal, KJERNE, new Map())
+  ).toMatchObject({
+    godtatt: false,
+    avvisning: { regel: 'ANNEN_BREVTEKST', melding: expect.stringContaining('Brevhodet') },
   });
 });
 

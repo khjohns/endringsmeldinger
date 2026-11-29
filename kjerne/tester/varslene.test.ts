@@ -217,6 +217,7 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
     // MM-U9: et brev sendt før tittelen fantes, står uten tittel og er forstått.
     const uten = { ...rad, format: 1, data: { ...rad.data } };
     delete uten.data.brevtittel;
+    delete uten.data.brevhode;
     delete uten.data.tittelopplysninger;
     delete uten.data.traadtittel;
     expect(lesJournal([...s.journal.slice(0, -1), uten], KJERNE.leserformat).at(-1)!.art).toBe(

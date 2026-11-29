@@ -231,7 +231,19 @@ export function sak(
   };
   const u = () => utledJournal(journal, KJERNE);
   const krav = (spor: 'forhold' | 'vederlag' | 'frist') => gjeldendeKrav(u(), spor).id;
-  return { journal, send, vis, visRad, avvisning, avvist, rad, u, krav, endreForkortelse };
+  return {
+    journal,
+    kontekst,
+    send,
+    vis,
+    visRad,
+    avvisning,
+    avvist,
+    rad,
+    u,
+    krav,
+    endreForkortelse,
+  };
 }
 
 /** Det gjeldende kravet i sporet. Mangler det, feiler testen med en assertion. */
