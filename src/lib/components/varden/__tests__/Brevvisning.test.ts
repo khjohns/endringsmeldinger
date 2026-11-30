@@ -133,11 +133,11 @@ describe('Brevhodet', () => {
     expect(dd.textContent!.replace(/\s+/g, ' ').trim()).toBe('K201-KOE-005-03K201-KOE-005-07');
   });
 
-  it('uten koder står ikke «Deres ref.» i hodet (U-3 i BF-07)', () => {
+  it('uten koder står ledeteksten «Deres ref.:» med tom verdi (LV-U91, U-3 i BF-07)', () => {
     brev();
-    expect(screen.getByRole('article').querySelector('header')!.textContent).not.toContain(
-      'Deres ref.'
-    );
+    const dd = screen.getByTestId('deres-ref');
+    expect(dd.previousElementSibling).toHaveTextContent('Deres ref.:');
+    expect(dd.textContent!.trim()).toBe('');
   });
 
   it('et sendt brev har stempelet «Sendt …», og et utkast har det ikke (system.md, raden Stempel)', () => {

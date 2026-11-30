@@ -179,12 +179,11 @@ function gjengiBrevhodet(brev: Oppdragsbrev): BrevhodePdf | string {
     verdier: [brev.merking, ...(byggherren ? websak : [])],
   };
   const deresVerdier = [...deresRef, ...(byggherren ? [] : websak)];
-  const deres: Referansefelt | null = deresVerdier.length
-    ? {
-        etikett: !byggherren && websak.length ? 'Deres ref. (saksnr.):' : 'Deres ref.:',
-        verdier: deresVerdier,
-      }
-    : null;
+  // LV-U91: uten Deres ref. står ledeteksten med tom verdi.
+  const deres: Referansefelt = {
+    etikett: !byggherren && websak.length ? 'Deres ref. (saksnr.):' : 'Deres ref.:',
+    verdier: deresVerdier,
+  };
   return {
     avsender: [
       { tekst: hode.avsender.organisasjon ?? fra },

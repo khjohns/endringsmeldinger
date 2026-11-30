@@ -435,8 +435,8 @@ describe.skipIf(!TESTBASE_URL)(
       // #1173 og LV-U88: den frosne tittelen står etter referansene og før brevteksten.
       const tittel = (innhold[0].brev.dokument as { brevtittel: string }).brevtittel;
       expect(g).toContain(`\n${tittel}\n\n${tekst(innhold[0])[0].laast}`);
-      // Et krav uten motpartens brev har ingen Deres ref. (U-3 i BF-07).
-      expect(v).not.toContain('Deres ref.');
+      // Et krav uten motpartens brev har Deres ref. uten verdi (LV-U91, U-3 i BF-07).
+      expect(v).toMatch(/^Deres ref\.:\nVår ref\./m);
       // LV-U43: sakstittelen er navnet på forholdet i påberopelsen.
       // S3 i #1497: saken omtales med koden, ikke med saks-ID-en.
       expect(g).toContain(`«Skiva» i sak KOE-${Number(loepenummer)}`);

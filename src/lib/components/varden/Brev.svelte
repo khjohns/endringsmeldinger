@@ -116,12 +116,12 @@
           <span class="part">{mottakerpart}</span>
         </p>
         <dl class="ref">
-          {#if deresVerdier.length}<div class="deres">
-              <dt>{deresWebsak ? 'Deres ref. (saksnr.):' : 'Deres ref.:'}</dt>
-              <dd data-testid="deres-ref">
-                {#each deresVerdier as kode, i (i)}{#if i}<br />{/if}{kode}{/each}
-              </dd>
-            </div>{/if}
+          <div class="deres">
+            <dt>{deresWebsak ? 'Deres ref. (saksnr.):' : 'Deres ref.:'}</dt>
+            <dd data-testid="deres-ref">
+              {#each deresVerdier as kode, i (i)}{#if i}<br />{/if}{kode}{/each}
+            </dd>
+          </div>
           {#if merking !== null || vaarWebsak}<div class="vaar">
               <dt>{vaarWebsak ? 'Vår ref. (saksnr.):' : 'Vår ref.:'}</dt>
               <dd data-testid="vaar-ref">
