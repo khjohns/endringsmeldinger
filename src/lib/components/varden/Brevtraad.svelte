@@ -140,7 +140,8 @@
   /** Årstallet, som skjermleseren får i datoen; for øynene står det i månedsraden. */
   const aaret = (d: string) => maaned(d).split(' ').at(-1);
   const brevMedId = $derived(new Map(brev.map((b) => [b.id, b])));
-  // En lenke i datolinja åpner brevet; korrespondanse uten brevtekst kan ikke vises.
+  // En lenke i datolinja åpner brevet; korrespondanse uten brevtekst kan ikke vises. Brevet som
+  // vises, står uten lenke, fordi «Les brevet» lukker det i raden under 1181 px.
   const kanLeses = $derived(new Set(brev.flatMap((b) => (b.avsnitt ? [b.id] : []))));
 </script>
 
@@ -200,7 +201,7 @@
             >{kortDato(datoen)}<span class="visually-hidden">{` ${aaret(datoen)}`}</span
             >{#each ledd as linje, j (j)}{' '}<span class="rel"
                 ><span aria-hidden="true">·&nbsp;</span
-                >{#each linje as l, k (k)}{#if 'brev' in l}{#if kanLeses.has(l.brev.id)}<button
+                >{#each linje as l, k (k)}{#if 'brev' in l}{#if kanLeses.has(l.brev.id) && l.brev.id !== vist}<button
                         type="button"
                         class="brevlenke"
                         onclick={() => onles(l.brev.id)}>{brevref(l.brev)}</button

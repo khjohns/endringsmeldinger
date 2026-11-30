@@ -98,12 +98,13 @@ describe('datolinja og flaten (#2560)', () => {
     expect(datolinja(u, s, 'frist')).toEqual([`godkjenner kravet i brev ${nummer(u, k)}`]);
     expect(flaten(brevtraaden(u).get(k)!, 'frist')).toBe('enige');
     expect(flaten(brevtraaden(u).get(s)!, 'frist')).toBe('enige');
-    // Forholdet har ordene for forholdet (språkfila, «Datolinja i brevtråden»).
+    // Forholdet har ordene for forholdet (språkfila, «Datolinja i brevtråden»), og delene står
+    // uten navnet på sporet (oppdragsgiver 30.11 i #2560).
     const p = u.spor.forhold.gjeldendeKrav!.dokument;
     expect(datolinja(u, p, 'vederlag')).toEqual([]);
     expect(datolinja(u, s, 'forhold')).toEqual([
-      `Forholdet: enig i påberopelsen i brev ${nummer(u, p)}`,
-      `Fristen: godkjenner kravet i brev ${nummer(u, k)}`,
+      `enig i påberopelsen i brev ${nummer(u, p)}`,
+      `godkjenner kravet i brev ${nummer(u, k)}`,
     ]);
   });
 
@@ -142,10 +143,10 @@ describe('datolinja og flaten (#2560)', () => {
     expect(flaten(deler, 'frist')).toBe('gjeldende');
     expect(flaten(deler, 'vederlag')).toBeNull();
     expect(datolinja(u, s, 'forhold')).toEqual([
-      `Forholdet: enig i påberopelsen i brev ${nummer(u, u.spor.forhold.gjeldendeKrav!.dokument)}`,
-      `Fristen: gjeldende svar på brev ${nummer(u, u.spor.frist.gjeldendeKrav!.dokument)}`,
+      `enig i påberopelsen i brev ${nummer(u, u.spor.forhold.gjeldendeKrav!.dokument)}`,
+      `gjeldende svar på brev ${nummer(u, u.spor.frist.gjeldendeKrav!.dokument)}`,
     ]);
-    // På siden for fristen står bare fristens del, uten navnet.
+    // På siden for fristen står bare fristens del.
     expect(datolinja(u, s, 'frist')).toEqual([
       `gjeldende svar på brev ${nummer(u, u.spor.frist.gjeldendeKrav!.dokument)}`,
     ]);
@@ -211,6 +212,32 @@ describe('raden i tråden (#2560)', () => {
       /^brev 2 \d+\. \p{L}+\.? \d{4} · gjeldende krav, venter på svar$/u
     );
     expect(rad.querySelector('.gjelder')?.textContent).toBe('gjeldende krav');
+  });
+
+  it('brevet som vises, står uten lenke i datolinja, fordi «Les brevet» lukker det i raden under 1181 px (funn fra /code-review i #2563)', async () => {
+    const u = await utledning([PAABEROPELSE, FRISTKRAVET, brevet(fristen({ dager: 3 }))]);
+    const svaret = u.spor.frist.gjeldendeSvar!.dokument;
+    const vis = (vist: string | null) =>
+      render(Brevtraad, {
+        brev: brevene(u),
+        spor: 'frist' as Spor,
+        deler: brevtraaden(u),
+        dokumentasjon: [],
+        venterPaaSvar: false,
+        onles: () => {},
+        vist,
+        smal: true,
+      });
+    // Kravet er «besvart i» svaret, så lenken i datolinja til kravet går til svaret.
+    const tilSvaret = () =>
+      [...document.querySelectorAll('.dato .brevlenke')].filter(
+        (b) => b.textContent === `brev ${nummer(u, svaret)}`
+      );
+    vis(null);
+    expect(tilSvaret()).toHaveLength(1);
+    cleanup();
+    vis(svaret);
+    expect(tilSvaret()).toHaveLength(0);
   });
 
   it('måneden skiller brevene som en egen rad uten for skjermleseren', async () => {

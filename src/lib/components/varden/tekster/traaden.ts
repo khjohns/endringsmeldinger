@@ -148,23 +148,18 @@ export const TRAADEN = {
   ...TEKSTENE,
   /**
    * Leddene i datolinja etter datoen. På siden for et spor står bare sporets del. I tråden for hele
-   * saken står hver del med navnet på sporet først når mer enn én del har noe å si (MM-U10).
+   * saken står delene for hvert spor etter hverandre, uten navnet på sporet (MM-U10, oppdragsgiver
+   * 30.11 i #2560).
    */
   datolinja: (
     deler: readonly BrevetISporet[],
     spor: Spor,
     ref: (id: string) => Brevref | undefined
-  ): Ledd[][] => {
-    const aktuelle = spor === 'forhold' ? deler : deler.filter((d) => d.spor === spor);
-    const linjer = aktuelle
-      .map((d) => ({ d, ledd: relasjonene(d, ref) }))
-      .filter((x) => x.ledd.length);
-    if (linjer.length < 2) return linjer.flatMap((x) => x.ledd);
-    return linjer.map(({ d, ledd }) => [
-      { tekst: `${TEKSTENE.sporet[d.spor]}: ` },
-      ...ledd.flatMap((l, i) => (i ? [{ tekst: ', ' }, ...l] : l)),
-    ]);
-  },
+  ): Ledd[][] =>
+    (spor === 'forhold' ? deler : deler.filter((d) => d.spor === spor)).flatMap((d) =>
+      relasjonene(d, ref)
+    ),
+
   hva: (b: Pick<Brevet, 'art' | 'avsender' | 'beskrivelse' | 'brevtittel' | 'traadtittel'>) =>
     b.art === 'registrert'
       ? b.beskrivelse || FORHOLDET.registrertTittel(b.avsender)
