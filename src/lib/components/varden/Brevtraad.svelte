@@ -472,7 +472,10 @@
   }
   /* Datolinja: brevnummeret i fast bredde, så numrene står under hverandre, datoen uten årstall og
      relasjonene (system.md, «Brevtråden, versjon 2»). */
+  /* Datolinja har hele bredden, og «Les brevet» står ved tittelen, så linja ikke brytes for en
+     knapp som er skjult (oppdragsgiver 30.11 i #2560). */
   .dato {
+    grid-column: 1 / -1;
     display: flex;
     align-items: baseline;
     column-gap: 6px;
@@ -589,7 +592,8 @@
     color: var(--ink-3);
   }
   h4 {
-    grid-column: 1 / -1;
+    grid-column: 1;
+    grid-row: 2;
     min-width: 0;
     font-size: 16px;
     font-weight: 600;
@@ -601,6 +605,8 @@
     font-weight: 500;
   }
   .meta {
+    grid-column: 2;
+    grid-row: 2;
     display: flex;
     align-items: center;
     gap: var(--spacing-4);
