@@ -139,6 +139,8 @@
   );
   /** Årstallet, som skjermleseren får i datoen; for øynene står det i månedsraden. */
   const aaret = (d: string) => maaned(d).split(' ').at(-1);
+  /** Skilletegnet i datolinja, med et ombrudd foran og fast mellomrom etter, så det følger leddet. */
+  const SKILLE = ' ·\u00a0';
   const brevMedId = $derived(new Map(brev.map((b) => [b.id, b])));
   // En lenke i datolinja åpner brevet; korrespondanse uten brevtekst kan ikke vises. Brevet som
   // vises, står uten lenke, fordi «Les brevet» lukker det i raden under 1181 px.
@@ -199,8 +201,9 @@
           <span class="nr">{b.nummer === null ? TRAADEN.lagtTil : TRAADEN.nummer(b.nummer)}</span>
           <span class="linja"
             >{kortDato(datoen)}<span class="visually-hidden">{` ${aaret(datoen)}`}</span
-            >{#each ledd as linje, j (j)}{' '}<span class="rel"
-                ><span aria-hidden="true">·&nbsp;</span
+            >{#each ledd as linje, j (j)}
+              <span class="rel"
+                ><span aria-hidden="true">{SKILLE}</span
                 >{#each linje as l, k (k)}{#if 'brev' in l}{#if kanLeses.has(l.brev.id) && l.brev.id !== vist}<button
                         type="button"
                         class="brevlenke"
