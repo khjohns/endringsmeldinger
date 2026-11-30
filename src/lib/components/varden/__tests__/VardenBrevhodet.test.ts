@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/svelte';
+import { render, screen, within } from '@testing-library/svelte';
+import type { Avsnitt, Brevhode } from '#kjerne/typer.ts';
 import { lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { ApiError } from '#lib/api/client.ts';
+import type { Journallinje } from '#lib/api/kjerne.ts';
 import {
   registrerOppsett,
   START,
@@ -14,16 +16,127 @@ import {
 
 registrerOppsett();
 
+const kontrakt = {
+  prosjekt: 'Dagens prosjekt',
+  byggherre: 'Dagens byggherre',
+  entreprenoer: 'Dagens totalentreprenør',
+};
+
+const frossetHode: Brevhode = {
+  prosjektnavn: 'Frosset prosjekt',
+  kontraktsnavn: 'Frosset kontrakt',
+  websak_saksnummer: '26/12345',
+  avsender: { organisasjon: 'Frosset entreprenør', navn: 'Per Moen' },
+  mottaker: { organisasjon: 'Frosset byggherre', navn: 'Kari Lund', stilling: 'Prosjektleder' },
+  kopi: [{ navn: 'Anne Berg', organisasjon: 'Byggherre KF' }],
+};
+
+describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
+  async function visSendtBrev(endre: (rad: Journallinje) => void) {
+    const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
+    const hent: typeof demosak.hent = async (...a) => {
+      const sak = await demosak.hent(...a);
+      endre(sak.journal.at(-1)!);
+      return {
+        ...sak,
+        merking: {
+          ...sak.merking!,
+          brevhode: { ...frossetHode, prosjektnavn: 'Prosjekt for nye brev' },
+        },
+      };
+    };
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part: 'BH',
+      hent,
+      send: demosak.send,
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, kontrakt, spor: 'vederlag' });
+    return within(await screen.findByRole('region', { name: 'Brevet' }));
+  }
+
+  it('viser avsender, mottaker, prosjekt, navn og kopi slik de ble frosset (LV-U88 punkt 5 og LV-U90)', async () => {
+    const panel = await visSendtBrev((rad) => {
+      rad.data = { ...rad.data, brevhode: frossetHode };
+    });
+    const brev = panel.getByRole('article');
+    const felt = within(brev);
+    const hode = brev.querySelector('header')!;
+    expect(hode.querySelector('.avsender')).toHaveTextContent(
+      /Frosset entreprenør\s*Totalentreprenøren/
+    );
+    expect(hode.querySelector('.mottaker')).toHaveTextContent(
+      /Frosset byggherre\s*v\/ Kari Lund\s*Byggherren/
+    );
+    expect(felt.queryByRole('img')).toBeNull();
+    expect(felt.getByRole('heading', { level: 2 }).previousElementSibling).toHaveTextContent(
+      'Prosjekt: Frosset prosjekt'
+    );
+    expect(felt.getByTestId('laast-tekst').nextElementSibling).toHaveTextContent('Per Moen');
+    expect(felt.getByRole('list', { name: 'Kopi' })).toHaveTextContent('Anne Berg, Byggherre KF');
+    expect(felt.getByTestId('deres-ref').previousElementSibling).toHaveTextContent(
+      'Deres ref. (saksnr.):'
+    );
+    expect(felt.getByTestId('deres-ref')).toHaveTextContent('26/12345');
+    expect(felt.getByTestId('vaar-ref')).toHaveTextContent('K201-KOE-017-03');
+    expect(brev).not.toHaveTextContent(
+      /Dagens|Prosjekt for nye brev|Frosset kontrakt|Prosjektleder/
+    );
+  });
+
+  it('viser en beskjed når et format 2-brev mangler brevhodet (MM-U2)', async () => {
+    const panel = await visSendtBrev((rad) => {
+      rad.data = { ...rad.data };
+      delete rad.data.brevhode;
+    });
+    expect(panel.getByText('Brevet kan ikke vises fordi brevhodet mangler.')).toBeVisible();
+    expect(panel.queryByRole('article')).toBeNull();
+  });
+
+  it('viser et eldre brev med referansene det hadde (MM-U50)', async () => {
+    const panel = await visSendtBrev((rad) => {
+      rad.format = 1;
+      rad.data = structuredClone(rad.data);
+      delete rad.data.brevhode;
+      delete rad.data.tittelopplysninger;
+      delete rad.data.traadtittel;
+      for (const avsnitt of rad.data.brevtekst as Avsnitt[]) delete avsnitt.oppbygning;
+    });
+    expect(panel.getByRole('article')).toBeVisible();
+    expect(panel.getByTestId('vaar-ref')).toHaveTextContent('K201-KOE-017-03');
+    expect(panel.getByRole('article')).not.toHaveTextContent(/Dagens|Prosjekt for nye brev/);
+  });
+});
+
 describe('brevhodet og en avvist sending (A2b i #1497)', () => {
   it('brevkontrollen viser Vår ref. og Deres ref. som kjernen fryser, og etter en avvist sending lages brevet på nytt mot saken slik den er lastet (LV-U2, LV-U49, U-4 og D-5 i BF-07, MM-U58)', async () => {
     const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
+    const forhaandsvistHode = {
+      ...frossetHode,
+      prosjektnavn: 'Prosjekt fra forhåndsvisningen',
+      avsender: { organisasjon: 'Byggherre fra forhåndsvisningen', navn: 'Ida Lund' },
+      mottaker: {
+        organisasjon: 'Entreprenør fra forhåndsvisningen',
+        navn: 'Jon Moen',
+        stilling: null,
+      },
+    };
     // Driften retter kontraktsforkortelsen mens brevet står i brevkontrollen (D-2 i BF-07).
     let forkortelse = 'K201';
     const hent: typeof demosak.hent = async (...a) => {
       const sak = await demosak.hent(...a);
       return {
         ...sak,
-        merking: sak.merking && { ...sak.merking, kontraktsforkortelse: forkortelse },
+        merking: sak.merking && {
+          ...sak.merking,
+          kontraktsforkortelse: forkortelse,
+          brevhode: {
+            ...forhaandsvistHode,
+            websak_saksnummer: forkortelse === 'K201' ? '26/12345' : '26/67890',
+          },
+        },
       };
     };
     const send = vi.fn().mockImplementationOnce(async () => {
@@ -41,21 +154,35 @@ describe('brevhodet og en avvist sending (A2b i #1497)', () => {
       send,
     });
     await kjernesak.last();
-    render(Vardensak, { kjernesak });
+    render(Vardensak, { kjernesak, kontrakt });
     const avsnitt = await bhSvarerIVarden();
-    const brevtittel = screen
-      .getByRole('article', { name: 'Svar på krav om vederlagsjustering i sak KOE-17' })
-      .getAttribute('aria-label');
+    const brev = screen.getByRole('article', {
+      name: 'Svar på krav om vederlagsjustering i sak KOE-17',
+    });
+    const brevtittel = brev.getAttribute('aria-label');
+    expect(within(brev).getByRole('img', { name: 'Oslo kommune' }).parentElement).toHaveTextContent(
+      'Byggherre fra forhåndsvisningen'
+    );
+    expect(brev).toHaveTextContent('Entreprenør fra forhåndsvisningen');
+    expect(brev).toHaveTextContent('v/ Jon Moen');
+    expect(brev).toHaveTextContent('Prosjekt: Prosjekt fra forhåndsvisningen');
+    expect(within(brev).getByTestId('laast-tekst').nextElementSibling).toHaveTextContent(
+      'Ida Lund'
+    );
+    expect(brev).not.toHaveTextContent('Dagens');
     const versjon = kjernesak.versjon;
     const krav = demosak.journal().at(-1)!;
     // Svaret er brev 4 i saken: påberopelsen, svaret på den og kravet er brev 1–3 (G-5).
-    expect(screen.getByTestId('vaar-ref').textContent).toBe('K201-KOE-017-04');
+    expect(screen.getByTestId('vaar-ref').previousElementSibling).toHaveTextContent(
+      'Vår ref. (saksnr.):'
+    );
+    expect(screen.getByTestId('vaar-ref')).toHaveTextContent(/K201-KOE-017-04\s*26\/12345/);
     // Svaret viser til TEs krav med merkingen kjernen frøs på det (LV-U49).
     expect(screen.getByTestId('deres-ref').textContent!.trim()).toBe(krav.data.merking);
 
     await sendBrevet('Send til totalentreprenøren');
     await vi.waitFor(() =>
-      expect(screen.getByTestId('vaar-ref').textContent).toBe('K202-KOE-017-04')
+      expect(screen.getByTestId('vaar-ref')).toHaveTextContent(/K202-KOE-017-04\s*26\/67890/)
     );
     // Det nye brevet kontrolleres på nytt før det kan sendes (LV-U2).
     expect(
@@ -67,6 +194,7 @@ describe('brevhodet og en avvist sending (A2b i #1497)', () => {
     const kommando = send.mock.calls[0][3];
     expect(kommando).toMatchObject({
       brevtittel,
+      brevhode: forhaandsvistHode,
       merking: 'K201-KOE-017-04',
       deres_ref: [krav.data.merking],
     });

@@ -8,7 +8,7 @@ export type Organisasjoner = Partial<Record<Part, string>>;
 
 const NOEKKEL = Symbol('varden-organisasjoner');
 
-/** Settes av `Vardensak`, så brevhodet kan vise organisasjonene (LV-U23). */
+/** Settes av `Vardensak`, så skriveskjemaet kan vise parten som skriver. */
 export const settOrganisasjoner = (hent: () => Organisasjoner) => setContext(NOEKKEL, hent);
 
 /**

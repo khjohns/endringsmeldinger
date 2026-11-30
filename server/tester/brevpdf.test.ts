@@ -123,7 +123,7 @@ describe('det frosne brevhodet (#1173)', () => {
     'holder Deres ref., Vår ref. og Dato på faste plasser i én linje med Deres ref. = %s og Websak = %s',
     async (medRef, medWebsak) => {
       // Oppdragsgiver 29.11: referanselinjen i én rad etter Oslo kommunes mal, Dato øverst til
-      // høyre, og en tom plass når Deres ref. mangler. Websak under Deres ref. hos
+      // høyre, og ledeteksten alene når Deres ref. mangler (LV-U91). Websak under Deres ref. hos
       // totalentreprenøren (#1173, kommentaren 6349599039). Kontroller plassene i sideinnholdet.
       const o = oppdragMedHode('TE', medRef ? ['K201-KOE-005-01', 'K201-KOE-005-02'] : []);
       if (!medWebsak) o.brev.dokument.brevhode.websak_saksnummer = null;
@@ -144,8 +144,8 @@ describe('det frosne brevhodet (#1173)', () => {
       expect(vaarX).toBeGreaterThan(56 + kolonne);
       expect(datoX).toBeGreaterThan(56 + 2 * kolonne);
       expect(datoY).toBe(vaarY);
-      if (medRef || medWebsak) expect(posisjon('Deres ref.')).toEqual([56, vaarY]);
-      else expect(posisjon('Deres ref.')).toBeUndefined();
+      // LV-U91: uten Deres ref. står ledeteksten alene på plassen.
+      expect(posisjon('Deres ref.')).toEqual([56, vaarY]);
       if (medWebsak) {
         const [websakX, websakY] = posisjon('26/0042');
         expect(websakX).toBe(56);

@@ -12,7 +12,7 @@
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Utledning } from '#kjerne/utledning/utled.ts';
   import type { Korrespondansevalg } from './korrespondansen';
-  import type { Brevet } from './lesing';
+  import { sendtBrevhode, type Brevet } from './lesing';
   import type { Mangel } from './mangler';
   import type { sendeflyt } from './sendeflyt.svelte';
   import { fastLinje } from './fastlinje.svelte';
@@ -146,7 +146,7 @@
 {#snippet brevet(b: Brevet, ramme: 'kant' | 'innfelt')}
   <Brev
     avsender={b.avsender}
-    sak={kjernesak.saksbilde?.tittel ?? ''}
+    brevhode={sendtBrevhode(b, kjernesak.journal)}
     merking={b.merking}
     deresRef={b.deresRef}
     dato={dato(b.registrert)}

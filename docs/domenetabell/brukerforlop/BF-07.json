@@ -31,6 +31,7 @@
     "LV-U52",
     "LV-U53",
     "LV-U75",
+    "LV-U91",
     "MM-U9",
     "OV-U4",
     "OV-U80",
@@ -68,6 +69,11 @@
       "dato": "2026-11-16",
       "forhold": "#1988, LV-U75",
       "hva": "U-6 følger LV-U75, som opphever LV-U52: for en ny kravversjon står BHs svar bare under Deres ref."
+    },
+    {
+      "dato": "2026-11-30",
+      "forhold": "#2557, LV-U91",
+      "hva": "U-3 følger LV-U91: uten koder står ledeteksten «Deres ref.:» med tom verdi, i stedet for at etiketten mangler."
     }
   ]
 }

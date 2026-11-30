@@ -1716,7 +1716,7 @@
       {#if kvittertBrev && melding}
         <Brevkvittering
           brev={kvittertBrev}
-          sak={kjernesak.saksbilde.tittel ?? ''}
+          journal={kjernesak.journal}
           tekst={melding.tekst}
           ontilbake={lukkKvittering}
         />

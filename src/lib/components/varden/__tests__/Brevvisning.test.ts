@@ -1,6 +1,6 @@
 /**
  * Brevhodet, stempelet og meldingen i Varden (#1466, #1467). Kildene er
- * `godkjenning-vederlagssvar.html:276-283` og LV-U23 for brevhodet, system.md («Mønstre»,
+ * LV-U90 for brevhodet, system.md («Mønstre»,
  * raden Stempel) for stempelet, og `innlogging.html:306` og system.md («Hver farge betyr én ting»)
  * for meldingen.
  */
@@ -17,7 +17,6 @@ afterEach(cleanup);
 const brev = (ekstra: Record<string, unknown> = {}) =>
   render(Brev, {
     avsender: 'BH',
-    sak: 'Ny peling',
     merking: 'K201-KOE-005-06',
     dato: '20. oktober 2026',
     tittel: 'Svar på krav om vederlagsjustering',
@@ -107,15 +106,23 @@ describe('et sendt brev med frosset oppbygning (MM-U57)', () => {
 });
 
 describe('Brevhodet', () => {
-  it('har avsender, mottaker, referansene og datoen, med partene skrevet fullt ut (prototypen, LV-U23, sprak.md «Partene»)', () => {
+  it('viser partene fullt ut og referanser med ledeteksten over verdien (LV-U90, sprak.md «Partene»)', () => {
     brev({ deresRef: ['K201-KOE-005-05'] });
     const hode = screen.getByRole('article').querySelector('header')!;
     const tekst = hode.textContent!.replace(/\s+/g, ' ');
     expect(tekst).toContain('Byggherren');
     expect(tekst).toContain('Totalentreprenøren');
-    expect(tekst).toContain('Deres ref.: K201-KOE-005-05');
-    expect(tekst).toContain('Vår ref.: K201-KOE-005-06');
-    expect(tekst).toContain('Dato: 20. oktober 2026');
+    expect([...hode.querySelectorAll('dt')].map((felt) => felt.textContent)).toEqual([
+      'Deres ref.:',
+      'Vår ref.:',
+      'Dato:',
+    ]);
+    expect([...hode.querySelectorAll('dd')].map((felt) => felt.textContent?.trim())).toEqual([
+      'K201-KOE-005-05',
+      'K201-KOE-005-06',
+      '20. oktober 2026',
+    ]);
+    expect(tekst).not.toContain('Sak:');
     expect(tekst).not.toMatch(/\((TE|BH)\)/);
   });
 
@@ -126,11 +133,11 @@ describe('Brevhodet', () => {
     expect(dd.textContent!.replace(/\s+/g, ' ').trim()).toBe('K201-KOE-005-03K201-KOE-005-07');
   });
 
-  it('uten koder står ikke «Deres ref.» i hodet (U-3 i BF-07)', () => {
+  it('uten koder står ledeteksten «Deres ref.:» med tom verdi (LV-U91, U-3 i BF-07)', () => {
     brev();
-    expect(screen.getByRole('article').querySelector('header')!.textContent).not.toContain(
-      'Deres ref.'
-    );
+    const dd = screen.getByTestId('deres-ref');
+    expect(dd.previousElementSibling).toHaveTextContent('Deres ref.:');
+    expect(dd.textContent!.trim()).toBe('');
   });
 
   it('et sendt brev har stempelet «Sendt …», og et utkast har det ikke (system.md, raden Stempel)', () => {
