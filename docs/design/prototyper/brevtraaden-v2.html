@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brevtråden i Varden, versjon 2</title>
+<!--
+  Skisse av brevtråden, versjon 2 (oppdragsgiver 30.11). Bygger på brevtraaden.html (#2163) og beholder formen:
+  ringen for parten, tidslinja, brevets egen tittel i Inter og streken ved brevet som vises.
+  Det som er nytt, står i .interface-design/system.md under «Brevene» og «Farge som betyr noe».
+  Forslagene ble prøvd i runder, med Codex (Astra) og Gemini (Carbon) som sparring. Forkastet
+  (oppdragsgiver 30.11): nye paletter utover Blekk og Lyng, brevark og handlingsfelt, kort tittel
+  og etikett for sporet, tallet i egen kolonne, beløp og utfall i datolinja, «Enige» som etikett,
+  tydelig erstattet, luft i stedet for linjer, dempet tittel for eldre brev, ramme ved pekeren,
+  titlene i brevskriften, valget «Bare forholdet», datoen korrespondansen ble sendt, prikk for
+  ulest, og å skjule eldre brev, fordi et varsel kan avgjøre preklusjon.
+  Fargene er Blekk fra .tema-varden i src/lib/components/kontraktsbord/theme.css, med Lyng fra
+  fargekonseptene som alternativ. Den grønne flaten og den aktive tonen har ingen tokens ennå.
+  Mobilvisningen er ikke skissert. Teksten er prototypetekst. Ingenting sendes.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&family=Noto+Sans:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+:root{color-scheme:light dark;--bg:light-dark(#f7f7f8,#111214);--fg:light-dark(#16181c,#eceef1);--fg2:light-dark(#4d535c,#a8aeb7);--line:light-dark(#dfe1e5,#2a2d33);--card:light-dark(#fff,#191b1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 'Inter',system-ui,sans-serif;margin:0;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.inner{max-width:1300px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 8px;font-weight:600}
+h2{font-size:22px;letter-spacing:-.01em;margin:0 0 8px;font-weight:600}
+p{margin:0}
+.lede{color:var(--fg2);max-width:76ch}
+.styr{display:flex;flex-wrap:wrap;gap:16px 28px;margin-top:20px;align-items:flex-end}
+.gruppe{display:flex;flex-direction:column;gap:6px}
+.gruppe>span{font-size:13px;color:var(--fg2)}
+.knapper{display:flex;flex-wrap:wrap;gap:6px}
+.knapper button{font:500 14px/1 'Inter',sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer;display:flex;gap:8px;align-items:center}
+.knapper button[aria-pressed=true]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+.knapper button:focus-visible{outline:2px solid #2457d6;outline-offset:2px}
+.knapper .dot{width:12px;height:12px;border-radius:2px}
+.valg{display:flex;flex-wrap:wrap;gap:6px 16px;min-height:44px;align-items:center;font-size:14px}
+.valg label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.valg input{width:18px;height:18px;margin:0;accent-color:var(--fg)}
+
+/* ── Prøven: Varden, lys modus, dagens form ── */
+.prove{color-scheme:light;background:var(--canvas);border:1px solid var(--line);border-radius:12px;padding:clamp(12px,2vw,24px);margin-top:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start;color:var(--ink);font:14px/1.5 'Inter',sans-serif;--r-kort:12px;--r-merke:2px;--r-felt:4px;--r-innfelt:6px;--r-knapp:6px;--font-brev:'Source Serif 4','Noto Sans',serif;--font-brev-bh:'Oslo Sans','Noto Sans',sans-serif;--enighet-flate:#e6f2ea;--aktiv-flate:color-mix(in srgb,var(--brand) 10%,#fff)}
+.kort{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-kort);overflow:hidden}
+.kort>header{padding:16px 20px 6px}
+.kort h3{font-size:16px;font-weight:600;margin:0}
+.traad{list-style:none;margin:0;padding:0 0 8px}
+.brev{position:relative;padding:14px 20px 14px 68px}
+.brev+.brev{border-top:1px solid var(--rule-subtle)}
+.brev::before{content:'';position:absolute;left:36px;top:0;bottom:0;border-left:1px solid var(--rule-strong)}
+.brev:first-child::before{top:22px}.brev:last-child::before{bottom:auto;height:22px}
+.part{position:absolute;left:20px;top:14px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1.5px solid var(--ink);font-size:12px;font-weight:600;z-index:1}
+.part.bh{background:var(--ink);color:var(--surface)}
+.brev.valgt{box-shadow:inset 3px 0 0 var(--ink)}
+.brev:not(.valgt){padding-block:10px}
+.brev:not(.valgt) .part{top:10px}
+.brev:not(.valgt):first-child::before{top:18px}
+.brev:not(.valgt):last-child::before{height:18px}
+.brev:not(.valgt) .kropp{display:none}
+.meta{display:flex;gap:6px;align-items:baseline;font-size:12px;color:var(--ink-3);min-height:20px;flex-wrap:wrap}
+.meta .h{margin-left:auto}
+.meta a{color:var(--ink);font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.meta .vises{color:var(--ink-2);font-size:13px}
+.meta .rel{color:var(--ink-2)}
+.hode{display:flex;gap:12px;align-items:baseline;justify-content:space-between}
+.hode h4{font-size:16px;font-weight:600;line-height:24px;margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.verdi{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.verdi.svak{font-weight:400;color:var(--ink-3);font-size:14px}
+.merke{display:inline-block;font-size:12px;font-weight:500;line-height:18px;padding:0 6px;border-radius:var(--r-merke);border:1px solid var(--rule-strong);color:var(--ink-2);background:var(--surface-warm)}
+.brevskrift .brev.te .hode h4{font-family:var(--font-brev);font-weight:600}
+.brevskrift .brev.bh .hode h4{font-family:var(--font-brev-bh);font-weight:600}
+.meta a.bl{font-size:12px;color:var(--ink-2)}
+.maaned{position:relative;padding:6px 20px 6px 68px;font-size:12px;font-weight:600;color:var(--ink-3);background:var(--surface-warm);border-top:1px solid var(--rule-subtle)}
+.maaned::before{content:'';position:absolute;left:36px;top:0;bottom:0;border-left:1px solid var(--rule-strong)}
+.maaned+.brev{border-top:1px solid var(--rule-subtle)}
+.hvitmnd .maaned{background:var(--surface)}
+.tl{color:inherit;text-decoration:none;cursor:pointer}
+.tl:hover,.tl:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.tl:focus-visible{outline:2px solid #2457d6;outline-offset:2px}
+.skjul-les .brev:not(.valgt) .h a{visibility:hidden}
+.skjul-les .brev:not(.valgt):hover .h a,.skjul-les .brev:not(.valgt):focus-within .h a{visibility:visible}
+.nr{display:inline-block;min-width:3.9em;font-weight:500;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.meta .gjelder{color:var(--ink);font-weight:500}
+.gron .flate-enige{background:var(--enighet-flate)}
+.gron .flate-enige .part:not(.bh){background:var(--enighet-flate)}
+.aktiv .flate-aktiv,.aktiv .flate-varsel{background:var(--aktiv-flate)}
+.aktiv .flate-varsel .part:not(.bh){background:var(--aktiv-flate)}
+.meta .fakta{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kort>header{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hv{display:flex;gap:14px;align-items:center;font-size:13px;margin-left:auto}
+.hv a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+button.ikon{display:inline-grid;place-items:center;width:32px;height:32px;border:0;border-radius:var(--r-knapp);background:none;color:var(--ink-2);cursor:pointer;padding:0}
+button.ikon:hover{background:var(--surface-warm);color:var(--ink)}
+button.ikon[aria-expanded=true]{color:var(--ink);background:var(--surface-warm)}
+button.ikon:focus-visible,.hv a:focus-visible,.nav a:focus-visible,.meta a:focus-visible{outline:2px solid #2457d6;outline-offset:2px}
+.sok{display:flex;gap:4px;align-items:center;margin:2px 16px 10px;padding:0 4px 0 10px;border:1px solid #80868f;border-radius:var(--r-felt);background:var(--surface);font-size:13px}
+.sok:focus-within{outline:2px solid #2457d6;outline-offset:1px}
+.sok .lupe{color:var(--ink-3);display:grid}
+.sok input{font:16px 'Inter',sans-serif;flex:1 1 120px;min-height:36px;border:0;background:none;color:var(--ink);padding:0 4px;outline:0}
+.sok input::-webkit-search-cancel-button{display:none}
+.sok .teller{color:var(--ink-3);white-space:nowrap;font-variant-numeric:tabular-nums;padding:0 4px}
+.nav{display:flex;gap:6px 16px;flex-wrap:wrap;padding:0 20px 8px 68px;font-size:13px}
+.nav a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.utdrag{font-size:13px;color:var(--ink-3);margin-top:2px}
+.sok[hidden],.utvalg[hidden]{display:none}
+.meta .ulest{color:var(--ink);font-weight:600}
+.uten-dager .igjen{display:none}
+.traad .brev:focus-visible{outline:2px solid #2457d6;outline-offset:-2px}
+.brev.treff{box-shadow:inset 0 0 0 1px var(--ink-3)}
+.brev.treff-naa{box-shadow:inset 0 0 0 2px var(--ink)}
+.brev.valgt.treff-naa{box-shadow:inset 3px 0 0 var(--ink),inset 0 0 0 2px var(--ink)}
+mark{background:color-mix(in srgb,var(--ink) 14%,transparent);color:inherit;padding:0 1px;border-radius:2px}
+.utvalg{display:flex;border:1px solid var(--rule-strong);border-radius:var(--r-knapp);overflow:hidden}
+.utvalg button{font:500 13px/1 'Inter',sans-serif;padding:8px 10px;min-height:36px;border:0;background:var(--surface);color:var(--ink-2);cursor:pointer}
+.utvalg button+button{border-left:1px solid var(--rule-strong)}
+.utvalg button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+.utvalg button:focus-visible{outline:2px solid #2457d6;outline-offset:-2px}
+.aktiv .flate-aktiv .part:not(.bh){background:var(--aktiv-flate)}
+.merke.erst{background:var(--surface);border-style:dashed;color:var(--ink-3)}
+.eldre .hode h4{font-weight:500;color:var(--ink-2)}
+.eldre .verdi{font-weight:400;color:var(--ink-3);text-decoration:line-through;text-decoration-thickness:1px}
+.tydelig .eldre .hode h4{color:var(--ink-3)}
+.tydelig .eldre .part{border-color:var(--ink-3);color:var(--ink-3)}
+.tall{font-size:16px;margin-top:4px;font-variant-numeric:tabular-nums}
+.forste{font-size:16px;margin-top:6px}
+.under{color:var(--ink-3);margin-top:4px}
+.sitat{margin-top:10px;padding-left:12px;border-left:2px solid var(--rule-strong)}
+.sitat .et{font-size:12px;color:var(--ink-3)}
+.sitat p{font-family:var(--font-brev-bh);font-size:15px;line-height:1.55;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sitat.te p{font-family:var(--font-brev)}
+.notis{color:var(--ink-3);margin-top:6px}
+.notis a{color:var(--ink-3);text-underline-offset:3px}
+.filer{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.fil{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border:1px solid var(--rule);border-radius:var(--r-felt);font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flere{font-size:13px;color:var(--ink-3)}
+.frist{margin-top:8px}.frist b{font-weight:600}
+.kn{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:1px solid var(--brand);background:var(--brand);color:#fff;font:600 14px 'Inter',sans-serif;border-radius:var(--r-knapp)}
+.btn.sek{background:var(--surface);color:var(--ink);border-color:var(--ink)}
+@media(max-width:1000px){.prove{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.brev{padding-left:56px;padding-right:12px}.part{left:12px}.brev::before{left:28px}.kort>header{padding-inline:12px}.hode{flex-wrap:wrap}}
+
+.om{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;margin-top:28px}
+.tabell{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--fg2);font-size:13px}
+.regel{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:14px}
+.regel b{display:block;margin-bottom:2px}
+@media(max-width:900px){.om{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<section class="band"><div class="inner">
+  <h1>Brevtråden, versjon 2</h1>
+  <p class="lede">Kompakte rader: bare brevet som vises til høyre, er åpent. Flaten sier hvor brevet står: grønt for et krav og et svar som faller sammen, en tone av primærfargen for det som gjelder, og hvit for resten. Pek på en rad for «Les brevet», bruk piltastene i tråden, eller søk med lupen. Saken og brevene er eksempler.</p>
+  <div class="styr">
+    <div class="gruppe"><span>Palett</span><div class="knapper" id="paletter" role="group" aria-label="Palett"></div></div>
+  </div>
+  <div class="prove" id="prove">
+    <section class="kort"><header><h3 id="alle-tittel">Brevene i saken, nyeste først</h3><div class="hv"><a>Send innlegg</a><a>Legg til korrespondanse</a><button type="button" class="ikon" data-finn="alle" aria-label="Finn i brevene" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div></header><div class="sok" id="sok-alle" hidden><label class="vh" for="inp-alle">Finn i brevene</label><span class="lupe"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input id="inp-alle" type="search" autocomplete="off"><span class="teller" id="tel-alle" aria-live="polite"></span><button type="button" class="ikon" data-steg="-1" data-t="alle" aria-label="Forrige treff"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><button type="button" class="ikon" data-steg="1" data-t="alle" aria-label="Neste treff"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" class="ikon" data-lukk="alle" aria-label="Lukk søket"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="nav" id="nav-alle" hidden></div><ol class="traad" id="alle"></ol></section><div class="utvalg" id="utvalg" hidden></div>
+    <section class="kort"><header><h3>Brevene om vederlaget, nyeste først</h3><div class="hv"><a>Send innlegg</a><a>Legg til korrespondanse</a><button type="button" class="ikon" data-finn="frist" aria-label="Finn i brevene" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div></header><div class="sok" id="sok-frist" hidden><label class="vh" for="inp-frist">Finn i brevene</label><span class="lupe"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input id="inp-frist" type="search" autocomplete="off"><span class="teller" id="tel-frist" aria-live="polite"></span><button type="button" class="ikon" data-steg="-1" data-t="frist" aria-label="Forrige treff"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><button type="button" class="ikon" data-steg="1" data-t="frist" aria-label="Neste treff"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" class="ikon" data-lukk="frist" aria-label="Lukk søket"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="nav" id="nav-frist" hidden></div><ol class="traad" id="frist"></ol></section>
+  </div>
+</div></section>
+
+<script>
+{
+const P=[
+ {id:'blekk',navn:'Blekk',c:{brand:'#15181d',canvas:'#eef0f2','surface-warm':'#f6f7f8',surface:'#fff',ink:'#15181d','ink-2':'#343a43','ink-3':'#545b66',rule:'#dadde2','rule-subtle':'#e6e8eb','rule-strong':'#c3c8cf'},dot:'#15181d'},
+ {id:'lyng',navn:'Lyng',c:{brand:'#4a2a58',canvas:'#f1eff3','surface-warm':'#f8f7f9',surface:'#fff',ink:'#1e1724','ink-2':'#3d3445','ink-3':'#5b5163',rule:'#ddd8e2','rule-subtle':'#e9e5ed','rule-strong':'#c6bece'},dot:'#2d1f35'}
+];
+const SPOR={forhold:'Forholdet',vederlag:'Vederlaget',frist:'Fristen'};
+const B=[
+ {ulest:1,dato:'Lagt til 21. okt. 2026',sendt:'20. okt.',kanal:'e-post',part:'bh',spor:'frist',tittel:'Revidert fremdriftsplan, revisjon 4',type:'Dokumentasjon',
+  vedlegg:['Fremdriftsplan rev. 4.pdf'],kropp:'<p class="notis">Sendt 20. oktober 2026, ifølge byggherren.</p>'},
+ {n:6,t:'aktiv',dato:'20. okt. 2026',part:'bh',spor:'vederlag',tittel:'Svar på krav om vederlagsjustering',svarPaa:5,fakta:'godkjenner 150 000 kr',
+  handling:'<p class="frist">Akseptfrist <b>3. november 2026</b><span class="igjen">, om 4 dager</span></p><div class="kn"><span class="btn">Oppdater kravet</span><span class="btn sek">Godta svaret</span></div>',
+  kropp:'<p class="forste">Byggherren godkjenner 150 000 kr og avslår resten.</p><div class="sitat"><span class="et">Begrunnelsen</span><p>«Timelistene for uke 41 viser ikke at arbeidet ble utført i akse C–D.»</p></div>'},
+ {n:5,t:'aktiv',dato:'14. okt. 2026',part:'te',spor:'vederlag',tittel:'Krav om vederlagsjustering',besvartI:6,fakta:'190 000 kr',
+  vedlegg:['Kalkyle vederlag.xlsx','Timelister oktober.pdf','Fakturagrunnlag underentreprenør.pdf'],
+  kropp:'<p class="tall">190 000 kr, med varsel etter punkt 34.1.3.</p>'},
+ {n:4,dato:'9. okt. 2026',part:'te',spor:'vederlag',tittel:'Krav om vederlagsjustering',erstattetAv:5,fakta:'125 000 kr',
+  kropp:'<p class="tall">125 000 kr, med varsel etter punkt 34.1.2.</p>'},
+ {n:3,ulest:1,t:'enige',et:'enig i påberopelsen i brev 1',dato:'6. okt. 2026',part:'bh',spor:'forhold',tittel:'Svar på påberopelsen',svarPaa:1,
+  kropp:'<p class="forste">Byggherren er enig i at pålegget innebærer en endring.</p>'},
+ {n:2,t:'varsel',dato:'1. okt. 2026',part:'te',spor:'frist',tittel:'Varsel om fristforlengelse',fakta:'pkt. 33.4',
+  kropp:'<p class="tall">Varsel etter punkt 33.4. Antall dager er ikke oppgitt.</p><p class="notis">Totalentreprenøren ble klar over forholdet 15. september 2026, ifølge brev 1. Varselet kom 16 kalenderdager etter.</p>'},
+ {n:1,t:'enige',et:'byggherren er enig i brev 3',dato:'16. sep. 2026',part:'te',spor:'forhold',tittel:'Påberopelse av forholdet',besvartI:3,vedlegg:['Referat byggemøte 15.09.pdf'],
+  kropp:'<div class="sitat te"><span class="et">Beskrivelse av pålegget</span><p>«Byggherren påla i byggemøtet 15. september 2026 at fasaden skal ha teglforblending i stedet for platekledning, som beskrevet i kontrakten.»</p></div><p class="notis">Pålegget mottatt 15. september 2026, ifølge totalentreprenøren. <a>Korriger datoen</a></p>'}
+];
+const $=s=>document.querySelector(s),pr=$('#prove');
+let st={rel:true,erst:false,gron:true,aktiv:true,ord:true,kort:false,kol:false,slekt:true,maaned:true,tittel:true,nummer:true,gjelder:true,fakta:false,filter:false,sendt:false,utvalg:'alle',hopp:true,finn:true,tilbake:true,ulest:true,dager:true,piler:true},pal='blekk',valgt=6;
+
+const fil=n=>`<span class="fil" title="${n}">▤ ${n}</span>`;
+function rad(b,flereSpor,tid){
+  const aapen=b.n===valgt,g=st;
+  const etiketter='';const _x=[
+    g.kort&&b.type?`<span class="merke">${b.type}</span>`:'',
+    g.kort&&flereSpor&&!b.type?`<span class="merke">${SPOR[b.spor]}</span>`:'',
+    b.erstattetAv&&g.erst?`<span class="merke erst">Erstattet av brev ${b.erstattetAv}</span>`:''].join('');
+  const erUlest=g.ulest&&b.ulest&&!lest.has(b.n||'d');
+  const hoeyre=aapen?`<span class="vises">Vises til høyre</span>`:(b.n?`<a data-les="${b.n}">Les brevet</a>`:(g.kort?'':b.type||''));
+  const lenk=t=>t.replace(/brev (\d+)/,(m,n)=>`<a class="bl" data-les="${n}">brev ${n}</a>`);
+  const dato=g.gjelder?b.dato.replace(/ 2026$/,''):b.dato;
+  let rel=[];
+  if(b.t==='aktiv'&&g.gjelder){
+    rel.push(b.svarPaa?`<span class="gjelder">gjeldende svar</span> på ${lenk('brev '+b.svarPaa)}`:`<span class="gjelder">gjeldende krav</span>, ${b.besvartI?'besvart i '+lenk('brev '+b.besvartI):'venter på svar'}`);
+  }else if(b.t==='varsel'&&g.gjelder){rel.push('<span class="gjelder">gjeldende varsel</span>');
+  }else if(b.et){rel.push(lenk(b.et));
+  }else{
+    if(b.svarPaa)rel.push('svar på '+lenk('brev '+b.svarPaa));
+    if(b.besvartI)rel.push('besvart i '+lenk('brev '+b.besvartI));
+  }
+  if(b.erstattetAv)rel.push('oppdatert i '+lenk('brev '+b.erstattetAv));
+  if(g.fakta&&b.fakta)rel.push(`<span class="fakta">${b.fakta}</span>`);
+  rel=rel.map(t=>`<span class="rel">${t}</span>`);
+  if(erUlest)rel.push('<span class="ulest">ulest</span>');
+  let meta;
+  if(!b.n){
+    const forste=g.sendt&&b.sendt?[`${b.kanal} sendt ${b.sendt}, ifølge ${b.part==='bh'?'byggherren':'totalentreprenøren'}`,dato.replace('Lagt til','lagt til')]:[dato,b.kanal];
+    meta=forste.map(t=>`<span>${t}</span>`).concat(rel).join('<span>·</span>');
+  }else if(g.nummer){
+    meta=`<span class="nr">brev ${b.n}</span>`+[`<span>${dato}</span>`].concat(rel).join('<span>·</span>');
+  }else{
+    meta=[`<span>${dato}</span>`,`<span>brev ${b.n}</span>`].concat(rel).join('<span>·</span>');
+  }
+  const verdi=g.kol&&b.verdi?`<span class="verdi${b.svak?' svak':''}">${b.verdi}</span>`:'';
+  const kropp=g.kol&&b.kroppKol?b.kroppKol:b.kropp;
+  const vl=b.vedlegg||[],vis=aapen?vl:vl.slice(0,2),rest=vl.length-vis.length;
+  const filer=vl.length?`<div class="filer">${vis.map(fil).join('')}${rest?`<span class="flere">+ ${rest} vedlegg</span>`:''}</div>`:'';
+  return `<li tabindex="-1"  id="r-${tid}-${b.n||'d'}" class="brev${aapen?' valgt':''}${b.t?' flate-'+b.t:''} ${b.part}" data-n="${b.n||''}" data-mot="${(b.mot||[]).join(' ')}"><span class="part${b.part==='bh'?' bh':''}" aria-hidden="true">${b.part.toUpperCase()}</span>
+   <p class="meta">${meta}<span class="h">${hoeyre}</span></p>
+   <div class="hode"><h4>${g.tittel&&b.n&&!aapen?`<a class="tl" data-les="${b.n}">${b.tittel}</a>`:b.tittel}${etiketter}</h4>${verdi}</div>
+   ${!aapen&&utdrag[tid+'-'+(b.n||'d')]?`<p class="utdrag">${utdrag[tid+'-'+(b.n||'d')]}</p>`:''}<div class="kropp">${kropp}</div>${filer}${b.handling?`<div class="handling">${b.handling}</div>`:''}</li>`;
+}
+let forrige=null,fokus=null,utdrag={};const lest=new Set();const sok={alle:{aapen:false,i:0},frist:{aapen:false,i:0}};
+const tekst=h=>{const d=document.createElement('div');d.innerHTML=(h||'').replace(/<\/(p|span|div)>/g,' ');return d.textContent.replace(/\s+/g,' ').trim()};
+const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function finnTreff(tid,bb){
+  utdrag={};const q=(($('#inp-'+tid)||{}).value||'').trim().toLowerCase();
+  const tr=!st.finn||!sok[tid].aapen||q.length<2?[]:bb.filter(b=>{
+    const felt=[b.tittel,b.n?'brev '+b.n:'',...(b.vedlegg||[])];
+    if(felt.some(t=>t.toLowerCase().includes(q)))return true;
+    const t=tekst(b.kropp),i=t.toLowerCase().indexOf(q);
+    if(i<0)return false;
+    const a=Math.max(0,i-30),z=Math.min(t.length,i+q.length+40);
+    utdrag[tid+'-'+(b.n||'d')]=(a?'… ':'')+esc(t.slice(a,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length,z))+(z<t.length?' …':'');
+    return true});
+  sok[tid].treff=tr;if(sok[tid].i>=tr.length)sok[tid].i=0;return q;
+}
+function merkTreff(tid,bb,q){
+  const tr=sok[tid].treff;
+  $('#tel-'+tid).textContent=q.length>1?(tr.length?`${sok[tid].i+1} av ${tr.length}`:'Ingen treff'):'';
+  tr.forEach((b,k)=>{const el=$(`#r-${tid}-${b.n||'d'}`);if(el)el.classList.add(k===sok[tid].i?'treff-naa':'treff')});
+}
+function gaaTil(tid,steg){
+  const s2=sok[tid],tr=s2.treff||[];if(!tr.length)return;
+  s2.i=(s2.i+steg+tr.length)%tr.length;const b=tr[s2.i];
+  const q=$('#inp-'+tid).value.trim().toLowerCase();
+  const iSkjultVedlegg=(b.vedlegg||[]).slice(2).some(v=>v.toLowerCase().includes(q));
+  if(iSkjultVedlegg&&b.n){forrige=valgt;valgt=b.n}
+  tegn();const el=$(`#r-${tid}-${b.n||'d'}`);if(el)el.scrollIntoView({block:'center',behavior:'smooth'});
+}
+function tegn(){
+  const pp=P.find(x=>x.id===pal)||P[0];
+  for(const[k,x]of Object.entries(pp.c))pr.style.setProperty('--'+k,x);
+  pr.classList.toggle('tydelig',st.erst);pr.classList.toggle('uten-dager',!st.dager);pr.classList.toggle('gron',st.gron);pr.classList.toggle('aktiv',st.aktiv);
+  const liste=(bb,flere,tid)=>{let m='';return bb.map(b=>{const mm=/sep/.test(b.dato)?'September 2026':'Oktober 2026';const skille=st.maaned&&mm!==m?`<li class="maaned" aria-hidden="true"><span>${mm}</span></li>`:'';m=mm;return skille+rad(b,flere,tid)}).join('')};
+  const bare=st.filter&&st.utvalg==='forhold';
+  $('#utvalg').hidden=!st.filter;
+  $('#utvalg').innerHTML=st.filter?[['alle',`Alle i saken (${B.length})`],['forhold',`Bare forholdet (${B.filter(b=>b.spor==='forhold').length})`]].map(([k,t])=>`<button type="button" data-u="${k}" aria-pressed="${st.utvalg===k}">${t}</button>`).join(''):'';
+  $('#alle-tittel').textContent=bare?'Brevene om forholdet, nyeste først':'Brevene i saken, nyeste først';
+  const qa=finnTreff('alle',B),uta={...utdrag};const qf=finnTreff('frist',B.filter(b=>b.spor==='vederlag'));utdrag={...uta,...utdrag};
+  $('#alle').innerHTML=liste(bare?B.filter(b=>b.spor==='forhold'):B,true,'alle');
+  $('#frist').innerHTML=liste(B.filter(b=>b.spor==='vederlag'),false,'frist');
+  for(const tid of ['alle','frist']){
+    const bb=tid==='alle'?B:B.filter(b=>b.spor==='vederlag');
+    const idx=bb.findIndex(b=>b.n===valgt);
+    const hopp=st.hopp&&idx>1?`<a data-hopp="${tid}" tabindex="0" role="button">Brev ${valgt} vises til høyre</a>`:'';
+    const tb=st.tilbake&&forrige&&idx>=0?`<a data-tilbake="${tid}" tabindex="0" role="button">Tilbake til brev ${forrige}</a>`:'';
+    $('#nav-'+tid).innerHTML=tb+hopp;$('#nav-'+tid).hidden=!(tb||hopp);
+    const fk=document.querySelector(`[data-finn="${tid}"]`);fk.hidden=!st.finn;fk.setAttribute('aria-expanded',!!sok[tid].aapen);
+    $('#sok-'+tid).hidden=!(st.finn&&sok[tid].aapen);
+    merkTreff(tid,bb,tid==='alle'?qa:qf);
+  }
+  document.querySelectorAll('[data-hopp]').forEach(a=>{const f=()=>{const el=$(`#r-${a.dataset.hopp}-${valgt}`);el.scrollIntoView({block:'center',behavior:'smooth'});el.focus({preventScroll:true})};a.addEventListener('click',f);a.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});
+  document.querySelectorAll('[data-tilbake]').forEach(a=>{a.tabIndex=0;a.setAttribute('role','button');const f=()=>{const til=forrige;forrige=null;valgt=til;fokus=`#r-${a.dataset.tilbake}-${til}`;tegn()};a.addEventListener('click',f);a.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});
+  document.querySelectorAll('.traad').forEach(ol=>{const rader=[...ol.querySelectorAll('.brev')];const start=ol.querySelector('.brev.valgt')||rader[0];rader.forEach(x=>x.tabIndex=st.piler&&x===start?0:-1)});
+  if(fokus){const el=$(fokus);fokus=null;if(el){el.scrollIntoView({block:'center'});el.focus({preventScroll:true})}}
+  document.querySelectorAll('[data-u]').forEach(x=>x.addEventListener('click',()=>{st.utvalg=x.dataset.u;tegn()}));
+  pr.classList.toggle('skjul-les',st.tittel);pr.classList.toggle('hvitmnd',st.gjelder);
+  document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pal));
+  
+  document.querySelectorAll('[data-les]').forEach(a=>{a.tabIndex=0;a.setAttribute('role','button');const f=()=>{const ny=+a.dataset.les;lest.add(ny);if(ny!==valgt){forrige=valgt;valgt=ny;fokus='#r-'+(a.closest('#frist')?'frist':'alle')+'-'+ny}tegn()};a.addEventListener('click',f);a.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});
+}
+$('#paletter').innerHTML=P.map(x=>`<button type="button" data-p="${x.id}"><span class="dot" style="background:${x.dot}"></span>${x.navn}</button>`).join('');
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{pal=b.dataset.p;tegn()}));
+
+const lukk=t=>{sok[t].aapen=false;$('#inp-'+t).value='';tegn();document.querySelector(`[data-finn="${t}"]`).focus()};
+document.querySelectorAll('[data-finn]').forEach(x=>x.addEventListener('click',()=>{const t=x.dataset.finn;if(sok[t].aapen)return lukk(t);sok[t].aapen=true;tegn();$('#inp-'+t).focus()}));
+document.querySelectorAll('[data-lukk]').forEach(x=>x.addEventListener('click',()=>lukk(x.dataset.lukk)));
+['alle','frist'].forEach(t=>{$('#inp-'+t).addEventListener('input',()=>{sok[t].i=0;tegn()});$('#inp-'+t).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();gaaTil(t,e.shiftKey?-1:1)}if(e.key==='Escape'){e.preventDefault();lukk(t)}})});
+document.querySelectorAll('[data-steg]').forEach(x=>x.addEventListener('click',()=>gaaTil(x.dataset.t,+x.dataset.steg)));
+document.querySelectorAll('.traad').forEach(ol=>ol.addEventListener('keydown',e=>{
+  if(!st.piler)return;const li=e.target.closest('.brev');if(!li||e.target!==li)return;
+  const rader=[...ol.querySelectorAll('.brev')],i=rader.indexOf(li);
+  let m=null;if(e.key==='ArrowDown')m=rader[i+1];if(e.key==='ArrowUp')m=rader[i-1];if(e.key==='Home')m=rader[0];if(e.key==='End')m=rader[rader.length-1];
+  if(m){e.preventDefault();li.tabIndex=-1;m.tabIndex=0;m.focus();return}
+  if(e.key==='Enter'&&li.dataset.n){const a=li.querySelector(`[data-les="${li.dataset.n}"]`);if(a){e.preventDefault();a.click()}}
+}));
+tegn();
+}
+</script>
+</body>
+</html>
