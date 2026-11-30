@@ -161,6 +161,10 @@
   --danger-bg: #fceded;
   --danger-border: #e8b7b2;
   --success-bg: #e6f0ea;
+  /* Brevtråden (system.md, «Farge som betyr noe»): salvie for sammenfall, og den aktive tonen,
+     en lys tone av --brand, for det som gjelder (oppdragsgiver 30.11, #2560). */
+  --flate-enige: #e6f2ea;
+  --flate-gjeldende: #e8e9eb;
   --overlay-shadow-sm: 0 1px 3px rgba(21, 24, 29, 0.07), 0 1px 2px rgba(21, 24, 29, 0.04);
   --meny-skygge: 0 6px 20px rgba(21, 24, 29, 0.12);
 
@@ -214,6 +218,8 @@
   --danger-bg: #2c1a19;
   --danger-border: #7a3d37;
   --success-bg: #17271e;
+  --flate-enige: #1a2a20;
+  --flate-gjeldende: #23272e;
   --overlay-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
   --meny-skygge: 0 6px 20px rgba(0, 0, 0, 0.5);
 

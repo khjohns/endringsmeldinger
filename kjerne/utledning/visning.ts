@@ -653,6 +653,105 @@ export function visning(u: Utledning, regler: Regelsett): Visning {
   };
 }
 
+// ---------- Brevtråden (#2560) ----------
+
+/**
+ * Det brevets del i sporet står for nå (system.md, «Brevtråden, versjon 2»): gjeldende kravversjon,
+ * gjeldende svar, et varsel som står alene, eller et krav og et svar som faller sammen med en
+ * enighet som er virksom (GR-U7, GR-U10).
+ */
+export type Brevtilstand = 'gjeldende_krav' | 'gjeldende_svar' | 'gjeldende_varsel' | 'enige';
+
+/** Brevets del i ett spor: tilstanden og hvordan brevet henger sammen med de andre. */
+export interface BrevetISporet {
+  spor: Spor;
+  /** Det brevet har i sporet: et svar, ellers et krav, ellers et varsel. */
+  art: 'krav' | 'svar' | 'varsel';
+  tilstand: Brevtilstand | null;
+  /** Brevet med kravversjonen eller varselet svaret i brevet gjelder. */
+  svarPaa: string | null;
+  /** Brevet med svaret på kravversjonen i brevet som ikke er erstattet. */
+  besvartI: string | null;
+  /** Brevet med neste kravversjon, eller med svaret som erstatter svaret i brevet. */
+  oppdatertI: string | null;
+  /**
+   * Svaret i brevet godkjenner hele kravet, eller kravet i brevet er godkjent av svaret i
+   * `besvartI` (sammenfall i beslutningsgrunnlaget, GR-U10). Det brevet sa da det ble sendt
+   * (MM-U50), uavhengig av om enigheten er virksom nå.
+   */
+  sammenfall: boolean;
+}
+
+/**
+ * Brevenes del i hvert spor, per dokument, i rekkefølgen `SPOR` (MM-U10): et brev med krav, svar
+ * eller varsel i flere spor har én del per spor. Tilstanden er `null` når saken ikke er forstått
+ * (MM-U2), når TE har avsluttet saken, og når kravet er trukket. En enighet ved aksept gir den
+ * aktive tonen, ikke sammenfall. En betinget enighet gir den aktive tonen, og en enighet uten
+ * virkning ingen tilstand. Et nytt krav etter enigheten gjør paret til eldre brev (KA-U52).
+ */
+export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
+  const ut = new Map<string, BrevetISporet[]>();
+  // Varslene, kravene og svarene leses i den rekkefølgen, så `art` blir det siste.
+  const delen = (dokument: string, spor: Spor, art?: BrevetISporet['art']): BrevetISporet => {
+    const deler = ut.get(dokument) ?? [];
+    ut.set(dokument, deler);
+    let d = deler.find((x) => x.spor === spor);
+    if (!d) {
+      d = {
+        spor,
+        art: art ?? 'krav',
+        tilstand: null,
+        svarPaa: null,
+        besvartI: null,
+        oppdatertI: null,
+        sammenfall: false,
+      };
+      deler.push(d);
+    }
+    if (art) d.art = art;
+    return d;
+  };
+  const aapen = u.forstaatt && !avsluttetAvTe(u);
+  for (const spor of SPOR) {
+    const s = u.spor[spor];
+    const kravdokument = new Map(s.krav.map((k) => [k.id, k.dokument]));
+    const varsler = [...Object.values(s.varsler), ...s.kravpostvarsler];
+    const varseldokument = new Map(varsler.map((v) => [v.id, v.dokument]));
+    for (const v of varsler) {
+      const d = delen(v.dokument, spor, 'varsel');
+      if (aapen && s.krav.length === 0 && !s.trukket) d.tilstand = 'gjeldende_varsel';
+    }
+    s.krav.forEach((k, i) => {
+      const d = delen(k.dokument, spor, 'krav');
+      const neste = s.krav[i + 1];
+      if (neste && neste.dokument !== k.dokument) d.oppdatertI = neste.dokument;
+      const svaret = [...s.svar].reverse().find((x) => x.gjelder === k.id && !x.bareVarselet);
+      if (svaret) {
+        d.besvartI = svaret.dokument;
+        d.sammenfall = svaret.beslutningsgrunnlag.sammenfall;
+      }
+    });
+    for (const x of [...s.svar, ...s.svarUtenforRekken, ...s.svarPaaVarsler]) {
+      const d = delen(x.dokument, spor, 'svar');
+      d.svarPaa = kravdokument.get(x.gjelder) ?? varseldokument.get(x.gjelder) ?? null;
+      d.sammenfall = !x.bareVarselet && x.beslutningsgrunnlag.sammenfall;
+      const erstattet = s.svar.find((y) => y.erstatter === x.id);
+      if (erstattet && erstattet.dokument !== x.dokument) d.oppdatertI = erstattet.dokument;
+    }
+    if (!aapen || s.trukket) continue;
+    const virkning = enighetensVirkning(u, spor);
+    if (virkning === 'uten_virkning') continue;
+    const enige = s.enighet?.grunnlag.kilde === 'sammenfall' && virkning === 'virksom';
+    if (s.gjeldendeKrav)
+      delen(s.gjeldendeKrav.dokument, spor).tilstand = enige ? 'enige' : 'gjeldende_krav';
+    if (s.gjeldendeSvar)
+      delen(s.gjeldendeSvar.dokument, spor).tilstand = enige ? 'enige' : 'gjeldende_svar';
+  }
+  for (const deler of ut.values())
+    deler.sort((a, b) => SPOR.indexOf(a.spor) - SPOR.indexOf(b.spor));
+  return ut;
+}
+
 // ---------- Linja i sakslisten (#1022) ----------
 
 /** Enighetens virkning slik sakslisten gir den videre (`enighetensVirkning`). */

@@ -10,6 +10,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
+import type { Utledning } from '#kjerne/utledning/utled.ts';
 import { minnebane } from '#kjerne/tester/bane.ts';
 import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
@@ -82,13 +83,15 @@ const TABELLEN: Fristtabellen = {
   sakslenke: (id) => `/p/${id}`,
 };
 
-async function vis(steg: Handling[]) {
+/** Siden for fristen, med brevet `vist` åpent: bare brevet som vises, står med innholdet (#2560). */
+async function vis(steg: Handling[], vist?: (u: Utledning) => string) {
   const u = await utledning(steg);
   render(Fristoversikt, {
     u,
     betegnelser: { forhold: null, vederlag: null, frist: null },
     fristtabell: TABELLEN,
     onles: () => {},
+    vist: vist?.(u) ?? null,
   });
   return u;
 }
@@ -225,18 +228,21 @@ describe('Gjeldende frist og ny frist (U-5, D-9, KA-U77)', () => {
 
 describe('Siden for fristforlengelsen', () => {
   it('tråden har dagene for hver frist ved kravet, varselet uten dager og akseptfristen ved svaret (U-1, U-8, U-11, U-12)', async () => {
-    await vis(BF45.steg);
+    await vis(BF45.steg, (u) => u.spor.frist.gjeldendeKrav!.dokument);
     expect(
       screen.getByRole('heading', { name: 'Fristforlengelse pkt.\u00a033', level: 2 })
     ).toBeTruthy();
     const krav = screen.getByText('Frist 3: 25 dager. Frist 2: 20 dager. Frist 8: 20 dager.');
     expect(krav.closest('li')?.textContent).toContain('Krav om fristforlengelse');
+    // Akseptfristen står ved svaret også når raden er lukket (system.md, «Kompakte rader»).
+    expect(
+      screen.getByText(/^Akseptfrist \d+\. \p{L}+ 2026/u).closest('li')?.textContent
+    ).toContain('Svar på krav om fristforlengelse');
+    cleanup();
+    await vis(BF45.steg, (u) => u.spor.frist.varsler['33.4']!.dokument);
     const varsel = screen.getByText(utenHardeMellomrom(FRISTEN.varselUtenDager)).closest('li')!;
     expect(varsel.textContent).toContain('Varsel om fristforlengelse');
     expect(varsel.textContent).toContain('Totalentreprenøren ble klar over forholdet');
-    expect(screen.getByText(/^Akseptfrist:/).closest('li')?.textContent).toContain(
-      'Svar på krav om fristforlengelse'
-    );
   });
 
   it('dagene i et krav et senere krav i fristen følger opp, står dempet, som på siden for vederlaget (U-5 i BF-44, #2032)', async () => {
@@ -250,21 +256,26 @@ describe('Siden for fristforlengelsen', () => {
       ],
       navn: 'K-f2',
     } as Handling;
-    await vis([...BF45.steg.slice(0, 3), nyttKrav]);
-    const rader = within(screen.getByRole('list', { name: 'Brevene, nyeste først' })).getAllByRole(
-      'listitem'
-    );
-    const krav = rader.filter((r) => r.textContent?.includes('Krav om fristforlengelse'));
-    expect(krav.map((r) => r.querySelector('.oeverst')?.classList.contains('eldre-krav'))).toEqual([
-      false,
-      true,
-    ]);
+    // Dagene står i brevet som er åpent (#2560), så hvert krav åpnes for seg.
+    const dempet = async (krav: (u: Utledning) => string) => {
+      cleanup();
+      await vis([...BF45.steg.slice(0, 3), nyttKrav], krav);
+      return document
+        .querySelector('[aria-current="true"] .oeverst')
+        ?.classList.contains('eldre-krav');
+    };
+    expect(await dempet((u) => u.spor.frist.krav.at(-1)!.dokument)).toBe(false);
+    expect(await dempet((u) => u.spor.frist.krav[0]!.dokument)).toBe(true);
   });
 
   it('et registrert brev står med datoen det kom i saken, og sendedatoen i linja under (svar 1 A i #1999, OV-U85)', async () => {
     await vis(BF45.steg);
     const rad = screen.getByText('Revidert fremdriftsplan, revisjon 4').closest('li')!;
-    expect(rad.querySelector('.dato')?.textContent?.trim()).toBe('1. okt. 2026');
+    // Korrespondanse uten nummer begynner datolinja med «Lagt til», og datoen står uten årstall
+    // (system.md, «Brevtråden, versjon 2»).
+    expect(rad.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Lagt til 1. okt.'
+    );
     expect(rad.textContent).toContain('Sendt 30. september 2026, ifølge byggherren.');
   });
 

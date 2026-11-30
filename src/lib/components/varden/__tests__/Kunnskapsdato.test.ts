@@ -51,12 +51,18 @@ const kvitteringen = () =>
 const demopanel = () =>
   within(screen.getByRole('complementary', { name: 'Demo av brukerforløpet' }));
 const traaden = async () => within(await screen.findByRole('list', { name: /^Brevene/ }));
-/** Teksten i raden for brevet med nummeret `n` i tråden, med mellomrommene samlet. */
+/**
+ * Teksten i raden for brevet med nummeret `n` i tråden, med mellomrommene samlet. Brevet åpnes
+ * først, fordi bare brevet som vises, står med innholdet (system.md, «Brevtråden, versjon 2»).
+ */
 const innlegget = async (n: number) => {
-  const li = [...(await traaden()).getAllByRole('listitem')].find(
-    (x) =>
-      x.querySelector(':scope > .rad .dato')?.textContent?.match(/· brev (\d+)/)?.[1] === `${n}`
-  )!;
+  const raden = async () =>
+    [...(await traaden()).getAllByRole('listitem')].find(
+      (x) => x.querySelector(':scope > .rad .nr')?.textContent === `brev ${n}`
+    )!;
+  const les = (await raden()).querySelector<HTMLElement>('[data-les]');
+  if (les && (await raden()).classList.contains('lukket')) await fireEvent.click(les);
+  const li = await raden();
   return { li: within(li), tekst: li.textContent!.replace(/\s+/g, ' ') };
 };
 const tilVederlaget = async () =>

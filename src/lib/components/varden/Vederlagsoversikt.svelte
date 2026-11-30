@@ -30,7 +30,7 @@
     varseletIEldreKrav,
     varsleneIKravene,
   } from './vederlagsoversikt';
-  import { akseptfristen, avsluttetAvTeFoer } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { akseptfristen, avsluttetAvTeFoer, brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
 
   let {
     u,
@@ -90,15 +90,19 @@
       {VEDERLAGET.kravbeloep(n, varslene.get(b.id))}
     </p>{/if}
   {#if poster}<p class="kravtall">{LEGG_TIL.varseletGittMedKravet(poster)}</p>{/if}
-  {#if levert !== undefined && (levert === null || akseptfrist?.brev === b.id)}
+  {#if levert !== undefined && levert !== null && akseptfrist?.brev === b.id}
     <p class="levering">{TRAADEN.levering(b.registrert, levert)}</p>
   {/if}
 {/snippet}
 
 <!-- Datoen etter punkt 34.1.3 og handlingen står under datoen for forholdet, og akseptfristen
      sist over handlingene ved svaret (U-4 i BF-48). -->
-{#snippet fristen(b: Brevet)}
-  <Datolinjer {b} {klar} varselbrev={varselbrevet} {akseptfrist}>
+{#snippet fristen(b: Brevet, aapen: boolean)}
+  <!-- Et brev som ikke er levert ennå, sier det også når raden er lukket. -->
+  {#if levering.get(b.id) === null}
+    <p class="levering">{TRAADEN.levering(b.registrert, null)}</p>
+  {/if}
+  <Datolinjer {b} {klar} varselbrev={varselbrevet} {akseptfrist} {aapen}>
     {#snippet etterKlar()}
       <Kunnskapsdatolinje
         {b}
@@ -120,6 +124,7 @@
     brev={traad}
     {traadlenkene}
     spor="vederlag"
+    deler={brevtraaden(u)}
     {fulgtOpp}
     {eldreKrav}
     dokumentasjon={u.ikkeVurderteBrev}

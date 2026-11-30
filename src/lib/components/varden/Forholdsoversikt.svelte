@@ -5,7 +5,7 @@
   (#1898) og «Tilknyttede krav». Brevtråden er den samme som på sidene for kravene.
 -->
 <script lang="ts">
-  import { avsluttetAvTe, avsluttetAvTeFoer } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { avsluttetAvTe, avsluttetAvTeFoer, brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
   import Brevtraad from './Brevtraad.svelte';
   import Sporside from './Sporside.svelte';
   import TilknyttedeKrav from './TilknyttedeKrav.svelte';
@@ -61,6 +61,7 @@
     {traadlenkene}
     brev={traad}
     spor="forhold"
+    deler={brevtraaden(u)}
     {innhold}
     {fulgtOpp}
     dokumentasjon={u.ikkeVurderteBrev}

@@ -9083,6 +9083,54 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['hode?.kopi.map((mottaker) => ({ ...mottaker }))', 'hode?.kopi']],
     mal: ['et sendt brev beholder mottakeren og kopilisten når prosjektinnstillingene endres'],
   },
+  {
+    id: 'F2560a',
+    feilklasse: 'brevtråden viser sammenfall også når enigheten er betinget (GR-U7, #2560)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [
+      [
+        "s.enighet?.grunnlag.kilde === 'sammenfall' && virkning === 'virksom'",
+        "s.enighet?.grunnlag.kilde === 'sammenfall'",
+      ],
+    ],
+    mal: ['er enigheten betinget, er paret gjeldende, ikke enige'],
+  },
+  {
+    id: 'F2560b',
+    feilklasse: 'brevtråden viser en enighet ved aksept som sammenfall (GR-U7, #2560)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [
+      [
+        "s.enighet?.grunnlag.kilde === 'sammenfall' && virkning === 'virksom'",
+        "s.enighet !== null && virkning === 'virksom'",
+      ],
+    ],
+    mal: ['en enighet ved aksept er ikke sammenfall'],
+  },
+  {
+    id: 'F2560c',
+    feilklasse: 'brevtråden viser et varsel som gjeldende etter at et krav har fulgt (#2560)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [
+      [
+        "if (aapen && s.krav.length === 0 && !s.trukket) d.tilstand = 'gjeldende_varsel';",
+        "if (aapen && !s.trukket) d.tilstand = 'gjeldende_varsel';",
+      ],
+    ],
+    mal: ['resultat 3: et varsel uten krav er gjeldende'],
+  },
+  {
+    id: 'F2560d',
+    feilklasse: 'brevtråden viser et eldre krav som gjeldende etter et nytt krav (KA-U52, #2560)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [
+      [
+        "delen(s.gjeldendeKrav.dokument, spor).tilstand = enige ? 'enige' : 'gjeldende_krav';",
+        "for (const k of s.krav) delen(k.dokument, spor).tilstand = enige ? 'enige' : 'gjeldende_krav';",
+      ],
+    ],
+    mal: ['resultat 1: et eldre krav er oppdatert'],
+  },
 ];
 
 /** En kopi av arbeidstreet. */

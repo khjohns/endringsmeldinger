@@ -6,7 +6,11 @@ import { FORHOLDET } from './forholdet';
 import { KORRESPONDANSEN } from './korrespondansen';
 import { brevref } from './felles';
 import { SKJEMA } from './svaret';
-import { dato, kl, haerdet } from './format';
+import type { BrevetISporet } from '#kjerne/utledning/visning.ts';
+import { dagerIgjen, dato, kl, haerdet } from './format';
+
+/** Ett ledd i datolinja: tekst, «gjeldende …» med vekt, eller en lenke til et brev. */
+export type Ledd = { tekst: string; sterk?: boolean } | { brev: Brevref };
 
 /** Sendemåten for et brev i linja ved korrespondansen, med ordene i skjemaet (OV-U79). */
 const sendemaaten = (s: Sendemaate) => {
@@ -22,6 +26,8 @@ const TEKSTENE = haerdet({
   tittel: (spor: Spor) =>
     spor === 'forhold' ? 'Brevene i saken, nyeste først' : 'Brevene, nyeste først',
   nummer: (n: number) => `brev ${n}`,
+  /** Korrespondanse uten nummer begynner datolinja slik (system.md, «Brevtråden, versjon 2»). */
+  lagtTil: 'Lagt til',
   /**
    * Linja under betegnelsen. Et innlegg etter siste brev står med parten og datoen, uten tolkning
    * (D-9 i BF-03, svaret 26.11 i #2435).
@@ -32,16 +38,25 @@ const TEKSTENE = haerdet({
       : b.art === 'innlegg'
         ? `${stor(PARTEN[b.avsender])} har sendt et innlegg ${dato(b.registrert)}.`
         : `${stor(PARTEN[b.avsender])} sendte siste brev ${dato(b.registrert)}.`,
-  /** Et eldre krav, oppdatert i et nytt brev med kravet (U-5 i BF-44). */
-  fulgtOpp: (b: Brevref) => ` · oppdatert i ${brevref(b)}`,
   /** Avsenderen for skjermleseren, som ser ringen uten tekst (oppdragsgiver 13.11). */
   fra: (part: Part) => ` fra ${PARTEN[part]}`,
   // Samme tekst som ved brevet i skjemaene, med én kilde (#1909).
   les: SKJEMA.lesBrevetHer,
   lukk: SKJEMA.lukkBrevet,
   vises: 'Vises til høyre',
-  /** Akseptfristen over handlingene ved byggherrens svar (U-11, U-16, HF-U23 punkt 4). */
-  akseptfrist: 'Akseptfrist:',
+  /**
+   * Akseptfristen over handlingene ved byggherrens svar, med dagene som er igjen (U-11, U-16,
+   * HF-U23 punkt 4, språkfila «Navigasjonen i brevtråden»).
+   */
+  akseptfrist: (frist: string, iDag?: string) =>
+    `Akseptfrist ${dato(frist)}${dagerIgjen(frist, iDag)}`,
+  /** Sporet først i datolinja for et brev med flere spor (MM-U10, system.md «Brevtråden, versjon 2»). */
+  sporet: { forhold: 'Forholdet', vederlag: 'Vederlaget', frist: 'Fristen' } as Record<
+    Spor,
+    string
+  >,
+  /** Resten av vedleggene i en lukket rad. */
+  flereVedlegg: (n: number) => `+ ${n} vedlegg`,
   /**
    * Når brevet ble sendt og levert til Catenda, under hodet på brevet (G-5 og U-11 i BF-44,
    * HF-U23 punkt 4). Datoen står i raden, så linja har klokkeslettet, og datoen bare når
@@ -88,8 +103,68 @@ const TEKSTENE = haerdet({
     b.nummer === null ? 'Brevet slik det ble sendt' : `Brev ${b.nummer} slik det ble sendt`,
 });
 
+/**
+ * Datolinja for brevets del i ett spor, med ordene i språkfila («Datolinja i brevtråden»):
+ * tilstanden kjernen gir (`brevtraaden`), og hvordan brevet henger sammen med de andre. Ved
+ * sammenfall sier linja hva svaret gjør, også etter at enigheten har mistet virkningen, fordi
+ * brevet betyr det det sa da (MM-U50).
+ */
+function relasjonene(d: BrevetISporet, ref: (id: string) => Brevref | undefined): Ledd[][] {
+  const til = (id: string | null): Ledd[] => {
+    const b = id === null ? undefined : ref(id);
+    return b ? [{ brev: b }] : [];
+  };
+  const forhold = d.spor === 'forhold';
+  const godkjentI = forhold ? 'byggherren er enig i ' : 'godkjent i ';
+  const godkjenner = forhold ? 'enig i påberopelsen i ' : 'godkjenner kravet i ';
+  const ut: Ledd[][] = [];
+  if (d.art === 'krav') {
+    const svaret = til(d.besvartI);
+    const hva = svaret.length
+      ? [{ tekst: d.sammenfall ? godkjentI : 'besvart i ' }, ...svaret]
+      : [];
+    if (d.tilstand === 'gjeldende_krav')
+      ut.push([
+        { tekst: 'gjeldende krav', sterk: true },
+        ...(hva.length ? [{ tekst: ', ' }, ...hva] : [{ tekst: ', venter på svar' }]),
+      ]);
+    else if (hva.length) ut.push(hva);
+  } else if (d.art === 'svar') {
+    const kravet = til(d.svarPaa);
+    if (d.tilstand === 'gjeldende_svar')
+      ut.push([
+        { tekst: 'gjeldende svar', sterk: true },
+        ...(kravet.length ? [{ tekst: d.sammenfall ? `, ${godkjenner}` : ' på ' }, ...kravet] : []),
+      ]);
+    else if (kravet.length) ut.push([{ tekst: d.sammenfall ? godkjenner : 'svar på ' }, ...kravet]);
+  } else if (d.tilstand === 'gjeldende_varsel')
+    ut.push([{ tekst: 'gjeldende varsel', sterk: true }]);
+  const nyere = til(d.oppdatertI);
+  if (nyere.length) ut.push([{ tekst: 'oppdatert i ' }, ...nyere]);
+  return ut;
+}
+
 export const TRAADEN = {
   ...TEKSTENE,
+  /**
+   * Leddene i datolinja etter datoen. På siden for et spor står bare sporets del. I tråden for hele
+   * saken står hver del med navnet på sporet først når mer enn én del har noe å si (MM-U10).
+   */
+  datolinja: (
+    deler: readonly BrevetISporet[],
+    spor: Spor,
+    ref: (id: string) => Brevref | undefined
+  ): Ledd[][] => {
+    const aktuelle = spor === 'forhold' ? deler : deler.filter((d) => d.spor === spor);
+    const linjer = aktuelle
+      .map((d) => ({ d, ledd: relasjonene(d, ref) }))
+      .filter((x) => x.ledd.length);
+    if (linjer.length < 2) return linjer.flatMap((x) => x.ledd);
+    return linjer.map(({ d, ledd }) => [
+      { tekst: `${TEKSTENE.sporet[d.spor]}: ` },
+      ...ledd.flatMap((l, i) => (i ? [{ tekst: ', ' }, ...l] : l)),
+    ]);
+  },
   hva: (b: Pick<Brevet, 'art' | 'avsender' | 'beskrivelse' | 'brevtittel' | 'traadtittel'>) =>
     b.art === 'registrert'
       ? b.beskrivelse || FORHOLDET.registrertTittel(b.avsender)

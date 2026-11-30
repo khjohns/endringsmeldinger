@@ -131,12 +131,14 @@
   // Under 1181 px står brevet i raden i tråden, og ellers i høyre kolonne (U-16 i BF-44).
   const smalt = medietreff(SMAL);
   const smal = $derived(smalt.treff);
-  // Før brukeren velger et brev, viser høyre kolonne det nyeste brevet med tekst i tråden.
+  // Før brukeren velger et brev, viser høyre kolonne brevet som venter på parten: det handlingen
+  // står ved. Uten det viser den det nyeste brevet med tekst i tråden (system.md, «Kompakte rader»).
   let lest = $state<string | null>(null);
-  const visesId = $derived(
-    lest ??
-      (smal ? null : (brevITraaden(alleBrev, spor).findLast((b) => b.avsnitt !== null)?.id ?? null))
-  );
+  const visesId = $derived.by(() => {
+    if (lest !== null || smal) return lest;
+    const traad = brevITraaden(alleBrev, spor).filter((b) => b.avsnitt !== null);
+    return (traad.find((b) => b.id === handlingVed) ?? traad.at(-1))?.id ?? null;
+  });
   const visesBrev = $derived(alleBrev.find((b) => b.id === visesId && b.avsnitt !== null));
   // Svaret på byggherrens forespørsel etter punkt 33.6.2 står ved forespørselen (U-6 i BF-45).
   const foresporsel = $derived(iSporet.find((h) => h.type === 'svare_paa_foresporsel') ?? null);

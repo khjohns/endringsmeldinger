@@ -71,6 +71,8 @@ export { svaretGjaldt } from '#kjerne/utledning/utled.ts';
 
 /** Akseptfristen i byggherrens gjeldende svar så lenge TE kan godta det (HF-U23), for Varden (#2120). */
 export { akseptfristen } from '#kjerne/utledning/visning.ts';
+/** Brevenes del i hvert spor i brevtråden, med tilstanden og relasjonene, for Varden (#2560). */
+export { brevtraaden, type Brevtilstand, type BrevetISporet } from '#kjerne/utledning/visning.ts';
 /** Lukkingen nå og ved et sendt brev, for Varden (GR-U27, MM-U50). */
 export { avsluttetAvTe, avsluttetAvTeFoer } from '#kjerne/utledning/visning.ts';
 

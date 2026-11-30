@@ -50,14 +50,17 @@ const demopanel = () =>
 const traaden = async () =>
   within(await screen.findByRole('list', { name: 'Brevene i saken, nyeste først' }));
 /** Raden for brevet med nummeret `n` i tråden. */
-const innlegget = async (n: number) =>
-  within(
-    [...(await traaden()).getAllByRole('listitem')].find(
-      // Datolinja er «<dato> · brev <n>», og kan fortsette med brevet som fulgte det opp.
-      (li) =>
-        li.querySelector(':scope > .rad .dato')?.textContent?.match(/· brev (\d+)/)?.[1] === `${n}`
-    )!
-  );
+const raden = async (n: number) =>
+  [...(await traaden()).getAllByRole('listitem')].find(
+    // Datolinja begynner med brevnummeret (system.md, «Brevtråden, versjon 2»).
+    (li) => li.querySelector(':scope > .rad .nr')?.textContent === `brev ${n}`
+  )!;
+/** Raden for brevet med nummeret `n`, åpnet: bare brevet som vises, står med innholdet. */
+const innlegget = async (n: number) => {
+  const les = (await raden(n)).querySelector<HTMLElement>('[data-les]');
+  if (les && (await raden(n)).classList.contains('lukket')) await fireEvent.click(les);
+  return within(await raden(n));
+};
 
 async function tilForholdet() {
   await fireEvent.click(await screen.findByRole('button', { name: /^Irregulær endring/ }));
