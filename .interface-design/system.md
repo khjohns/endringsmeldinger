@@ -149,9 +149,18 @@ Skriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevsk
 
 ## Farge som betyr noe
 
-Varden har ingen statusfarger utenom `--danger` for feil. En ny farge brukes bare der en
-regel her eller et vedtak sier det. Den gjentar det teksten sier, og står aldri alene. Før
-en ny farge prøves form og tekst (#1646).
+Varden har ingen statusfarger utenom `--danger` for feil og de to flatene i brevtråden under.
+En ny farge brukes bare der en regel her eller et vedtak sier det. Den gjentar det teksten
+sier, og står aldri alene. Før en ny farge prøves form og tekst (#1646).
+
+- **Grønt er sammenfall** mellom et krav og et svar, slik kjernen utleder det, og bare i
+  brevtråden. Begge radene i paret har en lys grønn flate, og datolinja sier det i tekst:
+  «godkjenner kravet i brev 5» og «godkjent i brev 6» (oppdragsgiver 30.11, se «Brevene»).
+  Hva en enighet som er betinget, får, er ikke avgjort. Ingen annen grønn i Varden.
+- **En lys tone av primærfargen er det som gjelder**, bare i brevtråden: gjeldende krav,
+  gjeldende svar og et varsel som står alene. Datolinja sier «gjeldende …». I Blekk blir tonen
+  grå og må skilles fra hover og månedsraden, som er hvit (oppdragsgiver 30.11). Ingen av
+  flatene har tokens ennå.
 
 - **Utkast og interne ting** har `--draft`, `--draft-bg` og `--draft-border`, med
   stiplet kant. Det som ikke er sendt, skal aldri se sendt ut.
@@ -533,6 +542,45 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   som det ble sendt, har formen for en melding om
   prøven (`Melding`), ikke formen for metadata. Form og tekst prøves før en ny farge
   (#1646).
+- **Brevtråden, versjon 2** (oppdragsgiver 30.11, skissen
+  [brevtraaden-v2.html](../docs/design/prototyper/brevtraaden-v2.html)). Formen over står: ringen,
+  tidslinja, brevets egen tittel i Inter, linjer mellom radene og streken ved brevet som vises.
+  Dette kommer i tillegg, og erstatter de tre første linjene i hver rad:
+  - **Kompakte rader.** Bare brevet som vises til høyre, er åpent, og når siden lastes, er det
+    brevet som venter på parten. En lukket rad har datolinja, tittelen, inntil to vedlegg («+ 1
+    vedlegg» for resten), og akseptfristen med handlingene, som alltid står ved brevet de
+    gjelder. Standpunktene, sitatene og linjene med «ifølge …» står bare når brevet er åpent.
+  - **Datolinja** begynner med brevnummeret i fast bredde, så numrene står under hverandre.
+    Korrespondanse uten nummer begynner med «Lagt til». Datoen står uten årstall, fordi måneden
+    står som skille i tråden: en hvit rad med hårlinje, som «Oktober 2026». Linja sier hvordan
+    brevet henger sammen med de andre: «svar på brev 5», «besvart i brev 6» og «oppdatert i brev
+    5». Ved sammenfall sier den hva svaret gjør: «godkjenner kravet i brev 5» og «godkjent i brev
+    6», og for forholdet «enig i påberopelsen i brev 1» og «byggherren er enig i brev 3».
+    Brevnummeret er en lenke til brevet.
+  - **Flaten sier hvor brevet står** (se «Farge som betyr noe»): grønt for et krav og et svar som
+    faller sammen, en lys tone av primærfargen for det som gjelder, og hvit for resten. Det som
+    gjelder, er gjeldende kravversjon og gjeldende svar
+    ([domenetabellen](../docs/domenetabell/README.md#begreper)), og et varsel som står alene: uten
+    krav og ikke trukket. Datolinja sier «gjeldende krav, besvart i brev 6», «gjeldende krav,
+    venter på svar», «gjeldende svar på brev 5» og «gjeldende varsel». Hvit betyr bare at brevet
+    ikke står åpent lenger. Et varsel som er fulgt av et krav, har fortsatt virkning.
+  - **Tittelen åpner brevet.** «Les brevet» vises bare når raden er under pekeren eller har
+    fokus. «Vises til høyre» står fast.
+  - **«ulest»** står i halvfet i datolinja til parten har åpnet brevet, uten prikk. Egne brev er
+    aldri uleste.
+  - **Akseptfristen** sier dagene som er igjen, uten farge: «Akseptfrist 3. november 2026, om 4
+    dager». Etter fristen står bare datoen.
+  - **Hodet** har «Send innlegg», «Legg til korrespondanse» og en lupe for «Finn i brevene». En
+    smal linje under hodet har «Tilbake til brev 6» etter et hopp med en lenke i tråden, og «Brev
+    6 vises til høyre» når brevet som vises, står lenger ned. Lenkene står bare når de trengs.
+  - **Søket** er et smalt felt under hodet med teller («1 av 2»), forrige, neste og lukk.
+    Escape lukker, og fokus går tilbake til lupen. Det søker i titlene, brevnumrene, navnene på
+    vedleggene og brevteksten. Et treff i teksten til et lukket brev gir én linje med utdraget,
+    med ordet markert i en grå tone, ikke gul. Treffet du står på, har ramme i blekk, de andre en
+    tynnere ramme.
+  - **Tastaturet.** Én rad i tråden er tabstopp: brevet som vises. Piltastene går mellom radene,
+    Home og End til første og siste rad, og Enter åpner brevet.
+  - Mobilvisningen er ikke avgjort.
 - **Panelet til venstre** har sakens kode over tittelen, og sporene i to grupper:
   «Kontraktsforhold» med forholdet og «Krav» med vederlagsjusteringen og fristforlengelsen.
   Under navnet står det løsningen vet om sporet: om et svar er registrert eller godtatt, og siste
