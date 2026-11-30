@@ -33698,6 +33698,42 @@ tekst = '''
 Referansene i to kolonner, med Vår ref. nederst til venstre og Dato nederst til høyre, og en tom plass øverst til venstre.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "LV-U91"
+dato = 2026-11-30
+hvem = "oppdragsgiver"
+kilde = ["#2557", "#1173"]
+klasse = "design"
+bindende_i = ["lv-u88"]
+sporsmal = '''
+Stilt i tekst 30.11 i den direkte økta for #2557 (PR C av #1173), etter at oppdragsgiver viste et skjermbilde av totalentreprenørens første krav i Varden og spurte «Ser ikke riktig ut. Tom kolonne til venstre?». Spørsmålet ordrett: «Hva vil du ha når Deres ref. mangler?» med alternativene under.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 30.11, ordrett: «1». Valgt: A.'''
+forhold = [
+  { art = "endrer", vedtak = "lv-u90" },
+]
+folge = '''
+Endrer setningen «Mangler Deres ref., står kolonnen tom.» i LV-U90. Bygges i #2557 for Varden og PDF-en.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Vise ledeteksten «Deres ref.:» med tom verdi. Plassene holdes, Dato står fortsatt øverst til høyre, og leseren ser at feltet er tomt med vilje. Slik gjør papirmaler det.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Beholde den tomme kolonnen, som LV-U90 sier i dag.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Fjerne kolonnen, så Vår ref. og Dato flytter til venstre. Da står Dato ikke på fast plass. Det ligger nær alternativet LV-U90 forkastet.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Fullmakt og intern godkjenning"
 etter = '''
