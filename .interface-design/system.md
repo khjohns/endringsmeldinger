@@ -156,7 +156,8 @@ sier, og står aldri alene. Før en ny farge prøves form og tekst (#1646).
 - **Grønt er sammenfall** mellom et krav og et svar, slik kjernen utleder det, og bare i
   brevtråden. Begge radene i paret har en lys grønn flate, og datolinja sier det i tekst:
   «godkjenner kravet i brev 5» og «godkjent i brev 6» (oppdragsgiver 30.11, se «Brevene»).
-  Hva en enighet som er betinget, får, er ikke avgjort. Ingen annen grønn i Varden.
+  Bare en enighet som er virksom, er grønn. Er den betinget, får paret den aktive tonen, og
+  vilkåret står i brevet (oppdragsgiver 30.11). Ingen annen grønn i Varden.
 - **En lys tone av primærfargen er det som gjelder**, bare i brevtråden: gjeldende krav,
   gjeldende svar og et varsel som står alene. Datolinja sier «gjeldende …». I Blekk blir tonen
   grå og må skilles fra hover og månedsraden, som er hvit (oppdragsgiver 30.11). Ingen av
@@ -566,8 +567,9 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     ikke står åpent lenger. Et varsel som er fulgt av et krav, har fortsatt virkning.
   - **Tittelen åpner brevet.** «Les brevet» vises bare når raden er under pekeren eller har
     fokus. «Vises til høyre» står fast.
-  - **«ulest»** står i halvfet i datolinja til parten har åpnet brevet, uten prikk. Egne brev er
-    aldri uleste.
+  - **«ulest»** står i halvfet i datolinja til personen har åpnet brevet, uten prikk.
+    Lesestatusen gjelder personen, ikke teamet, og brevet som åpnes når siden lastes, regnes som
+    lest (oppdragsgiver 30.11). Brev fra egen side er aldri uleste.
   - **Akseptfristen** sier dagene som er igjen, uten farge: «Akseptfrist 3. november 2026, om 4
     dager». Etter fristen står bare datoen.
   - **Hodet** har «Send innlegg», «Legg til korrespondanse» og en lupe for «Finn i brevene». En
