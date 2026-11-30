@@ -52,12 +52,11 @@ const MODULER = new Set(
     'kjernesak/eldrekrav',
   ].map((m) => join(LIB, m))
 );
-// Oslo-logoen i panelet og i byggherrens brev. Ingen regel.
-const RESSURSER = new Set(
-  ['Oslo-logo-hvit-RGB.png?inline', 'Oslo-logo-sort-RGB.svg?inline'].map((fil) =>
-    join(ROT, 'public', 'logos', fil)
-  )
-);
+// Oslo-logoen i panelet, og logoen fra pakken i byggherrens brev (LV-U26). Ingen regel.
+const RESSURSER = new Set([
+  join(ROT, 'public', 'logos', 'Oslo-logo-hvit-RGB.png?inline'),
+  '@oslokommune/punkt-assets/dist/logos/oslologo.svg?inline',
+]);
 
 const under = (sti: string, mappe: string) => sti === mappe || sti.startsWith(mappe + sep);
 const utenEndelse = (sti: string) => sti.replace(/\.(ts|js)$/, '');

@@ -4,7 +4,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { Avsnitt, Avsnittsdel, Brevhode, Part } from '#kjerne/typer.ts';
-  import osloLogo from '../../../../public/logos/Oslo-logo-sort-RGB.svg?inline';
+  import osloLogo from '@oslokommune/punkt-assets/dist/logos/oslologo.svg?inline';
   import { underOverskriften } from './lesing';
   import Utkaststempel from './Utkaststempel.svelte';
   import { MOTTATT } from './tekster';
@@ -254,7 +254,7 @@
     max-width: 100%;
   }
   :global(:root.dark) .logo {
-    filter: invert(1);
+    filter: brightness(0) invert(1);
   }
   .avsender p {
     flex: 1 1 min-content;
