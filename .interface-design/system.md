@@ -566,6 +566,12 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     krav og ikke trukket. Datolinja sier «gjeldende krav, besvart i brev 6», «gjeldende krav,
     venter på svar», «gjeldende svar på brev 5» og «gjeldende varsel». Hvit betyr bare at brevet
     ikke står åpent lenger. Et varsel som er fulgt av et krav, har fortsatt virkning.
+  - **Et brev som gjelder flere spor** ([MM-U10](../docs/plans/vedtak.md#mm-u10)): på siden for et
+    spor får raden flaten for sporets del av brevet. I tråden for hele saken får raden den aktive
+    tonen hvis noe i brevet gjelder, grønt bare hvis alt i brevet som har en tilstand, faller
+    sammen og enigheten er virksom, og ellers hvit. Datolinja sier det per spor, med navnet først:
+    «Forholdet: enig i påberopelsen i brev 1 · Fristen: gjeldende svar på brev 2». Kjernen gir
+    tilstanden per spor, og visningen velger flaten etter denne rekkefølgen (oppdragsgiver 30.11).
   - **Tittelen åpner brevet.** «Les brevet» vises bare når raden er under pekeren eller har
     fokus. «Vises til høyre» står fast.
   - **«ulest»** står i halvfet i datolinja til personen har åpnet brevet, uten prikk.
