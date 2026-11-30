@@ -106,7 +106,7 @@ describe('et sendt brev med frosset oppbygning (MM-U57)', () => {
 });
 
 describe('Brevhodet', () => {
-  it('viser partene fullt ut og referanser med ledeteksten foran verdien (LV-U90, sprak.md «Partene»)', () => {
+  it('viser partene fullt ut og referanser med ledeteksten over verdien (LV-U90, sprak.md «Partene»)', () => {
     brev({ deresRef: ['K201-KOE-005-05'] });
     const hode = screen.getByRole('article').querySelector('header')!;
     const tekst = hode.textContent!.replace(/\s+/g, ' ');

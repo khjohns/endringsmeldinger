@@ -308,6 +308,10 @@
   .ref dt {
     color: var(--ink-3);
   }
+  /* Referansene brytes bare ved bindestreken, ikke midt i en kode. */
+  .ref dd {
+    overflow-wrap: normal;
+  }
   h2 {
     font-size: 20px;
     font-weight: 600;
