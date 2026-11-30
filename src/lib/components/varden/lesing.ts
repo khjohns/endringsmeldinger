@@ -257,10 +257,6 @@ export function sendtBrevhode(brev: Brevet, journal: Journalrad[]): Brevhode | n
 export const brevITraaden = (brev: Brevet[], spor: Spor): Brevet[] =>
   spor === 'forhold' ? brev : brev.filter((b) => b.spor.includes(spor));
 
-/**
- * Hvert krav i sporet som et senere krav i et annet brev følger opp, med brevet som følger opp
- * (U-5 i BF-44).
- */
 /** Flaten for raden i brevtråden: grønt for sammenfall, den aktive tonen og hvit (`null`). */
 export type Flate = 'enige' | 'gjeldende' | null;
 
@@ -278,6 +274,10 @@ export function flaten(deler: readonly BrevetISporet[], spor: Spor): Flate {
   return tilstander.every((t) => t === 'enige') ? 'enige' : 'gjeldende';
 }
 
+/**
+ * Hvert krav i sporet som et senere krav i et annet brev følger opp, med brevet som følger opp
+ * (U-5 i BF-44).
+ */
 function oppfoelgingeneISporet(u: Utledning, spor: Spor, brev: Map<string, Brevet>) {
   const krav = u.spor[spor].krav;
   return krav.slice(0, -1).flatMap((k, i) => {
