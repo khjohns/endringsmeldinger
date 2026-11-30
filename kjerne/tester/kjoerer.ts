@@ -158,6 +158,7 @@ export class Kjoering {
       sakskode: this.bane.sakskode ?? { kode: 'koe' as const, loepenummer: 17 },
       kontraktsforkortelse: 'K201',
       kontraktsfrister: FRISTTABELLEN,
+      ...(this.bane.brevhode?.[part] ? { brevhode: this.bane.brevhode[part] } : {}),
       tidspunkt: () => this.klokke.neste(),
       nyId: this.navn.nyId,
     };
