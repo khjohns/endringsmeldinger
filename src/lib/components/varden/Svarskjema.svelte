@@ -327,7 +327,7 @@
   {u}
   avsender="BH"
   oppfolging={{
-    tekst: SKJEMA.svarerPaa(kravbrevet),
+    tekst: SKJEMA.svarerPaa(kravbrevet, u.spor[spor].gjeldendeKrav?.dokument === kravbrevet.id),
     brev: kravbrevet,
     forrige: forrigeSvar ? SKJEMA.forrigeSvar(forrigeSvar) : undefined,
   }}

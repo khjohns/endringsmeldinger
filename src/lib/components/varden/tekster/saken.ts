@@ -4,6 +4,7 @@ import type { Brevref } from '../lesing';
 import { brevref } from './felles';
 import { LEGG_TIL } from './korrespondansen';
 import { dato, kl, haerdet } from './format';
+import { TRAADEN } from './traaden';
 
 /** Bekreftelsen ved forkasting av et utkast. */
 export const BREVUTKAST = haerdet({
@@ -54,7 +55,8 @@ export const SAKEN = haerdet({
   /** Lenkene som gjelder hele prosjektet, i topplinja (oppdragsgiver 13.11, #1899). */
   nyttKrav: 'Nytt krav om endringsordre',
   iCatenda: 'Åpne saken i Catenda',
-  akseptfrist: (frist: string) => `Akseptfrist ${dato(frist)}`,
+  /** Som i tråden, med dagene som er igjen (system.md, «Det samme utenfor tråden»). */
+  akseptfrist: TRAADEN.akseptfrist,
   /** U-6 i BF-46: aksepten er sendt etter akseptfristen, uten tolkning (HF-U23 punkt 7). */
   akseptEtterFristen: (frist: string) => `Aksepten er sendt etter akseptfristen ${dato(frist)}`,
   ikkeTilgjengelig: 'Dette er ikke bygget i denne prøven av Varden ennå.',

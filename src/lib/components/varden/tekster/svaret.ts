@@ -23,10 +23,15 @@ export const innsigelsenOmVarselet = haerdet(
 export const SKJEMA = haerdet({
   overskrift: 'Svar på kravet',
   // Omtalen av registrert korrespondanse har datoen i seg (LV-U45).
-  svarerPaa: (b: Brevref & { avsender: Part; sendt: string | null }) =>
-    b.nummer === null && b.omtale
-      ? `Svarer på ${b.omtale}`
-      : `Svarer på ${brevref(b)} fra ${PARTEN[b.avsender]}, ${dato(b.sendt ?? b.registrert)}`,
+  /**
+   * Brevet svaret gjelder, og at det er gjeldende krav når kjernen sier det: «Svarer på gjeldende
+   * krav i brev 5 …» (system.md, «Det samme utenfor tråden»).
+   */
+  svarerPaa: (b: Brevref & { avsender: Part; sendt: string | null }, gjeldende = false) =>
+    `Svarer på ${gjeldende ? 'gjeldende krav i ' : ''}` +
+    (b.nummer === null && b.omtale
+      ? b.omtale
+      : `${brevref(b)} fra ${PARTEN[b.avsender]}, ${dato(b.sendt ?? b.registrert)}`),
   // U-13 og T-2 i BF-08.
   forrigeSvar: (b: Brevref) =>
     `Det forrige svaret er ${brevref(b)}, og det står som det ble sendt.`,
@@ -348,6 +353,8 @@ export const HOVEDLINJER = haerdet({
 export const BREVKONTROLL = haerdet({
   utkast: 'Utkast · ikke sendt',
   tilbake: (hva: string) => `Tilbake til ${hva}`,
+  /** «Tilbake til utkastet» etter en lenke til et annet brev i brevkontrollen. */
+  utkastet: 'utkastet',
   mottaker: 'Mottaker',
   svarerPaa: 'Svarer på',
   viserTil: 'Viser til',

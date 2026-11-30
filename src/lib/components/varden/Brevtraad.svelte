@@ -750,8 +750,13 @@
     .kompakt .part {
       left: var(--spacing-4);
     }
-    .brevrad::before {
+    .brevrad::before,
+    .maaned::before {
       left: 27px;
+    }
+    .maaned {
+      padding-left: 56px;
+      padding-right: var(--spacing-4);
     }
     /* På smal skjerm går brevet ut til kantene av kortet (U-16). */
     .brevplass {
