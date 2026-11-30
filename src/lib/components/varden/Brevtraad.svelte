@@ -323,7 +323,7 @@
             <!-- Handlingen står ved brevet også når det er lukket, uten linja med «ifølge …»
                  (system.md, «Kompakte rader»). -->
             {@const o = i.opplysning}
-            <div>
+            <div class="datolinje">
               <Knapp
                 variant="lenke"
                 aria-label={FORHOLDET.korrigerNavn(o.hva)}
