@@ -29,14 +29,17 @@ import {
 import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
 import { plassene } from '#kjerne/frosset/byggeklosser.ts';
 import { datoForDokumentet } from '#kjerne/format/leser.ts';
+import { FORMAT_MED_BREVHODE } from '#kjerne/format/format.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
 import { fasteBeloepIKravet, kravposterI, utenFastBeloep } from '#kjerne/spor/vederlag/format.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
 import type {
   Avsnitt,
+  Brevhode,
   Dokument,
   IkkeFyltUt,
+  Journalrad,
   Korrespondansetype,
   Krav,
   Part,
@@ -86,6 +89,8 @@ export interface Brevet {
   merking: string | null;
   /** Deres ref. som ble frosset med brevet (LV-U27, LV-U49), tom når det ikke har noen. */
   deresRef: string[];
+  /** Opplysningene som ble frosset med brevet (LV-U88). */
+  brevhode?: Brevhode;
   /**
    * Omtalen av brevet slik brevteksten gir den: «brev K201-KOE-017-03 av 2. oktober 2026», eller
    * «totalentreprenørens e-post av …» for registrert korrespondanse uten merking (LV-U45).
@@ -215,6 +220,7 @@ function lesBrevene(u: Utledning): Brevet[] {
         forhold: innholdIForholdet(d.krav.find((k) => k.spor === 'forhold')).underkategori,
         merking: d.merking,
         deresRef: d.deresRef,
+        brevhode: d.brevhode ?? undefined,
         omtale: omtalen(d),
         brevtittel: d.brevtittel,
         ...(d.traadtittel === undefined ? {} : { traadtittel: d.traadtittel }),
@@ -235,6 +241,13 @@ function lesBrevene(u: Utledning): Brevet[] {
       },
     ];
   });
+}
+
+/** MM-U2: `null` når hodet kreves, `undefined` når brevet kan vises uten de frosne feltene. */
+export function sendtBrevhode(brev: Brevet, journal: Journalrad[]): Brevhode | null | undefined {
+  if (brev.brevhode) return brev.brevhode;
+  const format = journal.find((rad) => rad.event_id === brev.id)?.format ?? 0;
+  return brev.avsnitt && format >= FORMAT_MED_BREVHODE ? null : undefined;
 }
 
 /**

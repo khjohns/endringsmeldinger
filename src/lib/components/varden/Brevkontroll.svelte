@@ -65,7 +65,6 @@
   import Brevsteg from './Brevsteg.svelte';
   import Knapp from './Knapp.svelte';
   import Melding from './Melding.svelte';
-  import { organisasjonene } from './kontrakt';
   import { BREVKONTROLL, BREVSTEG, SENDEFEIL, USIKKERT_UTFALL } from './tekster';
   import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
 
@@ -141,8 +140,7 @@
 
   const avsender = $derived(kjernesak.part as Part);
   const mottaker = $derived<Part>(avsender === 'TE' ? 'BH' : 'TE');
-  const hentOrganisasjoner = organisasjonene();
-  const partnavn = (p: Part) => hentOrganisasjoner()[p] ?? stor(PARTEN[p]);
+  const mottakernavn = $derived(brevhode?.mottaker.organisasjon ?? stor(PARTEN[mottaker]));
   let kontrollert = $state(false);
   // Et brev som er endret, for eksempel med et nytt nummer eller en ny Deres ref., kontrolleres
   // på nytt (LV-U46, LV-U51).
@@ -211,7 +209,7 @@
   <div class="venstre" id={`${uid}-brevet`} tabindex="-1">
     <Brev
       {avsender}
-      sak={kjernesak.saksbilde?.tittel ?? ''}
+      {brevhode}
       {merking}
       {deresRef}
       dato={BREVKONTROLL.datoSettes}
@@ -226,7 +224,7 @@
     <Brevsteg kontroll bind:element={stegviseren} />
     <dl class="fakta">
       <dt>{BREVKONTROLL.mottaker}</dt>
-      <dd>{partnavn(mottaker)}</dd>
+      <dd>{mottakernavn}</dd>
       {#each relasjoner as r (r.hva)}
         <dt>{r.hva}</dt>
         <dd>{r.brev}</dd>

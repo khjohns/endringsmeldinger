@@ -577,7 +577,7 @@
 {/snippet}
 
 {#snippet lestBrevet(b: Brevet)}
-  <Brevpanel brev={b} sak={kjernesak.saksbilde?.tittel ?? ''} iRaden />
+  <Brevpanel brev={b} journal={kjernesak.journal} iRaden />
 {/snippet}
 
 <!-- Lenkene i hodet til tråden (unntaket 26.11 i #1377). Innlegget viser til et brev i tråden,
@@ -647,7 +647,7 @@
   {#snippet hoeyre()}
     {#if visesBrev && !smal}
       {#key visesBrev.id}
-        <Brevpanel brev={visesBrev} sak={kjernesak.saksbilde?.tittel ?? ''} />
+        <Brevpanel brev={visesBrev} journal={kjernesak.journal} />
       {/key}
     {/if}
   {/snippet}

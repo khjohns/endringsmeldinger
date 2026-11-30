@@ -5,18 +5,18 @@
 -->
 <script lang="ts">
   import Brev from './Brev.svelte';
-  import type { Brevet } from './lesing';
+  import type { Journalrad } from '#kjerne/typer.ts';
+  import { sendtBrevhode, type Brevet } from './lesing';
   import { MOTTATT, TRAADEN, brevtittel, dato } from './tekster';
 
   let {
     brev,
-    sak,
+    journal,
     iRaden = false,
   }: {
     /** Brevet med teksten slik den ble frosset. Et registrert brev har ingen, og vises ikke. */
     brev: Brevet;
-    /** Sakens tittel, som brevhodet viser. */
-    sak: string;
+    journal: Journalrad[];
     /** Brevet står i raden i tråden, under 1181 px. */
     iRaden?: boolean;
   } = $props();
@@ -43,7 +43,7 @@
     {/if}
     <Brev
       avsender={brev.avsender}
-      {sak}
+      brevhode={sendtBrevhode(brev, journal)}
       merking={brev.merking}
       deresRef={brev.deresRef}
       dato={dato(brev.registrert)}

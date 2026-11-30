@@ -22,7 +22,7 @@
   import Tidslinje from './Tidslinje.svelte';
   import { nyVersjonAvPaaberopelsen } from './kommandoer';
   import { brevetVedSiden } from './medie.svelte';
-  import { brevene, datoerISporet, brevinnholdene, type Brevet } from './lesing';
+  import { brevene, datoerISporet, brevinnholdene, sendtBrevhode, type Brevet } from './lesing';
   import Tekstomraade from './Tekstomraade.svelte';
   import { HOVEDLINJER, KRAVSKJEMA, NYVERSJON, brevtittel, dato } from './tekster';
 
@@ -172,7 +172,7 @@
             {#if valgt.avsnitt}
               <Brev
                 avsender={valgt.avsender}
-                sak={kjernesak.saksbilde?.tittel ?? ''}
+                brevhode={sendtBrevhode(valgt, kjernesak.journal)}
                 merking={valgt.merking}
                 deresRef={valgt.deresRef}
                 dato={dato(valgt.registrert)}

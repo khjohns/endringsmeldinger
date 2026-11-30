@@ -5,17 +5,18 @@
   import { ChevronLeft } from 'lucide-svelte';
   import Brev from './Brev.svelte';
   import Knapp from './Knapp.svelte';
-  import type { Brevet } from './lesing';
+  import type { Journalrad } from '#kjerne/typer.ts';
+  import { sendtBrevhode, type Brevet } from './lesing';
   import { BREVKONTROLL, MOTTATT, dato } from './tekster';
 
   let {
     brev,
-    sak,
+    journal,
     tekst,
     ontilbake,
   }: {
     brev: Brevet;
-    sak: string;
+    journal: Journalrad[];
     tekst: string;
     ontilbake: () => void;
   } = $props();
@@ -29,7 +30,7 @@
   </div>
   <Brev
     avsender={brev.avsender}
-    {sak}
+    brevhode={sendtBrevhode(brev, journal)}
     merking={brev.merking}
     deresRef={brev.deresRef}
     dato={dato(brev.registrert)}

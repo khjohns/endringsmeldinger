@@ -11,7 +11,7 @@
   import Knapp from '#lib/components/varden/Knapp.svelte';
   import Tidslinje from '#lib/components/varden/Tidslinje.svelte';
   import { tomPost, tomtSvar, type Svarvalg } from '#lib/components/varden/kommandoer.ts';
-  import { brevene, oppgitteDatoer } from '#lib/components/varden/lesing.ts';
+  import { brevene, oppgitteDatoer, sendtBrevhode } from '#lib/components/varden/lesing.ts';
   import {
     HANDLINGENE,
     SAKEN,
@@ -196,7 +196,14 @@
         <p class="etikett">Byggherrens svar med tre lag og oversiktstabellen (#1433)</p>
         <Brev
           avsender="BH"
-          sak="Ny peling med produktivitetstap"
+          brevhode={{
+            prosjektnavn: 'Operatunnelen — Parsell 3',
+            kontraktsnavn: null,
+            websak_saksnummer: '26/12345',
+            avsender: { organisasjon: 'Oslobygg KF', navn: 'Kari Lund' },
+            mottaker: { organisasjon: 'Veidekke Entreprenør AS', navn: 'Per Moen', stilling: null },
+            kopi: [{ navn: 'Anne Berg', organisasjon: 'Oslobygg KF' }],
+          }}
           merking="K201-KOE-017-06"
           deresRef={['K201-KOE-017-05']}
           dato="12. november 2026"
@@ -213,7 +220,7 @@
               <div class="kort">
                 <Brev
                   avsender={b.avsender}
-                  sak={godtatt.saksbilde?.tittel ?? ''}
+                  brevhode={sendtBrevhode(b, godtatt.journal)}
                   merking={b.merking}
                   deresRef={b.deresRef}
                   dato={dato(b.registrert)}

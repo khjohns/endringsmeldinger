@@ -1,14 +1,10 @@
 <!--
-  Brevet som lesespalte (Varden, skjerm C og D). Hodet følger `godkjenning-vederlagssvar.html:276-283`
-  og LV-U23 så langt løsningen har opplysningene: avsender med organisasjon og part, mottakeren,
-  referansene og datoen. Referansene står på faste plasser som i Oslo kommunes brevmal
-  (system.md, «Typografi»), ikke i rekkefølgen i prototypen. Et sendt brev har stempelet «Sendt …». Teksten kommer fra kjernen,
-  som frosset tekst i et sendt brev eller som låst tekst før sending. Visningen endrer den ikke.
+  Brevet som lesespalte (Varden, skjerm C og D). Hodet følger LV-U90.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import type { Avsnitt, Avsnittsdel, Part } from '#kjerne/typer.ts';
-  import { organisasjonene } from './kontrakt';
+  import type { Avsnitt, Avsnittsdel, Brevhode, Part } from '#kjerne/typer.ts';
+  import osloLogo from '../../../../public/logos/Oslo-logo-sort-RGB.svg?inline';
   import { underOverskriften } from './lesing';
   import Utkaststempel from './Utkaststempel.svelte';
   import { MOTTATT } from './tekster';
@@ -16,7 +12,7 @@
 
   let {
     avsender,
-    sak,
+    brevhode,
     merking,
     deresRef = [],
     dato,
@@ -30,12 +26,12 @@
     dempet = false,
   }: {
     avsender: Part;
-    sak: string;
-    /** Vår ref., merkingen kjernen fryser (LV-U44, LV-U27). Uten den står ingen «Vår ref.». */
+    /** Null når formatet krever et brevhode som mangler. Eldre brev har undefined. */
+    brevhode?: Brevhode | null;
+    /** Vår ref., merkingen kjernen fryser (LV-U44, LV-U27). */
     merking: string | null;
     /**
-     * Deres ref., kodene kjernen fryser, én per linje (LV-U27, LV-U49, U-2 i BF-07). Uten koder
-     * står ingen «Deres ref.» (U-3).
+     * Deres ref., kodene kjernen fryser, én per linje (LV-U27, LV-U49, U-2 i BF-07).
      */
     deresRef?: string[];
     dato: string;
@@ -66,9 +62,12 @@
     dempet?: boolean;
   } = $props();
 
-  const mottaker = $derived<Part>(avsender === 'TE' ? 'BH' : 'TE');
-  const hentOrganisasjoner = organisasjonene();
-  const organisasjoner = $derived(hentOrganisasjoner());
+  const avsenderpart = $derived(stor(PARTEN[avsender]));
+  const mottakerpart = $derived(stor(PARTEN[avsender === 'TE' ? 'BH' : 'TE']));
+  const websak = $derived(brevhode?.websak_saksnummer);
+  const deresWebsak = $derived(avsender === 'TE' ? websak : null);
+  const vaarWebsak = $derived(avsender === 'BH' ? websak : null);
+  const deresVerdier = $derived(deresWebsak ? [...deresRef, deresWebsak] : deresRef);
 </script>
 
 {#snippet delene(deler: Avsnittsdel[])}
@@ -83,101 +82,121 @@
   {/each}
 {/snippet}
 
-<article
-  class="brev"
-  class:innfelt={ramme !== 'kant'}
-  class:rullende={ramme === 'rullende'}
-  class:rad={ramme === 'rad'}
-  class:dempet
-  class:utkast
-  class:bh={avsender === 'BH'}
-  aria-label={tittel}
->
-  {#if hode}<header class="hode">
-      <div class="topp">
-        <p class="avsender">
-          <b>{organisasjoner[avsender] ?? stor(PARTEN[avsender])}</b>
-          {#if organisasjoner[avsender]}<span>{stor(PARTEN[avsender])}</span>{/if}
-        </p>
-        {#if sendt}
-          <span class="stempel" data-testid="stempel">{MOTTATT.sendtMerke(sendt)}</span>
-        {:else if utkast}
-          <Utkaststempel />
-        {/if}
-      </div>
-      <p class="mottaker">
-        {#if organisasjoner[mottaker]}{organisasjoner[mottaker]}<br />{/if}{stor(PARTEN[mottaker])}
-      </p>
-      <dl class="ref">
-        <div class="sak">
-          <dt>Sak:</dt>
-          <dd>{sak}</dd>
-        </div>
-        {#if deresRef.length}<div class="deres">
-            <dt>Deres ref.:</dt>
-            <dd data-testid="deres-ref">
-              {#each deresRef as kode, i (i)}{#if i}<br />{/if}{kode}{/each}
-            </dd>
-          </div>{/if}
-        {#if merking !== null}<div class="vaar">
-            <dt>Vår ref.:</dt>
-            <dd data-testid="vaar-ref">{merking}</dd>
-          </div>{/if}
-        <div class="dato">
-          <dt>Dato:</dt>
-          <dd>{dato}</dd>
-        </div>
-      </dl>
-    </header>{/if}
-  <h2>{tittel}</h2>
-  <div class="tekst" data-testid="laast-tekst">
-    {#each avsnitt as a, i (i)}
-      {#if a.punkt !== undefined}
-        {#if a.overskrift}<h3>{a.overskrift}</h3>{/if}
-        {#if a.oppbygning?.art === 'tabell'}
-          {@const [kolonner, ...rader] = a.oppbygning.rader}
-          <!-- Tabellen kan rulles på smal skjerm, så rammen kan få fokus med tastaturet (WCAG 2.1.1). -->
-          <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-          <div class="tabell" role="region" aria-label={a.overskrift} tabindex="0">
-            <table>
-              <thead>
-                <tr>
-                  {#each kolonner as c, m (m)}<th scope="col">{c}</th>{/each}
-                </tr>
-              </thead>
-              <tbody>
-                {#each rader as rad, r (r)}
-                  <tr class:sum={r === rader.length - 1}>
-                    {#each rad as c, m (m)}
-                      {#if m === 0}<th scope="row">{c}</th>{:else}<td>{c}</td>{/if}
-                    {/each}
-                  </tr>
-                {/each}
-              </tbody>
-            </table>
+{#if brevhode === null}
+  <p class="brevfeil">Brevet kan ikke vises fordi brevhodet mangler.</p>
+{:else}
+  <article
+    class="brev"
+    class:innfelt={ramme !== 'kant'}
+    class:rullende={ramme === 'rullende'}
+    class:rad={ramme === 'rad'}
+    class:dempet
+    class:utkast
+    class:bh={avsender === 'BH'}
+    aria-label={tittel}
+  >
+    {#if hode}<header class="hode">
+        <div class="topp">
+          <div class="avsender">
+            {#if avsender === 'BH'}<img class="logo" src={osloLogo} alt="Oslo kommune" />{/if}
+            <p>
+              <b>{brevhode?.avsender.organisasjon ?? avsenderpart}</b>
+              {#if brevhode?.avsender.organisasjon}<span class="part">{avsenderpart}</span>{/if}
+            </p>
           </div>
+          {#if sendt}
+            <span class="stempel" data-testid="stempel">{MOTTATT.sendtMerke(sendt)}</span>
+          {:else if utkast}
+            <Utkaststempel />
+          {/if}
+        </div>
+        <p class="mottaker">
+          {#if brevhode?.mottaker.organisasjon}<span>{brevhode.mottaker.organisasjon}</span>{/if}
+          {#if brevhode?.mottaker.navn}<span>v/ {brevhode.mottaker.navn}</span>{/if}
+          <span class="part">{mottakerpart}</span>
+        </p>
+        <dl class="ref">
+          {#if deresVerdier.length}<div class="deres">
+              <dt>{deresWebsak ? 'Deres ref. (saksnr.):' : 'Deres ref.:'}</dt>
+              <dd data-testid="deres-ref">
+                {#each deresVerdier as kode, i (i)}{#if i}<br />{/if}{kode}{/each}
+              </dd>
+            </div>{/if}
+          {#if merking !== null || vaarWebsak}<div class="vaar">
+              <dt>{vaarWebsak ? 'Vår ref. (saksnr.):' : 'Vår ref.:'}</dt>
+              <dd data-testid="vaar-ref">
+                {merking}{#if vaarWebsak}{#if merking}<br />{/if}{vaarWebsak}{/if}
+              </dd>
+            </div>{/if}
+          <div class="dato">
+            <dt>Dato:</dt>
+            <dd>{dato}</dd>
+          </div>
+        </dl>
+      </header>{/if}
+    {#if hode && brevhode?.prosjektnavn}<p class="prosjekt">
+        Prosjekt: {brevhode.prosjektnavn}
+      </p>{/if}
+    <h2>{tittel}</h2>
+    <div class="tekst" data-testid="laast-tekst">
+      {#each avsnitt as a, i (i)}
+        {#if a.punkt !== undefined}
+          {#if a.overskrift}<h3>{a.overskrift}</h3>{/if}
+          {#if a.oppbygning?.art === 'tabell'}
+            {@const [kolonner, ...rader] = a.oppbygning.rader}
+            <!-- Tabellen kan rulles på smal skjerm, så rammen kan få fokus med tastaturet (WCAG 2.1.1). -->
+            <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+            <div class="tabell" role="region" aria-label={a.overskrift} tabindex="0">
+              <table>
+                <thead>
+                  <tr>
+                    {#each kolonner as c, m (m)}<th scope="col">{c}</th>{/each}
+                  </tr>
+                </thead>
+                <tbody>
+                  {#each rader as rad, r (r)}
+                    <tr class:sum={r === rader.length - 1}>
+                      {#each rad as c, m (m)}
+                        {#if m === 0}<th scope="row">{c}</th>{:else}<td>{c}</td>{/if}
+                      {/each}
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+            </div>
+          {:else if a.oppbygning?.art === 'avsnitt'}
+            {@render delene(a.oppbygning.deler ?? [])}
+          {:else}
+            {#each underOverskriften(a) as tekst, k (k)}
+              <p>{tekst}</p>
+            {/each}
+          {/if}
         {:else if a.oppbygning?.art === 'avsnitt'}
           {@render delene(a.oppbygning.deler ?? [])}
         {:else}
-          {#each underOverskriften(a) as tekst, k (k)}
-            <p>{tekst}</p>
-          {/each}
+          <p>{a.laast}</p>
         {/if}
-      {:else if a.oppbygning?.art === 'avsnitt'}
-        {@render delene(a.oppbygning.deler ?? [])}
-      {:else}
-        <p>{a.laast}</p>
-      {/if}
-      {#if a.utdypning}<p class="utdypning" data-testid="utdypning">{a.utdypning}</p>{/if}
-    {/each}
-  </div>
-  {#if fot}<footer class="fot">{@render fot()}</footer>{/if}
-</article>
+        {#if a.utdypning}<p class="utdypning" data-testid="utdypning">{a.utdypning}</p>{/if}
+      {/each}
+    </div>
+    {#if brevhode?.avsender.navn}<p class="avsendernavn">{brevhode.avsender.navn}</p>{/if}
+    {#if brevhode?.kopi.length}
+      <p class="kopi">Kopi:</p>
+      <ul aria-label="Kopi">
+        {#each brevhode.kopi as { navn, organisasjon }, i (i)}
+          <li>{navn}, {organisasjon}</li>
+        {/each}
+      </ul>
+    {/if}
+    {#if fot}<footer class="fot">{@render fot()}</footer>{/if}
+  </article>
+{/if}
 
 <style>
   .brev {
     max-width: var(--varden-ark);
-    padding: 28px var(--spacing-10) 36px;
+    padding: calc(var(--spacing-6) + var(--spacing-1)) var(--spacing-10)
+      calc(var(--spacing-8) + var(--spacing-1));
     background: var(--surface);
     border: var(--rule);
     border-radius: var(--r-kort);
@@ -204,6 +223,10 @@
   .brev.rad {
     background: transparent;
   }
+  .brevfeil {
+    color: var(--ink-2);
+    padding: var(--spacing-4);
+  }
   .hode {
     display: flex;
     flex-direction: column;
@@ -221,15 +244,38 @@
   }
   .avsender {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--spacing-3);
+    min-width: 0;
+  }
+  .logo {
+    width: 7rem;
+    max-width: 100%;
+  }
+  :global(:root.dark) .logo {
+    filter: invert(1);
+  }
+  .avsender p {
+    flex: 1 1 min-content;
+    min-width: 0;
   }
   .avsender b {
-    font-size: 16px;
     font-weight: 600;
   }
-  .avsender span {
+  .avsender span,
+  .mottaker span {
+    display: block;
+  }
+  .part,
+  .prosjekt {
     color: var(--ink-3);
-    font-size: 12px;
+  }
+  .hode,
+  .prosjekt,
+  .avsendernavn,
+  li {
+    overflow-wrap: anywhere;
   }
   .stempel {
     font-family: var(--font-sans);
@@ -245,16 +291,10 @@
   /* Faste plasser (system.md, «Typografi»). Et felt som mangler, står tomt. */
   .ref {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      'sak deres'
-      'vaar dato';
-    gap: var(--spacing-3) var(--spacing-5);
-    font-size: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: 'deres vaar dato';
+    gap: var(--spacing-3);
     font-variant-numeric: tabular-nums;
-  }
-  .ref .sak {
-    grid-area: sak;
   }
   .ref .deres {
     grid-area: deres;
@@ -264,9 +304,6 @@
   }
   .ref .dato {
     grid-area: dato;
-  }
-  .ref dd {
-    overflow-wrap: anywhere;
   }
   .ref dt {
     color: var(--ink-3);
@@ -287,6 +324,10 @@
   }
   .tekst p + p {
     margin-top: var(--spacing-3);
+  }
+  .avsendernavn,
+  .kopi {
+    margin-top: var(--spacing-5);
   }
   /* Overskriften i et punkt har brødtekstens størrelse; vekten bærer den, som tittelen i et dempet brev. */
   .tekst h3 {
@@ -387,7 +428,7 @@
   }
   @media (max-width: 860px) {
     .brev {
-      padding: var(--spacing-5) var(--spacing-4) 28px;
+      padding: var(--spacing-5) var(--spacing-4) calc(var(--spacing-6) + var(--spacing-1));
     }
   }
 </style>
