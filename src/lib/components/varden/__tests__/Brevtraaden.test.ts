@@ -204,11 +204,11 @@ describe('raden i tråden (#2560)', () => {
     expect(within(alle).getAllByRole('listitem')).toHaveLength(4);
   });
 
-  it('resultat 5: flaten har teksten i datolinja, og datolinja begynner med brevnummeret og datoen uten årstall', async () => {
+  it('resultat 5: flaten har teksten i datolinja, og datolinja begynner med brevnummeret og datoen, med årstallet bare for skjermleseren', async () => {
     const rader = (await traaden(() => null)).getAllByRole('listitem');
     const rad = rader.find((li) => li.classList.contains('gjeldende'))!;
     expect(rad.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ').trim()).toMatch(
-      /^brev 2 \d+\. \p{L}+\.? · gjeldende krav, venter på svar$/u
+      /^brev 2 \d+\. \p{L}+\.? \d{4} · gjeldende krav, venter på svar$/u
     );
     expect(rad.querySelector('.gjelder')?.textContent).toBe('gjeldende krav');
   });

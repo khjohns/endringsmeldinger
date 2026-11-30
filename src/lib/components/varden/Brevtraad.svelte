@@ -137,6 +137,8 @@
         return { ...x, nyMaaned: j > 0 && maaned(alle[j - 1]!.b.registrert) === m ? null : m };
       })
   );
+  /** Årstallet, som skjermleseren får i datoen; for øynene står det i månedsraden. */
+  const aaret = (d: string) => maaned(d).split(' ').at(-1);
   const brevMedId = $derived(new Map(brev.map((b) => [b.id, b])));
   // En lenke i datolinja åpner brevet; korrespondanse uten brevtekst kan ikke vises.
   const kanLeses = $derived(new Set(brev.flatMap((b) => (b.avsnitt ? [b.id] : []))));
@@ -156,7 +158,7 @@
   {#each nyestFoerst as { b, n, nyMaaned } (b.id)}
     {#if nyMaaned}
       <!-- Måneden skiller brevene, så datoen i raden står uten årstall (system.md, «Brevtråden,
-           versjon 2»). Datoen i hver rad sier det samme, så skilleraden er pynt for skjermleseren. -->
+           versjon 2»). Skjermleseren får årstallet i datoen, så skilleraden er pynt for den. -->
       <li class="maaned" aria-hidden="true">{nyMaaned}</li>
     {/if}
     {@const registrert = b.art === 'registrert'}
@@ -190,21 +192,23 @@
       <!-- Partene skilles med form: BH har fylt ring, TE åpen (oppdragsgiver 06.11, #1646). -->
       <span class="part" class:bh={b.avsender === 'BH'} aria-hidden="true">{b.avsender}</span>
       <div class="rad">
+        <!-- Datoen og relasjonene flyter som tekst i kolonnen etter nummeret, og skilletegnet
+             følger leddet etter seg, så det ikke blir stående alene ved et linjeskift. -->
         <p class="dato">
           <span class="nr">{b.nummer === null ? TRAADEN.lagtTil : TRAADEN.nummer(b.nummer)}</span>
-          <span>{kortDato(datoen)}</span>
-          {#each ledd as linje, j (j)}
-            <span class="skille" aria-hidden="true">·</span>
-            <span class="rel"
-              >{#each linje as l, k (k)}{#if 'brev' in l}{#if kanLeses.has(l.brev.id)}<button
-                      type="button"
-                      class="brevlenke"
-                      onclick={() => onles(l.brev.id)}>{brevref(l.brev)}</button
-                    >{:else}{brevref(l.brev)}{/if}{:else if l.sterk}<span class="gjelder"
-                    >{l.tekst}</span
-                  >{:else}{l.tekst}{/if}{/each}</span
-            >
-          {/each}
+          <span class="linja"
+            >{kortDato(datoen)}<span class="visually-hidden">{` ${aaret(datoen)}`}</span
+            >{#each ledd as linje, j (j)}{' '}<span class="rel"
+                ><span aria-hidden="true">·&nbsp;</span
+                >{#each linje as l, k (k)}{#if 'brev' in l}{#if kanLeses.has(l.brev.id)}<button
+                        type="button"
+                        class="brevlenke"
+                        onclick={() => onles(l.brev.id)}>{brevref(l.brev)}</button
+                      >{:else}{brevref(l.brev)}{/if}{:else if l.sterk}<span class="gjelder"
+                      >{l.tekst}</span
+                    >{:else}{l.tekst}{/if}{/each}</span
+              >{/each}</span
+          >
         </p>
         <span class="meta">
           {#if registrert}
@@ -315,9 +319,17 @@
               )}
               {#if staar}<Melding art="info" levende={false}>{staar}</Melding>{/if}
             {/if}
-          {:else if i?.oppgitt && i.opplysning && onkorriger && korrigerbare.includes(i.opplysning.id)}
-            <!-- Handlingen står ved brevet også når det er lukket (system.md, «Kompakte rader»). -->
-            {@render oppgittDato(i, b.avsender)}
+          {:else if i?.opplysning && onkorriger && korrigerbare.includes(i.opplysning.id)}
+            <!-- Handlingen står ved brevet også når det er lukket, uten linja med «ifølge …»
+                 (system.md, «Kompakte rader»). -->
+            {@const o = i.opplysning}
+            <div>
+              <Knapp
+                variant="lenke"
+                aria-label={FORHOLDET.korrigerNavn(o.hva)}
+                onclick={() => onkorriger(o.id)}>{FORHOLDET.korriger}</Knapp
+              >
+            </div>
           {/if}
           {#if b.art === 'innlegg'}
             <!-- MM-U47 punkt 2: brevet innlegget viser til, også i en lukket rad, og teksten parten
@@ -461,7 +473,6 @@
      relasjonene (system.md, «Brevtråden, versjon 2»). */
   .dato {
     display: flex;
-    flex-wrap: wrap;
     align-items: baseline;
     column-gap: 6px;
     color: var(--ink-3);
@@ -469,13 +480,21 @@
     line-height: 20px;
     font-variant-numeric: tabular-nums;
   }
+  .linja {
+    flex: 1;
+    min-width: 0;
+  }
   .nr {
+    flex: none;
     min-width: 4.5em;
     font-weight: 500;
     color: var(--ink-2);
   }
   .rel {
     color: var(--ink-2);
+  }
+  .rel > span[aria-hidden] {
+    color: var(--ink-3);
   }
   .gjelder {
     color: var(--ink);

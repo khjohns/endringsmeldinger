@@ -146,7 +146,7 @@ describe('Siden for forholdet', () => {
     // Datolinja: brevnummeret, datoen uten årstall og at kravet gjelder (system.md, «Brevtråden,
     // versjon 2»; resultat 1 i #2560).
     expect(rad.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ').trim()).toMatch(
-      /^brev 1 \d+\. \p{L}+\.? · gjeldende krav, venter på svar$/u
+      /^brev 1 \d+\. \p{L}+\.? \d{4} · gjeldende krav, venter på svar$/u
     );
     expect(rad).toHaveClass('gjeldende');
     expect(within(rad).getByRole('heading', { level: 4 }).textContent?.trim()).toBe(

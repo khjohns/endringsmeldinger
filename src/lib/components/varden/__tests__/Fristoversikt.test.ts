@@ -274,7 +274,7 @@ describe('Siden for fristforlengelsen', () => {
     // Korrespondanse uten nummer begynner datolinja med «Lagt til», og datoen står uten årstall
     // (system.md, «Brevtråden, versjon 2»).
     expect(rad.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Lagt til 1. okt.'
+      'Lagt til 1. okt. 2026'
     );
     expect(rad.textContent).toContain('Sendt 30. september 2026, ifølge byggherren.');
   });
