@@ -156,7 +156,8 @@ sier, og står aldri alene. Før en ny farge prøves form og tekst (#1646).
 - **Grønt er sammenfall** mellom et krav og et svar, slik kjernen utleder det, og bare i
   brevtråden. Begge radene i paret har en lys grønn flate, og datolinja sier det i tekst:
   «godkjenner kravet i brev 5» og «godkjent i brev 6» (oppdragsgiver 30.11, se «Brevene»).
-  Bare en enighet som er virksom, er grønn. Er den betinget, får paret den aktive tonen, og
+  Tonen er salvie, en lys grågrønn som skiller seg fra den grå aktive tonen i Blekk, med lav,
+  som er gråere, som alternativ (oppdragsgiver 30.11). Bare en enighet som er virksom, er grønn. Er den betinget, får paret den aktive tonen, og
   vilkåret står i brevet (oppdragsgiver 30.11). Ingen annen grønn i Varden.
 - **En lys tone av primærfargen er det som gjelder**, bare i brevtråden: gjeldende krav,
   gjeldende svar og et varsel som står alene. Datolinja sier «gjeldende …». I Blekk blir tonen
@@ -582,6 +583,12 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     tynnere ramme.
   - **Tastaturet.** Én rad i tråden er tabstopp: brevet som vises. Piltastene går mellom radene,
     Home og End til første og siste rad, og Enter åpner brevet.
+  - **Det samme utenfor tråden** (oppdragsgiver 30.11). Svarskjemaet sier hvilket krav det svarer
+    på: «gjeldende krav i brev 5». Skjemaet som oppdaterer kravet, viser «gjeldende svar på brev 5»
+    i «Kravet og svaret». Akseptfristen sier dagene som er igjen overalt der den står: i skjemaet,
+    ved «Godta svaret» og i panelet til venstre. Panelet viser «1 ulest» under sporet som har
+    uleste brev. Brevnummeret i «Forrige brev: … i brev 1» er en lenke som åpner brevet ved siden
+    av skjemaet, med «Tilbake til utkastet». Flatene, søket og piltastene gjelder bare tråden.
   - Mobilvisningen er ikke avgjort.
 - **Panelet til venstre** har sakens kode over tittelen, og sporene i to grupper:
   «Kontraktsforhold» med forholdet og «Krav» med vederlagsjusteringen og fristforlengelsen.
