@@ -33734,6 +33734,42 @@ tekst = '''
 Fjerne kolonnen, så Vår ref. og Dato flytter til venstre. Da står Dato ikke på fast plass. Det ligger nær alternativet LV-U90 forkastet.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "LV-U92"
+dato = 2026-12-01
+hvem = "oppdragsgiver"
+kilde = ["#2572", "#2571"]
+klasse = "design"
+bindende_i = ["mm-u50"]
+sporsmal = '''
+Stilt i tekst 01.12 i den direkte økta for #2571 og #2572, etter at oppdragsgiver hadde pekt på brevet med rettingen av datoen et krav ble sendt (BF-50): «Totalentreprenøren har oppgitt at kravet om justering av vederlaget i totalentreprenørens brev av 20. oktober 2026 ble sendt 20. oktober 2026.» Oppdragsgiver skrev, ordrett: «Totalentreprenøren gjentas to ganger. Det er ikke nødvendig, og det er tungt å lese.» og «den opprinnelige teksten viser heller ikke at brevet/epost/dokument ble registrert 21.10.26. Så egentlig må det bli noe ala: I brev/epost/ registrert 21.10.26 ble det oppgitt at krav om justering av vederlaget ble sendt 20.10.26....». Økta svarte at datoen i omtalen etter LV-U42 er den som rettes, og la fram alternativene under (også i #2572), med forslaget ordrett: «Jeg fører alternativ A som vedtak i vedtaksregisteret.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 01.12, ordrett: «Ja og vurder samtidig det som er gjort av #2572». Valgt: A.'''
+forhold = [
+  { art = "endrer", vedtak = "lv-u42" },
+]
+folge = '''
+Endrer datoen i omtalen i LV-U42. Bygges i #2572.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Et brev fra løsningen omtaler registrert korrespondanse uten merking med parten, typen og datoen den ble lagt til i saken: ‹totalentreprenørens e-post lagt til <dato>›. Datoen endres ikke av en retting av datoen korrespondansen ble sendt. Endret tekst gjelder bare nye brev (MM-U9).'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Omtalen følger den siste opplysningen om datoen korrespondansen ble sendt, slik at senere brev viser til ‹totalentreprenørens e-post av <rettet dato>›. Et brev som alt er sendt, står med den gamle datoen (MM-U50).'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Som i dag: omtalen har datoen som ble oppgitt da korrespondansen ble lagt til, også etter en retting.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Fullmakt og intern godkjenning"
 etter = '''
