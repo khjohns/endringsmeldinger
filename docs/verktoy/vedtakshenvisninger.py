@@ -35,8 +35,8 @@ kan en opphevet ID stå uten posten som opphever den, som i en test merket histo
 vedtaks-PR-en for samlevedtaket for endringsordren, #1534).
 
 En post med klassen design er ikke eneste grunnlag i `kjerne/frosset/`, `kjerne/kommandoer/`
-og `kjerne/regler/`, i rollefilene i et spor som hører til dem (`frysing.ts`, `tekst.ts` og
-`kommando.ts` i `kjerne/spor/<spor>/`, #1783), og heller ikke i `kilde` og `kilder` i
+og `kjerne/regler/`, i rollefilene i et spor som hører til dem (`frysing.ts`, `tekst.ts`,
+`ordlyd.ts` og `kommando.ts` i `kjerne/spor/<spor>/`, #1783, #2297), og heller ikke i `kilde` og `kilder` i
 bevis-sakene. Samme henvisning
 må vise til vedtaket med den bindende setningen, og feilmeldingen foreslår vedtakene i
 `bindende_i` (arbeidsvalget for kontroll 2 04.11 i #1534).
@@ -74,7 +74,7 @@ HISTORISKE_DOKUMENTER = frozenset(
 )
 GRUNNLAGSMAPPER = ("kjerne/frosset/", "kjerne/kommandoer/", "kjerne/regler/")
 # Rollefilene i et spor som hører til GRUNNLAGSMAPPER (#1783).
-GRUNNLAG_I_SPORET = re.compile(r"kjerne/spor/[^/]+/(?:frysing|tekst|kommando)\.ts")
+GRUNNLAG_I_SPORET = re.compile(r"kjerne/spor/[^/]+/(?:frysing|tekst|ordlyd|kommando)\.ts")
 BEVIS_SAKER = "docs/domenetabell/bevis-saker*.json"
 KILDEFELT = ("kilde", "kilder")
 HOPP_OVER = {"node_modules", ".svelte-kit", "dist", "build"}
