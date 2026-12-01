@@ -39,6 +39,11 @@
       "hva": "Forståelsen kaller ikke påberopelsen et krav eller en kravversjon, og sier at påberopelsen og svaret står som de ble sendt, ikke at saken venter eller ikke venter på BH."
     },
     {
+      "dato": "2026-12-01",
+      "forhold": "oppdragsgiver 01.12, språkfila",
+      "hva": "Skjemaet og kvitteringen sier ikke lenger at påberopelsen og svaret står som de ble sendt. Det er selvsagt. De sier hvilken dato som står i saken etter sendingen."
+    },
+    {
       "dato": "2026-11-06",
       "forhold": "oppdragsgiver 06.11, i #1646",
       "hva": "Forståelsen sier ikke lenger at partene ser hvilken opplysning svaret gjaldt. Løsningen tolker ikke svaret."
@@ -126,7 +131,7 @@
       ],
       "forstaaelse": [
         {
-          "tekst": "TE finner datoen TE oppga i påberopelsen, og ser at den korrigeres i et eget brev, og at påberopelsen og svaret står som de ble sendt.",
+          "tekst": "TE finner datoen TE oppga i påberopelsen, og ser at den nye datoen står i saken etter at korrigeringen er sendt.",
           "kilde": [
             "MM-U52",
             "MM-U59",

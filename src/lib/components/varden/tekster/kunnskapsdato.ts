@@ -70,12 +70,7 @@ export const KUNNSKAPSDATO = haerdet({
   sisteOpplysning: 'Sist oppgitt',
   opplysningen: (o: Opplysningen | null) =>
     o ? `${dato(o.dato)}, i ${brevref(o.brev)}` : 'Ikke oppgitt',
-  egetBrev: (svar: Brevref | null) =>
-    `Datoen sendes i et eget brev til byggherren. ${
-      svar
-        ? `Varselet og svaret i ${brevref(svar)} står som de ble sendt.`
-        : 'Varselet står som det ble sendt.'
-    } Den nye datoen gjelder straks som din siste opplysning.`,
+  straks: 'Den nye datoen står i saken etter at brevet er sendt.',
   lukket: 'Saken står lukket. Brevet endrer ikke utfallet.',
   datoHjelp: 'Datoen kan ikke være etter dagens dato.',
   forklaring: 'Forklaring',
@@ -97,14 +92,7 @@ export const KUNNSKAPSDATO = haerdet({
   seBrevet: 'Se brevet før sending',
   sendTekst: 'Send brevet til byggherren',
   tilbakeTil: 'utkastet',
-  /** U-7: datoen er TEs siste opplysning, og svaret byggherren alt har gitt, står. */
-  kvittering: (d: string, lukket: boolean, harSvar: boolean) =>
-    [
-      `Brevet er sendt til byggherren. ${dato(d)} er nå din siste opplysning om når du ble klar over at utgiftene ville påløpe.`,
-      ...(lukket
-        ? ['Saken står lukket, og utfallet er det samme.']
-        : harSvar
-          ? ['Svaret byggherren har gitt, står som det ble sendt.']
-          : []),
-    ].join(' '),
+  /** U-7 i BF-48: den nye datoen står i saken, og i en lukket sak endres ikke utfallet. */
+  kvittering: (d: string, lukket: boolean) =>
+    `Brevet er sendt til byggherren. Det står nå i saken at du ble klar over at utgiftene ville påløpe ${dato(d)}.${lukket ? ' Saken står lukket. Utfallet er det samme.' : ''}`,
 });

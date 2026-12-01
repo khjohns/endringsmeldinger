@@ -1187,8 +1187,7 @@
           kvittering: KORRIGERING.kvittering(
             (k.kommando.paalegg_mottatt ?? k.kommando.klar_over_forholdet) as string,
             k.kommando.paalegg_mottatt ? 'paalegg_mottatt' : 'klar_over_forholdet',
-            avsluttetAvTe(u),
-            !!u.spor.forhold.gjeldendeSvar
+            avsluttetAvTe(u)
           ),
           tilbake: { art: 'korrigering', gjelder },
           utkastet: null,
@@ -1219,8 +1218,7 @@
           henvisning: BREVKONTROLL.viserTil,
           kvittering: KUNNSKAPSDATO.kvittering(
             k.kommando.klar_over_utgiftene as string,
-            avsluttetAvTe(u),
-            !!u.spor.vederlag.gjeldendeSvar
+            avsluttetAvTe(u)
           ),
           tilbake: { art: 'kunnskapsdato', gjelder },
           utkastet: null,
@@ -1251,6 +1249,7 @@
           svarerPaa: brevMedUtsagn(u, gjelder),
           henvisning: BREVKONTROLL.viserTil,
           kvittering: RETTING.kvittering(
+            datorettingene(u, gjelder)!.det,
             k.kommando.dato as string,
             avsluttetAvTe(u),
             endringsordre

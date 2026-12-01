@@ -32,7 +32,7 @@ export const FRISTKRAV = haerdet({
   bareVarsel: 'Du varsler om fristforlengelse uten å kreve et antall dager nå.',
   krevDager: 'Krev et antall dager for hver frist',
   hvaHjelp:
-    'Du skal varsle uten ugrunnet opphold, også før du kan angi antall dager (punkt 33.4). Har du ikke varslet før, gis varselet i dette brevet.',
+    'Du skal varsle uten ugrunnet opphold, også før du kan angi antall dager (punkt 33.4). Varselet om fristforlengelse gis i dette brevet hvis du ikke har varslet før.',
   varselAleneHjelp:
     'Varsles det for sent, tapes kravet på fristforlengelse. Når du har grunnlag for å beregne omfanget, skal du uten ugrunnet opphold angi og begrunne antall dager (punkt 33.6.1).',
   hvordanVarsler: 'Hvordan varsler du?',

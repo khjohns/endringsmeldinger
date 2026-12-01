@@ -110,11 +110,7 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
       skjema.getByText('Varselet etter punkt 34.1.3 i brev 3 av 1. oktober 2026')
     ).toBeTruthy();
     expect(skjema.getByText('Ikke oppgitt')).toBeTruthy();
-    expect(
-      skjema.getByText(
-        'Datoen sendes i et eget brev til byggherren. Varselet og svaret i brev 4 står som de ble sendt. Den nye datoen gjelder straks som din siste opplysning.'
-      )
-    ).toBeTruthy();
+    expect(skjema.getByText('Den nye datoen står i saken etter at brevet er sendt.')).toBeTruthy();
 
     await skriv(FELTET, '2026-09-28');
     await fireEvent.input(screen.getByRole('textbox', { name: 'Forklaring, Valgfri' }), {
@@ -142,10 +138,10 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     k.registrer(BF.steg![5], [rad]);
     await kontrollerEtter(somForloep(BF), 6, k, paastand);
 
-    // U-7: kvitteringen sier at datoen er TEs siste opplysning, og at svaret står.
+    // U-7: kvitteringen sier hvilken dato som står i saken (oppdragsgiver 01.12).
     await vi.waitFor(() =>
       expect(kvitteringen()).toMatch(
-        /28\. september 2026 er nå din siste opplysning om når du ble klar over at utgiftene ville påløpe\. Svaret byggherren har gitt, står som det ble sendt\./
+        /Det står nå i saken at du ble klar over at utgiftene ville påløpe 28\. september 2026\./
       )
     );
     await fireEvent.click(screen.getByRole('button', { name: 'Tilbake til saken' }));
@@ -386,7 +382,7 @@ describe('det egne brevet i en lukket sak (BF-48 variant E, BF-48E)', () => {
     k.registrer(BF.steg![4], [rad]);
     await kontrollerEtter(somForloep(BF), 5, k, paastand);
     await vi.waitFor(() =>
-      expect(kvitteringen()).toMatch(/Saken står lukket, og utfallet er det samme\./)
+      expect(kvitteringen()).toMatch(/Saken står lukket\. Utfallet er det samme\./)
     );
   });
 });
@@ -435,7 +431,7 @@ describe('det egne brevet etter at påberopelsen er trukket (BF-48E med trekket,
     const foer = sj.kontrollpunkter[0]!.versjon;
     await vi.waitFor(() => expect(nyeRader(demosak(), foer)).toHaveLength(1));
     await vi.waitFor(() =>
-      expect(kvitteringen()).toMatch(/Saken står lukket, og utfallet er det samme\./)
+      expect(kvitteringen()).toMatch(/Saken står lukket\. Utfallet er det samme\./)
     );
   });
 });

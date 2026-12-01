@@ -132,11 +132,11 @@ export const KRAVSKJEMA = haerdet({
   // 3. Varslene (prototype v4).
   varslene: 'Varslene',
   varsleneIntro:
-    'Varslene kravet trenger, ut fra postene over. Har du ikke varslet før, gis varselet i dette brevet.',
+    'Varslene kravet trenger, ut fra postene over. Et varsel du ikke har gitt før, gis i dette brevet.',
   varselkolonner: ['Punkt', 'Varselet', 'Slik står det i brevet'],
   // OV-U80: et krav lagt til har ingen brevtekst, så varselet står i dokumentet.
   varsleneIntroLagtTil:
-    'Varslene kravet trenger, ut fra postene over. Har du ikke varslet før, er varselet gitt i dokumentet du legger til.',
+    'Varslene kravet trenger, ut fra postene over. Et varsel du ikke har gitt før, er gitt i dokumentet du legger til.',
   varselkolonnerLagtTil: ['Punkt', 'Varselet', 'Slik står det i dokumentet'],
   varselnavn: { ...VEDERLAGSVARSLENES_NAVN } as Record<string, string>,
   gjelderHele: 'Gjelder hele kravet',

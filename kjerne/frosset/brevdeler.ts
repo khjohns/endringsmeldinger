@@ -471,7 +471,7 @@ export function gitt(
   // LV-U83, endret av MM-U63: datoen som gjelder, med rettingen den kommer fra.
   const rettet = saken.rettetDato[varsel];
   const etter = rettet
-    ? ` Totalentreprenøren har rettet datoen for varselet til ${norskDato(rettet.dato)} i ${j.brevet(rettet.dokument)}.`
+    ? ` Totalentreprenøren har i ${j.brevet(rettet.dokument)} opplyst at varselet ble sendt ${norskDato(rettet.dato)}.`
     : '';
   return dokumentet.length && dokumentet.every((v) => vedlagte.has(v.vedlegg_id))
     ? `Totalentreprenøren opplyser at ${hva.charAt(0).toLowerCase()}${hva.slice(1)} ble gitt i ${brevet}, som er vedlagt.${etter}`

@@ -15,13 +15,8 @@ export const KORRIGERING = haerdet({
     `${dato(o.dato)}, datoen du oppga for når ${DATOEN[o.hva]}`,
   oppgittI: 'Oppgitt i',
   brevet: (b: Brevref) => `${brevrefStor(b)} av ${dato(b.registrert)}`,
-  /** U-2: et eget brev, og påberopelsen og svaret står som de ble sendt (MM-U59 punkt 10–11). */
-  egetBrev: (paaberopelse: Brevref, svar: Brevref | null) =>
-    `Korrigeringen sendes som et eget brev til byggherren. ${
-      svar
-        ? `Påberopelsen i ${brevref(paaberopelse)} og svaret i ${brevref(svar)} står som de ble sendt.`
-        : `Påberopelsen i ${brevref(paaberopelse)} står som den ble sendt.`
-    } Den nye datoen gjelder straks som din siste opplysning.`,
+  /** U-2 i BF-02A. */
+  straks: 'Den nye datoen står i saken etter at korrigeringen er sendt.',
   lukket: 'Saken står lukket. Korrigeringen endrer ikke utfallet.',
   nyDato: (hva: keyof typeof DATOEN) => `Ny dato for når ${DATOEN[hva]}`,
   datoHjelp: 'Datoen kan ikke være etter dagens dato.',
@@ -43,7 +38,7 @@ export const KORRIGERING = haerdet({
   seBrevet: 'Se brevet før sending',
   sendTekst: 'Send korrigeringen til byggherren',
   tilbakeTil: 'utkastet',
-  /** U-4: datoen er TEs siste opplysning, og påberopelsen og svaret står som de ble sendt. */
-  kvittering: (d: string, hva: keyof typeof DATOEN, lukket: boolean, harSvar: boolean) =>
-    `Korrigeringen er sendt til byggherren. ${dato(d)} er nå din siste opplysning om når ${DATOEN[hva]}. ${lukket ? 'Saken står lukket, og utfallet er det samme.' : harSvar ? 'Påberopelsen og svaret står som de ble sendt.' : 'Påberopelsen står som den ble sendt.'}`,
+  /** U-4 i BF-02A: den nye datoen står i saken, og i en lukket sak endres ikke utfallet. */
+  kvittering: (d: string, hva: keyof typeof DATOEN, lukket: boolean) =>
+    `Korrigeringen er sendt til byggherren. Det står nå i saken at ${DATOEN[hva]} ${dato(d)}.${lukket ? ' Saken står lukket. Utfallet er det samme.' : ''}`,
 });

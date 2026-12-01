@@ -75,12 +75,13 @@ finner ut at pålegget ble mottatt 20.09.2026.
 - <a id="u-1"></a>**U-1** TE finner handlingen ved datoen i grunnlagskravet, ikke bare i
   handlingsmenyen. Etter en korrigering står handlingen ved den siste opplysningen.
 - <a id="u-2"></a>**U-2** Skjemaet sier hvilken opplysning som korrigeres, med brevet og
-  datoen, og at påberopelsen og svaret står som de ble sendt.
+  datoen, og at den nye datoen står i saken etter at korrigeringen er sendt. At påberopelsen og
+  svaret står som de ble sendt, sies ikke (oppdragsgiver 01.12, [språkfila](../../sprak.md#klarspråk)).
 - <a id="u-3"></a>**U-3** TE ser brevteksten ordrett før sending, også henvisningen til
   brevet med opplysningen. En dato som er uendret eller etter dagens dato, stoppes i skjemaet
   med en melding som sier hva som hindrer.
-- <a id="u-4"></a>**U-4** Etter sending ser TE at datoen nå er TEs siste opplysning, og at
-  svaret og påberopelsen står.
+- <a id="u-4"></a>**U-4** Etter sending sier kvitteringen hvilken dato som står i saken: «Det står nå i
+  saken at pålegget ble mottatt <dato>.» (oppdragsgiver 01.12).
 - <a id="u-5"></a>**U-5** Begge ser den siste og de tidligere opplysningene. Har TE korrigert
   datoen etter svaret, står det ved svaret hva som var TEs siste opplysning da svaret ble
   sendt, med brevet. Linja sier tidspunktet, ikke hva svaret mente, fordi løsningen ikke
