@@ -7,6 +7,7 @@ import type {
   Kravpostvarselhjemmel,
   Oppgjoersform,
   Part,
+  Spor,
   Svar,
   SvarbarVarselhjemmel,
 } from '#kjerne/typer.ts';
@@ -24,11 +25,11 @@ export const SKJEMA = haerdet({
   overskrift: 'Svar på kravet',
   // Omtalen av registrert korrespondanse har datoen i seg (LV-U45).
   /**
-   * Brevet svaret gjelder, og at det er gjeldende krav når kjernen sier det: «Svarer på gjeldende
-   * krav i brev 5 …» (system.md, «Det samme utenfor tråden»).
+   * Brevet svaret gjelder, og sporet når det er gjeldende krav eller påberopelse: «Svarer på
+   * gjeldende krav i brev 5 …» (system.md, «Det samme utenfor tråden»).
    */
-  svarerPaa: (b: Brevref & { avsender: Part; sendt: string | null }, gjeldende = false) =>
-    `Svarer på ${gjeldende ? 'gjeldende krav i ' : ''}` +
+  svarerPaa: (b: Brevref & { avsender: Part; sendt: string | null }, gjeldendeI?: Spor) =>
+    `Svarer på ${gjeldendeI ? `gjeldende ${gjeldendeI === 'forhold' ? 'påberopelse' : 'krav'} i ` : ''}` +
     (b.nummer === null && b.omtale
       ? b.omtale
       : `${brevref(b)} fra ${PARTEN[b.avsender]}, ${dato(b.sendt ?? b.registrert)}`),

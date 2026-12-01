@@ -117,6 +117,7 @@ function relasjonene(d: BrevetISporet, ref: (id: string) => Brevref | undefined)
   const forhold = d.spor === 'forhold';
   const godkjentI = forhold ? 'byggherren er enig i ' : 'godkjent i ';
   const godkjenner = forhold ? 'enig i påberopelsen i ' : 'godkjenner kravet i ';
+  const gjeldende = forhold ? 'gjeldende påberopelse' : 'gjeldende krav';
   const ut: Ledd[][] = [];
   if (d.art === 'krav') {
     const svaret = til(d.besvartI);
@@ -125,7 +126,7 @@ function relasjonene(d: BrevetISporet, ref: (id: string) => Brevref | undefined)
       : [];
     if (d.tilstand === 'gjeldende_krav')
       ut.push([
-        { tekst: 'gjeldende krav', sterk: true },
+        { tekst: gjeldende, sterk: true },
         ...(hva.length ? [{ tekst: ', ' }, ...hva] : [{ tekst: ', venter på svar' }]),
       ]);
     else if (hva.length) ut.push(hva);

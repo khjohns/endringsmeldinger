@@ -159,8 +159,8 @@ sier, og står aldri alene. Før en ny farge prøves form og tekst (#1646).
   Tonen er salvie, en lys grågrønn som skiller seg fra den grå aktive tonen i Blekk, med lav,
   som er gråere, som alternativ (oppdragsgiver 30.11). Bare en enighet som er virksom, er grønn. Er den betinget, får paret den aktive tonen, og
   vilkåret står i brevet (oppdragsgiver 30.11). Ingen annen grønn i Varden.
-- **En lys tone av primærfargen er det som gjelder**, bare i brevtråden: gjeldende krav,
-  gjeldende svar og et varsel som står alene. Datolinja sier «gjeldende …». I Blekk blir tonen
+- **En lys tone av primærfargen er det som gjelder**, bare i brevtråden: gjeldende krav eller
+  påberopelse, gjeldende svar og et varsel som står alene. Datolinja sier «gjeldende …». I Blekk blir tonen
   grå og må skilles fra hover og månedsraden, som er hvit (oppdragsgiver 30.11). Ingen av
   flatene har tokens ennå.
 
@@ -564,7 +564,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     gjelder, er gjeldende kravversjon og gjeldende svar
     ([domenetabellen](../docs/domenetabell/README.md#begreper)), og et varsel som står alene: uten
     krav og ikke trukket. Datolinja sier «gjeldende krav, besvart i brev 6», «gjeldende krav,
-    venter på svar», «gjeldende svar på brev 5» og «gjeldende varsel». Hvit betyr bare at brevet
+    venter på svar», «gjeldende svar på brev 5» og «gjeldende varsel», og for forholdet
+    «gjeldende påberopelse, besvart i brev 2» (#2566). Hvit betyr bare at brevet
     ikke står åpent lenger. Et varsel som er fulgt av et krav, har fortsatt virkning.
   - **Et brev som gjelder flere spor** ([MM-U10](../docs/plans/vedtak.md#mm-u10)): på siden for et
     spor får raden flaten for sporets del av brevet. I tråden for hele saken får raden den aktive
@@ -592,7 +593,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   - **Tastaturet.** Én rad i tråden er tabstopp: brevet som vises. Piltastene går mellom radene,
     Home og End til første og siste rad, og Enter åpner brevet.
   - **Det samme utenfor tråden** (oppdragsgiver 30.11). Svarskjemaet sier hvilket krav det svarer
-    på: «gjeldende krav i brev 5». Skjemaet som oppdaterer kravet, viser «gjeldende svar på brev 5»
+    på: «gjeldende krav i brev 5», og for forholdet «gjeldende påberopelse i brev 1». Skjemaet som oppdaterer kravet, viser «gjeldende svar på brev 5»
     i «Kravet og svaret». Akseptfristen sier dagene som er igjen overalt der den står: i skjemaet,
     ved «Godta svaret» og i panelet til venstre. Panelet viser «1 ulest» under sporet som har
     uleste brev. Brevnummeret i «Forrige brev: … i brev 1» er en lenke som åpner brevet ved siden

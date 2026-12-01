@@ -171,9 +171,13 @@ describe('Henvisningen til kravbrevet i svarskjemaet', () => {
     expect(SKJEMA.svarerPaa(kravbrev)).toBe(
       'Svarer på brev 2 fra totalentreprenøren, 2. oktober 2026'
     );
-    // Svarskjemaet sier at det svarer på gjeldende krav (system.md, «Det samme utenfor tråden»).
-    expect(SKJEMA.svarerPaa(kravbrev, true)).toBe(
+    // Svarskjemaet sier at det svarer på gjeldende krav (system.md, «Det samme utenfor tråden»),
+    // og på gjeldende påberopelse for forholdet (#2566).
+    expect(SKJEMA.svarerPaa(kravbrev, 'vederlag')).toBe(
       'Svarer på gjeldende krav i brev 2 fra totalentreprenøren, 2. oktober 2026'
+    );
+    expect(SKJEMA.svarerPaa(kravbrev, 'forhold')).toBe(
+      'Svarer på gjeldende påberopelse i brev 2 fra totalentreprenøren, 2. oktober 2026'
     );
     expect(SKJEMA.kravSendt(kravbrev.registrert, kravbrev)).toBe(
       'Kravet om vederlagsjustering ble sendt 2. oktober 2026 (brev 2).'
