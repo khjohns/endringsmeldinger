@@ -83,6 +83,27 @@ export function kalenderdager(fra: string, til: string): number {
   return Math.round((dag(til) - dag(fra)) / 86_400_000);
 }
 
+const MAANED = new Intl.DateTimeFormat('nb-NO', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'Europe/Oslo',
+});
+
+/** «Oktober 2026», måneden som skiller brevene i brevtråden (system.md, «Brevtråden, versjon 2»). */
+export const maaned = (d: string) => {
+  const tekst = MAANED.format(new Date(/^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d}T12:00:00Z` : d));
+  return tekst.charAt(0).toLocaleUpperCase('nb-NO') + tekst.slice(1);
+};
+
+/**
+ * Dagene som er igjen fram til fristen, etter datoen: «, om 4 dager», «, om 1 dag» og «, i dag»,
+ * og ingenting etter fristen (språkfila, «Navigasjonen i brevtråden»). Ingen vurdering av fristen.
+ */
+export function dagerIgjen(frist: string, iDag: string = dagensDato()): string {
+  const n = kalenderdager(iDag, frist);
+  return n < 0 ? '' : n === 0 ? ', i dag' : `, om ${n} ${n === 1 ? 'dag' : 'dager'}`;
+}
+
 /** Initialene i navnet: første bokstav i første og siste ord, «PO» for «Per Olsen». */
 export function initialer(navn: string): string {
   const ord = navn.trim().split(/\s+/).filter(Boolean);

@@ -135,6 +135,8 @@ export function kontrast(a: Rgba, b: Rgba): number {
 const BLEKK = ['--ink', '--ink-2', '--ink-3', '--ink-4'];
 const FLATER = ['--canvas', '--surface', '--surface-warm', '--surface-inset', '--surface-selected'];
 const STATUS = ['--danger', '--success'];
+/** Grønt for sammenfall og den aktive tonen for det som gjelder, bare i brevtråden i Varden. */
+const BREVFLATER = ['--flate-enige', '--flate-gjeldende'];
 
 /** Parene under kravet, som «modus: forgrunn på bakgrunn (forholdstall)». */
 export function brudd(verdier: Record<Modus, Record<string, string>>): string[] {
@@ -154,6 +156,11 @@ export function brudd(verdier: Record<Modus, Record<string, string>>): string[] 
   for (const modus of ['varden', 'varden-mørk'] as const) {
     for (const fg of BLEKK) prov(modus, fg, '--overlay-1', 4.5);
     prov(modus, '--control-focus', '--overlay-1', 3);
+    // Flatene i brevtråden (#2560, system.md «Farge som betyr noe»): teksten og fokus står på dem.
+    for (const bg of BREVFLATER) {
+      for (const fg of BLEKK) prov(modus, fg, bg, 4.5);
+      prov(modus, '--control-focus', bg, 3);
+    }
     prov(modus, '--draft', '--draft-bg', 4.5);
     prov(modus, '--danger', '--danger-bg', 4.5);
     prov(modus, '--on-brand', '--brand', 4.5);
@@ -278,6 +285,19 @@ describe('Varden-tokenene i theme.css mot prototypene (#1465)', () => {
       expect(avvik).toEqual([]);
     });
 
+  it('flatene i brevtråden settes i Varden selv i lys og mørk modus, og skiller seg fra hverandre og fra den hvite raden (#2560)', () => {
+    const css = readFileSync(TEMA, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const lysBlokk = /(?<=^|\})\s*\.tema-varden\s*\{([^}]*)\}/.exec(css)![1];
+    const mørkBlokk = /:root\.dark\s+\.tema-varden\s*\{([^}]*)\}/.exec(css)![1];
+    for (const blokk of [lysBlokk, mørkBlokk])
+      for (const t of BREVFLATER) expect(blokk).toMatch(new RegExp(`${t}\\s*:`));
+    const verdier = tokenverdier(css);
+    for (const modus of ['varden', 'varden-mørk'] as const) {
+      const flater = [...BREVFLATER, '--surface'].map((t) => verdier[modus][t]!.toLowerCase());
+      expect(new Set(flater).size, modus).toBe(3);
+    }
+  });
+
   it('feilfargene og streken settes i Varden selv, i lys og mørk modus, og arves ikke fra :root', () => {
     const css = readFileSync(TEMA, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const lysBlokk = /(?<=^|\})\s*\.tema-varden\s*\{([^}]*)\}/.exec(css)![1];
@@ -341,7 +361,8 @@ describe('kontrollene i vaktene', () => {
         '.tema-varden {\n  --draft: #999999; --draft-bg: #ffffff; --control-border-color: #eeeeee;',
         '  --sidebar-bg: #000000; --sidebar-active: #000000; --sidebar-text: #ffffff;',
         '  --sidebar-muted: #444444; --sidebar-focus: #ffffff;',
-        '  --brand: #000000; --on-brand: #ffffff;\n}',
+        '  --brand: #000000; --on-brand: #ffffff;',
+        '  --flate-enige: #ffffff; --flate-gjeldende: #ffffff;\n}',
         ':root.dark .tema-varden {\n  --on-brand: #111111;\n}',
       ].join('\n')
     );

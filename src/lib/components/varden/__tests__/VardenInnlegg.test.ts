@@ -119,7 +119,7 @@ describe('innlegget fra totalentreprenøren (BF-03 steg 1–5)', () => {
     await fireEvent.click(screen.getByRole('button', { name: /Tilbake til saken/ }));
     const rader = screen
       .getByRole('list', { name: 'Brevene, nyeste først' })
-      .querySelectorAll(':scope > li');
+      .querySelectorAll(':scope > li.brevrad');
     const oeverst = within(rader[0] as HTMLElement);
     expect(oeverst.getByText('Innlegg')).toBeVisible();
     expect(oeverst.getByRole('heading', { name: /^Varselet kom i tide/ })).toBeVisible();

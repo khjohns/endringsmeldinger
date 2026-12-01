@@ -80,7 +80,11 @@ async function utledning(steg: Handling[]) {
   return k.utledning();
 }
 
-async function vis(steg: Handling[], ekstra: Record<string, unknown> = {}) {
+/** `ekstra` kan lese utledningen, som når brevet som vises (`vist`), er et brev i saken. */
+async function vis(
+  steg: Handling[],
+  ekstra: Record<string, unknown> | ((u: Utledning) => Record<string, unknown>) = {}
+) {
   const u = await utledning(steg);
   const lest: string[] = [];
   const valgt: string[] = [];
@@ -89,7 +93,7 @@ async function vis(steg: Handling[], ekstra: Record<string, unknown> = {}) {
     betegnelser: betegnelserI(u),
     onles: (id: string) => lest.push(id),
     onspor: (s: string) => valgt.push(s),
-    ...ekstra,
+    ...(typeof ekstra === 'function' ? ekstra(u) : ekstra),
   });
   return { u, lest, valgt };
 }
@@ -139,9 +143,12 @@ describe('Siden for forholdet', () => {
     expect(brev[0].textContent).toContain('Svar ikke registrert.');
     const rad = brev[1];
     expect(rad.querySelector('.part')?.textContent).toBe('TE');
-    expect(rad.querySelector('.dato')?.textContent?.trim()).toMatch(
-      /^\d+\. \p{L}+\.? 2026 · brev 1$/u
+    // Datolinja: brevnummeret, datoen uten årstall og at kravet gjelder (system.md, «Brevtråden,
+    // versjon 2»; resultat 1 i #2560).
+    expect(rad.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ').trim()).toMatch(
+      /^brev 1 \d+\. \p{L}+\.? \d{4} · gjeldende krav, venter på svar$/u
     );
+    expect(rad).toHaveClass('gjeldende');
     expect(within(rad).getByRole('heading', { level: 4 }).textContent?.trim()).toBe(
       'Påberopelse av irregulær endring fra totalentreprenøren'
     );
@@ -180,7 +187,7 @@ describe('Siden for forholdet', () => {
   });
 
   it('påberopelsen viser beskrivelsen av pålegget, som står som utdypningen under kravet, og datoen TE oppgir (prototypen grunnlagsoversikt.html, oppdragsgiver 06.11)', async () => {
-    await vis([PAABEROPELSE]);
+    await vis([PAABEROPELSE], (u) => ({ vist: u.spor.forhold.gjeldendeKrav!.dokument }));
     const brev = traad().getAllByRole('listitem')[1];
     expect(brev.querySelector('.sitat')?.textContent).toMatch(
       /Beskrivelse av pålegget\s*«Pålegg om tegl på østfasaden\.»\s*Pålegget mottatt \d+\. \p{L}+ 2026, ifølge totalentreprenøren\./u
@@ -192,7 +199,7 @@ describe('Siden for forholdet', () => {
       ...AVSLAG,
       svar: [{ ...(AVSLAG as unknown as { svar: object[] }).svar[0], varslet_i_tide: false }],
     } as Handling;
-    await vis([PAABEROPELSE, forSent]);
+    await vis([PAABEROPELSE, forSent], (u) => ({ vist: u.spor.forhold.gjeldendeSvar!.dokument }));
     const lagene = screen.getByRole('list', { name: 'Standpunktene i svaret' });
     expect(
       within(lagene)
@@ -239,18 +246,24 @@ describe('Siden for forholdet', () => {
   ])(
     'et «i tide» står i tråden sammen med en senere påberopelse av at varselet kom for sent %s, uten noe om hvem som er bundet (MM-U34 punkt 6, HF-U4)',
     async (_tilfelle, senere) => {
-      await vis([PAABEROPELSE, { handling: 'brev', navn: 'D2', svar: [I_TIDE_SVAR] }, ...senere]);
-      const tekster = traad()
-        .getAllByRole('listitem')
-        .map((li) => li.textContent?.replace(/\s+/g, ' ') ?? '');
-      const forSent = tekster.findIndex((t) =>
-        t.includes('Byggherren gjør gjeldende at varselet etter punkt 32.2 i brev 1 kom for sent.')
+      const steg = [PAABEROPELSE, { handling: 'brev', navn: 'D2', svar: [I_TIDE_SVAR] }, ...senere];
+      // Bare brevet som vises, står med innholdet, så hvert svar åpnes for seg (#2560).
+      const aapnet = async (svar: (u: Utledning) => string) => {
+        cleanup();
+        await vis(steg, (u) => ({ vist: svar(u) }));
+        const rader = traad().getAllByRole('listitem');
+        const plass = rader.findIndex((li) => li.getAttribute('aria-current') === 'true');
+        return { plass, tekst: rader[plass]?.textContent?.replace(/\s+/g, ' ') ?? '' };
+      };
+      const forSent = await aapnet((u) => u.spor.forhold.svar.at(-1)!.dokument);
+      expect(forSent.tekst).toContain(
+        'Byggherren gjør gjeldende at varselet etter punkt 32.2 i brev 1 kom for sent.'
       );
-      const iTide = tekster.findIndex((t) =>
-        t.includes('Byggherren godkjenner at varselet etter punkt 32.2 i brev 1 kom i tide.')
+      const iTide = await aapnet((u) => u.spor.forhold.svar[0]!.dokument);
+      expect(iTide.tekst).toContain(
+        'Byggherren godkjenner at varselet etter punkt 32.2 i brev 1 kom i tide.'
       );
-      expect(forSent).toBeGreaterThanOrEqual(0);
-      expect(iTide).toBeGreaterThan(forSent);
+      expect(iTide.plass).toBeGreaterThan(forSent.plass);
       const tittel = screen.getByRole('heading', { level: 2, name: 'Irregulær endring' });
       expect(tittel.nextElementSibling?.textContent).toMatch(
         /^Byggherren sendte siste brev \d+\. \p{L}+ 2026\.$/u
@@ -260,7 +273,7 @@ describe('Siden for forholdet', () => {
   );
 
   it('svaret i ett lag står uten etiketter for lagene, med brevets ord for avslaget ved irregulær endring (OV-U32, GR-U32)', async () => {
-    await vis([PAABEROPELSE, AVSLAG]);
+    await vis([PAABEROPELSE, AVSLAG], (u) => ({ vist: u.spor.forhold.gjeldendeSvar!.dokument }));
     expect(screen.queryByRole('list', { name: 'Standpunktene i svaret' })).toBeNull();
     expect(
       screen.getByText('Byggherren avslår kravet på endringsordre (punkt 32.3 første ledd b).')

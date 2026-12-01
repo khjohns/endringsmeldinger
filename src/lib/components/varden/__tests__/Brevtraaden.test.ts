@@ -1,0 +1,260 @@
+/**
+ * Brevtråden, versjon 2 (#2560): datolinja med relasjonene, flatene, vedleggene i en lukket rad og
+ * akseptfristen med dagene som er igjen. Forventningene er de forventede resultatene i #2560, med
+ * ordene i språkfila («Datolinja i brevtråden» og «Navigasjonen i brevtråden») og regelen for et
+ * brev som gjelder flere spor i system.md (MM-U10, oppdragsgiver 30.11).
+ */
+
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen, within } from '@testing-library/svelte';
+import { minnebane } from '#kjerne/tester/bane.ts';
+import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
+import type { Handling } from '#kjerne/tester/klient.ts';
+import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Spor } from '#kjerne/typer.ts';
+import { brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
+import Brevtraad from '#lib/components/varden/Brevtraad.svelte';
+import { brevene, flaten, type Brevet } from '#lib/components/varden/lesing.ts';
+import { TRAADEN, brevref, dagerIgjen } from '#lib/components/varden/tekster/index.ts';
+
+afterEach(cleanup);
+
+async function utledning(steg: Handling[]): Promise<Utledning> {
+  const forloep: Forloep = { id: 'brevtraaden', rader: [], start: null, steg, kontroller: [] };
+  return (await kjoer(forloep, minnebane({ sakstittel: 'Fasaden' }))).utledning();
+}
+
+const PAABEROPELSE: Handling = {
+  handling: 'krav',
+  spor: 'forhold',
+  underkategori: 'irregulaer_endring',
+  navn: 'K-g1',
+};
+const FRISTKRAVET: Handling = {
+  handling: 'krav',
+  spor: 'frist',
+  frister: [{ frist_id: 1, dager: 10 }],
+  navn: 'K-f1',
+};
+const forholdet = (resultat: string) => ({
+  spor: 'forhold',
+  navn: 'S-g1',
+  resultat,
+  varslet_i_tide: true,
+});
+const fristen = (vurdering: Record<string, unknown> = {}) => ({
+  spor: 'frist',
+  navn: 'S-f1',
+  varsel_i_tide: true,
+  spesifisering_i_tide: true,
+  hindring: true,
+  ...vurdering,
+});
+const brevet = (...svar: Record<string, unknown>[]): Handling => ({
+  handling: 'brev',
+  navn: 'D3',
+  svar,
+});
+
+/** Datolinja for brevet etter datoen, som tekst. */
+function datolinja(u: Utledning, dokument: string, spor: Spor): string[] {
+  const alle = new Map(brevene(u).map((b) => [b.id, b]));
+  return TRAADEN.datolinja(brevtraaden(u).get(dokument) ?? [], spor, (id) => alle.get(id)).map(
+    (ledd) => ledd.map((l) => ('brev' in l ? brevref(l.brev) : l.tekst)).join('')
+  );
+}
+
+const nummer = (u: Utledning, dokument: string) =>
+  brevene(u).find((b) => b.id === dokument)!.nummer;
+
+describe('datolinja og flaten (#2560)', () => {
+  it('resultat 1: det eldre kravet er oppdatert og hvitt, og det nye kravet og svaret har den aktive tonen', async () => {
+    const u = await utledning([
+      PAABEROPELSE,
+      FRISTKRAVET,
+      { ...FRISTKRAVET, frister: [{ frist_id: 1, dager: 12 }], navn: 'K-f2' },
+      brevet(fristen({ dager: 3 })),
+    ]);
+    const [k1, k2] = u.spor.frist.krav.map((k) => k.dokument) as [string, string];
+    const s = u.spor.frist.gjeldendeSvar!.dokument;
+    const deler = brevtraaden(u);
+    expect(datolinja(u, k1, 'frist')).toEqual([`oppdatert i brev ${nummer(u, k2)}`]);
+    expect(flaten(deler.get(k1)!, 'frist')).toBeNull();
+    expect(datolinja(u, k2, 'frist')).toEqual([`gjeldende krav, besvart i brev ${nummer(u, s)}`]);
+    expect(flaten(deler.get(k2)!, 'frist')).toBe('gjeldende');
+    expect(datolinja(u, s, 'frist')).toEqual([`gjeldende svar på brev ${nummer(u, k2)}`]);
+    expect(flaten(deler.get(s)!, 'frist')).toBe('gjeldende');
+  });
+
+  it('resultat 2: et svar som godkjenner hele kravet, gir grønt på begge radene, og datolinja sier hva svaret gjør', async () => {
+    const u = await utledning([
+      PAABEROPELSE,
+      FRISTKRAVET,
+      brevet(forholdet('godkjent'), fristen()),
+    ]);
+    const k = u.spor.frist.gjeldendeKrav!.dokument;
+    const s = u.spor.frist.gjeldendeSvar!.dokument;
+    expect(datolinja(u, k, 'frist')).toEqual([`godkjent i brev ${nummer(u, s)}`]);
+    expect(datolinja(u, s, 'frist')).toEqual([`godkjenner kravet i brev ${nummer(u, k)}`]);
+    expect(flaten(brevtraaden(u).get(k)!, 'frist')).toBe('enige');
+    expect(flaten(brevtraaden(u).get(s)!, 'frist')).toBe('enige');
+    // Forholdet har ordene for forholdet (språkfila, «Datolinja i brevtråden»), og delene står
+    // uten navnet på sporet (oppdragsgiver 30.11 i #2560).
+    const p = u.spor.forhold.gjeldendeKrav!.dokument;
+    expect(datolinja(u, p, 'vederlag')).toEqual([]);
+    expect(datolinja(u, s, 'forhold')).toEqual([
+      `enig i påberopelsen i brev ${nummer(u, p)}`,
+      `godkjenner kravet i brev ${nummer(u, k)}`,
+    ]);
+  });
+
+  it('resultat 2: er enigheten betinget, har paret den aktive tonen, ikke grønt', async () => {
+    const u = await utledning([
+      PAABEROPELSE,
+      FRISTKRAVET,
+      brevet(forholdet('avslaatt'), fristen()),
+    ]);
+    const k = u.spor.frist.gjeldendeKrav!.dokument;
+    const s = u.spor.frist.gjeldendeSvar!.dokument;
+    expect(flaten(brevtraaden(u).get(k)!, 'frist')).toBe('gjeldende');
+    expect(flaten(brevtraaden(u).get(s)!, 'frist')).toBe('gjeldende');
+    expect(datolinja(u, s, 'frist')).toEqual([
+      `gjeldende svar, godkjenner kravet i brev ${nummer(u, k)}`,
+    ]);
+  });
+
+  it('resultat 3: et varsel uten krav har den aktive tonen og «gjeldende varsel»', async () => {
+    const u = await utledning([PAABEROPELSE, { handling: 'varsel', spor: 'frist', navn: 'V-f1' }]);
+    const v = u.spor.frist.varsler['33.4']!.dokument;
+    expect(datolinja(u, v, 'frist')).toEqual(['gjeldende varsel']);
+    expect(flaten(brevtraaden(u).get(v)!, 'frist')).toBe('gjeldende');
+  });
+
+  it('resultat 8: et brev med sammenfall i forholdet og et gjeldende svar på fristen har den aktive tonen i tråden for hele saken og den aktive tonen på siden for fristen', async () => {
+    const u = await utledning([
+      PAABEROPELSE,
+      FRISTKRAVET,
+      brevet(forholdet('godkjent'), fristen({ dager: 3 })),
+    ]);
+    const s = u.spor.frist.gjeldendeSvar!.dokument;
+    const deler = brevtraaden(u).get(s)!;
+    // Tråden på siden for forholdet er tråden for hele saken (oppdragsgiver 30.11).
+    expect(flaten(deler, 'forhold')).toBe('gjeldende');
+    expect(flaten(deler, 'frist')).toBe('gjeldende');
+    expect(flaten(deler, 'vederlag')).toBeNull();
+    expect(datolinja(u, s, 'forhold')).toEqual([
+      `enig i påberopelsen i brev ${nummer(u, u.spor.forhold.gjeldendeKrav!.dokument)}`,
+      `gjeldende svar på brev ${nummer(u, u.spor.frist.gjeldendeKrav!.dokument)}`,
+    ]);
+    // På siden for fristen står bare fristens del.
+    expect(datolinja(u, s, 'frist')).toEqual([
+      `gjeldende svar på brev ${nummer(u, u.spor.frist.gjeldendeKrav!.dokument)}`,
+    ]);
+  });
+
+  it('grønt i tråden for hele saken bare når alt i brevet som har en tilstand, faller sammen', () => {
+    const del = (spor: Spor, tilstand: 'enige' | 'gjeldende_svar' | null) => ({
+      spor,
+      art: 'svar' as const,
+      tilstand,
+      svarPaa: null,
+      besvartI: null,
+      oppdatertI: null,
+      sammenfall: false,
+    });
+    expect(flaten([del('forhold', 'enige'), del('frist', 'enige')], 'forhold')).toBe('enige');
+    expect(flaten([del('forhold', 'enige'), del('frist', null)], 'forhold')).toBe('enige');
+    expect(flaten([del('forhold', 'enige'), del('frist', 'gjeldende_svar')], 'forhold')).toBe(
+      'gjeldende'
+    );
+    expect(flaten([del('forhold', null), del('frist', null)], 'forhold')).toBeNull();
+  });
+});
+
+describe('raden i tråden (#2560)', () => {
+  async function traaden(vist: (u: Utledning, alle: Brevet[]) => string | null) {
+    const u = await utledning([PAABEROPELSE, FRISTKRAVET]);
+    const alle = brevene(u);
+    const krav = alle.find((b) => b.id === u.spor.frist.gjeldendeKrav!.dokument)!;
+    const brev = alle.map((b) =>
+      b === krav ? { ...b, vedlegg: ['a.pdf', 'b.pdf', 'c.pdf', 'd.pdf'] } : b
+    );
+    render(Brevtraad, {
+      brev,
+      spor: 'frist' as Spor,
+      deler: brevtraaden(u),
+      dokumentasjon: [],
+      venterPaaSvar: false,
+      onles: () => {},
+      vist: vist(u, alle),
+    });
+    return within(screen.getByRole('list', { name: 'Brevene, nyeste først' }));
+  }
+
+  it('resultat 6: en lukket rad viser høyst to vedlegg og «+ N vedlegg» for resten, og det åpne brevet viser alle', async () => {
+    const lukket = await traaden(() => null);
+    const filer = lukket.getByRole('list', { name: /^Vedlegg til brev/ });
+    expect(
+      within(filer)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent?.trim())
+    ).toEqual(['a.pdf', 'b.pdf', '+ 2 vedlegg']);
+    cleanup();
+    const aapen = await traaden((u) => u.spor.frist.gjeldendeKrav!.dokument);
+    const alle = aapen.getByRole('list', { name: /^Vedlegg til brev/ });
+    expect(within(alle).getAllByRole('listitem')).toHaveLength(4);
+  });
+
+  it('resultat 5: flaten har teksten i datolinja, og datolinja begynner med brevnummeret og datoen, med årstallet bare for skjermleseren', async () => {
+    const rader = (await traaden(() => null)).getAllByRole('listitem');
+    const rad = rader.find((li) => li.classList.contains('gjeldende'))!;
+    expect(rad.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ').trim()).toMatch(
+      /^brev 2 \d+\. \p{L}+\.? \d{4} · gjeldende krav, venter på svar$/u
+    );
+    expect(rad.querySelector('.gjelder')?.textContent).toBe('gjeldende krav');
+  });
+
+  it('brevet som vises, står uten lenke i datolinja, fordi «Les brevet» lukker det i raden under 1181 px (funn fra /code-review i #2563)', async () => {
+    const u = await utledning([PAABEROPELSE, FRISTKRAVET, brevet(fristen({ dager: 3 }))]);
+    const svaret = u.spor.frist.gjeldendeSvar!.dokument;
+    const vis = (vist: string | null) =>
+      render(Brevtraad, {
+        brev: brevene(u),
+        spor: 'frist' as Spor,
+        deler: brevtraaden(u),
+        dokumentasjon: [],
+        venterPaaSvar: false,
+        onles: () => {},
+        vist,
+        smal: true,
+      });
+    // Kravet er «besvart i» svaret, så lenken i datolinja til kravet går til svaret.
+    const tilSvaret = () =>
+      [...document.querySelectorAll('.dato .brevlenke')].filter(
+        (b) => b.textContent === `brev ${nummer(u, svaret)}`
+      );
+    vis(null);
+    expect(tilSvaret()).toHaveLength(1);
+    cleanup();
+    vis(svaret);
+    expect(tilSvaret()).toHaveLength(0);
+  });
+
+  it('måneden skiller brevene som en egen rad uten for skjermleseren', async () => {
+    await traaden(() => null);
+    const maaned = document.querySelector('.maaned')!;
+    expect(maaned.textContent).toMatch(/^\p{Lu}\p{L}+ \d{4}$/u);
+    expect(maaned).toHaveAttribute('aria-hidden', 'true');
+  });
+});
+
+describe('akseptfristen (#2560)', () => {
+  it('resultat 7: dagene som er igjen fram til fristen, og bare datoen etter den (språkfila, «Navigasjonen i brevtråden»)', () => {
+    expect(TRAADEN.akseptfrist('2026-11-03', '2026-10-30')).toBe(
+      'Akseptfrist 3. november 2026, om 4 dager'
+    );
+    expect(dagerIgjen('2026-11-03', '2026-11-02')).toBe(', om 1 dag');
+    expect(dagerIgjen('2026-11-03', '2026-11-03')).toBe(', i dag');
+    expect(TRAADEN.akseptfrist('2026-11-03', '2026-11-04')).toBe('Akseptfrist 3. november 2026');
+  });
+});

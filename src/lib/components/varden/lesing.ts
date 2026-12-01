@@ -53,7 +53,7 @@ import type {
 import { SPOR } from '#kjerne/typer.ts';
 import type { Korrespondansekategori } from './tekster/typer';
 import type { Utledning, Utsagn } from '#kjerne/utledning/utled.ts';
-import type { Betegnelse } from '#kjerne/utledning/visning.ts';
+import type { Betegnelse, BrevetISporet } from '#kjerne/utledning/visning.ts';
 import {
   datoenDetBleSendt,
   detSomRettes,
@@ -256,6 +256,23 @@ export function sendtBrevhode(brev: Brevet, journal: Journalrad[]): Brevhode | n
  */
 export const brevITraaden = (brev: Brevet[], spor: Spor): Brevet[] =>
   spor === 'forhold' ? brev : brev.filter((b) => b.spor.includes(spor));
+
+/** Flaten for raden i brevtråden: grønt for sammenfall, den aktive tonen og hvit (`null`). */
+export type Flate = 'enige' | 'gjeldende' | null;
+
+/**
+ * Flaten for brevets rad (system.md, «Brevtråden, versjon 2»). På siden for vederlaget og fristen
+ * får raden flaten for sporets del av brevet. Tråden på siden for forholdet er tråden for hele saken
+ * (oppdragsgiver 30.11): den aktive tonen hvis noe i brevet gjelder, grønt bare hvis alt i brevet
+ * som har en tilstand, faller sammen med en virksom enighet, og ellers hvit (MM-U10). Tilstanden
+ * per spor er kjernens (`brevtraaden`).
+ */
+export function flaten(deler: readonly BrevetISporet[], spor: Spor): Flate {
+  const aktuelle = spor === 'forhold' ? deler : deler.filter((d) => d.spor === spor);
+  const tilstander = aktuelle.flatMap((d) => d.tilstand ?? []);
+  if (!tilstander.length) return null;
+  return tilstander.every((t) => t === 'enige') ? 'enige' : 'gjeldende';
+}
 
 /**
  * Hvert krav i sporet som et senere krav i et annet brev følger opp, med brevet som følger opp

@@ -34,7 +34,8 @@
   } from '#lib/kjernesak/vederlagskrav.ts';
   import { sakensKode } from '#kjerne/frosset/tekst.ts';
   import Brevkvittering from './Brevkvittering.svelte';
-  import Brevkontroll, { type TilBrevkontrollen } from './Brevkontroll.svelte';
+  import Brevkontroll, { type Brevrelasjon, type TilBrevkontrollen } from './Brevkontroll.svelte';
+  import Brevpanel from './Brevpanel.svelte';
   import Knapp from './Knapp.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
   import Melding from './Melding.svelte';
@@ -137,6 +138,7 @@
     SPORNAVN,
     TRAADEN,
     VARSELSVARET,
+    brevref,
   } from './tekster';
   import { SAKSDELEN } from './tekster/felles';
 
@@ -188,7 +190,7 @@
     tilbakeTil: string;
     svarerPaa: Brevref | null;
     henvisning?: string;
-    relasjoner?: { hva: string; brev: string }[];
+    relasjoner?: Brevrelasjon[];
     /** Kvitteringen etter sendingen, ellers den generelle. */
     kvittering?: string;
     tilbake: Arbeid;
@@ -558,6 +560,16 @@
     });
   }
 
+  /**
+   * «Forrige brev» i brevkontrollen, med brevnummeret som lenke til brevet (system.md, «Det samme
+   * utenfor tråden»). Et brev uten tekst kan ikke vises, og står uten lenke.
+   */
+  const forrigeBrev = (tekst: string, b: Brevet): Brevrelasjon => ({
+    hva: NYVERSJON.forrigeBrev,
+    brev: tekst,
+    ...(b.avsnitt ? { lenke: { tekst: brevref(b), brev: b } } : {}),
+  });
+
   /** Brevkontrollen for TEs krav i sporet, med forrige krav og svaret på det som relasjoner. */
   /** `varsel`: brevet har bare varsler og er ikke en ny versjon av kravet (BF-37). */
   function tilKravkontroll(
@@ -580,7 +592,7 @@
       tilbakeTil: KRAVSKJEMA.tilbakeTil,
       svarerPaa: null,
       relasjoner: [
-        ...(kravet ? [{ hva: NYVERSJON.forrigeBrev, brev: KRAVSKJEMA.forrigeKravet(kravet) }] : []),
+        ...(kravet ? [forrigeBrev(KRAVSKJEMA.forrigeKravet(kravet), kravet)] : []),
         ...(svaret ? [{ hva: BREVKONTROLL.viserTil, brev: NYVERSJON.viserTilBrev(svaret) }] : []),
       ],
       kvittering: KRAVSKJEMA.kvittering,
@@ -1268,9 +1280,7 @@
         svarerPaa: svaret ?? null,
         henvisning: BREVKONTROLL.viserTil,
         relasjoner: [
-          ...(kravet
-            ? [{ hva: NYVERSJON.forrigeBrev, brev: NYVERSJON.forrigeBrevet(kravet) }]
-            : []),
+          ...(kravet ? [forrigeBrev(NYVERSJON.forrigeBrevet(kravet), kravet)] : []),
           ...(svaret ? [{ hva: BREVKONTROLL.viserTil, brev: NYVERSJON.viserTilBrev(svaret) }] : []),
         ],
         kvittering: NYVERSJON.kvittering,
@@ -1279,6 +1289,10 @@
       });
     }}
   />
+{/snippet}
+
+{#snippet sendtBrev(b: Brevet)}
+  <Brevpanel brev={b} journal={kjernesak.journal} iRaden />
 {/snippet}
 
 {#snippet korrespondanse(u: Utledning)}
@@ -1726,6 +1740,7 @@
         <Brevkontroll
           {...k}
           {kjernesak}
+          lesBrevet={sendtBrev}
           visTilbake={false}
           ontilbake={() => tilbakeTil(k.tilbake)}
           onsendt={() => sendt(k, s)}

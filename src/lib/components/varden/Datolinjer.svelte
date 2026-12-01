@@ -6,7 +6,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { Brevet, OppgittDato } from './lesing';
-  import { TRAADEN, dato, kalenderdager } from './tekster';
+  import { TRAADEN, kalenderdager } from './tekster';
 
   let {
     b,
@@ -14,6 +14,7 @@
     varselbrev,
     akseptfrist,
     etterKlar,
+    aapen = true,
   }: {
     b: Brevet;
     /** Datoen TE oppgir for når TE ble klar over forholdet (`klarOverForholdet`). */
@@ -24,17 +25,19 @@
     akseptfrist: { brev: string; dato: string } | null;
     /** Linjene under datoen for forholdet og over akseptfristen, som datoen etter § 34.1.3. */
     etterKlar?: Snippet;
+    /** Brevet er åpent i tråden. En lukket rad viser bare akseptfristen og handlingene. */
+    aapen?: boolean;
   } = $props();
 </script>
 
-{#if klar && varselbrev === b.id}
+{#if aapen && klar && varselbrev === b.id}
   <p class="datolinje">
     {TRAADEN.klarOver(klar.dato, klar.brev, kalenderdager(klar.dato, b.sendt ?? b.registrert))}
   </p>
 {/if}
 {@render etterKlar?.()}
 {#if akseptfrist?.brev === b.id}
-  <p class="akseptfrist">{TRAADEN.akseptfrist} <b>{dato(akseptfrist.dato)}</b>.</p>
+  <p class="akseptfrist">{TRAADEN.akseptfrist(akseptfrist.dato)}</p>
 {/if}
 
 <style>
@@ -43,12 +46,9 @@
     color: var(--ink-2);
   }
   .akseptfrist {
-    padding-top: var(--spacing-2);
+    padding-top: var(--spacing-1);
     font-size: 14px;
-    color: var(--ink-2);
-  }
-  .akseptfrist b {
-    font-weight: 600;
+    font-weight: 500;
     color: var(--ink);
   }
 </style>

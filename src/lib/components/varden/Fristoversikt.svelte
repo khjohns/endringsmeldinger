@@ -25,7 +25,7 @@
   } from './lesing';
   import { FRISTEN, dagensDato, kalenderdager } from './tekster';
   import { kravdagene, kravetOgSvaretIFristen } from './fristoversikt';
-  import { akseptfristen } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { akseptfristen, brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
 
   let {
     u,
@@ -73,7 +73,7 @@
 
 <!-- Datoen under brevet med varselet, veiledningen under forespørselen og akseptfristen over
      handlingene ved byggherrens svar (U-8, U-9, U-11, HF-U23 punkt 4). -->
-{#snippet nederst(b: Brevet)}
+{#snippet nederst(b: Brevet, aapen: boolean)}
   {#if foresporsel?.id === b.id}
     <Melding art="info" levende={false}>
       <!-- #2485: regnet fra datoen brevet ble sendt; datoen det ble lagt til står i raden. -->
@@ -83,7 +83,7 @@
       )}
     </Melding>
   {/if}
-  <Datolinjer {b} {klar} varselbrev={varsel?.dokument ?? null} {akseptfrist} />
+  <Datolinjer {b} {klar} varselbrev={varsel?.dokument ?? null} {akseptfrist} {aapen} />
 {/snippet}
 
 <Sporside tittel={FRISTEN.tittel} hjemmel={FRISTEN.hjemmel} siste={traad.at(-1)} {merknad}>
@@ -91,6 +91,7 @@
     brev={traad}
     {traadlenkene}
     spor="frist"
+    deler={brevtraaden(u)}
     fulgtOpp={oppfoelgingene(u, alle)}
     {eldreKrav}
     dokumentasjon={u.ikkeVurderteBrev}

@@ -388,6 +388,62 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.setViewportSize({ width: 1440, height: 900 });
     },
   },
+  'brevtraaden-v2': {
+    tittel: 'Tegl på østfasaden',
+    formaal:
+      '#2560: flatene og relasjonene i brevtråden: et eldre og et gjeldende fristkrav med svar, et brev med sammenfall i forholdet og et gjeldende svar på fristen, og sammenfall i vederlaget.',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren har pålagt tegl i stedet for puss på østfasaden.',
+      },
+      { handling: 'krav', spor: 'frist', frister: [{ frist_id: 1, dager: 10 }], navn: 'K-f1' },
+      { handling: 'krav', spor: 'frist', frister: [{ frist_id: 1, dager: 12 }], navn: 'K-f2' },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        kravposter: [{ oppgjoersform: 'tilbud', belop: 150000 }],
+      },
+      {
+        handling: 'brev',
+        navn: 'D5',
+        svar: [
+          { spor: 'forhold', navn: 'S-g1', resultat: 'godkjent', varslet_i_tide: true },
+          {
+            spor: 'frist',
+            navn: 'S-f1',
+            varsel_i_tide: true,
+            spesifisering_i_tide: true,
+            hindring: true,
+            dager: 8,
+          },
+        ],
+      },
+      {
+        handling: 'brev',
+        navn: 'D6',
+        svar: [
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            kravposter: [{ post: 'P1', vurdering: 'godkjent', godkjent_belop: 150000 }],
+          },
+        ],
+      },
+    ],
+    // Sidene for fristen og vederlaget, der raden får flaten for sporets del av brevet (MM-U10).
+    async iNettleseren({ te, saksrute, ut }) {
+      for (const spor of ['frist', 'vederlag']) {
+        await te.goto(`${saksrute}?spor=${spor}`);
+        await te.getByRole('list', { name: 'Brevene, nyeste først' }).waitFor({ timeout: 30_000 });
+        await te.screenshot({ path: `${ut}/traaden-${spor}.png`, fullPage: true });
+      }
+    },
+  },
   'eldre-krav': {
     tittel: 'Riving og montering i akse B',
     formaal:

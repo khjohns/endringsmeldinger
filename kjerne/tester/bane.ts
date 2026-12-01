@@ -4,7 +4,7 @@
  * trenger serverens lager og SQL Server.
  */
 
-import type { Journalrad, Part, Sakskode } from '../typer.ts';
+import type { Brevhode, Journalrad, Part, Sakskode } from '../typer.ts';
 import type { Kommando } from '../kommandoer/kommando.ts';
 import { tilfeldigeIder, type NyId } from './testmiljoe.ts';
 
@@ -13,6 +13,11 @@ export interface Bane {
   aktor(part: Part): string;
   /** Koden serveren har gitt saken. Uten den skriver kjøreren som i sak KOE-17. */
   sakskode?: Sakskode;
+  /**
+   * Brevhodet serveren lager brevet med for hver part (LV-U88), som skjemaet får med saken. Uten
+   * det lager kjøreren brevet uten brevhode, og en server med prosjektnavn avviser det (MM-U58).
+   */
+  brevhode?: Partial<Record<Part, Brevhode | null>>;
   journal(): Promise<Journalrad[]>;
   /** Legg hendelsene til etter `forventet`; versjonskonflikt ellers (`expected_version`). */
   skriv(hendelser: Journalrad[], forventet: number): Promise<void>;

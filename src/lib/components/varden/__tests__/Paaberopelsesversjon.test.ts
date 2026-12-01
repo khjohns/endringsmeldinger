@@ -86,7 +86,7 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     // Svaret kan ikke godtas her når den nye påberopelsen er sendt (MM-U34 punkt 2).
     expect(
       skjema.getByText(
-        /^Oppdaterer påberopelsen i brev 1\. Byggherren svarte i brev 2\. Når du sender brevet, kan du ikke godta det svaret her\.$/
+        /^Oppdaterer påberopelsen i brev 1\. Gjeldende svar på påberopelsen er brev 2\. Når du sender brevet, kan du ikke godta det svaret her\.$/
       )
     ).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/Oppdaterer kravet|tilbud/);
@@ -148,6 +148,13 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     expect(kontrollen.getByText('Viser til').nextElementSibling?.textContent).toBe(
       'Byggherrens svar i brev 2'
     );
+    // Brevnummeret i «Forrige brev» viser brevet der utkastet står, med «Tilbake til utkastet»
+    // (system.md, «Det samme utenfor tråden»).
+    await fireEvent.click(kontrollen.getByRole('button', { name: 'brev 1' }));
+    expect(screen.getByRole('region', { name: 'Brev 1 slik det ble sendt' })).toBeTruthy();
+    expect(screen.queryByText('Vi fastholder at pålegget er en endring.')).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: 'Tilbake til utkastet' }));
+    expect(screen.getByText('Vi fastholder at pålegget er en endring.')).toBeTruthy();
     expect(kontrollen.queryByRole('heading', { name: 'Når du sender' })).toBeNull();
     expect(kontrollen.queryByText(/Pålegget mottatt/)).toBeNull();
     expect(kontrollen.queryByRole('button', { name: /Korriger datoen/ })).toBeNull();

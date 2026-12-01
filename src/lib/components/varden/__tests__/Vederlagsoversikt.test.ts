@@ -50,7 +50,8 @@ async function utledning(steg: Handling[]) {
   return (await kjoer(forloep, minnebane({ sakstittel: 'Pelingen' }), { valg })).utledning();
 }
 
-async function vis(steg: Handling[]) {
+/** Siden for vederlaget, med brevet `vist` åpent: bare brevet som vises, står med innholdet (#2560). */
+async function vis(steg: Handling[], vist?: (u: Utledning) => string) {
   const u = await utledning(steg);
   const forholdet: string[] = [];
   render(Vederlagsoversikt, {
@@ -58,6 +59,7 @@ async function vis(steg: Handling[]) {
     betegnelser: { forhold: null, vederlag: null, frist: null },
     onles: () => {},
     onspor: (s) => forholdet.push(s),
+    vist: vist?.(u) ?? null,
   });
   return { u, forholdet };
 }
@@ -214,24 +216,27 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
   });
 
   it('beløpet i hvert krav står ved brevet, og det eldre kravet er fulgt opp (U-5, U-12)', async () => {
-    await vis(BF44.steg);
-    const rader = within(screen.getByRole('list', { name: 'Brevene, nyeste først' })).getAllByRole(
-      'listitem'
-    );
-    const krav = rader.filter((r) => r.textContent?.includes('Krav om vederlagsjustering'));
+    // Beløpet står i brevet som er åpent (#2560), så hvert krav åpnes for seg.
+    const aapnet = async (krav: (u: Utledning) => string) => {
+      cleanup();
+      await vis(BF44.steg, krav);
+      return document.querySelector<HTMLElement>('[aria-current="true"]')!;
+    };
     // Leselinja i prototypen `vederlagsoversikt.html` v3: kravet som også er varselet, sier
     // hjemmelen ved beløpet (U-12). Brev 2 er det første kravet og varsler etter punkt 34.1.2, og
     // brev 3 har den særskilte posten og varsler etter punkt 34.1.3 (OV-U5).
-    expect(krav.map((r) => r.querySelector('.kravtall')?.textContent?.trim())).toEqual([
-      '190 000 kr, med varsel etter punkt 34.1.3.',
-      '125 000 kr, med varsel etter punkt 34.1.2.',
-    ]);
-    expect(krav[1]!.textContent).toContain('oppdatert i brev 3');
-    // Beløpet i det eldre kravet står dempet, som tittelen (U-5).
-    expect(krav.map((r) => r.querySelector('.oeverst')?.classList.contains('eldre-krav'))).toEqual([
-      false,
-      true,
-    ]);
+    const nyest = await aapnet((u) => u.spor.vederlag.krav.at(-1)!.dokument);
+    expect(nyest.querySelector('.kravtall')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      '190 000 kr, med varsel etter punkt 34.1.3.'
+    );
+    expect(nyest.querySelector('.oeverst')?.classList.contains('eldre-krav')).toBe(false);
+    const eldst = await aapnet((u) => u.spor.vederlag.krav[0]!.dokument);
+    expect(eldst.querySelector('.kravtall')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      '125 000 kr, med varsel etter punkt 34.1.2.'
+    );
+    // Datolinja sier at kravet er oppdatert (#2560), og beløpet står dempet, som tittelen (U-5).
+    expect(eldst.querySelector('.dato')?.textContent).toContain('oppdatert i brev 3');
+    expect(eldst.querySelector('.oeverst')?.classList.contains('eldre-krav')).toBe(true);
   });
 
   it('navngir innsigelsen og brevet om varselet i begge lesekortene (#2210, BF-44 U-2)', async () => {
@@ -272,6 +277,7 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
       u,
       betegnelser: { forhold: null, vederlag: null, frist: null },
       onles: () => {},
+      vist: svaret.id,
       levering: new Map([
         [svaret.id, enDagSenere],
         [nyest!.id, null],
@@ -300,7 +306,7 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
   });
 
   it('datoen TE oppgir og avstanden i kalenderdager står under brevet med varselet etter punkt 34.1.2 (U-8, G-6)', async () => {
-    await vis(BF44.steg);
+    await vis(BF44.steg, (u) => brevene(u).find((b) => b.nummer === 2)!.id);
     const linja = screen.getByText(/^Totalentreprenøren ble klar over forholdet/);
     expect(linja.textContent).toBe(
       'Totalentreprenøren ble klar over forholdet 15. september 2026, ifølge brev 1. Varselet i dette brevet kom 16 kalenderdager etter.'
@@ -310,8 +316,9 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
 
   it('akseptfristen står ved byggherrens svar (U-11, HF-U23 punkt 4)', async () => {
     await vis(BF44.steg);
-    const frist = screen.getByText(/^Akseptfrist:/);
-    expect(frist.textContent).toBe('Akseptfrist: 15. oktober 2026.');
+    // Fristen er passert, så bare datoen står (språkfila, «Navigasjonen i brevtråden»).
+    const frist = screen.getByText(/^Akseptfrist /);
+    expect(frist.textContent).toBe('Akseptfrist 15. oktober 2026');
     expect(frist.closest('li')?.textContent).toContain('Svar på krav om vederlagsjustering');
   });
 

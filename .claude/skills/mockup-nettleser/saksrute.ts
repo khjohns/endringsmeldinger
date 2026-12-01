@@ -54,7 +54,7 @@ import { parseArgs } from 'node:util';
 import { iTransaksjon, kopierMigrertTestbase, settInn } from '../../../server/tester/sqlserver_migrert.ts';
 import { opprettKjoeretid, slettAlle, sql } from '../../../server/tester/sqlserver.ts';
 import { opprettelse } from '../../../kjerne/kommandoer/opprettelse.ts';
-import type { Journalrad, Part, Sakskode } from '../../../kjerne/typer.ts';
+import type { Brevhode, Journalrad, Part, Sakskode } from '../../../kjerne/typer.ts';
 import type { Bane } from '../../../kjerne/tester/bane.ts';
 import { finn, kontrollpunkt, somForloep } from '../../../kjerne/tester/brukerforloep.ts';
 import { FRISTTABELLEN, kjoer } from '../../../kjerne/tester/kjoerer.ts';
@@ -652,9 +652,26 @@ try {
    * parten som handler, med `expected_version`. Serveren vurderer den på nytt, stempler
    * aktøren, ID-ene og tidspunktet og skriver radene; kjøreren leser dem tilbake med `GET`.
    */
-  const serverbane = (sak: string, sakskode: Sakskode): Bane => ({
+  /**
+   * Brevhodet serveren lager brevet med for hver part (LV-U88). Skjemaet får det med sakskoden,
+   * også før saken har fått koden tildelt.
+   */
+  async function brevhodeFor(sak: string): Promise<Bane['brevhode']> {
+    const hode = async (side: typeof te) =>
+      (
+        await kjerneKall<{ brevhode: Brevhode | null }>(
+          side,
+          'GET',
+          `/api/kjerne/saker/${sak}/sakskode`
+        )
+      ).kropp.brevhode;
+    return { TE: await hode(te), BH: await hode(bh) };
+  }
+
+  const serverbane = (sak: string, sakskode: Sakskode, brevhode?: Bane['brevhode']): Bane => ({
     sakId: sak,
     sakskode,
+    brevhode,
     aktor: (part) => part.toLowerCase(),
     journal: () => lesJournal(sak),
     skriv: async () => {
@@ -895,7 +912,7 @@ try {
     const til = FORLOEP && values.til ? kontrollpunkt(FORLOEP, values.til).etter : forloep.steg.length;
     // Kontrollene ved hvert kontrollpunkt leses av journalen serveren gir tilbake.
     const ny = OPPRETTES ? nySaksbane(tittel) : null;
-    const bane = ny ? ny.bane : serverbane(sak, await sakskodeFor(sak));
+    const bane = ny ? ny.bane : serverbane(sak, await sakskodeFor(sak), await brevhodeFor(sak));
     const tilbake = TILBAKEDATERT ? await tilbakedatertBane(bane, TILBAKEDATERT.start) : null;
     await kjoer(forloep, tilbake?.bane ?? bane, { til, valg: { klokke: tilbake?.klokke ?? veggklokke } });
     if (ny) {

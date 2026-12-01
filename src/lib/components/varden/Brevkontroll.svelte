@@ -8,6 +8,7 @@
   import type { Kontrollbrev } from './nysak';
   import { brevfeltene, harTekst, type Brev as Kjernebrev } from '#lib/kjernesak/brevtekst.ts';
   import { IKKE_SENDT } from '#lib/kjernesak/kontekst.svelte.ts';
+  import type { Brevet } from './lesing';
 
   /**
    * Det avsenderen godkjenner i brevet, som én tekst: endres en av delene, kontrolleres brevet
@@ -18,6 +19,17 @@
 
   export const detSomKontrolleres = (b: Kontrollbrev): string =>
     JSON.stringify(kontrollerteFelt(b));
+
+  /**
+   * Et brev dette brevet står i forhold til, som «Forrige brev». `lenke` gjør henvisningen i
+   * teksten til en lenke som viser brevet der utkastet står (system.md, «Det samme utenfor
+   * tråden»).
+   */
+  export type Brevrelasjon = {
+    hva: string;
+    brev: string;
+    lenke?: { tekst: string; brev: Brevet };
+  };
 
   /**
    * Det et skjema sender til brevkontrollen: kommandoen, brevet kjernen lager av den og det
@@ -54,7 +66,7 @@
 
 <script lang="ts">
   import { ChevronLeft, Send } from 'lucide-svelte';
-  import { onMount } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
   import type { Part } from '#kjerne/typer.ts';
@@ -78,6 +90,7 @@
     tittel,
     svarerPaa,
     relasjoner = [],
+    lesBrevet,
     henvisning = BREVKONTROLL.svarerPaa,
     virkninger,
     innleggene = null,
@@ -99,7 +112,9 @@
      * Brevene dette brevet står i forhold til, som «Erstatter» og «Viser til» for en ny versjon
      * (oppdragsgiver 06.11, PR 1650). De står i stedet for `svarerPaa`.
      */
-    relasjoner?: { hva: string; brev: string }[];
+    relasjoner?: Brevrelasjon[];
+    /** Et brev slik det ble sendt, for lenken i en relasjon. Uten den står henvisningen som tekst. */
+    lesBrevet?: Snippet<[Brevet]>;
     /**
      * Handlingen kan ikke gjøres om, som trekket av påberopelsen. Virkningen står da i svak rød,
      * bare her i brevkontrollen (oppdragsgiver 06.11, #1615).
@@ -118,6 +133,12 @@
     onavvist?: () => void;
   } = $props();
   const uid = $props.id();
+  /** Brevet en lenke i relasjonene viser der utkastet står, til «Tilbake til utkastet». */
+  let lest = $state<Brevet | null>(null);
+  async function vis(b: Brevet | null) {
+    lest = b;
+    await fokuser(() => document.getElementById(`${uid}-brevet`));
+  }
   let sendtMedMerking = $state<string | null>(null);
   const avvisningsstatus = $derived(kjernesak.sendeavvisning?.status);
   const nummerEndret = $derived(
@@ -207,16 +228,27 @@
       >
     </p>{/if}
   <div class="venstre" id={`${uid}-brevet`} tabindex="-1">
-    <Brev
-      {avsender}
-      {brevhode}
-      {merking}
-      {deresRef}
-      dato={BREVKONTROLL.datoSettes}
-      tittel={tittel ?? ''}
-      {avsnitt}
-      utkast
-    />
+    {#if lest && lesBrevet}
+      <p class="tilbake-til-utkastet">
+        <Knapp variant="lenke" onclick={() => vis(null)}
+          ><ChevronLeft size={16} aria-hidden="true" />{BREVKONTROLL.tilbake(
+            BREVKONTROLL.utkastet
+          )}</Knapp
+        >
+      </p>
+      {@render lesBrevet(lest)}
+    {:else}
+      <Brev
+        {avsender}
+        {brevhode}
+        {merking}
+        {deresRef}
+        dato={BREVKONTROLL.datoSettes}
+        tittel={tittel ?? ''}
+        {avsnitt}
+        utkast
+      />
+    {/if}
   </div>
 
   <section class="panel" aria-labelledby={`${uid}-sending`}>
@@ -226,8 +258,15 @@
       <dt>{BREVKONTROLL.mottaker}</dt>
       <dd>{mottakernavn}</dd>
       {#each relasjoner as r (r.hva)}
+        {@const [foer, ...etter] = r.lenke && lesBrevet ? r.brev.split(r.lenke.tekst) : [r.brev]}
         <dt>{r.hva}</dt>
-        <dd>{r.brev}</dd>
+        <dd>
+          {foer}{#if r.lenke && etter.length}<Knapp
+              variant="lenke"
+              kompakt
+              onclick={() => vis(r.lenke!.brev)}>{r.lenke.tekst}</Knapp
+            >{etter.join(r.lenke.tekst)}{/if}
+        </dd>
       {:else}
         {#if svarerPaa}
           <dt>{henvisning}</dt>
