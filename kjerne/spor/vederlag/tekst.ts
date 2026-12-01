@@ -94,7 +94,7 @@ function kravposttekst(
   t: Pick<Tekst, 'j' | 'saken' | 'nytt'>
 ): Avsnittsdel {
   const deler = [`${kravpostbeskrivelsen(p)}${p.pns ? ` (PNS ${p.pns})` : ''}.`];
-  if (p.oppgjoersform === 'tilbud') deler.push(`Totalentreprenøren krever ${eksMva(p.beloep!)}`);
+  if (p.oppgjoersform === 'tilbud') deler.push(`Totalentreprenøren tilbyr ${eksMva(p.beloep!)}`);
   else if (p.oppgjoersform === 'enhetspriser') {
     deler.push(
       p.justert

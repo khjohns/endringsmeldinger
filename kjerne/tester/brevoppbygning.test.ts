@@ -79,7 +79,7 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
           art: 'kravpost',
           betegnelse: 'P1',
           fortsettelse:
-            ' Ny fundamentering. Totalentreprenøren krever 125\u00a0000\u00a0kr eks. mva.',
+            ' Ny fundamentering. Totalentreprenøren tilbyr 125\u00a0000\u00a0kr eks. mva.',
         },
       ],
     });
