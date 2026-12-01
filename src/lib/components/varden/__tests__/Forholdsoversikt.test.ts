@@ -181,7 +181,9 @@ describe('Siden for forholdet', () => {
     expect(within(registrert).queryByRole('button', { name: /Les brevet/ })).toBeNull();
     // Vedleggene står under brevet sitt (U-5 i BF-44, LV-U14).
     expect(within(registrert).getByRole('list', { name: 'Vedlegg' }).textContent).toMatch(/\S/);
-    expect(registrert.querySelector('h4 button')).toBeNull();
+    expect(
+      within(registrert).getByRole('button', { name: 'Foreløpig tilbakemelding om pålegget' })
+    ).toHaveAttribute('tabindex', '-1'); // #2561: raden kan velges uten at det finnes en brevtekst.
     expect(brev[0].textContent).not.toContain('Svar ikke registrert');
     expect(u.spor.forhold.gjeldendeSvar).not.toBeNull();
   });

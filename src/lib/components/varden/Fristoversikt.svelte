@@ -33,6 +33,7 @@
     fristtabell = { datoer: [] },
     vist = null,
     smal = false,
+    uleste,
     onles,
     datoene,
     rettbare = [],
@@ -101,6 +102,7 @@
     {nederst}
     {vist}
     {smal}
+    {uleste}
     {onles}
     {datoene}
     {rettbare}

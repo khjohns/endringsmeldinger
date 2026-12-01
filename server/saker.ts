@@ -150,7 +150,11 @@ export async function sakssvar(
 ): Promise<Svar> {
   let saken;
   try {
-    saken = await lesSaken(avh.datalag, kontekst, sakId, { navn: true, merking: true });
+    saken = await lesSaken(avh.datalag, kontekst, sakId, {
+      navn: true,
+      merking: true,
+      brevlesing: part !== null,
+    });
   } catch (feil) {
     if (feil instanceof SakFinnesIkke) return finnesIkke();
     throw feil;
@@ -172,6 +176,7 @@ export async function sakssvar(
     {
       success: true,
       part,
+      leste_brev: saken.lesteBrev,
       sakskode,
       kontraktsforkortelse,
       brevhode,

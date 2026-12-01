@@ -6,7 +6,8 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
 import { minnebane } from '#kjerne/tester/bane.ts';
 import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
@@ -256,5 +257,83 @@ describe('akseptfristen (#2560)', () => {
     expect(dagerIgjen('2026-11-03', '2026-11-02')).toBe(', om 1 dag');
     expect(dagerIgjen('2026-11-03', '2026-11-03')).toBe(', i dag');
     expect(TRAADEN.akseptfrist('2026-11-03', '2026-11-04')).toBe('Akseptfrist 3. november 2026');
+  });
+});
+
+describe('søk og navigasjon i brevtråden (#2561)', () => {
+  async function visTraaden() {
+    const u = await utledning([PAABEROPELSE, FRISTKRAVET, brevet(fristen({ dager: 3 }))]);
+    const [foerste, krav, svar] = brevene(u);
+    const brev = [
+      foerste!,
+      {
+        ...krav!,
+        avsnitt: [{ gjelder: 'frist', laast: 'Den frosne fristteksten nevner pelingen.' }],
+      },
+      { ...svar!, vedlegg: ['Pelingsrapport.pdf'] },
+    ];
+    const props = {
+      brev,
+      spor: 'forhold' as const,
+      deler: brevtraaden(u),
+      dokumentasjon: [],
+      venterPaaSvar: false,
+      vist: svar!.id,
+    };
+    const visning = render(Brevtraad, {
+      ...props,
+      onles: (vist) => void visning.rerender({ ...props, vist }),
+    });
+    function rad(id: string) {
+      return document.querySelector<HTMLLIElement>(`[data-brev-id="${id}"]`)!;
+    }
+    const velger = (id: string) => rad(id).querySelector<HTMLButtonElement>('button.tittel')!;
+    return { krav: krav!, svar: svar!, foerste: foerste!, velger, rad };
+  }
+
+  it('søker i frossen tekst og vedlegg, og blar mellom treff uten å åpne brevet', async () => {
+    const { krav, svar, rad } = await visTraaden();
+    const lupe = screen.getByRole('button', { name: 'Finn i brevene' });
+    await fireEvent.click(lupe);
+    const felt = screen.getByRole('searchbox', { name: 'Finn i brevene' });
+    expect(felt).toHaveFocus();
+    await fireEvent.input(felt, { target: { value: 'peling' } });
+    expect(screen.getByRole('status')).toHaveTextContent('1 av 2');
+    expect(rad(krav.id).querySelector('mark')).toHaveTextContent('peling');
+    await fireEvent.keyDown(felt, { key: 'Enter' });
+    expect(screen.getByRole('status')).toHaveTextContent('2 av 2');
+    expect(rad(svar.id)).toHaveAttribute('aria-current', 'true');
+    await fireEvent.keyDown(felt, { key: 'Enter', shiftKey: true });
+    expect(screen.getByRole('status')).toHaveTextContent('1 av 2');
+    await fireEvent.keyDown(felt, { key: 'Escape' });
+    expect(lupe).toHaveFocus();
+    expect(screen.queryByRole('searchbox')).toBeNull();
+  });
+
+  it('har én tabstopp blant brevvelgerne og lar tastaturet åpne brevet som har fokus', async () => {
+    const { krav, svar, foerste, rad, velger } = await visTraaden();
+    const tastatur = userEvent.setup();
+    expect(velger(svar.id)).toHaveAttribute('tabindex', '0');
+    expect(velger(krav.id)).toHaveAttribute('tabindex', '-1');
+    velger(svar.id).focus();
+    await tastatur.keyboard('{End}');
+    expect(velger(foerste.id)).toHaveFocus();
+    await tastatur.keyboard('{ArrowUp}');
+    expect(velger(krav.id)).toHaveFocus();
+    await tastatur.keyboard('{Home}{ArrowDown}{Enter}');
+    expect(rad(krav.id)).toHaveAttribute('aria-current', 'true');
+    expect(velger(krav.id)).toHaveAttribute('tabindex', '0');
+    expect(velger(svar.id)).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('hopper tilbake til brevet før en relasjonslenke og setter fokus på raden', async () => {
+    const { krav, svar, rad, velger } = await visTraaden();
+    await fireEvent.click(within(rad(svar.id)).getByRole('button', { name: 'brev 2' }));
+    const tilbake = screen.getByRole('button', { name: 'Tilbake til brev 3' });
+    expect(rad(krav.id)).toHaveAttribute('aria-current', 'true');
+    await fireEvent.click(tilbake);
+    await waitFor(() => expect(velger(svar.id)).toHaveFocus());
+    expect(rad(svar.id)).toHaveAttribute('aria-current', 'true');
+    expect(screen.queryByRole('button', { name: 'Tilbake til brev 3' })).toBeNull();
   });
 });

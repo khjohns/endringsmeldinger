@@ -44,6 +44,12 @@ erDiagram
         nvarchar_100 prosjekt_id FK
         uniqueidentifier forsoek_id "uten fremmednøkkel"
     }
+    koe_brevlesing {
+        nvarchar_100 prosjekt_id PK, FK
+        nvarchar_36 sak_id PK, FK
+        nvarchar_36 event_id PK, FK
+        uniqueidentifier aktor_id PK "uten fremmednøkkel"
+    }
     koe_catenda_contract_teams {
         nvarchar_100 internal_project_id PK, FK
         nvarchar_32 team_id PK
@@ -266,6 +272,8 @@ erDiagram
     koe_app_users ||--o{ koe_hendelse : "aktor_id"
     koe_sak_metadata ||--o{ koe_notat : "(sak_id, prosjekt_id)"
     koe_app_users ||--o{ koe_notat : "aktor_id"
+    koe_app_users |o..o{ koe_brevlesing : "aktor_id"
+    koe_hendelse ||--o{ koe_brevlesing : "(event_id, sak_id, prosjekt_id)"
     koe_hendelse ||--o| koe_leveringsoppdrag : "(event_id, sak_id, prosjekt_id)"
     koe_app_users |o..o{ koe_kvittering : "aktor_id"
     koe_hendelse ||--o| koe_kvittering : "(event_id, sak_id, prosjekt_id)"
@@ -358,6 +366,8 @@ erDiagram
 | `koe.hendelse.aktor_id` | `koe.app_users.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Avsenderen, `app_users.id` (CLAUDE.md). | — | K 16.10: katalogen. |
 | `koe.notat.(sak_id, prosjekt_id)` | `koe.sak_metadata.(sak_id, prosjekt_id)` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Saken notatet er skrevet i. Sammensatt med `prosjekt_id`, så notatet står i sakens prosjekt. | — | K 16.10: katalogen. |
 | `koe.notat.aktor_id` | `koe.app_users.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Forfatteren, `app_users.id`. | — | K 16.10: katalogen. |
+| `koe.brevlesing.aktor_id` | `koe.app_users.id` | uten fremmednøkkel | mange til én | Personen som har lest brevet (#2561). Lesestatusen skal ikke sperre kobling av en Catenda-identitet til en annen brukerrad. | — | L 01.12: `20261201100000_brevlesing_tillegg.sql`. |
+| `koe.brevlesing.(event_id, sak_id, prosjekt_id)` | `koe.hendelse.(event_id, sak_id, prosjekt_id)` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Brevet i saken som personen har lest (#2561). | — | K 01.12: katalogen. |
 | `koe.leveringsoppdrag.(event_id, sak_id, prosjekt_id)` | `koe.hendelse.(event_id, sak_id, prosjekt_id)` | fremmednøkkel, ON DELETE NO ACTION | én til én | Brevet oppdraget leverer. `event_id` er unik, så hvert brev har ett oppdrag. Sammensatt med `sak_id` og `prosjekt_id`, så oppdraget står i brevets sak og prosjekt. | — | K 16.10: katalogen. |
 | `koe.kvittering.aktor_id` | `koe.app_users.id` | uten fremmednøkkel | mange til én | Aktøren som sendte kommandoen, `app_users.id`. Triggeren `koe.kvittering_samme_transaksjon` krever at den er lik `aktor_id` i brevet, så det er ingen egen fremmednøkkel. | — | K 18.10: migrasjonen. |
 | `koe.kvittering.(event_id, sak_id, prosjekt_id)` | `koe.hendelse.(event_id, sak_id, prosjekt_id)` | fremmednøkkel, ON DELETE NO ACTION | én til én | Brevet kommandoen ga (#418). `event_id` er unik, så hvert brev har høyst én kvittering. Sammensatt med `sak_id` og `prosjekt_id`, så kvitteringen står i brevets sak og prosjekt. | — | K 18.10: katalogen. |
@@ -603,6 +613,7 @@ flowchart LR
 | `koe.sak_kode` | — | — | — |
 | `koe.hendelse` | C22 | — | — |
 | `koe.notat` | — | — | — |
+| `koe.brevlesing` | — | — | — |
 | `koe.jobb` | — | C24 | — |
 | `koe.jobbforsoek` | — | — | — |
 | `koe.leveringsoppdrag` | — | C25 | — |

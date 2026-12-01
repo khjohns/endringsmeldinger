@@ -27,6 +27,7 @@
     korrigerbare = [],
     vist = null,
     smal = false,
+    uleste,
     onles,
     datoene,
     rettbare = [],
@@ -69,6 +70,7 @@
     venterPaaSvar={merke === 'venter_paa_svar'}
     {vist}
     {smal}
+    {uleste}
     {onles}
     {datoene}
     {rettbare}

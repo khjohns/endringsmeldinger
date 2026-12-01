@@ -171,6 +171,24 @@ funn = []
 belegg = "K 16.10: katalogen."
 
 [[relasjon]]
+fra = "koe.brevlesing.aktor_id"
+til = "koe.app_users.id"
+art = "logisk"
+antall = "mange til én"
+beskrivelse = "Personen som har lest brevet (#2561). Lesestatusen skal ikke sperre kobling av en Catenda-identitet til en annen brukerrad."
+funn = []
+belegg = "L 01.12: `20261201100000_brevlesing_tillegg.sql`."
+
+[[relasjon]]
+fra = ["koe.brevlesing.event_id", "koe.brevlesing.sak_id", "koe.brevlesing.prosjekt_id"]
+til = ["koe.hendelse.event_id", "koe.hendelse.sak_id", "koe.hendelse.prosjekt_id"]
+art = "fremmednøkkel"
+antall = "mange til én"
+beskrivelse = "Brevet i saken som personen har lest (#2561)."
+funn = []
+belegg = "K 01.12: katalogen."
+
+[[relasjon]]
 fra = ["koe.leveringsoppdrag.event_id", "koe.leveringsoppdrag.sak_id", "koe.leveringsoppdrag.prosjekt_id"]
 til = ["koe.hendelse.event_id", "koe.hendelse.sak_id", "koe.hendelse.prosjekt_id"]
 art = "fremmednøkkel"
