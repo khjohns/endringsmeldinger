@@ -405,9 +405,7 @@
           utkast.art === 'korrigering' && u
             ? datoopplysningene(u).find((x) => x.id === utkast.gjelder)
             : undefined;
-        return o && (o.hva === 'paalegg_mottatt' || o.hva === 'klar_over_forholdet')
-          ? korrigeringstittel(o.hva)
-          : 'Korrigering av datoen';
+        return o ? korrigeringstittel(o.hva) : FORHOLDET.korriger;
       })(),
       kunnskapsdato: UTSAGNSTITTEL.kunnskapsdato,
       retting:

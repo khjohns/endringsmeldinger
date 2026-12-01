@@ -561,7 +561,8 @@
           "forstaaelse": [
             "TE finner datoen TE oppga i påberopelsen, og ser at den nye datoen står i saken etter at korrigeringen er sendt.",
             "TE ser før sending teksten brevet får, med den nye datoen og datoen TE oppga i brevet det viser til.",
-            "TE ser at korrigeringen også kan sendes når saken er lukket, og at BH da kan ta stilling til den i et innlegg."
+            "TE ser at korrigeringen også kan sendes når saken er lukket, og at BH da kan ta stilling til den i et innlegg.",
+            "TE ser at brevet heter «Korrigering av datoen pålegget ble mottatt i sak KOE-17»."
           ],
           "neste": {
             "part": "TE",
