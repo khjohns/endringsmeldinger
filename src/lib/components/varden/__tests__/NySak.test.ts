@@ -161,6 +161,15 @@ describe('skjemaet for ny sak (BF-05)', () => {
     expect(screen.getAllByText('Oppgi når du mottok pålegget.').length).toBe(2);
   });
 
+  it('F-4: feilmeldingen for datoen navngir samme hendelse som ledeteksten, også i en endring som ikke er et pålegg (F-5, #2572)', async () => {
+    aapne();
+    await velgForhold(ENDRINGER, /^Endrede offentlige gebyrer og avgifter/);
+    expect(screen.getByLabelText('Dato du ble klar over forholdet')).toBeTruthy();
+    await fireEvent.input(screen.getByLabelText('Tittel på saken'), { target: { value: 'T' } });
+    await seBrevet();
+    expect(screen.getAllByText('Oppgi når du ble klar over forholdet.').length).toBe(2);
+  });
+
   it('F-5/VS-U26: ved svikt følger ledetekstene forholdet', async () => {
     aapne();
     await velgForhold(SVIKT, /^Manglende medvirkning/);

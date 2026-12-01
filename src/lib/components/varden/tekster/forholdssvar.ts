@@ -6,8 +6,8 @@ export const FORHOLDSSVAR = haerdet({
   datoOppgitt: (gjelder: string, dato: string, brev: string) =>
     `Totalentreprenøren oppgir at ${gjelder} ${dato} (${brev}).`,
   paaberopelsenSendt: (dato: string) => `Påberopelsen ble sendt ${dato}.`,
-  avstand: (dager: number, gjelder: string) =>
-    `${dager} kalenderdager fra ${gjelder} til påberopelsen ble sendt.`,
+  avstand: (dager: number) =>
+    `${dager} kalenderdager fra datoen totalentreprenøren oppgir til påberopelsen ble sendt.`,
   varselSpoersmaal: 'Gjør du gjeldende at varselet kom for sent?',
   varselNei: 'Nei',
   varselJa: 'Ja, varselet kom for sent',

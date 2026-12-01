@@ -53,7 +53,7 @@ export const SKJEMA = haerdet({
       ? `Kravet om vederlagsjustering står i ${b.omtale}.`
       : `Kravet om vederlagsjustering ble sendt ${dato(d)} (${brevref(b)}).`,
   avstand: (dager: number) =>
-    `${dager} kalenderdager fra totalentreprenøren ble klar over forholdet til kravet ble sendt.`,
+    `${dager} kalenderdager fra datoen totalentreprenøren oppgir til kravet ble sendt.`,
   // Svaret på oppgjørsformen, for fast sum og for en beregningsregel (#1756, prototype v3 `#svar`).
   formSpoersmaal: 'Oppgjørsformen (punkt 34.2.2)',
   formSpoersmaalRegel: 'Oppgjørsformen',

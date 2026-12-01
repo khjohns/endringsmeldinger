@@ -80,7 +80,7 @@ export const FORHOLDET = haerdet({
   korrigertI: (b: Brevref) => `Korrigert i ${brevref(b)}.`,
   /** Ved et svar når TE har korrigert datoen etter svaret (designdelen i MM-U59, U-5 i BF-02A). */
   sisteOpplysningVedSvaret: (o: Pick<Datoopplysningen, 'hva' | 'dato' | 'brev'>) =>
-    `Totalentreprenøren hadde oppgitt at ${o.hva === 'paalegg_mottatt' ? 'pålegget ble mottatt' : 'totalentreprenøren ble klar over forholdet'} ${dato(o.dato)} (${brevref(o.brev)}) da svaret ble sendt.`,
+    `Svaret ble sendt etter at totalentreprenøren hadde oppgitt at ${o.hva === 'paalegg_mottatt' ? 'pålegget ble mottatt' : 'totalentreprenøren ble klar over forholdet'} ${dato(o.dato)} (${brevref(o.brev)}).`,
   korrigerILukket: KORRIGERT_I_LUKKET,
   /**
    * Hva korrigeringen gjør med saken (D-2, D-6 og U-6 i BF-02A; oppdragsgiver 06.11, #1646),

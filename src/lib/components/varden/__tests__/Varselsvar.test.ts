@@ -311,7 +311,7 @@ describe('svaret på varselet i Varden (G-9 i BF-14)', () => {
       await screen.findByRole('button', { name: 'Send til totalentreprenøren' })
     ).toBeInTheDocument();
     // VS-U77 punkt 30 og 31: svaret gir ingen enighet (Codex-reviewet).
-    expect(screen.queryByText(/Enigheten registreres/)).toBeNull();
+    expect(screen.queryByText(/Partene er enige uten at/)).toBeNull();
   });
 });
 
@@ -535,7 +535,7 @@ describe('svaret på et varsel lagt til mellom to krav (VS-U65, F-8 i BF-14)', (
     expect(within(svarene).queryByRole('button', { name: /Endre|Svar på/ })).toBeNull();
     // Uten tilbudt handling er det ingen lenke til et nytt svar på kravet.
     expect(within(svarene).queryByRole('button', { name: 'Nytt svar på kravet' })).toBeNull();
-    expect(within(svarene).queryByText(/Vil du endre dem/)).toBeNull();
+    expect(within(svarene).queryByText(/vil endre dem/)).toBeNull();
     await radio('Kom i tide');
     await radio('Godtar justeringen');
     await seBrevet();
@@ -636,7 +636,7 @@ describe('svaret på et varsel lagt til mellom to krav (VS-U65, F-8 i BF-14)', (
     ).toBeInTheDocument();
     await fireEvent.click(lenke);
     expect(await screen.findByText(/^Det forrige svaret er brev \d/)).toBeInTheDocument();
-    expect(screen.queryByText(/ikke bygget/)).toBeNull();
+    expect(screen.queryByText(/ikke tilgjengelig ennå/)).toBeNull();
   });
 });
 

@@ -22,6 +22,7 @@ import {
   UNDERKATEGORI_FRA_KATALOGEN,
 } from '#kjerne/format/koder.ts';
 import type { Kjerne } from '#kjerne/versjon.ts';
+import { NYSAK } from './tekster/nysak';
 import type { Avsnitt, Brevhode, Part, Vedlegg } from '#kjerne/typer.ts';
 
 /** Brevet avsenderen kontrollerer i brevkontrollen. */
@@ -137,6 +138,8 @@ export interface Feltene {
   dato: OppgittDato | null;
   beskrivelse: string;
   datotekst: string | null;
+  /** Feilmeldingen når datoen mangler, med samme hendelse som ledeteksten. */
+  datoMangler: string | null;
   /** Brevet sier at TE varsler etter punkt 32.2, der bestemmelsen gjelder (GR-U31, F-5). */
   punkt322: boolean;
   endringsordre: boolean;
@@ -150,6 +153,7 @@ export const FELTENE_UTEN_FORHOLD: Feltene = {
   dato: null,
   beskrivelse: 'Beskrivelse av pålegget',
   datotekst: 'Dato du mottok pålegget',
+  datoMangler: NYSAK.oppgiDatoen(true),
   punkt322: false,
   endringsordre: false,
 };
@@ -171,6 +175,7 @@ export function feltene(valg: Forholdsvalg, kjerne: Kjerne): Feltene {
         : paalegg
           ? 'Dato du mottok pålegget'
           : 'Dato du ble klar over forholdet',
+    datoMangler: dato === null ? null : NYSAK.oppgiDatoen(paalegg),
     punkt322: kjerne.regler.gjelderVarslingsplikten(hovedkategori, underkategori),
     endringsordre: underkategori === 'endringsordre',
   };

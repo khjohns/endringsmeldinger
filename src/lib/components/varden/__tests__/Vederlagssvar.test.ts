@@ -387,7 +387,7 @@ describe('nytt svar på kravet (`revidere:vederlag`, #2365)', () => {
     ).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Deler av beløpet' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Kom i tide' })).toBeChecked();
-    expect(screen.queryByText(/ikke bygget/)).toBeNull();
+    expect(screen.queryByText(/ikke tilgjengelig ennå/)).toBeNull();
   });
 });
 

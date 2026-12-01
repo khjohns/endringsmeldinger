@@ -184,7 +184,7 @@
     const ny: Record<string, string> = {};
     if (!forhold) ny.forhold = NYSAK.velgForholdet;
     if (!tittel.trim()) ny.tittel = NYSAK.skrivTittelen;
-    if (felt.datotekst && !dato) ny.dato = NYSAK.oppgiDatoen(felt.dato);
+    if (felt.datoMangler && !dato) ny.dato = felt.datoMangler;
     if (felt.endringsordre && !endringsordre.trim()) ny.endringsordre = NYSAK.oppgiEndringsordren;
     if (lasterOpp) ny.vedlegg = NYSAK.ventPaaOpplastingen;
     if (forhold && !ny.tittel && !ny.dato && !ny.endringsordre && !ny.vedlegg) {

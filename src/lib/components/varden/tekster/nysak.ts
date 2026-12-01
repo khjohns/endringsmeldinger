@@ -1,6 +1,5 @@
 import { GRENSEN_FOR_VEDLEGG } from './felles';
 import { haerdet } from './format';
-import type { OppgittDato } from '#kjerne/spor/forhold/format.ts';
 
 /** Skjemaet for ny sak (BF-05, skissen versjon 3 med funnene F-1–F-8). */
 export const NYSAK = haerdet({
@@ -62,10 +61,8 @@ export const NYSAK = haerdet({
   velgForholdet: 'Velg forholdet.',
   skrivTittelen: 'Skriv tittelen.',
   beskriv: (paalegg: boolean) => (paalegg ? 'Beskriv pålegget.' : 'Beskriv forholdet.'),
-  oppgiDatoen: (dato: OppgittDato | null) =>
-    dato === 'paalegg_mottatt'
-      ? 'Oppgi når du mottok pålegget.'
-      : 'Oppgi når du ble klar over forholdet.',
+  oppgiDatoen: (paalegg: boolean) =>
+    paalegg ? 'Oppgi når du mottok pålegget.' : 'Oppgi når du ble klar over forholdet.',
   oppgiEndringsordren: 'Oppgi endringsordren.',
   virkning: 'Saken opprettes og forholdet står fast når brevet sendes.',
   sendTekst: 'Send til byggherren',
