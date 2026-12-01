@@ -132,12 +132,13 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     k.registrer(BF.steg![2], [rad]);
     await kontrollerEtter(somForloep(BF), 3, k, paastand);
 
-    // U-4: kvitteringen sier at datoen er TEs siste opplysning, og at påberopelsen og svaret står (oppdragsgiver 06.11).
+    // U-4: kvitteringen sier hvilken dato som står i saken (oppdragsgiver 01.12).
     await vi.waitFor(() =>
       expect(kvitteringen()).toMatch(
-        /20\. september 2026 er nå din siste opplysning om når pålegget ble mottatt\. Påberopelsen og svaret står som de ble sendt\./
+        /Det står nå i saken at pålegget ble mottatt 20\. september 2026\./
       )
     );
+    expect(kvitteringen()).not.toMatch(/står som de ble sendt/);
     // U-1: handlingen står ved den siste opplysningen, ikke ved den første.
     await fireEvent.click(screen.getByRole('button', { name: 'Tilbake til saken' }));
     const foerste = await innlegget(1);
@@ -240,7 +241,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     expect(screen.getByLabelText('Ny dato for når pålegget ble mottatt')).toHaveValue('');
   });
 
-  it('skjemaet har utkastkortet og sier hvilken opplysning som korrigeres, og at påberopelsen og svaret står som de ble sendt (U-2, svaret på S-4b i BF-10; oppdragsgiver 06.11)', async () => {
+  it('skjemaet har utkastkortet og sier hvilken opplysning som korrigeres, og at den nye datoen står i saken etter sendingen (U-2, svaret på S-4b i BF-10; oppdragsgiver 01.12)', async () => {
     aapne('BF-02A', 'te-har-mottatt-svaret');
     await tilForholdet();
     await fireEvent.click(
@@ -254,9 +255,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
       skjema.getByText('15. september 2026, datoen du oppga for når pålegget ble mottatt')
     ).toBeTruthy();
     expect(
-      skjema.getByText(
-        'Korrigeringen sendes som et eget brev til byggherren. Påberopelsen i brev 1 og svaret i brev 2 står som de ble sendt. Den nye datoen gjelder straks som din siste opplysning.'
-      )
+      skjema.getByText('Den nye datoen står i saken etter at korrigeringen er sendt.')
     ).toBeTruthy();
     // Brevet står ikke ved siden av mens TE skriver (S-4b A).
     expect(screen.queryByRole('article')).toBeNull();
@@ -305,7 +304,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     k.registrer(BF.steg![3], nyeRader(demosak(), foer));
     await kontrollerEtter(somForloep(BF), 4, k, paastand);
     await vi.waitFor(() =>
-      expect(kvitteringen()).toMatch(/Saken står lukket, og utfallet er det samme\./)
+      expect(kvitteringen()).toMatch(/Saken står lukket\. Utfallet er det samme\./)
     );
     // Teksten om den lukkede saken står én gang ved korrigeringen.
     await fireEvent.click(screen.getByRole('button', { name: 'Tilbake til saken' }));
@@ -314,8 +313,8 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
 
   it('før byggherren har svart, sier verken tråden, brevkontrollen eller kvitteringen at et svar står (U-2, U-4)', () => {
     expect(FORHOLDET.korrigeringenStaar(false, null)).toBeNull();
-    expect(KORRIGERING.kvittering('2026-09-20', 'paalegg_mottatt', false, false)).toBe(
-      'Korrigeringen er sendt til byggherren. 20. september 2026 er nå din siste opplysning om når pålegget ble mottatt. Påberopelsen står som den ble sendt.'
+    expect(KORRIGERING.kvittering('2026-09-20', 'paalegg_mottatt', false)).toBe(
+      'Korrigeringen er sendt til byggherren. Det står nå i saken at pålegget ble mottatt 20. september 2026.'
     );
   });
 });

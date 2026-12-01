@@ -15,8 +15,26 @@ Rådene under er med egne ord.
 - Ett utsagn per setning. En presisering som henges på etter komma eller kolon, som i
   «Varselet er gitt før, utenfor løsningen», skrives som en egen setning eller bygges inn i
   hovedsetningen (#2163).
+- Hovedsetningen først. Da trengs sjelden komma: «Den nye datoen står i saken etter at brevet
+  er sendt», ikke «Når brevet er sendt, står den nye datoen i saken». Lar en setning seg ikke
+  snu, deles den i to (oppdragsgiver 01.12).
 - Bestemt form bare når leseren vet hva som menes. Første gang noe nevnes, heter det det det
   er: «antall dager fristen skal forlenges», ikke «dagene» (#2163).
+- En dato heter etter det som skjedde: «datoen kravet ble sendt», «når pålegget ble mottatt».
+  Sammensatte ord fra koden og vedtakene, som «kravdatoen», «varseldatoen» og
+  «kunnskapsdatoen», står ikke i visningen eller brevene. Leseren kan ikke se om «kravdatoen»
+  er datoen kravet ble sendt, mottatt eller lagt til (oppdragsgiver 01.12).
+- Teksten sier opplysningen, ikke vedtakets ord for den. «Datoen som gjelder», «siste
+  opplysning» og «gjelder straks» er ord fra vedtakene ([MM-U63](plans/vedtak.md#mm-u63)).
+  Visningen skriver hva som står i saken og hvor det kommer fra: «Kravet ble sendt 17. oktober
+  2026 ifølge brev 2» (oppdragsgiver 01.12).
+- Teksten sier det som skjer, ikke det som ikke skjer. At et brev som er sendt, står uendret,
+  er selvsagt og sies ikke. En virkning brukeren kan ta feil av, sies: «Saken står lukket.
+  Utfallet er det samme» (oppdragsgiver 01.12).
+- Brevene bruker ordene i et brev mellom partene, ikke ordene i skjemaet. Totalentreprenøren
+  «retter» ikke en dato i brevet, men skriver: «Totalentreprenøren har oppgitt at kravet … ble
+  sendt 20. oktober 2026. Datoen er feil. Kravet ble sendt 17. oktober 2026.» Knappen i
+  visningen kan fortsatt hete «Rett datoen» (oppdragsgiver 01.12).
 - Ord brukeren kjenner. Kodenavn og interne fagbegreper, som «respons», vises ikke.
 - En feilmelding eller sperre sier hva som hindrer, og hva brukeren kan gjøre nå.
 - Feilmeldingene ved feltene har samme form: «<Verb> <feltet>.», for eksempel «Skriv tittelen.»,

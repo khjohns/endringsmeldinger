@@ -12,58 +12,57 @@ type Det = { art: 'varsel'; hjemmel: Varselhjemmel } | { art: 'krav' };
 type Datoen = { dato: string; brev: Brevref; retting: boolean };
 
 const hva = (d: Det) => (d.art === 'varsel' ? `varselet etter punkt ${d.hjemmel}` : 'kravet');
-const iBrevet = (d: Datoen) =>
-  d.retting ? `rettet i ${brevref(d.brev)}` : 'oppgitt da brevet ble lagt til';
+const ifolge = (d: Datoen) => (d.retting ? ` ifølge ${brevref(d.brev)}` : '');
 
 export const RETTING = haerdet({
   // Tråden (U-1, U-5).
   rett: 'Rett datoen',
   rettNavn: (d: Det) => `Rett datoen for ${hva(d)}`,
-  /** Foran linjene når brevet har mer enn ett varsel eller krav med rettet dato. */
-  gjelderDet: (d: Det) => `${stor(hva(d))}:`,
-  /** Foran datoen som gjelder, som står uthevet etter teksten. */
-  gjelder: 'Datoen som gjelder, er',
-  /** Hver dato i rekkefølge, den opprinnelige først, med brevet den sto i (U-5). */
+  /** Foran datoen, som står uthevet etter teksten. */
+  sendt: (d: Det) => `${stor(hva(d))} ble sendt`,
+  /** Etter datoen: brevet med rettingen datoen kommer fra. */
+  ifolge: (d: Datoen) => `${ifolge(d)}.`,
+  /** De tidligere datoene, den opprinnelige først, med brevet hver rettet dato sto i (U-5). */
   historikken: (datoene: readonly Datoen[]) => {
-    const [oppgitt, ...rettinger] = datoene;
-    return `Oppgitt ${dato(oppgitt!.dato)}. Rettet ${liste(
-      rettinger.map((d) => `til ${dato(d.dato)} i ${brevref(d.brev)}`)
-    )}.`;
+    const [oppgitt, ...rettinger] = datoene.slice(0, -1);
+    return `Først oppgitt ${dato(oppgitt!.dato)}.${
+      rettinger.length
+        ? ` Senere rettet til ${liste(rettinger.map((d) => `${dato(d.dato)} i ${brevref(d.brev)}`))}.`
+        : ''
+    }`;
   },
   retter: (d: Det, brev: Brevref, fra: string, til: string) =>
-    `Retter datoen for ${hva(d)} i ${brevref(brev)} fra ${dato(fra)} til ${dato(til)}.`,
+    `${stor(hva(d))} i ${brevref(brev)} ble sendt ${dato(til)}, ikke ${dato(fra)}.`,
   rettetIgjen: (b: Brevref) => `Rettet på nytt i ${brevref(b)}.`,
 
   vedSvaret: (d: Det, dag: string, b: Brevref) =>
-    `Da svaret ble sendt, var datoen for ${hva(d)} ${dato(dag)}. Datoen sto i ${brevref(b)}.`,
+    `${stor(hva(d))} var oppgitt som sendt ${dato(dag)} i ${brevref(b)} da svaret ble sendt.`,
 
   // Svarskjemaet (U-6).
   iSvaret: (d: Datoen, hva: 'varselet' | 'kravet' | 'påberopelsen') =>
-    `Datoen som gjelder for ${hva}, er ${dato(d.dato)}. Den er rettet i ${brevref(d.brev)}.`,
+    `${stor(hva)} ble sendt ${dato(d.dato)} ifølge ${brevref(d.brev)}.`,
 
   // Kravskjemaet (U-10).
   fast: (d: Datoen, etter: number | null) =>
-    `Varselet ble sendt ${dato(d.dato)}. Datoen er rettet i ${brevref(d.brev)}.${etter === null ? '' : ` Det var ${etter} kalenderdager etter at du ble klar over forholdet.`}`,
+    `Varselet ble sendt ${dato(d.dato)} ifølge ${brevref(d.brev)}.${etter === null ? '' : ` Det var ${etter} kalenderdager etter at du ble klar over forholdet.`}`,
   egetBrevLenke: 'Rett datoen i et eget brev',
 
   // Skjemaet (U-2, U-4, U-9).
-  gjelderRad: 'Gjelder',
-  detSomRettes: (d: Det, b: Brevref) => `${stor(hva(d))} i ${brevref(b)}`,
-  datoenRad: 'Datoen som gjelder',
-  datoenVerdi: (d: Datoen) => `${dato(d.dato)}, ${iBrevet(d)}`,
-  egetBrev: (b: Brevref) =>
-    `Rettingen sendes i et eget brev til byggherren. ${stor(brevref(b))} står som det ble lagt til.`,
-  straks: 'Den nye datoen gjelder straks som din siste opplysning, også når den er tidligere.',
+  detRad: (d: Det) => stor(hva(d)),
+  brevet: (b: Brevref) => `Brev fra totalentreprenøren lagt til ${dato(b.registrert)}`,
+  sendtRad: 'Sendt',
+  sendtVerdi: (d: Datoen) => `${dato(d.dato)}${ifolge(d)}`,
+  straks: 'Den nye datoen står i saken etter at brevet er sendt.',
   lukket: 'Saken står lukket. Brevet endrer ikke utfallet.',
   endringsordre: (kode: string) =>
     `Saken inngår i endringsordre ${kode}. Brevet endrer ikke utfallet.`,
-  etikett: 'Ny dato',
+  etikett: (d: Det) => `Ny dato for når ${hva(d)} ble sendt`,
   datoHjelp: 'Datoen kan ikke være etter dagens dato.',
   forklaring: 'Forklaring',
   forklaringHjelp: 'Forklaringen står i brevet under den nye datoen.',
   skrivDatoen: 'Skriv den nye datoen.',
-  uendret: (d: Datoen) =>
-    `Datoen er den samme som datoen som gjelder, ${dato(d.dato)}. Skriv en annen dato.`,
+  uendret: (det: Det, d: Datoen) =>
+    `${stor(hva(det))} står allerede som sendt ${dato(d.dato)}. Skriv en annen dato.`,
   etterIdag: (valgt: string, idag: string) =>
     `Datoen ${dato(valgt)} er etter dagens dato, ${dato(idag)}. Skriv en dato fram til i dag.`,
   kanIkkeLages: 'Brevet kan ikke lages ennå.',
@@ -72,17 +71,17 @@ export const RETTING = haerdet({
   panel: 'Hovedlinjene i brevet',
   panelTom: 'Skriv den nye datoen, så står brevet her.',
   linjeNy: (d: string) => `Ny dato: ${dato(d)}`,
-  linjeGjelder: (d: Datoen) => `Datoen som gjelder nå: ${dato(d.dato)}`,
+  linjeGjelder: (d: Datoen) => `Oppgitt før: ${dato(d.dato)}`,
   linjeForklaring: 'Forklaringen din står under datoen',
   tidslinje: (d: Det) => (d.art === 'varsel' ? 'Varselet sendt' : 'Kravet sendt'),
   tidslinjeKilde: 'Den nye datoen i rettingen',
   seBrevet: 'Se brevet før sending',
   sendTekst: 'Send brevet til byggherren',
   tilbakeTil: 'utkastet',
-  /** U-4: datoen gjelder straks, og i en lukket sak endres ikke utfallet. */
-  kvittering: (d: string, lukket: boolean, endringsordre?: string) =>
+  /** U-4: den nye datoen står i saken, og i en lukket sak endres ikke utfallet. */
+  kvittering: (det: Det, d: string, lukket: boolean, endringsordre?: string) =>
     [
-      `Brevet er sendt til byggherren. ${dato(d)} er nå datoen som gjelder.`,
+      `Brevet er sendt til byggherren. ${stor(hva(det))} står nå som sendt ${dato(d)}.`,
       ...(lukket ? ['Saken står lukket, og utfallet er det samme.'] : []),
       ...(endringsordre
         ? [`Saken inngår i endringsordre ${endringsordre}. Utfallet er det samme.`]

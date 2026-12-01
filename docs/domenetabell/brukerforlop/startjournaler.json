@@ -559,7 +559,7 @@
           "beskrivelse": "BH har påberopt at varselet kom for sent. TE har oppgitt at pålegget ble mottatt 15.09.2026.",
           "versjon": 3,
           "forstaaelse": [
-            "TE finner datoen TE oppga i påberopelsen, og ser at den korrigeres i et eget brev, og at påberopelsen og svaret står som de ble sendt.",
+            "TE finner datoen TE oppga i påberopelsen, og ser at den nye datoen står i saken etter at korrigeringen er sendt.",
             "TE ser før sending teksten brevet får, med den nye datoen og datoen TE oppga i brevet det viser til.",
             "TE ser at korrigeringen også kan sendes når saken er lukket, og at BH da kan ta stilling til den i et innlegg."
           ],
@@ -5403,7 +5403,7 @@
           "forstaaelse": [
             "TE finner «Oppgi datoen» ved varselet i tråden, ser skjemaet med varselet det gjelder og at datoen ikke er oppgitt, og ser brevet før sending.",
             "TE ser at forklaringen er valgfri og står i brevet under den faste teksten.",
-            "TE ser at svaret byggherren har gitt, står som det ble sendt.",
+            "TE ser i kvitteringen hvilken dato som står i saken.",
             "TE ser at datoen også kan oppgis når saken er lukket, og at det ikke endrer utfallet."
           ],
           "neste": {
@@ -8954,18 +8954,18 @@
             "brevtekst": [
               {
                 "gjelder": "a66e4f01-0000-4000-8000-00000000001a",
-                "laast": "Totalentreprenøren retter datoen for varselet om fristforlengelse etter NS 8407 punkt 33.4 i totalentreprenørens brev av 14. oktober 2026 til 16. oktober 2026. Datoen som gjaldt, var 14. oktober 2026.",
+                "laast": "Totalentreprenøren har oppgitt at varselet om fristforlengelse etter NS 8407 punkt 33.4 i totalentreprenørens brev av 14. oktober 2026 ble sendt 14. oktober 2026. Datoen er feil. Varselet ble sendt 16. oktober 2026.",
                 "utdypning": "Varselet ble sendt 16.10.2026, ikke 14.10.2026."
               }
             ],
-            "brevtittel": "Retting av varseldatoen i sak KOE-17",
+            "brevtittel": "Sendedatoen for varselet i sak KOE-17",
             "tittelopplysninger": {
               "sak": {
                 "kode": "koe",
                 "loepenummer": 17
               }
             },
-            "traadtittel": "Retting av varseldatoen",
+            "traadtittel": "Sendedatoen for varselet",
             "brevhode": {
               "prosjektnavn": null,
               "kontraktsnavn": null,
@@ -9008,17 +9008,17 @@
             "brevtekst": [
               {
                 "gjelder": "a66e4f01-0000-4000-8000-00000000001e",
-                "laast": "Totalentreprenøren retter datoen for varselet om fristforlengelse etter NS 8407 punkt 33.4 i totalentreprenørens brev av 14. oktober 2026 til 10. oktober 2026. Datoen som gjaldt, var 16. oktober 2026, etter rettingen i brev K201-KOE-017-02 av 21. oktober 2026."
+                "laast": "Totalentreprenøren oppga i brev K201-KOE-017-02 av 21. oktober 2026 at varselet om fristforlengelse etter NS 8407 punkt 33.4 i totalentreprenørens brev av 14. oktober 2026 ble sendt 16. oktober 2026. Datoen er feil. Varselet ble sendt 10. oktober 2026."
               }
             ],
-            "brevtittel": "Retting av varseldatoen i sak KOE-17",
+            "brevtittel": "Sendedatoen for varselet i sak KOE-17",
             "tittelopplysninger": {
               "sak": {
                 "kode": "koe",
                 "loepenummer": 17
               }
             },
-            "traadtittel": "Retting av varseldatoen",
+            "traadtittel": "Sendedatoen for varselet",
             "brevhode": {
               "prosjektnavn": null,
               "kontraktsnavn": null,
@@ -9068,7 +9068,7 @@
                 "gjelder": "a66e4f01-0000-4000-8000-000000000023",
                 "punkt": "33.4",
                 "overskrift": "1. Varselet om fristforlengelse",
-                "laast": "1. Varselet om fristforlengelse\n\nVarsel om fristforlengelse etter NS 8407 punkt 33.4 ble gitt i totalentreprenørens brev av 14. oktober 2026. Totalentreprenøren har rettet datoen for varselet til 10. oktober 2026 i brev K201-KOE-017-03 av 21. oktober 2026."
+                "laast": "1. Varselet om fristforlengelse\n\nVarsel om fristforlengelse etter NS 8407 punkt 33.4 ble gitt i totalentreprenørens brev av 14. oktober 2026. Totalentreprenøren har i brev K201-KOE-017-03 av 21. oktober 2026 opplyst at varselet ble sendt 10. oktober 2026."
               },
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000023",
@@ -9134,17 +9134,17 @@
             "brevtekst": [
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000028",
-                "laast": "Totalentreprenøren retter datoen for kravet om justering av vederlaget i totalentreprenørens brev av 20. oktober 2026 til 17. oktober 2026. Datoen som gjaldt, var 20. oktober 2026."
+                "laast": "Totalentreprenøren har oppgitt at kravet om justering av vederlaget i totalentreprenørens brev av 20. oktober 2026 ble sendt 20. oktober 2026. Datoen er feil. Kravet ble sendt 17. oktober 2026."
               }
             ],
-            "brevtittel": "Retting av kravdatoen i sak KOE-17",
+            "brevtittel": "Sendedatoen for kravet i sak KOE-17",
             "tittelopplysninger": {
               "sak": {
                 "kode": "koe",
                 "loepenummer": 17
               }
             },
-            "traadtittel": "Retting av kravdatoen",
+            "traadtittel": "Sendedatoen for kravet",
             "brevhode": {
               "prosjektnavn": null,
               "kontraktsnavn": null,
@@ -9187,17 +9187,17 @@
             "brevtekst": [
               {
                 "gjelder": "a66e4f01-0000-4000-8000-00000000002c",
-                "laast": "Totalentreprenøren retter datoen for varselet om fristforlengelse etter NS 8407 punkt 33.4 i totalentreprenørens brev av 14. oktober 2026 til 8. oktober 2026. Datoen som gjaldt, var 10. oktober 2026, etter rettingen i brev K201-KOE-017-03 av 21. oktober 2026."
+                "laast": "Totalentreprenøren oppga i brev K201-KOE-017-03 av 21. oktober 2026 at varselet om fristforlengelse etter NS 8407 punkt 33.4 i totalentreprenørens brev av 14. oktober 2026 ble sendt 10. oktober 2026. Datoen er feil. Varselet ble sendt 8. oktober 2026."
               }
             ],
-            "brevtittel": "Retting av varseldatoen i sak KOE-17",
+            "brevtittel": "Sendedatoen for varselet i sak KOE-17",
             "tittelopplysninger": {
               "sak": {
                 "kode": "koe",
                 "loepenummer": 17
               }
             },
-            "traadtittel": "Retting av varseldatoen",
+            "traadtittel": "Sendedatoen for varselet",
             "brevhode": {
               "prosjektnavn": null,
               "kontraktsnavn": null,
@@ -9453,17 +9453,17 @@
             "brevtekst": [
               {
                 "gjelder": "a66e4f01-0000-4000-8000-00000000003c",
-                "laast": "Totalentreprenøren retter datoen for varselet om fristforlengelse etter NS 8407 punkt 33.4 i totalentreprenørens brev av 14. oktober 2026 til 7. oktober 2026. Datoen som gjaldt, var 8. oktober 2026, etter rettingen i brev K201-KOE-017-06 av 21. oktober 2026."
+                "laast": "Totalentreprenøren oppga i brev K201-KOE-017-06 av 21. oktober 2026 at varselet om fristforlengelse etter NS 8407 punkt 33.4 i totalentreprenørens brev av 14. oktober 2026 ble sendt 8. oktober 2026. Datoen er feil. Varselet ble sendt 7. oktober 2026."
               }
             ],
-            "brevtittel": "Retting av varseldatoen i sak KOE-17",
+            "brevtittel": "Sendedatoen for varselet i sak KOE-17",
             "tittelopplysninger": {
               "sak": {
                 "kode": "koe",
                 "loepenummer": 17
               }
             },
-            "traadtittel": "Retting av varseldatoen",
+            "traadtittel": "Sendedatoen for varselet",
             "brevhode": {
               "prosjektnavn": null,
               "kontraktsnavn": null,
@@ -9546,17 +9546,17 @@
             "brevtekst": [
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000047",
-                "laast": "Totalentreprenøren retter datoen for påberopelsen av irregulær endring i totalentreprenørens e-post av 22. oktober 2026 til 23. oktober 2026. Datoen som gjaldt, var 22. oktober 2026."
+                "laast": "Totalentreprenøren har oppgitt at påberopelsen av irregulær endring i totalentreprenørens e-post av 22. oktober 2026 ble sendt 22. oktober 2026. Datoen er feil. Kravet ble sendt 23. oktober 2026."
               }
             ],
-            "brevtittel": "Retting av kravdatoen i sak KOE-17",
+            "brevtittel": "Sendedatoen for kravet i sak KOE-17",
             "tittelopplysninger": {
               "sak": {
                 "kode": "koe",
                 "loepenummer": 17
               }
             },
-            "traadtittel": "Retting av kravdatoen",
+            "traadtittel": "Sendedatoen for kravet",
             "brevhode": {
               "prosjektnavn": null,
               "kontraktsnavn": null,
@@ -9643,17 +9643,17 @@
             "brevtekst": [
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000054",
-                "laast": "Totalentreprenøren retter datoen for varselet om justering av enhetsprisene etter NS 8407 punkt 34.3.3 første ledd for arbeidet «Justering av enhetspris for spunting» i totalentreprenørens e-post av 18. oktober 2026 til 16. oktober 2026. Datoen som gjaldt, var 18. oktober 2026."
+                "laast": "Totalentreprenøren har oppgitt at varselet om justering av enhetsprisene etter NS 8407 punkt 34.3.3 første ledd for arbeidet «Justering av enhetspris for spunting» i totalentreprenørens e-post av 18. oktober 2026 ble sendt 18. oktober 2026. Datoen er feil. Varselet ble sendt 16. oktober 2026."
               }
             ],
-            "brevtittel": "Retting av varseldatoen i sak KOE-17",
+            "brevtittel": "Sendedatoen for varselet i sak KOE-17",
             "tittelopplysninger": {
               "sak": {
                 "kode": "koe",
                 "loepenummer": 17
               }
             },
-            "traadtittel": "Retting av varseldatoen",
+            "traadtittel": "Sendedatoen for varselet",
             "brevhode": {
               "prosjektnavn": null,
               "kontraktsnavn": null,
@@ -9696,17 +9696,17 @@
             "brevtekst": [
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000058",
-                "laast": "Totalentreprenøren retter datoen for varselet om regningsarbeid etter NS 8407 punkt 34.4 for arbeidet «Regningsarbeid for omlegging av grøfta» i totalentreprenørens e-post av 18. oktober 2026 til 17. oktober 2026. Datoen som gjaldt, var 18. oktober 2026."
+                "laast": "Totalentreprenøren har oppgitt at varselet om regningsarbeid etter NS 8407 punkt 34.4 for arbeidet «Regningsarbeid for omlegging av grøfta» i totalentreprenørens e-post av 18. oktober 2026 ble sendt 18. oktober 2026. Datoen er feil. Varselet ble sendt 17. oktober 2026."
               }
             ],
-            "brevtittel": "Retting av varseldatoen i sak KOE-17",
+            "brevtittel": "Sendedatoen for varselet i sak KOE-17",
             "tittelopplysninger": {
               "sak": {
                 "kode": "koe",
                 "loepenummer": 17
               }
             },
-            "traadtittel": "Retting av varseldatoen",
+            "traadtittel": "Sendedatoen for varselet",
             "brevhode": {
               "prosjektnavn": null,
               "kontraktsnavn": null,
@@ -9786,17 +9786,17 @@
             "brevtekst": [
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000063",
-                "laast": "Totalentreprenøren retter datoen for varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter NS 8407 punkt 34.1.3 tredje ledd i totalentreprenørens e-post av 19. oktober 2026 til 15. oktober 2026. Datoen som gjaldt, var 19. oktober 2026."
+                "laast": "Totalentreprenøren har oppgitt at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter NS 8407 punkt 34.1.3 tredje ledd i totalentreprenørens e-post av 19. oktober 2026 ble sendt 19. oktober 2026. Datoen er feil. Varselet ble sendt 15. oktober 2026."
               }
             ],
-            "brevtittel": "Retting av varseldatoen i sak KOE-17",
+            "brevtittel": "Sendedatoen for varselet i sak KOE-17",
             "tittelopplysninger": {
               "sak": {
                 "kode": "koe",
                 "loepenummer": 17
               }
             },
-            "traadtittel": "Retting av varseldatoen",
+            "traadtittel": "Sendedatoen for varselet",
             "brevhode": {
               "prosjektnavn": null,
               "kontraktsnavn": null,
@@ -9910,17 +9910,17 @@
             "brevtekst": [
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000072",
-                "laast": "Totalentreprenøren retter datoen for kravet om justering av vederlaget i totalentreprenørens e-post av 24. oktober 2026 til 25. oktober 2026. Datoen som gjaldt, var 24. oktober 2026."
+                "laast": "Totalentreprenøren har oppgitt at kravet om justering av vederlaget i totalentreprenørens e-post av 24. oktober 2026 ble sendt 24. oktober 2026. Datoen er feil. Kravet ble sendt 25. oktober 2026."
               }
             ],
-            "brevtittel": "Retting av kravdatoen i sak KOE-17",
+            "brevtittel": "Sendedatoen for kravet i sak KOE-17",
             "tittelopplysninger": {
               "sak": {
                 "kode": "koe",
                 "loepenummer": 17
               }
             },
-            "traadtittel": "Retting av kravdatoen",
+            "traadtittel": "Sendedatoen for kravet",
             "brevhode": {
               "prosjektnavn": null,
               "kontraktsnavn": null,
@@ -10117,17 +10117,17 @@
             "brevtekst": [
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000082",
-                "laast": "Totalentreprenøren retter datoen for varselet om fristforlengelse etter NS 8407 punkt 33.4 i totalentreprenørens brev av 14. oktober 2026 til 9. oktober 2026. Datoen som gjaldt, var 7. oktober 2026, etter rettingen i brev K201-KOE-017-08 av 26. oktober 2026."
+                "laast": "Totalentreprenøren oppga i brev K201-KOE-017-08 av 26. oktober 2026 at varselet om fristforlengelse etter NS 8407 punkt 33.4 i totalentreprenørens brev av 14. oktober 2026 ble sendt 7. oktober 2026. Datoen er feil. Varselet ble sendt 9. oktober 2026."
               }
             ],
-            "brevtittel": "Retting av varseldatoen i sak KOE-17",
+            "brevtittel": "Sendedatoen for varselet i sak KOE-17",
             "tittelopplysninger": {
               "sak": {
                 "kode": "koe",
                 "loepenummer": 17
               }
             },
-            "traadtittel": "Retting av varseldatoen",
+            "traadtittel": "Sendedatoen for varselet",
             "brevhode": {
               "prosjektnavn": null,
               "kontraktsnavn": null,

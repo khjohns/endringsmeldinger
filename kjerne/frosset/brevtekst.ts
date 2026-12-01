@@ -1270,19 +1270,20 @@ function utsagnstekst(u: Utsagn, t: Tekst, regler: Regelsett): string {
     }
     case 'retting': {
       // Punkt 8 i samlevedtaket for retting av sendt brev (MM-U59), U-3 og D-9 i BF-50: den nye
-      // datoen, varselet eller kravet med henvisningen, og datoen som gjaldt da rettingen ble
+      // datoen, varselet eller kravet med henvisningen, og datoen som var oppgitt da rettingen ble
       // sendt. Brevet sier ikke virkningen. Ordlyden er design.
       const dokument = j.dokumentetTil(u.gjelder);
       const rettet = saken.rettetDato[u.gjelder];
-      let gjaldt: string;
-      if (rettet)
-        gjaldt = `${norskDato(rettet.dato)}, etter rettingen i ${j.brevet(rettet.dokument)}`;
+      let oppgitt: string;
+      if (rettet) oppgitt = norskDato(rettet.dato);
       else {
         const sendt = dagenSendt({ id: u.gjelder, dokument }, j.dokumentMed(u.gjelder)!);
         if (sendt === null) throw new KanIkkeUttrykkes(`datoen for ${u.gjelder} kan ikke leses`);
-        gjaldt = norskDato(sendt);
+        oppgitt = norskDato(sendt);
       }
-      return `Totalentreprenøren retter datoen for ${omtalenAvDetSomRettes(u.gjelder, j)} i ${j.brevet(dokument)} til ${norskDato(u.dato)}. Datoen som gjaldt, var ${gjaldt}.`;
+      const hvor = rettet ? `oppga i ${j.brevet(rettet.dokument)}` : 'har oppgitt';
+      const kort = j.element(u.gjelder).art === 'krav' ? 'Kravet' : 'Varselet';
+      return `Totalentreprenøren ${hvor} at ${omtalenAvDetSomRettes(u.gjelder, j)} i ${j.brevet(dokument)} ble sendt ${oppgitt}. Datoen er feil. ${kort} ble sendt ${norskDato(u.dato)}.`;
     }
     case 'innlegg':
       // MM-U47 punkt 2 og LV-U53: henvisningen, og partens tekst følger som utdypningen.

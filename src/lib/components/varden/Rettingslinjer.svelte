@@ -20,8 +20,6 @@
     rettbare: readonly string[];
     onrett?: (gjelder: string) => void;
   } = $props();
-
-  const flere = $derived(linjene.lagtTil.length > 1);
 </script>
 
 {#each linjene.lagtTil as r (r.gjelder)}
@@ -32,8 +30,7 @@
     <div class="datolinje">
       {#if rettet}
         <p>
-          {#if flere}{RETTING.gjelderDet(r.det)}{/if}
-          {RETTING.gjelder} <b>{dato(gjelder.dato)}</b>.
+          {RETTING.sendt(r.det)} <b>{dato(gjelder.dato)}</b>{RETTING.ifolge(gjelder)}
           <span class="tidligere">{RETTING.historikken(r.datoene)}</span>
         </p>
       {/if}

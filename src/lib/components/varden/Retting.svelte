@@ -65,7 +65,7 @@
     !valg.dato
       ? RETTING.skrivDatoen
       : valg.dato === gjeldende.dato
-        ? RETTING.uendret(gjeldende)
+        ? RETTING.uendret(r.det, gjeldende)
         : valg.dato > idag
           ? RETTING.etterIdag(valg.dato, idag)
           : null
@@ -116,12 +116,12 @@
   {hode}
   onsubmit={seBrevet}
   rader={[
-    { dt: RETTING.gjelderRad, dd: RETTING.detSomRettes(r.det, r.brev) },
-    { dt: RETTING.datoenRad, dd: RETTING.datoenVerdi(gjeldende) },
+    { dt: RETTING.detRad(r.det), dd: RETTING.brevet(r.brev) },
+    { dt: RETTING.sendtRad, dd: RETTING.sendtVerdi(gjeldende) },
   ]}
-  virkninger={[RETTING.egetBrev(r.brev), ...virkninger]}
+  {virkninger}
   dato={{
-    etikett: RETTING.etikett,
+    etikett: RETTING.etikett(r.det),
     hjelp: RETTING.datoHjelp,
     maks: idag,
     feil: visDatofeil || null,

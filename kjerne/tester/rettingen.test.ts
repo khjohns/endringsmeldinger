@@ -400,26 +400,26 @@ describe('lukket sak (MM-U59 punkt 24, EO-U39 punkt 68, D-8 i BF-50)', () => {
 });
 
 describe('brevet med rettingen (U-3 og D-9 i BF-50)', () => {
-  it('variant A: brevet nevner den nye datoen, varselet med henvisningen og datoen som gjaldt', () => {
+  it('variant A: brevet nevner datoen som var oppgitt, varselet med henvisningen og den nye datoen', () => {
     const { s, varselet } = medVarselet();
     const rad = s.send('TE', {
       ...retting(varselet, '2026-10-01'),
       utdypning: 'Feil i registreringen.',
     });
-    expect(rad.data.brevtittel).toBe('Retting av varseldatoen i sak KOE-17');
+    expect(rad.data.brevtittel).toBe('Sendedatoen for varselet i sak KOE-17');
     expect(laastTekst(rad)).toEqual([
-      'Totalentreprenøren retter datoen for varselet om fristforlengelse etter NS 8407 punkt\u00a033.4 i totalentreprenørens brev av 28. september 2026 til 1. oktober 2026. Datoen som gjaldt, var 28. september 2026.',
+      'Totalentreprenøren har oppgitt at varselet om fristforlengelse etter NS 8407 punkt\u00a033.4 i totalentreprenørens brev av 28. september 2026 ble sendt 28. september 2026. Datoen er feil. Varselet ble sendt 1. oktober 2026.',
     ]);
   });
 
-  it('variant C: tittelen på rettingen av et krav sier kravdatoen', () => {
+  it('variant C: tittelen på rettingen av et krav sier sendedatoen for kravet', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const krav = kravet(s.send('TE', fristkravLagtTil('2026-09-30')));
     const rad = s.send('TE', retting(krav, '2026-09-27'));
-    expect(rad.data.brevtittel).toBe('Retting av kravdatoen i sak KOE-17');
+    expect(rad.data.brevtittel).toBe('Sendedatoen for kravet i sak KOE-17');
     expect(laastTekst(rad)).toEqual([
-      'Totalentreprenøren retter datoen for kravet om fristforlengelse i totalentreprenørens brev av 30. september 2026 til 27. september 2026. Datoen som gjaldt, var 30. september 2026.',
+      'Totalentreprenøren har oppgitt at kravet om fristforlengelse i totalentreprenørens brev av 30. september 2026 ble sendt 30. september 2026. Datoen er feil. Kravet ble sendt 27. september 2026.',
     ]);
   });
 
@@ -428,7 +428,7 @@ describe('brevet med rettingen (U-3 og D-9 i BF-50)', () => {
     rett(s, varselet, '2026-09-30');
     rett(s, varselet, '2026-10-01');
     expect(laastTekst(s.send('TE', retting(varselet, '2026-09-27')))).toEqual([
-      'Totalentreprenøren retter datoen for varselet om fristforlengelse etter NS 8407 punkt\u00a033.4 i totalentreprenørens brev av 28. september 2026 til 27. september 2026. Datoen som gjaldt, var 1. oktober 2026, etter rettingen i brev K201-KOE-017-03 av 5. oktober 2026.',
+      'Totalentreprenøren oppga i brev K201-KOE-017-03 av 5. oktober 2026 at varselet om fristforlengelse etter NS 8407 punkt\u00a033.4 i totalentreprenørens brev av 28. september 2026 ble sendt 1. oktober 2026. Datoen er feil. Varselet ble sendt 27. september 2026.',
     ]);
   });
 });
@@ -443,7 +443,7 @@ describe('varselet i et krav fra løsningen (LV-U83, endret av MM-U63)', () => {
     const { s, varselet } = medVarselet();
     rett(s, varselet, '2026-10-01');
     expect(laastTekst(s.send('TE', FRISTKRAV_FRA_LOESNINGEN))).toEqual([
-      '1. Varselet om fristforlengelse\n\nVarsel om fristforlengelse etter NS 8407 punkt\u00a033.4 ble gitt i totalentreprenørens brev av 28. september 2026. Totalentreprenøren har rettet datoen for varselet til 1. oktober 2026 i brev K201-KOE-017-02 av 4. oktober 2026.',
+      '1. Varselet om fristforlengelse\n\nVarsel om fristforlengelse etter NS 8407 punkt\u00a033.4 ble gitt i totalentreprenørens brev av 28. september 2026. Totalentreprenøren har i brev K201-KOE-017-02 av 4. oktober 2026 opplyst at varselet ble sendt 1. oktober 2026.',
       fristforlengelse(2),
       '3. Begrunnelse',
     ]);
@@ -560,7 +560,7 @@ describe('arbeidet i brevet med rettingen (VS-U87 punkt 27, U-3 i BF-50)', () =>
     });
     const graving = utsagnet(rad);
     expect(laastTekst(s.send('TE', retting(graving, '2026-09-30')))).toEqual([
-      'Totalentreprenøren retter datoen for varselet om justering av enhetsprisene etter NS 8407 punkt\u00a034.3.3 første ledd for arbeidet «Graving» i totalentreprenørens brev av 28. september 2026 til 30. september 2026. Datoen som gjaldt, var 28. september 2026.',
+      'Totalentreprenøren har oppgitt at varselet om justering av enhetsprisene etter NS 8407 punkt\u00a034.3.3 første ledd for arbeidet «Graving» i totalentreprenørens brev av 28. september 2026 ble sendt 28. september 2026. Datoen er feil. Varselet ble sendt 30. september 2026.',
     ]);
   });
 });

@@ -27,7 +27,7 @@ import type { Handling } from '#kjerne/tester/klient.ts';
 const paastand = (holder: boolean, melding: string) => expect(holder, melding).toBe(true);
 const FORKLARING = 'Varselet ble sendt 16.10.2026, ikke 14.10.2026.';
 // Mellomrommet foran nummeret i den frosne tittelen kan være hardt (språkfila).
-const TITTEL = /^Retting av varseldatoen i sak KOE-17$/;
+const TITTEL = /^Sendedatoen for varselet i sak KOE-17$/;
 
 function aapne(punkt: string, side: 'TE' | 'BH') {
   let demosak: Demosak | null = null;
@@ -97,16 +97,13 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
         name: /^Rett datoen for varselet etter punkt\s33\.4$/,
       })
     );
-    // U-2: skjemaet sier hvilket varsel, datoen som gjelder med brevet, og at brevet står.
+    // U-2: skjemaet sier hvilket varsel og brev, og datoen varselet står som sendt.
     const skjema = within(screen.getByRole('form'));
+    expect(skjema.getByText('Varselet etter punkt 33.4')).toBeTruthy();
+    expect(skjema.getByText(/^Brev fra totalentreprenøren lagt til /)).toBeTruthy();
+    expect(skjema.getByText('14. oktober 2026')).toBeTruthy();
     expect(
-      skjema.getByText('Varselet etter punkt 33.4 i totalentreprenørens brev av 14. oktober 2026')
-    ).toBeTruthy();
-    expect(skjema.getByText('14. oktober 2026, oppgitt da brevet ble lagt til')).toBeTruthy();
-    expect(
-      skjema.getByText(
-        'Rettingen sendes i et eget brev til byggherren. Totalentreprenørens brev av 14. oktober 2026 står som det ble lagt til.'
-      )
+      skjema.getByLabelText(/^Ny dato for når varselet etter punkt\s33\.4 ble sendt/)
     ).toBeTruthy();
 
     await skriv('2026-10-16');
@@ -115,17 +112,17 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
     });
     await seBrevet();
     await screen.findByRole('article', { name: TITTEL });
-    // U-3: brevet ordrett før sending, med henvisningen, den nye datoen og datoen som gjaldt, og
+    // U-3: brevet ordrett før sending, med datoen som var oppgitt, henvisningen og den nye datoen, og
     // forklaringen under den faste teksten (D-9). Teksten er kjernens.
     const vist = lesBrevet(TITTEL);
     expect(vist[0]).toBe(
-      'Totalentreprenøren retter datoen for varselet om fristforlengelse etter NS 8407 punkt 33.4 i totalentreprenørens brev av 14. oktober 2026 til 16. oktober 2026. Datoen som gjaldt, var 14. oktober 2026.'
+      'Totalentreprenøren har oppgitt at varselet om fristforlengelse etter NS 8407 punkt 33.4 i totalentreprenørens brev av 14. oktober 2026 ble sendt 14. oktober 2026. Datoen er feil. Varselet ble sendt 16. oktober 2026.'
     );
     expect(vist).toContain(FORKLARING);
-    // U-4: «Når du sender» sier at datoen gjelder straks, også når den er tidligere.
+    // U-4: «Når du sender» sier at den nye datoen står i saken etter sendingen.
     const kontrollen = screen.getByRole('region', { name: 'Sending' });
     expect(kontrollen.textContent).toContain(
-      'Den nye datoen gjelder straks som din siste opplysning, også når den er tidligere.'
+      'Den nye datoen står i saken etter at brevet er sendt.'
     );
     expect(kontrollen.textContent).not.toMatch(/lukket/);
 
@@ -139,20 +136,19 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
     await kontrollerEtter(somForloep(BF), 6, k, paastand);
 
     await vi.waitFor(() =>
-      expect(kvitteringen()).toContain(
-        'Brevet er sendt til byggherren. 16. oktober 2026 er nå datoen som gjelder.'
+      expect(kvitteringen()).toMatch(
+        /Brevet er sendt til byggherren\. Varselet etter punkt\s33\.4 står nå som sendt 16\. oktober 2026\./
       )
     );
     await fireEvent.click(screen.getByRole('button', { name: 'Tilbake til saken' }));
-    // U-5: ved varselet datoen som gjelder og den tidligere, og rettingen som eget brev.
+    // U-5: ved varselet datoen det ble sendt med rettingen og den tidligere, og rettingen som eget brev.
     const varselet = await raden(VARSELET);
-    expect(varselet.tekst).toContain('Datoen som gjelder, er 16. oktober 2026.');
     expect(varselet.tekst).toContain(
-      'Oppgitt 14. oktober 2026. Rettet til 16. oktober 2026 i brev 2.'
+      'Varselet etter punkt 33.4 ble sendt 16. oktober 2026 ifølge brev 2. Først oppgitt 14. oktober 2026.'
     );
     expect(varselet.li.getByRole('button', { name: /^Rett datoen/ })).toBeTruthy();
-    expect((await raden('Retting av varseldatoen')).tekst).toContain(
-      'Retter datoen for varselet etter punkt 33.4 i totalentreprenørens brev av 14. oktober 2026 fra 14. oktober 2026 til 16. oktober 2026.'
+    expect((await raden('Sendedatoen for varselet')).tekst).toContain(
+      'Varselet etter punkt 33.4 i totalentreprenørens brev av 14. oktober 2026 ble sendt 16. oktober 2026, ikke 14. oktober 2026.'
     );
   });
 
@@ -160,9 +156,9 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
     aapne('varseldatoen-er-rettet-to-ganger', 'BH');
     await tilFristen();
     expect((await raden(VARSELET)).tekst).toContain(
-      'Datoen som gjelder, er 8. oktober 2026. Oppgitt 14. oktober 2026. Rettet til 16. oktober 2026 i brev 2, til 10. oktober 2026 i brev 3 og til 8. oktober 2026 i brev 6.'
+      'Varselet etter punkt 33.4 ble sendt 8. oktober 2026 ifølge brev 6. Først oppgitt 14. oktober 2026. Senere rettet til 16. oktober 2026 i brev 2 og 10. oktober 2026 i brev 3.'
     );
-    expect((await raden('fra 16. oktober 2026 til 10. oktober 2026')).tekst).toContain(
+    expect((await raden('ble sendt 10. oktober 2026, ikke 16. oktober 2026')).tekst).toContain(
       'Rettet på nytt i brev 6.'
     );
     expect(screen.queryByRole('button', { name: /^Rett datoen/ })).toBeNull();
@@ -180,7 +176,7 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
     await skriv('2026-10-14');
     await seBrevet();
     expect(felt()).toHaveAccessibleDescription(
-      /Datoen er den samme som datoen som gjelder, 14\. oktober 2026\. Skriv en annen dato\./
+      /Varselet etter punkt\s33\.4 står allerede som sendt 14\. oktober 2026\. Skriv en annen dato\./
     );
     await skriv('2099-01-01');
     await seBrevet();
@@ -204,9 +200,7 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
     await tilFristen();
     await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
     expect(
-      await screen.findByText(
-        'Datoen som gjelder for varselet, er 10. oktober 2026. Den er rettet i brev 3.'
-      )
+      await screen.findByText('Varselet ble sendt 10. oktober 2026 ifølge brev 3.')
     ).toBeTruthy();
   });
 
@@ -217,9 +211,7 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
       await screen.findByRole('button', { name: 'Svar på varselet om fristforlengelse' })
     );
     expect(
-      await screen.findByText(
-        'Datoen som gjelder for varselet, er 8. oktober 2026. Den er rettet i brev 6.'
-      )
+      await screen.findByText('Varselet ble sendt 8. oktober 2026 ifølge brev 6.')
     ).toBeTruthy();
   });
 
@@ -232,13 +224,13 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
     );
     const u = await k.utledning();
     const sendt = (d: string) => `Kravet ble sendt ${d}.`;
-    const linja = 'Datoen som gjelder for varselet, er 10. oktober 2026. Den er rettet i brev 3.';
+    const linja = 'Varselet ble sendt 10. oktober 2026 ifølge brev 3.';
     render(Varseldatoer, { u, spor: 'frist', sendt });
     expect(screen.getByText(linja)).toBeTruthy();
     cleanup();
     render(Varseldatoer, { u, spor: 'frist', sendt, svaretSendt: '2026-10-20' });
     expect(screen.queryByText(linja)).toBeNull();
-    expect(screen.queryByText(/Datoen som gjelder for varselet/)).toBeNull();
+    expect(screen.queryByText(/Varselet ble sendt/)).toBeNull();
   });
 
   it('kravskjemaet viser varseldatoen som gjelder, og lenken til rettingen beholder utkastet (U-10)', async () => {
@@ -248,12 +240,12 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
       await screen.findByRole('button', { name: /^Send krav om fristforlengelse/ })
     );
     expect(
-      await screen.findByText(/^Varselet ble sendt 10\. oktober 2026\. Datoen er rettet i brev 3\./)
+      await screen.findByText(/^Varselet ble sendt 10\. oktober 2026 ifølge brev 3\./)
     ).toBeTruthy();
     // Påminnelsen ved det første kravet viser datoen som gjelder i egen setning (U-5).
     expect(
       screen.getByText(
-        /^Varsel etter punkt\s33\.4 i totalentreprenørens brev av 14\. oktober 2026\. Datoen som gjelder, er 10\. oktober 2026\. Den er rettet i brev 3\.$/
+        /^Varsel etter punkt\s33\.4 i totalentreprenørens brev av 14\. oktober 2026\. Varselet ble sendt 10\. oktober 2026 ifølge brev 3\.$/
       )
     ).toBeTruthy();
     const begrunnelse = screen.getByRole('textbox', { name: /^Begrunnelse/ });
@@ -261,7 +253,7 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
     await fireEvent.click(screen.getByRole('button', { name: 'Rett datoen i et eget brev' }));
     expect(await screen.findByLabelText(/^Ny dato/)).toBeTruthy();
     expect(
-      within(screen.getByRole('form')).getByText('10. oktober 2026, rettet i brev 3')
+      within(screen.getByRole('form')).getByText('10. oktober 2026 ifølge brev 3')
     ).toBeTruthy();
     await fireEvent.click(screen.getByRole('link', { name: /^Tilbake til/ }));
     // Utkastet til kravet står ved siden av utkastet til rettingen.
@@ -291,9 +283,11 @@ describe('datoene i svartråden og svarskjemaene (BF-50)', () => {
     await tilFristen();
     const svar = await raden('Svar på krav om fristforlengelse');
     expect(svar.tekst).toContain(
-      'Da svaret ble sendt, var datoen for varselet etter punkt 33.4 8. oktober 2026. Datoen sto i brev 6.'
+      'Varselet etter punkt 33.4 var oppgitt som sendt 8. oktober 2026 i brev 6 da svaret ble sendt.'
     );
-    expect((await raden(VARSELET)).tekst).toContain('Datoen som gjelder, er 7. oktober 2026.');
+    expect((await raden(VARSELET)).tekst).toContain(
+      'Varselet etter punkt 33.4 ble sendt 7. oktober 2026 ifølge brev'
+    );
   });
 
   it.each([
@@ -301,30 +295,30 @@ describe('datoene i svartråden og svarskjemaene (BF-50)', () => {
       'byggherren-kan-svare-paa-forholdet',
       /^Irregulær endring/,
       'Svar på det nye brevet',
-      [/Datoen som gjelder for påberopelsen, er 23\. oktober 2026\. Den er rettet i brev \d+\./],
+      [/Påberopelsen ble sendt 23\. oktober 2026 ifølge brev \d+\./],
     ],
     [
       'byggherren-kan-svare-paa-varslene-i-brevet',
       /^Vederlagsjustering/,
       'Svar på varslene',
       [
-        /Datoen som gjelder for varselet, er 16\. oktober 2026\. Den er rettet i brev \d+\./,
-        /Datoen som gjelder for varselet, er 17\. oktober 2026\. Den er rettet i brev \d+\./,
+        /Varselet ble sendt 16\. oktober 2026 ifølge brev \d+\./,
+        /Varselet ble sendt 17\. oktober 2026 ifølge brev \d+\./,
       ],
     ],
     [
       'byggherren-kan-svare-bare-paa-varslene-i-kravet',
       /^Vederlagsjustering/,
       'Svar på varselet om regningsarbeid',
-      [/Datoen som gjelder for varselet, er 25\. oktober 2026\. Den er rettet i brev \d+\./],
+      [/Varselet ble sendt 25\. oktober 2026 ifølge brev \d+\./],
     ],
     [
       'byggherren-kan-svare-paa-vederlagskravet',
       /^Vederlagsjustering/,
       'Svar på kravet',
       [
-        /Datoen som gjelder for varselet, er 15\. oktober 2026\. Den er rettet i brev \d+\./,
-        /Datoen som gjelder for varselet, er 16\. oktober 2026\. Den er rettet i brev \d+\./,
+        /Varselet ble sendt 15\. oktober 2026 ifølge brev \d+\./,
+        /Varselet ble sendt 16\. oktober 2026 ifølge brev \d+\./,
       ],
     ],
   ] as const)(

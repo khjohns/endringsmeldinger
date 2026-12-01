@@ -44,12 +44,6 @@
     const s = u.spor.forhold.gjeldendeSvar;
     return s ? (brevene(u).find((b) => b.id === s.dokument) ?? null) : null;
   });
-  // Påberopelsen er den første opplysningen i rekken av korrigeringer.
-  const paaberopelsen = $derived.by(() => {
-    let o = opplysningen;
-    while (o.forrige) o = o.forrige;
-    return o.brev;
-  });
   const lukket = $derived(avsluttetAvTe(u));
   const sporbrev = $derived(brevene(u).filter((b) => b.spor.includes('forhold')));
 
@@ -113,10 +107,7 @@
     { dt: KORRIGERING.duKorrigerer, dd: KORRIGERING.opplysningen(opplysningen) },
     { dt: KORRIGERING.oppgittI, dd: KORRIGERING.brevet(opplysningen.brev) },
   ]}
-  virkninger={[
-    KORRIGERING.egetBrev(paaberopelsen, svarbrevet),
-    ...(lukket ? [KORRIGERING.lukket] : []),
-  ]}
+  virkninger={[KORRIGERING.straks, ...(lukket ? [KORRIGERING.lukket] : [])]}
   dato={{
     etikett: KORRIGERING.nyDato(opplysningen.hva),
     hjelp: KORRIGERING.datoHjelp,

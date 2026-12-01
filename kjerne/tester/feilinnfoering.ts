@@ -8442,10 +8442,10 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F1309k',
-    feilklasse: 'rettingen av en kravdato får tittelen for varseldatoen (U-3 i BF-50)',
+    feilklasse: 'rettingen av datoen et krav ble sendt får tittelen for et varsel (U-3 i BF-50)',
     fil: `${K}/frosset/brevtittel.ts`,
     endringer: [['RETTINGSTITTEL[rettes(x.gjelder)]', 'RETTINGSTITTEL.varsel']],
-    mal: ['variant C: tittelen på rettingen av et krav sier kravdatoen'],
+    mal: ['variant C: tittelen på rettingen av et krav sier sendedatoen for kravet'],
   },
   {
     id: 'F1309l',

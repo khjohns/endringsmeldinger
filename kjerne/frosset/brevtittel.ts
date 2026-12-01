@@ -171,8 +171,8 @@ export const UTSAGNSTITTEL = {
 
 /** U-3 i BF-50: tittelen på brevet med rettingen av datoen for et varsel eller et krav. Ordlyden er design. */
 export const RETTINGSTITTEL = {
-  varsel: 'Retting av varseldatoen',
-  krav: 'Retting av kravdatoen',
+  varsel: 'Sendedatoen for varselet',
+  krav: 'Sendedatoen for kravet',
 } as const;
 
 /** Om rettingen `gjelder` retter datoen for et varsel eller et krav. */

@@ -120,7 +120,7 @@
     { dt: KUNNSKAPSDATO.gjelder, dd: KUNNSKAPSDATO.varselet(varselbrevet) },
     { dt: KUNNSKAPSDATO.sisteOpplysning, dd: KUNNSKAPSDATO.opplysningen(siste) },
   ]}
-  virkninger={[KUNNSKAPSDATO.egetBrev(svarbrevet), ...(lukket ? [KUNNSKAPSDATO.lukket] : [])]}
+  virkninger={[KUNNSKAPSDATO.straks, ...(lukket ? [KUNNSKAPSDATO.lukket] : [])]}
   dato={{
     etikett: KUNNSKAPSDATO.etikett,
     hjelp: KUNNSKAPSDATO.datoHjelp,
