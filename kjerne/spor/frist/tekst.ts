@@ -1,7 +1,7 @@
 /**
- * Teksten i fristsporet: kravet og standpunktene i svaret i brevteksten, ordene brevet bruker om
- * sporet, og leddene i linjen for byggherrens standpunkt. `frosset/brevtekst.ts` slår opp her
- * gjennom `BREVTEKST` og `I_SPORENE`, og `frosset/linje.ts` gjennom `LINJE` (#1783).
+ * Sammensetningen av krav, svar og linjen for byggherrens standpunkt i fristsporet.
+ * `frosset/brevtekst.ts` slår opp her gjennom `BREVTEKST` og `I_SPORENE`, og
+ * `frosset/linje.ts` gjennom `LINJE` (#1783).
  */
 
 import {
@@ -9,7 +9,6 @@ import {
   helt,
   KanIkkeUttrykkes,
   kravetErstatter,
-  opplistet,
   tidligere,
   type Brevpunkt,
   type Journalen,
@@ -20,19 +19,12 @@ import {
 } from '../../frosset/brevdeler.ts';
 import { standpunktet, virkningen } from '../../frosset/byggeklosser.ts';
 import type { Sporslinje } from '../../frosset/linje.ts';
-import {
-  dager,
-  FORHOLDET,
-  INNLEDNINGEN,
-  INNSIGELSEN_MOT,
-  SENT_I_LINJEN,
-} from '../../frosset/tekst.ts';
+import { FORHOLDET, INNLEDNINGEN } from '../../frosset/tekst.ts';
 import { Uforstaatt } from '../../format/skjema.ts';
 import {
   betegnelsen,
   hindringenEtter,
   innsigelsenIFristen,
-  type InnsigelseIFristen,
   innholdIFristen,
   svaretGjelderFristvarselet,
   type FristIKravet,
@@ -40,14 +32,13 @@ import {
 import { svarPaaForesporsler } from './frysing.ts';
 import { fristnoekkel } from './utledning.ts';
 import type { Krav } from '../../typer.ts';
-
-/** Navnet på innsigelsen i lagslinjen (LV-U79, LV-U34). */
-const INNSIGELSENE_I_FRISTEN: Record<InnsigelseIFristen['innsigelse'], string> = {
-  '33.4': INNSIGELSEN_MOT.varselet('33.4'),
-  '33.6.2': INNSIGELSEN_MOT.forespoerselssvaret,
-  '33.6.1': INNSIGELSEN_MOT.spesifiseringen,
-  hindring: INNSIGELSEN_MOT.hindringen,
-};
+import {
+  fristMedDager,
+  FRISTKRAVETS_ORDLYD,
+  FRISTLINJENS_ORDLYD,
+  FRISTSVARETS_ORDLYD,
+  INNSIGELSENE_I_FRISTEN,
+} from './ordlyd.ts';
 
 /** Fristen `gjelder` i kravet (KA-U74). */
 function fristenI(krav: Krav, gjelder: string): FristIKravet {
@@ -58,12 +49,12 @@ function fristenI(krav: Krav, gjelder: string): FristIKravet {
 
 /** Dagene byggherren måtte forstå for én frist, med fristens betegnelse (VS-U4). */
 const maatteForstaaForFristen = (krav: Krav, frist: string, antall: number): string =>
-  `${dager(antall)} for frist ${betegnelsen(fristenI(krav, frist))}`;
+  fristMedDager(betegnelsen(fristenI(krav, frist)), antall);
 
 /** Fristene og dagene i kravet, som brevet omtaler kravet med i trekket (KA-U22). */
 const fristeneMedDager = (krav: Krav): string =>
-  opplistet(
-    innholdIFristen(krav).frister.map((f) => `${dager(f.dager)} for frist ${betegnelsen(f)}`)
+  FRISTKRAVETS_ORDLYD.fristene(
+    innholdIFristen(krav).frister.map((f) => fristMedDager(betegnelsen(f), f.dager))
   );
 
 /**
@@ -75,11 +66,11 @@ function varselpunkt(t: Tekst): Brevpunkt[] {
   return [
     {
       punkt: '33.4',
-      overskrift: 'Varselet om fristforlengelse',
+      overskrift: FRISTKRAVETS_ORDLYD.varseloverskrift,
       avsnitt: [
         foer === undefined
-          ? 'Totalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt 33.4.'
-          : gitt(foer, 'Varsel om fristforlengelse etter NS 8407 punkt 33.4', t),
+          ? FRISTKRAVETS_ORDLYD.varselGittHer
+          : gitt(foer, FRISTKRAVETS_ORDLYD.varselGittFoer, t),
       ],
     },
   ];
@@ -97,9 +88,7 @@ function fristkravtekst(k: Krav, t: Tekst): Brevpunkt[] {
   const innledning: string[] = [];
   // LV-U18 setning 3: kravet som viser til forespørselen, sier det (HF-U1).
   if (k.gjelder)
-    innledning.push(
-      `Kravet er svar på byggherrens forespørsel etter NS 8407 punkt 33.6.2 i ${j.brevet(j.dokumentetTil(k.gjelder))}.`
-    );
+    innledning.push(FRISTKRAVETS_ORDLYD.svarPaaForesporsel(j.brevet(j.dokumentetTil(k.gjelder))));
   // KA-U52 punkt 4, LV-U56: setningen om kravet det erstatter står før fristene.
   if (k.erstatter) innledning.push(kravetErstatter(k.erstatter, j));
   const versjoner = tidligere(k, j);
@@ -113,15 +102,16 @@ function fristkravtekst(k: Krav, t: Tekst): Brevpunkt[] {
       sisteForm.set(frist.id, frist);
       sisteKrav.set(frist.id, v);
     }
-  const avsnitt = [
-    'Totalentreprenøren krever fristforlengelse for fristene i kontrakten under, med antall dager etter NS 8407 punkt 33.6.1. Dagene gjelder hver frist for seg.',
-  ];
+  const avsnitt = [FRISTKRAVETS_ORDLYD.fristinnledning];
   for (const f of innholdIFristen(k).frister) {
     const siste = sisteForm.get(f.id);
-    const setninger = [`Frist ${betegnelsen(f)}: ${dager(f.dager)}.`];
+    const setninger = [FRISTKRAVETS_ORDLYD.frist(betegnelsen(f), f.dager)];
     if (siste && fristnoekkel(siste) !== fristnoekkel(f))
       setninger.push(
-        `Fristen erstatter frist ${betegnelsen(siste)} i ${j.brevet(sisteKrav.get(f.id)!.dokument)}.`
+        FRISTKRAVETS_ORDLYD.erstattetFrist(
+          betegnelsen(siste),
+          j.brevet(sisteKrav.get(f.id)!.dokument)
+        )
       );
     avsnitt.push(setninger.join(' '));
   }
@@ -131,16 +121,14 @@ function fristkravtekst(k: Krav, t: Tekst): Brevpunkt[] {
       throw new KanIkkeUttrykkes(
         `trekket gjelder fristen ${id}, som ikke står i forrige kravversjon`
       );
-    avsnitt.push(
-      `Frist ${betegnelsen(f)}: Totalentreprenøren trekker kravet om forlengelse av fristen, fremsatt i ${j.brevet(forrige.dokument)}.`
-    );
+    avsnitt.push(FRISTKRAVETS_ORDLYD.trukketFrist(betegnelsen(f), j.brevet(forrige.dokument)));
   }
   return [
     ...(innledning.length
       ? [{ punkt: INNLEDNINGEN, overskrift: null, avsnitt: [innledning.join(' ')] }]
       : []),
     ...varselpunkt(t),
-    { punkt: 'frister', overskrift: 'Fristforlengelse', avsnitt },
+    { punkt: 'frister', overskrift: FRISTKRAVETS_ORDLYD.fristoverskrift, avsnitt },
   ];
 }
 
@@ -151,32 +139,34 @@ function fristkravtekst(k: Krav, t: Tekst): Brevpunkt[] {
  */
 function temaer(krav: Krav): Tema[] {
   return [
-    { punkt: FORHOLDET, overskrift: 'Forholdet' },
-    { punkt: '33.4', overskrift: 'Varselet om fristforlengelse (punkt 33.4)' },
-    { punkt: '33.6.2', overskrift: 'Svaret på forespørselen (punkt 33.6.2)' },
+    { punkt: FORHOLDET, overskrift: FRISTSVARETS_ORDLYD.forholdet },
+    { punkt: '33.4', overskrift: FRISTSVARETS_ORDLYD.varselet },
+    { punkt: '33.6.2', overskrift: FRISTSVARETS_ORDLYD.forespoerselssvaret },
     // Bestemmelsen står i teksten, som leser den av påberopelsen svaret gjelder.
-    { punkt: 'hindring', overskrift: 'Hindringen' },
-    { punkt: 'spesifisering', overskrift: 'Spesifiseringen av kravet (punkt 33.6.1)' },
+    { punkt: 'hindring', overskrift: FRISTSVARETS_ORDLYD.hindringen },
+    { punkt: 'spesifisering', overskrift: FRISTSVARETS_ORDLYD.spesifiseringen },
     // KA-U74: ett punkt for dagene i hver frist, med fristens `id`.
     ...innholdIFristen(krav).frister.map((f) => ({
       punkt: f.id,
-      overskrift: `Dagene for frist ${betegnelsen(f)}`,
+      overskrift: FRISTSVARETS_ORDLYD.dagene(betegnelsen(f)),
     })),
   ];
 }
 
 /** Dagene byggherren godkjenner for fristen, som en setning med liten forbokstav (KA-U74). */
 function dagerForFristen(resultat: string, frist: FristIKravet, vurdert: number): string {
-  const navn = `frist ${betegnelsen(frist)}`;
-  if (resultat === 'godkjent') return `for ${navn} godkjenner byggherren ${dager(vurdert)}.`;
-  if (resultat === 'delvis_godkjent')
-    return `for ${navn} godkjenner byggherren ${dager(vurdert)} av de krevde ${dager(frist.dager)}.`;
-  if (resultat === 'avslaatt') return `for ${navn} avslår byggherren kravet.`;
-  throw new KanIkkeUttrykkes(`standpunktet ${resultat} har ingen brevtekst`);
+  const navn = betegnelsen(frist);
+  switch (resultat) {
+    case 'godkjent':
+      return FRISTSVARETS_ORDLYD.godkjent(navn, vurdert);
+    case 'delvis_godkjent':
+      return FRISTSVARETS_ORDLYD.delvisGodkjent(navn, vurdert, frist.dager);
+    case 'avslaatt':
+      return FRISTSVARETS_ORDLYD.avslaatt(navn);
+    default:
+      throw new KanIkkeUttrykkes(`standpunktet ${resultat} har ingen brevtekst`);
+  }
 }
-
-/** Kravet i sporet med kontraktens ord (`kravetOm`). */
-const KRAVET_OM = 'fristforlengelse';
 
 /**
  * Rettidigheten etter § 33.6.2 gjelder TEs svar på forespørselen, ikke et varsel (LV-U20), og
@@ -189,17 +179,13 @@ function foresporselenTil(gjelder: string, j: Journalen): string {
 }
 
 export const BREVTEKSTEN_I_FRISTEN = {
-  varseletISvaret: {
-    '33.4': 'varselet om fristforlengelse etter NS 8407 punkt 33.4',
-    '33.6.2': 'totalentreprenørens svar på forespørselen etter NS 8407 punkt 33.6.2',
-  },
-  svaretGjelder: () => `kravet om ${KRAVET_OM}`,
+  varseletISvaret: FRISTSVARETS_ORDLYD.varseletISvaret,
+  svaretGjelder: FRISTSVARETS_ORDLYD.svaretGjelder,
   krav: fristkravtekst,
   // KA-U33: kravet begrunner antallet dager.
-  utdypningensPunkt: { punkt: 'begrunnelse', overskrift: 'Begrunnelse' },
-  kravetOm: KRAVET_OM,
-  innledning: (krav, { j }) =>
-    `Byggherren svarer på totalentreprenørens krav om ${KRAVET_OM} i ${j.brevet(krav.dokument)}.`,
+  utdypningensPunkt: { punkt: 'begrunnelse', overskrift: FRISTKRAVETS_ORDLYD.begrunnelse },
+  kravetOm: FRISTKRAVETS_ORDLYD.kravetOm,
+  innledning: (krav, { j }) => FRISTSVARETS_ORDLYD.innledning(j.brevet(krav.dokument)),
   temaer,
   punkteneUtenLagFoerst: true,
   punktet: (p) => {
@@ -222,7 +208,7 @@ export const BREVTEKSTEN_I_FRISTEN = {
     return i && helt(INNSIGELSENE_I_FRISTEN[i.innsigelse]);
   },
   rettidighetUtenVarsel: { '33.6.2': foresporselenTil },
-  enigI: 'antallet dager',
+  enigI: FRISTSVARETS_ORDLYD.enigI,
   trukket: fristeneMedDager,
 } satisfies Kravsporsbrevtekst;
 
@@ -230,20 +216,20 @@ export const BREVTEKSTEN_I_FRISTEN = {
 export const STANDPUNKTENE_I_FRISTEN = {
   // VS-U95: standpunktet åpner ikke et lag, så teksten sier ingen følge. Ordlyden er design.
   ikke_svar: (p, _krav, _s, j) =>
-    `byggherren gjør gjeldende at totalentreprenørens begrunnelse i ${j.brevet(j.dokumentetTil(p.gjelder))} ikke er et svar på forespørselen etter NS 8407 punkt 33.6.2 annet ledd.`,
+    FRISTSVARETS_ORDLYD.ikkeSvar(j.brevet(j.dokumentetTil(p.gjelder))),
   // KA-U81: ett standpunkt, og teksten nevner begge vilkårene. Ordlyden er design.
   hindring: (p, _krav, s, j) => {
     const hjemmel = hindringenEtter(s.paaberopelse ? j.krav(s.paaberopelse) : null);
     return p.oppfylt
-      ? `byggherren legger til grunn at fremdriften er hindret, og at hindringen skyldes forholdet (NS 8407 punkt ${hjemmel}).`
-      : `byggherren legger ikke til grunn at fremdriften er hindret, eller at en hindring skyldes forholdet (NS 8407 punkt ${hjemmel}).`;
+      ? FRISTSVARETS_ORDLYD.medHindring(hjemmel)
+      : FRISTSVARETS_ORDLYD.utenHindring(hjemmel);
   },
   spesifisering: (p, krav) =>
     p.iTide
-      ? 'byggherren gjør ikke gjeldende at kravet om fristforlengelse ble spesifisert for sent (NS 8407 punkt 33.6.1).'
-      : `byggherren gjør gjeldende at kravet om fristforlengelse ble spesifisert for sent, og at totalentreprenøren bare har krav på den fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på: ${opplistet(
+      ? FRISTSVARETS_ORDLYD.spesifisertITide
+      : FRISTSVARETS_ORDLYD.spesifisertForSent(
           p.maatteForstaa!.map((m) => maatteForstaaForFristen(krav, m.frist, m.dager))
-        )} (NS 8407 punkt 33.6.1).`,
+        ),
   dager: (p, krav) => dagerForFristen(p.resultat, fristenI(krav, p.gjelder), p.vurdert),
 } satisfies Standpunktstekster<'ikke_svar' | 'hindring' | 'spesifisering' | 'dager'>;
 
@@ -272,16 +258,16 @@ export const LINJEN_I_FRISTEN = {
     return {
       // KA-U81: som brevteksten nevner linjen begge vilkårene.
       hindring: hindring?.oppfylt
-        ? `fremdriften er hindret av forholdet (punkt ${hindringenEtter(paaberopelse)})`
-        : `avslått: fremdriften er ikke hindret, eller hindringen skyldes ikke forholdet (punkt ${hindringenEtter(paaberopelse)})`,
+        ? FRISTLINJENS_ORDLYD.medHindring(hindringenEtter(paaberopelse))
+        : FRISTLINJENS_ORDLYD.utenHindring(hindringenEtter(paaberopelse)),
       // Bare fristene med dager, med fristens betegnelse som i brevteksten (#1931).
       spesifisering: spesifisert?.iTide
-        ? 'ingen innsigelse om at kravet ble spesifisert for sent (punkt 33.6.1)'
+        ? FRISTLINJENS_ORDLYD.spesifisertITide
         : medDager.length
-          ? `godkjent med ${opplistet(
+          ? FRISTLINJENS_ORDLYD.spesifisertForSentMedDager(
               medDager.map((m) => maatteForstaaForFristen(krav(), m.frist, m.dager))
-            )} (punkt 33.6.1)`
-          : 'avslått (punkt 33.6.1)',
+            )
+          : FRISTLINJENS_ORDLYD.spesifisertForSentUtenDager,
     };
   },
   egetLedd: () => undefined,
@@ -291,7 +277,7 @@ export const LINJEN_I_FRISTEN = {
     if (svaretGjelderFristvarselet(svar))
       return svar.standpunkter.flatMap((p) =>
         p.art === 'rettidighet' && p.iTide
-          ? [{ tekst: `${SENT_I_LINJEN['33.4']} kom i tide`, virkning: virkningen(v, p.id) }]
+          ? [{ tekst: FRISTLINJENS_ORDLYD.varseletKomITide, virkning: virkningen(v, p.id) }]
           : []
       );
     const dagene = svar.standpunkter.filter((d) => d.art === 'dager');
@@ -301,12 +287,12 @@ export const LINJEN_I_FRISTEN = {
       dagene.map((d) => d.gjelder)
     );
     return dagene.map((d) => {
-      const frist = `for frist ${betegnelsen(fristenI(krav, d.gjelder))}`;
+      const frist = betegnelsen(fristenI(krav, d.gjelder));
       return {
         tekst:
           d.resultat === 'avslaatt'
-            ? `avslått ${frist}`
-            : `godkjent med ${dager(d.vurdert)} ${frist}`,
+            ? FRISTLINJENS_ORDLYD.avslaatt(frist)
+            : FRISTLINJENS_ORDLYD.godkjent(frist, d.vurdert),
         virkning: virkningen(v, d.id),
       };
     });

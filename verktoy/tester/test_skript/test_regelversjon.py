@@ -108,11 +108,14 @@ def kjerne(repo):
         # #309: det samme gjelder hver fil i frosset/.
         pytest.param({"kjerne/frosset/frysing.ts": "b\n", **_kjerne(5, 3)}, 1, id="frysingen med bare ny projeksjonsversjon"),
         pytest.param({"kjerne/frosset/frysing.ts": "b\n", **_kjerne(6, 3)}, 0, id="frysingen med begge versjonene"),
-        # #1783: frysingen og teksten i et spor dekkes som frosset/, de andre rollene som resten av kjernen.
+        # #1783, #2297: frysingen, teksten og ordlyden i et spor dekkes som frosset/.
         pytest.param({"kjerne/spor/vederlag/frysing.ts": "b\n", **_kjerne(5, 3)}, 1, id="frysingen i et spor med bare ny projeksjonsversjon"),
         pytest.param({"kjerne/spor/vederlag/frysing.ts": "b\n", **_kjerne(6, 3)}, 0, id="frysingen i et spor med begge versjonene"),
         pytest.param({"kjerne/spor/frist/tekst.ts": "b\n", **_kjerne(5, 3)}, 1, id="teksten i et spor med bare ny projeksjonsversjon"),
         pytest.param({"kjerne/spor/frist/tekst.ts": "b\n", **_kjerne(6, 3)}, 0, id="teksten i et spor med begge versjonene"),
+        pytest.param({"kjerne/spor/frist/ordlyd.ts": "b\n", **_kjerne(5, 3)}, 1, id="ordlyden i et spor med bare ny projeksjonsversjon"),
+        pytest.param({"kjerne/spor/frist/ordlyd.ts": "b\n", **_kjerne(6, 2)}, 1, id="ordlyden i et spor med bare ny regelversjon"),
+        pytest.param({"kjerne/spor/frist/ordlyd.ts": "b\n", **_kjerne(6, 3)}, 0, id="ordlyden i et spor med begge versjonene"),
         pytest.param({"kjerne/spor/vederlag/utledning.ts": "b\n", **_kjerne(5, 3)}, 0, id="utledningen i et spor med ny projeksjonsversjon"),
         pytest.param({"kjerne/spor/vederlag/frysing/x.ts": "b\n", **_kjerne(5, 3)}, 0, id="en fil under en mappe som heter som en rolle"),
         pytest.param({"kjerne/tester/kjerne.test.ts": "b\n"}, 0, id="bare testene"),

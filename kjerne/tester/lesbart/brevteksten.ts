@@ -238,18 +238,9 @@ export const BREVTEKSTEN: Lesbar[] = [
     'frosset/tekst.ts',
     'brevtekst',
     'INNSIGELSEN_MOT',
-    [
-      'frosset/brevtekst.ts',
-      'spor/forhold/tekst.ts',
-      'spor/frist/tekst.ts',
-      'spor/vederlag/tekst.ts',
-    ],
+    ['frosset/brevtekst.ts', 'spor/forhold/tekst.ts', 'spor/vederlag/tekst.ts'],
   ],
-  [
-    'INNSIGELSEN_MOT',
-    'brevtekst',
-    'forholdet varselet forespoerselssvaret spesifiseringen hindringen beregningsregelen tilbudet',
-  ],
+  ['INNSIGELSEN_MOT', 'brevtekst', 'forholdet varselet beregningsregelen tilbudet'],
   ['frosset/tekst.ts', 'brevtekst', 'vilkaaretILagslinjen', ['frosset/brevtekst.ts']],
   [
     'frosset/brevdeler.ts',
@@ -298,7 +289,37 @@ export const BREVTEKSTEN: Lesbar[] = [
     'INNLEDNINGEN',
     ['frosset/brevtekst.ts', 'spor/frist/tekst.ts', 'spor/vederlag/tekst.ts'],
   ],
-  ['frosset/tekst.ts', 'brevtekst', 'dager', ['spor/frist/tekst.ts']],
+  ['frosset/ordlyd.ts', 'brevtekst', 'dager', ['spor/frist/ordlyd.ts']],
+  [
+    'frosset/ordlyd.ts',
+    'brevtekst',
+    'VARSELET_ETTER_33_4 varselinnsigelse',
+    ['frosset/tekst.ts', 'spor/frist/ordlyd.ts'],
+  ],
+  [
+    'spor/frist/ordlyd.ts',
+    'brevtekst',
+    'FRISTKRAVETS_ORDLYD FRISTSVARETS_ORDLYD FRISTLINJENS_ORDLYD INNSIGELSENE_I_FRISTEN fristMedDager',
+    ['spor/frist/tekst.ts'],
+  ],
+  [
+    'FRISTKRAVETS_ORDLYD',
+    'brevtekst',
+    'svarPaaForesporsel varseloverskrift varselGittHer varselGittFoer fristoverskrift fristinnledning frist erstattetFrist trukketFrist begrunnelse kravetOm fristene',
+    ['spor/frist/tekst.ts'],
+  ],
+  [
+    'FRISTSVARETS_ORDLYD',
+    'brevtekst',
+    'varseletISvaret svaretGjelder innledning forholdet varselet forespoerselssvaret hindringen spesifiseringen dagene enigI ikkeSvar medHindring utenHindring spesifisertITide spesifisertForSent godkjent delvisGodkjent avslaatt',
+    ['spor/frist/tekst.ts'],
+  ],
+  [
+    'FRISTLINJENS_ORDLYD',
+    'brevtekst',
+    'medHindring utenHindring spesifisertITide spesifisertForSentMedDager spesifisertForSentUtenDager varseletKomITide godkjent avslaatt',
+    ['spor/frist/tekst.ts'],
+  ],
   ['frosset/tekst.ts', 'brevtekst', 'kroner', ['frosset/brevdeler.ts', 'frosset/brevtekst.ts']],
   // OV-U79, LV-U45: typen korrespondanse i omtalen i brevet, med ordene skjemaet og visningen
   // deler (#807).
@@ -371,7 +392,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'frosset/brevdeler.ts',
     'brevtekst',
-    'Journalen KanIkkeUttrykkes PRODUKTIVITET eksMva erDato kravpostenI norskDato opplistet punktum tidligere',
+    'Journalen KanIkkeUttrykkes PRODUKTIVITET eksMva erDato kravpostenI norskDato punktum tidligere',
     [
       'frosset/brevtekst.ts',
       'spor/forhold/tekst.ts',
@@ -433,7 +454,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'frosset/tekst.ts',
     'brevtekst',
     'kroner SENT_I_LINJEN',
-    ['frosset/linje.ts', 'spor/vederlag/tekst.ts', 'spor/frist/tekst.ts'],
+    ['frosset/linje.ts', 'spor/vederlag/tekst.ts'],
   ],
   // Arbeidsvalget i #479: metoden byggherren ønsker, slik brevet sier den.
   ['METODEN', 'brevtekst', 'enhetspriser regningsarbeid', ['spor/vederlag/tekst.ts']],
@@ -548,7 +569,12 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['kommandoer/forutsetninger.ts:forutsetninger', 'kommandoer/nyttelast.ts:retting'],
   ],
   // Feltene i meldingen, listet som i brevet.
-  ['frosset/brevdeler.ts', 'brevtekst', 'opplistet', ['kommandoer/nyttelast.ts:nyttelastkontroll']],
+  [
+    'frosset/ordlyd.ts',
+    'brevtekst',
+    'opplistet',
+    ['kommandoer/nyttelast.ts:nyttelastkontroll', 'spor/vederlag/tekst.ts', 'spor/frist/ordlyd.ts'],
+  ],
   // #2144: kravpostene avvisningen nevner.
   ['frosset/brevdeler.ts', 'brevtekst', 'liste', ['spor/vederlag/kommando.ts:vedleggetErEtVarsel']],
   // LV-U80: tittelen nevner alle kravene brevet svarer på.
