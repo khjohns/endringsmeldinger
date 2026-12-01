@@ -608,6 +608,9 @@
     color: var(--ink);
     background: transparent;
   }
+  .soek input::-webkit-search-cancel-button {
+    display: none;
+  }
   .soek [role='status'] {
     font-variant-numeric: tabular-nums;
   }
