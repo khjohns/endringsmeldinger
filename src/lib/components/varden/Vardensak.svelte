@@ -24,6 +24,7 @@
     SVARTITTEL,
     SVARTITTEL_PAA_VARSELET,
     UTSAGNSTITTEL,
+    korrigeringstittel,
     RETTINGSTITTEL,
   } from '#kjerne/frosset/brevtittel.ts';
   import {
@@ -399,7 +400,15 @@
   const utkasttittel = (utkast: Skjemaarbeid) =>
     ({
       svar: SVARTITTEL[valgt],
-      korrigering: UTSAGNSTITTEL.korrigering,
+      korrigering: (() => {
+        const o =
+          utkast.art === 'korrigering' && u
+            ? datoopplysningene(u).find((x) => x.id === utkast.gjelder)
+            : undefined;
+        return o && (o.hva === 'paalegg_mottatt' || o.hva === 'klar_over_forholdet')
+          ? korrigeringstittel(o.hva)
+          : 'Korrigering av datoen';
+      })(),
       kunnskapsdato: UTSAGNSTITTEL.kunnskapsdato,
       retting:
         RETTINGSTITTEL[

@@ -141,10 +141,11 @@ export const PARTENS: Record<Part, string> = { TE: 'totalentreprenørens', BH: '
  * datoen: «totalentreprenørens e-post av 2. oktober 2026» (LV-U45). `null` for et brev uten
  * noen av dem. Varden omtaler brevet med den samme teksten.
  */
-export function omtalen(d: Dokument): string | null {
+export function omtalen(d: Dokument, rettetSendt?: string): string | null {
   const datoen = datoForDokumentet(d.opplysninger);
   const registrert = datoen !== undefined;
-  const sendt = registrert ? datoen.dato : d.registrert;
+  // LV-U92: korrespondansen omtales med den siste rettede datoen den ble sendt.
+  const sendt = registrert ? (rettetSendt ?? datoen.dato) : d.registrert;
   if (sendt === undefined) return null;
   if (d.merking !== null) return `brev ${d.merking} av ${norskDato(sendt)}`;
   if (registrert && d.korrespondansetype !== null)
@@ -159,9 +160,17 @@ export class Journalen {
   /** Dokumentet hvert element står i. */
   private readonly iDokument = new Map<string, Dokument>();
   readonly dokumenter: Dokument[] = [];
+  /** Den siste rettingen før brevet av datoen hvert dokument ble sendt (LV-U92). */
+  private readonly rettetSendt = new Map<string, string>();
 
   constructor(foer: Domenehendelse[], nytt: Dokument) {
     for (const h of foer) if (h.art === 'dokument') this.legg(h.dokument, h.versjon);
+    for (const d of [...this.dokumenter])
+      for (const u of d.utsagn)
+        if (u.art === 'retting') {
+          const rettet = this.iDokument.get(u.gjelder);
+          if (rettet) this.rettetSendt.set(rettet.id, u.dato);
+        }
     this.legg(nytt, 0);
   }
 
@@ -197,7 +206,7 @@ export class Journalen {
   brevet(id: string): string {
     const b = this.brev.get(id);
     if (!b || b.versjon === 0) throw new KanIkkeUttrykkes(`${id} er ikke et tidligere brev`);
-    const omtale = omtalen(b.dokument);
+    const omtale = omtalen(b.dokument, this.rettetSendt.get(id));
     if (omtale === null)
       throw new KanIkkeUttrykkes(
         `${id} har ingen merking, fordi prosjektet hadde ingen kontraktsforkortelse da brevet ble skrevet`

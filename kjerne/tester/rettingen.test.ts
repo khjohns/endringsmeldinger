@@ -408,7 +408,7 @@ describe('brevet med rettingen (U-3 og D-9 i BF-50)', () => {
     });
     expect(rad.data.brevtittel).toBe('Sendedatoen for varselet i sak KOE-17');
     expect(laastTekst(rad)).toEqual([
-      'Totalentreprenøren har oppgitt at varselet om fristforlengelse etter NS 8407 punkt\u00a033.4 i totalentreprenørens brev av 28. september 2026 ble sendt 28. september 2026. Datoen er feil. Varselet ble sendt 1. oktober 2026.',
+      'Varselet om fristforlengelse etter NS 8407 punkt\u00a033.4 ble lagt til i saken 3. oktober 2026 med 28. september 2026 som datoen det ble sendt. Datoen er feil. Varselet ble sendt 1. oktober 2026.',
     ]);
   });
 
@@ -419,7 +419,7 @@ describe('brevet med rettingen (U-3 og D-9 i BF-50)', () => {
     const rad = s.send('TE', retting(krav, '2026-09-27'));
     expect(rad.data.brevtittel).toBe('Sendedatoen for kravet i sak KOE-17');
     expect(laastTekst(rad)).toEqual([
-      'Totalentreprenøren har oppgitt at kravet om fristforlengelse i totalentreprenørens brev av 30. september 2026 ble sendt 30. september 2026. Datoen er feil. Kravet ble sendt 27. september 2026.',
+      'Kravet om fristforlengelse ble lagt til i saken 3. oktober 2026 med 30. september 2026 som datoen det ble sendt. Datoen er feil. Kravet ble sendt 27. september 2026.',
     ]);
   });
 
@@ -428,7 +428,7 @@ describe('brevet med rettingen (U-3 og D-9 i BF-50)', () => {
     rett(s, varselet, '2026-09-30');
     rett(s, varselet, '2026-10-01');
     expect(laastTekst(s.send('TE', retting(varselet, '2026-09-27')))).toEqual([
-      'Totalentreprenøren oppga i brev K201-KOE-017-03 av 5. oktober 2026 at varselet om fristforlengelse etter NS 8407 punkt\u00a033.4 i totalentreprenørens brev av 28. september 2026 ble sendt 1. oktober 2026. Datoen er feil. Varselet ble sendt 27. september 2026.',
+      'I brev K201-KOE-017-03 av 5. oktober 2026 ble det oppgitt at varselet om fristforlengelse etter NS 8407 punkt\u00a033.4 ble sendt 1. oktober 2026. Datoen er feil. Varselet ble sendt 27. september 2026.',
     ]);
   });
 });
@@ -439,11 +439,11 @@ const FRISTKRAV_FRA_LOESNINGEN = Object.fromEntries(
 );
 
 describe('varselet i et krav fra løsningen (LV-U83, endret av MM-U63)', () => {
-  it('kravet oppgir datoen som gjelder og viser til rettingen', () => {
+  it('kravet oppgir datoen som gjelder og viser til rettingen, og omtaler korrespondansen med den rettede datoen (LV-U92)', () => {
     const { s, varselet } = medVarselet();
     rett(s, varselet, '2026-10-01');
     expect(laastTekst(s.send('TE', FRISTKRAV_FRA_LOESNINGEN))).toEqual([
-      '1. Varselet om fristforlengelse\n\nVarsel om fristforlengelse etter NS 8407 punkt\u00a033.4 ble gitt i totalentreprenørens brev av 28. september 2026. Totalentreprenøren har i brev K201-KOE-017-02 av 4. oktober 2026 opplyst at varselet ble sendt 1. oktober 2026.',
+      '1. Varselet om fristforlengelse\n\nVarsel om fristforlengelse etter NS 8407 punkt\u00a033.4 ble gitt i totalentreprenørens brev av 1. oktober 2026. Totalentreprenøren har i brev K201-KOE-017-02 av 4. oktober 2026 opplyst at varselet ble sendt 1. oktober 2026.',
       fristforlengelse(2),
       '3. Begrunnelse',
     ]);
@@ -560,7 +560,7 @@ describe('arbeidet i brevet med rettingen (VS-U87 punkt 27, U-3 i BF-50)', () =>
     });
     const graving = utsagnet(rad);
     expect(laastTekst(s.send('TE', retting(graving, '2026-09-30')))).toEqual([
-      'Totalentreprenøren har oppgitt at varselet om justering av enhetsprisene etter NS 8407 punkt\u00a034.3.3 første ledd for arbeidet «Graving» i totalentreprenørens brev av 28. september 2026 ble sendt 28. september 2026. Datoen er feil. Varselet ble sendt 30. september 2026.',
+      'Varselet om justering av enhetsprisene etter NS 8407 punkt\u00a034.3.3 første ledd for arbeidet «Graving» ble lagt til i saken 3. oktober 2026 med 28. september 2026 som datoen det ble sendt. Datoen er feil. Varselet ble sendt 30. september 2026.',
     ]);
   });
 });

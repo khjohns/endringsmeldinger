@@ -415,7 +415,8 @@ describe('et krav fra løsningen samme dag som rettingen av et eldre krav til de
 
   it('kontrollsak: er K2 rettet til dagen før, er varselet gitt i K2', () => {
     const { tekst, u } = kravetSammeDag('2026-10-04');
-    expect(tekst).toContain('ble gitt i totalentreprenørens brev av 26. september 2026');
+    // LV-U92: omtalen av K2 har datoen den er rettet til.
+    expect(tekst).toContain('ble gitt i totalentreprenørens brev av 4. oktober 2026');
     expect(varseleneIEldreKrav(u)).toHaveLength(1);
   });
 

@@ -116,7 +116,7 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
     // forklaringen under den faste teksten (D-9). Teksten er kjernens.
     const vist = lesBrevet(TITTEL);
     expect(vist[0]).toBe(
-      'Totalentreprenøren har oppgitt at varselet om fristforlengelse etter NS 8407 punkt 33.4 i totalentreprenørens brev av 14. oktober 2026 ble sendt 14. oktober 2026. Datoen er feil. Varselet ble sendt 16. oktober 2026.'
+      'Varselet om fristforlengelse etter NS 8407 punkt 33.4 ble lagt til i saken 21. oktober 2026 med 14. oktober 2026 som datoen det ble sendt. Datoen er feil. Varselet ble sendt 16. oktober 2026.'
     );
     expect(vist).toContain(FORKLARING);
     // U-4: «Når du sender» sier at den nye datoen står i saken etter sendingen.

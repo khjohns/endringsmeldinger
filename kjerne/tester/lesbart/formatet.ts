@@ -378,6 +378,8 @@ export const FORMATET: Lesbar[] = [
       'spor/forhold/kommando.ts',
       'spor/forhold/tekst.ts',
       'frosset/brevtekst.ts',
+      // LV-U93: tittelen på korrigeringen navngir datoen.
+      'frosset/brevtittel.ts',
     ],
   ],
   // Brevets dato er serverens tidspunkt i norsk tid (VS-U8).

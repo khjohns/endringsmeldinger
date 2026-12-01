@@ -200,12 +200,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   ],
   // MM-U47, designdelen: innlegget har tittelen parten skrev (`leser.ts`).
   ['frosset/brevtittel.ts', 'brevtekst', 'erInnlegg', ['format/leser.ts:lesDokument']],
-  [
-    'UTSAGNSTITTEL',
-    'brevtekst',
-    'aksept trekk korrigering kunnskapsdato',
-    ['frosset/brevtittel.ts'],
-  ],
+  ['UTSAGNSTITTEL', 'brevtekst', 'aksept trekk kunnskapsdato', ['frosset/brevtittel.ts']],
   // LV-U80, LV-U81: det svaret gjelder, i tittelen, overskriften på svaret og forbeholdet.
   ['SVARET_GJELDER', 'brevtekst', 'tittel', ['frosset/brevtittel.ts']],
   ['SVARET_GJELDER', 'brevtekst', 'del', ['frosset/brevtekst.ts']],
@@ -636,7 +631,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'Journalen',
     'brevtekst',
-    'legg brev brevet dokument dokumentetTil dokumentMed dokumenter element elementer erRegistrert iDokument krav svar utdypning versjon',
+    'legg brev brevet dokument dokumentetTil dokumentMed dokumenter element elementer erRegistrert iDokument krav rettetSendt svar utdypning versjon',
     [
       'frosset/brevtekst.ts',
       'frosset/brevdeler.ts',

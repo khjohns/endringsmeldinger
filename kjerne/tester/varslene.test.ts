@@ -205,14 +205,14 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
     expect(rad.data.svar).toBeUndefined();
   });
 
-  it('brevet har tittelen «Korrigering av datoen i sak <kode>», og leseren gir den (LV-U55, LV-U27)', () => {
+  it('brevet har tittelen «Korrigering av datoen pålegget ble mottatt i sak <kode>», og leseren gir den (LV-U93, LV-U27)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const rad = s.send('TE', korrigering(s, 'paalegg_mottatt', '2026-09-20'));
-    expect(rad.data.brevtittel).toBe('Korrigering av datoen i sak KOE-17');
+    expect(rad.data.brevtittel).toBe('Korrigering av datoen pålegget ble mottatt i sak KOE-17');
     const lest = lesJournal(s.journal, KJERNE.leserformat).at(-1)!;
     expect(lest.art === 'dokument' && lest.dokument.brevtittel).toBe(
-      'Korrigering av datoen i sak KOE-17'
+      'Korrigering av datoen pålegget ble mottatt i sak KOE-17'
     );
     // MM-U9: et brev sendt før tittelen fantes, står uten tittel og er forstått.
     const uten = { ...rad, format: 1, data: { ...rad.data } };
