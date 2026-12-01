@@ -211,9 +211,8 @@ PR-en lenker dem derfra. En skyøkt kan ikke laste opp bilder til GitHub gjennom
 
 ## I en git-worktree
 
-`vite.config.ts` gir `vite dev` tilgang til `kjerne/`. Er
-`node_modules` en symbolsk lenke, som i en worktree, må også lenkens mål stå i
-`server.fs.allow`. Legg det inn lokalt for kjøringen, og commit det ikke.
+`vite.config.ts` gir `vite dev` tilgang til `kjerne/`, og til målet for `node_modules`
+når den er en symbolsk lenke, som i en worktree (#2565).
 
 ## Stoppe en vite-server man har startet selv
 
