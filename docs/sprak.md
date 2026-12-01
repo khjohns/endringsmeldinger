@@ -15,26 +15,44 @@ Rådene under er med egne ord.
 - Ett utsagn per setning. En presisering som henges på etter komma eller kolon, som i
   «Varselet er gitt før, utenfor løsningen», skrives som en egen setning eller bygges inn i
   hovedsetningen (#2163).
-- Hovedsetningen først. Da trengs sjelden komma: «Den nye datoen står i saken etter at brevet
-  er sendt», ikke «Når brevet er sendt, står den nye datoen i saken». Lar en setning seg ikke
-  snu, deles den i to (oppdragsgiver 01.12).
+- Hovedsetningen først, også ved et vilkår eller et tidspunkt. Da trengs sjelden komma: «Den
+  nye datoen står i saken etter at brevet er sendt», ikke «Når brevet er sendt, står den nye
+  datoen i saken», og «Partene er enige om at varselet kom for sent hvis totalentreprenøren
+  godtar svaret». En setning deles i to bare når begge delene kan stå alene. Et vilkår blir
+  ikke en påstand (oppdragsgiver 01.12).
 - Bestemt form bare når leseren vet hva som menes. Første gang noe nevnes, heter det det det
   er: «antall dager fristen skal forlenges», ikke «dagene» (#2163).
 - En dato heter etter det som skjedde: «datoen kravet ble sendt», «når pålegget ble mottatt».
   Sammensatte ord fra koden og vedtakene, som «kravdatoen», «varseldatoen» og
   «kunnskapsdatoen», står ikke i visningen eller brevene. Leseren kan ikke se om «kravdatoen»
-  er datoen kravet ble sendt, mottatt eller lagt til (oppdragsgiver 01.12).
-- Teksten sier opplysningen, ikke vedtakets ord for den. «Datoen som gjelder», «siste
-  opplysning» og «gjelder straks» er ord fra vedtakene ([MM-U63](plans/vedtak.md#mm-u63)).
-  Visningen skriver hva som står i saken og hvor det kommer fra: «Kravet ble sendt 17. oktober
-  2026 ifølge brev 2» (oppdragsgiver 01.12).
-- Teksten sier det som skjer, ikke det som ikke skjer. At et brev som er sendt, står uendret,
-  er selvsagt og sies ikke. En virkning brukeren kan ta feil av, sies: «Saken står lukket.
-  Utfallet er det samme» (oppdragsgiver 01.12).
+  er datoen kravet ble sendt, mottatt eller lagt til. Et sammensatt ord som navngir hendelsen,
+  som «sendedatoen» og «mottaksdatoen», kan stå i en tittel eller en etikett. I en setning
+  skrives hendelsen med verbet (oppdragsgiver 01.12).
+- Teksten sier opplysningen, ikke vedtakets ord for den. «Datoen som gjelder», «gjelder som»,
+  «siste opplysning» og «gjelder straks» er ord fra vedtakene ([MM-U63](plans/vedtak.md#mm-u63))
+  og står ikke i visningen eller brevene. Visningen skriver hva som står i saken og hvor det
+  kommer fra: «Kravet ble sendt 17. oktober 2026 ifølge brev 2». «Gjeldende krav», «gjeldende
+  svar», «gjeldende varsel» og «gjeldende påberopelse» er betegnelser for brevene og står i
+  datolinja i tråden og i korte henvisninger (raden «Datolinja i brevtråden») (oppdragsgiver
+  01.12).
+- Teksten sier det som skjer, ikke det som ikke skjer. At et brev som er sendt, står uendret
+  eller ikke kan endres, er selvsagt og sies ikke. Kan brukeren tro at en handling endrer et
+  svar, et standpunkt eller utfallet, sier teksten hva som fortsatt står, helst positivt:
+  «Saken står lukket. Utfallet er det samme.» «Ikke» står der det forklarer en sperre eller
+  gjengir en parts standpunkt (oppdragsgiver 01.12).
 - Brevene bruker ordene i et brev mellom partene, ikke ordene i skjemaet. Totalentreprenøren
   «retter» ikke en dato i brevet, men skriver: «Totalentreprenøren har oppgitt at kravet … ble
   sendt 20. oktober 2026. Datoen er feil. Kravet ble sendt 17. oktober 2026.» Knappen i
-  visningen kan fortsatt hete «Rett datoen» (oppdragsgiver 01.12).
+  visningen kan fortsatt hete «Rett datoen». Rettingen og korrigeringen sier ulike ting og
+  skrives ulikt. Rettingen sier at datoen som er oppgitt, er feil (BF-50). Korrigeringen gir en
+  ny opplysning, «Totalentreprenøren oppgir nå …», etter punkt 10 i
+  [MM-U59](plans/vedtak.md#mm-u59) (oppdragsgiver 01.12).
+- Teksten sier hvem en opplysning kommer fra. Partens opplysning, det visningen bygger på og en
+  rettsvirkning holdes atskilt: «Totalentreprenøren oppgir …», «Fristen er regnet fra …»,
+  «Partene er enige om …» (oppdragsgiver 01.12).
+- «Du» er brukeren som gjør noe i skjemaet nå: «Velg forholdet», «Når du sender». Rettsstillingen,
+  enigheten og brevene som er sendt, står med partene fullt ut, «totalentreprenøren»,
+  «byggherren» og «partene», ikke «dere» (oppdragsgiver 01.12).
 - Ord brukeren kjenner. Kodenavn og interne fagbegreper, som «respons», vises ikke.
 - En feilmelding eller sperre sier hva som hindrer, og hva brukeren kan gjøre nå.
 - Feilmeldingene ved feltene har samme form: «<Verb> <feltet>.», for eksempel «Skriv tittelen.»,
@@ -80,9 +98,9 @@ Eksempler fra sparringen om spørsmål 2 i
   betydning dokumentet har for partenes rettigheter og plikter.»
 - Vedtaket: «Utledningen bygger på det strukturerte standpunktet BH bekrefter.
   Henvisningen til det tidligere dokumentet gir ikke i seg selv et grunnlagssvar.»
-- Brevet: «For byggherrens standpunkt til grunnlaget i TEs krav i brev 3 av 12.10.2026
-  vises det til byggherrens e-post av 14.10.2026.» Brevet sier ikke hvor svaret ble
-  sendt fra.
+- Brevet: «For byggherrens standpunkt til forholdet i totalentreprenørens påberopelse i brev 3
+  av 12. oktober 2026 vises det til byggherrens e-post av 14. oktober 2026.» Brevet sier ikke
+  hvor svaret ble sendt fra. Eksempelet er skrevet om etter reglene i denne fila 01.12.
 
 Regelen gjelder ny og omskrevet tekst. Den er ingen grunn til å skrive om vedtak,
 sitater, lagrede navn eller et sendt brev. Ordlyden i en post i
@@ -105,7 +123,7 @@ brevtekst står til et vedtak endrer den. Vedtaket for brevene føres i
 | Særskilt vederlagsjustering | Kravet etter punkt 34.1.3 annet ledd heter «særskilt vederlagsjustering». Kontrakten skiller postene med ordet «særskilt». | NS 8407 punkt 34.1.3 (#1433) |
 | Kravet, ikke sporet | «Spor» er et ord i koden og vedtakene. Visningen og brevene sier hva kravet gjelder: «vederlagsjusteringen», «kravet om fristforlengelse», «forholdet». | [OV-U76](plans/vedtak.md#ov-u76), [LV-U41](plans/vedtak.md#lv-u41) |
 | Forholdet | Bestemmelsen i kontrakten totalentreprenøren påberoper, heter «forholdet» i visningen, ikke «grunnlaget» eller «ansvarsgrunnlaget». Gruppen og tittelen står slik [OV-U77](plans/vedtak.md#ov-u77) og [OV-U78](plans/vedtak.md#ov-u78) sier. I vedtakene leses ordene slik [OV-U82](plans/vedtak.md#ov-u82) sier. | [OV-U76](plans/vedtak.md#ov-u76), [OV-U77](plans/vedtak.md#ov-u77), [OV-U78](plans/vedtak.md#ov-u78), [OV-U82](plans/vedtak.md#ov-u82) |
-| Varselet i kravet | Der kravet også regnes som varselet fordi det ikke er varslet før, sier skjemaet hvor varselet gis, ikke at kravet er varselet: «Gis i dette brevet.», i samme form som «Gitt i brev 3.». Innledningen sier «Har du ikke varslet før, gis varselet i dette brevet.», valget heter «I dette brevet», og panelet teller «2 gis i dette brevet». Ikke «Dette kravet er varselet»: for totalentreprenøren kommer varselet før kravet, og setningen tar bort «også» og vilkåret i vedtaket. Brevteksten til byggherren er kjernens og følger vedtaket. | [VS-U48](plans/vedtak.md#vs-u48), [VS-U49](plans/vedtak.md#vs-u49). Oppdragsgiver 12.11 (#1844) |
+| Varselet i kravet | Der kravet også regnes som varselet fordi det ikke er varslet før, sier skjemaet hvor varselet gis, ikke at kravet er varselet: «Gis i dette brevet.», i samme form som «Gitt i brev 3.». Innledningen sier «Varselet om fristforlengelse gis i dette brevet hvis du ikke har varslet før.» i fristkravet og «Et varsel du ikke har gitt før, gis i dette brevet.» i vederlagskravet, med hovedsetningen først (oppdragsgiver 01.12), valget heter «I dette brevet», og panelet teller «2 gis i dette brevet». Ikke «Dette kravet er varselet»: for totalentreprenøren kommer varselet før kravet, og setningen tar bort «også» og vilkåret i vedtaket. Brevteksten til byggherren er kjernens og følger vedtaket. | [VS-U48](plans/vedtak.md#vs-u48), [VS-U49](plans/vedtak.md#vs-u49). Oppdragsgiver 12.11 (#1844) |
 | Punkt og pkt. | En henvisning til NS 8407 skrives «punkt 33.4» i visningen og brevene, og «pkt. 33.4» i et merke eller en tabellcelle uten setning rundt. Lover står med «§». Brevets henvisninger til egne punkter og til NS 8407 står slik [LV-U40](plans/vedtak.md#lv-u40) sier. | [OV-U75](plans/vedtak.md#ov-u75), [LV-U39](plans/vedtak.md#lv-u39), [LV-U40](plans/vedtak.md#lv-u40) |
 | Hardt mellomrom | Etter «punkt», «pkt.» og «kl.» foran et tall står et hardt mellomrom, overalt i visningen og brevene, så henvisningen og klokkeslettet ikke deles over to linjer: «punkt 33.4», «pkt. 33.4», «kl. 14.00». Kjernen setter det i brevteksten, linjen og tittelen med `medHardeMellomrom` i `kjerne/frosset/tekst.ts`. Visningen bruker den samme hjelperen gjennom `haerdet` i `src/lib/components/varden/tekster/format.ts` (#2049). Meldingene fra kjernen har vanlig mellomrom. | Oppdragsgiver 16.11 ([#2049](https://github.com/khjohns/endringsmeldinger/issues/2049#issuecomment-6917025346)) |
 | Ledd og bokstav | Et ledd og en bokstav i NS 8407 skrives uten «bokstav»: «punkt 33.6.2 annet ledd b» og «punkt 32.3 første ledd c», i meldingene, visningen og brevene, som i de vedtatte brevtekstene. | Oppdragsgiver 15.11 ([#1977](https://github.com/khjohns/endringsmeldinger/issues/1977#issuecomment-6892197373)), [GR-U14](plans/vedtak.md#gr-u14), [LV-U18](plans/vedtak.md#lv-u18) |
