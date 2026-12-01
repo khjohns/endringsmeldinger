@@ -13,7 +13,7 @@ Temaet er [GR-U10](#gr-u10), [GR-U12](#gr-u12), [GR-U13](#gr-u13) (#451, #454). 
 - Regelradene: [`docs/domenetabell/regler.json`](../../domenetabell/regler.json)
 - Bevis-sakene: [`docs/domenetabell/bevis-saker-maalmodell.json`](../../domenetabell/bevis-saker-maalmodell.json)
 
-Kontrollsum (SHA-256 over utdraget visningen leser): `47ea04bffb0f6d277d3bd064afc6b8491e6644d6e46c72892104a81575ac6ff3`
+Kontrollsum (SHA-256 over utdraget visningen leser): `5ffe30d27fa4cc45d72d60d70455f254a7c60f1a1fe4c0f8f740f72d727992b7`
 
 Lag visningen på nytt med `python3 docs/verktoy/temavisning.py`.
 
@@ -247,7 +247,7 @@ Forholdene etter `forhold` i registeret. Forhold som Følge bare sier med ord, s
 | [LV-U39](#lv-u39) | Endrer [KA-U25](../../plans/vedtak.md#ka-u25); Endrer [GR-U14](#gr-u14); Endrer [VS-U15](../../plans/vedtak.md#vs-u15); Endrer [LV-U4](../../plans/vedtak.md#lv-u4); Endrer [LV-U5](../../plans/vedtak.md#lv-u5); Endrer [LV-U6](../../plans/vedtak.md#lv-u6); Endrer [LV-U10](../../plans/vedtak.md#lv-u10); Endrer [LV-U18](../../plans/vedtak.md#lv-u18); Endrer [LV-U19](#lv-u19); Endrer [LV-U20](../../plans/vedtak.md#lv-u20); Endrer [LV-U21](#lv-u21); Endrer [LV-U29](#lv-u29); Endrer [LV-U30](../../plans/vedtak.md#lv-u30); Endrer [LV-U31](#lv-u31); Endrer [LV-U32](#lv-u32); Endrer [OV-U28](#ov-u28); Endrer [OV-U74](#ov-u74) | — |
 | [LV-U40](#lv-u40) | Presiserer [LV-U34](#lv-u34) | Endret av [LV-U79](#lv-u79) |
 | [LV-U41](#lv-u41) | Endrer [LV-U4](../../plans/vedtak.md#lv-u4); Endrer [LV-U34](#lv-u34); Endrer [GR-U26](#gr-u26); Endrer [GR-U29](#gr-u29); Endrer [KA-U22](../../plans/vedtak.md#ka-u22); Endrer [KA-U34](../../plans/vedtak.md#ka-u34); Endrer [OV-U45](#ov-u45) | Presisert av [LV-U43](#lv-u43); Endret av [LV-U53](#lv-u53); Endret av [LV-U56](#lv-u56); Samlet av [LV-U84](#lv-u84) |
-| [LV-U42](#lv-u42) | Endrer [GR-U14](#gr-u14); Endrer [LV-U4](../../plans/vedtak.md#lv-u4) | Lagt til grunn av [GR-U37](#gr-u37); Presisert av [LV-U62](#lv-u62); Endret av [LV-U45](#lv-u45); Endret av [LV-U92](#lv-u92) |
+| [LV-U42](#lv-u42) | Endrer [GR-U14](#gr-u14); Endrer [LV-U4](../../plans/vedtak.md#lv-u4) | Lagt til grunn av [GR-U37](#gr-u37); Presisert av [LV-U62](#lv-u62); Endret av [LV-U45](#lv-u45); Presisert av [LV-U92](#lv-u92) |
 | [MM-U36](#mm-u36) | Presiserer [MM-U35](#mm-u35); Presiserer [KA-U16](../../plans/vedtak.md#ka-u16) | — |
 | [LV-U43](#lv-u43) | Presiserer [LV-U41](#lv-u41) | — |
 | [LV-U45](#lv-u45) | Presiserer [LV-U44](../../plans/vedtak.md#lv-u44); Endrer [LV-U42](#lv-u42) | Lagt til grunn av [GR-U37](#gr-u37); Endret av [LV-U53](#lv-u53) |
@@ -308,7 +308,7 @@ Forholdene etter `forhold` i registeret. Forhold som Følge bare sier med ord, s
 | [OV-U129](#ov-u129) | Snevrer inn [OV-U123](#ov-u123) | — |
 | [LV-U90](#lv-u90) | Endrer [LV-U88](#lv-u88) | Endret av [LV-U91](#lv-u91) |
 | [LV-U91](#lv-u91) | Endrer [LV-U90](#lv-u90) | — |
-| [LV-U92](#lv-u92) | Endrer [LV-U42](#lv-u42); Presiserer [LV-U62](#lv-u62) | — |
+| [LV-U92](#lv-u92) | Presiserer [LV-U42](#lv-u42); Presiserer [LV-U62](#lv-u62) | — |
 | [LV-U93](#lv-u93) | Endrer [LV-U55](#lv-u55) | — |
 | [GFK-U2](#gfk-u2) | Presiserer [GR-U13](#gr-u13); Presiserer [FO-U6](../../plans/vedtak.md#fo-u6) | Presisert av [GFK-U14](#gfk-u14); Samlet av [GFK-U30](#gfk-u30) |
 | [GFK-U14](#gfk-u14) | Presiserer [GFK-U2](#gfk-u2) | Samlet av [GFK-U30](#gfk-u30) |
@@ -3461,7 +3461,7 @@ Forholdene etter `forhold` i registeret. Forhold som Følge bare sier med ord, s
 
 **Vedtatt:** 01.11, oppdragsgiver (#1402)
 
-**Følge:** Endrer [GR-U14](#gr-u14). Endrer [LV-U4](../../plans/vedtak.md#lv-u4). Endret 04.11 av [LV-U45](#lv-u45). Presisert 07.11 av [LV-U62](#lv-u62). Lagt til grunn 13.11 av [GR-U37](#gr-u37) (opphevet 15.11 av [OV-U101](#ov-u101)). Endret 01.12 av [LV-U92](#lv-u92). Bygges i #807.
+**Følge:** Endrer [GR-U14](#gr-u14). Endrer [LV-U4](../../plans/vedtak.md#lv-u4). Endret 04.11 av [LV-U45](#lv-u45). Presisert 07.11 av [LV-U62](#lv-u62). Lagt til grunn 13.11 av [GR-U37](#gr-u37) (opphevet 15.11 av [OV-U101](#ov-u101)). Presisert 01.12 av [LV-U92](#lv-u92). Bygges i #807.
 
 **Regelrader:** —
 
@@ -4289,7 +4289,7 @@ Forholdene etter `forhold` i registeret. Forhold som Følge bare sier med ord, s
 
 **Vedtatt:** 01.12, oppdragsgiver (#2572, #2571, #2574)
 
-**Følge:** Endrer [LV-U42](#lv-u42). Presiserer [LV-U62](#lv-u62). Endrer LV-U42 for korrespondanse med rettet dato. Presiserer LV-U62. Bygges i #2572.
+**Følge:** Presiserer [LV-U42](#lv-u42). Presiserer [LV-U62](#lv-u62). Presiserer datoen i omtalen i LV-U42 og LV-U62 når datoen korrespondansen ble sendt, er rettet. Rettingsbrevet viser til datoen korrespondansen ble lagt til, i ordlyden i U-3 i BF-50. Bygges i #2572.
 
 **Regelrader:** —
 

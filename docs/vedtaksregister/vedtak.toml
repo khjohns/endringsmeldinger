@@ -33747,11 +33747,11 @@ valgt = "B"
 svar = '''
 Oppdragsgiver 01.12, ordrett: «Følger dine anbefalinger og send alt av relevans til økta, inkl anbefalte svar på spørsmålene». Valgt: B.'''
 forhold = [
-  { art = "endrer", vedtak = "lv-u42" },
+  { art = "presiserer", vedtak = "lv-u42" },
   { art = "presiserer", vedtak = "lv-u62" },
 ]
 folge = '''
-Endrer LV-U42 for korrespondanse med rettet dato. Presiserer LV-U62. Bygges i #2572.'''
+Presiserer datoen i omtalen i LV-U42 og LV-U62 når datoen korrespondansen ble sendt, er rettet. Rettingsbrevet viser til datoen korrespondansen ble lagt til, i ordlyden i U-3 i BF-50. Bygges i #2572.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
