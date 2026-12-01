@@ -632,7 +632,7 @@ describe('svaret på et varsel lagt til mellom to krav (VS-U65, F-8 i BF-14)', (
     );
     const lenke = await screen.findByRole('button', { name: 'Nytt svar på kravet' });
     expect(
-      screen.getByText(/Vil du endre dem, sender du et nytt svar på kravet\./)
+      screen.getByText(/Du sender et nytt svar på kravet hvis du vil endre dem\./)
     ).toBeInTheDocument();
     await fireEvent.click(lenke);
     expect(await screen.findByText(/^Det forrige svaret er brev \d/)).toBeInTheDocument();

@@ -30,14 +30,14 @@ const UBRUKT_VARSEL: Record<string, { spoersmaal: string; i: string; ett: string
 
 export const KRAVSKJEMA = haerdet({
   forholdet: (navn: string, b: Brevref) =>
-    `Forholdet: ${navn}, påberopt i ${brevref(b)} · ${kortDato(b.registrert)}`,
+    `Forholdet: ${navn} · påberopt i ${brevref(b)} · ${kortDato(b.registrert)}`,
   paaberoptI: (b: Brevref) => `Forholdet er påberopt i ${brevref(b)}`,
   /** Svaret er byggherrens gjeldende svar på kravet (system.md, «Det samme utenfor tråden»). */
   folgerOpp: (krav: Brevref, svar: Brevref | null) =>
-    `Oppdaterer kravet i ${brevref(krav)}.${svar ? ` Gjeldende svar på kravet er ${brevref(svar)}. Når du sender brevet, kan du ikke godta det svaret her. Har byggherren gitt et tilbud? Skriv i begrunnelsen om du godtar tilbudet, avslår det eller tar forbehold.` : ''}`,
+    `Oppdaterer kravet i ${brevref(krav)}.${svar ? ` Gjeldende svar på kravet er ${brevref(svar)}. Du kan ikke godta det svaret etter at du har sendt brevet. Har byggherren gitt et tilbud? Skriv i begrunnelsen om du godtar tilbudet, avslår det eller tar forbehold.` : ''}`,
   /** Den nye påberopelsen: påminnelsen om tilbudet gjelder kravene (MM-U34 punkt 1). */
   folgerOppPaaberopelsen: (paaberopelse: Brevref, svar: Brevref | null) =>
-    `Oppdaterer påberopelsen i ${brevref(paaberopelse)}.${svar ? ` Gjeldende svar på påberopelsen er ${brevref(svar)}. Når du sender brevet, kan du ikke godta det svaret her.` : ''}`,
+    `Oppdaterer påberopelsen i ${brevref(paaberopelse)}.${svar ? ` Gjeldende svar på påberopelsen er ${brevref(svar)}. Du kan ikke godta det svaret etter at du har sendt brevet.` : ''}`,
   // 1. Vederlagsjusteringen.
   postene: 'Vederlagsjustering',
   posteneHjemmel: ['34.1.1', '34.1.2'],
@@ -128,15 +128,15 @@ export const KRAVSKJEMA = haerdet({
   fjernSaerskilt: 'Fjern den særskilte vederlagsjusteringen',
   trekkSaerskilt: 'Trekk den særskilte vederlagsjusteringen',
   saerskiltEneste:
-    'Den særskilte vederlagsjusteringen er den eneste posten i kravet. Vil du ikke lenger kreve den, trekker du kravet på siden for vederlaget.',
+    'Den særskilte vederlagsjusteringen er den eneste posten i kravet. Du trekker kravet på siden for vederlaget hvis du ikke lenger vil kreve den.',
   // 3. Varslene (prototype v4).
   varslene: 'Varslene',
   varsleneIntro:
-    'Varslene kravet trenger, ut fra postene over. Et varsel du ikke har gitt før, gis i dette brevet.',
+    'Varslene kravet trenger ut fra postene over. Et varsel du ikke har gitt før, gis i dette brevet.',
   varselkolonner: ['Punkt', 'Varselet', 'Slik står det i brevet'],
   // OV-U80: et krav lagt til har ingen brevtekst, så varselet står i dokumentet.
   varsleneIntroLagtTil:
-    'Varslene kravet trenger, ut fra postene over. Et varsel du ikke har gitt før, er gitt i dokumentet du legger til.',
+    'Varslene kravet trenger ut fra postene over. Et varsel du ikke har gitt før, er gitt i dokumentet du legger til.',
   varselkolonnerLagtTil: ['Punkt', 'Varselet', 'Slik står det i dokumentet'],
   varselnavn: { ...VEDERLAGSVARSLENES_NAVN } as Record<string, string>,
   gjelderHele: 'Gjelder hele kravet',
@@ -231,7 +231,7 @@ export const KRAVSKJEMA = haerdet({
   tidslinjeVarselet: (post: string) => `Varselet for ${post}`,
   oppgisIKravet: 'Oppgis i kravet',
   tidslinjeSendes: 'Kravet sendes',
-  naarDuSender: 'I dag, når du sender',
+  naarDuSender: 'I dag når du sender',
   // Brevkontrollen og kvitteringen.
   forrigeKravet: (krav: Brevref) => `Kravet i ${brevref(krav)}`,
   seBrevet: 'Se brevet før sending',

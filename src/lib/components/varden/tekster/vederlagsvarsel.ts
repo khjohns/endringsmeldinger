@@ -16,7 +16,7 @@ export const VEDERLAGSVARSEL = haerdet({
     varsel: 'Bare varsle, uten krav',
   },
   tittel: 'Varsel',
-  tittelRegistrert: 'Registrer et varsel sendt utenfor løsningen',
+  tittelRegistrert: 'Registrer et varsel sendt på annen måte',
   // U-2, U-3: varslene i brevet.
   varslene: 'Varslene i brevet',
   radhjelp: 'Ett varsel per rad. Hvert varsel står som et eget avsnitt i brevet.',
@@ -41,22 +41,21 @@ export const VEDERLAGSVARSEL = haerdet({
   /** Et varsel som alt er gitt i saken (U-3, D-2). */
   gitt: (navn: string, b: Brevref | null, arbeid: string | undefined) =>
     `${navn} er gitt${b ? ` i ${brevref(b)}` : ''}${arbeid ? `: ${arbeid}` : ''}.`,
-  ingenFlere: 'Saken kan ikke ha flere varsler etter bestemmelsene her nå.',
+  ingenFlere: 'Saken kan ikke ha flere varsler etter disse bestemmelsene nå.',
   // U-5: hvordan varselet gis.
   hvordan: FRISTKRAV.hvordanVarsler,
   maate: {
-    send: 'Send brevet fra løsningen nå',
-    registrer: 'Registrer et varsel sendt utenfor løsningen',
+    send: 'Send brevet nå',
+    registrer: 'Registrer et varsel sendt på annen måte',
   },
   ingenBrevtekst:
-    'Løsningen lager ingen brevtekst for et registrert dokument. Dokumentet er det du meddelte.',
+    'Det lages ingen brevtekst for et registrert dokument. Dokumentet er det du meddelte.',
   avsnittPerVarsel: 'Hvert varsel står som et eget avsnitt i brevet, med arbeidet det gjelder.',
   // Panelet (U-9).
   panel: 'Varslene',
   tomt: 'Ingen varsler ennå.',
   ingenVarsler: 'Legg til minst ett varsel.',
-  kanIkkeSendes:
-    'Varselet kan ikke sendes fra løsningen nå. Velg et annet varsel, eller registrer det.',
+  kanIkkeSendes: 'Varselet kan ikke sendes nå. Velg et annet varsel, eller registrer det.',
   kanIkkeRegistreres: 'Varselet kan ikke registreres nå. Velg et annet varsel.',
   registrer: 'Registrer varslene',
   registrert: 'Varslene er registrert.',

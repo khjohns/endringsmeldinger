@@ -1,5 +1,6 @@
 import { GRENSEN_FOR_VEDLEGG } from './felles';
 import { haerdet } from './format';
+import type { OppgittDato } from '#kjerne/spor/forhold/format.ts';
 
 /** Skjemaet for ny sak (BF-05, skissen versjon 3 med funnene F-1–F-8). */
 export const NYSAK = haerdet({
@@ -38,12 +39,12 @@ export const NYSAK = haerdet({
   ingenMerking: 'Sakens nummer kunne ikke hentes, så brevet kan ikke vises.',
   // Panelet til høyre, som i de andre skjemaene i Varden (F-1).
   panel: 'Hovedlinjene i påberopelsen',
-  panelTom: 'Velg forholdet, så står påberopelsen her.',
+  panelTom: 'Velg forholdet, så vises påberopelsen.',
   // Tidslinja under panelet, med datoene TE fyller ut (oppdragsgiver 02.11, #1492).
   tidslinjeDato: (paalegg: boolean) => (paalegg ? 'Mottok pålegget' : 'Klar over forholdet'),
   oppgisIBrevet: 'Oppgis i påberopelsen',
   tidslinjeSendes: 'Påberopelsen sendes',
-  naarDuSender: 'I dag, når du sender',
+  naarDuSender: 'I dag når du sender',
   linjeForholdet: 'Forholdet',
   linjeTittel: 'Tittel på saken',
   // Der punkt 32.2 gjelder, sier brevet at TE varsler etter bestemmelsen (GR-U31, D-6).
@@ -61,9 +62,12 @@ export const NYSAK = haerdet({
   velgForholdet: 'Velg forholdet.',
   skrivTittelen: 'Skriv tittelen.',
   beskriv: (paalegg: boolean) => (paalegg ? 'Beskriv pålegget.' : 'Beskriv forholdet.'),
-  oppgiDatoen: 'Oppgi datoen.',
+  oppgiDatoen: (dato: OppgittDato | null) =>
+    dato === 'paalegg_mottatt'
+      ? 'Oppgi når du mottok pålegget.'
+      : 'Oppgi når du ble klar over forholdet.',
   oppgiEndringsordren: 'Oppgi endringsordren.',
-  virkning: 'Saken opprettes når brevet sendes, og forholdet står fast etter sendingen.',
+  virkning: 'Saken opprettes og forholdet står fast når brevet sendes.',
   sendTekst: 'Send til byggherren',
   tilbakeTil: 'skjemaet',
   kvittering: 'Påberopelsen er sendt. Brevet sendes til Catenda.',

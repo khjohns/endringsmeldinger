@@ -444,7 +444,7 @@
             "staar": "Aksepten gjelder hele svaret i brev 5, også at varselet kom for sent."
           },
           {
-            "staar": "Løsningen leser bare standpunktene i svaret, ikke innleggene."
+            "staar": "Aksepten gjelder standpunktene i svaret, ikke innleggene."
           },
           {
             "klikk": "Tilbake til vederlagsjusteringen",
@@ -593,6 +593,11 @@
       "dato": "2026-11-27",
       "forhold": "#1377",
       "hva": "D-8 og steget i brevkontrollen sier hva løsningen leser: bare standpunktene i svaret, ikke innleggene (oppdragsgiver 27.11, svar 9 A)."
+    },
+    {
+      "dato": "2026-12-01",
+      "forhold": "#2572",
+      "hva": "Ordlyden «Løsningen leser bare standpunktene i svaret, ikke innleggene.» er språkvasket til «Aksepten gjelder standpunktene i svaret, ikke innleggene.» etter språkfila. Budskapet er det samme."
     }
   ]
 }

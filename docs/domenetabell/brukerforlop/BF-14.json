@@ -92,7 +92,7 @@
             "staar": "Regningsarbeid, før arbeidet settes i gang (punkt 34.4)"
           },
           {
-            "staar": "Registrer et varsel sendt utenfor løsningen"
+            "staar": "Registrer et varsel sendt på annen måte"
           }
         ]
       },
@@ -306,7 +306,12 @@
     {
       "dato": "2026-11-16",
       "forhold": "#2056",
-      "hva": "Registreringen heter «Registrer et varsel sendt utenfor løsningen», etter `FRISTKRAV` i `tekster.ts`, og feltene etter `Korrespondansen.svelte` (A1 i #2056). Klikkstien og avsnittene om registreringen har ordene. Stegnumrene, ID-ene og vedtakene er uendret."
+      "hva": "Registreringen heter «Registrer et varsel sendt på annen måte», etter `FRISTKRAV` i `tekster.ts`, og feltene etter `Korrespondansen.svelte` (A1 i #2056). Klikkstien og avsnittene om registreringen har ordene. Stegnumrene, ID-ene og vedtakene er uendret."
+    },
+    {
+      "dato": "2026-12-01",
+      "forhold": "#2572",
+      "hva": "Ordlyden «Registrer et varsel sendt utenfor løsningen» er språkvasket til «Registrer et varsel sendt på annen måte» etter språkfila. Budskapet er det samme."
     }
   ]
 }

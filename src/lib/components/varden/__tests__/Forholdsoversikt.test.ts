@@ -176,7 +176,7 @@ describe('Siden for forholdet', () => {
     );
     // U-10 i BF-49: typen, avsenderen, datoen, sendemåten og hvem som la den til og når.
     expect(registrert.textContent).toContain(
-      'Brev fra byggherren. Sendt 20. september 2026 per post, ifølge byggherren. Lagt til av byggherren 20. september 2026.'
+      'Brev fra byggherren. Sendt 20. september 2026 per post ifølge byggherren. Lagt til av byggherren 20. september 2026.'
     );
     expect(within(registrert).queryByRole('button', { name: /Les brevet/ })).toBeNull();
     // Vedleggene står under brevet sitt (U-5 i BF-44, LV-U14).
@@ -192,7 +192,7 @@ describe('Siden for forholdet', () => {
     await vis([PAABEROPELSE], (u) => ({ vist: u.spor.forhold.gjeldendeKrav!.dokument }));
     const brev = traad().getAllByRole('listitem')[1];
     expect(brev.querySelector('.sitat')?.textContent).toMatch(
-      /Beskrivelse av pålegget\s*«Pålegg om tegl på østfasaden\.»\s*Pålegget mottatt \d+\. \p{L}+ 2026, ifølge totalentreprenøren\./u
+      /Beskrivelse av pålegget\s*«Pålegg om tegl på østfasaden\.»\s*Pålegget mottatt \d+\. \p{L}+ 2026 ifølge totalentreprenøren\./u
     );
   });
 
@@ -459,7 +459,7 @@ describe('Siden for forholdet', () => {
       li.textContent?.includes('Sendt ifølge BH')
     );
     expect(linje?.textContent).toContain('20. september 2026');
-    expect(linje?.textContent).toMatch(/lagt til \d+\. \w+ 2026/);
+    expect(linje?.textContent).toMatch(/Lagt til \d+\. \w+ 2026/);
   });
 });
 
@@ -564,7 +564,7 @@ describe('Brevet linja for et spor viser til (#1631, code-review)', () => {
       onles: () => {},
     });
     expect(document.querySelector('.datolinje')?.textContent?.trim()).toBe(
-      'E-post fra byggherren. Sendt 20. oktober 2026, ifølge totalentreprenøren. Lagt til av totalentreprenøren 3. november 2026.'
+      'E-post fra byggherren. Sendt 20. oktober 2026 ifølge totalentreprenøren. Lagt til av totalentreprenøren 3. november 2026.'
     );
     expect(document.querySelector('.part')?.textContent).toBe('BH');
   });
@@ -638,7 +638,7 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       venterPaaSvar: false,
       onles: () => {},
     });
-    expect(screen.getByText(/^Svaret i brev 2 endres ikke\./)).toBeTruthy();
+    expect(screen.getByText(/^Svaret i brev 2 står som før\./)).toBeTruthy();
     expect(screen.queryByText(/Svaret i brev 4/)).toBeNull();
   });
 
@@ -693,7 +693,7 @@ describe('«Tilknyttede krav» med lagene i svaret (D1 A 24.11 i #2248)', () => 
     expect(tekst).toContain('Byggherren brev 4 For alle fristene 0 dager');
     expect(tekst).toContain(
       'Frist 2 Overtakelse Hvis varselet kom i tide 8 dager' +
-        'Hvis også spesifiseringen kom i tide 14 dager'
+        'Hvis også kravet ble spesifisert i tide 14 dager'
     );
     expect(tekst).not.toMatch(/subsidiært/);
   });

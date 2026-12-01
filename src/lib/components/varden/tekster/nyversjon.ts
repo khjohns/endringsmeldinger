@@ -21,7 +21,7 @@ export const NYVERSJON = haerdet({
           ? `${stor(PARTENS[b.avsender])} påberopelse`
           : stor(brevref(b))
     }`,
-  utenTekst: 'Teksten i dette brevet står ikke her. Åpne det fra oversikten.',
+  utenTekst: 'Teksten i dette brevet vises ikke. Åpne det fra oversikten.',
   /**
    * Brevrelasjonene i brevkontrollen: rekkefølgen og henvisningen, ikke hva brevene sier i forhold
    * til hverandre, og uten eier på TEs eget brev (oppdragsgiver 07.11, PR 1650; språkfila).

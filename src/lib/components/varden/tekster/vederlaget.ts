@@ -43,7 +43,9 @@ export const VEDERLAGET = haerdet({
           : innsigelsenOmVarselet(i.hjemmel)
         : i.art === 'beregningsregel'
           ? MOT_BEREGNINGSREGELEN
-          : `innsigelsen om ${i.art === 'spesifisering' ? 'spesifiseringen' : 'hindringen'}`,
+          : i.art === 'spesifisering'
+            ? 'innsigelsen om at kravet ble spesifisert for sent'
+            : 'innsigelsen om hindringen',
   /** Vilkåret ved beløpet i et lag: «Hvis innsigelsen … ikke fører frem» (U-2, LV-U4 punkt 4). */
   vilkaar: (innsigelser: string[], heller: boolean) =>
     heller
@@ -71,7 +73,7 @@ export const VEDERLAGET = haerdet({
   /** Hva som skiller svaret fra kravet om ingen av innsigelsene fører frem (U-2). */
   skiller: (beloep: number, flereLag: boolean) =>
     flereLag
-      ? `Hvis ingen av byggherrens innsigelser fører frem, er svaret ${kroner(beloep)} lavere enn kravet.`
+      ? `Svaret er ${kroner(beloep)} lavere enn kravet hvis ingen av byggherrens innsigelser fører frem.`
       : `Svaret er ${kroner(beloep)} lavere enn kravet.`,
   eksMva: 'Beløpene er eks. mva.',
   perPost: 'Per post',

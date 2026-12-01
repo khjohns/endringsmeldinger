@@ -21,7 +21,7 @@ export const FRISTKRAV = haerdet({
   // 1. Varselet.
   varselTittel: 'Varselet om fristforlengelse',
   varselHjelp:
-    'Varselet skal gis uten ugrunnet opphold etter at du ble eller burde ha blitt klar over forholdet, også før du kan angi antall dager. Varsles det for sent, tapes kravet. Varselet gjelder hele kravet, med alle fristene.',
+    'Varselet skal gis uten ugrunnet opphold etter at du ble eller burde ha blitt klar over forholdet. Det gjelder også før du kan angi antall dager. Varsles det for sent, tapes kravet. Varselet gjelder hele kravet, med alle fristene.',
   kravetErVarselet: 'Gis i dette brevet.',
   /** Med kalenderdagene etter datoen TE oppgir at TE ble klar over forholdet, som i prototypen. */
   varseletSendt: (b: Brevref & { sendt: string | null }, etter: number | null) =>
@@ -32,7 +32,7 @@ export const FRISTKRAV = haerdet({
   bareVarsel: 'Du varsler om fristforlengelse uten å kreve et antall dager nå.',
   krevDager: 'Krev et antall dager for hver frist',
   hvaHjelp:
-    'Du skal varsle uten ugrunnet opphold, også før du kan angi antall dager (punkt 33.4). Varselet om fristforlengelse gis i dette brevet hvis du ikke har varslet før.',
+    'Du skal varsle uten ugrunnet opphold. Det gjelder også før du kan angi antall dager (punkt 33.4). Varselet om fristforlengelse gis i dette brevet hvis du ikke har varslet før.',
   varselAleneHjelp:
     'Varsles det for sent, tapes kravet på fristforlengelse. Når du har grunnlag for å beregne omfanget, skal du uten ugrunnet opphold angi og begrunne antall dager (punkt 33.6.1).',
   hvordanVarsler: 'Hvordan varsler du?',
@@ -50,9 +50,9 @@ export const FRISTKRAV = haerdet({
   klarOver: 'Når ble du klar over forholdet?',
   oppgittI: (b: Brevref) => `Oppgitt i ${brevref(b)}.`,
   dagerTilIDag: (d: string, n: number) =>
-    `Du oppgir at du ble klar over forholdet ${dato(d)}. Sendes varselet i dag, er det ${n} kalenderdager etter.`,
+    `Du oppgir at du ble klar over forholdet ${dato(d)}. Det er ${n} kalenderdager fra da til i dag.`,
   dagerTilVarselet: (d: string, varslet: string, n: number) =>
-    `Du oppgir at du ble klar over forholdet ${dato(d)}. Varselet ble gitt ${dato(varslet)}, ${n} kalenderdager etter.`,
+    `Du oppgir at du ble klar over forholdet ${dato(d)}. Varselet ble gitt ${dato(varslet)}. Det var ${n} kalenderdager etter.`,
   // U-11: svaret på forespørselen etter punkt 33.6.2 (VS-U17, VS-U19).
   // #2485: dagene regnes fra datoen brevet ble sendt, og et brev lagt til har også datoen det ble
   // lagt til (designdelen i VS-U97). Løsningen sier ikke når brevet kom fram (LV-U86 punkt 1).
@@ -65,7 +65,7 @@ export const FRISTKRAV = haerdet({
   ],
   grunnBTittel: 'Hvorfor du ennå ikke kan beregne dagene',
   grunnBHjelp:
-    'Når du kan beregne dagene, skal du uten ugrunnet opphold angi og begrunne dem. Da gjelder punkt 33.6.1 for kravet (punkt 33.6.2 femte ledd).',
+    'Du skal uten ugrunnet opphold angi og begrunne dagene når du kan beregne dem. Da gjelder punkt 33.6.1 for kravet (punkt 33.6.2 femte ledd).',
   /** Linja i panelet og «Dette sender du» for varselet alene og svaret etter bokstav b. */
   dette: {
     varsel: 'Varselet etter punkt 33.4. Antall dager er ikke oppgitt.',
@@ -76,7 +76,7 @@ export const FRISTKRAV = haerdet({
   virkningVarsel: (n: number | null) =>
     n === null
       ? 'Varselet etter punkt 33.4 sendes i dag. Varsles det for sent, tapes kravet.'
-      : `Varselet etter punkt 33.4 sendes i dag, ${n} kalenderdager etter at du ble klar over forholdet. Varsles det for sent, tapes kravet.`,
+      : `Varselet etter punkt 33.4 sendes i dag. Det er ${n} kalenderdager etter at du ble klar over forholdet. Varsles det for sent, tapes kravet.`,
   // 2. Fristene.
   fristerTittel: 'Fristforlengelse',
   fristerHjelp:
@@ -112,7 +112,7 @@ export const FRISTKRAV = haerdet({
   fjernFrist: (navn: string) => `Fjern ${navn}`,
   leggTil: 'Legg til frist',
   // Tabellen med fristene, én åpen rad om gangen (prototypen `#nytt-krav`).
-  kolonner: ['Nr.', 'Frist', 'Gjeldende', 'Dager', 'Ny dato'],
+  kolonner: ['Nr.', 'Frist', 'Dato nå', 'Dager', 'Ny dato'],
   dagmulkt: DAGMULKT,
   dagmulktMerke: stor(DAGMULKT),
   endre: 'Endre',
@@ -156,7 +156,7 @@ export const FRISTKRAV = haerdet({
   fremdriftsplan: 'Vis gjerne til fremdriftsplanen med kritisk linje (Del II punkt 172).',
   // Panelet.
   punktene: BREVSTEG.punktene,
-  ingenFrister: 'Legg til en frist, så står dagene her.',
+  ingenFrister: 'Legg til en frist, så vises dagene.',
   linje: (navn: string, d: string) => `${navn}: ${d}`,
   ikkeOppgitt: 'dagene er ikke oppgitt',
   trukketLinje: (navn: string) => `${navn}: trekkes`,
@@ -178,5 +178,5 @@ export const FRISTKRAV = haerdet({
     'Varselet etter punkt 33.4 gis i dette brevet. Varsles det for sent, tapes kravet på fristforlengelse.',
   /** MM-U34 punkt 1. */
   virkningNyttBrev: (svar: Brevref) =>
-    `Når du sender brevet, kan du ikke godta svaret i ${brevref(svar)} her.`,
+    `Du kan ikke godta svaret i ${brevref(svar)} etter at du har sendt brevet.`,
 });

@@ -119,7 +119,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     expect(within(brevet).getByText(FORKLARING)).toBeTruthy();
     const kontrollen = screen.getByRole('region', { name: 'Sending' });
     expect(within(kontrollen).getByText('Viser til')).toBeTruthy();
-    expect(kontrollen.textContent).toMatch(/Svaret i brev 2 endres ikke\./);
+    expect(kontrollen.textContent).toMatch(/Svaret i brev 2 står som før\./);
 
     await sendKorrigeringen();
     const foer = versjonVed('BF-02A', punkt.id);
@@ -144,7 +144,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     const foerste = await innlegget(1);
     expect(foerste.queryByRole('button', { name: /Korriger datoen/ })).toBeNull();
     expect(
-      foerste.getByText(/15\. september 2026, ifølge totalentreprenøren\. Korrigert i brev 3\./)
+      foerste.getByText(/15\. september 2026 ifølge totalentreprenøren\. Korrigert i brev 3\./)
     ).toBeTruthy();
     const korrigeringen = await innlegget(3);
     expect(korrigeringen.getByRole('button', { name: /Korriger datoen/ })).toBeTruthy();
@@ -152,7 +152,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     // (designdelen i MM-U59; oppdragsgiver 16.11 i #2093: «A: linje etter korrigering»).
     const svaret = (await innlegget(2)).getByRole('heading').closest('li')!.textContent!;
     expect(svaret.replace(/\s+/g, ' ')).toContain(
-      'Da svaret ble sendt, var totalentreprenørens siste opplysning at pålegget ble mottatt 15. september 2026, oppgitt i brev 1.'
+      'Totalentreprenøren hadde oppgitt at pålegget ble mottatt 15. september 2026 (brev 1) da svaret ble sendt.'
     );
     expect(svaret).not.toMatch(/gjaldt|20\. september 2026/);
   });
@@ -172,12 +172,12 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     const korrigeringen = await innlegget(3);
     expect(
       korrigeringen.getByText(
-        /20\. september 2026, ifølge totalentreprenøren\. Korrigerer 15\. september 2026, oppgitt i brev 1\./
+        /20\. september 2026 ifølge totalentreprenøren\. Korrigerer 15\. september 2026 fra brev 1\./
       )
     ).toBeTruthy();
     expect(
       korrigeringen.getByText(
-        'Svaret i brev 2 endres ikke. Byggherren kan ta stilling til den nye datoen i et senere svar.'
+        'Svaret i brev 2 står som før. Byggherren kan ta stilling til den nye datoen i et senere svar.'
       )
     ).toBeTruthy();
     expect(korrigeringen.queryByText(/venter/)).toBeNull();
@@ -192,7 +192,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     // G-7: begge opplysningene står i tråden, ved brevet de ble oppgitt i (U-8 i BF-44: oversikten
     // har ikke en egen tidslinje).
     expect(
-      (await innlegget(1)).getByText(/15\. september 2026, ifølge totalentreprenøren\./)
+      (await innlegget(1)).getByText(/15\. september 2026 ifølge totalentreprenøren\./)
     ).toBeTruthy();
     expect(screen.queryByRole('region', { name: /Tidslinje/ })).toBeNull();
   });
@@ -345,7 +345,7 @@ describe('meldingen under korrigeringen er den som gjaldt da den ble sendt (#252
     const korrigeringen = await innlegget(3);
     expect(
       korrigeringen.getByText(
-        'Svaret i brev 2 endres ikke. Byggherren kan ta stilling til den nye datoen i et senere svar.'
+        'Svaret i brev 2 står som før. Byggherren kan ta stilling til den nye datoen i et senere svar.'
       )
     ).toBeTruthy();
     expect(korrigeringen.queryByText(/^Saken står lukket/)).toBeNull();
@@ -364,7 +364,7 @@ describe('meldingen under korrigeringen er den som gjaldt da den ble sendt (#252
     expect(korrigeringen.queryByText(/^Saken står lukket/)).toBeNull();
     expect(
       korrigeringen.getByText(
-        'Svaret i brev 2 endres ikke. Byggherren kan ta stilling til den nye datoen i et senere svar.'
+        'Svaret i brev 2 står som før. Byggherren kan ta stilling til den nye datoen i et senere svar.'
       )
     ).toBeTruthy();
     // Kontrollsak: korrigeringen etter trekket står i den lukkede saken (GR-U27).

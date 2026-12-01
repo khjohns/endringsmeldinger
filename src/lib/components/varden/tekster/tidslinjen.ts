@@ -38,7 +38,7 @@ export const TIDSLINJE = haerdet({
     return brevtittel(b);
   },
   sendt: (part: Part, b: Brevref) => `${brevrefStor(b)} sendt av ${part}`,
-  registrert: (part: Part, lagtTil: string) => `Sendt ifølge ${part}, lagt til ${dato(lagtTil)}`,
+  registrert: (part: Part, lagtTil: string) => `Sendt ifølge ${part}. Lagt til ${dato(lagtTil)}`,
   tom: 'Ingen datoer eller brev ennå.',
   fristene: 'Fristene i kontrakten',
 });

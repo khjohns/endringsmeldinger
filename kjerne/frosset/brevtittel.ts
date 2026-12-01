@@ -281,7 +281,7 @@ export function avvikITittelen(
     !d.svar.length &&
     !d.utsagn.some((x) => x.art in UTSAGNSTITTEL || x.art === 'retting' || x.art === 'innlegg')
   )
-    return 'brevet har en tittel, men løsningen gir ikke slike brev en (MM-U50)';
+    return 'brevet har en tittel, men verken krav, svar eller et utsagn med tittel (MM-U50)';
   return opplysninger.paaberopt_forhold === paaberoptForhold(d)?.kode
     ? null
     : 'brevtittelen nevner ikke forholdet kravet påberoper (GR-U31)';

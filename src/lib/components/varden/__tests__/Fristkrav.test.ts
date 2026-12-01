@@ -536,12 +536,12 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       utdypning: 'Leire der rapporten sa fjell.',
     });
     await kravskjemaet(klarOver);
-    expect(screen.getByText(/Sendes varselet i dag/)).toBeInTheDocument();
+    expect(screen.getByText(/kalenderdager fra da til i dag/)).toBeInTheDocument();
     await fireEvent.click(screen.getByRole('button', { name: 'Varselet er gitt før' }));
-    expect(screen.queryByText(/Sendes varselet i dag/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/kalenderdager fra da til i dag/)).not.toBeInTheDocument();
     await skriv(screen.getByLabelText('Datoen det ble sendt'), '2026-10-05');
     expect(
-      screen.getByText(/Varselet ble gitt 5\. oktober 2026, 4 kalenderdager etter/)
+      screen.getByText(/Varselet ble gitt 5\. oktober 2026\. Det var 4 kalenderdager etter/)
     ).toBeInTheDocument();
   });
 
@@ -607,7 +607,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       await fireEvent.click(
         screen.getByRole('radio', { name: '5 Mekanisk ferdigstillelse · 11. mars 2027' })
       );
-      const gjeldende = screen.getByText(/^Gjeldende frist er 11\. mars 2027/);
+      const gjeldende = screen.getByText(/^Fristen er 11\. mars 2027/);
       expect(gjeldende).toHaveTextContent('Sak sak-a forlenget fristen med 10 dager.');
       expect(gjeldende).not.toHaveTextContent(SAK);
       expect(gjeldende).toHaveTextContent(
@@ -619,7 +619,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       expect(screen.getByText('Ny dato: 31. mars 2027.')).toBeInTheDocument();
       await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
       const raden = screen.getByRole('listitem', { name: '5 Mekanisk ferdigstillelse' });
-      expect(raden).toHaveTextContent(/Gjeldende:\s*Gjeldende11\. mars 2027/);
+      expect(raden).toHaveTextContent(/Dato nå:\s*Dato nå11\. mars 2027/);
       expect(raden).toHaveTextContent(/Ny dato:\s*Ny dato31\. mars 2027/);
       expect(raden).toHaveTextContent('forlenget 10 dager i sak sak-a');
       expect(raden).not.toHaveTextContent(`i sak ${SAK}`);
@@ -646,7 +646,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       await fireEvent.click(
         screen.getByRole('radio', { name: '5 Mekanisk ferdigstillelse · 11. mars 2027' })
       );
-      expect(screen.getByText(/^Gjeldende frist er 11\. mars 2027/)).toBeInTheDocument();
+      expect(screen.getByText(/^Fristen er 11\. mars 2027/)).toBeInTheDocument();
     });
 
     it('en annen sak kjernen ikke forstår, gjør gjeldende frist ukjent, og skjemaet viser ingen ny dato (MM-U2)', async () => {
@@ -656,7 +656,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       );
       expect(
         screen.getByText(
-          'Fristen er 1. mars 2027 i kontrakten. Gjeldende frist kan ikke regnes nå, fordi en annen sak i prosjektet ikke kan leses.'
+          'Fristen er 1. mars 2027 i kontrakten. Forlengelsene i andre saker kan ikke regnes med, fordi en annen sak i prosjektet ikke kan leses.'
         )
       ).toBeInTheDocument();
       await skriv(screen.getByLabelText('Antall dager du krever'), '20');
@@ -668,7 +668,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       ).toBeInTheDocument();
       await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
       const raden = screen.getByRole('listitem', { name: '5 Mekanisk ferdigstillelse' });
-      expect(raden).toHaveTextContent(/Gjeldende:\s*Gjeldende–/);
+      expect(raden).toHaveTextContent(/Dato nå:\s*Dato nå–/);
       expect(raden).toHaveTextContent(/Ny dato:\s*Ny datoKan ikke regnes nå/);
     });
 
@@ -678,9 +678,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       // Før fristen har et navn, heter den «Ny frist», også når den ikke er registrert (U-1).
       expect(screen.queryByText(/Ny frist 0/)).toBeNull();
       expect(screen.getByRole('heading', { name: 'Ny frist' })).toBeInTheDocument();
-      const hvorfor = screen.getByText(
-        'Gjeldende frist er ikke kjent, fordi fristen ikke er registrert for prosjektet.'
-      );
+      const hvorfor = screen.getByText('Fristen er ikke registrert for prosjektet.');
       expect(
         screen.getByLabelText('Antall dager du krever').getAttribute('aria-describedby')
       ).toContain(hvorfor.id);

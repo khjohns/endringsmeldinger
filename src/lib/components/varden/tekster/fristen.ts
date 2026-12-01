@@ -44,7 +44,7 @@ export const FRISTEN = haerdet({
             ? `varselet etter ${punkt(i.hjemmel)} kom i tide`
             : 'varselet kom i tide'
         : i.art === 'spesifisering'
-          ? 'spesifiseringen kom i tide'
+          ? 'kravet ble spesifisert i tide'
           : 'fremdriften er hindret'
     );
     return `Hvis ${heller ? 'også ' : ''}${liste(kort)}`;
@@ -62,17 +62,17 @@ export const FRISTEN = haerdet({
     frister.map((f) => `${f.nummer ? `Frist ${f.nummer}` : f.navn}: ${dager(f.dager)}.`).join(' '),
   /** Varselet etter punkt 33.4 uten dager ved brevet i tråden (U-8). */
   varselUtenDager: 'Varsel etter punkt 33.4. Antall dager er ikke oppgitt.',
-  kalenderdager: 'Dagene er kalenderdager. Ny frist er regnet fra gjeldende frist.',
+  kalenderdager: 'Dagene er kalenderdager. Ny frist er regnet fra fristen slik den er før kravet.',
   /** Gjeldende frist uten forlengelser i andre saker (U-5). */
-  somIKontrakten: (d: string) => `Gjeldende frist er ${dato(d)}. Det er datoen i kontrakten.`,
+  somIKontrakten: (d: string) => `Fristen er ${dato(d)} etter kontrakten.`,
   /** Gjeldende frist med forlengelsene i andre saker, før lenkene til sakene (U-5). */
   forlenget: (d: string, iKontrakten: string) =>
-    `Gjeldende frist er ${dato(d)}. I kontrakten er fristen ${datoUtenAar(iKontrakten, d)}.`,
+    `Fristen er ${dato(d)} etter forlengelsene i andre saker. I kontrakten er fristen ${datoUtenAar(iKontrakten, d)}.`,
   forlengelsen: (n: number) => `forlenget fristen med ${dager(n)}.`,
   sak: 'Sak',
   ukjent: (iKontrakten: string) =>
-    `Fristen er ${dato(iKontrakten)} i kontrakten. Gjeldende frist kan ikke regnes nå, fordi en annen sak i prosjektet ikke kan leses.`,
-  ikkeRegistrert: 'Gjeldende frist er ikke kjent, fordi fristen ikke er registrert for prosjektet.',
+    `Fristen er ${dato(iKontrakten)} i kontrakten. Forlengelsene i andre saker kan ikke regnes med, fordi en annen sak i prosjektet ikke kan leses.`,
+  ikkeRegistrert: 'Fristen er ikke registrert for prosjektet.',
   /** Vilkåret for et lag i fristsvaret (BF-45 U-3 og U-4). */
   vilkaar: (innsigelser: readonly Innsigelsen[], heller = false) =>
     VEDERLAGET.lagetVilkaar(innsigelser, heller),
@@ -91,7 +91,7 @@ export const FRISTEN = haerdet({
   trekkEtterSvar:
     'Du gir avkall på hele kravet om fristforlengelse, også det byggherren har godkjent.',
   /** Linja under raden for forsering etter punkt 33.8 (U-6, svar 3 A, OV-U2). */
-  forseringLinje: 'Forsering er ikke bygget i Varden og sendes som egen sak.',
+  forseringLinje: 'Forsering sendes som egen sak.',
   /** Veiledningen under forespørselen etter punkt 33.6.2 (U-9, V-1 A). */
   foresporsel: (d: string, dagerSiden: number) =>
     `Byggherren ba om dagene ${dato(d)}, ${dagerSiden <= 0 ? 'i dag' : `for ${dagerSiden} ${dagerSiden === 1 ? 'dag' : 'dager'} siden`}. Svarer totalentreprenøren ikke uten ugrunnet opphold, tapes kravet på fristforlengelse (punkt 33.6.2 tredje ledd).`,

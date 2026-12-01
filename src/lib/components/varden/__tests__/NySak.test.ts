@@ -153,12 +153,12 @@ describe('skjemaet for ny sak (BF-05)', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it('F-4: mangler datoen pålegget ble mottatt, står «Oppgi datoen.»', async () => {
+  it('F-4: mangler datoen pålegget ble mottatt, står «Oppgi når du mottok pålegget.»', async () => {
     aapne();
     await velgForhold(ENDRINGER, /^Irregulær endring/);
     await fireEvent.input(screen.getByLabelText('Tittel på saken'), { target: { value: 'T' } });
     await seBrevet();
-    expect(screen.getAllByText('Oppgi datoen.').length).toBe(2);
+    expect(screen.getAllByText('Oppgi når du mottok pålegget.').length).toBe(2);
   });
 
   it('F-5/VS-U26: ved svikt følger ledetekstene forholdet', async () => {
@@ -263,7 +263,7 @@ describe('skjemaet for ny sak (BF-05)', () => {
   it('F-1: «Se brevet før sending» står i panelet ved siden av skjemaet, som viser forholdet når det er valgt', async () => {
     aapne();
     const panel = screen.getByRole('region', { name: 'Hovedlinjene i påberopelsen' });
-    expect(within(panel).getByText('Velg forholdet, så står påberopelsen her.')).toBeTruthy();
+    expect(within(panel).getByText('Velg forholdet, så vises påberopelsen.')).toBeTruthy();
     expect(within(panel).getByRole('button', { name: 'Se brevet før sending' })).toBeTruthy();
     await velgForhold(ENDRINGER, /^Irregulær endring/);
     expect(within(panel).getByText(/^Irregulær endring, punkt 32\.1$/)).toBeTruthy();

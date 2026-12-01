@@ -56,7 +56,7 @@
             "staar": "Gjelder alle varslene i dokumentet. Den settes én gang."
           },
           {
-            "staar": "Løsningen lager ingen brevtekst for et registrert dokument."
+            "staar": "Det lages ingen brevtekst for et registrert dokument."
           }
         ]
       },
@@ -145,6 +145,11 @@
       "dato": "2026-11-26",
       "forhold": "#2456",
       "hva": "Tidsrommet for svaret på et varsel som står alene følger VS-U96 punkt 33: byggherren kan svare fram til byggherren har svart på en kravversjon med det varselet gjelder, ikke bare til kravversjonen er sendt (D-6)."
+    },
+    {
+      "dato": "2026-12-01",
+      "forhold": "#2572",
+      "hva": "Ordlyden «Løsningen lager ingen brevtekst for et registrert dokument.» er språkvasket til «Det lages ingen brevtekst for et registrert dokument.» etter språkfila. Budskapet er det samme."
     }
   ],
   "steg": [

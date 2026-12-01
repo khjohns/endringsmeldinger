@@ -136,8 +136,13 @@
         : sendt
           ? [{ tekst: FORHOLDSSVAR.paaberopelsenSendt(dato(sendt)) }]
           : []),
-      ...(oppgitt && sendt
-        ? [{ tekst: FORHOLDSSVAR.avstand(kalenderdager(oppgitt, sendt)), art: 'avstand' as const }]
+      ...(felt && oppgitt && sendt
+        ? [
+            {
+              tekst: FORHOLDSSVAR.avstand(kalenderdager(oppgitt, sendt), DATOEN_GJELDER[felt]),
+              art: 'avstand' as const,
+            },
+          ]
         : []),
     ];
   });

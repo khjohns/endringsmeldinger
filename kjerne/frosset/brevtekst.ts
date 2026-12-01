@@ -128,7 +128,7 @@ export function lagBrevtekst(
   utdypninger: Utdypninger = new Map()
 ): Avsnitt[] {
   if (erRegistrert(nytt.opplysninger))
-    throw new KanIkkeUttrykkes('et registrert brev står som det ble sendt (MM-U50)');
+    throw new KanIkkeUttrykkes('et registrert brev har ingen brevtekst (MM-U50)');
   const j = new Journalen(foer, nytt);
   const t: Tekst = {
     j,

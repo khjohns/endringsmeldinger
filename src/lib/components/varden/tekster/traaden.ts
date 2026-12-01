@@ -80,7 +80,7 @@ const TEKSTENE = haerdet({
       : `Levert til Catenda ${dato(levert) === dato(sendt) ? '' : `${dato(levert)} `}${kl(levert)}.`),
   /** Datoen TE oppgir, og avstanden til varselet, uten vurdering av fristen (U-8, MM-U50). */
   klarOver: (d: string, brev: Brevref, dager: number) =>
-    `Totalentreprenøren ble klar over forholdet ${dato(d)}, ifølge ${brevref(brev)}.` +
+    `Totalentreprenøren ble klar over forholdet ${dato(d)} ifølge ${brevref(brev)}.` +
     (dager < 0
       ? ''
       : dager === 0
@@ -103,7 +103,7 @@ const TEKSTENE = haerdet({
       ? `${stor(KORRESPONDANSETYPEN[b.korrespondansetype].ubestemt)} fra ${PARTEN[b.avsender]}. `
       : '') +
     (b.sendt
-      ? `Sendt ${dato(b.sendt)}${b.sendemaate ? ` ${sendemaaten(b.sendemaate)}` : ''}, ifølge ${PARTEN[b.lagtTilAv]}. `
+      ? `Sendt ${dato(b.sendt)}${b.sendemaate ? ` ${sendemaaten(b.sendemaate)}` : ''} ifølge ${PARTEN[b.lagtTilAv]}. `
       : '') +
     `Lagt til av ${PARTEN[b.lagtTilAv]} ${dato(b.registrert)}.`,
   vedlegg: (b: Pick<Brevet, 'nummer'>) =>
