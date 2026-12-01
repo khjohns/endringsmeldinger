@@ -6,6 +6,12 @@ CREATE TABLE koe.brevlesing (
   sak_id nvarchar(36) NOT NULL,
   event_id nvarchar(36) NOT NULL,
   aktor_id uniqueidentifier NOT NULL,
+  CONSTRAINT brevlesing_prosjekt_id_tegnklasse
+    CHECK (NOT prosjekt_id COLLATE Latin1_General_100_BIN2_UTF8 LIKE N'%[^!-~]%'),
+  CONSTRAINT brevlesing_sak_id_tegnklasse
+    CHECK (NOT sak_id COLLATE Latin1_General_100_BIN2_UTF8 LIKE N'%[^!-~]%'),
+  CONSTRAINT brevlesing_event_id_tegnklasse
+    CHECK (NOT event_id COLLATE Latin1_General_100_BIN2_UTF8 LIKE N'%[^!-~]%'),
   CONSTRAINT brevlesing_pk PRIMARY KEY (prosjekt_id, sak_id, aktor_id, event_id),
   CONSTRAINT brevlesing_hendelse FOREIGN KEY (event_id, sak_id, prosjekt_id)
     REFERENCES koe.hendelse (event_id, sak_id, prosjekt_id)

@@ -135,9 +135,9 @@
   const smal = $derived(smalt.treff);
   // Før brukeren velger et brev, viser høyre kolonne brevet som venter på parten: det handlingen
   // står ved. Uten det viser den det nyeste brevet med tekst i tråden (system.md, «Kompakte rader»).
-  let lest = $state<string | null | undefined>(undefined);
+  let lest = $state<string | null>(null);
   const visesId = $derived.by(() => {
-    if (lest !== undefined) return lest;
+    if (lest !== null || smal) return lest;
     const traad = brevITraaden(alleBrev, spor).filter((b) => b.avsnitt !== null);
     return (traad.find((b) => b.id === handlingVed) ?? traad.at(-1))?.id ?? null;
   });
