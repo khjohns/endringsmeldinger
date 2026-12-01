@@ -142,6 +142,7 @@ async function lesOppdrag(
 /** Journalen og oppdragene i saken, og navnet bak aktørene når det er bedt om. */
 export interface LestSak {
   journal: Journalrad[];
+  lesteBrev?: string[];
   oppdrag: LagretOppdrag[];
   sakskode: Sakskode | null;
   kontraktsforkortelse: string | null;
@@ -168,7 +169,7 @@ export async function lesSaken(
   pool: Pool,
   kontekst: Kontekst,
   sakId: string,
-  { navn = false, merking = false } = {}
+  { navn = false, merking = false, brevlesing = false } = {}
 ): Promise<LestSak> {
   return transaksjon(pool, kontekst, async (foresp) => {
     const sakskode = merking
@@ -183,8 +184,16 @@ export async function lesSaken(
       throw new SakFinnesIkke(`Saken ${sakId} finnes ikke i prosjektet.`);
     const oppdrag = await lesOppdrag(foresp, sakId, journal.at(-1)!.versjon);
     const brevgrunnlag = sakskode && kontekst.side ? await lesBrevgrunnlag(foresp, kontekst) : null;
+    const lesteBrev = brevlesing
+      ? (
+          await foresp().input('sak_id', sql.NVarChar(36), sakId).query<{
+            event_id: string;
+          }>('SELECT event_id FROM koe.brevlesing WHERE sak_id = @sak_id')
+        ).recordset.map((r) => r.event_id)
+      : undefined;
     const lest = {
       journal,
+      lesteBrev,
       oppdrag,
       sakskode,
       kontraktsforkortelse: brevgrunnlag?.kontraktsforkortelse ?? null,

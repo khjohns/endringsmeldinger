@@ -10,9 +10,10 @@
 
 import type { Avhengigheter, Forespoersel, Saksrute, Svar } from './rutetyper.ts';
 import { lesekontekst } from './autorisasjon.ts';
-import type { Kontekst, Pool } from './datalag.ts';
-import { feilsvar } from './inngang.ts';
-import { lesSaken, SakFinnesIkke } from './lager.ts';
+import { sql, transaksjon, UUID, type Kontekst, type Pool } from './datalag.ts';
+import { feilsvar, ukjenteFelt } from './inngang.ts';
+import { utledJournal } from '../kjerne/kommandoer/skriving.ts';
+import { lesJournal, lesSaken, SakFinnesIkke, skrevetAvKjernen } from './lager.ts';
 import { brevdokument, filnavn, UgjengivbartBrev } from './levering.ts';
 import { asciiReserve, attrTegn } from './vedlegg.ts';
 
@@ -66,7 +67,38 @@ export async function brevSomPdf(
   ];
 }
 
+async function registrerBrevlesing(
+  { bruker, prosjekt, side, sakId, ressurs, kropp }: Forespoersel,
+  avh: Required<Avhengigheter>
+): Promise<Svar> {
+  const ukjent = ukjenteFelt(kropp, new Set());
+  if (ukjent) return ukjent;
+  if (!side || !ressurs || !UUID.test(ressurs)) return brevFinnesIkke();
+  const kontekst = lesekontekst(bruker, prosjekt.prosjektId, side);
+  return transaksjon(avh.datalag, kontekst, async (foresp) => {
+    const journal = await lesJournal(foresp, sakId, false);
+    if (!skrevetAvKjernen(journal)) return brevFinnesIkke();
+    const brev = utledJournal(journal, avh.kjerne).journal.find(
+      (h) => h.art === 'dokument' && h.dokument.id === ressurs
+    );
+    if (brev?.art !== 'dokument') return brevFinnesIkke();
+    if (brev.dokument.avsender !== side.rolle)
+      await foresp()
+        .input('sak_id', sql.NVarChar(36), sakId)
+        .input('event_id', sql.NVarChar(36), ressurs)
+        .execute('koe_api.les_brev');
+    return [200, { success: true }];
+  });
+}
+
 export const BREVRUTER: readonly Saksrute[] = [
+  {
+    metode: 'POST',
+    sti: new RegExp('^/api/kjerne/saker/([^/]+)/brev/([^/]+)/lest$'),
+    eksempel: (s) => `/api/kjerne/saker/${s}/brev/00000000-0000-4000-8000-000000000000/lest`,
+    tilgang: { prosjektrolle: 'viewer', kontraktsrolle: 'kreves' },
+    behandle: registrerBrevlesing,
+  },
   {
     metode: 'GET',
     sti: new RegExp('^/api/kjerne/saker/([^/]+)/brev/([^/]+)$'),

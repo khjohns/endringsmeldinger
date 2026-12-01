@@ -111,6 +111,7 @@
     brevMedUtsagn,
     datorettingene,
     brevene,
+    ulesteBrev,
     brevet,
     brevITraaden,
     type Brevet,
@@ -486,6 +487,7 @@
 
   // Det løsningen vet om hvert spor, under navnet i panelet: betegnelsen og siste brev (panel B,
   // #1899). Ikke hvem som skal handle (system.md, «Visningen sier det løsningen vet»).
+  const uleste = $derived(ulesteBrev(brev, kjernesak.part, kjernesak.lesteBrev));
   const sporlinjer = $derived.by(() => {
     const betegnelser = betegnelsene(kjernesak.saksbilde);
     const linje = (s: Spor) => {
@@ -504,6 +506,7 @@
           : null;
       return {
         betegnelse: kode ? BETEGNELSE[kode] : null,
+        uleste: uleste.filter((b) => b.spor.includes(s)).length,
         // Et innlegg etter siste brev står med parten og datoen, også ved akseptfristen og etter
         // trekket (D-9 og D-4 i BF-03).
         siste:
@@ -1642,6 +1645,7 @@
                     </span>
                     {#if l.betegnelse}<span class="st">{l.betegnelse}</span>{/if}
                     {#if l.siste}<span class="st2">{l.siste}</span>{/if}
+                    {#if l.uleste}<span class="st">{TRAADEN.antallUleste(l.uleste)}</span>{/if}
                   </button>
                 </li>
               {/each}

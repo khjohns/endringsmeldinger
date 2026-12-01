@@ -602,6 +602,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'GRANT EXECUTE koe_api.lagre_brevdokument',
         'GRANT EXECUTE koe_api.lagre_vedlegg',
         'GRANT EXECUTE koe_api.lagre_vedlegg_uten_sak',
+        'GRANT EXECUTE koe_api.les_brev',
         'GRANT EXECUTE koe_api.les_sesjon',
         'GRANT EXECUTE koe_api.les_tildelt_sakskode',
         'GRANT EXECUTE koe_api.leveringsmaal',
@@ -640,6 +641,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'GRANT EXECUTE koe_api.vedlegg_i_levering',
         'GRANT EXECUTE koe_api.vedleggsinnhold',
         'GRANT EXECUTE koe_api.ventende_pakker',
+        'GRANT SELECT koe.brevlesing',
         'GRANT SELECT koe.godkjenningshandling',
         'GRANT SELECT koe.godkjenningspakke',
         'GRANT SELECT koe.godkjenningssteg',
@@ -772,6 +774,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         // i `vedlegg.test.ts`, og godkjenningspakkene i `godkjenning.test.ts`.
         [
           ...SAKSTABELLER,
+          'brevlesing',
           'leveringskvittering',
           'vedlegg',
           'vedlegg_uten_sak',

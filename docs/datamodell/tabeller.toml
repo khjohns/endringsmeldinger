@@ -394,6 +394,20 @@ funn = []
 belegg = "L 16.10: migrasjonen og søk i `server/`."
 
 [[tabell]]
+navn = "koe.brevlesing"
+lagring = "SQL Server"
+type = ["transaksjon"]
+status = "i bruk"
+beskrivelse = "Personlig lesestatus for brev fra motparten (#2561). Lesingen står utenfor journalen og endrer ikke sakens versjon."
+lagres_fra = "`koe_api.les_brev` registrerer brevet når det åpnes i tråden, med bruker og prosjekt fra sesjonskonteksten."
+fra_catenda = "Nei."
+kan_gjenoppbygges = "nei"
+personopplysninger = "`aktor_id` peker på personen som åpnet brevet. Uten aktivt medlemskap er raden utilgjengelig."
+skrivere = ["database/migrasjoner/20261201100000_brevlesing_tillegg.sql (`koe_api.les_brev`)", "server/brev.ts"]
+funn = []
+belegg = "L 01.12: migrasjonen og `server/brev.ts`."
+
+[[tabell]]
 navn = "koe.jobb"
 lagring = "SQL Server"
 type = ["teknisk"]

@@ -47,6 +47,7 @@ export interface Kjernesak {
   visning: Visning;
   journal: Journallinje[];
   leveringsoppdrag: Leveringsoppdrag[];
+  leste_brev?: string[];
   /**
    * Lenken til saken i Catenda, eller `null` når driften ikke har satt `CATENDA_SAKSLENKE`,
    * saken ennå ikke har en topic i Catenda, eller oppslaget feilet (#1985).
@@ -162,6 +163,13 @@ export const hentSaksmerkingForNySak = (prosjektId: string) =>
   apiFetch<Sakskodesvar>('/api/kjerne/sakskode', { headers: prosjekthode(prosjektId) }).then(
     somMerking
   );
+
+export const registrerLestBrev = (sakId: string, brevId: string, prosjektId: string) =>
+  apiFetch<{ success: true }>(`${sti(sakId)}/brev/${encodeURIComponent(brevId)}/lest`, {
+    method: 'POST',
+    headers: prosjekthode(prosjektId),
+    body: JSON.stringify({}),
+  });
 
 /**
  * Saken med merkingen brevteksten lages med. `null` når saken ikke har fått kode, og leseren

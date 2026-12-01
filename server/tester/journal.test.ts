@@ -52,6 +52,7 @@ const UTEN_TRIGGER: Record<string, string> = {
     'Innloggingen flytter tidspunktet fram, og en liste som skrives, sletter radene hentet før den (DL-U9).',
   app_membership_sync:
     'Hver synkronisering skriver over når listen ble hentet (DL-U7); bare den siste gjelder.',
+  brevlesing: 'Personlig lesestatus utenfor journalen (#2561).',
   notat: 'Notatet er ikke et kontraktsvarsel og kan endres og slettes (MS-05).',
   vedlegg:
     'Et ubundet vedlegg kan slettes av teamet som lastet det opp (#790). `koe.vedlegg_uten_endring` stopper hver endring, og `koe.vedlegg_bundet` slettingen av et bundet vedlegg.',

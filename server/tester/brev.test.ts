@@ -35,6 +35,7 @@ describe.skipIf(!TESTBASE_URL)('nedlasting av et sendt brev som PDF', () => {
 
   beforeAll(async () => {
     o = await lagOppsett();
+    o.teammedlemmer[o.prosjekt.bhTeam]!.push(o.utenTeam.subjekt);
     server = await startServer(o);
     sak = await opprettKjernesak(o);
     const krav = await sendKommando(server.url, o, sak, { versjon: 1 });
@@ -117,6 +118,29 @@ describe.skipIf(!TESTBASE_URL)('nedlasting av et sendt brev som PDF', () => {
       const pdf = new Uint8Array(svar.kropp as Buffer);
       expect(gjengirTro(lesBrevPdf(pdf), brevtekst)).toBe(true);
     }
+  });
+
+  it('lagrer lesing per person uten å flytte journalversjonen (#2561)', async () => {
+    const { journal } = await lest();
+    const krav = journal[1]!;
+    const sti = `/api/kjerne/saker/${sak}`;
+    const prosjektId = o.prosjekt.id;
+    const les = (bruker: Testbruker) => kall(server.url, sti, { bruker, prosjektId });
+    const merk = (bruker: Testbruker, brevId: string, kropp: unknown = {}) =>
+      kall(server.url, `${sti}/brev/${brevId}/lest`, { bruker, prosjektId, kropp });
+
+    expect((await les(o.bh)).kropp.leste_brev).toEqual([]);
+    expect((await merk(o.bh, krav.event_id, { aktor_id: o.utenTeam.id })).status).toBe(400);
+    expect((await merk(o.bh, journal[0]!.event_id)).status).toBe(404);
+    const samtidige = await Promise.all([merk(o.bh, krav.event_id), merk(o.bh, krav.event_id)]);
+    expect(samtidige.map((s) => s.status)).toEqual([200, 200]);
+    expect((await les(o.bh)).kropp).toMatchObject({
+      leste_brev: [krav.event_id],
+      versjon: journal.at(-1)!.versjon,
+    });
+    expect((await les(o.utenTeam)).kropp.leste_brev).toEqual([]);
+    expect((await merk(o.te, krav.event_id)).status).toBe(200);
+    expect((await les(o.te)).kropp.leste_brev).toEqual([]);
   });
 
   it('et registrert brev er sendt utenfor appen og gir 409 uten PDF', async () => {

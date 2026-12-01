@@ -8,8 +8,9 @@
   og begrunnelsen.
 -->
 <script lang="ts">
-  import { File } from 'lucide-svelte';
-  import type { Snippet } from 'svelte';
+  import { ChevronDown, ChevronUp, File, Search, X } from 'lucide-svelte';
+  import { tick, type Snippet } from 'svelte';
+  import { finnBrev } from './brevsoek';
   import type { Part, Spor } from '#kjerne/typer.ts';
   import type { BrevetISporet } from '#lib/kjernesak/kontekst.svelte.ts';
   import Knapp from './Knapp.svelte';
@@ -52,6 +53,7 @@
     lukketVed,
     vist = null,
     smal = false,
+    uleste = new Set(),
     onles,
     onkorriger,
     handlingerVed = [],
@@ -101,7 +103,8 @@
     vist?: string | null;
     /** Under 1181 px står brevet i raden, ikke i høyre kolonne (U-16). */
     smal?: boolean;
-    onles: (id: string) => void;
+    uleste?: ReadonlySet<string>;
+    onles: (id: string, beholdFokus?: boolean) => void;
     onkorriger?: (opplysning: string) => void;
     /** Brevene som har en handling ved seg, den brevet svarer på (U-16). */
     handlingerVed?: readonly string[];
@@ -145,12 +148,176 @@
   // En lenke i datolinja åpner brevet; korrespondanse uten brevtekst kan ikke vises. Brevet som
   // vises, står uten lenke, fordi «Les brevet» lukker det i raden under 1181 px.
   const kanLeses = $derived(new Set(brev.flatMap((b) => (b.avsnitt ? [b.id] : []))));
+
+  let soekAapent = $state(false);
+  let soek = $state('');
+  let treffIndeks = $state(0);
+  let soekeknapp: HTMLButtonElement;
+  let felt = $state<HTMLInputElement>();
+  let forrigeId = $state<string | null>(null);
+  let fokusertRad = $state<string | null>(null);
+  const forrigeBrev = $derived(forrigeId ? brevMedId.get(forrigeId) : undefined);
+  const vistBrev = $derived(vist ? brevMedId.get(vist) : undefined);
+  const hopp = $derived(!smal && nyestFoerst.findIndex(({ b }) => b.id === vist) > 1);
+  const treff = $derived(
+    finnBrev(
+      nyestFoerst.map(({ b }) => b),
+      soek
+    )
+  );
+  const treffIdene = $derived([...treff.keys()]);
+  const aktivIndeks = $derived(Math.min(treffIndeks, Math.max(0, treffIdene.length - 1)));
+
+  const rad = (id: string) => document.getElementById(`${uid}-${id}`)?.closest('.brevrad');
+
+  async function tilRad(id: string, medFokus: boolean) {
+    await tick();
+    const element = rad(id);
+    element?.scrollIntoView?.({ block: 'nearest' });
+    if (medFokus)
+      element?.querySelector<HTMLButtonElement>('button.tittel')?.focus({ preventScroll: true });
+  }
+
+  async function visSoek() {
+    if (soekAapent) return lukkSoek();
+    soekAapent = true;
+    await tick();
+    felt?.focus();
+  }
+
+  function lukkSoek() {
+    soekAapent = false;
+    soek = '';
+    treffIndeks = 0;
+    soekeknapp.focus();
+  }
+
+  function tilTreff(steg: number) {
+    if (!treffIdene.length) return;
+    treffIndeks = (aktivIndeks + steg + treffIdene.length) % treffIdene.length;
+    void tilRad(treffIdene[treffIndeks]!, false);
+  }
+
+  function soekeTast(e: KeyboardEvent) {
+    if (e.isComposing) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      lukkSoek();
+    } else if (e.key === 'Enter' && e.currentTarget === felt) {
+      e.preventDefault();
+      tilTreff(e.shiftKey ? -1 : 1);
+    }
+  }
+
+  function radTast(e: KeyboardEvent, n: number) {
+    let neste: number;
+    switch (e.key) {
+      case 'ArrowUp':
+        neste = n - 1;
+        break;
+      case 'ArrowDown':
+        neste = n + 1;
+        break;
+      case 'Home':
+        neste = 0;
+        break;
+      case 'End':
+        neste = nyestFoerst.length - 1;
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+    const id = nyestFoerst[neste]?.b.id;
+    if (id) void tilRad(id, true);
+  }
+
+  function aapneFraRad(id: string) {
+    forrigeId = null;
+    onles(id, true);
+    void tilRad(id, true);
+  }
+
+  function hoppTilBrev(id: string) {
+    forrigeId = vist;
+    onles(id, true);
+    void tilRad(id, true);
+  }
 </script>
 
 <div class="traadhode">
   <h3 id={`${uid}-tittel`}>{TRAADEN.tittel(spor)}</h3>
-  {@render traadlenkene?.()}
+  <div class="traadvalg">
+    {@render traadlenkene?.()}
+    <button
+      class="soekeknapp"
+      type="button"
+      bind:this={soekeknapp}
+      aria-label={TRAADEN.finn}
+      aria-expanded={soekAapent}
+      aria-controls={soekAapent ? `${uid}-soekfelt` : undefined}
+      onclick={visSoek}
+    >
+      <Search size={16} aria-hidden="true" />
+    </button>
+  </div>
 </div>
+{#if soekAapent}
+  <div class="soek" id={`${uid}-soekfelt`} role="search" aria-label={TRAADEN.finn}>
+    <label class="visually-hidden" for={`${uid}-soek`}>{TRAADEN.finn}</label>
+    <input
+      id={`${uid}-soek`}
+      type="search"
+      autocomplete="off"
+      bind:this={felt}
+      onkeydown={soekeTast}
+      value={soek}
+      oninput={(e) => {
+        soek = e.currentTarget.value;
+        treffIndeks = 0;
+      }}
+    />
+    <span role="status">{soek.trim() ? TRAADEN.treff(aktivIndeks + 1, treffIdene.length) : ''}</span
+    >
+    <button
+      class="soekeknapp"
+      type="button"
+      aria-label={TRAADEN.forrigeTreff}
+      onkeydown={soekeTast}
+      disabled={!treffIdene.length}
+      onclick={() => tilTreff(-1)}><ChevronUp size={16} aria-hidden="true" /></button
+    >
+    <button
+      class="soekeknapp"
+      type="button"
+      aria-label={TRAADEN.nesteTreff}
+      onkeydown={soekeTast}
+      disabled={!treffIdene.length}
+      onclick={() => tilTreff(1)}><ChevronDown size={16} aria-hidden="true" /></button
+    >
+    <button
+      class="soekeknapp"
+      type="button"
+      aria-label={TRAADEN.lukkSoek}
+      onkeydown={soekeTast}
+      onclick={lukkSoek}><X size={16} aria-hidden="true" /></button
+    >
+  </div>
+{/if}
+{#if (forrigeBrev?.nummer != null && forrigeBrev.id !== vist) || (hopp && vistBrev?.avsnitt && vistBrev.nummer != null)}
+  <div class="traadnav">
+    {#if forrigeBrev?.nummer != null && forrigeBrev.id !== vist}
+      <button type="button" class="brevlenke" onclick={() => aapneFraRad(forrigeBrev.id)}>
+        {TRAADEN.tilbake(forrigeBrev.nummer)}
+      </button>
+    {/if}
+    {#if hopp && vistBrev?.avsnitt && vistBrev.nummer != null}
+      <button type="button" class="brevlenke" onclick={() => tilRad(vistBrev.id, true)}>
+        {TRAADEN.hopp(vistBrev.nummer)}
+      </button>
+    {/if}
+  </div>
+{/if}
 <ol class="traad" aria-labelledby={`${uid}-tittel`}>
   {#if venterPaaSvar}
     <li class="brevrad tom">
@@ -158,7 +325,7 @@
       <p>{FORHOLDET.svarIkkeRegistrert}</p>
     </li>
   {/if}
-  {#each nyestFoerst as { b, n, nyMaaned } (b.id)}
+  {#each nyestFoerst as { b, n, nyMaaned }, radnummer (b.id)}
     {#if nyMaaned}
       <!-- Måneden skiller brevene, så datoen i raden står uten årstall (system.md, «Brevtråden,
            versjon 2»). Skjermleseren får årstallet i datoen, så skilleraden er pynt for den. -->
@@ -171,7 +338,15 @@
     {@const samme = registrert ? (sammeDag.get(b.id) ?? []) : []}
     {@const hva = TRAADEN.hva(b)}
     {@const valgt = vist === b.id}
-    {@const tilHoeyre = valgt && !smal}
+    {@const tilHoeyre = valgt && !smal && !!b.avsnitt}
+    {@const utdrag = !valgt ? treff.get(b.id) : null}
+    {@const brevbetjening = b.avsnitt
+      ? tilHoeyre
+        ? TRAADEN.vises
+        : valgt
+          ? TRAADEN.lukk
+          : TRAADEN.les
+      : null}
     <!-- Bare brevet som vises, er åpent. Korrespondanse uten brevtekst kan ikke vises og står
          alltid med det som er lagt til. -->
     {@const aapen = valgt || b.avsnitt === null}
@@ -187,14 +362,42 @@
       class:kompakt={registrert}
       class:lukket={!aapen}
       class:eldre={!!fulgt}
-      class:valgt={tilHoeyre}
+      class:valgt
+      class:treff={treff.has(b.id)}
+      class:aktivt-treff={treffIdene[aktivIndeks] === b.id}
+      data-brev-id={b.id}
       class:enige={flate === 'enige'}
       class:gjeldende={flate === 'gjeldende'}
-      aria-current={tilHoeyre ? 'true' : undefined}
+      aria-current={valgt ? 'true' : undefined}
+      onfocusin={() => (fokusertRad = b.id)}
+      onfocusout={(e) => {
+        if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)))
+          fokusertRad = null;
+      }}
     >
       <!-- Partene skilles med form: BH har fylt ring, TE åpen (oppdragsgiver 06.11, #1646). -->
       <span class="part" class:bh={b.avsender === 'BH'} aria-hidden="true">{b.avsender}</span>
       <div class="rad">
+        <h4 id={`${uid}-${b.id}`}>
+          <button
+            type="button"
+            class="tittel"
+            tabindex={valgt || (!vist && radnummer === 0) ? 0 : -1}
+            aria-label={brevbetjening && !tilHoeyre
+              ? TRAADEN.knappenavn(brevbetjening, b, hva)
+              : undefined}
+            aria-describedby={`${uid}-${b.id}-avsender`}
+            aria-expanded={smal && b.avsnitt ? valgt : undefined}
+            data-les={b.avsnitt && !tilHoeyre ? b.id : undefined}
+            onkeydown={(e) => radTast(e, radnummer)}
+            onclick={() => {
+              if (b.avsnitt) forrigeId = null;
+              if (!tilHoeyre) onles(b.id, !smal);
+            }}>{hva}</button
+          ><span id={`${uid}-${b.id}-avsender`} class="visually-hidden"
+            >{TRAADEN.fra(b.avsender)}</span
+          >
+        </h4>
         <!-- Datoen og relasjonene flyter som tekst i kolonnen etter nummeret, og skilletegnet
              følger leddet etter seg, så det ikke blir stående alene ved et linjeskift. -->
         <p class="dato">
@@ -207,11 +410,14 @@
                 >{#each linje as l, k (k)}{#if 'brev' in l}{#if kanLeses.has(l.brev.id) && l.brev.id !== vist}<button
                         type="button"
                         class="brevlenke"
-                        onclick={() => onles(l.brev.id)}>{brevref(l.brev)}</button
+                        tabindex={fokusertRad === b.id ? 0 : -1}
+                        onclick={() => hoppTilBrev(l.brev.id)}>{brevref(l.brev)}</button
                       >{:else}{brevref(l.brev)}{/if}{:else if l.sterk}<span class="gjelder"
                       >{l.tekst}</span
                     >{:else}{l.tekst}{/if}{/each}</span
-              >{/each}</span
+              >{/each}{#if uleste.has(b.id)}<span class="ulest"
+                ><span aria-hidden="true">{SKILLE}</span>{TRAADEN.ulest}</span
+              >{/if}</span
           >
         </p>
         <span class="meta">
@@ -225,33 +431,16 @@
             {#if b.ikkeFyltUt && !b.rettetAv}<span class="merke">{LEGG_TIL.ikkeFyltUt}</span>{/if}
           {/if}
           {#if b.art === 'innlegg'}<span>{INNLEGGET.merke}</span>{/if}
-          {#if b.avsnitt}
-            {#if tilHoeyre}
-              <span class="vises">{TRAADEN.vises}</span>
-            {:else}
-              <span class="les" class:alltid={valgt}>
-                <Knapp
-                  variant="lenke"
-                  kompakt
-                  aria-label={TRAADEN.knappenavn(valgt ? TRAADEN.lukk : TRAADEN.les, b, hva)}
-                  aria-expanded={smal ? valgt : undefined}
-                  data-les={b.id}
-                  onclick={() => onles(b.id)}>{valgt ? TRAADEN.lukk : TRAADEN.les}</Knapp
-                >
-              </span>
-            {/if}
+          {#if tilHoeyre}
+            <span class="vises">{TRAADEN.vises}</span>
+          {:else if brevbetjening}
+            <span class="les" class:alltid={valgt} aria-hidden="true">{brevbetjening}</span>
           {/if}
         </span>
-        <h4 id={`${uid}-${b.id}`}>
-          <!-- Tittelen åpner brevet; «Les brevet» står bare ved pekeren og fokus (system.md). -->
-          {#if b.avsnitt && !valgt}<button
-              type="button"
-              class="tittel"
-              tabindex="-1"
-              onclick={() => onles(b.id)}>{hva}</button
-            >{:else}{hva}{/if}<span class="visually-hidden">{TRAADEN.fra(b.avsender)}</span>
-        </h4>
       </div>
+      {#if utdrag}
+        <p class="soekeutdrag">{utdrag.foer}<mark>{utdrag.ord}</mark>{utdrag.etter}</p>
+      {/if}
       {#if registrert || i || datoene.has(b.id) || b.art === 'innlegg' || b.vedlegg.length || oeverst || nederst || samme.length}
         <div class="innhold">
           {#if oeverst && aapen}
@@ -396,6 +585,85 @@
     align-items: baseline;
     padding: var(--spacing-4) var(--spacing-5) 0;
   }
+  .traadvalg,
+  .soek,
+  .traadnav {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+  }
+  .soek,
+  .traadnav {
+    margin: var(--spacing-2) var(--spacing-5) 0;
+    font-size: 14px;
+  }
+  .traadnav {
+    flex-wrap: wrap;
+    column-gap: var(--spacing-4);
+  }
+  .soek {
+    border: var(--rule);
+    border-radius: var(--r-felt);
+    background: var(--surface-inset);
+    padding: 0 var(--spacing-1);
+  }
+  .soek input {
+    flex: 1;
+    width: 0;
+    padding: var(--spacing-2);
+    font: inherit;
+    color: var(--ink);
+    background: transparent;
+  }
+  .soek input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .soek [role='status'] {
+    font-variant-numeric: tabular-nums;
+  }
+  .soekeknapp {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-felt);
+    color: var(--ink);
+  }
+  .soekeknapp:hover:not(:disabled) {
+    background: var(--surface-inset);
+  }
+  .soekeknapp:disabled {
+    opacity: 0.55;
+  }
+  .soekeknapp:focus-visible,
+  .soek input:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 1px;
+  }
+  .ulest {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .treff {
+    outline: 1px solid var(--rule-strong-color);
+    outline-offset: -1px;
+  }
+  .aktivt-treff {
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
+  }
+  .soekeutdrag {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--ink-2);
+    font-size: 14px;
+  }
+  .soekeutdrag mark {
+    color: var(--ink);
+    background: var(--surface-inset);
+    font-weight: 600;
+  }
   .traadhode h3 {
     font-size: 16px;
     font-weight: 600;
@@ -461,6 +729,7 @@
   }
   .rad,
   .innhold,
+  .soekeutdrag,
   .brevplass,
   .handling,
   .tom p {
@@ -479,6 +748,7 @@
      knapp som er skjult (oppdragsgiver 30.11 i #2560). */
   .dato {
     grid-column: 1 / -1;
+    grid-row: 1;
     display: flex;
     align-items: baseline;
     column-gap: 6px;
@@ -526,7 +796,7 @@
     outline-offset: 2px;
     border-radius: 2px;
   }
-  /* Tittelen åpner brevet med pekeren; tastaturet bruker «Les brevet». */
+  /* Tittelen er radens knapp for både pekeren og tastaturet. */
   .tittel {
     padding: 0;
     border: 0;
@@ -545,7 +815,7 @@
     opacity: 0;
   }
   .brevrad:hover .les,
-  .les:focus-within {
+  .brevrad:focus-within .les {
     opacity: 1;
   }
   .maaned {
@@ -768,6 +1038,7 @@
     }
     .rad,
     .innhold,
+    .soekeutdrag,
     .brevplass,
     .handling,
     .tom p {

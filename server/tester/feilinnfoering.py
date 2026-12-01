@@ -760,6 +760,11 @@ FEILINNFOERINGER = [
      "if (!dokument || (brev.hendelsesformat ?? 0) < FORMAT_MED_BREVHODE) {",
      "if (!dokument || dokument.brevhode === undefined) {",
      "avviser et brev i format 2 uten brevhode"),
+    ("S190", "lesestatusen er synlig for andre i prosjektet (#2561)",
+     "database/migrasjoner/20261201100000_brevlesing_tillegg.sql",
+     " WHERE @aktor_id = TRY_CAST(SESSION_CONTEXT(N'koe_aktor') AS uniqueidentifier);",
+     " WHERE @aktor_id IS NOT NULL;",
+     "lagrer lesing per person uten å flytte journalversjonen"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.

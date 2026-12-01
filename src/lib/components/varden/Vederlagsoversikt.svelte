@@ -38,6 +38,7 @@
     betegnelser,
     vist = null,
     smal = false,
+    uleste,
     onles,
     datoene,
     rettbare = [],
@@ -134,6 +135,7 @@
     nederst={fristen}
     {vist}
     {smal}
+    {uleste}
     {onles}
     {datoene}
     {rettbare}

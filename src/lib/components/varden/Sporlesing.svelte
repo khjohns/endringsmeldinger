@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
   import { ArrowRight } from 'lucide-svelte';
-  import type { Component, Snippet } from 'svelte';
+  import { untrack, type Component, type Snippet } from 'svelte';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import { forseringKanVelges, nesteKravErDetFoerste } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Part, Spor } from '#kjerne/typer.ts';
@@ -37,6 +37,7 @@
     brevMedUtsagn,
     brevene,
     brevITraaden,
+    ulesteBrev,
     fristtabellen,
     handlingerISporet,
     innleggSomViserTil,
@@ -56,6 +57,7 @@
     LEGG_TIL,
     STILLING,
     TOMT_SPOR,
+    TRAADEN,
     VARSELSVARET,
     varselet,
   } from './tekster';
@@ -139,7 +141,24 @@
     const traad = brevITraaden(alleBrev, spor).filter((b) => b.avsnitt !== null);
     return (traad.find((b) => b.id === handlingVed) ?? traad.at(-1))?.id ?? null;
   });
-  const visesBrev = $derived(alleBrev.find((b) => b.id === visesId && b.avsnitt !== null));
+  const valgtBrev = $derived(alleBrev.find((b) => b.id === visesId));
+  const visesBrev = $derived(valgtBrev?.avsnitt ? valgtBrev : undefined);
+  const uleste = $derived(
+    new Set(ulesteBrev(alleBrev, part, kjernesak.lesteBrev).map((b) => b.id))
+  );
+  let lesefeil = $state<string | null>(null);
+
+  async function registrerLesing(id: string) {
+    lesefeil = null;
+    if (!(await kjernesak.merkBrevLest(id))) lesefeil = id;
+  }
+
+  $effect(() => {
+    const id = valgtBrev?.id;
+    untrack(() => {
+      if (id && uleste.has(id)) void registrerLesing(id);
+    });
+  });
   // Svaret på byggherrens forespørsel etter punkt 33.6.2 står ved forespørselen (U-6 i BF-45).
   const foresporsel = $derived(iSporet.find((h) => h.type === 'svare_paa_foresporsel') ?? null);
   // Svaret på et varsel som står alene, står ved varselet (G-9 i BF-14, VS-U79).
@@ -353,14 +372,21 @@
     svaret?.standpunkter.some((s) => s.art === 'forhold' && s.resultat === 'avslaatt') ?? false
   );
 
-  async function lesBrevet(id: string) {
+  async function lesBrevet(id: string, beholdFokus = false) {
+    const brev = alleBrev.find((b) => b.id === id);
+    if (!brev) return;
+    if (!brev.avsnitt) {
+      if (uleste.has(id)) await registrerLesing(id);
+      return;
+    }
     // I raden lukker knappen brevet igjen. I høyre kolonne blir knappen teksten «Vises til
     // høyre», så fokus går til brevet.
-    if (smal && visesId === id) {
+    if (smal && visesId === id && !beholdFokus) {
       lest = null;
       return;
     }
     lest = id;
+    if (beholdFokus) return;
     await fokuser(() =>
       smal ? null : document.querySelector<HTMLElement>(`[data-brevpanel="${id}"]`)
     );
@@ -610,6 +636,13 @@
 <Arbeidsflate leser>
   {#snippet hoved()}
     {@render utkast?.()}
+    {#if lesefeil}
+      {@const id = lesefeil}
+      <Melding art="info"
+        >{TRAADEN.lesefeil}
+        <Knapp variant="lenke" onclick={() => registrerLesing(id)}>{TRAADEN.proevIgjen}</Knapp>
+      </Melding>
+    {/if}
     <Side
       {u}
       regler={kjernesak.regler}
@@ -617,6 +650,7 @@
       {fristtabell}
       vist={visesId}
       {smal}
+      {uleste}
       onles={lesBrevet}
       {onspor}
       {korrigerbare}

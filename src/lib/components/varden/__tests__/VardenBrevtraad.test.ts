@@ -1,5 +1,5 @@
-import { expect, it } from 'vitest';
-import { render, screen, within } from '@testing-library/svelte';
+import { expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { MERKING, linje, medVederlag, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
@@ -107,4 +107,65 @@ it('viser det nyeste brevet med tekst i fristtråden til høyre også når et se
   expect(within(brev).getByText(/\bbrev 4$/)).toBeVisible();
   const raden = screen.getByText('Vises til høyre').closest('li')!;
   expect(within(raden).getByText(/\bbrev 4$/)).toBeVisible();
+});
+
+it('merker brevet som åpnes ved lasting, og oppdaterer ulest i tråden og panelet (#2561)', async () => {
+  const registrerLesing = vi.fn(async () => ({ success: true as const }));
+  const kjernesak = lagKjernesak({
+    sakId: 'prove',
+    prosjektId: 'prosjekt',
+    hent: async () => ({
+      versjon: medVederlag.at(-1)!.versjon,
+      part: 'BH',
+      visning: null as never,
+      journal: medVederlag.map(linje),
+      leveringsoppdrag: [],
+      leste_brev: [],
+      catenda_lenke: null,
+      sakskode: null,
+      kontraktsforkortelse: null,
+      kan_foreslaa_sakskode: false,
+      merking: MERKING,
+    }),
+    registrerLesing,
+  });
+  await kjernesak.last();
+  render(Vardensak, { kjernesak, spor: 'forhold' });
+
+  const breveneISaken = brevene(kjernesak.utledning!);
+  const valgtRad = screen.getByText('Vises til høyre').closest('li')!;
+  const valgtId = valgtRad.dataset.brevId!;
+  const ulestBrev = breveneISaken.find((b) => b.avsender === 'TE' && b.id !== valgtId)!;
+  await waitFor(() => expect(registrerLesing).toHaveBeenCalledWith('prove', valgtId, 'prosjekt'));
+  await waitFor(() => expect(within(valgtRad).queryByText('ulest')).toBeNull());
+  const ulestRad = document.querySelector<HTMLElement>(`[data-brev-id="${ulestBrev.id}"]`)!;
+  expect(within(ulestRad).getByText('ulest')).toBeVisible();
+  expect(screen.getAllByText('1 ulest').length).toBeGreaterThan(0);
+  await fireEvent.click(within(ulestRad).getByRole('button', { name: /^Les brevet/ }));
+  await waitFor(() => expect(within(ulestRad).queryByText('ulest')).toBeNull());
+  expect(screen.queryByText('1 ulest')).toBeNull();
+});
+
+it('leser registrert korrespondanse og beholder brevet som vises (#2561)', async () => {
+  const demosak = lagDemosak(finnForloep('BF-45')!, 'bh-har-registrert-fremdriftsplanen', 'TE');
+  const registrerLesing = vi.fn(async () => ({ success: true as const }));
+  const kjernesak = lagKjernesak({
+    sakId: demosak.sakId,
+    prosjektId: 'demo',
+    part: 'TE',
+    hent: async (...args) => ({ ...(await demosak.hent(...args)), leste_brev: [] }),
+    registrerLesing,
+  });
+  await kjernesak.last();
+  render(Vardensak, { kjernesak, spor: 'forhold' });
+
+  const valgt = screen.getByText('Vises til høyre').closest('li')!;
+  const registrert = brevene(kjernesak.utledning!).find((b) => b.avsender === 'BH' && !b.avsnitt)!;
+  const rad = document.querySelector<HTMLElement>(`[data-brev-id="${registrert.id}"]`)!;
+  expect(within(rad).getByText('ulest')).toBeVisible();
+  await fireEvent.click(within(rad).getByRole('button', { name: TRAADEN.hva(registrert) }));
+  await waitFor(() => expect(within(rad).queryByText('ulest')).toBeNull());
+  expect(registrerLesing).toHaveBeenCalledWith(demosak.sakId, registrert.id, 'demo');
+  expect(valgt).toHaveAttribute('aria-current', 'true');
+  expect(screen.getByRole('region', { name: 'Brevet' })).toBeVisible();
 });

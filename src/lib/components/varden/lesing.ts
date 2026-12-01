@@ -257,6 +257,14 @@ export function sendtBrevhode(brev: Brevet, journal: Journalrad[]): Brevhode | n
 export const brevITraaden = (brev: Brevet[], spor: Spor): Brevet[] =>
   spor === 'forhold' ? brev : brev.filter((b) => b.spor.includes(spor));
 
+export function ulesteBrev(
+  brev: readonly Brevet[],
+  part: Part | null,
+  leste: ReadonlySet<string> | null
+): Brevet[] {
+  return part && leste ? brev.filter((b) => b.avsender !== part && !leste.has(b.id)) : [];
+}
+
 /** Flaten for raden i brevtråden: grønt for sammenfall, den aktive tonen og hvit (`null`). */
 export type Flate = 'enige' | 'gjeldende' | null;
 
@@ -835,7 +843,8 @@ export interface Sideprops {
   vist?: string | null;
   /** Under 1181 px står brevet i raden, ikke i høyre kolonne (U-16 i BF-44). */
   smal?: boolean;
-  onles: (id: string) => void;
+  uleste?: ReadonlySet<string>;
+  onles: (id: string, beholdFokus?: boolean) => void;
   /** Brukeren går til et annet spor, som forholdet fra forbeholdet. */
   onspor?: (spor: Spor) => void;
   onkorriger?: (opplysning: string) => void;

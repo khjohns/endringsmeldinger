@@ -5,6 +5,7 @@
  */
 
 import { getContext, setContext } from 'svelte';
+import { SvelteSet } from 'svelte/reactivity';
 import { ApiError } from '#lib/api/client.ts';
 import { BREVFELTENE, type ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import {
@@ -26,6 +27,7 @@ import {
   hentKjernesakMedMerking,
   lastOppKjernevedlegg,
   nyKommandoId,
+  registrerLestBrev,
   sendKommando,
   type LastetKjernesak,
 } from '#lib/api/kjerne.ts';
@@ -136,6 +138,7 @@ export interface Kjernesakvalg {
   hent?: typeof hentKjernesakMedMerking;
   send?: typeof sendKommando;
   lastOppVedlegg?: typeof lastOppKjernevedlegg;
+  registrerLesing?: typeof registrerLestBrev;
   kjerne?: Kjerne;
   /** Kommandoen med usikkert utfall fra et tidligere forsøk, som i utkastet for opprettelsen. */
   ventende?: Ventende | null;
@@ -242,6 +245,26 @@ export function lagKjernesak(valg: Kjernesakvalg) {
   let lastinger = 0;
   let gjeldende: Promise<boolean> = Promise.resolve(false);
   let lastefeil: string | null = null;
+
+  const bekreftetLest = new SvelteSet<string>();
+  const paagaaendeLesinger = new SvelteSet<string>();
+  const lesteBrev = $derived(
+    sak?.leste_brev === undefined ? null : new SvelteSet([...sak.leste_brev, ...bekreftetLest])
+  );
+
+  async function merkBrevLest(id: string): Promise<boolean> {
+    if (!lesteBrev || lesteBrev.has(id) || paagaaendeLesinger.has(id)) return true;
+    paagaaendeLesinger.add(id);
+    try {
+      await (valg.registrerLesing ?? registrerLestBrev)(sakId, id, valg.prosjektId);
+      bekreftetLest.add(id);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      paagaaendeLesinger.delete(id);
+    }
+  }
 
   /**
    * Laster saken. `true` når den er lastet. Bare det siste kallet skriver saken, så et
@@ -592,6 +615,10 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     get utdatert() {
       return utdatertAarsak !== null;
     },
+    get lesteBrev() {
+      return lesteBrev;
+    },
+    merkBrevLest,
     last: () => last(),
     brev,
     forhaandsvist,

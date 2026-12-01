@@ -44,6 +44,17 @@ const TEKSTENE = haerdet({
   les: SKJEMA.lesBrevetHer,
   lukk: SKJEMA.lukkBrevet,
   vises: 'Vises til høyre',
+  ulest: 'ulest',
+  antallUleste: (n: number) => `${n} ulest`,
+  finn: 'Finn i brevene',
+  forrigeTreff: 'Forrige treff',
+  nesteTreff: 'Neste treff',
+  lukkSoek: 'Lukk søket',
+  treff: (n: number, totalt: number) => (totalt ? `${n} av ${totalt}` : 'Ingen treff'),
+  tilbake: (n: number) => `Tilbake til brev ${n}`,
+  hopp: (n: number) => `Brev ${n} vises til høyre`,
+  lesefeil: 'Lesestatusen kunne ikke lagres.',
+  proevIgjen: 'Prøv igjen',
   /**
    * Akseptfristen over handlingene ved byggherrens svar, med dagene som er igjen (U-11, U-16,
    * HF-U23 punkt 4, språkfila «Navigasjonen i brevtråden»).
