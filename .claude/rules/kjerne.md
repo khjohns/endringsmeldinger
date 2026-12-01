@@ -14,7 +14,7 @@ Arkitekturtesten i `kjerne/tester/` håndhever hva reglene leser: hvert felt og 
 
 ## Versjonene
 
-Regelsettet står i `kjerne/regler/`; endres det, økes `REGELVERSJON` der. Endres resten av kjernen, økes `PROJEKSJONSVERSJON` i `kjerne/versjon.ts`. `kjerne/frosset/` bestemmer hva beslutningsgrunnlaget fryser, så endres en fil der eller frysingen eller teksten i et spor (`kjerne/spor/<spor>/frysing.ts` og `tekst.ts`), økes begge. Regelversjonsvakten i CI krever det, men ikke for en flytting som bare endrer importstiene, og heller ikke når bare kommentarene er endret (#1549).
+Regelsettet står i `kjerne/regler/`; endres det, økes `REGELVERSJON` der. Endres resten av kjernen, økes `PROJEKSJONSVERSJON` i `kjerne/versjon.ts`. `kjerne/frosset/` bestemmer hva beslutningsgrunnlaget fryser, så endres en fil der eller frysingen eller teksten i et spor (`kjerne/spor/<spor>/frysing.ts` og `tekst.ts`), økes begge. Regelversjonsvakten i CI krever det, men ikke for en flytting som bare endrer importstiene, og heller ikke når bare kommentarene er endret (#1549). Ordlyden i et spor (`ordlyd.ts`) krever begge versjonene på samme måte som `tekst.ts`.
 
 Vakten sammenlikner med `main` slik den er når jobben kjører, så en annen kjerne-PR som
 merges først, kan kreve et nytt tall. Orkestratoren oppdaterer da PR-en med
@@ -54,10 +54,11 @@ fjerner en post, eller når begge sider har endret samme post ulikt (#2342).
 - **Teksten står i tekstlaget**: brevteksten i `frosset/brevtekst.ts`, byggeklossene den deler
   med teksten i sporene i `frosset/brevdeler.ts`, linjen for byggherrens standpunkt i
   `frosset/linje.ts` og ordene de deler med visningen i `frosset/tekst.ts`. Teksten som er
-  sporets egen, står i `spor/<spor>/tekst.ts`. En tekst kan lese en regel, men en regel leser
-  ikke en tekst.
+  sporets egen, settes sammen i `spor/<spor>/tekst.ts`. Der sporet har en `ordlyd.ts`,
+  gjør den ferdig sammensatte data om til tekst med bare ordlyd- og typeimporter og uten avvisninger.
+  Sammensetningen kan lese regler.
 - **Det som er sporets eget, står i `kjerne/spor/<spor>/`**, i én fil per rolle (#1783):
-  `format.ts` (`format/`), `frysing.ts` og `tekst.ts` (`frosset/`), `utledning.ts` og
+  `format.ts` (`format/`), `frysing.ts`, `tekst.ts` og `ordlyd.ts` (`frosset/`), `utledning.ts` og
   `visning.ts` (`utledning/`, og visningen er visning) og `kommando.ts` (`kommandoer/`). En
   rollefil hører til mappen rollen står for, så grensene og versjonene for den mappen gjelder
   den, og arkitekturtesten avviser en annen fil i `spor/`. Rollene står i `ROLLER` i

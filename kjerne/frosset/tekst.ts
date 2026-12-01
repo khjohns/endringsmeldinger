@@ -3,8 +3,11 @@
  * med ordene i brevet, og ordningen av leddene etter laget. Linjen står i `frosset/linje.ts`.
  */
 
+import { VARSELET_ETTER_33_4, varselinnsigelse } from './ordlyd.ts';
 import { beloep } from '../regler/beloep.ts';
 import type { Avsnitt, Avsnittsdel, Hjemmel, Korrespondansetype, Sakskode } from '../typer.ts';
+
+export { dager } from './ordlyd.ts';
 
 /**
  * Typen korrespondanse i ubestemt og bestemt form (OV-U79): brevet omtaler den med den ubestemte
@@ -35,13 +38,10 @@ export function kroner(n: number): string {
   return `${i < 0n ? '−' : ''}${gruppert}${oere === '00' ? '' : `,${oere}`}\u00a0kr`;
 }
 
-/** «1 dag», «12 dager». Brevteksten og meldingen om en senket revisjon bruker samme ord (#628). */
-export const dager = (n: number) => `${n} ${n === 1 ? 'dag' : 'dager'}`;
-
 /** Det byggherren gjør gjeldende kom for sent, i kortform av `VARSELET` i brevteksten (LV-U4 punkt 5). */
 export const SENT_I_LINJEN: Record<Hjemmel, string> = {
   '32.2': 'varselet etter punkt 32.2',
-  '33.4': 'varselet etter punkt 33.4',
+  '33.4': VARSELET_ETTER_33_4,
   '33.6.2': 'svaret på forespørselen etter punkt 33.6.2',
   '34.1.2': 'varselet etter punkt 34.1.2',
   '34.1.3': 'varselet etter punkt 34.1.3',
@@ -67,12 +67,7 @@ export const sakensKode = (s: Sakskode): string => `${s.kode.toUpperCase()}-${s.
 /** Navnet lagslinjen gir innsigelsen et lag bygger på, etter hva den gjelder (LV-U79, LV-U34). */
 export const INNSIGELSEN_MOT = {
   forholdet: 'innsigelsen mot forholdet',
-  varselet: (hjemmel: string, post?: string) =>
-    `innsigelsen mot varselet etter punkt ${hjemmel}${post ? ` for ${post}` : ''}`,
-  forespoerselssvaret: 'innsigelsen mot svaret på forespørselen etter punkt 33.6.2',
-  spesifiseringen: 'innsigelsen mot spesifiseringen etter punkt 33.6.1',
-  // LV-U79: navnet dekker begge alternativene i standpunktet (KA-U81).
-  hindringen: 'innsigelsen mot hindringen og årsaken til den',
+  varselet: varselinnsigelse,
   beregningsregelen: (post: string) => `innsigelsen mot beregningsregelen for ${post}`,
   tilbudet: (post: string) => `innsigelsen mot tilbudet for ${post}`,
 } as const;

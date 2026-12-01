@@ -5285,8 +5285,12 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/tekst.ts`,
     endringer: [
       [
-        '            medDager.map((m) => maatteForstaaForFristen(krav(), m.frist, m.dager))',
-        '            medDager.map((m) => dager(m.dager))',
+        "import { standpunktet, virkningen } from '../../frosset/byggeklosser.ts';",
+        "import { standpunktet, virkningen } from '../../frosset/byggeklosser.ts';\nimport { dager } from '../../frosset/ordlyd.ts';",
+      ],
+      [
+        '              medDager.map((m) => maatteForstaaForFristen(krav(), m.frist, m.dager))',
+        '              medDager.map((m) => dager(m.dager))',
       ],
     ],
     mal: ['med to frister nevner linjen fristen', 'linjen skriver «1 dag» for én dag'],
@@ -5306,17 +5310,17 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F600',
     feilklasse: 'leddet for dagene i linjen for fristen nevner ikke fristen (#1943)',
-    fil: `${K}/spor/frist/tekst.ts`,
+    fil: `${K}/spor/frist/ordlyd.ts`,
     endringer: [
-      ['godkjent med ${dager(d.vurdert)} ${frist}`', 'godkjent med ${dager(d.vurdert)}`'],
+      ['`godkjent med ${dager(antall)} for frist ${navn}`', '`godkjent med ${dager(antall)}`'],
     ],
     mal: ['med to frister nevner linjen fristen', 'leddene for dagene nevner fristen'],
   },
   {
     id: 'F601',
     feilklasse: 'leddet for avslaget av dagene i linjen for fristen nevner ikke fristen (#1943)',
-    fil: `${K}/spor/frist/tekst.ts`,
-    endringer: [['? `avslått ${frist}`', "? 'avslått'"]],
+    fil: `${K}/spor/frist/ordlyd.ts`,
+    endringer: [['`avslått for frist ${navn}`', "'avslått'"]],
     mal: ['leddene for dagene nevner fristen'],
   },
   {

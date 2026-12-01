@@ -21,6 +21,7 @@
  *
  * - Rollefilene i et spor (`spor/<spor>/<rolle>.ts`, #1783) hører til mappen rollen står
  *   for, og grensene for mappen gjelder dem. `regler/` når ikke frysingen eller teksten.
+ *   Ordlyden har bare typeavhengigheter og avhengigheter til annen ordlyd, og kaster ikke.
  *   Byggeklossene for postene (`spor/poster/<rolle>.ts`, #1778) er rollefiler på samme måte,
  *   og importerer bare `typer.ts`.
  *
@@ -56,6 +57,7 @@ const ROLLER = {
   format: 'format',
   frysing: 'frosset',
   tekst: 'frosset',
+  ordlyd: 'frosset',
   utledning: 'utledning',
   visning: 'utledning',
   kommando: 'kommandoer',
@@ -226,7 +228,7 @@ describe('utledningen importerer ikke kommandoene (#1354)', () => {
 /** Frysingen og teksten, også i et spor. */
 const FROSSET = [
   ...filer.filter((f) => f.startsWith(join(KJERNE, 'frosset') + sep)),
-  ...rollefilene('frysing', 'tekst'),
+  ...rollefilene('frysing', 'tekst', 'ordlyd'),
 ];
 
 // .claude/rules/kjerne.md, «Hvor koden hører hjemme»: en regel leser ikke en tekst.
@@ -242,6 +244,7 @@ describe('regelsettet når ikke frysingen eller teksten', () => {
     ["import type { Svarinnhold } from '../frosset/standpunkt';"],
     ["import { vederlagstekst } from '../spor/vederlag/tekst.ts';"],
     ["export * from '../spor/frist/frysing';"],
+    ["export * from '../spor/frist/ordlyd';"],
   ])('oppdager %s', (linje) => {
     const regel = join(KJERNE, 'regler', 'frist.ts');
     const kilde = `${linje}\n${readFileSync(regel, 'utf8')}`;
@@ -258,6 +261,103 @@ describe('regelsettet når ikke frysingen eller teksten', () => {
     expect(forbudteStier(regel, filer, FROSSET)).toEqual([
       'kjerne/regler/vederlag → kjerne/spor/vederlag/format → kjerne/spor/vederlag/tekst',
     ]);
+  });
+});
+
+const ORDLYD = new Set(
+  [join(KJERNE, 'frosset', 'ordlyd.ts'), ...rollefilene('ordlyd')].map(utenEndelse)
+);
+
+function bruddIOrdlyden(fil: string, kilde: string): string[] {
+  const kildefil = ts.createSourceFile(fil, kilde, ts.ScriptTarget.Latest, true);
+  const brudd: string[] = [];
+  function kontrollerImport(node: ts.Node, sti: ts.Node, bareType: boolean): void {
+    const maal =
+      ts.isStringLiteral(sti) && sti.text.startsWith('.')
+        ? utenEndelse(resolve(dirname(fil), sti.text))
+        : '';
+    if (
+      !ORDLYD.has(maal) &&
+      !(bareType && maal.startsWith(KJERNE + sep) && mappenTil(maal) !== 'regler')
+    )
+      brudd.push(node.getText(kildefil));
+  }
+  function besoek(node: ts.Node): void {
+    if (ts.isImportDeclaration(node)) {
+      const klausul = node.importClause;
+      const bindinger = klausul?.namedBindings;
+      const bareType =
+        klausul?.isTypeOnly ||
+        (!klausul?.name &&
+          bindinger !== undefined &&
+          ts.isNamedImports(bindinger) &&
+          bindinger.elements.length > 0 &&
+          bindinger.elements.every((e) => e.isTypeOnly));
+      kontrollerImport(node, node.moduleSpecifier, bareType);
+    } else if (ts.isExportDeclaration(node) && node.moduleSpecifier) {
+      const klausul = node.exportClause;
+      const bareType =
+        node.isTypeOnly ||
+        (klausul !== undefined &&
+          ts.isNamedExports(klausul) &&
+          klausul.elements.length > 0 &&
+          klausul.elements.every((e) => e.isTypeOnly));
+      kontrollerImport(node, node.moduleSpecifier, bareType);
+    } else if (
+      ts.isImportEqualsDeclaration(node) &&
+      ts.isExternalModuleReference(node.moduleReference)
+    ) {
+      kontrollerImport(node, node.moduleReference.expression, node.isTypeOnly);
+    } else if (
+      ts.isThrowStatement(node) ||
+      ts.isImportTypeNode(node) ||
+      (ts.isCallExpression(node) &&
+        (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+          (ts.isIdentifier(node.expression) && node.expression.text === 'require')))
+    ) {
+      brudd.push(node.getText(kildefil));
+    }
+    ts.forEachChild(node, besoek);
+  }
+  besoek(kildefil);
+  return brudd;
+}
+
+describe('ordlyden importerer bare ordlyd og typer og kaster ikke (#2297)', () => {
+  it.each(filer.filter((f) => ORDLYD.has(utenEndelse(f))).map((f) => relative(KJERNE, f)))(
+    '%s',
+    (navn) => {
+      const fil = join(KJERNE, navn);
+      expect(bruddIOrdlyden(fil, readFileSync(fil, 'utf8'))).toEqual([]);
+    }
+  );
+
+  const fristen = join(KJERNE, 'spor', 'frist', 'ordlyd.ts');
+  it('tillater ordlyd og typer fra sammensetningen', () => {
+    expect(
+      bruddIOrdlyden(
+        fristen,
+        [
+          "import { dager } from '../../frosset/ordlyd.ts';",
+          "import type { Tekst } from '../../frosset/brevdeler';",
+          "import { type InnsigelseIFristen } from './format.ts';",
+        ].join('\n')
+      )
+    ).toEqual([]);
+  });
+
+  it.each([
+    "import '../../regler/frist';",
+    "import type { Regelsett } from '../../regler/regelsett.ts';",
+    "import { BREVTEKSTEN_I_FRISTEN } from './tekst.ts';",
+    "export * from './tekst';",
+    "import tekst = require('./tekst');",
+    "require('./tekst')",
+    "import('./tekst')",
+    "throw new Error('brevet kan ikke uttrykkes');",
+  ])('oppdager %s', (forsok) => {
+    const kilde = forsok.startsWith('throw') ? `function ord() { ${forsok} }` : forsok;
+    expect(bruddIOrdlyden(fristen, kilde)).toEqual([forsok]);
   });
 });
 
@@ -320,6 +420,7 @@ describe('et spor har bare rollefiler (#1783)', () => {
   it.each([
     ['spor/vederlag/frysing.ts', 'frosset'],
     ['spor/vederlag/tekst.ts', 'frosset'],
+    ['spor/frist/ordlyd.ts', 'frosset'],
     ['spor/frist/visning.ts', 'utledning'],
     ['spor/forhold/kommando.ts', 'kommandoer'],
     ['spor/vederlag/format', 'format'],

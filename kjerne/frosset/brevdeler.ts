@@ -288,9 +288,7 @@ export const utenOverskrift = (setninger: string[]): Brevpunkt => ({
 export const PRODUKTIVITET =
   'økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid';
 
-/** Betegnelsene i rekkefølge, med «og» før den siste. */
-export const opplistet = (a: string[]) =>
-  a.length > 1 ? `${a.slice(0, -1).join(', ')} og ${a.at(-1)}` : a[0];
+export { opplistet } from './ordlyd.ts';
 
 /** KA-U52 punkt 4, LV-U56: setningen om kravversjonen et krav erstatter. */
 export const kravetErstatter = (erstatter: string, j: Journalen): string =>

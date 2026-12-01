@@ -566,6 +566,7 @@ def _designfeil(tekst: str, sti: str) -> list[str]:
         # #1783: rollefilene i et spor som hører til mappene over.
         "kjerne/spor/vederlag/frysing.ts",
         "kjerne/spor/vederlag/tekst.ts",
+        "kjerne/spor/frist/ordlyd.ts",
         "kjerne/spor/frist/kommando.ts",
     ],
 )
