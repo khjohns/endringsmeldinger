@@ -139,13 +139,13 @@ export const PARTENS: Record<Part, string> = { TE: 'totalentreprenørens', BH: '
  * K201-KOE-017-03 av 2. oktober 2026» (LV-U44, oppdragsgiver 04.11 i #1570). Registrert
  * korrespondanse har ingen frosset merking ennå (LV-U45) og omtales med parten, typen og
  * datoen: «totalentreprenørens e-post av 2. oktober 2026» (LV-U45). `null` for et brev uten
- * noen av dem. `rettetSendt` er den siste rettingen av datoen før brevet (LV-U92). Varden omtaler
+ * noen av dem. `rettetSendt` er den siste rettingen av datoen før brevet (MM-U50, LV-U92). Varden omtaler
  * brevet med den samme teksten uten den, og viser rettingene ved brevet (U-5 i BF-50).
  */
 export function omtalen(d: Dokument, rettetSendt?: string): string | null {
   const datoen = datoForDokumentet(d.opplysninger);
   const registrert = datoen !== undefined;
-  // LV-U92.
+  // MM-U50, LV-U92.
   const sendt = registrert ? (rettetSendt ?? datoen.dato) : d.registrert;
   if (sendt === undefined) return null;
   if (d.merking !== null) return `brev ${d.merking} av ${norskDato(sendt)}`;
@@ -156,7 +156,7 @@ export function omtalen(d: Dokument, rettetSendt?: string): string | null {
 
 /**
  * Den siste rettingen av datoen hvert dokument ble sendt, i rekkefølgen i `dokumenter`, som
- * `omtalen` bruker (LV-U92). Et dokument har én dato, så en retting av et element i det gjelder
+ * `omtalen` bruker (MM-U50, LV-U92). Et dokument har én dato, så en retting av et element i det gjelder
  * dokumentet.
  */
 export function rettedeSendedatoer(dokumenter: readonly Dokument[]): Map<string, string> {
@@ -181,7 +181,7 @@ export class Journalen {
   /** Dokumentet hvert element står i. */
   private readonly iDokument = new Map<string, Dokument>();
   readonly dokumenter: Dokument[] = [];
-  /** Den siste rettingen før brevet av datoen hvert dokument ble sendt (LV-U92). */
+  /** Den siste rettingen før brevet av datoen hvert dokument ble sendt (MM-U50, LV-U92). */
   private readonly rettetSendt: Map<string, string>;
 
   constructor(foer: Domenehendelse[], nytt: Dokument) {

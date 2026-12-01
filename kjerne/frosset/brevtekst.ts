@@ -1271,7 +1271,7 @@ function utsagnstekst(u: Utsagn, t: Tekst, regler: Regelsett): string {
     case 'retting': {
       // Punkt 8 i samlevedtaket for retting av sendt brev (MM-U59), U-3 og D-9 i BF-50: den nye
       // datoen, varselet eller kravet med henvisningen, og datoen som var oppgitt da rettingen ble
-      // sendt, og datoen korrespondansen ble lagt til (LV-U92). Brevet sier ikke virkningen.
+      // sendt, og datoen korrespondansen ble lagt til (MM-U50, LV-U92). Brevet sier ikke virkningen.
       // Ordlyden er design.
       const dokument = j.dokumentetTil(u.gjelder);
       const omtale = omtalenAvDetSomRettes(u.gjelder, j);
