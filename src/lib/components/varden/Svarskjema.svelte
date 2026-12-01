@@ -152,7 +152,7 @@
   const alleBrev = $derived(brevene(u));
   const kravbrevet = $derived(svarerPaa ?? kravbrevetI(u, spor));
   // Svaret på gjeldende krav i sporet (system.md, «Det samme utenfor tråden»). Et svar på et varsel
-  // og et svar lagt til oppgir brevet selv (`svarerPaa`), og står uten «gjeldende krav».
+  // og et svar lagt til oppgir brevet selv (`svarerPaa`), og står uten «gjeldende».
   const svarPaaGjeldendeKrav = $derived(
     !svarerPaa && u.spor[spor].gjeldendeKrav?.dokument === kravbrevet.id
   );
@@ -332,7 +332,7 @@
   {u}
   avsender="BH"
   oppfolging={{
-    tekst: SKJEMA.svarerPaa(kravbrevet, svarPaaGjeldendeKrav),
+    tekst: SKJEMA.svarerPaa(kravbrevet, svarPaaGjeldendeKrav ? spor : undefined),
     brev: kravbrevet,
     forrige: forrigeSvar ? SKJEMA.forrigeSvar(forrigeSvar) : undefined,
   }}

@@ -87,7 +87,7 @@ og mellom kontraktens ordlyd, vår tolkning og appens atferd.
 | **TE** / **BH** | Totalentreprenøren / byggherren. Kontraktens to sider |
 | **sak** | Én endringssak, med en egen hendelsesstrøm |
 | **spor** | `grunnlag` (forholdet TE påberoper), `vederlag` (penger), `frist` (tid). Går parallelt. «Spor» er et ord i koden og vedtakene, ikke i visningen |
-| **krav** / **svar** | TEs krav i ett spor, og BHs svar på én versjon av kravet |
+| **krav** / **svar** | TEs krav om vederlag eller frist, og BHs svar på én versjon av kravet. I sporet for forholdet heter det påberopelse, ikke krav |
 | **varsel** | Formell melding med frist. For sent varsel kan prekludere kravet |
 | **forsering** | Punkt 33.8. TE fremskynder arbeid etter avslått fristforlengelse |
 | **endringsordre (EO)** | Punkt 31.3. BH pålegger formelt en endring |
