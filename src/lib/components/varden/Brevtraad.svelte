@@ -155,6 +155,7 @@
   let soekeknapp: HTMLButtonElement;
   let felt = $state<HTMLInputElement>();
   let forrigeId = $state<string | null>(null);
+  let fokusertRad = $state<string | null>(null);
   const forrigeBrev = $derived(forrigeId ? brevMedId.get(forrigeId) : undefined);
   const vistBrev = $derived(vist ? brevMedId.get(vist) : undefined);
   const hopp = $derived(!smal && nyestFoerst.findIndex(({ b }) => b.id === vist) > 1);
@@ -283,7 +284,7 @@
       type="button"
       aria-label={TRAADEN.forrigeTreff}
       onkeydown={soekeTast}
-      disabled={treffIdene.length < 2}
+      disabled={!treffIdene.length}
       onclick={() => tilTreff(-1)}><ChevronUp size={16} aria-hidden="true" /></button
     >
     <button
@@ -291,7 +292,7 @@
       type="button"
       aria-label={TRAADEN.nesteTreff}
       onkeydown={soekeTast}
-      disabled={treffIdene.length < 2}
+      disabled={!treffIdene.length}
       onclick={() => tilTreff(1)}><ChevronDown size={16} aria-hidden="true" /></button
     >
     <button
@@ -368,10 +369,35 @@
       class:enige={flate === 'enige'}
       class:gjeldende={flate === 'gjeldende'}
       aria-current={valgt ? 'true' : undefined}
+      onfocusin={() => (fokusertRad = b.id)}
+      onfocusout={(e) => {
+        if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)))
+          fokusertRad = null;
+      }}
     >
       <!-- Partene skilles med form: BH har fylt ring, TE åpen (oppdragsgiver 06.11, #1646). -->
       <span class="part" class:bh={b.avsender === 'BH'} aria-hidden="true">{b.avsender}</span>
       <div class="rad">
+        <h4 id={`${uid}-${b.id}`}>
+          <button
+            type="button"
+            class="tittel"
+            tabindex={valgt || (!vist && radnummer === 0) ? 0 : -1}
+            aria-label={brevbetjening && !tilHoeyre
+              ? TRAADEN.knappenavn(brevbetjening, b, hva)
+              : undefined}
+            aria-describedby={`${uid}-${b.id}-avsender`}
+            aria-expanded={smal && b.avsnitt ? valgt : undefined}
+            data-les={b.avsnitt && !tilHoeyre ? b.id : undefined}
+            onkeydown={(e) => radTast(e, radnummer)}
+            onclick={() => {
+              if (b.avsnitt) forrigeId = null;
+              if (!tilHoeyre) onles(b.id, !smal);
+            }}>{hva}</button
+          ><span id={`${uid}-${b.id}-avsender`} class="visually-hidden"
+            >{TRAADEN.fra(b.avsender)}</span
+          >
+        </h4>
         <!-- Datoen og relasjonene flyter som tekst i kolonnen etter nummeret, og skilletegnet
              følger leddet etter seg, så det ikke blir stående alene ved et linjeskift. -->
         <p class="dato">
@@ -384,6 +410,7 @@
                 >{#each linje as l, k (k)}{#if 'brev' in l}{#if kanLeses.has(l.brev.id) && l.brev.id !== vist}<button
                         type="button"
                         class="brevlenke"
+                        tabindex={fokusertRad === b.id ? 0 : -1}
                         onclick={() => hoppTilBrev(l.brev.id)}>{brevref(l.brev)}</button
                       >{:else}{brevref(l.brev)}{/if}{:else if l.sterk}<span class="gjelder"
                       >{l.tekst}</span
@@ -410,26 +437,6 @@
             <span class="les" class:alltid={valgt} aria-hidden="true">{brevbetjening}</span>
           {/if}
         </span>
-        <h4 id={`${uid}-${b.id}`}>
-          <button
-            type="button"
-            class="tittel"
-            tabindex={valgt || (!vist && radnummer === 0) ? 0 : -1}
-            aria-label={brevbetjening && !tilHoeyre
-              ? TRAADEN.knappenavn(brevbetjening, b, hva)
-              : undefined}
-            aria-describedby={`${uid}-${b.id}-avsender`}
-            aria-expanded={smal && b.avsnitt ? valgt : undefined}
-            data-les={b.avsnitt && !tilHoeyre ? b.id : undefined}
-            onkeydown={(e) => radTast(e, radnummer)}
-            onclick={() => {
-              forrigeId = null;
-              if (!tilHoeyre) onles(b.id, !smal);
-            }}>{hva}</button
-          ><span id={`${uid}-${b.id}-avsender`} class="visually-hidden"
-            >{TRAADEN.fra(b.avsender)}</span
-          >
-        </h4>
       </div>
       {#if utdrag}
         <p class="soekeutdrag">{utdrag.foer}<mark>{utdrag.ord}</mark>{utdrag.etter}</p>
@@ -741,6 +748,7 @@
      knapp som er skjult (oppdragsgiver 30.11 i #2560). */
   .dato {
     grid-column: 1 / -1;
+    grid-row: 1;
     display: flex;
     align-items: baseline;
     column-gap: 6px;

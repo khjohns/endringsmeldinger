@@ -373,6 +373,12 @@
   );
 
   async function lesBrevet(id: string, beholdFokus = false) {
+    const brev = alleBrev.find((b) => b.id === id);
+    if (!brev) return;
+    if (!brev.avsnitt) {
+      if (uleste.has(id)) await registrerLesing(id);
+      return;
+    }
     // I raden lukker knappen brevet igjen. I høyre kolonne blir knappen teksten «Vises til
     // høyre», så fokus går til brevet.
     if (smal && visesId === id && !beholdFokus) {

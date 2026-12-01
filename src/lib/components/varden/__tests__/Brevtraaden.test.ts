@@ -5,7 +5,7 @@
  * brev som gjelder flere spor i system.md (MM-U10, oppdragsgiver 30.11).
  */
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { minnebane } from '#kjerne/tester/bane.ts';
@@ -324,6 +324,36 @@ describe('søk og navigasjon i brevtråden (#2561)', () => {
     expect(rad(krav.id)).toHaveAttribute('aria-current', 'true');
     expect(velger(krav.id)).toHaveAttribute('tabindex', '0');
     expect(velger(svar.id)).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('kan rulle til det eneste søketreffet med museknappen (#2561)', async () => {
+    const { krav, rad } = await visTraaden();
+    const scrollIntoView = vi.fn();
+    Object.assign(rad(krav.id), { scrollIntoView });
+    await fireEvent.click(screen.getByRole('button', { name: 'Finn i brevene' }));
+    const felt = screen.getByRole('searchbox');
+    await fireEvent.input(felt, { target: { value: 'frosne' } });
+    const neste = screen.getByRole('button', { name: 'Neste treff' });
+    expect(neste).toBeEnabled();
+    await fireEvent.click(neste);
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalledOnce());
+  });
+
+  it('Tab går først til vist brev og deretter til relasjonslenken i raden (#2561)', async () => {
+    const { svar, foerste, rad, velger } = await visTraaden();
+    const tastatur = userEvent.setup();
+    screen.getByRole('button', { name: 'Finn i brevene' }).focus();
+    await tastatur.tab();
+    expect(velger(svar.id)).toHaveFocus();
+    await tastatur.tab();
+    expect(within(rad(svar.id)).getByRole('button', { name: 'brev 2' })).toHaveFocus();
+
+    velger(svar.id).focus();
+    await tastatur.keyboard('{End}{Enter}{Home}');
+    expect(rad(foerste.id)).toHaveAttribute('aria-current', 'true');
+    expect(velger(svar.id)).toHaveFocus();
+    await tastatur.tab();
+    expect(within(rad(svar.id)).getByRole('button', { name: 'brev 2' })).toHaveFocus();
   });
 
   it('hopper tilbake til brevet før en relasjonslenke og setter fokus på raden', async () => {
