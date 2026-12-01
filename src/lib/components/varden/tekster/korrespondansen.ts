@@ -140,8 +140,7 @@ export const LEGG_TIL = haerdet({
   // OV-U80: skjemaet åpnes i samme forløp og viser til korrespondansen.
   // U-5 i BF-49 og #2455: varslene i ett brev, også i flere spor.
   varslene: 'Hvilke varsler?',
-  varsleneHjelp:
-    'Velg ett eller flere. Varslene ble gitt datoen det ble sendt. Den datoen settes én gang.',
+  varsleneHjelp: 'Velg ett eller flere. Varslene er gitt den dagen dokumentet ble sendt.',
   varsleneMangler: 'Velg minst ett varsel.',
   varselnavn: {
     '32.2': 'Varsel om irregulær endring',

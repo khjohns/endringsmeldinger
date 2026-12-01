@@ -76,7 +76,7 @@ export const FORHOLDET = haerdet({
   korrigerNavn: (hva: 'paalegg_mottatt' | 'klar_over_forholdet') =>
     `Korriger datoen ${hva === 'paalegg_mottatt' ? 'pålegget ble mottatt' : 'du ble klar over forholdet'}`,
   korrigerer: (forrige: { dato: string; brev: Brevref }) =>
-    `Korrigerer ${dato(forrige.dato)} fra ${brevref(forrige.brev)}.`,
+    `Korrigerer datoen ${dato(forrige.dato)} i ${brevref(forrige.brev)}.`,
   korrigertI: (b: Brevref) => `Korrigert i ${brevref(b)}.`,
   /** Ved et svar når TE har korrigert datoen etter svaret (designdelen i MM-U59, U-5 i BF-02A). */
   sisteOpplysningVedSvaret: (o: Pick<Datoopplysningen, 'hva' | 'dato' | 'brev'>) =>

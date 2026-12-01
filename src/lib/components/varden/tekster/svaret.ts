@@ -390,7 +390,7 @@ export const USIKKERT_UTFALL = haerdet({
 
 export const MOTTATT = haerdet({
   fra: (n: number, part: Part, d: string) => `Brev ${n} · ${part} · mottatt ${dato(d)} ${kl(d)}`,
-  sendt: (d: string) => `Sendt herfra ${dato(d)} ${kl(d)}. Dette er brevet slik det ble sendt.`,
+  sendt: (d: string) => `Sendt herfra ${dato(d)} ${kl(d)}.`,
   sendtMerke: (d: string) => `Sendt ${dato(d)} ${kl(d)}`,
   saken: 'saken',
   /** Brevet er sidens, ikke «ditt» (`docs/sprak.md`, «Brevet er sidens»). */
