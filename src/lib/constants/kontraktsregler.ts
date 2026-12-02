@@ -22,7 +22,7 @@ export interface Kontraktsregel {
 
 /**
  * Lookup av kontraktsregler per §-referanse, uten §-tegn. For et forhold er nøkkelen hjemmelen
- * kjernen skriver i brevet (`hjemmel` i `kjerne/spor/forhold/tekst.ts`, #1845).
+ * kjernen skriver i brevet (`hjemmel` i `kjerne/spor/forhold/ordlyd.ts`, #1845).
  */
 export const KONTRAKTSREGLER: Record<string, Kontraktsregel> = {
   // ========== ENDRINGER ==========
