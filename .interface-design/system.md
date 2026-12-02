@@ -34,7 +34,8 @@ Oslo-logoen er fast.
   `--brand`, mørk lyng i lys modus og nesten hvit med et svakt lynghint i mørk modus.
 - **Hver farge betyr én ting:**
   - `--brand` er handling: primærknappen og valgt svar. Valgt svar har også flaten
-    `--surface-selected`. I det mørke panelet markeres valgt spor med `--sidebar-active`.
+    `--surface-selected`. I panelet til venstre markeres valgt spor med en strek i `--brand` og
+    flaten `--sidebar-active`.
   - `--draft` er utkast: det som ikke er sendt. Utkastet har
     stiplet kant rundt hele arket og stempelet «Utkast · ikke sendt» med `--draft-bg`, så det
     aldri ser ut som et sendt brev. Når utkastet vises til på oversikten, kan kortet ha
@@ -50,8 +51,10 @@ Oslo-logoen er fast.
   20 og 24 px, omtrent forholdet 1,2 fra 14 px. 12 px er etiketter og metadata, 14 px er
   brødtekst og hjelpetekst, og 20 px er overskriftene. Vekt og farge gjør resten av
   hierarkiet (#198). Brevene har egne skrifter, under «Typografi».
-- **Skallet** har et mørkt panel til venstre (`--sidebar-bg`) over hele høyden,
-  som et saksomslag: sakens kode, tittelen og partene øverst,
+- **Skallet** har et lyst panel til venstre (`--sidebar-bg`) over hele høyden, med en kantlinje
+  mot arbeidsflaten og en tynn strek i `--brand` øverst. Lilla står ellers bare ved aktivt spor
+  (oppdragsgiver 02.12: «Lyst panel er fint!», #2575, i stedet for det mørke panelet). Panelet er
+  et saksomslag: sakens kode, tittelen og partene øverst,
   sporene i midten og avsenderen nederst, med organisasjonen, prosjektet og kontraktsformen
   (panel B i `vederlagsoversikt.html`, oppdragsgiver 13.11: «Ja, panel B», [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-6861711203)). Et navn som
   mangler, står ikke der (#1398). Topplinja står over arbeidsflaten, med rollen
