@@ -1856,7 +1856,7 @@
     font-size: 16px;
     font-weight: 600;
     line-height: 1.35;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
     text-wrap: pretty;
   }
   .kode {
@@ -1961,7 +1961,7 @@
     font-variant-numeric: tabular-nums;
   }
   .prikk {
-    margin-inline: 4px;
+    margin-inline: var(--spacing-1);
     color: var(--ink-4);
   }
   .brevet,
