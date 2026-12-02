@@ -98,7 +98,7 @@
           </section>
         {/if}
         <div class="avsender">
-          <div class="logo" style:background-image={`url(${osloLogo})`} aria-hidden="true"></div>
+          <div class="logo" style:background-image={`url("${osloLogo}")`} aria-hidden="true"></div>
           <p>
             <span class="kommune">{SAKEN.kommune}</span><span>{SAKEN.foretak}</span>
             {#if !visKontrakten}{#each fotlinjer as linje (linje)}<span>{linje}</span>{/each}{/if}
