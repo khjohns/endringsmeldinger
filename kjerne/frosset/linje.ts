@@ -6,7 +6,8 @@ import { etikett, iSporet, laget, type Svarinnhold, type VarselIKravet } from '.
 import { LINJEN_I_FORHOLDET } from '../spor/forhold/tekst.ts';
 import { LINJEN_I_VEDERLAGET } from '../spor/vederlag/tekst.ts';
 import { LINJEN_I_FRISTEN } from '../spor/frist/tekst.ts';
-import { iLagene, medHardeMellomrom, SENT_I_LINJEN } from './tekst.ts';
+import { iLagene, medHardeMellomrom } from './tekst.ts';
+import { SENT_I_LINJEN } from './ordlyd.ts';
 import {
   erKravpostvarselhjemmel,
   type Krav,

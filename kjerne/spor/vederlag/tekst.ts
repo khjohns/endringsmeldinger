@@ -1,6 +1,6 @@
 /**
- * Teksten i vederlagssporet: kravet og standpunktene i svaret i brevteksten, ordene brevet
- * bruker om sporet, og leddene i linjen for byggherrens standpunkt. `frosset/brevtekst.ts` slår
+ * Vederlagets brevpunkter, standpunkter og ledd i linjen for byggherrens standpunkt.
+ * Ordlyden for sporet ligger i `ordlyd.ts`. `frosset/brevtekst.ts` slår
  * opp her gjennom `BREVTEKST` og `I_SPORENE`, og `frosset/linje.ts` gjennom `LINJE` (#1783).
  */
 
@@ -12,12 +12,9 @@ import {
   KanIkkeUttrykkes,
   kravetErstatter,
   kravpostenI,
-  opplistet,
-  PRODUKTIVITET,
   kunnskapsdatoTekst,
   punktum,
   tidligere,
-  verdi,
   type Brevpunkt,
   type Lagbeloep,
   type Oversikten,
@@ -39,13 +36,7 @@ import {
 } from '../../frosset/byggeklosser.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
 import type { Linjeledd, Sporslinje } from '../../frosset/linje.ts';
-import {
-  FORHOLDET,
-  INNLEDNINGEN,
-  INNSIGELSEN_MOT,
-  kroner,
-  SENT_I_LINJEN,
-} from '../../frosset/tekst.ts';
+import { FORHOLDET, INNLEDNINGEN, INNSIGELSEN_MOT, kroner } from '../../frosset/tekst.ts';
 import { begrensningen } from './frysing.ts';
 import {
   harProduktivitetspost,
@@ -59,6 +50,13 @@ import {
   rammerPosten,
   svaretGjelderEtVarsel,
 } from './format.ts';
+import {
+  beregningsregeltekst,
+  justeringstekst,
+  VEDERLAGSKRAVETS_ORDLYD as kravordlyd,
+  VEDERLAGSLINJENS_ORDLYD as linjeordlyd,
+  VEDERLAGSSVARETS_ORDLYD as svarordlyd,
+} from './ordlyd.ts';
 import { erKravpostvarselhjemmel, utenGren } from '../../typer.ts';
 import type {
   Avsnittsdel,
@@ -76,61 +74,33 @@ const kravpostbeskrivelsen = (p: Kravpost) => punktum(p.beskrivelse).slice(0, -1
 /** Betegnelsen og beskrivelsen av kravposten, uten punktum: «P1 Ny fundamentering» (KA-U53). */
 const kravpostnavnet = (p: Kravpost) => `${p.betegnelse} ${kravpostbeskrivelsen(p)}`;
 
-const SAERSKILT_JUSTERING = 'Særskilt vederlagsjustering';
-
-/** Metoden byggherren mener vederlaget skal justeres etter, når tilbudet ikke er akseptert. */
-const METODEN = {
-  enhetspriser: 'etter enhetspriser (NS 8407 punkt 34.3)',
-  regningsarbeid: 'som regningsarbeid (NS 8407 punkt 34.4)',
-} as const satisfies Record<
-  NonNullable<Extract<Standpunkt, { art: 'oppgjoersform' }>['oensket']>,
-  string
->;
-
 /** Avsnittet for én kravpost. Ordlyden er design (U-6 i BF-14); budskapet står i KA-U61 og KA-U66. */
 function kravposttekst(
   p: Kravpost,
   varselet: Kravpostvarselet | undefined,
   t: Pick<Tekst, 'j' | 'saken' | 'nytt'>
 ): Avsnittsdel {
-  const deler = [`${kravpostbeskrivelsen(p)}${p.pns ? ` (PNS ${p.pns})` : ''}.`];
-  if (p.oppgjoersform === 'tilbud') deler.push(`Totalentreprenøren tilbyr ${eksMva(p.beloep!)}`);
+  const deler = [kravordlyd.kravpostbeskrivelse(kravpostbeskrivelsen(p), p.pns)];
+  if (p.oppgjoersform === 'tilbud') deler.push(kravordlyd.tilbud(eksMva(p.beloep!)));
   else if (p.oppgjoersform === 'enhetspriser') {
-    deler.push(
-      p.justert
-        ? `Totalentreprenøren krever at ${p.betegnelse} gjøres opp etter kontraktens enhetspriser, justert etter NS 8407 punkt 34.3.2.`
-        : `Totalentreprenøren krever at ${p.betegnelse} gjøres opp etter kontraktens enhetspriser etter NS 8407 punkt 34.3.1.`
-    );
+    deler.push(kravordlyd.enhetspriser(p.betegnelse, p.justert));
     if (varselet)
       deler.push(
         varselet.art === 'kravet'
-          ? 'Kravet er varsel om justering av enhetsprisene etter NS 8407 punkt 34.3.3.'
-          : gitt(
-              varselet.varsel,
-              'Varselet om justering av enhetsprisene etter NS 8407 punkt 34.3.3',
-              t
-            )
+          ? kravordlyd.varslerOmEnhetspriser
+          : gitt(varselet.varsel, kravordlyd.varselOmEnhetspriser, t)
       );
-    if (p.anslag !== undefined)
-      deler.push(`Anslaget er ${eksMva(p.anslag)} Anslaget er en opplysning og ikke et tilbud.`);
+    if (p.anslag !== undefined) deler.push(kravordlyd.anslag(eksMva(p.anslag)));
   } else if (p.oppgjoersform === 'regningsarbeid') {
-    deler.push(
-      `Totalentreprenøren krever at ${p.betegnelse} gjøres opp som regningsarbeid etter NS 8407 punkt 34.4 og punkt 30.`
-    );
+    deler.push(kravordlyd.regningsarbeid(p.betegnelse));
     if (varselet)
       deler.push(
         varselet.art === 'kravet'
-          ? 'Kravet er varsel før regningsarbeidet settes i gang (NS 8407 punkt 34.4).'
-          : gitt(
-              varselet.varsel,
-              'Varselet før regningsarbeidet settes i gang (NS 8407 punkt 34.4)',
-              t
-            )
+          ? kravordlyd.varslerOmRegningsarbeid
+          : gitt(varselet.varsel, kravordlyd.varselOmRegningsarbeid, t)
       );
     if (p.kostnadsoverslag !== undefined)
-      deler.push(
-        `Kostnadsoverslaget er ${eksMva(p.kostnadsoverslag)} Overslaget er en opplysning og ikke et tilbud.`
-      );
+      deler.push(kravordlyd.kostnadsoverslag(eksMva(p.kostnadsoverslag)));
   } else utenGren(p.oppgjoersform);
   return { art: 'kravpost', betegnelse: p.betegnelse, fortsettelse: ` ${deler.join(' ')}` };
 }
@@ -141,18 +111,7 @@ function kravposttekst(
  * i BF-14, VS-U51). Ordlyden er design.
  */
 function varselpunkt(hjemmel: '34.1.2' | '34.1.3', t: Tekst, kunnskapsdato?: string): Brevpunkt {
-  const ordene = {
-    '34.1.2': {
-      overskrift: 'Varselet om vederlagsjustering',
-      gitt: 'Varsel om vederlagsjustering etter NS 8407 punkt 34.1.2',
-      naa: 'Totalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt 34.1.2.',
-    },
-    '34.1.3': {
-      overskrift: 'Varselet om særskilt vederlagsjustering',
-      gitt: 'Varsel om særskilt vederlagsjustering etter NS 8407 punkt 34.1.3 tredje ledd',
-      naa: 'Totalentreprenøren varsler særskilt etter NS 8407 punkt 34.1.3 tredje ledd.',
-    },
-  }[hjemmel];
+  const ordene = kravordlyd.varslene[hjemmel];
   const foer = t.saken.varsletFoer[hjemmel];
   return {
     punkt: hjemmel,
@@ -215,23 +174,25 @@ function vederlagstekst(k: Krav, t: Tekst, regler: Regelsett): Brevpunkt[] {
         {
           art: 'kravpost',
           betegnelse: p.betegnelse,
-          fortsettelse: ` ${kravpostbeskrivelsen(p)}. Totalentreprenøren trekker kravet i ${p.betegnelse}, fremsatt i ${j.brevet(forrige.dokument)}.`,
+          fortsettelse: kravordlyd.trukketPost(
+            kravpostbeskrivelsen(p),
+            p.betegnelse,
+            j.brevet(forrige.dokument)
+          ),
         },
       ],
     });
   }
   if (justering.length) {
-    justering[0].overskrift = 'Vederlagsjustering';
+    justering[0].overskrift = kravordlyd.justeringsoverskrift;
     punkter.push(...justering);
   }
   // OV-U115 punkt 3: «i tillegg» når vederlagsjusteringen har minst én kravpost.
   if (post !== null)
     punkter.push({
       punkt: 'produktivitet',
-      overskrift: SAERSKILT_JUSTERING,
-      avsnitt: [
-        `Totalentreprenøren krever ${poster.length ? 'i tillegg ' : ''}særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for ${PRODUKTIVITET} med ${eksMva(tilTall(post))}`,
-      ],
+      overskrift: kravordlyd.saerskiltOverskrift,
+      avsnitt: [kravordlyd.saerskilt(eksMva(tilTall(post)), poster.length > 0)],
     });
   // KA-U83.
   if (innhold.trekker_saerskilt.includes('produktivitet')) {
@@ -241,31 +202,23 @@ function vederlagstekst(k: Krav, t: Tekst, regler: Regelsett): Brevpunkt[] {
       );
     punkter.push({
       punkt: 'produktivitet',
-      overskrift: SAERSKILT_JUSTERING,
-      avsnitt: [
-        `Totalentreprenøren trekker kravet om særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd, fremsatt i ${j.brevet(forrige.dokument)}.`,
-      ],
+      overskrift: kravordlyd.saerskiltOverskrift,
+      avsnitt: [kravordlyd.trukketSaerskilt(j.brevet(forrige.dokument))],
     });
   }
   if (rigg !== null)
     punkter.push({
       punkt: 'rigg_og_drift',
-      overskrift: 'Rigg og drift i forlenget byggetid',
-      avsnitt: [
-        `Totalentreprenøren krever ${eksMva(tilTall(rigg))} for rigg og drift i forlenget byggetid.`,
-      ],
+      overskrift: kravordlyd.riggoverskrift,
+      avsnitt: [kravordlyd.rigg(eksMva(tilTall(rigg)))],
     });
 
   const slutt: string[] = [];
   const tilbud = poster.filter((p) => p.oppgjoersform === 'tilbud').map((p) => p.betegnelse);
-  if (post !== null) tilbud.push('den særskilte vederlagsjusteringen');
-  if (tilbud.length)
-    slutt.push(`Kravet for ${opplistet(tilbud)} er et tilbud etter NS 8407 punkt 34.2.1.`);
+  if (post !== null) tilbud.push(kravordlyd.saerskiltPost);
+  if (tilbud.length) slutt.push(kravordlyd.tilbudtePoster(tilbud));
   const regel = poster.filter((p) => p.oppgjoersform !== 'tilbud').map((p) => p.betegnelse);
-  if (regel.length)
-    slutt.push(
-      `${opplistet(regel)} gjøres opp etter en beregningsregel, og kravet for ${regel.length > 1 ? 'dem' : 'den'} er ikke et tilbud.`
-    );
+  if (regel.length) slutt.push(kravordlyd.posterEtterBeregningsregel(regel));
   if (slutt.length) punkter.push({ punkt: 'tilbud', overskrift: null, avsnitt: [slutt.join(' ')] });
   return punkter;
 }
@@ -274,13 +227,13 @@ function vederlagstekst(k: Krav, t: Tekst, regler: Regelsett): Brevpunkt[] {
 function kravetsBeloep(krav: Krav): string {
   const deler = kravposterI(krav).flatMap((p) => {
     const krevd = krevdIKravposten(krav, p);
-    return krevd === null ? [] : [`${eksMva(tilTall(krevd))} i ${p.betegnelse}`];
+    return krevd === null ? [] : [kravordlyd.postbeloep(eksMva(tilTall(krevd)), p.betegnelse)];
   });
   const post = krevdProduktivitet(krav);
-  if (post !== null) deler.push(`${eksMva(tilTall(post))} etter NS 8407 punkt 34.1.3 annet ledd`);
+  if (post !== null) deler.push(kravordlyd.saerskiltBeloep(eksMva(tilTall(post))));
   const rigg = krevdRigg(krav);
-  if (rigg !== null) deler.push(`${eksMva(tilTall(rigg))} for rigg og drift`);
-  return deler.length ? deler.join(' og ') : 'uten krevd beløp';
+  if (rigg !== null) deler.push(kravordlyd.riggbeloep(eksMva(tilTall(rigg))));
+  return kravordlyd.kravetsBeloep(deler);
 }
 
 /** Punktene i byggherrens svar (LV-U78, LV-U34, OV-U32). */
@@ -291,13 +244,13 @@ export function svarpunkteneIVederlaget(
 ): Tema[] {
   const hjemmel = hjemmelenGjelder('34.1.2', paaberopelse, regler) ? '34.1.2' : '34.1.1';
   return [
-    { punkt: FORHOLDET, overskrift: 'Forholdet' },
-    { punkt: '34.1.2', overskrift: 'Varselet om vederlagsjustering (punkt 34.1.2)' },
+    { punkt: FORHOLDET, overskrift: svarordlyd.forholdet },
+    { punkt: '34.1.2', overskrift: svarordlyd.varselet },
     ...kravposterI(krav).map((p) => ({
       punkt: p.betegnelse,
-      overskrift: `Vederlagsjustering for ${kravpostnavnet(p)} (punkt ${hjemmel})`,
+      overskrift: svarordlyd.kravpostoverskrift(kravpostnavnet(p), hjemmel),
     })),
-    { punkt: 'produktivitet', overskrift: `${SAERSKILT_JUSTERING} (punkt 34.1.3 annet ledd)` },
+    { punkt: 'produktivitet', overskrift: svarordlyd.saerskiltOverskrift },
   ];
 }
 
@@ -343,11 +296,7 @@ function vilkaaret(p: Standpunkt, krav: Krav): Vilkaar | null {
 
 /** LV-U38: følgen av påberopelsen etter § 34.1.2 for postene i kravet, når svaret ikke har tabell. */
 function ingenBeloep(krav: Krav): string {
-  const poster = [
-    ...(kravposterI(krav).length ? ['vederlagsjusteringen'] : []),
-    ...(krevdProduktivitet(krav) !== null ? ['den særskilte vederlagsjusteringen'] : []),
-  ];
-  return `Byggherren godkjenner etter dette ikke noe beløp for ${poster.join(' eller ')}.`;
+  return svarordlyd.ingenBeloep(kravposterI(krav).length > 0, krevdProduktivitet(krav) !== null);
 }
 
 /** En post i kravet, med navnet oversiktstabellen gir raden for den. */
@@ -371,7 +320,7 @@ export function posteneIOversikten(krav: Krav): PostenIOversikten[] {
     ...kravposter.map((p) => ({
       post: p.betegnelse,
       kravpost: p,
-      navn: kravposter.length > 1 ? p.betegnelse : 'Vederlagsjustering',
+      navn: kravposter.length > 1 ? p.betegnelse : kravordlyd.justeringsoverskrift,
       krevd: krevdIKravposten(krav, p),
     })),
     ...(produktivitet === null
@@ -380,7 +329,7 @@ export function posteneIOversikten(krav: Krav): PostenIOversikten[] {
           {
             post: 'produktivitet',
             kravpost: null,
-            navn: SAERSKILT_JUSTERING,
+            navn: kravordlyd.saerskiltOverskrift,
             krevd: produktivitet,
           },
         ]),
@@ -420,7 +369,7 @@ function oversikt(
   // B-13, OV-U59: summen regnes i hele øre.
   const iOere = (n: number): Oere => beloep(n)!;
   const sum = [
-    'Sum',
+    svarordlyd.oversiktSum,
     kroner(tilTall(poster.reduce((s, p) => s + p.krevd, 0n))),
     ...kolonner.map((lag) =>
       kroner(tilTall(poster.reduce((s, p) => s + iOere(iLaget(p.post, lag)), 0n)))
@@ -428,7 +377,11 @@ function oversikt(
   ];
   return {
     rader: [
-      ['Post', 'Krevd', ...kolonner.map((lag) => stor(etikett(lag + forskyvning)))],
+      [
+        svarordlyd.oversiktPost,
+        svarordlyd.oversiktKrevd,
+        ...kolonner.map((lag) => stor(etikett(lag + forskyvning))),
+      ],
       ...rader,
       sum,
     ],
@@ -436,40 +389,24 @@ function oversikt(
   };
 }
 
-/** Kravet i sporet med kontraktens ord (`kravetOm`). */
-const KRAVET_OM = 'justering av vederlaget';
-
 /** Brevteksten i vederlagssporet. */
 export const BREVTEKSTEN_I_VEDERLAGET = {
-  svaretGjelder: () => `kravet om ${KRAVET_OM}`,
+  svaretGjelder: svarordlyd.svaretGjelder,
   krav: vederlagstekst,
   // LV-U74: utdypningen for hele kravet er begrunnelsen, foran «Forbehold».
-  utdypningensPunkt: { punkt: 'begrunnelse', overskrift: 'Begrunnelse' },
-  kravetOm: KRAVET_OM,
-  innledning: (krav, { j }) =>
-    `Byggherren svarer på totalentreprenørens krav om ${KRAVET_OM} i ${j.brevet(krav.dokument)}. Beløpene i brevet er eks. mva.`,
+  utdypningensPunkt: { punkt: 'begrunnelse', overskrift: kravordlyd.begrunnelse },
+  kravetOm: kravordlyd.kravetOm,
+  innledning: (krav, { j }) => svarordlyd.innledning(j.brevet(krav.dokument)),
   temaer: (krav, { saken }, regler) => svarpunkteneIVederlaget(krav, saken.paaberopelse, regler),
   punktet: svarpunktet,
   vilkaaret,
   posten,
   oversikt,
   ingenBeloep,
-  enigI: 'beløpet',
+  enigI: svarordlyd.enigI,
   trukket: kravetsBeloep,
-  varseletISvaret: {
-    '34.1.2': 'varselet om vederlagsjustering etter NS 8407 punkt 34.1.2',
-    '34.1.3':
-      'varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter NS 8407 punkt 34.1.3 tredje ledd',
-    '34.3.3': 'varselet om justering av enhetsprisene etter NS 8407 punkt 34.3.3 første ledd',
-    '34.4': 'varselet om regningsarbeid etter NS 8407 punkt 34.4',
-  },
-  // VS-U4 og VS-U87 punkt 30 for § 34.3.3, § 34.1.3 tredje ledd.
-  foelgenAvSentVarsel: {
-    '34.1.3':
-      'at totalentreprenøren har tapt retten til å påberope seg påløpte utgifter som grunnlag for kravet',
-    '34.3.3':
-      'at totalentreprenøren bare har krav på den justeringen av enhetsprisene byggherren måtte forstå at forholdet ville føre til',
-  },
+  varseletISvaret: svarordlyd.varseletISvaret,
+  foelgenAvSentVarsel: svarordlyd.foelgenAvSentVarsel,
 } satisfies Kravsporsbrevtekst;
 
 /**
@@ -483,10 +420,9 @@ export const STANDPUNKTENE_I_VEDERLAGET = {
     // LV-U32: godkjenningen betegner ikke tilbudet som akseptert, heller ikke ved fullt beløp.
     // KA-U57 (d): med flere kravposter sier standpunktet hvilken kravpost det gjelder.
     const post = kravposterI(krav).length > 1 ? kravpostenI(krav, p.gjelder).betegnelse : null;
-    if (p.hjemmel !== '34.2.2') return beregningsregeltekst(p, post);
-    return p.aksepterer
-      ? `byggherren godkjenner oppgjør som fast sum${post ? ` for ${post}` : ''} med beløpet og forbeholdene som fremgår av svaret.`
-      : `byggherren aksepterer ikke totalentreprenørens tilbud${post ? ` for ${post}` : ''} (NS 8407 punkt 34.2.2 første ledd), og mener vederlaget${post ? ' for kravposten' : ''} skal justeres ${METODEN[p.oensket!]}.`;
+    if (p.hjemmel !== '34.2.2')
+      return beregningsregeltekst(p.hjemmel, p.aksepterer, p.oensket, p.kreverTilbud, post);
+    return svarordlyd.fastSum(p.aksepterer, post, p.oensket);
   },
   justering: (p, krav) => justeringstekst(p.godtar, kravpostenI(krav, p.gjelder).betegnelse),
   beloep: (p, krav) => {
@@ -500,23 +436,9 @@ export const STANDPUNKTENE_I_VEDERLAGET = {
       : godkjent === 0n
         ? 'avslaatt'
         : 'delvis_godkjent';
-    return verdi(resultat, kroner(p.godkjent!), kroner(tilTall(krevd)));
+    return svarordlyd[resultat](kroner(p.godkjent!), kroner(tilTall(krevd)));
   },
 } satisfies Standpunktstekster<'oppgjoersform' | 'justering' | 'beloep'>;
-
-/**
- * Standpunktet til justeringen av enhetsprisene (KA-U68, OV-U115 punkt 5), for kravposten `post`,
- * eller i svaret på varselet etter § 34.3.3 når `post` er `null` (VS-U77 punkt 30). Standpunktet
- * godkjenner ingen priser, mengder eller beløp.
- */
-export function justeringstekst(godtar: boolean, post: string | null): string {
-  const forPosten = post ? ` for ${post}` : '';
-  if (godtar)
-    return `byggherren godtar at enhetsprisene${forPosten} justeres (NS 8407 punkt 34.3.2). Det godkjenner ikke priser, mengder eller beløp.`;
-  return post
-    ? `byggherren bestrider at enhetsprisene for ${post} skal justeres (NS 8407 punkt 34.3.2), og mener ${post} skal gjøres opp etter kontraktens enhetspriser.`
-    : 'byggherren bestrider at enhetsprisene skal justeres (NS 8407 punkt 34.3.2).';
-}
 
 /** Kravposten med fast sum standpunktet til beløpet gjelder, og det krevde beløpet (KA-U57 (c)). */
 function krevdeKravpost(krav: Krav, gjelder: string): [Kravpost, Oere] {
@@ -525,31 +447,6 @@ function krevdeKravpost(krav: Krav, gjelder: string): [Kravpost, Oere] {
   if (krevd === null)
     throw new KanIkkeUttrykkes(`kravposten ${post.betegnelse} har ikke et krevd beløp`);
   return [post, krevd];
-}
-
-/** TEs beregningsregel i standpunktet, etter hjemmelen. */
-const REGELEN = {
-  '34.3': 'etter enhetspriser (NS 8407 punkt 34.3)',
-  '34.4': 'som regningsarbeid (NS 8407 punkt 34.4)',
-} as const;
-
-/**
- * Standpunktet til beregningsregelen for en kravpost (KA-U54, OV-U115 punkt 5) og kravet om
- * spesifisert tilbud (KA-U69, KA-U71). Ordlyden er design (prototype v3, `#svar`).
- */
-function beregningsregeltekst(
-  p: Extract<Standpunkt, { art: 'oppgjoersform' }>,
-  post: string | null
-): string {
-  const forPosten = post ? ` for ${post}` : '';
-  const regelen = REGELEN[p.hjemmel as '34.3' | '34.4'];
-  if (p.aksepterer)
-    return `byggherren godtar at vederlaget${forPosten} justeres ${regelen}. Det godkjenner ikke mengder, priser, kostnader eller noe beløp.`;
-  const mener = p.oensket ? `, og mener det skal justeres ${METODEN[p.oensket]}` : '';
-  const tilbud = p.kreverTilbud
-    ? ` Byggherren krever at totalentreprenøren gir et spesifisert tilbud${post ? ` for ${post}` : ' for kravposten'} (NS 8407 punkt 34.2.1 første ledd).`
-    : '';
-  return `byggherren godtar ikke at vederlaget${forPosten} justeres ${regelen}${mener}.${tilbud}`;
 }
 
 // ---------- Linjen for byggherrens standpunkt (MM-U9) ----------
@@ -569,7 +466,7 @@ function leddIVederlaget(
   if (svaretGjelderEtVarsel(svar)) {
     const ledd = leddISvaretPaaVarselet(svar, virkning, forSentFoer);
     if (staar.some((x) => x.hjemmel === '34.1.2'))
-      ledd.unshift({ tekst: `${SENT_I_LINJEN['34.1.2']} kom for sent${SOM_FOER}`, virkning: 1 });
+      ledd.unshift({ tekst: linjeordlyd.forSentFoer('34.1.2'), virkning: 1 });
     return ledd;
   }
   const sine: Linjeledd[] = [];
@@ -586,22 +483,15 @@ function leddIVederlaget(
   poster.forEach((b) => {
     const post = betegnelse(b.gjelder);
     const hva = b.saerskilt
-      ? delt
-        ? ` for ${SAERSKILT_I_LINJEN}`
-        : ''
-      : post
-        ? ` for ${post}`
-        : delt
-          ? ' for justeringen ellers'
-          : '';
+      ? linjeordlyd.saerskilt
+      : post || (delt ? linjeordlyd.justeringenEllers : undefined);
     if (b.saerskilt && begrenset)
       sine.push({
-        tekst: `begrenset etter punkt 34.1.3 til ${kroner(begrenset.begrenset!)}`,
+        tekst: linjeordlyd.begrenset(kroner(begrenset.begrenset!)),
         virkning: virkning(begrenset.id),
       });
     // KA-U57 (d), KA-U60, KA-U54: standpunktet til oppgjørsformen gjelder kravposten og står i
     // sitt lag, med TEs oppgjørsform som hjemmel. KA-U68: justeringen som er bestridt, likeså.
-    const forPosten = post ? ` for ${post}` : '';
     const form = svar.standpunkter.find(
       (s) => s.art === 'oppgjoersform' && !s.aksepterer && s.gjelder === b.gjelder
     );
@@ -609,8 +499,8 @@ function leddIVederlaget(
       sine.push({
         tekst:
           form.hjemmel === '34.2.2'
-            ? `tilbudet${forPosten} ikke akseptert (punkt 34.2.2)`
-            : `beregningsregelen${forPosten} ikke godtatt (punkt ${form.hjemmel})`,
+            ? linjeordlyd.tilbudetIkkeAkseptert(post)
+            : linjeordlyd.beregningsregelenIkkeGodtatt(form.hjemmel, post),
         virkning: virkning(form.id),
       });
     const varselet = svar.standpunkter.find(
@@ -622,7 +512,7 @@ function leddIVederlaget(
     );
     if (varselet?.art === 'rettidighet')
       sine.push({
-        tekst: `${SENT_I_LINJEN[varselet.hjemmel]}${forPosten} kom for sent`,
+        tekst: linjeordlyd.forSent(varselet.hjemmel, post),
         virkning: virkning(varselet.id),
       });
     // VS-U81: laget for innsigelsen står foran justeringen, eller er laget for beløpet uten den
@@ -632,7 +522,7 @@ function leddIVederlaget(
     );
     if (!b.saerskilt && forSentFoer(b.gjelder))
       sine.push({
-        tekst: `${SENT_I_LINJEN['34.3.3']}${forPosten} kom for sent${SOM_FOER}`,
+        tekst: linjeordlyd.forSentFoer('34.3.3', post),
         virkning: foranJusteringen(
           justeringen ? virkning(justeringen.id) : virkning(b.id),
           !!justeringen
@@ -643,13 +533,15 @@ function leddIVederlaget(
     );
     if (justering)
       sine.push({
-        tekst: `justeringen av enhetsprisene${forPosten} bestridt (punkt 34.3.2)`,
+        tekst: linjeordlyd.justeringBestridt(post),
         virkning: virkning(justering.id),
       });
     // En kravpost uten beløp (KA-U72) har ikke et ledd for beløpet.
     if (b.godkjent === undefined) return;
     const tekst =
-      beloep(b.godkjent) === 0n ? `avslått${hva}` : `godkjent med ${kroner(b.godkjent)}${hva}`;
+      beloep(b.godkjent) === 0n
+        ? linjeordlyd.avslaatt(hva)
+        : linjeordlyd.godkjent(kroner(b.godkjent), hva);
     sine.push({ tekst, virkning: virkning(b.id) });
   });
   return sine;
@@ -674,13 +566,13 @@ function leddISvaretPaaVarselet(
           (x) => x.art === 'rettidighet' && x.hjemmel === '34.3.3' && x.gjelder === s.gjelder
         ) && forSentFoer(s.gjelder);
       const justeringen = {
-        tekst: `justeringen av enhetsprisene ${s.godtar ? 'godtatt' : 'bestridt'} (punkt 34.3.2)`,
+        tekst: linjeordlyd.justering(s.godtar),
         virkning: virkning(s.id),
       };
       return staar
         ? [
             {
-              tekst: `${SENT_I_LINJEN['34.3.3']} kom for sent${SOM_FOER}`,
+              tekst: linjeordlyd.forSentFoer('34.3.3'),
               virkning: foranJusteringen(virkning(s.id), true),
             },
             justeringen,
@@ -690,23 +582,17 @@ function leddISvaretPaaVarselet(
     if (s.art !== 'rettidighet') return [];
     if (s.hjemmel === '34.1.2' && !s.iTide && typeof virkning(s.id) === 'number') return [];
     const tekst = !s.iTide
-      ? `${SENT_I_LINJEN[s.hjemmel]} kom for sent`
+      ? linjeordlyd.forSent(s.hjemmel)
       : s.hjemmel === '34.4'
-        ? `innsigelsen mot ${SENT_I_LINJEN[s.hjemmel]} gitt opp`
-        : `${SENT_I_LINJEN[s.hjemmel]} kom i tide`;
+        ? linjeordlyd.gittOpp(s.hjemmel)
+        : linjeordlyd.iTide(s.hjemmel);
     return [{ tekst, virkning: virkning(s.id) }];
   });
 }
 
-/** VS-U81: innsigelsen svaret leses med, står i et tidligere svar. */
-const SOM_FOER = ', som gjort gjeldende i et tidligere svar';
-
 /** Laget for innsigelsen etter § 34.3.3: laget foran justeringen, eller laget for beløpet. */
 const foranJusteringen = (v: Virkning, medJusteringen: boolean): Virkning =>
   typeof v === 'number' && medJusteringen ? v - 1 : v;
-
-/** Posten etter § 34.1.3 annet ledd i linjen. */
-const SAERSKILT_I_LINJEN = 'særskilt justering (punkt 34.1.3 annet ledd)';
 
 /** Linjen i vederlagssporet. */
 export const LINJEN_I_VEDERLAGET = {

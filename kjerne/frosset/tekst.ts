@@ -3,9 +3,9 @@
  * med ordene i brevet, og ordningen av leddene etter laget. Linjen står i `frosset/linje.ts`.
  */
 
-import { VARSELET_ETTER_33_4, varselinnsigelse } from './ordlyd.ts';
+import { varselinnsigelse } from './ordlyd.ts';
 import { beloep } from '../regler/beloep.ts';
-import type { Avsnitt, Avsnittsdel, Hjemmel, Korrespondansetype, Sakskode } from '../typer.ts';
+import type { Avsnitt, Avsnittsdel, Korrespondansetype, Sakskode } from '../typer.ts';
 
 export { dager } from './ordlyd.ts';
 
@@ -37,17 +37,6 @@ export function kroner(n: number): string {
   const oere = String(abs % 100n).padStart(2, '0');
   return `${i < 0n ? '−' : ''}${gruppert}${oere === '00' ? '' : `,${oere}`}\u00a0kr`;
 }
-
-/** Det byggherren gjør gjeldende kom for sent, i kortform av `VARSELET` i brevteksten (LV-U4 punkt 5). */
-export const SENT_I_LINJEN: Record<Hjemmel, string> = {
-  '32.2': 'varselet etter punkt 32.2',
-  '33.4': VARSELET_ETTER_33_4,
-  '33.6.2': 'svaret på forespørselen etter punkt 33.6.2',
-  '34.1.2': 'varselet etter punkt 34.1.2',
-  '34.1.3': 'varselet etter punkt 34.1.3',
-  '34.3.3': 'varselet etter punkt 34.3.3',
-  '34.4': 'varselet etter punkt 34.4',
-};
 
 /**
  * Leddene ordnet etter laget, så standpunktene i samme lag står under én etikett (OV-U32). Et

@@ -35,7 +35,6 @@ import {
   kravpostenI,
   liste,
   norskDato,
-  PRODUKTIVITET,
   stor,
   type Kravsporsbrevtekst,
   type Saken,
@@ -63,11 +62,8 @@ import {
   paaberopelsenAvForholdet,
   STANDPUNKTENE_I_FORHOLDET,
 } from '../spor/forhold/tekst.ts';
-import {
-  BREVTEKSTEN_I_VEDERLAGET,
-  justeringstekst,
-  STANDPUNKTENE_I_VEDERLAGET,
-} from '../spor/vederlag/tekst.ts';
+import { BREVTEKSTEN_I_VEDERLAGET, STANDPUNKTENE_I_VEDERLAGET } from '../spor/vederlag/tekst.ts';
+import { justeringstekst, PRODUKTIVITET } from '../spor/vederlag/ordlyd.ts';
 import { kravposterI, krevdProduktivitet } from '../spor/vederlag/format.ts';
 import { BREVTEKSTEN_I_FRISTEN, STANDPUNKTENE_I_FRISTEN } from '../spor/frist/tekst.ts';
 import { paaberopelsenSomStaar } from '../spor/frist/frysing.ts';

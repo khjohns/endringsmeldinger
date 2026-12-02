@@ -315,10 +315,6 @@ export const utenOverskrift = (setninger: string[]): Brevpunkt => ({
   avsnitt: [setninger.join(' ')],
 });
 
-/** Det særskilte kravet etter § 34.1.3 annet ledd, med ordene i bestemmelsen. */
-export const PRODUKTIVITET =
-  'økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid';
-
 export { opplistet } from './ordlyd.ts';
 
 /** KA-U52 punkt 4, LV-U56: setningen om kravversjonen et krav erstatter. */
@@ -330,14 +326,6 @@ export function tidligere(k: Krav, j: Journalen): Krav[] {
   const ut: Krav[] = [];
   for (let id = k.erstatter; id; id = j.krav(id).erstatter) ut.unshift(j.krav(id));
   return ut;
-}
-
-export function verdi(resultat: string, godkjent: string, krevd: string): string {
-  if (resultat === 'godkjent') return `byggherren godkjenner ${godkjent}.`;
-  if (resultat === 'delvis_godkjent')
-    return `byggherren godkjenner ${godkjent} av de krevde ${krevd}.`;
-  if (resultat === 'avslaatt') return 'byggherren avslår kravet.';
-  throw new KanIkkeUttrykkes(`standpunktet ${resultat} har ingen brevtekst`);
 }
 
 /** Kravposten standpunktet gjelder (KA-U57 (c) og (d)). */
