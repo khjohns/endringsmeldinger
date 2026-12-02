@@ -1,5 +1,3 @@
-import { PARTEN } from '#kjerne/frosset/brevdeler.ts';
-import type { Part } from '#kjerne/typer.ts';
 import type { Brevref } from '../lesing';
 import { brevref } from './felles';
 import { LEGG_TIL } from './korrespondansen';
@@ -44,10 +42,18 @@ export const SAKEN = haerdet({
   tilSakslisten: 'Til sakslisten',
   /** Panelet til venstre som saksomslaget (panel B i `vederlagsoversikt.html`, #1899). */
   sporene: 'Forholdet og kravene i saken',
-  siste: (b: Brevref, part: Part) =>
-    b.nummer === null && b.omtale
-      ? `Siste: ${b.omtale}`
-      : `Siste: ${brevref(b)} fra ${PARTEN[part]}`,
+  partene: 'Partene',
+  /** Står for midtprikken, som skjermleseren ikke leser. */
+  skilleForSkjermleseren: ', ',
+  /** Brevene som utgjør enigheten i sporet, i rekkefølgen i saken: «brev 5 og 6». */
+  brevene: (b: Brevref[]) => {
+    const ledd = b.every((x) => x.nummer !== null)
+      ? b.map((x) => String(x.nummer))
+      : b.map(brevref);
+    const liste = ledd.length > 1 ? `${ledd.slice(0, -1).join(', ')} og ${ledd.at(-1)}` : ledd[0];
+    return b.every((x) => x.nummer !== null) ? `brev ${liste}` : liste;
+  },
+  saksoversikt: (kode: string) => `Saksoversikt ${kode}`,
   /** OV-U86. */
   dokumentasjonIkkeSendt: 'Saken har dokumentasjon som er registrert, men ikke sendt herfra.',
   /** MM-U44, OV-U4. */

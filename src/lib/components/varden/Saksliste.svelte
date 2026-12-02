@@ -102,9 +102,9 @@
   }
 </script>
 
-<Vardenskall {sti} {bruker} {kontrakt}>
+<Vardenskall {sti} {bruker} {kontrakt} panelnavn={SAKSLISTE.saker}>
   {#snippet panel()}
-    <nav aria-labelledby="saker-etikett">
+    <nav class="sakene" aria-labelledby="saker-etikett">
       <p class="etikett" id="saker-etikett">{SAKSLISTE.saker}</p>
       <ul class="valgene">
         {#each FANENE as f (f)}
@@ -294,6 +294,9 @@
 </Vardenskall>
 
 <style>
+  .sakene {
+    padding: var(--spacing-5);
+  }
   .arbeid {
     min-width: 0;
     padding: 28px var(--kant) 64px;

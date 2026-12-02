@@ -51,19 +51,31 @@ Oslo-logoen er fast.
   20 og 24 px, omtrent forholdet 1,2 fra 14 px. 12 px er etiketter og metadata, 14 px er
   brødtekst og hjelpetekst, og 20 px er overskriftene. Vekt og farge gjør resten av
   hierarkiet (#198). Brevene har egne skrifter, under «Typografi».
-- **Skallet** har et lyst panel til venstre (`--sidebar-bg`) over hele høyden, med en kantlinje
-  mot arbeidsflaten og en tynn strek i `--brand` øverst. Lilla står ellers bare ved aktivt spor
+- **Skallet** har et lyst panel til venstre (`--sidebar-bg`, 280 px) over hele høyden, med en
+  kantlinje mot arbeidsflaten. En strek på 3 px i `--brand` løper ubrutt øverst over panelet og
+  topplinja, også der panelet er felt inn. Lilla står ellers bare ved aktivt spor
   (oppdragsgiver 02.12: «Lyst panel er fint!», #2575, i stedet for det mørke panelet). Panelet er
   et saksomslag: sakens kode, tittelen og partene øverst,
-  sporene i midten og avsenderen nederst, med organisasjonen, prosjektet og kontraktsformen
+  sporene i midten og avsenderen nederst, med organisasjonen, prosjektet, kontraktens forkortelse
+  fra brevmerkingen og kontraktsformen («K201 · Totalentreprise NS 8407»)
   (panel B i `vederlagsoversikt.html`, oppdragsgiver 13.11: «Ja, panel B», [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-6861711203)). Et navn som
-  mangler, står ikke der (#1398). Topplinja står over arbeidsflaten, med rollen
+  mangler, står ikke der (#1398). All tekst i panelet står på samme akse, 20 px fra kanten, og
+  streken ved valgt spor flytter den ikke. Panelet har bare blekknivåene, ingen tilstandsfarger:
+  et avklart spor står i `--ink-2` og et tomt i `--ink-3`. Under navnet på sporet står
+  betegnelsen etter MM-U30 og brevet den gjelder, uten parten («Svar ikke registrert · brev 3»).
+  Ved «Enige» står de to brevene enigheten i kjernen bygger på: kravet og svaret ved sammenfall,
+  svaret og aksepten ved aksept («Enige · brev 4 og 5»),
+  og under det akseptfristen, et innlegg etter siste brev, de uleste og merket «Utkast». Ved
+  partene står en ring som nøkkel mot ringene i brevtråden: åpen for totalentreprenøren og fylt
+  for byggherren. Forkortelsene står bare i ringene. Topplinja står over arbeidsflaten, med rollen
   og handlingene som gjelder hele saken. Arbeidet i sporet begynner rett under.
 - **Panelet står fra 1900 px** på sidene for saken, også i skjemaene, så det ikke hopper når
   parten bytter mellom oversikten og et skjema. Fra 1181 til 1899 px er det felt inn: sakens
   tittel står i stien, og sporene i en rad under den, med merket «Utkast» (U-16 i
   [BF-44](../docs/domenetabell/brukerforlop/BF-44.md#u-16), #1899). Under 860 px står panelet over
-  arbeidet, og sporene står som én rad med faner.
+  arbeidet, og sporene står som tre like faner uten rulling, med bare navnet, de uleste og
+  merket «Utkast». Under 560 px har fanene de korte navnene fra brevtråden: «Forholdet»,
+  «Vederlaget» og «Fristen».
 - **Overskriftene i saken**: sakens tittel er `h1`, i omslaget eller skjult for øyet når panelet er
   felt inn. Siden for sporet er `h2`, tråden `h3` og radene i tråden `h4` (#1908).
 - **Arbeidet er like bredt som et ark**: hovedkolonnen er høyst
