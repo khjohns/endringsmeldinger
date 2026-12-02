@@ -609,6 +609,7 @@ export const BREVTEKSTEN: Lesbar[] = [
       'kommandoer/nyttelast.ts:nyttelastkontroll',
       'spor/vederlag/ordlyd.ts',
       'spor/frist/ordlyd.ts',
+      'spor/forhold/ordlyd.ts',
     ],
   ],
   // #2144: kravpostene avvisningen nevner.
@@ -689,11 +690,31 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['frosset/brevtekst.ts', 'frosset/brevdeler.ts'],
   ],
   // Forholdene med navnet og hjemmelen (svaret på Q3 i #1488, LV-U43).
+  ['spor/forhold/tekst.ts', 'brevtekst', 'paaberoptForhold', ['frosset/brevtittel.ts']],
+  ['spor/forhold/ordlyd.ts', 'brevtekst', 'paaberopelsenAv', ['frosset/brevtittel.ts']],
   [
-    'spor/forhold/tekst.ts',
+    'spor/forhold/ordlyd.ts',
     'brevtekst',
-    'paaberoptForhold paaberopelsenAv',
-    ['frosset/brevtittel.ts'],
+    'FORHOLDSGRUPPER PAABEROPELSENS_ORDLYD FORHOLDSSVARETS_ORDLYD FORHOLDSSTANDPUNKTETS_ORDLYD SVARET_PAA_PAABEROPELSEN endringsordrensOrdlyd risikoensOrdlyd',
+    ['spor/forhold/tekst.ts'],
+  ],
+  [
+    'PAABEROPELSENS_ORDLYD',
+    'brevtekst',
+    'sakstittel mottattEndringsordre oppdatertEndringsordre kreverEndringsordre oppdatertEndring varsel risiko dato datoIBrevet tidligereDatoer',
+    ['spor/forhold/tekst.ts'],
+  ],
+  [
+    'FORHOLDSSVARETS_ORDLYD',
+    'brevtekst',
+    'varseletISvaret svaretGjelder paaberopelsen innledning varseloverskrift forholdsoverskrift',
+    ['spor/forhold/tekst.ts'],
+  ],
+  [
+    'FORHOLDSSTANDPUNKTETS_ORDLYD',
+    'brevtekst',
+    'frafall enig_i_endring enig_31_3 avslag_endringsordre avslag',
+    ['spor/forhold/tekst.ts'],
   ],
   ['FORHOLDSGRUPPER', 'brevtekst', 'forhold', ['spor/forhold/tekst.ts']],
   ['Forholdet', 'brevtekst', 'kode', ['spor/forhold/tekst.ts']],

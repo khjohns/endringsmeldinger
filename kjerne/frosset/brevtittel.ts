@@ -20,7 +20,8 @@ import { liste } from './brevdeler.ts';
 import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
 import { svaretGjelderFristvarselet } from '../spor/frist/format.ts';
 import { medHardeMellomrom, sakensKode } from './tekst.ts';
-import { paaberopelsenAv, paaberoptForhold } from '../spor/forhold/tekst.ts';
+import { paaberopelsenAv } from '../spor/forhold/ordlyd.ts';
+import { paaberoptForhold } from '../spor/forhold/tekst.ts';
 import { DATOEN_GJELDER } from '../spor/forhold/format.ts';
 
 const utfylt = (tall: number, sifre: number) => String(tall).padStart(sifre, '0');

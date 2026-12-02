@@ -31,7 +31,7 @@
   import Forkastutkast from './Forkastutkast.svelte';
   import Linjefelt from './Linjefelt.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
-  import { paaberopelsenAv } from '#kjerne/spor/forhold/tekst.ts';
+  import { paaberopelsenAv } from '#kjerne/spor/forhold/ordlyd.ts';
   import { utkastetsHode } from './utkastetsHode';
   import Utkastkort from './Utkastkort.svelte';
   import { faarPlass } from './fastlinje.svelte';

@@ -986,12 +986,9 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F122',
     feilklasse:
       'godkjenningen som er en endringsordre, sier ikke hva endringen går ut på (GR-U14, § 31.3)',
-    fil: `${K}/spor/forhold/tekst.ts`,
+    fil: `${K}/spor/forhold/ordlyd.ts`,
     endringer: [
-      [
-        '  return `${innledning} ${kravet}: «${beskrivelse}».`;',
-        '  return `${innledning} ${kravet}.`;',
-      ],
+      ['    : `${innledning} ${kravet}: «${beskrivelse}».`;', '    : `${innledning} ${kravet}.`;'],
     ],
     mal: ['siterer TEs beskrivelse', 'kravversjonen svaret gjelder'],
   },
@@ -1862,7 +1859,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'brevet sier ikke datoen pålegget ble mottatt (VS-U26, #664)',
     fil: `${K}/spor/forhold/tekst.ts`,
     endringer: [
-      ["          ...dato('paalegg_mottatt'),\n        ]\n", '        ]\n'],
+      ["...dato('paalegg_mottatt')]", ']'],
       ["rettidigheten.\n          ...dato('paalegg_mottatt'),", 'rettidigheten.'],
     ],
     mal: [
@@ -9186,6 +9183,20 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['brevet sier at totalentreprenøren trekker kravet'],
+  },
+  {
+    id: 'F2297c',
+    feilklasse: 'tittelen på påberopelsen nevner ikke forholdet (GR-U31)',
+    fil: `${K}/spor/forhold/ordlyd.ts`,
+    endringer: [['`Påberopelse av ${navn.toLowerCase()}`', "'Påberopelse av forholdet'"]],
+    mal: ['saken er forstått når tittelopplysningene nevner forholdet med en annen ordlyd'],
+  },
+  {
+    id: 'F2297d',
+    feilklasse: 'påberopelsen av svikt mangler henvisningen til punkt 34.1.2 (LV-U41)',
+    fil: `${K}/spor/forhold/ordlyd.ts`,
+    endringer: [['`punkt 33.1 ${ledd} og 34.1.2`', '`punkt 33.1 ${ledd}`']],
+    mal: ['svikt viser til § 33.1 b og § 34.1.2'],
   },
 ];
 
