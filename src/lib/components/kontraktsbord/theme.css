@@ -146,7 +146,7 @@
   --ink: #1e1724;
   --ink-2: #3d3445;
   --ink-3: #5b5163;
-  --ink-4: #685d70;
+  --ink-4: #615669;
   --ink-ghost: #918798;
 
   --rule-color: #ddd8e2;
@@ -163,7 +163,7 @@
   /* Brevtråden (system.md, «Farge som betyr noe»): salvie for sammenfall, og den aktive tonen,
      en lys tone av --brand, for det som gjelder (oppdragsgiver 30.11, #2560). */
   --flate-enige: #e6f2ea;
-  --flate-gjeldende: #f0e7f4;
+  --flate-gjeldende: #e2d4e9;
   --overlay-shadow-sm: 0 1px 3px rgba(30, 23, 36, 0.07), 0 1px 2px rgba(30, 23, 36, 0.04);
   --meny-skygge: 0 6px 20px rgba(30, 23, 36, 0.12);
 
@@ -219,7 +219,7 @@
   --danger-border: #7a3d37;
   --success-bg: #17271e;
   --flate-enige: #1a2a20;
-  --flate-gjeldende: #2c2933;
+  --flate-gjeldende: #3b3842;
   --overlay-shadow-sm: 0 1px 3px rgba(9, 9, 13, 0.4), 0 1px 2px rgba(9, 9, 13, 0.3);
   --meny-skygge: 0 6px 20px rgba(9, 9, 13, 0.5);
 

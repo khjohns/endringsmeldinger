@@ -162,7 +162,8 @@ sier, og står aldri alene. Før en ny farge prøves form og tekst (#1646).
   vilkåret står i brevet (oppdragsgiver 30.11). Ingen annen grønn i Varden.
 - **En lys tone av primærfargen er det som gjelder**, bare i brevtråden: gjeldende krav eller
   påberopelse, gjeldende svar og et varsel som står alene. Datolinja sier «gjeldende …».
-  `--flate-gjeldende` skiller seg fra hoverflaten og månedsraden (oppdragsgiver 30.11).
+  `--flate-gjeldende` skiller seg fra valgtflaten, hoverflatene og månedsraden
+  (oppdragsgiver 30.11 og #2575).
 
 - **Utkast og interne ting** har `--draft`, `--draft-bg` og `--draft-border`, med
   stiplet kant. Det som ikke er sendt, skal aldri se sendt ut.

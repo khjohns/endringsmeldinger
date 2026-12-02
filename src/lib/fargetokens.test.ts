@@ -258,6 +258,22 @@ describe('Varden-tokenene i theme.css med Lyng (#2575)', () => {
     }
   });
 
+  it.each(['varden', 'varden-mørk'] as const)(
+    '%s skiller gjeldende fra valgt, hover og månedsraden (#2575)',
+    (modus) => {
+      const palett = verdier[modus];
+      const gjeldende = farge(palett, '--flate-gjeldende');
+      for (const flate of [
+        '--surface-selected',
+        '--surface-warm',
+        '--surface-inset',
+        '--surface',
+      ]) {
+        expect(kontrast(gjeldende, farge(palett, flate)), flate).toBeGreaterThanOrEqual(1.15);
+      }
+    }
+  );
+
   it('feilfargene og streken settes i Varden selv, i lys og mørk modus, og arves ikke fra :root', () => {
     const css = readFileSync(TEMA, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const lysBlokk = /(?<=^|\})\s*\.tema-varden\s*\{([^}]*)\}/.exec(css)![1];
