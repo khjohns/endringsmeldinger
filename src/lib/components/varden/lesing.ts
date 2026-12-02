@@ -20,12 +20,8 @@ import {
   innsigelsenIForholdet,
   oppgittDato,
 } from '#kjerne/spor/forhold/format.ts';
-import {
-  FORHOLDSGRUPPER,
-  forholdet,
-  forholdsordene,
-  type Forholdsordene,
-} from '#kjerne/spor/forhold/tekst.ts';
+import { FORHOLDSGRUPPER } from '#kjerne/spor/forhold/ordlyd.ts';
+import { forholdet, forholdsordene, type Forholdsordene } from '#kjerne/spor/forhold/tekst.ts';
 import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
 import { plassene } from '#kjerne/frosset/byggeklosser.ts';
 import { datoForDokumentet } from '#kjerne/format/leser.ts';
