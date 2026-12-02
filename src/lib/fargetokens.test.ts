@@ -17,7 +17,7 @@
  *
  * **Varden.** Fargene Varden bruker fra de globale temablokkene, skal settes i
  * begge Varden-blokkene. Kontrastprøven dekker også lenkefargen, overleggsflaten,
- * brevflatene, utkast, feltkanter, primærknappens tilstander og det mørke panelet.
+ * brevflatene, utkast, feltkanter, primærknappens tilstander og sidepanelet.
  */
 
 import { readdirSync, readFileSync } from 'node:fs';
@@ -175,9 +175,10 @@ export function brudd(verdier: Record<Modus, Record<string, string>>): string[] 
       prov(modus, '--on-brand', bg, 4.5);
     for (const bg of ['--surface', '--surface-inset']) prov(modus, '--control-border-color', bg, 3);
     for (const bg of ['--sidebar-bg', '--sidebar-active', '--sidebar-hover']) {
-      for (const fg of ['--sidebar-text', '--sidebar-muted']) prov(modus, fg, bg, 4.5);
+      for (const fg of ['--sidebar-text', '--ink-2', '--sidebar-muted']) prov(modus, fg, bg, 4.5);
       prov(modus, '--sidebar-focus', bg, 3);
     }
+    for (const bg of ['--sidebar-bg', '--sidebar-active']) prov(modus, '--brand', bg, 3);
   }
   return funn;
 }
@@ -227,6 +228,14 @@ describe('Varden-tokenene i theme.css med Lyng (#2575)', () => {
   it.each(['varden', 'varden-mørk'] as const)('%s har egen fokusfarge', (modus) => {
     expect(farge(verdier[modus], '--control-focus')).not.toEqual(farge(verdier[modus], '--brand'));
   });
+
+  it.each(['varden', 'varden-mørk'] as const)(
+    '%s skiller aktivt spor fra hover i panelet',
+    (modus) => {
+      const palett = verdier[modus];
+      expect(farge(palett, '--sidebar-active')).not.toEqual(farge(palett, '--sidebar-hover'));
+    }
+  );
 
   it.each(['varden', 'varden-mørk'] as const)(
     '%s skiller knappens normaltilstand, hover og trykk (#2575)',

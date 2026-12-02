@@ -12,7 +12,7 @@
 <script lang="ts">
   import '#lib/components/kontraktsbord/theme.css';
   import type { Snippet } from 'svelte';
-  import osloLogo from '../../../../public/logos/Oslo-logo-hvit-RGB.png?inline';
+  import osloLogo from '@oslokommune/punkt-assets/dist/logos/oslologo.svg?inline';
   import { kontraktFraProsjektet, kontraktsrader, type Kontrakt } from './kontrakt';
   import { medietreff } from './medie.svelte';
   import { SAKEN, initialer } from './tekster';
@@ -159,6 +159,7 @@
   .panelkolonne {
     background: var(--sidebar-bg);
     color: var(--sidebar-text);
+    border-inline-end: var(--rule);
   }
   .panel {
     position: sticky;
@@ -169,6 +170,7 @@
     height: 100dvh;
     overflow-y: auto;
     padding: var(--spacing-5) var(--spacing-5) var(--spacing-6);
+    border-top: 3px solid var(--brand);
   }
   /* Avsenderen står nederst, som på et saksomslag (panel B, oppdragsgiver 13.11). */
   .bunn {
@@ -184,14 +186,17 @@
     padding-top: var(--spacing-4);
     border-top: 1px solid var(--sidebar-border);
   }
-  /* Samme utsnitt av logoen som dagens visning (LeftSidebar.svelte): bare byvåpenet. */
+  /* Byvåpenet står til venstre i Punkt-logoen. */
   .logo {
-    flex: 0 0 36px;
-    width: 36px;
+    flex: 0 0 38px;
+    width: 38px;
     height: 43px;
-    background-position: -22px -22px;
+    background-position: left top;
     background-repeat: no-repeat;
-    background-size: 128px auto;
+    background-size: auto 43px;
+  }
+  :global(:root.dark) .logo {
+    filter: brightness(0) invert(1);
   }
   .avsender p {
     display: flex;
@@ -261,7 +266,7 @@
     background: var(--sidebar-hover);
   }
   .panel :global(.valg[aria-current='page']) {
-    border-left-color: var(--sidebar-text);
+    border-left-color: var(--brand);
     background: var(--sidebar-active);
     font-weight: 600;
   }
@@ -396,6 +401,10 @@
     .varden {
       grid-template-columns: minmax(0, 1fr);
     }
+    .panelkolonne {
+      border-inline-end: 0;
+      border-bottom: var(--rule);
+    }
     .panel {
       position: static;
       height: auto;
@@ -427,11 +436,6 @@
       width: auto;
       max-width: 15rem;
       padding: var(--spacing-2) var(--spacing-4);
-      border-left: 0;
-      border-bottom: 3px solid transparent;
-    }
-    .panel :global(.tett .valg[aria-current='page']) {
-      border-bottom-color: var(--sidebar-text);
     }
     .topplinje {
       flex-wrap: wrap;

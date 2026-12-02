@@ -177,13 +177,13 @@
   --control-focus: #2656b8;
   --control-focus-ring: 0 0 0 3px rgba(38, 86, 184, 0.25);
 
-  --sidebar-bg: #2d1f35;
-  --sidebar-active: #493252;
-  --sidebar-hover: #3a2943;
-  --sidebar-text: #f5eff8;
-  --sidebar-muted: #c4b5cb;
-  --sidebar-border: #513b5b;
-  --sidebar-focus: #9dbdff;
+  --sidebar-bg: var(--surface);
+  --sidebar-active: var(--brand-bg);
+  --sidebar-hover: var(--surface-inset);
+  --sidebar-text: var(--ink);
+  --sidebar-muted: var(--ink-3);
+  --sidebar-border: var(--rule-color);
+  --sidebar-focus: var(--control-focus);
 }
 
 /* Mørk modus følger <html>-klassen, som app.html setter fra lagret valg eller
@@ -236,12 +236,12 @@
   --control-focus: #8fb0ff;
   --control-focus-ring: 0 0 0 3px rgba(143, 176, 255, 0.3);
 
-  --sidebar-bg: #101117;
-  --sidebar-active: #252630;
-  --sidebar-hover: #1b1d25;
-  --sidebar-text: #f2f1f5;
-  --sidebar-muted: #adb0bc;
-  --sidebar-border: #292b34;
+  --sidebar-bg: var(--surface);
+  --sidebar-active: var(--brand-bg);
+  --sidebar-hover: var(--surface-warm);
+  --sidebar-text: var(--ink);
+  --sidebar-muted: var(--ink-3);
+  --sidebar-border: var(--rule-color);
   --sidebar-focus: var(--control-focus);
 }
 
