@@ -1830,7 +1830,7 @@
   }
   .kode {
     margin-bottom: var(--spacing-1);
-    color: var(--sidebar-muted);
+    color: var(--ink);
     font-size: 12px;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.02em;
@@ -1876,6 +1876,7 @@
     font-weight: 600;
   }
   .st {
+    color: var(--ink-2);
     font-size: 14px;
     font-weight: 400;
   }

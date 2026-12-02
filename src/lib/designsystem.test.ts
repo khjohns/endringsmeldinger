@@ -6,7 +6,7 @@
  *
  * Den leser bare det som står i backticks: `--token`, `.klasse` og, i systemfila,
  * en sti som slutter på `.svelte`, relativ til `src/lib/components/`. Et token
- * regnes som definert bare i en blokk for lys modus (`:root` eller `@theme`),
+ * regnes som definert bare i en blokk for lys modus (`:root`, `.tema-varden` eller `@theme`),
  * og en klasse bare i en selektor, ikke i en kommentar. Avgjørelsen går på
  * plassering: stilene har ingen nøstet CSS og ingen `:root` i `@media` eller `@layer`.
  * En filtype i backticks («`.svelte`-filer», «`.css`») er ikke en klasse.
@@ -46,10 +46,14 @@ function utenKommentarer(css: string): string {
   return css.replace(/\/\*[\s\S]*?\*\//g, '');
 }
 
-/** Innholdet i blokkene som gjelder i lys modus: `:root { … }` og `@theme … { … }`. */
+/** Innholdet i blokkene som gjelder i lys modus i Varden. */
 function blokkerForLysModus(css: string): string {
-  return [...utenKommentarer(css).matchAll(/(?<=^|[};])\s*(:root|@theme[^{]*?)\s*\{([^}]*)\}/g)]
-    .map((m) => m[2])
+  return [
+    ...utenKommentarer(css).matchAll(
+      /(?<=^|[};])\s*(?::root|\.tema-varden|@theme[^{]*?)\s*\{([^}]*)\}/g
+    ),
+  ]
+    .map((m) => m[1])
     .join('\n');
 }
 
@@ -94,14 +98,28 @@ describe('kontrollene i vakten', () => {
     '/* --gammel: #fff; se .stamp-gammel */',
     ':root {\n  --ink: #000;\n  --rule: 1px solid red;\n}',
     ':root.dark {\n  --bare-moerk: #111;\n}',
+    '.tema-varden {\n  --flate-enige: #e6f2ea;\n}',
+    ':root.dark .tema-varden {\n  --bare-varden-moerk: #111;\n}',
     '@theme inline {\n  --spacing-1: 4px;\n}',
     '.mockup .btn-primary { color: var(--ink); }',
   ].join('\n');
 
   it('et token som bare brukes, bare er et prefiks, bare finnes i mørk modus eller i en kommentar, regnes som udefinert', () => {
     expect(
-      udefinerteTokens(['--ink', '--spacing-1', '--line', '--ru', '--bare-moerk', '--gammel'], css)
-    ).toEqual(['--line', '--ru', '--bare-moerk', '--gammel']);
+      udefinerteTokens(
+        [
+          '--ink',
+          '--spacing-1',
+          '--flate-enige',
+          '--line',
+          '--ru',
+          '--bare-moerk',
+          '--bare-varden-moerk',
+          '--gammel',
+        ],
+        css
+      )
+    ).toEqual(['--line', '--ru', '--bare-moerk', '--bare-varden-moerk', '--gammel']);
   });
 
   it('en klasse som bare er et prefiks av en selektor, eller bare står i en kommentar, regnes som manglende', () => {
