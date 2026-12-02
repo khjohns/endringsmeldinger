@@ -4706,7 +4706,7 @@
     {
       "id": "BF-46",
       "tittel": "TE godtar byggherrens svar etter akseptfristen",
-      "brukerhistorie": "Akseptfristen i byggherrens svar på kravet om fristforlengelse er ute. TE åpner saken, ser akseptfristen med datoen som før, og godtar svaret. I brevkontrollen ser TE at brevet sier at aksepten er sendt etter akseptfristen, og at løsningen ikke avgjør om byggherren fortsatt er bundet av svaret. Byggherren ser aksepten med setningen og kan sende et innlegg eller et nytt svar. Løsningen avgjør ikke virkningen av at aksepten kom etter fristen.",
+      "brukerhistorie": "Akseptfristen i byggherrens svar på kravet om fristforlengelse er ute. TE åpner saken, ser akseptfristen med datoen som før, og godtar svaret. I brevkontrollen ser TE at brevet sier at aksepten er sendt etter akseptfristen. Byggherren ser aksepten med setningen og kan sende et innlegg eller et nytt svar. Løsningen avgjør ikke virkningen av at aksepten kom etter fristen.",
       "aktoerer": {
         "TE": {
           "aktor_id": "te",
@@ -4727,7 +4727,7 @@
             "TE ser akseptfristen ved byggherrens svar som før fristen, med datoen og leveringskvitteringen, uten «utløpt», farge eller relativ tid (U-1).",
             "Siden viser ikke dagens dato og sier ikke at akseptfristen er ute. I demoruta står dagens dato i demopanelet (U-9, G-11).",
             "TE ser «Godta svaret» ved byggherrens svar som før fristen, og knappen går rett til brevkontrollen (U-2).",
-            "I brevkontrollen sier brevet at aksepten er sendt etter akseptfristen, med datoen, og «Når du sender» sier at løsningen ikke avgjør om byggherren fortsatt er bundet av svaret (U-3, U-4).",
+            "I brevkontrollen sier brevet at aksepten er sendt etter akseptfristen, med datoen, og «Når du sender» sier det samme med akseptfristen (U-3, U-4).",
             "Brevkontrollen lager brevet med datoen i basen, i norsk tid, ikke med klokka på TEs maskin. Teksten TE godkjenner, er teksten som sendes; er serverens tekst en annen, sendes brevet ikke (U-5, D-4).",
             "Saken har ingen forseringssak som viser til avslaget, så «Godta svaret» er ikke sperret av den (avgrensningen i bestillingen).",
             "Byggherren har ikke senket dagene etter akseptfristen; TE godtar svaret slik byggherren sendte det (P-2)."
@@ -9069,7 +9069,7 @@
                 "gjelder": "a66e4f01-0000-4000-8000-000000000023",
                 "punkt": "33.4",
                 "overskrift": "1. Varselet om fristforlengelse",
-                "laast": "1. Varselet om fristforlengelse\n\nVarsel om fristforlengelse etter NS 8407 punkt 33.4 ble gitt i totalentreprenørens brev av 10. oktober 2026. Totalentreprenøren har i brev K201-KOE-017-03 av 21. oktober 2026 opplyst at varselet ble sendt 10. oktober 2026."
+                "laast": "1. Varselet om fristforlengelse\n\nVarsel om fristforlengelse etter NS 8407 punkt 33.4 ble ifølge brev K201-KOE-017-03 av 21. oktober 2026 gitt i totalentreprenørens brev av 10. oktober 2026."
               },
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000023",

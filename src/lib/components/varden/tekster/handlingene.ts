@@ -61,7 +61,7 @@ export const STILLING = haerdet({
     `Aksepten omfatter også at byggherren gjør gjeldende at ${hjemmel === '33.6.2' ? 'svaret på forespørselen' : 'varselet'} etter ${punkt(hjemmel)} kom for sent, ikke bare ${spor === 'frist' ? 'de subsidiære dagene' : hjemmel === '34.3.3' ? 'det subsidiære standpunktet til justeringen' : 'det subsidiære beløpet'}.`,
   /** U-4 i BF-46: aksepten sendes etter akseptfristen (HF-U23 punkt 7 og 8). */
   etterAkseptfristen: (frist: string) =>
-    `Akseptfristen i byggherrens svar var ${dato(frist)}. Brevet sier at aksepten er sendt etter fristen. Løsningen avgjør ikke om byggherren fortsatt er bundet av svaret.`,
+    `Akseptfristen i byggherrens svar var ${dato(frist)}. Brevet sier at aksepten er sendt etter fristen.`,
   beloep: (beloep: number, b: Brevref) =>
     `Partene er enige om en vederlagsjustering på ${kroner(beloep)} hvis du godtar svaret i ${brevref(b)}.`,
   /**

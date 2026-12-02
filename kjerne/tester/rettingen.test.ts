@@ -443,7 +443,7 @@ describe('varselet i et krav fra løsningen (LV-U83, endret av MM-U63)', () => {
     const { s, varselet } = medVarselet();
     rett(s, varselet, '2026-10-01');
     expect(laastTekst(s.send('TE', FRISTKRAV_FRA_LOESNINGEN))).toEqual([
-      '1. Varselet om fristforlengelse\n\nVarsel om fristforlengelse etter NS 8407 punkt\u00a033.4 ble gitt i totalentreprenørens brev av 1. oktober 2026. Totalentreprenøren har i brev K201-KOE-017-02 av 4. oktober 2026 opplyst at varselet ble sendt 1. oktober 2026.',
+      '1. Varselet om fristforlengelse\n\nVarsel om fristforlengelse etter NS 8407 punkt\u00a033.4 ble ifølge brev K201-KOE-017-02 av 4. oktober 2026 gitt i totalentreprenørens brev av 1. oktober 2026.',
       fristforlengelse(2),
       '3. Begrunnelse',
     ]);

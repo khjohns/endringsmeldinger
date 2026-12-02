@@ -494,11 +494,10 @@ export function gitt(
   const vedlagte = new Set(nytt.dokumentasjon.map((v) => v.vedlegg_id));
   const dokumentet = j.dokumentMed(varsel)?.dokumentasjon ?? [];
   // LV-U83, endret av MM-U63: datoen som gjelder, med rettingen den kommer fra.
+  // Omtalen av brevet har den rettede datoen (LV-U92), så datoen står bare der.
   const rettet = saken.rettetDato[varsel];
-  const etter = rettet
-    ? ` Totalentreprenøren har i ${j.brevet(rettet.dokument)} opplyst at varselet ble sendt ${norskDato(rettet.dato)}.`
-    : '';
+  const gitt = rettet ? `ble ifølge ${j.brevet(rettet.dokument)} gitt i` : 'ble gitt i';
   return dokumentet.length && dokumentet.every((v) => vedlagte.has(v.vedlegg_id))
-    ? `Totalentreprenøren opplyser at ${hva.charAt(0).toLowerCase()}${hva.slice(1)} ble gitt i ${brevet}, som er vedlagt.${etter}`
-    : `${hva} ble gitt i ${brevet}.${etter}`;
+    ? `Totalentreprenøren opplyser at ${hva.charAt(0).toLowerCase()}${hva.slice(1)} ${gitt} ${brevet}, som er vedlagt.`
+    : `${hva} ${gitt} ${brevet}.`;
 }

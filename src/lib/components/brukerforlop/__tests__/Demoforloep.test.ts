@@ -294,7 +294,7 @@ describe('demoruta for brukerforløpet BF-46', () => {
   it('«Når du sender» sier at aksepten sendes etter akseptfristen, og at løsningen ikke avgjør bindingen', async () => {
     const linjer = await naarDuSender('BF-46', 'te-etter-akseptfristen');
     expect(linjer.at(-1)).toBe(
-      'Akseptfristen i byggherrens svar var 15. oktober 2026. Brevet sier at aksepten er sendt etter fristen. Løsningen avgjør ikke om byggherren fortsatt er bundet av svaret.'
+      'Akseptfristen i byggherrens svar var 15. oktober 2026. Brevet sier at aksepten er sendt etter fristen.'
     );
     expect(
       screen.getByText(/Aksepten er sendt etter akseptfristen 15\. oktober 2026/)
