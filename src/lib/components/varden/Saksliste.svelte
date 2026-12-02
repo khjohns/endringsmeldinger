@@ -339,10 +339,10 @@
     transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
   }
   .ny:hover {
-    background: var(--ink-2);
+    background: var(--brand-hover);
   }
   .ny:active {
-    background: var(--ink-3);
+    background: var(--brand-active);
   }
   .ny:focus-visible {
     outline: 2px solid var(--control-focus);

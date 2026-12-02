@@ -220,6 +220,21 @@ describe('Varden-tokenene i theme.css med Lyng (#2575)', () => {
     expect(farge(verdier[modus], '--control-focus')).not.toEqual(farge(verdier[modus], '--brand'));
   });
 
+  it.each(['varden', 'varden-mørk'] as const)(
+    '%s skiller knappens normaltilstand, hover og trykk og beholder tekstkontrasten (#2575)',
+    (modus) => {
+      const palett = verdier[modus];
+      const normal = farge(palett, '--brand');
+      const hover = farge(palett, '--brand-hover');
+      const trykk = farge(palett, '--brand-active');
+      const tekst = farge(palett, '--on-brand');
+      expect(kontrast(normal, hover)).toBeGreaterThanOrEqual(1.2);
+      expect(kontrast(hover, trykk)).toBeGreaterThanOrEqual(1.2);
+      expect(kontrast(tekst, hover)).toBeGreaterThanOrEqual(4.5);
+      expect(kontrast(tekst, trykk)).toBeGreaterThanOrEqual(4.5);
+    }
+  );
+
   // system.md, «Radius betyr noe», og #2178 punkt 6.
   it.each(['varden', 'varden-mørk'] as const)('%s bruker vedtatt bredde og radius', (modus) => {
     expect(verdier[modus]).toMatchObject({

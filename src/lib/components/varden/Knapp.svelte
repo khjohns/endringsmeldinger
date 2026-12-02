@@ -76,7 +76,7 @@
     border: 1px solid var(--brand);
   }
   .knapp-primaer:hover {
-    background: var(--ink-2);
+    background: var(--brand-hover);
   }
   .knapp-sekundaer {
     background: var(--surface);
@@ -132,7 +132,7 @@
     background: var(--surface-selected);
   }
   .knapp-primaer:active {
-    background: var(--ink-3);
+    background: var(--brand-active);
   }
   .knapp[aria-disabled='true'] {
     background: var(--surface-inset);

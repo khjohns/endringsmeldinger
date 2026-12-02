@@ -131,6 +131,8 @@
   color-scheme: light;
 
   --brand: #4a2a58;
+  --brand-hover: #5e3a6d;
+  --brand-active: #70497f;
   --brand-bg: #eee6f2;
   --on-brand: var(--surface);
 
@@ -190,6 +192,8 @@
   color-scheme: dark;
 
   --brand: #f0eef4;
+  --brand-hover: #d4d1dd;
+  --brand-active: #bcb8c9;
   --brand-bg: #2d2c34;
   --on-brand: #19191f;
 
