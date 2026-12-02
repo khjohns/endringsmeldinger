@@ -235,7 +235,14 @@ export const BREVTEKSTEN: Lesbar[] = [
     'INNSIGELSEN_MOT',
     ['frosset/brevtekst.ts', 'spor/forhold/tekst.ts', 'spor/vederlag/tekst.ts'],
   ],
-  ['INNSIGELSEN_MOT', 'brevtekst', 'forholdet varselet beregningsregelen tilbudet'],
+  [
+    'INNSIGELSEN_MOT',
+    'brevtekst',
+    'varselet',
+    ['frosset/brevtekst.ts', 'spor/forhold/tekst.ts', 'spor/vederlag/tekst.ts'],
+  ],
+  ['INNSIGELSEN_MOT', 'brevtekst', 'forholdet', ['frosset/brevtekst.ts', 'spor/forhold/tekst.ts']],
+  ['INNSIGELSEN_MOT', 'brevtekst', 'beregningsregelen tilbudet', ['spor/vederlag/tekst.ts']],
   ['frosset/tekst.ts', 'brevtekst', 'vilkaaretILagslinjen', ['frosset/brevtekst.ts']],
   [
     'frosset/brevdeler.ts',
@@ -425,12 +432,13 @@ export const BREVTEKSTEN: Lesbar[] = [
     'frosset/brevdeler.ts',
     'brevtekst',
     'Journalen KanIkkeUttrykkes eksMva erDato kravpostenI norskDato punktum tidligere',
-    [
-      'frosset/brevtekst.ts',
-      'spor/forhold/tekst.ts',
-      'spor/vederlag/tekst.ts',
-      'spor/frist/tekst.ts',
-    ],
+    ['frosset/brevtekst.ts', 'spor/vederlag/tekst.ts', 'spor/frist/tekst.ts'],
+  ],
+  [
+    'frosset/brevdeler.ts',
+    'brevtekst',
+    'Journalen KanIkkeUttrykkes norskDato',
+    ['spor/forhold/tekst.ts'],
   ],
   [
     'frosset/brevdeler.ts',
@@ -449,9 +457,10 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'frosset/brevdeler.ts',
     'brevtekst',
-    'liste stor',
+    'stor',
     ['frosset/brevtekst.ts', 'spor/forhold/tekst.ts', 'spor/vederlag/tekst.ts'],
   ],
+  ['frosset/brevdeler.ts', 'brevtekst', 'liste', ['frosset/brevtekst.ts']],
   ['frosset/brevdeler.ts', 'brevtekst', 'BrevetAvvises', ['spor/forhold/tekst.ts']],
   // VS-U55: varselet gitt før kravet, i vederlaget og fristen.
   ['frosset/brevdeler.ts', 'brevtekst', 'gitt', ['spor/vederlag/tekst.ts', 'spor/frist/tekst.ts']],
@@ -505,8 +514,9 @@ export const BREVTEKSTEN: Lesbar[] = [
     'Saken',
     'brevtekst',
     'sakskode tittel svarPaaPaaberopelsen datoopplysninger subsidiaer avklartVedFrafall',
-    ['frosset/brevtekst.ts', 'spor/forhold/tekst.ts'],
+    ['frosset/brevtekst.ts'],
   ],
+  ['Saken', 'brevtekst', 'sakskode tittel datoopplysninger', ['spor/forhold/tekst.ts']],
   // VS-U49, VS-U55: varselet for hver kravpost, utledet før brevet (`kravpostvarslene`, A6).
   ['Saken', 'relasjon', 'kravpostvarsler kravpostvarsler.*', ['spor/vederlag/tekst.ts']],
   ['Kravpostvarselet', 'relasjon', 'art varsel', ['spor/vederlag/tekst.ts']],
@@ -563,11 +573,11 @@ export const BREVTEKSTEN: Lesbar[] = [
     [
       'frosset/brevdeler.ts',
       'frosset/brevtekst.ts',
-      'spor/forhold/tekst.ts',
       'spor/vederlag/tekst.ts',
       'spor/frist/tekst.ts',
     ],
   ],
+  ['Tekst', 'brevtekst', 'j saken', ['spor/forhold/tekst.ts']],
   // LV-U34: punktene, lagene og nummereringen i byggherrens svar.
   ['Svarledd', 'brevtekst', 'punkt plass post vilkaar tekst', ['frosset/brevtekst.ts']],
   [
@@ -677,11 +687,11 @@ export const BREVTEKSTEN: Lesbar[] = [
     [
       'frosset/brevtekst.ts',
       'frosset/brevdeler.ts',
-      'spor/forhold/tekst.ts',
       'spor/vederlag/tekst.ts',
       'spor/frist/tekst.ts',
     ],
   ],
+  ['Journalen', 'brevtekst', 'brevet erRegistrert utdypning', ['spor/forhold/tekst.ts']],
   // #1711: brevtekstens egen `Element`, ikke elementet i utledningen.
   [
     'frosset/brevdeler.ts:Element',
