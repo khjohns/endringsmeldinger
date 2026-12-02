@@ -3191,7 +3191,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F409',
     feilklasse: 'brevet betegner oppgjør som fast sum som aksept av tilbudet (LV-U31)',
-    fil: `${K}/spor/vederlag/tekst.ts`,
+    fil: `${K}/spor/vederlag/ordlyd.ts`,
     endringer: [
       [
         "? `byggherren godkjenner oppgjør som fast sum${post ? ` for ${post}` : ''} med beløpet og forbeholdene som fremgår av svaret.`",
@@ -4397,8 +4397,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        "              'Varselet før regningsarbeidet settes i gang (NS 8407 punkt 34.4)',\n              t\n            )",
-        "              'Varselet før regningsarbeidet settes i gang (NS 8407 punkt 34.4)',\n              t\n            ) && ''",
+        'gitt(varselet.varsel, kravordlyd.varselOmRegningsarbeid, t)',
+        "gitt(varselet.varsel, kravordlyd.varselOmRegningsarbeid, t) && ''",
       ],
     ],
     mal: ['avvises kravet der posten mangler valget, og med valget viser kravet til varselet'],
@@ -4457,13 +4457,8 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F506',
     feilklasse: 'overskriften på punktet for posten nevner ikke kravposten (KA-U57 (c), LV-U78)',
-    fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [
-      [
-        'overskrift: `Vederlagsjustering for ${kravpostnavnet(p)} (punkt',
-        'overskrift: `Vederlagsjustering (punkt',
-      ],
-    ],
+    fil: `${K}/spor/vederlag/ordlyd.ts`,
+    endringer: [['`Vederlagsjustering for ${navn} (punkt', '`Vederlagsjustering (punkt']],
     mal: ['svaret på to kravposter med fast sum navngir kravposten'],
   },
   {
@@ -9171,6 +9166,26 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [["paaberopelse ? 'Påberopelsen' : e.art", 'e.art']],
     mal: ['brevet med rettingen av en påberopelse lagt til kaller den påberopelsen'],
+  },
+  {
+    id: 'F2297a',
+    feilklasse: 'leddet for godkjent beløp i linjen nevner ikke posten (KA-U57 (c), OV-U26)',
+    fil: `${K}/spor/vederlag/ordlyd.ts`,
+    endringer: [['`godkjent med ${beloep}${forKravpost(post)}`', '`godkjent med ${beloep}`']],
+    mal: ['bare § 34.1.3 påberopt: justeringen ellers er upåvirket'],
+  },
+  {
+    id: 'F2297b',
+    feilklasse:
+      'trekket av den særskilte vederlagsjusteringen viser ikke til brevet kravet sto i (KA-U83)',
+    fil: `${K}/spor/vederlag/ordlyd.ts`,
+    endringer: [
+      [
+        'etter NS 8407 punkt 34.1.3 annet ledd, fremsatt i ${brev}.`',
+        'etter NS 8407 punkt 34.1.3 annet ledd.`',
+      ],
+    ],
+    mal: ['brevet sier at totalentreprenøren trekker kravet'],
   },
 ];
 

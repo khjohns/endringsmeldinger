@@ -364,8 +364,45 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'spor/vederlag/tekst.ts',
     'brevtekst',
-    'BREVTEKSTEN_I_VEDERLAGET STANDPUNKTENE_I_VEDERLAGET justeringstekst',
+    'BREVTEKSTEN_I_VEDERLAGET STANDPUNKTENE_I_VEDERLAGET',
     ['frosset/brevtekst.ts'],
+  ],
+  [
+    'spor/vederlag/ordlyd.ts',
+    'brevtekst',
+    'justeringstekst PRODUKTIVITET',
+    ['frosset/brevtekst.ts'],
+  ],
+  [
+    'spor/vederlag/ordlyd.ts',
+    'brevtekst',
+    'VEDERLAGSKRAVETS_ORDLYD VEDERLAGSSVARETS_ORDLYD VEDERLAGSLINJENS_ORDLYD beregningsregeltekst justeringstekst',
+    ['spor/vederlag/tekst.ts'],
+  ],
+  [
+    'VEDERLAGSKRAVETS_ORDLYD',
+    'brevtekst',
+    'kravetOm begrunnelse justeringsoverskrift saerskiltOverskrift riggoverskrift saerskiltPost kravpostbeskrivelse tilbud enhetspriser varselOmEnhetspriser varslerOmEnhetspriser anslag regningsarbeid varselOmRegningsarbeid varslerOmRegningsarbeid kostnadsoverslag varslene trukketPost saerskilt trukketSaerskilt rigg tilbudtePoster posterEtterBeregningsregel postbeloep saerskiltBeloep riggbeloep kravetsBeloep',
+    ['spor/vederlag/tekst.ts'],
+  ],
+  ['VEDERLAGSKRAVETS_ORDLYD.varslene', 'brevtekst', '34.1.2 34.1.3', ['spor/vederlag/tekst.ts']],
+  [
+    'VEDERLAGSKRAVETS_ORDLYD.varslene.34.1.2',
+    'brevtekst',
+    'overskrift naa gitt',
+    ['spor/vederlag/tekst.ts'],
+  ],
+  [
+    'VEDERLAGSSVARETS_ORDLYD',
+    'brevtekst',
+    'svaretGjelder innledning forholdet varselet kravpostoverskrift saerskiltOverskrift enigI varseletISvaret foelgenAvSentVarsel ingenBeloep fastSum godkjent delvis_godkjent avslaatt oversiktPost oversiktKrevd oversiktSum',
+    ['spor/vederlag/tekst.ts'],
+  ],
+  [
+    'VEDERLAGSLINJENS_ORDLYD',
+    'brevtekst',
+    'saerskilt justeringenEllers begrenset tilbudetIkkeAkseptert beregningsregelenIkkeGodtatt forSent forSentFoer iTide gittOpp justeringBestridt justering avslaatt godkjent',
+    ['spor/vederlag/tekst.ts'],
   ],
   ['Sporslinje', 'brevtekst', 'grunner egetLedd ledd', ['frosset/linje.ts']],
   ['spor/vederlag/tekst.ts', 'brevtekst', 'LINJEN_I_VEDERLAGET', ['frosset/linje.ts']],
@@ -387,7 +424,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'frosset/brevdeler.ts',
     'brevtekst',
-    'Journalen KanIkkeUttrykkes PRODUKTIVITET eksMva erDato kravpostenI norskDato punktum tidligere',
+    'Journalen KanIkkeUttrykkes eksMva erDato kravpostenI norskDato punktum tidligere',
     [
       'frosset/brevtekst.ts',
       'spor/forhold/tekst.ts',
@@ -395,7 +432,6 @@ export const BREVTEKSTEN: Lesbar[] = [
       'spor/frist/tekst.ts',
     ],
   ],
-  ['frosset/brevdeler.ts', 'brevtekst', 'verdi', ['spor/vederlag/tekst.ts']],
   [
     'frosset/brevdeler.ts',
     'brevtekst',
@@ -445,15 +481,16 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['frosset/tekst.ts', 'brevtekst', 'iLagene', ['frosset/linje.ts']],
   // MM-U9: linjen i beslutningsgrunnlaget, frosset når brevet sendes.
   ['frosset/linje.ts', 'brevtekst', 'beslutningslinje', ['frosset/frysing.ts:beslutningsgrunnlag']],
+  ['frosset/tekst.ts', 'brevtekst', 'kroner', ['spor/vederlag/tekst.ts']],
   [
-    'frosset/tekst.ts',
+    'frosset/ordlyd.ts',
     'brevtekst',
-    'kroner SENT_I_LINJEN',
-    ['frosset/linje.ts', 'spor/vederlag/tekst.ts'],
+    'SENT_I_LINJEN',
+    ['frosset/linje.ts', 'spor/vederlag/ordlyd.ts'],
   ],
   // Arbeidsvalget i #479: metoden byggherren ønsker, slik brevet sier den.
-  ['METODEN', 'brevtekst', 'enhetspriser regningsarbeid', ['spor/vederlag/tekst.ts']],
-  ['REGELEN', 'brevtekst', '34.3 34.4', ['spor/vederlag/tekst.ts']],
+  ['METODEN', 'brevtekst', 'enhetspriser regningsarbeid', ['spor/vederlag/ordlyd.ts']],
+  ['REGELEN', 'brevtekst', '34.3 34.4', ['spor/vederlag/ordlyd.ts']],
   // A2 og LV-U4 punkt 6: svaret på påberopelsen og om sporene er subsidiære, lest av
   // utledningen før brevet, så `frosset/` ikke når utledningen (A6).
   // MM-U9, OV-U32: om tallet i gjeldende svar er subsidiært, som den gamle sakslisten leser til #1545 (#1050).
@@ -568,7 +605,11 @@ export const BREVTEKSTEN: Lesbar[] = [
     'frosset/ordlyd.ts',
     'brevtekst',
     'opplistet',
-    ['kommandoer/nyttelast.ts:nyttelastkontroll', 'spor/vederlag/tekst.ts', 'spor/frist/ordlyd.ts'],
+    [
+      'kommandoer/nyttelast.ts:nyttelastkontroll',
+      'spor/vederlag/ordlyd.ts',
+      'spor/frist/ordlyd.ts',
+    ],
   ],
   // #2144: kravpostene avvisningen nevner.
   ['frosset/brevdeler.ts', 'brevtekst', 'liste', ['spor/vederlag/kommando.ts:vedleggetErEtVarsel']],
