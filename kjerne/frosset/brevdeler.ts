@@ -155,22 +155,23 @@ export function omtalen(d: Dokument, rettetSendt?: string): string | null {
 }
 
 /**
- * Den siste rettingen av datoen hvert dokument ble sendt, i rekkefølgen i `dokumenter`, som
- * `omtalen` bruker (MM-U50, LV-U92). Et dokument har én dato, så en retting av et element i det gjelder
- * dokumentet.
+ * Datoen `omtalen` bruker for et dokument der datoen er rettet (MM-U50, LV-U92): den siste
+ * rettingen, i rekkefølgen i `dokumenter`, når hvert varsel og krav i dokumentet er rettet til samme
+ * dato. Rettingen gjelder ett element (MM-U59 punkt 8), så et dokument med elementer som har ulike
+ * datoer, omtales med datoen det ble lagt til med.
  */
 export function rettedeSendedatoer(dokumenter: readonly Dokument[]): Map<string, string> {
-  const iDokument = new Map<string, string>();
+  const siste = new Map<string, string>();
   for (const d of dokumenter)
-    for (const id of [...d.krav.map((k) => k.id), ...d.utsagn.map((u) => u.id)])
-      iDokument.set(id, d.id);
+    for (const u of d.utsagn) if (u.art === 'retting') siste.set(u.gjelder, u.dato);
   const rettet = new Map<string, string>();
-  for (const d of dokumenter)
-    for (const u of d.utsagn)
-      if (u.art === 'retting') {
-        const dokument = iDokument.get(u.gjelder);
-        if (dokument) rettet.set(dokument, u.dato);
-      }
+  for (const d of dokumenter) {
+    const datoer = new Set(
+      [...d.krav.map((k) => k.id), ...d.utsagn.map((u) => u.id)].map((id) => siste.get(id))
+    );
+    const [dato] = datoer;
+    if (datoer.size === 1 && dato !== undefined) rettet.set(d.id, dato);
+  }
   return rettet;
 }
 
@@ -219,6 +220,11 @@ export class Journalen {
   }
 
   /** Et tidligere brev slik `omtalen` gir det. Kaster når brevet ikke kan omtales. */
+  /** Den rettede datoen `brevet` omtaler dokumentet med, om noen (LV-U92). */
+  rettetSendtFor(dokument: string): string | undefined {
+    return this.rettetSendt.get(dokument);
+  }
+
   brevet(id: string): string {
     const b = this.brev.get(id);
     if (!b || b.versjon === 0) throw new KanIkkeUttrykkes(`${id} er ikke et tidligere brev`);
@@ -494,10 +500,15 @@ export function gitt(
   const vedlagte = new Set(nytt.dokumentasjon.map((v) => v.vedlegg_id));
   const dokumentet = j.dokumentMed(varsel)?.dokumentasjon ?? [];
   // LV-U83, endret av MM-U63: datoen som gjelder, med rettingen den kommer fra.
-  // Omtalen av brevet har den rettede datoen (LV-U92), så datoen står bare der.
+  // Har omtalen av brevet den rettede datoen (LV-U92), står datoen bare der.
   const rettet = saken.rettetDato[varsel];
-  const gitt = rettet ? `ble ifølge ${j.brevet(rettet.dokument)} gitt i` : 'ble gitt i';
+  const iOmtalen = rettet && j.rettetSendtFor(j.dokumentetTil(varsel)) === rettet.dato;
+  const gitt = iOmtalen ? `ble ifølge ${j.brevet(rettet.dokument)} gitt i` : 'ble gitt i';
+  const etter =
+    rettet && !iOmtalen
+      ? ` Totalentreprenøren har i ${j.brevet(rettet.dokument)} opplyst at varselet ble sendt ${norskDato(rettet.dato)}.`
+      : '';
   return dokumentet.length && dokumentet.every((v) => vedlagte.has(v.vedlegg_id))
-    ? `Totalentreprenøren opplyser at ${hva.charAt(0).toLowerCase()}${hva.slice(1)} ${gitt} ${brevet}, som er vedlagt.`
-    : `${hva} ${gitt} ${brevet}.`;
+    ? `Totalentreprenøren opplyser at ${hva.charAt(0).toLowerCase()}${hva.slice(1)} ${gitt} ${brevet}, som er vedlagt.${etter}`
+    : `${hva} ${gitt} ${brevet}.${etter}`;
 }

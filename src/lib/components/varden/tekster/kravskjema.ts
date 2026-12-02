@@ -34,10 +34,10 @@ export const KRAVSKJEMA = haerdet({
   paaberoptI: (b: Brevref) => `Forholdet er påberopt i ${brevref(b)}`,
   /** Svaret er byggherrens gjeldende svar på kravet (system.md, «Det samme utenfor tråden»). */
   folgerOpp: (krav: Brevref, svar: Brevref | null) =>
-    `Oppdaterer kravet i ${brevref(krav)}.${svar ? ` Gjeldende svar på kravet er ${brevref(svar)}. Du kan ikke godta det svaret etter at du har sendt brevet. Har byggherren gitt et tilbud? Skriv i begrunnelsen om du godtar tilbudet, avslår det eller tar forbehold.` : ''}`,
+    `Oppdaterer kravet i ${brevref(krav)}.${svar ? ` Gjeldende svar på kravet er ${brevref(svar)}. Du kan ikke godta det svaret her etter at du har sendt brevet. Har byggherren gitt et tilbud? Skriv i begrunnelsen om du godtar tilbudet, avslår det eller tar forbehold.` : ''}`,
   /** Den nye påberopelsen: påminnelsen om tilbudet gjelder kravene (MM-U34 punkt 1). */
   folgerOppPaaberopelsen: (paaberopelse: Brevref, svar: Brevref | null) =>
-    `Oppdaterer påberopelsen i ${brevref(paaberopelse)}.${svar ? ` Gjeldende svar på påberopelsen er ${brevref(svar)}. Du kan ikke godta det svaret etter at du har sendt brevet.` : ''}`,
+    `Oppdaterer påberopelsen i ${brevref(paaberopelse)}.${svar ? ` Gjeldende svar på påberopelsen er ${brevref(svar)}. Du kan ikke godta det svaret her etter at du har sendt brevet.` : ''}`,
   // 1. Vederlagsjusteringen.
   postene: 'Vederlagsjustering',
   posteneHjemmel: ['34.1.1', '34.1.2'],

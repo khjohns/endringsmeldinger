@@ -94,7 +94,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(kortet.getByRole('button', { name: /^Godta svaret/ })).toBeTruthy();
     await fireEvent.click(primaer);
     expect(
-      screen.getByText(/Du kan ikke godta det svaret etter at du har sendt brevet/)
+      screen.getByText(/Du kan ikke godta det svaret her etter at du har sendt brevet/)
     ).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/avslår tilbudet/);
   });

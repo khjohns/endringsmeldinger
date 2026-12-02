@@ -392,7 +392,7 @@ describe('Handlingene på siden for fristforlengelsen (U-6, D-12)', () => {
     await demosaken('te-har-mottatt-svaret', 'TE');
     await fireEvent.click(screen.getByRole('button', { name: HANDLINGENE.revidertKrav }));
     expect(
-      await screen.findByText(/Du kan ikke godta det svaret etter at du har sendt brevet\./)
+      await screen.findByText(/Du kan ikke godta det svaret her etter at du har sendt brevet\./)
     ).toBeTruthy();
     expect(screen.queryByText(/bundet/)).toBeNull();
   });

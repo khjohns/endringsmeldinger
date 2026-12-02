@@ -444,7 +444,7 @@
             "staar": "Aksepten gjelder hele svaret i brev 5, også at varselet kom for sent."
           },
           {
-            "staar": "Aksepten gjelder standpunktene i svaret, ikke innleggene."
+            "staar": "Brevet godtar standpunktene i svaret og nevner ikke innleggene."
           },
           {
             "klikk": "Tilbake til vederlagsjusteringen",
@@ -597,7 +597,7 @@
     {
       "dato": "2026-12-01",
       "forhold": "#2572",
-      "hva": "Ordlyden «Løsningen leser bare standpunktene i svaret, ikke innleggene.» er språkvasket til «Aksepten gjelder standpunktene i svaret, ikke innleggene.» etter språkfila. Budskapet er det samme."
+      "hva": "Ordlyden «Løsningen leser bare standpunktene i svaret, ikke innleggene.» er språkvasket til «Brevet godtar standpunktene i svaret og nevner ikke innleggene.» etter språkfila. Linja beskriver brevet og sier ikke hva aksepten omfatter (MM-U47)."
     }
   ]
 }

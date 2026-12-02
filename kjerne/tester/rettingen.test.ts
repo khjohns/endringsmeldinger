@@ -534,6 +534,13 @@ describe('VS-U38: varselet etter punkt 32.2 er ikke senere enn påberopelsen ett
     });
     expect(s.avvist('TE', retting(paaberopelsen, '2026-09-28'))).toBeNull();
   });
+
+  it('brevet med rettingen av en påberopelse lagt til kaller den påberopelsen, ikke kravet (LV-U92, docs/sprak.md)', () => {
+    const { s, paaberopelsen } = medPaaberopelsenLagtTil();
+    expect(laastTekst(s.send('TE', retting(paaberopelsen, '2026-09-29')))?.[0]).toMatch(
+      /^Påberopelsen av .* som datoen den ble sendt\. Datoen er feil\. Påberopelsen ble sendt 29\. september 2026\.$/
+    );
+  });
 });
 
 describe('varselet i et fristkrav etter en retting (LV-U83, OV-U123 punkt 12)', () => {
@@ -544,6 +551,20 @@ describe('varselet i et fristkrav etter en retting (LV-U83, OV-U123 punkt 12)', 
       'VARSEL_REGISTRERT'
     );
     expect(s.avvist('TE', { ...FRISTKRAV, varsel: { sendt: '2026-10-01' } })).toBeNull();
+  });
+  it('er bare ett av varslene i korrespondansen rettet, omtales korrespondansen med datoen den ble lagt til med, og kravet sier den rettede datoen (LV-U92)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const varselet = utsagnet(
+      s.send('TE', {
+        ...registrer('33.4', '2026-09-28'),
+        varsler: [{ hjemmel: '33.4' }, { hjemmel: '34.1.2' }],
+      })
+    );
+    rett(s, varselet, '2026-10-01');
+    expect(laastTekst(s.send('TE', FRISTKRAV_FRA_LOESNINGEN))?.[0]).toBe(
+      '1. Varselet om fristforlengelse\n\nVarsel om fristforlengelse etter NS 8407 punkt\u00a033.4 ble gitt i totalentreprenørens brev av 28. september 2026. Totalentreprenøren har i brev K201-KOE-017-02 av 4. oktober 2026 opplyst at varselet ble sendt 1. oktober 2026.'
+    );
   });
 });
 

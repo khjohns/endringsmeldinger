@@ -1275,7 +1275,10 @@ function utsagnstekst(u: Utsagn, t: Tekst, regler: Regelsett): string {
       // Ordlyden er design.
       const dokument = j.dokumentetTil(u.gjelder);
       const omtale = omtalenAvDetSomRettes(u.gjelder, j);
-      const kort = j.element(u.gjelder).art === 'krav' ? 'Kravet' : 'Varselet';
+      const e = j.element(u.gjelder);
+      // Påberopelsen er ikke et krav (`docs/sprak.md`).
+      const paaberopelse = e.art === 'krav' && e.krav.spor === 'forhold';
+      const kort = paaberopelse ? 'Påberopelsen' : e.art === 'krav' ? 'Kravet' : 'Varselet';
       const riktig = `Datoen er feil. ${kort} ble sendt ${norskDato(u.dato)}.`;
       const rettet = saken.rettetDato[u.gjelder];
       if (rettet)
@@ -1284,7 +1287,7 @@ function utsagnstekst(u: Utsagn, t: Tekst, regler: Regelsett): string {
       const sendt = dagenSendt({ id: u.gjelder, dokument }, iDokumentet);
       if (sendt === null) throw new KanIkkeUttrykkes(`datoen for ${u.gjelder} kan ikke leses`);
       if (j.erRegistrert(dokument))
-        return `${stor(omtale)} ble lagt til i saken ${norskDato(iDokumentet.registrert)} med ${norskDato(sendt)} som datoen det ble sendt. ${riktig}`;
+        return `${stor(omtale)} ble lagt til i saken ${norskDato(iDokumentet.registrert)} med ${norskDato(sendt)} som datoen ${paaberopelse ? 'den' : 'det'} ble sendt. ${riktig}`;
       return `Totalentreprenøren har oppgitt at ${omtale} i ${j.brevet(dokument)} ble sendt ${norskDato(sendt)}. ${riktig}`;
     }
     case 'innlegg':

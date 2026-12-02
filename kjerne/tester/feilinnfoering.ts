@@ -9157,6 +9157,21 @@ const MUTASJONER: Mutasjon[] = [
       'variant A: brevet nevner datoen som var oppgitt, varselet med henvisningen og den nye datoen',
     ],
   },
+  {
+    id: 'F2572c',
+    feilklasse:
+      'korrespondansen omtales med datoen ett av varslene i den er rettet til, også for de andre (LV-U92)',
+    fil: `${K}/frosset/brevdeler.ts`,
+    endringer: [['if (datoer.size === 1 && dato !== undefined)', 'if (dato !== undefined)']],
+    mal: ['er bare ett av varslene i korrespondansen rettet'],
+  },
+  {
+    id: 'F2572d',
+    feilklasse: 'brevet med rettingen kaller en påberopelse lagt til et krav (docs/sprak.md)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [["paaberopelse ? 'Påberopelsen' : e.art", 'e.art']],
+    mal: ['brevet med rettingen av en påberopelse lagt til kaller den påberopelsen'],
+  },
 ];
 
 /** En kopi av arbeidstreet. */

@@ -69,5 +69,5 @@ export const INNLEGGET = haerdet({
   innleggsrad: (b: Brevet) =>
     `${brevrefStor(b)} · ${stor(PARTEN[b.avsender])} · ${dato(b.registrert)} · ${TRAADEN.hva(b)}`,
   leserBareStandpunktene: (antall: number) =>
-    `Aksepten gjelder standpunktene i svaret, ikke ${antall === 1 ? 'innlegget' : 'innleggene'}. Aksepten frafaller ikke andre krav eller innsigelser.`,
+    `Brevet godtar standpunktene i svaret og nevner ikke ${antall === 1 ? 'innlegget' : 'innleggene'}. Aksepten frafaller ikke andre krav eller innsigelser.`,
 });

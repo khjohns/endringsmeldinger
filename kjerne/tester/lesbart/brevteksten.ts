@@ -631,7 +631,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'Journalen',
     'brevtekst',
-    'legg brev brevet dokument dokumentetTil dokumentMed dokumenter element elementer erRegistrert iDokument krav rettetSendt svar utdypning versjon',
+    'legg brev brevet dokument dokumentetTil dokumentMed dokumenter element elementer erRegistrert iDokument krav rettetSendt rettetSendtFor svar utdypning versjon',
     [
       'frosset/brevtekst.ts',
       'frosset/brevdeler.ts',

@@ -139,7 +139,7 @@ describe('innlegget fra totalentreprenøren (BF-03 steg 1–5)', () => {
     expect(within(liste).getByText(/^Brev 5 · Totalentreprenøren · .* · Varselet kom i tide$/));
     expect(
       screen.getByText(
-        'Aksepten gjelder standpunktene i svaret, ikke innlegget. Aksepten frafaller ikke andre krav eller innsigelser.'
+        'Brevet godtar standpunktene i svaret og nevner ikke innlegget. Aksepten frafaller ikke andre krav eller innsigelser.'
       )
     ).toBeVisible();
   });
