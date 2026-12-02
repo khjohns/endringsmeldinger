@@ -155,10 +155,10 @@ En ny farge brukes bare der en regel her eller et vedtak sier det. Den gjentar d
 sier, og står aldri alene. Før en ny farge prøves form og tekst (#1646).
 
 - **Grønt er sammenfall** mellom et krav og et svar, slik kjernen utleder det, og bare i
-  brevtråden. Begge radene i paret har en lys grønn flate, og datolinja sier det i tekst:
+  brevtråden. Begge radene i paret får den grågrønne salvietonen (`--flate-enige`), og
+  datolinja sier det i tekst:
   «godkjenner kravet i brev 5» og «godkjent i brev 6» (oppdragsgiver 30.11, se «Brevene»).
-  Tonen er salvie (`--flate-enige`), en grågrønn som skiller seg fra den aktive lyngtonen, med lav,
-  som er gråere, som alternativ (oppdragsgiver 30.11). Bare en enighet som er virksom, er grønn. Er den betinget, får paret den aktive tonen, og
+  Bare en enighet som er virksom, er grønn. Er den betinget, får paret den aktive tonen, og
   vilkåret står i brevet (oppdragsgiver 30.11). Ingen annen grønn i Varden.
 - **En lys tone av primærfargen er det som gjelder**, bare i brevtråden: gjeldende krav eller
   påberopelse, gjeldende svar og et varsel som står alene. Datolinja sier «gjeldende …».
