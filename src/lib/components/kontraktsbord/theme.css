@@ -123,8 +123,8 @@
 
 /* ══════════════════════════════════════════════════
    Varden: Lyng (oppdragsgiver 02.12, #2575)
-   Gjelder Varden og showcasen. De ti lysverdiene fra
-   brevtraaden-v2.html er grunnlaget for paletten i begge modi.
+   Gjelder Varden og showcasen. Lys modus følger Lyng fra brevtraaden-v2.html.
+   Mørk modus ligger nær Blekk med et svakt lynghint.
    Den grønne paletten gjelder sidene utenfor Varden (#1678).
    ══════════════════════════════════════════════════ */
 .tema-varden {
@@ -189,49 +189,52 @@
 :root.dark .tema-varden {
   color-scheme: dark;
 
-  --brand: #eee1f4;
-  --brand-bg: #37293f;
-  --on-brand: #24192b;
+  --brand: #f0eef4;
+  --brand-bg: #2d2c34;
+  --on-brand: #19191f;
 
-  --canvas: #17121c;
-  --surface: #211a27;
-  --surface-warm: #2a2231;
-  --surface-inset: #1c1622;
+  --canvas: #111217;
+  --surface: #191b21;
+  --surface-warm: #202128;
+  --surface-inset: #1c1e24;
   --surface-selected: var(--brand-bg);
   --overlay-1: var(--surface-warm);
 
-  --ink: #f1ebf4;
-  --ink-2: #d6cbdc;
-  --ink-3: #bcb0c4;
-  --ink-4: #aa9db3;
-  --ink-ghost: #7c6f85;
+  --ink: #efedf3;
+  --ink-2: #d1d1da;
+  --ink-3: #b0b1bb;
+  --ink-4: #a4a4ae;
+  --ink-ghost: #72737e;
 
-  --rule-color: #3d3246;
-  --rule-subtle-color: #32283a;
-  --rule-strong-color: #53465e;
+  --rule-color: #30313a;
+  --rule-subtle-color: #272830;
+  --rule-strong-color: #40414b;
 
   --danger: #f2a39b;
   --danger-bg: #2c1a19;
   --danger-border: #7a3d37;
   --success-bg: #17271e;
   --flate-enige: #1a2a20;
-  --flate-gjeldende: #3a2b43;
-  --overlay-shadow-sm: 0 1px 3px rgba(20, 12, 25, 0.4), 0 1px 2px rgba(20, 12, 25, 0.3);
-  --meny-skygge: 0 6px 20px rgba(20, 12, 25, 0.5);
+  --flate-gjeldende: #2c2933;
+  --overlay-shadow-sm: 0 1px 3px rgba(9, 9, 13, 0.4), 0 1px 2px rgba(9, 9, 13, 0.3);
+  --meny-skygge: 0 6px 20px rgba(9, 9, 13, 0.5);
 
   --draft: #f3d675;
   --draft-bg: #2f2810;
   --draft-border: #a88a2a;
 
-  --control-bg: var(--surface-inset);
-  --control-border-color: #786b83;
-  --control-focus: #9dbdff;
-  --control-focus-ring: 0 0 0 3px rgba(157, 189, 255, 0.3);
+  --control-bg: #14151b;
+  --control-border-color: #74747f;
+  --control-focus: #8fb0ff;
+  --control-focus-ring: 0 0 0 3px rgba(143, 176, 255, 0.3);
 
-  --sidebar-bg: #271a2f;
-  --sidebar-active: #422d4c;
-  --sidebar-hover: #34243d;
-  --sidebar-border: #49354f;
+  --sidebar-bg: #101117;
+  --sidebar-active: #252630;
+  --sidebar-hover: #1b1d25;
+  --sidebar-text: #f2f1f5;
+  --sidebar-muted: #adb0bc;
+  --sidebar-border: #292b34;
+  --sidebar-focus: var(--control-focus);
 }
 
 /* ══════════════════════════════════════════════════

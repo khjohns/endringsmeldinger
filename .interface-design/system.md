@@ -26,11 +26,12 @@ noe et vedtak sier, krever nytt vedtak ([vedtaksskillen](../.claude/skills/vedta
 **Varden er visningen** (#1338, runde 6).
 
 **Lyng** (#2575). Oppdragsgiver 02.12 sa «La oss også endre til fargepalett "Lyng" - tror du finner det i prototype i commit for to dager siden.» og «Erstatter blekk helt.»
+Oppdragsgiver presiserte 02.12 «Tror vi bør være nærmere blekk på mørk modus. Ble litt vel mye Lilla i mørk modus»
 Oslo-logoen er fast.
 
-- **Dempet lyng og kjølige fiolettgrå flater.** Form, struktur, vekt og blekknivå
-  bygger hierarkiet. Primærhandlingen bruker `--brand`, mørk lyng i lys modus og
-  lys lyng i mørk modus.
+- **Lys modus bruker Lyng. Mørk modus ligger nær Blekk med et svakt lynghint.**
+  Form, struktur, vekt og blekknivå bygger hierarkiet. Primærhandlingen bruker
+  `--brand`, mørk lyng i lys modus og nesten hvit med et svakt lynghint i mørk modus.
 - **Hver farge betyr én ting:**
   - `--brand` er handling: primærknappen og valgt svar. Valgt svar har også flaten
     `--surface-selected`. I det mørke panelet markeres valgt spor med `--sidebar-active`.
@@ -49,8 +50,8 @@ Oslo-logoen er fast.
   20 og 24 px, omtrent forholdet 1,2 fra 14 px. 12 px er etiketter og metadata, 14 px er
   brødtekst og hjelpetekst, og 20 px er overskriftene. Vekt og farge gjør resten av
   hierarkiet (#198). Brevene har egne skrifter, under «Typografi».
-- **Skallet**: panelet til venstre er mørk lyng
-  (`--sidebar-bg`) over hele høyden, som et saksomslag: sakens kode, tittelen og partene øverst,
+- **Skallet** har et mørkt panel til venstre (`--sidebar-bg`) over hele høyden,
+  som et saksomslag: sakens kode, tittelen og partene øverst,
   sporene i midten og avsenderen nederst, med organisasjonen, prosjektet og kontraktsformen
   (panel B i `vederlagsoversikt.html`, oppdragsgiver 13.11: «Ja, panel B», [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-6861711203)). Et navn som
   mangler, står ikke der (#1398). Topplinja står over arbeidsflaten, med rollen
