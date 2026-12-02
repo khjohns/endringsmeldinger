@@ -1702,9 +1702,8 @@
                         >{#if l.betegnelse}<span class="betegnelse">{l.betegnelse}</span
                           >{/if}{#if l.betegnelse && l.brev}<span class="prikk" aria-hidden="true"
                             >·</span
-                          ><span class="visually-hidden">{', '}</span>{/if}{#if l.brev}<span
-                            class="brevet">{l.brev}</span
-                          >{/if}</span
+                          ><span class="visually-hidden">{SAKEN.skilleForSkjermleseren}</span
+                          >{/if}{#if l.brev}<span class="brevet">{l.brev}</span>{/if}</span
                       >{/if}
                     {#each l.tillegg as t (t)}<span class="st2">{t}</span>{/each}
                     {#if l.uleste}<span class="uleste">{TRAADEN.antallUleste(l.uleste)}</span>{/if}

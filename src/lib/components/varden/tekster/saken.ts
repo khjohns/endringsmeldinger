@@ -43,6 +43,8 @@ export const SAKEN = haerdet({
   /** Panelet til venstre som saksomslaget (panel B i `vederlagsoversikt.html`, #1899). */
   sporene: 'Forholdet og kravene i saken',
   partene: 'Partene',
+  /** Står for midtprikken, som skjermleseren ikke leser. */
+  skilleForSkjermleseren: ', ',
   /** Brevene som utgjør enigheten i sporet, i rekkefølgen i saken: «brev 5 og 6». */
   brevene: (b: Brevref[]) => {
     const ledd = b.every((x) => x.nummer !== null)

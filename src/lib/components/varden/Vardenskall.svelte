@@ -114,7 +114,7 @@
                 >{#if kontraktsforkortelse}{kontraktsforkortelse}{/if}{#if kontraktsforkortelse && fotlinjer.kontraktsform}<span
                     class="prikk"
                     aria-hidden="true">·</span
-                  ><span class="visually-hidden">{', '}</span
+                  ><span class="visually-hidden">{SAKEN.skilleForSkjermleseren}</span
                   >{/if}{#if fotlinjer.kontraktsform}{fotlinjer.kontraktsform}{/if}</span
               >{/if}
           </p>
