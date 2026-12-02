@@ -309,7 +309,7 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     await vis(BF44.steg, (u) => brevene(u).find((b) => b.nummer === 2)!.id);
     const linja = screen.getByText(/^Totalentreprenøren ble klar over forholdet/);
     expect(linja.textContent).toBe(
-      'Totalentreprenøren ble klar over forholdet 15. september 2026, ifølge brev 1. Varselet i dette brevet kom 16 kalenderdager etter.'
+      'Totalentreprenøren ble klar over forholdet 15. september 2026 ifølge brev 1. Varselet i dette brevet kom 16 kalenderdager etter.'
     );
     expect(linja.closest('li')?.textContent).toContain('brev 2');
   });

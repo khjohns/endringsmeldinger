@@ -12,7 +12,10 @@
     "#1309"
   ],
   "bevis_saker": [],
-  "visninger": ["demoruta", "saksruta"],
+  "visninger": [
+    "demoruta",
+    "saksruta"
+  ],
   "endringer": [
     {
       "dato": "2026-11-25",
@@ -33,6 +36,11 @@
       "dato": "2026-11-27",
       "forhold": "#1309",
       "hva": "Forløpet er kjørbart i testklienten, med stegene gjennom variant A–E og variant F prøvd ved det første kontrollpunktet (G-12)."
+    },
+    {
+      "dato": "2026-12-01",
+      "forhold": "LV-U92, oppdragsgiver 01.12 (#2572)",
+      "hva": "U-3 har ordlyden i rettingsbrevet: korrespondansen omtales med datoen den ble lagt til i saken, og et senere brev omtaler den med den rettede datoen."
     }
   ],
   "steg": [
@@ -347,13 +355,14 @@
           ]
         },
         {
-          "tekst": "TE ser brevet med tittelen med sakens kode, den nye datoen, varselet med henvisningen til brevet og datoen som gjaldt. Ordet «retter» skiller brevet fra korrigeringen av datoen i påberopelsen.",
+          "tekst": "TE ser brevet med tittelen med sakens kode, varselet med datoen det ble lagt til i saken og datoen som var oppgitt, og den nye datoen. Brevet bruker ordene i et brev mellom partene, ikke «retter», og skiller seg slik fra korrigeringen av datoen i påberopelsen.",
           "kilde": [
             "MM-U59",
             "LV-U4",
             "LV-U27",
             "LV-U53",
-            "LV-U55"
+            "LV-U55",
+            "LV-U92"
           ]
         },
         {

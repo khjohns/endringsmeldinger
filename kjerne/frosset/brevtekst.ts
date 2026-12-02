@@ -128,7 +128,7 @@ export function lagBrevtekst(
   utdypninger: Utdypninger = new Map()
 ): Avsnitt[] {
   if (erRegistrert(nytt.opplysninger))
-    throw new KanIkkeUttrykkes('et registrert brev står som det ble sendt (MM-U50)');
+    throw new KanIkkeUttrykkes('et registrert brev har ingen brevtekst (MM-U50)');
   const j = new Journalen(foer, nytt);
   const t: Tekst = {
     j,
@@ -1271,19 +1271,24 @@ function utsagnstekst(u: Utsagn, t: Tekst, regler: Regelsett): string {
     case 'retting': {
       // Punkt 8 i samlevedtaket for retting av sendt brev (MM-U59), U-3 og D-9 i BF-50: den nye
       // datoen, varselet eller kravet med henvisningen, og datoen som var oppgitt da rettingen ble
-      // sendt. Brevet sier ikke virkningen. Ordlyden er design.
+      // sendt, og datoen korrespondansen ble lagt til (MM-U50, LV-U92). Brevet sier ikke virkningen.
+      // Ordlyden er design.
       const dokument = j.dokumentetTil(u.gjelder);
+      const omtale = omtalenAvDetSomRettes(u.gjelder, j);
+      const e = j.element(u.gjelder);
+      // Påberopelsen er ikke et krav (`docs/sprak.md`).
+      const paaberopelse = e.art === 'krav' && e.krav.spor === 'forhold';
+      const kort = paaberopelse ? 'Påberopelsen' : e.art === 'krav' ? 'Kravet' : 'Varselet';
+      const riktig = `Datoen er feil. ${kort} ble sendt ${norskDato(u.dato)}.`;
       const rettet = saken.rettetDato[u.gjelder];
-      let oppgitt: string;
-      if (rettet) oppgitt = norskDato(rettet.dato);
-      else {
-        const sendt = dagenSendt({ id: u.gjelder, dokument }, j.dokumentMed(u.gjelder)!);
-        if (sendt === null) throw new KanIkkeUttrykkes(`datoen for ${u.gjelder} kan ikke leses`);
-        oppgitt = norskDato(sendt);
-      }
-      const hvor = rettet ? `oppga i ${j.brevet(rettet.dokument)}` : 'har oppgitt';
-      const kort = j.element(u.gjelder).art === 'krav' ? 'Kravet' : 'Varselet';
-      return `Totalentreprenøren ${hvor} at ${omtalenAvDetSomRettes(u.gjelder, j)} i ${j.brevet(dokument)} ble sendt ${oppgitt}. Datoen er feil. ${kort} ble sendt ${norskDato(u.dato)}.`;
+      if (rettet)
+        return `I ${j.brevet(rettet.dokument)} ble det oppgitt at ${omtale} ble sendt ${norskDato(rettet.dato)}. ${riktig}`;
+      const iDokumentet = j.dokumentMed(u.gjelder)!;
+      const sendt = dagenSendt({ id: u.gjelder, dokument }, iDokumentet);
+      if (sendt === null) throw new KanIkkeUttrykkes(`datoen for ${u.gjelder} kan ikke leses`);
+      if (j.erRegistrert(dokument))
+        return `${stor(omtale)} ble lagt til i saken ${norskDato(iDokumentet.registrert)} med ${norskDato(sendt)} som datoen ${paaberopelse ? 'den' : 'det'} ble sendt. ${riktig}`;
+      return `Totalentreprenøren har oppgitt at ${omtale} i ${j.brevet(dokument)} ble sendt ${norskDato(sendt)}. ${riktig}`;
     }
     case 'innlegg':
       // MM-U47 punkt 2 og LV-U53: henvisningen, og partens tekst følger som utdypningen.

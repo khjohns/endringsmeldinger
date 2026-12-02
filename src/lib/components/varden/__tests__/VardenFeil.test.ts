@@ -28,7 +28,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     await kjernesak.last();
     render(Vardensak, { kjernesak, spor: 'vederlag' });
     expect(await screen.findByRole('heading', { level: 1, name: 'Uten tittel' })).toBeTruthy();
-    expect(screen.getByText(/^Saken har en hendelse som ikke kan leses her\./)).toBeTruthy();
+    expect(screen.getByText(/^Saken har en hendelse som ikke kan leses\./)).toBeTruthy();
   });
 
   it('MM-U44: meldingen i en sak kjernen ikke forstår, sier at et varsel med frist sendes på annen måte og legges til som korrespondanse, og knappen finnes (OV-U4, #2079)', async () => {
@@ -49,7 +49,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     });
     await kjernesak.last();
     render(Vardensak, { kjernesak, spor: 'vederlag' });
-    const melding = await screen.findByText(/^Saken har en hendelse som ikke kan leses her\./);
+    const melding = await screen.findByText(/^Saken har en hendelse som ikke kan leses\./);
     expect(melding).toHaveTextContent('Brev kan ikke sendes herfra.');
     expect(melding).toHaveTextContent(
       'Et varsel med frist sender du på annen måte, og legger til i saken etterpå med «Legg til korrespondanse».'
@@ -69,7 +69,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     await kjernesak.last();
     render(Vardensak, { kjernesak, spor: 'vederlag' });
     expect(await screen.findByRole('heading', { level: 1 })).not.toHaveTextContent('Uten tittel');
-    expect(screen.queryByText(/^Saken har en hendelse som ikke kan leses her\./)).toBeNull();
+    expect(screen.queryByText(/^Saken har en hendelse som ikke kan leses\./)).toBeNull();
   });
 
   it.each([

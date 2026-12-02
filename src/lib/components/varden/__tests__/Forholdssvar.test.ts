@@ -259,7 +259,9 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     await radio('Ja, varselet kom for sent');
     await radio('Enig i at pålegget innebærer en endring');
     const virkning = document.querySelector('.virkning')!.textContent!;
-    expect(virkning).toMatch(/er dere enige om at varselet etter punkt\s32\.2 kom for sent/);
+    expect(virkning).toMatch(
+      /Partene er enige om at varselet etter punkt\s32\.2 kom for sent hvis totalentreprenøren godtar svaret/
+    );
     expect(virkning).toContain('Enigheten om vederlag og frist får da ingen virkning');
     expect(virkning).toContain('saken avsluttes ikke');
     expect(virkning).not.toContain('da avsluttes saken');

@@ -924,7 +924,7 @@
           aktiv={(p) => foerstePunkt === p.betegnelse}
           beskrivelse={(p) => p.beskrivelse}
           krever={(p) =>
-            etterRegel(p) ? SKJEMA.teKreverRegel(p) : SKJEMA.teKrever(krevdI(p), p.pns)}
+            etterRegel(p) ? SKJEMA.teKreverRegel(p) : SKJEMA.teTilbyr(krevdI(p), p.pns)}
           kravet={kravetIKortform}
           {leselinje}
           foersteFelt={(p) => `${uid}-form-${p.betegnelse}`}
@@ -939,7 +939,7 @@
         tittel={overskrift(p.betegnelse) ?? temanavn(svartemaene, p.betegnelse)}
       >
         <p class="dempet">
-          {etterRegel(p) ? SKJEMA.teKreverRegel(p) : SKJEMA.teKrever(krevdTotalt, p.pns)}
+          {etterRegel(p) ? SKJEMA.teKreverRegel(p) : SKJEMA.teTilbyr(krevdTotalt, p.pns)}
         </p>
         {@render postvalgene(p)}
       </Spoersmaal>

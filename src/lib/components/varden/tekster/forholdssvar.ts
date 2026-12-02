@@ -7,7 +7,7 @@ export const FORHOLDSSVAR = haerdet({
     `Totalentreprenøren oppgir at ${gjelder} ${dato} (${brev}).`,
   paaberopelsenSendt: (dato: string) => `Påberopelsen ble sendt ${dato}.`,
   avstand: (dager: number) =>
-    `${dager} kalenderdager fra datoen totalentreprenøren oppgir, til påberopelsen.`,
+    `${dager} kalenderdager fra datoen totalentreprenøren oppgir til påberopelsen ble sendt.`,
   varselSpoersmaal: 'Gjør du gjeldende at varselet kom for sent?',
   varselNei: 'Nei',
   varselJa: 'Ja, varselet kom for sent',
@@ -51,7 +51,7 @@ export const FORHOLDSSVAR = haerdet({
     'Svarene på vederlag og frist gjelder subsidiært. Totalentreprenøren kan godta svaret, og da avsluttes saken.',
   // HF-U35 punkt 10, HF-U37: aksepten gir enighet om at varselet kom for sent, og saken lukkes ikke.
   virkningSubsidiaertEnig:
-    'Svarene på vederlag og frist gjelder subsidiært. Godtar totalentreprenøren svaret, er dere enige om at varselet etter punkt 32.2 kom for sent. Enigheten om vederlag og frist får da ingen virkning, og saken avsluttes ikke.',
+    'Svarene på vederlag og frist gjelder subsidiært. Partene er enige om at varselet etter punkt 32.2 kom for sent hvis totalentreprenøren godtar svaret. Enigheten om vederlag og frist får da ingen virkning, og saken avsluttes ikke.',
   /** U-14 og OV-U101: et svar gitt utenfor løsningen legges til som korrespondanse. */
   leggTilSvar: 'Legg til et svar du har gitt før',
   /** U-13 i BF-49, OV-U6: byggherrens egen endringsordre lagt til som svar. */

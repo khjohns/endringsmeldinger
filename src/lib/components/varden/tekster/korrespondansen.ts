@@ -103,7 +103,7 @@ export const KORRESPONDANSEN = haerdet({
 
 /** Korrespondansen en retting gjelder, med beskrivelsen og datoen den ble lagt til (U-12 i BF-49). */
 const rettingen = (r: Rettingen) =>
-  `${r.beskrivelse ? `«${r.beskrivelse}»` : 'korrespondansen'}, lagt til ${dato(r.registrert)}`;
+  `${r.beskrivelse ? `«${r.beskrivelse}»` : 'korrespondansen'} (lagt til ${dato(r.registrert)})`;
 
 /**
  * Skjemaet for korrespondanse sendt utenfor løsningen og lagt til i saken (OV-U79, OV-U80, OV-U98,
@@ -140,8 +140,7 @@ export const LEGG_TIL = haerdet({
   // OV-U80: skjemaet åpnes i samme forløp og viser til korrespondansen.
   // U-5 i BF-49 og #2455: varslene i ett brev, også i flere spor.
   varslene: 'Hvilke varsler?',
-  varsleneHjelp:
-    'Velg ett eller flere. Datoen over blir datoen for varselet, og den settes én gang.',
+  varsleneHjelp: 'Velg ett eller flere. Varslene er gitt den dagen dokumentet ble sendt.',
   varsleneMangler: 'Velg minst ett varsel.',
   varselnavn: {
     '32.2': 'Varsel om irregulær endring',
@@ -151,8 +150,8 @@ export const LEGG_TIL = haerdet({
   varselvalg: (navn: string, h: Varselhjemmel) => `${navn} (punkt ${h})`,
   klarOverHjelp: 'Datoen dokumentet oppgir, hvis det oppgir en.',
   neste: {
-    krav: 'Når du går videre, åpnes kravskjemaet. Det viser til korrespondansen, og du fyller det ut slik kravet står i dokumentet, uten begrunnelsen.',
-    svar: 'Når du går videre, åpnes svarskjemaet. Det viser til korrespondansen, og du fyller det ut slik svaret står i dokumentet, uten begrunnelsen.',
+    krav: 'Kravskjemaet åpnes når du går videre. Det viser til korrespondansen, og du fyller det ut slik kravet står i dokumentet, uten begrunnelsen.',
+    svar: 'Svarskjemaet åpnes når du går videre. Det viser til korrespondansen, og du fyller det ut slik svaret står i dokumentet, uten begrunnelsen.',
   },
   /** VS-U74. */
   kravetErVarselet:
@@ -176,7 +175,7 @@ export const LEGG_TIL = haerdet({
   // OV-U80: løsningen lager ingen brevtekst, og der skjemaet og dokumentet spriker, er
   // dokumentet partens meddelelse.
   fraHjelp:
-    'Løsningen lager ingen brevtekst. Der skjemaet og dokumentet spriker, er det dokumentet som er sendt.',
+    'Det lages ingen brevtekst. Der skjemaet og dokumentet spriker, er det dokumentet som er sendt.',
   endre: 'Endre korrespondansen',
   utkast: 'Utkast · ikke lagt til',
   ikkeLagtTil: 'Ikke lagt til.',
@@ -186,7 +185,7 @@ export const LEGG_TIL = haerdet({
   leggTilSvaret: 'Legg til svaret',
   /** OV-U102. */
   kravUtenforRekken: (spor: Spor) =>
-    `Kravet er sendt før totalentreprenørens siste krav om ${SPORNAVN[spor].toLowerCase()}. Det blir ikke gjeldende, men datoen det ble sendt, gjelder som datoen kravet først ble sendt.`,
+    `Kravet er sendt før totalentreprenørens siste krav om ${SPORNAVN[spor].toLowerCase()}. Det blir ikke gjeldende krav, men kravet om ${SPORNAVN[spor].toLowerCase()} ble først sendt med det.`,
   /** OV-U103. */
   svarUtenforRekken:
     'Svaret er sendt før byggherrens gjeldende svar på kravet. Det blir ikke gjeldende og erstatter ikke det nyere svaret.',
@@ -211,7 +210,7 @@ export const LEGG_TIL = haerdet({
   tausOmVarselet: 'Svaret sier ikke noe om varselet',
   svaretOmVarseletMangler: 'Velg hva svaret sier om varselet.',
   forSentSomFoer: (b: Brevref, post?: string) =>
-    `Varselet${post ? ` for ${post}` : ''} kom for sent, som gjort gjeldende i et tidligere svar (${brevref(b)}).`,
+    `Byggherren har gjort gjeldende at varselet${post ? ` for ${post}` : ''} kom for sent (${brevref(b)}).`,
   /** U-15 i BF-49, OV-U120: et eldre krav er varselet for kravposten. */
   // Språkfila, «Varselet i kravet»: hvor varselet ble gitt, ikke at kravet er varselet.
   varseletErEldreKrav: (
@@ -222,7 +221,7 @@ export const LEGG_TIL = haerdet({
   ) => {
     const datoITeksten = sendt && b.nummer !== null && !retting ? `, sendt ${dato(sendt)}` : '';
     const rettet =
-      sendt && retting ? ` Datoen ble rettet til ${dato(sendt)} i ${brevref(retting)}.` : '';
+      sendt && retting ? ` Kravet ble sendt ${dato(sendt)} ifølge ${brevref(retting)}.` : '';
     return `Varselet${post ? ` for ${post}` : ''} ble gitt med kravet i ${brevref(b)}${datoITeksten}.${rettet}`;
   },
   /** U-15 i BF-49: ved det eldre kravet i tråden, i formen fra «Varselet i kravet» i språkfila. */
@@ -243,5 +242,5 @@ export const LEGG_TIL = haerdet({
   },
   /** OV-U104 og MM-U50 punkt 8. */
   sammeDag: (brev: readonly Brevref[]) =>
-    `Sendt samme dag som ${liste([...new Set(brev.map(brevref))])}. Rekkefølgen er ikke kjent her. Det er ikke avgjort hvilket brev som kom først, eller hvem som er bundet.`,
+    `Sendt samme dag som ${liste([...new Set(brev.map(brevref))])}. Rekkefølgen er ikke kjent. Det er ikke avgjort hvilket brev som kom først, eller hvem som er bundet.`,
 });

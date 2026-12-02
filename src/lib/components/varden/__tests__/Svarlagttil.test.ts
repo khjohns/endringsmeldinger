@@ -145,9 +145,7 @@ describe('svaret lagt til der byggherrens innsigelse mot varselet står (U-7, D-
     await radio(LEGG_TIL.tausOmVarselet);
     // U-7: panelet sier at varselet kom for sent, som gjort gjeldende i brev 4.
     expect(
-      screen.getByText(
-        'Varselet for P2 kom for sent, som gjort gjeldende i et tidligere svar (brev 4).'
-      )
+      screen.getByText('Byggherren har gjort gjeldende at varselet for P2 kom for sent (brev 4).')
     ).toBeInTheDocument();
     await leggTil();
     await vi.waitFor(() => expect(lagtTil()).toBe(true));
@@ -216,7 +214,7 @@ describe('varselet i et eldre krav (U-15, D-15, OV-U120)', () => {
     } as const;
     const retting = { ...krav, id: 'D4', nummer: 4 };
     expect(LEGG_TIL.varseletErEldreKrav(krav, '2026-09-27', retting, 'P1')).toBe(
-      'Varselet for P1 ble gitt med kravet i totalentreprenørens brev av 26. september 2026. Datoen ble rettet til 27. september 2026 i brev 4.'
+      'Varselet for P1 ble gitt med kravet i totalentreprenørens brev av 26. september 2026. Kravet ble sendt 27. september 2026 ifølge brev 4.'
     );
   });
 

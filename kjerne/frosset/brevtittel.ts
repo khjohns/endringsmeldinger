@@ -8,6 +8,7 @@ import {
   SPOR,
   VARSELSPOR,
   type Dokument,
+  type OppgittDatofelt,
   type Sakskode,
   type Spor,
   type Svar,
@@ -20,6 +21,7 @@ import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
 import { svaretGjelderFristvarselet } from '../spor/frist/format.ts';
 import { medHardeMellomrom, sakensKode } from './tekst.ts';
 import { paaberopelsenAv, paaberoptForhold } from '../spor/forhold/tekst.ts';
+import { DATOEN_GJELDER } from '../spor/forhold/format.ts';
 
 const utfylt = (tall: number, sifre: number) => String(tall).padStart(sifre, '0');
 
@@ -163,11 +165,13 @@ const varseletsHjemmel = (s: Pick<Svar, 'standpunkter'>): Vederlagsvarselhjemmel
 export const UTSAGNSTITTEL = {
   aksept: 'Aksept av svaret',
   trekk: 'Trekk av kravet',
-  // LV-U55: brevet med korrigeringen etter punkt 10 i samlevedtaket for retting av sendt brev (MM-U59).
-  korrigering: 'Korrigering av datoen',
   // U-5 og G-6 i BF-48 (VS-U86 punkt 14). Ordlyden er et designvalg.
   kunnskapsdato: 'Når utgiftene etter punkt 34.1.3 ble kjent',
 } as const;
+
+/** LV-U93: tittelen på brevet med korrigeringen etter punkt 10 i MM-U59. */
+export const korrigeringstittel = (felt: OppgittDatofelt): string =>
+  `Korrigering av datoen ${DATOEN_GJELDER[felt]}`;
 
 /** U-3 i BF-50: tittelen på brevet med rettingen av datoen for et varsel eller et krav. Ordlyden er design. */
 export const RETTINGSTITTEL = {
@@ -255,13 +259,9 @@ function tittelen(
   if (forhold) return paaberopelsenAv(forhold.navn);
   if (d.krav.length) return KRAVTITTEL[d.krav[0].spor];
   for (const x of d.utsagn) {
-    if (
-      x.art === 'aksept' ||
-      x.art === 'trekk' ||
-      x.art === 'kunnskapsdato' ||
-      x.art === 'korrigering'
-    )
+    if (x.art === 'aksept' || x.art === 'trekk' || x.art === 'kunnskapsdato')
       return UTSAGNSTITTEL[x.art];
+    if (x.art === 'korrigering') return korrigeringstittel(x.felt);
     if (x.art === 'retting') {
       if (!rettes)
         throw new Error('Tittelen på rettingen krever varselet eller kravet den gjelder.');
@@ -279,9 +279,15 @@ export function avvikITittelen(
   if (
     !d.krav.length &&
     !d.svar.length &&
-    !d.utsagn.some((x) => x.art in UTSAGNSTITTEL || x.art === 'retting' || x.art === 'innlegg')
+    !d.utsagn.some(
+      (x) =>
+        x.art in UTSAGNSTITTEL ||
+        x.art === 'korrigering' ||
+        x.art === 'retting' ||
+        x.art === 'innlegg'
+    )
   )
-    return 'brevet har en tittel, men løsningen gir ikke slike brev en (MM-U50)';
+    return 'brevet har en tittel, men har verken krav, svar eller et utsagn med tittel (MM-U50)';
   return opplysninger.paaberopt_forhold === paaberoptForhold(d)?.kode
     ? null
     : 'brevtittelen nevner ikke forholdet kravet påberoper (GR-U31)';

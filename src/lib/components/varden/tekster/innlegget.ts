@@ -50,24 +50,24 @@ export const INNLEGGET = haerdet({
       ? `Det endrer ikke svaret i ${brevref(svaret)} eller ${ETTER_SVARET[spor]}.`
       : 'Det endrer ingen krav eller svar i saken.'),
   /** TE kan fortsatt godta svaret eller sende et nytt krav (D-4, U-6). */
-  fortsattTE: 'Du kan fortsatt godta svaret eller sende en ny versjon av kravet.',
+  fortsattTE: 'Du kan fortsatt godta svaret eller oppdatere kravet.',
   /** Byggherrens innlegg endrer ikke standpunktene (D-10, U-10). */
   /** Setningen om et nytt svar står bare når kjernen tilbyr det (`revidere:<spor>`). */
   standpunkteneBH: (nyttSvar: boolean) =>
     'Et innlegg endrer ikke standpunktene i svaret, heller ikke når det sier at et varsel kom for sent.' +
-    (nyttSvar ? ' Vil du endre standpunktene, sender du et nytt svar.' : ''),
+    (nyttSvar ? ' Du sender et nytt svar hvis du vil endre standpunktene.' : ''),
   kvittering: (mottaker: Part, svaret: Brevref | null, etter: string | null) =>
     [
       `Innlegget er sendt til ${PARTEN[mottaker]}.`,
       ...(svaret ? [`Svaret i ${brevref(svaret)} står uendret.`] : []),
       ...(etter ? [etter] : []),
     ].join(' '),
-  kvitteringTE: 'Du kan fortsatt godta det eller sende en ny versjon av kravet.',
-  kvitteringBH: 'Vil du endre standpunktene, sender du et nytt svar.',
+  kvitteringTE: 'Du kan fortsatt godta det eller oppdatere kravet.',
+  kvitteringBH: 'Du sender et nytt svar hvis du vil endre standpunktene.',
   /** Innleggene i brevkontrollen for aksepten (D-8, U-7), og at aksepten ikke frafaller noe (D-1). */
   iAksepten: (svaret: Brevref) => `Innlegg som viser til ${brevref(svaret)}`,
   innleggsrad: (b: Brevet) =>
     `${brevrefStor(b)} · ${stor(PARTEN[b.avsender])} · ${dato(b.registrert)} · ${TRAADEN.hva(b)}`,
   leserBareStandpunktene: (antall: number) =>
-    `Løsningen leser bare standpunktene i svaret, ikke ${antall === 1 ? 'innlegget' : 'innleggene'}. Aksepten frafaller ikke andre krav eller innsigelser.`,
+    `Brevet godtar standpunktene i svaret og nevner ikke ${antall === 1 ? 'innlegget' : 'innleggene'}. Aksepten frafaller ikke andre krav eller innsigelser.`,
 });

@@ -180,7 +180,7 @@ describe('beløpet og kravpostene uten fast beløp i aksepten (OV-U73, svar 6 A 
 
   it('en kravpost BH mener skal gjøres opp som regningsarbeid, navngis med betegnelsen ved siden av beløpet for den andre', async () => {
     expect(await linjeneOmBeloepet([fastSum('P1'), regningsarbeid('P2')])).toEqual([
-      `Godtar du, er beløpet dere er enige om for vederlagsjusteringen ${kroner(100000)}, etter brev 3 slik det ble sendt.`,
+      `Partene er enige om en vederlagsjustering på ${kroner(100000)} hvis du godtar svaret i brev 3.`,
       'P2 har ikke et fast beløp prinsipalt og er ikke regnet med i beløpet.',
     ]);
   });
@@ -194,7 +194,7 @@ describe('beløpet og kravpostene uten fast beløp i aksepten (OV-U73, svar 6 A 
 
   it('kontrollsak: BH godkjenner begge kravpostene med fast sum, enigheten registreres uten aksept, og bare beløpet står', async () => {
     expect(await linjeneOmBeloepet([fastSum('P1'), fastSum('P2')], false)).toEqual([
-      `Godtar du, er beløpet dere er enige om for vederlagsjusteringen ${kroner(140000)}, etter brev 3 slik det ble sendt.`,
+      `Partene er enige om en vederlagsjustering på ${kroner(140000)} hvis du godtar svaret i brev 3.`,
     ]);
   });
 });

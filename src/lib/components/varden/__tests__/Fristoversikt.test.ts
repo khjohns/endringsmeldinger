@@ -276,7 +276,7 @@ describe('Siden for fristforlengelsen', () => {
     expect(rad.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'Lagt til 1. okt. 2026'
     );
-    expect(rad.textContent).toContain('Sendt 30. september 2026, ifølge byggherren.');
+    expect(rad.textContent).toContain('Sendt 30. september 2026 ifølge byggherren.');
   });
 
   it('kortet har «For alle fristene», vilkårene én gang under «Per frist» og én blokk per frist med gjeldende frist og ny frist (U-2–U-5, U-13)', async () => {
@@ -312,13 +312,13 @@ describe('Siden for fristforlengelsen', () => {
     ).toEqual([
       'Hvis innsigelsen om at varselet etter punkt 33.4 kom for sent ikke fører frem',
       // Det tredje laget: «heller ikke», som brevets «Videre subsidiært» (LV-U4 punkt 4).
-      'Hvis heller ikke innsigelsen om spesifiseringen fører frem',
+      'Hvis heller ikke innsigelsen om at kravet ble spesifisert for sent fører frem',
     ]);
     expect(per.queryByText(/godkjenner dagene byggherren måtte forstå/)).toBeNull();
     const overtakelse = within(per.getByRole('region', { name: /^Frist 2\s+Overtakelse$/ }));
     expect(
       overtakelse.getByText(
-        /Gjeldende frist er 26\. august 2027\. I kontrakten er fristen 16\. august/
+        /Fristen er 26\. august 2027 etter forlengelsene i andre saker\. I kontrakten er fristen 16\. august/
       ).textContent
     ).toMatch(/Sak\s+KOE-9\s+forlenget fristen med 10 dager\.$/);
     expect(overtakelse.getByRole('link', { name: 'KOE-9' }).getAttribute('href')).toBe('/p/annen');
@@ -330,7 +330,7 @@ describe('Siden for fristforlengelsen', () => {
       within(overtakelse.getByRole('list', { name: 'Overtakelse' }))
         .getAllByRole('listitem')
         .map((l) => l.textContent!.match(/^\s*(\D+?)\s*\d/)?.[1])
-    ).toEqual(['Krevd', 'Hvis varselet kom i tide', 'Hvis også spesifiseringen kom i tide']);
+    ).toEqual(['Krevd', 'Hvis varselet kom i tide', 'Hvis også kravet ble spesifisert i tide']);
     // Det første laget med standpunkt leder, og laget under er dempet (#2180 R1-1, U-2).
     expect(
       [...overtakelse.getByRole('list', { name: 'Overtakelse' }).querySelectorAll('.lagrad')].map(
@@ -344,9 +344,7 @@ describe('Siden for fristforlengelsen', () => {
       )
     ).toEqual(Array(3).fill(['0', '10', '20', '30']));
     const mekanisk = within(per.getByRole('region', { name: /^Frist 3\s+Mekanisk/ }));
-    expect(
-      mekanisk.getByText('Gjeldende frist er 1. juni 2027. Det er datoen i kontrakten.')
-    ).toBeTruthy();
+    expect(mekanisk.getByText('Fristen er 1. juni 2027 etter kontrakten.')).toBeTruthy();
     expect(
       mekanisk.getByText(
         'Byggherren avslår dagene for fristen. Fremdriften for mekanisk ferdigstillelse er ikke hindret av forholdet.'
@@ -394,7 +392,7 @@ describe('Handlingene på siden for fristforlengelsen (U-6, D-12)', () => {
     await demosaken('te-har-mottatt-svaret', 'TE');
     await fireEvent.click(screen.getByRole('button', { name: HANDLINGENE.revidertKrav }));
     expect(
-      await screen.findByText(/Når du sender brevet, kan du ikke godta det svaret her\./)
+      await screen.findByText(/Du kan ikke godta det svaret her etter at du har sendt brevet\./)
     ).toBeTruthy();
     expect(screen.queryByText(/bundet/)).toBeNull();
   });

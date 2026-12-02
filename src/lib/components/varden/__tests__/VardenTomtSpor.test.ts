@@ -93,7 +93,7 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
     expect(
       varselet.getByRole('heading', {
         level: 2,
-        name: /^Registrer et varsel sendt utenfor løsningen/,
+        name: /^Registrer et varsel sendt på annen måte/,
       })
     ).toBeTruthy();
     expect(

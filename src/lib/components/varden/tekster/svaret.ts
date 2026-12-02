@@ -34,8 +34,7 @@ export const SKJEMA = haerdet({
       ? b.omtale
       : `${brevref(b)} fra ${PARTEN[b.avsender]}, ${dato(b.sendt ?? b.registrert)}`),
   // U-13 og T-2 i BF-08.
-  forrigeSvar: (b: Brevref) =>
-    `Det forrige svaret er ${brevref(b)}, og det står som det ble sendt.`,
+  forrigeSvar: (b: Brevref) => `Det forrige svaret er ${brevref(b)}.`,
   // På smal skjerm åpnes brevet i skjemaet, ikke ved siden av.
   lesBrevet: 'Les brevet ved siden av',
   lesBrevetHer: 'Les brevet',
@@ -98,13 +97,13 @@ export const SKJEMA = haerdet({
   kravpostene: 'Kravpostene',
   ettSvarPerPost: 'Ett svar per kravpost. Åpne en kravpost for å svare på den.',
   godkjennAlleFormer: 'Godkjenn fast sum for alle kravpostene',
-  godkjennAlle: 'Godkjenn alle kravpostene som krevd',
+  godkjennAlle: 'Godkjenn alle beløpene',
   // Med en kravpost etter en beregningsregel (U-9 i BF-14).
   godkjennAlleFormerRegel: 'Godta oppgjørsformen totalentreprenøren krever for alle kravpostene',
   godkjennAlleFormerBlandet: 'Godkjenn fast sum og godta beregningsreglene for alle kravpostene',
-  godkjennAlleFaste: 'Godkjenn alle kravpostene med fast sum som krevd',
-  teKrever: (beloep: number, pns?: string) =>
-    `Totalentreprenøren krever fast sum, ${kroner(beloep)}${pns ? ` · PNS ${pns}` : ''}`,
+  godkjennAlleFaste: 'Godkjenn beløpene med fast sum',
+  teTilbyr: (beloep: number, pns?: string) =>
+    `Totalentreprenøren tilbyr fast sum, ${kroner(beloep)}${pns ? ` · PNS ${pns}` : ''}`,
   /** Kravposten etter en beregningsregel, med anslaget eller overslaget TE oppgir (KA-U66). */
   teKreverRegel: (p: Kravpost) => {
     const regel =
@@ -170,8 +169,7 @@ export const SKJEMA = haerdet({
   forkast: 'Forkast utkast',
   behold: 'Behold utkastet',
   /** Hinderet kjernen gir for kravet (`hindrerSvarPaaKravet`). */
-  ikkeStoettetHinder: (hinder: string) =>
-    `${hinder}. Svaret på det kan ikke skrives i denne prøven av Varden ennå.`,
+  ikkeStoettetHinder: (hinder: string) => `${hinder}. Svaret på det er ikke tilgjengelig ennå.`,
 });
 
 /** Varselet byggherren kan svare på alene, med navnet i skjemaene for svaret på det. */
@@ -212,8 +210,8 @@ export const VARSELSVARET = haerdet({
   arbeidet: (arbeid: string) => `Arbeidet varselet gjelder: ${arbeid}`,
   // Kortet med svarene fra forrige brev i høyre kolonne i svaret på varselet (VS-U65).
   svareneFoer: (b: Brevref) => `Svarene på kravet i ${brevref(b)}`,
-  svareneStaar: 'Svaret på varselet endrer ikke disse svarene.',
-  endreDem: 'Vil du endre dem, sender du et nytt svar på kravet.',
+  svareneStaar: 'Disse svarene står som før.',
+  endreDem: 'Du sender et nytt svar på kravet hvis du vil endre dem.',
   svaretI: (b: Brevref) => `Svaret i ${brevref(b)}`,
   nyttSvarPaaKravet: 'Nytt svar på kravet',
   // VS-U96 punkt 38 og 39: svaret bare på varslene i vederlagskravet, per kravpost.
@@ -334,14 +332,14 @@ export const FRISTSVAR = haerdet({
 // Arbeidsvalget 26.10 i #1303, GR-U7, GR-U23, GR-U26 og OV-U45.
 export const VIRKNING = haerdet({
   sammenfall: (kravet: 'fristforlengelse' | 'vederlagsjustering') =>
-    `Svaret samsvarer med totalentreprenørens krav om ${kravet}. Enigheten registreres uten at totalentreprenøren må godta svaret.`,
+    `Svaret samsvarer med totalentreprenørens krav om ${kravet}. Partene er enige uten at totalentreprenøren må godta svaret.`,
   forbehold:
-    'Byggherren har ikke svart på påberopelsen. Byggherren har heller ikke avklart forholdet ved å frafalle pålegget. Standpunktene i svaret gjelder hvis forholdet gir rett til kravet. Godtar totalentreprenøren et avslag på forholdet, får enigheten om kravet ingen virkning.',
+    'Byggherren har ikke svart på påberopelsen. Byggherren har heller ikke avklart forholdet ved å frafalle pålegget. Standpunktene i svaret gjelder hvis forholdet gir rett til kravet. Enigheten om kravet får ingen virkning hvis totalentreprenøren godtar et avslag på forholdet.',
 });
 
 export const HOVEDLINJER = haerdet({
   tittel: BREVSTEG.punktene,
-  tom: 'Velg et svar på spørsmålene, så står standpunktene her.',
+  tom: 'Velg et svar på spørsmålene, så vises standpunktene.',
   alternativer: 'Beløpene er alternativer, ikke tillegg.',
   krevd: (b: number) => `${kroner(b)} krevd`,
   seBrevet: 'Se brevet før sending',
@@ -363,8 +361,7 @@ export const BREVKONTROLL = haerdet({
   datoSettes: 'Settes ved sending',
   /** Virkningen av sendingen, adskilt fra innholdet (oppdragsgiver 06.11, PR 1650). */
   naarDuSender: 'Når du sender',
-  akseptOmfatter:
-    'Godtar totalentreprenøren svaret, omfatter aksepten hele svaret, også at varselet kom for sent.',
+  akseptOmfatter: 'Totalentreprenørens aksept omfatter hele svaret, også at varselet kom for sent.',
   kontrollert: 'Jeg har kontrollert brevet',
   hvorforIkke: 'Kryss av for at du har kontrollert brevet, så kan du sende.',
   sender: 'Sender …',
@@ -393,15 +390,14 @@ export const USIKKERT_UTFALL = haerdet({
 
 export const MOTTATT = haerdet({
   fra: (n: number, part: Part, d: string) => `Brev ${n} · ${part} · mottatt ${dato(d)} ${kl(d)}`,
-  sendt: (d: string) =>
-    `Sendt herfra ${dato(d)} ${kl(d)}. Dette er brevet slik det ble sendt, og det kan ikke endres.`,
+  sendt: (d: string) => `Sendt herfra ${dato(d)} ${kl(d)}.`,
   sendtMerke: (d: string) => `Sendt ${dato(d)} ${kl(d)}`,
   saken: 'saken',
   /** Brevet er sidens, ikke «ditt» (`docs/sprak.md`, «Brevet er sidens»). */
   sendtTil: (mottaker: Part) => `Brevet er sendt til ${PARTEN[mottaker]}.`,
   forkastet: 'Utkastet er forkastet.',
   sakenEndret:
-    'Brevet ble ikke sendt, fordi saken er endret siden du åpnet brevkontrollen. Se over saken og brevet på nytt før du sender.',
+    'Brevet ble ikke sendt, fordi saken er endret siden du åpnet kontrollen av brevet. Se over saken og brevet på nytt før du sender.',
 });
 
 /** Ordene i det felles svarskjemaet (`Svarskjema.svelte`). */

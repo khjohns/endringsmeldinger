@@ -93,9 +93,7 @@ describe('innlegget fra totalentreprenøren (BF-03 steg 1–5)', () => {
         'Innlegget sendes til byggherren og står i saken. Det endrer ikke svaret i brev 4 eller beløpet etter svaret.'
       )
     ).toBeVisible();
-    expect(
-      screen.getByText('Du kan fortsatt godta svaret eller sende en ny versjon av kravet.')
-    ).toBeVisible();
+    expect(screen.getByText('Du kan fortsatt godta svaret eller oppdatere kravet.')).toBeVisible();
 
     // U-5: tilbake til utkastet uten å miste det som er skrevet (G-3).
     await fireEvent.click(screen.getByRole('link', { name: /Tilbake til utkastet/ }));
@@ -107,7 +105,7 @@ describe('innlegget fra totalentreprenøren (BF-03 steg 1–5)', () => {
     await sendBrevet('Send til byggherren');
     expect(
       await screen.findByText(
-        'Innlegget er sendt til byggherren. Svaret i brev 4 står uendret. Du kan fortsatt godta det eller sende en ny versjon av kravet.'
+        'Innlegget er sendt til byggherren. Svaret i brev 4 står uendret. Du kan fortsatt godta det eller oppdatere kravet.'
       )
     ).toBeVisible();
     // D-4: svaret står som gjeldende svar.
@@ -141,7 +139,7 @@ describe('innlegget fra totalentreprenøren (BF-03 steg 1–5)', () => {
     expect(within(liste).getByText(/^Brev 5 · Totalentreprenøren · .* · Varselet kom i tide$/));
     expect(
       screen.getByText(
-        'Løsningen leser bare standpunktene i svaret, ikke innlegget. Aksepten frafaller ikke andre krav eller innsigelser.'
+        'Brevet godtar standpunktene i svaret og nevner ikke innlegget. Aksepten frafaller ikke andre krav eller innsigelser.'
       )
     ).toBeVisible();
   });
@@ -230,14 +228,14 @@ describe('innlegget fra byggherren (BF-03 steg 6–7)', () => {
     );
     expect(
       screen.getByText(
-        'Et innlegg endrer ikke standpunktene i svaret, heller ikke når det sier at et varsel kom for sent. Vil du endre standpunktene, sender du et nytt svar.'
+        'Et innlegg endrer ikke standpunktene i svaret, heller ikke når det sier at et varsel kom for sent. Du sender et nytt svar hvis du vil endre standpunktene.'
       )
     ).toBeVisible();
     const svaret = kjernesak.utledning!.spor.vederlag.gjeldendeSvar!;
     await sendBrevet('Send til totalentreprenøren');
     expect(
       await screen.findByText(
-        'Innlegget er sendt til totalentreprenøren. Svaret i brev 4 står uendret. Vil du endre standpunktene, sender du et nytt svar.'
+        'Innlegget er sendt til totalentreprenøren. Svaret i brev 4 står uendret. Du sender et nytt svar hvis du vil endre standpunktene.'
       )
     ).toBeVisible();
     expect(kjernesak.utledning!.spor.vederlag.gjeldendeSvar).toEqual(svaret);

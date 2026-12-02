@@ -86,7 +86,7 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     // Svaret kan ikke godtas her når den nye påberopelsen er sendt (MM-U34 punkt 2).
     expect(
       skjema.getByText(
-        /^Oppdaterer påberopelsen i brev 1\. Gjeldende svar på påberopelsen er brev 2\. Når du sender brevet, kan du ikke godta det svaret her\.$/
+        /^Oppdaterer påberopelsen i brev 1\. Gjeldende svar på påberopelsen er brev 2\. Du kan ikke godta det svaret her etter at du har sendt brevet\.$/
       )
     ).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/Oppdaterer kravet|tilbud/);

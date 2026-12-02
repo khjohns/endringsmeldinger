@@ -294,7 +294,7 @@ describe('demoruta for brukerforløpet BF-46', () => {
   it('«Når du sender» sier at aksepten sendes etter akseptfristen, og at løsningen ikke avgjør bindingen', async () => {
     const linjer = await naarDuSender('BF-46', 'te-etter-akseptfristen');
     expect(linjer.at(-1)).toBe(
-      'Akseptfristen i byggherrens svar var 15. oktober 2026. Brevet sier at aksepten er sendt etter fristen. Løsningen avgjør ikke om byggherren fortsatt er bundet av svaret.'
+      'Akseptfristen i byggherrens svar var 15. oktober 2026. Brevet sier at aksepten er sendt etter fristen.'
     );
     expect(
       screen.getByText(/Aksepten er sendt etter akseptfristen 15\. oktober 2026/)
@@ -326,10 +326,8 @@ describe('demoruta for brukerforløpet BF-46', () => {
     await screen.findByRole('heading', { name: BF46.tittel });
     await somPart('BH');
     await fireEvent.click(await screen.findByRole('button', { name: 'Send nytt svar' }));
-    expect(
-      await screen.findByText(/^Det forrige svaret er brev 4, og det står som det ble sendt/)
-    ).toBeInTheDocument();
-    expect(screen.queryByText(/ikke bygget/)).toBeNull();
+    expect(await screen.findByText(/^Det forrige svaret er brev 4/)).toBeInTheDocument();
+    expect(screen.queryByText(/ikke tilgjengelig ennå/)).toBeNull();
     // Svaret i brev 4: varselet og spesifiseringen kom for sent, og fremdriften er hindret. Dagene
     // prøves i `fristsvaret.test.ts`. Innsigelsen mot varselet står og gjentas (VS-U96 punkt 34).
     expect(

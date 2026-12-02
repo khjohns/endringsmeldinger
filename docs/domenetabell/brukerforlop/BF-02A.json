@@ -57,6 +57,11 @@
       "dato": "2026-11-16",
       "forhold": "designdelen i MM-U55, oppdragsgiver 16.11 i #2093",
       "hva": "Forståelsen sier at partene ved svaret ser TEs siste opplysning da svaret ble sendt, når TE har korrigert datoen senere. Linja sier tidspunktet, ikke hva svaret mente."
+    },
+    {
+      "dato": "2026-12-01",
+      "forhold": "LV-U93",
+      "hva": "Tittelen på korrigeringen navngir datoen: «Korrigering av datoen pålegget ble mottatt i sak KOE-17»."
     }
   ],
   "bestilling": "BF-02A.md",
@@ -155,6 +160,13 @@
             "MM-U51",
             "GR-U27",
             "MM-U47"
+          ]
+        },
+        {
+          "tekst": "TE ser at brevet heter «Korrigering av datoen pålegget ble mottatt i sak KOE-17».",
+          "kilde": [
+            "LV-U93",
+            "LV-U27"
           ]
         }
       ]
@@ -265,7 +277,7 @@
             "tekst": "Pålegget ble gitt muntlig 15. september og bekreftet i referatet 20. september."
           },
           {
-            "staar": "Korrigering av datoen i sak KOE-17"
+            "staar": "Korrigering av datoen pålegget ble mottatt i sak KOE-17"
           },
           {
             "staar": "Totalentreprenøren oppgir nå at pålegget ble mottatt 20. september 2026. I brev K201-KOE-017-01 av 1. oktober 2026 oppga totalentreprenøren 15. september 2026."
@@ -390,7 +402,7 @@
             "staar": "TE har oppgitt en ny dato for når pålegget ble mottatt"
           },
           {
-            "staar": "Korrigering av datoen i sak KOE-17"
+            "staar": "Korrigering av datoen pålegget ble mottatt i sak KOE-17"
           },
           {
             "staar": "Viser til grunnlagskravet, brev K201-KOE-017-01 av 1. oktober 2026"

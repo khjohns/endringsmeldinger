@@ -3443,7 +3443,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtittel.ts`,
     endringer: [
       [
-        "!d.utsagn.some((x) => x.art in UTSAGNSTITTEL || x.art === 'retting' || x.art === 'innlegg')",
+        "!d.utsagn.some(\n      (x) =>\n        x.art in UTSAGNSTITTEL ||\n        x.art === 'korrigering' ||\n        x.art === 'retting' ||\n        x.art === 'innlegg'\n    )",
         'false',
       ],
     ],
@@ -3942,15 +3942,10 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F465',
-    feilklasse: 'brevet med korrigeringen av datoen får ingen tittel (LV-U55)',
+    feilklasse: 'brevet med korrigeringen av datoen får ingen tittel (LV-U93)',
     fil: `${K}/frosset/brevtittel.ts`,
-    endringer: [
-      [
-        "x.art === 'kunnskapsdato' ||\n      x.art === 'korrigering'\n",
-        "x.art === 'kunnskapsdato'\n",
-      ],
-    ],
-    mal: ['brevet har tittelen «Korrigering av datoen i sak <kode>»'],
+    endringer: [["if (x.art === 'korrigering') return korrigeringstittel(x.felt);", '']],
+    mal: ['brevet har tittelen «Korrigering av datoen pålegget ble mottatt i sak <kode>»'],
   },
   {
     id: 'F466',
@@ -6078,7 +6073,10 @@ const MUTASJONER: Mutasjon[] = [
       'omtalen av registrert korrespondanse bruker dagen den ble registrert (LV-U45, #2140)',
     fil: `${K}/frosset/brevdeler.ts`,
     endringer: [
-      ['registrert ? datoen.dato : d.registrert', 'registrert ? d.registrert : d.registrert'],
+      [
+        'registrert ? (rettetSendt ?? datoen.dato) : d.registrert',
+        'registrert ? d.registrert : d.registrert',
+      ],
     ],
     mal: ['dokumentet står som et eget registrert varsel før kravet'],
   },
@@ -8442,7 +8440,9 @@ const MUTASJONER: Mutasjon[] = [
       'et krav fra løsningen sier ikke datoen som gjelder for et rettet varsel og viser ikke til rettingen (LV-U83, endret av MM-U63)',
     fil: `${K}/frosset/brevdeler.ts`,
     endringer: [['const rettet = saken.rettetDato[varsel];', 'const rettet = undefined;']],
-    mal: ['kravet oppgir datoen som gjelder og viser til rettingen'],
+    mal: [
+      'kravet oppgir datoen som gjelder og viser til rettingen, og omtaler korrespondansen med den rettede datoen (LV-U92)',
+    ],
   },
   {
     id: 'F1309k',
@@ -9134,6 +9134,43 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['resultat 1: et eldre krav er oppdatert'],
+  },
+  {
+    id: 'F2572a',
+    feilklasse: 'et senere brev omtaler korrespondansen med datoen før rettingen (LV-U92)',
+    fil: `${K}/frosset/brevdeler.ts`,
+    endringer: [
+      [
+        'const sendt = registrert ? (rettetSendt ?? datoen.dato) : d.registrert;',
+        'const sendt = registrert ? datoen.dato : d.registrert;',
+      ],
+    ],
+    mal: ['omtaler korrespondansen med den rettede datoen (LV-U92)'],
+  },
+  {
+    id: 'F2572b',
+    feilklasse:
+      'rettingsbrevet omtaler korrespondansen uten datoen den ble lagt til (U-3 i BF-50, LV-U92)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [['if (j.erRegistrert(dokument))', 'if (false)']],
+    mal: [
+      'variant A: brevet nevner datoen som var oppgitt, varselet med henvisningen og den nye datoen',
+    ],
+  },
+  {
+    id: 'F2572c',
+    feilklasse:
+      'korrespondansen omtales med datoen ett av varslene i den er rettet til, også for de andre (LV-U92)',
+    fil: `${K}/frosset/brevdeler.ts`,
+    endringer: [['if (datoer.size === 1 && dato !== undefined)', 'if (dato !== undefined)']],
+    mal: ['er bare ett av varslene i korrespondansen rettet'],
+  },
+  {
+    id: 'F2572d',
+    feilklasse: 'brevet med rettingen kaller en påberopelse lagt til et krav (docs/sprak.md)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [["paaberopelse ? 'Påberopelsen' : e.art", 'e.art']],
+    mal: ['brevet med rettingen av en påberopelse lagt til kaller den påberopelsen'],
   },
 ];
 

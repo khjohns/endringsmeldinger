@@ -84,7 +84,9 @@ async function teKorrigerer(dato: string, forklaring?: string): Promise<string[]
       target: { value: forklaring },
     });
   await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
-  const brev = await screen.findByRole('article', { name: 'Korrigering av datoen i sak KOE-17' });
+  const brev = await screen.findByRole('article', {
+    name: 'Korrigering av datoen pålegget ble mottatt i sak KOE-17',
+  });
   return [...within(brev).getByTestId('laast-tekst').querySelectorAll('p')].map(
     (p) => p.textContent ?? ''
   );
@@ -115,11 +117,13 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     expect(vist[0]).toBe(
       'Totalentreprenøren oppgir nå at pålegget ble mottatt 20. september 2026. I brev K201-KOE-017-01 av 1. oktober 2026 oppga totalentreprenøren 15. september 2026.'
     );
-    const brevet = screen.getByRole('article', { name: 'Korrigering av datoen i sak KOE-17' });
+    const brevet = screen.getByRole('article', {
+      name: 'Korrigering av datoen pålegget ble mottatt i sak KOE-17',
+    });
     expect(within(brevet).getByText(FORKLARING)).toBeTruthy();
     const kontrollen = screen.getByRole('region', { name: 'Sending' });
     expect(within(kontrollen).getByText('Viser til')).toBeTruthy();
-    expect(kontrollen.textContent).toMatch(/Svaret i brev 2 endres ikke\./);
+    expect(kontrollen.textContent).toMatch(/Svaret i brev 2 står som før\./);
 
     await sendKorrigeringen();
     const foer = versjonVed('BF-02A', punkt.id);
@@ -144,7 +148,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     const foerste = await innlegget(1);
     expect(foerste.queryByRole('button', { name: /Korriger datoen/ })).toBeNull();
     expect(
-      foerste.getByText(/15\. september 2026, ifølge totalentreprenøren\. Korrigert i brev 3\./)
+      foerste.getByText(/15\. september 2026 ifølge totalentreprenøren\. Korrigert i brev 3\./)
     ).toBeTruthy();
     const korrigeringen = await innlegget(3);
     expect(korrigeringen.getByRole('button', { name: /Korriger datoen/ })).toBeTruthy();
@@ -152,7 +156,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     // (designdelen i MM-U59; oppdragsgiver 16.11 i #2093: «A: linje etter korrigering»).
     const svaret = (await innlegget(2)).getByRole('heading').closest('li')!.textContent!;
     expect(svaret.replace(/\s+/g, ' ')).toContain(
-      'Da svaret ble sendt, var totalentreprenørens siste opplysning at pålegget ble mottatt 15. september 2026, oppgitt i brev 1.'
+      'Svaret ble sendt etter at totalentreprenøren hadde oppgitt at pålegget ble mottatt 15. september 2026 (brev 1).'
     );
     expect(svaret).not.toMatch(/gjaldt|20\. september 2026/);
   });
@@ -172,12 +176,12 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     const korrigeringen = await innlegget(3);
     expect(
       korrigeringen.getByText(
-        /20\. september 2026, ifølge totalentreprenøren\. Korrigerer 15\. september 2026, oppgitt i brev 1\./
+        /20\. september 2026 ifølge totalentreprenøren\. Korrigerer datoen 15\. september 2026 i brev 1\./
       )
     ).toBeTruthy();
     expect(
       korrigeringen.getByText(
-        'Svaret i brev 2 endres ikke. Byggherren kan ta stilling til den nye datoen i et senere svar.'
+        'Svaret i brev 2 står som før. Byggherren kan ta stilling til den nye datoen i et senere svar.'
       )
     ).toBeTruthy();
     expect(korrigeringen.queryByText(/venter/)).toBeNull();
@@ -192,7 +196,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     // G-7: begge opplysningene står i tråden, ved brevet de ble oppgitt i (U-8 i BF-44: oversikten
     // har ikke en egen tidslinje).
     expect(
-      (await innlegget(1)).getByText(/15\. september 2026, ifølge totalentreprenøren\./)
+      (await innlegget(1)).getByText(/15\. september 2026 ifølge totalentreprenøren\./)
     ).toBeTruthy();
     expect(screen.queryByRole('region', { name: /Tidslinje/ })).toBeNull();
   });
@@ -345,7 +349,7 @@ describe('meldingen under korrigeringen er den som gjaldt da den ble sendt (#252
     const korrigeringen = await innlegget(3);
     expect(
       korrigeringen.getByText(
-        'Svaret i brev 2 endres ikke. Byggherren kan ta stilling til den nye datoen i et senere svar.'
+        'Svaret i brev 2 står som før. Byggherren kan ta stilling til den nye datoen i et senere svar.'
       )
     ).toBeTruthy();
     expect(korrigeringen.queryByText(/^Saken står lukket/)).toBeNull();
@@ -364,7 +368,7 @@ describe('meldingen under korrigeringen er den som gjaldt da den ble sendt (#252
     expect(korrigeringen.queryByText(/^Saken står lukket/)).toBeNull();
     expect(
       korrigeringen.getByText(
-        'Svaret i brev 2 endres ikke. Byggherren kan ta stilling til den nye datoen i et senere svar.'
+        'Svaret i brev 2 står som før. Byggherren kan ta stilling til den nye datoen i et senere svar.'
       )
     ).toBeTruthy();
     // Kontrollsak: korrigeringen etter trekket står i den lukkede saken (GR-U27).

@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
   import { avsluttetAvTe, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { UTSAGNSTITTEL } from '#kjerne/frosset/brevtittel.ts';
+  import { korrigeringstittel } from '#kjerne/frosset/brevtittel.ts';
   import { utkastetsHode } from './utkastetsHode';
   import type { Utledning } from '#kjerne/utledning/utled.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
@@ -51,7 +51,9 @@
   const idag = dagensDato();
 
   const kommando = $derived(korrigeringen(valg, opplysningen));
-  const hode = $derived(utkastetsHode(u, kjernesak.sak?.merking, UTSAGNSTITTEL.korrigering));
+  const hode = $derived(
+    utkastetsHode(u, kjernesak.sak?.merking, korrigeringstittel(opplysningen.hva))
+  );
 
   // Det som hindrer, med skjemaets ord, før brevkontrollen (U-3, MM-U32). Kjernen avviser det
   // samme med `DATOEN_ER_UENDRET` og datosperren.

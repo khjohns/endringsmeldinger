@@ -206,14 +206,14 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
         gjelder: s.krav('vederlag'),
         punkt: 'P1',
         overskrift: '1. Vederlagsjustering',
-        laast: `1. Vederlagsjustering\n\nP1 Ny fundamentering. Totalentreprenøren krever ${KR('125 000')}`,
+        laast: `1. Vederlagsjustering\n\nP1 Ny fundamentering. Totalentreprenøren tilbyr ${KR('125 000')}`,
         oppbygning: {
           art: 'avsnitt',
           deler: [
             {
               art: 'kravpost',
               betegnelse: 'P1',
-              fortsettelse: ` Ny fundamentering. Totalentreprenøren krever ${KR('125 000')}`,
+              fortsettelse: ` Ny fundamentering. Totalentreprenøren tilbyr ${KR('125 000')}`,
             },
           ],
         },

@@ -229,7 +229,7 @@ describe('brevhodet og en avvist sending (A2b i #1497)', () => {
       expect(screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull()
     );
     expect(kjernesak.versjon).not.toBe(foer);
-    expect(screen.getByText(/saken er endret siden du åpnet brevkontrollen/)).toBeTruthy();
+    expect(screen.getByText(/saken er endret siden du åpnet kontrollen av brevet/)).toBeTruthy();
     expect(send).toHaveBeenCalledTimes(1);
   });
 });
