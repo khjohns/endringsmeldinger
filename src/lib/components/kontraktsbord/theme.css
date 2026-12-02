@@ -213,6 +213,9 @@
   --rule-color: #30313a;
   --rule-subtle-color: #272830;
   --rule-strong-color: #40414b;
+  --rule: 1px solid var(--rule-color);
+  --rule-subtle: 1px solid var(--rule-subtle-color);
+  --rule-strong: 1px solid var(--rule-strong-color);
 
   --danger: #f2a39b;
   --danger-bg: #2c1a19;
@@ -229,6 +232,7 @@
 
   --control-bg: #14151b;
   --control-border-color: #74747f;
+  --control-border: 1px solid var(--control-border-color);
   --control-focus: #8fb0ff;
   --control-focus-ring: 0 0 0 3px rgba(143, 176, 255, 0.3);
 
