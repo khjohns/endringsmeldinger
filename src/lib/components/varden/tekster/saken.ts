@@ -1,3 +1,5 @@
+import type { Brevref } from '../lesing';
+import { brevref } from './felles';
 import { LEGG_TIL } from './korrespondansen';
 import { dato, kl, haerdet } from './format';
 import { TRAADEN } from './traaden';
@@ -41,6 +43,14 @@ export const SAKEN = haerdet({
   /** Panelet til venstre som saksomslaget (panel B i `vederlagsoversikt.html`, #1899). */
   sporene: 'Forholdet og kravene i saken',
   partene: 'Partene',
+  /** Brevene som utgjør enigheten i sporet, i rekkefølgen i saken: «brev 5 og 6». */
+  brevene: (b: Brevref[]) => {
+    const ledd = b.every((x) => x.nummer !== null)
+      ? b.map((x) => String(x.nummer))
+      : b.map(brevref);
+    const liste = ledd.length > 1 ? `${ledd.slice(0, -1).join(', ')} og ${ledd.at(-1)}` : ledd[0];
+    return b.every((x) => x.nummer !== null) ? `brev ${liste}` : liste;
+  },
   saksoversikt: (kode: string) => `Saksoversikt ${kode}`,
   /** OV-U86. */
   dokumentasjonIkkeSendt: 'Saken har dokumentasjon som er registrert, men ikke sendt herfra.',

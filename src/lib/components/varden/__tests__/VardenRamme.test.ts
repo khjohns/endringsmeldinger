@@ -42,6 +42,31 @@ describe('Varden med brukerforløpet BF-01', () => {
       expect(b.textContent).not.toMatch(/venter på|neste steg|skal svare|må svare/i);
   });
 
+  it('ved «Enige» står de to brevene enigheten bygger på: påberopelsen og svaret ved sammenfall, svaret og aksepten ved aksept (KA-U1, system.md «Skallet»)', async () => {
+    aapne('te-har-godtatt-svaret');
+    const panelet = within(
+      await screen.findByRole('navigation', { name: 'Forholdet og kravene i saken' })
+    );
+    const vederlag = within(panelet.getByRole('list', { name: 'Krav' })).getAllByRole('button')[0];
+    expect(vederlag.querySelector('.betegnelse')?.textContent).toBe('Enige');
+    // BF-01: byggherren godtar påberopelsen i brev 2 og svarer på vederlagskravet i brev 4, og
+    // totalentreprenøren godtar svaret i brev 5.
+    expect(vederlag.querySelector('.brevet')?.textContent).toBe('brev 4 og 5');
+    const forholdet = within(panelet.getByRole('list', { name: 'Kontraktsforhold' })).getAllByRole(
+      'button'
+    )[0];
+    expect(forholdet.querySelector('.betegnelse')?.textContent).toBe('Enige');
+    expect(forholdet.querySelector('.brevet')?.textContent).toBe('brev 1 og 2');
+  });
+
+  it('nederst i omslaget står kontraktens forkortelse fra brevmerkingen foran kontraktsformen (LV-U44)', async () => {
+    aapne('bh-har-mottatt-vederlagskravet');
+    await screen.findByRole('navigation', { name: 'Forholdet og kravene i saken' });
+    expect(document.querySelector('.bunn .kontraktsform')?.textContent).toBe(
+      'K201·, Totalentreprise NS 8407'
+    );
+  });
+
   it('panelet til venstre felles inn mens brevet leses ved siden av skjemaet, og kommer tilbake når brevet lukkes (oppdragsgiver 30.10, #1391)', async () => {
     aapne('bh-har-mottatt-vederlagskravet');
     await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));

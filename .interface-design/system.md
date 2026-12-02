@@ -56,12 +56,15 @@ Oslo-logoen er fast.
   topplinja, også der panelet er felt inn. Lilla står ellers bare ved aktivt spor
   (oppdragsgiver 02.12: «Lyst panel er fint!», #2575, i stedet for det mørke panelet). Panelet er
   et saksomslag: sakens kode, tittelen og partene øverst,
-  sporene i midten og avsenderen nederst, med organisasjonen, prosjektet og kontraktsformen
+  sporene i midten og avsenderen nederst, med organisasjonen, prosjektet, kontraktens forkortelse
+  fra brevmerkingen og kontraktsformen («K201 · Totalentreprise NS 8407»)
   (panel B i `vederlagsoversikt.html`, oppdragsgiver 13.11: «Ja, panel B», [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-6861711203)). Et navn som
   mangler, står ikke der (#1398). All tekst i panelet står på samme akse, 20 px fra kanten, og
   streken ved valgt spor flytter den ikke. Panelet har bare blekknivåene, ingen tilstandsfarger:
   et avklart spor står i `--ink-2` og et tomt i `--ink-3`. Under navnet på sporet står
-  betegnelsen etter MM-U30 og brevet den gjelder, uten parten («Svar ikke registrert · brev 3»),
+  betegnelsen etter MM-U30 og brevet den gjelder, uten parten («Svar ikke registrert · brev 3»).
+  Ved «Enige» står de to brevene enigheten i kjernen bygger på: kravet og svaret ved sammenfall,
+  svaret og aksepten ved aksept («Enige · brev 4 og 5»),
   og under det akseptfristen, et innlegg etter siste brev, de uleste og merket «Utkast». Ved
   partene står en ring som nøkkel mot ringene i brevtråden: åpen for totalentreprenøren og fylt
   for byggherren. Forkortelsene står bare i ringene. Topplinja står over arbeidsflaten, med rollen

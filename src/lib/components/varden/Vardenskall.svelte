@@ -26,6 +26,7 @@
     bred = false,
     toArk = false,
     sakstittel = null,
+    kontraktsforkortelse = null,
     panelnavn,
     panel,
     topplinje,
@@ -50,6 +51,8 @@
     toArk?: boolean;
     /** Sakens tittel, som står i stien der panelet er felt inn. */
     sakstittel?: string | null;
+    /** Kontraktens forkortelse i brevmerkingen, som «K201» (LV-U44). */
+    kontraktsforkortelse?: string | null;
     /** Navnet på panelet for skjermleseren, som «Saksoversikt KOE-17». */
     panelnavn?: string;
     panel?: Snippet;
@@ -106,8 +109,13 @@
             {#if !visKontrakten && fotlinjer.prosjekt}<span class="prosjekt"
                 >{fotlinjer.prosjekt}</span
               >{/if}
-            {#if !visKontrakten && fotlinjer.kontraktsform}<span class="kontraktsform"
-                >{fotlinjer.kontraktsform}</span
+            {#if !visKontrakten && (kontraktsforkortelse || fotlinjer.kontraktsform)}<span
+                class="kontraktsform"
+                >{#if kontraktsforkortelse}{kontraktsforkortelse}{/if}{#if kontraktsforkortelse && fotlinjer.kontraktsform}<span
+                    class="prikk"
+                    aria-hidden="true">·</span
+                  ><span class="visually-hidden">{', '}</span
+                  >{/if}{#if fotlinjer.kontraktsform}{fotlinjer.kontraktsform}{/if}</span
               >{/if}
           </p>
         </div>
@@ -239,6 +247,9 @@
   }
   .kontraktsform {
     color: var(--ink-4);
+  }
+  .prikk {
+    margin-inline: var(--spacing-1);
   }
   /* Etiketten, metadataene og valgene i panelet er felles for saken og sakslisten. */
   .panel :global(.meta) {

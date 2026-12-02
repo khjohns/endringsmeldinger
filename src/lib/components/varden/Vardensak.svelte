@@ -111,6 +111,7 @@
     betegnelsene,
     brevForLinja,
     brevMedUtsagn,
+    brevMedElement,
     datorettingene,
     brevene,
     ulesteBrev,
@@ -498,6 +499,30 @@
   const uleste = $derived(ulesteBrev(brev, kjernesak.part, kjernesak.lesteBrev));
   const sporlinjer = $derived.by(() => {
     const betegnelser = betegnelsene(kjernesak.saksbilde);
+    // Ved «Enige» står de to brevene enigheten i kjernen bygger på: kravet og svaret ved
+    // sammenfall, svaret og aksepten ved aksept (KA-U1, `Enighet` i kjernen).
+    const enigeI = (s: Spor): Brevet[] => {
+      const e = u?.spor[s].enighet;
+      if (!u || !e) return [];
+      const svaret = brevMedElement(u, e.grunnlag.svar);
+      const foer =
+        e.grunnlag.kilde === 'sammenfall'
+          ? u.spor[s].gjeldendeKrav && brevMedElement(u, u.spor[s].gjeldendeKrav.id)
+          : svaret;
+      const holder = u.journal.find((h) => h.id === e.holder);
+      const etter =
+        e.grunnlag.kilde === 'sammenfall'
+          ? svaret
+          : holder?.art === 'dokument'
+            ? (brev.find((x) => x.id === holder.dokument.id) ?? null)
+            : null;
+      return foer && etter && foer.id !== etter.id ? [foer, etter] : [];
+    };
+    const enige = {
+      forhold: enigeI('forhold'),
+      vederlag: enigeI('vederlag'),
+      frist: enigeI('frist'),
+    };
     const linje = (s: Spor) => {
       const b = u
         ? brevForLinja(
@@ -515,7 +540,12 @@
       return {
         kode,
         betegnelse: kode ? BETEGNELSE[kode] : null,
-        brev: kode !== 'ingen_varsel_eller_krav' && b ? brevref(b) : null,
+        brev:
+          kode === 'enige' && enige[s].length
+            ? SAKEN.brevene(enige[s])
+            : kode !== 'ingen_varsel_eller_krav' && b
+              ? brevref(b)
+              : null,
         tillegg: [
           frist
             ? SAKEN.akseptfrist(frist)
@@ -1594,6 +1624,7 @@
   visKontrakten={!!nySak}
   innfelt={vedSiden}
   bred
+  kontraktsforkortelse={kjernesak.sak?.merking?.kontraktsforkortelse ?? null}
   panelnavn={sakskode ? SAKEN.saksoversikt(sakskode) : undefined}
   sakstittel={nySak ? null : (kjernesak.saksbilde?.tittel ?? null)}
 >
@@ -1671,7 +1702,7 @@
                         >{#if l.betegnelse}<span class="betegnelse">{l.betegnelse}</span
                           >{/if}{#if l.betegnelse && l.brev}<span class="prikk" aria-hidden="true"
                             >·</span
-                          ><span class="visually-hidden">, </span>{/if}{#if l.brev}<span
+                          ><span class="visually-hidden">{', '}</span>{/if}{#if l.brev}<span
                             class="brevet">{l.brev}</span
                           >{/if}</span
                       >{/if}
