@@ -219,12 +219,12 @@ export class Journalen {
     return e;
   }
 
-  /** Et tidligere brev slik `omtalen` gir det. Kaster når brevet ikke kan omtales. */
-  /** Den rettede datoen `brevet` omtaler dokumentet med, om noen (LV-U92). */
+  /** Den rettede datoen `brevet` omtaler dokumentet med, om noen (MM-U50, LV-U92). */
   rettetSendtFor(dokument: string): string | undefined {
     return this.rettetSendt.get(dokument);
   }
 
+  /** Et tidligere brev slik `omtalen` gir det. Kaster når brevet ikke kan omtales. */
   brevet(id: string): string {
     const b = this.brev.get(id);
     if (!b || b.versjon === 0) throw new KanIkkeUttrykkes(`${id} er ikke et tidligere brev`);
