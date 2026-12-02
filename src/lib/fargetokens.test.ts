@@ -15,7 +15,7 @@
  * statusfargene på sin egen bakgrunn. `--warning`, `--draft` og `--control-border`
  * holder ikke kravet ennå og står i #1258.
  *
- * Varden har egne tokens i `.tema-varden` (Blekk, #1391), lagt over lys modus, og i
+ * Varden har egne tokens i `.tema-varden` (Lyng, #2575), lagt over lys modus, og i
  * `:root.dark .tema-varden` for mørk modus (#1465). Der prøves også blekket og
  * fokusmarkeringen på overleggsflaten, utkastfargen på sin bakgrunn, feltkanten på flatene, teksten på primærknappen og teksten og
  * fokusmarkeringen i det mørke panelet.
@@ -98,8 +98,11 @@ function farge(verdier: Record<string, string>, token: string): Rgba {
     verdi = verdier[verdi.slice(4, -1).trim()];
   }
   if (!verdi) throw new Error(`${token} er ikke definert`);
-  const hex = /^#([0-9a-f]{6})$/i.exec(verdi);
-  if (hex) return [0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16)).concat(1) as Rgba;
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(verdi)?.[1];
+  if (hex) {
+    const kanaler = hex.length === 3 ? hex.replace(/./g, (tegn) => tegn.repeat(2)) : hex;
+    return [0, 2, 4].map((i) => parseInt(kanaler.slice(i, i + 2), 16)).concat(1) as Rgba;
+  }
   const rgba = /^rgba?\(([^)]+)\)$/.exec(verdi);
   if (rgba) {
     const [r, g, b, a = 1] = rgba[1].split(',').map(Number);
@@ -192,100 +195,42 @@ describe('fargetokenene i src/', () => {
   });
 });
 
-/**
- * Tokenene i `:root` og `:root[data-theme="dark"]` i prototypene i
- * `docs/design/prototyper/` (`vederlagssvar.html:17-52`, de samme i de andre). `--brand-bg`,
- * `--ink-ghost` og `--sidebar-border` står i sju av dem. Radiusen følger `system.md`, ikke
- * prototypenes `--r-kort: 8px` (oppdragsgiver 01.11, #1402).
- */
-const PROTOTYPENE_LYS: Record<string, string> = {
-  '--brand': '#15181d',
-  '--brand-bg': '#e6e9ee',
-  '--on-brand': '#ffffff',
-  '--canvas': '#eef0f2',
-  '--surface': '#ffffff',
-  '--surface-warm': '#f6f7f8',
-  '--surface-inset': '#f3f4f6',
-  '--surface-selected': '#e6e9ee',
-  '--ink': '#15181d',
-  '--ink-2': '#343a43',
-  '--ink-3': '#545b66',
-  '--ink-4': '#5f6672',
-  '--ink-ghost': '#8a909a',
-  '--rule-color': '#dadde2',
-  '--rule-subtle-color': '#e6e8eb',
-  '--rule-strong-color': '#c3c8cf',
-  '--control-bg': '#f3f4f6',
-  '--control-border-color': '#80868f',
-  '--control-focus': '#2457d6',
-  '--control-focus-ring': '0 0 0 3px rgba(36, 87, 214, 0.25)',
-  '--draft': '#5f4a00',
-  '--draft-bg': '#fff3c4',
-  '--draft-border': '#9e7f12',
-  '--sidebar-bg': '#15181d',
-  '--sidebar-active': '#262b33',
-  '--sidebar-hover': '#1e2228',
-  '--sidebar-text': '#f3f4f6',
-  '--sidebar-muted': '#a9afb9',
-  '--sidebar-border': '#2e333b',
-  '--varden-ark': '760px',
-  '--varden-stoette': '360px',
-  // system.md, «Radius betyr noe», og #2178 punkt 6 erstatter den eldre prototypen.
-  '--r-knapp': '6px',
-  '--r-felt': '4px',
-};
-const PROTOTYPENE_MØRK: Record<string, string> = {
-  ...PROTOTYPENE_LYS,
-  '--brand': '#eef0f3',
-  '--brand-bg': '#2a2f37',
-  '--on-brand': '#15181d',
-  '--canvas': '#0f1114',
-  '--surface': '#171a1f',
-  '--surface-warm': '#1c2026',
-  '--surface-inset': '#1a1d22',
-  '--surface-selected': '#262b33',
-  '--ink': '#eef0f3',
-  '--ink-2': '#cdd2d9',
-  '--ink-3': '#a9afb9',
-  '--ink-4': '#9aa1ab',
-  '--ink-ghost': '#6c727c',
-  '--rule-color': '#2b3037',
-  '--rule-subtle-color': '#23272d',
-  '--rule-strong-color': '#3a4049',
-  '--control-bg': '#121418',
-  '--control-border-color': '#6c727c',
-  '--control-focus': '#8fb0ff',
-  '--control-focus-ring': '0 0 0 3px rgba(143, 176, 255, 0.3)',
-  '--draft': '#f3d675',
-  '--draft-bg': '#2f2810',
-  '--draft-border': '#a88a2a',
-  '--sidebar-bg': '#0b0d10',
-  '--sidebar-active': '#1f242b',
-  '--sidebar-hover': '#171b20',
-  '--sidebar-border': '#23272d',
+/** De ti lysverdiene for Lyng i brevtraaden-v2.html (#2575). */
+const LYNG_LYS = {
+  '--brand': '#4a2a58',
+  '--canvas': '#f1eff3',
+  '--surface-warm': '#f8f7f9',
+  '--surface': '#fff',
+  '--ink': '#1e1724',
+  '--ink-2': '#3d3445',
+  '--ink-3': '#5b5163',
+  '--rule-color': '#ddd8e2',
+  '--rule-subtle-color': '#e9e5ed',
+  '--rule-strong-color': '#c6bece',
 };
 
-describe('Varden-tokenene i theme.css mot prototypene (#1465)', () => {
+describe('Varden-tokenene i theme.css med Lyng (#2575)', () => {
   const verdier = tokenverdier(readFileSync(TEMA, 'utf8'));
-  /** Følger `var(--x)` til verdien, slik `--control-bg: var(--surface-inset)` står i theme.css. */
-  const løs = (modus: Modus, token: string) => {
-    let v = verdier[modus][token];
-    for (let i = 0; v?.startsWith('var(') && i < 5; i++) v = verdier[modus][v.slice(4, -1).trim()];
-    return v;
-  };
 
-  for (const [modus, fasit] of [
-    ['varden', PROTOTYPENE_LYS],
-    ['varden-mørk', PROTOTYPENE_MØRK],
-  ] as const)
-    it(`${modus}: hvert token i prototypene har prototypens verdi`, () => {
-      const avvik = Object.entries(fasit)
-        .filter(([t, v]) => løs(modus, t) !== v)
-        .map(([t, v]) => `${t}: ${løs(modus, t)} (prototypen ${v})`);
-      expect(avvik).toEqual([]);
+  it('lys modus bruker de ti verdiene for Lyng fra prototypen', () => {
+    expect(verdier.varden).toMatchObject(LYNG_LYS);
+  });
+
+  it.each(['varden', 'varden-mørk'] as const)('%s har egen fokusfarge', (modus) => {
+    expect(farge(verdier[modus], '--control-focus')).not.toEqual(farge(verdier[modus], '--brand'));
+  });
+
+  // system.md, «Radius betyr noe», og #2178 punkt 6.
+  it.each(['varden', 'varden-mørk'] as const)('%s bruker vedtatt bredde og radius', (modus) => {
+    expect(verdier[modus]).toMatchObject({
+      '--varden-ark': '760px',
+      '--varden-stoette': '360px',
+      '--r-knapp': '6px',
+      '--r-felt': '4px',
     });
+  });
 
-  it('flatene i brevtråden settes i Varden selv i lys og mørk modus, og skiller seg fra hverandre og fra den hvite raden (#2560)', () => {
+  it('flatene i brevtråden settes i Varden selv i lys og mørk modus, og skiller seg fra hverandre og fra den nøytrale raden (#2560)', () => {
     const css = readFileSync(TEMA, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const lysBlokk = /(?<=^|\})\s*\.tema-varden\s*\{([^}]*)\}/.exec(css)![1];
     const mørkBlokk = /:root\.dark\s+\.tema-varden\s*\{([^}]*)\}/.exec(css)![1];

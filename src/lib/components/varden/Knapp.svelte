@@ -75,7 +75,6 @@
     color: var(--on-brand);
     border: 1px solid var(--brand);
   }
-  /* Primærknappen er nesten svart (Blekk), så hover og trykk lysner den. */
   .knapp-primaer:hover {
     background: var(--ink-2);
   }

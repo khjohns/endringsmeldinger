@@ -122,37 +122,34 @@
 }
 
 /* ══════════════════════════════════════════════════
-   Varden: Blekk (oppdragsgiver 29.10, #1391)
-   Gjelder Varden og showcasen. Den grønne paletten over
-   leses av sidene utenfor, som innloggingen og
-   prosjektvelgeren (#1678). Verdiene følger prototypene i
-   docs/design/prototyper/ (#1465). Varden setter selv hver
-   farge den leser, så ingen arves fra den grønne paletten,
-   heller ikke i mørk modus.
+   Varden: Lyng (oppdragsgiver 02.12, #2575)
+   Gjelder Varden og showcasen. De ti lysverdiene fra
+   brevtraaden-v2.html er grunnlaget for paletten i begge modi.
+   Den grønne paletten gjelder sidene utenfor Varden (#1678).
    ══════════════════════════════════════════════════ */
 .tema-varden {
   color-scheme: light;
 
-  --brand: #15181d;
-  --brand-bg: #e6e9ee;
-  --on-brand: #ffffff;
+  --brand: #4a2a58;
+  --brand-bg: #eee6f2;
+  --on-brand: var(--surface);
 
-  --canvas: #eef0f2;
-  --surface: #ffffff;
-  --surface-warm: #f6f7f8;
-  --surface-inset: #f3f4f6;
-  --surface-selected: #e6e9ee;
-  --overlay-1: #ffffff;
+  --canvas: #f1eff3;
+  --surface: #fff;
+  --surface-warm: #f8f7f9;
+  --surface-inset: #f3f0f5;
+  --surface-selected: var(--brand-bg);
+  --overlay-1: var(--surface);
 
-  --ink: #15181d;
-  --ink-2: #343a43;
-  --ink-3: #545b66;
-  --ink-4: #5f6672;
-  --ink-ghost: #8a909a;
+  --ink: #1e1724;
+  --ink-2: #3d3445;
+  --ink-3: #5b5163;
+  --ink-4: #685d70;
+  --ink-ghost: #918798;
 
-  --rule-color: #dadde2;
-  --rule-subtle-color: #e6e8eb;
-  --rule-strong-color: #c3c8cf;
+  --rule-color: #ddd8e2;
+  --rule-subtle-color: #e9e5ed;
+  --rule-strong-color: #c6bece;
   --rule: 1px solid var(--rule-color);
   --rule-subtle: 1px solid var(--rule-subtle-color);
   --rule-strong: 1px solid var(--rule-strong-color);
@@ -164,78 +161,77 @@
   /* Brevtråden (system.md, «Farge som betyr noe»): salvie for sammenfall, og den aktive tonen,
      en lys tone av --brand, for det som gjelder (oppdragsgiver 30.11, #2560). */
   --flate-enige: #e6f2ea;
-  --flate-gjeldende: #e8e9eb;
-  --overlay-shadow-sm: 0 1px 3px rgba(21, 24, 29, 0.07), 0 1px 2px rgba(21, 24, 29, 0.04);
-  --meny-skygge: 0 6px 20px rgba(21, 24, 29, 0.12);
+  --flate-gjeldende: #f0e7f4;
+  --overlay-shadow-sm: 0 1px 3px rgba(30, 23, 36, 0.07), 0 1px 2px rgba(30, 23, 36, 0.04);
+  --meny-skygge: 0 6px 20px rgba(30, 23, 36, 0.12);
 
   --draft: #5f4a00;
   --draft-bg: #fff3c4;
   --draft-border: #9e7f12;
 
   --control-bg: var(--surface-inset);
-  --control-border-color: #80868f;
+  --control-border-color: #867a8d;
   --control-border: 1px solid var(--control-border-color);
-  --control-focus: #2457d6;
-  --control-focus-ring: 0 0 0 3px rgba(36, 87, 214, 0.25);
+  --control-focus: #2656b8;
+  --control-focus-ring: 0 0 0 3px rgba(38, 86, 184, 0.25);
 
-  --sidebar-bg: #15181d;
-  --sidebar-active: #262b33;
-  --sidebar-hover: #1e2228;
-  --sidebar-text: #f3f4f6;
-  --sidebar-muted: #a9afb9;
-  --sidebar-border: #2e333b;
-  --sidebar-focus: #8fb0ff;
+  --sidebar-bg: #2d1f35;
+  --sidebar-active: #493252;
+  --sidebar-hover: #3a2943;
+  --sidebar-text: #f5eff8;
+  --sidebar-muted: #c4b5cb;
+  --sidebar-border: #513b5b;
+  --sidebar-focus: #9dbdff;
 }
 
-/* Mørk modus følger <html>-klassen som resten av appen, som
-   skriptet i app.html setter fra lagret valg eller prefers-color-scheme. Verdiene er
-   prototypenes [data-theme="dark"]. --danger* og skyggene har prototypene ikke (#1465). */
+/* Mørk modus følger <html>-klassen, som app.html setter fra lagret valg eller
+   prefers-color-scheme. */
 :root.dark .tema-varden {
   color-scheme: dark;
 
-  --brand: #eef0f3;
-  --brand-bg: #2a2f37;
-  --on-brand: #15181d;
+  --brand: #eee1f4;
+  --brand-bg: #37293f;
+  --on-brand: #24192b;
 
-  --canvas: #0f1114;
-  --surface: #171a1f;
-  --surface-warm: #1c2026;
-  --surface-inset: #1a1d22;
-  --surface-selected: #262b33;
-  --overlay-1: #1c2026;
+  --canvas: #17121c;
+  --surface: #211a27;
+  --surface-warm: #2a2231;
+  --surface-inset: #1c1622;
+  --surface-selected: var(--brand-bg);
+  --overlay-1: var(--surface-warm);
 
-  --ink: #eef0f3;
-  --ink-2: #cdd2d9;
-  --ink-3: #a9afb9;
-  --ink-4: #9aa1ab;
-  --ink-ghost: #6c727c;
+  --ink: #f1ebf4;
+  --ink-2: #d6cbdc;
+  --ink-3: #bcb0c4;
+  --ink-4: #aa9db3;
+  --ink-ghost: #7c6f85;
 
-  --rule-color: #2b3037;
-  --rule-subtle-color: #23272d;
-  --rule-strong-color: #3a4049;
+  --rule-color: #3d3246;
+  --rule-subtle-color: #32283a;
+  --rule-strong-color: #53465e;
 
   --danger: #f2a39b;
   --danger-bg: #2c1a19;
   --danger-border: #7a3d37;
   --success-bg: #17271e;
   --flate-enige: #1a2a20;
-  --flate-gjeldende: #23272e;
-  --overlay-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
-  --meny-skygge: 0 6px 20px rgba(0, 0, 0, 0.5);
+  --flate-gjeldende: #3a2b43;
+  --overlay-shadow-sm: 0 1px 3px rgba(20, 12, 25, 0.4), 0 1px 2px rgba(20, 12, 25, 0.3);
+  --meny-skygge: 0 6px 20px rgba(20, 12, 25, 0.5);
 
   --draft: #f3d675;
   --draft-bg: #2f2810;
   --draft-border: #a88a2a;
 
-  --control-bg: #121418;
-  --control-border-color: #6c727c;
-  --control-focus: #8fb0ff;
-  --control-focus-ring: 0 0 0 3px rgba(143, 176, 255, 0.3);
+  --control-bg: var(--surface-inset);
+  --control-border-color: #786b83;
+  --control-focus: #9dbdff;
+  --control-focus-ring: 0 0 0 3px rgba(157, 189, 255, 0.3);
 
-  --sidebar-bg: #0b0d10;
-  --sidebar-active: #1f242b;
-  --sidebar-hover: #171b20;
-  --sidebar-border: #23272d;
+  --sidebar-bg: #271a2f;
+  --sidebar-active: #422d4c;
+  --sidebar-hover: #34243d;
+  --sidebar-border: #49354f;
 }
 
 /* ══════════════════════════════════════════════════

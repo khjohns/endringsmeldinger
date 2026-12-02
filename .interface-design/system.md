@@ -25,12 +25,12 @@ noe et vedtak sier, krever nytt vedtak ([vedtaksskillen](../.claude/skills/vedta
 
 **Varden er visningen** (#1338, runde 6).
 
-**Blekk** (#1391): «Blekk er kanskje et fint utgangspunkt – tvinger
-oss til å jobbe godt med form og struktur. Jeg er ikke fremmed for mer farge senere.
-Beholde inter som font.» Oslo-logoen er fast.
+**Lyng** (#2575). Oppdragsgiver 02.12 sa «La oss også endre til fargepalett "Lyng" - tror du finner det i prototype i commit for to dager siden.» og «Erstatter blekk helt.»
+Oslo-logoen er fast.
 
-- **Svart blekk på kjølig grått.** Hierarkiet bygges med form, struktur, vekt og
-  blekknivå, ikke med farge. Primærhandlingen er nesten svart (`--brand`).
+- **Dempet lyng og kjølige fiolettgrå flater.** Form, struktur, vekt og blekknivå
+  bygger hierarkiet. Primærhandlingen bruker `--brand`, mørk lyng i lys modus og
+  lys lyng i mørk modus.
 - **Hver farge betyr én ting:**
   - `--brand` er handling: primærknappen og valgt svar. Valgt svar har også flaten
     `--surface-selected`. I det mørke panelet markeres valgt spor med `--sidebar-active`.
@@ -49,7 +49,7 @@ Beholde inter som font.» Oslo-logoen er fast.
   20 og 24 px, omtrent forholdet 1,2 fra 14 px. 12 px er etiketter og metadata, 14 px er
   brødtekst og hjelpetekst, og 20 px er overskriftene. Vekt og farge gjør resten av
   hierarkiet (#198). Brevene har egne skrifter, under «Typografi».
-- **Skallet**: panelet til venstre er mørkt blekk
+- **Skallet**: panelet til venstre er mørk lyng
   (`--sidebar-bg`) over hele høyden, som et saksomslag: sakens kode, tittelen og partene øverst,
   sporene i midten og avsenderen nederst, med organisasjonen, prosjektet og kontraktsformen
   (panel B i `vederlagsoversikt.html`, oppdragsgiver 13.11: «Ja, panel B», [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-6861711203)). Et navn som
@@ -133,7 +133,7 @@ Skriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevsk
   En tabell ruller ikke vannrett. Under 720 px står navnet på raden over verdiene sine, så alle
   kolonnene er synlige ([U-2 i BF-44](../docs/domenetabell/brukerforlop/BF-44.md#u-2)).
 - **Radius betyr noe** (#1402). Knappene har 6 px (`--r-knapp`), som bokser inne i et kort,
-  og en handling skilles med fyllet: svart for primærhandlingen og ramme for den sekundære
+  og en handling skilles med fyllet: `--brand` for primærhandlingen og ramme for den sekundære
   (oppdragsgiver 17.11, #2163, skissen
   [brevtraaden.html](../docs/design/prototyper/brevtraaden.html)). Kort og brev har
   samme radius, 12 px (`--r-kort`): det gir ro på store flater, og brevet ser ikke
@@ -156,13 +156,12 @@ sier, og står aldri alene. Før en ny farge prøves form og tekst (#1646).
 - **Grønt er sammenfall** mellom et krav og et svar, slik kjernen utleder det, og bare i
   brevtråden. Begge radene i paret har en lys grønn flate, og datolinja sier det i tekst:
   «godkjenner kravet i brev 5» og «godkjent i brev 6» (oppdragsgiver 30.11, se «Brevene»).
-  Tonen er salvie, en lys grågrønn som skiller seg fra den grå aktive tonen i Blekk, med lav,
+  Tonen er salvie (`--flate-enige`), en grågrønn som skiller seg fra den aktive lyngtonen, med lav,
   som er gråere, som alternativ (oppdragsgiver 30.11). Bare en enighet som er virksom, er grønn. Er den betinget, får paret den aktive tonen, og
   vilkåret står i brevet (oppdragsgiver 30.11). Ingen annen grønn i Varden.
 - **En lys tone av primærfargen er det som gjelder**, bare i brevtråden: gjeldende krav eller
-  påberopelse, gjeldende svar og et varsel som står alene. Datolinja sier «gjeldende …». I Blekk blir tonen
-  grå og må skilles fra hover og månedsraden, som er hvit (oppdragsgiver 30.11). Ingen av
-  flatene har tokens ennå.
+  påberopelse, gjeldende svar og et varsel som står alene. Datolinja sier «gjeldende …».
+  `--flate-gjeldende` skiller seg fra hoverflaten og månedsraden (oppdragsgiver 30.11).
 
 - **Utkast og interne ting** har `--draft`, `--draft-bg` og `--draft-border`, med
   stiplet kant. Det som ikke er sendt, skal aldri se sendt ut.
