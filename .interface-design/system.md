@@ -70,7 +70,9 @@ Oslo-logoen er fast.
   parten bytter mellom oversikten og et skjema. Fra 1181 til 1899 px er det felt inn: sakens
   tittel står i stien, og sporene i en rad under den, med merket «Utkast» (U-16 i
   [BF-44](../docs/domenetabell/brukerforlop/BF-44.md#u-16), #1899). Under 860 px står panelet over
-  arbeidet, og sporene står som én rad med faner.
+  arbeidet, og sporene står som tre like faner uten rulling, med bare navnet, de uleste og
+  merket «Utkast». Under 560 px har fanene de korte navnene fra brevtråden: «Forholdet»,
+  «Vederlaget» og «Fristen».
 - **Overskriftene i saken**: sakens tittel er `h1`, i omslaget eller skjult for øyet når panelet er
   felt inn. Siden for sporet er `h2`, tråden `h3` og radene i tråden `h4` (#1908).
 - **Arbeidet er like bredt som et ark**: hovedkolonnen er høyst

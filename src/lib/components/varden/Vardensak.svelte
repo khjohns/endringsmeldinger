@@ -1666,6 +1666,7 @@
                     onclick={() => velgSpor(s)}
                   >
                     <span class="navn">{s === 'forhold' ? forholdsnavn : SPORNAVN[s]}</span>
+                    <span class="kortnavn">{TRAADEN.sporet[s]}</span>
                     {#if l.betegnelse || l.brev}<span class="st"
                         >{#if l.betegnelse}<span class="betegnelse">{l.betegnelse}</span
                           >{/if}{#if l.betegnelse && l.brev}<span class="prikk" aria-hidden="true"
@@ -2146,18 +2147,58 @@
     outline: none;
   }
   /* På smal skjerm står sporene som faner over arbeidet (panel B i prototypen). */
+  .kortnavn {
+    display: none;
+  }
+  /* Der panelet står over arbeidet, er sporene tre like faner uten rulling, og bare navnet, de
+     uleste og merket «Utkast» står, som i topplinja der panelet er felt inn. Partene og
+     betegnelsen står i saken og i sporet. */
   @media (max-width: 860px) {
-    .sporene {
-      flex-direction: row;
-      overflow-x: auto;
+    .omslag {
+      padding: var(--spacing-3) var(--spacing-4);
     }
+    .parter,
+    .merknad,
+    .st,
     .st2 {
       display: none;
     }
+    .sporene {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+    }
     .sporene .gruppe {
-      flex: none;
       padding: 0;
       border-top: 0;
+    }
+    .gruppe + .gruppe {
+      border-left: var(--rule-subtle);
+    }
+  }
+  @media (max-width: 560px) {
+    .navn {
+      display: none;
+    }
+    .kortnavn {
+      display: block;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+    .aapent .kortnavn {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .avklart .kortnavn {
+      color: var(--ink-2);
+      font-weight: 500;
+    }
+    .tomt .kortnavn {
+      color: var(--ink-3);
+      font-weight: 500;
+    }
+    .valg[aria-current='page'] .kortnavn {
+      color: var(--ink);
+      font-weight: 600;
     }
     .arbeid,
     .laster {

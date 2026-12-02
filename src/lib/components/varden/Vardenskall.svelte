@@ -465,21 +465,32 @@
       grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
       gap: var(--spacing-2);
     }
-    /* Den tette varianten står som faner over arbeidet (panel B i prototypen). */
+    /* Den tette varianten står som like faner over arbeidet, med streken under den valgte
+       (panel B i prototypen). */
     .panel :global(.tett .etikett) {
       display: none;
     }
     .panel :global(.tett .valgene) {
+      display: grid;
+      grid-template-columns: none;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+      gap: 0;
+      height: 100%;
+    }
+    .panel :global(.tett .valgene li) {
       display: flex;
-      flex-direction: row;
-      flex-wrap: nowrap;
-      margin: 0;
     }
     .panel :global(.tett .valg) {
-      flex: none;
+      justify-content: flex-start;
+      padding: var(--spacing-3) var(--spacing-4);
+      border-block: 0;
+      overflow-wrap: anywhere;
+    }
+    .panel :global(.tett .valg[aria-current='page'])::before {
+      inset: auto 0 0;
       width: auto;
-      max-width: 15rem;
-      padding: var(--spacing-2) var(--spacing-4);
+      height: 3px;
     }
     .topplinje {
       flex-wrap: wrap;
