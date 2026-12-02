@@ -87,6 +87,7 @@ ren dokumentendring (`vedtaksregister.py --sjekk` avviser endret vedtakstekst).
 - [vurdering: begrunnelse per punkt og oversiktstabell](historikk/vurdering-begrunnelse-per-punkt-2026-10-31.md)
 - [vurdering: kontraktskontroll av OV-U3–OV-U7 og VS-U17–VS-U21](vedlegg/review-kontraktskontroll-ov-vs-2026-10-13.md)
 - [vurdering: hvor TS-kjernen kjører på serveren (B-18)](vurdering-b18-serverplassering-2026-10-10.md)
+- [vurdering: rapportering på saksnivå og prosjektnivå](vurdering-rapportering-2026-12-02.md)
 - [vurdering: målarkitekturen mot domenet](historikk/vurdering-maalarkitektur-mot-domenet-2026-10-20.md) · [prompten til sparring](vedlegg/vurdering-maalarkitektur-2026-10-20/prompt-sparring.md)
 - [vurdering: JSON i Azure SQL Database (B-12)](vurdering-json-azure-sql-2026-10-11.md)
 - [prøve: tilgangsmekanismen og lagringsformene i T-SQL (B-12)](prove-azuresql-2026-10-11.md)
