@@ -163,21 +163,22 @@ describe('innlegget og sporet til brevet det viser til', () => {
     ).toBeVisible();
   });
 
-  it('D-9 og D-4: med akseptfrist står både fristen og innlegget under betegnelsen (BF-44)', async () => {
+  it('D-9 og D-4: med akseptfrist står både fristen og innlegget under betegnelsen, på hver sin linje (BF-44)', async () => {
     await aapneSaken('TE', 'BF-44');
     await skrivInnlegget('Om svaret', 'Totalentreprenøren er uenig.');
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     await screen.findByRole('article', { name: 'Om svaret i sak KOE-17' });
     await sendBrevet('Send til byggherren');
     await fireEvent.click(await screen.findByRole('button', { name: /Tilbake til saken/ }));
+    expect(screen.getByText(/^Akseptfrist 15\. oktober 2026/, { selector: '.st2' })).toBeTruthy();
     expect(
-      screen.getByText(/^Akseptfrist 15\. oktober 2026 · Totalentreprenøren har sendt et innlegg /)
+      screen.getByText(/^Totalentreprenøren har sendt et innlegg /, { selector: '.st2' })
     ).toBeTruthy();
   });
 });
 
 describe('innlegget etter et trekk (D-9 i BF-03, MM-U47 punkt 5)', () => {
-  it('linja under betegnelsen nevner både trekket og innlegget etter det (Gemini 27.11)', async () => {
+  it('under betegnelsen står både brevet med trekket og innlegget etter det (Gemini 27.11)', async () => {
     const trekket = utledJournal(medTrukketVederlag, KJERNE).journal.findLast(
       (h) => h.art === 'dokument'
     )!;
@@ -207,11 +208,11 @@ describe('innlegget etter et trekk (D-9 i BF-03, MM-U47 punkt 5)', () => {
     await kjernesak.last();
     expect(kjernesak.utledning!.spor.vederlag.trukket, 'forutsetning').toBe(true);
     render(Vardensak, { kjernesak, spor: 'vederlag' });
-    expect(
-      await screen.findByText(
-        /^Siste: brev \d+ fra totalentreprenøren · Totalentreprenøren har sendt et innlegg /
-      )
-    ).toBeTruthy();
+    const vederlag = (
+      await screen.findByText(/^Totalentreprenøren har sendt et innlegg /, { selector: '.st2' })
+    ).closest('button')!;
+    expect(vederlag.querySelector('.betegnelse')?.textContent).toBe('Trukket');
+    expect(vederlag.querySelector('.brevet')?.textContent).toMatch(/^brev \d+$/);
   });
 });
 

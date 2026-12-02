@@ -35,10 +35,9 @@ describe('Varden med brukerforløpet BF-01', () => {
       await screen.findByRole('navigation', { name: 'Forholdet og kravene i saken' })
     );
     const vederlag = within(panelet.getByRole('list', { name: 'Krav' })).getAllByRole('button')[0];
-    expect(vederlag.querySelector('.st')?.textContent).toBe('Svar ikke registrert');
-    expect(vederlag.querySelector('.st2')?.textContent).toMatch(
-      /^Siste: brev \d+ fra totalentreprenøren$/
-    );
+    expect(vederlag.querySelector('.betegnelse')?.textContent).toBe('Svar ikke registrert');
+    // Brevet står uten parten: «Svar ikke registrert · brev 2» (system.md, «Skallet»).
+    expect(vederlag.querySelector('.brevet')?.textContent).toMatch(/^brev \d+$/);
     for (const b of panelet.getAllByRole('button'))
       expect(b.textContent).not.toMatch(/venter på|neste steg|skal svare|må svare/i);
   });
@@ -109,9 +108,9 @@ describe('Varden med brukerforløpet BF-01', () => {
     const { container } = render(Vardensak, { kjernesak });
 
     await screen.findByRole('heading', { level: 1, name: BF.tittel });
-    expect([...container.querySelectorAll('.parter dd')].map((e) => e.textContent?.trim())).toEqual(
-      ['Entreprenør TE', 'Byggherre BH']
-    );
+    expect(
+      [...container.querySelectorAll('.parter .partnavn')].map((e) => e.textContent?.trim())
+    ).toEqual(['Entreprenør TE', 'Byggherre BH']);
     const avsender = container.querySelector('.avsender')!.textContent!;
     expect(avsender).toContain('Prosjekt B');
     expect(avsender).not.toContain('·');

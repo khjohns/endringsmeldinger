@@ -217,8 +217,8 @@ describe('demoruta for brukerforløpet BF-46', () => {
     within(screen.getByRole('navigation', { name: SAKEN.sporene }))
       .getAllByRole('button')
       .find((b) => b.getAttribute('aria-current') === 'page')
-      ?.textContent?.trim()
-      .split(/\s{2,}/)[0];
+      ?.querySelector('.navn')
+      ?.textContent?.trim();
 
   // G-11 og U-9 i BF-46.md: tiden har gått til dagen etter akseptfristen 15. oktober 2026.
   it('panelet viser dagens dato i demoen etter at tiden har gått', async () => {

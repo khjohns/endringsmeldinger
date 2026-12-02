@@ -1,7 +1,3 @@
-import { PARTEN } from '#kjerne/frosset/brevdeler.ts';
-import type { Part } from '#kjerne/typer.ts';
-import type { Brevref } from '../lesing';
-import { brevref } from './felles';
 import { LEGG_TIL } from './korrespondansen';
 import { dato, kl, haerdet } from './format';
 import { TRAADEN } from './traaden';
@@ -44,10 +40,8 @@ export const SAKEN = haerdet({
   tilSakslisten: 'Til sakslisten',
   /** Panelet til venstre som saksomslaget (panel B i `vederlagsoversikt.html`, #1899). */
   sporene: 'Forholdet og kravene i saken',
-  siste: (b: Brevref, part: Part) =>
-    b.nummer === null && b.omtale
-      ? `Siste: ${b.omtale}`
-      : `Siste: ${brevref(b)} fra ${PARTEN[part]}`,
+  partene: 'Partene',
+  saksoversikt: (kode: string) => `Saksoversikt ${kode}`,
   /** OV-U86. */
   dokumentasjonIkkeSendt: 'Saken har dokumentasjon som er registrert, men ikke sendt herfra.',
   /** MM-U44, OV-U4. */

@@ -179,6 +179,11 @@ export function brudd(verdier: Record<Modus, Record<string, string>>): string[] 
       prov(modus, '--sidebar-focus', bg, 3);
     }
     for (const bg of ['--sidebar-bg', '--sidebar-active']) prov(modus, '--brand', bg, 3);
+    // Panelet til venstre har bare blekket og fokusmarkeringen (system.md, «Skallet»).
+    for (const bg of ['--sidebar-bg', '--sidebar-active']) {
+      for (const fg of BLEKK) prov(modus, fg, bg, 4.5);
+      prov(modus, '--control-focus', bg, 3);
+    }
   }
   return funn;
 }

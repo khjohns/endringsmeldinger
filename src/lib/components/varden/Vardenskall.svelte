@@ -26,6 +26,7 @@
     bred = false,
     toArk = false,
     sakstittel = null,
+    panelnavn,
     panel,
     topplinje,
     sporrad,
@@ -49,6 +50,8 @@
     toArk?: boolean;
     /** Sakens tittel, som står i stien der panelet er felt inn. */
     sakstittel?: string | null;
+    /** Navnet på panelet for skjermleseren, som «Saksoversikt KOE-17». */
+    panelnavn?: string;
     panel?: Snippet;
     /** Lenkene i topplinja, som gjelder hele saken eller prosjektet. */
     topplinje?: Snippet;
@@ -72,17 +75,16 @@
   const panelInne = $derived(innfelt || (bred && mellombred.treff));
 
   // Avsenderen nederst har prosjektet og kontraktsformen når kontrakten ikke står over (panel B).
-  const fotlinjer = $derived.by(() => {
-    const k = kontrakt ?? kontraktFraProsjektet();
-    return [k.prosjekt, k.kontraktsform].filter((x): x is string => !!x);
-  });
+  const fotlinjer = $derived(kontrakt ?? kontraktFraProsjektet());
 </script>
 
 <div class="varden tema-varden" class:innfelt={panelInne} class:toArk={toArk || innfelt}>
-  <div class="panelkolonne" hidden={panelInne}>
+  <!-- Streken løper over panelet og topplinja, også der panelet er felt inn (system.md, «Skallet»). -->
+  <div class="toppstrek" aria-hidden="true"></div>
+  <aside class="panelkolonne" hidden={panelInne} aria-label={panelnavn}>
     <div class="panel">
-      {@render panel?.()}
-      <div class="bunn">
+      <div class="innhold">{@render panel?.()}</div>
+      <footer class="bunn">
         <!-- Prosjektet og partene hører til kontrakten, ikke saken (oppdragsgiver 30.10). -->
         {#if visKontrakten && rader.length}
           <section class="kontrakten" aria-labelledby="kontrakt-etikett">
@@ -100,14 +102,19 @@
         <div class="avsender">
           <div class="logo" style:background-image={`url("${osloLogo}")`} aria-hidden="true"></div>
           <p>
-            <span class="kommune">{SAKEN.kommune}</span><span>{SAKEN.foretak}</span>
-            {#if !visKontrakten}{#each fotlinjer as linje (linje)}<span>{linje}</span>{/each}{/if}
+            <span class="kommune">{SAKEN.kommune}</span><span class="foretak">{SAKEN.foretak}</span>
+            {#if !visKontrakten && fotlinjer.prosjekt}<span class="prosjekt"
+                >{fotlinjer.prosjekt}</span
+              >{/if}
+            {#if !visKontrakten && fotlinjer.kontraktsform}<span class="kontraktsform"
+                >{fotlinjer.kontraktsform}</span
+              >{/if}
           </p>
         </div>
         <p class="prototype">{SAKEN.prototype}</p>
-      </div>
+      </footer>
     </div>
-  </div>
+  </aside>
 
   <div class="flate">
     <!-- Der panelet er felt inn, er sakens tittel overskriften for siden, som i omslaget. -->
@@ -147,7 +154,8 @@
 <style>
   .varden {
     display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-columns: 280px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
     min-height: 100dvh;
     background: var(--canvas);
     color: var(--ink);
@@ -156,44 +164,57 @@
     line-height: 1.5;
     font-variant-numeric: tabular-nums;
   }
+  .toppstrek {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    grid-column: 1 / -1;
+    height: 3px;
+    background: var(--brand);
+  }
   .panelkolonne {
     background: var(--sidebar-bg);
-    color: var(--sidebar-text);
+    color: var(--ink);
     border-inline-end: var(--rule);
   }
   .panel {
     position: sticky;
-    top: 0;
+    top: 3px;
     display: flex;
     flex-direction: column;
-    gap: 28px;
-    height: 100dvh;
+    height: calc(100dvh - 3px);
     overflow-y: auto;
-    padding: var(--spacing-5) var(--spacing-5) var(--spacing-6);
-    border-top: 3px solid var(--brand);
+  }
+  .innhold {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
   }
   /* Avsenderen står nederst, som på et saksomslag (panel B, oppdragsgiver 13.11). */
   .bunn {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-5);
+    flex-shrink: 0;
     margin-top: auto;
+    border-top: var(--rule);
+    background: var(--surface-inset);
+  }
+  .kontrakten {
+    padding: var(--spacing-4) var(--spacing-5) 0;
   }
   .avsender {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--spacing-3);
-    padding-top: var(--spacing-4);
-    border-top: 1px solid var(--sidebar-border);
+    padding: var(--spacing-4) var(--spacing-5);
   }
   /* Byvåpenet står til venstre i Punkt-logoen. */
   .logo {
-    flex: 0 0 38px;
-    width: 38px;
-    height: 43px;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    margin-top: 2px;
     background-position: left top;
     background-repeat: no-repeat;
-    background-size: auto 43px;
+    background-size: auto 28px;
   }
   :global(:root.dark) .logo {
     filter: brightness(0) invert(1);
@@ -201,14 +222,23 @@
   .avsender p {
     display: flex;
     flex-direction: column;
-    color: var(--sidebar-muted);
+    min-width: 0;
     font-size: 12px;
-    line-height: 1.3;
+    line-height: 1.4;
   }
   .kommune {
-    color: var(--sidebar-text);
-    font-size: 14px;
+    color: var(--ink);
     font-weight: 600;
+  }
+  .foretak {
+    color: var(--ink-2);
+  }
+  .prosjekt {
+    margin-top: var(--spacing-1);
+    color: var(--ink-3);
+  }
+  .kontraktsform {
+    color: var(--ink-4);
   }
   /* Etiketten, metadataene og valgene i panelet er felles for saken og sakslisten. */
   .panel :global(.meta) {
@@ -223,18 +253,18 @@
     gap: 2px;
   }
   .panel :global(.meta dt) {
-    color: var(--sidebar-muted);
+    color: var(--ink-3);
     font-size: 12px;
   }
   .panel :global(.meta dd) {
-    color: var(--sidebar-text);
+    color: var(--ink);
     font-size: 14px;
     font-weight: 500;
     overflow-wrap: anywhere;
   }
   .panel :global(.etikett) {
     margin: 0 0 var(--spacing-2);
-    color: var(--sidebar-muted);
+    color: var(--ink-3);
     font-size: 12px;
     font-weight: 600;
     text-transform: uppercase;
@@ -246,6 +276,7 @@
     gap: var(--spacing-1);
   }
   .panel :global(.valg) {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -257,13 +288,13 @@
     border-radius: 0 var(--r-felt) var(--r-felt) 0;
     background: none;
     font: inherit;
-    color: var(--sidebar-text);
+    color: var(--ink);
     text-align: left;
     text-decoration: none;
     cursor: pointer;
   }
   .panel :global(.valg:hover) {
-    background: var(--sidebar-hover);
+    background: var(--surface-warm);
   }
   .panel :global(.valg[aria-current='page']) {
     border-left-color: var(--brand);
@@ -271,30 +302,45 @@
     font-weight: 600;
   }
   .panel :global(.valg:focus-visible) {
-    outline: 2px solid var(--sidebar-focus);
+    outline: 2px solid var(--control-focus);
     outline-offset: -2px;
   }
-  /* Den tette varianten for sporene i saken, uten store bokstaver og med valgene i full bredde
-     (oppdragsgiver 13.11, panel B i BF-44). */
+  /* Den tette varianten for sporene i saken: valgene kant til kant, og teksten på samme akse
+     som resten av panelet, også i det valgte sporet (system.md, «Skallet»). */
   .panel :global(.tett .etikett) {
     text-transform: none;
     letter-spacing: 0;
   }
   .panel :global(.tett .valgene) {
-    margin: 0 calc(-1 * var(--spacing-5));
+    gap: 0;
   }
   .panel :global(.tett .valg) {
-    min-height: 0;
-    padding: 10px var(--spacing-5) 10px 17px;
+    min-height: 44px;
+    padding: var(--spacing-3) var(--spacing-5);
+    border-block: 1px solid transparent;
+    border-left: 0;
     border-radius: 0;
   }
+  .panel :global(.tett .valg[aria-current='page']) {
+    border-block-color: var(--rule-color);
+  }
+  .panel :global(.tett .valg[aria-current='page'])::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 3px;
+    background: var(--brand);
+  }
+  .panel :global(.tett .valg[aria-current='page']:hover) {
+    background: var(--sidebar-active);
+  }
   .prototype {
-    align-self: flex-start;
-    padding: 0 var(--spacing-2);
-    border: 1px solid var(--sidebar-border);
-    border-radius: var(--r-merke);
-    color: var(--sidebar-muted);
+    padding: var(--spacing-2) var(--spacing-5);
+    border-top: var(--rule);
+    color: var(--ink-3);
     font-size: 12px;
+    line-height: 1.3;
   }
   /* Topplinja og arbeidet har de samme kantene, og arbeidet står midtstilt. */
   .flate {
@@ -408,8 +454,6 @@
     .panel {
       position: static;
       height: auto;
-      gap: var(--spacing-5);
-      padding: var(--spacing-4);
     }
     .bunn {
       display: none;
