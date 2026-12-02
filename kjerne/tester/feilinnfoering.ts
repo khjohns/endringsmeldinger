@@ -9195,7 +9195,12 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2297d',
     feilklasse: 'påberopelsen av svikt mangler henvisningen til punkt 34.1.2 (LV-U41)',
     fil: `${K}/spor/forhold/ordlyd.ts`,
-    endringer: [['`punkt 33.1 ${ledd} og 34.1.2`', '`punkt 33.1 ${ledd}`']],
+    endringer: [
+      [
+        'påberoper ${navn.toLowerCase()} (NS 8407 ${henvisning})',
+        "påberoper ${navn.toLowerCase()} (NS 8407 ${henvisning.replace(' og 34.1.2', '')})",
+      ],
+    ],
     mal: ['svikt viser til § 33.1 b og § 34.1.2'],
   },
 ];

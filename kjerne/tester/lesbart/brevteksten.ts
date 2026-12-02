@@ -701,7 +701,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'PAABEROPELSENS_ORDLYD',
     'brevtekst',
-    'sakstittel mottattEndringsordre oppdatertEndringsordre kreverEndringsordre oppdatertEndring varsel risiko dato datoIBrevet tidligereDatoer',
+    'sakstittel mottattEndringsordre oppdatertEndringsordre kreverEndringsordre oppdatertEndring varsel risiko oppdatertRisiko dato datoIBrevet tidligereDatoer',
     ['spor/forhold/tekst.ts'],
   ],
   [

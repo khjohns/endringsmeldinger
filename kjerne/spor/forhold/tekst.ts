@@ -101,12 +101,17 @@ function forholdstekst(k: Krav, { saken, j }: Tekst, regler: Regelsett): string[
           ...dato('paalegg_mottatt'),
         ];
   const ledd = hoved === null ? undefined : LEDD_I_33_1[hoved];
-  if (ledd && f)
+  if (ledd && f) {
+    const fellesHjemmel = `punkt 33.1 ${ledd} og 34.1.2`;
+    const henvisning =
+      f.hjemmel === `33.1 ${ledd}` ? fellesHjemmel : `punkt ${f.hjemmel}, jf. ${fellesHjemmel}`;
+    const paaberopelse = nyVersjon ? kravordlyd.oppdatertRisiko : kravordlyd.risiko;
     return [
-      kravordlyd.risiko(navnet, f.navn, f.hjemmel, ledd, nyVersjon),
+      paaberopelse(navnet, f.navn, henvisning),
       // VS-U86: etter kategorisetningen.
       ...dato('klar_over_forholdet'),
     ];
+  }
   // Force majeure kan ikke uttrykkes i formatet ennå (#367).
   throw new KanIkkeUttrykkes(`kategorien ${hoved}/${innhold.underkategori} har ingen brevtekst`);
 }

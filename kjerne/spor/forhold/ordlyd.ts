@@ -102,14 +102,10 @@ export const PAABEROPELSENS_ORDLYD = {
     `Påberopelsen gjelder ${navn.toLowerCase()} (NS 8407 punkt ${hjemmel}) for ${saken}.`,
   varsel:
     'Totalentreprenøren varsler etter NS 8407 punkt 32.2 at totalentreprenøren påberoper seg at pålegget innebærer en endring.',
-  risiko: (saken: string, navn: string, hjemmel: string, ledd: string, nyVersjon: boolean) => {
-    const fellesHjemmel = `punkt 33.1 ${ledd} og 34.1.2`;
-    const henvisning =
-      hjemmel === `33.1 ${ledd}` ? fellesHjemmel : `punkt ${hjemmel}, jf. ${fellesHjemmel}`;
-    return nyVersjon
-      ? `Påberopelsen gjelder ${navn.toLowerCase()} (NS 8407 ${henvisning}) for ${saken}.`
-      : `Totalentreprenøren påberoper ${navn.toLowerCase()} (NS 8407 ${henvisning}) for ${saken}.`;
-  },
+  risiko: (saken: string, navn: string, henvisning: string) =>
+    `Totalentreprenøren påberoper ${navn.toLowerCase()} (NS 8407 ${henvisning}) for ${saken}.`,
+  oppdatertRisiko: (saken: string, navn: string, henvisning: string) =>
+    `Påberopelsen gjelder ${navn.toLowerCase()} (NS 8407 ${henvisning}) for ${saken}.`,
   dato: (gjelder: string, dato: string) => `${gjelder} ${dato}.`,
   datoIBrevet: (dato: string, brev: string) => `${dato} i ${brev}`,
   tidligereDatoer: (datoene: string[]) =>
