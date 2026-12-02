@@ -1,8 +1,9 @@
 /**
- * Teksten i forholdssporet: forholdene totalentreprenøren kan påberope, brevteksten for
- * påberopelsen og svaret, brevtittelen etter GR-U31 og leddet i linjen for byggherrens
+ * Setter sammen brevteksten for påberopelsen og svaret og leddet i linjen for byggherrens
  * standpunkt. `frosset/brevtekst.ts` slår opp her gjennom `BREVTEKST` og `I_SPORENE`,
- * `frosset/linje.ts` gjennom `LINJE`, og `frosset/brevtittel.ts` leser tittelen (#1783).
+ * og `frosset/linje.ts` gjennom `LINJE` (#1783).
+ * `frosset/brevtittel.ts` finner det påberopte forholdet her og leser tittelen (GR-U31)
+ * fra `ordlyd.ts`, der også listen over forholdene står.
  */
 
 import type { Regelsett } from '../../regler/regelsett.ts';
