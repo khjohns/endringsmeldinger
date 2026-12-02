@@ -97,7 +97,7 @@ export const SKJEMA = haerdet({
   kravpostene: 'Kravpostene',
   ettSvarPerPost: 'Ett svar per kravpost. Åpne en kravpost for å svare på den.',
   godkjennAlleFormer: 'Godkjenn fast sum for alle kravpostene',
-  godkjennAlle: 'Godkjenn alle kravpostene som krevd',
+  godkjennAlle: 'Godkjenn alle kravpostene som tilbudt',
   // Med en kravpost etter en beregningsregel (U-9 i BF-14).
   godkjennAlleFormerRegel: 'Godta oppgjørsformen totalentreprenøren krever for alle kravpostene',
   godkjennAlleFormerBlandet: 'Godkjenn fast sum og godta beregningsreglene for alle kravpostene',
