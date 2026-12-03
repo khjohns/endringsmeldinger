@@ -305,6 +305,32 @@ def test_rettet_med_annen_tekst_uten_commit_avvises_fortsatt():
     )
 
 
+KORT_SIFFERSHA = "1794187"
+OPPSLAG_MED_SIFFERSHA = {
+    **OPPSLAG,
+    "commits": [*OPPSLAG["commits"], KORT_SIFFERSHA + "0" * 33],
+}
+
+
+def test_kort_sha_av_bare_sifre_godtas_naar_commiten_finnes():
+    utfall = f"Rettet i {KORT_SIFFERSHA}"
+    assert _kontroller(_funn(utfall), OPPSLAG_MED_SIFFERSHA).feil == []
+
+
+def test_tall_som_ikke_er_en_commit_er_ingen_sha_for_rettet():
+    assert "«rettet» uten commit" in " ".join(
+        _kontroller(_funn(f"Rettet, beløp {KORT_SIFFERSHA}")).feil
+    )
+
+
+def test_kort_sha_av_bare_sifre_uten_verifisering_telles_ikke():
+    funnkontroll = last("funnkontroll")
+    assert funnkontroll.commits(f"Rettet i {KORT_SIFFERSHA}") == []
+    assert funnkontroll.commits(f"Rettet i {KORT_SIFFERSHA}", lambda sha: True) == [
+        KORT_SIFFERSHA
+    ]
+
+
 PRIORITETSHODE = "| Funn | Kilde | Prioritet | Utfall |"
 
 
