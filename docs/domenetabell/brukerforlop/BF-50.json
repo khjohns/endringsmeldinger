@@ -41,6 +41,11 @@
       "dato": "2026-12-01",
       "forhold": "LV-U92, oppdragsgiver 01.12 (#2572)",
       "hva": "U-3 har ordlyden i rettingsbrevet: korrespondansen omtales med datoen den ble lagt til i saken, og et senere brev omtaler den med den rettede datoen."
+    },
+    {
+      "dato": "2026-12-03",
+      "forhold": "#2624",
+      "hva": "U-5 viser datoen som gjelder først med brevet den kommer fra, deretter tidligere rettinger. Den opprinnelige datoen står i linja om brevet."
     }
   ],
   "steg": [
@@ -478,7 +483,7 @@
       ],
       "forstaaelse": [
         {
-          "tekst": "Begge partene ser at datoen i den siste rettingen gjelder, og de tidligere datoene med brevene.",
+          "tekst": "Begge partene ser datoen i den siste rettingen først, og så tidligere rettinger med dato og brev.",
           "kilde": [
             "MM-U59",
             "MM-U63"

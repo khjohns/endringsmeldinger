@@ -214,7 +214,7 @@ describe('varselet i et eldre krav (U-15, D-15, OV-U120)', () => {
     } as const;
     const retting = { ...krav, id: 'D4', nummer: 4 };
     expect(LEGG_TIL.varseletErEldreKrav(krav, '2026-09-27', retting, 'P1')).toBe(
-      'Varselet for P1 ble gitt med kravet i totalentreprenørens brev av 26. september 2026. Kravet ble sendt 27. september 2026 ifølge brev 4.'
+      'Varselet for P1 ble gitt med kravet i totalentreprenørens brev av 26. september 2026. Datoen for kravet er 27. september 2026, rettet i brev 4.'
     );
   });
 

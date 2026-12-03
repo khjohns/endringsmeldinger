@@ -17,7 +17,7 @@ describe('Hovedlinjer', () => {
     const { container } = render(Hovedlinjer, {
       linjer: [
         { tekst, lag: null },
-        { tekst: 'Du godkjenner oppgjørsformen totalentreprenøren krever', lag: null },
+        { tekst: 'Du godkjenner fast sum totalentreprenøren tilbyr', lag: null },
       ],
       alternativer: false,
     });

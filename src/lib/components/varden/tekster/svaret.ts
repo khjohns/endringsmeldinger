@@ -101,7 +101,7 @@ export const SKJEMA = haerdet({
   // Med en kravpost etter en beregningsregel (U-9 i BF-14).
   godkjennAlleFormerRegel: 'Godta oppgjørsformen totalentreprenøren krever for alle kravpostene',
   godkjennAlleFormerBlandet: 'Godkjenn fast sum og godta beregningsreglene for alle kravpostene',
-  godkjennAlleFaste: 'Godkjenn beløpene med fast sum',
+  godkjennAlleFaste: 'Godkjenn alle kravpostene med fast sum som tilbudt',
   teTilbyr: (beloep: number, pns?: string) =>
     `Totalentreprenøren tilbyr fast sum, ${kroner(beloep)}${pns ? ` · PNS ${pns}` : ''}`,
   /** Kravposten etter en beregningsregel, med anslaget eller overslaget TE oppgir (KA-U66). */
@@ -120,7 +120,6 @@ export const SKJEMA = haerdet({
   },
   // Posten etter punkt 34.1.3 annet ledd (VS-U5, #2422).
   saerskiltPosten: 'Særskilt vederlagsjustering',
-  teKreverSaerskilt: (beloep: number) => `Totalentreprenøren krever ${kroner(beloep)}`,
   begrensetEtikett: 'Beløpet du godkjenner etter begrensningen',
   begrensetHjelp: 'Kan være 0 kr. Det kan ikke være høyere enn beløpet du godkjenner under.',
   godkjennerEtterBegrensningen: (beloep: string) => `godkjenner ${beloep} kr etter begrensningen`,

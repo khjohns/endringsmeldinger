@@ -571,6 +571,25 @@ describe('Standpunktet etter en leddsetning (#2000)', () => {
   });
 });
 
+it('standpunktet omtaler godkjent og avslått fast sum som et tilbud (#2624)', () => {
+  const standpunkt = {
+    id: 'form',
+    art: 'oppgjoersform',
+    gjelder: 'p1',
+    hjemmel: '34.2.2',
+    aksepterer: true,
+  } as const;
+  expect(standpunkttekst(standpunkt, false)).toBe(
+    'Byggherren godkjenner fast sum totalentreprenøren tilbyr'
+  );
+  expect(standpunkttekst({ ...standpunkt, aksepterer: false, oensket: 'enhetspriser' }, true)).toBe(
+    'Du godkjenner ikke fast sum totalentreprenøren tilbyr, og mener vederlaget skal justeres etter enhetspriser (punkt\u00a034.3)'
+  );
+  expect(standpunkttekst({ ...standpunkt, hjemmel: '34.3' }, true)).toBe(
+    'Du godtar oppgjørsformen totalentreprenøren krever'
+  );
+});
+
 describe('Standpunktet til varselet etter punkt 34.4 (VS-U63, #2278)', () => {
   const varselet = (iTide: boolean): Standpunkt => ({
     id: 'r',
