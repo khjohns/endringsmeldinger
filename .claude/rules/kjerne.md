@@ -51,12 +51,14 @@ fjerner en post, eller når begge sider har endret samme post ulikt (#2342).
   (`spor/<spor>/format.ts`), med typen for sporet. En ny lesing av `Krav.innhold` eller
   `Svar.utregning` legges der, ikke som en ny typekonvertering hos kalleren. Det gjelder også
   serveren og visningen.
-- **Teksten står i tekstlaget**: brevteksten i `frosset/brevtekst.ts`, byggeklossene den deler
-  med teksten i sporene i `frosset/brevdeler.ts`, linjen for byggherrens standpunkt i
-  `frosset/linje.ts` og ordene de deler med visningen i `frosset/tekst.ts`. Teksten som er
-  sporets egen, settes sammen i `spor/<spor>/tekst.ts`. Der sporet har en `ordlyd.ts`,
-  gjør den ferdig sammensatte data om til tekst med bare ordlyd- og typeimporter og uten avvisninger.
-  Sammensetningen kan lese regler.
+- **Teksten står i tekstlaget**, delt i sammensetning og ordlyd (MM-U58, #2297).
+  Sammensetningen er brevteksten i `frosset/brevtekst.ts`, byggeklossene den deler med teksten
+  i sporene i `frosset/brevdeler.ts`, titlene i `frosset/brevtittel.ts`, linjen for byggherrens
+  standpunkt i `frosset/linje.ts`, det de deler med visningen i `frosset/tekst.ts` og teksten
+  som er sporets egen, i `spor/<spor>/tekst.ts`. Den gjør oppslagene i journalen, velger
+  punktene, lagene og forbeholdene, avviser det som ikke kan uttrykkes, og kan lese regler.
+  Ordlyden står i `frosset/ordlyd.ts` og `spor/<spor>/ordlyd.ts`. Den gjør ferdig sammensatte
+  data om til tekst med bare ordlyd- og typeimporter og uten avvisninger.
 - **Det som er sporets eget, står i `kjerne/spor/<spor>/`**, i én fil per rolle (#1783):
   `format.ts` (`format/`), `frysing.ts`, `tekst.ts` og `ordlyd.ts` (`frosset/`), `utledning.ts` og
   `visning.ts` (`utledning/`, og visningen er visning) og `kommando.ts` (`kommandoer/`). En
