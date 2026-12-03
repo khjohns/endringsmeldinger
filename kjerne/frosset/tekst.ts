@@ -1,42 +1,23 @@
 /**
- * Ordene brevteksten deler med linjen for byggherrens standpunkt og visningen: beløp og dager
- * med ordene i brevet, og ordningen av leddene etter laget. Linjen står i `frosset/linje.ts`.
+ * Det brevteksten deler med linjen for byggherrens standpunkt og visningen: beløpet avrundet som
+ * reglene runder, ordningen av leddene etter laget og punktene i brevet. Linjen står i
+ * `frosset/linje.ts`, og ordene i `frosset/ordlyd.ts`.
  */
 
-import { varselinnsigelse } from './ordlyd.ts';
+import { kronerAvOere } from './ordlyd.ts';
 import { beloep } from '../regler/beloep.ts';
-import type { Avsnitt, Avsnittsdel, Korrespondansetype, Sakskode } from '../typer.ts';
+import type { Avsnitt, Avsnittsdel, Sakskode } from '../typer.ts';
 
-export { dager } from './ordlyd.ts';
+export {
+  dager,
+  INNSIGELSEN_MOT,
+  KORRESPONDANSETYPEN,
+  medHardeMellomrom,
+  vilkaaretILagslinjen,
+} from './ordlyd.ts';
 
-/**
- * Typen korrespondanse i ubestemt og bestemt form (OV-U79): brevet omtaler den med den ubestemte
- * (LV-U45), og Varden leser begge herfra (kravet 6917380675 i #807).
- */
-export const KORRESPONDANSETYPEN: Record<
-  Korrespondansetype,
-  { ubestemt: string; bestemt: string }
-> = {
-  brev: { ubestemt: 'brev', bestemt: 'brevet' },
-  e_post: { ubestemt: 'e-post', bestemt: 'e-posten' },
-  moetereferat: { ubestemt: 'møtereferat', bestemt: 'møtereferatet' },
-  // Arbeidsvalget 1 A 16.11 i #807: «dokument» gjelder både et notat og et annet dokument.
-  notat: { ubestemt: 'dokument', bestemt: 'dokumentet' },
-};
-
-/** Hardt mellomrom etter «punkt», «pkt.» og «kl.» foran et tall (svaret 16.11 i #2049). */
-export const medHardeMellomrom = (tekst: string): string =>
-  tekst.replace(/(?<!\p{L})([Pp]unkt|[Pp]kt\.|[Kk]l\.) (?=\d)/gu, '$1\u00a0');
-
-/** Kroner med mellomrom mellom tusener og øre bare når de finnes: «150 000 kr». */
-export function kroner(n: number): string {
-  // Avrundet til hele øre som reglene runder (`beloep`), ikke som flyttallet.
-  const i = beloep(n)!;
-  const abs = i < 0n ? -i : i;
-  const gruppert = String(abs / 100n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
-  const oere = String(abs % 100n).padStart(2, '0');
-  return `${i < 0n ? '−' : ''}${gruppert}${oere === '00' ? '' : `,${oere}`}\u00a0kr`;
-}
+/** Kroner med ordene i brevet (`kronerAvOere`), avrundet til hele øre som reglene runder (`beloep`). */
+export const kroner = (n: number): string => kronerAvOere(beloep(n)!);
 
 /**
  * Leddene ordnet etter laget, så standpunktene i samme lag står under én etikett (OV-U32). Et
@@ -52,28 +33,6 @@ export function iLagene<T>(ledd: T[], plass: (l: T) => number | null, foerste: n
 
 /** Sakens kode slik brevene omtaler saken, uten utfylling: «KOE-17» (LV-U44, LV-U45). */
 export const sakensKode = (s: Sakskode): string => `${s.kode.toUpperCase()}-${s.loepenummer}`;
-
-/** Navnet lagslinjen gir innsigelsen et lag bygger på, etter hva den gjelder (LV-U79, LV-U34). */
-export const INNSIGELSEN_MOT = {
-  forholdet: 'innsigelsen mot forholdet',
-  varselet: varselinnsigelse,
-  beregningsregelen: (post: string) => `innsigelsen mot beregningsregelen for ${post}`,
-  tilbudet: (post: string) => `innsigelsen mot tilbudet for ${post}`,
-} as const;
-
-/**
- * Vilkåret i lagslinjen (LV-U79, LV-U34): innsigelsene i det nærmeste laget foran som rammer
- * standpunktet, med «heller ikke» når standpunktet står i tredje lag eller senere.
- */
-export function vilkaaretILagslinjen(innsigelsene: readonly string[], hellerIkke: boolean): string {
-  const [foerste, ...resten] = innsigelsene;
-  if (foerste === undefined) throw new Error('vilkåret i lagslinjen har ingen innsigelse');
-  const eller = resten.length
-    ? `${[foerste, ...resten.slice(0, -1)].join(', ')} eller ${resten.at(-1)}`
-    : foerste;
-  if (hellerIkke) return `hvis heller ikke ${eller} fører frem`;
-  return resten.length ? `hvis verken ${eller} fører frem` : `hvis ${foerste} ikke fører frem`;
-}
 
 /** Punktet med innledningen i svaret, først i brevet og uten overskrift. */
 export const INNLEDNINGEN = 'innledning';

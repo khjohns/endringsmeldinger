@@ -9,6 +9,7 @@
  * avvisningen er de samme per konstruksjon (INV-MM-1).
  */
 
+import { PARTEN } from '../frosset/ordlyd.ts';
 import { sendtFoerGjeldendeSvar, type Utledning } from '../utledning/utled.ts';
 import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
 import {
@@ -19,7 +20,6 @@ import {
 } from '../spor/frist/kommando.ts';
 import { avvis, erKravpostvarselhjemmel, SPOR } from '../typer.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
-import { PARTEN } from '../frosset/brevdeler.ts';
 import {
   FORUTSETNINGER_I_VEDERLAGET,
   hindrerSvaretBarePaaVarselet,

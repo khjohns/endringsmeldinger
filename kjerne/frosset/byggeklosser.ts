@@ -4,6 +4,7 @@
  * sporene bruker dem (#1783).
  */
 
+import { etikett } from './ordlyd.ts';
 import { ukjenteFelt } from '../format/skjema.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
@@ -91,12 +92,7 @@ export function standpunktet<A extends Standpunkt['art']>(svar: Svarinnhold, art
 export const laget = (virkning: Virkning): number | null =>
   typeof virkning === 'number' ? virkning : null;
 
-/**
- * Etiketten for laget, med ordene i LV-U4 punkt 4: «videre subsidiært» for hvert lag fra det
- * tredje. Lik etikett betyr ikke samme lag (OV-U32).
- */
-export const etikett = (lag: number): string =>
-  lag === 1 ? 'prinsipalt' : lag === 2 ? 'subsidiært' : 'videre subsidiært';
+export { etikett };
 
 export interface Svarvurdering {
   resultat?: unknown;

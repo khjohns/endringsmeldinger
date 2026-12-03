@@ -283,26 +283,12 @@ function bruddIOrdlyden(fil: string, kilde: string): string[] {
       brudd.push(node.getText(kildefil));
   }
   function besoek(node: ts.Node): void {
+    // Bare `import type` og `export type`: `import { type X }` står igjen som en tom import med
+    // `verbatimModuleSyntax`, så modulen lastes ved kjøring (Gemini i #2570).
     if (ts.isImportDeclaration(node)) {
-      const klausul = node.importClause;
-      const bindinger = klausul?.namedBindings;
-      const bareType =
-        klausul?.isTypeOnly ||
-        (!klausul?.name &&
-          bindinger !== undefined &&
-          ts.isNamedImports(bindinger) &&
-          bindinger.elements.length > 0 &&
-          bindinger.elements.every((e) => e.isTypeOnly));
-      kontrollerImport(node, node.moduleSpecifier, bareType);
+      kontrollerImport(node, node.moduleSpecifier, node.importClause?.isTypeOnly === true);
     } else if (ts.isExportDeclaration(node) && node.moduleSpecifier) {
-      const klausul = node.exportClause;
-      const bareType =
-        node.isTypeOnly ||
-        (klausul !== undefined &&
-          ts.isNamedExports(klausul) &&
-          klausul.elements.length > 0 &&
-          klausul.elements.every((e) => e.isTypeOnly));
-      kontrollerImport(node, node.moduleSpecifier, bareType);
+      kontrollerImport(node, node.moduleSpecifier, node.isTypeOnly);
     } else if (
       ts.isImportEqualsDeclaration(node) &&
       ts.isExternalModuleReference(node.moduleReference)
@@ -340,7 +326,7 @@ describe('ordlyden importerer bare ordlyd og typer og kaster ikke (#2297)', () =
         [
           "import { dager } from '../../frosset/ordlyd.ts';",
           "import type { Tekst } from '../../frosset/brevdeler';",
-          "import { type InnsigelseIFristen } from './format.ts';",
+          "import type { InnsigelseIFristen } from './format.ts';",
         ].join('\n')
       )
     ).toEqual([]);
@@ -350,6 +336,8 @@ describe('ordlyden importerer bare ordlyd og typer og kaster ikke (#2297)', () =
     "import '../../regler/frist';",
     "import type { Regelsett } from '../../regler/regelsett.ts';",
     "import { BREVTEKSTEN_I_FRISTEN } from './tekst.ts';",
+    "import { type InnsigelseIFristen } from './format.ts';",
+    "export { type InnsigelseIFristen } from './format.ts';",
     "export * from './tekst';",
     "import tekst = require('./tekst');",
     "require('./tekst')",

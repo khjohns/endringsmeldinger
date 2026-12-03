@@ -4,6 +4,7 @@
  * opp her gjennom `BREVTEKST` og `I_SPORENE`, og `frosset/linje.ts` gjennom `LINJE` (#1783).
  */
 
+import { etikett, INNSIGELSEN_MOT, punktum, stor } from '../../frosset/ordlyd.ts';
 import { beloep, tilTall, type Oere } from '../../regler/beloep.ts';
 import { erBeloepetGodkjentFullt } from '../../regler/vederlag.ts';
 import {
@@ -13,12 +14,10 @@ import {
   kravetErstatter,
   kravpostenI,
   kunnskapsdatoTekst,
-  punktum,
   tidligere,
   type Brevpunkt,
   type Lagbeloep,
   type Oversikten,
-  stor,
   type Tema,
   type Kravsporsbrevtekst,
   type Standpunktstekster,
@@ -27,7 +26,6 @@ import {
   type Vilkaar,
 } from '../../frosset/brevdeler.ts';
 import {
-  etikett,
   hjemmelenGjelder,
   laget,
   virkningen,
@@ -36,7 +34,8 @@ import {
 } from '../../frosset/byggeklosser.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
 import type { Linjeledd, Sporslinje } from '../../frosset/linje.ts';
-import { FORHOLDET, INNLEDNINGEN, INNSIGELSEN_MOT, kroner } from '../../frosset/tekst.ts';
+
+import { FORHOLDET, INNLEDNINGEN, kroner } from '../../frosset/tekst.ts';
 import { begrensningen } from './frysing.ts';
 import {
   harProduktivitetspost,

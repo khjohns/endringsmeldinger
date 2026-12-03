@@ -8,7 +8,16 @@ import { datoForDokumentet, erRegistrert, kalenderdag } from '../format/leser.ts
 import type { Subsidiaergrunn } from '../regler/forhold.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
-import { KORRESPONDANSETYPEN, kroner } from './tekst.ts';
+import { kroner } from './tekst.ts';
+import {
+  datoMedOrd,
+  forArbeidet,
+  KUNNSKAPSDATOEN,
+  kravetErstatter as kravetErstatterIBrevet,
+  medEksMva,
+  OMTALEN,
+  VARSELET_GITT,
+} from './ordlyd.ts';
 import type {
   Avsnittsdel,
   Dokument,
@@ -18,7 +27,6 @@ import type {
   Kravpostvarselet,
   Kravspor,
   Opplysning,
-  Part,
   Hjemmel,
   Sakskode,
   Standpunkt,
@@ -76,27 +84,11 @@ export interface Saken {
 /** Kravet en kommando om et kommende avsnitt ikke kan uttrykke. Brevet skrives ikke. */
 export class KanIkkeUttrykkes extends Error {}
 
-const MAANEDER = [
-  'januar',
-  'februar',
-  'mars',
-  'april',
-  'mai',
-  'juni',
-  'juli',
-  'august',
-  'september',
-  'oktober',
-  'november',
-  'desember',
-];
-
 /** Datoen i Oslo for et tidspunkt, eller datoen slik den er oppgitt. «2. oktober 2026». */
 export function norskDato(tid: string): string {
   const dag = kalenderdag(tid);
   if (dag === null) throw new KanIkkeUttrykkes(`${tid} er ikke en dato`);
-  const [aar, maaned, dato] = dag.split('-');
-  return `${Number(dato)}. ${MAANEDER[Number(maaned) - 1]} ${aar}`;
+  return datoMedOrd(dag);
 }
 
 /**
@@ -104,17 +96,14 @@ export function norskDato(tid: string): string {
  * (designdelen i samlevedtaket for varslingsdatoen, VS-U86).
  */
 export const kunnskapsdatoTekst = (dato: string): string =>
-  `Totalentreprenøren oppgir ${klarOverUtgiftene(dato)}.`;
+  KUNNSKAPSDATOEN.oppgitt(klarOverUtgiftene(dato));
 
 /** Kunnskapsdatoen etter § 34.1.3 som leddsetning, i brevene og meldingene (VS-U86 punkt 12). */
 export const klarOverUtgiftene = (dato: string): string =>
-  `å ha blitt klar over at utgiftene ville påløpe ${norskDato(dato)}`;
+  KUNNSKAPSDATOEN.leddsetning(norskDato(dato));
 
 /** Et beløp i brevet er uten merverdiavgift, og teksten sier det (LV-U4 punkt 2). */
-export const eksMva = (n: number) => `${kroner(n)} eks. mva.`;
-
-/** Setningen med punktum, også når den slutter på en forkortelse. */
-export const punktum = (t: string) => (t.endsWith('.') ? t : `${t}.`);
+export const eksMva = (n: number) => medEksMva(kroner(n));
 
 /** En opplysning om når et brev eller et varsel ble sendt eller mottatt. */
 export const erDato = (o: Opplysning): o is Extract<Opplysning, { hva: 'sendt' | 'mottatt' }> =>
@@ -128,11 +117,7 @@ type Element =
   | { art: 'opplysning'; opplysning: Opplysning }
   | { art: 'dokument'; dokument: Dokument };
 
-/** Parten skrevet fullt ut, midt i en setning i brevet eller en melding (`docs/sprak.md`). */
-export const PARTEN: Record<Part, string> = { TE: 'totalentreprenøren', BH: 'byggherren' };
-
-/** Parten med eieform, skrevet fullt ut i brevet (`docs/sprak.md`, LV-U45). */
-export const PARTENS: Record<Part, string> = { TE: 'totalentreprenørens', BH: 'byggherrens' };
+export { liste, opplistet, PARTEN, PARTENS, punktum, stor } from './ordlyd.ts';
 
 /**
  * Et tidligere brev med merkingen som er frosset på det, og datoen det ble sendt: «brev
@@ -148,9 +133,9 @@ export function omtalen(d: Dokument, rettetSendt?: string): string | null {
   // MM-U50, LV-U92.
   const sendt = registrert ? (rettetSendt ?? datoen.dato) : d.registrert;
   if (sendt === undefined) return null;
-  if (d.merking !== null) return `brev ${d.merking} av ${norskDato(sendt)}`;
+  if (d.merking !== null) return OMTALEN.medMerking(d.merking, norskDato(sendt));
   if (registrert && d.korrespondansetype !== null)
-    return `${PARTENS[d.avsender]} ${KORRESPONDANSETYPEN[d.korrespondansetype].ubestemt} av ${norskDato(sendt)}`;
+    return OMTALEN.registrert(d.avsender, d.korrespondansetype, norskDato(sendt));
   return null;
 }
 
@@ -315,11 +300,9 @@ export const utenOverskrift = (setninger: string[]): Brevpunkt => ({
   avsnitt: [setninger.join(' ')],
 });
 
-export { opplistet } from './ordlyd.ts';
-
 /** KA-U52 punkt 4, LV-U56: setningen om kravversjonen et krav erstatter. */
 export const kravetErstatter = (erstatter: string, j: Journalen): string =>
-  `Kravet erstatter ${PARTENS.TE} krav i ${j.brevet(j.krav(erstatter).dokument)}.`;
+  kravetErstatterIBrevet(j.brevet(j.krav(erstatter).dokument));
 
 /** Kravversjonene før `k` i sporet, eldste først. */
 export function tidligere(k: Krav, j: Journalen): Krav[] {
@@ -462,14 +445,6 @@ export class BrevetAvvises extends Error {
  */
 export class UtdypningUtenPunkt extends Error {}
 
-/** Teksten med stor forbokstav. */
-export const stor = (t: string) => `${t[0].toUpperCase()}${t.slice(1)}`;
-
-/** Delene i rekkefølge, med «og» før den siste. */
-export function liste(deler: string[]): string {
-  return deler.length < 2 ? deler.join('') : `${deler.slice(0, -1).join(', ')} og ${deler.at(-1)}`;
-}
-
 /**
  * Varselet gitt før kravet: «… ble gitt i» brevet det står i (VS-U55). Ligger dokumentet ved
  * kravet, er det lagt til i kravskjemaet, og totalentreprenøren opplyser det (VS-U51, VS-U53).
@@ -484,19 +459,19 @@ export function gitt(
   // VS-U87 punkt 27: arbeidet skiller varslene etter samme bestemmelse i samme brev.
   const e = j.element(varsel);
   const arbeid = e.art === 'utsagn' && e.utsagn.art === 'varsel' ? e.utsagn.arbeid : undefined;
-  const hva = arbeid === undefined ? om : `${om} for arbeidet «${arbeid}»`;
+  const hva = `${om}${forArbeidet(arbeid)}`;
   const vedlagte = new Set(nytt.dokumentasjon.map((v) => v.vedlegg_id));
   const dokumentet = j.dokumentMed(varsel)?.dokumentasjon ?? [];
   // LV-U83, endret av MM-U63: datoen som gjelder, med rettingen den kommer fra.
   // Har omtalen av brevet den rettede datoen (LV-U92), står datoen bare der.
   const rettet = saken.rettetDato[varsel];
   const iOmtalen = rettet && j.rettetSendtFor(j.dokumentetTil(varsel)) === rettet.dato;
-  const gitt = iOmtalen ? `ble ifølge ${j.brevet(rettet.dokument)} gitt i` : 'ble gitt i';
+  const gitt = VARSELET_GITT.gittI(iOmtalen ? j.brevet(rettet.dokument) : undefined);
   const etter =
     rettet && !iOmtalen
-      ? ` Totalentreprenøren har i ${j.brevet(rettet.dokument)} opplyst at varselet ble sendt ${norskDato(rettet.dato)}.`
+      ? VARSELET_GITT.rettet(j.brevet(rettet.dokument), norskDato(rettet.dato))
       : '';
   return dokumentet.length && dokumentet.every((v) => vedlagte.has(v.vedlegg_id))
-    ? `Totalentreprenøren opplyser at ${hva.charAt(0).toLowerCase()}${hva.slice(1)} ${gitt} ${brevet}, som er vedlagt.${etter}`
-    : `${hva} ${gitt} ${brevet}.${etter}`;
+    ? VARSELET_GITT.vedlagt(hva, gitt, brevet, etter)
+    : VARSELET_GITT.iBrevet(hva, gitt, brevet, etter);
 }
