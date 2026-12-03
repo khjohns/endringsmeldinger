@@ -239,8 +239,8 @@ på kilden, men har ingen kontroller ennå.
 | [LV-U71](../../plans/vedtak.md#lv-u71) | — | — | BF-01V, BF-14 |
 | [LV-U73](../../plans/vedtak.md#lv-u73) | — | BF-08 te-har-mottatt-svaret | — |
 | [LV-U75](../../plans/vedtak.md#lv-u75) | — | BF-03 te-har-mottatt-svaret | BF-02B, BF-07 |
-| [LV-U76](../../plans/vedtak.md#lv-u76) | — | — | BF-47 |
-| [LV-U77](../../plans/vedtak.md#lv-u77) | — | — | BF-47 |
+| [LV-U76](../../plans/vedtak.md#lv-u76) | — | — | BF-20, BF-47 |
+| [LV-U77](../../plans/vedtak.md#lv-u77) | — | — | BF-20, BF-47 |
 | [LV-U83](../../plans/vedtak.md#lv-u83) | — | BF-50 kravdatoen-er-rettet | — |
 | [LV-U85](../../plans/vedtak.md#lv-u85) | — | BF-45 te-har-mottatt-svaret | — |
 | [LV-U91](../../plans/vedtak.md#lv-u91) | — | — | BF-07 |
