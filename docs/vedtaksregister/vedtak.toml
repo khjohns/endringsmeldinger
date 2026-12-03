@@ -18679,7 +18679,7 @@ forhold = [
   { art = "bygger på", vedtak = "ov-u97" },
 ]
 folge = '''
-Endrer OV-U90 og punkt 4 i [samlevedtaket for særskilt varsel](#samlevedtak-saerskilt-varsel) når kravet har gitt det særskilte varselet. Legger VS-U48 til grunn for at kravet regnes som varselet, og OV-U97 for at en retting av annet enn datoen er en ny handling. Vedtaksteksten er alternativ B slik punkt 2 i forslaget presiserte det, og som oppdragsgiver godtok. S-6 er design og føres ikke som post. Bygges i #2599.'''
+Endrer OV-U90 og punkt 4 i [samlevedtaket for særskilt varsel](#samlevedtak-saerskilt-varsel) når kravet har gitt det særskilte varselet. Legger VS-U48 til grunn for at kravet regnes som varselet, og OV-U97 for at en retting av annet enn datoen krever et vedtak. Vedtaksteksten er alternativ B slik punkt 2 i forslaget presiserte det, og som oppdragsgiver godtok. S-6 er design og føres ikke som post. Bygges i #2599.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"

@@ -13,7 +13,7 @@ Temaet er [GR-U10](#gr-u10), [GR-U12](#gr-u12), [GR-U13](#gr-u13) (#451, #454). 
 - Regelradene: [`docs/domenetabell/regler.json`](../../domenetabell/regler.json)
 - Bevis-sakene: [`docs/domenetabell/bevis-saker-maalmodell.json`](../../domenetabell/bevis-saker-maalmodell.json)
 
-Kontrollsum (SHA-256 over utdraget visningen leser): `99a3556229cfaf3d1d9c882a8d84005eea35702c9346932202914353b15eafbc`
+Kontrollsum (SHA-256 over utdraget visningen leser): `be70cd70893425052269ae17227680c886dade899a184582e23d853c4e8a854b`
 
 Lag visningen på nytt med `python3 docs/verktoy/temavisning.py`.
 
@@ -2683,7 +2683,7 @@ Forholdene etter `forhold` i registeret. Forhold som Følge bare sier med ord, s
 
 **Vedtatt:** 03.12, oppdragsgiver (#2593, BF-52 U-4)
 
-**Følge:** Endrer [OV-U90](#ov-u90). Endrer [OV-U89](#ov-u89). Bygger på [VS-U48](#vs-u48). Bygger på [OV-U97](#ov-u97). Endrer OV-U90 og punkt 4 i [samlevedtaket for særskilt varsel](../../plans/vedtak.md#samlevedtak-saerskilt-varsel) når kravet har gitt det særskilte varselet. Legger VS-U48 til grunn for at kravet regnes som varselet, og OV-U97 for at en retting av annet enn datoen er en ny handling. Vedtaksteksten er alternativ B slik punkt 2 i forslaget presiserte det, og som oppdragsgiver godtok. S-6 er design og føres ikke som post. Bygges i #2599.
+**Følge:** Endrer [OV-U90](#ov-u90). Endrer [OV-U89](#ov-u89). Bygger på [VS-U48](#vs-u48). Bygger på [OV-U97](#ov-u97). Endrer OV-U90 og punkt 4 i [samlevedtaket for særskilt varsel](../../plans/vedtak.md#samlevedtak-saerskilt-varsel) når kravet har gitt det særskilte varselet. Legger VS-U48 til grunn for at kravet regnes som varselet, og OV-U97 for at en retting av annet enn datoen krever et vedtak. Vedtaksteksten er alternativ B slik punkt 2 i forslaget presiserte det, og som oppdragsgiver godtok. S-6 er design og føres ikke som post. Bygges i #2599.
 
 **Regelrader:** —
 
