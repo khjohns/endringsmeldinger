@@ -1870,7 +1870,7 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F255',
-    feilklasse: 'byggherren kan opprette en KOE-sak (OV-U1, #664)',
+    feilklasse: 'byggherren kan opprette en KOE-sak (KT-U12 punkt 2, #664)',
     fil: `${K}/kommandoer/opprettelse.ts`,
     endringer: [["  if (part !== 'TE')", '  if (false)']],
     mal: ['byggherren kan ikke opprette en KOE-sak'],

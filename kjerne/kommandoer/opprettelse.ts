@@ -48,7 +48,7 @@ export function opprettelse(kommando: unknown, part: Part): Opprettelsesutfall {
   // #801: sakstittelen står i den låste teksten i brevene, og PDF-en må kunne vise den.
   const tegn = kommandoenHarTegnSomIkkeKanVises(kommando);
   if (tegn) return ugyldig(tegn);
-  // Byggherrens endring er EO-saken, som ikke er med i første versjon (OV-U1).
+  // Byggherrens endring er EO-saken, som ikke er med i første versjon (OV-U127 punkt 2).
   if (part !== 'TE')
     return {
       godtatt: false,
