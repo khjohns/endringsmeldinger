@@ -328,7 +328,7 @@ på kilden, men har ingen kontroller ennå.
 | [OV-U84](../../plans/vedtak.md#ov-u84) | BF-49 bh-legger-til-fra-motparten | BF-05 start, BF-49 bh-legger-til-fra-motparten, BF-49 skjemaet-er-ikke-fylt-ut | BF-07 |
 | [OV-U87](../../plans/vedtak.md#ov-u87) | — | BF-44 bh-har-mottatt-kravet | — |
 | [OV-U89](../../plans/vedtak.md#ov-u89) | — | BF-37 te-skal-varsle | BF-14 |
-| [OV-U90](../../plans/vedtak.md#ov-u90) | — | BF-37 te-skal-varsle | — |
+| [OV-U90](../../plans/vedtak.md#ov-u90) | — | BF-37 te-skal-varsle | BF-52 |
 | [OV-U94](../../plans/vedtak.md#ov-u94) | — | — | BF-14 |
 | [OV-U95](../../plans/vedtak.md#ov-u95) | — | — | BF-14 |
 | [OV-U97](../../plans/vedtak.md#ov-u97) | BF-03 te-har-mottatt-svaret, BF-51 sporene-er-tomme | BF-03 te-har-mottatt-svaret, BF-51 sporene-er-tomme | BF-52 |
