@@ -636,11 +636,10 @@ export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: 
         ...(typeof h.utdypning === 'string' ? { utdypning: h.utdypning } : {}),
       };
     case 'foresporsel':
-      // Punkt 33.6.2 første ledd (VS-U19): byggherren ber TE angi og begrunne antall dager.
+      // VS-U19.
       return { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' };
     case 'foresporselssvar':
-      // Punkt 33.6.2 annet ledd b (VS-U17, VS-U27): `gjelder` er etiketten til forespørselen,
-      // `<etikett>#foresporsel` når navnet er brevets.
+      // VS-U17, VS-U27. `gjelder` er utsagnets etikett, `<etikett>#foresporsel`.
       return {
         type: 'foresporselssvar',
         gjelder: navn.id(h.gjelder as string),

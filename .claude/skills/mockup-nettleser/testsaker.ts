@@ -933,7 +933,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         utdypning: 'Byggherren har pålagt endret fundamentering i akse C.',
       },
       { handling: 'foresporsel', navn: 'F-f1' },
-      { handling: 'foresporselssvar', gjelder: 'F-f1#foresporsel', navn: 'B-f1' },
+      { handling: 'foresporselssvar', gjelder: 'F-f1#foresporsel', navn: 'S-f1' },
       { handling: 'krav', spor: 'frist', navn: 'K-f1', dager: 14 },
     ],
   },
