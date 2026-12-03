@@ -161,6 +161,23 @@ async function tittelAvvistFoer(datalag: Pool, prosjektId: string, topicId: stri
   return svar.recordset[0]?.avvist === true;
 }
 
+/**
+ * Prosjektet og saken i kvitteringen for kommandoen til hendelsen i innboksen, også når
+ * koblingen til Catenda er deaktivert eller forfatteren ikke lenger er medlem (#1210).
+ */
+async function innboksensSak(
+  datalag: Pool,
+  catendaProsjekt: string,
+  kommando: { id: string; sha256: string }
+): Promise<{ prosjekt_id: string; sak_id: string } | null> {
+  const svar = await utenKontekst(datalag)
+    .input('catenda_prosjekt', sql.UniqueIdentifier, catendaProsjekt)
+    .input('kommando_id', sql.NVarChar(4000), kommando.id)
+    .input('kommando_sha256', sql.NVarChar(4000), kommando.sha256)
+    .execute<{ prosjekt_id: string; sak_id: string }>('koe_api.innboksens_sak');
+  return svar.recordset[0] ?? null;
+}
+
 /** `naa` er tiden ventetiden etter et forsøk regnes fra; basens klokke når den mangler. */
 export async function nesteInnkommende(datalag: Pool, naa?: Date): Promise<Innkommende | null> {
   const svar = await utenKontekst(datalag)
@@ -309,6 +326,30 @@ export async function behandle(
       melding: 'Topicen, boardet eller prosjektet er ikke en UUID.',
     };
 
+  const kommando = {
+    id: kommandoId(rad),
+    // Uten tittelen: den leses fra Catenda og kan endres mellom to forsøk.
+    sha256: kommandosum({ rute: 'innboks', hendelse: rad.hendelse_id, topic: topicId }),
+  };
+  // Et nytt forsøk etter en lagret sak gir saken fra kvitteringen, også uten en aktiv kobling,
+  // et medlemskap eller en tittelavvisning (#963, #1210). Uten prosjekt eller tittelavvisning
+  // leses den igjen: en sak et samtidig forsøk lagrer, endrer svaret fra de to oppslagene.
+  const fraKvitteringen = async (): Promise<Behandling | null> => {
+    const lagret = await innboksensSak(avh.datalag, catendaProsjekt, kommando);
+    if (!lagret) return null;
+    kjenteLoggfelter({ prosjekt_id: lagret.prosjekt_id });
+    return {
+      utfall: 'sak_opprettet',
+      prosjektId: lagret.prosjekt_id,
+      sakId: lagret.sak_id,
+      topicId,
+      boardId: board,
+    };
+  };
+
+  const lagret = await fraKvitteringen();
+  if (lagret) return lagret;
+
   // Topickoblingen først, så et nytt forsøk etter en opprettet sak når saken også når
   // topicboardet er byttet (#1210).
   const oppslag = await utenKontekst(avh.datalag)
@@ -318,10 +359,16 @@ export async function behandle(
     .execute<{ prosjekt_id: string; fra_topickoblingen: boolean }>('koe_api.topicens_prosjekt');
   const prosjektId = oppslag.recordset[0]?.prosjekt_id;
   const sakenFinnes = oppslag.recordset[0]?.fra_topickoblingen === true;
-  if (!prosjektId) return { utfall: endret ? 'ikke_behandlet_type' : 'ukjent_prosjekt', topicId };
+  if (!prosjektId)
+    return (
+      (await fraKvitteringen()) ?? {
+        utfall: endret ? 'ikke_behandlet_type' : 'ukjent_prosjekt',
+        topicId,
+      }
+    );
   kjenteLoggfelter({ prosjekt_id: prosjektId });
   if (endret && !(await tittelAvvistFoer(avh.datalag, prosjektId, topicId)))
-    return { utfall: 'ikke_behandlet_type' };
+    return (await fraKvitteringen()) ?? { utfall: 'ikke_behandlet_type' };
   // Finnes saken alt, er et annet utfall enn saken uten boardet: `registrer_behandling` godtar
   // det gamle boardet bare med saken, og topicen skal ikke få en kommentar om at saken ikke er
   // opprettet (#1210).
@@ -347,11 +394,6 @@ export async function behandle(
 
   const aktor = await catendaIdentitet(avh.datalag, medlem);
   kjenteLoggfelter({ aktor_id: aktor });
-  const kommando = {
-    id: kommandoId(rad),
-    // Uten tittelen: den leses fra Catenda og kan endres mellom to forsøk.
-    sha256: kommandosum({ rute: 'innboks', hendelse: rad.hendelse_id, topic: topicId }),
-  };
   // Før siden: et nytt forsøk etter en lagret sak får saken, også om siden er endret (#963, #1106).
   const kvittert = await kvittertSak(avh.datalag, { aktor, prosjekt: prosjektId }, kommando);
   if (kvittert) return { ...ut('sak_opprettet'), sakId: kvittert };
