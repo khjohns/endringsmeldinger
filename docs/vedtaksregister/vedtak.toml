@@ -33868,7 +33868,7 @@ forhold = [
   { art = "utvider", vedtak = "ov-u123" },
 ]
 folge = '''
-Utvider registreringen av korrespondanse i [samlevedtaket for brev sendt utenfor løsningen, versjon 2](#samlevedtak-brev-utenfor-2) med opplysningen om at det er samme korrespondanse. Opplysningen gis med registreringen og er ikke en ny handling etter OV-U97. Navnet på opplysningen i journalen (spørsmål 6 A) er ført som arbeidsvalg i #2506, ikke som post. Bygges i #2506.'''
+Utvider registreringen av korrespondanse i [samlevedtaket for brev sendt utenfor løsningen, versjon 2](#samlevedtak-brev-utenfor-2) med opplysningen om at det er samme korrespondanse. Navnet på opplysningen i journalen (spørsmål 6 A) er ført som arbeidsvalg i #2506, ikke som post. Bygges i #2506.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
