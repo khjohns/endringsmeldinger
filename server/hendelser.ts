@@ -16,7 +16,7 @@
  *
  * Etter at utfallet er lagret, skriver løkka en kommentar på topicen for fire av utfallene:
  * lenken og saksnummeret når saken er opprettet, og hvorfor ingen sak er opprettet for en
- * topic fra BH (KT-U7), en type appen ikke behandler (arbeidsvalget under OV-U1 i #819) og
+ * topic fra BH (KT-U7), en type appen ikke behandler (arbeidsvalget under OV-U127 i #819) og
  * en tittel med tegn som må endres (#1138).
  * Teksten er fast for utfallet og saken, så et nytt forsøk finner kommentaren på topicen
  * og skriver ingen til (W-1b.2).

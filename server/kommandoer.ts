@@ -263,7 +263,7 @@ export interface Opprettelsesvalg {
 /**
  * Oppretter saken med `sak_opprettet` som versjon 1. Basen lager saks-ID-en og
  * hendelses-ID-en og stempler tidspunktet, aktøren, siden og teamet. `innhold`
- * er det `opprettelse` i kjernen har godtatt. Bare TE oppretter (OV-U1), også
+ * er det `opprettelse` i kjernen har godtatt. Bare TE oppretter (KT-U12 punkt 2), også
  * her, så en kaller som hopper over kjernen, ikke skriver en sak fra BH i den
  * uforanderlige journalen (#696).
  *
