@@ -265,11 +265,13 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     expect(screen.queryByRole('article')).toBeNull();
   });
 
-  it('«Korriger datoen» står ikke under «Andre handlinger» (U-1, #1615)', async () => {
+  it('«Korriger datoen» står ved datoen, ikke i en liste med handlinger (U-1, #1615)', async () => {
     aapne('BF-02A', 'te-har-mottatt-svaret');
     await tilForholdet();
-    const kortet = within(await screen.findByRole('region', { name: 'Andre handlinger' }));
-    expect(kortet.queryByText(/Korriger datoen|Handlingen korrigere/)).toBeNull();
+    await screen.findByRole('list', { name: 'Brevene i saken, nyeste først' });
+    const rader = [...document.querySelectorAll('[data-handling]')].map((r) => r.textContent);
+    expect(rader.length).toBeGreaterThan(0);
+    expect(rader.filter((t) => /Korriger datoen|Handlingen korrigere/.test(t ?? ''))).toEqual([]);
   });
 
   it('BF-02C: TE korrigerer i stedet for å sende en ny versjon, og kontrollene etter korrigeringen holder (MM-U59, LV-U54)', async () => {

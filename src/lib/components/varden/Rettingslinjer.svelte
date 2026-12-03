@@ -37,7 +37,7 @@
       {#if kanRette}
         <Knapp
           variant="lenke"
-          iFlukt
+          kompakt
           aria-label={RETTING.rettNavn(r.det)}
           onclick={() => onrett?.(r.gjelder)}>{RETTING.rett}</Knapp
         >
@@ -73,5 +73,9 @@
   }
   .tidligere {
     display: block;
+  }
+  /* Lenkene ved datoen og ved brevet står tett, så treffflatene deles der de møtes (#2591). */
+  .datolinje :global(.knapp.kompakt::after) {
+    inset: -2px -4px;
   }
 </style>

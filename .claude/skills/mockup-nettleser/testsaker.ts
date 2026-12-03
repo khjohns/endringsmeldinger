@@ -312,7 +312,6 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.getByRole('button', { name: 'Send til totalentreprenøren' }).waitFor({ timeout: 10_000 });
       await bh.screenshot({ path: `${ut}/varselsvar-brev.png`, fullPage: true });
       await bh.goto(saksrute);
-      await bh.getByRole('button', { name: 'Andre handlinger' }).click({ timeout: 30_000 }).catch(() => {});
       await bh.getByRole('button', { name: 'Svar på varselet om regningsarbeid' }).click();
       await bh.getByRole('button', { name: 'Varselet kom for sent' }).click();
       await bh.screenshot({ path: `${ut}/varselsvar-344.png`, fullPage: true });

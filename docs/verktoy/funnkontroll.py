@@ -214,14 +214,18 @@ def henvisninger(tekst: str) -> list[Henvisning]:
     return funnet
 
 
-def commits(tekst: str) -> list[str]:
+def commits(tekst: str, finnes=None) -> list[str]:
+    """SHA-ene i teksten. En kort SHA av bare sifre telles bare når `finnes` bekrefter
+    at commiten finnes; ellers kan tallet like gjerne være et beløp (#2579)."""
     fra_lenker = COMMITLENKE.findall(tekst)
     rest = COMMITLENKE.sub(" ", tekst)
-    return fra_lenker + [
-        c
-        for c in COMMIT.findall(rest)
-        if re.search(r"\d", c) and re.search(r"[a-f]", c)
-    ]
+    return fra_lenker + [c for c in COMMIT.findall(rest) if _er_sha(c, finnes)]
+
+
+def _er_sha(kandidat: str, finnes) -> bool:
+    if re.search(r"[a-f]", kandidat):
+        return bool(re.search(r"\d", kandidat))
+    return finnes is not None and bool(finnes(kandidat))
 
 
 def har_dato(tekst: str) -> bool:
@@ -536,7 +540,7 @@ def _kontroller_funnrad(
         return
 
     refs = henvisninger(utfall)
-    shaer = commits(utfall)
+    shaer = commits(utfall, commit_finnes)
     avvist = re.match(r"avvist\b", liten)
     rettet = bool(re.search(r"\brettet\b", liten)) and not IKKE_RETTET.search(liten)
     if avvist:
@@ -634,7 +638,7 @@ def _kontroller_avviksrad(
     if any("ikke et designavvik" in c.lower() for c in rad.celler):
         return
     tekst = rad.utfall.lower()
-    shaer = commits(tekst)
+    shaer = commits(tekst, commit_finnes)
     if re.search(r"\brettet\b", tekst) and shaer:
         mangler = [s for s in shaer if commit_finnes and not commit_finnes(s)]
         if mangler:

@@ -236,9 +236,9 @@ describe('svaret på varslene i Varden (M-5 i BF-37)', () => {
     expect(
       await screen.findByRole('button', { name: 'Svar på varselet om regningsarbeid' })
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Nytt svar på varselet om regningsarbeid' })
-    ).toBeInTheDocument();
+    const nytt = screen.getByRole('button', { name: 'Nytt svar på varselet om regningsarbeid' });
+    // Det nye svaret står ved byggherrens forrige svar, ikke ved varselet (U-16 i BF-44, #2591).
+    expect(nytt.closest('li')?.querySelector('h4')?.textContent).toMatch(/^Svar på varsel/);
     expect(screen.queryByRole('button', { name: 'Svar på varslene' })).toBeNull();
   });
 });
