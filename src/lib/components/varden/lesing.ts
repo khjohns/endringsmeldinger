@@ -48,11 +48,7 @@ import type {
 import { SPOR } from '#kjerne/typer.ts';
 import type { Korrespondansekategori } from './tekster/typer';
 import type { Utledning, Utsagn } from '#kjerne/utledning/utled.ts';
-import {
-  sammeKorrespondanseITraaden,
-  type Betegnelse,
-  type BrevetISporet,
-} from '#kjerne/utledning/visning.ts';
+import type { Betegnelse, BrevetISporet } from '#kjerne/utledning/visning.ts';
 import {
   datoenDetBleSendt,
   detSomRettes,
@@ -131,8 +127,8 @@ export interface Brevet {
    * denne. Tom ellers.
    */
   ogsaaLagtTil: OgsaaLagtTil[];
-  /** Siden som oppga at det er samme korrespondanse (OV-U131, OV-U134), eller `null`. */
-  sammeOppgittAv: Part | null;
+  /** Sidene som oppga at det er samme korrespondanse (OV-U131, OV-U134). Tom ellers. */
+  sammeOppgittAv: Part[];
   /** Registreringen tråden viser denne i (OV-U132), eller `null` når tråden viser den for seg. */
   vistI: string | null;
 }
@@ -207,7 +203,7 @@ function lesBrevene(u: Utledning): Brevet[] {
     return d ? { id: d.id, registrert: d.registrert, beskrivelse: d.beskrivelse } : null;
   };
   const rettetAv = new Map(u.registrerteBrev.map((r) => [r.dokument, r.rettetAv]));
-  const samme = sammeKorrespondanseITraaden(u);
+  const samme = u.sammeKorrespondanse;
   const vistI = new Map(samme.flatMap((g) => g.ogsaa.map((id) => [id, g.dokument] as const)));
   const gruppen = new Map(samme.map((g) => [g.dokument, g]));
   const brev = u.journal.flatMap((h) => {
@@ -264,18 +260,15 @@ function lesBrevene(u: Utledning): Brevet[] {
             ? [{ id: o.id, lagtTilAv: o.lagtTilAv, registrert: o.registrert, sendt: x.sendt }]
             : [];
         }),
-        sammeOppgittAv: null as Part | null,
+        sammeOppgittAv: gruppen.get(d.id)?.henvisningFra ?? [],
         vistI: vistI.get(d.id) ?? null,
       },
     ];
   });
-  // OV-U132: korrespondansen står i sporene til hver registrering av den, og med siden som oppga at
-  // det er samme korrespondanse.
+  // OV-U132: korrespondansen står i sporene til hver registrering av den.
   for (const g of samme) {
     const vist = brev.find((b) => b.id === g.dokument)!;
-    const hele = [g.dokument, ...g.ogsaa].map((id) => dokumentene.get(id)!);
-    vist.spor = [...new Set(hele.flatMap((d) => brevetsSpor.get(d.id) ?? []))];
-    vist.sammeOppgittAv = hele.find((d) => d.sammeKorrespondanse !== null)?.lagtTilAv ?? null;
+    vist.spor = [...new Set([g.dokument, ...g.ogsaa].flatMap((id) => brevetsSpor.get(id) ?? []))];
   }
   return brev;
 }

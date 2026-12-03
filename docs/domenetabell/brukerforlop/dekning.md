@@ -357,6 +357,7 @@ på kilden, men har ingen kontroller ennå.
 | [OV-U130](../../plans/vedtak.md#ov-u130) | BF-49 begge-har-lagt-til-referatet | BF-49 begge-har-lagt-til-referatet | — |
 | [OV-U131](../../plans/vedtak.md#ov-u131) | BF-49 begge-har-lagt-til-referatet | BF-49 begge-har-lagt-til-referatet | — |
 | [OV-U132](../../plans/vedtak.md#ov-u132) | — | BF-49 begge-har-lagt-til-referatet | — |
+| [OV-U133](../../plans/vedtak.md#ov-u133) | — | BF-49 begge-har-lagt-til-referatet | — |
 | [OV-U134](../../plans/vedtak.md#ov-u134) | — | BF-49 begge-har-lagt-til-referatet | — |
 | [OV-U135](../../plans/vedtak.md#ov-u135) | BF-52 te-har-mottatt-svaret | BF-37 te-skal-varsle, BF-52 te-har-mottatt-svaret | — |
 | [VS-U1](../../plans/vedtak.md#vs-u1) | — | — | BF-14 |

@@ -599,7 +599,7 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       retter: null,
       rettetAv: null,
       ogsaaLagtTil: [],
-      sammeOppgittAv: null,
+      sammeOppgittAv: [],
       vistI: null,
     }) as Brevet;
 
