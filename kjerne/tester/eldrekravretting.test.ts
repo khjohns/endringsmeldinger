@@ -20,6 +20,7 @@ import { kjoer } from './kjoerer.ts';
 import type { Handling } from './klient.ts';
 import { dagklokke } from './testmiljoe.ts';
 import { varseleneIEldreKrav } from '../spor/vederlag/visning.ts';
+import { varsleneIVederlaget } from '../utledning/visning.ts';
 import { SOM_BREV } from './brevet.ts';
 import { type Data, laast, PAABEROPELSE, sak } from './brevsak.ts';
 
@@ -71,6 +72,14 @@ const nyVersjon = (s: Sak) =>
   ).join(' ');
 
 describe('K2 rettes til en dag etter K3 (MM-U63, OV-U120, #2509)', () => {
+  it('lesningen av varslene i vederlaget har K3 som varselet for P1, ikke K2 (G-1 i BF-52)', () => {
+    const { s, k2, k3 } = medEldreKrav();
+    rett(s, k2, '2026-09-29');
+    nyVersjon(s);
+    const forPosten = varsleneIVederlaget(s.u()).filter((v) => v.kravpost !== undefined);
+    expect(forPosten.map((v) => [v.id, v.hjemmel, v.gitt])).toEqual([[k3, '34.4', 'kravet']]);
+  });
+
   it('er K3 varselet for P1 i visningen, med datoen som gjelder', () => {
     const { s, k2, k3 } = medEldreKrav();
     rett(s, k2, '2026-09-29');

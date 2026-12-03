@@ -9252,7 +9252,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'kravet står som varselet for en kravpost også når posten viser til et varsel eller sto i en tidligere versjon (G-1 i BF-52)',
     fil: `${K}/utledning/visning.ts`,
-    endringer: [['varseletForKravposten(u, k, p.id) === k.id', 'true']],
+    endringer: [["v.art === 'kravet' && p && hjemmel", 'p && hjemmel']],
     mal: [
       'et varsel sendt herfra og et lagt til står med brevet',
       'kravet er varselet for en kravpost med regningsarbeid uten varsel',
@@ -9264,6 +9264,14 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/visning.ts`,
     endringer: [["v.oppgitt ? 'lagt_til'", "v.oppgitt ? 'sendt'"]],
     mal: ['et varsel sendt herfra og et lagt til står med brevet'],
+  },
+  {
+    id: 'F2599e',
+    feilklasse:
+      'kravet står som varsel etter § 34.1.2 også der varsel ikke kreves (OV-U15, G-1 i BF-52)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [["if (hjemmel === '34.1.2' && varselEtter3412KrevesIkke(u, null)) return [];", '']],
+    mal: ['i en endring der varsel etter punkt 34.1.2 ikke kreves, er kravet ikke et slikt varsel'],
   },
 ];
 

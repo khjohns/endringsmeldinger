@@ -90,6 +90,31 @@ describe('varslene om vederlagsjustering i saken (G-1 i BF-52)', () => {
     ]);
   });
 
+  it('i en endring der varsel etter punkt 34.1.2 ikke kreves, er kravet ikke et slikt varsel (OV-U15, VS-U86 punkt 8)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', vederlagskrav(tilbud(125000)));
+    expect(kort(s)).toEqual([]);
+  });
+
+  it('en ny kravversjon som retter valget til at kravet er varselet for posten, er varselet (VS-U87 punkt 23, sjette setning)', () => {
+    const s = paaberopt();
+    const sendt = s.send('TE', {
+      type: 'send_varsel',
+      varsler: [{ hjemmel: '34.4', arbeid: GRAVING }],
+    });
+    const varsel = (sendt.data.utsagn as Data[])[0].id;
+    s.send('TE', regningsarbeid({ varsel: { art: 'gitt', varsel } }));
+    const k2 = s.send(
+      'TE',
+      regningsarbeid({ betegnelse: 'P1', kostnadsoverslag: 20000, varsel: { art: 'kravet' } })
+    );
+    expect(kort(s).filter((v) => v.hjemmel === '34.4')).toEqual([
+      { hjemmel: '34.4', gitt: 'sendt', dokument: sendt.event_id, arbeid: GRAVING },
+      { hjemmel: '34.4', gitt: 'kravet', dokument: k2.event_id, arbeid: 'Graving', kravpost: true },
+    ]);
+  });
+
   it('et spor uten varsel eller krav har ingen varsler (U-6 i BF-52)', () => {
     expect(varsleneIVederlaget(paaberopt().u())).toEqual([]);
   });
