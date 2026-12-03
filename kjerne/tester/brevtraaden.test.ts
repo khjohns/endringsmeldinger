@@ -7,8 +7,12 @@
  * oppdragsgiver 02.12 der: svaret og aksepten er enige, de samme brevene panelet viser.
  */
 
+import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';
+import { SOM_BREV } from './brevet.ts';
+import { sakMedKrav, svar, VEDERLAG_DELVIS } from './brevsak.ts';
 import { finn, kjoerBrukerforloep } from './brukerforloep.ts';
 import { kjoer, type Forloep } from './kjoerer.ts';
 import type { Handling } from './klient.ts';
@@ -258,5 +262,44 @@ describe('brevtråden: tilstanden og relasjonene per spor (#2560)', () => {
     ]);
     expect(del(u, u.spor.frist.gjeldendeKrav!.dokument, 'frist').tilstand).toBeNull();
     expect(del(u, u.spor.frist.gjeldendeSvar!.dokument, 'frist').tilstand).toBeNull();
+  });
+
+  it('en aksept lagt til som begge sider har registrert, står i raden tråden viser, med relasjonene dit (OV-U132, KA-U1, funn fra Codex i #2636)', () => {
+    const s = sakMedKrav();
+    const forholdet = svar('forhold', s.krav('forhold'), {
+      resultat: 'godkjent',
+      grunnlag_varslet_i_tide: true,
+    });
+    const vederlaget = svar('vederlag', s.krav('vederlag'), VEDERLAG_DELVIS[0], VEDERLAG_DELVIS[1]);
+    s.send('BH', { type: 'brev', svar: [forholdet, vederlaget] });
+    const svaret = s.u().spor.vederlag.gjeldendeSvar!;
+    const lagtTil = { ...SOM_BREV, sendt: '2026-10-05', dokumentasjon: [randomUUID()] };
+    const aksept = s.send('TE', {
+      type: 'aksept',
+      spor: 'vederlag',
+      svar: svaret.id,
+      regelversjon: KJERNE.regler.versjon,
+      ...lagtTil,
+    });
+    const kopi = (avsender: 'TE' | undefined, samme: string) => ({
+      type: 'registrert_brev',
+      ...lagtTil,
+      ...(avsender ? { avsender } : {}),
+      spor: ['vederlag'],
+      beskrivelse: 'Aksept av svaret',
+      samme_korrespondanse: samme,
+    });
+    const bh = s.send('BH', kopi('TE', aksept.event_id));
+    const te = s.send('TE', kopi(undefined, bh.event_id));
+    const u = s.u();
+    expect(u.sammeKorrespondanse.map((g) => g.dokument)).toEqual([te.event_id]);
+    const deler = brevtraaden(u);
+    expect(deler.has(aksept.event_id)).toBe(false);
+    expect(del(u, te.event_id, 'vederlag')).toEqual({
+      ...UTEN,
+      tilstand: 'enige',
+      godtar: svaret.dokument,
+    });
+    expect(del(u, svaret.dokument, 'vederlag').godtattI).toBe(te.event_id);
   });
 });

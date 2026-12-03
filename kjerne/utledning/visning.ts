@@ -817,14 +817,18 @@ export interface BrevetISporet {
  * (MM-U2), når TE har avsluttet saken, og når kravet er trukket. En virksom enighet ved aksept gjør
  * svaret og aksepten enige, og kravet har da ingen tilstand (#2582). En betinget enighet gir den
  * aktive tonen, og en enighet uten virkning ingen tilstand. Et nytt krav etter enigheten gjør
- * brevene med den til eldre brev (KA-U52).
+ * brevene med den til eldre brev (KA-U52). Delene står ved registreringen tråden viser (OV-U132).
  */
 export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
   const ut = new Map<string, BrevetISporet[]>();
+  const vistI = new Map(
+    u.sammeKorrespondanse.flatMap((g) => g.ogsaa.map((id) => [id, g.dokument] as const))
+  );
+  const vist = (id: string): string => vistI.get(id) ?? id;
   // Varslene, aksepten, kravene og svarene leses i den rekkefølgen, så `art` blir det siste.
   const delen = (dokument: string, spor: Spor, art?: BrevetISporet['art']): BrevetISporet => {
-    const deler = ut.get(dokument) ?? [];
-    ut.set(dokument, deler);
+    const deler = ut.get(vist(dokument)) ?? [];
+    ut.set(vist(dokument), deler);
     let d = deler.find((x) => x.spor === spor);
     if (!d) {
       d = {
@@ -846,26 +850,28 @@ export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
   const aapen = u.forstaatt && !avsluttetAvTe(u);
   for (const spor of SPOR) {
     const s = u.spor[spor];
-    const kravdokument = new Map(s.krav.map((k) => [k.id, k.dokument]));
+    const kravdokument = new Map(s.krav.map((k) => [k.id, vist(k.dokument)]));
     const varsler = [...Object.values(s.varsler), ...s.kravpostvarsler];
-    const varseldokument = new Map(varsler.map((v) => [v.id, v.dokument]));
+    const varseldokument = new Map(varsler.map((v) => [v.id, vist(v.dokument)]));
     for (const v of varsler) {
       const d = delen(v.dokument, spor, 'varsel');
       if (aapen && s.krav.length === 0 && !s.trukket) d.tilstand = 'gjeldende_varsel';
     }
     for (const e of [s.enighet, ...s.enigheterOmEldreSvar]) {
       if (e?.grunnlag.kilde !== 'aksept') continue;
-      const svaret = u.svar[e.grunnlag.svar]?.svar.dokument ?? null;
-      delen(e.holder, spor, 'aksept').godtar = svaret;
-      if (svaret !== null && svaret !== e.holder) delen(svaret, spor).godtattI = e.holder;
+      const svaret = u.svar[e.grunnlag.svar]?.svar.dokument;
+      const aksepten = vist(e.holder);
+      delen(aksepten, spor, 'aksept').godtar = svaret === undefined ? null : vist(svaret);
+      if (svaret !== undefined && vist(svaret) !== aksepten)
+        delen(svaret, spor).godtattI = aksepten;
     }
     s.krav.forEach((k, i) => {
       const d = delen(k.dokument, spor, 'krav');
       const neste = s.krav[i + 1];
-      if (neste && neste.dokument !== k.dokument) d.oppdatertI = neste.dokument;
+      if (neste && vist(neste.dokument) !== vist(k.dokument)) d.oppdatertI = vist(neste.dokument);
       const svaret = [...s.svar].reverse().find((x) => x.gjelder === k.id && !x.bareVarselet);
       if (svaret) {
-        d.besvartI = svaret.dokument;
+        d.besvartI = vist(svaret.dokument);
         d.sammenfall = svaret.beslutningsgrunnlag.sammenfall;
       }
     });
@@ -874,7 +880,8 @@ export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
       d.svarPaa = kravdokument.get(x.gjelder) ?? varseldokument.get(x.gjelder) ?? null;
       d.sammenfall = !x.bareVarselet && x.beslutningsgrunnlag.sammenfall;
       const erstattet = s.svar.find((y) => y.erstatter === x.id);
-      if (erstattet && erstattet.dokument !== x.dokument) d.oppdatertI = erstattet.dokument;
+      if (erstattet && vist(erstattet.dokument) !== vist(x.dokument))
+        d.oppdatertI = vist(erstattet.dokument);
     }
     if (!aapen || s.trukket) continue;
     const virkning = enighetensVirkning(u, spor);

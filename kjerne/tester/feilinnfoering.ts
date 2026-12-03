@@ -9522,14 +9522,27 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/visning.ts`,
     endringer: [
       [
-        'if (svaret !== null && svaret !== e.holder) delen(svaret, spor).godtattI = e.holder;',
-        'if (svaret !== null && svaret === e.holder) delen(svaret, spor).godtattI = e.holder;',
+        '      if (svaret !== undefined && vist(svaret) !== aksepten)\n        delen(svaret, spor).godtattI = aksepten;',
+        '',
       ],
     ],
     mal: [
       'BF-01 ved te-har-godtatt-svaret: en virksom enighet etter aksept',
       'et nytt krav etter aksepten gjør svaret og aksepten til eldre brev',
     ],
+  },
+  {
+    id: 'F2582d',
+    feilklasse:
+      'brevtråden knytter delen til en registrering tråden ikke viser, ved samme korrespondanse (OV-U132, #2582)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [
+      [
+        '  const vist = (id: string): string => vistI.get(id) ?? id;',
+        '  const vist = (id: string): string => id;',
+      ],
+    ],
+    mal: ['en aksept lagt til som begge sider har registrert, står i raden tråden viser'],
   },
 ];
 
