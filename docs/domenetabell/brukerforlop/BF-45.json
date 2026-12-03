@@ -89,6 +89,36 @@
   ],
   "kontrollpunkter": [
     {
+      "id": "te-skal-kreve-fristen",
+      "etter": 2,
+      "beskrivelse": "TE har påberopt forholdet i brev 1 og varslet etter punkt 33.4 i brev 2. Kravet om fristforlengelse er ikke sendt.",
+      "kontroller": [
+        {
+          "rolle": "forutsetning",
+          "kilde": [
+            "VS-U15"
+          ],
+          "forventet": {
+            "handlinger.TE": {
+              "inneholder": [
+                "krav:frist"
+              ]
+            }
+          }
+        }
+      ],
+      "forstaaelse": [
+        {
+          "tekst": "TE ser «Send krav om fristforlengelse» stiplet øverst i tråden som forslag til neste brev etter varselet i brev 2, ikke nederst i kortet. BH ser ikke forslaget (U-15).",
+          "kilde": [
+            "VS-U15",
+            "KA-U2",
+            "MM-U25"
+          ]
+        }
+      ]
+    },
+    {
       "id": "bh-har-mottatt-kravet",
       "etter": 3,
       "beskrivelse": "TE har påberopt forholdet uten svar, varslet etter punkt 33.4 og krevd 25 dager for frist 3 Mekanisk ferdigstillelse, 20 dager for frist 2 Overtakelse og 20 dager for frist 8 Overtakelse av utomhusarbeider, som ikke er registrert. Byggherren har ikke svart.",
@@ -347,6 +377,11 @@
       "dato": "2026-12-03",
       "forhold": "#2601",
       "hva": "Forståelsen ved «te-har-mottatt-svaret» har tidslinja «Varsler og datoer» etter U-8 og U-9 i BF-52."
+    },
+    {
+      "dato": "2026-12-03",
+      "forhold": "#2626",
+      "hva": "U-15: etter varselet står kravet om fristforlengelse stiplet i brevtråden som forslag til neste brev, ikke nederst i kortet (oppdragsgiver 03.12). Kontrollpunktet te-skal-kreve-fristen er nytt."
     }
   ],
   "prototype": {

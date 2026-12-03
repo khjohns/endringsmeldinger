@@ -417,10 +417,11 @@
         return { n, ved: b && iTraaden.has(b) ? b : null };
       })
   );
-  // Det første kravet om vederlagsjustering, uten brev å stå ved, står stiplet øverst i tråden som
-  // forslag til neste brev etter varselet (oppdragsgiver 03.12 i #2610).
+  // Det første kravet om vederlagsjustering eller fristforlengelse, uten brev å stå ved, står
+  // stiplet øverst i tråden som forslag til neste brev etter varselet (oppdragsgiver 03.12 i #2610
+  // og #2626).
   const kravforslag = $derived(
-    spor === 'vederlag' &&
+    spor !== 'forhold' &&
       iTraaden.size > 0 &&
       nesteKravErDetFoerste(u, spor) &&
       plassert.some((p) => p.n === `krav:${spor}` && p.ved === null)
