@@ -4,11 +4,24 @@
  * opp her gjennom `BREVTEKST` og `I_SPORENE`, og `frosset/linje.ts` gjennom `LINJE` (#1783).
  */
 
-import { etikett, INNSIGELSEN_MOT, punktum, stor } from '../../frosset/ordlyd.ts';
+import {
+  BREVTEKSTENS_ORDLYD,
+  etikett,
+  INNSIGELSEN_MOT,
+  punktum,
+  stor,
+} from '../../frosset/ordlyd.ts';
 import { beloep, tilTall, type Oere } from '../../regler/beloep.ts';
-import { erBeloepetGodkjentFullt } from '../../regler/vederlag.ts';
+import { erBeloepetGodkjentFullt, varslerOgsaaEtter3412 } from '../../regler/vederlag.ts';
+import { dagenSendt, erRegistrert } from '../../format/leser.ts';
+import {
+  sisteStandpunktTilVarslene,
+  utenStandpunkterForanEldreKrav,
+  type StandpunktTilVarselet,
+} from '../../frosset/standpunkt.ts';
 import {
   eksMva,
+  erSvarPaaVarselet,
   gitt,
   KanIkkeUttrykkes,
   kravetErstatter,
@@ -21,6 +34,7 @@ import {
   type Tema,
   type Kravsporsbrevtekst,
   type Standpunktstekster,
+  type Journalen,
   type Tekst,
   type PostenISvaret,
   type Vilkaar,
@@ -56,7 +70,7 @@ import {
   VEDERLAGSLINJENS_ORDLYD as linjeordlyd,
   VEDERLAGSSVARETS_ORDLYD as svarordlyd,
 } from './ordlyd.ts';
-import { erKravpostvarselhjemmel, utenGren } from '../../typer.ts';
+import { erKravpostvarselhjemmel, erVederlagsvarselhjemmel, utenGren } from '../../typer.ts';
 import type {
   Avsnittsdel,
   Krav,
@@ -388,6 +402,59 @@ function oversikt(
   };
 }
 
+/**
+ * Byggherrens innsigelse mot varselet standpunktet `p` gjelder, fra et tidligere svar i vederlaget,
+ * når den står før brevet (`sisteStandpunktTilVarslene`, VS-U87 punkt 9, 10 og 34), ellers
+ * `undefined`.
+ */
+export function innsigelsenFoer(
+  p: Extract<Standpunkt, { art: 'rettidighet' }>,
+  poster: readonly Kravpost[],
+  { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>
+): StandpunktTilVarselet | undefined {
+  const plass = new Map(j.dokumenter.map((d, i) => [d.id, i]));
+  return sisteStandpunktTilVarslene(
+    j.dokumenter
+      .filter((d) => d.id !== nytt.id)
+      .flatMap((d) =>
+        d.svar
+          .filter((x) => x.spor === 'vederlag' && !saken.utenVirkning.includes(x.id))
+          .map((x) => ({
+            s: utenStandpunkterForanEldreKrav(
+              x,
+              saken.varslerIEldreKrav,
+              plass,
+              saken.varslerIEldreKravVedSvaret[x.id]
+            ),
+            dag: dagenSendt({ id: x.id, dokument: d.id }, d) ?? '',
+            lagtTil: erRegistrert(d.opplysninger),
+            paaVarselet: erSvarPaaVarselet(x, j),
+          }))
+      ),
+    poster
+  ).find((x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel && !x.iTide);
+}
+
+/**
+ * VS-U98: varselet etter § 34.1.2 som også er et annet varsel i vederlaget, nevnes med det andre
+ * varselet i parentes.
+ */
+function annetVarsel(p: Extract<Standpunkt, { art: 'rettidighet' }>, j: Journalen): string | null {
+  const e = j.element(p.gjelder);
+  if (
+    p.hjemmel !== '34.1.2' ||
+    e.art !== 'utsagn' ||
+    e.utsagn.art !== 'varsel' ||
+    !varslerOgsaaEtter3412(e.utsagn.hjemmel) ||
+    !erVederlagsvarselhjemmel(e.utsagn.hjemmel)
+  )
+    return null;
+  return BREVTEKSTENS_ORDLYD.omArbeidet(
+    svarordlyd.varseletISvaret[e.utsagn.hjemmel],
+    e.utsagn.arbeid
+  );
+}
+
 /** Brevteksten i vederlagssporet. */
 export const BREVTEKSTEN_I_VEDERLAGET = {
   svaretGjelder: svarordlyd.svaretGjelder,
@@ -406,6 +473,10 @@ export const BREVTEKSTEN_I_VEDERLAGET = {
   trukket: kravetsBeloep,
   varseletISvaret: svarordlyd.varseletISvaret,
   foelgenAvSentVarsel: svarordlyd.foelgenAvSentVarsel,
+  // VS-U87 punkt 34: innsigelsen i svaret på varselet etter § 34.1.2 eller § 34.1.3.
+  innsigelsenFoer: (p, t) =>
+    erVederlagsvarselhjemmel(p.hjemmel) ? innsigelsenFoer(p, [], t)?.dokument : undefined,
+  annetVarsel,
 } satisfies Kravsporsbrevtekst;
 
 /**

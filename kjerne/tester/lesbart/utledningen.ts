@@ -387,12 +387,15 @@ export const UTLEDNINGEN: Lesbar[] = [
     'frosset/standpunkt.ts',
     'relasjon',
     'utenStandpunkterForanEldreKrav',
-    ['frosset/brevtekst.ts:innsigelsenFoer', 'spor/vederlag/utledning.ts:standpunkteneTilVarslene'],
+    [
+      'spor/vederlag/tekst.ts:innsigelsenFoer',
+      'spor/vederlag/utledning.ts:standpunkteneTilVarslene',
+    ],
   ],
   [
     'Saken',
     'relasjon',
     'varslerIEldreKrav varslerIEldreKravVedSvaret varslerIEldreKravVedSvaret.*',
-    ['frosset/brevtekst.ts:innsigelsenFoer'],
+    ['spor/vederlag/tekst.ts:innsigelsenFoer'],
   ],
 ];

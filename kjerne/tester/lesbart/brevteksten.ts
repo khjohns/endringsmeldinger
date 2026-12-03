@@ -839,4 +839,33 @@ export const BREVTEKSTEN: Lesbar[] = [
   ],
   ['LINJENS_ORDLYD', 'brevtekst', 'sent etikettert linje', ['frosset/linje.ts']],
   ['spor/vederlag/ordlyd.ts', 'brevtekst', 'PRODUKTIVITET', ['frosset/ordlyd.ts']],
+  // #1905 punkt 7: innsigelsen fra et tidligere svar og det andre varselet slås opp i sporet.
+  ['Sporsbrevtekst', 'brevtekst', 'innsigelsenFoer annetVarsel', ['frosset/brevtekst.ts']],
+  ['spor/vederlag/tekst.ts', 'brevtekst', 'innsigelsenFoer', ['frosset/brevtekst.ts']],
+  [
+    'frosset/brevdeler.ts',
+    'brevtekst',
+    'erSvarPaaVarselet',
+    ['frosset/brevtekst.ts', 'spor/vederlag/tekst.ts:innsigelsenFoer'],
+  ],
+  [
+    'Dokument',
+    'relasjon',
+    'id',
+    ['spor/vederlag/tekst.ts:innsigelsenFoer', 'spor/frist/tekst.ts:paaberopelsenFoerIFristen'],
+  ],
+  [
+    'frosset/brevdeler.ts:Element',
+    'brevtekst',
+    'art utsagn',
+    ['spor/vederlag/tekst.ts:annetVarsel'],
+  ],
+  ['frosset/ordlyd.ts', 'brevtekst', 'BREVTEKSTENS_ORDLYD', ['spor/vederlag/tekst.ts:annetVarsel']],
+  ['BREVTEKSTENS_ORDLYD', 'brevtekst', 'omArbeidet', ['spor/vederlag/tekst.ts:annetVarsel']],
+  [
+    'VEDERLAGSSVARETS_ORDLYD.varseletISvaret',
+    'brevtekst',
+    '34.1.2 34.1.3 34.3.3 34.4',
+    ['spor/vederlag/tekst.ts:annetVarsel'],
+  ],
 ];

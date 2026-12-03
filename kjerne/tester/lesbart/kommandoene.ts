@@ -404,7 +404,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'Saken',
     'relasjon',
     'utenVirkning',
-    ['frosset/brevtekst.ts:innsigelsenFoer', 'frosset/brevtekst.ts:paaberopelsenFoerIFristen'],
+    ['spor/vederlag/tekst.ts:innsigelsenFoer', 'spor/frist/tekst.ts:paaberopelsenFoerIFristen'],
   ],
   // OV-U104: sammenlikningene samme dag.
   ['Utledning.sendtSammeDag', 'relasjon', 'element med'],

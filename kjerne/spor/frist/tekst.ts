@@ -18,6 +18,7 @@ import {
   type Tekst,
 } from '../../frosset/brevdeler.ts';
 import { standpunktet, virkningen } from '../../frosset/byggeklosser.ts';
+import { dagenSendt } from '../../format/leser.ts';
 import type { Sporslinje } from '../../frosset/linje.ts';
 import { FORHOLDET, INNLEDNINGEN } from '../../frosset/tekst.ts';
 import { Uforstaatt } from '../../format/skjema.ts';
@@ -29,9 +30,9 @@ import {
   svaretGjelderFristvarselet,
   type FristIKravet,
 } from './format.ts';
-import { svarPaaForesporsler } from './frysing.ts';
+import { paaberopelsenSomStaar, svarPaaForesporsler } from './frysing.ts';
 import { fristnoekkel } from './utledning.ts';
-import type { Krav } from '../../typer.ts';
+import type { Krav, Standpunkt } from '../../typer.ts';
 import {
   fristMedDager,
   FRISTKRAVETS_ORDLYD,
@@ -178,6 +179,26 @@ function foresporselenTil(gjelder: string, j: Journalen): string {
   return f.foresporsel;
 }
 
+/**
+ * Påberopelsen etter § 33.4 eller § 33.6.2 standpunktet `p` gjentar eller gir opp, fra et tidligere
+ * svar i fristen: brevet med den første påberopelsen som ikke er gitt opp siden (VS-U88 punkt 9,
+ * VS-U87 punkt 6, 9 og 10, LV-U4 punkt 5), ellers `undefined`.
+ */
+function paaberopelsenFoerIFristen(
+  p: Extract<Standpunkt, { art: 'rettidighet' }>,
+  { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>
+): string | undefined {
+  if (p.hjemmel !== '33.4' && p.hjemmel !== '33.6.2') return undefined;
+  const svarene = j.dokumenter
+    .filter((d) => d.id !== nytt.id)
+    .flatMap((d) =>
+      d.svar
+        .filter((x) => x.spor === 'frist' && !saken.utenVirkning.includes(x.id))
+        .map((s) => ({ dag: dagenSendt({ id: s.id, dokument: d.id }, d) ?? '', s }))
+    );
+  return paaberopelsenSomStaar(svarene, p.hjemmel, p.gjelder);
+}
+
 export const BREVTEKSTEN_I_FRISTEN = {
   varseletISvaret: FRISTSVARETS_ORDLYD.varseletISvaret,
   svaretGjelder: FRISTSVARETS_ORDLYD.svaretGjelder,
@@ -208,6 +229,7 @@ export const BREVTEKSTEN_I_FRISTEN = {
     return i && helt(INNSIGELSENE_I_FRISTEN[i.innsigelse]);
   },
   rettidighetUtenVarsel: { '33.6.2': foresporselenTil },
+  innsigelsenFoer: paaberopelsenFoerIFristen,
   enigI: FRISTSVARETS_ORDLYD.enigI,
   trukket: fristeneMedDager,
 } satisfies Kravsporsbrevtekst;
