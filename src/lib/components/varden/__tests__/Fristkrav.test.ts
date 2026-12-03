@@ -498,6 +498,49 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     expect(JSON.stringify(sendt[0]!.avsnitt)).toMatch(/5\. oktober 2026/);
   });
 
+  it('varselet gitt før kan oppgis som samme korrespondanse som byggherren har lagt til, og kravet sender henvisningen (OV-U131, #2609)', async () => {
+    const bhsBrev = skrevet(
+      medGrunnlag,
+      'BH',
+      {
+        type: 'registrert_brev',
+        spor: ['frist'],
+        sendt: '2026-10-06',
+        korrespondansetype: 'e_post',
+        beskrivelse: 'Varsel om fristforlengelse fra totalentreprenøren.',
+        dokumentasjon: ['v-1'],
+        avsender: 'TE',
+      },
+      new Map([['v-1', BREVET]])
+    );
+    const sendt = await kravskjemaet(bhsBrev);
+    await fireEvent.click(screen.getByRole('button', { name: 'Varselet er gitt før' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Overtakelse' }));
+    await skriv(screen.getByLabelText('Antall dager du krever'), '20');
+    await skriv(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Begrunnelse.');
+    await skriv(screen.getByLabelText('Datoen det ble sendt'), '2026-10-05');
+    await leggVed();
+    const gitt = within(screen.getByRole('group', { name: 'Hvordan ble varselet gitt?' }));
+    await fireEvent.click(gitt.getByRole('radio', { name: 'E-post' }));
+    await skriv(screen.getByLabelText('Kort beskrivelse av varselet'), 'Varsel på e-post.');
+    const samme = within(
+      screen.getByRole('group', { name: /^Har byggherren lagt til varselet\?/ })
+    );
+    await fireEvent.click(
+      samme.getByRole('radio', { name: /Varsel om fristforlengelse fra totalentreprenøren\./ })
+    );
+    await seBrevet();
+    expect(sendt).toHaveLength(1);
+    const bh = bhsBrev.at(-1)!.event_id;
+    expect(sendt[0]!.kommando).toMatchObject({ varsel: { samme_korrespondanse: bh } });
+  });
+
+  it('kontrollsak: uten korrespondanse byggherren har lagt til, spør kravskjemaet ikke om den (OV-U131)', async () => {
+    await kravskjemaet(medGrunnlag);
+    await fireEvent.click(screen.getByRole('button', { name: 'Varselet er gitt før' }));
+    expect(screen.queryByText(/^Har byggherren lagt til/)).toBeNull();
+  });
+
   it('VS-U34, LV-U45: et varsel gitt før i kravet krever typen, og kravet sender den (C1 i #2056)', async () => {
     const sendt = await kravskjemaet(medGrunnlag);
     await fireEvent.click(screen.getByRole('button', { name: 'Varselet er gitt før' }));

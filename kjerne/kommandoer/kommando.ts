@@ -179,6 +179,8 @@ export type Kommando = (
         sendemaate?: Sendemaate;
         beskrivelse?: string;
         dokumentasjon?: string[];
+        /** OV-U131: registreringen motparten har lagt til, som er samme korrespondanse. */
+        samme_korrespondanse?: string;
       };
       /**
        * Vedleggene til påberopelsen, som ID-er i mellomlageret (LV-U14). Dokumentet med
@@ -354,16 +356,18 @@ const varslene = (hjemler: string[]) => ({
   },
 });
 
-/** OV-U80, OV-U98: feltene i et krav, et svar eller en aksept lagt til med datoen det ble sendt. */
-const REGISTRERING = {
+/** OV-U5, VS-U34, OV-U131: feltene i varselet i fristkravet, som et varsel lagt til. */
+const VARSELET_I_KRAVET = {
   sendt: DATO,
   korrespondansetype: KORRESPONDANSETYPE,
   sendemaate: SENDEMAATE,
   beskrivelse: TEKST,
   dokumentasjon: liste(ID),
-  retter: ID,
   samme_korrespondanse: ID,
 };
+
+/** OV-U80, OV-U98: feltene i et krav, et svar eller en aksept lagt til med datoen det ble sendt. */
+const REGISTRERING = { ...VARSELET_I_KRAVET, retter: ID };
 
 const SKJEMA: Record<Kommando['type'], Skjema> = {
   krav: objekt(
@@ -371,16 +375,7 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
       type: { const: 'krav' },
       spor: SPOR,
       innhold: { type: 'object' },
-      varsel: objekt(
-        {
-          sendt: DATO,
-          korrespondansetype: KORRESPONDANSETYPE,
-          sendemaate: SENDEMAATE,
-          beskrivelse: TEKST,
-          dokumentasjon: liste(ID),
-        },
-        ['sendt']
-      ),
+      varsel: objekt(VARSELET_I_KRAVET, ['sendt']),
       utdypning: TEKST,
       utdypninger: UTDYPNINGER,
       forbehold: TEKST,

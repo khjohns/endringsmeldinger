@@ -350,6 +350,24 @@ function rentMiljoe(): NodeJS.ProcessEnv {
   );
 }
 
+/**
+ * Den delen av Playwrights `Request`, `Response` og `Route` skriptet bruker. Playwright er en
+ * global pakke som lastes med `createRequire`, så typene finnes ikke i repoet.
+ */
+interface PwForespoersel {
+  method(): string;
+}
+interface PwSvar {
+  request(): PwForespoersel;
+  url(): string;
+}
+interface PwRute {
+  request(): PwForespoersel;
+  continue(): Promise<void>;
+  fulfill(svar: { status: number; contentType: string; body: string }): Promise<void>;
+  abort(feil: string): Promise<void>;
+}
+
 function globalPlaywright() {
   const rot = execFileSync('npm', ['root', '-g']).toString().trim();
   const krev = createRequire(join(realpathSync(join(rot, 'playwright')), 'package.json'));
@@ -553,7 +571,7 @@ try {
     journal: Journalrad[];
     versjon: number;
     part: Part | null;
-    leveringsoppdrag: { levert: string | null }[];
+    leveringsoppdrag: { levert: string | null; filnavn: string | null }[];
   }
 
   /** Et kall fra siden, med sesjonen, CSRF-tokenet og prosjektet, som skjemaene gjør. */
@@ -852,7 +870,7 @@ try {
         await te.screenshot({ path: join(UT, 'ny-sak-brev.png'), fullPage: true });
         await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
         const svar = te.waitForResponse(
-          (r) => r.request().method() === 'POST' && new URL(r.url()).pathname === '/api/kjerne/saker'
+          (r: PwSvar) => r.request().method() === 'POST' && new URL(r.url()).pathname === '/api/kjerne/saker'
         );
         await te.getByRole('button', { name: 'Send til byggherren', exact: true }).click();
         const sendt = await svar;
@@ -1027,7 +1045,7 @@ try {
       await godta.first().click();
       await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
       let traff = 0;
-      await te.route(kommandoruta, (rute) => {
+      await te.route(kommandoruta, (rute: PwRute) => {
         if (rute.request().method() !== 'POST') return rute.continue();
         traff++;
         const { svar } = tilstand;
@@ -1084,7 +1102,7 @@ try {
     await te.screenshot({ path: join(UT, 'klokke-brevkontroll.png'), fullPage: true });
     await kontrollert.check();
     const sendt = te.waitForResponse(
-      (r) => r.request().method() === 'POST' && r.url().endsWith(`/api/kjerne/saker/${sak}/kommandoer`),
+      (r: PwSvar) => r.request().method() === 'POST' && r.url().endsWith(`/api/kjerne/saker/${sak}/kommandoer`),
       { timeout: 30_000 }
     );
     await te.getByRole('button', { name: 'Send til byggherren', exact: true }).click();

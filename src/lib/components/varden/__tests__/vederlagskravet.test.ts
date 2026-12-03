@@ -134,6 +134,27 @@ describe('vederlagskravet', () => {
     });
   });
 
+  it('«samme dokument» sender også henvisningen til korrespondansen byggherren har lagt til, så kravpostene oppgir dokumentet likt (VS-U53, OV-U131, #2609)', () => {
+    const v = valg();
+    const p3 = nyKravpost(v);
+    Object.assign(p3, { beskrivelse: 'Tetting', form: 'enhetspriser', justert: true });
+    v.poster.push(p3);
+    v.poster[1].varsel = {
+      ...tomtVarselvalg(),
+      art: 'dokument',
+      type: 'brev',
+      dato: '2026-09-28',
+      vedlegg: [{ vedlegg_id: 'f1', filnavn: 'a.pdf', innhold_sha256: 'x', stoerrelse: 1 }],
+      samme: 'bh-1',
+    };
+    p3.varsel = { ...tomtVarselvalg(), art: 'samme', som: v.poster[1].noekkel };
+    const kravet = { art: 'kravet' as const, hjemmel: '34.4' as const };
+    const [, a, b] = vederlagskravet(v, [null, kravet, { ...kravet, hjemmel: '34.3.3' }]).innhold
+      .kravposter as { varsel?: { varsel?: object } }[];
+    expect(a.varsel?.varsel).toMatchObject({ samme_korrespondanse: 'bh-1' });
+    expect(b.varsel).toEqual(a.varsel);
+  });
+
   it('summerer de faste beløpene for seg og anslagene for seg, også per PNS (U-3, U-5)', () => {
     const v = valg();
     v.saerskilt = { beloep: '40 000' };
