@@ -545,6 +545,11 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     expect(within(rad).getByRole('definition').textContent?.trim()).toBe('Regningsarbeid');
     expect(kort.getAllByText('Byggherrens standpunkt')).toHaveLength(1);
     expect(kort.queryByText(/^Hvis /)).toBeNull();
+    // Laget viser brevets tekst om oppgjørsformen, ikke 0 kr (oppdragsgiver 03.12, MM-U50).
+    expect(kort.queryByText('0\u00a0kr')).toBeNull();
+    expect(kort.getByText(/^Byggherren aksepterer ikke/).textContent).toBe(
+      'Byggherren aksepterer ikke totalentreprenørens tilbud, og mener vederlaget skal justeres som regningsarbeid.'
+    );
   });
 });
 

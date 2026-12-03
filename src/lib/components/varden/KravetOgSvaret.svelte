@@ -112,7 +112,9 @@
           {#each k.lagene as l, i (l.lag)}
             <li>
               <Standpunktliste lag={l} nivaa="h3" poster={k.poster} leder={i === 0} />
-              {#if k.krevd !== null}
+              {#if l.forklaring}
+                <p class="forklaring">{l.forklaring}</p>
+              {:else if k.krevd !== null}
                 <Maalrad
                   navn={l.beloep === null ? '' : VEDERLAGET.godkjenner}
                   verdi={l.beloep === null ? null : kroner(l.beloep)}
@@ -228,6 +230,11 @@
     border-top: var(--rule-subtle);
     display: grid;
     gap: var(--spacing-4);
+  }
+  .forklaring {
+    margin-top: var(--spacing-2);
+    font-size: 14px;
+    color: var(--ink-2);
   }
   .ikke-svart {
     margin-top: 6px;

@@ -20,7 +20,7 @@ import { plassene } from '#kjerne/frosset/byggeklosser.ts';
 import type { Krav, Kravpost, Oppgjoersform, Standpunkt, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import { varseleneIEldreKrav, varseletFoerKravet } from '#lib/kjernesak/vederlagskrav.ts';
-import type { Brevet } from './lesing';
+import { underOverskriften, type Brevet } from './lesing';
 import { lageneISvaret, medForbehold, type Svarlaget } from './svarlagene';
 
 /** Et lag i byggherrens svar, med beløpet byggherren godkjenner (U-2). */
@@ -29,6 +29,11 @@ export interface Laget extends Svarlaget {
   beloep: number | null;
   /** Beløpet per post med fast beløp, lest fra samme utregning som summen. */
   postbeloep: ReadonlyMap<string, number>;
+  /**
+   * Brevets tekst om oppgjørsformen når ingen post har et beløp i laget fordi byggherren ikke
+   * godtar oppgjørsformen, i stedet for 0 kr (oppdragsgiver 03.12, #2584). Ellers `null`.
+   */
+  forklaring: string | null;
 }
 
 /** En post i kravet som gjelder, med oppgjørsformen og det krevde beløpet (U-4). */
@@ -98,6 +103,9 @@ function innsigelserIPosten(svar: Svar, id: string): Postinnsigelse[] {
   });
 }
 
+/** Henvisningene til NS 8407 i parentes, som kortet utelater (oppdragsgiver 03.12, #2584). */
+const UTEN_HENVISNING = / \(punkt[\s\u00a0][^)]*\)/g;
+
 /**
  * Kravet som gjelder i vederlaget og byggherrens svar på det, eller `null` uten krav. `alle` er
  * brevene i saken (`brevene(u)`).
@@ -130,20 +138,48 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
   const medBeloep = iLagene.filter(([, lag]) => lag.some((belop) => belop !== null));
   // I et lag står postens siste beløp i laget eller før, også over et lag uten beløp (KA-U72), og
   // 0 kr før det første, som i tabellen i brevet (OV-U73, LV-U33). Summen regnes i hele øre.
-  const lagene: Laget[] = lageneISvaret(u, svar, alle, sporlag, null, innsigelsenIVederlaget).map(
-    (l) => {
-      const postbeloep = new Map<string, number>();
-      let sum = 0n;
-      if (l.iSporet > 0) {
-        for (const [post, lag] of medBeloep) {
-          const belop = lag.slice(0, l.iSporet).findLast((x) => x !== null) ?? 0;
-          postbeloep.set(post, belop);
-          sum += beloep(belop) ?? 0n;
-        }
+  const lagene: (Laget & { harBeloep: boolean })[] = lageneISvaret(
+    u,
+    svar,
+    alle,
+    sporlag,
+    null,
+    innsigelsenIVederlaget
+  ).map((l) => {
+    const postbeloep = new Map<string, number>();
+    let sum = 0n;
+    let harBeloep = false;
+    if (l.iSporet > 0) {
+      for (const [post, lag] of medBeloep) {
+        const foer = lag.slice(0, l.iSporet).findLast((x) => x !== null);
+        harBeloep ||= foer !== undefined;
+        const belop = foer ?? 0;
+        postbeloep.set(post, belop);
+        sum += beloep(belop) ?? 0n;
       }
-      return { ...l, postbeloep, beloep: l.iSporet < 1 ? null : tilTall(sum) };
     }
-  );
+    return {
+      ...l,
+      postbeloep,
+      beloep: l.iSporet < 1 ? null : tilTall(sum),
+      forklaring: null,
+      harBeloep,
+    };
+  });
+  // Byggherren mener en annen oppgjørsform: brevet sier det i punktet for posten, uten beløp.
+  const avvist = new Set<string>();
+  for (const l of lagene) {
+    for (const { standpunkt: sp } of l.standpunkter)
+      if (sp.art === 'oppgjoersform' && !sp.aksepterer && sp.oensket) avvist.add(sp.gjelder);
+    if (l.beloep === null || l.harBeloep || !avvist.size) continue;
+    const punktene = ut.poster.flatMap((p) =>
+      p.kravpost && avvist.has(p.kravpost.id)
+        ? (svarbrev.avsnitt ?? []).filter((a) => a.punkt === p.post)
+        : []
+    );
+    const tekst = punktene.flatMap(underOverskriften).join(' ').replace(UTEN_HENVISNING, '');
+    if (tekst) l.forklaring = tekst;
+  }
   const oversikten = svarbrev.avsnitt?.find((a) => a.punkt === OVERSIKTEN);
   const tabell = oversikten?.oppbygning?.art === 'tabell' ? oversikten.oppbygning.rader : null;
   return {
@@ -154,7 +190,7 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
     })),
     // MM-U50: leseren har kontrollert at nøklene svarer til radene.
     postradene: tabell ? (oversikten?.poster ?? []) : [],
-    lagene,
+    lagene: lagene.map(({ harBeloep: _, ...l }) => l),
     tabell,
     forbehold: medForbehold(u, svar, svarbrev),
   };
