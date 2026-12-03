@@ -653,7 +653,7 @@
 <!-- De andre handlingene ved brevet, etter primærhandlingen og svarene på varslene (#2477). Bare
      aksepten er en knapp, og resten er lenker (A, oppdragsgiver 03.12 i #2591). -->
 {#snippet andreknapper(handlinger: string[])}
-  <div class="knapper">
+  <div class="knapper" class:lenker={!handlinger.some((n) => handlingen(n)?.type === 'godta')}>
     {#each handlinger as n (n)}
       {@const type = n === FORSERING ? 'forsering' : handlingen(n)?.type}
       <Knapp

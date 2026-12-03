@@ -1016,6 +1016,10 @@
     gap: var(--spacing-2);
     padding-top: var(--spacing-1);
   }
+  /* Lenkene ved brevet står like tett som lenkene ved datoen over dem (#2591). */
+  .handling:has(> :global(.lenker:first-child)) {
+    padding-top: 0;
+  }
   .tom p {
     font-size: 14px;
     color: var(--ink-3);
