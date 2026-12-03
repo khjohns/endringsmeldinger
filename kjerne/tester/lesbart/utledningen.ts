@@ -162,6 +162,8 @@ export const UTLEDNINGEN: Lesbar[] = [
       'kommandoer/nyttelast.ts:varslerOmForholdet',
       'spor/forhold/kommando.ts:varseletEtter322',
       'kommandoer/vedlegg.ts:kravetErVarselet',
+      // OV-U135: et krav som har gitt det særskilte varselet, sperrer et nytt fra løsningen.
+      'kommandoer/forutsetninger.ts:forutsetninger',
     ],
   ],
   // VS-U38, OV-U102: påberopelsen som ble sendt først, som utledningen leser den.

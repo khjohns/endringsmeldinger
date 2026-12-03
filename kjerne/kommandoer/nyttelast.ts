@@ -8,7 +8,6 @@
 import { opplistet, PARTEN, PARTENS } from '../frosset/ordlyd.ts';
 import {
   kontrollerKunnskapsdatoen,
-  kunnskapsdatoIVarselet,
   NYTTELAST_I_VEDERLAGET,
   vurderingeneISvaretBarePaaVarselet,
   vurderingeneISvaretPaaVarselet,
@@ -781,10 +780,9 @@ export function nyttelastkontroll(
         if (hinder) return hinder;
       }
       return null;
-    case 'send_varsel':
-      return kunnskapsdatoIVarselet(k, u);
     case 'kunnskapsdato':
       return kontrollerKunnskapsdatoen(k, u);
+    case 'send_varsel':
     case 'trekk':
     case 'foresporsel':
     case 'foresporselssvar':

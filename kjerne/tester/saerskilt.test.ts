@@ -66,7 +66,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
     expect(varsel.data.utsagn).toEqual([{ id, art: 'varsel', hjemmel: '34.1.3' }]);
   });
 
-  it('det særskilte varselet kan sendes etter vederlagskravet, varselet etter § 34.1.2 ikke (OV-U8 (opphevet av OV-U89), VS-U16)', () => {
+  it('det særskilte varselet kan sendes etter vederlagskravet, varselet etter § 34.1.2 ikke (OV-U90, OV-U89 punkt 3, VS-U16)', () => {
     const s = sakMedKrav();
     expect(s.avvist('TE', { ...sendVarsel, varsler: [{ hjemmel: '34.1.2' }] })).toBe(
       'VEDERLAGSKRAV_SENDT'
@@ -74,6 +74,20 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
     expect(s.avvist('TE', sendVarsel)).toBeNull();
     expect(handlinger(s.u(), 'TE')).toEqual(
       expect.arrayContaining(['sende_varsel:34.1.3', 'varsle:34.1.3'])
+    );
+  });
+
+  it('har kravet gitt det særskilte varselet, avvises et nytt fra løsningen, og et varsel sendt utenfor kan legges til (OV-U135, OV-U90)', () => {
+    const s = sakMedKrav();
+    s.send('TE', vederlagskrav(tilbud(150000, { saerskilt: post })));
+    expect(s.avvist('TE', sendVarsel)).toBe('SAERSKILT_VARSEL_GITT_I_KRAVET');
+    expect(handlinger(s.u(), 'TE')).not.toContain('sende_varsel:34.1.3');
+    // OV-U135 gjelder varselet fra løsningen. Et brev sendt utenfor løsningen legges til med sin dato.
+    expect(s.avvist('TE', registrer('34.1.3'))).toBeNull();
+    expect(handlinger(s.u(), 'TE')).toContain('varsle:34.1.3');
+    // Varslene etter § 34.3.3 og § 34.4 sperres ikke (VS-U48).
+    expect(handlinger(s.u(), 'TE')).toEqual(
+      expect.arrayContaining(['sende_varsel:34.3.3', 'sende_varsel:34.4'])
     );
   });
 

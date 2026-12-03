@@ -2897,7 +2897,8 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F373',
-    feilklasse: 'det særskilte varselet etter § 34.1.3 avvises etter vederlagskravet (OV-U8)',
+    feilklasse:
+      'det særskilte varselet etter § 34.1.3 avvises etter et vederlagskrav uten posten (OV-U90)',
     fil: `${K}/kommandoer/forutsetninger.ts`,
     endringer: [
       ["if ('hjemmel' in h) return null;", "if ('hjemmel' in h && !s.krav.length) return null;"],
@@ -7220,12 +7221,15 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2012g',
     feilklasse:
-      'et varsel sendt fra løsningen etter at datoen er oppgitt, oppgir en ny dato (VS-U85, #2012)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
+      'et særskilt varsel sendt fra løsningen etter at kravet har oppgitt datoen, oppgir en ny dato (VS-U85, OV-U135, #2012)',
+    fil: `${K}/kommandoer/forutsetninger.ts`,
     endringer: [
-      ['  return k.varsler.some((v) => v.klar_over_utgiftene !== undefined)', '  return false'],
+      [
+        "        h.type === 'sende_varsel' &&\n        hjemmel === '34.1.3' &&",
+        "        h.type === 'varsle' &&\n        hjemmel === '34.1.3' &&",
+      ],
     ],
-    mal: ['et varsel sendt fra løsningen etter at datoen er oppgitt'],
+    mal: ['et særskilt varsel fra løsningen etter at kravet har oppgitt datoen, avvises'],
   },
   {
     id: 'F2012h',
@@ -9220,6 +9224,61 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/format/leser.ts`,
     endringer: [['  if (manglerBrevhode(h))', '  if (false)']],
     mal: ['et sendt brev i format 2 uten brevhodet gjør saken ikke forstått'],
+  },
+  {
+    id: 'F2599a',
+    feilklasse:
+      'et nytt særskilt varsel fra løsningen godtas når kravet har gitt det særskilte varselet (OV-U135)',
+    fil: `${K}/kommandoer/forutsetninger.ts`,
+    endringer: [['kravSomVarsler(hjemmel, s, () => true).length', '0']],
+    mal: ['har kravet gitt det særskilte varselet, avvises et nytt fra løsningen'],
+  },
+  {
+    id: 'F2599b',
+    feilklasse:
+      'et særskilt varsel sendt utenfor løsningen kan ikke legges til når kravet har gitt varselet (OV-U135)',
+    fil: `${K}/kommandoer/forutsetninger.ts`,
+    endringer: [
+      [
+        "        h.type === 'sende_varsel' &&\n        hjemmel === '34.1.3' &&",
+        "        hjemmel === '34.1.3' &&",
+      ],
+    ],
+    mal: ['har kravet gitt det særskilte varselet, avvises et nytt fra løsningen'],
+  },
+  {
+    id: 'F2599c',
+    feilklasse:
+      'kravet står som varselet for en kravpost også når posten viser til et varsel eller sto i en tidligere versjon (G-1 i BF-52)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [["v.art === 'kravet' && p && hjemmel", 'p && hjemmel']],
+    mal: [
+      'et varsel sendt herfra og et lagt til står med brevet',
+      'en ny kravversjon som retter valget til at kravet er varselet for posten',
+    ],
+  },
+  {
+    id: 'F2599d',
+    feilklasse: 'et varsel lagt til som korrespondanse står som sendt herfra (G-1 i BF-52, OV-U80)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [["v.oppgitt ? 'lagt_til'", "v.oppgitt ? 'sendt'"]],
+    mal: ['et varsel sendt herfra og et lagt til står med brevet'],
+  },
+  {
+    id: 'F2599e',
+    feilklasse:
+      'kravet står som varsel etter § 34.1.2 også der varsel ikke kreves (OV-U15, G-1 i BF-52)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [["if (hjemmel === '34.1.2' && varselEtter3412KrevesIkke(u, null)) return [];", '']],
+    mal: ['i en endring der varsel etter punkt 34.1.2 ikke kreves, er kravet ikke et slikt varsel'],
+  },
+  {
+    id: 'F2599f',
+    feilklasse:
+      'kravversjonen i rekken står som varselet for en post der et eldre krav er varselet etter rettingen (OV-U120, MM-U63, G-1 i BF-52)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [['!gittIEldre.has(`${v.hjemmel} ${v.kravpost}`)', 'true']],
+    mal: ['rettes K3 til en dag før K1, er K3 varselet for P1, og K1 står ikke også som varselet'],
   },
 ];
 

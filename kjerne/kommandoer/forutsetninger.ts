@@ -10,7 +10,7 @@
  */
 
 import { PARTEN } from '../frosset/ordlyd.ts';
-import { sendtFoerGjeldendeSvar, type Utledning } from '../utledning/utled.ts';
+import { kravSomVarsler, sendtFoerGjeldendeSvar, type Utledning } from '../utledning/utled.ts';
 import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
 import {
   FORUTSETNINGER_I_FRISTEN,
@@ -269,7 +269,17 @@ export function forutsetninger(
       // SK-12 og MM-U1: et registrert varsel kan ikke flyttes. Et utledet varsel er ikke registrert.
       if (s.varsler[hjemmel])
         return avvis('VARSEL_REGISTRERT', 'Varselet er registrert og kan ikke flyttes.');
-      // OV-U8: det særskilte varselet etter § 34.1.3 kan sendes også etter vederlagskravet.
+      // OV-U135: har et krav gitt det særskilte varselet, sendes ikke et nytt fra løsningen.
+      if (
+        h.type === 'sende_varsel' &&
+        hjemmel === '34.1.3' &&
+        kravSomVarsler(hjemmel, s, () => true).length
+      )
+        return avvis(
+          'SAERSKILT_VARSEL_GITT_I_KRAVET',
+          'Kravet har gitt det særskilte varselet. Datoen rettes med «Endre datoen» ved varselet, og annet i et innlegg som viser til brevet.'
+        );
+      // OV-U90: det særskilte varselet etter § 34.1.3 kan sendes også etter vederlagskravet.
       if ('hjemmel' in h) return null;
       // VS-U16, OV-U5: etter kravet i sporet kan varselet fra appen bare få en senere dato
       // enn kravet. Et varsel sendt tidligere utenfor appen registreres (MM-U8 (opphevet av MM-U50)).

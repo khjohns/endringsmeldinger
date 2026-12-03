@@ -27,7 +27,7 @@ import { oppgittDatoEtterBrevet } from '../kommandoer/nyttelast.ts';
 import type { Dokument, Journalrad } from '../typer.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { varseletForNyttSvar, venterPaaSvar } from '../utledning/utled.ts';
-import { visning } from '../utledning/visning.ts';
+import { varsleneIVederlaget, visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { utenAvsnitt } from './formatprove.ts';
 import { oppgittDato } from '../spor/forhold/format.ts';
@@ -2271,6 +2271,12 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
           .match(/Totalentreprenøren opplyser at/g)
       ).toHaveLength(3);
       expect(s.u().forstaatt, JSON.stringify(s.u().begrensninger)).toBe(true);
+      // G-1 i BF-52: lesningen av varslene har arbeidet fra kravposten som viser til hvert.
+      expect(varsleneIVederlaget(s.u()).map((v) => [v.hjemmel, v.gitt, v.arbeid])).toEqual([
+        ['34.4', 'lagt_til', 'Pumping'],
+        ['34.3.3', 'lagt_til', 'Spunt'],
+        ['34.4', 'lagt_til', 'Pumping'],
+      ]);
     });
 
     it('samme dokument med ulik dato eller med andre vedlegg for en annen kravpost avvises (VS-U53)', () => {

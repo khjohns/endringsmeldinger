@@ -100,8 +100,6 @@ KJENTE_AVVIK = (
     ("kjerne/kommandoer/nyttelast.ts", "KA-U38", 1, "#1433"),
     ("server/tester/sakslinje.test.ts", "MM-U28", 2, "#1545"),
     ("server/tester/sakslinje.test.ts", "MM-U29", 2, "#1545"),
-    ("kjerne/kommandoer/forutsetninger.ts", "OV-U8", 1, "#1576"),
-    ("kjerne/tester/feilinnfoering.ts", "OV-U8", 1, "#1576"),
     ("kjerne/kommandoer/opprettelse.ts", "OV-U1", 1, "#2420"),
     ("kjerne/tester/feilinnfoering.ts", "OV-U1", 1, "#2420"),
     ("kjerne/tester/opprettelse.test.ts", "OV-U1", 2, "#2420"),

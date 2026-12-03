@@ -739,16 +739,6 @@ function datoenForVarselet(u: Utledning, varselet: string): string | null {
   return funnet ? datoenSomGjelder(u, funnet) : null;
 }
 
-/** VS-U85: et særskilt varsel sendt fra løsningen etter at datoen er oppgitt, oppgir ikke en ny dato. */
-export function kunnskapsdatoIVarselet(
-  k: Extract<Kommando, { type: 'send_varsel' }>,
-  u: Utledning
-): Avvisning | null {
-  return k.varsler.some((v) => v.klar_over_utgiftene !== undefined)
-    ? kunnskapsdatoenErOppgitt(u, 'Varselet')
-    : null;
-}
-
 /**
  * VS-U86 punkt 14 (VS-U82, VS-U84): det egne utsagnet viser til varselet etter § 34.1.3 saken har,
  * det registrerte eller kravet som er det første varselet løsningen kjenner (VS-U85). Sperrene for
