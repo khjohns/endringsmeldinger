@@ -36,6 +36,24 @@ describe('Tidslinje', () => {
     expect(container.querySelectorAll('li')).toHaveLength(2);
   });
 
+  it('en oppgitt dato står med parten skrevet fullt ut, ikke forkortelsen (språkfila, «Partene»)', () => {
+    const d = {
+      dato: '2026-10-01',
+      hva: 'klar_over_utgiftene' as const,
+      oppgittAv: 'TE' as const,
+      brev: {
+        id: 'brev-5',
+        nummer: 5,
+        registrert: '2026-10-02T10:00:00Z',
+        omtale: null,
+        art: 'krav' as const,
+      },
+      spor: [],
+    };
+    render(Tidslinje, { brev: [], datoer: [d], aapen: true });
+    expect(screen.getByText('Oppgitt av totalentreprenøren i brev 5')).toBeInTheDocument();
+  });
+
   it('LV-U44, LV-U45: brevet etter registrert korrespondanse får brevnummeret, ikke versjonen, og det registrerte brevet får ikke noe nummer', () => {
     const dokument = (id: string, nummer: number | null, tittel: string | null, tid: string) => ({
       art: 'dokument',
