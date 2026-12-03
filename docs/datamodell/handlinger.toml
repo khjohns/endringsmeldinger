@@ -322,12 +322,12 @@ mangler = "Ingen nå."
 
 [[handling]]
 id = "V4"
-navn = "Justering av enhetspriser etter punkt 34.3.3"
+navn = "Byggherrens krav om justering av enhetspriser etter punkt 34.3.3, og svaret på det"
 part = "TE og BH"
 spor = ["vederlag"]
-kilde = ["punkt 34.3.3", "OV-U127", "OV-U99"]
+kilde = ["punkt 34.3.3", "OV-U127", "KA-U68", "OV-U99"]
 finnes = "Ja."
-form = "Egen."
+form = "Egen. Byggherrens krav og totalentreprenørens svar avvises (OV-U127 punkt 3). Totalentreprenørens varsel etter punkt 34.3.3 er ikke denne raden: det tas imot som varsel i vederlaget (KA-U68, OV-U115)."
 naar = "Senere."
 tilstander = "Ingen nå."
 status = "venter"
