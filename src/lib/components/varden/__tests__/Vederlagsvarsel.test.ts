@@ -56,6 +56,34 @@ const sisteVarsler = (j: Journalrad[]) =>
     .map(({ hjemmel, arbeid }) => ({ hjemmel, arbeid }));
 
 describe('TE varsler uten krav i vederlaget (BF-37)', () => {
+  it('etter varselet i brev 2 står kravet stiplet øverst i tråden som forslag til neste brev, ikke nederst i kortet (U-10, #2610)', async () => {
+    await aapneSom('te-skal-varsle');
+    const traaden = await screen.findByRole('list', { name: 'Brevene, nyeste først' });
+    const [forslaget, brevet] = within(traaden)
+      .getAllByRole('listitem')
+      .filter((li) => li.parentElement === traaden && !li.classList.contains('maaned'));
+    expect(forslaget!.classList.contains('tom')).toBe(true);
+    expect(
+      within(forslaget!).getByRole('button', { name: 'Send krav om vederlagsjustering' })
+    ).toBeTruthy();
+    expect(brevet!.textContent).toContain('brev 2');
+    expect(screen.getAllByRole('button', { name: 'Send krav om vederlagsjustering' })).toHaveLength(
+      1
+    );
+    expect(screen.queryByRole('region', { name: 'Det du kan gjøre nå' })).toBeNull();
+    // Forslaget åpner kravskjemaet.
+    await fireEvent.click(within(forslaget!).getByRole('button'));
+    expect(await screen.findByRole('group', { name: 'Hva sender du?' })).toBeTruthy();
+  });
+
+  it('byggherren ser ikke forslaget til totalentreprenørens krav i tråden (U-10, kontrollsak)', async () => {
+    await aapneSom('te-skal-varsle', 'BH');
+    const traaden = await screen.findByRole('list', { name: 'Brevene, nyeste først' });
+    expect(traaden.textContent).toContain('brev 2');
+    expect(traaden.querySelector('.tom')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Send krav om vederlagsjustering' })).toBeNull();
+  });
+
   it('kravskjemaet har valget øverst, og «Bare varsle» viser varslene i brevet med varselet som alt er gitt (U-1, U-3, D-2)', async () => {
     await aapneSom('te-skal-varsle');
     await fireEvent.click(

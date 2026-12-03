@@ -37,7 +37,7 @@ Kolonnene for kjernen er handlingsnøklene (`noekkel` i [`forutsetninger.ts`](..
 | V1 | Det senere valget for korrespondanse som er lagt til som dokumentasjon | TE og BH | forhold, vederlag, frist | OV-U84, OV-U17, OV-U99 | Ja. Valget gir korrespondansen virkning. | En form av U6. | Senere. Til den er bygget, legger avsenderen korrespondansen til på nytt med valget. | Som U6. | – | – | – | Ingen nå. |
 | V2 | Forsering | TE | frist | punkt 33.8, OV-U127, OV-U99, FO-U1 | Ja. | Egen sak. | Senere. | Ingen nå. | – | – | – | Ingen nå. |
 | V3 | Endringsordre som egen sak | BH | saken | punkt 31.3, OV-U127, OV-U99 | Ja. | Egen sak. Endringsordren som svar i KOE-saken er en form av G4 og U6. | Senere. | Ingen nå. | – | – | – | Ingen nå. |
-| V4 | Justering av enhetspriser etter punkt 34.3.3 | TE og BH | vederlag | punkt 34.3.3, OV-U127, OV-U99 | Ja. | Egen. | Senere. | Ingen nå. | – | – | – | Ingen nå. |
+| V4 | Byggherrens krav om justering av enhetspriser etter punkt 34.3.3, og svaret på det | TE og BH | vederlag | punkt 34.3.3, OV-U127, KA-U68, OV-U99 | Ja. | Egen. Byggherrens krav og totalentreprenørens svar avvises (OV-U127 punkt 3). Totalentreprenørens varsel etter punkt 34.3.3 er ikke denne raden: det tas imot som varsel i vederlaget (KA-U68, OV-U115). | Senere. | Ingen nå. | – | – | – | Ingen nå. |
 
 ## Sendes som innlegg
 

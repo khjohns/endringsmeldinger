@@ -911,6 +911,8 @@ export interface Sideprops {
   merknad?: Snippet;
   /** Blokken «Varsler du kan sende» under tidslinja på siden for vederlaget (U-1 i BF-52). */
   varselblokk?: Snippet;
+  /** Totalentreprenørens neste brev som forslag, stiplet øverst i tråden (#2610). */
+  forslag?: Snippet;
 }
 
 /**
