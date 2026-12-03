@@ -143,12 +143,12 @@ const MUTASJONER: Mutasjon[] = [
         'import { enighetsgrunnlag, sammenfallStemmer, virkninger as regn } from',
       ],
       [
-        '  const svar = svarberegninger(alleSvar, spor);',
+        '  const svar = svarberegninger(alleSvar);',
         '  const svar = svarberegninger(alleSvar, spor, regler);',
       ],
       [
-        '  spor: Record<Spor, Sporutledning>\n): Record<string, Svarberegning> {',
-        '  spor: Record<Spor, Sporutledning>,\n  regler: Regelsett\n): Record<string, Svarberegning> {',
+        'function svarberegninger(alleSvar: Map<string, Svar>): Record<string, Svarberegning> {',
+        'function svarberegninger(alleSvar: Map<string, Svar>, spor: Record<Spor, Sporutledning>, regler: Regelsett): Record<string, Svarberegning> {',
       ],
       [
         '      virkninger: s.beslutningsgrunnlag.virkninger,',
@@ -340,7 +340,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'visningen sier ikke at svaret gjaldt et annet varsel enn det som er registrert nå (OV-U5)',
     fil: `${K}/utledning/utled.ts`,
-    endringer: [['p.gjelder !== varsel.id;', 'p.gjelder === varsel.id;']],
+    endringer: [['p.gjelder !== varsel &&', 'p.gjelder === varsel &&']],
     mal: ['F-MM-D-itide', 'visningen sier at svaret gjaldt et annet varsel'],
   },
   {
@@ -9361,6 +9361,58 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['byggherren, som ikke er avsenderen, oppgir at brevet er samme korrespondanse'],
   },
   {
+    id: 'F2537b',
+    feilklasse:
+      'etiketten om et annet varsel settes også når det første varselet var registrert før svaret, så et historisk svar gir etiketten (OV-U5, MM-U50, #2537)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [['versjonen(varsel) > versjonen(s.id) &&', 'versjonen(varsel) >= 0 &&']],
+    mal: [
+      'et historisk svar som viser til kravet, får ingen etikett for et varsel registrert før svaret',
+    ],
+  },
+  {
+    id: 'F2537c',
+    feilklasse:
+      'etiketten om et annet varsel settes også for et varsel sendt fra løsningen etter svaret (punkt 21 i MM-U60, #2537)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [
+      [
+        '    foerDagen(\n      datoenSomGjelder(u, { id: varsel, dokument: dokumentet(varsel) }),',
+        '    !foerDagen(\n      datoenSomGjelder(u, { id: varsel, dokument: dokumentet(varsel) }),',
+      ],
+    ],
+    mal: ['et varsel etter punkt 34.3.3 sendt fra løsningen etter svaret samme dag som kravet'],
+  },
+  {
+    id: 'F2628a',
+    feilklasse:
+      'tidslinja for vederlaget viser ikke varselet etter punkt 34.3.3 som er det første varselet etter punkt 34.1.2 (VS-U98, #2628)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [
+      [
+        'const v = egne.find((x) => x.id === foerst && x.hjemmel !== hjemmel);',
+        'const v = egne.find((x) => x.id === foerst && false);',
+      ],
+    ],
+    mal: ['et varsel etter punkt 34.3.3 lagt til med dato 2026-10-03 etter kravet fra 3. oktober'],
+  },
+  {
+    id: 'F2537a',
+    feilklasse:
+      'etiketten om et annet varsel leser varselet med hjemmelen, ikke det første varselet saken kjenner etter punkt 34.1.2 (OV-U5, VS-U98, #2537)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [
+      [
+        'foerst.set(p.hjemmel, varseletFoerBrevet(u, p.hjemmel));',
+        'foerst.set(p.hjemmel, u.spor[VARSELSPOR[p.hjemmel]].varsler[p.hjemmel]?.id);',
+      ],
+    ],
+    mal: [
+      'et uttrykkelig varsel lagt til etter svaret med senere dato enn varselet etter punkt 34.4 gir ingen etikett',
+      'lagt til etter svaret med eldre dato enn kravet gir etiketten',
+    ],
+  },
+  {
     id: 'F2588a',
     feilklasse:
       'brevet sier ikke at regningsarbeidet justeres etter regningene for arbeidet (#2588)',
@@ -9384,6 +9436,56 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['§ 34.2.2 «nei»: byggherren aksepterer ikke tilbudet og oppgir metoden'],
+  },
+  {
+    id: 'F2609a',
+    feilklasse:
+      'varselet etter punkt 33.4 i fristkravet kan ikke vise til korrespondansen motparten har lagt til (OV-U131, #2609)',
+    fil: `${K}/kommandoer/kommando.ts`,
+    endringer: [
+      [
+        '  dokumentasjon: liste(ID),\n  samme_korrespondanse: ID,\n};',
+        '  dokumentasjon: liste(ID),\n};',
+      ],
+    ],
+    mal: ['varselet etter punkt 33.4 i fristkravet viser til byggherrens registrering'],
+  },
+  {
+    id: 'F2609b',
+    feilklasse:
+      'fristkravet godtar henvisningen når varselet etter punkt 33.4 alt står i saken, og den går tapt (OV-U131, VS-U34)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [["'beskrivelse', 'samme_korrespondanse'] as const", "'beskrivelse'] as const"]],
+    mal: ['står varselet etter punkt 33.4 alt i saken, avvises henvisningen i kravet'],
+  },
+  {
+    id: 'F2609c',
+    feilklasse:
+      'kravpostene kan oppgi samme dokument som varsel med ulik henvisning til samme korrespondanse (VS-U53, OV-U131)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        '      beskrivelse,\n      varselet.samme_korrespondanse,\n    ]);',
+        '      beskrivelse,\n    ]);',
+      ],
+    ],
+    mal: ['kravpostene oppgir samme dokument likt, også henvisningen'],
+  },
+  {
+    id: 'F2596a',
+    feilklasse: 'et forhold mangler hjemmelen, så påberopelsen ikke kan sendes (LV-U41, #2596)',
+    fil: `${K}/spor/forhold/tekst.ts`,
+    endringer: [["      { kode: 'kulturminner', hjemmel: '23.3' },\n", '']],
+    mal: ['hvert forhold i formatet påberopes med sin hjemmel'],
+  },
+  {
+    id: 'F2596b',
+    feilklasse: 'påberopelsen viser til en annen bestemmelse enn forholdets (LV-U41, #2596)',
+    fil: `${K}/spor/forhold/tekst.ts`,
+    endringer: [
+      ["{ kode: 'kulturminner', hjemmel: '23.3' }", "{ kode: 'kulturminner', hjemmel: '24.1' }"],
+    ],
+    mal: ['hvert forhold i formatet påberopes med sin hjemmel'],
   },
 ];
 
