@@ -17,6 +17,7 @@ import { minnebane } from './bane.ts';
 import { bygg } from './baner.ts';
 import { mellomlager } from './klient.ts';
 import { SOM_BREV } from './brevet.ts';
+import { FRISTKRAV, PAABEROPELSE, sak, VARSELBREVET } from './brevsak.ts';
 
 type Data = Record<string, unknown>;
 
@@ -372,5 +373,119 @@ describe('opplysningen i journalen', () => {
     expect(grunner({ avsender: 'TE', samme_korrespondanse: randomUUID() }, 'BH')).toEqual([
       'samme korrespondanse viser ikke til en gjeldende registrering i saken (OV-U131)',
     ]);
+  });
+});
+
+/**
+ * #2609: varselet etter punkt 33.4 i fristkravet og varselet for en kravpost i vederlagskravet
+ * skrives som egne registreringer før kravet, og den som legger dem til, kan oppgi at de er samme
+ * korrespondanse (OV-U131). Kjernen bruker henvisningen som for de andre registreringene (OV-U132).
+ */
+describe('henvisningen i varselet i kravskjemaet (OV-U131, #2609)', () => {
+  const dokumentet = (ekstra: Data = {}): Data => ({
+    sendt: '2026-09-28',
+    ...SOM_BREV,
+    dokumentasjon: [brevet],
+    ...ekstra,
+  });
+  const fristkrav = (ekstra: Data = {}): Data => ({
+    ...FRISTKRAV,
+    varsel: { ...FRISTKRAV.varsel, ...ekstra },
+  });
+  const vederlagskrav = (...varsler: Data[]): Data => ({
+    type: 'krav',
+    spor: 'vederlag',
+    innhold: {
+      kravposter: varsler.map((varsel, i) => ({
+        beskrivelse: `Post ${i + 1}`,
+        oppgjoersform: 'regningsarbeid',
+        varsel: { art: 'gitt', varsel },
+      })),
+    },
+  });
+  /** Saken med forholdet og byggherrens registrering av totalentreprenørens brev. */
+  const saken = (avsender: Part = 'TE') => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const bh = s.send('BH', dokumentasjon({ sendt: '2026-09-28', avsender }));
+    return { s, bh: bh.event_id };
+  };
+  /** Raden med det registrerte varselet handlingen skrev. */
+  const varselraden = (s: ReturnType<typeof sak>) =>
+    s.journal
+      .filter((r) =>
+        (r.data.utsagn as { art?: string }[] | undefined)?.some((x) => x.art === 'varsel')
+      )
+      .at(-1)!;
+  const grupperI = (s: ReturnType<typeof sak>) => gruppene(s.u());
+
+  it('varselet etter punkt 33.4 i fristkravet viser til byggherrens registrering, og tråden viser korrespondansen én gang (OV-U131, OV-U132)', () => {
+    const { s, bh } = saken();
+    s.send('TE', fristkrav({ samme_korrespondanse: bh }));
+    const rad = varselraden(s);
+    expect(rad.data.samme_korrespondanse).toBe(bh);
+    const u = s.u();
+    expect(u.begrensninger).toEqual([]);
+    expect(u.spor.frist.varsler['33.4']?.dokument).toBe(rad.event_id);
+    expect(grupperI(s)).toEqual([[bh, rad.event_id]]);
+    expect(u.ikkeVurderteBrev).toEqual([]);
+  });
+
+  it('henvisningen i varselet i fristkravet prøves som i et varsel lagt til for seg: ulik avsender avvises; kontrollsak: uten henvisningen godtas kravet', () => {
+    const { s, bh } = saken('BH');
+    const a = s.avvisning('TE', fristkrav({ samme_korrespondanse: bh }));
+    expect([a?.regel, a?.melding]).toEqual([
+      'ULIK_AVSENDER',
+      'Varselet etter punkt 33.4: Korrespondansen motparten har lagt til, er fra byggherren, og kan ikke være samme korrespondanse som korrespondanse fra totalentreprenøren.',
+    ]);
+    expect(s.avvist('TE', fristkrav())).toBeNull();
+  });
+
+  it('står varselet etter punkt 33.4 alt i saken, avvises henvisningen i kravet; kontrollsak: bare datoen godtas', () => {
+    const { s, bh } = saken();
+    s.send('TE', {
+      type: 'varsel',
+      ...SOM_BREV,
+      varsler: [{ hjemmel: '33.4' }],
+      ...dokumentet({ dokumentasjon: [VARSELBREVET] }),
+    });
+    const kravet = (varsel: Data): Data => ({
+      ...FRISTKRAV,
+      varsel: { sendt: '2026-09-28', ...varsel },
+    });
+    expect(s.avvisning('TE', kravet({ samme_korrespondanse: bh }))).toEqual({
+      regel: 'VARSEL_REGISTRERT',
+      melding:
+        'Varselet etter punkt 33.4 står alt i saken, så kravet kan bare oppgi datoen for det. Fjern en henvisning til korrespondansen motparten har lagt til.',
+    });
+    expect(s.avvist('TE', kravet({}))).toBeNull();
+  });
+
+  it('varselet for en kravpost i vederlagskravet viser til byggherrens registrering (OV-U131, OV-U132)', () => {
+    const { s, bh } = saken();
+    s.send('TE', vederlagskrav(dokumentet({ samme_korrespondanse: bh })));
+    const rad = varselraden(s);
+    expect(rad.data.samme_korrespondanse).toBe(bh);
+    const u = s.u();
+    expect(u.begrensninger).toEqual([]);
+    expect(grupperI(s)).toEqual([[bh, rad.event_id]]);
+    expect(u.ikkeVurderteBrev).toEqual([]);
+  });
+
+  it('henvisningen i varselet for en kravpost prøves med nummeret på kravposten; kontrollsak: uten henvisningen godtas kravet', () => {
+    const { s, bh } = saken('BH');
+    const a = s.avvisning('TE', vederlagskrav(dokumentet({ samme_korrespondanse: bh })));
+    expect([a?.regel, a?.melding]).toEqual([
+      'ULIK_AVSENDER',
+      'Varselet for kravpost nr. 1: Korrespondansen motparten har lagt til, er fra byggherren, og kan ikke være samme korrespondanse som korrespondanse fra totalentreprenøren.',
+    ]);
+    expect(s.avvist('TE', vederlagskrav(dokumentet()))).toBeNull();
+  });
+
+  it('kravpostene oppgir samme dokument likt, også henvisningen (VS-U53); kontrollsak: lik henvisning godtas', () => {
+    const { s, bh } = saken();
+    const med = dokumentet({ samme_korrespondanse: bh });
+    expect(s.avvist('TE', vederlagskrav(med, dokumentet()))).toBe('UGYLDIG_FORM');
+    expect(s.avvist('TE', vederlagskrav(med, med))).toBeNull();
   });
 });

@@ -20,8 +20,12 @@ import {
   innsigelsenIForholdet,
   oppgittDato,
 } from '#kjerne/spor/forhold/format.ts';
-import { FORHOLDSGRUPPER } from '#kjerne/spor/forhold/ordlyd.ts';
-import { forholdet, forholdsordene, type Forholdsordene } from '#kjerne/spor/forhold/tekst.ts';
+import {
+  FORHOLDSGRUPPER,
+  forholdet,
+  forholdsordene,
+  type Forholdsordene,
+} from '#kjerne/spor/forhold/tekst.ts';
 import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
 import { plassene } from '#kjerne/frosset/byggeklosser.ts';
 import { datoForDokumentet, manglerBrevhode } from '#kjerne/format/leser.ts';
@@ -907,6 +911,8 @@ export interface Sideprops {
   merknad?: Snippet;
   /** Blokken «Varsler du kan sende» under tidslinja på siden for vederlaget (U-1 i BF-52). */
   varselblokk?: Snippet;
+  /** Totalentreprenørens neste brev som forslag, stiplet øverst i tråden (#2610). */
+  forslag?: Snippet;
 }
 
 /**

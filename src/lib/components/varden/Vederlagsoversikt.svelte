@@ -56,6 +56,7 @@
     kunnskapsdatoVarselet = null,
     onkunnskapsdato,
     varselblokk,
+    forslag,
   }: Sideprops = $props();
 
   const alle = $derived(brevene(u));
@@ -157,6 +158,7 @@
     dokumentasjon={u.ikkeVurderteBrev}
     sammeDag={sendtSammeDag(u)}
     venterPaaSvar={betegnelser.vederlag === 'venter_paa_svar'}
+    {forslag}
     {oeverst}
     nederst={fristen}
     {vist}

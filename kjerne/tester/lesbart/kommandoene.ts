@@ -14,14 +14,15 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   // OV-U5: varselet i fristkravet har datoen og brevet som vedlegg.
   ['Kommando.varsel', 'kommando', 'sendt dokumentasjon'],
-  // VS-U34: er varselet registrert, står typen, sendemåten og beskrivelsen i brevet med det.
+  // VS-U34: er varselet registrert, står typen, sendemåten, beskrivelsen og henvisningen etter
+  // OV-U131 i brevet med det.
   [
     'Kommando.varsel',
     'kommando',
-    'korrespondansetype sendemaate beskrivelse',
+    'korrespondansetype sendemaate beskrivelse samme_korrespondanse',
     ['kommandoer/nyttelast.ts:nyttelastkontroll'],
   ],
-  ['BARE_LAGT_TIL', 'kommando', 'korrespondansetype sendemaate beskrivelse'],
+  ['BARE_LAGT_TIL', 'kommando', 'korrespondansetype sendemaate beskrivelse samme_korrespondanse'],
   [
     'kommandoer/kommando.ts',
     'kommando',
@@ -160,7 +161,12 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   // VS-U87 punkt 23: dokumentet kravskjemaet legger til, står i valget av varsel på kravposten.
   ['spor/vederlag/kommando.ts:dokumentvarselet', 'kommando', 'art varsel'],
-  ['Dokumentvarsel', 'kommando', 'dokumentasjon sendt korrespondansetype sendemaate beskrivelse'],
+  // VS-U53, OV-U131: kravpostene oppgir samme dokument likt, også henvisningen.
+  [
+    'Dokumentvarsel',
+    'kommando',
+    'dokumentasjon sendt korrespondansetype sendemaate beskrivelse samme_korrespondanse',
+  ],
   ['kommandoer/skriving.ts:Utfall', 'kommando', 'godtatt hendelser neste avvisning'],
   [
     'Avvisning',
