@@ -847,7 +847,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F105',
     feilklasse: 'brevet for trekk av forholdet sier ikke hva trekket ikke opphever (KA-U22)',
-    fil: `${K}/frosset/brevtekst.ts`,
+    fil: `${K}/frosset/ordlyd.ts`,
     endringer: [
       [
         ' Trekket opphever ikke et pålegg, en endringsordre, en utførelsesplikt eller byggherrens rettigheter etter en avtale.`',
@@ -1038,7 +1038,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F129',
     feilklasse: 'revisjonen viser ikke til svaret den erstatter (HF-U1)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['  s.erstatter\n    ? ` Dette er', '  false\n    ? ` Dette er']],
+    endringer: [['s.erstatter ? ORD.forrigeSvar', 'false ? ORD.forrigeSvar']],
     mal: ['en revisjon viser til svaret den erstatter'],
   },
   {
@@ -1068,8 +1068,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        '  if (!brevet) return `byggherren gjør ikke gjeldende at ${omVarselet} kom for sent.`;',
-        "  if (!brevet) return 'byggherren gjør ikke gjeldende at varselet kom for sent.';",
+        'if (!brevet) return ORD.gjoerIkkeGjeldende(omVarselet);',
+        'if (!brevet) return ORD.gjoerIkkeGjeldende(ORD.varselet);',
       ],
     ],
     mal: ['nevner hjemmelen etter § 32.2-preklusjonen (LV-U5)'],
@@ -1079,10 +1079,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'innsigelsen som gis opp, nevner ikke varselet etter § 33.4 (LV-U5)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
-      [
-        'og gjør ikke gjeldende at ${omVarselet} kom for sent.`',
-        'og gjør ikke gjeldende at varselet kom for sent.`',
-      ],
+      ['return ORD.girOpp(brevet, omVarselet);', 'return ORD.girOpp(brevet, ORD.varselet);'],
     ],
     mal: ['svaret på kravet gir opp innsigelsen i svaret på varselet'],
   },
@@ -1092,8 +1089,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        'const omVarselet = `${varseletISvaret(p.hjemmel)}${annetVarsel} i ',
-        "const omVarselet = `${varseletISvaret(p.hjemmel === '32.2' ? '34.1.2' : '32.2')}${annetVarsel} i ",
+        'const omVarselet = ORD.omVarselet(\n    varseletISvaret(p.hjemmel),',
+        "const omVarselet = ORD.omVarselet(\n    varseletISvaret(p.hjemmel === '32.2' ? '34.1.2' : '32.2'),",
       ],
     ],
     mal: ['nevner hjemmelen etter § 32.2-preklusjonen (LV-U5)'],
@@ -1139,12 +1136,9 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F139',
     feilklasse: 'brevteksten i varselet fra appen viser ikke til saken (VS-U15)',
-    fil: `${K}/frosset/brevtekst.ts`,
+    fil: `${K}/frosset/ordlyd.ts`,
     endringer: [
-      [
-        'at totalentreprenøren vil kreve ${VIL_KREVE[hjemmel]}${arbeidet} som følge av forholdet i ${sak}.`',
-        'at totalentreprenøren vil kreve ${VIL_KREVE[hjemmel]}${arbeidet}.`',
-      ],
+      ['${forArbeidet(arbeid)} som følge av forholdet i ${sak}.`', '${forArbeidet(arbeid)}.`'],
     ],
     mal: ['med teksten i VS-U15', 'med teksten i LV-U19'],
   },
@@ -1526,7 +1520,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F213',
     feilklasse:
       'linjen sier «subsidiært» også fra tredje ledd, ikke «videre subsidiært» (HF-U2, #492)',
-    fil: `${K}/frosset/byggeklosser.ts`,
+    fil: `${K}/frosset/ordlyd.ts`,
     endringer: [["lag === 2 ? 'subsidiært' : 'videre subsidiært'", "'subsidiært'"]],
     mal: ['linjen ordner byggherrens standpunkter'],
   },
@@ -2125,7 +2119,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F291',
     feilklasse: 'brevteksten lister vedleggenes ID i stedet for filnavnet (arbeidsvalg 10 i #790)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['`«${v.filnavn}»`', '`«${v.vedlegg_id}»`']],
+    endringer: [['(v) => v.filnavn)', '(v) => v.vedlegg_id)']],
     mal: ['et brev med vedlegg får et avsnitt som lister filnavnene'],
   },
   // Runde 9, gruppe K: #870 p1 og p3, tillegg b til #698.
@@ -3440,7 +3434,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtittel.ts`,
     endringer: [
       [
-        "!d.utsagn.some(\n      (x) =>\n        x.art in UTSAGNSTITTEL ||\n        x.art === 'korrigering' ||\n        x.art === 'retting' ||\n        x.art === 'innlegg'\n    )",
+        "!d.utsagn.some(\n      (x) =>\n        harUtsagnstittel(x.art) ||\n        x.art === 'korrigering' ||\n        x.art === 'retting' ||\n        x.art === 'innlegg'\n    )",
         'false',
       ],
     ],
@@ -3459,13 +3453,13 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F442',
     feilklasse: 'henvisningen bruker brevnummeret, ikke merkingen frosset på brevet (LV-U53)',
     fil: `${K}/frosset/brevdeler.ts`,
-    endringer: [['`brev ${d.merking} av', '`brev ${d.brevnummer} av']],
+    endringer: [['OMTALEN.medMerking(d.merking,', 'OMTALEN.medMerking(String(d.brevnummer),']],
     mal: ['et brev fra løsningen omtales med merkingen og datoen'],
   },
   {
     id: 'F443',
     feilklasse: 'registrert korrespondanse omtales med feil type (LV-U42)',
-    fil: `${K}/frosset/tekst.ts`,
+    fil: `${K}/frosset/ordlyd.ts`,
     endringer: [["e_post: { ubestemt: 'e-post',", "e_post: { ubestemt: 'brev',"]],
     mal: ['registrert korrespondanse omtales med parten, typen og datoen'],
   },
@@ -3473,7 +3467,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F694',
     feilklasse:
       'et notat eller annet dokument omtales som et notat, også når det er et annet dokument (LV-U42, arbeidsvalget 1 A 16.11 i #807)',
-    fil: `${K}/frosset/tekst.ts`,
+    fil: `${K}/frosset/ordlyd.ts`,
     endringer: [["notat: { ubestemt: 'dokument',", "notat: { ubestemt: 'notat',"]],
     mal: ['registrert korrespondanse omtales med parten, typen og datoen'],
   },
@@ -3721,7 +3715,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'brevteksten omtaler saken med sak-ID-en, ikke koden (S3 i #1497, LV-U44)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
-      ['sak: `sak ${sakensKode(saken.sakskode)} («', 'sak: `sak ${saken.tittel.length} («'],
+      ['sak: ORD.sak(sakensKode(saken.sakskode),', 'sak: ORD.sak(String(saken.tittel.length),'],
     ],
     mal: ['et brev fra løsningen omtales med merkingen og datoen'],
   },
@@ -3793,8 +3787,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        'const omVarselet = `${varseletISvaret(p.hjemmel)}${annetVarsel} i ${j.brevet(j.dokumentetTil(gjelder))}`;',
-        'const omVarselet = `${varseletISvaret(p.hjemmel)}${annetVarsel} i ${j.brevet(krav.dokument)}`;',
+        '    annetVarsel,\n    j.brevet(j.dokumentetTil(gjelder))\n',
+        '    annetVarsel,\n    j.brevet(krav.dokument)\n',
       ],
     ],
     mal: ['svaret på versjon 2 påberoper varselet i den første versjonen'],
@@ -3899,11 +3893,11 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F460',
     feilklasse: 'korrigeringen viser ikke til brevet med opplysningen (MM-U59 punkt 10, LV-U53)',
-    fil: `${K}/frosset/brevtekst.ts`,
+    fil: `${K}/frosset/ordlyd.ts`,
     endringer: [
       [
-        '. I ${j.brevet(dokument)} oppga totalentreprenøren ${norskDato(tidligere)}.`;',
-        '. Totalentreprenøren oppga tidligere ${norskDato(tidligere)}.`;',
+        '. I ${brevet} oppga totalentreprenøren ${tidligere}.`',
+        '. Totalentreprenøren oppga tidligere ${tidligere}.`',
       ],
     ],
     mal: ['brevet har teksten i punkt 10', 'i svikt og andre forhold gjelder korrigeringen'],
@@ -5029,7 +5023,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'svaret på forholdet ved svikt i et tidligere brev omtales som et avslag (LV-U41, MM-U50)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['          : harRisikoen(j.krav(g.gjelder))', '          : false']],
+    endringer: [['    : harRisikoen(j.krav(g.gjelder))', '    : false']],
     mal: ['står med ordene det hadde: byggherren har ikke risikoen'],
   },
   {
@@ -6392,7 +6386,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'brevet som gjentar innsigelsen mot varselet for kravposten, viser ikke til den (VS-U77 punkt 9, #2177)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [["const jf = brevet ? `, jf. innsigelsen i ${brevet}` : '';", "const jf = '';"]],
+    endringer: [["const jf = brevet ? ORD.jfInnsigelsen(brevet) : '';", "const jf = '';"]],
     mal: ['brevet som gjentar innsigelsen mot varselet for kravposten, viser til brevet'],
   },
   {
@@ -6621,7 +6615,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'oppgivelsen i svaret på kravposten gjengir innsigelsen i svaret på varselet med andre ord enn brevet brukte (MM-U50, VS-U77 punkt 31, #2177)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [["${iSvaretPaaVarselet ? 'kom for sent' : forSent}", '${forSent}']],
+    endringer: [['iSvaretPaaVarselet ? ORD.komForSent : forSent', 'forSent']],
     mal: ['svaret på kravposten etter punkt 34.4 kan gi opp innsigelsen'],
   },
   {
@@ -6853,7 +6847,10 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'lagslinjen i andre lag sier «heller ikke» (LV-U79, #2337)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
-      ['vilkaaretILagslinjen(navnene, plass > 2)', 'vilkaaretILagslinjen(navnene, plass > 1)'],
+      [
+        'vilkaaretILagslinjen([foerste, ...resten], plass > 2)',
+        'vilkaaretILagslinjen([foerste, ...resten], plass > 1)',
+      ],
     ],
     mal: ['lagslinjen for hver kravpost nevner bare innsigelsen som rammer posten'],
   },
@@ -6870,7 +6867,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'byggherrens forbehold for et svar står uten navnet på kravet i et brev med flere svar (LV-U81, #2337)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['        tekst && flere\n', '        tekst && false\n']],
+    endringer: [['tekst && flere ? [ORD.forbeholdFor', 'tekst && false ? [ORD.forbeholdFor']],
     mal: ['LV-U81: brevet har ett punkt «Forbehold», sist'],
   },
   {
@@ -7539,7 +7536,10 @@ const MUTASJONER: Mutasjon[] = [
       'svaret på ett av to varsler etter samme bestemmelse i samme brev sier ikke hvilket arbeid varselet gjelder (VS-U87 punkt 27, #1823)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
-      ["${e.utsagn.arbeid === undefined ? '' : ` for arbeidet «${e.utsagn.arbeid}»`}", ''],
+      [
+        '          e.utsagn.arbeid,\n          j.brevet(e.dokument)',
+        '          undefined,\n          j.brevet(e.dokument)',
+      ],
     ],
     mal: ['svaret på ett av to varsler i samme brev nevner arbeidet'],
   },
@@ -7548,7 +7548,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'kravposten som viser til ett av to varsler i samme brev, sier ikke hvilket arbeid varselet gjelder (VS-U87 punkt 23 og 27, #1823)',
     fil: `${K}/frosset/brevdeler.ts`,
-    endringer: [['  const hva = arbeid === undefined ? om', '  const hva = true ? om']],
+    endringer: [['  const hva = `${om}${forArbeidet(arbeid)}`;', '  const hva = om;']],
     mal: ['en kravpost viser til ett av varslene i brevet'],
   },
   {
@@ -7748,10 +7748,8 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F1377d',
     feilklasse: 'innlegget mangler henvisningen til brevet det viser til (MM-U47 punkt 2, LV-U53)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      ['      return `${part} viser til ${j.brevet(u.gjelder)}:`;', '      return `${part}:`;'],
-    ],
+    fil: `${K}/frosset/ordlyd.ts`,
+    endringer: [['`${stor(PARTEN[part])} viser til ${brevet}:`', '`${stor(PARTEN[part])}:`']],
     mal: ['totalentreprenørens innlegg viser til byggherrens svar med merkingen og datoen'],
   },
   {
@@ -8042,7 +8040,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'forbeholdene på to svar på varsler etter samme bestemmelse i ett brev har samme ledetekst, uten arbeidet (VS-U87 punkt 27, #2451)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['    ? ` for arbeidet «${e.utsagn.arbeid}»`', "    ? ''"]],
+    endringer: [['? e.utsagn.arbeid : undefined', '? undefined : undefined']],
     mal: [
       'forbeholdet på hvert av to svar på varsler etter samme bestemmelse sier hvilket arbeid det gjelder',
     ],
@@ -8521,7 +8519,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'brevet med rettingen sier ikke hvilket arbeid varselet gjelder (VS-U87 punkt 27, U-3 i BF-50)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [[': `${omtale} for arbeidet «${arbeid}»`;', ': omtale;']],
+    endringer: [
+      [
+        'ORD.omArbeidet(varseletISvaret(hjemmel), arbeid)',
+        'ORD.omArbeidet(varseletISvaret(hjemmel), undefined)',
+      ],
+    ],
     mal: [
       'brevet nevner arbeidet når brevet med varselet har flere varsler etter samme bestemmelse',
     ],
@@ -8836,8 +8839,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        '${varseletISvaret(p.hjemmel)}${annetVarsel} i ',
-        '${varseletISvaret(p.hjemmel)}${annetVarsel.slice(0, 0)} i ',
+        '    varseletISvaret(p.hjemmel),\n    annetVarsel,\n',
+        '    varseletISvaret(p.hjemmel),\n    null,\n',
       ],
     ],
     mal: ['svaret på kravet om varselet kom i tide (true) viser til varselet'],
@@ -9161,7 +9164,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2572d',
     feilklasse: 'brevet med rettingen kaller en påberopelse lagt til et krav (docs/sprak.md)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [["paaberopelse ? 'Påberopelsen' : e.art", 'e.art']],
+    endringer: [["paaberopelse ? 'paaberopelse' : e.art", 'e.art']],
     mal: ['brevet med rettingen av en påberopelse lagt til kaller den påberopelsen'],
   },
   {
@@ -9202,6 +9205,22 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['svikt viser til § 33.1 b og § 34.1.2'],
+  },
+  {
+    id: 'F2297e',
+    feilklasse: 'beløpet i brevet mister ørene (LV-U4 punkt 2, B-13)',
+    fil: `${K}/frosset/ordlyd.ts`,
+    endringer: [["${rest === '00' ? '' : `,${rest}`}", '']],
+    mal: ['kroner og datoer i Oslo'],
+  },
+  {
+    id: 'F2297f',
+    feilklasse: 'lagslinjen i tredje lag sier ikke «heller ikke» (LV-U79)',
+    fil: `${K}/frosset/ordlyd.ts`,
+    endringer: [['  if (hellerIkke) return', '  if (false) return']],
+    mal: [
+      'LV-U79, OV-U117: lagslinjen for hver kravpost nevner bare innsigelsen som rammer posten, med navn og uten punktnummer',
+    ],
   },
 ];
 

@@ -5,6 +5,7 @@
  * regelversjonen; innholdet står i brevet (KA-U10 (opphevet av MM-U50)).
  */
 
+import { opplistet, PARTEN, PARTENS } from '../frosset/ordlyd.ts';
 import {
   kontrollerKunnskapsdatoen,
   kunnskapsdatoIVarselet,
@@ -18,7 +19,7 @@ import { UgyldigVurdering } from '../regler/feil.ts';
 import { ELDRE_SVAR } from './forutsetninger.ts';
 import { datoEtterRettingene } from '../utledning/rettingen.ts';
 import { detSomRettes, type DetSomRettes } from './rettingen.ts';
-import { klarOverUtgiftene, norskDato, opplistet, PARTEN, PARTENS } from '../frosset/brevdeler.ts';
+import { klarOverUtgiftene, norskDato } from '../frosset/brevdeler.ts';
 import { datoFor, dokumenterI, kalenderdag } from '../format/leser.ts';
 import { erKalenderdato } from '../format/skjema.ts';
 import {
@@ -37,7 +38,9 @@ import {
 import type { Regelsett } from '../regler/regelsett.ts';
 import { hjemmelenGjelder, iSporet } from '../frosset/byggeklosser.ts';
 import { avvikIResultatet, regnUtSvar, utenforOmfanget } from '../frosset/utregning.ts';
+
 import { svaretBlirEndringsordre } from '../frosset/frysing.ts';
+
 import {
   datoenSomGjelder,
   kravSomVarsler,

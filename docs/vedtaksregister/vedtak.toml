@@ -33801,6 +33801,217 @@ tekst = '''
 ‹Korrigering av datoen pålegget ble mottatt i sak <kode>›, og i svikt og andre forhold ‹Korrigering av datoen totalentreprenøren ble klar over forholdet i sak <kode>›. Dette var alternativ B da LV-U55 ble avgjort.'''
 anbefalt = true
 
+[[gruppe.vedtak]]
+klasse = "vedtak"
+id = "OV-U130"
+dato = 2026-12-03
+hvem = "oppdragsgiver"
+kilde = ["#2506", "BF-49 U-10"]
+sporsmal = '''
+Spørsmål 1 ordrett slik det ble stilt 03.12 i #2506 ([kommentaren 7375993011](https://github.com/khjohns/endringsmeldinger/issues/2506#issuecomment-7375993011)), under overskriften «Spørsmål til oppdragsgiver om #2506 (samme korrespondanse lagt til av begge parter), 03.12». Foran spørsmålene sto: «Avgjort og ikke spurt om: avsenderens dato er datoen for utsagnet, og fristene regnes fra den. Løsningen viser begge datoene med parten som oppga dem (OV-U123 punkt 11, OV-U85). Brevet bruker avsenderens dato (LV-U62). Mener mottakeren at datoen er feil, sier mottakeren det i begrunnelsen for svaret eller i et innlegg (MM-U48).»
+
+**1. Når avsenderen legger til korrespondanse motparten alt har lagt til.** OV-U99 punkt 2 sier at avsenderen legger korrespondansen til på nytt «med henvisning til den første registreringen (OV-U17)». Den første registreringen kan være motpartens (OV-U84), men en retting etter OV-U17 gjelder bare egen side.
+- **A (anbefalt):** En henvisning til egen registrering er en retting etter OV-U17. En henvisning til motpartens registrering sier bare at det er samme korrespondanse. Motpartens registrering står, og begge vises med datoen og parten som oppga den.
+- **B:** Henvisningen retter også motpartens registrering. Den står da bare i historikken, og motpartens dato vises ikke. Det strider mot OV-U123 punkt 11.
+- **C:** Henvisningen gjelder bare egen side. At det er samme korrespondanse som motparten har lagt til, er en egen opplysning.
+- Styrer: om henvisningen kan gå på tvers av sidene.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 03.12, ordrett ([#2506](https://github.com/khjohns/endringsmeldinger/issues/2506#issuecomment-7376514963)): «ja til alle anbefalingene for 2506.» Det betyr 1 A, 2 A, 3 A, 4 A, 5 A og 6 A. Valgt: A.'''
+forhold = [
+  { art = "presiserer", vedtak = "ov-u99" },
+  { art = "presiserer", vedtak = "ov-u123" },
+]
+folge = '''
+Presiserer henvisningen til den første registreringen i OV-U99 punkt 2 og i beslutningsdelen og punkt 23 i [samlevedtaket for brev sendt utenfor løsningen, versjon 2](#samlevedtak-brev-utenfor-2). Bygges i #2506.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+En henvisning til egen registrering er en retting etter OV-U17. En henvisning til motpartens registrering sier bare at det er samme korrespondanse. Motpartens registrering står, og begge vises med datoen og parten som oppga den.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Henvisningen retter også motpartens registrering. Den står da bare i historikken, og motpartens dato vises ikke. Det strider mot OV-U123 punkt 11.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Henvisningen gjelder bare egen side. At det er samme korrespondanse som motparten har lagt til, er en egen opplysning.'''
+forkastet = true
+
+[[gruppe.vedtak.sitat]]
+kilde = "hovedplanen"
+tekst = "med henvisning til den første registreringen (OV-U17)"
+utdrag = true
+
+[[gruppe.vedtak]]
+klasse = "vedtak"
+id = "OV-U131"
+dato = 2026-12-03
+hvem = "oppdragsgiver"
+kilde = ["#2506", "BF-49 U-10"]
+sporsmal = '''
+Spørsmål 2 ordrett slik det ble stilt 03.12 i #2506 ([kommentaren 7375993011](https://github.com/khjohns/endringsmeldinger/issues/2506#issuecomment-7375993011)). Det som sto foran spørsmålene, står i OV-U130.
+
+**2. Hvem som oppgir at det er samme korrespondanse, og når.**
+- **A (anbefalt):** Den som legger til korrespondansen, kan oppgi at den er samme korrespondanse som en motparten har lagt til, også når den som legger til ikke er avsenderen. Opplysningen gis når korrespondansen legges til, gis én gang og krever ikke godkjenning. Den avvises når de to registreringene oppgir ulik avsender.
+- **B:** Begge sider kan knytte to registreringer sammen senere, med en egen handling. Det er en ny handling og krever et vedtak etter OV-U97.
+- **C:** Løsningen slutter at det er samme korrespondanse når filene er like, uten opplysning fra partene. Strider mot OV-U123 punkt 4 og 9, og svikter når partene har ulike kopier, for eksempel én med mottaksstempel.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 03.12, ordrett ([#2506](https://github.com/khjohns/endringsmeldinger/issues/2506#issuecomment-7376514963)): «ja til alle anbefalingene for 2506.» Det betyr 1 A, 2 A, 3 A, 4 A, 5 A og 6 A. Valgt: A.'''
+forhold = [
+  { art = "utvider", vedtak = "ov-u123" },
+]
+folge = '''
+Utvider registreringen av korrespondanse i [samlevedtaket for brev sendt utenfor løsningen, versjon 2](#samlevedtak-brev-utenfor-2) med opplysningen om at det er samme korrespondanse. Navnet på opplysningen i journalen (spørsmål 6 A) er ført som arbeidsvalg i #2506, ikke som post. Bygges i #2506.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Den som legger til korrespondansen, kan oppgi at den er samme korrespondanse som en motparten har lagt til, også når den som legger til ikke er avsenderen. Opplysningen gis når korrespondansen legges til, gis én gang og krever ikke godkjenning. Den avvises når de to registreringene oppgir ulik avsender.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Begge sider kan knytte to registreringer sammen senere, med en egen handling. Det er en ny handling og krever et vedtak etter OV-U97.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Løsningen slutter at det er samme korrespondanse når filene er like, uten opplysning fra partene. Strider mot OV-U123 punkt 4 og 9, og svikter når partene har ulike kopier, for eksempel én med mottaksstempel.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+klasse = "vedtak"
+designdel = "at tråden viser korrespondansen én gang, med begge datoene og hvem som oppga hver"
+id = "OV-U132"
+dato = 2026-12-03
+hvem = "oppdragsgiver"
+kilde = ["#2506", "BF-49 U-10"]
+sporsmal = '''
+Spørsmål 3 ordrett slik det ble stilt 03.12 i #2506 ([kommentaren 7375993011](https://github.com/khjohns/endringsmeldinger/issues/2506#issuecomment-7375993011)). Det som sto foran spørsmålene, står i OV-U130.
+
+**3. Hva opplysningen virker på.**
+- **A (anbefalt):** Bare visningen. Tråden viser korrespondansen én gang, med begge datoene og hvem som oppga hver. Ingen regel leser opplysningen. Når avsenderens registrering har virkning, regnes motpartens ikke lenger blant korrespondansen løsningen ikke vurderer (merknaden etter OV-U19 og OV-U86).
+- **B:** Som A, men merknaden står for motpartens registrering til motparten har rettet den bort.
+- **C:** Avsenderens registrering gjør motpartens til det samme utsagnet. Det er valget etter OV-U84, som venter etter OV-U99 punkt 2.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 03.12, ordrett ([#2506](https://github.com/khjohns/endringsmeldinger/issues/2506#issuecomment-7376514963)): «ja til alle anbefalingene for 2506.» Det betyr 1 A, 2 A, 3 A, 4 A, 5 A og 6 A. Valgt: A.'''
+forhold = [
+  { art = "snevrer inn", vedtak = "ov-u86" },
+  { art = "presiserer", vedtak = "ov-u123" },
+]
+folge = '''
+Snevrer inn merknaden i OV-U86 for motpartens registrering når avsenderens registrering har virkning. Presiserer visningen av begge datoene i punkt 11 i [samlevedtaket for brev sendt utenfor løsningen, versjon 2](#samlevedtak-brev-utenfor-2). Bygges i #2506.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Bare visningen. Tråden viser korrespondansen én gang, med begge datoene og hvem som oppga hver. Ingen regel leser opplysningen. Når avsenderens registrering har virkning, regnes motpartens ikke lenger blant korrespondansen løsningen ikke vurderer (merknaden etter OV-U19 og OV-U86).'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Som A, men merknaden står for motpartens registrering til motparten har rettet den bort.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Avsenderens registrering gjør motpartens til det samme utsagnet. Det er valget etter OV-U84, som venter etter OV-U99 punkt 2.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+klasse = "vedtak"
+id = "OV-U133"
+dato = 2026-12-03
+hvem = "oppdragsgiver"
+kilde = ["#2506", "BF-49 U-10"]
+sporsmal = '''
+Spørsmål 4 ordrett slik det ble stilt 03.12 i #2506 ([kommentaren 7375993011](https://github.com/khjohns/endringsmeldinger/issues/2506#issuecomment-7375993011)). Det som sto foran spørsmålene, står i OV-U130.
+
+**4. Om opplysningen kan fjernes.**
+- **A (anbefalt):** Den fjernes ikke for seg. Siden som oppga den, retter sin egen registrering etter OV-U17 ved å legge korrespondansen til på nytt uten opplysningen. Motparten kan ikke fjerne den.
+- **B:** Siden som oppga den, kan trekke den med en egen handling (vedtak etter OV-U97).
+- **C:** Begge sider kan fjerne den.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 03.12, ordrett ([#2506](https://github.com/khjohns/endringsmeldinger/issues/2506#issuecomment-7376514963)): «ja til alle anbefalingene for 2506.» Det betyr 1 A, 2 A, 3 A, 4 A, 5 A og 6 A. Valgt: A.'''
+forhold = [
+  { art = "presiserer", vedtak = "ov-u123" },
+]
+folge = '''
+Presiserer rettingen i punkt 23 i [samlevedtaket for brev sendt utenfor løsningen, versjon 2](#samlevedtak-brev-utenfor-2) for opplysningen i OV-U131. Bygges i #2506.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Den fjernes ikke for seg. Siden som oppga den, retter sin egen registrering etter OV-U17 ved å legge korrespondansen til på nytt uten opplysningen. Motparten kan ikke fjerne den.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Siden som oppga den, kan trekke den med en egen handling (vedtak etter OV-U97).'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Begge sider kan fjerne den.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+klasse = "vedtak"
+designdel = "at visningen sier hvem som ga opplysningen"
+id = "OV-U134"
+dato = 2026-12-03
+hvem = "oppdragsgiver"
+kilde = ["#2506", "BF-49 U-10"]
+sporsmal = '''
+Spørsmål 5 ordrett slik det ble stilt 03.12 i #2506 ([kommentaren 7375993011](https://github.com/khjohns/endringsmeldinger/issues/2506#issuecomment-7375993011)). Det som sto foran spørsmålene, står i OV-U130.
+
+**5. Når partene er uenige om at det er samme korrespondanse.**
+- **A (anbefalt):** Opplysningen står som partens opplysning, og visningen sier hvem som ga den. Motparten bestrider den i et innlegg eller i begrunnelsen for svaret, som for en bestridt dato (OV-U123 punkt 9 og 11, MM-U48).
+- **B:** Motparten kan avvise opplysningen, og registreringene vises da hver for seg.
+- **C:** Opplysningen gjelder først når motparten har bekreftet den.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 03.12, ordrett ([#2506](https://github.com/khjohns/endringsmeldinger/issues/2506#issuecomment-7376514963)): «ja til alle anbefalingene for 2506.» Det betyr 1 A, 2 A, 3 A, 4 A, 5 A og 6 A. Valgt: A.'''
+forhold = [
+  { art = "presiserer", vedtak = "ov-u123" },
+  { art = "bygger på", vedtak = "mm-u48" },
+]
+folge = '''
+Presiserer punkt 9 og 11 i [samlevedtaket for brev sendt utenfor løsningen, versjon 2](#samlevedtak-brev-utenfor-2) for opplysningen i OV-U131, og legger MM-U48 til grunn for bestridelsen. Bygges i #2506.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Opplysningen står som partens opplysning, og visningen sier hvem som ga den. Motparten bestrider den i et innlegg eller i begrunnelsen for svaret, som for en bestridt dato (OV-U123 punkt 9 og 11, MM-U48).'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Motparten kan avvise opplysningen, og registreringene vises da hver for seg.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Opplysningen gjelder først når motparten har bekreftet den.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Fullmakt og intern godkjenning"
 etter = '''

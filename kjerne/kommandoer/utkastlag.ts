@@ -4,8 +4,10 @@
  * sporene importerer den tilbake.
  */
 
-import { etikett, laget, type Svarinnhold } from '../frosset/byggeklosser.ts';
+import { etikett } from '../frosset/ordlyd.ts';
+import { laget, type Svarinnhold } from '../frosset/byggeklosser.ts';
 import { innsigelserSvaretLesesMed, virkninger } from '../frosset/standpunkt.ts';
+
 import { UgyldigVurdering } from '../regler/feil.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { grunnerFraForholdet } from '../spor/forhold/frysing.ts';

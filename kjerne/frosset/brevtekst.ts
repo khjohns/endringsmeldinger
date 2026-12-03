@@ -15,6 +15,15 @@
  */
 
 import { laastMedOppbygning, sakensKode, tekstenIDelen } from './tekst.ts';
+import {
+  BREVTEKSTENS_ORDLYD as ORD,
+  etikett,
+  INNSIGELSEN_MOT,
+  liste,
+  medHardeMellomrom,
+  stor,
+  vilkaaretILagslinjen,
+} from './ordlyd.ts';
 import { dagenSendt, erRegistrert, registrertDato } from '../format/leser.ts';
 import { etterAkseptfristen } from '../regler/akseptfrist.ts';
 import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
@@ -24,7 +33,7 @@ import {
   utenStandpunkterForanEldreKrav,
   type StandpunktTilVarselet,
 } from './standpunkt.ts';
-import { etikett, hjemmelenGjelder, iSporet, laget } from './byggeklosser.ts';
+import { hjemmelenGjelder, iSporet, laget } from './byggeklosser.ts';
 import { iBrevetsRekkefoelge, svaretGjelder } from './brevtittel.ts';
 import type { Subsidiaergrunn } from '../regler/forhold.ts';
 import { tilTall } from '../regler/beloep.ts';
@@ -33,9 +42,7 @@ import {
   Journalen,
   KanIkkeUttrykkes,
   kravpostenI,
-  liste,
   norskDato,
-  stor,
   type Kravsporsbrevtekst,
   type Saken,
   type Sporsbrevtekst,
@@ -53,7 +60,6 @@ import {
   helt,
   klarOverUtgiftene,
   kunnskapsdatoTekst,
-  PARTENS,
   UtdypningUtenPunkt,
 } from './brevdeler.ts';
 import {
@@ -63,7 +69,7 @@ import {
   STANDPUNKTENE_I_FORHOLDET,
 } from '../spor/forhold/tekst.ts';
 import { BREVTEKSTEN_I_VEDERLAGET, STANDPUNKTENE_I_VEDERLAGET } from '../spor/vederlag/tekst.ts';
-import { justeringstekst, PRODUKTIVITET } from '../spor/vederlag/ordlyd.ts';
+import { justeringstekst } from '../spor/vederlag/ordlyd.ts';
 import { kravposterI, krevdProduktivitet } from '../spor/vederlag/format.ts';
 import { BREVTEKSTEN_I_FRISTEN, STANDPUNKTENE_I_FRISTEN } from '../spor/frist/tekst.ts';
 import { paaberopelsenSomStaar } from '../spor/frist/frysing.ts';
@@ -71,14 +77,11 @@ import {
   FORBEHOLDET,
   FORHOLDET,
   INNLEDNINGEN,
-  INNSIGELSEN_MOT,
   kroner,
-  medHardeMellomrom,
   OVERSIKTEN,
   UTEN_BEGRUNNELSE_I_SVARET,
   AKSEPTFRISTEN,
   VARSELPUNKTET,
-  vilkaaretILagslinjen,
 } from './tekst.ts';
 import {
   erKravpostvarselhjemmel,
@@ -108,8 +111,6 @@ import type {
 import { DATOEN_GJELDER, innholdIForholdet } from '../spor/forhold/format.ts';
 import { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
 
-const PART: Record<Part, string> = { TE: 'Totalentreprenøren', BH: 'Byggherren' };
-
 /**
  * Brevteksten for dokumentet `nytt`, som parten sender i appen nå. `foer` er
  * journalen før brevet. `utdypninger` er partens utdypning per element og per punkt, uten
@@ -130,7 +131,7 @@ export function lagBrevtekst(
     j,
     saken,
     nytt,
-    sak: `sak ${sakensKode(saken.sakskode)} («${saken.tittel}»)`,
+    sak: ORD.sak(sakensKode(saken.sakskode), saken.tittel),
   };
 
   const avsnitt: Avsnitt[] = [];
@@ -269,7 +270,7 @@ export function lagBrevtekst(
     }
     const punktene = svarpunkter(s, t, regler, {
       ns,
-      del: flere ? `Svar på ${svaretGjelder(s).del}` : null,
+      del: flere ? ORD.svardelen(svaretGjelder(s).del) : null,
       subsidiaertTilForholdet,
       forholdetStaar,
     });
@@ -287,7 +288,7 @@ export function lagBrevtekst(
       leggPunkter(u.id, [
         {
           punkt: VARSELPUNKTET,
-          overskrift: VARSELNAVN[uttrykkbar(u.hjemmel)],
+          overskrift: ORD.varselnavn[uttrykkbar(u.hjemmel)],
           avsnitt: [utsagnstekst(u, t, regler)],
         },
       ]);
@@ -300,9 +301,7 @@ export function lagBrevtekst(
     forbeholdene.forEach(({ s, tekst }, i) => {
       const foerst = i === 0 ? [overskrift, ...(omForholdet ? [omForholdet.setninger] : [])] : [];
       const ledetekst =
-        tekst && flere
-          ? [`Forbehold for svaret på ${svaretGjelder(s).del}${forArbeidet(s, j)}:`]
-          : [];
+        tekst && flere ? [ORD.forbeholdFor(svaretGjelder(s).del, arbeidet(s, j))] : [];
       avsnitt.push({
         gjelder: s.id,
         punkt: FORBEHOLDET,
@@ -315,7 +314,7 @@ export function lagBrevtekst(
   // A4: vedleggene står i teksten med filnavnet, så det som fryses, er teksten og
   // vedleggene (LV-U2, arbeidsvalg 10 i #790).
   if (nytt.dokumentasjon.length)
-    legg(nytt.id, `Brevet har vedlegg: ${liste(nytt.dokumentasjon.map((v) => `«${v.filnavn}»`))}.`);
+    legg(nytt.id, ORD.vedlegg(nytt.dokumentasjon.map((v) => v.filnavn)));
   return avsnitt;
 }
 
@@ -351,25 +350,6 @@ interface OmForholdet {
   setninger: string;
 }
 
-/** Bestemmelsen varselet er gitt etter; etter OV-U25 gjelder varselet i § 34.1.3 tredje ledd bare annet ledd (LV-U29). */
-const VARSLET_ETTER: Record<Kravvarselhjemmel, string> = {
-  '33.4': 'NS 8407 punkt 33.4',
-  '34.1.2': 'NS 8407 punkt 34.1.2',
-  '34.1.3': 'NS 8407 punkt 34.1.3 tredje ledd',
-  '34.3.3': 'NS 8407 punkt 34.3.3 første ledd',
-  '34.4': 'NS 8407 punkt 34.4',
-};
-
-/** TEs eget varsel, slik brevteksten nevner det (LV-U4 punkt 3, OV-U5). */
-const VARSEL_OM: Record<Kravvarselhjemmel, string> = {
-  '33.4': `om fristforlengelse etter ${VARSLET_ETTER['33.4']}`,
-  '34.1.2': `om vederlagsjustering etter ${VARSLET_ETTER['34.1.2']}`,
-  '34.1.3': `om særskilt justering for nedsatt produktivitet eller forstyrrelser etter ${VARSLET_ETTER['34.1.3']}`,
-  // Ordlyden for varslene etter § 34.3.3 og § 34.4 er design etter VS-U48 (#1663).
-  '34.3.3': `om justering av enhetsprisene etter ${VARSLET_ETTER['34.3.3']}`,
-  '34.4': `om regningsarbeid etter ${VARSLET_ETTER['34.4']}`,
-};
-
 /** Svaret på forholdet i brevet, eller gjeldende svar før brevet (A2, OV-U32). */
 function svaretPaaForholdet({ j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>) {
   return (
@@ -392,7 +372,7 @@ function forholdetErUbesvart(s: Svar, { saken, nytt }: Pick<Tekst, 'saken' | 'ny
 }
 
 /** Punktet for utdypningen for hele svaret, under den faste teksten etter GR-U34 (KA-U87 punkt 1). */
-const FORBEHOLDSPUNKTET = { punkt: FORBEHOLDET, overskrift: 'Forbehold' } as const;
+const FORBEHOLDSPUNKTET = { punkt: FORBEHOLDET, overskrift: ORD.forbehold } as const;
 
 /**
  * Det svaret `s` i brevet gjelder, slik overskriften og forbeholdet nevner det (LV-U80, LV-U81),
@@ -456,7 +436,10 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
         plass,
         post,
         vilkaar: null,
-        tekst: `Byggherren godkjenner etter dette ${kroner(p.begrenset!)} av de krevde ${kroner(tilTall(krevdProduktivitet(krav)!))}.`,
+        tekst: ORD.begrensetProduktivitet(
+          kroner(p.begrenset!),
+          kroner(tilTall(krevdProduktivitet(krav)!))
+        ),
       });
       beloepene.push({ post: 'produktivitet', plass, beloep: p.begrenset! });
       // Designdelen i VS-U86, U-9 i BF-48: TEs siste opplysning om kunnskapsdatoen før svaret,
@@ -545,7 +528,7 @@ function punkteneISvaret(
     );
   const iBrevet = temaene.filter((tema) => ledd.some((l) => l.punkt === tema.punkt));
   const punkter: Tema[] = utenLagFoerst ? medPunkteneUtenLagFoerst(iBrevet, ledd) : iBrevet;
-  if (oversikten) punkter.push({ punkt: OVERSIKTEN, overskrift: 'Oversikt' });
+  if (oversikten) punkter.push({ punkt: OVERSIKTEN, overskrift: ORD.oversikt });
 
   // LV-U79, LV-U34: lagslinjen nevner innsigelsene i det nærmeste laget foran som rammer standpunktet.
   const vilkaarI = (lag: number): Vilkaar[] => [
@@ -555,9 +538,14 @@ function punkteneISvaret(
   const lagslinje = (plass: number, post: PostenISvaret): Avsnittsdel => {
     const linje = { art: 'lagslinje', etikett: stor(etikett(plass)) } as const;
     for (let lag = plass - 1; lag >= 1; lag--) {
-      const navnene = [...new Set(vilkaarI(lag).flatMap((v) => (v.rammer(post) ? [v.navn] : [])))];
-      if (navnene.length)
-        return { ...linje, fortsettelse: `, ${vilkaaretILagslinjen(navnene, plass > 2)}` };
+      const [foerste, ...resten] = new Set(
+        vilkaarI(lag).flatMap((v) => (v.rammer(post) ? [v.navn] : []))
+      );
+      if (foerste !== undefined)
+        return {
+          ...linje,
+          fortsettelse: `, ${vilkaaretILagslinjen([foerste, ...resten], plass > 2)}`,
+        };
     }
     return linje;
   };
@@ -614,15 +602,9 @@ function medPunkteneUtenLagFoerst(punkter: Tema[], ledd: Svarledd[]): Tema[] {
 }
 
 /** Temaene i svaret på et varsel som står alene (VS-U96 punkt 30–32). */
-const TEMAENE_I_SVARET_PAA_VARSELET: Tema[] = [
-  { punkt: FORHOLDET, overskrift: 'Forholdet' },
-  { punkt: '34.1.2', overskrift: 'Varselet om vederlagsjustering (punkt 34.1.2)' },
-  { punkt: '34.1.3', overskrift: 'Varselet om særskilt vederlagsjustering (punkt 34.1.3)' },
-  { punkt: '34.3.3', overskrift: 'Varselet om justering av enhetsprisene (punkt 34.3.3)' },
-  { punkt: '34.4', overskrift: 'Varselet om regningsarbeid (punkt 34.4)' },
-  { punkt: '33.4', overskrift: 'Varselet om fristforlengelse (punkt 33.4)' },
-  { punkt: 'justering', overskrift: 'Justering av enhetsprisene (punkt 34.3.2)' },
-];
+const TEMAENE_I_SVARET_PAA_VARSELET: Tema[] = (
+  [FORHOLDET, '34.1.2', '34.1.3', '34.3.3', '34.4', '33.4', 'justering'] as const
+).map((punkt) => ({ punkt, overskrift: ORD.temaetIVarselsvaret[punkt] }));
 
 /**
  * Byggherrens svar på et varsel som står alene (VS-U96 punkt 30–32, VS-U79), i
@@ -649,7 +631,7 @@ function svarpunkterPaaVarselet(s: Svar, t: Tekst, nr: Svardelen): Brevpunkt[] {
           vilkaar: p.iTide ? null : helt(INNSIGELSEN_MOT.varselet(p.hjemmel)),
           tekst: stor(
             erKravpostvarselhjemmel(p.hjemmel)
-              ? varseltekst(p, 'varselet', [], t)
+              ? varseltekst(p, ORD.varselet, [], t)
               : rettidighetIVarselet(p, s, j)
           ),
         };
@@ -667,7 +649,7 @@ function svarpunkterPaaVarselet(s: Svar, t: Tekst, nr: Svardelen): Brevpunkt[] {
     ledd,
     fra,
     temaene: TEMAENE_I_SVARET_PAA_VARSELET,
-    innledning: `Byggherren svarer på ${beskriv(s.gjelder, j)}.${forrigeSvar(s, j)}`,
+    innledning: `${ORD.svarerPaa(beskriv(s.gjelder, j))}${forrigeSvar(s, j)}`,
     oversikten: null,
   });
 }
@@ -694,14 +676,12 @@ function rettidighetIVarselet(
     id = forrige.erstatter;
   }
   if (p.iTide)
-    return foerst
-      ? `byggherren gir opp innsigelsen i ${foerst} og gjør ikke gjeldende at varselet kom for sent.`
-      : 'byggherren gjør ikke gjeldende at varselet kom for sent.';
+    return foerst ? ORD.girOpp(foerst, ORD.varselet) : ORD.gjoerIkkeGjeldende(ORD.varselet);
   return forSentMedFoelgen(
     brevtekstI(s.spor),
-    'varselet',
+    ORD.varselet,
     p.hjemmel,
-    foerst ? `, jf. innsigelsen i ${foerst}` : ''
+    foerst ? ORD.jfInnsigelsen(foerst) : ''
   );
 }
 
@@ -714,10 +694,9 @@ function forSentMedFoelgen(
   om: string,
   hjemmel: Hjemmel,
   jf: string,
-  kom = 'kom for sent'
+  kom = ORD.komForSent
 ): string {
-  const foelgen = sporet.foelgenAvSentVarsel?.[hjemmel];
-  return `byggherren gjør gjeldende at ${om} ${kom}${jf}${foelgen ? `, og ${foelgen}` : ''}.`;
+  return ORD.forSent(om, kom, jf, sporet.foelgenAvSentVarsel?.[hjemmel]);
 }
 
 /**
@@ -732,7 +711,7 @@ const akseptfristpunktet = (s: Svar): Brevpunkt[] =>
         {
           punkt: AKSEPTFRISTEN,
           overskrift: null,
-          avsnitt: [`Akseptfrist: ${norskDato(s.akseptfrist)}.`],
+          avsnitt: [ORD.akseptfrist(norskDato(s.akseptfrist))],
         },
       ];
 
@@ -755,16 +734,14 @@ function innledningen(s: Svar, krav: Krav, { j }: Tekst): string {
   const sporet = brevtekstI(s.spor);
   // VS-U96 punkt 39: brevet sier at byggherren ikke har tatt stilling til kravet. Ordlyden er design.
   const innledning = s.bareVarselet
-    ? `Byggherren svarer bare på varselet i totalentreprenørens krav om ${sporet.kravetOm} i ${j.brevet(krav.dokument)}. Byggherren har ikke tatt stilling til kravet.`
+    ? ORD.bareVarselet(sporet.kravetOm!, j.brevet(krav.dokument))
     : sporet.innledning(krav, { j });
   return `${innledning}${forrigeSvar(s, j)}`;
 }
 
 /** LV-U73: setningene om byggherrens forrige svar, med mellomrom foran, eller ingenting. */
 const forrigeSvar = (s: Svar, j: Journalen): string =>
-  s.erstatter
-    ? ` Dette er byggherrens nye svar. Byggherrens forrige svar står i ${j.brevet(j.svar(s.erstatter).dokument)}.`
-    : '';
+  s.erstatter ? ORD.forrigeSvar(j.brevet(j.svar(s.erstatter).dokument)) : '';
 
 /** Punktet standpunktet står i (LV-U34): punktet i sporet, eller bestemmelsen for rettidigheten. */
 function punktetFor(p: Standpunkt, sporet: Sporsbrevtekst, krav: Krav): string {
@@ -809,14 +786,7 @@ function forholdetsLag(
     plass: i + 1,
     vilkaar: helt(GRUNNEN_I_LAGSLINJEN[grunn]),
     tekst:
-      grunn === 'prekludert'
-        ? `Byggherren har i ${brevet} gjort gjeldende at totalentreprenørens varsel etter NS 8407 punkt 32.2 kom for sent.`
-        : // MM-U50, LV-U41: det byggherren sa i det tidligere svaret, med de samme ordene.
-          g.beslutningsgrunnlag.varslingsplikt
-          ? `Byggherren har avslått kravet på endringsordre i ${brevet}.`
-          : harRisikoen(j.krav(g.gjelder))
-            ? `Byggherren har i ${brevet} svart at byggherren ikke har risikoen for forholdet.`
-            : `Byggherren har avslått forholdet i ${brevet}.`,
+      ORD.forholdetIEtTidligereBrev[grunn === 'prekludert' ? 'prekludert' : avslaget(g, j)](brevet),
   }));
   return { forskyvning: grunner.length, ledd, vilkaar: new Map() };
 }
@@ -862,23 +832,32 @@ function innsigelseneIForesporselen(t: Tekst): Fastholdt[] {
   const ut: Fastholdt[] = [];
   if (preklusjonen)
     ut.push({
-      hva: `at ${varseletISvaret('32.2')} i ${j.brevet(j.dokumentetTil(preklusjonen.gjelder))} kom for sent, jf. innsigelsen i ${j.brevet(preklusjonen.dokument)}`,
+      hva: ORD.foresporselen.sentVarsel(
+        varseletISvaret('32.2'),
+        j.brevet(j.dokumentetTil(preklusjonen.gjelder)),
+        j.brevet(preklusjonen.dokument)
+      ),
       varslene: [preklusjonen.gjelder],
     });
 
   const g = svaretPaaForholdet(t);
   if (g && grunnerFraForholdet(g, g.beslutningsgrunnlag.virkninger).includes('avslaatt')) {
     // MM-U50, LV-U41: det byggherren sa i svaret, med de samme ordene som i svarene (`forholdetsLag`).
-    const avslaget = g.beslutningsgrunnlag.varslingsplikt
-      ? 'avslaget av kravet på endringsordre'
-      : harRisikoen(j.krav(g.gjelder))
-        ? 'at byggherren ikke har risikoen for forholdet'
-        : 'avslaget av forholdet';
-    ut.push({ hva: `${avslaget}, jf. svaret i ${j.brevet(g.dokument)}`, varslene: [] });
+    ut.push({
+      hva: ORD.foresporselen.jfSvaret(
+        ORD.foresporselen.avslaget[avslaget(g, j)],
+        j.brevet(g.dokument)
+      ),
+      varslene: [],
+    });
   }
   if (etter334)
     ut.push({
-      hva: `at ${varseletISvaret('33.4')} i ${j.brevet(j.dokumentetTil(etter334.gjelder))} kom for sent, jf. innsigelsen i ${j.brevet(etter334.dokument)}`,
+      hva: ORD.foresporselen.sentVarsel(
+        varseletISvaret('33.4'),
+        j.brevet(j.dokumentetTil(etter334.gjelder)),
+        j.brevet(etter334.dokument)
+      ),
       varslene: [etter334.gjelder],
     });
   return ut;
@@ -889,12 +868,8 @@ function forbeholdetIForesporselen(t: Tekst): string[] {
   const innsigelser = innsigelseneIForesporselen(t).map((i) => i.hva);
   if (!innsigelser.length) return [];
   return [
-    ...innsigelser.map((hva, i) =>
-      i === 0
-        ? `Byggherren fastholder ${etikett(1)} ${hva}.`
-        : `${stor(etikett(i + 1))} fastholder byggherren ${hva}.`
-    ),
-    `Forespørselen sendes for det tilfellet at ${innsigelser.length > 1 ? 'innsigelsene' : 'innsigelsen'} ikke fører frem.`,
+    ...innsigelser.map((hva, i) => ORD.foresporselen.fastholder(i + 1, hva)),
+    ORD.foresporselen.sendesForTilfellet(innsigelser.length > 1),
   ];
 }
 
@@ -921,10 +896,10 @@ function forbeholdetForForholdet(s: Svar, { j, saken, nytt }: Tekst): string[] {
   if (!forholdetErUbesvart(s, { saken, nytt })) return [];
   if (!s.paaberopelse) throw new KanIkkeUttrykkes(`${s.id} viser ikke til påberopelsen`);
   const paaberopelse = j.krav(s.paaberopelse);
-  return [
-    `Byggherren har ennå ikke svart på totalentreprenørens ${paaberopelsenAvForholdet(paaberopelse)} i ${j.brevet(paaberopelse.dokument)}.`,
-    'Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.',
-  ];
+  return ORD.forbeholdetForForholdet(
+    paaberopelsenAvForholdet(paaberopelse),
+    j.brevet(paaberopelse.dokument)
+  );
 }
 
 /** Rettidigheten i sporet som ikke gjelder et varsel (`Sporsbrevtekst.rettidighetUtenVarsel`). */
@@ -955,7 +930,7 @@ function rettidighetstekst(
   if (erKravpostvarselhjemmel(p.hjemmel))
     return varseltekst(
       p,
-      `${varseletISvaret(p.hjemmel)} for ${kravpostenI(krav, p.gjelder).betegnelse}`,
+      ORD.forPosten(varseletISvaret(p.hjemmel), kravpostenI(krav, p.gjelder).betegnelse),
       kravposterI(krav),
       { j, saken, nytt },
       bareVarselet
@@ -974,18 +949,22 @@ function rettidighetstekst(
     e.art === 'utsagn' &&
     e.utsagn.art === 'varsel' &&
     varslerOgsaaEtter3412(e.utsagn.hjemmel)
-      ? ` (${omtalenAvVarselet(e.utsagn.hjemmel, e.utsagn.arbeid)})`
-      : '';
-  const omVarselet = `${varseletISvaret(p.hjemmel)}${annetVarsel} i ${j.brevet(j.dokumentetTil(gjelder))}`;
+      ? omtalenAvVarselet(e.utsagn.hjemmel, e.utsagn.arbeid)
+      : null;
+  const omVarselet = ORD.omVarselet(
+    varseletISvaret(p.hjemmel),
+    annetVarsel,
+    j.brevet(j.dokumentetTil(gjelder))
+  );
   if (!p.iTide)
     return forSentMedFoelgen(
       sporet,
       omVarselet,
       p.hjemmel,
-      brevet ? `, jf. innsigelsen i ${brevet}` : ''
+      brevet ? ORD.jfInnsigelsen(brevet) : ''
     );
-  if (!brevet) return `byggherren gjør ikke gjeldende at ${omVarselet} kom for sent.`;
-  return `byggherren gir opp innsigelsen i ${brevet} og gjør ikke gjeldende at ${omVarselet} kom for sent.`;
+  if (!brevet) return ORD.gjoerIkkeGjeldende(omVarselet);
+  return ORD.girOpp(brevet, omVarselet);
 }
 
 /**
@@ -1058,11 +1037,11 @@ function varseltekst(
 ): string {
   const foer = innsigelsenFoer(p, poster, { j, saken, nytt });
   const brevet = foer && j.brevet(foer.dokument);
-  const jf = brevet ? `, jf. innsigelsen i ${brevet}` : '';
+  const jf = brevet ? ORD.jfInnsigelsen(brevet) : '';
   const forSent =
     p.hjemmel === '34.4' && !bareVarselet && poster.some((x) => x.id === p.gjelder)
-      ? 'ikke ble gitt eller kom for sent'
-      : 'kom for sent';
+      ? ORD.ikkeGittEllerForSent
+      : ORD.komForSent;
   // MM-U50: innsigelsen i svaret på varselet sa «kom for sent» (punkt 31).
   const iSvaretPaaVarselet =
     foer !== undefined &&
@@ -1073,10 +1052,9 @@ function varseltekst(
     );
   // VS-U63: etter § 34.4 er «i tide» at byggherren gir opp innsigelsen (`kontrollerOppgivelsenEtter344`).
   if (p.iTide && p.hjemmel === '34.4')
-    return `byggherren gir opp innsigelsen${brevet ? ` i ${brevet}` : ''} om at ${om} ${iSvaretPaaVarselet ? 'kom for sent' : forSent}.`;
-  if (p.iTide && brevet)
-    return `byggherren gir opp innsigelsen i ${brevet} og gjør ikke gjeldende at ${om} kom for sent.`;
-  if (p.iTide) return `byggherren gjør ikke gjeldende at ${om} kom for sent.`;
+    return ORD.girOppOm(brevet, om, iSvaretPaaVarselet ? ORD.komForSent : forSent);
+  if (p.iTide && brevet) return ORD.girOpp(brevet, om);
+  if (p.iTide) return ORD.gjoerIkkeGjeldende(om);
   return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, forSent);
 }
 
@@ -1097,29 +1075,40 @@ function standpunkttekst(p: Standpunkt, s: Svar, krav: Krav, j: Journalen): stri
 }
 
 /** VS-U87 punkt 27: arbeidet skiller svarene på varsler etter samme bestemmelse i brevet (#2451). */
-function forArbeidet(s: Pick<Svar, 'gjelder'>, j: Journalen): string {
+function arbeidet(s: Pick<Svar, 'gjelder'>, j: Journalen): string | undefined {
   const e = j.element(s.gjelder);
-  return e.art === 'utsagn' && e.utsagn.art === 'varsel' && e.utsagn.arbeid !== undefined
-    ? ` for arbeidet «${e.utsagn.arbeid}»`
-    : '';
+  return e.art === 'utsagn' && e.utsagn.art === 'varsel' ? e.utsagn.arbeid : undefined;
 }
+
+/**
+ * MM-U50, LV-U41: hva byggherren avslo i svaret på forholdet, slik svarene og forespørselen nevner
+ * det med de samme ordene.
+ */
+const avslaget = (g: Svar, j: Journalen): 'endringsordren' | 'risikoen' | 'forholdet' =>
+  g.beslutningsgrunnlag.varslingsplikt
+    ? 'endringsordren'
+    : harRisikoen(j.krav(g.gjelder))
+      ? 'risikoen'
+      : 'forholdet';
 
 /** Det svaret viser til, med brevet det står i (LV-U4 punkt 7). */
 function beskriv(id: string, j: Journalen): string {
   const e = j.element(id);
   switch (e.art) {
-    case 'krav': {
-      const om = brevtekstI(e.krav.spor).kravetOm;
-      return `${PARTENS.TE} krav${om ? ` om ${om}` : ''} i ${j.brevet(e.krav.dokument)}`;
-    }
+    case 'krav':
+      return ORD.beskrevet.kravet(brevtekstI(e.krav.spor).kravetOm, j.brevet(e.krav.dokument));
     case 'svar':
-      return `byggherrens svar i ${j.brevet(e.svar.dokument)}`;
+      return ORD.beskrevet.svaret(j.brevet(e.svar.dokument));
     case 'utsagn':
       // VS-U87 punkt 27: arbeidet skiller varslene etter samme bestemmelse i samme brev.
       if (e.utsagn.art === 'varsel')
-        return `${PARTENS.TE} varsel ${VARSEL_OM[uttrykkbar(e.utsagn.hjemmel)]}${e.utsagn.arbeid === undefined ? '' : ` for arbeidet «${e.utsagn.arbeid}»`} i ${j.brevet(e.dokument)}`;
+        return ORD.beskrevet.varselet(
+          uttrykkbar(e.utsagn.hjemmel),
+          e.utsagn.arbeid,
+          j.brevet(e.dokument)
+        );
       if (e.utsagn.art === 'foresporselssvar')
-        return `${PARTENS.TE} svar i ${j.brevet(e.dokument)} på forespørselen etter NS 8407 punkt 33.6.2`;
+        return ORD.beskrevet.foresporselssvaret(j.brevet(e.dokument));
       break;
   }
   throw new KanIkkeUttrykkes(`${id} har ingen brevtekst som det et utsagn viser til`);
@@ -1136,8 +1125,7 @@ function omtalenAvDetSomRettes(id: string, j: Journalen): string {
 }
 
 function omtalenAvVarselet(hjemmel: Varselhjemmel, arbeid?: string): string {
-  const omtale = varseletISvaret(hjemmel);
-  return arbeid === undefined ? omtale : `${omtale} for arbeidet «${arbeid}»`;
+  return ORD.omArbeidet(varseletISvaret(hjemmel), arbeid);
 }
 
 /**
@@ -1157,24 +1145,6 @@ const bareVarsler = (d: Pick<Dokument, 'utsagn' | 'krav' | 'svar'>) =>
   !d.krav.length &&
   !d.svar.length;
 
-/** U-6 i BF-37: overskriften på varselet i et brev med flere varsler. Ordlyden er design. */
-const VARSELNAVN: Record<Kravvarselhjemmel, string> = {
-  '33.4': 'Varsel om fristforlengelse (punkt 33.4)',
-  '34.1.2': 'Varsel om vederlagsjustering (punkt 34.1.2)',
-  '34.1.3': 'Varsel om særskilt vederlagsjustering (punkt 34.1.3)',
-  '34.3.3': 'Varsel om justering av enhetsprisene (punkt 34.3.3)',
-  '34.4': 'Varsel før regningsarbeidet settes i gang (punkt 34.4)',
-};
-
-/** VS-U15 og LV-U19: det TE varsler at TE vil kreve. */
-const VIL_KREVE: Record<Kravvarselhjemmel, string> = {
-  '33.4': 'fristforlengelse',
-  '34.1.2': 'justering av vederlaget',
-  '34.1.3': `særskilt justering av vederlaget etter annet ledd for ${PRODUKTIVITET}`,
-  '34.3.3': 'justering av enhetsprisene',
-  '34.4': 'oppgjør som regningsarbeid',
-};
-
 /** Hjemmelen for varselet en datoopplysning i et registrert brev gjelder (HF-U1). */
 function varselhjemmel(id: string, j: Journalen): Varselhjemmel {
   const e = j.element(id);
@@ -1185,7 +1155,6 @@ function varselhjemmel(id: string, j: Journalen): Varselhjemmel {
 /** LV-U4 punkt 3 og 6–13, og VS-U15 og KA-U22 ordrett, og innlegget etter MM-U47 punkt 2. */
 function utsagnstekst(u: Utsagn, t: Tekst, regler: Regelsett): string {
   const { j, saken, nytt, sak } = t;
-  const part = PART[nytt.avsender];
   switch (u.art) {
     case 'varsel': {
       const hjemmel = uttrykkbar(u.hjemmel);
@@ -1193,50 +1162,46 @@ function utsagnstekst(u: Utsagn, t: Tekst, regler: Regelsett): string {
       // U-3 i BF-48 og designdelen i VS-U86: datoen TE oppgir, står etter varselet. VS-U87 punkt
       // 27: arbeidet står i varselet.
       const datoen = u.klar_over_utgiftene ? [kunnskapsdatoTekst(u.klar_over_utgiftene)] : [];
-      const arbeidet = u.arbeid === undefined ? '' : ` for arbeidet «${u.arbeid}»`;
       const ogsaa3412 =
         varslerOgsaaEtter3412(hjemmel) && hjemmelenGjelder('34.1.2', saken.paaberopelse, regler);
       if (bareVarsler(nytt))
         return [
-          `Totalentreprenøren varsler etter ${VARSLET_ETTER[hjemmel]} at totalentreprenøren vil kreve ${VIL_KREVE[hjemmel]}${arbeidet} som følge av forholdet i ${sak}.`,
-          ...(ogsaa3412
-            ? ['Dette er også et varsel om vederlagsjustering etter NS 8407 punkt 34.1.2.']
-            : []),
+          ORD.varsel(hjemmel, u.arbeid, sak),
+          ...(ogsaa3412 ? [ORD.ogsaaEtter3412] : []),
           ...datoen,
         ].join(' ');
       throw new KanIkkeUttrykkes('et varsel i et brev fra løsningen står alene i brevet (VS-U15)');
     }
     case 'aksept': {
       const svar = j.svar(u.gjelder);
-      const godtar = `Totalentreprenøren godtar byggherrens svar på ${brevtekstI(svar.spor).svaretGjelder(j.krav(svar.gjelder))} i ${j.brevet(svar.dokument)}.`;
+      const godtar = ORD.aksept.godtar(
+        brevtekstI(svar.spor).svaretGjelder(j.krav(svar.gjelder)),
+        j.brevet(svar.dokument)
+      );
       // GR-U7: enigheten gjelder beløpet eller dagene, ikke standpunktet til forholdet.
       const aksept =
         svar.spor === 'forhold' || !saken.subsidiaer[svar.spor].length
           ? godtar
-          : `${godtar} Totalentreprenøren er enig i ${brevtekstI(svar.spor).enigI}, men ikke i byggherrens standpunkt til forholdet.`;
+          : ORD.aksept.ikkeForholdet(godtar, brevtekstI(svar.spor).enigI);
       // HF-U23 punkt 7: brevet sier bare at aksepten er sendt etter fristen (punkt 5).
       return etterAkseptfristen(svar.akseptfrist, registrertDato(nytt))
-        ? `${aksept} Aksepten er sendt etter akseptfristen ${norskDato(svar.akseptfrist!)} i byggherrens svar.`
+        ? ORD.aksept.etterFristen(aksept, norskDato(svar.akseptfrist!))
         : aksept;
     }
     case 'trekk': {
       const krav = j.krav(u.gjelder);
       // KA-U22, ordrett med saken satt inn.
-      if (krav.spor === 'forhold')
-        return `Totalentreprenøren trekker sitt krav i ${sak}. Trekket er avkall på alle krav i saken, også vederlag og fristforlengelse byggherren har godkjent. Trekket opphever ikke et pålegg, en endringsordre, en utførelsesplikt eller byggherrens rettigheter etter en avtale.`;
+      if (krav.spor === 'forhold') return ORD.trekk.forholdet(sak);
       const sporet = brevtekstI(krav.spor);
       const verdi = sporet.trukket(krav);
-      return `Totalentreprenøren trekker kravet om ${sporet.kravetOm} i ${sak}, fremsatt i ${j.brevet(krav.dokument)} (${verdi}). Trekket er avkall på dette kravet, også det byggherren har godkjent.`;
+      return ORD.trekk.kravet(sporet.kravetOm, sak, j.brevet(krav.dokument), verdi);
     }
     case 'foresporsel':
       // LV-U18 setning 1, ordrett med saken satt inn, og forbeholdet etter LV-U76 og LV-U77.
-      return [
-        `Byggherren ber etter NS 8407 punkt 33.6.2 totalentreprenøren angi og begrunne det antall dager totalentreprenøren krever som fristforlengelse som følge av forholdet i ${sak}. Svarer ikke totalentreprenøren, tapes kravet på fristforlengelse. Har totalentreprenøren ikke grunnlag for å beregne kravet, skal totalentreprenøren i stedet begrunne hvorfor grunnlaget ikke foreligger.`,
-        ...forbeholdetIForesporselen(t),
-      ].join(' ');
+      return [ORD.foresporsel(sak), ...forbeholdetIForesporselen(t)].join(' ');
     case 'foresporselssvar':
       // LV-U18 setning 2. TEs begrunnelse følger som utdypningen.
-      return `Totalentreprenøren svarer på byggherrens forespørsel etter NS 8407 punkt 33.6.2 i ${j.brevet(j.dokumentetTil(u.gjelder))} at grunnlaget for å beregne kravet ikke foreligger (punkt 33.6.2 annet ledd b).`;
+      return ORD.foresporselssvar(j.brevet(j.dokumentetTil(u.gjelder)));
     case 'korrigering': {
       // Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59), med partene skrevet fullt
       // ut (`docs/sprak.md`) og henvisningen etter LV-U44.
@@ -1249,18 +1214,21 @@ function utsagnstekst(u: Utsagn, t: Tekst, regler: Regelsett): string {
             : [null, null];
       if (dokument === null || typeof tidligere !== 'string')
         throw new KanIkkeUttrykkes(`${u.gjelder} har ingen opplysning om datoen`);
-      return `Totalentreprenøren oppgir nå at ${DATOEN_GJELDER[u.felt]} ${norskDato(u.dato)}. I ${j.brevet(dokument)} oppga totalentreprenøren ${norskDato(tidligere)}.`;
+      return ORD.korrigering(
+        DATOEN_GJELDER[u.felt],
+        norskDato(u.dato),
+        j.brevet(dokument),
+        norskDato(tidligere)
+      );
     }
     case 'kunnskapsdato': {
       // VS-U86 punkt 14, U-5 i BF-48, som brevet etter punkt 10 i MM-U59.
       const tidligere = saken.sisteKunnskapsdato;
       return [
-        `Totalentreprenøren oppgir nå ${klarOverUtgiftene(u.klar_over_utgiftene)}.`,
-        `Opplysningen gjelder ${varseletISvaret('34.1.3')} i ${j.brevet(j.dokumentetTil(u.gjelder))}.`,
+        ORD.kunnskapsdato.oppgirNaa(klarOverUtgiftene(u.klar_over_utgiftene)),
+        ORD.kunnskapsdato.gjelder(varseletISvaret('34.1.3'), j.brevet(j.dokumentetTil(u.gjelder))),
         ...(tidligere
-          ? [
-              `I ${j.brevet(tidligere.dokument)} oppga totalentreprenøren ${norskDato(tidligere.dato)}.`,
-            ]
+          ? [ORD.kunnskapsdato.tidligere(j.brevet(tidligere.dokument), norskDato(tidligere.dato))]
           : []),
       ].join(' ');
     }
@@ -1272,23 +1240,34 @@ function utsagnstekst(u: Utsagn, t: Tekst, regler: Regelsett): string {
       const dokument = j.dokumentetTil(u.gjelder);
       const omtale = omtalenAvDetSomRettes(u.gjelder, j);
       const e = j.element(u.gjelder);
-      // Påberopelsen er ikke et krav (`docs/sprak.md`).
       const paaberopelse = e.art === 'krav' && e.krav.spor === 'forhold';
-      const kort = paaberopelse ? 'Påberopelsen' : e.art === 'krav' ? 'Kravet' : 'Varselet';
-      const riktig = `Datoen er feil. ${kort} ble sendt ${norskDato(u.dato)}.`;
+      const kort =
+        ORD.retting.kort[paaberopelse ? 'paaberopelse' : e.art === 'krav' ? 'krav' : 'varsel'];
+      const riktig = ORD.retting.riktig(kort, norskDato(u.dato));
       const rettet = saken.rettetDato[u.gjelder];
       if (rettet)
-        return `I ${j.brevet(rettet.dokument)} ble det oppgitt at ${omtale} ble sendt ${norskDato(rettet.dato)}. ${riktig}`;
+        return ORD.retting.rettetFoer(
+          j.brevet(rettet.dokument),
+          omtale,
+          norskDato(rettet.dato),
+          riktig
+        );
       const iDokumentet = j.dokumentMed(u.gjelder)!;
       const sendt = dagenSendt({ id: u.gjelder, dokument }, iDokumentet);
       if (sendt === null) throw new KanIkkeUttrykkes(`datoen for ${u.gjelder} kan ikke leses`);
       if (j.erRegistrert(dokument))
-        return `${stor(omtale)} ble lagt til i saken ${norskDato(iDokumentet.registrert)} med ${norskDato(sendt)} som datoen ${paaberopelse ? 'den' : 'det'} ble sendt. ${riktig}`;
-      return `Totalentreprenøren har oppgitt at ${omtale} i ${j.brevet(dokument)} ble sendt ${norskDato(sendt)}. ${riktig}`;
+        return ORD.retting.lagtTil(
+          omtale,
+          norskDato(iDokumentet.registrert),
+          norskDato(sendt),
+          paaberopelse,
+          riktig
+        );
+      return ORD.retting.oppgitt(omtale, j.brevet(dokument), norskDato(sendt), riktig);
     }
     case 'innlegg':
       // MM-U47 punkt 2 og LV-U53: henvisningen, og partens tekst følger som utdypningen.
-      return `${part} viser til ${j.brevet(u.gjelder)}:`;
+      return ORD.innlegg(nytt.avsender, j.brevet(u.gjelder));
   }
 }
 
@@ -1297,9 +1276,16 @@ function opplysningen(o: Opplysning, j: Journalen): string {
   switch (o.hva) {
     case 'sendt':
     case 'mottatt':
-      return `${o.gjelder ? `varselet etter NS 8407 punkt ${varselhjemmel(o.gjelder, j)} i brevet` : 'brevet'} ble ${o.hva} ${norskDato(o.dato)}`;
+      return ORD.opplysning.sendtEllerMottatt(
+        o.gjelder ? varselhjemmel(o.gjelder, j) : undefined,
+        o.hva,
+        norskDato(o.dato)
+      );
     case 'endringsordre':
-      return `${o.brev === o.dokument ? 'brevet' : j.brevet(o.brev)} ${o.oppfylt ? 'var' : 'ikke var'} en endringsordre etter NS 8407 punkt 31.3`;
+      return ORD.opplysning.endringsordre(
+        o.brev === o.dokument ? null : j.brevet(o.brev),
+        o.oppfylt
+      );
   }
 }
 
@@ -1307,7 +1293,7 @@ function opplysningen(o: Opplysning, j: Journalen): string {
 function opplysningstekst(o: Opplysning, avsender: Part, j: Journalen): string {
   if (erDato(o) || o.brev === o.dokument)
     throw new KanIkkeUttrykkes(`opplysningen ${o.hva} i et brev fra appen har ingen brevtekst`);
-  return `${PART[avsender]} opplyser at ${opplysningen(o, j)}.`;
+  return ORD.opplysning.opplyser(avsender, opplysningen(o, j));
 }
 
 // ---------- Brevhodet (LV-U23, LV-U27) ----------
