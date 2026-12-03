@@ -9254,7 +9254,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [["v.art === 'kravet' && p && hjemmel", 'p && hjemmel']],
     mal: [
       'et varsel sendt herfra og et lagt til står med brevet',
-      'kravet er varselet for en kravpost med regningsarbeid uten varsel',
+      'en ny kravversjon som retter valget til at kravet er varselet for posten',
     ],
   },
   {
