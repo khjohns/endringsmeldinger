@@ -9377,6 +9377,19 @@ const MUTASJONER: Mutasjon[] = [
     ],
   },
   {
+    id: 'F2628a',
+    feilklasse:
+      'tidslinja for vederlaget viser ikke varselet etter punkt 34.3.3 som er det første varselet etter punkt 34.1.2 (VS-U98, #2628)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [
+      [
+        'const v = egne.find((x) => x.id === foerst && x.hjemmel !== hjemmel);',
+        'const v = egne.find((x) => x.id === foerst && false);',
+      ],
+    ],
+    mal: ['et varsel etter punkt 34.3.3 lagt til med dato 2026-10-03 etter kravet fra 3. oktober'],
+  },
+  {
     id: 'F2537a',
     feilklasse:
       'etiketten om et annet varsel leser varselet med hjemmelen, ikke det første varselet saken kjenner etter punkt 34.1.2 (OV-U5, VS-U98, #2537)',
