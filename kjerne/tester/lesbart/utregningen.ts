@@ -92,7 +92,10 @@ export const UTREGNINGEN: Lesbar[] = [
     'frosset/standpunkt.ts',
     'relasjon',
     'sisteStandpunktTilVarslene',
-    ['frosset/brevtekst.ts:innsigelsenFoer', 'spor/vederlag/utledning.ts:standpunkteneTilVarslene'],
+    [
+      'spor/vederlag/tekst.ts:innsigelsenFoer',
+      'spor/vederlag/utledning.ts:standpunkteneTilVarslene',
+    ],
   ],
   // VS-U96 punkt 34: byggherrens innsigelse mot varselet etter § 33.4 som står, likt i skjemaet og
   // brevteksten.
@@ -101,7 +104,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'relasjon',
     'paaberopelsenSomStaar',
     [
-      'frosset/brevtekst.ts:paaberopelsenFoerIFristen',
+      'spor/frist/tekst.ts:paaberopelsenFoerIFristen',
       'spor/frist/kommando.ts:innsigelsenMotFristvarselet',
     ],
   ],

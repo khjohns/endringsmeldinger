@@ -24,8 +24,7 @@ import { FORHOLDSGRUPPER } from '#kjerne/spor/forhold/ordlyd.ts';
 import { forholdet, forholdsordene, type Forholdsordene } from '#kjerne/spor/forhold/tekst.ts';
 import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
 import { plassene } from '#kjerne/frosset/byggeklosser.ts';
-import { datoForDokumentet } from '#kjerne/format/leser.ts';
-import { FORMAT_MED_BREVHODE } from '#kjerne/format/format.ts';
+import { datoForDokumentet, manglerBrevhode } from '#kjerne/format/leser.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
 import { fasteBeloepIKravet, kravposterI, utenFastBeloep } from '#kjerne/spor/vederlag/format.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
@@ -239,11 +238,14 @@ function lesBrevene(u: Utledning): Brevet[] {
   });
 }
 
-/** MM-U2: `null` når hodet kreves, `undefined` når brevet kan vises uten de frosne feltene. */
+/**
+ * `null` når kjernen sier at brevhodet mangler (`manglerBrevhode`, MM-U2), og `undefined` når
+ * brevet kan vises uten de frosne feltene.
+ */
 export function sendtBrevhode(brev: Brevet, journal: Journalrad[]): Brevhode | null | undefined {
   if (brev.brevhode) return brev.brevhode;
-  const format = journal.find((rad) => rad.event_id === brev.id)?.format ?? 0;
-  return brev.avsnitt && format >= FORMAT_MED_BREVHODE ? null : undefined;
+  const rad = journal.find((r) => r.event_id === brev.id);
+  return rad && manglerBrevhode(rad) ? null : undefined;
 }
 
 /**

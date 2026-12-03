@@ -366,6 +366,23 @@ export interface Sporsbrevtekst {
    */
   foelgenAvSentVarsel?: Partial<Record<Hjemmel, string>>;
   /**
+   * Brevet med byggherrens innsigelse mot varselet etter en bestemmelse i sporet fra et tidligere
+   * svar, som standpunktet om rettidighet gjentar eller gir opp (LV-U4 punkt 5), eller `undefined`.
+   */
+  innsigelsenFoer?(
+    p: Extract<Standpunkt, { art: 'rettidighet' }>,
+    t: Pick<Tekst, 'j' | 'saken' | 'nytt'>,
+    poster?: readonly Kravpost[]
+  ): string | undefined;
+  /**
+   * Et annet varsel standpunktet om rettidighet også gjelder, som svaret nevner i parentes etter
+   * varselet (VS-U98), eller `null`.
+   */
+  annetVarsel?(
+    p: Extract<Standpunkt, { art: 'rettidighet' }>,
+    j: Journalen
+  ): Extract<Utsagn, { art: 'varsel' }> | null;
+  /**
    * Oversiktstabellen i svaret (OV-U73), eller `null` når svaret ikke har en. `beloepene` og
    * `lagene` er lagene i sporet; `forskyvning` er lagene fra forholdet foran (OV-U32).
    */
@@ -393,6 +410,12 @@ export interface Vilkaar {
 
 /** En innsigelse som rammer hele kravet, som innsigelsene i fristen (KA-U78). */
 export const helt = (navn: string): Vilkaar => ({ navn, rammer: () => true });
+
+/** Svaret gjelder et varsel som står alene (VS-U79), eller bare varselet i kravet (VS-U96 punkt 38). */
+export const erSvarPaaVarselet = (
+  s: Pick<Svar, 'gjelder' | 'bareVarselet'>,
+  j: Journalen
+): boolean => s.bareVarselet || j.element(s.gjelder).art === 'utsagn';
 
 /** Et tema i byggherrens svar: punktet og overskriften (LV-U34). */
 export interface Tema {

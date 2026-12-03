@@ -5,7 +5,8 @@
 #    REGELVERSJON i kjerne/regler/regelsett.ts økes. Det samme gjelder
 #    kjerne/frosset/, som bestemmer hva beslutningsgrunnlaget fryser
 #    (MM-U11, #330, #309), og frysingen og teksten i et spor i kjerne/spor/
-#    (#1783). Den krever også PROJEKSJONSVERSJON, som resten av
+#    (#1783), men ikke ordlyden (ordlyd.ts, MM-U58, #2298, med unntak i #2596). Den krever også
+#    PROJEKSJONSVERSJON, som resten av
 #    kjernen. Finnes kjerne/ uten frosset/standpunkt.ts, feiler vakten, så
 #    kravet ikke forsvinner ved en omdøping. Endres resten av
 #    TS-koden i kjernen utenom testene, må PROJEKSJONSVERSJON i

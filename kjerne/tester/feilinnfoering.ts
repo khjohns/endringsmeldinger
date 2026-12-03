@@ -7080,7 +7080,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2011o',
     feilklasse:
       'svarbrevet viser til innsigelsen i et svar før det eldre kravet ble lagt til (OV-U120 andre ledd)',
-    fil: `${K}/frosset/brevtekst.ts`,
+    fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [['              saken.varslerIEldreKrav,\n', '              [],\n']],
     mal: ['et svar etter brevet viser ikke til innsigelsen før det'],
   },
@@ -7472,10 +7472,7 @@ const MUTASJONER: Mutasjon[] = [
       'brevet med svaret på kravet viser ikke til innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 (VS-U87 punkt 9 og 34, #2429)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
-      [
-        '  const iSvaret = erVederlagsvarselhjemmel(p.hjemmel)',
-        '  const iSvaret = false && erVederlagsvarselhjemmel(p.hjemmel)',
-      ],
+      ['const foer = sporet.innsigelsenFoer?.(p, { j, saken, nytt });', 'const foer = undefined;'],
     ],
     mal: [
       'viser svaret på kravet til innsigelsen i svaret på varselet og gjentar den',
@@ -7702,13 +7699,8 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2442g',
     feilklasse:
       'svaret på en senere kravversjon viser ikke til brevet med påberopelsen etter § 33.4 eller § 33.6.2 (VS-U88 punkt 9, LV-U4 punkt 5)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        'iSvaret?.dokument ?? paaberopelsenFoerIFristen(p, { j, saken, nytt })',
-        'iSvaret?.dokument',
-      ],
-    ],
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [['  innsigelsenFoer: paaberopelsenFoerIFristen,\n', '']],
     mal: ['VS-U88 punkt 9, LV-U4 punkt 5: svaret på en senere kravversjon gjentar påberopelsen'],
   },
   {
@@ -9225,6 +9217,13 @@ const MUTASJONER: Mutasjon[] = [
     mal: [
       'LV-U79, OV-U117: lagslinjen for hver kravpost nevner bare innsigelsen som rammer posten, med navn og uten punktnummer',
     ],
+  },
+  {
+    id: 'F2558a',
+    feilklasse: 'leseren forstår et sendt brev i format 2 uten brevhodet (LV-U88, MM-U2)',
+    fil: `${K}/format/leser.ts`,
+    endringer: [['  if (manglerBrevhode(h))', '  if (false)']],
+    mal: ['et sendt brev i format 2 uten brevhodet gjør saken ikke forstått'],
   },
   {
     id: 'F2599a',

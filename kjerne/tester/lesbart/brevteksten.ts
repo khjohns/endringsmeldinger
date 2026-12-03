@@ -154,7 +154,12 @@ export const BREVTEKSTEN: Lesbar[] = [
     'BREVHODE',
     ['format/leser.ts:brevhodeI', 'kommandoer/kommando.ts'],
   ],
-  ['Journalrad.data', 'rad', 'brevhode', ['format/leser.ts:brevhodeI']],
+  [
+    'Journalrad.data',
+    'rad',
+    'brevhode',
+    ['format/leser.ts:brevhodeI', 'format/leser.ts:manglerBrevhode'],
+  ],
   ['format/leser.ts:lesDokument', 'rad', 'brevhode', ['format/leser.ts:lesDokument']],
   ['format/leser.ts', 'rad', 'brevhodeI', ['kommandoer/skriving.ts:forhaandsvistBrev']],
   ['Kontekst', 'kontekst', 'brevhode', ['kommandoer/skriving.ts:skriv']],
@@ -172,7 +177,12 @@ export const BREVTEKSTEN: Lesbar[] = [
   ],
   ['Kopimottaker', 'brevtekst', 'navn organisasjon', ['kommandoer/skriving.ts:avvikIBrevhodet']],
   // #864: brevteksten i en lagret rad leses ett sted, med formen i formatet.
-  ['Journalrad.data', 'rad', 'brevtekst', ['format/leser.ts:brevtekstI']],
+  [
+    'Journalrad.data',
+    'rad',
+    'brevtekst',
+    ['format/leser.ts:brevtekstI', 'format/leser.ts:manglerBrevhode'],
+  ],
   ['format/format.ts', 'skjema', 'BREVTEKST', ['format/leser.ts:brevtekstI']],
   ['format/leser.ts', 'rad', 'brevtekstI', ['kommandoer/skriving.ts:laastTekst']],
   ['Avsnitt', 'brevtekst', 'laast', ['kommandoer/skriving.ts:laastTekstIAvsnittene']],
@@ -839,4 +849,24 @@ export const BREVTEKSTEN: Lesbar[] = [
   ],
   ['LINJENS_ORDLYD', 'brevtekst', 'sent etikettert linje', ['frosset/linje.ts']],
   ['spor/vederlag/ordlyd.ts', 'brevtekst', 'PRODUKTIVITET', ['frosset/ordlyd.ts']],
+  // #1905 punkt 7: innsigelsen fra et tidligere svar og det andre varselet slås opp i sporet.
+  ['Sporsbrevtekst', 'brevtekst', 'innsigelsenFoer annetVarsel', ['frosset/brevtekst.ts']],
+  [
+    'frosset/brevdeler.ts',
+    'brevtekst',
+    'erSvarPaaVarselet',
+    ['frosset/brevtekst.ts', 'spor/vederlag/tekst.ts:innsigelsenFoer'],
+  ],
+  [
+    'Dokument',
+    'relasjon',
+    'id',
+    ['spor/vederlag/tekst.ts:innsigelsenFoer', 'spor/frist/tekst.ts:paaberopelsenFoerIFristen'],
+  ],
+  [
+    'frosset/brevdeler.ts:Element',
+    'brevtekst',
+    'art utsagn',
+    ['spor/vederlag/tekst.ts:annetVarsel'],
+  ],
 ];

@@ -28,17 +28,13 @@ import { dagenSendt, erRegistrert, registrertDato } from '../format/leser.ts';
 import { etterAkseptfristen } from '../regler/akseptfrist.ts';
 import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
-import {
-  sisteStandpunktTilVarslene,
-  utenStandpunkterForanEldreKrav,
-  type StandpunktTilVarselet,
-} from './standpunkt.ts';
 import { hjemmelenGjelder, iSporet, laget } from './byggeklosser.ts';
 import { iBrevetsRekkefoelge, svaretGjelder } from './brevtittel.ts';
 import type { Subsidiaergrunn } from '../regler/forhold.ts';
 import { tilTall } from '../regler/beloep.ts';
 import {
   erDato,
+  erSvarPaaVarselet,
   Journalen,
   KanIkkeUttrykkes,
   kravpostenI,
@@ -72,7 +68,6 @@ import { BREVTEKSTEN_I_VEDERLAGET, STANDPUNKTENE_I_VEDERLAGET } from '../spor/ve
 import { justeringstekst } from '../spor/vederlag/ordlyd.ts';
 import { kravposterI, krevdProduktivitet } from '../spor/vederlag/format.ts';
 import { BREVTEKSTEN_I_FRISTEN, STANDPUNKTENE_I_FRISTEN } from '../spor/frist/tekst.ts';
-import { paaberopelsenSomStaar } from '../spor/frist/frysing.ts';
 import {
   FORBEHOLDET,
   FORHOLDET,
@@ -83,12 +78,7 @@ import {
   AKSEPTFRISTEN,
   VARSELPUNKTET,
 } from './tekst.ts';
-import {
-  erKravpostvarselhjemmel,
-  erSvarbarVarselhjemmel,
-  erVederlagsvarselhjemmel,
-  VARSELSPOR,
-} from '../typer.ts';
+import { erKravpostvarselhjemmel, erSvarbarVarselhjemmel, VARSELSPOR } from '../typer.ts';
 import type {
   Avsnitt,
   Avsnittsdel,
@@ -935,22 +925,12 @@ function rettidighetstekst(
       { j, saken, nytt },
       bareVarselet
     );
-  // VS-U87 punkt 34: innsigelsen i svaret på varselet etter § 34.1.2 eller § 34.1.3. Står den,
-  // viser svaret til den.
-  const iSvaret = erVederlagsvarselhjemmel(p.hjemmel)
-    ? innsigelsenFoer(p, [], { j, saken, nytt })
-    : undefined;
-  const foer = iSvaret?.dokument ?? paaberopelsenFoerIFristen(p, { j, saken, nytt });
+  // Innsigelsen fra et tidligere svar i sporet, som svaret viser til (#1905 punkt 7).
+  const foer = sporet.innsigelsenFoer?.(p, { j, saken, nytt });
   const brevet = foer ? j.brevet(foer) : null;
   const gjelder = utenVarsel(p, sporet)?.(p.gjelder, j) ?? p.gjelder;
-  const e = j.element(gjelder);
-  const annetVarsel =
-    p.hjemmel === '34.1.2' &&
-    e.art === 'utsagn' &&
-    e.utsagn.art === 'varsel' &&
-    varslerOgsaaEtter3412(e.utsagn.hjemmel)
-      ? omtalenAvVarselet(e.utsagn.hjemmel, e.utsagn.arbeid)
-      : null;
+  const annet = sporet.annetVarsel?.(p, j);
+  const annetVarsel = annet ? omtalenAvVarselet(annet.hjemmel, annet.arbeid) : null;
   const omVarselet = ORD.omVarselet(
     varseletISvaret(p.hjemmel),
     annetVarsel,
@@ -968,59 +948,6 @@ function rettidighetstekst(
 }
 
 /**
- * Påberopelsen etter § 33.4 eller § 33.6.2 standpunktet `p` gjentar eller gir opp, fra et tidligere
- * svar i fristen: brevet med den første påberopelsen som ikke er gitt opp siden (VS-U88 punkt 9,
- * VS-U87 punkt 6, 9 og 10, LV-U4 punkt 5), ellers `undefined`.
- */
-function paaberopelsenFoerIFristen(
-  p: Extract<Standpunkt, { art: 'rettidighet' }>,
-  { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>
-): string | undefined {
-  if (p.hjemmel !== '33.4' && p.hjemmel !== '33.6.2') return undefined;
-  const svarene = j.dokumenter
-    .filter((d) => d.id !== nytt.id)
-    .flatMap((d) =>
-      d.svar
-        .filter((x) => x.spor === 'frist' && !saken.utenVirkning.includes(x.id))
-        .map((s) => ({ dag: dagenSendt({ id: s.id, dokument: d.id }, d) ?? '', s }))
-    );
-  return paaberopelsenSomStaar(svarene, p.hjemmel, p.gjelder);
-}
-
-/**
- * Byggherrens innsigelse mot varselet standpunktet `p` gjelder, fra et tidligere svar i vederlaget,
- * når den står før brevet (`sisteStandpunktTilVarslene`, VS-U87 punkt 9, 10 og 34), ellers
- * `undefined`.
- */
-function innsigelsenFoer(
-  p: Extract<Standpunkt, { art: 'rettidighet' }>,
-  poster: readonly Kravpost[],
-  { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>
-): StandpunktTilVarselet | undefined {
-  const plass = new Map(j.dokumenter.map((d, i) => [d.id, i]));
-  return sisteStandpunktTilVarslene(
-    j.dokumenter
-      .filter((d) => d.id !== nytt.id)
-      .flatMap((d) =>
-        d.svar
-          .filter((x) => x.spor === 'vederlag' && !saken.utenVirkning.includes(x.id))
-          .map((x) => ({
-            s: utenStandpunkterForanEldreKrav(
-              x,
-              saken.varslerIEldreKrav,
-              plass,
-              saken.varslerIEldreKravVedSvaret[x.id]
-            ),
-            dag: dagenSendt({ id: x.id, dokument: d.id }, d) ?? '',
-            lagtTil: erRegistrert(d.opplysninger),
-            paaVarselet: erSvarPaaVarselet(x, j),
-          }))
-      ),
-    poster
-  ).find((x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel && !x.iTide);
-}
-
-/**
  * Standpunktet til varselet etter § 34.3.3 første ledd eller § 34.4 (VS-U77 punkt 30 og 31), i
  * svaret på kravposten eller på varselet. `om` er varselet slik brevet nevner det. Innsigelsen
  * fra et tidligere svar på varselet eller kravposten står for posten, og svaret gjentar den
@@ -1035,8 +962,8 @@ function varseltekst(
   { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>,
   bareVarselet = false
 ): string {
-  const foer = innsigelsenFoer(p, poster, { j, saken, nytt });
-  const brevet = foer && j.brevet(foer.dokument);
+  const foer = brevtekstI('vederlag').innsigelsenFoer?.(p, { j, saken, nytt }, poster);
+  const brevet = foer && j.brevet(foer);
   const jf = brevet ? ORD.jfInnsigelsen(brevet) : '';
   const forSent =
     p.hjemmel === '34.4' && !bareVarselet && poster.some((x) => x.id === p.gjelder)
@@ -1046,9 +973,7 @@ function varseltekst(
   const iSvaretPaaVarselet =
     foer !== undefined &&
     j.dokumenter.some(
-      (d) =>
-        d.id === foer.dokument &&
-        d.svar.some((x) => x.spor === 'vederlag' && erSvarPaaVarselet(x, j))
+      (d) => d.id === foer && d.svar.some((x) => x.spor === 'vederlag' && erSvarPaaVarselet(x, j))
     );
   // VS-U63: etter § 34.4 er «i tide» at byggherren gir opp innsigelsen (`kontrollerOppgivelsenEtter344`).
   if (p.iTide && p.hjemmel === '34.4')
@@ -1057,10 +982,6 @@ function varseltekst(
   if (p.iTide) return ORD.gjoerIkkeGjeldende(om);
   return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, forSent);
 }
-
-/** Svaret gjelder et varsel som står alene (VS-U79), eller bare varselet i kravet (VS-U96 punkt 38). */
-const erSvarPaaVarselet = (s: Pick<Svar, 'gjelder' | 'bareVarselet'>, j: Journalen): boolean =>
-  s.bareVarselet || j.element(s.gjelder).art === 'utsagn';
 
 /** KA-U72: standpunktet til beløpet for en kravpost der tilbudet ikke er akseptert, står ikke i brevet. */
 const harTekst = (p: Standpunkt): boolean => !(p.art === 'beloep' && p.godkjent === undefined);
