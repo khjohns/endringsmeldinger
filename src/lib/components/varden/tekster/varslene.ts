@@ -1,4 +1,4 @@
-import type { Varselhjemmel } from '#kjerne/typer.ts';
+import type { Kravspor, Varselhjemmel } from '#kjerne/typer.ts';
 import type { VarseletErGitt } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Brevref } from '../lesing';
 import { brevref } from './felles';
@@ -32,5 +32,10 @@ export const VARSLENE = haerdet({
   /** Lenken til brevet i tråden. */
   brev: brevref,
   akseptfrist: 'Akseptfrist for byggherrens svar',
+  /** U-9: på siden for forholdet sier akseptfristen hvilket krav svaret gjelder (språkfila). */
+  akseptfristPaaKravet: {
+    vederlag: 'Akseptfrist for svaret på kravet om vederlagsjustering',
+    frist: 'Akseptfrist for svaret på kravet om fristforlengelse',
+  } satisfies Record<Kravspor, string>,
   akseptfristKilde: (b: Brevref) => `Svaret i ${brevref(b)}`,
 });

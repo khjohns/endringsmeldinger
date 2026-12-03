@@ -131,7 +131,10 @@ export interface Fristlinje {
   krevd: boolean;
 }
 
-/** Akseptfristen i byggherrens svar i hvert av sporene, med brevet (HF-U23, U-3 i BF-52). */
+/**
+ * Akseptfristen i byggherrens svar i hvert av sporene, med brevet (HF-U23, U-3 i BF-52). Med flere
+ * spor sier linja hvilket krav svaret gjelder (U-9).
+ */
 export function akseptfristene(
   u: Utledning,
   sporene: readonly Kravspor[],
@@ -145,7 +148,7 @@ export function akseptfristene(
           {
             noekkel: `akseptfrist:${spor}`,
             naar: a.dato,
-            hva: VARSLENE.akseptfrist,
+            hva: sporene.length > 1 ? VARSLENE.akseptfristPaaKravet[spor] : VARSLENE.akseptfrist,
             kilde: VARSLENE.akseptfristKilde(b),
             krevd: false,
           },

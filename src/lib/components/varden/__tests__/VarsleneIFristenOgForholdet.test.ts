@@ -78,13 +78,15 @@ describe('varslene på siden for fristen (U-8 i BF-52)', () => {
 });
 
 describe('tidslinja på siden for forholdet (U-9 i BF-52)', () => {
-  it('samler varslene og akseptfristene i sporene og datoen i påberopelsen, uten blokk', async () => {
+  it('samler varslene og akseptfristene i sporene og datoen i påberopelsen, med kravet akseptfristen gjelder, uten blokk', async () => {
     await vis('BF-52', 'te-har-mottatt-svaret', 'TE', 'forhold');
     expect(linjene()).toEqual([
       expect.stringMatching(/Klar over forholdet Oppgitt av totalentreprenøren i brev 1$/),
       expect.stringMatching(/Varsel om vederlagsjustering Gitt med kravet i brev 2$/),
       expect.stringMatching(/Varsel om særskilt vederlagsjustering Gitt med kravet i brev 3$/),
-      expect.stringMatching(/Akseptfrist for byggherrens svar Svaret i brev 4$/),
+      expect.stringMatching(
+        /Akseptfrist for svaret på kravet om vederlagsjustering Svaret i brev 4$/
+      ),
     ]);
     expect(blokken()).toBeNull();
   });
@@ -94,7 +96,9 @@ describe('tidslinja på siden for forholdet (U-9 i BF-52)', () => {
     expect(linjene()).toEqual([
       expect.stringMatching(/Klar over forholdet Oppgitt av totalentreprenøren i brev 1$/),
       expect.stringMatching(/Varsel om fristforlengelse Sendt i brev 2$/),
-      expect.stringMatching(/Akseptfrist for byggherrens svar Svaret i brev 4$/),
+      expect.stringMatching(
+        /Akseptfrist for svaret på kravet om fristforlengelse Svaret i brev 4$/
+      ),
     ]);
   });
 
