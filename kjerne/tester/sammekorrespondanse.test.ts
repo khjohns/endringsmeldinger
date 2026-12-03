@@ -350,7 +350,7 @@ describe('opplysningen i journalen', () => {
       ]).begrensninger.map((b) => b.grunn);
     // Den ugyldige henvisningen gir ingen gruppe, og lesemodellen for tråden kaster ikke (MM-U2).
     const bhsBrev = godtatt([...journal], dokumentasjon({ avsender: 'BH' }), 'TE');
-    const fraSammeSide = utledet([
+    const medUgyldig = [
       ...journal,
       bhsBrev,
       rad(
@@ -358,7 +358,9 @@ describe('opplysningen i journalen', () => {
         'TE',
         journal.length + 2
       ),
-    ]);
+    ];
+    expect(() => utledet(medUgyldig)).not.toThrow();
+    const fraSammeSide = utledet(medUgyldig);
     expect(fraSammeSide.forstaatt).toBe(false);
     expect(fraSammeSide.sammeKorrespondanse).toEqual([]);
     expect(grunner({}, 'TE')).toEqual([
