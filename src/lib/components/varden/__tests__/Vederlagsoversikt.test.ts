@@ -433,6 +433,28 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
       'Regningsarbeid etter punkt\u00a034.4. Byggherren godtar regningsarbeid i brev 3.'
     );
   });
+
+  it('et tilbud byggherren ikke godkjenner, står med oppgjørsformen byggherren mener, uten eget lag (#2584, oppdragsgiver 03.12)', async () => {
+    await vis([
+      PAABEROPELSE,
+      { handling: 'krav', spor: 'vederlag', kravposter: [{ belop: 150_000 }] },
+      {
+        handling: 'brev',
+        svar: [
+          {
+            spor: 'vederlag',
+            varslet_i_tide: true,
+            kravposter: [{ post: 'P1', metode_akseptert: false, oensket_metode: 'regningsarbeid' }],
+          },
+        ],
+      } as Handling,
+    ]);
+    const kort = within(screen.getByRole('region', { name: 'Kravet og svaret' }));
+    const rad = kort.getByText('Oppgjørsform').closest('div')!;
+    expect(within(rad).getByRole('definition').textContent?.trim()).toBe('Regningsarbeid');
+    expect(kort.getAllByText('Byggherrens standpunkt')).toHaveLength(1);
+    expect(kort.queryByText(/^Hvis /)).toBeNull();
+  });
 });
 
 describe('Saken med vederlaget i Varden (BF-44)', () => {

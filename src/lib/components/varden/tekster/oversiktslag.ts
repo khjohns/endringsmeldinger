@@ -24,6 +24,9 @@ export function lagoverskrift({ vilkaar, heller }: Svarlaget): string {
 
 const saerskilt = 'Særskilt vederlagsjustering';
 
+/** Oppgjørsformen byggherren mener, når TEs oppgjørsform ikke godtas (oppdragsgiver 03.12, #2584). */
+const OENSKET = { enhetspriser: 'Enhetspriser', regningsarbeid: 'Regningsarbeid' } as const;
+
 const standpunktrad = haerdet(
   (
     { standpunkt: s, brev }: Svarlaget['standpunkter'][number],
@@ -62,13 +65,14 @@ const standpunktrad = haerdet(
             ? s.hjemmel === '34.2.2'
               ? 'Godkjent'
               : 'Godtatt'
-            : s.hjemmel === '34.2.2'
-              ? 'Ikke godkjent'
-              : 'Ikke godtatt',
-          merknad:
-            s.oensket || s.kreverTilbud
-              ? standpunkttekst(s, false, undefined, forPosten ? post?.navn : undefined)
-              : undefined,
+            : s.oensket
+              ? OENSKET[s.oensket]
+              : s.hjemmel === '34.2.2'
+                ? 'Ikke godkjent'
+                : 'Ikke godtatt',
+          merknad: s.kreverTilbud
+            ? standpunkttekst(s, false, undefined, forPosten ? post?.navn : undefined)
+            : undefined,
         };
       case 'justering':
         return {
