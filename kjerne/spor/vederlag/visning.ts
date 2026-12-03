@@ -26,7 +26,14 @@ import {
   type FasteBeloep,
 } from './format.ts';
 import { dokumenterI, erRegistrert } from '../../format/leser.ts';
-import type { Krav, Kravpostvarselhjemmel, Part, Svar } from '../../typer.ts';
+import {
+  VARSELSPOR,
+  type Krav,
+  type Kravpostvarselhjemmel,
+  type Part,
+  type Svar,
+  type Varselhjemmel,
+} from '../../typer.ts';
 import type { VarselIEtEldreKrav } from '../../frosset/standpunkt.ts';
 import { varseletForKravposten, varslerIEldreKrav } from './utledning.ts';
 import { lagFraForholdet } from '../forhold/frysing.ts';
@@ -164,8 +171,7 @@ export interface VarseletIVederlaget {
  */
 export function varsleneIVederlaget(u: Utledning): VarseletIVederlaget[] {
   const s = u.spor.vederlag;
-  const dokumenter = [...dokumenterI(u.journal)];
-  const plass = new Map(dokumenter.map((d, i) => [d.id, i]));
+  const dokumenter = new Map([...dokumenterI(u.journal)].map((d, plass) => [d.id, { d, plass }]));
   const krav = new Map([...s.krav, ...s.kravUtenforRekken].map((k) => [k.id, k]));
   const iKravet = (k: Krav): Pick<VarseletIVederlaget, 'id' | 'dokument' | 'gitt' | 'sendt'> => ({
     id: k.id,
@@ -175,15 +181,13 @@ export function varsleneIVederlaget(u: Utledning): VarseletIVederlaget[] {
   });
   const egne = [s.varsler['34.1.2'], s.varsler['34.1.3'], ...s.kravpostvarsler].flatMap(
     (v): VarseletIVederlaget[] =>
-      v && v.hjemmel !== '32.2' && v.hjemmel !== '33.4'
+      v && iVederlaget(v.hjemmel)
         ? [
             {
               id: v.id,
               hjemmel: v.hjemmel,
               dokument: v.dokument,
-              gitt: erRegistrert(dokumenter[plass.get(v.dokument)!].opplysninger)
-                ? 'lagt_til'
-                : 'sendt',
+              gitt: erRegistrert(dokumenter.get(v.dokument)!.d.opplysninger) ? 'lagt_til' : 'sendt',
               sendt: datoenSomGjelder(u, v),
               ...(v.arbeid ? { arbeid: v.arbeid } : {}),
             },
@@ -202,16 +206,14 @@ export function varsleneIVederlaget(u: Utledning): VarseletIVederlaget[] {
         : [];
     })
   );
-  return [...egne, ...sporetsVarsler, ...forKravpostene]
-    .map((v, i) => ({ v, i }))
-    .sort(
-      (a, b) =>
-        (a.v.sendt ?? '').localeCompare(b.v.sendt ?? '') ||
-        plass.get(a.v.dokument)! - plass.get(b.v.dokument)! ||
-        a.i - b.i
-    )
-    .map(({ v }) => v);
+  const plass = (v: VarseletIVederlaget) => dokumenter.get(v.dokument)!.plass;
+  return [...egne, ...sporetsVarsler, ...forKravpostene].sort(
+    (a, b) => (a.sendt ?? '').localeCompare(b.sendt ?? '') || plass(a) - plass(b)
+  );
 }
+
+const iVederlaget = (h: Varselhjemmel): h is VarseletIVederlaget['hjemmel'] =>
+  VARSELSPOR[h] === 'vederlag';
 
 export const VISNING_I_VEDERLAGET = {
   // OV-U15: der TE krever endring, kreves det ikke varsel etter § 34.1.2 (§ 34.1.1).

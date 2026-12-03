@@ -269,15 +269,18 @@ export function forutsetninger(
       // SK-12 og MM-U1: et registrert varsel kan ikke flyttes. Et utledet varsel er ikke registrert.
       if (s.varsler[hjemmel])
         return avvis('VARSEL_REGISTRERT', 'Varselet er registrert og kan ikke flyttes.');
-      // OV-U90 og OV-U135: det særskilte varselet etter § 34.1.3 kan sendes også etter
-      // vederlagskravet, men ikke når et krav har gitt det.
-      if ('hjemmel' in h)
-        return h.type === 'sende_varsel' && kravSomVarsler(hjemmel, s, () => true).length
-          ? avvis(
-              'SAERSKILT_VARSEL_GITT_I_KRAVET',
-              'Kravet har gitt det særskilte varselet. Datoen rettes med «Endre datoen» ved varselet, og annet i et innlegg som viser til brevet.'
-            )
-          : null;
+      // OV-U135: har et krav gitt det særskilte varselet, sendes ikke et nytt fra løsningen.
+      if (
+        h.type === 'sende_varsel' &&
+        hjemmel === '34.1.3' &&
+        kravSomVarsler(hjemmel, s, () => true).length
+      )
+        return avvis(
+          'SAERSKILT_VARSEL_GITT_I_KRAVET',
+          'Kravet har gitt det særskilte varselet. Datoen rettes med «Endre datoen» ved varselet, og annet i et innlegg som viser til brevet.'
+        );
+      // OV-U90: det særskilte varselet etter § 34.1.3 kan sendes også etter vederlagskravet.
+      if ('hjemmel' in h) return null;
       // VS-U16, OV-U5: etter kravet i sporet kan varselet fra appen bare få en senere dato
       // enn kravet. Et varsel sendt tidligere utenfor appen registreres (MM-U8 (opphevet av MM-U50)).
       if (h.type === 'sende_varsel' && s.krav.length) {

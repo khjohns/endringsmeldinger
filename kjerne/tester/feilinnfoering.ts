@@ -2901,10 +2901,7 @@ const MUTASJONER: Mutasjon[] = [
       'det særskilte varselet etter § 34.1.3 avvises etter et vederlagskrav uten posten (OV-U90)',
     fil: `${K}/kommandoer/forutsetninger.ts`,
     endringer: [
-      [
-        "h.type === 'sende_varsel' && kravSomVarsler(hjemmel, s, () => true).length",
-        "h.type === 'sende_varsel' && s.krav.length",
-      ],
+      ["if ('hjemmel' in h) return null;", "if ('hjemmel' in h && !s.krav.length) return null;"],
     ],
     mal: ['det særskilte varselet kan sendes etter vederlagskravet'],
   },
@@ -7227,7 +7224,10 @@ const MUTASJONER: Mutasjon[] = [
       'et særskilt varsel sendt fra løsningen etter at kravet har oppgitt datoen, oppgir en ny dato (VS-U85, OV-U135, #2012)',
     fil: `${K}/kommandoer/forutsetninger.ts`,
     endringer: [
-      ["h.type === 'sende_varsel' && kravSomVarsler", "h.type === 'varsle' && kravSomVarsler"],
+      [
+        "        h.type === 'sende_varsel' &&\n        hjemmel === '34.1.3' &&",
+        "        h.type === 'varsle' &&\n        hjemmel === '34.1.3' &&",
+      ],
     ],
     mal: ['et særskilt varsel fra løsningen etter at kravet har oppgitt datoen, avvises'],
   },
@@ -9239,7 +9239,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et særskilt varsel sendt utenfor løsningen kan ikke legges til når kravet har gitt varselet (OV-U135)',
     fil: `${K}/kommandoer/forutsetninger.ts`,
-    endringer: [["h.type === 'sende_varsel' && kravSomVarsler", 'kravSomVarsler']],
+    endringer: [
+      [
+        "        h.type === 'sende_varsel' &&\n        hjemmel === '34.1.3' &&",
+        "        hjemmel === '34.1.3' &&",
+      ],
+    ],
     mal: ['har kravet gitt det særskilte varselet, avvises et nytt fra løsningen'],
   },
   {
