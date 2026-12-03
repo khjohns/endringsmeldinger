@@ -176,7 +176,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.getByRole('button', { name: 'Send krav om fristforlengelse' }).click({ timeout: 30_000 });
       await te.getByRole('button', { name: 'Varselet er gitt før' }).click();
       const samme = te.getByRole('group', {
-        name: /Har byggherren lagt til denne korrespondansen\?/,
+        name: /^Har byggherren lagt til varselet\?/,
       });
       await samme.waitFor();
       await samme.getByRole('radio', { name: /^Varsel om fristforlengelse for fundamentene/ }).check();

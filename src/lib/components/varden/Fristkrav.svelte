@@ -543,6 +543,7 @@
       {#snippet etterTypen()}
         <Sammekorrespondanse
           navn={id('utenfor-samme')}
+          hva="varsel"
           {u}
           part={kjernesak.part}
           bind:valg={v.utenfor!}

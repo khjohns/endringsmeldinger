@@ -945,6 +945,7 @@
           {#snippet etterTypen()}
             <Sammekorrespondanse
               navn={id(`varsel-samme-${n}`)}
+              hva="varsel"
               {u}
               part={kjernesak.part}
               bind:valg={p.varsel}

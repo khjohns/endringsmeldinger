@@ -524,7 +524,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     await fireEvent.click(gitt.getByRole('radio', { name: 'E-post' }));
     await skriv(screen.getByLabelText('Kort beskrivelse av varselet'), 'Varsel på e-post.');
     const samme = within(
-      screen.getByRole('group', { name: /Har byggherren lagt til denne korrespondansen\?/ })
+      screen.getByRole('group', { name: /^Har byggherren lagt til varselet\?/ })
     );
     await fireEvent.click(
       samme.getByRole('radio', { name: /Varsel om fristforlengelse fra totalentreprenøren\./ })
@@ -538,7 +538,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
   it('kontrollsak: uten korrespondanse byggherren har lagt til, spør kravskjemaet ikke om den (OV-U131)', async () => {
     await kravskjemaet(medGrunnlag);
     await fireEvent.click(screen.getByRole('button', { name: 'Varselet er gitt før' }));
-    expect(screen.queryByText(/lagt til denne korrespondansen/)).toBeNull();
+    expect(screen.queryByText(/^Har byggherren lagt til/)).toBeNull();
   });
 
   it('VS-U34, LV-U45: et varsel gitt før i kravet krever typen, og kravet sender den (C1 i #2056)', async () => {
