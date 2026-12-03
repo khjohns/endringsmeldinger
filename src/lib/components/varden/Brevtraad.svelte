@@ -89,7 +89,7 @@
     sammeDag?: ReadonlyMap<string, readonly Brevref[]>;
     /** Sporets betegnelse er «Svar ikke registrert» (MM-U30). */
     venterPaaSvar: boolean;
-    /** Totalentreprenørens neste brev som forslag, stiplet øverst i tråden (#2610). */
+    /** Totalentreprenørens neste brev som forslag, stiplet øverst i tråden (#2610, #2626). */
     forslag?: Snippet;
     /** Opplysningene om datoen kjernen tilbyr å korrigere (`korrigere:<id>`, MM-U59 punkt 10). */
     korrigerbare?: string[];

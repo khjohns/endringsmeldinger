@@ -466,6 +466,9 @@ describe('Byggherrens forespørsel etter punkt 33.6.2 (U-6, U-9, D-10)', () => {
     );
     const svar = screen.getByRole('button', { name: FRISTEN.svarPaaForesporsel });
     expect(svar.closest('li')).toBe(veiledning.closest('li'));
+    // #2626: svaret på forespørselen er neste brev, så kravet står ikke som forslag i tråden.
+    const traaden = screen.getByRole('list', { name: 'Brevene, nyeste først' });
+    expect(traaden.querySelector(':scope > li.tom')).toBeNull();
     const kortet = within(screen.getByRole('region', { name: FRISTEN.utenKrav }));
     expect(kortet.getByText(/^Dagene er ikke angitt\. Totalentreprenøren varslet i /)).toBeTruthy();
   });
