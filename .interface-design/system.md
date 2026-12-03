@@ -331,7 +331,7 @@ vedtaksregisteret (#1534).
   heter i visningen, står i [U-9 i BF-05](../docs/domenetabell/brukerforlop/BF-05.md#u-9). Posten
   endrer ingen vedtak.
 - **Visningen viser til et brev i saken i kortform**, med brevets nummer i saken: «brev 5»,
-  «Siste: brev 5 fra BH». Merkingen og datoen står i brevhodet og i brevet selv, der brevteksten
+  «Siste: brev 5 fra byggherren». Merkingen og datoen står i brevhodet og i brevet selv, der brevteksten
   viser til et tidligere brev etter [LV-U53](../docs/plans/vedtak.md#lv-u53). Registrert
   korrespondanse uten nummer omtales som i brevteksten, med parten, typen og datoen (LV-U42).
   Tekstene står i `brevref` i `src/lib/components/varden/tekster/felles.ts` (#1631).
@@ -381,7 +381,7 @@ punktet. Det juridiske står i vedtakene, ikke her.
   (presiserer [VS-U2](../docs/plans/vedtak.md#vs-u2), [VS-U97](../docs/plans/vedtak.md#vs-u97), [HF-U5](../docs/plans/vedtak.md#hf-u5), [LV-U7](../docs/plans/vedtak.md#lv-u7) og [OV-U4](../docs/plans/vedtak.md#ov-u4); bindende i
   [HF-U11](../docs/plans/vedtak.md#hf-u11) og [HF-U23](../docs/plans/vedtak.md#hf-u23); endret av [MM-U34](../docs/plans/vedtak.md#mm-u34)).
 - <a id="mm-u23"></a>**MM-U23** Ved kravet står partenes standpunkter med part, dato og
-  henvisning til brevet, for eksempel «BH: varslet for sent», og hvert tall skal kunne finnes igjen
+  henvisning til brevet, for eksempel «Byggherren: varslet for sent», og hvert tall skal kunne finnes igjen
   i et brev. En vurdering løsningen gjør selv, vises bare der et vedtak krever det, og teksten
   sier da hva den bygger på, så den ikke leses som en parts standpunkt. At visningen aldri sier at
   et krav er prekludert, tapt eller avgjort, står i [VS-U3](../docs/plans/vedtak.md#vs-u3) og [HF-U11](../docs/plans/vedtak.md#hf-u11), og at løsningen
