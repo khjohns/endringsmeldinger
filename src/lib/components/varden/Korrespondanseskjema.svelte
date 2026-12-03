@@ -17,6 +17,7 @@
   import Knapp from './Knapp.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
   import Manglene from './Manglene.svelte';
+  import Sammekorrespondanse from './Sammekorrespondanse.svelte';
   import Sendeknapp from './Sendeknapp.svelte';
   import Valg from './Valg.svelte';
   import { sendeflyt } from './sendeflyt.svelte';
@@ -29,7 +30,6 @@
     kategoriene,
     lagtTil,
     lagttilmangler,
-    motpartensKorrespondanse,
     svareneSomGjaldt,
     tilbudteVarsler,
     tomtLagtTil,
@@ -37,7 +37,7 @@
     type Lagttilvalg,
   } from './korrespondansen';
   import Lagttilmerknader from './Lagttilmerknader.svelte';
-  import { brevene, brevet, sisteKunnskapsdatoen } from './lesing';
+  import { brevet, sisteKunnskapsdatoen } from './lesing';
   import type { Mangel } from './mangler';
   import { vedleggsgrense, vedleggskart } from './nysak';
   import {
@@ -108,15 +108,6 @@
       return b ? [{ verdi: s.id, tekst: LEGG_TIL.svaretValg(b) }] : [];
     })
   );
-
-  // OV-U131: korrespondansen motparten har lagt til fra avsenderen, som denne kan være.
-  const motpart = $derived<Part>(kjernesak.part === 'TE' ? 'BH' : 'TE');
-  const motpartens = $derived(motpartensKorrespondanse(brevene(u), kjernesak.part, valg.avsender));
-  // En korrespondanse som ikke lenger kan velges, er ikke valgt.
-  $effect(() => {
-    const samme = valg.korrespondanse.samme;
-    if (samme && !motpartens.some((b) => b.id === samme)) valg.korrespondanse.samme = undefined;
-  });
 
   // Et svar som ikke lenger står i sporet, er ikke valgt.
   const svaret = $derived(svarene.some((x) => x.verdi === valg.svar) ? valg.svar : null);
@@ -207,25 +198,13 @@
               stablet
               lett
             />
-            {#if motpartens.length}
-              <Valg
-                navn={id('samme')}
-                spoersmaal={LEGG_TIL.samme(motpart)}
-                valg={motpartens.map((b) => ({
-                  verdi: b.id,
-                  tekst: b.beskrivelse ?? LEGG_TIL.sammeValg(b),
-                  forklaring: LEGG_TIL.sammeSendt(b),
-                }))}
-                bind:verdi={
-                  () => valg.korrespondanse.samme ?? null,
-                  (x: string | null) => (valg.korrespondanse.samme = x ?? undefined)
-                }
-                hjelp={LEGG_TIL.sammeHjelp(motpart)}
-                valgfri
-                stablet
-                lett
-              />
-            {/if}
+            <Sammekorrespondanse
+              navn={id('samme')}
+              {u}
+              part={kjernesak.part}
+              avsender={valg.avsender}
+              bind:valg={valg.korrespondanse}
+            />
           {/snippet}
           {#snippet foerBeskrivelsen()}
             <Valg

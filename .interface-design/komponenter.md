@@ -43,6 +43,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Melding`](../src/lib/components/varden/Melding.svelte) | 15 | Feil, kvittering eller informasjon på nøytral flate (system.md, «En feil har én form»). |
 | [`NySak`](../src/lib/components/varden/NySak.svelte) | 2 | Skjemaet for ny sak (BF-05, #1481): TE velger forholdet, skriver tittelen og beskrivelsen, oppgir datoen og kontrollerer brevet før det sendes. |
 | [`Postliste`](../src/lib/components/varden/Postliste.svelte) | 2 | Postene i et svar med én åpen post om gangen; de andre står som en leselinje med svaret slik det står i brevet (#1739, system.md). |
+| [`Sammekorrespondanse`](../src/lib/components/varden/Sammekorrespondanse.svelte) | 3 | Valget av korrespondansen motparten har lagt til, som korrespondansen som legges til er samme korrespondanse som (OV-U131). |
 | [`Sendeknapp`](../src/lib/components/varden/Sendeknapp.svelte) | 6 | Primærknappen i et skjema, med sendehindringen under (system.md, «En knapp er aldri sperret», #2118). |
 | [`Sendevalg`](../src/lib/components/varden/Sendevalg.svelte) | 2 | Valget øverst i kravskjemaet for vederlaget: kravet, eller «Bare varsle, uten krav» (U-1 i BF-37, U-11 i BF-14). |
 | [`Sitat`](../src/lib/components/varden/Sitat.svelte) | 2 | Et sitat fra et brev utenfor brevet, med etiketten for hva det er: utdraget i tråden og setningen om endringsordren i svarskjemaet for forholdet (#2035). |
@@ -55,7 +56,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Tidslinje`](../src/lib/components/varden/Tidslinje.svelte) | 11 | Tidslinja i sporet (Varden, valget 27.10 i #1331): datoene partene har oppgitt (ring), brev som er sendt (fylt prikk) og brev som er registrert (firkant), med kilden for hver. |
 | [`Utkastkort`](../src/lib/components/varden/Utkastkort.svelte) | 4 | Arket mens brevet skrives, med sammenfoldet brevhode og utkaststempel (system.md, #2178). |
 | [`Utkaststempel`](../src/lib/components/varden/Utkaststempel.svelte) | 2 | Stempelet i brevhodet mens brevet skrives og kontrolleres (system.md, #2178). |
-| [`Valg`](../src/lib/components/varden/Valg.svelte) | 10 | Valgkortene i Varden: ekte radioknapper i en `fieldset` med spørsmålet som `legend`, eller én avkrysning med samme form. |
+| [`Valg`](../src/lib/components/varden/Valg.svelte) | 11 | Valgkortene i Varden: ekte radioknapper i en `fieldset` med spørsmålet som `legend`, eller én avkrysning med samme form. |
 | [`Valgfri`](../src/lib/components/varden/Valgfri.svelte) | 4 | Teksten i en label eller et spørsmål over et valgfritt felt, med «Valgfri» til høyre på linja (system.md, «Et valgfritt felt har «Valgfri» til høyre», oppdragsgiver 16.11). |
 | [`Vardensak`](../src/lib/components/varden/Vardensak.svelte) | 3 | Varden: eksperimentell saksvisning (#1331, konseptet i docs/design/konsept-varden/). |
 | [`Vardenskall`](../src/lib/components/varden/Vardenskall.svelte) | 2 | Skallet i Varden: panelet til venstre som et saksomslag, med innholdet kalleren gir øverst og avsenderen nederst (panel B i `vederlagsoversikt.html`, #1899), og arbeidsflaten med topplinja. |
