@@ -1725,7 +1725,7 @@
       "tilfelle": "TE sender en ny kravversjon etter å ha godtatt svaret.",
       "forventet": "Den nye kravversjonen tas imot og venter på nytt svar. Den registrerte enigheten bevares og vises, og visningen viser at den nye versjonen avviker fra den.",
       "bh_standpunkt": "Svaret TE har godtatt.",
-      "rettslig_virkning": "Løsningen avgjør ikke om enigheten står (MM-U12).",
+      "rettslig_virkning": "Løsningen avgjør ikke om enigheten står (MM-U50).",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
@@ -1878,7 +1878,7 @@
       "tilfelle": "TE har godtatt et svar og sender en ny kravversjon for å få et nytt svar å godta.",
       "forventet": "Den nye kravversjonen tas imot, og BH kan svare på den. Den registrerte enigheten om svaret TE godtok, bevares og vises, og visningen viser at den nye versjonen avviker fra den.",
       "bh_standpunkt": "Svaret TE har godtatt.",
-      "rettslig_virkning": "Løsningen avgjør ikke om enigheten står (MM-U12).",
+      "rettslig_virkning": "Løsningen avgjør ikke om enigheten står (MM-U50).",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
