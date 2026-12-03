@@ -331,9 +331,9 @@ export async function behandle(
     // Uten tittelen: den leses fra Catenda og kan endres mellom to forsøk.
     sha256: kommandosum({ rute: 'innboks', hendelse: rad.hendelse_id, topic: topicId }),
   };
-  // Et nytt forsøk etter en lagret sak gir saken fra kvitteringen også uten en aktiv kobling
-  // eller en tittelavvisning (#963, #1210). Kvitteringen leses etter de to oppslagene, så en
-  // sak et samtidig forsøk har lagret i mellomtiden, også gir saken.
+  // Et nytt forsøk etter en lagret sak gir saken fra kvitteringen, også uten en aktiv kobling,
+  // et aktivt medlemskap eller en tittelavvisning (#963, #1210). Før et tidlig utfall leses den
+  // igjen, så en sak et samtidig forsøk har lagret i mellomtiden, også gir saken.
   const fraKvitteringen = async (): Promise<Behandling | null> => {
     const lagret = await innboksensSak(avh.datalag, catendaProsjekt, kommando);
     if (!lagret) return null;
@@ -346,6 +346,9 @@ export async function behandle(
       boardId: board,
     };
   };
+
+  const lagret = await fraKvitteringen();
+  if (lagret) return lagret;
 
   // Topickoblingen først, så et nytt forsøk etter en opprettet sak når saken også når
   // topicboardet er byttet (#1210).

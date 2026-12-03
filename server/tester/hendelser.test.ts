@@ -1154,6 +1154,13 @@ describe.skipIf(!TESTBASE_URL)('behandlingen av innboksen fra webhooken (#819)',
     }
   });
 
+  /** Triggeren på koblingen deaktiverer medlemskapene; testene som endrer koblingen, setter dem tilbake. */
+  const gjenopprettMedlemskapene = () =>
+    somEier(
+      'UPDATE koe.app_project_memberships SET active = 1, deactivated_at = NULL WHERE project_id = @p',
+      { p: o.prosjekt.id }
+    );
+
   // Kilde: #1210 og idempotensen i behandlingen (#963): et nytt forsøk etter en lagret sak
   // gir saken fra kvitteringen og kommentaren med lenken, også når koblingen er deaktivert.
   it('#1210: et nytt forsøk etter en lagret sak gir saken fra kvitteringen når koblingen er deaktivert', async () => {
@@ -1195,6 +1202,31 @@ describe.skipIf(!TESTBASE_URL)('behandlingen av innboksen fra webhooken (#819)',
         ]);
     } finally {
       await aktiv(1);
+      await gjenopprettMedlemskapene();
+    }
+  });
+
+  // Kilde: #1210 og idempotensen i behandlingen (#963): et nytt forsøk etter en lagret sak gir
+  // saken fra kvitteringen også når forfatteren ikke lenger er aktivt medlem.
+  it('#1210: et nytt forsøk etter en lagret sak gir saken fra kvitteringen når forfatteren ikke lenger er medlem', async () => {
+    const topic = randomUUID();
+    const id = await motta(kropp(topic));
+    const rad = (await nesteInnkommende(avh.datalag))!;
+    // Saken lagres, men utfallet gjør det ikke, som når registrerBehandling feiler.
+    const foerste = await behandle({ datalag: avh.datalag, catenda: innboks }, rad);
+    expect(foerste.utfall).toBe('sak_opprettet');
+    await somEier(
+      'UPDATE koe.app_project_memberships SET active = 0 WHERE project_id = @p AND user_id = @u',
+      { p: o.prosjekt.id, u: o.te.id }
+    );
+    try {
+      expect(await behandle({ datalag: avh.datalag, catenda: innboks }, rad)).toEqual(foerste);
+      expect(await behandleEnHendelse(senere(1))).toBe(true);
+      expect(await utfallFor(id)).toEqual([
+        expect.objectContaining({ utfall: 'sak_opprettet', sak_id: foerste.sakId }),
+      ]);
+    } finally {
+      await gjenopprettMedlemskapene();
     }
   });
 
@@ -1225,6 +1257,7 @@ describe.skipIf(!TESTBASE_URL)('behandlingen av innboksen fra webhooken (#819)',
       });
     } finally {
       await settCatendaProsjekt(opprinnelig);
+      await gjenopprettMedlemskapene();
     }
     // Kontrollsak: med koblingen tilbake gir samme forsøk saken.
     expect(await behandleEnHendelse(senere(1))).toBe(true);
