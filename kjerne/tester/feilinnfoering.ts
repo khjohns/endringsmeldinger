@@ -340,7 +340,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'visningen sier ikke at svaret gjaldt et annet varsel enn det som er registrert nå (OV-U5)',
     fil: `${K}/utledning/utled.ts`,
-    endringer: [['p.gjelder !== varsel;', 'p.gjelder === varsel;']],
+    endringer: [['p.gjelder !== varsel &&', 'p.gjelder === varsel &&']],
     mal: ['F-MM-D-itide', 'visningen sier at svaret gjaldt et annet varsel'],
   },
   {
@@ -9361,6 +9361,22 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['byggherren, som ikke er avsenderen, oppgir at brevet er samme korrespondanse'],
   },
   {
+    id: 'F2537b',
+    feilklasse:
+      'etiketten om et annet varsel settes også når det første varselet var registrert før svaret, så en retting av datoen eller et historisk svar gir etiketten (OV-U5, MM-U63, #2537)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [
+      [
+        'p.gjelder !== varsel && versjonen(varsel) > versjonen(s.id);',
+        'p.gjelder !== varsel && versjonen(varsel) >= 0;',
+      ],
+    ],
+    mal: [
+      'en retting av datoen etter svaret som gjør kravet til det første varselet, gir ingen etikett',
+      'et historisk svar som viser til kravet, får ingen etikett for et varsel registrert før svaret',
+    ],
+  },
+  {
     id: 'F2537a',
     feilklasse:
       'etiketten om et annet varsel leser varselet med hjemmelen, ikke det første varselet saken kjenner etter punkt 34.1.2 (OV-U5, VS-U98, #2537)',
@@ -9372,7 +9388,7 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: [
-      'et uttrykkelig varsel sendt etter varselet etter punkt 34.4 gir ingen etikett når svaret gjaldt det første',
+      'et uttrykkelig varsel lagt til etter svaret med senere dato enn varselet etter punkt 34.4 gir ingen etikett',
       'lagt til etter svaret med eldre dato enn kravet gir etiketten',
     ],
   },

@@ -237,13 +237,14 @@ describe('svaret gjaldt et annet varsel etter punkt 34.1.2 (OV-U5, VS-U98, #2537
     };
   }
 
-  it('et uttrykkelig varsel sendt etter varselet etter punkt 34.4 gir ingen etikett når svaret gjaldt det første', () => {
+  it('et uttrykkelig varsel lagt til etter svaret med senere dato enn varselet etter punkt 34.4 gir ingen etikett når svaret gjaldt det første', () => {
     const s = paaberopt();
-    const foerste = s.send('TE', sendVarsel('34.4'));
-    s.send('TE', sendVarsel('34.1.2'));
+    const foerste = s.send('TE', leggTilVarsel('2026-10-01', '34.4'));
     s.send('TE', VEDERLAGSKRAV);
     const rad = svarPaaKravet(s, false);
     expect(rettidigheten(rad).gjelder, 'forutsetning').toBe(utsagn(foerste)[0].id);
+    s.send('TE', leggTilVarsel('2026-10-02', '34.1.2'));
+    expect(s.u().spor.vederlag.varsler['34.1.2'], 'forutsetning').toBeDefined();
     expect(annetVarsel(s, rad)).toEqual({ standpunkter: [], etikett: false });
   });
 
@@ -261,6 +262,30 @@ describe('svaret gjaldt et annet varsel etter punkt 34.1.2 (OV-U5, VS-U98, #2537
       });
     }
   );
+
+  it('en retting av datoen etter svaret som gjør kravet til det første varselet, gir ingen etikett (MM-U63)', () => {
+    const s = paaberopt();
+    const varsel = s.send('TE', leggTilVarsel('2026-10-02', '34.4'));
+    s.send('TE', VEDERLAGSKRAV);
+    const rad = svarPaaKravet(s, false);
+    expect(rettidigheten(rad).gjelder, 'forutsetning').toBe(utsagn(varsel)[0].id);
+    s.send('TE', { type: 'retting', gjelder: utsagn(varsel)[0].id, dato: '2026-10-05' });
+    expect(varseletFoerBrevet(s.u(), '34.1.2'), 'forutsetning').toBe(s.krav('vederlag'));
+    expect(annetVarsel(s, rad)).toEqual({ standpunkter: [], etikett: false });
+  });
+
+  it('et historisk svar som viser til kravet, får ingen etikett for et varsel registrert før svaret (MM-U50)', () => {
+    const s = paaberopt();
+    const varsel = s.send('TE', sendVarsel('34.3.3'));
+    s.send('TE', VEDERLAGSKRAV);
+    const krav = s.krav('vederlag');
+    const rad = svarPaaKravet(s, false);
+    const lagret = (rad.data.svar as Data[]).find((d) => d.spor === 'vederlag')!;
+    (lagret.beslutningsgrunnlag as Data).regelversjon = 151;
+    rettidigheten(rad).gjelder = krav;
+    expect(varseletFoerBrevet(s.u(), '34.1.2'), 'forutsetning').toBe(utsagn(varsel)[0].id);
+    expect(annetVarsel(s, rad)).toEqual({ standpunkter: [], etikett: false });
+  });
 
   it('kontrollsak: uten varsel lagt til etter svaret gir kravet som varsler ingen etikett', () => {
     const s = paaberopt();

@@ -1460,19 +1460,24 @@ function utledSporene(
       .filter((k) => !hjemmelenGjelder('34.1.2', k, regler))
       .map((k) => k.id),
   };
-  settAnnetVarsel(u, svar);
+  settAnnetVarsel(u, svar, (id) => plass.get(id)!.versjon);
   return u;
 }
 
 /**
  * OV-U5, HF-U1, VS-U86 punkt 10: et svar står med virkningen det hadde, også når TE senere
- * har registrert et annet varsel enn det påberopelsen etter § 32.2, § 33.4, § 34.1.2 eller
+ * har oppgitt et annet varsel enn det påberopelsen etter § 32.2, § 33.4, § 34.1.2 eller
  * § 34.1.3 gjaldt. Det andre er det første varselet saken kjenner nå, slik et nytt svar leser
- * det (`varseletFoerBrevet`, VS-U98, VS-U99). Visningen sier det (#2537).
+ * det (`varseletFoerBrevet`, VS-U98, VS-U99), og det er registrert etter svaret. En retting av
+ * datoen er ikke et annet varsel (MM-U63). Visningen sier det (#2537).
  */
-function settAnnetVarsel(u: Utledning, svar: Record<string, Svarberegning>): void {
+function settAnnetVarsel(
+  u: Utledning,
+  svar: Record<string, Svarberegning>,
+  versjonen: (id: string) => number
+): void {
   const foerst = new Map<Enkeltvarselhjemmel, string | undefined>();
-  const annet = (p: Standpunkt) => {
+  const annet = (s: Svar) => (p: Standpunkt) => {
     if (
       p.art !== 'rettidighet' ||
       !erVarselhjemmel(p.hjemmel) ||
@@ -1481,10 +1486,10 @@ function settAnnetVarsel(u: Utledning, svar: Record<string, Svarberegning>): voi
       return false;
     if (!foerst.has(p.hjemmel)) foerst.set(p.hjemmel, varseletFoerBrevet(u, p.hjemmel));
     const varsel = foerst.get(p.hjemmel);
-    return varsel !== undefined && p.gjelder !== varsel;
+    return varsel !== undefined && p.gjelder !== varsel && versjonen(varsel) > versjonen(s.id);
   };
   for (const b of Object.values(svar))
-    b.gjaldtEtAnnetVarsel = b.svar.standpunkter.filter(annet).map((p) => p.id);
+    b.gjaldtEtAnnetVarsel = b.svar.standpunkter.filter(annet(b.svar)).map((p) => p.id);
 }
 
 /**
