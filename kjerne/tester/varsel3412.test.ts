@@ -62,19 +62,23 @@ const rettidigheten = (r: { data: Data }) =>
     .flatMap((svar) => svar.standpunkter)
     .find((p) => p.art === 'rettidighet' && p.hjemmel === '34.1.2')!;
 
-function svarPaaKravet(s: ReturnType<typeof sak>, iTide: boolean) {
-  return s.send('BH', {
-    type: 'brev',
-    svar: [
-      svar('forhold', s.krav('forhold'), { resultat: 'godkjent' }),
-      svar(
-        'vederlag',
-        s.krav('vederlag'),
-        { ...VEDERLAG_DELVIS[0], hovedkrav_varslet_i_tide: iTide },
-        iTide ? VEDERLAG_DELVIS[1] : { resultat: 'avslaatt', godkjent_beloep: 0 }
-      ),
-    ],
-  });
+function svarPaaKravet(s: ReturnType<typeof sak>, iTide: boolean, sammeDag = false) {
+  return s.send(
+    'BH',
+    {
+      type: 'brev',
+      svar: [
+        svar('forhold', s.krav('forhold'), { resultat: 'godkjent' }),
+        svar(
+          'vederlag',
+          s.krav('vederlag'),
+          { ...VEDERLAG_DELVIS[0], hovedkrav_varslet_i_tide: iTide },
+          iTide ? VEDERLAG_DELVIS[1] : { resultat: 'avslaatt', godkjent_beloep: 0 }
+        ),
+      ],
+    },
+    sammeDag
+  );
 }
 
 describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
@@ -276,13 +280,23 @@ describe('svaret gjaldt et annet varsel etter punkt 34.1.2 (OV-U5, VS-U98, #2537
 
   it('et historisk svar som viser til kravet, får ingen etikett for et varsel registrert før svaret (MM-U50)', () => {
     const s = paaberopt();
-    const varsel = s.send('TE', sendVarsel('34.3.3'));
+    const varsel = s.send('TE', leggTilVarsel('2026-10-02', '34.3.3'));
     s.send('TE', VEDERLAGSKRAV);
     const krav = s.krav('vederlag');
     const rad = svarPaaKravet(s, false);
     const lagret = (rad.data.svar as Data[]).find((d) => d.spor === 'vederlag')!;
     (lagret.beslutningsgrunnlag as Data).regelversjon = 151;
     rettidigheten(rad).gjelder = krav;
+    expect(varseletFoerBrevet(s.u(), '34.1.2'), 'forutsetning').toBe(utsagn(varsel)[0].id);
+    expect(annetVarsel(s, rad)).toEqual({ standpunkter: [], etikett: false });
+  });
+
+  it('et varsel etter punkt 34.3.3 sendt fra løsningen etter svaret samme dag som kravet, gir ingen etikett (punkt 21 i MM-U60)', () => {
+    const s = paaberopt();
+    s.send('TE', VEDERLAGSKRAV, true);
+    const rad = svarPaaKravet(s, false, true);
+    expect(rettidigheten(rad).gjelder, 'forutsetning').toBe(s.krav('vederlag'));
+    const varsel = s.send('TE', sendVarsel('34.3.3'));
     expect(varseletFoerBrevet(s.u(), '34.1.2'), 'forutsetning').toBe(utsagn(varsel)[0].id);
     expect(annetVarsel(s, rad)).toEqual({ standpunkter: [], etikett: false });
   });

@@ -9363,18 +9363,25 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2537b',
     feilklasse:
-      'etiketten om et annet varsel settes også når det første varselet var registrert før svaret, så en retting av datoen eller et historisk svar gir etiketten (OV-U5, MM-U63, #2537)',
+      'etiketten om et annet varsel settes også når det første varselet var registrert før svaret, så et historisk svar gir etiketten (OV-U5, MM-U50, #2537)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [['versjonen(varsel) > versjonen(s.id) &&', 'versjonen(varsel) >= 0 &&']],
+    mal: [
+      'et historisk svar som viser til kravet, får ingen etikett for et varsel registrert før svaret',
+    ],
+  },
+  {
+    id: 'F2537c',
+    feilklasse:
+      'etiketten om et annet varsel settes også for et varsel sendt fra løsningen etter svaret (punkt 21 i MM-U60, #2537)',
     fil: `${K}/utledning/utled.ts`,
     endringer: [
       [
-        'p.gjelder !== varsel && versjonen(varsel) > versjonen(s.id);',
-        'p.gjelder !== varsel && versjonen(varsel) >= 0;',
+        '    foerDagen(\n      datoenSomGjelder(u, { id: varsel, dokument: dokumentet(varsel) }),',
+        '    !foerDagen(\n      datoenSomGjelder(u, { id: varsel, dokument: dokumentet(varsel) }),',
       ],
     ],
-    mal: [
-      'en retting av datoen etter svaret som gjør kravet til det første varselet, gir ingen etikett',
-      'et historisk svar som viser til kravet, får ingen etikett for et varsel registrert før svaret',
-    ],
+    mal: ['et varsel etter punkt 34.3.3 sendt fra løsningen etter svaret samme dag som kravet'],
   },
   {
     id: 'F2628a',
