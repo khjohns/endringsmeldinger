@@ -70,6 +70,7 @@
   .datolinje b {
     font-weight: 600;
     color: var(--ink);
+    white-space: nowrap;
   }
   /* Lenkene ved datoen og ved brevet står tett, så treffflatene deles der de møtes (#2591). */
   .datolinje :global(.knapp.kompakt::after) {
