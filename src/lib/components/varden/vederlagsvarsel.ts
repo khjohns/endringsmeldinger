@@ -28,9 +28,6 @@ import { KUNNSKAPSDATO, VEDERLAGSVARSEL } from './tekster';
 const VARSELHJEMLENE = ['34.4', '34.3.3', '34.1.2', '34.1.3'] as const;
 export type Vederlagsvarselhjemmel = (typeof VARSELHJEMLENE)[number] & Kravvarselhjemmel;
 
-export const erVederlagsvarselhjemmel = (h: string | null): h is Vederlagsvarselhjemmel =>
-  (VARSELHJEMLENE as readonly (string | null)[]).includes(h);
-
 /** Ett varsel i brevet. `klarOver` er datoen etter § 34.1.3 annet ledd (U-1 i BF-48, VS-U86). */
 export interface Varselrad {
   noekkel: string;

@@ -86,9 +86,7 @@ export {
   nesteKravErDetFoerste,
   varsleneISporet,
   type VarselISporet,
-} from '#kjerne/utledning/visning.ts';
-/** Varslene om vederlagsjustering, også de gitt med kravet, for tidslinja (G-1 i BF-52). */
-export {
+  // Varslene om vederlagsjustering, også de gitt med kravet, for tidslinja (G-1 i BF-52).
   varsleneIVederlaget,
   type VarseletErGitt,
   type VarseletIVederlaget,

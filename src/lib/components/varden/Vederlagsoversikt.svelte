@@ -87,8 +87,9 @@
     oppgitteDatoer(u).filter((d) => d.spor.includes('vederlag') && d.hva !== 'sendt')
   );
   const fristlinjer = $derived.by(() => {
-    const b = akseptfrist && alle.find((x) => x.id === akseptfrist.brev);
-    return akseptfrist && b
+    if (!akseptfrist) return [];
+    const b = alle.find((x) => x.id === akseptfrist.brev);
+    return b
       ? [
           {
             noekkel: 'akseptfrist',

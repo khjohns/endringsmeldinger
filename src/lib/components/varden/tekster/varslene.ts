@@ -13,7 +13,7 @@ export const VARSLENE = haerdet({
   tittel: 'Varsler og datoer',
   blokk: 'Varsler du kan sende',
   navn: (hjemmel: VarseletIVederlaget['hjemmel']) => VEDERLAGSVARSLENES_NAVN[hjemmel],
-  punkt: (hjemmel: string) => hjemmelsmerke(hjemmel),
+  punkt: hjemmelsmerke,
   send: 'Send varsel',
   /** U-4: navnet for skjermleseren sier hvilket varsel. */
   sendNavn: (navn: string) => `Send ${liten(navn)}`,
@@ -24,7 +24,7 @@ export const VARSLENE = haerdet({
     lagt_til: 'Lagt til som',
   } satisfies Record<VarseletErGitt, string>,
   /** Lenken til brevet i tråden. */
-  brev: (b: Brevref) => brevref(b),
+  brev: brevref,
   akseptfrist: 'Akseptfrist for byggherrens svar',
   akseptfristKilde: (b: Brevref) => `Svaret i ${brevref(b)}`,
 });

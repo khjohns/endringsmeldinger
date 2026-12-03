@@ -10,7 +10,7 @@
   import { untrack, type Component, type Snippet } from 'svelte';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import { forseringKanVelges, nesteKravErDetFoerste } from '#lib/kjernesak/kontekst.svelte.ts';
-  import type { Part, Spor } from '#kjerne/typer.ts';
+  import { erVederlagsvarselhjemmel, type Part, type Spor } from '#kjerne/typer.ts';
   import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
   import {
     hjemmelenForVarselet,
@@ -28,7 +28,6 @@
   import Melding from './Melding.svelte';
   import Tomtspor from './Tomtspor.svelte';
   import Varselblokk from './Varselblokk.svelte';
-  import { erVederlagsvarselhjemmel } from './vederlagsvarsel';
   import Vederlagsoversikt from './Vederlagsoversikt.svelte';
   import { aksepten } from './kommandoer';
   import { fokuser } from './mangler';
@@ -212,17 +211,16 @@
   const iBlokken = $derived(
     spor === 'vederlag'
       ? iSporet.flatMap((h) =>
-          h.type === 'sende_varsel' && erVederlagsvarselhjemmel(h.hjemmel)
+          h.type === 'sende_varsel' && h.hjemmel !== null && erVederlagsvarselhjemmel(h.hjemmel)
             ? [{ noekkel: h.noekkel, hjemmel: h.hjemmel }]
             : []
         )
       : []
   );
-  const blokken = $derived(new Set(iBlokken.map((v) => v.noekkel)));
   // I fristen uten varsel eller krav står det første varselet kjernen tilbyr, ved siden av det
   // første kravet (U-1 i BF-51). De andre står i kortet med kravet.
   const varselVedSiden = $derived(
-    tomt && spor === 'frist' && primaer === `krav:${spor}`
+    tomt && spor === 'frist' && primaer === 'krav:frist'
       ? (iSporet.find((h) => h.type === 'sende_varsel')?.noekkel ?? null)
       : null
   );
@@ -248,7 +246,7 @@
           h.noekkel !== primaer &&
           !iSammeSvar(h.noekkel) &&
           h.noekkel !== varselVedSiden &&
-          !blokken.has(h.noekkel) &&
+          !iBlokken.some((v) => v.noekkel === h.noekkel) &&
           h.type !== 'korrigere' &&
           h.type !== 'oppgi_kunnskapsdato' &&
           h.type !== 'rette_datoen'
