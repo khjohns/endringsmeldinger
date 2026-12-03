@@ -9360,6 +9360,31 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['(d.sammeKorrespondanse === null ? [] : [d.lagtTilAv])', '[d.lagtTilAv]']],
     mal: ['byggherren, som ikke er avsenderen, oppgir at brevet er samme korrespondanse'],
   },
+  {
+    id: 'F2588a',
+    feilklasse:
+      'brevet sier ikke at regningsarbeidet justeres etter regningene for arbeidet (#2588)',
+    fil: `${K}/spor/vederlag/ordlyd.ts`,
+    endringer: [
+      [
+        "regningsarbeid: 'som regningsarbeid, etter regningene for arbeidet (NS 8407 punkt 34.4)',",
+        "regningsarbeid: 'som regningsarbeid (NS 8407 punkt 34.4)',",
+      ],
+    ],
+    mal: ['§ 34.2.2 «nei» sammen med preklusjon etter § 34.1.2'],
+  },
+  {
+    id: 'F2588b',
+    feilklasse: 'brevet sier ikke at enhetsprisene er kontraktens (#2588)',
+    fil: `${K}/spor/vederlag/ordlyd.ts`,
+    endringer: [
+      [
+        "enhetspriser: 'etter enhetsprisene i kontrakten (NS 8407 punkt 34.3)',",
+        "enhetspriser: 'etter enhetspriser (NS 8407 punkt 34.3)',",
+      ],
+    ],
+    mal: ['§ 34.2.2 «nei»: byggherren aksepterer ikke tilbudet og oppgir metoden'],
+  },
 ];
 
 /** En kopi av arbeidstreet. */
