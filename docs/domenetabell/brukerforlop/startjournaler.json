@@ -8709,7 +8709,7 @@
           "beskrivelse": "Variant D: TE har rettet varseldatoen på nytt, til 08.10.2026.",
           "versjon": 9,
           "forstaaelse": [
-            "Begge partene ser at datoen i den siste rettingen gjelder, og de tidligere datoene med brevene."
+            "Begge partene ser datoen i den siste rettingen først, og så tidligere rettinger med dato og brev."
           ],
           "neste": {
             "part": "BH",

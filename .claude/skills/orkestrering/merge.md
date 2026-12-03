@@ -5,6 +5,8 @@ der, i [«Orkestratorens tid og kontekst»](SKILL.md#orkestratorens-tid-og-konte
 
 ## 4. Merge
 
+Mange PR-er i kø kan gis til en [merge-økt](merge-okt.md), som gjør dette punktet for PR-ene orkestratoren bestiller.
+
 Merge bare når oppdragsgiver har godkjent det og CI er grønn på siste commit. Bruk
 `expectedHeadSha`, så en push etter gjennomgangen stopper mergen. CI-jobbene
 regelsettet på `main` krever, står i

@@ -954,7 +954,7 @@
         aktiv={foerstePunkt === SAERSKILT}
         tittel={overskrift(SAERSKILT) ?? temanavn(svartemaene, SAERSKILT)}
       >
-        <p class="dempet">{SKJEMA.teKreverSaerskilt(krevdISaerskilt ?? 0)}</p>
+        <p class="dempet">{SKJEMA.teTilbyr(krevdISaerskilt ?? 0)}</p>
         <!-- U-9 i BF-48: datoen står ved valget når kortet står under skjemaet (smal skjerm) eller
            ikke vises (brevet ved siden av). Valget viser til den også når den er skjult. -->
         <p class="kunnskapsdato" class:smal={!vedSiden} id={`${uid}-kunnskapsdato-ved-valget`}>

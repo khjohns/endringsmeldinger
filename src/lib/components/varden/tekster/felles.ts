@@ -1,4 +1,5 @@
 import { PARTENS, stor } from '#kjerne/frosset/brevdeler.ts';
+import { VEDERLAGSVARSLENES_NAVN } from '#kjerne/frosset/brevtittel.ts';
 import { KORRESPONDANSETYPEN } from '#kjerne/frosset/tekst.ts';
 import type { Betegnelse } from '#kjerne/utledning/visning.ts';
 import type { Korrespondansetype, Oppgjoersform, Part, Spor } from '#kjerne/typer.ts';
@@ -6,6 +7,12 @@ import { OPPGJOERSHJEMMEL } from '#kjerne/spor/vederlag/format.ts';
 import type { Brevet, Brevref, OppgittDato } from '../lesing';
 import { STOERSTE_VEDLEGG } from '../vedlegg';
 import { dato, haerdet } from './format';
+
+export const VARSELNAVN = {
+  '32.2': 'Varsel om irregulær endring',
+  '33.4': 'Varsel om fristforlengelse',
+  ...VEDERLAGSVARSLENES_NAVN,
+};
 
 export const BREVSTEG = {
   stegene: 'Stegene',

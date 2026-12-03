@@ -9491,6 +9491,13 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['hvert forhold i formatet påberopes med sin hjemmel'],
   },
   {
+    id: 'F2624a',
+    feilklasse: 'brevteksten sier at totalentreprenøren krever beløpet i tilbudet (#2624)',
+    fil: `${K}/spor/vederlag/ordlyd.ts`,
+    endringer: [['Totalentreprenøren tilbyr ${beloep}', 'Totalentreprenøren krever ${beloep}']],
+    mal: ['vederlaget er et tilbud uten merverdiavgift'],
+  },
+  {
     id: 'F2582a',
     feilklasse:
       'brevet med aksepten er ikke grønt ved en virksom enighet etter aksept (KA-U1, #2582)',
