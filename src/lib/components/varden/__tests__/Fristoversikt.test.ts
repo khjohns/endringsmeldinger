@@ -390,9 +390,12 @@ describe('Handlingene på siden for fristforlengelsen (U-6, D-12)', () => {
     const raden = revider.closest('li')!;
     expect(raden.textContent).toContain('Svar på krav om fristforlengelse');
     const vedSvaret = within(raden as HTMLElement);
+    // Én primærknapp, aksepten som sekundær knapp og resten som lenker (A, #2591).
+    expect(revider.className).toContain('primaer');
+    expect(vedSvaret.getByRole('button', { name: /^Godta/ }).className).toContain('sekundaer');
     expect(
-      vedSvaret.getByRole('button', { name: 'Anse avslaget som pålegg om forsering' })
-    ).toBeTruthy();
+      vedSvaret.getByRole('button', { name: 'Anse avslaget som pålegg om forsering' }).className
+    ).toContain('lenke');
     expect(vedSvaret.getByText(FRISTEN.forseringLinje)).toBeTruthy();
     expect(screen.queryByText('Andre handlinger')).toBeNull();
     const trekket = screen.getByRole('button', { name: /^Trekk kravet/ });

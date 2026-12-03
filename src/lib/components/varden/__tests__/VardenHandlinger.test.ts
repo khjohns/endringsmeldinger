@@ -48,7 +48,12 @@ describe('Varden med brukerforløpet BF-01', () => {
         !iVarden.includes('krav:vederlag')
       )
         iVarden.push('krav:vederlag');
-      expect(iVarden.sort()).toEqual([...tilbudt].sort());
+      // Et varsel sendt på annen måte legges til med «Legg til korrespondanse» (#2591).
+      const leggTil = screen.queryByRole('button', { name: 'Legg til korrespondanse' });
+      expect(leggTil).toBeTruthy();
+      const registrert = tilbudt.filter((n) => n.startsWith('varsle:'));
+      expect(iVarden.filter((n) => n.startsWith('varsle:'))).toEqual([]);
+      expect([...iVarden, ...registrert].sort()).toEqual([...tilbudt].sort());
     }
   );
 

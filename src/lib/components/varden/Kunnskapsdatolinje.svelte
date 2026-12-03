@@ -82,6 +82,7 @@
     {#if handling}
       <Knapp
         variant="lenke"
+        kompakt
         aria-label={KUNNSKAPSDATO.handlingNavn(!ingen)}
         onclick={() => onkunnskapsdato?.()}
         >{ingen ? KUNNSKAPSDATO.oppgi : KUNNSKAPSDATO.endre}</Knapp
@@ -102,8 +103,5 @@
     flex-wrap: wrap;
     align-items: baseline;
     column-gap: var(--spacing-3);
-  }
-  .datolinje :global(.knapp) {
-    margin-left: calc(-1 * var(--spacing-2));
   }
 </style>

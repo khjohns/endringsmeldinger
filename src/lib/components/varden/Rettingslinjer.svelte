@@ -37,7 +37,7 @@
       {#if kanRette}
         <Knapp
           variant="lenke"
-          iFlukt
+          kompakt
           aria-label={RETTING.rettNavn(r.det)}
           onclick={() => onrett?.(r.gjelder)}>{RETTING.rett}</Knapp
         >

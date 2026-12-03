@@ -517,12 +517,14 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   eget svar, uten hjelpetekst (se «Brevene»). «Send innlegg» er en kompakt lenke i hodet til tråden, som «Legg til korrespondanse» (BF-03, #1377). «Legg til
   korrespondanse» er en lenke i hodet til tråden, uten hjelpetekst (R1-3 i #2180).
   **Som hovedregel står hver handling ved brevet den gjelder**, også de sjeldne: TEs
-  «Oppdater kravet» før byggherrens svar ved TEs eget krav, som lenkeknapp, «Be om antall dager» ved
-  TEs varsel etter punkt 33.4, «Svar på forespørselen» ved forespørselen og forseringen ved
-  byggherrens svar. Bare trekket står nederst, og alene har det ingen overskrift (oppdragsgiver
-  27.11 i #2477). Har handlingen ikke noe brev i tråden å stå ved, som det første kravet i et tomt
-  spor, et nytt varsel eller registreringen av et varsel sendt på annen måte, står den i kortet
-  «Det du kan gjøre nå» over trekket. Reglene for primærhandlingen og lista gjelder som for kortet under. Unntaket er
+  «Oppdater kravet» før byggherrens svar ved TEs eget krav, «Be om antall dager» ved TEs varsel
+  etter punkt 33.4, «Svar på forespørselen» ved forespørselen og forseringen ved byggherrens svar.
+  Ved et brev er hovedhandlingen primærknappen og «Godta …» en sekundær knapp. Alt annet ved brevet
+  er kompakte lenker, også lenkene ved datoen (oppdragsgiver 03.12 i #2591). Bare trekket står
+  nederst, og alene har det ingen overskrift (oppdragsgiver 27.11 i #2477). Har handlingen ikke noe
+  brev i tråden å stå ved, som det første kravet i et tomt spor eller et nytt varsel, står den i
+  kortet «Det du kan gjøre nå» over trekket. Et varsel sendt på annen måte legges til med «Legg til
+  korrespondanse» og har ingen egen rad (oppdragsgiver 03.12 i #2591). Reglene for primærhandlingen og lista gjelder som for kortet under. Unntaket er
   svaret på et varsel som står alene: hvert slikt varsel har svaret som primærknapp ved sitt eget
   brev, så siden kan ha én primærknapp per brev (oppdragsgiver 25.11 i #2360).
 - **Kortet «Det du kan gjøre nå»** står øverst i høyre kolonne i lesingen av vederlaget og

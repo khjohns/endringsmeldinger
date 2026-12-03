@@ -385,9 +385,14 @@
   // Handlingen står ved brevet den gjelder, og bare trekket står nederst. En handling uten brev i
   // tråden står i kortet over (oppdragsgiver 27.11 i #2477).
   const trekket = $derived(resten.filter((n) => handlingen(n)?.type === 'trekke'));
+  // Et varsel sendt på annen måte legges til med «Legg til korrespondanse» øverst i tråden, så det
+  // ikke står to ganger (oppdragsgiver 03.12 i #2591).
+  const kanLeggeTil = $derived(
+    kjernesak.handlinger.includes('registrere_brev') && skjemaene.includes('registrere_brev')
+  );
   const plassert = $derived(
     resten
-      .filter((n) => !trekket.includes(n))
+      .filter((n) => !trekket.includes(n) && !(kanLeggeTil && handlingen(n)?.type === 'varsle'))
       .map((n) => {
         const b = gjelderBrevet(n);
         return { n, ved: b && iTraaden.has(b) ? b : null };
@@ -645,14 +650,15 @@
   {/if}
 {/snippet}
 
-<!-- De andre handlingene ved brevet, etter primærhandlingen og svarene på varslene (#2477). -->
+<!-- De andre handlingene ved brevet, etter primærhandlingen og svarene på varslene (#2477). Bare
+     aksepten er en knapp, og resten er lenker (A, oppdragsgiver 03.12 i #2591). -->
 {#snippet andreknapper(handlinger: string[])}
   <div class="knapper">
     {#each handlinger as n (n)}
       {@const type = n === FORSERING ? 'forsering' : handlingen(n)?.type}
       <Knapp
-        variant={type === 'krav' || type === 'revidere' ? 'lenke' : 'sekundaer'}
-        kompakt={type === 'krav' || type === 'revidere'}
+        variant={type === 'godta' ? 'sekundaer' : 'lenke'}
+        kompakt={type !== 'godta'}
         aria-describedby={hindringFor(n)}
         data-handling={n}
         onclick={() => (bygget.includes(n) ? velg(n) : (ikkeByggetVed = n))}>{knappetekst(n)}</Knapp
@@ -689,8 +695,7 @@
     kjernesak.handlinger.includes('sende_innlegg') &&
     skjemaene.includes('sende_innlegg') &&
     brevITraaden(alleBrev, spor).length > 0}
-  {@const korrespondanse =
-    kjernesak.handlinger.includes('registrere_brev') && skjemaene.includes('registrere_brev')}
+  {@const korrespondanse = kanLeggeTil}
   {#if innlegg || korrespondanse}
     <span class="traadlenker">
       {#if innlegg}
