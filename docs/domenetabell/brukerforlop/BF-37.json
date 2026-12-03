@@ -150,6 +150,11 @@
       "dato": "2026-12-01",
       "forhold": "#2572",
       "hva": "Ordlyden «Løsningen lager ingen brevtekst for et registrert dokument.» er språkvasket til «Det lages ingen brevtekst for et registrert dokument.» etter språkfila. Budskapet er det samme."
+    },
+    {
+      "dato": "2026-12-03",
+      "forhold": "#2599, OV-U135",
+      "hva": "D-2 følger OV-U135: har kravet gitt det særskilte varselet, avvises et nytt fra løsningen, og datoen rettes med «Endre datoen» ved varselet."
     }
   ],
   "steg": [
@@ -244,6 +249,7 @@
             "VS-U87",
             "OV-U89",
             "OV-U90",
+            "OV-U135",
             "VS-U16",
             "MM-U34"
           ]

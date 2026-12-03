@@ -2897,10 +2897,14 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F373',
-    feilklasse: 'det særskilte varselet etter § 34.1.3 avvises etter vederlagskravet (OV-U8)',
+    feilklasse:
+      'det særskilte varselet etter § 34.1.3 avvises etter et vederlagskrav uten posten (OV-U90)',
     fil: `${K}/kommandoer/forutsetninger.ts`,
     endringer: [
-      ["if ('hjemmel' in h) return null;", "if ('hjemmel' in h && !s.krav.length) return null;"],
+      [
+        "h.type === 'sende_varsel' && kravSomVarsler(hjemmel, s, () => true).length",
+        "h.type === 'sende_varsel' && s.krav.length",
+      ],
     ],
     mal: ['det særskilte varselet kan sendes etter vederlagskravet'],
   },
@@ -7220,12 +7224,12 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2012g',
     feilklasse:
-      'et varsel sendt fra løsningen etter at datoen er oppgitt, oppgir en ny dato (VS-U85, #2012)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
+      'et særskilt varsel sendt fra løsningen etter at kravet har oppgitt datoen, oppgir en ny dato (VS-U85, OV-U135, #2012)',
+    fil: `${K}/kommandoer/forutsetninger.ts`,
     endringer: [
-      ['  return k.varsler.some((v) => v.klar_over_utgiftene !== undefined)', '  return false'],
+      ["h.type === 'sende_varsel' && kravSomVarsler", "h.type === 'varsle' && kravSomVarsler"],
     ],
-    mal: ['et varsel sendt fra løsningen etter at datoen er oppgitt'],
+    mal: ['et særskilt varsel fra løsningen etter at kravet har oppgitt datoen, avvises'],
   },
   {
     id: 'F2012h',
@@ -9221,6 +9225,40 @@ const MUTASJONER: Mutasjon[] = [
     mal: [
       'LV-U79, OV-U117: lagslinjen for hver kravpost nevner bare innsigelsen som rammer posten, med navn og uten punktnummer',
     ],
+  },
+  {
+    id: 'F2599a',
+    feilklasse:
+      'et nytt særskilt varsel fra løsningen godtas når kravet har gitt det særskilte varselet (OV-U135)',
+    fil: `${K}/kommandoer/forutsetninger.ts`,
+    endringer: [['kravSomVarsler(hjemmel, s, () => true).length', '0']],
+    mal: ['har kravet gitt det særskilte varselet, avvises et nytt fra løsningen'],
+  },
+  {
+    id: 'F2599b',
+    feilklasse:
+      'et særskilt varsel sendt utenfor løsningen kan ikke legges til når kravet har gitt varselet (OV-U135)',
+    fil: `${K}/kommandoer/forutsetninger.ts`,
+    endringer: [["h.type === 'sende_varsel' && kravSomVarsler", 'kravSomVarsler']],
+    mal: ['har kravet gitt det særskilte varselet, avvises et nytt fra løsningen'],
+  },
+  {
+    id: 'F2599c',
+    feilklasse:
+      'kravet står som varselet for en kravpost også når posten viser til et varsel eller sto i en tidligere versjon (G-1 i BF-52)',
+    fil: `${K}/spor/vederlag/visning.ts`,
+    endringer: [['varseletForKravposten(u, k, p.id) === k.id', 'true']],
+    mal: [
+      'et varsel sendt herfra og et lagt til står med brevet',
+      'kravet er varselet for en kravpost med regningsarbeid uten varsel',
+    ],
+  },
+  {
+    id: 'F2599d',
+    feilklasse: 'et varsel lagt til som korrespondanse står som sendt herfra (G-1 i BF-52, OV-U80)',
+    fil: `${K}/spor/vederlag/visning.ts`,
+    endringer: [["? 'lagt_til'", "? 'sendt'"]],
+    mal: ['et varsel sendt herfra og et lagt til står med brevet'],
   },
 ];
 

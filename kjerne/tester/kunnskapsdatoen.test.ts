@@ -373,11 +373,12 @@ describe('totalentreprenørens siste opplysning når datoen står i flere brev (
     expect(s.avvist('TE', registrer('2026-09-26', '2026-09-25'))).toBeNull();
   });
 
-  it('et varsel sendt fra løsningen etter at datoen er oppgitt, oppgir ikke en ny dato, og kontrollsaken uten dato godtas', () => {
+  it('et særskilt varsel fra løsningen etter at kravet har oppgitt datoen, avvises også uten datoen, og datoen endres i et eget brev (OV-U135, VS-U85)', () => {
     const s = medPaaberopelsen();
     s.send('TE', kravet('2026-09-28'));
-    expect(s.avvist('TE', sendVarsel('2026-09-20'))).toBe('DATOEN_KAN_IKKE_ENDRES');
-    expect(s.avvist('TE', sendVarsel())).toBeNull();
+    expect(s.avvist('TE', sendVarsel('2026-09-20'))).toBe('SAERSKILT_VARSEL_GITT_I_KRAVET');
+    expect(s.avvist('TE', sendVarsel())).toBe('SAERSKILT_VARSEL_GITT_I_KRAVET');
+    expect(s.avvist('TE', kunnskapsdato(s, '2026-09-20'))).toBeNull();
   });
 
   it('er datoen ikke oppgitt før, gjelder datoen i varselet som legges til', () => {

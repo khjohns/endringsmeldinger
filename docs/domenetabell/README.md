@@ -540,6 +540,7 @@ kontrollen leter etter, står under [Formatet](#formatet).
 | `PAALEGGET_IKKE_BESKREVET` | GR-35 | — |
 | `REGISTRERINGEN_ER_RETTET` | KA-52 | — |
 | `RETTER_IKKE_EN_REGISTRERING` | KA-52 | — |
+| `SAERSKILT_VARSEL_GITT_I_KRAVET` | — | Kontrollen av handlingen: har et krav krevd posten etter punkt 34.1.3 annet ledd, er kravet det særskilte varselet, og et nytt fra løsningen avvises (OV-U135). Ingen rad sier avvisningen; den prøves i `kjerne/tester/saerskilt.test.ts` og `kjerne/tester/kunnskapsdatoen.test.ts`. |
 | `SAK_IKKE_FORSTAATT` | KA-24 | — |
 | `SVAR_PER_KRAVPOST` | — | Kontrollen av kommandoen: svaret på rigg og drift er ikke bygget, så svaret på et krav med posten tilbys ikke (arbeidsvalg 5 i spørsmålsfila 10.11 for #1663). Det er en avgrensning i byggingen, og ingen rad sier avvisningen. |
 | `TEKST_KAN_IKKE_LAGRES` | — | Formkontroll av teksten i kommandoen (#373), ikke en regel i domenet. |

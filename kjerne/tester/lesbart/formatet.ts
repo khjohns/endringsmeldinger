@@ -164,7 +164,7 @@ export const FORMATET: Lesbar[] = [
   [
     'spor/vederlag/kommando.ts',
     'predikat',
-    'kunnskapsdatoIVarselet kontrollerKunnskapsdatoen',
+    'kontrollerKunnskapsdatoen',
     ['kommandoer/nyttelast.ts:nyttelastkontroll'],
   ],
   // VS-U58: datoen i grunnlagskravet, som varselet om forholdet kontrolleres mot.
