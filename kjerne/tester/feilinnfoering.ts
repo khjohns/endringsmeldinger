@@ -9365,7 +9365,16 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'et forhold mangler hjemmelen, så påberopelsen ikke kan sendes (LV-U41, #2596)',
     fil: `${K}/spor/forhold/tekst.ts`,
     endringer: [["      { kode: 'kulturminner', hjemmel: '23.3' },\n", '']],
-    mal: ['hvert forhold i formatet kan påberopes med hjemmelen'],
+    mal: ['hvert forhold i formatet påberopes med sin hjemmel'],
+  },
+  {
+    id: 'F2596b',
+    feilklasse: 'påberopelsen viser til en annen bestemmelse enn forholdets (LV-U41, #2596)',
+    fil: `${K}/spor/forhold/tekst.ts`,
+    endringer: [
+      ["{ kode: 'kulturminner', hjemmel: '23.3' }", "{ kode: 'kulturminner', hjemmel: '24.1' }"],
+    ],
+    mal: ['hvert forhold i formatet påberopes med sin hjemmel'],
   },
 ];
 

@@ -151,8 +151,8 @@ function forholdstekst(k: Krav, { saken, j }: Tekst, regler: Regelsett): string[
   };
   if (hoved === 'endring' && f?.kode === 'endringsordre')
     return nyVersjon
-      ? [kravordlyd.oppdatertEndringsordre(navnet, innhold.endringsordre)]
-      : kravordlyd.mottattEndringsordre(navnet, innhold.endringsordre);
+      ? [kravordlyd.oppdatertEndringsordre(navnet, innhold.endringsordre, f.hjemmel)]
+      : kravordlyd.mottattEndringsordre(navnet, innhold.endringsordre, f.hjemmel);
   if (hoved === 'endring' && f)
     return nyVersjon
       ? [kravordlyd.oppdatertEndring(navnet, f.navn, f.hjemmel), ...dato('paalegg_mottatt')]

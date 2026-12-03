@@ -42,12 +42,12 @@ const paaberopelsen = (navn: string) => paaberopelsenAv(navn).toLowerCase();
 /** Påberopelsen i første brev (LV-U41, LV-U43) og i et nytt brev (LV-U56). */
 export const PAABEROPELSENS_ORDLYD = {
   sakstittel: (tittel: string, kode: string) => `«${tittel}» i sak ${kode}`,
-  mottattEndringsordre: (saken: string, endringsordre: string | null) => [
-    `Totalentreprenøren gjør gjeldende krav som følge av en endringsordre fra byggherren for ${saken} (NS 8407 punkt 31.3).`,
+  mottattEndringsordre: (saken: string, endringsordre: string | null, hjemmel: string) => [
+    `Totalentreprenøren gjør gjeldende krav som følge av en endringsordre fra byggherren for ${saken} (NS 8407 punkt ${hjemmel}).`,
     `Totalentreprenøren viser til endringsordren «${endringsordre}».`,
   ],
-  oppdatertEndringsordre: (saken: string, endringsordre: string | null) =>
-    `Påberopelsen gjelder endringsordre «${endringsordre}» fra byggherren (NS 8407 punkt 31.3) for ${saken}.`,
+  oppdatertEndringsordre: (saken: string, endringsordre: string | null, hjemmel: string) =>
+    `Påberopelsen gjelder endringsordre «${endringsordre}» fra byggherren (NS 8407 punkt ${hjemmel}) for ${saken}.`,
   kreverEndringsordre: (saken: string, navn: string, hjemmel: string) =>
     `Totalentreprenøren krever endringsordre for ${saken} som ${navn.toLowerCase()} (NS 8407 punkt ${hjemmel}).`,
   oppdatertEndring: (saken: string, navn: string, hjemmel: string) =>
