@@ -57,7 +57,7 @@ export interface Svarlaget {
   heller: boolean;
   /** Grunnene fra svaret på forholdet i laget (OV-U33), med brevet de står i. */
   grunner: { grunn: Subsidiaergrunn; brev: Brevet }[];
-  /** Standpunktene i laget utenom beløpet eller dagene, med brevet en påberopelse gjelder. */
+  /** Standpunktene i laget, med brevet en påberopelse gjelder. */
   /**
    * `vilkaar` er vilkåret for standpunktet når det ikke er vilkåret for hele laget, fordi
    * innsigelsen bare rammer kravposten standpunktet gjelder (`vilkaaretFor`, OV-U117), uten
@@ -141,7 +141,7 @@ export function lageneISvaret(
   svar: Svar,
   alle: Brevet[],
   sporlag: number,
-  utenom: Standpunktsart,
+  utenom: Standpunktsart | null,
   innsigelsenI: InnsigelsenISporet,
   forholdssvaret?: Svar | null
 ): Svarlaget[] {

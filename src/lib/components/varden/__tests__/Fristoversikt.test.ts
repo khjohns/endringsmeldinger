@@ -170,12 +170,12 @@ describe('Kravet og svaret i fristen, lest av kjernen (BF-45)', () => {
       expect(hindringen?.vilkaar).toEqual([expect.objectContaining({ art: 'grunn', grunn })]);
       await vis(steg);
       const alle = within(screen.getByRole('region', { name: FRISTEN.forAlle }));
-      const linjen = alle.getByText(
-        'Byggherren legger til grunn at fremdriften er hindret, og at hindringen skyldes forholdet.'
-      );
-      expect(linjen.classList.contains('uten-lag')).toBe(false);
+      const linjen = alle.getByText('Lagt til grunn');
+      expect(linjen.closest('dl')).toBeTruthy();
       expect(
-        alle.getByText(utenHardeMellomrom(FRISTEN.vilkaar(hindringen!.vilkaar)))
+        alle.getByRole('heading', {
+          name: FRISTEN.vilkaar(hindringen!.vilkaar),
+        })
       ).toBeVisible();
     }
   );
@@ -279,26 +279,35 @@ describe('Siden for fristforlengelsen', () => {
     expect(rad.textContent).toContain('Sendt 30. september 2026 ifølge byggherren.');
   });
 
-  it('kortet har «For alle fristene», vilkårene én gang under «Per frist» og én blokk per frist med gjeldende frist og ny frist (U-2–U-5, U-13)', async () => {
+  it('kortet har korte vilkår og standpunktlister under «For alle fristene» (BF-45 U-3, KA-U84) og beholder radene under «Per frist» (BF-45 U-4)', async () => {
     await vis(BF45.steg);
-    const kort = within(screen.getByRole('region', { name: 'Kravet og svaret' }));
+    const region = screen.getByRole('region', { name: 'Kravet og svaret' });
+    const kort = within(region);
     expect(kort.getByText('Kravet i brev 3 og svaret i brev 4')).toBeTruthy();
     const alle = within(kort.getByRole('region', { name: FRISTEN.forAlle }));
+    const hoved = alle.getByRole('heading', { level: 4, name: 'Byggherrens standpunkt' });
+    const subsidiart = alle.getByRole('heading', {
+      level: 4,
+      name: /^Hvis varselet etter punkt\s33\.4 kom i tide$/,
+    });
+    expect(hoved.nextElementSibling?.tagName).toBe('DL');
+    expect(subsidiart.nextElementSibling?.tagName).toBe('DL');
+    const varsel = within(hoved.nextElementSibling as HTMLElement);
     expect(
-      alle.getByText(
-        'Byggherren gjør gjeldende at varselet etter punkt 33.4 i brev 2 kom for sent.'
-      )
-    ).toBeTruthy();
+      varsel.getByText('Varselet etter pkt. 33.4, brev 2').nextElementSibling
+    ).toHaveTextContent('For sent');
+    const hindring = within(subsidiart.nextElementSibling as HTMLElement);
+    expect(hindring.getByText('Hindringen').nextElementSibling).toHaveTextContent('Lagt til grunn');
     expect(
-      alle.getByText(
-        'Byggherren legger til grunn at fremdriften er hindret, og at hindringen skyldes forholdet.'
-      )
-    ).toBeTruthy();
-    expect(
-      alle.getByText(
-        'Hvis innsigelsen om at varselet etter punkt 33.4 kom for sent ikke fører frem'
-      )
+      hindring.getByText('Fremdriften er hindret, og hindringen skyldes forholdet')
     ).toBeVisible();
+    expect(region.querySelector('dl svg')).toBeNull();
+    const dager = alle.getByText('0 dager');
+    expect(dager).toBeVisible();
+    expect(dager.closest('[aria-hidden="true"]')).toBeNull();
+    const maal = [...region.querySelectorAll('.maal, .trinn')];
+    expect(maal.length).toBeGreaterThan(0);
+    expect(maal.every((m) => m.getAttribute('aria-hidden') === 'true')).toBe(true);
     const per = within(kort.getByRole('region', { name: FRISTEN.perFrist }));
     // U-4 i BF-45 (D2 b i #2180).
     const vilkaarene = kort

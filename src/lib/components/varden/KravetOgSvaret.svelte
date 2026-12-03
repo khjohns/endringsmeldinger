@@ -10,6 +10,7 @@
   import Forbeholdet from './Forbeholdet.svelte';
   import Kravkort from './Kravkort.svelte';
   import Maalrad, { maalestokken } from './Maalrad.svelte';
+  import Standpunktliste from './Standpunktliste.svelte';
   import { utenKr, VEDERLAGET } from './tekster';
   import { postIRaden, type KravetOgSvaret } from './vederlagsoversikt';
   import type { Utledning } from '#kjerne/utledning/utled.ts';
@@ -56,8 +57,25 @@
   });
   const stoerst = $derived(Math.max(k.krevd ?? 0, ...k.lagene.map((l) => l.beloep ?? 0)));
   const { trinn, andel, steg, ende } = $derived(maalestokken(stoerst, true));
-  const sist = $derived(k.lagene.findLast((l) => l.beloep !== null));
-  const avstand = $derived(k.krevd !== null && sist?.beloep != null ? k.krevd - sist.beloep : 0);
+  // BF-44 U-2: bruk de samme cellene som «Per post» når brevet har tabellen.
+  const postfordeling = (lag?: KravetOgSvaret['lagene'][number]) => {
+    if (k.tabell && tabellen) {
+      const kolonne = lag ? lag.iSporet + 1 : 1;
+      return tabellen.rader
+        .flatMap(({ celler, post, sum }) => {
+          const [navn] = celler;
+          const verdi = celler[kolonne];
+          return !sum && navn && verdi ? [VEDERLAGET.postbeloep(navn, verdi, post?.post)] : [];
+        })
+        .join(' + ');
+    }
+    return fast
+      .flatMap((p) => {
+        const verdi = lag ? lag.postbeloep.get(p.kravpost?.id ?? p.post) : p.krevd;
+        return verdi == null ? [] : [VEDERLAGET.postbeloep(p.navn, kroner(verdi), p.post)];
+      })
+      .join(' + ');
+  };
   // Byggherrens standpunkt til oppgjørsformen for en kravpost med regningsarbeid (U-13).
   const formen = (kravpost: string) =>
     k.lagene
@@ -66,38 +84,44 @@
       ?.standpunkt;
 </script>
 
-<Kravkort tittel={VEDERLAGET.kortet} kilde={VEDERLAGET.kilde(k.kravbrev, k.svarbrev)}>
-  {#if k.krevd !== null}
+<Kravkort
+  tittel={VEDERLAGET.kortet}
+  kilde={`${VEDERLAGET.kilde(k.kravbrev, k.svarbrev)} · ${VEDERLAGET.eksMva}`}
+>
+  {#if k.krevd !== null || (fast.length && k.lagene.length)}
     <div class="maalestokk" style:--steg={steg}>
-      <div>
-        <Maalrad
-          navn={VEDERLAGET.krever}
-          verdi={kroner(k.krevd)}
-          andel={andel(k.krevd)}
-          aapen={k.kravbrev.avsender === 'TE'}
-          trinn={k.lagene.length ? [] : trinn}
-          {ende}
-        />
-      </div>
+      {#if k.krevd !== null}
+        <div>
+          <Maalrad
+            navn={VEDERLAGET.krever}
+            verdi={kroner(k.krevd)}
+            poster={postfordeling()}
+            andel={andel(k.krevd)}
+            aapen={k.kravbrev.avsender === 'TE'}
+            trinn={k.lagene.length ? [] : trinn}
+            {ende}
+          />
+        </div>
+      {/if}
       {#if k.lagene.length}
         <!-- Hvert lag sier «Byggherren godkjenner» ved beløpet, så navnet på lista er for skjermleseren. -->
         <p class="visually-hidden" id={`${uid}-lag`}>{VEDERLAGET.godkjenner}</p>
         <ul class="lagene" aria-labelledby={`${uid}-lag`}>
           {#each k.lagene as l, i (l.lag)}
             <li>
-              {#if l.vilkaar.length}<p class:dempet={i > 0}>
-                  {VEDERLAGET.lagetVilkaar(l.vilkaar, l.heller)}
-                </p>{/if}
-              {#each VEDERLAGET.laget(l) as tekst, j (j)}<p class:dempet={i > 0}>{tekst}</p>{/each}
-              <Maalrad
-                navn={l.beloep === null ? '' : VEDERLAGET.godkjenner}
-                verdi={l.beloep === null ? null : kroner(l.beloep)}
-                andel={l.beloep === null ? null : andel(l.beloep)}
-                aapen={k.svarbrev?.avsender === 'TE'}
-                dempet={i > 0}
-                trinn={i === k.lagene.length - 1 ? trinn : []}
-                {ende}
-              />
+              <Standpunktliste lag={l} nivaa="h3" poster={k.poster} />
+              {#if k.krevd !== null}
+                <Maalrad
+                  navn={l.beloep === null ? '' : VEDERLAGET.godkjenner}
+                  verdi={l.beloep === null ? null : kroner(l.beloep)}
+                  poster={l.beloep === null ? undefined : postfordeling(l)}
+                  andel={l.beloep === null ? null : andel(l.beloep)}
+                  aapen={k.svarbrev?.avsender === 'TE'}
+                  dempet={i > 0}
+                  trinn={i === k.lagene.length - 1 ? trinn : []}
+                  {ende}
+                />
+              {/if}
             </li>
           {/each}
         </ul>
@@ -105,12 +129,6 @@
         <p class="ikke-svart">{VEDERLAGET.ikkeSvart}</p>
       {/if}
     </div>
-    {#if k.lagene.length && avstand > 0}
-      <p class="gap">
-        {VEDERLAGET.skiller(avstand, k.lagene.length > 1)}
-        {VEDERLAGET.eksMva}
-      </p>
-    {/if}
   {/if}
 
   {#if tabellen}
@@ -209,24 +227,10 @@
     display: grid;
     gap: var(--spacing-4);
   }
-  .lagene p {
-    color: var(--ink);
-  }
-  .lagene p.dempet {
-    color: var(--ink-3);
-  }
-  .lagene p,
-  .gap,
   .ikke-svart {
     margin-top: 6px;
     font-size: 14px;
-  }
-  .gap,
-  .ikke-svart {
     color: var(--ink-2);
-  }
-  .gap {
-    margin-top: var(--spacing-5);
   }
   .tabell {
     margin-top: var(--spacing-6);

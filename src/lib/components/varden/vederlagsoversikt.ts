@@ -27,6 +27,8 @@ import { lageneISvaret, medForbehold, type Svarlaget } from './svarlagene';
 export interface Laget extends Svarlaget {
   /** Summen byggherren godkjenner i laget, og `null` i et lag med en grunn fra forholdet. */
   beloep: number | null;
+  /** Beløpet per post med fast beløp, lest fra samme utregning som summen. */
+  postbeloep: ReadonlyMap<string, number>;
 }
 
 /** En post i kravet som gjelder, med oppgjørsformen og det krevde beløpet (U-4). */
@@ -123,28 +125,25 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
   if (!svar || !svarbrev) return ut;
 
   // Laget i sporet er laget i brevet uten grunnene fra forholdet foran (OV-U73, HF-U34).
-  const iLagene = [...beloepeneILagene(svar.utregning).values()];
-  const sporlag = Math.max(0, ...iLagene.map((l) => l.length));
+  const iLagene = [...beloepeneILagene(svar.utregning)];
+  const sporlag = Math.max(0, ...iLagene.map(([, l]) => l.length));
+  const medBeloep = iLagene.filter(([, lag]) => lag.some((belop) => belop !== null));
   // I et lag står postens siste beløp i laget eller før, også over et lag uten beløp (KA-U72), og
   // 0 kr før det første, som i tabellen i brevet (OV-U73, LV-U33). Summen regnes i hele øre.
-  const iLaget = (lag: number) =>
-    somTall(
-      iLagene.reduce(
-        (sum, l) => sum + (beloep(l.slice(0, lag).findLast((x) => x !== null) ?? 0) ?? 0n),
-        0n
-      )
-    );
-  const lagene: Laget[] = lageneISvaret(
-    u,
-    svar,
-    alle,
-    sporlag,
-    'beloep',
-    innsigelsenIVederlaget
-  ).map((l) => ({
-    ...l,
-    beloep: l.iSporet < 1 ? null : iLaget(l.iSporet),
-  }));
+  const lagene: Laget[] = lageneISvaret(u, svar, alle, sporlag, null, innsigelsenIVederlaget).map(
+    (l) => {
+      const postbeloep = new Map<string, number>();
+      let sum = 0n;
+      if (l.iSporet > 0) {
+        for (const [post, lag] of medBeloep) {
+          const belop = lag.slice(0, l.iSporet).findLast((x) => x !== null) ?? 0;
+          postbeloep.set(post, belop);
+          sum += beloep(belop) ?? 0n;
+        }
+      }
+      return { ...l, postbeloep, beloep: l.iSporet < 1 ? null : tilTall(sum) };
+    }
+  );
   const oversikten = svarbrev.avsnitt?.find((a) => a.punkt === OVERSIKTEN);
   const tabell = oversikten?.oppbygning?.art === 'tabell' ? oversikten.oppbygning.rader : null;
   return {

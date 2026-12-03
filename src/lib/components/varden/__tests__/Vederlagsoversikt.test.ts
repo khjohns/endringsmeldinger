@@ -179,9 +179,8 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
   });
 
   it('avslaget av forholdet er det første laget, uten beløp, og beløpene står subsidiært (HF-U34, OV-U33)', async () => {
-    const k = kravetOgSvaretI(
-      await utledning([PAABEROPELSE, FORHOLDSSVAR, ...BF44.steg.slice(1, 4)])
-    )!;
+    const { u } = await vis([PAABEROPELSE, FORHOLDSSVAR, ...BF44.steg.slice(1, 4)]);
+    const k = kravetOgSvaretI(u)!;
     expect(k.lagene.map((l) => [l.etikett, l.beloep])).toEqual([
       ['prinsipalt', null],
       ['subsidiært', 0],
@@ -189,7 +188,8 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
       ['videre subsidiært', 130000],
     ]);
     expect(k.lagene[1]!.vilkaar.map((v) => v.art)).toEqual(['grunn']);
-    expect(VEDERLAGET.laget(k.lagene[0]!)).toEqual(['Byggherren har avslått forholdet i brev 2.']);
+    const kort = within(screen.getByRole('region', { name: 'Kravet og svaret' }));
+    expect(kort.getByText('Forholdet, brev 2').nextElementSibling).toHaveTextContent('Avslått');
   });
 
   it('før byggherren har svart, står kravet uten lag (U-4)', async () => {
@@ -322,21 +322,51 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     expect(frist.closest('li')?.textContent).toContain('Svar på krav om vederlagsjustering');
   });
 
-  it('kortet har kravet, lagene med vilkåret ved beløpet, tabellen per post og forbeholdet én gang (U-2, U-3, U-14)', async () => {
+  it('kortet har overskrifter, standpunktlister, beløp per post og en dekorativ målestokk (BF-44 U-2, U-3, U-14)', async () => {
     const { forholdet } = await vis(BF44.steg);
-    const kort = within(screen.getByRole('region', { name: 'Kravet og svaret' }));
-    expect(kort.getByText('Kravet i brev 3 og svaret i brev 4')).toBeTruthy();
-    const lagene = kort.getByRole('list', { name: 'Byggherren godkjenner' });
-    expect(
-      within(lagene)
-        .getAllByRole('listitem')
-        .map((l) => l.querySelector('p')?.textContent)
-    ).toEqual([
-      'Byggherren gjør gjeldende at varselet etter punkt\u00a034.1.2 i brev 2 kom for sent.',
-      'Hvis innsigelsen om at varselet etter punkt\u00a034.1.2 kom for sent ikke fører frem',
-      // Det tredje laget: «heller ikke», som prototypen `vederlagsoversikt-v2.html` og brevet.
-      'Hvis heller ikke innsigelsen om at varselet etter punkt\u00a034.1.3 kom for sent fører frem',
+    const region = screen.getByRole('region', { name: 'Kravet og svaret' });
+    const kort = within(region);
+    const hode = kort.getByRole('heading', { name: 'Kravet og svaret' }).parentElement!;
+    expect(within(hode).getByText('Kravet i brev 3 og svaret i brev 4 · eks. mva.')).toBeVisible();
+    expect(kort.queryByText(/Svaret er .* lavere enn kravet/)).toBeNull();
+    const lagene = within(kort.getByRole('list', { name: 'Byggherren godkjenner' })).getAllByRole(
+      'listitem'
+    );
+    expect(lagene.map((l) => within(l).getByRole('heading', { level: 3 }).textContent)).toEqual([
+      'Byggherrens standpunkt',
+      'Hvis varselet etter punkt\u00a034.1.2 kom i tide',
+      'Hvis også varselet etter punkt\u00a034.1.3 kom i tide',
     ]);
+    const [foerste, andre, tredje] = lagene.map((l) => l.querySelector('dl')!);
+    expect(within(foerste!).getByText('Varselet etter pkt. 34.1.2, brev 2').tagName).toBe('DT');
+    expect(within(foerste!).getByText('For sent').closest('dd')).toBeTruthy();
+    expect(within(andre!).getByText('Oppgjørsform').nextElementSibling).toHaveTextContent(
+      'Godkjent'
+    );
+    const saerskilt = within(andre!).getByText('Varselet etter pkt. 34.1.3, brev 3');
+    expect(saerskilt.nextElementSibling).toHaveTextContent('For sent');
+    expect(saerskilt.nextElementSibling?.nextElementSibling).toHaveTextContent(
+      'Særskilt vederlagsjustering begrenset til 10 000 kr'
+    );
+    expect(
+      within(tredje!).getByText('Særskilt vederlagsjustering').nextElementSibling
+    ).toHaveTextContent('30 000 kr');
+    expect(region.querySelector('dl svg')).toBeNull();
+    expect(
+      lagene.map((l) => l.querySelector('.poster')?.textContent?.replaceAll('\u00a0', ' '))
+    ).toEqual([
+      'Vederlagsjustering 0 kr + særskilt 0 kr',
+      'Vederlagsjustering 100 000 kr + særskilt 10 000 kr',
+      'Vederlagsjustering 100 000 kr + særskilt 30 000 kr',
+    ]);
+    for (const [i, verdi] of ['0 kr', '110 000 kr', '130 000 kr'].entries()) {
+      const beloep = within(lagene[i]!).getByText(verdi);
+      expect(beloep).toBeVisible();
+      expect(beloep.closest('[aria-hidden="true"]')).toBeNull();
+    }
+    const maal = [...region.querySelectorAll('.maal, .trinn')];
+    expect(maal.length).toBeGreaterThan(0);
+    expect(maal.every((m) => m.getAttribute('aria-hidden') === 'true')).toBe(true);
     // Det første laget med standpunkt leder, og lagene under er dempet (#2180 R1-1, U-2). Kravet
     // står først.
     expect(
@@ -351,6 +381,16 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
         .map((t) => [...t.children].map((c) => c.textContent))
     ).toEqual([['0', '50\u00a0000', '100\u00a0000', '150\u00a0000', '200\u00a0000']]);
     const tabell = kort.getByRole('table', { name: 'Per post' });
+    expect(
+      [...tabell.querySelectorAll('tbody tr')]
+        .slice(0, -1)
+        .map((r) =>
+          [...r.querySelectorAll('td')].map((c) => c.textContent?.replaceAll('\u00a0', ' '))
+        )
+    ).toEqual([
+      ['150 000', '0', '100 000', '100 000'],
+      ['40 000', '0', '10 000', '30 000'],
+    ]);
     expect(within(tabell).getAllByRole('row').at(-1)?.textContent).toBe(
       'Sum190 0000110 000130 000'
     );
