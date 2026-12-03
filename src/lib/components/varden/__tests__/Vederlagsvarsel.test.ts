@@ -79,7 +79,9 @@ describe('TE varsler uten krav i vederlaget (BF-37)', () => {
   it('byggherren ser ikke forslaget til totalentreprenørens krav i tråden (U-10, kontrollsak)', async () => {
     await aapneSom('te-skal-varsle', 'BH');
     const traaden = await screen.findByRole('list', { name: 'Brevene, nyeste først' });
+    expect(traaden.textContent).toContain('brev 2');
     expect(traaden.querySelector('.tom')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Send krav om vederlagsjustering' })).toBeNull();
   });
 
   it('kravskjemaet har valget øverst, og «Bare varsle» viser varslene i brevet med varselet som alt er gitt (U-1, U-3, D-2)', async () => {
