@@ -76,6 +76,12 @@ const METODEN = {
   string
 >;
 
+/** Oppgjøret byggherren mener, når tilbudet om fast sum ikke er akseptert (#2588). */
+const OPPGJOERET_BYGGHERREN_MENER = {
+  enhetspriser: 'etter enhetsprisene i kontrakten (NS 8407 punkt 34.3)',
+  regningsarbeid: 'som regningsarbeid, etter regningene for arbeidet (NS 8407 punkt 34.4)',
+} as const satisfies Record<keyof typeof METODEN, string>;
+
 /** TEs beregningsregel i standpunktet, etter hjemmelen. */
 const REGELEN = {
   '34.3': METODEN.enhetspriser,
@@ -152,7 +158,7 @@ export const VEDERLAGSSVARETS_ORDLYD = {
   fastSum: (aksepterer: boolean, post: string | null, oensket?: keyof typeof METODEN) =>
     aksepterer
       ? `byggherren godkjenner oppgjør som fast sum${post ? ` for ${post}` : ''} med beløpet og forbeholdene som fremgår av svaret.`
-      : `byggherren aksepterer ikke totalentreprenørens tilbud${post ? ` for ${post}` : ''} (NS 8407 punkt 34.2.2 første ledd), og mener vederlaget${post ? ' for kravposten' : ''} skal justeres ${METODEN[oensket!]}.`,
+      : `byggherren aksepterer ikke tilbudet${post ? ` for ${post}` : ''} (NS 8407 punkt 34.2.2 første ledd). Byggherren mener vederlaget${post ? ' for kravposten' : ''} skal justeres ${OPPGJOERET_BYGGHERREN_MENER[oensket!]}.`,
   godkjent: (godkjent: string) => `byggherren godkjenner ${godkjent}.`,
   delvis_godkjent: (godkjent: string, krevd: string) =>
     `byggherren godkjenner ${godkjent} av de krevde ${krevd}.`,
