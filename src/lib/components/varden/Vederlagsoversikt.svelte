@@ -9,7 +9,7 @@
   import Datolinjer from './Datolinjer.svelte';
   import Kunnskapsdatolinje from './Kunnskapsdatolinje.svelte';
   import Sporside from './Sporside.svelte';
-  import Tidslinje from './Tidslinje.svelte';
+  import VarslerOgDatoer from './VarslerOgDatoer.svelte';
   import KravetOgSvaret from './KravetOgSvaret.svelte';
   import {
     brevITraaden,
@@ -23,7 +23,7 @@
     type Sideprops,
     sendtSammeDag,
   } from './lesing';
-  import { LEGG_TIL, TRAADEN, VARSLENE, VEDERLAGET } from './tekster';
+  import { LEGG_TIL, TRAADEN, VEDERLAGET } from './tekster';
   import { foersteVarsel3413, varseletFoerKravet } from '#lib/kjernesak/vederlagskrav.ts';
   import {
     kravbeloepene,
@@ -31,7 +31,6 @@
     varseletIEldreKrav,
     varsleneIKravene,
   } from './vederlagsoversikt';
-  import { akseptfristene, datoeneITidslinja, varsellinjeneIVederlaget } from './varsellinjene';
   import { akseptfristen, avsluttetAvTeFoer, brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
 
   let {
@@ -79,12 +78,6 @@
     const id = foersteVarsel3413(u);
     return id === null ? null : (brevMedUtsagn(u, id)?.id ?? null);
   });
-  // Tidslinja under tråden har varslene som er gitt, datoene partene har oppgitt og fristene, ikke
-  // brevene (U-1 og U-3 i BF-52). Datoen et dokument lagt til ble sendt, står ved varselet, og
-  // datoene i påberopelsen står på siden for forholdet (U-9).
-  const varsellinjer = $derived(varsellinjeneIVederlaget(u, alle));
-  const oppgitte = $derived(datoeneITidslinja(u, ['vederlag']));
-  const fristlinjer = $derived(akseptfristene(u, ['vederlag'], alle));
   const svaretI = $derived(
     new Map(u.spor.vederlag.svar.map((s) => [s.dokument, u.svar[s.id]?.kunnskapsdato ?? null]))
   );
@@ -157,17 +150,7 @@
   />
 </Sporside>
 
-<!-- U-6 i BF-52: tidslinja står når sporet har et varsel, en dato eller en frist. -->
-{#if varsellinjer.length || oppgitte.length || fristlinjer.length}
-  <Tidslinje
-    tittel={VARSLENE.tittel}
-    brev={[]}
-    datoer={oppgitte}
-    frister={fristlinjer}
-    varsler={varsellinjer}
-    {onles}
-  />
-{/if}
+<VarslerOgDatoer {u} {alle} spor="vederlag" {onles} />
 {@render varselblokk?.()}
 
 {#if k}<KravetOgSvaret {k} {u} {alle} onforholdet={onspor && (() => onspor('forhold'))} />{/if}

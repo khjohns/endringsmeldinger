@@ -6,7 +6,7 @@
 
 import { gjelderVarslingsplikten } from '#kjerne/frosset/byggeklosser.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '#kjerne/regler/regelsett.ts';
-import type { Kravspor, Spor, Varselhjemmel } from '#kjerne/typer.ts';
+import type { Krav, Kravspor, Spor, Varselhjemmel } from '#kjerne/typer.ts';
 import { datoenSomGjelder, varseletFoerBrevet, type Utledning } from '#kjerne/utledning/utled.ts';
 import { datoEtterRettingene } from '#kjerne/utledning/rettingen.ts';
 import {
@@ -56,6 +56,10 @@ function linjene(varslene: readonly Varselet[], alle: readonly Brevet[]): Varsel
   });
 }
 
+/** Kravet i sporet med ID-en, i rekken eller utenfor den. */
+const kravet = (s: { krav: readonly Krav[]; kravUtenforRekken: readonly Krav[] }, id?: string) =>
+  [...s.krav, ...s.kravUtenforRekken].find((x) => x.id === id);
+
 /** U-3: varslene om vederlagsjustering, også de gitt i et krav (`varsleneIVederlaget`). */
 export const varsellinjeneIVederlaget = (u: Utledning, alle: readonly Brevet[]) =>
   linjene(varsleneIVederlaget(u), alle);
@@ -73,7 +77,7 @@ export function varsellinjeneIFristen(u: Utledning, alle: readonly Brevet[]): Va
       sendt: datoEtterRettingene(u.rettinger, v.id, v.sendt),
     })
   );
-  const k = [...s.krav, ...s.kravUtenforRekken].find((x) => x.id === varseletFoerBrevet(u, '33.4'));
+  const k = kravet(s, varseletFoerBrevet(u, '33.4'));
   const iKravet: Varselet[] = k
     ? [
         {
@@ -101,7 +105,7 @@ export function varsellinjeneIForholdet(
   const s = u.spor.forhold;
   const id = varseletFoerBrevet(u, '32.2');
   const registrert = s.varsler['32.2'];
-  const k = [...s.krav, ...s.kravUtenforRekken].find((x) => x.id === id);
+  const k = kravet(s, id);
   const varselet: Varselet[] =
     registrert && registrert.id === id
       ? [{ ...registrert, gitt: 'lagt_til', sendt: datoenSomGjelder(u, registrert) }]

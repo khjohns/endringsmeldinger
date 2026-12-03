@@ -14,9 +14,8 @@ const VARSLENE_GITT = {
 
 /**
  * Tidslinja «Varsler og datoer» og blokken «Varsler du kan sende» på sidene for vederlaget og
- * fristen, og tidslinja på siden for forholdet (U-1–U-4, U-8 og U-9 i BF-52). Navnene er de samme
- * som når et varsel legges til (`LEGG_TIL.varselnavn`, U-2), med kjernens navn på varslene i
- * vederlaget.
+ * fristen, og tidslinja på siden for forholdet (BF-52). Navnene er de samme som når et varsel
+ * legges til (`LEGG_TIL.varselnavn`, U-2), som har kjernens navn på varslene i vederlaget.
  */
 export const VARSLENE = haerdet({
   tittel: 'Varsler og datoer',

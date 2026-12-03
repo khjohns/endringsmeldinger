@@ -10,7 +10,7 @@
   import { avsluttetAvTe, avsluttetAvTeFoer, brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
   import Brevtraad from './Brevtraad.svelte';
   import Sporside from './Sporside.svelte';
-  import Tidslinje from './Tidslinje.svelte';
+  import VarslerOgDatoer from './VarslerOgDatoer.svelte';
   import TilknyttedeKrav from './TilknyttedeKrav.svelte';
   import {
     brevITraaden,
@@ -21,8 +21,7 @@
     type Sideprops,
     sendtSammeDag,
   } from './lesing';
-  import { FORHOLDET, VARSLENE } from './tekster';
-  import { akseptfristene, datoeneITidslinja, varsellinjeneISaken } from './varsellinjene';
+  import { FORHOLDET } from './tekster';
 
   let {
     u,
@@ -54,10 +53,6 @@
   const trekket = $derived(
     u.spor.forhold.trukket ? (forholdsbrev.findLast((b) => b.art === 'trekk') ?? null) : undefined
   );
-  // U-9 i BF-52: varslene, datoene og fristene i alle sporene, med datoene i påberopelsen.
-  const varsellinjer = $derived(varsellinjeneISaken(u, alle, regler));
-  const oppgitte = $derived(datoeneITidslinja(u, ['forhold', 'vederlag', 'frist']));
-  const fristlinjer = $derived(akseptfristene(u, ['vederlag', 'frist'], alle));
 </script>
 
 <Sporside tittel={forholdet?.navn ?? FORHOLDET.utenNavn} siste={traad.at(-1)}>
@@ -93,16 +88,7 @@
   />
 </Sporside>
 
-{#if varsellinjer.length || oppgitte.length || fristlinjer.length}
-  <Tidslinje
-    tittel={VARSLENE.tittel}
-    brev={[]}
-    datoer={oppgitte}
-    frister={fristlinjer}
-    varsler={varsellinjer}
-    {onles}
-  />
-{/if}
+<VarslerOgDatoer {u} {alle} spor="forhold" {regler} {onles} />
 
 <TilknyttedeKrav {u} {betegnelser} brev={alle} {onspor} />
 
