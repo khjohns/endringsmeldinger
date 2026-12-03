@@ -120,6 +120,9 @@ def kjerne(repo):
         pytest.param({"kjerne/frosset/ordlyd.ts": "b\n"}, 1, id="den felles ordlyden uten nye versjoner"),
         pytest.param({"kjerne/frosset/ordlyd.ts": "b\n", **_kjerne(5, 3)}, 0, id="den felles ordlyden med ny projeksjonsversjon"),
         pytest.param({"kjerne/frosset/ordlyden.ts": "b\n", **_kjerne(5, 3)}, 1, id="en annen fil i frosset med navn som ordlyden"),
+        # #2596: ordlyden for forholdet har kodene og hjemlene i FORHOLDSGRUPPER.
+        pytest.param({"kjerne/spor/forhold/ordlyd.ts": "b\n", **_kjerne(5, 3)}, 1, id="ordlyden for forholdet med bare ny projeksjonsversjon"),
+        pytest.param({"kjerne/spor/forhold/ordlyd.ts": "b\n", **_kjerne(6, 3)}, 0, id="ordlyden for forholdet med begge versjonene"),
         pytest.param({"kjerne/spor/vederlag/utledning.ts": "b\n", **_kjerne(5, 3)}, 0, id="utledningen i et spor med ny projeksjonsversjon"),
         pytest.param({"kjerne/spor/vederlag/frysing/x.ts": "b\n", **_kjerne(5, 3)}, 0, id="en fil under en mappe som heter som en rolle"),
         pytest.param({"kjerne/tester/kjerne.test.ts": "b\n"}, 0, id="bare testene"),
