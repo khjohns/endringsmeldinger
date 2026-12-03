@@ -20,6 +20,7 @@ import { plassene } from '#kjerne/frosset/byggeklosser.ts';
 import type { Krav, Kravpost, Oppgjoersform, Standpunkt, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import { varseleneIEldreKrav, varseletFoerKravet } from '#lib/kjernesak/vederlagskrav.ts';
+import { varsleneIVederlaget, type VarseletIVederlaget } from '#lib/kjernesak/kontekst.svelte.ts';
 import { underOverskriften, type Brevet } from './lesing';
 import { lageneISvaret, medForbehold, type Svarlaget } from './svarlagene';
 
@@ -245,4 +246,37 @@ export function varseletIEldreKrav(u: Utledning): Map<string, string[]> {
       ut.set(v.dokument, [...(ut.get(v.dokument) ?? []), betegnelse]);
   }
   return ut;
+}
+
+/** En linje i tidslinja «Varsler og datoer»: et varsel som er gitt, med brevet (U-3 i BF-52). */
+export interface Varsellinje {
+  noekkel: string;
+  naar: string;
+  hjemmel: VarseletIVederlaget['hjemmel'];
+  gitt: VarseletIVederlaget['gitt'];
+  arbeid: string | null;
+  brev: Brevet;
+}
+
+/**
+ * U-3 i BF-52: én linje per varsel om vederlagsjustering som er gitt, også i et krav, med dagen
+ * som gjelder og brevet (`varsleneIVederlaget`). Et varsel uten lesbar dato står ikke.
+ */
+export function varsellinjene(u: Utledning, alle: readonly Brevet[]): Varsellinje[] {
+  const brev = new Map(alle.map((b) => [b.id, b]));
+  return varsleneIVederlaget(u).flatMap((v) => {
+    const b = brev.get(v.dokument);
+    return b && v.sendt !== null
+      ? [
+          {
+            noekkel: `${v.id}:${v.hjemmel}:${v.kravpost ?? ''}`,
+            naar: v.sendt,
+            hjemmel: v.hjemmel,
+            gitt: v.gitt,
+            arbeid: v.arbeid ?? null,
+            brev: b,
+          },
+        ]
+      : [];
+  });
 }

@@ -94,10 +94,11 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     bane.journal = async () => demosak().journal();
     await tilVederlaget();
 
-    // U-4: handlingen står ved varselet når datoen ikke er oppgitt.
+    // U-4: handlingen står ved varselet når datoen ikke er oppgitt, og linja over sier hvilke
+    // utgifter datoen gjelder (U-7 i BF-52).
     const varselet = await innlegget(3);
     expect(varselet.tekst).toContain(
-      'Totalentreprenøren har ikke oppgitt når utgiftene ble kjent.'
+      'Totalentreprenøren har ikke oppgitt når utgiftene ved nedsatt produktivitet eller forstyrrelser på annet arbeid ble kjent.'
     );
     await fireEvent.click(
       varselet.li.getByRole('button', {
@@ -148,7 +149,7 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     // U-4, U-7: handlingen står ved den siste opplysningen, og varselet viser til den.
     const brevet = await innlegget(5);
     expect(brevet.tekst).toContain(
-      'Klar over at utgiftene ville påløpe 28. september 2026, ifølge totalentreprenøren.'
+      'Klar over utgiftene ved produktivitetstap 28. september 2026, ifølge totalentreprenøren.'
     );
     expect(brevet.li.getByRole('button', { name: /^Endre datoen/ })).toBeTruthy();
     const varselNaa = await innlegget(3);
@@ -168,13 +169,13 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     await tilVederlaget();
     const siste = await innlegget(6);
     expect(siste.tekst).toContain(
-      'Klar over at utgiftene ville påløpe 25. september 2026, ifølge totalentreprenøren. Endrer 28. september 2026, oppgitt i brev 5.'
+      'Klar over utgiftene ved produktivitetstap 25. september 2026, ifølge totalentreprenøren. Endrer 28. september 2026, oppgitt i brev 5.'
     );
     expect(siste.tekst).toContain(
       'Svaret i brev 4 endres ikke. Byggherren kan ta stilling til datoen i et senere svar.'
     );
     expect((await innlegget(5)).tekst).toContain(
-      'Klar over at utgiftene ville påløpe 28. september 2026, ifølge totalentreprenøren. Datoen var ikke oppgitt før. Endret i brev 6.'
+      'Klar over utgiftene ved produktivitetstap 28. september 2026, ifølge totalentreprenøren. Datoen var ikke oppgitt før. Endret i brev 6.'
     );
     expect((await innlegget(3)).tekst).toContain(
       'Totalentreprenørens siste opplysning er 25. september 2026, i brev 6.'
@@ -257,7 +258,7 @@ describe('datoen i vederlagskravet (BF-48 variant B)', () => {
     await skriv(FELTET, '2026-09-28');
     expect(
       within(screen.getByRole('region', { name: /Tidslinje/ })).getByText(
-        'Klar over at utgiftene ville påløpe'
+        'Klar over utgiftene ved produktivitetstap'
       )
     ).toBeTruthy();
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
@@ -290,7 +291,9 @@ describe('datoen i vederlagskravet (BF-48 variant B)', () => {
     await fireEvent.click(await screen.findByRole('button', { name: /^Oppdater kravet/ }));
     expect(screen.queryByLabelText(FELTET)).toBeNull();
     expect(
-      screen.getByText('Klar over at utgiftene ville påløpe 25. september 2026, oppgitt i brev 6.')
+      screen.getByText(
+        'Klar over utgiftene ved produktivitetstap 25. september 2026, oppgitt i brev 6.'
+      )
     ).toBeTruthy();
     await fireEvent.input(screen.getByRole('textbox', { name: /Forbehold/ }), {
       target: { value: 'Forbeholdet står.' },
@@ -346,7 +349,7 @@ describe('varselet lagt til som korrespondanse (BF-48 variant C, BF-48C)', () =>
     // U-4, U-7: datoen står ved varselet i tråden, med handlingen for det egne brevet.
     const varselet = within((await traaden()).getAllByRole('listitem')[0]);
     expect(tekst((await traaden()).getAllByRole('listitem')[0])).toContain(
-      'Klar over at utgiftene ville påløpe 28. september 2026, ifølge totalentreprenøren.'
+      'Klar over utgiftene ved produktivitetstap 28. september 2026, ifølge totalentreprenøren.'
     );
     expect(varselet.getByRole('button', { name: /^Endre datoen/ })).toBeTruthy();
   });
