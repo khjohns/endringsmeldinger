@@ -155,6 +155,16 @@
       "dato": "2026-12-03",
       "forhold": "#2599, OV-U135",
       "hva": "D-2 følger OV-U135: har kravet gitt det særskilte varselet, avvises et nytt fra løsningen, og datoen rettes med «Endre datoen» ved varselet."
+    },
+    {
+      "dato": "2026-12-03",
+      "forhold": "#2453",
+      "hva": "F-3 og D-2 følger kjernen etter svaret A 03.12: når saken har et registrert varsel etter punkt 34.1.2, tilbys ikke et nytt, heller ikke før kravet (SK-12)."
+    },
+    {
+      "dato": "2026-12-03",
+      "forhold": "#2610",
+      "hva": "U-10: etter varselet står kravet om vederlagsjustering stiplet i brevtråden som forslag til neste brev, ikke nederst i kortet (oppdragsgiver 03.12)."
     }
   ],
   "steg": [
