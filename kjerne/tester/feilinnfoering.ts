@@ -9252,7 +9252,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'kravet står som varselet for en kravpost også når posten viser til et varsel eller sto i en tidligere versjon (G-1 i BF-52)',
     fil: `${K}/utledning/visning.ts`,
-    endringer: [['varseletForKravposten(u, k, p.id) === k.id', 'true']],
+    endringer: [["varslene[p.id]?.art === 'kravet'", 'true']],
     mal: [
       'et varsel sendt herfra og et lagt til står med brevet',
       'kravet er varselet for en kravpost med regningsarbeid uten varsel',
@@ -9264,6 +9264,30 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/visning.ts`,
     endringer: [["v.oppgitt ? 'lagt_til'", "v.oppgitt ? 'sendt'"]],
     mal: ['et varsel sendt herfra og et lagt til står med brevet'],
+  },
+  {
+    id: 'F2599e',
+    feilklasse:
+      'kravet står som varselet etter § 34.1.2 også der varsel ikke kreves og brevet ikke varsler etter det (OV-U15, G-1 i BF-52)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [["(hjemmel === '34.1.2' && varselEtter3412KrevesIkke(u, sendtDa(k)))", 'false']],
+    mal: ['i en irregulær endring er kravet ikke varselet etter punkt 34.1.2'],
+  },
+  {
+    id: 'F2599f',
+    feilklasse:
+      'kravversjonen i rekken står som varselet for en post der et eldre krav er varselet (OV-U120, MM-U63, G-1 i BF-52)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [['!gittIEldre.has(`${hjemmel} ${p.id}`)', 'true']],
+    mal: ['rettes K3 til en dag før K1, er K3 varselet for P1, og K1 står ikke også som varselet'],
+  },
+  {
+    id: 'F2599g',
+    feilklasse:
+      'et varsel lagt til i kravskjemaet mister arbeidet i kravposten som viser til det (VS-U87 punkt 27, G-1 i BF-52)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [['varsel.arbeid ?? postenSomViserTil(v.id)?.beskrivelse', 'varsel.arbeid']],
+    mal: ['ett dokument lagt til som varsel for to kravposter'],
   },
 ];
 
