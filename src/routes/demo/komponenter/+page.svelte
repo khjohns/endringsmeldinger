@@ -12,13 +12,7 @@
   import Tidslinje from '#lib/components/varden/Tidslinje.svelte';
   import { tomPost, tomtSvar, type Svarvalg } from '#lib/components/varden/kommandoer.ts';
   import { brevene, oppgitteDatoer, sendtBrevhode } from '#lib/components/varden/lesing.ts';
-  import {
-    HANDLINGENE,
-    SAKEN,
-    SPORNAVN,
-    brevtittel,
-    dato,
-  } from '#lib/components/varden/tekster/index.ts';
+  import { SAKEN, SPORNAVN, brevtittel, dato } from '#lib/components/varden/tekster/index.ts';
   import Arbeid from './Arbeid.svelte';
   import { FORLOEPET, TILSTANDER, aapneSak } from './kjernesaker';
   import { SVAR_MED_TABELL } from './svarmedtabell';
@@ -266,7 +260,6 @@
         <div class="kort">
           <p class="etikett">Bygget og ikke bygget</p>
           <Brevtyper
-            tittel={HANDLINGENE.andre}
             handlinger={['svare:vederlag', 'krav:vederlag', 'varsle:vederlag', 'trekke:vederlag']}
             bygget={['svare:vederlag']}
             onvelg={() => {}}

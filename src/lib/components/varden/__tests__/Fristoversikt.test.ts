@@ -384,17 +384,23 @@ async function demosaken(punkt: string, part: Part) {
 }
 
 describe('Handlingene på siden for fristforlengelsen (U-6, D-12)', () => {
-  it('«Oppdater kravet» står ved svaret med linja om fristene, og forseringen står foran «Trekk kravet» (svar 3 A og 4 A, FO-U1, OV-U2)', async () => {
+  it('«Oppdater kravet» og forseringen står ved svaret, forseringen med linja, og bare trekket står nederst (svar 3 A og 4 A, FO-U1, OV-U2, #2477)', async () => {
     await demosaken('te-har-mottatt-svaret', 'TE');
     const revider = screen.getByRole('button', { name: HANDLINGENE.revidertKrav });
-    expect(revider.closest('li')?.textContent).toContain('Svar på krav om fristforlengelse');
-    const andre = within(screen.getByRole('region', { name: HANDLINGENE.andre }));
-    const rader = andre.getAllByRole('button').map((b) => b.textContent ?? '');
-    expect(rader.findIndex((t) => t.includes('Anse avslaget som pålegg om forsering'))).toBe(
-      rader.findIndex((t) => t.includes('Trekk kravet')) - 1
-    );
-    expect(andre.getByText(FRISTEN.forseringLinje)).toBeTruthy();
-    expect(andre.getByText(FRISTEN.trekkEtterSvar)).toBeTruthy();
+    const raden = revider.closest('li')!;
+    expect(raden.textContent).toContain('Svar på krav om fristforlengelse');
+    const vedSvaret = within(raden as HTMLElement);
+    // Én primærknapp, aksepten som sekundær knapp og resten som lenker (A, #2591).
+    expect(revider.className).toContain('primaer');
+    expect(vedSvaret.getByRole('button', { name: /^Godta/ }).className).toContain('sekundaer');
+    expect(
+      vedSvaret.getByRole('button', { name: 'Anse avslaget som pålegg om forsering' }).className
+    ).toContain('lenke');
+    expect(vedSvaret.getByText(FRISTEN.forseringLinje)).toBeTruthy();
+    expect(screen.queryByText('Andre handlinger')).toBeNull();
+    const trekket = screen.getByRole('button', { name: /^Trekk kravet/ });
+    expect(trekket.closest('[data-handling]')?.getAttribute('data-handling')).toBe('trekke:frist');
+    expect(within(trekket).getByText(FRISTEN.trekkEtterSvar)).toBeTruthy();
   });
 
   it('skjemaet for det nye kravet sier at svaret ikke kan godtas her når brevet er sendt, og ikke at byggherren ikke er bundet (MM-U34 punkt 1)', async () => {
@@ -406,11 +412,12 @@ describe('Handlingene på siden for fristforlengelsen (U-6, D-12)', () => {
     expect(screen.queryByText(/bundet/)).toBeNull();
   });
 
-  it('i «Andre handlinger» står en linje bare under forseringen og trekket (U-6 i BF-45)', async () => {
+  it('lista nederst har bare trekket, med linja (U-6 i BF-45, #2477)', async () => {
     await demosaken('te-har-mottatt-svaret', 'TE');
-    const andre = screen.getByRole('region', { name: HANDLINGENE.andre });
-    const linjer = [...andre.querySelectorAll('button .b')].map((l) => l.textContent);
-    expect(linjer).toEqual([FRISTEN.forseringLinje, FRISTEN.trekkEtterSvar]);
+    const linjer = [...document.querySelectorAll('[data-handling] button .b')].map(
+      (l) => l.textContent
+    );
+    expect(linjer).toEqual([FRISTEN.trekkEtterSvar]);
   });
 
   it('byggherren har ikke forseringen (FO-U1)', async () => {
@@ -427,16 +434,16 @@ describe('Byggherrens forespørsel etter punkt 33.6.2 (U-6, U-9, D-10)', () => {
     hjemmel: '33.6.2',
   });
 
-  async function forespoerselen(part: Part) {
+  async function forespoerselen(part: Part, journal = medForesporsel) {
     const kjernesak = lagKjernesak({
       sakId: SAK,
       prosjektId: 'p-1',
       part,
       hent: async () => ({
-        versjon: medForesporsel.at(-1)!.versjon,
+        versjon: journal.at(-1)!.versjon,
         part,
         visning: null as never,
-        journal: medForesporsel.map(linje),
+        journal: journal.map(linje),
         leveringsoppdrag: [],
         catenda_lenke: null,
         sakskode: null,
@@ -461,6 +468,17 @@ describe('Byggherrens forespørsel etter punkt 33.6.2 (U-6, U-9, D-10)', () => {
     expect(svar.closest('li')).toBe(veiledning.closest('li'));
     const kortet = within(screen.getByRole('region', { name: FRISTEN.utenKrav }));
     expect(kortet.getByText(/^Dagene er ikke angitt\. Totalentreprenøren varslet i /)).toBeTruthy();
+  });
+
+  it('BH ser «Be om antall dager» ved totalentreprenørens varsel, ikke nederst (U-1 i BF-47, #2477)', async () => {
+    await forespoerselen('BH', medFristvarsel);
+    const be = await screen.findByText(
+      (_, e) =>
+        e?.tagName === 'BUTTON' && e.getAttribute('data-handling') === 'sende_foresporsel:frist'
+    );
+    expect(be).toHaveAccessibleName('Be om antall dager');
+    expect(be.closest('li')?.querySelector('h4')?.textContent).toMatch(/[Vv]arsel/);
+    expect(document.querySelectorAll('li[data-handling]')).toHaveLength(0);
   });
 
   it('BH ser forespørselen og veiledningen, uten handlingen', async () => {

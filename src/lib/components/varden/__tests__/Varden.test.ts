@@ -171,11 +171,11 @@ describe('Varden med brukerforløpet BF-01', () => {
       name: 'Svar på krav om vederlagsjustering i sak KOE-17',
     });
     expect(avsnittene(mottatt)).toEqual(vist);
-    // Aksepten står ved byggherrens svar, med linja om hva den gjør, og resten står synlig under
-    // «Andre handlinger», uten panel (U-16 i BF-44, oppdragsgiver 06.11, #1631).
+    // Aksepten står ved byggherrens svar uten linja om hva den gjør, og trekket står synlig
+    // nederst, uten panel (U-16 i BF-44, oppdragsgiver 06.11, #1631, #2477).
     const kortet = within(screen.getByRole('main'));
     expect(kortet.queryByText(/Du godtar hele svaret i brev 4\./)).toBeNull();
-    expect(kortet.getByRole('region', { name: 'Andre handlinger' })).toBeTruthy();
+    expect(kortet.getByRole('button', { name: /^Trekk kravet/ })).toBeTruthy();
     await fireEvent.click(kortet.getByRole('button', { name: /^Godta svaret/ }));
     // Aksepten går rett til brevkontrollen fra saken, så lenken går dit (review av #2200).
     expect(screen.getByRole('link', { name: 'Tilbake til saken' })).toBeTruthy();

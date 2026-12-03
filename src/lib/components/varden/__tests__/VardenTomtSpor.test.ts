@@ -54,10 +54,16 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
     expect(krav.className).toContain('primaer');
     expect(hode.getByRole('button', { name: 'Send varsel etter punkt 34.1.2' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Oppdater kravet/ })).toBeNull();
-    const andre = within(screen.getByRole('region', { name: 'Andre handlinger' }));
-    expect(andre.getByRole('button', { name: /^Send varsel etter punkt.34\.1\.3/ })).toBeTruthy();
-    expect(andre.queryByRole('button', { name: /^Send varsel etter punkt.34\.1\.2/ })).toBeNull();
-    expect(andre.queryByRole('button', { name: /^Send krav/ })).toBeNull();
+    // Varselet uten brev å stå ved står i lista i kortet i hodet, ikke nederst (#2477).
+    expect(hode.getByRole('button', { name: /^Send varsel etter punkt.34\.1\.3/ })).toBeTruthy();
+    expect(
+      screen.getAllByRole('button', { name: /^Send varsel etter punkt.34\.1\.2/ })
+    ).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /^Send krav/ })).toHaveLength(1);
+    expect(screen.queryByText('Andre handlinger')).toBeNull();
+    // Et varsel sendt på annen måte legges til med «Legg til korrespondanse» (#2591).
+    expect(screen.getByRole('button', { name: 'Legg til korrespondanse' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Registrer et varsel/ })).toBeNull();
   });
 
   it('TE ser det samme i fristen, med varselet etter punkt 33.4 ved siden av (U-1, U-2)', async () => {

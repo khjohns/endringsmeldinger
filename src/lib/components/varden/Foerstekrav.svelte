@@ -21,7 +21,7 @@
   }: {
     u: Utledning;
     spor: 'vederlag' | 'frist';
-    /** Bestemmelsen for varselet i sporet, så registreringen heter som under «Andre handlinger» (U-3). */
+    /** Bestemmelsen for varselet i sporet, så registreringen heter som i kortet med handlingene (U-3). */
     hjemmel: '33.4' | '34.1.2';
     /** Registreringen av et varsel sendt på annen måte, når den er bygget for sporet. */
     onregistrer?: () => void;
