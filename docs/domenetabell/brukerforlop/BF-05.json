@@ -400,6 +400,11 @@
       "dato": "2026-11-26",
       "forhold": "#2454, #1488, U6",
       "hva": "Skjemaet for ny sak i Varden tilbyr ikke varselet som alt er sendt (steg 4 og 4a, G-9). Skissen står uendret."
+    },
+    {
+      "dato": "2026-12-03",
+      "forhold": "#1530",
+      "hva": "U-12: etter et usikkert utfall sier brevkontrollen at saken kan være opprettet, og at et nytt forsøk gir én sak og ett brev."
     }
   ],
   "steg": [

@@ -548,7 +548,7 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     // Laget viser brevets tekst om oppgjørsformen, ikke 0 kr (oppdragsgiver 03.12, MM-U50).
     expect(kort.queryByText('0\u00a0kr')).toBeNull();
     expect(kort.getByText(/^Byggherren aksepterer ikke/).textContent).toBe(
-      'Byggherren aksepterer ikke totalentreprenørens tilbud, og mener vederlaget skal justeres som regningsarbeid.'
+      'Byggherren aksepterer ikke tilbudet. Byggherren mener vederlaget skal justeres som regningsarbeid, etter regningene for arbeidet.'
     );
   });
 });
