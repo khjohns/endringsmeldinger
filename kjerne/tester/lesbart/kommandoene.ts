@@ -258,6 +258,17 @@ export const KOMMANDOENE: Lesbar[] = [
     ],
   ],
   ['Dokument', 'relasjon', 'lagtTilAv avsender', ['utledning/utled.ts:ikkeVurderte']],
+  // OV-U132: avsenderens registrering har virkning når kjernen ikke har satt den uten virkning.
+  ['Utledning', 'relasjon', 'utenVirkning', ['utledning/utled.ts:utled']],
+  ['Utledning.utenVirkning', 'relasjon', 'hendelse', ['utledning/utled.ts:ikkeVurderte']],
+  ['SammeKorrespondanse', 'relasjon', 'dokument ogsaa', ['utledning/utled.ts:ikkeVurderte']],
+  // OV-U123 punkt 11, OV-U132: datoen hver registrering av samme korrespondanse oppga, for tråden.
+  [
+    'format/leser.ts',
+    'relasjon',
+    'datoForDokumentet kalenderdag',
+    ['utledning/utled.ts:sammeKorrespondanse'],
+  ],
   ['Utledning', 'relasjon', 'sammeKorrespondanse', ['utledning/utled.ts:utled']],
   // OV-U16, OV-U79: en beskrivelse med bare mellomrom er ingen beskrivelse.
   ['kommandoer/kommando.ts:formfeil(k)', 'kommando', 'beskrivelse'],

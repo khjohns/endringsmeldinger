@@ -12,7 +12,6 @@ import { formfeil } from '../kommandoer/kommando.ts';
 import { KJERNE } from '../versjon.ts';
 import { lesJournal } from '../format/leser.ts';
 import { utled } from '../utledning/utled.ts';
-import { sammeKorrespondanseITraaden } from '../utledning/visning.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { minnebane } from './bane.ts';
 import { bygg } from './baner.ts';
@@ -82,6 +81,9 @@ const journalen = async () => {
 };
 const utledet = (journal: Journalrad[]) =>
   utled(lesJournal(journal, KJERNE.leserformat), GJELDENDE_REGLER);
+/** Registreringene i hver gruppe, i journalens rekkefølge. */
+const gruppene = (u: ReturnType<typeof utledet>) =>
+  u.sammeKorrespondanse.map((g) => g.datoer.map((d) => d.dokument));
 
 describe('henvisningen til korrespondansen motparten har lagt til (OV-U130, OV-U131)', () => {
   it('totalentreprenøren legger til som varsel det byggherren har lagt til: begge registreringene står, med datoen hver side oppga (OV-U130, OV-U123 punkt 11)', async () => {
@@ -93,8 +95,7 @@ describe('henvisningen til korrespondansen motparten har lagt til (OV-U130, OV-U
     expect(u.begrensninger).toEqual([]);
     // Henvisningen retter ikke byggherrens registrering (OV-U130).
     expect(u.registrerteBrev.find((b) => b.dokument === bh.event_id)?.rettetAv).toBeNull();
-    expect(u.sammeKorrespondanse).toEqual([[bh.event_id, te.event_id]]);
-    expect(sammeKorrespondanseITraaden(u)).toEqual([
+    expect(u.sammeKorrespondanse).toEqual([
       {
         dokument: te.event_id,
         ogsaa: [bh.event_id],
@@ -102,6 +103,7 @@ describe('henvisningen til korrespondansen motparten har lagt til (OV-U130, OV-U
           { dokument: bh.event_id, sendt: '2026-10-20', oppgittAv: 'BH' },
           { dokument: te.event_id, sendt: '2026-10-19', oppgittAv: 'TE' },
         ],
+        henvisningFra: ['TE'],
       },
     ]);
   });
@@ -116,9 +118,11 @@ describe('henvisningen til korrespondansen motparten har lagt til (OV-U130, OV-U
     );
     const u = utledet(journal);
     expect(u.begrensninger).toEqual([]);
-    expect(u.sammeKorrespondanse).toEqual([[te.event_id, bh.event_id]]);
+    expect(gruppene(u)).toEqual([[te.event_id, bh.event_id]]);
+    // OV-U134: visningen sier hvem som oppga det.
+    expect(u.sammeKorrespondanse[0]?.henvisningFra).toEqual(['BH']);
     // Tråden viser den ved avsenderens registrering, også når den kom først (U-10 i BF-49).
-    expect(sammeKorrespondanseITraaden(u).map((k) => [k.dokument, k.ogsaa])).toEqual([
+    expect(u.sammeKorrespondanse.map((k) => [k.dokument, k.ogsaa])).toEqual([
       [te.event_id, [bh.event_id]],
     ]);
   });
@@ -214,7 +218,7 @@ describe('hva henvisningen virker på (OV-U132)', () => {
     const bh = godtatt(journal, dokumentasjon({ avsender: 'TE' }), 'BH');
     const te = godtatt(journal, dokumentasjon({ samme_korrespondanse: bh.event_id }), 'TE');
     const u = utledet(journal);
-    expect(u.sammeKorrespondanse).toEqual([[bh.event_id, te.event_id]]);
+    expect(gruppene(u)).toEqual([[bh.event_id, te.event_id]]);
     expect(u.ikkeVurderteBrev).toEqual([bh.event_id, te.event_id]);
   });
 
@@ -229,7 +233,7 @@ describe('hva henvisningen virker på (OV-U132)', () => {
     const varsel = godtatt(journal, varselet({ retter: te.event_id }), 'TE');
     const u = utledet(journal);
     expect(u.begrensninger).toEqual([]);
-    expect(u.sammeKorrespondanse).toEqual([[bh.event_id, varsel.event_id]]);
+    expect(gruppene(u)).toEqual([[bh.event_id, varsel.event_id]]);
     expect(u.ikkeVurderteBrev).toEqual([]);
   });
 
@@ -273,7 +277,7 @@ describe('opplysningen fjernes bare ved en retting fra siden som ga den (OV-U133
       dokumentasjon({ avsender: 'TE', retter: bh.event_id, samme_korrespondanse: te.event_id }),
       'BH'
     );
-    expect(utledet(medHenvisning).sammeKorrespondanse).toEqual([[te.event_id, rettetMed.event_id]]);
+    expect(gruppene(utledet(medHenvisning))).toEqual([[te.event_id, rettetMed.event_id]]);
     godtatt(journal, dokumentasjon({ avsender: 'TE', retter: bh.event_id }), 'BH');
     expect(utledet(journal).sammeKorrespondanse).toEqual([]);
   });
@@ -357,7 +361,6 @@ describe('opplysningen i journalen', () => {
     ]);
     expect(fraSammeSide.forstaatt).toBe(false);
     expect(fraSammeSide.sammeKorrespondanse).toEqual([]);
-    expect(sammeKorrespondanseITraaden(fraSammeSide)).toEqual([]);
     expect(grunner({}, 'TE')).toEqual([
       'samme korrespondanse viser til en registrering fra samme side (OV-U130)',
     ]);

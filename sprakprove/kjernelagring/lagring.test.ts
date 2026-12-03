@@ -214,7 +214,9 @@ describe.skipIf(!TESTBASE_URL)('forløp A–E gjennom testbasen', () => {
     expect(lest.at(-1)!.data.samme_korrespondanse).toBe(bh);
     const u = utledJournal(lest, KJERNE);
     expect(u.forstaatt).toBe(true);
-    expect(u.sammeKorrespondanse).toEqual([[bh, te]]);
+    expect(u.sammeKorrespondanse).toMatchObject([
+      { dokument: te, ogsaa: [bh], henvisningFra: ['TE'] },
+    ]);
   });
 
   it('fristkravet med forbeholdet og et vedlegg ved kravet lagres, og raden leses igjen med begge (KA-U82, LV-U74, #1823)', async () => {

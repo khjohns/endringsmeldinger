@@ -775,46 +775,6 @@ export function visning(u: Utledning, regler: Regelsett): Visning {
 
 // ---------- Brevtråden (#2560) ----------
 
-/** Datoen én side oppga at korrespondansen ble sendt (OV-U123 punkt 11). */
-export interface OppgittDato {
-  dokument: string;
-  /** Kalenderdagen, eller `null` når den oppgitte datoen ikke kan leses. */
-  sendt: string | null;
-  oppgittAv: Part;
-}
-
-/**
- * OV-U132, U-10 i BF-49: korrespondanse begge sider har lagt til, og som en av dem har oppgitt er
- * samme korrespondanse. Tråden viser den én gang, ved avsenderens siste registrering (`dokument`),
- * med datoen hver registrering oppga (`datoer`, i journalens rekkefølge). `ogsaa` er de andre
- * registreringene i gruppen, som tråden ikke viser for seg.
- */
-export interface SammeKorrespondanse {
-  dokument: string;
-  ogsaa: string[];
-  datoer: OppgittDato[];
-}
-
-export function sammeKorrespondanseITraaden(u: Utledning): SammeKorrespondanse[] {
-  const dokumenter = new Map([...dokumenterI(u.journal)].map((d) => [d.id, d]));
-  return u.sammeKorrespondanse.map((gruppe) => {
-    const lagtTil = gruppe.map((id) => dokumenter.get(id)!);
-    const dokument = lagtTil.filter((d) => d.lagtTilAv === d.avsender).at(-1)!.id;
-    return {
-      dokument,
-      ogsaa: gruppe.filter((id) => id !== dokument),
-      datoer: lagtTil.map((d) => {
-        const oppgitt = datoForDokumentet(d.opplysninger, 'sendt');
-        return {
-          dokument: d.id,
-          sendt: oppgitt ? kalenderdag(oppgitt.dato) : null,
-          oppgittAv: d.lagtTilAv,
-        };
-      }),
-    };
-  });
-}
-
 /**
  * Det brevets del i sporet står for nå (system.md, «Brevtråden, versjon 2»): gjeldende kravversjon,
  * gjeldende svar, et varsel som står alene, eller et krav og et svar som faller sammen med en

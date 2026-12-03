@@ -9324,7 +9324,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2506f',
     feilklasse:
       'tråden viser korrespondansen ved den siste registreringen, ikke ved avsenderens (U-10 i BF-49, OV-U132)',
-    fil: `${K}/utledning/visning.ts`,
+    fil: `${K}/utledning/utled.ts`,
     endringer: [['.filter((d) => d.lagtTilAv === d.avsender).at(-1)', '.at(-1)']],
     mal: ['byggherren, som ikke er avsenderen, oppgir at brevet er samme korrespondanse'],
   },
@@ -9344,6 +9344,21 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/utled.ts`,
     endringer: [['rettetAv.has(d.id) || ugyldige.has(d.id)', 'rettetAv.has(d.id)']],
     mal: ['en henvisning som ikke viser til motpartens registrering med samme avsender'],
+  },
+  {
+    id: 'F2506i',
+    feilklasse:
+      'avsenderens registrering uten virkning tar motpartens ut av korrespondansen løsningen ikke vurderer (OV-U132)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [["=== 'partens_opplysning' && !uten.has(d.id)", "=== 'partens_opplysning'"]],
+    mal: ['kopi av endringsordren uten virkning regnes blant korrespondansen'],
+  },
+  {
+    id: 'F2506j',
+    feilklasse: 'tråden sier at begge sider oppga at det er samme korrespondanse (OV-U134)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [['(d.sammeKorrespondanse === null ? [] : [d.lagtTilAv])', '[d.lagtTilAv]']],
+    mal: ['byggherren, som ikke er avsenderen, oppgir at brevet er samme korrespondanse'],
   },
 ];
 
