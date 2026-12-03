@@ -82,6 +82,7 @@
     {#if handling}
       <Knapp
         variant="lenke"
+        kompakt
         aria-label={KUNNSKAPSDATO.handlingNavn(!ingen)}
         onclick={() => onkunnskapsdato?.()}
         >{ingen ? KUNNSKAPSDATO.oppgi : KUNNSKAPSDATO.endre}</Knapp
@@ -103,7 +104,8 @@
     align-items: baseline;
     column-gap: var(--spacing-3);
   }
-  .datolinje :global(.knapp) {
-    margin-left: calc(-1 * var(--spacing-2));
+  /* Lenkene ved datoen og ved brevet står tett, så treffflatene deles der de møtes (#2591). */
+  .datolinje :global(.knapp.kompakt::after) {
+    inset: -2px -4px;
   }
 </style>

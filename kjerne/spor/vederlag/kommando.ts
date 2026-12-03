@@ -6,6 +6,7 @@
  * besvart (OV-U32, OV-U33, arbeidsvalget S1-A og S2-A i #1400, 30.10).
  */
 
+import { liste } from '../../frosset/ordlyd.ts';
 import { HJEMMEL } from '../../format/format.ts';
 import {
   kravpostvurderinger,
@@ -16,7 +17,7 @@ import {
   type Kravpostvurdering,
 } from './frysing.ts';
 import { kategori } from '../forhold/format.ts';
-import { klarOverUtgiftene, liste, omtalen } from '../../frosset/brevdeler.ts';
+import { klarOverUtgiftene, omtalen } from '../../frosset/brevdeler.ts';
 import {
   innholdetIDokumentet,
   innholdetIVedleggene,

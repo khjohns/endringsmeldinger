@@ -519,6 +519,7 @@
             <div class="datolinje">
               <Knapp
                 variant="lenke"
+                kompakt
                 aria-label={FORHOLDET.korrigerNavn(o.hva)}
                 onclick={() => onkorriger(o.id)}>{FORHOLDET.korriger}</Knapp
               >
@@ -569,6 +570,7 @@
     {#if o && onkorriger && korrigerbare.includes(o.id)}
       <Knapp
         variant="lenke"
+        kompakt
         aria-label={FORHOLDET.korrigerNavn(o.hva)}
         onclick={() => onkorriger(o.id)}>{FORHOLDET.korriger}</Knapp
       >
@@ -896,9 +898,6 @@
     border-radius: var(--r-merke);
   }
   /* Lenkeknappen står i flukt med teksten over; luften til siden er treffflate. */
-  .datolinje :global(.knapp) {
-    margin-left: calc(-1 * var(--spacing-2));
-  }
   .vises {
     font-size: 14px;
     color: var(--ink-2);
@@ -1017,6 +1016,10 @@
     gap: var(--spacing-2);
     padding-top: var(--spacing-1);
   }
+  /* Lenkene ved brevet står like tett som lenkene ved datoen over dem (#2591). */
+  .handling:has(> :global(.lenker:first-child)) {
+    padding-top: 0;
+  }
   .tom p {
     font-size: 14px;
     color: var(--ink-3);
@@ -1063,5 +1066,9 @@
       margin-left: calc(-1 * var(--spacing-4));
       margin-right: calc(-1 * var(--spacing-4));
     }
+  }
+  /* Lenkene ved datoen og ved brevet står tett, så treffflatene deles der de møtes (#2591). */
+  .datolinje :global(.knapp.kompakt::after) {
+    inset: -2px -4px;
   }
 </style>

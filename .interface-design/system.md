@@ -515,9 +515,16 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   og ved svaret når parten kan godta det eller sende en ny versjon. Hovedhandlingen er primærknappen,
   «Godta …» en sekundær knapp, og byggherrens «Send nytt svar» en lenkeknapp ved byggherrens
   eget svar, uten hjelpetekst (se «Brevene»). «Send innlegg» er en kompakt lenke i hodet til tråden, som «Legg til korrespondanse» (BF-03, #1377). «Legg til
-  korrespondanse» er en lenke i hodet til tråden, uten hjelpetekst (R1-3 i #2180). De sjeldne handlingene står i kortet «Andre handlinger» nederst, med trekket
-  sist. Har handlingen ikke noe brev å stå ved, står den i et eget kort over «Andre
-  handlinger». Reglene for primærhandlingen og lista gjelder som for kortet under. Unntaket er
+  korrespondanse» er en lenke i hodet til tråden, uten hjelpetekst (R1-3 i #2180).
+  **Som hovedregel står hver handling ved brevet den gjelder**, også de sjeldne: TEs
+  «Oppdater kravet» før byggherrens svar ved TEs eget krav, «Be om antall dager» ved TEs varsel
+  etter punkt 33.4, «Svar på forespørselen» ved forespørselen og forseringen ved byggherrens svar.
+  Ved et brev er hovedhandlingen primærknappen og «Godta …» en sekundær knapp. Alt annet ved brevet
+  er kompakte lenker, også lenkene ved datoen (oppdragsgiver 03.12 i #2591). Bare trekket står
+  nederst, og alene har det ingen overskrift (oppdragsgiver 27.11 i #2477). Har handlingen ikke noe
+  brev i tråden å stå ved, som det første kravet i et tomt spor eller et nytt varsel, står den i
+  kortet «Det du kan gjøre nå» over trekket. Et varsel sendt på annen måte legges til med «Legg til
+  korrespondanse» og har ingen egen rad (oppdragsgiver 03.12 i #2591). Reglene for primærhandlingen og lista gjelder som for kortet under. Unntaket er
   svaret på et varsel som står alene: hvert slikt varsel har svaret som primærknapp ved sitt eget
   brev, så siden kan ha én primærknapp per brev (oppdragsgiver 25.11 i #2360).
 - **Kortet «Det du kan gjøre nå»** står øverst i høyre kolonne i lesingen av vederlaget og
@@ -529,11 +536,12 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   Varden, sier den at den ikke er bygget (#1636). «Trekk påberopelsen» står sist. «Godta svaret» går rett til brevkontrollen, der virkningen av aksepten står før sendingen.
   Innsigelsen om at et brev kom for sent står ikke i kortet: den hører hjemme i svaret på
   brevet eller i et innlegg, som ikke er bygget (PR 1650).
-  Resten står under «Andre handlinger» som en åpen liste (`Brevtyper`), som i prototypen
-  `grunnlagsoversikt.html`. Lista vises bare når kjernen tilbyr en handling
+  Handlingene uten brev står i kortet som en åpen liste (`Brevtyper`), og trekket nederst i samme
+  form, uten overskrift (#2477). Lista vises bare når kjernen tilbyr en handling
   ([MM-U25](#mm-u25)), og ikke mens et utkast er åpent. Hver rad har tittelen i halvfet, pil og
   skillelinjer. En linje under tittelen står bare der et vedtak krever den: virkningen av et trekk
-  (GR-U5, KA-U22) og at forsering sendes som egen sak (OV-U2). Ellers står virkningen i skjemaet og i
+  (GR-U5, KA-U22) og at forsering sendes som egen sak (OV-U2), som står under knappene ved
+  byggherrens svar. Ellers står virkningen i skjemaet og i
   «Når du sender», også at svaret ikke kan godtas her når et nytt krav er sendt (MM-U34 punkt 1;
   D3 A 24.11, #2186). Korrigeringen av datoen står ved datoen i brevtråden, ikke i lista, som i skissen for
   BF-02A (#1615). En brevtype som ikke er bygget i Varden, har samme form og pil som de andre

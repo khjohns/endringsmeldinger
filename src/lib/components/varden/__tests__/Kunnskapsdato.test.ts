@@ -211,11 +211,13 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     expect(screen.queryByRole('article')).toBeNull();
   });
 
-  it('«Oppgi datoen» står ikke under «Andre handlinger» (U-4)', async () => {
+  it('«Oppgi datoen» står ved varselet, ikke i en liste med handlinger (U-4)', async () => {
     aapne('te-har-mottatt-svaret');
     await tilVederlaget();
-    const kortet = within(await screen.findByRole('region', { name: 'Andre handlinger' }));
-    expect(kortet.queryByText(/datoen|oppgi_kunnskapsdato/)).toBeNull();
+    await screen.findByRole('list', { name: 'Brevene, nyeste først' });
+    const rader = [...document.querySelectorAll('[data-handling]')].map((r) => r.textContent);
+    expect(rader.length).toBeGreaterThan(0);
+    expect(rader.filter((t) => /datoen|oppgi_kunnskapsdato/.test(t ?? ''))).toEqual([]);
   });
 
   it('svarskjemaet sier at datoen ikke er oppgitt, når kravet har den særskilte posten (U-9)', async () => {

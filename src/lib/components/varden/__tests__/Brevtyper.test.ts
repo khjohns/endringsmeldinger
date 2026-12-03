@@ -1,5 +1,5 @@
 /**
- * «Andre handlinger» i Varden: lista vises bare når kjernen tilbyr en handling (MM-U25). Hver
+ * Lista med handlinger i Varden: den vises bare når kjernen tilbyr en handling (MM-U25). Hver
  * rad har tittelen, virkningen og pila, og en brevtype som ikke er bygget i Varden, sier ved et
  * klikk at den ikke er bygget (#1636, oppdragsgiver 06.11 i #1631).
  */
@@ -13,7 +13,6 @@ afterEach(cleanup);
 
 const lag = (handlinger: string[], bygget: string[] = []) =>
   render(Brevtyper, {
-    tittel: 'Andre handlinger',
     handlinger,
     bygget,
     beskrivelseFor: (n: string) =>
@@ -24,7 +23,7 @@ const lag = (handlinger: string[], bygget: string[] = []) =>
 describe('Brevtyper', () => {
   it('lista vises ikke når kjernen ikke tilbyr noen handling (MM-U25)', () => {
     lag([]);
-    expect(screen.queryByText('Andre handlinger')).toBeNull();
+    expect(screen.queryByRole('list')).toBeNull();
   });
 
   it('hver handling står én gang i fast rekkefølge, og en brevtype som ikke er bygget, er en knapp med virkningen', () => {

@@ -4,9 +4,11 @@
  * står i `regler/forhold.ts`.
  */
 
+import { etikett } from '../../frosset/ordlyd.ts';
 import { standpunkterISvaret } from '../../format/leser.ts';
 import { virkninger } from '../../frosset/standpunkt.ts';
-import { etikett, laget } from '../../frosset/byggeklosser.ts';
+
+import { laget } from '../../frosset/byggeklosser.ts';
 import { kontrollerForholdet } from '../../regler/svarkontroll.ts';
 import { mangler } from '../../regler/typer.ts';
 import { avvisteFelt, forutsetningene } from '../../kommandoer/utkastlag.ts';

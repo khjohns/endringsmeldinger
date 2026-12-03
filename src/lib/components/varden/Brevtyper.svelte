@@ -1,7 +1,7 @@
 <!--
-  «Andre handlinger» i kortet «Det du kan gjøre nå» (Varden, prototypen `grunnlagsoversikt.html`):
-  brevtypene kjernen tilbyr i sporet nå, i fast rekkefølge og uten fremheving, som en åpen liste
-  med tittel, en linje om virkningen og pil (oppdragsgiver 06.11, #1631). En brevtype som ikke er
+  Handlingene uten brev å stå ved i kortet «Det du kan gjøre nå», og trekket nederst (Varden,
+  #2477): brevtypene kjernen tilbyr i sporet, i fast rekkefølge og uten fremheving, som en åpen
+  liste med teksten, en linje om virkningen og pil (oppdragsgiver 06.11, #1631). En brevtype som ikke er
   bygget i Varden, står i lista og sier at den ikke er bygget (#1636), så ingen handling kjernen
   tilbyr, faller bort. Tilbyr kjernen ingenting, vises ikke lista (MM-U25).
 -->
@@ -10,7 +10,6 @@
   import { BREVTYPER, HANDLINGENE, ukjentHandling } from './tekster';
 
   let {
-    tittel = null,
     handlinger,
     bygget,
     tekstFor = () => null,
@@ -18,8 +17,6 @@
     beskrevetAv = () => undefined,
     onvelg,
   }: {
-    /** Overskriften over lista, eller ingen når lista er alt kortet har. */
-    tittel?: string | null;
     /** Nøklene kjernen tilbyr, som `krav:vederlag`. */
     handlinger: string[];
     /** Nøklene Varden kan åpne, som `svare:vederlag`. */
@@ -50,7 +47,6 @@
         };
       })
   );
-  const uid = $props.id();
   // Raden ser ut som de andre handlingene, og et klikk sier at den ikke er bygget (#1636).
   let ikkeBygget = $state<string | null>(null);
 </script>
@@ -63,8 +59,7 @@
 
 {#if rader.length}
   <div class="andre">
-    {#if tittel}<p class="tittel" id={`${uid}-tittel`}>{tittel}</p>{/if}
-    <ul aria-labelledby={tittel ? `${uid}-tittel` : undefined}>
+    <ul>
       {#each rader as r (r.noekkel)}
         <li data-handling={r.noekkel}>
           {#if r.bygget}
@@ -96,13 +91,6 @@
     gap: var(--spacing-2);
     width: 100%;
     margin-top: var(--spacing-3);
-  }
-  .tittel {
-    color: var(--ink-3);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
   }
   /* Radene står mellom skillelinjer, med tittelen, virkningen under og pila til høyre, som i
      prototypen `grunnlagsoversikt.html`. */
