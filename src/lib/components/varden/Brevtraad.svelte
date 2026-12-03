@@ -448,6 +448,13 @@
           {/if}
           {#if registrert}
             <p class="datolinje">{TRAADEN.registrert(b)}</p>
+            <!-- OV-U132, OV-U134, U-10 i BF-49: motpartens registrering av samme korrespondanse. -->
+            {#each b.ogsaaLagtTil as o (o.id)}
+              <p class="datolinje">{TRAADEN.ogsaaLagtTil(o)}</p>
+            {/each}
+            {#each b.sammeOppgittAv as p (p)}
+              <p class="datolinje">{TRAADEN.sammeOppgittAv(p)}</p>
+            {/each}
             <!-- U-11 og U-12 i BF-49: hvilken registrering den nye retter, og at den gamle er erstattet. -->
             {#if b.retter}<p class="datolinje">{LEGG_TIL.retter(b.retter)}</p>{/if}
             {#if b.rettetAv}<p class="datolinje">{LEGG_TIL.rettet(b.rettetAv)}</p>{/if}
@@ -528,7 +535,9 @@
           {#if b.art === 'innlegg'}
             <!-- MM-U47 punkt 2: brevet innlegget viser til, også i en lukket rad, og teksten parten
                  skrev når brevet er åpent. -->
-            {@const til = brev.find((x) => x.id === b.viserTil)}
+            {@const til = brev.find(
+              (x) => x.id === b.viserTil || x.ogsaaLagtTil.some((o) => o.id === b.viserTil)
+            )}
             {@const tekst = aapen ? partensTekst(b) : ''}
             {#if til}<p class="datolinje">{INNLEGGET.viserTilBrev(til)}</p>{/if}
             {#if tekst}

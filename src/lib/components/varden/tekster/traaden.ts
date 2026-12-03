@@ -1,7 +1,7 @@
 import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
 import { KORRESPONDANSETYPEN } from '#kjerne/frosset/tekst.ts';
 import type { Part, Sendemaate, Spor } from '#kjerne/typer.ts';
-import type { Brevet, Brevref } from '../lesing';
+import type { Brevet, Brevref, OgsaaLagtTil } from '../lesing';
 import { FORHOLDET } from './forholdet';
 import { KORRESPONDANSEN } from './korrespondansen';
 import { brevref } from './felles';
@@ -102,10 +102,17 @@ const TEKSTENE = haerdet({
     (b.korrespondansetype
       ? `${stor(KORRESPONDANSETYPEN[b.korrespondansetype].ubestemt)} fra ${PARTEN[b.avsender]}. `
       : '') +
-    (b.sendt
-      ? `Sendt ${dato(b.sendt)}${b.sendemaate ? ` ${sendemaaten(b.sendemaate)}` : ''} ifølge ${PARTEN[b.lagtTilAv]}. `
-      : '') +
+    (b.sendt ? sendtIfoelge(b.sendt, b.lagtTilAv, b.sendemaate) : '') +
     `Lagt til av ${PARTEN[b.lagtTilAv]} ${dato(b.registrert)}.`,
+  /**
+   * OV-U132, U-10 i BF-49: motpartens registrering av samme korrespondanse, med datoen motparten
+   * oppga og når den ble lagt til (OV-U123 punkt 11).
+   */
+  ogsaaLagtTil: (o: OgsaaLagtTil) =>
+    (o.sendt ? sendtIfoelge(o.sendt, o.lagtTilAv, null) : '') +
+    `Også lagt til av ${PARTEN[o.lagtTilAv]} ${dato(o.registrert)}.`,
+  /** OV-U134: hvem som oppga at det er samme korrespondanse. */
+  sammeOppgittAv: (p: Part) => `${stor(PARTEN[p])} har oppgitt at det er samme korrespondanse.`,
   vedlegg: (b: Pick<Brevet, 'nummer'>) =>
     b.nummer === null ? 'Vedlegg' : `Vedlegg til brev ${b.nummer}`,
   /** Brevet slik det ble sendt, i høyre kolonne og i raden under 1181 px (U-16). */
@@ -155,6 +162,10 @@ function relasjonene(d: BrevetISporet, ref: (id: string) => Brevref | undefined)
   if (nyere.length) ut.push([{ tekst: 'oppdatert i ' }, ...nyere]);
   return ut;
 }
+
+/** Datoen parten oppga at korrespondansen ble sendt, med sendemåten for et brev (U-10 i BF-49). */
+const sendtIfoelge = (sendt: string, part: Part, sendemaate: Sendemaate | null) =>
+  `Sendt ${dato(sendt)}${sendemaate ? ` ${sendemaaten(sendemaate)}` : ''} ifølge ${PARTEN[part]}. `;
 
 export const TRAADEN = {
   ...TEKSTENE,

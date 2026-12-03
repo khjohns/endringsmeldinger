@@ -354,12 +354,17 @@
       u.registrerteBrev.flatMap((r) => (r.lagtTilAv === part && !r.rettetAv ? [r.dokument] : []))
     )
   );
+  const brevMedId = $derived(new Map(alleBrev.map((b) => [b.id, b])));
   const paaNyttVed = $derived(
     new Map(
       onpaanytt && u.forstaatt
-        ? brevITraaden(alleBrev, spor)
-            .filter((b) => kanRettes.has(b.id))
-            .map((b) => [b.id, b])
+        ? brevITraaden(alleBrev, spor).flatMap((b) => {
+            // OV-U133: egen registrering som tråden viser i motpartens (OV-U132), rettes herfra.
+            const egen = kanRettes.has(b.id)
+              ? b
+              : brevMedId.get(b.ogsaaLagtTil.find((o) => kanRettes.has(o.id))?.id ?? '');
+            return egen ? [[b.id, egen] as const] : [];
+          })
         : []
     )
   );

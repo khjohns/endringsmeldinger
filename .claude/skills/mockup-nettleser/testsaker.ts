@@ -87,6 +87,65 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.screenshot({ path: `${ut}/motparten-bh.png`, fullPage: true });
     },
   },
+  'samme-korrespondanse': {
+    tittel: 'Omlegging av overvann i akse B',
+    formaal:
+      '#2506 (OV-U130–OV-U134, U-10 i BF-49): byggherren og totalentreprenøren har lagt til samme møtereferat med ulik dato, og tråden viser det én gang med begge datoene. Skjemaet spør om korrespondansen byggherren har lagt til.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren har pålagt omlegging av overvannet i akse B.',
+      },
+      {
+        handling: 'registrert_brev',
+        part: 'BH',
+        avsender: 'TE',
+        sporene: ['vederlag'],
+        sendt: '2026-09-15',
+        korrespondansetype: 'moetereferat',
+        beskrivelse: 'Referat fra byggemøte 7',
+        navn: 'R1',
+      },
+      {
+        handling: 'registrert_brev',
+        part: 'TE',
+        sporene: ['vederlag'],
+        sendt: '2026-09-14',
+        korrespondansetype: 'moetereferat',
+        beskrivelse: 'Referat fra byggemøte 7',
+        samme_korrespondanse: 'R1',
+        navn: 'R2',
+      },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      const vederlag = `${saksrute}?spor=vederlag`;
+      await te.goto(vederlag);
+      await te.getByText('Totalentreprenøren har oppgitt at det er samme korrespondanse.').waitFor({
+        timeout: 30_000,
+      });
+      await te.screenshot({ path: `${ut}/samme-traad-te.png`, fullPage: true });
+      await te.setViewportSize({ width: 390, height: 844 });
+      await te.screenshot({ path: `${ut}/samme-traad-te-390.png`, fullPage: true });
+      await te.setViewportSize({ width: 1440, height: 900 });
+      await te.getByRole('button', { name: 'Legg til korrespondanse' }).click();
+      await te.getByRole('radio', { name: 'Møtereferat' }).check();
+      await te.getByRole('radio', { name: 'Totalentreprenøren' }).check();
+      await te.getByRole('group', { name: /Har byggherren lagt til denne korrespondansen\?/ }).waitFor();
+      await te.getByRole('radio', { name: /^Referat fra byggemøte 7/ }).check();
+      await te.screenshot({ path: `${ut}/samme-skjema-te.png`, fullPage: true });
+      await te.setViewportSize({ width: 390, height: 844 });
+      await te.screenshot({ path: `${ut}/samme-skjema-te-390.png`, fullPage: true });
+
+      await bh.goto(vederlag);
+      await bh.getByRole('button', { name: /^Legg til på nytt/ }).waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/samme-traad-bh.png`, fullPage: true });
+    },
+  },
   'svar-lagt-til-innsigelsen': {
     tittel: 'Peling i akse C–F',
     formaal:

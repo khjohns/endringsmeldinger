@@ -47,6 +47,11 @@
       "dato": "2026-11-27",
       "forhold": "#807, BF-49 punkt 11",
       "hva": "Forløpet er kjørbart i minnet og i demoruta, med stegene for variant A–G og kontrollpunktene."
+    },
+    {
+      "dato": "2026-12-03",
+      "forhold": "OV-U130–OV-U134, #2506",
+      "hva": "Variant H er ny: begge sider legger til samme møtereferat med ulik dato, og tråden viser det én gang med begge datoene (U-10)."
     }
   ],
   "steg": [
@@ -278,6 +283,18 @@
           "utdypning": "Varselet for den andre kravposten kom for sent, som gjort gjeldende i brev 4."
         }
       ]
+    },
+    {
+      "handling": "registrert_brev",
+      "part": "TE",
+      "sporene": [
+        "vederlag"
+      ],
+      "sendt": "2026-09-29",
+      "korrespondansetype": "moetereferat",
+      "beskrivelse": "Referat fra byggemøte 7",
+      "samme_korrespondanse": "R1",
+      "navn": "R3"
     }
   ],
   "kontrollpunkter": [
@@ -671,6 +688,67 @@
           "kilde": [
             "OV-U120",
             "VS-U80"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "begge-har-lagt-til-referatet",
+      "etter": 19,
+      "beskrivelse": "BH la til møtereferatet TE sendte, med datoen 30.09.2026 (steg 4). TE legger til det samme møtereferatet med datoen 29.09.2026 og oppgir at det er samme korrespondanse (variant H).",
+      "kontroller": [
+        {
+          "rolle": "mal",
+          "kilde": [
+            "OV-U130",
+            "OV-U131"
+          ],
+          "forventet": {
+            "forstaatt": true
+          }
+        },
+        {
+          "rolle": "mal",
+          "kilde": [
+            "OV-U130"
+          ],
+          "prov": {
+            "handling": "registrert_brev",
+            "part": "TE",
+            "sporene": [
+              "vederlag"
+            ],
+            "sendt": "2026-09-29",
+            "korrespondansetype": "moetereferat",
+            "beskrivelse": "Referat fra byggemøte 7",
+            "samme_korrespondanse": "R2"
+          },
+          "forventet": {
+            "avvist": true,
+            "regel": "FEIL_PART"
+          }
+        }
+      ],
+      "forstaaelse": [
+        {
+          "tekst": "TE ser møtereferatet én gang i tråden, med datoen TE oppga og datoen BH oppga, hvem som oppga hver av dem, og at TE har oppgitt at det er samme korrespondanse (U-10).",
+          "kilde": [
+            "OV-U132",
+            "OV-U134",
+            "OV-U123"
+          ]
+        },
+        {
+          "tekst": "I skjemaet kan TE velge møtereferatet BH har lagt til, fordi avsenderen er den samme. Korrespondanse TE selv har lagt til, står ikke blant valgene; den legges til på nytt (U-12).",
+          "kilde": [
+            "OV-U130",
+            "OV-U131"
+          ]
+        },
+        {
+          "tekst": "Byggherren ser «Legg til på nytt» ved møtereferatet for sin egen registrering. Totalentreprenøren oppga at det er samme korrespondanse og fjerner opplysningen ved å legge møtereferatet til på nytt uten den. Byggherren kan ikke fjerne den (U-12, OV-U133).",
+          "kilde": [
+            "OV-U133"
           ]
         }
       ]

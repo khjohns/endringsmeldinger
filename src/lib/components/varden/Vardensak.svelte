@@ -1019,6 +1019,17 @@
           vedlegg: d.dokument.dokumentasjon.map((v) => ({ ...v, stoerrelse: 0 })),
           beskrivelse: b.beskrivelse ?? '',
           retter: b.id,
+          // OV-U133: henvisningen står til parten fjerner den. Den gjelder motpartens registrering
+          // slik den står nå, helst den tråden viser (OV-U132).
+          ...(d.dokument.sammeKorrespondanse
+            ? {
+                samme:
+                  [b.vistI, ...b.ogsaaLagtTil.map((o) => o.id).reverse()].find((id) => {
+                    const x = brev.find((y) => y.id === id);
+                    return x !== undefined && x.lagtTilAv !== b.lagtTilAv;
+                  }) ?? undefined,
+              }
+            : {}),
         },
       },
     };

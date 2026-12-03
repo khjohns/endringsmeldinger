@@ -122,6 +122,24 @@ export interface Brevet {
   retter: Rettingen | null;
   /** Korrespondansen som ble lagt til på nytt i stedet for denne dokumentasjonen (OV-U17). */
   rettetAv: Rettingen | null;
+  /**
+   * OV-U132, U-10 i BF-49: motpartens registreringer av samme korrespondanse, som tråden viser i
+   * denne. Tom ellers.
+   */
+  ogsaaLagtTil: OgsaaLagtTil[];
+  /** Sidene som oppga at det er samme korrespondanse (OV-U131, OV-U134). Tom ellers. */
+  sammeOppgittAv: Part[];
+  /** Registreringen tråden viser denne i (OV-U132), eller `null` når tråden viser den for seg. */
+  vistI: string | null;
+}
+
+/** Motpartens registrering av samme korrespondanse, med datoen motparten oppga (OV-U123 punkt 11). */
+export interface OgsaaLagtTil {
+  id: string;
+  lagtTilAv: Part;
+  registrert: string;
+  /** Kalenderdagen, eller `null` når datoen ikke kan leses. */
+  sendt: string | null;
 }
 
 /** Den andre registreringen i en retting, også når den står i et annet spor (U-11 og U-12 i BF-49). */
@@ -185,7 +203,10 @@ function lesBrevene(u: Utledning): Brevet[] {
     return d ? { id: d.id, registrert: d.registrert, beskrivelse: d.beskrivelse } : null;
   };
   const rettetAv = new Map(u.registrerteBrev.map((r) => [r.dokument, r.rettetAv]));
-  return u.journal.flatMap((h) => {
+  const samme = u.sammeKorrespondanse;
+  const vistI = new Map(samme.flatMap((g) => g.ogsaa.map((id) => [id, g.dokument] as const)));
+  const gruppen = new Map(samme.map((g) => [g.dokument, g]));
+  const brev = u.journal.flatMap((h) => {
     if (h.art !== 'dokument') return [];
     const d = h.dokument;
     const innlegg = d.utsagn.find((x): x is Utsagn<'innlegg'> => x.art === 'innlegg');
@@ -200,6 +221,7 @@ function lesBrevene(u: Utledning): Brevet[] {
       }),
       ...((innlegg && brevetsSpor.get(innlegg.gjelder)) ?? []),
     ]);
+    const g = gruppen.get(d.id);
     brevetsSpor.set(d.id, [...i]);
     return [
       {
@@ -233,9 +255,24 @@ function lesBrevene(u: Utledning): Brevet[] {
         ikkeFyltUt: d.ikkeFyltUt,
         retter: rettingen(d.retter),
         rettetAv: rettingen(rettetAv.get(d.id)),
+        ogsaaLagtTil: (g?.datoer ?? []).flatMap((x) => {
+          const o = x.dokument === d.id ? undefined : dokumentene.get(x.dokument);
+          return o
+            ? [{ id: o.id, lagtTilAv: o.lagtTilAv, registrert: o.registrert, sendt: x.sendt }]
+            : [];
+        }),
+        sammeOppgittAv: g?.henvisningFra ?? [],
+        vistI: vistI.get(d.id) ?? null,
       },
     ];
   });
+  // OV-U132: korrespondansen står i sporene til hver registrering av den.
+  const medId = new Map(brev.map((b) => [b.id, b]));
+  for (const g of samme) {
+    const vist = medId.get(g.dokument)!;
+    vist.spor = [...new Set([g.dokument, ...g.ogsaa].flatMap((id) => brevetsSpor.get(id) ?? []))];
+  }
+  return brev;
 }
 
 /**
@@ -253,14 +290,16 @@ export function sendtBrevhode(brev: Brevet, journal: Journalrad[]): Brevhode | n
  * for forholdet, og brevene i sporet på siden for et krav (oppdragsgiver 13.11, #1898).
  */
 export const brevITraaden = (brev: Brevet[], spor: Spor): Brevet[] =>
-  spor === 'forhold' ? brev : brev.filter((b) => b.spor.includes(spor));
+  brev.filter((b) => b.vistI === null && (spor === 'forhold' || b.spor.includes(spor)));
 
 export function ulesteBrev(
   brev: readonly Brevet[],
   part: Part | null,
   leste: ReadonlySet<string> | null
 ): Brevet[] {
-  return part && leste ? brev.filter((b) => b.avsender !== part && !leste.has(b.id)) : [];
+  return part && leste
+    ? brev.filter((b) => b.vistI === null && b.avsender !== part && !leste.has(b.id))
+    : [];
 }
 
 /** Flaten for raden i brevtråden: grønt for sammenfall, den aktive tonen og hvit (`null`). */
@@ -767,7 +806,9 @@ export const brevForLinja = (brev: Brevet[], spor: Spor, trukket: boolean): Brev
     ? brev.findLast(
         (b) => b.art === 'trekk' && (b.spor.includes(spor) || b.spor.includes('forhold'))
       )
-    : undefined) ?? brev.filter((b) => b.spor.includes(spor)).at(-1);
+    : undefined) ??
+  // OV-U132: en registrering tråden viser i en annen, står ikke for seg på linja heller.
+  brev.filter((b) => !b.vistI && b.spor.includes(spor)).at(-1);
 
 /** Innleggene som viser til brevet `id`, i rekkefølgen i journalen (D-8 i BF-03). */
 export const innleggSomViserTil = (brev: Brevet[], id: string): Brevet[] =>

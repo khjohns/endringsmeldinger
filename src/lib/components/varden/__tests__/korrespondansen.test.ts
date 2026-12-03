@@ -36,6 +36,13 @@ describe('varselet sendt utenfor løsningen, i den felles komponenten (OV-U79)',
     });
   });
 
+  it('motpartens registrering av samme korrespondanse følger med som henvisning; kontrollsak: uten valget står den ikke (OV-U131)', () => {
+    expect(registreringen({ ...fylt(), samme: 'r-1' })).toMatchObject({
+      samme_korrespondanse: 'r-1',
+    });
+    expect(registreringen(fylt())).not.toHaveProperty('samme_korrespondanse');
+  });
+
   it('sendemåten følger ikke med når typen er endret fra brev til e-post, for bare et brev har den', () => {
     const v = { ...fylt(), type: 'e_post' as const };
     expect(registreringen(v)).not.toHaveProperty('sendemaate');

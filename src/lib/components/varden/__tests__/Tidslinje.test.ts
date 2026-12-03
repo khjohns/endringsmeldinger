@@ -131,6 +131,7 @@ describe('Tidslinje', () => {
     const u = {
       journal,
       registrerteBrev: [],
+      sammeKorrespondanse: [],
       datoopplysninger: [],
       spor: { forhold: tomt, vederlag: tomt, frist: tomt },
     } as unknown as Utledning;
@@ -179,6 +180,9 @@ describe('Tidslinje', () => {
       ikkeFyltUt: null,
       retter: null,
       rettetAv: null,
+      ogsaaLagtTil: [],
+      sammeOppgittAv: [],
+      vistI: null,
     });
     const { container } = render(Tidslinje, {
       brev: [
