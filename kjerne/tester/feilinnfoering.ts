@@ -9203,6 +9203,13 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['svikt viser til § 33.1 b og § 34.1.2'],
   },
+  {
+    id: 'F2558a',
+    feilklasse: 'leseren forstår et sendt brev i format 2 uten brevhodet (LV-U88, MM-U2)',
+    fil: `${K}/format/leser.ts`,
+    endringer: [['  if (manglerBrevhode(h))', '  if (false)']],
+    mal: ['et sendt brev i format 2 uten brevhodet gjør saken ikke forstått'],
+  },
 ];
 
 /** En kopi av arbeidstreet. */

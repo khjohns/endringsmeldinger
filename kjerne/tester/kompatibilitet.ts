@@ -147,6 +147,15 @@ export function kompatibiliteten(lagBaner: () => Baner): void {
         brevtittel: 'Justering av vederlaget',
         tittelopplysninger: { sak },
         traadtittel: 'Krav om justering',
+        // LV-U88: et brev med tekst fra løsningen i format 2 har brevhodet (#2558).
+        brevhode: {
+          prosjektnavn: null,
+          kontraktsnavn: null,
+          websak_saksnummer: null,
+          avsender: { navn: null, organisasjon: null },
+          mottaker: { navn: null, stilling: null, organisasjon: null },
+          kopi: [],
+        },
         brevtekst: [
           {
             ...foerste,
