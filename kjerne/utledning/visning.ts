@@ -782,16 +782,16 @@ export function visning(u: Utledning, regler: Regelsett): Visning {
 
 /**
  * Det brevets del i sporet står for nå (system.md, «Brevtråden, versjon 2»): gjeldende kravversjon,
- * gjeldende svar, et varsel som står alene, eller et krav og et svar som faller sammen med en
- * enighet som er virksom (GR-U7, GR-U10).
+ * gjeldende svar, et varsel som står alene, eller brevene med en enighet som er virksom (GR-U7):
+ * kravet og svaret ved sammenfall (GR-U10), og svaret og aksepten (KA-U1, #2582).
  */
 export type Brevtilstand = 'gjeldende_krav' | 'gjeldende_svar' | 'gjeldende_varsel' | 'enige';
 
 /** Brevets del i ett spor: tilstanden og hvordan brevet henger sammen med de andre. */
 export interface BrevetISporet {
   spor: Spor;
-  /** Det brevet har i sporet: et svar, ellers et krav, ellers et varsel. */
-  art: 'krav' | 'svar' | 'varsel';
+  /** Det brevet har i sporet: et svar, ellers et krav, ellers en aksept, ellers et varsel. */
+  art: 'krav' | 'svar' | 'aksept' | 'varsel';
   tilstand: Brevtilstand | null;
   /** Brevet med kravversjonen eller varselet svaret i brevet gjelder. */
   svarPaa: string | null;
@@ -799,6 +799,10 @@ export interface BrevetISporet {
   besvartI: string | null;
   /** Brevet med neste kravversjon, eller med svaret som erstatter svaret i brevet. */
   oppdatertI: string | null;
+  /** Brevet med svaret aksepten i brevet gjelder (KA-U1). */
+  godtar: string | null;
+  /** Brevet med totalentreprenørens aksept av svaret i brevet (KA-U1). */
+  godtattI: string | null;
   /**
    * Svaret i brevet godkjenner hele kravet, eller kravet i brevet er godkjent av svaret i
    * `besvartI` (sammenfall i beslutningsgrunnlaget, GR-U10). Det brevet sa da det ble sendt
@@ -810,13 +814,14 @@ export interface BrevetISporet {
 /**
  * Brevenes del i hvert spor, per dokument, i rekkefølgen `SPOR` (MM-U10): et brev med krav, svar
  * eller varsel i flere spor har én del per spor. Tilstanden er `null` når saken ikke er forstått
- * (MM-U2), når TE har avsluttet saken, og når kravet er trukket. En enighet ved aksept gir den
- * aktive tonen, ikke sammenfall. En betinget enighet gir den aktive tonen, og en enighet uten
- * virkning ingen tilstand. Et nytt krav etter enigheten gjør paret til eldre brev (KA-U52).
+ * (MM-U2), når TE har avsluttet saken, og når kravet er trukket. En virksom enighet ved aksept gjør
+ * svaret og aksepten enige, og kravet har da ingen tilstand (#2582). En betinget enighet gir den
+ * aktive tonen, og en enighet uten virkning ingen tilstand. Et nytt krav etter enigheten gjør
+ * brevene med den til eldre brev (KA-U52).
  */
 export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
   const ut = new Map<string, BrevetISporet[]>();
-  // Varslene, kravene og svarene leses i den rekkefølgen, så `art` blir det siste.
+  // Varslene, aksepten, kravene og svarene leses i den rekkefølgen, så `art` blir det siste.
   const delen = (dokument: string, spor: Spor, art?: BrevetISporet['art']): BrevetISporet => {
     const deler = ut.get(dokument) ?? [];
     ut.set(dokument, deler);
@@ -829,6 +834,8 @@ export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
         svarPaa: null,
         besvartI: null,
         oppdatertI: null,
+        godtar: null,
+        godtattI: null,
         sammenfall: false,
       };
       deler.push(d);
@@ -845,6 +852,12 @@ export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
     for (const v of varsler) {
       const d = delen(v.dokument, spor, 'varsel');
       if (aapen && s.krav.length === 0 && !s.trukket) d.tilstand = 'gjeldende_varsel';
+    }
+    for (const e of [s.enighet, ...s.enigheterOmEldreSvar]) {
+      if (e?.grunnlag.kilde !== 'aksept') continue;
+      const svaret = u.svar[e.grunnlag.svar]?.svar.dokument ?? null;
+      delen(e.holder, spor, 'aksept').godtar = svaret;
+      if (svaret !== null && svaret !== e.holder) delen(svaret, spor).godtattI = e.holder;
     }
     s.krav.forEach((k, i) => {
       const d = delen(k.dokument, spor, 'krav');
@@ -866,11 +879,12 @@ export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
     if (!aapen || s.trukket) continue;
     const virkning = enighetensVirkning(u, spor);
     if (virkning === 'uten_virkning') continue;
-    const enige = s.enighet?.grunnlag.kilde === 'sammenfall' && virkning === 'virksom';
-    if (s.gjeldendeKrav)
+    const enige = virkning === 'virksom' ? (s.enighet?.grunnlag.kilde ?? null) : null;
+    if (s.gjeldendeKrav && enige !== 'aksept')
       delen(s.gjeldendeKrav.dokument, spor).tilstand = enige ? 'enige' : 'gjeldende_krav';
     if (s.gjeldendeSvar)
       delen(s.gjeldendeSvar.dokument, spor).tilstand = enige ? 'enige' : 'gjeldende_svar';
+    if (enige === 'aksept' && s.enighet) delen(s.enighet.holder, spor).tilstand = 'enige';
   }
   for (const deler of ut.values())
     deler.sort((a, b) => SPOR.indexOf(a.spor) - SPOR.indexOf(b.spor));

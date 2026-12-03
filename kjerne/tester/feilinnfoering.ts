@@ -9084,11 +9084,14 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/visning.ts`,
     endringer: [
       [
-        "s.enighet?.grunnlag.kilde === 'sammenfall' && virkning === 'virksom'",
-        "s.enighet?.grunnlag.kilde === 'sammenfall'",
+        "virkning === 'virksom' ? (s.enighet?.grunnlag.kilde ?? null) : null",
+        's.enighet?.grunnlag.kilde ?? null',
       ],
     ],
-    mal: ['er enigheten betinget, er paret gjeldende, ikke enige'],
+    mal: [
+      'er enigheten betinget, er paret gjeldende, ikke enige',
+      'en betinget enighet etter aksept er ikke enige',
+    ],
   },
   {
     id: 'F2560b',
@@ -9096,11 +9099,11 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/visning.ts`,
     endringer: [
       [
-        "s.enighet?.grunnlag.kilde === 'sammenfall' && virkning === 'virksom'",
-        "s.enighet !== null && virkning === 'virksom'",
+        "virkning === 'virksom' ? (s.enighet?.grunnlag.kilde ?? null) : null",
+        "virkning === 'virksom' && s.enighet ? 'sammenfall' : null",
       ],
     ],
-    mal: ['en enighet ved aksept er ikke sammenfall'],
+    mal: ['BF-01 ved te-har-godtatt-svaret: en virksom enighet etter aksept'],
   },
   {
     id: 'F2560c',
@@ -9486,6 +9489,47 @@ const MUTASJONER: Mutasjon[] = [
       ["{ kode: 'kulturminner', hjemmel: '23.3' }", "{ kode: 'kulturminner', hjemmel: '24.1' }"],
     ],
     mal: ['hvert forhold i formatet påberopes med sin hjemmel'],
+  },
+  {
+    id: 'F2582a',
+    feilklasse:
+      'brevet med aksepten er ikke grønt ved en virksom enighet etter aksept (KA-U1, #2582)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [
+      [
+        "    if (enige === 'aksept' && s.enighet) delen(s.enighet.holder, spor).tilstand = 'enige';\n",
+        '',
+      ],
+    ],
+    mal: ['BF-01 ved te-har-godtatt-svaret: en virksom enighet etter aksept'],
+  },
+  {
+    id: 'F2582b',
+    feilklasse:
+      'kravet svaret gjaldt, står i den aktive tonen ved en virksom enighet etter aksept (#2582)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [
+      [
+        "    if (s.gjeldendeKrav && enige !== 'aksept')\n      delen(s.gjeldendeKrav.dokument, spor).tilstand = enige ? 'enige' : 'gjeldende_krav';",
+        "    if (s.gjeldendeKrav)\n      delen(s.gjeldendeKrav.dokument, spor).tilstand =\n        enige === 'sammenfall' ? 'enige' : 'gjeldende_krav';",
+      ],
+    ],
+    mal: ['BF-01 ved te-har-godtatt-svaret: en virksom enighet etter aksept'],
+  },
+  {
+    id: 'F2582c',
+    feilklasse: 'svaret sier ikke hvilket brev som godtok det (KA-U1, #2582)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [
+      [
+        'if (svaret !== null && svaret !== e.holder) delen(svaret, spor).godtattI = e.holder;',
+        'if (svaret !== null && svaret === e.holder) delen(svaret, spor).godtattI = e.holder;',
+      ],
+    ],
+    mal: [
+      'BF-01 ved te-har-godtatt-svaret: en virksom enighet etter aksept',
+      'et nytt krav etter aksepten gjør svaret og aksepten til eldre brev',
+    ],
   },
 ];
 

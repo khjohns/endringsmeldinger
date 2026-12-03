@@ -169,12 +169,14 @@ Varden har ingen statusfarger utenom `--danger` for feil og de to flatene i brev
 En ny farge brukes bare der en regel her eller et vedtak sier det. Den gjentar det teksten
 sier, og står aldri alene. Før en ny farge prøves form og tekst (#1646).
 
-- **Grønt er sammenfall** mellom et krav og et svar, slik kjernen utleder det, og bare i
-  brevtråden. Begge radene i paret får den grågrønne salvietonen (`--flate-enige`), og
-  datolinja sier det i tekst:
-  «godkjenner kravet i brev 5» og «godkjent i brev 6» (oppdragsgiver 30.11, se «Brevene»).
-  Bare en enighet som er virksom, er grønn. Er den betinget, får paret den aktive tonen, og
-  vilkåret står i brevet (oppdragsgiver 30.11). Ingen annen grønn i Varden.
+- **Grønt er enighet** mellom partene, slik kjernen utleder den, og bare i brevtråden: sammenfall
+  mellom et krav og et svar, og et svar totalentreprenøren har godtatt. Begge radene i paret får
+  den grågrønne salvietonen (`--flate-enige`), og datolinja sier det i tekst: «godkjenner kravet
+  i brev 5» og «godkjent i brev 6» ved sammenfall (oppdragsgiver 30.11, se «Brevene»), og
+  «godtatt i brev 5» og «godtar svaret i brev 4» ved aksept. Ved aksept er paret svaret og
+  aksepten, de samme brevene panelet viser, og kravet svaret gjaldt, er hvitt (oppdragsgiver
+  02.12, #2582). Bare en enighet som er virksom, er grønn. Er den betinget, får kravet og svaret
+  den aktive tonen, og vilkåret står i brevet (oppdragsgiver 30.11). Ingen annen grønn i Varden.
 - **En lys tone av primærfargen er det som gjelder**, bare i brevtråden: gjeldende krav eller
   påberopelse, gjeldende svar og et varsel som står alene. Datolinja sier «gjeldende …».
   `--flate-gjeldende` skiller seg fra valgtflaten, hoverflatene og månedsraden
@@ -588,13 +590,15 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     står som skille i tråden: en hvit rad med hårlinje, som «Oktober 2026». Linja sier hvordan
     brevet henger sammen med de andre: «svar på brev 5», «besvart i brev 6» og «oppdatert i brev
     5». Ved sammenfall sier den hva svaret gjør: «godkjenner kravet i brev 5» og «godkjent i brev
-    6», og for forholdet «enig i påberopelsen i brev 1» og «byggherren er enig i brev 3».
+    6», og for forholdet «enig i påberopelsen i brev 1» og «byggherren er enig i brev 3». Ved en
+    aksept sier den «godtatt i brev 5» ved svaret og «godtar svaret i brev 4» ved aksepten.
     Brevnummeret er en lenke til brevet.
-  - **Flaten sier hvor brevet står** (se «Farge som betyr noe»): grønt for et krav og et svar som
-    faller sammen, en lys tone av primærfargen for det som gjelder, og hvit for resten. Det som
-    gjelder, er gjeldende kravversjon og gjeldende svar
-    ([domenetabellen](../docs/domenetabell/README.md#begreper)), og et varsel som står alene: uten
-    krav og ikke trukket. Datolinja sier «gjeldende krav, besvart i brev 6», «gjeldende krav,
+  - **Flaten sier hvor brevet står** (se «Farge som betyr noe»): grønt for en virksom enighet, det
+    vil si et krav og et svar som faller sammen, eller et svar og aksepten av det, en lys tone av
+    primærfargen for det som gjelder, og hvit for resten. Det som gjelder, er gjeldende kravversjon
+    og gjeldende svar ([domenetabellen](../docs/domenetabell/README.md#begreper)), og et varsel som
+    står alene: uten krav og ikke trukket. Etter en virksom aksept er kravet hvitt: aksepten gjelder
+    hele svaret (KA-U1), og ingenting i kravet står åpent ved siden av enigheten (#2582). Datolinja sier «gjeldende krav, besvart i brev 6», «gjeldende krav,
     venter på svar», «gjeldende svar på brev 5» og «gjeldende varsel», og for forholdet
     «gjeldende påberopelse, besvart i brev 2» (#2566). Hvit betyr bare at brevet
     ikke står åpent lenger. Et varsel som er fulgt av et krav, har fortsatt virkning.

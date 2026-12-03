@@ -125,7 +125,8 @@ const TEKSTENE = haerdet({
  * Datolinja for brevets del i ett spor, med ordene i språkfila («Datolinja i brevtråden»):
  * tilstanden kjernen gir (`brevtraaden`), og hvordan brevet henger sammen med de andre. Ved
  * sammenfall sier linja hva svaret gjør, også etter at enigheten har mistet virkningen, fordi
- * brevet betyr det det sa da (MM-U50).
+ * brevet betyr det det sa da (MM-U50). Ved en aksept sier den «godtar svaret i» og «godtatt i»
+ * (KA-U1, #2582).
  */
 function relasjonene(d: BrevetISporet, ref: (id: string) => Brevref | undefined): Ledd[][] {
   const til = (id: string | null): Ledd[] => {
@@ -158,6 +159,10 @@ function relasjonene(d: BrevetISporet, ref: (id: string) => Brevref | undefined)
     else if (kravet.length) ut.push([{ tekst: d.sammenfall ? godkjenner : 'svar på ' }, ...kravet]);
   } else if (d.tilstand === 'gjeldende_varsel')
     ut.push([{ tekst: 'gjeldende varsel', sterk: true }]);
+  const godtatt = til(d.godtattI);
+  if (godtatt.length) ut.push([{ tekst: 'godtatt i ' }, ...godtatt]);
+  const svaret = til(d.godtar);
+  if (svaret.length) ut.push([{ tekst: 'godtar svaret i ' }, ...svaret]);
   const nyere = til(d.oppdatertI);
   if (nyere.length) ut.push([{ tekst: 'oppdatert i ' }, ...nyere]);
   return ut;

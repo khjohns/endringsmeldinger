@@ -3,10 +3,13 @@
  * (gjeldende krav, gjeldende svar, gjeldende varsel og sammenfall med en virksom enighet) og
  * relasjonene «svar på», «besvart i» og «oppdatert i». Forventningene er de forventede
  * resultatene 1–4 og 8 i #2560, med svarene fra oppdragsgiver 30.11 der, og vedtakene i navnet.
+ * Enigheten etter aksept er de forventede resultatene i #2582, med arbeidsvalget fra
+ * oppdragsgiver 02.12 der: svaret og aksepten er enige, de samme brevene panelet viser.
  */
 
 import { describe, expect, it } from 'vitest';
 import { minnebane } from './bane.ts';
+import { finn, kjoerBrukerforloep } from './brukerforloep.ts';
 import { kjoer, type Forloep } from './kjoerer.ts';
 import type { Handling } from './klient.ts';
 import type { Utledning } from '../utledning/utled.ts';
@@ -66,11 +69,20 @@ function del(u: Utledning, dokument: string, spor: BrevetISporet['spor']) {
     svarPaa: d.svarPaa,
     besvartI: d.besvartI,
     oppdatertI: d.oppdatertI,
+    godtar: d.godtar,
+    godtattI: d.godtattI,
     sammenfall: d.sammenfall,
   };
 }
 
-const UTEN = { svarPaa: null, besvartI: null, oppdatertI: null, sammenfall: false };
+const UTEN = {
+  svarPaa: null,
+  besvartI: null,
+  oppdatertI: null,
+  godtar: null,
+  godtattI: null,
+  sammenfall: false,
+};
 
 describe('brevtråden: tilstanden og relasjonene per spor (#2560)', () => {
   it('resultat 1: et eldre krav er oppdatert, det nye kravet og svaret på det er gjeldende', async () => {
@@ -132,14 +144,62 @@ describe('brevtråden: tilstanden og relasjonene per spor (#2560)', () => {
     });
   });
 
-  it('en enighet ved aksept er ikke sammenfall: paret er gjeldende (GR-U7)', async () => {
+  it('BF-01 ved te-har-godtatt-svaret: en virksom enighet etter aksept gjør svaret og aksepten enige, og kravet har ingen tilstand (KA-U1, MM-U30, #2582)', async () => {
+    const { k } = await kjoerBrukerforloep(finn('BF-01'), { til: 'te-har-godtatt-svaret' });
+    const u = await k.utledning();
+    const s = u.spor.vederlag;
+    const krav = s.gjeldendeKrav!.dokument;
+    const svar = s.gjeldendeSvar!.dokument;
+    const aksept = s.enighet!.holder;
+    expect(s.enighet!.grunnlag.kilde).toBe('aksept');
+    expect(del(u, krav, 'vederlag')).toEqual({ ...UTEN, tilstand: null, besvartI: svar });
+    expect(del(u, svar, 'vederlag')).toEqual({
+      ...UTEN,
+      tilstand: 'enige',
+      svarPaa: krav,
+      godtattI: aksept,
+    });
+    expect(del(u, aksept, 'vederlag')).toEqual({ ...UTEN, tilstand: 'enige', godtar: svar });
+    expect(
+      brevtraaden(u)
+        .get(aksept)!
+        .find((d) => d.spor === 'vederlag')!.art
+    ).toBe('aksept');
+  });
+
+  it('en betinget enighet etter aksept er ikke enige: kravet og svaret er gjeldende, og aksepten har ingen tilstand (GR-U7, #2582)', async () => {
+    const u = await utledningen([
+      PAABEROPELSE,
+      FRISTKRAVET,
+      brevet('D3', forholdet('avslaatt'), fristen({ dager: 3 })),
+      { handling: 'aksept', spor: 'frist', navn: 'A1' },
+    ]);
+    const krav = u.spor.frist.gjeldendeKrav!.dokument;
+    const svar = u.spor.frist.gjeldendeSvar!.dokument;
+    const aksept = u.spor.frist.enighet!.holder;
+    expect(del(u, krav, 'frist').tilstand).toBe('gjeldende_krav');
+    expect(del(u, svar, 'frist')).toEqual({
+      ...UTEN,
+      tilstand: 'gjeldende_svar',
+      svarPaa: krav,
+      godtattI: aksept,
+    });
+    expect(del(u, aksept, 'frist')).toEqual({ ...UTEN, tilstand: null, godtar: svar });
+  });
+
+  it('et nytt krav etter aksepten gjør svaret og aksepten til eldre brev, og relasjonen står (KA-U52, MM-U50, #2582)', async () => {
     const u = await utledningen([
       PAABEROPELSE,
       FRISTKRAVET,
       brevet('D3', forholdet('godkjent'), fristen({ dager: 3 })),
       { handling: 'aksept', spor: 'frist', navn: 'A1' },
+      NYTT_FRISTKRAV,
     ]);
-    expect(del(u, u.spor.frist.gjeldendeSvar!.dokument, 'frist').tilstand).toBe('gjeldende_svar');
+    const svar = u.spor.frist.svar[0]!.dokument;
+    const aksept = u.spor.frist.enigheterOmEldreSvar[0]!.holder;
+    expect(del(u, svar, 'frist').tilstand).toBeNull();
+    expect(del(u, svar, 'frist').godtattI).toBe(aksept);
+    expect(del(u, aksept, 'frist')).toEqual({ ...UTEN, tilstand: null, godtar: svar });
   });
 
   it('resultat 3: et varsel uten krav er gjeldende, og når et krav følger, har det ingen tilstand', async () => {
