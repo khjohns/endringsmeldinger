@@ -67,6 +67,12 @@ export const NYSAK = haerdet({
   virkning: 'Saken opprettes og forholdet står fast når brevet sendes.',
   sendTekst: 'Send til byggherren',
   tilbakeTil: 'skjemaet',
+  // Et nytt forsøk sender samme saks-ID og kommando-ID, så serveren gir kvitteringen (#1526).
+  usikkert: {
+    tittel: 'Vi vet ikke om saken ble opprettet',
+    forklaring:
+      'Saken kan være opprettet og brevet sendt. Det blir bare én sak og ett brev hvis du sender igjen.',
+  },
   kvittering: 'Påberopelsen er sendt. Brevet sendes til Catenda.',
   avbrutt: 'Brevet er ikke sendt, og ingen sak er opprettet.',
 });
