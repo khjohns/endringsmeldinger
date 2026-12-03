@@ -98,10 +98,7 @@ const HJEMLENE: [Hjemlene<'endring'>, Hjemlene<'svikt'>, Hjemlene<'andre_forhold
 
 export type Forholdsgruppe = (typeof HJEMLENE)[number]['gruppe'];
 
-/**
- * Forholdene i gruppene, med gruppen som kontraktens henvisning (OV-U77) og navnet som forholdet
- * selv (OV-U78). Varden leser lista herfra (svaret på Q3 i #1488).
- */
+/** Forholdene i gruppene, med navnene fra ordlyden. Varden leser lista herfra (svaret på Q3 i #1488). */
 export const FORHOLDSGRUPPER: { navn: string; forhold: Forholdet[] }[] = HJEMLENE.map((g) => ({
   navn: FORHOLDSGRUPPENES_NAVN[g.gruppe],
   forhold: g.forhold.map(({ kode, hjemmel }) => ({ kode, navn: FORHOLDENES_NAVN[kode], hjemmel })),
