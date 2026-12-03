@@ -9214,6 +9214,13 @@ const MUTASJONER: Mutasjon[] = [
       'LV-U79, OV-U117: lagslinjen for hver kravpost nevner bare innsigelsen som rammer posten, med navn og uten punktnummer',
     ],
   },
+  {
+    id: 'F2558a',
+    feilklasse: 'leseren forstår et sendt brev i format 2 uten brevhodet (LV-U88, MM-U2)',
+    fil: `${K}/format/leser.ts`,
+    endringer: [['  if (manglerBrevhode(h))', '  if (false)']],
+    mal: ['et sendt brev i format 2 uten brevhodet gjør saken ikke forstått'],
+  },
 ];
 
 /** En kopi av arbeidstreet. */

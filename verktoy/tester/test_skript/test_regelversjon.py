@@ -108,14 +108,21 @@ def kjerne(repo):
         # #309: det samme gjelder hver fil i frosset/.
         pytest.param({"kjerne/frosset/frysing.ts": "b\n", **_kjerne(5, 3)}, 1, id="frysingen med bare ny projeksjonsversjon"),
         pytest.param({"kjerne/frosset/frysing.ts": "b\n", **_kjerne(6, 3)}, 0, id="frysingen med begge versjonene"),
-        # #1783, #2297: frysingen, teksten og ordlyden i et spor dekkes som frosset/.
+        # #1783: frysingen og teksten i et spor dekkes som frosset/.
         pytest.param({"kjerne/spor/vederlag/frysing.ts": "b\n", **_kjerne(5, 3)}, 1, id="frysingen i et spor med bare ny projeksjonsversjon"),
         pytest.param({"kjerne/spor/vederlag/frysing.ts": "b\n", **_kjerne(6, 3)}, 0, id="frysingen i et spor med begge versjonene"),
         pytest.param({"kjerne/spor/frist/tekst.ts": "b\n", **_kjerne(5, 3)}, 1, id="teksten i et spor med bare ny projeksjonsversjon"),
         pytest.param({"kjerne/spor/frist/tekst.ts": "b\n", **_kjerne(6, 3)}, 0, id="teksten i et spor med begge versjonene"),
-        pytest.param({"kjerne/spor/frist/ordlyd.ts": "b\n", **_kjerne(5, 3)}, 1, id="ordlyden i et spor med bare ny projeksjonsversjon"),
+        # MM-U58, #2298: ordlyden krever bare ny projeksjonsversjon.
+        pytest.param({"kjerne/spor/frist/ordlyd.ts": "b\n"}, 1, id="ordlyden i et spor uten nye versjoner"),
+        pytest.param({"kjerne/spor/frist/ordlyd.ts": "b\n", **_kjerne(5, 3)}, 0, id="ordlyden i et spor med ny projeksjonsversjon"),
         pytest.param({"kjerne/spor/frist/ordlyd.ts": "b\n", **_kjerne(6, 2)}, 1, id="ordlyden i et spor med bare ny regelversjon"),
-        pytest.param({"kjerne/spor/frist/ordlyd.ts": "b\n", **_kjerne(6, 3)}, 0, id="ordlyden i et spor med begge versjonene"),
+        pytest.param({"kjerne/frosset/ordlyd.ts": "b\n"}, 1, id="den felles ordlyden uten nye versjoner"),
+        pytest.param({"kjerne/frosset/ordlyd.ts": "b\n", **_kjerne(5, 3)}, 0, id="den felles ordlyden med ny projeksjonsversjon"),
+        pytest.param({"kjerne/frosset/ordlyden.ts": "b\n", **_kjerne(5, 3)}, 1, id="en annen fil i frosset med navn som ordlyden"),
+        # #2596: ordlyden for forholdet har kodene og hjemlene i FORHOLDSGRUPPER.
+        pytest.param({"kjerne/spor/forhold/ordlyd.ts": "b\n", **_kjerne(5, 3)}, 1, id="ordlyden for forholdet med bare ny projeksjonsversjon"),
+        pytest.param({"kjerne/spor/forhold/ordlyd.ts": "b\n", **_kjerne(6, 3)}, 0, id="ordlyden for forholdet med begge versjonene"),
         pytest.param({"kjerne/spor/vederlag/utledning.ts": "b\n", **_kjerne(5, 3)}, 0, id="utledningen i et spor med ny projeksjonsversjon"),
         pytest.param({"kjerne/spor/vederlag/frysing/x.ts": "b\n", **_kjerne(5, 3)}, 0, id="en fil under en mappe som heter som en rolle"),
         pytest.param({"kjerne/tester/kjerne.test.ts": "b\n"}, 0, id="bare testene"),
@@ -331,6 +338,9 @@ def test_formatet_i_flere_filer_i_base_feiler_etter_en_flytting(kjerne):
         pytest.param("kjerne/frosset/f.ts", "kjerne/spor/vederlag/tekst.ts", _kjerne(5, 2), 0, id="fra frosset til teksten i et spor"),
         pytest.param("kjerne/frosset/f.ts", "kjerne/spor/vederlag/utledning.ts", _kjerne(5, 3), 1, id="fra frosset til utledningen i et spor med bare ny projeksjonsversjon"),
         pytest.param("kjerne/frosset/f.ts", "kjerne/spor/vederlag/utledning.ts", _kjerne(6, 2), 0, id="fra frosset til utledningen i et spor med ny regelversjon"),
+        # MM-U58, #2298: ordlyden dekkes ikke av regelversjonen, så en flytting dit krever den.
+        pytest.param("kjerne/frosset/f.ts", "kjerne/spor/vederlag/ordlyd.ts", _kjerne(5, 3), 1, id="fra frosset til ordlyden i et spor med bare ny projeksjonsversjon"),
+        pytest.param("kjerne/spor/vederlag/tekst.ts", "kjerne/frosset/ordlyd.ts", _kjerne(6, 2), 0, id="fra teksten i et spor til den felles ordlyden med ny regelversjon"),
     ],
 )
 def test_en_ren_flytting_krever_versjonen_som_ikke_lenger_dekker_fila(kjerne, fra, til, versjoner, ventet):
@@ -444,5 +454,5 @@ def test_regelversjonen_dekker_rollefilene_arkitekturtesten_regner_til_frosset()
     flytting = _flytting()
     for rolle, mappe in roller_i_arkitekturtesten().items():
         sti = f"kjerne/spor/vederlag/{rolle}.ts"
-        assert flytting.dekker("REGELVERSJON", sti) == (mappe == "frosset"), sti
+        assert flytting.dekker("REGELVERSJON", sti) == (mappe == "frosset" and rolle != "ordlyd"), sti
         assert flytting.dekker("PROJEKSJONSVERSJON", sti), sti
