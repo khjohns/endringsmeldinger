@@ -103,11 +103,14 @@ describe('korrespondansen lagt til i tråden (BF-49)', () => {
     await aapneSom('bh-har-svart-paa-kravet', 'TE');
     await fireEvent.click(await screen.findByRole('button', { name: 'Legg til korrespondanse' }));
     await fireEvent.click(screen.getByRole('radio', { name: 'Totalentreprenøren' }));
-    const gruppe = within(screen.getByRole('group', { name: LEGG_TIL.samme('BH') }));
-    expect(gruppe.getByRole('radio', { name: LEGG_TIL.sammeNei })).toBeInTheDocument();
+    const gruppe = within(
+      screen.getByRole('group', {
+        name: new RegExp(`^${LEGG_TIL.samme('BH').replace('?', '\\?')}`),
+      })
+    );
     expect(
       gruppe.getByRole('radio', {
-        name: 'Ja: Referat fra byggemøte 7. Sendt 30. september 2026 ifølge byggherren.',
+        name: /^Referat fra byggemøte 7.*Sendt 30\. september 2026 ifølge byggherren\.$/,
       })
     ).toBeInTheDocument();
     // Totalentreprenørens egen registrering står ikke blant valgene (OV-U130).
@@ -115,6 +118,6 @@ describe('korrespondansen lagt til i tråden (BF-49)', () => {
       gruppe.queryByRole('radio', { name: /Krav om justerte enhetspriser for omleggingen/ })
     ).toBeNull();
     await fireEvent.click(screen.getByRole('radio', { name: 'Byggherren' }));
-    expect(screen.queryByRole('radio', { name: /^Ja: Referat fra byggemøte 7/ })).toBeNull();
+    expect(screen.queryByRole('radio', { name: /^Referat fra byggemøte 7/ })).toBeNull();
   });
 });

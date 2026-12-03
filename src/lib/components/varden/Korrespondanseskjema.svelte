@@ -112,7 +112,6 @@
   // OV-U131: korrespondansen motparten har lagt til fra avsenderen, som denne kan være.
   const motpart = $derived<Part>(kjernesak.part === 'TE' ? 'BH' : 'TE');
   const motpartens = $derived(motpartensKorrespondanse(brevene(u), kjernesak.part, valg.avsender));
-  let ikkeSamme = $state(false);
   // En korrespondanse som ikke lenger kan velges, er ikke valgt.
   $effect(() => {
     const samme = valg.korrespondanse.samme;
@@ -212,18 +211,17 @@
               <Valg
                 navn={id('samme')}
                 spoersmaal={LEGG_TIL.samme(motpart)}
-                valg={[
-                  { verdi: 'nei', tekst: LEGG_TIL.sammeNei },
-                  ...motpartens.map((b) => ({ verdi: b.id, tekst: LEGG_TIL.sammeValg(b) })),
-                ]}
+                valg={motpartens.map((b) => ({
+                  verdi: b.id,
+                  tekst: b.beskrivelse ?? LEGG_TIL.sammeValg(b),
+                  forklaring: LEGG_TIL.sammeSendt(b),
+                }))}
                 bind:verdi={
-                  () => valg.korrespondanse.samme ?? (ikkeSamme ? 'nei' : null),
-                  (x: string | null) => {
-                    ikkeSamme = x === 'nei';
-                    valg.korrespondanse.samme = x === 'nei' || x === null ? undefined : x;
-                  }
+                  () => valg.korrespondanse.samme ?? null,
+                  (x: string | null) => (valg.korrespondanse.samme = x ?? undefined)
                 }
                 hjelp={LEGG_TIL.sammeHjelp(motpart)}
+                valgfri
                 stablet
                 lett
               />

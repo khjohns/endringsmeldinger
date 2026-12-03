@@ -135,8 +135,8 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.getByRole('button', { name: 'Legg til korrespondanse' }).click();
       await te.getByRole('radio', { name: 'Møtereferat' }).check();
       await te.getByRole('radio', { name: 'Totalentreprenøren' }).check();
-      await te.getByRole('group', { name: 'Har byggherren lagt til denne korrespondansen?' }).waitFor();
-      await te.getByRole('radio', { name: /^Ja: Referat fra byggemøte 7/ }).check();
+      await te.getByRole('group', { name: /Har byggherren lagt til denne korrespondansen\?/ }).waitFor();
+      await te.getByRole('radio', { name: /^Referat fra byggemøte 7/ }).check();
       await te.screenshot({ path: `${ut}/samme-skjema-te.png`, fullPage: true });
       await te.setViewportSize({ width: 390, height: 844 });
       await te.screenshot({ path: `${ut}/samme-skjema-te-390.png`, fullPage: true });
