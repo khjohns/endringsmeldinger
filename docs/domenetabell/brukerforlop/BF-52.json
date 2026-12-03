@@ -1,0 +1,124 @@
+{
+  "id": "BF-52",
+  "tittel": "Varslene om vederlagsjustering i saken",
+  "brukerhistorie": "TE ser på siden for vederlagsjusteringen hvilke varsler om vederlagsjustering saken har, hvert med navnet etter hva det gjelder og brevet det ble gitt i, og sender et varsel fra raden der det kan sendes. Kravet står i brevtråden med hovedhandlingen, varslene i en egen blokk under. BH ser varslene som er gitt, uten handlinger. Ved datoen for det særskilte varselet sier teksten hvilke utgifter datoen gjelder.",
+  "status": "planlagt",
+  "utgangspunkt": {
+    "start": null,
+    "beskrivelse": "Samme sak som i skissen: TE har krevd vederlagsjustering i brev 2 og oppdatert kravet i brev 3, med varselet etter punkt 34.1.2 gitt med kravet i brev 2 og varselet etter punkt 34.1.3 i brev 3, uten datoen utgiftene ble kjent. BH har svart i brev 4. Et tomt vederlagsspor er som i BF-51."
+  },
+  "bestilling": "BF-52.md",
+  "prototype": {
+    "fil": "../../design/prototyper/varsler-i-sporet.html",
+    "klikkstier": [
+      {
+        "id": "te",
+        "start": "b-te",
+        "dekker": [
+          "1",
+          "2"
+        ],
+        "handlinger": [
+          {
+            "staar": "Varsler om vederlagsjustering i saken"
+          },
+          {
+            "staar": "Varsel om justering av enhetsprisene"
+          },
+          {
+            "staar": "Gitt med kravet i"
+          },
+          {
+            "klikk": "Send varsel om justering av enhetsprisene",
+            "tilstand": "varsel"
+          },
+          {
+            "staar": "Varsel om justering av enhetsprisene"
+          },
+          {
+            "klikk": "Se brevet før sending",
+            "tilstand": "b-te"
+          }
+        ]
+      },
+      {
+        "id": "tomt",
+        "start": "b-tomt",
+        "dekker": [
+          "3"
+        ],
+        "handlinger": [
+          {
+            "staar": "Send krav om vederlagsjustering"
+          },
+          {
+            "staar": "Varsel før regningsarbeidet settes i gang"
+          },
+          {
+            "klikk": "Send varsel om vederlagsjustering",
+            "tilstand": "varsel"
+          }
+        ]
+      },
+      {
+        "id": "bh",
+        "start": "b-bh",
+        "dekker": [
+          "4"
+        ],
+        "handlinger": [
+          {
+            "staar": "Varsel om særskilt vederlagsjustering"
+          },
+          {
+            "staar": "Gitt med kravet i"
+          }
+        ]
+      },
+      {
+        "id": "datoen",
+        "start": "b-te",
+        "dekker": [
+          "5"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Oppgi datoen",
+            "tilstand": "navnet"
+          },
+          {
+            "staar": "når utgiftene ved nedsatt produktivitet eller forstyrrelser på annet arbeid ble kjent"
+          },
+          {
+            "staar": "Endre datoen"
+          }
+        ]
+      }
+    ]
+  },
+  "kilder": [
+    "OV-U5",
+    "OV-U75",
+    "OV-U80",
+    "OV-U97",
+    "OV-U125",
+    "OV-U126",
+    "MM-U25",
+    "KA-U2",
+    "VS-U54",
+    "VS-U85",
+    "VS-U87"
+  ],
+  "venter_paa": [
+    "#2593"
+  ],
+  "bevis_saker": [],
+  "visninger": [],
+  "endringer": [
+    {
+      "dato": "2026-12-03",
+      "forhold": "#2593",
+      "hva": "Forløpet er registrert som planlagt, med bestillingen og skissen versjon 2 etter svarene på S-4 og S-5."
+    }
+  ]
+}
