@@ -67,7 +67,7 @@ describe('varslene på siden for fristen (U-8 i BF-52)', () => {
     expect(screen.queryByRole('region', { name: 'Varsler og datoer' })).toBeNull();
     const b = within(blokken()!);
     expect(b.getAllByRole('listitem').map((li) => li.textContent!.trim())).toEqual([
-      expect.stringMatching(/^Varsel om fristforlengelse pkt\. 33\.4/),
+      expect.stringMatching(/^Varsel om fristforlengelse pkt\.\u00a033\.4/),
     ]);
     expect(screen.getByRole('button', { name: 'Send krav om fristforlengelse' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Send varsel etter/ })).toBeNull();
