@@ -94,10 +94,11 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     bane.journal = async () => demosak().journal();
     await tilVederlaget();
 
-    // U-4: handlingen står ved varselet når datoen ikke er oppgitt.
+    // U-4: handlingen står ved varselet når datoen ikke er oppgitt, og linja over sier hvilke
+    // utgifter datoen gjelder (U-7 i BF-52).
     const varselet = await innlegget(3);
     expect(varselet.tekst).toContain(
-      'Totalentreprenøren har ikke oppgitt når utgiftene ble kjent.'
+      'Totalentreprenøren har ikke oppgitt når utgiftene ved nedsatt produktivitet eller forstyrrelser på annet arbeid ble kjent.'
     );
     await fireEvent.click(
       varselet.li.getByRole('button', {

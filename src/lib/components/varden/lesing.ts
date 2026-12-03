@@ -864,6 +864,8 @@ export interface Sideprops {
   levering?: ReadonlyMap<string, string | null>;
   /** Det som står i hodet på siden under overskriften, som et spor uten varsel eller krav (U-2 i BF-51). */
   merknad?: Snippet;
+  /** Blokken «Varsler du kan sende» under tidslinja på siden for vederlaget (U-1 i BF-52). */
+  varselblokk?: Snippet;
 }
 
 /**

@@ -2,10 +2,10 @@
   "id": "BF-52",
   "tittel": "Varslene og datoene i saken",
   "brukerhistorie": "TE ser på siden for vederlagsjusteringen brevene i tråden, varslene som er gitt og datoene i tidslinja «Varsler og datoer», og varslene som kan sendes i en egen blokk, hvert med navnet etter hva det gjelder. Kravet står i tråden med hovedhandlingen. BH ser tidslinja, ikke blokken. Et særskilt varsel gitt i kravet rettes med «Endre datoen» eller et innlegg, ikke med et nytt varsel. Ved datoen for det særskilte varselet sier teksten hvilke utgifter datoen gjelder. Det samme gjelder siden for fristforlengelsen, og siden for forholdet har tidslinja for hele saken.",
-  "status": "planlagt",
+  "status": "kjørbar",
   "utgangspunkt": {
     "start": null,
-    "beskrivelse": "Samme sak som i skissen: TE har krevd vederlagsjustering i brev 2 og oppdatert kravet i brev 3, med varselet etter punkt 34.1.2 gitt med kravet i brev 2 og varselet etter punkt 34.1.3 i brev 3, uten datoen utgiftene ble kjent. BH har svart i brev 4. Et tomt vederlagsspor er som i BF-51."
+    "beskrivelse": "Samme sak som i skissen og i BF-44: TE har påberopt forholdet i brev 1, krevd vederlagsjustering i brev 2 og oppdatert kravet i brev 3 med den særskilte vederlagsjusteringen, uten datoen utgiftene ble kjent. Varselet etter punkt 34.1.2 er gitt med kravet i brev 2 og varselet etter punkt 34.1.3 med kravet i brev 3. BH har svart i brev 4. I brev 5 sender TE varselet om justering av enhetsprisene. Kontrollpunktet etter brev 1 er det tomme vederlagssporet."
   },
   "bestilling": "BF-52.md",
   "prototype": {
@@ -102,26 +102,13 @@
       }
     ]
   },
-  "kilder": [
-    "OV-U5",
-    "OV-U75",
-    "OV-U80",
-    "OV-U97",
-    "OV-U125",
-    "OV-U126",
-    "MM-U25",
-    "KA-U2",
-    "VS-U54",
-    "VS-U85",
-    "VS-U87",
-    "OV-U90",
-    "OV-U135"
-  ],
-  "venter_paa": [
-    "#2593"
-  ],
+  "venter_paa": [],
   "bevis_saker": [],
-  "visninger": [],
+  "visninger": [
+    "demoruta",
+    "saksruta",
+    "varden"
+  ],
   "endringer": [
     {
       "dato": "2026-12-03",
@@ -137,6 +124,235 @@
       "dato": "2026-12-03",
       "forhold": "#2593",
       "hva": "U-8 og U-9: fristen og siden for forholdet følger de samme prinsippene, uten egen prototype."
+    },
+    {
+      "dato": "2026-12-03",
+      "forhold": "#2599",
+      "hva": "Forløpet er kjørbart med stegene fra BF-44 og varselet om justering av enhetsprisene i brev 5. D-1, D-4 og D-5 er kontroller ved det tomme sporet, etter svaret og etter varselet."
+    }
+  ],
+  "steg": [
+    {
+      "handling": "krav",
+      "spor": "forhold",
+      "hovedkategori": "svikt",
+      "underkategori": "prosjektering",
+      "navn": "K-g1",
+      "utdypning": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
+    },
+    {
+      "handling": "krav",
+      "spor": "vederlag",
+      "belop": 125000,
+      "navn": "K-v1"
+    },
+    {
+      "handling": "krav",
+      "spor": "vederlag",
+      "kravposter": [
+        {
+          "post": "P1",
+          "belop": 150000
+        }
+      ],
+      "produktivitet": 40000,
+      "navn": "K-v2"
+    },
+    {
+      "handling": "brev",
+      "navn": "D4",
+      "svar": [
+        {
+          "spor": "vederlag",
+          "navn": "S-v1",
+          "varslet_i_tide": false,
+          "kravposter": [
+            {
+              "post": "P1",
+              "vurdering": "delvis",
+              "godkjent_belop": 100000
+            }
+          ],
+          "produktivitet": {
+            "vurdering": "delvis",
+            "godkjent_belop": 30000,
+            "varslet_i_tide": false,
+            "begrenset_belop": 10000
+          },
+          "akseptfrist": "2026-10-15",
+          "utdypning": "Varselet etter punkt 34.1.2 kom for sent. Subsidiært kom også varselet etter punkt 34.1.3 for sent for den særskilte vederlagsjusteringen. Kalkylen for pelingen er gjennomgått, og 100 000 kr er dokumentert."
+        }
+      ]
+    },
+    {
+      "handling": "varsel",
+      "spor": "vederlag",
+      "hjemmel": "34.3.3",
+      "arbeid": "Peling i akse C–F",
+      "navn": "V-v"
+    }
+  ],
+  "kontrollpunkter": [
+    {
+      "id": "te-skal-kreve-vederlaget",
+      "etter": 1,
+      "beskrivelse": "TE har påberopt forholdet. Vederlaget har ingen varsler eller krav.",
+      "kontroller": [
+        {
+          "rolle": "forutsetning",
+          "kilde": [
+            "OV-U5",
+            "OV-U25",
+            "VS-U48",
+            "MM-U25",
+            "OV-U90",
+            "OV-U97"
+          ],
+          "forventet": {
+            "handlinger.TE": {
+              "inneholder": [
+                "krav:vederlag",
+                "sende_varsel:vederlag",
+                "sende_varsel:34.1.3",
+                "sende_varsel:34.3.3",
+                "sende_varsel:34.4"
+              ]
+            },
+            "handlinger.BH": {
+              "mangler": [
+                "sende_varsel:vederlag",
+                "sende_varsel:34.1.3",
+                "sende_varsel:34.3.3",
+                "sende_varsel:34.4"
+              ]
+            }
+          }
+        }
+      ],
+      "forstaaelse": [
+        {
+          "tekst": "TE ser det første kravet alene som hovedvalg og alle fire varslene i blokken «Varsler du kan sende», hvert med navnet og punktet i dempet skrift, uten tidslinje (steg 3, U-6).",
+          "kilde": [
+            "OV-U125",
+            "OV-U126",
+            "KA-U2",
+            "OV-U75"
+          ]
+        },
+        {
+          "tekst": "TE legger et varsel sendt på annen måte til med «Legg til korrespondanse», og varselet står da i tidslinja som lagt til (D-3).",
+          "kilde": [
+            "OV-U80"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-har-mottatt-svaret",
+      "etter": 4,
+      "beskrivelse": "TE har krevd vederlag i brev 2 og oppdatert kravet med den særskilte vederlagsjusteringen i brev 3. BH har svart i brev 4.",
+      "kontroller": [
+        {
+          "rolle": "forutsetning",
+          "kilde": [
+            "OV-U89",
+            "OV-U135",
+            "VS-U48"
+          ],
+          "forventet": {
+            "handlinger.TE": {
+              "inneholder": [
+                "sende_varsel:34.3.3",
+                "sende_varsel:34.4"
+              ],
+              "mangler": [
+                "sende_varsel:vederlag",
+                "sende_varsel:34.1.3"
+              ]
+            },
+            "handlinger.BH": {
+              "mangler": [
+                "sende_varsel:vederlag",
+                "sende_varsel:34.1.3",
+                "sende_varsel:34.3.3",
+                "sende_varsel:34.4"
+              ]
+            }
+          }
+        },
+        {
+          "rolle": "mal",
+          "kilde": [
+            "OV-U135"
+          ],
+          "prov": {
+            "handling": "varsel",
+            "spor": "vederlag",
+            "hjemmel": "34.1.3"
+          },
+          "forventet": {
+            "avvist": true,
+            "regel": "SAERSKILT_VARSEL_GITT_I_KRAVET"
+          }
+        }
+      ],
+      "forstaaelse": [
+        {
+          "tekst": "TE ser brevene i tråden, varslene som er gitt med kravene i brev 2 og 3 og akseptfristen i tidslinja «Varsler og datoer», og varslene etter punkt 34.3.3 og 34.4 i blokken under (steg 1, U-1–U-4).",
+          "kilde": [
+            "OV-U5",
+            "OV-U24",
+            "KA-U2",
+            "MM-U25"
+          ]
+        },
+        {
+          "tekst": "TE ser ved varselet i brev 3 hvilke utgifter datoen gjelder, og at det særskilte varselet ikke kan sendes på nytt (steg 5, U-7, D-5).",
+          "kilde": [
+            "OV-U135",
+            "VS-U85"
+          ]
+        },
+        {
+          "tekst": "BH ser tidslinja, ikke blokken (steg 4, U-5).",
+          "kilde": [
+            "MM-U25"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-har-sendt-varselet",
+      "etter": 5,
+      "beskrivelse": "TE har sendt varselet om justering av enhetsprisene fra blokken i brev 5.",
+      "kontroller": [
+        {
+          "rolle": "mal",
+          "kilde": [
+            "VS-U48",
+            "VS-U87",
+            "OV-U5"
+          ],
+          "forventet": {
+            "handlinger.TE": {
+              "inneholder": [
+                "sende_varsel:34.3.3",
+                "sende_varsel:34.4"
+              ]
+            }
+          }
+        }
+      ],
+      "forstaaelse": [
+        {
+          "tekst": "TE ser varselet i tråden som brev og i tidslinja som varsel, sendt i brev 5 med arbeidet, og kan sende et varsel til etter samme punkt (steg 2, U-3).",
+          "kilde": [
+            "VS-U48",
+            "VS-U87",
+            "VS-U54"
+          ]
+        }
+      ]
     }
   ]
 }

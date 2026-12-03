@@ -17,7 +17,9 @@ export const KUNNSKAPSDATO = haerdet({
   // Tråden (U-7, U-8).
   oppgitt: (d: string) =>
     `Klar over at utgiftene ville påløpe ${dato(d)}, ifølge totalentreprenøren.`,
-  ikkeOppgitt: KUNNSKAPSDATO_IKKE_OPPGITT,
+  /** Over «Oppgi datoen»: hvilke utgifter datoen gjelder, med ordene i kravet (U-7 i BF-52). */
+  ikkeOppgitt:
+    'Totalentreprenøren har ikke oppgitt når utgiftene ved nedsatt produktivitet eller forstyrrelser på annet arbeid ble kjent.',
   endrer: (forrige: Opplysningen | null) =>
     forrige
       ? `Endrer ${dato(forrige.dato)}, oppgitt i ${brevref(forrige.brev)}.`

@@ -4,17 +4,23 @@
   med hva det gjør og nummeret i kilden, som i prototypen `grunnlagsoversikt.html`. Ingen
   dager mellom oppføringene: avstanden mellom to tilfeldige oppføringer kan se ut som et
   varslingsintervall. Står åpen fra starten og kan legges sammen (oppdragsgiver 29.10, #1391).
+  På siden for vederlaget heter den «Varsler og datoer» og har varslene som er gitt, med lenke til
+  brevet i tråden, i stedet for brevene (U-3 i BF-52).
 -->
 <script lang="ts">
   import { ChevronRight } from 'lucide-svelte';
   import type { Brevet, OppgittDato } from './lesing';
-  import { OPPGITT, TIDSLINJE, dato, kl } from './tekster';
+  import type { Varsellinje } from './vederlagsoversikt';
+  import { OPPGITT, TIDSLINJE, VARSLENE, dato, kl } from './tekster';
 
   let {
     brev,
     datoer,
     utfylt = [],
     frister = [],
+    varsler = [],
+    onles,
+    tittel = TIDSLINJE.tittel,
     aapen = true,
   }: {
     brev: Brevet[];
@@ -23,6 +29,11 @@
     utfylt?: { naar: string; hva: string; kilde: string }[];
     /** Fristene i kontrakten i en egen gruppe (BF-20 U-5). */
     frister?: { noekkel: string; naar: string; hva: string; kilde: string; krevd: boolean }[];
+    /** Varslene som er gitt, med brevet (U-3 i BF-52). */
+    varsler?: Varsellinje[];
+    /** Åpner brevet i tråden fra lenken ved et varsel. */
+    onles?: (id: string) => void;
+    tittel?: string;
     aapen?: boolean;
   } = $props();
 
@@ -32,6 +43,10 @@
     merke: 'oppgitt' | 'sendt' | 'registrert';
     hva: string;
     kilde: string;
+    /** Arbeidet et varsel gjelder, under navnet. */
+    arbeid?: string | null;
+    /** Brevet kilden lenker til. */
+    brev?: Brevet;
   };
 
   const oppfoeringer = $derived<Oppfoering[]>(
@@ -56,6 +71,17 @@
           })
         ),
       ...utfylt.map((d, i): Oppfoering => ({ noekkel: `utfylt-${i}`, merke: 'oppgitt', ...d })),
+      ...varsler.map(
+        (v): Oppfoering => ({
+          noekkel: v.noekkel,
+          naar: v.naar,
+          merke: v.gitt === 'lagt_til' ? 'registrert' : 'sendt',
+          hva: VARSLENE.navn(v.hjemmel),
+          arbeid: v.arbeid,
+          kilde: VARSLENE.gitt[v.gitt],
+          brev: v.brev,
+        })
+      ),
       ...brev.map(
         (b): Oppfoering => ({
           noekkel: b.id,
@@ -75,11 +101,11 @@
   const fristene = $derived([...frister].sort((a, b) => a.naar.localeCompare(b.naar)));
 </script>
 
-<section class="kort" aria-label={TIDSLINJE.tittel}>
+<section class="kort" aria-label={tittel}>
   {#if oppfoeringer.length || fristene.length}
     <details open={aapen}>
       <summary class="hode">
-        <span class="tittel">{TIDSLINJE.tittel}</span>
+        <span class="tittel">{tittel}</span>
         {#if oppfoeringer.length}
           <span class="antall">{TIDSLINJE.oppfoeringer(oppfoeringer.length)}</span>
         {/if}
@@ -93,7 +119,18 @@
               <div>
                 <p class="naar">{dato(o.naar)}</p>
                 <p class="hva">{o.hva}</p>
-                <p class="kilde">{o.kilde}</p>
+                {#if o.arbeid}<p class="arbeid">{o.arbeid}</p>{/if}
+                {#if o.brev}
+                  {@const b = o.brev}
+                  <p class="kilde">
+                    {o.kilde}
+                    {#if onles}<button type="button" class="brevlenke" onclick={() => onles(b.id)}
+                        >{VARSLENE.brev(b)}</button
+                      >{:else}{VARSLENE.brev(b)}{/if}
+                  </p>
+                {:else}
+                  <p class="kilde">{o.kilde}</p>
+                {/if}
               </div>
             </li>
           {/each}
@@ -119,7 +156,7 @@
   {:else}
     <!-- Uten oppføringer er det ingenting å åpne, så hodet er ingen knapp (#1391). -->
     <div class="hode">
-      <span class="tittel">{TIDSLINJE.tittel}</span>
+      <span class="tittel">{tittel}</span>
       <span class="antall">{TIDSLINJE.tom}</span>
     </div>
   {/if}
@@ -224,5 +261,26 @@
   .kilde {
     color: var(--ink-3);
     font-size: 12px;
+  }
+  .arbeid {
+    color: var(--ink-2);
+    font-size: 14px;
+  }
+  .brevlenke {
+    padding: 0;
+    background: none;
+    border: 0;
+    font: inherit;
+    color: var(--ink-2);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+  .brevlenke:hover {
+    color: var(--ink);
+  }
+  .brevlenke:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
   }
 </style>
