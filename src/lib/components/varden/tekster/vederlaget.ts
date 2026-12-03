@@ -1,12 +1,11 @@
 import { liste } from '#kjerne/frosset/brevdeler.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
-import type { Oppgjoersform, Standpunkt } from '#kjerne/typer.ts';
+import type { Oppgjoersform } from '#kjerne/typer.ts';
 import type { Brevref } from '../lesing';
-import type { Innsigelsen, Svarlaget } from '../svarlagene';
+import type { Innsigelsen } from '../svarlagene';
 import { SKJEMA, innsigelsenOmVarselet } from './svaret';
 import { brevref, brevrefStor } from './felles';
 import { dato, hjemmelsmerke, punkt, haerdet } from './format';
-import { grunntekst, standpunkttekst } from './standpunkt';
 
 const MOT_BEREGNINGSREGELEN = 'innsigelsen mot beregningsregelen';
 
@@ -53,29 +52,10 @@ export const VEDERLAGET = haerdet({
       : `Hvis ${liste(innsigelser)} ikke fører frem`,
   lagetVilkaar: (innsigelser: readonly Innsigelsen[], heller = false): string =>
     VEDERLAGET.vilkaar(innsigelser.map(VEDERLAGET.innsigelsen), heller),
-  /** Et standpunkt et lag bygger på, med brevet med varselet en påberopelse gjelder. */
-  standpunkt: (s: Standpunkt, varselbrev: Brevref | null) =>
-    s.art === 'rettidighet' && !s.iTide && varselbrev && s.hjemmel !== '34.4'
-      ? `Byggherren gjør gjeldende at varselet etter ${punkt(s.hjemmel)} i ${brevref(varselbrev)} kom for sent` +
-        (s.begrenset !== undefined
-          ? `, og godkjenner ${kroner(s.begrenset)} etter begrensningen`
-          : '')
-      : standpunkttekst(s, false),
-  /** Standpunktene som står under vilkåret i oversikten (BF-44 U-2, #2182). */
-  laget: (l: Svarlaget): string[] => [
-    ...l.grunner.map((g) => `${grunntekst(g.grunn, false, g.brev)}.`),
-    // OV-U117: et standpunkt om én kravpost står med vilkåret for posten, når det ikke er lagets.
-    ...l.standpunkter.flatMap((s) => [
-      ...(s.vilkaar ? [VEDERLAGET.lagetVilkaar(s.vilkaar.vilkaar, s.vilkaar.heller)] : []),
-      `${VEDERLAGET.standpunkt(s.standpunkt, s.brev)}.`,
-    ]),
-  ],
-  /** Hva som skiller svaret fra kravet om ingen av innsigelsene fører frem (U-2). */
-  skiller: (beloep: number, flereLag: boolean) =>
-    flereLag
-      ? `Svaret er ${kroner(beloep)} lavere enn kravet hvis ingen av byggherrens innsigelser fører frem.`
-      : `Svaret er ${kroner(beloep)} lavere enn kravet.`,
-  eksMva: 'Beløpene er eks. mva.',
+  eksMva: 'eks. mva.',
+  /** Beløpet ved navnet på posten i linja under summen (BF-44 U-2). */
+  postbeloep: (navn: string, verdi: string, post?: string) =>
+    `${post === 'produktivitet' && navn === 'Særskilt vederlagsjustering' ? 'særskilt' : navn} ${verdi}`,
   perPost: 'Per post',
   /**
    * Vilkåret ved en post i tabellen «Per post» når byggherren ikke godtar beregningsregelen for

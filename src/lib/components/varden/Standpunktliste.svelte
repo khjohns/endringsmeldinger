@@ -1,0 +1,94 @@
+<!--
+  Vilkåret og standpunktene i ett lag i kortet «Kravet og svaret» (BF-44 U-2 og BF-45 U-3).
+-->
+<script lang="ts">
+  import type { Svarlaget } from './svarlagene';
+  import type { Posten } from './vederlagsoversikt';
+  import { lagoverskrift, standpunktlisten } from './tekster/oversiktslag';
+
+  let {
+    lag,
+    nivaa,
+    poster = [],
+    leder = false,
+  }: {
+    lag: Svarlaget;
+    nivaa: 'h3' | 'h4';
+    poster?: readonly Posten[];
+    /** Det første laget står i fullt blekk, lagene under er dempet (skissen standpunktlisten.html). */
+    leder?: boolean;
+  } = $props();
+
+  const rader = $derived(standpunktlisten(lag, poster));
+</script>
+
+<svelte:element this={nivaa} class="vilkaar">{lagoverskrift(lag)}</svelte:element>
+{#if rader.length}
+  <dl class:leder>
+    {#each rader as rad, i (i)}
+      <div>
+        <dt>{rad.tema}</dt>
+        <dd>
+          {#if rad.vilkaar}<span class="merknad">{rad.vilkaar}</span>{/if}
+          <strong>{rad.standpunkt}</strong>
+        </dd>
+        {#if rad.merknad}<dd class="merknad">{rad.merknad}</dd>{/if}
+      </div>
+    {/each}
+  </dl>
+{/if}
+
+<style>
+  .vilkaar {
+    margin-bottom: var(--spacing-2);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  dt,
+  dd {
+    color: var(--ink-2);
+  }
+  .leder dt,
+  .leder dd:not(.merknad) {
+    color: var(--ink);
+  }
+  dl {
+    margin-bottom: var(--spacing-2);
+    font-size: 14px;
+  }
+  dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+    gap: var(--spacing-1) var(--spacing-3);
+    padding-block: var(--spacing-2);
+    border-top: var(--rule-subtle);
+    overflow-wrap: anywhere;
+  }
+  dd {
+    margin: 0;
+    max-width: 26ch;
+    justify-self: end;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  strong {
+    font-weight: 600;
+  }
+  .merknad {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  dd.merknad {
+    grid-column: 1 / -1;
+    max-width: none;
+    justify-self: start;
+    text-align: start;
+  }
+  @media (max-width: 560px) {
+    dl > div {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+  }
+</style>

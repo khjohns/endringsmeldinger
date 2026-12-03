@@ -42,6 +42,7 @@
     navn,
     verdi = null,
     etter = null,
+    poster = '',
     andel = null,
     aapen = false,
     trinn = [],
@@ -53,6 +54,8 @@
     verdi?: string | null;
     /** Det som står dempet etter verdien, som den nye fristen (U-5 i BF-45). */
     etter?: string | null;
+    /** Postene beløpet består av (BF-44 U-2). */
+    poster?: string;
     /** Lengden på målet som andel av skalaen, eller `null` uten mål. */
     andel?: string | null;
     /** Kravet er åpent, og et lag i svaret fylt. */
@@ -82,6 +85,7 @@
     {#if aapen}<i class="ramme" style:width={andel}></i>{:else}<i style:width={andel}></i>{/if}
   </div>
 {/if}
+{#if poster}<p class="poster">{poster}</p>{/if}
 {#if trinn.length}
   <div class="trinn" class:ende aria-hidden="true">
     {#each trinn as t (t)}<span>{t.toLocaleString('nb-NO')}</span>{/each}
@@ -124,6 +128,12 @@
     font-size: 14px;
     color: var(--ink-2);
     white-space: nowrap;
+  }
+  .poster {
+    margin-top: var(--spacing-1);
+    color: var(--ink-3);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
   }
   .maal {
     position: relative;

@@ -12,6 +12,7 @@
   import Gjeldendefrist from './Gjeldendefrist.svelte';
   import Kravkort from './Kravkort.svelte';
   import Maalrad, { maalestokken } from './Maalrad.svelte';
+  import Standpunktliste from './Standpunktliste.svelte';
   import type { Brevet, Fristtabellen } from './lesing';
   import { FRISTEN, VEDERLAGET } from './tekster';
   import {
@@ -49,9 +50,8 @@
     <section class="del" aria-labelledby={`${uid}-alle`}>
       <h3 id={`${uid}-alle`}>{FRISTEN.forAlle}</h3>
       {#each k.felles as l, i (l.lag)}
-        <div class="lag" class:under={i > 0}>
-          {#if l.vilkaar.length}<p>{FRISTEN.vilkaar(l.vilkaar, l.heller)}</p>{/if}
-          {#each VEDERLAGET.laget(l) as tekst, j (j)}<p>{tekst}</p>{/each}
+        <div class="lag">
+          <Standpunktliste lag={l} nivaa="h4" leder={i === 0} />
           {#if l.dager !== null}<Maalrad
               navn={FRISTEN.godkjent}
               verdi={dager(l.dager)}
@@ -143,7 +143,6 @@
   .lag + .lag {
     margin-top: var(--spacing-3);
   }
-  .lag p,
   .vilkaar,
   .dempet,
   .avslag,
@@ -159,12 +158,6 @@
     border-left: 2px solid var(--rule-strong-color);
     font-size: 14px;
     color: var(--ink-2);
-  }
-  .lag p {
-    color: var(--ink);
-  }
-  .lag.under p {
-    color: var(--ink-3);
   }
   .vilkaar {
     display: grid;

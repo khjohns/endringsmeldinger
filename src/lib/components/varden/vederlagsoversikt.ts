@@ -20,13 +20,20 @@ import { plassene } from '#kjerne/frosset/byggeklosser.ts';
 import type { Krav, Kravpost, Oppgjoersform, Standpunkt, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import { varseleneIEldreKrav, varseletFoerKravet } from '#lib/kjernesak/vederlagskrav.ts';
-import type { Brevet } from './lesing';
+import { underOverskriften, type Brevet } from './lesing';
 import { lageneISvaret, medForbehold, type Svarlaget } from './svarlagene';
 
 /** Et lag i byggherrens svar, med beløpet byggherren godkjenner (U-2). */
 export interface Laget extends Svarlaget {
   /** Summen byggherren godkjenner i laget, og `null` i et lag med en grunn fra forholdet. */
   beloep: number | null;
+  /** Beløpet per post med fast beløp, lest fra samme utregning som summen. */
+  postbeloep: ReadonlyMap<string, number>;
+  /**
+   * Brevets tekst om oppgjørsformen når ingen post har et beløp i laget fordi byggherren ikke
+   * godtar oppgjørsformen, i stedet for 0 kr (oppdragsgiver 03.12, #2584). Ellers `null`.
+   */
+  forklaring: string | null;
 }
 
 /** En post i kravet som gjelder, med oppgjørsformen og det krevde beløpet (U-4). */
@@ -96,6 +103,9 @@ function innsigelserIPosten(svar: Svar, id: string): Postinnsigelse[] {
   });
 }
 
+/** Henvisningene til NS 8407 i parentes, som kortet utelater (oppdragsgiver 03.12, #2584). */
+const UTEN_HENVISNING = / \(punkt[\s\u00a0][^)]*\)/g;
+
 /**
  * Kravet som gjelder i vederlaget og byggherrens svar på det, eller `null` uten krav. `alle` er
  * brevene i saken (`brevene(u)`).
@@ -123,28 +133,50 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
   if (!svar || !svarbrev) return ut;
 
   // Laget i sporet er laget i brevet uten grunnene fra forholdet foran (OV-U73, HF-U34).
-  const iLagene = [...beloepeneILagene(svar.utregning).values()];
-  const sporlag = Math.max(0, ...iLagene.map((l) => l.length));
+  const iLagene = [...beloepeneILagene(svar.utregning)];
+  const sporlag = Math.max(0, ...iLagene.map(([, l]) => l.length));
+  const medBeloep = iLagene.filter(([, lag]) => lag.some((belop) => belop !== null));
   // I et lag står postens siste beløp i laget eller før, også over et lag uten beløp (KA-U72), og
   // 0 kr før det første, som i tabellen i brevet (OV-U73, LV-U33). Summen regnes i hele øre.
-  const iLaget = (lag: number) =>
-    somTall(
-      iLagene.reduce(
-        (sum, l) => sum + (beloep(l.slice(0, lag).findLast((x) => x !== null) ?? 0) ?? 0n),
-        0n
-      )
+  const medPostbeloep = new Set<Laget>();
+  const lagene: Laget[] = lageneISvaret(u, svar, alle, sporlag, null, innsigelsenIVederlaget).map(
+    (l) => {
+      const postbeloep = new Map<string, number>();
+      let sum = 0n;
+      let harBeloep = false;
+      if (l.iSporet > 0) {
+        for (const [post, lag] of medBeloep) {
+          const foer = lag.slice(0, l.iSporet).findLast((x) => x !== null);
+          harBeloep ||= foer !== undefined;
+          const belop = foer ?? 0;
+          postbeloep.set(post, belop);
+          sum += beloep(belop) ?? 0n;
+        }
+      }
+      const laget: Laget = {
+        ...l,
+        postbeloep,
+        beloep: l.iSporet < 1 ? null : tilTall(sum),
+        forklaring: null,
+      };
+      if (harBeloep) medPostbeloep.add(laget);
+      return laget;
+    }
+  );
+  // Byggherren mener en annen oppgjørsform: brevet sier det i punktet for posten, uten beløp.
+  const avvist = new Set<string>();
+  for (const l of lagene) {
+    for (const { standpunkt: sp } of l.standpunkter)
+      if (sp.art === 'oppgjoersform' && !sp.aksepterer && sp.oensket) avvist.add(sp.gjelder);
+    if (l.beloep === null || medPostbeloep.has(l) || !avvist.size) continue;
+    const punktene = ut.poster.flatMap((p) =>
+      p.kravpost && avvist.has(p.kravpost.id)
+        ? (svarbrev.avsnitt ?? []).filter((a) => a.punkt === p.post)
+        : []
     );
-  const lagene: Laget[] = lageneISvaret(
-    u,
-    svar,
-    alle,
-    sporlag,
-    'beloep',
-    innsigelsenIVederlaget
-  ).map((l) => ({
-    ...l,
-    beloep: l.iSporet < 1 ? null : iLaget(l.iSporet),
-  }));
+    const tekst = punktene.flatMap(underOverskriften).join(' ').replace(UTEN_HENVISNING, '');
+    if (tekst) l.forklaring = tekst;
+  }
   const oversikten = svarbrev.avsnitt?.find((a) => a.punkt === OVERSIKTEN);
   const tabell = oversikten?.oppbygning?.art === 'tabell' ? oversikten.oppbygning.rader : null;
   return {
