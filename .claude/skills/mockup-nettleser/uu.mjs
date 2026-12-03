@@ -114,6 +114,9 @@ const iVarden = (punkt, vei, forloep = 'BF-01') => async (page) => {
   if ((await demo.getAttribute('open')) !== null) await demo.locator('summary').first().click();
   await vei?.(page);
 };
+// Fanene har den lange teksten på bred skjerm og den korte på telefon (390 px).
+const fane = (page, bred, smal) =>
+  page.getByRole('button', { name: page.viewportSize().width < 768 ? smal : bred }).first();
 const bhSvarer = async (page) => {
   await page.getByRole('button', { name: 'Svar på kravet', exact: true }).click();
   await page.getByRole('radio', { name: 'Kom for sent', exact: true }).check();
@@ -142,7 +145,7 @@ const VARDEN = [
     navn: 'Varden: siden for vederlaget med tre lag (BF-44)',
     vei: iVarden(
       'bh-har-registrert-eposten',
-      (page) => page.getByRole('button', { name: /^Vederlagsjustering/ }).first().click(),
+      (page) => fane(page, /^Vederlagsjustering/, /^Vederlaget/).click(),
       'BF-44'
     ),
   },
@@ -150,7 +153,7 @@ const VARDEN = [
     navn: 'Varden: siden for fristforlengelsen med tre frister (BF-45)',
     vei: iVarden(
       'bh-har-registrert-fremdriftsplanen',
-      (page) => page.getByRole('button', { name: /^Fristforlengelse/ }).first().click(),
+      (page) => fane(page, /^Fristforlengelse/, /^Fristen/).click(),
       'BF-45'
     ),
   },
@@ -159,10 +162,10 @@ const VARDEN = [
     vei: iVarden(
       'bh-har-mottatt-paaberopelsen',
       async (page) => {
-        await page.getByRole('button', { name: /^Irregulær endring/ }).first().click();
+        await fane(page, /^Irregulær endring/, /^Forholdet/).click();
         await page.getByRole('button', { name: 'Svar på påberopelsen', exact: true }).click();
         await page.getByRole('radio', { name: 'Nei', exact: true }).check();
-        await page.getByRole('radio', { name: 'Enig, endringsordre' }).check();
+        await page.getByRole('radio', { name: 'Enig. Svaret er en endringsordre' }).check();
       },
       'BF-08'
     ),
@@ -172,7 +175,7 @@ const VARDEN = [
     vei: iVarden(
       'bh-har-mottatt-paaberopelsen',
       async (page) => {
-        await page.getByRole('button', { name: /^Irregulær endring/ }).first().click();
+        await fane(page, /^Irregulær endring/, /^Forholdet/).click();
         await page.getByRole('button', { name: 'Svar på påberopelsen', exact: true }).click();
         await page.getByRole('radio', { name: 'Ja, varselet kom for sent' }).check();
         await page.getByRole('radio', { name: 'Avslår kravet på endringsordre' }).check();
