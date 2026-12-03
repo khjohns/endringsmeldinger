@@ -9338,6 +9338,13 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['i et brev fra løsningen er den ikke forstått'],
   },
+  {
+    id: 'F2506h',
+    feilklasse: 'en ugyldig henvisning i journalen gir likevel en gruppe i tråden (MM-U2, OV-U130)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [['rettetAv.has(d.id) || ugyldige.has(d.id)', 'rettetAv.has(d.id)']],
+    mal: ['en henvisning som ikke viser til motpartens registrering med samme avsender'],
+  },
 ];
 
 /** En kopi av arbeidstreet. */

@@ -344,6 +344,20 @@ describe('opplysningen i journalen', () => {
         ...journal,
         rad({ ...utenAvsender, ...data }, part, journal.length + 1),
       ]).begrensninger.map((b) => b.grunn);
+    // Den ugyldige henvisningen gir ingen gruppe, og lesemodellen for tråden kaster ikke (MM-U2).
+    const bhsBrev = godtatt([...journal], dokumentasjon({ avsender: 'BH' }), 'TE');
+    const fraSammeSide = utledet([
+      ...journal,
+      bhsBrev,
+      rad(
+        { ...gyldig.data, avsender: 'BH', samme_korrespondanse: bhsBrev.event_id },
+        'TE',
+        journal.length + 2
+      ),
+    ]);
+    expect(fraSammeSide.forstaatt).toBe(false);
+    expect(fraSammeSide.sammeKorrespondanse).toEqual([]);
+    expect(sammeKorrespondanseITraaden(fraSammeSide)).toEqual([]);
     expect(grunner({}, 'TE')).toEqual([
       'samme korrespondanse viser til en registrering fra samme side (OV-U130)',
     ]);

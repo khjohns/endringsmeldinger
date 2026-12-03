@@ -481,10 +481,14 @@ function registreringer(journal: Domenehendelse[]): {
   const brev: RegistrertBrev[] = [];
   const feil: Utledning['begrensninger'] = [];
   const lagtTil = new Map<string, Dokument>();
+  const ugyldige = new Set<string>();
   for (const d of dokumenterI(journal)) {
     if (d.sammeKorrespondanse !== null) {
       const grunn = sammeKorrespondanseFeil(d, lagtTil.get(d.sammeKorrespondanse), brev);
-      if (grunn) feil.push({ hendelse: d.id, grunn });
+      if (grunn) {
+        feil.push({ hendelse: d.id, grunn });
+        ugyldige.add(d.id);
+      }
     }
     if (erRegistrert(d.opplysninger) && !d.ikkeISaken) lagtTil.set(d.id, d);
     if (d.retter !== null) {
@@ -514,7 +518,7 @@ function registreringer(journal: Domenehendelse[]): {
         ikkeFyltUt: d.ikkeFyltUt,
       });
   }
-  return { brev, samme: sammeKorrespondanse(lagtTil, brev), feil };
+  return { brev, samme: sammeKorrespondanse(lagtTil, brev, ugyldige), feil };
 }
 
 /**
@@ -539,11 +543,12 @@ function sammeKorrespondanseFeil(
  * OV-U130–OV-U133: gruppene av gjeldende registreringer som er samme korrespondanse. Er
  * registreringen det vises til, rettet, gjelder henvisningen den siste i kjeden (OV-U17), og
  * henvisningen faller bort når den er rettet bort (OV-U18). En registrering som er rettet, står bare
- * i historikken, med henvisningen sin (OV-U133).
+ * i historikken, med henvisningen sin (OV-U133). En ugyldig henvisning gir ingen gruppe (MM-U2).
  */
 function sammeKorrespondanse(
   lagtTil: ReadonlyMap<string, Dokument>,
-  brev: readonly RegistrertBrev[]
+  brev: readonly RegistrertBrev[],
+  ugyldige: ReadonlySet<string>
 ): string[][] {
   const rettetAv = new Map(brev.flatMap((b) => (b.rettetAv ? [[b.dokument, b.rettetAv]] : [])));
   const siste = (id: string): string => {
@@ -553,7 +558,7 @@ function sammeKorrespondanse(
   const rekkefoelge = [...lagtTil.keys()];
   const gruppe = new Map<string, Set<string>>();
   for (const d of lagtTil.values()) {
-    if (d.sammeKorrespondanse === null || rettetAv.has(d.id)) continue;
+    if (d.sammeKorrespondanse === null || rettetAv.has(d.id) || ugyldige.has(d.id)) continue;
     const motpartens = lagtTil.get(siste(d.sammeKorrespondanse));
     if (!motpartens || motpartens.avsender !== d.avsender) continue;
     const samlet = new Set([
