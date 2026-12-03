@@ -252,7 +252,9 @@
     "GFK-U28",
     "EO-U41",
     "OV-U79",
-    "VS-U96"
+    "VS-U96",
+    "LV-U76",
+    "LV-U77"
   ],
   "venter_paa": [
     "#1427"
@@ -339,6 +341,11 @@
       "dato": "2026-11-19",
       "forhold": "KA-U84",
       "hva": "D-10 viser til vilkåret for hindringen når byggherren påberoper at varselet kom for sent."
+    },
+    {
+      "dato": "2026-12-03",
+      "forhold": "#2246",
+      "hva": "Steg 9 og D-4: forespørselen etter punkt 33.6.2 fastholder byggherrens innsigelser (LV-U76, LV-U77). Skjemaet i Varden venter på #2015."
     }
   ]
 }

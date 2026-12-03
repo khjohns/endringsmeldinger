@@ -849,4 +849,24 @@ export const BREVTEKSTEN: Lesbar[] = [
   ],
   ['LINJENS_ORDLYD', 'brevtekst', 'sent etikettert linje', ['frosset/linje.ts']],
   ['spor/vederlag/ordlyd.ts', 'brevtekst', 'PRODUKTIVITET', ['frosset/ordlyd.ts']],
+  // #1905 punkt 7: innsigelsen fra et tidligere svar og det andre varselet slås opp i sporet.
+  ['Sporsbrevtekst', 'brevtekst', 'innsigelsenFoer annetVarsel', ['frosset/brevtekst.ts']],
+  [
+    'frosset/brevdeler.ts',
+    'brevtekst',
+    'erSvarPaaVarselet',
+    ['frosset/brevtekst.ts', 'spor/vederlag/tekst.ts:innsigelsenFoer'],
+  ],
+  [
+    'Dokument',
+    'relasjon',
+    'id',
+    ['spor/vederlag/tekst.ts:innsigelsenFoer', 'spor/frist/tekst.ts:paaberopelsenFoerIFristen'],
+  ],
+  [
+    'frosset/brevdeler.ts:Element',
+    'brevtekst',
+    'art utsagn',
+    ['spor/vederlag/tekst.ts:annetVarsel'],
+  ],
 ];
