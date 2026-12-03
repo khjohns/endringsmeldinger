@@ -1193,7 +1193,8 @@ function utsagnstekst(u: Utsagn, t: Tekst, regler: Regelsett): string {
       // KA-U22, ordrett med saken satt inn.
       if (krav.spor === 'forhold') return ORD.trekk.forholdet(sak);
       const sporet = brevtekstI(krav.spor);
-      return ORD.trekk.kravet(sporet.kravetOm, sak, j.brevet(krav.dokument), sporet.trukket(krav));
+      const verdi = sporet.trukket(krav);
+      return ORD.trekk.kravet(sporet.kravetOm, sak, j.brevet(krav.dokument), verdi);
     }
     case 'foresporsel':
       // LV-U18 setning 1, ordrett med saken satt inn, og forbeholdet etter LV-U76 og LV-U77.
