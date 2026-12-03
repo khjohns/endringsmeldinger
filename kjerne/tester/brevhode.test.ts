@@ -57,6 +57,20 @@ it('et sendt brev beholder mottakeren og kopilisten når prosjektinnstillingene 
   expect(brev.brevhode?.kopi).toEqual(OPPLYSNINGER.kopi);
 });
 
+it('et sendt brev i format 2 uten brevhodet gjør saken ikke forstått (LV-U88, MM-U2)', () => {
+  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE);
+  expect(rad.format).toBe(2);
+  expect(lestBrev(rad).brevhode).toEqual(OPPLYSNINGER);
+  const utenHode = structuredClone(rad);
+  delete utenHode.data.brevhode;
+  expect(lesJournal([utenHode], KJERNE.leserformat)).toMatchObject([
+    {
+      art: 'ukjent',
+      grunn: 'et brev med tekst fra løsningen i format 2 mangler brevhodet (LV-U88)',
+    },
+  ]);
+});
+
 it('avviser et brev når forhåndsvisningen mangler brevhodet (MM-U58)', () => {
   const s = sak(undefined, undefined, undefined, OPPLYSNINGER);
   const rad = s.visRad('TE', PAABEROPELSE);

@@ -396,6 +396,15 @@ export function brevtekstI(rad: Journalrad): Avsnitt[] | null {
   return avsnitt.every((a) => avvikIOppbygningen(a, rad.format) === null) ? avsnitt : null;
 }
 
+/**
+ * LV-U88, LV-U90: et brev med tekst fra løsningen i format 2 eller senere har brevhodet frosset
+ * med teksten. Mangler det, er saken ikke forstått (MM-U2).
+ */
+export const manglerBrevhode = (rad: Journalrad): boolean =>
+  (rad.format ?? 0) >= FORMAT_MED_BREVHODE &&
+  rad.data.brevtekst !== undefined &&
+  rad.data.brevhode === undefined;
+
 /** De frosne opplysningene til brevhodet, når raden har dem. */
 export function brevhodeI(rad: Journalrad): Brevhode | null {
   const hode = rad.data.brevhode;
@@ -695,6 +704,8 @@ function lesDokument(h: Journalrad): Dokument {
     // MM-U17, MM-U50: et registrert brev står som det ble sendt og har ingen tekst fra appen.
     if (erRegistrert(dokument.opplysninger))
       throw new Uforstaatt('et registrert brev har brevtekst fra appen');
+    if (manglerBrevhode(h))
+      throw new Uforstaatt('et brev med tekst fra løsningen i format 2 mangler brevhodet (LV-U88)');
     // HF-U1: hvert avsnitt uttrykker ett element i samme brev, eller vedleggene i det (A4).
     const elementer = new Set<string>([
       ...(dokument.dokumentasjon.length ? [id] : []),

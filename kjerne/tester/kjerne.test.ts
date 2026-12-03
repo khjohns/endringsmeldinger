@@ -384,6 +384,15 @@ describe('lesereglene for referansene (4.2)', () => {
     (radMed(r, k, navn).data[felt] as Data[])[0];
   const id = (k: Kjoering, navn: string) => k.navn.id(navn);
   /** Byggherrens innlegg som viser til brevet med varselet, skrevet for hånd (MM-U47 punkt 2). */
+  // LV-U88: et brev med tekst fra løsningen i format 2 har brevhodet (#2558).
+  const brevhode = {
+    prosjektnavn: null,
+    kontraktsnavn: null,
+    websak_saksnummer: null,
+    avsender: { navn: null, organisasjon: null },
+    mottaker: { navn: null, stilling: null, organisasjon: null },
+    kopi: [],
+  };
   const medInnlegg = (r: Journalrad[], k: Kjoering): Journalrad => {
     const siste = r.at(-1)!;
     const rad: Journalrad = {
@@ -411,7 +420,11 @@ describe('lesereglene for referansene (4.2)', () => {
         event_id: randomUUID(),
         versjon: siste.versjon + 1,
         aktor_rolle: 'TE',
-        data: { utsagn: [u], brevtekst: [{ gjelder: u.id, laast: 'Totalentreprenøren varsler.' }] },
+        data: {
+          utsagn: [u],
+          brevtekst: [{ gjelder: u.id, laast: 'Totalentreprenøren varsler.' }],
+          brevhode,
+        },
       };
       r.push(rad);
       return rad;
@@ -437,6 +450,7 @@ describe('lesereglene for referansene (4.2)', () => {
       rad.data.brevtekst = [
         { gjelder: u.id, laast: 'Byggherren viser til brevet:', utdypning: 'Teksten.' },
       ];
+      rad.data.brevhode = brevhode;
       return rad;
     };
     const kontroll = structuredClone(rader);
