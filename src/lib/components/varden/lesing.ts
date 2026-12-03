@@ -20,11 +20,15 @@ import {
   innsigelsenIForholdet,
   oppgittDato,
 } from '#kjerne/spor/forhold/format.ts';
-import { FORHOLDSGRUPPER } from '#kjerne/spor/forhold/ordlyd.ts';
-import { forholdet, forholdsordene, type Forholdsordene } from '#kjerne/spor/forhold/tekst.ts';
+import {
+  FORHOLDSGRUPPER,
+  forholdet,
+  forholdsordene,
+  type Forholdsordene,
+} from '#kjerne/spor/forhold/tekst.ts';
 import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
 import { plassene } from '#kjerne/frosset/byggeklosser.ts';
-import { datoForDokumentet, manglerBrevhode } from '#kjerne/format/leser.ts';
+import { datoForDokumentet, dokumenterI, manglerBrevhode } from '#kjerne/format/leser.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
 import { fasteBeloepIKravet, kravposterI, utenFastBeloep } from '#kjerne/spor/vederlag/format.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
@@ -626,7 +630,7 @@ export interface Rettetdato {
  */
 export interface Datorettingene {
   gjelder: string;
-  det: { art: 'varsel'; hjemmel: Varselhjemmel } | { art: 'krav' };
+  det: { art: 'varsel'; hjemmel: Varselhjemmel; arbeid?: string } | { art: 'krav'; spor: Spor };
   /** Brevet med varselet eller kravet. */
   brev: Brevref;
   datoene: Rettetdato[];
@@ -653,7 +657,17 @@ function lesDatorettingene(u: Utledning, gjelder: string): Datorettingene | null
   const alle = new Map(brevene(u).map((b) => [b.id, b]));
   return {
     gjelder,
-    det: d.art === 'varsel' ? { art: 'varsel', hjemmel: d.hjemmel } : { art: 'krav' },
+    det:
+      d.art === 'varsel'
+        ? {
+            art: 'varsel',
+            hjemmel: d.hjemmel,
+            arbeid:
+              brev.varselhjemler.filter((h) => h === d.hjemmel).length > 1
+                ? u.spor.vederlag.kravpostvarsler.find((v) => v.id === gjelder)?.arbeid
+                : undefined,
+          }
+        : { art: 'krav', spor: d.element.spor },
     brev: ref(brev),
     datoene: [
       { dato: oppgitt, brev: ref(brev), retting: false },
@@ -681,14 +695,25 @@ export const rettetDato = (u: Utledning, gjelder: string): Rettetdato | null => 
  */
 export interface Datolinjene {
   lagtTil: Datorettingene[];
+  flereVarslerEllerKrav: boolean;
   vedSvaret: { det: Datorettingene['det']; dato: string; brev: Brevref }[];
   retting: { rettingene: Datorettingene; plass: number } | null;
 }
 
 export function datolinjene(u: Utledning, rettbare: readonly string[]): Map<string, Datolinjene> {
   const ut = new Map<string, Datolinjene>();
+  const flereVarslerEllerKrav = new Set(
+    [...dokumenterI(u.journal)]
+      .filter((d) => d.krav.length + d.utsagn.filter((x) => x.art === 'varsel').length > 1)
+      .map((d) => d.id)
+  );
   const linjene = (id: string): Datolinjene => {
-    const l = ut.get(id) ?? { lagtTil: [], retting: null, vedSvaret: [] };
+    const l = ut.get(id) ?? {
+      lagtTil: [],
+      flereVarslerEllerKrav: flereVarslerEllerKrav.has(id),
+      retting: null,
+      vedSvaret: [],
+    };
     ut.set(id, l);
     return l;
   };

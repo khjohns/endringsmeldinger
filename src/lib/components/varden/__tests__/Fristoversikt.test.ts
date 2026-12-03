@@ -276,7 +276,7 @@ describe('Siden for fristforlengelsen', () => {
     expect(rad.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'Lagt til 1. okt. 2026'
     );
-    expect(rad.textContent).toContain('Sendt 30. september 2026 ifølge byggherren.');
+    expect(rad.textContent).toContain('sendt 30. september 2026.');
   });
 
   it('kortet har korte vilkår og standpunktlister under «For alle fristene» (BF-45 U-3, KA-U84) og beholder radene under «Per frist» (BF-45 U-4)', async () => {

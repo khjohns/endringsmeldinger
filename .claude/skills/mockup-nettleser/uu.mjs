@@ -106,7 +106,7 @@ const iVarden = (punkt, vei, forloep = 'BF-01') => async (page) => {
   await page.goto(`${arg.url}/demo/${forloep}?punkt=${punkt}`, {
     waitUntil: 'networkidle',
   });
-  await page.getByRole('heading', { level: 1 }).waitFor();
+  await page.getByRole('main').first().waitFor();
   const demo = page
     .getByRole('complementary', { name: 'Demo av brukerforløpet' })
     .locator('details')
@@ -197,8 +197,8 @@ const STIENE = (arg.sti ?? []).map((sti) => ({
   navn: sti,
   vei: async (page) => {
     await page.goto(`${arg.url}${sti}`, { waitUntil: 'networkidle' });
-    // En side som ikke lastet saken, har ingen overskrift, men en statuslinje.
-    await page.locator('h1, [role="status"]').first().waitFor();
+    // Hovedområdet finnes i Varden, også ved lastefeil, og i showcasen. Overskriften kan være skjult.
+    await page.getByRole('main').first().waitFor();
     // Showcasen har en fast overskrift, og sakene i den lastes etterpå.
     await page.waitForFunction(() => !document.body.innerText.includes('Laster saken'));
   },

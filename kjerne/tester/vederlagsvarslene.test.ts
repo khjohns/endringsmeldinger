@@ -118,4 +118,28 @@ describe('varslene om vederlagsjustering i saken (G-1 i BF-52)', () => {
   it('et spor uten varsel eller krav har ingen varsler (U-6 i BF-52)', () => {
     expect(varsleneIVederlaget(paaberopt().u())).toEqual([]);
   });
+
+  it.each([
+    ['2026-10-03', true],
+    ['2026-10-04', false],
+  ])(
+    'et varsel etter punkt 34.3.3 lagt til med dato %s etter kravet fra 3. oktober er varselet etter punkt 34.1.2: %s (VS-U98, #2628)',
+    (dato, foerst) => {
+      const s = paaberopt();
+      const brev2 = s.send('TE', vederlagskrav(tilbud(125000)));
+      const brev3 = s.send('TE', {
+        type: 'varsel',
+        ...SOM_BREV,
+        varsler: [{ hjemmel: '34.3.3' }],
+        sendt: dato,
+        dokumentasjon: [randomUUID()],
+      });
+      const varselet = { hjemmel: '34.3.3', gitt: 'lagt_til', dokument: brev3.event_id };
+      expect(kort(s)).toEqual(
+        foerst
+          ? [varselet, { ...varselet, hjemmel: '34.1.2' }]
+          : [{ hjemmel: '34.1.2', gitt: 'kravet', dokument: brev2.event_id }, varselet]
+      );
+    }
+  );
 });

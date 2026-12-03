@@ -32,10 +32,11 @@ import {
 } from './format.ts';
 import { blirEndringsordre } from './frysing.ts';
 import type { Beslutningsgrunnlag, Dokument, Krav } from '../../typer.ts';
+import type { KATEGORIER, Hovedkategori, Underkategori } from '../../format/koder.ts';
 
 import {
-  FORHOLDSGRUPPER,
-  type Forholdet,
+  FORHOLDSGRUPPENES_NAVN,
+  FORHOLDENES_NAVN,
   PAABEROPELSENS_ORDLYD as kravordlyd,
   FORHOLDSSVARETS_ORDLYD as svarordlyd,
   FORHOLDSSTANDPUNKTETS_ORDLYD,
@@ -43,6 +44,65 @@ import {
   endringsordrensOrdlyd,
   risikoensOrdlyd,
 } from './ordlyd.ts';
+
+export interface Forholdet {
+  kode: Underkategori;
+  navn: string;
+  hjemmel: string;
+}
+
+interface Hjemlene<H extends Hovedkategori> {
+  gruppe: H;
+  forhold: { kode: (typeof KATEGORIER)[H][number]; hjemmel: string }[];
+}
+
+/**
+ * Forholdene med kjernens kode og hjemmelen i NS 8407 (LV-U41), i gruppene og rekkefølgen fra
+ * skissen versjon 3 (BF-05). Gruppen er hovedkategorien. Force majeure har ingen kode i kjernen
+ * ennå (#367).
+ */
+const HJEMLENE: [Hjemlene<'endring'>, Hjemlene<'svikt'>, Hjemlene<'andre_forhold'>] = [
+  {
+    gruppe: 'endring',
+    forhold: [
+      { kode: 'irregulaer_endring', hjemmel: '32.1' },
+      { kode: 'valg_av_loesning', hjemmel: '14.6' },
+      { kode: 'samordning', hjemmel: '21.4' },
+      { kode: 'svar_paa_varsel', hjemmel: '24.2.2' },
+      { kode: 'endringsordre', hjemmel: '31.3' },
+      { kode: 'lovendring_gjenstand', hjemmel: '14.4' },
+      { kode: 'lovendring_prosess', hjemmel: '15.2' },
+      { kode: 'gebyrer_og_avgifter', hjemmel: '26.3' },
+    ],
+  },
+  {
+    gruppe: 'svikt',
+    forhold: [
+      { kode: 'medvirkning', hjemmel: '22' },
+      { kode: 'grunnforhold', hjemmel: '23.1' },
+      { kode: 'prosjektering', hjemmel: '24.1' },
+      { kode: 'kulturminner', hjemmel: '23.3' },
+    ],
+  },
+  {
+    gruppe: 'andre_forhold',
+    forhold: [
+      { kode: 'skade_fra_byggherren', hjemmel: '19.1' },
+      { kode: 'nektet_kontraktsmedhjelper', hjemmel: '10.2' },
+      { kode: 'brukstakelse', hjemmel: '38.1 annet ledd' },
+      { kode: 'stans_ved_betalingsmislighold', hjemmel: '29.2' },
+      { kode: 'annet_forhold', hjemmel: '33.1 c' },
+    ],
+  },
+];
+
+export type Forholdsgruppe = (typeof HJEMLENE)[number]['gruppe'];
+
+/** Forholdene i gruppene, med navnene fra ordlyden. Varden leser lista herfra (svaret på Q3 i #1488). */
+export const FORHOLDSGRUPPER: { navn: string; forhold: Forholdet[] }[] = HJEMLENE.map((g) => ({
+  navn: FORHOLDSGRUPPENES_NAVN[g.gruppe],
+  forhold: g.forhold.map(({ kode, hjemmel }) => ({ kode, navn: FORHOLDENES_NAVN[kode], hjemmel })),
+}));
 
 const FORHOLDENE = new Map<string, Forholdet>(
   FORHOLDSGRUPPER.flatMap((g) => g.forhold.map((f) => [f.kode, f]))
@@ -91,8 +151,8 @@ function forholdstekst(k: Krav, { saken, j }: Tekst, regler: Regelsett): string[
   };
   if (hoved === 'endring' && f?.kode === 'endringsordre')
     return nyVersjon
-      ? [kravordlyd.oppdatertEndringsordre(navnet, innhold.endringsordre)]
-      : kravordlyd.mottattEndringsordre(navnet, innhold.endringsordre);
+      ? [kravordlyd.oppdatertEndringsordre(navnet, innhold.endringsordre, f.hjemmel)]
+      : kravordlyd.mottattEndringsordre(navnet, innhold.endringsordre, f.hjemmel);
   if (hoved === 'endring' && f)
     return nyVersjon
       ? [kravordlyd.oppdatertEndring(navnet, f.navn, f.hjemmel), ...dato('paalegg_mottatt')]
