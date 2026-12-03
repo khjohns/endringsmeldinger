@@ -476,6 +476,7 @@ describe('Byggherrens forespørsel etter punkt 33.6.2 (U-6, U-9, D-10)', () => {
       (_, e) =>
         e?.tagName === 'BUTTON' && e.getAttribute('data-handling') === 'sende_foresporsel:frist'
     );
+    expect(be).toHaveAccessibleName('Be om antall dager');
     expect(be.closest('li')?.querySelector('h4')?.textContent).toMatch(/[Vv]arsel/);
     expect(document.querySelectorAll('li[data-handling]')).toHaveLength(0);
   });

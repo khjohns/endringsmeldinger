@@ -367,6 +367,12 @@
   function gjelderBrevet(n: string): string | null {
     if (n === FORSERING) return vedSvaret();
     const h = handlingen(n);
+    // Byggherrens nye svar på et varsel står ved byggherrens forrige svar på det, som «Send nytt
+    // svar» i sporet (U-16 i BF-44, VS-U96 punkt 33).
+    if (h?.type === 'revidere' && h.gjelder) {
+      const forrige = u.spor[spor].svarPaaVarsler.findLast((x) => x.gjelder === h.gjelder);
+      if (forrige) return utsagnsbrevet(forrige.id);
+    }
     if (h?.gjelder) return utsagnsbrevet(h.gjelder);
     switch (h?.type) {
       case 'krav':
@@ -817,5 +823,19 @@
   .dempet {
     color: var(--ink-3);
     font-size: 14px;
+  }
+  /* Treffflatene til lenkene ved brevet deles med lenkene ved datoen over (#2591). */
+  .lenker :global(.knapp.kompakt::after) {
+    inset: -2px -4px;
+  }
+  /* I kortet er kanten skillet, så lista har ingen egen linje over eller under (#2591). */
+  .kort > :global(.andre:first-child) {
+    margin-top: 0;
+  }
+  .kort > :global(.andre:first-child ul) {
+    border-top: none;
+  }
+  .kort :global(.andre li:last-child) {
+    border-bottom: none;
   }
 </style>

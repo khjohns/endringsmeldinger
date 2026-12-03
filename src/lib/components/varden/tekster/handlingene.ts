@@ -16,6 +16,8 @@ export const BREVTYPER: { type: string; tekst: string }[] = haerdet([
   { type: 'sende_varsel', tekst: 'Send varsel' },
   { type: 'varsle', tekst: 'Registrer et varsel som er sendt på annen måte' },
   { type: 'svare_paa_foresporsel', tekst: 'Svar på forespørselen om dagene' },
+  // Står ved totalentreprenørens varsel etter punkt 33.4 (U-1 i BF-47).
+  { type: 'sende_foresporsel', tekst: 'Be om antall dager' },
   // Forsering etter punkt 33.8 er ikke en handling i kjernen (U-6 i BF-45, OV-U2, svar 3 A).
   { type: 'forsering', tekst: 'Anse avslaget som pålegg om forsering' },
   { type: 'trekke', tekst: 'Trekk kravet' },
