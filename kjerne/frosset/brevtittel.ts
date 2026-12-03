@@ -139,11 +139,10 @@ const varseletsHjemmel = (s: Pick<Svar, 'standpunkter'>): Vederlagsvarselhjemmel
 };
 
 /** Utsagnene som gir brevet en tittel, når brevet ikke har krav eller svar. */
-const UTSAGN_MED_TITTEL = new Set<string>([
-  'aksept',
-  'trekk',
-  'kunnskapsdato',
-] satisfies (keyof typeof UTSAGNSTITTEL)[]);
+const UTSAGN_MED_TITTEL = ['aksept', 'trekk', 'kunnskapsdato'] as const;
+
+const harUtsagnstittel = (art: string): art is (typeof UTSAGN_MED_TITTEL)[number] =>
+  (UTSAGN_MED_TITTEL as readonly string[]).includes(art);
 
 /** LV-U93: tittelen på brevet med korrigeringen etter punkt 10 i MM-U59. */
 export const korrigeringstittel = (felt: OppgittDatofelt): string =>
@@ -222,8 +221,7 @@ function tittelen(
   if (forhold) return paaberopelsenAv(forhold.navn);
   if (d.krav.length) return KRAVTITTEL[d.krav[0].spor];
   for (const x of d.utsagn) {
-    if (x.art === 'aksept' || x.art === 'trekk' || x.art === 'kunnskapsdato')
-      return UTSAGNSTITTEL[x.art];
+    if (harUtsagnstittel(x.art)) return UTSAGNSTITTEL[x.art];
     if (x.art === 'korrigering') return korrigeringstittel(x.felt);
     if (x.art === 'retting') {
       if (!rettes)
@@ -244,7 +242,7 @@ export function avvikITittelen(
     !d.svar.length &&
     !d.utsagn.some(
       (x) =>
-        UTSAGN_MED_TITTEL.has(x.art) ||
+        harUtsagnstittel(x.art) ||
         x.art === 'korrigering' ||
         x.art === 'retting' ||
         x.art === 'innlegg'

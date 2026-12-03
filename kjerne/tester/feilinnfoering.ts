@@ -3434,7 +3434,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtittel.ts`,
     endringer: [
       [
-        "!d.utsagn.some(\n      (x) =>\n        UTSAGN_MED_TITTEL.has(x.art) ||\n        x.art === 'korrigering' ||\n        x.art === 'retting' ||\n        x.art === 'innlegg'\n    )",
+        "!d.utsagn.some(\n      (x) =>\n        harUtsagnstittel(x.art) ||\n        x.art === 'korrigering' ||\n        x.art === 'retting' ||\n        x.art === 'innlegg'\n    )",
         'false',
       ],
     ],

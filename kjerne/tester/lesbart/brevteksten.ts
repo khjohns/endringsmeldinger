@@ -373,12 +373,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'BREVTEKSTEN_I_VEDERLAGET STANDPUNKTENE_I_VEDERLAGET',
     ['frosset/brevtekst.ts'],
   ],
-  [
-    'spor/vederlag/ordlyd.ts',
-    'brevtekst',
-    'justeringstekst PRODUKTIVITET',
-    ['frosset/brevtekst.ts'],
-  ],
+  ['spor/vederlag/ordlyd.ts', 'brevtekst', 'justeringstekst', ['frosset/brevtekst.ts']],
   [
     'spor/vederlag/ordlyd.ts',
     'brevtekst',
