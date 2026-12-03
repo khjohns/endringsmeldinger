@@ -18647,6 +18647,56 @@ tekst = '''
 Ingen slik regel. Et nytt svar på varselet gjelder bare varselet. Påberopelsen etter 34.1.2 står uansett til byggherren selv gir den opp i svaret på kravet.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+klasse = "vedtak"
+designdel = "«Endre datoen» ved varselet (BF-48)"
+id = "OV-U135"
+dato = 2026-12-03
+hvem = "oppdragsgiver"
+kilde = ["#2593", "BF-52 U-4"]
+sporsmal = '''
+Spørsmål S-7 ordrett slik det ble stilt 03.12 i #2593 ([kommentaren 7376754973](https://github.com/khjohns/endringsmeldinger/issues/2593#issuecomment-7376754973)). Foran spørsmålene sto: «**Spørsmålene S-6 og S-7**, etter oppdragsgivers merknad til skissen versjon 2 i PR #2598 (03.12), ordrett: «Vi har en dato/historikk komponent. Denne er vel fjernet fra oversikten. Men den er fin å ha - kanskje plassert under brevet, eller plassert mellom brevtråden og handlingsknappene. Poenget er at sendte varsler fremgår her. Hvorfor kan man sende nytt varsel for særskilt vederlagsjustering?»»
+
+### S-7. Nytt særskilt varsel når kravet alt har gitt det (juridisk)
+
+Bakgrunn: [OV-U90](https://github.com/khjohns/endringsmeldinger/blob/main/docs/plans/vedtak.md#ov-u90) sier at totalentreprenøren kan sende et særskilt varsel etter punkt 34.1.3 annet ledd også etter vederlagskravet, så lenge det ikke er sendt eller oppgitt et særskilt varsel om det samme kravet før, og: «Et varsel løsningen utleder av vederlagskravet, hindrer det ikke.» Når totalentreprenøren velger «I dette brevet» i kravet, regnes kravet også som varselet ([VS-U48](https://github.com/khjohns/endringsmeldinger/blob/main/docs/plans/vedtak.md#vs-u48)), og det er et slikt utledet varsel. Derfor tilbyr løsningen et nytt særskilt varsel. Vedtaket sier ikke hvorfor. Et varsel sendt etter kravet kan ikke gjøre varslingen tidligere. Det kan bare ha betydning om partene er uenige om at kravet var et varsel, og til det kan totalentreprenøren sende et innlegg (samme begrunnelse som tok ut alternativ B i spørsmål 1 i [vurderingen 04.11](https://github.com/khjohns/endringsmeldinger/blob/main/docs/vedtaksregister/vurdering-samlevedtak-saerskilt-varsel-2026-11-04.md)).
+
+- **A.** Som i dag: totalentreprenøren kan sende et særskilt varsel også når kravet er regnet som varselet. Raden har «Send et nytt varsel».
+- **B.** Har totalentreprenøren gitt det særskilte varselet i kravet, kan det ikke sendes et nytt særskilt varsel om det samme kravet fra løsningen. Uenighet om varselet tas i et innlegg eller i svaret.
+
+**Anbefaling: B.** Varselet er gitt i brevet, og et nytt varsel om det samme etter kravet endrer ikke fristen, men leses lett som at det første ikke gjaldt. Valget styrer en ny versjon av OV-U90, regelen i kjernen (`forutsetninger.ts`, egen PR) og U-4 i BF-52.'''
+valgt = "B"
+svar = '''
+Oppdragsgiver 03.12, ordrett ([#2593](https://github.com/khjohns/endringsmeldinger/issues/2593#issuecomment-7376958182)): «1A. Tenker du bare varsler i saken, eller også første revisjon av krav sendt, svar, andre revisjon osv. Hvordan klare å skille for at det ikke skal gå dobbeltopp? Hvordan få brukeren til å forstå hele "historikken" for saken eller et spor? 2: I utgangspunktet tenker jeg B. Men er det ikke mest naturlig å se på dette som "retting"?»
+
+Forslaget fra økta, punkt 2, ordrett: «**S-7 B, som retting.** Har kravet gitt det særskilte varselet, tilbyr løsningen ikke et nytt særskilt varsel om det samme kravet. Datoen rettes med «Endre datoen» ved varselet (BF-48), og annet rettes eller utfylles i et innlegg som viser til brevet. Ingen ny handling. En retting av annet enn datoen er en ny handling og krever et vedtak etter OV-U97.» Punkt 1 gjelder S-6.
+
+Oppdragsgiver, ordrett: «Ja, før 1 og 2 slik». Valgt: B, som retting, som i punkt 2.'''
+forhold = [
+  { art = "endrer", vedtak = "ov-u90" },
+  { art = "endrer", vedtak = "ov-u89" },
+  { art = "bygger på", vedtak = "vs-u48" },
+  { art = "bygger på", vedtak = "ov-u97" },
+]
+folge = '''
+Endrer OV-U90 og punkt 4 i [samlevedtaket for særskilt varsel](#samlevedtak-saerskilt-varsel) når kravet har gitt det særskilte varselet. Legger VS-U48 til grunn for at kravet regnes som varselet, og OV-U97 for at en retting av annet enn datoen er en ny handling. Vedtaksteksten er alternativ B slik punkt 2 i forslaget presiserte det, og som oppdragsgiver godtok. S-6 er design og føres ikke som post. Bygges i #2599.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Som i dag: totalentreprenøren kan sende et særskilt varsel også når kravet er regnet som varselet. Raden har «Send et nytt varsel».'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Har kravet gitt det særskilte varselet, tilbyr løsningen ikke et nytt særskilt varsel om det samme kravet. Datoen rettes med «Endre datoen» ved varselet (BF-48), og annet rettes eller utfylles i et innlegg som viser til brevet. Ingen ny handling. En retting av annet enn datoen er en ny handling og krever et vedtak etter OV-U97.'''
+anbefalt = true
+
+[[gruppe.vedtak.sitat]]
+kilde = "hovedplanen"
+tekst = "Et varsel løsningen utleder av vederlagskravet, hindrer det ikke."
+
 [[gruppe]]
 tittel = "Endringsordre og forsering"
 etter = '''
