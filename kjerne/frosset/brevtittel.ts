@@ -12,14 +12,23 @@ import {
   type Sakskode,
   type Spor,
   type Svar,
-  type SvarbarVarselhjemmel,
   type Tittelopplysninger,
   type Vederlagsvarselhjemmel,
 } from '../typer.ts';
-import { liste } from './brevdeler.ts';
+import {
+  KRAVTITTEL,
+  liste,
+  medHardeMellomrom,
+  RETTINGSTITTEL,
+  SVARET_GJELDER,
+  TITLENES_ORDLYD,
+  UTSAGNSTITTEL,
+  VARSLENE_I_VEDERLAGSKRAVET,
+  VEDERLAGSVARSLENES_NAVN,
+} from './ordlyd.ts';
 import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
 import { svaretGjelderFristvarselet } from '../spor/frist/format.ts';
-import { medHardeMellomrom, sakensKode } from './tekst.ts';
+import { sakensKode } from './tekst.ts';
 import { paaberopelsenAv } from '../spor/forhold/ordlyd.ts';
 import { paaberoptForhold } from '../spor/forhold/tekst.ts';
 import { DATOEN_GJELDER } from '../spor/forhold/format.ts';
@@ -74,7 +83,7 @@ const MERKINGEN = new RegExp(`^[A-Z0-9]+-(${SAKSKODENE})-(00[1-9]|0[1-9]\\d|[1-9
 
 /** Tittelen med sakens kode, slik skrivingen fryser den: «Krav om endring i sak KOE-17» (LV-U27). */
 export const medSakskode = (tittel: string, s: Sakskode): string =>
-  `${tittel} i sak ${sakensKode(s)}`;
+  TITLENES_ORDLYD.medSakskode(tittel, sakensKode(s));
 
 /** LV-U27, LV-U48: merkingen og tittelopplysningene gjelder samme sak. */
 export function ulikSakIMerkingenOgTittelen(merking: string, sak: Sakskode): boolean {
@@ -82,35 +91,10 @@ export function ulikSakIMerkingenOgTittelen(merking: string, sak: Sakskode): boo
   return treff !== null && `${treff[1]}-${Number(treff[2])}` !== sakensKode(sak);
 }
 
-export const KRAVTITTEL: Record<Spor, string> = {
-  forhold: 'Krav om endring',
-  vederlag: 'Krav om vederlagsjustering',
-  frist: 'Krav om fristforlengelse',
-};
+export { KRAVTITTEL, RETTINGSTITTEL, UTSAGNSTITTEL, VEDERLAGSVARSLENES_NAVN } from './ordlyd.ts';
 
-/**
- * Det svaret gjelder: i tittelen, «krav om …», og i overskriften på svaret og i forbeholdet når
- * brevet svarer på flere krav, «kravet om …» (LV-U80, LV-U81). Svaret på et varsel som står alene,
- * nevner varselet (VS-U87 punkt 30–32, VS-U79).
- */
-const SVARET_GJELDER: Record<Spor | SvarbarVarselhjemmel, { tittel: string; del: string }> = {
-  forhold: { tittel: 'forholdet', del: 'forholdet' },
-  vederlag: { tittel: 'krav om vederlagsjustering', del: 'kravet om vederlagsjustering' },
-  frist: { tittel: 'krav om fristforlengelse', del: 'kravet om fristforlengelse' },
-  '34.1.2': { tittel: 'varsel om vederlagsjustering', del: 'varselet om vederlagsjustering' },
-  '34.1.3': {
-    tittel: 'varsel om særskilt vederlagsjustering',
-    del: 'varselet om særskilt vederlagsjustering',
-  },
-  '34.3.3': {
-    tittel: 'varsel om justering av enhetsprisene',
-    del: 'varselet om justering av enhetsprisene',
-  },
-  '34.4': { tittel: 'varsel om regningsarbeid', del: 'varselet om regningsarbeid' },
-  '33.4': { tittel: 'varsel om fristforlengelse', del: 'varselet om fristforlengelse' },
-};
-
-const svartittel = (hva: keyof typeof SVARET_GJELDER) => `Svar på ${SVARET_GJELDER[hva].tittel}`;
+const svartittel = (hva: keyof typeof SVARET_GJELDER) =>
+  TITLENES_ORDLYD.svar(SVARET_GJELDER[hva].tittel);
 
 export const SVARTITTEL: Record<Spor, string> = {
   forhold: svartittel('forhold'),
@@ -139,15 +123,6 @@ export const svaretGjelder = (s: Pick<Svar, 'spor' | 'standpunkter' | 'bareVarse
       ? VARSLENE_I_VEDERLAGSKRAVET
       : SVARET_GJELDER[svaretGjelderEtVarsel(s) ? varseletsHjemmel(s) : s.spor];
 
-/**
- * VS-U96 punkt 38: svaret bare på varslene etter § 34.3.3 og § 34.4 for flere kravposter i
- * vederlagskravet. Ordlyden er design.
- */
-const VARSLENE_I_VEDERLAGSKRAVET = {
-  tittel: 'varslene i krav om vederlagsjustering',
-  del: 'varslene i kravet om vederlagsjustering',
-};
-
 /** Svarene i rekkefølgen de står i brevet og i tittelen: forholdet først (LV-U34, LV-U80). */
 export const iBrevetsRekkefoelge = <S extends Pick<Svar, 'spor'>>(svar: readonly S[]): S[] =>
   [...svar].sort((a, b) => SPOR.indexOf(a.spor) - SPOR.indexOf(b.spor));
@@ -163,22 +138,16 @@ const varseletsHjemmel = (s: Pick<Svar, 'standpunkter'>): Vederlagsvarselhjemmel
   return p?.art === 'rettidighet' && erVederlagsvarselhjemmel(p.hjemmel) ? p.hjemmel : '34.3.3';
 };
 
-export const UTSAGNSTITTEL = {
-  aksept: 'Aksept av svaret',
-  trekk: 'Trekk av kravet',
-  // U-5 og G-6 i BF-48 (VS-U86 punkt 14). Ordlyden er et designvalg.
-  kunnskapsdato: 'Når utgiftene etter punkt 34.1.3 ble kjent',
-} as const;
+/** Utsagnene som gir brevet en tittel, når brevet ikke har krav eller svar. */
+const UTSAGN_MED_TITTEL = new Set<string>([
+  'aksept',
+  'trekk',
+  'kunnskapsdato',
+] satisfies (keyof typeof UTSAGNSTITTEL)[]);
 
 /** LV-U93: tittelen på brevet med korrigeringen etter punkt 10 i MM-U59. */
 export const korrigeringstittel = (felt: OppgittDatofelt): string =>
-  `Korrigering av datoen ${DATOEN_GJELDER[felt]}`;
-
-/** U-3 i BF-50: tittelen på brevet med rettingen av datoen for et varsel eller et krav. Ordlyden er design. */
-export const RETTINGSTITTEL = {
-  varsel: 'Sendedatoen for varselet',
-  krav: 'Sendedatoen for kravet',
-} as const;
+  TITLENES_ORDLYD.korrigering(DATOEN_GJELDER[felt]);
 
 /** Om rettingen `gjelder` retter datoen for et varsel eller et krav. */
 export type RettingenGjelder = (gjelder: string) => keyof typeof RETTINGSTITTEL;
@@ -213,9 +182,13 @@ export function lagBrevetsTitler(
   if (!tittel) return { traadtittel: tittelUtenBrevtittel(d) };
   const traadtittel =
     d.svar.length > 1
-      ? `Svar på ${iBrevetsRekkefoelge(d.svar)
-          .map((s) => (s.spor === 'forhold' ? 'påberopelsen' : svaretGjelder(s).tittel))
-          .join(' og ')}`
+      ? TITLENES_ORDLYD.svar(
+          TITLENES_ORDLYD.svarene(
+            iBrevetsRekkefoelge(d.svar).map((s) =>
+              s.spor === 'forhold' ? TITLENES_ORDLYD.paaberopelsen : svaretGjelder(s).tittel
+            )
+          )
+        )
       : tittel;
   return {
     brevtittel: medSakskode(tittel, sak),
@@ -227,27 +200,14 @@ export function lagBrevetsTitler(
 function tittelUtenBrevtittel({ utsagn }: Pick<Dokument, 'utsagn'>): string {
   const hjemler = utsagn.flatMap((x) => (x.art === 'varsel' ? [x.hjemmel] : []));
   const [foerste] = hjemler;
-  if (foerste === undefined) return 'Brev';
+  if (foerste === undefined) return TITLENES_ORDLYD.utenTittel;
   if (hjemler.length === 1 && erVederlagsvarselhjemmel(foerste))
     return VEDERLAGSVARSLENES_NAVN[foerste];
   const spor = new Set(hjemler.map((h) => VARSELSPOR[h]));
-  const krav: Record<Spor, string> = {
-    forhold: 'forholdet',
-    vederlag: 'vederlagsjustering',
-    frist: 'fristforlengelse',
-  };
-  return `Varsel om ${SPOR.filter((s) => spor.has(s))
-    .map((s) => krav[s])
-    .join(' og ')}`;
+  return TITLENES_ORDLYD.varsler(
+    SPOR.filter((s) => spor.has(s)).map((s) => TITLENES_ORDLYD.VARSLET_I_SPORET[s])
+  );
 }
-
-/** Navnene på varslene i vederlagskravskjemaet og på enkeltvarslene i tråden (BF-45 U-8, #2360). */
-export const VEDERLAGSVARSLENES_NAVN: Record<Vederlagsvarselhjemmel, string> = {
-  '34.1.2': 'Varsel om vederlagsjustering',
-  '34.1.3': 'Varsel om særskilt vederlagsjustering',
-  '34.3.3': 'Varsel om justering av enhetsprisene',
-  '34.4': 'Varsel før regningsarbeidet settes i gang',
-};
 
 function tittelen(
   d: Pick<Dokument, 'krav' | 'svar' | 'utsagn'>,
@@ -256,7 +216,9 @@ function tittelen(
 ): string | null {
   // LV-U80, LV-U34: tittelen nevner alle kravene brevet svarer på.
   if (d.svar.length)
-    return `Svar på ${liste(iBrevetsRekkefoelge(d.svar).map((s) => svaretGjelder(s).tittel))}`;
+    return TITLENES_ORDLYD.svar(
+      liste(iBrevetsRekkefoelge(d.svar).map((s) => svaretGjelder(s).tittel))
+    );
   if (forhold) return paaberopelsenAv(forhold.navn);
   if (d.krav.length) return KRAVTITTEL[d.krav[0].spor];
   for (const x of d.utsagn) {
@@ -282,7 +244,7 @@ export function avvikITittelen(
     !d.svar.length &&
     !d.utsagn.some(
       (x) =>
-        x.art in UTSAGNSTITTEL ||
+        UTSAGN_MED_TITTEL.has(x.art) ||
         x.art === 'korrigering' ||
         x.art === 'retting' ||
         x.art === 'innlegg'

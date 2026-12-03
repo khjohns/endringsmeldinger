@@ -6,13 +6,13 @@
  * fra `ordlyd.ts`, der også listen over forholdene står.
  */
 
+import { INNSIGELSEN_MOT, stor } from '../../frosset/ordlyd.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
 import type { Forholdsresultat } from '../../regler/typer.ts';
 import {
   BrevetAvvises,
   KanIkkeUttrykkes,
   norskDato,
-  stor,
   type Journalen,
   type Sporsbrevtekst,
   type Standpunktstekster,
@@ -22,7 +22,8 @@ import {
 } from '../../frosset/brevdeler.ts';
 import { gjelderVarslingsplikten, standpunktet, virkningen } from '../../frosset/byggeklosser.ts';
 import type { Sporslinje } from '../../frosset/linje.ts';
-import { INNSIGELSEN_MOT, sakensKode } from '../../frosset/tekst.ts';
+
+import { sakensKode } from '../../frosset/tekst.ts';
 import {
   DATOEN_GJELDER,
   innholdIForholdet,

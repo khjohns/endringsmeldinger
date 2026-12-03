@@ -2,12 +2,12 @@
  * Linjen for byggherrens standpunkt i beslutningsgrunnlaget (MM-U9), med leddene i sporet.
  */
 
-import { etikett, iSporet, laget, type Svarinnhold, type VarselIKravet } from './byggeklosser.ts';
+import { iSporet, laget, type Svarinnhold, type VarselIKravet } from './byggeklosser.ts';
 import { LINJEN_I_FORHOLDET } from '../spor/forhold/tekst.ts';
 import { LINJEN_I_VEDERLAGET } from '../spor/vederlag/tekst.ts';
 import { LINJEN_I_FRISTEN } from '../spor/frist/tekst.ts';
-import { iLagene, medHardeMellomrom } from './tekst.ts';
-import { SENT_I_LINJEN } from './ordlyd.ts';
+import { iLagene } from './tekst.ts';
+import { LINJENS_ORDLYD, medHardeMellomrom } from './ordlyd.ts';
 import {
   erKravpostvarselhjemmel,
   type Krav,
@@ -53,7 +53,7 @@ export function beslutningslinje(
     const tekst =
       s.art === 'rettidighet'
         ? !s.iTide && s.id !== egetLedd && !forKravposten.has(s.id)
-          ? `${SENT_I_LINJEN[s.hjemmel]} kom for sent`
+          ? LINJENS_ORDLYD.sent(s.hjemmel)
           : undefined
         : grunntekst[s.art];
     return tekst === undefined ? [] : [{ tekst, virkning }];
@@ -72,9 +72,9 @@ export function beslutningslinje(
     const lag = plass(l);
     if (!ordnet || lag === null || merket.has(lag)) return l.tekst;
     merket.add(lag);
-    return `${etikett(lag)} ${l.tekst}`;
+    return LINJENS_ORDLYD.etikettert(lag, l.tekst);
   };
-  return medHardeMellomrom(`Byggherrens standpunkt: ${ledd.map(etikettert).join(', ')}.`);
+  return medHardeMellomrom(LINJENS_ORDLYD.linje(ledd.map(etikettert)));
 }
 
 /** Leddene i hvert spor. */
