@@ -84,7 +84,8 @@ export const BETEGNELSE = '^P[1-9][0-9]*$';
 
 /**
  * Dokumentet sendt utenfor løsningen som TE legger til i kravskjemaet som varselet for
- * kravposten, med datoen og typen. Det skrives som et registrert varsel før kravet (VS-U53).
+ * kravposten, med datoen og typen. Det skrives som et registrert varsel før kravet (VS-U53), og
+ * kan oppgi at det er samme korrespondanse som en registrering byggherren har lagt til (OV-U131).
  */
 const KRAVPOSTVARSEL_I_KOMMANDOEN: Skjema = objekt(
   {
@@ -93,6 +94,7 @@ const KRAVPOSTVARSEL_I_KOMMANDOEN: Skjema = objekt(
     sendemaate: { enum: [...SENDEMAATER] },
     beskrivelse: TEKST,
     dokumentasjon: liste(ID),
+    samme_korrespondanse: ID,
   },
   ['sendt', 'korrespondansetype', 'dokumentasjon']
 );

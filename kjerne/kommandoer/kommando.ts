@@ -179,6 +179,8 @@ export type Kommando = (
         sendemaate?: Sendemaate;
         beskrivelse?: string;
         dokumentasjon?: string[];
+        /** OV-U131: registreringen motparten har lagt til, som er samme korrespondanse. */
+        samme_korrespondanse?: string;
       };
       /**
        * Vedleggene til påberopelsen, som ID-er i mellomlageret (LV-U14). Dokumentet med
@@ -378,6 +380,7 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
           sendemaate: SENDEMAATE,
           beskrivelse: TEKST,
           dokumentasjon: liste(ID),
+          samme_korrespondanse: ID,
         },
         ['sendt']
       ),

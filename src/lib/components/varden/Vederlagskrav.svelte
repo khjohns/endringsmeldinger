@@ -38,6 +38,7 @@
   import Kravpunkter from './Kravpunkter.svelte';
   import Hjemmel from './Hjemmel.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
+  import Sammekorrespondanse from './Sammekorrespondanse.svelte';
   import { fokuser, type Mangel } from './mangler';
   import { sendeflyt } from './sendeflyt.svelte';
   import Linjefelt from './Linjefelt.svelte';
@@ -940,7 +941,16 @@
           feil={(felt) => feil(korrespondansenoekkel('varsel', felt, n))}
           {grense}
           kapittelB
-        />
+        >
+          {#snippet etterTypen()}
+            <Sammekorrespondanse
+              navn={id(`varsel-samme-${n}`)}
+              {u}
+              part={kjernesak.part}
+              bind:valg={p.varsel}
+            />
+          {/snippet}
+        </Korrespondansen>
       </div>
     {/if}
     {#if valgt.art === 'dokument' && p.varsel.art === 'samme'}

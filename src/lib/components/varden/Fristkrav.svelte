@@ -30,6 +30,7 @@
   import Tidslinje from './Tidslinje.svelte';
   import Valg from './Valg.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
+  import Sammekorrespondanse from './Sammekorrespondanse.svelte';
   import {
     erTomKorrespondanse,
     korrespondansenoekkel,
@@ -538,7 +539,16 @@
       feil={(felt) => feil(korrespondansenoekkel('utenfor', felt))}
       {grense}
       kapittelB
-    />
+    >
+      {#snippet etterTypen()}
+        <Sammekorrespondanse
+          navn={id('utenfor-samme')}
+          {u}
+          part={kjernesak.part}
+          bind:valg={v.utenfor!}
+        />
+      {/snippet}
+    </Korrespondansen>
   </div>
 {/snippet}
 

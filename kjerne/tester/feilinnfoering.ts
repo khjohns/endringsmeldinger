@@ -9360,6 +9360,40 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['(d.sammeKorrespondanse === null ? [] : [d.lagtTilAv])', '[d.lagtTilAv]']],
     mal: ['byggherren, som ikke er avsenderen, oppgir at brevet er samme korrespondanse'],
   },
+  {
+    id: 'F2609a',
+    feilklasse:
+      'varselet etter punkt 33.4 i fristkravet kan ikke vise til korrespondansen motparten har lagt til (OV-U131, #2609)',
+    fil: `${K}/kommandoer/kommando.ts`,
+    endringer: [
+      [
+        '          dokumentasjon: liste(ID),\n          samme_korrespondanse: ID,\n',
+        '          dokumentasjon: liste(ID),\n',
+      ],
+    ],
+    mal: ['varselet etter punkt 33.4 i fristkravet viser til byggherrens registrering'],
+  },
+  {
+    id: 'F2609b',
+    feilklasse:
+      'fristkravet godtar henvisningen når varselet etter punkt 33.4 alt står i saken, og den går tapt (OV-U131, VS-U34)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [["'beskrivelse', 'samme_korrespondanse'] as const", "'beskrivelse'] as const"]],
+    mal: ['står varselet etter punkt 33.4 alt i saken, avvises henvisningen i kravet'],
+  },
+  {
+    id: 'F2609c',
+    feilklasse:
+      'kravpostene kan oppgi samme dokument som varsel med ulik henvisning til samme korrespondanse (VS-U53, OV-U131)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        '      beskrivelse,\n      varselet.samme_korrespondanse,\n    ]);',
+        '      beskrivelse,\n    ]);',
+      ],
+    ],
+    mal: ['kravpostene oppgir samme dokument likt, også henvisningen'],
+  },
 ];
 
 /** En kopi av arbeidstreet. */
