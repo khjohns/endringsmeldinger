@@ -314,7 +314,7 @@ export const BREVTEKSTENS_ORDLYD = {
   /** Overskriftene i svaret (KA-U87 punkt 1, OV-U73). */
   forbehold: 'Forbehold',
   oversikt: 'Oversikt',
-  /** Ledeteksten foran byggherrens forbehold når brevet svarer på flere krav (LV-U81). */
+  /** Ledeteksten foran byggherrens forbehold når brevet svarer på flere krav (LV-U81, KA-U87, GR-U34). */
   forbeholdFor: (del: string, arbeid: string | undefined) =>
     `Forbehold for svaret på ${del}${forArbeidet(arbeid)}:`,
   /** U-6 i BF-37: overskriften på varselet i et brev med flere varsler. Ordlyden er design. */
