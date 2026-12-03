@@ -1207,27 +1207,33 @@ describe.skipIf(!TESTBASE_URL)('behandlingen av innboksen fra webhooken (#819)',
   });
 
   // Kilde: #1210 og idempotensen i behandlingen (#963): et nytt forsøk etter en lagret sak gir
-  // saken fra kvitteringen også når forfatteren ikke lenger er aktivt medlem.
-  it('#1210: et nytt forsøk etter en lagret sak gir saken fra kvitteringen når forfatteren ikke lenger er medlem', async () => {
+  // saken fra kvitteringen også når forfatteren ikke lenger er medlem i Catenda-prosjektet.
+  it('#1210: et nytt forsøk etter en lagret sak gir saken fra kvitteringen når forfatteren ikke lenger er medlem i Catenda-prosjektet', async () => {
     const topic = randomUUID();
     const id = await motta(kropp(topic));
     const rad = (await nesteInnkommende(avh.datalag))!;
     // Saken lagres, men utfallet gjør det ikke, som når registrerBehandling feiler.
     const foerste = await behandle({ datalag: avh.datalag, catenda: innboks }, rad);
     expect(foerste.utfall).toBe('sak_opprettet');
-    await somEier(
-      'UPDATE koe.app_project_memberships SET active = 0 WHERE project_id = @p AND user_id = @u',
-      { p: o.prosjekt.id, u: o.te.id }
+    // Forfatteren er tatt ut av Catenda-prosjektet før neste forsøk.
+    const utenForfatteren: Innboksoppslag = {
+      ...innboks,
+      medlemmer: async (p) =>
+        (await innboks.medlemmer(p)).filter((m) => m.subjekt !== catendaId(o.te.subjekt)),
+    };
+    expect(await behandle({ datalag: avh.datalag, catenda: utenForfatteren }, rad)).toEqual(
+      foerste
     );
-    try {
-      expect(await behandle({ datalag: avh.datalag, catenda: innboks }, rad)).toEqual(foerste);
-      expect(await behandleEnHendelse(senere(1))).toBe(true);
-      expect(await utfallFor(id)).toEqual([
-        expect.objectContaining({ utfall: 'sak_opprettet', sak_id: foerste.sakId }),
-      ]);
-    } finally {
-      await gjenopprettMedlemskapene();
-    }
+    expect(await behandleEnHendelse({ ...senere(1), innboks: utenForfatteren })).toBe(true);
+    expect(await utfallFor(id)).toEqual([
+      expect.objectContaining({ utfall: 'sak_opprettet', sak_id: foerste.sakId }),
+    ]);
+    // Kontrollsak: en ny topic fra forfatteren gir ukjent_side.
+    const kontroll = await motta(kropp(randomUUID()));
+    expect(await behandleEnHendelse({ ...senere(2), innboks: utenForfatteren })).toBe(true);
+    expect(await utfallFor(kontroll)).toEqual([
+      expect.objectContaining({ utfall: 'ukjent_side', sak_id: null }),
+    ]);
   });
 
   // Kilde: prosjektgrensen i CLAUDE.md og #1210: kvitteringen gir prosjektet bare når det er

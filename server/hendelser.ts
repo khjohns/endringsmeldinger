@@ -332,8 +332,8 @@ export async function behandle(
     sha256: kommandosum({ rute: 'innboks', hendelse: rad.hendelse_id, topic: topicId }),
   };
   // Et nytt forsøk etter en lagret sak gir saken fra kvitteringen, også uten en aktiv kobling,
-  // et aktivt medlemskap eller en tittelavvisning (#963, #1210). Før et tidlig utfall leses den
-  // igjen, så en sak et samtidig forsøk har lagret i mellomtiden, også gir saken.
+  // et medlemskap eller en tittelavvisning (#963, #1210). Uten prosjekt eller tittelavvisning
+  // leses den igjen: en sak et samtidig forsøk lagrer, endrer svaret fra de to oppslagene.
   const fraKvitteringen = async (): Promise<Behandling | null> => {
     const lagret = await innboksensSak(avh.datalag, catendaProsjekt, kommando);
     if (!lagret) return null;
