@@ -541,7 +541,7 @@ def _kontroller_funnrad(
 
     refs = henvisninger(utfall)
     shaer = commits(utfall, commit_finnes)
-    avvist =re.match(r"avvist\b", liten)
+    avvist = re.match(r"avvist\b", liten)
     rettet = bool(re.search(r"\brettet\b", liten)) and not IKKE_RETTET.search(liten)
     if avvist:
         begrunnelse = re.sub(r"^avvist[\s:.,;—–-]*", "", liten).strip(" *_")
