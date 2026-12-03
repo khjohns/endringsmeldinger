@@ -36,7 +36,7 @@ describe('Varden med brukerforløpet BF-01', () => {
       const iVarden = [...document.querySelectorAll('[data-handling]')].map(
         (e) => e.getAttribute('data-handling')!
       );
-      // Primærhandlingen i kortet står ikke i lista «Andre handlinger».
+      // Primærhandlingen og aksepten ved brevet har ikke `data-handling`.
       if (
         screen.queryByRole('button', { name: /^Godta svaret/ }) &&
         !iVarden.includes('godta:vederlag')
@@ -69,9 +69,13 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(raden.getByRole('heading', { level: 4 }).textContent).toMatch(/^Svar på forholdet/);
     expect(primaer).not.toHaveAttribute('aria-describedby');
     expect(raden.getByRole('button', { name: 'Godta avslaget' })).toBeTruthy();
-    const andre = within(screen.getByRole('region', { name: 'Andre handlinger' }));
-    expect(andre.getByRole('button', { name: /^Trekk påberopelsen/ })).toBeTruthy();
-    expect(andre.queryByRole('button', { name: /^Godta/ })).toBeNull();
+    // Bare trekket står nederst, uten overskrift (#2477).
+    const nederst = [...document.querySelectorAll('li[data-handling]')].map((r) =>
+      r.getAttribute('data-handling')
+    );
+    expect(nederst).toEqual(['trekke:forhold']);
+    expect(screen.getByRole('button', { name: /^Trekk påberopelsen/ })).toBeTruthy();
+    expect(screen.queryByText('Andre handlinger')).toBeNull();
     expect(screen.queryByRole('button', { name: /Ta stilling/ })).toBeNull();
   });
 

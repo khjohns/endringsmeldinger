@@ -176,10 +176,9 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
 
     // KA-U75: P1 kan tas med igjen i neste brev, med samme betegnelse.
     await fireEvent.click(knapp('Tilbake til saken'));
+    // Før byggherrens svar står «Oppdater kravet» ved kravet (#2477).
     await fireEvent.click(
-      within(
-        await screen.findByText((_, e) => e?.getAttribute('data-handling') === 'krav:vederlag')
-      ).getByRole('button')
+      await screen.findByText((_, e) => e?.getAttribute('data-handling') === 'krav:vederlag')
     );
     await fireEvent.click(await screen.findByRole('button', { name: /^Ta med igjen P1/ }));
     expect(screen.getByRole('heading', { name: /^P1 · / })).toBeTruthy();

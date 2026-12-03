@@ -44,8 +44,8 @@ async function vis(
   });
   await kjernesak.last();
   render(Vardensak, { kjernesak, spor, nySakLenke });
-  // På sidene for sporene står handlingen ved brevet og resten under «Andre handlinger» (U-16 i
-  // BF-44, U-6 i BF-45, #1898, #1906, #1927), så forventningene gjelder hele arbeidet.
+  // På sidene for sporene står handlingen ved brevet og trekket nederst (U-16 i BF-44, U-6 i
+  // BF-45, #1898, #1906, #1927, #2477), så forventningene gjelder hele arbeidet.
   await screen.findByRole('list', {
     name: spor === 'forhold' ? 'Brevene i saken, nyeste først' : 'Brevene, nyeste først',
   });
@@ -300,10 +300,12 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     );
   });
 
-  it('før svaret heter handlingen også «Oppdater påberopelse» og står under «Andre handlinger», uten primærhandling (U-1, #1649, oppdragsgiver 07.11)', async () => {
+  it('før svaret heter handlingen også «Oppdater påberopelse» og står ved påberopelsen, uten primærhandling (U-1, #1649, oppdragsgiver 07.11, #2477)', async () => {
     const kortet = await vis('BF-05', 'paaberopelsen-er-sendt', 'TE', 'forhold');
-    const andre = within(kortet.getByRole('region', { name: 'Andre handlinger' }));
-    expect(andre.getByRole('button', { name: 'Oppdater påberopelse' })).toBeTruthy();
+    const oppdater = kortet.getByRole('button', { name: 'Oppdater påberopelse' });
+    expect(within(oppdater.closest('li')!).getByRole('heading', { level: 4 }).textContent).toMatch(
+      /^Påberopelse av /
+    );
     expect(
       kortet.queryAllByRole('button').filter((k) => k.className.includes('primaer'))
     ).toHaveLength(0);
@@ -326,8 +328,10 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
 describe('veien til en ny sak (BF-10 U-2, GR-U22, OV-U57)', () => {
   it('TE finner «Opprett ny sak» under kortet med handlingene, og den står verken i arbeidsflaten eller bekreftelsen (oppdragsgiver 06.11, PR 1650)', async () => {
     await vis('BF-04', 'forholdet-er-avslaatt', 'TE', 'forhold', '/demo/ny');
-    const handlingene = screen.getByRole('region', { name: 'Andre handlinger' });
-    const veien = handlingene.querySelector('.annen') as HTMLElement;
+    const veien = screen
+      .getByRole('link', { name: /^Opprett ny sak/ })
+      .closest('.annen') as HTMLElement;
+    expect(veien.closest('[role="list"], ul')).toBeNull();
     expect(veien.textContent).toMatch(/^Annen hjemmel eller endringsordre\?/);
     const lenken = within(veien).getByRole('link', { name: /^Opprett ny sak/ });
     expect(lenken.getAttribute('href')).toBe('/demo/ny');
@@ -374,14 +378,13 @@ describe('primærhandlingen i «Det du kan gjøre nå» (#1649)', () => {
     expect(knapper.map((k) => k.textContent?.trim())).toEqual(['Svar på påberopelsen']);
   });
 
-  it('BH: «Send nytt svar» står ved byggherrens svar uten hjelpetekst, utenfor «Andre handlinger» (U-16 i BF-44)', async () => {
+  it('BH: «Send nytt svar» står ved byggherrens svar uten hjelpetekst, og bare der (U-16 i BF-44)', async () => {
     await vis('BF-02A', 'korrigeringen-er-sendt', 'BH', 'forhold');
     const knappen = screen.getByRole('button', { name: 'Send nytt svar' });
     const raden = knappen.closest('li')!;
     expect(raden.querySelector('h4')?.textContent).toMatch(/^Svar på forholdet/);
     expect(knappen).not.toHaveAttribute('aria-describedby');
-    const andre = screen.queryByRole('region', { name: 'Andre handlinger' });
-    expect(andre && within(andre).queryByRole('button', { name: /Send nytt svar/ })).toBeFalsy();
+    expect(screen.getAllByRole('button', { name: /Send nytt svar/ })).toHaveLength(1);
   });
 
   it('BH: etter korrigeringen har kortet ingen primærhandling', async () => {

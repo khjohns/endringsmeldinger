@@ -1,7 +1,7 @@
 <!--
   Siden for sporet i oppsett B (U-16 i BF-44, U-6 og U-14 i BF-45, #1898): brevtråden med
-  handlingen ved brevet den svarer på, brevet slik det ble sendt i høyre kolonne, og «Andre
-  handlinger» nederst. Sidene for forholdet, vederlaget og fristen har samme props (#1997).
+  hver handling ved brevet den gjelder, brevet slik det ble sendt i høyre kolonne, og bare trekket
+  nederst (#2477). Sidene for forholdet, vederlaget og fristen har samme props (#1997).
   «Godta svaret» går rett til brevet med aksepten, der virkningen kjernen regner ut, står før
   sendingen.
 -->
@@ -59,6 +59,7 @@
     TOMT_SPOR,
     TRAADEN,
     VARSELSVARET,
+    ukjentHandling,
     varselet,
   } from './tekster';
 
@@ -187,7 +188,7 @@
       (h) => h.type === 'svare' && (varselhjemmel(h) || varslene(h)) && !iSammeSvar(h.noekkel)
     )
   );
-  // Et svar uten skjema står under «Andre handlinger», også det første.
+  // Et svar uten skjema står ved varselet som en vanlig knapp, også det første.
   const svarPaaVarselet = $derived(
     varselsvarene.find((h) => skjemaene.includes(h.noekkel)) ?? null
   );
@@ -205,7 +206,7 @@
             : null
   );
   // I et spor uten varsel eller krav står det første varselet kjernen tilbyr, ved siden av det
-  // første kravet (U-1 i BF-51). De andre står under «Andre handlinger».
+  // første kravet (U-1 i BF-51). De andre står i kortet med kravet.
   const varselVedSiden = $derived(
     tomt && primaer === `krav:${spor}`
       ? (iSporet.find((h) => h.type === 'sende_varsel')?.noekkel ?? null)
@@ -319,10 +320,10 @@
   });
   // Svaret på hvert varsel som står alene, står ved brevet med varselet (U-16 i BF-44,
   // oppdragsgiver 25.11 i #2360). Det første er primærhandlingen når saken ikke har annet.
+  const iTraaden = $derived(new Set(brevITraaden(alleBrev, spor).map((b) => b.id)));
   const varselVed = $derived.by(() => {
     const ved: Record<string, string[]> = {};
-    // Et svar uten skjema, eller et brev utenfor tråden, står fortsatt under «Andre handlinger».
-    const iTraaden = new Set(brevITraaden(alleBrev, spor).map((b) => b.id));
+    // Et svar uten skjema står ved varselet med de andre handlingene ved brevet (`andreVed`).
     for (const h of varselsvarene) {
       if (h.noekkel === primaer || !bygget.includes(h.noekkel)) continue;
       const b = brevMedUtsagn(u, h.gjelder!)?.id;
@@ -346,27 +347,66 @@
         : []
     )
   );
-  const handlingerVed = $derived([
-    ...new Set([
-      ...(handlingVed === null ? [] : [handlingVed]),
-      ...Object.keys(varselVed),
-      ...paaNyttVed.keys(),
-    ]),
-  ]);
   const vedVarslene = $derived(Object.values(varselVed).flat());
   const godtaVedBrevet = $derived(kanGodta && handlingVed !== null);
   // Kjernen sier om forseringen kan velges (`forseringKanVelges`, FO-U1, U-6 i BF-45), og
-  // `kanGodta` om serveren lar totalentreprenøren svare på svaret. «Andre handlinger» setter den
-  // foran «Trekk kravet» (`BREVTYPER`, svar 3 A).
+  // `kanGodta` om serveren lar totalentreprenøren svare på svaret. Den står ved svaret.
   const forsering = $derived(
     spor === 'frist' && part === 'TE' && kanGodta && forseringKanVelges(u)
   );
-  const andre = $derived([
+  const resten = $derived([
     ...menyvalg.filter(
       (n) =>
         !(godtaVedBrevet && n === `godta:${spor}`) && n !== revidere && !vedVarslene.includes(n)
     ),
     ...(forsering ? [FORSERING] : []),
+  ]);
+  const utsagnsbrevet = (id: string | null | undefined) =>
+    id ? (brevMedUtsagn(u, id)?.id ?? null) : null;
+  /** Brevet handlingen gjelder, eller `null` når den ikke har et brev å stå ved. */
+  function gjelderBrevet(n: string): string | null {
+    if (n === FORSERING) return vedSvaret();
+    const h = handlingen(n);
+    if (h?.gjelder) return utsagnsbrevet(h.gjelder);
+    switch (h?.type) {
+      case 'krav':
+      case 'svare':
+        return kravbrevet();
+      case 'godta':
+      case 'revidere':
+        return vedSvaret();
+      // Forespørselen gjelder varselet etter punkt 33.4 (U-1 i BF-47).
+      case 'sende_foresporsel':
+        return utsagnsbrevet(u.spor.frist.varsler['33.4']?.id);
+      default:
+        return null;
+    }
+  }
+  // Handlingen står ved brevet den gjelder, og bare trekket står nederst. En handling uten brev i
+  // tråden står i kortet over (oppdragsgiver 27.11 i #2477).
+  const trekket = $derived(resten.filter((n) => handlingen(n)?.type === 'trekke'));
+  const plassert = $derived(
+    resten
+      .filter((n) => !trekket.includes(n))
+      .map((n) => {
+        const b = gjelderBrevet(n);
+        return { n, ved: b && iTraaden.has(b) ? b : null };
+      })
+  );
+  const utenBrev = $derived(plassert.flatMap((p) => (p.ved === null ? [p.n] : [])));
+  const andreVed = $derived.by(() => {
+    const ved: Record<string, string[]> = {};
+    for (const p of plassert) if (p.ved !== null) ved[p.ved] = [...(ved[p.ved] ?? []), p.n];
+    return ved;
+  });
+  let ikkeByggetVed = $state<string | null>(null);
+  const handlingerVed = $derived([
+    ...new Set([
+      ...(handlingVed === null ? [] : [handlingVed]),
+      ...Object.keys(varselVed),
+      ...Object.keys(andreVed),
+      ...paaNyttVed.keys(),
+    ]),
   ]);
   const avslag = $derived(
     svaret?.standpunkter.some((s) => s.art === 'forhold' && s.resultat === 'avslaatt') ?? false
@@ -429,6 +469,13 @@
     if (v) return h!.type === 'svare' ? VARSELSVARET.svar(v) : VARSELSVARET.nyttSvar(v);
     return omtalen(n)?.tekst?.() ?? null;
   }
+
+  /** Teksten på knappen for handlingen, som i lista (`Brevtyper`). */
+  const knappetekst = (n: string): string =>
+    innsigelsestekst(n) ??
+    BREVTYPER.find((b) => b.type === (n === FORSERING ? 'forsering' : handlingen(n)?.type))
+      ?.tekst ??
+    ukjentHandling(n);
 
   /** Linja under handlingen: hva den gjør med saken. */
   const virkningen = (n: string): string | null => omtalen(n)?.linje?.() ?? null;
@@ -496,9 +543,8 @@
   }
 </script>
 
-{#snippet meny(handlinger: string[], tittel: string | null)}
+{#snippet meny(handlinger: string[])}
   <Brevtyper
-    {tittel}
     {handlinger}
     {bygget}
     tekstFor={innsigelsestekst}
@@ -568,6 +614,7 @@
     {/if}
   </div>
   {@render ikkeBygget()}
+  {#if ved === null && utenBrev.length}{@render meny(utenBrev)}{/if}
   {#if flyt.hindring}
     <Melding art="feil" levende={false} id={flyt.hindringId} tabindex="-1">{flyt.hindring}</Melding>
   {/if}
@@ -575,7 +622,10 @@
 
 <!-- Et spor uten varsel eller krav har betegnelsen og handlingene i hodet (U-2 i BF-51). -->
 {#snippet tomtHode()}
-  {#if spor !== 'forhold'}<Tomtspor {spor} handlinger={primaer ? vedBrevet : undefined} />{/if}
+  {#if spor !== 'forhold'}<Tomtspor
+      {spor}
+      handlinger={primaer || utenBrev.length ? vedBrevet : undefined}
+    />{/if}
 {/snippet}
 
 <!-- Handlingene ved brevet `id`: primærhandlingen og svaret på varselet i brevet. -->
@@ -583,6 +633,7 @@
   {@const paaNytt = paaNyttVed.get(id)}
   {#if id === handlingVed}{@render vedBrevet(id)}
   {:else if varselVed[id]?.length}<div class="knapper">{@render varselknapper(id)}</div>{/if}
+  {#if andreVed[id]}{@render andreknapper(andreVed[id])}{/if}
   {#if paaNytt}
     <div class="knapper">
       <Knapp
@@ -591,6 +642,29 @@
         onclick={() => onpaanytt?.(paaNytt)}>{LEGG_TIL.leggTilPaaNytt}</Knapp
       >
     </div>
+  {/if}
+{/snippet}
+
+<!-- De andre handlingene ved brevet, etter primærhandlingen og svarene på varslene (#2477). -->
+{#snippet andreknapper(handlinger: string[])}
+  <div class="knapper">
+    {#each handlinger as n (n)}
+      {@const type = n === FORSERING ? 'forsering' : handlingen(n)?.type}
+      <Knapp
+        variant={type === 'krav' || type === 'revidere' ? 'lenke' : 'sekundaer'}
+        kompakt={type === 'krav' || type === 'revidere'}
+        aria-describedby={hindringFor(n)}
+        data-handling={n}
+        onclick={() => (bygget.includes(n) ? velg(n) : (ikkeByggetVed = n))}>{knappetekst(n)}</Knapp
+      >
+    {/each}
+  </div>
+  {#if handlinger.includes(FORSERING)}<p class="dempet">{virkningen(FORSERING)}</p>{/if}
+  {#if handlinger.some((n) => !bygget.includes(n))}
+    <!-- Den levende regionen står fra start, så teksten leses opp når den kommer (#1636). -->
+    <p class="dempet" role="status">
+      {ikkeByggetVed && handlinger.includes(ikkeByggetVed) ? HANDLINGENE.ikkeBygget : ''}
+    </p>
   {/if}
 {/snippet}
 
@@ -667,17 +741,17 @@
       {traadlenkene}
       merknad={tomt ? tomtHode : undefined}
     />
-    {#if handlingVed === null && !tomt && (primaer || flyt.hindring)}
-      <!-- Uten et brev å stå ved står handlingen over de andre, så den aldri faller bort. -->
+    {#if !tomt && ((handlingVed === null && (primaer || flyt.hindring)) || utenBrev.length)}
+      <!-- Uten et brev å stå ved står handlingen i kortet, så den aldri faller bort. -->
       <section class="kort andre" aria-label={FORHOLDET.handlinger}>
-        {@render vedBrevet()}
+        {#if handlingVed === null}{@render vedBrevet()}{:else}{@render meny(utenBrev)}{/if}
       </section>
     {/if}
-    {#if andre.length || nySak}
-      <section class="andre" aria-label={HANDLINGENE.andre}>
-        {#if andre.length}{@render meny(andre, HANDLINGENE.andre)}{/if}
+    {#if trekket.length || nySak}
+      <div class="andre">
+        {#if trekket.length}{@render meny(trekket)}{/if}
         {@render nySaklenke()}
-      </section>
+      </div>
     {/if}
   {/snippet}
   {#snippet hoeyre()}

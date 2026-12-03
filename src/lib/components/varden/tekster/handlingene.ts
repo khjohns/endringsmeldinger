@@ -19,7 +19,7 @@ export const BREVTYPER: { type: string; tekst: string }[] = haerdet([
   // Forsering etter punkt 33.8 er ikke en handling i kjernen (U-6 i BF-45, OV-U2, svar 3 A).
   { type: 'forsering', tekst: 'Anse avslaget som pålegg om forsering' },
   { type: 'trekke', tekst: 'Trekk kravet' },
-  // Står ved datoen, ikke i «Andre handlinger» (skissen i BF-02A, #1615).
+  // Står ved datoen, ikke i lista (skissen i BF-02A, #1615).
   { type: 'korrigere', tekst: 'Korriger datoen' },
 ]);
 
@@ -31,14 +31,13 @@ export const varselet = (type: string, hjemmel: string) =>
 
 /** Kortet «Det du kan gjøre nå», som i prototypen `grunnlagsoversikt.html`. */
 export const HANDLINGENE = haerdet({
-  andre: 'Andre handlinger',
   /** En brevtype som ikke er bygget i Varden (#1636). */
   ikkeBygget: 'Denne handlingen er ikke tilgjengelig ennå.',
   godta: (avslag: boolean) => `Godta ${avslag ? 'avslaget' : 'svaret'}`,
   /** Den nye kravversjonen etter byggherrens svar i vederlaget og fristen (oppdragsgiver 06.11, #1631). */
   revidertKrav: 'Oppdater kravet',
   /**
-   * Linja under handlingen i «Andre handlinger», bare der et vedtak krever den: virkningen av et
+   * Linja under handlingen i lista, bare der et vedtak krever den: virkningen av et
    * trekk (GR-U5, GR-U25, KA-U22). Ellers står virkningen i skjemaet og i «Når du sender».
    */
   virkning: {
