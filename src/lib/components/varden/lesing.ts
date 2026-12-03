@@ -221,6 +221,7 @@ function lesBrevene(u: Utledning): Brevet[] {
       }),
       ...((innlegg && brevetsSpor.get(innlegg.gjelder)) ?? []),
     ]);
+    const g = gruppen.get(d.id);
     brevetsSpor.set(d.id, [...i]);
     return [
       {
@@ -254,20 +255,21 @@ function lesBrevene(u: Utledning): Brevet[] {
         ikkeFyltUt: d.ikkeFyltUt,
         retter: rettingen(d.retter),
         rettetAv: rettingen(rettetAv.get(d.id)),
-        ogsaaLagtTil: (gruppen.get(d.id)?.datoer ?? []).flatMap((x) => {
+        ogsaaLagtTil: (g?.datoer ?? []).flatMap((x) => {
           const o = x.dokument === d.id ? undefined : dokumentene.get(x.dokument);
           return o
             ? [{ id: o.id, lagtTilAv: o.lagtTilAv, registrert: o.registrert, sendt: x.sendt }]
             : [];
         }),
-        sammeOppgittAv: gruppen.get(d.id)?.henvisningFra ?? [],
+        sammeOppgittAv: g?.henvisningFra ?? [],
         vistI: vistI.get(d.id) ?? null,
       },
     ];
   });
   // OV-U132: korrespondansen står i sporene til hver registrering av den.
+  const medId = new Map(brev.map((b) => [b.id, b]));
   for (const g of samme) {
-    const vist = brev.find((b) => b.id === g.dokument)!;
+    const vist = medId.get(g.dokument)!;
     vist.spor = [...new Set([g.dokument, ...g.ogsaa].flatMap((id) => brevetsSpor.get(id) ?? []))];
   }
   return brev;

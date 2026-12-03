@@ -102,16 +102,14 @@ const TEKSTENE = haerdet({
     (b.korrespondansetype
       ? `${stor(KORRESPONDANSETYPEN[b.korrespondansetype].ubestemt)} fra ${PARTEN[b.avsender]}. `
       : '') +
-    (b.sendt
-      ? `Sendt ${dato(b.sendt)}${b.sendemaate ? ` ${sendemaaten(b.sendemaate)}` : ''} ifølge ${PARTEN[b.lagtTilAv]}. `
-      : '') +
+    (b.sendt ? sendtIfoelge(b.sendt, b.lagtTilAv, b.sendemaate) : '') +
     `Lagt til av ${PARTEN[b.lagtTilAv]} ${dato(b.registrert)}.`,
   /**
    * OV-U132, U-10 i BF-49: motpartens registrering av samme korrespondanse, med datoen motparten
    * oppga og når den ble lagt til (OV-U123 punkt 11).
    */
   ogsaaLagtTil: (o: OgsaaLagtTil) =>
-    (o.sendt ? `Sendt ${dato(o.sendt)} ifølge ${PARTEN[o.lagtTilAv]}. ` : '') +
+    (o.sendt ? sendtIfoelge(o.sendt, o.lagtTilAv, null) : '') +
     `Også lagt til av ${PARTEN[o.lagtTilAv]} ${dato(o.registrert)}.`,
   /** OV-U134: hvem som oppga at det er samme korrespondanse. */
   sammeOppgittAv: (p: Part) => `${stor(PARTEN[p])} har oppgitt at det er samme korrespondanse.`,
@@ -164,6 +162,10 @@ function relasjonene(d: BrevetISporet, ref: (id: string) => Brevref | undefined)
   if (nyere.length) ut.push([{ tekst: 'oppdatert i ' }, ...nyere]);
   return ut;
 }
+
+/** Datoen parten oppga at korrespondansen ble sendt, med sendemåten for et brev (U-10 i BF-49). */
+const sendtIfoelge = (sendt: string, part: Part, sendemaate: Sendemaate | null) =>
+  `Sendt ${dato(sendt)}${sendemaate ? ` ${sendemaaten(sendemaate)}` : ''} ifølge ${PARTEN[part]}. `;
 
 export const TRAADEN = {
   ...TEKSTENE,
