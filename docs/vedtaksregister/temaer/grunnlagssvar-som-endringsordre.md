@@ -13,7 +13,7 @@ Temaet er [GR-U10](#gr-u10), [GR-U12](#gr-u12), [GR-U13](#gr-u13) (#451, #454). 
 - Regelradene: [`docs/domenetabell/regler.json`](../../domenetabell/regler.json)
 - Bevis-sakene: [`docs/domenetabell/bevis-saker-maalmodell.json`](../../domenetabell/bevis-saker-maalmodell.json)
 
-Kontrollsum (SHA-256 over utdraget visningen leser): `be70cd70893425052269ae17227680c886dade899a184582e23d853c4e8a854b`
+Kontrollsum (SHA-256 over utdraget visningen leser): `4b784c77ae824dd77dbba58d9fb702702198dc774b149b996e95cf2a61dfd7c5`
 
 Lag visningen på nytt med `python3 docs/verktoy/temavisning.py`.
 
@@ -447,7 +447,7 @@ Forholdene etter `forhold` i registeret. Forhold som Følge bare sier med ord, s
 
 **Følge:** Samler [SK-02 og SK-03](../../plans/vedtak.md#oppdatert-krav). Samler [Hver oppdatering fra TE av et vederlags- eller fristkrav er en ny kravversjon, også når verdiene er uendret. Den åpner sporet igjen etter vedtaket over](../../plans/vedtak.md#ny-kravversjon). Samler [KA-U40](../../plans/vedtak.md#ka-u40). Samler [OV-U54](#ov-u54). Samler [MM-U34](#mm-u34). Opphever [KA-U3](../../plans/vedtak.md#ka-u3). Opphever [KA-U7](../../plans/vedtak.md#ka-u7). Endrer [OV-U55](#ov-u55). Endrer [GR-U1](../../plans/vedtak.md#gr-u1). Presiserer [MM-U52](#mm-u52). Presiserer [HF-U23](#hf-u23). Endret 06.11 av [LV-U56](#lv-u56). Presisert 07.11 av [KA-U56](#ka-u56). Lagt til grunn 14.11 av [GR-U40](#gr-u40). Endret 14.11 av [GR-U40](#gr-u40). Endret 14.11 av [LV-U75](#lv-u75). Endret 27.11 av [MM-U63](#mm-u63). Teksten står under tabellen, i [Samlevedtaket for kravversjon](../../plans/vedtak.md#samlevedtak-kravversjon). Samler vedtakene 05.10 om at et oppdatert krav åpner sporet igjen og om at hver oppdatering er en ny kravversjon, KA-U40, OV-U54 og MM-U34 punkt 1, 9, 10 og 12, så langt de gjelder ny kravversjon; opphever KA-U3 og KA-U7, og henvisningene til dem gjelder samlevedtaket, unntatt KA-U13 s5 (KA-U51 E4); endrer OV-U55 (E4) og GR-U1 (E6) (svar 1 A). Presiserer MM-U52 punkt 19 og 20 og HF-U23 punkt 9: byggherrens aksept av en retting av varseldatoen står når TE sender en ny kravversjon (svar 2 A).
 
-**Regelrader:** —
+**Regelrader:** [KA-04](#rad-ka-04), [KA-13](#rad-ka-13)
 
 **Bevis-saker som viser til vedtaket:** —
 
@@ -5634,12 +5634,12 @@ Radene i [domenetabellen](../../domenetabell/README.md#tabellen) som viser til e
 | Rad | Tilfelle | Vedtak i temaet | Bevis-saker |
 | --- | --- | --- | --- |
 | <a id="rad-ka-03"></a>KA-03 | TE sender en ny kravversjon etter et fullt godkjent svar. | [MM-U34](#mm-u34) | F-MM-K1 (målmodellen) |
-| <a id="rad-ka-04"></a>KA-04 | TE sender en ny kravversjon etter å ha godtatt svaret. | [MM-U34](#mm-u34) | F-MM-A (målmodellen), F-MM-K2 (målmodellen) |
+| <a id="rad-ka-04"></a>KA-04 | TE sender en ny kravversjon etter å ha godtatt svaret. | [MM-U34](#mm-u34), [KA-U52](#ka-u52) | F-MM-A (målmodellen), F-MM-K2 (målmodellen) |
 | <a id="rad-ka-05"></a>KA-05 | TE sender en ny kravversjon etter å ha godtatt et avslag. | [MM-U34](#mm-u34) | F-MM-K3 (målmodellen) |
 | <a id="rad-ka-08b"></a>KA-08b | TE godtar et gjeldende svar som er delvis godkjent. | [HF-U9](#hf-u9) | utsatt (AV-1791) |
 | <a id="rad-ka-10"></a>KA-10 | TE godtar et grunnlagssvar som påberoper at grunnlaget er varslet for sent (§ 32.2). | [HF-U35](#hf-u35), [HF-U37](#hf-u37) | F-MM-C (målmodellen) |
 | <a id="rad-ka-12"></a>KA-12 | Byggherren reviderer et svar som ikke er godtatt, på gjeldende kravversjon, og revisjonen senker ikke noe byggherren har innrømmet i svaret. | [HF-U5](#hf-u5) | F-MM-A (målmodellen), F-MM-E4 (målmodellen), F-MM-HF-U5-vederlag (målmodellen), F-MM-HF-U14 (målmodellen), F-MM-HF-U5-frist (målmodellen), F-MM-HF-U5-spesifisering (målmodellen), F-MM-HF-U5-grunnlag (målmodellen), F-MM-HF-U21 (målmodellen), F-MM-U66-5 (målmodellen) |
-| <a id="rad-ka-13"></a>KA-13 | TE har godtatt et svar og sender en ny kravversjon for å få et nytt svar å godta. | [MM-U34](#mm-u34) | F-MM-K2 (målmodellen) |
+| <a id="rad-ka-13"></a>KA-13 | TE har godtatt et svar og sender en ny kravversjon for å få et nytt svar å godta. | [MM-U34](#mm-u34), [KA-U52](#ka-u52) | F-MM-K2 (målmodellen) |
 | <a id="rad-ka-17"></a>KA-17 | TE sender en ny kravversjon etter at kravene er avgjort: grunnlaget er avklart, og partene er enige om vederlag og frist. | [HF-U9](#hf-u9) | F-MM-K7 (målmodellen) |
 | <a id="rad-ka-20"></a>KA-20 | TE har sendt et spesifisert fristkrav uten registrert varsel etter § 33.4, og byggherren har påberopt at varselet kom for sent. TE registrerer deretter varselet med en tidligere sendedato. | [OV-U5](#ov-u5) | F-MM-D (målmodellen), F-MM-D-godtatt (målmodellen) |
 | <a id="rad-ka-21"></a>KA-21 | Byggherren bestrider at et varsel TE har registrert, ble mottatt, også etter at saken er avsluttet. | [MM-U47](#mm-u47), [MM-U48](#mm-u48), [GR-U27](#gr-u27) | F-1377b (målmodellen) |

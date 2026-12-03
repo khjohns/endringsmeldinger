@@ -425,7 +425,19 @@
         return { n, ved: b && iTraaden.has(b) ? b : null };
       })
   );
-  const utenBrev = $derived(plassert.flatMap((p) => (p.ved === null ? [p.n] : [])));
+  // Det første kravet om vederlagsjustering, uten brev å stå ved, står stiplet øverst i tråden som
+  // forslag til neste brev etter varselet (oppdragsgiver 03.12 i #2610).
+  const kravforslag = $derived(
+    spor === 'vederlag' &&
+      iTraaden.size > 0 &&
+      nesteKravErDetFoerste(u, spor) &&
+      plassert.some((p) => p.n === `krav:${spor}` && p.ved === null)
+      ? `krav:${spor}`
+      : null
+  );
+  const utenBrev = $derived(
+    plassert.flatMap((p) => (p.ved === null && p.n !== kravforslag ? [p.n] : []))
+  );
   const andreVed = $derived.by(() => {
     const ved: Record<string, string[]> = {};
     for (const p of plassert) if (p.ved !== null) ved[p.ved] = [...(ved[p.ved] ?? []), p.n];
@@ -701,6 +713,10 @@
   {/if}
 {/snippet}
 
+{#snippet forslaget()}
+  {#if kravforslag}{@render andreknapper([kravforslag])}{/if}
+{/snippet}
+
 {#snippet varselknapper(id: string)}
   <!-- Én primærknapp per brev (system.md), også når brevet har flere varsler (BF-37). -->
   {#each varselVed[id] ?? [] as n, i (n)}
@@ -777,6 +793,7 @@
       {traadlenkene}
       merknad={tomt ? tomtHode : undefined}
       varselblokk={iBlokken.length ? varselblokk : undefined}
+      forslag={kravforslag ? forslaget : undefined}
     />
     {#if !tomt && ((handlingVed === null && (primaer || flyt.hindring)) || utenBrev.length)}
       <!-- Uten et brev å stå ved står handlingen i kortet, så den aldri faller bort. -->

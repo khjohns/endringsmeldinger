@@ -346,9 +346,11 @@ describe('varselet lagt til som korrespondanse (BF-48 variant C, BF-48C)', () =>
     k.registrer(BF.steg![2], [rad]);
     await kontrollerEtter(somForloep(BF), 3, k, paastand);
 
-    // U-4, U-7: datoen står ved varselet i tråden, med handlingen for det egne brevet.
-    const varselet = within((await traaden()).getAllByRole('listitem')[0]);
-    expect(tekst((await traaden()).getAllByRole('listitem')[0])).toContain(
+    // U-4, U-7: datoen står ved varselet i tråden, med handlingen for det egne brevet. Over det
+    // står forslaget til kravet (U-10 i BF-37).
+    const raden = (await traaden()).getAllByRole('listitem').find((li) => !li.matches('.tom'))!;
+    const varselet = within(raden);
+    expect(tekst(raden)).toContain(
       'Klar over utgiftene ved produktivitetstap 28. september 2026, ifølge totalentreprenøren.'
     );
     expect(varselet.getByRole('button', { name: /^Endre datoen/ })).toBeTruthy();
