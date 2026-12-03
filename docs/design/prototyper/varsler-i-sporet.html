@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Varslene i sporet</title>
+<!--
+  Skisse for #2593 (versjon 1): to former for varslene om vederlagsjustering på siden for
+  vederlaget, A (en stiplet rad per varsel øverst i brevtråden) og B (en blokk med varslene i
+  saken), og navnet på handlingen for datoen etter punkt 34.1.3 (U-4 i BF-48). Siden følger
+  visningen slik den er etter PR #2591. Punktene i data-spor står i bestillingen i BF-51.
+  Fargene er Varden fra .tema-varden i src/lib/components/kontraktsbord/theme.css.
+  Teksten er prototypetekst. Ingenting sendes, og ingen data lagres.
+-->
+<style>
+:root{
+  --brand:#4a2a58; --brand-hover:#5e3a6d; --brand-bg:#eee6f2; --on-brand:#fff;
+  --canvas:#f1eff3; --surface:#fff; --surface-inset:#f3f0f5;
+  --ink:#1e1724; --ink-2:#3d3445; --ink-3:#5b5163; --ink-ghost:#918798;
+  --rule-color:#ddd8e2; --rule-subtle-color:#e9e5ed; --rule-strong-color:#c6bece;
+  --flate-gjeldende:#e2d4e9;
+  --control-focus:#2656b8;
+  --r-kort:12px; --r-knapp:8px;
+  --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --brand:#f0eef4; --brand-hover:#d4d1dd; --brand-bg:#2d2c34; --on-brand:#19191f;
+  --canvas:#111217; --surface:#191b21; --surface-inset:#1c1e24;
+  --ink:#efedf3; --ink-2:#d1d1da; --ink-3:#b0b1bb; --ink-ghost:#72737e;
+  --rule-color:#30313a; --rule-subtle-color:#272830; --rule-strong-color:#40414b;
+  --flate-gjeldende:#3b3842; --control-focus:#8fb0ff; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --brand:#f0eef4; --brand-hover:#d4d1dd; --brand-bg:#2d2c34; --on-brand:#19191f;
+  --canvas:#111217; --surface:#191b21; --surface-inset:#1c1e24;
+  --ink:#efedf3; --ink-2:#d1d1da; --ink-3:#b0b1bb; --ink-ghost:#72737e;
+  --rule-color:#30313a; --rule-subtle-color:#272830; --rule-strong-color:#40414b;
+  --flate-gjeldende:#3b3842; --control-focus:#8fb0ff; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--canvas);color:var(--ink);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--control-focus);outline-offset:2px}
+
+.prove{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:8px 16px;background:var(--surface-inset);border-bottom:1px solid var(--rule-color);font-size:12px;color:var(--ink-3)}
+.prove ul{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:0;padding:0}
+.prove label{display:flex;gap:6px;align-items:center;margin-left:auto}
+body.vis-spor [data-spor]{outline:1px dashed var(--control-focus);outline-offset:2px;position:relative}
+body.vis-spor [data-spor]::after{content:attr(data-spor);position:absolute;top:-10px;right:4px;font:500 11px/1.4 ui-monospace,monospace;background:var(--control-focus);color:#fff;padding:0 5px;border-radius:4px}
+
+.tilstand{display:none}
+.tilstand:target,body:not(:has(.tilstand:target)) #b-te{display:block}
+
+.topp{background:var(--surface);border-top:3px solid var(--brand);border-bottom:1px solid var(--rule-color)}
+.topp-inner{max-width:1144px;margin:0 auto;padding:12px 16px 0}
+.sti{font-size:14px;color:var(--ink-3)}
+.sti b{color:var(--ink);font-weight:600}
+.faner{display:flex;gap:24px;margin-top:8px;flex-wrap:wrap}
+.faner a{padding:6px 0 8px;text-decoration:none;color:var(--ink-3);border-bottom:2px solid transparent}
+.faner a[aria-current]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.kolonner{max-width:1144px;margin:0 auto;padding:24px 16px 64px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.venstre{display:flex;flex-direction:column;gap:16px;min-width:0}
+@media (max-width:900px){.kolonner{grid-template-columns:1fr}}
+
+.kort{background:var(--surface);border:1px solid var(--rule-color);border-radius:var(--r-kort);overflow:hidden}
+.hode{padding:18px 20px 14px;border-bottom:1px solid var(--rule-color)}
+.hode h1{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.hode h1 small{font-size:14px;font-weight:400;color:var(--ink-3);margin-left:6px}
+.hode p{color:var(--ink-2);margin-top:2px}
+.traadhode{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--rule-color)}
+.traadhode h2{font-size:16px;font-weight:600;margin-right:auto}
+.lenke{font:inherit;color:var(--brand);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lenke.kompakt{font-size:14px}
+.maaned{font-size:12px;font-weight:600;color:var(--ink-3);padding:8px 20px 4px 68px}
+
+.traad{list-style:none;margin:0;padding:0}
+.brev{position:relative;padding:12px 20px 12px 68px;border-top:1px solid var(--rule-subtle-color)}
+.brev::before{content:'';position:absolute;left:36px;top:0;bottom:0;border-left:1px solid var(--rule-strong-color)}
+.brev:first-child::before{top:22px}.brev:last-child::before{bottom:auto;height:22px}
+.part{position:absolute;left:20px;top:12px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1.5px solid var(--ink);font-size:12px;font-weight:600;z-index:1}
+.part.bh{background:var(--ink);color:var(--surface)}
+.brev.gjeldende{background:var(--flate-gjeldende)}
+.brev.valgt{box-shadow:inset 3px 0 0 var(--ink)}
+.meta{font-size:12px;color:var(--ink-3)}
+.brev h3{font-size:16px;font-weight:600;margin-top:2px}
+.brev .tekst{color:var(--ink-2);margin-top:6px}
+.knapper{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.knapp{display:inline-flex;align-items:center;font:inherit;font-size:16px;font-weight:500;min-height:44px;padding:0 18px;border-radius:var(--r-knapp);border:1.5px solid var(--brand);text-decoration:none;cursor:pointer}
+.knapp.primaer{background:var(--brand);color:var(--on-brand)}
+.knapp.sekundaer{background:var(--surface);color:var(--brand)}
+/* A: raden for et varsel som ikke er sendt, har stiplet ring, som «Svar ikke registrert». */
+.brev.tom .part{border-style:dashed;color:var(--ink-3)}
+.brev.tom{padding-block:10px}
+.brev.tom p{color:var(--ink-3);line-height:32px;display:flex;flex-wrap:wrap;gap:0 16px;align-items:baseline}
+
+.tomt{padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.tomt h2{font-size:16px;font-weight:600}
+.tomt p{color:var(--ink-2)}
+
+/* B: varslene i saken, én rad per bestemmelse. */
+.varsler h2{font-size:16px;font-weight:600;padding:16px 20px 8px}
+.varsler ul{list-style:none;margin:0;padding:0 20px 8px}
+.varsler li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:12px 0;border-top:1px solid var(--rule-subtle-color);align-items:baseline}
+.varsler .navn{font-weight:600}
+.varsler .gitt{grid-column:1/-1;color:var(--ink-2)}
+.varsler li .lenke{grid-column:2;grid-row:1}
+
+.liste{list-style:none;margin:0;padding:0 20px}
+.liste a{display:flex;justify-content:space-between;padding:14px 0;border-top:1px solid var(--rule-subtle-color);font-weight:600;text-decoration:none}
+.liste li:first-child a{border-top:0}
+.liste a::after{content:'›';color:var(--ink-3)}
+.trekk{padding:16px 0;margin:0 0 0;border-top:1px solid var(--rule-color)}
+.trekk b{display:block}
+.trekk span{color:var(--ink-3)}
+
+.brevark{padding:20px}
+.brevark .etikett{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--ink-3)}
+.brevark h2{font-size:18px;font-weight:600;margin:16px 0 8px}
+.brevark p{color:var(--ink-2);margin-top:8px}
+.skjema{padding:20px;display:flex;flex-direction:column;gap:16px}
+.skjema h2{font-size:20px;font-weight:600}
+.felt{display:flex;flex-direction:column;gap:6px}
+.felt label{font-weight:600}
+.felt textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--rule-strong-color);border-radius:6px;padding:10px 12px;min-height:96px}
+.navnevalg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.navnevalg{grid-template-columns:1fr}}
+.navnevalg h3{font-size:14px;font-weight:600;padding:12px 20px 0}
+.navnevalg .brev{border-top:0}
+</style>
+</head>
+<body>
+<div class="prove" role="region" aria-label="Prøven">
+  <strong>Versjon 1</strong>
+  <ul>
+    <li><a href="#a-te">A · krav sendt</a></li>
+    <li><a href="#a-tomt">A · tomt spor</a></li>
+    <li><a href="#b-te">B · krav sendt</a></li>
+    <li><a href="#b-tomt">B · tomt spor</a></li>
+    <li><a href="#b-bh">B · byggherren</a></li>
+    <li><a href="#navnet">Navnet på datohandlingen</a></li>
+  </ul>
+  <label><input type="checkbox" id="vis-spor"> Vis sporbarhet</label>
+</div>
+
+<!-- ───────────── A, krav sendt (totalentreprenøren) ───────────── -->
+<section class="tilstand" id="a-te" aria-label="A, krav sendt">
+  <header class="topp"><div class="topp-inner">
+    <p class="sti"><b>Varden</b> › Operatunnelen — Parsell 3 › KOE-17 · Partene ser stillingen i vederlaget</p>
+    <nav class="faner" aria-label="Sporene"><a href="#a-te">Svikt i byggherrens prosjektering</a><a href="#a-te" aria-current="page">Vederlagsjustering</a><a href="#a-te">Fristforlengelse</a></nav>
+  </div></header>
+  <div class="kolonner">
+    <div class="venstre">
+      <section class="kort" aria-labelledby="a-te-t">
+        <div class="hode"><h1 id="a-te-t">Vederlagsjustering <small>pkt. 34</small></h1><p>Byggherren sendte siste brev 1. oktober 2026.</p></div>
+        <div class="traadhode"><h2>Brevene, nyeste først</h2><a class="lenke kompakt" href="#a-te">Send innlegg</a><a class="lenke kompakt" href="#a-te">Legg til korrespondanse</a></div>
+        <ol class="traad">
+          <li class="brev tom" data-spor="U-8"><span class="part" aria-hidden="true">TE</span>
+            <p>Varsel etter punkt 34.1.3 <a class="lenke kompakt" href="#varsel" aria-label="Send varsel etter punkt 34.1.3">Send varsel</a></p></li>
+          <li class="brev tom" data-spor="U-8"><span class="part" aria-hidden="true">TE</span>
+            <p>Varsel etter punkt 34.3.3 <a class="lenke kompakt" href="#varsel" aria-label="Send varsel etter punkt 34.3.3">Send varsel</a></p></li>
+          <li class="brev tom" data-spor="U-8"><span class="part" aria-hidden="true">TE</span>
+            <p>Varsel etter punkt 34.4 <a class="lenke kompakt" href="#varsel" aria-label="Send varsel etter punkt 34.4">Send varsel</a></p></li>
+          <li class="brev gjeldende valgt"><span class="part bh" aria-hidden="true">BH</span>
+            <p class="meta">brev 4 · 1. okt. · gjeldende svar på brev 3</p>
+            <h3>Svar på krav om vederlagsjustering</h3>
+            <p class="tekst">Akseptfrist 15. oktober 2026</p>
+            <div class="knapper"><a class="knapp primaer" href="#a-te">Oppdater kravet</a><a class="knapp sekundaer" href="#a-te">Godta svaret</a></div></li>
+          <li class="brev gjeldende"><span class="part" aria-hidden="true">TE</span>
+            <p class="meta">brev 3 · 1. okt. · gjeldende krav, besvart i brev 4</p>
+            <h3>Krav om vederlagsjustering</h3>
+            <p class="tekst">Totalentreprenøren har ikke oppgitt når utgiftene ble kjent.</p>
+            <a class="lenke kompakt" href="#navnet">Oppgi datoen</a></li>
+          <li class="brev"><span class="part" aria-hidden="true">TE</span>
+            <p class="meta">brev 2 · 1. okt. · oppdatert i brev 3</p><h3>Krav om vederlagsjustering</h3></li>
+        </ol>
+      </section>
+      <section class="kort" aria-label="Kravet og svaret"><div class="brevark"><p class="etikett">KRAVET OG SVARET</p><p>Som i dag.</p></div></section>
+      <section class="kort" aria-label="Det du kan gjøre nå"><ul class="liste"><li class="trekk"><b>Trekk kravet</b><span>Du gir avkall på hele kravet, også det byggherren har godkjent. Kravet kan ikke tas opp igjen.</span></li></ul></section>
+    </div>
+    <section class="kort" aria-label="Brevet"><div class="brevark"><p class="etikett">BREVET · BREV 4</p><h2>Svar på krav om vederlagsjustering i sak KOE-17</h2><p>Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-03.</p></div></section>
+  </div>
+</section>
+
+<!-- ───────────── A, tomt spor (totalentreprenøren) ───────────── -->
+<section class="tilstand" id="a-tomt" aria-label="A, tomt spor">
+  <header class="topp"><div class="topp-inner">
+    <p class="sti"><b>Varden</b> › Operatunnelen — Parsell 3 › KOE-17 · Vederlag og frist uten varsel eller krav</p>
+    <nav class="faner" aria-label="Sporene"><a href="#a-tomt">Manglende medvirkning eller leveranser fra byggherren</a><a href="#a-tomt" aria-current="page">Vederlagsjustering</a><a href="#a-tomt">Fristforlengelse</a></nav>
+  </div></header>
+  <div class="kolonner">
+    <div class="venstre">
+      <section class="kort" aria-labelledby="a-tomt-t">
+        <div class="hode"><h1 id="a-tomt-t">Vederlagsjustering <small>pkt. 34</small></h1></div>
+        <div class="tomt">
+          <h2>Ingen varsel eller krav i saken</h2>
+          <p>Totalentreprenøren har ikke sendt eller lagt til et varsel eller krav om vederlagsjustering i saken.</p>
+          <div class="knapper"><a class="knapp primaer" href="#a-tomt">Send krav om vederlagsjustering</a></div>
+        </div>
+        <div class="traadhode"><h2>Brevene, nyeste først</h2><a class="lenke kompakt" href="#a-tomt">Legg til korrespondanse</a></div>
+        <ol class="traad">
+          <li class="brev tom" data-spor="U-8"><span class="part" aria-hidden="true">TE</span><p>Varsel etter punkt 34.1.2 <a class="lenke kompakt" href="#varsel" aria-label="Send varsel etter punkt 34.1.2">Send varsel</a></p></li>
+          <li class="brev tom" data-spor="U-8"><span class="part" aria-hidden="true">TE</span><p>Varsel etter punkt 34.1.3 <a class="lenke kompakt" href="#varsel" aria-label="Send varsel etter punkt 34.1.3">Send varsel</a></p></li>
+          <li class="brev tom" data-spor="U-8"><span class="part" aria-hidden="true">TE</span><p>Varsel etter punkt 34.3.3 <a class="lenke kompakt" href="#varsel" aria-label="Send varsel etter punkt 34.3.3">Send varsel</a></p></li>
+          <li class="brev tom" data-spor="U-8"><span class="part" aria-hidden="true">TE</span><p>Varsel etter punkt 34.4 <a class="lenke kompakt" href="#varsel" aria-label="Send varsel etter punkt 34.4">Send varsel</a></p></li>
+        </ol>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── B, krav sendt (totalentreprenøren) ───────────── -->
+<section class="tilstand" id="b-te" aria-label="B, krav sendt">
+  <header class="topp"><div class="topp-inner">
+    <p class="sti"><b>Varden</b> › Operatunnelen — Parsell 3 › KOE-17 · Partene ser stillingen i vederlaget</p>
+    <nav class="faner" aria-label="Sporene"><a href="#b-te">Svikt i byggherrens prosjektering</a><a href="#b-te" aria-current="page">Vederlagsjustering</a><a href="#b-te">Fristforlengelse</a></nav>
+  </div></header>
+  <div class="kolonner">
+    <div class="venstre">
+      <section class="kort" aria-labelledby="b-te-t">
+        <div class="hode"><h1 id="b-te-t">Vederlagsjustering <small>pkt. 34</small></h1><p>Byggherren sendte siste brev 1. oktober 2026.</p></div>
+        <div class="traadhode"><h2>Brevene, nyeste først</h2><a class="lenke kompakt" href="#b-te">Send innlegg</a><a class="lenke kompakt" href="#b-te">Legg til korrespondanse</a></div>
+        <ol class="traad">
+          <li class="brev gjeldende valgt"><span class="part bh" aria-hidden="true">BH</span>
+            <p class="meta">brev 4 · 1. okt. · gjeldende svar på brev 3</p>
+            <h3>Svar på krav om vederlagsjustering</h3>
+            <p class="tekst">Akseptfrist 15. oktober 2026</p>
+            <div class="knapper"><a class="knapp primaer" href="#b-te">Oppdater kravet</a><a class="knapp sekundaer" href="#b-te">Godta svaret</a></div></li>
+          <li class="brev gjeldende"><span class="part" aria-hidden="true">TE</span>
+            <p class="meta">brev 3 · 1. okt. · gjeldende krav, besvart i brev 4</p>
+            <h3>Krav om vederlagsjustering</h3>
+            <p class="tekst">Totalentreprenøren har ikke oppgitt når utgiftene ble kjent.</p>
+            <a class="lenke kompakt" href="#navnet">Oppgi datoen</a></li>
+          <li class="brev"><span class="part" aria-hidden="true">TE</span>
+            <p class="meta">brev 2 · 1. okt. · oppdatert i brev 3</p><h3>Krav om vederlagsjustering</h3></li>
+        </ol>
+      </section>
+      <section class="kort varsler" aria-labelledby="b-te-v" data-spor="U-9 · U-10">
+        <h2 id="b-te-v">Varsler om vederlagsjustering i saken</h2>
+        <ul>
+          <li><span class="navn">Etter punkt 34.1.2</span><span class="gitt">Gitt med kravet i <a href="#b-te">brev 2</a>, 1. oktober 2026</span></li>
+          <li><span class="navn">Etter punkt 34.1.3</span><span class="gitt">Gitt med kravet i <a href="#b-te">brev 3</a>, 1. oktober 2026</span><a class="lenke kompakt" href="#varsel" aria-label="Send et nytt varsel etter punkt 34.1.3">Send et nytt varsel</a></li>
+          <li><span class="navn">Etter punkt 34.3.3</span><a class="lenke kompakt" href="#varsel" aria-label="Send varsel etter punkt 34.3.3">Send varsel</a></li>
+          <li><span class="navn">Etter punkt 34.4</span><a class="lenke kompakt" href="#varsel" aria-label="Send varsel etter punkt 34.4">Send varsel</a></li>
+        </ul>
+      </section>
+      <section class="kort" aria-label="Kravet og svaret"><div class="brevark"><p class="etikett">KRAVET OG SVARET</p><p>Som i dag.</p></div></section>
+      <section class="kort" aria-label="Det du kan gjøre nå"><ul class="liste"><li class="trekk"><b>Trekk kravet</b><span>Du gir avkall på hele kravet, også det byggherren har godkjent. Kravet kan ikke tas opp igjen.</span></li></ul></section>
+    </div>
+    <section class="kort" aria-label="Brevet"><div class="brevark"><p class="etikett">BREVET · BREV 4</p><h2>Svar på krav om vederlagsjustering i sak KOE-17</h2><p>Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-03.</p></div></section>
+  </div>
+</section>
+
+<!-- ───────────── B, tomt spor (totalentreprenøren) ───────────── -->
+<section class="tilstand" id="b-tomt" aria-label="B, tomt spor">
+  <header class="topp"><div class="topp-inner">
+    <p class="sti"><b>Varden</b> › Operatunnelen — Parsell 3 › KOE-17 · Vederlag og frist uten varsel eller krav</p>
+    <nav class="faner" aria-label="Sporene"><a href="#b-tomt">Manglende medvirkning eller leveranser fra byggherren</a><a href="#b-tomt" aria-current="page">Vederlagsjustering</a><a href="#b-tomt">Fristforlengelse</a></nav>
+  </div></header>
+  <div class="kolonner">
+    <div class="venstre">
+      <section class="kort" aria-labelledby="b-tomt-t">
+        <div class="hode"><h1 id="b-tomt-t">Vederlagsjustering <small>pkt. 34</small></h1></div>
+        <div class="tomt">
+          <h2>Ingen varsel eller krav i saken</h2>
+          <p>Totalentreprenøren har ikke sendt eller lagt til et varsel eller krav om vederlagsjustering i saken.</p>
+          <div class="knapper"><a class="knapp primaer" href="#b-tomt">Send krav om vederlagsjustering</a></div>
+        </div>
+        <div class="traadhode"><h2>Brevene, nyeste først</h2><a class="lenke kompakt" href="#b-tomt">Legg til korrespondanse</a></div>
+      </section>
+      <section class="kort varsler" aria-labelledby="b-tomt-v" data-spor="U-9">
+        <h2 id="b-tomt-v">Varsler om vederlagsjustering i saken</h2>
+        <ul>
+          <li><span class="navn">Etter punkt 34.1.2</span><a class="lenke kompakt" href="#varsel" aria-label="Send varsel etter punkt 34.1.2">Send varsel</a></li>
+          <li><span class="navn">Etter punkt 34.1.3</span><a class="lenke kompakt" href="#varsel" aria-label="Send varsel etter punkt 34.1.3">Send varsel</a></li>
+          <li><span class="navn">Etter punkt 34.3.3</span><a class="lenke kompakt" href="#varsel" aria-label="Send varsel etter punkt 34.3.3">Send varsel</a></li>
+          <li><span class="navn">Etter punkt 34.4</span><a class="lenke kompakt" href="#varsel" aria-label="Send varsel etter punkt 34.4">Send varsel</a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── B, byggherren ───────────── -->
+<section class="tilstand" id="b-bh" aria-label="B, byggherren">
+  <header class="topp"><div class="topp-inner">
+    <p class="sti"><b>Varden</b> › Operatunnelen — Parsell 3 › KOE-17 · Partene ser stillingen i vederlaget</p>
+    <nav class="faner" aria-label="Sporene"><a href="#b-bh">Svikt i byggherrens prosjektering</a><a href="#b-bh" aria-current="page">Vederlagsjustering</a><a href="#b-bh">Fristforlengelse</a></nav>
+  </div></header>
+  <div class="kolonner">
+    <div class="venstre">
+      <section class="kort" aria-labelledby="b-bh-t">
+        <div class="hode"><h1 id="b-bh-t">Vederlagsjustering <small>pkt. 34</small></h1><p>Byggherren sendte siste brev 1. oktober 2026.</p></div>
+        <div class="traadhode"><h2>Brevene, nyeste først</h2><a class="lenke kompakt" href="#b-bh">Send innlegg</a></div>
+        <ol class="traad">
+          <li class="brev gjeldende valgt"><span class="part bh" aria-hidden="true">BH</span><p class="meta">brev 4 · 1. okt. · gjeldende svar på brev 3</p><h3>Svar på krav om vederlagsjustering</h3><a class="lenke kompakt" href="#b-bh">Send nytt svar</a></li>
+          <li class="brev gjeldende"><span class="part" aria-hidden="true">TE</span><p class="meta">brev 3 · 1. okt. · gjeldende krav, besvart i brev 4</p><h3>Krav om vederlagsjustering</h3><p class="tekst">Totalentreprenøren har ikke oppgitt når utgiftene ble kjent.</p></li>
+          <li class="brev"><span class="part" aria-hidden="true">TE</span><p class="meta">brev 2 · 1. okt. · oppdatert i brev 3</p><h3>Krav om vederlagsjustering</h3></li>
+        </ol>
+      </section>
+      <section class="kort varsler" aria-labelledby="b-bh-v" data-spor="U-10 · U-11">
+        <h2 id="b-bh-v">Varsler om vederlagsjustering i saken</h2>
+        <ul>
+          <li><span class="navn">Etter punkt 34.1.2</span><span class="gitt">Gitt med kravet i <a href="#b-bh">brev 2</a>, 1. oktober 2026</span></li>
+          <li><span class="navn">Etter punkt 34.1.3</span><span class="gitt">Gitt med kravet i <a href="#b-bh">brev 3</a>, 1. oktober 2026</span></li>
+        </ul>
+      </section>
+    </div>
+    <section class="kort" aria-label="Brevet"><div class="brevark"><p class="etikett">BREVET · BREV 4</p><h2>Svar på krav om vederlagsjustering i sak KOE-17</h2></div></section>
+  </div>
+</section>
+
+<!-- ───────────── Skjemaet for varselet ───────────── -->
+<section class="tilstand" id="varsel" aria-label="Skjemaet for varselet">
+  <header class="topp"><div class="topp-inner"><p class="sti"><b>Varden</b> › Operatunnelen — Parsell 3 › KOE-17</p></div></header>
+  <div class="kolonner">
+    <div class="venstre">
+      <section class="kort" aria-labelledby="varsel-t" data-spor="U-9">
+        <div class="skjema">
+          <h2 id="varsel-t">Varsel etter punkt 34.3.3</h2>
+          <p class="meta">Skjemaet er som i dag (BF-14, «Bare varsle»). Det sendes som et eget brev.</p>
+          <div class="felt"><label for="varsel-b">Hva varselet gjelder</label><textarea id="varsel-b"></textarea></div>
+          <div class="knapper"><a class="knapp primaer" href="#b-te">Se brevet før sending</a><a class="knapp sekundaer" href="#b-te">Avbryt</a></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Navnet på datohandlingen ───────────── -->
+<section class="tilstand" id="navnet" aria-label="Navnet på datohandlingen">
+  <header class="topp"><div class="topp-inner"><p class="sti"><b>Varden</b> › Operatunnelen — Parsell 3 › KOE-17 · Navnet på handlingen ved varselet etter punkt 34.1.3</p></div></header>
+  <div class="kolonner" style="grid-template-columns:1fr">
+    <div class="navnevalg" data-spor="U-12">
+      <section class="kort" aria-labelledby="n1"><h3 id="n1">1 · Som i dag</h3><ol class="traad">
+        <li class="brev gjeldende"><span class="part" aria-hidden="true">TE</span><p class="meta">brev 3 · 1. okt.</p><h3>Krav om vederlagsjustering</h3><p class="tekst">Totalentreprenøren har ikke oppgitt når utgiftene ble kjent.</p><a class="lenke kompakt" href="#navnet">Oppgi datoen</a></li>
+        <li class="brev gjeldende"><span class="part" aria-hidden="true">TE</span><p class="meta">brev 3 · 1. okt.</p><h3>Krav om vederlagsjustering</h3><p class="tekst">Totalentreprenøren oppgir at utgiftene ble kjent 12. september 2026.</p><a class="lenke kompakt" href="#navnet">Endre datoen</a></li></ol></section>
+      <section class="kort" aria-labelledby="n2"><h3 id="n2">2 · Sier hva som oppgis, så «Endre datoen» ved datoen</h3><ol class="traad">
+        <li class="brev gjeldende"><span class="part" aria-hidden="true">TE</span><p class="meta">brev 3 · 1. okt.</p><h3>Krav om vederlagsjustering</h3><p class="tekst">Totalentreprenøren har ikke oppgitt når utgiftene ble kjent.</p><a class="lenke kompakt" href="#navnet">Oppgi når utgiftene ble kjent</a></li>
+        <li class="brev gjeldende"><span class="part" aria-hidden="true">TE</span><p class="meta">brev 3 · 1. okt.</p><h3>Krav om vederlagsjustering</h3><p class="tekst">Totalentreprenøren oppgir at utgiftene ble kjent 12. september 2026.</p><a class="lenke kompakt" href="#navnet">Endre datoen</a></li></ol></section>
+      <section class="kort" aria-labelledby="n3"><h3 id="n3">3 · Sier hva som oppgis, begge veier</h3><ol class="traad">
+        <li class="brev gjeldende"><span class="part" aria-hidden="true">TE</span><p class="meta">brev 3 · 1. okt.</p><h3>Krav om vederlagsjustering</h3><p class="tekst">Totalentreprenøren har ikke oppgitt når utgiftene ble kjent.</p><a class="lenke kompakt" href="#navnet">Oppgi når utgiftene ble kjent</a></li>
+        <li class="brev gjeldende"><span class="part" aria-hidden="true">TE</span><p class="meta">brev 3 · 1. okt.</p><h3>Krav om vederlagsjustering</h3><p class="tekst">Totalentreprenøren oppgir at utgiftene ble kjent 12. september 2026.</p><a class="lenke kompakt" href="#navnet">Endre når utgiftene ble kjent</a></li></ol></section>
+    </div>
+  </div>
+</section>
+
+<script>
+  const boks = document.getElementById('vis-spor');
+  boks.addEventListener('change', () => document.body.classList.toggle('vis-spor', boks.checked));
+</script>
+</body>
+</html>
