@@ -2840,7 +2840,8 @@
             "TE ser at svaret ikke er en endringsordre, fordi byggherren gjør gjeldende at varselet kom for sent, og at svarene på vederlag og frist gjelder subsidiært (D-4, D-5).",
             "TE ser at «Godta svaret» registrerer at partene er enige i byggherrens standpunkt, også at varselet kom for sent, at enigheten om vederlag og frist da ikke får virkning, og at saken ikke avsluttes, fordi byggherren er subsidiært enig i forholdet (T-5).",
             "TE ser at en ny versjon av påberopelsen har samme hjemmel, og at trekket av påberopelsen også trekker kravene om vederlag og frist (T-6).",
-            "BH ser at BH kan sende et nytt svar, og at det forrige svaret står som det ble sendt, også en endringsordre i det (D-12, T-2, T-4). Nytt svar bygges i et eget issue."
+            "BH ser at BH kan sende et nytt svar, og at det forrige svaret står som det ble sendt, også en endringsordre i det (D-12, T-2, T-4). Nytt svar bygges i et eget issue.",
+            "TE ser på siden for forholdet datoen pålegget ble mottatt og påberopelsen som varsel om irregulær endring i tidslinja «Varsler og datoer», fordi punkt 32.2 gjelder kategorien (U-9 i BF-52)."
           ],
           "neste": {
             "part": "TE",
@@ -4105,7 +4106,8 @@
             "TE ser gjeldende frist for hver registrerte frist, og den nye fristen ved dagene i kravet og i hvert lag. Brevet angir bare dagene, så datoene er regnet av visningen.",
             "TE ser forbeholdet om at forholdet ikke er besvart én gang, med lenke til forholdet.",
             "TE ser akseptfristen ved byggherrens svar, og at løsningen ikke knytter noen virkning til den. Aksepten gjelder hele svaret, med alle lagene og alle fristene.",
-            "TE ser «Oppdater kravet» uten hjelpetekst, og at «Trekk kravet» er et avkall. Skjemaet for det nye kravet sier at svaret ikke kan godtas her når brevet er sendt, og at en frist som tas ut, kan tas med igjen i et senere brev. «Anse avslaget som pålegg om forsering» står fordi byggherren prinsipalt har avslått dager, og sier at forsering sendes som egen sak."
+            "TE ser «Oppdater kravet» uten hjelpetekst, og at «Trekk kravet» er et avkall. Skjemaet for det nye kravet sier at svaret ikke kan godtas her når brevet er sendt, og at en frist som tas ut, kan tas med igjen i et senere brev. «Anse avslaget som pålegg om forsering» står fordi byggherren prinsipalt har avslått dager, og sier at forsering sendes som egen sak.",
+            "TE ser varselet om fristforlengelse i brev 2 og akseptfristen i tidslinja «Varsler og datoer» under tråden, uten blokken «Varsler du kan sende», fordi kjernen ikke tilbyr et nytt varsel etter kravet (U-8 i BF-52, D-3 i BF-20)."
           ],
           "neste": {
             "part": "BH",
@@ -10641,7 +10643,8 @@
           "forstaaelse": [
             "TE ser brevene i tråden, varslene som er gitt med kravene i brev 2 og 3 og akseptfristen i tidslinja «Varsler og datoer», og varslene etter punkt 34.3.3 og 34.4 i blokken under (steg 1, U-1–U-4).",
             "TE ser ved varselet i brev 3 hvilke utgifter datoen gjelder, og at det særskilte varselet ikke kan sendes på nytt (steg 5, U-7, D-5).",
-            "BH ser tidslinja, ikke blokken (steg 4, U-5)."
+            "BH ser tidslinja, ikke blokken (steg 4, U-5).",
+            "TE ser på siden for forholdet datoen TE ble klar over forholdet, varslene gitt med kravene i brev 2 og 3 og akseptfristen i tidslinja for hele saken, uten blokk. Påberopelsen står ikke som varsel, fordi punkt 32.2 ikke gjelder svikt i prosjekteringen (U-9)."
           ],
           "neste": {
             "part": "TE",

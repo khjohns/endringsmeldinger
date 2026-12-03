@@ -19,7 +19,6 @@
     klarOverForholdet,
     kunnskapsdatoene,
     oppfoelgingene,
-    oppgitteDatoer,
     type Brevet,
     type Sideprops,
     sendtSammeDag,
@@ -31,8 +30,8 @@
     kravetOgSvaret,
     varseletIEldreKrav,
     varsleneIKravene,
-    varsellinjene,
   } from './vederlagsoversikt';
+  import { akseptfristene, datoeneITidslinja, varsellinjeneIVederlaget } from './varsellinjene';
   import { akseptfristen, avsluttetAvTeFoer, brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
 
   let {
@@ -83,25 +82,9 @@
   // Tidslinja under tråden har varslene som er gitt, datoene partene har oppgitt og fristene, ikke
   // brevene (U-1 og U-3 i BF-52). Datoen et dokument lagt til ble sendt, står ved varselet, og
   // datoene i påberopelsen står på siden for forholdet (U-9).
-  const varsellinjer = $derived(varsellinjene(u, alle));
-  const oppgitte = $derived(
-    oppgitteDatoer(u).filter((d) => d.spor.includes('vederlag') && d.hva !== 'sendt')
-  );
-  const fristlinjer = $derived.by(() => {
-    if (!akseptfrist) return [];
-    const b = alle.find((x) => x.id === akseptfrist.brev);
-    return b
-      ? [
-          {
-            noekkel: 'akseptfrist',
-            naar: akseptfrist.dato,
-            hva: VARSLENE.akseptfrist,
-            kilde: VARSLENE.akseptfristKilde(b),
-            krevd: false,
-          },
-        ]
-      : [];
-  });
+  const varsellinjer = $derived(varsellinjeneIVederlaget(u, alle));
+  const oppgitte = $derived(datoeneITidslinja(u, ['vederlag']));
+  const fristlinjer = $derived(akseptfristene(u, ['vederlag'], alle));
   const svaretI = $derived(
     new Map(u.spor.vederlag.svar.map((s) => [s.dokument, u.svar[s.id]?.kunnskapsdato ?? null]))
   );

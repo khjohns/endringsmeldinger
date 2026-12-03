@@ -206,23 +206,16 @@
             ? `krav:${spor}`
             : null
   );
-  // Varslene totalentreprenøren kan sende i vederlaget står i blokken under tidslinja, ikke i
-  // kortet «Det du kan gjøre nå» (U-1, U-4 og U-6 i BF-52).
+  // Varslene totalentreprenøren kan sende i vederlaget og fristen står i blokken under tidslinja,
+  // ikke i kortet «Det du kan gjøre nå» (U-1, U-4, U-6 og U-8 i BF-52, U-1 i BF-51).
   const iBlokken = $derived(
-    spor === 'vederlag'
-      ? iSporet.flatMap((h) =>
-          h.type === 'sende_varsel' && h.hjemmel !== null && erVederlagsvarselhjemmel(h.hjemmel)
-            ? [{ noekkel: h.noekkel, hjemmel: h.hjemmel }]
-            : []
-        )
-      : []
-  );
-  // I fristen uten varsel eller krav står det første varselet kjernen tilbyr, ved siden av det
-  // første kravet (U-1 i BF-51). De andre står i kortet med kravet.
-  const varselVedSiden = $derived(
-    tomt && spor === 'frist' && primaer === 'krav:frist'
-      ? (iSporet.find((h) => h.type === 'sende_varsel')?.noekkel ?? null)
-      : null
+    iSporet.flatMap((h) =>
+      h.type === 'sende_varsel' &&
+      h.hjemmel !== null &&
+      (h.hjemmel === '33.4' || erVederlagsvarselhjemmel(h.hjemmel))
+        ? [{ noekkel: h.noekkel, hjemmel: h.hjemmel }]
+        : []
+    )
   );
   // Aksepten åpnes her, og resten av skjemaene hos kalleren (#1663).
   const bygget = $derived([...(kanGodta ? [`godta:${spor}`] : []), ...skjemaene]);
@@ -245,7 +238,6 @@
         (h) =>
           h.noekkel !== primaer &&
           !iSammeSvar(h.noekkel) &&
-          h.noekkel !== varselVedSiden &&
           !iBlokken.some((v) => v.noekkel === h.noekkel) &&
           h.type !== 'korrigere' &&
           h.type !== 'oppgi_kunnskapsdato' &&
@@ -608,7 +600,7 @@
 {/snippet}
 
 {#snippet ikkeBygget()}
-  {#if (primaer && !primaerBygget) || [revidere, varselVedSiden].some((n) => n && !bygget.includes(n))}
+  {#if (primaer && !primaerBygget) || (revidere && !bygget.includes(revidere))}
     <!-- Den levende regionen står fra start, så teksten leses opp når den kommer (#1636). -->
     <p class="dempet" role="status">{primaerIkkeBygget ? HANDLINGENE.ikkeBygget : ''}</p>
   {/if}
@@ -634,12 +626,6 @@
 {#snippet vedBrevet(ved: string | null = null)}
   <div class="knapper">
     {#if primaer}{@render primaerknapp(primaer)}{/if}
-    {#if varselVedSiden}
-      {@const n = varselVedSiden}
-      <Knapp onclick={() => (bygget.includes(n) ? velg(n) : (primaerIkkeBygget = true))}
-        >{innsigelsestekst(n)}</Knapp
-      >
-    {/if}
     {#if godtaVedBrevet}
       <Knapp onclick={() => velg(`godta:${spor}`)} aria-describedby={hindringFor(`godta:${spor}`)}
         >{HANDLINGENE.godta(avslag)}</Knapp

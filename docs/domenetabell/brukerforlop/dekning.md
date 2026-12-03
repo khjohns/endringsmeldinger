@@ -100,7 +100,7 @@ på kilden, men har ingen kontroller ennå.
 | [GR-U8](../../plans/vedtak.md#gr-u8) | — | BF-44 te-har-mottatt-svaret | — |
 | [GR-U9](../../plans/vedtak.md#gr-u9) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [GR-U10](../../plans/vedtak.md#gr-u10) | — | BF-08 te-har-mottatt-svaret | — |
-| [GR-U11](../../plans/vedtak.md#gr-u11) | — | BF-05 start | — |
+| [GR-U11](../../plans/vedtak.md#gr-u11) | — | BF-05 start, BF-08 te-har-mottatt-svaret, BF-52 te-har-mottatt-svaret | — |
 | [GR-U12](../../plans/vedtak.md#gr-u12) | BF-08 te-har-mottatt-svaret | BF-08 te-har-mottatt-svaret | — |
 | [GR-U13](../../plans/vedtak.md#gr-u13) | — | BF-08 bh-har-mottatt-paaberopelsen | BF-06 |
 | [GR-U14](../../plans/vedtak.md#gr-u14) | — | BF-08 bh-har-mottatt-paaberopelsen | BF-06 |
@@ -110,7 +110,7 @@ på kilden, men har ingen kontroller ennå.
 | [GR-U23](../../plans/vedtak.md#gr-u23) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [GR-U27](../../plans/vedtak.md#gr-u27) | BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak, BF-50 datoen-er-rettet-i-en-lukket-sak | BF-02A te-har-mottatt-svaret, BF-03 innlegg-etter-enigheten, BF-48 te-har-mottatt-svaret, BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak, BF-51 fristsporet-er-tomt | BF-06, BF-10 |
 | [GR-U28](../../plans/vedtak.md#gr-u28) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
-| [GR-U31](../../plans/vedtak.md#gr-u31) | — | BF-05 start, BF-08 bh-har-mottatt-paaberopelsen | — |
+| [GR-U31](../../plans/vedtak.md#gr-u31) | — | BF-05 start, BF-08 bh-har-mottatt-paaberopelsen, BF-08 te-har-mottatt-svaret, BF-52 te-har-mottatt-svaret | — |
 | [GR-U32](../../plans/vedtak.md#gr-u32) | — | BF-08 bh-har-mottatt-paaberopelsen | BF-06 |
 | [GR-U34](../../plans/vedtak.md#gr-u34) | BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | BF-08 bh-har-mottatt-paaberopelsen, BF-08 te-har-mottatt-svaret, BF-08 te-har-godtatt-svaret, BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | — |
 | [GR-U35](../../plans/vedtak.md#gr-u35) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
@@ -255,7 +255,7 @@ på kilden, men har ingen kontroller ennå.
 | [MM-U21](../../plans/vedtak.md#mm-u21) | — | BF-05 start | BF-06 |
 | [MM-U23](../../plans/vedtak.md#mm-u23) | — | — | BF-01V |
 | [MM-U24](../../plans/vedtak.md#mm-u24) | — | BF-46 te-etter-akseptfristen, BF-46 bh-har-mottatt-aksepten | — |
-| [MM-U25](../../plans/vedtak.md#mm-u25) | BF-52 te-skal-kreve-vederlaget | BF-52 te-har-mottatt-svaret | BF-01V |
+| [MM-U25](../../plans/vedtak.md#mm-u25) | BF-52 te-skal-kreve-vederlaget | BF-45 te-har-mottatt-svaret, BF-52 te-har-mottatt-svaret | BF-01V |
 | [MM-U28](../../plans/vedtak.md#mm-u28) | — | — | BF-01V |
 | [MM-U30](../../plans/vedtak.md#mm-u30) | — | BF-03 te-har-sendt-innlegg, BF-46 bh-har-mottatt-aksepten, BF-51 sporene-er-tomme | — |
 | [MM-U32](../../plans/vedtak.md#mm-u32) | — | — | BF-01V |
@@ -367,7 +367,7 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U6](../../plans/vedtak.md#vs-u6) | — | BF-37 te-skal-varsle | — |
 | [VS-U11](../../plans/vedtak.md#vs-u11) | — | — | BF-01V |
 | [VS-U14](../../plans/vedtak.md#vs-u14) | — | — | BF-14 |
-| [VS-U15](../../plans/vedtak.md#vs-u15) | — | — | BF-20 |
+| [VS-U15](../../plans/vedtak.md#vs-u15) | — | BF-45 te-har-mottatt-svaret | BF-20 |
 | [VS-U16](../../plans/vedtak.md#vs-u16) | — | BF-37 te-skal-varsle, BF-49 te-har-lagt-til-varselet | BF-20 |
 | [VS-U17](../../plans/vedtak.md#vs-u17) | — | — | BF-20 |
 | [VS-U18](../../plans/vedtak.md#vs-u18) | — | — | BF-20 |

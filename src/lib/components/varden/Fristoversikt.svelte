@@ -2,14 +2,17 @@
   Siden for fristforlengelsen i oppsett B (BF-45, U-1 og U-14, som BF-44 U-16): hodet med overskriften
   og hjemmelen dempet etter, brevtråden med dagene for hver frist ved brevet med kravet (U-12),
   varselet med avstanden fra datoen TE oppgir (U-8), veiledningen under byggherrens forespørsel
-  (U-9) og akseptfristen over handlingene ved byggherrens svar (U-11). Under tråden står kortet
-  «Kravet og svaret» (U-2–U-5), eller kortet om kravet når dagene ikke er angitt (U-9).
+  (U-9) og akseptfristen over handlingene ved byggherrens svar (U-11). Under tråden står tidslinja
+  «Varsler og datoer» og blokken «Varsler du kan sende», som på siden for vederlaget (U-8 i BF-52),
+  og under dem kortet «Kravet og svaret» (U-2–U-5), eller kortet om kravet når dagene ikke er
+  angitt (U-9).
 -->
 <script lang="ts">
   import Brevtraad from './Brevtraad.svelte';
   import Datolinjer from './Datolinjer.svelte';
   import Kravkort from './Kravkort.svelte';
   import Sporside from './Sporside.svelte';
+  import Tidslinje from './Tidslinje.svelte';
   import KravetOgSvaretIFristen from './KravetOgSvaretIFristen.svelte';
   import Melding from './Melding.svelte';
   import {
@@ -23,7 +26,8 @@
     type Sideprops,
     sendtSammeDag,
   } from './lesing';
-  import { FRISTEN, dagensDato, kalenderdager } from './tekster';
+  import { FRISTEN, VARSLENE, dagensDato, kalenderdager } from './tekster';
+  import { akseptfristene, datoeneITidslinja, varsellinjeneIFristen } from './varsellinjene';
   import { kravdagene, kravetOgSvaretIFristen } from './fristoversikt';
   import { akseptfristen, brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
 
@@ -44,6 +48,7 @@
     brevet,
     traadlenkene,
     merknad,
+    varselblokk,
   }: Sideprops = $props();
 
   const alle = $derived(brevene(u));
@@ -60,6 +65,11 @@
     return f ? brevMedUtsagn(u, f.foresporsel) : null;
   });
   const varselbrev = $derived(varsel ? (alle.find((b) => b.id === varsel.dokument) ?? null) : null);
+  // Tidslinja under tråden har varslene som er gitt, datoene partene har oppgitt og fristene, ikke
+  // brevene (U-8 i BF-52, som U-3 i vederlaget).
+  const varsellinjer = $derived(varsellinjeneIFristen(u, alle));
+  const oppgitte = $derived(datoeneITidslinja(u, ['frist']));
+  const fristlinjer = $derived(akseptfristene(u, ['frist'], alle));
 </script>
 
 <!-- Dagene for hver frist ved brevet med kravet (U-12), og varselet uten dager (U-8). -->
@@ -112,6 +122,19 @@
     {brevet}
   />
 </Sporside>
+
+<!-- U-6 og U-8 i BF-52: tidslinja står når sporet har et varsel, en dato eller en frist. -->
+{#if varsellinjer.length || oppgitte.length || fristlinjer.length}
+  <Tidslinje
+    tittel={VARSLENE.tittel}
+    brev={[]}
+    datoer={oppgitte}
+    frister={fristlinjer}
+    varsler={varsellinjer}
+    {onles}
+  />
+{/if}
+{@render varselblokk?.()}
 
 {#if k}
   <KravetOgSvaretIFristen

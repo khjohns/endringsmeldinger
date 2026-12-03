@@ -399,6 +399,13 @@
             "EO-U39",
             "MM-U34"
           ]
+        },
+        {
+          "tekst": "TE ser på siden for forholdet datoen pålegget ble mottatt og påberopelsen som varsel om irregulær endring i tidslinja «Varsler og datoer», fordi punkt 32.2 gjelder kategorien (U-9 i BF-52).",
+          "kilde": [
+            "GR-U11",
+            "GR-U31"
+          ]
         }
       ]
     },
@@ -502,6 +509,11 @@
       "dato": "2026-11-26",
       "forhold": "#2426, HF-U35, HF-U37",
       "hva": "TEs aksept av svaret i steg 4 lukker ikke saken, fordi byggherren er subsidiært enig i forholdet (HF-U35 punkt 10). Et svar som også avslår forholdet subsidiært, lukker saken (HF-U37). Kontrollpunktet heter te-har-godtatt-svaret, og M-7, F-9, U-12, T-5, D-13 og G-13 følger vedtakene."
+    },
+    {
+      "dato": "2026-12-03",
+      "forhold": "#2601",
+      "hva": "Forståelsen ved «te-har-mottatt-svaret» har tidslinja «Varsler og datoer» etter U-8 og U-9 i BF-52."
     }
   ]
 }

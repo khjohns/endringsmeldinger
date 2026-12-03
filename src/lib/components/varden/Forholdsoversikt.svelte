@@ -2,12 +2,15 @@
   Siden for forholdet (#1449, prototypen `grunnlagsoversikt-v2.html` for det som er særskilt for
   forholdet): sporhodet har forholdet som tittel (OV-U78) og sier under den hvor saken står (BF-05
   U-10, oppdragsgiver 06.11, PR 1650), trekket (GR-U30), brevtråden med alle brevene i saken
-  (#1898) og «Tilknyttede krav». Brevtråden er den samme som på sidene for kravene.
+  (#1898), tidslinja «Varsler og datoer» for hele saken (U-9 i BF-52) og «Tilknyttede krav».
+  Brevtråden og tidslinja er de samme som på sidene for kravene. Siden har ingen blokk med varsler:
+  et varsel sendes fra siden for kravet det gjelder.
 -->
 <script lang="ts">
   import { avsluttetAvTe, avsluttetAvTeFoer, brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
   import Brevtraad from './Brevtraad.svelte';
   import Sporside from './Sporside.svelte';
+  import Tidslinje from './Tidslinje.svelte';
   import TilknyttedeKrav from './TilknyttedeKrav.svelte';
   import {
     brevITraaden,
@@ -18,7 +21,8 @@
     type Sideprops,
     sendtSammeDag,
   } from './lesing';
-  import { FORHOLDET } from './tekster';
+  import { FORHOLDET, VARSLENE } from './tekster';
+  import { akseptfristene, datoeneITidslinja, varsellinjeneISaken } from './varsellinjene';
 
   let {
     u,
@@ -50,6 +54,10 @@
   const trekket = $derived(
     u.spor.forhold.trukket ? (forholdsbrev.findLast((b) => b.art === 'trekk') ?? null) : undefined
   );
+  // U-9 i BF-52: varslene, datoene og fristene i alle sporene, med datoene i påberopelsen.
+  const varsellinjer = $derived(varsellinjeneISaken(u, alle, regler));
+  const oppgitte = $derived(datoeneITidslinja(u, ['forhold', 'vederlag', 'frist']));
+  const fristlinjer = $derived(akseptfristene(u, ['vederlag', 'frist'], alle));
 </script>
 
 <Sporside tittel={forholdet?.navn ?? FORHOLDET.utenNavn} siste={traad.at(-1)}>
@@ -84,6 +92,17 @@
     {brevet}
   />
 </Sporside>
+
+{#if varsellinjer.length || oppgitte.length || fristlinjer.length}
+  <Tidslinje
+    tittel={VARSLENE.tittel}
+    brev={[]}
+    datoer={oppgitte}
+    frister={fristlinjer}
+    varsler={varsellinjer}
+    {onles}
+  />
+{/if}
 
 <TilknyttedeKrav {u} {betegnelser} brev={alle} {onspor} />
 
