@@ -95,7 +95,9 @@ export function varsellinjeneIFristen(u: Utledning, alle: readonly Brevet[]): Va
 /**
  * U-9: varselet etter punkt 32.2, lagt til som korrespondanse eller gitt med påberopelsen.
  * Påberopelsen er varselet bare der varslingsplikten gjelder kategorien (GR-U11, GR-U31, svar B
- * 03.12 i #2601), som brevet sier.
+ * 03.12 i #2601). Kategorien er den i påberopelsen som er varselet, fordi bare den første
+ * påberopelsen sier at totalentreprenøren varsler etter punkt 32.2 (`kjerne/spor/forhold/tekst.ts`,
+ * MM-U50).
  */
 export function varsellinjeneIForholdet(
   u: Utledning,
@@ -106,12 +108,15 @@ export function varsellinjeneIForholdet(
   const id = varseletFoerBrevet(u, '32.2');
   const registrert = s.varsler['32.2'];
   const k = kravet(s, id);
-  const varselet: Varselet[] =
-    registrert && registrert.id === id
-      ? [{ ...registrert, gitt: 'lagt_til', sendt: datoenSomGjelder(u, registrert) }]
-      : k && gjelderVarslingsplikten(k, regler)
-        ? [{ ...k, hjemmel: '32.2', gitt: 'kravet', sendt: datoenSomGjelder(u, k) }]
-        : [];
+  // Som i fristen står varselet lagt til alltid, og påberopelsen når den er varselet.
+  const varselet: Varselet[] = [
+    ...(registrert
+      ? [{ ...registrert, gitt: 'lagt_til' as const, sendt: datoenSomGjelder(u, registrert) }]
+      : []),
+    ...(k && gjelderVarslingsplikten(k, regler)
+      ? [{ ...k, hjemmel: '32.2' as const, gitt: 'kravet' as const, sendt: datoenSomGjelder(u, k) }]
+      : []),
+  ];
   return linjene(varselet, alle);
 }
 

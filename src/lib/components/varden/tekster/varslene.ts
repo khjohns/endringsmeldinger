@@ -25,8 +25,10 @@ export const VARSLENE = haerdet({
   send: 'Send varsel',
   /** U-4: navnet for skjermleseren sier hvilket varsel. */
   sendNavn: (navn: string) => `Send ${liten(navn)}`,
-  /** U-3: brevet varselet er gitt i, med lenke til brevet i tråden. */
-  /** U-9: påberopelsen er varselet etter punkt 32.2 der punktet gjelder (GR-U11, GR-U31). */
+  /**
+   * U-3: brevet varselet er gitt i, før lenken til brevet i tråden. Påberopelsen er varselet etter
+   * punkt 32.2 der punktet gjelder (U-9, GR-U11, GR-U31).
+   */
   gittI: (hjemmel: Varselhjemmel, gitt: VarseletErGitt) =>
     hjemmel === '32.2' && gitt === 'kravet' ? 'Gitt med påberopelsen i' : VARSLENE_GITT[gitt],
   /** Lenken til brevet i tråden. */

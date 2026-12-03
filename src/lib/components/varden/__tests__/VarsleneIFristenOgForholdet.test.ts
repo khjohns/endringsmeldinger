@@ -103,7 +103,7 @@ describe('tidslinja på siden for forholdet (U-9 i BF-52)', () => {
   });
 
   it('påberopelsen står som varsel om irregulær endring der punkt 32.2 gjelder (svar B, GR-U11, GR-U31)', async () => {
-    await vis('BF-08', 'te-har-mottatt-svaret', 'BH', 'forhold');
+    await vis('BF-08', 'te-har-mottatt-svaret', 'TE', 'forhold');
     expect(linjene()).toEqual([
       expect.stringMatching(/Pålegget mottatt Oppgitt av totalentreprenøren i brev 1$/),
       expect.stringMatching(/Varsel om irregulær endring Gitt med påberopelsen i brev 1$/),
