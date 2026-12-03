@@ -587,6 +587,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'GRANT EXECUTE koe_api.godkjenner_i_pakken',
         'GRANT EXECUTE koe_api.godkjenningskjede',
         'GRANT EXECUTE koe_api.hent_jobb',
+        'GRANT EXECUTE koe_api.innboksens_sak',
         'GRANT EXECUTE koe_api.koblede_prosjekter',
         'GRANT EXECUTE koe_api.kontraktsfrister',
         'GRANT EXECUTE koe_api.kontraktsparter',
@@ -734,6 +735,35 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'koe_api.kvittert_sak',
         'koe_api.saker_i_prosjektet',
       ]);
+    });
+
+    it('innboksoppslaget har ingen rettigheter, bare eierskapskjeden i prosedyren som kjører som det, og slipper bare gjennom kvitteringen (#1210)', async () => {
+      const svar = await base.pool.request().query<{ rett: string; innlogging: number }>(
+        `SELECT CONCAT(p.state_desc, N' ', p.permission_name, N' ', p.class_desc) AS rett,
+                (SELECT COUNT(*) FROM sys.database_principals d
+                  WHERE d.name = N'koe_innboksoppslag' AND d.authentication_type_desc = N'NONE') AS innlogging
+           FROM sys.database_permissions p
+          WHERE p.grantee_principal_id = DATABASE_PRINCIPAL_ID(N'koe_innboksoppslag')`
+      );
+      expect(svar.recordset).toEqual([{ rett: 'GRANT CONNECT DATABASE', innlogging: 1 }]);
+      const somDen = await base.pool.request().query<{ prosedyre: string }>(
+        `SELECT CONCAT(OBJECT_SCHEMA_NAME(m.object_id), N'.', OBJECT_NAME(m.object_id)) AS prosedyre
+           FROM sys.sql_modules m
+          WHERE m.execute_as_principal_id = DATABASE_PRINCIPAL_ID(N'koe_innboksoppslag')`
+      );
+      expect(somDen.recordset.map((r) => r.prosedyre)).toEqual(['koe_api.innboksens_sak']);
+      const tabeller = await base.pool.request().query<{ tabell: string }>(
+        `SELECT DISTINCT OBJECT_NAME(p.target_object_id) AS tabell
+           FROM sys.security_predicates p
+          WHERE p.predicate_definition LIKE N'%innboksoppslag%'`
+      );
+      expect(tabeller.recordset.map((r) => r.tabell)).toEqual(['kvittering']);
+    });
+
+    it('kjøretiden kan ikke bli innboksoppslaget selv (#1210)', async () => {
+      expect(
+        await avvisning(kjoeretid.pool.request().query("EXECUTE AS USER = 'koe_innboksoppslag'"))
+      ).toBe(KAN_IKKE_BLI);
     });
 
     // Kilde: #846 og #829 punkt 1. `TRY_CAST(… AS nvarchar(n))` kutter en lengre verdi uten
