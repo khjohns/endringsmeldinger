@@ -146,6 +146,47 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.screenshot({ path: `${ut}/samme-traad-bh.png`, fullPage: true });
     },
   },
+  'samme-korrespondanse-kravskjema': {
+    tittel: 'Fundamentene i akse C',
+    formaal:
+      '#2609 (OV-U131): byggherren har lagt til totalentreprenørens brev med varselet etter punkt 33.4, og kravskjemaet for frist spør om varselet gitt før er samme korrespondanse.',
+    spor: 'frist',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'medvirkning',
+        navn: 'K-g1',
+        utdypning: 'Byggherren leverte tegningene for fundamentene tre uker etter avtalt tid.',
+      },
+      {
+        handling: 'registrert_brev',
+        part: 'BH',
+        avsender: 'TE',
+        sporene: ['frist'],
+        sendt: '2026-09-15',
+        korrespondansetype: 'brev',
+        beskrivelse: 'Varsel om fristforlengelse for fundamentene',
+        navn: 'R1',
+      },
+    ],
+    async iNettleseren({ te, saksrute, ut }) {
+      await te.goto(saksrute);
+      await te.getByRole('button', { name: 'Send krav om fristforlengelse' }).click({ timeout: 30_000 });
+      await te.getByRole('button', { name: 'Varselet er gitt før' }).click();
+      const samme = te.getByRole('group', {
+        name: /^Har byggherren lagt til varselet\?/,
+      });
+      await samme.waitFor();
+      await samme.getByRole('radio', { name: /^Varsel om fristforlengelse for fundamentene/ }).check();
+      await samme.scrollIntoViewIfNeeded();
+      await te.screenshot({ path: `${ut}/samme-kravskjema-te.png` });
+      await te.setViewportSize({ width: 390, height: 844 });
+      await samme.scrollIntoViewIfNeeded();
+      await te.screenshot({ path: `${ut}/samme-kravskjema-te-390.png` });
+    },
+  },
   'svar-lagt-til-innsigelsen': {
     tittel: 'Peling i akse C–F',
     formaal:

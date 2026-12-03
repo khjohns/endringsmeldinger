@@ -815,6 +815,7 @@ type Dokumentvarsel = {
   sendemaate?: string;
   beskrivelse?: string;
   dokumentasjon: string[];
+  samme_korrespondanse?: string;
 };
 /** Dokumentet TE legger til i kravskjemaet som varselet for kravposten `p`, eller `undefined`. */
 function dokumentvarselet(p: { varsel?: unknown }): Dokumentvarsel | undefined {
@@ -846,7 +847,14 @@ function medDokumentvarslene(
     if (!varselet) continue;
     const { sendt, korrespondansetype, sendemaate, beskrivelse } = varselet;
     const noekkel = JSON.stringify(dokumentnoekkel(varselet, skriving.oppslag));
-    const like = JSON.stringify([noekkel, sendt, korrespondansetype, sendemaate, beskrivelse]);
+    const like = JSON.stringify([
+      noekkel,
+      sendt,
+      korrespondansetype,
+      sendemaate,
+      beskrivelse,
+      varselet.samme_korrespondanse,
+    ]);
     const ider = varselet.dokumentasjon.map(vedleggsnoekkel);
     for (const [kart, noekler] of [
       [dokumentene, [noekkel]],
@@ -859,7 +867,7 @@ function medDokumentvarslene(
           avvisning: {
             regel: 'UGYLDIG_FORM',
             melding:
-              'Kravpostene oppgir samme dokument som varsel med ulik dato, type, sendemåte, beskrivelse eller andre vedlegg. Et dokument oppgis likt for hver kravpost det gjelder.',
+              'Kravpostene oppgir samme dokument som varsel med ulik dato, type, sendemåte, beskrivelse, henvisning til korrespondanse motparten har lagt til, eller andre vedlegg. Et dokument oppgis likt for hver kravpost det gjelder.',
           },
         };
       for (const n of noekler) kart.set(n, like);
