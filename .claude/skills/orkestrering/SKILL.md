@@ -52,6 +52,8 @@ melder at et kriterium gjelder.
    ([verktøyøkt-skillen](../verktoyokt/SKILL.md#i-byggeøkta)). En linje om at reviewet er
    bestilt, er ikke nok (#1065, 24.11).
 
+Står flere PR-er i kø, kan orkestratoren gi følging av CI og merge til en [merge-økt](merge-okt.md), mens gjennomgangen og godkjenningen blir hos den.
+
 ## Orkestratorens tid og kontekst
 
 **Orkestratorens kontekst.** Grensene i
