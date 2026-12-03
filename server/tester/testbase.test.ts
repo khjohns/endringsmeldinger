@@ -100,16 +100,18 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('somJobbkjoerer', () => {
   it('jobbkjørerens prosedyrer venter ikke på rettighetene somJobbkjoerer har gitt i en åpen transaksjon, men direkte lesing som koe_jobbkjoerer gjør det (#813 punkt 2)', async () => {
     const drift = await opprettKjoeretid(base, { maks: 1 });
     const direkte = await koble(base.navn, 1);
-    // Setningen venter på en applås testen holder, så transaksjonen med rettighetene
-    // er åpen til begge kallene er gjort, uansett hvor lang tid de tar (#2625).
-    const vakt = await koble(base.navn, 1);
+    // Setningen venter på en applås testen holder, i høyst 30 s, så transaksjonen med
+    // rettighetene er åpen til begge kallene er gjort, og ikke en fast tid (#2625).
+    let vakt: Pool | undefined;
+    let jobbkjoerer: Promise<unknown> | undefined;
     try {
+      vakt = await koble(base.navn, 1);
       await vakt
         .request()
         .query(
           `EXEC sp_getapplock @Resource = N'koe_813', @LockMode = N'Exclusive', @LockOwner = N'Session';`
         );
-      const jobbkjoerer = somJobbkjoerer(
+      jobbkjoerer = somJobbkjoerer(
         { datalag: { base } },
         `DECLARE @svar int;
          EXEC @svar = sp_getapplock @Resource = N'koe_813', @LockMode = N'Shared',
@@ -140,7 +142,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('somJobbkjoerer', () => {
       await jobbkjoerer;
       expect({ prosedyre, lesing }).toEqual({ prosedyre: 0, lesing: 1222 });
     } finally {
-      await vakt.close();
+      await vakt?.close();
+      await jobbkjoerer?.catch(() => undefined);
       await direkte.close();
       await drift.slett();
     }
@@ -151,7 +154,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('somJobbkjoerer', () => {
    * altså etter den siste `GRANT` i transaksjonen.
    */
   async function venterMedRettighetslaas() {
-    for (let i = 0; i < 200; i++) {
+    const slutt = Date.now() + 10_000;
+    while (Date.now() < slutt) {
       const { n } = (
         await kort.request().query<{ n: number }>(
           `SELECT COUNT(*) AS n FROM sys.dm_tran_locks v
