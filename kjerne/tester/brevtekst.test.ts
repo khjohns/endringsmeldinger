@@ -197,7 +197,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
 
   // LV-U41: påberopelsen viser til bestemmelsen for forholdet. Fasiten er kolonnen «Punkt» i
   // tabellen over forholdene i domenetabellen (OV-U78), med det første punktet (#2596).
-  const HJEMMELEN_FOR_FORHOLDET: Record<Underkategori, string> = {
+  const hjemmelenForForholdet: Record<Underkategori, string> = {
     irregulaer_endring: '32.1',
     valg_av_loesning: '14.6',
     samordning: '21.4',
@@ -228,7 +228,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
             ? forhold({ hovedkategori, underkategori, ...MOTTATT }, BESKRIVELSE)
             : forhold({ hovedkategori, underkategori, ...KLAR_OVER });
       expect(laast(rad)[0]).toMatch(
-        new RegExp(`\\(NS 8407 punkt\u00a0${esc(HJEMMELEN_FOR_FORHOLDET[underkategori])}\\b`)
+        new RegExp(`\\(NS 8407 punkt\u00a0${esc(hjemmelenForForholdet[underkategori])}\\b`)
       );
     }
   );
