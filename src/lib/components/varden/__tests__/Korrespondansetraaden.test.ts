@@ -28,7 +28,7 @@ describe('korrespondansen lagt til i tråden (BF-49)', () => {
     const rad = within(raden('Krav om justerte enhetspriser for omleggingen'));
     expect(rad.getByText(LEGG_TIL.ikkeFyltUt)).toBeInTheDocument();
     expect(rad.getByText(LEGG_TIL.merke.dokumentasjon)).toBeInTheDocument();
-    expect(rad.getByText(/^Brev fra totalentreprenøren\. Sendt 11\. oktober 2026/)).toBeTruthy();
+    expect(rad.getByText(/^Brev fra totalentreprenøren, sendt 11\. oktober 2026/)).toBeTruthy();
     await fireEvent.click(rad.getByRole('button', { name: /^Legg til på nytt/ }));
     expect(screen.getByRole('heading', { name: LEGG_TIL.tittelPaaNytt })).toBeInTheDocument();
     expect(screen.getByLabelText('Datoen det ble sendt')).toHaveValue('2026-10-11');
@@ -70,7 +70,7 @@ describe('korrespondansen lagt til i tråden (BF-49)', () => {
     const rad = within(rader[0]!);
     expect(
       rad.getByText(
-        /^Møtereferat fra totalentreprenøren\. Sendt 29\. september 2026 ifølge totalentreprenøren\./
+        /^Møtereferat fra totalentreprenøren, sendt 29\. september 2026 ifølge totalentreprenøren\./
       )
     ).toBeTruthy();
     expect(
@@ -86,7 +86,7 @@ describe('korrespondansen lagt til i tråden (BF-49)', () => {
     const rad = within(raden('Referat fra byggemøte 7'));
     expect(
       rad.getByText(
-        /^Møtereferat fra totalentreprenøren\. Sendt 30\. september 2026 ifølge byggherren\./
+        /^Møtereferat fra totalentreprenøren, sendt 30\. september 2026\. Lagt til av byggherren/
       )
     ).toBeTruthy();
     expect(rad.queryByText(/Også lagt til av/)).toBeNull();

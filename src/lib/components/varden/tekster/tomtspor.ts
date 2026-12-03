@@ -2,6 +2,7 @@ import type { VarselISporet } from '#kjerne/utledning/visning.ts';
 import type { Brevref } from '../lesing';
 import { KRAVET, brevref } from './felles';
 import { dato, haerdet, punkt } from './format';
+import { RETTING } from './retting';
 
 type Kravspor = 'vederlag' | 'frist';
 
@@ -28,9 +29,7 @@ export const TOMT_SPOR = haerdet({
   ) =>
     `Varsel etter ${punkt(v.hjemmel)}${b ? ` i ${brevref(b)}` : ''}${
       !rettet && v.sendt ? `, sendt ${dato(v.sendt)}${v.oppgitt ? ' (datoen er oppgitt)' : ''}` : ''
-    }${arbeid ? `: ${arbeid}` : ''}.${
-      rettet ? ` Varselet ble sendt ${dato(rettet.dato)} ifølge ${brevref(rettet.brev)}.` : ''
-    }`,
+    }${arbeid ? `: ${arbeid}` : ''}.${rettet ? ` ${RETTING.iSvaret(rettet, 'varselet')}` : ''}`,
   ingenVarsel: (spor: Kravspor) =>
     `Saken har ikke et varsel om ${KRAVET[spor]}. Er varselet sendt på annen måte, kan du legge det til med datoen det ble sendt.`,
 });

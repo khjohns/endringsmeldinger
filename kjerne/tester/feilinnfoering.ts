@@ -9360,6 +9360,13 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['(d.sammeKorrespondanse === null ? [] : [d.lagtTilAv])', '[d.lagtTilAv]']],
     mal: ['byggherren, som ikke er avsenderen, oppgir at brevet er samme korrespondanse'],
   },
+  {
+    id: 'F2624a',
+    feilklasse: 'brevteksten sier at totalentreprenøren krever beløpet i tilbudet (#2624)',
+    fil: `${K}/spor/vederlag/ordlyd.ts`,
+    endringer: [['Totalentreprenøren tilbyr ${beloep}', 'Totalentreprenøren krever ${beloep}']],
+    mal: ['vederlaget er et tilbud uten merverdiavgift'],
+  },
 ];
 
 /** En kopi av arbeidstreet. */

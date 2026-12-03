@@ -1,7 +1,7 @@
 <!--
   Datoene for et varsel eller et krav TE har lagt til som korrespondanse, under brevet i tråden
   (U-1 og U-5 i BF-50): ved brevet med varselet eller kravet datoen som gjelder med brevet den
-  kommer fra, og hver tidligere dato, den opprinnelige først, med «Rett datoen» når kjernen tilbyr
+  kommer fra, og tidligere rettinger, med «Rett datoen» når kjernen tilbyr
   den. Ved brevet med rettingen datoen den retter fra og til, og brevet som rettet den på nytt.
 -->
 <script lang="ts">
@@ -20,6 +20,8 @@
     rettbare: readonly string[];
     onrett?: (gjelder: string) => void;
   } = $props();
+
+  const flereRettede = $derived(linjene.lagtTil.filter((r) => r.datoene.length > 1).length > 1);
 </script>
 
 {#each linjene.lagtTil as r (r.gjelder)}
@@ -30,8 +32,9 @@
     <div class="datolinje">
       {#if rettet}
         <p>
-          {RETTING.sendt(r.det)} <b>{dato(gjelder.dato)}</b>{RETTING.ifolge(gjelder)}
-          <span class="tidligere">{RETTING.historikken(r.datoene)}</span>
+          {RETTING.gjelder(r.det, flereRettede)} <b>{dato(gjelder.dato)}</b>{RETTING.kilde(
+            gjelder.brev
+          )}{RETTING.historikken(r.datoene)}
         </p>
       {/if}
       {#if kanRette}
@@ -70,9 +73,6 @@
   .datolinje b {
     font-weight: 600;
     color: var(--ink);
-  }
-  .tidligere {
-    display: block;
   }
   /* Lenkene ved datoen og ved brevet står tett, så treffflatene deles der de møtes (#2591). */
   .datolinje :global(.knapp.kompakt::after) {

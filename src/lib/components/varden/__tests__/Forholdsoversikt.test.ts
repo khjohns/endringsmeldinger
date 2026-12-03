@@ -176,7 +176,7 @@ describe('Siden for forholdet', () => {
     );
     // U-10 i BF-49: typen, avsenderen, datoen, sendemåten og hvem som la den til og når.
     expect(registrert.textContent).toContain(
-      'Brev fra byggherren. Sendt 20. september 2026 per post ifølge byggherren. Lagt til av byggherren 20. september 2026.'
+      'Brev fra byggherren, sendt 20. september 2026 per post. Lagt til av byggherren 20. september 2026.'
     );
     expect(within(registrert).queryByRole('button', { name: /Les brevet/ })).toBeNull();
     // Vedleggene står under brevet sitt (U-5 i BF-44, LV-U14).
@@ -501,7 +501,7 @@ describe('Brevtråden er felles for sidene, og sporet styrer brevene (#1898 punk
 
 describe('Brevet linja for et spor viser til (#1631, code-review)', () => {
   const brev = (id: string, art: Brevet['art'], spor: Spor[]): Brevet =>
-    ({ id, art, spor }) as unknown as Brevet;
+    ({ id, art, spor, ogsaaLagtTil: [] }) as unknown as Brevet;
   const alle = [
     brev('k', 'krav', ['forhold']),
     brev('v', 'krav', ['vederlag']),
@@ -543,7 +543,7 @@ describe('Brevet linja for et spor viser til (#1631, code-review)', () => {
     );
   });
 
-  it('korrespondanse totalentreprenøren la til fra byggherren, står med byggherren som avsender og datoen ifølge totalentreprenøren (OV-U79, samlevedtaket punkt 11, #2069)', () => {
+  it('korrespondanse totalentreprenøren la til fra byggherren, står med byggherren som avsender og totalentreprenøren som la den til (OV-U79, samlevedtaket punkt 11, #2069)', () => {
     const r = {
       ...brev('r', 'registrert', ['forhold']),
       avsender: 'BH',
@@ -564,7 +564,7 @@ describe('Brevet linja for et spor viser til (#1631, code-review)', () => {
       onles: () => {},
     });
     expect(document.querySelector('.datolinje')?.textContent?.trim()).toBe(
-      'E-post fra byggherren. Sendt 20. oktober 2026 ifølge totalentreprenøren. Lagt til av totalentreprenøren 3. november 2026.'
+      'E-post fra byggherren, sendt 20. oktober 2026. Lagt til av totalentreprenøren 3. november 2026.'
     );
     expect(document.querySelector('.part')?.textContent).toBe('BH');
   });

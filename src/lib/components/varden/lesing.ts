@@ -626,7 +626,7 @@ export interface Rettetdato {
  */
 export interface Datorettingene {
   gjelder: string;
-  det: { art: 'varsel'; hjemmel: Varselhjemmel } | { art: 'krav' };
+  det: { art: 'varsel'; hjemmel: Varselhjemmel; arbeid?: string } | { art: 'krav'; spor: Spor };
   /** Brevet med varselet eller kravet. */
   brev: Brevref;
   datoene: Rettetdato[];
@@ -653,7 +653,14 @@ function lesDatorettingene(u: Utledning, gjelder: string): Datorettingene | null
   const alle = new Map(brevene(u).map((b) => [b.id, b]));
   return {
     gjelder,
-    det: d.art === 'varsel' ? { art: 'varsel', hjemmel: d.hjemmel } : { art: 'krav' },
+    det:
+      d.art === 'varsel'
+        ? {
+            art: 'varsel',
+            hjemmel: d.hjemmel,
+            arbeid: u.spor.vederlag.kravpostvarsler.find((v) => v.id === gjelder)?.arbeid,
+          }
+        : { art: 'krav', spor: d.element.spor },
     brev: ref(brev),
     datoene: [
       { dato: oppgitt, brev: ref(brev), retting: false },
