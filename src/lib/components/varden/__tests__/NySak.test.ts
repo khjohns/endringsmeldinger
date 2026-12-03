@@ -513,6 +513,7 @@ describe('skjemaet for ny sak (BF-05)', () => {
   it.each([
     ['brudd i forbindelsen', new ApiError(0, 'Fikk ikke svar fra serveren.')],
     ['UTFALL_USIKKERT', new ApiError(503, 'Usikkert.', { error: 'UTFALL_USIKKERT' })],
+    ['500 uten feilkode', new ApiError(500, 'Et svar uten feilkode.')],
   ])(
     '#1530: etter %s sier meldingen at saken kan være opprettet, og at et nytt forsøk gir én sak',
     async (_tilfelle, feil) => {
