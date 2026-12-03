@@ -1,5 +1,9 @@
 {
   "bashOutputMaxChars": 10000,
+  "modelSettings": {
+    "claude-opus-5-5": { "autoCompactWindow": 1000000 },
+    "claude-sonnet-5-5": { "autoCompactWindow": 1000000 }
+  },
   "env": {
     "CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS": "6000"
   },
