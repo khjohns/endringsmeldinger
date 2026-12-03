@@ -522,8 +522,14 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   Ved et brev er hovedhandlingen primærknappen og «Godta …» en sekundær knapp. Alt annet ved brevet
   er kompakte lenker, også lenkene ved datoen (oppdragsgiver 03.12 i #2591). Bare trekket står
   nederst, og alene har det ingen overskrift (oppdragsgiver 27.11 i #2477). Har handlingen ikke noe
-  brev i tråden å stå ved, som det første kravet i et tomt spor eller et nytt varsel, står den i
-  kortet «Det du kan gjøre nå» over trekket. Et varsel sendt på annen måte legges til med «Legg til
+  brev i tråden å stå ved, som det første kravet i et tomt spor, står den i kortet «Det du kan
+  gjøre nå» over trekket. Varslene står ikke der. Sidene for vederlaget og fristen
+  har tre deler: brevtråden er historikken, tidslinja «Varsler og datoer» rett under har varslene
+  som er gitt, også i et krav, datoene partene har oppgitt og fristene, uten å gjenta tittelen på
+  et brev, og blokken «Varsler du kan sende» har varslene totalentreprenøren kan sende. Et varsel
+  heter etter hva det gjelder, med punktet i dempet skrift. Byggherren ser tidslinja, ikke blokken.
+  Siden for forholdet har tråden og tidslinja for hele saken, og ingen blokk (oppdragsgiver 03.12
+  i #2593, [BF-52](../docs/domenetabell/brukerforlop/BF-52.md)). Et varsel sendt på annen måte legges til med «Legg til
   korrespondanse» og har ingen egen rad (oppdragsgiver 03.12 i #2591). Reglene for primærhandlingen og lista gjelder som for kortet under. Unntaket er
   svaret på et varsel som står alene: hvert slikt varsel har svaret som primærknapp ved sitt eget
   brev, så siden kan ha én primærknapp per brev (oppdragsgiver 25.11 i #2360).
