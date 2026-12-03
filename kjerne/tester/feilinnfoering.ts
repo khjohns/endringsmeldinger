@@ -9367,8 +9367,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/kommando.ts`,
     endringer: [
       [
-        '          dokumentasjon: liste(ID),\n          samme_korrespondanse: ID,\n',
-        '          dokumentasjon: liste(ID),\n',
+        '  dokumentasjon: liste(ID),\n  samme_korrespondanse: ID,\n};',
+        '  dokumentasjon: liste(ID),\n};',
       ],
     ],
     mal: ['varselet etter punkt 33.4 i fristkravet viser til byggherrens registrering'],
