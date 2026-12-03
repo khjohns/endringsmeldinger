@@ -7,10 +7,12 @@
 import { gjelderVarslingsplikten } from '#kjerne/frosset/byggeklosser.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '#kjerne/regler/regelsett.ts';
 import type { Krav, Kravspor, Spor, Varselhjemmel } from '#kjerne/typer.ts';
-import { datoenSomGjelder, varseletFoerBrevet, type Utledning } from '#kjerne/utledning/utled.ts';
-import { datoEtterRettingene } from '#kjerne/utledning/rettingen.ts';
+import type { Utledning } from '#kjerne/utledning/utled.ts';
 import {
   akseptfristen,
+  datoEtterRettingene,
+  datoenSomGjelder,
+  varseletFoerBrevet,
   varsleneISporet,
   varsleneIVederlaget,
   type VarseletErGitt,
