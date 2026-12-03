@@ -3,8 +3,8 @@
  * (#1391, funnet fra reviewet av #1373). Like oppføringer gir ikke `each_key_duplicate` (#1393).
  */
 
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/svelte';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import Tidslinje from '#lib/components/varden/Tidslinje.svelte';
 import { brevene, type Brevet } from '#lib/components/varden/lesing.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
@@ -34,6 +34,37 @@ describe('Tidslinje', () => {
     };
     const { container } = render(Tidslinje, { brev: [], datoer: [d, { ...d }], aapen: true });
     expect(container.querySelectorAll('li')).toHaveLength(2);
+  });
+
+  describe('lenken til brevet ved et varsel (U-3 i BF-52)', () => {
+    const varsel = (avsnitt: string[] | null) => ({
+      noekkel: 'v1',
+      naar: '2026-10-01',
+      hjemmel: '34.4' as const,
+      gitt: 'lagt_til' as const,
+      arbeid: null,
+      brev: {
+        id: 'brev-5',
+        nummer: 5,
+        registrert: '2026-10-02T10:00:00Z',
+        omtale: null,
+        art: 'registrert',
+        avsnitt,
+      } as unknown as Brevet,
+    });
+
+    it('viser brevet uten å lukke det, også når det alt vises på smal skjerm (som lenken i datolinja i tråden)', async () => {
+      const onles = vi.fn();
+      render(Tidslinje, { brev: [], datoer: [], varsler: [varsel(['Tekst'])], onles });
+      await fireEvent.click(screen.getByRole('button', { name: 'brev 5' }));
+      expect(onles).toHaveBeenCalledWith('brev-5', true);
+    });
+
+    it('korrespondanse uten brevtekst kan ikke vises, og står uten lenke (OV-U80, D-3)', () => {
+      render(Tidslinje, { brev: [], datoer: [], varsler: [varsel(null)], onles: vi.fn() });
+      expect(screen.queryByRole('button', { name: 'brev 5' })).toBeNull();
+      expect(screen.getByText(/brev 5/)).toBeInTheDocument();
+    });
   });
 
   it('en oppgitt dato står med parten skrevet fullt ut, ikke forkortelsen (språkfila, «Partene»)', () => {

@@ -31,8 +31,11 @@
     frister?: { noekkel: string; naar: string; hva: string; kilde: string; krevd: boolean }[];
     /** Varslene som er gitt, med brevet (U-3 i BF-52). */
     varsler?: Varsellinje[];
-    /** Åpner brevet i tråden fra lenken ved et varsel. */
-    onles?: (id: string) => void;
+    /**
+     * Åpner brevet i tråden fra lenken ved et varsel, som lenken i datolinja i tråden: brevet
+     * vises og lukkes ikke om det alt vises (`beholdFokus`).
+     */
+    onles?: (id: string, beholdFokus?: boolean) => void;
     tittel?: string;
     aapen?: boolean;
   } = $props();
@@ -124,8 +127,10 @@
                   {@const b = o.brev}
                   <p class="kilde">
                     {o.kilde}
-                    {#if onles}<button type="button" class="brevlenke" onclick={() => onles(b.id)}
-                        >{VARSLENE.brev(b)}</button
+                    {#if onles && b.avsnitt}<button
+                        type="button"
+                        class="brevlenke"
+                        onclick={() => onles(b.id, true)}>{VARSLENE.brev(b)}</button
                       >{:else}{VARSLENE.brev(b)}{/if}
                   </p>
                 {:else}
