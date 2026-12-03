@@ -86,6 +86,13 @@ jobs:
           echo "::add-mask::${passord%%;*}"
           echo "KOE_SQLSERVER_TILKOBLING=$tilkobling" >> "$GITHUB_ENV"
 
+      # #2608: ruter.test.ts starter nginx med `docker run`, som henter bildet uten nye
+      # forsøk. Hentes det her, med hent_bilde.sh, finnes det lokalt når testen starter.
+      - name: Hent nginx-bildet til ruteren
+        run: |
+          bilde="mirror.gcr.io/library/$(sed -n 's/^FROM \(nginx:[^ ]*\)$/\1/p' Dockerfile)"
+          scripts/ci/hent_bilde.sh "$bilde" "$bilde"
+
       - name: Kjør TS-serverens tester mot SQL Server
         run: npx vitest run server/ sprakprove/
 
