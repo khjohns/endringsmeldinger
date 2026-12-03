@@ -40,7 +40,8 @@ Den endrer aldri et funn, en prioritet eller et utfall. Krever feilen et skjønn
 «P2 → P1 eller P3», eller et issue eller en godkjenning som mangler, går den til
 orkestratoren.
 
-**Venting.** En økt som har ventet over en time, gjenopptas ikke. Står merge-økta stille i
+**Venting.** En økt som har ventet over en time, gjenopptas ikke (oppdragsgiver 03.12, ordrett:
+«Husk også økte som har ventet en time ikke gjenopptas»). Står merge-økta stille i
 over en time med kø igjen, starter orkestratoren en ny med køen. Er byggeøkta som eier en
 PR stille i over en time, retter orkestratoren eller merge-økta småfeil i beskrivelsen
 selv i stedet for å vekke den (oppdragsgiver 03.12).
