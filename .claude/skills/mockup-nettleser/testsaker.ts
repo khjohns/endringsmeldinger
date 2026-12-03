@@ -918,6 +918,25 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.setViewportSize({ width: 1440, height: 900 });
     },
   },
+  'krav-etter-begrunnelsen': {
+    tittel: 'Endret fundamentering i akse C',
+    formaal:
+      '#2468 (for #2462): fristkravet kommer etter begrunnelsen etter punkt 33.6.2 annet ledd b (VS-U95), så byggherrens svar kan velge at begrunnelsen ikke er et svar.',
+    spor: 'frist',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren har pålagt endret fundamentering i akse C.',
+      },
+      { handling: 'foresporsel', navn: 'F-f1' },
+      { handling: 'foresporselssvar', gjelder: 'F-f1#foresporsel', navn: 'B-f1' },
+      { handling: 'krav', spor: 'frist', navn: 'K-f1', dager: 14 },
+    ],
+  },
   'varselsvar-33-4': {
     tittel: 'Endret trappeløsning i trapperom B',
     formaal:
