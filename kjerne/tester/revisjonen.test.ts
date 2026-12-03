@@ -1330,7 +1330,9 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         expect([ut.resultat, ut.godkjent_beloep]).toEqual(['delvis_godkjent', 0]);
         const u = s.u();
         expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-        expect(laast(rad)[1]).toContain('og mener vederlaget skal justeres som regningsarbeid');
+        expect(laast(rad)[1]).toContain(
+          'Byggherren mener vederlaget skal justeres som regningsarbeid, etter regningene for arbeidet'
+        );
         expect(laast(rad).slice(0, 2).join('\n\n')).not.toMatch(/godkjenner|Subsidiært/);
         expect(laast(rad)).toHaveLength(3);
       });
@@ -1353,7 +1355,7 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         expect([ut.godkjent_beloep, ut.subsidiaert_godkjent_beloep]).toEqual([0, 0]);
         expect(s.u().forstaatt).toBe(true);
         expect(laast(rad)[2]).toBe(
-          `2. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.2)\n\nSubsidiært, hvis ${MOT.varselet('34.1.2')} ikke fører frem\n\nByggherren aksepterer ikke totalentreprenørens tilbud (punkt\u00a034.2.2 første ledd), og mener vederlaget skal justeres som regningsarbeid (punkt\u00a034.4).`
+          `2. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.2)\n\nSubsidiært, hvis ${MOT.varselet('34.1.2')} ikke fører frem\n\nByggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal justeres som regningsarbeid, etter regningene for arbeidet (punkt\u00a034.4).`
         );
         expect(laast(rad).join('\n\n')).not.toContain('Videre subsidiært');
       });
@@ -1383,7 +1385,7 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         expect(laast(rad)[1]).toBe(
           `1. Vederlagsjustering for P1 Graving (punkt\u00a034.1.1)\n\nByggherren godkjenner oppgjør som fast sum for P1 med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner ${kr('100 000')}.`
         );
-        expect(tekst).toContain('aksepterer ikke totalentreprenørens tilbud for P2');
+        expect(tekst).toContain('aksepterer ikke tilbudet for P2');
         expect(tekst).not.toMatch(/beløpet for P2|av de krevde/);
         const ut = (rad.data.svar as Data[])[0].utregning as Utregning;
         expect(ut.poster.map((p) => p.lag)).toEqual([[{ lag: 1, beloep: 100000 }], [{ lag: 1 }]]);

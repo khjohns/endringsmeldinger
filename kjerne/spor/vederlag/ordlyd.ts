@@ -78,8 +78,8 @@ const METODEN = {
 
 /** Oppgjøret byggherren mener, når tilbudet om fast sum ikke er akseptert (#2588). */
 const OPPGJOERET_BYGGHERREN_MENER = {
-  enhetspriser: 'beregnes etter enhetsprisene i kontrakten (NS 8407 punkt 34.3)',
-  regningsarbeid: 'justeres som regningsarbeid, etter regningene for arbeidet (NS 8407 punkt 34.4)',
+  enhetspriser: 'etter enhetsprisene i kontrakten (NS 8407 punkt 34.3)',
+  regningsarbeid: 'som regningsarbeid, etter regningene for arbeidet (NS 8407 punkt 34.4)',
 } as const satisfies Record<keyof typeof METODEN, string>;
 
 /** TEs beregningsregel i standpunktet, etter hjemmelen. */
@@ -155,11 +155,10 @@ export const VEDERLAGSSVARETS_ORDLYD = {
     ];
     return `Byggherren godkjenner etter dette ikke noe beløp for ${poster.join(' eller ')}.`;
   },
-  fastSum: (post: string | null) =>
-    `byggherren godkjenner oppgjør som fast sum${post ? ` for ${post}` : ''} med beløpet og forbeholdene som fremgår av svaret.`,
-  // #2588: tilbudet er det krevde beløpet for posten. Ordlyden er godtatt av oppdragsgiver 03.12.
-  tilbudetIkkeAkseptert: (tilbudet: string, post: string | null, oensket: keyof typeof METODEN) =>
-    `byggherren aksepterer ikke tilbudet på ${tilbudet}${post ? ` for ${post}` : ''} (NS 8407 punkt 34.2.2 første ledd). Byggherren mener vederlaget${post ? ' for kravposten' : ''} skal ${OPPGJOERET_BYGGHERREN_MENER[oensket]}.`,
+  fastSum: (aksepterer: boolean, post: string | null, oensket?: keyof typeof METODEN) =>
+    aksepterer
+      ? `byggherren godkjenner oppgjør som fast sum${post ? ` for ${post}` : ''} med beløpet og forbeholdene som fremgår av svaret.`
+      : `byggherren aksepterer ikke tilbudet${post ? ` for ${post}` : ''} (NS 8407 punkt 34.2.2 første ledd). Byggherren mener vederlaget${post ? ' for kravposten' : ''} skal justeres ${OPPGJOERET_BYGGHERREN_MENER[oensket!]}.`,
   godkjent: (godkjent: string) => `byggherren godkjenner ${godkjent}.`,
   delvis_godkjent: (godkjent: string, krevd: string) =>
     `byggherren godkjenner ${godkjent} av de krevde ${krevd}.`,

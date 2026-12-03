@@ -483,9 +483,7 @@ export const STANDPUNKTENE_I_VEDERLAGET = {
     const post = kravposterI(krav).length > 1 ? kravpostenI(krav, p.gjelder).betegnelse : null;
     if (p.hjemmel !== '34.2.2')
       return beregningsregeltekst(p.hjemmel, p.aksepterer, p.oensket, p.kreverTilbud, post);
-    if (p.aksepterer) return svarordlyd.fastSum(post);
-    const tilbudet = kroner(tilTall(krevdeKravpost(krav, p.gjelder)[1]));
-    return svarordlyd.tilbudetIkkeAkseptert(tilbudet, post, p.oensket!);
+    return svarordlyd.fastSum(p.aksepterer, post, p.oensket);
   },
   justering: (p, krav) => justeringstekst(p.godtar, kravpostenI(krav, p.gjelder).betegnelse),
   beloep: (p, krav) => {

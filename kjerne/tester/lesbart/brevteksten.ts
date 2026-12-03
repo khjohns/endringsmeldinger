@@ -406,7 +406,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'VEDERLAGSSVARETS_ORDLYD',
     'brevtekst',
-    'svaretGjelder innledning forholdet varselet kravpostoverskrift saerskiltOverskrift enigI varseletISvaret foelgenAvSentVarsel ingenBeloep fastSum tilbudetIkkeAkseptert godkjent delvis_godkjent avslaatt oversiktPost oversiktKrevd oversiktSum',
+    'svaretGjelder innledning forholdet varselet kravpostoverskrift saerskiltOverskrift enigI varseletISvaret foelgenAvSentVarsel ingenBeloep fastSum godkjent delvis_godkjent avslaatt oversiktPost oversiktKrevd oversiktSum',
     ['spor/vederlag/tekst.ts'],
   ],
   [
@@ -495,6 +495,12 @@ export const BREVTEKSTEN: Lesbar[] = [
   // Arbeidsvalget i #479: metoden byggherren ønsker, slik brevet sier den.
   ['METODEN', 'brevtekst', 'enhetspriser regningsarbeid', ['spor/vederlag/ordlyd.ts']],
   ['REGELEN', 'brevtekst', '34.3 34.4', ['spor/vederlag/ordlyd.ts']],
+  [
+    'OPPGJOERET_BYGGHERREN_MENER',
+    'brevtekst',
+    'enhetspriser regningsarbeid',
+    ['spor/vederlag/ordlyd.ts'],
+  ],
   // A2 og LV-U4 punkt 6: svaret på påberopelsen og om sporene er subsidiære, lest av
   // utledningen før brevet, så `frosset/` ikke når utledningen (A6).
   // MM-U9, OV-U32: om tallet i gjeldende svar er subsidiært, som den gamle sakslisten leser til #1545 (#1050).
