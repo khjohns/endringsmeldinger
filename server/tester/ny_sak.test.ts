@@ -204,7 +204,7 @@ describe.skipIf(!TESTBASE_URL)('saken og den første påberopelsen i én handlin
     expect(igjen.status, JSON.stringify(igjen.kropp)).toBe(201);
   });
 
-  it('BH avvises med FEIL_PART, og ingenting skrives (OV-U1, KT-U10)', async () => {
+  it('BH avvises med FEIL_PART, og ingenting skrives (KT-U12 punkt 2)', async () => {
     const foer = await antall();
     const svar = await send(kropp(), o.bh);
     expect(svar.status).toBe(400);

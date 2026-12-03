@@ -1,7 +1,7 @@
 /**
  * Opprettelsen av en KOE-sak (#664, kjernedelen av #370). Kjernen godtar bare TE
  * som oppretter; byggherrens endring er EO-saken, som ikke er med i første versjon
- * (OV-U1, arbeidsvalget i #655). Saken opprettes før påberopelsen, fordi den
+ * (OV-U127 punkt 2, KT-U12 punkt 2, arbeidsvalget i #655). Saken opprettes før påberopelsen, fordi den
  * låste teksten har saksnummeret (LV-U2, DL-U6).
  */
 
@@ -37,7 +37,7 @@ describe('opprettelsen av en KOE-sak (#664)', () => {
     );
   });
 
-  it('byggherren kan ikke opprette en KOE-sak (OV-U1)', () => {
+  it('byggherren kan ikke opprette en KOE-sak (KT-U12 punkt 2)', () => {
     expect(opprettelse({ type: 'opprett_sak', sakstittel: 'Ny peling' }, 'BH')).toEqual({
       godtatt: false,
       feil: 'REGELBRUDD',
