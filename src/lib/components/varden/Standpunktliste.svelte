@@ -56,6 +56,8 @@
   dd {
     margin: 0;
     max-width: 26ch;
+    justify-self: end;
+    text-align: end;
     font-variant-numeric: tabular-nums;
   }
   strong {
@@ -69,6 +71,8 @@
   dd.merknad {
     grid-column: 1 / -1;
     max-width: none;
+    justify-self: start;
+    text-align: start;
   }
   @media (max-width: 560px) {
     dl > div {
