@@ -100,9 +100,23 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('somJobbkjoerer', () => {
   it('jobbkjørerens prosedyrer venter ikke på rettighetene somJobbkjoerer har gitt i en åpen transaksjon, men direkte lesing som koe_jobbkjoerer gjør det (#813 punkt 2)', async () => {
     const drift = await opprettKjoeretid(base, { maks: 1 });
     const direkte = await koble(base.navn, 1);
+    // Setningen venter på en applås testen holder, så transaksjonen med rettighetene
+    // er åpen til begge kallene er gjort, uansett hvor lang tid de tar (#2625).
+    const vakt = await koble(base.navn, 1);
     try {
-      const jobbkjoerer = somJobbkjoerer({ datalag: { base } }, "WAITFOR DELAY '00:00:03'");
-      await harRettighetslaas();
+      await vakt
+        .request()
+        .query(
+          `EXEC sp_getapplock @Resource = N'koe_813', @LockMode = N'Exclusive', @LockOwner = N'Session';`
+        );
+      const jobbkjoerer = somJobbkjoerer(
+        { datalag: { base } },
+        `DECLARE @svar int;
+         EXEC @svar = sp_getapplock @Resource = N'koe_813', @LockMode = N'Shared',
+           @LockOwner = N'Transaction', @LockTimeout = 30000;
+         IF @svar < 0 THROW 51000, N'Fikk ikke applåsen.', 1`
+      );
+      await venterMedRettighetslaas();
       const prosedyre = await drift.pool
         .request()
         .query('SET LOCK_TIMEOUT 1000; EXEC koe_api.hent_jobb @leasetid_sekunder = 60;')
@@ -120,27 +134,39 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('somJobbkjoerer', () => {
           () => 0,
           (e: unknown) => feilnummer(e)
         );
+      await vakt
+        .request()
+        .query(`EXEC sp_releaseapplock @Resource = N'koe_813', @LockOwner = N'Session';`);
       await jobbkjoerer;
       expect({ prosedyre, lesing }).toEqual({ prosedyre: 0, lesing: 1222 });
     } finally {
+      await vakt.close();
       await direkte.close();
       await drift.slett();
     }
   }, 60_000);
 
-  /** Til en sesjon holder låsen `GRANT` tar på rettighetene. */
-  async function harRettighetslaas() {
-    for (let i = 0; i < 100; i++) {
+  /**
+   * Til en sesjon holder låsen `GRANT` tar på rettighetene og venter på applåsen,
+   * altså etter den siste `GRANT` i transaksjonen.
+   */
+  async function venterMedRettighetslaas() {
+    for (let i = 0; i < 200; i++) {
       const { n } = (
         await kort.request().query<{ n: number }>(
-          `SELECT COUNT(*) AS n FROM sys.dm_tran_locks
-            WHERE resource_database_id = DB_ID() AND resource_subtype = 'PERMISSIONS'
-              AND request_mode = 'Sch-M'`
+          `SELECT COUNT(*) AS n FROM sys.dm_tran_locks v
+            WHERE v.resource_database_id = DB_ID() AND v.resource_type = 'APPLICATION'
+              AND v.request_status = 'WAIT'
+              AND EXISTS (SELECT 1 FROM sys.dm_tran_locks l
+                           WHERE l.request_session_id = v.request_session_id
+                             AND l.resource_database_id = DB_ID()
+                             AND l.resource_subtype = 'PERMISSIONS'
+                             AND l.request_mode = 'Sch-M' AND l.request_status = 'GRANT')`
         )
       ).recordset[0];
       if (n > 0) return;
       await new Promise((ok) => setTimeout(ok, 50));
     }
-    throw new Error('Ingen sesjon holder låsen på rettighetene.');
+    throw new Error('Ingen sesjon holder låsen på rettighetene og venter på applåsen.');
   }
 });
