@@ -172,7 +172,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       },
     ],
     async iNettleseren({ te, saksrute, ut }) {
-      await te.goto(`${saksrute}?spor=frist`);
+      await te.goto(saksrute);
       await te.getByRole('button', { name: 'Send krav om fristforlengelse' }).click({ timeout: 30_000 });
       await te.getByRole('button', { name: 'Varselet er gitt før' }).click();
       const samme = te.getByRole('group', {
