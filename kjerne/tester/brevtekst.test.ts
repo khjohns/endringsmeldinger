@@ -808,6 +808,7 @@ describe('vedleggene står i teksten (A4)', () => {
     spor: [],
     retter: null,
     ikkeISaken: false,
+    sammeKorrespondanse: null,
     ikkeFyltUt: null,
   });
   const saken = {

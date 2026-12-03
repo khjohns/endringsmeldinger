@@ -450,6 +450,7 @@ function lesDokument(h: Journalrad): Dokument {
     spor?: Spor[];
     retter?: string;
     ikke_i_saken?: true;
+    samme_korrespondanse?: string;
     avsender?: Part;
     ikke_fylt_ut?: IkkeFyltUt;
   };
@@ -555,6 +556,7 @@ function lesDokument(h: Journalrad): Dokument {
     spor: data.spor ?? [],
     retter: data.retter ?? null,
     ikkeISaken: false,
+    sammeKorrespondanse: data.samme_korrespondanse ?? null,
     ikkeFyltUt: data.ikke_fylt_ut ?? null,
     utsagn: (data.utsagn ?? []).map((v, i): Utsagn => {
       const e = element(v, UTSAGN, 'art', `$.utsagn[${i}]`);
@@ -638,6 +640,9 @@ function lesDokument(h: Journalrad): Dokument {
   // OV-U123 punkt 23: også som et krav, svar, aksept eller varsel lagt til, men ikke fra løsningen.
   if (data.retter !== undefined && !erRegistrert(dokument.opplysninger))
     throw new Uforstaatt('en retting er ikke et brev registrert i saken (OV-U17)');
+  // OV-U131: opplysningen gis når korrespondansen legges til.
+  if (data.samme_korrespondanse !== undefined && !erRegistrert(dokument.opplysninger))
+    throw new Uforstaatt('samme korrespondanse oppgis bare for korrespondanse lagt til (OV-U131)');
   // D-12 i BF-49, svaret 27.11 i #807: bare avsenderen avbryter skjemaet for kravet eller svaret.
   if (data.ikke_fylt_ut !== undefined && (data.krav || data.svar || data.utsagn))
     throw new Uforstaatt(
@@ -818,6 +823,7 @@ function ikkeISaken(h: Journalrad, data: Record<string, unknown>): Dokument {
     spor: [],
     retter: data.retter,
     ikkeISaken: true,
+    sammeKorrespondanse: null,
     ikkeFyltUt: null,
   };
 }

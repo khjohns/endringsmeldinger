@@ -391,6 +391,7 @@ function registrering(
     dokumentasjon: bundne,
     // D-13 i BF-49: registreringen retter dokumentasjonen fra samme side (OV-U17).
     ...(k.retter ? { retter: k.retter } : {}),
+    ...(k.samme_korrespondanse ? { samme_korrespondanse: k.samme_korrespondanse } : {}),
   };
 }
 
@@ -496,6 +497,7 @@ function dokument(
         ...(k.beskrivelse === undefined ? {} : { beskrivelse: k.beskrivelse }),
         dokumentasjon: bundne,
         ...(k.retter ? { retter: k.retter } : {}),
+        ...(k.samme_korrespondanse ? { samme_korrespondanse: k.samme_korrespondanse } : {}),
       };
     case 'registrert_brev':
       // OV-U4, OV-U16: dokumentasjon, med datoen avsenderen oppgir og brevet som vedlegg.
@@ -508,6 +510,7 @@ function dokument(
         dokumentasjon: bundne,
         // OV-U17: rettingen er en fullstendig ny registrering med henvisning til den feil.
         ...(k.retter ? { retter: k.retter } : {}),
+        ...(k.samme_korrespondanse ? { samme_korrespondanse: k.samme_korrespondanse } : {}),
         // OV-U79, OV-U80: avsenderen står bare når det er motparten (`leser.ts`).
         ...(k.avsender && k.avsender !== kontekst.part ? { avsender: k.avsender } : {}),
         ...(k.ikke_fylt_ut ? { ikke_fylt_ut: k.ikke_fylt_ut } : {}),

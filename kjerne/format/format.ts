@@ -403,7 +403,9 @@ export const BREVHODE: Skjema = objekt(
  * brevet ikke hører til saken (OV-U18); navnene er arbeidsvalget 22.10 i #1045. `avsender` er
  * parten som sendte et brev registrert som dokumentasjon, når det er motparten (OV-U79, OV-U80).
  * `ikke_fylt_ut` er skjemaet for kravet eller svaret parten avbrøt før brevet ble lagt til som
- * dokumentasjon (D-12 i BF-49, svaret 27.11 i #807).
+ * dokumentasjon (D-12 i BF-49, svaret 27.11 i #807). `samme_korrespondanse` er registreringen
+ * motparten har lagt til, som parten oppgir er samme korrespondanse (OV-U130, OV-U131); navnet er
+ * arbeidsvalget 6 A i #2506.
  */
 export const DOKUMENT: Skjema = objekt(
   {
@@ -426,6 +428,7 @@ export const DOKUMENT: Skjema = objekt(
     spor: liste({ enum: [...SPOR] }),
     retter: ID,
     ikke_i_saken: { const: true },
+    samme_korrespondanse: ID,
     avsender: { enum: ['TE', 'BH'] },
     ikke_fylt_ut: { enum: [...IKKE_FYLT_UT] },
   },

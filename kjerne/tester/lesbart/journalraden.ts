@@ -20,7 +20,7 @@ export const JOURNALRADEN: Lesbar[] = [
   [
     'format/leser.ts:lesDokument',
     'rad',
-    'krav svar utsagn opplysninger dokumentasjon beskrivelse spor retter ikke_i_saken avsender ikke_fylt_ut',
+    'krav svar utsagn opplysninger dokumentasjon beskrivelse spor retter ikke_i_saken samme_korrespondanse avsender ikke_fylt_ut',
     ['format/leser.ts'],
   ],
   ['format/leser.ts:ikkeISaken(data)', 'rad', 'retter', ['format/leser.ts']],

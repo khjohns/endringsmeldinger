@@ -60,6 +60,9 @@ eventuelt avsenderen, og ikke noe annet. En retting av en slik registrering fra 
 (`retter`): enten en fullstendig ny registrering, også som et krav, svar, aksept eller
 varsel lagt til (D-13 i BF-49, OV-U123 punkt 23), eller, når brevet ikke hører
 til saken, bare henvisningen og `ikke_i_saken`. Registreringen som rettes, står.
+Korrespondanse som legges til, kan vise til en registrering motparten har lagt til av samme
+korrespondanse, med samme avsender (`samme_korrespondanse`, OV-U130, OV-U131). Motpartens
+registrering står, og bare visningen leser henvisningen (OV-U132).
 Et krav, et svar eller en aksept i registrert korrespondanse har samme virkning
 som fra appen, med datoen avsenderen oppgir (`opplysninger` med `hva` = `sendt`).
 Det som ikke kunne gis på den datoen, et svar på en kravversjon som da ikke var
@@ -73,8 +76,8 @@ Fra format 2 skrives `tittelopplysninger` sammen med `brevtittel`: `sak` med `ko
 med underkategorien når tittelen nevner en påberopelse. `traadtittel` er brevets
 frosne betegnelse i brevtråden. Feltene hører til brev med tekst fra løsningen
 (MM-U57)."""
-felt = ["krav", "svar", "utsagn", "opplysninger", "dokumentasjon", "brevtekst", "brevtittel", "brevhode", "tittelopplysninger", "traadtittel", "brevnummer", "merking", "deres_ref", "korrespondansetype", "sendemaate", "beskrivelse", "spor", "retter", "ikke_i_saken", "avsender", "ikke_fylt_ut"]
-grunnlag = "MM-U10, LV-U2, OV-U4, OV-U16, OV-U17, OV-U18, OV-U80, OV-U98, MM-U43 punkt 9, designnotatet 4.1. Navnene `retter` og `ikke_i_saken` er arbeidsvalget 22.10 i #1045. `brevtittel` er MM-U3 og svaret 03.11 i #1488. `brevnummer` er arbeidsvalget N3 A i #1497. `korrespondansetype` er D1 A i #1497, med `moetereferat` og `notat` fra kapittel D i kontraktsgrunnlaget (B i #2056). `sendemaate` er OV-U79, med verdiene fra skjemaet i Varden (#807). At sendemåten og beskrivelsen er valgfrie til skjemaet i Varden har dem, er arbeidsvalget 2 A 16.11 i #807. `merking` er avgjørelsen fra oppdragsgiver 04.11 i #1570. `deres_ref` er arbeidsvalget A-3 A i #1497. `avsender` er OV-U79 og OV-U80 (#2069): parten som sendte et brev registrert som dokumentasjon, bare når det er motparten av den som la det til. `ikke_fylt_ut` er svaret 27.11 i #807 (D-12 i BF-49): skjemaet for kravet eller svaret parten avbrøt, `krav` eller `svar`, bare i et brev registrert som dokumentasjon og ikke i et brev motparten sendte. Ingen regel leser det"
+felt = ["krav", "svar", "utsagn", "opplysninger", "dokumentasjon", "brevtekst", "brevtittel", "brevhode", "tittelopplysninger", "traadtittel", "brevnummer", "merking", "deres_ref", "korrespondansetype", "sendemaate", "beskrivelse", "spor", "retter", "ikke_i_saken", "samme_korrespondanse", "avsender", "ikke_fylt_ut"]
+grunnlag = "MM-U10, LV-U2, OV-U4, OV-U16, OV-U17, OV-U18, OV-U80, OV-U98, MM-U43 punkt 9, designnotatet 4.1. Navnene `retter` og `ikke_i_saken` er arbeidsvalget 22.10 i #1045. `brevtittel` er MM-U3 og svaret 03.11 i #1488. `brevnummer` er arbeidsvalget N3 A i #1497. `korrespondansetype` er D1 A i #1497, med `moetereferat` og `notat` fra kapittel D i kontraktsgrunnlaget (B i #2056). `sendemaate` er OV-U79, med verdiene fra skjemaet i Varden (#807). At sendemåten og beskrivelsen er valgfrie til skjemaet i Varden har dem, er arbeidsvalget 2 A 16.11 i #807. `merking` er avgjørelsen fra oppdragsgiver 04.11 i #1570. `deres_ref` er arbeidsvalget A-3 A i #1497. `avsender` er OV-U79 og OV-U80 (#2069): parten som sendte et brev registrert som dokumentasjon, bare når det er motparten av den som la det til. `ikke_fylt_ut` er svaret 27.11 i #807 (D-12 i BF-49): skjemaet for kravet eller svaret parten avbrøt, `krav` eller `svar`, bare i et brev registrert som dokumentasjon og ikke i et brev motparten sendte. Ingen regel leser det. `samme_korrespondanse` er OV-U130 og OV-U131, med navnet fra arbeidsvalget 6 A i #2506. Ingen regel leser det (OV-U132)"
 
 # ---------------------------------------------------------------------------
 # Elementene i dokumentet. Hvert har en `id` (UUID) satt av serveren.

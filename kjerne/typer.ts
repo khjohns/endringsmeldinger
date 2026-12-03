@@ -526,6 +526,11 @@ export interface Dokument {
   /** OV-U18: rettingen sier at brevet ikke hører til saken, og har ellers ingenting. */
   ikkeISaken: boolean;
   /**
+   * OV-U130, OV-U131: registreringen motparten har lagt til, som parten oppgir er samme
+   * korrespondanse. Bare visningen leser den (OV-U132). `null` ellers.
+   */
+  sammeKorrespondanse: string | null;
+  /**
    * D-12 i BF-49: skjemaet for kravet eller svaret parten valgte, før parten avbrøt det og la
    * brevet til som dokumentasjon. Ingen regel leser det. `null` ellers.
    */

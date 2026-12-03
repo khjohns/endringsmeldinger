@@ -9280,6 +9280,86 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['!gittIEldre.has(`${v.hjemmel} ${v.kravpost}`)', 'true']],
     mal: ['rettes K3 til en dag før K1, er K3 varselet for P1, og K1 står ikke også som varselet'],
   },
+  {
+    id: 'F2506a',
+    feilklasse: 'en henvisning til egen registrering godtas som samme korrespondanse (OV-U130)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [['if (d.lagtTilAv === part)', 'if (false)']],
+    mal: ['en henvisning til egen registrering avvises og viser til rettingen'],
+  },
+  {
+    id: 'F2506b',
+    feilklasse: 'registreringer med ulik avsender godtas som samme korrespondanse (OV-U131)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [['if (d.avsender !== avsender)', 'if (false)']],
+    mal: ['registreringer med ulik avsender avvises'],
+  },
+  {
+    id: 'F2506c',
+    feilklasse:
+      'motpartens registrering regnes blant korrespondansen løsningen ikke vurderer, når avsenderens har virkning (OV-U132)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [['medAvsenderensVirkning.has(d.id) &&', 'false &&']],
+    mal: ['når avsenderens registrering har virkning, regnes motpartens ikke lenger'],
+  },
+  {
+    id: 'F2506d',
+    feilklasse:
+      'henvisningen følger ikke rettingen av registreringen den viser til (OV-U17, OV-U99 punkt 2)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [
+      ['lagtTil.get(siste(d.sammeKorrespondanse))', 'lagtTil.get(d.sammeKorrespondanse)'],
+    ],
+    mal: ['avsenderen retter sin registrering med valget'],
+  },
+  {
+    id: 'F2506e',
+    feilklasse:
+      'en henvisning i journalen til en registrering med en annen avsender gjør ikke saken ikke forstått (OV-U131, MM-U2)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [['if (motpartens.avsender !== d.avsender)', 'if (false)']],
+    mal: ['en henvisning som ikke viser til motpartens registrering med samme avsender'],
+  },
+  {
+    id: 'F2506f',
+    feilklasse:
+      'tråden viser korrespondansen ved den siste registreringen, ikke ved avsenderens (U-10 i BF-49, OV-U132)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [['.filter((d) => d.lagtTilAv === d.avsender).at(-1)', '.at(-1)']],
+    mal: ['byggherren, som ikke er avsenderen, oppgir at brevet er samme korrespondanse'],
+  },
+  {
+    id: 'F2506g',
+    feilklasse:
+      'leseren forstår en henvisning til samme korrespondanse i et brev fra løsningen (OV-U131)',
+    fil: `${K}/format/leser.ts`,
+    endringer: [
+      ['data.samme_korrespondanse !== undefined && !erRegistrert', 'false && !erRegistrert'],
+    ],
+    mal: ['i et brev fra løsningen er den ikke forstått'],
+  },
+  {
+    id: 'F2506h',
+    feilklasse: 'en ugyldig henvisning i journalen gir likevel en gruppe i tråden (MM-U2, OV-U130)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [['rettetAv.has(d.id) || ugyldige.has(d.id)', 'rettetAv.has(d.id)']],
+    mal: ['en henvisning som ikke viser til motpartens registrering med samme avsender'],
+  },
+  {
+    id: 'F2506i',
+    feilklasse:
+      'avsenderens registrering uten virkning tar motpartens ut av korrespondansen løsningen ikke vurderer (OV-U132)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [["=== 'partens_opplysning' && !uten.has(d.id)", "=== 'partens_opplysning'"]],
+    mal: ['kopi av endringsordren uten virkning regnes blant korrespondansen'],
+  },
+  {
+    id: 'F2506j',
+    feilklasse: 'tråden sier at begge sider oppga at det er samme korrespondanse (OV-U134)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [['(d.sammeKorrespondanse === null ? [] : [d.lagtTilAv])', '[d.lagtTilAv]']],
+    mal: ['byggherren, som ikke er avsenderen, oppgir at brevet er samme korrespondanse'],
+  },
 ];
 
 /** En kopi av arbeidstreet. */

@@ -179,14 +179,14 @@ part = "TE og BH"
 spor = []
 kilde = ["OV-U79", "OV-U98", "OV-U99"]
 finnes = "Ikke et utsagn med virkning. Korrespondansen hører til saken."
-form = "Strukturert, med retting av registreringen."
+form = "Strukturert, med retting av registreringen og opplysningen om at korrespondansen er samme korrespondanse som en motparten har lagt til (`samme_korrespondanse`, OV-U131)."
 naar = "Nå."
 tilstander = "Ingen."
 status = "naa"
 noekler = ["registrere_brev"]
 kommandoer = ["registrert_brev", "ikke_i_saken"]
 skjema = ["registrere_brev"]
-mangler = "Rettingen av registreringen (`retter`, `ikke_i_saken`) i Varden. Feltet for avsenderen i skjemaet, for korrespondanse motparten har sendt (#2334)."
+mangler = "Rettingen av registreringen (`retter`, `ikke_i_saken`) i Varden. Feltet for avsenderen i skjemaet, for korrespondanse motparten har sendt (#2334). Opplysningen om samme korrespondanse i skjemaet og begge datoene i tråden (#2506)."
 
 [[handling]]
 id = "U6"
@@ -195,7 +195,7 @@ part = "TE og BH"
 spor = ["forhold", "vederlag", "frist"]
 kilde = ["OV-U80", "OV-U98", "OV-U99", "VS-U19", "VS-U34", "EO-U39", "OV-U16", "OV-U113"]
 finnes = "Ja. Fristene regnes fra datoen brevet ble sendt."
-form = "Former av varsel, krav, svar, endringsordre som svar og aksept. En forespørsel etter punkt 33.6.2 sendt utenfor løsningen er dokumentasjon i første versjon (OV-U113, #1119)."
+form = "Former av varsel, krav, svar, endringsordre som svar og aksept, med opplysningen om samme korrespondanse som for registreringen som dokumentasjon (OV-U131). En forespørsel etter punkt 33.6.2 sendt utenfor løsningen er dokumentasjon i første versjon (OV-U113, #1119)."
 naar = "Nå. Omveien, å sende på nytt fra løsningen, gir ny dato."
 tilstander = "Som handlingen registreringen er en form av."
 status = "naa"

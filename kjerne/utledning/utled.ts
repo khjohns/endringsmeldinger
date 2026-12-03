@@ -236,6 +236,27 @@ const erSvarPaaVarselet = (
   elementer: Record<string, Element>
 ) => s.bareVarselet || elementer[s.gjelder]?.art === 'varsel';
 
+/** Datoen én side oppga at korrespondansen ble sendt (OV-U123 punkt 11). */
+export interface OppgittDato {
+  dokument: string;
+  /** Kalenderdagen, eller `null` når den oppgitte datoen ikke kan leses. */
+  sendt: string | null;
+  oppgittAv: Part;
+}
+
+/**
+ * OV-U132, U-10 i BF-49: de gjeldende registreringene av samme korrespondanse. Tråden viser den én
+ * gang, ved avsenderens siste registrering (`dokument`), med datoen hver registrering oppga
+ * (`datoer`, i journalens rekkefølge). `ogsaa` er de andre registreringene. `henvisningFra` er
+ * sidene som oppga at det er samme korrespondanse (OV-U134).
+ */
+export interface SammeKorrespondanse {
+  dokument: string;
+  ogsaa: string[];
+  datoer: OppgittDato[];
+  henvisningFra: Part[];
+}
+
 /**
  * OV-U4, OV-U16: et brev registrert som dokumentasjon, slik den som registrerte oppga det.
  * Appen utleder ingenting av det. `rettetAv` er rettingen etter OV-U17 eller OV-U18.
@@ -338,6 +359,12 @@ export interface Utledning {
    * Ingen regel leser dem; visningen viser dem.
    */
   registrerteBrev: RegistrertBrev[];
+  /**
+   * OV-U130–OV-U132: korrespondansen begge sider har lagt til, og som en av dem har oppgitt er samme
+   * korrespondanse, også når saken ikke er forstått. Ingen regel leser den; visningen og merknaden
+   * etter OV-U86 leser den.
+   */
+  sammeKorrespondanse: SammeKorrespondanse[];
   /** OV-U19, OV-U21: de registrerte brevene appen ikke vurderer innholdet i. Leses av visningen. */
   ikkeVurderteBrev: string[];
   /**
@@ -380,6 +407,7 @@ function tom(
   regler: Regelsett,
   begrensninger: Utledning['begrensninger']
 ): Utledning {
+  const { brev, samme } = registreringer(journal);
   return {
     versjon: journal.at(-1)?.versjon ?? 0,
     regelversjon: regler.versjon,
@@ -401,7 +429,8 @@ function tom(
     paaberopelserUtenVarsel3412: [],
     frafalt: false,
     endringsordre: 'nei',
-    registrerteBrev: registreringer(journal).brev,
+    registrerteBrev: brev,
+    sammeKorrespondanse: samme,
     ikkeVurderteBrev: [],
     sendtSammeDag: [],
   };
@@ -434,12 +463,25 @@ export function kilden(d: Dokument, forstaatt: boolean): Kilde {
 function ikkeVurderte(
   journal: Domenehendelse[],
   brev: RegistrertBrev[],
+  samme: SammeKorrespondanse[],
+  utenVirkning: Utledning['utenVirkning'],
   forstaatt: boolean
 ): string[] {
   const rettet = rettedeBrev(brev);
-  return [...dokumenterI(journal)]
+  const dokumenter = new Map([...dokumenterI(journal)].map((d) => [d.id, d]));
+  const uten = new Set(utenVirkning.map((x) => x.hendelse));
+  // OV-U132: når avsenderens registrering har virkning, regnes ikke motpartens med.
+  const medAvsenderensVirkning = new Set(
+    samme.flatMap(({ dokument, ogsaa }) => {
+      const d = dokumenter.get(dokument)!;
+      const virkning = kilden(d, forstaatt) === 'partens_opplysning' && !uten.has(d.id);
+      return virkning ? ogsaa : [];
+    })
+  );
+  return [...dokumenter.values()]
     .filter((d) => erRegistrert(d.opplysninger) && !rettet.has(d.id))
     .filter((d) => kilden(d, forstaatt) === 'dokumentasjon')
+    .filter((d) => !(medAvsenderensVirkning.has(d.id) && d.lagtTilAv !== d.avsender))
     .map((d) => d.id);
 }
 
@@ -454,11 +496,22 @@ export const rettedeBrev = (brev: readonly RegistrertBrev[]): Set<string> =>
  */
 function registreringer(journal: Domenehendelse[]): {
   brev: RegistrertBrev[];
+  samme: SammeKorrespondanse[];
   feil: Utledning['begrensninger'];
 } {
   const brev: RegistrertBrev[] = [];
   const feil: Utledning['begrensninger'] = [];
+  const lagtTil = new Map<string, Dokument>();
+  const ugyldige = new Set<string>();
   for (const d of dokumenterI(journal)) {
+    if (d.sammeKorrespondanse !== null) {
+      const grunn = sammeKorrespondanseFeil(d, lagtTil.get(d.sammeKorrespondanse), brev);
+      if (grunn) {
+        feil.push({ hendelse: d.id, grunn });
+        ugyldige.add(d.id);
+      }
+    }
+    if (erRegistrert(d.opplysninger) && !d.ikkeISaken) lagtTil.set(d.id, d);
     if (d.retter !== null) {
       const rettet = brev.find((b) => b.dokument === d.retter);
       if (!rettet || rettet.lagtTilAv !== d.lagtTilAv || rettet.rettetAv !== null) {
@@ -486,7 +539,74 @@ function registreringer(journal: Domenehendelse[]): {
         ikkeFyltUt: d.ikkeFyltUt,
       });
   }
-  return { brev, feil };
+  return { brev, samme: sammeKorrespondanse(lagtTil, brev, ugyldige), feil };
+}
+
+/**
+ * OV-U130, OV-U131: henvisningen viser til en gjeldende registrering motparten har lagt til
+ * tidligere i saken, med samme avsender. `motpartens` er `undefined` når det ikke er noen slik.
+ */
+function sammeKorrespondanseFeil(
+  d: Dokument,
+  motpartens: Dokument | undefined,
+  brev: readonly RegistrertBrev[]
+): string | null {
+  if (!motpartens || brev.find((b) => b.dokument === motpartens.id)?.rettetAv)
+    return 'samme korrespondanse viser ikke til en gjeldende registrering i saken (OV-U131)';
+  if (motpartens.lagtTilAv === d.lagtTilAv)
+    return 'samme korrespondanse viser til en registrering fra samme side (OV-U130)';
+  if (motpartens.avsender !== d.avsender)
+    return 'samme korrespondanse viser til en registrering med en annen avsender (OV-U131)';
+  return null;
+}
+
+/**
+ * OV-U130–OV-U133: gruppene av gjeldende registreringer som er samme korrespondanse. Er
+ * registreringen det vises til, rettet, gjelder henvisningen den siste i kjeden (OV-U17), og
+ * henvisningen faller bort når den er rettet bort (OV-U18). En registrering som er rettet, står bare
+ * i historikken, med henvisningen sin (OV-U133). En ugyldig henvisning gir ingen gruppe (MM-U2).
+ */
+function sammeKorrespondanse(
+  lagtTil: ReadonlyMap<string, Dokument>,
+  brev: readonly RegistrertBrev[],
+  ugyldige: ReadonlySet<string>
+): SammeKorrespondanse[] {
+  const rettetAv = new Map(brev.flatMap((b) => (b.rettetAv ? [[b.dokument, b.rettetAv]] : [])));
+  const siste = (id: string): string => {
+    const neste = rettetAv.get(id);
+    return neste === undefined ? id : siste(neste);
+  };
+  const rekkefoelge = [...lagtTil.keys()];
+  const gruppe = new Map<string, Set<string>>();
+  for (const d of lagtTil.values()) {
+    if (d.sammeKorrespondanse === null || rettetAv.has(d.id) || ugyldige.has(d.id)) continue;
+    const motpartens = lagtTil.get(siste(d.sammeKorrespondanse));
+    if (!motpartens || motpartens.avsender !== d.avsender) continue;
+    const samlet = new Set([
+      ...(gruppe.get(d.id) ?? [d.id]),
+      ...(gruppe.get(motpartens.id) ?? [motpartens.id]),
+    ]);
+    for (const id of samlet) gruppe.set(id, samlet);
+  }
+  return [...new Set(gruppe.values())].map((g) => {
+    const hele = rekkefoelge.filter((id) => g.has(id)).map((id) => lagtTil.get(id)!);
+    const dokument = hele.filter((d) => d.lagtTilAv === d.avsender).at(-1)!.id;
+    return {
+      dokument,
+      ogsaa: hele.flatMap((d) => (d.id === dokument ? [] : [d.id])),
+      datoer: hele.map((d) => {
+        const oppgitt = datoForDokumentet(d.opplysninger, 'sendt');
+        return {
+          dokument: d.id,
+          sendt: oppgitt ? kalenderdag(oppgitt.dato) : null,
+          oppgittAv: d.lagtTilAv,
+        };
+      }),
+      henvisningFra: [
+        ...new Set(hele.flatMap((d) => (d.sammeKorrespondanse === null ? [] : [d.lagtTilAv]))),
+      ],
+    };
+  });
 }
 
 /** Svarene på kravet som ikke er erstattet. Flere enn ett er en tvetydig relasjon. */
@@ -972,7 +1092,13 @@ export function utled(journal: Domenehendelse[], regler: Regelsett): Utledning {
   }
   const u = utledSporene(journal, regler, uten, utenforRekken);
   const ut = konflikter.length ? tom(journal, regler, [...u.begrensninger, ...konflikter]) : u;
-  ut.ikkeVurderteBrev = ikkeVurderte(journal, ut.registrerteBrev, ut.forstaatt);
+  ut.ikkeVurderteBrev = ikkeVurderte(
+    journal,
+    ut.registrerteBrev,
+    ut.sammeKorrespondanse,
+    ut.utenVirkning,
+    ut.forstaatt
+  );
   if (ut.forstaatt) ut.sendtSammeDag = sendtSammeDag;
   return ut;
 }

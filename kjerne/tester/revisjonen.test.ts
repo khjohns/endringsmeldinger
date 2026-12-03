@@ -887,6 +887,28 @@ describe('et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17,
       expect(harIkkeVurdertBrev(s.u()), 'kontrollsak').toBe(true);
     });
 
+    it('OV-U132: totalentreprenørens kopi av endringsordren uten virkning regnes blant korrespondansen løsningen ikke vurderer, også med henvisningen til byggherrens registrering', () => {
+      const { s } = endringsordreUtenVirkning();
+      const byggherrens = s.u().utenVirkning[0]!.hendelse;
+      s.rad('TE', {
+        ...SOM_BREV,
+        beskrivelse: 'Endringsordren',
+        avsender: 'BH',
+        samme_korrespondanse: byggherrens,
+        opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-10-06' }],
+        dokumentasjon: [
+          { vedlegg_id: randomUUID(), filnavn: 'eo.pdf', innhold_sha256: 'a'.repeat(64) },
+        ],
+      });
+      const u = s.u();
+      expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
+      expect(
+        u.sammeKorrespondanse.map((g) => g.dokument),
+        'forutsetning'
+      ).toEqual([byggherrens]);
+      expect(harIkkeVurdertBrev(u)).toBe(true);
+    });
+
     it('en revisjon av et svar uten virkning (MM-U43 punkt 6)', () => {
       const { s, id } = endringsordreUtenVirkning();
       const krav = s.u().spor.forhold.krav[0].id;

@@ -603,7 +603,11 @@ export const BREVTEKSTEN: Lesbar[] = [
     'frosset/ordlyd.ts',
     'brevtekst',
     'PARTEN',
-    ['kommandoer/forutsetninger.ts:forutsetninger', 'kommandoer/nyttelast.ts:retting'],
+    [
+      'kommandoer/forutsetninger.ts:forutsetninger',
+      'kommandoer/nyttelast.ts:retting',
+      'kommandoer/nyttelast.ts:sammeKorrespondansen',
+    ],
   ],
   // Feltene i meldingen, listet som i brevet.
   [

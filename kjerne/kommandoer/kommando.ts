@@ -104,6 +104,8 @@ export interface Registrering {
    * denne registreringen retter med valget (MM-U59 punkt 9).
    */
   retter?: string;
+  /** OV-U130, OV-U131: registreringen motparten har lagt til, som er samme korrespondanse. */
+  samme_korrespondanse?: string;
 }
 
 /**
@@ -130,6 +132,7 @@ export const BARE_LAGT_TIL = {
   beskrivelse: 'beskrivelsen',
   dokumentasjon: 'vedlegg',
   retter: 'en henvisning til registreringen det retter',
+  samme_korrespondanse: 'en henvisning til korrespondansen motparten har lagt til',
 } as const;
 
 /**
@@ -222,6 +225,7 @@ export type Kommando = (
       dokumentasjon: string[];
       /** D-13 i BF-49: dokumentasjonen fra samme side registreringen retter. */
       retter?: string;
+      samme_korrespondanse?: string;
     }
   /**
    * OV-U4, OV-U16: et eget brev sendt utenfor appen, registrert som dokumentasjon, med
@@ -238,6 +242,7 @@ export type Kommando = (
       beskrivelse: string;
       dokumentasjon: string[];
       retter?: string;
+      samme_korrespondanse?: string;
       avsender?: Part;
       /** D-12 i BF-49: skjemaet parten avbrøt før brevet ble lagt til. Bare fra avsenderen. */
       ikke_fylt_ut?: IkkeFyltUt;
@@ -357,6 +362,7 @@ const REGISTRERING = {
   beskrivelse: TEKST,
   dokumentasjon: liste(ID),
   retter: ID,
+  samme_korrespondanse: ID,
 };
 
 const SKJEMA: Record<Kommando['type'], Skjema> = {
@@ -426,6 +432,7 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
       beskrivelse: TEKST,
       dokumentasjon: liste(ID),
       retter: ID,
+      samme_korrespondanse: ID,
     },
     ['type', 'varsler', 'sendt', 'korrespondansetype', 'dokumentasjon']
   ),
@@ -439,6 +446,7 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
       beskrivelse: TEKST,
       dokumentasjon: liste(ID),
       retter: ID,
+      samme_korrespondanse: ID,
       avsender: { enum: ['TE', 'BH'] },
       ikke_fylt_ut: { enum: [...IKKE_FYLT_UT] },
     },
@@ -748,6 +756,9 @@ export function formfeil(kommando: unknown): string[] {
         true
       )
     );
+  // OV-U131: et krav fra løsningen har ikke henvisningen til samme korrespondanse.
+  if (type === 'krav' && !feil.length && 'samme_korrespondanse' in kommando)
+    feil.push(...registreringensForm(kommando, () => [], true));
   if ((type === 'brev' || type === 'revisjon' || type === 'aksept') && !feil.length) {
     const svar = (kommando as { svar?: unknown }).svar;
     const utkast = (type === 'brev' ? svar : type === 'revisjon' ? [svar] : []) as Svarutkast[];
