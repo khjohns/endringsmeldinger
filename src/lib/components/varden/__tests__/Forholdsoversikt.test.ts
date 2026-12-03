@@ -645,6 +645,29 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     expect(screen.queryByText(/Svaret i brev 4/)).toBeNull();
   });
 
+  it('innlegget viser til korrespondansen også når registreringen det viser til, står i motpartens i tråden (MM-U47 punkt 2, OV-U132)', () => {
+    const r2: Brevet = {
+      ...brev('r2', 2, 'registrert', ['vederlag']),
+      ogsaaLagtTil: [
+        { id: 'r1', lagtTilAv: 'BH', registrert: '2026-10-01T10:00:00Z', sendt: '2026-09-30' },
+      ],
+    };
+    render(Brevtraad, {
+      brev: [r2, { ...brev('i3', 3, 'innlegg', ['vederlag']), viserTil: 'r1' }],
+      spor: 'vederlag',
+      dokumentasjon: [],
+      venterPaaSvar: false,
+      onles: () => {},
+    });
+    expect(screen.getByText(/^Viser til brev 2/)).toBeTruthy();
+  });
+
+  it('linja viser til registreringen tråden viser, ikke motpartens som står i den (OV-U132)', () => {
+    const vist = brev('r2', 2, 'registrert', ['vederlag']);
+    const iDen: Brevet = { ...brev('r3', 3, 'registrert', ['vederlag']), vistI: 'r2' };
+    expect(brevForLinja([vist, iDen], 'vederlag', false)?.id).toBe('r2');
+  });
+
   it('et brev med et krav som gjelder i et annet spor, står ikke som fulgt opp (U-5 i BF-44)', () => {
     const alle = [
       brev('b1', 1, 'krav', ['forhold', 'vederlag']),

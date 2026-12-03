@@ -806,7 +806,9 @@ export const brevForLinja = (brev: Brevet[], spor: Spor, trukket: boolean): Brev
     ? brev.findLast(
         (b) => b.art === 'trekk' && (b.spor.includes(spor) || b.spor.includes('forhold'))
       )
-    : undefined) ?? brev.filter((b) => b.spor.includes(spor)).at(-1);
+    : undefined) ??
+  // OV-U132: en registrering tråden viser i en annen, står ikke for seg på linja heller.
+  brev.filter((b) => !b.vistI && b.spor.includes(spor)).at(-1);
 
 /** Innleggene som viser til brevet `id`, i rekkefølgen i journalen (D-8 i BF-03). */
 export const innleggSomViserTil = (brev: Brevet[], id: string): Brevet[] =>

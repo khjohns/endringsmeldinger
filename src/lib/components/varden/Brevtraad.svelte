@@ -535,7 +535,9 @@
           {#if b.art === 'innlegg'}
             <!-- MM-U47 punkt 2: brevet innlegget viser til, også i en lukket rad, og teksten parten
                  skrev når brevet er åpent. -->
-            {@const til = brev.find((x) => x.id === b.viserTil)}
+            {@const til = brev.find(
+              (x) => x.id === b.viserTil || x.ogsaaLagtTil.some((o) => o.id === b.viserTil)
+            )}
             {@const tekst = aapen ? partensTekst(b) : ''}
             {#if til}<p class="datolinje">{INNLEGGET.viserTilBrev(til)}</p>{/if}
             {#if tekst}
