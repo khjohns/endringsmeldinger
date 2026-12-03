@@ -15,7 +15,7 @@ import {
   type Sendeavvisning,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import { oppgittDato, type OppgittDato } from '#kjerne/spor/forhold/format.ts';
-import { FORHOLDSGRUPPER } from '#kjerne/spor/forhold/ordlyd.ts';
+import { FORHOLDSGRUPPER } from '#kjerne/spor/forhold/tekst.ts';
 import {
   kategoriFraKatalogen,
   tilKatalogen,
@@ -94,7 +94,7 @@ export type SendNySak = (nySak: NySak) => Promise<{ sakId: string }>;
 
 /**
  * Ett forhold i velgeren, med katalogens koder kjernen oversetter (`kategoriFraKatalogen`).
- * `punkt` er hjemmelen kjernen setter i brevet (`kjerne/spor/forhold/ordlyd.ts`, #1533).
+ * `punkt` er hjemmelen kjernen setter i brevet (`kjerne/spor/forhold/tekst.ts`, #1533).
  */
 export interface Forholdet {
   gruppe: string;

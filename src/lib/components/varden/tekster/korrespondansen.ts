@@ -161,7 +161,8 @@ export const LEGG_TIL = haerdet({
   svaretMangler: 'Velg svaret aksepten gjelder.',
   svaretValg: (b: Brevet) => `${brevrefStor(b)} av ${dato(b.sendt ?? b.registrert)}`,
   /** OV-U131: korrespondansen motparten har lagt til, som denne kan være. */
-  samme: (motparten: Part) => `Har ${PARTEN[motparten]} lagt til denne korrespondansen?`,
+  samme: (motparten: Part, hva: Korrespondansehva = 'korrespondanse') =>
+    `Har ${PARTEN[motparten]} lagt til ${hva === 'korrespondanse' ? 'denne korrespondansen' : KORRESPONDANSEORD[hva].bestemt}?`,
   sammeHjelp: (motparten: Part) =>
     `Velg den hvis ${PARTEN[motparten]} har lagt til det samme. Brevene i saken viser den da én gang med begge datoene.`,
   /** Korrespondanse uten beskrivelse heter det brevet heter. */

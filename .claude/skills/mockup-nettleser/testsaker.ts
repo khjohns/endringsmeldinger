@@ -146,6 +146,47 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.screenshot({ path: `${ut}/samme-traad-bh.png`, fullPage: true });
     },
   },
+  'samme-korrespondanse-kravskjema': {
+    tittel: 'Fundamentene i akse C',
+    formaal:
+      '#2609 (OV-U131): byggherren har lagt til totalentreprenørens brev med varselet etter punkt 33.4, og kravskjemaet for frist spør om varselet gitt før er samme korrespondanse.',
+    spor: 'frist',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'medvirkning',
+        navn: 'K-g1',
+        utdypning: 'Byggherren leverte tegningene for fundamentene tre uker etter avtalt tid.',
+      },
+      {
+        handling: 'registrert_brev',
+        part: 'BH',
+        avsender: 'TE',
+        sporene: ['frist'],
+        sendt: '2026-09-15',
+        korrespondansetype: 'brev',
+        beskrivelse: 'Varsel om fristforlengelse for fundamentene',
+        navn: 'R1',
+      },
+    ],
+    async iNettleseren({ te, saksrute, ut }) {
+      await te.goto(saksrute);
+      await te.getByRole('button', { name: 'Send krav om fristforlengelse' }).click({ timeout: 30_000 });
+      await te.getByRole('button', { name: 'Varselet er gitt før' }).click();
+      const samme = te.getByRole('group', {
+        name: /^Har byggherren lagt til varselet\?/,
+      });
+      await samme.waitFor();
+      await samme.getByRole('radio', { name: /^Varsel om fristforlengelse for fundamentene/ }).check();
+      await samme.scrollIntoViewIfNeeded();
+      await te.screenshot({ path: `${ut}/samme-kravskjema-te.png` });
+      await te.setViewportSize({ width: 390, height: 844 });
+      await samme.scrollIntoViewIfNeeded();
+      await te.screenshot({ path: `${ut}/samme-kravskjema-te-390.png` });
+    },
+  },
   'svar-lagt-til-innsigelsen': {
     tittel: 'Peling i akse C–F',
     formaal:
@@ -439,7 +480,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         throw new Error('Svarene fra forrige brev har «Endre» i svaret på varselet (VS-U65)');
       // #2365: lenken åpner det nye svaret på kravet, fylt ut med svaret i brev 3.
       await bh.getByRole('button', { name: 'Nytt svar på kravet' }).click();
-      await bh.getByText(/^Det forrige svaret er brev 3, og det står som det ble sendt\./).waitFor({ timeout: 10_000 });
+      await bh.getByText(/^Det forrige svaret er brev 3\./).waitFor({ timeout: 10_000 });
       await bh.screenshot({ path: `${ut}/nytt-vederlagssvar.png`, fullPage: true });
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/nytt-vederlagssvar-390.png`, fullPage: true });
@@ -917,6 +958,25 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bilde(te, 'innlegg-te-etter-enigheten-390');
       await te.setViewportSize({ width: 1440, height: 900 });
     },
+  },
+  'krav-etter-begrunnelsen': {
+    tittel: 'Endret fundamentering i akse C',
+    formaal:
+      '#2468 (for #2462): fristkravet kommer etter begrunnelsen etter punkt 33.6.2 annet ledd b (VS-U95), så byggherrens svar kan velge at begrunnelsen ikke er et svar.',
+    spor: 'frist',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren har pålagt endret fundamentering i akse C.',
+      },
+      { handling: 'foresporsel', navn: 'F-f1' },
+      { handling: 'foresporselssvar', gjelder: 'F-f1#foresporsel', navn: 'S-f1' },
+      { handling: 'krav', spor: 'frist', navn: 'K-f1', dager: 14 },
+    ],
   },
   'varselsvar-33-4': {
     tittel: 'Endret trappeløsning i trapperom B',

@@ -340,6 +340,7 @@
     virkninger={[NYSAK.virkning]}
     sendTekst={NYSAK.sendTekst}
     tilbakeTil={NYSAK.tilbakeTil}
+    usikkert={NYSAK.usikkert}
     ontilbake={() => (kontroll = null)}
     onsendt={() => onsendt(sakId)}
   />

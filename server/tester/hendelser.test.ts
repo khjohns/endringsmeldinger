@@ -811,7 +811,7 @@ describe.skipIf(!TESTBASE_URL)('behandlingen av innboksen fra webhooken (#819)',
   const BH_KOMMENTAR =
     'Saken er ikke opprettet i appen. Bare totalentreprenøren kan opprette en KOE-sak der.';
 
-  it('arbeidsvalget under OV-U1 i #819: når saken er lagret, får topicen én kommentar med saksnummeret og lenken (KT-U6)', async () => {
+  it('arbeidsvalget under OV-U127 i #819: når saken er lagret, får topicen én kommentar med saksnummeret og lenken (KT-U6)', async () => {
     const topic = randomUUID();
     const id = await motta(kropp(topic));
     await skrivKommentarene();
@@ -842,7 +842,7 @@ describe.skipIf(!TESTBASE_URL)('behandlingen av innboksen fra webhooken (#819)',
     for (const h of ider) expect(await kvitteringFor(h)).toEqual([{ kommentar_id: id }]);
   });
 
-  it('arbeidsvalget under OV-U1 i #819: en topic av typen forsering får kommentaren om at typen ikke kan behandles ennå', async () => {
+  it('arbeidsvalget under OV-U127 i #819: en topic av typen forsering får kommentaren om at typen ikke kan behandles ennå', async () => {
     const topic = randomUUID();
     expect((await behandleKropp(kropp(topic, { type: 'Forsering' }))).utfall).toBe(
       'sakstype_ikke_stoettet'

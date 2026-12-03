@@ -433,6 +433,13 @@
       "radetikett": "KA-U7: en enighet binder begge parter"
     },
     {
+      "id": "KA-U52",
+      "type": "vedtak",
+      "dato": "2026-11-05",
+      "ref": "../plans/vedtak.md#ka-u52",
+      "radetikett": "KA-U52: Spørsmål 1: Samlevedtaket for kravversjon gjelder med E1–E6"
+    },
+    {
       "id": "KA-U10",
       "type": "vedtak",
       "dato": "2026-10-09",
@@ -1716,14 +1723,14 @@
     {
       "id": "KA-04",
       "tilfelle": "TE sender en ny kravversjon etter å ha godtatt svaret.",
-      "forventet": "Den nye kravversjonen avvises, og journalen er uendret. Aksepten og enigheten står.",
+      "forventet": "Den nye kravversjonen tas imot og venter på nytt svar. Den registrerte enigheten bevares og vises, og visningen viser at den nye versjonen avviker fra den.",
       "bh_standpunkt": "Svaret TE har godtatt.",
-      "rettslig_virkning": "Enigheten binder begge parter.",
+      "rettslig_virkning": "Løsningen avgjør ikke om enigheten står (MM-U50).",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
-        "KA-U7",
         "MM-U34",
+        "KA-U52",
         "KA-U1"
       ],
       "tolkningsstatus": "avklart_tolkning"
@@ -1869,14 +1876,14 @@
     {
       "id": "KA-13",
       "tilfelle": "TE har godtatt et svar og sender en ny kravversjon for å få et nytt svar å godta.",
-      "forventet": "Den nye kravversjonen avvises (KA-04), så det kommer ikke noe nytt svar. Enigheten om kravversjonen TE godtok svaret på, står.",
+      "forventet": "Den nye kravversjonen tas imot, og BH kan svare på den. Den registrerte enigheten om svaret TE godtok, bevares og vises, og visningen viser at den nye versjonen avviker fra den.",
       "bh_standpunkt": "Svaret TE har godtatt.",
-      "rettslig_virkning": "Enigheten står.",
+      "rettslig_virkning": "Løsningen avgjør ikke om enigheten står (MM-U50).",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
-        "KA-U7",
         "MM-U34",
+        "KA-U52",
         "KA-U1"
       ],
       "tolkningsstatus": "avklart_tolkning"
