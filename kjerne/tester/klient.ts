@@ -480,7 +480,14 @@ const registreringI = (h: Handling, navn: Navn) =>
         ...lagtTil(h),
         dokumentasjon: [navn.nyId()],
         ...(typeof h.retter === 'string' ? { retter: navn.id(h.retter) } : {}),
+        ...sammeKorrespondanseI(h, navn),
       }
+    : {};
+
+/** OV-U130, OV-U131: motpartens registrering av samme korrespondanse, ved navnet i forløpet. */
+const sammeKorrespondanseI = (h: Handling, navn: Navn) =>
+  typeof h.samme_korrespondanse === 'string'
+    ? { samme_korrespondanse: navn.id(h.samme_korrespondanse) }
     : {};
 
 /** OV-U6, D-11 i BF-49: byggherrens egen endringsordre lagt til som svar på forholdet. */
@@ -579,6 +586,7 @@ export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: 
         beskrivelse: h.beskrivelse as string,
         dokumentasjon: [navn.nyId()],
         ...(typeof h.retter === 'string' ? { retter: navn.id(h.retter) } : {}),
+        ...sammeKorrespondanseI(h, navn),
         // OV-U79: parten som sendte brevet, når det er motparten. D-12 i BF-49: skjemaet parten
         // avbrøt.
         ...(h.avsender === 'TE' || h.avsender === 'BH' ? { avsender: h.avsender } : {}),

@@ -179,6 +179,9 @@ describe('Tidslinje', () => {
       ikkeFyltUt: null,
       retter: null,
       rettetAv: null,
+      ogsaaLagtTil: [],
+      sammeOppgittAv: null,
+      vistI: null,
     });
     const { container } = render(Tidslinje, {
       brev: [

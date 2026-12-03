@@ -1019,6 +1019,11 @@
           vedlegg: d.dokument.dokumentasjon.map((v) => ({ ...v, stoerrelse: 0 })),
           beskrivelse: b.beskrivelse ?? '',
           retter: b.id,
+          // OV-U133: henvisningen står til parten velger «Nei». Den gjelder motpartens registrering
+          // slik den står nå, i tråden (OV-U132).
+          ...(d.dokument.sammeKorrespondanse
+            ? { samme: b.vistI ?? b.ogsaaLagtTil.at(-1)?.id }
+            : {}),
         },
       },
     };

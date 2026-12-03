@@ -23,7 +23,7 @@ import {
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import { definert } from './kommandoer';
 import { vedleggskart, type Kjernevedlegg } from './nysak';
-import { svareneISporet } from './lesing';
+import { svareneISporet, type Brevet } from './lesing';
 import {
   KORRESPONDANSEN,
   KUNNSKAPSDATO,
@@ -44,6 +44,8 @@ export interface Korrespondansevalg {
    * U-12 i BF-49, MM-U59 punkt 9).
    */
   retter?: string;
+  /** OV-U130, OV-U131: motpartens registrering av samme korrespondanse. */
+  samme?: string;
 }
 
 export type Korrespondansefelt = keyof ReturnType<typeof KORRESPONDANSEN.mangler>;
@@ -120,8 +122,28 @@ export function registreringen(v: Korrespondansevalg) {
     ...(beskrivelse ? { beskrivelse } : {}),
     dokumentasjon: v.vedlegg.map((x) => x.vedlegg_id),
     ...(v.retter ? { retter: v.retter } : {}),
+    ...(v.samme ? { samme_korrespondanse: v.samme } : {}),
   };
 }
+
+/**
+ * OV-U131: korrespondansen motparten har lagt til fra avsenderen, som ikke er rettet, og som parten
+ * kan oppgi er samme korrespondanse. Kjernen avviser en annen (`sammeKorrespondansen`).
+ */
+export const motpartensKorrespondanse = (
+  brev: readonly Brevet[],
+  part: Part | null,
+  avsender: Part | null
+): Brevet[] =>
+  part === null
+    ? []
+    : brev.filter(
+        (b) =>
+          b.sendt !== null &&
+          b.lagtTilAv !== part &&
+          b.rettetAv === null &&
+          b.avsender === (avsender ?? part)
+      );
 
 const uten = (o: object, felt: readonly string[]) =>
   Object.fromEntries(Object.entries(o).filter(([f]) => !felt.includes(f)));

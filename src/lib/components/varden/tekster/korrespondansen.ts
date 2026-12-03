@@ -1,4 +1,4 @@
-import { liste, stor } from '#kjerne/frosset/brevdeler.ts';
+import { liste, PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
 import { KORRESPONDANSETYPEN } from '#kjerne/frosset/tekst.ts';
 import type { Korrespondansetype, Part, Sendemaate, Spor, Varselhjemmel } from '#kjerne/typer.ts';
 import type { Brevet, Brevref, Rettingen } from '../lesing';
@@ -160,6 +160,13 @@ export const LEGG_TIL = haerdet({
   svaretHjelp: 'Byggherrens svar i saken. Aksepten gjelder fra datoen du oppgir.',
   svaretMangler: 'Velg svaret aksepten gjelder.',
   svaretValg: (b: Brevet) => `${brevrefStor(b)} av ${dato(b.sendt ?? b.registrert)}`,
+  /** OV-U131: korrespondansen motparten har lagt til, som denne kan være. */
+  samme: (motparten: Part) => `Har ${PARTEN[motparten]} lagt til denne korrespondansen?`,
+  sammeHjelp: (motparten: Part) =>
+    `Velg den hvis det er samme brev, e-post eller dokument. Tråden viser den da én gang, med datoen du oppgir og datoen ${PARTEN[motparten]} oppga.`,
+  sammeNei: 'Nei',
+  sammeValg: (b: Brevet) =>
+    `Ja: ${b.beskrivelse ?? brevrefStor(b)}. Sendt ${dato(b.sendt ?? b.registrert)} ifølge ${PARTEN[b.lagtTilAv]}.`,
   leggTil: 'Legg til',
   gaaVidere: 'Gå videre',
   avbryt: 'Avbryt',

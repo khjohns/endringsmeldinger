@@ -48,7 +48,11 @@ import type {
 import { SPOR } from '#kjerne/typer.ts';
 import type { Korrespondansekategori } from './tekster/typer';
 import type { Utledning, Utsagn } from '#kjerne/utledning/utled.ts';
-import type { Betegnelse, BrevetISporet } from '#kjerne/utledning/visning.ts';
+import {
+  sammeKorrespondanseITraaden,
+  type Betegnelse,
+  type BrevetISporet,
+} from '#kjerne/utledning/visning.ts';
 import {
   datoenDetBleSendt,
   detSomRettes,
@@ -122,6 +126,24 @@ export interface Brevet {
   retter: Rettingen | null;
   /** Korrespondansen som ble lagt til på nytt i stedet for denne dokumentasjonen (OV-U17). */
   rettetAv: Rettingen | null;
+  /**
+   * OV-U132, U-10 i BF-49: motpartens registreringer av samme korrespondanse, som tråden viser i
+   * denne. Tom ellers.
+   */
+  ogsaaLagtTil: OgsaaLagtTil[];
+  /** Siden som oppga at det er samme korrespondanse (OV-U131, OV-U134), eller `null`. */
+  sammeOppgittAv: Part | null;
+  /** Registreringen tråden viser denne i (OV-U132), eller `null` når tråden viser den for seg. */
+  vistI: string | null;
+}
+
+/** Motpartens registrering av samme korrespondanse, med datoen motparten oppga (OV-U123 punkt 11). */
+export interface OgsaaLagtTil {
+  id: string;
+  lagtTilAv: Part;
+  registrert: string;
+  /** Kalenderdagen, eller `null` når datoen ikke kan leses. */
+  sendt: string | null;
 }
 
 /** Den andre registreringen i en retting, også når den står i et annet spor (U-11 og U-12 i BF-49). */
@@ -185,7 +207,10 @@ function lesBrevene(u: Utledning): Brevet[] {
     return d ? { id: d.id, registrert: d.registrert, beskrivelse: d.beskrivelse } : null;
   };
   const rettetAv = new Map(u.registrerteBrev.map((r) => [r.dokument, r.rettetAv]));
-  return u.journal.flatMap((h) => {
+  const samme = sammeKorrespondanseITraaden(u);
+  const vistI = new Map(samme.flatMap((g) => g.ogsaa.map((id) => [id, g.dokument] as const)));
+  const gruppen = new Map(samme.map((g) => [g.dokument, g]));
+  const brev = u.journal.flatMap((h) => {
     if (h.art !== 'dokument') return [];
     const d = h.dokument;
     const innlegg = d.utsagn.find((x): x is Utsagn<'innlegg'> => x.art === 'innlegg');
@@ -233,9 +258,26 @@ function lesBrevene(u: Utledning): Brevet[] {
         ikkeFyltUt: d.ikkeFyltUt,
         retter: rettingen(d.retter),
         rettetAv: rettingen(rettetAv.get(d.id)),
+        ogsaaLagtTil: (gruppen.get(d.id)?.datoer ?? []).flatMap((x) => {
+          const o = x.dokument === d.id ? undefined : dokumentene.get(x.dokument);
+          return o
+            ? [{ id: o.id, lagtTilAv: o.lagtTilAv, registrert: o.registrert, sendt: x.sendt }]
+            : [];
+        }),
+        sammeOppgittAv: null as Part | null,
+        vistI: vistI.get(d.id) ?? null,
       },
     ];
   });
+  // OV-U132: korrespondansen står i sporene til hver registrering av den, og med siden som oppga at
+  // det er samme korrespondanse.
+  for (const g of samme) {
+    const vist = brev.find((b) => b.id === g.dokument)!;
+    const hele = [g.dokument, ...g.ogsaa].map((id) => dokumentene.get(id)!);
+    vist.spor = [...new Set(hele.flatMap((d) => brevetsSpor.get(d.id) ?? []))];
+    vist.sammeOppgittAv = hele.find((d) => d.sammeKorrespondanse !== null)?.lagtTilAv ?? null;
+  }
+  return brev;
 }
 
 /**
@@ -253,14 +295,16 @@ export function sendtBrevhode(brev: Brevet, journal: Journalrad[]): Brevhode | n
  * for forholdet, og brevene i sporet på siden for et krav (oppdragsgiver 13.11, #1898).
  */
 export const brevITraaden = (brev: Brevet[], spor: Spor): Brevet[] =>
-  spor === 'forhold' ? brev : brev.filter((b) => b.spor.includes(spor));
+  brev.filter((b) => b.vistI === null && (spor === 'forhold' || b.spor.includes(spor)));
 
 export function ulesteBrev(
   brev: readonly Brevet[],
   part: Part | null,
   leste: ReadonlySet<string> | null
 ): Brevet[] {
-  return part && leste ? brev.filter((b) => b.avsender !== part && !leste.has(b.id)) : [];
+  return part && leste
+    ? brev.filter((b) => b.vistI === null && b.avsender !== part && !leste.has(b.id))
+    : [];
 }
 
 /** Flaten for raden i brevtråden: grønt for sammenfall, den aktive tonen og hvit (`null`). */

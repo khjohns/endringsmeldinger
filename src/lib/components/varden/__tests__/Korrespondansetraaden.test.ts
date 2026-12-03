@@ -60,4 +60,61 @@ describe('korrespondansen lagt til i tråden (BF-49)', () => {
       )
     ).toBeInTheDocument();
   });
+
+  it('møtereferatet begge sider har lagt til, står én gang i tråden med datoen hver side oppga og hvem som oppga at det er samme korrespondanse (U-10, OV-U132, OV-U134, variant H)', async () => {
+    await aapneSom('begge-har-lagt-til-referatet', 'TE');
+    const rader = screen
+      .getAllByRole('heading', { level: 4, name: /^Referat fra byggemøte 7/ })
+      .map((h) => h.closest('li')!);
+    expect(rader).toHaveLength(1);
+    const rad = within(rader[0]!);
+    expect(
+      rad.getByText(
+        /^Møtereferat fra totalentreprenøren\. Sendt 29\. september 2026 ifølge totalentreprenøren\./
+      )
+    ).toBeTruthy();
+    expect(
+      rad.getByText(/^Sendt 30\. september 2026 ifølge byggherren\. Også lagt til av byggherren /)
+    ).toBeTruthy();
+    expect(
+      rad.getByText('Totalentreprenøren har oppgitt at det er samme korrespondanse.')
+    ).toBeTruthy();
+  });
+
+  it('kontrollsak: før totalentreprenøren la til møtereferatet, står byggherrens registrering for seg', async () => {
+    await aapneSom('bh-har-svart-paa-kravet', 'TE');
+    const rad = within(raden('Referat fra byggemøte 7'));
+    expect(
+      rad.getByText(
+        /^Møtereferat fra totalentreprenøren\. Sendt 30\. september 2026 ifølge byggherren\./
+      )
+    ).toBeTruthy();
+    expect(rad.queryByText(/Også lagt til av/)).toBeNull();
+  });
+
+  it('byggherren får «Legg til på nytt» for sin registrering, som tråden viser i totalentreprenørens (OV-U133)', async () => {
+    await aapneSom('begge-har-lagt-til-referatet', 'BH');
+    const rad = within(raden('Referat fra byggemøte 7'));
+    await fireEvent.click(rad.getByRole('button', { name: /^Legg til på nytt/ }));
+    expect(screen.getByLabelText('Datoen det ble sendt')).toHaveValue('2026-09-30');
+  });
+
+  it('i skjemaet velger totalentreprenøren møtereferatet byggherren har lagt til; kontrollsak: med byggherren som avsender står det ikke blant valgene (OV-U131, U-10)', async () => {
+    await aapneSom('bh-har-svart-paa-kravet', 'TE');
+    await fireEvent.click(await screen.findByRole('button', { name: 'Legg til korrespondanse' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Totalentreprenøren' }));
+    const gruppe = within(screen.getByRole('group', { name: LEGG_TIL.samme('BH') }));
+    expect(gruppe.getByRole('radio', { name: LEGG_TIL.sammeNei })).toBeInTheDocument();
+    expect(
+      gruppe.getByRole('radio', {
+        name: 'Ja: Referat fra byggemøte 7. Sendt 30. september 2026 ifølge byggherren.',
+      })
+    ).toBeInTheDocument();
+    // Totalentreprenørens egen registrering står ikke blant valgene (OV-U130).
+    expect(
+      gruppe.queryByRole('radio', { name: /Krav om justerte enhetspriser for omleggingen/ })
+    ).toBeNull();
+    await fireEvent.click(screen.getByRole('radio', { name: 'Byggherren' }));
+    expect(screen.queryByRole('radio', { name: /^Ja: Referat fra byggemøte 7/ })).toBeNull();
+  });
 });

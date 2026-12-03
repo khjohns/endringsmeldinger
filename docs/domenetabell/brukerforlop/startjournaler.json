@@ -7300,8 +7300,22 @@
           "forstaaelse": [
             "TE ser at byggherren har tatt stilling til varselet for P1, som er det eldre kravet, og at innsigelsen mot det andre varselet fortsatt står."
           ],
-          "neste": null,
+          "neste": {
+            "part": "TE",
+            "handling": "registrert_brev"
+          },
           "klokke": "2026-10-12T08:08:00.000Z"
+        },
+        {
+          "id": "begge-har-lagt-til-referatet",
+          "beskrivelse": "BH la til møtereferatet TE sendte, med datoen 30.09.2026 (steg 4). TE legger til det samme møtereferatet med datoen 29.09.2026 og oppgir at det er samme korrespondanse (variant H).",
+          "versjon": 17,
+          "forstaaelse": [
+            "TE ser møtereferatet én gang i tråden, med datoen TE oppga og datoen BH oppga, hvem som oppga hver av dem, og at TE har oppgitt at det er samme korrespondanse (U-10).",
+            "I skjemaet kan TE velge møtereferatet BH har lagt til, fordi avsenderen er den samme. Korrespondanse TE selv har lagt til, står ikke blant valgene; den legges til på nytt (U-12)."
+          ],
+          "neste": null,
+          "klokke": "2026-10-12T08:10:00.000Z"
         }
       ],
       "journal": [
@@ -8573,6 +8587,40 @@
             },
             "brevnummer": 6,
             "merking": "K201-KOE-017-06"
+          }
+        },
+        {
+          "event_id": "996bfbf3-0000-4000-8000-00000000008e",
+          "sak_id": "996bfbf3-0000-4000-8000-000000000001",
+          "event_type": "dokument_registrert",
+          "versjon": 17,
+          "tidsstempel": "2026-10-12T08:09:00.000Z",
+          "aktor_id": "te",
+          "aktor_rolle": "TE",
+          "aktor_team_id": "team-te",
+          "refererer_til_event_id": null,
+          "format": 2,
+          "data": {
+            "beskrivelse": "Referat fra byggemøte 7",
+            "spor": [
+              "vederlag"
+            ],
+            "opplysninger": [
+              {
+                "id": "996bfbf3-0000-4000-8000-00000000008f",
+                "hva": "sendt",
+                "dato": "2026-09-29"
+              }
+            ],
+            "korrespondansetype": "moetereferat",
+            "dokumentasjon": [
+              {
+                "vedlegg_id": "996bfbf3-0000-4000-8000-00000000008b",
+                "filnavn": "996bfbf3-0000-4000-8000-00000000008b.pdf",
+                "innhold_sha256": "6fcfa60ee7461bd7e3dc02cf4ebac7d7293d18b5616e94a6082f3549428d10a4"
+              }
+            ],
+            "samme_korrespondanse": "996bfbf3-0000-4000-8000-000000000019"
           }
         }
       ]

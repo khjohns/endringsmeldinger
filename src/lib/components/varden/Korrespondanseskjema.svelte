@@ -29,6 +29,7 @@
     kategoriene,
     lagtTil,
     lagttilmangler,
+    motpartensKorrespondanse,
     svareneSomGjaldt,
     tilbudteVarsler,
     tomtLagtTil,
@@ -36,7 +37,7 @@
     type Lagttilvalg,
   } from './korrespondansen';
   import Lagttilmerknader from './Lagttilmerknader.svelte';
-  import { brevet, sisteKunnskapsdatoen } from './lesing';
+  import { brevene, brevet, sisteKunnskapsdatoen } from './lesing';
   import type { Mangel } from './mangler';
   import { vedleggsgrense, vedleggskart } from './nysak';
   import {
@@ -107,6 +108,16 @@
       return b ? [{ verdi: s.id, tekst: LEGG_TIL.svaretValg(b) }] : [];
     })
   );
+
+  // OV-U131: korrespondansen motparten har lagt til fra avsenderen, som denne kan være.
+  const motpart = $derived<Part>(kjernesak.part === 'TE' ? 'BH' : 'TE');
+  const motpartens = $derived(motpartensKorrespondanse(brevene(u), kjernesak.part, valg.avsender));
+  let ikkeSamme = $state(false);
+  // En korrespondanse som ikke lenger kan velges, er ikke valgt.
+  $effect(() => {
+    const samme = valg.korrespondanse.samme;
+    if (samme && !motpartens.some((b) => b.id === samme)) valg.korrespondanse.samme = undefined;
+  });
 
   // Et svar som ikke lenger står i sporet, er ikke valgt.
   const svaret = $derived(svarene.some((x) => x.verdi === valg.svar) ? valg.svar : null);
@@ -197,6 +208,26 @@
               stablet
               lett
             />
+            {#if motpartens.length}
+              <Valg
+                navn={id('samme')}
+                spoersmaal={LEGG_TIL.samme(motpart)}
+                valg={[
+                  { verdi: 'nei', tekst: LEGG_TIL.sammeNei },
+                  ...motpartens.map((b) => ({ verdi: b.id, tekst: LEGG_TIL.sammeValg(b) })),
+                ]}
+                bind:verdi={
+                  () => valg.korrespondanse.samme ?? (ikkeSamme ? 'nei' : null),
+                  (x: string | null) => {
+                    ikkeSamme = x === 'nei';
+                    valg.korrespondanse.samme = x === 'nei' || x === null ? undefined : x;
+                  }
+                }
+                hjelp={LEGG_TIL.sammeHjelp(motpart)}
+                stablet
+                lett
+              />
+            {/if}
           {/snippet}
           {#snippet foerBeskrivelsen()}
             <Valg

@@ -357,9 +357,13 @@
   const paaNyttVed = $derived(
     new Map(
       onpaanytt && u.forstaatt
-        ? brevITraaden(alleBrev, spor)
-            .filter((b) => kanRettes.has(b.id))
-            .map((b) => [b.id, b])
+        ? brevITraaden(alleBrev, spor).flatMap((b) => {
+            // OV-U133: egen registrering som tråden viser i motpartens (OV-U132), rettes herfra.
+            const egen = kanRettes.has(b.id)
+              ? b
+              : alleBrev.find((x) => x.vistI === b.id && kanRettes.has(x.id));
+            return egen ? [[b.id, egen] as const] : [];
+          })
         : []
     )
   );

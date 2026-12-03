@@ -448,6 +448,13 @@
           {/if}
           {#if registrert}
             <p class="datolinje">{TRAADEN.registrert(b)}</p>
+            <!-- OV-U132, OV-U134, U-10 i BF-49: motpartens registrering av samme korrespondanse. -->
+            {#each b.ogsaaLagtTil as o (o.id)}
+              <p class="datolinje">{TRAADEN.ogsaaLagtTil(o)}</p>
+            {/each}
+            {#if b.sammeOppgittAv}
+              <p class="datolinje">{TRAADEN.sammeOppgittAv(b.sammeOppgittAv)}</p>
+            {/if}
             <!-- U-11 og U-12 i BF-49: hvilken registrering den nye retter, og at den gamle er erstattet. -->
             {#if b.retter}<p class="datolinje">{LEGG_TIL.retter(b.retter)}</p>{/if}
             {#if b.rettetAv}<p class="datolinje">{LEGG_TIL.rettet(b.rettetAv)}</p>{/if}
