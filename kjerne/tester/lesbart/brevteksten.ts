@@ -406,7 +406,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'VEDERLAGSSVARETS_ORDLYD',
     'brevtekst',
-    'svaretGjelder innledning forholdet varselet kravpostoverskrift saerskiltOverskrift enigI varseletISvaret foelgenAvSentVarsel ingenBeloep fastSum godkjent delvis_godkjent avslaatt oversiktPost oversiktKrevd oversiktSum',
+    'svaretGjelder innledning forholdet varselet kravpostoverskrift saerskiltOverskrift enigI varseletISvaret foelgenAvSentVarsel ingenBeloep fastSum tilbudetIkkeAkseptert godkjent delvis_godkjent avslaatt oversiktPost oversiktKrevd oversiktSum',
     ['spor/vederlag/tekst.ts'],
   ],
   [
