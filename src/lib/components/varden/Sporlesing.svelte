@@ -10,7 +10,7 @@
   import { untrack, type Component, type Snippet } from 'svelte';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import { forseringKanVelges, nesteKravErDetFoerste } from '#lib/kjernesak/kontekst.svelte.ts';
-  import type { Part, Spor } from '#kjerne/typer.ts';
+  import { erVederlagsvarselhjemmel, type Part, type Spor } from '#kjerne/typer.ts';
   import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
   import {
     hjemmelenForVarselet,
@@ -27,6 +27,7 @@
   import Knapp from './Knapp.svelte';
   import Melding from './Melding.svelte';
   import Tomtspor from './Tomtspor.svelte';
+  import Varselblokk from './Varselblokk.svelte';
   import Vederlagsoversikt from './Vederlagsoversikt.svelte';
   import { aksepten } from './kommandoer';
   import { fokuser } from './mangler';
@@ -205,10 +206,21 @@
             ? `krav:${spor}`
             : null
   );
-  // I et spor uten varsel eller krav står det første varselet kjernen tilbyr, ved siden av det
+  // Varslene totalentreprenøren kan sende i vederlaget står i blokken under tidslinja, ikke i
+  // kortet «Det du kan gjøre nå» (U-1, U-4 og U-6 i BF-52).
+  const iBlokken = $derived(
+    spor === 'vederlag'
+      ? iSporet.flatMap((h) =>
+          h.type === 'sende_varsel' && h.hjemmel !== null && erVederlagsvarselhjemmel(h.hjemmel)
+            ? [{ noekkel: h.noekkel, hjemmel: h.hjemmel }]
+            : []
+        )
+      : []
+  );
+  // I fristen uten varsel eller krav står det første varselet kjernen tilbyr, ved siden av det
   // første kravet (U-1 i BF-51). De andre står i kortet med kravet.
   const varselVedSiden = $derived(
-    tomt && primaer === `krav:${spor}`
+    tomt && spor === 'frist' && primaer === 'krav:frist'
       ? (iSporet.find((h) => h.type === 'sende_varsel')?.noekkel ?? null)
       : null
   );
@@ -234,6 +246,7 @@
           h.noekkel !== primaer &&
           !iSammeSvar(h.noekkel) &&
           h.noekkel !== varselVedSiden &&
+          !iBlokken.some((v) => v.noekkel === h.noekkel) &&
           h.type !== 'korrigere' &&
           h.type !== 'oppgi_kunnskapsdato' &&
           h.type !== 'rette_datoen'
@@ -693,6 +706,10 @@
   {/each}
 {/snippet}
 
+{#snippet varselblokk()}
+  <Varselblokk varsler={iBlokken} {bygget} onvelg={velg} />
+{/snippet}
+
 {#snippet lestBrevet(b: Brevet)}
   <Brevpanel brev={b} journal={kjernesak.journal} iRaden />
 {/snippet}
@@ -754,6 +771,7 @@
       {levering}
       {traadlenkene}
       merknad={tomt ? tomtHode : undefined}
+      varselblokk={iBlokken.length ? varselblokk : undefined}
     />
     {#if !tomt && ((handlingVed === null && (primaer || flyt.hindring)) || utenBrev.length)}
       <!-- Uten et brev å stå ved står handlingen i kortet, så den aldri faller bort. -->

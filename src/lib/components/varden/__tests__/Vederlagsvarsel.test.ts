@@ -338,7 +338,7 @@ describe('utkastet til kravet og brevkontrollen etter varslene (/code-review)', 
   it('brevkontrollen for et varsel etter kravet viser ikke kravet som forrige brev (BF-37)', async () => {
     await aapneSom('te-har-mottatt-svaret', 'TE', 'BF-01');
     await fireEvent.click(
-      await screen.findByRole('button', { name: /^Send varsel etter punkt.34\.4$/ })
+      await screen.findByRole('button', { name: 'Send varsel før regningsarbeidet settes i gang' })
     );
     await fireEvent.click(knapp(/^Endre varsel før regningsarbeidet/));
     await skriv('Arbeidet varselet gjelder', 'Ekstra graving');
@@ -405,6 +405,8 @@ describe('datoen etter punkt 34.1.3 i et varsel som registreres (U-11 og D-1 i B
     expect(
       screen.getByLabelText('Når ble du klar over at utgiftene ville påløpe?, Valgfri')
     ).toBeTruthy();
-    expect(screen.getByText(/^Klar over at utgiftene ville påløpe .*, oppgitt i/)).toBeTruthy();
+    expect(
+      screen.getByText(/^Klar over utgiftene ved produktivitetstap .*, oppgitt i/)
+    ).toBeTruthy();
   });
 });

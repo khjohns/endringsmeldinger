@@ -86,6 +86,10 @@ export {
   nesteKravErDetFoerste,
   varsleneISporet,
   type VarselISporet,
+  // Varslene om vederlagsjustering, også de gitt med kravet, for tidslinja (G-1 i BF-52).
+  varsleneIVederlaget,
+  type VarseletErGitt,
+  type VarseletIVederlaget,
 } from '#kjerne/utledning/visning.ts';
 
 /** Det som hindrer byggherrens svar på kravet i dag (KA-U59), for vederlagssvaret i Varden. */

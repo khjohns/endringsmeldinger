@@ -16,8 +16,10 @@ const KUNNSKAPSDATO_IKKE_OPPGITT = 'Totalentreprenøren har ikke oppgitt når ut
 export const KUNNSKAPSDATO = haerdet({
   // Tråden (U-7, U-8).
   oppgitt: (d: string) =>
-    `Klar over at utgiftene ville påløpe ${dato(d)}, ifølge totalentreprenøren.`,
-  ikkeOppgitt: KUNNSKAPSDATO_IKKE_OPPGITT,
+    `Klar over utgiftene ved produktivitetstap ${dato(d)}, ifølge totalentreprenøren.`,
+  /** Over «Oppgi datoen»: hvilke utgifter datoen gjelder, med ordene i kravet (U-7 i BF-52). */
+  ikkeOppgitt:
+    'Totalentreprenøren har ikke oppgitt når utgiftene ved nedsatt produktivitet eller forstyrrelser på annet arbeid ble kjent.',
   endrer: (forrige: Opplysningen | null) =>
     forrige
       ? `Endrer ${dato(forrige.dato)}, oppgitt i ${brevref(forrige.brev)}.`
@@ -60,7 +62,7 @@ export const KUNNSKAPSDATO = haerdet({
     `Datoen ${dato(valgt)} er etter datoen brevet sendes, ${dato(sendes)}. Skriv en dato fram til den.`,
   fast: (o: Opplysningen | null) =>
     o
-      ? `Klar over at utgiftene ville påløpe ${dato(o.dato)}, oppgitt i ${brevref(o.brev)}.`
+      ? `Klar over utgiftene ved produktivitetstap ${dato(o.dato)}, oppgitt i ${brevref(o.brev)}.`
       : 'Du har ikke oppgitt når du ble klar over at utgiftene ville påløpe.',
   egetBrevLenke: (oppgitt: boolean) => `${oppgitt ? 'Endre' : 'Oppgi'} datoen i et eget brev`,
 
@@ -85,7 +87,7 @@ export const KUNNSKAPSDATO = haerdet({
     'Datoen og forklaringen du har skrevet i utkastet, slettes. Det kan ikke gjøres om.',
   panel: 'Hovedlinjene i brevet',
   panelTom: 'Skriv datoen, så står brevet her.',
-  linjeNy: (d: string) => `Klar over at utgiftene ville påløpe: ${dato(d)}`,
+  linjeNy: (d: string) => `Klar over utgiftene ved produktivitetstap: ${dato(d)}`,
   linjeTidligere: (o: Opplysningen | null) =>
     o ? `Tidligere oppgitt ${dato(o.dato)} i ${brevref(o.brev)}` : 'Ikke oppgitt før',
   linjeForklaring: 'Forklaringen din står under datoen',

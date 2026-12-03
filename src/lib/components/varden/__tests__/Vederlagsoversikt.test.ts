@@ -317,7 +317,7 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
   it('akseptfristen står ved byggherrens svar (U-11, HF-U23 punkt 4)', async () => {
     await vis(BF44.steg);
     // Fristen er passert, så bare datoen står (språkfila, «Navigasjonen i brevtråden»).
-    const frist = screen.getByText(/^Akseptfrist /);
+    const frist = screen.getByText(/^Akseptfrist \d/);
     expect(frist.textContent).toBe('Akseptfrist 15. oktober 2026');
     expect(frist.closest('li')?.textContent).toContain('Svar på krav om vederlagsjustering');
   });

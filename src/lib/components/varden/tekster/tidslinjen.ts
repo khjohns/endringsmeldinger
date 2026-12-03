@@ -1,3 +1,4 @@
+import { PARTEN } from '#kjerne/frosset/brevdeler.ts';
 import type { Part, Spor } from '#kjerne/typer.ts';
 import type { Brevet, Brevref } from '../lesing';
 import { FORHOLDET } from './forholdet';
@@ -8,7 +9,7 @@ import { KRAVSKJEMA } from './kravskjema';
 export const TIDSLINJE = haerdet({
   tittel: 'Tidslinje',
   oppfoeringer: (n: number) => `${n} ${n === 1 ? 'oppføring' : 'oppføringer'}`,
-  oppgitt: (part: Part, b: Brevref) => `Oppgitt av ${part} i ${brevref(b)}`,
+  oppgitt: (part: Part, b: Brevref) => `Oppgitt av ${PARTEN[part]} i ${brevref(b)}`,
   /** Hva brevet gjør, kort, som i prototypen `grunnlagsoversikt.html`: «Krav om fristforlengelse». */
   hva: (
     b: Pick<

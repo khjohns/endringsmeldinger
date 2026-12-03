@@ -10555,6 +10555,656 @@
           }
         }
       ]
+    },
+    {
+      "id": "BF-52",
+      "tittel": "Varslene og datoene i saken",
+      "brukerhistorie": "TE ser på siden for vederlagsjusteringen brevene i tråden, varslene som er gitt og datoene i tidslinja «Varsler og datoer», og varslene som kan sendes i en egen blokk, hvert med navnet etter hva det gjelder. Kravet står i tråden med hovedhandlingen. BH ser tidslinja, ikke blokken. Et særskilt varsel gitt i kravet rettes med «Endre datoen» eller et innlegg, ikke med et nytt varsel. Ved datoen for det særskilte varselet sier teksten hvilke utgifter datoen gjelder. Det samme gjelder siden for fristforlengelsen, og siden for forholdet har tidslinja for hele saken.",
+      "aktoerer": {
+        "TE": {
+          "aktor_id": "te",
+          "aktor_team_id": "team-te"
+        },
+        "BH": {
+          "aktor_id": "bh",
+          "aktor_team_id": "team-bh"
+        }
+      },
+      "idhode": "0446e1a9",
+      "kontrollpunkter": [
+        {
+          "id": "te-skal-kreve-vederlaget",
+          "beskrivelse": "TE har påberopt forholdet. Vederlaget har ingen varsler eller krav.",
+          "versjon": 2,
+          "forstaaelse": [
+            "TE ser det første kravet alene som hovedvalg og alle fire varslene i blokken «Varsler du kan sende», hvert med navnet og punktet i dempet skrift, uten tidslinje (steg 3, U-6).",
+            "TE legger et varsel sendt på annen måte til med «Legg til korrespondanse», og varselet står da i tidslinja som lagt til (D-3)."
+          ],
+          "neste": {
+            "part": "TE",
+            "handling": "krav"
+          }
+        },
+        {
+          "id": "te-har-mottatt-svaret",
+          "beskrivelse": "TE har krevd vederlag i brev 2 og oppdatert kravet med den særskilte vederlagsjusteringen i brev 3. BH har svart i brev 4.",
+          "versjon": 5,
+          "forstaaelse": [
+            "TE ser brevene i tråden, varslene som er gitt med kravene i brev 2 og 3 og akseptfristen i tidslinja «Varsler og datoer», og varslene etter punkt 34.3.3 og 34.4 i blokken under (steg 1, U-1–U-4).",
+            "TE ser ved varselet i brev 3 hvilke utgifter datoen gjelder, og at det særskilte varselet ikke kan sendes på nytt (steg 5, U-7, D-5).",
+            "BH ser tidslinja, ikke blokken (steg 4, U-5)."
+          ],
+          "neste": {
+            "part": "TE",
+            "handling": "varsel"
+          }
+        },
+        {
+          "id": "te-har-sendt-varselet",
+          "beskrivelse": "TE har sendt varselet om justering av enhetsprisene fra blokken i brev 5.",
+          "versjon": 6,
+          "forstaaelse": [
+            "TE ser varselet i tråden som brev og i tidslinja som varsel, sendt i brev 5 med arbeidet, og kan sende et varsel til etter samme punkt (steg 2, U-3)."
+          ],
+          "neste": null
+        }
+      ],
+      "journal": [
+        {
+          "event_id": "a46e4bdb-0000-4000-8000-000000000002",
+          "sak_id": "a46e4bdb-0000-4000-8000-000000000001",
+          "event_type": "sak_opprettet",
+          "versjon": 1,
+          "tidsstempel": "2026-10-01T08:00:00.000Z",
+          "aktor_id": "te",
+          "aktor_rolle": "TE",
+          "aktor_team_id": null,
+          "refererer_til_event_id": null,
+          "format": 1,
+          "data": {
+            "sakstittel": "Varslene og datoene i saken",
+            "sakstype": "standard"
+          }
+        },
+        {
+          "event_id": "a46e4bdb-0000-4000-8000-000000000005",
+          "sak_id": "a46e4bdb-0000-4000-8000-000000000001",
+          "event_type": "dokument_registrert",
+          "versjon": 2,
+          "tidsstempel": "2026-10-01T08:01:00.000Z",
+          "aktor_id": "te",
+          "aktor_rolle": "TE",
+          "aktor_team_id": "team-te",
+          "refererer_til_event_id": null,
+          "format": 2,
+          "data": {
+            "krav": [
+              {
+                "id": "a46e4bdb-0000-4000-8000-000000000006",
+                "spor": "forhold",
+                "hovedkategori": "svikt",
+                "underkategori": "prosjektering",
+                "klar_over_forholdet": "2026-09-15"
+              }
+            ],
+            "brevtekst": [
+              {
+                "gjelder": "a46e4bdb-0000-4000-8000-000000000006",
+                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering (NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2) for «Varslene og datoene i saken» i sak KOE-17. Totalentreprenøren ble klar over forholdet 15. september 2026.",
+                "utdypning": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
+              }
+            ],
+            "brevtittel": "Påberopelse av svikt i byggherrens prosjektering i sak KOE-17",
+            "tittelopplysninger": {
+              "sak": {
+                "kode": "koe",
+                "loepenummer": 17
+              },
+              "paaberopt_forhold": "prosjektering"
+            },
+            "traadtittel": "Påberopelse av svikt i byggherrens prosjektering",
+            "brevhode": {
+              "prosjektnavn": null,
+              "kontraktsnavn": null,
+              "websak_saksnummer": null,
+              "avsender": {
+                "navn": null,
+                "organisasjon": null
+              },
+              "mottaker": {
+                "navn": null,
+                "stilling": null,
+                "organisasjon": null
+              },
+              "kopi": []
+            },
+            "brevnummer": 1,
+            "merking": "K201-KOE-017-01"
+          }
+        },
+        {
+          "event_id": "a46e4bdb-0000-4000-8000-00000000000a",
+          "sak_id": "a46e4bdb-0000-4000-8000-000000000001",
+          "event_type": "dokument_registrert",
+          "versjon": 3,
+          "tidsstempel": "2026-10-01T08:02:00.000Z",
+          "aktor_id": "te",
+          "aktor_rolle": "TE",
+          "aktor_team_id": "team-te",
+          "refererer_til_event_id": null,
+          "format": 2,
+          "data": {
+            "krav": [
+              {
+                "id": "a46e4bdb-0000-4000-8000-00000000000b",
+                "spor": "vederlag",
+                "kravposter": [
+                  {
+                    "id": "a46e4bdb-0000-4000-8000-00000000000c",
+                    "betegnelse": "P1",
+                    "beskrivelse": "Kravposten i bevis-saken",
+                    "oppgjoersform": "tilbud",
+                    "beloep": 125000
+                  }
+                ]
+              }
+            ],
+            "brevtekst": [
+              {
+                "gjelder": "a46e4bdb-0000-4000-8000-00000000000b",
+                "punkt": "34.1.2",
+                "overskrift": "1. Varselet om vederlagsjustering",
+                "laast": "1. Varselet om vederlagsjustering\n\nTotalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt 34.1.2."
+              },
+              {
+                "gjelder": "a46e4bdb-0000-4000-8000-00000000000b",
+                "punkt": "P1",
+                "overskrift": "2. Vederlagsjustering",
+                "laast": "2. Vederlagsjustering\n\nP1 Kravposten i bevis-saken. Totalentreprenøren tilbyr 125 000 kr eks. mva.",
+                "oppbygning": {
+                  "art": "avsnitt",
+                  "deler": [
+                    {
+                      "art": "kravpost",
+                      "betegnelse": "P1",
+                      "fortsettelse": " Kravposten i bevis-saken. Totalentreprenøren tilbyr 125 000 kr eks. mva."
+                    }
+                  ]
+                }
+              },
+              {
+                "gjelder": "a46e4bdb-0000-4000-8000-00000000000b",
+                "punkt": "tilbud",
+                "laast": "Kravet for P1 er et tilbud etter NS 8407 punkt 34.2.1."
+              }
+            ],
+            "brevtittel": "Krav om vederlagsjustering i sak KOE-17",
+            "tittelopplysninger": {
+              "sak": {
+                "kode": "koe",
+                "loepenummer": 17
+              }
+            },
+            "traadtittel": "Krav om vederlagsjustering",
+            "brevhode": {
+              "prosjektnavn": null,
+              "kontraktsnavn": null,
+              "websak_saksnummer": null,
+              "avsender": {
+                "navn": null,
+                "organisasjon": null
+              },
+              "mottaker": {
+                "navn": null,
+                "stilling": null,
+                "organisasjon": null
+              },
+              "kopi": []
+            },
+            "brevnummer": 2,
+            "merking": "K201-KOE-017-02"
+          }
+        },
+        {
+          "event_id": "a46e4bdb-0000-4000-8000-00000000000f",
+          "sak_id": "a46e4bdb-0000-4000-8000-000000000001",
+          "event_type": "dokument_registrert",
+          "versjon": 4,
+          "tidsstempel": "2026-10-01T08:03:00.000Z",
+          "aktor_id": "te",
+          "aktor_rolle": "TE",
+          "aktor_team_id": "team-te",
+          "refererer_til_event_id": null,
+          "format": 2,
+          "data": {
+            "krav": [
+              {
+                "id": "a46e4bdb-0000-4000-8000-000000000010",
+                "spor": "vederlag",
+                "erstatter": "a46e4bdb-0000-4000-8000-00000000000b",
+                "kravposter": [
+                  {
+                    "id": "a46e4bdb-0000-4000-8000-00000000000c",
+                    "beskrivelse": "Kravposten i bevis-saken",
+                    "oppgjoersform": "tilbud",
+                    "beloep": 150000,
+                    "betegnelse": "P1"
+                  }
+                ],
+                "saerskilt": {
+                  "produktivitet": {
+                    "beloep": 40000
+                  }
+                }
+              }
+            ],
+            "brevtekst": [
+              {
+                "gjelder": "a46e4bdb-0000-4000-8000-000000000010",
+                "punkt": "innledning",
+                "laast": "Kravet erstatter totalentreprenørens krav i brev K201-KOE-017-02 av 1. oktober 2026."
+              },
+              {
+                "gjelder": "a46e4bdb-0000-4000-8000-000000000010",
+                "punkt": "34.1.2",
+                "overskrift": "1. Varselet om vederlagsjustering",
+                "laast": "1. Varselet om vederlagsjustering\n\nVarsel om vederlagsjustering etter NS 8407 punkt 34.1.2 ble gitt i brev K201-KOE-017-02 av 1. oktober 2026."
+              },
+              {
+                "gjelder": "a46e4bdb-0000-4000-8000-000000000010",
+                "punkt": "34.1.3",
+                "overskrift": "2. Varselet om særskilt vederlagsjustering",
+                "laast": "2. Varselet om særskilt vederlagsjustering\n\nTotalentreprenøren varsler særskilt etter NS 8407 punkt 34.1.3 tredje ledd."
+              },
+              {
+                "gjelder": "a46e4bdb-0000-4000-8000-000000000010",
+                "punkt": "P1",
+                "overskrift": "3. Vederlagsjustering",
+                "laast": "3. Vederlagsjustering\n\nP1 Kravposten i bevis-saken. Totalentreprenøren tilbyr 150 000 kr eks. mva.",
+                "oppbygning": {
+                  "art": "avsnitt",
+                  "deler": [
+                    {
+                      "art": "kravpost",
+                      "betegnelse": "P1",
+                      "fortsettelse": " Kravposten i bevis-saken. Totalentreprenøren tilbyr 150 000 kr eks. mva."
+                    }
+                  ]
+                }
+              },
+              {
+                "gjelder": "a46e4bdb-0000-4000-8000-000000000010",
+                "punkt": "produktivitet",
+                "overskrift": "4. Særskilt vederlagsjustering",
+                "laast": "4. Særskilt vederlagsjustering\n\nTotalentreprenøren krever i tillegg særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid med 40 000 kr eks. mva."
+              },
+              {
+                "gjelder": "a46e4bdb-0000-4000-8000-000000000010",
+                "punkt": "tilbud",
+                "laast": "Kravet for P1 og den særskilte vederlagsjusteringen er et tilbud etter NS 8407 punkt 34.2.1."
+              }
+            ],
+            "brevtittel": "Krav om vederlagsjustering i sak KOE-17",
+            "tittelopplysninger": {
+              "sak": {
+                "kode": "koe",
+                "loepenummer": 17
+              }
+            },
+            "traadtittel": "Krav om vederlagsjustering",
+            "brevhode": {
+              "prosjektnavn": null,
+              "kontraktsnavn": null,
+              "websak_saksnummer": null,
+              "avsender": {
+                "navn": null,
+                "organisasjon": null
+              },
+              "mottaker": {
+                "navn": null,
+                "stilling": null,
+                "organisasjon": null
+              },
+              "kopi": []
+            },
+            "brevnummer": 3,
+            "merking": "K201-KOE-017-03"
+          }
+        },
+        {
+          "event_id": "a46e4bdb-0000-4000-8000-00000000001d",
+          "sak_id": "a46e4bdb-0000-4000-8000-000000000001",
+          "event_type": "dokument_registrert",
+          "versjon": 5,
+          "tidsstempel": "2026-10-01T08:04:00.000Z",
+          "aktor_id": "bh",
+          "aktor_rolle": "BH",
+          "aktor_team_id": "team-bh",
+          "refererer_til_event_id": null,
+          "format": 2,
+          "data": {
+            "svar": [
+              {
+                "id": "a46e4bdb-0000-4000-8000-00000000001e",
+                "spor": "vederlag",
+                "gjelder": "a46e4bdb-0000-4000-8000-000000000010",
+                "paaberopelse": "a46e4bdb-0000-4000-8000-000000000006",
+                "akseptfrist": "2026-10-15",
+                "standpunkter": [
+                  {
+                    "id": "a46e4bdb-0000-4000-8000-000000000018",
+                    "art": "rettidighet",
+                    "gjelder": "a46e4bdb-0000-4000-8000-00000000000b",
+                    "hjemmel": "34.1.2",
+                    "i_tide": false
+                  },
+                  {
+                    "id": "a46e4bdb-0000-4000-8000-000000000019",
+                    "art": "oppgjoersform",
+                    "gjelder": "a46e4bdb-0000-4000-8000-00000000000c",
+                    "hjemmel": "34.2.2",
+                    "aksepterer": true
+                  },
+                  {
+                    "id": "a46e4bdb-0000-4000-8000-00000000001a",
+                    "art": "beloep",
+                    "beloep": 100000,
+                    "gjelder": "a46e4bdb-0000-4000-8000-00000000000c"
+                  },
+                  {
+                    "id": "a46e4bdb-0000-4000-8000-00000000001b",
+                    "art": "rettidighet",
+                    "gjelder": "a46e4bdb-0000-4000-8000-000000000010",
+                    "hjemmel": "34.1.3",
+                    "i_tide": false,
+                    "begrenset_beloep": 10000
+                  },
+                  {
+                    "id": "a46e4bdb-0000-4000-8000-00000000001c",
+                    "art": "beloep",
+                    "beloep": 30000,
+                    "saerskilt": "produktivitet"
+                  }
+                ],
+                "utregning": {
+                  "resultat": "avslaatt",
+                  "godkjent_beloep": 0,
+                  "poster": [
+                    {
+                      "gjelder": "a46e4bdb-0000-4000-8000-00000000000c",
+                      "lag": [
+                        {
+                          "lag": 1,
+                          "beloep": 0
+                        },
+                        {
+                          "lag": 2,
+                          "beloep": 100000
+                        },
+                        {
+                          "lag": 3,
+                          "beloep": 100000
+                        }
+                      ]
+                    },
+                    {
+                      "saerskilt": "produktivitet",
+                      "lag": [
+                        {
+                          "lag": 1,
+                          "beloep": 0
+                        },
+                        {
+                          "lag": 2,
+                          "beloep": 10000
+                        },
+                        {
+                          "lag": 3,
+                          "beloep": 30000
+                        }
+                      ]
+                    }
+                  ],
+                  "subsidiaert_resultat": "delvis_godkjent",
+                  "subsidiaert_godkjent_beloep": 130000
+                },
+                "beslutningsgrunnlag": {
+                  "regelversjon": 0,
+                  "linje": "Byggherrens standpunkt: prinsipalt varselet etter punkt 34.1.2 kom for sent, subsidiært godkjent med 100 000 kr for justeringen ellers, begrenset etter punkt 34.1.3 til 10 000 kr, videre subsidiært godkjent med 30 000 kr for særskilt justering (punkt 34.1.3 annet ledd).",
+                  "sammenfall": false,
+                  "virkninger": [
+                    {
+                      "standpunkt": "a46e4bdb-0000-4000-8000-000000000018",
+                      "lag": 1
+                    },
+                    {
+                      "standpunkt": "a46e4bdb-0000-4000-8000-000000000019",
+                      "lag": 2
+                    },
+                    {
+                      "standpunkt": "a46e4bdb-0000-4000-8000-00000000001a",
+                      "lag": 2
+                    },
+                    {
+                      "standpunkt": "a46e4bdb-0000-4000-8000-00000000001b",
+                      "lag": 2
+                    },
+                    {
+                      "standpunkt": "a46e4bdb-0000-4000-8000-00000000001c",
+                      "lag": 3
+                    }
+                  ]
+                }
+              }
+            ],
+            "brevtekst": [
+              {
+                "gjelder": "a46e4bdb-0000-4000-8000-00000000001e",
+                "punkt": "innledning",
+                "laast": "Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-03 av 1. oktober 2026. Beløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "a46e4bdb-0000-4000-8000-00000000001e",
+                "punkt": "34.1.2",
+                "overskrift": "1. Varselet om vederlagsjustering (punkt 34.1.2)",
+                "laast": "1. Varselet om vederlagsjustering (punkt 34.1.2)\n\nPrinsipalt\n\nByggherren gjør gjeldende at varselet om vederlagsjustering etter NS 8407 punkt 34.1.2 i brev K201-KOE-017-02 av 1. oktober 2026 kom for sent.",
+                "oppbygning": {
+                  "art": "avsnitt",
+                  "deler": [
+                    {
+                      "art": "lagslinje",
+                      "etikett": "Prinsipalt"
+                    },
+                    {
+                      "art": "tekst",
+                      "tekst": "Byggherren gjør gjeldende at varselet om vederlagsjustering etter NS 8407 punkt 34.1.2 i brev K201-KOE-017-02 av 1. oktober 2026 kom for sent."
+                    }
+                  ]
+                }
+              },
+              {
+                "gjelder": "a46e4bdb-0000-4000-8000-00000000001e",
+                "punkt": "P1",
+                "overskrift": "2. Vederlagsjustering for P1 Kravposten i bevis-saken (punkt 34.1.2)",
+                "laast": "2. Vederlagsjustering for P1 Kravposten i bevis-saken (punkt 34.1.2)\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 34.1.2 ikke fører frem\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 100 000 kr av de krevde 150 000 kr.",
+                "oppbygning": {
+                  "art": "avsnitt",
+                  "deler": [
+                    {
+                      "art": "lagslinje",
+                      "etikett": "Subsidiært",
+                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 34.1.2 ikke fører frem"
+                    },
+                    {
+                      "art": "tekst",
+                      "tekst": "Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 100 000 kr av de krevde 150 000 kr."
+                    }
+                  ]
+                }
+              },
+              {
+                "gjelder": "a46e4bdb-0000-4000-8000-00000000001e",
+                "punkt": "produktivitet",
+                "overskrift": "3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)",
+                "laast": "3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 34.1.2 ikke fører frem\n\nByggherren gjør gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter punkt 34.1.3 tredje ledd i brev K201-KOE-017-03 av 1. oktober 2026 kom for sent, og at totalentreprenøren har tapt retten til å påberope seg påløpte utgifter som grunnlag for kravet. Byggherren godkjenner etter dette 10 000 kr av de krevde 40 000 kr.\n\nVidere subsidiært, hvis heller ikke innsigelsen mot varselet etter punkt 34.1.3 fører frem\n\nByggherren godkjenner 30 000 kr av de krevde 40 000 kr.",
+                "oppbygning": {
+                  "art": "avsnitt",
+                  "deler": [
+                    {
+                      "art": "lagslinje",
+                      "etikett": "Subsidiært",
+                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 34.1.2 ikke fører frem"
+                    },
+                    {
+                      "art": "tekst",
+                      "tekst": "Byggherren gjør gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter punkt 34.1.3 tredje ledd i brev K201-KOE-017-03 av 1. oktober 2026 kom for sent, og at totalentreprenøren har tapt retten til å påberope seg påløpte utgifter som grunnlag for kravet. Byggherren godkjenner etter dette 10 000 kr av de krevde 40 000 kr."
+                    },
+                    {
+                      "art": "lagslinje",
+                      "etikett": "Videre subsidiært",
+                      "fortsettelse": ", hvis heller ikke innsigelsen mot varselet etter punkt 34.1.3 fører frem"
+                    },
+                    {
+                      "art": "tekst",
+                      "tekst": "Byggherren godkjenner 30 000 kr av de krevde 40 000 kr."
+                    }
+                  ]
+                }
+              },
+              {
+                "gjelder": "a46e4bdb-0000-4000-8000-00000000001e",
+                "punkt": "oversikt",
+                "overskrift": "4. Oversikt",
+                "laast": "4. Oversikt\n\nPost\tKrevd\tPrinsipalt\tSubsidiært\tVidere subsidiært\nVederlagsjustering\t150 000 kr\t0 kr\t100 000 kr\t100 000 kr\nSærskilt vederlagsjustering\t40 000 kr\t0 kr\t10 000 kr\t30 000 kr\nSum\t190 000 kr\t0 kr\t110 000 kr\t130 000 kr",
+                "oppbygning": {
+                  "art": "tabell",
+                  "rader": [
+                    [
+                      "Post",
+                      "Krevd",
+                      "Prinsipalt",
+                      "Subsidiært",
+                      "Videre subsidiært"
+                    ],
+                    [
+                      "Vederlagsjustering",
+                      "150 000 kr",
+                      "0 kr",
+                      "100 000 kr",
+                      "100 000 kr"
+                    ],
+                    [
+                      "Særskilt vederlagsjustering",
+                      "40 000 kr",
+                      "0 kr",
+                      "10 000 kr",
+                      "30 000 kr"
+                    ],
+                    [
+                      "Sum",
+                      "190 000 kr",
+                      "0 kr",
+                      "110 000 kr",
+                      "130 000 kr"
+                    ]
+                  ]
+                },
+                "poster": [
+                  "P1",
+                  "produktivitet"
+                ]
+              },
+              {
+                "gjelder": "a46e4bdb-0000-4000-8000-00000000001e",
+                "punkt": "akseptfrist",
+                "laast": "Akseptfrist: 15. oktober 2026."
+              },
+              {
+                "gjelder": "a46e4bdb-0000-4000-8000-00000000001e",
+                "punkt": "forbehold",
+                "overskrift": "5. Forbehold",
+                "laast": "5. Forbehold\n\nByggherren har ennå ikke svart på totalentreprenørens påberopelse av svikt i byggherrens prosjektering i brev K201-KOE-017-01 av 1. oktober 2026. Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.",
+                "utdypning": "Varselet etter punkt 34.1.2 kom for sent. Subsidiært kom også varselet etter punkt 34.1.3 for sent for den særskilte vederlagsjusteringen. Kalkylen for pelingen er gjennomgått, og 100 000 kr er dokumentert."
+              }
+            ],
+            "brevtittel": "Svar på krav om vederlagsjustering i sak KOE-17",
+            "tittelopplysninger": {
+              "sak": {
+                "kode": "koe",
+                "loepenummer": 17
+              }
+            },
+            "traadtittel": "Svar på krav om vederlagsjustering",
+            "brevhode": {
+              "prosjektnavn": null,
+              "kontraktsnavn": null,
+              "websak_saksnummer": null,
+              "avsender": {
+                "navn": null,
+                "organisasjon": null
+              },
+              "mottaker": {
+                "navn": null,
+                "stilling": null,
+                "organisasjon": null
+              },
+              "kopi": []
+            },
+            "brevnummer": 4,
+            "merking": "K201-KOE-017-04",
+            "deres_ref": [
+              "K201-KOE-017-02",
+              "K201-KOE-017-03"
+            ]
+          }
+        },
+        {
+          "event_id": "a46e4bdb-0000-4000-8000-000000000021",
+          "sak_id": "a46e4bdb-0000-4000-8000-000000000001",
+          "event_type": "dokument_registrert",
+          "versjon": 6,
+          "tidsstempel": "2026-10-01T08:06:00.000Z",
+          "aktor_id": "te",
+          "aktor_rolle": "TE",
+          "aktor_team_id": "team-te",
+          "refererer_til_event_id": null,
+          "format": 2,
+          "data": {
+            "utsagn": [
+              {
+                "id": "a46e4bdb-0000-4000-8000-000000000022",
+                "art": "varsel",
+                "hjemmel": "34.3.3",
+                "arbeid": "Peling i akse C–F"
+              }
+            ],
+            "brevtekst": [
+              {
+                "gjelder": "a46e4bdb-0000-4000-8000-000000000022",
+                "laast": "Totalentreprenøren varsler etter NS 8407 punkt 34.3.3 første ledd at totalentreprenøren vil kreve justering av enhetsprisene for arbeidet «Peling i akse C–F» som følge av forholdet i sak KOE-17 («Varslene og datoene i saken»). Dette er også et varsel om vederlagsjustering etter NS 8407 punkt 34.1.2."
+              }
+            ],
+            "traadtittel": "Varsel om justering av enhetsprisene",
+            "brevhode": {
+              "prosjektnavn": null,
+              "kontraktsnavn": null,
+              "websak_saksnummer": null,
+              "avsender": {
+                "navn": null,
+                "organisasjon": null
+              },
+              "mottaker": {
+                "navn": null,
+                "stilling": null,
+                "organisasjon": null
+              },
+              "kopi": []
+            },
+            "brevnummer": 5,
+            "merking": "K201-KOE-017-05"
+          }
+        }
+      ]
     }
   ]
 }

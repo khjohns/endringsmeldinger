@@ -715,7 +715,9 @@ describe('vederlagskravet lagt til, sendt før det registrerte varselet etter pu
     ).toBeNull();
     expect(within(rad).getByText('Gis i dette brevet.')).toBeTruthy();
     expect(
-      within(rad).getByText(/^Klar over at utgiftene ville påløpe 1\. oktober 2026, oppgitt i/)
+      within(rad).getByText(
+        /^Klar over utgiftene ved produktivitetstap 1\. oktober 2026, oppgitt i/
+      )
     ).toBeTruthy();
   });
 });

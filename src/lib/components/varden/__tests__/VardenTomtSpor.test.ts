@@ -45,20 +45,25 @@ const hodet = (tittel: RegExp) =>
   screen.getByRole('heading', { level: 2, name: tittel }).closest('header')!;
 
 describe('et spor uten varsel eller krav (BF-51)', () => {
-  it('TE ser betegnelsen og linja i hodet på siden for vederlaget, med det første kravet som hovedvalg og varselet etter punkt 34.1.2 ved siden av (U-1, U-2, OV-U125)', async () => {
+  it('TE ser betegnelsen og linja i hodet på siden for vederlaget, med det første kravet alene som hovedvalg og varslene i blokken (U-1, U-2, OV-U125, U-6 i BF-52)', async () => {
     await vis('sporene-er-tomme', 'TE', 'vederlag');
     const hode = within(hodet(/^Vederlagsjustering/));
     expect(hode.getByText('Ingen varsel eller krav i saken')).toBeTruthy();
     expect(hode.getByText(LINJE.vederlag)).toBeTruthy();
     const krav = hode.getByRole('button', { name: 'Send krav om vederlagsjustering' });
     expect(krav.className).toContain('primaer');
-    expect(hode.getByRole('button', { name: 'Send varsel etter punkt 34.1.2' })).toBeTruthy();
+    expect(hode.queryByRole('button', { name: /^Send varsel/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /Oppdater kravet/ })).toBeNull();
-    // Varselet uten brev å stå ved står i lista i kortet i hodet, ikke nederst (#2477).
-    expect(hode.getByRole('button', { name: /^Send varsel etter punkt.34\.1\.3/ })).toBeTruthy();
-    expect(
-      screen.getAllByRole('button', { name: /^Send varsel etter punkt.34\.1\.2/ })
-    ).toHaveLength(1);
+    // U-6 i BF-52: alle varslene står i blokken, også varselet etter punkt 34.1.2, og ingen
+    // tidslinje før sporet har et varsel, en dato eller en frist.
+    const blokken = within(screen.getByRole('region', { name: 'Varsler du kan sende' }));
+    expect(blokken.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Send varsel om vederlagsjustering',
+      'Send varsel om særskilt vederlagsjustering',
+      'Send varsel om justering av enhetsprisene',
+      'Send varsel før regningsarbeidet settes i gang',
+    ]);
+    expect(screen.queryByRole('region', { name: 'Varsler og datoer' })).toBeNull();
     expect(screen.getAllByRole('button', { name: /^Send krav/ })).toHaveLength(1);
     expect(screen.queryByText('Andre handlinger')).toBeNull();
     // Et varsel sendt på annen måte legges til med «Legg til korrespondanse» (#2591).
