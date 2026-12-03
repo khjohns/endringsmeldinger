@@ -334,7 +334,8 @@ export interface VarseletIVederlaget {
  * - varslene i sporet (`varsleneISporet`), med arbeidet i varselet eller i kravposten som viser
  *   til det (VS-U87 punkt 23 og 27);
  * - kravet som er varselet etter § 34.1.2 og § 34.1.3 (`varseletFoerBrevet`, OV-U5, OV-U24), etter
- *   § 34.1.2 bare der varsel kreves (OV-U15);
+ *   § 34.1.2 bare der varsel kreves (OV-U15), og varselet etter § 34.1.3, § 34.3.3 eller § 34.4
+ *   som er det første etter § 34.1.2 (VS-U98, #2628) også under § 34.1.2;
  * - kravversjonen som er varselet for en kravpost etter § 34.3.3 eller § 34.4, slik brevet leste
  *   det (`kravpostvarslene`, VS-U48, VS-U87 punkt 22 og 23, MM-U50);
  * - kravet utenfor rekken som er varselet for en kravpost i rekken (`varseleneIEldreKrav`,
@@ -369,8 +370,12 @@ export function varsleneIVederlaget(u: Utledning): VarseletIVederlaget[] {
   });
   const sporetsVarsler = (['34.1.2', '34.1.3'] as const).flatMap((hjemmel) => {
     if (hjemmel === '34.1.2' && varselEtter3412KrevesIkke(u, null)) return [];
-    const k = krav.get(varseletFoerBrevet(u, hjemmel) ?? '');
-    return k ? [{ ...iKravet(k), hjemmel }] : [];
+    const foerst = varseletFoerBrevet(u, hjemmel) ?? '';
+    const k = krav.get(foerst);
+    if (k) return [{ ...iKravet(k), hjemmel }];
+    // VS-U98: varselet etter § 34.1.3, § 34.3.3 eller § 34.4 som er det første etter § 34.1.2.
+    const v = egne.find((x) => x.id === foerst && x.hjemmel !== hjemmel);
+    return v ? [{ id: v.id, hjemmel, dokument: v.dokument, gitt: v.gitt, sendt: v.sendt }] : [];
   });
   const kravetForPosten = (k: Krav, tidligere: readonly Krav[], eldre: readonly Krav[]) =>
     Object.entries(kravpostvarslene(k, tidligere, eldre)).flatMap(
