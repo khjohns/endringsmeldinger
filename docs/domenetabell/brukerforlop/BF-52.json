@@ -1,7 +1,7 @@
 {
   "id": "BF-52",
-  "tittel": "Varslene om vederlagsjustering i saken",
-  "brukerhistorie": "TE ser på siden for vederlagsjusteringen brevene i tråden, varslene som er gitt og datoene i tidslinja «Varsler og datoer», og varslene som kan sendes i en egen blokk, hvert med navnet etter hva det gjelder. Kravet står i tråden med hovedhandlingen. BH ser tidslinja, ikke blokken. Et særskilt varsel gitt i kravet rettes med «Endre datoen» eller et innlegg, ikke med et nytt varsel. Ved datoen for det særskilte varselet sier teksten hvilke utgifter datoen gjelder.",
+  "tittel": "Varslene og datoene i saken",
+  "brukerhistorie": "TE ser på siden for vederlagsjusteringen brevene i tråden, varslene som er gitt og datoene i tidslinja «Varsler og datoer», og varslene som kan sendes i en egen blokk, hvert med navnet etter hva det gjelder. Kravet står i tråden med hovedhandlingen. BH ser tidslinja, ikke blokken. Et særskilt varsel gitt i kravet rettes med «Endre datoen» eller et innlegg, ikke med et nytt varsel. Ved datoen for det særskilte varselet sier teksten hvilke utgifter datoen gjelder. Det samme gjelder siden for fristforlengelsen, og siden for forholdet har tidslinja for hele saken.",
   "status": "planlagt",
   "utgangspunkt": {
     "start": null,
@@ -131,6 +131,11 @@
       "dato": "2026-12-03",
       "forhold": "#2593",
       "hva": "Svarene på S-6 og S-7: tidslinja under tråden, blokken bare med varslene som kan sendes, og retting i stedet for nytt særskilt varsel. Skissen versjon 3."
+    },
+    {
+      "dato": "2026-12-03",
+      "forhold": "#2593",
+      "hva": "U-8 og U-9: fristen og siden for forholdet følger de samme prinsippene, uten egen prototype."
     }
   ]
 }
