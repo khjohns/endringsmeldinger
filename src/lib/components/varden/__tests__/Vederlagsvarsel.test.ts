@@ -405,6 +405,8 @@ describe('datoen etter punkt 34.1.3 i et varsel som registreres (U-11 og D-1 i B
     expect(
       screen.getByLabelText('Når ble du klar over at utgiftene ville påløpe?, Valgfri')
     ).toBeTruthy();
-    expect(screen.getByText(/^Klar over at utgiftene ville påløpe .*, oppgitt i/)).toBeTruthy();
+    expect(
+      screen.getByText(/^Klar over utgiftene ved produktivitetstap .*, oppgitt i/)
+    ).toBeTruthy();
   });
 });
