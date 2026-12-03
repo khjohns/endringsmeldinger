@@ -36,8 +36,8 @@ GO
 
 CREATE PROCEDURE koe_api.innboksens_sak
   @catenda_prosjekt uniqueidentifier,
-  @kommando_id nvarchar(36),
-  @kommando_sha256 nvarchar(64)
+  @kommando_id nvarchar(4000),
+  @kommando_sha256 nvarchar(4000)
 WITH EXECUTE AS N'koe_innboksoppslag'
 AS
 BEGIN

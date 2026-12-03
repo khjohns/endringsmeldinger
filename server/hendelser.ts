@@ -172,8 +172,8 @@ async function innboksensSak(
 ): Promise<{ prosjekt_id: string; sak_id: string } | null> {
   const svar = await utenKontekst(datalag)
     .input('catenda_prosjekt', sql.UniqueIdentifier, catendaProsjekt)
-    .input('kommando_id', sql.NVarChar(36), kommando.id)
-    .input('kommando_sha256', sql.NVarChar(64), kommando.sha256)
+    .input('kommando_id', sql.NVarChar(4000), kommando.id)
+    .input('kommando_sha256', sql.NVarChar(4000), kommando.sha256)
     .execute<{ prosjekt_id: string; sak_id: string }>('koe_api.innboksens_sak');
   return svar.recordset[0] ?? null;
 }
@@ -331,10 +331,12 @@ export async function behandle(
     // Uten tittelen: den leses fra Catenda og kan endres mellom to forsøk.
     sha256: kommandosum({ rute: 'innboks', hendelse: rad.hendelse_id, topic: topicId }),
   };
-  // Et nytt forsøk etter en lagret sak gir saken fra kvitteringen, før kravet om en aktiv
-  // kobling og om en tidligere tittelavvisning (#963, #1210).
-  const lagret = await innboksensSak(avh.datalag, catendaProsjekt, kommando);
-  if (lagret) {
+  // Et nytt forsøk etter en lagret sak gir saken fra kvitteringen også uten en aktiv kobling
+  // eller en tittelavvisning (#963, #1210). Kvitteringen leses etter de to oppslagene, så en
+  // sak et samtidig forsøk har lagret i mellomtiden, også gir saken.
+  const fraKvitteringen = async (): Promise<Behandling | null> => {
+    const lagret = await innboksensSak(avh.datalag, catendaProsjekt, kommando);
+    if (!lagret) return null;
     kjenteLoggfelter({ prosjekt_id: lagret.prosjekt_id });
     return {
       utfall: 'sak_opprettet',
@@ -343,7 +345,7 @@ export async function behandle(
       topicId,
       boardId: board,
     };
-  }
+  };
 
   // Topickoblingen først, så et nytt forsøk etter en opprettet sak når saken også når
   // topicboardet er byttet (#1210).
@@ -354,10 +356,16 @@ export async function behandle(
     .execute<{ prosjekt_id: string; fra_topickoblingen: boolean }>('koe_api.topicens_prosjekt');
   const prosjektId = oppslag.recordset[0]?.prosjekt_id;
   const sakenFinnes = oppslag.recordset[0]?.fra_topickoblingen === true;
-  if (!prosjektId) return { utfall: endret ? 'ikke_behandlet_type' : 'ukjent_prosjekt', topicId };
+  if (!prosjektId)
+    return (
+      (await fraKvitteringen()) ?? {
+        utfall: endret ? 'ikke_behandlet_type' : 'ukjent_prosjekt',
+        topicId,
+      }
+    );
   kjenteLoggfelter({ prosjekt_id: prosjektId });
   if (endret && !(await tittelAvvistFoer(avh.datalag, prosjektId, topicId)))
-    return { utfall: 'ikke_behandlet_type' };
+    return (await fraKvitteringen()) ?? { utfall: 'ikke_behandlet_type' };
   // Finnes saken alt, er et annet utfall enn saken uten boardet: `registrer_behandling` godtar
   // det gamle boardet bare med saken, og topicen skal ikke få en kommentar om at saken ikke er
   // opprettet (#1210).
