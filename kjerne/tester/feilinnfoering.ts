@@ -9360,6 +9360,13 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['(d.sammeKorrespondanse === null ? [] : [d.lagtTilAv])', '[d.lagtTilAv]']],
     mal: ['byggherren, som ikke er avsenderen, oppgir at brevet er samme korrespondanse'],
   },
+  {
+    id: 'F2596a',
+    feilklasse: 'et forhold mangler hjemmelen, så påberopelsen ikke kan sendes (LV-U41, #2596)',
+    fil: `${K}/spor/forhold/tekst.ts`,
+    endringer: [["      { kode: 'kulturminner', hjemmel: '23.3' },\n", '']],
+    mal: ['hvert forhold i formatet kan påberopes med hjemmelen'],
+  },
 ];
 
 /** En kopi av arbeidstreet. */

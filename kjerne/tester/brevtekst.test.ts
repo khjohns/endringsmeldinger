@@ -17,6 +17,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { KanIkkeUttrykkes, norskDato } from '../frosset/brevdeler.ts';
+import { KATEGORIER } from '../format/koder.ts';
 import { gjengi, gjengirTro, lagBrevtekst } from '../frosset/brevtekst.ts';
 import { brevmerking } from '../frosset/brevtittel.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
@@ -193,6 +194,23 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
       `Totalentreprenøren påberoper annet forhold byggherren har risikoen for (NS 8407 punkt\u00a033.1 c og 34.1.2) for ${NAVNET}. ${KLAR_OVER_TEKST}`,
     ]);
   });
+
+  // LV-U41: påberopelsen viser til bestemmelsen for forholdet. Hver kode formatet godtar, har en
+  // hjemmel i sammensetningen og et navn i ordlyden (#2596).
+  it.each(
+    Object.entries(KATEGORIER).flatMap(([hoved, under]) => under.map((u) => [hoved, u] as const))
+  )(
+    'hvert forhold i formatet kan påberopes med hjemmelen (%s/%s)',
+    (hovedkategori, underkategori) => {
+      const rad =
+        underkategori === 'endringsordre'
+          ? forhold({ hovedkategori, underkategori, endringsordre: 'EO 12' })
+          : hovedkategori === 'endring'
+            ? forhold({ hovedkategori, underkategori, ...MOTTATT }, BESKRIVELSE)
+            : forhold({ hovedkategori, underkategori, ...KLAR_OVER });
+      expect(laast(rad)[0]).toMatch(/NS 8407 punkt\u00a0\d/);
+    }
+  );
 
   it('vederlaget er et tilbud uten merverdiavgift, og fristkravet har datoen for varselet og brevet med det (OV-U5)', () => {
     const s = sakMedKrav();
