@@ -64,11 +64,7 @@ import {
   paaberopelsenAvForholdet,
   STANDPUNKTENE_I_FORHOLDET,
 } from '../spor/forhold/tekst.ts';
-import {
-  BREVTEKSTEN_I_VEDERLAGET,
-  innsigelsenFoer,
-  STANDPUNKTENE_I_VEDERLAGET,
-} from '../spor/vederlag/tekst.ts';
+import { BREVTEKSTEN_I_VEDERLAGET, STANDPUNKTENE_I_VEDERLAGET } from '../spor/vederlag/tekst.ts';
 import { justeringstekst } from '../spor/vederlag/ordlyd.ts';
 import { kravposterI, krevdProduktivitet } from '../spor/vederlag/format.ts';
 import { BREVTEKSTEN_I_FRISTEN, STANDPUNKTENE_I_FRISTEN } from '../spor/frist/tekst.ts';
@@ -933,7 +929,8 @@ function rettidighetstekst(
   const foer = sporet.innsigelsenFoer?.(p, { j, saken, nytt });
   const brevet = foer ? j.brevet(foer) : null;
   const gjelder = utenVarsel(p, sporet)?.(p.gjelder, j) ?? p.gjelder;
-  const annetVarsel = sporet.annetVarsel?.(p, j) ?? null;
+  const annet = sporet.annetVarsel?.(p, j);
+  const annetVarsel = annet ? omtalenAvVarselet(annet.hjemmel, annet.arbeid) : null;
   const omVarselet = ORD.omVarselet(
     varseletISvaret(p.hjemmel),
     annetVarsel,
@@ -965,8 +962,8 @@ function varseltekst(
   { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>,
   bareVarselet = false
 ): string {
-  const foer = innsigelsenFoer(p, poster, { j, saken, nytt });
-  const brevet = foer && j.brevet(foer.dokument);
+  const foer = brevtekstI('vederlag').innsigelsenFoer?.(p, { j, saken, nytt }, poster);
+  const brevet = foer && j.brevet(foer);
   const jf = brevet ? ORD.jfInnsigelsen(brevet) : '';
   const forSent =
     p.hjemmel === '34.4' && !bareVarselet && poster.some((x) => x.id === p.gjelder)
@@ -976,9 +973,7 @@ function varseltekst(
   const iSvaretPaaVarselet =
     foer !== undefined &&
     j.dokumenter.some(
-      (d) =>
-        d.id === foer.dokument &&
-        d.svar.some((x) => x.spor === 'vederlag' && erSvarPaaVarselet(x, j))
+      (d) => d.id === foer && d.svar.some((x) => x.spor === 'vederlag' && erSvarPaaVarselet(x, j))
     );
   // VS-U63: etter § 34.4 er «i tide» at byggherren gir opp innsigelsen (`kontrollerOppgivelsenEtter344`).
   if (p.iTide && p.hjemmel === '34.4')

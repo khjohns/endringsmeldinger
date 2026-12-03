@@ -371,13 +371,17 @@ export interface Sporsbrevtekst {
    */
   innsigelsenFoer?(
     p: Extract<Standpunkt, { art: 'rettidighet' }>,
-    t: Pick<Tekst, 'j' | 'saken' | 'nytt'>
+    t: Pick<Tekst, 'j' | 'saken' | 'nytt'>,
+    poster?: readonly Kravpost[]
   ): string | undefined;
   /**
-   * Et annet varsel standpunktet om rettidighet også gjelder, slik svaret nevner det i parentes etter
+   * Et annet varsel standpunktet om rettidighet også gjelder, som svaret nevner i parentes etter
    * varselet (VS-U98), eller `null`.
    */
-  annetVarsel?(p: Extract<Standpunkt, { art: 'rettidighet' }>, j: Journalen): string | null;
+  annetVarsel?(
+    p: Extract<Standpunkt, { art: 'rettidighet' }>,
+    j: Journalen
+  ): Extract<Utsagn, { art: 'varsel' }> | null;
   /**
    * Oversiktstabellen i svaret (OV-U73), eller `null` når svaret ikke har en. `beloepene` og
    * `lagene` er lagene i sporet; `forskyvning` er lagene fra forholdet foran (OV-U32).

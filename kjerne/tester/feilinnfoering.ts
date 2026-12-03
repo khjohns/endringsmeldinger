@@ -7466,12 +7466,9 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2429c',
     feilklasse:
       'brevet med svaret på kravet viser ikke til innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 (VS-U87 punkt 9 og 34, #2429)',
-    fil: `${K}/spor/vederlag/tekst.ts`,
+    fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
-      [
-        'erVederlagsvarselhjemmel(p.hjemmel) ? innsigelsenFoer(p, [], t)?.dokument',
-        'false ? innsigelsenFoer(p, [], t)?.dokument',
-      ],
+      ['const foer = sporet.innsigelsenFoer?.(p, { j, saken, nytt });', 'const foer = undefined;'],
     ],
     mal: [
       'viser svaret på kravet til innsigelsen i svaret på varselet og gjentar den',

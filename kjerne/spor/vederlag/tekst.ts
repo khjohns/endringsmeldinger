@@ -4,13 +4,7 @@
  * opp her gjennom `BREVTEKST` og `I_SPORENE`, og `frosset/linje.ts` gjennom `LINJE` (#1783).
  */
 
-import {
-  BREVTEKSTENS_ORDLYD,
-  etikett,
-  INNSIGELSEN_MOT,
-  punktum,
-  stor,
-} from '../../frosset/ordlyd.ts';
+import { etikett, INNSIGELSEN_MOT, punktum, stor } from '../../frosset/ordlyd.ts';
 import { beloep, tilTall, type Oere } from '../../regler/beloep.ts';
 import { erBeloepetGodkjentFullt, varslerOgsaaEtter3412 } from '../../regler/vederlag.ts';
 import { dagenSendt, erRegistrert } from '../../format/leser.ts';
@@ -70,7 +64,7 @@ import {
   VEDERLAGSLINJENS_ORDLYD as linjeordlyd,
   VEDERLAGSSVARETS_ORDLYD as svarordlyd,
 } from './ordlyd.ts';
-import { erKravpostvarselhjemmel, erVederlagsvarselhjemmel, utenGren } from '../../typer.ts';
+import { erKravpostvarselhjemmel, utenGren } from '../../typer.ts';
 import type {
   Avsnittsdel,
   Krav,
@@ -78,6 +72,7 @@ import type {
   Kravpostvarselet,
   Standpunkt,
   Standpunktsvirkning,
+  Utsagn,
   Virkning,
 } from '../../typer.ts';
 
@@ -407,7 +402,7 @@ function oversikt(
  * når den står før brevet (`sisteStandpunktTilVarslene`, VS-U87 punkt 9, 10 og 34), ellers
  * `undefined`.
  */
-export function innsigelsenFoer(
+function innsigelsenFoer(
   p: Extract<Standpunkt, { art: 'rettidighet' }>,
   poster: readonly Kravpost[],
   { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>
@@ -439,20 +434,17 @@ export function innsigelsenFoer(
  * VS-U98: varselet etter § 34.1.2 som også er et annet varsel i vederlaget, nevnes med det andre
  * varselet i parentes.
  */
-function annetVarsel(p: Extract<Standpunkt, { art: 'rettidighet' }>, j: Journalen): string | null {
+function annetVarsel(
+  p: Extract<Standpunkt, { art: 'rettidighet' }>,
+  j: Journalen
+): Extract<Utsagn, { art: 'varsel' }> | null {
   const e = j.element(p.gjelder);
-  if (
-    p.hjemmel !== '34.1.2' ||
-    e.art !== 'utsagn' ||
-    e.utsagn.art !== 'varsel' ||
-    !varslerOgsaaEtter3412(e.utsagn.hjemmel) ||
-    !erVederlagsvarselhjemmel(e.utsagn.hjemmel)
-  )
-    return null;
-  return BREVTEKSTENS_ORDLYD.omArbeidet(
-    svarordlyd.varseletISvaret[e.utsagn.hjemmel],
-    e.utsagn.arbeid
-  );
+  return p.hjemmel === '34.1.2' &&
+    e.art === 'utsagn' &&
+    e.utsagn.art === 'varsel' &&
+    varslerOgsaaEtter3412(e.utsagn.hjemmel)
+    ? e.utsagn
+    : null;
 }
 
 /** Brevteksten i vederlagssporet. */
@@ -474,8 +466,7 @@ export const BREVTEKSTEN_I_VEDERLAGET = {
   varseletISvaret: svarordlyd.varseletISvaret,
   foelgenAvSentVarsel: svarordlyd.foelgenAvSentVarsel,
   // VS-U87 punkt 34: innsigelsen i svaret på varselet etter § 34.1.2 eller § 34.1.3.
-  innsigelsenFoer: (p, t) =>
-    erVederlagsvarselhjemmel(p.hjemmel) ? innsigelsenFoer(p, [], t)?.dokument : undefined,
+  innsigelsenFoer: (p, t, poster = []) => innsigelsenFoer(p, poster, t)?.dokument,
   annetVarsel,
 } satisfies Kravsporsbrevtekst;
 
