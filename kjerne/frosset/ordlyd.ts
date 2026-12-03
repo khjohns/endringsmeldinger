@@ -38,14 +38,14 @@ export const punktum = (t: string) => (t.endsWith('.') ? t : `${t}.`);
 
 /** Hardt mellomrom etter «punkt», «pkt.» og «kl.» foran et tall (svaret 16.11 i #2049). */
 export const medHardeMellomrom = (tekst: string): string =>
-  tekst.replace(/(?<!\p{L})([Pp]unkt|[Pp]kt\.|[Kk]l\.) (?=\d)/gu, '$1 ');
+  tekst.replace(/(?<!\p{L})([Pp]unkt|[Pp]kt\.|[Kk]l\.) (?=\d)/gu, '$1\u00a0');
 
 /** Hele øre som kroner, med mellomrom mellom tusener og øre bare når de finnes: «150 000 kr». */
 export function kronerAvOere(oere: bigint): string {
   const abs = oere < 0n ? -oere : oere;
-  const gruppert = String(abs / 100n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const gruppert = String(abs / 100n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
   const rest = String(abs % 100n).padStart(2, '0');
-  return `${oere < 0n ? '−' : ''}${gruppert}${rest === '00' ? '' : `,${rest}`} kr`;
+  return `${oere < 0n ? '−' : ''}${gruppert}${rest === '00' ? '' : `,${rest}`}\u00a0kr`;
 }
 
 /** Et beløp i brevet er uten merverdiavgift, og teksten sier det (LV-U4 punkt 2). */
