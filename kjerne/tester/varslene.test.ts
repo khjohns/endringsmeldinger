@@ -1031,6 +1031,7 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
       spor: [],
       retter: null,
       ikkeISaken: false,
+      sammeKorrespondanse: null,
       ikkeFyltUt: null,
     };
     const saken = {

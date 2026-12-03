@@ -180,6 +180,43 @@ describe.skipIf(!TESTBASE_URL)('forløp A–E gjennom testbasen', () => {
     expect(u.registrerteBrev.at(-1)).toMatchObject({ avsender: 'BH', lagtTilAv: 'TE' });
   });
 
+  it('samme korrespondanse lagt til av begge sider lagres, og raden leses igjen med henvisningen til motpartens registrering (OV-U130, OV-U131, #2506)', async () => {
+    const bane = await basebane(o);
+    const k = await bygg(bane, [
+      { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring' },
+    ]);
+    const leggTil = async (
+      part: 'TE' | 'BH',
+      endre: (kommando: Record<string, unknown>) => void
+    ) => {
+      const journal = await bane.journal();
+      const utfall = await k.prov(
+        {
+          handling: 'registrert_brev',
+          part,
+          sendt: part === 'BH' ? '2026-09-11' : '2026-09-10',
+          beskrivelse: 'Brev fra totalentreprenøren om fremdriften',
+        },
+        endre
+      );
+      if (!utfall.godtatt)
+        throw new Error(`Forutsetning: brevet ble avvist: ${utfall.avvisning.regel}`);
+      await skrivRader(o, utfall.hendelser, journal.at(-1)!.versjon);
+      return utfall.hendelser[0].event_id;
+    };
+    const bh = await leggTil('BH', (kommando) => {
+      kommando.avsender = 'TE';
+    });
+    const te = await leggTil('TE', (kommando) => {
+      kommando.samme_korrespondanse = bh;
+    });
+    const lest = await journalen(o, bane.sakId);
+    expect(lest.at(-1)!.data.samme_korrespondanse).toBe(bh);
+    const u = utledJournal(lest, KJERNE);
+    expect(u.forstaatt).toBe(true);
+    expect(u.sammeKorrespondanse).toEqual([[bh, te]]);
+  });
+
   it('fristkravet med forbeholdet og et vedlegg ved kravet lagres, og raden leses igjen med begge (KA-U82, LV-U74, #1823)', async () => {
     const bane = await basebane(o);
     const k = await bygg(bane, [

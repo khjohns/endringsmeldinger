@@ -19,7 +19,7 @@ import { ELDRE_SVAR } from './forutsetninger.ts';
 import { datoEtterRettingene } from '../utledning/rettingen.ts';
 import { detSomRettes, type DetSomRettes } from './rettingen.ts';
 import { klarOverUtgiftene, norskDato } from '../frosset/brevdeler.ts';
-import { datoFor, dokumenterI, kalenderdag } from '../format/leser.ts';
+import { datoFor, dokumenterI, erRegistrert, kalenderdag } from '../format/leser.ts';
 import { erKalenderdato } from '../format/skjema.ts';
 import {
   BARE_LAGT_TIL,
@@ -597,6 +597,42 @@ function retting(retter: string, part: Part, u: Utledning): Avvisning | null {
 }
 
 /**
+ * OV-U130, OV-U131: korrespondansen er samme korrespondanse som en registrering motparten har lagt
+ * til og ikke rettet, med samme avsender. En henvisning til egen registrering er en retting (`retter`).
+ */
+function sammeKorrespondansen(
+  motpartens: string,
+  part: Part,
+  avsender: Part,
+  u: Utledning
+): Avvisning | null {
+  const d = [...dokumenterI(u.journal)].find(
+    (x) => x.id === motpartens && erRegistrert(x.opplysninger) && !x.ikkeISaken
+  );
+  if (!d)
+    return avvis(
+      'INGEN_KORRESPONDANSE',
+      'Henvisningen må gjelde korrespondanse motparten har lagt til i saken.'
+    );
+  if (d.lagtTilAv === part)
+    return avvis(
+      'FEIL_PART',
+      `Korrespondansen er lagt til av ${PARTEN[part]}. Er registreringen feil, legges korrespondansen til på nytt med henvisning til den som skal rettes.`
+    );
+  if (rettedeBrev(u.registrerteBrev).has(d.id))
+    return avvis(
+      'REGISTRERINGEN_ER_RETTET',
+      'Registreringen er rettet. Vis til den siste registreringen av korrespondansen.'
+    );
+  if (d.avsender !== avsender)
+    return avvis(
+      'ULIK_AVSENDER',
+      `Korrespondansen motparten har lagt til, er fra ${PARTEN[d.avsender]}, og kan ikke være samme korrespondanse som korrespondanse fra ${PARTEN[avsender]}.`
+    );
+  return null;
+}
+
+/**
  * MM-U47 punkt 2: innlegget viser til ett brev i saken, også et registrert brev. Rettingen som sier
  * at et brev ikke hører til saken, er ikke et brev (OV-U18), og en rettet registrering står bare i
  * historikken (OV-U17, OV-U18), som for vedleggene (`kravetErVarselet`).
@@ -656,6 +692,14 @@ export function nyttelastkontroll(
   // dokumentasjonen fra samme side, som en ny registrering som dokumentasjon (OV-U17).
   if ((erRegistrering(k) || k.type === 'varsel') && k.retter !== undefined) {
     const hinder = retting(k.retter, part, u);
+    if (hinder) return hinder;
+  }
+  if (
+    (erRegistrering(k) || k.type === 'varsel' || k.type === 'registrert_brev') &&
+    k.samme_korrespondanse !== undefined
+  ) {
+    const avsender = k.type === 'registrert_brev' ? (k.avsender ?? part) : part;
+    const hinder = sammeKorrespondansen(k.samme_korrespondanse, part, avsender, u);
     if (hinder) return hinder;
   }
   if ((k.type === 'brev' || k.type === 'revisjon') && k.endringsordre) {

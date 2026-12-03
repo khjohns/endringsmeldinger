@@ -206,20 +206,59 @@ export const KOMMANDOENE: Lesbar[] = [
     'format/leser.ts',
     'rad',
     'dokumenterI',
-    ['kommandoer/nyttelast.ts:henvisningenIInnlegget', 'kommandoer/nyttelast.ts:retting'],
+    [
+      'kommandoer/nyttelast.ts:henvisningenIInnlegget',
+      'kommandoer/nyttelast.ts:retting',
+      'kommandoer/nyttelast.ts:sammeKorrespondansen',
+    ],
   ],
   [
     'Utledning',
     'utsagn',
     'journal',
-    ['kommandoer/nyttelast.ts:henvisningenIInnlegget', 'kommandoer/nyttelast.ts:retting'],
+    [
+      'kommandoer/nyttelast.ts:henvisningenIInnlegget',
+      'kommandoer/nyttelast.ts:retting',
+      'kommandoer/nyttelast.ts:sammeKorrespondansen',
+    ],
   ],
   [
     'Dokument',
     'relasjon',
     'id ikkeISaken',
-    ['kommandoer/nyttelast.ts:henvisningenIInnlegget', 'kommandoer/nyttelast.ts:retting'],
+    [
+      'kommandoer/nyttelast.ts:henvisningenIInnlegget',
+      'kommandoer/nyttelast.ts:retting',
+      'kommandoer/nyttelast.ts:sammeKorrespondansen',
+    ],
   ],
+  // OV-U130, OV-U131: henvisningen til korrespondansen motparten har lagt til, med samme
+  // avsender. Bare visningen og merknaden etter OV-U86 leser gruppene (OV-U132).
+  [
+    'Dokument',
+    'relasjon',
+    'opplysninger lagtTilAv avsender',
+    ['kommandoer/nyttelast.ts:sammeKorrespondansen'],
+  ],
+  [
+    'Kommando',
+    'kommando',
+    'samme_korrespondanse avsender',
+    ['kommandoer/nyttelast.ts:nyttelastkontroll', 'kommandoer/skriving.ts:dokument'],
+  ],
+  ['Registrering', 'kommando', 'samme_korrespondanse', ['kommandoer/skriving.ts:registrering']],
+  [
+    'Dokument',
+    'relasjon',
+    'id opplysninger ikkeISaken lagtTilAv avsender sammeKorrespondanse',
+    [
+      'utledning/utled.ts:registreringer',
+      'utledning/utled.ts:sammeKorrespondanseFeil',
+      'utledning/utled.ts:sammeKorrespondanse',
+    ],
+  ],
+  ['Dokument', 'relasjon', 'lagtTilAv avsender', ['utledning/utled.ts:ikkeVurderte']],
+  ['Utledning', 'relasjon', 'sammeKorrespondanse', ['utledning/utled.ts:utled']],
   // OV-U16, OV-U79: en beskrivelse med bare mellomrom er ingen beskrivelse.
   ['kommandoer/kommando.ts:formfeil(k)', 'kommando', 'beskrivelse'],
   ['kommandoer/kommando.ts:sendemaatefeil(k)', 'kommando', 'korrespondansetype'],
@@ -443,6 +482,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'relasjon',
     'rettedeBrev',
     [
+      'kommandoer/nyttelast.ts:sammeKorrespondansen',
       'kommandoer/vedlegg.ts:kravetErVarselet',
       'spor/frist/kommando.ts:varseldokumentetISaken',
       'kommandoer/nyttelast.ts:henvisningenIInnlegget',
@@ -455,13 +495,15 @@ export const KOMMANDOENE: Lesbar[] = [
     ['kommandoer/skriving.ts:brevtekstFor', 'utledning/utled.ts:kilden'],
   ],
   ['Dokument', 'utsagn', 'beskrivelse spor dokumentasjon', ['utledning/utled.ts:registreringer']],
-  ['utledning/utled.ts:registreringer', 'relasjon', 'brev feil', ['utledning/utled.ts']],
+  ['utledning/utled.ts:registreringer', 'relasjon', 'brev samme feil', ['utledning/utled.ts']],
+  ['RegistrertBrev', 'relasjon', 'dokument rettetAv', ['utledning/utled.ts:sammeKorrespondanse']],
   [
     'Utledning',
     'relasjon',
     'registrerteBrev',
     [
       'kommandoer/nyttelast.ts:retting',
+      'kommandoer/nyttelast.ts:sammeKorrespondansen',
       'kommandoer/nyttelast.ts:henvisningenIInnlegget',
       'utledning/utled.ts:utled',
       'kommandoer/vedlegg.ts:kravetErVarselet',
