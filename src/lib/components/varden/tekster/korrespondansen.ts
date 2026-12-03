@@ -163,7 +163,7 @@ export const LEGG_TIL = haerdet({
   /** OV-U131: korrespondansen motparten har lagt til, som denne kan være. */
   samme: (motparten: Part) => `Har ${PARTEN[motparten]} lagt til denne korrespondansen?`,
   sammeHjelp: (motparten: Part) =>
-    `Velg den hvis det er samme brev, e-post eller dokument. Tråden viser den da én gang, med datoen du oppgir og datoen ${PARTEN[motparten]} oppga.`,
+    `Velg korrespondansen ${PARTEN[motparten]} har lagt til, hvis det er samme brev, e-post eller dokument. Tråden viser den da én gang med begge datoene.`,
   sammeNei: 'Nei',
   sammeValg: (b: Brevet) =>
     `Ja: ${b.beskrivelse ?? brevrefStor(b)}. Sendt ${dato(b.sendt ?? b.registrert)} ifølge ${PARTEN[b.lagtTilAv]}.`,
