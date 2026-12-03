@@ -4,7 +4,7 @@
 set -euo pipefail
 
 rot="$(cd "$(dirname "$0")/../.." && pwd)"
-tagg="$(sed -n 's/^FROM \(nginx:[^ ]*\)$/\1/p' "$rot/Dockerfile")"
+tagg="$(awk '/^FROM nginx:[^ ]+$/ { print $2; exit }' "$rot/Dockerfile")"
 if [[ -z "$tagg" ]]; then
   echo "::error title=Ruterbildet::Fant ingen FROM nginx: i Dockerfile" >&2
   exit 1
