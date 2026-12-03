@@ -182,6 +182,16 @@ describe('henvisningen til korrespondansen motparten har lagt til (OV-U130, OV-U
         ...henvisning,
       })
     ).toEqual([melding]);
+    // VS-U38: et krav fra løsningen kan ha vedlegg, så bare henvisningen avvises.
+    expect(
+      formfeil({
+        type: 'krav',
+        spor: 'frist',
+        innhold: { frister: [{ navn: 'Sluttfristen', dager: 20 }] },
+        dokumentasjon: [brevet],
+        ...henvisning,
+      })
+    ).toEqual([melding]);
     expect(formfeil({ ...aksepten, ...lagtTil, ...henvisning })).toEqual([]);
   });
 });

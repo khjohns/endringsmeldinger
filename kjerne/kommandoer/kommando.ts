@@ -758,7 +758,7 @@ export function formfeil(kommando: unknown): string[] {
     );
   // OV-U131: et krav fra løsningen har ikke henvisningen til samme korrespondanse.
   if (type === 'krav' && !feil.length && 'samme_korrespondanse' in kommando)
-    feil.push(...registreringensForm(kommando, () => []));
+    feil.push(...registreringensForm(kommando, () => [], true));
   if ((type === 'brev' || type === 'revisjon' || type === 'aksept') && !feil.length) {
     const svar = (kommando as { svar?: unknown }).svar;
     const utkast = (type === 'brev' ? svar : type === 'revisjon' ? [svar] : []) as Svarutkast[];

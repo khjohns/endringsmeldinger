@@ -619,7 +619,7 @@ function sammeKorrespondansen(
       'FEIL_PART',
       `Korrespondansen er lagt til av ${PARTEN[part]}. Er registreringen feil, legges korrespondansen til på nytt med henvisning til den som skal rettes.`
     );
-  if (rettedeBrev(u.registrerteBrev).has(d.id))
+  if (u.registrerteBrev.find((b) => b.dokument === d.id)?.rettetAv)
     return avvis(
       'REGISTRERINGEN_ER_RETTET',
       'Registreringen er rettet. Vis til den siste registreringen av korrespondansen.'

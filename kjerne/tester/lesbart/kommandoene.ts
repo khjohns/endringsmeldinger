@@ -482,7 +482,6 @@ export const KOMMANDOENE: Lesbar[] = [
     'relasjon',
     'rettedeBrev',
     [
-      'kommandoer/nyttelast.ts:sammeKorrespondansen',
       'kommandoer/vedlegg.ts:kravetErVarselet',
       'spor/frist/kommando.ts:varseldokumentetISaken',
       'kommandoer/nyttelast.ts:henvisningenIInnlegget',
@@ -496,7 +495,16 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['Dokument', 'utsagn', 'beskrivelse spor dokumentasjon', ['utledning/utled.ts:registreringer']],
   ['utledning/utled.ts:registreringer', 'relasjon', 'brev samme feil', ['utledning/utled.ts']],
-  ['RegistrertBrev', 'relasjon', 'dokument rettetAv', ['utledning/utled.ts:sammeKorrespondanse']],
+  [
+    'RegistrertBrev',
+    'relasjon',
+    'dokument rettetAv',
+    [
+      'utledning/utled.ts:sammeKorrespondanse',
+      'utledning/utled.ts:sammeKorrespondanseFeil',
+      'kommandoer/nyttelast.ts:sammeKorrespondansen',
+    ],
+  ],
   [
     'Utledning',
     'relasjon',

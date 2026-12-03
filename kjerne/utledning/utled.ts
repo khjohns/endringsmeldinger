@@ -386,6 +386,7 @@ function tom(
   regler: Regelsett,
   begrensninger: Utledning['begrensninger']
 ): Utledning {
+  const { brev, samme } = registreringer(journal);
   return {
     versjon: journal.at(-1)?.versjon ?? 0,
     regelversjon: regler.versjon,
@@ -407,9 +408,8 @@ function tom(
     paaberopelserUtenVarsel3412: [],
     frafalt: false,
     endringsordre: 'nei',
-    ...(({ brev, samme }) => ({ registrerteBrev: brev, sammeKorrespondanse: samme }))(
-      registreringer(journal)
-    ),
+    registrerteBrev: brev,
+    sammeKorrespondanse: samme,
     ikkeVurderteBrev: [],
     sendtSammeDag: [],
   };
@@ -526,7 +526,7 @@ function sammeKorrespondanseFeil(
   motpartens: Dokument | undefined,
   brev: readonly RegistrertBrev[]
 ): string | null {
-  if (!motpartens || rettedeBrev(brev).has(motpartens.id))
+  if (!motpartens || brev.find((b) => b.dokument === motpartens.id)?.rettetAv)
     return 'samme korrespondanse viser ikke til en gjeldende registrering i saken (OV-U131)';
   if (motpartens.lagtTilAv === d.lagtTilAv)
     return 'samme korrespondanse viser til en registrering fra samme side (OV-U130)';
