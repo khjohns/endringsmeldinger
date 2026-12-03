@@ -513,7 +513,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     // LV-U79 og OV-U117: lagslinjen for den særskilte posten nevner bare innsigelsen som rammer
     // den, ikke tilbudet for P1.
     expect(laast(rad).slice(1)).toEqual([
-      '1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\nPrinsipalt\n\nByggherren aksepterer ikke totalentreprenørens tilbud (NS 8407 punkt\u00a034.2.2 første ledd), og mener vederlaget skal justeres som regningsarbeid (punkt\u00a034.4).',
+      '1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\nPrinsipalt\n\nByggherren aksepterer ikke tilbudet (NS 8407 punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal justeres som regningsarbeid, etter regningene for arbeidet (punkt\u00a034.4).',
       `2. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\nPrinsipalt\n\n${saerskiltForSent.replace('NS 8407 ', '')} Byggherren godkjenner etter dette ${kr('10 000')} av de krevde ${kr('40 000')}.\n\nSubsidiært, hvis ${MOT.varselet('34.1.3')} ikke fører frem\n\nByggherren godkjenner ${kr('30 000')} av de krevde ${kr('40 000')}.`,
       forbeholdet(3),
     ]);
@@ -572,7 +572,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       `Byggherrens standpunkt: tilbudet ikke akseptert (punkt\u00a034.2.2), godkjent med ${kroner(30000)} for særskilt justering (punkt\u00a034.1.3 annet ledd).`
     );
     expect(laast(rad).slice(1)).toEqual([
-      '1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\nByggherren aksepterer ikke totalentreprenørens tilbud (NS 8407 punkt\u00a034.2.2 første ledd), og mener vederlaget skal justeres som regningsarbeid (punkt\u00a034.4).',
+      '1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\nByggherren aksepterer ikke tilbudet (NS 8407 punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal justeres som regningsarbeid, etter regningene for arbeidet (punkt\u00a034.4).',
       `2. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\nByggherren gjør ikke gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter punkt\u00a034.1.3 tredje ledd i brev K201-KOE-017-04 av 5. oktober 2026 kom for sent. Byggherren godkjenner ${kr('30 000')} av de krevde ${kr('40 000')}.`,
       forbeholdet(3),
     ]);

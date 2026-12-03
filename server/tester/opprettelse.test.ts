@@ -4,7 +4,7 @@
  * selv avgjør.
  *
  * Forventningene har kilde i vedtakene og kravene: bare TE oppretter en KOE-sak
- * (OV-U1, #696 krav 1), saksnummeret lages av basen (DL-U6), svaret har formen
+ * (KT-U12 punkt 2, #696 krav 1), saksnummeret lages av basen (DL-U6), svaret har formen
  * klienten venter, `{ sak_id, versjon }` (#689), og aktørfeltene, `event_id`,
  * tidsstempelet og prosjektet settes av serveren (sikkerhetsinvariantene i
  * CLAUDE.md). En sak fra kjøretiden står aldri uten `sak_opprettet` (#696 krav 2).
@@ -171,7 +171,7 @@ describe.skipIf(!TESTBASE_URL)('opprettelsen av en sak over HTTP (#370)', () => 
     expect(a.kropp.sak_id).not.toBe(b.kropp.sak_id);
   });
 
-  it('BH avvises av kjernen med FEIL_PART, og ingenting skrives (OV-U1, #696)', async () => {
+  it('BH avvises av kjernen med FEIL_PART, og ingenting skrives (KT-U12 punkt 2, #696)', async () => {
     const for_ = await antall();
     const svar = await opprett({ kommando: OPPRETT }, o.bh);
     expect(svar.status).toBe(400);

@@ -308,7 +308,8 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
     og så hva parten kan gjøre, som en lenke eller et råd.
   - Visningen eier teksten for hver feilkode, og viser ikke serverens melding direkte.
   - Et usikkert utfall er ikke en feil. Kanten er i blekk, tittelen er «Vi vet ikke om brevet ble
-    sendt», og knappen er «Prøv å sende igjen».
+    sendt», og knappen er «Prøv å sende igjen». Skjemaet for ny sak har egen tittel og tekst, om
+    at saken kan være opprettet (U-12 i BF-05).
   - Når brevet er sendt, byttes stempelet «Utkast · ikke sendt» med et heltrukket «Sendt <dato>
     kl. <tid>» på samme sted, og én linje under bekrefter det.
   - En sak som ikke kan hentes, står på arket, innenfor kantene til arbeidsflaten, uten rød kant og

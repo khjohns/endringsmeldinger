@@ -560,7 +560,7 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
     expect(laast(rad)).toEqual([
       'Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026. Beløpene i brevet er eks. mva.',
       `1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\nByggherren godkjenner oppgjør som fast sum for P1 med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner ${kr('100 000')} av de krevde ${kr('125 000')}.`,
-      '2. Vederlagsjustering for P2 Pumping (punkt\u00a034.1.1)\n\nByggherren aksepterer ikke totalentreprenørens tilbud for P2 (NS 8407 punkt\u00a034.2.2 første ledd), og mener vederlaget for kravposten skal justeres som regningsarbeid (punkt\u00a034.4).',
+      '2. Vederlagsjustering for P2 Pumping (punkt\u00a034.1.1)\n\nByggherren aksepterer ikke tilbudet for P2 (NS 8407 punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget for kravposten skal justeres som regningsarbeid, etter regningene for arbeidet (punkt\u00a034.4).',
       `3. Forbehold\n\n${FORBEHOLDET}`,
     ]);
     // LV-U71, KA-U53, LV-U78: feltet for begrunnelsen i punktet for hver kravpost sier hvilken
