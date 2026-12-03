@@ -13,7 +13,7 @@ Temaet er [GR-U10](#gr-u10), [GR-U12](#gr-u12), [GR-U13](#gr-u13) (#451, #454). 
 - Regelradene: [`docs/domenetabell/regler.json`](../../domenetabell/regler.json)
 - Bevis-sakene: [`docs/domenetabell/bevis-saker-maalmodell.json`](../../domenetabell/bevis-saker-maalmodell.json)
 
-Kontrollsum (SHA-256 over utdraget visningen leser): `b3b747474e8a5190cc0972d31d3318d27b28513488343f2c02c7d4efb3eb32e9`
+Kontrollsum (SHA-256 over utdraget visningen leser): `6ea8aab48ace33f8dc8f373920182fa75d0fa24d671307fcf5713c930cbca645`
 
 Lag visningen på nytt med `python3 docs/verktoy/temavisning.py`.
 
@@ -4336,7 +4336,7 @@ Forholdene etter `forhold` i registeret. Forhold som Følge bare sier med ord, s
 
 **Vedtatt:** 03.12, oppdragsgiver (#2506, BF-49 U-10)
 
-**Følge:** Utvider [OV-U123](#ov-u123). Utvider registreringen av korrespondanse i [samlevedtaket for brev sendt utenfor løsningen, versjon 2](../../plans/vedtak.md#samlevedtak-brev-utenfor-2) med opplysningen om at det er samme korrespondanse. Opplysningen gis med registreringen og er ikke en ny handling etter OV-U97. Navnet på opplysningen i journalen (spørsmål 6 A) er ført som arbeidsvalg i #2506, ikke som post. Bygges i #2506.
+**Følge:** Utvider [OV-U123](#ov-u123). Utvider registreringen av korrespondanse i [samlevedtaket for brev sendt utenfor løsningen, versjon 2](../../plans/vedtak.md#samlevedtak-brev-utenfor-2) med opplysningen om at det er samme korrespondanse. Navnet på opplysningen i journalen (spørsmål 6 A) er ført som arbeidsvalg i #2506, ikke som post. Bygges i #2506.
 
 **Regelrader:** —
 
