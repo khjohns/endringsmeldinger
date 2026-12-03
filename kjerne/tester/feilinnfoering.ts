@@ -1870,7 +1870,7 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F255',
-    feilklasse: 'byggherren kan opprette en KOE-sak (OV-U1, #664)',
+    feilklasse: 'byggherren kan opprette en KOE-sak (KT-U12 punkt 2, #664)',
     fil: `${K}/kommandoer/opprettelse.ts`,
     endringer: [["  if (part !== 'TE')", '  if (false)']],
     mal: ['byggherren kan ikke opprette en KOE-sak'],
@@ -9359,6 +9359,31 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/utled.ts`,
     endringer: [['(d.sammeKorrespondanse === null ? [] : [d.lagtTilAv])', '[d.lagtTilAv]']],
     mal: ['byggherren, som ikke er avsenderen, oppgir at brevet er samme korrespondanse'],
+  },
+  {
+    id: 'F2588a',
+    feilklasse:
+      'brevet sier ikke at regningsarbeidet justeres etter regningene for arbeidet (#2588)',
+    fil: `${K}/spor/vederlag/ordlyd.ts`,
+    endringer: [
+      [
+        "regningsarbeid: 'som regningsarbeid, etter regningene for arbeidet (NS 8407 punkt 34.4)',",
+        "regningsarbeid: 'som regningsarbeid (NS 8407 punkt 34.4)',",
+      ],
+    ],
+    mal: ['§ 34.2.2 «nei» sammen med preklusjon etter § 34.1.2'],
+  },
+  {
+    id: 'F2588b',
+    feilklasse: 'brevet sier ikke at enhetsprisene er kontraktens (#2588)',
+    fil: `${K}/spor/vederlag/ordlyd.ts`,
+    endringer: [
+      [
+        "enhetspriser: 'etter enhetsprisene i kontrakten (NS 8407 punkt 34.3)',",
+        "enhetspriser: 'etter enhetspriser (NS 8407 punkt 34.3)',",
+      ],
+    ],
+    mal: ['§ 34.2.2 «nei»: byggherren aksepterer ikke tilbudet og oppgir metoden'],
   },
   {
     id: 'F2609a',

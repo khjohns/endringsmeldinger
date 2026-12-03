@@ -99,6 +99,7 @@
     tilbakeTil,
     visTilbake = true,
     gjenopptar = false,
+    usikkert = USIKKERT_UTFALL,
     ontilbake,
     onsendt,
     onavvist,
@@ -124,6 +125,8 @@
     tilbakeTil: string;
     visTilbake?: boolean;
     gjenopptar?: boolean;
+    /** Meldingen etter et usikkert utfall. En ny sak sier at saken kan være opprettet (#1530). */
+    usikkert?: { tittel: string; forklaring: string };
     ontilbake: () => void;
     onsendt: () => void;
     /**
@@ -330,8 +333,8 @@
       </div>
       {#if proevIgjen && !kjernesak.sender}
         <Melding art="info" role="alert">
-          <strong>{USIKKERT_UTFALL.tittel}</strong>
-          <p>{USIKKERT_UTFALL.forklaring}</p>
+          <strong>{usikkert.tittel}</strong>
+          <p>{usikkert.forklaring}</p>
         </Melding>
       {:else if harSendt && kjernesak.feil && !kjernesak.sender}
         <Melding art="feil">

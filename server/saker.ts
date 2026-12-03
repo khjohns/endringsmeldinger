@@ -654,7 +654,7 @@ export const OPPRETTELSE: Opprettelsesrute = {
     prosjektrolle: 'member',
     kontraktsrolle: 'kreves',
     nySak:
-      'Opprettelsen: saken finnes ikke før kommandoen er lagret, så stien har ingen sak. Prosjektet er det i `X-Project-ID`, og bare TE oppretter (OV-U1, #696).',
+      'Opprettelsen: saken finnes ikke før kommandoen er lagret, så stien har ingen sak. Prosjektet er det i `X-Project-ID`, og bare TE oppretter (KT-U12 punkt 2, #696).',
   },
   behandle: opprettNySak,
 };
