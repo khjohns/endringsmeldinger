@@ -143,12 +143,12 @@ const MUTASJONER: Mutasjon[] = [
         'import { enighetsgrunnlag, sammenfallStemmer, virkninger as regn } from',
       ],
       [
-        '  const svar = svarberegninger(alleSvar, spor);',
+        '  const svar = svarberegninger(alleSvar);',
         '  const svar = svarberegninger(alleSvar, spor, regler);',
       ],
       [
-        '  spor: Record<Spor, Sporutledning>\n): Record<string, Svarberegning> {',
-        '  spor: Record<Spor, Sporutledning>,\n  regler: Regelsett\n): Record<string, Svarberegning> {',
+        'function svarberegninger(alleSvar: Map<string, Svar>): Record<string, Svarberegning> {',
+        'function svarberegninger(alleSvar: Map<string, Svar>, spor: Record<Spor, Sporutledning>, regler: Regelsett): Record<string, Svarberegning> {',
       ],
       [
         '      virkninger: s.beslutningsgrunnlag.virkninger,',
@@ -340,7 +340,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'visningen sier ikke at svaret gjaldt et annet varsel enn det som er registrert nå (OV-U5)',
     fil: `${K}/utledning/utled.ts`,
-    endringer: [['p.gjelder !== varsel.id;', 'p.gjelder === varsel.id;']],
+    endringer: [['p.gjelder !== varsel;', 'p.gjelder === varsel;']],
     mal: ['F-MM-D-itide', 'visningen sier at svaret gjaldt et annet varsel'],
   },
   {
@@ -9359,6 +9359,22 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/utled.ts`,
     endringer: [['(d.sammeKorrespondanse === null ? [] : [d.lagtTilAv])', '[d.lagtTilAv]']],
     mal: ['byggherren, som ikke er avsenderen, oppgir at brevet er samme korrespondanse'],
+  },
+  {
+    id: 'F2537a',
+    feilklasse:
+      'etiketten om et annet varsel leser varselet med hjemmelen, ikke det første varselet saken kjenner etter punkt 34.1.2 (OV-U5, VS-U98, #2537)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [
+      [
+        'foerst.set(p.hjemmel, varseletFoerBrevet(u, p.hjemmel));',
+        'foerst.set(p.hjemmel, u.spor[VARSELSPOR[p.hjemmel]].varsler[p.hjemmel]?.id);',
+      ],
+    ],
+    mal: [
+      'et uttrykkelig varsel sendt etter varselet etter punkt 34.4 gir ingen etikett når svaret gjaldt det første',
+      'lagt til etter svaret med eldre dato enn kravet gir etiketten',
+    ],
   },
 ];
 

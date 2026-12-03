@@ -1384,7 +1384,7 @@ function utledSporene(
 
   fyllSporene(spor, varsler, besvart, trekk, alleKrav);
   const datoopplysninger = opplysningerOmDatoen(journal, spor.forhold.krav, korrigeringer);
-  const svar = svarberegninger(alleSvar, spor);
+  const svar = svarberegninger(alleSvar);
   settDatoopplysningene(svar, datoopplysninger, (id) => plass.get(id)!.versjon);
   const kunnskapsopplysninger = opplysningerOmKunnskapsdatoen(
     journal,
@@ -1443,7 +1443,7 @@ function utledSporene(
       }
     }
   }
-  return {
+  const u: Utledning = {
     ...tom(journal, regler, begrensninger),
     forstaatt: true,
     svar,
@@ -1460,6 +1460,31 @@ function utledSporene(
       .filter((k) => !hjemmelenGjelder('34.1.2', k, regler))
       .map((k) => k.id),
   };
+  settAnnetVarsel(u, svar);
+  return u;
+}
+
+/**
+ * OV-U5, HF-U1, VS-U86 punkt 10: et svar står med virkningen det hadde, også når TE senere
+ * har registrert et annet varsel enn det påberopelsen etter § 32.2, § 33.4, § 34.1.2 eller
+ * § 34.1.3 gjaldt. Det andre er det første varselet saken kjenner nå, slik et nytt svar leser
+ * det (`varseletFoerBrevet`, VS-U98, VS-U99). Visningen sier det (#2537).
+ */
+function settAnnetVarsel(u: Utledning, svar: Record<string, Svarberegning>): void {
+  const foerst = new Map<Enkeltvarselhjemmel, string | undefined>();
+  const annet = (p: Standpunkt) => {
+    if (
+      p.art !== 'rettidighet' ||
+      !erVarselhjemmel(p.hjemmel) ||
+      erKravpostvarselhjemmel(p.hjemmel)
+    )
+      return false;
+    if (!foerst.has(p.hjemmel)) foerst.set(p.hjemmel, varseletFoerBrevet(u, p.hjemmel));
+    const varsel = foerst.get(p.hjemmel);
+    return varsel !== undefined && p.gjelder !== varsel;
+  };
+  for (const b of Object.values(svar))
+    b.gjaldtEtAnnetVarsel = b.svar.standpunkter.filter(annet).map((p) => p.id);
 }
 
 /**
@@ -1823,31 +1848,13 @@ function fyllSporene(
   for (const n of KRAVSPOR) spor[n].trukket ||= spor.forhold.trukket;
 }
 
-/**
- * OV-U5, HF-U1, VS-U86 punkt 10: et svar står med virkningen det hadde, også når TE senere
- * har registrert et annet varsel enn det påberopelsen etter § 32.2, § 33.4, § 34.1.2 eller
- * § 34.1.3 gjaldt. Visningen sier det.
- */
-function svarberegninger(
-  alleSvar: Map<string, Svar>,
-  spor: Record<Spor, Sporutledning>
-): Record<string, Svarberegning> {
-  const annetVarsel = (p: Standpunkt) => {
-    if (
-      p.art !== 'rettidighet' ||
-      !erVarselhjemmel(p.hjemmel) ||
-      erKravpostvarselhjemmel(p.hjemmel)
-    )
-      return false;
-    const varsel = spor[VARSELSPOR[p.hjemmel]].varsler[p.hjemmel];
-    return varsel !== undefined && p.gjelder !== varsel.id;
-  };
+function svarberegninger(alleSvar: Map<string, Svar>): Record<string, Svarberegning> {
   const svar: Record<string, Svarberegning> = {};
   for (const s of alleSvar.values()) {
     svar[s.id] = {
       svar: s,
       virkninger: s.beslutningsgrunnlag.virkninger,
-      gjaldtEtAnnetVarsel: s.standpunkter.filter(annetVarsel).map((p) => p.id),
+      gjaldtEtAnnetVarsel: [],
       datoopplysning: null,
       kunnskapsdato: null,
       forholdssvaret: null,
