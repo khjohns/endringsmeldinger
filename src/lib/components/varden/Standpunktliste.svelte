@@ -10,10 +10,13 @@
     lag,
     nivaa,
     poster = [],
+    leder = false,
   }: {
     lag: Svarlaget;
     nivaa: 'h3' | 'h4';
     poster?: readonly Posten[];
+    /** Det første laget står i fullt blekk, lagene under er dempet (skissen standpunktlisten.html). */
+    leder?: boolean;
   } = $props();
 
   const rader = $derived(standpunktlisten(lag, poster));
@@ -21,7 +24,7 @@
 
 <svelte:element this={nivaa} class="vilkaar">{lagoverskrift(lag)}</svelte:element>
 {#if rader.length}
-  <dl>
+  <dl class:leder>
     {#each rader as rad, i (i)}
       <div>
         <dt>{rad.tema}</dt>
@@ -40,6 +43,15 @@
     margin-bottom: var(--spacing-2);
     font-size: 14px;
     font-weight: 600;
+    color: var(--ink-3);
+  }
+  dt,
+  dd {
+    color: var(--ink-2);
+  }
+  .leder dt,
+  .leder dd:not(.merknad) {
+    color: var(--ink);
   }
   dl {
     margin-bottom: var(--spacing-2);

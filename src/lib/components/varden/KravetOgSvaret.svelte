@@ -111,7 +111,7 @@
         <ul class="lagene" aria-labelledby={`${uid}-lag`}>
           {#each k.lagene as l, i (l.lag)}
             <li>
-              <Standpunktliste lag={l} nivaa="h3" poster={k.poster} />
+              <Standpunktliste lag={l} nivaa="h3" poster={k.poster} leder={i === 0} />
               {#if k.krevd !== null}
                 <Maalrad
                   navn={l.beloep === null ? '' : VEDERLAGET.godkjenner}

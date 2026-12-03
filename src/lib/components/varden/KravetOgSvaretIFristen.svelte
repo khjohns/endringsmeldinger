@@ -51,7 +51,7 @@
       <h3 id={`${uid}-alle`}>{FRISTEN.forAlle}</h3>
       {#each k.felles as l, i (l.lag)}
         <div class="lag">
-          <Standpunktliste lag={l} nivaa="h4" />
+          <Standpunktliste lag={l} nivaa="h4" leder={i === 0} />
           {#if l.dager !== null}<Maalrad
               navn={FRISTEN.godkjent}
               verdi={dager(l.dager)}
