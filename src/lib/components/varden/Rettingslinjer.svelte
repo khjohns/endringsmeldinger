@@ -20,8 +20,6 @@
     rettbare: readonly string[];
     onrett?: (gjelder: string) => void;
   } = $props();
-
-  const flereRettede = $derived(linjene.lagtTil.filter((r) => r.datoene.length > 1).length > 1);
 </script>
 
 {#each linjene.lagtTil as r (r.gjelder)}
@@ -32,9 +30,8 @@
     <div class="datolinje">
       {#if rettet}
         <p>
-          {RETTING.gjelder(r.det, flereRettede)} <b>{dato(gjelder.dato)}</b>{RETTING.kilde(
-            gjelder.brev
-          )}{RETTING.historikken(r.datoene)}
+          {RETTING.gjelder(r.det, linjene.flereVarslerEllerKrav)}
+          <b>{dato(gjelder.dato)}</b>{RETTING.kilde(gjelder.brev)}{RETTING.historikken(r.datoene)}
         </p>
       {/if}
       {#if kanRette}

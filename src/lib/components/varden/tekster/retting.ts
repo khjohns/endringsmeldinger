@@ -1,6 +1,6 @@
 import { liste, stor } from '#kjerne/frosset/brevdeler.ts';
 import type { Brevref, Datorettingene, Rettetdato } from '../lesing';
-import { brevref, KRAVET } from './felles';
+import { brevref, KRAVET, VARSELNAVN } from './felles';
 import { dato, haerdet } from './format';
 
 /**
@@ -8,7 +8,12 @@ import { dato, haerdet } from './format';
  * skjemaet og i svarskjemaet (BF-50). Ordlyden avgjøres i byggingen (U-1–U-6, U-10).
  */
 type Det = Datorettingene['det'];
-const hva = (d: Det) => (d.art === 'varsel' ? `varselet etter punkt ${d.hjemmel}` : 'kravet');
+const hva = (d: Det) =>
+  d.art === 'varsel'
+    ? `varselet etter punkt ${d.hjemmel}`
+    : d.spor === 'forhold'
+      ? 'påberopelsen'
+      : 'kravet';
 const rettetI = (b: Brevref) => `, rettet i ${brevref(b)}`;
 const datoFor = (hva: string) => `Datoen for ${hva} er`;
 const iSvaret = (
@@ -23,8 +28,10 @@ export const RETTING = haerdet({
   /** Foran datoen, som står uthevet etter teksten. */
   gjelder: (d: Det, flere: boolean) => {
     if (d.art === 'krav')
-      return datoFor(flere && d.spor !== 'forhold' ? `kravet om ${KRAVET[d.spor]}` : 'kravet');
-    return datoFor(flere ? `${hva(d)}${d.arbeid ? ` for ${d.arbeid}` : ''}` : 'varselet');
+      return datoFor(flere && d.spor !== 'forhold' ? `kravet om ${KRAVET[d.spor]}` : hva(d));
+    if (!flere) return datoFor('varselet');
+    const navn = VARSELNAVN[d.hjemmel].replace(/^Varsel/, 'varselet');
+    return datoFor(d.arbeid ? `${navn} for arbeidet «${d.arbeid}»` : navn);
   },
   /** Etter datoen: brevet med rettingen datoen kommer fra. */
   kilde: (b: Brevref) => `${rettetI(b)}.`,

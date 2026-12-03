@@ -662,6 +662,52 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     expect(screen.getByText(/^Viser til brev 2/)).toBeTruthy();
   });
 
+  it('et tidspunkt og en dato på samme kalenderdag vises samlet uten «ifølge» (U-10 i BF-49, #2624)', () => {
+    const r: Brevet = {
+      ...brev('r1', 1, 'registrert', ['forhold']),
+      korrespondansetype: 'e_post',
+      sendt: '2026-09-29T22:30:00Z',
+      ogsaaLagtTil: [
+        { id: 'r2', lagtTilAv: 'BH', registrert: '2026-10-01T10:00:00Z', sendt: '2026-09-30' },
+      ],
+    };
+    render(Brevtraad, {
+      brev: [r],
+      spor: 'forhold',
+      dokumentasjon: [],
+      venterPaaSvar: false,
+      onles: () => {},
+    });
+    expect(
+      screen.getByText(
+        'E-post fra totalentreprenøren, sendt 30. september 2026. Lagt til av totalentreprenøren 1. oktober 2026.'
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByText('Også lagt til av byggherren 1. oktober 2026.')).toBeInTheDocument();
+  });
+
+  it('ulike sendedatoer får avsender av opplysningen også når hovedregistreringen mangler sendedato (U-10 i BF-49, #2624)', () => {
+    const r: Brevet = {
+      ...brev('r1', 1, 'registrert', ['forhold']),
+      korrespondansetype: 'e_post',
+      ogsaaLagtTil: [
+        { id: 'r2', lagtTilAv: 'BH', registrert: '2026-10-01T10:00:00Z', sendt: '2026-09-29' },
+        { id: 'r3', lagtTilAv: 'TE', registrert: '2026-10-01T10:00:00Z', sendt: '2026-09-30' },
+      ],
+    };
+    render(Brevtraad, {
+      brev: [r],
+      spor: 'forhold',
+      dokumentasjon: [],
+      venterPaaSvar: false,
+      onles: () => {},
+    });
+    expect(screen.getByText(/^Sendt 29\. september 2026 ifølge byggherren\./)).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Sendt 30\. september 2026 ifølge totalentreprenøren\./)
+    ).toBeInTheDocument();
+  });
+
   it('linja viser til registreringen tråden viser, ikke motpartens som står i den (OV-U132)', () => {
     const vist = brev('r2', 2, 'registrert', ['vederlag']);
     const iDen: Brevet = { ...brev('r3', 3, 'registrert', ['vederlag']), vistI: 'r2' };

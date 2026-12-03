@@ -153,10 +153,14 @@ function standpunkttekstMedVanligeMellomrom(
     case 'oppgjoersform': {
       const f = oppgjoersformEtter(s.hjemmel);
       const verb = f === 'enhetspriser' || f === 'regningsarbeid' ? 'godtar' : 'godkjenner';
+      const formen =
+        f === 'tilbud'
+          ? 'fast sum totalentreprenøren tilbyr'
+          : 'oppgjørsformen totalentreprenøren krever';
       return (
         (s.aksepterer
-          ? sier(verb, `oppgjørsformen totalentreprenøren krever${forPosten}`)
-          : sier(verb, `ikke oppgjørsformen totalentreprenøren krever${forPosten}`) +
+          ? sier(verb, `${formen}${forPosten}`)
+          : sier(verb, `ikke ${formen}${forPosten}`) +
             (s.oensket
               ? `, og mener vederlaget skal justeres etter ${metodenavn(s.oensket)}`
               : '')) + (s.kreverTilbud ? `, og krever et spesifisert tilbud (punkt 34.2.1)` : '')

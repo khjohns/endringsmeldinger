@@ -2,10 +2,10 @@ import { liste, PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
 import { KORRESPONDANSETYPEN } from '#kjerne/frosset/tekst.ts';
 import type { Korrespondansetype, Part, Sendemaate, Spor, Varselhjemmel } from '#kjerne/typer.ts';
 import type { Brevet, Brevref, Rettingen } from '../lesing';
-import { GRENSEN_FOR_VEDLEGG, SPORNAVN, brevref, brevrefStor } from './felles';
+import { GRENSEN_FOR_VEDLEGG, SPORNAVN, VARSELNAVN, brevref, brevrefStor } from './felles';
 import type { Korrespondansehva, Korrespondansekategori } from './typer';
 import { dato, haerdet } from './format';
-import { KRAVSKJEMA } from './kravskjema';
+import { RETTING } from './retting';
 
 const KORRESPONDANSEORD: Record<
   Korrespondansehva,
@@ -142,11 +142,7 @@ export const LEGG_TIL = haerdet({
   varslene: 'Hvilke varsler?',
   varsleneHjelp: 'Velg ett eller flere. Varslene er gitt den dagen dokumentet ble sendt.',
   varsleneMangler: 'Velg minst ett varsel.',
-  varselnavn: {
-    '32.2': 'Varsel om irregulær endring',
-    '33.4': 'Varsel om fristforlengelse',
-    ...KRAVSKJEMA.varselnavn,
-  } as Record<Varselhjemmel, string>,
+  varselnavn: VARSELNAVN,
   varselvalg: (navn: string, h: Varselhjemmel) => `${navn} (punkt ${h})`,
   klarOverHjelp: 'Datoen dokumentet oppgir, hvis det oppgir en.',
   neste: {
@@ -229,7 +225,7 @@ export const LEGG_TIL = haerdet({
   ) => {
     const datoITeksten = sendt && b.nummer !== null && !retting ? `, sendt ${dato(sendt)}` : '';
     const rettet =
-      sendt && retting ? ` Kravet ble sendt ${dato(sendt)} ifølge ${brevref(retting)}.` : '';
+      sendt && retting ? ` ${RETTING.iSvaret({ dato: sendt, brev: retting }, 'kravet')}` : '';
     return `Varselet${post ? ` for ${post}` : ''} ble gitt med kravet i ${brevref(b)}${datoITeksten}.${rettet}`;
   },
   /** U-15 i BF-49: ved det eldre kravet i tråden, i formen fra «Varselet i kravet» i språkfila. */

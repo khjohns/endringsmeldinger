@@ -214,7 +214,7 @@ describe('vilkåret i punktene ved skjemaet (#2182, svar B 19.11)', () => {
       'Hvis innsigelsen om at varselet etter punkt 34.1.2 kom for sent ikke fører frem';
     expect(linjer.slice(0, 3)).toEqual([
       ['Du gjør gjeldende at varselet etter punkt 34.1.2 kom for sent'],
-      [vilkaaret, 'Du godkjenner oppgjørsformen totalentreprenøren krever'],
+      [vilkaaret, 'Du godkjenner fast sum totalentreprenøren tilbyr'],
       // LV-U78: oppgjørsformen og beløpet står i samme punkt og lag, under ett vilkår.
       ['Vederlagsjustering: du godkjenner 250 000 kr av 250 000 kr'],
     ]);

@@ -450,7 +450,7 @@
             <p class="datolinje">{TRAADEN.registrert(b)}</p>
             <!-- OV-U132, OV-U134, U-10 i BF-49: motpartens registrering av samme korrespondanse. -->
             {#each b.ogsaaLagtTil as o (o.id)}
-              <p class="datolinje">{TRAADEN.ogsaaLagtTil(o, b.sendt)}</p>
+              <p class="datolinje">{TRAADEN.ogsaaLagtTil(o, b)}</p>
             {/each}
             {#each b.sammeOppgittAv as p (p)}
               <p class="datolinje">{TRAADEN.sammeOppgittAv(p)}</p>
