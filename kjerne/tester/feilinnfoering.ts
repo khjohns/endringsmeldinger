@@ -9251,7 +9251,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2599c',
     feilklasse:
       'kravet står som varselet for en kravpost også når posten viser til et varsel eller sto i en tidligere versjon (G-1 i BF-52)',
-    fil: `${K}/spor/vederlag/visning.ts`,
+    fil: `${K}/utledning/visning.ts`,
     endringer: [['varseletForKravposten(u, k, p.id) === k.id', 'true']],
     mal: [
       'et varsel sendt herfra og et lagt til står med brevet',
@@ -9261,8 +9261,8 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2599d',
     feilklasse: 'et varsel lagt til som korrespondanse står som sendt herfra (G-1 i BF-52, OV-U80)',
-    fil: `${K}/spor/vederlag/visning.ts`,
-    endringer: [["? 'lagt_til'", "? 'sendt'"]],
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [["v.oppgitt ? 'lagt_til'", "v.oppgitt ? 'sendt'"]],
     mal: ['et varsel sendt herfra og et lagt til står med brevet'],
   },
 ];

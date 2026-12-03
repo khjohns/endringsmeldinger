@@ -4,7 +4,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { varsleneIVederlaget } from '../spor/vederlag/visning.ts';
+import { varsleneIVederlaget } from '../utledning/visning.ts';
 import { KLAR_OVER, PAABEROPELSE, sak, tilbud, type Data } from './brevsak.ts';
 import { SOM_BREV } from './brevet.ts';
 

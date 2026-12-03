@@ -21,7 +21,9 @@ import {
   sakstittelen,
 } from '../format/leser.ts';
 import { innsigelserSvaretLesesMed, ulikeVirkninger, virkninger } from '../frosset/standpunkt.ts';
-import { standpunkteneTilVarslene } from '../spor/vederlag/utledning.ts';
+import { standpunkteneTilVarslene, varseletForKravposten } from '../spor/vederlag/utledning.ts';
+import { kravposterI, varselhjemmel } from '../spor/vederlag/format.ts';
+import { datoEtterRettingene } from './rettingen.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import { innholdIForholdet } from '../spor/forhold/format.ts';
 import {
@@ -44,6 +46,7 @@ import { prinsipaltAvslaatteDager } from '../spor/frist/utledning.ts';
 import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
 import {
   datoenDetBleSendt,
+  datoenSomGjelder,
   enighetensVirkning,
   paaberopelseFor,
   kilden,
@@ -52,6 +55,7 @@ import {
   sporetErLukket,
   svarIkkeGodtatt,
   utled,
+  varseletFoerBrevet,
   venterPaaSvar,
   vurdertVedRegistreringen,
   type Enighet,
@@ -61,8 +65,10 @@ import {
 } from './utled.ts';
 import {
   SPOR,
+  VARSELSPOR,
   type Dokument,
   type Krav,
+  type Kravpostvarselhjemmel,
   type Kravspor,
   type Part,
   type Sakskode,
@@ -294,6 +300,79 @@ export function varsleneISporet(u: Utledning, spor: Kravspor): VarselISporet[] {
       }))
   );
 }
+
+/**
+ * Hvordan varselet er gitt: sendt fra løsningen, lagt til som korrespondanse sendt utenfor
+ * (OV-U80), eller gitt med kravet (OV-U5, VS-U48).
+ */
+export type VarseletErGitt = 'sendt' | 'lagt_til' | 'kravet';
+
+/** Et varsel om vederlagsjustering i saken, med brevet og datoen (G-1 i BF-52, G-10 i BF-51). */
+export interface VarseletIVederlaget {
+  /** Varselet, eller kravversjonen som er varselet. */
+  id: string;
+  hjemmel: '34.1.2' | '34.1.3' | Kravpostvarselhjemmel;
+  /** Brevet varselet står i. */
+  dokument: string;
+  gitt: VarseletErGitt;
+  /** Dagen som gjelder etter TEs rettinger (MM-U59 punkt 19). */
+  sendt: string | null;
+  /** VS-U87 punkt 27: arbeidet, slik TE skrev det i varselet eller i kravposten. */
+  arbeid?: string;
+  /** Kravposten kravet er varselet for (VS-U87 punkt 22). */
+  kravpost?: string;
+}
+
+/**
+ * Varslene om vederlagsjustering i saken, i rekkefølgen de ble sendt: varslene i sporet
+ * (`varsleneISporet`), kravet som er varselet etter § 34.1.2 og § 34.1.3 (`varseletFoerBrevet`,
+ * OV-U5, OV-U24), og kravet som er varselet for en kravpost etter § 34.3.3 eller § 34.4
+ * (`varseletForKravposten`, VS-U48, VS-U87 punkt 22, OV-U120).
+ */
+export function varsleneIVederlaget(u: Utledning): VarseletIVederlaget[] {
+  const s = u.spor.vederlag;
+  const krav = new Map([...s.krav, ...s.kravUtenforRekken].map((k) => [k.id, k]));
+  const iKravet = (k: Krav) => ({
+    id: k.id,
+    dokument: k.dokument,
+    gitt: 'kravet' as const,
+    sendt: datoenSomGjelder(u, k),
+  });
+  const egne = varsleneISporet(u, 'vederlag').flatMap((v): VarseletIVederlaget[] => {
+    if (!iVederlaget(v.hjemmel)) return [];
+    const arbeid = s.kravpostvarsler.find((x) => x.id === v.id)?.arbeid;
+    return [
+      {
+        id: v.id,
+        hjemmel: v.hjemmel,
+        dokument: v.dokument,
+        gitt: v.oppgitt ? 'lagt_til' : 'sendt',
+        sendt: datoEtterRettingene(u.rettinger, v.id, v.sendt),
+        ...(arbeid ? { arbeid } : {}),
+      },
+    ];
+  });
+  const sporetsVarsler = (['34.1.2', '34.1.3'] as const).flatMap((hjemmel) => {
+    const k = krav.get(varseletFoerBrevet(u, hjemmel) ?? '');
+    return k ? [{ ...iKravet(k), hjemmel }] : [];
+  });
+  const forKravpostene = [...krav.values()].flatMap((k) =>
+    kravposterI(k).flatMap((p): VarseletIVederlaget[] => {
+      const hjemmel = varselhjemmel(p);
+      return hjemmel && varseletForKravposten(u, k, p.id) === k.id
+        ? [{ ...iKravet(k), hjemmel, arbeid: p.beskrivelse, kravpost: p.id }]
+        : [];
+    })
+  );
+  const plass = new Map([...dokumenterI(u.journal)].map((d, i) => [d.id, i]));
+  const iJournalen = (v: VarseletIVederlaget) => plass.get(v.dokument)!;
+  return [...egne, ...sporetsVarsler, ...forKravpostene].sort(
+    (a, b) => (a.sendt ?? '').localeCompare(b.sendt ?? '') || iJournalen(a) - iJournalen(b)
+  );
+}
+
+const iVederlaget = (h: Varselhjemmel): h is VarseletIVederlaget['hjemmel'] =>
+  VARSELSPOR[h] === 'vederlag';
 
 /**
  * Akseptfristen i byggherrens gjeldende svar i sporet, med brevet, så lenge TE kan godta svaret
