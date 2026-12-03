@@ -255,6 +255,8 @@
     linje?: () => string | null;
     /** Brevet handlingen står ved når den er primærhandlingen. */
     ved?: () => string | null;
+    /** Handlingen står nederst, alene, og ikke ved et brev (oppdragsgiver 27.11 i #2477). */
+    nederst?: true;
   }
   const kravbrevet = () => u.spor[spor].gjeldendeKrav?.dokument ?? null;
   const vedSvaret = () => svarbrevet?.id ?? null;
@@ -293,6 +295,7 @@
       ved: vedSvaret,
     },
     trekke: {
+      nederst: true,
       tekst: () => (spor === 'forhold' ? FORHOLDET.trekk : null),
       linje: () =>
         spor === 'forhold'
@@ -390,7 +393,7 @@
   }
   // Handlingen står ved brevet den gjelder, og bare trekket står nederst. En handling uten brev i
   // tråden står i kortet over (oppdragsgiver 27.11 i #2477).
-  const trekket = $derived(resten.filter((n) => handlingen(n)?.type === 'trekke'));
+  const trekket = $derived(resten.filter((n) => omtalen(n)?.nederst));
   // Et varsel sendt på annen måte legges til med «Legg til korrespondanse» øverst i tråden, så det
   // ikke står to ganger (oppdragsgiver 03.12 i #2591).
   const kanLeggeTil = $derived(
