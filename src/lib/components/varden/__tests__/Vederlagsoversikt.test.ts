@@ -434,6 +434,97 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     );
   });
 
+  it('«Delvis godkjent» står ved posten byggherren godkjenner delvis, ikke ved posten som er godkjent fullt (MM-U50)', async () => {
+    await vis([
+      PAABEROPELSE,
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        kravposter: [{ belop: 150_000 }],
+        produktivitet: 40_000,
+      },
+      {
+        handling: 'brev',
+        svar: [
+          {
+            spor: 'vederlag',
+            varslet_i_tide: true,
+            kravposter: [{ post: 'P1', vurdering: 'godkjent', godkjent_belop: 150_000 }],
+            produktivitet: { vurdering: 'delvis', godkjent_belop: 30_000, varslet_i_tide: true },
+          },
+        ],
+      } as Handling,
+    ]);
+    const kort = within(screen.getByRole('region', { name: 'Kravet og svaret' }));
+    const rad = (navn: string) =>
+      kort
+        .getByText(navn, { selector: 'dt' })
+        .closest('div')!
+        .textContent!.replaceAll('\u00a0', ' ');
+    expect(rad('Vederlagsjustering')).not.toContain('Delvis godkjent');
+    expect(rad('Særskilt vederlagsjustering')).toContain('Delvis godkjent av 40 000 kr');
+  });
+
+  it('postene under kravet er postene i kravet, også når svaret ikke har beløp for en post (BF-44 U-2, MM-U50)', async () => {
+    await vis([
+      PAABEROPELSE,
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        kravposter: [{ belop: 150_000 }, { belop: 50_000 }],
+        produktivitet: 40_000,
+      },
+      {
+        handling: 'brev',
+        svar: [
+          {
+            spor: 'vederlag',
+            varslet_i_tide: false,
+            kravposter: [
+              { post: 'P1', metode_akseptert: false, oensket_metode: 'enhetspriser' },
+              { post: 'P2', vurdering: 'godkjent', godkjent_belop: 50_000 },
+            ],
+            produktivitet: { vurdering: 'delvis', godkjent_belop: 30_000, varslet_i_tide: true },
+          },
+        ],
+      } as Handling,
+    ]);
+    const region = screen.getByRole('region', { name: 'Kravet og svaret' });
+    const kravet = region.querySelector('.poster')!.textContent!.replaceAll('\u00a0', ' ');
+    expect(kravet).toContain('150 000 kr');
+    expect(kravet).toContain('50 000 kr');
+    expect(kravet).toContain('særskilt 40 000 kr');
+  });
+
+  it('en post etter enhetspriser har ikke beløp under laget, heller ikke 0 kr (KA-U72, OV-U115 punkt 5)', async () => {
+    await vis([
+      PAABEROPELSE,
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        kravposter: [{ oppgjoersform: 'enhetspriser' }],
+        produktivitet: 40_000,
+      },
+      {
+        handling: 'brev',
+        svar: [
+          {
+            spor: 'vederlag',
+            varslet_i_tide: false,
+            kravposter: [{ post: 'P1', metode_akseptert: true }],
+            produktivitet: { vurdering: 'delvis', godkjent_belop: 30_000, varslet_i_tide: true },
+          },
+        ],
+      } as Handling,
+    ]);
+    const region = screen.getByRole('region', { name: 'Kravet og svaret' });
+    const postene = [...region.querySelectorAll('.poster')].map((e) =>
+      e.textContent!.replaceAll('\u00a0', ' ')
+    );
+    expect(postene.length).toBeGreaterThan(0);
+    for (const linje of postene) expect(linje).not.toMatch(/^Vederlagsjustering/);
+  });
+
   it('et tilbud byggherren ikke godkjenner, står med oppgjørsformen byggherren mener, uten eget lag (#2584, oppdragsgiver 03.12)', async () => {
     await vis([
       PAABEROPELSE,

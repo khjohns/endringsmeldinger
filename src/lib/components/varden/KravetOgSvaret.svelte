@@ -57,10 +57,11 @@
   });
   const stoerst = $derived(Math.max(k.krevd ?? 0, ...k.lagene.map((l) => l.beloep ?? 0)));
   const { trinn, andel, steg, ende } = $derived(maalestokken(stoerst, true));
-  // BF-44 U-2: bruk de samme cellene som «Per post» når brevet har tabellen.
+  // BF-44 U-2: et lag bruker de samme cellene som «Per post» når brevet har tabellen. Kravet
+  // leses av postene i kravet, fordi tabellen i svaret utelater en post uten beløp (MM-U50).
   const postfordeling = (lag?: KravetOgSvaret['lagene'][number]) => {
-    if (k.tabell && tabellen) {
-      const kolonne = lag ? lag.iSporet + 1 : 1;
+    if (lag && k.tabell && tabellen) {
+      const kolonne = lag.iSporet + 1;
       return tabellen.rader
         .flatMap(({ celler, post, sum }) => {
           const [navn] = celler;
@@ -71,6 +72,7 @@
     }
     return fast
       .flatMap((p) => {
+        if (p.krevd === null) return [];
         const verdi = lag ? lag.postbeloep.get(p.kravpost?.id ?? p.post) : p.krevd;
         return verdi == null ? [] : [VEDERLAGET.postbeloep(p.navn, kroner(verdi), p.post)];
       })

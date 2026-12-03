@@ -1,4 +1,6 @@
 import { kroner } from '#kjerne/frosset/tekst.ts';
+import { beloep } from '#kjerne/regler/beloep.ts';
+import { erBeloepetGodkjentFullt } from '#kjerne/regler/vederlag.ts';
 import type { Svarlaget } from '../svarlagene';
 import type { Posten } from '../vederlagsoversikt';
 import { FRISTEN } from './fristen';
@@ -23,6 +25,13 @@ export function lagoverskrift({ vilkaar, heller }: Svarlaget): string {
 }
 
 const saerskilt = 'Særskilt vederlagsjustering';
+
+/** Resultatet for posten, ikke for svaret samlet, som i brevet (kjerne/spor/vederlag/tekst.ts). */
+function delvisGodkjent(krevd: number | null, godkjent: Parameters<typeof beloep>[0]): boolean {
+  const k = krevd === null ? null : beloep(krevd);
+  const g = beloep(godkjent);
+  return k !== null && g !== null && g > 0n && !erBeloepetGodkjentFullt(k, g);
+}
 
 /** Oppgjørsformen byggherren mener, når TEs oppgjørsform ikke godtas (oppdragsgiver 03.12, #2584). */
 const OENSKET = { enhetspriser: 'Enhetspriser', regningsarbeid: 'Regningsarbeid' } as const;
@@ -85,10 +94,9 @@ const standpunktrad = haerdet(
         return {
           tema: belopsposten.navn,
           standpunkt: kroner(s.godkjent),
-          merknad:
-            s.resultat === 'delvis_godkjent' && belopsposten.krevd != null
-              ? `Delvis godkjent av ${kroner(belopsposten.krevd)}`
-              : undefined,
+          merknad: delvisGodkjent(belopsposten.krevd, s.godkjent)
+            ? `Delvis godkjent av ${kroner(belopsposten.krevd!)}`
+            : undefined,
         };
       }
       case 'hindring':
