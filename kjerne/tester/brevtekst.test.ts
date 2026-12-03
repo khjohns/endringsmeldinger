@@ -913,7 +913,10 @@ describe('leseren kontrollerer brevteksten (HF-U1, MM-U17 (opphevet av MM-U50))'
         if (!medBrevtekst) delete d.brevtekst;
       });
     expect(registrert(false).art, 'kontrollsak uten brevtekst').toBe('dokument');
-    expect(registrert(true).art).toBe('ukjent');
+    expect(registrert(true)).toMatchObject({
+      art: 'ukjent',
+      grunn: 'et registrert brev har brevtekst fra appen',
+    });
   });
 });
 

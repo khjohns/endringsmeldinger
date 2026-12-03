@@ -6,6 +6,7 @@ import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { ApiError } from '#lib/api/client.ts';
 import type { Journallinje } from '#lib/api/kjerne.ts';
+import { SAKEN } from '#lib/components/varden/tekster/saken.ts';
 import {
   registrerOppsett,
   START,
@@ -32,7 +33,7 @@ const frossetHode: Brevhode = {
 };
 
 describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
-  async function visSendtBrev(endre: (rad: Journallinje) => void) {
+  async function visSaken(endre: (rad: Journallinje) => void) {
     const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
     const hent: typeof demosak.hent = async (...a) => {
       const sak = await demosak.hent(...a);
@@ -54,6 +55,10 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
     });
     await kjernesak.last();
     render(Vardensak, { kjernesak, kontrakt, spor: 'vederlag' });
+  }
+
+  async function visSendtBrev(endre: (rad: Journallinje) => void) {
+    await visSaken(endre);
     return within(await screen.findByRole('region', { name: 'Brevet' }));
   }
 
@@ -86,13 +91,13 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
     );
   });
 
-  it('viser en beskjed når et format 2-brev mangler brevhodet (MM-U2)', async () => {
-    const panel = await visSendtBrev((rad) => {
+  it('et format 2-brev uten brevhodet gjør saken ikke forstått, og brevet vises ikke (LV-U88, MM-U2, #2558)', async () => {
+    await visSaken((rad) => {
       rad.data = { ...rad.data };
       delete rad.data.brevhode;
     });
-    expect(panel.getByText('Brevet kan ikke vises fordi brevhodet mangler.')).toBeVisible();
-    expect(panel.queryByRole('article')).toBeNull();
+    expect(await screen.findByText(SAKEN.ikkeForstaatt)).toBeVisible();
+    expect(screen.queryByRole('article')).toBeNull();
   });
 
   it('viser et eldre brev med referansene det hadde (MM-U50)', async () => {
