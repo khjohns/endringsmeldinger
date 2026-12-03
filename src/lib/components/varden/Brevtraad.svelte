@@ -45,6 +45,7 @@
     dokumentasjon,
     sammeDag = new Map(),
     venterPaaSvar,
+    forslag,
     korrigerbare = [],
     datoene = new Map(),
     rettbare = [],
@@ -88,6 +89,8 @@
     sammeDag?: ReadonlyMap<string, readonly Brevref[]>;
     /** Sporets betegnelse er «Svar ikke registrert» (MM-U30). */
     venterPaaSvar: boolean;
+    /** Totalentreprenørens neste brev som forslag, stiplet øverst i tråden (#2610). */
+    forslag?: Snippet;
     /** Opplysningene om datoen kjernen tilbyr å korrigere (`korrigere:<id>`, MM-U59 punkt 10). */
     korrigerbare?: string[];
     /** Datoene for varslene og kravene lagt til, og rettingene av dem, per brev (`datolinjene`). */
@@ -319,6 +322,12 @@
   </div>
 {/if}
 <ol class="traad" aria-labelledby={`${uid}-tittel`}>
+  {#if forslag}
+    <li class="brevrad tom">
+      <span class="part" aria-hidden="true">TE</span>
+      <div class="handling">{@render forslag()}</div>
+    </li>
+  {/if}
   {#if venterPaaSvar}
     <li class="brevrad tom">
       <span class="part" aria-hidden="true">BH</span>
