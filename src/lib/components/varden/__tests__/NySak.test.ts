@@ -510,6 +510,24 @@ describe('skjemaet for ny sak (BF-05)', () => {
     expect(screen.queryByText(SENDEFEIL.tittel)).toBeNull();
   });
 
+  it.each([
+    ['brudd i forbindelsen', new ApiError(0, 'Fikk ikke svar fra serveren.')],
+    ['UTFALL_USIKKERT', new ApiError(503, 'Usikkert.', { error: 'UTFALL_USIKKERT' })],
+  ])(
+    '#1530: etter %s sier meldingen at saken kan være opprettet, og at et nytt forsøk gir én sak',
+    async (_tilfelle, feil) => {
+      aapne(vi.fn<SendNySak>().mockRejectedValue(feil));
+      await fyllIrregulaerEndring();
+      await sendBrevet();
+      const melding = (await screen.findByText(NYSAK.usikkert.tittel)).closest('[role="alert"]');
+      expect(melding).toHaveTextContent('Saken kan være opprettet og brevet sendt.');
+      expect(melding).toHaveTextContent('Det blir bare én sak og ett brev hvis du sender igjen.');
+      expect(melding).not.toHaveTextContent(feil.message);
+      expect(screen.queryByText('Vi vet ikke om brevet ble sendt')).toBeNull();
+      expect(screen.getByRole('button', { name: 'Prøv å sende igjen' })).toBeEnabled();
+    }
+  );
+
   it('prøver samme opprettelse igjen etter usikkert utfall (#2188 punkt 3)', async () => {
     const send = vi
       .fn<SendNySak>()
@@ -518,7 +536,7 @@ describe('skjemaet for ny sak (BF-05)', () => {
     const { onsendt } = aapne(send);
     await fyllIrregulaerEndring();
     await sendBrevet();
-    await screen.findByText('Vi vet ikke om brevet ble sendt');
+    await screen.findByText(NYSAK.usikkert.tittel);
     await fireEvent.click(screen.getByRole('button', { name: 'Prøv å sende igjen' }));
     await vi.waitFor(() => expect(onsendt).toHaveBeenCalledWith('ny-sak'));
     expect(send).toHaveBeenCalledTimes(2);
@@ -529,7 +547,7 @@ describe('skjemaet for ny sak (BF-05)', () => {
     const foerste = aapne(vi.fn<SendNySak>().mockRejectedValue(new ApiError(0, 'Nettbrudd.')));
     await fyllIrregulaerEndring();
     await sendBrevet();
-    await screen.findByText('Vi vet ikke om brevet ble sendt');
+    await screen.findByText(NYSAK.usikkert.tittel);
     const forsok = foerste.send.mock.calls[0][0];
     cleanup();
     const hentMerking = vi.fn(async () => ({
@@ -539,6 +557,9 @@ describe('skjemaet for ny sak (BF-05)', () => {
     const andre = aapne(undefined, { gjenoppta: forsok, hentMerking });
 
     expect(screen.getByTestId('vaar-ref')).toHaveTextContent('K201-KOE-017-01');
+    // Skjemaet er låst, så et nytt forsøk sender samme kropp og ikke gir KOMMANDO_ID_BRUKT (#1530).
+    expect(screen.queryByRole('button', { name: 'Tilbake til skjemaet' })).toBeNull();
+    expect(screen.getByText(NYSAK.usikkert.tittel)).toBeVisible();
     await fireEvent.click(screen.getByRole('button', { name: 'Prøv å sende igjen' }));
     await vi.waitFor(() => expect(andre.onsendt).toHaveBeenCalledWith('ny-sak'));
     expect(andre.send.mock.calls[0][0]).toEqual(forsok);
