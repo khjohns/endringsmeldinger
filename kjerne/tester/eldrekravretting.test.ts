@@ -191,6 +191,14 @@ describe('vilkår 4 i OV-U120 leser datoen som gjelder for kravversjonene i rekk
     expect(varseleneIEldreKrav(s.u()).map((v) => v.dokument)).toEqual([k3(s)]);
   });
 
+  it('rettes K3 til en dag før K1, er K3 varselet for P1, og K1 står ikke også som varselet (G-1 i BF-52)', () => {
+    const { s } = medRekken();
+    const k3krav = s.u().spor.vederlag.kravUtenforRekken[0]!.id;
+    rett(s, k3krav, '2026-09-25');
+    const varslene = varsleneIVederlaget(s.u()).filter((v) => v.kravpost !== undefined);
+    expect(varslene.map((v) => [v.id, v.sendt])).toEqual([[k3krav, '2026-09-25']]);
+  });
+
   it('kontrollsak: uten rettingen er K3 heller ikke varselet', () => {
     const { s } = medRekken();
     expect(varseleneIEldreKrav(s.u())).toEqual([]);

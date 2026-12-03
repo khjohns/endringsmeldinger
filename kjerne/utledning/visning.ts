@@ -382,9 +382,6 @@ export function varsleneIVederlaget(u: Utledning): VarseletIVederlaget[] {
           : [];
       }
     );
-  const iRekken = s.krav.flatMap((k, i) =>
-    kravetForPosten(k, s.krav.slice(0, i), eldreKravFoer(u, datoenDetBleSendt(u, k)))
-  );
   const eldre = varseleneIEldreKrav(u).flatMap((v): VarseletIVederlaget[] => {
     const k = s.kravUtenforRekken.find((x) => x.dokument === v.dokument);
     const p = k && posten(k, v.gjelder);
@@ -392,6 +389,14 @@ export function varsleneIVederlaget(u: Utledning): VarseletIVederlaget[] {
       ? [{ ...iKravet(k), hjemmel: v.hjemmel, arbeid: p.beskrivelse, kravpost: v.gjelder }]
       : [];
   });
+  // OV-U120, MM-U63: er et eldre krav varselet for posten etter TEs rettinger, er ikke kravet i
+  // rekken det også.
+  const gittIEldre = new Set(eldre.map((v) => `${v.hjemmel} ${v.kravpost}`));
+  const iRekken = s.krav
+    .flatMap((k, i) =>
+      kravetForPosten(k, s.krav.slice(0, i), eldreKravFoer(u, datoenDetBleSendt(u, k)))
+    )
+    .filter((v) => !gittIEldre.has(`${v.hjemmel} ${v.kravpost}`));
   const iRekkenFinnes = new Set(s.krav.flatMap(kravposterI).map((p) => p.id));
   const utenforRekken = s.kravUtenforRekken.flatMap((k) =>
     kravetForPosten(

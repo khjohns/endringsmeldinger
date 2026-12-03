@@ -9272,6 +9272,14 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [["if (hjemmel === '34.1.2' && varselEtter3412KrevesIkke(u, null)) return [];", '']],
     mal: ['i en endring der varsel etter punkt 34.1.2 ikke kreves, er kravet ikke et slikt varsel'],
   },
+  {
+    id: 'F2599f',
+    feilklasse:
+      'kravversjonen i rekken står som varselet for en post der et eldre krav er varselet etter rettingen (OV-U120, MM-U63, G-1 i BF-52)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [['!gittIEldre.has(`${v.hjemmel} ${v.kravpost}`)', 'true']],
+    mal: ['rettes K3 til en dag før K1, er K3 varselet for P1, og K1 står ikke også som varselet'],
+  },
 ];
 
 /** En kopi av arbeidstreet. */
