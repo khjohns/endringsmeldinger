@@ -719,11 +719,12 @@ export function nyttelastkontroll(
       const varsel = u.spor.frist.varsler['33.4'];
       // VS-U34: uten varselet i saken skrives det som et eget brev før kravet (`medVarselet` i
       // fristen). Er varselet registrert, kreves bare samme dato (SK-12; arbeidsvalget i #909),
-      // og typen, sendemåten og beskrivelsen står i det registrerte brevet.
+      // og typen, sendemåten, beskrivelsen og henvisningen etter OV-U131 står i det registrerte
+      // brevet.
       if (!varsel) return null;
-      const oppgitt = (['korrespondansetype', 'sendemaate', 'beskrivelse'] as const).filter(
-        (felt) => k.varsel![felt] !== undefined
-      );
+      const oppgitt = (
+        ['korrespondansetype', 'sendemaate', 'beskrivelse', 'samme_korrespondanse'] as const
+      ).filter((felt) => k.varsel![felt] !== undefined);
       if (oppgitt.length)
         return avvis(
           'VARSEL_REGISTRERT',

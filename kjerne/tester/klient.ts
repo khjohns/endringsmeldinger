@@ -135,6 +135,8 @@ export const PART: Record<string, Part> = {
   korrigering: 'TE',
   kunnskapsdato: 'TE',
   retting: 'TE',
+  foresporsel: 'BH',
+  foresporselssvar: 'TE',
   brev: 'BH',
   revisjon: 'BH',
 };
@@ -632,6 +634,16 @@ export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: 
         gjelder: navn.id(h.gjelder as string),
         dato: h.dato as string,
         ...(typeof h.utdypning === 'string' ? { utdypning: h.utdypning } : {}),
+      };
+    case 'foresporsel':
+      // VS-U19.
+      return { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' };
+    case 'foresporselssvar':
+      // VS-U17, VS-U27. `gjelder` er utsagnets etikett, `<etikett>#foresporsel`.
+      return {
+        type: 'foresporselssvar',
+        gjelder: navn.id(h.gjelder as string),
+        utdypning: (h.utdypning as string | undefined) ?? 'Omfanget er ikke kjent ennå.',
       };
     case 'innlegg':
       // MM-U47 punkt 2: innlegget viser til brevet. Etiketten kan være brevet eller et krav, et svar

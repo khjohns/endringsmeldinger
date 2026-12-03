@@ -17,6 +17,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { KanIkkeUttrykkes, norskDato } from '../frosset/brevdeler.ts';
+import { KATEGORIER, type Underkategori } from '../format/koder.ts';
 import { gjengi, gjengirTro, lagBrevtekst } from '../frosset/brevtekst.ts';
 import { brevmerking } from '../frosset/brevtittel.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
@@ -193,6 +194,44 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
       `Totalentreprenøren påberoper annet forhold byggherren har risikoen for (NS 8407 punkt\u00a033.1 c og 34.1.2) for ${NAVNET}. ${KLAR_OVER_TEKST}`,
     ]);
   });
+
+  // LV-U41: påberopelsen viser til bestemmelsen for forholdet. Fasiten er kolonnen «Punkt» i
+  // tabellen over forholdene i domenetabellen (OV-U78), med det første punktet (#2596).
+  const hjemmelenForForholdet: Record<Underkategori, string> = {
+    irregulaer_endring: '32.1',
+    valg_av_loesning: '14.6',
+    samordning: '21.4',
+    svar_paa_varsel: '24.2.2',
+    endringsordre: '31.3',
+    lovendring_gjenstand: '14.4',
+    lovendring_prosess: '15.2',
+    gebyrer_og_avgifter: '26.3',
+    medvirkning: '22',
+    grunnforhold: '23.1',
+    prosjektering: '24.1',
+    kulturminner: '23.3',
+    skade_fra_byggherren: '19.1',
+    nektet_kontraktsmedhjelper: '10.2',
+    brukstakelse: '38.1',
+    stans_ved_betalingsmislighold: '29.2',
+    annet_forhold: '33.1 c',
+  };
+  it.each(
+    Object.entries(KATEGORIER).flatMap(([hoved, under]) => under.map((u) => [hoved, u] as const))
+  )(
+    'hvert forhold i formatet påberopes med sin hjemmel (%s/%s)',
+    (hovedkategori, underkategori) => {
+      const rad =
+        underkategori === 'endringsordre'
+          ? forhold({ hovedkategori, underkategori, endringsordre: 'EO 12' })
+          : hovedkategori === 'endring'
+            ? forhold({ hovedkategori, underkategori, ...MOTTATT }, BESKRIVELSE)
+            : forhold({ hovedkategori, underkategori, ...KLAR_OVER });
+      expect(laast(rad)[0]).toMatch(
+        new RegExp(`\\(NS 8407 punkt\u00a0${esc(hjemmelenForForholdet[underkategori])}\\b`)
+      );
+    }
+  );
 
   it('vederlaget er et tilbud uten merverdiavgift, og fristkravet har datoen for varselet og brevet med det (OV-U5)', () => {
     const s = sakMedKrav();
