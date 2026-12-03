@@ -76,4 +76,22 @@ describe.skipIf(!TESTBASE_URL)('formen på kommandoen i SQL Server', () => {
     expect(svar?.nummer).toBe(51422);
     expect(svar?.melding).toMatch(/Summen for kommandoen/);
   });
+  // Kilde: kontrakten 51422 i `koe_api.innboksens_sak` (#1210), som for `koe_api.kvittering`:
+  // en lengre verdi kuttes ikke til en gyldig form.
+  it.each<[string, string, string]>([
+    ['en kommando-ID med et mellomrom etter', `${randomUUID()} `, SUM],
+    ['en kommando-ID med et tegn etter', `${randomUUID()}0`, SUM],
+    ['en sum med et mellomrom etter', randomUUID(), `${SUM} `],
+    ['en sum med et tegn etter', randomUUID(), `${SUM}0`],
+  ])('oppslaget fra innboksen avviser %s (51422)', async (_, id, sum) => {
+    const svar = await avvisning(
+      o.datalag.kjoeretid.pool
+        .request()
+        .input('catenda_prosjekt', sql.UniqueIdentifier, randomUUID())
+        .input('kommando_id', sql.NVarChar(4000), id)
+        .input('kommando_sha256', sql.NVarChar(4000), sum)
+        .execute('koe_api.innboksens_sak')
+    );
+    expect(svar?.nummer).toBe(51422);
+  });
 });

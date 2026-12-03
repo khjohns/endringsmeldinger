@@ -202,9 +202,9 @@ describe.skipIf(!TESTBASE_URL)('behandlingen av innboksen fra webhooken (#819)',
   };
 
   /** Mottar hendelsen som webhooken og gir ID-en i innboksen. */
-  const motta = async (k: ReturnType<typeof kropp>) => {
+  const motta = async (k: ReturnType<typeof kropp>, hendelsestype = 'issue.created') => {
     const hendelseId = randomUUID();
-    await mottaHendelse(avh.datalag, { id: hendelseId, type: 'issue.created' }, JSON.stringify(k));
+    await mottaHendelse(avh.datalag, { id: hendelseId, type: hendelsestype }, JSON.stringify(k));
     return (
       await somEier<{ id: string }>(
         'SELECT CONVERT(nvarchar(20), id) AS id FROM koe.innkommende_hendelse WHERE hendelse_id = @h',
@@ -1154,34 +1154,149 @@ describe.skipIf(!TESTBASE_URL)('behandlingen av innboksen fra webhooken (#819)',
     }
   });
 
-  // Fastholder dagens atferd: en deaktivert kobling deaktiverer medlemskapene (triggeren på
-  // koblingen), så kvitteringen kan ikke leses for forfatteren. Utfallet er ukjent_prosjekt,
-  // ikke ukjent_side med en kommentar om at saken ikke er opprettet. Åpent i #1210.
-  it('#1210: et nytt forsøk etter en lagret sak gir ukjent_prosjekt når koblingen er deaktivert', async () => {
+  /** Triggeren på koblingen deaktiverer medlemskapene; testene som endrer koblingen, setter dem tilbake. */
+  const gjenopprettMedlemskapene = () =>
+    somEier(
+      'UPDATE koe.app_project_memberships SET active = 1, deactivated_at = NULL WHERE project_id = @p',
+      { p: o.prosjekt.id }
+    );
+
+  // Kilde: #1210 og idempotensen i behandlingen (#963): et nytt forsøk etter en lagret sak
+  // gir saken fra kvitteringen og kommentaren med lenken, også når koblingen er deaktivert.
+  it('#1210: et nytt forsøk etter en lagret sak gir saken fra kvitteringen når koblingen er deaktivert', async () => {
     const topic = randomUUID();
-    await motta(kropp(topic));
+    const id = await motta(kropp(topic));
     const rad = (await nesteInnkommende(avh.datalag))!;
+    // Saken lagres, men utfallet gjør det ikke, som når registrerBehandling feiler.
     const foerste = await behandle({ datalag: avh.datalag, catenda: innboks }, rad);
     expect(foerste.utfall).toBe('sak_opprettet');
     const aktiv = (verdi: 0 | 1) =>
       somEier(
         'UPDATE koe.catenda_project_configs SET is_active = @v WHERE internal_project_id = @p',
-        {
-          v: verdi,
-          p: o.prosjekt.id,
-        }
+        { v: verdi, p: o.prosjekt.id }
       );
     await aktiv(0);
+    try {
+      expect(await behandle({ datalag: avh.datalag, catenda: innboks }, rad)).toEqual(foerste);
+      expect(await behandleEnHendelse(senere(1))).toBe(true);
+      expect(await utfallFor(id)).toEqual([
+        expect.objectContaining({
+          utfall: 'sak_opprettet',
+          prosjekt_id: o.prosjekt.id,
+          sak_id: foerste.sakId,
+        }),
+      ]);
+      await skrivKommentarene(senere(1));
+      const tekster = kommentarerPaa(topic).map((k) => k.tekst);
+      expect(tekster).toHaveLength(1);
+      expect(tekster[0]).toMatch(new RegExp(`^KOE-saken ${foerste.sakId} er opprettet i appen`));
+      // Kontrollsaker: en ny hendelse for topicen med saken, og en topic uten sak, har ingen
+      // kvittering, og en deaktivert kobling gir ikke noe prosjekt.
+      const nyHendelse = await motta(kropp(topic));
+      const utenSak = await motta(kropp(randomUUID()));
+      expect(await behandleEnHendelse(senere(2))).toBe(true);
+      expect(await behandleEnHendelse(senere(2))).toBe(true);
+      for (const kontroll of [nyHendelse, utenSak])
+        expect(await utfallFor(kontroll)).toEqual([
+          expect.objectContaining({ utfall: 'ukjent_prosjekt', sak_id: null }),
+        ]);
+    } finally {
+      await aktiv(1);
+      await gjenopprettMedlemskapene();
+    }
+  });
+
+  // Kilde: #1210 og idempotensen i behandlingen (#963): et nytt forsøk etter en lagret sak gir
+  // saken fra kvitteringen også når forfatteren ikke lenger er medlem i Catenda-prosjektet.
+  it('#1210: et nytt forsøk etter en lagret sak gir saken fra kvitteringen når forfatteren ikke lenger er medlem i Catenda-prosjektet', async () => {
+    const topic = randomUUID();
+    const id = await motta(kropp(topic));
+    const rad = (await nesteInnkommende(avh.datalag))!;
+    // Saken lagres, men utfallet gjør det ikke, som når registrerBehandling feiler.
+    const foerste = await behandle({ datalag: avh.datalag, catenda: innboks }, rad);
+    expect(foerste.utfall).toBe('sak_opprettet');
+    // Forfatteren er tatt ut av Catenda-prosjektet før neste forsøk.
+    const utenForfatteren: Innboksoppslag = {
+      ...innboks,
+      medlemmer: async (p) =>
+        (await innboks.medlemmer(p)).filter((m) => m.subjekt !== catendaId(o.te.subjekt)),
+    };
+    expect(await behandle({ datalag: avh.datalag, catenda: utenForfatteren }, rad)).toEqual(
+      foerste
+    );
+    expect(await behandleEnHendelse({ ...senere(1), innboks: utenForfatteren })).toBe(true);
+    expect(await utfallFor(id)).toEqual([
+      expect.objectContaining({ utfall: 'sak_opprettet', sak_id: foerste.sakId }),
+    ]);
+    // Kontrollsak: en ny topic fra forfatteren gir ukjent_side.
+    const kontroll = await motta(kropp(randomUUID()));
+    expect(await behandleEnHendelse({ ...senere(2), innboks: utenForfatteren })).toBe(true);
+    expect(await utfallFor(kontroll)).toEqual([
+      expect.objectContaining({ utfall: 'ukjent_side', sak_id: null }),
+    ]);
+  });
+
+  // Kilde: prosjektgrensen i CLAUDE.md og #1210: kvitteringen gir prosjektet bare når det er
+  // koblet til Catenda-prosjektet fra webhooken.
+  it('#1210: et nytt forsøk gir ikke saken fra kvitteringen når prosjektet er koblet til et annet Catenda-prosjekt', async () => {
+    const topic = randomUUID();
+    const id = await motta(kropp(topic));
+    const rad = (await nesteInnkommende(avh.datalag))!;
+    const foerste = await behandle({ datalag: avh.datalag, catenda: innboks }, rad);
+    expect(foerste.utfall).toBe('sak_opprettet');
+    const settCatendaProsjekt = (c: string) =>
+      somEier(
+        'UPDATE koe.catenda_project_configs SET catenda_project_id = @c WHERE internal_project_id = @p',
+        { c, p: o.prosjekt.id }
+      );
+    const opprinnelig = (
+      await somEier<{ c: string }>(
+        'SELECT CONVERT(nvarchar(36), catenda_project_id) AS c FROM koe.catenda_project_configs WHERE internal_project_id = @p',
+        { p: o.prosjekt.id }
+      )
+    ).recordset[0].c;
+    await settCatendaProsjekt(randomUUID());
     try {
       expect(await behandle({ datalag: avh.datalag, catenda: innboks }, rad)).toEqual({
         utfall: 'ukjent_prosjekt',
         topicId: topic,
       });
     } finally {
-      await aktiv(1);
-      // Hendelsen får et utfall, så den ikke blir liggende først i innboksen.
-      await behandleEnHendelse(senere(1));
+      await settCatendaProsjekt(opprinnelig);
+      await gjenopprettMedlemskapene();
     }
+    // Kontrollsak: med koblingen tilbake gir samme forsøk saken.
+    expect(await behandleEnHendelse(senere(1))).toBe(true);
+    expect(await utfallFor(id)).toEqual([
+      expect.objectContaining({ utfall: 'sak_opprettet', sak_id: foerste.sakId }),
+    ]);
+  });
+
+  // Kilde: #1210 (funnet fra reviewet av #2310) og idempotensen i behandlingen (#963): et nytt
+  // forsøk på endringen som opprettet saken etter en tittelavvisning, gir saken fra
+  // kvitteringen, ikke ikke_behandlet_type.
+  it('#1210: et nytt forsøk på issue.modified etter en lagret sak med rettet tittel gir saken fra kvitteringen', async () => {
+    const topic = randomUUID();
+    expect((await behandleKropp(kropp(topic, { tittel: 'Rapport 报告' }))).utfall).toBe(
+      'tittel_kan_ikke_vises'
+    );
+    const id = await motta(kropp(topic, { tittel: 'Rapport' }), 'issue.modified');
+    const rad = (await nesteInnkommende(avh.datalag))!;
+    expect(rad.id).toBe(id);
+    // Saken lagres, men utfallet gjør det ikke, som når registrerBehandling feiler.
+    const foerste = await behandle({ datalag: avh.datalag, catenda: innboks }, rad);
+    expect(foerste.utfall).toBe('sak_opprettet');
+    expect(await behandle({ datalag: avh.datalag, catenda: innboks }, rad)).toEqual(foerste);
+    expect(await behandleEnHendelse(senere(1))).toBe(true);
+    expect(await utfallFor(id)).toEqual([
+      expect.objectContaining({ utfall: 'sak_opprettet', sak_id: foerste.sakId }),
+    ]);
+    // Kontrollsak: en ny endring av samme topic etter saken behandles ikke.
+    const senereEndring = await motta(kropp(topic, { tittel: 'Rapport 2' }), 'issue.modified');
+    expect(await behandleEnHendelse(senere(2))).toBe(true);
+    expect(await utfallFor(senereEndring)).toEqual([
+      expect.objectContaining({ utfall: 'ikke_behandlet_type', sak_id: null }),
+    ]);
   });
 
   // Kilde: punkt 8 i #972 og idempotensen i `registrer_behandling` (#963). En sak som alt er
