@@ -231,6 +231,8 @@ export const VARSLENE_I_VEDERLAGSKRAVET = {
 export const UTSAGNSTITTEL = {
   aksept: 'Aksept av svaret',
   trekk: 'Trekk av kravet',
+  // #1635, oppdragsgiver 04.12: trekket av forholdet trekker hele saken (KA-U51). Ordlyden er et designvalg.
+  trekkAvForholdet: 'Trekk av krav om endringsordre',
   // U-5 og G-6 i BF-48 (VS-U86 punkt 14). Ordlyden er et designvalg.
   kunnskapsdato: 'Når utgiftene etter punkt 34.1.3 ble kjent',
 } as const;

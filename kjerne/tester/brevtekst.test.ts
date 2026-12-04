@@ -1268,6 +1268,39 @@ describe('brevtittelen fryses med brevet (MM-U3, MM-U50, svaret 03.11 i #1488)',
   });
 });
 
+// #1635: ordlyden er oppdragsgivers valg 04.12. Trekket av forholdet trekker alle kravene i saken (KA-U51).
+describe('brevtittelen for trekket etter sporet (#1635, KA-U51, MM-U50)', () => {
+  it('trekket av forholdet heter «Trekk av krav om endringsordre» med sakens kode (LV-U27)', () => {
+    const s = sakMedKrav();
+    const rad = s.send('TE', { type: 'trekk', spor: 'forhold' });
+    expect(rad.data.brevtittel).toBe('Trekk av krav om endringsordre i sak KOE-17');
+    const lest = lesJournal(s.journal, KJERNE.leserformat).at(-1)!;
+    expect(lest.art === 'dokument' && lest.dokument.brevtittel).toBe(
+      'Trekk av krav om endringsordre i sak KOE-17'
+    );
+  });
+
+  it.each(['vederlag', 'frist'] as const)(
+    'kontrollsak: trekket av kravet i %s heter fortsatt «Trekk av kravet»',
+    (spor) => {
+      const s = sakMedKrav();
+      expect(s.send('TE', { type: 'trekk', spor }).data.brevtittel).toBe(
+        'Trekk av kravet i sak KOE-17'
+      );
+    }
+  );
+
+  it('MM-U50: et trekk av forholdet sendt med den gamle tittelen leses med den', () => {
+    const s = sakMedKrav();
+    const rad = s.send('TE', { type: 'trekk', spor: 'forhold' });
+    rad.data.brevtittel = 'Trekk av kravet i sak KOE-17';
+    const lest = lesJournal(s.journal, KJERNE.leserformat).at(-1)!;
+    expect(lest.art === 'dokument' && lest.dokument.brevtittel).toBe(
+      'Trekk av kravet i sak KOE-17'
+    );
+  });
+});
+
 describe('brevets nummer i saken (LV-U44, LV-U45, N3 i #1497)', () => {
   it('løsningens brev får nummeret etter det høyeste i saken', () => {
     const s = sak();

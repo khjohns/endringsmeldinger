@@ -90,6 +90,7 @@ import {
   type Spor,
   type Svar,
   type Vedlegg,
+  SPOR,
   VARSELSPOR,
 } from '../typer.ts';
 import { lagFraForholdet } from '../spor/forhold/frysing.ts';
@@ -1003,6 +1004,13 @@ function avvikIBrevhodet(vist: Brevhode | undefined, laget: Brevhode | undefined
 }
 
 /** U-3 i BF-50: om rettingen gjelder et varsel eller et krav, for tittelen. */
+/** #1635: sporet til kravet trekket gjelder, for brevtittelen. */
+function trukket(u: Utledning, gjelder: string): Spor {
+  const spor = SPOR.find((s) => u.spor[s].krav.some((k) => k.id === gjelder));
+  if (!spor) throw new Skrivefeil(`Trekket viser til ${gjelder}, som ikke er et krav i saken.`);
+  return spor;
+}
+
 function rettes(u: Utledning, gjelder: string): 'varsel' | 'krav' {
   const det = detSomRettes(u, gjelder);
   if (!det) throw new Skrivefeil(`Rettingen viser til ${gjelder}, som ikke kan rettes.`);
@@ -1074,7 +1082,7 @@ function brevtekstFor(
       titler: lagBrevetsTitler(
         ny.dokument,
         sakskode,
-        (gjelder) => rettes(u, gjelder),
+        { rettes: (gjelder) => rettes(u, gjelder), trukket: (gjelder) => trukket(u, gjelder) },
         partensTittel
       ),
       deresRef: lagDeresRef(ny.dokument, lest, forbeholdetBestrider(ny.dokument, lest, saken)),

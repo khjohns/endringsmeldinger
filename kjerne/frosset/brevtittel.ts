@@ -141,6 +141,12 @@ const varseletsHjemmel = (s: Pick<Svar, 'standpunkter'>): Vederlagsvarselhjemmel
 /** Utsagnene som gir brevet en tittel, når brevet ikke har krav eller svar. */
 const UTSAGN_MED_TITTEL = ['aksept', 'trekk', 'kunnskapsdato'] as const;
 
+/**
+ * #2379, B-10: leseren godtar tittelen på forespørselen og begrunnelsen etter annet ledd b ett
+ * trinn før skrivingen gir dem den, så en tilbakerulling ett trinn ikke stopper saken.
+ */
+const LEST_MED_TITTEL: readonly string[] = ['foresporsel', 'foresporselssvar'];
+
 const harUtsagnstittel = (art: string): art is (typeof UTSAGN_MED_TITTEL)[number] =>
   (UTSAGN_MED_TITTEL as readonly string[]).includes(art);
 
@@ -151,20 +157,26 @@ export const korrigeringstittel = (felt: OppgittDatofelt): string =>
 /** Om rettingen `gjelder` retter datoen for et varsel eller et krav. */
 export type RettingenGjelder = (gjelder: string) => keyof typeof RETTINGSTITTEL;
 
+/** Oppslagene tittelen trenger i saken: hva en retting retter, og sporet til kravet et trekk gjelder. */
+export interface Tittelsoppslag {
+  rettes: RettingenGjelder;
+  trukket: (gjelder: string) => Spor;
+}
+
 /** Brevet er et innlegg (MM-U47 punkt 1–2), som står alene i brevet (`leser.ts`). */
 export const erInnlegg = (d: Pick<Dokument, 'utsagn'>): boolean =>
   d.utsagn.some((x) => x.art === 'innlegg');
 
 /**
  * Tittelen etter det brevet inneholder: «Påberopelse av <forholdet>» (GR-U31), ellers etter
- * det første svaret, kravet eller utsagnet. `null` for et brev uten slik tittel. `rettes` sier om
- * en retting i brevet gjelder et varsel eller et krav, og trengs bare for brevet med rettingen.
+ * det første svaret, kravet eller utsagnet. `null` for et brev uten slik tittel. Oppslagene trengs
+ * bare for brevet med en retting eller et trekk.
  */
 export function lagBrevtittel(
   d: Pick<Dokument, 'krav' | 'svar' | 'utsagn'>,
-  rettes?: RettingenGjelder
+  oppslag?: Partial<Tittelsoppslag>
 ): string | null {
-  const tittel = tittelen(d, paaberoptForhold(d), rettes);
+  const tittel = tittelen(d, paaberoptForhold(d), oppslag);
   return tittel === null ? null : medHardeMellomrom(tittel);
 }
 
@@ -172,11 +184,11 @@ export function lagBrevtittel(
 export function lagBrevetsTitler(
   d: Pick<Dokument, 'krav' | 'svar' | 'utsagn'>,
   sak: Sakskode,
-  rettes: RettingenGjelder,
+  oppslag: Tittelsoppslag,
   partensTittel: string | null
 ): { brevtittel?: string; tittelopplysninger?: Tittelopplysninger; traadtittel: string } {
   const forhold = paaberoptForhold(d);
-  const laget = tittelen(d, forhold, rettes);
+  const laget = tittelen(d, forhold, oppslag);
   const tittel = partensTittel ?? (laget === null ? null : medHardeMellomrom(laget));
   if (!tittel) return { traadtittel: tittelUtenBrevtittel(d) };
   const traadtittel =
@@ -211,7 +223,7 @@ function tittelUtenBrevtittel({ utsagn }: Pick<Dokument, 'utsagn'>): string {
 function tittelen(
   d: Pick<Dokument, 'krav' | 'svar' | 'utsagn'>,
   forhold: ReturnType<typeof paaberoptForhold>,
-  rettes: RettingenGjelder | undefined
+  oppslag: Partial<Tittelsoppslag> | undefined
 ): string | null {
   // LV-U80, LV-U34: tittelen nevner alle kravene brevet svarer på.
   if (d.svar.length)
@@ -221,12 +233,18 @@ function tittelen(
   if (forhold) return paaberopelsenAv(forhold.navn);
   if (d.krav.length) return KRAVTITTEL[d.krav[0].spor];
   for (const x of d.utsagn) {
+    if (x.art === 'trekk') {
+      if (!oppslag?.trukket) throw new Error('Tittelen på trekket krever kravet det gjelder.');
+      return oppslag.trukket(x.gjelder) === 'forhold'
+        ? UTSAGNSTITTEL.trekkAvForholdet
+        : UTSAGNSTITTEL.trekk;
+    }
     if (harUtsagnstittel(x.art)) return UTSAGNSTITTEL[x.art];
     if (x.art === 'korrigering') return korrigeringstittel(x.felt);
     if (x.art === 'retting') {
-      if (!rettes)
+      if (!oppslag?.rettes)
         throw new Error('Tittelen på rettingen krever varselet eller kravet den gjelder.');
-      return RETTINGSTITTEL[rettes(x.gjelder)];
+      return RETTINGSTITTEL[oppslag.rettes(x.gjelder)];
     }
   }
   return null;
@@ -243,6 +261,7 @@ export function avvikITittelen(
     !d.utsagn.some(
       (x) =>
         harUtsagnstittel(x.art) ||
+        LEST_MED_TITTEL.includes(x.art) ||
         x.art === 'korrigering' ||
         x.art === 'retting' ||
         x.art === 'innlegg'

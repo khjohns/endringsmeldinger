@@ -2,37 +2,20 @@
   "id": "BF-47",
   "tittel": "Byggherren ber om antall dager i fristforlengelsen",
   "brukerhistorie": "BH åpner fristforlengelsen der TE har påberopt forholdet og varslet etter punkt 33.4 uten dager, velger «Be om antall dager», kontrollerer brevet med forespørselen etter punkt 33.6.2 og eventuelt forbeholdet for innsigelsene byggherren alt har gjort gjeldende, og sender det. Begge partene ser forespørselen i tråden med datoen og veiledningen, og TE kan svare på den.",
-  "status": "planlagt",
+  "status": "kjørbar",
   "utgangspunkt": {
     "start": null,
-    "beskrivelse": "TE har påberopt forholdet i brev 2 og varslet etter punkt 33.4 i brev 4, uten dager. Byggherren har ikke svart på forholdet (variant A), eller har gjort gjeldende at varselet etter punkt 33.4 kom for sent (variant B)."
+    "beskrivelse": "TE har påberopt forholdet i brev 1 og varslet etter punkt 33.4 i brev 2, uten dager. Byggherren har ikke svart på forholdet. Først har byggherren ikke gjort noen innsigelse gjeldende (variant A). Så gjør byggherren gjeldende i brev 3 at varselet etter punkt 33.4 kom for sent (variant B), og sender forespørselen etter punkt 33.6.2 i brev 4 med forbeholdet for innsigelsen."
   },
   "bestilling": "BF-47.md",
-  "kilder": [
-    "VS-U88",
-    "VS-U3",
-    "HF-U11",
-    "LV-U2",
-    "LV-U18",
-    "LV-U25",
-    "LV-U27",
-    "LV-U39",
-    "LV-U53",
-    "LV-U76",
-    "LV-U77",
-    "OV-U99",
-    "OV-U104",
-    "OV-U109",
-    "OV-U111",
-    "FO-U6"
-  ],
   "venter_paa": [
-    "#2015",
-    "#2379",
-    "#2380"
+    "#2015"
   ],
   "bevis_saker": [],
-  "visninger": [],
+  "visninger": [
+    "demoruta",
+    "varden"
+  ],
   "endringer": [
     {
       "dato": "2026-11-25",
@@ -43,6 +26,211 @@
       "dato": "2026-11-25",
       "forhold": "#2015",
       "hva": "S-1 følger av vedtaket 23.09 («Nøytralt fristvarsel») og står som arbeidsvalg i D-7: forespørselen går utenom intern godkjenning."
+    },
+    {
+      "dato": "2026-12-04",
+      "forhold": "#2380",
+      "hva": "Forløpet er kjørbart i demoruta med stegene fram til forespørselen og kontrollpunktene for variant A, variant B og forespørselen som er sendt. Brevkontrollen og sendingen fra Varden venter på #2015. Tittelen på forespørselen skrives først i trinn 2 etter B-10 (#2379)."
+    }
+  ],
+  "steg": [
+    {
+      "handling": "krav",
+      "spor": "forhold",
+      "hovedkategori": "svikt",
+      "underkategori": "prosjektering",
+      "navn": "K-g1",
+      "utdypning": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
+    },
+    {
+      "handling": "varsel",
+      "spor": "frist",
+      "navn": "V-f1"
+    },
+    {
+      "handling": "brev",
+      "navn": "D3",
+      "svar": [
+        {
+          "spor": "frist",
+          "navn": "S-v1",
+          "gjelder": "V-f1#varsel",
+          "varslet_i_tide": false,
+          "utdypning": "Forholdet var kjent for totalentreprenøren i lang tid før varselet ble sendt."
+        }
+      ]
+    },
+    {
+      "handling": "foresporsel",
+      "navn": "F-f1"
+    }
+  ],
+  "kontrollpunkter": [
+    {
+      "id": "bh-skal-be-om-dagene",
+      "etter": 2,
+      "part": "BH",
+      "beskrivelse": "Variant A. Totalentreprenøren har varslet etter punkt 33.4 uten dager, og byggherren har ikke gjort noen innsigelse gjeldende.",
+      "kontroller": [
+        {
+          "rolle": "forutsetning",
+          "kilde": [
+            "VS-U88"
+          ],
+          "forventet": {
+            "gjeldende_krav.frist": null,
+            "varsel.frist": "V-f1"
+          }
+        },
+        {
+          "rolle": "mal",
+          "kilde": [
+            "VS-U88",
+            "OV-U99"
+          ],
+          "forventet": {
+            "handlinger.BH": {
+              "inneholder": [
+                "sende_foresporsel:frist"
+              ]
+            }
+          }
+        }
+      ],
+      "forstaaelse": [
+        {
+          "tekst": "BH ser «Be om antall dager» under totalentreprenørens varsel etter punkt 33.4 (U-1). I demoruta sier handlingen ennå at den ikke er tilgjengelig (G-7, #2015).",
+          "kilde": [
+            "VS-U88",
+            "OV-U99"
+          ]
+        },
+        {
+          "tekst": "Kortet for kravet om fristforlengelse sier at antall dager ikke er angitt (BF-45 U-9).",
+          "kilde": [
+            "VS-U88"
+          ]
+        },
+        {
+          "tekst": "Forespørselen går utenom intern godkjenning. Brevet sendes av den hos byggherren som har kontraktsrollen (D-7).",
+          "kilde": [
+            "FO-U6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bh-skal-be-om-dagene-etter-innsigelsen",
+      "etter": 3,
+      "part": "BH",
+      "beskrivelse": "Variant B. Byggherren har gjort gjeldende at varselet etter punkt 33.4 kom for sent.",
+      "kontroller": [
+        {
+          "rolle": "mal",
+          "kilde": [
+            "VS-U88",
+            "LV-U77"
+          ],
+          "forventet": {
+            "handlinger.BH": {
+              "inneholder": [
+                "sende_foresporsel:frist"
+              ]
+            }
+          }
+        }
+      ],
+      "forstaaelse": [
+        {
+          "tekst": "Innsigelsen mot varselet stopper ikke forespørselen: «Be om antall dager» står fortsatt under varselet (D-6, U-1).",
+          "kilde": [
+            "VS-U88",
+            "LV-U77"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-har-mottatt-foresporselen",
+      "etter": 4,
+      "part": "TE",
+      "beskrivelse": "Byggherren har sendt forespørselen etter punkt 33.6.2 med forbeholdet for innsigelsen mot varselet.",
+      "kontroller": [
+        {
+          "rolle": "mal",
+          "kilde": [
+            "VS-U88"
+          ],
+          "forventet": {
+            "handlinger.BH": {
+              "mangler": [
+                "sende_foresporsel:frist"
+              ]
+            },
+            "gjeldende_krav.frist": null
+          }
+        }
+      ],
+      "forstaaelse": [
+        {
+          "tekst": "Begge partene ser forespørselen i tråden med tittelen «Forespørsel om spesifisert krav», datoen og veiledningen (U-3, U-7, BF-45 U-9). Tittelen skrives først i trinn 2 av utrullingen etter B-10 (#2379).",
+          "kilde": [
+            "LV-U25",
+            "LV-U27",
+            "HF-U11"
+          ]
+        },
+        {
+          "tekst": "Brevet sier at byggherren fastholder at varselet etter punkt 33.4 kom for sent, og at forespørselen sendes for det tilfellet at innsigelsen ikke fører frem (D-3).",
+          "kilde": [
+            "LV-U18",
+            "LV-U76",
+            "LV-U77"
+          ]
+        },
+        {
+          "tekst": "Forespørselen gir ingen virkning av seg selv; virkningen av at totalentreprenøren ikke svarer, står som veiledning (D-4).",
+          "kilde": [
+            "VS-U88",
+            "VS-U3",
+            "HF-U11"
+          ]
+        },
+        {
+          "tekst": "«Be om antall dager» er borte for byggherren, fordi byggherren kan sende høyst én forespørsel fra løsningen (D-2).",
+          "kilde": [
+            "VS-U88"
+          ]
+        },
+        {
+          "tekst": "TE ser «Svar på forespørselen» under forespørselen (BF-45 steg 7, M-5).",
+          "kilde": [
+            "VS-U88",
+            "LV-U18"
+          ]
+        },
+        {
+          "tekst": "Brevet viser til varselet etter punkt 33.4 og innsigelsen med merkingen og datoen til brevene (D-3).",
+          "kilde": [
+            "LV-U39",
+            "LV-U53"
+          ]
+        },
+        {
+          "tekst": "Teksten i brevet er den byggherren godkjente i brevkontrollen, og den er frosset med brevet (D-3).",
+          "kilde": [
+            "LV-U2"
+          ]
+        },
+        {
+          "tekst": "Legges et krav om dager til senere med en dato før forespørselen, viser ikke visningen forespørselen som ubesvart, og sier at forespørselen ble sendt etter at totalentreprenøren hadde fremmet krav. Er kravet sendt samme dag, sier visningen at rekkefølgen ikke er kjent (U-8, D-5). Tilstanden er ikke i denne journalen.",
+          "kilde": [
+            "OV-U104",
+            "OV-U109",
+            "OV-U111"
+          ]
+        }
+      ]
     }
   ]
 }
