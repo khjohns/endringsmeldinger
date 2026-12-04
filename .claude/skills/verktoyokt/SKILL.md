@@ -66,7 +66,7 @@ denne skillen.
 
 ## Kjøringen
 
-1. **For review, kontroller commiten.** Hent PR-en med `pull_request_read` (`get`). Reviewet gjelder
+1. **For review, kontroller commiten.** Hent PR-en med `gh api repos/khjohns/endringsmeldinger/pulls/<n> --jq '{base: .base.ref, head: .head.sha}'`. Reviewet gjelder
    `head` i PR-en, og `base` gir målgrenen. Er SHA-en i bestillingen en eldre commit, gjelder
    reviewet `head`, og svaret sier hvilken SHA det gjelder. En bestilling på en eldre commit
    avvises ikke (#2256, 24.11). Er SHA-en kort, utvides den med `git rev-parse` i klonen.

@@ -270,10 +270,15 @@ function svaretPaaberoperRegistrertVarsel(u: Utledning, hva: 'Svaret' | 'Revisjo
 /**
  * Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59): TE korrigerer sin siste
  * opplysning om datoen kategorien har, med henvisning til brevet med den. Brevet godtas også i et
- * spor med enighet, når kravene er avgjort og i en sak lukket etter GR-U27, også ved trekk etter
- * GR-U5 (MM-U51), så ingen av dem sperrer.
+ * spor med enighet, når kravene er avgjort og i en sak lukket etter GR-U27 (MM-U51), men ikke
+ * etter at totalentreprenøren har trukket påberopelsen (MM-U68).
  */
 export function korrigering(gjelder: string, u: Utledning): Avvisning | null {
+  if (u.spor.forhold.trukket)
+    return avvis(
+      'KRAV_TRUKKET',
+      'Totalentreprenøren har trukket påberopelsen, så datoen kan ikke korrigeres.'
+    );
   const krav = u.spor.forhold.gjeldendeKrav;
   if (!krav)
     return avvis(

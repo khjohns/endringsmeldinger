@@ -13,8 +13,9 @@ kostet om lag 1 dollar i merge-økta (#1065).
 
 - oppdaterer mot `main`, og for en PR som rører `kjerne/`, med skriptet
   `oppdater_kjerne_pr.py`, først uten `--push` som merge.md sier;
-- venter på CI og feilinnføringene med én bakgrunnskommando som poller `check-runs` på
-  committen, ikke med `sleep` i forgrunnen;
+- venter på de påkrevde jobbene med `python3 docs/verktoy/pr_status.py <n> --vent` som
+  bakgrunnskommando, og på feilinnføringene, som ikke er påkrevde, med én bakgrunnskommando
+  som poller `check-runs` på committen, ikke med `sleep` i forgrunnen;
 - merger med hele SHA-en (`expectedHeadSha`) og skriver merge-kommentaren, med det
   kontrollen i punkt 4 ga for unntaket for tekst og feilinnføringene.
 

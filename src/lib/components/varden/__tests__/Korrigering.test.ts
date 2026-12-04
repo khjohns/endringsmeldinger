@@ -373,10 +373,7 @@ describe('meldingen under korrigeringen er den som gjaldt da den ble sendt (#252
         'Svaret i brev 2 står som før. Byggherren kan ta stilling til den nye datoen i et senere svar.'
       )
     ).toBeTruthy();
-    // Kontrollsak: korrigeringen etter trekket står i den lukkede saken (GR-U27).
-    cleanup();
-    vis(await forloepet([1, 2, 'trekk', 3], 'BF-02A'));
-    await tilForholdet();
-    expect((await innlegget(4)).getByText(/^Saken står lukket\. Korrigeringen/)).toBeTruthy();
+    // MM-U68: etter trekket avvises korrigeringen, så den lukkede saken har ingen korrigering
+    // etter trekket. Korrigeringen i en sak lukket av et godtatt avslag prøves over (GR-U27).
   });
 });

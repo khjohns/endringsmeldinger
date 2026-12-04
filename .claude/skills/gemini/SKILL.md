@@ -172,8 +172,8 @@ legges fram slik [vedtaksskillen](../vedtak/SKILL.md) sier.
 
 ## Bestillingen
 
-- Issueteksten med kommentarene, hentet med `mcp__github__issue_read` (`get` og
-  `get_comments`). `agy` har ikke tilgang til GitHub. Et stort svar lagres til fil, og teksten
+- Issueteksten med kommentarene, hentet med `gh api` (`repos/khjohns/endringsmeldinger/issues/<n>`
+  og `…/issues/<n>/comments?per_page=100&page=N`, side for side til en tom side, med `--jq` for feltene). `agy` har ikke tilgang til GitHub. Et stort svar lagres til fil, og teksten
   og kommentar-ID-ene leses fra fila (#2337).
 - Svaret har stier relative til repoet og ingen lenker til lokale filer, som `file:///tmp/…`.
   Slike lenker virker ikke på GitHub (#2337).

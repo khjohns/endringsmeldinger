@@ -107,7 +107,8 @@ verktøysvar tidlig i økta leses på nytt i hvert kall etter det
 - **Statusen i CI hentes av agenten `ci-status`** (Haiku), som svarer med noen få linjer.
   Sjekkene fra GitHub er flere tusen tokens JSON, og i hovedtråden leses de på nytt i
   hvert kall etterpå. En rød jobb leses av `ci-logg`. Hooken `ci-vakt.mjs` avviser
-  kallene i hovedtråden når den er registrert i hookoppsettet (#2548).
+  MCP-kallene til CI i hovedtråden når den er registrert i hookoppsettet (#2548). `gh api`
+  mot jobblogger og check-runs er ikke vaktet, og det står i #2650.
 - **Neste PR i en rekke venter ikke på feilinnføringene.** Bygger neste PR i oppdraget
   på en PR som ikke er merget, starter grenen fra den siste committen i den PR-en så
   snart den er pushet og `--ankre` er grønn lokalt. Den nye PR-en har grenen til den
