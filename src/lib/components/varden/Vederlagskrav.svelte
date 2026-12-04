@@ -1119,7 +1119,7 @@
       <p class="intro">{KRAVSKJEMA.saerskiltIntro}</p>
       {#if saerskiltAapen}
         <div class="aapen saerskilt-aapen">
-          <!-- OV-U106: justerte enhetspriser for posten bygges med varslene i del 2 av K-2 (#1294). -->
+          <!-- OV-U106: justerte enhetspriser og varslene etter 34.3.3 og 34.4 for posten bygges i del 2 av K-2 (#1294). -->
           {@render oppgjoersfelt(saerskilt, (felt) => `saerskilt-${felt}`, null)}
           <div class="postfot saerskilt-fot">
             <Knapp onclick={lukkSaerskilt}>{KRAVSKJEMA.ferdig}</Knapp>
