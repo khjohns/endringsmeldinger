@@ -90,11 +90,12 @@ under unntaket for tekst, kan merges først uten at de andre må oppdateres på 
   venter på kjøringen på committen som merges. Feiler en, finner `ci-logg` hvilken, og
   funnet går til økta som eier PR-en, eller til en ny, avgrenset økt når den har stoppet
   (oppdragsgiver 24.11).
-- **Når CI ikke kjører.** Skyøkta kan ikke starte en kjøring på nytt. En ny kjøring
-  kommer med en oppdatering mot `main` når grenen er bak; ellers trykker oppdragsgiver
-  *Re-run*. Er Actions-kvoten brukt opp (kjennetegnet står i miljø-skillen), kan bare
-  oppdragsgiver rette det: si fra til øktene med én gang, så de kjører sjekkene lokalt
-  og ikke feilsøker CI.
+- **Når CI ikke kjører.** Merge-økta eller orkestratoren starter selv en avbrutt eller
+  mislykket kjøring på nytt med `rerun-failed-jobs` (kommandoen står i miljø-skillen). En
+  kjøring som er rød fordi koden feiler, går til økta som eier PR-en, som før. En ny
+  kjøring kommer også med en oppdatering mot `main` når grenen er bak. Er Actions-kvoten
+  brukt opp (kjennetegnet står i miljø-skillen), kan bare oppdragsgiver rette det: si fra
+  til øktene med én gang, så de kjører sjekkene lokalt og ikke feilsøker CI.
 
 ## 5. Avslutt og overlever
 
