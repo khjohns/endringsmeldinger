@@ -9,11 +9,12 @@
   import { dager } from '#kjerne/frosset/tekst.ts';
   import type { Utledning } from '#kjerne/utledning/utled.ts';
   import Forbeholdet from './Forbeholdet.svelte';
+  import Tidligeresvar from './Tidligeresvar.svelte';
   import Gjeldendefrist from './Gjeldendefrist.svelte';
   import Kravkort from './Kravkort.svelte';
   import Maalrad, { maalestokken } from './Maalrad.svelte';
   import Standpunktliste from './Standpunktliste.svelte';
-  import type { Brevet, Fristtabellen } from './lesing';
+  import type { Brevet, Fristtabellen, Sideprops } from './lesing';
   import { FRISTEN, VEDERLAGET } from './tekster';
   import {
     gjeldendeFrist,
@@ -28,6 +29,7 @@
     alle,
     fristtabell,
     onforholdet,
+    sporvisning = null,
   }: {
     k: KravetOgSvaretIFristen;
     u: Utledning;
@@ -36,6 +38,8 @@
     fristtabell: Fristtabellen;
     /** Brukeren går til siden for forholdet fra forbeholdet. */
     onforholdet?: () => void;
+    /** Senkningen og enighetene om eldre svar (S-1 og S-2 i #2014). */
+    sporvisning?: Sideprops['sporvisning'];
   } = $props();
   const uid = $props.id();
 
@@ -124,13 +128,16 @@
     {#if !svart}<p class="ikke-svart">{FRISTEN.ikkeSvart}</p>{/if}
   </section>
 
+  <Tidligeresvar {u} spor="frist" {sporvisning} svarbrev={k.svarbrev} />
+
   {#if k.forbehold && k.svarbrev}
     <Forbeholdet svarbrev={k.svarbrev} {u} {alle} {onforholdet} />
   {/if}
 </Kravkort>
 
 <style>
-  .del + .del {
+  .del + .del,
+  .del + :global(.tidligere) {
     margin-top: var(--spacing-5);
     padding-top: var(--spacing-5);
     border-top: var(--rule-subtle);

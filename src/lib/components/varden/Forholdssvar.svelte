@@ -22,6 +22,7 @@
   import type { Forholdsresultat } from '#kjerne/regler/typer.ts';
   import type { Utledning } from '#kjerne/utledning/utled.ts';
   import {
+    erRegistrertEndringsordre,
     kravversjonenPaaDagen,
     medRettingeneTil,
     type Kjernesakkontekst,
@@ -53,7 +54,13 @@
     type Forholdssvarvalg,
   } from './forholdssvar';
   import { kanFrafalle } from '#kjerne/regler/forhold.ts';
-  import { brevene, nyttSvarIUtkastet, standpunktene, underOverskriften } from './lesing';
+  import {
+    brevene,
+    brevMedElement,
+    nyttSvarIUtkastet,
+    standpunktene,
+    underOverskriften,
+  } from './lesing';
   import {
     begrunnelserForTemaene,
     kravbrevetI,
@@ -200,6 +207,21 @@
       ? { ...n, endringsordre: true as const }
       : n;
   };
+  // Byggherrens nye svar på det gjeldende svaret (HF-U29, T-2–T-4 i BF-08).
+  const somSendt = (k: { type: 'brev'; svar: Svarutkast[] }) =>
+    lagtTil ? somLagtTil(k) : somNyttSvar(k, valg.erstatter);
+  const tilBrevet = $derived(lagtTil ? utkast : somSendt(utkast));
+  const forrigeSvar = $derived(
+    !lagtTil && valg.erstatter ? brevMedElement(u, valg.erstatter) : null
+  );
+  // Et svar lagt til er en endringsordre bare når byggherren har oppgitt det (OV-U6).
+  const forrigeErEndringsordre = $derived.by(() => {
+    const forrige = u.spor.forhold.svar.find((x) => x.id === valg.erstatter);
+    if (!forrige || !blirEndringsordre(forrige.beslutningsgrunnlag)) return false;
+    if (brevMedElement(u, forrige.id)?.sendt === null) return true;
+    const h = u.journal.find((x) => x.art === 'dokument' && x.dokument.id === forrige.dokument);
+    return h?.art === 'dokument' && erRegistrertEndringsordre(forrige, h.dokument);
+  });
   const foersteSporsmaal = $derived(lagene?.ubesvart[0]?.spoersmaal);
   // GR-U12: kjernen stiller spørsmålet om varselet etter punkt 32.2 (#2279).
   const varseletStilt = $derived(stilt(lagene, 'grunnlag_varslet_i_tide'));
@@ -217,9 +239,7 @@
     lagene?.standpunkter.find((s) => s.art === 'forhold')?.forutsetninger ?? []
   );
   // Et svar lagt til forhåndsvises med datoen, så kjernen regner det mot saken slik den var da.
-  const etter = $derived(
-    forhaandsvistSvar(kjernesak, lagtTil ? somLagtTil(utkast) : utkast, lagtTil)
-  );
+  const etter = $derived(forhaandsvistSvar(kjernesak, somSendt(utkast), lagtTil));
   const nyttSvar = $derived(nyttSvarIUtkastet(u, etter, 'forhold'));
   const endringsordre = $derived(
     nyttSvar ? blirEndringsordre(nyttSvar.beslutningsgrunnlag) : false
@@ -227,7 +247,7 @@
   // U-5: setningen om endringsordren står i skjemaet slik kjernen skriver den i brevet.
   const forholdspunktet = $derived.by(() => {
     if (!endringsordre) return null;
-    const b = kjernesak.brev(utkast);
+    const b = kjernesak.brev(tilBrevet);
     const a = harTekst(b) ? b.avsnitt.find((x) => x.punkt === 'forhold') : undefined;
     return a ? underOverskriften(a).join('\n\n') : null;
   });
@@ -329,11 +349,10 @@
   {kjernesak}
   {u}
   spor="forhold"
-  {utkast}
-  medTekstene={(punktene) => {
-    const svaret = forholdssvaret(valg, u, kjernesak.regler, punktene, krav)!;
-    return lagtTil ? somLagtTil(svaret) : svaret;
-  }}
+  utkast={tilBrevet}
+  {forrigeSvar}
+  forrigeMedEndringsordre={forrigeErEndringsordre}
+  medTekstene={(punktene) => somSendt(forholdssvaret(valg, u, kjernesak.regler, punktene, krav)!)}
   {lagtTil}
   {onavbrudd}
   svarerPaa={lagtTil ? kravbrevet : null}

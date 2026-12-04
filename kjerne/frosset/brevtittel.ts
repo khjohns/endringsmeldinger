@@ -139,13 +139,13 @@ const varseletsHjemmel = (s: Pick<Svar, 'standpunkter'>): Vederlagsvarselhjemmel
 };
 
 /** Utsagnene som gir brevet en tittel, når brevet ikke har krav eller svar. */
-const UTSAGN_MED_TITTEL = ['aksept', 'trekk', 'kunnskapsdato'] as const;
-
-/**
- * #2379, B-10: leseren godtar tittelen på forespørselen og begrunnelsen etter annet ledd b ett
- * trinn før skrivingen gir dem den, så en tilbakerulling ett trinn ikke stopper saken.
- */
-const LEST_MED_TITTEL: readonly string[] = ['foresporsel', 'foresporselssvar'];
+const UTSAGN_MED_TITTEL = [
+  'aksept',
+  'trekk',
+  'kunnskapsdato',
+  'foresporsel',
+  'foresporselssvar',
+] as const;
 
 const harUtsagnstittel = (art: string): art is (typeof UTSAGN_MED_TITTEL)[number] =>
   (UTSAGN_MED_TITTEL as readonly string[]).includes(art);
@@ -261,7 +261,6 @@ export function avvikITittelen(
     !d.utsagn.some(
       (x) =>
         harUtsagnstittel(x.art) ||
-        LEST_MED_TITTEL.includes(x.art) ||
         x.art === 'korrigering' ||
         x.art === 'retting' ||
         x.art === 'innlegg'

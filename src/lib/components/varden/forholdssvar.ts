@@ -15,7 +15,7 @@ import type { Regelsett } from '#kjerne/regler/regelsett.ts';
 import type { Forholdsresultat } from '#kjerne/regler/typer.ts';
 import { kategori } from '#kjerne/spor/forhold/format.ts';
 import { forholdstilfellet, harRisikoen } from '#kjerne/spor/forhold/tekst.ts';
-import type { Krav } from '#kjerne/typer.ts';
+import type { Krav, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import { definert, svarbrevet } from './kommandoer';
 import { FORHOLDSSVAR } from './tekster';
@@ -31,6 +31,8 @@ export interface Forholdssvarvalg {
   forbehold: string;
   /** U-13 i BF-49, OV-U6: svaret lagt til er byggherrens egen endringsordre etter § 31.3. */
   egenEndringsordre?: boolean;
+  /** Svaret et nytt svar ble fylt ut fra og erstatter (HF-U29, U-13 i BF-08). */
+  erstatter?: string;
 }
 
 export const tomtForholdssvar = (): Forholdssvarvalg => ({
@@ -39,6 +41,21 @@ export const tomtForholdssvar = (): Forholdssvarvalg => ({
   begrunnelser: {},
   forbehold: '',
 });
+
+/**
+ * Valgene for et nytt svar, fylt ut med standpunktene i svaret det erstatter (HF-U29, U-13 i
+ * BF-08). Begrunnelsene og forbeholdet skrives på nytt, som i vederlaget og fristen.
+ */
+export function valgFraForholdssvaret(svar: Svar): Forholdssvarvalg {
+  const varselet = svar.standpunkter.find((s) => s.art === 'rettidighet' && s.hjemmel === '32.2');
+  const forholdet = svar.standpunkter.find((s) => s.art === 'forhold');
+  return {
+    ...tomtForholdssvar(),
+    forSent: varselet?.art === 'rettidighet' ? !varselet.iTide : null,
+    resultat: forholdet?.art === 'forhold' ? forholdet.resultat : null,
+    erstatter: svar.id,
+  };
+}
 
 /** Forholdet slik skjemaet trenger det, lest av påberopelsen med kjernens regler. */
 export interface Forholdet {

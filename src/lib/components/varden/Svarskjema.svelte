@@ -39,11 +39,12 @@
     type Postvelger,
     type Skjemapunkt,
   } from './svarskjema';
-  import { HOVEDLINJER, LEGG_TIL, SKJEMA, SVARSKJEMA } from './tekster';
+  import { HOVEDLINJER, LEGG_TIL, SKJEMA, SVARSKJEMA, TIDLIGERE_SVAR } from './tekster';
   import { lagtTil as kommandoenLagtTil, type Korrespondansevalg } from './korrespondansen';
   import Lagttilmerknader from './Lagttilmerknader.svelte';
   import { vedleggskart } from './nysak';
   import type { Brevet } from './lesing';
+  import { enighetslinjer, senkningslinjer } from './tidligeresvar';
 
   let {
     kjernesak,
@@ -74,6 +75,7 @@
     onlagttil = () => {},
     tittel = SVARTITTEL[spor],
     forrigeSvar = null,
+    forrigeMedEndringsordre = false,
     forbeholdene,
     egnePunkter = false,
   }: {
@@ -136,6 +138,8 @@
     tittel?: string;
     /** Brevet med byggherrens forrige svar, når svaret er et nytt svar på kravet (HF-U29). */
     forrigeSvar?: Brevet | null;
+    /** Det forrige svaret er en endringsordre, som også står som den ble sendt (T-4 i BF-08). */
+    forrigeMedEndringsordre?: boolean;
     /**
      * Ett felt for forbeholdet per svar i brevet, i stedet for feltet for hele svaret, når brevet
      * har flere svar (LV-U81, #2451). `tekster.forbehold` sier da bare om et forbehold er skrevet.
@@ -274,8 +278,34 @@
       kanIkkeLages: HOVEDLINJER.kanIkkeLages,
       aarsak: (b) =>
         b && 'avvisning' in b && b.avvisning.regel === 'UGYLDIG_VURDERING' ? null : brevaarsak(b),
-      tilBrevkontrollen: (brevet) => onbrevkontroll({ kommando, ...brevet, virkninger }),
+      tilBrevkontrollen: (brevet) =>
+        onbrevkontroll({
+          kommando,
+          ...brevet,
+          virkninger: [...virkninger, ...detTidligereSvaret(kommando)],
+        }),
     });
+  }
+
+  /**
+   * Det svaret senker, og enighetene det avviker fra, slik kjernen forhåndsviser svaret (S-1 og
+   * S-2 i #2014, HF-U29 punkt 8, OV-U110).
+   */
+  function detTidligereSvaret(kommando: Record<string, unknown>): string[] {
+    // Bare et nytt svar erstatter det gjeldende; et svar på et varsel gjør det ikke (HF-U29 punkt 2).
+    const etter = kommando.type === 'revisjon' ? kjernesak.forhaandsvisning(kommando) : null;
+    if (!etter) return [];
+    const s = etter.visning.spor[spor];
+    return [
+      ...senkningslinjer(etter.utledning, spor, s.senkning, TIDLIGERE_SVAR.svaret),
+      ...enighetslinjer(
+        etter.utledning,
+        spor,
+        s.enigheterOmEldreSvar,
+        TIDLIGERE_SVAR.svaret,
+        (e) => e.gjeldendeSvar === 'avviker'
+      ).map((l) => l.join(' ')),
+    ];
   }
 
   const kommandoLagtTil = $derived(
@@ -334,7 +364,7 @@
   oppfolging={{
     tekst: SKJEMA.svarerPaa(kravbrevet, svarPaaGjeldendeKrav ? spor : undefined),
     brev: kravbrevet,
-    forrige: forrigeSvar ? SKJEMA.forrigeSvar(forrigeSvar) : undefined,
+    forrige: forrigeSvar ? SKJEMA.forrigeSvar(forrigeSvar, forrigeMedEndringsordre) : undefined,
   }}
   {onvedsiden}
   {lagtTil}

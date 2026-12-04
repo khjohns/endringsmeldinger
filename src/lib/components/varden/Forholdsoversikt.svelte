@@ -11,6 +11,7 @@
   import Brevtraad from './Brevtraad.svelte';
   import Sporside from './Sporside.svelte';
   import VarslerOgDatoer from './VarslerOgDatoer.svelte';
+  import Tidligeresvar from './Tidligeresvar.svelte';
   import TilknyttedeKrav from './TilknyttedeKrav.svelte';
   import {
     brevITraaden,
@@ -41,6 +42,7 @@
     handling,
     brevet,
     traadlenkene,
+    sporvisning = null,
   }: Sideprops = $props();
 
   const alle = $derived(brevene(u));
@@ -90,6 +92,13 @@
 
 <VarslerOgDatoer {u} {alle} spor="forhold" {regler} {onles} />
 
+<Tidligeresvar
+  {u}
+  spor="forhold"
+  {sporvisning}
+  svarbrev={alle.find((b) => b.id === u.spor.forhold.gjeldendeSvar?.dokument) ?? null}
+  kort
+/>
 <TilknyttedeKrav {u} {betegnelser} brev={alle} {onspor} />
 
 <style>
