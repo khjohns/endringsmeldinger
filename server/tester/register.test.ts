@@ -527,7 +527,7 @@ describe.skipIf(!TESTBASE_URL)('hver inngang i registeret mot testbasene', () =>
     }
   );
 
-  // Entra-sesjonen gir ingen prosjekttilgang før unntaket for godkjenneren (GFK-U5, del 4 i #831).
+  // Entra-sesjonen gir ingen prosjekttilgang før unntaket for godkjenneren (GFK-U5, opphevet av GFK-U34; del 4 i #831).
   it.each(hver)('%s: en Entra-sesjon uten medlemskap gir 403', async (_n, r) => {
     const svar = await kall(server.url, r.eksempel(sak), {
       bruker: entra,
