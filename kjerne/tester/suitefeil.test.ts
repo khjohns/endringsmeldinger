@@ -6,7 +6,14 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { kontrollfeil, suitenavn, vurder, type Mutasjon, type Rapport } from './feilrapport.ts';
+import {
+  kontrollfeil,
+  suitenavn,
+  TIDSAVBRUDD,
+  vurder,
+  type Mutasjon,
+  type Rapport,
+} from './feilrapport.ts';
 import SuitefeilReporter, { samleSuitefeil, type Suitefeil, type Testfil } from './suitefeil.ts';
 
 const ROT = '/kopi';
@@ -164,5 +171,55 @@ describe('uhåndterte feil i vurder og kontrollfeil (#1425)', () => {
     };
     expect(kontrollfeil(medUhaandtert, ROT)).toEqual(['uhåndtert: avvisning utenfor test']);
     expect(kontrollfeil(uten, ROT)).toEqual([]);
+  });
+});
+
+describe('tidsavbrudd mot SQL Server (#2489)', () => {
+  // Meldingene står i `node_modules/tedious/lib/connection.js` (`requestTimeout` og `cancelTimeout`).
+  it.each([
+    'Hook timed out in 240000ms.',
+    'Test timed out in 60000ms.',
+    'Timeout: Request failed to complete in 60000ms',
+    'Failed to cancel request in 5000ms',
+  ])('«%s» er et tidsavbrudd', (melding) => {
+    expect(TIDSAVBRUDD.test(melding)).toBe(true);
+  });
+
+  it.each([
+    'AssertionError: expected 1 to be 2',
+    "Login failed for user 'koe_kjoeretid_1'.",
+    'Failed to connect to 127.0.0.1:14331 in 5000ms',
+  ])('«%s» er ikke et tidsavbrudd', (melding) => {
+    expect(TIDSAVBRUDD.test(melding)).toBe(false);
+  });
+
+  const hoppetMaal = { fullName: 'M-1: forventning', status: 'skipped', failureMessages: [] };
+
+  it('en avbrutt forespørsel i beforeAll i målfila gir uavgjort, ikke «ikke oppdaget»', () => {
+    const rapport: Rapport = {
+      testResults: [fil(MAALFIL, [hoppetMaal])],
+      suitefeil: [
+        {
+          fil: `${ROT}/${MAALFIL}`,
+          suite: 'lagring',
+          melding: 'Failed to cancel request in 5000ms',
+        },
+      ],
+    };
+    const u = vurder(MUTASJON, rapport, ROT, MAALFILER);
+    expect(u.oppdaget).toBe(false);
+    expect(u.tidsavbrudd).toBe(true);
+  });
+
+  it('kontrollsak: en annen feil i beforeAll i målfila gir «ikke oppdaget»', () => {
+    const rapport: Rapport = {
+      testResults: [fil(MAALFIL, [hoppetMaal])],
+      suitefeil: [
+        { fil: `${ROT}/${MAALFIL}`, suite: 'lagring', melding: "Login failed for user 'x'." },
+      ],
+    };
+    const u = vurder(MUTASJON, rapport, ROT, MAALFILER);
+    expect(u.oppdaget).toBe(false);
+    expect(u.tidsavbrudd).toBe(false);
   });
 });

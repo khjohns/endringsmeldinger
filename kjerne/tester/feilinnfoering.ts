@@ -9823,6 +9823,7 @@ function navnefeil(muterte: { m: Mutasjon; tekst: string }[]): Map<string, strin
 async function kjoerMutasjon(m: Mutasjon, k: Arbeidskopi): Promise<Utfall> {
   const fil = join(k.rot, m.fil);
   const original = readFileSync(fil, 'utf8');
+  paagaar.add(m.id);
   try {
     writeFileSync(
       fil,
@@ -9831,6 +9832,7 @@ async function kjoerMutasjon(m: Mutasjon, k: Arbeidskopi): Promise<Utfall> {
     return vurder(m, await kjoerVitest(k, filerFor(m)), k.rot, maalfilene.get(m)!);
   } finally {
     writeFileSync(fil, original);
+    paagaar.delete(m.id);
   }
 }
 
@@ -9848,7 +9850,7 @@ async function arbeider(
     let u: Utfall;
     try {
       const filer = filerFor(m);
-      if (filer) await utvalgskontroll(k, filer);
+      if (filer) await utvalgskontroll(k, filer, m.id);
       u = await kjoerMutasjon(m, k);
       if (u.tidsavbrudd) {
         console.error(`${m.id} fikk tidsavbrudd og kjøres én gang til`);
@@ -9941,6 +9943,9 @@ const mutasjoner = delen.filter((m) => !ankerfeil.has(m.id));
 const ankerfeilIDelen = delen.flatMap((m) => ankerfeil.get(m.id) ?? []);
 /** Kontrollkjøringen av hvert utvalg, etter filene (`utvalgskontroll`). */
 const utvalgskontroller = new Map<string, Promise<void>>();
+
+/** Feilinnføringene som kjører i en kopi nå, for meldingen fra en kontrollkjøring som feiler (#2489). */
+const paagaar = new Set<string>();
 
 const antallKopier = Math.max(
   1,
@@ -10047,10 +10052,11 @@ async function kontrollkjoering(
  * som lekker mellom filene, kan gi et annet utfall. Hvert utvalg kjøres derfor én gang uten
  * mutasjon, i den kopien som først trenger det, og må være grønt uten hoppede tester.
  */
-function utvalgskontroll(k: Arbeidskopi, filer: string[]): Promise<void> {
+function utvalgskontroll(k: Arbeidskopi, filer: string[], foer: string): Promise<void> {
   const noekkel = [...filer].sort().join('\n');
   let kontroll = utvalgskontroller.get(noekkel);
   if (!kontroll) {
+    const andre = [...paagaar];
     kontroll = kontrollkjoering(k, filer).then((rapport) => {
       const feil = kontrollfeil(rapport, k.rot);
       const hoppet = rapport.testResults
@@ -10058,7 +10064,7 @@ function utvalgskontroll(k: Arbeidskopi, filer: string[]): Promise<void> {
         .filter((t) => t.status !== 'passed');
       if (feil.length || hoppet.length)
         throw new Error(
-          `Kontrollkjøringen av utvalget ${filer.join(', ')} er ikke grønn: ${[...feil, ...hoppet.map((t) => `${t.fullName}: ${t.status}`)].join('; ')}`
+          `Kontrollkjøringen av utvalget ${filer.join(', ')} før ${foer} er ikke grønn (feilinnføringene i de andre kopiene da den startet: ${andre.join(', ') || 'ingen'}): ${[...feil, ...hoppet.map((t) => `${t.fullName}: ${t.status}`)].join('; ')}`
         );
     });
     utvalgskontroller.set(noekkel, kontroll);
