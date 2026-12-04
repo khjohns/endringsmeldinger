@@ -34248,6 +34248,61 @@ Samlevedtaket er et *vedtak* med designdel og beslutningsdel.
 - Når godkjenningen bygges, og at den siste godkjenningen sender, står i GFK-U5 og GFK-U7.
 
 **Samler:** GFK-U1, GFK-U2, GFK-U6 og GFK-U8–GFK-U15.
+
+##### <a id="samlevedtak-godkjenningskjeden-2"></a>Samlevedtaket for fullmakten og godkjenningen, versjon 2 (GFK-U34)
+
+Teksten under er samlevedtaket [GFK-U34](#gfk-u34), vedtatt 04.12 av oppdragsgiver, slik det ble
+lagt fram i [vurderingen](../vedtaksregister/vurdering-godkjenningen-to-representanter-2026-12-04.md)
+som spørsmål 12, med svaret A. Grunnlaget er byggherrens prosedyre for endringsordre og KOE, slik
+oppdragsgiver gjenga den 04.12 i vurderingen. Samlevedtaket opphever [GFK-U30](#gfk-u30) og
+[GFK-U5](#gfk-u5). «s2» er andre setning i svaret.
+
+Samlevedtaket er et *vedtak* med beslutningsdel.
+
+1. Et svar fra byggherren som går gjennom fullmakten, også et avslag og et svar der verdien ikke
+   kan regnes, sendes når saksbehandleren har lagt det fram og en godkjenner har godkjent det.
+   Godkjenneren er en annen enn saksbehandleren og har fullmakt etter fullmaktsmatrisen til
+   verdien etter [GFK-U29](#samlevedtak-verdien), eller ubegrenset fullmakt når verdien ikke kan
+   regnes. Den som har ubegrenset fullmakt, sender ikke alene. (10 A; svaret 04.12 s2)
+2. Svaret på forseringsvarselet ([FO-U10](#samlevedtak-forsering) punkt 11) og byggherrens
+   innlegg ([GFK-U33](#gfk-u33)) går ikke gjennom godkjenningen. (7 A s3)
+3. Saksbehandleren og godkjenneren er medlemmer av prosjektet i et kontraktsteam på byggherrens
+   side. Mer kontrollerer ikke løsningen. Saksbehandleren velger godkjenneren blant disse.
+   (svaret 04.12 s1 og s3; 3 B s1)
+4. Godkjenneren bekrefter i løsningen at den har fullmakten etter punkt 1. Løsningen kontrollerer
+   ikke bekreftelsen, og uten den kan svaret ikke sendes. (5 A, med «den av de to» endret til
+   «godkjenneren»)
+5. Godkjenningen i løsningen, med identitet og tidspunkt i journalen, er den elektroniske
+   underskriften byggherrens prosedyre krever. (4 A s1)
+6. Brevet har saksbehandleren og godkjenneren som underskrivere. Avsenderen i journalen er
+   godkjenneren. Stillingen er den underskriveren selv har oppgitt i løsningen. (8 A, uten den
+   eksterne rådgiveren)
+
+###### Beslutningsdel
+
+- Godkjenneren logger inn med Catenda, og godkjenningen bygges uten å vente på Entra ID.
+  (4 A s1–s2) HR-dataene brukes ikke. (følger av 3 B og punkt 3)
+- At godkjenningen sender svaret med det samme, står i [GFK-U7](#gfk-u7), med [EO-U25](#eo-u25).
+
+###### Endret innhold
+
+- **E1** Lederkjeden fra HR-dataene, rollene, grensene per rolle og HR-kopien faller bort
+  (GFK-U30 punkt 1–6, designdelen og beslutningsdelen). Driften registrerer ikke lenger roller
+  eller grenser. Leddet om roller driften ikke har registrert, i FO-U10 punkt 11, blir uten
+  innhold.
+- **E2** Den som har ubegrenset fullmakt, sender ikke lenger alene (GFK-U29 punkt 10 første
+  ledd). Der GFK-U29 punkt 2 og 9 og beslutningsdelen i EO-U39 sier «krever hele kjeden», gjelder
+  punkt 1 her med ubegrenset fullmakt.
+- **E3** Godkjenneren er medlem av et kontraktsteam på byggherrens side og har den samme
+  tilgangen som andre medlemmer av teamet. Tilgangen for en godkjenner uten medlemskap (GFK-U30
+  punkt 7, som samlet GFK-U9) faller bort.
+- **E4** Underskriften: «den siste godkjenneren» i LV-U88 punkt 6 er godkjenneren etter punkt 1,
+  og stillingen hentes ikke fra HR-dataene (LV-U65 s1). GFK-U32 og EO-U39 punkt 3, med to
+  underskrifter, står.
+- **E5** Får brevet nytt nummer etter [GFK-U31](#gfk-u31), godkjenner godkjenneren på nytt.
+  Tredje setning i GFK-U31, om rollen, HR-kopien og grensen, faller bort.
+
+**Opphever:** GFK-U30 og GFK-U5.
 '''
 
 [[gruppe.vedtak]]
@@ -35803,6 +35858,107 @@ anbefalt = true
 navn = "B"
 tekst = '''
 Byggherrens innlegg går gjennom godkjenningen etter fullmakten. Fordi verdien ikke kan regnes, kan den som har ubegrenset fullmakt, sende innlegget alene, og alle andre trenger hele kjeden.'''
+forkastet = true
+
+
+[[gruppe.vedtak]]
+klasse = "vedtak"
+beslutningsdel = "avsnittet «Beslutningsdel» i samlevedtaket"
+id = "GFK-U34"
+dato = 2026-12-04
+hvem = "oppdragsgiver"
+kilde = ["#818"]
+sporsmal = '''
+Spørsmålene 1–12 og svarene står ordrett i [vurderingsfila](https://github.com/khjohns/endringsmeldinger/blob/277f281ccdcd9eaa8c138b15beb94daa6b4fe4a2/docs/vedtaksregister/vurdering-godkjenningen-to-representanter-2026-12-04.md). Spørsmål 12 ordrett, med punkt 1–6 og følgene i samme fil under «Spørsmål 12: lesningen av svaret»:
+
+**12. Utkastet etter svaret 04.12 (juridisk).** Punkt 1–6 erstatter punkt 1–8 i utkastet over.
+- **A (anbefalt):** Ja, som punkt 1–6, med følgene.
+- **B:** Som A, men har saksbehandleren selv fullmakten, kan en annen i teamet godkjenne uten fullmakt.'''
+valgt = "12 A"
+svar = '''
+Oppdragsgiver 04.12, ordrett. Spørsmål 1–4: «A, A, B, A». Spørsmål 5–9: «A, B, A, A. A». Spørsmål 10 og 11: «Dropp dette med ekstern rådgiver. Fullmaktshaver må uansett godkjenne. Hvis brukere/saksbehandler først har tilgang (medlem av prosjekt og riktig team) så er det tilstrekkelig. Ellers: 10 A». Spørsmål 12: «A». Det er 12 A.'''
+forhold = [
+  { art = "opphever", vedtak = "gfk-u30" },
+  { art = "opphever", vedtak = "gfk-u5" },
+  { art = "endrer", vedtak = "gfk-u29" },
+  { art = "endrer", vedtak = "gfk-u31" },
+  { art = "endrer", vedtak = "eo-u39" },
+  { art = "endrer", vedtak = "lv-u65" },
+  { art = "endrer", vedtak = "lv-u88" },
+]
+folge = '''
+Teksten står under tabellen, i [Samlevedtaket for fullmakten og godkjenningen, versjon 2](#samlevedtak-godkjenningskjeden-2). Alternativ 12 A ble stilt som «Ja, som punkt 1–6, med følgene.» og står her i vedtaksform. De forkastede alternativene fra spørsmål 1–10 står med nummeret. Spørsmål 6 og 11 er ikke ført med forkastede alternativer, og heller ikke den delen av 2 A som gjaldt den eksterne rådgiveren, fordi svaret 04.12 tok ut den eksterne rådgiveren og bekreftelsen av ansettelsen. Prøvingen mot vedtakene og kontrollen av utkastet står i vurderingsfila. Står: GFK-U7, GFK-U32, GFK-U33 og EO-U39 punkt 3. Bygges i #818.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "12 A"
+tekst = '''
+Utkastet i spørsmål 12 i vurderingsfila gjelder som samlevedtaket for fullmakten og godkjenningen, versjon 2, med punkt 1–6 og følgene. Det opphever GFK-U30 og GFK-U5.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "12 B"
+tekst = '''
+Som A, men har saksbehandleren selv fullmakten, kan en annen i teamet godkjenne uten fullmakt.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "1 B"
+tekst = '''
+Som i dag: lederlinja oppover, til og med den første med dekkende grense.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "2 B"
+tekst = '''
+To godkjennere i tillegg til saksbehandleren, alltid.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "3 A"
+tekst = '''
+Saksbehandleren velger godkjenneren blant dem driften har registrert med en rolle etter skriftlig bestilling fra byggherren. Løsningen kontrollerer at grensen dekker verdien. HR-dataene brukes ikke.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "3 C"
+tekst = '''
+Som i dag: kjeden hentes fra HR-dataene.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "4 B"
+tekst = '''
+Som A, men brevet signeres i tillegg i en egen løsning for elektronisk signatur.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "5 B"
+tekst = '''
+Godkjenneren bekrefter alltid at minst én av de to har fullmakt til verdien, eller ubegrenset fullmakt når verdien ikke kan regnes. Løsningen kontrollerer ikke bekreftelsen.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "7 B"
+tekst = '''
+Som A, men den som har ubegrenset fullmakt, kan sende alene, som i dag.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "8 B"
+tekst = '''
+Som A, men stillingen registreres av driften.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "9 B"
+tekst = '''
+Én post per svar, som endrer enkeltpunktene i GFK-U30.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "10 B"
+tekst = '''
+«Et svar fra byggherren i en KOE-sak og endringsordren i en EO-sak …», som spørsmål 7. Svaret på vederlagskravet i forseringssaken og registreringen i en EO-sak krever da ikke to representanter.'''
 forkastet = true
 
 [[gruppe]]

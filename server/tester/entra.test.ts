@@ -6,7 +6,7 @@
  *
  * Kildene er akseptkriteriene for del 1 i kartleggingen i #831, sikkerhets-
  * invariantene i CLAUDE.md (én `aktor_id`, samme issuer og normaliserte subjekt,
- * fail-closed for identiteten, CSRF i autentiseringen) og GFK-U5 (Entra-sesjonen
+ * fail-closed for identiteten, CSRF i autentiseringen) og GFK-U5, opphevet av GFK-U34 (Entra-sesjonen
  * gir ingen prosjekttilgang). At hver saks- og prosjektinngang gir 403 for en
  * Entra-sesjon, prøves i `register.test.ts`.
  */
@@ -439,7 +439,7 @@ describe.skipIf(!TESTBASE_URL)('innloggingen med Entra ID mot testbasen', () => 
     expect(kapselverdi(svar, SESJON)).toBeDefined();
   });
 
-  it('roller og grupper i ID-tokenet gir ingen prosjekttilgang (kriterium 4, GFK-U5)', async () => {
+  it('roller og grupper i ID-tokenet gir ingen prosjekttilgang (kriterium 4, GFK-U5, opphevet av GFK-U34)', async () => {
     const oid = await registrert();
     const { sesjon } = await loggInn((n) =>
       signer({ ...gyldig(n, oid), roles: ['admin'], groups: [randomUUID()] }, utsteder.noekkel)
