@@ -21,9 +21,18 @@
 // Hvert steg skriver loggen i <utdata>/logg.txt og skjermbildene i en egen mappe per kjøring
 // (standard <tmp>/catenda-ui), og ender med exit 1, et skjermbilde og navnet på velgeren når en
 // velger ikke treffer. Skjermbildene viser prosjektdata og legges ikke i repoet eller et issue.
-// Skriptet lagrer ingen passord eller tokener, og loggen har adressene uten spørring og fragment.
+// Skriptet lagrer ingen passord. Kapslene for innloggingen ligger i profilmappa utenfor repoet,
+// lesbare bare for eieren, som resten av Chrome-profilen. Loggen har adressene uten spørring og
+// fragment.
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, realpathSync } from 'node:fs';
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, isAbsolute } from 'node:path';
@@ -38,32 +47,36 @@ import { fileURLToPath } from 'node:url';
 export const VELGERE = {
   // Knappen på topiclista som åpner skjemaet for en ny topic.
   nyTopic: [
-    (s) => s.getByRole('button', { name: /^(ny|nytt|new|create|opprett)\b.*(topic|issue|sak)/i }),
-    (s) => s.getByRole('link', { name: /^(ny|nytt|new|create|opprett)\b.*(topic|issue|sak)/i }),
+    (s) => s.locator('[data-track-id="Open new topic form"]'),
+    (s) => s.getByRole('link', { name: /^(åpne skjema for ny sak|new topic)$/i }),
     (s) => s.locator('[data-test*="new-issue" i], [data-testid*="new-issue" i], [data-test*="create-issue" i]'),
     (s) => s.getByRole('button', { name: /^(\+|ny|nytt|new)$/i }),
   ],
   // Tittelfeltet i skjemaet for en ny topic.
   tittel: [
+    (s) => s.getByPlaceholder(/^legg til en tittel/i),
     (s) => s.getByLabel(/^(tittel|title)/i),
     (s) => s.getByPlaceholder(/(tittel|title)/i),
     (s) => s.locator('input[name="title"], input[name*="title" i]'),
   ],
   // Feltet for typen (topic_type). Er det en vanlig <select>, velges typen med selectOption.
   type: [
+    (s) => s.locator('xpath=//*[normalize-space(text())="Type"]/following::button[1]'),
     (s) => s.getByLabel(/^(type|topic type|sakstype)$/i),
     (s) => s.getByRole('combobox', { name: /type/i }),
     (s) => s.locator('select[name*="type" i]'),
   ],
   // Valget i en nedtrekksliste som ikke er <select>; navnet er typen.
   typevalg: [
+    (s, navn) => s.getByRole('menuitem', { name: navn, exact: true }),
     (s, navn) => s.getByRole('option', { name: navn, exact: true }),
     (s, navn) => s.getByText(navn, { exact: true }),
   ],
   // Knappen som lagrer den nye topicen.
   lagreTopic: [
-    (s) => s.getByRole('button', { name: /^(lagre|opprett|save|create|ok)$/i }),
+    (s) => s.getByRole('button', { name: /^(send inn|lagre|opprett|save|create|ok)$/i }),
     (s) => s.locator('button[type="submit"]'),
+    (s) => s.getByText(/^send inn$/i),
   ],
   // Knappen eller menyvalget som kopierer lenken til topicen.
   kopierLenke: [
@@ -73,11 +86,17 @@ export const VELGERE = {
   ],
   // Delen av topicen med dokumentreferansene (lenkede dokumenter).
   dokumentreferanser: [
+    // Catenda Hub: dokumentene står under «Relaterte elementer» i sidepanelet.
+    (s) => s.locator('[class*="libraries--"]'),
     (s) => s.getByRole('region', { name: /(dokument|document)/i }),
     (s) => s.locator('section, div').filter({ has: s.getByRole('heading', { name: /(dokument|document)/i }) }).last(),
   ],
+  // Knappen som viser og skjuler sidepanelet på topicen (veksler).
+  sidepanel: [(s) => s.locator('[data-region-toggle="side-panel"]')],
   // Delen av topicen med kommentarene.
   kommentarer: [
+    // Catenda Hub: kommentarene er `comment--<hash>` i en `list--<hash>` (CSS-moduler).
+    (s) => s.locator('[class*="list--"]').filter({ has: s.locator('[class*="comment--"]') }),
     (s) => s.getByRole('region', { name: /(kommentar|comment)/i }),
     (s) => s.locator('section, div').filter({ has: s.getByRole('heading', { name: /(kommentar|comment)/i }) }).last(),
   ],
@@ -347,6 +366,11 @@ export async function kjoer(a, { foer } = {}) {
     headless: a.hodeloes,
     viewport: { width: 1440, height: 900 },
   });
+  // Catenda holder innloggingen i øktkapsler, som Chrome kaster når nettleseren lukkes, også
+  // i en vedvarende profil. `logg-inn` lagrer dem i profilmappa, og de andre stegene legger dem inn.
+  const kapselfil = join(a.profilsti, 'catenda-ui-kapsler.json');
+  if (a.steg !== 'logg-inn' && existsSync(kapselfil))
+    await kontekst.addCookies(JSON.parse(readFileSync(kapselfil, 'utf8')));
   let side;
 
   async function bilde(navn) {
@@ -408,6 +432,8 @@ export async function kjoer(a, { foer } = {}) {
     await rl.question('Logg inn i Catenda i vinduet, og trykk Enter her når du ser prosjektet. ');
     rl.close();
     logg(`innlogget side: ${utenSporring(side.url())}`);
+    writeFileSync(kapselfil, JSON.stringify(await kontekst.cookies()), { mode: 0o600 });
+    logg('kapslene for innloggingen er lagret i profilmappa');
     await bilde('innlogget');
   }
 
@@ -446,7 +472,12 @@ export async function kjoer(a, { foer } = {}) {
     const topic = side.url();
     for (;;) {
       // Bare i kommentarene til topicen med tittelen, så en annen topic på siden ikke teller.
-      const tittelVises = await side.getByText(a.tittel).first().isVisible().catch(() => false);
+      const tittelVises = await side
+        .getByText(a.tittel)
+        .filter({ visible: true })
+        .first()
+        .isVisible()
+        .catch(() => false);
       const kommentarer = tittelVises ? await finn('kommentarer', { tid: 5_000 }).catch(() => null) : null;
       const tekst = kommentarer ? await kommentarer.innerText() : '';
       const treff = APPENS_KOMMENTARER.find((k) => k.moenster.test(tekst));
@@ -505,8 +536,19 @@ export async function kjoer(a, { foer } = {}) {
   async function etterLevering() {
     await aapne(a.topic);
     await bilde('topic');
+    // Knappen veksler, så panelet åpnes bare når dokumentreferansene ikke vises.
+    if (!(await finn('dokumentreferanser', { tid: 2_000 }).catch(() => null)))
+      await (await finn('sidepanel')).click();
     for (const del of ['dokumentreferanser', 'kommentarer']) {
-      const loc = await finn(del);
+      const loc = await finn(del).catch((feil) => {
+        // En topic uten kommentarer er et utfall, ikke en feil i velgeren.
+        if (del === 'kommentarer' && feil instanceof Velgerfeil) return null;
+        throw feil;
+      });
+      if (!loc) {
+        logg('kommentarer: ingen på topicen');
+        continue;
+      }
       await loc.scrollIntoViewIfNeeded();
       const tekst = (await loc.innerText()).replace(/\s+/g, ' ').trim();
       logg(`${del}: ${tekst.slice(0, 2000)}`);
