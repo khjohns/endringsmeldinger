@@ -996,6 +996,9 @@ try {
   await te.goto(`${FRONTEND}/${katalog.prosjekt}`);
   await te.getByText(tittel).filter({ visible: true }).first().waitFor({ timeout: 30_000 });
   await te.screenshot({ path: join(UT, 'saksliste-te.png'), fullPage: true });
+  // #1508: utkastet fra skjemaet for ny sak fjernes når påberopelsen er sendt.
+  if (OPPRETTES && (await te.getByText('Utkast · ikke sendt').count()))
+    throw new Error('Sakslisten viser utkastet etter at påberopelsen er sendt');
   klippet.push(...(await klipperInnhold(te)).map((k) => `TE: ${k} i sakslisten`));
   if (klippet.length) throw new Error(`Saken klipper innhold brukeren ikke kan rulle til: ${klippet.join(', ')}`);
   await TESTSAKEN?.iNettleseren?.({ te, bh, saksrute: `${FRONTEND}${saksrute}`, ut: UT });
@@ -1117,6 +1120,31 @@ try {
     await te.screenshot({ path: join(UT, 'klokke-sendt.png'), fullPage: true });
   }
   if (OPPRETTES) {
+    // #1508: det påbegynte utkastet står i nettleseren og i sakslisten som «Utkast · ikke sendt»
+    // for TE, og skjemaet åpnes fra det igjen. BH ser det ikke.
+    const felt = Object.values(SKJEMAETS_FORHOLD)[0];
+    await te.goto(`${FRONTEND}/${katalog.prosjekt}/ny`);
+    await te.getByRole('heading', { name: 'Nytt krav om endringsordre', level: 1 }).waitFor({ timeout: 30_000 });
+    await te.getByRole('button', { name: felt.gruppe }).click();
+    await te.getByRole('radio', { name: felt.forhold }).click();
+    await te.getByLabel('Tittel på saken').fill('Påbegynt påberopelse');
+    await te.goto(`${FRONTEND}/${katalog.prosjekt}`);
+    await te.getByText('Utkast · ikke sendt').waitFor({ timeout: 30_000 });
+    await te.screenshot({ path: join(UT, 'saksliste-utkast-te.png'), fullPage: true });
+    await bh.goto(`${FRONTEND}/${katalog.prosjekt}`);
+    await bh.getByText(tittel).filter({ visible: true }).first().waitFor({ timeout: 30_000 });
+    if (await bh.getByText('Påbegynt påberopelse').count()) throw new Error('BH ser TEs utkast i sakslisten');
+    await te.getByRole('link', { name: 'Påbegynt påberopelse' }).click();
+    await te.getByLabel('Tittel på saken').waitFor({ timeout: 30_000 });
+    if ((await te.getByLabel('Tittel på saken').inputValue()) !== 'Påbegynt påberopelse')
+      throw new Error('Skjemaet for ny sak åpnes ikke fra utkastet');
+    await te.getByRole('button', { name: 'Avbryt', exact: true }).click();
+    await te.getByRole('dialog').getByRole('button', { name: 'Forkast utkast', exact: true }).click();
+    await te.waitForURL(new RegExp(`/${katalog.prosjekt}$`), { timeout: 30_000 });
+    await te.waitForLoadState('networkidle');
+    if (await te.getByText('Utkast · ikke sendt').count()) throw new Error('Det forkastede utkastet står i sakslisten');
+    console.log('TE  utkastet til påberopelsen: i sakslisten, åpnet igjen og forkastet (#1508)');
+
     // S2 i #1414: «Avbryt» fører til sakslisten uten melding, og ingen sak opprettes. Dialogen har
     // de samme knappene som de andre dialogene (designvalget 17.11 i #2119).
     await te.goto(`${FRONTEND}/${katalog.prosjekt}/ny`);

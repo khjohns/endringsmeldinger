@@ -58,6 +58,7 @@ function aapne(
 ) {
   const onsendt = vi.fn();
   const onavbrutt = vi.fn();
+  const onendret = vi.fn();
   const vedleggForNySak = lagVedleggsgrense();
   render(NySak, {
     sakId: 'ny-sak',
@@ -68,8 +69,9 @@ function aapne(
     gjenoppta,
     onsendt,
     onavbrutt,
+    onendret,
   });
-  return { send, onsendt, onavbrutt, vedleggForNySak };
+  return { send, onsendt, onavbrutt, onendret, vedleggForNySak };
 }
 
 const velgFiler = (...filer: File[]) =>
@@ -313,6 +315,32 @@ describe('skjemaet for ny sak (BF-05)', () => {
     await fyllIrregulaerEndring();
     expect(tidslinja().getByText('15. september 2026')).toBeTruthy();
     expect(tidslinja().getByText('Mottok pålegget')).toBeTruthy();
+  });
+
+  it('#1508: skjemaet gir det som er skrevet mens TE skriver, når forholdet er valgt, og åpnes fra utkastet', async () => {
+    const { onendret } = aapne();
+    await fireEvent.input(screen.getByLabelText('Tittel på saken'), {
+      target: { value: 'Før forholdet' },
+    });
+    expect(onendret).not.toHaveBeenCalled();
+    await fyllIrregulaerEndring();
+    const sist: Utfylling = onendret.mock.lastCall![0];
+    expect(sist).toEqual({
+      forhold: { gruppe: 'ENDRING', kode: 'IRREG' },
+      tittel: 'Teglforblending på fasaden',
+      beskrivelse: BESKRIVELSE,
+      dato: '2026-09-15',
+      endringsordre: '',
+      vedlegg: [],
+    });
+    cleanup();
+    aapne(undefined, { utkast: sist });
+    expect((screen.getByLabelText('Tittel på saken') as HTMLInputElement).value).toBe(
+      'Teglforblending på fasaden'
+    );
+    expect((screen.getByLabelText('Beskrivelse av pålegget') as HTMLTextAreaElement).value).toBe(
+      BESKRIVELSE
+    );
   });
 
   it('U-6: brevkontrollen viser brevet fra kjernen, og «Tilbake» beholder det som er skrevet', async () => {

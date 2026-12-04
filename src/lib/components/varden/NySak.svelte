@@ -64,6 +64,7 @@
     gjenoppta = null,
     onsendt,
     onavbrutt,
+    onendret,
   }: {
     /** ID-en saken får (`NySak.sakId`). */
     sakId: string;
@@ -71,11 +72,13 @@
     /** Koden saken vil få og kontraktsforkortelsen, lest før brevet vises (LV-U46). */
     hentMerking: () => Promise<Saksmerking>;
     vedleggForNySak: VedleggForNySak;
-    /** Skjemaet fra et forsøk med usikkert utfall, så et nytt forsøk sender det samme (#1526). */
+    /** Skjemaet slik TE forlot det, eller fra et forsøk som ikke ble lagret (#1508, #1526). */
     utkast?: Utfylling | null;
     gjenoppta?: NySak | null;
     onsendt: (sakId: string) => void;
     onavbrutt: () => void;
+    /** Skjemaet hver gang det endres, når forholdet er valgt (#1508). */
+    onendret?: (utkast: Utfylling) => void;
   } = $props();
   const uid = $props.id();
   const id = (felt: string) => `${uid}-${felt}`;
@@ -150,6 +153,9 @@
     dato,
     endringsordre,
     vedlegg,
+  });
+  $effect(() => {
+    if (forhold) onendret?.($state.snapshot(utfylling()));
   });
 
   // Velgeren fra `/mockup` (arbeidsvalg 02.11): gruppene er felt sammen til TE åpner én,
