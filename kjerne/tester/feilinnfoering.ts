@@ -9566,6 +9566,19 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtittel.ts`,
     endringer: [["['foresporsel', 'foresporselssvar'];", "['foresporselssvar'];"]],
     mal: ['en forespørsel med tittel leses med tittelen'],
+    id: 'F2013a',
+    feilklasse:
+      'korrigeringen av datoen godtas etter at totalentreprenøren har trukket påberopelsen (MM-U68)',
+    fil: `${K}/spor/forhold/kommando.ts`,
+    endringer: [
+      [
+        "  if (u.spor.forhold.trukket)\n    return avvis(\n      'KRAV_TRUKKET',\n      'Totalentreprenøren har trukket påberopelsen",
+        "  if (false as boolean)\n    return avvis(\n      'KRAV_TRUKKET',\n      'Totalentreprenøren har trukket påberopelsen",
+      ],
+    ],
+    mal: [
+      'MM-U68: korrigeringen avvises og tilbys ikke etter at totalentreprenøren har trukket påberopelsen',
+    ],
   },
 ];
 
