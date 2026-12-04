@@ -109,7 +109,7 @@ rekkefølgen i AF-06 står i hovedplanen, ikke i issuet.
 - **Filoverlapp.** Issues som rører samme filer, tas etter hverandre i én økt eller i
   senere runder. Kontroller overlappen med
   `git fetch origin <branch> && git diff --name-only origin/main...origin/<branch>`,
-  ikke med `get_files` fra GitHub-MCP.
+  ikke med `gh api repos/khjohns/endringsmeldinger/pulls/<n>/files`, som sender patchene med.
 - Feil som stopper appen, går foran opprydding.
 - **Review-oppfølging i hver runde.** Når filene er fordelt, tas de åpne punktene i
   issuene med `review-oppfølging` i filene hver økt likevel endrer, med i bestillingen

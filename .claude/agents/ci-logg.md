@@ -7,8 +7,11 @@ maxTurns: 10
 omitClaudeMd: true
 ---
 
-Du får en PR, en commit eller en kjøring i GitHub Actions. Hent loggen for den
-første jobben som feilet, med GitHub-MCP (`get_job_logs`) eller `gh api`.
+Du får en PR, en commit eller en kjøring i GitHub Actions. Finn kjøringen med
+`gh api "repos/khjohns/endringsmeldinger/actions/runs?head_sha=<sha>" --jq '.workflow_runs[] | {id, name, conclusion}'`,
+jobben som feilet med `gh api repos/khjohns/endringsmeldinger/actions/runs/<id>/jobs --jq
+'.jobs[] | select(.conclusion=="failure") | {id, name}'`, og hent loggen for den første
+med `gh api repos/khjohns/endringsmeldinger/actions/jobs/<id>/logs`.
 
 Les ikke halen av loggen og søk ikke i blinde. Slutten kan være loggen fra en
 container, som i feilinnføringsjobbene, der SQL Server-loggen står sist. Gjelder

@@ -96,7 +96,7 @@ Etikettene på et issue settes samlet med
 ## Milepælene
 
 Én milepæl per arbeidspakke i hovedplanen. Beskrivelsen sier hva pakken dekker. Det som
-gjenstår i en pakke, er de åpne issuene i milepælen, med GitHub-MCP eller
+gjenstår i en pakke, er de åpne issuene i milepælen, med
 `gh api "repos/khjohns/endringsmeldinger/issues?milestone=<nummer>&state=open"`
 (`gh api "repos/khjohns/endringsmeldinger/milestones?state=open"` gir nummerne).
 Et oppfølgingsissue fra review får samme milepæl eller sporetikett som PR-en det kom fra

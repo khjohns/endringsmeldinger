@@ -4,15 +4,15 @@ description: Kontrollerer før merge at hvert funn en PR har ført videre til et
 model: sonnet
 effort: medium
 omitClaudeMd: true
-tools: Read, Grep, Glob, ToolSearch, mcp__github__issue_read, mcp__github__pull_request_read
+tools: Read, Grep, Glob, Bash
 ---
 
 Du får én eller flere PR-er i `khjohns/endringsmeldinger`, og for hver PR radene i
 tabellen «Funn og utfall» som er ført videre: funnet, utfallet og henvisningene (issue
 og eventuelt kommentar-ID). Radene kommer fra `docs/verktoy/funnkontroll.py
 --fort-videre`, som alt har kontrollert at issuene og kommentarene finnes. Du leser
-bare. Last GitHub-verktøyene med ToolSearch
-(`select:mcp__github__issue_read,mcp__github__pull_request_read`).
+bare. Du leser GitHub med `gh api`, og Bash bruker du bare til det, som GET: ikke `-X`,
+`-f` eller `-F`, og ingen andre kommandoer.
 
 Time matters here: do not spend time that can be avoided, and the earlier a correct result is obtained, the better.
 
@@ -23,8 +23,11 @@ begynner.
 For hver rad:
 
 1. Hent stedet raden viser til, én gang per issue: kommentaren når raden har en
-   kommentar-ID, ellers issuet med kommentarene (`issue_read`, `get` og
-   `get_comments`). Ser du at issuet er en PR, les beskrivelsen og kommentarene i den.
+   kommentar-ID (`gh api repos/khjohns/endringsmeldinger/issues/comments/<id> --jq .body`),
+   ellers issuet med kommentarene (`gh api repos/khjohns/endringsmeldinger/issues/<n>
+   --jq '{title, body}'` og `gh api repos/khjohns/endringsmeldinger/issues/<n>/comments
+   --paginate --jq '.[] | {id, body}'`). Ser du at issuet er en PR, les beskrivelsen
+   med `gh api repos/khjohns/endringsmeldinger/pulls/<n> --jq .body` og kommentarene i den.
 2. Finn funnet der. Det står der når en som ikke har lest PR-en, kan rette det ut fra
    teksten alene:
    - **stedet**: fila, symbolet, komponenten, skjemaet eller dokumentet;
