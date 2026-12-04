@@ -118,7 +118,9 @@ for posten (VS-U87 punkt 23 og beslutningsdelen). `saerskilt` er postene utenfor
 står. `trekker` er kravpostene fra forrige versjon TE trekker; hver kravpost i forrige versjon
 er med eller trekkes. `trekker_saerskilt` er postene utenfor fra forrige versjon TE trekker
 (`produktivitet`); posten etter punkt 34.1.3 annet ledd i forrige versjon er med eller trekkes.
-Posten etter punkt 34.1.3 annet ledd kan ha datoen TE oppgir å ha blitt klar over at utgiftene
+Posten etter punkt 34.1.3 annet ledd har oppgjørsform som en kravpost (`oppgjoersform`, med
+`beloep`, `anslag` eller `kostnadsoverslag`), uten justerte enhetspriser og varsel ennå
+(OV-U106, OV-U107). Den kan ha datoen TE oppgir å ha blitt klar over at utgiftene
 ville påløpe (`klar_over_utgiftene`), bare i den første versjonen med posten, når kravet er det
 første varselet løsningen kjenner."""
 felt = ["id", "spor", "erstatter", "kravposter", "saerskilt", "trekker", "trekker_saerskilt"]
@@ -185,8 +187,9 @@ beskrivelse = """
 Om varselet kom i tide: § 32.2 i grunnlaget, § 34.1.2, § 34.1.3, § 34.3.3 eller
 § 34.4 i vederlaget, § 33.4 i fristen. `gjelder` er kravversjonen, eller TEs varsel
 etter § 33.4, § 34.1.2 eller § 34.1.3. Etter § 34.3.3 og § 34.4 er `gjelder`
-kravposten. Når varselet etter § 34.1.3 kom for sent, er `begrenset_beloep` det
-byggherren godkjenner for posten etter § 34.1.3 annet ledd etter begrensningen."""
+kravposten. Når varselet etter § 34.1.3 kom for sent og byggherren godkjenner fast sum
+for posten etter § 34.1.3 annet ledd, er `begrenset_beloep` det byggherren godkjenner for
+posten etter begrensningen. Ellers står begrensningen uten beløp (OV-U106)."""
 felt = ["id", "art", "gjelder", "hjemmel", "i_tide", "begrenset_beloep"]
 grunnlag = "KA-U4, MM-U1, MM-U8, VS-U3, VS-U5, OV-U22, KA-U64, VS-U56"
 
@@ -194,14 +197,14 @@ grunnlag = "KA-U4, MM-U1, MM-U8, VS-U3, VS-U5, OV-U22, KA-U64, VS-U56"
 art = "oppgjoersform"
 spor = ["vederlag"]
 beskrivelse = """
-Standpunktet til TEs oppgjørsform for kravposten `gjelder`, med TEs oppgjørsform
-som `hjemmel`: § 34.2.2 for tilbudet, § 34.3 eller § 34.4 for en beregningsregel.
+Standpunktet til TEs oppgjørsform for kravposten `gjelder`, eller for den særskilte
+posten (`saerskilt`, `produktivitet`), med TEs oppgjørsform som `hjemmel`: § 34.2.2 for tilbudet, § 34.3 eller § 34.4 for en beregningsregel.
 `aksepterer` er om byggherren aksepterer tilbudet eller godtar beregningsregelen.
 Uten aksept står oppgjørsformen byggherren mener (`oensket_oppgjoersform`), som kan
 mangle når byggherren krever et spesifisert tilbud (`krever_tilbud`) for en
 beregningsregel. Appen avgjør ikke om § 34.3 eller § 34.4 gjelder."""
-felt = ["id", "art", "gjelder", "hjemmel", "aksepterer", "oensket_oppgjoersform", "krever_tilbud"]
-grunnlag = "VS-U3, KA-U4, KA-U57, KA-U69, KA-U71, arbeidsvalget i #479, navnene 09.11 og 10.11 i #1663"
+felt = ["id", "art", "gjelder", "saerskilt", "hjemmel", "aksepterer", "oensket_oppgjoersform", "krever_tilbud"]
+grunnlag = "VS-U3, KA-U4, KA-U57, KA-U69, KA-U71, OV-U106, arbeidsvalget i #479, navnene 09.11 og 10.11 i #1663, svaret 04.12 i #1294"
 
 [[standpunkt]]
 art = "justering"
@@ -370,6 +373,23 @@ ikke forstått. Protest, bestridelse og byggherrens senere begrunnelse sendes so
 forstått."""
 felt = ["id", "art", "gjelder"]
 grunnlag = "OV-U97, MM-U47, MM-U48, MM-U44, MM-U56, GR-U27, LV-U53, LV-U27, KA-U46, B-17"
+
+[[utsagn]]
+art = "henvisning_til_svar"
+avsender = "BH"
+beskrivelse = """
+Byggherrens henvisning til et svar på forholdet byggherren har gitt utenfor løsningen, i et
+brev fra løsningen med svar på vederlag eller frist mens gjeldende versjon av påberopelsen
+ikke er besvart og forholdet ikke er avklart ved frafall. `gjelder` er versjonen av
+påberopelsen. Dokumentet er en registrert korrespondanse fra byggherren (`korrespondanse`),
+eller `dokumenttype` (brev, e-post eller annet dokument), `dato` og en kort `identifikasjon`.
+Brevet har henvisningen i punktet «Forbehold» i stedet for forbeholdet. Opplysningen er
+byggherrens egen, og løsningen kontrollerer ikke at byggherren har svart. Henvisningen gir
+ikke noe svar på forholdet og følger ikke med en ny versjon av påberopelsen. Høyst én i
+brevet, ikke sammen med et svar på forholdet, og et registrert brev med den gjør saken ikke
+forstått."""
+felt = ["id", "art", "gjelder", "korrespondanse", "dokumenttype", "dato", "identifikasjon"]
+grunnlag = "GR-U34 punkt 1, 6 og 7, OV-U45, LV-U53, B-17"
 
 # ---------------------------------------------------------------------------
 # Delene i svaret og dokumentet.

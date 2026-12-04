@@ -76,8 +76,9 @@ denne skillen.
    Hent commiten fra `origin` ved review. Ved bygging bruker Codex
    [byggeprofilen og grenen fra `main`](../codex/bygging.md).
 3. **Bestillingen til verktøyet** følger malen under for review og bygging. For sparring
-   bruker du teksten fra byggeøkta. Codex leser diffen for review fra `diff.patch` i kjøremappa.
-   For Gemini står den i bestillingen (gemini-skillen, «Kartlegging og review uten skriving»).
+   bruker du teksten fra byggeøkta. Codex leser diffen for review fra `diff.patch` i kjøremappa,
+   laget mot basen som commit (codex-skillen, «Review og sparring»). Gemini kjører `git diff`
+   i klonen (gemini-skillen, «Kartlegging og review uten skriving»).
    Legg tekst fra GitHub i filer og vis til filene i bestillingen. Ved bygging legges
    issuet og de relevante kommentarene i `issue.md` i kjøremappa. Hent kommentarene etter
    gemini-skillen, «Bestillingen». For Codex legges filene i kjøremappa. For Gemini legges
@@ -102,8 +103,8 @@ ikke fikk kjørt. En tom funnliste er et gyldig svar, men bare med den begrunnel
 <diff>
 ```
 
-`<diff>` er «Diffen står i <kjøremappe>/diff.patch.» for Codex. For Gemini er det «Diffen:»
-med diffen på linjene etter.
+`<diff>` er «Diffen står i <kjøremappe>/diff.patch.» for Codex. For Gemini er det «Kjør
+git diff <base-commit>...<sha> i klonen, og les filene der.»
 
 #### Bygging med Codex
 
@@ -158,7 +159,8 @@ nummeret, verktøyet med modellen og commiten.
 
    En kommentar tar høyst 65 536 tegn. Et lengre svar deles på flere kommentarer i
    rekkefølge, uten å kortes ned.
-3. **Meldingen** til byggeøkta er én linje: at reviewet av commiten er postet, med lenken.
+3. **Meldingen** til byggeøkta er én linje: at reviewet av commiten er postet, med lenken,
+   og om commiten fortsatt er hodet i PR-en når kommentaren postes (#2675).
 
 **Sparring** om et issue postes som kommentar i issuet, med kontrollen for tokener i punkt 1
 først (oppdragsgiver 24.11). Kommentaren begynner med denne linja, og svaret følger ordrett:
@@ -177,7 +179,8 @@ En godkjenning som ventet, går tapt ved omstarten (#2337).
 
 **Feil**, som tidsavbrudd, tomt svar, en avvist kommando eller manglende innlogging, går bare
 som melding til økta som spurte, med de siste linjene i loggen, høyst 20. Verktøyøkta kjører
-ikke på nytt uten at økta ber om det.
+ikke på nytt uten at økta ber om det. Bruksgrensen hos Codex meldes med tiden den oppgir,
+og reviewet kjøres med Gemini (codex-skillen, «Bruksgrensen», #2667).
 
 ## I byggeøkta
 

@@ -29,6 +29,7 @@ import {
   avsnittene,
   sendBrevet,
 } from './vardenOppsett.ts';
+import { svarNeiUtenfor } from './vardenOppsett';
 
 registrerOppsett();
 
@@ -83,6 +84,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     ).toBeVisible();
     // WCAG 1.3.1: postene i lista (h4) står under en overskrift for gruppen.
     expect(screen.getByRole('heading', { level: 3, name: 'Kravpostene' })).toBeVisible();
+    await svarNeiUtenfor();
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     expect(kontroller).toHaveBeenCalledOnce();
     const avsnitt = kontroller.mock.calls[0]![0].avsnitt as { punkt: string }[];
@@ -186,6 +188,10 @@ describe('Varden med brukerforløpet BF-01', () => {
       /Aksepten omfatter også at byggherren gjør gjeldende at varselet etter punkt\u00a034\.1\.2 kom for sent/
     );
     expect(kontrollen.textContent).toMatch(/enige om en vederlagsjustering på 0\skr/);
+    // OV-U69
+    expect(kontrollen.textContent).toContain(
+      'Aksepten gjelder hele svaret i brev 4 slik det står, også begrunnelsen. Begrunnelsen er ikke tolket her.'
+    );
     await sendBrevet('Send til byggherren');
     await vi.waitFor(() => expect(nyeRader(demosak(), svaret.versjon)).toHaveLength(1));
     const [aksepten] = nyeRader(demosak(), svaret.versjon);
@@ -277,6 +283,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     // KA-U46 punkt 1: begrunnelsen er valgfri i hvert punkt i svaret på vederlaget, også når BH
     // gjør gjeldende sen varsling og ikke godtar hele beløpet.
     expect(screen.queryByRole('group', { name: 'Dette mangler før brevet kan lages:' })).toBeNull();
+    await svarNeiUtenfor();
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     expect(
       await screen.findByRole('article', {

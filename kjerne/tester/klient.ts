@@ -30,6 +30,7 @@ import type {
 import { tilfeldigeIder, type NyId } from './testmiljoe.ts';
 import { oppgittDato } from '../spor/forhold/format.ts';
 import { SOM_BREV } from './brevet.ts';
+import { forbeholdetGjelder } from '../regler/forhold.ts';
 
 export type Handling = Record<string, unknown> & { handling: string };
 
@@ -164,6 +165,10 @@ function vurderinger(spor: Spor, h: Record<string, unknown>, krav: Krav | null):
             produktivitet_godkjent_beloep: p.godkjent_belop,
             produktivitet_varslet_i_tide: p.varslet_i_tide,
             produktivitet_begrenset_beloep: p.begrenset_belop,
+            // OV-U106: standpunktet til oppgjørsformen for posten, som for en kravpost.
+            produktivitet_aksepterer: p.metode_akseptert ?? true,
+            produktivitet_oensket_oppgjoersform: p.oensket_metode,
+            produktivitet_krever_tilbud: p.krever_tilbud,
           }
         : {}),
       kravposter: svarene.map(({ gjelder, s }) => ({
@@ -342,6 +347,7 @@ const INNHOLD = {
       ? {
           saerskilt: {
             produktivitet: {
+              oppgjoersform: 'tilbud',
               beloep: h.produktivitet,
               ...kunnskapsdatoI(h),
             },
@@ -468,6 +474,29 @@ function lagtTil(h: Handling) {
   };
 }
 
+/**
+ * GR-U34 punkt 1, OV-U45: svaret på spørsmålet om svaret utenfor løsningen i et brev fra
+ * løsningen. Sier testen ikke noe (`oppgitt` er `undefined`), svarer klienten «nei» når skjemaet
+ * stiller spørsmålet. `null` lar feltet mangle, så serveren kan avvise det.
+ */
+export function medSvaretUtenforLoesningen<K extends Record<string, unknown>>(
+  kommando: K,
+  u: Utledning,
+  oppgitt: unknown = kommando.svart_utenfor_loesningen
+): K {
+  const uten: Record<string, unknown> = { ...kommando };
+  delete uten.svart_utenfor_loesningen;
+  if (oppgitt === null) return uten as K;
+  if (oppgitt !== undefined) return { ...uten, svart_utenfor_loesningen: oppgitt } as unknown as K;
+  const svar =
+    kommando.type === 'brev' ? kommando.svar : kommando.type === 'revisjon' ? [kommando.svar] : [];
+  const stilles =
+    !('sendt' in kommando) &&
+    Array.isArray(svar) &&
+    forbeholdetGjelder(svar as { spor: Spor }[], u.spor.forhold.gjeldendeSvar !== null, u.frafalt);
+  return (stilles ? { ...uten, svart_utenfor_loesningen: false } : uten) as unknown as K;
+}
+
 const erLagtTil = (h: Handling) => typeof h.sendt === 'string';
 const sendtI = (h: Handling) => (erLagtTil(h) ? (h.sendt as string) : null);
 
@@ -515,23 +544,31 @@ export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: 
         ...(erLagtTil(h) ? registreringI(h, navn) : spor === 'vederlag' ? {} : utdypning(h)),
       };
     case 'brev':
-      return {
-        type: 'brev',
-        svar: (h.svar as Handling[]).map((s) => svarutkast(s, u, regler, navn, sendtI(h))),
-        ...registreringI(h, navn),
-        ...endringsordreI(h),
-      };
+      return medSvaretUtenforLoesningen(
+        {
+          type: 'brev',
+          svar: (h.svar as Handling[]).map((s) => svarutkast(s, u, regler, navn, sendtI(h))),
+          ...registreringI(h, navn),
+          ...endringsordreI(h),
+        },
+        u,
+        h.svart_utenfor_loesningen
+      ) as Kommando;
     case 'revisjon':
-      return {
-        type: 'revisjon',
-        erstatter:
-          typeof h.erstatter === 'string'
-            ? navn.id(h.erstatter)
-            : (u.spor[spor].gjeldendeSvar?.id ?? u.spor[spor].svar.at(-1)?.id ?? 'ingen'),
-        svar: svarutkast(h, u, regler, navn, sendtI(h)),
-        ...registreringI(h, navn),
-        ...endringsordreI(h),
-      };
+      return medSvaretUtenforLoesningen(
+        {
+          type: 'revisjon',
+          erstatter:
+            typeof h.erstatter === 'string'
+              ? navn.id(h.erstatter)
+              : (u.spor[spor].gjeldendeSvar?.id ?? u.spor[spor].svar.at(-1)?.id ?? 'ingen'),
+          svar: svarutkast(h, u, regler, navn, sendtI(h)),
+          ...registreringI(h, navn),
+          ...endringsordreI(h),
+        },
+        u,
+        h.svart_utenfor_loesningen
+      ) as Kommando;
     case 'aksept': {
       // TE godtar svaret TE har sett: gjeldende svar, ellers det siste i sporet (KA-07).
       const svar =

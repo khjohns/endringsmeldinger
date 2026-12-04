@@ -10,6 +10,8 @@
 import {
   harProduktivitetspost,
   innholdIVederlaget,
+  produktivitetspostI,
+  type Produktivitetspost,
   kunnskapsdatoIKravet,
   justerteEnhetspriser,
   kravposterI,
@@ -418,7 +420,7 @@ function kontrollerPostene(s: Svar, krav: Krav, ugyldig: Ugyldig): void {
   if (iSvaret !== iKravet) ugyldig(s.id, 'beløpene i svaret er ikke de samme postene som i kravet');
   const poster = new Map(kravposterI(krav).map((p) => [p.id, p]));
   for (const p of s.standpunkter) {
-    const grunn = kravpoststandpunktetStrider(p, poster);
+    const grunn = kravpoststandpunktetStrider(p, poster, produktivitetspostI(krav));
     if (grunn) ugyldig(s.id, grunn);
   }
 }
@@ -440,7 +442,7 @@ function kontrollerVarslenePaaPostene(s: Svar, krav: Krav, ugyldig: Ugyldig): vo
         s.id,
         'svaret bare på varselet har et annet standpunkt enn til varselet for en kravpost'
       );
-    const grunn = kravpoststandpunktetStrider(p, poster);
+    const grunn = kravpoststandpunktetStrider(p, poster, undefined);
     if (grunn) ugyldig(s.id, grunn);
   }
 }
@@ -454,13 +456,15 @@ function kontrollerVarslenePaaPostene(s: Svar, krav: Krav, ugyldig: Ugyldig): vo
  */
 function kravpoststandpunktetStrider(
   p: Standpunkt,
-  poster: ReadonlyMap<string, ReturnType<typeof kravposterI>[number]>
+  poster: ReadonlyMap<string, ReturnType<typeof kravposterI>[number]>,
+  saerskilt: Produktivitetspost | undefined
 ): string | null {
   if (p.art === 'oppgjoersform') {
-    const post = poster.get(p.gjelder);
+    // OV-U106: standpunktet til oppgjørsformen for den særskilte posten.
+    const post = p.saerskilt ? saerskilt : poster.get(p.gjelder!);
     return post && OPPGJOERSHJEMMEL[post.oppgjoersform] === p.hjemmel
       ? null
-      : 'standpunktet til oppgjørsformen har ikke TEs oppgjørsform for kravposten som hjemmel';
+      : 'standpunktet til oppgjørsformen har ikke TEs oppgjørsform for posten som hjemmel';
   }
   if (p.art === 'rettidighet' && erKravpostvarselhjemmel(p.hjemmel)) {
     const post = poster.get(p.gjelder);
@@ -474,9 +478,9 @@ function kravpoststandpunktetStrider(
       ? null
       : 'justeringen gjelder ikke en kravpost med justerte enhetspriser';
   }
-  // OV-U115 punkt 5: en kravpost etter en beregningsregel har ikke et beløp i svaret.
-  if (p.art === 'beloep' && p.gjelder !== undefined && p.godkjent !== undefined) {
-    const post = poster.get(p.gjelder);
+  // OV-U115 punkt 5, OV-U106: en post etter en beregningsregel har ikke et beløp i svaret.
+  if (p.art === 'beloep' && p.godkjent !== undefined) {
+    const post = p.saerskilt ? saerskilt : poster.get(p.gjelder!);
     return post && post.oppgjoersform !== 'tilbud'
       ? 'standpunktet til beløpet har et beløp for en kravpost etter en beregningsregel'
       : null;

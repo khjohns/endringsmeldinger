@@ -34,6 +34,14 @@ export const REGELSETTET: Lesbar[] = [
     'regelsett',
     'erEndringMedVarslingsplikt foersteUnderkategori gyldigeResultater',
   ],
+  // GR-U34 punkt 1: når brevet har forbeholdet eller henvisningen, og skjemaet spør (OV-U45).
+  [
+    'regler/forhold.ts',
+    'predikat',
+    'forbeholdetGjelder',
+    ['frosset/brevtekst.ts:forholdetErUbesvart', 'kommandoer/nyttelast.ts:svaretUtenforLoesningen'],
+  ],
+  ['regler/forhold.ts:forbeholdetGjelder', 'relasjon', 'spor'],
   ['regler/frist.ts', 'regelsett', 'resultatAvDager'],
   [
     'regler/vederlag.ts',
@@ -69,7 +77,7 @@ export const REGELSETTET: Lesbar[] = [
   ['Kravpostsvar', 'utsagn', 'aksepterer beregningsregel'],
   ['Kravpostsvar.beregningsregel', 'utsagn', 'varselForSent justering'],
   ['Produktivitetssvar', 'regelsett', 'saerskilt'],
-  ['Produktivitetssvar', 'utsagn', 'varslet_i_tide begrenset_beloep'],
+  ['Produktivitetssvar', 'utsagn', 'varslet_i_tide begrenset_beloep aksepterer'],
   ['RiggOgDriftsvar', 'utsagn', 'varslet_i_tide'],
   ['Postresultat', 'regelsett', 'post krevd lag'],
   // Arbeidsvalg 1 i spørsmålsfila 09.11 for #1663: lagene i sporet og beløpet i hvert.

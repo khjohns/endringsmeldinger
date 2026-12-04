@@ -25,6 +25,7 @@ import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svel
 import Vederlagssvar from '#lib/components/varden/Vederlagssvar.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { tomPost, tomtSvar, vederlagssvaret } from '#lib/components/varden/kommandoer.ts';
+import { svarNeiUtenfor } from './vardenOppsett';
 
 const svikt = skrevet(
   skrevet([opprettet], 'TE', {
@@ -108,8 +109,10 @@ const godkjennHele = async () => {
   await radio('Godkjenner fast sum (punkt\u00a034.2.1)');
   await radio('Hele beløpet');
 };
-const seBrevet = () =>
-  fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
+const seBrevet = async () => {
+  await svarNeiUtenfor();
+  return fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
+};
 // Varselet etter punkt 34.1.2, ikke det særskilte etter punkt 34.1.3, som har samme spørsmål (#2443).
 const spoersmaalet = () =>
   document.querySelector<HTMLElement>('fieldset[id$="-itide"]:not([id$="saerskilt-itide"])');
@@ -418,6 +421,7 @@ describe('nytt svar på kravet (`revidere:vederlag`, #2365)', () => {
     await fireEvent.input(screen.getByLabelText('Beløpet du godkjenner'), {
       target: { value: beloep },
     });
+    await svarNeiUtenfor();
     await fireEvent.click(screen.getAllByRole('button', { name: 'Se brevet før sending' })[0]!);
     const kontrollen = await screen.findByRole('region', { name: 'Sending' });
     return kontrollen.textContent!.replace(/\u00a0/g, ' ');
@@ -461,7 +465,9 @@ const medSaerskilt = skrevet(medGrunnlag, 'TE', {
   spor: 'vederlag',
   innhold: {
     kravposter: [{ beskrivelse: 'Peling', oppgjoersform: 'tilbud', beloep: 150000 }],
-    saerskilt: { produktivitet: { beloep: 40000, klar_over_utgiftene: '2026-10-10' } },
+    saerskilt: {
+      produktivitet: { oppgjoersform: 'tilbud', beloep: 40000, klar_over_utgiftene: '2026-10-10' },
+    },
   },
   utdypning: 'Kravet gjelder pelingen og den nedsatte produktiviteten.',
 });
@@ -475,7 +481,7 @@ describe('svaret på posten etter punkt 34.1.3 annet ledd (#2422, VS-U5)', () =>
       target: { value: verdi },
     });
   const svarPaaKravposten = async () => {
-    await radio('Godkjenner fast sum (punkt 34.2.1)');
+    await fireEvent.click(punktet('-sp-post').getByRole('radio', { name: /^Godkjenner fast sum/ }));
     await fireEvent.click(
       punktet('-sp-post').getByRole('radio', {
         name: 'Hele beløpet',
@@ -497,9 +503,24 @@ describe('svaret på posten etter punkt 34.1.3 annet ledd (#2422, VS-U5)', () =>
     );
   });
 
-  it('varselet for sent med beløpet etter begrensningen og en delvis godkjenning står i kommandoen (VS-U5)', async () => {
+  const formen = (navn: RegExp) => fireEvent.click(iSaerskilt().getByRole('radio', { name: navn }));
+  const medPosten = (produktivitet: Record<string, unknown>) =>
+    skrevet(medGrunnlag, 'TE', {
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: {
+        kravposter: [{ beskrivelse: 'Peling', oppgjoersform: 'tilbud', beloep: 150000 }],
+        saerskilt: { produktivitet: { ...produktivitet, klar_over_utgiftene: '2026-10-10' } },
+      },
+      utdypning: 'Kravet gjelder pelingen og den nedsatte produktiviteten.',
+    });
+
+  // OV-U106: byggherren tar stilling til oppgjørsformen for den særskilte posten som for en
+  // kravpost (kravet i #1306).
+  it('med fast sum godkjent for posten lages brevet med varselet for sent og beløpet etter begrensningen (OV-U106, valg 2 i #1047)', async () => {
     const sendt = await svarskjemaet(medSaerskilt);
     await svarPaaKravposten();
+    await formen(/^Godkjenner fast sum/);
     await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Kom for sent' }));
     await skriv('Beløpet du godkjenner etter begrensningen', '10 000');
     await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Deler av beløpet' }));
@@ -507,6 +528,7 @@ describe('svaret på posten etter punkt 34.1.3 annet ledd (#2422, VS-U5)', () =>
     await seBrevet();
     expect(sendt).toHaveLength(1);
     expect(vurderingen(sendt)).toMatchObject({
+      produktivitet_aksepterer: true,
       produktivitet_varslet_i_tide: false,
       produktivitet_begrenset_beloep: 10000,
       produktivitet_vurdering: 'delvis',
@@ -514,22 +536,70 @@ describe('svaret på posten etter punkt 34.1.3 annet ledd (#2422, VS-U5)', () =>
     });
   });
 
-  it('kontrollsak: varselet i tide har ikke feltet for begrensningen, og kommandoen har ikke beløpet (valg 2 i #1047)', async () => {
+  it('uten fast sum for posten spør skjemaet ikke om beløpet eller beløpet etter begrensningen, og brevet lages med begrensningen uten beløp (OV-U106, KA-U72)', async () => {
     const sendt = await svarskjemaet(medSaerskilt);
+    await svarPaaKravposten();
+    await formen(/^Mener regningsarbeid/);
+    await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Kom for sent' }));
+    expect(iSaerskilt().queryByRole('textbox', { name: /^Beløpet du godkjenner/ })).toBeNull();
+    expect(iSaerskilt().queryByRole('radio', { name: 'Deler av beløpet' })).toBeNull();
+    await seBrevet();
+    expect(sendt).toHaveLength(1);
+    const v = vurderingen(sendt);
+    expect(v).toMatchObject({
+      produktivitet_aksepterer: false,
+      produktivitet_oensket_oppgjoersform: 'regningsarbeid',
+      produktivitet_varslet_i_tide: false,
+    });
+    expect(Object.keys(v)).not.toContain('produktivitet_vurdering');
+    expect(Object.keys(v)).not.toContain('produktivitet_begrenset_beloep');
+  });
+
+  it('posten etter enhetspriser besvares med standpunktet til beregningsregelen og uten beløp (OV-U106, kravet i #1306)', async () => {
+    const sendt = await svarskjemaet(medPosten({ oppgjoersform: 'enhetspriser', anslag: 40000 }));
+    expect(iSaerskilt().getByText(/krever kontraktens enhetspriser, anslag 40\s000/)).toBeTruthy();
+    await svarPaaKravposten();
+    await formen(/^Godtar enhetspriser/);
+    await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Kom i tide' }));
+    expect(iSaerskilt().queryByRole('radio', { name: 'Hele beløpet' })).toBeNull();
+    await seBrevet();
+    expect(sendt).toHaveLength(1);
+    expect(vurderingen(sendt)).toMatchObject({
+      produktivitet_aksepterer: true,
+      produktivitet_varslet_i_tide: true,
+    });
+    expect(Object.keys(vurderingen(sendt))).not.toContain('produktivitet_godkjent_beloep');
+  });
+
+  it('for posten etter regningsarbeid kan byggherren kreve spesifisert tilbud uten å mene en annen oppgjørsform (OV-U106, KA-U69, KA-U71)', async () => {
+    const sendt = await svarskjemaet(
+      medPosten({ oppgjoersform: 'regningsarbeid', kostnadsoverslag: 40000 })
+    );
+    await svarPaaKravposten();
+    await fireEvent.click(
+      iSaerskilt().getByRole('checkbox', {
+        name: /^Krev at totalentreprenøren gir et spesifisert tilbud for den særskilte vederlagsjusteringen/,
+      })
+    );
+    await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Kom i tide' }));
+    await seBrevet();
+    expect(sendt).toHaveLength(1);
+    expect(vurderingen(sendt)).toMatchObject({
+      produktivitet_aksepterer: false,
+      produktivitet_krever_tilbud: true,
+    });
+    // Kontrollsak: når byggherren godtar regningsarbeidet, spør skjemaet ikke om tilbudet.
+    await formen(/^Godtar regningsarbeid/);
+    expect(iSaerskilt().queryByRole('checkbox')).toBeNull();
+  });
+
+  it('varselet i tide har ikke feltet for begrensningen (valg 2 i #1047)', async () => {
+    await svarskjemaet(medSaerskilt);
     await svarPaaKravposten();
     await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Kom i tide' }));
     expect(
       iSaerskilt().queryByRole('textbox', { name: /^Beløpet du godkjenner etter begrensningen/ })
     ).toBeNull();
-    await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Hele beløpet' }));
-    await seBrevet();
-    expect(sendt).toHaveLength(1);
-    expect(vurderingen(sendt)).toMatchObject({
-      produktivitet_varslet_i_tide: true,
-      produktivitet_vurdering: 'godkjent',
-      produktivitet_godkjent_beloep: 40000,
-    });
-    expect(vurderingen(sendt)).not.toHaveProperty('produktivitet_begrenset_beloep');
   });
 
   it('med innsigelsen mot varselet etter punkt 34.1.2 står varselet etter punkt 34.1.3 under «Gjelder hvis» (OV-U89 punkt 12, Codex-reviewet av #2439)', async () => {
@@ -538,7 +608,7 @@ describe('svaret på posten etter punkt 34.1.3 annet ledd (#2422, VS-U5)', () =>
       spor: 'vederlag',
       innhold: {
         kravposter: [{ beskrivelse: 'Peling', oppgjoersform: 'tilbud', beloep: 150000 }],
-        saerskilt: { produktivitet: { beloep: 40000 } },
+        saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
       },
       utdypning: 'Kravet gjelder pelingen og den nedsatte produktiviteten.',
     });
@@ -559,6 +629,7 @@ describe('svaret på posten etter punkt 34.1.3 annet ledd (#2422, VS-U5)', () =>
     await seBrevet();
     expect(sendt).toHaveLength(0);
     expect(manglene()).toEqual([
+      'Særskilt vederlagsjustering: Velg om du godkjenner fast sum (punkt\u00a034.2.1).',
       'Særskilt vederlagsjustering: Velg om varselet om særskilt vederlagsjustering kom i tide.',
       'Særskilt vederlagsjustering: Velg hvor mye av beløpet du godkjenner.',
     ]);
@@ -567,6 +638,7 @@ describe('svaret på posten etter punkt 34.1.3 annet ledd (#2422, VS-U5)', () =>
   it('et beløp etter begrensningen over beløpet byggherren godkjenner, avvises ved feltet (valg 2 i #1047)', async () => {
     const sendt = await svarskjemaet(medSaerskilt);
     await svarPaaKravposten();
+    await formen(/^Godkjenner fast sum/);
     await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Kom for sent' }));
     await skriv('Beløpet du godkjenner etter begrensningen', '35 000');
     await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Deler av beløpet' }));

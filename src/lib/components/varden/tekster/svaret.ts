@@ -105,8 +105,13 @@ export const SKJEMA = haerdet({
   godkjennAlleFaste: 'Godkjenn alle kravpostene med fast sum som tilbudt',
   teTilbyr: (beloep: number, pns?: string) =>
     `Totalentreprenøren tilbyr fast sum, ${kroner(beloep)}${pns ? ` · PNS ${pns}` : ''}`,
-  /** Kravposten etter en beregningsregel, med anslaget eller overslaget TE oppgir (KA-U66). */
-  teKreverRegel: (p: Kravpost) => {
+  /**
+   * Kravposten eller den særskilte posten etter en beregningsregel, med anslaget eller overslaget
+   * TE oppgir (KA-U66, OV-U106).
+   */
+  teKreverRegel: (
+    p: Pick<Kravpost, 'oppgjoersform' | 'justert' | 'anslag' | 'kostnadsoverslag' | 'pns'>
+  ) => {
     const regel =
       p.oppgjoersform === 'regningsarbeid'
         ? 'regningsarbeid'
@@ -121,6 +126,8 @@ export const SKJEMA = haerdet({
   },
   // Posten etter punkt 34.1.3 annet ledd (VS-U5, #2422).
   saerskiltPosten: 'Særskilt vederlagsjustering',
+  /** I kravet om tilbud for posten (`kreverTilbud`, OV-U106). */
+  denSaerskiltePosten: 'den særskilte vederlagsjusteringen',
   begrensetEtikett: 'Beløpet du godkjenner etter begrensningen',
   begrensetHjelp: 'Kan være 0 kr. Det kan ikke være høyere enn beløpet du godkjenner under.',
   godkjennerEtterBegrensningen: (beloep: string) => `godkjenner ${beloep} kr etter begrensningen`,
@@ -411,4 +418,37 @@ export const SVARSKJEMA = haerdet({
   forkastTekst:
     'Valgene og begrunnelsene du har skrevet i utkastet, slettes. Det kan ikke gjøres om.',
   kompaktLinje: 'Hovedlinjene og brevkontrollen',
+} as const);
+
+/**
+ * Spørsmålet om svaret utenfor løsningen i svaret på vederlag eller frist (OV-U45, U-9 og D-10 i
+ * BF-08), med ordene fra prototypen `forholdssvar.html`, `#henvisning`.
+ */
+export const SVARET_UTENFOR = haerdet({
+  ikkeBesvart: (b: Brevref) => `Påberopelsen i ${brevref(b)} er ikke besvart.`,
+  // Påberopelsen uten brev i tråden har spørsmålet uten brevet.
+  ikkeBesvartUten: 'Påberopelsen er ikke besvart.',
+  spoersmaalUten: 'Har du allerede svart utenfor løsningen på påberopelsen?',
+  // LV-U42: omtalen av registrert korrespondanse har alt datoen den ble sendt.
+  spoersmaal: (b: Brevref & { sendt: string | null }) =>
+    `Har du allerede svart utenfor løsningen på påberopelsen i ${b.nummer === null && b.omtale ? b.omtale : `${brevref(b)} av ${dato(b.sendt ?? b.registrert)}`}?`,
+  hjelp:
+    'Brevet får forbeholdet om forholdet hvis du svarer nei. Brevet viser til svaret hvis du svarer ja.',
+  // U-9 i BF-08: et svar på en tidligere versjon er ikke et svar på gjeldende versjon.
+  hjelpEldre: (gjeldende: Brevref, eldre: Brevref) =>
+    `${brevrefStor(gjeldende)} er en oppdatert påberopelse. Et svar på ${brevref(eldre)} blir ikke registrert som svar på ${brevref(gjeldende)}. Svar nei hvis du bare har svart på ${brevref(eldre)}. Brevet får da forbeholdet. Du kan nevne det tidligere svaret under «Forbehold».`,
+  nei: (b?: Brevref) => (b ? `Nei, ikke på ${brevref(b)}` : 'Nei'),
+  ja: (b?: Brevref) => (b ? `Ja, på ${brevref(b)}` : 'Ja'),
+  dokumentet: 'Dokumentet med svaret',
+  ikkeLagtTil: 'Et dokument som ikke er lagt til i saken',
+  typen: 'Typen dokument',
+  typene: { brev: 'Brev', e_post: 'E-post', annet_dokument: 'Annet dokument' },
+  datoen: 'Datoen svaret ble sendt',
+  identifikasjon: 'Kort beskrivelse av dokumentet',
+  identifikasjonHjelp: 'For eksempel hvem som sendte det, og emnet.',
+  manglerSvaret: 'Svar på om du allerede har svart utenfor løsningen.',
+  manglerDokumentet: 'Velg dokumentet med svaret.',
+  manglerTypen: 'Velg typen dokument.',
+  manglerDatoen: 'Oppgi datoen svaret ble sendt.',
+  manglerIdentifikasjon: 'Oppgi en kort beskrivelse av dokumentet.',
 } as const);

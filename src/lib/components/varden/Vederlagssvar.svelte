@@ -7,7 +7,11 @@
   kravversjonen og leses med innsigelsene på dagen det ble sendt (D-7 og D-8 i BF-49).
 -->
 <script lang="ts">
-  import { denAndreRegelen, kravposterI } from '#kjerne/spor/vederlag/format.ts';
+  import {
+    denAndreRegelen,
+    kravposterI,
+    produktivitetspostI,
+  } from '#kjerne/spor/vederlag/format.ts';
   import { PRODUKTIVITETSFELT } from '#kjerne/spor/vederlag/frysing.ts';
   import {
     BREVTEKSTEN_I_VEDERLAGET,
@@ -32,7 +36,7 @@
     varselhjemmelFor,
   } from '#lib/kjernesak/vederlagskrav.ts';
   import type { Utledning } from '#kjerne/utledning/utled.ts';
-  import type { Kravpost, Standpunkt } from '#kjerne/typer.ts';
+  import type { Kravpost, Oppgjoersform, Standpunkt } from '#kjerne/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Forholdsgrunn from './Forholdsgrunn.svelte';
   import Gjelderhvis from './Gjelderhvis.svelte';
@@ -51,7 +55,6 @@
     etterRegel,
     innsigelsenStaar,
     kravetSvaretGjelder,
-    krevdSaerskilt,
     kravetIKortform,
     postvalget,
     regelen,
@@ -61,6 +64,7 @@
     tomtSvar,
     vederlagssvaret,
     type Beloepsvalg,
+    type Formvalg,
     type Postvalg,
     type Regel,
     type Svarvalg,
@@ -173,8 +177,10 @@
   const krevdTotalt = $derived(
     poster.reduce((sum, p) => sum + Math.round(krevdI(p) * 100), 0) / 100
   );
-  const krevdISaerskilt = $derived(krevdSaerskilt(krav));
-  const harPost = $derived(krevdISaerskilt !== null);
+  // OV-U106: den særskilte posten har fast sum eller følger en beregningsregel uten beløp.
+  const saerskiltpost = $derived(produktivitetspostI(krav));
+  const harPost = $derived(saerskiltpost !== undefined);
+  const krevdISaerskilt = $derived(saerskiltpost?.beloep ?? 0);
   // Kjernen sier hva svaret ennå ikke kan gjelde: rigg og drift.
   const hinder = $derived(hindrerSvarPaaKravet(krav));
   const harRegel = $derived(poster.some(etterRegel));
@@ -262,6 +268,15 @@
         ?.forutsetninger ?? []
     )
   );
+  const formforutsetningeneISaerskilt = $derived(
+    iPosten(
+      lagene?.standpunkter.find((x) => x.art === 'oppgjoersform' && x.saerskilt === SAERSKILT)
+        ?.forutsetninger ?? []
+    )
+  );
+  // KA-U72, OV-U106: kjernen spør om beløpet for posten bare med fast sum som ikke er avvist, og
+  // da gjelder også beløpet etter begrensningen.
+  const fastSumISaerskilt = $derived(stilt(lagene, 'produktivitet_vurdering'));
   // OV-U89 punkt 12: med innsigelsen etter § 34.1.2 står varselet og begrensningen etter § 34.1.3
   // i laget etter den.
   const forutsetningeneForVarselet = $derived(
@@ -338,21 +353,29 @@
     );
     if (fra.length) return fra;
     const v = postvalget(valg, p.betegnelse);
-    const beloep = beloepsvalget(v, p);
-    const regel = regelen(p);
-    const tilbud = stilt(lagene, 'krever_tilbud', p.id) && v.kreverTilbud;
+    return [
+      formlinje(v, p.oppgjoersform, stilt(lagene, 'krever_tilbud', p.id)),
+      beloepslinje(beloepsvalget(v, p), v.delbeloep),
+    ].filter((x): x is string => x !== null);
+  };
+  // Valget for oppgjørsformen til kjernen har standpunktet, med kravet om tilbud når kjernen
+  // spør om det (`tilbudStilt`).
+  const formlinje = (
+    v: { form: Formvalg | null; kreverTilbud: boolean },
+    oppgjoersform: Oppgjoersform,
+    tilbudStilt: boolean
+  ): string | null => {
+    const regel = regelen({ oppgjoersform });
+    const tilbud = tilbudStilt && v.kreverTilbud;
     const form =
       v.form === null
         ? tilbud && regel
           ? SKJEMA.godkjennerIkkeRegel(regel)
           : null
         : v.form === 'godtar'
-          ? SKJEMA.godkjenner(p.oppgjoersform)
+          ? SKJEMA.godkjenner(oppgjoersform)
           : SKJEMA.menerForm(v.form);
-    return [
-      form && tilbud ? `${form}, ${SKJEMA.kreverTilbudKort}` : form,
-      beloepslinje(beloep, v.delbeloep),
-    ].filter((x): x is string => x !== null);
+    return form && tilbud ? `${form}, ${SKJEMA.kreverTilbudKort}` : form;
   };
   const beloepslinje = (beloep: Beloepsvalg | null, delbeloep: string): string | null =>
     beloep === null
@@ -364,14 +387,20 @@
   // mot varselet står beløpet under vilkåret, som i brevet (VS-U5).
   const saerskiltlinje = (): Skjemalinje[] => {
     const s = valg.saerskilt ?? tomtSaerskilt();
+    const form = saerskiltpost
+      ? formlinje(s, saerskiltpost.oppgjoersform, stilt(lagene, 'produktivitet_krever_tilbud'))
+      : null;
     const varselet =
       s.varsletITide === null
         ? null
         : s.varsletITide
           ? SKJEMA.komITide
-          : `${SKJEMA.komForSent}, ${SKJEMA.godkjennerEtterBegrensningen(s.begrenset || '–')}`;
-    const beloep = beloepslinje(s.beloep, s.delbeloep);
+          : fastSumISaerskilt
+            ? `${SKJEMA.komForSent}, ${SKJEMA.godkjennerEtterBegrensningen(s.begrenset || '–')}`
+            : SKJEMA.komForSent;
+    const beloep = fastSumISaerskilt ? beloepslinje(s.beloep, s.delbeloep) : null;
     return [
+      ...(form ? [{ tekst: form, lag: null }] : []),
       ...(varselet ? [{ tekst: varselet, lag: null }] : []),
       ...(beloep
         ? [
@@ -422,18 +451,18 @@
     );
   };
   const delbeloepISaerskilt = $derived(
-    valg.saerskilt?.beloep === 'deler'
+    fastSumISaerskilt && valg.saerskilt?.beloep === 'deler'
       ? beloepsfeil(
           valg.saerskilt.delbeloep,
           'produktivitet_godkjent_beloep',
           undefined,
-          HOVEDLINJER.beloepUtenfor(krevdISaerskilt ?? 0),
+          HOVEDLINJER.beloepUtenfor(krevdISaerskilt),
           SKJEMA.manglerDelbeloep
         )
       : null
   );
   const begrensetFeil = $derived(
-    valg.saerskilt?.varsletITide === false
+    fastSumISaerskilt && valg.saerskilt?.varsletITide === false
       ? beloepsfeil(
           valg.saerskilt.begrenset,
           'produktivitet_begrenset_beloep',
@@ -586,8 +615,15 @@
           { felt: `delbeloep-${p.betegnelse}`, post: p.id, tekst: i(delbeloepFeil(p)) },
         ];
       }),
-      ...(harPost
+      ...(saerskiltpost
         ? [
+            iSaerskiltPosten(
+              'form',
+              ubesvart(lagene, 'produktivitet_aksepterer') ||
+                ubesvart(lagene, 'produktivitet_oensket_oppgjoersform')
+                ? SKJEMA.manglerForm(saerskiltpost.oppgjoersform)
+                : null
+            ),
             iSaerskiltPosten(
               'itide',
               ubesvart(lagene, 'produktivitet_varslet_i_tide') ? SKJEMA.manglerSaerskiltITide : null
@@ -690,25 +726,57 @@
         {#if regel}
           {@render regelvalgene(p, regel, v, forms.length > 0)}
         {:else}
-          {@render fastsumvalget(p, v, forms.length > 0)}
+          {@render formvalget(
+            `${uid}-form-${p.betegnelse}`,
+            p.oppgjoersform,
+            v,
+            forms.length ? `${uid}-form-${p.betegnelse}-forutsetninger` : undefined
+          )}
         {/if}
       {/if}
     {/snippet}
 
-    {#snippet fastsumvalget(p: Kravpost, v: Postvalg, forutsatt: boolean)}
+    <!-- Valget for oppgjørsformen for en kravpost og for posten etter punkt 34.1.3 annet ledd
+       (KA-U57 (d), OV-U106, OV-U115 punkt 1 og 5). -->
+    {#snippet formvalget(
+      navn: string,
+      oppgjoersform: Oppgjoersform,
+      v: { form: Formvalg | null },
+      beskrevetAv: string | undefined
+    )}
+      {@const regel = regelen({ oppgjoersform })}
+      {@const annen = regel && denAndreRegelen(regel)}
       <Valg
-        navn={`${uid}-form-${p.betegnelse}`}
-        spoersmaal={SKJEMA.formSpoersmaal}
-        beskrevetAv={forutsatt ? `${uid}-form-${p.betegnelse}-forutsetninger` : undefined}
-        valg={[
-          { verdi: 'godtar', tekst: SKJEMA.godkjenner(p.oppgjoersform) },
-          { verdi: 'enhetspriser', tekst: SKJEMA.menerForm('enhetspriser') },
-          { verdi: 'regningsarbeid', tekst: SKJEMA.menerForm('regningsarbeid') },
-        ]}
+        {navn}
+        spoersmaal={regel ? SKJEMA.formSpoersmaalRegel : SKJEMA.formSpoersmaal}
+        {beskrevetAv}
+        valg={regel && annen
+          ? [
+              { verdi: 'godtar', tekst: SKJEMA.godkjenner(regel) },
+              { verdi: annen, tekst: SKJEMA.menerForm(annen) },
+            ]
+          : [
+              { verdi: 'godtar', tekst: SKJEMA.godkjenner(oppgjoersform) },
+              { verdi: 'enhetspriser', tekst: SKJEMA.menerForm('enhetspriser') },
+              { verdi: 'regningsarbeid', tekst: SKJEMA.menerForm('regningsarbeid') },
+            ]}
         bind:verdi={v.form}
-        feil={feil(`${uid}-form-${p.betegnelse}`)}
+        feil={feil(navn)}
         lett
         stablet
+      />
+    {/snippet}
+
+    <!-- Kravet om spesifisert tilbud for en beregningsregel som ikke er godtatt (KA-U69, KA-U71). -->
+    {#snippet tilbudsvalget(navn: string, v: { kreverTilbud: boolean }, posten: string | null)}
+      <Valg
+        {navn}
+        spoersmaal={SKJEMA.tilbudSpoersmaal}
+        valg={[{ verdi: true, tekst: SKJEMA.kreverTilbud(posten) }]}
+        bind:verdi={() => v.kreverTilbud || null, (x) => (v.kreverTilbud = x === true)}
+        avkrysning
+        valgfri
+        lett
       />
     {/snippet}
 
@@ -756,30 +824,14 @@
        regelen, kan kreve tilbud (KA-U69, KA-U71) og svarer på varselet og justeringen for posten
        (KA-U64, KA-U68, VS-U56, VS-U63). Prototype v3 og v4, `#svar`. -->
     {#snippet regelvalgene(p: Kravpost, regel: Regel, v: Postvalg, forutsatt: boolean)}
-      {@const annen = denAndreRegelen(regel)}
-      <Valg
-        navn={`${uid}-form-${p.betegnelse}`}
-        spoersmaal={SKJEMA.formSpoersmaalRegel}
-        beskrevetAv={forutsatt ? `${uid}-form-${p.betegnelse}-forutsetninger` : undefined}
-        valg={[
-          { verdi: 'godtar', tekst: SKJEMA.godkjenner(regel) },
-          { verdi: annen, tekst: SKJEMA.menerForm(annen) },
-        ]}
-        bind:verdi={v.form}
-        feil={feil(`${uid}-form-${p.betegnelse}`)}
-        lett
-        stablet
-      />
+      {@render formvalget(
+        `${uid}-form-${p.betegnelse}`,
+        regel,
+        v,
+        forutsatt ? `${uid}-form-${p.betegnelse}-forutsetninger` : undefined
+      )}
       {#if stilt(lagene, 'krever_tilbud', p.id)}
-        <Valg
-          navn={`${uid}-tilbud-${p.betegnelse}`}
-          spoersmaal={SKJEMA.tilbudSpoersmaal}
-          valg={[{ verdi: true, tekst: SKJEMA.kreverTilbud(navnet(p) ?? null) }]}
-          bind:verdi={() => v.kreverTilbud || null, (x) => (v.kreverTilbud = x === true)}
-          avkrysning
-          valgfri
-          lett
-        />
+        {@render tilbudsvalget(`${uid}-tilbud-${p.betegnelse}`, v, navnet(p) ?? null)}
       {/if}
       {#if stilt(lagene, 'varslet_i_tide', p.id)}
         {@const foer = varseletFoer(u, p)}
@@ -947,14 +999,32 @@
 
     <!-- Punktet for posten etter § 34.1.3 annet ledd i brevet (VS-U5). Datoen totalentreprenøren
        oppgir, står i kortet ved siden av (U-9 i BF-48). -->
-    {#if harPost && valg.saerskilt}
+    {#if saerskiltpost && valg.saerskilt}
       {@const s = valg.saerskilt}
       <Spoersmaal
         id={`${uid}-sp-saerskilt`}
         aktiv={foerstePunkt === SAERSKILT}
         tittel={overskrift(SAERSKILT) ?? temanavn(svartemaene, SAERSKILT)}
       >
-        <p class="dempet">{SKJEMA.teTilbyr(krevdISaerskilt ?? 0)}</p>
+        <p class="dempet">
+          {etterRegel(saerskiltpost)
+            ? SKJEMA.teKreverRegel(saerskiltpost)
+            : SKJEMA.teTilbyr(krevdISaerskilt)}
+        </p>
+        <Gjelderhvis
+          id={`${uid}-saerskilt-form-forutsetninger`}
+          liste={formforutsetningeneISaerskilt}
+          punkt={forutsetning}
+        />
+        {@render formvalget(
+          `${uid}-saerskilt-form`,
+          saerskiltpost.oppgjoersform,
+          s,
+          formforutsetningeneISaerskilt.length ? `${uid}-saerskilt-form-forutsetninger` : undefined
+        )}
+        {#if stilt(lagene, 'produktivitet_krever_tilbud')}
+          {@render tilbudsvalget(`${uid}-saerskilt-tilbud`, s, SKJEMA.denSaerskiltePosten)}
+        {/if}
         <!-- U-9 i BF-48: datoen står ved valget når kortet står under skjemaet (smal skjerm) eller
            ikke vises (brevet ved siden av). Valget viser til den også når den er skjult. -->
         <p class="kunnskapsdato" class:smal={!vedSiden} id={`${uid}-kunnskapsdato-ved-valget`}>
@@ -981,7 +1051,7 @@
           feil={feil(`${uid}-saerskilt-itide`)}
           lett
         />
-        {#if s.varsletITide === false}
+        {#if fastSumISaerskilt && s.varsletITide === false}
           <Linjefelt
             id={`${uid}-saerskilt-begrenset`}
             etikett={SKJEMA.begrensetEtikett}
@@ -1001,9 +1071,9 @@
         {@render beloepsvalgene(
           { beloep: `${uid}-saerskilt-beloep`, delbeloep: `${uid}-saerskilt-delbeloep` },
           s,
-          krevdISaerskilt ?? 0,
-          true,
-          s.beloep === 'deler',
+          krevdISaerskilt,
+          fastSumISaerskilt,
+          fastSumISaerskilt && s.beloep === 'deler',
           forutsetningeneISaerskilt.length ? `${uid}-saerskilt-forutsetninger` : undefined
         )}
         {@render begrunnelse(SAERSKILT)}

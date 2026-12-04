@@ -41,7 +41,13 @@ const kravet = (dato?: string, beloep = 40000) => ({
   type: 'krav',
   spor: 'vederlag',
   innhold: {
-    saerskilt: { produktivitet: { beloep, ...(dato ? { klar_over_utgiftene: dato } : {}) } },
+    saerskilt: {
+      produktivitet: {
+        oppgjoersform: 'tilbud',
+        beloep,
+        ...(dato ? { klar_over_utgiftene: dato } : {}),
+      },
+    },
   },
 });
 const kunnskapsdato = (s: ReturnType<typeof sak>, dato: string, gjelder?: string) => ({
@@ -71,6 +77,7 @@ const forSent = (s: ReturnType<typeof sak>) => ({
       'vederlag',
       s.krav('vederlag'),
       {
+        produktivitet_aksepterer: true,
         produktivitet_vurdering: 'godkjent',
         produktivitet_varslet_i_tide: false,
         produktivitet_begrenset_beloep: 10000,
@@ -107,7 +114,13 @@ describe('datoen i brevet med varselet (VS-U86 punkt 12 og 13, VS-U82)', () => {
     const rad = s.send('TE', kravet('2026-09-28'));
     const krav = s.u().spor.vederlag.gjeldendeKrav!;
     expect(krav.innhold).toEqual({
-      saerskilt: { produktivitet: { beloep: 40000, klar_over_utgiftene: '2026-09-28' } },
+      saerskilt: {
+        produktivitet: {
+          oppgjoersform: 'tilbud',
+          beloep: 40000,
+          klar_over_utgiftene: '2026-09-28',
+        },
+      },
     });
     expect(laast(rad)[0]).toContain(
       `Totalentreprenøren varsler særskilt etter NS 8407 punkt\u00a034.1.3 tredje ledd. ${OPPGIR('28. september 2026')}`
@@ -306,7 +319,11 @@ describe('det egne brevet som supplerer eller endrer datoen (VS-U86 punkt 14, MM
         svar(
           'vederlag',
           s.krav('vederlag'),
-          { produktivitet_vurdering: 'godkjent', produktivitet_varslet_i_tide: true },
+          {
+            produktivitet_aksepterer: true,
+            produktivitet_vurdering: 'godkjent',
+            produktivitet_varslet_i_tide: true,
+          },
           { resultat: 'godkjent', godkjent_beloep: 40000 }
         ),
       ],
@@ -442,7 +459,11 @@ describe('det egne brevet i en sak som er avgjort eller lukket (VS-U84, MM-U59 p
         svar(
           'vederlag',
           s.krav('vederlag'),
-          { produktivitet_vurdering: 'godkjent', produktivitet_varslet_i_tide: true },
+          {
+            produktivitet_aksepterer: true,
+            produktivitet_vurdering: 'godkjent',
+            produktivitet_varslet_i_tide: true,
+          },
           { resultat: 'godkjent', godkjent_beloep: 40000 }
         ),
       ],
@@ -483,7 +504,13 @@ describe('det kjernen leser (MM-U2, DM-06)', () => {
     const med = structuredClone(neste);
     (med.data.krav as Data[])[0] = {
       ...krav,
-      saerskilt: { produktivitet: { beloep: 50000, klar_over_utgiftene: '2026-09-20' } },
+      saerskilt: {
+        produktivitet: {
+          oppgjoersform: 'tilbud',
+          beloep: 50000,
+          klar_over_utgiftene: '2026-09-20',
+        },
+      },
     };
     expect(utledJournal(s.journal, KJERNE).forstaatt).toBe(true);
     expect(utledJournal([...s.journal.slice(0, -1), med], KJERNE).forstaatt).toBe(false);

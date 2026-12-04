@@ -1680,6 +1680,20 @@
       "dato": "2026-11-28",
       "ref": "../plans/vedtak.md#mm-u65",
       "radetikett": "MM-U65: Før den fullstendige rettingsflyten etter punkt 1–7 er bygget, retter avsenderen en feil kategori eller et feil varsel etter punkt 9 med et innlegg med henvisning til brevet."
+    },
+    {
+      "id": "OV-U45",
+      "type": "vedtak",
+      "dato": "2026-10-25",
+      "ref": "../plans/vedtak.md#ov-u45",
+      "radetikett": "OV-U45: Når byggherren svarer på vederlag eller frist mens gjeldende versjon av grunnlaget ikke er besvart i appen"
+    },
+    {
+      "id": "GR-U34",
+      "type": "vedtak",
+      "dato": "2026-11-05",
+      "ref": "../plans/vedtak.md#gr-u34",
+      "radetikett": "GR-U34: Samlevedtaket for svar på vederlag og frist mens forholdet er ubesvart"
     }
   ],
   "rader": [
@@ -3377,6 +3391,25 @@
       ],
       "regelkoder": [
         "DATOEN_ER_UENDRET"
+      ]
+    },
+    {
+      "id": "GR-39",
+      "tilfelle": "Byggherren svarer på vederlag eller frist fra løsningen mens gjeldende versjon av påberopelsen ikke er besvart og forholdet ikke er avklart ved frafall.",
+      "forventet": "Kommandoen sier om byggherren alt har svart utenfor løsningen, og avvises uten svaret. «Nei» gir forbeholdet, og et dokument gir henvisningen, etter GR-U34 punkt 3 og 6. Kommandoen avvises med svaret når forholdet er besvart eller avklart, eller brevet svarer på forholdet. Det registrerte dokumentet er korrespondanse fra byggherren, og datoen er ikke etter brevet.",
+      "bh_standpunkt": "Byggherrens opplysning om svaret utenfor løsningen, som løsningen ikke kontrollerer.",
+      "rettslig_virkning": "Henvisningen gir ikke noe svar på forholdet og følger ikke med en ny versjon av påberopelsen (GR-U34 punkt 7).",
+      "rettidighet": "—",
+      "tidsakse": "registrering",
+      "kilder": [
+        "OV-U45",
+        "GR-U34"
+      ],
+      "tolkningsstatus": "avklart_tolkning",
+      "regelkoder": [
+        "MANGLER_SVAR_UTENFOR_LOESNINGEN",
+        "INGEN_SPOERSMAAL_OM_SVAR_UTENFOR_LOESNINGEN",
+        "UGYLDIG_DATO"
       ]
     },
     {

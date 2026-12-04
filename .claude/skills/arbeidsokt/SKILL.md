@@ -94,7 +94,7 @@ verktøysvar tidlig i økta leses på nytt i hvert kall etter det
   kontrollerer `head_sha` på kjøringen; en kjøring på en eldre commit er ikke beviset.
   Hva økta kjører lokalt av
   feilinnføringene, står i [miljø-skillen](../miljo/SKILL.md#feilinnføringer).
-  Før PR-en markeres klar, kjører økta `python3 docs/verktoy/funnkontroll.py --tekst <fil med beskrivelsen> --uten-oppslag --uten-git` på PR-beskrivelsen, fordi en rød funnkontroll stopper merge-køen (#1065, 03.12: #2622 og #2617).
+  Før PR-en markeres klar, kjører økta `python3 docs/verktoy/funnkontroll.py --tekst <fil med beskrivelsen> --uten-oppslag --uten-git` på PR-beskrivelsen, fordi en rød funnkontroll stopper merge-køen (#1065, 03.12: #2622 og #2617). En kort SHA av bare sifre godtas ikke; skriv den så lang at den har en bokstav (#1294).
 - **Feilinnføringene i en orkestrert runde.** Økta venter ikke på feilinnføringene i CI
   før den melder PR-en klar. Den melder fra når den vanlige CI-en er grønn og de nye
   feilinnføringene er prøvd lokalt. Orkestratoren venter på kjøringen på committen som
@@ -113,10 +113,15 @@ verktøysvar tidlig i økta leses på nytt i hvert kall etter det
   på en PR som ikke er merget, starter grenen fra den siste committen i den PR-en så
   snart den er pushet og `--ankre` er grønn lokalt. Den nye PR-en har grenen til den
   første som base og oppgir avhengigheten slik PR-malen sier. Når den første er merget,
-  settes basen for den nye PR-en til `main` først, og så flyttes grenen med
-  `git rebase --onto origin/main <den gamle basen>` og pushes. Pushet kjører CI og
-  regelversjonsvakten mot `main`; før det er de bare prøvd mot grenen til den første. Blir
-  feilinnføringene røde på den første, rettes de der, og den neste rebases. Hver PR har
+  settes basen for den nye PR-en til `main`
+  (`gh api -X PATCH repos/khjohns/endringsmeldinger/pulls/<n> -f base=main`), og grenen
+  oppdateres med `update-branch` som i [merge.md, punkt 4](../orkestrering/merge.md#4-merge).
+  Med merge-commits gir det ny head uten konflikt og uten rebase, som omskriver historikken
+  (#2672). Den nye committen kjører CI og regelversjonsvakten mot `main`; før det er de bare
+  prøvd mot grenen til den første. Blir feilinnføringene røde på den første, rettes de der,
+  og den neste oppdateres på nytt. En rad i «Funn og utfall» viser ikke til den første PR-en,
+  som lukkes før denne merges (#2672); se
+  [leveranseskillen, «Review og funn»](../leveranse/SKILL.md#review-og-funn). Hver PR har
   sin egen kjøring som bevis, og kjøringene går samtidig.
 - **Ikke abonner på PR-en** (`subscribe_pr_activity`), med mindre oppdragsgiver ber om
   det. Hver hendelse vekker økta og leser hele konteksten på nytt, også en grønn

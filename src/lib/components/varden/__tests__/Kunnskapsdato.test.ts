@@ -245,6 +245,7 @@ describe('datoen i vederlagskravet (BF-48 variant B)', () => {
     await fireEvent.click(
       screen.getByRole('button', { name: 'Legg til særskilt vederlagsjustering' })
     );
+    await fireEvent.click(screen.getByRole('radio', { name: /^Fast sum/ }));
     await fireEvent.input(screen.getByRole('textbox', { name: 'Beløpet du krever' }), {
       target: { value: '40000' },
     });

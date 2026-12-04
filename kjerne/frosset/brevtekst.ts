@@ -21,6 +21,7 @@ import {
   INNSIGELSEN_MOT,
   liste,
   medHardeMellomrom,
+  OMTALEN,
   stor,
   vilkaaretILagslinjen,
 } from './ordlyd.ts';
@@ -30,7 +31,7 @@ import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { hjemmelenGjelder, iSporet, laget } from './byggeklosser.ts';
 import { iBrevetsRekkefoelge, svaretGjelder } from './brevtittel.ts';
-import type { Subsidiaergrunn } from '../regler/forhold.ts';
+import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
 import { tilTall } from '../regler/beloep.ts';
 import {
   erDato,
@@ -274,7 +275,9 @@ export function lagBrevtekst(
   // U-6 i BF-37: ett nummerert punkt per varsel når brevet har flere.
   const flereVarsler = bareVarsler(nytt) && nytt.utsagn.length > 1;
   for (const u of nytt.utsagn)
-    if (flereVarsler && u.art === 'varsel')
+    // GR-U34 punkt 6: henvisningen står i punktet «Forbehold» (`forbeholdetForForholdet`).
+    if (u.art === 'henvisning_til_svar') continue;
+    else if (flereVarsler && u.art === 'varsel')
       leggPunkter(u.id, [
         {
           punkt: VARSELPUNKTET,
@@ -285,17 +288,30 @@ export function lagBrevtekst(
     else legg(u.id, utsagnstekst(u, t, regler));
   for (const o of nytt.opplysninger) legg(o.id, opplysningstekst(o, nytt.avsender, j));
   // LV-U81, GR-U34, 4 A i #2337. Linjen med vedleggene står etter, som i hvert brev (A4).
-  if (omForholdet && !forbeholdene.length) forbeholdene.push({ s: omForholdet.s });
-  if (forbeholdene.length) {
+  // GR-U34 punkt 6 og LV-U3: henvisningen er et eget utsagn med sitt eget avsnitt i punktet.
+  const henvisning = nytt.utsagn.find((u) => u.art === 'henvisning_til_svar');
+  if (omForholdet && !forbeholdene.length && !henvisning) forbeholdene.push({ s: omForholdet.s });
+  if (forbeholdene.length || henvisning) {
     const overskrift = medHardeMellomrom(`${++nummer}. ${FORBEHOLDSPUNKTET.overskrift}`);
+    if (henvisning)
+      avsnitt.push({
+        gjelder: henvisning.id,
+        punkt: FORBEHOLDET,
+        overskrift,
+        laast: [overskrift, omForholdet!.setninger].map(medHardeMellomrom).join('\n\n'),
+      });
     forbeholdene.forEach(({ s, tekst }, i) => {
-      const foerst = i === 0 ? [overskrift, ...(omForholdet ? [omForholdet.setninger] : [])] : [];
+      const foerst =
+        i === 0 && !henvisning ? [overskrift, ...(omForholdet ? [omForholdet.setninger] : [])] : [];
+      // Med henvisningen foran har byggherrens forbehold alltid ledeteksten, så avsnittet har låst tekst.
       const ledetekst =
-        tekst && flere ? [ORD.forbeholdFor(svaretGjelder(s).del, arbeidet(s, j))] : [];
+        tekst && (flere || henvisning)
+          ? [ORD.forbeholdFor(svaretGjelder(s).del, arbeidet(s, j))]
+          : [];
       avsnitt.push({
         gjelder: s.id,
         punkt: FORBEHOLDET,
-        ...(i === 0 ? { overskrift } : {}),
+        ...(i === 0 && !henvisning ? { overskrift } : {}),
         laast: [...foerst, ...ledetekst].map(medHardeMellomrom).join('\n\n'),
         ...(tekst ? { utdypning: tekst } : {}),
       });
@@ -355,9 +371,7 @@ function svaretPaaForholdet({ j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nyt
 function forholdetErUbesvart(s: Svar, { saken, nytt }: Pick<Tekst, 'saken' | 'nytt'>): boolean {
   return (
     s.spor !== 'forhold' &&
-    saken.svarPaaPaaberopelsen === null &&
-    !saken.avklartVedFrafall &&
-    !nytt.svar.some((x) => x.spor === 'forhold')
+    forbeholdetGjelder(nytt.svar, saken.svarPaaPaaberopelsen !== null, saken.avklartVedFrafall)
   );
 }
 
@@ -421,17 +435,20 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
     if (p.art === 'beloep') beloepene.push({ post: punkt, plass, beloep: p.godkjent! });
     // LV-U78, LV-U34, OV-U32: beløpet etter begrensningen etter § 34.1.3 står i samme avsnitt som innsigelsen.
     if (p.art === 'rettidighet' && p.hjemmel === '34.1.3' && !p.iTide) {
-      ledd.push({
-        punkt: 'produktivitet',
-        plass,
-        post,
-        vilkaar: null,
-        tekst: ORD.begrensetProduktivitet(
-          kroner(p.begrenset!),
-          kroner(tilTall(krevdProduktivitet(krav)!))
-        ),
-      });
-      beloepene.push({ post: 'produktivitet', plass, beloep: p.begrenset! });
+      // OV-U106: uten fast sum er begrensningen uten beløp, og innsigelsen sier alt.
+      if (p.begrenset !== undefined) {
+        ledd.push({
+          punkt: 'produktivitet',
+          plass,
+          post,
+          vilkaar: null,
+          tekst: ORD.begrensetProduktivitet(
+            kroner(p.begrenset),
+            kroner(tilTall(krevdProduktivitet(krav)!))
+          ),
+        });
+        beloepene.push({ post: 'produktivitet', plass, beloep: p.begrenset });
+      }
       // Designdelen i VS-U86, U-9 i BF-48: TEs siste opplysning om kunnskapsdatoen før svaret,
       // etter beløpet, så «etter dette» viser til innsigelsen (LV-U78).
       const kunnskapsdato = t.saken.sisteKunnskapsdato;
@@ -883,12 +900,24 @@ export function forbeholdetBestrider(
  * frafall (GR-U23). Det står under «Forbehold» sist i svaret og er ikke et lag.
  */
 function forbeholdetForForholdet(s: Svar, { j, saken, nytt }: Tekst): string[] {
-  if (!forholdetErUbesvart(s, { saken, nytt })) return [];
+  const henvisning = nytt.utsagn.find((u) => u.art === 'henvisning_til_svar');
+  if (!forholdetErUbesvart(s, { saken, nytt })) {
+    if (henvisning)
+      throw new KanIkkeUttrykkes('henvisningen står i et brev der forholdet er besvart');
+    return [];
+  }
   if (!s.paaberopelse) throw new KanIkkeUttrykkes(`${s.id} viser ikke til påberopelsen`);
   const paaberopelse = j.krav(s.paaberopelse);
-  return ORD.forbeholdetForForholdet(
-    paaberopelsenAvForholdet(paaberopelse),
-    j.brevet(paaberopelse.dokument)
+  const omtalt = [paaberopelsenAvForholdet(paaberopelse), j.brevet(paaberopelse.dokument)] as const;
+  if (!henvisning) return ORD.forbeholdetForForholdet(...omtalt);
+  // GR-U34 punkt 6–7: henvisningen gjelder versjonen svaret gjelder.
+  if (henvisning.gjelder !== paaberopelse.id)
+    throw new KanIkkeUttrykkes('henvisningen gjelder en annen versjon av påberopelsen enn svaret');
+  return ORD.henvisningTilSvaret(
+    ...omtalt,
+    'korrespondanse' in henvisning
+      ? j.brevet(henvisning.korrespondanse)
+      : OMTALEN.oppgitt(henvisning.dokumenttype, norskDato(henvisning.dato))
   );
 }
 
@@ -1189,6 +1218,8 @@ function utsagnstekst(u: Utsagn, t: Tekst, regler: Regelsett): string {
     case 'innlegg':
       // MM-U47 punkt 2 og LV-U53: henvisningen, og partens tekst følger som utdypningen.
       return ORD.innlegg(nytt.avsender, j.brevet(u.gjelder));
+    case 'henvisning_til_svar':
+      throw new KanIkkeUttrykkes('henvisningen står i punktet «Forbehold» (GR-U34 punkt 6)');
   }
 }
 

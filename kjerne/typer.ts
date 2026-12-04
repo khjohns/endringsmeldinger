@@ -160,7 +160,7 @@ export type Standpunkt =
       saerskilt?: 'produktivitet';
     }
   /**
-   * Standpunktet til TEs oppgjørsform for kravposten `gjelder` (KA-U57 (d), KA-U54). `hjemmel` er
+   * Standpunktet til TEs oppgjørsform for kravposten `gjelder` eller den særskilte posten (KA-U57 (d), KA-U54, OV-U106). `hjemmel` er
    * TEs oppgjørsform: § 34.2.2 for tilbudet, § 34.3 eller § 34.4 for en beregningsregel.
    * `aksepterer` er om byggherren aksepterer tilbudet eller godtar beregningsregelen. Uten aksept
    * oppgir byggherren oppgjørsformen byggherren mener (`oensket`); appen avgjør ikke om § 34.3
@@ -171,7 +171,9 @@ export type Standpunkt =
   | {
       id: string;
       art: 'oppgjoersform';
-      gjelder: string;
+      /** Kravposten, eller `saerskilt` for den særskilte vederlagsjusteringen (OV-U106). */
+      gjelder?: string;
+      saerskilt?: 'produktivitet';
       hjemmel: '34.2.2' | '34.3' | '34.4';
       aksepterer: boolean;
       oensket?: 'enhetspriser' | 'regningsarbeid';
@@ -259,7 +261,21 @@ export type Utsagn =
    * Innlegget i fritekst fra en av partene (OV-U97, MM-U47 punkt 1–6). `gjelder` er brevet det viser
    * til (punkt 2). Tittelen og teksten står i brevet. Ingen regel leser innlegget (punkt 4).
    */
-  | { id: string; art: 'innlegg'; gjelder: string };
+  | { id: string; art: 'innlegg'; gjelder: string }
+  /**
+   * GR-U34 punkt 6–7 (OV-U45): henvisningen til svaret på forholdet gitt utenfor løsningen.
+   * `gjelder` er versjonen av påberopelsen.
+   */
+  | ({ id: string; art: 'henvisning_til_svar'; gjelder: string } & Dokumentet);
+
+/** Dokumentet byggherren viser til i henvisningen etter GR-U34 punkt 6. */
+export type Dokumentet =
+  | { korrespondanse: string }
+  | { dokumenttype: Dokumenttype; dato: string; identifikasjon: string };
+
+/** Dokumenttypene i GR-U34 punkt 6: brev, e-post eller annet dokument. */
+export const DOKUMENTTYPER = ['brev', 'e_post', 'annet_dokument'] as const;
+export type Dokumenttype = (typeof DOKUMENTTYPER)[number];
 
 /**
  * VS-U26: feltet for datoen varslingsplikten løper fra, som TE oppgir i påberopelsen: datoen

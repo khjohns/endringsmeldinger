@@ -1,6 +1,6 @@
 import { innsigelsenIFristen } from '#kjerne/spor/frist/format.ts';
 import { innsigelsenIVederlaget } from '#kjerne/spor/vederlag/format.ts';
-import { BREVTEKSTEN_I_VEDERLAGET } from '#kjerne/spor/vederlag/tekst.ts';
+import { BREVTEKSTEN_I_VEDERLAGET, posteneUtenFastBeloep } from '#kjerne/spor/vederlag/tekst.ts';
 import { lageneISvaret, vilkaaretFor, type Innsigelsen, type Vilkaaret } from './svarlagene';
 import { kravetOgSvaretIFristen } from './fristoversikt';
 import { kravetOgSvaret } from './vederlagsoversikt';
@@ -929,7 +929,7 @@ export interface Sideprops {
   /** Brevet slik det ble sendt, i raden. */
   brevet?: Snippet<[Brevet]>;
   /** Leveringen av brevene sendt herfra til Catenda (`leveringene`). */
-  levering?: ReadonlyMap<string, string | null>;
+  levering?: ReadonlyMap<string, Leveringen>;
   /** Det som står i hodet på siden under overskriften, som et spor uten varsel eller krav (U-2 i BF-51). */
   merknad?: Snippet;
   /** Blokken «Varsler du kan sende» under tidslinja på siden for vederlaget (U-1 i BF-52). */
@@ -939,15 +939,30 @@ export interface Sideprops {
 }
 
 /**
- * Når hvert brev sendt herfra ble levert til Catenda, etter brevets ID, og `null` før leveringen
- * er kvittert (G-5 i BF-44). Kvitteringen kommer etter at vedleggene er levert
- * (`server/jobber.ts`). Et brev uten leveringsoppdrag, som i demoruta, står ikke i lista, og
- * heller ikke et registrert brev, som ikke har noe dokument og ikke får `levert` (#2026).
+ * Leveringen av ett brev til Catenda: når den ble kvittert, eller `null` før det, og om den er
+ * stanset (LV-U16, LV-U94). En levert levering er aldri stanset.
+ */
+export type Leveringen = { levert: string | null; stanset: boolean };
+
+/**
+ * Leveringen av hvert brev sendt herfra, etter brevets ID (G-5 i BF-44). Kvitteringen kommer etter
+ * at vedleggene er levert (`server/jobber.ts`). Et brev uten leveringsoppdrag, som i demoruta, står
+ * ikke i lista, og heller ikke et registrert brev, som ikke har noe dokument og ikke får `levert`
+ * (#2026).
  */
 export const leveringene = (
-  oppdrag: readonly { event_id: string; filnavn: string | null; levert: string | null }[]
-): ReadonlyMap<string, string | null> =>
-  new Map(oppdrag.flatMap((o) => (o.filnavn === null ? [] : [[o.event_id, o.levert] as const])));
+  oppdrag: readonly {
+    event_id: string;
+    filnavn: string | null;
+    levert: string | null;
+    stanset: boolean;
+  }[]
+): ReadonlyMap<string, Leveringen> =>
+  new Map(
+    oppdrag
+      .filter((o) => o.filnavn !== null)
+      .map((o) => [o.event_id, { levert: o.levert, stanset: o.levert === null && o.stanset }])
+  );
 
 /**
  * Innholdet i et brev i tråden om forholdet, som i prototypen `grunnlagsoversikt.html`: TEs
@@ -1199,16 +1214,31 @@ export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): Tilkny
 }
 
 /**
+ * Innsigelsene mot varslene i svaret som aksepten omfatter, hver én gang (D-1 i BF-03, MM-U34
+ * punkt 16, K-1 i #1290). `ikkeGitt` er innsigelsen etter § 34.4 i svaret på en kravpost i
+ * `krav`, som brevet sier med «ikke ble gitt eller kom for sent» (VS-U63, MM-U50).
+ */
+export function paaberopteVarsler(
+  standpunkter: readonly Standpunkt[],
+  krav: readonly Krav[]
+): { hjemmel: string; ikkeGitt: boolean }[] {
+  const varslene = new Map<string, { hjemmel: string; ikkeGitt: boolean }>();
+  for (const s of standpunkter) {
+    if (s.art !== 'rettidighet' || s.iTide) continue;
+    const ikkeGitt =
+      s.hjemmel === '34.4' && krav.some((k) => kravposterI(k).some((p) => p.id === s.gjelder));
+    varslene.set(`${s.hjemmel} ${ikkeGitt}`, { hjemmel: s.hjemmel, ikkeGitt });
+  }
+  return [...varslene.values()];
+}
+
+/**
  * Betegnelsene på kravpostene utfallet sier ikke har fast beløp prinsipalt (OV-U73, svar 6 A
  * i #1663), slått opp i kravversjonene i sporet, siden svaret kan gjelde en tidligere versjon
  * enn den gjeldende. En kravpost som ikke finnes, står med id.
  */
-export function kravposterUtenFastBeloep(utfall: Utfall, krav: readonly Krav[]): string[] {
-  const poster = krav.flatMap((k) => kravposterI(k));
-  return (utfall.uten_fast_beloep ?? []).map(
-    (id) => poster.find((p) => p.id === id)?.betegnelse ?? id
-  );
-}
+export const kravposterUtenFastBeloep = (utfall: Utfall, krav: readonly Krav[]): string[] =>
+  posteneUtenFastBeloep(utfall.uten_fast_beloep ?? [], krav);
 
 /**
  * Avsnittene i et punkt i brevet, uten overskriften, som står først i den låste delen. Står den

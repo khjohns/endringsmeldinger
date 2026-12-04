@@ -336,17 +336,23 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
         name: /^Særskilt vederlagsjustering pkt\.\s34\.1\.3\sannet\sledd$/,
       })
     );
-    expect(document.activeElement).toBe(seksjonen.getByLabelText('Beløpet du krever'));
+    // OV-U106: posten har en oppgjørsform som en kravpost, og valget står først.
+    expect(document.activeElement).toBe(seksjonen.getByRole('group', { name: 'Oppgjørsform' }));
     await fireEvent.click(seksjonen.getByRole('button', { name: 'Ferdig' }));
-    expect(seksjonen.queryByLabelText('Beløpet du krever')).toBeNull();
+    expect(seksjonen.queryByRole('group', { name: 'Oppgjørsform' })).toBeNull();
     expect(document.activeElement).toBe(knapp('Endre særskilt vederlagsjustering'));
 
-    // MM-U32: et tomt beløp står i oppsummeringen, og lenken åpner feltet.
+    // MM-U32: en oppgjørsform som ikke er valgt, står i oppsummeringen, og lenken åpner valget.
     await fireEvent.click(knapp('Se brevet før sending'));
-    const mangler = within(
-      screen.getByRole('group', { name: 'Dette mangler før brevet kan lages:' })
-    );
-    await fireEvent.click(mangler.getByRole('link', { name: /^Særskilt vederlagsjustering/ }));
+    const mangler = () =>
+      within(screen.getByRole('group', { name: 'Dette mangler før brevet kan lages:' }));
+    await fireEvent.click(mangler().getByRole('link', { name: /^Særskilt vederlagsjustering/ }));
+    expect(document.activeElement).toBe(seksjonen.getByRole('group', { name: 'Oppgjørsform' }));
+    await fireEvent.click(seksjonen.getByRole('radio', { name: /^Fast sum/ }));
+    await fireEvent.click(seksjonen.getByRole('button', { name: 'Ferdig' }));
+
+    // Et tomt beløp ved fast sum står i oppsummeringen, og lenken åpner feltet.
+    await fireEvent.click(mangler().getByRole('link', { name: /^Særskilt vederlagsjustering/ }));
     expect(document.activeElement).toBe(seksjonen.getByLabelText('Beløpet du krever'));
     await fireEvent.input(seksjonen.getByLabelText('Beløpet du krever'), {
       target: { value: '40000' },
@@ -356,7 +362,38 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
 
     await sendBrevet();
     expect(sistSendt(demosak().journal()).saerskilt).toEqual({
-      produktivitet: { beloep: 40000 },
+      produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 },
+    });
+  });
+
+  it('den særskilte vederlagsjusteringen etter en beregningsregel sendes med anslaget og uten beløp, og kravet sier at den ikke har et krevd beløp (OV-U106)', async () => {
+    const demosak = await aapneSomTe('forholdet-er-godkjent');
+    await aapneKravet();
+    await skriv('Beskrivelse av posten', 'Omlegging av rør');
+    await fireEvent.click(screen.getByRole('radio', { name: /^Fast sum/ }));
+    await skriv('Beløpet du krever', '210 000');
+    await fireEvent.click(knapp('Ferdig'));
+
+    await fireEvent.click(knapp('Legg til særskilt vederlagsjustering'));
+    const seksjonen = within(
+      screen.getByRole('region', {
+        name: /^Særskilt vederlagsjustering pkt\.\s34\.1\.3\sannet\sledd$/,
+      })
+    );
+    await fireEvent.click(seksjonen.getByRole('radio', { name: /^Enhetspriser/ }));
+    expect(seksjonen.queryByLabelText('Beløpet du krever')).toBeNull();
+    await fireEvent.input(seksjonen.getByLabelText(/^Anslag/), { target: { value: '30000' } });
+    await fireEvent.click(seksjonen.getByRole('button', { name: 'Ferdig' }));
+    expect(seksjonen.getByText('Uten beløp')).toBeTruthy();
+    expect(
+      screen.getByText(
+        /^Den særskilte vederlagsjusteringen gjøres opp etter en beregningsregel og har ikke et krevd beløp\.$/
+      )
+    ).toBeTruthy();
+
+    await sendBrevet();
+    expect(sistSendt(demosak().journal()).saerskilt).toEqual({
+      produktivitet: { oppgjoersform: 'enhetspriser', anslag: 30000 },
     });
   });
 
@@ -441,6 +478,8 @@ describe('trekket av den særskilte vederlagsjusteringen (KA-U83, kravet i #1663
     expect(
       screen.getByText(/^Kravet i den særskilte vederlagsjusteringen trekkes i dette brevet\./)
     ).toBeTruthy();
+    // Panelet begynner setningen med stor forbokstav når posten er den eneste som trekkes.
+    expect(screen.getByText('Den særskilte vederlagsjusteringen trekkes.')).toBeTruthy();
     await fireEvent.click(knapp('Angre trekket av den særskilte vederlagsjusteringen'));
     expect(
       screen.getByRole('heading', { name: /^(?:\d+\. )?Særskilt vederlagsjustering$/, level: 3 })
@@ -450,5 +489,45 @@ describe('trekket av den særskilte vederlagsjusteringen (KA-U83, kravet i #1663
     const innhold = sistSendt(demosak().journal());
     expect(innhold.trekker_saerskilt).toEqual(['produktivitet']);
     expect(innhold.saerskilt).toBeUndefined();
+  });
+});
+
+describe('totalentreprenørens standpunkt til svaret i en ny kravversjon (LV-U75, #1379)', () => {
+  const STANDPUNKTET = 'Totalentreprenøren avslår tilbudet i svaret.';
+
+  it('feltet står når byggherren har svart, og teksten står i brevet rett etter setningen om kravet det erstatter, uten henvisningssetning', async () => {
+    const demosak = await aapneSomTe('te-har-mottatt-svaret');
+    await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater kravet' }));
+    expect(
+      screen.getByText(/Skriv under «Ditt standpunkt til svaret i brev \d+» om du godtar/)
+    ).toBeTruthy();
+    const feltet = screen.getByRole('textbox', { name: /^Ditt standpunkt til svaret i brev / });
+    await fireEvent.input(feltet, { target: { value: ` ${STANDPUNKTET} ` } });
+
+    await fireEvent.click(knapp('Se brevet før sending'));
+    const brevet = await screen.findByRole('article', { name: /^Krav om vederlagsjustering/ });
+    const tekst = brevet.textContent!;
+    const erstatter = tekst.indexOf('Kravet erstatter totalentreprenørens krav i brev');
+    expect(erstatter).toBeGreaterThan(-1);
+    expect(tekst.indexOf(STANDPUNKTET), 'standpunktet står etter setningen').toBeGreaterThan(
+      erstatter
+    );
+    expect(tekst.indexOf(STANDPUNKTET), 'og før kravpostene').toBeLessThan(tekst.indexOf('P1'));
+    expect(brevet.textContent).not.toMatch(/fremgår av/);
+    await fireEvent.click(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    );
+    await fireEvent.click(knapp('Send til byggherren'));
+    await screen.findByText('Brevet er sendt til byggherren.');
+    const rad = demosak()
+      .journal()
+      .findLast((r) => 'krav' in r.data)!;
+    expect(JSON.stringify(rad)).toContain(STANDPUNKTET);
+  });
+
+  it('et første krav har ikke feltet (kontrollsak)', async () => {
+    await aapneSomTe('forholdet-er-godkjent');
+    await aapneKravet();
+    expect(screen.queryByRole('textbox', { name: /^Ditt standpunkt til svaret/ })).toBeNull();
   });
 });
