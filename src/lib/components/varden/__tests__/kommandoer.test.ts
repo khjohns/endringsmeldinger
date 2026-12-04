@@ -520,6 +520,9 @@ describe('posten etter § 34.1.3 annet ledd (#2422)', () => {
     iTide: true,
     poster: { P1: { ...tomPost(), form: 'godtar', beloep: 'hele' } },
     saerskilt: {
+      // OV-U106: standpunktet til oppgjørsformen for posten.
+      form: 'godtar',
+      kreverTilbud: false,
       varsletITide: false,
       begrenset: '10 000',
       beloep: 'deler',
@@ -535,6 +538,10 @@ describe('posten etter § 34.1.3 annet ledd (#2422)', () => {
 
   it('kjernen tar imot svaret med begrensningen prinsipalt og beløpet subsidiært (VS-U5)', () => {
     const svaret = u.spor.vederlag.gjeldendeSvar!;
+    // OV-U106: valget for oppgjørsformen står i kommandoen som for en kravpost.
+    expect(
+      svaret.standpunkter.find((s) => s.art === 'oppgjoersform' && s.saerskilt === 'produktivitet')
+    ).toMatchObject({ hjemmel: '34.2.2', aksepterer: true });
     expect(
       svaret.standpunkter.find((s) => s.art === 'rettidighet' && s.hjemmel === '34.1.3')
     ).toMatchObject({ iTide: false, begrenset: 10_000 });

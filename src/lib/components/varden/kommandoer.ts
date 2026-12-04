@@ -83,6 +83,12 @@ export interface Postvalg {
  * etter begrensningen gjelder bare når BH gjør gjeldende at varselet kom for sent.
  */
 export interface Saerskiltvalg {
+  /**
+   * Standpunktet til oppgjørsformen for posten og kravet om tilbud, som for en kravpost (OV-U106).
+   * Skjemaet har ikke valget før #1306, så det står ubesvart, og kjernen avviser svaret.
+   */
+  form: Formvalg | null;
+  kreverTilbud: boolean;
   varsletITide: boolean | null;
   /** Teksten BH skrev i feltet for beløpet etter begrensningen, lest med `lesKroner`. */
   begrenset: string;
@@ -121,6 +127,8 @@ export const tomPost = (): Postvalg => ({
 });
 
 export const tomtSaerskilt = (): Saerskiltvalg => ({
+  form: null,
+  kreverTilbud: false,
   varsletITide: null,
   begrenset: '',
   beloep: null,
@@ -190,7 +198,7 @@ export const kravetIKortform = (post: Kravpost): string =>
   etterRegel(post) ? KRAVSKJEMA.formnavn[post.oppgjoersform] : kroner(post.beloep ?? 0);
 
 /** Aksepten av tilbudet eller beregningsregelen slik valget for oppgjørsformen gir den. */
-const akseptIValget = (p: Postvalg): boolean | undefined =>
+const akseptIValget = (p: Pick<Postvalg, 'form'>): boolean | undefined =>
   p.form === 'godtar' ? true : p.form !== null ? false : undefined;
 
 /**
@@ -273,6 +281,10 @@ export const krevdSaerskilt = (krav: Krav): number | null =>
  */
 function saerskiltsvaret(s: Saerskiltvalg, krevd: number) {
   return {
+    produktivitet_aksepterer: akseptIValget(s) ?? (s.kreverTilbud ? false : undefined),
+    produktivitet_oensket_oppgjoersform:
+      s.form === null || s.form === 'godtar' ? undefined : s.form,
+    produktivitet_krever_tilbud: s.kreverTilbud || undefined,
     produktivitet_varslet_i_tide: s.varsletITide ?? undefined,
     produktivitet_begrenset_beloep: s.varsletITide === false ? beloepet(s.begrenset) : undefined,
     produktivitet_vurdering: s.beloep ? VURDERING[s.beloep] : undefined,
@@ -438,7 +450,10 @@ export function valgFraSvaret(svar: Svar, krav: Krav): Svarvalg {
     const godkjent = finn('beloep', (s) => s.saerskilt === 'produktivitet')?.godkjent;
     const begrenset = finn('rettidighet', (s) => s.hjemmel === '34.1.3')?.begrenset;
     const beloep = godkjent === undefined ? null : valgetFor(godkjent, krevd);
+    const form = finn('oppgjoersform', (s) => s.saerskilt === 'produktivitet');
     return {
+      form: form ? (form.aksepterer ? 'godtar' : (form.oensket ?? null)) : null,
+      kreverTilbud: !!form?.kreverTilbud,
       varsletITide: varselet('34.1.3'),
       begrenset: begrenset === undefined ? '' : visKroner(begrenset),
       beloep,
