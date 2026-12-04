@@ -3,7 +3,8 @@
   hver handling ved brevet den gjelder, brevet slik det ble sendt i høyre kolonne, og bare trekket
   nederst (#2477). Sidene for forholdet, vederlaget og fristen har samme props (#1997).
   «Godta svaret» går rett til brevet med aksepten, der virkningen kjernen regner ut, står før
-  sendingen. Trekket går rett til brevet på samme måte, med det som trekkes og avkallet (#2013).
+  sendingen. Trekket går rett til brevet på samme måte, med det som trekkes og avkallet (#2013),
+  og byggherrens forespørsel etter punkt 33.6.2, med det totalentreprenøren skal svare (BF-47).
 -->
 <script lang="ts">
   import { ArrowRight } from 'lucide-svelte';
@@ -29,9 +30,9 @@
   import Tomtspor from './Tomtspor.svelte';
   import Varselblokk from './Varselblokk.svelte';
   import Vederlagsoversikt from './Vederlagsoversikt.svelte';
-  import { aksepten, trekket as trekkingen } from './kommandoer';
+  import { aksepten, foresporselen, trekket as trekkingen } from './kommandoer';
   import { fokuser } from './mangler';
-  import { sendeflyt } from './sendeflyt.svelte';
+  import { sendeflyt, type Sendesteg } from './sendeflyt.svelte';
   import { medietreff, SMAL } from './medie.svelte';
   import {
     betegnelsene,
@@ -53,6 +54,7 @@
     BREVTYPER,
     FRISTEN,
     HANDLINGENE,
+    FORESPORSELEN,
     FORHOLDET,
     INNLEGGET,
     LEGG_TIL,
@@ -89,6 +91,7 @@
     onrett,
     onakseptbrev,
     ontrekkbrev,
+    onforesporselbrev,
     onpaanytt,
     nySak,
     sakslenke,
@@ -116,6 +119,8 @@
     onakseptbrev: (k: TilBrevkontrollen) => void;
     /** Trekket til brevkontrollen, med det som trekkes og avkallet (KA-U51, #2013). */
     ontrekkbrev: (k: TilBrevkontrollen & { kanIkkeGjoeresOm: true }) => void;
+    /** Byggherrens forespørsel etter punkt 33.6.2 til brevkontrollen (U-2 i BF-47). */
+    onforesporselbrev: (k: TilBrevkontrollen) => void;
     /** Parten legger dokumentasjonen fra egen side til på nytt med valget (U-12 i BF-49). */
     onpaanytt?: (b: Brevet) => void;
     /** Lenken til en annen sak i prosjektet, som en forlengelse av en frist står i (BF-45 U-5). */
@@ -223,11 +228,14 @@
         : []
     )
   );
-  // Aksepten og trekket åpnes her, og resten av skjemaene hos kalleren (#1663, #2013).
+  // Aksepten, trekket og forespørselen har ingen felt og åpnes her, og resten av skjemaene hos
+  // kalleren (#1663, #2013, U-2 i BF-47).
   const kanTrekke = $derived(noekler.includes(`trekke:${spor}`));
+  const beOmDagene = $derived(iSporet.find((h) => h.type === 'sende_foresporsel')?.noekkel ?? null);
   const bygget = $derived([
     ...(kanGodta ? [`godta:${spor}`] : []),
     ...(kanTrekke ? [`trekke:${spor}`] : []),
+    ...(beOmDagene ? [beOmDagene] : []),
     ...skjemaene,
   ]);
   const primaerBygget = $derived(!!primaer && bygget.includes(primaer));
@@ -561,9 +569,11 @@
     ];
   }
 
-  /** Hindringen for aksepten eller trekket, som knappen som åpner den, viser til. */
+  /** Hindringen for aksepten, trekket eller forespørselen, som knappen som åpner den, viser til. */
   let hindretHandling = $state<string | null>(null);
-  const hindringVedBrevet = $derived(!!flyt.hindring && hindretHandling !== `trekke:${spor}`);
+  /** Hindringen står ved knappen den gjelder, når en av `handlinger` er den. */
+  const hindret = (handlinger: readonly string[]) =>
+    !!flyt.hindring && !!hindretHandling && handlinger.includes(hindretHandling);
   const hindringFor = (n: string) =>
     n === hindretHandling && flyt.hindring ? flyt.hindringId : undefined;
 
@@ -597,56 +607,63 @@
     ];
   }
 
+  /** En handling uten felt går rett til brevkontrollen, og hindringen står ved knappen `n`. */
+  function tilBrevet(
+    n: string,
+    kommando: Record<string, unknown>,
+    kanIkkeLages: string,
+    tilBrevkontrollen: Sendesteg['tilBrevkontrollen']
+  ) {
+    hindretHandling = n;
+    void flyt.send({ mangler: null, kommando, kanIkkeLages, tilBrevkontrollen });
+  }
+
   function seTrekket() {
-    hindretHandling = `trekke:${spor}`;
     const kommando = trekkingen(spor);
-    void flyt.send({
-      mangler: null,
-      kommando,
-      kanIkkeLages: TREKKET.kanIkkeLages,
-      tilBrevkontrollen: (brevet) =>
-        ontrekkbrev({
-          kommando,
-          ...brevet,
-          virkninger: trekketsVirkning(),
-          kanIkkeGjoeresOm: true,
-        }),
-    });
+    tilBrevet(`trekke:${spor}`, kommando, TREKKET.kanIkkeLages, (brevet) =>
+      ontrekkbrev({ kommando, ...brevet, virkninger: trekketsVirkning(), kanIkkeGjoeresOm: true })
+    );
+  }
+
+  function seForesporselen(n: string) {
+    const kommando = foresporselen();
+    tilBrevet(n, kommando, FORESPORSELEN.kanIkkeLages, (brevet) =>
+      onforesporselbrev({
+        kommando,
+        ...brevet,
+        virkninger: [FORESPORSELEN.svar, FORESPORSELEN.bareEn],
+      })
+    );
   }
 
   function velg(n: string) {
     flyt.kontroller(null);
     if (n === `godta:${spor}`) seAksepten();
     else if (n === `trekke:${spor}`) seTrekket();
+    else if (n === beOmDagene) seForesporselen(n);
     else onvelg(n);
   }
 
   function seAksepten() {
-    hindretHandling = `godta:${spor}`;
     const kommando = akseptkommando!;
-    void flyt.send({
-      mangler: null,
-      kommando,
-      kanIkkeLages: STILLING.godta,
-      tilBrevkontrollen: (brevet) => {
-        // D-8 i BF-03: innleggene som viser til svaret, uten tolkning.
-        const innlegg = svarbrevet ? innleggSomViserTil(alleBrev, svarbrevet.id) : [];
-        onakseptbrev({
-          kommando,
-          ...brevet,
-          virkninger: [
-            ...akseptensVirkning(kommando),
-            ...(innlegg.length ? [INNLEGGET.leserBareStandpunktene(innlegg.length)] : []),
-          ],
-          innleggene:
-            svarbrevet && innlegg.length
-              ? {
-                  tittel: INNLEGGET.iAksepten(svarbrevet),
-                  rader: innlegg.map(INNLEGGET.innleggsrad),
-                }
-              : null,
-        });
-      },
+    tilBrevet(`godta:${spor}`, kommando, STILLING.godta, (brevet) => {
+      // D-8 i BF-03: innleggene som viser til svaret, uten tolkning.
+      const innlegg = svarbrevet ? innleggSomViserTil(alleBrev, svarbrevet.id) : [];
+      onakseptbrev({
+        kommando,
+        ...brevet,
+        virkninger: [
+          ...akseptensVirkning(kommando),
+          ...(innlegg.length ? [INNLEGGET.leserBareStandpunktene(innlegg.length)] : []),
+        ],
+        innleggene:
+          svarbrevet && innlegg.length
+            ? {
+                tittel: INNLEGGET.iAksepten(svarbrevet),
+                rader: innlegg.map(INNLEGGET.innleggsrad),
+              }
+            : null,
+      });
     });
   }
 </script>
@@ -660,6 +677,7 @@
     beskrevetAv={hindringFor}
     onvelg={velg}
   />
+  {#if hindret(handlinger)}{@render hindringen()}{/if}
 {/snippet}
 
 {#snippet primaerknapp(p: string)}
@@ -717,7 +735,7 @@
   </div>
   {@render ikkeBygget()}
   {#if ved === null && utenBrev.length}{@render meny(utenBrev)}{/if}
-  {#if hindringVedBrevet}{@render hindringen()}{/if}
+  {#if godtaVedBrevet && hindret([`godta:${spor}`])}{@render hindringen()}{/if}
 {/snippet}
 
 {#snippet hindringen()}
@@ -771,6 +789,7 @@
       {ikkeByggetVed && handlinger.includes(ikkeByggetVed) ? HANDLINGENE.ikkeBygget : ''}
     </p>
   {/if}
+  {#if hindret(handlinger)}{@render hindringen()}{/if}
 {/snippet}
 
 {#snippet forslaget()}
@@ -856,7 +875,7 @@
       varselblokk={iBlokken.length ? varselblokk : undefined}
       forslag={kravforslag ? forslaget : undefined}
     />
-    {#if !tomt && ((handlingVed === null && (primaer || hindringVedBrevet)) || utenBrev.length)}
+    {#if !tomt && ((handlingVed === null && primaer) || utenBrev.length)}
       <!-- Uten et brev å stå ved står handlingen i kortet, så den aldri faller bort. -->
       <section class="kort andre" aria-label={FORHOLDET.handlinger}>
         {#if handlingVed === null}{@render vedBrevet()}{:else}{@render meny(utenBrev)}{/if}
@@ -865,8 +884,6 @@
     {#if trekket.length || nySak}
       <div class="andre">
         {#if trekket.length}{@render meny(trekket)}{/if}
-        <!-- Hindringen for trekket står ved knappen nederst, ikke ved brevet. -->
-        {#if flyt.hindring && !hindringVedBrevet}{@render hindringen()}{/if}
         {@render nySaklenke()}
       </div>
     {/if}

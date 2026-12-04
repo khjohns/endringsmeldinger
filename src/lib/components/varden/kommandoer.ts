@@ -704,6 +704,10 @@ export const aksepten = (spor: Spor, svar: string, regelversjon: number) => ({
 /** TEs trekk av påberopelsen eller hele kravet i sporet (KA-U51, OV-U99 punkt 1). */
 export const trekket = (spor: Spor) => ({ type: 'trekk' as const, spor });
 
+/** BHs forespørsel om antall dager etter punkt 33.6.2 (VS-U88, OV-U99 punkt 1). */
+export const foresporselen = () =>
+  ({ type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' }) as const;
+
 /** Det TE har skrevet i skjemaet for korrigeringen av datoen. */
 export interface Korrigeringsvalg {
   /** «2026-09-20», tom før TE har skrevet den. */

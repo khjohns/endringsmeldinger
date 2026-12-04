@@ -82,6 +82,14 @@ export const TREKKET = haerdet({
       : 'Trekket kan ikke gjøres om, og kravet kan ikke tas opp igjen.',
 });
 
+/** Byggherrens forespørsel etter punkt 33.6.2 i brevkontrollen (U-4 og U-6 i BF-47). */
+export const FORESPORSELEN = haerdet({
+  /** Når kjernen ikke kan lage forespørselen og ikke sier hvorfor. */
+  kanIkkeLages: 'Forespørselen kan ikke lages nå.',
+  svar: 'Totalentreprenøren skal svare uten ugrunnet opphold, med antall dager og begrunnelsen for dem, eller begrunne hvorfor grunnlaget for å beregne kravet ikke foreligger (punkt 33.6.2 annet ledd).',
+  bareEn: 'Du kan ikke sende en ny forespørsel herfra etter denne.',
+});
+
 export const STILLING = haerdet({
   /** Når kjernen ikke kan lage akseptbrevet og ikke sier hvorfor. */
   godta: 'Aksepten kan ikke lages nå.',

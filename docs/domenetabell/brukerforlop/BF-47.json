@@ -8,9 +8,6 @@
     "beskrivelse": "TE har påberopt forholdet i brev 1 og varslet etter punkt 33.4 i brev 2, uten dager. Byggherren har ikke svart på forholdet. Først har byggherren ikke gjort noen innsigelse gjeldende (variant A). Så gjør byggherren gjeldende i brev 3 at varselet etter punkt 33.4 kom for sent (variant B), og sender forespørselen etter punkt 33.6.2 i brev 4 med forbeholdet for innsigelsen."
   },
   "bestilling": "BF-47.md",
-  "venter_paa": [
-    "#2015"
-  ],
   "bevis_saker": [],
   "visninger": [
     "demoruta",
@@ -36,6 +33,11 @@
       "dato": "2026-12-04",
       "forhold": "#2379",
       "hva": "Forespørselen har tittelen «Forespørsel om spesifisert krav» (U-3)."
+    },
+    {
+      "dato": "2026-12-04",
+      "forhold": "#2015",
+      "hva": "Varden er bygget: «Be om antall dager» åpner brevkontrollen og sender forespørselen (G-7), og Fristoversikten leser forespørselen som ikke er besvart med `erUbesvart` og viser merknaden når totalentreprenøren hadde krevd dager før forespørselen (G-8, U-8)."
     }
   ],
   "steg": [
@@ -104,7 +106,7 @@
       ],
       "forstaaelse": [
         {
-          "tekst": "BH ser «Be om antall dager» under totalentreprenørens varsel etter punkt 33.4 (U-1). I demoruta sier handlingen ennå at den ikke er tilgjengelig (G-7, #2015).",
+          "tekst": "BH ser «Be om antall dager» under totalentreprenørens varsel etter punkt 33.4 (U-1). Handlingen åpner brevkontrollen (U-2).",
           "kilde": [
             "VS-U88",
             "OV-U99"
