@@ -34062,6 +34062,42 @@ tekst = '''
 Opplysningen gjelder først når motparten har bekreftet den.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+klasse = "vedtak"
+id = "MM-U68"
+dato = 2026-12-04
+hvem = "oppdragsgiver"
+kilde = ["#2013", "#1065"]
+sporsmal = '''
+Spørsmål 1 ordrett slik det ble stilt 04.12 i #2013 ([kommentaren 7402791566](https://github.com/khjohns/endringsmeldinger/issues/2013#issuecomment-7402791566)), uten bakgrunnen og «Hva valget styrer», som står der.
+
+**Spørsmål 1. Kan totalentreprenøren korrigere datoen etter at påberopelsen er trukket?**
+- **A.** Nei. Korrigeringen etter punkt 10 avvises når totalentreprenøren har trukket påberopelsen. Meldingen sier at påberopelsen er trukket.
+- **B.** Ja. Korrigeringen gjelder fortsatt etter trekket, som opplysning i saken.
+
+**Anbefaling: A.** Etter trekket har påberopelsen ingen virkning som datoen kan endre, og saken kan ikke tas opp igjen.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 04.12, ordrett: «A, som anbefalt». Valgt: A.'''
+forhold = [
+  { art = "snevrer inn", vedtak = "mm-u59" },
+  { art = "bygger på", vedtak = "ka-u51" },
+]
+folge = '''
+Snevrer inn punkt 10 i [samlevedtaket for retting av sendt brev, versjon 4](#samlevedtak-retting-4) og legger [KA-U51](#ka-u51) til grunn. Bygges i #2013.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Nei. Korrigeringen etter punkt 10 avvises når totalentreprenøren har trukket påberopelsen. Meldingen sier at påberopelsen er trukket.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Ja. Korrigeringen gjelder fortsatt etter trekket, som opplysning i saken.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Fullmakt og intern godkjenning"
 etter = '''

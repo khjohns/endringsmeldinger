@@ -9823,6 +9823,8 @@ function navnefeil(muterte: { m: Mutasjon; tekst: string }[]): Map<string, strin
 async function kjoerMutasjon(m: Mutasjon, k: Arbeidskopi): Promise<Utfall> {
   const fil = join(k.rot, m.fil);
   const original = readFileSync(fil, 'utf8');
+  paagaar.add(m.id);
+  for (const samtidige of underKontroll) samtidige.add(m.id);
   try {
     writeFileSync(
       fil,
@@ -9831,6 +9833,7 @@ async function kjoerMutasjon(m: Mutasjon, k: Arbeidskopi): Promise<Utfall> {
     return vurder(m, await kjoerVitest(k, filerFor(m)), k.rot, maalfilene.get(m)!);
   } finally {
     writeFileSync(fil, original);
+    paagaar.delete(m.id);
   }
 }
 
@@ -9848,7 +9851,7 @@ async function arbeider(
     let u: Utfall;
     try {
       const filer = filerFor(m);
-      if (filer) await utvalgskontroll(k, filer);
+      if (filer) await utvalgskontroll(k, filer, m.id);
       u = await kjoerMutasjon(m, k);
       if (u.tidsavbrudd) {
         console.error(`${m.id} fikk tidsavbrudd og kjøres én gang til`);
@@ -9941,6 +9944,12 @@ const mutasjoner = delen.filter((m) => !ankerfeil.has(m.id));
 const ankerfeilIDelen = delen.flatMap((m) => ankerfeil.get(m.id) ?? []);
 /** Kontrollkjøringen av hvert utvalg, etter filene (`utvalgskontroll`). */
 const utvalgskontroller = new Map<string, Promise<void>>();
+
+/** Feilinnføringene som kjører i en kopi nå, for meldingen fra en kontrollkjøring som feiler (#2489). */
+const paagaar = new Set<string>();
+
+/** Feilinnføringene som har kjørt i de andre kopiene under hver kontrollkjøring av et utvalg som pågår. */
+const underKontroll = new Set<Set<string>>();
 
 const antallKopier = Math.max(
   1,
@@ -10047,20 +10056,24 @@ async function kontrollkjoering(
  * som lekker mellom filene, kan gi et annet utfall. Hvert utvalg kjøres derfor én gang uten
  * mutasjon, i den kopien som først trenger det, og må være grønt uten hoppede tester.
  */
-function utvalgskontroll(k: Arbeidskopi, filer: string[]): Promise<void> {
+function utvalgskontroll(k: Arbeidskopi, filer: string[], foer: string): Promise<void> {
   const noekkel = [...filer].sort().join('\n');
   let kontroll = utvalgskontroller.get(noekkel);
   if (!kontroll) {
-    kontroll = kontrollkjoering(k, filer).then((rapport) => {
-      const feil = kontrollfeil(rapport, k.rot);
-      const hoppet = rapport.testResults
-        .flatMap((f) => f.assertionResults)
-        .filter((t) => t.status !== 'passed');
-      if (feil.length || hoppet.length)
-        throw new Error(
-          `Kontrollkjøringen av utvalget ${filer.join(', ')} er ikke grønn: ${[...feil, ...hoppet.map((t) => `${t.fullName}: ${t.status}`)].join('; ')}`
-        );
-    });
+    const samtidige = new Set(paagaar);
+    underKontroll.add(samtidige);
+    kontroll = kontrollkjoering(k, filer)
+      .finally(() => underKontroll.delete(samtidige))
+      .then((rapport) => {
+        const feil = kontrollfeil(rapport, k.rot);
+        const hoppet = rapport.testResults
+          .flatMap((f) => f.assertionResults)
+          .filter((t) => t.status !== 'passed');
+        if (feil.length || hoppet.length)
+          throw new Error(
+            `Kontrollkjøringen av utvalget ${filer.join(', ')} startet før ${foer} er ikke grønn (feilinnføringene i de andre kopiene mens den kjørte: ${[...samtidige].join(', ') || 'ingen'}): ${[...feil, ...hoppet.map((t) => `${t.fullName}: ${t.status}`)].join('; ')}`
+          );
+      });
     utvalgskontroller.set(noekkel, kontroll);
   }
   return kontroll;
