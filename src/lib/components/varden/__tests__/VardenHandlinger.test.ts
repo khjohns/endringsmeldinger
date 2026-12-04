@@ -79,7 +79,7 @@ describe('Varden med brukerforløpet BF-01', () => {
       r.getAttribute('data-handling')
     );
     expect(nederst).toEqual(['trekke:forhold']);
-    expect(screen.getByRole('button', { name: /^Trekk påberopelsen/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Trekk saken/ })).toBeTruthy();
     expect(screen.queryByText('Andre handlinger')).toBeNull();
     expect(screen.queryByRole('button', { name: /Ta stilling/ })).toBeNull();
   });

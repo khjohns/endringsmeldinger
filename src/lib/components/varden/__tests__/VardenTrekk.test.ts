@@ -52,9 +52,9 @@ async function tilbakeTilSaken() {
 }
 
 describe('Totalentreprenørens trekk i Varden (#2013)', () => {
-  it('«Trekk påberopelsen» går til brevkontrollen, som sier hva som trekkes og at trekket er et avkall som ikke kan gjøres om, med kjernens brevtekst (KA-U51 punkt 1 og 4, T-6 i BF-08)', async () => {
+  it('«Trekk saken» går til brevkontrollen, som sier hva som trekkes og at trekket er et avkall som ikke kan gjøres om, med kjernens brevtekst (KA-U51 punkt 1 og 4, T-6 i BF-08)', async () => {
     const { kjernesak } = await aapneSaken('forholdet-er-avslaatt', 'forhold');
-    await fireEvent.click(screen.getByRole('button', { name: /^Trekk påberopelsen/ }));
+    await fireEvent.click(screen.getByRole('button', { name: /^Trekk saken/ }));
     const kontrollen = screen.getByRole('region', { name: 'Sending' });
     const virkningen = kontrollen.querySelector('.virkninger')!;
     expect(virkningen).toHaveClass('endelig');
@@ -75,7 +75,7 @@ describe('Totalentreprenørens trekk i Varden (#2013)', () => {
     expect(tilbudt.filter((n) => !n.startsWith('korrigere:'))).toEqual([]);
     expect(rader).toEqual([]);
     const siden = within(screen.getByRole('main'));
-    expect(siden.queryByRole('button', { name: /^Trekk påberopelsen/ })).toBeNull();
+    expect(siden.queryByRole('button', { name: /^Trekk saken/ })).toBeNull();
     expect(siden.queryByRole('button', { name: 'Oppdater påberopelse' })).toBeNull();
     expect(siden.queryByRole('button', { name: /^Godta/ })).toBeNull();
     // Etter trekket kommer det ingen krav i saken, så tomtilstanden sier ikke «ennå».

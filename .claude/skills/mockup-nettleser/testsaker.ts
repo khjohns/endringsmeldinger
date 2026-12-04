@@ -93,7 +93,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         await te.screenshot({ path: `${ut}/${navn}-sendt-te.png`, fullPage: true });
       }
       await trekk('Vederlagsjustering', /^Trekk kravet/, 'trekk-vederlag');
-      await trekk('Manglende medvirkning eller leveranser fra byggherren', /^Trekk påberopelsen/, 'trekk-forhold');
+      await trekk('Manglende medvirkning eller leveranser fra byggherren', /^Trekk saken/, 'trekk-forhold');
     },
   },
   'korrespondanse-paa-nytt': {

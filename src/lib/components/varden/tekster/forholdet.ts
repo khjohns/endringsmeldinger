@@ -49,7 +49,8 @@ export const FORHOLDET = haerdet({
     ].join(' og ')}.`,
   blirSubsidiaert: (b: Brevref) =>
     `Et svar blir subsidiært så lenge byggherren står fast på ${brevref(b)}.`,
-  trekk: 'Trekk påberopelsen',
+  /** GR-U30. */
+  trekk: 'Trekk saken',
   /**
    * Den nye versjonen av påberopelsen, før og etter byggherrens svar (oppdragsgiver 06.11, #1631,
    * og 07.11, PR 1650).

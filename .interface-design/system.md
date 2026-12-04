@@ -186,7 +186,7 @@ sier, og står aldri alene. Før en ny farge prøves form og tekst (#1646).
   stiplet kant. Det som ikke er sendt, skal aldri se sendt ut.
 - **Fokus** vises med `--control-focus` og `--control-focus-ring`.
 - **Svak rød i brevkontrollen** (`--danger-bg` med rød kant til venstre) står bare ved virkningen av
-  en handling som ikke kan gjøres om, som «Trekk påberopelsen», og ikke ellers i flaten. Teksten
+  en handling som ikke kan gjøres om, som «Trekk saken», og ikke ellers i flaten. Teksten
   sier selv at handlingen ikke kan gjøres om (`kanIkkeGjoeresOm` i `Brevkontroll`; #1615). Trekket av påberopelsen og av hele kravet bruker den (#2013).
 - **Rød knapp** (`variant="fare"`) står bare i dialogen som bekrefter en handling som ikke kan
   gjøres om, som «Forkast utkast» i den nye versjonen av påberopelsen og i svarskjemaene for
@@ -400,7 +400,8 @@ punktet. Det juridiske står i vedtakene, ikke her.
 - <a id="mm-u40"></a>**MM-U40** Varden har ingen arbeidsliste. Siden for saken viser hvilke brev
   som er sendt, av hvem og når, og sier ikke hvem som skal handle (opphever [MM-U29](../docs/plans/vedtak.md#mm-u29)).
 - <a id="gr-u30"></a>**GR-U30** TEs handling for å trekke påberopelsen av forholdet heter
-  «Trekk påberopelsen».
+  «Trekk saken» (oppdragsgiver 04.12 i [#1635](https://github.com/khjohns/endringsmeldinger/issues/1635#issuecomment-7402623735),
+  erstatter «Trekk påberopelsen»).
 
 ## Mønstre
 
@@ -542,7 +543,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   den gjør. Primærhandlingen er svaret på motpartens siste brev når det ikke er besvart. Etter
   byggherrens svar er den TEs nye versjon («Oppdater påberopelse» i forholdet, «Oppdater kravet»
   ellers). Ellers har kortet ingen primærhandling, også når TE har korrigert datoen (#1649). Demoruta og den ekte saksruta har samme primærhandling. Er den ikke bygget i
-  Varden, sier den at den ikke er bygget (#1636). «Trekk påberopelsen» står sist. «Godta svaret» går rett til brevkontrollen, der virkningen av aksepten står før sendingen.
+  Varden, sier den at den ikke er bygget (#1636). «Trekk saken» står sist. «Godta svaret» går rett til brevkontrollen, der virkningen av aksepten står før sendingen.
   Innsigelsen om at et brev kom for sent står ikke i kortet: den hører hjemme i svaret på
   brevet eller i et innlegg, som ikke er bygget (PR 1650).
   Handlingene uten brev står i kortet som en åpen liste (`Brevtyper`), og trekket nederst i samme
