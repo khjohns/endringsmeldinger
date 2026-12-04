@@ -27,7 +27,7 @@ export function vurder({ tool_name: verktoy, tool_input: inn = {}, agent_type })
   if (
     verktoy === 'Bash' &&
     typeof inn.command === 'string' &&
-    LOGGER_I_BASH.some((mønster) => mønster.test(inn.command))
+    LOGGER_I_BASH.some((mønster) => mønster.test(inn.command.replace(/\\\r?\n/g, ' ')))
   )
     return 'Loggene i CI';
   return null;

@@ -48,6 +48,7 @@ describe('ci-vakt', () => {
       'gh run view 456 --log',
       'gh run view 456 --log-failed',
       'gh run view --job 123 --log',
+      'gh api \\\n  repos/khjohns/endringsmeldinger/actions/jobs/123/logs',
     ]) {
       const svar = kjor(bash(command));
       expect(svar.status, command).toBe(2);
