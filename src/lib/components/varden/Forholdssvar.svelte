@@ -209,6 +209,7 @@
   // Byggherrens nye svar på det gjeldende svaret (HF-U29, T-2–T-4 i BF-08).
   const somSendt = (k: { type: 'brev'; svar: Svarutkast[] }) =>
     lagtTil ? somLagtTil(k) : somNyttSvar(k, valg.erstatter);
+  const tilBrevet = $derived(lagtTil ? utkast : somSendt(utkast));
   const forrigeSvar = $derived(
     !lagtTil && valg.erstatter ? brevMedElement(u, valg.erstatter) : null
   );
@@ -241,7 +242,7 @@
   // U-5: setningen om endringsordren står i skjemaet slik kjernen skriver den i brevet.
   const forholdspunktet = $derived.by(() => {
     if (!endringsordre) return null;
-    const b = kjernesak.brev(lagtTil ? utkast : somSendt(utkast));
+    const b = kjernesak.brev(tilBrevet);
     const a = harTekst(b) ? b.avsnitt.find((x) => x.punkt === 'forhold') : undefined;
     return a ? underOverskriften(a).join('\n\n') : null;
   });
@@ -343,7 +344,7 @@
   {kjernesak}
   {u}
   spor="forhold"
-  utkast={lagtTil ? utkast : somSendt(utkast)}
+  utkast={tilBrevet}
   {forrigeSvar}
   forrigeMedEndringsordre={forrigeErEndringsordre}
   medTekstene={(punktene) => somSendt(forholdssvaret(valg, u, kjernesak.regler, punktene, krav)!)}

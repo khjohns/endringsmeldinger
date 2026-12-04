@@ -754,13 +754,15 @@
     skjema: Snippet<[Utledning]>;
   };
   /**
-   * Svaret på kravet i `spor` og det nye svaret som erstatter det gjeldende (HF-U29). `utkastet`
-   * leser svaret utkastet erstatter, og `fyll` fyller utkastet fra et svar, eller tomt.
+   * Svaret i `spor` og det nye svaret som erstatter det gjeldende (HF-U29). `utkastet` leser
+   * svaret utkastet erstatter, og `fyll` fyller utkastet fra et svar, eller tomt. Med `ogsaa`
+   * vises skjemaet også når den gir `true`.
    */
   function svaretPaaKravet(
-    spor: 'vederlag' | 'frist',
+    spor: Spor,
     skjema: Snippet<[Utledning]>,
-    utkastet: { erstatter: () => string | undefined; fyll: (forrige: Svar | null) => void }
+    utkastet: { erstatter: () => string | undefined; fyll: (forrige: Svar | null) => void },
+    ogsaa: () => boolean = () => false
   ): Omit<Skjema, 'noekler'> {
     // Nøklene står i `skjemaene`, der vakten for handlingsregisteret leser dem.
     const noekler = [`svare:${spor}`, `revidere:${spor}`];
@@ -779,7 +781,8 @@
       vises: (a) =>
         a.art === 'svar' &&
         valgt === spor &&
-        (noekler.some((n) => kjernesak.handlinger.includes(n)) ||
+        (ogsaa() ||
+          noekler.some((n) => kjernesak.handlinger.includes(n)) ||
           (!!lagtTilI(spor, 'svar') && !!u?.spor[spor].gjeldendeKrav)),
       skjema,
     };
@@ -886,23 +889,15 @@
     forholdssvar: {
       // Det nye svaret har samme skjema som svaret, utfylt med det forrige (HF-U29, U-13 i BF-08).
       noekler: ['svare:forhold', 'revidere:forhold'],
-      aapne: (n) => {
-        const forrige = u?.spor.forhold.gjeldendeSvar;
-        const erstatter = n === 'revidere:forhold' ? forrige?.id : undefined;
-        // Svaret sendes fra løsningen, også et utkast som var et svar lagt til.
-        if (svaretFra.forhold || utkastene.forholdssvar.erstatter !== erstatter)
-          utkastene.forholdssvar = erstatter ? valgFraForholdssvaret(forrige!) : tomtForholdssvar();
-        svaretFra.forhold = null;
-        aapneUtkast({ art: 'svar' });
-      },
-      vises: (a) =>
-        a.art === 'svar' &&
-        valgt === 'forhold' &&
-        (utenPaaberopelsen() ||
-          kjernesak.handlinger.includes('svare:forhold') ||
-          kjernesak.handlinger.includes('revidere:forhold') ||
-          (!!lagtTilI('forhold', 'svar') && !!u?.spor.forhold.gjeldendeKrav)),
-      skjema: forholdssvar,
+      ...svaretPaaKravet(
+        'forhold',
+        forholdssvar,
+        {
+          erstatter: () => utkastene.forholdssvar.erstatter,
+          fyll: (f) => (utkastene.forholdssvar = f ? valgFraForholdssvaret(f) : tomtForholdssvar()),
+        },
+        () => utenPaaberopelsen()
+      ),
     },
     // Det nye svaret på kravet har samme skjema som svaret (HF-U29, G-8 i BF-46).
     vederlagssvar: {

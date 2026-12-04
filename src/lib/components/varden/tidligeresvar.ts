@@ -8,10 +8,10 @@ import { etikett } from '#kjerne/frosset/byggeklosser.ts';
 import { betegnelsen, dageneILagene, innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import { beloepeneILagene } from '#kjerne/spor/vederlag/format.ts';
 import { posteneIOversikten } from '#kjerne/spor/vederlag/tekst.ts';
-import { forskyvningIBrevet } from '#kjerne/spor/vederlag/visning.ts';
 import type { Krav, Spor, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import type { EnighetOmEldreSvar, Senkning } from '#kjerne/utledning/visning.ts';
+import { forskyvningIBrevet } from '#lib/kjernesak/kontekst.svelte.ts';
 import { brevet, brevMedElement, type Brevet } from './lesing';
 import { TIDLIGERE_SVAR } from './tekster';
 

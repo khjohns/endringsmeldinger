@@ -17,7 +17,6 @@
   import { FORBEHOLDET, FORHOLDET } from '#kjerne/frosset/tekst.ts';
   import type { Spor } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/utled.ts';
-  import { visning } from '#kjerne/utledning/visning.ts';
   import { brevaarsak, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import { harTekst } from '#lib/kjernesak/brevtekst.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
@@ -293,13 +292,13 @@
    * S-2 i #2014, HF-U29 punkt 8, OV-U110).
    */
   function detTidligereSvaret(kommando: Record<string, unknown>): string[] {
-    const etter = kjernesak.forhaandsvist(kommando);
+    const etter = kjernesak.forhaandsvisning(kommando);
     if (!etter) return [];
-    const s = visning(etter, kjernesak.regler).spor[spor];
+    const s = etter.visning.spor[spor];
     return [
-      ...senkningslinjer(etter, spor, s.senkning, TIDLIGERE_SVAR.svaret),
+      ...senkningslinjer(etter.utledning, spor, s.senkning, TIDLIGERE_SVAR.svaret),
       ...enighetslinjer(
-        etter,
+        etter.utledning,
         spor,
         s.enigheterOmEldreSvar,
         TIDLIGERE_SVAR.svaret,

@@ -76,6 +76,8 @@ export { svaretGjaldt } from '#kjerne/utledning/utled.ts';
 
 /** Akseptfristen i byggherrens gjeldende svar så lenge TE kan godta det (HF-U23), for Varden (#2120). */
 export { akseptfristen } from '#kjerne/utledning/visning.ts';
+/** Lagene svaret på forholdet opptar foran sporet i brevet med et svar (OV-U32). */
+export { forskyvningIBrevet } from '#kjerne/spor/vederlag/visning.ts';
 /** Brevenes del i hvert spor i brevtråden, med tilstanden og relasjonene, for Varden (#2560). */
 export { brevtraaden, type Brevtilstand, type BrevetISporet } from '#kjerne/utledning/visning.ts';
 /** Lukkingen nå og ved et sendt brev, for Varden (GR-U27, MM-U50). */
@@ -389,8 +391,14 @@ export function lagKjernesak(valg: Kjernesakvalg) {
    * Ellers `null`.
    */
   function akseptfristenAkseptenOversitter(kommando: Record<string, unknown>, spor: Spor) {
-    const etter = forhaandsvist(kommando);
-    return etter ? akseptEtterFristen(etter, visning(etter, kjerne.regler), spor) : null;
+    const etter = forhaandsvisning(kommando);
+    return etter ? akseptEtterFristen(etter.utledning, etter.visning, spor) : null;
+  }
+
+  /** Saken og visningen med raden kommandoen ville gitt, eller `null` som `forhaandsvist`. */
+  function forhaandsvisning(kommando: Record<string, unknown>) {
+    const utledning = forhaandsvist(kommando);
+    return utledning ? { utledning, visning: visning(utledning, kjerne.regler) } : null;
   }
 
   /**
@@ -629,6 +637,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     last: () => last(),
     brev,
     forhaandsvist,
+    forhaandsvisning,
     akseptfristenAkseptenOversitter,
     send: sendMedBrev,
     /** Laster opp filen til mellomlageret i saken, i prosjektet fra ruta (#743). */
