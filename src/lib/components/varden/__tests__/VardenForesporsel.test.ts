@@ -11,7 +11,7 @@ import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import type { Part } from '#kjerne/typer.ts';
-import { FORESPORSELEN, FRISTEN } from '#lib/components/varden/tekster/index.ts';
+import { BETEGNELSE, FORESPORSELEN, FRISTEN } from '#lib/components/varden/tekster/index.ts';
 import { registrerOppsett, sendBrevet } from './vardenOppsett.ts';
 
 registrerOppsett();
@@ -88,6 +88,8 @@ describe('Byggherrens forespørsel om antall dager i Varden (BF-47)', () => {
     expect(kjernesak.tilbudte.map((h) => h.noekkel)).not.toContain('sende_foresporsel:frist');
     const siden = within(screen.getByRole('main'));
     expect(siden.queryByRole('button', { name: BE_OM })).toBeNull();
+    // U-7: sporet har betegnelsen for forespørselen (MM-U30, OV-U125).
+    expect(document.body.textContent).toContain(BETEGNELSE.spesifisert_krav_etterspurt);
     expect(siden.getByText(/^Byggherren ba om dagene .*punkt 33\.6\.2 tredje ledd/)).toBeTruthy();
   });
 
