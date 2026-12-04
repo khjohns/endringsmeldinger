@@ -50,7 +50,7 @@
   import Fristsvar from './Fristsvar.svelte';
   import { tomtFristsvar, valgFraFristsvaret } from './fristsvar';
   import Forholdssvar from './Forholdssvar.svelte';
-  import { tomtForholdssvar } from './forholdssvar';
+  import { tomtForholdssvar, valgFraForholdssvaret } from './forholdssvar';
   import Vederlagskrav from './Vederlagskrav.svelte';
   import Vederlagsvarsel from './Vederlagsvarsel.svelte';
   import {
@@ -884,9 +884,14 @@
       skjema: fristkrav,
     },
     forholdssvar: {
-      noekler: ['svare:forhold'],
-      aapne: () => {
+      // Det nye svaret har samme skjema som svaret, utfylt med det forrige (HF-U29, U-13 i BF-08).
+      noekler: ['svare:forhold', 'revidere:forhold'],
+      aapne: (n) => {
+        const forrige = u?.spor.forhold.gjeldendeSvar;
+        const erstatter = n === 'revidere:forhold' ? forrige?.id : undefined;
         // Svaret sendes fra løsningen, også et utkast som var et svar lagt til.
+        if (svaretFra.forhold || utkastene.forholdssvar.erstatter !== erstatter)
+          utkastene.forholdssvar = erstatter ? valgFraForholdssvaret(forrige!) : tomtForholdssvar();
         svaretFra.forhold = null;
         aapneUtkast({ art: 'svar' });
       },
@@ -895,6 +900,7 @@
         valgt === 'forhold' &&
         (utenPaaberopelsen() ||
           kjernesak.handlinger.includes('svare:forhold') ||
+          kjernesak.handlinger.includes('revidere:forhold') ||
           (!!lagtTilI('forhold', 'svar') && !!u?.spor.forhold.gjeldendeKrav)),
       skjema: forholdssvar,
     },
