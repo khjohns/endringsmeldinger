@@ -34281,7 +34281,7 @@ Samlevedtaket er et *vedtak* med beslutningsdel.
 ###### Beslutningsdel
 
 - Godkjenneren logger inn med Catenda, og godkjenningen bygges uten å vente på Entra ID.
-  HR-dataene brukes ikke. (4 A s1–s2; 3 B)
+  (4 A s1–s2) HR-dataene brukes ikke. (følger av 3 B og punkt 3)
 - At godkjenningen sender svaret med det samme, står i [GFK-U7](#gfk-u7), med [EO-U25](#eo-u25).
 
 ###### Endret innhold
@@ -35869,7 +35869,7 @@ dato = 2026-12-04
 hvem = "oppdragsgiver"
 kilde = ["#818"]
 sporsmal = '''
-Spørsmålene 1–12 og svarene står ordrett i [vurderingsfila](https://github.com/khjohns/endringsmeldinger/blob/fa7e46c87ecc41193ec58bec6c254a5d0e7a8575/docs/vedtaksregister/vurdering-godkjenningen-to-representanter-2026-12-04.md). Spørsmål 12 ordrett, med punkt 1–6 og følgene i samme fil under «Spørsmål 12: lesningen av svaret»:
+Spørsmålene 1–12 og svarene står ordrett i [vurderingsfila](https://github.com/khjohns/endringsmeldinger/blob/c4516bb718974f8afb9259c153fda4a8af3462d6/docs/vedtaksregister/vurdering-godkjenningen-to-representanter-2026-12-04.md). Spørsmål 12 ordrett, med punkt 1–6 og følgene i samme fil under «Spørsmål 12: lesningen av svaret»:
 
 **12. Utkastet etter svaret 04.12 (juridisk).** Punkt 1–6 erstatter punkt 1–8 i utkastet over.
 - **A (anbefalt):** Ja, som punkt 1–6, med følgene.
@@ -35887,7 +35887,7 @@ forhold = [
   { art = "endrer", vedtak = "lv-u88" },
 ]
 folge = '''
-Teksten står under tabellen, i [Samlevedtaket for fullmakten og godkjenningen, versjon 2](#samlevedtak-godkjenningskjeden-2). Alternativ 12 A ble stilt som «Ja, som punkt 1–6, med følgene.» og står her i vedtaksform. De forkastede alternativene fra spørsmål 1–10 står med nummeret. Spørsmål 2, 6 og 11 er ikke ført med forkastede alternativer, fordi svaret 04.12 tok ut den eksterne rådgiveren og bekreftelsen av ansettelsen. Prøvingen mot vedtakene og kontrollen av utkastet står i vurderingsfila. Står: GFK-U7, GFK-U32, GFK-U33 og EO-U39 punkt 3. Bygges i #818.'''
+Teksten står under tabellen, i [Samlevedtaket for fullmakten og godkjenningen, versjon 2](#samlevedtak-godkjenningskjeden-2). Alternativ 12 A ble stilt som «Ja, som punkt 1–6, med følgene.» og står her i vedtaksform. De forkastede alternativene fra spørsmål 1–10 står med nummeret. Spørsmål 6 og 11 er ikke ført med forkastede alternativer, og heller ikke den delen av 2 A som gjaldt den eksterne rådgiveren, fordi svaret 04.12 tok ut den eksterne rådgiveren og bekreftelsen av ansettelsen. Prøvingen mot vedtakene og kontrollen av utkastet står i vurderingsfila. Står: GFK-U7, GFK-U32, GFK-U33 og EO-U39 punkt 3. Bygges i #818.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "12 A"
@@ -35905,6 +35905,12 @@ forkastet = true
 navn = "1 B"
 tekst = '''
 Som i dag: lederlinja oppover, til og med den første med dekkende grense.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "2 B"
+tekst = '''
+To godkjennere i tillegg til saksbehandleren, alltid.'''
 forkastet = true
 
 [[gruppe.vedtak.alternativ]]
