@@ -66,11 +66,11 @@ def test_avbrutt_kjoering_erstattet_av_nyere_og_hoppet_over_etter_grønn_gir_kla
     pr_status, svar, capsys
 ):
     kode, ut = kjor(pr_status, svar, capsys)
-    assert ut == ["PR #7, head abc1234", "påkrevde jobber: 2 grønne", "KLAR"]
+    assert ut == ["PR #7, commit abc1234", "påkrevde jobber: 2 grønne", "KLAR"]
     assert kode == 0
 
 
-def test_jobb_med_bare_avbrutte_og_hoppede_kjøringer_gir_avbrutt_med_run_id(
+def test_jobb_med_bare_avbrutte_og_hoppede_kjøringer_gir_avbrutt_med_run_id_til_den_avbrutte(
     pr_status, svar, capsys
 ):
     svar["kjoeringer"]["check_runs"] = [
@@ -80,10 +80,28 @@ def test_jobb_med_bare_avbrutte_og_hoppede_kjøringer_gir_avbrutt_med_run_id(
     ]
     kode, ut = kjor(pr_status, svar, capsys)
     assert ut[-2] == (
-        "avbrutt, kan startes på nytt: run 12 (Frontend (vitest)): "
-        f"gh api -X POST repos/{REPO}/actions/runs/12/rerun-failed-jobs"
+        "avbrutt, kan startes på nytt: run 11 (Frontend (vitest)): "
+        f"gh api -X POST repos/{REPO}/actions/runs/11/rerun-failed-jobs"
     )
     assert ut[-1] == "AVBRUTT"
+    assert kode == 4
+
+
+def test_avbrutt_kjøring_etter_en_grønn_gir_avbrutt(pr_status, svar, capsys):
+    svar["kjoeringer"]["check_runs"].append(
+        kjoering(400, "Frontend (vitest)", "completed", "cancelled", 44)
+    )
+    kode, ut = kjor(pr_status, svar, capsys)
+    assert "run 44 (Frontend (vitest))" in ut[-2]
+    assert kode == 4
+
+
+def test_jobb_med_bare_hoppede_kjøringer_gir_avbrutt(pr_status, svar, capsys):
+    svar["kjoeringer"]["check_runs"] = [
+        kjoering(1, "Frontend (vitest)", "completed", "skipped", 11),
+        kjoering(2, "Lint og typesjekk", "completed", "success", 12),
+    ]
+    kode, _ = kjor(pr_status, svar, capsys)
     assert kode == 4
 
 
@@ -106,8 +124,9 @@ def test_påkrevd_jobb_som_ikke_finnes_på_committen_gir_venter(pr_status, svar,
     ]
     kode, ut = kjor(pr_status, svar, capsys)
     assert ut[1:] == [
-        "påkrevde jobber: 1 grønne, 1 ikke startet",
+        "påkrevde jobber: 1 grønn, 1 ikke startet",
         "ikke startet: Lint og typesjekk",
+        "ikke påkrevde, rød: En jobb som ikke er påkrevd",
         "VENTER",
     ]
     assert kode == 3
@@ -121,7 +140,7 @@ def test_utkast_bak_main_og_kjerne_uten_etikett_står_i_hodet_og_endrer_ikke_slu
     svar["sammenligning"]["behind_by"] = 3
     kode, ut = kjor(pr_status, svar, capsys)
     assert ut[0] == (
-        "PR #7, head abc1234: utkast, rører kjerne/ uten etiketten feilinnfoering, "
+        "PR #7, commit abc1234: utkast, rører kjerne/ uten etiketten feilinnfoering, "
         "bak main med 3 commits"
     )
     assert ut[-1] == "KLAR"
@@ -132,7 +151,7 @@ def test_kjerne_med_etiketten_gir_ingen_merknad(pr_status, svar, capsys):
     svar["filer"] = [{"filename": "kjerne/regler.ts"}]
     svar["pr"]["labels"] = [{"name": "feilinnfoering"}]
     _, ut = kjor(pr_status, svar, capsys)
-    assert ut[0] == "PR #7, head abc1234"
+    assert ut[0] == "PR #7, commit abc1234"
 
 
 def test_filene_hentes_side_for_side(pr_status, svar):
@@ -148,6 +167,46 @@ def test_filene_hentes_side_for_side(pr_status, svar):
 
     status = pr_status.hent_status(7, hent)
     assert "rører kjerne/ uten etiketten feilinnfoering" in status.merknader
+
+
+def test_ikke_påkrevde_deler_samles_og_endrer_ikke_sluttlinjen(pr_status, svar, capsys):
+    svar["kjoeringer"]["check_runs"] += [
+        kjoering(
+            500 + n,
+            f"Feilinnføringene for kjernen (del {n} av 12)",
+            "in_progress",
+            None,
+            55,
+        )
+        for n in range(1, 13)
+    ]
+    kode, ut = kjor(pr_status, svar, capsys)
+    assert ut[-2:] == [
+        "ikke påkrevde, kjører: Feilinnføringene for kjernen (12 deler)",
+        "KLAR",
+    ]
+    assert kode == 0
+
+
+def test_regelsett_uten_påkrevde_jobber_gir_utgangskode_2(pr_status, svar, capsys):
+    svar["regler"] = [{"type": "pull_request", "parameters": {}}]
+    kode, ut = kjor(pr_status, svar, capsys)
+    assert kode == 2
+    assert ut == []
+
+
+def test_commit_gir_jobbene_på_den_commiten_og_sier_at_head_er_en_annen(
+    pr_status, svar, capsys
+):
+    grunn = oppslag(svar)
+
+    def hent(sti: str):
+        return grunn(sti.replace("/commits/eldre/", "/commits/abc1234def5678/"))
+
+    kode = pr_status.main(["7", "--commit", "eldre"], hent=hent)
+    ut = capsys.readouterr().out.splitlines()
+    assert ut[0] == "PR #7, commit eldre: head er abc1234, ikke denne commiten"
+    assert kode == 0
 
 
 def test_vent_spør_til_jobbene_finnes_og_er_ferdige(pr_status, svar):
@@ -169,17 +228,54 @@ def test_vent_spør_til_jobbene_finnes_og_er_ferdige(pr_status, svar):
             svar["kjoeringer"]["check_runs"] = tilstander[len(sovn)]
         return oppslag(svar)(sti)
 
-    status = pr_status.vent(7, hent, 30, 3600, sov=sovn.append)
+    status = pr_status.vent(7, hent, 30, 3600, sov=sovn.append, klokke=lambda: 0)
     assert status.sluttlinje == "KLAR"
     assert sovn == [30, 30]
 
 
-def test_vent_gir_opp_etter_makstiden(pr_status, svar):
+class Klokke:
+    def __init__(self, kallets_tid: float = 0):
+        self.naa = 0.0
+        self.kallets_tid = kallets_tid
+
+    def __call__(self) -> float:
+        return self.naa
+
+    def sov(self, sekunder: float):
+        self.naa += sekunder + self.kallets_tid
+
+
+def test_vent_gir_opp_etter_makstiden_medregnet_tiden_kallene_tar(pr_status, svar):
     svar["kjoeringer"]["check_runs"] = []
-    sovn: list[float] = []
-    status = pr_status.vent(7, oppslag(svar), 30, 60, sov=sovn.append)
+    klokke = Klokke(kallets_tid=30)
+    status = pr_status.vent(7, oppslag(svar), 30, 120, sov=klokke.sov, klokke=klokke)
     assert status.sluttlinje == "VENTER"
-    assert sovn == [30, 30]
+    assert klokke.naa == 120
+
+
+def test_vent_prøver_igjen_etter_et_kall_som_feiler(pr_status, svar):
+    grunn = oppslag(svar)
+    feil = [pr_status.KallFeilet("gh api: 502")]
+
+    def hent(sti: str):
+        if "/check-runs" in sti and feil:
+            raise feil.pop()
+        return grunn(sti)
+
+    klokke = Klokke()
+    status = pr_status.vent(7, hent, 30, 3600, sov=klokke.sov, klokke=klokke)
+    assert status.sluttlinje == "KLAR"
+    assert klokke.naa == 30
+
+
+def test_vent_kaster_feilen_når_tiden_er_ute_uten_status(pr_status):
+    def hent(sti: str):
+        raise pr_status.KallFeilet("gh api: 502")
+
+    klokke = Klokke()
+    with pytest.raises(pr_status.KallFeilet):
+        pr_status.vent(7, hent, 30, 60, sov=klokke.sov, klokke=klokke)
+    assert klokke.naa == 60
 
 
 def test_lukket_pr_sammenlignes_ikke_med_main(pr_status, svar):

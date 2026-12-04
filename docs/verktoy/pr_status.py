@@ -4,14 +4,17 @@ Kjøres fra repo-roten:
 
     python3 docs/verktoy/pr_status.py 2647
     python3 docs/verktoy/pr_status.py 2647 --vent
+    python3 docs/verktoy/pr_status.py 2647 --commit <sha>
 
 Skriptet henter alt med `gh api` (REST), fordi GraphQL, `gh pr` og GitHub-MCP ikke
 virker i skyøkta. De påkrevde jobbene leses fra regelsettet på `main`, og bare de
-teller. En jobb kan ha flere kjøringer på samme commit. Statusen er den nyeste
-kjøringen med navnet som ikke er avbrutt eller hoppet over. Finnes bare slike, er jobben
-avbrutt og kan startes på nytt med run-ID-en.
+avgjør sluttlinjen. En jobb kan ha flere kjøringer på samme commit. En kjøring som er
+hoppet over, teller ikke når jobben har en annen, og ellers gjelder den nyeste. Er den
+avbrutt, eller er alle hoppet over, er jobben avbrutt og kan startes på nytt med
+run-ID-en. Jobber som ikke er påkrevde, står på én linje når noen av dem er røde eller
+kjører; feilinnføringene er blant dem.
 
-Sluttlinjen og utgangskoden gjelder de påkrevde jobbene på head:
+Sluttlinjen og utgangskoden gjelder de påkrevde jobbene på head, eller på `--commit`:
 
 - `RØD` (1): en jobb har feilet;
 - `VENTER` (3): en jobb kjører eller finnes ikke ennå på committen;
@@ -19,10 +22,12 @@ Sluttlinjen og utgangskoden gjelder de påkrevde jobbene på head:
 - `KLAR` (0): alle er grønne.
 
 Utkast, etiketten `feilinnfoering` og avstanden til `main` står på linjene over
-sluttlinjen og endrer den ikke. Utgangskode 2 er et kall som feilet.
+sluttlinjen og endrer den ikke. Utgangskode 2 er et kall som feilet, også et regelsett
+uten påkrevde jobber.
 
 `--vent` spør hvert 30. sekund, til jobbene finnes på committen og ingen av dem kjører,
-og gir opp etter `--maks-minutter`.
+og gir opp etter `--maks-minutter`. Et kall som feiler underveis, prøves igjen til tiden
+er ute.
 """
 
 import argparse
@@ -37,7 +42,7 @@ from dataclasses import dataclass, field
 REPO = "khjohns/endringsmeldinger"
 ETIKETT_KJERNE = "feilinnfoering"
 UTGANGSKODER = {"KLAR": 0, "RØD": 1, "VENTER": 3, "AVBRUTT": 4}
-IKKE_TELLENDE = {"cancelled", "skipped"}
+AVBRUTTE = {"cancelled", "skipped"}
 GRONNE = {"success", "neutral"}
 
 Hent = Callable[[str], object]
@@ -48,12 +53,18 @@ class KallFeilet(Exception):
 
 
 def gh_api(sti: str) -> object:
-    svar = subprocess.run(
-        ["gh", "api", sti], check=False, capture_output=True, text=True
-    )
+    try:
+        svar = subprocess.run(
+            ["gh", "api", sti], check=False, capture_output=True, text=True
+        )
+    except OSError as feil:
+        raise KallFeilet(f"gh api {sti}: {feil}") from feil
     if svar.returncode != 0:
         raise KallFeilet(f"gh api {sti}: {svar.stderr.strip() or svar.returncode}")
-    return json.loads(svar.stdout)
+    try:
+        return json.loads(svar.stdout)
+    except ValueError as feil:
+        raise KallFeilet(f"gh api {sti}: svaret er ikke JSON") from feil
 
 
 def hent_sider(hent: Hent, sti: str, nokkel: str | None = None) -> list:
@@ -80,6 +91,8 @@ def paakrevde_jobber(hent: Hent) -> list[str]:
         for sjekk in regel["parameters"]["required_status_checks"]:
             if sjekk["context"] not in navn:
                 navn.append(sjekk["context"])
+    if not navn:
+        raise KallFeilet("regelsettet på main har ingen påkrevde jobber")
     return navn
 
 
@@ -100,10 +113,10 @@ def jobbstatus(navn: str, kjoeringer: list[dict]) -> Jobb:
     mine = [k for k in kjoeringer if k["name"] == navn]
     if not mine:
         return Jobb(navn, "mangler")
-    tellende = [k for k in mine if k.get("conclusion") not in IKKE_TELLENDE]
-    nyeste = max(tellende or mine, key=lambda k: k["id"])
+    ikke_hoppet = [k for k in mine if k.get("conclusion") != "skipped"]
+    nyeste = max(ikke_hoppet or mine, key=lambda k: k["id"])
     jobb = Jobb(navn, "", run_id(nyeste), nyeste["id"])
-    if not tellende:
+    if nyeste.get("conclusion") in AVBRUTTE:
         jobb.tilstand = "avbrutt"
     elif nyeste["status"] != "completed":
         jobb.tilstand = "kjører"
@@ -120,6 +133,7 @@ class Status:
     head: str
     merknader: list[str] = field(default_factory=list)
     jobber: list[Jobb] = field(default_factory=list)
+    andre: list[Jobb] = field(default_factory=list)
 
     def av(self, tilstand: str) -> list[Jobb]:
         return [j for j in self.jobber if j.tilstand == tilstand]
@@ -135,10 +149,12 @@ class Status:
         return "KLAR"
 
 
-def hent_status(nummer: int, hent: Hent) -> Status:
+def hent_status(nummer: int, hent: Hent, commit: str | None = None) -> Status:
     pr = hent(f"repos/{REPO}/pulls/{nummer}")
     head = pr["head"]["sha"]
-    status = Status(nummer, head)
+    status = Status(nummer, commit or head)
+    if commit and not head.startswith(commit):
+        status.merknader.append(f"head er {head[:7]}, ikke denne commiten")
 
     if pr.get("merged"):
         status.merknader.append("merget")
@@ -162,9 +178,12 @@ def hent_status(nummer: int, hent: Hent) -> Status:
             status.merknader.append(f"bak {pr['base']['ref']} med {bak} commits")
 
     kjoeringer = hent_sider(
-        hent, f"repos/{REPO}/commits/{head}/check-runs", "check_runs"
+        hent, f"repos/{REPO}/commits/{status.head}/check-runs", "check_runs"
     )
-    status.jobber = [jobbstatus(n, kjoeringer) for n in paakrevde_jobber(hent)]
+    paakrevde = paakrevde_jobber(hent)
+    status.jobber = [jobbstatus(n, kjoeringer) for n in paakrevde]
+    andre = sorted({k["name"] for k in kjoeringer} - set(paakrevde))
+    status.andre = [jobbstatus(n, kjoeringer) for n in andre]
     return status
 
 
@@ -172,22 +191,34 @@ def _med_run(jobb: Jobb) -> str:
     return f"{jobb.navn} (run {jobb.run_id})" if jobb.run_id else jobb.navn
 
 
+def _samlet(navn: list[str]) -> str:
+    """Delene av en jobb, som «Feilinnføringene for kjernen (del 3 av 12)», på én
+    plass med antallet."""
+    antall: dict[str, int] = {}
+    for n in navn:
+        felles = re.sub(r" \(del \d+ av \d+\)$", "", n)
+        antall[felles] = antall.get(felles, 0) + 1
+    return ", ".join(
+        n if antall[n] == 1 else f"{n} ({antall[n]} deler)" for n in antall
+    )
+
+
 def linjer(status: Status) -> list[str]:
-    hode = f"PR #{status.nummer}, head {status.head[:7]}"
+    hode = f"PR #{status.nummer}, commit {status.head[:7]}"
     if status.merknader:
         hode += ": " + ", ".join(status.merknader)
     tall = ", ".join(
-        f"{len(status.av(t))} {ord}"
-        for t, ord in (
-            ("grønn", "grønne"),
-            ("rød", "røde"),
-            ("kjører", "kjører"),
-            ("avbrutt", "avbrutt"),
-            ("mangler", "ikke startet"),
+        f"{len(status.av(t))} {en if len(status.av(t)) == 1 else flere}"
+        for t, en, flere in (
+            ("grønn", "grønn", "grønne"),
+            ("rød", "rød", "røde"),
+            ("kjører", "kjører", "kjører"),
+            ("avbrutt", "avbrutt", "avbrutt"),
+            ("mangler", "ikke startet", "ikke startet"),
         )
         if status.av(t)
     )
-    ut = [hode, f"påkrevde jobber: {tall or 'ingen i regelsettet'}"]
+    ut = [hode, f"påkrevde jobber: {tall}"]
     for jobb in status.av("rød"):
         ut.append(f"rød: {_med_run(jobb)}, job {jobb.job_id}")
     if status.av("kjører"):
@@ -205,6 +236,13 @@ def linjer(status: Status) -> list[str]:
                 f"avbrutt, kan startes på nytt: run {rid} ({', '.join(navn)}): "
                 f"gh api -X POST repos/{REPO}/actions/runs/{rid}/rerun-failed-jobs"
             )
+    andre = [
+        f"{t}: " + _samlet([j.navn for j in status.andre if j.tilstand == t])
+        for t in ("rød", "kjører")
+        if any(j.tilstand == t for j in status.andre)
+    ]
+    if andre:
+        ut.append("ikke påkrevde, " + "; ".join(andre))
     ut.append(status.sluttlinje)
     return ut
 
@@ -214,17 +252,25 @@ def vent(
     hent: Hent,
     intervall: float,
     maks_sekunder: float,
+    commit: str | None = None,
     sov: Callable[[float], None] = time.sleep,
+    klokke: Callable[[], float] = time.monotonic,
 ) -> Status:
-    """Spør til de påkrevde jobbene finnes på head og ingen av dem kjører. Head hentes
-    på nytt hver gang, så en ny push gir de nye jobbene."""
-    brukt = 0.0
+    """Spør til de påkrevde jobbene finnes og ingen av dem kjører. Head hentes på nytt
+    hver gang, så en ny push gir de nye jobbene. Et kall som feiler, prøves igjen til
+    tiden er ute, og da kastes den siste feilen hvis ingen status er hentet."""
+    frist = klokke() + maks_sekunder
     while True:
-        status = hent_status(nummer, hent)
-        if status.sluttlinje != "VENTER" or brukt >= maks_sekunder:
+        try:
+            status: Status | KallFeilet = hent_status(nummer, hent, commit)
+        except KallFeilet as feil:
+            status = feil
+        ferdig = isinstance(status, Status) and status.sluttlinje != "VENTER"
+        if ferdig or klokke() >= frist:
+            if isinstance(status, KallFeilet):
+                raise status
             return status
         sov(intervall)
-        brukt += intervall
 
 
 def main(argv: list[str] | None = None, hent: Hent = gh_api) -> int:
@@ -238,14 +284,15 @@ def main(argv: list[str] | None = None, hent: Hent = gh_api) -> int:
         help="spør hvert 30. sekund til ingen påkrevd jobb venter",
     )
     parser.add_argument("--maks-minutter", type=float, default=60)
+    parser.add_argument("--commit", help="jobbene på denne commiten i stedet for head")
     args = parser.parse_args(argv)
     try:
         if args.vent:
-            status = vent(args.nummer, hent, 30, args.maks_minutter * 60)
+            status = vent(args.nummer, hent, 30, args.maks_minutter * 60, args.commit)
         else:
-            status = hent_status(args.nummer, hent)
-    except KallFeilet as feil:
-        print(feil, file=sys.stderr)
+            status = hent_status(args.nummer, hent, args.commit)
+    except (KallFeilet, KeyError, TypeError) as feil:
+        print(f"{type(feil).__name__}: {feil}", file=sys.stderr)
         return 2
     print("\n".join(linjer(status)))
     return UTGANGSKODER[status.sluttlinje]

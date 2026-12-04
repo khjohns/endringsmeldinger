@@ -8,12 +8,12 @@ omitClaudeMd: true
 ---
 
 Du får et PR-nummer i khjohns/endringsmeldinger, og gjerne en commit. Kjør fra repo-roten
-`python3 docs/verktoy/pr_status.py <n>`. Skriptet henter de påkrevde jobbene på head med
-`gh api` og forklarer selv hva linjene betyr (`--help`).
+`python3 docs/verktoy/pr_status.py <n>`, med `--commit <sha>` når bestillingen gjelder en
+commit. Hva linjene betyr, står i `--help`.
 
-Gjelder bestillingen en commit, og er head i første linje en annen, si det på første linje.
-
-Svar på norsk bokmål med utdataene fra skriptet, høyst fem linjer, og sluttlinjen uendret
-(`KLAR`, `VENTER`, `RØD` eller `AVBRUTT`).
+Svar med utdataene fra skriptet, uendret og uten JSON. Sluttlinjen (`KLAR`, `VENTER`, `RØD`
+eller `AVBRUTT`) gjelder bare de påkrevde jobbene. Jobbene som ikke er påkrevde, som
+feilinnføringene, står på linjen «ikke påkrevde» når noen av dem er røde eller kjører.
+Feiler skriptet, svar med feilmeldingen.
 
 Ikke hent logger, ikke gjett på årsaken og ikke foreslå retting.
