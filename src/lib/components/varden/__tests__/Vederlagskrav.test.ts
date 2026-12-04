@@ -478,6 +478,8 @@ describe('trekket av den særskilte vederlagsjusteringen (KA-U83, kravet i #1663
     expect(
       screen.getByText(/^Kravet i den særskilte vederlagsjusteringen trekkes i dette brevet\./)
     ).toBeTruthy();
+    // Panelet begynner setningen med stor forbokstav når posten er den eneste som trekkes.
+    expect(screen.getByText('Den særskilte vederlagsjusteringen trekkes.')).toBeTruthy();
     await fireEvent.click(knapp('Angre trekket av den særskilte vederlagsjusteringen'));
     expect(
       screen.getByRole('heading', { name: /^(?:\d+\. )?Særskilt vederlagsjustering$/, level: 3 })

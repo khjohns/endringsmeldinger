@@ -224,7 +224,7 @@ export const KRAVSKJEMA = haerdet({
     `Kravet for ${opplistet(poster)} er et tilbud etter punkt 34.2.1. Byggherren kan akseptere det.`,
   regelen: (poster: string[]) =>
     `${stor(opplistet(poster))} gjøres opp etter en beregningsregel og har ikke et krevd beløp.`,
-  trekkesListe: (poster: string[]) => `${opplistet(poster)} trekkes.`,
+  trekkesListe: (poster: string[]) => `${stor(opplistet(poster))} trekkes.`,
   // Tidslinja (U-17).
   tidslinjeVarselet: (post: string) => `Varselet for ${post}`,
   oppgisIKravet: 'Oppgis i kravet',
