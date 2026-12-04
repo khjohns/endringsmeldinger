@@ -41,6 +41,8 @@ import {
   type Sendemaate,
   IKKE_FYLT_UT,
   type IkkeFyltUt,
+  DOKUMENTTYPER,
+  type Dokumentet,
 } from '../typer.ts';
 import { KRAVFORM_I_FORHOLDET, korrigertDato } from '../spor/forhold/kommando.ts';
 import { KRAVFORM_I_FRISTEN } from '../spor/frist/kommando.ts';
@@ -114,6 +116,15 @@ export interface Registrering {
  */
 export interface Endringsordren {
   endringsordre?: true;
+}
+
+/**
+ * GR-U34 punkt 1 og 6 (OV-U45): byggherrens svar på spørsmålet om byggherren alt har svart på
+ * påberopelsen av forholdet utenfor løsningen. `false` gir forbeholdet, og dokumentet gir
+ * henvisningen, som lagres som utsagnet `henvisning_til_svar`.
+ */
+export interface SvaretUtenforLoesningen {
+  svart_utenfor_loesningen?: false | Dokumentet;
 }
 
 /** Kravet, svaret eller aksepten er lagt til med datoen det ble sendt (OV-U98). */
@@ -201,8 +212,10 @@ export type Kommando = (
       /** Forbeholdet i kravet om fristforlengelse eller vederlagsjustering (KA-U82, LV-U74). */
       forbehold?: string;
     } & Registrering)
-  | ({ type: 'brev'; svar: Svarutkast[] } & Registrering & Endringsordren)
-  | ({ type: 'revisjon'; erstatter: string; svar: Svarutkast } & Registrering & Endringsordren)
+  | ({ type: 'brev'; svar: Svarutkast[] } & Registrering & Endringsordren & SvaretUtenforLoesningen)
+  | ({ type: 'revisjon'; erstatter: string; svar: Svarutkast } & Registrering &
+      Endringsordren &
+      SvaretUtenforLoesningen)
   | ({
       type: 'aksept';
       spor: Spor;
@@ -337,6 +350,18 @@ const SVARUTKAST = objekt(
   ['spor', 'gjelder', 'regelversjon', 'vurderinger', 'resultat']
 );
 
+/** GR-U34 punkt 6: nei, eller dokumentet byggherren viser til. */
+const SVART_UTENFOR_LOESNINGEN: Skjema = {
+  anyOf: [
+    { const: false },
+    objekt({ korrespondanse: ID }, ['korrespondanse']),
+    objekt(
+      { dokumenttype: { enum: [...DOKUMENTTYPER] }, dato: KALENDERDAG, identifikasjon: TEKST },
+      ['dokumenttype', 'dato', 'identifikasjon']
+    ),
+  ],
+};
+
 const BREVFELT = {
   brevtittel: { type: ['string', 'null'] },
   brevhode: BREVHODE,
@@ -391,6 +416,7 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
       ...BREVFELT,
       ...REGISTRERING,
       endringsordre: { const: true },
+      svart_utenfor_loesningen: SVART_UTENFOR_LOESNINGEN,
     },
     ['type', 'svar']
   ),
@@ -402,6 +428,7 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
       ...BREVFELT,
       ...REGISTRERING,
       endringsordre: { const: true },
+      svart_utenfor_loesningen: SVART_UTENFOR_LOESNINGEN,
     },
     ['type', 'erstatter', 'svar']
   ),
@@ -765,6 +792,10 @@ export function formfeil(kommando: unknown): string[] {
         ),
         ...(utkast.some((s) => SVARTEKSTENE.some((felt) => s[felt] !== undefined))
           ? ['$.svar: et registrert svar har ingen utdypning']
+          : []),
+        // GR-U34 punkt 1: forbeholdet og henvisningen står i brevteksten.
+        ...('svart_utenfor_loesningen' in kommando
+          ? ['$.svart_utenfor_loesningen: en registrering har ikke feltet']
           : []),
       ])
     );

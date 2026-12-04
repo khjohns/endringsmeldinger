@@ -13,7 +13,7 @@ Temaet er [GR-U10](#gr-u10), [GR-U12](#gr-u12), [GR-U13](#gr-u13) (#451, #454). 
 - Regelradene: [`docs/domenetabell/regler.json`](../../domenetabell/regler.json)
 - Bevis-sakene: [`docs/domenetabell/bevis-saker-maalmodell.json`](../../domenetabell/bevis-saker-maalmodell.json)
 
-Kontrollsum (SHA-256 over utdraget visningen leser): `cdcc5e205036eec4bea6d1bbf0f35e1c53e9fe2dcb994b700d4f6205561fa711`
+Kontrollsum (SHA-256 over utdraget visningen leser): `e9730092e2da4ccafba72d1d2f0cf84e7e3e8d11a2ad3fb9edcbc6bd865156ee`
 
 Lag visningen på nytt med `python3 docs/verktoy/temavisning.py`.
 
@@ -1778,9 +1778,9 @@ Forholdene etter `forhold` i registeret. Forhold som Følge bare sier med ord, s
 
 **Følge:** Samler [GR-U4](../../plans/vedtak.md#gr-u4). Samler [GR-U26](#gr-u26). Samler [GR-U29](#gr-u29). Samler [GR-U33](#gr-u33). Samler [OV-U45](#ov-u45). Utvider [GR-U29](#gr-u29). Presiserer [GR-U26](#gr-u26). Presiserer [GR-U7](../../plans/vedtak.md#gr-u7). Presiserer [GR-U1](../../plans/vedtak.md#gr-u1). Lagt til grunn 14.11 av [GR-U40](#gr-u40). Presisert 25.11 av [LV-U81](#lv-u81). Teksten står under tabellen, i [Samlevedtaket for svar på vederlag og frist mens forholdet er ubesvart](../../plans/vedtak.md#samlevedtak-ubesvart-grunnlag). Samler GR-U4, GR-U26, GR-U29, GR-U33 og OV-U45, utvider GR-U29 og presiserer GR-U26 s9, GR-U7 og GR-U1. Henvisningene til GR-U4 om retten til å gi et nytt svar gjelder HF-U25 punkt 1 (E5). Bygges i #1433 og #1306. Henvisningen til BF-01 i designdelen og i E6 gjelder BF-08, U-8, U-9 og D-10: BF-01 har ikke spørsmålet og valget av dokumenttype (G-5 i #1306, [kommentaren 6832893908](https://github.com/khjohns/endringsmeldinger/issues/1306#issuecomment-6832893908)).
 
-**Regelrader:** —
+**Regelrader:** [GR-39](#rad-gr-39)
 
-**Bevis-saker som viser til vedtaket:** —
+**Bevis-saker som viser til vedtaket:** F-1306a (målmodellen)
 
 ### <a id="gr-u35"></a>GR-U35
 
@@ -4978,9 +4978,9 @@ Forholdene etter `forhold` i registeret. Forhold som Følge bare sier med ord, s
 
 **Følge:** Endrer [GR-U26](#gr-u26). Utvider [GR-U26](#gr-u26). Endret 01.11 av [GR-U33](#gr-u33). Endret 01.11 av [LV-U41](#lv-u41). Endret 04.11 av [LV-U53](#lv-u53). Samlet 05.11 av [GR-U34](#gr-u34). I tråd med OV-U4, OV-U10, HF-U13 og vedtaket om brev sendt utenfor appen 25.10 (spørsmål 1). Bygges i #1306.
 
-**Regelrader:** —
+**Regelrader:** [GR-39](#rad-gr-39)
 
-**Bevis-saker som viser til vedtaket:** —
+**Bevis-saker som viser til vedtaket:** F-1306a (målmodellen)
 
 ### <a id="ov-u46"></a>OV-U46
 
@@ -5700,6 +5700,7 @@ Radene i [domenetabellen](../../domenetabell/README.md#tabellen) som viser til e
 | <a id="rad-gr-36"></a>GR-36 | TE korrigerer sin opplysning om datoen pålegget ble mottatt eller TE ble klar over forholdet, i et eget brev fra løsningen med henvisning til brevet med opplysningen. Byggherren har svart og påberopt at varselet kom for sent, og saken kan være avgjort ved enighet eller lukket. | [MM-U41](#mm-u41), [MM-U52](#mm-u52), [MM-U55](#mm-u55), [MM-U59](#mm-u59), [MM-U51](#mm-u51), [LV-U53](#lv-u53), [GR-U27](#gr-u27), [MM-U50](#mm-u50) | F-MM-KORR1 (målmodellen), F-MM-KORR2 (målmodellen), F-MM-KORR4 (målmodellen) |
 | <a id="rad-gr-37"></a>GR-37 | TE sender en ny grunnlagsversjon etter at TE har oppgitt datoen pålegget ble mottatt eller TE ble klar over forholdet, med eller uten en korrigering av datoen. | [MM-U41](#mm-u41), [MM-U52](#mm-u52), [MM-U55](#mm-u55), [MM-U59](#mm-u59), [LV-U56](#lv-u56), [LV-U53](#lv-u53) | F-MM-KORR3 (målmodellen) |
 | <a id="rad-gr-38"></a>GR-38 | TE retter datoen for et varsel eller et krav TE har sendt utenfor løsningen og lagt til som korrespondanse, i et eget brev fra løsningen med henvisning til brevet med varselet eller kravet, til en senere eller en tidligere dato. Saken kan være lukket. | [MM-U59](#mm-u59), [MM-U63](#mm-u63), [LV-U83](#lv-u83), [VS-U58](#vs-u58), [VS-U86](#vs-u86), [OV-U98](#ov-u98), [OV-U123](#ov-u123), [EO-U39](#eo-u39), [GR-U27](#gr-u27), [MM-U50](#mm-u50) | F-MM-RETT1 (målmodellen) |
+| <a id="rad-gr-39"></a>GR-39 | Byggherren svarer på vederlag eller frist fra løsningen mens gjeldende versjon av påberopelsen ikke er besvart og forholdet ikke er avklart ved frafall. | [OV-U45](#ov-u45), [GR-U34](#gr-u34) | F-1306a (målmodellen) |
 | <a id="rad-ka-32"></a>KA-32 | Et registrert brev er merket med noe appen ikke kan uttrykke, i brevet selv eller senere av en av partene. | [KA-U45](#ka-u45), [MM-U50](#mm-u50), [MM-U43](#mm-u43), [OV-U6](#ov-u6), [OV-U4](#ov-u4) | utsatt (OV-U7) |
 | <a id="rad-ka-33"></a>KA-33 | Den som sendte et merket brev, avklarer at standpunktene i det gjelder uten forbehold, eller sier noe nytt i sporet. | [MM-U50](#mm-u50), [KA-U45](#ka-u45), [MM-U43](#mm-u43) | utsatt (OV-U7) |
 | <a id="rad-ka-34"></a>KA-34 | TE trekker vederlag, frist eller grunnlaget når en enighet trekket rammer, bygger på et merket brev, og merkingen gjelder sporet enigheten gjelder. | [OV-U4](#ov-u4), [KA-U45](#ka-u45) | utsatt (OV-U7) |

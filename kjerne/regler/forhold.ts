@@ -1,6 +1,25 @@
 /** Byggherrens svar på forholdet, NS 8407 § 32.2 og § 32.3. Port av `regler/forhold.py`. */
 
 import type { Forholdsresultat, Hovedkategori, Underkategori } from './typer.ts';
+import type { Spor } from '../typer.ts';
+
+/**
+ * GR-U34 punkt 1: brevet svarer på vederlag eller frist, men ikke på forholdet, og gjeldende
+ * versjon av påberopelsen er verken besvart eller avklart ved frafall (GR-U23). Da har brevet
+ * forbeholdet eller henvisningen, og skjemaet spør om svaret utenfor løsningen (OV-U45).
+ */
+export function forbeholdetGjelder(
+  svarene: readonly { spor: Spor }[],
+  forholdetBesvart: boolean,
+  avklartVedFrafall: boolean
+): boolean {
+  return (
+    svarene.some((x) => x.spor !== 'forhold') &&
+    !svarene.some((x) => x.spor === 'forhold') &&
+    !forholdetBesvart &&
+    !avklartVedFrafall
+  );
+}
 
 export function foersteUnderkategori(
   underkategori: string | string[] | null | undefined

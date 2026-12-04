@@ -259,7 +259,23 @@ export type Utsagn =
    * Innlegget i fritekst fra en av partene (OV-U97, MM-U47 punkt 1–6). `gjelder` er brevet det viser
    * til (punkt 2). Tittelen og teksten står i brevet. Ingen regel leser innlegget (punkt 4).
    */
-  | { id: string; art: 'innlegg'; gjelder: string };
+  | { id: string; art: 'innlegg'; gjelder: string }
+  /**
+   * GR-U34 punkt 6–7 (OV-U45): byggherren viser i svaret på vederlag eller frist til et svar på
+   * forholdet gitt utenfor løsningen. `gjelder` er versjonen av påberopelsen. Dokumentet er en
+   * registrert korrespondanse fra byggherren, eller dokumenttypen, datoen og en kort
+   * identifikasjon. Opplysningen er byggherrens egen og gir ikke noe svar på forholdet (punkt 7).
+   */
+  | ({ id: string; art: 'henvisning_til_svar'; gjelder: string } & Dokumentet);
+
+/** Dokumentet byggherren viser til i henvisningen etter GR-U34 punkt 6. */
+export type Dokumentet =
+  | { korrespondanse: string }
+  | { dokumenttype: Dokumenttype; dato: string; identifikasjon: string };
+
+/** Dokumenttypene i GR-U34 punkt 6: brev, e-post eller annet dokument. */
+export const DOKUMENTTYPER = ['brev', 'e_post', 'annet_dokument'] as const;
+export type Dokumenttype = (typeof DOKUMENTTYPER)[number];
 
 /**
  * VS-U26: feltet for datoen varslingsplikten løper fra, som TE oppgir i påberopelsen: datoen

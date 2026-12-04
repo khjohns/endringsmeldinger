@@ -3176,8 +3176,8 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F408',
     feilklasse: 'forbeholdet skrives når forholdet besvares i samme brev (GR-U26)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [["    !nytt.svar.some((x) => x.spor === 'forhold')\n", '    true\n']],
+    fil: `${K}/regler/forhold.ts`,
+    endringer: [["    !svarene.some((x) => x.spor === 'forhold') &&\n", '    true &&\n']],
     mal: ['kontrollsak: med forholdet godkjent i samme brev har svaret ikke forbeholdet'],
   },
   {
@@ -3213,8 +3213,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        "    s.spor !== 'forhold' &&\n    saken.svarPaaPaaberopelsen === null",
-        "    s.spor !== 'forhold' &&\n    !s.erstatter &&\n    saken.svarPaaPaaberopelsen === null",
+        "    s.spor !== 'forhold' &&\n    forbeholdetGjelder(nytt.svar,",
+        "    s.spor !== 'forhold' &&\n    !s.erstatter &&\n    forbeholdetGjelder(nytt.svar,",
       ],
     ],
     mal: ['GR-08: en revisjon av vederlagssvaret mens en ny påberopelsesversjon venter'],
@@ -6868,7 +6868,9 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'byggherrens forbehold for et svar står uten navnet på kravet i et brev med flere svar (LV-U81, #2337)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['tekst && flere ? [ORD.forbeholdFor', 'tekst && false ? [ORD.forbeholdFor']],
+    endringer: [
+      ['        tekst && (flere || henvisning)\n', '        tekst && (false || henvisning)\n'],
+    ],
     mal: ['LV-U81: brevet har ett punkt «Forbehold», sist'],
   },
   {
@@ -9585,6 +9587,47 @@ const MUTASJONER: Mutasjon[] = [
     mal: [
       'MM-U68: korrigeringen avvises og tilbys ikke etter at totalentreprenøren har trukket påberopelsen',
     ],
+  },
+  {
+    id: 'F1306a',
+    feilklasse:
+      'svaret på vederlaget mens forholdet er ubesvart godtas uten svar på spørsmålet om svaret utenfor løsningen (OV-U45)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [
+      [
+        '  if (svaret === undefined && !svaretKreves) return null;',
+        '  if (svaret === undefined) return null;',
+      ],
+    ],
+    mal: ['svaret på vederlaget mens forholdet er ubesvart avvises uten svar på spørsmålet'],
+  },
+  {
+    id: 'F1306b',
+    feilklasse: 'brevet har forbeholdet i stedet for henvisningen (GR-U34 punkt 6)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        '  if (!henvisning) return ORD.forbeholdetForForholdet(...omtalt);',
+        '  if (henvisning || !henvisning) return ORD.forbeholdetForForholdet(...omtalt);',
+      ],
+    ],
+    mal: ['dokumenttypen, datoen og identifikasjonen gir henvisningssetningen'],
+  },
+  {
+    id: 'F1306c',
+    feilklasse:
+      'spørsmålet om svaret utenfor løsningen stilles også når forholdet er besvart (GR-U34 punkt 1)',
+    fil: `${K}/regler/forhold.ts`,
+    endringer: [['    !forholdetBesvart &&\n', '    (!forholdetBesvart || true) &&\n']],
+    mal: ['svaret avvises når forholdet er besvart i et tidligere brev'],
+  },
+  {
+    id: 'F1306d',
+    feilklasse:
+      'korrespondanse fra totalentreprenøren godtas som byggherrens svar (GR-U34 punkt 6)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [["  if (!d || d.avsender !== 'BH' ||", '  if (!d ||']],
+    mal: ['korrespondanse fra totalentreprenøren kan ikke være byggherrens svar'],
   },
 ];
 

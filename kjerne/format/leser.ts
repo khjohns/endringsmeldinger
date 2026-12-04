@@ -383,6 +383,7 @@ const PART_FOR_UTSAGN: Record<Utsagnsart, Part | null> = {
   retting: 'TE',
   // MM-U47 punkt 1, MM-U56: begge parter sender innlegg.
   innlegg: null,
+  henvisning_til_svar: 'BH',
 };
 
 /**
@@ -615,6 +616,19 @@ function lesDokument(h: Journalrad): Dokument {
     (dokument.utsagn.length > 1 || dokument.krav.length || dokument.svar.length)
   )
     throw new Uforstaatt('rettingen av datoen står ikke alene i brevet');
+  // GR-U34 punkt 1 og 6: henvisningen står i ett brev fra løsningen med svar på vederlag eller
+  // frist, uten svar på forholdet.
+  const henvisninger = dokument.utsagn.filter((u) => u.art === 'henvisning_til_svar');
+  if (
+    henvisninger.length &&
+    (henvisninger.length > 1 ||
+      erRegistrert(dokument.opplysninger) ||
+      !dokument.svar.some((s) => s.spor !== 'forhold') ||
+      dokument.svar.some((s) => s.spor === 'forhold'))
+  )
+    throw new Uforstaatt(
+      'henvisningen til et svar utenfor løsningen står ikke alene i et brev fra løsningen med svar på vederlag eller frist'
+    );
   const innlegg = erInnlegg(dokument);
   // D-6 i BF-03: et innlegg sendt utenfor løsningen legges til som korrespondanse (OV-U4).
   if (innlegg && erRegistrert(dokument.opplysninger))
@@ -750,10 +764,15 @@ function lesDokument(h: Journalrad): Dokument {
           dokument.utsagn.length > 1 &&
           dokument.utsagn.every((u) => u.art === 'varsel') &&
           dokument.utsagn.some((u) => u.id === a.gjelder)
+        ) &&
+        // GR-U34 punkt 6: henvisningen står i punktet «Forbehold».
+        !(
+          a.punkt === FORBEHOLDET &&
+          dokument.utsagn.some((u) => u.id === a.gjelder && u.art === 'henvisning_til_svar')
         )
       )
         throw new Uforstaatt(
-          'et avsnitt i brevteksten har et punkt, men gjelder ikke et krav, et svar eller et varsel'
+          'et avsnitt i brevteksten har et punkt, men gjelder ikke et krav, et svar, et varsel eller henvisningen'
         );
       if (a.punkt !== undefined) {
         if (sett.has(`${a.gjelder}\u0000${a.punkt}`))

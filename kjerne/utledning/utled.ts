@@ -1198,6 +1198,7 @@ function utledSporene(
   const trekk: Utsagn<'trekk'>[] = [];
   const varsler: LestVarsel[] = [];
   const henvisninger: Henvisning[] = [];
+  const henvisningerTilSvar: Utsagn<'henvisning_til_svar'>[] = [];
   const foresporsler: Utsagn<'foresporsel'>[] = [];
   const korrigeringer: Utsagn<'korrigering'>[] = [];
   const kunnskapsdatoer: Utsagn<'kunnskapsdato'>[] = [];
@@ -1230,6 +1231,8 @@ function utledSporene(
         return kunnskapsdatoer.push(u);
       case 'retting':
         return rettinger.push(u);
+      case 'henvisning_til_svar':
+        return henvisningerTilSvar.push(u);
       default:
         return henvisninger.push(u);
     }
@@ -1358,6 +1361,7 @@ function utledSporene(
   kontrollerTrekk(trekk, alleKrav, spor, bakover, ugyldig);
   kontrollerEndringsordrene(opplysninger, dokumenter, ugyldig);
   kontrollerHenvisningene(henvisninger, elementer, besvart, bakover, ugyldig);
+  kontrollerHenvisningeneTilSvar(henvisningerTilSvar, kravMedUten, dokumenter, bakover, ugyldig);
   const saken: Saksutsagn = {
     dokumenter: journal.flatMap((h) => (h.art === 'dokument' ? [h.dokument] : [])),
     foresporsler,
@@ -1790,6 +1794,28 @@ function kontrollerHenvisningene(
     // KA-U1: én begrunnelse per forespørsel, og ikke etter at et krav har svart.
     else if (x.art === 'foresporselssvar' && !besvart.some((f) => f.svar === x.id))
       ugyldig(x.id, 'begrunnelsen svarer på en forespørsel som alt er besvart');
+  }
+}
+
+/**
+ * GR-U34 punkt 6–7: henvisningen gjelder en versjon av påberopelsen før den, og dokumentet er en
+ * korrespondanse fra byggherren lagt til før den. Om byggherren har svart, kontrolleres ikke.
+ */
+function kontrollerHenvisningeneTilSvar(
+  tilSvar: readonly Utsagn<'henvisning_til_svar'>[],
+  krav: ReadonlyMap<string, Krav>,
+  dokumenter: ReadonlyMap<string, Dokument>,
+  bakover: Bakover,
+  ugyldig: Ugyldig
+): void {
+  for (const x of tilSvar) {
+    if (krav.get(x.gjelder)?.spor !== 'forhold' || !bakover(x.id, x.gjelder))
+      ugyldig(x.id, 'henvisningen viser ikke til en påberopelse av forholdet før den');
+    else if ('korrespondanse' in x) {
+      const d = dokumenter.get(x.korrespondanse);
+      if (!d || !erRegistrert(d.opplysninger) || d.avsender !== 'BH' || !bakover(x.id, d.id))
+        ugyldig(x.id, 'henvisningen viser ikke til en korrespondanse fra byggherren før den');
+    }
   }
 }
 
