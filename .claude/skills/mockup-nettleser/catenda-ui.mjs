@@ -23,7 +23,7 @@
 // velger ikke treffer. Skjermbildene viser prosjektdata og legges ikke i repoet eller et issue.
 // Skriptet lagrer ingen passord eller tokener, og loggen har adressene uten spørring og fragment.
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, mkdirSync, realpathSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, isAbsolute } from 'node:path';
@@ -40,7 +40,7 @@ export const VELGERE = {
   nyTopic: [
     (s) => s.getByRole('button', { name: /^(ny|nytt|new|create|opprett)\b.*(topic|issue|sak)/i }),
     (s) => s.getByRole('link', { name: /^(ny|nytt|new|create|opprett)\b.*(topic|issue|sak)/i }),
-    (s) => s.locator('[data-test*="new-issue" i], [data-testid*="new-issue" i], [data-test*="create" i]'),
+    (s) => s.locator('[data-test*="new-issue" i], [data-testid*="new-issue" i], [data-test*="create-issue" i]'),
     (s) => s.getByRole('button', { name: /^(\+|ny|nytt|new)$/i }),
   ],
   // Tittelfeltet i skjemaet for en ny topic.
@@ -75,13 +75,11 @@ export const VELGERE = {
   dokumentreferanser: [
     (s) => s.getByRole('region', { name: /(dokument|document)/i }),
     (s) => s.locator('section, div').filter({ has: s.getByRole('heading', { name: /(dokument|document)/i }) }).last(),
-    (s) => s.getByText(/(dokumenter|documents|document references|lenkede dokumenter)/i).first(),
   ],
   // Delen av topicen med kommentarene.
   kommentarer: [
     (s) => s.getByRole('region', { name: /(kommentar|comment)/i }),
     (s) => s.locator('section, div').filter({ has: s.getByRole('heading', { name: /(kommentar|comment)/i }) }).last(),
-    (s) => s.getByText(/(kommentarer|comments)/i).first(),
   ],
   // Knappen som åpner varslene i Catenda (bjella).
   varsler: [
@@ -167,7 +165,9 @@ export function lesArgumenter(argv, miljoe = process.env, repo = repoRot()) {
     throw new Bruksfeil(`--profil kan bare ha a–z, sifre og -, for eksempel te eller bh.`);
 
   const profilmappe = resolve(valg.profilmappe ?? join(homedir(), '.catenda-ui'));
-  if (repo && erInnenfor(profilmappe, repo))
+  if (!repo)
+    console.warn('Fant ikke repoet med git; kontrollen av at profilmappa er utenfor repoet er ikke gjort.');
+  else if (erInnenfor(virkeligSti(profilmappe), repo))
     throw new Bruksfeil(`Profilmappa ${profilmappe} er i repoet. Innloggingen i profilen skal ikke kunne committes.`);
 
   const nettadresse = valg.nettadresse ?? miljoe.CATENDA_NETTADRESSE;
@@ -229,6 +229,14 @@ function httpsOrigin(verdi, navn) {
   return url.origin;
 }
 
+// Den virkelige stien til den nærmeste mappa som finnes, med resten lagt til, så en symbolsk
+// lenke til repoet ikke slipper profilmappa inn der.
+function virkeligSti(sti) {
+  let mappe = sti;
+  while (!existsSync(mappe) && dirname(mappe) !== mappe) mappe = dirname(mappe);
+  return join(realpathSync(mappe), relative(mappe, sti));
+}
+
 function erInnenfor(sti, mappe) {
   const r = relative(mappe, sti);
   return r === '' || (!r.startsWith('..') && !isAbsolute(r));
@@ -261,10 +269,10 @@ export function sammenlignLenke(lenke, origin) {
   try {
     url = new URL(lenke.trim());
   } catch {
-    return { lik: false, avvik: [`Lenken er ikke en adresse: ${lenke}`] };
+    return { lik: false, avvik: [`Lenken er ikke en adresse (${lenke.length} tegn; teksten logges ikke).`] };
   }
   if (url.origin !== origin) avvik.push(`Verten er ${url.origin}, ikke ${origin} (CATENDA_NETTADRESSE).`);
-  if (url.search || url.hash) avvik.push(`Lenken har mer etter stien: ${url.search}${url.hash}`);
+  if (url.search || url.hash) avvik.push('Lenken har en spørring eller et fragment etter stien (logges ikke).');
   const treff = /^\/project\/([^/]+)\/issues\/([^/]+)\/?$/.exec(url.pathname);
   if (!treff) {
     avvik.push(`Stien ${url.pathname} har ikke formen /project/<prosjekt>/issues/<nummer>.`);
@@ -339,8 +347,7 @@ export async function kjoer(a, { foer } = {}) {
     headless: a.hodeloes,
     viewport: { width: 1440, height: 900 },
   });
-  if (foer) await foer(kontekst);
-  const side = kontekst.pages()[0] ?? (await kontekst.newPage());
+  let side;
 
   async function bilde(navn) {
     const fil = bildefil(navn);
@@ -379,6 +386,8 @@ export async function kjoer(a, { foer } = {}) {
 
   logg(`steg ${a.steg}, profil ${a.profil}`);
   try {
+    if (foer) await foer(kontekst);
+    side = kontekst.pages()[0] ?? (await kontekst.newPage());
     if (a.steg === 'logg-inn') await loggInn();
     else if (a.steg === 'opprett-topic') await opprettTopic();
     else if (a.steg === 'lenke') await lenke();
@@ -387,7 +396,7 @@ export async function kjoer(a, { foer } = {}) {
     return 0;
   } catch (feil) {
     logg(`STOPP: ${feil.message}`);
-    await bilde('feil').catch(() => {});
+    if (side) await bilde('feil').catch(() => {});
     return 1;
   } finally {
     await kontekst.close().catch(() => {});
@@ -415,29 +424,41 @@ export async function kjoer(a, { foer } = {}) {
     }
     logg(`tittel «${a.tittel}», type «${a.type}»`);
     await bilde('skjema');
-    const foer = side.url();
+    const lista = side.url();
     await (await finn('lagreTopic')).click();
-    await side.waitForURL((u) => u.href !== foer, { timeout: 15_000 }).catch(() => {});
+    await side.waitForURL((u) => u.href !== lista, { timeout: 15_000 }).catch(() => {});
     await side.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
     logg(`topicen er lagret; siden er ${utenSporring(side.url())}`);
-    logg(`bruk adressen over som --topic hvis den er topicen, ellers åpne topicen og kopier adressen`);
     await bilde('lagret');
+    if (side.url() === lista) {
+      logg('adressen er den samme som topiclistas; åpne topicen, og bruk adressen dens som --topic');
+      if (a.ventKommentar)
+        throw new Velgerfeil('Siden er ikke topicen etter lagringen, så appens kommentar kan ikke leses av den.');
+      return;
+    }
+    logg('bruk adressen over som --topic');
     if (a.ventKommentar) await ventPaaKommentar();
   }
 
   async function ventPaaKommentar() {
     const slutt = Date.now() + a.ventKommentar * 1000;
     logg(`venter på appens kommentar, høyst ${a.ventKommentar} s`);
-    while (Date.now() < slutt) {
-      const tekst = await side.locator('body').innerText();
+    const topic = side.url();
+    for (;;) {
+      // Bare i kommentarene til topicen med tittelen, så en annen topic på siden ikke teller.
+      const tittelVises = await side.getByText(a.tittel).first().isVisible().catch(() => false);
+      const kommentarer = tittelVises ? await finn('kommentarer', { tid: 5_000 }).catch(() => null) : null;
+      const tekst = kommentarer ? await kommentarer.innerText() : '';
       const treff = APPENS_KOMMENTARER.find((k) => k.moenster.test(tekst));
       if (treff) {
         logg(`appens kommentar: ${treff.utfall}: «${tekst.match(treff.moenster)[0]}»`);
         await bilde('kommentar');
         return;
       }
+      if (Date.now() >= slutt) break;
       await side.waitForTimeout(10_000);
-      await side.reload({ waitUntil: 'domcontentloaded' });
+      await side.goto(topic, { waitUntil: 'domcontentloaded' });
+      await side.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
     }
     throw new Velgerfeil(
       `Ingen kommentar fra appen på topicen etter ${a.ventKommentar} s. Se innboksen (koe.innkommende_hendelse og koe.innkommende_behandling) og serverloggen.`
@@ -452,8 +473,18 @@ export async function kjoer(a, { foer } = {}) {
     });
     let kopiert = null;
     try {
-      await (await finn('kopierLenke', { tid: 5_000 })).click();
-      kopiert = (await side.evaluate(() => navigator.clipboard.readText())).trim() || null;
+      const knapp = await finn('kopierLenke', { tid: 5_000 });
+      // En merkeverdi i utklippstavlen først, så en gammel verdi der ikke leses som lenken.
+      const merke = `catenda-ui-${Date.now()}`;
+      await side.evaluate((m) => navigator.clipboard.writeText(m), merke);
+      await knapp.click();
+      const slutt = Date.now() + 5_000;
+      while (Date.now() < slutt && !kopiert) {
+        const verdi = (await side.evaluate(() => navigator.clipboard.readText())).trim();
+        if (verdi && verdi !== merke) kopiert = verdi;
+        else await side.waitForTimeout(200);
+      }
+      if (!kopiert) logg('knappen la ingen lenke i utklippstavlen; sammenligner med adressen i adressefeltet');
     } catch (feil) {
       if (!(feil instanceof Velgerfeil)) throw feil;
       logg(`fant ingen knapp for å kopiere lenken; sammenligner med adressen i adressefeltet`);
