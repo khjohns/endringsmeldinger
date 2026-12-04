@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { lesJournal, standpunkterISvaret } from '../format/leser.ts';
 import type { Journalrad } from '../typer.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
+import { punkteneMedBegrunnelseIKravet } from '../frosset/tekst.ts';
 import { begrunnelsenKanAvvisesSomSvar, foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
@@ -397,6 +398,10 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
   it('kravet som svarer på forespørselen, sier det (LV-U18 setning 3), og § 33.6.1 kan ikke påberopes (fjerde ledd)', () => {
     const { s } = medForesporsel();
     const krav = s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    // LV-U75: innledningen i det første kravet tar ikke et standpunkt til et svar.
+    expect(punkteneMedBegrunnelseIKravet(tekst(krav), false).map((p) => p.punkt)).not.toContain(
+      'innledning'
+    );
     expect(laast(krav)).toEqual([
       'Kravet er svar på byggherrens forespørsel etter NS 8407 punkt\u00a033.6.2 i brev K201-KOE-017-02 av 3. oktober 2026.',
       ...SLUTTFRISTEN_20,

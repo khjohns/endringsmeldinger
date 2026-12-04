@@ -1682,7 +1682,7 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
     it('innledningen i en ny kravversjon tar standpunktet som begrunnelse, og innledningen i svaret gjør det ikke', () => {
       const s = sakMedKrav();
       const avsnitt = tekst(s.send('TE', vederlagskrav(tilbud(130000))));
-      const iKravet = punkteneMedBegrunnelseIKravet(avsnitt);
+      const iKravet = punkteneMedBegrunnelseIKravet(avsnitt, true);
       expect(iKravet[0]).toEqual({
         punkt: 'innledning',
         foerstIPunktet:
@@ -1693,7 +1693,7 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
       );
       expect(punkteneMedBegrunnelse(avsnitt).map((p) => p.punkt)).not.toContain('innledning');
       expect(
-        punkteneMedBegrunnelseIKravet(tekst(sakMedKrav().journal[2]!)).map((p) => p.punkt),
+        punkteneMedBegrunnelseIKravet(tekst(sakMedKrav().journal[2]!), false).map((p) => p.punkt),
         'kontrollsak: det første kravet har ingen innledning'
       ).not.toContain('innledning');
     });

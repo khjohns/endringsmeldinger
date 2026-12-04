@@ -129,7 +129,15 @@ export const punkteneMedBegrunnelse = (avsnitt: readonly Avsnitt[]): PunktMedBeg
 
 // Kjernen avviser ingen begrunnelse i kravbrevet; forbeholdet har sitt eget felt i skjemaet.
 const UTEN_BEGRUNNELSE_I_KRAVET: ReadonlySet<string> = new Set([FORBEHOLDET]);
+// Innledningen i et første krav er bare henvisningen til forespørselen etter § 33.6.2 (LV-U18).
+const UTEN_BEGRUNNELSE_I_FOERSTE_KRAV: ReadonlySet<string> = new Set([FORBEHOLDET, INNLEDNINGEN]);
 
-/** Som `punkteneMedBegrunnelse`, for kravbrevet, med innledningen (LV-U75). */
-export const punkteneMedBegrunnelseIKravet = (avsnitt: readonly Avsnitt[]): PunktMedBegrunnelse[] =>
-  punkteneMed(avsnitt, UTEN_BEGRUNNELSE_I_KRAVET);
+/**
+ * Som `punkteneMedBegrunnelse`, for kravbrevet, med innledningen når kravet erstatter et tidligere
+ * krav (LV-U75).
+ */
+export const punkteneMedBegrunnelseIKravet = (
+  avsnitt: readonly Avsnitt[],
+  erstatter: boolean
+): PunktMedBegrunnelse[] =>
+  punkteneMed(avsnitt, erstatter ? UTEN_BEGRUNNELSE_I_KRAVET : UTEN_BEGRUNNELSE_I_FOERSTE_KRAV);
