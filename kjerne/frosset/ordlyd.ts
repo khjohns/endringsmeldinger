@@ -7,6 +7,7 @@
 
 import { PRODUKTIVITET } from '../spor/vederlag/ordlyd.ts';
 import type {
+  Dokumenttype,
   Hjemmel,
   Korrespondansetype,
   Kravvarselhjemmel,
@@ -101,6 +102,15 @@ export const OMTALEN = {
   medMerking: (merking: string, dato: string) => `brev ${merking} av ${dato}`,
   registrert: (avsender: Part, type: Korrespondansetype, dato: string) =>
     `${PARTENS[avsender]} ${KORRESPONDANSETYPEN[type].ubestemt} av ${dato}`,
+  /** GR-U34 punkt 6: dokumentet byggherren oppgir uten å ha lagt det til. */
+  oppgitt: (type: Dokumenttype, dato: string) => `${PARTENS.BH} ${DOKUMENTTYPEN[type]} av ${dato}`,
+};
+
+/** Dokumenttypene i GR-U34 punkt 6 slik brevet nevner dem. */
+const DOKUMENTTYPEN: Record<Dokumenttype, string> = {
+  brev: 'brev',
+  e_post: 'e-post',
+  annet_dokument: 'dokument',
 };
 
 /** Arbeidet som skiller varsler etter samme bestemmelse (VS-U87 punkt 27), med mellomrom foran. */
@@ -408,6 +418,13 @@ export const BREVTEKSTENS_ORDLYD = {
   forbeholdetForForholdet: (paaberopelsen: string, brevet: string) => [
     `Byggherren har ennå ikke svart på totalentreprenørens ${paaberopelsen} i ${brevet}.`,
     'Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.',
+  ],
+
+  /** GR-U34 punkt 6 med GR-U33: henvisningen til svaret på forholdet gitt utenfor løsningen. */
+  henvisningTilSvaret: (paaberopelsen: string, brevet: string, dokumentet: string) => [
+    `For byggherrens standpunkt til totalentreprenørens ${paaberopelsen} i ${brevet} vises det til ${dokumentet}.`,
+    'Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.',
+    'Henvisningen og forbeholdet endrer ikke byggherrens tidligere meddelte standpunkt til forholdet.',
   ],
 
   /** Det svaret viser til, med brevet det står i (LV-U4 punkt 7). */

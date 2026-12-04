@@ -41,6 +41,7 @@ import {
   type Spor,
   type Standpunktsart,
   type Utsagnsart,
+  DOKUMENTTYPER,
   KORRESPONDANSETYPER,
   SENDEMAATER,
   IKKE_FYLT_UT,
@@ -255,6 +256,32 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
     ['id', 'art', 'gjelder', 'klar_over_utgiftene']
   ),
   innlegg: objekt({ ...artfelt('innlegg'), gjelder: ID }, ['id', 'art', 'gjelder']),
+  // GR-U34 punkt 6: en registrert korrespondanse, eller dokumenttypen, datoen og identifikasjonen.
+  henvisning_til_svar: objekt(
+    {
+      ...artfelt('henvisning_til_svar'),
+      gjelder: ID,
+      korrespondanse: ID,
+      dokumenttype: { enum: [...DOKUMENTTYPER] },
+      dato: KALENDERDAG,
+      identifikasjon: TEKST,
+    },
+    ['id', 'art', 'gjelder'],
+    [
+      {
+        required: ['korrespondanse'],
+        properties: {
+          dokumenttype: { enum: [] },
+          dato: { enum: [] },
+          identifikasjon: { enum: [] },
+        },
+      },
+      {
+        required: ['dokumenttype', 'dato', 'identifikasjon'],
+        properties: { korrespondanse: { enum: [] } },
+      },
+    ]
+  ),
   // Punkt 8 og 18 i samlevedtaket for retting av sendt brev (MM-U59): den nye datoen for varselet
   // eller kravet `gjelder`.
   retting: objekt({ ...artfelt('retting'), gjelder: ID, dato: KALENDERDAG }, [
