@@ -1456,7 +1456,7 @@ export const TESTSAKER: Record<string, Testsak> = {
   'nytt-svar-forhold': {
     tittel: 'Målene for ventilasjonssjakten',
     formaal:
-      '#2014 (U-13 og S-2): byggherren sender et nytt svar på forholdet etter et svar som godkjente det. Skjemaet sier hvilket brev det forrige svaret er, og brevkontrollen sier at svaret avviker fra enigheten.',
+      '#2014 (U-13 og S-2): byggherren sender et nytt svar på forholdet etter et svar som godkjente det. Skjemaet sier hvilket brev det forrige svaret er, og brevkontrollen, kortet «Det tidligere svaret» og «Godta» sier at svaret avviker fra enigheten.',
     spor: 'forhold',
     steg: [
       {
@@ -1480,25 +1480,22 @@ export const TESTSAKER: Record<string, Testsak> = {
         ],
       },
     ],
-    async iNettleseren({ bh, saksrute, ut }) {
+    async iNettleseren({ te, bh, saksrute, ut }) {
       await nyttSvar(bh, saksrute, ut, 'nytt-svar-forhold', async () => {
         await bh.getByRole('radio', { name: 'Byggherren har ikke risikoen' }).check();
-      }, false);
+      });
+      await godta(te, saksrute, ut, 'nytt-svar-forhold');
     },
   },
 };
 
-/**
- * BH åpner «Send nytt svar», endrer svaret med `endre` og ser brevkontrollen. Med `send` sendes
- * svaret, og saken etterpå er et eget bilde.
- */
+/** BH åpner «Send nytt svar», endrer svaret med `endre`, ser brevkontrollen og sender svaret. */
 async function nyttSvar(
   bh: Side,
   saksrute: string,
   ut: string,
   navn: string,
-  endre: () => Promise<void>,
-  send = true
+  endre: () => Promise<void>
 ) {
   await bh.goto(saksrute);
   await bh.getByRole('button', { name: /^Send nytt svar/ }).click({ timeout: 30_000 });
@@ -1508,7 +1505,6 @@ async function nyttSvar(
   await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
   await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).waitFor({ timeout: 30_000 });
   await bh.screenshot({ path: `${ut}/${navn}-kontroll-bh.png`, fullPage: true });
-  if (!send) return;
   await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
   await bh.getByRole('button', { name: 'Send til totalentreprenøren', exact: true }).click();
   await bh.getByRole('button', { name: 'Tilbake til saken' }).click({ timeout: 30_000 });
@@ -1521,7 +1517,7 @@ async function godta(te: Side, saksrute: string, ut: string, navn: string) {
   await te.goto(saksrute);
   await te.getByRole('region', { name: 'Det tidligere svaret' }).waitFor({ timeout: 30_000 });
   await te.screenshot({ path: `${ut}/${navn}-sak-te.png`, fullPage: true });
-  await te.getByRole('main').getByRole('button', { name: /^Godta svaret/ }).click();
+  await te.getByRole('main').getByRole('button', { name: /^Godta (svaret|avslaget)/ }).click();
   await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).waitFor({ timeout: 30_000 });
   await te.screenshot({ path: `${ut}/${navn}-godta-te.png`, fullPage: true });
 }

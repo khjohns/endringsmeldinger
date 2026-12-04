@@ -22,6 +22,7 @@
   import type { Forholdsresultat } from '#kjerne/regler/typer.ts';
   import type { Utledning } from '#kjerne/utledning/utled.ts';
   import {
+    erRegistrertEndringsordre,
     kravversjonenPaaDagen,
     medRettingeneTil,
     type Kjernesakkontekst,
@@ -213,9 +214,13 @@
   const forrigeSvar = $derived(
     !lagtTil && valg.erstatter ? brevMedElement(u, valg.erstatter) : null
   );
+  // Et svar lagt til er en endringsordre bare når byggherren har oppgitt det (OV-U6).
   const forrigeErEndringsordre = $derived.by(() => {
     const forrige = u.spor.forhold.svar.find((x) => x.id === valg.erstatter);
-    return !!forrige && blirEndringsordre(forrige.beslutningsgrunnlag);
+    if (!forrige || !blirEndringsordre(forrige.beslutningsgrunnlag)) return false;
+    if (brevMedElement(u, forrige.id)?.sendt === null) return true;
+    const h = u.journal.find((x) => x.art === 'dokument' && x.dokument.id === forrige.dokument);
+    return h?.art === 'dokument' && erRegistrertEndringsordre(forrige, h.dokument);
   });
   const foersteSporsmaal = $derived(lagene?.ubesvart[0]?.spoersmaal);
   // GR-U12: kjernen stiller spørsmålet om varselet etter punkt 32.2 (#2279).

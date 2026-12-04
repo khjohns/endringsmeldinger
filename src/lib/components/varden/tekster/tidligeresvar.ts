@@ -37,9 +37,12 @@ export const TIDLIGERE_SVAR = haerdet({
       return `${svaret} godkjenner ${frist ? 'ingen dager' : 'ikke noe beløp'}${lag}${i(s.navn)}, ${mot}.`;
     return `${svaret} godkjenner${lag} ${frist ? dager(s.naa) : kroner(s.naa)}${i(s.navn)}, ${mot}.`;
   },
-  /** HF-U33: justeringen av enhetsprisene er ikke lenger godtatt prinsipalt. */
+  /**
+   * HF-U32, HF-U33: svaret godtar ikke justeringen av enhetsprisene, eller godtar den bare i et
+   * senere lag enn det tidligere svaret gjorde.
+   */
   justering: (svaret: string, navn: string | null, tidligere: Brevref) =>
-    `${svaret} godtar ikke justeringen av enhetsprisene${i(navn)} prinsipalt, slik ${brevref(tidligere)} gjorde.`,
+    `${svaret} godtar ikke justeringen av enhetsprisene${i(navn)} slik ${brevref(tidligere)} gjorde.`,
   /** HF-U29 punkt 8: bestemmelsen med fristen, uten konklusjonen. */
   bestemmelse: (b: '33.7' | '34.3.3') =>
     b === '33.7'

@@ -292,7 +292,8 @@
    * S-2 i #2014, HF-U29 punkt 8, OV-U110).
    */
   function detTidligereSvaret(kommando: Record<string, unknown>): string[] {
-    const etter = kjernesak.forhaandsvisning(kommando);
+    // Bare et nytt svar erstatter det gjeldende; et svar på et varsel gjør det ikke (HF-U29 punkt 2).
+    const etter = kommando.type === 'revisjon' ? kjernesak.forhaandsvisning(kommando) : null;
     if (!etter) return [];
     const s = etter.visning.spor[spor];
     return [
