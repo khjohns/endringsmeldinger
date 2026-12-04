@@ -48,6 +48,7 @@
     traadlenkene,
     merknad,
     varselblokk,
+    forslag,
   }: Sideprops = $props();
 
   const alle = $derived(brevene(u));
@@ -102,6 +103,7 @@
     dokumentasjon={u.ikkeVurderteBrev}
     sammeDag={sendtSammeDag(u)}
     venterPaaSvar={betegnelser.frist === 'venter_paa_svar'}
+    {forslag}
     {oeverst}
     {nederst}
     {vist}

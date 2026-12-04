@@ -4082,6 +4082,18 @@
       "idhode": "c09c66e5",
       "kontrollpunkter": [
         {
+          "id": "te-skal-kreve-fristen",
+          "beskrivelse": "TE har påberopt forholdet i brev 1 og varslet etter punkt 33.4 i brev 2. Kravet om fristforlengelse er ikke sendt.",
+          "versjon": 3,
+          "forstaaelse": [
+            "TE ser «Send krav om fristforlengelse» stiplet øverst i tråden som forslag til neste brev etter varselet i brev 2, ikke nederst i kortet. BH ser ikke forslaget (U-15)."
+          ],
+          "neste": {
+            "part": "TE",
+            "handling": "krav"
+          }
+        },
+        {
           "id": "bh-har-mottatt-kravet",
           "beskrivelse": "TE har påberopt forholdet uten svar, varslet etter punkt 33.4 og krevd 25 dager for frist 3 Mekanisk ferdigstillelse, 20 dager for frist 2 Overtakelse og 20 dager for frist 8 Overtakelse av utomhusarbeider, som ikke er registrert. Byggherren har ikke svart.",
           "versjon": 4,
