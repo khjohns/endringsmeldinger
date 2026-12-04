@@ -168,7 +168,7 @@ describe('verdien av brevet (GFK-06, presiseringen 24.09)', () => {
       ...KRAV_VEDERLAG,
       innhold: {
         kravposter: [{ beskrivelse: 'Kravposten', oppgjoersform: 'tilbud', beloep: 0.1 }],
-        saerskilt: { produktivitet: { beloep: 0.2 } },
+        saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 0.2 } },
       },
     };
     // Fristkravet er ikke sendt, så bare gulvet er verdsatt.
@@ -278,7 +278,7 @@ describe('verdien av et vederlagskrav med posten etter § 34.1.3 annet ledd', ()
       ...innhold,
     },
   });
-  const post = { saerskilt: { produktivitet: { beloep: 40000 } } };
+  const post = { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } } };
 
   it('et ubesvart krav med bare posten har verdien i posten, og med begge beløpene summen (#1189 punkt 1)', async () => {
     expect((await verdi([KRAV_PAABEROPELSE, medPost(post)], [FORHOLD_GODKJENT], SATS)).gulv).toBe(
@@ -309,6 +309,7 @@ describe('verdien av et vederlagskrav med posten etter § 34.1.3 annet ledd', ()
             aksepterer: true,
           },
         ],
+        produktivitet_aksepterer: true,
         produktivitet_vurdering: 'delvis',
         produktivitet_godkjent_beloep: 30000,
         produktivitet_varslet_i_tide: false,

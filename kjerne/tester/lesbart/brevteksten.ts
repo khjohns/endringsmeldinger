@@ -400,7 +400,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'VEDERLAGSKRAVETS_ORDLYD',
     'brevtekst',
-    'kravetOm begrunnelse justeringsoverskrift saerskiltOverskrift riggoverskrift saerskiltPost kravpostbeskrivelse tilbud enhetspriser varselOmEnhetspriser varslerOmEnhetspriser anslag regningsarbeid varselOmRegningsarbeid varslerOmRegningsarbeid kostnadsoverslag varslene trukketPost saerskilt trukketSaerskilt rigg tilbudtePoster posterEtterBeregningsregel postbeloep saerskiltBeloep riggbeloep kravetsBeloep',
+    'kravetOm begrunnelse justeringsoverskrift saerskiltOverskrift riggoverskrift saerskiltPost kravpostbeskrivelse tilbud enhetspriser varselOmEnhetspriser varslerOmEnhetspriser anslag regningsarbeid varselOmRegningsarbeid varslerOmRegningsarbeid kostnadsoverslag varslene trukketPost saerskilt saerskiltEtterRegel trukketSaerskilt rigg tilbudtePoster posterEtterBeregningsregel postbeloep saerskiltBeloep riggbeloep kravetsBeloep',
     ['spor/vederlag/tekst.ts'],
   ],
   ['VEDERLAGSKRAVETS_ORDLYD.varslene', 'brevtekst', '34.1.2 34.1.3', ['spor/vederlag/tekst.ts']],
@@ -465,7 +465,12 @@ export const BREVTEKSTEN: Lesbar[] = [
     'frosset/ordlyd.ts',
     'brevtekst',
     'stor',
-    ['frosset/brevtekst.ts', 'spor/forhold/tekst.ts', 'spor/vederlag/tekst.ts'],
+    [
+      'frosset/brevtekst.ts',
+      'spor/forhold/tekst.ts',
+      'spor/vederlag/tekst.ts',
+      'spor/vederlag/ordlyd.ts',
+    ],
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'liste', ['frosset/brevtekst.ts']],
   ['frosset/brevdeler.ts', 'brevtekst', 'BrevetAvvises', ['spor/forhold/tekst.ts']],

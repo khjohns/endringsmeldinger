@@ -109,7 +109,13 @@ export const FORMATET: Lesbar[] = [
   [
     'Vederlagsinnhold.saerskilt',
     'utsagn',
-    'produktivitet produktivitet.klar_over_utgiftene',
+    'produktivitet',
+    ['spor/vederlag/format.ts:kunnskapsdatoIKravet'],
+  ],
+  [
+    'Produktivitetspost',
+    'utsagn',
+    'klar_over_utgiftene',
     ['spor/vederlag/format.ts:kunnskapsdatoIKravet'],
   ],
   [
@@ -196,8 +202,21 @@ export const FORMATET: Lesbar[] = [
   [
     'spor/vederlag/kommando.ts:oerefeil(innhold)',
     'kommando',
-    'kravposter saerskilt saerskilt.produktivitet',
+    'kravposter saerskilt saerskilt.produktivitet saerskilt.produktivitet.beloep saerskilt.produktivitet.anslag saerskilt.produktivitet.kostnadsoverslag',
     ['spor/vederlag/kommando.ts:oerefeil'],
+  ],
+  // #1294: justerte enhetspriser og varselet for den særskilte posten avvises til de er bygget.
+  [
+    'spor/vederlag/kommando.ts:ikkeByggetISaerskilt(innhold)',
+    'kommando',
+    'saerskilt',
+    ['spor/vederlag/kommando.ts:ikkeByggetISaerskilt'],
+  ],
+  [
+    'spor/vederlag/kommando.ts:ikkeByggetISaerskilt(erObjekt(innhold) ? (innhold as Innhold).saerskilt : undefined)',
+    'kommando',
+    'produktivitet',
+    ['spor/vederlag/kommando.ts:ikkeByggetISaerskilt'],
   ],
   // #1775: rigg og drift i forlenget byggetid avvises til #1724 har satt formen.
   [
@@ -210,12 +229,6 @@ export const FORMATET: Lesbar[] = [
     'spor/vederlag/kommando.ts:oerefeil(p)',
     'kommando',
     'beloep anslag kostnadsoverslag',
-    ['spor/vederlag/kommando.ts:oerefeil'],
-  ],
-  [
-    'spor/vederlag/kommando.ts:oerefeil',
-    'kommando',
-    'beloep',
     ['spor/vederlag/kommando.ts:oerefeil'],
   ],
   // OV-U115 punkt 19–22, arbeidsvalget 07.11 i domenetabellen: skjemaet for vederlagskravet i kommandoen.

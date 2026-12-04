@@ -69,7 +69,7 @@ export const REGELSETTET: Lesbar[] = [
   ['Kravpostsvar', 'utsagn', 'aksepterer beregningsregel'],
   ['Kravpostsvar.beregningsregel', 'utsagn', 'varselForSent justering'],
   ['Produktivitetssvar', 'regelsett', 'saerskilt'],
-  ['Produktivitetssvar', 'utsagn', 'varslet_i_tide begrenset_beloep'],
+  ['Produktivitetssvar', 'utsagn', 'varslet_i_tide begrenset_beloep aksepterer'],
   ['RiggOgDriftsvar', 'utsagn', 'varslet_i_tide'],
   ['Postresultat', 'regelsett', 'post krevd lag'],
   // Arbeidsvalg 1 i spørsmålsfila 09.11 for #1663: lagene i sporet og beløpet i hvert.

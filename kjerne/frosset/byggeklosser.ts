@@ -104,6 +104,10 @@ export interface Svarvurdering {
   produktivitet_godkjent_beloep?: unknown;
   produktivitet_varslet_i_tide?: unknown;
   produktivitet_begrenset_beloep?: unknown;
+  /** OV-U106: standpunktet til oppgjørsformen for den særskilte posten, som for en kravpost. */
+  produktivitet_aksepterer?: unknown;
+  produktivitet_oensket_oppgjoersform?: unknown;
+  produktivitet_krever_tilbud?: unknown;
   rigg_vurdering?: unknown;
   rigg_varslet_i_tide?: unknown;
   hold_tilbake?: unknown;

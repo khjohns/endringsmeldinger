@@ -46,7 +46,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
     dokumentasjon: [randomUUID()],
   });
   const vederlagskrav = (innhold: Data) => ({ type: 'krav', spor: 'vederlag', innhold });
-  const post = { produktivitet: { beloep: 40000 } };
+  const post = { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } };
   const produktivitet =
     'økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid';
   // LV-U30, med partene skrevet fullt ut (LV-U35) og «punkt» (LV-U39).
@@ -115,7 +115,11 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
     expect(
       s.avvist(
         'TE',
-        vederlagskrav(tilbud(undefined, { saerskilt: { produktivitet: { beloep: 0 } } }))
+        vederlagskrav(
+          tilbud(undefined, {
+            saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 0 } },
+          })
+        )
       )
     ).toBe('UGYLDIG_FORM');
     // Kravet har bare posten når P1 fra brev 2 er trukket (KA-U56).
@@ -187,7 +191,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
  * vedtakene som står ved hvert tilfelle.
  */
 describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV-U26–OV-U33, VS-U5, #1047)', () => {
-  const post = { produktivitet: { beloep: 40000 } };
+  const post = { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } };
   /** LV-U33/LV-U38 og LV-U35: setningen når byggherren påberoper varselet etter punkt 34.1.3. */
   const saerskiltForSent =
     'Byggherren gjør gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter NS 8407 punkt\u00a034.1.3 tredje ledd i brev K201-KOE-017-04 av 5. oktober 2026 kom for sent, og at totalentreprenøren har tapt retten til å påberope seg påløpte utgifter som grunnlag for kravet.';
@@ -220,6 +224,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
   /** Justeringen ellers delvis 100 000 kr, posten delvis 30 000 kr. */
   const postene = {
     ...P1({ vurdering: 'delvis', godkjent_beloep: 100000, aksepterer: true }),
+    produktivitet_aksepterer: true,
     produktivitet_vurdering: 'delvis',
     produktivitet_godkjent_beloep: 30000,
   };
@@ -302,6 +307,8 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         i_tide: false,
         begrenset_beloep: 10000,
       },
+      // OV-U106: standpunktet til oppgjørsformen for den særskilte posten, som for en kravpost.
+      { art: 'oppgjoersform', saerskilt: 'produktivitet', hjemmel: '34.2.2', aksepterer: true },
       { art: 'beloep', beloep: 30000, saerskilt: 'produktivitet' },
     ]);
     // VS-U5: begrensningen avviser ikke hele kravet; prinsipalt er justeringen ellers og
@@ -342,6 +349,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       ['oppgjoersform', 'upaavirket'],
       ['beloep', 'upaavirket'],
       ['rettidighet', 1],
+      ['oppgjoersform', 2],
       ['beloep', 2],
     ]);
     // Ordlyden er OV-U28: hver post for seg, og etikettene følger innsigelsene.
@@ -349,7 +357,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     // punktet om den særskilte justeringen, i samme avsnitt. LV-U79: lagslinjen nevner innsigelsen.
     expect(laast(rad).slice(1)).toEqual([
       `1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA} Byggherren godkjenner ${kr('100 000')} av de krevde ${kr('150 000')}.`,
-      `2. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\nPrinsipalt\n\n${saerskiltForSent} Byggherren godkjenner etter dette ${kr('10 000')} av de krevde ${kr('40 000')}.\n\nSubsidiært, hvis ${MOT.varselet('34.1.3')} ikke fører frem\n\nByggherren godkjenner ${kr('30 000')} av de krevde ${kr('40 000')}.`,
+      `2. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\nPrinsipalt\n\n${saerskiltForSent} Byggherren godkjenner etter dette ${kr('10 000')} av de krevde ${kr('40 000')}.\n\nSubsidiært, hvis ${MOT.varselet('34.1.3')} ikke fører frem\n\n${METODE_JA} Byggherren godkjenner ${kr('30 000')} av de krevde ${kr('40 000')}.`,
       oversikt(
         3,
         'Post\tKrevd\tPrinsipalt\tSubsidiært',
@@ -381,7 +389,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         },
         {
           art: 'tekst',
-          tekst: `Byggherren godkjenner ${kr('30 000')} av de krevde ${kr('40 000')}.`,
+          tekst: `${METODE_JA} Byggherren godkjenner ${kr('30 000')} av de krevde ${kr('40 000')}.`,
         },
       ],
     });
@@ -508,13 +516,14 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       ['oppgjoersform', 1],
       ['beloep', 1],
       ['rettidighet', 1],
+      ['oppgjoersform', 2],
       ['beloep', 2],
     ]);
     // LV-U79 og OV-U117: lagslinjen for den særskilte posten nevner bare innsigelsen som rammer
     // den, ikke tilbudet for P1.
     expect(laast(rad).slice(1)).toEqual([
       '1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\nPrinsipalt\n\nByggherren aksepterer ikke tilbudet (NS 8407 punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal justeres som regningsarbeid, etter regningene for arbeidet (punkt\u00a034.4).',
-      `2. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\nPrinsipalt\n\n${saerskiltForSent.replace('NS 8407 ', '')} Byggherren godkjenner etter dette ${kr('10 000')} av de krevde ${kr('40 000')}.\n\nSubsidiært, hvis ${MOT.varselet('34.1.3')} ikke fører frem\n\nByggherren godkjenner ${kr('30 000')} av de krevde ${kr('40 000')}.`,
+      `2. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\nPrinsipalt\n\n${saerskiltForSent.replace('NS 8407 ', '')} Byggherren godkjenner etter dette ${kr('10 000')} av de krevde ${kr('40 000')}.\n\nSubsidiært, hvis ${MOT.varselet('34.1.3')} ikke fører frem\n\n${METODE_JA} Byggherren godkjenner ${kr('30 000')} av de krevde ${kr('40 000')}.`,
       forbeholdet(3),
     ]);
     expect(laast(rad).join(' ')).not.toContain('justeringen ellers');
@@ -566,6 +575,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       ['oppgjoersform', 1],
       ['beloep', 1],
       ['rettidighet', 'uten_virkning'],
+      ['oppgjoersform', 'upaavirket'],
       ['beloep', 'upaavirket'],
     ]);
     expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
@@ -573,7 +583,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     );
     expect(laast(rad).slice(1)).toEqual([
       '1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\nByggherren aksepterer ikke tilbudet (NS 8407 punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal justeres som regningsarbeid, etter regningene for arbeidet (punkt\u00a034.4).',
-      `2. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\nByggherren gjør ikke gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter punkt\u00a034.1.3 tredje ledd i brev K201-KOE-017-04 av 5. oktober 2026 kom for sent. Byggherren godkjenner ${kr('30 000')} av de krevde ${kr('40 000')}.`,
+      `2. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\nByggherren gjør ikke gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter punkt\u00a034.1.3 tredje ledd i brev K201-KOE-017-04 av 5. oktober 2026 kom for sent. ${METODE_JA} Byggherren godkjenner ${kr('30 000')} av de krevde ${kr('40 000')}.`,
       forbeholdet(3),
     ]);
   });
@@ -616,6 +626,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       ['oppgjoersform', 2],
       ['beloep', 2],
       ['rettidighet', 2],
+      ['oppgjoersform', 3],
       ['beloep', 3],
     ]);
     // LV-U40, LV-U39 og OV-U73: med tabellen står ikke setningen om at ingenting er godkjent.
@@ -624,7 +635,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     expect(laast(rad).slice(1)).toEqual([
       '1. Varselet om vederlagsjustering (punkt\u00a034.1.2)\n\nPrinsipalt\n\nByggherren gjør gjeldende at varselet om vederlagsjustering etter NS 8407 punkt\u00a034.1.2 i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent.',
       `2. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.2)\n\n${sub}\n\n${METODE_JA} Byggherren godkjenner ${kr('100 000')} av de krevde ${kr('150 000')}.`,
-      `3. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\n${sub}\n\n${saerskiltForSent.replace('NS 8407 ', '')} Byggherren godkjenner etter dette ${kr('10 000')} av de krevde ${kr('40 000')}.\n\nVidere subsidiært, hvis heller ikke ${MOT.varselet('34.1.3')} fører frem\n\nByggherren godkjenner ${kr('30 000')} av de krevde ${kr('40 000')}.`,
+      `3. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\n${sub}\n\n${saerskiltForSent.replace('NS 8407 ', '')} Byggherren godkjenner etter dette ${kr('10 000')} av de krevde ${kr('40 000')}.\n\nVidere subsidiært, hvis heller ikke ${MOT.varselet('34.1.3')} fører frem\n\n${METODE_JA} Byggherren godkjenner ${kr('30 000')} av de krevde ${kr('40 000')}.`,
       oversikt(
         4,
         'Post\tKrevd\tPrinsipalt\tSubsidiært\tVidere subsidiært',
@@ -676,6 +687,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       ['oppgjoersform', 1],
       ['beloep', 1],
       ['rettidighet', 1],
+      ['oppgjoersform', 2],
       ['beloep', 2],
     ]);
     // OV-U32, OV-U33: lagene flyttes ett ned, og laget med justeringen og begrensningen har én etikett.
@@ -687,6 +699,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
   it('et krav med bare posten besvares uten justeringen ellers, og en vurdering av den avvises (OV-U23)', () => {
     const s = sakMedPost(tilbud(undefined, { saerskilt: post }));
     const uten = {
+      produktivitet_aksepterer: true,
       produktivitet_vurdering: 'godkjent',
       produktivitet_varslet_i_tide: true,
     };
@@ -711,7 +724,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     const rad = brevet(s, uten, { resultat: 'godkjent', godkjent_beloep: 40000 });
     // LV-U78: varselet etter punkt 34.1.3 står i punktet for den særskilte justeringen.
     expect(laast(rad)[1]).toBe(
-      `1. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\nByggherren gjør ikke gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter NS 8407 punkt\u00a034.1.3 tredje ledd i brev K201-KOE-017-04 av 5. oktober 2026 kom for sent.\n\nByggherren godkjenner ${kr('40 000')}.`
+      `1. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\nByggherren gjør ikke gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter NS 8407 punkt\u00a034.1.3 tredje ledd i brev K201-KOE-017-04 av 5. oktober 2026 kom for sent.\n\n${METODE_JA} Byggherren godkjenner ${kr('40 000')}.`
     );
   });
 
@@ -750,6 +763,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     const s = sakMedPost();
     const fullt = {
       ...P1({ vurdering: 'godkjent', aksepterer: true }),
+      produktivitet_aksepterer: true,
       produktivitet_vurdering: 'godkjent',
       produktivitet_varslet_i_tide: false,
       produktivitet_begrenset_beloep: 40000,
@@ -790,6 +804,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       s,
       {
         ...P1({ vurdering: 'godkjent', aksepterer: true }),
+        produktivitet_aksepterer: true,
         produktivitet_vurdering: 'godkjent',
         produktivitet_varslet_i_tide: false,
         produktivitet_begrenset_beloep: 40000,

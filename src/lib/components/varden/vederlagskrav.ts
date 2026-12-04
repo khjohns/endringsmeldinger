@@ -247,7 +247,14 @@ export function vederlagskravet(
     innhold: definert({
       kravposter: kravposter.length ? kravposter : undefined,
       saerskilt: v.saerskilt
-        ? { produktivitet: definert({ beloep: saerskilt, klar_over_utgiftene: klarOver }) }
+        ? {
+            // Skjemaet har bare beløpet, som er et tilbud etter punkt 34.2.1 (OV-U106).
+            produktivitet: definert({
+              oppgjoersform: 'tilbud',
+              beloep: saerskilt,
+              klar_over_utgiftene: klarOver,
+            }),
+          }
         : undefined,
       trekker: trekker.length ? trekker : undefined,
       trekker_saerskilt: v.trekkerSaerskilt && !v.saerskilt ? ['produktivitet'] : undefined,

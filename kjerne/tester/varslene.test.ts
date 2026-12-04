@@ -819,7 +819,9 @@ describe('et brev sendt utenfor løsningen som både varsler og krever, legges t
   const vederlagskravet = lagtTil({
     type: 'krav',
     spor: 'vederlag',
-    innhold: tilbud(125000, { saerskilt: { produktivitet: { beloep: 40000 } } }),
+    innhold: tilbud(125000, {
+      saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
+    }),
   });
   const varsel = (
     _spor: string,

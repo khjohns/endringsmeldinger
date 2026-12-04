@@ -661,7 +661,9 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
   it('§ 34.1.3 rammer bare posten etter annet ledd, og justeringen ellers er upåvirket eller har bare avslaget foran (OV-U22, OV-U27, OV-U33)', () => {
     const krav = {
       svikt: false,
-      vederlag: tilbud(150000, { saerskilt: { produktivitet: { beloep: 40000 } } }),
+      vederlag: tilbud(150000, {
+        saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
+      }),
     };
     const avslaatt = saken({ resultat: 'avslaatt', grunnlag_varslet_i_tide: true }, krav);
     expect(
@@ -716,7 +718,7 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
         svikt: false,
         vederlag: {
           kravposter: [{ beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true }],
-          saerskilt: { produktivitet: { beloep: 40000 } },
+          saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
         },
       }
     );
@@ -757,7 +759,9 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
     const s = saken(
       { resultat: 'godkjent' },
       {
-        vederlag: tilbud(150000, { saerskilt: { produktivitet: { beloep: 40000 } } }),
+        vederlag: tilbud(150000, {
+          saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
+        }),
       }
     );
     const l = lagene(s, { hovedkrav_varslet_i_tide: false, produktivitet_varslet_i_tide: false });
@@ -1207,12 +1211,15 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
 
   it('vederlaget: for posten etter § 34.1.3 annet ledd er et beløp ved en delvis godkjenning som er lik det krevde, et svar kjernen ikke godtar (KA-U42, #2156)', () => {
     const s = saken(
-      vederlagskravet(tilbud(100000, { saerskilt: { produktivitet: { beloep: 40000 } } }))
+      vederlagskravet(
+        tilbud(100000, { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } } })
+      )
     );
     const v = (beloep: number) => ({
       kravposter: [
         { gjelder: 'P1', aksepterer: true, vurdering: 'godkjent', godkjent_beloep: 100000 },
       ],
+      produktivitet_aksepterer: true,
       produktivitet_vurdering: 'delvis',
       produktivitet_godkjent_beloep: beloep,
       produktivitet_varslet_i_tide: true,
@@ -1280,17 +1287,22 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
 
   it('vederlaget: for posten etter § 34.1.3 annet ledd stilles beløpet, varselet og beløpet etter begrensningen når den er påberopt (OV-U23, valg 2 i #1047, #2279)', () => {
     const s = saken(
-      vederlagskravet(tilbud(100000, { saerskilt: { produktivitet: { beloep: 40000 } } }))
+      vederlagskravet(
+        tilbud(100000, { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } } })
+      )
     );
     expect(stiltIVederlaget(s, { kravposter: [godkjentP1] })).toEqual([
       'P1.vurdering',
       'P1.aksepterer',
       'produktivitet_vurdering',
+      // OV-U106: standpunktet til oppgjørsformen for posten, som for en kravpost.
+      'produktivitet_aksepterer',
       'produktivitet_varslet_i_tide',
     ]);
     expect(
       stiltIVederlaget(s, {
         kravposter: [godkjentP1],
+        produktivitet_aksepterer: true,
         produktivitet_vurdering: 'godkjent',
         produktivitet_varslet_i_tide: false,
       })
@@ -1298,6 +1310,8 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
       'P1.vurdering',
       'P1.aksepterer',
       'produktivitet_vurdering',
+      // OV-U106: standpunktet til oppgjørsformen for posten, som for en kravpost.
+      'produktivitet_aksepterer',
       'produktivitet_varslet_i_tide',
       'produktivitet_begrenset_beloep',
     ]);
@@ -1549,9 +1563,11 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
     expect(ubesvart(s, 'vederlag', v)).toEqual([]);
   });
 
-  it('vederlaget: for posten etter § 34.1.3 annet ledd er beløpet og varselet etter § 34.1.3 påkrevd', () => {
+  it('vederlaget: for posten etter § 34.1.3 annet ledd er beløpet, standpunktet til oppgjørsformen og varselet etter § 34.1.3 påkrevd (OV-U106)', () => {
     const s = saken(
-      vederlagskravet(tilbud(100000, { saerskilt: { produktivitet: { beloep: 40000 } } }))
+      vederlagskravet(
+        tilbud(100000, { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } } })
+      )
     );
     const v = {
       kravposter: [
@@ -1560,6 +1576,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
     };
     expect(ubesvart(s, 'vederlag', v)).toEqual([
       'produktivitet_vurdering',
+      'produktivitet_aksepterer',
       'produktivitet_varslet_i_tide',
     ]);
     const m = melding(s, 'vederlag', v);
@@ -1569,12 +1586,15 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
 
   it('vederlaget: når begrensningen etter § 34.1.3 er påberopt, er beløpet etter begrensningen påkrevd (valg 2 i #1047)', () => {
     const s = saken(
-      vederlagskravet(tilbud(100000, { saerskilt: { produktivitet: { beloep: 40000 } } }))
+      vederlagskravet(
+        tilbud(100000, { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } } })
+      )
     );
     const v = {
       kravposter: [
         { gjelder: 'P1', aksepterer: true, vurdering: 'godkjent', godkjent_beloep: 100000 },
       ],
+      produktivitet_aksepterer: true,
       produktivitet_vurdering: 'godkjent',
       produktivitet_godkjent_beloep: 40000,
       produktivitet_varslet_i_tide: false,
@@ -1615,7 +1635,7 @@ describe('lagene i utregningen er lagene i beslutningsgrunnlaget (OV-U32, KA-U64
           { betegnelse: 'P2', beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true },
           { betegnelse: 'P3', beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' },
         ],
-        saerskilt: { produktivitet: { beloep: 40000 } },
+        saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
       },
     });
     return s;
@@ -1678,6 +1698,7 @@ describe('lagene i utregningen er lagene i beslutningsgrunnlaget (OV-U32, KA-U64
                     varslet_i_tide: p3Varsel,
                   },
                 ],
+                produktivitet_aksepterer: true,
                 produktivitet_vurdering: 'delvis',
                 produktivitet_godkjent_beloep: 30000,
                 produktivitet_varslet_i_tide: produktivitet,

@@ -51,6 +51,9 @@ import {
   innholdIVederlaget,
   krevdIKravposten,
   krevdProduktivitet,
+  postenIStandpunktet,
+  produktivitetspostI,
+  type Produktivitetspost,
   kunnskapsdatoIKravet,
   krevdRigg,
   kravposterI,
@@ -143,9 +146,10 @@ function varselpunkt(hjemmel: '34.1.2' | '34.1.3', t: Tekst, kunnskapsdato?: str
 function vederlagstekst(k: Krav, t: Tekst, regler: Regelsett): Brevpunkt[] {
   const { j, saken } = t;
   const poster = kravposterI(k);
+  const saerskilt = produktivitetspostI(k);
   const post = krevdProduktivitet(k);
   const rigg = krevdRigg(k);
-  if (!poster.length && post === null && rigg === null)
+  if (!poster.length && !saerskilt && rigg === null)
     throw new KanIkkeUttrykkes('vederlagskravet har ingen poster');
   const punkter: Brevpunkt[] = [];
   if (k.erstatter)
@@ -157,7 +161,7 @@ function vederlagstekst(k: Krav, t: Tekst, regler: Regelsett): Brevpunkt[] {
   // VS-U3, OV-U15: varselet etter § 34.1.2 nevnes der varslingsplikten gjelder forholdet.
   if (hjemmelenGjelder('34.1.2', saken.paaberopelse, regler))
     punkter.push(varselpunkt('34.1.2', t));
-  if (post !== null) punkter.push(varselpunkt('34.1.3', t, kunnskapsdatoIKravet(k)));
+  if (saerskilt) punkter.push(varselpunkt('34.1.3', t, kunnskapsdatoIKravet(k)));
 
   // LV-U70: hver kravpost og hvert trekk er et punkt, så utdypningen står under posten
   // (#1823 punkt 1). Punktet er betegnelsen, som avsenderen ser før serveren gir en ny post
@@ -195,12 +199,13 @@ function vederlagstekst(k: Krav, t: Tekst, regler: Regelsett): Brevpunkt[] {
     justering[0].overskrift = kravordlyd.justeringsoverskrift;
     punkter.push(...justering);
   }
-  // OV-U115 punkt 3: «i tillegg» når vederlagsjusteringen har minst én kravpost.
-  if (post !== null)
+  // OV-U115 punkt 3, OV-U106: «i tillegg» når vederlagsjusteringen har minst én kravpost, og
+  // oppgjørsformen i stedet for beløpet uten fast sum.
+  if (saerskilt)
     punkter.push({
       punkt: 'produktivitet',
       overskrift: kravordlyd.saerskiltOverskrift,
-      avsnitt: [kravordlyd.saerskilt(eksMva(tilTall(post)), poster.length > 0)],
+      avsnitt: [saerskiltTekst(saerskilt, post, poster.length > 0)],
     });
   // KA-U83.
   if (innhold.trekker_saerskilt.includes('produktivitet')) {
@@ -226,9 +231,22 @@ function vederlagstekst(k: Krav, t: Tekst, regler: Regelsett): Brevpunkt[] {
   if (post !== null) tilbud.push(kravordlyd.saerskiltPost);
   if (tilbud.length) slutt.push(kravordlyd.tilbudtePoster(tilbud));
   const regel = poster.filter((p) => p.oppgjoersform !== 'tilbud').map((p) => p.betegnelse);
+  if (saerskilt && post === null) regel.push(kravordlyd.saerskiltPost);
   if (regel.length) slutt.push(kravordlyd.posterEtterBeregningsregel(regel));
   if (slutt.length) punkter.push({ punkt: 'tilbud', overskrift: null, avsnitt: [slutt.join(' ')] });
   return punkter;
+}
+
+/** Kravet om den særskilte vederlagsjusteringen, med beløpet eller oppgjørsformen (OV-U106). */
+function saerskiltTekst(p: Produktivitetspost, krevd: Oere | null, medKravposter: boolean): string {
+  if (p.oppgjoersform === 'tilbud')
+    return kravordlyd.saerskilt(eksMva(tilTall(krevd!)), medKravposter);
+  const deler = [kravordlyd.saerskiltEtterRegel(p.oppgjoersform, medKravposter)];
+  if (p.oppgjoersform === 'enhetspriser' && p.anslag !== undefined)
+    deler.push(kravordlyd.anslag(eksMva(p.anslag)));
+  if (p.oppgjoersform === 'regningsarbeid' && p.kostnadsoverslag !== undefined)
+    deler.push(kravordlyd.kostnadsoverslag(eksMva(p.kostnadsoverslag)));
+  return deler.join(' ');
 }
 
 /** KA-U22: beløpene som identifiserer vederlagskravet i trekket: de krevde faste beløpene. */
@@ -275,6 +293,7 @@ function posten(p: Standpunkt): PostenISvaret {
     case 'beloep':
       return p.saerskilt ? null : p.gjelder;
     case 'oppgjoersform':
+      return p.saerskilt ? null : p.gjelder;
     case 'justering':
       return p.gjelder;
     case 'rettidighet':
@@ -289,7 +308,9 @@ function posten(p: Standpunkt): PostenISvaret {
 function vilkaaret(p: Standpunkt, krav: Krav): Vilkaar | null {
   const i = innsigelsenIVederlaget(p);
   if (i === null) return null;
-  const post = (id: string) => kravpostenI(krav, id).betegnelse;
+  // OV-U106: standpunktet til oppgjørsformen kan gjelde den særskilte posten.
+  const post = (id: string) =>
+    id === 'produktivitet' ? kravordlyd.saerskiltPost : kravpostenI(krav, id).betegnelse;
   const navn =
     'oppgjoersform' in i
       ? p.art === 'oppgjoersform' && p.hjemmel === '34.2.2'
@@ -304,7 +325,7 @@ function vilkaaret(p: Standpunkt, krav: Krav): Vilkaar | null {
 
 /** LV-U38: følgen av påberopelsen etter § 34.1.2 for postene i kravet, når svaret ikke har tabell. */
 function ingenBeloep(krav: Krav): string {
-  return svarordlyd.ingenBeloep(kravposterI(krav).length > 0, krevdProduktivitet(krav) !== null);
+  return svarordlyd.ingenBeloep(kravposterI(krav).length > 0, harProduktivitetspost(krav));
 }
 
 /** En post i kravet, med navnet oversiktstabellen gir raden for den. */
@@ -331,16 +352,16 @@ export function posteneIOversikten(krav: Krav): PostenIOversikten[] {
       navn: kravposter.length > 1 ? p.betegnelse : kravordlyd.justeringsoverskrift,
       krevd: krevdIKravposten(krav, p),
     })),
-    ...(produktivitet === null
-      ? []
-      : [
+    ...(harProduktivitetspost(krav)
+      ? [
           {
             post: 'produktivitet',
             kravpost: null,
             navn: kravordlyd.saerskiltOverskrift,
             krevd: produktivitet,
           },
-        ]),
+        ]
+      : []),
   ];
 }
 
@@ -479,10 +500,21 @@ export const STANDPUNKTENE_I_VEDERLAGET = {
   oppgjoersform: (p, krav) => {
     // Arbeidsvalget i #479: oppgjørsformen er byggherrens standpunkt, ikke løsningens avgjørelse. LV-U31 og
     // LV-U32: godkjenningen betegner ikke tilbudet som akseptert, heller ikke ved fullt beløp.
-    // KA-U57 (d): med flere kravposter sier standpunktet hvilken kravpost det gjelder.
-    const post = kravposterI(krav).length > 1 ? kravpostenI(krav, p.gjelder).betegnelse : null;
+    // KA-U57 (d): med flere kravposter sier standpunktet hvilken kravpost det gjelder. Standpunktet
+    // for den særskilte posten står i punktet for posten (OV-U106).
+    const post =
+      !p.saerskilt && kravposterI(krav).length > 1
+        ? kravpostenI(krav, p.gjelder!).betegnelse
+        : null;
     if (p.hjemmel !== '34.2.2')
-      return beregningsregeltekst(p.hjemmel, p.aksepterer, p.oensket, p.kreverTilbud, post);
+      return beregningsregeltekst(
+        p.hjemmel,
+        p.aksepterer,
+        p.oensket,
+        p.kreverTilbud,
+        post,
+        p.saerskilt ? 'saerskilt' : 'kravposten'
+      );
     return svarordlyd.fastSum(p.aksepterer, post, p.oensket);
   },
   justering: (p, krav) => justeringstekst(p.godtar, kravpostenI(krav, p.gjelder).betegnelse),
@@ -548,20 +580,27 @@ function leddIVederlaget(
       : post || (delt ? linjeordlyd.justeringenEllers : undefined);
     if (b.saerskilt && begrenset)
       sine.push({
-        tekst: linjeordlyd.begrenset(kroner(begrenset.begrenset!)),
+        tekst:
+          begrenset.begrenset === undefined
+            ? linjeordlyd.forSent('34.1.3')
+            : linjeordlyd.begrenset(kroner(begrenset.begrenset)),
         virkning: virkning(begrenset.id),
       });
-    // KA-U57 (d), KA-U60, KA-U54: standpunktet til oppgjørsformen gjelder kravposten og står i
-    // sitt lag, med TEs oppgjørsform som hjemmel. KA-U68: justeringen som er bestridt, likeså.
+    // KA-U57 (d), KA-U60, KA-U54: standpunktet til oppgjørsformen gjelder posten og står i
+    // sitt lag, med TEs oppgjørsform som hjemmel (OV-U106). KA-U68: justeringen som er bestridt, likeså.
     const form = svar.standpunkter.find(
-      (s) => s.art === 'oppgjoersform' && !s.aksepterer && s.gjelder === b.gjelder
+      (s) =>
+        s.art === 'oppgjoersform' &&
+        !s.aksepterer &&
+        postenIStandpunktet(s) === postenIStandpunktet(b)
     );
-    if (form?.art === 'oppgjoersform' && !b.saerskilt)
+    const formenGjelder = b.saerskilt ? linjeordlyd.saerskilt : post;
+    if (form?.art === 'oppgjoersform')
       sine.push({
         tekst:
           form.hjemmel === '34.2.2'
-            ? linjeordlyd.tilbudetIkkeAkseptert(post)
-            : linjeordlyd.beregningsregelenIkkeGodtatt(form.hjemmel, post),
+            ? linjeordlyd.tilbudetIkkeAkseptert(formenGjelder)
+            : linjeordlyd.beregningsregelenIkkeGodtatt(form.hjemmel, formenGjelder),
         virkning: virkning(form.id),
       });
     const varselet = svar.standpunkter.find(

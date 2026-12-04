@@ -512,7 +512,7 @@ describe('posten etter § 34.1.3 annet ledd (#2422)', () => {
     spor: 'vederlag',
     innhold: {
       kravposter: [{ beskrivelse: 'Peling', oppgjoersform: 'tilbud', beloep: 150_000 }],
-      saerskilt: { produktivitet: { beloep: 40_000 } },
+      saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40_000 } },
     },
   });
   const valgene: Svarvalg = {

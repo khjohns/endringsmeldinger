@@ -461,7 +461,9 @@ const medSaerskilt = skrevet(medGrunnlag, 'TE', {
   spor: 'vederlag',
   innhold: {
     kravposter: [{ beskrivelse: 'Peling', oppgjoersform: 'tilbud', beloep: 150000 }],
-    saerskilt: { produktivitet: { beloep: 40000, klar_over_utgiftene: '2026-10-10' } },
+    saerskilt: {
+      produktivitet: { oppgjoersform: 'tilbud', beloep: 40000, klar_over_utgiftene: '2026-10-10' },
+    },
   },
   utdypning: 'Kravet gjelder pelingen og den nedsatte produktiviteten.',
 });
@@ -538,7 +540,7 @@ describe('svaret på posten etter punkt 34.1.3 annet ledd (#2422, VS-U5)', () =>
       spor: 'vederlag',
       innhold: {
         kravposter: [{ beskrivelse: 'Peling', oppgjoersform: 'tilbud', beloep: 150000 }],
-        saerskilt: { produktivitet: { beloep: 40000 } },
+        saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
       },
       utdypning: 'Kravet gjelder pelingen og den nedsatte produktiviteten.',
     });

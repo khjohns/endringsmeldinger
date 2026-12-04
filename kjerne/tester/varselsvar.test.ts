@@ -82,6 +82,7 @@ const vurderingene = (hjemmel: '34.1.2' | '34.1.3', iTide?: boolean): Data => ({
   ...(hjemmel === '34.1.3'
     ? {
         hovedkrav_varslet_i_tide: true,
+        produktivitet_aksepterer: true,
         produktivitet_vurdering: 'godkjent',
         ...(iTide === false ? { produktivitet_begrenset_beloep: 10000 } : {}),
       }
@@ -677,7 +678,10 @@ describe('svaret på varselet etter punkt 34.1.2 eller 34.1.3 som står alene (V
 
   it.each([
     ['34.1.2', tilbud(125000)],
-    ['34.1.3', tilbud(125000, { saerskilt: { produktivitet: { beloep: 40000 } } })],
+    [
+      '34.1.3',
+      tilbud(125000, { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } } }),
+    ],
   ] as const)(
     'svaret på varselet etter punkt %s kan gis etter vederlagskravet, til byggherren har svart på det (VS-U96 punkt 33)',
     (hjemmel, innhold) => {
@@ -733,7 +737,9 @@ describe('innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 stå
       spor: 'vederlag',
       innhold: tilbud(
         125000,
-        hjemmel === '34.1.3' ? { saerskilt: { produktivitet: { beloep: 40000 } } } : {}
+        hjemmel === '34.1.3'
+          ? { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } } }
+          : {}
       ),
     });
     return s;

@@ -190,7 +190,7 @@ describe('svaret på kravet med posten etter § 34.1.3 gjennom klienten (BF-44, 
     // Laget og beløpet per post: begrensningen etter § 34.1.3 står i det subsidiære laget.
     const poster = vederlagssvaret(u, svar).poster;
     const iLag2 = poster.map((p) =>
-      p.begrensning?.lag === 2 ? p.begrensning.beloep : p.lag === 2 ? (p.godkjent ?? 0) : 0
+      p.begrensning?.lag === 2 ? (p.begrensning.beloep ?? 0) : p.lag === 2 ? (p.godkjent ?? 0) : 0
     );
     expect(iLag2.reduce((x, y) => x + y, 0)).toBe(110000);
     expect(

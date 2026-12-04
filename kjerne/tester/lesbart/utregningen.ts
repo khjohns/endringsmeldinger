@@ -199,7 +199,40 @@ export const UTREGNINGEN: Lesbar[] = [
   ],
   ['OPPGJOERSFORM_I_HJEMMELEN', 'skjema', '34.2.2 34.3 34.4', ['spor/vederlag/format.ts']],
   // Kravposten standpunktene gjelder (KA-U57 (c) og (d)).
-  ['spor/vederlag/frysing.ts:beregningsregelLag', 'relasjon', 'gjelder'],
+  // OV-U106: posten et standpunkt gjelder, kravposten eller den særskilte posten.
+  ['spor/vederlag/format.ts:postenIStandpunktet', 'relasjon', 'gjelder saerskilt'],
+  ['spor/vederlag/format.ts:postenIElementet(e)', 'relasjon', 'gjelder'],
+  ['spor/vederlag/kommando.ts:oppgjoersformstandpunkt', 'relasjon', 'gjelder'],
+  [
+    'spor/vederlag/format.ts',
+    'regelsett',
+    'produktivitetspostI postenIStandpunktet postenSomStandpunktetGjelder',
+    [
+      'spor/vederlag/frysing.ts',
+      'spor/vederlag/kommando.ts',
+      'spor/vederlag/tekst.ts',
+      'spor/vederlag/utledning.ts',
+    ],
+  ],
+  // OV-U106: svaret på oppgjørsformen for den særskilte posten, som for en kravpost.
+  [
+    'spor/vederlag/frysing.ts',
+    'regelsett',
+    'produktivitetsvurdering',
+    [
+      'spor/vederlag/kommando.ts:spoersmaaleneIVederlaget',
+      'spor/vederlag/kommando.ts:ugyldigIVederlaget',
+    ],
+  ],
+  [
+    'PRODUKTIVITETSFELT',
+    'kommando',
+    'aksepterer oensket_oppgjoersform krever_tilbud',
+    [
+      'spor/vederlag/frysing.ts:produktivitetsvurdering',
+      'spor/vederlag/kommando.ts:spoersmaaleneIVederlaget',
+    ],
+  ],
   // KA-U59: til svaret per kravpost er bygget, avvises et svar på et krav med rigg og drift (#1663).
   [
     'spor/vederlag/format.ts',
@@ -289,6 +322,7 @@ export const UTREGNINGEN: Lesbar[] = [
      frist_varsel_ok spesifisert_krav_ok foresporsel_svar_ok begrunnelse_ikke_svar vilkar_oppfylt
      frister produktivitet_vurdering
      produktivitet_godkjent_beloep produktivitet_varslet_i_tide produktivitet_begrenset_beloep
+     produktivitet_aksepterer produktivitet_oensket_oppgjoersform produktivitet_krever_tilbud
      rigg_varslet_i_tide hold_tilbake`,
   ],
   // #1663, 2a-1b: kommandoens felt oversatt til postene i regelen, og feilene tilbake.

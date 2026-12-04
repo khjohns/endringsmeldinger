@@ -51,11 +51,13 @@ describe('beløpsvurderingen må stemme med beløpet, i hele øre (#1301, OV-U58
     s.send('TE', {
       type: 'krav',
       spor: 'vederlag',
-      innhold: tilbud(150000, { saerskilt: { produktivitet: { beloep: 40000 } } }),
+      innhold: tilbud(150000, {
+        saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
+      }),
     });
     return s;
   };
-  const godkjentPost = { produktivitet_vurdering: 'godkjent' };
+  const godkjentPost = { produktivitet_aksepterer: true, produktivitet_vurdering: 'godkjent' };
   const godkjentHovedkrav = P1({ vurdering: 'godkjent' });
   const brevet = (s: ReturnType<typeof sak>, vurderinger: Data, resultat: Data) => ({
     type: 'brev',
@@ -84,7 +86,12 @@ describe('beløpsvurderingen må stemme med beløpet, i hele øre (#1301, OV-U58
   ): Data =>
     post === 'kravposten'
       ? medP1(resten, { vurdering, godkjent_beloep: beloep })
-      : { ...resten, produktivitet_vurdering: vurdering, produktivitet_godkjent_beloep: beloep };
+      : {
+          ...resten,
+          produktivitet_aksepterer: true,
+          produktivitet_vurdering: vurdering,
+          produktivitet_godkjent_beloep: beloep,
+        };
 
   it.each([
     ['kravposten', 'godkjent', 90000, godkjentPost],
@@ -191,6 +198,7 @@ describe('beløpsvurderingen må stemme med beløpet, i hele øre (#1301, OV-U58
           s,
           {
             ...godkjentHovedkrav,
+            produktivitet_aksepterer: true,
             produktivitet_vurdering: 'avslaatt',
             produktivitet_godkjent_beloep: 0,
           },
@@ -224,6 +232,7 @@ describe('beløpsvurderingen må stemme med beløpet, i hele øre (#1301, OV-U58
         s,
         {
           ...godkjentHovedkrav,
+          produktivitet_aksepterer: true,
           produktivitet_vurdering: 'godkjent',
           produktivitet_varslet_i_tide: false,
           produktivitet_begrenset_beloep: beloep,
@@ -253,9 +262,12 @@ describe('beløpsvurderingen må stemme med beløpet, i hele øre (#1301, OV-U58
       melding:
         '$.innhold.kravposter[0].beloep: 100000.405 har brøkdeler av øre; beløpet oppgis i kroner med høyst to desimaler',
     });
-    expect(s.avvist('TE', krav({ saerskilt: { produktivitet: { beloep: 40000.001 } } }))).toBe(
-      'UGYLDIG_FORM'
-    );
+    expect(
+      s.avvist(
+        'TE',
+        krav({ saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000.001 } } })
+      )
+    ).toBe('UGYLDIG_FORM');
     const anslag = { beskrivelse: 'P2', oppgjoersform: 'enhetspriser', anslag: 5000.001 };
     expect(s.avvisning('TE', krav({ ...tilbud(100000), kravposter: [anslag] }))?.melding).toContain(
       '$.innhold.kravposter[0].anslag: 5000.001 har brøkdeler av øre'
@@ -1708,7 +1720,7 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
   });
 
   describe('trekket av den særskilte vederlagsjusteringen (KA-U83)', () => {
-    const saerskilt = { saerskilt: { produktivitet: { beloep: 40000 } } };
+    const saerskilt = { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } } };
     const medPosten = () => {
       const s = sak();
       s.send('TE', PAABEROPELSE);

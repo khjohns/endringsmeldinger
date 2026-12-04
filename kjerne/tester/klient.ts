@@ -164,6 +164,10 @@ function vurderinger(spor: Spor, h: Record<string, unknown>, krav: Krav | null):
             produktivitet_godkjent_beloep: p.godkjent_belop,
             produktivitet_varslet_i_tide: p.varslet_i_tide,
             produktivitet_begrenset_beloep: p.begrenset_belop,
+            // OV-U106: standpunktet til oppgjørsformen for posten, som for en kravpost.
+            produktivitet_aksepterer: p.metode_akseptert ?? true,
+            produktivitet_oensket_oppgjoersform: p.oensket_metode,
+            produktivitet_krever_tilbud: p.krever_tilbud,
           }
         : {}),
       kravposter: svarene.map(({ gjelder, s }) => ({
@@ -342,6 +346,7 @@ const INNHOLD = {
       ? {
           saerskilt: {
             produktivitet: {
+              oppgjoersform: 'tilbud',
               beloep: h.produktivitet,
               ...kunnskapsdatoI(h),
             },
