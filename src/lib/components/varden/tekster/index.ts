@@ -31,6 +31,7 @@ export * from './svaret';
 export * from './handlingene';
 export * from './tidslinjen';
 export * from './forholdet';
+export * from './trekket';
 export * from './forholdssvar';
 export * from './traaden';
 export * from './korrigering';
