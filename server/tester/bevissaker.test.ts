@@ -10,7 +10,12 @@
  *
  * Forløpene i `BARE_I_MINNET` kan ikke sendes over HTTP og prøves fortsatt i minnet av
  * `kjerne/tester/forloep.test.ts`. Et avvist steg vurderes bare av kjøreren og sendes
- * ikke til serveren, så avvisningene i serveren prøves ikke her.
+ * ikke til serveren, så avvisningene i serveren prøves ikke her. Kontrollene med `prov`
+ * vurderes også av kjøreren, mot journalen i basen.
+ *
+ * Kjøreren lager vedleggene selv, med filnavnet `<ID>.pdf` og summen av ID-en
+ * (`mellomlager` i `kjerne/tester/klient.ts`). Banen laster dem opp med samme navn og
+ * ID-en i innholdet, så brevteksten er den samme, og serveren gir dem nye ID-er.
  */
 
 import { randomUUID } from 'node:crypto';
@@ -37,20 +42,109 @@ import {
 } from './testbase.ts';
 
 /**
- * Forløpene som ikke kan sendes over HTTP, med grunnen. Lista er lukket: testen under
- * feiler for et forløp som står her uten grunn, og for et forløp som har grunnen uten å
- * stå her.
+ * Forløpene som bare prøves i minnet, etter grunnen. Lista er lukket: et forløp med en
+ * `rad` eller en `regelendring` står under den, og et forløp som står her, sendes ikke.
  */
-const BARE_I_MINNET: Record<string, string> = {};
+const BARE_I_MINNET = {
+  rad: {
+    grunn:
+      'Et steg er en rad fra en annen skriver, som registrert korrespondanse. Raden har ingen kommando, og kjøreren skriver den rett i journalen.',
+    forloep: [
+      'F-MM-A5b',
+      'F-MM-E1',
+      'F-MM-E3',
+      'F-MM-E4',
+      'F-MM-E5',
+      'F-MM-E6',
+      'F-MM-E7',
+      'F-MM-G18',
+      'F-MM-G43',
+      'F-MM-G44',
+      'F-MM-G45',
+      'F-MM-G45-kontroll',
+      'F-MM-G45-regel',
+      'F-MM-G46',
+      'F-MM-U326n',
+      'F-MM-R1',
+      'F-MM-R1-kontroll',
+      'F-MM-G20',
+      'F-MM-G21',
+      'F-MM-G22',
+      'F-MM-E9',
+      'F-MM-G19',
+      'F-MM-E8',
+      'F-MM-S342',
+      'F-MM-U326a',
+      'F-MM-U326a-kontroll',
+      'F-MM-U326b',
+      'F-MM-U326c',
+      'F-MM-U326d',
+      'F-MM-U326f',
+      'F-MM-U326h',
+      'F-MM-U326h-kontroll',
+      'F-MM-IK6',
+      'F-MM-IK6b',
+      'F-MM-IK6-kontroll',
+      'F-MM-U326b-kontroll',
+      'F-MM-U326c-kontroll',
+      'F-MM-U326d-kontroll',
+      'F-MM-U326j',
+      'F-MM-U326k',
+      'F-MM-U326l',
+      'F-MM-U326m',
+      'F-MM-U20a',
+      'F-MM-U20a-kontroll',
+      'F-MM-U20b',
+      'F-MM-U20b-kontroll',
+      'F-MM-U20c',
+      'F-MM-U20d',
+      'F-MM-U20c-kontroll',
+      'F-MM-U20d-kontroll',
+      'F-MM-U20e',
+      'F-MM-U20f',
+      'F-MM-U20g',
+      'F-MM-U20h',
+      'F-MM-U20i',
+      'F-MM-U20j',
+      'F-MM-U20k',
+      'F-MM-G28',
+      'F-MM-G34',
+      'F-MM-OV-U4-registrert-svar',
+      'F-MM-G37',
+      'F-MM-G37x',
+      'F-MM-G38',
+      'F-MM-G41',
+      'F-MM-G41x',
+      'F-MM-G42x',
+      'F-MM-GR-U14-uten-beskrivelse',
+      'F-VS-U89a',
+      'F-1377d',
+    ],
+  },
+  regelendring: {
+    grunn: 'Regelsettet byttes midt i forløpet. Serveren vurderer med ett regelsett, kjernens.',
+    forloep: [
+      'F-MM-C3b',
+      'F-MM-C3c',
+      'F-MM-C3d',
+      'F-MM-C3e',
+      'F-MM-C3d-kontroll',
+      'F-MM-AC',
+      'F-MM-G15',
+      'F-MM-LV-U2-annen-tekst',
+    ],
+  },
+  klokka: {
+    grunn:
+      'Forløpet regner med testklokka fra 20. september 2026 og faste datoer, og feiler også i minnet med klokka nå. Serveren stempler tidspunktet med klokka i basen.',
+    forloep: ['F-MM-HF-U23-akseptfrist', 'F-MM-OV-U118', 'F-MM-OV-U118-frist'],
+  },
+} satisfies Record<string, { grunn: string; forloep: string[] }>;
 
-/** Grunnen til at forløpet ikke kan sendes over HTTP, eller `null`. */
-function grunnUtenforHttp(f: Forloep): string | null {
+/** Slagene av steg som ikke kan sendes over HTTP, som forløpet har. */
+function stegUtenforHttp(f: Forloep): string[] {
   const steg = [...(f.start ? MAALMODELL.prefikser[f.start] : []), ...f.steg];
-  if (steg.some((h) => h.handling === 'rad'))
-    return 'rad: en rad fra en annen skriver har ingen kommando';
-  if (steg.some((h) => h.handling === 'regelendring'))
-    return 'regelendring: serveren har ett regelsett';
-  return null;
+  return (['rad', 'regelendring'] as const).filter((slag) => steg.some((h) => h.handling === slag));
 }
 
 const SAKSTITTEL = 'Målmodellen';
@@ -95,7 +189,8 @@ describe.skipIf(!TESTBASE_URL)('bevis-sakene i målmodellen over HTTP (#933)', (
       )
     ).journal;
 
-  async function lastOpp(bruker: Testbruker, sakId: string, filnavn: string): Promise<string> {
+  /** Vedlegget med ID-en kjøreren ga det, i filnavnet og innholdet, og ID-en serveren ga. */
+  async function lastOpp(bruker: Testbruker, sakId: string, id: string): Promise<string> {
     const svar = await fetch(`${server.url}/api/kjerne/saker/${sakId}/vedlegg`, {
       method: 'POST',
       headers: {
@@ -103,26 +198,32 @@ describe.skipIf(!TESTBASE_URL)('bevis-sakene i målmodellen over HTTP (#933)', (
         'X-CSRF-Token': bruker.csrf,
         'X-Project-ID': o.prosjekt.id,
         'Content-Type': 'application/octet-stream',
-        'X-Filnavn': encodeURIComponent(filnavn),
+        'X-Filnavn': encodeURIComponent(`${id}.pdf`),
       },
-      body: new TextEncoder().encode('%PDF-1.4\n%%EOF\n'),
+      body: new TextEncoder().encode(`%PDF-1.4\n% ${id}\n%%EOF\n`),
     });
     const kropp = (await svar.json()) as { vedlegg?: { vedlegg_id: string } };
-    if (svar.status !== 201) throw new Error(`Vedlegget ble ikke lastet opp: ${svar.status}`);
+    if (svar.status !== 201)
+      throw new Error(`Vedlegget ble ikke lastet opp: ${svar.status} ${JSON.stringify(kropp)}`);
     return kropp.vedlegg!.vedlegg_id;
   }
 
   /**
-   * Kommandoen med vedleggene lastet opp først. Kjøreren lager ID-ene til vedleggene selv,
-   * og serveren krever at de finnes i saken, så de byttes med ID-ene serveren ga.
+   * Kommandoen med vedleggene lastet opp først. Serveren krever at de finnes i saken, så
+   * ID-ene kjøreren ga dem, byttes med ID-ene serveren ga, og `kjoererensId` får paret.
    */
-  async function medVedleggene(bruker: Testbruker, sakId: string, k: Kommando) {
+  async function medVedleggene(
+    bruker: Testbruker,
+    sakId: string,
+    k: Kommando,
+    kjoererensId: Map<string, string>
+  ) {
     let tekst = JSON.stringify(k);
-    for (const [n, id] of vedleggI(k).entries())
-      tekst = tekst.replaceAll(
-        JSON.stringify(id),
-        JSON.stringify(await lastOpp(bruker, sakId, `Vedlegg ${n + 1}.pdf`))
-      );
+    for (const id of vedleggI(k)) {
+      const fraServeren = await lastOpp(bruker, sakId, id.toLowerCase());
+      kjoererensId.set(fraServeren, id.toLowerCase());
+      tekst = tekst.replaceAll(JSON.stringify(id), JSON.stringify(fraServeren));
+    }
     return JSON.parse(tekst) as Kommando;
   }
 
@@ -135,8 +236,11 @@ describe.skipIf(!TESTBASE_URL)('bevis-sakene i målmodellen over HTTP (#933)', (
     return svar.kropp as unknown as Sakskode & { brevhode: Brevhode | null };
   }
 
-  /** En ny sak opprettet av TE over HTTP, og banen som sender stegene til serveren. */
-  async function serverbane(): Promise<Bane> {
+  /**
+   * En ny sak opprettet av TE over HTTP, og banen som sender stegene til serveren.
+   * `kjoererensId` har ID-en kjøreren ga hvert vedlegg, etter ID-en serveren ga det.
+   */
+  async function serverbane(): Promise<Bane & { kjoererensId: Map<string, string> }> {
     const opprettet = await kall(server.url, '/api/kjerne/saker', {
       bruker: o.te,
       prosjektId: o.prosjekt.id,
@@ -149,8 +253,10 @@ describe.skipIf(!TESTBASE_URL)('bevis-sakene i målmodellen over HTTP (#933)', (
     const sakId = opprettet.kropp.sak_id as string;
     const te = await sakskoden(sakId, 'TE');
     const bh = await sakskoden(sakId, 'BH');
+    const kjoererensId = new Map<string, string>();
     return {
       sakId,
+      kjoererensId,
       sakskode: { kode: te.kode, loepenummer: te.loepenummer },
       brevhode: { TE: te.brevhode, BH: bh.brevhode },
       aktor: (part) => brukerFor(part).id,
@@ -166,7 +272,7 @@ describe.skipIf(!TESTBASE_URL)('bevis-sakene i målmodellen over HTTP (#933)', (
           kropp: {
             expected_version: forventet,
             kommando_id: randomUUID(),
-            kommando: await medVedleggene(bruker, sakId, kommando),
+            kommando: await medVedleggene(bruker, sakId, kommando, kjoererensId),
           },
         });
         if (svar.status !== 201)
@@ -178,16 +284,19 @@ describe.skipIf(!TESTBASE_URL)('bevis-sakene i målmodellen over HTTP (#933)', (
     };
   }
 
-  const forloepene = MAALMODELL.forlop.filter((f) => grunnUtenforHttp(f) === null);
+  const utenfor = new Set(Object.values(BARE_I_MINNET).flatMap((g) => g.forloep));
+  const forloepene = MAALMODELL.forlop.filter((f) => !utenfor.has(f.id));
 
   it('lista over forløpene som bare prøves i minnet, er lukket', () => {
-    const ventet = Object.fromEntries(
-      MAALMODELL.forlop.flatMap((f) => {
-        const grunn = grunnUtenforHttp(f);
-        return grunn ? [[f.id, grunn]] : [];
-      })
-    );
-    expect(BARE_I_MINNET).toEqual(ventet);
+    const ider = MAALMODELL.forlop.map((f) => f.id);
+    expect(
+      Object.values(BARE_I_MINNET).flatMap((g) => g.forloep.filter((id) => !ider.includes(id)))
+    ).toEqual([]);
+    for (const slag of ['rad', 'regelendring'] as const)
+      expect(BARE_I_MINNET[slag].forloep, slag).toEqual(
+        MAALMODELL.forlop.filter((f) => stegUtenforHttp(f)[0] === slag).map((f) => f.id)
+      );
+    expect(forloepene.flatMap(stegUtenforHttp)).toEqual([]);
   });
 
   it.each(forloepene.map((f) => [f.id, f] as const))('%s', async (_id, f) => {
@@ -199,6 +308,10 @@ describe.skipIf(!TESTBASE_URL)('bevis-sakene i målmodellen over HTTP (#933)', (
       prosjektId: o.prosjekt.id,
     });
     expect(lest.status).toBe(200);
+    // Vedleggene får ID-en kjøreren ga dem, som filnavnet og brevteksten har.
+    let fraServeren = JSON.stringify(lest.kropp.visning);
+    for (const [id, kjoererens] of bane.kjoererensId)
+      fraServeren = fraServeren.replaceAll(id, kjoererens);
 
     const minne = {
       ...minnebane({ opprettet: new Date().toISOString(), sakstittel: SAKSTITTEL }),
@@ -208,25 +321,31 @@ describe.skipIf(!TESTBASE_URL)('bevis-sakene i målmodellen over HTTP (#933)', (
     };
     await kjoer(f, minne, { valg: { klokke: veggklokke } });
     const iMinnet = visning(utledJournal(await minne.journal(), KJERNE), KJERNE.regler);
-    expect(normalisert(lest.kropp.visning)).toEqual(normalisert(iMinnet));
+    expect(normalisert(JSON.parse(fraServeren))).toEqual(normalisert(iMinnet));
   });
 });
 
 const UUID_MOENSTER = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+const SUM_MOENSTER = /\b[0-9a-f]{64}\b/g;
 const TIDSPUNKT = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z/g;
 
 /**
- * Verdien som JSON, med hver ID byttet med nummeret den har i rekkefølgen den først står
- * i, og hvert tidspunkt med samme merke. ID-ene og tidspunktene lages av serveren og
- * av kjøreren hver for seg.
+ * Verdien som JSON, med hver ID og hver innholdssum byttet med nummeret den har i
+ * rekkefølgen den først står i, og hvert tidspunkt med samme merke. ID-ene, summene av
+ * vedleggene og tidspunktene lages av serveren og av kjøreren hver for seg.
  */
 function normalisert(v: unknown): unknown {
-  const nummer = new Map<string, string>();
+  const nummerert = (merke: string) => {
+    const nummer = new Map<string, string>();
+    return (verdi: string) => {
+      const n = verdi.toLowerCase();
+      if (!nummer.has(n)) nummer.set(n, `${merke}-${nummer.size + 1}`);
+      return nummer.get(n)!;
+    };
+  };
   const tekst = JSON.stringify(v)
-    .replace(UUID_MOENSTER, (id) => {
-      if (!nummer.has(id)) nummer.set(id, `id-${nummer.size + 1}`);
-      return nummer.get(id)!;
-    })
+    .replace(UUID_MOENSTER, nummerert('id'))
+    .replace(SUM_MOENSTER, nummerert('sum'))
     .replace(TIDSPUNKT, 'tidspunkt');
   return JSON.parse(tekst);
 }
