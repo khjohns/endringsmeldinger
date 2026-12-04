@@ -27,6 +27,7 @@
 import { execFileSync } from 'node:child_process';
 import {
   appendFileSync,
+  chmodSync,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -93,10 +94,12 @@ export const VELGERE = {
   ],
   // Knappen som viser og skjuler sidepanelet på topicen (veksler).
   sidepanel: [(s) => s.locator('[data-region-toggle="side-panel"]')],
+  // Overskriften i sidepanelet, som viser at panelet er åpent.
+  sidepanelAapent: [(s) => s.getByText('Relaterte elementer', { exact: true })],
   // Delen av topicen med kommentarene.
   kommentarer: [
     // Catenda Hub: kommentarene er `comment--<hash>` i en `list--<hash>` (CSS-moduler).
-    (s) => s.locator('[class*="list--"]').filter({ has: s.locator('[class*="comment--"]') }),
+    (s) => s.locator('[class*="list--"]:has(> [class*="comment--"])'),
     (s) => s.getByRole('region', { name: /(kommentar|comment)/i }),
     (s) => s.locator('section, div').filter({ has: s.getByRole('heading', { name: /(kommentar|comment)/i }) }).last(),
   ],
@@ -189,6 +192,10 @@ export function lesArgumenter(argv, miljoe = process.env, repo = repoRot()) {
   else if (erInnenfor(virkeligSti(profilmappe), repo))
     throw new Bruksfeil(`Profilmappa ${profilmappe} er i repoet. Innloggingen i profilen skal ikke kunne committes.`);
 
+  const utdata = resolve(valg.utdata ?? join(tmpdir(), 'catenda-ui'));
+  if (repo && erInnenfor(virkeligSti(utdata), repo))
+    throw new Bruksfeil(`Utdatamappa ${utdata} er i repoet. Skjermbildene og loggen har prosjektdata.`);
+
   const nettadresse = valg.nettadresse ?? miljoe.CATENDA_NETTADRESSE;
   const origin = nettadresse ? httpsOrigin(nettadresse, '--nettadresse') : null;
   const prosjekt = valg.prosjekt ? httpsUrl(valg.prosjekt, '--prosjekt') : null;
@@ -217,11 +224,11 @@ export function lesArgumenter(argv, miljoe = process.env, repo = repoRot()) {
     steg,
     profil,
     profilsti: join(profilmappe, profil),
-    utdata: resolve(valg.utdata ?? join(tmpdir(), 'catenda-ui')),
+    utdata,
     origin,
     prosjekt,
     topic,
-    tittel: valg.tittel ?? `Prøve ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`,
+    tittel: valg.tittel ?? `Prøve ${new Date().toISOString().slice(0, 19).replace('T', ' ')}`,
     type: valg.type ?? TOPICTYPE,
     ventKommentar,
     nettleser: valg.nettleser ?? null,
@@ -360,7 +367,7 @@ export async function kjoer(a, { foer } = {}) {
     : process.env.PLAYWRIGHT_BROWSERS_PATH
       ? {}
       : { channel: 'chrome' };
-  mkdirSync(a.profilsti, { recursive: true });
+  mkdirSync(a.profilsti, { recursive: true, mode: 0o700 });
   const kontekst = await chromium.launchPersistentContext(a.profilsti, {
     ...start,
     headless: a.hodeloes,
@@ -433,6 +440,7 @@ export async function kjoer(a, { foer } = {}) {
     rl.close();
     logg(`innlogget side: ${utenSporring(side.url())}`);
     writeFileSync(kapselfil, JSON.stringify(await kontekst.cookies()), { mode: 0o600 });
+    chmodSync(kapselfil, 0o600);
     logg('kapslene for innloggingen er lagret i profilmappa');
     await bilde('innlogget');
   }
@@ -473,7 +481,7 @@ export async function kjoer(a, { foer } = {}) {
     for (;;) {
       // Bare i kommentarene til topicen med tittelen, så en annen topic på siden ikke teller.
       const tittelVises = await side
-        .getByText(a.tittel)
+        .getByText(a.tittel, { exact: true })
         .filter({ visible: true })
         .first()
         .isVisible()
@@ -488,8 +496,8 @@ export async function kjoer(a, { foer } = {}) {
       }
       if (Date.now() >= slutt) break;
       await side.waitForTimeout(10_000);
-      await side.goto(topic, { waitUntil: 'domcontentloaded' });
-      await side.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+      // Gjennom `aapne`, så en økt som går ut under ventingen, stopper med innloggingen.
+      await aapne(topic);
     }
     throw new Velgerfeil(
       `Ingen kommentar fra appen på topicen etter ${a.ventKommentar} s. Se innboksen (koe.innkommende_hendelse og koe.innkommende_behandling) og serverloggen.`
@@ -504,6 +512,7 @@ export async function kjoer(a, { foer } = {}) {
     });
     let kopiert = null;
     try {
+      await side.bringToFront();
       const knapp = await finn('kopierLenke', { tid: 5_000 });
       // En merkeverdi i utklippstavlen først, så en gammel verdi der ikke leses som lenken.
       const merke = `catenda-ui-${Date.now()}`;
@@ -517,8 +526,11 @@ export async function kjoer(a, { foer } = {}) {
       }
       if (!kopiert) logg('knappen la ingen lenke i utklippstavlen; sammenligner med adressen i adressefeltet');
     } catch (feil) {
-      if (!(feil instanceof Velgerfeil)) throw feil;
-      logg(`fant ingen knapp for å kopiere lenken; sammenligner med adressen i adressefeltet`);
+      logg(
+        feil instanceof Velgerfeil
+          ? 'fant ingen knapp for å kopiere lenken; sammenligner med adressen i adressefeltet'
+          : `utklippstavlen kunne ikke leses (${feil.message}); sammenligner med adressen i adressefeltet`
+      );
     }
     const adresselinje = side.url();
     const lenken = kopiert ?? adresselinje;
@@ -536,17 +548,20 @@ export async function kjoer(a, { foer } = {}) {
   async function etterLevering() {
     await aapne(a.topic);
     await bilde('topic');
-    // Knappen veksler, så panelet åpnes bare når dokumentreferansene ikke vises.
-    if (!(await finn('dokumentreferanser', { tid: 2_000 }).catch(() => null)))
+    // Knappen veksler, så den trykkes bare når panelet er lukket.
+    if (!(await finn('sidepanelAapent', { tid: 2_000 }).catch(() => null))) {
       await (await finn('sidepanel')).click();
+      await finn('sidepanelAapent');
+    }
     for (const del of ['dokumentreferanser', 'kommentarer']) {
       const loc = await finn(del).catch((feil) => {
-        // En topic uten kommentarer er et utfall, ikke en feil i velgeren.
-        if (del === 'kommentarer' && feil instanceof Velgerfeil) return null;
+        if (feil instanceof Velgerfeil) return null;
         throw feil;
       });
       if (!loc) {
-        logg('kommentarer: ingen på topicen');
+        // Uten treff kan topicen mangle delen, eller velgeren kan være utdatert.
+        logg(`${del}: fant ingen. Topicen kan mangle dem, eller VELGERE.${del} treffer ikke; se skjermbildet.`);
+        await bilde(`ingen-${del}`);
         continue;
       }
       await loc.scrollIntoViewIfNeeded();
