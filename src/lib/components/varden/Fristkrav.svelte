@@ -288,8 +288,21 @@
         }))
       : [{ tekst: FRISTKRAV.dette[modus], lag: null }]
   );
-  const skjemapunkter = $derived(
-    panelpunktene(
+  // Standpunktet står først, som i skjemaet og brevet (LV-U75).
+  const skjemapunkter = $derived([
+    ...(standpunktTil
+      ? [
+          {
+            punkt: INNLEDNINGEN,
+            navn: KRAVSKJEMA.standpunkt(standpunktTil),
+            aktiv: false,
+            linjer: [
+              { tekst: v.standpunkt?.trim() ? SKJEMA.skrevet : SKJEMA.ikkeSkrevet, lag: null },
+            ],
+          },
+        ]
+      : []),
+    ...panelpunktene(
       [
         ...(!lagtTil && (!bokstavB || varselbrev)
           ? [
@@ -324,21 +337,6 @@
               },
             ]
           : []),
-        ...(standpunktTil
-          ? [
-              {
-                punkt: INNLEDNINGEN,
-                navn: KRAVSKJEMA.standpunkt(standpunktTil),
-                aktiv: false,
-                linjer: [
-                  {
-                    tekst: v.standpunkt?.trim() ? SKJEMA.skrevet : SKJEMA.ikkeSkrevet,
-                    lag: null,
-                  },
-                ],
-              },
-            ]
-          : []),
         ...(!varsel && !bokstavB
           ? [
               {
@@ -366,8 +364,8 @@
           : []),
       ],
       overskriftene
-    )
-  );
+    ),
+  ]);
   // Kalenderdagene fra datoen TE oppgir, til varselet eller i dag. Løsningen vurderer dem ikke.
   const dagerEtterKlarOver = $derived.by(() => {
     // Står varselet i saken, sier linja om brevet dagene.
