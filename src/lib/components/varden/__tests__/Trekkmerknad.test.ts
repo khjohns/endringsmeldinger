@@ -1,6 +1,6 @@
 /**
  * Sidene for vederlaget og fristen sier at kravet er trukket, og i hvilket brev, som siden for
- * forholdet (#2642, GR-U30). Trekket av påberopelsen trekker kravene (GR-U5).
+ * forholdet (#2642). Trekket av påberopelsen trekker kravene som er sendt (GR-U5, GR-U25).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/svelte';
@@ -75,6 +75,11 @@ describe('merknaden om trekket på sidene for kravene (#2642)', () => {
       { handling: 'trekk', spor: 'forhold' },
     ]);
     expect(screen.getByRole('note').textContent).toBe('Kravet er trukket i brev 3.');
+  });
+
+  it('uten krav i sporet sier siden ikke at et krav er trukket når påberopelsen er trukket (GR-U25)', async () => {
+    await vis('frist', [PAABEROPELSE, VEDERLAG, { handling: 'trekk', spor: 'forhold' }]);
+    expect(screen.queryByText(/trukket/)).toBeNull();
   });
 
   it('et krav som ikke er trukket, har ingen merknad om trekket', async () => {

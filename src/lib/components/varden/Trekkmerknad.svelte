@@ -16,6 +16,9 @@
   const tekst = $derived.by(() => {
     if (!u.spor[spor].trukket) return null;
     if (spor === 'forhold') return FORHOLDET.trukket(trekket('forhold') ?? null);
+    // Trekket av påberopelsen trekker kravene som er sendt (GR-U5, GR-U25). Uten krav i sporet
+    // er det ingen krav å si er trukket.
+    if (u.spor[spor].krav.length === 0) return null;
     const eget = trekket(spor);
     const medPaaberopelsen = eget ? undefined : trekket('forhold');
     return medPaaberopelsen
