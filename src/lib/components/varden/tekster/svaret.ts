@@ -412,3 +412,32 @@ export const SVARSKJEMA = haerdet({
     'Valgene og begrunnelsene du har skrevet i utkastet, slettes. Det kan ikke gjøres om.',
   kompaktLinje: 'Hovedlinjene og brevkontrollen',
 } as const);
+
+/**
+ * Spørsmålet om svaret utenfor løsningen i svaret på vederlag eller frist (OV-U45, U-9 og D-10 i
+ * BF-08), med ordene fra prototypen `forholdssvar.html`, `#henvisning`.
+ */
+export const SVARET_UTENFOR = haerdet({
+  ikkeBesvart: (b: Brevref) => `Påberopelsen i ${brevref(b)} er ikke besvart.`,
+  spoersmaal: (b: Brevref & { registrert: string }) =>
+    `Har du allerede svart utenfor løsningen på påberopelsen i ${brevref(b)} av ${dato(b.registrert)}?`,
+  hjelp:
+    'Svarer du nei, får brevet forbeholdet om forholdet. Svarer du ja, viser brevet til svaret.',
+  // U-9 i BF-08: et svar på en tidligere versjon er ikke et svar på gjeldende versjon.
+  hjelpEldre: (gjeldende: Brevref, eldre: Brevref) =>
+    `${brevrefStor(gjeldende)} er en oppdatert påberopelse. Et svar på ${brevref(eldre)} blir ikke registrert som svar på ${brevref(gjeldende)}. Har du bare svart på ${brevref(eldre)}, svarer du nei, og brevet får forbeholdet. Du kan nevne det tidligere svaret under «Forbehold».`,
+  nei: (b: Brevref) => `Nei, ikke på ${brevref(b)}`,
+  ja: (b: Brevref) => `Ja, på ${brevref(b)}`,
+  dokumentet: 'Dokumentet med svaret',
+  ikkeLagtTil: 'Et dokument som ikke er lagt til i saken',
+  typen: 'Typen dokument',
+  typene: { brev: 'Brev', e_post: 'E-post', annet_dokument: 'Annet dokument' },
+  datoen: 'Datoen for svaret',
+  identifikasjon: 'Kort beskrivelse av dokumentet',
+  identifikasjonHjelp: 'For eksempel hvem som sendte det, og emnet.',
+  manglerSvaret: 'Svar på om du allerede har svart utenfor løsningen.',
+  manglerDokumentet: 'Velg dokumentet med svaret.',
+  manglerTypen: 'Velg typen dokument.',
+  manglerDatoen: 'Oppgi datoen for svaret.',
+  manglerIdentifikasjon: 'Oppgi en kort beskrivelse av dokumentet.',
+} as const);

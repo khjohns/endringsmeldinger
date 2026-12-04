@@ -5,6 +5,9 @@
   Spørsmålene er sporets egne. Svarskjemaet har brevet svaret gjelder, begrunnelsene, forbeholdet og
   veien til brevkontrollen, og skallet resten av rammen.
 
+  Mens påberopelsen av forholdet ikke er besvart, spør skjemaet om byggherren alt har svart
+  utenfor løsningen (`SvaretUtenforLoesningen`, OV-U45), og svaret står i kommandoen.
+
   Handlingene (oppdragsgiver 29.10, #1391): «Se brevet før sending» står bare i panelet og er
   alltid aktiv. Mangler et svar, vises ikke brevet, og det som mangler, står ved feltet og øverst
   i skjemaet (MM-U32, BF-01 S-3 med reserven B, fordi kjernen ikke lager tekst for et
@@ -45,6 +48,16 @@
   import { vedleggskart } from './nysak';
   import type { Brevet } from './lesing';
   import { enighetslinjer, senkningslinjer } from './tidligeresvar';
+  import SvaretUtenforLoesningen from './SvaretUtenforLoesningen.svelte';
+  import {
+    dokumentene,
+    manglerI,
+    stillesFor,
+    tomtSvar,
+    verdien,
+    type SvaretUtenfor,
+  } from './svaretutenfor';
+  import { dagensDato } from './tekster';
 
   let {
     kjernesak,
@@ -165,12 +178,20 @@
 
   // Nummeret og tittelen står i raden kjernen ville skrevet (LV-U44, LV-U27), og punktene i
   // brevet kjernen lager uten tekstene.
-  const utkastbrev = $derived(kjernesak.brev(utkast));
+  // OV-U45: svaret på spørsmålet om svaret utenfor løsningen står i kommandoen, også i forhåndsvisningen.
+  let svaretUtenfor = $state<SvaretUtenfor>(tomtSvar());
+  const spoersmaaletStilles = $derived(!lagtTil && stillesFor(u, utkast));
+  const harDokumenter = $derived(dokumentene(u).length > 0);
+  const medSvaretUtenfor = (k: Record<string, unknown>): Record<string, unknown> => {
+    const verdi = spoersmaaletStilles ? verdien(svaretUtenfor, harDokumenter) : undefined;
+    return verdi === undefined ? k : { ...k, svart_utenfor_loesningen: verdi };
+  };
+  const utkastbrev = $derived(kjernesak.brev(medSvaretUtenfor(utkast)));
   const brevMedTekst = $derived(harTekst(utkastbrev) ? utkastbrev : null);
   const punktene = $derived(brevMedTekst ? begrunnelsespunktene(brevMedTekst.avsnitt) : []);
   const medForbehold = $derived(
     brevMedTekst && tekster.forbehold.trim()
-      ? kjernesak.brev(medTekstene(punktene.map((p) => p.punkt)))
+      ? kjernesak.brev(medSvaretUtenfor(medTekstene(punktene.map((p) => p.punkt))))
       : null
   );
   const overskriftene = $derived(
@@ -222,12 +243,14 @@
   const fellesHjelpVed = $derived(feltene.find((p) => kanStaa(p.punkt))?.punkt);
   // Begrunnelsen som kreves, er besvart når ett av punktene den kan stå i, har tekst.
   const alleMangler = $derived.by((): Mangel[] => {
+    const svaret = spoersmaaletStilles ? manglerI(svaretUtenfor, uid, harDokumenter) : [];
     const k = lagtTil ? null : begrunnelseKreves;
-    if (!k || kreverPunktene.some((p) => tekster.begrunnelser[p]?.trim())) return mangler;
+    if (!k || kreverPunktene.some((p) => tekster.begrunnelser[p]?.trim()))
+      return [...svaret, ...mangler];
     // Feilen står ved det første punktet i kravet, ikke det første i skjemaet.
     const foerste = kreverPunktene[0];
-    if (!foerste) return mangler;
-    return [...mangler, { felt: begrunnelseId(foerste), post: null, tekst: k.mangler }];
+    if (!foerste) return [...svaret, ...mangler];
+    return [...svaret, ...mangler, { felt: begrunnelseId(foerste), post: null, tekst: k.mangler }];
   });
 
   // Beskjedene vises først når BH har prøvd å se brevet (MM-U32), og forsvinner når feltet er besvart.
@@ -267,7 +290,7 @@
   function seBrevet() {
     const foerste = alleMangler.find((m) => m.post !== null);
     if (foerste) postliste?.velg(foerste.post!);
-    const kommando = medTekstene(punktene.map((p) => p.punkt));
+    const kommando = medSvaretUtenfor(medTekstene(punktene.map((p) => p.punkt)));
     // Fra den faste linja står hindringen utenfor syne; fokus viser den.
     return flyt.send({
       mangler: alleMangler.length ? () => oppsummering : null,
@@ -399,6 +422,9 @@
         <strong>{overskrift(FORHOLDET) ?? tidligereForhold.navn}</strong>
         {#each tidligereForhold.linjer ?? [] as l, i (i)}<span>{l.tekst}</span>{/each}
       </p>
+    {/if}
+    {#if spoersmaaletStilles}
+      <SvaretUtenforLoesningen {u} {uid} bind:svaret={svaretUtenfor} {feil} idag={dagensDato()} />
     {/if}
     {@render spoersmaal(feil, begrunnelse, overskrift)}
 

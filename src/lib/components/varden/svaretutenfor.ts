@@ -1,0 +1,86 @@
+/**
+ * Spørsmålet om svaret utenfor løsningen i svaret på vederlag eller frist (OV-U45, GR-U34 punkt 1
+ * og 6, U-9 og D-10 i BF-08): når skjemaet stiller det, verdien i kommandoen og det som mangler.
+ * Kjernen avgjør når spørsmålet stilles (`forbeholdetGjelder`) og hvilke dokumenter som kan velges
+ * (`korrespondansenFraByggherren`).
+ */
+
+import { korrespondansenFraByggherren } from '#lib/kjernesak/kontekst.svelte.ts';
+import { forbeholdetGjelder } from '#kjerne/regler/forhold.ts';
+import type { Dokumentet, Dokumenttype, Spor } from '#kjerne/typer.ts';
+import type { Utledning } from '#kjerne/utledning/utled.ts';
+import { brevene, type Brevet } from './lesing';
+import type { Mangel } from './mangler';
+import { SVARET_UTENFOR } from './tekster';
+
+/** Det byggherren har fylt ut. `dokument` er en korrespondanse, eller `null` for et dokument som ikke er lagt til. */
+export interface SvaretUtenfor {
+  svart: boolean | null;
+  dokument: string | null | undefined;
+  dokumenttype: Dokumenttype | null;
+  dato: string;
+  identifikasjon: string;
+}
+
+export const tomtSvar = (): SvaretUtenfor => ({
+  svart: null,
+  dokument: undefined,
+  dokumenttype: null,
+  dato: '',
+  identifikasjon: '',
+});
+
+/** Svarene i kommandoen, for et brev og for en revisjon. */
+function svareneI(kommando: Record<string, unknown>): { spor: Spor }[] {
+  const svar = kommando.svar;
+  if (Array.isArray(svar)) return svar as { spor: Spor }[];
+  return svar && typeof svar === 'object' ? [svar as { spor: Spor }] : [];
+}
+
+/** Skjemaet stiller spørsmålet for kommandoen fra løsningen (GR-U34 punkt 1). */
+export const stillesFor = (u: Utledning, kommando: Record<string, unknown>): boolean =>
+  forbeholdetGjelder(svareneI(kommando), u.spor.forhold.gjeldendeSvar !== null, u.frafalt);
+
+/** Brevene med korrespondansen fra byggherren som kan velges, i brevtrådens rekkefølge. */
+export function dokumentene(u: Utledning): Brevet[] {
+  const kan = new Set(korrespondansenFraByggherren(u).map((d) => d.id));
+  return brevene(u).filter((b) => kan.has(b.id));
+}
+
+/** Verdien i kommandoen, eller `undefined` når svaret ikke er fylt ut. */
+export function verdien(s: SvaretUtenfor, harDokumenter: boolean): false | Dokumentet | undefined {
+  if (s.svart === false) return false;
+  if (s.svart !== true) return undefined;
+  const dokument = harDokumenter ? s.dokument : null;
+  if (dokument) return { korrespondanse: dokument };
+  if (dokument === undefined || !s.dokumenttype || !s.dato || !s.identifikasjon.trim())
+    return undefined;
+  return { dokumenttype: s.dokumenttype, dato: s.dato, identifikasjon: s.identifikasjon.trim() };
+}
+
+/** ID-ene til feltene, med starten skjemaet gir sine. */
+export const feltene = (uid: string) => ({
+  svart: `${uid}-svart-utenfor`,
+  dokument: `${uid}-svart-dokument`,
+  dokumenttype: `${uid}-svart-type`,
+  dato: `${uid}-svart-dato`,
+  identifikasjon: `${uid}-svart-identifikasjon`,
+});
+
+/** Det som mangler, med feltet det står ved (MM-U32). */
+export function manglerI(s: SvaretUtenfor, uid: string, harDokumenter: boolean): Mangel[] {
+  const id = feltene(uid);
+  const m = (felt: string, tekst: string): Mangel => ({ felt, post: null, tekst });
+  if (s.svart === null) return [m(id.svart, SVARET_UTENFOR.manglerSvaret)];
+  if (!s.svart) return [];
+  if (harDokumenter && s.dokument === undefined)
+    return [m(id.dokument, SVARET_UTENFOR.manglerDokumentet)];
+  if (harDokumenter && s.dokument) return [];
+  return [
+    ...(s.dokumenttype ? [] : [m(id.dokumenttype, SVARET_UTENFOR.manglerTypen)]),
+    ...(s.dato ? [] : [m(id.dato, SVARET_UTENFOR.manglerDatoen)]),
+    ...(s.identifikasjon.trim()
+      ? []
+      : [m(id.identifikasjon, SVARET_UTENFOR.manglerIdentifikasjon)]),
+  ];
+}

@@ -216,7 +216,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:henvisningenIInnlegget',
       'kommandoer/nyttelast.ts:retting',
       'kommandoer/nyttelast.ts:sammeKorrespondansen',
-      'kommandoer/nyttelast.ts:svaretUtenforLoesningen',
+      'kommandoer/nyttelast.ts:korrespondansenFraByggherren',
     ],
   ],
   [
@@ -227,7 +227,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:henvisningenIInnlegget',
       'kommandoer/nyttelast.ts:retting',
       'kommandoer/nyttelast.ts:sammeKorrespondansen',
-      'kommandoer/nyttelast.ts:svaretUtenforLoesningen',
+      'kommandoer/nyttelast.ts:korrespondansenFraByggherren',
     ],
   ],
   // GR-U34 punkt 1 og 6 (OV-U45): byggherrens svar på spørsmålet, som skrivingen lagrer som
@@ -259,7 +259,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:henvisningenIInnlegget',
       'kommandoer/nyttelast.ts:retting',
       'kommandoer/nyttelast.ts:sammeKorrespondansen',
-      'kommandoer/nyttelast.ts:svaretUtenforLoesningen',
+      'kommandoer/nyttelast.ts:korrespondansenFraByggherren',
     ],
   ],
   // OV-U130, OV-U131: henvisningen til korrespondansen motparten har lagt til, med samme
@@ -275,8 +275,9 @@ export const KOMMANDOENE: Lesbar[] = [
     'Dokument',
     'relasjon',
     'opplysninger avsender',
-    ['kommandoer/nyttelast.ts:svaretUtenforLoesningen'],
+    ['kommandoer/nyttelast.ts:korrespondansenFraByggherren'],
   ],
+  ['Dokument', 'relasjon', 'id', ['kommandoer/nyttelast.ts:svaretUtenforLoesningen']],
   [
     'Kommando',
     'kommando',
@@ -551,7 +552,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'utledning/utled.ts:sammeKorrespondanse',
       'utledning/utled.ts:sammeKorrespondanseFeil',
       'kommandoer/nyttelast.ts:sammeKorrespondansen',
-      'kommandoer/nyttelast.ts:svaretUtenforLoesningen',
+      'kommandoer/nyttelast.ts:korrespondansenFraByggherren',
     ],
   ],
   [
@@ -566,7 +567,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/vedlegg.ts:kravetErVarselet',
       'spor/frist/kommando.ts:varseldokumentetISaken',
       'kommandoer/nyttelast.ts:endringsordren',
-      'kommandoer/nyttelast.ts:svaretUtenforLoesningen',
+      'kommandoer/nyttelast.ts:korrespondansenFraByggherren',
     ],
   ],
   [

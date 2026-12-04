@@ -65,6 +65,7 @@ import {
   VARSELSPOR,
   varseletSendt,
   type Avvisning,
+  type Dokument,
   type Krav,
   type Kravspor,
   type OppgittDatofelt,
@@ -634,6 +635,20 @@ function sammeKorrespondansen(
 }
 
 /**
+ * GR-U34 punkt 6: korrespondansen byggherren kan vise til, lagt til i saken og ikke rettet.
+ * Skjemaet tilbyr de samme.
+ */
+export function korrespondansenFraByggherren(u: Utledning): Dokument[] {
+  return [...dokumenterI(u.journal)].filter(
+    (d) =>
+      erRegistrert(d.opplysninger) &&
+      !d.ikkeISaken &&
+      d.avsender === 'BH' &&
+      !u.registrerteBrev.find((b) => b.dokument === d.id)?.rettetAv
+  );
+}
+
+/**
  * GR-U34 punkt 1 og 6, OV-U45: et brev fra løsningen som svarer på vederlag eller frist mens
  * forholdet er ubesvart, sier om byggherren alt har svart på påberopelsen utenfor løsningen. Et
  * registrert dokument er korrespondanse fra byggherren som ikke er rettet, og datoen er ikke etter
@@ -674,10 +689,7 @@ function svaretUtenforLoesningen(
           'UGYLDIG_DATO',
           `Datoen for svaret utenfor løsningen, ${svaret.dato}, er ikke en dag til og med datoen for brevet.`
         );
-  const d = [...dokumenterI(u.journal)].find(
-    (x) => x.id === svaret.korrespondanse && erRegistrert(x.opplysninger) && !x.ikkeISaken
-  );
-  if (!d || d.avsender !== 'BH' || u.registrerteBrev.find((b) => b.dokument === d.id)?.rettetAv)
+  if (!korrespondansenFraByggherren(u).some((d) => d.id === svaret.korrespondanse))
     return avvis(
       'INGEN_KORRESPONDANSE',
       'Henvisningen må gjelde korrespondanse fra byggherren som er lagt til i saken og ikke rettet.'
