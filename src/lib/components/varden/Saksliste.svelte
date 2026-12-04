@@ -104,7 +104,13 @@
     )
   );
   // Utkastet er ingen sak og har ingen krav, så det står bare i hele lista og ved et søk som treffer det.
-  const utkastIFanen = $derived(fane === 'koe' ? utkast : null);
+  // Utkastet er TEs, som knappen for et nytt krav (KT-U10).
+  const egetUtkast = $derived(part === 'TE' ? utkast : null);
+  const utkastIFanen = $derived(fane === 'koe' ? egetUtkast : null);
+  const undertekst = (f: Fane) =>
+    [SAKSLISTE.antall(antall[f]), f === 'koe' && egetUtkast && SAKSLISTE.ettUtkast]
+      .filter(Boolean)
+      .join(' · ');
   const utkastetsRad = $derived(
     utkastIFanen && utvalg === 'alle' && utkastetTreff(utkastIFanen, soek) ? utkastIFanen : null
   );
@@ -129,11 +135,7 @@
               onclick={() => (fane = f)}
             >
               <span>{FANENAVN[f]}</span>
-              <span class="under"
-                >{laster || feil ? '' : SAKSLISTE.antall(antall[f])}{f === 'koe' && utkast
-                  ? ` · ${SAKSLISTE.ettUtkast}`
-                  : ''}</span
-              >
+              <span class="under">{laster || feil ? '' : undertekst(f)}</span>
             </button>
           </li>
         {/each}

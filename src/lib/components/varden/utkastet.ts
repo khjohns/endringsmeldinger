@@ -7,31 +7,48 @@
  * det, og en annen bruker på samme maskin ser det ikke. Den står når fanen lukkes og når TE
  * logger ut, og fjernes når påberopelsen er sendt eller TE forkaster utkastet. Uten en
  * innlogget bruker lagres og leses ingenting, og skjemaet virker uten lagringen.
+ *
+ * Saks-ID-en og kommando-ID-en står med utkastet, så et nytt forsøk etter et usikkert utfall
+ * sender de samme ID-ene også fra en ny fane, og det blir ikke to saker (#418, #1526).
  */
 
 import { FORHOLDENE, type Utfylling } from './nysak';
+
+export interface LagretUtkast {
+  sakId: string;
+  kommandoId: string;
+  utfylling: Utfylling;
+}
 
 const UTKAST = 'nysak:utkast:';
 
 const noekkel = (brukerId: string, prosjektId: string) => `${UTKAST}${brukerId}:${prosjektId}`;
 
-const kjentForhold = (u: Utfylling) =>
-  FORHOLDENE.some((g) => g.forhold.some((f) => f.kode === u.forhold?.kode));
+// Et utkast fra en eldre form eller med et forhold skjemaet ikke kjenner lenger, åpnes ikke.
+const lesbart = ({ sakId, kommandoId, utfylling: u }: LagretUtkast) =>
+  typeof sakId === 'string' &&
+  typeof kommandoId === 'string' &&
+  FORHOLDENE.some((g) => g.forhold.some((f) => f.kode === u?.forhold?.kode)) &&
+  [u.tittel, u.beskrivelse, u.dato, u.endringsordre].every((t) => typeof t === 'string') &&
+  Array.isArray(u.vedlegg);
 
-export function lesUtkast(brukerId: string | undefined, prosjektId: string): Utfylling | null {
+export function lesUtkast(brukerId: string | undefined, prosjektId: string): LagretUtkast | null {
   if (!brukerId) return null;
   try {
     const lagret = localStorage.getItem(noekkel(brukerId, prosjektId));
     if (!lagret) return null;
-    const utkast = JSON.parse(lagret) as Utfylling;
-    // Et utkast med et forhold katalogen ikke kjenner lenger, kan ikke åpnes i skjemaet.
-    return kjentForhold(utkast) ? utkast : null;
+    const utkast = JSON.parse(lagret) as LagretUtkast;
+    return lesbart(utkast) ? utkast : null;
   } catch {
     return null;
   }
 }
 
-export function lagreUtkast(brukerId: string | undefined, prosjektId: string, utkast: Utfylling) {
+export function lagreUtkast(
+  brukerId: string | undefined,
+  prosjektId: string,
+  utkast: LagretUtkast
+) {
   if (!brukerId) return;
   try {
     localStorage.setItem(noekkel(brukerId, prosjektId), JSON.stringify(utkast));
@@ -48,3 +65,18 @@ export function fjernUtkast(brukerId: string | undefined, prosjektId: string) {
     // Som over.
   }
 }
+
+type Idene = { sakId: string; kommandoId: string };
+
+/**
+ * ID-ene skjemaet sender med: den ventende opprettelsen i fanen først, så utkastet, og ellers
+ * nye. Fra en ny fane etter et usikkert utfall er det utkastets, så det ikke blir to saker.
+ */
+export const handlingensIder = (
+  ventende: Idene | null,
+  lagret: Idene | null,
+  nye: () => Idene
+): Idene => {
+  const { sakId, kommandoId } = ventende ?? lagret ?? nye();
+  return { sakId, kommandoId };
+};

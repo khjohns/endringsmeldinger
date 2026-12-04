@@ -625,6 +625,17 @@ describe('utkastet til påberopelsen i sakslisten (svaret 2A i #1450, #1508)', (
     expect(screen.queryByText('Utkast · ikke sendt')).toBeNull();
   });
 
+  it('står ikke for byggherren, som knappen for et nytt krav (KT-U10)', () => {
+    vis({ part: 'BH', utkast });
+    expect(screen.queryByText('Utkast · ikke sendt')).toBeNull();
+    expect(within(panelet()).getAllByRole('button')[0].textContent).not.toMatch(/utkast/);
+  });
+
+  it('mens lista lastes, står ingen del av antallet i panelet', () => {
+    vis({ laster: true, utkast });
+    expect(within(panelet()).getAllByRole('button')[0].textContent).not.toMatch(/·|utkast/);
+  });
+
   it('uten utkast har panelet bare antallet saker', () => {
     vis();
     expect(within(panelet()).getAllByRole('button')[0].textContent).not.toMatch(/utkast/);

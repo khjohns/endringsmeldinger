@@ -30,5 +30,5 @@
   nyttKrav={resolve('/[prosjektId]/ny', { prosjektId })}
   prosjekter={resolve('/')}
   bruker={page.data.user}
-  {utkast}
+  utkast={utkast?.utfylling ?? null}
 />

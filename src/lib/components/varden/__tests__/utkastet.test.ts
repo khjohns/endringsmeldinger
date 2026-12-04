@@ -3,12 +3,17 @@
  * punkt 1, 3 og 5 i #1508). Utkastet er ingen sak (KT-U11).
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { fjernUtkast, lagreUtkast, lesUtkast } from '#lib/components/varden/utkastet.ts';
+import {
+  fjernUtkast,
+  handlingensIder,
+  lagreUtkast,
+  lesUtkast,
+} from '#lib/components/varden/utkastet.ts';
 import type { Utfylling } from '#lib/components/varden/nysak.ts';
 
 afterEach(() => localStorage.clear());
 
-const utkast: Utfylling = {
+const utfylling: Utfylling = {
   forhold: { gruppe: 'ENDRING', kode: 'IRREG' },
   tittel: 'Teglforblending på fasaden',
   beskrivelse: 'Byggherren påla teglforblending.',
@@ -16,6 +21,8 @@ const utkast: Utfylling = {
   endringsordre: '',
   vedlegg: [],
 };
+// ID-ene står med utkastet, så et nytt forsøk fra en ny fane sender de samme (#418, #1526).
+const utkast = { sakId: 'sak-1', kommandoId: 'kommando-1', utfylling };
 
 describe('utkastet til påberopelsen i nettleseren (#1508)', () => {
   it('lagres på maskinen, så det hentes tilbake når skjemaet åpnes igjen', () => {
@@ -43,10 +50,31 @@ describe('utkastet til påberopelsen i nettleseren (#1508)', () => {
     expect(lesUtkast('bruker-b', 'p1')).toEqual(utkast);
   });
 
-  it('et utkast med et forhold skjemaet ikke kjenner, eller som ikke kan leses, åpnes ikke', () => {
-    lagreUtkast('bruker-a', 'p1', { ...utkast, forhold: { gruppe: 'X', kode: 'FINNES_IKKE' } });
+  it('et utkast med et forhold skjemaet ikke kjenner, i en eldre form eller som ikke kan leses, åpnes ikke', () => {
+    lagreUtkast('bruker-a', 'p1', {
+      ...utkast,
+      utfylling: { ...utfylling, forhold: { gruppe: 'X', kode: 'FINNES_IKKE' } },
+    });
+    expect(lesUtkast('bruker-a', 'p1')).toBeNull();
+    localStorage.setItem('nysak:utkast:bruker-a:p1', JSON.stringify(utfylling));
     expect(lesUtkast('bruker-a', 'p1')).toBeNull();
     localStorage.setItem('nysak:utkast:bruker-a:p1', '{');
     expect(lesUtkast('bruker-a', 'p1')).toBeNull();
+  });
+
+  it('et nytt forsøk fra en ny fane etter et usikkert utfall sender utkastets ID-er, så det ikke blir to saker (#418, #1526)', () => {
+    lagreUtkast('bruker-a', 'p1', utkast);
+    const nye = () => ({ sakId: 'ny-sak', kommandoId: 'ny-kommando' });
+    // Fanen med den ventende opprettelsen er lukket, så bare utkastet står.
+    expect(handlingensIder(null, lesUtkast('bruker-a', 'p1'), nye)).toEqual({
+      sakId: 'sak-1',
+      kommandoId: 'kommando-1',
+    });
+    const ventende = { sakId: 'sak-2', kommandoId: 'kommando-2', utkast: null };
+    expect(handlingensIder(ventende, lesUtkast('bruker-a', 'p1'), nye)).toEqual({
+      sakId: 'sak-2',
+      kommandoId: 'kommando-2',
+    });
+    expect(handlingensIder(null, null, nye)).toEqual(nye());
   });
 });
