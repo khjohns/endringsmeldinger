@@ -56,8 +56,16 @@ export interface Oppdragsrad {
   innhold_sha256: string;
 }
 
-/** `levert` er tidspunktet i kvitteringen for dokumentreferansen på topicen, eller `null` (#764). */
-export type LagretOppdrag = Oppdragsrad & { opprettet: string; levert: string | null };
+/**
+ * `levert` er tidspunktet i kvitteringen for dokumentreferansen på topicen, eller `null` (#764).
+ * `stanset` er at leveringsjobben er parkert og ikke prøves igjen før driften starter den på
+ * nytt (#1046). Ser ikke leseren jobben, er `stanset` `false`.
+ */
+export type LagretOppdrag = Oppdragsrad & {
+  opprettet: string;
+  levert: string | null;
+  stanset: boolean;
+};
 
 /** Første rad har kjernens format, som `lesJournal` i `kjerne/format/leser.ts` krever. */
 export function skrevetAvKjernen(journal: readonly Journalrad[]): boolean {
@@ -101,7 +109,10 @@ export async function lesJournal(
   }));
 }
 
-interface LagretOppdragsrad extends Omit<LagretOppdrag, 'innhold' | 'opprettet' | 'levert'> {
+interface LagretOppdragsrad extends Omit<
+  LagretOppdrag,
+  'innhold' | 'opprettet' | 'levert' | 'stanset'
+> {
   innhold: string;
   opprettet: Date;
   levert: Date | null;
@@ -131,11 +142,19 @@ async function lesOppdrag(
         WHERE o.sak_id = @sak_id AND h.versjon <= @versjon
         ORDER BY h.versjon`
     );
+  const stansede = new Set(
+    (
+      await foresp()
+        .input('sak_id', sql.NVarChar(36), sakId)
+        .execute<{ leveringsoppdrag_id: string }>('koe_api.stansede_leveringer')
+    ).recordset.map((r) => r.leveringsoppdrag_id)
+  );
   return svar.recordset.map((o) => ({
     ...o,
     innhold: JSON.parse(o.innhold) as Record<string, unknown>,
     opprettet: o.opprettet.toISOString(),
     levert: o.levert?.toISOString() ?? null,
+    stanset: stansede.has(o.id),
   }));
 }
 
