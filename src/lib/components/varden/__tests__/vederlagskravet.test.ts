@@ -9,7 +9,9 @@ import {
   gjeldendeVarselvalg,
   manglerIKravet,
   nyKravpost,
+  startvalg,
   summene,
+  tomtOppgjoer,
   tomtVarselvalg,
   vederlagskravet,
   type Kravvalg,
@@ -157,8 +159,16 @@ describe('vederlagskravet', () => {
 
   it('summerer de faste beløpene for seg og anslagene for seg, også per PNS (U-3, U-5)', () => {
     const v = valg();
-    v.saerskilt = { beloep: '40 000' };
+    v.saerskilt = { ...tomtOppgjoer(), form: 'tilbud', beloep: '40 000' };
     expect(summene(v)).toEqual({ faste: 250000, iKravpostene: 210000, anslag: 150000 });
+    // OV-U106: posten etter en beregningsregel har anslaget som opplysning, ikke et krevd beløp.
+    v.saerskilt = {
+      ...tomtOppgjoer(),
+      form: 'enhetspriser',
+      beloep: '40 000',
+      anslag: '30 000',
+    };
+    expect(summene(v)).toEqual({ faste: 210000, iKravpostene: 210000, anslag: 180000 });
     expect(fordelingenPaaPns(v)).toEqual([
       { pns: '21', faste: 0, anslag: 150000 },
       { pns: '31', faste: 210000, anslag: 0 },
@@ -184,7 +194,64 @@ describe('trekket av den særskilte vederlagsjusteringen (KA-U83)', () => {
   });
 
   it('tar TE med posten igjen, trekkes den ikke', () => {
-    const v = { ...valg(), trekkerSaerskilt: true, saerskilt: { beloep: '40 000' } };
+    const v = {
+      ...valg(),
+      trekkerSaerskilt: true,
+      saerskilt: { ...tomtOppgjoer(), form: 'tilbud' as const, beloep: '40 000' },
+    };
     expect(vederlagskravet(v, [null, null]).innhold).not.toHaveProperty('trekker_saerskilt');
+  });
+});
+
+describe('oppgjørsformen for den særskilte vederlagsjusteringen (OV-U106, OV-U107)', () => {
+  const medPost = (post: Partial<ReturnType<typeof tomtOppgjoer>>) => ({
+    ...valg(),
+    saerskilt: { ...tomtOppgjoer(), ...post },
+  });
+  const posten = (v: Kravvalg) =>
+    (vederlagskravet(v, [null, null]).innhold.saerskilt as { produktivitet: unknown })
+      .produktivitet;
+
+  it('sender bare feltet oppgjørsformen har: beløp ved fast sum, anslag ved enhetspriser, overslag ved regningsarbeid', () => {
+    const tekstene = { beloep: '40 000', anslag: '30 000', overslag: '20 000' };
+    expect(posten(medPost({ ...tekstene, form: 'tilbud' }))).toEqual({
+      oppgjoersform: 'tilbud',
+      beloep: 40000,
+    });
+    expect(posten(medPost({ ...tekstene, form: 'enhetspriser' }))).toEqual({
+      oppgjoersform: 'enhetspriser',
+      anslag: 30000,
+    });
+    expect(posten(medPost({ ...tekstene, form: 'regningsarbeid' }))).toEqual({
+      oppgjoersform: 'regningsarbeid',
+      kostnadsoverslag: 20000,
+    });
+  });
+
+  it('oppgjørsformen er påkrevd, og beløpet bare ved fast sum (OV-U106, KA-U72)', () => {
+    const felt = (v: Kravvalg) =>
+      manglerIKravet(v, [null, null], 'k', () => 'P').map((m) => m.felt);
+    expect(felt(medPost({}))).toEqual(['k-saerskilt-form']);
+    expect(felt(medPost({ form: 'tilbud' }))).toEqual(['k-saerskilt-beloep']);
+    expect(felt(medPost({ form: 'enhetspriser' }))).toEqual([]);
+    expect(felt(medPost({ form: 'regningsarbeid', overslag: '0' }))).toEqual([
+      'k-saerskilt-overslag',
+    ]);
+  });
+
+  it('skjemaet åpner posten fra forrige versjon med oppgjørsformen den hadde, så en post etter en beregningsregel ikke blir et tilbud (funn 2 i #2667)', () => {
+    const krav = {
+      innhold: {
+        kravposter: [],
+        saerskilt: { produktivitet: { oppgjoersform: 'regningsarbeid', kostnadsoverslag: 20000 } },
+      },
+    };
+    const u = { spor: { vederlag: { gjeldendeKrav: krav } } } as unknown as Parameters<
+      typeof startvalg
+    >[0];
+    const v = startvalg(u);
+    expect(v.saerskilt).toMatchObject({ form: 'regningsarbeid', beloep: '', anslag: '' });
+    expect(v.saerskilt?.overslag.replace(/\s/g, '')).toBe('20000');
+    expect(posten(v)).toEqual({ oppgjoersform: 'regningsarbeid', kostnadsoverslag: 20000 });
   });
 });

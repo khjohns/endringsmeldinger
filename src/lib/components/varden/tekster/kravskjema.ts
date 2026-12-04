@@ -1,4 +1,4 @@
-import { opplistet } from '#kjerne/frosset/brevdeler.ts';
+import { opplistet, stor } from '#kjerne/frosset/brevdeler.ts';
 import { VEDERLAGSVARSLENES_NAVN } from '#kjerne/frosset/brevtittel.ts';
 import { KORRESPONDANSETYPEN, kroner } from '#kjerne/frosset/tekst.ts';
 import type { Korrespondansetype } from '#kjerne/typer.ts';
@@ -116,14 +116,12 @@ export const KRAVSKJEMA = haerdet({
   sammeKravpostHjelp: 'Da får den samme betegnelse, og byggherren ser at det er samme kravpost.',
   sammeNy: 'Nei, en ny kravpost',
   sammeSom: (post: string, beskrivelse: string) => `Ja, ${post} · ${beskrivelse}`,
-  // 2. Den særskilte vederlagsjusteringen (OV-U89, OV-U115 punkt 3).
+  // 2. Den særskilte vederlagsjusteringen (OV-U89, OV-U106, OV-U115 punkt 3).
   saerskilt: 'Særskilt vederlagsjustering',
   saerskiltKort: 'Særskilt',
   saerskiltHjemmel: ['34.1.3 annet ledd'],
   saerskiltIntro:
     'Økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid.',
-  saerskiltBeloep: 'Beløpet du krever',
-  saerskiltHjelp: 'Fast sum, eks. mva.',
   leggTilSaerskilt: 'Legg til særskilt vederlagsjustering',
   fjernSaerskilt: 'Fjern den særskilte vederlagsjusteringen',
   trekkSaerskilt: 'Trekk den særskilte vederlagsjusteringen',
@@ -225,8 +223,8 @@ export const KRAVSKJEMA = haerdet({
   tilbudet: (poster: string[]) =>
     `Kravet for ${opplistet(poster)} er et tilbud etter punkt 34.2.1. Byggherren kan akseptere det.`,
   regelen: (poster: string[]) =>
-    `${opplistet(poster)} gjøres opp etter en beregningsregel og har ikke et krevd beløp.`,
-  trekkesListe: (poster: string[]) => `${opplistet(poster)} trekkes.`,
+    `${stor(opplistet(poster))} gjøres opp etter en beregningsregel og har ikke et krevd beløp.`,
+  trekkesListe: (poster: string[]) => `${stor(opplistet(poster))} trekkes.`,
   // Tidslinja (U-17).
   tidslinjeVarselet: (post: string) => `Varselet for ${post}`,
   oppgisIKravet: 'Oppgis i kravet',
