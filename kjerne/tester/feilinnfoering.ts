@@ -9591,9 +9591,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'innledningen i en ny kravversjon tar ikke standpunktet til svaret som begrunnelse (LV-U75, #1379)',
     fil: `${K}/frosset/tekst.ts`,
-    endringer: [
-      ['[...UTEN_BEGRUNNELSE].filter((punkt) => punkt !== INNLEDNINGEN)', '[...UTEN_BEGRUNNELSE]'],
-    ],
+    endringer: [['new Set([FORBEHOLDET]);', 'new Set([FORBEHOLDET, INNLEDNINGEN]);']],
     mal: [
       'innledningen i en ny kravversjon tar standpunktet som begrunnelse, og innledningen i svaret gjør det ikke',
     ],

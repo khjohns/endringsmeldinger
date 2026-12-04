@@ -127,14 +127,9 @@ const punkteneMed = (
 export const punkteneMedBegrunnelse = (avsnitt: readonly Avsnitt[]): PunktMedBegrunnelse[] =>
   punkteneMed(avsnitt, UTEN_BEGRUNNELSE);
 
-const UTEN_BEGRUNNELSE_I_KRAVET = new Set(
-  [...UTEN_BEGRUNNELSE].filter((punkt) => punkt !== INNLEDNINGEN)
-);
+// Kjernen avviser ingen begrunnelse i kravbrevet; forbeholdet har sitt eget felt i skjemaet.
+const UTEN_BEGRUNNELSE_I_KRAVET: ReadonlySet<string> = new Set([FORBEHOLDET]);
 
-/**
- * Punktene i kravbrevet som tar en begrunnelse. Som `punkteneMedBegrunnelse`, men innledningen i en
- * ny kravversjon tar totalentreprenørens standpunkt til svaret, rett etter setningen om kravet den
- * erstatter (LV-U75).
- */
+/** Som `punkteneMedBegrunnelse`, for kravbrevet, med innledningen (LV-U75). */
 export const punkteneMedBegrunnelseIKravet = (avsnitt: readonly Avsnitt[]): PunktMedBegrunnelse[] =>
   punkteneMed(avsnitt, UTEN_BEGRUNNELSE_I_KRAVET);
