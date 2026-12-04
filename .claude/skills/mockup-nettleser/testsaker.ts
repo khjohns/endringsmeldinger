@@ -35,6 +35,67 @@ export type Testsak = {
 };
 
 export const TESTSAKER: Record<string, Testsak> = {
+  'saerskilt-oppgjoersform': {
+    tittel: 'Omlegging av rør under plata',
+    formaal:
+      'K-2 i #1294 (OV-U106): totalentreprenøren velger oppgjørsformen for den særskilte vederlagsjusteringen i kravskjemaet, og en ny versjon tar den med.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'medvirkning',
+        navn: 'K-g1',
+        utdypning: 'Byggherren leverte tegningene for rørene tre uker etter avtalt tid.',
+      },
+      {
+        handling: 'brev',
+        navn: 'D2',
+        svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'godkjent' }],
+      },
+    ],
+    async iNettleseren({ te, saksrute, ut }) {
+      await te.goto(saksrute);
+      await te.getByRole('button', { name: 'Send krav om vederlagsjustering' }).click({ timeout: 30_000 });
+      await te.getByLabel('Beskrivelse av posten').fill('Omlegging av rør');
+      await te.getByRole('radio', { name: /^Fast sum/ }).check();
+      await te.getByLabel('Beløpet du krever').fill('210000');
+      await te.getByRole('button', { name: 'Ferdig' }).click();
+      await te.getByRole('button', { name: 'Legg til særskilt vederlagsjustering' }).click();
+      const posten = te.getByRole('region', { name: /^Særskilt vederlagsjustering/ });
+      await posten.getByRole('radio', { name: /^Regningsarbeid/ }).check();
+      await posten.getByLabel(/^Kostnadsoverslag/).fill('40000');
+      await posten.scrollIntoViewIfNeeded();
+      await te.screenshot({ path: `${ut}/saerskilt-aapen-te.png` });
+      await te.setViewportSize({ width: 390, height: 844 });
+      await posten.scrollIntoViewIfNeeded();
+      await te.screenshot({ path: `${ut}/saerskilt-aapen-te-390.png` });
+      await te.setViewportSize({ width: 1440, height: 900 });
+      await posten.getByRole('button', { name: 'Ferdig' }).click();
+      await te.screenshot({ path: `${ut}/saerskilt-skjema-te.png`, fullPage: true });
+      await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
+      await te.screenshot({ path: `${ut}/saerskilt-brev-te.png`, fullPage: true });
+      const [svar] = await Promise.all([
+        te.waitForResponse(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (r: any) => r.url().endsWith('/kommandoer') && r.request().method() === 'POST'
+        ),
+        te.getByRole('button', { name: 'Send til byggherren' }).click(),
+      ]);
+      console.log(`TE  POST kommandoer (kravet med den særskilte posten): ${svar.status()}`);
+      if (svar.status() !== 201) throw new Error(`Kravet ble ikke sendt: ${await svar.text()}`);
+      await te.getByText('Brevet er sendt til byggherren.').waitFor({ timeout: 30_000 });
+      // En ny versjon tar med oppgjørsformen posten hadde (funn 2 i #2667).
+      await te.goto(saksrute);
+      await te.getByRole('button', { name: 'Oppdater kravet' }).first().click({ timeout: 30_000 });
+      const iNy = te.getByRole('region', { name: /^Særskilt vederlagsjustering/ });
+      await iNy.getByText('Regningsarbeid').first().waitFor({ timeout: 30_000 });
+      await iNy.scrollIntoViewIfNeeded();
+      await te.screenshot({ path: `${ut}/saerskilt-ny-versjon-te.png` });
+    },
+  },
   trekket: {
     tittel: 'Tegningene for fundamentene kom sent',
     formaal:

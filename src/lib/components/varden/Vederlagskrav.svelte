@@ -87,9 +87,11 @@
     trukneKravposter,
     vederlagskravet,
     vedleggIKravet,
+    tomtSaerskiltvalg,
     tomtVarselvalg,
     type Kravpostvalg,
     type Kravvalg,
+    type Saerskiltvalg,
   } from './vederlagskrav';
 
   let {
@@ -283,17 +285,17 @@
     await fokuser(() => document.getElementById(id(`endre-${p.noekkel}`)));
   }
   // Den særskilte vederlagsjusteringen har en leselinje som kravpostene, og står åpen når den er ny (#1827).
-  let saerskiltAapen = $state(untrack(() => v.saerskilt !== null && !v.saerskilt.beloep));
-  async function aapneSaerskilt() {
+  let saerskiltAapen = $state(untrack(() => v.saerskilt !== null && v.saerskilt.form === null));
+  async function aapneSaerskilt(felt = 'saerskilt-form') {
     saerskiltAapen = true;
-    await fokuser(() => document.getElementById(id('saerskilt')));
+    await fokuser(() => document.getElementById(id(felt)));
   }
   async function lukkSaerskilt() {
     saerskiltAapen = false;
     await fokuser(() => document.getElementById(id('endre-saerskilt')));
   }
   async function leggTilSaerskilt() {
-    v.saerskilt = { beloep: '' };
+    v.saerskilt = tomtSaerskiltvalg();
     await aapneSaerskilt();
   }
   // KA-U83: posten fra forrige versjon trekkes, og trekket kan angres med beløpet den hadde.
@@ -328,10 +330,10 @@
   );
   const iVarselseksjonen = (m: Mangel) =>
     /-(varsel|type|dato|dokument)-/.test(m.felt) || m.felt === id('klar-over');
+  const iSaerskilt = (m: Mangel) => m.felt.startsWith(id('saerskilt-'));
   const ventendePunkt = $derived.by(() => {
-    if (mangler.some((m) => m.felt !== id('saerskilt') && !iVarselseksjonen(m)))
-      return id('postene');
-    if (mangler.some((m) => m.felt === id('saerskilt'))) return id('saerskilt-seksjon');
+    if (mangler.some((m) => !iSaerskilt(m) && !iVarselseksjonen(m))) return id('postene');
+    if (mangler.some(iSaerskilt)) return id('saerskilt-seksjon');
     return mangler.length ? id('varslene') : null;
   });
   const flyt = sendeflyt(() => kjernesak, id('hindring'));
@@ -339,9 +341,9 @@
   let oppsummering = $state<HTMLElement | null>(null);
 
   async function gaaTil(m: Mangel, e: Event) {
-    if (m.felt === id('saerskilt')) {
+    if (iSaerskilt(m)) {
       e.preventDefault();
-      await aapneSaerskilt();
+      await aapneSaerskilt(m.felt.slice(id('').length));
       return;
     }
     if (m.post === null) return;
@@ -358,8 +360,8 @@
     const b = beloepet(t);
     return b === undefined ? null : kroner(b);
   };
-  const formlinje = (p: Kravpostvalg) => (p.form === null ? '–' : KRAVSKJEMA.formnavn[p.form]);
-  function formdetalj(p: Kravpostvalg): string | null {
+  const formlinje = (p: Saerskiltvalg) => (p.form === null ? '–' : KRAVSKJEMA.formnavn[p.form]);
+  function formdetalj(p: Saerskiltvalg & { justert?: boolean | null }): string | null {
     if (p.form === 'enhetspriser') {
       const a = beloepTekst(p.anslag);
       return (
@@ -374,29 +376,29 @@
     }
     return null;
   }
-  function beloeplinje(p: Kravpostvalg): string {
+  function beloeplinje(p: Saerskiltvalg & { trukket?: boolean }): string {
     if (p.trukket) return KRAVSKJEMA.trekkes;
     if (p.form === 'tilbud') return beloepTekst(p.beloep) ?? '–';
     return p.form === null ? '–' : KRAVSKJEMA.utenBeloep;
   }
+  // Det endringslinja sammenligner: beløpet ved fast sum, ellers oppgjørsformen med detaljen.
+  const kravetIPosten = (q: Saerskiltvalg & { justert?: boolean | null }) =>
+    q.form === 'tilbud'
+      ? (beloepTekst(q.beloep) ?? '–')
+      : [q.form ? KRAVSKJEMA.formnavn[q.form] : '–', formdetalj(q)].filter(Boolean).join(', ');
   function endringen(p: Kravpostvalg): string | null {
     if (!kravbrevet) return null;
     if (!p.id || !forrigePoster.has(p.id)) return p.id ? null : KRAVSKJEMA.ny;
     const foer = fraKravpost(forrigePoster.get(p.id)!);
-    const verdi = (q: Kravpostvalg) =>
-      q.form === 'tilbud'
-        ? (beloepTekst(q.beloep) ?? '–')
-        : [q.form ? KRAVSKJEMA.formnavn[q.form] : '–', formdetalj(q)].filter(Boolean).join(', ');
-    return endretFra(kravbrevet, verdi(foer), verdi(p));
+    return endretFra(kravbrevet, kravetIPosten(foer), kravetIPosten(p));
   }
   const endretFra = (brev: Brevref, foer: string, naa: string) =>
     foer === naa ? null : KRAVSKJEMA.endretFra(brev, foer, naa);
-  const saerskiltBeloep = $derived(v.saerskilt ? (beloepTekst(v.saerskilt.beloep) ?? '–') : '–');
-  const saerskiltFoer = $derived(forrige ? (startvalg(u, eldre).saerskilt?.beloep ?? null) : null);
+  const saerskiltFoer = $derived(forrige ? startvalg(u, eldre).saerskilt : null);
   const saerskiltEndret = $derived.by(() => {
     if (!kravbrevet || !v.saerskilt) return null;
     if (saerskiltFoer === null) return KRAVSKJEMA.ny;
-    return endretFra(kravbrevet, beloepTekst(saerskiltFoer) ?? '–', saerskiltBeloep);
+    return endretFra(kravbrevet, kravetIPosten(saerskiltFoer), kravetIPosten(v.saerskilt));
   });
 
   // Varslene: § 34.1.2 for hele kravet, § 34.1.3 med den særskilte posten, én rad per kravpost
@@ -446,9 +448,12 @@
   const pnsOver = $derived(pns.filter((r) => r.faste + r.anslag > PNS_GRENSE).map((r) => r.pns));
   const tilbud = $derived([
     ...med.filter((p) => p.form === 'tilbud').map(navnet),
-    ...(v.saerskilt ? [KRAVSKJEMA.denSaerskilte] : []),
+    ...(v.saerskilt?.form === 'tilbud' ? [KRAVSKJEMA.denSaerskilte] : []),
   ]);
-  const regel = $derived(med.filter((p) => p.form && p.form !== 'tilbud').map(navnet));
+  const regel = $derived([
+    ...med.filter((p) => p.form && p.form !== 'tilbud').map(navnet),
+    ...(v.saerskilt?.form && v.saerskilt.form !== 'tilbud' ? [KRAVSKJEMA.denSaerskilte] : []),
+  ]);
   const trekkes = $derived([
     ...v.poster.filter((p) => p.trukket).map(navnet),
     ...(v.trekkerSaerskilt && !v.saerskilt ? [KRAVSKJEMA.denSaerskilte] : []),
@@ -527,7 +532,11 @@
           {
             id: id('saerskilt-seksjon'),
             tittel: saerskilttittel,
-            status: saerskiltBeloep,
+            // Panelet viser beløpet eller oppgjørsformen (U-15), som for en kravpost.
+            status:
+              v.saerskilt.form && v.saerskilt.form !== 'tilbud'
+                ? KRAVSKJEMA.formnavn[v.saerskilt.form]
+                : beloeplinje(v.saerskilt),
           },
         ]
       : []),
@@ -1094,14 +1103,43 @@
       <p class="intro">{KRAVSKJEMA.saerskiltIntro}</p>
       {#if saerskiltAapen}
         <div class="aapen saerskilt-aapen">
-          {@render beloepsfelt(
-            'saerskilt',
-            KRAVSKJEMA.saerskiltBeloep,
-            KRAVSKJEMA.saerskiltHjelp,
-            saerskilt,
-            'beloep',
-            true
-          )}
+          <!-- OV-U106: justerte enhetspriser for posten bygges med varslene i del 2 av K-2 (#1294). -->
+          <Valg
+            navn={id('saerskilt-form')}
+            spoersmaal={KRAVSKJEMA.form}
+            valg={KRAVSKJEMA.former}
+            stablet
+            bind:verdi={saerskilt.form}
+            feil={feil('saerskilt-form')}
+          />
+          {#if saerskilt.form === 'tilbud'}
+            {@render beloepsfelt(
+              'saerskilt-beloep',
+              KRAVSKJEMA.beloep,
+              KRAVSKJEMA.beloepHjelp,
+              saerskilt,
+              'beloep',
+              true
+            )}
+          {:else if saerskilt.form === 'enhetspriser'}
+            {@render beloepsfelt(
+              'saerskilt-anslag',
+              KRAVSKJEMA.anslag,
+              KRAVSKJEMA.anslagHjelp,
+              saerskilt,
+              'anslag',
+              false
+            )}
+          {:else if saerskilt.form === 'regningsarbeid'}
+            {@render beloepsfelt(
+              'saerskilt-overslag',
+              KRAVSKJEMA.overslag,
+              KRAVSKJEMA.overslagHjelp,
+              saerskilt,
+              'overslag',
+              false
+            )}
+          {/if}
           <div class="postfot saerskilt-fot">
             <Knapp onclick={lukkSaerskilt}>{KRAVSKJEMA.ferdig}</Knapp>
           </div>
@@ -1110,12 +1148,13 @@
         <div class="linje saerskilt-linje">
           <h4 class="navn"><span class="betegnelse">{KRAVSKJEMA.saerskiltKort}</span></h4>
           <p class="form">
-            <span class="visually-hidden">{KRAVSKJEMA.kolonner[1]}:</span>{KRAVSKJEMA.formnavn
-              .tilbud}
+            <span class="visually-hidden">{KRAVSKJEMA.kolonner[1]}:</span>
+            {formlinje(saerskilt)}
+            {#if formdetalj(saerskilt)}<span class="detalj">{formdetalj(saerskilt)}</span>{/if}
           </p>
           <p class="pns-celle tom"></p>
           <p class="beloep-celle">
-            <span class="visually-hidden">{KRAVSKJEMA.kolonner[3]}:</span>{saerskiltBeloep}
+            <span class="visually-hidden">{KRAVSKJEMA.kolonner[3]}:</span>{beloeplinje(saerskilt)}
           </p>
           <Knapp
             variant="lenke"
@@ -1126,8 +1165,10 @@
           {#if saerskiltEndret}<div class="under"><p>{saerskiltEndret}</p></div>{/if}
         </div>
       {/if}
-      {#if feil('saerskilt') && !saerskiltAapen}
-        <p class="feilmelding">{feil('saerskilt')}</p>
+      {#if !saerskiltAapen}
+        {#each mangler.filter(iSaerskilt) as m (m.felt)}
+          {#if flyt.feil(m)}<p class="feilmelding">{flyt.feil(m)}</p>{/if}
+        {/each}
       {/if}
       <!-- Under posten, som i prototype v4. En post fra forrige krav trekkes (KA-U83). Er den
            den eneste posten, avviser kjernen trekket, og kravet trekkes i stedet. -->

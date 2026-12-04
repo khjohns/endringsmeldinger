@@ -59,11 +59,8 @@ export interface Kravpostvalg {
 
 export interface Kravvalg {
   poster: Kravpostvalg[];
-  /**
-   * Kravet etter § 34.1.3 annet ledd, med beløpet som tekst, eller `null` uten posten. `klarOver`
-   * er datoen TE ble klar over at utgiftene ville påløpe, når kravet gir varselet (U-1 i BF-48).
-   */
-  saerskilt: { beloep: string; klarOver?: string } | null;
+  /** Kravet etter § 34.1.3 annet ledd, eller `null` uten posten. */
+  saerskilt: Saerskiltvalg | null;
   /** TE trekker den særskilte vederlagsjusteringen fra forrige versjon (KA-U83). */
   trekkerSaerskilt?: boolean;
   /** Forbeholdet i kravet (LV-U74). */
@@ -74,6 +71,22 @@ export interface Kravvalg {
   hva?: 'krav' | 'varsel';
   varsling?: Varslingsvalg;
 }
+
+/**
+ * Den særskilte vederlagsjusteringen: én post med én oppgjørsform, med beløpet, anslaget og
+ * overslaget som tekst som i en kravpost (OV-U106, OV-U107). `klarOver` er datoen TE ble klar over
+ * at utgiftene ville påløpe, når kravet gir varselet (U-1 i BF-48).
+ */
+export type Saerskiltvalg = Pick<Kravpostvalg, 'form' | 'beloep' | 'anslag' | 'overslag'> & {
+  klarOver?: string;
+};
+
+export const tomtSaerskiltvalg = (): Saerskiltvalg => ({
+  form: null,
+  beloep: '',
+  anslag: '',
+  overslag: '',
+});
 
 export const tomtVarselvalg = (): Varselvalg => ({
   ...tomKorrespondanse(),
@@ -135,7 +148,13 @@ export function startvalg(u: Utledning, eldre: Eldrekrav | null = null): Kravval
   }
   v.poster = kravposterI(krav).map(fraKravpost);
   const post = innholdIVederlaget(krav).saerskilt.produktivitet;
-  if (post) v.saerskilt = { beloep: tekst(post.beloep) };
+  if (post)
+    v.saerskilt = {
+      form: post.oppgjoersform,
+      beloep: tekst(post.beloep),
+      anslag: tekst(post.anslag),
+      overslag: tekst(post.kostnadsoverslag),
+    };
   return v;
 }
 
@@ -230,15 +249,13 @@ export function vederlagskravet(
       beskrivelse: p.beskrivelse.trim(),
       pns: p.pns.trim() || undefined,
       oppgjoersform: p.form ?? undefined,
-      beloep: p.form === 'tilbud' ? beloepet(p.beloep) : undefined,
+      ...beloepene(p),
       justert: p.form === 'enhetspriser' ? (p.justert ?? undefined) : undefined,
-      anslag: p.form === 'enhetspriser' ? beloepet(p.anslag) : undefined,
-      kostnadsoverslag: p.form === 'regningsarbeid' ? beloepet(p.overslag) : undefined,
       varsel,
     });
   });
   const trekker = v.poster.filter((p) => p.trukket && p.id).map((p) => p.id!);
-  const saerskilt = v.saerskilt ? beloepet(v.saerskilt.beloep) : undefined;
+  const s = v.saerskilt;
   const klarOver = (saerskiltVarsler && v.saerskilt?.klarOver) || undefined;
   const forbehold = v.forbehold.trim();
   return {
@@ -246,12 +263,11 @@ export function vederlagskravet(
     spor: 'vederlag' as const,
     innhold: definert({
       kravposter: kravposter.length ? kravposter : undefined,
-      saerskilt: v.saerskilt
+      saerskilt: s
         ? {
-            // Skjemaet har bare beløpet, som er et tilbud etter punkt 34.2.1 (OV-U106).
             produktivitet: definert({
-              oppgjoersform: 'tilbud',
-              beloep: saerskilt,
+              oppgjoersform: s.form ?? undefined,
+              ...beloepene(s),
               klar_over_utgiftene: klarOver,
             }),
           }
@@ -262,6 +278,13 @@ export function vederlagskravet(
     ...(forbehold ? { forbehold } : {}),
   };
 }
+
+/** Beløpet, anslaget eller overslaget oppgjørsformen tar, som i kommandoen (KA-U72, OV-U106). */
+const beloepene = (p: Saerskiltvalg) => ({
+  beloep: p.form === 'tilbud' ? beloepet(p.beloep) : undefined,
+  anslag: p.form === 'enhetspriser' ? beloepet(p.anslag) : undefined,
+  kostnadsoverslag: p.form === 'regningsarbeid' ? beloepet(p.overslag) : undefined,
+});
 
 /** Vedleggene kommandoen viser til, så kjernen kan lage brevet før sendingen (VS-U53). */
 export function vedleggIKravet(v: Kravvalg, varslene: readonly (Varselet | null)[]) {
@@ -349,14 +372,20 @@ export function manglerIKravet(
         legg(noekkel, t, noekkel);
   });
   if (v.saerskilt) {
-    const f = beloepsfeil(v.saerskilt.beloep, true, KRAVSKJEMA.manglerBeloep);
-    if (f)
-      ut.push({
-        felt: `${prefiks}-saerskilt`,
-        post: null,
-        tekst: KRAVSKJEMA.iSaerskilt(f),
-        ved: f,
-      });
+    const s = v.saerskilt;
+    const legg = (felt: string, t: string | null) => {
+      if (t)
+        ut.push({
+          felt: `${prefiks}-saerskilt-${felt}`,
+          post: null,
+          tekst: KRAVSKJEMA.iSaerskilt(t),
+          ved: t,
+        });
+    };
+    legg('form', s.form === null ? KRAVSKJEMA.manglerForm : null);
+    if (s.form === 'tilbud') legg('beloep', beloepsfeil(s.beloep, true, KRAVSKJEMA.manglerBeloep));
+    if (s.form === 'enhetspriser') legg('anslag', beloepsfeil(s.anslag, false, ''));
+    if (s.form === 'regningsarbeid') legg('overslag', beloepsfeil(s.overslag, false, ''));
     const klarOver = v.saerskilt.klarOver;
     if (sendes && klarOver && klarOver > sendes) {
       const t = KUNNSKAPSDATO.etterBrevet(klarOver, sendes);
@@ -367,7 +396,7 @@ export function manglerIKravet(
 }
 
 /** De faste beløpene og anslagene eller overslaget i posten, i øre, så summen ikke får avrundingsfeil. */
-function iOere(p: Kravpostvalg): { faste: number; anslag: number } {
+function iOere(p: Saerskiltvalg): { faste: number; anslag: number } {
   const oere = (t: string) => Math.round((beloepet(t) ?? 0) * 100);
   if (p.form === 'tilbud') return { faste: oere(p.beloep), anslag: 0 };
   if (p.form === 'enhetspriser') return { faste: 0, anslag: oere(p.anslag) };
@@ -384,8 +413,12 @@ export function summene(v: Kravvalg): { faste: number; iKravpostene: number; ans
     faste += s.faste;
     anslag += s.anslag;
   }
-  const saerskilt = v.saerskilt ? Math.round((beloepet(v.saerskilt.beloep) ?? 0) * 100) : 0;
-  return { faste: (faste + saerskilt) / 100, iKravpostene: faste / 100, anslag: anslag / 100 };
+  const s = v.saerskilt ? iOere(v.saerskilt) : { faste: 0, anslag: 0 };
+  return {
+    faste: (faste + s.faste) / 100,
+    iKravpostene: faste / 100,
+    anslag: (anslag + s.anslag) / 100,
+  };
 }
 
 /** Fordelingen på PNS, med de faste beløpene og anslagene per kode (U-3 i BF-14). */
