@@ -13,7 +13,7 @@ Temaet er [GR-U10](#gr-u10), [GR-U12](#gr-u12), [GR-U13](#gr-u13) (#451, #454). 
 - Regelradene: [`docs/domenetabell/regler.json`](../../domenetabell/regler.json)
 - Bevis-sakene: [`docs/domenetabell/bevis-saker-maalmodell.json`](../../domenetabell/bevis-saker-maalmodell.json)
 
-Kontrollsum (SHA-256 over utdraget visningen leser): `36f629ecc61c1f851a3d1374e1f0137158e7bf8b94b5440e5b3e17e42cfa5086`
+Kontrollsum (SHA-256 over utdraget visningen leser): `a45e7f5aefddb0f7207f1499a2417f988b958718de4691351bd794fd5c5e0810`
 
 Lag visningen på nytt med `python3 docs/verktoy/temavisning.py`.
 
