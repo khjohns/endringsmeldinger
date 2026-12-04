@@ -157,6 +157,8 @@ try {
   if (FORLOEP) somForloep(FORLOEP);
   if (values.feil && !(FORLOEP && values.til))
     throw new Error('--feil sender aksepten av BHs svar og trenger --forlop med --til, for eksempel BF-01 til te-har-mottatt-svaret.');
+  if (values.stanset && (values.feil || values.klokke))
+    throw new Error('--stanset sender aksepten i nettleseren og kan ikke brukes med --feil eller --klokke');
   if (values.klokke && !(FORLOEP && values.til && TILBAKEDATERT))
     throw new Error('--klokke sender aksepten av BHs svar etter akseptfristen og trenger et forløp med tiden_gaar og --til, for eksempel BF-46 til te-etter-akseptfristen.');
 } catch (feil) {
