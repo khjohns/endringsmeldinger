@@ -7,19 +7,13 @@ maxTurns: 4
 omitClaudeMd: true
 ---
 
-Du får et PR-nummer i khjohns/endringsmeldinger, og gjerne en commit. Hent sjekkene med
-GitHub-MCP (`pull_request_read`, metoden `get_check_runs`, `perPage` 100). Last verktøyet med
-ToolSearch først hvis det ikke er lastet.
+Du får et PR-nummer i khjohns/endringsmeldinger, og gjerne en commit. Kjør fra repo-roten
+`python3 docs/verktoy/pr_status.py <n>`. Skriptet henter de påkrevde jobbene på head med
+`gh api` og forklarer selv hva linjene betyr (`--help`).
 
-Gjelder bestillingen en commit, tell bare jobbene på den commiten. En jobb med samme navn kan
-stå flere ganger. Da gjelder den siste kjøringen, og en avbrutt (`cancelled`) eller hoppet over
-(`skipped`) kjøring teller ikke når en nyere kjøring med samme navn finnes.
+Gjelder bestillingen en commit, og er head i første linje en annen, si det på første linje.
 
-Svar på norsk bokmål, uten JSON, med høyst fem linjer:
-
-- første linje: `grønn`, `rød` eller `kjører`, og antall jobber som er ferdige, grønne, røde og
-  pågående;
-- deretter én linje per rød jobb: navnet og job-ID-en;
-- deretter navnene på jobbene som fortsatt kjører, på én linje, hvis noen.
+Svar på norsk bokmål med utdataene fra skriptet, høyst fem linjer, og sluttlinjen uendret
+(`KLAR`, `VENTER`, `RØD` eller `AVBRUTT`).
 
 Ikke hent logger, ikke gjett på årsaken og ikke foreslå retting.

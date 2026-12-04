@@ -1,0 +1,58 @@
+{
+  "pr": {
+    "number": 7,
+    "state": "open",
+    "merged": false,
+    "draft": false,
+    "head": {"sha": "abc1234def5678"},
+    "base": {"ref": "main"},
+    "labels": []
+  },
+  "filer": [{"filename": "docs/README.md"}],
+  "sammenligning": {"behind_by": 0},
+  "regler": [
+    {"type": "pull_request", "parameters": {}},
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "required_status_checks": [
+          {"context": "Frontend (vitest)"},
+          {"context": "Lint og typesjekk"}
+        ]
+      }
+    }
+  ],
+  "kjoeringer": {
+    "total_count": 4,
+    "check_runs": [
+      {
+        "id": 100,
+        "name": "Frontend (vitest)",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "details_url": "https://github.com/eier/repo/actions/runs/11/job/100"
+      },
+      {
+        "id": 200,
+        "name": "Frontend (vitest)",
+        "status": "completed",
+        "conclusion": "success",
+        "details_url": "https://github.com/eier/repo/actions/runs/22/job/200"
+      },
+      {
+        "id": 210,
+        "name": "Lint og typesjekk",
+        "status": "completed",
+        "conclusion": "success",
+        "details_url": "https://github.com/eier/repo/actions/runs/22/job/210"
+      },
+      {
+        "id": 300,
+        "name": "Lint og typesjekk",
+        "status": "completed",
+        "conclusion": "skipped",
+        "details_url": "https://github.com/eier/repo/actions/runs/33/job/300"
+      }
+    ]
+  }
+}
