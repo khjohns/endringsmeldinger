@@ -95,6 +95,16 @@
         svarerPaa: svaret ?? null,
       };
     }}
+    ontrekkbrev={(k) => {
+      const kravet = brev.find((b) => b.id === u.spor[spor].gjeldendeKrav?.dokument);
+      kontroll = {
+        ...k,
+        sendTekst: BREVKONTROLL.sendAksepten,
+        tilbakeTil: 'saken',
+        svarerPaa: kravet ?? null,
+        henvisning: BREVKONTROLL.viserTil,
+      };
+    }}
   />
 {/if}
 

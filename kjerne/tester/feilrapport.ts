@@ -41,8 +41,13 @@ export interface Rapport {
   suitefeil: Suitefeil[];
 }
 
-/** Meldingen Vitest gir når en test eller en hook går over grensen sin. */
-export const TIDSAVBRUDD = /\b(Test|Hook) timed out in \d+ms/;
+/**
+ * Meldingen Vitest gir når en test eller en hook går over grensen sin, og meldingene tedious gir
+ * når en forespørsel mot SQL Server går over `requestTimeout`, og når avbruddet av den ikke
+ * kvitteres innen `cancelTimeout` (#2489).
+ */
+export const TIDSAVBRUDD =
+  /\b(Test|Hook) timed out in \d+ms|\bTimeout: Request failed to complete in \d+ms|\bFailed to cancel request in \d+ms/;
 
 /**
  * Feilene som ikke hører til én test: fra reporteren, og for en fil som feilet uten en slik
