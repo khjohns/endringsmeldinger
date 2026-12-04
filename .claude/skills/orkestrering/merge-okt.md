@@ -19,8 +19,8 @@ kostet om lag 1 dollar i merge-økta (#1065).
   kontrollen i punkt 4 ga for unntaket for tekst og feilinnføringene.
 
 Gjennomgangen av PR-en, funnene, godkjenningen fra oppdragsgiver og spørsmålene er
-orkestratorens. Merge-økta vurderer ikke PR-en. Før et `--push` til en kjerne-PR sier
-den fra til økta som eier PR-en, som merge.md krever.
+orkestratorens. Merge-økta vurderer ikke PR-en. Før en push til en annen økts gren
+leser den statusen til eieren og følger regelen i punkt 4 i merge.md.
 
 **Bestillingen.** Orkestratoren gir PR-nummeret, head-SHA-en, om PR-en rører `kjerne/`,
 økt-ID-en til byggeøkta og rekkefølgen i køen. En bestilling betyr at PR-en er gjennomgått og godkjent etter

@@ -62,8 +62,18 @@ under unntaket for tekst, kan merges først uten at de andre må oppdateres på 
   Kjøringen uten `--push` lar worktreen stå og skriver kommandoen som fjerner den.
   Etter `--push` sier den siste linja den nye committen, som er `expectedHeadSha`.
   Stopper skriptet på en annen konflikt eller en rød vakt, er ingenting pushet, og
-  økta som eier PR-en fletter selv. Si fra til den før pushen, så den ikke pusher samtidig; etter pushen
-  henter den grenen før den arbeider videre.
+  økta som eier PR-en fletter selv.
+- **Før en push til en annen økts gren** leser merge-økta statusen til økta som eier
+  PR-en med `get_session` (#2635). En kollisjon krever at eieren skriver til grenen.
+  - **Eieren arbeider** (`status_bucket` er `working`, eller turen er ikke avsluttet):
+    send én melding og vent på svaret før pushen.
+  - **Eieren står stille uten upushede endringer** (`unpushed_work` er `false`): push
+    uten å varsle, uansett hvor lenge den har stått stille, og skriv i
+    merge-kommentaren at eieren ikke er varslet. Vekkes den senere, henter den grenen
+    før den arbeider videre.
+  - **Eieren står stille med upushede endringer:** push ikke og vekk den ikke. Meld
+    det til orkestratoren, som avgjør. En økt som har stått stille i over en time,
+    vekkes aldri; arbeidet overtas fra PR-en.
 - **Unntaket for tekst.** Er alt som er merget siden PR-ens base, Markdown i
   `.claude/skills/`, `CLAUDE.md` eller `docs/`, trengs ingen oppdatering og ny CI. Det
   gjelder ikke vedtaksregisteret, domenetabellen, brukerforløpene og skriptene.
