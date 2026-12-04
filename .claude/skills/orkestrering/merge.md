@@ -66,10 +66,10 @@ under unntaket for tekst, kan merges først uten at de andre må oppdateres på 
   Etter `--push` sier den siste linja den nye committen, som er `expectedHeadSha`.
   Stopper skriptet på en annen konflikt eller en rød vakt, er ingenting pushet, og
   økta som eier PR-en fletter selv.
-- **En stablet PR** får basen satt til `main` når PR-en under er merget
-  (`gh api -X PATCH repos/khjohns/endringsmeldinger/pulls/<n> -f base=main`), og oppdateres
-  så med `update-branch` over, uten rebase (#2672). Merge-økta kan gjøre det når eieren har
-  stoppet, etter regelen for push til en annen økts gren under.
+- **En stablet PR** oppdateres etter
+  [arbeidsøkt-skillen, «Neste PR i en rekke …»](../arbeidsokt/SKILL.md) når PR-en under er
+  merget. Merge-økta gjør det når eieren har stoppet, etter regelen for push til en annen
+  økts gren under (#2672).
 - **Før en push til en annen økts gren** leser merge-økta statusen til økta som eier
   PR-en med `get_session` (#2635). En kollisjon krever at eieren skriver til grenen.
   - **Eieren arbeider** (`status_bucket` er `working`, eller turen er ikke avsluttet):
