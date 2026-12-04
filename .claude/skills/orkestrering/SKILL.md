@@ -41,7 +41,9 @@ melder at et kriterium gjelder.
 
 1. PR-en er gått gjennom («Gjennomgang av hver PR», punkt 3). For funnene i punkt 2
    er arbeidsflyten «Funnkontroll» grønn, og har PR-en funn som er ført videre, har
-   agenten `funnkontroll` lest dem, og merknadene dens står i #1958 (#1951).
+   agenten `funnkontroll` lest dem. Den som bestiller den, henter issuene og
+   kommentarene med `gh api … --jq` og legger teksten i bestillingen; agenten har ingen
+   GitHub-verktøy. Merknadene dens står i #1958 (#1951).
 2. Oppdragsgiver har godkjent, per PR eller på forhånd, og vilkårene og unntakene i
    «Forhåndsgodkjenning» er sjekket (punkt 4).
 3. PR-en er oppdatert mot `main`, eller et unntak gjelder, CI er grønn på siste
