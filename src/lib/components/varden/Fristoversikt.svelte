@@ -32,6 +32,7 @@
 
   let {
     u,
+    sporvisning = null,
     betegnelser,
     fristtabell = { datoer: [] },
     vist = null,
@@ -128,6 +129,7 @@
     {u}
     {alle}
     {fristtabell}
+    {sporvisning}
     onforholdet={onspor && (() => onspor('forhold'))}
   />
 {:else if varselbrev}

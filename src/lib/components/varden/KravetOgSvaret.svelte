@@ -5,9 +5,10 @@
   som liste. Tallene og standpunktene er de byggherren sendte i brevet (MM-U50).
 -->
 <script lang="ts">
-  import { brevMedUtsagn, type Brevet } from './lesing';
+  import { brevMedUtsagn, type Brevet, type Sideprops } from './lesing';
   import { kroner } from '#kjerne/frosset/tekst.ts';
   import Forbeholdet from './Forbeholdet.svelte';
+  import Tidligeresvar from './Tidligeresvar.svelte';
   import Kravkort from './Kravkort.svelte';
   import Maalrad, { maalestokken } from './Maalrad.svelte';
   import Standpunktliste from './Standpunktliste.svelte';
@@ -20,6 +21,7 @@
     u,
     alle,
     onforholdet,
+    sporvisning = null,
   }: {
     k: KravetOgSvaret;
     u: Utledning;
@@ -27,6 +29,8 @@
     alle: Brevet[];
     /** Brukeren går til siden for forholdet fra forbeholdet (U-3). */
     onforholdet?: () => void;
+    /** Senkningen og enighetene om eldre svar (S-1 og S-2 i #2014). */
+    sporvisning?: Sideprops['sporvisning'];
   } = $props();
   const uid = $props.id();
 
@@ -211,6 +215,8 @@
       {/if}
     </dl>
   {/each}
+
+  <Tidligeresvar {u} spor="vederlag" {sporvisning} svarbrev={k.svarbrev} />
 
   {#if k.forbehold && k.svarbrev}
     <Forbeholdet svarbrev={k.svarbrev} {u} {alle} {onforholdet} />

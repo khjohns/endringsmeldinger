@@ -3,7 +3,7 @@
  * forrige svaret utfylt og sier hvilket brev det er, og at det står som det ble sendt.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
@@ -101,5 +101,77 @@ describe('byggherrens nye svar på forholdet (#2014)', () => {
     expect(
       await screen.findByText(/^Det forrige svaret er brev \d+, og det står som det ble sendt\.$/)
     ).toBeInTheDocument();
+  });
+});
+
+describe('det tidligere svaret ved byggherrens nye svar (S-1 og S-2 i #2014)', () => {
+  /**
+   * BF-46: BH godkjente 14 dager for fristen «2 Overtakelse» videre subsidiært, og TE godtok svaret
+   * etter akseptfristen. BH åpner et nytt svar og godkjenner `dager` for den fristen.
+   */
+  async function nyttFristsvar(dager: string) {
+    const saken = await aapneSaken('BF-46', 'bh-har-mottatt-aksepten', 'BH', 'frist');
+    await fireEvent.click(screen.getByRole('button', { name: /^Send nytt svar/ }));
+    await screen.findByText(/^Det forrige svaret er brev \d+/);
+    await fireEvent.click(
+      screen.getByRole('button', { name: /^(Endre svaret|Svar) på 2 Overtakelse$/ })
+    );
+    await fireEvent.input(screen.getByLabelText('Godkjente dager'), { target: { value: dager } });
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Se brevet før sending' })[0]!);
+    const kontrollen = await screen.findByRole('region', { name: 'Sending' });
+    return { ...saken, tekst: kontrollen.textContent!.replace(/\u00a0/g, ' ') };
+  }
+
+  it('færre dager enn i svaret totalentreprenøren godtok: brevkontrollen viser det tidligere svaret, punkt 33.7 annet ledd og at svaret avviker fra enigheten (HF-U29 punkt 8, HF-U31, OV-U110)', async () => {
+    const { tekst } = await nyttFristsvar('10');
+    expect(tekst).toMatch(
+      /Svaret godkjenner videre subsidiært 10 dager for 2 Overtakelse, mot 14 dager i brev \d+\./
+    );
+    expect(tekst).toContain('Innsigelser som kommer for sent, tapes (punkt 33.7 annet ledd).');
+    expect(tekst).toMatch(
+      /Partene er enige om svaret i brev \d+\. Totalentreprenøren godtok det i brev \d+, etter akseptfristen\. Svaret avviker fra enigheten\./
+    );
+  });
+
+  it('flere dager enn i svaret totalentreprenøren godtok: brevkontrollen sier at svaret avviker fra enigheten, men ikke at det senker noe (kontrollsak)', async () => {
+    const { tekst } = await nyttFristsvar('16');
+    expect(tekst).not.toMatch(/Svaret godkjenner/);
+    expect(tekst).not.toMatch(/33\.7 annet ledd/);
+    expect(tekst).toMatch(/Svaret avviker fra enigheten\./);
+  });
+
+  it('etter sendingen står det tidligere svaret og enigheten i «Kravet og svaret», og ved «Godta» ser totalentreprenøren at svaret avviker fra enigheten', async () => {
+    const { demosak, kjernesak } = await nyttFristsvar('10');
+    await sendBrevet('Send til totalentreprenøren');
+    await vi.waitFor(() =>
+      expect(kjernesak.utledning!.spor.frist.gjeldendeSvar!.erstatter).not.toBeNull()
+    );
+    await fireEvent.click(await screen.findByRole('button', { name: 'Tilbake til saken' }));
+    const merknad = await screen.findByRole('region', { name: 'Det tidligere svaret' });
+    const tekst = merknad.textContent!.replace(/\u00a0/g, ' ');
+    expect(tekst).toMatch(
+      /Brev \d+ godkjenner videre subsidiært 10 dager for 2 Overtakelse, mot 14 dager i brev \d+\./
+    );
+    expect(tekst).toMatch(/Brev \d+ avviker fra enigheten\./);
+
+    cleanup();
+    demosak.part = 'TE';
+    const te = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part: 'TE',
+      hent: demosak.hent,
+      send: demosak.send,
+    });
+    await te.last();
+    render(Vardensak, { kjernesak: te, spor: 'frist' });
+    await screen.findByRole('heading', { level: 1 });
+    await fireEvent.click(
+      within(screen.getByRole('main')).getByRole('button', { name: /^Godta svaret/ })
+    );
+    const kontrollen = await screen.findByRole('region', { name: 'Sending' });
+    expect(kontrollen.textContent!.replace(/\u00a0/g, ' ')).toMatch(
+      /Partene er enige om svaret i brev \d+\. Totalentreprenøren godtok det i brev \d+, etter akseptfristen\. Svaret du godtar, avviker fra enigheten\./
+    );
   });
 });

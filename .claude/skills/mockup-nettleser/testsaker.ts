@@ -1352,7 +1352,179 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.screenshot({ path: `${ut}/varselbrev-sendt.png`, fullPage: true });
     },
   },
+  'nytt-svar-senker-vederlag': {
+    tittel: 'Ekstra spunt ved byggegropen',
+    formaal:
+      '#2014 (S-1 og S-2): byggherren sender et nytt svar som senker beløpet totalentreprenøren har godtatt. Brevkontrollen og «Kravet og svaret» viser det tidligere svaret og enigheten, og «Godta» sier at svaret avviker fra enigheten.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren har pålagt spunt langs hele byggegropen.',
+      },
+      {
+        handling: 'brev',
+        navn: 'D2',
+        svar: [
+          {
+            spor: 'forhold',
+            navn: 'S-g1',
+            resultat: 'godkjent',
+            varslet_i_tide: true,
+            utdypning: 'Pålegget er en endring.',
+          },
+        ],
+      },
+      { handling: 'krav', spor: 'vederlag', belop: 100000, navn: 'K-v1' },
+      {
+        handling: 'brev',
+        navn: 'D4',
+        svar: [
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            vurdering: 'delvis',
+            godkjent_belop: 80000,
+            utdypning: 'Godtas med 80 000 kr for spunten.',
+          },
+        ],
+      },
+      { handling: 'aksept', spor: 'vederlag', navn: 'D5' },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      await nyttSvar(bh, saksrute, ut, 'nytt-svar-vederlag', async () => {
+        await bh.getByRole('textbox', { name: 'Beløpet du godkjenner' }).fill('60 000');
+      });
+      await godta(te, saksrute, ut, 'nytt-svar-vederlag');
+    },
+  },
+  'nytt-svar-senker-frist': {
+    tittel: 'Omprosjektering av fundamentene',
+    formaal:
+      '#2014 (S-1 og S-2): byggherren sender et nytt svar med færre dager enn totalentreprenøren har godtatt. Brevkontrollen og «Kravet og svaret» viser det tidligere svaret, punkt 33.7 annet ledd og enigheten.',
+    spor: 'frist',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren har pålagt nye fundamenter i akse C.',
+      },
+      {
+        handling: 'brev',
+        navn: 'D2',
+        svar: [
+          {
+            spor: 'forhold',
+            navn: 'S-g1',
+            resultat: 'godkjent',
+            varslet_i_tide: true,
+            utdypning: 'Pålegget er en endring.',
+          },
+        ],
+      },
+      { handling: 'krav', spor: 'frist', navn: 'K-f1', dager: 20 },
+      {
+        handling: 'brev',
+        navn: 'D4',
+        svar: [
+          {
+            spor: 'frist',
+            navn: 'S-f1',
+            varsel_i_tide: true,
+            hindring: true,
+            spesifisering_i_tide: true,
+            dager: 15,
+          },
+        ],
+      },
+      { handling: 'aksept', spor: 'frist', navn: 'D5' },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      await nyttSvar(bh, saksrute, ut, 'nytt-svar-frist', async () => {
+        await bh.getByRole('textbox', { name: 'Godkjente dager' }).fill('10');
+      });
+      await godta(te, saksrute, ut, 'nytt-svar-frist');
+    },
+  },
+  'nytt-svar-forhold': {
+    tittel: 'Målene for ventilasjonssjakten',
+    formaal:
+      '#2014 (U-13 og S-2): byggherren sender et nytt svar på forholdet etter et svar som godkjente det. Skjemaet sier hvilket brev det forrige svaret er, og brevkontrollen sier at svaret avviker fra enigheten.',
+    spor: 'forhold',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'medvirkning',
+        navn: 'K-g1',
+        utdypning: 'Byggherren leverte målene for ventilasjonssjakten tre uker for sent.',
+      },
+      {
+        handling: 'brev',
+        navn: 'D2',
+        svar: [
+          {
+            spor: 'forhold',
+            navn: 'S-g1',
+            resultat: 'godkjent',
+            utdypning: 'Målene kom for sent.',
+          },
+        ],
+      },
+    ],
+    async iNettleseren({ bh, saksrute, ut }) {
+      await nyttSvar(bh, saksrute, ut, 'nytt-svar-forhold', async () => {
+        await bh.getByRole('radio', { name: 'Byggherren har ikke risikoen' }).check();
+      }, false);
+    },
+  },
 };
+
+/**
+ * BH åpner «Send nytt svar», endrer svaret med `endre` og ser brevkontrollen. Med `send` sendes
+ * svaret, og saken etterpå er et eget bilde.
+ */
+async function nyttSvar(
+  bh: Side,
+  saksrute: string,
+  ut: string,
+  navn: string,
+  endre: () => Promise<void>,
+  send = true
+) {
+  await bh.goto(saksrute);
+  await bh.getByRole('button', { name: /^Send nytt svar/ }).click({ timeout: 30_000 });
+  await bh.getByText(/^Det forrige svaret er brev \d+/).waitFor({ timeout: 30_000 });
+  await endre();
+  await bh.screenshot({ path: `${ut}/${navn}-skjema-bh.png`, fullPage: true });
+  await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+  await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).waitFor({ timeout: 30_000 });
+  await bh.screenshot({ path: `${ut}/${navn}-kontroll-bh.png`, fullPage: true });
+  if (!send) return;
+  await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
+  await bh.getByRole('button', { name: 'Send til totalentreprenøren', exact: true }).click();
+  await bh.getByRole('button', { name: 'Tilbake til saken' }).click({ timeout: 30_000 });
+  await bh.getByRole('region', { name: 'Det tidligere svaret' }).waitFor({ timeout: 30_000 });
+  await bh.screenshot({ path: `${ut}/${navn}-sendt-bh.png`, fullPage: true });
+}
+
+/** TE ser «Kravet og svaret» etter det nye svaret, og brevkontrollen ved «Godta svaret». */
+async function godta(te: Side, saksrute: string, ut: string, navn: string) {
+  await te.goto(saksrute);
+  await te.getByRole('region', { name: 'Det tidligere svaret' }).waitFor({ timeout: 30_000 });
+  await te.screenshot({ path: `${ut}/${navn}-sak-te.png`, fullPage: true });
+  await te.getByRole('main').getByRole('button', { name: /^Godta svaret/ }).click();
+  await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).waitFor({ timeout: 30_000 });
+  await te.screenshot({ path: `${ut}/${navn}-godta-te.png`, fullPage: true });
+}
 
 /** Testsaken som kjøreren kjører den, uten kontrollpunkter. Et ukjent navn gir en feil med navnene. */
 export function testsakSomForloep(navn: string): Forloep {

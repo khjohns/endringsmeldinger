@@ -17,6 +17,7 @@
   import { FORBEHOLDET, FORHOLDET } from '#kjerne/frosset/tekst.ts';
   import type { Spor } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import { visning } from '#kjerne/utledning/visning.ts';
   import { brevaarsak, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import { harTekst } from '#lib/kjernesak/brevtekst.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
@@ -39,11 +40,12 @@
     type Postvelger,
     type Skjemapunkt,
   } from './svarskjema';
-  import { HOVEDLINJER, LEGG_TIL, SKJEMA, SVARSKJEMA } from './tekster';
+  import { HOVEDLINJER, LEGG_TIL, SKJEMA, SVARSKJEMA, TIDLIGERE_SVAR } from './tekster';
   import { lagtTil as kommandoenLagtTil, type Korrespondansevalg } from './korrespondansen';
   import Lagttilmerknader from './Lagttilmerknader.svelte';
   import { vedleggskart } from './nysak';
   import type { Brevet } from './lesing';
+  import { enighetslinjer, senkningslinjer } from './tidligeresvar';
 
   let {
     kjernesak,
@@ -277,8 +279,33 @@
       kanIkkeLages: HOVEDLINJER.kanIkkeLages,
       aarsak: (b) =>
         b && 'avvisning' in b && b.avvisning.regel === 'UGYLDIG_VURDERING' ? null : brevaarsak(b),
-      tilBrevkontrollen: (brevet) => onbrevkontroll({ kommando, ...brevet, virkninger }),
+      tilBrevkontrollen: (brevet) =>
+        onbrevkontroll({
+          kommando,
+          ...brevet,
+          virkninger: [...virkninger, ...detTidligereSvaret(kommando)],
+        }),
     });
+  }
+
+  /**
+   * Det svaret senker, og enighetene det avviker fra, slik kjernen forhåndsviser svaret (S-1 og
+   * S-2 i #2014, HF-U29 punkt 8, OV-U110).
+   */
+  function detTidligereSvaret(kommando: Record<string, unknown>): string[] {
+    const etter = kjernesak.forhaandsvist(kommando);
+    if (!etter) return [];
+    const s = visning(etter, kjernesak.regler).spor[spor];
+    return [
+      ...senkningslinjer(etter, spor, s.senkning, TIDLIGERE_SVAR.svaret),
+      ...enighetslinjer(
+        etter,
+        spor,
+        s.enigheterOmEldreSvar,
+        TIDLIGERE_SVAR.svaret,
+        (e) => e.gjeldendeSvar === 'avviker'
+      ).map((l) => l.join(' ')),
+    ];
   }
 
   const kommandoLagtTil = $derived(

@@ -391,6 +391,48 @@ describe('nytt svar på kravet (`revidere:vederlag`, #2365)', () => {
     expect(screen.getByRole('radio', { name: 'Kom i tide' })).toBeChecked();
     expect(screen.queryByText(/ikke tilgjengelig ennå/)).toBeNull();
   });
+
+  /** BH har godkjent 200 000 kr i brev 3 og godkjenner `beloep` i et nytt svar (S-1 i #2014). */
+  async function nyttSvar(beloep: string) {
+    const kjernesak = lagKjernesak({
+      sakId: SAK,
+      prosjektId: 'p-1',
+      part: 'BH',
+      hent: async () => ({
+        versjon: besvart.at(-1)!.versjon,
+        part: 'BH',
+        visning: null as never,
+        journal: besvart.map(linje),
+        leveringsoppdrag: [],
+        catenda_lenke: null,
+        sakskode: null,
+        kontraktsforkortelse: null,
+        kan_foreslaa_sakskode: false,
+        merking: MERKING,
+      }),
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, spor: 'vederlag' });
+    await fireEvent.click(await screen.findByRole('button', { name: /^Send nytt svar/ }));
+    await screen.findByText(/^Det forrige svaret er brev 3/);
+    await fireEvent.input(screen.getByLabelText('Beløpet du godkjenner'), {
+      target: { value: beloep },
+    });
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Se brevet før sending' })[0]!);
+    const kontrollen = await screen.findByRole('region', { name: 'Sending' });
+    return kontrollen.textContent!.replace(/\u00a0/g, ' ');
+  }
+
+  it('et lavere beløp enn i brev 3: brevkontrollen viser det tidligere svaret, uten bestemmelse for en fast sum (HF-U29 punkt 8, HF-U31)', async () => {
+    const tekst = await nyttSvar('150 000');
+    expect(tekst).toContain('Svaret godkjenner 150 000 kr, mot 200 000 kr i brev 3.');
+    expect(tekst).not.toMatch(/34\.3\.3 annet ledd/);
+  });
+
+  it('et høyere beløp enn i brev 3: brevkontrollen sier ingenting om det tidligere svaret (kontrollsak)', async () => {
+    const tekst = await nyttSvar('210 000');
+    expect(tekst).not.toMatch(/mot 200 000 kr i brev 3/);
+  });
 });
 
 describe('begrunnelsen for punktet for kravposten (LV-U71, LV-U78)', () => {

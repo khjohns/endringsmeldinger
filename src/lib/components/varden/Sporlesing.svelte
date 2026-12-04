@@ -59,11 +59,13 @@
     STILLING,
     TOMT_SPOR,
     TRAADEN,
+    TIDLIGERE_SVAR,
     TREKKET,
     VARSELSVARET,
     ukjentHandling,
     varselet,
   } from './tekster';
+  import { enighetslinjer } from './tidligeresvar';
 
   /** Siden for hvert spor, med samme props (#1997). */
   const SIDENE: Record<Spor, Component<Sideprops>> = {
@@ -548,6 +550,14 @@
         : []),
       STILLING.kilde(svarbrevet),
       ...(oversittet ? [STILLING.etterAkseptfristen(oversittet)] : []),
+      // S-2 i #2014 (OV-U110, HF-U29 punkt 8): enigheten om et eldre svar, og om svaret stemmer med den.
+      ...enighetslinjer(
+        u,
+        spor,
+        kjernesak.visning?.spor[spor].enigheterOmEldreSvar ?? [],
+        TIDLIGERE_SVAR.svaretDuGodtar,
+        (e) => e.gjeldendeSvar !== null
+      ).map((l) => l.join(' ')),
     ];
   }
 
@@ -822,6 +832,7 @@
     <Side
       {u}
       regler={kjernesak.regler}
+      sporvisning={kjernesak.visning?.spor[spor] ?? null}
       {betegnelser}
       {fristtabell}
       vist={visesId}
