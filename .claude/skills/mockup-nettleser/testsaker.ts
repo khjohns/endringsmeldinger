@@ -58,14 +58,14 @@ export const TESTSAKER: Record<string, Testsak> = {
     async iNettleseren({ te, saksrute, ut }) {
       await te.goto(saksrute);
       await te.getByRole('button', { name: 'Send krav om vederlagsjustering' }).click({ timeout: 30_000 });
-      await te.getByLabel('Beskrivelse av posten').fill('Omlegging av rør');
+      await te.getByRole('textbox', { name: 'Beskrivelse av posten' }).fill('Omlegging av rør');
       await te.getByRole('radio', { name: /^Fast sum/ }).check();
-      await te.getByLabel('Beløpet du krever').fill('210000');
+      await te.getByRole('textbox', { name: 'Beløpet du krever' }).fill('210000');
       await te.getByRole('button', { name: 'Ferdig' }).click();
       await te.getByRole('button', { name: 'Legg til særskilt vederlagsjustering' }).click();
-      const posten = te.getByRole('region', { name: /^Særskilt vederlagsjustering/ });
+      const posten = te.getByRole('region', { name: /Særskilt vederlagsjustering pkt/ });
       await posten.getByRole('radio', { name: /^Regningsarbeid/ }).check();
-      await posten.getByLabel(/^Kostnadsoverslag/).fill('40000');
+      await posten.getByRole('textbox', { name: /^Kostnadsoverslag/ }).fill('40000');
       await posten.scrollIntoViewIfNeeded();
       await te.screenshot({ path: `${ut}/saerskilt-aapen-te.png` });
       await te.setViewportSize({ width: 390, height: 844 });
@@ -90,7 +90,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       // En ny versjon tar med oppgjørsformen posten hadde (funn 2 i #2667).
       await te.goto(saksrute);
       await te.getByRole('button', { name: 'Oppdater kravet' }).first().click({ timeout: 30_000 });
-      const iNy = te.getByRole('region', { name: /^Særskilt vederlagsjustering/ });
+      const iNy = te.getByRole('region', { name: /Særskilt vederlagsjustering pkt/ });
       await iNy.getByText('Regningsarbeid').first().waitFor({ timeout: 30_000 });
       await iNy.scrollIntoViewIfNeeded();
       await te.screenshot({ path: `${ut}/saerskilt-ny-versjon-te.png` });
