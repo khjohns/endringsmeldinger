@@ -634,6 +634,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'GRANT EXECUTE koe_api.slett_sesjon',
         'GRANT EXECUTE koe_api.slett_vedlegg',
         'GRANT EXECUTE koe_api.slett_vedlegg_uten_sak',
+        'GRANT EXECUTE koe_api.stansede_leveringer',
         'GRANT EXECUTE koe_api.stillingstitler',
         'GRANT EXECUTE koe_api.synkroniser_hr',
         'GRANT EXECUTE koe_api.synkroniser_medlemskap',
