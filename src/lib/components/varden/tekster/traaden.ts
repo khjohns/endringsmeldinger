@@ -77,7 +77,7 @@ const TEKSTENE = haerdet({
   levering: (sendt: string, levert: string | null) =>
     `Sendt ${kl(sendt)}. ` +
     (levert === null
-      ? 'Ikke levert til prosjekthotellet ennå.'
+      ? LEVERINGEN.ikkeBekreftet
       : `Levert til prosjekthotellet ${dato(levert) === dato(sendt) ? '' : `${dato(levert)} `}${kl(levert)}.`),
   /** Datoen TE oppgir, og avstanden til varselet, uten vurdering av fristen (U-8, MM-U50). */
   klarOver: (d: string, brev: Brevref, dager: number) =>

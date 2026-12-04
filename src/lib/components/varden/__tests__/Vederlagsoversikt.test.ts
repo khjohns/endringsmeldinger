@@ -292,7 +292,7 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
       /^Sendt kl\.\u00a0\d{2}\.\d{2}\. Levert til prosjekthotellet \d{1,2}\. \p{L}+ \d{4} kl\.\u00a0\d{2}\.\d{2}\.$/u
     );
     expect(ikkeLevert!.textContent).toMatch(
-      /^Sendt kl\.\u00a0\d{2}\.\d{2}\. Ikke levert til prosjekthotellet ennå\.$/
+      /^Sendt kl\.\u00a0\d{2}\.\d{2}\. Ikke bekreftet levert til prosjekthotellet ennå\.$/
     );
   });
 
@@ -342,8 +342,12 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     );
     // Veiledningen gjelder begge parter som leser tråden, så «du» står bare i kvitteringen.
     expect(stanset!.textContent).not.toContain('du kan sende');
-    expect(raden(nyest!.id).textContent).not.toContain('Ikke levert til prosjekthotellet ennå');
-    expect(raden(eldst!.id).textContent).toContain('Ikke levert til prosjekthotellet ennå');
+    expect(raden(nyest!.id).textContent).not.toContain(
+      'Ikke bekreftet levert til prosjekthotellet ennå'
+    );
+    expect(raden(eldst!.id).textContent).toContain(
+      'Ikke bekreftet levert til prosjekthotellet ennå'
+    );
   });
 
   it('datoen TE oppgir og avstanden i kalenderdager står under brevet med varselet etter punkt 34.1.2 (U-8, G-6)', async () => {
