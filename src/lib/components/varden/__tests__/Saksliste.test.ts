@@ -598,6 +598,8 @@ describe('utkastet til påberopelsen i sakslisten (svaret 2A i #1450, #1508)', (
     expect(within(r).getByText('Utkast · ikke sendt')).toBeTruthy();
     expect(within(r).getByText(/^Irregulær endring · pkt\./)).toBeTruthy();
     expect(within(r).getByRole('link').getAttribute('href')).toBe('/p1/ny');
+    // Kolonnene for kravene sier «Ikke krevd», som for en sak uten krav (prototypen `saksliste.html`).
+    expect(within(r).getAllByText('Ikke krevd')).toHaveLength(2);
     expect(within(panelet()).getAllByRole('button')[0].textContent).toMatch(/1 sak · 1 utkast/);
   });
 

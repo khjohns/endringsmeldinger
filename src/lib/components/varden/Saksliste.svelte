@@ -275,6 +275,7 @@
                     <span class="kolonnenavn"
                       >{spor === 'vederlag' ? SAKSLISTE.krevdVederlag : SAKSLISTE.krevdFrist}</span
                     >
+                    <span class="celle"><span class="verdi">{SAKSLISTE.ikkeKrevd}</span></span>
                   </div>
                 {/each}
                 <div class="siste-brev">
