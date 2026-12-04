@@ -9824,6 +9824,7 @@ async function kjoerMutasjon(m: Mutasjon, k: Arbeidskopi): Promise<Utfall> {
   const fil = join(k.rot, m.fil);
   const original = readFileSync(fil, 'utf8');
   paagaar.add(m.id);
+  for (const samtidige of underKontroll) samtidige.add(m.id);
   try {
     writeFileSync(
       fil,
@@ -9947,6 +9948,9 @@ const utvalgskontroller = new Map<string, Promise<void>>();
 /** Feilinnføringene som kjører i en kopi nå, for meldingen fra en kontrollkjøring som feiler (#2489). */
 const paagaar = new Set<string>();
 
+/** Feilinnføringene som har kjørt i de andre kopiene under hver kontrollkjøring av et utvalg som pågår. */
+const underKontroll = new Set<Set<string>>();
+
 const antallKopier = Math.max(
   1,
   Math.min(
@@ -10056,17 +10060,20 @@ function utvalgskontroll(k: Arbeidskopi, filer: string[], foer: string): Promise
   const noekkel = [...filer].sort().join('\n');
   let kontroll = utvalgskontroller.get(noekkel);
   if (!kontroll) {
-    const andre = [...paagaar];
-    kontroll = kontrollkjoering(k, filer).then((rapport) => {
-      const feil = kontrollfeil(rapport, k.rot);
-      const hoppet = rapport.testResults
-        .flatMap((f) => f.assertionResults)
-        .filter((t) => t.status !== 'passed');
-      if (feil.length || hoppet.length)
-        throw new Error(
-          `Kontrollkjøringen av utvalget ${filer.join(', ')} før ${foer} er ikke grønn (feilinnføringene i de andre kopiene da den startet: ${andre.join(', ') || 'ingen'}): ${[...feil, ...hoppet.map((t) => `${t.fullName}: ${t.status}`)].join('; ')}`
-        );
-    });
+    const samtidige = new Set(paagaar);
+    underKontroll.add(samtidige);
+    kontroll = kontrollkjoering(k, filer)
+      .finally(() => underKontroll.delete(samtidige))
+      .then((rapport) => {
+        const feil = kontrollfeil(rapport, k.rot);
+        const hoppet = rapport.testResults
+          .flatMap((f) => f.assertionResults)
+          .filter((t) => t.status !== 'passed');
+        if (feil.length || hoppet.length)
+          throw new Error(
+            `Kontrollkjøringen av utvalget ${filer.join(', ')} startet før ${foer} er ikke grønn (feilinnføringene i de andre kopiene mens den kjørte: ${[...samtidige].join(', ') || 'ingen'}): ${[...feil, ...hoppet.map((t) => `${t.fullName}: ${t.status}`)].join('; ')}`
+          );
+      });
     utvalgskontroller.set(noekkel, kontroll);
   }
   return kontroll;
