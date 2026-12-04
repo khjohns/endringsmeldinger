@@ -356,7 +356,7 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
 
     await sendBrevet();
     expect(sistSendt(demosak().journal()).saerskilt).toEqual({
-      produktivitet: { beloep: 40000 },
+      produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 },
     });
   });
 

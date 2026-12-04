@@ -13,7 +13,7 @@
   import { KRAVTITTEL } from '#kjerne/frosset/brevtittel.ts';
   import { untrack } from 'svelte';
   import { erKravpostpunkt, FORBEHOLDET, kroner } from '#kjerne/frosset/tekst.ts';
-  import { krevdProduktivitet, kravposterI } from '#kjerne/spor/vederlag/format.ts';
+  import { harProduktivitetspost, kravposterI } from '#kjerne/spor/vederlag/format.ts';
   import type { Kravpost } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/utled.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
@@ -1131,7 +1131,7 @@
       {/if}
       <!-- Under posten, som i prototype v4. En post fra forrige krav trekkes (KA-U83). Er den
            den eneste posten, avviser kjernen trekket, og kravet trekkes i stedet. -->
-      {#if !forrige || krevdProduktivitet(forrige) === null}
+      {#if !forrige || !harProduktivitetspost(forrige)}
         <div class="saerskilt-fjern">
           <Knapp variant="lenke" iFlukt onclick={fjernSaerskilt}>{KRAVSKJEMA.fjernSaerskilt}</Knapp>
         </div>

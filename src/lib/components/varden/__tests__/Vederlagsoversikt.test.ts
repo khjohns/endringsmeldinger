@@ -129,7 +129,8 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
     const k = kravetOgSvaretI(await utledning(BF44.steg))!;
     expect(k.poster.map((p) => [p.navn, p.oppgjoersform, p.krevd])).toEqual([
       ['Vederlagsjustering', 'tilbud', 150000],
-      ['Særskilt vederlagsjustering', null, 40000],
+      // OV-U106: den særskilte posten har oppgjørsform.
+      ['Særskilt vederlagsjustering', 'tilbud', 40000],
     ]);
     expect(k.tabell?.slice(1, -1).map((r) => r[0])).toEqual(k.poster.map((p) => p.navn));
   });
@@ -166,6 +167,16 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
       'Vederlagsjustering',
       'Særskilt vederlagsjustering',
     ]);
+    // OV-U106: den særskilte posten har oppgjørsformen fra kravet, som en kravpost.
+    expect(
+      k.poster.map((p) => VEDERLAGET.oppgjoersform(p.oppgjoersform, p.kravpost === null))
+    ).toEqual([
+      'Tilbud om fast sum (pkt.\u00a034.2.1)',
+      'Nedsatt produktivitet · tilbud om fast sum',
+    ]);
+    expect(VEDERLAGET.oppgjoersform('regningsarbeid', true), 'etter en beregningsregel').toBe(
+      'Nedsatt produktivitet · regningsarbeid'
+    );
     // Kontrollsaken: uten nøkkelen i brevet gjelder ingen rad en post.
     const uten = kravetOgSvaret(u, brevene(u).map(omdoept(true)))!;
     expect(postIRaden(uten, 0)).toBeUndefined();

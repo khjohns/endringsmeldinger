@@ -545,7 +545,7 @@ describe('linja i sakslisten (#1022)', () => {
         spor: 'vederlag',
         innhold: {
           kravposter: [{ beskrivelse: 'Kravposten', oppgjoersform: 'tilbud', beloep: 100000 }],
-          saerskilt: { produktivitet: { beloep: 40000 } },
+          saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
         },
         utdypning: UTDYPNING,
       });
@@ -557,6 +557,7 @@ describe('linja i sakslisten (#1022)', () => {
             kravposter: [
               { gjelder: 'P1', vurdering: 'godkjent', godkjent_beloep: 100000, aksepterer: true },
             ],
+            produktivitet_aksepterer: true,
             produktivitet_vurdering: 'delvis',
             produktivitet_godkjent_beloep: 30000,
             produktivitet_varslet_i_tide: false,

@@ -165,7 +165,7 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
     s.send(
       'TE',
       vederlagskrav([fastSum('Ny fundamentering', 125000)], {
-        saerskilt: { produktivitet: { beloep: 40000 } },
+        saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
       })
     );
     const rad = s.send('BH', {
@@ -176,6 +176,7 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
           { P1: { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 100000 } },
           {
             produktivitet_varslet_i_tide: false,
+            produktivitet_aksepterer: true,
             produktivitet_vurdering: 'delvis',
             produktivitet_godkjent_beloep: 20000,
             produktivitet_begrenset_beloep: 10000,

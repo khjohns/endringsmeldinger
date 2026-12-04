@@ -512,7 +512,7 @@ describe('posten etter § 34.1.3 annet ledd (#2422)', () => {
     spor: 'vederlag',
     innhold: {
       kravposter: [{ beskrivelse: 'Peling', oppgjoersform: 'tilbud', beloep: 150_000 }],
-      saerskilt: { produktivitet: { beloep: 40_000 } },
+      saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40_000 } },
     },
   });
   const valgene: Svarvalg = {
@@ -520,6 +520,9 @@ describe('posten etter § 34.1.3 annet ledd (#2422)', () => {
     iTide: true,
     poster: { P1: { ...tomPost(), form: 'godtar', beloep: 'hele' } },
     saerskilt: {
+      // OV-U106: standpunktet til oppgjørsformen for posten.
+      form: 'godtar',
+      kreverTilbud: false,
       varsletITide: false,
       begrenset: '10 000',
       beloep: 'deler',
@@ -535,6 +538,10 @@ describe('posten etter § 34.1.3 annet ledd (#2422)', () => {
 
   it('kjernen tar imot svaret med begrensningen prinsipalt og beløpet subsidiært (VS-U5)', () => {
     const svaret = u.spor.vederlag.gjeldendeSvar!;
+    // OV-U106: valget for oppgjørsformen står i kommandoen som for en kravpost.
+    expect(
+      svaret.standpunkter.find((s) => s.art === 'oppgjoersform' && s.saerskilt === 'produktivitet')
+    ).toMatchObject({ hjemmel: '34.2.2', aksepterer: true });
     expect(
       svaret.standpunkter.find((s) => s.art === 'rettidighet' && s.hjemmel === '34.1.3')
     ).toMatchObject({ iTide: false, begrenset: 10_000 });
@@ -548,6 +555,31 @@ describe('posten etter § 34.1.3 annet ledd (#2422)', () => {
       ...valgene,
       erstatter: u.spor.vederlag.gjeldendeSvar!.id,
     });
+  });
+
+  it('tilbudet for posten ikke akseptert: kjernen tar imot svaret uten beløpet og begrensningen som står i valgene (KA-U72, OV-U106)', () => {
+    const avslaatt: Svarvalg = {
+      ...valgene,
+      saerskilt: { ...valgene.saerskilt!, form: 'regningsarbeid' },
+    };
+    const u = utledJournal(
+      skrevet(
+        medSaerskilt,
+        'BH',
+        vederlagssvaret(avslaatt, utledJournal(medSaerskilt, KJERNE), KJERNE.regler)
+      ),
+      KJERNE
+    );
+    const svaret = u.spor.vederlag.gjeldendeSvar!;
+    expect(
+      svaret.standpunkter.find((s) => s.art === 'oppgjoersform' && s.saerskilt === 'produktivitet')
+    ).toMatchObject({ aksepterer: false, oensket: 'regningsarbeid' });
+    expect(
+      svaret.standpunkter.find((s) => s.art === 'rettidighet' && s.hjemmel === '34.1.3')
+    ).not.toHaveProperty('begrenset');
+    expect(
+      svaret.standpunkter.find((s) => s.art === 'beloep' && s.saerskilt === 'produktivitet')
+    ).not.toHaveProperty('godkjent');
   });
 
   it('kontrollsak: et krav uten posten får ikke svaret på den i valgene', () => {

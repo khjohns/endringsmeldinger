@@ -156,13 +156,10 @@ export const DOKUMENTENE: Lesbar[] = [
     'Vederlagsinnhold.saerskilt',
     'utsagn',
     'produktivitet',
-    ['spor/vederlag/format.ts:harProduktivitetspost', 'spor/vederlag/format.ts:krevdProduktivitet'],
-  ],
-  [
-    'Vederlagsinnhold.saerskilt',
-    'utsagn',
-    'produktivitet.beloep',
-    ['spor/vederlag/format.ts:krevdProduktivitet'],
+    [
+      'spor/vederlag/format.ts:harProduktivitetspost',
+      'spor/vederlag/format.ts:produktivitetspostI',
+    ],
   ],
   ['Svar', 'relasjon', 'id spor gjelder erstatter dokument paaberopelse'],
   ['Svar', 'utsagn', 'standpunkter'],

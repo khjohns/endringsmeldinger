@@ -4,6 +4,7 @@
  */
 
 import { postlisten, type Paaberopt, type Vederlagspost } from './frysing.ts';
+import { posteneUtenFastBeloep } from './tekst.ts';
 import { tilTall } from '../../regler/beloep.ts';
 import type { Vederlagsresultat } from '../../regler/typer.ts';
 import {
@@ -191,9 +192,9 @@ export function vederlagetISakslisten(u: Utledning): VederlagetISakslisten {
       s.enighet && virkning
         ? {
             beloep: s.enighet.grunnlag.utfall.beloep ?? null,
-            uten_fast_beloep: (s.enighet.grunnlag.utfall.uten_fast_beloep ?? []).map(
-              (id) =>
-                s.krav.flatMap((k) => kravposterI(k)).find((p) => p.id === id)?.betegnelse ?? id
+            uten_fast_beloep: posteneUtenFastBeloep(
+              s.enighet.grunnlag.utfall.uten_fast_beloep ?? [],
+              s.krav
             ),
             virkning,
           }
