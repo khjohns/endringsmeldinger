@@ -1332,6 +1332,13 @@
       "radetikett": "MM-U59: Utkastet til versjon 4 gjelder som samlevedtaket for retting av sendt brev"
     },
     {
+      "id": "MM-U68",
+      "type": "vedtak",
+      "dato": "2026-12-04",
+      "ref": "../plans/vedtak.md#mm-u68",
+      "radetikett": "MM-U68: Nei. Korrigeringen etter punkt 10 avvises når totalentreprenøren har trukket påberopelsen"
+    },
+    {
       "id": "LV-U56",
       "type": "vedtak",
       "dato": "2026-11-06",

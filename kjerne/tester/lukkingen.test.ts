@@ -155,19 +155,20 @@ describe('Lukkingen ved et sendt brev (MM-U50, GR-U27, #2523)', () => {
   const korrigering = forloep.steg.at(-1)!;
   const trekk: Handling = { handling: 'trekk', spor: 'forhold' };
 
+  // MM-U68: etter trekket avvises korrigeringen, så brevet etter trekket er et innlegg.
+  const innlegg: Handling = { handling: 'innlegg', part: 'TE', gjelder: 'D-trekk', navn: 'D5' };
   it.each([
-    { lukking: 'godtatt avslag', steg: aksept },
-    { lukking: 'trekk av påberopelsen', steg: trekk },
-  ])('leser journalen før dokumentet ved $lukking', async ({ steg }) => {
+    {
+      lukking: 'godtatt avslag',
+      steg: aksept,
+      etter: { ...korrigering, navn: 'D5', dato: '2026-09-19' },
+    },
+    { lukking: 'trekk av påberopelsen', steg: { ...trekk, navn: 'D-trekk' }, etter: innlegg },
+  ])('leser journalen før dokumentet ved $lukking', async ({ steg, etter }) => {
     const k = await kjoer(
       {
         ...forloep,
-        steg: [
-          ...forhistorie,
-          korrigering,
-          steg,
-          { ...korrigering, navn: 'D5', dato: '2026-09-19' },
-        ],
+        steg: [...forhistorie, korrigering, steg, etter],
         kontroller: [],
       },
       minnebane()
