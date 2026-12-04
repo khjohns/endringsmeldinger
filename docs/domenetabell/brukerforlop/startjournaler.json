@@ -5371,6 +5371,334 @@
       ]
     },
     {
+      "id": "BF-47",
+      "tittel": "Byggherren ber om antall dager i fristforlengelsen",
+      "brukerhistorie": "BH åpner fristforlengelsen der TE har påberopt forholdet og varslet etter punkt 33.4 uten dager, velger «Be om antall dager», kontrollerer brevet med forespørselen etter punkt 33.6.2 og eventuelt forbeholdet for innsigelsene byggherren alt har gjort gjeldende, og sender det. Begge partene ser forespørselen i tråden med datoen og veiledningen, og TE kan svare på den.",
+      "aktoerer": {
+        "TE": {
+          "aktor_id": "te",
+          "aktor_team_id": "team-te"
+        },
+        "BH": {
+          "aktor_id": "bh",
+          "aktor_team_id": "team-bh"
+        }
+      },
+      "idhode": "9008d1eb",
+      "kontrollpunkter": [
+        {
+          "id": "bh-skal-be-om-dagene",
+          "beskrivelse": "Variant A. Totalentreprenøren har varslet etter punkt 33.4 uten dager, og byggherren har ikke gjort noen innsigelse gjeldende.",
+          "versjon": 3,
+          "forstaaelse": [
+            "BH ser «Be om antall dager» under totalentreprenørens varsel etter punkt 33.4 (U-1). I demoruta sier handlingen ennå at den ikke er tilgjengelig (G-7, #2015).",
+            "Kortet for kravet om fristforlengelse sier at antall dager ikke er angitt (BF-45 U-9).",
+            "Forespørselen går utenom intern godkjenning. Brevet sendes av den hos byggherren som har kontraktsrollen (D-7)."
+          ],
+          "neste": {
+            "part": "BH",
+            "handling": "brev"
+          },
+          "part": "BH"
+        },
+        {
+          "id": "bh-skal-be-om-dagene-etter-innsigelsen",
+          "beskrivelse": "Variant B. Byggherren har gjort gjeldende at varselet etter punkt 33.4 kom for sent.",
+          "versjon": 4,
+          "forstaaelse": [
+            "Innsigelsen mot varselet stopper ikke forespørselen: «Be om antall dager» står fortsatt under varselet (D-6, U-1)."
+          ],
+          "neste": {
+            "part": "BH",
+            "handling": "foresporsel"
+          },
+          "part": "BH"
+        },
+        {
+          "id": "te-har-mottatt-foresporselen",
+          "beskrivelse": "Byggherren har sendt forespørselen etter punkt 33.6.2 med forbeholdet for innsigelsen mot varselet.",
+          "versjon": 5,
+          "forstaaelse": [
+            "Begge partene ser forespørselen i tråden med tittelen «Forespørsel om spesifisert krav», datoen og veiledningen (U-3, U-7, BF-45 U-9).",
+            "Brevet sier at byggherren fastholder at varselet etter punkt 33.4 kom for sent, og at forespørselen sendes for det tilfellet at innsigelsen ikke fører frem (D-3).",
+            "Forespørselen gir ingen virkning av seg selv; virkningen av at totalentreprenøren ikke svarer, står som veiledning (D-4).",
+            "«Be om antall dager» er borte for byggherren, fordi byggherren kan sende høyst én forespørsel fra løsningen (D-2).",
+            "TE ser «Svar på forespørselen» under forespørselen (BF-45 steg 7, M-5).",
+            "Brevet viser til varselet etter punkt 33.4 og innsigelsen med merkingen og datoen til brevene (D-3).",
+            "Teksten i brevet er den byggherren godkjente i brevkontrollen, og den er frosset med brevet (D-3).",
+            "Legges et krav om dager til senere med en dato før forespørselen, viser ikke visningen forespørselen som ubesvart, og sier at forespørselen ble sendt etter at totalentreprenøren hadde fremmet krav. Er kravet sendt samme dag, sier visningen at rekkefølgen ikke er kjent (U-8, D-5). Tilstanden er ikke i denne journalen."
+          ],
+          "neste": null,
+          "part": "TE"
+        }
+      ],
+      "journal": [
+        {
+          "event_id": "a76c11fd-0000-4000-8000-000000000002",
+          "sak_id": "a76c11fd-0000-4000-8000-000000000001",
+          "event_type": "sak_opprettet",
+          "versjon": 1,
+          "tidsstempel": "2026-10-01T08:00:00.000Z",
+          "aktor_id": "te",
+          "aktor_rolle": "TE",
+          "aktor_team_id": null,
+          "refererer_til_event_id": null,
+          "format": 1,
+          "data": {
+            "sakstittel": "Byggherren ber om antall dager i fristforlengelsen",
+            "sakstype": "standard"
+          }
+        },
+        {
+          "event_id": "a76c11fd-0000-4000-8000-000000000005",
+          "sak_id": "a76c11fd-0000-4000-8000-000000000001",
+          "event_type": "dokument_registrert",
+          "versjon": 2,
+          "tidsstempel": "2026-10-01T08:01:00.000Z",
+          "aktor_id": "te",
+          "aktor_rolle": "TE",
+          "aktor_team_id": "team-te",
+          "refererer_til_event_id": null,
+          "format": 2,
+          "data": {
+            "krav": [
+              {
+                "id": "a76c11fd-0000-4000-8000-000000000006",
+                "spor": "forhold",
+                "hovedkategori": "svikt",
+                "underkategori": "prosjektering",
+                "klar_over_forholdet": "2026-09-15"
+              }
+            ],
+            "brevtekst": [
+              {
+                "gjelder": "a76c11fd-0000-4000-8000-000000000006",
+                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering (NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2) for «Byggherren ber om antall dager i fristforlengelsen» i sak KOE-17. Totalentreprenøren ble klar over forholdet 15. september 2026.",
+                "utdypning": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
+              }
+            ],
+            "brevtittel": "Påberopelse av svikt i byggherrens prosjektering i sak KOE-17",
+            "tittelopplysninger": {
+              "sak": {
+                "kode": "koe",
+                "loepenummer": 17
+              },
+              "paaberopt_forhold": "prosjektering"
+            },
+            "traadtittel": "Påberopelse av svikt i byggherrens prosjektering",
+            "brevhode": {
+              "prosjektnavn": null,
+              "kontraktsnavn": null,
+              "websak_saksnummer": null,
+              "avsender": {
+                "navn": null,
+                "organisasjon": null
+              },
+              "mottaker": {
+                "navn": null,
+                "stilling": null,
+                "organisasjon": null
+              },
+              "kopi": []
+            },
+            "brevnummer": 1,
+            "merking": "K201-KOE-017-01"
+          }
+        },
+        {
+          "event_id": "a76c11fd-0000-4000-8000-000000000009",
+          "sak_id": "a76c11fd-0000-4000-8000-000000000001",
+          "event_type": "dokument_registrert",
+          "versjon": 3,
+          "tidsstempel": "2026-10-01T08:02:00.000Z",
+          "aktor_id": "te",
+          "aktor_rolle": "TE",
+          "aktor_team_id": "team-te",
+          "refererer_til_event_id": null,
+          "format": 2,
+          "data": {
+            "utsagn": [
+              {
+                "id": "a76c11fd-0000-4000-8000-00000000000a",
+                "art": "varsel",
+                "hjemmel": "33.4"
+              }
+            ],
+            "brevtekst": [
+              {
+                "gjelder": "a76c11fd-0000-4000-8000-00000000000a",
+                "laast": "Totalentreprenøren varsler etter NS 8407 punkt 33.4 at totalentreprenøren vil kreve fristforlengelse som følge av forholdet i sak KOE-17 («Byggherren ber om antall dager i fristforlengelsen»)."
+              }
+            ],
+            "traadtittel": "Varsel om fristforlengelse",
+            "brevhode": {
+              "prosjektnavn": null,
+              "kontraktsnavn": null,
+              "websak_saksnummer": null,
+              "avsender": {
+                "navn": null,
+                "organisasjon": null
+              },
+              "mottaker": {
+                "navn": null,
+                "stilling": null,
+                "organisasjon": null
+              },
+              "kopi": []
+            },
+            "brevnummer": 2,
+            "merking": "K201-KOE-017-02"
+          }
+        },
+        {
+          "event_id": "a76c11fd-0000-4000-8000-00000000000f",
+          "sak_id": "a76c11fd-0000-4000-8000-000000000001",
+          "event_type": "dokument_registrert",
+          "versjon": 4,
+          "tidsstempel": "2026-10-01T08:03:00.000Z",
+          "aktor_id": "bh",
+          "aktor_rolle": "BH",
+          "aktor_team_id": "team-bh",
+          "refererer_til_event_id": null,
+          "format": 2,
+          "data": {
+            "svar": [
+              {
+                "id": "a76c11fd-0000-4000-8000-000000000010",
+                "spor": "frist",
+                "gjelder": "a76c11fd-0000-4000-8000-00000000000a",
+                "paaberopelse": "a76c11fd-0000-4000-8000-000000000006",
+                "standpunkter": [
+                  {
+                    "id": "a76c11fd-0000-4000-8000-00000000000e",
+                    "art": "rettidighet",
+                    "gjelder": "a76c11fd-0000-4000-8000-00000000000a",
+                    "hjemmel": "33.4",
+                    "i_tide": false
+                  }
+                ],
+                "utregning": {},
+                "beslutningsgrunnlag": {
+                  "regelversjon": 0,
+                  "linje": "Byggherrens standpunkt: varselet etter punkt 33.4 kom for sent.",
+                  "sammenfall": false,
+                  "virkninger": [
+                    {
+                      "standpunkt": "a76c11fd-0000-4000-8000-00000000000e",
+                      "lag": 1
+                    }
+                  ]
+                }
+              }
+            ],
+            "brevtekst": [
+              {
+                "gjelder": "a76c11fd-0000-4000-8000-000000000010",
+                "punkt": "innledning",
+                "laast": "Byggherren svarer på totalentreprenørens varsel om fristforlengelse etter NS 8407 punkt 33.4 i brev K201-KOE-017-02 av 1. oktober 2026."
+              },
+              {
+                "gjelder": "a76c11fd-0000-4000-8000-000000000010",
+                "punkt": "33.4",
+                "overskrift": "1. Varselet om fristforlengelse (punkt 33.4)",
+                "laast": "1. Varselet om fristforlengelse (punkt 33.4)\n\nByggherren gjør gjeldende at varselet kom for sent."
+              },
+              {
+                "gjelder": "a76c11fd-0000-4000-8000-000000000010",
+                "punkt": "forbehold",
+                "overskrift": "2. Forbehold",
+                "laast": "2. Forbehold\n\nByggherren har ennå ikke svart på totalentreprenørens påberopelse av svikt i byggherrens prosjektering i brev K201-KOE-017-01 av 1. oktober 2026. Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.",
+                "utdypning": "Forholdet var kjent for totalentreprenøren i lang tid før varselet ble sendt."
+              }
+            ],
+            "brevtittel": "Svar på varsel om fristforlengelse i sak KOE-17",
+            "tittelopplysninger": {
+              "sak": {
+                "kode": "koe",
+                "loepenummer": 17
+              }
+            },
+            "traadtittel": "Svar på varsel om fristforlengelse",
+            "brevhode": {
+              "prosjektnavn": null,
+              "kontraktsnavn": null,
+              "websak_saksnummer": null,
+              "avsender": {
+                "navn": null,
+                "organisasjon": null
+              },
+              "mottaker": {
+                "navn": null,
+                "stilling": null,
+                "organisasjon": null
+              },
+              "kopi": []
+            },
+            "brevnummer": 3,
+            "merking": "K201-KOE-017-03",
+            "deres_ref": [
+              "K201-KOE-017-02"
+            ]
+          }
+        },
+        {
+          "event_id": "a76c11fd-0000-4000-8000-000000000013",
+          "sak_id": "a76c11fd-0000-4000-8000-000000000001",
+          "event_type": "dokument_registrert",
+          "versjon": 5,
+          "tidsstempel": "2026-10-01T08:04:00.000Z",
+          "aktor_id": "bh",
+          "aktor_rolle": "BH",
+          "aktor_team_id": "team-bh",
+          "refererer_til_event_id": null,
+          "format": 2,
+          "data": {
+            "utsagn": [
+              {
+                "id": "a76c11fd-0000-4000-8000-000000000014",
+                "art": "foresporsel",
+                "hjemmel": "33.6.2"
+              }
+            ],
+            "brevtekst": [
+              {
+                "gjelder": "a76c11fd-0000-4000-8000-000000000014",
+                "laast": "Byggherren ber etter NS 8407 punkt 33.6.2 totalentreprenøren angi og begrunne det antall dager totalentreprenøren krever som fristforlengelse som følge av forholdet i sak KOE-17 («Byggherren ber om antall dager i fristforlengelsen»). Svarer ikke totalentreprenøren, tapes kravet på fristforlengelse. Har totalentreprenøren ikke grunnlag for å beregne kravet, skal totalentreprenøren i stedet begrunne hvorfor grunnlaget ikke foreligger. Byggherren fastholder prinsipalt at varselet om fristforlengelse etter NS 8407 punkt 33.4 i brev K201-KOE-017-02 av 1. oktober 2026 kom for sent, jf. innsigelsen i brev K201-KOE-017-03 av 1. oktober 2026. Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem."
+              }
+            ],
+            "brevtittel": "Forespørsel om spesifisert krav i sak KOE-17",
+            "tittelopplysninger": {
+              "sak": {
+                "kode": "koe",
+                "loepenummer": 17
+              }
+            },
+            "traadtittel": "Forespørsel om spesifisert krav",
+            "brevhode": {
+              "prosjektnavn": null,
+              "kontraktsnavn": null,
+              "websak_saksnummer": null,
+              "avsender": {
+                "navn": null,
+                "organisasjon": null
+              },
+              "mottaker": {
+                "navn": null,
+                "stilling": null,
+                "organisasjon": null
+              },
+              "kopi": []
+            },
+            "brevnummer": 4,
+            "merking": "K201-KOE-017-04",
+            "deres_ref": [
+              "K201-KOE-017-02"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "BF-48",
       "tittel": "Totalentreprenøren oppgir når utgiftene etter punkt 34.1.3 ble kjent, og endrer datoen",
       "brukerhistorie": "TE oppgir datoen TE ble klar over at økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser ville påløpe, i det særskilte varselet etter punkt 34.1.3 annet ledd, i vederlagskravet når det gir varselet, eller i et særskilt varsel lagt til som korrespondanse. Senere supplerer eller endrer TE datoen i et eget brev med henvisning til varselet. Begge partene ser den siste og de tidligere datoene ved varselet, og BH ser datoen når BH tar stilling til om varselet kom i tide.",
