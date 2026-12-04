@@ -23,7 +23,8 @@
 #   noekler     handlingsnøklene i kjernen (`noekkel` i kjerne/kommandoer/forutsetninger.ts),
 #               med `*` for elementet nøkkelen gjelder.
 #   kommandoer  kommandotypene i kjernen (`Kommando` i kjerne/kommandoer/kommando.ts).
-#   skjema      nøklene i `skjemaene` i src/lib/components/varden/Vardensak.svelte.
+#   skjema      nøklene i `skjemaene` i src/lib/components/varden/Vardensak.svelte, og aksepten
+#               og trekket, som Varden åpner i sporet (Sporlesing.svelte).
 #   mangler     det som mangler i kjernen og Varden, eller «Ingen».
 #
 # [[betegnelse]] er tilstandene (port 0): sporets betegnelse (`BETEGNELSER` i
@@ -153,8 +154,8 @@ tilstander = "Åpner «trukket», som er sluttilstand."
 status = "naa"
 noekler = ["trekke:forhold", "trekke:vederlag", "trekke:frist"]
 kommandoer = ["trekk"]
-skjema = []
-mangler = "Skjemaet i Varden for trekket av hele kravet."
+skjema = ["trekke:forhold", "trekke:vederlag", "trekke:frist"]
+mangler = "Ingen. Varden åpner trekket i sporet, ikke fra `skjemaene` (#2013)."
 
 [[handling]]
 id = "U3"
