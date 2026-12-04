@@ -1892,6 +1892,20 @@
                 utkastet: null,
               });
             }}
+            onforesporselbrev={(k) => {
+              // Forespørselen svarer ikke på et brev (U-2 i BF-47).
+              melding = null;
+              tilArbeid({
+                art: 'kontroll',
+                versjon: kjernesak.versjon,
+                ...k,
+                sendTekst: BREVKONTROLL.sendSvaret,
+                tilbakeTil: 'saken',
+                svarerPaa: null,
+                tilbake: { art: 'les' },
+                utkastet: null,
+              });
+            }}
           />
         {/key}
       {/if}

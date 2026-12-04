@@ -36,14 +36,15 @@ feilinnføring for feltet. Oppdragsgiver 13.11: «Forhåndsgodkjenningen for ren
 flyttinger: ja det er ok».
 
 **Oppdater mot `main`.** Når en PR i runden er merget, oppdateres hver av de neste mot
-`main` (`update_pull_request_branch`) og må ha grønn CI på den nye committen før merge,
-også uten konflikt. Den nye committen er `expectedHeadSha`. Vent på CI med en
+`main` (`gh api -X PUT repos/khjohns/endringsmeldinger/pulls/<n>/update-branch -f expected_head_sha=<sha>`)
+og må ha grønn CI på den nye committen før merge, også uten konflikt. `expected_head_sha` er PR-ens HEAD før oppdateringen, `gh api repos/khjohns/endringsmeldinger/pulls/<n> --jq .head.sha`. Den nye committen finnes først etter kallet, og det er den CI må være grønn på. Les
+`.head.sha` på nytt til den er forskjellig fra `expected_head_sha`, og poll så den committen. Vent på CI med en
 bakgrunnskommando som poller `check-runs` på committen, ikke med `sleep` i
 forgrunnen. Rett etter oppdateringen har committen ingen kjøringer, så pollingen venter
 til de påkrevde jobbene finnes, ikke bare til ingen kjøring står igjen. En PR som går
 under unntaket for tekst, kan merges først uten at de andre må oppdateres på nytt.
 
-- **En kjerne-PR** oppdateres med skriptet, ikke med `update_pull_request_branch`, når
+- **En kjerne-PR** oppdateres med skriptet, ikke med `update-branch`-kallet over, når
   en PR merget siden basen har rørt `kjerne/` (#2293). To kjerne-PR-er øker
   versjonene fra samme tall, og den andre blir rød i regelversjonsvakten eller får
   konflikt i versjonsfilene. Skriptet fletter `main` inn i en egen worktree, løser

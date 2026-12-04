@@ -105,6 +105,14 @@
         henvisning: BREVKONTROLL.viserTil,
       };
     }}
+    onforesporselbrev={(k) => {
+      kontroll = {
+        ...k,
+        sendTekst: BREVKONTROLL.sendSvaret,
+        tilbakeTil: 'saken',
+        svarerPaa: null,
+      };
+    }}
   />
 {/if}
 
