@@ -45,34 +45,34 @@ async function vis(levering?: Leveringen) {
 describe('leveringen i kvitteringen', () => {
   it('står for seg som ikke bekreftet før leveringen er kvittert (D-3)', async () => {
     await vis({ levert: null, stanset: false });
-    expect(screen.getByText('Levering til Catenda')).toBeVisible();
-    expect(screen.getByText('Ikke bekreftet levert til Catenda ennå.')).toBeVisible();
+    expect(screen.getByText('Levering til prosjekthotellet')).toBeVisible();
+    expect(screen.getByText('Ikke bekreftet levert til prosjekthotellet ennå.')).toBeVisible();
   });
 
   it('sier når brevet ble levert (D-3)', async () => {
     await vis({ levert: '2026-10-08T08:05:00Z', stanset: false });
     expect(
-      screen.getByText(/^Levert til Catenda 8\. oktober 2026 kl\. \d{2}\.\d{2}\.$/)
+      screen.getByText(/^Levert til prosjekthotellet 8\. oktober 2026 kl\. \d{2}\.\d{2}\.$/)
     ).toBeVisible();
   });
 
   it('sier at leveringen er stanset, med veiledningen til avsenderen (LV-U16, LV-U94)', async () => {
     await vis({ levert: null, stanset: true });
     const stanset = document.querySelector('[data-stanset]')!;
-    expect(stanset.textContent).toContain('Leveringen til Catenda er stanset');
+    expect(stanset.textContent).toContain('Leveringen til prosjekthotellet er stanset');
     expect(stanset.textContent).toContain(
-      'Brevet er sendt herfra, men ikke levert til Catenda. Ingenting er sperret, og du kan sende flere brev i saken.'
+      'Brevet er sendt herfra, men ikke levert til prosjekthotellet. Ingenting er sperret, og du kan sende flere brev i saken.'
     );
     expect(stanset.textContent).toContain(
       'Kontrakten kan ha en frist for brevet. Send det derfor også på annen måte, og legg det til i saken etterpå med «Legg til korrespondanse».'
     );
     // Oppdragsgiver 04.12 (LV-U94): veiledningen sier ikke at løsningen ikke avgjør om brevet er et varsel med frist.
     expect(stanset.textContent).not.toMatch(/avgjør/);
-    expect(screen.queryByText('Levering til Catenda')).toBeNull();
+    expect(screen.queryByText('Levering til prosjekthotellet')).toBeNull();
   });
 
   it('sier ingenting om leveringen når brevet ikke har et leveringsoppdrag, som i demoruta (G-3)', async () => {
     await vis();
-    expect(screen.queryByText(/Catenda/)).toBeNull();
+    expect(screen.queryByText(/prosjekthotellet/)).toBeNull();
   });
 });

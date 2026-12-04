@@ -70,15 +70,15 @@ const TEKSTENE = haerdet({
   /** Resten av vedleggene i en lukket rad. */
   flereVedlegg: (n: number) => `+ ${n} vedlegg`,
   /**
-   * Når brevet ble sendt og levert til Catenda, under hodet på brevet (G-5 og U-11 i BF-44,
+   * Når brevet ble sendt og levert til prosjekthotellet, under hodet på brevet (G-5 og U-11 i BF-44,
    * HF-U23 punkt 4). Datoen står i raden, så linja har klokkeslettet, og datoen bare når
    * leveringen kom en annen dag.
    */
   levering: (sendt: string, levert: string | null) =>
     `Sendt ${kl(sendt)}. ` +
     (levert === null
-      ? 'Ikke levert til Catenda ennå.'
-      : `Levert til Catenda ${dato(levert) === dato(sendt) ? '' : `${dato(levert)} `}${kl(levert)}.`),
+      ? 'Ikke levert til prosjekthotellet ennå.'
+      : `Levert til prosjekthotellet ${dato(levert) === dato(sendt) ? '' : `${dato(levert)} `}${kl(levert)}.`),
   /** Datoen TE oppgir, og avstanden til varselet, uten vurdering av fristen (U-8, MM-U50). */
   klarOver: (d: string, brev: Brevref, dager: number) =>
     `Totalentreprenøren ble klar over forholdet ${dato(d)} ifølge ${brevref(brev)}.` +
@@ -216,16 +216,16 @@ export const TRAADEN = {
 };
 
 /**
- * Leveringen av et brev sendt herfra, i kvitteringen og ved et stanset brev i tråden (U-4 og D-3 i
+ * Leveringen av et brev sendt herfra til prosjekthotellet (Catenda), i kvitteringen og ved et stanset brev i tråden (U-4 og D-3 i
  * BF-01, LV-U16). Veiledningen står ved hvert stanset brev (LV-U94). I kvitteringen leser avsenderen
  * den og får «du»; i tråden leser begge parter den og får avsenderen.
  */
 export const LEVERINGEN = haerdet({
-  overskrift: 'Levering til Catenda',
-  ikkeBekreftet: 'Ikke bekreftet levert til Catenda ennå.',
-  levert: (levert: string) => `Levert til Catenda ${dato(levert)} ${kl(levert)}.`,
-  stanset: 'Leveringen til Catenda er stanset',
-  ikkeLevert: 'Brevet er sendt herfra, men ikke levert til Catenda.',
+  overskrift: 'Levering til prosjekthotellet',
+  ikkeBekreftet: 'Ikke bekreftet levert til prosjekthotellet ennå.',
+  levert: (levert: string) => `Levert til prosjekthotellet ${dato(levert)} ${kl(levert)}.`,
+  stanset: 'Leveringen til prosjekthotellet er stanset',
+  ikkeLevert: 'Brevet er sendt herfra, men ikke levert til prosjekthotellet.',
   ikkeSperret: 'Ingenting er sperret, og du kan sende flere brev i saken.',
   veiledning: (avsender: Part | null) =>
     'Kontrakten kan ha en frist for brevet. ' +

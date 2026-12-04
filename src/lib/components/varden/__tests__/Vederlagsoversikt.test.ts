@@ -267,7 +267,7 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     );
   });
 
-  it('leveringen til Catenda står ved svaret med akseptfristen, og ved et brev som ikke er levert ennå (G-5, U-11, HF-U23 punkt 4)', async () => {
+  it('leveringen til prosjekthotellet står ved svaret med akseptfristen, og ved et brev som ikke er levert ennå (G-5, U-11, HF-U23 punkt 4)', async () => {
     const u = await utledning(BF44.steg);
     const alle = brevene(u);
     const svaret = alle.find((b) => b.art === 'svar' && b.spor.includes('vederlag'))!;
@@ -289,10 +289,10 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     const [vedSvaret, ikkeLevert] = linjer;
     expect(vedSvaret!.closest('li')?.textContent).toContain('Akseptfrist');
     expect(vedSvaret!.textContent).toMatch(
-      /^Sendt kl\.\u00a0\d{2}\.\d{2}\. Levert til Catenda \d{1,2}\. \p{L}+ \d{4} kl\.\u00a0\d{2}\.\d{2}\.$/u
+      /^Sendt kl\.\u00a0\d{2}\.\d{2}\. Levert til prosjekthotellet \d{1,2}\. \p{L}+ \d{4} kl\.\u00a0\d{2}\.\d{2}\.$/u
     );
     expect(ikkeLevert!.textContent).toMatch(
-      /^Sendt kl\.\u00a0\d{2}\.\d{2}\. Ikke levert til Catenda ennå\.$/
+      /^Sendt kl\.\u00a0\d{2}\.\d{2}\. Ikke levert til prosjekthotellet ennå\.$/
     );
   });
 
@@ -336,14 +336,14 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     expect(stansede).toHaveLength(1);
     const [stanset] = stansede;
     expect(stanset!.closest('li')).toBe(raden(nyest!.id));
-    expect(stanset!.textContent).toContain('Leveringen til Catenda er stanset');
+    expect(stanset!.textContent).toContain('Leveringen til prosjekthotellet er stanset');
     expect(stanset!.textContent).toContain(
       'Kontrakten kan ha en frist for brevet. Totalentreprenøren bør derfor også sende det på annen måte, og legge det til i saken etterpå med «Legg til korrespondanse».'
     );
     // Veiledningen gjelder begge parter som leser tråden, så «du» står bare i kvitteringen.
     expect(stanset!.textContent).not.toContain('du kan sende');
-    expect(raden(nyest!.id).textContent).not.toContain('Ikke levert til Catenda ennå');
-    expect(raden(eldst!.id).textContent).toContain('Ikke levert til Catenda ennå');
+    expect(raden(nyest!.id).textContent).not.toContain('Ikke levert til prosjekthotellet ennå');
+    expect(raden(eldst!.id).textContent).toContain('Ikke levert til prosjekthotellet ennå');
   });
 
   it('datoen TE oppgir og avstanden i kalenderdager står under brevet med varselet etter punkt 34.1.2 (U-8, G-6)', async () => {
