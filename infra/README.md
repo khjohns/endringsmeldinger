@@ -12,7 +12,7 @@ avgjort, og spørsmålene til IKT står i #78.
 | Azure SQL, server og basen `koe` | Bare Entra-pålogging. Sorteringen `Latin1_General_100_BIN2_UTF8`. Nivået er `SQL_SKU` |
 | Container Registry (Basic) | Webappen henter bildene med sin managed identity (AcrPull) |
 | Key Vault | Hemmelighetene. Webappen leser dem som Key Vault-referanser |
-| Log Analytics | Konsollen, HTTP-loggen og plattformloggen fra webappen |
+| Log Analytics | Konsollen og plattformloggen fra webappen. Ikke HTTP-loggen, som ville lagret hemmeligheten i stien til webhooken (INT-01) |
 
 ## Første gang, per miljø
 
