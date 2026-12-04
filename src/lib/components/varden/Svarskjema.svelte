@@ -185,8 +185,20 @@
   // brevet kjernen lager uten tekstene.
   // OV-U45: svaret på spørsmålet om svaret utenfor løsningen står i kommandoen, også i forhåndsvisningen.
   // Svaret står i utkastet, som tekstene, når BH går til brevkontrollen og tilbake.
-  let svaretUtenfor = $state(untrack(() => tekster.svaretUtenfor) ?? tomtSvar());
+  // Et svar på en tidligere versjon av påberopelsen står ikke (GR-U34 punkt 7, U-9 i BF-08).
+  const paaberopelsen = $derived(u.spor.forhold.gjeldendeKrav?.id ?? null);
+  const lagret = untrack(() => tekster.svaretUtenfor);
+  let svaretUtenfor = $state(
+    lagret?.paaberopelse === untrack(() => paaberopelsen)
+      ? lagret
+      : tomtSvar(untrack(() => paaberopelsen))
+  );
   untrack(() => (tekster.svaretUtenfor = svaretUtenfor));
+  $effect(() => {
+    if (svaretUtenfor.paaberopelse === paaberopelsen) return;
+    svaretUtenfor = tomtSvar(paaberopelsen);
+    untrack(() => (tekster.svaretUtenfor = svaretUtenfor));
+  });
   const spoersmaaletStilles = $derived(!lagtTil && stillesFor(u, utkast));
   const dokumenter = $derived(dokumentene(u));
   const verdiUtenfor = $derived(

@@ -9626,7 +9626,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'korrespondanse fra totalentreprenøren godtas som byggherrens svar (GR-U34 punkt 6)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [["  if (!d || d.avsender !== 'BH' ||", '  if (!d ||']],
+    endringer: [["      d.avsender === 'BH' &&\n", '      true &&\n']],
     mal: ['korrespondanse fra totalentreprenøren kan ikke være byggherrens svar'],
   },
 ];

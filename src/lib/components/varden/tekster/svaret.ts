@@ -422,8 +422,9 @@ export const SVARET_UTENFOR = haerdet({
   // Påberopelsen uten brev i tråden har spørsmålet uten brevet.
   ikkeBesvartUten: 'Påberopelsen er ikke besvart.',
   spoersmaalUten: 'Har du allerede svart utenfor løsningen på påberopelsen?',
-  spoersmaal: (b: Brevref & { registrert: string }) =>
-    `Har du allerede svart utenfor løsningen på påberopelsen i ${brevref(b)} av ${dato(b.registrert)}?`,
+  // LV-U42: omtalen av registrert korrespondanse har alt datoen den ble sendt.
+  spoersmaal: (b: Brevref & { sendt: string | null }) =>
+    `Har du allerede svart utenfor løsningen på påberopelsen i ${b.nummer === null && b.omtale ? b.omtale : `${brevref(b)} av ${dato(b.sendt ?? b.registrert)}`}?`,
   hjelp:
     'Brevet får forbeholdet om forholdet hvis du svarer nei. Brevet viser til svaret ditt hvis du svarer ja.',
   // U-9 i BF-08: et svar på en tidligere versjon er ikke et svar på gjeldende versjon.

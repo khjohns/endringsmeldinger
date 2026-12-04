@@ -15,6 +15,8 @@ import { SVARET_UTENFOR } from './tekster';
 
 /** Det byggherren har fylt ut. `dokument` er en korrespondanse, eller `''` for et dokument som ikke er lagt til. */
 export interface SvaretUtenfor {
+  /** Versjonen av påberopelsen svaret gjelder; et svar på en annen versjon står ikke (GR-U34 punkt 7). */
+  paaberopelse: string | null;
   svart: boolean | null;
   dokument: string | null;
   dokumenttype: Dokumenttype | null;
@@ -22,7 +24,8 @@ export interface SvaretUtenfor {
   identifikasjon: string;
 }
 
-export const tomtSvar = (): SvaretUtenfor => ({
+export const tomtSvar = (paaberopelse: string | null = null): SvaretUtenfor => ({
+  paaberopelse,
   svart: null,
   dokument: null,
   dokumenttype: null,

@@ -22,8 +22,9 @@ import {
 import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svelte';
 import Vederlagssvar from '#lib/components/varden/Vederlagssvar.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
+import { tomtSvar as tomtVederlagssvar } from '#lib/components/varden/kommandoer.ts';
 
-async function svarskjemaet(journal: Journalrad[]) {
+async function svarskjemaet(journal: Journalrad[], valg?: Record<string, unknown>) {
   const kjernesak = lagKjernesak({
     sakId: SAK,
     prosjektId: 'p-1',
@@ -46,6 +47,7 @@ async function svarskjemaet(journal: Journalrad[]) {
   render(Vederlagssvar, {
     kjernesak,
     u: kjernesak.utledning!,
+    ...(valg ? { valg } : {}),
     onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
     onforkast: () => {},
   });
@@ -178,6 +180,25 @@ describe('spørsmålet om svaret utenfor løsningen (OV-U45, U-9 og D-10 i BF-08
     expect(screen.getByRole('radio', { name: 'Ja, på brev 1' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Brev' })).toBeChecked();
     expect(screen.getByLabelText('Datoen for svaret')).toHaveValue('2026-10-05');
+  });
+
+  it('et svar fra utkastet på en tidligere versjon av påberopelsen står ikke (GR-U34 punkt 7, U-9 i BF-08)', async () => {
+    const svaret = {
+      paaberopelse: 'en-tidligere-versjon',
+      svart: true,
+      dokument: '',
+      dokumenttype: 'e_post',
+      dato: '2026-10-05',
+      identifikasjon: 'Svar på brev 1',
+    };
+    const sendt = await svarskjemaet(medVederlag, {
+      ...tomtVederlagssvar(),
+      svaretUtenfor: svaret,
+    });
+    expect(screen.getByRole('radio', { name: 'Ja, på brev 1' })).not.toBeChecked();
+    await godkjennHele();
+    await seBrevet();
+    expect(sendt).toHaveLength(0);
   });
 
   it('kontrollsak: med forholdet besvart stilles ikke spørsmålet, og kommandoen har ikke feltet', async () => {
