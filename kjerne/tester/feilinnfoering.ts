@@ -1333,8 +1333,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/frysing.ts`,
     endringer: [
       [
-        "if (s.art === 'beloep' && s.saerskilt) return posten ? foerste + 1 : ellers;",
-        "if (s.art === 'oppgjoersform' && s.aksepterer) return 'uten_virkning';\n      if (s.art === 'beloep' && s.saerskilt) return posten ? foerste + 1 : ellers;",
+        '      if (saerskilt) return posten ? iSaerskilt : ellers;',
+        "      if (s.art === 'oppgjoersform' && s.aksepterer && !s.saerskilt) return 'uten_virkning';\n      if (saerskilt) return posten ? iSaerskilt : ellers;",
       ],
     ],
     mal: ['F-MM-V-34-2-2-ja', 'justeringen ellers er upåvirket'],
@@ -1356,7 +1356,10 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'byggherrens vurdering etter § 34.2.2 lagres ikke som standpunkt (#341)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
-      ["  if (typeof svar.aksepterer === 'boolean')", "  if (typeof svar.aksepterer === 'string')"],
+      [
+        "  if (typeof svar.aksepterer !== 'boolean') return [];",
+        "  if (typeof svar.aksepterer !== 'string') return [];",
+      ],
     ],
     mal: ['F-MM-V-34-2-2-nei', 'F-MM-V-34-2-2-ja'],
   },
@@ -4513,8 +4516,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/frysing.ts`,
     endringer: [
       [
-        "      if ('gjelder' in s && s.gjelder !== undefined && tilbudet.has(s.gjelder)) return foerste;",
-        "      if (s.art === 'beloep' && s.godkjent === undefined) return foerste + 1;\n      if ('gjelder' in s && s.gjelder !== undefined && tilbudet.has(s.gjelder)) return foerste;",
+        '      if (post !== undefined && tilbudet.has(post)) return saerskilt ? iSaerskilt : foerste;',
+        "      if (s.art === 'beloep' && s.godkjent === undefined) return foerste + 1;\n      if (post !== undefined && tilbudet.has(post)) return saerskilt ? iSaerskilt : foerste;",
       ],
     ],
     mal: ['F-MM-V-34-2-2-nei', 'tilbudet ikke akseptert og § 34.1.3 påberopt'],
@@ -4538,7 +4541,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/frysing.ts`,
     endringer: [
       [
-        '    else if (!p.saerskilt && ((p.lag ?? 1) > 1 || p.godkjent === undefined))',
+        '    else if (p.godkjent === undefined || (!p.saerskilt && (p.lag ?? 1) > 1))',
         '    else if (!p.saerskilt && (p.lag ?? 1) > 1)',
       ],
       [
@@ -4589,7 +4592,9 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'leseren godtar standpunktet til beløpet med beløp når tilbudet ikke er akseptert, og uten beløp når det er akseptert (KA-U72)',
     fil: `${K}/spor/vederlag/format.ts`,
-    endringer: [['(s.godkjent === undefined) !== utenBeloep.has(s.gjelder!))', 'false)']],
+    endringer: [
+      ['(s.godkjent === undefined) !== utenBeloep.has(postenIStandpunktet(s)))', 'false)'],
+    ],
     mal: [
       'en rad med standpunktet til beløpet uten beløp for en kravpost der tilbudet er akseptert, avvises',
       'en rad med et beløp for en kravpost der tilbudet ikke er akseptert, avvises',
@@ -4782,7 +4787,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/frysing.ts`,
     endringer: [
       [
-        "      if ('gjelder' in s && s.gjelder !== undefined && tilbudet.has(s.gjelder)) return foerste;\n",
+        '      if (post !== undefined && tilbudet.has(post)) return saerskilt ? iSaerskilt : foerste;\n',
         '',
       ],
     ],
@@ -4905,7 +4910,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'utregningen gir en kravpost etter en beregningsregel ett lag mer enn virkningene (OV-U32, #1774)',
     fil: `${K}/regler/vederlag.ts`,
-    endringer: [['return lag?.beloepet ?? 0;', 'return lag ? lag.beloepet + 1 : 0;']],
+    endringer: [['return (lag?.beloepet ?? 0) +', 'return (lag ? lag.beloepet + 1 : 0) +']],
     mal: ['antallet lag i utregningen er det høyeste laget i virkningene'],
   },
   {
@@ -6761,7 +6766,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'lagene i et svar som ikke sier noe om varselet for kravposten, leses uten innsigelsen etter § 34.3.3 fra svaret før (VS-U81, #2333)',
     fil: `${K}/spor/vederlag/frysing.ts`,
-    endringer: [['          : forSentFoer.has(regel.gjelder),', '          : false,']],
+    endringer: [['          : forSentFoer.has(posten),', '          : false,']],
     mal: ['fryser justeringen subsidiært (VS-U80, VS-U81, VS-U77 punkt 30)'],
   },
   {
@@ -9584,6 +9589,68 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: [
       'MM-U68: korrigeringen avvises og tilbys ikke etter at totalentreprenøren har trukket påberopelsen',
+    ],
+  },
+  {
+    id: 'F1294a',
+    feilklasse:
+      'leseren krever beløpet etter begrensningen etter § 34.1.3 også når byggherren ikke godkjenner fast sum for den særskilte posten (OV-U106)',
+    fil: `${K}/spor/vederlag/format.ts`,
+    endringer: [
+      ["  const fastSum = !utenBeloep.has('produktivitet');", '  const fastSum = true as boolean;'],
+    ],
+    mal: [
+      'varselet etter § 34.1.3 for sent uten fast sum: prinsipalt tapt retten til påløpte utgifter uten beløp, subsidiært standpunktet til oppgjørsformen (OV-U106, OV-U115 spørsmål 3)',
+    ],
+  },
+  {
+    id: 'F1294b',
+    feilklasse:
+      'regelen krever beløpet etter begrensningen etter § 34.1.3 for den særskilte posten uten fast sum (OV-U106)',
+    fil: `${K}/regler/vederlag.ts`,
+    endringer: [
+      [
+        'const fastSum = (p: Postsvar): boolean => !regelen(p) && !ikkeAkseptert(p);',
+        'const fastSum = (p: Postsvar): boolean => p === p;',
+      ],
+    ],
+    mal: [
+      'varselet etter § 34.1.3 for sent uten fast sum: prinsipalt tapt retten til påløpte utgifter uten beløp, subsidiært standpunktet til oppgjørsformen (OV-U106, OV-U115 spørsmål 3)',
+    ],
+  },
+  {
+    id: 'F1294c',
+    feilklasse:
+      'standpunktet til oppgjørsformen for den særskilte posten er ikke påkrevd (OV-U106, KA-U57 (d))',
+    fil: `${K}/regler/vederlag.ts`,
+    endringer: [
+      [
+        "      ut.push({ post: p, felt: 'aksepterer', besvart: !mangler(p.aksepterer) });\n      ut.push({ post: p, felt: 'varslet_i_tide', besvart: !mangler(p.varslet_i_tide) });",
+        "      ut.push({ post: p, felt: 'varslet_i_tide', besvart: !mangler(p.varslet_i_tide) });",
+      ],
+    ],
+    mal: [
+      'standpunktet til oppgjørsformen for posten er påkrevd, som for en kravpost (OV-U106, KA-U57 (d))',
+    ],
+  },
+  {
+    id: 'F1294d',
+    feilklasse:
+      'standpunktene til den særskilte posten står i laget for begrensningen etter § 34.1.3, ikke subsidiært til den (OV-U106, OV-U115 spørsmål 3)',
+    fil: `${K}/spor/vederlag/frysing.ts`,
+    endringer: [['      regel.saerskilt ? foersteForSaerskilt : foerste', '      foerste']],
+    mal: [
+      'varselet etter § 34.1.3 for sent uten fast sum: prinsipalt tapt retten til påløpte utgifter uten beløp, subsidiært standpunktet til oppgjørsformen (OV-U106, OV-U115 spørsmål 3)',
+    ],
+  },
+  {
+    id: 'F1294e',
+    feilklasse:
+      'kravbrevet kaller den særskilte posten etter en beregningsregel et tilbud, eller sier ikke at den ikke er det (OV-U106, KA-U61)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [['  if (saerskilt && post === null) regel.push(kravordlyd.saerskiltPost);', '']],
+    mal: [
+      'uten fast sum sier kravbrevet oppgjørsformen i stedet for beløpet, med «i tillegg» når kravet har en kravpost',
     ],
   },
 ];
