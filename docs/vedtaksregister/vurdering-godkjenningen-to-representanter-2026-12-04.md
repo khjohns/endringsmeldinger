@@ -161,27 +161,27 @@ Det er 5 A, 6 B, 7 A, 8 A og 9 A.
 
 ## Utkastet til den nye versjonen av samlevedtaket
 
-Utkastet skriver svarene 1–8 som samlevedtak etter svar 9 A. «s2» er andre setning i posten.
-Utkastet legges fram for tilslutning før det føres.
+Utkastet skriver svarene som samlevedtak etter svar 9 A. «s2» er andre setning i svaret.
+Det er rettet etter kontrollen 04.12 (under), og legges fram for tilslutning sammen med
+spørsmål 10 og 11. Hakeparentesene viser hvor spørsmål 10 og 11 avgjør teksten.
 
-1. Et svar fra byggherren i en KOE-sak og endringsordren i en EO-sak sendes når to
-   representanter for byggherren har godkjent det, og minst én av dem har fullmakt etter
-   fullmaktsmatrisen til verdien etter [GFK-U29](../plans/vedtak.md#samlevedtak-verdien),
-   eller ubegrenset fullmakt når verdien ikke kan regnes. Det gjelder også et avslag. Den som
-   har ubegrenset fullmakt, sender ikke alene. (1 A; 7 A s1–s2)
+1. [Spørsmål 10] krever at to representanter for byggherren har godkjent det, og minst én av
+   dem har fullmakt etter fullmaktsmatrisen til verdien etter
+   [GFK-U29](../plans/vedtak.md#samlevedtak-verdien), eller ubegrenset fullmakt når verdien
+   ikke kan regnes. Det gjelder også et avslag. Den som har ubegrenset fullmakt, sender ikke
+   alene. (1 A; 5 A s2; 7 A s1–s2)
 2. Svaret på forseringsvarselet ([FO-U10](../plans/vedtak.md#samlevedtak-forsering) punkt 11)
    og byggherrens innlegg ([GFK-U33](../plans/vedtak.md#gfk-u33)) går ikke gjennom
    godkjenningen. (7 A s3)
 3. Er saksbehandleren ansatt hos byggherren, er saksbehandleren den ene av de to, og
    saksbehandleren godkjenner ved å legge fram svaret. Er saksbehandleren en ekstern rådgiver,
    kreves to godkjennere ansatt hos byggherren. (2 A)
-4. Saksbehandleren velger godkjenneren blant byggherrens brukere. Den som legger fram eller
-   godkjenner svaret, bekrefter at den er ansatt hos byggherren. Løsningen kontrollerer det
-   ikke. (3 B s1; 6 B)
+4. Saksbehandleren velger godkjenneren eller godkjennerne blant byggherrens brukere.
+   [Spørsmål 11] Løsningen kontrollerer det ikke. (3 B s1; 6 B)
 5. Den av de to som har fullmakt etter fullmaktsmatrisen, bekrefter det i løsningen når den
    legger fram eller godkjenner svaret. Bekreftelsen gjelder verdien løsningen viser etter
    GFK-U29, eller ubegrenset fullmakt når verdien ikke kan regnes. Løsningen kontrollerer ikke
-   bekreftelsen, og uten den kan svaret ikke sendes. (5 A)
+   bekreftelsen, og uten den kan svaret ikke sendes. (5 A, som retter 3 B s2–s3)
 6. Godkjenningen i løsningen, med identitet og tidspunkt i journalen, er den elektroniske
    underskriften byggherrens prosedyre krever. (4 A s1)
 7. Byggherrens svar som går gjennom godkjenningen, har underskriverne slik godkjenningen
@@ -194,28 +194,64 @@ Utkastet legges fram for tilslutning før det føres.
 
 ### Beslutningsdel
 
-- Godkjenneren logger inn med Catenda, og godkjenningen bygges uten å vente på Entra ID og
-  HR-dataene. (4 A s1 og s3)
-- Den siste godkjenningen sender svaret, og kan svaret ikke sendes fordi kravet er endret
-  etter at svaret ble lagt fram, avvises godkjenningen. ([GFK-U7](../plans/vedtak.md#gfk-u7),
-  som står)
+- Godkjenneren logger inn med Catenda, og godkjenningen bygges uten å vente på Entra ID.
+  (4 A s1–s2) HR-dataene brukes ikke. (følger av 3 B)
+- At den siste godkjenningen sender, står i [GFK-U7](../plans/vedtak.md#gfk-u7), med EO-U25.
 
 ### Endret innhold
 
 - Lederkjeden fra HR-dataene, rollene, grensene per rolle og HR-kopien faller bort (GFK-U30
   punkt 1–6, designdelen og beslutningsdelen). Driften registrerer ikke lenger roller eller
-  grenser.
+  grenser. Leddet «også når driften ikke har registrert roller» i FO-U10 punkt 11 blir uten
+  innhold.
 - Den som har ubegrenset fullmakt, sender ikke lenger alene (GFK-U29 punkt 10 første ledd,
   raden [ubegrenset fullmakt](../plans/vedtak.md#ubegrenset-fullmakt)). Der GFK-U29 punkt 2 og
-  9 sier «krever hele kjeden», gjelder punkt 1 her med ubegrenset fullmakt.
+  9 og beslutningsdelen i EO-U39 sier «krever hele kjeden», gjelder punkt 1 her med ubegrenset
+  fullmakt.
 - En ekstern rådgiver kan legge fram et svar som går gjennom godkjenningen, med to godkjennere
   ansatt hos byggherren (endrer GFK-U13, samlet i GFK-U30 punkt 3).
-- Underskriften i brevet følger punkt 7 her, ikke «den siste godkjenneren, som har fullmakt»
-  og stillingen fra HR (endrer LV-U88 punkt 6).
+- Underskriverne følger punkt 7 her: ikke «den siste godkjenneren, som har fullmakt» (LV-U88
+  punkt 6), og ikke alltid to underskrifter (GFK-U32 s1 og EO-U39 punkt 3 s2). Stillingen er
+  ikke lenger fra HR-dataene (LV-U65 s1).
 - Får brevet nytt nummer etter [GFK-U31](../plans/vedtak.md#gfk-u31), godkjenner den siste
   godkjenneren på nytt. Tredje setning i GFK-U31, om rollen, HR-kopien og grensen, faller bort.
 
 ### Forholdene
 
-Opphever GFK-U30 og GFK-U5. Endrer GFK-U29 (punkt 2, 9 og 10), GFK-U31 og LV-U88 (punkt 6).
-Står: GFK-U7, GFK-U32, GFK-U33, FO-U10 punkt 11 og EO-U39 punkt 3.
+Opphever GFK-U30 og GFK-U5. Endrer GFK-U29 (punkt 2, 9 og 10), GFK-U31, GFK-U32 (s1), EO-U39
+(punkt 3 s2 og beslutningsdelen), LV-U65 (s1) og LV-U88 (punkt 6). Står: GFK-U7, GFK-U33,
+FO-U10 punkt 11 og resten av EO-U39 punkt 3.
+
+### Kontrollen av utkastet
+
+En subagent kontrollerte utkastet 04.12 mot svarene og vedtakene. Rettet uten nytt spørsmål:
+kildemerkene i punkt 1, 5 og beslutningsdelen; flertall i punkt 4; GFK-U7 vist til i stedet for
+gjengitt; GFK-U32, EO-U39 og LV-U65 lagt til i forholdene (prøvingen over kalte GFK-U32 og
+EO-U39 punkt 3 feilaktig «uten motstrid»). To funn krever et valg og er spørsmål 10 og 11.
+
+## Spørsmålene om utkastet
+
+Ordrett slik de ble stilt 04.12.
+
+**10. Hvilke svar punkt 1 gjelder (juridisk).** Spørsmål 7 nevnte bare «svar i en KOE-sak og
+endringsordren i en EO-sak». Byggherrens svar på vederlagskravet i forseringssaken (FO-U10
+punkt 11) og registreringen i en EO-sak (EO-U39 punkt 52) går i dag gjennom fullmakten, men
+står ikke der.
+
+- **A (anbefalt):** «Et svar fra byggherren som går gjennom fullmakten, også et avslag og et
+  svar der verdien ikke kan regnes, …» Det omfatter byggherrens svar i KOE-saken,
+  endringsordren i EO-saken, registreringen i en EO-sak og svaret på vederlagskravet i
+  forseringssaken, som i dag.
+- **B:** «Et svar fra byggherren i en KOE-sak og endringsordren i en EO-sak …», som spørsmål 7.
+  Svaret på vederlagskravet i forseringssaken og registreringen i en EO-sak krever da ikke to
+  representanter.
+
+**11. Hva den eksterne rådgiveren bekrefter (juridisk).** Etter 6 B bekrefter den som legger
+fram svaret, at den er ansatt hos byggherren. En ekstern rådgiver som legger fram etter 2 A,
+kan ikke det.
+
+- **A (anbefalt):** «Den som legger fram svaret, bekrefter om den er ansatt hos byggherren, og
+  hver godkjenner bekrefter at den er det.» Bekrefter saksbehandleren at den ikke er ansatt,
+  kreves to godkjennere etter punkt 3.
+- **B:** «Bare den som er ansatt hos byggherren, kan legge fram et svar som går gjennom
+  godkjenningen.» Det endrer 2 A: en ekstern rådgiver kan ikke legge fram slike svar.
