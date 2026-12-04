@@ -94,7 +94,7 @@ export const FRISTEN = haerdet({
   forseringLinje: 'Forsering sendes som egen sak.',
   /** Under forespørselen når totalentreprenøren hadde krevd dager før den (U-8 i BF-47, OV-U111). */
   kravFoerForesporselen: (krav: Brevref | null) =>
-    `Forespørselen ble sendt etter at totalentreprenøren hadde fremmet krav om fristforlengelse${krav ? ` i ${brevref(krav)}` : ''}. Punkt 33.6.2 første ledd gjelder da bare hvis det kravet ikke var et krav etter punkt 33.6.1.`,
+    `Forespørselen ble sendt etter at totalentreprenøren hadde sendt et krav om fristforlengelse${krav ? ` i ${brevref(krav)}` : ''}. Forespørselen gjelder da bare hvis det kravet ikke angav og begrunnet antall dager etter punkt 33.6.1 (punkt 33.6.2 første ledd).`,
   /** Veiledningen under forespørselen etter punkt 33.6.2 (U-9, V-1 A). */
   foresporsel: (d: string, dagerSiden: number) =>
     `Byggherren ba om dagene ${dato(d)}, ${dagerSiden <= 0 ? 'i dag' : `for ${dagerSiden} ${dagerSiden === 1 ? 'dag' : 'dager'} siden`}. Svarer totalentreprenøren ikke uten ugrunnet opphold, tapes kravet på fristforlengelse (punkt 33.6.2 tredje ledd).`,

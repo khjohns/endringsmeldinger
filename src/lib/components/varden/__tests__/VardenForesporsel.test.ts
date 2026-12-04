@@ -154,7 +154,7 @@ describe('Byggherrens forespørsel om antall dager i Varden (BF-47)', () => {
       await vis(kjernesak);
       const rad = brevraden(4);
       expect(rad.textContent).toMatch(
-        /Forespørselen ble sendt etter at totalentreprenøren hadde fremmet krav om fristforlengelse i totalentreprenørens brev av 1\.\s?september\s2026\. Punkt\s33\.6\.2 første ledd gjelder da bare hvis det kravet ikke var et krav etter punkt\s33\.6\.1\./
+        /Forespørselen ble sendt etter at totalentreprenøren hadde sendt et krav om fristforlengelse i totalentreprenørens brev av 1\.\s?september\s2026\. Forespørselen gjelder da bare hvis det kravet ikke angav og begrunnet antall dager etter punkt\s33\.6\.1 \(punkt\s33\.6\.2 første ledd\)\./
       );
       expect(within(screen.getByRole('main')).queryByText(/^Byggherren ba om dagene/)).toBeNull();
       expect(screen.queryByRole('button', { name: /^Svar på forespørselen/ })).toBeNull();
@@ -165,7 +165,7 @@ describe('Byggherrens forespørsel om antall dager i Varden (BF-47)', () => {
   it('U-8, kontrollsak: uten et krav før forespørselen står veiledningen og ingen merknad', async () => {
     const { kjernesak } = await aapneFristen('te-har-mottatt-foresporselen', 'BH');
     await vis(kjernesak);
-    expect(brevraden(4).textContent).not.toMatch(/fremmet krav/);
+    expect(brevraden(4).textContent).not.toMatch(/hadde sendt et krav/);
     expect(FRISTEN.kravFoerForesporselen(null)).toMatch(/^Forespørselen ble sendt etter/);
   });
   it('#1905 punkt 3: byggherrens svar på et krav som svarer på forespørselen, spør om forespørselen og ikke om spesifiseringen etter punkt 33.6.1 (KA-U78 siste setning)', async () => {
