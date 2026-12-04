@@ -62,7 +62,7 @@ describe('merknaden om trekket på sidene for kravene (#2642)', () => {
     async (spor, krav) => {
       await vis(spor, [PAABEROPELSE, krav, { handling: 'trekk', spor: 'forhold' }]);
       expect(screen.getByRole('note').textContent).toBe(
-        'Kravet er trukket med påberopelsen i brev 3.'
+        'Påberopelsen er trukket i brev 3, og dermed også kravet.'
       );
     }
   );
