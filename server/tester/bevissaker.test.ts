@@ -9,9 +9,10 @@
  * forløpet i minnet. Krever `KOE_SQLSERVER_TILKOBLING`.
  *
  * Forløpene i `BARE_I_MINNET` kan ikke sendes over HTTP og prøves fortsatt i minnet av
- * `kjerne/tester/forloep.test.ts`. Et avvist steg vurderes bare av kjøreren og sendes
- * ikke til serveren, så avvisningene i serveren prøves ikke her. Kontrollene med `prov`
- * vurderes også av kjøreren, mot journalen i basen.
+ * `kjerne/tester/forloep.test.ts`. Kjøreren sender ikke et steg den selv avviser, så hvert
+ * steg forløpet venter avvist, sendes til serveren i en egen test, som skal avvise det med
+ * samme regel og la journalen stå. Kontrollene med `prov` vurderes bare av kjøreren, mot
+ * journalen i basen.
  *
  * Kjøreren lager vedleggene selv, med filnavnet `<ID>.pdf` og summen av ID-en
  * (`mellomlager` i `kjerne/tester/klient.ts`). Banen laster dem opp med samme navn og
@@ -24,6 +25,7 @@ import { lesSaken } from '../lager.ts';
 import { vedleggI, type Kommando } from '../../kjerne/kommandoer/kommando.ts';
 import { minnebane, type Bane } from '../../kjerne/tester/bane.ts';
 import { kjoer, MAALMODELL, type Forloep } from '../../kjerne/tester/kjoerer.ts';
+import { partFor } from '../../kjerne/tester/klient.ts';
 import { veggklokke } from '../../kjerne/tester/testmiljoe.ts';
 import type { Brevhode, Journalrad, Part, Sakskode } from '../../kjerne/typer.ts';
 import { utledJournal } from '../../kjerne/utledning/utled.ts';
@@ -136,7 +138,7 @@ const BARE_I_MINNET = {
   },
   klokka: {
     grunn:
-      'Forløpet regner med testklokka fra 20. september 2026 og faste datoer, og feiler også i minnet med klokka nå. Serveren stempler tidspunktet med klokka i basen.',
+      'Forløpet regner med testklokka fra 20. september 2026 og faste datoer, og feiler også i minnet med klokka nå. Serveren stempler tidspunktet med klokka i basen. Testen under prøver begge deler.',
     forloep: ['F-MM-HF-U23-akseptfrist', 'F-MM-OV-U118', 'F-MM-OV-U118-frist'],
   },
 } satisfies Record<string, { grunn: string; forloep: string[] }>;
@@ -237,9 +239,29 @@ describe.skipIf(!TESTBASE_URL)('bevis-sakene i målmodellen over HTTP (#933)', (
   }
 
   /**
-   * En ny sak opprettet av TE over HTTP, og banen som sender stegene til serveren.
-   * `kjoererensId` har ID-en kjøreren ga hvert vedlegg, etter ID-en serveren ga det.
+   * Kommandoen sendt til saken over HTTP fra parten, med vedleggene lastet opp først.
+   * `kjoererensId` får ID-en kjøreren ga hvert vedlegg, etter ID-en serveren ga det.
    */
+  async function send(
+    sakId: string,
+    kommando: Kommando,
+    part: Part,
+    forventet: number,
+    kjoererensId: Map<string, string>
+  ) {
+    const bruker = brukerFor(part);
+    return kall(server.url, `/api/kjerne/saker/${sakId}/kommandoer`, {
+      bruker,
+      prosjektId: o.prosjekt.id,
+      kropp: {
+        expected_version: forventet,
+        kommando_id: randomUUID(),
+        kommando: await medVedleggene(bruker, sakId, kommando, kjoererensId),
+      },
+    });
+  }
+
+  /** En ny sak opprettet av TE over HTTP, og banen som sender stegene til serveren. */
   async function serverbane(): Promise<Bane & { kjoererensId: Map<string, string> }> {
     const opprettet = await kall(server.url, '/api/kjerne/saker', {
       bruker: o.te,
@@ -265,16 +287,7 @@ describe.skipIf(!TESTBASE_URL)('bevis-sakene i målmodellen over HTTP (#933)', (
         throw new Error('Banen skriver bare gjennom kommandoene til serveren');
       },
       async kommando(kommando, part, forventet) {
-        const bruker = brukerFor(part);
-        const svar = await kall(server.url, `/api/kjerne/saker/${sakId}/kommandoer`, {
-          bruker,
-          prosjektId: o.prosjekt.id,
-          kropp: {
-            expected_version: forventet,
-            kommando_id: randomUUID(),
-            kommando: await medVedleggene(bruker, sakId, kommando, kjoererensId),
-          },
-        });
+        const svar = await send(sakId, kommando, part, forventet, kjoererensId);
         if (svar.status !== 201)
           throw new Error(
             `Serveren lagret ikke ${kommando.type} fra ${part}: ${svar.status} ${JSON.stringify(svar.kropp)}`
@@ -299,6 +312,51 @@ describe.skipIf(!TESTBASE_URL)('bevis-sakene i målmodellen over HTTP (#933)', (
     expect(forloepene.flatMap(stegUtenforHttp)).toEqual([]);
   });
 
+  it.each(BARE_I_MINNET.klokka.forloep)(
+    '%s holder med testklokka og feiler med klokka nå, i minnet',
+    async (id) => {
+      const f = MAALMODELL.forlop.find((x) => x.id === id)!;
+      expect(stegUtenforHttp(f)).toEqual([]);
+      await kjoer(f, minnebane());
+      await expect(kjoer(f, minnebane(), { valg: { klokke: veggklokke } })).rejects.toThrow();
+    }
+  );
+
+  /** Stegene forløpet venter avvist, med regelen når kontrollen oppgir den. */
+  const avvisteSteg = forloepene.flatMap((f) =>
+    f.kontroller
+      .filter((k) => !k.prov && k.forventet.avvist === true)
+      .map((k) => [`${f.id} steg ${k.etter}`, f, k.etter, k.forventet.regel] as const)
+  );
+
+  it('forløpene over HTTP har steg som ventes avvist', () => {
+    expect(avvisteSteg.length).toBeGreaterThan(0);
+  });
+
+  it.each(avvisteSteg)(
+    '%s avvises av serveren med samme regel, og journalen står',
+    async (_navn, f, etter, regel) => {
+      const bane = await serverbane();
+      const k = await kjoer(f, bane, { valg: { klokke: veggklokke }, til: etter - 1 });
+      const h = f.steg[etter - 1];
+      let kommando: Record<string, unknown> | undefined;
+      const lokalt = await k.prov(h, (x) => (kommando = x));
+      expect(lokalt.godtatt).toBe(false);
+      const foer = await bane.journal();
+      const svar = await send(
+        bane.sakId,
+        kommando as unknown as Kommando,
+        partFor(h),
+        foer.at(-1)!.versjon,
+        new Map()
+      );
+      expect(svar.status, JSON.stringify(svar.kropp)).toBe(400);
+      if (!lokalt.godtatt) expect(svar.kropp.rule).toBe(lokalt.avvisning.regel);
+      if (typeof regel === 'string') expect(svar.kropp.rule).toBe(regel);
+      expect(await bane.journal()).toEqual(foer);
+    }
+  );
+
   it.each(forloepene.map((f) => [f.id, f] as const))('%s', async (_id, f) => {
     const bane = await serverbane();
     await kjoer(f, bane, { valg: { klokke: veggklokke } });
@@ -308,8 +366,19 @@ describe.skipIf(!TESTBASE_URL)('bevis-sakene i målmodellen over HTTP (#933)', (
       prosjektId: o.prosjekt.id,
     });
     expect(lest.status).toBe(200);
+    // Journalen er med, så ID-ene i visningen nummereres etter radene de viser til.
+    const radene = (rader: Journalrad[] | Record<string, unknown>[]) =>
+      rader.map(({ event_id, event_type, versjon, data }) => ({
+        event_id,
+        event_type,
+        versjon,
+        data,
+      }));
     // Vedleggene får ID-en kjøreren ga dem, som filnavnet og brevteksten har.
-    let fraServeren = JSON.stringify(lest.kropp.visning);
+    let fraServeren = JSON.stringify({
+      journal: radene(lest.kropp.journal as Record<string, unknown>[]),
+      visning: lest.kropp.visning,
+    });
     for (const [id, kjoererens] of bane.kjoererensId)
       fraServeren = fraServeren.replaceAll(id, kjoererens);
 
@@ -320,7 +389,11 @@ describe.skipIf(!TESTBASE_URL)('bevis-sakene i målmodellen over HTTP (#933)', (
       aktor: bane.aktor,
     };
     await kjoer(f, minne, { valg: { klokke: veggklokke } });
-    const iMinnet = visning(utledJournal(await minne.journal(), KJERNE), KJERNE.regler);
+    const journal = await minne.journal();
+    const iMinnet = {
+      journal: radene(journal),
+      visning: visning(utledJournal(journal, KJERNE), KJERNE.regler),
+    };
     expect(normalisert(JSON.parse(fraServeren))).toEqual(normalisert(iMinnet));
   });
 });
