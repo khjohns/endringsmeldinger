@@ -33852,6 +33852,44 @@ tekst = '''
 anbefalt = true
 
 [[gruppe.vedtak]]
+id = "LV-U94"
+dato = 2026-12-04
+hvem = "oppdragsgiver"
+kilde = ["#2665", "#1046"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst 04.12 av orkestratoren for #1065, fra [#2665](https://github.com/khjohns/endringsmeldinger/issues/2665): «Hvilke brev skal få veiledningen om varsel med frist når leveringen er stanset?» Bakgrunnen: LV-U16 sier at visningen ved et varsel med frist sier at varselet bør sendes utenfor appen og registreres. Svaret på S-10 i BF-01 avgjør bare at et svar fra byggherren som påberoper at et varsel kom for sent, er et varsel med frist. Anbefaling: B. Etter svaret ble det stilt et oppfølgingsspørsmål med spørsmålsverktøyet: «Du svarte B på #2665 (stanset levering), men at teksten ikke sier «Løsningen avgjør ikke om brevet er et varsel med frist». Gjelder det vedtaksteksten, slik at setningen tas ut av vedtaket?»'''
+valgt = "B"
+svar = '''
+Oppdragsgiver 04.12, ordrett: «B - men teksten sier ikke "Løsningen avgjør ikke om brevet er et varsel med frist", selv om det er riktig at løsningen ikke avgjør det.» På oppfølgingsspørsmålet, ordrett: «Ta setningen ut». Valgt: B, uten setningen.'''
+forhold = [{ art = "presiserer", vedtak = "lv-u16" }]
+folge = '''
+Bygges i #1046.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Er leveringen av et brev til prosjekthotellet stanset, sier visningen at brevet er et varsel med frist når det er et varsel eller et krav fra totalentreprenøren, et svar fra byggherren som kontrakten krever innen en frist, eller en påberopelse av at et varsel eller svar kom for sent (punkt 5). For de andre brevene vises ingen veiledning. Presiserer LV-U16.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B som stilt"
+tekst = '''
+Er leveringen av et brev til prosjekthotellet stanset, sier visningen ved hvert brev at det kan ha en frist etter kontrakten, og at det bør sendes utenfor løsningen og legges til i saken. Løsningen avgjør ikke om brevet er et varsel med frist. Presiserer LV-U16.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Er leveringen av et brev til prosjekthotellet stanset, sier visningen ved hvert brev at det kan ha en frist etter kontrakten, og at det bør sendes utenfor løsningen og legges til i saken. Presiserer LV-U16.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Som A, men bare varslene og kravene fra totalentreprenøren og påberopelsen av at et varsel kom for sent er varsler med frist. Ved de andre brevene sier visningen at brevet kan ha en frist, som i B. Presiserer LV-U16.'''
+forkastet = true
+
+[[gruppe.vedtak]]
 klasse = "vedtak"
 id = "OV-U130"
 dato = 2026-12-03
