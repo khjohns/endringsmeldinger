@@ -201,7 +201,9 @@
   const kanOppgiDatoen = $derived(girSaerskilt && !sisteKunnskapsdato);
   const saerskiltI = $derived(girSaerskilt ? null : saerskiltvarselet);
   const iDag = dagensDato();
-  const kommando = $derived(vederlagskravet(v, varslene, kanOppgiDatoen));
+  // LV-U75: standpunktet til svaret på kravet som erstattes. Et krav lagt til har ingen brevtekst.
+  const standpunktTil = $derived(lagtTil ? null : svarbrevet);
+  const kommando = $derived(vederlagskravet(v, varslene, kanOppgiDatoen, !!standpunktTil));
   const vedlegg = $derived(vedleggIKravet(v, varslene));
   const varselkolonner = $derived(
     lagtTil ? KRAVSKJEMA.varselkolonnerLagtTil : KRAVSKJEMA.varselkolonner
@@ -1053,6 +1055,23 @@
       hjemmel="34.1.2"
       onregistrer={kanRegistrereVarsel && onvarsle ? () => onvarsle(true, '34.1.2') : undefined}
     />
+  {/if}
+
+  {#if standpunktTil}
+    <section class="seksjon" id={id('standpunkt')} aria-labelledby={id('standpunkt-tittel')}>
+      <div class="seksjonshode">
+        <h3 class="fyller" id={id('standpunkt-tittel')}>
+          <Valgfri>{KRAVSKJEMA.standpunkt(standpunktTil)}</Valgfri>
+        </h3>
+      </div>
+      <Tekstomraade
+        id={id('standpunkt-felt')}
+        merketAv={id('standpunkt-tittel')}
+        hjelp={KRAVSKJEMA.standpunktHjelp}
+        rader={3}
+        bind:verdi={() => v.standpunkt ?? '', (t) => (v.standpunkt = t)}
+      />
+    </section>
   {/if}
 
   <section

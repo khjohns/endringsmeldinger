@@ -6,6 +6,7 @@
  * forespørsel etter punkt 33.6.2 (U-11, VS-U17).
  */
 
+import { INNLEDNINGEN } from '#kjerne/frosset/tekst.ts';
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import { utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
@@ -44,6 +45,8 @@ export interface Fristkravvalg {
   begrunnelse: string;
   /** Begrunnelsen etter punkt 33.6.2 annet ledd b. */
   grunnB: string;
+  /** TEs standpunkt til byggherrens svar i en ny kravversjon (LV-U75). */
+  standpunkt?: string;
 }
 
 let teller = 0;
@@ -105,10 +108,13 @@ const fristen = (p: Fristpostvalg): Record<string, unknown> =>
  * VS-U16), begrunnelsen etter punkt 33.6.2 annet ledd b (VS-U17), eller kravet. Kravet er
  * varselet når saken ikke har et (`varselVedKravet` i kjernen), og et krav mens forespørselen er
  * ubesvart, svarer på den (`kommandoer/skriving.ts`). Kjernen avviser det den ikke godtar.
+ * Standpunktet til svaret sendes som begrunnelsen i innledningen bare når skjemaet viser feltet
+ * (`medStandpunkt`, LV-U75).
  */
 export function fristkravet(
   v: Fristkravvalg,
-  foresporsel: string | null = null
+  foresporsel: string | null = null,
+  medStandpunkt = false
 ): Record<string, unknown> {
   if (v.hva === 'varsel')
     return v.utenfor
@@ -117,6 +123,7 @@ export function fristkravet(
   if (foresporsel && v.bokstav === 'b')
     return { type: 'foresporselssvar', gjelder: foresporsel, utdypning: v.grunnB };
   const trekker = v.frister.filter((p) => p.trukket && p.id).map((p) => p.id!);
+  const standpunkt = medStandpunkt ? v.standpunkt?.trim() : '';
   return definert({
     type: 'krav',
     spor: 'frist',
@@ -127,6 +134,7 @@ export function fristkravet(
     // VS-U34, C1 i #2056: kjernen skriver varselet som et eget brev med typen før kravet.
     varsel: v.utenfor ? registreringen(v.utenfor) : undefined,
     utdypning: v.begrunnelse,
+    utdypninger: standpunkt ? { [INNLEDNINGEN]: standpunkt } : undefined,
   });
 }
 

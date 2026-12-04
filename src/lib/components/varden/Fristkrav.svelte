@@ -248,7 +248,9 @@
     lagtTil ? kommandoenLagtTil(fristkravet(gjeldende) as { type: 'krav' }, lagtTil) : null
   );
   const vedleggLagtTil = $derived(vedleggskart(lagtTil?.vedlegg ?? []));
-  const kommando = $derived(fristkravet(gjeldende, foresporsel));
+  // LV-U75: standpunktet til svaret på kravet som erstattes. Et krav lagt til har ingen brevtekst.
+  const standpunktTil = $derived(lagtTil || modus !== 'krav' ? null : svaret);
+  const kommando = $derived(fristkravet(gjeldende, foresporsel, !!standpunktTil));
   const vedlegg = $derived(vedleggIFristkravet(gjeldende));
   const overskriftene = $derived.by(() => {
     const brev =
@@ -775,6 +777,19 @@
       hjemmel="33.4"
       onregistrer={kanRegistrere ? registrerVarselet : undefined}
     />
+  {/if}
+
+  {#if standpunktTil}
+    <Spoersmaal>
+      <Tekstomraade
+        id={id('standpunkt')}
+        etikett={KRAVSKJEMA.standpunkt(standpunktTil)}
+        hjelp={KRAVSKJEMA.standpunktHjelp}
+        valgfri
+        rader={3}
+        bind:verdi={() => v.standpunkt ?? '', (t) => (v.standpunkt = t)}
+      />
+    </Spoersmaal>
   {/if}
 
   {#if kanVarsle}
