@@ -22,7 +22,7 @@ import {
   utledJournal,
   vurder,
 } from '../kommandoer/skriving.ts';
-import { P1, medKravpostIder, mellomlager } from './klient.ts';
+import { P1, medKravpostIder, medSvaretUtenforLoesningen, mellomlager } from './klient.ts';
 import type { Avsnitt, Brevhode, Journalrad, Krav, Opplysning, Part, Sakskode } from '../typer.ts';
 import type { Utledning } from '../utledning/utled.ts';
 import { KJERNE } from '../versjon.ts';
@@ -142,7 +142,7 @@ export function sak(
     return structuredClone({ ...kommando, innhold: { ...innhold, kravposter } });
   };
   const prov = (part: Part, kommando: Data, kjerne = KJERNE): Utfall => {
-    const k = medIder(kommando);
+    const k = medSvaretUtenforLoesningen(medIder(kommando), utledJournal(journal, kjerne));
     try {
       const vedlegg = mellomlager(k);
       const vist = forhaandsvis(structuredClone(k), kontekst(part), journal, kjerne, vedlegg);
@@ -166,7 +166,7 @@ export function sak(
   const visRad = (part: Part, kommando: Data, kjerne = KJERNE): Journalrad | null => {
     try {
       const vist = forhaandsvis(
-        medIder(kommando),
+        medSvaretUtenforLoesningen(medIder(kommando), utledJournal(journal, kjerne)),
         kontekst(part),
         journal,
         kjerne,

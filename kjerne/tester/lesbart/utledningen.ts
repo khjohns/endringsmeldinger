@@ -332,7 +332,15 @@ export const UTLEDNINGEN: Lesbar[] = [
     'Dokument',
     'relasjon',
     'id',
-    [ELDRE_KRAV, VARSLER_I_ELDRE_KRAV, SOM_GJELDER, VED_SVARENE, FOR_KRAVPOSTEN],
+    [
+      ELDRE_KRAV,
+      VARSLER_I_ELDRE_KRAV,
+      SOM_GJELDER,
+      VED_SVARENE,
+      FOR_KRAVPOSTEN,
+      // GR-U34 punkt 6: korrespondansen henvisningen viser til, før henvisningen.
+      'utledning/utled.ts:kontrollerHenvisningeneTilSvar',
+    ],
   ],
   [
     'Krav',

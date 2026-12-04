@@ -83,3 +83,12 @@ export function registrerOppsett() {
     vi.restoreAllMocks();
   });
 }
+
+/**
+ * OV-U45: svarer «nei» på spørsmålet om svaret utenfor løsningen når skjemaet stiller det, så en
+ * test av noe annet i svaret kan se brevet. Testene av spørsmålet står i `SvaretUtenfor.test.ts`.
+ */
+export async function svarNeiUtenfor() {
+  const nei = screen.queryByRole('radio', { name: /^Nei, ikke på brev/ });
+  if (nei instanceof HTMLInputElement && !nei.checked) await fireEvent.click(nei);
+}

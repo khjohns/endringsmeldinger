@@ -1,6 +1,21 @@
 /** Byggherrens svar på forholdet, NS 8407 § 32.2 og § 32.3. Port av `regler/forhold.py`. */
 
 import type { Forholdsresultat, Hovedkategori, Underkategori } from './typer.ts';
+import type { Spor } from '../typer.ts';
+
+/** GR-U34 punkt 1 og GR-U23: brevet har forbeholdet eller henvisningen (OV-U45). */
+export function forbeholdetGjelder(
+  svarene: readonly { spor: Spor }[],
+  forholdetBesvart: boolean,
+  avklartVedFrafall: boolean
+): boolean {
+  return (
+    svarene.some((x) => x.spor !== 'forhold') &&
+    !svarene.some((x) => x.spor === 'forhold') &&
+    !forholdetBesvart &&
+    !avklartVedFrafall
+  );
+}
 
 export function foersteUnderkategori(
   underkategori: string | string[] | null | undefined

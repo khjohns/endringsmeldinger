@@ -228,6 +228,8 @@ async function provRegistrering(
           delete s.utdypning;
           delete s.utdypninger;
         }
+      // GR-U34 punkt 1: forbeholdet og henvisningen står bare i et brev fra løsningen.
+      delete kommando.svart_utenfor_loesningen;
       Object.assign(kommando, { sendt, ...felt });
       for (const [felt, verdi] of Object.entries(kommando))
         if (verdi === undefined) delete kommando[felt];

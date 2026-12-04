@@ -427,6 +427,27 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     ).toBe('UGYLDIG_VURDERING');
   });
 
+  it('#1905 punkt 3: også «i tide» etter punkt 33.6.1 avvises når kravet svarer på forespørselen, fordi laget ikke finnes (KA-U78 siste setning)', () => {
+    const { s } = medForesporsel();
+    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    const svaret = (spesifisering: Record<string, unknown>) => ({
+      type: 'brev',
+      svar: [
+        svar(
+          'frist',
+          s.krav('frist'),
+          { ...FRIST_FULLT[0], foresporsel_svar_ok: true, ...spesifisering },
+          { resultat: 'godkjent', godkjent_dager: 20 }
+        ),
+      ],
+    });
+    expect(s.avvist('BH', svaret({ spesifisert_krav_ok: true }))).toBe('UGYLDIG_VURDERING');
+    expect(
+      s.avvist('BH', svaret({ spesifisert_krav_ok: undefined })),
+      'kontrollsak: uten spørsmålet'
+    ).toBeNull();
+  });
+
   it('VS-U17: «svaret kom for sent» etter § 33.6.2 tredje ledd avslår kravet prinsipalt, med teksten i setning 4', () => {
     const { s } = medForesporsel();
     s.send('TE', utenFelt(FRISTKRAV, 'varsel'));

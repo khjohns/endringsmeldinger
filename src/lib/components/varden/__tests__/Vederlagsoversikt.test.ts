@@ -267,7 +267,7 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     );
   });
 
-  it('leveringen til Catenda står ved svaret med akseptfristen, og ved et brev som ikke er levert ennå (G-5, U-11, HF-U23 punkt 4)', async () => {
+  it('leveringen til prosjekthotellet står ved svaret med akseptfristen, og ved et brev som ikke er levert ennå (G-5, U-11, HF-U23 punkt 4)', async () => {
     const u = await utledning(BF44.steg);
     const alle = brevene(u);
     const svaret = alle.find((b) => b.art === 'svar' && b.spor.includes('vederlag'))!;
@@ -279,9 +279,9 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
       onles: () => {},
       vist: svaret.id,
       levering: new Map([
-        [svaret.id, enDagSenere],
-        [nyest!.id, null],
-        [eldst!.id, eldst!.registrert],
+        [svaret.id, { levert: enDagSenere, stanset: false }],
+        [nyest!.id, { levert: null, stanset: false }],
+        [eldst!.id, { levert: eldst!.registrert, stanset: false }],
       ]),
     });
     const linjer = [...document.querySelectorAll('.levering')];
@@ -289,20 +289,65 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     const [vedSvaret, ikkeLevert] = linjer;
     expect(vedSvaret!.closest('li')?.textContent).toContain('Akseptfrist');
     expect(vedSvaret!.textContent).toMatch(
-      /^Sendt kl\.\u00a0\d{2}\.\d{2}\. Levert til Catenda \d{1,2}\. \p{L}+ \d{4} kl\.\u00a0\d{2}\.\d{2}\.$/u
+      /^Sendt kl\.\u00a0\d{2}\.\d{2}\. Levert til prosjekthotellet \d{1,2}\. \p{L}+ \d{4} kl\.\u00a0\d{2}\.\d{2}\.$/u
     );
     expect(ikkeLevert!.textContent).toMatch(
-      /^Sendt kl\.\u00a0\d{2}\.\d{2}\. Ikke levert til Catenda ennå\.$/
+      /^Sendt kl\.\u00a0\d{2}\.\d{2}\. Ikke bekreftet levert til prosjekthotellet ennå\.$/
     );
   });
 
   it('et registrert brev uten dokument og et brev uten oppdrag står ikke i leveringene (#2026)', () => {
     expect([
       ...leveringene([
-        { event_id: 'a', filnavn: 'K201-KOE-001-01.pdf', levert: null },
-        { event_id: 'b', filnavn: null, levert: null },
+        { event_id: 'a', filnavn: 'K201-KOE-001-01.pdf', levert: null, stanset: false },
+        { event_id: 'b', filnavn: null, levert: null, stanset: false },
       ]),
-    ]).toEqual([['a', null]]);
+    ]).toEqual([['a', { levert: null, stanset: false }]]);
+  });
+
+  it('en levert levering er ikke stanset, også når jobben for topicen er parkert (LV-U16)', () => {
+    expect([
+      ...leveringene([
+        { event_id: 'a', filnavn: 'a.pdf', levert: null, stanset: true },
+        { event_id: 'b', filnavn: 'b.pdf', levert: '2026-10-08T08:05:00Z', stanset: true },
+      ]),
+    ]).toEqual([
+      ['a', { levert: null, stanset: true }],
+      ['b', { levert: '2026-10-08T08:05:00Z', stanset: false }],
+    ]);
+  });
+
+  const raden = (id: string) => document.querySelector<HTMLElement>(`li[data-brev-id="${id}"]`)!;
+
+  it('et stanset brev sier det med veiledningen i tråden, også lukket, og ikke «ikke levert ennå» (LV-U16, LV-U94)', async () => {
+    const u = await utledning(BF44.steg);
+    const alle = brevene(u);
+    const [eldst, nyest] = alle.filter((b) => b.art === 'krav' && b.spor.includes('vederlag'));
+    render(Vederlagsoversikt, {
+      u,
+      betegnelser: { forhold: null, vederlag: null, frist: null },
+      onles: () => {},
+      levering: new Map([
+        [nyest!.id, { levert: null, stanset: true }],
+        [eldst!.id, { levert: null, stanset: false }],
+      ]),
+    });
+    const stansede = [...document.querySelectorAll('[data-stanset]')];
+    expect(stansede).toHaveLength(1);
+    const [stanset] = stansede;
+    expect(stanset!.closest('li')).toBe(raden(nyest!.id));
+    expect(stanset!.textContent).toContain('Leveringen til prosjekthotellet er stanset');
+    expect(stanset!.textContent).toContain(
+      'Kontrakten kan ha en frist for brevet. Totalentreprenøren bør derfor også sende det på annen måte, og legge det til i saken etterpå med «Legg til korrespondanse».'
+    );
+    // Veiledningen gjelder begge parter som leser tråden, så «du» står bare i kvitteringen.
+    expect(stanset!.textContent).not.toContain('du kan sende');
+    expect(raden(nyest!.id).textContent).not.toContain(
+      'Ikke bekreftet levert til prosjekthotellet ennå'
+    );
+    expect(raden(eldst!.id).textContent).toContain(
+      'Ikke bekreftet levert til prosjekthotellet ennå'
+    );
   });
 
   it('datoen TE oppgir og avstanden i kalenderdager står under brevet med varselet etter punkt 34.1.2 (U-8, G-6)', async () => {

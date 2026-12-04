@@ -49,6 +49,8 @@ export { elementenesSpor } from '#kjerne/kommandoer/handlinger.ts';
  * rettingene (MM-U59 punkt 8 og 18, MM-U63), for tråden og skjemaene i Varden (BF-50).
  */
 export { detSomRettes } from '#kjerne/kommandoer/rettingen.ts';
+// GR-U34 punkt 6: dokumentene byggherren kan vise til i henvisningen (`svaretutenfor.ts`).
+export { korrespondansenFraByggherren } from '#kjerne/kommandoer/nyttelast.ts';
 export {
   datoenDetBleSendt,
   datoenSomGjelder,
