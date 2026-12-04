@@ -225,6 +225,21 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
     );
   });
 
+  it('MM-U68: korrigeringen avvises og tilbys ikke etter at totalentreprenøren har trukket påberopelsen', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const kommando = korrigering(s, 'paalegg_mottatt', '2026-09-20');
+    const noekkel = `korrigere:${kommando.gjelder}`;
+    expect(handlinger(s.u(), 'TE'), 'kontrollsak: før trekket tilbys den').toContain(noekkel);
+    expect(s.avvist('TE', kommando), 'kontrollsak: før trekket godtas den').toBeNull();
+    s.send('TE', { type: 'trekk', spor: 'forhold' });
+    expect(handlinger(s.u(), 'TE')).not.toContain(noekkel);
+    expect(s.avvist('TE', kommando)).toBe('KRAV_TRUKKET');
+    expect(s.avvisning('TE', kommando)?.melding).toBe(
+      'Totalentreprenøren har trukket påberopelsen, så datoen kan ikke korrigeres.'
+    );
+  });
+
   it('TEs forklaring står i fritekst under den vedtatte teksten og er valgfri (MM-U53)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
