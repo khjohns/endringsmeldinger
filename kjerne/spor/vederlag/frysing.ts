@@ -36,6 +36,7 @@ import {
   krevdProduktivitet,
   kravposterI,
   produktivitetspostI,
+  type Produktivitetspost,
   postenIStandpunktet,
   postenSomStandpunktetGjelder,
   svaretGjelderEtVarsel,
@@ -626,6 +627,28 @@ export function kontrollerProduktivitetsposten(v: Svarvurdering, krav: Krav): vo
   if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
 }
 
+/**
+ * `kontrollerOppgjoersformen` for den særskilte posten, med feilene på feltene i kommandoen
+ * (`PRODUKTIVITETSFELT`), som de andre feilene for posten.
+ */
+function kontrollerOppgjoersformenISaerskilt(v: Svarvurdering, post: Produktivitetspost): void {
+  try {
+    kontrollerOppgjoersformen('produktivitet', produktivitetsvurdering(v), post);
+  } catch (e) {
+    if (!(e instanceof UgyldigVurdering)) throw e;
+    throw new UgyldigVurdering(
+      Object.fromEntries(
+        Object.entries(e.feil).map(([felt, grunn]) => [
+          PRODUKTIVITETSFELT[
+            felt.replace(/^produktivitet\./, '') as keyof typeof PRODUKTIVITETSFELT
+          ] ?? felt,
+          grunn,
+        ])
+      )
+    );
+  }
+}
+
 /** Utregningen av vederlaget av postene i kravet (§ 34). */
 function regnUtVederlag(
   v: Svarvurdering,
@@ -645,7 +668,7 @@ function regnUtVederlag(
   for (const { post, svar } of kravpostvurderinger(v, krav))
     kontrollerOppgjoersformen(post.betegnelse, svar, post);
   const saerskilt = produktivitetspostI(krav);
-  if (saerskilt) kontrollerOppgjoersformen('produktivitet', produktivitetsvurdering(v), saerskilt);
+  if (saerskilt) kontrollerOppgjoersformenISaerskilt(v, saerskilt);
   const { svar, felt } = svaretFraVurderingene(v, krav, hovedkategori, staar);
   let r: Vederlagsberegning;
   try {

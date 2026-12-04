@@ -1229,6 +1229,54 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       ]);
     });
 
+    it('en feil i oppgjørsformen for posten står på feltet i kommandoen (OV-U106)', () => {
+      const s = sakMedPost();
+      expect(
+        s.avvisning('BH', {
+          type: 'brev',
+          svar: [
+            svar('vederlag', s.krav('vederlag'), {
+              ...p1,
+              produktivitet_vurdering: 'godkjent',
+              produktivitet_varslet_i_tide: true,
+              produktivitet_aksepterer: true,
+              produktivitet_oensket_oppgjoersform: 'enhetspriser',
+            }),
+          ],
+        })
+      ).toMatchObject({
+        regel: 'UGYLDIG_VURDERING',
+        melding: expect.stringContaining('produktivitet_oensket_oppgjoersform: gjelder bare når'),
+      });
+    });
+
+    it('en lagret oppgjørsform for både en kravpost og den særskilte posten er ikke forstått (OV-U106, MM-U2)', () => {
+      const medKopi = (endre: (standpunkter: Data[]) => void) => {
+        const s = sakMedPost();
+        const rad = brevet(
+          s,
+          { ...postene, produktivitet_varslet_i_tide: true },
+          { resultat: 'delvis_godkjent', godkjent_beloep: 130000 }
+        );
+        const kopi = structuredClone(lagret(rad));
+        kopi.id = randomUUID();
+        kopi.erstatter = lagret(rad).id;
+        for (const p of kopi.standpunkter as Data[]) p.id = randomUUID();
+        endre(kopi.standpunkter as Data[]);
+        return () => s.rad('BH', { svar: [kopi] });
+      };
+      expect(
+        medKopi(() => {}),
+        'kontrollsak: en uendret kopi'
+      ).not.toThrow();
+      expect(
+        medKopi((standpunkter) => {
+          const form = standpunkter.find((p) => p.art === 'oppgjoersform' && p.saerskilt)!;
+          form.gjelder = standpunkter.find((p) => p.art === 'oppgjoersform' && p.gjelder)!.gjelder;
+        })
+      ).toThrow('oppgjørsformen gjelder ikke nøyaktig én post');
+    });
+
     it('standpunktet til oppgjørsformen for posten er påkrevd, som for en kravpost (OV-U106, KA-U57 (d))', () => {
       const s = sakMedPost();
       const uten = {

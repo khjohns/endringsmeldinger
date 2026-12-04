@@ -498,6 +498,9 @@ function standpunktIVederlaget(
   const vederlag = utregningIVederlaget(utregning);
   switch (art) {
     case 'oppgjoersform': {
+      // OV-U106: standpunktet gjelder kravposten eller den særskilte posten, ikke begge (MM-U2).
+      if ('gjelder' in e === 'saerskilt' in e)
+        throw new Uforstaatt(`${sti}: oppgjørsformen gjelder ikke nøyaktig én post`);
       const hjemmel = e.hjemmel as '34.2.2' | '34.3' | '34.4';
       const kreverTilbud = e.krever_tilbud === true;
       // Arbeidsvalget i #479: oppgjørsformen byggherren mener, står bare uten aksept. KA-U71 og

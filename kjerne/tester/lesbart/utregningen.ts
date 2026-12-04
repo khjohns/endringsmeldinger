@@ -233,6 +233,13 @@ export const UTREGNINGEN: Lesbar[] = [
       'spor/vederlag/kommando.ts:spoersmaaleneIVederlaget',
     ],
   ],
+  // OV-U106: feilene i oppgjørsformen for den særskilte posten på feltene i kommandoen.
+  [
+    'PRODUKTIVITETSFELT',
+    'kommando',
+    'vurdering godkjent_beloep varslet_i_tide begrenset_beloep aksepterer oensket_oppgjoersform krever_tilbud',
+    ['spor/vederlag/frysing.ts:kontrollerOppgjoersformenISaerskilt'],
+  ],
   // KA-U59: til svaret per kravpost er bygget, avvises et svar på et krav med rigg og drift (#1663).
   [
     'spor/vederlag/format.ts',
