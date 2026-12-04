@@ -43,6 +43,7 @@
     fristtabellen,
     handlingerISporet,
     innleggSomViserTil,
+    akseptenOmfatter,
     kravposterUtenFastBeloep,
     datolinjene,
     kunnskapsdatoTilbudt,
@@ -498,14 +499,6 @@
   const enighet = $derived(
     akseptkommando ? (kjernesak.forhaandsvist(akseptkommando)?.spor[spor].enighet ?? null) : null
   );
-  // Hjemlene for innsigelsene mot varslene som har virkning, uten § 34.4 (KA-U64), hver én gang.
-  const paaberopt = $derived([
-    ...new Set(
-      (svaret?.standpunkter ?? []).flatMap((s) =>
-        s.art === 'rettidighet' && !s.iTide && s.hjemmel !== '34.4' ? [s.hjemmel] : []
-      )
-    ),
-  ]);
 
   /** Teksten for et varsel med hjemmelen, og ellers teksten i `OMTALE`. */
   function innsigelsestekst(n: string): string | null {
@@ -545,7 +538,7 @@
     if (!svarbrevet) return [];
     const oversittet = kjernesak.akseptfristenAkseptenOversitter(kommando, spor);
     return [
-      ...paaberopt.map((h) => STILLING.omfatter(h, spor)),
+      ...akseptenOmfatter(svaret?.standpunkter ?? [], spor),
       ...(enighet?.grunnlag.utfall.beloep !== undefined
         ? STILLING.beloepet(
             enighet.grunnlag.utfall.beloep,
@@ -557,6 +550,7 @@
         ? [STILLING.vilkaar]
         : []),
       STILLING.kilde(svarbrevet),
+      STILLING.heleSvaret(svarbrevet),
       ...(oversittet ? [STILLING.etterAkseptfristen(oversittet)] : []),
       // S-2 i #2014 (OV-U110, HF-U29 punkt 8): enigheten om et eldre svar, og om svaret stemmer med den.
       ...enighetslinjer(
