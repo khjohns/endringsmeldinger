@@ -37,20 +37,27 @@ export interface Varselvalg extends Korrespondansevalg {
   som: string | null;
 }
 
-/** Én kravpost i skjemaet. Tekstfeltene står som TE skrev dem, og beløpene leses med `lesKroner`. */
-export interface Kravpostvalg {
+/**
+ * Oppgjørsformen i en kravpost eller den særskilte vederlagsjusteringen, med beløpet, anslaget og
+ * overslaget som TE skrev dem. Beløpene leses med `lesKroner` (KA-U72, OV-U106).
+ */
+export interface Oppgjoersvalg {
+  form: Oppgjoersform | null;
+  beloep: string;
+  anslag: string;
+  overslag: string;
+}
+
+/** Én kravpost i skjemaet. */
+export interface Kravpostvalg extends Oppgjoersvalg {
   /** Nøkkelen i skjemaet: `id` for en post fra forrige versjon, ellers `ny-<n>`. */
   noekkel: string;
   /** Kravpostens `id` og betegnelse fra en tidligere versjon (KA-U56, KA-U75). */
   id: string | null;
   betegnelse: string | null;
   beskrivelse: string;
-  form: Oppgjoersform | null;
-  beloep: string;
   /** Justerte enhetspriser etter § 34.3.2, for enhetspriser (KA-U68). */
   justert: boolean | null;
-  anslag: string;
-  overslag: string;
   pns: string;
   /** TE trekker posten fra forrige versjon (KA-U56). */
   trukket: boolean;
@@ -60,7 +67,7 @@ export interface Kravpostvalg {
 export interface Kravvalg {
   poster: Kravpostvalg[];
   /** Kravet etter § 34.1.3 annet ledd, eller `null` uten posten. */
-  saerskilt: Saerskiltvalg | null;
+  saerskilt: Saerskiltpostvalg | null;
   /** TE trekker den særskilte vederlagsjusteringen fra forrige versjon (KA-U83). */
   trekkerSaerskilt?: boolean;
   /** Forbeholdet i kravet (LV-U74). */
@@ -73,20 +80,23 @@ export interface Kravvalg {
 }
 
 /**
- * Den særskilte vederlagsjusteringen: én post med én oppgjørsform, med beløpet, anslaget og
- * overslaget som tekst som i en kravpost (OV-U106, OV-U107). `klarOver` er datoen TE ble klar over
- * at utgiftene ville påløpe, når kravet gir varselet (U-1 i BF-48).
+ * Den særskilte vederlagsjusteringen: én post med én oppgjørsform som en kravpost (OV-U106,
+ * OV-U107). `klarOver` er datoen TE ble klar over at utgiftene ville påløpe, når kravet gir
+ * varselet (U-1 i BF-48).
  */
-export type Saerskiltvalg = Pick<Kravpostvalg, 'form' | 'beloep' | 'anslag' | 'overslag'> & {
+export interface Saerskiltpostvalg extends Oppgjoersvalg {
   klarOver?: string;
-};
+}
 
-export const tomtSaerskiltvalg = (): Saerskiltvalg => ({
+export const tomtOppgjoer = (): Oppgjoersvalg => ({
   form: null,
   beloep: '',
   anslag: '',
   overslag: '',
 });
+
+/** Den særskilte posten i `Mangel.post`, ved siden av nøklene til kravpostene. */
+export const SAERSKILT = 'saerskilt';
 
 export const tomtVarselvalg = (): Varselvalg => ({
   ...tomKorrespondanse(),
@@ -105,16 +115,23 @@ export function nyKravpost(v: Kravvalg): Kravpostvalg {
     id: null,
     betegnelse: null,
     beskrivelse: '',
-    form: null,
-    beloep: '',
+    ...tomtOppgjoer(),
     justert: null,
-    anslag: '',
-    overslag: '',
     pns: '',
     trukket: false,
     varsel: tomtVarselvalg(),
   };
 }
+
+/** Oppgjørsformen og tallene i en post fra en tidligere versjon. */
+export const fraOppgjoer = (
+  p: Pick<Kravpost, 'oppgjoersform' | 'beloep' | 'anslag' | 'kostnadsoverslag'>
+): Oppgjoersvalg => ({
+  form: p.oppgjoersform,
+  beloep: tekst(p.beloep),
+  anslag: tekst(p.anslag),
+  overslag: tekst(p.kostnadsoverslag),
+});
 
 /** Kravposten fra en tidligere versjon slik den sto, så TE kan endre den (KA-U56, KA-U75). */
 export const fraKravpost = (p: Kravpost): Kravpostvalg => ({
@@ -122,11 +139,8 @@ export const fraKravpost = (p: Kravpost): Kravpostvalg => ({
   id: p.id,
   betegnelse: p.betegnelse,
   beskrivelse: p.beskrivelse,
-  form: p.oppgjoersform,
-  beloep: tekst(p.beloep),
+  ...fraOppgjoer(p),
   justert: p.oppgjoersform === 'enhetspriser' ? (p.justert ?? false) : null,
-  anslag: tekst(p.anslag),
-  overslag: tekst(p.kostnadsoverslag),
   pns: p.pns ?? '',
   trukket: false,
   // Varselet en tidligere versjon viste til, står i den versjonen (VS-U54).
@@ -148,13 +162,7 @@ export function startvalg(u: Utledning, eldre: Eldrekrav | null = null): Kravval
   }
   v.poster = kravposterI(krav).map(fraKravpost);
   const post = innholdIVederlaget(krav).saerskilt.produktivitet;
-  if (post)
-    v.saerskilt = {
-      form: post.oppgjoersform,
-      beloep: tekst(post.beloep),
-      anslag: tekst(post.anslag),
-      overslag: tekst(post.kostnadsoverslag),
-    };
+  if (post) v.saerskilt = fraOppgjoer(post);
   return v;
 }
 
@@ -280,7 +288,7 @@ export function vederlagskravet(
 }
 
 /** Beløpet, anslaget eller overslaget oppgjørsformen tar, som i kommandoen (KA-U72, OV-U106). */
-const beloepene = (p: Saerskiltvalg) => ({
+const beloepene = (p: Oppgjoersvalg) => ({
   beloep: p.form === 'tilbud' ? beloepet(p.beloep) : undefined,
   anslag: p.form === 'enhetspriser' ? beloepet(p.anslag) : undefined,
   kostnadsoverslag: p.form === 'regningsarbeid' ? beloepet(p.overslag) : undefined,
@@ -296,6 +304,15 @@ export function vedleggIKravet(v: Kravvalg, varslene: readonly (Varselet | null)
       return valg.art === 'dokument' ? valg.vedlegg : [];
     })
   );
+}
+
+/** Det som mangler i oppgjørsformen, som feltet og teksten (OV-U106, KA-U72). */
+function oppgjoersfeil(p: Oppgjoersvalg): [string, string | null][] {
+  if (p.form === null) return [['form', KRAVSKJEMA.manglerForm]];
+  if (p.form === 'tilbud')
+    return [['beloep', beloepsfeil(p.beloep, true, KRAVSKJEMA.manglerBeloep)]];
+  if (p.form === 'enhetspriser') return [['anslag', beloepsfeil(p.anslag, false, '')]];
+  return [['overslag', beloepsfeil(p.overslag, false, '')]];
 }
 
 /** Feilen i et beløpsfelt, eller `null`. `paakrevd` sier om feltet må fylles ut. */
@@ -340,13 +357,10 @@ export function manglerIKravet(
         });
     };
     legg('beskrivelse', p.beskrivelse.trim() ? null : KRAVSKJEMA.manglerBeskrivelse);
-    legg('form', p.form === null ? KRAVSKJEMA.manglerForm : null);
-    if (p.form === 'tilbud') legg('beloep', beloepsfeil(p.beloep, true, KRAVSKJEMA.manglerBeloep));
-    if (p.form === 'enhetspriser') {
-      legg('justert', p.justert === null ? KRAVSKJEMA.manglerJustert : null);
-      legg('anslag', beloepsfeil(p.anslag, false, ''));
+    for (const [felt, t] of oppgjoersfeil(p)) {
+      if (felt === 'anslag') legg('justert', p.justert === null ? KRAVSKJEMA.manglerJustert : null);
+      legg(felt, t);
     }
-    if (p.form === 'regningsarbeid') legg('overslag', beloepsfeil(p.overslag, false, ''));
     const vs = varslene[i];
     if (vs?.art !== 'kravet') return;
     const valg = gjeldendeVarselvalg(v, p, vs);
@@ -372,20 +386,14 @@ export function manglerIKravet(
         legg(noekkel, t, noekkel);
   });
   if (v.saerskilt) {
-    const s = v.saerskilt;
-    const legg = (felt: string, t: string | null) => {
+    for (const [felt, t] of oppgjoersfeil(v.saerskilt))
       if (t)
         ut.push({
           felt: `${prefiks}-saerskilt-${felt}`,
-          post: null,
+          post: SAERSKILT,
           tekst: KRAVSKJEMA.iSaerskilt(t),
           ved: t,
         });
-    };
-    legg('form', s.form === null ? KRAVSKJEMA.manglerForm : null);
-    if (s.form === 'tilbud') legg('beloep', beloepsfeil(s.beloep, true, KRAVSKJEMA.manglerBeloep));
-    if (s.form === 'enhetspriser') legg('anslag', beloepsfeil(s.anslag, false, ''));
-    if (s.form === 'regningsarbeid') legg('overslag', beloepsfeil(s.overslag, false, ''));
     const klarOver = v.saerskilt.klarOver;
     if (sendes && klarOver && klarOver > sendes) {
       const t = KUNNSKAPSDATO.etterBrevet(klarOver, sendes);
@@ -396,7 +404,7 @@ export function manglerIKravet(
 }
 
 /** De faste beløpene og anslagene eller overslaget i posten, i øre, så summen ikke får avrundingsfeil. */
-function iOere(p: Saerskiltvalg): { faste: number; anslag: number } {
+function iOere(p: Oppgjoersvalg): { faste: number; anslag: number } {
   const oere = (t: string) => Math.round((beloepet(t) ?? 0) * 100);
   if (p.form === 'tilbud') return { faste: oere(p.beloep), anslag: 0 };
   if (p.form === 'enhetspriser') return { faste: 0, anslag: oere(p.anslag) };

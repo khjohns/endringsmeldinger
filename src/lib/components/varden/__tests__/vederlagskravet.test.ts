@@ -11,7 +11,7 @@ import {
   nyKravpost,
   startvalg,
   summene,
-  tomtSaerskiltvalg,
+  tomtOppgjoer,
   tomtVarselvalg,
   vederlagskravet,
   type Kravvalg,
@@ -159,11 +159,11 @@ describe('vederlagskravet', () => {
 
   it('summerer de faste beløpene for seg og anslagene for seg, også per PNS (U-3, U-5)', () => {
     const v = valg();
-    v.saerskilt = { ...tomtSaerskiltvalg(), form: 'tilbud', beloep: '40 000' };
+    v.saerskilt = { ...tomtOppgjoer(), form: 'tilbud', beloep: '40 000' };
     expect(summene(v)).toEqual({ faste: 250000, iKravpostene: 210000, anslag: 150000 });
     // OV-U106: posten etter en beregningsregel har anslaget som opplysning, ikke et krevd beløp.
     v.saerskilt = {
-      ...tomtSaerskiltvalg(),
+      ...tomtOppgjoer(),
       form: 'enhetspriser',
       beloep: '40 000',
       anslag: '30 000',
@@ -197,16 +197,16 @@ describe('trekket av den særskilte vederlagsjusteringen (KA-U83)', () => {
     const v = {
       ...valg(),
       trekkerSaerskilt: true,
-      saerskilt: { ...tomtSaerskiltvalg(), form: 'tilbud' as const, beloep: '40 000' },
+      saerskilt: { ...tomtOppgjoer(), form: 'tilbud' as const, beloep: '40 000' },
     };
     expect(vederlagskravet(v, [null, null]).innhold).not.toHaveProperty('trekker_saerskilt');
   });
 });
 
 describe('oppgjørsformen for den særskilte vederlagsjusteringen (OV-U106, OV-U107)', () => {
-  const medPost = (post: Partial<ReturnType<typeof tomtSaerskiltvalg>>) => ({
+  const medPost = (post: Partial<ReturnType<typeof tomtOppgjoer>>) => ({
     ...valg(),
-    saerskilt: { ...tomtSaerskiltvalg(), ...post },
+    saerskilt: { ...tomtOppgjoer(), ...post },
   });
   const posten = (v: Kravvalg) =>
     (vederlagskravet(v, [null, null]).innhold.saerskilt as { produktivitet: unknown })
