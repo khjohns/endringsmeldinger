@@ -390,11 +390,16 @@ describe.skipIf(!TESTBASE_URL)('tilgangsloggen i SQL Server (OBS-01, OBS-02)', (
         subject: catendaId(bh.subjekt),
         user_id: bh.id,
       });
+      // Listen og deaktiveringen flyttes en time tilbake sammen. Klokka i basen tikker i
+      // steg på flere millisekunder, så neste henting kan få samme tidspunkt som
+      // deaktiveringen, og da aktiverer den ikke medlemmet (#2497).
       await eier()
         .request()
         .input('p', prosjekt.id)
         .query(
-          'UPDATE koe.app_membership_sync SET synced_at = DATEADD(hour, -1, synced_at) WHERE project_id = @p'
+          `UPDATE koe.app_membership_sync SET synced_at = DATEADD(hour, -1, synced_at) WHERE project_id = @p;
+           UPDATE koe.app_project_memberships SET deactivated_at = DATEADD(hour, -1, deactivated_at)
+            WHERE project_id = @p AND deactivated_at IS NOT NULL`
         );
       const igjen = await fetch(`${server.url}/api/projects/${prosjekt.id}/members/sync`, {
         method: 'POST',
