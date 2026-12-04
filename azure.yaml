@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+#
+# Utrullingen til Azure med `azd provision` (#52). Bildene og taggen står i
+# infra/main.bicep, så `azd deploy` brukes ikke; se infra/README.md.
+name: endringsmeldinger
+infra:
+  provider: bicep
+  path: infra
+  module: main
+hooks:
+  preprovision:
+    posix:
+      shell: sh
+      run: ./infra/bygg-bilder.sh foer
+      continueOnError: false
+      interactive: false
+  postprovision:
+    posix:
+      shell: sh
+      run: ./infra/bygg-bilder.sh etter
+      continueOnError: false
+      interactive: false
