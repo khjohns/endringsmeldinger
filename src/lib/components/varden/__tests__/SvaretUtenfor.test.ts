@@ -47,7 +47,7 @@ async function svarskjemaet(journal: Journalrad[], valg?: Record<string, unknown
   render(Vederlagssvar, {
     kjernesak,
     u: kjernesak.utledning!,
-    ...(valg ? { valg } : {}),
+    ...(valg ? { valg: valg as never } : {}),
     onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
     onforkast: () => {},
   });
@@ -118,12 +118,12 @@ describe('spørsmålet om svaret utenfor løsningen (OV-U45, U-9 og D-10 i BF-08
     expect(sendt).toHaveLength(0);
     for (const mangel of [
       'Velg typen dokument.',
-      'Oppgi datoen for svaret.',
+      'Oppgi datoen svaret ble sendt.',
       'Oppgi en kort beskrivelse av dokumentet.',
     ])
       expect(screen.getByRole('link', { name: mangel })).toBeVisible();
     await radio('E-post');
-    await skriv(screen.getByLabelText('Datoen for svaret'), '2026-10-05');
+    await skriv(screen.getByLabelText('Datoen svaret ble sendt'), '2026-10-05');
     await skriv(screen.getByLabelText(/^Kort beskrivelse av dokumentet/), 'Svar fra prosjektleder');
     await seBrevet();
     expect(kommandoen(sendt).svart_utenfor_loesningen).toEqual({
@@ -172,14 +172,14 @@ describe('spørsmålet om svaret utenfor løsningen (OV-U45, U-9 og D-10 i BF-08
     await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
     await radio('Ja, på brev 1');
     await radio('Brev');
-    await skriv(screen.getByLabelText('Datoen for svaret'), '2026-10-05');
+    await skriv(screen.getByLabelText('Datoen svaret ble sendt'), '2026-10-05');
     await skriv(screen.getByLabelText(/^Kort beskrivelse av dokumentet/), 'Brev fra prosjektleder');
     await godkjennHele();
     await fireEvent.click(screen.getAllByRole('button', { name: 'Se brevet før sending' })[0]!);
     await fireEvent.click(await screen.findByRole('link', { name: 'Tilbake til utkastet' }));
     expect(screen.getByRole('radio', { name: 'Ja, på brev 1' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Brev' })).toBeChecked();
-    expect(screen.getByLabelText('Datoen for svaret')).toHaveValue('2026-10-05');
+    expect(screen.getByLabelText('Datoen svaret ble sendt')).toHaveValue('2026-10-05');
   });
 
   it('et svar fra utkastet på en tidligere versjon av påberopelsen står ikke (GR-U34 punkt 7, U-9 i BF-08)', async () => {

@@ -1605,7 +1605,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bilde('henvisning-dokumentene');
       await bh.getByRole('radio', { name: 'Et dokument som ikke er lagt til i saken' }).check();
       await bh.getByRole('radio', { name: 'E-post', exact: true }).check();
-      await bh.getByLabel('Datoen for svaret').fill('2026-09-16');
+      await bh.getByLabel('Datoen svaret ble sendt').fill('2026-09-16');
       await bh.getByLabel(/^Kort beskrivelse av dokumentet/).fill('Svar fra prosjektlederen');
       await bilde('henvisning-utfylt');
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();

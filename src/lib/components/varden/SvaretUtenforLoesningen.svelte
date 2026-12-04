@@ -44,8 +44,8 @@
   const eldre = $derived(alle.find((b) => b.id === eldreKrav?.dokument));
   const ikkeLagtTil = $derived(!dokumenter.length || svaret.dokument === '');
   const svarvalg = $derived([
-    { verdi: false, tekst: SVARET_UTENFOR.nei(gjeldende) },
     { verdi: true, tekst: SVARET_UTENFOR.ja(gjeldende) },
+    { verdi: false, tekst: SVARET_UTENFOR.nei(gjeldende) },
   ]);
   const dokumentvalg = $derived([
     ...dokumenter.map((b) => ({
@@ -60,9 +60,7 @@
 
 <section class="svaret-utenfor" aria-labelledby={`${uid}-ikke-besvart`}>
   <p class="ikke-besvart" id={`${uid}-ikke-besvart`}>
-    <strong
-      >{gjeldende ? SVARET_UTENFOR.ikkeBesvart(gjeldende) : SVARET_UTENFOR.ikkeBesvartUten}</strong
-    >
+    {gjeldende ? SVARET_UTENFOR.ikkeBesvart(gjeldende) : SVARET_UTENFOR.ikkeBesvartUten}
   </p>
   <Valg
     navn={id.svart}
@@ -71,6 +69,7 @@
     valg={svarvalg}
     bind:verdi={svaret.svart}
     feil={feil(id.svart)}
+    stablet
   />
   {#if svaret.svart}
     <div class="dokumentet">
@@ -92,6 +91,7 @@
           valg={typevalg}
           bind:verdi={svaret.dokumenttype}
           feil={feil(id.dokumenttype)}
+          stablet
         />
         <Datofelt
           id={id.dato}
@@ -121,8 +121,9 @@
     flex-direction: column;
     gap: var(--spacing-3);
   }
+  /* Grunnen til spørsmålet, dempet under spørsmålet i vekt (system.md, «To vekter på et valg»). */
   .ikke-besvart {
-    color: var(--ink);
+    color: var(--ink-2);
   }
   .dokumentet {
     display: flex;
