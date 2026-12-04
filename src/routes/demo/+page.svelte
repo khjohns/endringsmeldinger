@@ -91,7 +91,7 @@
     font-size: 12px;
     color: var(--ink-3);
     font-variant-numeric: tabular-nums;
-    padding-top: 3px;
+    padding-top: var(--spacing-1);
   }
   .tittel {
     display: block;
