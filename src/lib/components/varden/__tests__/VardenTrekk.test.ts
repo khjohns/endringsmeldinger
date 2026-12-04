@@ -9,11 +9,12 @@ import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import type { Spor } from '#kjerne/typer.ts';
+import { TREKKET } from '#lib/components/varden/tekster/index.ts';
 import { registrerOppsett, sendBrevet } from './vardenOppsett.ts';
 
 registrerOppsett();
 
-async function aapneSaken(punkt: string, spor: Spor) {
+async function aapneSaken(punkt: string, spor: Spor, utenBrev = false) {
   const demosak = lagDemosak(finnForloep('BF-04')!, punkt, 'TE');
   const kjernesak = lagKjernesak({
     sakId: demosak.sakId,
@@ -23,7 +24,13 @@ async function aapneSaken(punkt: string, spor: Spor) {
     send: demosak.send,
   });
   await kjernesak.last();
-  render(Vardensak, { kjernesak, spor });
+  // Uten brev fra kjernen kan trekket ikke lages (MM-U32, #2130). Resten av saken er den ekte.
+  const saken = utenBrev
+    ? new Proxy(kjernesak, {
+        get: (t, k) => (k === 'brev' ? () => null : Reflect.get(t, k, t)),
+      })
+    : kjernesak;
+  render(Vardensak, { kjernesak: saken, spor });
   await screen.findByRole('heading', { level: 1 });
   return { demosak, kjernesak };
 }
@@ -98,5 +105,39 @@ describe('Totalentreprenørens trekk i Varden (#2013)', () => {
     expect(siden.queryByRole('button', { name: /^Trekk kravet/ })).toBeNull();
     expect(siden.queryByRole('button', { name: 'Oppdater kravet' })).toBeNull();
     expect(siden.queryByRole('button', { name: /^Godta/ })).toBeNull();
+  });
+
+  it('når kjernen ikke lager trekket, står hindringen ved «Trekk kravet» nederst, ikke ved byggherrens svar, og knappen viser til den (MM-U32)', async () => {
+    await aapneSaken('te-har-mottatt-svaret', 'vederlag', true);
+    const trekk = screen.getByRole('button', { name: /^Trekk kravet/ });
+    await fireEvent.click(trekk);
+    const melding = await screen.findByText(TREKKET.kanIkkeLages);
+    const id = melding.closest('[id]')!.id;
+    expect(trekk.getAttribute('aria-describedby')!.split(' ')).toContain(id);
+    expect(document.querySelectorAll(`[id="${id}"]`)).toHaveLength(1);
+    // Hindringen står i samme blokk som knappen nederst.
+    expect(melding.closest('.andre')!.contains(trekk)).toBe(true);
+    expect(melding.closest('li')).toBeNull();
+  });
+
+  it('kravene trekket av påberopelsen omfatter, nevner det byggherren har godkjent bare når et av dem er besvart (KA-U51 punkt 4)', () => {
+    const brev = (nummer: number) => ({
+      id: `b${nummer}`,
+      nummer,
+      registrert: '2026-10-01',
+      omtale: null,
+      art: 'krav' as const,
+    });
+    expect(TREKKET.ogKravene([{ spor: 'vederlag', brev: brev(3), besvart: false }])).toBe(
+      'Trekket omfatter også kravet om vederlagsjustering i brev 3.'
+    );
+    expect(
+      TREKKET.ogKravene([
+        { spor: 'vederlag', brev: brev(3), besvart: true },
+        { spor: 'frist', brev: brev(5), besvart: false },
+      ])
+    ).toBe(
+      'Trekket omfatter også kravet om vederlagsjustering i brev 3 og kravet om fristforlengelse i brev 5, med det byggherren har godkjent.'
+    );
   });
 });

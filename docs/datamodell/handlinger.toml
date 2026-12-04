@@ -23,7 +23,8 @@
 #   noekler     handlingsnøklene i kjernen (`noekkel` i kjerne/kommandoer/forutsetninger.ts),
 #               med `*` for elementet nøkkelen gjelder.
 #   kommandoer  kommandotypene i kjernen (`Kommando` i kjerne/kommandoer/kommando.ts).
-#   skjema      nøklene i `skjemaene` i src/lib/components/varden/Vardensak.svelte.
+#   skjema      nøklene i `skjemaene` i src/lib/components/varden/Vardensak.svelte, og aksepten
+#               og trekket, som Varden åpner i sporet (Sporlesing.svelte).
 #   mangler     det som mangler i kjernen og Varden, eller «Ingen».
 #
 # [[betegnelse]] er tilstandene (port 0): sporets betegnelse (`BETEGNELSER` i
