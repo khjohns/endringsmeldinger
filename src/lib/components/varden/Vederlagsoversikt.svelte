@@ -36,6 +36,7 @@
   let {
     u,
     regler,
+    sporvisning = null,
     betegnelser,
     vist = null,
     smal = false,
@@ -153,7 +154,13 @@
 <VarslerOgDatoer {u} {alle} spor="vederlag" {onles} />
 {@render varselblokk?.()}
 
-{#if k}<KravetOgSvaret {k} {u} {alle} onforholdet={onspor && (() => onspor('forhold'))} />{/if}
+{#if k}<KravetOgSvaret
+    {k}
+    {u}
+    {alle}
+    {sporvisning}
+    onforholdet={onspor && (() => onspor('forhold'))}
+  />{/if}
 
 <style>
   .levering {

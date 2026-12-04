@@ -33,8 +33,9 @@ export const SKJEMA = haerdet({
     (b.nummer === null && b.omtale
       ? b.omtale
       : `${brevref(b)} fra ${PARTEN[b.avsender]}, ${dato(b.sendt ?? b.registrert)}`),
-  // U-13 og T-2 i BF-08.
-  forrigeSvar: (b: Brevref) => `Det forrige svaret er ${brevref(b)}.`,
+  // U-13, T-2 og T-4 i BF-08.
+  forrigeSvar: (b: Brevref, endringsordre = false) =>
+    `Det forrige svaret er ${brevref(b)}, og det står som det ble sendt${endringsordre ? ', også endringsordren i det' : ''}.`,
   // På smal skjerm åpnes brevet i skjemaet, ikke ved siden av.
   lesBrevet: 'Les brevet ved siden av',
   lesBrevetHer: 'Les brevet',
