@@ -778,25 +778,30 @@ describe('linjene før aksepten om påberopelsene i svaret (D-1 i BF-03, MM-U34 
       { handling: 'krav', spor: 'vederlag', kravposter: [post], navn: 'K-v1' },
       { handling: 'brev', navn: 'D4', svar: [{ spor: 'vederlag', navn: 'S-v1', ...svar }] },
     ]);
-    return u.spor.vederlag.gjeldendeSvar!.standpunkter;
+    return {
+      standpunkter: u.spor.vederlag.gjeldendeSvar!.standpunkter,
+      krav: u.spor.vederlag.krav,
+    };
   };
 
   it('varselet etter § 34.4 for sent: aksepten omfatter påberopelsen, og virkningen regnes ikke ut (K-1 i #1290, KA-U64, VS-U63)', async () => {
-    const standpunkter = await svaretPaa(
+    const { standpunkter, krav } = await svaretPaa(
       { oppgjoersform: 'regningsarbeid' },
       { kravposter: [{ post: 'P1', varslet_i_tide: false }] }
     );
-    expect(paaberopteVarsler(standpunkter)).toEqual(['34.4']);
-    expect(STILLING.omfatter('34.4', 'vederlag')).toBe(
+    expect(paaberopteVarsler(standpunkter, krav)).toEqual([{ hjemmel: '34.4', ikkeGitt: true }]);
+    expect(STILLING.omfatter('34.4', 'vederlag', true)).toBe(
       'Aksepten omfatter også at byggherren gjør gjeldende at varselet etter punkt\u00a034.4 ikke ble gitt eller kom for sent. Hva påberopelsen betyr for kravet, er ikke vurdert her.'
     );
+    // MM-U50: utenfor svaret på kravposten sier brevet «kom for sent» (`kjerne/frosset/brevtekst.ts`).
+    expect(STILLING.omfatter('34.4', 'vederlag')).not.toContain('ikke ble gitt');
   });
 
   it('kontrollsak: uten påberopelsen etter § 34.4 står ingen linje (VS-U63)', async () => {
-    const standpunkter = await svaretPaa(
+    const { standpunkter, krav } = await svaretPaa(
       { oppgjoersform: 'regningsarbeid' },
       { kravposter: [{ post: 'P1' }] }
     );
-    expect(paaberopteVarsler(standpunkter)).toEqual([]);
+    expect(paaberopteVarsler(standpunkter, krav)).toEqual([]);
   });
 });

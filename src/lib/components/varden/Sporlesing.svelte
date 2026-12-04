@@ -495,8 +495,8 @@
   const akseptkommando = $derived(
     kanGodta && svaret ? aksepten(spor, svaret.id, kjernesak.regelversjon) : null
   );
+  const paaberopt = $derived(paaberopteVarsler(svaret?.standpunkter ?? [], u.spor[spor].krav));
   // Virkningen av aksepten slik kjernen regner den, av svaret slik det ble sendt (KA-U10, MM-U50).
-  const paaberopt = $derived(paaberopteVarsler(svaret?.standpunkter ?? []));
   const enighet = $derived(
     akseptkommando ? (kjernesak.forhaandsvist(akseptkommando)?.spor[spor].enighet ?? null) : null
   );
@@ -539,7 +539,7 @@
     if (!svarbrevet) return [];
     const oversittet = kjernesak.akseptfristenAkseptenOversitter(kommando, spor);
     return [
-      ...paaberopt.map((h) => STILLING.omfatter(h, spor)),
+      ...paaberopt.map((p) => STILLING.omfatter(p.hjemmel, spor, p.ikkeGitt)),
       ...(enighet?.grunnlag.utfall.beloep !== undefined
         ? STILLING.beloepet(
             enighet.grunnlag.utfall.beloep,

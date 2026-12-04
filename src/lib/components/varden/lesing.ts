@@ -1214,12 +1214,23 @@ export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): Tilkny
 }
 
 /**
- * Hjemlene for innsigelsene mot varslene i svaret som aksepten omfatter, hver én gang (D-1 i
- * BF-03, MM-U34 punkt 16), også § 34.4 (K-1 i #1290).
+ * Innsigelsene mot varslene i svaret som aksepten omfatter, hver én gang (D-1 i BF-03, MM-U34
+ * punkt 16, K-1 i #1290). `ikkeGitt` er innsigelsen etter § 34.4 i svaret på en kravpost i
+ * `krav`, som brevet sier med «ikke ble gitt eller kom for sent» (VS-U63, MM-U50).
  */
-export const paaberopteVarsler = (standpunkter: readonly Standpunkt[]): string[] => [
-  ...new Set(standpunkter.flatMap((s) => (s.art === 'rettidighet' && !s.iTide ? [s.hjemmel] : []))),
-];
+export function paaberopteVarsler(
+  standpunkter: readonly Standpunkt[],
+  krav: readonly Krav[]
+): { hjemmel: string; ikkeGitt: boolean }[] {
+  const varslene = new Map<string, { hjemmel: string; ikkeGitt: boolean }>();
+  for (const s of standpunkter) {
+    if (s.art !== 'rettidighet' || s.iTide) continue;
+    const ikkeGitt =
+      s.hjemmel === '34.4' && krav.some((k) => kravposterI(k).some((p) => p.id === s.gjelder));
+    varslene.set(`${s.hjemmel} ${ikkeGitt}`, { hjemmel: s.hjemmel, ikkeGitt });
+  }
+  return [...varslene.values()];
+}
 
 /**
  * Betegnelsene på kravpostene utfallet sier ikke har fast beløp prinsipalt (OV-U73, svar 6 A
