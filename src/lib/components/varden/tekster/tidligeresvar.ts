@@ -2,7 +2,7 @@
  * Det tidligere svaret ved byggherrens nye svar: senkningen etter HF-U29 punkt 8 og HF-U33 (S-1 i
  * #2014) og enigheten om et eldre svar etter OV-U110 (S-2 i #2014). Tekstene viser det tidligere
  * svaret og bestemmelsen, og trekker ikke konklusjonen (VS-U97). Om enigheten står, avgjør
- * løsningen ikke (MM-U12).
+ * løsningen ikke (MM-U50 punkt 8).
  */
 import { dager, kroner } from '#kjerne/frosset/tekst.ts';
 import type { Brevref } from '../lesing';
