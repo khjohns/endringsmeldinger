@@ -152,3 +152,70 @@ GFK-U29 punkt 10 første ledd og raden «ubegrenset fullmakt» 23.09.
   fullmakten og godkjenningskjeden. Den opphever GFK-U30 og GFK-U5, og har forholdene fra
   prøvingen, også til GFK-U31, LV-U88 punkt 6 og GFK-U29 punkt 2, 9 og 10.
 - **B:** Én post per svar, som endrer enkeltpunktene i GFK-U30.
+
+## Svaret på oppfølgingsspørsmålene
+
+Oppdragsgiver 04.12, ordrett: «A, B, A, A. A»
+
+Det er 5 A, 6 B, 7 A, 8 A og 9 A.
+
+## Utkastet til den nye versjonen av samlevedtaket
+
+Utkastet skriver svarene 1–8 som samlevedtak etter svar 9 A. «s2» er andre setning i posten.
+Utkastet legges fram for tilslutning før det føres.
+
+1. Et svar fra byggherren i en KOE-sak og endringsordren i en EO-sak sendes når to
+   representanter for byggherren har godkjent det, og minst én av dem har fullmakt etter
+   fullmaktsmatrisen til verdien etter [GFK-U29](../plans/vedtak.md#samlevedtak-verdien),
+   eller ubegrenset fullmakt når verdien ikke kan regnes. Det gjelder også et avslag. Den som
+   har ubegrenset fullmakt, sender ikke alene. (1 A; 7 A s1–s2)
+2. Svaret på forseringsvarselet ([FO-U10](../plans/vedtak.md#samlevedtak-forsering) punkt 11)
+   og byggherrens innlegg ([GFK-U33](../plans/vedtak.md#gfk-u33)) går ikke gjennom
+   godkjenningen. (7 A s3)
+3. Er saksbehandleren ansatt hos byggherren, er saksbehandleren den ene av de to, og
+   saksbehandleren godkjenner ved å legge fram svaret. Er saksbehandleren en ekstern rådgiver,
+   kreves to godkjennere ansatt hos byggherren. (2 A)
+4. Saksbehandleren velger godkjenneren blant byggherrens brukere. Den som legger fram eller
+   godkjenner svaret, bekrefter at den er ansatt hos byggherren. Løsningen kontrollerer det
+   ikke. (3 B s1; 6 B)
+5. Den av de to som har fullmakt etter fullmaktsmatrisen, bekrefter det i løsningen når den
+   legger fram eller godkjenner svaret. Bekreftelsen gjelder verdien løsningen viser etter
+   GFK-U29, eller ubegrenset fullmakt når verdien ikke kan regnes. Løsningen kontrollerer ikke
+   bekreftelsen, og uten den kan svaret ikke sendes. (5 A)
+6. Godkjenningen i løsningen, med identitet og tidspunkt i journalen, er den elektroniske
+   underskriften byggherrens prosedyre krever. (4 A s1)
+7. Byggherrens svar som går gjennom godkjenningen, har underskriverne slik godkjenningen
+   faktisk ble gjort: de to representantene for byggherren, og i tillegg saksbehandleren når
+   saksbehandleren er en ekstern rådgiver. Avsenderen i journalen er representanten som
+   bekreftet fullmakten. Stillingen er den underskriveren selv har oppgitt i løsningen. (8 A)
+8. Godkjenneren ser bare saken og pakken der godkjenneren er valgt, mens pakken er åpen, og
+   etterpå bare sin egen handling, aldri de interne notatene. (GFK-U30 punkt 7, med «står i
+   kjeden» endret til «er valgt»)
+
+### Beslutningsdel
+
+- Godkjenneren logger inn med Catenda, og godkjenningen bygges uten å vente på Entra ID og
+  HR-dataene. (4 A s1 og s3)
+- Den siste godkjenningen sender svaret, og kan svaret ikke sendes fordi kravet er endret
+  etter at svaret ble lagt fram, avvises godkjenningen. ([GFK-U7](../plans/vedtak.md#gfk-u7),
+  som står)
+
+### Endret innhold
+
+- Lederkjeden fra HR-dataene, rollene, grensene per rolle og HR-kopien faller bort (GFK-U30
+  punkt 1–6, designdelen og beslutningsdelen). Driften registrerer ikke lenger roller eller
+  grenser.
+- Den som har ubegrenset fullmakt, sender ikke lenger alene (GFK-U29 punkt 10 første ledd,
+  raden [ubegrenset fullmakt](../plans/vedtak.md#ubegrenset-fullmakt)). Der GFK-U29 punkt 2 og
+  9 sier «krever hele kjeden», gjelder punkt 1 her med ubegrenset fullmakt.
+- En ekstern rådgiver kan legge fram et svar som går gjennom godkjenningen, med to godkjennere
+  ansatt hos byggherren (endrer GFK-U13, samlet i GFK-U30 punkt 3).
+- Underskriften i brevet følger punkt 7 her, ikke «den siste godkjenneren, som har fullmakt»
+  og stillingen fra HR (endrer LV-U88 punkt 6).
+- Får brevet nytt nummer etter [GFK-U31](../plans/vedtak.md#gfk-u31), godkjenner den siste
+  godkjenneren på nytt. Tredje setning i GFK-U31, om rollen, HR-kopien og grensen, faller bort.
+
+### Forholdene
+
+Opphever GFK-U30 og GFK-U5. Endrer GFK-U29 (punkt 2, 9 og 10), GFK-U31 og LV-U88 (punkt 6).
+Står: GFK-U7, GFK-U32, GFK-U33, FO-U10 punkt 11 og EO-U39 punkt 3.
