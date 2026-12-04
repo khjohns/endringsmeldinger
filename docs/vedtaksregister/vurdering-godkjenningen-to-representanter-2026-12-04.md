@@ -255,3 +255,48 @@ kan ikke det.
   kreves to godkjennere etter punkt 3.
 - **B:** «Bare den som er ansatt hos byggherren, kan legge fram et svar som går gjennom
   godkjenningen.» Det endrer 2 A: en ekstern rådgiver kan ikke legge fram slike svar.
+
+## Svaret på spørsmål 10 og 11
+
+Oppdragsgiver 04.12, ordrett: «Dropp dette med ekstern rådgiver. Fullmaktshaver må uansett
+godkjenne. Hvis brukere/saksbehandler først har tilgang (medlem av prosjekt og riktig team) så er
+det tilstrekkelig. Ellers: 10 A»
+
+Svaret passer ikke på alternativene til spørsmål 11, og det endrer svarene 2 A, 5 A og 6 B.
+Lesningen under er lagt fram som spørsmål 12 før noe føres.
+
+## Spørsmål 12: lesningen av svaret
+
+Ordrett slik det ble stilt 04.12.
+
+**12. Utkastet etter svaret 04.12 (juridisk).** Punkt 1–6 erstatter punkt 1–8 i utkastet over.
+
+1. Et svar fra byggherren som går gjennom fullmakten, også et avslag og et svar der verdien ikke
+   kan regnes, sendes når saksbehandleren har lagt det fram og en godkjenner har godkjent det.
+   Godkjenneren er en annen enn saksbehandleren og har fullmakt etter fullmaktsmatrisen til
+   verdien etter GFK-U29, eller ubegrenset fullmakt når verdien ikke kan regnes. Den som har
+   ubegrenset fullmakt, sender ikke alene. (10 A; svaret 04.12 s2)
+2. Svaret på forseringsvarselet (FO-U10 punkt 11) og byggherrens innlegg (GFK-U33) går ikke
+   gjennom godkjenningen. (7 A s3)
+3. Saksbehandleren og godkjenneren er medlemmer av prosjektet i et kontraktsteam på byggherrens
+   side. Mer kontrollerer ikke løsningen. Saksbehandleren velger godkjenneren blant disse.
+   (svaret 04.12 s1 og s3; 3 B s1)
+4. Godkjenneren bekrefter i løsningen at den har fullmakten etter punkt 1. Løsningen
+   kontrollerer ikke bekreftelsen, og uten den kan svaret ikke sendes. (5 A, med «den av de to»
+   endret til «godkjenneren»)
+5. Godkjenningen i løsningen, med identitet og tidspunkt i journalen, er den elektroniske
+   underskriften byggherrens prosedyre krever. (4 A s1)
+6. Brevet har saksbehandleren og godkjenneren som underskrivere. Avsenderen i journalen er
+   godkjenneren. Stillingen er den underskriveren selv har oppgitt i løsningen. (8 A, uten den
+   eksterne rådgiveren)
+
+Følger av punkt 3: Godkjenneren har den samme tilgangen som andre medlemmer av teamet.
+Tilgangen for en godkjenner uten medlemskap (GFK-U9, GFK-U30 punkt 7) faller bort.
+
+Følger av punkt 1 og 6: GFK-U32 og EO-U39 punkt 3 (alltid to underskrifter) står. LV-U88
+punkt 6 endres bare ved at «den siste godkjenneren» blir «godkjenneren» og stillingen ikke
+hentes fra HR (LV-U65 s1).
+
+- **A (anbefalt):** Ja, som punkt 1–6, med følgene.
+- **B:** Som A, men har saksbehandleren selv fullmakten, kan en annen i teamet godkjenne uten
+  fullmakt.
