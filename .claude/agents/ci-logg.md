@@ -10,9 +10,11 @@ omitClaudeMd: true
 Du får en PR, en commit eller en kjøring i GitHub Actions. Får du et PR-nummer, er
 commiten `gh api repos/khjohns/endringsmeldinger/pulls/<n> --jq .head.sha`. Finn kjøringen med
 `gh api "repos/khjohns/endringsmeldinger/actions/runs?head_sha=<sha>" --jq '.workflow_runs[] | {id, name, conclusion}'`,
-jobben som feilet med `gh api "repos/khjohns/endringsmeldinger/actions/runs/<id>/jobs?per_page=100" --jq
-'.jobs[] | select(.conclusion=="failure") | {id, name}'`, og hent loggen for den første
-med `gh api repos/khjohns/endringsmeldinger/actions/jobs/<id>/logs`.
+jobben som feilet med `gh api "repos/khjohns/endringsmeldinger/actions/runs/<id>/jobs?per_page=100&page=N" --jq
+'.jobs[] | select(.conclusion=="failure") | {id, name}'`, side for side til en tom side. Hent
+loggen for den første med `gh api repos/khjohns/endringsmeldinger/actions/jobs/<id>/logs > <fil>`.
+Er det en feilinnføringsjob, leser skriptet i «En rød jobb i CI» i `.claude/skills/miljo/SKILL.md`
+den fila.
 
 Les ikke halen av loggen og søk ikke i blinde. Slutten kan være loggen fra en
 container, som i feilinnføringsjobbene, der SQL Server-loggen står sist. Gjelder
