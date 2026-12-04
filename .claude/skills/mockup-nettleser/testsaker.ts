@@ -34,6 +34,12 @@ export type Testsak = {
   iNettleseren?: (n: { te: Side; bh: Side; saksrute: string; ut: string }) => Promise<void>;
 };
 
+/** OV-U45: svarer «nei» på spørsmålet om svaret utenfor løsningen når skjemaet stiller det. */
+async function neiUtenfor(side: Side) {
+  const nei = side.getByRole('radio', { name: /^Nei, ikke på brev/ });
+  if (await nei.count()) await nei.check();
+}
+
 export const TESTSAKER: Record<string, Testsak> = {
   trekket: {
     tittel: 'Tegningene for fundamentene kom sent',
@@ -201,7 +207,7 @@ export const TESTSAKER: Record<string, Testsak> = {
 
       await bh.goto(vederlag);
       await bh.getByRole('button', { name: 'Legg til korrespondanse' }).click({ timeout: 30_000 });
-      await bh.getByRole('radio', { name: 'E-post' }).check();
+      await bh.getByRole('radio', { name: 'E-post', exact: true }).check();
       await bh.getByRole('radio', { name: 'Totalentreprenøren' }).check();
       await bh.getByText('Du legger til noe motparten har sendt.', { exact: false }).waitFor();
       await bh.screenshot({ path: `${ut}/motparten-bh.png`, fullPage: true });
@@ -365,7 +371,7 @@ export const TESTSAKER: Record<string, Testsak> = {
     async iNettleseren({ bh, saksrute, ut }) {
       const korrespondanse = async (dato: string, fil: string) => {
         await bh.getByRole('button', { name: 'Legg til korrespondanse' }).click({ timeout: 30_000 });
-        await bh.getByRole('radio', { name: 'E-post' }).check();
+        await bh.getByRole('radio', { name: 'E-post', exact: true }).check();
         await bh.getByRole('radio', { name: 'Byggherren' }).check();
         await bh.getByLabel('Datoen det ble sendt').fill(dato);
         await bh.locator('input[type=file]').setInputFiles({
@@ -528,6 +534,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/varselsvar-bh-390.png`, fullPage: true });
       await bh.setViewportSize({ width: 1440, height: 900 });
+      await neiUtenfor(bh);
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await bh.getByRole('button', { name: 'Send til totalentreprenøren' }).waitFor({ timeout: 10_000 });
       await bh.screenshot({ path: `${ut}/varselsvar-brev.png`, fullPage: true });
@@ -866,6 +873,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         return r.violations.map((v: { id: string; nodes: unknown[] }) => `${v.id} (${v.nodes.length})`);
       });
       console.log(`TE  axe på skjemaet: ${brudd.length ? brudd.join(', ') : 'ingen brudd'}`);
+      await neiUtenfor(te);
       await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
       await te.screenshot({ path: `${ut}/varselvalg-brevet.png`, fullPage: true });
@@ -911,6 +919,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/varselsvar-3412-390.png`, fullPage: true });
       await bh.setViewportSize({ width: 1440, height: 900 });
+      await neiUtenfor(bh);
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
       await bh.screenshot({ path: `${ut}/varselsvar-3412-brev.png`, fullPage: true });
@@ -1019,6 +1028,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.getByRole('button', { name: /^Godta svaret/ }).waitFor({ timeout: 30_000 });
       await bilde(te, 'innlegg-te-traad');
       await te.getByRole('button', { name: 'Send innlegg' }).click();
+      await neiUtenfor(te);
       await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await te.getByText('Skriv tittelen.').first().waitFor();
       await bilde(te, 'innlegg-te-mangler');
@@ -1124,6 +1134,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/varselsvar-334-390.png`, fullPage: true });
       await bh.setViewportSize({ width: 1440, height: 900 });
+      await neiUtenfor(bh);
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
       await bh.screenshot({ path: `${ut}/varselsvar-334-brev.png`, fullPage: true });
@@ -1193,6 +1204,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await dialogen.screenshot({ path: `${ut}/forkastdialog-390.png` });
       await bh.setViewportSize({ width: 1440, height: 900 });
       await dialogen.getByRole('button', { name: 'Behold utkastet' }).click();
+      await neiUtenfor(bh);
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await bh.screenshot({ path: `${ut}/bare-varslene-mangler.png`, fullPage: true });
       await bh.getByRole('button', { name: 'Varselet kom for sent' }).click();
@@ -1204,6 +1216,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/bare-varslene-390.png`, fullPage: true });
       await bh.setViewportSize({ width: 1440, height: 900 });
+      await neiUtenfor(bh);
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
       await bh.screenshot({ path: `${ut}/bare-varslene-brev.png`, fullPage: true });
@@ -1248,6 +1261,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.getByRole('heading', { name: /^Svar på varsel om fristforlengelse/ }).waitFor();
       await bh.getByRole('radio', { name: 'Kom for sent' }).check();
       await bh.screenshot({ path: `${ut}/bare-fristvarselet.png`, fullPage: true });
+      await neiUtenfor(bh);
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
       await bh.screenshot({ path: `${ut}/bare-fristvarselet-brev.png`, fullPage: true });
@@ -1376,6 +1390,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await handlingen.click();
       await bh.getByRole('heading', { name: /^Svar på varslene i brev/ }).first().waitFor();
       await bh.screenshot({ path: `${ut}/varselbrev-tomt.png`, fullPage: true });
+      await neiUtenfor(bh);
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await bh.screenshot({ path: `${ut}/varselbrev-mangler.png`, fullPage: true });
       const rad = (nr: number) =>
@@ -1392,6 +1407,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/varselbrev-svar-390.png`, fullPage: true });
       await bh.setViewportSize({ width: 1440, height: 900 });
+      await neiUtenfor(bh);
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
       await bh.screenshot({ path: `${ut}/varselbrev-brev.png`, fullPage: true });
@@ -1546,8 +1562,64 @@ export const TESTSAKER: Record<string, Testsak> = {
       await godta(te, saksrute, ut, 'nytt-svar-forhold');
     },
   },
+  henvisningen: {
+    tittel: 'Ny peling ved tunnelportalen',
+    formaal:
+      '#1306: spørsmålet om svaret utenfor løsningen i byggherrens svar på vederlaget mens påberopelsen ikke er besvart (OV-U45, U-9 og D-10 i BF-08), med henvisningen i brevet (GR-U34 punkt 6).',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren påla ny peling ved tunnelportalen i byggemøte 14.',
+      },
+      { handling: 'krav', spor: 'vederlag', belop: 250000, navn: 'K-v1' },
+      {
+        handling: 'registrert_brev',
+        part: 'BH',
+        navn: 'D-r1',
+        sendt: '2026-09-15',
+        beskrivelse: 'E-post fra prosjektlederen om pelingen',
+        sporene: ['forhold'],
+      },
+    ],
+    async iNettleseren({ bh, saksrute, ut }) {
+      const bilde = async (navn: string) => {
+        await bh.screenshot({ path: `${ut}/${navn}.png`, fullPage: true });
+        await bh.setViewportSize({ width: 390, height: 844 });
+        await bh.screenshot({ path: `${ut}/${navn}-390.png`, fullPage: true });
+        await bh.setViewportSize({ width: 1440, height: 900 });
+      };
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: 'Svar på kravet' }).click({ timeout: 30_000 });
+      const spoersmaal = bh.getByRole('group', { name: /^Har du allerede svart utenfor løsningen/ });
+      await spoersmaal.waitFor({ timeout: 30_000 });
+      await bh.getByRole('radio', { name: 'Godkjenner fast sum (punkt\u00a034.2.1)' }).check();
+      await bh.getByRole('radio', { name: 'Hele beløpet' }).check();
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await bh.getByRole('link', { name: 'Svar på om du allerede har svart utenfor løsningen.' }).waitFor();
+      await bilde('henvisning-mangler');
+      await spoersmaal.getByRole('radio', { name: /^Ja, på brev/ }).check();
+      await bh.getByRole('group', { name: 'Dokumentet med svaret' }).waitFor();
+      await bilde('henvisning-dokumentene');
+      await bh.getByRole('radio', { name: 'Et dokument som ikke er lagt til i saken' }).check();
+      await bh.getByRole('radio', { name: 'E-post', exact: true }).check();
+      await bh.getByLabel('Datoen svaret ble sendt').fill('2026-09-16');
+      await bh.getByLabel(/^Kort beskrivelse av dokumentet/).fill('Svar fra prosjektlederen');
+      await bilde('henvisning-utfylt');
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await bh.getByText(/vises det til byggherrens e-post av 16\. september 2026/).first().waitFor({ timeout: 10_000 });
+      await bilde('henvisning-brev');
+      await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
+      await bh.getByRole('button', { name: 'Send til totalentreprenøren' }).click();
+      await bh.getByText('Brevet er sendt til totalentreprenøren.').waitFor({ timeout: 30_000 });
+      await bilde('henvisning-sendt');
+    },
+  },
 };
-
 /** BH åpner «Send nytt svar», endrer svaret med `endre`, ser brevkontrollen og sender svaret. */
 async function nyttSvar(
   bh: Side,

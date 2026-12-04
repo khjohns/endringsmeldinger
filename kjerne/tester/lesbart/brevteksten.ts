@@ -781,11 +781,14 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['frosset/ordlyd.ts', 'brevtekst', 'kronerAvOere', ['frosset/tekst.ts']],
   ['KUNNSKAPSDATOEN', 'brevtekst', 'oppgitt leddsetning', ['frosset/brevdeler.ts']],
   ['OMTALEN', 'brevtekst', 'medMerking registrert', ['frosset/brevdeler.ts']],
+  // GR-U34 punkt 6: dokumentet byggherren oppgir uten å ha lagt det til.
+  ['OMTALEN', 'brevtekst', 'oppgitt', ['frosset/brevtekst.ts:forbeholdetForForholdet']],
+  ['frosset/ordlyd.ts', 'brevtekst', 'OMTALEN', ['frosset/brevtekst.ts:forbeholdetForForholdet']],
   ['VARSELET_GITT', 'brevtekst', 'gittI rettet vedlagt iBrevet', ['frosset/brevdeler.ts']],
   [
     'BREVTEKSTENS_ORDLYD',
     'brevtekst',
-    'sak svardelen varselnavn forbeholdFor vedlegg forbehold begrensetProduktivitet oversikt temaetIVarselsvaret varselet svarerPaa girOpp gjoerIkkeGjeldende jfInnsigelsen komForSent forSent akseptfrist bareVarselet forrigeSvar forholdetIEtTidligereBrev foresporselen forbeholdetForForholdet forPosten omVarselet ikkeGittEllerForSent girOppOm beskrevet omArbeidet varsel ogsaaEtter3412 aksept trekk foresporsel foresporselssvar korrigering kunnskapsdato retting innlegg opplysning',
+    'sak svardelen varselnavn forbeholdFor vedlegg forbehold begrensetProduktivitet oversikt temaetIVarselsvaret varselet svarerPaa girOpp gjoerIkkeGjeldende jfInnsigelsen komForSent forSent akseptfrist bareVarselet forrigeSvar forholdetIEtTidligereBrev foresporselen forbeholdetForForholdet henvisningTilSvaret forPosten omVarselet ikkeGittEllerForSent girOppOm beskrevet omArbeidet varsel ogsaaEtter3412 aksept trekk foresporsel foresporselssvar korrigering kunnskapsdato retting innlegg opplysning',
     ['frosset/brevtekst.ts'],
   ],
   [

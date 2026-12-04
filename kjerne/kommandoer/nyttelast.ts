@@ -15,6 +15,7 @@ import {
 import { svaretsVarsel, type Svaretsvarsel, type VarsleneIKravet } from './standpunkter.ts';
 import { UgyldigBeloep } from '../regler/beloep.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
+import { forbeholdetGjelder } from '../regler/forhold.ts';
 import { ELDRE_SVAR } from './forutsetninger.ts';
 import { datoEtterRettingene } from '../utledning/rettingen.ts';
 import { detSomRettes, type DetSomRettes } from './rettingen.ts';
@@ -64,6 +65,7 @@ import {
   VARSELSPOR,
   varseletSendt,
   type Avvisning,
+  type Dokument,
   type Krav,
   type Kravspor,
   type OppgittDatofelt,
@@ -633,6 +635,69 @@ function sammeKorrespondansen(
 }
 
 /**
+ * GR-U34 punkt 6: korrespondansen byggherren kan vise til, lagt til i saken og ikke rettet.
+ * Skjemaet tilbyr de samme.
+ */
+export function korrespondansenFraByggherren(u: Utledning): Dokument[] {
+  return [...dokumenterI(u.journal)].filter(
+    (d) =>
+      erRegistrert(d.opplysninger) &&
+      !d.ikkeISaken &&
+      d.avsender === 'BH' &&
+      !u.registrerteBrev.find((b) => b.dokument === d.id)?.rettetAv
+  );
+}
+
+/**
+ * GR-U34 punkt 1 og 6, OV-U45: et brev fra løsningen som svarer på vederlag eller frist mens
+ * forholdet er ubesvart, sier om byggherren alt har svart på påberopelsen utenfor løsningen. Et
+ * registrert dokument er korrespondanse fra byggherren som ikke er rettet, og datoen er ikke etter
+ * brevet. Om byggherren har svart, kontrolleres ikke (punkt 7).
+ */
+function svaretUtenforLoesningen(
+  k: Extract<Kommando, { type: 'brev' | 'revisjon' }>,
+  u: Utledning,
+  sendt: string | null,
+  brevetsDato: string,
+  /** Usann i forhåndsvisningen, som viser forbeholdet til byggherren har svart. */
+  svaretKreves: boolean
+): Avvisning | null {
+  const svaret = k.svart_utenfor_loesningen;
+  const spoersmaalet =
+    sendt === null &&
+    forbeholdetGjelder([k.svar].flat(), u.spor.forhold.gjeldendeSvar !== null, u.frafalt);
+  if (!spoersmaalet)
+    return svaret === undefined
+      ? null
+      : avvis(
+          'INGEN_SPOERSMAAL_OM_SVAR_UTENFOR_LOESNINGEN',
+          'Forholdet er besvart eller avklart, eller brevet svarer på forholdet, så brevet viser ikke til et svar utenfor løsningen.'
+        );
+  if (svaret === undefined && !svaretKreves) return null;
+  if (svaret === undefined)
+    return avvis(
+      'MANGLER_SVAR_UTENFOR_LOESNINGEN',
+      'Oppgi om du alt har svart på påberopelsen av forholdet utenfor løsningen.'
+    );
+  if (svaret === false) return null;
+  if ('dato' in svaret && !svaret.identifikasjon.trim())
+    return avvis('UGYLDIG_FORM', 'Identifikasjonen av dokumentet med svaret er tom.');
+  if ('dato' in svaret)
+    return erKalenderdato(svaret.dato) && svaret.dato <= brevetsDato
+      ? null
+      : avvis(
+          'UGYLDIG_DATO',
+          `Datoen for svaret utenfor løsningen, ${svaret.dato}, er ikke en dag til og med datoen for brevet.`
+        );
+  if (!korrespondansenFraByggherren(u).some((d) => d.id === svaret.korrespondanse))
+    return avvis(
+      'INGEN_KORRESPONDANSE',
+      'Henvisningen må gjelde korrespondanse fra byggherren som er lagt til i saken og ikke rettet.'
+    );
+  return null;
+}
+
+/**
  * MM-U47 punkt 2: innlegget viser til ett brev i saken, også et registrert brev. Rettingen som sier
  * at et brev ikke hører til saken, er ikke et brev (OV-U18), og en rettet registrering står bare i
  * historikken (OV-U17, OV-U18), som for vedleggene (`kravetErVarselet`).
@@ -700,6 +765,10 @@ export function nyttelastkontroll(
   ) {
     const avsender = k.type === 'registrert_brev' ? (k.avsender ?? part) : part;
     const hinder = sammeKorrespondansen(k.samme_korrespondanse, part, avsender, u);
+    if (hinder) return hinder;
+  }
+  if (k.type === 'brev' || k.type === 'revisjon') {
+    const hinder = svaretUtenforLoesningen(k, u, sendt, brevetsDato, utdypningKreves);
     if (hinder) return hinder;
   }
   if ((k.type === 'brev' || k.type === 'revisjon') && k.endringsordre) {

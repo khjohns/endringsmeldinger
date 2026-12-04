@@ -34,6 +34,14 @@ export const REGELSETTET: Lesbar[] = [
     'regelsett',
     'erEndringMedVarslingsplikt foersteUnderkategori gyldigeResultater',
   ],
+  // GR-U34 punkt 1: når brevet har forbeholdet eller henvisningen, og skjemaet spør (OV-U45).
+  [
+    'regler/forhold.ts',
+    'predikat',
+    'forbeholdetGjelder',
+    ['frosset/brevtekst.ts:forholdetErUbesvart', 'kommandoer/nyttelast.ts:svaretUtenforLoesningen'],
+  ],
+  ['regler/forhold.ts:forbeholdetGjelder', 'relasjon', 'spor'],
   ['regler/frist.ts', 'regelsett', 'resultatAvDager'],
   [
     'regler/vederlag.ts',

@@ -216,6 +216,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:henvisningenIInnlegget',
       'kommandoer/nyttelast.ts:retting',
       'kommandoer/nyttelast.ts:sammeKorrespondansen',
+      'kommandoer/nyttelast.ts:korrespondansenFraByggherren',
     ],
   ],
   [
@@ -226,6 +227,28 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:henvisningenIInnlegget',
       'kommandoer/nyttelast.ts:retting',
       'kommandoer/nyttelast.ts:sammeKorrespondansen',
+      'kommandoer/nyttelast.ts:korrespondansenFraByggherren',
+    ],
+  ],
+  // GR-U34 punkt 1 og 6 (OV-U45): byggherrens svar på spørsmålet, som skrivingen lagrer som
+  // henvisningen, og dokumentet byggherren viser til.
+  [
+    'SvaretUtenforLoesningen',
+    'kommando',
+    'svart_utenfor_loesningen',
+    [
+      'kommandoer/nyttelast.ts:svaretUtenforLoesningen',
+      'kommandoer/skriving.ts:henvisningTilSvaret',
+    ],
+  ],
+  [
+    'Dokumentet',
+    'utsagn',
+    'korrespondanse dokumenttype dato identifikasjon',
+    [
+      'kommandoer/nyttelast.ts:svaretUtenforLoesningen',
+      'utledning/utled.ts:kontrollerHenvisningeneTilSvar',
+      'frosset/brevtekst.ts:forbeholdetForForholdet',
     ],
   ],
   [
@@ -236,6 +259,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:henvisningenIInnlegget',
       'kommandoer/nyttelast.ts:retting',
       'kommandoer/nyttelast.ts:sammeKorrespondansen',
+      'kommandoer/nyttelast.ts:korrespondansenFraByggherren',
     ],
   ],
   // OV-U130, OV-U131: henvisningen til korrespondansen motparten har lagt til, med samme
@@ -246,6 +270,14 @@ export const KOMMANDOENE: Lesbar[] = [
     'opplysninger lagtTilAv avsender',
     ['kommandoer/nyttelast.ts:sammeKorrespondansen'],
   ],
+  // GR-U34 punkt 6: henvisningen viser til korrespondanse fra byggherren som ikke er rettet.
+  [
+    'Dokument',
+    'relasjon',
+    'opplysninger avsender',
+    ['kommandoer/nyttelast.ts:korrespondansenFraByggherren'],
+  ],
+  ['Dokument', 'relasjon', 'id', ['kommandoer/nyttelast.ts:svaretUtenforLoesningen']],
   [
     'Kommando',
     'kommando',
@@ -520,6 +552,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'utledning/utled.ts:sammeKorrespondanse',
       'utledning/utled.ts:sammeKorrespondanseFeil',
       'kommandoer/nyttelast.ts:sammeKorrespondansen',
+      'kommandoer/nyttelast.ts:korrespondansenFraByggherren',
     ],
   ],
   [
@@ -534,6 +567,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/vedlegg.ts:kravetErVarselet',
       'spor/frist/kommando.ts:varseldokumentetISaken',
       'kommandoer/nyttelast.ts:endringsordren',
+      'kommandoer/nyttelast.ts:korrespondansenFraByggherren',
     ],
   ],
   [
@@ -1146,6 +1180,8 @@ export const KOMMANDOENE: Lesbar[] = [
     'KORRESPONDANSETYPER',
     ['format/format.ts', 'kommandoer/kommando.ts', 'spor/vederlag/format.ts'],
   ],
+  // GR-U34 punkt 6: dokumenttypene i henvisningen, i skjemaene.
+  ['typer.ts', 'skjema', 'DOKUMENTTYPER', ['format/format.ts', 'kommandoer/kommando.ts']],
   // D-12 i BF-49: skjemaet parten avbrøt, i skjemaene.
   ['typer.ts', 'skjema', 'IKKE_FYLT_UT', ['format/format.ts', 'kommandoer/kommando.ts']],
   // OV-U79: sendemåten for et brev, i skjemaene.
