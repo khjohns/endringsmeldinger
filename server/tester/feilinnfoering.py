@@ -805,7 +805,7 @@ FEILINNFOERINGER = [
      "server/kommandoer.ts",
      "      const brevgrunnlag = await lesBrevgrunnlag(foresp, kontekst);\n      const kontraktsfrister = await registrerteFrister(foresp);",
      "      const brevgrunnlag = await lesBrevgrunnlag(foresp, kontekst);\n      const kontraktsfrister: Registrertfrist[] = [];",
-     "bevis-sakene i målmodellen over HTTP"),
+     "F-MM-KA-U76"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.
