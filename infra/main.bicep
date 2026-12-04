@@ -224,9 +224,10 @@ resource loggTilArbeidsomraade 'Microsoft.Insights/diagnosticSettings@2021-05-01
   name: 'til-log-analytics'
   properties: {
     workspaceId: logg.id
+    // Ikke AppServiceHTTPLogs: den lagrer stien, og stien til webhooken har
+    // hemmeligheten (INT-01, nginx.conf).
     logs: [
       { category: 'AppServiceConsoleLogs', enabled: true }
-      { category: 'AppServiceHTTPLogs', enabled: true }
       { category: 'AppServicePlatformLogs', enabled: true }
     ]
   }
