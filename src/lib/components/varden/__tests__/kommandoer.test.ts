@@ -557,6 +557,31 @@ describe('posten etter § 34.1.3 annet ledd (#2422)', () => {
     });
   });
 
+  it('tilbudet for posten ikke akseptert: kjernen tar imot svaret uten beløpet og begrensningen som står i valgene (KA-U72, OV-U106)', () => {
+    const avslaatt: Svarvalg = {
+      ...valgene,
+      saerskilt: { ...valgene.saerskilt!, form: 'regningsarbeid' },
+    };
+    const u = utledJournal(
+      skrevet(
+        medSaerskilt,
+        'BH',
+        vederlagssvaret(avslaatt, utledJournal(medSaerskilt, KJERNE), KJERNE.regler)
+      ),
+      KJERNE
+    );
+    const svaret = u.spor.vederlag.gjeldendeSvar!;
+    expect(
+      svaret.standpunkter.find((s) => s.art === 'oppgjoersform' && s.saerskilt === 'produktivitet')
+    ).toMatchObject({ aksepterer: false, oensket: 'regningsarbeid' });
+    expect(
+      svaret.standpunkter.find((s) => s.art === 'rettidighet' && s.hjemmel === '34.1.3')
+    ).not.toHaveProperty('begrenset');
+    expect(
+      svaret.standpunkter.find((s) => s.art === 'beloep' && s.saerskilt === 'produktivitet')
+    ).not.toHaveProperty('godkjent');
+  });
+
   it('kontrollsak: et krav uten posten får ikke svaret på den i valgene', () => {
     const uten = utledJournal(medKrav(125_000), KJERNE);
     const kommando = vederlagssvaret(valgene, uten, KJERNE.regler)!;

@@ -12,7 +12,7 @@ import { handlinger } from '../kommandoer/handlinger.ts';
 import { P1, medP1IkkeAkseptert } from './klient.ts';
 import type { Avsnitt, Journalrad, Standpunkt } from '../typer.ts';
 import { varseletForNyttSvar } from '../utledning/utled.ts';
-import { vederlagssvaret } from '../spor/vederlag/visning.ts';
+import { vederlagetISakslisten, vederlagssvaret } from '../spor/vederlag/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 import {
@@ -1133,6 +1133,10 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         beloep: 100000,
         uten_fast_beloep: ['produktivitet'],
       });
+      // Sakslisten har navnet på posten, ikke nøkkelen (OV-U73).
+      expect(vederlagetISakslisten(s.u()).enighet?.uten_fast_beloep).toEqual([
+        'Særskilt vederlagsjustering',
+      ]);
       expect(laast(rad).join('\n\n')).toContain(
         'Byggherren godtar at vederlaget justeres som regningsarbeid (punkt 34.4). Det godkjenner ikke mengder, priser, kostnader eller noe beløp.'
       );

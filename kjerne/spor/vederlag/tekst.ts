@@ -341,6 +341,17 @@ export interface PostenIOversikten {
   krevd: Oere | null;
 }
 
+/**
+ * Navnene på postene i `uten_fast_beloep` i utfallet: betegnelsen på kravposten i en av
+ * kravversjonene, eller navnet på den særskilte posten (OV-U106).
+ */
+export const posteneUtenFastBeloep = (uten: readonly string[], krav: readonly Krav[]): string[] =>
+  uten.map((id) =>
+    id === 'produktivitet'
+      ? kravordlyd.saerskiltOverskrift
+      : (krav.flatMap((k) => kravposterI(k)).find((p) => p.id === id)?.betegnelse ?? id)
+  );
+
 /** Postene i kravet, i rekkefølgen i oversiktstabellen, med den særskilte sist (OV-U73). */
 export function posteneIOversikten(krav: Krav): PostenIOversikten[] {
   const kravposter = kravposterI(krav);

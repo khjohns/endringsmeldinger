@@ -676,6 +676,7 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
       ['oppgjoersform', 2, [{ grunn: 'avslaatt' }]],
       ['beloep', 2, [{ grunn: 'avslaatt' }]],
       ['rettidighet 34.1.3', 2, [{ grunn: 'avslaatt' }]],
+      ['oppgjoersform produktivitet', 3, [{ grunn: 'avslaatt' }, { innsigelse: '34.1.3' }]],
       ['beloep produktivitet', 3, [{ grunn: 'avslaatt' }, { innsigelse: '34.1.3' }]],
     ]);
     const s = saken({ resultat: 'godkjent', grunnlag_varslet_i_tide: true }, krav);
@@ -700,6 +701,13 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
         virkning: 1,
         etikett: 'prinsipalt',
         forutsetninger: [],
+      },
+      {
+        standpunkt: 'oppgjoersform produktivitet',
+        besvart: false,
+        virkning: 2,
+        etikett: 'subsidiært',
+        forutsetninger: [{ innsigelse: '34.1.3' }],
       },
       {
         standpunkt: 'beloep produktivitet',
@@ -770,6 +778,7 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
       ['oppgjoersform', 2, [{ innsigelse: '34.1.2' }]],
       ['beloep', 2, [{ innsigelse: '34.1.2' }]],
       ['rettidighet 34.1.3', 2, [{ innsigelse: '34.1.2' }]],
+      ['oppgjoersform produktivitet', 3, [{ innsigelse: '34.1.2' }, { innsigelse: '34.1.3' }]],
       ['beloep produktivitet', 3, [{ innsigelse: '34.1.2' }, { innsigelse: '34.1.3' }]],
     ]);
   });
@@ -800,6 +809,97 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
       frosset.map((v) => (typeof v.virkning === 'number' ? v.virkning + forskyvning : v.virkning))
     );
     expect(foer.at(-1)).toMatchObject({ besvart: true, etikett: 'videre subsidiært' });
+  });
+
+  describe('den særskilte posten med oppgjørsform (OV-U106, OV-U115 spørsmål 3, OV-U33, #1294)', () => {
+    const medPost = (post: Data) =>
+      saken(
+        { resultat: 'godkjent', grunnlag_varslet_i_tide: true },
+        { svikt: false, vederlag: tilbud(150000, { saerskilt: { produktivitet: post } }) }
+      );
+    const etterRegning = { oppgjoersform: 'regningsarbeid', kostnadsoverslag: 60000 };
+    const tilbudet = { oppgjoersform: 'tilbud', beloep: 40000 };
+    const iPosten = (s: ReturnType<typeof sak>, vurderinger: Data) =>
+      lagene(s, vurderinger)
+        .filter((l) => l.standpunkt.endsWith('produktivitet') || l.standpunkt.endsWith('34.1.3'))
+        .map((l) => [l.standpunkt, l.besvart, l.virkning, l.forutsetninger]);
+    const utkastlag = (s: ReturnType<typeof sak>, vurderinger: Data) =>
+      lagForUtkastet(
+        svar(
+          'vederlag',
+          s.krav('vederlag'),
+          medKravpostIder(vurderinger, s.u().spor.vederlag.gjeldendeKrav)
+        ) as never,
+        s.u(),
+        KJERNE.regler
+      );
+
+    it('et tomt utkast på en post etter en beregningsregel gir lagene, med oppgjørsformen ubesvart foran beløpet uten beløp (OV-U33, OV-U115 punkt 5)', () => {
+      expect(() => utkastlag(medPost(etterRegning), {}), 'kjernen kaster ikke').not.toThrow();
+      expect(iPosten(medPost(etterRegning), {})).toEqual([
+        ['oppgjoersform produktivitet', false, 1, []],
+        ['beloep produktivitet', true, 1, []],
+      ]);
+    });
+
+    it('varselet etter § 34.1.3 for sent uten fast sum: oppgjørsformen og beløpet for posten står i laget etter begrensningen, uten beløp etter begrensningen (OV-U106)', () => {
+      const forventet = [
+        ['rettidighet 34.1.3', true, 1, []],
+        ['oppgjoersform produktivitet', true, 2, [{ innsigelse: '34.1.3' }]],
+        ['beloep produktivitet', true, 2, [{ innsigelse: '34.1.3' }]],
+      ];
+      expect(
+        () =>
+          utkastlag(medPost(etterRegning), {
+            produktivitet_varslet_i_tide: false,
+            produktivitet_aksepterer: true,
+          }),
+        'kjernen kaster ikke'
+      ).not.toThrow();
+      expect(
+        iPosten(medPost(etterRegning), {
+          produktivitet_varslet_i_tide: false,
+          produktivitet_aksepterer: true,
+        })
+      ).toEqual(forventet);
+      expect(
+        iPosten(medPost(tilbudet), {
+          produktivitet_varslet_i_tide: false,
+          produktivitet_aksepterer: false,
+          produktivitet_oensket_oppgjoersform: 'regningsarbeid',
+        }),
+        'tilbudet ikke akseptert'
+      ).toEqual(forventet);
+    });
+
+    it('tilbudet ikke akseptert uten oppgjørsformen byggherren mener: spørsmålet står ubesvart, og lagene regnes (#2140)', () => {
+      expect(
+        () => utkastlag(medPost(tilbudet), { produktivitet_aksepterer: false }),
+        'kjernen kaster ikke'
+      ).not.toThrow();
+      const lag = utkastlag(medPost(tilbudet), { produktivitet_aksepterer: false });
+      expect(lag.ubesvart).toContainEqual({ spoersmaal: 'produktivitet_oensket_oppgjoersform' });
+      expect(lag.standpunkter.find((x) => x.art === 'oppgjoersform' && x.saerskilt)).toMatchObject({
+        besvart: false,
+      });
+    });
+
+    it('en oppgjørsform kjernen avviser for posten, står i ugyldig, og lagene regnes uten den (#2171, OV-U115 punkt 1)', () => {
+      expect(
+        () =>
+          utkastlag(medPost(etterRegning), {
+            produktivitet_aksepterer: false,
+            produktivitet_oensket_oppgjoersform: 'regningsarbeid',
+          }),
+        'kjernen kaster ikke'
+      ).not.toThrow();
+      const lag = utkastlag(medPost(etterRegning), {
+        produktivitet_aksepterer: false,
+        produktivitet_oensket_oppgjoersform: 'regningsarbeid',
+      });
+      expect(lag.ugyldig).toContainEqual({ spoersmaal: 'produktivitet_oensket_oppgjoersform' });
+      expect(lag.standpunkter.some((x) => x.art === 'oppgjoersform' && x.saerskilt)).toBe(true);
+    });
   });
 });
 

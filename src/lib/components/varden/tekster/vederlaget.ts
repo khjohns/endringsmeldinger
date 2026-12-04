@@ -16,6 +16,12 @@ const OPPGJOERSFORMEN: Record<Oppgjoersform, string> = {
   regningsarbeid: 'Regningsarbeid (pkt. 34.4)',
 };
 
+const SAERSKILT_FORM: Record<Oppgjoersform, string> = {
+  tilbud: 'tilbud om fast sum',
+  enhetspriser: 'enhetspriser',
+  regningsarbeid: 'regningsarbeid',
+};
+
 /** Siden for vederlaget (BF-44, prototypen `vederlagsoversikt.html` v3, oppsett B). */
 export const VEDERLAGET = haerdet({
   tittel: 'Vederlagsjustering',
@@ -68,8 +74,9 @@ export const VEDERLAGET = haerdet({
     ),
   post: 'Post',
   krevd: 'Krevd',
-  oppgjoersform: (f: Oppgjoersform | null) =>
-    f === null ? 'Nedsatt produktivitet · tilbud om fast sum' : OPPGJOERSFORMEN[f],
+  /** Oppgjørsformen for posten, og for den særskilte posten med navnet (OV-U106). */
+  oppgjoersform: (f: Oppgjoersform, saerskilt: boolean) =>
+    saerskilt ? `Nedsatt produktivitet · ${SAERSKILT_FORM[f]}` : OPPGJOERSFORMEN[f],
   /** Forbeholdet etter GR-U34, som svaret ble sendt med, og stillingen i forholdet nå (U-3, D-3). */
   forbehold: (svar: Brevref, forholdssvar: Brevref | null) =>
     `Svaret i ${brevref(svar)} gis under forutsetning av at forholdet gir grunnlag for kravet. ` +

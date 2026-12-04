@@ -3343,8 +3343,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "return i.innsigelse === '34.1.2' || (t.art === 'beloep' && t.saerskilt) ? f : null;",
-        'return f;',
+        "    return i.innsigelse === '34.1.2' ||\n      ((t.art === 'beloep' || t.art === 'oppgjoersform') && t.saerskilt)\n      ? f\n      : null;",
+        '    return f;',
       ],
     ],
     mal: ['§ 34.1.3 er ikke forutsetning for justeringen i en kravpost'],
@@ -9723,6 +9723,40 @@ const MUTASJONER: Mutasjon[] = [
     mal: [
       'uten fast sum sier kravbrevet oppgjørsformen i stedet for beløpet, med «i tillegg» når kravet har en kravpost',
     ],
+  },
+  {
+    id: 'F1294f',
+    feilklasse:
+      'lagene i et svarutkast fyller ikke ut svaret på oppgjørsformen for den særskilte posten, så kjernen kaster på et utkast som ikke er ferdig (OV-U33, OV-U106)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        '    ...(saerskilt ? iFelteneForPosten(fyll(produktivitetsvurdering(v), saerskilt)) : {}),',
+        '',
+      ],
+    ],
+    mal: ['et tomt utkast på en post etter en beregningsregel gir lagene'],
+  },
+  {
+    id: 'F1294g',
+    feilklasse:
+      'lagene i et svarutkast gir begrensningen etter § 34.1.3 et beløp også uten fast sum for den særskilte posten (OV-U106)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [["      produktivitetspostI(krav)?.oppgjoersform === 'tilbud' &&", '']],
+    mal: ['varselet etter § 34.1.3 for sent uten fast sum: oppgjørsformen og beløpet for posten'],
+  },
+  {
+    id: 'F1294h',
+    feilklasse:
+      'innsigelsen etter § 34.1.3 er ikke forutsetning for standpunktet til oppgjørsformen for den særskilte posten i lagene (OV-U106, OV-U115 spørsmål 3)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        "      ((t.art === 'beloep' || t.art === 'oppgjoersform') && t.saerskilt)",
+        "      (t.art === 'beloep' && t.saerskilt)",
+      ],
+    ],
+    mal: ['varselet etter § 34.1.3 for sent uten fast sum: oppgjørsformen og beløpet for posten'],
   },
 ];
 
