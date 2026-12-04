@@ -2,7 +2,7 @@
   Siden for fristforlengelsen i oppsett B (BF-45, U-1 og U-14, som BF-44 U-16): hodet med overskriften
   og hjemmelen dempet etter, brevtråden med dagene for hver frist ved brevet med kravet (U-12),
   varselet med avstanden fra datoen TE oppgir (U-8), veiledningen under byggherrens forespørsel
-  (U-9) og akseptfristen over handlingene ved byggherrens svar (U-11). Under tråden står tidslinja
+  (U-9), merknaden når TE hadde krevd dager før forespørselen (U-8 i BF-47) og akseptfristen over handlingene ved byggherrens svar (U-11). Under tråden står tidslinja
   «Varsler og datoer» og blokken «Varsler du kan sende», som på siden for vederlaget (U-8 i BF-52),
   og under dem kortet «Kravet og svaret» (U-2–U-5), eller kortet om kravet når dagene ikke er
   angitt (U-9).
@@ -29,6 +29,7 @@
   import { FRISTEN, dagensDato, kalenderdager } from './tekster';
   import { kravdagene, kravetOgSvaretIFristen } from './fristoversikt';
   import { akseptfristen, brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { erUbesvart } from '#kjerne/spor/frist/frysing.ts';
 
   let {
     u,
@@ -60,11 +61,20 @@
   const akseptfrist = $derived(akseptfristen(u, 'frist'));
   const varsel = $derived(u.spor.frist.varsler['33.4'] ?? null);
   const klar = $derived(klarOverForholdet(u));
-  // Forespørselen etter punkt 33.6.2 som ikke er besvart, med brevet den står i (U-9, D-10).
+  // Forespørselen etter punkt 33.6.2 som ikke er besvart, med brevet den står i (U-9, D-10, OV-U109).
   const foresporsel = $derived.by(() => {
-    const f = u.spor.frist.foresporsler.findLast((x) => x.svar === null);
+    const f = u.spor.frist.foresporsler.findLast(erUbesvart);
     return f ? brevMedUtsagn(u, f.foresporsel) : null;
   });
+  // Forespørslene sendt etter et krav om dager, med brevet kravet står i (U-8 i BF-47, OV-U111).
+  const kravFoer = $derived(
+    new Map(
+      u.spor.frist.foresporsler.flatMap((f) => {
+        const b = f.kravFoer === null ? undefined : brevMedUtsagn(u, f.foresporsel)?.id;
+        return b ? [[b, brevMedUtsagn(u, f.kravFoer!)] as const] : [];
+      })
+    )
+  );
   const varselbrev = $derived(varsel ? (alle.find((b) => b.id === varsel.dokument) ?? null) : null);
 </script>
 
@@ -81,6 +91,11 @@
 <!-- Datoen under brevet med varselet, veiledningen under forespørselen og akseptfristen over
      handlingene ved byggherrens svar (U-8, U-9, U-11, HF-U23 punkt 4). -->
 {#snippet nederst(b: Brevet, aapen: boolean)}
+  {#if kravFoer.has(b.id)}
+    <Melding art="info" levende={false}>
+      {FRISTEN.kravFoerForesporselen(kravFoer.get(b.id) ?? null)}
+    </Melding>
+  {/if}
   {#if foresporsel?.id === b.id}
     <Melding art="info" levende={false}>
       <!-- #2485: regnet fra datoen brevet ble sendt; datoen det ble lagt til står i raden. -->

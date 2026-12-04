@@ -96,6 +96,63 @@ export const TESTSAKER: Record<string, Testsak> = {
       await trekk('Manglende medvirkning eller leveranser fra byggherren', /^Trekk saken/, 'trekk-forhold');
     },
   },
+  foresporselen: {
+    tittel: 'Pelene må forlenges',
+    formaal:
+      '#2015: byggherrens forespørsel om antall dager etter punkt 33.6.2 (BF-47) gjennom brevkontrollen, etter innsigelsen mot varselet (variant B), og forespørselen for begge partene etterpå.',
+    spor: 'frist',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'prosjektering',
+        navn: 'K-g1',
+        utdypning: 'Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta.',
+      },
+      { handling: 'varsel', spor: 'frist', navn: 'V-f1' },
+      {
+        handling: 'brev',
+        navn: 'D3',
+        svar: [
+          {
+            spor: 'frist',
+            navn: 'S-v1',
+            gjelder: 'V-f1#varsel',
+            varslet_i_tide: false,
+            utdypning: 'Forholdet var kjent for totalentreprenøren i lang tid før varselet ble sendt.',
+          },
+        ],
+      },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      const tilFristen = async (side: Side) => {
+        await side.goto(saksrute);
+        await side
+          .getByRole('navigation', { name: 'Forholdet og kravene i saken' })
+          .getByRole('button', { name: 'Fristforlengelse', exact: true })
+          .click({ timeout: 30_000 });
+        await side.getByRole('list', { name: /^Brevene/ }).waitFor({ timeout: 30_000 });
+      };
+      await tilFristen(bh);
+      await bh.screenshot({ path: `${ut}/foresporsel-foer-bh.png`, fullPage: true });
+      await bh.getByRole('button', { name: 'Be om antall dager' }).click({ timeout: 30_000 });
+      await bh.getByText(/^Du kan ikke sende en ny forespørsel herfra/).waitFor();
+      await bh.screenshot({ path: `${ut}/foresporsel-kontroll-bh.png`, fullPage: true });
+      await bh.setViewportSize({ width: 390, height: 844 });
+      await bh.screenshot({ path: `${ut}/foresporsel-kontroll-bh-390.png`, fullPage: true });
+      await bh.setViewportSize({ width: 1440, height: 900 });
+      await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
+      await bh.getByRole('button', { name: 'Send til totalentreprenøren' }).click();
+      await bh.getByText('Brevet er sendt til totalentreprenøren.').waitFor({ timeout: 30_000 });
+      await bh.getByRole('button', { name: 'Tilbake til saken' }).click();
+      await bh.getByRole('list', { name: /^Brevene/ }).waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/foresporsel-sendt-bh.png`, fullPage: true });
+      await tilFristen(te);
+      await te.getByText(/^Byggherren ba om dagene/).waitFor({ timeout: 30_000 });
+      await te.screenshot({ path: `${ut}/foresporsel-mottatt-te.png`, fullPage: true });
+    },
+  },
   'korrespondanse-paa-nytt': {
     tittel: 'Omlegging av overvann i akse B',
     formaal:
