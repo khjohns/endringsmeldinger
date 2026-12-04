@@ -55,6 +55,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Tekstomraade`](../src/lib/components/varden/Tekstomraade.svelte) | 10 | Et tekstfelt over flere linjer i skjemaene, i rammen `Felt` (system.md, «Feltene står under hverandre», #2119). |
 | [`Tidligeresvar`](../src/lib/components/varden/Tidligeresvar.svelte) | 3 | Det tidligere svaret i kortet «Kravet og svaret», under byggherrens standpunkt, og som eget kort på siden for forholdet, som ikke har det kortet (`kort`): det byggherrens gjeldende svar senker (S-1 i #2014, HF-U29 punkt 8, HF-U33), og enighetene om eldre svar med om det gjeldende svaret stemmer med dem (S-2 i #2014, OV-U110). |
 | [`Tidslinje`](../src/lib/components/varden/Tidslinje.svelte) | 11 | Tidslinja i sporet (Varden, valget 27.10 i #1331): datoene partene har oppgitt (ring), brev som er sendt (fylt prikk) og brev som er registrert (firkant), med kilden for hver. |
+| [`Trekkmerknad`](../src/lib/components/varden/Trekkmerknad.svelte) | 3 | Merknaden i sporhodet når sporet er trukket, med brevet trekket står i (#2642). |
 | [`Utkastkort`](../src/lib/components/varden/Utkastkort.svelte) | 4 | Arket mens brevet skrives, med sammenfoldet brevhode og utkaststempel (system.md, #2178). |
 | [`Utkaststempel`](../src/lib/components/varden/Utkaststempel.svelte) | 2 | Stempelet i brevhodet mens brevet skrives og kontrolleres (system.md, #2178). |
 | [`Valg`](../src/lib/components/varden/Valg.svelte) | 11 | Valgkortene i Varden: ekte radioknapper i en `fieldset` med spørsmålet som `legend`, eller én avkrysning med samme form. |
