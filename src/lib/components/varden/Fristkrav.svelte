@@ -10,7 +10,7 @@
 <script lang="ts">
   import { KRAVTITTEL } from '#kjerne/frosset/brevtittel.ts';
   import { untrack } from 'svelte';
-  import { dager } from '#kjerne/frosset/tekst.ts';
+  import { dager, INNLEDNINGEN } from '#kjerne/frosset/tekst.ts';
   import { betegnelsen, hindringenEtter, innholdIFristen } from '#kjerne/spor/frist/format.ts';
   import type { Utledning } from '#kjerne/utledning/utled.ts';
   import { nesteKravErDetFoerste, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -320,6 +320,21 @@
                 aktiv: ventendePunkt === 'grunn-b',
                 linjer: [
                   { tekst: v.grunnB.trim() ? SKJEMA.skrevet : SKJEMA.ikkeSkrevet, lag: null },
+                ],
+              },
+            ]
+          : []),
+        ...(standpunktTil
+          ? [
+              {
+                punkt: INNLEDNINGEN,
+                navn: KRAVSKJEMA.standpunkt(standpunktTil),
+                aktiv: false,
+                linjer: [
+                  {
+                    tekst: v.standpunkt?.trim() ? SKJEMA.skrevet : SKJEMA.ikkeSkrevet,
+                    lag: null,
+                  },
                 ],
               },
             ]

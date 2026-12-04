@@ -524,6 +524,15 @@
     })
   );
   const punkter = $derived([
+    ...(standpunktTil
+      ? [
+          {
+            id: id('standpunkt'),
+            tittel: KRAVSKJEMA.standpunkt(standpunktTil),
+            status: v.standpunkt?.trim() ? KRAVSKJEMA.skrevet : KRAVSKJEMA.ikkeSkrevet,
+          },
+        ]
+      : []),
     {
       id: id('postene'),
       tittel: posttittel,

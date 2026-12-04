@@ -525,7 +525,7 @@ describe('totalentreprenørens standpunkt til svaret i en ny kravversjon (LV-U75
     expect(JSON.stringify(rad)).toContain(STANDPUNKTET);
   });
 
-  it('uten svar på kravet har skjemaet ikke feltet, og et første krav har det heller ikke (kontrollsak)', async () => {
+  it('et første krav har ikke feltet (kontrollsak)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();
     expect(screen.queryByRole('textbox', { name: /^Ditt standpunkt til svaret/ })).toBeNull();
