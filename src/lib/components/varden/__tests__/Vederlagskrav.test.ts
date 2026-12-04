@@ -498,7 +498,9 @@ describe('totalentreprenørens standpunkt til svaret i en ny kravversjon (LV-U75
   it('feltet står når byggherren har svart, og teksten står i brevet rett etter setningen om kravet det erstatter, uten henvisningssetning', async () => {
     const demosak = await aapneSomTe('te-har-mottatt-svaret');
     await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater kravet' }));
-    expect(screen.getByText(/Skriv under «Ditt standpunkt til svaret» om du godtar/)).toBeTruthy();
+    expect(
+      screen.getByText(/Skriv under «Ditt standpunkt til svaret i brev \d+» om du godtar/)
+    ).toBeTruthy();
     const feltet = screen.getByRole('textbox', { name: /^Ditt standpunkt til svaret i brev / });
     await fireEvent.input(feltet, { target: { value: ` ${STANDPUNKTET} ` } });
 
