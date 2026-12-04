@@ -12,6 +12,16 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
+import { readFileSync } from 'node:fs';
+import { minnebane } from '#kjerne/tester/bane.ts';
+import { START } from '#kjerne/tester/brukerforloep.ts';
+import {
+  FRISTTABELLEN as FRISTTABELLEN_I_FORLOEPENE,
+  kjoer,
+  type Forloep,
+} from '#kjerne/tester/kjoerer.ts';
+import type { Handling } from '#kjerne/tester/klient.ts';
+import { testklokke } from '#kjerne/tester/testmiljoe.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
 import {
   MERKING,
@@ -749,5 +759,43 @@ describe('veiledningen ved forespørselen etter punkt 33.6.2 regner fra datoen b
     const tekst = FRISTKRAV.foresporsel(brevet as never, '2026-10-01', 0, null);
     expect(tekst).toContain('sendt 1. oktober 2026, i dag)');
     expect(tekst).not.toContain('lagt til');
+  });
+});
+
+describe('totalentreprenørens standpunkt til svaret i en ny kravversjon (LV-U75, #1379)', () => {
+  const STANDPUNKTET = 'Totalentreprenøren er ikke enig i at hindringen er for liten.';
+
+  it('feltet står når byggherren har svart på fristkravet, og teksten står i brevet rett etter setningen om kravet det erstatter', async () => {
+    // BF-45 til byggherrens svar på fristkravet (D4).
+    const steg = (
+      JSON.parse(readFileSync('docs/domenetabell/brukerforlop/BF-45.json', 'utf8')) as {
+        steg: Handling[];
+      }
+    ).steg.slice(0, 4);
+    const bane = minnebane({ sakstittel: 'Pelingen' });
+    const forloep: Forloep = { id: 'standpunkt', rader: [], start: null, steg, kontroller: [] };
+    await kjoer(forloep, bane, { valg: { klokke: testklokke(START) } });
+    const sendt = await kravskjemaet(await bane.journal(), [], [], FRISTTABELLEN_I_FORLOEPENE);
+    const feltet = screen.getByRole('textbox', { name: /^Ditt standpunkt til svaret i brev / });
+    await skriv(feltet, ` ${STANDPUNKTET} `);
+    // En ny versjon som bare gjentar kravet, avvises (#1376), så dagene endres.
+    await fireEvent.click(screen.getAllByRole('button', { name: /^Endre / })[0]!);
+    await skriv(screen.getByLabelText('Antall dager du krever'), '30');
+    await skriv(screen.getByRole('textbox', { name: /Begrunnelse/ }), 'Pelingen tar lenger.');
+    await seBrevet();
+    expect(sendt[0]!.kommando.utdypninger).toEqual({ innledning: STANDPUNKTET });
+    expect(sendt[0]!.avsnitt[0]).toMatchObject({
+      punkt: 'innledning',
+      laast: expect.stringMatching(/^Kravet erstatter totalentreprenørens krav i brev /),
+      utdypning: STANDPUNKTET,
+    });
+    expect(sendt[0]!.avsnitt.map((a) => a.laast).join(' '), 'ingen henvisningssetning').not.toMatch(
+      /fremgår av/
+    );
+  });
+
+  it('et første krav har ikke feltet (kontrollsak)', async () => {
+    await kravskjemaet(medGrunnlag);
+    expect(screen.queryByRole('textbox', { name: /^Ditt standpunkt til svaret/ })).toBeNull();
   });
 });

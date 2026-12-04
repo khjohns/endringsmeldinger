@@ -11,7 +11,7 @@ import type { Utledning } from '#kjerne/utledning/utled.ts';
 import type { Varselet } from '#lib/kjernesak/vederlagskrav.ts';
 import { lesKroner, visKroner } from '#lib/utils/belop.ts';
 import { vedleggskart } from './nysak';
-import { beloepet, definert } from './kommandoer';
+import { beloepet, definert, standpunktetIInnledningen } from './kommandoer';
 import {
   korrespondansefeilene,
   registreringen,
@@ -72,6 +72,8 @@ export interface Kravvalg {
   trekkerSaerskilt?: boolean;
   /** Forbeholdet i kravet (LV-U74). */
   forbehold: string;
+  /** TEs standpunkt til byggherrens svar i en ny kravversjon (LV-U75). */
+  standpunkt?: string;
   /** Teller for nøklene til nye poster. */
   nye: number;
   /** «Bare varsle, uten krav» (U-1 i BF-37). Varslene står når TE bytter til kravet og tilbake. */
@@ -229,12 +231,14 @@ export const postene = (v: Kravvalg) => v.poster.filter((p) => !p.trukket);
  * Kommandoen for kravet. `varslene` er varselet hver post trenger, i rekkefølgen i
  * `postene(v)`, fra kjernen. Varselvalget sendes bare for en post kravet ellers er varselet for
  * (VS-U50), og datoen i posten etter § 34.1.3 bare når kravet gir det særskilte varselet
- * (`saerskiltVarsler`, VS-U86 punkt 12, D-2 i BF-48).
+ * (`saerskiltVarsler`, VS-U86 punkt 12, D-2 i BF-48). Standpunktet til svaret sendes som
+ * begrunnelsen i innledningen bare når skjemaet viser feltet (`medStandpunkt`, LV-U75).
  */
 export function vederlagskravet(
   v: Kravvalg,
   varslene: readonly (Varselet | null)[],
-  saerskiltVarsler = false
+  saerskiltVarsler = false,
+  medStandpunkt = false
 ) {
   const kravposter = postene(v).map((p, i) => {
     const valg = gjeldendeVarselvalg(v, p, varslene[i]);
@@ -284,6 +288,7 @@ export function vederlagskravet(
       trekker_saerskilt: v.trekkerSaerskilt && !v.saerskilt ? ['produktivitet'] : undefined,
     }),
     ...(forbehold ? { forbehold } : {}),
+    ...(medStandpunkt ? standpunktetIInnledningen(v.standpunkt) : {}),
   };
 }
 

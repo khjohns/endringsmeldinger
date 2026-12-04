@@ -491,3 +491,43 @@ describe('trekket av den særskilte vederlagsjusteringen (KA-U83, kravet i #1663
     expect(innhold.saerskilt).toBeUndefined();
   });
 });
+
+describe('totalentreprenørens standpunkt til svaret i en ny kravversjon (LV-U75, #1379)', () => {
+  const STANDPUNKTET = 'Totalentreprenøren avslår tilbudet i svaret.';
+
+  it('feltet står når byggherren har svart, og teksten står i brevet rett etter setningen om kravet det erstatter, uten henvisningssetning', async () => {
+    const demosak = await aapneSomTe('te-har-mottatt-svaret');
+    await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater kravet' }));
+    expect(
+      screen.getByText(/Skriv under «Ditt standpunkt til svaret i brev \d+» om du godtar/)
+    ).toBeTruthy();
+    const feltet = screen.getByRole('textbox', { name: /^Ditt standpunkt til svaret i brev / });
+    await fireEvent.input(feltet, { target: { value: ` ${STANDPUNKTET} ` } });
+
+    await fireEvent.click(knapp('Se brevet før sending'));
+    const brevet = await screen.findByRole('article', { name: /^Krav om vederlagsjustering/ });
+    const tekst = brevet.textContent!;
+    const erstatter = tekst.indexOf('Kravet erstatter totalentreprenørens krav i brev');
+    expect(erstatter).toBeGreaterThan(-1);
+    expect(tekst.indexOf(STANDPUNKTET), 'standpunktet står etter setningen').toBeGreaterThan(
+      erstatter
+    );
+    expect(tekst.indexOf(STANDPUNKTET), 'og før kravpostene').toBeLessThan(tekst.indexOf('P1'));
+    expect(brevet.textContent).not.toMatch(/fremgår av/);
+    await fireEvent.click(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    );
+    await fireEvent.click(knapp('Send til byggherren'));
+    await screen.findByText('Brevet er sendt til byggherren.');
+    const rad = demosak()
+      .journal()
+      .findLast((r) => 'krav' in r.data)!;
+    expect(JSON.stringify(rad)).toContain(STANDPUNKTET);
+  });
+
+  it('et første krav har ikke feltet (kontrollsak)', async () => {
+    await aapneSomTe('forholdet-er-godkjent');
+    await aapneKravet();
+    expect(screen.queryByRole('textbox', { name: /^Ditt standpunkt til svaret/ })).toBeNull();
+  });
+});
