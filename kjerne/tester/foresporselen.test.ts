@@ -478,6 +478,34 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     ]);
   });
 
+  describe('titlene på forespørselen og begrunnelsen (LV-U25, LV-U27, #2379)', () => {
+    const lestTittel = (journal: Journalrad[]) => {
+      const lest = lesJournal(journal, KJERNE.leserformat).at(-1)!;
+      return lest.art === 'dokument' ? lest.dokument.brevtittel : lest.art;
+    };
+
+    it('forespørselen har tittelen i U-3 i BF-47 med sakens kode, og leseren gir den', () => {
+      const { s, rad } = medForesporsel();
+      expect(rad.data.brevtittel).toBe('Forespørsel om spesifisert krav i sak KOE-17');
+      expect(rad.data.traadtittel).toBe('Forespørsel om spesifisert krav');
+      expect(lestTittel(s.journal)).toBe('Forespørsel om spesifisert krav i sak KOE-17');
+    });
+
+    it('begrunnelsen etter annet ledd b har en tittel med sakens kode, og leseren gir den', () => {
+      const { s, rad } = medBegrunnelse();
+      expect(rad.data.brevtittel).toBe('Svar på forespørselen om spesifisert krav i sak KOE-17');
+      expect(lestTittel(s.journal)).toBe('Svar på forespørselen om spesifisert krav i sak KOE-17');
+    });
+
+    it('MM-U50: en forespørsel sendt uten tittel leses som før, uten tittel', () => {
+      const { s, rad } = medForesporsel();
+      const uten = { ...rad, data: { ...rad.data } };
+      delete uten.data.brevtittel;
+      delete uten.data.tittelopplysninger;
+      expect(lestTittel([...s.journal.slice(0, -1), uten])).toBeNull();
+    });
+  });
+
   it('KA-U1, VS-U27: én begrunnelse per forespørsel fra appen, bare fra TE', () => {
     const { s, f } = medForesporsel();
     const kommando = { type: 'foresporselssvar', gjelder: f, utdypning: begrunnelseB };

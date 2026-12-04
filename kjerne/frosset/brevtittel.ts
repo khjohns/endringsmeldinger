@@ -139,7 +139,13 @@ const varseletsHjemmel = (s: Pick<Svar, 'standpunkter'>): Vederlagsvarselhjemmel
 };
 
 /** Utsagnene som gir brevet en tittel, når brevet ikke har krav eller svar. */
-const UTSAGN_MED_TITTEL = ['aksept', 'trekk', 'kunnskapsdato'] as const;
+const UTSAGN_MED_TITTEL = [
+  'aksept',
+  'trekk',
+  'kunnskapsdato',
+  'foresporsel',
+  'foresporselssvar',
+] as const;
 
 const harUtsagnstittel = (art: string): art is (typeof UTSAGN_MED_TITTEL)[number] =>
   (UTSAGN_MED_TITTEL as readonly string[]).includes(art);
