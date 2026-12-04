@@ -306,14 +306,14 @@ export function ulesteBrev(
     : [];
 }
 
-/** Flaten for raden i brevtråden: grønt for sammenfall, den aktive tonen og hvit (`null`). */
+/** Flaten for raden i brevtråden: grønt for en virksom enighet, den aktive tonen og hvit (`null`). */
 export type Flate = 'enige' | 'gjeldende' | null;
 
 /**
  * Flaten for brevets rad (system.md, «Brevtråden, versjon 2»). På siden for vederlaget og fristen
  * får raden flaten for sporets del av brevet. Tråden på siden for forholdet er tråden for hele saken
  * (oppdragsgiver 30.11): den aktive tonen hvis noe i brevet gjelder, grønt bare hvis alt i brevet
- * som har en tilstand, faller sammen med en virksom enighet, og ellers hvit (MM-U10). Tilstanden
+ * som har en tilstand, hører til en virksom enighet, og ellers hvit (MM-U10). Tilstanden
  * per spor er kjernens (`brevtraaden`).
  */
 export function flaten(deler: readonly BrevetISporet[], spor: Spor): Flate {

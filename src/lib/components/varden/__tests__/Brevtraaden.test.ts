@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { minnebane } from '#kjerne/tester/bane.ts';
+import { finn, kjoerBrukerforloep } from '#kjerne/tester/brukerforloep.ts';
 import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
@@ -153,6 +154,31 @@ describe('datolinja og flaten (#2560)', () => {
     ]);
   });
 
+  it('BF-01 ved te-har-godtatt-svaret: svaret og aksepten er grønne og sier det i datolinja, og kravet er hvitt (KA-U1, #2582)', async () => {
+    const { k } = await kjoerBrukerforloep(finn('BF-01'), { til: 'te-har-godtatt-svaret' });
+    const u = await k.utledning();
+    const s = u.spor.vederlag;
+    const [krav, svar, aksept] = [
+      s.gjeldendeKrav!.dokument,
+      s.gjeldendeSvar!.dokument,
+      s.enighet!.holder,
+    ];
+    expect([krav, svar, aksept].map((d) => nummer(u, d))).toEqual([3, 4, 5]);
+    const deler = brevtraaden(u);
+    expect(flaten(deler.get(krav)!, 'vederlag')).toBeNull();
+    expect(flaten(deler.get(svar)!, 'vederlag')).toBe('enige');
+    expect(flaten(deler.get(aksept)!, 'vederlag')).toBe('enige');
+    expect(datolinja(u, krav, 'vederlag')).toEqual(['besvart i brev 4']);
+    expect(datolinja(u, svar, 'vederlag')).toEqual(['svar på brev 3', 'godtatt i brev 5']);
+    expect(datolinja(u, aksept, 'vederlag')).toEqual(['godtar svaret i brev 4']);
+    // Tråden for hele saken: brevene har bare en del i vederlaget, så flaten er den samme (MM-U10).
+    expect([krav, svar, aksept].map((d) => flaten(deler.get(d)!, 'forhold'))).toEqual([
+      null,
+      'enige',
+      'enige',
+    ]);
+  });
+
   it('grønt i tråden for hele saken bare når alt i brevet som har en tilstand, faller sammen', () => {
     const del = (spor: Spor, tilstand: 'enige' | 'gjeldende_svar' | null) => ({
       spor,
@@ -161,6 +187,8 @@ describe('datolinja og flaten (#2560)', () => {
       svarPaa: null,
       besvartI: null,
       oppdatertI: null,
+      godtar: null,
+      godtattI: null,
       sammenfall: false,
     });
     expect(flaten([del('forhold', 'enige'), del('frist', 'enige')], 'forhold')).toBe('enige');
