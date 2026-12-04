@@ -127,7 +127,7 @@ det, så svarene holdes små:
 - Les et vindu, ikke hele fila: `Read` med `offset` og `limit`, eller
   `sed -n 'a,bp'` rundt treffet. En hel fil leses bare når hele trengs.
 - `git diff --stat` eller `--name-only` før `git diff`, og diffen fil for fil.
-- Store JSON-svar, også fra MCP-verktøy, lagres til fil og leses med et kort
+- Store JSON-svar lagres til fil og leses med et kort
   skript som skriver ut bare det som trengs.
 - Les ikke hele tråden i et issue. De siste `n` kommentarene, forkortet:
 
@@ -172,19 +172,19 @@ Med `FEILINNFOERING_UTVALG=1` kjører hver mutasjon bare filene med målene sine
 
 ### En rød jobb i CI
 
-Slutten av loggen er SQL Server-loggen fra containeren, så `tail_lines` på
-`get_job_logs` viser ikke feilen. Oppsummeringen står lenger opp. Hent hele loggen
-(`tail_lines` 5000), som MCP-verktøyet lagrer som JSON med feltet `logs_content`.
+Slutten av loggen er SQL Server-loggen fra containeren, så den siste delen av loggen viser
+ikke feilen. Oppsummeringen står lenger opp. Hent hele loggen som ren tekst med
+`gh api repos/khjohns/endringsmeldinger/actions/jobs/<id>/logs > <fil>`.
 Skriptet skriver bare ut hver feilinnføring som ikke ble oppdaget, med endringen og
 grunnen:
 
 ```bash
 python3 -I - <lagret fil> <<'EOF'
-import json, re, sys
+import re, sys
 GRUNN = ('  målet feilet ikke', '  ikke en assertion', '  suitefeil', '  tidsavbrudd')
 for sti in sys.argv[1:]:
     blokk = False
-    for l in json.load(open(sti))['logs_content'].split('\n'):
+    for l in open(sti, encoding='utf-8').read().split('\n'):
         l = re.sub(r'^\S+Z ', '', l)
         if re.match(r'F\d+\w* .*: IKKE', l) or 'mutasjonene ble oppdaget' in l:
             blokk = True
@@ -247,10 +247,11 @@ Vaktene kan ikke kjøres for hånd. I en slik økt verner ingenting token-broker
 `diffkontroll` er ikke begrenset til lesing, så hold deg til det oppdraget sier.
 
 `gh issue`, `gh pr` og `gh label` går over GraphQL, som gir 403 i skyøktene; bruk
-REST-formen med `gh api`. `gh api search/issues` og `--paginate` gir også 403 i
-skyøkta, så sidene hentes med `page=N`.
+REST-formen med `gh api`. `gh api -X GET search/issues -f q='repo:khjohns/endringsmeldinger …'`
+virker (prøvd 04.12). `--paginate` kan stoppe stille etter første side, så lister hentes med
+`per_page=100&page=N`.
 
-Side for side i repo-listen, uten `search/issues`:
+Side for side i repo-listen, for lister uten søk:
 `gh api "repos/khjohns/endringsmeldinger/issues?state=all&per_page=100&page=N" --jq '.[] | select(.title | test("…"; "i"))'`.
 
 Filtrert kjøring, som holder under arbeidet: `npx vitest run <filer>`. For en hel `npx vitest run` gjelder timeout-regelen i `CLAUDE.md`.
