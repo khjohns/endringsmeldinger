@@ -202,6 +202,7 @@ export async function sakssvar(
         innhold_sha256: o.innhold_sha256,
         opprettet: o.opprettet,
         levert: o.levert,
+        stanset: o.stanset,
       })),
       catenda_lenke: avh.sakslenke
         ? await catendaLenke(avh.datalag, kontekst, sakId, avh.sakslenke)

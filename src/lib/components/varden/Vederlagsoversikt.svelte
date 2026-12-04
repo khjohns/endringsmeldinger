@@ -9,6 +9,7 @@
   import Datolinjer from './Datolinjer.svelte';
   import Kunnskapsdatolinje from './Kunnskapsdatolinje.svelte';
   import Sporside from './Sporside.svelte';
+  import Trekkmerknad from './Trekkmerknad.svelte';
   import VarslerOgDatoer from './VarslerOgDatoer.svelte';
   import KravetOgSvaret from './KravetOgSvaret.svelte';
   import {
@@ -124,7 +125,18 @@
   </Datolinjer>
 {/snippet}
 
-<Sporside tittel={VEDERLAGET.tittel} hjemmel={VEDERLAGET.hjemmel} siste={traad.at(-1)} {merknad}>
+<!-- Trekket står i sporhodet, som på siden for forholdet (#2642). -->
+{#snippet hodemerknad()}
+  <Trekkmerknad {u} spor="vederlag" brev={alle} />
+  {@render merknad?.()}
+{/snippet}
+
+<Sporside
+  tittel={VEDERLAGET.tittel}
+  hjemmel={VEDERLAGET.hjemmel}
+  siste={traad.at(-1)}
+  merknad={hodemerknad}
+>
   <Brevtraad
     brev={traad}
     {traadlenkene}

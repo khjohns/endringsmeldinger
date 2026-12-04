@@ -466,6 +466,26 @@ describe.skipIf(!TESTBASE_URL)('inngangene for godkjenneren mot testbasen', () =
     expect(brev.headers.get('content-type')).toBe('application/pdf');
   });
 
+  // Kilde: LV-U16: den som leser saken, ser at leveringen er stanset; godkjenneren leser saken
+  // gjennom pakken (GFK-U9).
+  it('G1: godkjenneren ser at leveringen er stanset når leveringsjobben er parkert (#1046)', async () => {
+    const pakke = await nyPakke(TO);
+    const sakId = await sakenTil(pakke);
+    const krav = await sendKommando(server.url, o, sakId, { versjon: 1 });
+    expect(krav.status).toBe(201);
+    const stanset = async () =>
+      ((await les(leder, `${pakke}/saken`)).kropp.leveringsoppdrag as { stanset: boolean }[]).map(
+        (x) => x.stanset
+      );
+    expect(await stanset()).toEqual([false]);
+    await somJobbkjoerer(
+      o,
+      `UPDATE koe.jobb SET tilstand = N'parkert' WHERE sak_id = @sak_id AND jobbtype = N'levering'`,
+      { sak_id: sakId }
+    );
+    expect(await stanset()).toEqual([true]);
+  });
+
   it('G1: et brev eller vedlegg i en annen sak hentes ikke gjennom stien til pakken, også når godkjenneren står i kjeden der', async () => {
     const [pakkeA, pakkeB] = [await nyPakke(TO), await nyPakke(TO)];
     const { bundet, eventId } = await medBrevOgVedlegg(await sakenTil(pakkeB));

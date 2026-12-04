@@ -101,14 +101,12 @@ export interface PunktMedBegrunnelse {
   foerstIPunktet: string;
 }
 
-/**
- * LV-U71: punktene i brevet som tar en begrunnelse, i brevets rekkefølge. Kravposten er avsnittet
- * brevteksten for vederlagskravet setter først i punktet for kravposten (`kravposttekst` i
- * `spor/vederlag/tekst.ts`). I byggherrens svar står kravposten i overskriften (LV-U78).
- */
-export function punkteneMedBegrunnelse(avsnitt: readonly Avsnitt[]): PunktMedBegrunnelse[] {
-  return avsnitt.flatMap((a) => {
-    if (a.punkt === undefined || UTEN_BEGRUNNELSE.has(a.punkt)) return [];
+const punkteneMed = (
+  avsnitt: readonly Avsnitt[],
+  uten: ReadonlySet<string>
+): PunktMedBegrunnelse[] =>
+  avsnitt.flatMap((a) => {
+    if (a.punkt === undefined || uten.has(a.punkt)) return [];
     const foerste = a.oppbygning?.art === 'avsnitt' ? a.oppbygning.deler?.[0] : undefined;
     return [
       {
@@ -120,4 +118,26 @@ export function punkteneMedBegrunnelse(avsnitt: readonly Avsnitt[]): PunktMedBeg
       },
     ];
   });
-}
+
+/**
+ * LV-U71: punktene i brevet som tar en begrunnelse, i brevets rekkefølge. Kravposten er avsnittet
+ * brevteksten for vederlagskravet setter først i punktet for kravposten (`kravposttekst` i
+ * `spor/vederlag/tekst.ts`). I byggherrens svar står kravposten i overskriften (LV-U78).
+ */
+export const punkteneMedBegrunnelse = (avsnitt: readonly Avsnitt[]): PunktMedBegrunnelse[] =>
+  punkteneMed(avsnitt, UTEN_BEGRUNNELSE);
+
+// Kjernen avviser ingen begrunnelse i kravbrevet; forbeholdet har sitt eget felt i skjemaet.
+const UTEN_BEGRUNNELSE_I_KRAVET: ReadonlySet<string> = new Set([FORBEHOLDET]);
+// Innledningen i et første krav er bare henvisningen til forespørselen etter § 33.6.2 (LV-U18).
+const UTEN_BEGRUNNELSE_I_FOERSTE_KRAV: ReadonlySet<string> = new Set([FORBEHOLDET, INNLEDNINGEN]);
+
+/**
+ * Som `punkteneMedBegrunnelse`, for kravbrevet, med innledningen når kravet erstatter et tidligere
+ * krav (LV-U75).
+ */
+export const punkteneMedBegrunnelseIKravet = (
+  avsnitt: readonly Avsnitt[],
+  erstatter: boolean
+): PunktMedBegrunnelse[] =>
+  punkteneMed(avsnitt, erstatter ? UTEN_BEGRUNNELSE_I_KRAVET : UTEN_BEGRUNNELSE_I_FOERSTE_KRAV);
