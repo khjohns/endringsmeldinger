@@ -10,7 +10,7 @@
 <script lang="ts">
   import { KRAVTITTEL } from '#kjerne/frosset/brevtittel.ts';
   import { untrack } from 'svelte';
-  import { dager } from '#kjerne/frosset/tekst.ts';
+  import { dager, INNLEDNINGEN } from '#kjerne/frosset/tekst.ts';
   import { betegnelsen, hindringenEtter, innholdIFristen } from '#kjerne/spor/frist/format.ts';
   import type { Utledning } from '#kjerne/utledning/utled.ts';
   import { nesteKravErDetFoerste, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -248,7 +248,9 @@
     lagtTil ? kommandoenLagtTil(fristkravet(gjeldende) as { type: 'krav' }, lagtTil) : null
   );
   const vedleggLagtTil = $derived(vedleggskart(lagtTil?.vedlegg ?? []));
-  const kommando = $derived(fristkravet(gjeldende, foresporsel));
+  // LV-U75: standpunktet til svaret på kravet som erstattes. Et krav lagt til har ingen brevtekst.
+  const standpunktTil = $derived(lagtTil || modus !== 'krav' ? null : svaret);
+  const kommando = $derived(fristkravet(gjeldende, foresporsel, !!standpunktTil));
   const vedlegg = $derived(vedleggIFristkravet(gjeldende));
   const overskriftene = $derived.by(() => {
     const brev =
@@ -286,8 +288,21 @@
         }))
       : [{ tekst: FRISTKRAV.dette[modus], lag: null }]
   );
-  const skjemapunkter = $derived(
-    panelpunktene(
+  // Standpunktet står først, som i skjemaet og brevet (LV-U75).
+  const skjemapunkter = $derived([
+    ...(standpunktTil
+      ? [
+          {
+            punkt: INNLEDNINGEN,
+            navn: KRAVSKJEMA.standpunkt(standpunktTil),
+            aktiv: false,
+            linjer: [
+              { tekst: v.standpunkt?.trim() ? SKJEMA.skrevet : SKJEMA.ikkeSkrevet, lag: null },
+            ],
+          },
+        ]
+      : []),
+    ...panelpunktene(
       [
         ...(!lagtTil && (!bokstavB || varselbrev)
           ? [
@@ -349,8 +364,8 @@
           : []),
       ],
       overskriftene
-    )
-  );
+    ),
+  ]);
   // Kalenderdagene fra datoen TE oppgir, til varselet eller i dag. Løsningen vurderer dem ikke.
   const dagerEtterKlarOver = $derived.by(() => {
     // Står varselet i saken, sier linja om brevet dagene.
@@ -775,6 +790,19 @@
       hjemmel="33.4"
       onregistrer={kanRegistrere ? registrerVarselet : undefined}
     />
+  {/if}
+
+  {#if standpunktTil}
+    <Spoersmaal>
+      <Tekstomraade
+        id={id('standpunkt')}
+        etikett={KRAVSKJEMA.standpunkt(standpunktTil)}
+        hjelp={KRAVSKJEMA.standpunktHjelp}
+        valgfri
+        rader={3}
+        bind:verdi={() => v.standpunkt ?? '', (t) => (v.standpunkt = t)}
+      />
+    </Spoersmaal>
   {/if}
 
   {#if kanVarsle}
