@@ -15,6 +15,7 @@ import {
   krevdSamlet,
   kravposterI,
   postenIStandpunktet,
+  produktivitetspostI,
 } from '#kjerne/spor/vederlag/format.ts';
 import { posteneIOversikten } from '#kjerne/spor/vederlag/tekst.ts';
 import { plassene } from '#kjerne/frosset/byggeklosser.ts';
@@ -43,7 +44,7 @@ export interface Posten {
   post: string;
   /** Navnet kjernen gir raden for posten (`posteneIOversikten`). */
   navn: string;
-  oppgjoersform: Oppgjoersform | null;
+  oppgjoersform: Oppgjoersform;
   krevd: number | null;
   kravpost: Kravpost | null;
   /**
@@ -79,7 +80,8 @@ const postene = (krav: Krav): Posten[] =>
   posteneIOversikten(krav).map((p) => ({
     post: p.post,
     navn: p.navn,
-    oppgjoersform: p.kravpost?.oppgjoersform ?? null,
+    // OV-U106: den særskilte posten har oppgjørsform som en kravpost.
+    oppgjoersform: p.kravpost?.oppgjoersform ?? produktivitetspostI(krav)!.oppgjoersform,
     krevd: somTall(p.krevd),
     kravpost: p.kravpost,
     innsigelser: [],

@@ -283,21 +283,25 @@ export const krevdSaerskilt = (krav: Krav): number | null =>
   innholdIVederlaget(krav).saerskilt.produktivitet?.beloep ?? null;
 
 /**
- * Svaret på posten etter § 34.1.3 annet ledd (VS-U5, valg 2 i #1047), med feltene kjernen leser
- * (`PRODUKTIVITETSFELT`). Beløpet etter begrensningen sendes bare med innsigelsen mot varselet.
+ * Svaret på posten etter § 34.1.3 annet ledd med tilbudet `krevd` (VS-U5, valg 2 i #1047), med
+ * feltene kjernen leser (`PRODUKTIVITETSFELT`). Svaret har bare spørsmålene kjernen stiller for et
+ * tilbud (`stiltIKravposten`, `beloepetStilles`): uten aksept står beløpet og begrensningen etter
+ * innsigelsen mot varselet uten beløp (KA-U72, OV-U106), og kravet om tilbud gjelder bare en
+ * beregningsregel (KA-U69).
  */
 function saerskiltsvaret(s: Saerskiltvalg, krevd: number) {
+  const aksepterer = akseptIValget(s);
+  const fastSum = beloepetStilles(false, aksepterer);
   return {
-    produktivitet_aksepterer: akseptIValget(s) ?? (s.kreverTilbud ? false : undefined),
+    produktivitet_aksepterer: aksepterer,
     produktivitet_oensket_oppgjoersform:
       s.form === null || s.form === 'godtar' ? undefined : s.form,
-    produktivitet_krever_tilbud: s.kreverTilbud || undefined,
     produktivitet_varslet_i_tide: s.varsletITide ?? undefined,
-    produktivitet_begrenset_beloep: s.varsletITide === false ? beloepet(s.begrenset) : undefined,
-    produktivitet_vurdering: s.beloep ? VURDERING[s.beloep] : undefined,
-    produktivitet_godkjent_beloep: s.beloep
-      ? godkjentIValget(s.beloep, krevd, s.delbeloep)
-      : undefined,
+    produktivitet_begrenset_beloep:
+      fastSum && s.varsletITide === false ? beloepet(s.begrenset) : undefined,
+    produktivitet_vurdering: fastSum && s.beloep ? VURDERING[s.beloep] : undefined,
+    produktivitet_godkjent_beloep:
+      fastSum && s.beloep ? godkjentIValget(s.beloep, krevd, s.delbeloep) : undefined,
   };
 }
 

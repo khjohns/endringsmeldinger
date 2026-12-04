@@ -30,6 +30,7 @@ import Varselsvar from '#lib/components/varden/Varselsvar.svelte';
 import { brevene } from '#lib/components/varden/lesing.ts';
 import { TIDSLINJE, TRAADEN } from '#lib/components/varden/tekster/index.ts';
 import { varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
+import { svarNeiUtenfor } from './vardenOppsett';
 
 afterEach(cleanup);
 
@@ -101,8 +102,10 @@ async function skjemaet(journal: Journalrad[]) {
   return sendt;
 }
 
-const seBrevet = () =>
-  fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
+const seBrevet = async () => {
+  await svarNeiUtenfor();
+  return fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
+};
 
 it('svaret bare på varselet i kravet kan ta stilling etter punkt 34.1.2 (VS-U100)', async () => {
   const svikt = skrevet([opprettet], 'TE', {

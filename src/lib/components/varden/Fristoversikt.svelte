@@ -52,6 +52,7 @@
     merknad,
     varselblokk,
     forslag,
+    levering,
   }: Sideprops = $props();
 
   const alle = $derived(brevene(u));
@@ -125,6 +126,7 @@
     brev={traad}
     {traadlenkene}
     spor="frist"
+    {levering}
     deler={brevtraaden(u)}
     fulgtOpp={oppfoelgingene(u, alle)}
     {eldreKrav}

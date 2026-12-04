@@ -17,12 +17,14 @@
   import Melding from './Melding.svelte';
   import Rettingslinjer from './Rettingslinjer.svelte';
   import Sitat from './Sitat.svelte';
+  import Stansetlevering from './Stansetlevering.svelte';
   import {
     flaten,
     type Brevet,
     type Brevref,
     type Brevinnholdet,
     type Datolinjene,
+    type Leveringen,
   } from './lesing';
   import {
     FORHOLDET,
@@ -62,6 +64,7 @@
     brevet,
     oeverst,
     nederst,
+    levering = new Map(),
     traadlenkene,
   }: {
     /** Brevene i tråden i rekkefølgen i journalen (`brevITraaden`). Tråden viser dem nyest først. */
@@ -126,6 +129,8 @@
      * har en handling (system.md, «Kompakte rader»).
      */
     nederst?: Snippet<[Brevet, boolean]>;
+    /** Leveringen av brevene sendt herfra (`leveringene`). Et stanset brev sier det, også lukket (LV-U94). */
+    levering?: ReadonlyMap<string, Leveringen>;
     traadlenkene?: Snippet;
   } = $props();
   const uid = $props.id();
@@ -568,6 +573,9 @@
           {@render nederst?.(b, aapen)}
         </div>
       {/if}
+      {#if levering.get(b.id)?.stanset}<div class="stanset">
+          <Stansetlevering avsender={b.avsender} />
+        </div>{/if}
       {#if valgt && smal && brevet}<div class="brevplass">{@render brevet(b)}</div>{/if}
       {#if handling && handlingerVed.includes(b.id)}<div class="handling">
           {@render handling(b.id)}
@@ -750,6 +758,7 @@
   .rad,
   .innhold,
   .soekeutdrag,
+  .stanset,
   .brevplass,
   .handling,
   .tom p {
@@ -1027,6 +1036,9 @@
     position: relative;
     z-index: 1;
   }
+  .stanset {
+    padding-top: var(--spacing-2);
+  }
   .handling {
     display: flex;
     flex-direction: column;
@@ -1060,6 +1072,7 @@
     .rad,
     .innhold,
     .soekeutdrag,
+    .stanset,
     .brevplass,
     .handling,
     .tom p {
