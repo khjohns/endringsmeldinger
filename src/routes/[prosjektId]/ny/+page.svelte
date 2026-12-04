@@ -17,6 +17,12 @@
     lesVentende,
   } from '#lib/components/varden/ventende.ts';
   import {
+    fjernUtkast,
+    handlingensIder,
+    lagreUtkast,
+    lesUtkast,
+  } from '#lib/components/varden/utkastet.ts';
+  import {
     erUsikkertUtfall,
     hentSaksmerkingForNySak,
     lastOppVedleggForNySak,
@@ -31,23 +37,30 @@
   const brukerId = $derived(page.data.user?.id);
   // Brevteksten har saksnummeret (LV-U4), så ID-en er bestemt før sendingen. Saks-ID-en og
   // kommando-ID-en gjelder handlingen, også etter ny innlasting når utfallet var usikkert
-  // (#418, #1526 punkt 1).
+  // (#418, #1526 punkt 1), og når skjemaet åpnes fra utkastet i en ny fane (#1508).
   const ventende = $derived(lesVentende(brukerId, prosjektId));
-  const sakId = $derived(ventende?.sakId ?? crypto.randomUUID());
-  const kommandoId = $derived(ventende?.kommandoId ?? nyKommandoId());
+  const lagret = $derived(lesUtkast(brukerId, prosjektId));
+  const { sakId, kommandoId } = $derived(
+    handlingensIder(ventende, lagret, () => ({
+      sakId: crypto.randomUUID(),
+      kommandoId: nyKommandoId(),
+    }))
+  );
   const send: SendNySak = $derived(async (nySak) => {
     lagreVentende(brukerId, prosjektId, { sakId, kommandoId, forsok: nySak });
     try {
       const svar = await sendNySak(prosjektId, kommandoId)(nySak);
       fjernVentende(brukerId, prosjektId);
+      fjernUtkast(brukerId, prosjektId);
       return svar;
     } catch (feil) {
-      etterFeiletForsoek(
-        brukerId,
-        prosjektId,
-        { sakId, kommandoId, forsok: nySak },
-        erKvittertBrevMangler(feil) ? 'lagret' : erUsikkertUtfall(feil) ? 'usikkert' : 'avvist'
-      );
+      const utfall = erKvittertBrevMangler(feil)
+        ? 'lagret'
+        : erUsikkertUtfall(feil)
+          ? 'usikkert'
+          : 'avvist';
+      etterFeiletForsoek(brukerId, prosjektId, { sakId, kommandoId, forsok: nySak }, utfall);
+      if (utfall === 'lagret') fjernUtkast(brukerId, prosjektId);
       throw feil;
     }
   });
@@ -74,14 +87,17 @@
         {send}
         hentMerking={() => hentSaksmerkingForNySak(prosjektId)}
         {vedleggForNySak}
-        utkast={ventende?.utkast ?? null}
+        utkast={ventende?.utkast ?? lagret?.utfylling ?? null}
         gjenoppta={ventende?.forsok ?? null}
         onsendt={(s) =>
           goto(resolve('/[prosjektId]/[sakId]', { prosjektId, sakId: s }), {
             state: { nySakSendt: true },
           })}
+        onendret={(utfylling) =>
+          lagreUtkast(brukerId, prosjektId, { sakId, kommandoId, utfylling })}
         onavbrutt={() => {
           fjernVentende(brukerId, prosjektId);
+          fjernUtkast(brukerId, prosjektId);
           goto(resolve('/[prosjektId]', { prosjektId }));
         }}
       />

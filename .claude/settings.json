@@ -35,7 +35,7 @@
         ]
       },
       {
-        "matcher": "mcp__github__pull_request_read|mcp__github__get_job_logs|mcp__github__get_check_run|mcp__github__actions_get|mcp__github__actions_list",
+        "matcher": "mcp__github__pull_request_read|mcp__github__get_job_logs|mcp__github__get_check_run|mcp__github__actions_get|mcp__github__actions_list|Bash",
         "hooks": [
           {
             "type": "command",
