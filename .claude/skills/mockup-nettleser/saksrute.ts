@@ -618,6 +618,26 @@ try {
     );
 
   /**
+   * Leveringsoppdragene for brevene med dokument, når `ferdig` gjelder dem, lest hvert sekund i
+   * opptil ett minutt. Et registrert brev har ikke noe dokument, og `levert` settes ikke for det i
+   * `GET` (#2026). `alle` er antallet oppdrag, også for de registrerte brevene.
+   */
+  async function ventPaaOppdragene(
+    sak: string,
+    ferdig: (oppdrag: Saken['leveringsoppdrag'], alle: number) => boolean,
+    feil: string
+  ): Promise<Saken['leveringsoppdrag']> {
+    for (let forsoek = 0; ; forsoek++) {
+      const lest = await kjerneKall<Saken>(te, 'GET', `/api/kjerne/saker/${sak}`);
+      if (lest.status !== 200) throw new Error(`GET under leveringen ga ${lest.status}`);
+      const oppdrag = lest.kropp.leveringsoppdrag.filter((o) => o.filnavn !== null);
+      if (ferdig(oppdrag, lest.kropp.leveringsoppdrag.length)) return oppdrag;
+      if (forsoek === 60) throw new Error(`${feil} ${JSON.stringify(oppdrag)}`);
+      await te.waitForTimeout(1000);
+    }
+  }
+
+  /**
    * Laster opp et vedlegg til mellomlageret i saken, som skjemaet gjør (`lastOppKjernevedlegg`),
    * og gir ID-en serveren ga det.
    */
@@ -951,26 +971,16 @@ try {
     // tilbakedaterte radene har ingen oppdrag (G-3), så da venter den bare når et steg gikk gjennom
     // serveren.
     if (til > 0 && (!tilbake || tilbake.sendtGjennomServeren() > 0))
-      for (let forsoek = 0; ; forsoek++) {
-        const lest = await kjerneKall<Saken>(te, 'GET', `/api/kjerne/saker/${sak}`);
-        if (lest.status !== 200) throw new Error(`GET under leveringen ga ${lest.status}`);
-        // Et registrert brev har ikke noe dokument, og `levert` settes ikke for det i `GET` (#2026).
-        const oppdrag = lest.kropp.leveringsoppdrag.filter((o) => o.filnavn !== null);
+    {
+      const oppdrag = await ventPaaOppdragene(
+        sak!,
         // Hvert brev har et oppdrag, også det registrerte, så en tom liste betyr at ingen ble laget.
-        if (lest.kropp.leveringsoppdrag.length && oppdrag.every((o) => o.levert)) {
-          console.log(`Levert til falsk Catenda: ${oppdrag.length} brev`);
-          break;
-        }
-        if (values.stanset && oppdrag.length && oppdrag.every((o) => o.stanset)) {
-          console.log(`Stanset: ${oppdrag.length} brev`);
-          break;
-        }
-        if (forsoek === 60)
-          throw new Error(
-            `Brevene ble ikke levert: ${JSON.stringify(oppdrag)}. Ukjente kall: ${ukjenteKall.join(', ') || 'ingen'}`
-          );
-        await te.waitForTimeout(1000);
-      }
+        (oppdrag, alle) =>
+          alle > 0 && (oppdrag.every((o) => o.levert) || (values.stanset && oppdrag.every((o) => o.stanset))),
+        `Brevene ble ikke levert. Ukjente kall: ${ukjenteKall.join(', ') || 'ingen'}`
+      );
+      console.log(`${values.stanset ? 'Stanset' : 'Levert til falsk Catenda'}: ${oppdrag.length} brev`);
+    }
   }
 
   if (!sak) throw new Error('Ingen sak å vise');
@@ -1028,22 +1038,18 @@ try {
       .catch(() => false);
     if (!kanGodta) console.log('--stanset: TE kan ikke godta et svar her, så ingen sending i nettleseren');
     else {
-      const brevFoer = (await kjerneKall<Saken>(te, 'GET', `/api/kjerne/saker/${sak}`)).kropp.leveringsoppdrag.filter(
-        (o) => o.filnavn !== null
-      ).length;
+      const brevFoer = (await ventPaaOppdragene(sak, () => true, '')).length;
       await godta.first().click();
       await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
       await te.getByRole('button', { name: 'Send til byggherren', exact: true }).click();
       await te.getByText('Levering til Catenda').waitFor({ timeout: 30_000 });
       await te.waitForTimeout(500);
       await te.screenshot({ path: join(UT, 'stanset-kvittering.png'), fullPage: true });
-      for (let forsoek = 0; ; forsoek++) {
-        const lest = await kjerneKall<Saken>(te, 'GET', `/api/kjerne/saker/${sak}`);
-        const oppdrag = lest.kropp.leveringsoppdrag.filter((o) => o.filnavn !== null);
-        if (oppdrag.length > brevFoer && oppdrag.every((o) => o.stanset)) break;
-        if (forsoek === 60) throw new Error(`Aksepten ble ikke stanset: ${JSON.stringify(oppdrag)}`);
-        await te.waitForTimeout(1000);
-      }
+      await ventPaaOppdragene(
+        sak,
+        (oppdrag) => oppdrag.length > brevFoer && oppdrag.every((o) => o.stanset),
+        'Aksepten ble ikke stanset.'
+      );
       await te.goto(`${FRONTEND}${saksrute}`);
       await te.locator('[data-stanset]').first().waitFor({ timeout: 30_000 });
       await te.waitForTimeout(500);

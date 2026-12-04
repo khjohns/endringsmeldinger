@@ -465,6 +465,7 @@
   let sistForsoekt = $state<string | null>(null);
 
   const u = $derived(kjernesak.utledning);
+  const levering = $derived(leveringene(kjernesak.sak?.leveringsoppdrag ?? []));
   const kvittertBrev = $derived(
     kvittert ??
       (visNySakKvittering && u
@@ -1812,7 +1813,7 @@
       {#if kvittertBrev && melding}
         <Brevkvittering
           brev={kvittertBrev}
-          levering={leveringene(kjernesak.sak?.leveringsoppdrag ?? []).get(kvittertBrev.id)}
+          levering={levering.get(kvittertBrev.id)}
           journal={kjernesak.journal}
           tekst={melding.tekst}
           ontilbake={lukkKvittering}

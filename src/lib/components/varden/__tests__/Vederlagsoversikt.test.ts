@@ -23,12 +23,7 @@ import {
   varsleneIKravene,
 } from '#lib/components/varden/vederlagsoversikt.ts';
 import { trinnene } from '#lib/components/varden/Maalrad.svelte';
-import {
-  brevene,
-  leveringene,
-  type Brevet,
-  type Leveringen,
-} from '#lib/components/varden/lesing.ts';
+import { brevene, leveringene, type Brevet } from '#lib/components/varden/lesing.ts';
 import { FRISTEN, VEDERLAGET } from '#lib/components/varden/tekster/index.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 
@@ -283,7 +278,7 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
       betegnelser: { forhold: null, vederlag: null, frist: null },
       onles: () => {},
       vist: svaret.id,
-      levering: new Map<string, Leveringen>([
+      levering: new Map([
         [svaret.id, { levert: enDagSenere, stanset: false }],
         [nyest!.id, { levert: null, stanset: false }],
         [eldst!.id, { levert: eldst!.registrert, stanset: false }],

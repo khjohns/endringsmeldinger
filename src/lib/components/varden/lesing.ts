@@ -942,7 +942,7 @@ export interface Sideprops {
  * Leveringen av ett brev til Catenda: når den ble kvittert, eller `null` før det, og om den er
  * stanset (LV-U16, LV-U94). En levert levering er aldri stanset.
  */
-export type Leveringen = { levert: string; stanset: false } | { levert: null; stanset: boolean };
+export type Leveringen = { levert: string | null; stanset: boolean };
 
 /**
  * Leveringen av hvert brev sendt herfra, etter brevets ID (G-5 i BF-44). Kvitteringen kommer etter
@@ -959,18 +959,9 @@ export const leveringene = (
   }[]
 ): ReadonlyMap<string, Leveringen> =>
   new Map(
-    oppdrag.flatMap((o) =>
-      o.filnavn === null
-        ? []
-        : [
-            [
-              o.event_id,
-              o.levert === null
-                ? { levert: null, stanset: o.stanset }
-                : { levert: o.levert, stanset: false },
-            ] as const,
-          ]
-    )
+    oppdrag
+      .filter((o) => o.filnavn !== null)
+      .map((o) => [o.event_id, { levert: o.levert, stanset: o.levert === null && o.stanset }])
   );
 
 /**
