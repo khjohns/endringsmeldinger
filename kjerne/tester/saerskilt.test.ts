@@ -1184,6 +1184,25 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       );
     });
 
+    it('regningsarbeid for posten ikke godtatt og varselet for sent: standpunktet til oppgjørsformen står subsidiært til begrensningen (OV-U106, OV-U115 spørsmål 3)', () => {
+      const s = sakMedPost(etterRegning);
+      brevet(
+        s,
+        {
+          ...p1,
+          produktivitet_varslet_i_tide: false,
+          produktivitet_aksepterer: false,
+          produktivitet_oensket_oppgjoersform: 'enhetspriser',
+        },
+        { resultat: 'delvis_godkjent', godkjent_beloep: 100000 }
+      );
+      expect(virkningene(s).slice(2)).toEqual([
+        ['rettidighet', 1],
+        ['oppgjoersform', 2],
+        ['beloep', 2],
+      ]);
+    });
+
     it('tilbudet for posten ikke akseptert og varselet for sent: begrensningen står uten beløp, og posten har ikke beløp (OV-U106, KA-U72)', () => {
       const s = sakMedPost();
       const svaret = {

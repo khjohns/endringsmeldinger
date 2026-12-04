@@ -9640,7 +9640,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/frysing.ts`,
     endringer: [['      regel.saerskilt ? foersteForSaerskilt : foerste', '      foerste']],
     mal: [
-      'varselet etter § 34.1.3 for sent uten fast sum: prinsipalt tapt retten til påløpte utgifter uten beløp, subsidiært standpunktet til oppgjørsformen (OV-U106, OV-U115 spørsmål 3)',
+      'regningsarbeid for posten ikke godtatt og varselet for sent: standpunktet til oppgjørsformen står subsidiært til begrensningen',
     ],
   },
   {
