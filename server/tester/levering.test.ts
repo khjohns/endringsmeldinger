@@ -523,7 +523,7 @@ describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => 
     ]);
   });
 
-  it('L12: den stansede leveringen leses bare i sakens prosjekt og med en side', async () => {
+  it('L12: den stansede leveringen leses i sakens prosjekt med siden eller leserollen, ikke i et annet prosjekt eller uten side', async () => {
     const sakId = await sakMedBrev();
     catenda.foer.lastOppDokument = () => {
       throw new CatendaAvvisning(404);
@@ -548,10 +548,33 @@ describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => 
     expect(await stansede({ aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' })).toEqual([
       oppdraget.id,
     ]);
+    expect(await stansede({ aktor: o.leser.id, prosjekt: o.prosjekt.id })).toEqual([oppdraget.id]);
     expect(
       await stansede({ aktor: o.utenfor.id, prosjekt: o.annetProsjekt.id, side: 'TE' })
     ).toEqual([]);
     expect(await stansede({ aktor: o.te.id, prosjekt: o.prosjekt.id })).toEqual([]);
+  });
+
+  // Kilde: LV-U16 og LV-U9: leveringen venter på topicen, og venter på driften når jobben for
+  // topicen er parkert.
+  it('L12: et brev som venter på en topic som ikke kommer, vises som stanset til driften starter jobben for topicen på nytt (#1046)', async () => {
+    const sakId = await opprettKjernesak(o);
+    await somKjoerer(
+      `UPDATE koe.jobb SET tilstand = N'parkert' WHERE sak_id = @sak AND jobbtype = N'catenda_topic'`,
+      { sak: sakId }
+    );
+    await sendBrev(sakId);
+    const leser = { aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' as const };
+    const stanset = async () =>
+      (await lesSaken(o.datalag.kjoeretid.pool, leser, sakId)).oppdrag.map((x) => x.stanset);
+    expect((await leveringen(sakId)).map((j) => j.tilstand)).toEqual(['venter']);
+    expect(await stanset()).toEqual([true]);
+
+    await somKjoerer(
+      `UPDATE koe.jobb SET tilstand = N'venter' WHERE sak_id = @sak AND jobbtype = N'catenda_topic'`,
+      { sak: sakId }
+    );
+    expect(await stanset()).toEqual([false]);
   });
 
   // Kilde: oppdragsgiver 20.10 (#921): en avvisning etter at brevet er lastet opp, parkeres
