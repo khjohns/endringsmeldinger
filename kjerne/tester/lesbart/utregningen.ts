@@ -222,6 +222,9 @@ export const UTREGNINGEN: Lesbar[] = [
     [
       'spor/vederlag/kommando.ts:spoersmaaleneIVederlaget',
       'spor/vederlag/kommando.ts:ugyldigIVederlaget',
+      'spor/vederlag/kommando.ts:feilIOppgjoersformen',
+      'spor/vederlag/kommando.ts:lagIVederlaget.utfylt',
+      'spor/vederlag/kommando.ts:besvart',
     ],
   ],
   [
@@ -231,6 +234,7 @@ export const UTREGNINGEN: Lesbar[] = [
     [
       'spor/vederlag/frysing.ts:produktivitetsvurdering',
       'spor/vederlag/kommando.ts:spoersmaaleneIVederlaget',
+      'spor/vederlag/kommando.ts:iFelteneForPosten',
     ],
   ],
   // OV-U106: feilene i oppgjørsformen for den særskilte posten på feltene i kommandoen.
@@ -344,6 +348,8 @@ export const UTREGNINGEN: Lesbar[] = [
       'spor/vederlag/kommando.ts:spoersmaaleneIVederlaget',
       'spor/vederlag/kommando.ts:ugyldigIVederlaget',
       'spor/vederlag/kommando.ts:lagIVederlaget',
+      'spor/vederlag/kommando.ts:utenAvvisteSvar',
+      'spor/vederlag/kommando.ts:iFelteneForPosten',
     ],
   ],
   // #2171: posten etter § 34.1.3 annet ledd når kravet ikke har den, i utkastet som i utregningen.

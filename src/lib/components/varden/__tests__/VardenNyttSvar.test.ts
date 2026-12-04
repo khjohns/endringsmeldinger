@@ -10,6 +10,7 @@ import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import type { Part, Spor } from '#kjerne/typer.ts';
 import { kommandoFor } from '#kjerne/tester/klient.ts';
 import { registrerOppsett, sendBrevet } from './vardenOppsett.ts';
+import { svarNeiUtenfor } from './vardenOppsett';
 
 registrerOppsett();
 
@@ -42,6 +43,7 @@ describe('byggherrens nye svar på forholdet (#2014)', () => {
     // Byggherren snur standpunktet (F-8), og svaret sendes som et nytt svar på brev 2.
     const forrige = kjernesak.utledning!.spor.forhold.gjeldendeSvar!.id;
     await fireEvent.click(screen.getByRole('radio', { name: 'Byggherren har risikoen' }));
+    await svarNeiUtenfor();
     await fireEvent.click(screen.getAllByRole('button', { name: 'Se brevet før sending' })[0]!);
     await sendBrevet('Send til totalentreprenøren');
     await vi.waitFor(() =>
@@ -87,6 +89,7 @@ describe('byggherrens nye svar på forholdet (#2014)', () => {
     expect(await te.send(oppdatert as unknown as Record<string, unknown>)).toBe(true);
     demosak.part = 'BH';
     await kjernesak.last();
+    await svarNeiUtenfor();
     await fireEvent.click(screen.getAllByRole('button', { name: 'Se brevet før sending' })[0]!);
     expect(
       await screen.findByText(/Det finnes ikke noe svar på gjeldende krav å revidere/)
@@ -117,6 +120,7 @@ describe('det tidligere svaret ved byggherrens nye svar (S-1 og S-2 i #2014)', (
       screen.getByRole('button', { name: /^(Endre svaret|Svar) på 2 Overtakelse$/ })
     );
     await fireEvent.input(screen.getByLabelText('Godkjente dager'), { target: { value: dager } });
+    await svarNeiUtenfor();
     await fireEvent.click(screen.getAllByRole('button', { name: 'Se brevet før sending' })[0]!);
     const kontrollen = await screen.findByRole('region', { name: 'Sending' });
     return { ...saken, tekst: kontrollen.textContent!.replace(/\u00a0/g, ' ') };

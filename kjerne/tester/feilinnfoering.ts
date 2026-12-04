@@ -3179,8 +3179,8 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F408',
     feilklasse: 'forbeholdet skrives når forholdet besvares i samme brev (GR-U26)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [["    !nytt.svar.some((x) => x.spor === 'forhold')\n", '    true\n']],
+    fil: `${K}/regler/forhold.ts`,
+    endringer: [["    !svarene.some((x) => x.spor === 'forhold') &&\n", '    true &&\n']],
     mal: ['kontrollsak: med forholdet godkjent i samme brev har svaret ikke forbeholdet'],
   },
   {
@@ -3216,8 +3216,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        "    s.spor !== 'forhold' &&\n    saken.svarPaaPaaberopelsen === null",
-        "    s.spor !== 'forhold' &&\n    !s.erstatter &&\n    saken.svarPaaPaaberopelsen === null",
+        "    s.spor !== 'forhold' &&\n    forbeholdetGjelder(nytt.svar,",
+        "    s.spor !== 'forhold' &&\n    !s.erstatter &&\n    forbeholdetGjelder(nytt.svar,",
       ],
     ],
     mal: ['GR-08: en revisjon av vederlagssvaret mens en ny påberopelsesversjon venter'],
@@ -3343,8 +3343,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "return i.innsigelse === '34.1.2' || (t.art === 'beloep' && t.saerskilt) ? f : null;",
-        'return f;',
+        "    return i.innsigelse === '34.1.2' ||\n      ((t.art === 'beloep' || t.art === 'oppgjoersform') && t.saerskilt)\n      ? f\n      : null;",
+        '    return f;',
       ],
     ],
     mal: ['§ 34.1.3 er ikke forutsetning for justeringen i en kravpost'],
@@ -6873,7 +6873,9 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'byggherrens forbehold for et svar står uten navnet på kravet i et brev med flere svar (LV-U81, #2337)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['tekst && flere ? [ORD.forbeholdFor', 'tekst && false ? [ORD.forbeholdFor']],
+    endringer: [
+      ['        tekst && (flere || henvisning)\n', '        tekst && (false || henvisning)\n'],
+    ],
     mal: ['LV-U81: brevet har ett punkt «Forbehold», sist'],
   },
   {
@@ -9620,6 +9622,47 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['kravet som svarer på forespørselen, sier det (LV-U18 setning 3)'],
   },
   {
+    id: 'F1306a',
+    feilklasse:
+      'svaret på vederlaget mens forholdet er ubesvart godtas uten svar på spørsmålet om svaret utenfor løsningen (OV-U45)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [
+      [
+        '  if (svaret === undefined && !svaretKreves) return null;',
+        '  if (svaret === undefined) return null;',
+      ],
+    ],
+    mal: ['svaret på vederlaget mens forholdet er ubesvart avvises uten svar på spørsmålet'],
+  },
+  {
+    id: 'F1306b',
+    feilklasse: 'brevet har forbeholdet i stedet for henvisningen (GR-U34 punkt 6)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        '  if (!henvisning) return ORD.forbeholdetForForholdet(...omtalt);',
+        '  if (henvisning || !henvisning) return ORD.forbeholdetForForholdet(...omtalt);',
+      ],
+    ],
+    mal: ['dokumenttypen, datoen og identifikasjonen gir henvisningssetningen'],
+  },
+  {
+    id: 'F1306c',
+    feilklasse:
+      'spørsmålet om svaret utenfor løsningen stilles også når forholdet er besvart (GR-U34 punkt 1)',
+    fil: `${K}/regler/forhold.ts`,
+    endringer: [['    !forholdetBesvart &&\n', '    (!forholdetBesvart || true) &&\n']],
+    mal: ['svaret avvises når forholdet er besvart i et tidligere brev'],
+  },
+  {
+    id: 'F1306d',
+    feilklasse:
+      'korrespondanse fra totalentreprenøren godtas som byggherrens svar (GR-U34 punkt 6)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [["      d.avsender === 'BH' &&\n", '      true &&\n']],
+    mal: ['korrespondanse fra totalentreprenøren kan ikke være byggherrens svar'],
+  },
+  {
     id: 'F1294a',
     feilklasse:
       'leseren krever beløpet etter begrensningen etter § 34.1.3 også når byggherren ikke godkjenner fast sum for den særskilte posten (OV-U106)',
@@ -9680,6 +9723,40 @@ const MUTASJONER: Mutasjon[] = [
     mal: [
       'uten fast sum sier kravbrevet oppgjørsformen i stedet for beløpet, med «i tillegg» når kravet har en kravpost',
     ],
+  },
+  {
+    id: 'F1294f',
+    feilklasse:
+      'lagene i et svarutkast fyller ikke ut svaret på oppgjørsformen for den særskilte posten, så kjernen kaster på et utkast som ikke er ferdig (OV-U33, OV-U106)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        '    ...(saerskilt ? iFelteneForPosten(fyll(produktivitetsvurdering(v), saerskilt)) : {}),',
+        '',
+      ],
+    ],
+    mal: ['et tomt utkast på en post etter en beregningsregel gir lagene'],
+  },
+  {
+    id: 'F1294g',
+    feilklasse:
+      'lagene i et svarutkast gir begrensningen etter § 34.1.3 et beløp også uten fast sum for den særskilte posten (OV-U106)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [["      produktivitetspostI(krav)?.oppgjoersform === 'tilbud' &&", '']],
+    mal: ['varselet etter § 34.1.3 for sent uten fast sum: oppgjørsformen og beløpet for posten'],
+  },
+  {
+    id: 'F1294h',
+    feilklasse:
+      'innsigelsen etter § 34.1.3 er ikke forutsetning for standpunktet til oppgjørsformen for den særskilte posten i lagene (OV-U106, OV-U115 spørsmål 3)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        "      ((t.art === 'beloep' || t.art === 'oppgjoersform') && t.saerskilt)",
+        "      (t.art === 'beloep' && t.saerskilt)",
+      ],
+    ],
+    mal: ['varselet etter § 34.1.3 for sent uten fast sum: oppgjørsformen og beløpet for posten'],
   },
 ];
 

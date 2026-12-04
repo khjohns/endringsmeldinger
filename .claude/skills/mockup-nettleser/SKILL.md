@@ -12,7 +12,7 @@ for en diff i saksvisningen, etter leveranseskillen, «Review og funn». Den kj�
 
 ```bash
 node .claude/skills/mockup-nettleser/saksrute.ts [--utdata /tmp/saksrute-skjermbilder] \
-  [--forlop <ID> [--til <kontrollpunkt>] | --testsak <navn>] [--spor <spor>] [--feil] [--klokke] [--behold]
+  [--forlop <ID> [--til <kontrollpunkt>] | --testsak <navn>] [--spor <spor>] [--feil] [--klokke] [--stanset] [--behold]
 ```
 
 Skriptet trenger `KOE_SQLSERVER_TILKOBLING`, som oppstartshooken setter, og port 5173
@@ -99,6 +99,13 @@ ikke er det forventede:
    svaret på fristkravet, og skriptet krever at brevkontrollen sier at aksepten er sendt etter
    akseptfristen, at sendingen gir 201, og at journalen har den samme teksten (U-5, #2319). Det
    tar `klokke-brevkontroll.png` og `klokke-sendt.png`.
+
+10. Med `--stanset` avviser den falske Catenda opplastingen til biblioteket med 400, så
+    jobbkjøreren parkerer hver levering. Skriptet venter til alle brevene er stanset, og
+    skjermbildene viser den stansede leveringen i tråden (LV-U16, #1046). Kan TE godta et svar
+    ved kontrollpunktet, som `--forlop BF-01 --til te-har-mottatt-svaret`, sender TE aksepten i
+    nettleseren og skriptet tar `stanset-kvittering.png`, og `stanset-traaden.png` når også
+    aksepten er stanset.
 
 Med `--behold` står alt og kjører til Ctrl+C, så du kan drive siden selv, for eksempel
 med et eget Playwright-skript. Send aldri rett i tabellene; unntaket er de tilbakedaterte radene i punkt 9. Slik drives skjemaene videre:
