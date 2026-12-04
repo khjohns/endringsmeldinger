@@ -187,7 +187,7 @@ sier, og står aldri alene. Før en ny farge prøves form og tekst (#1646).
 - **Fokus** vises med `--control-focus` og `--control-focus-ring`.
 - **Svak rød i brevkontrollen** (`--danger-bg` med rød kant til venstre) står bare ved virkningen av
   en handling som ikke kan gjøres om, som «Trekk påberopelsen», og ikke ellers i flaten. Teksten
-  sier selv at handlingen ikke kan gjøres om (`kanIkkeGjoeresOm` i `Brevkontroll`; #1615). Ingen brevkontroll i Varden bruker den ennå, fordi trekket ikke er bygget.
+  sier selv at handlingen ikke kan gjøres om (`kanIkkeGjoeresOm` i `Brevkontroll`; #1615). Trekket av påberopelsen og av hele kravet bruker den (#2013).
 - **Rød knapp** (`variant="fare"`) står bare i dialogen som bekrefter en handling som ikke kan
   gjøres om, som «Forkast utkast» i den nye versjonen av påberopelsen og i svarskjemaene for
   vederlaget og fristen (PR 1650, #1925).
