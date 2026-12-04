@@ -14,6 +14,7 @@ import {
   innsigelsenIVederlaget,
   krevdSamlet,
   kravposterI,
+  postenIStandpunktet,
 } from '#kjerne/spor/vederlag/format.ts';
 import { posteneIOversikten } from '#kjerne/spor/vederlag/tekst.ts';
 import { plassene } from '#kjerne/frosset/byggeklosser.ts';
@@ -167,10 +168,12 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
   const avvist = new Set<string>();
   for (const l of lagene) {
     for (const { standpunkt: sp } of l.standpunkter)
-      if (sp.art === 'oppgjoersform' && !sp.aksepterer && sp.oensket) avvist.add(sp.gjelder);
+      if (sp.art === 'oppgjoersform' && !sp.aksepterer && sp.oensket)
+        avvist.add(postenIStandpunktet(sp));
     if (l.beloep === null || medPostbeloep.has(l) || !avvist.size) continue;
     const punktene = ut.poster.flatMap((p) =>
-      p.kravpost && avvist.has(p.kravpost.id)
+      // OV-U106: også for den særskilte posten.
+      avvist.has(p.kravpost?.id ?? p.post)
         ? (svarbrev.avsnitt ?? []).filter((a) => a.punkt === p.post)
         : []
     );

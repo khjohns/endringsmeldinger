@@ -1101,8 +1101,6 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       saerskilt: { produktivitet: { oppgjoersform: 'regningsarbeid', kostnadsoverslag: 60000 } },
     });
     const p1 = P1({ vurdering: 'delvis', godkjent_beloep: 100000, aksepterer: true });
-    const standpunktene = (rad: Journalrad) =>
-      (lagret(rad).standpunkter as Data[]).map((p) => [p.art, p.saerskilt ?? p.gjelder]);
 
     it('byggherren godtar regningsarbeid for posten: standpunktet til oppgjørsformen står, posten har ikke beløp, og summen leses ikke som avslag (OV-U106, OV-U115 punkt 5, OV-U73)', () => {
       const s = sakMedPost(etterRegning);
