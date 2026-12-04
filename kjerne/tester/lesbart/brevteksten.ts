@@ -301,7 +301,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['frosset/brevtekst.ts', 'frosset/linje.ts', 'frosset/brevtittel.ts'],
   ],
   // LV-U71, KA-U53.
-  ['Avsnitt', 'brevtekst', 'laast punkt overskrift', ['frosset/tekst.ts:punkteneMedBegrunnelse']],
+  ['Avsnitt', 'brevtekst', 'laast punkt overskrift', ['frosset/tekst.ts:punkteneMed']],
   [
     'frosset/tekst.ts',
     'brevtekst',

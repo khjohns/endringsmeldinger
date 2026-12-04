@@ -1,21 +1,26 @@
 <!--
-  Kvitteringen etter sending (#2188 punkt 4). Brevet og tidspunktet leses fra journalen.
+  Kvitteringen etter sending (#2188 punkt 4). Brevet og tidspunktet leses fra journalen. Leveringen
+  til Catenda står for seg, som på skjerm E i prototypen `bf-01-svar.html` (U-4 og D-3 i BF-01).
 -->
 <script lang="ts">
   import { ChevronLeft } from 'lucide-svelte';
   import Brev from './Brev.svelte';
   import Knapp from './Knapp.svelte';
+  import Stansetlevering from './Stansetlevering.svelte';
   import type { Journalrad } from '#kjerne/typer.ts';
-  import { sendtBrevhode, type Brevet } from './lesing';
-  import { BREVKONTROLL, MOTTATT, dato } from './tekster';
+  import { sendtBrevhode, type Brevet, type Leveringen } from './lesing';
+  import { BREVKONTROLL, LEVERINGEN, MOTTATT, dato } from './tekster';
 
   let {
     brev,
+    levering,
     journal,
     tekst,
     ontilbake,
   }: {
     brev: Brevet;
+    /** Leveringen av brevet. Mangler den, som i demoruta, står ingenting om leveringen. */
+    levering?: Leveringen;
     journal: Journalrad[];
     tekst: string;
     ontilbake: () => void;
@@ -39,6 +44,14 @@
     sendt={brev.registrert}
   />
   <p role="status">{tekst}</p>
+  {#if levering?.stanset}
+    <Stansetlevering />
+  {:else if levering}
+    <div class="levering">
+      <p><strong>{LEVERINGEN.overskrift}</strong></p>
+      <p>{levering.levert ? LEVERINGEN.levert(levering.levert) : LEVERINGEN.ikkeBekreftet}</p>
+    </div>
+  {/if}
 </div>
 
 <style>
@@ -51,5 +64,9 @@
   p {
     color: var(--ink-2);
     font-size: 14px;
+  }
+
+  .levering p + p {
+    margin-top: var(--spacing-1);
   }
 </style>

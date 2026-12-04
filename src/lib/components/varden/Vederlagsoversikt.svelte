@@ -9,6 +9,7 @@
   import Datolinjer from './Datolinjer.svelte';
   import Kunnskapsdatolinje from './Kunnskapsdatolinje.svelte';
   import Sporside from './Sporside.svelte';
+  import Trekkmerknad from './Trekkmerknad.svelte';
   import VarslerOgDatoer from './VarslerOgDatoer.svelte';
   import KravetOgSvaret from './KravetOgSvaret.svelte';
   import {
@@ -89,13 +90,13 @@
      (G-5 og U-11, HF-U23 punkt 4). -->
 {#snippet oeverst(b: Brevet)}
   {@const n = beloepene.get(b.id)}
-  {@const levert = levering.get(b.id)}
+  {@const levert = levering.get(b.id)?.levert}
   {@const poster = iEldreKrav.get(b.id)}
   {#if n !== undefined}<p class="kravtall">
       {VEDERLAGET.kravbeloep(n, varslene.get(b.id))}
     </p>{/if}
   {#if poster}<p class="kravtall">{LEGG_TIL.varseletGittMedKravet(poster)}</p>{/if}
-  {#if levert !== undefined && levert !== null && akseptfrist?.brev === b.id}
+  {#if levert && akseptfrist?.brev === b.id}
     <p class="levering">{TRAADEN.levering(b.registrert, levert)}</p>
   {/if}
 {/snippet}
@@ -103,8 +104,10 @@
 <!-- Datoen etter punkt 34.1.3 og handlingen står under datoen for forholdet, og akseptfristen
      sist over handlingene ved svaret (U-4 i BF-48). -->
 {#snippet fristen(b: Brevet, aapen: boolean)}
-  <!-- Et brev som ikke er levert ennå, sier det også når raden er lukket. -->
-  {#if levering.get(b.id) === null}
+  {@const l = levering.get(b.id)}
+  <!-- Et brev som ikke er levert ennå, sier det også når raden er lukket. Et stanset brev sier det i
+       tråden (LV-U94). -->
+  {#if l?.levert === null && !l.stanset}
     <p class="levering">{TRAADEN.levering(b.registrert, null)}</p>
   {/if}
   <Datolinjer {b} {klar} varselbrev={varselbrevet} {akseptfrist} {aapen}>
@@ -124,7 +127,18 @@
   </Datolinjer>
 {/snippet}
 
-<Sporside tittel={VEDERLAGET.tittel} hjemmel={VEDERLAGET.hjemmel} siste={traad.at(-1)} {merknad}>
+<!-- Trekket står i sporhodet, som på siden for forholdet (#2642). -->
+{#snippet hodemerknad()}
+  <Trekkmerknad {u} spor="vederlag" brev={alle} />
+  {@render merknad?.()}
+{/snippet}
+
+<Sporside
+  tittel={VEDERLAGET.tittel}
+  hjemmel={VEDERLAGET.hjemmel}
+  siste={traad.at(-1)}
+  merknad={hodemerknad}
+>
   <Brevtraad
     brev={traad}
     {traadlenkene}
@@ -138,6 +152,7 @@
     {forslag}
     {oeverst}
     nederst={fristen}
+    {levering}
     {vist}
     {smal}
     {uleste}

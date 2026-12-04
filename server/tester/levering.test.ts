@@ -21,7 +21,7 @@ import {
   type Dokumentmaal,
   type Topicoppretter,
 } from '../catenda.ts';
-import type { Pool } from '../datalag.ts';
+import { transaksjon, type Pool } from '../datalag.ts';
 import { kjoerEnJobb, LEASETID_S, PAUSE_FOER_NY_REGISTRERING_MS } from '../jobber.ts';
 import { lesSaken, lesSakensMaal } from '../lager.ts';
 import { gjengirTro } from '../../kjerne/frosset/brevtekst.ts';
@@ -490,6 +490,91 @@ describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => 
     expect(await forsoekene(sakId)).toEqual([
       ['avvist', 'Catenda avviste forespørselen med status 404'],
     ]);
+  });
+
+  // Kilde: #1046 og LV-U16: et brev med stanset levering vises som stanset, ikke som et brev
+  // som venter på leveringen.
+  it('L12: saken viser leveringen som stanset når jobben er parkert, og ikke etter at driften har startet den på nytt (#1046)', async () => {
+    const sakId = await sakMedBrev();
+    const lest = async () => {
+      const svar = await kall(server.url, `/api/kjerne/saker/${sakId}`, {
+        bruker: o.bh,
+        prosjektId: o.prosjekt.id,
+      });
+      expect(svar.status).toBe(200);
+      return (svar.kropp as { leveringsoppdrag: { levert: string | null; stanset: boolean }[] })
+        .leveringsoppdrag;
+    };
+    expect(await lest()).toEqual([expect.objectContaining({ levert: null, stanset: false })]);
+
+    catenda.foer.lastOppDokument = () => {
+      throw new CatendaAvvisning(404);
+    };
+    expect(await kjoer()).toBe(true);
+    expect((await leveringen(sakId))[0].tilstand).toBe('parkert');
+    expect(await lest()).toEqual([expect.objectContaining({ levert: null, stanset: true })]);
+
+    catenda.foer = {};
+    await startPaaNytt(sakId);
+    expect(await lest()).toEqual([expect.objectContaining({ levert: null, stanset: false })]);
+    expect(await kjoer()).toBe(true);
+    expect(await lest()).toEqual([
+      expect.objectContaining({ levert: expect.any(String), stanset: false }),
+    ]);
+  });
+
+  it('L12: den stansede leveringen leses i sakens prosjekt med siden eller leserollen, ikke i et annet prosjekt eller uten side', async () => {
+    const sakId = await sakMedBrev();
+    catenda.foer.lastOppDokument = () => {
+      throw new CatendaAvvisning(404);
+    };
+    expect(await kjoer()).toBe(true);
+    const stansede = (kontekst: Parameters<typeof transaksjon>[1]) =>
+      transaksjon(o.datalag.kjoeretid.pool, kontekst, async (foresp) =>
+        (
+          await foresp()
+            .input('sak_id', sql.NVarChar(36), sakId)
+            .execute<{ leveringsoppdrag_id: string }>('koe_api.stansede_leveringer')
+        ).recordset.map((r) => r.leveringsoppdrag_id)
+      );
+    const [oppdraget] = (
+      await lesSaken(
+        o.datalag.kjoeretid.pool,
+        { aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' },
+        sakId
+      )
+    ).oppdrag;
+    // Kontrollsak: i sakens prosjekt, med siden.
+    expect(await stansede({ aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' })).toEqual([
+      oppdraget.id,
+    ]);
+    expect(await stansede({ aktor: o.leser.id, prosjekt: o.prosjekt.id })).toEqual([oppdraget.id]);
+    expect(
+      await stansede({ aktor: o.utenfor.id, prosjekt: o.annetProsjekt.id, side: 'TE' })
+    ).toEqual([]);
+    expect(await stansede({ aktor: o.te.id, prosjekt: o.prosjekt.id })).toEqual([]);
+  });
+
+  // Kilde: LV-U16 og LV-U9: leveringen venter på topicen, og venter på driften når jobben for
+  // topicen er parkert.
+  it('L12: et brev som venter på en topic som ikke kommer, vises som stanset til driften starter jobben for topicen på nytt (#1046)', async () => {
+    const sakId = await opprettKjernesak(o);
+    await somKjoerer(
+      `UPDATE koe.jobb SET tilstand = N'parkert' WHERE sak_id = @sak AND jobbtype = N'catenda_topic'`,
+      { sak: sakId }
+    );
+    await sendBrev(sakId);
+    const leser = { aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' as const };
+    const stanset = async () =>
+      (await lesSaken(o.datalag.kjoeretid.pool, leser, sakId)).oppdrag.map((x) => x.stanset);
+    expect((await leveringen(sakId)).map((j) => j.tilstand)).toEqual(['venter']);
+    expect(await stanset()).toEqual([true]);
+
+    await somKjoerer(
+      `UPDATE koe.jobb SET tilstand = N'venter' WHERE sak_id = @sak AND jobbtype = N'catenda_topic'`,
+      { sak: sakId }
+    );
+    expect(await stanset()).toEqual([false]);
   });
 
   // Kilde: oppdragsgiver 20.10 (#921): en avvisning etter at brevet er lastet opp, parkeres

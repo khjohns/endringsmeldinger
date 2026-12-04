@@ -581,3 +581,63 @@ describe('sorteringen etter «Siste brev»', () => {
     ).toEqual(['uten-brev', 'med-brev']);
   });
 });
+
+describe('utkastet til påberopelsen i sakslisten (svaret 2A i #1450, #1508)', () => {
+  const utkast = {
+    forhold: { gruppe: 'ENDRING', kode: 'IRREG' },
+    tittel: 'Teglforblending på fasaden',
+    beskrivelse: '',
+    dato: '',
+    endringsordre: '',
+    vedlegg: [],
+  };
+
+  it('står i lista som «Utkast · ikke sendt» med forholdet, og åpner skjemaet for ny sak', () => {
+    vis({ utkast });
+    const r = rad('Teglforblending på fasaden');
+    expect(within(r).getByText('Utkast · ikke sendt')).toBeTruthy();
+    expect(within(r).getByText(/^Irregulær endring · pkt\./)).toBeTruthy();
+    expect(within(r).getByRole('link').getAttribute('href')).toBe('/p1/ny');
+    // Kolonnene for kravene sier «Ikke krevd», som for en sak uten krav (prototypen `saksliste.html`).
+    expect(within(r).getAllByText('Ikke krevd')).toHaveLength(2);
+    expect(within(panelet()).getAllByRole('button')[0].textContent).toMatch(/1 sak · 1 utkast/);
+  });
+
+  it('står også når prosjektet ikke har noen saker ennå, og uten tittel', () => {
+    vis({ saker: [], utkast: { ...utkast, tittel: ' ' } });
+    expect(within(rad('Uten tittel')).getByText('Utkast · ikke sendt')).toBeTruthy();
+  });
+
+  it('står ikke under endringsordrene eller i et utvalg av saker, og følger søket', async () => {
+    vis({ utkast });
+    await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'tegl' } });
+    expect(screen.getByText('Utkast · ikke sendt')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Vis alle sakene' })).toBeNull();
+    // Søket leser tittelen og forholdet, som for en sak.
+    await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'irregulær' } });
+    expect(screen.getByText('Utkast · ikke sendt')).toBeTruthy();
+    await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'sprengning' } });
+    expect(screen.queryByText('Utkast · ikke sendt')).toBeNull();
+    await fireEvent.input(screen.getByRole('searchbox'), { target: { value: '' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Inngår i EO' }));
+    expect(screen.queryByText('Utkast · ikke sendt')).toBeNull();
+    await fireEvent.click(within(panelet()).getByRole('button', { name: /Endringsordrer/ }));
+    expect(screen.queryByText('Utkast · ikke sendt')).toBeNull();
+  });
+
+  it('står ikke for byggherren, som knappen for et nytt krav (KT-U10)', () => {
+    vis({ part: 'BH', utkast });
+    expect(screen.queryByText('Utkast · ikke sendt')).toBeNull();
+    expect(within(panelet()).getAllByRole('button')[0].textContent).not.toMatch(/utkast/);
+  });
+
+  it('mens lista lastes, står ingen del av antallet i panelet', () => {
+    vis({ laster: true, utkast });
+    expect(within(panelet()).getAllByRole('button')[0].textContent).not.toMatch(/·|utkast/);
+  });
+
+  it('uten utkast har panelet bare antallet saker', () => {
+    vis();
+    expect(within(panelet()).getAllByRole('button')[0].textContent).not.toMatch(/utkast/);
+  });
+});

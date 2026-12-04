@@ -12,6 +12,11 @@ const LOGGER_OG_KJOERINGER = new Set([
   'mcp__github__actions_list',
 ]);
 const SJEKKENE_I_PR = new Set(['get_check_runs', 'get_status']);
+// Bare henting av jobblogger. Statuskall med --jq, rerun og pr_status.py slipper gjennom.
+const LOGGER_I_BASH = [
+  /\bgh\s+api\b[^\n]*\bactions\/(?:jobs|runs)\/[^\s'"?]*\/logs\b/,
+  /\bgh\s+run\s+view\b[^\n]*--log(?:-failed)?(?![\w-])/,
+];
 
 /** Grunnen til at kallet avvises, eller null. */
 export function vurder({ tool_name: verktoy, tool_input: inn = {}, agent_type }) {
@@ -19,6 +24,12 @@ export function vurder({ tool_name: verktoy, tool_input: inn = {}, agent_type })
   if (LOGGER_OG_KJOERINGER.has(verktoy)) return 'Loggene og kjøringene i CI';
   if (verktoy === 'mcp__github__pull_request_read' && SJEKKENE_I_PR.has(inn.method))
     return 'Sjekkene på en PR';
+  if (
+    verktoy === 'Bash' &&
+    typeof inn.command === 'string' &&
+    LOGGER_I_BASH.some((mønster) => mønster.test(inn.command.replace(/\\\r?\n/g, ' ')))
+  )
+    return 'Loggene i CI';
   return null;
 }
 

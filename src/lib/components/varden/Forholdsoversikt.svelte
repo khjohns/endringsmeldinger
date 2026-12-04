@@ -13,6 +13,7 @@
   import VarslerOgDatoer from './VarslerOgDatoer.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
   import TilknyttedeKrav from './TilknyttedeKrav.svelte';
+  import Trekkmerknad from './Trekkmerknad.svelte';
   import {
     brevITraaden,
     brevene,
@@ -43,30 +44,24 @@
     brevet,
     traadlenkene,
     sporvisning = null,
+    levering,
   }: Sideprops = $props();
 
   const alle = $derived(brevene(u));
   const traad = $derived(brevITraaden(alle, 'forhold'));
   const innhold = $derived(brevinnholdene(u));
   const fulgtOpp = $derived(oppfoelgingene(u, alle));
-  const forholdsbrev = $derived(alle.filter((b) => b.spor.includes('forhold')));
   const forholdet = $derived(forholdetISaken(u));
   const merke = $derived(betegnelser.forhold);
-  const trekket = $derived(
-    u.spor.forhold.trukket ? (forholdsbrev.findLast((b) => b.art === 'trekk') ?? null) : undefined
-  );
 </script>
 
 <Sporside tittel={forholdet?.navn ?? FORHOLDET.utenNavn} siste={traad.at(-1)}>
-  {#snippet merknad()}
-    {#if trekket !== undefined}
-      <p class="trukket" role="note">{FORHOLDET.trukket(trekket)}</p>
-    {/if}
-  {/snippet}
+  {#snippet merknad()}<Trekkmerknad {u} spor="forhold" brev={alle} />{/snippet}
   <Brevtraad
     {traadlenkene}
     brev={traad}
     spor="forhold"
+    {levering}
     deler={brevtraaden(u)}
     {innhold}
     {fulgtOpp}
@@ -100,14 +95,3 @@
   kort
 />
 <TilknyttedeKrav {u} {betegnelser} brev={alle} {onspor} />
-
-<style>
-  .trukket {
-    margin-top: var(--spacing-2);
-    padding: var(--spacing-2) var(--spacing-3);
-    background: var(--surface-inset);
-    border-radius: var(--r-innfelt);
-    font-size: 14px;
-    color: var(--ink-2);
-  }
-</style>

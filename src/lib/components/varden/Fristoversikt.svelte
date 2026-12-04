@@ -12,6 +12,7 @@
   import Datolinjer from './Datolinjer.svelte';
   import Kravkort from './Kravkort.svelte';
   import Sporside from './Sporside.svelte';
+  import Trekkmerknad from './Trekkmerknad.svelte';
   import VarslerOgDatoer from './VarslerOgDatoer.svelte';
   import KravetOgSvaretIFristen from './KravetOgSvaretIFristen.svelte';
   import Melding from './Melding.svelte';
@@ -51,6 +52,7 @@
     merknad,
     varselblokk,
     forslag,
+    levering,
   }: Sideprops = $props();
 
   const alle = $derived(brevene(u));
@@ -108,11 +110,23 @@
   <Datolinjer {b} {klar} varselbrev={varsel?.dokument ?? null} {akseptfrist} {aapen} />
 {/snippet}
 
-<Sporside tittel={FRISTEN.tittel} hjemmel={FRISTEN.hjemmel} siste={traad.at(-1)} {merknad}>
+<!-- Trekket står i sporhodet, som på siden for forholdet (#2642). -->
+{#snippet hodemerknad()}
+  <Trekkmerknad {u} spor="frist" brev={alle} />
+  {@render merknad?.()}
+{/snippet}
+
+<Sporside
+  tittel={FRISTEN.tittel}
+  hjemmel={FRISTEN.hjemmel}
+  siste={traad.at(-1)}
+  merknad={hodemerknad}
+>
   <Brevtraad
     brev={traad}
     {traadlenkene}
     spor="frist"
+    {levering}
     deler={brevtraaden(u)}
     fulgtOpp={oppfoelgingene(u, alle)}
     {eldreKrav}

@@ -1,7 +1,7 @@
 /**
  * Den ekte saksruta i Chromium, mot TS-serveren og testbasen i SQL Server (#1145).
  *
- *   node .claude/skills/mockup-nettleser/saksrute.ts [--utdata <mappe>] [--forlop <ID> [--til <kontrollpunkt>] | --testsak <navn>] [--spor <spor>] [--feil] [--klokke] [--behold]
+ *   node .claude/skills/mockup-nettleser/saksrute.ts [--utdata <mappe>] [--forlop <ID> [--til <kontrollpunkt>] | --testsak <navn>] [--spor <spor>] [--feil] [--klokke] [--stanset] [--behold]
  *
  * Trenger `KOE_SQLSERVER_TILKOBLING` (sa), som oppstartshooken setter. Skriptet
  *
@@ -33,6 +33,9 @@
  * Med `--klokke` sender TE aksepten av BHs svar på fristkravet med nettleserens klokke satt til
  * akseptfristen (`page.clock`), mens basen er etter den (U-5 i BF-46, #2319). Det krever et forløp
  * med `tiden_gaar`, som BF-46 til `te-etter-akseptfristen`.
+ *
+ * Med `--stanset` avviser den falske Catenda opplastingen til biblioteket, så jobbkjøreren parkerer
+ * hver levering og saken viser brevene som stanset (LV-U16, #1046).
  *
  * Et forløp med `tiden_gaar` (BF-46) har akseptfristen den siste hverdagen før i dag. Stegene før
  * `tiden_gaar` skrives tilbakedatert i testbasen med eieren av basen, og stegene etter går gjennom
@@ -72,6 +75,7 @@ const { values } = parseArgs({
     til: { type: 'string' },
     feil: { type: 'boolean', default: false },
     klokke: { type: 'boolean', default: false },
+    stanset: { type: 'boolean', default: false },
     spor: { type: 'string' },
   },
 });
@@ -153,6 +157,8 @@ try {
   if (FORLOEP) somForloep(FORLOEP);
   if (values.feil && !(FORLOEP && values.til))
     throw new Error('--feil sender aksepten av BHs svar og trenger --forlop med --til, for eksempel BF-01 til te-har-mottatt-svaret.');
+  if (values.stanset && (values.feil || values.klokke))
+    throw new Error('--stanset sender aksepten i nettleseren og kan ikke brukes med --feil eller --klokke');
   if (values.klokke && !(FORLOEP && values.til && TILBAKEDATERT))
     throw new Error('--klokke sender aksepten av BHs svar etter akseptfristen og trenger et forløp med tiden_gaar og --til, for eksempel BF-46 til te-etter-akseptfristen.');
 } catch (feil) {
@@ -279,6 +285,11 @@ async function levering(req: IncomingMessage, res: ServerResponse, url: URL): Pr
     }
     if (req.method === 'POST') {
       await lesKropp(req);
+      // Med `--stanset` er avvisningen varig, så jobbkjøreren parkerer leveringen (#1046).
+      if (values.stanset) {
+        svarJson(res, { feil: 'avvist i saksruta' }, 400);
+        return true;
+      }
       const { name } = JSON.parse(String(req.headers['bimsync-params'] ?? '{}'));
       if (dokumenter.has(name)) svarJson(res, { feil: 'finnes' }, 409);
       else {
@@ -571,7 +582,7 @@ try {
     journal: Journalrad[];
     versjon: number;
     part: Part | null;
-    leveringsoppdrag: { levert: string | null; filnavn: string | null }[];
+    leveringsoppdrag: { levert: string | null; filnavn: string | null; stanset: boolean }[];
   }
 
   /** Et kall fra siden, med sesjonen, CSRF-tokenet og prosjektet, som skjemaene gjør. */
@@ -607,6 +618,26 @@ try {
       },
       { prosjekt: katalog.prosjekt, metode, sti, kropp }
     );
+
+  /**
+   * Leveringsoppdragene for brevene med dokument, når `ferdig` gjelder dem, lest hvert sekund i
+   * opptil ett minutt. Et registrert brev har ikke noe dokument, og `levert` settes ikke for det i
+   * `GET` (#2026). `alle` er antallet oppdrag, også for de registrerte brevene.
+   */
+  async function ventPaaOppdragene(
+    sak: string,
+    ferdig: (oppdrag: Saken['leveringsoppdrag'], alle: number) => boolean,
+    feil: string
+  ): Promise<Saken['leveringsoppdrag']> {
+    for (let forsoek = 0; ; forsoek++) {
+      const lest = await kjerneKall<Saken>(te, 'GET', `/api/kjerne/saker/${sak}`);
+      if (lest.status !== 200) throw new Error(`GET under leveringen ga ${lest.status}`);
+      const oppdrag = lest.kropp.leveringsoppdrag.filter((o) => o.filnavn !== null);
+      if (ferdig(oppdrag, lest.kropp.leveringsoppdrag.length)) return oppdrag;
+      if (forsoek === 60) throw new Error(`${feil} ${JSON.stringify(oppdrag)}`);
+      await te.waitForTimeout(1000);
+    }
+  }
 
   /**
    * Laster opp et vedlegg til mellomlageret i saken, som skjemaet gjør (`lastOppKjernevedlegg`),
@@ -942,22 +973,16 @@ try {
     // tilbakedaterte radene har ingen oppdrag (G-3), så da venter den bare når et steg gikk gjennom
     // serveren.
     if (til > 0 && (!tilbake || tilbake.sendtGjennomServeren() > 0))
-      for (let forsoek = 0; ; forsoek++) {
-        const lest = await kjerneKall<Saken>(te, 'GET', `/api/kjerne/saker/${sak}`);
-        if (lest.status !== 200) throw new Error(`GET under leveringen ga ${lest.status}`);
-        // Et registrert brev har ikke noe dokument, og `levert` settes ikke for det i `GET` (#2026).
-        const oppdrag = lest.kropp.leveringsoppdrag.filter((o) => o.filnavn !== null);
+    {
+      const oppdrag = await ventPaaOppdragene(
+        sak!,
         // Hvert brev har et oppdrag, også det registrerte, så en tom liste betyr at ingen ble laget.
-        if (lest.kropp.leveringsoppdrag.length && oppdrag.every((o) => o.levert)) {
-          console.log(`Levert til falsk Catenda: ${oppdrag.length} brev`);
-          break;
-        }
-        if (forsoek === 60)
-          throw new Error(
-            `Brevene ble ikke levert: ${JSON.stringify(oppdrag)}. Ukjente kall: ${ukjenteKall.join(', ') || 'ingen'}`
-          );
-        await te.waitForTimeout(1000);
-      }
+        (oppdrag, alle) =>
+          alle > 0 && (oppdrag.every((o) => o.levert) || (values.stanset && oppdrag.every((o) => o.stanset))),
+        `Brevene ble ikke levert. Ukjente kall: ${ukjenteKall.join(', ') || 'ingen'}`
+      );
+      console.log(`${values.stanset ? 'Stanset' : 'Levert til falsk Catenda'}: ${oppdrag.length} brev`);
+    }
   }
 
   if (!sak) throw new Error('Ingen sak å vise');
@@ -996,9 +1021,44 @@ try {
   await te.goto(`${FRONTEND}/${katalog.prosjekt}`);
   await te.getByText(tittel).filter({ visible: true }).first().waitFor({ timeout: 30_000 });
   await te.screenshot({ path: join(UT, 'saksliste-te.png'), fullPage: true });
+  // #1508: utkastet fra skjemaet for ny sak fjernes når påberopelsen er sendt.
+  if (OPPRETTES && (await te.getByText('Utkast · ikke sendt').count()))
+    throw new Error('Sakslisten viser utkastet etter at påberopelsen er sendt');
   klippet.push(...(await klipperInnhold(te)).map((k) => `TE: ${k} i sakslisten`));
   if (klippet.length) throw new Error(`Saken klipper innhold brukeren ikke kan rulle til: ${klippet.join(', ')}`);
   await TESTSAKEN?.iNettleseren?.({ te, bh, saksrute: `${FRONTEND}${saksrute}`, ut: UT });
+  if (values.stanset) {
+    // Den stansede leveringen etter en sending i nettleseren (#1046): TE godtar BHs svar, og
+    // kvitteringen sier at leveringen ikke er bekreftet ennå. Når jobbkjøreren har parkert
+    // leveringen, viser tråden aksepten som stanset.
+    const godta = te.getByRole('button', { name: /^Godta svaret/ });
+    await te.goto(`${FRONTEND}${saksrute}`);
+    const kanGodta = await godta
+      .first()
+      .waitFor({ timeout: 30_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!kanGodta) console.log('--stanset: TE kan ikke godta et svar her, så ingen sending i nettleseren');
+    else {
+      const brevFoer = (await ventPaaOppdragene(sak, () => true, '')).length;
+      await godta.first().click();
+      await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
+      await te.getByRole('button', { name: 'Send til byggherren', exact: true }).click();
+      await te.getByText('Levering til prosjekthotellet').waitFor({ timeout: 30_000 });
+      await te.waitForTimeout(500);
+      await te.screenshot({ path: join(UT, 'stanset-kvittering.png'), fullPage: true });
+      await ventPaaOppdragene(
+        sak,
+        (oppdrag) => oppdrag.length > brevFoer && oppdrag.every((o) => o.stanset),
+        'Aksepten ble ikke stanset.'
+      );
+      await te.goto(`${FRONTEND}${saksrute}`);
+      await te.locator('[data-stanset]').first().waitFor({ timeout: 30_000 });
+      await te.waitForTimeout(500);
+      await te.screenshot({ path: join(UT, 'stanset-traaden.png'), fullPage: true });
+      console.log('TE  aksepten er sendt i nettleseren, og leveringen er stanset');
+    }
+  }
   if (values.feil) {
     // Feiltilstandene ved sendingen i Varden (#1676): TE godtar BHs svar på vederlagskravet i
     // brevkontrollen, og `page.route` svarer på kommandoruta i stedet for serveren. Kroppene har
@@ -1117,6 +1177,31 @@ try {
     await te.screenshot({ path: join(UT, 'klokke-sendt.png'), fullPage: true });
   }
   if (OPPRETTES) {
+    // #1508: det påbegynte utkastet står i nettleseren og i sakslisten som «Utkast · ikke sendt»
+    // for TE, og skjemaet åpnes fra det igjen. BH ser det ikke.
+    const felt = Object.values(SKJEMAETS_FORHOLD)[0];
+    await te.goto(`${FRONTEND}/${katalog.prosjekt}/ny`);
+    await te.getByRole('heading', { name: 'Nytt krav om endringsordre', level: 1 }).waitFor({ timeout: 30_000 });
+    await te.getByRole('button', { name: felt.gruppe }).click();
+    await te.getByRole('radio', { name: felt.forhold }).click();
+    await te.getByLabel('Tittel på saken').fill('Påbegynt påberopelse');
+    await te.goto(`${FRONTEND}/${katalog.prosjekt}`);
+    await te.getByText('Utkast · ikke sendt').waitFor({ timeout: 30_000 });
+    await te.screenshot({ path: join(UT, 'saksliste-utkast-te.png'), fullPage: true });
+    await bh.goto(`${FRONTEND}/${katalog.prosjekt}`);
+    await bh.getByText(tittel).filter({ visible: true }).first().waitFor({ timeout: 30_000 });
+    if (await bh.getByText('Påbegynt påberopelse').count()) throw new Error('BH ser TEs utkast i sakslisten');
+    await te.getByRole('link', { name: 'Påbegynt påberopelse' }).click();
+    await te.getByLabel('Tittel på saken').waitFor({ timeout: 30_000 });
+    if ((await te.getByLabel('Tittel på saken').inputValue()) !== 'Påbegynt påberopelse')
+      throw new Error('Skjemaet for ny sak åpnes ikke fra utkastet');
+    await te.getByRole('button', { name: 'Avbryt', exact: true }).click();
+    await te.getByRole('dialog').getByRole('button', { name: 'Forkast utkast', exact: true }).click();
+    await te.waitForURL(new RegExp(`/${katalog.prosjekt}$`), { timeout: 30_000 });
+    await te.waitForLoadState('networkidle');
+    if (await te.getByText('Utkast · ikke sendt').count()) throw new Error('Det forkastede utkastet står i sakslisten');
+    console.log('TE  utkastet til påberopelsen: i sakslisten, åpnet igjen og forkastet (#1508)');
+
     // S2 i #1414: «Avbryt» fører til sakslisten uten melding, og ingen sak opprettes. Dialogen har
     // de samme knappene som de andre dialogene (designvalget 17.11 i #2119).
     await te.goto(`${FRONTEND}/${katalog.prosjekt}/ny`);

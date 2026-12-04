@@ -3,11 +3,13 @@
   import { resolve } from '$app/paths';
   import { createCaseListQuery } from '#lib/queries/caseList.ts';
   import Saksliste from '#lib/components/varden/Saksliste.svelte';
+  import { lesUtkast } from '#lib/components/varden/utkastet.ts';
   import { projectToMeta } from '#lib/constants/projectMeta.ts';
   import { projectStore } from '#lib/stores/project.svelte.ts';
 
   const prosjektId = $derived(page.params.prosjektId ?? '');
   const query = createCaseListQuery(() => prosjektId);
+  const utkast = $derived(lesUtkast(page.data.user?.id, prosjektId));
   const projectMeta = $derived(projectToMeta(projectStore.current, prosjektId));
 </script>
 
@@ -28,4 +30,5 @@
   nyttKrav={resolve('/[prosjektId]/ny', { prosjektId })}
   prosjekter={resolve('/')}
   bruker={page.data.user}
+  utkast={utkast?.utfylling ?? null}
 />
