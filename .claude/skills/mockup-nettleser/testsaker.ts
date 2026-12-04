@@ -131,7 +131,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'godkjent' }],
       },
     ],
-    async iNettleseren({ te, saksrute, ut }) {
+    async iNettleseren({ te, bh, saksrute, ut }) {
       await te.goto(saksrute);
       await te.getByRole('button', { name: 'Send krav om vederlagsjustering' }).click({ timeout: 30_000 });
       await te.getByRole('textbox', { name: 'Beskrivelse av posten' }).fill('Omlegging av rør');
@@ -170,6 +170,43 @@ export const TESTSAKER: Record<string, Testsak> = {
       await iNy.getByText('Regningsarbeid').first().waitFor({ timeout: 30_000 });
       await iNy.scrollIntoViewIfNeeded();
       await te.screenshot({ path: `${ut}/saerskilt-ny-versjon-te.png` });
+      // #1306 (OV-U106): BH tar stilling til oppgjørsformen for posten og krever tilbud.
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: 'Svar på kravet' }).click({ timeout: 30_000 });
+      await bh
+        .locator('section')
+        .filter({ has: bh.locator('[id$="-sp-varsel"]') })
+        .getByRole('radio', { name: 'Kom i tide' })
+        .check();
+      const kravposten = bh.locator('section').filter({ has: bh.locator('[id$="-sp-post"]') });
+      await kravposten.getByRole('radio', { name: /^Godkjenner fast sum/ }).check();
+      await kravposten.getByRole('radio', { name: 'Hele beløpet' }).check();
+      const iPosten = bh.locator('section').filter({ has: bh.locator('[id$="-sp-saerskilt"]') });
+      await iPosten.scrollIntoViewIfNeeded();
+      await bh.screenshot({ path: `${ut}/saerskilt-svar-tomt-bh.png` });
+      await iPosten
+        .getByRole('checkbox', { name: /spesifisert tilbud for den særskilte vederlagsjusteringen/ })
+        .check();
+      await iPosten.getByRole('radio', { name: 'Kom i tide' }).check();
+      await iPosten.scrollIntoViewIfNeeded();
+      await bh.screenshot({ path: `${ut}/saerskilt-svar-bh.png` });
+      await bh.setViewportSize({ width: 390, height: 844 });
+      await iPosten.scrollIntoViewIfNeeded();
+      await bh.screenshot({ path: `${ut}/saerskilt-svar-bh-390.png` });
+      await bh.setViewportSize({ width: 1440, height: 900 });
+      await neiUtenfor(bh);
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
+      await bh.screenshot({ path: `${ut}/saerskilt-svar-brev-bh.png`, fullPage: true });
+      const [svaret] = await Promise.all([
+        bh.waitForResponse(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (r: any) => r.url().endsWith('/kommandoer') && r.request().method() === 'POST'
+        ),
+        bh.getByRole('button', { name: /^Send til totalentreprenøren/ }).click(),
+      ]);
+      console.log(`BH  POST kommandoer (svaret på den særskilte posten): ${svaret.status()}`);
+      if (svaret.status() !== 201) throw new Error(`Svaret ble ikke sendt: ${await svaret.text()}`);
     },
   },
   trekket: {

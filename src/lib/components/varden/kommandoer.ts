@@ -35,7 +35,11 @@ import { kravversjonenPaaDagen } from '#lib/kjernesak/kontekst.svelte.ts';
 import { lesKroner, visKroner } from '#lib/utils/belop.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
 import { KRAVSKJEMA } from './tekster';
-import { innholdIVederlaget, kravposterI } from '#kjerne/spor/vederlag/format.ts';
+import {
+  kravposterI,
+  produktivitetspostI,
+  type Produktivitetspost,
+} from '#kjerne/spor/vederlag/format.ts';
 import {
   innsigelseneSomStaar,
   standpunktTilHovedvarseletFoer,
@@ -84,10 +88,7 @@ export interface Postvalg {
  * etter begrensningen gjelder bare når BH gjør gjeldende at varselet kom for sent.
  */
 export interface Saerskiltvalg {
-  /**
-   * Standpunktet til oppgjørsformen for posten og kravet om tilbud, som for en kravpost (OV-U106).
-   * Skjemaet har ikke valget før #1306, så det står ubesvart, og kjernen avviser svaret.
-   */
+  /** Standpunktet til oppgjørsformen for posten og kravet om tilbud, som for en kravpost (OV-U106). */
   form: Formvalg | null;
   kreverTilbud: boolean;
   varsletITide: boolean | null;
@@ -188,11 +189,12 @@ export const postvalget = (v: Svarvalg, betegnelse: string): Postvalg =>
   v.poster[betegnelse] ?? tomPost();
 
 /** Beregningsregelen kravposten følger, eller `null` for en kravpost med fast sum. */
-export const regelen = (post: Kravpost): Regel | null =>
+export const regelen = (post: Pick<Kravpost, 'oppgjoersform'>): Regel | null =>
   post.oppgjoersform === 'tilbud' ? null : post.oppgjoersform;
 
 /** Kravposten følger en beregningsregel, enhetspriser eller regningsarbeid, og har ikke et krevd beløp (KA-U66). */
-export const etterRegel = (post: Kravpost): boolean => regelen(post) !== null;
+export const etterRegel = (post: Pick<Kravpost, 'oppgjoersform'>): boolean =>
+  regelen(post) !== null;
 
 /** Kravet i kravposten i kortform, i kolonnen «Kravet»: oppgjørsformen eller beløpet. */
 export const kravetIKortform = (post: Kravpost): string =>
@@ -215,8 +217,27 @@ export const beloepsvalget = (p: Postvalg, post: Kravpost): Beloepsvalg | null =
  * (`stiltIKravposten`, #2171), så svaret sendes uten et svar på et spørsmål som ikke stilles.
  * Et valg står likevel, så det er der igjen om BH endrer standpunktet til oppgjørsformen.
  */
-const stiltIPosten = (p: Postvalg, post: Kravpost): SpoersmaalIKravposten[] =>
-  stiltIKravposten({ aksepterer: akseptIValget(p) }, post);
+const stiltIPosten = (
+  p: Pick<Postvalg, 'form'>,
+  post: Pick<Kravpost, 'oppgjoersform' | 'justert'>
+): SpoersmaalIKravposten[] => stiltIKravposten({ aksepterer: akseptIValget(p) }, post);
+
+/**
+ * Standpunktet til oppgjørsformen for en kravpost eller den særskilte posten (OV-U106), med kravet
+ * om tilbud bare når kjernen spør om det. Kravet om tilbud sendes med `aksepterer: false` (KA-U69,
+ * KA-U71).
+ */
+function formsvaret(
+  p: Pick<Postvalg, 'form' | 'kreverTilbud'>,
+  post: Pick<Kravpost, 'oppgjoersform' | 'justert'>
+) {
+  const kreverTilbud = stiltIPosten(p, post).includes('krever_tilbud') && p.kreverTilbud;
+  return {
+    aksepterer: akseptIValget(p) ?? (kreverTilbud ? false : undefined),
+    oensket_oppgjoersform: p.form === null || p.form === 'godtar' ? undefined : p.form,
+    krever_tilbud: kreverTilbud || undefined,
+  };
+}
 
 const VURDERING: Record<Beloepsvalg, string> = {
   hele: 'godkjent',
@@ -260,7 +281,6 @@ function kravpostsvaret(
 ) {
   const beloep = beloepsvalget(p, post);
   const stilt = stiltIPosten(p, post);
-  const kreverTilbud = stilt.includes('krever_tilbud') && p.kreverTilbud;
   const varslet = stilt.includes('varslet_i_tide')
     ? varseletIValgene(u, post, p, sendt, innsigelsene)
     : null;
@@ -268,9 +288,7 @@ function kravpostsvaret(
     gjelder: post.id,
     vurdering: beloep ? VURDERING[beloep] : undefined,
     godkjent_beloep: beloep ? godkjentIValget(beloep, post.beloep, p.delbeloep) : undefined,
-    aksepterer: akseptIValget(p) ?? (kreverTilbud ? false : undefined),
-    oensket_oppgjoersform: p.form === null || p.form === 'godtar' ? undefined : p.form,
-    krever_tilbud: kreverTilbud || undefined,
+    ...formsvaret(p, post),
     varslet_i_tide: varslet ?? undefined,
     godtar_justering: stilt.includes('godtar_justering')
       ? (p.godtarJustering ?? undefined)
@@ -278,30 +296,26 @@ function kravpostsvaret(
   });
 }
 
-/** Det krevde beløpet for posten etter § 34.1.3 annet ledd, eller `null` når kravet ikke har den. */
-export const krevdSaerskilt = (krav: Krav): number | null =>
-  innholdIVederlaget(krav).saerskilt.produktivitet?.beloep ?? null;
-
 /**
- * Svaret på posten etter § 34.1.3 annet ledd med tilbudet `krevd` (VS-U5, valg 2 i #1047), med
- * feltene kjernen leser (`PRODUKTIVITETSFELT`). Svaret har bare spørsmålene kjernen stiller for et
- * tilbud (`stiltIKravposten`, `beloepetStilles`): uten aksept står beløpet og begrensningen etter
- * innsigelsen mot varselet uten beløp (KA-U72, OV-U106), og kravet om tilbud gjelder bare en
- * beregningsregel (KA-U69).
+ * Svaret på posten etter § 34.1.3 annet ledd (VS-U5, valg 2 i #1047), med feltene kjernen leser
+ * (`PRODUKTIVITETSFELT`). Standpunktet til oppgjørsformen er som for en kravpost (OV-U106), og
+ * svaret har bare spørsmålene kjernen stiller (`stiltIKravposten`, `beloepetStilles`): uten fast
+ * sum står beløpet og begrensningen etter innsigelsen mot varselet uten beløp, og kravet om tilbud
+ * gjelder bare en beregningsregel som ikke er godtatt (KA-U69, KA-U71).
  */
-function saerskiltsvaret(s: Saerskiltvalg, krevd: number) {
-  const aksepterer = akseptIValget(s);
-  const fastSum = beloepetStilles(false, aksepterer);
+function saerskiltsvaret(s: Saerskiltvalg, post: Produktivitetspost) {
+  const form = formsvaret(s, post);
+  const fastSum = beloepetStilles(etterRegel(post), akseptIValget(s));
   return {
-    produktivitet_aksepterer: aksepterer,
-    produktivitet_oensket_oppgjoersform:
-      s.form === null || s.form === 'godtar' ? undefined : s.form,
+    produktivitet_aksepterer: form.aksepterer,
+    produktivitet_oensket_oppgjoersform: form.oensket_oppgjoersform,
+    produktivitet_krever_tilbud: form.krever_tilbud,
     produktivitet_varslet_i_tide: s.varsletITide ?? undefined,
     produktivitet_begrenset_beloep:
       fastSum && s.varsletITide === false ? beloepet(s.begrenset) : undefined,
     produktivitet_vurdering: fastSum && s.beloep ? VURDERING[s.beloep] : undefined,
     produktivitet_godkjent_beloep:
-      fastSum && s.beloep ? godkjentIValget(s.beloep, krevd, s.delbeloep) : undefined,
+      fastSum && s.beloep ? godkjentIValget(s.beloep, post.beloep, s.delbeloep) : undefined,
   };
 }
 
@@ -338,14 +352,14 @@ function vurderingene(
   innsigelsene: ReturnType<typeof innsigelseneSomStaar>
 ): Svarvurdering {
   const poster = kravposterI(krav);
-  const krevd = krevdSaerskilt(krav);
+  const saerskilt = produktivitetspostI(krav);
   const innsigelsenStaar =
     hovedvarselet && sendt === null && standpunktTilHovedvarseletFoer(u, sendt)?.iTide === false;
   return definert({
     hovedkrav_varslet_i_tide: hovedvarselet
       ? (v.iTide ?? (innsigelsenStaar ? false : undefined))
       : undefined,
-    ...(krevd === null ? {} : saerskiltsvaret(v.saerskilt ?? tomtSaerskilt(), krevd)),
+    ...(saerskilt ? saerskiltsvaret(v.saerskilt ?? tomtSaerskilt(), saerskilt) : {}),
     kravposter: poster.length
       ? poster.map((post) =>
           kravpostsvaret(post, postvalget(v, post.betegnelse), u, sendt, innsigelsene)
@@ -456,7 +470,7 @@ export function valgFraSvaret(svar: Svar, krav: Krav): Svarvalg {
       godtarJustering: finn('justering', (s) => s.gjelder === post.id)?.godtar ?? null,
     };
   };
-  const krevd = krevdSaerskilt(krav);
+  const krevd = produktivitetspostI(krav)?.beloep;
   const saerskilt = (): Saerskiltvalg => {
     const godkjent = finn('beloep', (s) => s.saerskilt === 'produktivitet')?.godkjent;
     const begrenset = finn('rettidighet', (s) => s.hjemmel === '34.1.3')?.begrenset;
@@ -475,7 +489,7 @@ export function valgFraSvaret(svar: Svar, krav: Krav): Svarvalg {
     ...tomtSvar(),
     erstatter: svar.id,
     iTide: varselet('34.1.2'),
-    ...(krevd === null ? {} : { saerskilt: saerskilt() }),
+    ...(produktivitetspostI(krav) ? { saerskilt: saerskilt() } : {}),
     poster: Object.fromEntries(kravposterI(krav).map((p) => [p.betegnelse, postvalg(p)])),
   };
 }
