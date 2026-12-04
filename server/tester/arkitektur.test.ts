@@ -1,6 +1,7 @@
 /**
  * Grensene rundt TS-serveren (B-18, B-17):
- * - Serveren importerer kjernen fra `kjerne/`, ikke kjernens tester og ikke
+ * - Serveren importerer kjernen fra `kjerne/`, ikke kjernens tester (bare testene her
+ *   kan, for å kjøre bevis-sakene over HTTP, #933) og ikke
  *   språkprøven (`sprakprove/` er prøvekode, CLAUDE.md) eller frontenden. Unntaket er
  *   kontrollen av kroppen i `src/lib/kontroll/`, som demoruta deler (#1526 punkt 3, #2092).
  *   `src/lib/kjernegrense.test.ts` holder den til kjernen.
@@ -101,7 +102,9 @@ export function forbudteImporter(fil: string, kilde: string): string[] {
         : [i];
     const sti = resolve(dirname(fil), i);
     if (sti.startsWith(SERVER + sep)) return [];
-    if (sti.startsWith(KJERNE + sep) && !sti.startsWith(join(KJERNE, 'tester') + sep)) return [];
+    // Testene kan kjøre bevis-sakene med kjernens kjører og baner (#933).
+    if (sti.startsWith(KJERNE + sep) && (test || !sti.startsWith(join(KJERNE, 'tester') + sep)))
+      return [];
     if (sti.startsWith(KONTROLL + sep)) return [];
     return [i];
   });
@@ -549,6 +552,14 @@ describe('grensene rundt TS-serveren', () => {
   ])('oppdager %s i %s', (linje, navn) => {
     const fil = join(SERVER, navn);
     expect(forbudteImporter(fil, `${linje}\n${readFileSync(fil, 'utf8')}`)).not.toEqual([]);
+  });
+
+  it('godtar kjøreren i kjernens tester i en test, ikke utenom testene (#933)', () => {
+    const fra = (sti: string) => `import { kjoer } from '${sti}kjerne/tester/kjoerer.ts';`;
+    expect(forbudteImporter(join(TESTER, 'register.test.ts'), fra('../../'))).toEqual([]);
+    expect(forbudteImporter(join(SERVER, 'lager.ts'), fra('../'))).toEqual([
+      '../kjerne/tester/kjoerer.ts',
+    ]);
   });
 });
 

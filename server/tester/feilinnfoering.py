@@ -797,6 +797,15 @@ FEILINNFOERINGER = [
      "  ADD FILTER PREDICATE koe_sikkerhet.oppdrag_synlig(prosjekt_id, sak_id) ON koe.jobb;",
      "  ADD FILTER PREDICATE koe_sikkerhet.jobbkjoerer_eller_medlem(prosjekt_id) ON koe.jobb;",
      "godkjenneren ser at leveringen er stanset"),
+    ("S933a", "serveren skriver bare den første raden når kravskjemaet gir varselet foran kravet (VS-U34)",
+     "server/kommandoer.ts",
+     "        if (!neste) return utfall;", "        return utfall;",
+     "F-MM-D-kravvarsel"),
+    ("S933b", "skrivingen vurderer kommandoen uten fristene i kontrakten (#933)",
+     "server/kommandoer.ts",
+     "      const brevgrunnlag = await lesBrevgrunnlag(foresp, kontekst);\n      const kontraktsfrister = await registrerteFrister(foresp);",
+     "      const brevgrunnlag = await lesBrevgrunnlag(foresp, kontekst);\n      const kontraktsfrister: Registrertfrist[] = [];",
+     "F-MM-KA-U76"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.
