@@ -40,7 +40,8 @@ merge). Codex har heller ikke GitHub-tilgang og kan ikke skrive kommentarer i en
 3. **Innloggingen.** Start `codex login --device-auth` i `tmux`, og gi oppdragsgiver
    lenken og engangskoden. Koden gjelder i 15 minutter. Er den gått ut, startes
    kommandoen på nytt, og oppdragsgiver får den nye koden. `codex login status` bekrefter
-   innloggingen. Tokenet ligger i `~/.codex/auth.json`, utenfor repoet. Les ikke fila, og
+   innloggingen. Den skriver «Not logged in» uten innlogging, så en poll matcher den
+   (`grep "Not logged in"`), ikke «logged in» (#2658). Tokenet ligger i `~/.codex/auth.json`, utenfor repoet. Les ikke fila, og
    ikke legg den i en klon. Svarer Codex «device code login is not enabled», må
    innloggingen med engangskode slås på i sikkerhetsinnstillingene i ChatGPT, eller av
    administratoren for arbeidsområdet ([OpenAI](https://developers.openai.com/codex/auth)).
@@ -76,12 +77,15 @@ Samme klon, git-identitet og `env -i` som i gemini-skillen. Klonen settes på co
 scratchpad, `$KJOERING`, med bestillingen, skjemaet, diffen, svaret og loggen. Ingenting
 skrives i klonen.
 
-Diffen er den samme som GitHub viser i PR-en: `git diff origin/<base>...<sha>`, med tre
-punktum og målgrenen til PR-en som `<base>`. Med to punktum viser diffen filene målgrenen har
-fått etter at grenen ble laget, som slettet.
+Diffen er den samme som GitHub viser i PR-en: `git diff <base>...<sha>`, med tre punktum.
+Med to punktum viser diffen filene målgrenen har fått etter at grenen ble laget, som slettet.
+`$BASE` er en commit, ikke et grennavn, for basegrenen kan være slettet (#2645): forelderen
+til første commit fra `pulls/<n>/commits`. Hent `origin/main` rett før diffen, og kontroller
+at antallet filer i diffen er det samme som i `pulls/<n>/files` før kjøringen. En diff mot en
+gammel `origin/main` ga Codex 44 filer for en PR med 15, og et P0-funn utenfor PR-en (#2653).
 
 ```bash
-git -C "$KLON" diff "origin/$BASE...$SHA" > "$KJOERING/diff.patch"
+git -C "$KLON" diff "$BASE...$SHA" > "$KJOERING/diff.patch"
 cd "$KLON" && env -i HOME="$HOME" PATH="$PATH" TERM=xterm \
   HTTPS_PROXY="$HTTPS_PROXY" https_proxy="$https_proxy" NO_PROXY="$NO_PROXY" no_proxy="$no_proxy" \
   SSL_CERT_FILE="$SSL_CERT_FILE" NODE_EXTRA_CA_CERTS="$NODE_EXTRA_CA_CERTS" \
@@ -107,7 +111,10 @@ Sparring som kan få oppfølging, kjøres uten `--ephemeral` (se «Oppfølging i
 - **Kontroller profilen før kallet.** Kjør `codex debug prompt-input` med de to `-c`-flaggene
   for profilen fra blokken, og se at profilen `review` er valgt. `prompt-input` avviser `-m`,
   `--ephemeral`, `--output-schema` og `-o`, som bare `codex exec` tar. Prøvd 25.11 med blokken
-  over (#2256). Loggen viser `sandbox: read-only` både med og uten profilen. Kopier hele kallet
+  over (#2256). Loggen viser `sandbox: read-only` både med og uten profilen, så den skiller ikke.
+  Kontroller i stedet at oppføringene i `<permission_profile>` bare gir lesing til klonen og
+  kjøremappa, i tillegg til systemmappene og installasjonen. Oppføringen under
+  `/root/.codex/tmp/arg0-linux/`, én per kjøring, er Codex' egen og ikke et avvik (#2658). Kopier hele kallet
   med alle flaggene. Det gjelder også `resume`. En variabel med flaggene kan miste
   `-c 'default_permissions="review"'` (#2337).
 - **`< /dev/null` er påkrevd.** Med `run_in_background` har kommandoen en åpen stdin-pipe, og
@@ -152,6 +159,8 @@ Sparring som kan få oppfølging, kjøres uten `--ephemeral` (se «Oppfølging i
   `grep -A1 '^exec' "$KJOERING/codex.log" | tail`. Et review av en diff på 22 filer tok under
   ti minutter og 144 000 tokens. Et review av denne skillen i prøven av verktøyøkta tok 43
   sekunder og 55 000 tokens.
+- **Bruksgrensen:** exit 1, ingen `svar.json` og «You've hit your usage limit … try again at
+  <tid>» i `codex.log`. Da meldes tiden til økta som bestilte, og Gemini brukes (#2667).
 - Kontroller `git status --porcelain` i klonen og i hovedkopien etterpå. Det skal være likt.
 
 ### Oppfølging i samme samtale

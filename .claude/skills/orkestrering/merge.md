@@ -60,10 +60,16 @@ under unntaket for tekst, kan merges først uten at de andre må oppdateres på 
   python3 .github/scripts/oppdater_kjerne_pr.py <gren> --push    # pusher
   ```
 
-  Kjøringen uten `--push` lar worktreen stå og skriver kommandoen som fjerner den.
+  Kjøringen uten `--push` lar worktreen stå og skriver kommandoen som fjerner den. Kjør
+  `git worktree list` etter skriptet, også etter `--push`, og fjern restene med
+  `git worktree remove --force` (#2658).
   Etter `--push` sier den siste linja den nye committen, som er `expectedHeadSha`.
   Stopper skriptet på en annen konflikt eller en rød vakt, er ingenting pushet, og
   økta som eier PR-en fletter selv.
+- **En stablet PR** får basen satt til `main` når PR-en under er merget
+  (`gh api -X PATCH repos/khjohns/endringsmeldinger/pulls/<n> -f base=main`), og oppdateres
+  så med `update-branch` over, uten rebase (#2672). Merge-økta kan gjøre det når eieren har
+  stoppet, etter regelen for push til en annen økts gren under.
 - **Før en push til en annen økts gren** leser merge-økta statusen til økta som eier
   PR-en med `get_session` (#2635). En kollisjon krever at eieren skriver til grenen.
   - **Eieren arbeider** (`status_bucket` er `working`, eller turen er ikke avsluttet):

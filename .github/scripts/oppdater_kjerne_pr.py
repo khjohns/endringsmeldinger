@@ -60,6 +60,16 @@ GENERATORER = [
             "docs/domenetabell/brukerforlop/startjournaler.json",
         ],
     ),
+    (
+        [sys.executable, "docs/verktoy/datamodell.py"],
+        [
+            "docs/datamodell/tabeller.md",
+            "docs/datamodell/kjernehendelser.md",
+            "docs/datamodell/handlinger.md",
+            "docs/datamodell/relasjoner.md",
+            "docs/datamodell/tabellbeskrivelse.xlsx",
+        ],
+    ),
 ]
 GENERERTE = {fil for _, filer in GENERATORER for fil in filer}
 

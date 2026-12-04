@@ -126,7 +126,8 @@ kommando per kall og om skript i en fil. Lesing gjennom symlenken til `node_modu
 Fortsett samtalen med `--conversation <id>` og en utvidet liste, så går ikke arbeidet tapt.
 `--dangerously-skip-permissions` stoppes av auto-modus i Claude Code.
 
-Svaret kan ha tekst foran JSON-en. Les fra første `{"` etter teksten. Argon kan gi to
+Svaret fra `agy` er en JSON-streng i feltet `response`. Pakk den ut med `json.loads` før
+funnene telles (#2667). Svaret kan ha tekst foran JSON-en. Les fra første `{"` etter teksten. Argon kan gi to
 JSON-objekter etter hverandre, med ulike nøkler, som varianter av samme svar. Les begge som
 ett svar, og nevn det i kontrollen (#2274).
 
@@ -141,8 +142,11 @@ ikke prøvd her.
 
 **Kartlegging og review uten skriving:** `--mode plan` avviser alle skallkommandoer, også
 `git show` og `grep`, og en kartlegging får da tomt svar. Kartlegg med en liste over
-lesekommandoer i stedet, i en klon, og kontroller `git status` etterpå. For review: legg
-diffen i bestillingen, og be om funnene etter et skjema med `--json-schema`. Funnene
+lesekommandoer i stedet, i en klon, og kontroller `git status` etterpå. For review: be om
+`git diff <base-commit>...<sha>` og lesing i klonen, ikke diffen inline, og om funnene etter et
+skjema med `--json-schema`. Med `--mode accept-edits` og `git`, `cat`, `sed`, `rg`, `ls`, `wc`,
+`head`, `tail` og `grep` i den tillatte lista tok reviewet av en diff på 197 KB om lag 10
+minutter (#2667). Funnene
 kontrolleres etter stoppregelen i leveranseskillen.
 
 ## Sparring
