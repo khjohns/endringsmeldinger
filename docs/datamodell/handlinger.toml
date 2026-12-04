@@ -103,7 +103,7 @@ status = "grunnsett"
 noekler = ["svare:forhold", "svare:vederlag", "svare:frist", "revidere:forhold", "revidere:vederlag", "revidere:frist", "svare:*", "revidere:*"]
 kommandoer = ["brev", "revisjon"]
 skjema = ["svare:forhold", "svare:vederlag", "svare:frist", "revidere:forhold", "revidere:vederlag", "revidere:frist", "svare:*", "revidere:*"]
-mangler = "Nytt svar på kravet har skjema i alle sporene (`revidere:forhold`, #2014, `revidere:vederlag`, #2365, og `revidere:frist`, G-8 i BF-46). Svaret på et varsel etter punkt 34.3.3 eller 34.4 som står alene, og det nye svaret på det, har skjema (`svare:*`, `revidere:*`, VS-U79). Svaret på et varsel etter punkt 34.1.2 eller 34.1.3 som står alene (VS-U87 punkt 32) har skjema (#2409, #2447). Der saken gjelder en endring, tilbys ikke svaret på varselet etter punkt 34.1.2 (OV-U89 punkt 13, #2464). Svaret på et varsel etter punkt 33.4 som står alene (VS-U96 punkt 32), og det nye svaret på det, er bygget i kjernen (`svare:*`, `revidere:*`, #2456), men ikke i svarskjemaet for fristen i Varden. Svaret bare på varselet når kravet selv er varselet etter punkt 33.4, 34.3.3 eller 34.4 (VS-U96 punkt 38 og 39), og det nye svaret på det, er bygget i kjernen (`svare:*` og `revidere:*` med kravversjonen, `bare_varselet`, #2456), men ikke i svarskjemaene i Varden. Standpunktet om at begrunnelsen etter punkt 33.6.2 annet ledd b ikke er et svar (VS-U95) er bygget i kjernen, men ikke i skjemaet i Varden (#2462). Svaret på flere varsler i samme spor i ett brev, ett svar per varsel som står alene, er bygget i kjernen (#2451) og har skjema (`svare:*`, #2500)."
+mangler = "Ingen. Svaret og det nye svaret har skjema i alle sporene, også svaret på et varsel som står alene, svaret bare på varselet i en kravversjon (VS-U96 punkt 38) og standpunktet om at begrunnelsen etter punkt 33.6.2 annet ledd b ikke er et svar (VS-U95). Der saken gjelder en endring, tilbys ikke svaret på varselet etter punkt 34.1.2 (OV-U89 punkt 13, #2464)."
 
 [[handling]]
 id = "G5"
@@ -187,7 +187,7 @@ status = "naa"
 noekler = ["registrere_brev"]
 kommandoer = ["registrert_brev", "ikke_i_saken"]
 skjema = ["registrere_brev"]
-mangler = "Rettingen av registreringen (`retter`, `ikke_i_saken`) i Varden. Feltet for avsenderen i skjemaet, for korrespondanse motparten har sendt (#2334). Opplysningen om samme korrespondanse i skjemaet og begge datoene i tråden (#2506)."
+mangler = "Varden sender ikke `ikke_i_saken` (OV-U18). Kjernen tar imot den. Bare retter er bygget (`leggTilPaaNytt` i `Vardensak.svelte`)."
 
 [[handling]]
 id = "U6"
@@ -203,7 +203,7 @@ status = "naa"
 noekler = ["varsle:vederlag", "varsle:frist", "varsle:32.2", "varsle:34.1.3", "varsle:34.3.3", "varsle:34.4"]
 kommandoer = ["varsel", "krav", "brev", "revisjon", "aksept"]
 skjema = ["varsle:frist", "varsle:vederlag", "varsle:34.1.3", "varsle:34.3.3", "varsle:34.4"]
-mangler = "Svaret på vederlag og frist og en ny versjon av påberopelsen lagt til, i Varden (#807). Krav, svar på forholdet og aksept legges til fra skjemaet for korrespondanse (`registrere_brev`). Kjernen tilbyr kategoriene for korrespondanse lagt til som handlinger, også varselet etter 32.2 (`tilbudteLagtTil`, G-1 i BF-49), men Varden leser dem ikke ennå (K3). Varslene etter punkt 34.3.3 og 34.4 står ikke blant handlingene i sporet. De sendes og legges til i skjemaet for vederlagskravet (`varsle:34.3.3`, `varsle:34.4`, U-1 i BF-37), og totalentreprenøren kan oppgi varselet for en kravpost i kravskjemaet (VS-U96 punkt 23)."
+mangler = "Ingen. Skjemaet for korrespondanse leser kategoriene kjernen tilbyr (`tilbudteLagtTil`, G-1 i BF-49). Varslene etter punkt 34.3.3 og 34.4 står ikke blant handlingene i sporet. De sendes og legges til i skjemaet for vederlagskravet (`varsle:34.3.3`, `varsle:34.4`, U-1 i BF-37), og totalentreprenøren kan oppgi varselet for en kravpost i kravskjemaet (VS-U96 punkt 23)."
 
 [[handling]]
 id = "U7"

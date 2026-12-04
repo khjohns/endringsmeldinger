@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { harProduktivitetspost, kravposterI } from '../spor/vederlag/format.ts';
-import { punkteneMedBegrunnelse } from '../frosset/tekst.ts';
+import { punkteneMedBegrunnelse, punkteneMedBegrunnelseIKravet } from '../frosset/tekst.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { P1, medP1 } from './klient.ts';
 import type { Avsnitt } from '../typer.ts';
@@ -1677,6 +1677,25 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
       expect(avsnitt[0]!.overskrift).toBeUndefined();
       expect(avsnitt[1]!.punkt, 'kravpostene står etter standpunktet').toBe('P1');
       ingenHenvisning(avsnitt);
+    });
+
+    it('innledningen i en ny kravversjon tar standpunktet som begrunnelse, og innledningen i svaret gjør det ikke', () => {
+      const s = sakMedKrav();
+      const avsnitt = tekst(s.send('TE', vederlagskrav(tilbud(130000))));
+      const iKravet = punkteneMedBegrunnelseIKravet(avsnitt, true);
+      expect(iKravet[0]).toEqual({
+        punkt: 'innledning',
+        foerstIPunktet:
+          'Kravet erstatter totalentreprenørens krav i brev K201-KOE-017-02 av 3. oktober 2026.',
+      });
+      expect(iKravet.slice(1), 'resten er punktene i svarets liste').toEqual(
+        punkteneMedBegrunnelse(avsnitt)
+      );
+      expect(punkteneMedBegrunnelse(avsnitt).map((p) => p.punkt)).not.toContain('innledning');
+      expect(
+        punkteneMedBegrunnelseIKravet(tekst(sakMedKrav().journal[2]!), false).map((p) => p.punkt),
+        'kontrollsak: det første kravet har ingen innledning'
+      ).not.toContain('innledning');
     });
 
     it('fristkravet har standpunktet rett etter setningen om kravet det erstatter', () => {

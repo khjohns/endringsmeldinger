@@ -38,7 +38,7 @@ export const TESTSAKER: Record<string, Testsak> = {
   trekket: {
     tittel: 'Tegningene for fundamentene kom sent',
     formaal:
-      '#2013: totalentreprenørens trekk av kravet om vederlagsjustering etter byggherrens svar, og så av påberopelsen, gjennom brevkontrollen.',
+      '#2013: totalentreprenørens trekk av kravet om vederlagsjustering etter byggherrens svar, og så av påberopelsen, gjennom brevkontrollen. #2642: merknaden om trekket på siden for vederlaget.',
     spor: 'forhold',
     steg: [
       {
@@ -93,6 +93,8 @@ export const TESTSAKER: Record<string, Testsak> = {
         await te.screenshot({ path: `${ut}/${navn}-sendt-te.png`, fullPage: true });
       }
       await trekk('Vederlagsjustering', /^Trekk kravet/, 'trekk-vederlag');
+      // #2642: siden for vederlaget sier at kravet er trukket, og i hvilket brev.
+      await te.getByRole('note').filter({ hasText: /^Kravet er trukket i brev \d+\.$/ }).waitFor();
       await trekk('Manglende medvirkning eller leveranser fra byggherren', /^Trekk saken/, 'trekk-forhold');
     },
   },
