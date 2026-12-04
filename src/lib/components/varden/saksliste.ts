@@ -12,7 +12,7 @@ import {
 import { dager, kroner } from '#kjerne/frosset/tekst.ts';
 import { kalenderdag } from '#kjerne/format/leser.ts';
 import { getKontraktsforholdLabel } from '#lib/constants/categories.ts';
-import { FORHOLDENE } from './nysak';
+import { FORHOLDENE, type Utfylling } from './nysak';
 import { FORHOLDET, SAKSLISTE } from './tekster';
 
 /** Sakstypene i panelet etter KT-U9. Forsering står ikke der ennå (svaret på M4). */
@@ -38,6 +38,12 @@ export function saksmerke(linje: Sakslinje): string | null {
 }
 
 const FORHOLD = new Map(FORHOLDENE.flatMap((g) => g.forhold).map((f) => [f.kode, f]));
+
+/** Forholdet under tittelen på TEs utkast til påberopelse, som for en sak (#1508). */
+export function utkastetsForhold(utkast: Utfylling): string | null {
+  const f = FORHOLD.get(utkast.forhold.kode);
+  return f ? SAKSLISTE.forholdMedPunkt(f.navn, f.punkt) : null;
+}
 
 /**
  * Forholdet under tittelen med navnet og henvisningen fra skjemaet for ny sak, som
@@ -170,11 +176,16 @@ export function iUtvalg(linje: Sakslinje, utvalg: Utvalg, eo: Endringsordrer): b
 
 /** Søket leser tittelen, forholdet og koden for endringsordren. */
 export function treff(linje: Sakslinje, soek: string, eo: Endringsordrer): boolean {
+  return soekeTreff(soek, [linje.sakstittel, forholdet(linje), eo[linje.sak_id]]);
+}
+
+/** Søket i TEs utkast leser tittelen og forholdet, som for en sak (#1508). */
+export const utkastetTreff = (utkast: Utfylling, soek: string) =>
+  soekeTreff(soek, [utkast.tittel, utkastetsForhold(utkast)]);
+
+function soekeTreff(soek: string, tekster: (string | null | undefined)[]) {
   const q = soek.trim().toLocaleLowerCase('nb');
-  if (!q) return true;
-  return [linje.sakstittel, forholdet(linje), eo[linje.sak_id]]
-    .filter(Boolean)
-    .some((t) => t!.toLocaleLowerCase('nb').includes(q));
+  return !q || tekster.some((t) => t?.toLocaleLowerCase('nb').includes(q));
 }
 
 /**

@@ -5,6 +5,9 @@ export const SAKSLISTE = haerdet({
   koe: 'Krav om endringsordre',
   eo: 'Endringsordrer',
   antall: (n: number) => `${n} ${n === 1 ? 'sak' : 'saker'}`,
+  /** TEs påbegynte påberopelse, som bare den som skrev den, ser (svaret 2A i #1450, #1508). */
+  ettUtkast: '1 utkast',
+  utkastIkkeSendt: 'Utkast · ikke sendt',
   nyKoe: 'Nytt krav om endringsordre',
   sak: 'Sak',
   krevdVederlag: 'Krevd vederlag',

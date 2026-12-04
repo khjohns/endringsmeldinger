@@ -1,4 +1,4 @@
-<!-- Stempelet i brevhodet mens brevet skrives og kontrolleres (system.md, #2178). -->
+<!-- Stempelet i brevhodet mens brevet skrives og kontrolleres, og ved TEs utkast i sakslisten (system.md, #2178, #1508). -->
 <script lang="ts">
   import { BREVKONTROLL } from './tekster';
 

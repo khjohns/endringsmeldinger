@@ -11,8 +11,10 @@
   import { Plus } from 'lucide-svelte';
   import { kroner } from '#kjerne/frosset/tekst.ts';
   import Knapp from './Knapp.svelte';
+  import Utkaststempel from './Utkaststempel.svelte';
   import Vardenskall from './Vardenskall.svelte';
   import type { Kontrakt } from './kontrakt';
+  import type { Utfylling } from './nysak';
   import {
     FANENE,
     fanen,
@@ -23,6 +25,8 @@
     saksmerke,
     sorter,
     treff,
+    utkastetsForhold,
+    utkastetTreff,
     type Endringsordrer,
     type Fane,
     type Sortering,
@@ -42,6 +46,7 @@
     prosjekter,
     bruker = null,
     endringsordrer = {},
+    utkast = null,
     onproevIgjen,
   }: {
     saker: Sakslinje[];
@@ -63,6 +68,8 @@
      * Serveren gir den ikke før EO-saken og brevkoden er bygget (#1423, #1174).
      */
     endringsordrer?: Endringsordrer;
+    /** TEs påbegynte påberopelse fra nettleseren, som åpnes med `nyttKrav` (#1508). */
+    utkast?: Utfylling | null;
     onproevIgjen?: () => void;
   } = $props();
 
@@ -96,6 +103,18 @@
       sortering
     )
   );
+  // Utkastet er ingen sak og har ingen krav, så det står bare i hele lista og ved et søk som treffer det.
+  // Utkastet er TEs, som knappen for et nytt krav (KT-U10).
+  const egetUtkast = $derived(part === 'TE' ? utkast : null);
+  const utkastIFanen = $derived(fane === 'koe' ? egetUtkast : null);
+  const undertekst = (f: Fane) =>
+    [SAKSLISTE.antall(antall[f]), f === 'koe' && egetUtkast && SAKSLISTE.ettUtkast]
+      .filter(Boolean)
+      .join(' · ');
+  const utkastetsRad = $derived(
+    utkastIFanen && utvalg === 'alle' && utkastetTreff(utkastIFanen, soek) ? utkastIFanen : null
+  );
+  const ingenTreff = $derived(synlige.length === 0 && !utkastetsRad);
   function visAlle() {
     utvalg = 'alle';
     soek = '';
@@ -116,7 +135,7 @@
               onclick={() => (fane = f)}
             >
               <span>{FANENAVN[f]}</span>
-              <span class="under">{laster || feil ? '' : SAKSLISTE.antall(antall[f])}</span>
+              <span class="under">{laster || feil ? '' : undertekst(f)}</span>
             </button>
           </li>
         {/each}
@@ -147,7 +166,7 @@
         </div>
       {:else if laster}
         <p class="tilstand" role="status">{SAKSLISTE.laster}</p>
-      {:else if iFanen.length === 0}
+      {:else if iFanen.length === 0 && !utkastIFanen}
         <div class="tilstand tom">
           {#if fane === 'eo'}
             <p>{SAKSLISTE.tomEo}</p>
@@ -228,18 +247,45 @@
           <span>{SAKSLISTE.sisteBrev}</span>
         </div>
         <!-- Statusområdet står fast, så skjermleseren melder at utvalget ikke gir treff (WCAG 4.1.3). -->
-        <div class="ingen-treff" class:aapen={synlige.length === 0}>
+        <div class="ingen-treff" class:aapen={ingenTreff}>
           <p role="status">
-            {#if synlige.length === 0}
+            {#if ingenTreff}
               {soek.trim() ? SAKSLISTE.ingenTreffSoek(soek.trim()) : SAKSLISTE.ingenTreff[utvalg]}
             {/if}
           </p>
-          {#if synlige.length === 0}
+          {#if ingenTreff}
             <button type="button" class="lenkeknapp" onclick={visAlle}>{SAKSLISTE.visAlle}</button>
           {/if}
         </div>
-        {#if synlige.length > 0}
+        {#if synlige.length > 0 || utkastetsRad}
           <ul class="rader" aria-labelledby="liste-tittel">
+            {#if utkastetsRad}
+              {@const f = utkastetsForhold(utkastetsRad)}
+              <li class="rad">
+                <div class="saken">
+                  <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
+                  <a class="tittel" href={nyttKrav}
+                    >{utkastetsRad.tittel.trim() || SAKSLISTE.utenTittel}</a
+                  >
+                  {#if f}<span class="forhold">{f}</span>{/if}
+                  <div class="merker">
+                    <Utkaststempel tekst={SAKSLISTE.utkastIkkeSendt} />
+                  </div>
+                </div>
+                {#each ['vederlag', 'frist'] as const as spor (spor)}
+                  <div class="krevd">
+                    <span class="kolonnenavn"
+                      >{spor === 'vederlag' ? SAKSLISTE.krevdVederlag : SAKSLISTE.krevdFrist}</span
+                    >
+                    <span class="celle"><span class="verdi">{SAKSLISTE.ikkeKrevd}</span></span>
+                  </div>
+                {/each}
+                <div class="siste-brev">
+                  <span class="kolonnenavn">{SAKSLISTE.sisteBrev}</span>
+                  <span class="brevet">{SAKSLISTE.ingenBrev}</span>
+                </div>
+              </li>
+            {/if}
             {#each synlige as s (s.sak_id)}
               {@const f = forholdet(s)}
               {@const merke = saksmerke(s)}
