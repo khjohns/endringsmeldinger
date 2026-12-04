@@ -43,14 +43,46 @@ export const HANDLINGENE = haerdet({
    * trekk (GR-U5, GR-U25, KA-U22). Ellers står virkningen i skjemaet og i «Når du sender».
    */
   virkning: {
-    // Et trukket forhold trekker kravene som bygger på det (GR-U5, GR-U25), og et trukket krav
-    // kan ikke tas opp igjen (GR-U5).
-    trekkForholdet: 'Trekker også kravene om vederlag og frist. Kan ikke tas opp igjen.',
+    // T-6 i BF-08: trekket av påberopelsen trekker kravene som bygger på den (KA-U51 punkt 4).
+    trekkForholdet:
+      'Trekker også kravene om vederlag og frist, med det byggherren har godkjent. Saken avsluttes.',
     trekkKravet: 'Kravet kan ikke tas opp igjen.',
     /** Etter byggherrens svar gir trekket også avkall på det byggherren har godkjent (prototypen v3). */
     trekkKravetEtterSvar:
       'Du gir avkall på hele kravet, også det byggherren har godkjent. Kravet kan ikke tas opp igjen.',
   },
+});
+
+/**
+ * «Når du sender» i brevkontrollen for trekket: hva som trekkes, og at trekket er et avkall som ikke
+ * kan gjøres om (KA-U51 punkt 1, 2 og 4, T-6 i BF-08, D-6 i BF-44 og BF-45). Brevteksten er kjernens.
+ */
+export const TREKKET = haerdet({
+  /** Når kjernen ikke kan lage trekket og ikke sier hvorfor. */
+  kanIkkeLages: 'Trekket kan ikke lages nå.',
+  paaberopelsen: (b: Brevref | null) =>
+    `Du trekker påberopelsen av forholdet${b ? ` i ${brevref(b)}` : ''}.`,
+  /** Kravene som bygger på påberopelsen, i rekkefølgen vederlag og frist (KA-U51 punkt 4). */
+  ogKravene: (krav: { spor: 'vederlag' | 'frist'; brev: Brevref | null }[]) => {
+    const navn = krav.map(
+      (k) =>
+        `kravet om ${k.spor === 'vederlag' ? 'vederlagsjustering' : 'fristforlengelse'}${k.brev ? ` i ${brevref(k.brev)}` : ''}`
+    );
+    return `Trekket omfatter også ${navn.join(' og ')}, med det byggherren har godkjent.`;
+  },
+  kravet: (spor: 'vederlag' | 'frist', b: Brevref | null) =>
+    `Du trekker kravet om ${spor === 'vederlag' ? 'vederlagsjustering' : 'fristforlengelse'}${b ? ` i ${brevref(b)}` : ''}.`,
+  /** Avkallet, før og etter byggherrens svar (KA-U51 punkt 1). */
+  avkall: (etterSvar: boolean) =>
+    etterSvar
+      ? 'Trekket er et avkall på hele kravet, også det byggherren har godkjent.'
+      : 'Trekket er et avkall på kravet.',
+  avkallForholdet: 'Trekket er et avkall på alle kravene i saken.',
+  /** Et trukket krav kan ikke tas opp igjen, og trekket av påberopelsen avslutter saken (KA-U51). */
+  endelig: (forholdet: boolean) =>
+    forholdet
+      ? 'Trekket kan ikke gjøres om, og saken avsluttes.'
+      : 'Trekket kan ikke gjøres om, og kravet kan ikke tas opp igjen.',
 });
 
 export const STILLING = haerdet({

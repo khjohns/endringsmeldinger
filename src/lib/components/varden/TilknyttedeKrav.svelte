@@ -233,7 +233,8 @@
       </ul>
     </div>
   {:else}
-    <p class="tomt">{FORHOLDET.ingenKrav}</p>
+    <!-- Etter trekket av påberopelsen kommer det ingen krav i saken (KA-U51 punkt 4). -->
+    <p class="tomt">{u.spor.forhold.trukket ? FORHOLDET.ingenKravTrukket : FORHOLDET.ingenKrav}</p>
   {/if}
 </section>
 

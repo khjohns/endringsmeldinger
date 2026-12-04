@@ -153,8 +153,8 @@ tilstander = "Åpner «trukket», som er sluttilstand."
 status = "naa"
 noekler = ["trekke:forhold", "trekke:vederlag", "trekke:frist"]
 kommandoer = ["trekk"]
-skjema = []
-mangler = "Skjemaet i Varden for trekket av hele kravet."
+skjema = ["trekke:forhold", "trekke:vederlag", "trekke:frist"]
+mangler = "Ingen. Varden åpner trekket i sporet, ikke fra `skjemaene` (#2013)."
 
 [[handling]]
 id = "U3"

@@ -22,6 +22,7 @@ export const FORHOLDET = haerdet({
   tilknyttede: 'Tilknyttede krav',
   tilknyttedeKilde: 'Kravene som bygger på forholdet',
   ingenKrav: 'Ingen krav om vederlagsjustering eller fristforlengelse ennå.',
+  ingenKravTrukket: 'Ingen krav om vederlagsjustering eller fristforlengelse.',
   aapne: 'Åpne',
   /** Navnet på lenken for skjermleseren sier hvor den fører (språkfila), og begynner med «Åpne». */
   aapneNavn: (spor: Spor) => `Åpne ${SAKSDELEN[spor]}`,

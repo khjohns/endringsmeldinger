@@ -197,6 +197,8 @@
     relasjoner?: Brevrelasjon[];
     /** Kvitteringen etter sendingen, ellers den generelle. */
     kvittering?: string;
+    /** Handlingen kan ikke gjøres om, som trekket (`Brevkontroll`). */
+    kanIkkeGjoeresOm?: boolean;
     tilbake: Arbeid;
     /** Sporet når brevet er svarutkastet i sporet, som tømmes når det er sendt. */
     utkastet: Spor | null;
@@ -1869,6 +1871,22 @@
                 sendTekst: BREVKONTROLL.sendAksepten,
                 tilbakeTil: 'saken',
                 svarerPaa: svaret ?? null,
+                tilbake: { art: 'les' },
+                utkastet: null,
+              });
+            }}
+            ontrekkbrev={(k) => {
+              // Trekket viser til det gjeldende kravet i sporet det trekker (KA-U22).
+              const kravet = brev.find((b) => b.id === u.spor[valgt].gjeldendeKrav?.dokument);
+              melding = null;
+              tilArbeid({
+                art: 'kontroll',
+                versjon: kjernesak.versjon,
+                ...k,
+                sendTekst: BREVKONTROLL.sendAksepten,
+                tilbakeTil: 'saken',
+                svarerPaa: kravet ?? null,
+                henvisning: BREVKONTROLL.viserTil,
                 tilbake: { art: 'les' },
                 utkastet: null,
               });

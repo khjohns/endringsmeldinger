@@ -1,0 +1,102 @@
+/**
+ * Totalentreprenørens trekk av påberopelsen eller hele kravet (#2013, KA-U51, OV-U99 punkt 1).
+ * Handlingen går rett til brevkontrollen, som sier hva som trekkes og at trekket er et avkall, og
+ * brevet er teksten kjernen lager. Etter trekket tilbyr sporet ingen handling.
+ */
+import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/svelte';
+import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
+import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
+import Vardensak from '#lib/components/varden/Vardensak.svelte';
+import type { Spor } from '#kjerne/typer.ts';
+import { registrerOppsett, sendBrevet } from './vardenOppsett.ts';
+
+registrerOppsett();
+
+async function aapneSaken(punkt: string, spor: Spor) {
+  const demosak = lagDemosak(finnForloep('BF-04')!, punkt, 'TE');
+  const kjernesak = lagKjernesak({
+    sakId: demosak.sakId,
+    prosjektId: 'demo',
+    part: 'TE',
+    hent: demosak.hent,
+    send: demosak.send,
+  });
+  await kjernesak.last();
+  render(Vardensak, { kjernesak, spor });
+  await screen.findByRole('heading', { level: 1 });
+  return { demosak, kjernesak };
+}
+
+/** Handlingene kjernen tilbyr i sporet, og knappene og radene siden viser for dem. */
+function handlingeneISporet(kjernesak: ReturnType<typeof lagKjernesak>, spor: Spor) {
+  return {
+    tilbudt: kjernesak.tilbudte.filter((h) => h.spor === spor).map((h) => h.noekkel),
+    rader: [...document.querySelectorAll('[data-handling]')].map((e) =>
+      e.getAttribute('data-handling')
+    ),
+  };
+}
+
+/** Etter sendingen står kvitteringen med brevet, og saken åpnes fra den. */
+async function tilbakeTilSaken() {
+  await fireEvent.click(await screen.findByRole('button', { name: 'Tilbake til saken' }));
+  await screen.findByRole('list', { name: /^Brevene/ });
+}
+
+describe('Totalentreprenørens trekk i Varden (#2013)', () => {
+  it('«Trekk påberopelsen» går til brevkontrollen, som sier hva som trekkes og at trekket er et avkall som ikke kan gjøres om, med kjernens brevtekst (KA-U51 punkt 1 og 4, T-6 i BF-08)', async () => {
+    const { kjernesak } = await aapneSaken('forholdet-er-avslaatt', 'forhold');
+    await fireEvent.click(screen.getByRole('button', { name: /^Trekk påberopelsen/ }));
+    const kontrollen = screen.getByRole('region', { name: 'Sending' });
+    const virkningen = kontrollen.querySelector('.virkninger')!;
+    expect(virkningen).toHaveClass('endelig');
+    expect(virkningen.textContent).toMatch(/Du trekker påberopelsen av forholdet i brev 1\./);
+    expect(virkningen.textContent).toMatch(/Trekket er et avkall på alle kravene i saken\./);
+    expect(virkningen.textContent).toMatch(/Trekket kan ikke gjøres om, og saken avsluttes\./);
+    // Brevet er teksten kjernen lager (KA-U51 punkt 2).
+    expect(document.body.textContent).toMatch(
+      /Totalentreprenøren trekker sitt krav i .*Trekket er avkall på alle krav i saken/
+    );
+    expect(screen.getByRole('link', { name: 'Tilbake til saken' })).toBeTruthy();
+    await sendBrevet('Send til byggherren');
+    await tilbakeTilSaken();
+    expect(kjernesak.utledning?.spor.forhold.trukket).toBe(true);
+    // Etter trekket tilbys ingen handling i sporet (forventet resultat 2 i #2013). Kjernen tilbyr
+    // fortsatt korrigeringen av datoen i påberopelsen (MM-U59 punkt 10), som står ved datoen.
+    const { tilbudt, rader } = handlingeneISporet(kjernesak, 'forhold');
+    expect(tilbudt.filter((n) => !n.startsWith('korrigere:'))).toEqual([]);
+    expect(rader).toEqual([]);
+    const siden = within(screen.getByRole('main'));
+    expect(siden.queryByRole('button', { name: /^Trekk påberopelsen/ })).toBeNull();
+    expect(siden.queryByRole('button', { name: 'Oppdater påberopelse' })).toBeNull();
+    expect(siden.queryByRole('button', { name: /^Godta/ })).toBeNull();
+    // Etter trekket kommer det ingen krav i saken, så tomtilstanden sier ikke «ennå».
+    expect(
+      siden.getByText('Ingen krav om vederlagsjustering eller fristforlengelse.')
+    ).toBeTruthy();
+  });
+
+  it('«Trekk kravet» etter byggherrens svar sier at avkallet gjelder hele kravet, også det byggherren har godkjent, og etter trekket tilbys ingen handling i vederlaget (KA-U51 punkt 1, D-6 i BF-44)', async () => {
+    const { kjernesak } = await aapneSaken('te-har-mottatt-svaret', 'vederlag');
+    await fireEvent.click(screen.getByRole('button', { name: /^Trekk kravet/ }));
+    const virkningen = screen
+      .getByRole('region', { name: 'Sending' })
+      .querySelector('.virkninger')!;
+    expect(virkningen).toHaveClass('endelig');
+    expect(virkningen.textContent).toMatch(/Du trekker kravet om vederlagsjustering i brev \d+\./);
+    expect(virkningen.textContent).toMatch(
+      /Trekket er et avkall på hele kravet, også det byggherren har godkjent\./
+    );
+    expect(virkningen.textContent).toMatch(/kravet kan ikke tas opp igjen\./);
+    expect(document.body.textContent).toMatch(/Trekket er avkall på dette kravet/);
+    await sendBrevet('Send til byggherren');
+    await tilbakeTilSaken();
+    expect(kjernesak.utledning?.spor.vederlag.trukket).toBe(true);
+    expect(handlingeneISporet(kjernesak, 'vederlag')).toEqual({ tilbudt: [], rader: [] });
+    const siden = within(screen.getByRole('main'));
+    expect(siden.queryByRole('button', { name: /^Trekk kravet/ })).toBeNull();
+    expect(siden.queryByRole('button', { name: 'Oppdater kravet' })).toBeNull();
+    expect(siden.queryByRole('button', { name: /^Godta/ })).toBeNull();
+  });
+});
