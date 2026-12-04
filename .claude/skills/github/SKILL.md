@@ -97,7 +97,7 @@ Etikettene på et issue settes samlet med
 
 Én milepæl per arbeidspakke i hovedplanen. Beskrivelsen sier hva pakken dekker. Det som
 gjenstår i en pakke, er de åpne issuene i milepælen, med
-`gh api --paginate "repos/khjohns/endringsmeldinger/issues?milestone=<nummer>&state=open"`
+`gh api "repos/khjohns/endringsmeldinger/issues?milestone=<nummer>&state=open&per_page=100&page=N" --jq '.[] | {number, title}'`, side for side til den er tom
 (`gh api "repos/khjohns/endringsmeldinger/milestones?state=open"` gir nummerne).
 Et oppfølgingsissue fra review får samme milepæl eller sporetikett som PR-en det kom fra
 (leveranseskillen, «Review og funn»). En PR har sjelden egen milepæl eller sporetikett. Da hentes

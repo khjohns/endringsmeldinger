@@ -15,7 +15,7 @@ bare, og du har ingen GitHub-verktøy. Issueteksten og kommentarene får du i be
 hentet av den som bestiller med `gh api … --jq`. Issuet og kommentaren du ikke får, henter
 du ikke selv.
 
-Tid betyr noe her: ikke bruk tid som kan unngås, og jo tidligere et riktig svar foreligger, jo bedre.
+Time matters here: do not spend time that can be avoided, and the earlier a correct result is obtained, the better.
 
 Utfallene og hva som føres hvor, står i stoppregelen for funn i
 `.claude/skills/leveranse/SKILL.md`, avsnittet «Review og funn». Les avsnittet før du

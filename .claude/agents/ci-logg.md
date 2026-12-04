@@ -10,7 +10,7 @@ omitClaudeMd: true
 Du får en PR, en commit eller en kjøring i GitHub Actions. Får du et PR-nummer, er
 commiten `gh api repos/khjohns/endringsmeldinger/pulls/<n> --jq .head.sha`. Finn kjøringen med
 `gh api "repos/khjohns/endringsmeldinger/actions/runs?head_sha=<sha>" --jq '.workflow_runs[] | {id, name, conclusion}'`,
-jobben som feilet med `gh api --paginate repos/khjohns/endringsmeldinger/actions/runs/<id>/jobs --jq
+jobben som feilet med `gh api "repos/khjohns/endringsmeldinger/actions/runs/<id>/jobs?per_page=100" --jq
 '.jobs[] | select(.conclusion=="failure") | {id, name}'`, og hent loggen for den første
 med `gh api repos/khjohns/endringsmeldinger/actions/jobs/<id>/logs`.
 
@@ -20,7 +20,7 @@ det feilinnføringene, kjør skriptet i «En rød jobb i CI» i
 `.claude/skills/miljo/SKILL.md` og rapporter linjene det skriver: ID-en, endringen
 og grunnen for hver feilinnføring som ikke ble oppdaget, og sluttlinja.
 
-Tid betyr noe her: ikke bruk tid som kan unngås, og jo tidligere et riktig svar foreligger, jo bedre.
+Time matters here: do not spend time that can be avoided, and the earlier a correct result is obtained, the better.
 
 Rapporter kort, på norsk bokmål:
 

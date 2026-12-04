@@ -42,7 +42,7 @@ melder at et kriterium gjelder.
 1. PR-en er gått gjennom («Gjennomgang av hver PR», punkt 3). For funnene i punkt 2
    er arbeidsflyten «Funnkontroll» grønn, og har PR-en funn som er ført videre, har
    agenten `funnkontroll` lest dem. Den som bestiller den, henter issuene og
-   kommentarene med `gh api --paginate … --jq` og legger teksten i bestillingen; agenten har ingen
+   kommentarene med `gh api … --jq`, side for side med `per_page=100&page=N`, og legger teksten i bestillingen; agenten har ingen
    GitHub-verktøy. Merknadene dens står i #1958 (#1951).
 2. Oppdragsgiver har godkjent, per PR eller på forhånd, og vilkårene og unntakene i
    «Forhåndsgodkjenning» er sjekket (punkt 4).
