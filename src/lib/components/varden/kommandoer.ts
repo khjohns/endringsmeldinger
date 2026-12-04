@@ -28,6 +28,7 @@ import {
   type SvarbarVarselhjemmel,
 } from '#kjerne/typer.ts';
 import { KRAVINNHOLD } from '#kjerne/format/format.ts';
+import { INNLEDNINGEN } from '#kjerne/frosset/tekst.ts';
 import { oppgittDato } from '#kjerne/spor/forhold/format.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import { kravversjonenPaaDagen } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -239,6 +240,12 @@ const valgetFor = (godkjent: number, krevd: number | null | undefined): Beloepsv
 
 export const definert = <T extends object>(felt: T): T =>
   Object.fromEntries(Object.entries(felt).filter(([, x]) => x !== undefined)) as T;
+
+/** TEs standpunkt til svaret som begrunnelsen i innledningen (LV-U75), uten tom tekst. */
+export function standpunktetIInnledningen(tekst: string | undefined) {
+  const standpunkt = tekst?.trim();
+  return standpunkt ? { utdypninger: { [INNLEDNINGEN]: standpunkt } } : {};
+}
 
 /**
  * Svaret på én kravpost. Et felt skjemaet ikke spør om i valgene, sendes ikke, så et valg som

@@ -28,15 +28,17 @@ const UBRUKT_VARSEL: Record<string, { spoersmaal: string; i: string; ett: string
     },
   };
 
+const STANDPUNKTET = 'Ditt standpunkt til svaret';
+
 export const KRAVSKJEMA = haerdet({
   forholdet: (navn: string, b: Brevref) =>
     `Forholdet: ${navn} · påberopt i ${brevref(b)} · ${kortDato(b.registrert)}`,
   paaberoptI: (b: Brevref) => `Forholdet er påberopt i ${brevref(b)}`,
   /** Svaret er byggherrens gjeldende svar på kravet (system.md, «Det samme utenfor tråden»). */
   folgerOpp: (krav: Brevref, svar: Brevref | null) =>
-    `Oppdaterer kravet i ${brevref(krav)}.${svar ? ` Gjeldende svar på kravet er ${brevref(svar)}. Du kan ikke godta det svaret her etter at du har sendt brevet. Har byggherren gitt et tilbud? Skriv under «Ditt standpunkt til svaret» om du godtar tilbudet, avslår det eller tar forbehold.` : ''}`,
+    `Oppdaterer kravet i ${brevref(krav)}.${svar ? ` Gjeldende svar på kravet er ${brevref(svar)}. Du kan ikke godta det svaret her etter at du har sendt brevet. Har byggherren gitt et tilbud? Skriv under «${STANDPUNKTET}» om du godtar tilbudet, avslår det eller tar forbehold.` : ''}`,
   /** LV-U75: standpunktet står i brevet rett etter setningen om kravet det erstatter. */
-  standpunkt: (svar: Brevref) => `Ditt standpunkt til svaret i ${brevref(svar)}`,
+  standpunkt: (svar: Brevref) => `${STANDPUNKTET} i ${brevref(svar)}`,
   standpunktHjelp: 'Står i brevet rett etter setningen om at kravet erstatter det forrige kravet.',
   /** Den nye påberopelsen: påminnelsen om tilbudet gjelder kravene (MM-U34 punkt 1). */
   folgerOppPaaberopelsen: (paaberopelse: Brevref, svar: Brevref | null) =>

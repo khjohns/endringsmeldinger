@@ -5,14 +5,13 @@
  * avgjør om kravet er varselet for en post (VS-U49) og lager brevet.
  */
 
-import { INNLEDNINGEN } from '#kjerne/frosset/tekst.ts';
 import { innholdIVederlaget, kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import type { Krav, Kravpost, Oppgjoersform } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import type { Varselet } from '#lib/kjernesak/vederlagskrav.ts';
 import { lesKroner, visKroner } from '#lib/utils/belop.ts';
 import { vedleggskart } from './nysak';
-import { beloepet, definert } from './kommandoer';
+import { beloepet, definert, standpunktetIInnledningen } from './kommandoer';
 import {
   korrespondansefeilene,
   registreringen,
@@ -271,7 +270,6 @@ export function vederlagskravet(
   const s = v.saerskilt;
   const klarOver = (saerskiltVarsler && v.saerskilt?.klarOver) || undefined;
   const forbehold = v.forbehold.trim();
-  const standpunkt = medStandpunkt ? v.standpunkt?.trim() : '';
   return {
     type: 'krav' as const,
     spor: 'vederlag' as const,
@@ -290,7 +288,7 @@ export function vederlagskravet(
       trekker_saerskilt: v.trekkerSaerskilt && !v.saerskilt ? ['produktivitet'] : undefined,
     }),
     ...(forbehold ? { forbehold } : {}),
-    ...(standpunkt ? { utdypninger: { [INNLEDNINGEN]: standpunkt } } : {}),
+    ...(medStandpunkt ? standpunktetIInnledningen(v.standpunkt) : {}),
   };
 }
 
