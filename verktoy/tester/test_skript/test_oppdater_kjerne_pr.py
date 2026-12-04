@@ -206,6 +206,29 @@ def test_konflikt_i_generert_fil_tar_basens_innhold(repo, tmp_path):
     assert (tmp_path / "tre" / STARTJOURNALER).read_text() == '{"regelversjon": 7}\n'
 
 
+EXCEL = "docs/datamodell/tabellbeskrivelse.xlsx"
+DATAMODELL = "docs/verktoy/datamodell.py"
+
+
+def test_konflikt_i_tabellbeskrivelsen_skrives_paa_nytt_fra_registeret(repo, tmp_path):
+    """#2667: den genererte xlsx-fila skrives av datamodell.py, ikke tatt fra én side."""
+    generator = (
+        "import pathlib\n"
+        "rot = pathlib.Path(__file__).resolve().parents[2]\n"
+        "tekst = (rot / 'docs/datamodell/tabeller.toml').read_text()\n"
+        f"(rot / '{EXCEL}').write_text('generert av ' + tekst)\n"
+    )
+    _skriv(repo, {DATAMODELL: generator, "docs/datamodell/tabeller.toml": "a\n", EXCEL: "generert av a\n"})
+    _git(repo, "checkout", "-q", "pr")
+    _git(repo, "merge", "-q", "main")
+    _git(repo, "checkout", "-q", "main")
+    _pr(repo, {"kjerne/utled.ts": "export const a = 2;\n", EXCEL: "gren\n", **_versjoner(5, 3)})
+    _skriv(repo, {"docs/datamodell/tabeller.toml": "b\n", EXCEL: "base\n"})
+    svar = _kjor(repo, tmp_path)
+    assert svar.returncode == 0, svar.stderr
+    assert (tmp_path / "tre" / EXCEL).read_text() == "generert av b\n"
+
+
 def test_grenen_som_alt_har_basen_endres_ikke(repo, tmp_path):
     _pr(repo, {"kjerne/utled.ts": "export const a = 2;\n", **_versjoner(5, 3)})
     svar = _kjor(repo, tmp_path, "--push")

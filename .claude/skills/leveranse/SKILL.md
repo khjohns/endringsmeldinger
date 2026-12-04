@@ -151,6 +151,9 @@ Overleveringen og en omtale i PR-beskrivelsen er ikke noe utfall. Det som bare s
 der, blir glemt. Tabellen «Funn og utfall» i PR-beskrivelsen har én rad per funn med
 prioriteten og utfallet: rettet med commit, lenke til kommentaren eller
 oppfølgingsissuet, spørsmålet under «Åpne spørsmål», eller avvisningen med begrunnelsen.
+Utfallet viser til issuet eller kommentaren der funnet følges opp, ikke til et issue eller
+en PR som lukkes før denne PR-en merges, for da blir raden rød i funnkontrollen (#2661,
+#2672). Et arbeidsvalg vises til med lenke til kommentaren, ikke med nummeret til en PR.
 Et funn prøvingen satte ned, har begge prioritetene, for eksempel «P2 → P3». Finner flere
 reviewer samme funn, får det én rad med alle kildene, så det ikke får to utfall.
 
