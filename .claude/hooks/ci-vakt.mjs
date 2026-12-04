@@ -12,7 +12,6 @@ const LOGGER_OG_KJOERINGER = new Set([
   'mcp__github__actions_list',
 ]);
 const SJEKKENE_I_PR = new Set(['get_check_runs', 'get_status']);
-const GH_API_TIL_LOGG_ELLER_KJOERING = /\bgh\s+api\b[\s\S]*(actions\/jobs\/\d+\/logs|check-runs)/;
 
 /** Grunnen til at kallet avvises, eller null. */
 export function vurder({ tool_name: verktoy, tool_input: inn = {}, agent_type }) {
@@ -20,8 +19,6 @@ export function vurder({ tool_name: verktoy, tool_input: inn = {}, agent_type })
   if (LOGGER_OG_KJOERINGER.has(verktoy)) return 'Loggene og kjøringene i CI';
   if (verktoy === 'mcp__github__pull_request_read' && SJEKKENE_I_PR.has(inn.method))
     return 'Sjekkene på en PR';
-  if (verktoy === 'Bash' && GH_API_TIL_LOGG_ELLER_KJOERING.test(inn.command ?? ''))
-    return 'Loggene og kjøringene i CI';
   return null;
 }
 
