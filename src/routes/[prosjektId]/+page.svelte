@@ -3,6 +3,7 @@
   import { resolve } from '$app/paths';
   import { createCaseListQuery } from '#lib/queries/caseList.ts';
   import Saksliste from '#lib/components/varden/Saksliste.svelte';
+  import { lesUtkast } from '#lib/components/varden/utkastet.ts';
   import { projectToMeta } from '#lib/constants/projectMeta.ts';
   import { projectStore } from '#lib/stores/project.svelte.ts';
 
@@ -28,4 +29,5 @@
   nyttKrav={resolve('/[prosjektId]/ny', { prosjektId })}
   prosjekter={resolve('/')}
   bruker={page.data.user}
+  utkast={lesUtkast(page.data.user?.id, prosjektId)}
 />

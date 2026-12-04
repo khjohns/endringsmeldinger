@@ -12,7 +12,7 @@ import {
 import { dager, kroner } from '#kjerne/frosset/tekst.ts';
 import { kalenderdag } from '#kjerne/format/leser.ts';
 import { getKontraktsforholdLabel } from '#lib/constants/categories.ts';
-import { FORHOLDENE } from './nysak';
+import { FORHOLDENE, type Utfylling } from './nysak';
 import { FORHOLDET, SAKSLISTE } from './tekster';
 
 /** Sakstypene i panelet etter KT-U9. Forsering står ikke der ennå (svaret på M4). */
@@ -38,6 +38,12 @@ export function saksmerke(linje: Sakslinje): string | null {
 }
 
 const FORHOLD = new Map(FORHOLDENE.flatMap((g) => g.forhold).map((f) => [f.kode, f]));
+
+/** Forholdet under tittelen på TEs utkast til påberopelse, som for en sak (#1508). */
+export function utkastetsForhold(utkast: Utfylling): string | null {
+  const f = FORHOLD.get(utkast.forhold.kode);
+  return f ? SAKSLISTE.forholdMedPunkt(f.navn, f.punkt) : null;
+}
 
 /**
  * Forholdet under tittelen med navnet og henvisningen fra skjemaet for ny sak, som

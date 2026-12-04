@@ -16,6 +16,7 @@
     lagreVentende,
     lesVentende,
   } from '#lib/components/varden/ventende.ts';
+  import { fjernUtkast, lagreUtkast, lesUtkast } from '#lib/components/varden/utkastet.ts';
   import {
     erUsikkertUtfall,
     hentSaksmerkingForNySak,
@@ -40,6 +41,7 @@
     try {
       const svar = await sendNySak(prosjektId, kommandoId)(nySak);
       fjernVentende(brukerId, prosjektId);
+      fjernUtkast(brukerId, prosjektId);
       return svar;
     } catch (feil) {
       etterFeiletForsoek(
@@ -48,6 +50,7 @@
         { sakId, kommandoId, forsok: nySak },
         erKvittertBrevMangler(feil) ? 'lagret' : erUsikkertUtfall(feil) ? 'usikkert' : 'avvist'
       );
+      if (erKvittertBrevMangler(feil)) fjernUtkast(brukerId, prosjektId);
       throw feil;
     }
   });
@@ -74,14 +77,16 @@
         {send}
         hentMerking={() => hentSaksmerkingForNySak(prosjektId)}
         {vedleggForNySak}
-        utkast={ventende?.utkast ?? null}
+        utkast={ventende?.utkast ?? lesUtkast(brukerId, prosjektId)}
         gjenoppta={ventende?.forsok ?? null}
         onsendt={(s) =>
           goto(resolve('/[prosjektId]/[sakId]', { prosjektId, sakId: s }), {
             state: { nySakSendt: true },
           })}
+        onendret={(u) => lagreUtkast(brukerId, prosjektId, u)}
         onavbrutt={() => {
           fjernVentende(brukerId, prosjektId);
+          fjernUtkast(brukerId, prosjektId);
           goto(resolve('/[prosjektId]', { prosjektId }));
         }}
       />
