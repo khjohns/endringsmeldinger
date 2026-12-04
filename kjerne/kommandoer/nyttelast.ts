@@ -665,6 +665,8 @@ function svaretUtenforLoesningen(
       'Oppgi om du alt har svart på påberopelsen av forholdet utenfor løsningen.'
     );
   if (svaret === false) return null;
+  if ('dato' in svaret && !svaret.identifikasjon.trim())
+    return avvis('UGYLDIG_FORM', 'Identifikasjonen av dokumentet med svaret er tom.');
   if ('dato' in svaret)
     return erKalenderdato(svaret.dato) && svaret.dato <= brevetsDato
       ? null

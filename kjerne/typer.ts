@@ -261,10 +261,8 @@ export type Utsagn =
    */
   | { id: string; art: 'innlegg'; gjelder: string }
   /**
-   * GR-U34 punkt 6–7 (OV-U45): byggherren viser i svaret på vederlag eller frist til et svar på
-   * forholdet gitt utenfor løsningen. `gjelder` er versjonen av påberopelsen. Dokumentet er en
-   * registrert korrespondanse fra byggherren, eller dokumenttypen, datoen og en kort
-   * identifikasjon. Opplysningen er byggherrens egen og gir ikke noe svar på forholdet (punkt 7).
+   * GR-U34 punkt 6–7 (OV-U45): henvisningen til svaret på forholdet gitt utenfor løsningen.
+   * `gjelder` er versjonen av påberopelsen.
    */
   | ({ id: string; art: 'henvisning_til_svar'; gjelder: string } & Dokumentet);
 

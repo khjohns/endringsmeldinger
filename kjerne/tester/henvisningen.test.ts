@@ -170,6 +170,11 @@ describe('henvisningen til svaret utenfor løsningen (GR-U34 punkt 6–7, D-10 i
     expect(s.avvist('BH', brev(s, { korrespondanse: 'finnes-ikke' }))).toBe('INGEN_KORRESPONDANSE');
   });
 
+  it('en identifikasjon med bare blanktegn avvises (GR-U34 punkt 6)', () => {
+    const s = sakMedKrav();
+    expect(s.avvist('BH', brev(s, { ...EPOSTEN, identifikasjon: '  ' }))).toBe('UGYLDIG_FORM');
+  });
+
   it('en dato etter brevet avvises', () => {
     const s = sakMedKrav();
     expect(s.avvist('BH', brev(s, { ...EPOSTEN, dato: '2027-01-01' }))).toBe('UGYLDIG_DATO');
@@ -245,6 +250,28 @@ describe('leseren og utledningen av henvisningen (MM-U2)', () => {
       data.svar = [];
     });
     expect(u.forstaatt).toBe(false);
+  });
+
+  it('en henvisning som gjelder en annen versjon enn påberopelsen svaret regnes mot, gjør saken ikke forstått', () => {
+    const s = sakMedKrav();
+    const eldre = s.krav('forhold');
+    s.send('TE', PAABEROPELSE);
+    const rad = s.send('BH', brev(s, EPOSTEN));
+    s.journal.pop();
+    const data = structuredClone(rad.data) as Data;
+    (data.utsagn as Data[])[0].gjelder = eldre;
+    s.journal.push({ ...rad, data });
+    expect(s.u().forstaatt).toBe(false);
+  });
+
+  it('en henvisning etter at påberopelsen er besvart, gjør saken ikke forstått', () => {
+    const s = sakMedKrav();
+    const rad = s.send('BH', brev(s, EPOSTEN));
+    s.journal.pop();
+    s.send('BH', { type: 'brev', svar: [forhold(s, 'godkjent')] });
+    const svaret = s.journal.pop()!;
+    s.journal.push({ ...svaret, versjon: rad.versjon }, { ...rad, versjon: svaret.versjon + 1 });
+    expect(s.u().forstaatt).toBe(false);
   });
 
   it('en henvisning med både korrespondansen og dokumenttypen gjør saken ikke forstått', () => {

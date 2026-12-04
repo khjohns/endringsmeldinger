@@ -244,7 +244,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'Dokumentet',
     'utsagn',
-    'korrespondanse dokumenttype dato',
+    'korrespondanse dokumenttype dato identifikasjon',
     [
       'kommandoer/nyttelast.ts:svaretUtenforLoesningen',
       'utledning/utled.ts:kontrollerHenvisningeneTilSvar',

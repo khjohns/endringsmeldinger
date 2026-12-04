@@ -119,9 +119,8 @@ export interface Endringsordren {
 }
 
 /**
- * GR-U34 punkt 1 og 6 (OV-U45): byggherrens svar på spørsmålet om byggherren alt har svart på
- * påberopelsen av forholdet utenfor løsningen. `false` gir forbeholdet, og dokumentet gir
- * henvisningen, som lagres som utsagnet `henvisning_til_svar`.
+ * OV-U45, GR-U34 punkt 1 og 6: `false` gir forbeholdet, og dokumentet gir utsagnet
+ * `henvisning_til_svar`.
  */
 export interface SvaretUtenforLoesningen {
   svart_utenfor_loesningen?: false | Dokumentet;

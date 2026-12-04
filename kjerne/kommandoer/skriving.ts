@@ -370,14 +370,7 @@ const SKRIVING: Record<Spor, Sporsskriving> = {
 const UTEN_VIRKNING_MELDING = (grunn: string) =>
   `Brevet kan ikke legges til med virkning: ${grunn.replace(/ \(.*\)$/, '')}.`;
 
-/**
- * OV-U80, OV-U98: et krav, et svar eller en aksept lagt til med datoen avsenderen oppgir, typen
- * og brevet som vedlegg. Tomt for et brev fra løsningen.
- */
-/**
- * GR-U34 punkt 6–7: henvisningen til svaret utenfor løsningen gjelder gjeldende versjon av
- * påberopelsen (`nyttelast.ts` har prøvd at forbeholdet gjelder).
- */
+/** GR-U34 punkt 6–7: henvisningen, med gjeldende versjon av påberopelsen. */
 function henvisningTilSvaret(
   k: Extract<Kommando, { type: 'brev' | 'revisjon' }>,
   u: Utledning,
@@ -391,6 +384,10 @@ function henvisningTilSvaret(
   };
 }
 
+/**
+ * OV-U80, OV-U98: et krav, et svar eller en aksept lagt til med datoen avsenderen oppgir, typen
+ * og brevet som vedlegg. Tomt for et brev fra løsningen.
+ */
 function registrering(
   k: Registrering & Endringsordren,
   nyId: () => string,
