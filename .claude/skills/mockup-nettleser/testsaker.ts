@@ -1528,6 +1528,56 @@ export const TESTSAKER: Record<string, Testsak> = {
       await godta(te, saksrute, ut, 'nytt-svar-frist');
     },
   },
+  'aksepten-etter-34-4': {
+    tittel: 'Pumping i byggegropa',
+    formaal:
+      '#1379 punkt 2 og 3: før aksepten sier skjemaet at aksepten gjelder hele svaret og at begrunnelsen ikke tolkes (OV-U69), og at den omfatter påberopelsen etter punkt 34.4 uten å regne ut virkningen (K-1 i #1290).',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'medvirkning',
+        navn: 'K-g1',
+        utdypning: 'Byggherren leverte grunnundersøkelsene for byggegropa for sent.',
+      },
+      {
+        handling: 'brev',
+        navn: 'D2',
+        svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'godkjent' }],
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        kravposter: [{ oppgjoersform: 'regningsarbeid' }],
+        navn: 'K-v1',
+      },
+      {
+        handling: 'brev',
+        navn: 'D4',
+        svar: [
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            varslet_i_tide: true,
+            kravposter: [{ post: 'P1', varslet_i_tide: false }],
+            utdypning: 'Pumpingen godtas som regningsarbeid når timelistene er levert ukentlig.',
+          },
+        ],
+      },
+    ],
+    async iNettleseren({ te, saksrute, ut }) {
+      await te.goto(saksrute);
+      await te.getByRole('main').getByRole('button', { name: /^Godta svaret/ }).click({ timeout: 30_000 });
+      await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).waitFor({ timeout: 30_000 });
+      await te.screenshot({ path: `${ut}/aksepten-te.png`, fullPage: true });
+      await te.setViewportSize({ width: 390, height: 844 });
+      await te.getByRole('region', { name: 'Sending' }).scrollIntoViewIfNeeded();
+      await te.screenshot({ path: `${ut}/aksepten-te-390.png` });
+      await te.setViewportSize({ width: 1440, height: 900 });
+    },
+  },
   'nytt-svar-forhold': {
     tittel: 'Målene for ventilasjonssjakten',
     formaal:
