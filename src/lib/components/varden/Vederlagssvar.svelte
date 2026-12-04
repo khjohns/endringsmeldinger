@@ -736,9 +736,8 @@
       {/if}
     {/snippet}
 
-    <!-- Standpunktet til oppgjørsformen for en kravpost og for posten etter punkt 34.1.3 annet ledd
-       (KA-U57 (d), OV-U106): godkjenne fast sum eller mene en beregningsregel, eller godta
-       beregningsregelen TE krever eller mene den andre (OV-U115 punkt 1 og 5). -->
+    <!-- Valget for oppgjørsformen for en kravpost og for posten etter punkt 34.1.3 annet ledd
+       (KA-U57 (d), OV-U106, OV-U115 punkt 1 og 5). -->
     {#snippet formvalget(
       navn: string,
       oppgjoersform: Oppgjoersform,
