@@ -35,6 +35,67 @@ export type Testsak = {
 };
 
 export const TESTSAKER: Record<string, Testsak> = {
+  trekket: {
+    tittel: 'Tegningene for fundamentene kom sent',
+    formaal:
+      '#2013: totalentreprenørens trekk av kravet om vederlagsjustering etter byggherrens svar, og så av påberopelsen, gjennom brevkontrollen.',
+    spor: 'forhold',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'medvirkning',
+        navn: 'K-g1',
+        utdypning: 'Byggherren leverte tegningene for fundamentene tre uker etter avtalt tid.',
+      },
+      {
+        handling: 'brev',
+        navn: 'D2',
+        svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'avslaatt', utdypning: 'Tegningene ble levert til avtalt tid.' }],
+      },
+      { handling: 'krav', spor: 'vederlag', belop: 100000, navn: 'K-v1' },
+      {
+        handling: 'brev',
+        navn: 'D4',
+        svar: [
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            vurdering: 'delvis',
+            godkjent_belop: 60000,
+            varslet_i_tide: true,
+            utdypning: 'Godtas med 60 000 kr for merarbeidet.',
+          },
+        ],
+      },
+    ],
+    async iNettleseren({ te, saksrute, ut }) {
+      /** TE trekker i sporet bak fanen: brevkontrollen før sendingen, og saken etter den. */
+      async function trekk(fane: string, knapp: RegExp, navn: string) {
+        await te.goto(saksrute);
+        await te
+          .getByRole('navigation', { name: 'Forholdet og kravene i saken' })
+          .getByRole('button', { name: fane, exact: true })
+          .click({ timeout: 30_000 });
+        await te.getByRole('list', { name: /^Brevene/ }).waitFor({ timeout: 30_000 });
+        await te.getByRole('button', { name: knapp }).click({ timeout: 30_000 });
+        await te.getByText(/^Trekket kan ikke gjøres om/).waitFor();
+        await te.screenshot({ path: `${ut}/${navn}-kontroll-te.png`, fullPage: true });
+        await te.setViewportSize({ width: 390, height: 844 });
+        await te.screenshot({ path: `${ut}/${navn}-kontroll-te-390.png`, fullPage: true });
+        await te.setViewportSize({ width: 1440, height: 900 });
+        await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
+        await te.getByRole('button', { name: 'Send til byggherren' }).click();
+        await te.getByText('Brevet er sendt til byggherren.').waitFor({ timeout: 30_000 });
+        await te.getByRole('button', { name: 'Tilbake til saken' }).click();
+        await te.getByRole('list', { name: /^Brevene/ }).waitFor({ timeout: 30_000 });
+        await te.screenshot({ path: `${ut}/${navn}-sendt-te.png`, fullPage: true });
+      }
+      await trekk('Vederlagsjustering', /^Trekk kravet/, 'trekk-vederlag');
+      await trekk('Manglende medvirkning eller leveranser fra byggherren', /^Trekk påberopelsen/, 'trekk-forhold');
+    },
+  },
   'korrespondanse-paa-nytt': {
     tittel: 'Omlegging av overvann i akse B',
     formaal:
