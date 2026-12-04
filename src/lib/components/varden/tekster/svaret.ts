@@ -105,8 +105,13 @@ export const SKJEMA = haerdet({
   godkjennAlleFaste: 'Godkjenn alle kravpostene med fast sum som tilbudt',
   teTilbyr: (beloep: number, pns?: string) =>
     `Totalentreprenøren tilbyr fast sum, ${kroner(beloep)}${pns ? ` · PNS ${pns}` : ''}`,
-  /** Kravposten etter en beregningsregel, med anslaget eller overslaget TE oppgir (KA-U66). */
-  teKreverRegel: (p: Kravpost) => {
+  /**
+   * Kravposten eller den særskilte posten etter en beregningsregel, med anslaget eller overslaget
+   * TE oppgir (KA-U66, OV-U106).
+   */
+  teKreverRegel: (
+    p: Pick<Kravpost, 'oppgjoersform' | 'justert' | 'anslag' | 'kostnadsoverslag' | 'pns'>
+  ) => {
     const regel =
       p.oppgjoersform === 'regningsarbeid'
         ? 'regningsarbeid'
@@ -121,6 +126,8 @@ export const SKJEMA = haerdet({
   },
   // Posten etter punkt 34.1.3 annet ledd (VS-U5, #2422).
   saerskiltPosten: 'Særskilt vederlagsjustering',
+  /** I kravet om tilbud for posten (`kreverTilbud`, OV-U106). */
+  denSaerskiltePosten: 'den særskilte vederlagsjusteringen',
   begrensetEtikett: 'Beløpet du godkjenner etter begrensningen',
   begrensetHjelp: 'Kan være 0 kr. Det kan ikke være høyere enn beløpet du godkjenner under.',
   godkjennerEtterBegrensningen: (beloep: string) => `godkjenner ${beloep} kr etter begrensningen`,
