@@ -43,14 +43,10 @@
   );
   const eldre = $derived(alle.find((b) => b.id === eldreKrav?.dokument));
   const ikkeLagtTil = $derived(!dokumenter.length || svaret.dokument === '');
-  const svarvalg = $derived(
-    gjeldende
-      ? [
-          { verdi: false, tekst: SVARET_UTENFOR.nei(gjeldende) },
-          { verdi: true, tekst: SVARET_UTENFOR.ja(gjeldende) },
-        ]
-      : []
-  );
+  const svarvalg = $derived([
+    { verdi: false, tekst: SVARET_UTENFOR.nei(gjeldende) },
+    { verdi: true, tekst: SVARET_UTENFOR.ja(gjeldende) },
+  ]);
   const dokumentvalg = $derived([
     ...dokumenter.map((b) => ({
       verdi: b.id,
@@ -62,60 +58,60 @@
   const typevalg = DOKUMENTTYPER.map((t) => ({ verdi: t, tekst: SVARET_UTENFOR.typene[t] }));
 </script>
 
-{#if gjeldende}
-  <section class="svaret-utenfor" aria-labelledby={`${uid}-ikke-besvart`}>
-    <p class="ikke-besvart" id={`${uid}-ikke-besvart`}>
-      <strong>{SVARET_UTENFOR.ikkeBesvart(gjeldende)}</strong>
-    </p>
-    <Valg
-      navn={id.svart}
-      spoersmaal={SVARET_UTENFOR.spoersmaal(gjeldende)}
-      hjelp={eldre ? SVARET_UTENFOR.hjelpEldre(gjeldende, eldre) : SVARET_UTENFOR.hjelp}
-      valg={svarvalg}
-      bind:verdi={svaret.svart}
-      feil={feil(id.svart)}
-    />
-    {#if svaret.svart}
-      <div class="dokumentet">
-        {#if dokumenter.length}
-          <Valg
-            navn={id.dokument}
-            spoersmaal={SVARET_UTENFOR.dokumentet}
-            valg={dokumentvalg}
-            bind:verdi={svaret.dokument}
-            feil={feil(id.dokument)}
-            stablet
-            lett
-          />
-        {/if}
-        {#if ikkeLagtTil}
-          <Valg
-            navn={id.dokumenttype}
-            spoersmaal={SVARET_UTENFOR.typen}
-            valg={typevalg}
-            bind:verdi={svaret.dokumenttype}
-            feil={feil(id.dokumenttype)}
-          />
-          <Datofelt
-            id={id.dato}
-            etikett={SVARET_UTENFOR.datoen}
-            maks={idag}
-            bind:verdi={svaret.dato}
-            feil={feil(id.dato)}
-          />
-          <Linjefelt
-            id={id.identifikasjon}
-            etikett={SVARET_UTENFOR.identifikasjon}
-            hjelp={SVARET_UTENFOR.identifikasjonHjelp}
-            bredde="tekst"
-            bind:verdi={svaret.identifikasjon}
-            feil={feil(id.identifikasjon)}
-          />
-        {/if}
-      </div>
-    {/if}
-  </section>
-{/if}
+<section class="svaret-utenfor" aria-labelledby={`${uid}-ikke-besvart`}>
+  <p class="ikke-besvart" id={`${uid}-ikke-besvart`}>
+    <strong
+      >{gjeldende ? SVARET_UTENFOR.ikkeBesvart(gjeldende) : SVARET_UTENFOR.ikkeBesvartUten}</strong
+    >
+  </p>
+  <Valg
+    navn={id.svart}
+    spoersmaal={gjeldende ? SVARET_UTENFOR.spoersmaal(gjeldende) : SVARET_UTENFOR.spoersmaalUten}
+    hjelp={gjeldende && eldre ? SVARET_UTENFOR.hjelpEldre(gjeldende, eldre) : SVARET_UTENFOR.hjelp}
+    valg={svarvalg}
+    bind:verdi={svaret.svart}
+    feil={feil(id.svart)}
+  />
+  {#if svaret.svart}
+    <div class="dokumentet">
+      {#if dokumenter.length}
+        <Valg
+          navn={id.dokument}
+          spoersmaal={SVARET_UTENFOR.dokumentet}
+          valg={dokumentvalg}
+          bind:verdi={svaret.dokument}
+          feil={feil(id.dokument)}
+          stablet
+          lett
+        />
+      {/if}
+      {#if ikkeLagtTil}
+        <Valg
+          navn={id.dokumenttype}
+          spoersmaal={SVARET_UTENFOR.typen}
+          valg={typevalg}
+          bind:verdi={svaret.dokumenttype}
+          feil={feil(id.dokumenttype)}
+        />
+        <Datofelt
+          id={id.dato}
+          etikett={SVARET_UTENFOR.datoen}
+          maks={idag}
+          bind:verdi={svaret.dato}
+          feil={feil(id.dato)}
+        />
+        <Linjefelt
+          id={id.identifikasjon}
+          etikett={SVARET_UTENFOR.identifikasjon}
+          hjelp={SVARET_UTENFOR.identifikasjonHjelp}
+          bredde="tekst"
+          bind:verdi={svaret.identifikasjon}
+          feil={feil(id.identifikasjon)}
+        />
+      {/if}
+    </div>
+  {/if}
+</section>
 
 <style>
   .svaret-utenfor {

@@ -21,6 +21,7 @@ import {
 } from '#lib/kjernesak/__tests__/provejournal.ts';
 import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svelte';
 import Vederlagssvar from '#lib/components/varden/Vederlagssvar.svelte';
+import Vardensak from '#lib/components/varden/Vardensak.svelte';
 
 async function svarskjemaet(journal: Journalrad[]) {
   const kjernesak = lagKjernesak({
@@ -144,6 +145,39 @@ describe('spørsmålet om svaret utenfor løsningen (OV-U45, U-9 og D-10 i BF-08
       korrespondanse: medEposten.at(-1)!.event_id,
     });
     expect(brevteksten(sendt)).toMatch(/vises det til byggherrens e-post av 5\. oktober 2026\./);
+  });
+
+  it('svaret og dokumentet står når byggherren går tilbake fra brevkontrollen', async () => {
+    const kjernesak = lagKjernesak({
+      sakId: SAK,
+      prosjektId: 'p-1',
+      part: 'BH',
+      hent: async () => ({
+        versjon: medVederlag.at(-1)!.versjon,
+        part: 'BH',
+        visning: null as never,
+        journal: medVederlag.map(linje),
+        leveringsoppdrag: [],
+        catenda_lenke: null,
+        sakskode: null,
+        kontraktsforkortelse: null,
+        kan_foreslaa_sakskode: false,
+        merking: MERKING,
+      }),
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, spor: 'vederlag' });
+    await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
+    await radio('Ja, på brev 1');
+    await radio('Brev');
+    await skriv(screen.getByLabelText('Datoen for svaret'), '2026-10-05');
+    await skriv(screen.getByLabelText(/^Kort beskrivelse av dokumentet/), 'Brev fra prosjektleder');
+    await godkjennHele();
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Se brevet før sending' })[0]!);
+    await fireEvent.click(await screen.findByRole('link', { name: 'Tilbake til utkastet' }));
+    expect(screen.getByRole('radio', { name: 'Ja, på brev 1' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Brev' })).toBeChecked();
+    expect(screen.getByLabelText('Datoen for svaret')).toHaveValue('2026-10-05');
   });
 
   it('kontrollsak: med forholdet besvart stilles ikke spørsmålet, og kommandoen har ikke feltet', async () => {

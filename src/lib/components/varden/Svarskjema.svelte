@@ -15,7 +15,7 @@
 -->
 <script lang="ts">
   import type { Innsigelsen } from './svarlagene';
-  import type { Snippet } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import { SVARTITTEL } from '#kjerne/frosset/brevtittel.ts';
   import { FORBEHOLDET, FORHOLDET } from '#kjerne/frosset/tekst.ts';
   import type { Spor } from '#kjerne/typer.ts';
@@ -100,7 +100,12 @@
     /** Svaret med tekstene for punktene brevet har, når BH vil se brevet. */
     medTekstene: (punktene: readonly string[]) => Record<string, unknown>;
     /** Tekstene står når BH går til brevkontrollen og tilbake. */
-    tekster: { begrunnelser: Record<string, string>; forbehold: string };
+    tekster: {
+      begrunnelser: Record<string, string>;
+      forbehold: string;
+      /** OV-U45: svaret på spørsmålet om svaret utenfor løsningen, som står med utkastet. */
+      svaretUtenfor?: SvaretUtenfor;
+    };
     linjer: { tekst: string; lag: string | null; vilkaar?: Innsigelsen[]; heller?: boolean }[];
     /** Beløp i mer enn ett lag er alternativer, ikke tillegg (Varden, skjerm B). */
     alternativer?: boolean;
@@ -179,14 +184,16 @@
   // Nummeret og tittelen står i raden kjernen ville skrevet (LV-U44, LV-U27), og punktene i
   // brevet kjernen lager uten tekstene.
   // OV-U45: svaret på spørsmålet om svaret utenfor løsningen står i kommandoen, også i forhåndsvisningen.
-  let svaretUtenfor = $state<SvaretUtenfor>(tomtSvar());
+  // Svaret står i utkastet, som tekstene, når BH går til brevkontrollen og tilbake.
+  let svaretUtenfor = $state(untrack(() => tekster.svaretUtenfor) ?? tomtSvar());
+  untrack(() => (tekster.svaretUtenfor = svaretUtenfor));
   const spoersmaaletStilles = $derived(!lagtTil && stillesFor(u, utkast));
   const dokumenter = $derived(dokumentene(u));
   const verdiUtenfor = $derived(
-    spoersmaaletStilles ? verdien(svaretUtenfor, dokumenter.length > 0) : undefined
+    spoersmaaletStilles ? verdien(svaretUtenfor, dokumenter) : undefined
   );
   const manglerUtenfor = $derived(
-    spoersmaaletStilles ? manglerI(svaretUtenfor, uid, dokumenter.length > 0) : []
+    spoersmaaletStilles ? manglerI(svaretUtenfor, uid, dokumenter) : []
   );
   const medSvaretUtenfor = (k: Record<string, unknown>): Record<string, unknown> =>
     verdiUtenfor === undefined ? k : { ...k, svart_utenfor_loesningen: verdiUtenfor };

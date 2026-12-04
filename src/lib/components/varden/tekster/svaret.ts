@@ -419,6 +419,9 @@ export const SVARSKJEMA = haerdet({
  */
 export const SVARET_UTENFOR = haerdet({
   ikkeBesvart: (b: Brevref) => `Påberopelsen i ${brevref(b)} er ikke besvart.`,
+  // Påberopelsen uten brev i tråden har spørsmålet uten brevet.
+  ikkeBesvartUten: 'Påberopelsen er ikke besvart.',
+  spoersmaalUten: 'Har du allerede svart utenfor løsningen på påberopelsen?',
   spoersmaal: (b: Brevref & { registrert: string }) =>
     `Har du allerede svart utenfor løsningen på påberopelsen i ${brevref(b)} av ${dato(b.registrert)}?`,
   hjelp:
@@ -426,8 +429,8 @@ export const SVARET_UTENFOR = haerdet({
   // U-9 i BF-08: et svar på en tidligere versjon er ikke et svar på gjeldende versjon.
   hjelpEldre: (gjeldende: Brevref, eldre: Brevref) =>
     `${brevrefStor(gjeldende)} er en oppdatert påberopelse. Et svar på ${brevref(eldre)} blir ikke registrert som svar på ${brevref(gjeldende)}. Svar nei hvis du bare har svart på ${brevref(eldre)}. Brevet får da forbeholdet. Du kan nevne det tidligere svaret under «Forbehold».`,
-  nei: (b: Brevref) => `Nei, ikke på ${brevref(b)}`,
-  ja: (b: Brevref) => `Ja, på ${brevref(b)}`,
+  nei: (b?: Brevref) => (b ? `Nei, ikke på ${brevref(b)}` : 'Nei'),
+  ja: (b?: Brevref) => (b ? `Ja, på ${brevref(b)}` : 'Ja'),
   dokumentet: 'Dokumentet med svaret',
   ikkeLagtTil: 'Et dokument som ikke er lagt til i saken',
   typen: 'Typen dokument',

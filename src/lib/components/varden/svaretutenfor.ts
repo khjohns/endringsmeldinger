@@ -47,13 +47,23 @@ export function dokumentene(u: Utledning): Brevet[] {
   return brevene(u).filter((b) => kan.has(b.id));
 }
 
-/** Dokumentet byggherren har valgt: en korrespondanse, `''` for et dokument som ikke er lagt til, eller `null`. */
-const valgt = (s: SvaretUtenfor, harDokumenter: boolean) => (harDokumenter ? s.dokument : '');
+/**
+ * Dokumentet byggherren har valgt: en korrespondanse som fortsatt kan velges, `''` for et dokument
+ * som ikke er lagt til, eller `null`. Uten korrespondanse å velge mellom er det `''`.
+ */
+function valgt(s: SvaretUtenfor, dokumenter: readonly { id: string }[]): string | null {
+  if (!dokumenter.length) return '';
+  if (s.dokument === '' || dokumenter.some((d) => d.id === s.dokument)) return s.dokument;
+  return null;
+}
 
 /** Verdien i kommandoen, eller `undefined` når svaret ikke er fylt ut. */
-export function verdien(s: SvaretUtenfor, harDokumenter: boolean): false | Dokumentet | undefined {
+export function verdien(
+  s: SvaretUtenfor,
+  dokumenter: readonly { id: string }[]
+): false | Dokumentet | undefined {
   if (s.svart !== true) return s.svart === false ? false : undefined;
-  const dokument = valgt(s, harDokumenter);
+  const dokument = valgt(s, dokumenter);
   if (dokument) return { korrespondanse: dokument };
   if (dokument === null || !s.dokumenttype || !s.dato || !s.identifikasjon.trim()) return undefined;
   return { dokumenttype: s.dokumenttype, dato: s.dato, identifikasjon: s.identifikasjon.trim() };
@@ -69,11 +79,15 @@ export const feltene = (uid: string) => ({
 });
 
 /** Det som mangler, med feltet det står ved (MM-U32). */
-export function manglerI(s: SvaretUtenfor, uid: string, harDokumenter: boolean): Mangel[] {
+export function manglerI(
+  s: SvaretUtenfor,
+  uid: string,
+  dokumenter: readonly { id: string }[]
+): Mangel[] {
   const id = feltene(uid);
   const m = (felt: string, tekst: string): Mangel => ({ felt, post: null, tekst });
   if (s.svart === null) return [m(id.svart, SVARET_UTENFOR.manglerSvaret)];
-  const dokument = valgt(s, harDokumenter);
+  const dokument = valgt(s, dokumenter);
   if (!s.svart || dokument) return [];
   if (dokument === null) return [m(id.dokument, SVARET_UTENFOR.manglerDokumentet)];
   return [
