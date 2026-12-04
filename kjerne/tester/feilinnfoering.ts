@@ -9586,6 +9586,18 @@ const MUTASJONER: Mutasjon[] = [
       'MM-U68: korrigeringen avvises og tilbys ikke etter at totalentreprenøren har trukket påberopelsen',
     ],
   },
+  {
+    id: 'F1379a',
+    feilklasse:
+      'innledningen i en ny kravversjon tar ikke standpunktet til svaret som begrunnelse (LV-U75, #1379)',
+    fil: `${K}/frosset/tekst.ts`,
+    endringer: [
+      ['[...UTEN_BEGRUNNELSE].filter((punkt) => punkt !== INNLEDNINGEN)', '[...UTEN_BEGRUNNELSE]'],
+    ],
+    mal: [
+      'innledningen i en ny kravversjon tar standpunktet som begrunnelse, og innledningen i svaret gjør det ikke',
+    ],
+  },
 ];
 
 /** En kopi av arbeidstreet. */

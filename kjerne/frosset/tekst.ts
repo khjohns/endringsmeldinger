@@ -101,14 +101,12 @@ export interface PunktMedBegrunnelse {
   foerstIPunktet: string;
 }
 
-/**
- * LV-U71: punktene i brevet som tar en begrunnelse, i brevets rekkefølge. Kravposten er avsnittet
- * brevteksten for vederlagskravet setter først i punktet for kravposten (`kravposttekst` i
- * `spor/vederlag/tekst.ts`). I byggherrens svar står kravposten i overskriften (LV-U78).
- */
-export function punkteneMedBegrunnelse(avsnitt: readonly Avsnitt[]): PunktMedBegrunnelse[] {
-  return avsnitt.flatMap((a) => {
-    if (a.punkt === undefined || UTEN_BEGRUNNELSE.has(a.punkt)) return [];
+const punkteneMed = (
+  avsnitt: readonly Avsnitt[],
+  uten: ReadonlySet<string>
+): PunktMedBegrunnelse[] =>
+  avsnitt.flatMap((a) => {
+    if (a.punkt === undefined || uten.has(a.punkt)) return [];
     const foerste = a.oppbygning?.art === 'avsnitt' ? a.oppbygning.deler?.[0] : undefined;
     return [
       {
@@ -120,4 +118,23 @@ export function punkteneMedBegrunnelse(avsnitt: readonly Avsnitt[]): PunktMedBeg
       },
     ];
   });
-}
+
+/**
+ * LV-U71: punktene i brevet som tar en begrunnelse, i brevets rekkefølge. Kravposten er avsnittet
+ * brevteksten for vederlagskravet setter først i punktet for kravposten (`kravposttekst` i
+ * `spor/vederlag/tekst.ts`). I byggherrens svar står kravposten i overskriften (LV-U78).
+ */
+export const punkteneMedBegrunnelse = (avsnitt: readonly Avsnitt[]): PunktMedBegrunnelse[] =>
+  punkteneMed(avsnitt, UTEN_BEGRUNNELSE);
+
+const UTEN_BEGRUNNELSE_I_KRAVET = new Set(
+  [...UTEN_BEGRUNNELSE].filter((punkt) => punkt !== INNLEDNINGEN)
+);
+
+/**
+ * Punktene i kravbrevet som tar en begrunnelse. Som `punkteneMedBegrunnelse`, men innledningen i en
+ * ny kravversjon tar totalentreprenørens standpunkt til svaret, rett etter setningen om kravet den
+ * erstatter (LV-U75).
+ */
+export const punkteneMedBegrunnelseIKravet = (avsnitt: readonly Avsnitt[]): PunktMedBegrunnelse[] =>
+  punkteneMed(avsnitt, UTEN_BEGRUNNELSE_I_KRAVET);
