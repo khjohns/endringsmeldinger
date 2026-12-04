@@ -208,12 +208,14 @@ export const BREVTEKSTEN: Lesbar[] = [
     'brevtittel',
     ['kommandoer/skriving.ts:skriv'],
   ],
+  // #1635, U-3 i BF-50: hva rettingen retter, og sporet til kravet trekket gjelder.
+  ['Tittelsoppslag', 'relasjon', 'rettes trukket', ['frosset/brevtittel.ts']],
   // MM-U47, designdelen: innlegget har tittelen parten skrev (`leser.ts`).
   ['frosset/brevtittel.ts', 'brevtekst', 'erInnlegg', ['format/leser.ts:lesDokument']],
   [
     'UTSAGNSTITTEL',
     'brevtekst',
-    'aksept trekk kunnskapsdato foresporsel foresporselssvar',
+    'aksept trekk trekkAvForholdet kunnskapsdato foresporsel foresporselssvar',
     ['frosset/brevtittel.ts'],
   ],
   // LV-U80, LV-U81: det svaret gjelder, i tittelen, overskriften på svaret og forbeholdet.

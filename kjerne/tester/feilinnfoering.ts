@@ -8434,7 +8434,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F1309k',
     feilklasse: 'rettingen av datoen et krav ble sendt får tittelen for et varsel (U-3 i BF-50)',
     fil: `${K}/frosset/brevtittel.ts`,
-    endringer: [['RETTINGSTITTEL[rettes(x.gjelder)]', 'RETTINGSTITTEL.varsel']],
+    endringer: [['RETTINGSTITTEL[oppslag.rettes(x.gjelder)]', 'RETTINGSTITTEL.varsel']],
     mal: ['variant C: tittelen på rettingen av et krav sier sendedatoen for kravet'],
   },
   {
@@ -9550,6 +9550,26 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['en aksept lagt til som begge sider har registrert, står i raden tråden viser'],
+  },
+  {
+    id: 'F1635a',
+    feilklasse:
+      'trekket av forholdet får tittelen for trekket av et krav om vederlag eller frist (#1635)',
+    fil: `${K}/frosset/brevtittel.ts`,
+    endringer: [['? UTSAGNSTITTEL.trekkAvForholdet', '? UTSAGNSTITTEL.trekk']],
+    mal: ['trekket av forholdet heter «Trekk av krav om endringsordre» med sakens kode'],
+  },
+  {
+    id: 'F2379a',
+    feilklasse: 'forespørselen etter punkt 33.6.2 får ingen brevtittel (#2379, LV-U25)',
+    fil: `${K}/frosset/brevtittel.ts`,
+    endringer: [
+      [
+        "  'foresporsel',\n  'foresporselssvar',\n] as const;",
+        "  'foresporselssvar',\n] as const;",
+      ],
+    ],
+    mal: ['forespørselen har tittelen i U-3 i BF-47 med sakens kode'],
   },
 ];
 
