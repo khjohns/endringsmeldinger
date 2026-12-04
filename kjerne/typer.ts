@@ -160,7 +160,7 @@ export type Standpunkt =
       saerskilt?: 'produktivitet';
     }
   /**
-   * Standpunktet til TEs oppgjørsform for kravposten `gjelder` (KA-U57 (d), KA-U54). `hjemmel` er
+   * Standpunktet til TEs oppgjørsform for kravposten `gjelder` eller den særskilte posten (KA-U57 (d), KA-U54, OV-U106). `hjemmel` er
    * TEs oppgjørsform: § 34.2.2 for tilbudet, § 34.3 eller § 34.4 for en beregningsregel.
    * `aksepterer` er om byggherren aksepterer tilbudet eller godtar beregningsregelen. Uten aksept
    * oppgir byggherren oppgjørsformen byggherren mener (`oensket`); appen avgjør ikke om § 34.3
@@ -171,7 +171,9 @@ export type Standpunkt =
   | {
       id: string;
       art: 'oppgjoersform';
-      gjelder: string;
+      /** Kravposten, eller `saerskilt` for den særskilte vederlagsjusteringen (OV-U106). */
+      gjelder?: string;
+      saerskilt?: 'produktivitet';
       hjemmel: '34.2.2' | '34.3' | '34.4';
       aksepterer: boolean;
       oensket?: 'enhetspriser' | 'regningsarbeid';

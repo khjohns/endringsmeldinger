@@ -1,6 +1,6 @@
 import { innsigelsenIFristen } from '#kjerne/spor/frist/format.ts';
 import { innsigelsenIVederlaget } from '#kjerne/spor/vederlag/format.ts';
-import { BREVTEKSTEN_I_VEDERLAGET } from '#kjerne/spor/vederlag/tekst.ts';
+import { BREVTEKSTEN_I_VEDERLAGET, posteneUtenFastBeloep } from '#kjerne/spor/vederlag/tekst.ts';
 import { lageneISvaret, vilkaaretFor, type Innsigelsen, type Vilkaaret } from './svarlagene';
 import { kravetOgSvaretIFristen } from './fristoversikt';
 import { kravetOgSvaret } from './vederlagsoversikt';
@@ -30,7 +30,7 @@ import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
 import { plassene } from '#kjerne/frosset/byggeklosser.ts';
 import { datoForDokumentet, dokumenterI, manglerBrevhode } from '#kjerne/format/leser.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
-import { fasteBeloepIKravet, kravposterI, utenFastBeloep } from '#kjerne/spor/vederlag/format.ts';
+import { fasteBeloepIKravet, utenFastBeloep } from '#kjerne/spor/vederlag/format.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
 import type {
@@ -1237,12 +1237,8 @@ export function paaberopteVarsler(
  * i #1663), slått opp i kravversjonene i sporet, siden svaret kan gjelde en tidligere versjon
  * enn den gjeldende. En kravpost som ikke finnes, står med id.
  */
-export function kravposterUtenFastBeloep(utfall: Utfall, krav: readonly Krav[]): string[] {
-  const poster = krav.flatMap((k) => kravposterI(k));
-  return (utfall.uten_fast_beloep ?? []).map(
-    (id) => poster.find((p) => p.id === id)?.betegnelse ?? id
-  );
-}
+export const kravposterUtenFastBeloep = (utfall: Utfall, krav: readonly Krav[]): string[] =>
+  posteneUtenFastBeloep(utfall.uten_fast_beloep ?? [], krav);
 
 /**
  * Avsnittene i et punkt i brevet, uten overskriften, som står først i den låste delen. Står den

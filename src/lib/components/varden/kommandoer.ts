@@ -28,6 +28,7 @@ import {
   type SvarbarVarselhjemmel,
 } from '#kjerne/typer.ts';
 import { KRAVINNHOLD } from '#kjerne/format/format.ts';
+import { INNLEDNINGEN } from '#kjerne/frosset/tekst.ts';
 import { oppgittDato } from '#kjerne/spor/forhold/format.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import { kravversjonenPaaDagen } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -83,6 +84,12 @@ export interface Postvalg {
  * etter begrensningen gjelder bare når BH gjør gjeldende at varselet kom for sent.
  */
 export interface Saerskiltvalg {
+  /**
+   * Standpunktet til oppgjørsformen for posten og kravet om tilbud, som for en kravpost (OV-U106).
+   * Skjemaet har ikke valget før #1306, så det står ubesvart, og kjernen avviser svaret.
+   */
+  form: Formvalg | null;
+  kreverTilbud: boolean;
   varsletITide: boolean | null;
   /** Teksten BH skrev i feltet for beløpet etter begrensningen, lest med `lesKroner`. */
   begrenset: string;
@@ -121,6 +128,8 @@ export const tomPost = (): Postvalg => ({
 });
 
 export const tomtSaerskilt = (): Saerskiltvalg => ({
+  form: null,
+  kreverTilbud: false,
   varsletITide: null,
   begrenset: '',
   beloep: null,
@@ -190,7 +199,7 @@ export const kravetIKortform = (post: Kravpost): string =>
   etterRegel(post) ? KRAVSKJEMA.formnavn[post.oppgjoersform] : kroner(post.beloep ?? 0);
 
 /** Aksepten av tilbudet eller beregningsregelen slik valget for oppgjørsformen gir den. */
-const akseptIValget = (p: Postvalg): boolean | undefined =>
+const akseptIValget = (p: Pick<Postvalg, 'form'>): boolean | undefined =>
   p.form === 'godtar' ? true : p.form !== null ? false : undefined;
 
 /**
@@ -232,6 +241,12 @@ const valgetFor = (godkjent: number, krevd: number | null | undefined): Beloepsv
 export const definert = <T extends object>(felt: T): T =>
   Object.fromEntries(Object.entries(felt).filter(([, x]) => x !== undefined)) as T;
 
+/** TEs standpunkt til svaret som begrunnelsen i innledningen (LV-U75), uten tom tekst. */
+export function standpunktetIInnledningen(tekst: string | undefined) {
+  const standpunkt = tekst?.trim();
+  return standpunkt ? { utdypninger: { [INNLEDNINGEN]: standpunkt } } : {};
+}
+
 /**
  * Svaret på én kravpost. Et felt skjemaet ikke spør om i valgene, sendes ikke, så et valg som
  * står igjen etter et endret standpunkt, ikke gir et svar kjernen avviser (KA-U71, KA-U72).
@@ -268,17 +283,25 @@ export const krevdSaerskilt = (krav: Krav): number | null =>
   innholdIVederlaget(krav).saerskilt.produktivitet?.beloep ?? null;
 
 /**
- * Svaret på posten etter § 34.1.3 annet ledd (VS-U5, valg 2 i #1047), med feltene kjernen leser
- * (`PRODUKTIVITETSFELT`). Beløpet etter begrensningen sendes bare med innsigelsen mot varselet.
+ * Svaret på posten etter § 34.1.3 annet ledd med tilbudet `krevd` (VS-U5, valg 2 i #1047), med
+ * feltene kjernen leser (`PRODUKTIVITETSFELT`). Svaret har bare spørsmålene kjernen stiller for et
+ * tilbud (`stiltIKravposten`, `beloepetStilles`): uten aksept står beløpet og begrensningen etter
+ * innsigelsen mot varselet uten beløp (KA-U72, OV-U106), og kravet om tilbud gjelder bare en
+ * beregningsregel (KA-U69).
  */
 function saerskiltsvaret(s: Saerskiltvalg, krevd: number) {
+  const aksepterer = akseptIValget(s);
+  const fastSum = beloepetStilles(false, aksepterer);
   return {
+    produktivitet_aksepterer: aksepterer,
+    produktivitet_oensket_oppgjoersform:
+      s.form === null || s.form === 'godtar' ? undefined : s.form,
     produktivitet_varslet_i_tide: s.varsletITide ?? undefined,
-    produktivitet_begrenset_beloep: s.varsletITide === false ? beloepet(s.begrenset) : undefined,
-    produktivitet_vurdering: s.beloep ? VURDERING[s.beloep] : undefined,
-    produktivitet_godkjent_beloep: s.beloep
-      ? godkjentIValget(s.beloep, krevd, s.delbeloep)
-      : undefined,
+    produktivitet_begrenset_beloep:
+      fastSum && s.varsletITide === false ? beloepet(s.begrenset) : undefined,
+    produktivitet_vurdering: fastSum && s.beloep ? VURDERING[s.beloep] : undefined,
+    produktivitet_godkjent_beloep:
+      fastSum && s.beloep ? godkjentIValget(s.beloep, krevd, s.delbeloep) : undefined,
   };
 }
 
@@ -438,7 +461,10 @@ export function valgFraSvaret(svar: Svar, krav: Krav): Svarvalg {
     const godkjent = finn('beloep', (s) => s.saerskilt === 'produktivitet')?.godkjent;
     const begrenset = finn('rettidighet', (s) => s.hjemmel === '34.1.3')?.begrenset;
     const beloep = godkjent === undefined ? null : valgetFor(godkjent, krevd);
+    const form = finn('oppgjoersform', (s) => s.saerskilt === 'produktivitet');
     return {
+      form: form ? (form.aksepterer ? 'godtar' : (form.oensket ?? null)) : null,
+      kreverTilbud: !!form?.kreverTilbud,
       varsletITide: varselet('34.1.3'),
       begrenset: begrenset === undefined ? '' : visKroner(begrenset),
       beloep,

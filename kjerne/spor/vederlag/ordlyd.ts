@@ -1,6 +1,6 @@
 /** Vederlagets ordlyd i brev og i linjen for byggherrens standpunkt. */
 
-import { opplistet, SENT_I_LINJEN } from '../../frosset/ordlyd.ts';
+import { opplistet, SENT_I_LINJEN, stor } from '../../frosset/ordlyd.ts';
 import type { Hjemmel, Standpunkt } from '../../typer.ts';
 
 const KRAVET_OM = 'justering av vederlaget';
@@ -53,6 +53,9 @@ export const VEDERLAGSKRAVETS_ORDLYD = {
     ` ${beskrivelse}. Totalentreprenøren trekker kravet i ${post}, fremsatt i ${brev}.`,
   saerskilt: (beloep: string, medKravposter: boolean) =>
     `Totalentreprenøren krever ${medKravposter ? 'i tillegg ' : ''}særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for ${PRODUKTIVITET} med ${beloep}`,
+  /** OV-U106: uten fast sum sier kravbrevet oppgjørsformen for posten i stedet for beløpet. */
+  saerskiltEtterRegel: (regel: 'enhetspriser' | 'regningsarbeid', medKravposter: boolean) =>
+    `Totalentreprenøren krever ${medKravposter ? 'i tillegg ' : ''}særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for ${PRODUKTIVITET}, gjort opp ${regel === 'enhetspriser' ? 'etter kontraktens enhetspriser etter NS 8407 punkt 34.3.1' : 'som regningsarbeid etter NS 8407 punkt 34.4 og punkt 30'}.`,
   trukketSaerskilt: (brev: string) =>
     `Totalentreprenøren trekker kravet om særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd, fremsatt i ${brev}.`,
   rigg: (beloep: string) =>
@@ -60,7 +63,7 @@ export const VEDERLAGSKRAVETS_ORDLYD = {
   tilbudtePoster: (poster: string[]) =>
     `Kravet for ${opplistet(poster)} er et tilbud etter NS 8407 punkt 34.2.1.`,
   posterEtterBeregningsregel: (poster: string[]) =>
-    `${opplistet(poster)} gjøres opp etter en beregningsregel, og kravet for ${poster.length > 1 ? 'dem' : 'den'} er ikke et tilbud.`,
+    `${stor(opplistet(poster))} gjøres opp etter en beregningsregel, og kravet for ${poster.length > 1 ? 'dem' : 'den'} er ikke et tilbud.`,
   postbeloep: (beloep: string, post: string) => `${beloep} i ${post}`,
   saerskiltBeloep: (beloep: string) => `${beloep} etter NS 8407 punkt 34.1.3 annet ledd`,
   riggbeloep: (beloep: string) => `${beloep} for rigg og drift`,
@@ -97,7 +100,8 @@ export function beregningsregeltekst(
   aksepterer: boolean,
   oensket: keyof typeof METODEN | undefined,
   kreverTilbud: boolean | undefined,
-  post: string | null
+  post: string | null,
+  ukjentPost: 'kravposten' | 'saerskilt'
 ): string {
   const forPosten = forKravpost(post);
   const regelen = REGELEN[hjemmel];
@@ -105,7 +109,7 @@ export function beregningsregeltekst(
     return `byggherren godtar at vederlaget${forPosten} justeres ${regelen}. Det godkjenner ikke mengder, priser, kostnader eller noe beløp.`;
   const mener = oensket ? `, og mener det skal justeres ${METODEN[oensket]}` : '';
   const tilbud = kreverTilbud
-    ? ` Byggherren krever at totalentreprenøren gir et spesifisert tilbud${post ? ` for ${post}` : ' for kravposten'} (NS 8407 punkt 34.2.1 første ledd).`
+    ? ` Byggherren krever at totalentreprenøren gir et spesifisert tilbud for ${post ?? (ukjentPost === 'saerskilt' ? SAERSKILT_POST : 'kravposten')} (NS 8407 punkt 34.2.1 første ledd).`
     : '';
   return `byggherren godtar ikke at vederlaget${forPosten} justeres ${regelen}${mener}.${tilbud}`;
 }

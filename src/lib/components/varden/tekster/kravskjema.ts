@@ -1,4 +1,4 @@
-import { opplistet } from '#kjerne/frosset/brevdeler.ts';
+import { opplistet, stor } from '#kjerne/frosset/brevdeler.ts';
 import { VEDERLAGSVARSLENES_NAVN } from '#kjerne/frosset/brevtittel.ts';
 import { KORRESPONDANSETYPEN, kroner } from '#kjerne/frosset/tekst.ts';
 import type { Korrespondansetype } from '#kjerne/typer.ts';
@@ -28,13 +28,18 @@ const UBRUKT_VARSEL: Record<string, { spoersmaal: string; i: string; ett: string
     },
   };
 
+const standpunktetTil = (svar: Brevref) => `Ditt standpunkt til svaret i ${brevref(svar)}`;
+
 export const KRAVSKJEMA = haerdet({
   forholdet: (navn: string, b: Brevref) =>
     `Forholdet: ${navn} · påberopt i ${brevref(b)} · ${kortDato(b.registrert)}`,
   paaberoptI: (b: Brevref) => `Forholdet er påberopt i ${brevref(b)}`,
   /** Svaret er byggherrens gjeldende svar på kravet (system.md, «Det samme utenfor tråden»). */
   folgerOpp: (krav: Brevref, svar: Brevref | null) =>
-    `Oppdaterer kravet i ${brevref(krav)}.${svar ? ` Gjeldende svar på kravet er ${brevref(svar)}. Du kan ikke godta det svaret her etter at du har sendt brevet. Har byggherren gitt et tilbud? Skriv i begrunnelsen om du godtar tilbudet, avslår det eller tar forbehold.` : ''}`,
+    `Oppdaterer kravet i ${brevref(krav)}.${svar ? ` Gjeldende svar på kravet er ${brevref(svar)}. Du kan ikke godta det svaret her etter at du har sendt brevet. Har byggherren gitt et tilbud? Skriv under «${standpunktetTil(svar)}» om du godtar tilbudet, avslår det eller tar forbehold.` : ''}`,
+  /** LV-U75: standpunktet står i brevet rett etter setningen om kravet det erstatter. */
+  standpunkt: standpunktetTil,
+  standpunktHjelp: 'Står i brevet rett etter setningen om at kravet erstatter det forrige kravet.',
   /** Den nye påberopelsen: påminnelsen om tilbudet gjelder kravene (MM-U34 punkt 1). */
   folgerOppPaaberopelsen: (paaberopelse: Brevref, svar: Brevref | null) =>
     `Oppdaterer påberopelsen i ${brevref(paaberopelse)}.${svar ? ` Gjeldende svar på påberopelsen er ${brevref(svar)}. Du kan ikke godta det svaret her etter at du har sendt brevet.` : ''}`,
@@ -116,14 +121,12 @@ export const KRAVSKJEMA = haerdet({
   sammeKravpostHjelp: 'Da får den samme betegnelse, og byggherren ser at det er samme kravpost.',
   sammeNy: 'Nei, en ny kravpost',
   sammeSom: (post: string, beskrivelse: string) => `Ja, ${post} · ${beskrivelse}`,
-  // 2. Den særskilte vederlagsjusteringen (OV-U89, OV-U115 punkt 3).
+  // 2. Den særskilte vederlagsjusteringen (OV-U89, OV-U106, OV-U115 punkt 3).
   saerskilt: 'Særskilt vederlagsjustering',
   saerskiltKort: 'Særskilt',
   saerskiltHjemmel: ['34.1.3 annet ledd'],
   saerskiltIntro:
     'Økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid.',
-  saerskiltBeloep: 'Beløpet du krever',
-  saerskiltHjelp: 'Fast sum, eks. mva.',
   leggTilSaerskilt: 'Legg til særskilt vederlagsjustering',
   fjernSaerskilt: 'Fjern den særskilte vederlagsjusteringen',
   trekkSaerskilt: 'Trekk den særskilte vederlagsjusteringen',
@@ -225,8 +228,8 @@ export const KRAVSKJEMA = haerdet({
   tilbudet: (poster: string[]) =>
     `Kravet for ${opplistet(poster)} er et tilbud etter punkt 34.2.1. Byggherren kan akseptere det.`,
   regelen: (poster: string[]) =>
-    `${opplistet(poster)} gjøres opp etter en beregningsregel og har ikke et krevd beløp.`,
-  trekkesListe: (poster: string[]) => `${opplistet(poster)} trekkes.`,
+    `${stor(opplistet(poster))} gjøres opp etter en beregningsregel og har ikke et krevd beløp.`,
+  trekkesListe: (poster: string[]) => `${stor(opplistet(poster))} trekkes.`,
   // Tidslinja (U-17).
   tidslinjeVarselet: (post: string) => `Varselet for ${post}`,
   oppgisIKravet: 'Oppgis i kravet',

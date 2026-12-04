@@ -35,6 +35,10 @@ import {
   krevdIKravposten,
   krevdProduktivitet,
   kravposterI,
+  produktivitetspostI,
+  type Produktivitetspost,
+  postenIStandpunktet,
+  postenSomStandpunktetGjelder,
   svaretGjelderEtVarsel,
   utregningIVederlaget,
   varselhjemmel,
@@ -86,11 +90,16 @@ function vederlagsvirkninger(
     );
   const [hele, posten] = [sent('34.1.2'), sent('34.1.3')];
   const foerste = hele ? 2 : 1;
-  const iKravposten = beregningsregelLag(svar.standpunkter, foerste, forSentFoer);
+  // OV-U106, OV-U115 spørsmål 3: standpunktene til den særskilte posten står subsidiært til
+  // begrensningen etter § 34.1.3, i laget etter den.
+  const iSaerskilt = posten ? foerste + 1 : foerste;
+  const iKravposten = beregningsregelLag(svar.standpunkter, foerste, iSaerskilt, forSentFoer);
   // Et tilbud byggherren ikke aksepterer, rammer bare posten, i det første laget (#1760).
   const tilbudet = new Set(
     svar.standpunkter.flatMap((s) =>
-      s.art === 'oppgjoersform' && s.hjemmel === '34.2.2' && !s.aksepterer ? [s.gjelder] : []
+      s.art === 'oppgjoersform' && s.hjemmel === '34.2.2' && !s.aksepterer
+        ? [postenIStandpunktet(s)]
+        : []
     )
   );
   // OV-U33: upåvirket bare ved en påberopelse i sporet. Innsigelsen etter § 34.3.3, en
@@ -113,8 +122,10 @@ function vederlagsvirkninger(
         if (s.hjemmel === '34.1.2') return hele ? 1 : 'uten_virkning';
         return s.hjemmel === '34.1.3' && posten ? foerste : 'uten_virkning';
       }
-      if ('gjelder' in s && s.gjelder !== undefined && tilbudet.has(s.gjelder)) return foerste;
-      if (s.art === 'beloep' && s.saerskilt) return posten ? foerste + 1 : ellers;
+      const post = postenSomStandpunktetGjelder(s);
+      const saerskilt = (s.art === 'beloep' || s.art === 'oppgjoersform') && !!s.saerskilt;
+      if (post !== undefined && tilbudet.has(post)) return saerskilt ? iSaerskilt : foerste;
+      if (saerskilt) return posten ? iSaerskilt : ellers;
       return ellers;
     };
     return { standpunkt: s.id, art: s.art, virkning: virkning() };
@@ -191,12 +202,14 @@ function virkningerISvaretPaaVarselet(
 export function beregningsregelLag(
   standpunkter: Standpunkt[],
   foerste: number,
+  foersteForSaerskilt: number,
   forSentFoer: ReadonlySet<string>
 ): Map<string, number> {
   const ut = new Map<string, number>();
   for (const regel of standpunkter) {
     if (regel.art !== 'oppgjoersform' || regel.hjemmel === '34.2.2') continue;
-    const alle = standpunkter.filter((s) => (s as { gjelder?: string }).gjelder === regel.gjelder);
+    const posten = postenIStandpunktet(regel);
+    const alle = standpunkter.filter((s) => postenSomStandpunktetGjelder(s) === posten);
     const varselet = alle.find((s) => s.art === 'rettidighet' && s.hjemmel === '34.3.3');
     const justeringen = alle.find((s) => s.art === 'justering');
     const lag = lagIKravposten(
@@ -204,10 +217,10 @@ export function beregningsregelLag(
         godtarRegelen: regel.aksepterer,
         varselForSent: varselet
           ? varselet.art === 'rettidighet' && !varselet.iTide
-          : forSentFoer.has(regel.gjelder),
+          : forSentFoer.has(posten),
         justering: justeringen !== undefined,
       },
-      foerste
+      regel.saerskilt ? foersteForSaerskilt : foerste
     );
     if (!lag) continue;
     const sett = (s: Standpunkt | undefined, l: number | null) => {
@@ -246,7 +259,8 @@ export interface Vederlagspost extends Plass {
   saerskilt?: 'produktivitet';
   /** Uten beløp når tilbudet for kravposten ikke er akseptert (KA-U72). */
   godkjent?: number;
-  begrensning: (Plass & { standpunkt: string; beloep: number }) | null;
+  /** Uten beløp når byggherren ikke godkjenner fast sum for posten (OV-U106). */
+  begrensning: (Plass & { standpunkt: string; beloep?: number }) | null;
 }
 
 /**
@@ -283,7 +297,11 @@ export function postlisten(
             ...plass(s.id),
             begrensning:
               s.saerskilt && begrenset
-                ? { standpunkt: begrenset.id, beloep: begrenset.begrenset!, ...plass(begrenset.id) }
+                ? {
+                    standpunkt: begrenset.id,
+                    ...(begrenset.begrenset !== undefined ? { beloep: begrenset.begrenset } : {}),
+                    ...plass(begrenset.id),
+                  }
                 : null,
           },
         ]
@@ -307,15 +325,18 @@ export function postlisten(
  * Det byggherren godkjenner prinsipalt i vederlaget, av postene og lagene i brevet (OV-U26,
  * OV-U27): posten etter § 34.1.3 annet ledd med beløpet etter en virksom begrensning. En
  * kravpost med beløpet i et senere lag, eller uten beløp fordi tilbudet ikke er akseptert
- * (KA-U72), har ikke et fast beløp i det første og regnes ikke med (OV-U73). `uten_fast_beloep` er de kravpostene, så beløpet ikke leses som et avslag
- * (svar 6 A i #1663).
+ * (KA-U72), har ikke et fast beløp i det første og regnes ikke med (OV-U73). Det samme gjelder den
+ * særskilte posten uten fast sum (OV-U106). `uten_fast_beloep` er de postene, med `produktivitet`
+ * for den særskilte, så beløpet ikke leses som et avslag (svar 6 A i #1663).
  */
 function prinsipaltIVederlaget(svar: Svarinnhold, v: Standpunktsvirkning[]): Utfall {
   let beloepet = 0n;
   const uten: string[] = [];
   for (const p of postlisten(svar, v, 0).poster) {
-    if (p.begrensning) beloepet += beloep(p.begrensning.beloep)!;
-    else if (!p.saerskilt && ((p.lag ?? 1) > 1 || p.godkjent === undefined)) uten.push(p.gjelder!);
+    if (p.begrensning?.beloep !== undefined) beloepet += beloep(p.begrensning.beloep)!;
+    // OV-U106: den særskilte posten uten fast sum har heller ikke et fast beløp.
+    else if (p.godkjent === undefined || (!p.saerskilt && (p.lag ?? 1) > 1))
+      uten.push(p.gjelder ?? p.saerskilt!);
     else beloepet += beloep(p.godkjent)!;
   }
   return { beloep: tilTall(beloepet), ...(uten.length ? { uten_fast_beloep: uten } : {}) };
@@ -419,6 +440,9 @@ const VEDERLAGSVURDERINGER = new Set<string>([
   'produktivitet_godkjent_beloep',
   'produktivitet_varslet_i_tide',
   'produktivitet_begrenset_beloep',
+  'produktivitet_aksepterer',
+  'produktivitet_oensket_oppgjoersform',
+  'produktivitet_krever_tilbud',
   // Avvises med egne meldinger: `utenforOmfanget` og OV-U89 punkt 9 i `regler/vederlag.ts`.
   'hold_tilbake',
   'rigg_vurdering',
@@ -507,7 +531,20 @@ export const PRODUKTIVITETSFELT = {
   godkjent_beloep: 'produktivitet_godkjent_beloep',
   varslet_i_tide: 'produktivitet_varslet_i_tide',
   begrenset_beloep: 'produktivitet_begrenset_beloep',
+  aksepterer: 'produktivitet_aksepterer',
+  oensket_oppgjoersform: 'produktivitet_oensket_oppgjoersform',
+  krever_tilbud: 'produktivitet_krever_tilbud',
 } as const;
+
+/**
+ * Svaret på oppgjørsformen for den særskilte posten i kommandoen, med feltene en kravpost har
+ * (OV-U106). Varselet etter § 34.3.3 eller § 34.4 og justeringen for posten er ikke bygget (#1294).
+ */
+export const produktivitetsvurdering = (v: Svarvurdering): Kravpostvurdering => ({
+  aksepterer: v[PRODUKTIVITETSFELT.aksepterer],
+  oensket_oppgjoersform: v[PRODUKTIVITETSFELT.oensket_oppgjoersform],
+  krever_tilbud: v[PRODUKTIVITETSFELT.krever_tilbud],
+});
 
 /** Svaret i kommandoen som postene regelen regner over, og feltet i kommandoen for hver feil. */
 export function svaretFraVurderingene(
@@ -539,16 +576,21 @@ export function svaretFraVurderingene(
       ...(regel ? { beregningsregel: regel } : {}),
     });
   }
-  const produktivitet = krevdProduktivitet(krav);
-  if (produktivitet !== null) {
+  const produktivitet = produktivitetspostI(krav);
+  if (produktivitet) {
     knytt('produktivitet', PRODUKTIVITETSFELT);
     poster.push({
       saerskilt: 'produktivitet',
-      krevd: tilTall(produktivitet),
+      krevd: tilTall(krevdProduktivitet(krav) ?? 0n),
       vurdering: v.produktivitet_vurdering as Beloepsvurdering | undefined,
       godkjent_beloep: v.produktivitet_godkjent_beloep as number | undefined,
       varslet_i_tide: v.produktivitet_varslet_i_tide as boolean | undefined,
       begrenset_beloep: v.produktivitet_begrenset_beloep as number | undefined,
+      aksepterer: v.produktivitet_aksepterer as boolean | undefined,
+      // OV-U106: posten etter en beregningsregel har ikke et beløp i svaret.
+      ...(produktivitet.oppgjoersform === 'tilbud'
+        ? {}
+        : { beregningsregel: { varselForSent: false, justering: null } }),
     });
   }
   // OV-U89 punkt 9: rigg og drift er ikke i kjernens svar (`utenforOmfanget`), men en
@@ -578,11 +620,33 @@ export function svaretFraVurderingene(
  * den. Feilene står på feltene i kommandoen.
  */
 export function kontrollerProduktivitetsposten(v: Svarvurdering, krav: Krav): void {
-  if (krevdProduktivitet(krav) !== null) return;
+  if (produktivitetspostI(krav)) return;
   const feil: Record<string, string> = {};
   for (const felt of Object.values(PRODUKTIVITETSFELT))
     if (v[felt] != null) feil[felt] = 'kravet har ikke denne posten';
   if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
+}
+
+/**
+ * `kontrollerOppgjoersformen` for den særskilte posten, med feilene på feltene i kommandoen
+ * (`PRODUKTIVITETSFELT`), som de andre feilene for posten.
+ */
+function kontrollerOppgjoersformenISaerskilt(v: Svarvurdering, post: Produktivitetspost): void {
+  try {
+    kontrollerOppgjoersformen('produktivitet', produktivitetsvurdering(v), post);
+  } catch (e) {
+    if (!(e instanceof UgyldigVurdering)) throw e;
+    throw new UgyldigVurdering(
+      Object.fromEntries(
+        Object.entries(e.feil).map(([felt, grunn]) => [
+          PRODUKTIVITETSFELT[
+            felt.replace(/^produktivitet\./, '') as keyof typeof PRODUKTIVITETSFELT
+          ] ?? felt,
+          grunn,
+        ])
+      )
+    );
+  }
 }
 
 /** Utregningen av vederlaget av postene i kravet (§ 34). */
@@ -603,6 +667,8 @@ function regnUtVederlag(
   kontrollerVarseletForVederlag(v, hovedkategori, regler);
   for (const { post, svar } of kravpostvurderinger(v, krav))
     kontrollerOppgjoersformen(post.betegnelse, svar, post);
+  const saerskilt = produktivitetspostI(krav);
+  if (saerskilt) kontrollerOppgjoersformenISaerskilt(v, saerskilt);
   const { svar, felt } = svaretFraVurderingene(v, krav, hovedkategori, staar);
   let r: Vederlagsberegning;
   try {
@@ -645,7 +711,7 @@ export function vederlagsposter(
   krav: Krav
 ): (
   | { godkjent: number | null; gjelder: string; svar: Kravpostvurdering }
-  | { godkjent: number; saerskilt: 'produktivitet' }
+  | { godkjent: number | null; saerskilt: 'produktivitet'; svar: Kravpostvurdering }
 )[] {
   const post = (vurdering: unknown, krevd: Oere, delvis: unknown) =>
     tilTall(
@@ -655,7 +721,8 @@ export function vederlagsposter(
         beloep(delvis as number | null | undefined)
       )
     );
-  const produktivitet = krevdProduktivitet(krav);
+  const produktivitet = produktivitetspostI(krav);
+  const saerskilt = produktivitetsvurdering(v);
   return [
     ...kravpostvurderinger(v, krav).map(({ post: k, svar }) => ({
       // En kravpost der tilbudet ikke er akseptert (KA-U72), eller etter en beregningsregel
@@ -667,16 +734,21 @@ export function vederlagsposter(
       gjelder: k.id,
       svar,
     })),
-    ...(produktivitet === null
+    ...(produktivitet === undefined
       ? []
       : [
           {
-            godkjent: post(
-              v.produktivitet_vurdering,
-              produktivitet,
-              v.produktivitet_godkjent_beloep
-            ),
+            // OV-U106: som for en kravpost.
+            godkjent:
+              saerskilt.aksepterer === false || produktivitet.oppgjoersform !== 'tilbud'
+                ? null
+                : post(
+                    v.produktivitet_vurdering,
+                    krevdProduktivitet(krav)!,
+                    v.produktivitet_godkjent_beloep
+                  ),
             saerskilt: 'produktivitet' as const,
+            svar: saerskilt,
           },
         ]),
   ];

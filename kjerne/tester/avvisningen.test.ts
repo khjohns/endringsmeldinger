@@ -189,7 +189,7 @@ describe('svaret på kravpostene i kommandoen (KA-U57 (c) og (d), OV-U23, MM-U2)
  */
 describe('rigg og drift i vederlagskravet avvises til posten er bygget (MM-U2, #1775)', () => {
   const riggposten = { rigg_og_drift: { beloep: 20000 } };
-  const produktivitetsposten = { produktivitet: { beloep: 40000 } };
+  const produktivitetsposten = { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } };
   const vederlagskravet = (saerskilt?: Data) => ({
     type: 'krav',
     spor: 'vederlag',

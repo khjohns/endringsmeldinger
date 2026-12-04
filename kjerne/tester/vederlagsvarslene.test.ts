@@ -9,7 +9,7 @@ import { KLAR_OVER, PAABEROPELSE, sak, tilbud, type Data } from './brevsak.ts';
 import { SOM_BREV } from './brevet.ts';
 
 const GRAVING = 'Graving ved kum 4';
-const post = { produktivitet: { beloep: 40000 } };
+const post = { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } };
 const vederlagskrav = (innhold: Data) => ({ type: 'krav', spor: 'vederlag', innhold });
 const regningsarbeid = (h: Data = {}) =>
   vederlagskrav({

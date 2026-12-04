@@ -41,6 +41,137 @@ async function neiUtenfor(side: Side) {
 }
 
 export const TESTSAKER: Record<string, Testsak> = {
+  'standpunkt-til-svaret': {
+    tittel: 'Pelingen i akse B',
+    formaal:
+      '#1379 punkt 1 (LV-U75): totalentreprenørens standpunkt til byggherrens svar i en ny kravversjon, i kravskjemaene for vederlag og frist.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'medvirkning',
+        navn: 'K-g1',
+        utdypning: 'Byggherren leverte tegningene for pelingen tre uker etter avtalt tid.',
+      },
+      { handling: 'krav', spor: 'vederlag', belop: 100000, navn: 'K-v1' },
+      { handling: 'krav', spor: 'frist', frister: [{ frist_id: 2, dager: 20 }], navn: 'K-f1' },
+      {
+        handling: 'brev',
+        navn: 'D4',
+        svar: [
+          { spor: 'forhold', navn: 'S-g1', resultat: 'godkjent' },
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            vurdering: 'delvis',
+            godkjent_belop: 60000,
+            varslet_i_tide: true,
+            utdypning: 'Godtas med 60 000 kr for merarbeidet.',
+          },
+          {
+            spor: 'frist',
+            navn: 'S-f1',
+            varsel_i_tide: true,
+            hindring: true,
+            spesifisering_i_tide: true,
+            frister: [{ dager: 10 }],
+          },
+        ],
+      },
+    ],
+    async iNettleseren({ te, saksrute, ut }) {
+      /** TE oppdaterer kravet i sporet, skriver standpunktet og ser brevet. */
+      async function oppdater(spor: string, standpunkt: string, endre: () => Promise<void>) {
+        await te.goto(`${saksrute.split('?')[0]}?spor=${spor}`);
+        await te.getByRole('button', { name: 'Oppdater kravet' }).first().click({ timeout: 30_000 });
+        const feltet = te.getByRole('textbox', { name: /^Ditt standpunkt til svaret i brev / });
+        await feltet.fill(standpunkt);
+        await feltet.scrollIntoViewIfNeeded();
+        await te.screenshot({ path: `${ut}/standpunkt-${spor}-te.png` });
+        await te.setViewportSize({ width: 390, height: 844 });
+        await feltet.scrollIntoViewIfNeeded();
+        await te.screenshot({ path: `${ut}/standpunkt-${spor}-te-390.png` });
+        await te.setViewportSize({ width: 1440, height: 900 });
+        await endre();
+        await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+        await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).waitFor({ timeout: 30_000 });
+        await te.screenshot({ path: `${ut}/standpunkt-${spor}-brev-te.png`, fullPage: true });
+      }
+      await oppdater('vederlag', 'Totalentreprenøren er ikke enig i at merarbeidet er mindre enn kravet.', async () => {
+        await te.getByRole('button', { name: /^Endre P1/ }).click();
+        await te.getByRole('textbox', { name: 'Beløpet du krever' }).fill('90000');
+        await te.getByRole('button', { name: 'Ferdig' }).click();
+      });
+      await oppdater('frist', 'Totalentreprenøren er ikke enig i at forsinkelsen er kortere enn kravet.', async () => {
+        await te.getByRole('button', { name: /^Endre / }).first().click();
+        await te.getByLabel('Antall dager du krever').fill('15');
+        await te.getByRole('textbox', { name: /Begrunnelse/ }).fill('Pelingen tar lenger enn antatt.');
+      });
+    },
+  },
+  'saerskilt-oppgjoersform': {
+    tittel: 'Omlegging av rør under plata',
+    formaal:
+      'K-2 i #1294 (OV-U106): totalentreprenøren velger oppgjørsformen for den særskilte vederlagsjusteringen i kravskjemaet, og en ny versjon tar den med.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'medvirkning',
+        navn: 'K-g1',
+        utdypning: 'Byggherren leverte tegningene for rørene tre uker etter avtalt tid.',
+      },
+      {
+        handling: 'brev',
+        navn: 'D2',
+        svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'godkjent' }],
+      },
+    ],
+    async iNettleseren({ te, saksrute, ut }) {
+      await te.goto(saksrute);
+      await te.getByRole('button', { name: 'Send krav om vederlagsjustering' }).click({ timeout: 30_000 });
+      await te.getByRole('textbox', { name: 'Beskrivelse av posten' }).fill('Omlegging av rør');
+      await te.getByRole('radio', { name: /^Fast sum/ }).check();
+      await te.getByRole('textbox', { name: 'Beløpet du krever' }).fill('210000');
+      await te.getByRole('button', { name: 'Ferdig' }).click();
+      await te.getByRole('button', { name: 'Legg til særskilt vederlagsjustering' }).click();
+      const posten = te.getByRole('region', { name: /Særskilt vederlagsjustering pkt/ });
+      await posten.getByRole('radio', { name: /^Regningsarbeid/ }).check();
+      await posten.getByRole('textbox', { name: /^Kostnadsoverslag/ }).fill('40000');
+      await posten.scrollIntoViewIfNeeded();
+      await te.screenshot({ path: `${ut}/saerskilt-aapen-te.png` });
+      await te.setViewportSize({ width: 390, height: 844 });
+      await posten.scrollIntoViewIfNeeded();
+      await te.screenshot({ path: `${ut}/saerskilt-aapen-te-390.png` });
+      await te.setViewportSize({ width: 1440, height: 900 });
+      await posten.getByRole('button', { name: 'Ferdig' }).click();
+      await te.screenshot({ path: `${ut}/saerskilt-skjema-te.png`, fullPage: true });
+      await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
+      await te.screenshot({ path: `${ut}/saerskilt-brev-te.png`, fullPage: true });
+      const [svar] = await Promise.all([
+        te.waitForResponse(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (r: any) => r.url().endsWith('/kommandoer') && r.request().method() === 'POST'
+        ),
+        te.getByRole('button', { name: 'Send til byggherren' }).click(),
+      ]);
+      console.log(`TE  POST kommandoer (kravet med den særskilte posten): ${svar.status()}`);
+      if (svar.status() !== 201) throw new Error(`Kravet ble ikke sendt: ${await svar.text()}`);
+      await te.getByText('Brevet er sendt til byggherren.').waitFor({ timeout: 30_000 });
+      // En ny versjon tar med oppgjørsformen posten hadde (funn 2 i #2667).
+      await te.goto(saksrute);
+      await te.getByRole('button', { name: 'Oppdater kravet' }).first().click({ timeout: 30_000 });
+      const iNy = te.getByRole('region', { name: /Særskilt vederlagsjustering pkt/ });
+      await iNy.getByText('Regningsarbeid').first().waitFor({ timeout: 30_000 });
+      await iNy.scrollIntoViewIfNeeded();
+      await te.screenshot({ path: `${ut}/saerskilt-ny-versjon-te.png` });
+    },
+  },
   trekket: {
     tittel: 'Tegningene for fundamentene kom sent',
     formaal:

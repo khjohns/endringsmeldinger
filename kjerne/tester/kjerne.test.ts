@@ -2752,6 +2752,7 @@ describe('regelsettet for det særskilte kravet (VS-U5, OV-U27)', () => {
     godkjent_beloep: 30000,
     varslet_i_tide: false,
     begrenset_beloep: 10000,
+    aksepterer: true,
   };
   const svar: Vederlagssvar = {
     hovedkategori: 'svikt',

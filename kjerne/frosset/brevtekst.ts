@@ -435,17 +435,20 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
     if (p.art === 'beloep') beloepene.push({ post: punkt, plass, beloep: p.godkjent! });
     // LV-U78, LV-U34, OV-U32: beløpet etter begrensningen etter § 34.1.3 står i samme avsnitt som innsigelsen.
     if (p.art === 'rettidighet' && p.hjemmel === '34.1.3' && !p.iTide) {
-      ledd.push({
-        punkt: 'produktivitet',
-        plass,
-        post,
-        vilkaar: null,
-        tekst: ORD.begrensetProduktivitet(
-          kroner(p.begrenset!),
-          kroner(tilTall(krevdProduktivitet(krav)!))
-        ),
-      });
-      beloepene.push({ post: 'produktivitet', plass, beloep: p.begrenset! });
+      // OV-U106: uten fast sum er begrensningen uten beløp, og innsigelsen sier alt.
+      if (p.begrenset !== undefined) {
+        ledd.push({
+          punkt: 'produktivitet',
+          plass,
+          post,
+          vilkaar: null,
+          tekst: ORD.begrensetProduktivitet(
+            kroner(p.begrenset),
+            kroner(tilTall(krevdProduktivitet(krav)!))
+          ),
+        });
+        beloepene.push({ post: 'produktivitet', plass, beloep: p.begrenset });
+      }
       // Designdelen i VS-U86, U-9 i BF-48: TEs siste opplysning om kunnskapsdatoen før svaret,
       // etter beløpet, så «etter dette» viser til innsigelsen (LV-U78).
       const kunnskapsdato = t.saken.sisteKunnskapsdato;

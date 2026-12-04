@@ -942,6 +942,8 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   // #2171: svarene på kravposten kontrollen av oppgjørsformen avviser, tas ut før lagene regnes.
   ['spor/vederlag/kommando.ts:utenAvvisteSvar(iOppgjoersformen.get(post.id))', 'regelsett', '*'],
+  // OV-U106: feilene i oppgjørsformen for den særskilte posten.
+  ['spor/vederlag/kommando.ts:utenAvvisteSvar(iOppgjoersformen.get(SAERSKILT))', 'regelsett', '*'],
   [
     'kommandoer/utkastlag.ts',
     'kommando',

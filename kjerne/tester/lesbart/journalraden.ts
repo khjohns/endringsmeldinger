@@ -107,6 +107,8 @@ export const JOURNALRADEN: Lesbar[] = [
   ['Utregningsrad', 'rad', 'gjelder lag', ['spor/vederlag/format.ts']],
   // HF-U29 punkt 8: den særskilte posten i beløpene per lag.
   ['Utregningsrad', 'rad', 'saerskilt', ['spor/vederlag/format.ts:beloepeneILagene']],
+  // OV-U106: den særskilte posten uten fast sum i kontrollen av radene.
+  ['Utregningsrad', 'rad', 'saerskilt', ['spor/vederlag/format.ts:kontrollerUtregningenPerPost']],
   ['Utregningslag', 'rad', 'beloep', ['spor/vederlag/format.ts']],
   // #1778: radene per post og lagene i dem, som vederlaget kontrollerer med beløpene.
   ['Postrad', 'rad', 'lag lag.lag', ['spor/poster/format.ts:kontrollerRadene']],
