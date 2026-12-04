@@ -123,9 +123,9 @@
 
 /* ══════════════════════════════════════════════════
    Varden: Lyng (oppdragsgiver 02.12, #2575)
-   Gjelder Varden og showcasen. Lys modus følger Lyng fra brevtraaden-v2.html.
+   Gjelder Varden, showcasen og demoruta (/demo). Lys modus følger Lyng fra brevtraaden-v2.html.
    Mørk modus ligger nær Blekk med et svakt lynghint.
-   Den grønne paletten gjelder sidene utenfor Varden (#1678).
+   Den grønne paletten over gjelder de andre sidene.
    ══════════════════════════════════════════════════ */
 .tema-varden {
   color-scheme: light;

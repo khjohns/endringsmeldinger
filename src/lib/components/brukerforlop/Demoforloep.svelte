@@ -166,7 +166,7 @@
 {/key}
 
 {#if panel}
-  <aside class="demopanel" aria-label="Demo av brukerforløpet">
+  <aside class="demopanel tema-varden" aria-label="Demo av brukerforløpet">
     <details>
       <summary><ChevronRight size={16} aria-hidden="true" />Demo · {forloep.id}</summary>
       <div class="innhold">
@@ -240,14 +240,24 @@
     bottom: var(--spacing-4);
     z-index: 30;
     max-width: calc(100vw - 2 * var(--spacing-4));
-    background: var(--draft-bg);
-    border: 1px dashed var(--draft-border);
-    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: var(--rule);
+    border-radius: var(--r-kort);
     box-shadow: var(--overlay-shadow-sm);
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 14px;
     line-height: 1.5;
+  }
+  /* SegmentedControl leser --color-*, som er løst på :root i app.css, så .tema-varden når ikke dem. */
+  .demopanel {
+    --color-felt: var(--surface);
+    --color-ink: var(--ink);
+    --color-ink-secondary: var(--ink-2);
+    --color-wire: var(--rule-color);
+    --color-vekt: var(--brand);
+    --color-vekt-bg: var(--brand-bg);
+    --color-vekt-bg-strong: var(--brand-bg);
   }
   /* I Varden fyller den lukkede knappen bunnen av venstrepanelet (300 px) og dekker merket der helt. */
   @media (min-width: 1024px) {

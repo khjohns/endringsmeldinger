@@ -35,7 +35,7 @@
     />
   {/key}
 {:else}
-  <main class="melding" role="alert">
+  <main class="tema-varden melding" role="alert">
     <h1>Fant ikke forløpet</h1>
     <p>Forløpet eller kontrollpunktet finnes ikke.</p>
     <a href={resolve('/demo')}>Til brukerforløpene</a>
@@ -44,14 +44,29 @@
 
 <style>
   .melding {
-    padding: var(--spacing-10);
+    min-height: 100dvh;
+    box-sizing: border-box;
+    padding: var(--spacing-10) var(--spacing-4);
+    background: var(--canvas);
     color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
   }
   h1 {
-    font-size: 22px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: var(--sperring-20);
     margin-bottom: var(--spacing-3);
   }
   p {
     margin-bottom: var(--spacing-4);
+  }
+  a {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+  a:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
   }
 </style>
