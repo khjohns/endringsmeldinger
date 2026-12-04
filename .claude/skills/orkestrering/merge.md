@@ -37,7 +37,7 @@ flyttinger: ja det er ok».
 
 **Oppdater mot `main`.** Når en PR i runden er merget, oppdateres hver av de neste mot
 `main` (`gh api -X PUT repos/khjohns/endringsmeldinger/pulls/<n>/update-branch -f expected_head_sha=<sha>`)
-og må ha grønn CI på den nye committen før merge, også uten konflikt. Den nye committen er `expected_head_sha`. Vent på CI med en
+og må ha grønn CI på den nye committen før merge, også uten konflikt. `expected_head_sha` er PR-ens HEAD før oppdateringen, `gh api repos/khjohns/endringsmeldinger/pulls/<n> --jq .head.sha`. Den nye committen finnes først etter kallet, og det er den CI må være grønn på. Vent på CI med en
 bakgrunnskommando som poller `check-runs` på committen, ikke med `sleep` i
 forgrunnen. Rett etter oppdateringen har committen ingen kjøringer, så pollingen venter
 til de påkrevde jobbene finnes, ikke bare til ingen kjøring står igjen. En PR som går

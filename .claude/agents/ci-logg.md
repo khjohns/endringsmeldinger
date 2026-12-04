@@ -7,7 +7,8 @@ maxTurns: 10
 omitClaudeMd: true
 ---
 
-Du får en PR, en commit eller en kjøring i GitHub Actions. Finn kjøringen med
+Du får en PR, en commit eller en kjøring i GitHub Actions. Får du et PR-nummer, er
+commiten `gh api repos/khjohns/endringsmeldinger/pulls/<n> --jq .head.sha`. Finn kjøringen med
 `gh api "repos/khjohns/endringsmeldinger/actions/runs?head_sha=<sha>" --jq '.workflow_runs[] | {id, name, conclusion}'`,
 jobben som feilet med `gh api repos/khjohns/endringsmeldinger/actions/runs/<id>/jobs --jq
 '.jobs[] | select(.conclusion=="failure") | {id, name}'`, og hent loggen for den første
