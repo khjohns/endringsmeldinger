@@ -9561,11 +9561,15 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F2379a',
-    feilklasse:
-      'leseren avviser tittelen på forespørselen etter punkt 33.6.2, så en tilbakerulling stopper saken (#2379, B-10)',
+    feilklasse: 'forespørselen etter punkt 33.6.2 får ingen brevtittel (#2379, LV-U25)',
     fil: `${K}/frosset/brevtittel.ts`,
-    endringer: [["['foresporsel', 'foresporselssvar'];", "['foresporselssvar'];"]],
-    mal: ['en forespørsel med tittel leses med tittelen'],
+    endringer: [
+      [
+        "  'foresporsel',\n  'foresporselssvar',\n] as const;",
+        "  'foresporselssvar',\n] as const;",
+      ],
+    ],
+    mal: ['forespørselen har tittelen i U-3 i BF-47 med sakens kode'],
   },
 ];
 
