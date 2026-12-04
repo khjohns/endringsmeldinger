@@ -606,11 +606,14 @@ describe('utkastet til påberopelsen i sakslisten (svaret 2A i #1450, #1508)', (
     expect(within(rad('Uten tittel')).getByText('Utkast · ikke sendt')).toBeTruthy();
   });
 
-  it('står ikke under endringsordrene eller i et utvalg av saker, og følger søket på tittelen', async () => {
+  it('står ikke under endringsordrene eller i et utvalg av saker, og følger søket', async () => {
     vis({ utkast });
     await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'tegl' } });
     expect(screen.getByText('Utkast · ikke sendt')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Vis alle sakene' })).toBeNull();
+    // Søket leser tittelen og forholdet, som for en sak.
+    await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'irregulær' } });
+    expect(screen.getByText('Utkast · ikke sendt')).toBeTruthy();
     await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'sprengning' } });
     expect(screen.queryByText('Utkast · ikke sendt')).toBeNull();
     await fireEvent.input(screen.getByRole('searchbox'), { target: { value: '' } });

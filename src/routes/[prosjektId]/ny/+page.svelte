@@ -44,13 +44,13 @@
       fjernUtkast(brukerId, prosjektId);
       return svar;
     } catch (feil) {
-      etterFeiletForsoek(
-        brukerId,
-        prosjektId,
-        { sakId, kommandoId, forsok: nySak },
-        erKvittertBrevMangler(feil) ? 'lagret' : erUsikkertUtfall(feil) ? 'usikkert' : 'avvist'
-      );
-      if (erKvittertBrevMangler(feil)) fjernUtkast(brukerId, prosjektId);
+      const utfall = erKvittertBrevMangler(feil)
+        ? 'lagret'
+        : erUsikkertUtfall(feil)
+          ? 'usikkert'
+          : 'avvist';
+      etterFeiletForsoek(brukerId, prosjektId, { sakId, kommandoId, forsok: nySak }, utfall);
+      if (utfall === 'lagret') fjernUtkast(brukerId, prosjektId);
       throw feil;
     }
   });

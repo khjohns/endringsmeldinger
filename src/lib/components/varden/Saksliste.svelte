@@ -26,6 +26,7 @@
     sorter,
     treff,
     utkastetsForhold,
+    utkastetTreff,
     type Endringsordrer,
     type Fane,
     type Sortering,
@@ -102,14 +103,12 @@
       sortering
     )
   );
-  // Utkastet er ingen sak og har ingen krav, så det står bare i hele lista og ved et søk på tittelen.
-  const visUtkast = $derived(
-    fane === 'koe' &&
-      !!utkast &&
-      utvalg === 'alle' &&
-      utkast.tittel.toLocaleLowerCase('nb-NO').includes(soek.trim().toLocaleLowerCase('nb-NO'))
+  // Utkastet er ingen sak og har ingen krav, så det står bare i hele lista og ved et søk som treffer det.
+  const utkastIFanen = $derived(fane === 'koe' ? utkast : null);
+  const utkastetsRad = $derived(
+    utkastIFanen && utvalg === 'alle' && utkastetTreff(utkastIFanen, soek) ? utkastIFanen : null
   );
-  const ingenTreff = $derived(synlige.length === 0 && !visUtkast);
+  const ingenTreff = $derived(synlige.length === 0 && !utkastetsRad);
   function visAlle() {
     utvalg = 'alle';
     soek = '';
@@ -132,7 +131,7 @@
               <span>{FANENAVN[f]}</span>
               <span class="under"
                 >{laster || feil ? '' : SAKSLISTE.antall(antall[f])}{f === 'koe' && utkast
-                  ? ` · ${SAKSLISTE.antallUtkast(1)}`
+                  ? ` · ${SAKSLISTE.ettUtkast}`
                   : ''}</span
               >
             </button>
@@ -165,7 +164,7 @@
         </div>
       {:else if laster}
         <p class="tilstand" role="status">{SAKSLISTE.laster}</p>
-      {:else if iFanen.length === 0 && !(fane === 'koe' && utkast)}
+      {:else if iFanen.length === 0 && !utkastIFanen}
         <div class="tilstand tom">
           {#if fane === 'eo'}
             <p>{SAKSLISTE.tomEo}</p>
@@ -256,15 +255,15 @@
             <button type="button" class="lenkeknapp" onclick={visAlle}>{SAKSLISTE.visAlle}</button>
           {/if}
         </div>
-        {#if synlige.length > 0 || visUtkast}
+        {#if synlige.length > 0 || utkastetsRad}
           <ul class="rader" aria-labelledby="liste-tittel">
-            {#if visUtkast && utkast}
-              {@const f = utkastetsForhold(utkast)}
+            {#if utkastetsRad}
+              {@const f = utkastetsForhold(utkastetsRad)}
               <li class="rad">
                 <div class="saken">
                   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
                   <a class="tittel" href={nyttKrav}
-                    >{utkast.tittel.trim() || SAKSLISTE.utenTittel}</a
+                    >{utkastetsRad.tittel.trim() || SAKSLISTE.utenTittel}</a
                   >
                   {#if f}<span class="forhold">{f}</span>{/if}
                   <div class="merker">

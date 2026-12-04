@@ -176,11 +176,16 @@ export function iUtvalg(linje: Sakslinje, utvalg: Utvalg, eo: Endringsordrer): b
 
 /** Søket leser tittelen, forholdet og koden for endringsordren. */
 export function treff(linje: Sakslinje, soek: string, eo: Endringsordrer): boolean {
+  return soekeTreff(soek, [linje.sakstittel, forholdet(linje), eo[linje.sak_id]]);
+}
+
+/** Søket i TEs utkast leser tittelen og forholdet, som for en sak (#1508). */
+export const utkastetTreff = (utkast: Utfylling, soek: string) =>
+  soekeTreff(soek, [utkast.tittel, utkastetsForhold(utkast)]);
+
+function soekeTreff(soek: string, tekster: (string | null | undefined)[]) {
   const q = soek.trim().toLocaleLowerCase('nb');
-  if (!q) return true;
-  return [linje.sakstittel, forholdet(linje), eo[linje.sak_id]]
-    .filter(Boolean)
-    .some((t) => t!.toLocaleLowerCase('nb').includes(q));
+  return !q || tekster.some((t) => t?.toLocaleLowerCase('nb').includes(q));
 }
 
 /**

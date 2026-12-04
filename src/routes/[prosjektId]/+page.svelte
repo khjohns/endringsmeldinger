@@ -9,6 +9,7 @@
 
   const prosjektId = $derived(page.params.prosjektId ?? '');
   const query = createCaseListQuery(() => prosjektId);
+  const utkast = $derived(lesUtkast(page.data.user?.id, prosjektId));
   const projectMeta = $derived(projectToMeta(projectStore.current, prosjektId));
 </script>
 
@@ -29,5 +30,5 @@
   nyttKrav={resolve('/[prosjektId]/ny', { prosjektId })}
   prosjekter={resolve('/')}
   bruker={page.data.user}
-  utkast={lesUtkast(page.data.user?.id, prosjektId)}
+  {utkast}
 />
