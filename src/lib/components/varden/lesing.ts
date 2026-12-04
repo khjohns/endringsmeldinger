@@ -30,7 +30,7 @@ import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
 import { plassene } from '#kjerne/frosset/byggeklosser.ts';
 import { datoForDokumentet, dokumenterI, manglerBrevhode } from '#kjerne/format/leser.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
-import { fasteBeloepIKravet, utenFastBeloep } from '#kjerne/spor/vederlag/format.ts';
+import { fasteBeloepIKravet, kravposterI, utenFastBeloep } from '#kjerne/spor/vederlag/format.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
 import type {
@@ -1211,6 +1211,25 @@ export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): Tilkny
     frister: enFrist ? [] : frister,
     grunner,
   };
+}
+
+/**
+ * Innsigelsene mot varslene i svaret som aksepten omfatter, hver én gang (D-1 i BF-03, MM-U34
+ * punkt 16, K-1 i #1290). `ikkeGitt` er innsigelsen etter § 34.4 i svaret på en kravpost i
+ * `krav`, som brevet sier med «ikke ble gitt eller kom for sent» (VS-U63, MM-U50).
+ */
+export function paaberopteVarsler(
+  standpunkter: readonly Standpunkt[],
+  krav: readonly Krav[]
+): { hjemmel: string; ikkeGitt: boolean }[] {
+  const varslene = new Map<string, { hjemmel: string; ikkeGitt: boolean }>();
+  for (const s of standpunkter) {
+    if (s.art !== 'rettidighet' || s.iTide) continue;
+    const ikkeGitt =
+      s.hjemmel === '34.4' && krav.some((k) => kravposterI(k).some((p) => p.id === s.gjelder));
+    varslene.set(`${s.hjemmel} ${ikkeGitt}`, { hjemmel: s.hjemmel, ikkeGitt });
+  }
+  return [...varslene.values()];
 }
 
 /**

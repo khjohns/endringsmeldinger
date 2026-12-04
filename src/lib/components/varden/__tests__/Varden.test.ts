@@ -188,6 +188,10 @@ describe('Varden med brukerforløpet BF-01', () => {
       /Aksepten omfatter også at byggherren gjør gjeldende at varselet etter punkt\u00a034\.1\.2 kom for sent/
     );
     expect(kontrollen.textContent).toMatch(/enige om en vederlagsjustering på 0\skr/);
+    // OV-U69
+    expect(kontrollen.textContent).toContain(
+      'Aksepten gjelder hele svaret i brev 4 slik det står, også begrunnelsen. Begrunnelsen er ikke tolket her.'
+    );
     await sendBrevet('Send til byggherren');
     await vi.waitFor(() => expect(nyeRader(demosak(), svaret.versjon)).toHaveLength(1));
     const [aksepten] = nyeRader(demosak(), svaret.versjon);
