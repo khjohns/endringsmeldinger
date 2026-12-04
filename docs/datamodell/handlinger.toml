@@ -187,7 +187,7 @@ status = "naa"
 noekler = ["registrere_brev"]
 kommandoer = ["registrert_brev", "ikke_i_saken"]
 skjema = ["registrere_brev"]
-mangler = "Feltet for avsenderen i skjemaet, for korrespondanse motparten har sendt (#2334)."
+mangler = "Varden sender ikke `ikke_i_saken` (OV-U18). Kjernen tar imot den. Bare retter er bygget (`leggTilPaaNytt` i `Vardensak.svelte`)."
 
 [[handling]]
 id = "U6"
