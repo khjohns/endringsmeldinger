@@ -27,6 +27,7 @@ noe et vedtak sier, krever nytt vedtak ([vedtaksskillen](../.claude/skills/vedta
 
 **Lyng** (#2575). Oppdragsgiver 02.12 sa «La oss også endre til fargepalett "Lyng" - tror du finner det i prototype i commit for to dager siden.» og «Erstatter blekk helt.»
 Oppdragsgiver presiserte 02.12 «Tror vi bør være nærmere blekk på mørk modus. Ble litt vel mye Lilla i mørk modus»
+Demoruta (`/demo`) følger Lyng fra 04.12, med samme tokens, skala og kanter som Varden. Den viser Varden, så samme visuelle profil gjelder der.
 Oslo-logoen er fast.
 
 - **Lys modus bruker Lyng. Mørk modus ligger nær Blekk med et svakt lynghint.**
@@ -86,7 +87,7 @@ Oslo-logoen er fast.
   av skjemaet, felles panelet til venstre inn, så begge kolonnene blir omtrent et ark, og
   høyst et ark. Panelet kommer tilbake når brevet lukkes.
 
-Verdiene står i `.tema-varden` i `theme.css`, som Varden og showcasen bruker.
+Verdiene står i `.tema-varden` i `theme.css`, som Varden, showcasen og demoruta bruker.
 [`fargetokens.test.ts`](../src/lib/fargetokens.test.ts) prøver dem, også utkastfargen og
 feltkanten fra #1258.
 
