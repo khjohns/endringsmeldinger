@@ -12,7 +12,7 @@ import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
 import {
-  akseptenOmfatter,
+  paaberopteVarsler,
   brevene,
   innleggSomViserTil,
   kravposterUtenFastBeloep,
@@ -786,8 +786,8 @@ describe('linjene før aksepten om påberopelsene i svaret (D-1 i BF-03, MM-U34 
       { oppgjoersform: 'regningsarbeid' },
       { kravposter: [{ post: 'P1', varslet_i_tide: false }] }
     );
-    expect(akseptenOmfatter(standpunkter, 'vederlag')).toEqual([STILLING.omfatter344]);
-    expect(STILLING.omfatter344).toBe(
+    expect(paaberopteVarsler(standpunkter)).toEqual(['34.4']);
+    expect(STILLING.omfatter('34.4', 'vederlag')).toBe(
       'Aksepten omfatter også at byggherren gjør gjeldende at varselet etter punkt\u00a034.4 ikke ble gitt eller kom for sent. Hva det betyr for kravet, er ikke regnet ut her.'
     );
   });
@@ -797,6 +797,6 @@ describe('linjene før aksepten om påberopelsene i svaret (D-1 i BF-03, MM-U34 
       { oppgjoersform: 'regningsarbeid' },
       { kravposter: [{ post: 'P1' }] }
     );
-    expect(akseptenOmfatter(standpunkter, 'vederlag')).toEqual([]);
+    expect(paaberopteVarsler(standpunkter)).toEqual([]);
   });
 });

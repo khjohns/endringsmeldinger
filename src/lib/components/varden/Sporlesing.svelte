@@ -43,7 +43,7 @@
     fristtabellen,
     handlingerISporet,
     innleggSomViserTil,
-    akseptenOmfatter,
+    paaberopteVarsler,
     kravposterUtenFastBeloep,
     datolinjene,
     kunnskapsdatoTilbudt,
@@ -496,6 +496,7 @@
     kanGodta && svaret ? aksepten(spor, svaret.id, kjernesak.regelversjon) : null
   );
   // Virkningen av aksepten slik kjernen regner den, av svaret slik det ble sendt (KA-U10, MM-U50).
+  const paaberopt = $derived(paaberopteVarsler(svaret?.standpunkter ?? []));
   const enighet = $derived(
     akseptkommando ? (kjernesak.forhaandsvist(akseptkommando)?.spor[spor].enighet ?? null) : null
   );
@@ -538,7 +539,7 @@
     if (!svarbrevet) return [];
     const oversittet = kjernesak.akseptfristenAkseptenOversitter(kommando, spor);
     return [
-      ...akseptenOmfatter(svaret?.standpunkter ?? [], spor),
+      ...paaberopt.map((h) => STILLING.omfatter(h, spor)),
       ...(enighet?.grunnlag.utfall.beloep !== undefined
         ? STILLING.beloepet(
             enighet.grunnlag.utfall.beloep,

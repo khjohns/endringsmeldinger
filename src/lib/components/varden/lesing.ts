@@ -51,7 +51,6 @@ import type {
 } from '#kjerne/typer.ts';
 import { SPOR } from '#kjerne/typer.ts';
 import type { Korrespondansekategori } from './tekster/typer';
-import { STILLING } from './tekster/handlingene';
 import type { Utledning, Utsagn } from '#kjerne/utledning/utled.ts';
 import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';
 import {
@@ -1215,18 +1214,12 @@ export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): Tilkny
 }
 
 /**
- * Linjene før aksepten om innsigelsene mot varslene i svaret som aksepten omfatter, én for hver
- * hjemmel (D-1 i BF-03, MM-U34 punkt 16). For § 34.4 sier linjen at virkningen ikke regnes ut
- * (K-1 i #1290, KA-U64, VS-U63).
+ * Hjemlene for innsigelsene mot varslene i svaret som aksepten omfatter, hver én gang (D-1 i
+ * BF-03, MM-U34 punkt 16), også § 34.4 (K-1 i #1290).
  */
-export function akseptenOmfatter(standpunkter: readonly Standpunkt[], spor: Spor): string[] {
-  const hjemlene = new Set(
-    standpunkter.flatMap((s) => (s.art === 'rettidighet' && !s.iTide ? [s.hjemmel] : []))
-  );
-  return [...hjemlene].map((h) =>
-    h === '34.4' ? STILLING.omfatter344 : STILLING.omfatter(h, spor)
-  );
-}
+export const paaberopteVarsler = (standpunkter: readonly Standpunkt[]): string[] => [
+  ...new Set(standpunkter.flatMap((s) => (s.art === 'rettidighet' && !s.iTide ? [s.hjemmel] : []))),
+];
 
 /**
  * Betegnelsene på kravpostene utfallet sier ikke har fast beløp prinsipalt (OV-U73, svar 6 A
