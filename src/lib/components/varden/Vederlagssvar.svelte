@@ -55,7 +55,6 @@
     etterRegel,
     innsigelsenStaar,
     kravetSvaretGjelder,
-    krevdSaerskilt,
     kravetIKortform,
     postvalget,
     regelen,
@@ -181,7 +180,7 @@
   // OV-U106: den særskilte posten har fast sum eller følger en beregningsregel uten beløp.
   const saerskiltpost = $derived(produktivitetspostI(krav));
   const harPost = $derived(saerskiltpost !== undefined);
-  const krevdISaerskilt = $derived(krevdSaerskilt(krav));
+  const krevdISaerskilt = $derived(saerskiltpost?.beloep ?? 0);
   // Kjernen sier hva svaret ennå ikke kan gjelde: rigg og drift.
   const hinder = $derived(hindrerSvarPaaKravet(krav));
   const harRegel = $derived(poster.some(etterRegel));
@@ -394,11 +393,11 @@
     const varselet =
       s.varsletITide === null
         ? null
-        : s.varsletITide || !fastSumISaerskilt
-          ? s.varsletITide
-            ? SKJEMA.komITide
-            : SKJEMA.komForSent
-          : `${SKJEMA.komForSent}, ${SKJEMA.godkjennerEtterBegrensningen(s.begrenset || '–')}`;
+        : s.varsletITide
+          ? SKJEMA.komITide
+          : fastSumISaerskilt
+            ? `${SKJEMA.komForSent}, ${SKJEMA.godkjennerEtterBegrensningen(s.begrenset || '–')}`
+            : SKJEMA.komForSent;
     const beloep = fastSumISaerskilt ? beloepslinje(s.beloep, s.delbeloep) : null;
     return [
       ...(form ? [{ tekst: form, lag: null }] : []),
@@ -457,7 +456,7 @@
           valg.saerskilt.delbeloep,
           'produktivitet_godkjent_beloep',
           undefined,
-          HOVEDLINJER.beloepUtenfor(krevdISaerskilt ?? 0),
+          HOVEDLINJER.beloepUtenfor(krevdISaerskilt),
           SKJEMA.manglerDelbeloep
         )
       : null
@@ -747,14 +746,15 @@
       beskrevetAv: string | undefined
     )}
       {@const regel = regelen({ oppgjoersform })}
+      {@const annen = regel && denAndreRegelen(regel)}
       <Valg
         {navn}
         spoersmaal={regel ? SKJEMA.formSpoersmaalRegel : SKJEMA.formSpoersmaal}
         {beskrevetAv}
-        valg={regel
+        valg={regel && annen
           ? [
               { verdi: 'godtar', tekst: SKJEMA.godkjenner(regel) },
-              { verdi: denAndreRegelen(regel), tekst: SKJEMA.menerForm(denAndreRegelen(regel)) },
+              { verdi: annen, tekst: SKJEMA.menerForm(annen) },
             ]
           : [
               { verdi: 'godtar', tekst: SKJEMA.godkjenner(oppgjoersform) },
@@ -1010,7 +1010,7 @@
         <p class="dempet">
           {etterRegel(saerskiltpost)
             ? SKJEMA.teKreverRegel(saerskiltpost)
-            : SKJEMA.teTilbyr(krevdISaerskilt ?? 0)}
+            : SKJEMA.teTilbyr(krevdISaerskilt)}
         </p>
         <Gjelderhvis
           id={`${uid}-saerskilt-form-forutsetninger`}
@@ -1072,7 +1072,7 @@
         {@render beloepsvalgene(
           { beloep: `${uid}-saerskilt-beloep`, delbeloep: `${uid}-saerskilt-delbeloep` },
           s,
-          krevdISaerskilt ?? 0,
+          krevdISaerskilt,
           fastSumISaerskilt,
           fastSumISaerskilt && s.beloep === 'deler',
           forutsetningeneISaerskilt.length ? `${uid}-saerskilt-forutsetninger` : undefined
