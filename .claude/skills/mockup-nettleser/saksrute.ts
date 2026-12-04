@@ -1,7 +1,7 @@
 /**
  * Den ekte saksruta i Chromium, mot TS-serveren og testbasen i SQL Server (#1145).
  *
- *   node .claude/skills/mockup-nettleser/saksrute.ts [--utdata <mappe>] [--forlop <ID> [--til <kontrollpunkt>] | --testsak <navn>] [--spor <spor>] [--feil] [--klokke] [--behold]
+ *   node .claude/skills/mockup-nettleser/saksrute.ts [--utdata <mappe>] [--forlop <ID> [--til <kontrollpunkt>] | --testsak <navn>] [--spor <spor>] [--feil] [--klokke] [--stanset] [--behold]
  *
  * Trenger `KOE_SQLSERVER_TILKOBLING` (sa), som oppstartshooken setter. Skriptet
  *
@@ -33,6 +33,9 @@
  * Med `--klokke` sender TE aksepten av BHs svar på fristkravet med nettleserens klokke satt til
  * akseptfristen (`page.clock`), mens basen er etter den (U-5 i BF-46, #2319). Det krever et forløp
  * med `tiden_gaar`, som BF-46 til `te-etter-akseptfristen`.
+ *
+ * Med `--stanset` avviser den falske Catenda opplastingen til biblioteket, så jobbkjøreren parkerer
+ * hver levering og saken viser brevene som stanset (LV-U16, #1046).
  *
  * Et forløp med `tiden_gaar` (BF-46) har akseptfristen den siste hverdagen før i dag. Stegene før
  * `tiden_gaar` skrives tilbakedatert i testbasen med eieren av basen, og stegene etter går gjennom
@@ -72,6 +75,7 @@ const { values } = parseArgs({
     til: { type: 'string' },
     feil: { type: 'boolean', default: false },
     klokke: { type: 'boolean', default: false },
+    stanset: { type: 'boolean', default: false },
     spor: { type: 'string' },
   },
 });
@@ -279,6 +283,11 @@ async function levering(req: IncomingMessage, res: ServerResponse, url: URL): Pr
     }
     if (req.method === 'POST') {
       await lesKropp(req);
+      // Med `--stanset` er avvisningen varig, så jobbkjøreren parkerer leveringen (#1046).
+      if (values.stanset) {
+        svarJson(res, { feil: 'avvist i saksruta' }, 400);
+        return true;
+      }
       const { name } = JSON.parse(String(req.headers['bimsync-params'] ?? '{}'));
       if (dokumenter.has(name)) svarJson(res, { feil: 'finnes' }, 409);
       else {
@@ -571,7 +580,7 @@ try {
     journal: Journalrad[];
     versjon: number;
     part: Part | null;
-    leveringsoppdrag: { levert: string | null; filnavn: string | null }[];
+    leveringsoppdrag: { levert: string | null; filnavn: string | null; stanset: boolean }[];
   }
 
   /** Et kall fra siden, med sesjonen, CSRF-tokenet og prosjektet, som skjemaene gjør. */
@@ -952,6 +961,10 @@ try {
           console.log(`Levert til falsk Catenda: ${oppdrag.length} brev`);
           break;
         }
+        if (values.stanset && oppdrag.length && oppdrag.every((o) => o.stanset)) {
+          console.log(`Stanset: ${oppdrag.length} brev`);
+          break;
+        }
         if (forsoek === 60)
           throw new Error(
             `Brevene ble ikke levert: ${JSON.stringify(oppdrag)}. Ukjente kall: ${ukjenteKall.join(', ') || 'ingen'}`
@@ -1002,6 +1015,42 @@ try {
   klippet.push(...(await klipperInnhold(te)).map((k) => `TE: ${k} i sakslisten`));
   if (klippet.length) throw new Error(`Saken klipper innhold brukeren ikke kan rulle til: ${klippet.join(', ')}`);
   await TESTSAKEN?.iNettleseren?.({ te, bh, saksrute: `${FRONTEND}${saksrute}`, ut: UT });
+  if (values.stanset) {
+    // Den stansede leveringen etter en sending i nettleseren (#1046): TE godtar BHs svar, og
+    // kvitteringen sier at leveringen ikke er bekreftet ennå. Når jobbkjøreren har parkert
+    // leveringen, viser tråden aksepten som stanset.
+    const godta = te.getByRole('button', { name: /^Godta svaret/ });
+    await te.goto(`${FRONTEND}${saksrute}`);
+    const kanGodta = await godta
+      .first()
+      .waitFor({ timeout: 30_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!kanGodta) console.log('--stanset: TE kan ikke godta et svar her, så ingen sending i nettleseren');
+    else {
+      const brevFoer = (await kjerneKall<Saken>(te, 'GET', `/api/kjerne/saker/${sak}`)).kropp.leveringsoppdrag.filter(
+        (o) => o.filnavn !== null
+      ).length;
+      await godta.first().click();
+      await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
+      await te.getByRole('button', { name: 'Send til byggherren', exact: true }).click();
+      await te.getByText('Levering til Catenda').waitFor({ timeout: 30_000 });
+      await te.waitForTimeout(500);
+      await te.screenshot({ path: join(UT, 'stanset-kvittering.png'), fullPage: true });
+      for (let forsoek = 0; ; forsoek++) {
+        const lest = await kjerneKall<Saken>(te, 'GET', `/api/kjerne/saker/${sak}`);
+        const oppdrag = lest.kropp.leveringsoppdrag.filter((o) => o.filnavn !== null);
+        if (oppdrag.length > brevFoer && oppdrag.every((o) => o.stanset)) break;
+        if (forsoek === 60) throw new Error(`Aksepten ble ikke stanset: ${JSON.stringify(oppdrag)}`);
+        await te.waitForTimeout(1000);
+      }
+      await te.goto(`${FRONTEND}${saksrute}`);
+      await te.locator('[data-stanset]').first().waitFor({ timeout: 30_000 });
+      await te.waitForTimeout(500);
+      await te.screenshot({ path: join(UT, 'stanset-traaden.png'), fullPage: true });
+      console.log('TE  aksepten er sendt i nettleseren, og leveringen er stanset');
+    }
+  }
   if (values.feil) {
     // Feiltilstandene ved sendingen i Varden (#1676): TE godtar BHs svar på vederlagskravet i
     // brevkontrollen, og `page.route` svarer på kommandoruta i stedet for serveren. Kroppene har

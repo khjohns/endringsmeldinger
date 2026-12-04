@@ -4,7 +4,7 @@ import { KORRESPONDANSETYPEN } from '#kjerne/frosset/tekst.ts';
 import type { Part, Sendemaate, Spor } from '#kjerne/typer.ts';
 import type { Brevet, Brevref, OgsaaLagtTil } from '../lesing';
 import { FORHOLDET } from './forholdet';
-import { KORRESPONDANSEN } from './korrespondansen';
+import { KORRESPONDANSEN, LEGG_TIL } from './korrespondansen';
 import { brevref } from './felles';
 import { SKJEMA } from './svaret';
 import type { BrevetISporet } from '#kjerne/utledning/visning.ts';
@@ -214,3 +214,22 @@ export const TRAADEN = {
       ? b.beskrivelse || FORHOLDET.registrertTittel(b.avsender)
       : (b.traadtittel ?? b.brevtittel ?? 'Brev'),
 };
+
+/**
+ * Leveringen av et brev sendt herfra, i kvitteringen og ved et stanset brev i tråden (U-4 og D-3 i
+ * BF-01, LV-U16). Veiledningen står ved hvert stanset brev (LV-U94). I kvitteringen leser avsenderen
+ * den og får «du»; i tråden leser begge parter den og får avsenderen.
+ */
+export const LEVERINGEN = haerdet({
+  overskrift: 'Levering til Catenda',
+  ikkeBekreftet: 'Ikke bekreftet levert til Catenda ennå.',
+  levert: (levert: string) => `Levert til Catenda ${dato(levert)} ${kl(levert)}.`,
+  stanset: 'Leveringen til Catenda er stanset',
+  ikkeLevert: 'Brevet er sendt herfra, men ikke levert til Catenda.',
+  ikkeSperret: 'Ingenting er sperret, og du kan sende flere brev i saken.',
+  veiledning: (avsender: Part | null) =>
+    'Kontrakten kan ha en frist for brevet. ' +
+    (avsender === null
+      ? `Send det derfor også på annen måte, og legg det til i saken etterpå med «${LEGG_TIL.tittel}».`
+      : `${stor(PARTEN[avsender])} bør derfor også sende det på annen måte, og legge det til i saken etterpå med «${LEGG_TIL.tittel}».`),
+});

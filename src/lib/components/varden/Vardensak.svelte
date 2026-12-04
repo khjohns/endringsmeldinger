@@ -121,6 +121,7 @@
     datoopplysningene,
     forholdetISaken,
     type Brevref,
+    leveringene,
   } from './lesing';
   import {
     BETEGNELSE,
@@ -1811,6 +1812,7 @@
       {#if kvittertBrev && melding}
         <Brevkvittering
           brev={kvittertBrev}
+          levering={leveringene(kjernesak.sak?.leveringsoppdrag ?? []).get(kvittertBrev.id)}
           journal={kjernesak.journal}
           tekst={melding.tekst}
           ontilbake={lukkKvittering}

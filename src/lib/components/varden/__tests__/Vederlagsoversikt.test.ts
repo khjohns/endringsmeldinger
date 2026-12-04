@@ -23,7 +23,12 @@ import {
   varsleneIKravene,
 } from '#lib/components/varden/vederlagsoversikt.ts';
 import { trinnene } from '#lib/components/varden/Maalrad.svelte';
-import { brevene, leveringene, type Brevet } from '#lib/components/varden/lesing.ts';
+import {
+  brevene,
+  leveringene,
+  type Brevet,
+  type Leveringen,
+} from '#lib/components/varden/lesing.ts';
 import { FRISTEN, VEDERLAGET } from '#lib/components/varden/tekster/index.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 
@@ -278,10 +283,10 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
       betegnelser: { forhold: null, vederlag: null, frist: null },
       onles: () => {},
       vist: svaret.id,
-      levering: new Map([
-        [svaret.id, enDagSenere],
-        [nyest!.id, null],
-        [eldst!.id, eldst!.registrert],
+      levering: new Map<string, Leveringen>([
+        [svaret.id, { levert: enDagSenere, stanset: false }],
+        [nyest!.id, { levert: null, stanset: false }],
+        [eldst!.id, { levert: eldst!.registrert, stanset: false }],
       ]),
     });
     const linjer = [...document.querySelectorAll('.levering')];
@@ -299,10 +304,51 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
   it('et registrert brev uten dokument og et brev uten oppdrag står ikke i leveringene (#2026)', () => {
     expect([
       ...leveringene([
-        { event_id: 'a', filnavn: 'K201-KOE-001-01.pdf', levert: null },
-        { event_id: 'b', filnavn: null, levert: null },
+        { event_id: 'a', filnavn: 'K201-KOE-001-01.pdf', levert: null, stanset: false },
+        { event_id: 'b', filnavn: null, levert: null, stanset: false },
       ]),
-    ]).toEqual([['a', null]]);
+    ]).toEqual([['a', { levert: null, stanset: false }]]);
+  });
+
+  it('en levert levering er ikke stanset, også når jobben for topicen er parkert (LV-U16)', () => {
+    expect([
+      ...leveringene([
+        { event_id: 'a', filnavn: 'a.pdf', levert: null, stanset: true },
+        { event_id: 'b', filnavn: 'b.pdf', levert: '2026-10-08T08:05:00Z', stanset: true },
+      ]),
+    ]).toEqual([
+      ['a', { levert: null, stanset: true }],
+      ['b', { levert: '2026-10-08T08:05:00Z', stanset: false }],
+    ]);
+  });
+
+  const raden = (id: string) => document.querySelector<HTMLElement>(`li[data-brev-id="${id}"]`)!;
+
+  it('et stanset brev sier det med veiledningen i tråden, også lukket, og ikke «ikke levert ennå» (LV-U16, LV-U94)', async () => {
+    const u = await utledning(BF44.steg);
+    const alle = brevene(u);
+    const [eldst, nyest] = alle.filter((b) => b.art === 'krav' && b.spor.includes('vederlag'));
+    render(Vederlagsoversikt, {
+      u,
+      betegnelser: { forhold: null, vederlag: null, frist: null },
+      onles: () => {},
+      levering: new Map([
+        [nyest!.id, { levert: null, stanset: true }],
+        [eldst!.id, { levert: null, stanset: false }],
+      ]),
+    });
+    const stansede = [...document.querySelectorAll('[data-stanset]')];
+    expect(stansede).toHaveLength(1);
+    const [stanset] = stansede;
+    expect(stanset!.closest('li')).toBe(raden(nyest!.id));
+    expect(stanset!.textContent).toContain('Leveringen til Catenda er stanset');
+    expect(stanset!.textContent).toContain(
+      'Kontrakten kan ha en frist for brevet. Totalentreprenøren bør derfor også sende det på annen måte, og legge det til i saken etterpå med «Legg til korrespondanse».'
+    );
+    // Veiledningen gjelder begge parter som leser tråden, så «du» står bare i kvitteringen.
+    expect(stanset!.textContent).not.toContain('du kan sende');
+    expect(raden(nyest!.id).textContent).not.toContain('Ikke levert til Catenda ennå');
+    expect(raden(eldst!.id).textContent).toContain('Ikke levert til Catenda ennå');
   });
 
   it('datoen TE oppgir og avstanden i kalenderdager står under brevet med varselet etter punkt 34.1.2 (U-8, G-6)', async () => {
