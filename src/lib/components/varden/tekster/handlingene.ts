@@ -98,11 +98,11 @@ export const STILLING = haerdet({
   // K-1 i #1290: virkningen av varselet etter § 34.4 regnes ikke ut (KA-U64, VS-U63).
   omfatter: (hjemmel: string, spor: Spor) =>
     hjemmel === '34.4'
-      ? `Aksepten omfatter også at byggherren gjør gjeldende at varselet etter ${punkt('34.4')} ikke ble gitt eller kom for sent. Hva det betyr for kravet, er ikke regnet ut her.`
+      ? `Aksepten omfatter også at byggherren gjør gjeldende at varselet etter ${punkt('34.4')} ikke ble gitt eller kom for sent. Hva påberopelsen betyr for kravet, er ikke vurdert her.`
       : `Aksepten omfatter også at byggherren gjør gjeldende at ${hjemmel === '33.6.2' ? 'svaret på forespørselen' : 'varselet'} etter ${punkt(hjemmel)} kom for sent, ikke bare ${spor === 'frist' ? 'de subsidiære dagene' : hjemmel === '34.3.3' ? 'det subsidiære standpunktet til justeringen' : 'det subsidiære beløpet'}.`,
   /** OV-U69: aksepten gjelder hele svaret, og begrunnelsen tolkes ikke. */
   heleSvaret: (b: Brevref) =>
-    `Aksepten gjelder hele svaret i ${brevref(b)}, også begrunnelsen. Begrunnelsen er ikke tolket her, så vilkår og forbehold i den er ikke regnet med.`,
+    `Aksepten gjelder hele svaret i ${brevref(b)} slik det står, også begrunnelsen. Begrunnelsen er ikke tolket her.`,
   /** U-4 i BF-46: aksepten sendes etter akseptfristen (HF-U23 punkt 7 og 8). */
   etterAkseptfristen: (frist: string) =>
     `Akseptfristen i byggherrens svar var ${dato(frist)}. Brevet sier at aksepten er sendt etter fristen.`,

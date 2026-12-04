@@ -788,7 +788,7 @@ describe('linjene før aksepten om påberopelsene i svaret (D-1 i BF-03, MM-U34 
     );
     expect(paaberopteVarsler(standpunkter)).toEqual(['34.4']);
     expect(STILLING.omfatter('34.4', 'vederlag')).toBe(
-      'Aksepten omfatter også at byggherren gjør gjeldende at varselet etter punkt\u00a034.4 ikke ble gitt eller kom for sent. Hva det betyr for kravet, er ikke regnet ut her.'
+      'Aksepten omfatter også at byggherren gjør gjeldende at varselet etter punkt\u00a034.4 ikke ble gitt eller kom for sent. Hva påberopelsen betyr for kravet, er ikke vurdert her.'
     );
   });
 
