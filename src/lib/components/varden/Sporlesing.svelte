@@ -32,7 +32,7 @@
   import Vederlagsoversikt from './Vederlagsoversikt.svelte';
   import { aksepten, foresporselen, trekket as trekkingen } from './kommandoer';
   import { fokuser } from './mangler';
-  import { sendeflyt } from './sendeflyt.svelte';
+  import { sendeflyt, type Sendesteg } from './sendeflyt.svelte';
   import { medietreff, SMAL } from './medie.svelte';
   import {
     betegnelsene,
@@ -607,73 +607,63 @@
     ];
   }
 
-  function seTrekket() {
-    hindretHandling = `trekke:${spor}`;
-    const kommando = trekkingen(spor);
-    void flyt.send({
-      mangler: null,
-      kommando,
-      kanIkkeLages: TREKKET.kanIkkeLages,
-      tilBrevkontrollen: (brevet) =>
-        ontrekkbrev({
-          kommando,
-          ...brevet,
-          virkninger: trekketsVirkning(),
-          kanIkkeGjoeresOm: true,
-        }),
-    });
+  /** En handling uten felt går rett til brevkontrollen, og hindringen står ved knappen `n`. */
+  function tilBrevet(
+    n: string,
+    kommando: Record<string, unknown>,
+    kanIkkeLages: string,
+    tilBrevkontrollen: Sendesteg['tilBrevkontrollen']
+  ) {
+    hindretHandling = n;
+    void flyt.send({ mangler: null, kommando, kanIkkeLages, tilBrevkontrollen });
   }
 
-  function seForesporselen() {
-    hindretHandling = beOmDagene;
+  function seTrekket() {
+    const kommando = trekkingen(spor);
+    tilBrevet(`trekke:${spor}`, kommando, TREKKET.kanIkkeLages, (brevet) =>
+      ontrekkbrev({ kommando, ...brevet, virkninger: trekketsVirkning(), kanIkkeGjoeresOm: true })
+    );
+  }
+
+  function seForesporselen(n: string) {
     const kommando = foresporselen();
-    void flyt.send({
-      mangler: null,
-      kommando,
-      kanIkkeLages: FORESPORSELEN.kanIkkeLages,
-      tilBrevkontrollen: (brevet) =>
-        onforesporselbrev({
-          kommando,
-          ...brevet,
-          virkninger: [FORESPORSELEN.svar, FORESPORSELEN.bareEn],
-        }),
-    });
+    tilBrevet(n, kommando, FORESPORSELEN.kanIkkeLages, (brevet) =>
+      onforesporselbrev({
+        kommando,
+        ...brevet,
+        virkninger: [FORESPORSELEN.svar, FORESPORSELEN.bareEn],
+      })
+    );
   }
 
   function velg(n: string) {
     flyt.kontroller(null);
     if (n === `godta:${spor}`) seAksepten();
     else if (n === `trekke:${spor}`) seTrekket();
-    else if (n === beOmDagene) seForesporselen();
+    else if (n === beOmDagene) seForesporselen(n);
     else onvelg(n);
   }
 
   function seAksepten() {
-    hindretHandling = `godta:${spor}`;
     const kommando = akseptkommando!;
-    void flyt.send({
-      mangler: null,
-      kommando,
-      kanIkkeLages: STILLING.godta,
-      tilBrevkontrollen: (brevet) => {
-        // D-8 i BF-03: innleggene som viser til svaret, uten tolkning.
-        const innlegg = svarbrevet ? innleggSomViserTil(alleBrev, svarbrevet.id) : [];
-        onakseptbrev({
-          kommando,
-          ...brevet,
-          virkninger: [
-            ...akseptensVirkning(kommando),
-            ...(innlegg.length ? [INNLEGGET.leserBareStandpunktene(innlegg.length)] : []),
-          ],
-          innleggene:
-            svarbrevet && innlegg.length
-              ? {
-                  tittel: INNLEGGET.iAksepten(svarbrevet),
-                  rader: innlegg.map(INNLEGGET.innleggsrad),
-                }
-              : null,
-        });
-      },
+    tilBrevet(`godta:${spor}`, kommando, STILLING.godta, (brevet) => {
+      // D-8 i BF-03: innleggene som viser til svaret, uten tolkning.
+      const innlegg = svarbrevet ? innleggSomViserTil(alleBrev, svarbrevet.id) : [];
+      onakseptbrev({
+        kommando,
+        ...brevet,
+        virkninger: [
+          ...akseptensVirkning(kommando),
+          ...(innlegg.length ? [INNLEGGET.leserBareStandpunktene(innlegg.length)] : []),
+        ],
+        innleggene:
+          svarbrevet && innlegg.length
+            ? {
+                tittel: INNLEGGET.iAksepten(svarbrevet),
+                rader: innlegg.map(INNLEGGET.innleggsrad),
+              }
+            : null,
+      });
     });
   }
 </script>
@@ -687,6 +677,7 @@
     beskrevetAv={hindringFor}
     onvelg={velg}
   />
+  {#if hindret(handlinger)}{@render hindringen()}{/if}
 {/snippet}
 
 {#snippet primaerknapp(p: string)}
@@ -744,9 +735,7 @@
   </div>
   {@render ikkeBygget()}
   {#if ved === null && utenBrev.length}{@render meny(utenBrev)}{/if}
-  {#if hindret([...(godtaVedBrevet ? [`godta:${spor}`] : []), ...(ved === null ? utenBrev : [])])}
-    {@render hindringen()}
-  {/if}
+  {#if godtaVedBrevet && hindret([`godta:${spor}`])}{@render hindringen()}{/if}
 {/snippet}
 
 {#snippet hindringen()}
@@ -889,17 +878,12 @@
     {#if !tomt && ((handlingVed === null && primaer) || utenBrev.length)}
       <!-- Uten et brev å stå ved står handlingen i kortet, så den aldri faller bort. -->
       <section class="kort andre" aria-label={FORHOLDET.handlinger}>
-        {#if handlingVed === null}{@render vedBrevet()}{:else}
-          {@render meny(utenBrev)}
-          {#if hindret(utenBrev)}{@render hindringen()}{/if}
-        {/if}
+        {#if handlingVed === null}{@render vedBrevet()}{:else}{@render meny(utenBrev)}{/if}
       </section>
     {/if}
     {#if trekket.length || nySak}
       <div class="andre">
         {#if trekket.length}{@render meny(trekket)}{/if}
-        <!-- Hindringen for trekket står ved knappen nederst, ikke ved brevet. -->
-        {#if hindret(trekket)}{@render hindringen()}{/if}
         {@render nySaklenke()}
       </div>
     {/if}

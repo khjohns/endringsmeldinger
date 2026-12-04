@@ -69,9 +69,9 @@
   // Forespørslene sendt etter et krav om dager, med brevet kravet står i (U-8 i BF-47, OV-U111).
   const kravFoer = $derived(
     new Map(
-      u.spor.frist.foresporsler.flatMap((f) => {
-        const b = f.kravFoer === null ? undefined : brevMedUtsagn(u, f.foresporsel)?.id;
-        return b ? [[b, brevMedUtsagn(u, f.kravFoer!)] as const] : [];
+      u.spor.frist.foresporsler.flatMap(({ foresporsel, kravFoer }) => {
+        const b = kravFoer === null ? null : brevMedUtsagn(u, foresporsel);
+        return b ? [[b.id, brevMedUtsagn(u, kravFoer!)] as const] : [];
       })
     )
   );
