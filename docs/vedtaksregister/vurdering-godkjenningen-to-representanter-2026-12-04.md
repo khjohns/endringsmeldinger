@@ -300,3 +300,9 @@ hentes fra HR (LV-U65 s1).
 - **A (anbefalt):** Ja, som punkt 1–6, med følgene.
 - **B:** Som A, men har saksbehandleren selv fullmakten, kan en annen i teamet godkjenne uten
   fullmakt.
+
+## Svaret på spørsmål 12
+
+Oppdragsgiver 04.12, ordrett: «A»
+
+Det er 12 A. Svaret er ført som [GFK-U34](../plans/vedtak.md#gfk-u34).
