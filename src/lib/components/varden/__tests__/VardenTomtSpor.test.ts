@@ -71,12 +71,17 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
     expect(screen.queryByRole('button', { name: /^Registrer et varsel/ })).toBeNull();
   });
 
-  it('TE ser det samme i fristen, med varselet etter punkt 33.4 ved siden av (U-1, U-2)', async () => {
+  it('TE ser det samme i fristen, med varselet om fristforlengelse i blokken (U-1, U-2, U-8 i BF-52)', async () => {
     await vis('sporene-er-tomme', 'TE', 'frist');
     const hode = within(hodet(/^Fristforlengelse/));
     expect(hode.getByText(LINJE.frist)).toBeTruthy();
     expect(hode.getByRole('button', { name: 'Send krav om fristforlengelse' })).toBeTruthy();
-    expect(hode.getByRole('button', { name: /^Send varsel/ })).toBeTruthy();
+    expect(hode.queryByRole('button', { name: /^Send varsel/ })).toBeNull();
+    const blokken = within(screen.getByRole('region', { name: 'Varsler du kan sende' }));
+    expect(blokken.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Send varsel om fristforlengelse',
+    ]);
+    expect(screen.queryByRole('region', { name: 'Varsler og datoer' })).toBeNull();
   });
 
   it('hovedvalget åpner skjemaet for kravet med påminnelsen om at kravet er det første, og at saken ikke har et varsel (U-3, OV-U3)', async () => {

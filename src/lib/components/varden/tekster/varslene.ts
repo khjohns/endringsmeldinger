@@ -1,30 +1,43 @@
-import { VEDERLAGSVARSLENES_NAVN } from '#kjerne/frosset/brevtittel.ts';
-import type { VarseletErGitt, VarseletIVederlaget } from '#lib/kjernesak/kontekst.svelte.ts';
+import type { Kravspor, Varselhjemmel } from '#kjerne/typer.ts';
+import type { VarseletErGitt } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Brevref } from '../lesing';
 import { brevref } from './felles';
 import { haerdet, hjemmelsmerke } from './format';
+import { LEGG_TIL } from './korrespondansen';
 import { liten } from './fristkrav';
 
+const VARSLENE_GITT = {
+  kravet: 'Gitt med kravet i',
+  sendt: 'Sendt i',
+  lagt_til: 'Lagt til som',
+} satisfies Record<VarseletErGitt, string>;
+
 /**
- * Tidslinja «Varsler og datoer» og blokken «Varsler du kan sende» på siden for vederlaget
- * (U-1–U-4 i BF-52). Navnene er kjernens (`VEDERLAGSVARSLENES_NAVN`, U-2).
+ * Tidslinja «Varsler og datoer» og blokken «Varsler du kan sende» på sidene for vederlaget og
+ * fristen, og tidslinja på siden for forholdet (BF-52). Navnene er de samme som når et varsel
+ * legges til (`LEGG_TIL.varselnavn`, U-2), som har kjernens navn på varslene i vederlaget.
  */
 export const VARSLENE = haerdet({
   tittel: 'Varsler og datoer',
   blokk: 'Varsler du kan sende',
-  navn: (hjemmel: VarseletIVederlaget['hjemmel']) => VEDERLAGSVARSLENES_NAVN[hjemmel],
+  navn: (hjemmel: Varselhjemmel) => LEGG_TIL.varselnavn[hjemmel],
   punkt: hjemmelsmerke,
   send: 'Send varsel',
   /** U-4: navnet for skjermleseren sier hvilket varsel. */
   sendNavn: (navn: string) => `Send ${liten(navn)}`,
-  /** U-3: brevet varselet er gitt i, med lenke til brevet i tråden. */
-  gitt: {
-    kravet: 'Gitt med kravet i',
-    sendt: 'Sendt i',
-    lagt_til: 'Lagt til som',
-  } satisfies Record<VarseletErGitt, string>,
+  /**
+   * U-3: brevet varselet er gitt i, før lenken til brevet i tråden. Påberopelsen er varselet etter
+   * punkt 32.2 der punktet gjelder (U-9, GR-U11, GR-U31).
+   */
+  gittI: (hjemmel: Varselhjemmel, gitt: VarseletErGitt) =>
+    hjemmel === '32.2' && gitt === 'kravet' ? 'Gitt med påberopelsen i' : VARSLENE_GITT[gitt],
   /** Lenken til brevet i tråden. */
   brev: brevref,
   akseptfrist: 'Akseptfrist for byggherrens svar',
+  /** U-9: på siden for forholdet sier akseptfristen hvilket krav svaret gjelder (språkfila). */
+  akseptfristPaaKravet: {
+    vederlag: 'Akseptfrist for svaret på kravet om vederlagsjustering',
+    frist: 'Akseptfrist for svaret på kravet om fristforlengelse',
+  } satisfies Record<Kravspor, string>,
   akseptfristKilde: (b: Brevref) => `Svaret i ${brevref(b)}`,
 });

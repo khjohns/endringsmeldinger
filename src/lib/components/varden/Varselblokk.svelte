@@ -1,12 +1,13 @@
 <!--
-  Blokken «Varsler du kan sende» under tidslinja på siden for vederlaget (U-1, U-2 og U-4 i BF-52):
+  Blokken «Varsler du kan sende» under tidslinja på sidene for vederlaget og fristen (U-1, U-2, U-4
+  og U-8 i BF-52):
   ett varsel per rad med navnet, punktet i dempet skrift og en kompakt lenke som åpner skjemaet for
   varselet. Radene er varslene kjernen tilbyr (MM-U25, D-4), så byggherren ser ingen blokk (U-5).
 -->
 <script lang="ts">
   import Knapp from './Knapp.svelte';
   import { HANDLINGENE, VARSLENE } from './tekster';
-  import type { Vederlagsvarselhjemmel } from './vederlagsvarsel';
+  import type { Kravvarselhjemmel } from '#kjerne/typer.ts';
 
   let {
     varsler,
@@ -14,7 +15,7 @@
     onvelg,
   }: {
     /** Nøklene kjernen tilbyr, som `sende_varsel:34.3.3`, med bestemmelsen. */
-    varsler: { noekkel: string; hjemmel: Vederlagsvarselhjemmel }[];
+    varsler: { noekkel: string; hjemmel: Kravvarselhjemmel }[];
     /** Nøklene kalleren kan åpne et skjema for. */
     bygget: readonly string[];
     onvelg: (noekkel: string) => void;

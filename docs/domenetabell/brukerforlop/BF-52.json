@@ -139,6 +139,11 @@
       "dato": "2026-12-03",
       "forhold": "#2628",
       "hva": "U-3: varselet etter punkt 34.1.3, 34.3.3 eller 34.4 som er det første varselet etter punkt 34.1.2, står også som «Varsel om vederlagsjustering» med samme brev. Ved te-har-sendt-varselet er det varselet i brev 5, ikke kravet i brev 2."
+    },
+    {
+      "dato": "2026-12-03",
+      "forhold": "#2601",
+      "hva": "U-9: påberopelsen står som varsel etter punkt 32.2 i tidslinja der punktet gjelder etter kategorien (svar B)."
     }
   ],
   "steg": [
@@ -326,6 +331,14 @@
         {
           "tekst": "BH ser tidslinja, ikke blokken (steg 4, U-5).",
           "kilde": [
+            "MM-U25"
+          ]
+        },
+        {
+          "tekst": "TE ser på siden for forholdet datoen TE ble klar over forholdet, varslene gitt med kravene i brev 2 og 3 og akseptfristen i tidslinja for hele saken, uten blokk. Påberopelsen står ikke som varsel, fordi punkt 32.2 ikke gjelder svikt i prosjekteringen (U-9).",
+          "kilde": [
+            "GR-U11",
+            "GR-U31",
             "MM-U25"
           ]
         }

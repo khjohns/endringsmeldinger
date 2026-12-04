@@ -2,14 +2,17 @@
   Siden for fristforlengelsen i oppsett B (BF-45, U-1 og U-14, som BF-44 U-16): hodet med overskriften
   og hjemmelen dempet etter, brevtråden med dagene for hver frist ved brevet med kravet (U-12),
   varselet med avstanden fra datoen TE oppgir (U-8), veiledningen under byggherrens forespørsel
-  (U-9) og akseptfristen over handlingene ved byggherrens svar (U-11). Under tråden står kortet
-  «Kravet og svaret» (U-2–U-5), eller kortet om kravet når dagene ikke er angitt (U-9).
+  (U-9) og akseptfristen over handlingene ved byggherrens svar (U-11). Under tråden står tidslinja
+  «Varsler og datoer» og blokken «Varsler du kan sende», som på siden for vederlaget (U-8 i BF-52),
+  og under dem kortet «Kravet og svaret» (U-2–U-5), eller kortet om kravet når dagene ikke er
+  angitt (U-9).
 -->
 <script lang="ts">
   import Brevtraad from './Brevtraad.svelte';
   import Datolinjer from './Datolinjer.svelte';
   import Kravkort from './Kravkort.svelte';
   import Sporside from './Sporside.svelte';
+  import VarslerOgDatoer from './VarslerOgDatoer.svelte';
   import KravetOgSvaretIFristen from './KravetOgSvaretIFristen.svelte';
   import Melding from './Melding.svelte';
   import {
@@ -44,6 +47,7 @@
     brevet,
     traadlenkene,
     merknad,
+    varselblokk,
   }: Sideprops = $props();
 
   const alle = $derived(brevene(u));
@@ -112,6 +116,9 @@
     {brevet}
   />
 </Sporside>
+
+<VarslerOgDatoer {u} {alle} spor="frist" {onles} />
+{@render varselblokk?.()}
 
 {#if k}
   <KravetOgSvaretIFristen

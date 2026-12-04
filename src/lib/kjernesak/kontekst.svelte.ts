@@ -54,8 +54,11 @@ export {
   datoenSomGjelder,
   varseletFoerBrevet,
 } from '#kjerne/utledning/utled.ts';
-/** Rettingene sendt til og med dagen et svar lagt til oppgir (OV-U98), for svarskjemaet i Varden. */
-export { medRettingeneTil } from '#kjerne/utledning/rettingen.ts';
+/**
+ * Rettingene sendt til og med dagen et svar lagt til oppgir (OV-U98), for svarskjemaet i Varden, og
+ * datoen etter rettingene for et varsel i tidslinja (U-8 i BF-52).
+ */
+export { datoEtterRettingene, medRettingeneTil } from '#kjerne/utledning/rettingen.ts';
 /** G-2 i BF-49: feltene med tekst fra løsningen, som et krav og et svar lagt til ikke har (OV-U80). */
 export { KRAVTEKSTENE, SVARTEKSTENE } from '#kjerne/kommandoer/kommando.ts';
 

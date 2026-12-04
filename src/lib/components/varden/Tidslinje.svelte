@@ -4,13 +4,13 @@
   med hva det gjør og nummeret i kilden, som i prototypen `grunnlagsoversikt.html`. Ingen
   dager mellom oppføringene: avstanden mellom to tilfeldige oppføringer kan se ut som et
   varslingsintervall. Står åpen fra starten og kan legges sammen (oppdragsgiver 29.10, #1391).
-  På siden for vederlaget heter den «Varsler og datoer» og har varslene som er gitt, med lenke til
-  brevet i tråden, i stedet for brevene (U-3 i BF-52).
+  På sidene for sporene heter den «Varsler og datoer» og har varslene som er gitt, med lenke til
+  brevet i tråden, i stedet for brevene (U-3, U-8 og U-9 i BF-52).
 -->
 <script lang="ts">
   import { ChevronRight } from 'lucide-svelte';
   import type { Brevet, OppgittDato } from './lesing';
-  import type { Varsellinje } from './vederlagsoversikt';
+  import type { Varsellinje } from './varsellinjene';
   import { OPPGITT, TIDSLINJE, VARSLENE, dato, kl } from './tekster';
 
   let {
@@ -81,7 +81,7 @@
           merke: v.gitt === 'lagt_til' ? 'registrert' : 'sendt',
           hva: VARSLENE.navn(v.hjemmel),
           arbeid: v.arbeid,
-          kilde: VARSLENE.gitt[v.gitt],
+          kilde: VARSLENE.gittI(v.hjemmel, v.gitt),
           brev: v.brev,
         })
       ),
