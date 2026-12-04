@@ -421,7 +421,8 @@ fra appen får jobben `levering` for leveringsoppdraget, lagt inn av triggeren
 `koe.leveringsoppdrag_levering` (#371). Jobben har en
 lease mens den gjøres, og tilstanden `venter`, `utfoert` eller `parkert`. Bare
 kjøreveien, `koe_jobbkjoerer`, ser og endrer jobbene; kjøretiden har ingen rett
-på tabellen. Driftsloggen leser `korrelasjons_id` og `logg_aktor_id` for å
+på tabellen. Lesingen av saken spør `koe_api.stansede_leveringer` om hvilke
+leveringer i saken som er parkert, under lesefilteret (#1046). Driftsloggen leser `korrelasjons_id` og `logg_aktor_id` for å
 knytte jobben til forespørselen som opprettet den (#1805)."""
 lagres_fra = "`koe_api.opprett_sak` og triggeren `koe.leveringsoppdrag_levering`, og endres av `koe_api.hent_jobb`, `koe_api.kvitter_topic`, `koe_api.kvitter_levering`, `koe_api.registrer_jobbfeil` og driftsverktøyet `koe_api.start_jobb_paa_nytt`."
 fra_catenda = "Delvis. ID-ene til Catenda-prosjektet og boardet."

@@ -779,6 +779,14 @@ FEILINNFOERINGER = [
      "                    AND c.catenda_project_id = @catenda_prosjekt);",
      "                    );",
      "gir ikke saken fra kvitteringen når prosjektet er koblet til et annet Catenda-prosjekt"),
+    ("S194", "en levering som venter eller er utført, leses som stanset (#1046)",
+     "database/migrasjoner/20261204100000_stanset_levering_tillegg.sql",
+     "     AND j.tilstand = N'parkert'\n", "",
+     "saken viser leveringen som stanset når jobben er parkert"),
+    ("S195", "saken viser aldri leveringen som stanset (#1046)",
+     "server/lager.ts",
+     "stanset: stansede.has(o.id),", "stanset: false,",
+     "saken viser leveringen som stanset når jobben er parkert"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.
