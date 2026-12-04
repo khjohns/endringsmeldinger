@@ -122,25 +122,25 @@ describe('det tidligere svaret ved byggherrens nye svar (S-1 og S-2 i #2014)', (
     return { ...saken, tekst: kontrollen.textContent!.replace(/\u00a0/g, ' ') };
   }
 
-  it('færre dager enn i svaret totalentreprenøren godtok: brevkontrollen viser det tidligere svaret, punkt 33.7 annet ledd og at svaret avviker fra enigheten (HF-U29 punkt 8, HF-U31, OV-U110)', async () => {
+  it('færre dager enn i svaret totalentreprenøren godtok: brevkontrollen viser det tidligere svaret, punkt 33.7 annet ledd og at svaret avviker fra denne enigheten (HF-U29 punkt 8, HF-U31, OV-U110)', async () => {
     const { tekst } = await nyttFristsvar('10');
     expect(tekst).toMatch(
       /Svaret godkjenner videre subsidiært 10 dager for 2 Overtakelse, mot 14 dager i brev \d+\./
     );
     expect(tekst).toContain('Innsigelser som kommer for sent, tapes (punkt 33.7 annet ledd).');
     expect(tekst).toMatch(
-      /Partene er enige om svaret i brev \d+\. Totalentreprenøren godtok det i brev \d+, etter akseptfristen\. Svaret avviker fra enigheten\./
+      /Partene er enige om svaret i brev \d+\. Totalentreprenøren godtok det i brev \d+, etter akseptfristen\. Svaret avviker fra denne enigheten\./
     );
   });
 
-  it('flere dager enn i svaret totalentreprenøren godtok: brevkontrollen sier at svaret avviker fra enigheten, men ikke at det senker noe (kontrollsak)', async () => {
+  it('flere dager enn i svaret totalentreprenøren godtok: brevkontrollen sier at svaret avviker fra denne enigheten, men ikke at det senker noe (kontrollsak)', async () => {
     const { tekst } = await nyttFristsvar('16');
     expect(tekst).not.toMatch(/Svaret godkjenner/);
     expect(tekst).not.toMatch(/33\.7 annet ledd/);
-    expect(tekst).toMatch(/Svaret avviker fra enigheten\./);
+    expect(tekst).toMatch(/Svaret avviker fra denne enigheten\./);
   });
 
-  it('etter sendingen står det tidligere svaret og enigheten i «Kravet og svaret», og ved «Godta» ser totalentreprenøren at svaret avviker fra enigheten', async () => {
+  it('etter sendingen står det tidligere svaret og enigheten i «Kravet og svaret», og ved «Godta» ser totalentreprenøren at svaret avviker fra denne enigheten', async () => {
     const { demosak, kjernesak } = await nyttFristsvar('10');
     await sendBrevet('Send til totalentreprenøren');
     await vi.waitFor(() =>
@@ -152,7 +152,7 @@ describe('det tidligere svaret ved byggherrens nye svar (S-1 og S-2 i #2014)', (
     expect(tekst).toMatch(
       /Brev \d+ godkjenner videre subsidiært 10 dager for 2 Overtakelse, mot 14 dager i brev \d+\./
     );
-    expect(tekst).toMatch(/Brev \d+ avviker fra enigheten\./);
+    expect(tekst).toMatch(/Brev \d+ avviker fra denne enigheten\./);
 
     cleanup();
     demosak.part = 'TE';
@@ -171,7 +171,7 @@ describe('det tidligere svaret ved byggherrens nye svar (S-1 og S-2 i #2014)', (
     );
     const kontrollen = await screen.findByRole('region', { name: 'Sending' });
     expect(kontrollen.textContent!.replace(/\u00a0/g, ' ')).toMatch(
-      /Partene er enige om svaret i brev \d+\. Totalentreprenøren godtok det i brev \d+, etter akseptfristen\. Svaret du godtar, avviker fra enigheten\./
+      /Partene er enige om svaret i brev \d+\. Totalentreprenøren godtok det i brev \d+, etter akseptfristen\. Svaret du godtar, avviker fra denne enigheten\./
     );
   });
 });

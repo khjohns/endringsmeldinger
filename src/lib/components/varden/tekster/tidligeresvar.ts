@@ -54,8 +54,8 @@ export const TIDLIGERE_SVAR = haerdet({
       ? `Partene er enige om svaret i ${brevref(svar)}. Totalentreprenøren godtok det i ${brevref(holder)}${etterFristen ? ', etter akseptfristen' : ''}.`
       : `Partene er enige om svaret i ${brevref(svar)}, fordi det samsvarte med ${forholdet ? 'påberopelsen' : 'kravet'}.`,
   /** HF-U29 punkt 8: det nye svaret og enigheten. `svaret` begynner setningen. */
-  avviker: (svaret: string) => `${svaret} avviker fra enigheten.`,
-  stemmer: (svaret: string) => `${svaret} stemmer med enigheten.`,
+  avviker: (svaret: string) => `${svaret} avviker fra denne enigheten.`,
+  stemmer: (svaret: string) => `${svaret} stemmer med denne enigheten.`,
   /** Subjektet før sendingen hos byggherren og ved «Godta» hos totalentreprenøren. */
   svaret: 'Svaret',
   svaretDuGodtar: 'Svaret du godtar,',

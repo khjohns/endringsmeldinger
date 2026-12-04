@@ -40,7 +40,7 @@
 
 {#snippet merknaden()}
   <Melding art="info" levende={false}>
-    {#if senkning.length}<p>{senkning.join(' ')}</p>{/if}
+    {#each senkning as linje, i (i)}<p>{linje}</p>{/each}
     {#each enigheter as linjer, i (i)}<p>{linjer.join(' ')}</p>{/each}
   </Melding>
 {/snippet}

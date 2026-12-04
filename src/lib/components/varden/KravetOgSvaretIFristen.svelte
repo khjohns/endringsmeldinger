@@ -136,7 +136,8 @@
 </Kravkort>
 
 <style>
-  .del + .del {
+  .del + .del,
+  .del + :global(.tidligere) {
     margin-top: var(--spacing-5);
     padding-top: var(--spacing-5);
     border-top: var(--rule-subtle);
