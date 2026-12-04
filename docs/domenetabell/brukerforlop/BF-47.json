@@ -30,7 +30,7 @@
     {
       "dato": "2026-12-04",
       "forhold": "#2380",
-      "hva": "Forløpet er kjørbart i demoruta med stegene fram til forespørselen og kontrollpunktene for variant A, variant B og forespørselen som er sendt. Brevkontrollen og sendingen fra Varden venter på #2015."
+      "hva": "Forløpet er kjørbart i demoruta med stegene fram til forespørselen og kontrollpunktene for variant A, variant B og forespørselen som er sendt. Brevkontrollen og sendingen fra Varden venter på #2015. Tittelen på forespørselen skrives først i trinn 2 etter B-10 (#2379)."
     }
   ],
   "steg": [
@@ -173,7 +173,7 @@
       ],
       "forstaaelse": [
         {
-          "tekst": "Begge partene ser forespørselen i tråden med tittelen «Forespørsel om spesifisert krav», datoen og veiledningen (U-3, U-7, BF-45 U-9).",
+          "tekst": "Begge partene ser forespørselen i tråden med tittelen «Forespørsel om spesifisert krav», datoen og veiledningen (U-3, U-7, BF-45 U-9). Tittelen skrives først i trinn 2 av utrullingen etter B-10 (#2379).",
           "kilde": [
             "LV-U25",
             "LV-U27",

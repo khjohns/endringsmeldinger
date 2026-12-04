@@ -5419,7 +5419,7 @@
           "beskrivelse": "Byggherren har sendt forespørselen etter punkt 33.6.2 med forbeholdet for innsigelsen mot varselet.",
           "versjon": 5,
           "forstaaelse": [
-            "Begge partene ser forespørselen i tråden med tittelen «Forespørsel om spesifisert krav», datoen og veiledningen (U-3, U-7, BF-45 U-9).",
+            "Begge partene ser forespørselen i tråden med tittelen «Forespørsel om spesifisert krav», datoen og veiledningen (U-3, U-7, BF-45 U-9). Tittelen skrives først i trinn 2 av utrullingen etter B-10 (#2379).",
             "Brevet sier at byggherren fastholder at varselet etter punkt 33.4 kom for sent, og at forespørselen sendes for det tilfellet at innsigelsen ikke fører frem (D-3).",
             "Forespørselen gir ingen virkning av seg selv; virkningen av at totalentreprenøren ikke svarer, står som veiledning (D-4).",
             "«Be om antall dager» er borte for byggherren, fordi byggherren kan sende høyst én forespørsel fra løsningen (D-2).",
@@ -5666,14 +5666,7 @@
                 "laast": "Byggherren ber etter NS 8407 punkt 33.6.2 totalentreprenøren angi og begrunne det antall dager totalentreprenøren krever som fristforlengelse som følge av forholdet i sak KOE-17 («Byggherren ber om antall dager i fristforlengelsen»). Svarer ikke totalentreprenøren, tapes kravet på fristforlengelse. Har totalentreprenøren ikke grunnlag for å beregne kravet, skal totalentreprenøren i stedet begrunne hvorfor grunnlaget ikke foreligger. Byggherren fastholder prinsipalt at varselet om fristforlengelse etter NS 8407 punkt 33.4 i brev K201-KOE-017-02 av 1. oktober 2026 kom for sent, jf. innsigelsen i brev K201-KOE-017-03 av 1. oktober 2026. Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem."
               }
             ],
-            "brevtittel": "Forespørsel om spesifisert krav i sak KOE-17",
-            "tittelopplysninger": {
-              "sak": {
-                "kode": "koe",
-                "loepenummer": 17
-              }
-            },
-            "traadtittel": "Forespørsel om spesifisert krav",
+            "traadtittel": "Brev",
             "brevhode": {
               "prosjektnavn": null,
               "kontraktsnavn": null,

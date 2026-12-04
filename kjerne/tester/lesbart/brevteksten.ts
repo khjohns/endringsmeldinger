@@ -215,7 +215,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'UTSAGNSTITTEL',
     'brevtekst',
-    'aksept trekk trekkAvForholdet kunnskapsdato foresporsel foresporselssvar',
+    'aksept trekk trekkAvForholdet kunnskapsdato',
     ['frosset/brevtittel.ts'],
   ],
   // LV-U80, LV-U81: det svaret gjelder, i tittelen, overskriften på svaret og forbeholdet.

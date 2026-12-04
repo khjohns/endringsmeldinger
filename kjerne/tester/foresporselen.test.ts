@@ -478,31 +478,45 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     ]);
   });
 
-  describe('titlene på forespørselen og begrunnelsen (LV-U25, LV-U27, #2379)', () => {
-    const lestTittel = (journal: Journalrad[]) => {
-      const lest = lesJournal(journal, KJERNE.leserformat).at(-1)!;
-      return lest.art === 'dokument' ? lest.dokument.brevtittel : lest.art;
+  // B-10: trinn 1 av to. Leseren godtar tittelen før skrivingen gir den (#2379).
+  describe('leseren godtar tittelen på forespørselen og begrunnelsen (B-10, LV-U25, #2379)', () => {
+    const medTittel = (rad: Journalrad, tittel: string): Journalrad => ({
+      ...rad,
+      data: {
+        ...rad.data,
+        brevtittel: `${tittel} i sak KOE-17`,
+        traadtittel: tittel,
+        tittelopplysninger: { sak: { kode: 'koe', loepenummer: 17 } },
+      },
+    });
+    const lest = (journal: Journalrad[]) => {
+      const h = lesJournal(journal, KJERNE.leserformat).at(-1)!;
+      return h.art === 'dokument' ? h.dokument.brevtittel : h.art;
     };
 
-    it('forespørselen har tittelen i U-3 i BF-47 med sakens kode, og leseren gir den', () => {
+    it('en forespørsel med tittel leses med tittelen', () => {
       const { s, rad } = medForesporsel();
-      expect(rad.data.brevtittel).toBe('Forespørsel om spesifisert krav i sak KOE-17');
-      expect(rad.data.traadtittel).toBe('Forespørsel om spesifisert krav');
-      expect(lestTittel(s.journal)).toBe('Forespørsel om spesifisert krav i sak KOE-17');
+      expect(
+        rad.data.brevtittel,
+        'forutsetning: skrivingen gir den ingen tittel ennå'
+      ).toBeUndefined();
+      const med = medTittel(rad, 'Forespørsel om spesifisert krav');
+      expect(lest([...s.journal.slice(0, -1), med])).toBe(
+        'Forespørsel om spesifisert krav i sak KOE-17'
+      );
     });
 
-    it('begrunnelsen etter annet ledd b har en tittel med sakens kode, og leseren gir den', () => {
+    it('en begrunnelse etter annet ledd b med tittel leses med tittelen', () => {
       const { s, rad } = medBegrunnelse();
-      expect(rad.data.brevtittel).toBe('Svar på forespørselen om spesifisert krav i sak KOE-17');
-      expect(lestTittel(s.journal)).toBe('Svar på forespørselen om spesifisert krav i sak KOE-17');
+      const med = medTittel(rad, 'Svar på forespørselen om spesifisert krav');
+      expect(lest([...s.journal.slice(0, -1), med])).toBe(
+        'Svar på forespørselen om spesifisert krav i sak KOE-17'
+      );
     });
 
-    it('MM-U50: en forespørsel sendt uten tittel leses som før, uten tittel', () => {
-      const { s, rad } = medForesporsel();
-      const uten = { ...rad, data: { ...rad.data } };
-      delete uten.data.brevtittel;
-      delete uten.data.tittelopplysninger;
-      expect(lestTittel([...s.journal.slice(0, -1), uten])).toBeNull();
+    it('kontrollsak MM-U50: en forespørsel uten tittel leses uten tittel', () => {
+      const { s } = medForesporsel();
+      expect(lest(s.journal)).toBeNull();
     });
   });
 
