@@ -13,10 +13,10 @@ import { brevene, type Brevet } from './lesing';
 import type { Mangel } from './mangler';
 import { SVARET_UTENFOR } from './tekster';
 
-/** Det byggherren har fylt ut. `dokument` er en korrespondanse, eller `null` for et dokument som ikke er lagt til. */
+/** Det byggherren har fylt ut. `dokument` er en korrespondanse, eller `''` for et dokument som ikke er lagt til. */
 export interface SvaretUtenfor {
   svart: boolean | null;
-  dokument: string | null | undefined;
+  dokument: string | null;
   dokumenttype: Dokumenttype | null;
   dato: string;
   identifikasjon: string;
@@ -24,7 +24,7 @@ export interface SvaretUtenfor {
 
 export const tomtSvar = (): SvaretUtenfor => ({
   svart: null,
-  dokument: undefined,
+  dokument: null,
   dokumenttype: null,
   dato: '',
   identifikasjon: '',
@@ -47,14 +47,15 @@ export function dokumentene(u: Utledning): Brevet[] {
   return brevene(u).filter((b) => kan.has(b.id));
 }
 
+/** Dokumentet byggherren har valgt: en korrespondanse, `''` for et dokument som ikke er lagt til, eller `null`. */
+const valgt = (s: SvaretUtenfor, harDokumenter: boolean) => (harDokumenter ? s.dokument : '');
+
 /** Verdien i kommandoen, eller `undefined` når svaret ikke er fylt ut. */
 export function verdien(s: SvaretUtenfor, harDokumenter: boolean): false | Dokumentet | undefined {
-  if (s.svart === false) return false;
-  if (s.svart !== true) return undefined;
-  const dokument = harDokumenter ? s.dokument : null;
+  if (s.svart !== true) return s.svart === false ? false : undefined;
+  const dokument = valgt(s, harDokumenter);
   if (dokument) return { korrespondanse: dokument };
-  if (dokument === undefined || !s.dokumenttype || !s.dato || !s.identifikasjon.trim())
-    return undefined;
+  if (dokument === null || !s.dokumenttype || !s.dato || !s.identifikasjon.trim()) return undefined;
   return { dokumenttype: s.dokumenttype, dato: s.dato, identifikasjon: s.identifikasjon.trim() };
 }
 
@@ -72,10 +73,9 @@ export function manglerI(s: SvaretUtenfor, uid: string, harDokumenter: boolean):
   const id = feltene(uid);
   const m = (felt: string, tekst: string): Mangel => ({ felt, post: null, tekst });
   if (s.svart === null) return [m(id.svart, SVARET_UTENFOR.manglerSvaret)];
-  if (!s.svart) return [];
-  if (harDokumenter && s.dokument === undefined)
-    return [m(id.dokument, SVARET_UTENFOR.manglerDokumentet)];
-  if (harDokumenter && s.dokument) return [];
+  const dokument = valgt(s, harDokumenter);
+  if (!s.svart || dokument) return [];
+  if (dokument === null) return [m(id.dokument, SVARET_UTENFOR.manglerDokumentet)];
   return [
     ...(s.dokumenttype ? [] : [m(id.dokumenttype, SVARET_UTENFOR.manglerTypen)]),
     ...(s.dato ? [] : [m(id.dato, SVARET_UTENFOR.manglerDatoen)]),

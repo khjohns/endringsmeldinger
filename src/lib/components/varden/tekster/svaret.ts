@@ -422,10 +422,10 @@ export const SVARET_UTENFOR = haerdet({
   spoersmaal: (b: Brevref & { registrert: string }) =>
     `Har du allerede svart utenfor løsningen på påberopelsen i ${brevref(b)} av ${dato(b.registrert)}?`,
   hjelp:
-    'Svarer du nei, får brevet forbeholdet om forholdet. Svarer du ja, viser brevet til svaret.',
+    'Brevet får forbeholdet om forholdet hvis du svarer nei. Brevet viser til svaret ditt hvis du svarer ja.',
   // U-9 i BF-08: et svar på en tidligere versjon er ikke et svar på gjeldende versjon.
   hjelpEldre: (gjeldende: Brevref, eldre: Brevref) =>
-    `${brevrefStor(gjeldende)} er en oppdatert påberopelse. Et svar på ${brevref(eldre)} blir ikke registrert som svar på ${brevref(gjeldende)}. Har du bare svart på ${brevref(eldre)}, svarer du nei, og brevet får forbeholdet. Du kan nevne det tidligere svaret under «Forbehold».`,
+    `${brevrefStor(gjeldende)} er en oppdatert påberopelse. Et svar på ${brevref(eldre)} blir ikke registrert som svar på ${brevref(gjeldende)}. Svar nei hvis du bare har svart på ${brevref(eldre)}. Brevet får da forbeholdet. Du kan nevne det tidligere svaret under «Forbehold».`,
   nei: (b: Brevref) => `Nei, ikke på ${brevref(b)}`,
   ja: (b: Brevref) => `Ja, på ${brevref(b)}`,
   dokumentet: 'Dokumentet med svaret',

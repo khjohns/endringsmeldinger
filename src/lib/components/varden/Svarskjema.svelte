@@ -181,11 +181,16 @@
   // OV-U45: svaret på spørsmålet om svaret utenfor løsningen står i kommandoen, også i forhåndsvisningen.
   let svaretUtenfor = $state<SvaretUtenfor>(tomtSvar());
   const spoersmaaletStilles = $derived(!lagtTil && stillesFor(u, utkast));
-  const harDokumenter = $derived(dokumentene(u).length > 0);
-  const medSvaretUtenfor = (k: Record<string, unknown>): Record<string, unknown> => {
-    const verdi = spoersmaaletStilles ? verdien(svaretUtenfor, harDokumenter) : undefined;
-    return verdi === undefined ? k : { ...k, svart_utenfor_loesningen: verdi };
-  };
+  const dokumenter = $derived(dokumentene(u));
+  const verdiUtenfor = $derived(
+    spoersmaaletStilles ? verdien(svaretUtenfor, dokumenter.length > 0) : undefined
+  );
+  const manglerUtenfor = $derived(
+    spoersmaaletStilles ? manglerI(svaretUtenfor, uid, dokumenter.length > 0) : []
+  );
+  const medSvaretUtenfor = (k: Record<string, unknown>): Record<string, unknown> =>
+    verdiUtenfor === undefined ? k : { ...k, svart_utenfor_loesningen: verdiUtenfor };
+  const idag = dagensDato();
   const utkastbrev = $derived(kjernesak.brev(medSvaretUtenfor(utkast)));
   const brevMedTekst = $derived(harTekst(utkastbrev) ? utkastbrev : null);
   const punktene = $derived(brevMedTekst ? begrunnelsespunktene(brevMedTekst.avsnitt) : []);
@@ -243,7 +248,7 @@
   const fellesHjelpVed = $derived(feltene.find((p) => kanStaa(p.punkt))?.punkt);
   // Begrunnelsen som kreves, er besvart når ett av punktene den kan stå i, har tekst.
   const alleMangler = $derived.by((): Mangel[] => {
-    const svaret = spoersmaaletStilles ? manglerI(svaretUtenfor, uid, harDokumenter) : [];
+    const svaret = manglerUtenfor;
     const k = lagtTil ? null : begrunnelseKreves;
     if (!k || kreverPunktene.some((p) => tekster.begrunnelser[p]?.trim()))
       return [...svaret, ...mangler];
@@ -424,7 +429,7 @@
       </p>
     {/if}
     {#if spoersmaaletStilles}
-      <SvaretUtenforLoesningen {u} {uid} bind:svaret={svaretUtenfor} {feil} idag={dagensDato()} />
+      <SvaretUtenforLoesningen {u} {uid} {dokumenter} bind:svaret={svaretUtenfor} {feil} {idag} />
     {/if}
     {@render spoersmaal(feil, begrunnelse, overskrift)}
 

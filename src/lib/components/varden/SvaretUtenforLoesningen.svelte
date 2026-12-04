@@ -6,19 +6,19 @@
   Ingenting er forhåndsvalgt.
 -->
 <script lang="ts">
-  import { stor } from '#kjerne/frosset/brevdeler.ts';
-  import { DOKUMENTTYPER, type Dokumenttype } from '#kjerne/typer.ts';
+  import { DOKUMENTTYPER } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/utled.ts';
   import Datofelt from './Datofelt.svelte';
   import Linjefelt from './Linjefelt.svelte';
   import Valg from './Valg.svelte';
-  import { brevene } from './lesing';
-  import { dokumentene, feltene, type SvaretUtenfor } from './svaretutenfor';
-  import { SVARET_UTENFOR } from './tekster';
+  import { brevene, type Brevet } from './lesing';
+  import { feltene, type SvaretUtenfor } from './svaretutenfor';
+  import { LEGG_TIL, SVARET_UTENFOR } from './tekster';
 
   let {
     u,
     uid,
+    dokumenter,
     svaret = $bindable(),
     feil,
     idag,
@@ -26,6 +26,8 @@
     u: Utledning;
     /** Starten på ID-ene, den samme som skjemaet gir manglene (`manglerI`). */
     uid: string;
+    /** Korrespondansen fra byggherren som kan velges (`dokumentene`). */
+    dokumenter: Brevet[];
     svaret: SvaretUtenfor;
     feil: (id: string) => string | null;
     /** Den seneste datoen som kan velges, som `YYYY-MM-DD`. */
@@ -40,8 +42,24 @@
     krav?.erstatter ? u.spor.forhold.krav.find((k) => k.id === krav.erstatter) : undefined
   );
   const eldre = $derived(alle.find((b) => b.id === eldreKrav?.dokument));
-  const dokumenter = $derived(dokumentene(u));
-  const ikkeLagtTil = $derived(!dokumenter.length || svaret.dokument === null);
+  const ikkeLagtTil = $derived(!dokumenter.length || svaret.dokument === '');
+  const svarvalg = $derived(
+    gjeldende
+      ? [
+          { verdi: false, tekst: SVARET_UTENFOR.nei(gjeldende) },
+          { verdi: true, tekst: SVARET_UTENFOR.ja(gjeldende) },
+        ]
+      : []
+  );
+  const dokumentvalg = $derived([
+    ...dokumenter.map((b) => ({
+      verdi: b.id,
+      tekst: b.beskrivelse ?? LEGG_TIL.sammeValg(b),
+      forklaring: LEGG_TIL.sammeSendt(b),
+    })),
+    { verdi: '', tekst: SVARET_UTENFOR.ikkeLagtTil },
+  ]);
+  const typevalg = DOKUMENTTYPER.map((t) => ({ verdi: t, tekst: SVARET_UTENFOR.typene[t] }));
 </script>
 
 {#if gjeldende}
@@ -53,10 +71,7 @@
       navn={id.svart}
       spoersmaal={SVARET_UTENFOR.spoersmaal(gjeldende)}
       hjelp={eldre ? SVARET_UTENFOR.hjelpEldre(gjeldende, eldre) : SVARET_UTENFOR.hjelp}
-      valg={[
-        { verdi: false, tekst: SVARET_UTENFOR.nei(gjeldende) },
-        { verdi: true, tekst: SVARET_UTENFOR.ja(gjeldende) },
-      ]}
+      valg={svarvalg}
       bind:verdi={svaret.svart}
       feil={feil(id.svart)}
     />
@@ -66,18 +81,8 @@
           <Valg
             navn={id.dokument}
             spoersmaal={SVARET_UTENFOR.dokumentet}
-            valg={[
-              ...dokumenter.map((b) => ({
-                verdi: b.id,
-                tekst: b.beskrivelse ?? stor(b.omtale ?? ''),
-                forklaring: b.beskrivelse && b.omtale ? stor(b.omtale) : undefined,
-              })),
-              { verdi: '', tekst: SVARET_UTENFOR.ikkeLagtTil },
-            ]}
-            bind:verdi={
-              () => (svaret.dokument === undefined ? null : (svaret.dokument ?? '')),
-              (x: string | null) => (svaret.dokument = x === null ? undefined : x || null)
-            }
+            valg={dokumentvalg}
+            bind:verdi={svaret.dokument}
             feil={feil(id.dokument)}
             stablet
             lett
@@ -87,10 +92,8 @@
           <Valg
             navn={id.dokumenttype}
             spoersmaal={SVARET_UTENFOR.typen}
-            valg={DOKUMENTTYPER.map((t) => ({ verdi: t, tekst: SVARET_UTENFOR.typene[t] }))}
-            bind:verdi={
-              () => svaret.dokumenttype, (x: Dokumenttype | null) => (svaret.dokumenttype = x)
-            }
+            valg={typevalg}
+            bind:verdi={svaret.dokumenttype}
             feil={feil(id.dokumenttype)}
           />
           <Datofelt
