@@ -4,7 +4,7 @@ import { KORRESPONDANSETYPEN } from '#kjerne/frosset/tekst.ts';
 import type { Part, Sendemaate, Spor } from '#kjerne/typer.ts';
 import type { Brevet, Brevref, OgsaaLagtTil } from '../lesing';
 import { FORHOLDET } from './forholdet';
-import { KORRESPONDANSEN } from './korrespondansen';
+import { KORRESPONDANSEN, LEGG_TIL } from './korrespondansen';
 import { brevref } from './felles';
 import { SKJEMA } from './svaret';
 import type { BrevetISporet } from '#kjerne/utledning/visning.ts';
@@ -70,15 +70,15 @@ const TEKSTENE = haerdet({
   /** Resten av vedleggene i en lukket rad. */
   flereVedlegg: (n: number) => `+ ${n} vedlegg`,
   /**
-   * Når brevet ble sendt og levert til Catenda, under hodet på brevet (G-5 og U-11 i BF-44,
+   * Når brevet ble sendt og levert til prosjekthotellet, under hodet på brevet (G-5 og U-11 i BF-44,
    * HF-U23 punkt 4). Datoen står i raden, så linja har klokkeslettet, og datoen bare når
    * leveringen kom en annen dag.
    */
   levering: (sendt: string, levert: string | null) =>
     `Sendt ${kl(sendt)}. ` +
     (levert === null
-      ? 'Ikke levert til Catenda ennå.'
-      : `Levert til Catenda ${dato(levert) === dato(sendt) ? '' : `${dato(levert)} `}${kl(levert)}.`),
+      ? LEVERINGEN.ikkeBekreftet
+      : `Levert til prosjekthotellet ${dato(levert) === dato(sendt) ? '' : `${dato(levert)} `}${kl(levert)}.`),
   /** Datoen TE oppgir, og avstanden til varselet, uten vurdering av fristen (U-8, MM-U50). */
   klarOver: (d: string, brev: Brevref, dager: number) =>
     `Totalentreprenøren ble klar over forholdet ${dato(d)} ifølge ${brevref(brev)}.` +
@@ -214,3 +214,22 @@ export const TRAADEN = {
       ? b.beskrivelse || FORHOLDET.registrertTittel(b.avsender)
       : (b.traadtittel ?? b.brevtittel ?? 'Brev'),
 };
+
+/**
+ * Leveringen av et brev sendt herfra til prosjekthotellet (Catenda), i kvitteringen og ved et stanset brev i tråden (U-4 og D-3 i
+ * BF-01, LV-U16). Veiledningen står ved hvert stanset brev (LV-U94). I kvitteringen leser avsenderen
+ * den og får «du»; i tråden leser begge parter den og får avsenderen.
+ */
+export const LEVERINGEN = haerdet({
+  overskrift: 'Levering til prosjekthotellet',
+  ikkeBekreftet: 'Ikke bekreftet levert til prosjekthotellet ennå.',
+  levert: (levert: string) => `Levert til prosjekthotellet ${dato(levert)} ${kl(levert)}.`,
+  stanset: 'Leveringen til prosjekthotellet er stanset',
+  ikkeLevert: 'Brevet er sendt herfra, men ikke levert til prosjekthotellet.',
+  ikkeSperret: 'Ingenting er sperret, og du kan sende flere brev i saken.',
+  veiledning: (avsender: Part | null) =>
+    'Kontrakten kan ha en frist for brevet. ' +
+    (avsender === null
+      ? `Send det derfor også på annen måte, og legg det til i saken etterpå med «${LEGG_TIL.tittel}».`
+      : `${stor(PARTEN[avsender])} bør derfor også sende det på annen måte, og legge det til i saken etterpå med «${LEGG_TIL.tittel}».`),
+});

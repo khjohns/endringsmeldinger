@@ -929,7 +929,7 @@ export interface Sideprops {
   /** Brevet slik det ble sendt, i raden. */
   brevet?: Snippet<[Brevet]>;
   /** Leveringen av brevene sendt herfra til Catenda (`leveringene`). */
-  levering?: ReadonlyMap<string, string | null>;
+  levering?: ReadonlyMap<string, Leveringen>;
   /** Det som står i hodet på siden under overskriften, som et spor uten varsel eller krav (U-2 i BF-51). */
   merknad?: Snippet;
   /** Blokken «Varsler du kan sende» under tidslinja på siden for vederlaget (U-1 i BF-52). */
@@ -939,15 +939,30 @@ export interface Sideprops {
 }
 
 /**
- * Når hvert brev sendt herfra ble levert til Catenda, etter brevets ID, og `null` før leveringen
- * er kvittert (G-5 i BF-44). Kvitteringen kommer etter at vedleggene er levert
- * (`server/jobber.ts`). Et brev uten leveringsoppdrag, som i demoruta, står ikke i lista, og
- * heller ikke et registrert brev, som ikke har noe dokument og ikke får `levert` (#2026).
+ * Leveringen av ett brev til Catenda: når den ble kvittert, eller `null` før det, og om den er
+ * stanset (LV-U16, LV-U94). En levert levering er aldri stanset.
+ */
+export type Leveringen = { levert: string | null; stanset: boolean };
+
+/**
+ * Leveringen av hvert brev sendt herfra, etter brevets ID (G-5 i BF-44). Kvitteringen kommer etter
+ * at vedleggene er levert (`server/jobber.ts`). Et brev uten leveringsoppdrag, som i demoruta, står
+ * ikke i lista, og heller ikke et registrert brev, som ikke har noe dokument og ikke får `levert`
+ * (#2026).
  */
 export const leveringene = (
-  oppdrag: readonly { event_id: string; filnavn: string | null; levert: string | null }[]
-): ReadonlyMap<string, string | null> =>
-  new Map(oppdrag.flatMap((o) => (o.filnavn === null ? [] : [[o.event_id, o.levert] as const])));
+  oppdrag: readonly {
+    event_id: string;
+    filnavn: string | null;
+    levert: string | null;
+    stanset: boolean;
+  }[]
+): ReadonlyMap<string, Leveringen> =>
+  new Map(
+    oppdrag
+      .filter((o) => o.filnavn !== null)
+      .map((o) => [o.event_id, { levert: o.levert, stanset: o.levert === null && o.stanset }])
+  );
 
 /**
  * Innholdet i et brev i tråden om forholdet, som i prototypen `grunnlagsoversikt.html`: TEs
