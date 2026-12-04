@@ -277,8 +277,10 @@ plattformen gjør.
   første tur. Ellers er verdien fra siste avsluttede tur og kan ligge en hel tur bak.
   `list_events` viser heller ikke noe før turen er ferdig, og `usage.cost_usd` kan
   mangle (#731).
-- **Actions.** Integrasjonen i skyøkta kan ikke starte en Actions-kjøring på nytt
-  (403). Står jobbene uten runner og med en annotasjon om betaling eller
+- **Actions.** Skyøkta kan starte mislykkede eller avbrutte jobber i en kjøring på nytt:
+  `gh api -X POST repos/khjohns/endringsmeldinger/actions/runs/<run_id>/rerun-failed-jobs`,
+  der `<run_id>` finnes med `gh api "repos/khjohns/endringsmeldinger/actions/runs?head_sha=<SHA>"`.
+  Står jobbene uten runner og med en annotasjon om betaling eller
   utgiftsgrense, er Actions-kvoten brukt opp (FK runde 6).
 - **Oppdatering og merge** virker i REST-formen også i skyøkta:
   `gh api -X PUT repos/<eier>/<repo>/pulls/<n>/update-branch -f expected_head_sha=<SHA>`
