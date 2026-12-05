@@ -22,7 +22,6 @@
     bruker = null,
     kontrakt,
     visKontrakten = true,
-    innfelt = false,
     bred = false,
     toArk = false,
     sakstittel = null,
@@ -43,11 +42,12 @@
     /** Prosjektet og partene i demoruta. Ellers leses de av prosjektet (#1398). */
     kontrakt?: Kontrakt;
     visKontrakten?: boolean;
-    /** Panelet er felt inn, så arbeidsflaten får hele bredden (oppdragsgiver 30.10, #1391). */
-    innfelt?: boolean;
     /** Panelet står fra 1900 px, og er felt inn fra 1181 px og opp til det (U-16 i BF-44). */
     bred?: boolean;
-    /** Arbeidet er to ark ved siden av hverandre, så topplinja følger de kantene. */
+    /**
+     * Siden har rammen med to ark og mellomrommet, og topplinja følger kantene til den
+     * (system.md, «Sidene i saken har én ramme»). Ellers følger kantene `--varden-arbeid`.
+     */
     toArk?: boolean;
     /** Sakens tittel, som står i stien der panelet er felt inn. */
     sakstittel?: string | null;
@@ -75,13 +75,13 @@
   // Panelet felles inn fra 1181 px opp til 1900 px på en side med `bred` (U-16 i BF-44). Sporene og
   // sakens tittel står da i topplinja, og bare da, så sporene står ett sted om gangen.
   const mellombred = medietreff('(min-width: 1181px) and (max-width: 1899px)', () => bred);
-  const panelInne = $derived(innfelt || (bred && mellombred.treff));
+  const panelInne = $derived(bred && mellombred.treff);
 
   // Avsenderen nederst har prosjektet og kontraktsformen når kontrakten ikke står over (panel B).
   const fotlinjer = $derived(kontrakt ?? kontraktFraProsjektet());
 </script>
 
-<div class="varden tema-varden" class:innfelt={panelInne} class:toArk={toArk || innfelt}>
+<div class="varden tema-varden" class:innfelt={panelInne} class:toArk>
   <!-- Streken løper over panelet og topplinja, også der panelet er felt inn (system.md, «Skallet»). -->
   <div class="toppstrek" aria-hidden="true"></div>
   <aside class="panelkolonne" hidden={panelInne} aria-label={panelnavn}>
@@ -362,7 +362,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .toArk .flate {
-    --kant: max(var(--spacing-6), calc((100% - 2 * var(--varden-ark) - var(--spacing-6)) / 2));
+    --kant: max(var(--spacing-6), calc((100% - var(--varden-ramme)) / 2));
   }
   .topplinje {
     display: flex;

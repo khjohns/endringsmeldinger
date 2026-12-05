@@ -43,6 +43,7 @@
   --varden-ark: 760px;
   --varden-stoette: 360px;
   --varden-arbeid: calc(var(--varden-ark) + var(--spacing-6) + var(--varden-stoette));
+  --varden-ramme: calc(2 * var(--varden-ark) + var(--spacing-6));
 }
 
 /* ══════════════════════════════════════════════════

@@ -1,8 +1,8 @@
 <!--
   TEs nye versjon av påberopelsen (BF-10): «Oppdater påberopelse», før og etter byggherrens svar.
-  Arbeidsflaten har to roller (oppdragsgiver 06.11, PR 1650):
-  brevet TE skriver står til venstre, med teksten fra versjonen som erstattes (S-3 B), og
-  brevene TE bygger på står til høyre sammen med «Se brevet før sending». Byggherrens svar er åpent fra start, og ett brev om forholdet leses om
+  Brevet TE skriver står i det venstre arket, med teksten fra versjonen som erstattes (S-3 B),
+  og brevene TE bygger på står i det høyre sammen med «Se brevet før sending» (U-16 i BF-44,
+  endringsloggen i BF-10). Byggherrens svar er åpent fra start, og ett brev om forholdet leses om
   gangen. Tidslinja står lagt sammen under. Datoen og korrigeringen av den står på oversikten. Brevet sendes fra brevkontrollen,
   som de andre brevene (S-4b). Kjernen lager brevet og avviser det den ikke godtar.
 -->
@@ -32,7 +32,6 @@
     tekst = $bindable(null),
     onbrevkontroll,
     onforkast,
-    onvedsiden,
   }: {
     kjernesak: Kjernesakkontekst;
     u: Utledning;
@@ -40,8 +39,6 @@
     tekst?: string | null;
     onbrevkontroll: (k: TilBrevkontrollen) => void;
     onforkast: () => void;
-    /** Brevene leses ved siden av utkastet, så kolonnene er like brede. */
-    onvedsiden?: (vedSiden: boolean) => void;
   } = $props();
   const uid = $props.id();
   const id = (felt: string) => `${uid}-${felt}`;
@@ -91,7 +88,7 @@
 
   // Brevene står ved siden av utkastet, og på smal skjerm under det, der høyre kolonne står
   // under arbeidet (mønsteret i vederlagssvaret, oppdragsgiver 29.10, #1391).
-  const side = brevetVedSiden(() => onvedsiden);
+  const side = brevetVedSiden();
 
   // Ett brev er åpent om gangen: byggherrens svar fra start, ellers det nyeste.
   let valgtId = $state<string | null>(null);
@@ -108,7 +105,7 @@
   let felt = $state<HTMLTextAreaElement | null>(null);
 </script>
 
-<Arbeidsflate leser={side.vedSiden} deling="utkast">
+<Arbeidsflate leser={side.vedSiden}>
   {#snippet hoved()}
     <Utkastkort id={id('emne')} {...hode} avsender="TE" novalidate onsubmit={tilForhaandsvisningen}>
       {#snippet referanse()}

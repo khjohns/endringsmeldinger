@@ -109,7 +109,6 @@
     valg = $bindable(tomtSvar()),
     onbrevkontroll,
     onforkast,
-    onvedsiden,
     onforholdet,
     lagtTil = null,
     onavbrudd,
@@ -123,8 +122,6 @@
     onbrevkontroll: (k: TilBrevkontrollen) => void;
     /** BH har bekreftet at utkastet skal forkastes. */
     onforkast: () => void;
-    /** Brevet leses i en ramme ved siden av skjemaet, eller ikke lenger. */
-    onvedsiden?: (vedSiden: boolean) => void;
     /** Åpner siden for forholdet uten å forkaste svarutkastet. */
     onforholdet?: () => void;
     /** Korrespondansen svaret legges til fra (OV-U80, OV-U98), eller `null`. */
@@ -708,7 +705,6 @@
   {onforkast}
   onvedsiden={(v) => {
     vedSiden = v;
-    onvedsiden?.(v);
   }}
   stoettekort={harPost ? kunnskapsdatokortet : undefined}
 >
