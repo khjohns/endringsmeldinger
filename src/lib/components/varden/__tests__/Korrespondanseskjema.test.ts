@@ -27,8 +27,20 @@ import Vederlagskrav from '#lib/components/varden/Vederlagskrav.svelte';
 import Lagttilmerknader from '#lib/components/varden/Lagttilmerknader.svelte';
 import type { Korrespondansevalg } from '#lib/components/varden/korrespondansen.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
-import { FORHOLDET, HOVEDLINJER, LEGG_TIL, SAKEN } from '#lib/components/varden/tekster/index.ts';
-import { brevene, sendtSammeDag, sendtSammeDagSom } from '#lib/components/varden/lesing.ts';
+import {
+  FORHOLDET,
+  HOVEDLINJER,
+  KRAVSKJEMA,
+  LEGG_TIL,
+  SAKEN,
+} from '#lib/components/varden/tekster/index.ts';
+import { kalenderdager } from '#lib/components/varden/tekster/format.ts';
+import {
+  brevene,
+  klarOverForholdet,
+  sendtSammeDag,
+  sendtSammeDagSom,
+} from '#lib/components/varden/lesing.ts';
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 
@@ -382,6 +394,42 @@ describe('kravet lagt til (OV-U80, OV-U98)', () => {
     expect(tilServeren[0]).toMatchObject({ type: 'krav', spor: 'vederlag', ...REGISTRERT });
     expect(tilServeren[0]).not.toHaveProperty('forbehold');
   });
+
+  it('#2699: varselraden, dagene og tidslinja regner fra datoen på dokumentet, ikke fra i dag', async () => {
+    const vedGrunnen = skrevet(medGrunnlag.slice(0, 1), 'TE', {
+      type: 'krav',
+      spor: 'forhold',
+      innhold: {
+        hovedkategori: 'svikt',
+        underkategori: 'grunnforhold',
+        klar_over_forholdet: '2026-10-01',
+      },
+      utdypning: 'Fjell høyere enn antatt.',
+    });
+    const { kjernesak } = await saken(vedGrunnen, 'TE');
+    const klarOver = klarOverForholdet(kjernesak.utledning!)!;
+    expect(klarOver.dato).toBe('2026-10-01');
+    render(Vederlagskrav, {
+      kjernesak,
+      u: kjernesak.utledning!,
+      onbrevkontroll: () => {},
+      onforkast: () => {},
+      lagtTil: korrespondansen,
+      onlagttil: () => {},
+    });
+    const rad = screen
+      .getByRole('heading', { level: 4, name: 'Varsel om vederlagsjustering' })
+      .closest('li')!;
+    expect(within(rad).getByText('Gitt i dokumentet du legger til.')).toBeTruthy();
+    expect(within(rad).queryByText('Gis i dette brevet.')).toBeNull();
+    expect(
+      within(rad).getByText(
+        KRAVSKJEMA.dagerEtterKlarOver(kalenderdager(klarOver.dato, '2026-10-16'), klarOver.dato)
+      )
+    ).toBeTruthy();
+    expect(screen.queryByText('I dag når du sender')).toBeNull();
+    expect(screen.getByText('Kravet ble sendt')).toBeTruthy();
+  });
 });
 
 describe('brevene sendt samme dag i brevtråden (OV-U104)', () => {
@@ -677,7 +725,7 @@ describe('vederlagskravet lagt til, sendt før det registrerte varselet etter pu
     expect(
       within(rad).queryByLabelText(/^Når ble du klar over at utgiftene ville påløpe\?/) !== null
     ).toBe(feltet);
-    expect(within(rad).queryByText('Gis i dette brevet.') !== null).toBe(feltet);
+    expect(within(rad).queryByText('Gitt i dokumentet du legger til.') !== null).toBe(feltet);
   });
 
   it('har det registrerte varselet datoen, står den fast også i kravet sendt før det (D-7 i BF-48, VS-U85, Codex-reviewet)', async () => {
@@ -713,7 +761,7 @@ describe('vederlagskravet lagt til, sendt før det registrerte varselet etter pu
     expect(
       within(rad).queryByLabelText(/^Når ble du klar over at utgiftene ville påløpe\?/)
     ).toBeNull();
-    expect(within(rad).getByText('Gis i dette brevet.')).toBeTruthy();
+    expect(within(rad).getByText('Gitt i dokumentet du legger til.')).toBeTruthy();
     expect(
       within(rad).getByText(
         /^Klar over utgiftene ved produktivitetstap 1\. oktober 2026, oppgitt i/
