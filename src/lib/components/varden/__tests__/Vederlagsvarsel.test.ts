@@ -1,5 +1,6 @@
 /**
- * «Bare varsle, uten krav» i kravskjemaet for vederlaget i Varden (BF-37), med brukerforløpet BF-37
+ * Skjemaet for varslene i vederlaget i Varden (BF-37), åpnet fra blokken på siden for
+ * vederlagsjusteringen (svar 1 A i #2697), med brukerforløpet BF-37
  * og kjernen i minnet. Forventningene viser til U-punktene i bestillingen
  * `docs/domenetabell/brukerforlop/BF-37.md` og til vedtakene der. Brevteksten er kjernens; her prøves
  * at skjemaet sender varslene TE fyller ut, og at det som mangler, står ved feltet.
@@ -38,11 +39,11 @@ const knapp = (name: string | RegExp) => screen.getByRole('button', { name });
 const felt = (name: string) => screen.getByLabelText(name, { exact: true }) as HTMLInputElement;
 const skriv = (name: string, value: string) => fireEvent.input(felt(name), { target: { value } });
 
+/** Skjemaet for varslene, fra blokken «Varsler du kan sende» (U-1 i BF-37, svar 1 A i #2697). */
 async function bareVarsle() {
   await fireEvent.click(
-    await screen.findByRole('button', { name: 'Send krav om vederlagsjustering' })
+    await screen.findByRole('button', { name: 'Send varsel før regningsarbeidet settes i gang' })
   );
-  await fireEvent.click(screen.getByRole('radio', { name: 'Bare varsle, uten krav' }));
   await screen.findByRole('heading', { name: 'Varslene i brevet' });
 }
 
@@ -73,7 +74,7 @@ describe('TE varsler uten krav i vederlaget (BF-37)', () => {
     expect(screen.queryByRole('region', { name: 'Det du kan gjøre nå' })).toBeNull();
     // Forslaget åpner kravskjemaet.
     await fireEvent.click(within(forslaget!).getByRole('button'));
-    expect(await screen.findByRole('group', { name: 'Hva sender du?' })).toBeTruthy();
+    expect(await screen.findByLabelText('Beskrivelse av posten')).toBeTruthy();
   });
 
   it('byggherren ser ikke forslaget til totalentreprenørens krav i tråden (U-10, kontrollsak)', async () => {
@@ -84,24 +85,20 @@ describe('TE varsler uten krav i vederlaget (BF-37)', () => {
     expect(screen.queryByRole('button', { name: 'Send krav om vederlagsjustering' })).toBeNull();
   });
 
-  it('kravskjemaet har valget øverst, og «Bare varsle» viser varslene i brevet med varselet som alt er gitt (U-1, U-3, D-2)', async () => {
+  it('kravskjemaet har ikke valget, men en lenke til siden for vederlagsjusteringen, der blokken åpner varslene i brevet med varselet som alt er gitt (U-1, U-3, D-2, svar 1 A i #2697)', async () => {
     await aapneSom('te-skal-varsle');
     await fireEvent.click(
       await screen.findByRole('button', { name: 'Send krav om vederlagsjustering' })
     );
-    const valget = screen.getByRole('group', { name: 'Hva sender du?' });
-    expect(within(valget).getByRole('radio', { name: 'Send kravet' })).toHaveProperty(
-      'checked',
-      true
-    );
-    await fireEvent.click(within(valget).getByRole('radio', { name: 'Bare varsle, uten krav' }));
-    await screen.findByRole('heading', { name: 'Varslene i brevet' });
+    expect(screen.queryByRole('group', { name: 'Hva sender du?' })).toBeNull();
+    expect(screen.getByText(/^Skal du bare varsle, uten krav, gjør du det under/)).toBeTruthy();
+    await fireEvent.click(knapp('Gå til siden for vederlagsjusteringen'));
+    await bareVarsle();
     expect(screen.getByText('Varsel om vederlagsjustering er gitt i brev 2.')).toBeTruthy();
     // U-4: skjemaet for vederlaget har ikke varselet om fristforlengelse.
     expect(screen.queryByText(/fristforlengelse \(pkt/)).toBeNull();
-    // Tilbake til kravet: kravpostene står der.
-    await fireEvent.click(screen.getByRole('radio', { name: 'Send kravet' }));
-    expect(await screen.findByLabelText('Beskrivelse av posten')).toBeTruthy();
+    // Varselskjemaet har heller ikke valget tilbake til kravet.
+    expect(screen.queryByRole('group', { name: 'Hva sender du?' })).toBeNull();
   });
 
   it('TE sender to varsler etter punkt 34.4 og ett etter punkt 34.3.3, hvert med arbeidet, og brevet har ett avsnitt per varsel (U-2, U-6, VS-U87 punkt 27)', async () => {
@@ -347,7 +344,9 @@ describe('utkastet til kravet og brevkontrollen etter varslene (/code-review)', 
       await screen.findByRole('button', { name: 'Send krav om vederlagsjustering' })
     );
     await skriv('Beskrivelse av posten', 'Graving ved kum 4');
-    await fireEvent.click(screen.getByRole('radio', { name: 'Bare varsle, uten krav' }));
+    // Lenken går til siden for vederlagsjusteringen, og utkastet til kravet står (svar 1 A i #2697).
+    await fireEvent.click(knapp('Gå til siden for vederlagsjusteringen'));
+    await bareVarsle();
     await fireEvent.click(knapp(/^Endre varsel før regningsarbeidet/));
     await skriv('Arbeidet varselet gjelder', 'Ekstra graving i grøften ved kum 4');
     await fireEvent.click(knapp('Se brevet før sending'));
@@ -364,6 +363,17 @@ describe('utkastet til kravet og brevkontrollen etter varslene (/code-review)', 
     expect(screen.getAllByText(/Graving ved kum 4/).length).toBeGreaterThan(0);
   });
 
+  it('etter kravet viser blokken veien til «Legg til korrespondanse» for varselet som bare kan legges til (svar 1 A i #2697, OV-U5)', async () => {
+    await aapneSom('te-har-mottatt-svaret', 'TE', 'BF-01');
+    const blokken = within(await screen.findByRole('region', { name: 'Varsler du kan sende' }));
+    expect(
+      blokken.getByText(
+        'Et varsel som er sendt på annen måte, legger du til med «Legg til korrespondanse» øverst i brevtråden.'
+      )
+    ).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Legg til korrespondanse' })).toHaveLength(1);
+  });
+
   it('brevkontrollen for et varsel etter kravet viser ikke kravet som forrige brev (BF-37)', async () => {
     await aapneSom('te-har-mottatt-svaret', 'TE', 'BF-01');
     await fireEvent.click(
@@ -378,16 +388,15 @@ describe('utkastet til kravet og brevkontrollen etter varslene (/code-review)', 
 });
 
 describe('valgene i varselutkastet står (Codex-reviewet)', () => {
-  it('registreringen står med datoen når TE går til kravet og tilbake til «Bare varsle» («Ugyldig valg og avbrudd» i BF-37)', async () => {
+  it('registreringen står med datoen når TE går tilbake til siden og fortsetter utkastet («Ugyldig valg og avbrudd» i BF-37)', async () => {
     await aapneSom('te-skal-varsle');
     await bareVarsle();
     await fireEvent.click(
       screen.getByRole('radio', { name: 'Registrer et varsel sendt på annen måte' })
     );
     await skriv('Datoen det ble sendt', '2026-09-30');
-    await fireEvent.click(screen.getByRole('radio', { name: 'Send kravet' }));
-    await screen.findByLabelText('Beskrivelse av posten');
-    await fireEvent.click(screen.getByRole('radio', { name: 'Bare varsle, uten krav' }));
+    await fireEvent.click(screen.getByRole('link', { name: /^Tilbake til/ }));
+    await fireEvent.click(await screen.findByRole('button', { name: 'Fortsett utkastet' }));
     await screen.findByRole('heading', { name: 'Varslene i brevet' });
     expect(
       screen.getByRole('radio', { name: 'Registrer et varsel sendt på annen måte' })

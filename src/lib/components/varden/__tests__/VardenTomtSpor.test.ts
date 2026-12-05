@@ -133,6 +133,22 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
     expect(skjema.getByRole('button', { name: 'Varselet er gitt før' })).toBeTruthy();
   });
 
+  it('et påbegynt varsel som skal legges til uten å være fylt ut, blir ikke med når TE åpner kravet fra siden, og kravet er varselet (U-6 og U-13 i BF-20, svar 1 A i #2697)', async () => {
+    await vis('sporene-er-tomme', 'TE', 'frist');
+    await fireEvent.click(screen.getByRole('button', { name: 'Send varsel om fristforlengelse' }));
+    await fireEvent.click(
+      await screen.findByRole('radio', { name: 'Legg til et varsel du har sendt før' })
+    );
+    expect(screen.getByLabelText('Datoen det ble sendt')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('link', { name: /^Tilbake til/ }));
+    await fireEvent.click(
+      await screen.findByRole('button', { name: 'Send krav om fristforlengelse' })
+    );
+    expect(await screen.findByLabelText('Antall dager du krever')).toBeTruthy();
+    expect(screen.queryByLabelText('Datoen det ble sendt')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Varselet er gitt før' })).toBeTruthy();
+  });
+
   it('BH ser betegnelsen og linja uten handlinger i hodet, og ingen frist eller melding (U-5, OV-U126)', async () => {
     await vis('sporene-er-tomme', 'BH', 'vederlag');
     const hode = hodet(/^Vederlagsjustering/);

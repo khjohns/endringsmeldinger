@@ -36,7 +36,7 @@ export const VARSLENE = haerdet({
       `Er varselet sendt på annen måte, legger du det til med «${LEGG_TIL.tittel}» på siden for ${SAKSDELEN[spor]}.`,
     lenke: (spor: Kravspor) => `Gå til siden for ${SAKSDELEN[spor]}`,
   },
-  bareLeggeTil: `Et varsel som er sendt på annen måte, legger du til med «${LEGG_TIL.tittel}».`,
+  bareLeggeTil: `Et varsel som er sendt på annen måte, legger du til med «${LEGG_TIL.tittel}» øverst i brevtråden.`,
   /**
    * U-3: brevet varselet er gitt i, før lenken til brevet i tråden. Påberopelsen er varselet etter
    * punkt 32.2 der punktet gjelder (U-9, GR-U11, GR-U31).

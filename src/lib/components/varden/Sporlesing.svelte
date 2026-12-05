@@ -814,12 +814,7 @@
 {/snippet}
 
 {#snippet varselblokk()}
-  <Varselblokk
-    varsler={iBlokken}
-    {bygget}
-    onvelg={velg}
-    onleggtil={bareLeggeTil ? () => onvelg('registrere_brev') : undefined}
-  />
+  <Varselblokk varsler={iBlokken} {bygget} onvelg={velg} {bareLeggeTil} />
 {/snippet}
 
 {#snippet lestBrevet(b: Brevet)}
