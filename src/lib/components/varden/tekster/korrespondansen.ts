@@ -183,7 +183,6 @@ export const LEGG_TIL = haerdet({
     'Det lages ingen brevtekst. Der skjemaet og dokumentet spriker, er det dokumentet som er sendt.',
   endre: 'Endre korrespondansen',
   utkast: 'Utkast · ikke lagt til',
-  ikkeLagtTil: 'Ikke lagt til.',
   ikkeLagtTilFeil: 'Korrespondansen ble ikke lagt til.',
   mangler: 'Dette mangler før det kan legges til:',
   leggTilKravet: 'Legg til kravet',
