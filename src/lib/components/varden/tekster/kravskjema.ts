@@ -41,7 +41,7 @@ export const KRAVSKJEMA = haerdet({
   standpunkt: standpunktetTil,
   /** MM-U34 punkt 1: påminnelsen står ved feltet (U-20 i BF-14). */
   standpunktHjelp:
-    'Du kan ikke godta det svaret her etter at du har sendt brevet. Har byggherren gitt et tilbud? Skriv her om du godtar tilbudet, avslår det eller tar forbehold. Står i brevet rett etter setningen om at kravet erstatter det forrige kravet.',
+    'Du kan ikke godta svaret her etter at du har sendt brevet. Har byggherren gitt et tilbud? Skriv her om du godtar tilbudet, avslår det eller tar forbehold. Står i brevet rett etter setningen om at kravet erstatter det forrige kravet.',
   /** Den nye påberopelsen: påminnelsen om tilbudet gjelder kravene (MM-U34 punkt 1). */
   folgerOppPaaberopelsen: (paaberopelse: Brevref, svar: Brevref | null) =>
     `Oppdaterer påberopelsen i ${brevref(paaberopelse)}.${svar ? ` Gjeldende svar på påberopelsen er ${brevref(svar)}. Du kan ikke godta det svaret her etter at du har sendt brevet.` : ''}`,

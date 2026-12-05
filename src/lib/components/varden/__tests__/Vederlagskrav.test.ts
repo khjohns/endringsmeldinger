@@ -507,7 +507,7 @@ describe('totalentreprenørens standpunkt til svaret i en ny kravversjon (LV-U75
     const feltet = screen.getByRole('textbox', { name: /^Ditt standpunkt til svaret i brev / });
     // Påminnelsen om svaret står ved feltet, ikke under brevtittelen (U-20 i BF-14, MM-U34 punkt 1).
     expect(feltet).toHaveAccessibleDescription(
-      /^Du kan ikke godta det svaret her etter at du har sendt brevet\. Har byggherren gitt et tilbud\?/
+      /^Du kan ikke godta svaret her etter at du har sendt brevet\. Har byggherren gitt et tilbud\?/
     );
     const hodet = screen
       .getByRole('heading', { level: 2, name: /^Krav om vederlagsjustering/ })
