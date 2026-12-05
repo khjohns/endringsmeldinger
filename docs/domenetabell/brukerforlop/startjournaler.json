@@ -3207,7 +3207,7 @@
     {
       "id": "BF-37",
       "tittel": "TE sender flere varsler i ett brev, med arbeidet hvert varsel gjelder",
-      "brukerhistorie": "TE velger «Bare varsle, uten krav» og varsler flere forhold i samme brev: regningsarbeid for to arbeider og justering av en enhetspris, hvert med varselet og arbeidet. Varselet om fristforlengelse sendes fra skjemaet for fristen. TE ser brevet med ett avsnitt per varsel, eller registrerer et varsel sendt utenfor løsningen med én dato for alle varslene. I det senere kravet sier TE hvilket varsel kravposten gjelder. BH svarer på hvert varsel for seg.",
+      "brukerhistorie": "TE åpner skjemaet for varslene fra blokken «Varsler du kan sende» og varsler flere forhold i samme brev: regningsarbeid for to arbeider og justering av en enhetspris, hvert med varselet og arbeidet. Varselet om fristforlengelse sendes fra skjemaet for fristen. TE ser brevet med ett avsnitt per varsel, eller registrerer et varsel sendt utenfor løsningen med én dato for alle varslene. I det senere kravet sier TE hvilket varsel kravposten gjelder. BH svarer på hvert varsel for seg.",
       "aktoerer": {
         "TE": {
           "aktor_id": "te",
@@ -3225,7 +3225,7 @@
           "beskrivelse": "TE har påberopt forholdet og varslet vederlagsjustering etter punkt 34.1.2. Kravet er ikke sendt.",
           "versjon": 3,
           "forstaaelse": [
-            "TE velger «Bare varsle, uten krav» øverst i kravskjemaet, ser ett varsel per rad og legger til et varsel med arbeidet det gjelder.",
+            "TE åpner skjemaet for varslene fra blokken «Varsler du kan sende» på siden for vederlagsjusteringen, ser ett varsel per rad og legger til et varsel med arbeidet det gjelder.",
             "TE ser at varselet om vederlagsjustering alt er gitt i brev 2, og at skjemaet ikke har varselet om fristforlengelse.",
             "TE ser at et varsel etter punkt 34.3.3 eller 34.4 uten arbeidet stoppes ved feltet, og at brevet har ett avsnitt per varsel.",
             "TE registrerer i stedet et varsel sendt utenfor løsningen, med én dato for alle varslene, og arbeidet er valgfritt."

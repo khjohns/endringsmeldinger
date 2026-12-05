@@ -92,7 +92,7 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
     ).toBeNull();
     const raden = within(skjema.getByRole('region', { name: 'Varslene' }).querySelector('li')!);
     expect(raden.getByText('Gis i dette brevet.')).toBeTruthy();
-    // Lenken åpner registreringen av varselet etter punkt 34.1.2 i «Bare varsle» (#2010, #2430).
+    // Lenken åpner skjemaet for varselet etter punkt 34.1.2, som registrering (#2010, #2430).
     await fireEvent.click(
       raden.getByRole('button', {
         name: /^Registrer et varsel som er sendt på annen måte etter punkt.34\.1\.2$/,

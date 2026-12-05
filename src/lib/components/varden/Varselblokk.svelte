@@ -32,22 +32,24 @@
 {#if varsler.length || bareLeggeTil}
   <section class="kort" aria-labelledby={`${uid}-tittel`}>
     <h2 id={`${uid}-tittel`}>{VARSLENE.blokk}</h2>
-    <ul>
-      {#each varsler as v (v.noekkel)}
-        {@const navn = VARSLENE.navn(v.hjemmel)}
-        <li data-handling={v.noekkel}>
-          <span class="navn">{navn} <span class="punkt">{VARSLENE.punkt(v.hjemmel)}</span></span>
-          <Knapp
-            variant="lenke"
-            kompakt
-            aria-label={VARSLENE.sendNavn(navn)}
-            onclick={() =>
-              bygget.includes(v.noekkel) ? onvelg(v.noekkel) : (ikkeBygget = v.noekkel)}
-            >{VARSLENE.send}</Knapp
-          >
-        </li>
-      {/each}
-    </ul>
+    {#if varsler.length}
+      <ul>
+        {#each varsler as v (v.noekkel)}
+          {@const navn = VARSLENE.navn(v.hjemmel)}
+          <li data-handling={v.noekkel}>
+            <span class="navn">{navn} <span class="punkt">{VARSLENE.punkt(v.hjemmel)}</span></span>
+            <Knapp
+              variant="lenke"
+              kompakt
+              aria-label={VARSLENE.sendNavn(navn)}
+              onclick={() =>
+                bygget.includes(v.noekkel) ? onvelg(v.noekkel) : (ikkeBygget = v.noekkel)}
+              >{VARSLENE.send}</Knapp
+            >
+          </li>
+        {/each}
+      </ul>
+    {/if}
     {#if bareLeggeTil}<p class="leggtil">{VARSLENE.bareLeggeTil}</p>{/if}
     {#if varsler.some((v) => !bygget.includes(v.noekkel))}
       <!-- Den levende regionen står fra start, så teksten leses opp når den kommer (#1636). -->

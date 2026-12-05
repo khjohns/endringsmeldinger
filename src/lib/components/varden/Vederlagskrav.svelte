@@ -497,7 +497,7 @@
   // U-3 i BF-51: i det første kravet står varselet etter punkt 34.1.3 fra før som egen rad.
   const saerskiltFraFoer = $derived(!v.saerskilt && foerste && !!saerskiltvarselet);
   const antallVarsler = $derived(
-    1 + (v.saerskilt || saerskiltFraFoer ? 1 : 0) + postvarsler.length
+    1 + (v.saerskilt || saerskiltFraFoer ? 1 : 0) + postvarsler.length + utenKravpost.length
   );
   // U-3 i BF-51: i det første kravet står datoen hvert varsel ble sendt, oppgitt eller rettet.
   const sporvarslene = $derived(foerste ? varsleneISporet(u, 'vederlag') : []);

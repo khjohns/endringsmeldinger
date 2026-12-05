@@ -134,7 +134,6 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
   it('kravskjemaet sender kravet og sier hvor varselet sendes, med en lenke til siden for kravet (U-13 i BF-20, svar 1 A i #2697)', async () => {
     const sendt = await kravskjemaet(medGrunnlag);
     expect(screen.queryByRole('group', { name: 'Hva sender du?' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Varsle nå, og krev dagene senere' })).toBeNull();
     expect(
       screen.getByText(/^Skal du bare varsle, uten krav, gjør du det under «Varsler du kan sende»/)
     ).toBeInTheDocument();
