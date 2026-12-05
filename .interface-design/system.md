@@ -70,22 +70,24 @@ Oslo-logoen er fast.
   partene står en ring som nøkkel mot ringene i brevtråden: åpen for totalentreprenøren og fylt
   for byggherren. Forkortelsene står bare i ringene. Topplinja står over arbeidsflaten, med rollen
   og handlingene som gjelder hele saken. Arbeidet i sporet begynner rett under.
-- **Panelet står fra 1900 px** på sidene for saken, også i skjemaene, så det ikke hopper når
-  parten bytter mellom oversikten og et skjema. Fra 1181 til 1899 px er det felt inn: sakens
-  tittel står i stien, og sporene i en rad under den, med merket «Utkast» (U-16 i
+- **Panelet står fra 1900 px** på sidene for saken, også i skjemaene og når brevet leses ved siden
+  av, så det ikke hopper når parten bytter mellom oversikten og et skjema. Fra 1181 til 1899 px
+  er det felt inn: sakens tittel står i stien, og sporene i en rad under den, med merket «Utkast» (U-16 i
   [BF-44](../docs/domenetabell/brukerforlop/BF-44.md#u-16), #1899). Under 860 px står panelet over
   arbeidet, og sporene står som tre like faner uten rulling, med bare navnet, de uleste og
   merket «Utkast». Under 560 px har fanene de korte navnene fra brevtråden: «Forholdet»,
   «Vederlaget» og «Fristen».
 - **Overskriftene i saken**: sakens tittel er `h1`, i omslaget eller skjult for øyet når panelet er
   felt inn. Siden for sporet er `h2`, tråden `h3` og radene i tråden `h4` (#1908).
-- **Arbeidet er like bredt som et ark**: hovedkolonnen er høyst
-  `--varden-ark`, like bred som brevet, og panelet til høyre er `--varden-stoette` i lesingen,
-  svaret og brevkontrollen. Er det plass til overs, står de samlet og midtstilt, og
-  topplinja og meldingene følger de samme kantene (`--varden-arbeid`).
-- **Et brev har samme bredde der det vises**. Leses brevet ved siden
-  av skjemaet, felles panelet til venstre inn, så begge kolonnene blir omtrent et ark, og
-  høyst et ark. Panelet kommer tilbake når brevet lukkes.
+- **Sidene i saken har én ramme: to ark og mellomrommet**, midtstilt i flaten, i oversikten over
+  sporet, skjemaene og brevkontrollen (#2690, oppdragsgiver 05.12). Hovedkolonnen er alltid det
+  venstre arket, høyst `--varden-ark`, så den har samme plass og samme bredde når parten går fra
+  oversikten til skjemaet og brevkontrollen. Det høyre arket har brevet i full bredde, eller
+  kortet på `--varden-stoette` øverst til venstre i arket. Plassen til høyre for kortet står tom.
+  Er det ikke plass til rammen, blir begge arkene like mye smalere. Topplinja og meldingene følger
+  kantene til rammen.
+- **Et brev har samme bredde der det vises**: det er like bredt som et ark i rammen, ved siden av
+  skjemaet, på oversikten og i brevkontrollen.
 
 Verdiene står i `.tema-varden` i `theme.css`, som Varden, showcasen og demoruta bruker.
 [`fargetokens.test.ts`](../src/lib/fargetokens.test.ts) prøver dem, også utkastfargen og
@@ -513,8 +515,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   vises bare når et annet spor er valgt, så statusen aldri står to steder samtidig.
 - **Lesing ved siden av** er én lenkeknapp som veksler mellom «Les brevet ved siden av»
   og «Lukk brevet». Rammen følger brevet og er høyst like høy som vinduet, så et
-  lengre brev ruller i den. Kolonnene er da like brede, og panelet til venstre er felt inn.
-  På smal skjerm står brevet i skjemaet.
+  lengre brev ruller i den. Brevet står i det høyre arket i stedet for kortet. Kolonnene og
+  panelet til venstre står der de sto. På smal skjerm står brevet i skjemaet.
 - **Handlingen står ved brevet den svarer på** på siden for forholdet, og på sidene for kravene
   når de bygges i oppsett B (U-16 i BF-44, #1898, #1906). Den står ved kravet når parten kan svare,
   og ved svaret når parten kan godta det eller sende en ny versjon. Hovedhandlingen er primærknappen,
