@@ -30,14 +30,16 @@ import { KJERNE } from '#kjerne/versjon.ts';
 import type { Saksmerking } from './brevtekst';
 
 /**
- * Koden og kontraktsforkortelsen i demoen, de samme som startjournalene er skrevet med i
- * `kjerne/tester/kjoerer.ts`, så teksten i demoen er den forløpet har. Datoene for fristene i
- * `FRISTTABELLEN` der, og en forlengelse i en annen sak, er eksempeldata for gjeldende frist på
- * siden for fristforlengelsen (BF-45 U-5).
+ * Koden, kontraktsforkortelsen og fristtabellen i demoen, de samme som startjournalene er skrevet
+ * med i `kjerne/tester/kjoerer.ts`, så teksten i demoen er den forløpet har. Fristtabellen
+ * (`FRISTTABELLEN`) kommer med startjournalene (#2691). Datoene for fristene i den, og en
+ * forlengelse i en annen sak, er eksempeldata for gjeldende frist på siden for
+ * fristforlengelsen (BF-45 U-5).
  */
-export const DEMOMERKING: Saksmerking = {
+export const DEMOMERKING = {
   sakskode: { kode: 'koe', loepenummer: 17 },
   kontraktsforkortelse: 'K201',
+  kontraktsfrister: startjournaler.kontraktsfrister,
   fristdatoer: [
     {
       fristId: 1,
@@ -50,7 +52,7 @@ export const DEMOMERKING: Saksmerking = {
     { fristId: 2, dato: '2027-06-01', dagmulktbelagt: false, forlengelser: [] },
   ],
   sakerIkkeForstaatt: [],
-};
+} satisfies Saksmerking;
 
 /** Startjournalen for et forløp, som `node kjerne/tester/brukerforloep.ts --skriv` lager den. */
 export interface Startjournal {
@@ -177,7 +179,6 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part) {
         tidspunkt: () => new Date((klokke += 60_000)),
         nyId,
         ...DEMOMERKING,
-        kontraktsfrister: [],
       },
       rader,
       KJERNE,
