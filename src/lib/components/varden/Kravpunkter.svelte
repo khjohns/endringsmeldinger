@@ -21,7 +21,7 @@
     handling,
     aktiv = null,
     venter = null,
-    status,
+    summer = false,
     levende = false,
   }: {
     punkter: {
@@ -41,7 +41,7 @@
     }[];
     /** Linja under tittelen. */
     hjelp?: string;
-    /** Summen av de faste beløpene, eller `null` uten summer. */
+    /** Summen av de faste beløpene, eller `null` når ingen post har fast sum (#2698). */
     faste?: number | null;
     anslag?: number;
     pns?: { pns: string; faste: number; anslag: number }[];
@@ -52,8 +52,8 @@
     aktiv?: string | null;
     /** Det første punktet som trenger et svar. */
     venter?: string | null;
-    /** Teksten under knappen når parten legger til et krav (OV-U80). */
-    status?: string;
+    /** Panelet har summene (U-2 i BF-45: bare vederlaget). */
+    summer?: boolean;
     /** Punktene leses opp når de endres, som dagene i fristkravet. */
     levende?: boolean;
   } = $props();
@@ -96,12 +96,15 @@
       </li>
     {/each}
   </ol>
-  {#if faste !== null}
-    <dl class="summer" aria-live="polite">
-      <div>
-        <dt>{KRAVSKJEMA.fasteBeloep}</dt>
-        <dd>{kroner(faste)}</dd>
-      </div>
+  <!-- Lista står også uten rader, så den leses opp når den første summen kommer. -->
+  {#if summer}
+    <dl class="summer" class:tom={faste === null && !anslag} aria-live="polite">
+      {#if faste !== null}
+        <div class="faste">
+          <dt>{KRAVSKJEMA.fasteBeloep}</dt>
+          <dd>{kroner(faste)}</dd>
+        </div>
+      {/if}
       {#if anslag}
         <div>
           <dt>{KRAVSKJEMA.anslagIkkeKrevd}</dt>
@@ -132,7 +135,6 @@
   {#if handling}
     <div class="bunn">
       {@render handling()}
-      {#if status}<p class="dempet status-utkast">{status}</p>{/if}
     </div>
   {/if}
 </section>
@@ -277,7 +279,11 @@
     gap: var(--spacing-3);
     font-size: 14px;
   }
-  .summer div:first-child {
+  .summer.tom {
+    padding: 0;
+    border-top: 0;
+  }
+  .summer .faste {
     font-weight: 600;
   }
   .summer dd,
@@ -302,9 +308,5 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-3);
-  }
-  /* Midtstilt under knappen (oppdragsgiver 12.11, #1663). */
-  .status-utkast {
-    text-align: center;
   }
 </style>

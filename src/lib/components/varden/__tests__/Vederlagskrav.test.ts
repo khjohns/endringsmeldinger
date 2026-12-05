@@ -100,7 +100,7 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
   it('det første kravet begynner med én åpen kravpost, og det som mangler, står øverst og ved feltet (MM-U32, D-1)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();
-    expect(await screen.findByRole('heading', { name: /^P1 · Ny kravpost/ })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'P1', level: 4 })).toBeTruthy();
     await fireEvent.click(knapp('Se brevet før sending'));
     const mangler = within(
       screen.getByRole('group', { name: 'Dette mangler før brevet kan lages:' })
@@ -187,7 +187,7 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
       await screen.findByText((_, e) => e?.getAttribute('data-handling') === 'krav:vederlag')
     );
     await fireEvent.click(await screen.findByRole('button', { name: /^Ta med igjen P1/ }));
-    expect(screen.getByRole('heading', { name: /^P1 · / })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'P1', level: 4 })).toBeTruthy();
   });
 
   it('for en ny post med justerte enhetspriser kan TE oppgi at varselet er gitt i et dokument, og dokumentet legges ved kravet (VS-U50, VS-U51, VS-U53, D-19)', async () => {
@@ -431,7 +431,7 @@ describe('«Forkast utkast» i kravskjemaet (system.md «Forkast utkast», #2119
   it('spør i dialogen, og «Behold utkastet» lar kravposten stå', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();
-    await screen.findByRole('heading', { name: /^P1 · Ny kravpost/ });
+    await screen.findByRole('heading', { name: 'P1', level: 4 });
     await fireEvent.click(
       within(screen.getByRole('form')).getByRole('button', { name: 'Forkast utkast' })
     );
@@ -442,7 +442,7 @@ describe('«Forkast utkast» i kravskjemaet (system.md «Forkast utkast», #2119
       )
     ).toBeTruthy();
     await fireEvent.click(dialogen.getByRole('button', { name: 'Behold utkastet' }));
-    expect(screen.getByRole('heading', { name: /^P1 · Ny kravpost/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'P1', level: 4 })).toBeTruthy();
 
     await fireEvent.click(
       within(screen.getByRole('form')).getByRole('button', { name: 'Forkast utkast' })
@@ -453,7 +453,7 @@ describe('«Forkast utkast» i kravskjemaet (system.md «Forkast utkast», #2119
       })
     );
     await vi.waitFor(() =>
-      expect(screen.queryByRole('heading', { name: /^P1 · Ny kravpost/ })).toBeNull()
+      expect(screen.queryByRole('heading', { name: 'P1', level: 4 })).toBeNull()
     );
   });
 });
@@ -495,6 +495,31 @@ describe('trekket av den særskilte vederlagsjusteringen (KA-U83, kravet i #1663
     const innhold = sistSendt(demosak().journal());
     expect(innhold.trekker_saerskilt).toEqual(['produktivitet']);
     expect(innhold.saerskilt).toBeUndefined();
+  });
+
+  it('#2698 punkt 6: en ny post i en ny versjon med den særskilte heter betegnelsen kjernen gir den, ikke «Ny» (KA-U53)', async () => {
+    await reviderKravetIBf44();
+    await fireEvent.click(knapp('Legg til kravpost'));
+    expect(screen.getByRole('heading', { name: 'P2', level: 4 })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: /^Ny\b/, level: 4 })).toBeNull();
+    // Også når den særskilte trekkes, får posten betegnelsen.
+    await fireEvent.click(knapp('Trekk den særskilte vederlagsjusteringen'));
+    expect(screen.getByRole('heading', { name: 'P2', level: 4 })).toBeTruthy();
+  });
+});
+
+describe('summen av de faste beløpene (#2698 punkt 1)', () => {
+  it('summen står bare når en post har fast sum, i skjemaet og i panelet', async () => {
+    await aapneSomTe('forholdet-er-godkjent');
+    await aapneKravet();
+    await skriv('Beskrivelse av posten', 'Omlegging av rør');
+    await fireEvent.click(screen.getByRole('radio', { name: /^Enhetspriser/ }));
+    const panelet = () => within(screen.getByRole('region', { name: 'Punktene i brevet' }));
+    expect(screen.queryByText('Sum faste beløp i kravpostene')).toBeNull();
+    expect(panelet().queryByText('Faste beløp')).toBeNull();
+    await fireEvent.click(screen.getByRole('radio', { name: /^Fast sum/ }));
+    expect(screen.getByText('Sum faste beløp i kravpostene')).toBeTruthy();
+    expect(panelet().getByText('Faste beløp')).toBeTruthy();
   });
 });
 

@@ -50,7 +50,9 @@ Oslo-logoen er fast.
 - **Demomerket** «Varden · eksperimentell visning» er nøytralt og bruker ikke utkastfargen.
 - **Skriften er Inter** (`--font-sans`), som før. Varden bruker fem størrelser: 12, 14, 16,
   20 og 24 px, omtrent forholdet 1,2 fra 14 px. 12 px er etiketter og metadata, 14 px er
-  brødtekst og hjelpetekst, og 20 px er overskriftene. Vekt og farge gjør resten av
+  brødtekst og hjelpetekst, og 20 px er overskriftene. I skjemaene er labelen over et felt og
+  spørsmålet over en gruppe valg 16 px, også i en tabellrad som er åpnet (oppdragsgiver 05.12,
+  #2705). Vekt og farge gjør resten av
   hierarkiet (#198). Brevene har egne skrifter, under «Typografi».
 - **Skallet** har et lyst panel til venstre (`--sidebar-bg`, 280 px) over hele høyden, med en
   kantlinje mot arbeidsflaten. En strek på 3 px i `--brand` løper ubrutt øverst over panelet og
@@ -297,7 +299,8 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   - Et felt er minst 44 px, med kant i `--control-border`, som holder 3:1 mot flaten (WCAG 1.4.11), og `--ink-3` ved hover (oppdragsgiver 18.11). Et tall står til
     høyre med `tabular-nums`, og enheten står i en egen flate i `--surface-inset`.
   - Fokus er ringen i `--control-focus` rundt kortet eller feltet. Inaktivt er `--surface-inset`
-    med `--ink-4`. Feil er kanten i `--danger`, med meldingen under feltet.
+    med `--ink-4`. Feil er kanten i `--danger`, med meldingen under feltet. En gruppe valgkort
+    står nøytral, og meldingen står under valgene (oppdragsgiver 05.12, #2698).
   - Prikken og hakket kommer på 120 ms med ease-out, og ikke når brukeren har valgt redusert
     bevegelse.
 - **Utseendet velges med tre valg:** «Lys», «Mørk» og «Som systemet», som radioknapper i

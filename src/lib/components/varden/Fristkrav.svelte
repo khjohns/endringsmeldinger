@@ -644,6 +644,7 @@
         (typeof p.frist === 'number' && g) || p.frist === 'annen' ? `${sid}-gjeldende` : null
       )}
       <div class="fot">
+        <Knapp onclick={() => lukk(p)}>{FRISTKRAV.ferdig}</Knapp>
         {#if p.id !== null}
           <Knapp variant="lenke" aria-label={FRISTKRAV.trekk(navnet(p))} onclick={() => trekk(p)}
             >{FRISTKRAV.trekkTekst}</Knapp
@@ -655,7 +656,6 @@
             onclick={() => fjern(p)}>{FRISTKRAV.fjern}</Knapp
           >
         {/if}
-        <Knapp onclick={() => lukk(p)}>{FRISTKRAV.ferdig}</Knapp>
       </div>
     {:else}
       {@const n = heleDager(p.dager)}
@@ -694,6 +694,7 @@
         </p>
         <Knapp
           variant="lenke"
+          kompakt
           id={id(`endre-${p.noekkel}`)}
           aria-label={p.trukket ? FRISTKRAV.angreTrekk(navnet(p)) : FRISTKRAV.endreFrist(navnet(p))}
           onclick={() => (p.trukket ? trekk(p) : aapne(p))}
@@ -1075,9 +1076,6 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-3);
-  }
-  .fot > :global(:only-child) {
-    margin-left: auto;
   }
   .snarvei > :global(.knapp) {
     justify-content: flex-start;
