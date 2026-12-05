@@ -188,6 +188,11 @@ describe('det som mangler, er det kjernen sier er påkrevd og ubesvart (#2025)',
     expect(felt.value).toBe('75000');
     await fireEvent.blur(felt);
     expect(felt.value).toBe('75\u00a0000');
+    await fireEvent.input(felt, { target: { value: '75000,29' } });
+    await fireEvent.blur(felt);
+    expect(felt.value).toBe('75\u00a0000,29');
+    await fireEvent.input(felt, { target: { value: '75000' } });
+    await fireEvent.blur(felt);
     await seBrevet();
     expect(screen.queryByRole('group', { name: 'Dette mangler før brevet kan lages:' })).toBeNull();
     await waitFor(() =>
@@ -204,6 +209,10 @@ describe('det som mangler, er det kjernen sier er påkrevd og ubesvart (#2025)',
     await fireEvent.input(felt, { target: { value: '75000,125' } });
     await fireEvent.blur(felt);
     expect(felt.value).toBe('75000,125');
+    // Over det et tall i JavaScript holder nøyaktig, ville grupperingen runde beløpet av.
+    await fireEvent.input(felt, { target: { value: '12345678901234567' } });
+    await fireEvent.blur(felt);
+    expect(felt.value).toBe('12345678901234567');
   });
 
   it('lenken til en lukket kravpost åpner den og fokuserer valggruppen (#2183)', async () => {

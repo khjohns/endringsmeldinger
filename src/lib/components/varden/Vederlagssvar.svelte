@@ -377,7 +377,8 @@
   // Beløpet fra feltet med sifrene gruppert, som i feltet (#2708).
   const somKroner = (tekst: string) => {
     const lest = lesKroner(tekst);
-    return 'verdi' in lest && lest.verdi !== undefined ? visKroner(lest.verdi) : tekst || '–';
+    if ('feil' in lest) return tekst;
+    return lest.verdi === undefined ? '–' : visKroner(lest.verdi);
   };
   const beloepslinje = (beloep: Beloepsvalg | null, delbeloep: string): string | null =>
     beloep === null

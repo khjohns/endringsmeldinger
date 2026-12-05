@@ -50,11 +50,17 @@
     children?: Snippet;
   } = $props();
 
-  // Et beløp som ikke kan leses, står som parten skrev det, med feilmeldingen fra skjemaet.
+  // Et beløp som ikke kan leses, står som parten skrev det, med feilmeldingen fra skjemaet. Det
+  // gjør også et beløp med flere sifre enn et tall holder nøyaktig, så det ikke rundes av (OV-U58).
   function grupper() {
     if (enhet !== 'kr') return;
     const lest = lesKroner(verdi);
-    if ('verdi' in lest && lest.verdi !== undefined) verdi = visKroner(lest.verdi);
+    if (
+      'verdi' in lest &&
+      lest.verdi !== undefined &&
+      Number.isSafeInteger(Math.round(lest.verdi * 100))
+    )
+      verdi = visKroner(lest.verdi);
   }
 </script>
 
