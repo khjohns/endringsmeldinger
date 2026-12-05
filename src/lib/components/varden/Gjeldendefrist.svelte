@@ -52,7 +52,8 @@
     color: var(--ink-2);
   }
   .gjeldende a {
-    color: var(--ink);
+    color: var(--brand);
+    text-decoration: underline;
     text-underline-offset: 3px;
   }
   .gjeldende a:hover {
