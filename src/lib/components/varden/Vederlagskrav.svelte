@@ -212,6 +212,9 @@
   const kanOppgiDatoen = $derived(girSaerskilt && !sisteKunnskapsdato);
   const saerskiltI = $derived(girSaerskilt ? null : saerskiltvarselet);
   const iDag = dagensDato();
+  // #2699: et krav lagt til fra korrespondanse er sendt den dagen dokumentet ble sendt.
+  const sendesDato = $derived(lagtTil?.dato || iDag);
+  const gisNaa = $derived(lagtTil ? KRAVSKJEMA.gittIDokumentetLagtTil : KRAVSKJEMA.gisIBrevet);
   // LV-U75: standpunktet til svaret på kravet som erstattes. Et krav lagt til har ingen brevtekst.
   const standpunktTil = $derived(lagtTil ? null : svarbrevet);
   const kommando = $derived(vederlagskravet(v, varslene, kanOppgiDatoen, !!standpunktTil));
@@ -353,7 +356,7 @@
 
   // Det som mangler vises først når TE har prøvd å se brevet (MM-U32).
   const mangler = $derived(
-    manglerIKravet(v, varslene, uid, navnet, kanOppgiDatoen ? (lagtTil?.dato ?? iDag) : null)
+    manglerIKravet(v, varslene, uid, navnet, kanOppgiDatoen ? sendesDato : null)
   );
   const iVarselseksjonen = (m: Mangel) =>
     /-(varsel|type|dato|dokument)-/.test(m.felt) || m.felt === id('klar-over');
@@ -411,6 +414,8 @@
     return p.form === null ? '–' : KRAVSKJEMA.utenBeloep;
   }
   // Panelet viser beløpet eller oppgjørsformen (U-15).
+  const fyltUt = (p: Postvalg) =>
+    p.form !== null && (p.form !== 'tilbud' || beloepTekst(p.beloep) !== null);
   const panelverdi = (p: Postvalg) =>
     !p.trukket && p.form && p.form !== 'tilbud' ? KRAVSKJEMA.formnavn[p.form] : beloeplinje(p);
   // Det endringslinja sammenligner: beløpet ved fast sum, ellers oppgjørsformen med detaljen.
@@ -439,9 +444,10 @@
 
   // Varslene: § 34.1.2 for hele kravet, § 34.1.3 med den særskilte posten, én rad per kravpost
   // som trenger et varsel, og varslene i saken som ingen kravpost viser til (prototype v4, U-12).
-  const varselI = (dokument: string | null) => {
+  /** `iKravet`: dokumentet er `null` fordi kravet gir varselet. */
+  const varselI = (dokument: string | null, iKravet = false) => {
     const b = brevMed(dokument);
-    if (!b) return KRAVSKJEMA.gisIBrevet;
+    if (!b) return iKravet ? gisNaa : KRAVSKJEMA.gisIBrevet;
     return b.art === 'krav' ? KRAVSKJEMA.gittMedKravet(b) : KRAVSKJEMA.gittI(b);
   };
   const klarOver = $derived(klarOverForholdet(u));
@@ -472,7 +478,7 @@
     if (valgt.art === 'saken') return KRAVSKJEMA.ikkeValgt;
     if (p.varsel.art !== 'kravet' && valgt.art === 'dokument' && valgt.dato)
       return KRAVSKJEMA.gittIDokumentet(valgt.type, valgt.dato);
-    return KRAVSKJEMA.gisIBrevet;
+    return gisNaa;
   }
   const smaa = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
   const medDokument = (p: Kravpostvalg) =>
@@ -556,7 +562,7 @@
           {
             id: id('saerskilt-seksjon'),
             tittel: KRAVSKJEMA.saerskilt,
-            status: panelverdi(v.saerskilt),
+            status: fyltUt(v.saerskilt) ? panelverdi(v.saerskilt) : KRAVSKJEMA.postenIkkeFyltUt,
           },
         ]
       : []),
@@ -604,7 +610,9 @@
           },
         ]
       : []),
-    { naar: iDag, hva: KRAVSKJEMA.tidslinjeSendes, kilde: KRAVSKJEMA.naarDuSender },
+    lagtTil
+      ? { naar: sendesDato, hva: KRAVSKJEMA.tidslinjeSendt, kilde: KRAVSKJEMA.iDokumentetLagtTil }
+      : { naar: iDag, hva: KRAVSKJEMA.tidslinjeSendes, kilde: KRAVSKJEMA.naarDuSender },
   ]);
 
   function seBrevet() {
@@ -676,6 +684,7 @@
         spoersmaal={KRAVSKJEMA.justert}
         valg={KRAVSKJEMA.justeringer}
         stablet
+        lett
         bind:verdi={post.justert}
         feil={feil(felt('justert'))}
       />
@@ -760,9 +769,9 @@
     <div class="postfot">
       <Knapp onclick={() => lukk(p)}>{KRAVSKJEMA.ferdig}</Knapp>
       {#if p.id && forrigePoster.has(p.id)}
-        <Knapp variant="lenke" onclick={() => trekk(p)}>{KRAVSKJEMA.trekk(navnet(p))}</Knapp>
+        <Knapp variant="lenke" iFlukt onclick={() => trekk(p)}>{KRAVSKJEMA.trekk(navnet(p))}</Knapp>
       {:else}
-        <Knapp variant="lenke" onclick={() => fjernNy(p)}>{KRAVSKJEMA.fjernNy}</Knapp>
+        <Knapp variant="lenke" iFlukt onclick={() => fjernNy(p)}>{KRAVSKJEMA.fjernNy}</Knapp>
       {/if}
     </div>
   </div>
@@ -810,7 +819,7 @@
     {/if}
     <div class="under">
       {#if p.trukket}
-        <p>{KRAVSKJEMA.trekket(navnet(p))}</p>
+        <p class="virkning">{KRAVSKJEMA.trekket(navnet(p))}</p>
       {:else}
         {#if endret}<p>{endret}</p>{/if}
         {#if vs && vs.art === 'kravet' && utenKravpost.some((x) => x.hjemmel === vs.hjemmel) && gjeldendeVarselvalg(v, p, vs).art === 'kravet'}
@@ -1018,7 +1027,8 @@
         id={id('standpunkt-felt')}
         merketAv={id('standpunkt-tittel')}
         hjelp={KRAVSKJEMA.standpunktHjelp}
-        rader={3}
+        rader={2}
+        vokser
         bind:verdi={() => v.standpunkt ?? '', (t) => (v.standpunkt = t)}
       />
     </section>
@@ -1140,7 +1150,7 @@
     <section class="seksjon kompakt">
       <p>{KRAVSKJEMA.trekket(KRAVSKJEMA.denSaerskilte)}</p>
       <div>
-        <Knapp variant="lenke" id={id('angre-saerskilt')} onclick={angreSaerskilt}
+        <Knapp variant="lenke" iFlukt id={id('angre-saerskilt')} onclick={angreSaerskilt}
           >{KRAVSKJEMA.angreTrekk(KRAVSKJEMA.denSaerskilte)}</Knapp
         >
       </div>
@@ -1180,17 +1190,21 @@
         </div>
         <div class="brevet">
           <span class="visually-hidden">{varselkolonner[2]}:</span>
-          <p>{varselI(vederlagsvarselet)}</p>
+          <p>{varselI(vederlagsvarselet, vederlagsvarselet === null)}</p>
           {#if vederlagsvarselet !== null && sendtLinjeFor('34.1.2')}
             <p class="dempet">{sendtLinjeFor('34.1.2')}</p>
           {/if}
-          {#if vederlagsvarselet === null && klarOver}
+          <!-- Et dokument datert før datoen TE ble klar over forholdet, gir ingen dager. -->
+          {#if vederlagsvarselet === null && klarOver && klarOver.dato <= sendesDato}
             <p class="dager">
-              {KRAVSKJEMA.dagerEtterKlarOver(kalenderdager(klarOver.dato, iDag), klarOver.dato)}
+              {KRAVSKJEMA.dagerEtterKlarOver(
+                kalenderdager(klarOver.dato, sendesDato),
+                klarOver.dato
+              )}
             </p>
           {/if}
           {#if foerste && vederlagsvarselet === null && kanRegistrereVarsel && onvarsle}
-            <Knapp variant="lenke" onclick={() => onvarsle(true, '34.1.2')}
+            <Knapp variant="lenke" iFlukt onclick={() => onvarsle(true, '34.1.2')}
               >{varselet('varsle', '34.1.2')}</Knapp
             >
           {/if}
@@ -1218,11 +1232,13 @@
           </div>
           <div class="brevet">
             <span class="visually-hidden">{varselkolonner[2]}:</span>
-            <p>{varselI(saerskiltI)}</p>
+            <p>{varselI(saerskiltI, saerskiltI === null)}</p>
             {#if !kanOppgiDatoen}
-              <p class="dempet">{KUNNSKAPSDATO.fast(sisteKunnskapsdato)}</p>
+              <p class={sisteKunnskapsdato ? 'dempet' : 'virkning'}>
+                {KUNNSKAPSDATO.fast(sisteKunnskapsdato)}
+              </p>
               {#if kunnskapsdatoVarselet && onkunnskapsdato}
-                <Knapp variant="lenke" onclick={() => onkunnskapsdato(kunnskapsdatoVarselet)}
+                <Knapp variant="lenke" iFlukt onclick={() => onkunnskapsdato(kunnskapsdatoVarselet)}
                   >{KUNNSKAPSDATO.egetBrevLenke(sisteKunnskapsdato !== null)}</Knapp
                 >
               {/if}
@@ -1234,7 +1250,7 @@
                 id={id('klar-over')}
                 etikett={KUNNSKAPSDATO.etikett}
                 hjelp={KUNNSKAPSDATO.hjelp}
-                maks={lagtTil?.dato ?? iDag}
+                maks={sendesDato}
                 valgfri
                 bind:verdi={
                   () => v.saerskilt?.klarOver ?? '',
@@ -1321,7 +1337,8 @@
         id={id('forbehold-felt')}
         merketAv={id('forbehold-tittel')}
         hjelp={KRAVSKJEMA.forbeholdHjelp}
-        rader={4}
+        rader={2}
+        vokser
         bind:verdi={v.forbehold}
       />
     </section>{/if}
@@ -1359,7 +1376,8 @@
     font-size: 14px;
   }
   .kolonner,
-  .linje {
+  .linje,
+  .sum {
     display: grid;
     grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.3fr) 56px minmax(0, 1fr) 56px;
     column-gap: var(--spacing-4);
@@ -1442,7 +1460,7 @@
   }
   .under a,
   .varsellinje a {
-    color: var(--ink);
+    color: var(--brand);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -1498,11 +1516,16 @@
     justify-content: space-between;
     gap: var(--spacing-3);
   }
+  /* Summen står i kolonnen for beløpene, med tomrommet for «Endre» til høyre (#2703). */
   .sum {
-    display: flex;
-    justify-content: space-between;
     font-size: 14px;
     font-weight: 600;
+  }
+  .sum > :first-child {
+    grid-column: 1 / 4;
+  }
+  .sum > .num {
+    text-align: right;
   }
   .leggtil {
     display: flex;
@@ -1531,6 +1554,11 @@
   .brevet .dempet {
     font-size: 12px;
   }
+  /* En virkning eller en opplysning som mangler, er ikke metadata (system.md, «Fire nivåer blekk»). */
+  .virkning {
+    color: var(--ink-2);
+    font-size: 14px;
+  }
   /* Dagene står som en opplysning, uten farge og uten vurdering (MM-U23, #2698). */
   .brevet .dager {
     color: var(--ink-2);
@@ -1538,9 +1566,6 @@
   /* Lenken til det egne brevet står ved teksten, ikke strukket over kolonnen (U-10 i BF-48). */
   .brevet :global(.knapp) {
     align-self: flex-start;
-    justify-content: flex-start;
-    margin-left: calc(-1 * var(--spacing-2));
-    text-align: left;
   }
   /* Det åpne varselet har radens fulle bredde, uten innrykk, og spørsmålene har brødtekstens
      størrelse som i resten av skjemaet (#2698). */
@@ -1569,8 +1594,12 @@
       color: var(--ink-3);
     }
     .linje,
-    .varselrad {
+    .varselrad,
+    .sum {
       grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .sum > :first-child {
+      grid-column: 1;
     }
     .linje > p,
     .brevet,
