@@ -191,6 +191,13 @@
     font-size: 14px;
     font-weight: 400;
   }
+  /* Inne i et åpent element har bare det valgte svaret flate (system.md, «To vekter på et valg»). */
+  .lett .valgkort:not(.valgt) {
+    background: transparent;
+  }
+  .lett .valgkort:not(.valgt):hover {
+    background: var(--surface-inset);
+  }
   .lett .valgkort {
     border-color: transparent;
   }

@@ -141,7 +141,10 @@
 
 {#snippet knappen()}{@render sendeknappen(false)}{/snippet}
 
-{#snippet sendeknapp()}{@render sendeknappen(true)}{/snippet}
+{#snippet sendeknapp()}
+  {@render sendeknappen(true)}
+  {#if side.smal}<div class="forkast-smal">{@render forkast()}</div>{/if}
+{/snippet}
 
 {#snippet brevet(b: Brevet, ramme: 'kant' | 'innfelt')}
   <Brev
@@ -168,7 +171,7 @@
   >
 {/snippet}
 
-<!-- #2696: stegviseren og «Forkast utkast» flyttes under 1180 px. -->
+<!-- #2696: under 1180 px står stegviseren over arket og «Forkast utkast» under sendeknappen. -->
 {#snippet stegene()}
   {#if sendes && !lagtTil}<div class="steg"><Brevsteg /></div>{/if}
 {/snippet}
@@ -228,7 +231,7 @@
         {#if !side.smal}{@render stegene()}{/if}
         {@render panel(knapp ? sendeknapp : undefined)}
       </div>
-      {#if side.smal}<div class="forkast-smal">{@render forkast()}</div>{/if}
+      {#if side.smal && !knapp}<div class="forkast-smal">{@render forkast()}</div>{/if}
       {@render stoettekort?.()}
       {@render tidslinje()}
     {/if}
