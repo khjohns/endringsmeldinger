@@ -67,24 +67,26 @@ describe('Varden med brukerforløpet BF-01', () => {
     );
   });
 
-  it('panelet til venstre felles inn mens brevet leses ved siden av skjemaet, og kommer tilbake når brevet lukkes (oppdragsgiver 30.10, #1391)', async () => {
+  it('panelet til venstre står når brevet leses ved siden av skjemaet, og oversikten og skjemaet har den samme rammen med to ark (system.md, «Panelet står fra 1900 px» og «Sidene i saken har én ramme», U-16 i BF-44)', async () => {
     aapne('bh-har-mottatt-vederlagskravet');
-    await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
+    const skallet = () => document.querySelector('.varden');
     // Gruppene i panelet står bare når panelet står.
     const omslaget = () => screen.queryByRole('list', { name: 'Krav' });
+    expect(await screen.findByRole('button', { name: 'Svar på kravet' })).toBeInTheDocument();
+    expect(skallet()).toHaveClass('toArk');
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Svar på kravet' }));
+    expect(skallet()).toHaveClass('toArk');
     expect(omslaget()).toBeInTheDocument();
 
-    // Der panelet er felt inn, står sporene i topplinja (U-16 i BF-44, #1899 punkt 4).
     await fireEvent.click(screen.getByRole('button', { name: 'Les brevet ved siden av' }));
-    expect(omslaget()).toBeNull();
-    const sporene = screen.getByRole('navigation', { name: 'Forholdet og kravene i saken' });
-    expect(within(sporene).getByRole('button', { name: 'Vederlagsjustering' })).toHaveAttribute(
-      'aria-current',
-      'page'
-    );
-
-    await fireEvent.click(screen.getByRole('button', { name: 'Lukk brevet' }));
+    expect(screen.getByRole('button', { name: 'Lukk brevet' })).toBeInTheDocument();
     expect(omslaget()).toBeInTheDocument();
+    expect(skallet()).not.toHaveClass('innfelt');
+    // Sporene står ett sted om gangen, i panelet (system.md, «Panelet står fra 1900 px»).
+    expect(
+      screen.getAllByRole('navigation', { name: 'Forholdet og kravene i saken' })
+    ).toHaveLength(1);
   });
 
   it('saksomslaget har partene øverst og prosjektet nederst, og et navn som mangler, står ikke der (panel B, #1899 punkt 1, #1398)', async () => {

@@ -30,7 +30,6 @@
     virkninger,
     onbrevkontroll,
     onforkast,
-    onvedsiden,
   }: {
     kjernesak: Kjernesakkontekst;
     u: Utledning;
@@ -43,7 +42,6 @@
       k: TilBrevkontrollen & { viserTil: Brevet; vedlegg: ReturnType<typeof vedleggskart> }
     ) => void;
     onforkast: () => void;
-    onvedsiden?: (vedSiden: boolean) => void;
   } = $props();
   const uid = $props.id();
   const id = (felt: string) => `${uid}-${felt}`;
@@ -102,7 +100,6 @@
   {kjernesak}
   {u}
   avsender={part}
-  {onvedsiden}
   {flyt}
   {mangler}
   manglerTittel={INNLEGGET.mangler}

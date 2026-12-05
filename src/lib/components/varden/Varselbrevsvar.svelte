@@ -48,7 +48,6 @@
     valg = $bindable({}),
     onbrevkontroll,
     onforkast,
-    onvedsiden,
     onforholdet,
   }: {
     kjernesak: Kjernesakkontekst;
@@ -60,8 +59,6 @@
     onbrevkontroll: (k: TilBrevkontrollen) => void;
     /** BH har bekreftet at utkastet skal forkastes. */
     onforkast: () => void;
-    /** Brevet leses i en ramme ved siden av skjemaet, eller ikke lenger. */
-    onvedsiden?: (vedSiden: boolean) => void;
     /** Åpner siden for forholdet uten å forkaste svarutkastet. */
     onforholdet?: () => void;
   } = $props();
@@ -328,7 +325,6 @@
   {skjemapunkter}
   {onbrevkontroll}
   {onforkast}
-  {onvedsiden}
   {forbeholdene}
   egnePunkter
 >

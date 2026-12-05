@@ -81,7 +81,6 @@
     onbrevkontroll,
     onforkast,
     onregistrert,
-    onvedsiden,
     sakslenke,
     lagtTil = null,
     onavbrudd,
@@ -104,8 +103,6 @@
     onregistrert: (kravetStaar: boolean) => void;
     /** TE retter varseldatoen i et eget brev, og utkastet står (U-10 i BF-50). */
     onrett?: (gjelder: string) => void;
-    /** Brevet leses ved siden av skjemaet, så panelet til venstre felles inn (system.md). */
-    onvedsiden?: (vedSiden: boolean) => void;
     /** Lenken til en annen sak i prosjektet, som en forlengelse av en frist står i (U-2). */
     sakslenke?: (sakId: string) => string;
     /**
@@ -737,7 +734,6 @@
   {u}
   avsender="TE"
   sendes={!registreres}
-  {onvedsiden}
   oppfolging={foresporselsbrev
     ? { tekst: SKJEMA.svarerPaa(foresporselsbrev), brev: foresporselsbrev }
     : eldre
