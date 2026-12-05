@@ -142,7 +142,7 @@
 
 {#snippet sendeknapp()}
   {@render sendeknappen(true)}
-  {#if side.smal}<div class="forkast-smal">{@render forkast()}</div>{/if}
+  {#if side.smal}<div>{@render forkast()}</div>{/if}
 {/snippet}
 
 {#snippet brevet(b: Brevet, ramme: 'kant' | 'innfelt')}
@@ -228,7 +228,7 @@
         {#if !side.smal}{@render stegene()}{/if}
         {@render panel(knapp ? sendeknapp : undefined)}
       </div>
-      {#if side.smal && !knapp}<div class="forkast-smal">{@render forkast()}</div>{/if}
+      {#if side.smal && !knapp}<div>{@render forkast()}</div>{/if}
       {@render stoettekort?.()}
       {@render tidslinje()}
     {/if}
@@ -267,9 +267,6 @@
   }
   .skjemafot.skilt {
     border-top: var(--rule);
-  }
-  .forkast-smal {
-    padding-inline: var(--spacing-2);
   }
   .handling {
     display: flex;
