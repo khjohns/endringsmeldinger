@@ -175,6 +175,11 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     const panel = within(screen.getByRole('region', { name: 'Punktene i brevet' }));
     expect(panel.getByText('Fristforlengelse')).toBeVisible();
     expect(panel.queryByText(/^\d+\./)).toBeNull();
+    // #2696: panelet er det samme som i vederlagskravet, og dagene leses fortsatt opp (WCAG 4.1.3).
+    expect(panel.getByText(/Sluttfristen: 10 dager/).closest('[aria-live]')).toHaveAttribute(
+      'aria-live',
+      'polite'
+    );
     await seBrevet();
     expect(sendt).toHaveLength(1);
     // Brevet har fortsatt numrene, med varselet først.

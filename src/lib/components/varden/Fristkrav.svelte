@@ -734,7 +734,7 @@
         ? { tekst: KRAVSKJEMA.folgerOpp(forrige, svaret), brev: svaret ?? forrige }
         : paaberopelsen
           ? {
-              // Som i vederlagskravet (#2696).
+              // Linja om forholdet har navnet på forholdet når det er kjent (#2696).
               tekst: forholdet
                 ? KRAVSKJEMA.forholdet(forholdet.navn, paaberopelsen)
                 : KRAVSKJEMA.paaberoptI(paaberopelsen),
@@ -771,6 +771,7 @@
       aktiv={aktivt.punkt}
       venter={panelet.find((p) => p.venter)?.id ?? null}
       handling={sendeknapp}
+      levende
     />
   {/snippet}
   {#snippet tidslinje()}
@@ -1011,7 +1012,9 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-3);
+    margin-block: var(--spacing-2);
     padding: var(--spacing-4);
+    border-bottom: 0;
     background: var(--surface-inset);
     border-radius: var(--r-innfelt);
   }

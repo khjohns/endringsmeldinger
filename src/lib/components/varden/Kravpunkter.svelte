@@ -22,6 +22,7 @@
     aktiv = null,
     venter = null,
     status,
+    levende = false,
   }: {
     punkter: {
       id: string;
@@ -53,6 +54,8 @@
     venter?: string | null;
     /** Teksten under knappen når parten legger til et krav (OV-U80). */
     status?: string;
+    /** Punktene leses opp når de endres, som dagene i fristkravet. */
+    levende?: boolean;
   } = $props();
   const uid = $props.id();
 </script>
@@ -62,7 +65,7 @@
     <h2 id={`${uid}-tittel`}>{KRAVSKJEMA.punktene}</h2>
     {#if hjelp}<p class="dempet">{hjelp}</p>{/if}
   </div>
-  <ol class="punkter">
+  <ol class="punkter" aria-live={levende ? 'polite' : undefined}>
     {#each punkter as p (p.id)}
       <li
         class:aktiv={aktiv === p.id}

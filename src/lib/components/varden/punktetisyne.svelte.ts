@@ -29,7 +29,7 @@ export function punktetISyne(avsnitt: () => readonly string[]): { readonly punkt
     const planlegg = (e?: Event) => {
       if (e?.target instanceof Element) {
         const forste = document.getElementById(ider[0] ?? '');
-        if (!forste || !e.target.contains(forste)) return;
+        if (!forste || e.target === forste || !e.target.contains(forste)) return;
         rulleflate = e.target;
       } else if (e?.target === document) rulleflate = document.scrollingElement;
       cancelAnimationFrame(ramme);
