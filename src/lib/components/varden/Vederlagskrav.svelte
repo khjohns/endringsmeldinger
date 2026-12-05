@@ -414,6 +414,8 @@
     return p.form === null ? '–' : KRAVSKJEMA.utenBeloep;
   }
   // Panelet viser beløpet eller oppgjørsformen (U-15).
+  const fyltUt = (p: Postvalg) =>
+    p.form !== null && (p.form !== 'tilbud' || beloepTekst(p.beloep) !== null);
   const panelverdi = (p: Postvalg) =>
     !p.trukket && p.form && p.form !== 'tilbud' ? KRAVSKJEMA.formnavn[p.form] : beloeplinje(p);
   // Det endringslinja sammenligner: beløpet ved fast sum, ellers oppgjørsformen med detaljen.
@@ -560,7 +562,7 @@
           {
             id: id('saerskilt-seksjon'),
             tittel: KRAVSKJEMA.saerskilt,
-            status: panelverdi(v.saerskilt),
+            status: fyltUt(v.saerskilt) ? panelverdi(v.saerskilt) : KRAVSKJEMA.ikkeFyltUt,
           },
         ]
       : []),

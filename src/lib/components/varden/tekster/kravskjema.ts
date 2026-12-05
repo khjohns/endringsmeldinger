@@ -223,6 +223,7 @@ export const KRAVSKJEMA = haerdet({
     `${n === 1 ? '1 varsel' : `${n} varsler`} · ${iBrevet} ${lagtTil ? 'gitt i dokumentet' : 'gis i dette brevet'}`,
   skrevet: 'Skrevet',
   ikkeSkrevet: 'Ikke skrevet',
+  ikkeFyltUt: 'Ikke fylt ut',
   forbeholdPunkt: 'Forbehold',
   fasteBeloep: 'Faste beløp',
   anslagIkkeKrevd: 'Anslag og overslag, ikke krevd',
