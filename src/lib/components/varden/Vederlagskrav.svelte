@@ -1,7 +1,8 @@
 <!--
   TEs krav om vederlagsjustering (BF-14, prototype v4, økt 3 i #1663). Skjemaet har kravpostene,
   den særskilte vederlagsjusteringen, «Varslene» som følger av postene, og forbeholdet. Panelet
-  til høyre har punktene og summene (U-15, U-16), og tidslinja står under (U-17).
+  til høyre har punktene og summene, uten brevets numre (U-15, U-16), og tidslinja står under
+  (U-17). Det første kravet i sporet sier det under brevtittelen (U-3 i BF-51).
 
   Kravpostene står som leselinjer, og én er åpen om gangen (`system.md`, «Én leselinje til du
   åpner»). Et nytt krav begynner med én åpen post, og en ny versjon har alle postene som ikke er
@@ -12,7 +13,7 @@
 <script lang="ts">
   import { KRAVTITTEL } from '#kjerne/frosset/brevtittel.ts';
   import { untrack } from 'svelte';
-  import { erKravpostpunkt, FORBEHOLDET, kroner } from '#kjerne/frosset/tekst.ts';
+  import { kroner } from '#kjerne/frosset/tekst.ts';
   import {
     harProduktivitetspost,
     kravposterI,
@@ -21,9 +22,13 @@
   import type { Kravpost } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/utled.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
-  import { harTekst } from '#lib/kjernesak/brevtekst.ts';
-  import { nesteKravErDetFoerste, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
+    nesteKravErDetFoerste,
+    varsleneISporet,
+    type Kjernesakkontekst,
+  } from '#lib/kjernesak/kontekst.svelte.ts';
+  import {
+    arbeidetI,
     kravetErDetFoersteVarselet,
     varseletFoerKravet,
     varslenePerKravpost,
@@ -33,9 +38,8 @@
     type Varselet,
   } from '#lib/kjernesak/vederlagskrav.ts';
   import Tekstomraade from './Tekstomraade.svelte';
+  import Varselveien from './Varselveien.svelte';
   import Brevskjema from './Brevskjema.svelte';
-  import Foerstekrav from './Foerstekrav.svelte';
-  import Sendevalg from './Sendevalg.svelte';
   import { kanVarsle, type Vederlagsvarselhjemmel } from './vederlagsvarsel';
   import Knapp from './Knapp.svelte';
   import Datofelt from './Datofelt.svelte';
@@ -65,6 +69,7 @@
     forholdetISaken,
     klarOverForholdet,
     kunnskapsdatoTilbudt,
+    rettetDato,
     sisteKunnskapsdatoen,
     type Brevet,
     type Brevref,
@@ -76,8 +81,10 @@
     KUNNSKAPSDATO,
     LEGG_TIL,
     OPPGITT,
+    RETTING,
+    TOMT_SPOR,
+    varselet,
   } from './tekster';
-  import { punktoverskriftene } from './svarskjema';
   import {
     PNS_GRENSE,
     fordelingenPaaPns,
@@ -113,6 +120,7 @@
     onlagttil = () => {},
     onkunnskapsdato,
     onvarsle,
+    ontilSporet,
   }: {
     kjernesak: Kjernesakkontekst;
     u: Utledning;
@@ -134,10 +142,12 @@
     /** TE oppgir eller endrer datoen etter § 34.1.3 i et eget brev, og utkastet står (U-10 i BF-48). */
     onkunnskapsdato?: (varselet: string) => void;
     /**
-     * «Bare varsle, uten krav» (U-1 i BF-37), som registrering når `registrer`, og med varselet etter
-     * `hjemmel` fra påminnelsen ved det første kravet (U-3 i BF-51).
+     * Registreringen av varselet etter `hjemmel`, fra raden for varselet i «Varslene» i det første
+     * kravet (U-3 i BF-51).
      */
     onvarsle?: (registrer: boolean, hjemmel?: Vederlagsvarselhjemmel) => void;
+    /** Til siden for vederlagsjusteringen, der varselet sendes, og utkastet står (svar 1 A i #2697). */
+    ontilSporet?: () => void;
   } = $props();
   const uid = $props.id();
   const id = (felt: string) => `${uid}-${felt}`;
@@ -151,13 +161,15 @@
   if (!eldreValg && valg === null) valg = startvalg(u);
   const v = $derived(eldreValg ?? valg!);
 
-  // U-1 i BF-37: «Bare varsle, uten krav», når kjernen tilbyr et varsel i vederlaget. Varselet
-  // registreres når det ikke kan sendes fra løsningen (VS-U16), og fra påminnelsen (U-3 i BF-51).
+  // Svar 1 A i #2697: kravskjemaet sier hvor varselet sendes eller legges til, når kjernen tilbyr et
+  // varsel i vederlaget. Varselet kan bare legges til når det ikke kan sendes (VS-U16).
   const { kanSende: kanSendeVarsel, kanRegistrere: kanRegistrereVarsel } = $derived(
     kanVarsle(kjernesak.handlinger)
   );
-  const visSendevalget = $derived(
-    !!onvarsle && !lagtTil && !eldre && (kanSendeVarsel || kanRegistrereVarsel)
+  // U-3 i BF-51: det første kravet i sporet sier det i linjene under brevtittelen.
+  const foerste = $derived(!lagtTil && nesteKravErDetFoerste(u, 'vederlag'));
+  const visVarselveien = $derived(
+    !!ontilSporet && !lagtTil && !eldre && (kanSendeVarsel || kanRegistrereVarsel)
   );
 
   const forrige = $derived(utgangspunktet(u, 'vederlag', eldre));
@@ -482,7 +494,21 @@
       return vs ? [{ p, vs }] : [];
     })
   );
-  const antallVarsler = $derived(1 + (v.saerskilt ? 1 : 0) + postvarsler.length);
+  // U-3 i BF-51: i det første kravet står varselet etter punkt 34.1.3 fra før som egen rad.
+  const saerskiltFraFoer = $derived(!v.saerskilt && foerste && !!saerskiltvarselet);
+  const antallVarsler = $derived(
+    1 + (v.saerskilt || saerskiltFraFoer ? 1 : 0) + postvarsler.length + utenKravpost.length
+  );
+  // U-3 i BF-51: i det første kravet står datoen hvert varsel ble sendt, oppgitt eller rettet.
+  const sporvarslene = $derived(foerste ? varsleneISporet(u, 'vederlag') : []);
+  const sendtLinje = (x: (typeof sporvarslene)[number] | undefined): string | null => {
+    if (!x) return null;
+    const rettet = rettetDato(u, x.id);
+    if (rettet) return RETTING.iSvaret(rettet, 'varselet');
+    return x.sendt ? KRAVSKJEMA.sendtDato(x.sendt, x.oppgitt) : null;
+  };
+  const sendtLinjeFor = (hjemmel: '34.1.2' | '34.1.3') =>
+    sendtLinje(sporvarslene.find((x) => x.hjemmel === hjemmel));
   const iBrevet = $derived(
     (vederlagsvarselet === null ? 1 : 0) +
       (v.saerskilt && girSaerskilt ? 1 : 0) +
@@ -491,37 +517,8 @@
           vs.art === 'kravet' && ['kravet', 'ingen'].includes(gjeldendeVarselvalg(v, p, vs).art)
       ).length
   );
-  // Postene må velges før varslene som følger av dem. I brevet kommer varslene først.
-  // Skjemaets plassering gir derfor ikke punktnummeret. Det leses av brevets overskrift.
-  const overskrifterIBrevet = $derived.by(() => {
-    const brev = lagtTil || mangler.length ? null : kjernesak.brev(kommando, vedlegg);
-    return punktoverskriftene(harTekst(brev) ? brev.avsnitt : undefined);
-  });
-  const posttittel = $derived(
-    [...overskrifterIBrevet].find(([punkt]) => erKravpostpunkt(punkt))?.[1] ?? KRAVSKJEMA.postene
-  );
-  const saerskilttittel = $derived(
-    overskrifterIBrevet.get('produktivitet') ?? KRAVSKJEMA.saerskilt
-  );
-  const forbeholdstittel = $derived(
-    overskrifterIBrevet.get(FORBEHOLDET) ?? KRAVSKJEMA.forbeholdPunkt
-  );
-  const varseletsTittel = (hjemmel: '34.1.2' | '34.1.3') =>
-    overskrifterIBrevet.get(hjemmel) ?? KRAVSKJEMA.varselnavn[hjemmel];
-  const brevpunkteneOmVarsler = $derived(
-    (['34.1.2', '34.1.3'] as const).flatMap((hjemmel) => {
-      const tittel = overskrifterIBrevet.get(hjemmel);
-      return tittel
-        ? [
-            {
-              id: id(`varsel-${hjemmel}`),
-              tittel,
-              status: varselI(hjemmel === '34.1.2' ? vederlagsvarselet : saerskiltI),
-            },
-          ]
-        : [];
-    })
-  );
+  // Postene står før varslene, som følger av dem, og brevet har varslene først. Seksjonene og
+  // panelet har derfor skjemaets titler og ikke brevets numre (U-15 i BF-14).
   const punkter = $derived([
     ...(standpunktTil
       ? [
@@ -534,7 +531,7 @@
       : []),
     {
       id: id('postene'),
-      tittel: posttittel,
+      tittel: KRAVSKJEMA.postene,
       status: KRAVSKJEMA.antallPoster(med.length),
       poster: v.poster.map((p) => ({
         noekkel: p.noekkel,
@@ -549,27 +546,23 @@
       ? [
           {
             id: id('saerskilt-seksjon'),
-            tittel: saerskilttittel,
+            tittel: KRAVSKJEMA.saerskilt,
             status: panelverdi(v.saerskilt),
           },
         ]
       : []),
-    ...(brevpunkteneOmVarsler.length
-      ? brevpunkteneOmVarsler
-      : [
-          {
-            id: id('varslene'),
-            tittel: KRAVSKJEMA.varslene,
-            status: KRAVSKJEMA.antallVarsler(antallVarsler, iBrevet, !!lagtTil),
-          },
-        ]),
+    {
+      id: id('varslene'),
+      tittel: KRAVSKJEMA.varslene,
+      status: KRAVSKJEMA.antallVarsler(antallVarsler, iBrevet, !!lagtTil),
+    },
     // OV-U80: et krav lagt til har ikke noe forbehold.
     ...(lagtTil
       ? []
       : [
           {
             id: id('forbehold'),
-            tittel: forbeholdstittel,
+            tittel: KRAVSKJEMA.forbeholdPunkt,
             status: v.forbehold.trim() ? KRAVSKJEMA.skrevet : KRAVSKJEMA.ikkeSkrevet,
           },
         ]),
@@ -956,7 +949,11 @@
     : kravbrevet
       ? { tekst: KRAVSKJEMA.folgerOpp(kravbrevet, svarbrevet), brev: lesbart }
       : forholdet && paaberopelsen
-        ? { tekst: KRAVSKJEMA.forholdet(forholdet.navn, paaberopelsen), brev: lesbart }
+        ? {
+            tekst: KRAVSKJEMA.forholdet(forholdet.navn, paaberopelsen),
+            brev: lesbart,
+            merknad: foerste ? TOMT_SPOR.foersteKrav('vederlag') : undefined,
+          }
         : null}
   {lagtTil}
   avbrudd={onavbrudd ? { hva: 'krav', leggTil: onavbrudd } : null}
@@ -995,21 +992,8 @@
     <Tidslinje brev={sporbrev} datoer={datoerISporet(u, 'vederlag')} {utfylt} />
   {/snippet}
 
-  {#if visSendevalget}
-    <Sendevalg
-      navn={id('hva')}
-      hva="krav"
-      onvelg={() => onvarsle?.(!kanSendeVarsel || !!valg?.varsling?.utenfor)}
-    />
-  {/if}
-
-  {#if !lagtTil && nesteKravErDetFoerste(u, 'vederlag')}
-    <Foerstekrav
-      {u}
-      spor="vederlag"
-      hjemmel="34.1.2"
-      onregistrer={kanRegistrereVarsel && onvarsle ? () => onvarsle(true, '34.1.2') : undefined}
-    />
+  {#if visVarselveien && ontilSporet}
+    <Varselveien spor="vederlag" kanSende={kanSendeVarsel} ontil={ontilSporet} />
   {/if}
 
   {#if standpunktTil}
@@ -1036,7 +1020,7 @@
     aria-labelledby={`${id('postene-tittel')} ${id('postene-hjemmel')}`}
   >
     <div class="seksjonshode">
-      <h3 id={id('postene-tittel')}>{posttittel}</h3>
+      <h3 id={id('postene-tittel')}>{KRAVSKJEMA.postene}</h3>
       <Hjemmel id={id('postene-hjemmel')} numre={KRAVSKJEMA.posteneHjemmel} />
     </div>
     <p class="intro">{KRAVSKJEMA.posteneIntro}</p>
@@ -1087,7 +1071,7 @@
       aria-labelledby={`${id('saerskilt-tittel')} ${id('saerskilt-hjemmel')}`}
     >
       <div class="seksjonshode">
-        <h3 id={id('saerskilt-tittel')}>{saerskilttittel}</h3>
+        <h3 id={id('saerskilt-tittel')}>{KRAVSKJEMA.saerskilt}</h3>
         <Hjemmel id={id('saerskilt-hjemmel')} numre={KRAVSKJEMA.saerskiltHjemmel} />
       </div>
       <p class="intro">{KRAVSKJEMA.saerskiltIntro}</p>
@@ -1177,24 +1161,45 @@
       <li class="varselrad" id={id('varsel-34.1.2')}>
         <span class="punkt">34.1.2</span>
         <div class="hva">
-          <h4>{varseletsTittel('34.1.2')}</h4>
+          <h4>{KRAVSKJEMA.varselnavn['34.1.2']}</h4>
           <p class="dempet">{KRAVSKJEMA.gjelderHele}</p>
         </div>
         <div class="brevet">
           <span class="visually-hidden">{varselkolonner[2]}:</span>
           <p>{varselI(vederlagsvarselet)}</p>
+          {#if vederlagsvarselet !== null && sendtLinjeFor('34.1.2')}
+            <p class="dempet">{sendtLinjeFor('34.1.2')}</p>
+          {/if}
           {#if vederlagsvarselet === null && klarOver}
             <p class="dempet">
               {KRAVSKJEMA.dagerEtterKlarOver(kalenderdager(klarOver.dato, iDag), klarOver.dato)}
             </p>
           {/if}
+          {#if foerste && vederlagsvarselet === null && kanRegistrereVarsel && onvarsle}
+            <Knapp variant="lenke" onclick={() => onvarsle(true, '34.1.2')}
+              >{varselet('varsle', '34.1.2')}</Knapp
+            >
+          {/if}
         </div>
       </li>
-      {#if v.saerskilt}
+      {#if saerskiltFraFoer && saerskiltvarselet}
         <li class="varselrad" id={id('varsel-34.1.3')}>
           <span class="punkt">34.1.3</span>
           <div class="hva">
-            <h4>{varseletsTittel('34.1.3')}</h4>
+            <h4>{KRAVSKJEMA.varselnavn['34.1.3']}</h4>
+            <p class="dempet">{KRAVSKJEMA.ingenPostViserTil}</p>
+          </div>
+          <div class="brevet">
+            <span class="visually-hidden">{varselkolonner[2]}:</span>
+            <p>{varselI(saerskiltvarselet)}</p>
+            {#if sendtLinjeFor('34.1.3')}<p class="dempet">{sendtLinjeFor('34.1.3')}</p>{/if}
+          </div>
+        </li>
+      {:else if v.saerskilt}
+        <li class="varselrad" id={id('varsel-34.1.3')}>
+          <span class="punkt">34.1.3</span>
+          <div class="hva">
+            <h4>{KRAVSKJEMA.varselnavn['34.1.3']}</h4>
             <p class="dempet">{KRAVSKJEMA.gjelderSaerskilt}</p>
           </div>
           <div class="brevet">
@@ -1269,9 +1274,15 @@
           <span class="punkt">{x.hjemmel}</span>
           <div class="hva">
             <h4>{KRAVSKJEMA.varselnavn[x.hjemmel]}</h4>
+            {#if arbeidetI(u, x.id)}<p class="dempet">{arbeidetI(u, x.id)}</p>{/if}
             <p class="dempet">{KRAVSKJEMA.ingenPostViserTil}</p>
           </div>
-          <div class="brevet"><p>{varselI(x.dokument)}</p></div>
+          <div class="brevet">
+            <p>{varselI(x.dokument)}</p>
+            {#if sendtLinje(sporvarslene.find((y) => y.id === x.id))}
+              <p class="dempet">{sendtLinje(sporvarslene.find((y) => y.id === x.id))}</p>
+            {/if}
+          </div>
         </li>
       {/each}
     </ul>
@@ -1289,7 +1300,7 @@
   {:else}<section class="seksjon" id={id('forbehold')} aria-labelledby={id('forbehold-tittel')}>
       <div class="seksjonshode">
         <h3 class="fyller" id={id('forbehold-tittel')}>
-          <Valgfri>{forbeholdstittel}</Valgfri>
+          <Valgfri>{KRAVSKJEMA.forbeholdPunkt}</Valgfri>
         </h3>
       </div>
       <Tekstomraade
@@ -1509,7 +1520,9 @@
   /* Lenken til det egne brevet står ved teksten, ikke strukket over kolonnen (U-10 i BF-48). */
   .brevet :global(.knapp) {
     align-self: flex-start;
+    justify-content: flex-start;
     margin-left: calc(-1 * var(--spacing-2));
+    text-align: left;
   }
   .varselvalgene {
     grid-column: 2 / -1;

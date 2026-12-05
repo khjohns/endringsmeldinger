@@ -27,12 +27,6 @@ export const FRISTKRAV = haerdet({
   varseletSendt: (b: Brevref & { sendt: string | null }, etter: number | null) =>
     `Varselet ble sendt ${dato(b.sendt ?? b.registrert)} i ${brevref(b)}.${etter === null ? '' : ` Det var ${etter} kalenderdager etter at du ble klar over forholdet.`}`,
   // U-13: varselet alene, uten dager (VS-U15).
-  kravMedDager: 'Du krever et antall dager for hver frist.',
-  varsleSenere: 'Varsle nå, og krev dagene senere',
-  bareVarsel: 'Du varsler om fristforlengelse uten å kreve et antall dager nå.',
-  krevDager: 'Krev et antall dager for hver frist',
-  hvaHjelp:
-    'Du skal varsle uten ugrunnet opphold. Det gjelder også før du kan angi antall dager (punkt 33.4). Varselet om fristforlengelse gis i dette brevet hvis du ikke har varslet før.',
   varselAleneHjelp:
     'Varsles det for sent, tapes kravet på fristforlengelse. Når du har grunnlag for å beregne omfanget, skal du uten ugrunnet opphold angi og begrunne antall dager (punkt 33.6.1).',
   hvordanVarsler: 'Hvordan varsler du?',

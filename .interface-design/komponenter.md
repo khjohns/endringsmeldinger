@@ -25,7 +25,6 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Felt`](../src/lib/components/varden/Felt.svelte) | 4 | Rammen rundt et felt i skjemaene: labelen over, hjelpeteksten under labelen, feltet og feilmeldingen under (system.md, «Feltene står under hverandre», #2119). |
 | [`Feltetikett`](../src/lib/components/varden/Feltetikett.svelte) | 2 | Labelen over et felt i skjemaene, med «Valgfri» til høyre på linja (system.md, «Feltene står under hverandre» og «Høyst tre nivåer av flater», #2059). |
 | [`Filvalg`](../src/lib/components/varden/Filvalg.svelte) | 3 | Filvalget i Varden (F-7 i BF-05, #1037): nettleserens filvelger, som i skissen, med filene lastet opp etter hvert som de velges. |
-| [`Foerstekrav`](../src/lib/components/varden/Foerstekrav.svelte) | 2 | Påminnelsen øverst i skjemaet for det første kravet i sporet (U-3 i BF-51, OV-U3): at kravet er det første, og varslene i sporet med brevet og datoen, sendt herfra eller oppgitt (OV-U5). |
 | [`Forbeholdet`](../src/lib/components/varden/Forbeholdet.svelte) | 2 | Forbeholdet etter GR-U34 i kortet «Kravet og svaret», én gang: det svaret ble sendt med, og stillingen i forholdet nå (U-3 og D-3 i BF-44, D-11 i BF-45), med lenke til forholdet. |
 | [`Forholdsgrunn`](../src/lib/components/varden/Forholdsgrunn.svelte) | 5 | Grunnen fra svaret på forholdet i «Gjelder hvis» i svaret på et krav. |
 | [`Forkastutkast`](../src/lib/components/varden/Forkastutkast.svelte) | 5 | «Forkast utkast» nederst i utkastet, med en dialog som spør først (oppdragsgiver 06.11 og 07.11, PR 1650). |
@@ -41,14 +40,13 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Linjefelt`](../src/lib/components/varden/Linjefelt.svelte) | 8 | Et felt i skjemaene med labelen over, hjelpeteksten under labelen, feltet med enheten og feilmeldingen under (system.md, «Feltene står under hverandre», #1925). |
 | [`Maalrad`](../src/lib/components/varden/Maalrad.svelte) | 2 | Én rad på målestokken i kortet «Kravet og svaret» (BF-44 og BF-45, U-2): navnet og verdien, og målet under, åpent for kravet og fylt for et lag i svaret. |
 | [`Manglene`](../src/lib/components/varden/Manglene.svelte) | 3 | Oppsummeringen øverst i et krav- eller svarskjema av det som mangler før brevet kan lages, med en lenke til hvert felt (MM-U32). |
-| [`Melding`](../src/lib/components/varden/Melding.svelte) | 17 | Feil, kvittering eller informasjon på nøytral flate (system.md, «En feil har én form»). |
+| [`Melding`](../src/lib/components/varden/Melding.svelte) | 16 | Feil, kvittering eller informasjon på nøytral flate (system.md, «En feil har én form»). |
 | [`NySak`](../src/lib/components/varden/NySak.svelte) | 2 | Skjemaet for ny sak (BF-05, #1481): TE velger forholdet, skriver tittelen og beskrivelsen, oppgir datoen og kontrollerer brevet før det sendes. |
 | [`Postliste`](../src/lib/components/varden/Postliste.svelte) | 2 | Postene i et svar med én åpen post om gangen; de andre står som en leselinje med svaret slik det står i brevet (#1739, system.md). |
 | [`Sammekorrespondanse`](../src/lib/components/varden/Sammekorrespondanse.svelte) | 3 | Valget av korrespondansen motparten har lagt til, som korrespondansen som legges til er samme korrespondanse som (OV-U131). |
 | [`Sendeknapp`](../src/lib/components/varden/Sendeknapp.svelte) | 6 | Primærknappen i et skjema, med sendehindringen under (system.md, «En knapp er aldri sperret», #2118). |
-| [`Sendevalg`](../src/lib/components/varden/Sendevalg.svelte) | 2 | Valget øverst i kravskjemaet for vederlaget: kravet, eller «Bare varsle, uten krav» (U-1 i BF-37, U-11 i BF-14). |
 | [`Sitat`](../src/lib/components/varden/Sitat.svelte) | 2 | Et sitat fra et brev utenfor brevet, med etiketten for hva det er: utdraget i tråden og setningen om endringsordren i svarskjemaet for forholdet (#2035). |
-| [`Spoersmaal`](../src/lib/components/varden/Spoersmaal.svelte) | 8 | Et spørsmål i et skjema: overskriften med bestemmelsen i NS 8407 som dempet tekst (OV-U75, «Høyst tre nivåer av flater» i `system.md`), feltene under (#1925, #2035). |
+| [`Spoersmaal`](../src/lib/components/varden/Spoersmaal.svelte) | 7 | Et spørsmål i et skjema: overskriften med bestemmelsen i NS 8407 som dempet tekst (OV-U75, «Høyst tre nivåer av flater» i `system.md`), feltene under (#1925, #2035). |
 | [`Sporside`](../src/lib/components/varden/Sporside.svelte) | 3 | Kortet øverst på siden for forholdet og for et krav, med overskriften og hjemmelen dempet etter (U-1 i BF-44 og BF-45), hvem som sendte siste brev, og brevtråden under (#2180). |
 | [`Standpunktliste`](../src/lib/components/varden/Standpunktliste.svelte) | 2 | Vilkåret og standpunktene i ett lag i kortet «Kravet og svaret» (BF-44 U-2 og BF-45 U-3). |
 | [`Stansetlevering`](../src/lib/components/varden/Stansetlevering.svelte) | 2 | Et brev der leveringen til Catenda er stanset, i kvitteringen og i tråden (LV-U16, LV-U94, skjerm E i prototypen `bf-01-svar.html`). |
@@ -60,10 +58,11 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Trekkmerknad`](../src/lib/components/varden/Trekkmerknad.svelte) | 3 | Merknaden i sporhodet når sporet er trukket, med brevet trekket står i (#2642). |
 | [`Utkastkort`](../src/lib/components/varden/Utkastkort.svelte) | 4 | Arket mens brevet skrives, med sammenfoldet brevhode og utkaststempel (system.md, #2178). |
 | [`Utkaststempel`](../src/lib/components/varden/Utkaststempel.svelte) | 3 | Stempelet i brevhodet mens brevet skrives og kontrolleres, og ved TEs utkast i sakslisten (system.md, #2178, #1508). |
-| [`Valg`](../src/lib/components/varden/Valg.svelte) | 12 | Valgkortene i Varden: ekte radioknapper i en `fieldset` med spørsmålet som `legend`, eller én avkrysning med samme form. |
+| [`Valg`](../src/lib/components/varden/Valg.svelte) | 11 | Valgkortene i Varden: ekte radioknapper i en `fieldset` med spørsmålet som `legend`, eller én avkrysning med samme form. |
 | [`Valgfri`](../src/lib/components/varden/Valgfri.svelte) | 4 | Teksten i en label eller et spørsmål over et valgfritt felt, med «Valgfri» til høyre på linja (system.md, «Et valgfritt felt har «Valgfri» til høyre», oppdragsgiver 16.11). |
 | [`Vardensak`](../src/lib/components/varden/Vardensak.svelte) | 3 | Varden: eksperimentell saksvisning (#1331, konseptet i docs/design/konsept-varden/). |
 | [`Vardenskall`](../src/lib/components/varden/Vardenskall.svelte) | 2 | Skallet i Varden: panelet til venstre som et saksomslag, med innholdet kalleren gir øverst og avsenderen nederst (panel B i `vederlagsoversikt.html`, #1899), og arbeidsflaten med topplinja. |
 | [`Varseldatoer`](../src/lib/components/varden/Varseldatoer.svelte) | 4 | Datoene ved spørsmålet om varselet i svarskjemaet: når TE ble klar over forholdet, når kravet ble sendt og avstanden mellom dem. |
 | [`Varselstandpunkt`](../src/lib/components/varden/Varselstandpunkt.svelte) | 5 | Byggherrens standpunkt til et varsel etter punkt 34.3.3 eller 34.4, og til justeringen etter punkt 34.3.3, i svaret på kravposten og i svaret på et varsel som står alene (designdelen i VS-U77: samme svarskjema). |
+| [`Varselveien`](../src/lib/components/varden/Varselveien.svelte) | 2 | Linja øverst i kravskjemaene for vederlaget og fristen som sier hvor totalentreprenøren varsler uten krav (svar 1 A i #2697, U-11 i BF-14, U-13 i BF-20). |
 | [`VarslerOgDatoer`](../src/lib/components/varden/VarslerOgDatoer.svelte) | 3 | Tidslinja «Varsler og datoer» under tråden på sidene for sporene (BF-52): varslene som er gitt, datoene partene har oppgitt og akseptfristene, uten brevene. |

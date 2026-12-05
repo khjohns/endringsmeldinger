@@ -1,11 +1,11 @@
 {
   "id": "BF-37",
   "tittel": "TE sender flere varsler i ett brev, med arbeidet hvert varsel gjelder",
-  "brukerhistorie": "TE velger «Bare varsle, uten krav» og varsler flere forhold i samme brev: regningsarbeid for to arbeider og justering av en enhetspris, hvert med varselet og arbeidet. Varselet om fristforlengelse sendes fra skjemaet for fristen. TE ser brevet med ett avsnitt per varsel, eller registrerer et varsel sendt utenfor løsningen med én dato for alle varslene. I det senere kravet sier TE hvilket varsel kravposten gjelder. BH svarer på hvert varsel for seg.",
+  "brukerhistorie": "TE åpner skjemaet for varslene fra blokken «Varsler du kan sende» og varsler flere forhold i samme brev: regningsarbeid for to arbeider og justering av en enhetspris, hvert med varselet og arbeidet. Varselet om fristforlengelse sendes fra skjemaet for fristen. TE ser brevet med ett avsnitt per varsel, eller registrerer et varsel sendt utenfor løsningen med én dato for alle varslene. I det senere kravet sier TE hvilket varsel kravposten gjelder. BH svarer på hvert varsel for seg.",
   "status": "kjørbar",
   "utgangspunkt": {
     "start": null,
-    "beskrivelse": "TE har påberopt forholdet byggherrens prosjektering (punkt 24.1) i brev 1 og varslet vederlagsjustering etter punkt 34.1.2 i brev 2. Fra kontrollpunktet «te-skal-varsle» velger TE «Bare varsle, uten krav» og varsler to regningsarbeid og en justering av enhetsprisene i samme brev. Stegene går videre med brev 3 med de tre varslene."
+    "beskrivelse": "TE har påberopt forholdet byggherrens prosjektering (punkt 24.1) i brev 1 og varslet vederlagsjustering etter punkt 34.1.2 i brev 2. Fra kontrollpunktet «te-skal-varsle» åpner TE skjemaet for varslene fra blokken og varsler to regningsarbeid og en justering av enhetsprisene i samme brev. Stegene går videre med brev 3 med de tre varslene."
   },
   "bestilling": "BF-37.md",
   "prototype": {
@@ -165,6 +165,11 @@
       "dato": "2026-12-03",
       "forhold": "#2610",
       "hva": "U-10: etter varselet står kravet om vederlagsjustering stiplet i brevtråden som forslag til neste brev, ikke nederst i kortet (oppdragsgiver 03.12)."
+    },
+    {
+      "dato": "2026-12-05",
+      "forhold": "#2697",
+      "hva": "Svar 1 A: skjemaet for varslene åpnes fra blokken «Varsler du kan sende» på siden for vederlagsjusteringen, ikke fra valget i kravskjemaet. Brukerhistorien, beskrivelsen og forståelsen er rettet."
     }
   ],
   "steg": [
@@ -242,7 +247,7 @@
       ],
       "forstaaelse": [
         {
-          "tekst": "TE velger «Bare varsle, uten krav» øverst i kravskjemaet, ser ett varsel per rad og legger til et varsel med arbeidet det gjelder.",
+          "tekst": "TE åpner skjemaet for varslene fra blokken «Varsler du kan sende» på siden for vederlagsjusteringen, ser ett varsel per rad og legger til et varsel med arbeidet det gjelder.",
           "kilde": [
             "VS-U87",
             "VS-U67",

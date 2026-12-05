@@ -429,6 +429,18 @@
   const kanLeggeTil = $derived(
     kjernesak.handlinger.includes('registrere_brev') && skjemaene.includes('registrere_brev')
   );
+  // Svar 1 A i #2697: et varsel kjernen bare lar totalentreprenøren legge til, ikke sende, har
+  // veien til «Legg til korrespondanse» i blokken, fordi kravskjemaet ikke har valget.
+  const bareLeggeTil = $derived(
+    kanLeggeTil &&
+      iSporet.some(
+        (h) =>
+          h.type === 'varsle' &&
+          h.hjemmel !== null &&
+          (h.hjemmel === '33.4' || erVederlagsvarselhjemmel(h.hjemmel)) &&
+          !iBlokken.some((b) => b.hjemmel === h.hjemmel)
+      )
+  );
   const plassert = $derived(
     resten
       .filter((n) => !trekket.includes(n) && !(kanLeggeTil && handlingen(n)?.type === 'varsle'))
@@ -802,7 +814,7 @@
 {/snippet}
 
 {#snippet varselblokk()}
-  <Varselblokk varsler={iBlokken} {bygget} onvelg={velg} />
+  <Varselblokk varsler={iBlokken} {bygget} onvelg={velg} {bareLeggeTil} />
 {/snippet}
 
 {#snippet lestBrevet(b: Brevet)}
@@ -867,7 +879,7 @@
       {levering}
       {traadlenkene}
       merknad={tomt ? tomtHode : undefined}
-      varselblokk={iBlokken.length ? varselblokk : undefined}
+      varselblokk={iBlokken.length || bareLeggeTil ? varselblokk : undefined}
       forslag={kravforslag ? forslaget : undefined}
     />
     {#if !tomt && ((handlingVed === null && primaer) || utenBrev.length)}

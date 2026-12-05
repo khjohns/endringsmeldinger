@@ -5,6 +5,7 @@
   dato, regnet med forlengelsene partene er enige om i andre saker (U-2, D-9, KA-U77). En ny versjon
   har fristene fra forrige versjon, og en frist som tas ut, trekkes (U-10). Skjemaet sender også varselet etter punkt 33.4 alene (U-13), med et
   varsel gitt før utenfor løsningen (U-6), og svaret på forespørselen etter punkt 33.6.2 (U-11).
+  Fristene står før varselet og begrunnelsen, og panelet har ikke brevets numre (U-6 og U-8).
   Kommandoen bygges i `fristkrav.ts`, og kjernen lager brevet og avviser det den ikke godtar.
 -->
 <script lang="ts">
@@ -14,10 +15,8 @@
   import { betegnelsen, hindringenEtter, innholdIFristen } from '#kjerne/spor/frist/format.ts';
   import type { Utledning } from '#kjerne/utledning/utled.ts';
   import { nesteKravErDetFoerste, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { harTekst } from '#lib/kjernesak/brevtekst.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Brevskjema from './Brevskjema.svelte';
-  import Foerstekrav from './Foerstekrav.svelte';
   import Gjeldendefrist from './Gjeldendefrist.svelte';
   import Kravpunkter from './Kravpunkter.svelte';
   import { punktetISyne } from './punktetisyne.svelte';
@@ -28,12 +27,12 @@
   import Melding from './Melding.svelte';
   import Linjefelt from './Linjefelt.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
+  import Varselveien from './Varselveien.svelte';
   import Tidslinje from './Tidslinje.svelte';
   import Valg from './Valg.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
   import Sammekorrespondanse from './Sammekorrespondanse.svelte';
   import {
-    erTomKorrespondanse,
     korrespondansenoekkel,
     lagtTil as kommandoenLagtTil,
     tomKorrespondanse,
@@ -52,7 +51,6 @@
   } from './fristkrav';
   import { gjeldendeFrist, nyFrist, sakensNavn, type GjeldendeFrist } from './fristoversikt';
   import { heleDager } from './fristsvar';
-  import { panelpunktene, punktoverskriftene } from './svarskjema';
   import { vedleggsgrense, vedleggskart } from './nysak';
   import {
     brevMedUtsagn,
@@ -74,6 +72,7 @@
     dato,
     kalenderdager,
     KRAVSKJEMA,
+    TOMT_SPOR,
   } from './tekster';
 
   let {
@@ -83,6 +82,7 @@
     onbrevkontroll,
     onforkast,
     onregistrert,
+    ontilSporet,
     sakslenke,
     lagtTil = null,
     onavbrudd,
@@ -98,11 +98,10 @@
       k: TilBrevkontrollen & { vedlegg: ReturnType<typeof vedleggIFristkravet> }
     ) => void;
     onforkast: () => void;
-    /**
-     * Varselet sendt utenfor løsningen er registrert (U-13). `kravetStaar` når det ble registrert fra
-     * påminnelsen ved det første kravet, så kravet TE har begynt på, står som utkast (U-3 i BF-51).
-     */
-    onregistrert: (kravetStaar: boolean) => void;
+    /** Varselet sendt utenfor løsningen er registrert (U-13). */
+    onregistrert: () => void;
+    /** Til siden for kravet, der varselet sendes, og utkastet står (svar 1 A i #2697). */
+    ontilSporet?: () => void;
     /** TE retter varseldatoen i et eget brev, og utkastet står (U-10 i BF-50). */
     onrett?: (gjelder: string) => void;
     /** Lenken til en annen sak i prosjektet, som en forlengelse av en frist står i (U-2). */
@@ -176,6 +175,7 @@
   const klarOver = $derived(klarOverForholdet(u));
 
   // U-13: varselet alene kan sendes før det første kravet, når kjernen tilbyr det (VS-U15, VS-U16).
+  // Det sendes fra siden for kravet, og kravskjemaet sier hvor (svar 1 A i #2697).
   const kanSende = $derived(kjernesak.handlinger.includes('sende_varsel:frist'));
   const kanRegistrere = $derived(kjernesak.handlinger.includes('varsle:frist'));
   const kanVarsle = $derived(
@@ -203,22 +203,8 @@
     !lagtTil && (varsel ? kanRegistrere : !varselbrev && !bokstavB) ? v.utenfor : null
   );
   const registreres = $derived(varsel && utenfor !== null);
-  /** «Registrer et varsel som er sendt på annen måte» fra påminnelsen ved det første kravet (U-3 i BF-51). */
-  let fraPaaminnelsen = $state(false);
-  async function registrerVarselet() {
-    v.utenfor ??= tomKorrespondanse();
-    await velgHva('varsel');
-    fraPaaminnelsen = true;
-  }
-  /** Et varsel registreres når TE bare varsler og ikke kan sende det fra løsningen. */
-  async function velgHva(hva: Fristkravvalg['hva'] | null) {
-    v.hva = hva ?? 'krav';
-    fraPaaminnelsen = false;
-    if (v.hva === 'varsel' && !kanSende) v.utenfor ??= tomKorrespondanse();
-    // En registrering TE ikke har fylt ut, blir ikke et varsel gitt før i kravet.
-    if (v.hva === 'krav' && v.utenfor && erTomKorrespondanse(v.utenfor)) v.utenfor = null;
-    await fokuser(() => document.getElementById(id('hva')));
-  }
+  // U-3 i BF-51: det første kravet i sporet sier det i linjene under brevtittelen.
+  const foerste = $derived(!lagtTil && modus === 'krav' && nesteKravErDetFoerste(u, 'frist'));
 
   // Radene uten et navn nummereres bare seg imellom (U-1).
   const utenNavn = $derived(v.frister.filter((p) => !delene(p).navn));
@@ -252,11 +238,6 @@
   const standpunktTil = $derived(lagtTil || modus !== 'krav' ? null : svaret);
   const kommando = $derived(fristkravet(gjeldende, foresporsel, !!standpunktTil));
   const vedlegg = $derived(vedleggIFristkravet(gjeldende));
-  const overskriftene = $derived.by(() => {
-    const brev =
-      lagtTil || registreres || mangler.length ? null : kjernesak.brev(kommando, vedlegg);
-    return punktoverskriftene(harTekst(brev) ? brev.avsnitt : undefined);
-  });
   const foersteMangel = $derived(mangler[0]);
   const ventendePunkt = $derived(
     !foersteMangel
@@ -302,69 +283,61 @@
           },
         ]
       : []),
-    ...panelpunktene(
-      [
-        ...(!lagtTil && (!bokstavB || varselbrev)
-          ? [
+    // Skjemaets rekkefølge, uten brevets numre: fristene, varselet og begrunnelsen (U-6 og U-8 i
+    // BF-20). Svaret etter bokstav b har varselet før grunnen.
+    ...(!varsel && !bokstavB
+      ? [
+          {
+            punkt: 'frister',
+            navn: FRISTKRAV.fristerTittel,
+            aktiv: ventendePunkt === 'frister',
+            linjer,
+          },
+        ]
+      : []),
+    ...(!lagtTil && (!bokstavB || varselbrev)
+      ? [
+          {
+            punkt: '33.4',
+            navn: FRISTKRAV.varselTittel,
+            aktiv: ventendePunkt === '33.4',
+            linjer: [
               {
-                punkt: '33.4',
-                navn: FRISTKRAV.varselTittel,
-                aktiv: ventendePunkt === '33.4',
-                linjer: [
-                  {
-                    tekst: varsel
-                      ? FRISTKRAV.dette.varsel
-                      : varselbrev
-                        ? brevref(varselbrev)
-                        : utenfor
-                          ? FRISTKRAV.gittFoer
-                          : KRAVSKJEMA.gisIBrevet,
-                    lag: null,
-                  },
-                ],
+                tekst: varsel
+                  ? FRISTKRAV.dette.varsel
+                  : varselbrev
+                    ? brevref(varselbrev)
+                    : utenfor
+                      ? FRISTKRAV.gittFoer
+                      : KRAVSKJEMA.gisIBrevet,
+                lag: null,
               },
-            ]
-          : []),
-        ...(bokstavB
-          ? [
-              {
-                punkt: 'grunn-b',
-                navn: FRISTKRAV.grunnBTittel,
-                aktiv: ventendePunkt === 'grunn-b',
-                linjer: [
-                  { tekst: v.grunnB.trim() ? SKJEMA.skrevet : SKJEMA.ikkeSkrevet, lag: null },
-                ],
-              },
-            ]
-          : []),
-        ...(!varsel && !bokstavB
-          ? [
-              {
-                punkt: 'frister',
-                navn: FRISTKRAV.fristerTittel,
-                aktiv: ventendePunkt === 'frister',
-                linjer,
-              },
-              ...(!lagtTil
-                ? [
-                    {
-                      punkt: 'begrunnelse',
-                      navn: FRISTKRAV.begrunnelseTittel,
-                      aktiv: ventendePunkt === 'begrunnelse',
-                      linjer: [
-                        {
-                          tekst: v.begrunnelse.trim() ? SKJEMA.skrevet : SKJEMA.ikkeSkrevet,
-                          lag: null,
-                        },
-                      ],
-                    },
-                  ]
-                : []),
-            ]
-          : []),
-      ],
-      overskriftene
-    ),
+            ],
+          },
+        ]
+      : []),
+    ...(bokstavB
+      ? [
+          {
+            punkt: 'grunn-b',
+            navn: FRISTKRAV.grunnBTittel,
+            aktiv: ventendePunkt === 'grunn-b',
+            linjer: [{ tekst: v.grunnB.trim() ? SKJEMA.skrevet : SKJEMA.ikkeSkrevet, lag: null }],
+          },
+        ]
+      : []),
+    ...(!varsel && !bokstavB && !lagtTil
+      ? [
+          {
+            punkt: 'begrunnelse',
+            navn: FRISTKRAV.begrunnelseTittel,
+            aktiv: ventendePunkt === 'begrunnelse',
+            linjer: [
+              { tekst: v.begrunnelse.trim() ? SKJEMA.skrevet : SKJEMA.ikkeSkrevet, lag: null },
+            ],
+          },
+        ]
+      : []),
   ]);
   // Panelet er det samme som i vederlagskravet (#2696). Et punkt lenker til overskriften i skjemaet.
   const anker = (punkt: string) =>
@@ -536,7 +509,7 @@
         : null,
       kommando,
       vedlegg,
-      registrert: registreres ? () => onregistrert(fraPaaminnelsen) : null,
+      registrert: registreres ? onregistrert : null,
       kanIkkeLages: HOVEDLINJER.kanIkkeLages,
       tilBrevkontrollen: (brevet) =>
         onbrevkontroll({
@@ -750,7 +723,11 @@
   avsender="TE"
   sendes={!registreres}
   oppfolging={foresporselsbrev
-    ? { tekst: SKJEMA.svarerPaa(foresporselsbrev), brev: foresporselsbrev }
+    ? {
+        tekst: SKJEMA.svarerPaa(foresporselsbrev),
+        brev: foresporselsbrev,
+        merknad: foerste ? TOMT_SPOR.foersteKrav('frist') : undefined,
+      }
     : eldre
       ? { tekst: FRISTKRAV.eldre(forrige, lagtTil!.dato), brev: forrige }
       : forrige
@@ -762,6 +739,7 @@
                 ? KRAVSKJEMA.forholdet(forholdet.navn, paaberopelsen)
                 : KRAVSKJEMA.paaberoptI(paaberopelsen),
               brev: paaberopelsen,
+              merknad: foerste ? TOMT_SPOR.foersteKrav('frist') : undefined,
             }
           : null}
   {lagtTil}
@@ -800,15 +778,6 @@
     <Tidslinje brev={sporbrev} {datoer} frister={fristeneITidslinja} />
   {/snippet}
 
-  {#if !lagtTil && modus === 'krav' && nesteKravErDetFoerste(u, 'frist')}
-    <Foerstekrav
-      {u}
-      spor="frist"
-      hjemmel="33.4"
-      onregistrer={kanRegistrere ? registrerVarselet : undefined}
-    />
-  {/if}
-
   {#if standpunktTil}
     <Spoersmaal>
       <Tekstomraade
@@ -822,27 +791,8 @@
     </Spoersmaal>
   {/if}
 
-  {#if kanVarsle}
-    <Spoersmaal>
-      {#if varsel}
-        <p id={id('hva-status')}>{FRISTKRAV.bareVarsel}</p>
-        <Knapp
-          id={id('hva')}
-          variant="lenke"
-          aria-describedby={`${id('hva-status')} ${id('hva-hjelp')}`}
-          onclick={() => velgHva('krav')}>{FRISTKRAV.krevDager}</Knapp
-        >
-      {:else}
-        <p id={id('hva-status')}>{FRISTKRAV.kravMedDager}</p>
-        <Knapp
-          id={id('hva')}
-          variant="lenke"
-          aria-describedby={`${id('hva-status')} ${id('hva-hjelp')}`}
-          onclick={() => velgHva('varsel')}>{FRISTKRAV.varsleSenere}</Knapp
-        >
-      {/if}
-      <p class="dempet" id={id('hva-hjelp')}>{FRISTKRAV.hvaHjelp}</p>
-    </Spoersmaal>
+  {#if kanVarsle && !varsel && ontilSporet}
+    <Varselveien spor="frist" {kanSende} ontil={ontilSporet} />
   {/if}
 
   {#if foresporsel && foresporselsbrev}
@@ -866,10 +816,44 @@
     </Spoersmaal>
   {/if}
 
+  {#if !varsel && !bokstavB}
+    <Spoersmaal
+      id={id('sp-frister')}
+      tittel={FRISTKRAV.fristerTittel}
+      aktiv={ventendePunkt === 'frister'}
+      hjemmel={[hindringPunkt, '33.6.1']}
+    >
+      <p class="dempet">{FRISTKRAV.fristerHjelp}</p>
+      {#if kjernesak.kontraktsfrister === null}
+        <Melding art="feil" levende={false}>{FRISTKRAV.ingenFristtabell}</Melding>
+      {/if}
+      {#if forrige}<p class="dempet">{FRISTKRAV.trekkHjelp}</p>{/if}
+      {#if v.frister.some((p) => p.noekkel !== aapen || p.trukket)}
+        <div class="kolonner" aria-hidden="true">
+          {#each FRISTKRAV.kolonner as k (k)}<span>{k}</span>{/each}
+          <span></span>
+        </div>
+      {/if}
+      <ul class="frister">
+        {#each v.frister as p (p.noekkel)}
+          {@render fristrad(p)}
+        {/each}
+      </ul>
+      {#if snarvei}
+        <div class="snarvei">
+          <Knapp variant="lenke" onclick={brukSnarvei}>{snarvei.tekst}</Knapp>
+        </div>
+      {/if}
+      <div>
+        <Knapp variant="sekundaer" id={id('legg-til')} onclick={leggTil}>{FRISTKRAV.leggTil}</Knapp>
+      </div>
+    </Spoersmaal>
+  {/if}
+
   {#if !lagtTil && (!bokstavB || varselbrev)}
     <Spoersmaal
       id={id('sp-varsel')}
-      tittel={overskriftene.get('33.4') ?? FRISTKRAV.varselTittel}
+      tittel={FRISTKRAV.varselTittel}
       aktiv={ventendePunkt === '33.4'}
       hjemmel={['33.4']}
     >
@@ -962,38 +946,6 @@
   {/if}
 
   {#if !varsel && !bokstavB}
-    <Spoersmaal
-      id={id('sp-frister')}
-      tittel={overskriftene.get('frister') ?? FRISTKRAV.fristerTittel}
-      aktiv={ventendePunkt === 'frister'}
-      hjemmel={[hindringPunkt, '33.6.1']}
-    >
-      <p class="dempet">{FRISTKRAV.fristerHjelp}</p>
-      {#if kjernesak.kontraktsfrister === null}
-        <Melding art="feil" levende={false}>{FRISTKRAV.ingenFristtabell}</Melding>
-      {/if}
-      {#if forrige}<p class="dempet">{FRISTKRAV.trekkHjelp}</p>{/if}
-      {#if v.frister.some((p) => p.noekkel !== aapen || p.trukket)}
-        <div class="kolonner" aria-hidden="true">
-          {#each FRISTKRAV.kolonner as k (k)}<span>{k}</span>{/each}
-          <span></span>
-        </div>
-      {/if}
-      <ul class="frister">
-        {#each v.frister as p (p.noekkel)}
-          {@render fristrad(p)}
-        {/each}
-      </ul>
-      {#if snarvei}
-        <div class="snarvei">
-          <Knapp variant="lenke" onclick={brukSnarvei}>{snarvei.tekst}</Knapp>
-        </div>
-      {/if}
-      <div>
-        <Knapp variant="sekundaer" id={id('legg-til')} onclick={leggTil}>{FRISTKRAV.leggTil}</Knapp>
-      </div>
-    </Spoersmaal>
-
     {#if kommandoLagtTil}
       <Lagttilmerknader
         {kjernesak}
@@ -1004,7 +956,7 @@
       />
     {:else}<Spoersmaal
         id={id('sp-begrunnelse')}
-        tittel={overskriftene.get('begrunnelse') ?? FRISTKRAV.begrunnelseTittel}
+        tittel={FRISTKRAV.begrunnelseTittel}
         aktiv={ventendePunkt === 'begrunnelse'}
         hjemmel={['33.5', '33.6.1']}
       >

@@ -36,10 +36,12 @@ export const KRAVSKJEMA = haerdet({
   paaberoptI: (b: Brevref) => `Forholdet er påberopt i ${brevref(b)}`,
   /** Svaret er byggherrens gjeldende svar på kravet (system.md, «Det samme utenfor tråden»). */
   folgerOpp: (krav: Brevref, svar: Brevref | null) =>
-    `Oppdaterer kravet i ${brevref(krav)}.${svar ? ` Gjeldende svar på kravet er ${brevref(svar)}. Du kan ikke godta det svaret her etter at du har sendt brevet. Har byggherren gitt et tilbud? Skriv under «${standpunktetTil(svar)}» om du godtar tilbudet, avslår det eller tar forbehold.` : ''}`,
+    `Oppdaterer kravet i ${brevref(krav)}.${svar ? ` Gjeldende svar på kravet er ${brevref(svar)}.` : ''}`,
   /** LV-U75: standpunktet står i brevet rett etter setningen om kravet det erstatter. */
   standpunkt: standpunktetTil,
-  standpunktHjelp: 'Står i brevet rett etter setningen om at kravet erstatter det forrige kravet.',
+  /** MM-U34 punkt 1: påminnelsen står ved feltet (U-20 i BF-14). */
+  standpunktHjelp:
+    'Du kan ikke godta svaret her etter at du har sendt brevet. Har byggherren gitt et tilbud? Skriv her om du godtar tilbudet, avslår det eller tar forbehold. Står i brevet rett etter setningen om at kravet erstatter det forrige kravet.',
   /** Den nye påberopelsen: påminnelsen om tilbudet gjelder kravene (MM-U34 punkt 1). */
   folgerOppPaaberopelsen: (paaberopelse: Brevref, svar: Brevref | null) =>
     `Oppdaterer påberopelsen i ${brevref(paaberopelse)}.${svar ? ` Gjeldende svar på påberopelsen er ${brevref(svar)}. Du kan ikke godta det svaret her etter at du har sendt brevet.` : ''}`,
@@ -155,6 +157,9 @@ export const KRAVSKJEMA = haerdet({
   denSaerskilte: 'den særskilte vederlagsjusteringen',
   gittI: (b: Brevref) => `Gitt i ${brevref(b)}.`,
   gittMedKravet: (b: Brevref) => `Gitt med kravet i ${brevref(b)}.`,
+  /** U-3 i BF-51: datoen varselet ble sendt, og om totalentreprenøren har oppgitt den (OV-U5). */
+  sendtDato: (sendt: string, oppgitt: boolean) =>
+    `Sendt ${dato(sendt)}${oppgitt ? ' (datoen er oppgitt)' : ''}.`,
   dagerEtterKlarOver: (dager: number, d: string) =>
     `${dager} kalenderdager etter at du ble klar over forholdet ${dato(d)}`,
   utenKravpost: (hjemmel: string) =>

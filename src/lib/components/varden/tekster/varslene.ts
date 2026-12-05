@@ -1,7 +1,7 @@
 import type { Kravspor, Varselhjemmel } from '#kjerne/typer.ts';
 import type { VarseletErGitt } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Brevref } from '../lesing';
-import { brevref } from './felles';
+import { SAKSDELEN, brevref } from './felles';
 import { haerdet, hjemmelsmerke } from './format';
 import { LEGG_TIL } from './korrespondansen';
 import { liten } from './fristkrav';
@@ -25,6 +25,18 @@ export const VARSLENE = haerdet({
   send: 'Send varsel',
   /** U-4: navnet for skjermleseren sier hvilket varsel. */
   sendNavn: (navn: string) => `Send ${liten(navn)}`,
+  /**
+   * Svar 1 A i #2697: kravskjemaet sender kravet og sier hvor totalentreprenøren varsler, og
+   * siden for sporet viser veien for et varsel som bare kan legges til.
+   */
+  iKravskjemaet: {
+    sende: (spor: Kravspor) =>
+      `Skal du bare varsle, uten krav, gjør du det under «Varsler du kan sende» på siden for ${SAKSDELEN[spor]}.`,
+    registrere: (spor: Kravspor) =>
+      `Er varselet sendt på annen måte, legger du det til med «${LEGG_TIL.tittel}» på siden for ${SAKSDELEN[spor]}.`,
+    lenke: (spor: Kravspor) => `Gå til siden for ${SAKSDELEN[spor]}`,
+  },
+  bareLeggeTil: `Et varsel som er sendt på annen måte, legger du til med «${LEGG_TIL.tittel}» øverst i brevtråden.`,
   /**
    * U-3: brevet varselet er gitt i, før lenken til brevet i tråden. Påberopelsen er varselet etter
    * punkt 32.2 der punktet gjelder (U-9, GR-U11, GR-U31).

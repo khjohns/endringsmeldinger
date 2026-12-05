@@ -5,16 +5,10 @@ import { FRISTKRAV, liten } from './fristkrav';
 import { KRAVSKJEMA } from './kravskjema';
 
 /**
- * «Bare varsle» i kravskjemaet for vederlaget (BF-37, prototypen `varsler-i-ett-brev.html`). Navnene
+ * Skjemaet for varslene i vederlaget (BF-37, prototypen `varsler-i-ett-brev.html`). Navnene
  * på varslene er `varselnavn` i kravskjemaet, og oppsummeringen viser ikke punktnummeret (U-9).
  */
 export const VEDERLAGSVARSEL = haerdet({
-  // U-1: valget øverst i kravskjemaet.
-  hvaSender: 'Hva sender du?',
-  hva: {
-    krav: 'Send kravet',
-    varsel: 'Bare varsle, uten krav',
-  },
   tittel: 'Varsel',
   tittelRegistrert: 'Registrer et varsel sendt på annen måte',
   // U-2, U-3: varslene i brevet.
