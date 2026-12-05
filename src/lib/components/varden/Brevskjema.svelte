@@ -113,8 +113,8 @@
   const leseId = `${uid}-lesebrev`;
   let leser = $state(false);
   const side = brevetVedSiden(
-    () => onvedsiden,
-    () => leser && lesebrev !== null
+    () => leser && lesebrev !== null,
+    () => onvedsiden
   );
   let panelet = $state<HTMLElement | null>(null);
   const linja = fastLinje(

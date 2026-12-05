@@ -60,7 +60,6 @@
     valg = $bindable(tomtVarselsvar()),
     onbrevkontroll,
     onforkast,
-    onvedsiden,
     onforholdet,
     nyttSvarPaaKravet = null,
   }: {
@@ -73,8 +72,6 @@
     onbrevkontroll: (k: TilBrevkontrollen) => void;
     /** BH har bekreftet at utkastet skal forkastes. */
     onforkast: () => void;
-    /** Brevet leses i en ramme ved siden av skjemaet, eller ikke lenger. */
-    onvedsiden?: (vedSiden: boolean) => void;
     /** Åpner siden for forholdet uten å forkaste svarutkastet. */
     onforholdet?: () => void;
     /**
@@ -328,7 +325,6 @@
   {skjemapunkter}
   {onbrevkontroll}
   {onforkast}
-  {onvedsiden}
   stoettekort={svareneFoer}
 >
   {#snippet spoersmaal(feil, begrunnelse, overskrift)}

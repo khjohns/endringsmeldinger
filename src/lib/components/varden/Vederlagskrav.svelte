@@ -106,7 +106,6 @@
     valg = $bindable(null),
     onbrevkontroll,
     onforkast,
-    onvedsiden,
     lagtTil = null,
     onavbrudd,
     onendre = () => {},
@@ -120,7 +119,6 @@
     valg?: Kravvalg | null;
     onbrevkontroll: (k: TilBrevkontrollen & { vedlegg: ReturnType<typeof vedleggIKravet> }) => void;
     onforkast: () => void;
-    onvedsiden?: (vedSiden: boolean) => void;
     /**
      * Korrespondansen kravet legges til fra (OV-U80, OV-U98), eller `null` for et krav sendt fra
      * løsningen. Kravet har da ikke noe forbehold (OV-U80).
@@ -1012,7 +1010,6 @@
       : forholdet && paaberopelsen
         ? { tekst: KRAVSKJEMA.forholdet(forholdet.navn, paaberopelsen), brev: lesbart }
         : null}
-  {onvedsiden}
   {lagtTil}
   avbrudd={onavbrudd ? { hva: 'krav', leggTil: onavbrudd } : null}
   part={kjernesak.part}

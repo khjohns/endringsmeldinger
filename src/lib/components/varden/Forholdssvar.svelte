@@ -78,7 +78,6 @@
     valg = $bindable(tomtForholdssvar()),
     onbrevkontroll,
     onforkast,
-    onvedsiden,
     lagtTil = null,
     onavbrudd,
     onendre,
@@ -92,8 +91,6 @@
     onbrevkontroll: (k: TilBrevkontrollen) => void;
     /** BH har bekreftet at utkastet skal forkastes. */
     onforkast: () => void;
-    /** Brevet leses i en ramme ved siden av skjemaet, eller ikke lenger. */
-    onvedsiden?: (vedSiden: boolean) => void;
     /** Korrespondansen svaret legges til fra (OV-U80, OV-U98), eller `null`. */
     lagtTil?: Korrespondansevalg | null;
     /** U-9 i BF-49: korrespondansen lagt til som dokumentasjon uten skjemaet, og det som hindret. */
@@ -367,7 +364,6 @@
   {skjemapunkter}
   {onbrevkontroll}
   {onforkast}
-  {onvedsiden}
 >
   {#snippet spoersmaal(feil, begrunnelse, overskrift)}
     {#if !lagtTil && onleggtil}

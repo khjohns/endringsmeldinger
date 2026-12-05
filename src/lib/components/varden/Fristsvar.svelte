@@ -88,7 +88,6 @@
     valg = $bindable(tomtFristsvar()),
     onbrevkontroll,
     onforkast,
-    onvedsiden,
     onforholdet,
     lagtTil = null,
     onavbrudd,
@@ -102,8 +101,6 @@
     onbrevkontroll: (k: TilBrevkontrollen) => void;
     /** BH har bekreftet at utkastet skal forkastes. */
     onforkast: () => void;
-    /** Brevet leses i en ramme ved siden av skjemaet, eller ikke lenger. */
-    onvedsiden?: (vedSiden: boolean) => void;
     /** Åpner siden for forholdet uten å forkaste svarutkastet. */
     onforholdet?: () => void;
     /** Korrespondansen svaret legges til fra (OV-U80, OV-U98), eller `null`. */
@@ -581,7 +578,6 @@
   {skjemapunkter}
   {onbrevkontroll}
   {onforkast}
-  {onvedsiden}
 >
   {#snippet spoersmaal(feil, begrunnelse, overskrift)}
     <!-- Dagene byggherren måtte forstå står først i fristen når kravet er spesifisert for sent

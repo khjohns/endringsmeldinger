@@ -347,7 +347,6 @@
         : null;
   // Mens brevet leses ved siden av skjemaet, felles panelet til venstre inn, så brevet blir
   // omtrent like bredt som ellers (oppdragsgiver 30.10, #1391).
-  let vedSiden = $state(false);
   const utkastArbeid = $state<Record<Spor, Skjemaarbeid[]>>({
     forhold: [],
     vederlag: [],
@@ -1336,7 +1335,6 @@
     {u}
     bind:tekst={utkastene.nyversjon}
     onforkast={() => forkastUtkast('nyversjon')}
-    onvedsiden={(v) => (vedSiden = v)}
     onbrevkontroll={(k) => {
       const svaret = brev.find((b) => b.id === u.spor.forhold.gjeldendeSvar?.dokument);
       const kravet = brev.find((b) => b.id === u.spor.forhold.gjeldendeKrav?.dokument);
@@ -1391,7 +1389,6 @@
       bind:valg={utkastene.innlegg}
       virkninger={(b) => innleggetsVirkning(b).virkninger}
       onforkast={() => forkastUtkast('innlegg')}
-      onvedsiden={(v) => (vedSiden = v)}
       onbrevkontroll={({ viserTil, ...k }) => {
         melding = null;
         tilArbeid({
@@ -1422,7 +1419,6 @@
         if (utkastene.vederlagskrav) utkastene.vederlagskrav.hva = 'krav';
       }}
       onforkast={() => forkastKravet('vederlag')}
-      onvedsiden={(v) => (vedSiden = v)}
       onbrevkontroll={(k) => tilKravkontroll('vederlag', k, true)}
       onregistrert={() => {
         etterVarslene();
@@ -1444,7 +1440,6 @@
         lagtTilKvittering(LEGG_TIL.lagtTil.krav, utkastetStaar('vederlag') ? null : 'vederlag')}
       bind:valg={utkastene.vederlagskrav}
       onforkast={() => forkastKravet('vederlag')}
-      onvedsiden={(v) => (vedSiden = v)}
       onbrevkontroll={(k) => tilKravkontroll('vederlag', k)}
       onkunnskapsdato={(gjelder) => {
         melding = null;
@@ -1470,7 +1465,6 @@
     bind:valg={utkastene.fristkrav}
     onforkast={() => forkastKravet('frist')}
     onbrevkontroll={(k) => tilKravkontroll('frist', k)}
-    onvedsiden={(v) => (vedSiden = v)}
     onregistrert={(kravetStaar) => {
       if (kravetStaar && utkastene.fristkrav)
         utkastene.fristkrav = { ...utkastene.fristkrav, hva: 'krav', utenfor: null };
@@ -1519,7 +1513,6 @@
       }}
       bind:valg={utkastene.forholdssvar}
       onforkast={forkast}
-      onvedsiden={(v) => (vedSiden = v)}
       onbrevkontroll={(k) => tilSvarkontroll('forhold', k)}
     />
   {/if}
@@ -1531,7 +1524,6 @@
     {u}
     bind:valg={utkastene.vederlagssvar}
     onforkast={forkast}
-    onvedsiden={(v) => (vedSiden = v)}
     onbrevkontroll={(k) => tilSvarkontroll('vederlag', k)}
     onforholdet={tilForholdet}
     lagtTil={lagtTilI('vederlag', 'svar')}
@@ -1550,7 +1542,6 @@
     {u}
     bind:valg={utkastene.fristsvar}
     onforkast={forkast}
-    onvedsiden={(v) => (vedSiden = v)}
     onbrevkontroll={(k) => tilSvarkontroll('frist', k)}
     onforholdet={tilForholdet}
     lagtTil={lagtTilI('frist', 'svar')}
@@ -1580,7 +1571,6 @@
             tomtVarselsutkast(gjelder);
             return tilSaken(MOTTATT.forkastet, 'forkastet');
           }}
-          onvedsiden={(v) => (vedSiden = v)}
           onbrevkontroll={(k) => tilVarselsvarkontroll(gjelder, k)}
           onforholdet={tilForholdet}
         />
@@ -1596,7 +1586,6 @@
             tomtVarselsutkast(gjelder);
             return tilSaken(MOTTATT.forkastet, 'forkastet');
           }}
-          onvedsiden={(v) => (vedSiden = v)}
           onbrevkontroll={(k) => tilVarselsvarkontroll(gjelder, k)}
           onforholdet={tilForholdet}
         />
@@ -1612,7 +1601,6 @@
             tomtVarselsutkast(gjelder);
             return tilSaken(MOTTATT.forkastet, 'forkastet');
           }}
-          onvedsiden={(v) => (vedSiden = v)}
           onbrevkontroll={(k) => tilVarselsvarkontroll(gjelder, k)}
           onforholdet={tilForholdet}
           nyttSvarPaaKravet={kjernesak.handlinger.includes('revidere:vederlag')
@@ -1638,8 +1626,8 @@
   {bruker}
   {kontrakt}
   visKontrakten={!!nySak}
-  innfelt={vedSiden}
   bred
+  toArk
   kontraktsforkortelse={kjernesak.sak?.merking?.kontraktsforkortelse ?? null}
   panelnavn={sakskode ? SAKEN.saksoversikt(sakskode) : undefined}
   sakstittel={nySak ? null : (kjernesak.saksbilde?.tittel ?? null)}
@@ -2209,7 +2197,7 @@
     outline: none;
   }
   .uten-paaberopelse {
-    max-width: var(--varden-arbeid);
+    max-width: var(--varden-ramme);
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -2217,7 +2205,7 @@
     gap: var(--spacing-3);
   }
   .melding {
-    max-width: var(--varden-arbeid);
+    max-width: var(--varden-ramme);
     margin: 0 auto var(--spacing-4);
   }
   .melding:focus {

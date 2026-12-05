@@ -63,7 +63,6 @@
     onkrav,
     onbrevkontroll,
     onforkast,
-    onvedsiden,
     onregistrert,
     onkunnskapsdato,
   }: {
@@ -77,7 +76,6 @@
       k: TilBrevkontrollen & { vedlegg: ReturnType<typeof vedleggIVarslingen> }
     ) => void;
     onforkast: () => void;
-    onvedsiden?: (vedSiden: boolean) => void;
     /** Varslene sendt utenfor løsningen er registrert. */
     onregistrert: () => void;
     /** TE endrer datoen etter § 34.1.3 i et eget brev (U-10 i BF-48). */
@@ -302,7 +300,6 @@
   {u}
   avsender="TE"
   sendes={!registreres}
-  {onvedsiden}
   part={kjernesak.part}
   {flyt}
   {mangler}
