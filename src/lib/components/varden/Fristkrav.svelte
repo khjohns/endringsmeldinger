@@ -601,7 +601,7 @@
   {@const velges = !fastFrist(p) && tabell.length > 0}
   <!-- Valget har datoen, så linja om gjeldende frist står bare når den sier mer (#2700). -->
   {@const gjeldendeLinje =
-    p.frist !== null && !(velges && g?.art === 'kjent' && !g.forlengelser.length)}
+    p.frist !== null && !(velges && d && g?.art === 'kjent' && !g.forlengelser.length)}
   <li
     class="frist"
     class:trukket={p.trukket}
