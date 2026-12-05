@@ -491,7 +491,10 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   får «Sendt …», og arket har stiplet kant. I skjemaet står brevhodet foldet sammen til
   tittelen i avsenderens brevskrift og én linje med referansene, og hele brevhodet står i
   brevkontrollen. Seksjonene er punktene i brevet, med samme nummer, og et punkt uten arbeid
-  står som én dempet linje. Punktet som venter på svar, har blekkstreken til venstre og
+  står som én dempet linje. Unntaket er kravskjemaene for vederlaget og fristen, der skjemaet har
+  en annen rekkefølge enn brevet: der har seksjonene og panelet ikke numrene, og numrene står i
+  brevet og brevkontrollen (svar 2 A i
+  [#2697](https://github.com/khjohns/endringsmeldinger/issues/2697#issuecomment-7440855525)). Punktet som venter på svar, har blekkstreken til venstre og
   spørsmålet i 20 px. Skjemaet slutter med hilsenen. «Tilbake» står over arket, på samme sted i
   skjemaet og brevkontrollen, og stegviseren («Skriv brevet», «Kontroller og send») øverst i
   panelet. Panelet med hovedlinjene heter «Punktene i brevet», og tidslinja står under det som
@@ -503,7 +506,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     overskrift og ikke merket «Utkast».
   - Under stegviseren står bare «Mottaker» og «Svarer på», fordi avsenderen er parten selv.
     Partene står uten «(BH)» og «(TE)».
-  - «Punktene i brevet» har én linje per punkt, med samme nummer som brevet og skjemaet. Lista
+  - «Punktene i brevet» har én linje per punkt, med samme nummer som brevet. Lista
     gjentar ikke brevteksten.
   - «Når du sender» står rett over avkrysningen, med kant i blekk på `--surface-inset`, og med én
     påstand per setning. Det er der virkningen står, også den som før sto ved handlingen i tråden.
