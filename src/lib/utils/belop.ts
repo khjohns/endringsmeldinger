@@ -34,3 +34,14 @@ export function visKroner(verdi: number | undefined): string {
     maximumFractionDigits: 2,
   });
 }
+
+/**
+ * Teksten fra et beløpsfelt med sifrene gruppert, som «100 000,40» (#2708). `null` når teksten
+ * ikke er et beløp, er tom, eller har flere sifre enn et tall holder nøyaktig, så teksten står
+ * som parten skrev den og aldri rundes av (OV-U58).
+ */
+export function grupperKroner(tekst: string): string | null {
+  const lest = lesKroner(tekst);
+  if (!('verdi' in lest) || lest.verdi === undefined) return null;
+  return Number.isSafeInteger(Math.round(lest.verdi * 100)) ? visKroner(lest.verdi) : null;
+}
