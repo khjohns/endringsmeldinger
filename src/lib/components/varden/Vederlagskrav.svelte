@@ -230,13 +230,15 @@
       med.map((p) => p.id),
       v.poster.filter((p) => p.trukket).map((p) => p.id),
       eldre ? lagtTil : null,
+      v.saerskilt ? 'med' : v.trekkerSaerskilt ? 'trekker' : null,
     ])
   );
   const betegnelsene = $derived.by(() => {
-    const [ider, trekker, eldreKravet] = JSON.parse(postrekka) as [
+    const [ider, trekker, eldreKravet, saerskilt] = JSON.parse(postrekka) as [
       (string | null)[],
       string[],
       Korrespondansevalg | null,
+      'med' | 'trekker' | null,
     ];
     const skisse = {
       type: 'krav' as const,
@@ -249,6 +251,12 @@
           oppgjoersform: 'tilbud',
           beloep: 1,
         })),
+        // Med den særskilte eller trekket av den, som kravet; ellers avviser kjernen en ny versjon (#2698).
+        ...(saerskilt === 'med'
+          ? { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 1 } } }
+          : saerskilt === 'trekker'
+            ? { trekker_saerskilt: ['produktivitet'] }
+            : {}),
       },
     };
     const etter = !ider.length
@@ -396,6 +404,7 @@
     }
     return null;
   }
+  const utenBeloep = (p: Postvalg) => !p.trukket && p.form !== null && p.form !== 'tilbud';
   function beloeplinje(p: Postvalg): string {
     if (p.trukket) return KRAVSKJEMA.trekkes;
     if (p.form === 'tilbud') return beloepTekst(p.beloep) ?? '–';
@@ -696,7 +705,7 @@
   {@const vs = varselFor(p)}
   {@const kandidater = p.id && forrigePoster.has(p.id) ? [] : sammeSom(p)}
   <div class="aapen">
-    <h4>{navnet(p)} · {p.beskrivelse || KRAVSKJEMA.nyPost}</h4>
+    <h4>{navnet(p)}</h4>
     {#if kandidater.length}
       <Valg
         navn={id(`samme-${n}`)}
@@ -749,12 +758,12 @@
       bind:verdi={p.pns}
     />
     <div class="postfot">
+      <Knapp onclick={() => lukk(p)}>{KRAVSKJEMA.ferdig}</Knapp>
       {#if p.id && forrigePoster.has(p.id)}
         <Knapp variant="lenke" onclick={() => trekk(p)}>{KRAVSKJEMA.trekk(navnet(p))}</Knapp>
       {:else}
         <Knapp variant="lenke" onclick={() => fjernNy(p)}>{KRAVSKJEMA.fjernNy}</Knapp>
       {/if}
-      <Knapp onclick={() => lukk(p)}>{KRAVSKJEMA.ferdig}</Knapp>
     </div>
   </div>
 {/snippet}
@@ -779,12 +788,13 @@
         aria-hidden="true">{KRAVSKJEMA.kolonner[2]}</span
       >{p.pns || '–'}
     </p>
-    <p class="beloep-celle">
+    <p class="beloep-celle" class:uten-beloep={utenBeloep(p)}>
       <span class="visually-hidden">{KRAVSKJEMA.kolonner[3]}:</span>{beloeplinje(p)}
     </p>
     {#if p.trukket}
       <Knapp
         variant="lenke"
+        kompakt
         id={id(`endre-${p.noekkel}`)}
         aria-label={KRAVSKJEMA.angreTrekk(navnet(p))}
         onclick={() => (p.trukket = false)}>{KRAVSKJEMA.angre}</Knapp
@@ -792,6 +802,7 @@
     {:else}
       <Knapp
         variant="lenke"
+        kompakt
         id={id(`endre-${p.noekkel}`)}
         aria-label={KRAVSKJEMA.endrePost(navnet(p))}
         onclick={() => aapne(p)}>{KRAVSKJEMA.endre}</Knapp
@@ -979,13 +990,13 @@
       hjelp={KRAVSKJEMA.punkteneHjelp}
       aktiv={aktivt.punkt}
       venter={ventendePunkt}
-      faste={summer.faste}
+      summer
+      faste={tilbud.length ? summer.faste : null}
       anslag={summer.anslag}
       {pns}
       {pnsOver}
       {hvaKravetEr}
       handling={sendeknapp!}
-      status={lagtTil ? LEGG_TIL.ikkeLagtTil : undefined}
     />
   {/snippet}
   {#snippet tidslinje()}
@@ -1046,10 +1057,12 @@
           </li>
         {/each}
       </ul>
-      <p class="sum">
-        <span>{KRAVSKJEMA.sumFaste}</span>
-        <span class="num">{kroner(summer.iKravpostene)}</span>
-      </p>
+      {#if med.some((p) => p.form === 'tilbud')}
+        <p class="sum">
+          <span>{KRAVSKJEMA.sumFaste}</span>
+          <span class="num">{kroner(summer.iKravpostene)}</span>
+        </p>
+      {/if}
     {/if}
     <div class="leggtil">
       <Knapp id={id('legg-til')} onclick={leggTil}>{KRAVSKJEMA.leggTil}</Knapp>
@@ -1092,11 +1105,12 @@
             {#if saerskiltDetalj}<span class="detalj">{saerskiltDetalj}</span>{/if}
           </p>
           <p class="pns-celle tom"></p>
-          <p class="beloep-celle">
+          <p class="beloep-celle" class:uten-beloep={utenBeloep(saerskilt)}>
             <span class="visually-hidden">{KRAVSKJEMA.kolonner[3]}:</span>{beloeplinje(saerskilt)}
           </p>
           <Knapp
             variant="lenke"
+            kompakt
             id={id('endre-saerskilt')}
             aria-label={KRAVSKJEMA.endrePost(KRAVSKJEMA.saerskilt.toLowerCase())}
             onclick={aapneSaerskilt}>{KRAVSKJEMA.endre}</Knapp
@@ -1171,7 +1185,7 @@
             <p class="dempet">{sendtLinjeFor('34.1.2')}</p>
           {/if}
           {#if vederlagsvarselet === null && klarOver}
-            <p class="dempet">
+            <p class="dager">
               {KRAVSKJEMA.dagerEtterKlarOver(kalenderdager(klarOver.dato, iDag), klarOver.dato)}
             </p>
           {/if}
@@ -1404,6 +1418,10 @@
     font-weight: 500;
     white-space: nowrap;
   }
+  .beloep-celle.uten-beloep {
+    color: var(--ink-2);
+    font-weight: 400;
+  }
   .detalj {
     display: block;
     color: var(--ink-3);
@@ -1480,10 +1498,6 @@
     justify-content: space-between;
     gap: var(--spacing-3);
   }
-  .varselvalg .postfot,
-  .saerskilt-fot {
-    justify-content: flex-end;
-  }
   .sum {
     display: flex;
     justify-content: space-between;
@@ -1517,6 +1531,10 @@
   .brevet .dempet {
     font-size: 12px;
   }
+  /* Dagene står som en opplysning, uten farge og uten vurdering (MM-U23, #2698). */
+  .brevet .dager {
+    color: var(--ink-2);
+  }
   /* Lenken til det egne brevet står ved teksten, ikke strukket over kolonnen (U-10 i BF-48). */
   .brevet :global(.knapp) {
     align-self: flex-start;
@@ -1524,16 +1542,16 @@
     margin-left: calc(-1 * var(--spacing-2));
     text-align: left;
   }
+  /* Det åpne varselet har radens fulle bredde, uten innrykk, og spørsmålene har brødtekstens
+     størrelse som i resten av skjemaet (#2698). */
   .varselvalgene {
-    grid-column: 2 / -1;
+    grid-column: 1 / -1;
+    font-size: 16px;
   }
-  /* Valgene under «gitt før» er rykket inn med en linje til venstre, ikke en ny flate (U-12). */
   .innrykk {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-4);
-    padding-left: var(--spacing-4);
-    border-left: 2px solid var(--rule-strong-color);
   }
   .smal-etikett {
     display: none;
@@ -1556,8 +1574,7 @@
     }
     .linje > p,
     .brevet,
-    .hva,
-    .varselvalgene {
+    .hva {
       grid-column: 1;
     }
   }
