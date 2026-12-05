@@ -372,6 +372,28 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     });
   });
 
+  it('panelet viser «Ikke fylt ut» for den særskilte vederlagsjusteringen til den har en oppgjørsform, og ved fast sum et beløp, ikke en strek (#2701, arbeidsvalget 05.12)', async () => {
+    await aapneSomTe('forholdet-er-godkjent');
+    await aapneKravet();
+    await fireEvent.click(knapp('Legg til særskilt vederlagsjustering'));
+    const panelet = within(screen.getByRole('region', { name: 'Punktene i brevet' }));
+    const raden = () =>
+      panelet.getByRole('link', { name: 'Særskilt vederlagsjustering' }).closest('li')!;
+    expect(raden().textContent).toContain('Ikke fylt ut');
+    const seksjonen = within(
+      screen.getByRole('region', {
+        name: /^Særskilt vederlagsjustering pkt\.\s34\.1\.3\sannet\sledd$/,
+      })
+    );
+    await fireEvent.click(seksjonen.getByRole('radio', { name: /^Fast sum/ }));
+    expect(raden().textContent).toContain('Ikke fylt ut');
+    await fireEvent.input(seksjonen.getByLabelText('Beløpet du krever'), {
+      target: { value: '40000' },
+    });
+    expect(raden().textContent).not.toContain('Ikke fylt ut');
+    expect(raden().textContent).toMatch(/40\s000/);
+  });
+
   it('den særskilte vederlagsjusteringen etter en beregningsregel sendes med anslaget og uten beløp, og kravet sier at den ikke har et krevd beløp (OV-U106)', async () => {
     const demosak = await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();

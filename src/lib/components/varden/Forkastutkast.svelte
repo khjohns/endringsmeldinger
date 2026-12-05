@@ -60,6 +60,7 @@
 
 <Knapp
   variant="lenke"
+  iFlukt
   id={`${uid}-forkast`}
   onclick={() => {
     hindring = null;

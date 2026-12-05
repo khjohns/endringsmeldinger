@@ -660,12 +660,16 @@
       <div class="fot">
         <Knapp onclick={() => lukk(p)}>{FRISTKRAV.ferdig}</Knapp>
         {#if p.id !== null}
-          <Knapp variant="lenke" aria-label={FRISTKRAV.trekk(navnet(p))} onclick={() => trekk(p)}
-            >{FRISTKRAV.trekkTekst}</Knapp
+          <Knapp
+            variant="lenke"
+            iFlukt
+            aria-label={FRISTKRAV.trekk(navnet(p))}
+            onclick={() => trekk(p)}>{FRISTKRAV.trekkTekst}</Knapp
           >
         {:else if v.frister.length > 1}
           <Knapp
             variant="lenke"
+            iFlukt
             aria-label={FRISTKRAV.fjernFrist(navnet(p))}
             onclick={() => fjern(p)}>{FRISTKRAV.fjern}</Knapp
           >
@@ -722,7 +726,7 @@
               }))
             )}
           </p>{/if}
-        {#if p.trukket}<p class="under">
+        {#if p.trukket}<p class="under virkning">
             {FRISTKRAV.trukketMerk(FRISTKRAV.omtale(deler.nummer, deler.navn))}
           </p>{/if}
       </div>
@@ -800,7 +804,8 @@
         etikett={KRAVSKJEMA.standpunkt(standpunktTil)}
         hjelp={KRAVSKJEMA.standpunktHjelp}
         valgfri
-        rader={3}
+        rader={2}
+        vokser
         bind:verdi={() => v.standpunkt ?? '', (t) => (v.standpunkt = t)}
       />
     </Spoersmaal>
@@ -858,7 +863,7 @@
       </div>
       {#if snarvei}
         <div class="snarvei">
-          <Knapp variant="lenke" onclick={brukSnarvei}>{snarvei.tekst}</Knapp>
+          <Knapp variant="lenke" iFlukt onclick={brukSnarvei}>{snarvei.tekst}</Knapp>
         </div>
       {/if}
       <div>
@@ -928,12 +933,14 @@
         <p class="dempet">{FRISTKRAV.gittFoerHjelp}</p>
         {@render varselUtenfor()}
         <div>
-          <Knapp variant="lenke" onclick={() => (v.utenfor = null)}>{FRISTKRAV.likevel}</Knapp>
+          <Knapp variant="lenke" iFlukt onclick={() => (v.utenfor = null)}
+            >{FRISTKRAV.likevel}</Knapp
+          >
         </div>
       {:else}
         <p class="status">{FRISTKRAV.kravetErVarselet}</p>
         <div>
-          <Knapp variant="lenke" onclick={() => (v.utenfor = tomKorrespondanse())}
+          <Knapp variant="lenke" iFlukt onclick={() => (v.utenfor = tomKorrespondanse())}
             >{FRISTKRAV.gittFoer}</Knapp
           >
         </div>
@@ -1096,16 +1103,16 @@
     color: var(--ink-3);
     font-size: 12px;
   }
+  /* En virkning er ikke metadata (system.md, «Fire nivåer blekk»). */
+  .under.virkning {
+    color: var(--ink-2);
+    font-size: 14px;
+  }
   .fot {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-3);
-  }
-  .snarvei > :global(.knapp) {
-    justify-content: flex-start;
-    padding-inline: 0;
-    text-align: left;
   }
   /* Bredden på tabellen, ikke på skjermen: ved siden av støttekolonnen er den smalere enn
      kolonnene trenger (#2700). */

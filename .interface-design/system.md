@@ -101,6 +101,9 @@ feltkanten fra #1258.
 - **Fire nivåer blekk.** `--ink` for verdier og overskrifter, `--ink-2` for etiketter
   ved verdier og støttetekst, `--ink-3` for metadata og `--ink-4` for dempet tekst. Alle fire nivåene
   holder 4,5:1 på flatene, så tekst dempes med et nivå og aldri med `opacity`.
+  12 px i `--ink-3` er for metadata som referanse, dato og kilde. En virkning, som at en
+  kravpost trekkes i brevet, og en opplysning som mangler, som en dato parten ikke har oppgitt,
+  står i 14 px i `--ink-2` (#2703).
   [`fargetokens.test.ts`](../src/lib/fargetokens.test.ts) feiler under kravet for
   flatene den lister i `FLATER`, ikke for andre flater eller lokale overstyringer.
 - **Kanter, ikke skygger.** Strukturen tegnes med `--rule`, `--rule-subtle` og

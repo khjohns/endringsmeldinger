@@ -46,7 +46,7 @@
     list-style: disc;
   }
   a {
-    color: var(--ink);
+    color: var(--brand);
     text-underline-offset: 3px;
   }
   a:hover {
