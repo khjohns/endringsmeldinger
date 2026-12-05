@@ -206,7 +206,7 @@
     box-shadow: none;
   }
   /* Uten ramme og uten forklaring står valgene tett, med treffflaten på 44 px (#2703). */
-  .kort.lett.stablet {
+  .kort.lett.stablet:not(:has(.forklart)) {
     gap: 0;
   }
   .lett .valgkort:not(.forklart) {
