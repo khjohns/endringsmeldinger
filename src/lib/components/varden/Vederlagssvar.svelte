@@ -24,7 +24,7 @@
     varseletFoerBrevet,
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { lesKroner, visKroner } from '#lib/utils/belop.ts';
+  import { grupperKroner, lesKroner } from '#lib/utils/belop.ts';
   import type { Forutsetning, Vederlagsspoersmaal } from '#kjerne/spor/vederlag/kommando.ts';
   import {
     erSvarPaaVarsel,
@@ -375,11 +375,7 @@
     return form && tilbud ? `${form}, ${SKJEMA.kreverTilbudKort}` : form;
   };
   // Beløpet fra feltet med sifrene gruppert, som i feltet (#2708).
-  const somKroner = (tekst: string) => {
-    const lest = lesKroner(tekst);
-    if ('feil' in lest) return tekst;
-    return lest.verdi === undefined ? '–' : visKroner(lest.verdi);
-  };
+  const somKroner = (tekst: string) => grupperKroner(tekst) ?? (tekst.trim() || '–');
   const beloepslinje = (beloep: Beloepsvalg | null, delbeloep: string): string | null =>
     beloep === null
       ? null

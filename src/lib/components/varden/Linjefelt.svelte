@@ -8,7 +8,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import Felt, { beskrevetAv } from './Felt.svelte';
-  import { lesKroner, visKroner } from '#lib/utils/belop.ts';
+  import { grupperKroner } from '#lib/utils/belop.ts';
 
   let {
     id,
@@ -50,17 +50,10 @@
     children?: Snippet;
   } = $props();
 
-  // Et beløp som ikke kan leses, står som parten skrev det, med feilmeldingen fra skjemaet. Det
-  // gjør også et beløp med flere sifre enn et tall holder nøyaktig, så det ikke rundes av (OV-U58).
+  // Et beløp som ikke kan leses, står som parten skrev det, med feilmeldingen fra skjemaet.
   function grupper() {
     if (enhet !== 'kr') return;
-    const lest = lesKroner(verdi);
-    if (
-      'verdi' in lest &&
-      lest.verdi !== undefined &&
-      Number.isSafeInteger(Math.round(lest.verdi * 100))
-    )
-      verdi = visKroner(lest.verdi);
+    verdi = grupperKroner(verdi) ?? verdi;
   }
 </script>
 
