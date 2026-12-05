@@ -205,6 +205,13 @@
     border-color: transparent;
     box-shadow: none;
   }
+  /* Uten ramme og uten forklaring står valgene tett, med treffflaten på 44 px (#2703). */
+  .kort.lett.stablet {
+    gap: 0;
+  }
+  .lett .valgkort:not(.forklart) {
+    min-height: 44px;
+  }
   .valgkort:hover {
     background: var(--surface-inset);
   }

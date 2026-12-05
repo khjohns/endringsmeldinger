@@ -98,20 +98,20 @@
   .knapp-fare:active {
     background: color-mix(in srgb, var(--danger) 76%, var(--ink));
   }
+  /* Bare teksten i en knapp med flate er midtstilt; lenken står til venstre også når den brytes (#2703). */
   .knapp-lenke {
+    justify-content: flex-start;
     min-height: 44px;
     padding: 0 var(--spacing-2);
+    text-align: left;
     background: none;
     border: 0;
     color: var(--brand);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  /* Venstrestilt med teksten over, også når lenken brytes på smal skjerm. */
   .knapp-lenke.i-flukt {
-    justify-content: flex-start;
     padding-inline: 0;
-    text-align: left;
   }
   .knapp-lenke.kompakt {
     position: relative;
