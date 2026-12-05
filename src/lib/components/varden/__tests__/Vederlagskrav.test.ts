@@ -372,6 +372,21 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     });
   });
 
+  it('beløpet du krever får sifrene gruppert når feltet mister fokus, og kravet har det samme beløpet (#2708)', async () => {
+    const demosak = await aapneSomTe('forholdet-er-godkjent');
+    await aapneKravet();
+    await skriv('Beskrivelse av posten', 'Omlegging av rør');
+    await fireEvent.click(screen.getByRole('radio', { name: /^Fast sum/ }));
+    await skriv('Beløpet du krever', '1210000');
+    await fireEvent.blur(felt('Beløpet du krever'));
+    expect(felt('Beløpet du krever').value).toBe('1\u00a0210\u00a0000');
+    await fireEvent.click(knapp('Ferdig'));
+    await sendBrevet();
+    expect(sistSendt(demosak().journal()).kravposter).toEqual([
+      expect.objectContaining({ oppgjoersform: 'tilbud', beloep: 1210000 }),
+    ]);
+  });
+
   it('panelet viser «Ikke fylt ut» for den særskilte vederlagsjusteringen til den har en oppgjørsform, og ved fast sum et beløp, ikke en strek (#2701, arbeidsvalget 05.12)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();

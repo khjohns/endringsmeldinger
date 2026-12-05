@@ -24,7 +24,7 @@
     varseletFoerBrevet,
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { lesKroner } from '#lib/utils/belop.ts';
+  import { lesKroner, visKroner } from '#lib/utils/belop.ts';
   import type { Forutsetning, Vederlagsspoersmaal } from '#kjerne/spor/vederlag/kommando.ts';
   import {
     erSvarPaaVarsel,
@@ -374,11 +374,16 @@
           : SKJEMA.menerForm(v.form);
     return form && tilbud ? `${form}, ${SKJEMA.kreverTilbudKort}` : form;
   };
+  // Beløpet fra feltet med sifrene gruppert, som i feltet (#2708).
+  const somKroner = (tekst: string) => {
+    const lest = lesKroner(tekst);
+    return 'verdi' in lest && lest.verdi !== undefined ? visKroner(lest.verdi) : tekst || '–';
+  };
   const beloepslinje = (beloep: Beloepsvalg | null, delbeloep: string): string | null =>
     beloep === null
       ? null
       : beloep === 'deler'
-        ? `${SKJEMA.deler}: ${delbeloep || '–'} kr`
+        ? `${SKJEMA.deler}: ${somKroner(delbeloep)} kr`
         : SKJEMA[beloep];
   // Valgene for posten etter § 34.1.3 annet ledd til kjernen har standpunktene. Med innsigelsen
   // mot varselet står beløpet under vilkåret, som i brevet (VS-U5).
@@ -393,7 +398,7 @@
         : s.varsletITide
           ? SKJEMA.komITide
           : fastSumISaerskilt
-            ? `${SKJEMA.komForSent}, ${SKJEMA.godkjennerEtterBegrensningen(s.begrenset || '–')}`
+            ? `${SKJEMA.komForSent}, ${SKJEMA.godkjennerEtterBegrensningen(somKroner(s.begrenset))}`
             : SKJEMA.komForSent;
     const beloep = fastSumISaerskilt ? beloepslinje(s.beloep, s.delbeloep) : null;
     return [
