@@ -375,18 +375,26 @@
   const datoenNaa = (g: GjeldendeFrist) =>
     g?.art === 'kjent' ? g.dato : g?.art === 'ukjent' ? g.iKontrakten : null;
   // Fristene i fristtabellen med datoen i kontrakten, og en frist som ikke er registrert (KA-U79).
-  const fristvalg = $derived([
-    ...tabell.map((f) => {
-      const d = fristdatoer.get(f.fristId);
-      const naa = datoenNaa(gjeldendeFor(f.fristId));
-      return {
-        verdi: String(f.fristId),
-        tekst:
-          d && naa ? FRISTKRAV.fristvalg(betegnelsen(f), naa, d.dagmulktbelagt) : betegnelsen(f),
-      };
-    }),
+  // En frist som står i en annen post, er ikke et valg: kjernen avviser samme frist to ganger
+  // (`fristeneStrider`, #2700).
+  const fristvalgFor = (p: Fristpostvalg) => [
+    ...tabell
+      .filter(
+        (f) =>
+          f.fristId === p.frist ||
+          !v.frister.some((q) => q.noekkel !== p.noekkel && q.frist === f.fristId)
+      )
+      .map((f) => {
+        const d = fristdatoer.get(f.fristId);
+        const naa = datoenNaa(gjeldendeFor(f.fristId));
+        return {
+          verdi: String(f.fristId),
+          tekst:
+            d && naa ? FRISTKRAV.fristvalg(betegnelsen(f), naa, d.dagmulktbelagt) : betegnelsen(f),
+        };
+      }),
     { verdi: 'annen', tekst: FRISTKRAV.ikkeRegistrert },
-  ]);
+  ];
 
   // Én frist er åpen om gangen, og en ny, tom frist står åpen (prototypen `#nytt-krav`).
   let aapen = $state<string | null>(
@@ -594,6 +602,10 @@
   {@const nyDato = nyFrist(g, heleDager(p.dager) ?? 0)}
   {@const deler = delene(p)}
   {@const aapnet = aapen === p.noekkel && !p.trukket}
+  {@const velges = !fastFrist(p) && tabell.length > 0}
+  <!-- Valget har datoen, så linja om gjeldende frist står bare når den sier mer (#2700). -->
+  {@const gjeldendeLinje =
+    p.frist !== null && !(velges && d && g?.art === 'kjent' && !g.forlengelser.length)}
   <li
     class="frist"
     class:trukket={p.trukket}
@@ -606,11 +618,11 @@
         {#if ny}<span class="merke">{FRISTKRAV.nyIBrevet}</span>{/if}
         {#if d?.dagmulktbelagt}<span class="merke">{FRISTKRAV.dagmulktMerke}</span>{/if}
       </div>
-      {#if !fastFrist(p) && tabell.length}
+      {#if velges}
         <Valg
           navn={sid}
           spoersmaal={FRISTKRAV.fristEtikett}
-          valg={fristvalg}
+          valg={fristvalgFor(p)}
           bind:verdi={
             () => (p.frist === null ? null : String(p.frist)),
             (x) => (p.frist = x === null || x === 'annen' ? x : Number(x))
@@ -620,7 +632,7 @@
           stablet
         />
       {/if}
-      {#if p.frist !== null}
+      {#if gjeldendeLinje}
         <Gjeldendefrist
           {g}
           registrert={p.frist !== 'annen' || kjernesak.kontraktsfrister === null}
@@ -641,7 +653,9 @@
         FRISTKRAV.kalenderdager,
         FRISTKRAV.delAvArbeidene,
         nyDato ? FRISTKRAV.nyDato(nyDato, d?.dagmulktbelagt ?? false) : null,
-        (typeof p.frist === 'number' && g) || p.frist === 'annen' ? `${sid}-gjeldende` : null
+        gjeldendeLinje && ((typeof p.frist === 'number' && g) || p.frist === 'annen')
+          ? `${sid}-gjeldende`
+          : null
       )}
       <div class="fot">
         <Knapp onclick={() => lukk(p)}>{FRISTKRAV.ferdig}</Knapp>
@@ -829,17 +843,19 @@
         <Melding art="feil" levende={false}>{FRISTKRAV.ingenFristtabell}</Melding>
       {/if}
       {#if forrige}<p class="dempet">{FRISTKRAV.trekkHjelp}</p>{/if}
-      {#if v.frister.some((p) => p.noekkel !== aapen || p.trukket)}
-        <div class="kolonner" aria-hidden="true">
-          {#each FRISTKRAV.kolonner as k (k)}<span>{k}</span>{/each}
-          <span></span>
-        </div>
-      {/if}
-      <ul class="frister">
-        {#each v.frister as p (p.noekkel)}
-          {@render fristrad(p)}
-        {/each}
-      </ul>
+      <div class="tabell">
+        {#if v.frister.some((p) => p.noekkel !== aapen || p.trukket)}
+          <div class="kolonner" aria-hidden="true">
+            {#each FRISTKRAV.kolonner as k (k)}<span>{k}</span>{/each}
+            <span></span>
+          </div>
+        {/if}
+        <ul class="frister">
+          {#each v.frister as p (p.noekkel)}
+            {@render fristrad(p)}
+          {/each}
+        </ul>
+      </div>
       {#if snarvei}
         <div class="snarvei">
           <Knapp variant="lenke" onclick={brukSnarvei}>{snarvei.tekst}</Knapp>
@@ -1019,12 +1035,13 @@
     background: var(--surface-inset);
     border-radius: var(--r-innfelt);
   }
-  /* Som kravpostene i vederlagskravet: «Endre» med 44 px trykkflate står på linja. */
+  /* Som kravpostene i vederlagskravet: «Endre» med 44 px trykkflate står på linja. Datoene har
+     plass til «15. september 2027» på én linje, og fristen tar resten (#2700). */
   .kolonner,
   .linje {
     display: grid;
-    grid-template-columns: 40px minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.3fr) 64px;
-    column-gap: var(--spacing-4);
+    grid-template-columns: 32px minmax(0, 1fr) 140px 80px 140px 64px;
+    column-gap: var(--spacing-3);
     align-items: center;
   }
   .kolonner {
@@ -1052,6 +1069,14 @@
   .dato-celle,
   .dager-celle {
     font-variant-numeric: tabular-nums;
+  }
+  .dato-celle,
+  .dager-celle {
+    white-space: nowrap;
+  }
+  /* Nummeret på en frist som ikke er registrert, skrives fritt. */
+  .nr {
+    overflow-wrap: anywhere;
   }
   .frist.trukket .navn,
   .frist.trukket .dato-celle {
@@ -1082,7 +1107,12 @@
     padding-inline: 0;
     text-align: left;
   }
-  @media (max-width: 640px) {
+  /* Bredden på tabellen, ikke på skjermen: ved siden av støttekolonnen er den smalere enn
+     kolonnene trenger (#2700). */
+  .tabell {
+    container: fristtabell / inline-size;
+  }
+  @container fristtabell (max-width: 625px) {
     .kolonner {
       display: none;
     }

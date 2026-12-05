@@ -23,6 +23,7 @@ import {
 import type { Handling } from '#kjerne/tester/klient.ts';
 import { testklokke } from '#kjerne/tester/testmiljoe.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
+import type { Utledning } from '#kjerne/utledning/utled.ts';
 import {
   MERKING,
   SAK,
@@ -34,7 +35,7 @@ import {
 } from '#lib/kjernesak/__tests__/provejournal.ts';
 import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svelte';
 import Fristkrav from '#lib/components/varden/Fristkrav.svelte';
-import { startvalg } from '#lib/components/varden/fristkrav.ts';
+import { nyFristpost, startvalg, type Fristkravvalg } from '#lib/components/varden/fristkrav.ts';
 import { reaktiv } from './reaktiv.svelte.ts';
 import { FRISTKRAV } from '#lib/components/varden/tekster/index.ts';
 import type { Fristdato } from '#lib/kjernesak/brevtekst.ts';
@@ -58,7 +59,9 @@ async function kravskjemaet(
   sakerIkkeForstaatt: string[] = [],
   fristtabell: typeof FRISTTABELLEN | null = FRISTTABELLEN,
   /** Skjemaet for varselet alene, som åpnes fra blokken på siden for kravet (svar 1 A i #2697). */
-  hva: 'krav' | 'varsel' = 'krav'
+  hva: 'krav' | 'varsel' = 'krav',
+  /** Et utkast skjemaet åpnes med, i stedet for et nytt. */
+  utkast: ((u: Utledning) => Fristkravvalg) | null = null
 ) {
   const sendtTilServeren: unknown[] = [];
   let registrert = false;
@@ -99,7 +102,11 @@ async function kravskjemaet(
     onforkast: () => {},
     onregistrert: () => (registrert = true),
     ontilSporet: () => (tilSporet = true),
-    valg: hva === 'varsel' ? reaktiv({ ...startvalg(kjernesak.utledning!), hva }) : null,
+    valg: utkast
+      ? reaktiv(utkast(kjernesak.utledning!))
+      : hva === 'varsel'
+        ? reaktiv({ ...startvalg(kjernesak.utledning!), hva })
+        : null,
   });
   return Object.assign(sendt, {
     sendtTilServeren,
@@ -343,7 +350,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     expect(innhold.trekker).toHaveLength(1);
   });
 
-  it('en registrert frist fra forrige versjon står fast med ID-en og fristen i tabellen, og samme frist kan ikke velges to ganger (U-10, KA-U79)', async () => {
+  it('en registrert frist fra forrige versjon står fast med ID-en og fristen i tabellen, og en ny post kan ikke velge den (U-10, KA-U79, #2700)', async () => {
     const medKrav = skrevet(
       medGrunnlag,
       'TE',
@@ -364,18 +371,69 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     expect(screen.getByLabelText('Antall dager du krever')).toHaveFocus();
     await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
     await fireEvent.click(screen.getByRole('button', { name: 'Legg til frist' }));
-    await fireEvent.click(screen.getByRole('radio', { name: '5 Mekanisk ferdigstillelse' }));
+    // Kjernen avviser samme frist to ganger i en kravversjon (`fristeneStrider`).
+    expect(
+      screen.getAllByRole('radio').map((r) => r.closest('label')?.textContent?.trim())
+    ).toEqual(['Overtakelse', 'En frist som ikke er registrert']);
+    await fireEvent.click(screen.getByRole('radio', { name: 'Overtakelse' }));
     await skriv(screen.getByLabelText('Antall dager du krever'), '5');
     await skriv(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Begrunnelse.');
-    await seBrevet();
-    expect(sendt).toHaveLength(0);
-    expect(screen.getAllByText(/Fristen står allerede i kravet/).length).toBeGreaterThan(0);
-    await fireEvent.click(screen.getByRole('button', { name: 'Fjern 5 Mekanisk ferdigstillelse' }));
     await seBrevet();
     expect(sendt).toHaveLength(1);
     expect((sendt[0]!.kommando as { innhold: { frister: unknown[] } }).innhold.frister).toEqual([
       { id: expect.any(String), frist_id: 1, dager: 25 },
+      { frist_id: 2, dager: 5 },
     ]);
+  });
+
+  it('#2700: en frist som står i en annen post, er ikke et valg, og posten som har den, kan fortsatt bytte den', async () => {
+    await kravskjemaet(medGrunnlag);
+    await fireEvent.click(screen.getByRole('radio', { name: '5 Mekanisk ferdigstillelse' }));
+    await skriv(screen.getByLabelText('Antall dager du krever'), '10');
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Legg til frist' }));
+    expect(
+      screen.queryByRole('radio', { name: '5 Mekanisk ferdigstillelse' })
+    ).not.toBeInTheDocument();
+    await fireEvent.click(screen.getByRole('radio', { name: 'Overtakelse' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Endre 5 Mekanisk ferdigstillelse' }));
+    expect(screen.getByRole('radio', { name: '5 Mekanisk ferdigstillelse' })).toBeChecked();
+    expect(screen.queryByRole('radio', { name: 'Overtakelse' })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('radio', { name: 'En frist som ikke er registrert' })
+    ).toBeInTheDocument();
+  });
+
+  it('#2700: et utkast med samme frist i to poster viser fristen som valgt i posten, og sendes ikke før den ene er fjernet', async () => {
+    const sendt = await kravskjemaet(medGrunnlag, [], [], FRISTTABELLEN, 'krav', (u) => ({
+      ...startvalg(u),
+      frister: [
+        { ...nyFristpost(), frist: 1, dager: '5' },
+        { ...nyFristpost(), frist: 1, dager: '6' },
+      ],
+    }));
+    await fireEvent.click(
+      screen.getAllByRole('button', { name: 'Endre 5 Mekanisk ferdigstillelse' })[0]!
+    );
+    expect(screen.getByRole('radio', { name: '5 Mekanisk ferdigstillelse' })).toBeChecked();
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    await skriv(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Begrunnelse.');
+    await seBrevet();
+    expect(sendt).toHaveLength(0);
+    expect(screen.getAllByText(/Fristen står allerede i kravet/).length).toBeGreaterThan(0);
+  });
+
+  it('#2700: når valget har datoen, sier den åpne fristen den ikke en gang til under valget', async () => {
+    await kravskjemaet(medGrunnlag, FRISTDATOENE);
+    await fireEvent.click(
+      screen.getByRole('radio', { name: '5 Mekanisk ferdigstillelse · 1. mars 2027' })
+    );
+    expect(screen.queryByText(/etter kontrakten\./)).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Antall dager du krever')).not.toHaveAttribute(
+      'aria-describedby',
+      expect.stringMatching(/-gjeldende/)
+    );
   });
 
   it('merket ved spørsmålet om varselet sier «pkt. 33.4», fordi henvisningen står alene (OV-U75)', async () => {
