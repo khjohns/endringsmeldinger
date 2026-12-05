@@ -562,7 +562,7 @@
           {
             id: id('saerskilt-seksjon'),
             tittel: KRAVSKJEMA.saerskilt,
-            status: fyltUt(v.saerskilt) ? panelverdi(v.saerskilt) : KRAVSKJEMA.ikkeFyltUt,
+            status: fyltUt(v.saerskilt) ? panelverdi(v.saerskilt) : KRAVSKJEMA.postenIkkeFyltUt,
           },
         ]
       : []),

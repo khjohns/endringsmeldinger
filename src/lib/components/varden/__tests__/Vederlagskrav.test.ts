@@ -372,7 +372,7 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     });
   });
 
-  it('panelet viser «Ikke fylt ut» for den særskilte vederlagsjusteringen til den har en oppgjørsform og et beløp, ikke en strek (#2701, arbeidsvalget 05.12)', async () => {
+  it('panelet viser «Ikke fylt ut» for den særskilte vederlagsjusteringen til den har en oppgjørsform, og ved fast sum et beløp, ikke en strek (#2701, arbeidsvalget 05.12)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();
     await fireEvent.click(knapp('Legg til særskilt vederlagsjustering'));
