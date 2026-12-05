@@ -22,7 +22,11 @@
   import type { Kravpost } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/utled.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
-  import { nesteKravErDetFoerste, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import {
+    nesteKravErDetFoerste,
+    varsleneISporet,
+    type Kjernesakkontekst,
+  } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
     arbeidetI,
     kravetErDetFoersteVarselet,
@@ -65,6 +69,7 @@
     forholdetISaken,
     klarOverForholdet,
     kunnskapsdatoTilbudt,
+    rettetDato,
     sisteKunnskapsdatoen,
     type Brevet,
     type Brevref,
@@ -76,6 +81,7 @@
     KUNNSKAPSDATO,
     LEGG_TIL,
     OPPGITT,
+    RETTING,
     TOMT_SPOR,
     varselet,
   } from './tekster';
@@ -485,7 +491,21 @@
       return vs ? [{ p, vs }] : [];
     })
   );
-  const antallVarsler = $derived(1 + (v.saerskilt ? 1 : 0) + postvarsler.length);
+  // U-3 i BF-51: i det første kravet står varselet etter punkt 34.1.3 fra før som egen rad.
+  const saerskiltFraFoer = $derived(!v.saerskilt && foerste && !!saerskiltvarselet);
+  const antallVarsler = $derived(
+    1 + (v.saerskilt || saerskiltFraFoer ? 1 : 0) + postvarsler.length
+  );
+  // U-3 i BF-51: i det første kravet står datoen hvert varsel ble sendt, oppgitt eller rettet.
+  const sporvarslene = $derived(foerste ? varsleneISporet(u, 'vederlag') : []);
+  const sendtLinje = (x: (typeof sporvarslene)[number] | undefined): string | null => {
+    if (!x) return null;
+    const rettet = rettetDato(u, x.id);
+    if (rettet) return RETTING.iSvaret(rettet, 'varselet');
+    return x.sendt ? KRAVSKJEMA.sendtDato(x.sendt, x.oppgitt) : null;
+  };
+  const sendtLinjeFor = (hjemmel: '34.1.2' | '34.1.3') =>
+    sendtLinje(sporvarslene.find((x) => x.hjemmel === hjemmel));
   const iBrevet = $derived(
     (vederlagsvarselet === null ? 1 : 0) +
       (v.saerskilt && girSaerskilt ? 1 : 0) +
@@ -1148,6 +1168,9 @@
         <div class="brevet">
           <span class="visually-hidden">{varselkolonner[2]}:</span>
           <p>{varselI(vederlagsvarselet)}</p>
+          {#if vederlagsvarselet !== null && sendtLinjeFor('34.1.2')}
+            <p class="dempet">{sendtLinjeFor('34.1.2')}</p>
+          {/if}
           {#if vederlagsvarselet === null && klarOver}
             <p class="dempet">
               {KRAVSKJEMA.dagerEtterKlarOver(kalenderdager(klarOver.dato, iDag), klarOver.dato)}
@@ -1160,7 +1183,7 @@
           {/if}
         </div>
       </li>
-      {#if !v.saerskilt && foerste && saerskiltvarselet}
+      {#if saerskiltFraFoer && saerskiltvarselet}
         <li class="varselrad" id={id('varsel-34.1.3')}>
           <span class="punkt">34.1.3</span>
           <div class="hva">
@@ -1170,6 +1193,7 @@
           <div class="brevet">
             <span class="visually-hidden">{varselkolonner[2]}:</span>
             <p>{varselI(saerskiltvarselet)}</p>
+            {#if sendtLinjeFor('34.1.3')}<p class="dempet">{sendtLinjeFor('34.1.3')}</p>{/if}
           </div>
         </li>
       {:else if v.saerskilt}
@@ -1254,7 +1278,12 @@
             {#if arbeidetI(u, x.id)}<p class="dempet">{arbeidetI(u, x.id)}</p>{/if}
             <p class="dempet">{KRAVSKJEMA.ingenPostViserTil}</p>
           </div>
-          <div class="brevet"><p>{varselI(x.dokument)}</p></div>
+          <div class="brevet">
+            <p>{varselI(x.dokument)}</p>
+            {#if sendtLinje(sporvarslene.find((y) => y.id === x.id))}
+              <p class="dempet">{sendtLinje(sporvarslene.find((y) => y.id === x.id))}</p>
+            {/if}
+          </div>
         </li>
       {/each}
     </ul>

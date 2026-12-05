@@ -157,6 +157,9 @@ export const KRAVSKJEMA = haerdet({
   denSaerskilte: 'den særskilte vederlagsjusteringen',
   gittI: (b: Brevref) => `Gitt i ${brevref(b)}.`,
   gittMedKravet: (b: Brevref) => `Gitt med kravet i ${brevref(b)}.`,
+  /** U-3 i BF-51: datoen varselet ble sendt, og om totalentreprenøren har oppgitt den (OV-U5). */
+  sendtDato: (sendt: string, oppgitt: boolean) =>
+    `Sendt ${dato(sendt)}${oppgitt ? ' (datoen er oppgitt)' : ''}.`,
   dagerEtterKlarOver: (dager: number, d: string) =>
     `${dager} kalenderdager etter at du ble klar over forholdet ${dato(d)}`,
   utenKravpost: (hjemmel: string) =>
