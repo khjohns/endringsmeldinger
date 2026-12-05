@@ -67,6 +67,7 @@
   import { startvalg as fristkravstart, type Fristkravvalg } from './fristkrav';
   import { eldreKrav } from '#lib/kjernesak/eldrekrav.ts';
   import {
+    erTomKorrespondanse,
     leggTilISaken,
     svaretLagtTilErstatter,
     tomKorrespondanse,
@@ -279,6 +280,12 @@
   function tilbakeTil(neste: Arbeid) {
     if (!historikk.tilbake((v) => v.spor === valgt && v.arbeid.art === neste.art))
       tilArbeid(neste, valgt, true);
+  }
+
+  /** Fra kravskjemaet til siden for sporet, der varselet sendes, og utkastet står (svar 1 A i #2697). */
+  function tilSporet() {
+    kjernesak.fjernFeil();
+    tilbakeTil({ art: 'les' });
   }
 
   /**
@@ -1136,9 +1143,10 @@
         ...v,
         hva,
         // «Send varsel» sender fra løsningen, og registrerer ikke et varsel som er påbegynt.
+        // En registrering TE ikke har fylt ut, blir ikke et varsel gitt før i kravet.
         utenfor: registrer
           ? (v.utenfor ?? tomKorrespondanse())
-          : hva === 'varsel'
+          : hva === 'varsel' || (v.utenfor && erTomKorrespondanse(v.utenfor))
             ? null
             : v.utenfor,
       };
@@ -1412,10 +1420,6 @@
       {kjernesak}
       {u}
       bind:valg={utkastene.vederlagskrav.varsling}
-      kanKreve={kjernesak.handlinger.includes('krav:vederlag')}
-      onkrav={() => {
-        if (utkastene.vederlagskrav) utkastene.vederlagskrav.hva = 'krav';
-      }}
       onforkast={() => forkastKravet('vederlag')}
       onbrevkontroll={(k) => tilKravkontroll('vederlag', k, true)}
       onregistrert={() => {
@@ -1432,6 +1436,7 @@
       {kjernesak}
       {u}
       lagtTil={lagtTilI('vederlag', 'krav')}
+      ontilSporet={tilSporet}
       onavbrudd={() => leggTilUtenSkjemaet('vederlag', 'krav')}
       onendre={tilKorrespondansen}
       onlagttil={() =>
@@ -1455,6 +1460,7 @@
     {kjernesak}
     {u}
     {sakslenke}
+    ontilSporet={tilSporet}
     lagtTil={lagtTilI('frist', 'krav')}
     onavbrudd={() => leggTilUtenSkjemaet('frist', 'krav')}
     onendre={tilKorrespondansen}

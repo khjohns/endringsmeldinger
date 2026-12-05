@@ -3,28 +3,33 @@
   og U-8 i BF-52):
   ett varsel per rad med navnet, punktet i dempet skrift og en kompakt lenke som åpner skjemaet for
   varselet. Radene er varslene kjernen tilbyr (MM-U25, D-4), så byggherren ser ingen blokk (U-5).
+  Et varsel som bare kan legges til, står som en linje med lenken til «Legg til korrespondanse»
+  (svar 1 A i #2697).
 -->
 <script lang="ts">
   import Knapp from './Knapp.svelte';
-  import { HANDLINGENE, VARSLENE } from './tekster';
+  import { HANDLINGENE, LEGG_TIL, VARSLENE } from './tekster';
   import type { Kravvarselhjemmel } from '#kjerne/typer.ts';
 
   let {
     varsler,
     bygget,
     onvelg,
+    onleggtil,
   }: {
     /** Nøklene kjernen tilbyr, som `sende_varsel:34.3.3`, med bestemmelsen. */
     varsler: { noekkel: string; hjemmel: Kravvarselhjemmel }[];
     /** Nøklene kalleren kan åpne et skjema for. */
     bygget: readonly string[];
     onvelg: (noekkel: string) => void;
+    /** Kjernen tilbyr å legge til et varsel som ikke kan sendes, og skjemaet for det åpnes her. */
+    onleggtil?: () => void;
   } = $props();
   const uid = $props.id();
   let ikkeBygget = $state<string | null>(null);
 </script>
 
-{#if varsler.length}
+{#if varsler.length || onleggtil}
   <section class="kort" aria-labelledby={`${uid}-tittel`}>
     <h2 id={`${uid}-tittel`}>{VARSLENE.blokk}</h2>
     <ul>
@@ -43,6 +48,12 @@
         </li>
       {/each}
     </ul>
+    {#if onleggtil}
+      <p class="leggtil">
+        {VARSLENE.bareLeggeTil}
+        <Knapp variant="lenke" kompakt onclick={onleggtil}>{LEGG_TIL.tittel}</Knapp>
+      </p>
+    {/if}
     {#if varsler.some((v) => !bygget.includes(v.noekkel))}
       <!-- Den levende regionen står fra start, så teksten leses opp når den kommer (#1636). -->
       <p class="dempet" role="status">{ikkeBygget ? HANDLINGENE.ikkeBygget : ''}</p>
@@ -51,6 +62,15 @@
 {/if}
 
 <style>
+  .leggtil {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--spacing-1) var(--spacing-2);
+    padding: 0 var(--spacing-5) var(--spacing-4);
+    font-size: 14px;
+    color: var(--ink-2);
+  }
   .kort {
     background: var(--surface);
     border: var(--rule);

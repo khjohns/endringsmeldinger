@@ -38,8 +38,8 @@
     type Varselet,
   } from '#lib/kjernesak/vederlagskrav.ts';
   import Tekstomraade from './Tekstomraade.svelte';
+  import Varselveien from './Varselveien.svelte';
   import Brevskjema from './Brevskjema.svelte';
-  import Sendevalg from './Sendevalg.svelte';
   import { kanVarsle, type Vederlagsvarselhjemmel } from './vederlagsvarsel';
   import Knapp from './Knapp.svelte';
   import Datofelt from './Datofelt.svelte';
@@ -120,6 +120,7 @@
     onlagttil = () => {},
     onkunnskapsdato,
     onvarsle,
+    ontilSporet,
   }: {
     kjernesak: Kjernesakkontekst;
     u: Utledning;
@@ -141,10 +142,12 @@
     /** TE oppgir eller endrer datoen etter § 34.1.3 i et eget brev, og utkastet står (U-10 i BF-48). */
     onkunnskapsdato?: (varselet: string) => void;
     /**
-     * «Bare varsle, uten krav» (U-1 i BF-37), som registrering når `registrer`, og med varselet etter
-     * `hjemmel` fra raden for varselet i «Varslene» i det første kravet (U-3 i BF-51).
+     * Registreringen av varselet etter `hjemmel`, fra raden for varselet i «Varslene» i det første
+     * kravet (U-3 i BF-51).
      */
     onvarsle?: (registrer: boolean, hjemmel?: Vederlagsvarselhjemmel) => void;
+    /** Til siden for vederlagsjusteringen, der varselet sendes, og utkastet står (svar 1 A i #2697). */
+    ontilSporet?: () => void;
   } = $props();
   const uid = $props.id();
   const id = (felt: string) => `${uid}-${felt}`;
@@ -158,15 +161,15 @@
   if (!eldreValg && valg === null) valg = startvalg(u);
   const v = $derived(eldreValg ?? valg!);
 
-  // U-1 i BF-37: «Bare varsle, uten krav», når kjernen tilbyr et varsel i vederlaget. Varselet
-  // registreres når det ikke kan sendes fra løsningen (VS-U16), og fra raden i «Varslene» (U-3 i BF-51).
+  // Svar 1 A i #2697: kravskjemaet sier hvor varselet sendes eller legges til, når kjernen tilbyr et
+  // varsel i vederlaget. Varselet kan bare legges til når det ikke kan sendes (VS-U16).
   const { kanSende: kanSendeVarsel, kanRegistrere: kanRegistrereVarsel } = $derived(
     kanVarsle(kjernesak.handlinger)
   );
   // U-3 i BF-51: det første kravet i sporet sier det i linjene under brevtittelen.
   const foerste = $derived(!lagtTil && nesteKravErDetFoerste(u, 'vederlag'));
-  const visSendevalget = $derived(
-    !!onvarsle && !lagtTil && !eldre && (kanSendeVarsel || kanRegistrereVarsel)
+  const visVarselveien = $derived(
+    !!ontilSporet && !lagtTil && !eldre && (kanSendeVarsel || kanRegistrereVarsel)
   );
 
   const forrige = $derived(utgangspunktet(u, 'vederlag', eldre));
@@ -989,12 +992,8 @@
     <Tidslinje brev={sporbrev} datoer={datoerISporet(u, 'vederlag')} {utfylt} />
   {/snippet}
 
-  {#if visSendevalget}
-    <Sendevalg
-      navn={id('hva')}
-      hva="krav"
-      onvelg={() => onvarsle?.(!kanSendeVarsel || !!valg?.varsling?.utenfor)}
-    />
+  {#if visVarselveien && ontilSporet}
+    <Varselveien spor="vederlag" kanSende={kanSendeVarsel} ontil={ontilSporet} />
   {/if}
 
   {#if standpunktTil}

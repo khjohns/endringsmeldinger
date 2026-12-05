@@ -27,12 +27,12 @@
   import Melding from './Melding.svelte';
   import Linjefelt from './Linjefelt.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
+  import Varselveien from './Varselveien.svelte';
   import Tidslinje from './Tidslinje.svelte';
   import Valg from './Valg.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
   import Sammekorrespondanse from './Sammekorrespondanse.svelte';
   import {
-    erTomKorrespondanse,
     korrespondansenoekkel,
     lagtTil as kommandoenLagtTil,
     tomKorrespondanse,
@@ -82,6 +82,7 @@
     onbrevkontroll,
     onforkast,
     onregistrert,
+    ontilSporet,
     sakslenke,
     lagtTil = null,
     onavbrudd,
@@ -99,6 +100,8 @@
     onforkast: () => void;
     /** Varselet sendt utenfor løsningen er registrert (U-13). */
     onregistrert: () => void;
+    /** Til siden for kravet, der varselet sendes, og utkastet står (svar 1 A i #2697). */
+    ontilSporet?: () => void;
     /** TE retter varseldatoen i et eget brev, og utkastet står (U-10 i BF-50). */
     onrett?: (gjelder: string) => void;
     /** Lenken til en annen sak i prosjektet, som en forlengelse av en frist står i (U-2). */
@@ -172,6 +175,7 @@
   const klarOver = $derived(klarOverForholdet(u));
 
   // U-13: varselet alene kan sendes før det første kravet, når kjernen tilbyr det (VS-U15, VS-U16).
+  // Det sendes fra siden for kravet, og kravskjemaet sier hvor (svar 1 A i #2697).
   const kanSende = $derived(kjernesak.handlinger.includes('sende_varsel:frist'));
   const kanRegistrere = $derived(kjernesak.handlinger.includes('varsle:frist'));
   const kanVarsle = $derived(
@@ -201,14 +205,6 @@
   const registreres = $derived(varsel && utenfor !== null);
   // U-3 i BF-51: det første kravet i sporet sier det i linjene under brevtittelen.
   const foerste = $derived(!lagtTil && modus === 'krav' && nesteKravErDetFoerste(u, 'frist'));
-  /** Et varsel registreres når TE bare varsler og ikke kan sende det fra løsningen. */
-  async function velgHva(hva: Fristkravvalg['hva'] | null) {
-    v.hva = hva ?? 'krav';
-    if (v.hva === 'varsel' && !kanSende) v.utenfor ??= tomKorrespondanse();
-    // En registrering TE ikke har fylt ut, blir ikke et varsel gitt før i kravet.
-    if (v.hva === 'krav' && v.utenfor && erTomKorrespondanse(v.utenfor)) v.utenfor = null;
-    await fokuser(() => document.getElementById(id('hva')));
-  }
 
   // Radene uten et navn nummereres bare seg imellom (U-1).
   const utenNavn = $derived(v.frister.filter((p) => !delene(p).navn));
@@ -794,27 +790,8 @@
     </Spoersmaal>
   {/if}
 
-  {#if kanVarsle}
-    <Spoersmaal>
-      {#if varsel}
-        <p id={id('hva-status')}>{FRISTKRAV.bareVarsel}</p>
-        <Knapp
-          id={id('hva')}
-          variant="lenke"
-          aria-describedby={`${id('hva-status')} ${id('hva-hjelp')}`}
-          onclick={() => velgHva('krav')}>{FRISTKRAV.krevDager}</Knapp
-        >
-      {:else}
-        <p id={id('hva-status')}>{FRISTKRAV.kravMedDager}</p>
-        <Knapp
-          id={id('hva')}
-          variant="lenke"
-          aria-describedby={`${id('hva-status')} ${id('hva-hjelp')}`}
-          onclick={() => velgHva('varsel')}>{FRISTKRAV.varsleSenere}</Knapp
-        >
-      {/if}
-      <p class="dempet" id={id('hva-hjelp')}>{FRISTKRAV.hvaHjelp}</p>
-    </Spoersmaal>
+  {#if kanVarsle && !varsel && ontilSporet}
+    <Varselveien spor="frist" {kanSende} ontil={ontilSporet} />
   {/if}
 
   {#if foresporsel && foresporselsbrev}
