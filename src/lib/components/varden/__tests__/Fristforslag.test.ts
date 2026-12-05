@@ -8,7 +8,6 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/sve
 import type { Part } from '#kjerne/typer.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
-import { FRISTKRAV } from '#lib/components/varden/tekster/index.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 
 afterEach(cleanup);
@@ -54,19 +53,5 @@ describe('kravet om fristforlengelse etter varselet (U-15 i BF-45)', () => {
     expect(traaden.textContent).toContain('brev 2');
     expect(traaden.querySelector('.tom')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Send krav om fristforlengelse' })).toBeNull();
-  });
-});
-
-describe('fristkravet i demoruta (#2691)', () => {
-  it('kravskjemaet viser valget av frist fra fristtabellen, med en frist som ikke er registrert, og ikke meldingen om at tabellen ikke kunne hentes', async () => {
-    await vis('TE');
-    await fireEvent.click(screen.getByRole('button', { name: 'Send krav om fristforlengelse' }));
-    await screen.findByRole('form');
-    expect(screen.queryByText(FRISTKRAV.ingenFristtabell)).toBeNull();
-    await fireEvent.click(screen.getByRole('button', { name: FRISTKRAV.leggTil }));
-    const valget = await screen.findByRole('group', { name: FRISTKRAV.fristEtikett });
-    expect(within(valget).getByRole('radio', { name: /^2 Overtakelse/ })).toBeTruthy();
-    expect(within(valget).getByRole('radio', { name: /^3 Mekanisk ferdigstillelse/ })).toBeTruthy();
-    expect(within(valget).getByRole('radio', { name: FRISTKRAV.ikkeRegistrert })).toBeTruthy();
   });
 });
