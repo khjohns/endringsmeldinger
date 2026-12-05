@@ -168,8 +168,7 @@
   >
 {/snippet}
 
-<!-- Under 1180 px står stegviseren over arket, og «Forkast utkast» etter panelet med
-     sendeknappen, så rekkefølgen og tab-rekkefølgen følger skjemaet (#2696). -->
+<!-- #2696: stegviseren og «Forkast utkast» flyttes under 1180 px. -->
 {#snippet stegene()}
   {#if sendes && !lagtTil}<div class="steg"><Brevsteg /></div>{/if}
 {/snippet}

@@ -1424,7 +1424,9 @@
   /* Den åpne posten er innfelt, uten strek: streken står ved seksjonen som venter (#2696). */
   .post.er-aapen,
   .saerskilt-aapen {
+    margin-block: var(--spacing-2);
     padding: var(--spacing-4);
+    border-bottom: 0;
     background: var(--surface-inset);
     border-radius: var(--r-innfelt);
   }
