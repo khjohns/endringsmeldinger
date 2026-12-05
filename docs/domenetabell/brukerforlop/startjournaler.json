@@ -1,5 +1,17 @@
 {
   "generert_av": "node kjerne/tester/brukerforloep.ts --skriv",
+  "kontraktsfrister": [
+    {
+      "fristId": 1,
+      "nummer": "2",
+      "navn": "Overtakelse"
+    },
+    {
+      "fristId": 2,
+      "nummer": "3",
+      "navn": "Mekanisk ferdigstillelse"
+    }
+  ],
   "forlop": [
     {
       "id": "BF-01",

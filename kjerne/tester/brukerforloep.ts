@@ -17,7 +17,14 @@ import { fileURLToPath } from 'node:url';
 import type { Journalrad, Part } from '../typer.ts';
 import { minnebane, type Bane } from './bane.ts';
 import { partFor, type Handling } from './klient.ts';
-import { kjoer, type Forloep, type Kjoering, type Kontroll, type Paastand } from './kjoerer.ts';
+import {
+  FRISTTABELLEN,
+  kjoer,
+  type Forloep,
+  type Kjoering,
+  type Kontroll,
+  type Paastand,
+} from './kjoerer.ts';
 import { fasteIder, testklokke, type Klokke, type NyId } from './testmiljoe.ts';
 
 export const MAPPE = resolve(
@@ -304,11 +311,23 @@ export async function startjournal(b: Brukerforloep): Promise<Startjournal> {
   };
 }
 
-export async function startjournaler(): Promise<{ generert_av: string; forlop: Startjournal[] }> {
+/**
+ * Startjournalene til demoruta, med fristtabellen for prosjektet de er skrevet med
+ * (`FRISTTABELLEN`), så demoen har samme tabell som kjøringen i minnet og saksruta (#2691).
+ */
+export async function startjournaler(): Promise<{
+  generert_av: string;
+  kontraktsfrister: typeof FRISTTABELLEN;
+  forlop: Startjournal[];
+}> {
   const ut: Startjournal[] = [];
   for (const b of kjoerbare().filter((x) => x.visninger.includes('demoruta')))
     ut.push(await startjournal(b));
-  return { generert_av: 'node kjerne/tester/brukerforloep.ts --skriv', forlop: ut };
+  return {
+    generert_av: 'node kjerne/tester/brukerforloep.ts --skriv',
+    kontraktsfrister: FRISTTABELLEN,
+    forlop: ut,
+  };
 }
 
 const PROEVD_I = (b: Brukerforloep): string[] =>
