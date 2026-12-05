@@ -23,6 +23,7 @@ import {
 import type { Handling } from '#kjerne/tester/klient.ts';
 import { testklokke } from '#kjerne/tester/testmiljoe.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
+import type { Utledning } from '#kjerne/utledning/utled.ts';
 import {
   MERKING,
   SAK,
@@ -34,7 +35,7 @@ import {
 } from '#lib/kjernesak/__tests__/provejournal.ts';
 import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svelte';
 import Fristkrav from '#lib/components/varden/Fristkrav.svelte';
-import { startvalg } from '#lib/components/varden/fristkrav.ts';
+import { nyFristpost, startvalg, type Fristkravvalg } from '#lib/components/varden/fristkrav.ts';
 import { reaktiv } from './reaktiv.svelte.ts';
 import { FRISTKRAV } from '#lib/components/varden/tekster/index.ts';
 import type { Fristdato } from '#lib/kjernesak/brevtekst.ts';
@@ -58,7 +59,9 @@ async function kravskjemaet(
   sakerIkkeForstaatt: string[] = [],
   fristtabell: typeof FRISTTABELLEN | null = FRISTTABELLEN,
   /** Skjemaet for varselet alene, som åpnes fra blokken på siden for kravet (svar 1 A i #2697). */
-  hva: 'krav' | 'varsel' = 'krav'
+  hva: 'krav' | 'varsel' = 'krav',
+  /** Et utkast skjemaet åpnes med, i stedet for et nytt. */
+  utkast: ((u: Utledning) => Fristkravvalg) | null = null
 ) {
   const sendtTilServeren: unknown[] = [];
   let registrert = false;
@@ -99,7 +102,11 @@ async function kravskjemaet(
     onforkast: () => {},
     onregistrert: () => (registrert = true),
     ontilSporet: () => (tilSporet = true),
-    valg: hva === 'varsel' ? reaktiv({ ...startvalg(kjernesak.utledning!), hva }) : null,
+    valg: utkast
+      ? reaktiv(utkast(kjernesak.utledning!))
+      : hva === 'varsel'
+        ? reaktiv({ ...startvalg(kjernesak.utledning!), hva })
+        : null,
   });
   return Object.assign(sendt, {
     sendtTilServeren,
@@ -396,6 +403,25 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     expect(
       screen.getByRole('radio', { name: 'En frist som ikke er registrert' })
     ).toBeInTheDocument();
+  });
+
+  it('#2700: et utkast med samme frist i to poster viser fristen som valgt i posten, og sendes ikke før den ene er fjernet', async () => {
+    const sendt = await kravskjemaet(medGrunnlag, [], [], FRISTTABELLEN, 'krav', (u) => ({
+      ...startvalg(u),
+      frister: [
+        { ...nyFristpost(), frist: 1, dager: '5' },
+        { ...nyFristpost(), frist: 1, dager: '6' },
+      ],
+    }));
+    await fireEvent.click(
+      screen.getAllByRole('button', { name: 'Endre 5 Mekanisk ferdigstillelse' })[0]!
+    );
+    expect(screen.getByRole('radio', { name: '5 Mekanisk ferdigstillelse' })).toBeChecked();
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    await skriv(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Begrunnelse.');
+    await seBrevet();
+    expect(sendt).toHaveLength(0);
+    expect(screen.getAllByText(/Fristen står allerede i kravet/).length).toBeGreaterThan(0);
   });
 
   it('#2700: når valget har datoen, sier den åpne fristen den ikke en gang til under valget', async () => {

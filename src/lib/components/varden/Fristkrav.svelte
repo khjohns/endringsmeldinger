@@ -379,7 +379,11 @@
   // (`fristeneStrider`, #2700).
   const fristvalgFor = (p: Fristpostvalg) => [
     ...tabell
-      .filter((f) => !v.frister.some((q) => q.noekkel !== p.noekkel && q.frist === f.fristId))
+      .filter(
+        (f) =>
+          f.fristId === p.frist ||
+          !v.frister.some((q) => q.noekkel !== p.noekkel && q.frist === f.fristId)
+      )
       .map((f) => {
         const d = fristdatoer.get(f.fristId);
         const naa = datoenNaa(gjeldendeFor(f.fristId));
