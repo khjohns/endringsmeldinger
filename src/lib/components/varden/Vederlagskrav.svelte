@@ -45,6 +45,7 @@
   import Sammekorrespondanse from './Sammekorrespondanse.svelte';
   import { fokuser, type Mangel } from './mangler';
   import { sendeflyt } from './sendeflyt.svelte';
+  import { punktetISyne } from './punktetisyne.svelte';
   import Linjefelt from './Linjefelt.svelte';
   import Tidslinje from './Tidslinje.svelte';
   import Valg from './Valg.svelte';
@@ -574,61 +575,8 @@
         ]),
   ]);
 
-  // Punktet i panelet for avsnittet du står i (U-15 i BF-14, `aria-current`): det siste avsnittet
-  // som har passert en linje 30 % ned i vinduet, eller det siste når rullingen er i bunnen. Rullingen
-  // fanges på `document` i capture-fasen, så den teller både når dokumentet ruller og når et indre
-  // element med skjemaet gjør det. Lytteren lages på nytt bare når avsnittene endres.
-  const punktider = $derived(punkter.map((p) => p.id).join(' '));
-  let aktivtPunkt = $state<string | null>(null);
-  $effect(() => {
-    const ider = punktider.split(' ');
-    let rulleflate: Element | null = document.scrollingElement;
-    const finn = () => {
-      const linje = window.innerHeight * 0.3;
-      let valgt = ider[0] ?? null;
-      for (const x of ider) {
-        const el = document.getElementById(x);
-        if (el && el.getBoundingClientRect().top <= linje) valgt = x;
-      }
-      const r = rulleflate;
-      if (r && r.scrollTop > 0 && r.scrollTop + r.clientHeight >= r.scrollHeight - 1)
-        valgt = ider.at(-1) ?? valgt;
-      aktivtPunkt = valgt;
-    };
-    let ramme = 0;
-    // Bare rullingen av en flate som har skjemaet, teller: ikke brevet ved siden av eller et felt.
-    const planlegg = (e?: Event) => {
-      if (e?.target instanceof Element) {
-        const forste = document.getElementById(ider[0] ?? '');
-        if (!forste || !e.target.contains(forste)) return;
-        rulleflate = e.target;
-      } else if (e?.target === document) rulleflate = document.scrollingElement;
-      cancelAnimationFrame(ramme);
-      ramme = requestAnimationFrame(finn);
-    };
-    // Et klikk i panelet som ikke ruller, fordi siden er kort, markerer punktet det fører til.
-    const valgtIPanelet = () => {
-      let x = location.hash.slice(1);
-      try {
-        x = decodeURIComponent(x);
-      } catch {
-        return;
-      }
-      const maal = document.getElementById(x);
-      const punkt = maal && ider.find((i) => document.getElementById(i)?.contains(maal));
-      if (punkt) aktivtPunkt = punkt;
-    };
-    finn();
-    document.addEventListener('scroll', planlegg, { capture: true, passive: true });
-    window.addEventListener('resize', planlegg);
-    window.addEventListener('hashchange', valgtIPanelet);
-    return () => {
-      cancelAnimationFrame(ramme);
-      document.removeEventListener('scroll', planlegg, { capture: true });
-      window.removeEventListener('resize', planlegg);
-      window.removeEventListener('hashchange', valgtIPanelet);
-    };
-  });
+  // U-15 i BF-14: punktet i panelet for avsnittet du står i.
+  const aktivt = punktetISyne(() => punkter.map((p) => p.id));
 
   // Datoene TE fyller ut, i tidslinja (U-17).
   const utfylt = $derived([
@@ -1031,7 +979,8 @@
   {#snippet panel(sendeknapp)}
     <Kravpunkter
       {punkter}
-      aktiv={aktivtPunkt}
+      hjelp={KRAVSKJEMA.punkteneHjelp}
+      aktiv={aktivt.punkt}
       venter={ventendePunkt}
       faste={summer.faste}
       anslag={summer.anslag}
@@ -1364,10 +1313,6 @@
   .seksjon.venter {
     box-shadow: inset 3px 0 0 var(--ink);
   }
-  .seksjon.venter :global(legend:not(.varselvalgene legend)) {
-    font-size: 20px;
-    line-height: 1.3;
-  }
   .seksjon.kompakt {
     padding-block: var(--spacing-4);
   }
@@ -1385,7 +1330,7 @@
     color: var(--ink);
   }
   .intro {
-    color: var(--ink-2);
+    color: var(--ink-3);
     font-size: 14px;
   }
   .kolonner,
@@ -1476,10 +1421,14 @@
     border-top: var(--rule);
     border-bottom: var(--rule);
   }
+  /* Den åpne posten er innfelt, uten strek: streken står ved seksjonen som venter (#2696). */
   .post.er-aapen,
   .saerskilt-aapen {
-    padding: var(--spacing-4) 0 var(--spacing-4) var(--spacing-4);
-    border-left: 3px solid var(--ink);
+    margin-block: var(--spacing-2);
+    padding: var(--spacing-4);
+    border-bottom: 0;
+    background: var(--surface-inset);
+    border-radius: var(--r-innfelt);
   }
   .aapen,
   .varselvalg {

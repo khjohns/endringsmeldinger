@@ -179,10 +179,6 @@
     padding-inline-start: var(--spacing-4);
     box-shadow: inset 3px 0 0 var(--ink);
   }
-  .poster.flere > .post.aktiv :global(legend) {
-    font-size: 20px;
-    line-height: 1.3;
-  }
   h4 {
     font-size: 15px;
     font-weight: 600;

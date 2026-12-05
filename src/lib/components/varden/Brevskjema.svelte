@@ -141,7 +141,10 @@
 
 {#snippet knappen()}{@render sendeknappen(false)}{/snippet}
 
-{#snippet sendeknapp()}{@render sendeknappen(true)}{/snippet}
+{#snippet sendeknapp()}
+  {@render sendeknappen(true)}
+  {#if side.smal}<div class="forkast-smal">{@render forkast()}</div>{/if}
+{/snippet}
 
 {#snippet brevet(b: Brevet, ramme: 'kant' | 'innfelt')}
   <Brev
@@ -168,8 +171,16 @@
   >
 {/snippet}
 
+<!-- #2696: under 1180 px står stegviseren over arket og «Forkast utkast» under sendeknappen. -->
+{#snippet stegene()}
+  {#if sendes && !lagtTil}<div class="steg"><Brevsteg /></div>{/if}
+{/snippet}
+{#snippet forkast()}
+  <Forkastutkast tekst={forkastTekst} {onforkast} avbrudd={lagtTil ? avbrudd : null} />
+{/snippet}
 <Arbeidsflate leser={side.vedSiden}>
   {#snippet hoved()}
+    {#if side.smal}{@render stegene()}{/if}
     <Utkastkort
       {id}
       {...hode}
@@ -206,9 +217,7 @@
         </div>
       {/if}
 
-      <div class="skjemafot" class:skilt>
-        <Forkastutkast tekst={forkastTekst} {onforkast} avbrudd={lagtTil ? avbrudd : null} />
-      </div>
+      {#if !side.smal}<div class="skjemafot" class:skilt>{@render forkast()}</div>{/if}
     </Utkastkort>
   {/snippet}
 
@@ -219,9 +228,10 @@
       </Leseramme>
     {:else}
       <div class="feste" class:fast={linja.faarPlass} bind:this={panelet}>
-        {#if sendes && !lagtTil}<div class="steg"><Brevsteg /></div>{/if}
+        {#if !side.smal}{@render stegene()}{/if}
         {@render panel(knapp ? sendeknapp : undefined)}
       </div>
+      {#if side.smal && !knapp}<div class="forkast-smal">{@render forkast()}</div>{/if}
       {@render stoettekort?.()}
       {@render tidslinje()}
     {/if}
@@ -260,6 +270,9 @@
   }
   .skjemafot.skilt {
     border-top: var(--rule);
+  }
+  .forkast-smal {
+    padding-inline: var(--spacing-2);
   }
   .handling {
     display: flex;

@@ -156,7 +156,6 @@ export const FRISTKRAV = haerdet({
   fremdriftsplan: 'Vis gjerne til fremdriftsplanen med kritisk linje (Del II punkt 172).',
   // Panelet.
   punktene: BREVSTEG.punktene,
-  ingenFrister: 'Legg til en frist, så vises dagene.',
   linje: (navn: string, d: string) => `${navn}: ${d}`,
   ikkeOppgitt: 'dagene er ikke oppgitt',
   trukketLinje: (navn: string) => `${navn}: trekkes`,
