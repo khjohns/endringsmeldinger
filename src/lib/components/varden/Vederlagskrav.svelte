@@ -212,6 +212,9 @@
   const kanOppgiDatoen = $derived(girSaerskilt && !sisteKunnskapsdato);
   const saerskiltI = $derived(girSaerskilt ? null : saerskiltvarselet);
   const iDag = dagensDato();
+  // #2699: et krav lagt til fra korrespondanse er sendt den dagen dokumentet ble sendt.
+  const sendesDato = $derived(lagtTil?.dato || iDag);
+  const gisNaa = $derived(lagtTil ? KRAVSKJEMA.gittIDokumentetLagtTil : KRAVSKJEMA.gisIBrevet);
   // LV-U75: standpunktet til svaret på kravet som erstattes. Et krav lagt til har ingen brevtekst.
   const standpunktTil = $derived(lagtTil ? null : svarbrevet);
   const kommando = $derived(vederlagskravet(v, varslene, kanOppgiDatoen, !!standpunktTil));
@@ -353,7 +356,7 @@
 
   // Det som mangler vises først når TE har prøvd å se brevet (MM-U32).
   const mangler = $derived(
-    manglerIKravet(v, varslene, uid, navnet, kanOppgiDatoen ? (lagtTil?.dato ?? iDag) : null)
+    manglerIKravet(v, varslene, uid, navnet, kanOppgiDatoen ? sendesDato : null)
   );
   const iVarselseksjonen = (m: Mangel) =>
     /-(varsel|type|dato|dokument)-/.test(m.felt) || m.felt === id('klar-over');
@@ -439,9 +442,10 @@
 
   // Varslene: § 34.1.2 for hele kravet, § 34.1.3 med den særskilte posten, én rad per kravpost
   // som trenger et varsel, og varslene i saken som ingen kravpost viser til (prototype v4, U-12).
-  const varselI = (dokument: string | null) => {
+  /** `iKravet`: dokumentet er `null` fordi kravet gir varselet. */
+  const varselI = (dokument: string | null, iKravet = false) => {
     const b = brevMed(dokument);
-    if (!b) return KRAVSKJEMA.gisIBrevet;
+    if (!b) return iKravet ? gisNaa : KRAVSKJEMA.gisIBrevet;
     return b.art === 'krav' ? KRAVSKJEMA.gittMedKravet(b) : KRAVSKJEMA.gittI(b);
   };
   const klarOver = $derived(klarOverForholdet(u));
@@ -472,7 +476,7 @@
     if (valgt.art === 'saken') return KRAVSKJEMA.ikkeValgt;
     if (p.varsel.art !== 'kravet' && valgt.art === 'dokument' && valgt.dato)
       return KRAVSKJEMA.gittIDokumentet(valgt.type, valgt.dato);
-    return KRAVSKJEMA.gisIBrevet;
+    return gisNaa;
   }
   const smaa = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
   const medDokument = (p: Kravpostvalg) =>
@@ -604,7 +608,9 @@
           },
         ]
       : []),
-    { naar: iDag, hva: KRAVSKJEMA.tidslinjeSendes, kilde: KRAVSKJEMA.naarDuSender },
+    lagtTil
+      ? { naar: sendesDato, hva: KRAVSKJEMA.tidslinjeSendt, kilde: KRAVSKJEMA.iDokumentetLagtTil }
+      : { naar: iDag, hva: KRAVSKJEMA.tidslinjeSendes, kilde: KRAVSKJEMA.naarDuSender },
   ]);
 
   function seBrevet() {
@@ -1180,13 +1186,17 @@
         </div>
         <div class="brevet">
           <span class="visually-hidden">{varselkolonner[2]}:</span>
-          <p>{varselI(vederlagsvarselet)}</p>
+          <p>{varselI(vederlagsvarselet, vederlagsvarselet === null)}</p>
           {#if vederlagsvarselet !== null && sendtLinjeFor('34.1.2')}
             <p class="dempet">{sendtLinjeFor('34.1.2')}</p>
           {/if}
-          {#if vederlagsvarselet === null && klarOver}
+          <!-- Et dokument datert før datoen TE ble klar over forholdet, gir ingen dager. -->
+          {#if vederlagsvarselet === null && klarOver && klarOver.dato <= sendesDato}
             <p class="dager">
-              {KRAVSKJEMA.dagerEtterKlarOver(kalenderdager(klarOver.dato, iDag), klarOver.dato)}
+              {KRAVSKJEMA.dagerEtterKlarOver(
+                kalenderdager(klarOver.dato, sendesDato),
+                klarOver.dato
+              )}
             </p>
           {/if}
           {#if foerste && vederlagsvarselet === null && kanRegistrereVarsel && onvarsle}
@@ -1218,7 +1228,7 @@
           </div>
           <div class="brevet">
             <span class="visually-hidden">{varselkolonner[2]}:</span>
-            <p>{varselI(saerskiltI)}</p>
+            <p>{varselI(saerskiltI, saerskiltI === null)}</p>
             {#if !kanOppgiDatoen}
               <p class="dempet">{KUNNSKAPSDATO.fast(sisteKunnskapsdato)}</p>
               {#if kunnskapsdatoVarselet && onkunnskapsdato}
@@ -1234,7 +1244,7 @@
                 id={id('klar-over')}
                 etikett={KUNNSKAPSDATO.etikett}
                 hjelp={KUNNSKAPSDATO.hjelp}
-                maks={lagtTil?.dato ?? iDag}
+                maks={sendesDato}
                 valgfri
                 bind:verdi={
                   () => v.saerskilt?.klarOver ?? '',
