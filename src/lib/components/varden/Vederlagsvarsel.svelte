@@ -307,6 +307,7 @@
     tekst: registreres ? VEDERLAGSVARSEL.registrer : KRAVSKJEMA.seBrevet,
     onclick: seBrevet,
     opptatt: registreres && kjernesak.sender,
+    bred: true,
   }}
   kompakt={{ etikett: VEDERLAGSVARSEL.panel }}
 >
@@ -400,7 +401,6 @@
         />
       </div>
     {/if}
-    {#if !registreres}<p class="dempet">{VEDERLAGSVARSEL.avsnittPerVarsel}</p>{/if}
   </section>
 </Brevskjema>
 

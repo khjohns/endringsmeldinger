@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/svelte';
+import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import type { Avsnitt, Brevhode } from '#kjerne/typer.ts';
 import { lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -112,6 +112,47 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
     expect(panel.getByRole('article')).toBeVisible();
     expect(panel.getByTestId('vaar-ref')).toHaveTextContent('K201-KOE-017-03');
     expect(panel.getByRole('article')).not.toHaveTextContent(/Dagens|Prosjekt for nye brev/);
+  });
+});
+
+describe('underskriften i skjemaet (LV-U90, #2701)', () => {
+  async function aapneSvaret(brevhode: Brevhode | undefined) {
+    const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
+    const hent: typeof demosak.hent = async (...a) => {
+      const sak = await demosak.hent(...a);
+      return { ...sak, merking: { ...sak.merking!, brevhode } };
+    };
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part: 'BH',
+      hent,
+      send: demosak.send,
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, kontrakt, spor: 'vederlag' });
+    await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
+    return within(screen.getByRole('form'));
+  }
+
+  it('slutter med navnet brevet har på plassen til underskriften, uten hilsen og organisasjon', async () => {
+    const skjemaet = await aapneSvaret({
+      ...frossetHode,
+      avsender: { organisasjon: 'Byggherre KF', navn: 'Kari Lund' },
+    });
+    expect(skjemaet.getByText('Kari Lund')).toBeInTheDocument();
+    expect(skjemaet.queryByText('Med vennlig hilsen')).toBeNull();
+    expect(skjemaet.queryByText('Dagens byggherre')).toBeNull();
+  });
+
+  it('har ingen underskrift når brevhodet ikke har et navn, som brevet', async () => {
+    const skjemaet = await aapneSvaret({
+      ...frossetHode,
+      avsender: { organisasjon: 'Byggherre KF', navn: null },
+    });
+    expect(skjemaet.queryByText('Med vennlig hilsen')).toBeNull();
+    expect(skjemaet.queryByText('Dagens byggherre')).toBeNull();
+    expect(skjemaet.queryByText('Byggherren')).toBeNull();
   });
 });
 
