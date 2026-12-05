@@ -314,7 +314,7 @@
     overflow-wrap: normal;
   }
   /* #2701: uten plass til tre kolonner står referansene under hverandre, så en kode og datoen
-     ikke brytes midt i. Dato står da nederst. */
+     ikke brytes midt i. Dato står fortsatt øverst (LV-U91). */
   @container (max-width: 30rem) {
     .ref {
       grid-template-columns: max-content minmax(0, 1fr);
@@ -324,6 +324,9 @@
     }
     .ref > div {
       display: contents;
+    }
+    .ref .dato > * {
+      order: -1;
     }
   }
   h2 {
