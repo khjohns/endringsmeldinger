@@ -21,8 +21,6 @@
   import Arbeidsflate from './Arbeidsflate.svelte';
   import Brev from './Brev.svelte';
   import Brevsteg from './Brevsteg.svelte';
-  import { organisasjonene } from './kontrakt';
-  import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
   import Knapp from './Knapp.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
   import Lagttillinje from './Lagttillinje.svelte';
@@ -30,7 +28,7 @@
   import Manglene from './Manglene.svelte';
   import Sendeknapp from './Sendeknapp.svelte';
   import Utkastkort from './Utkastkort.svelte';
-  import { BREVSTEG, LEGG_TIL, SKJEMA, brevtittel, dato } from './tekster';
+  import { LEGG_TIL, SKJEMA, brevtittel, dato } from './tekster';
 
   let {
     id,
@@ -107,8 +105,8 @@
   } = $props();
 
   const uid = $props.id();
-  const hentOrganisasjoner = organisasjonene();
-  const avsendernavn = $derived(hentOrganisasjoner()[avsender] ?? stor(PARTEN[avsender]));
+  // Navnet brevet har på plassen til underskriften (LV-U90, #2701); uten det står ingenting.
+  const underskrift = $derived(kjernesak.sak?.merking?.brevhode?.avsender.navn ?? null);
   const hode = $derived(utkastetsHode(u, kjernesak.sak?.merking, tittel));
   const lesebrev = $derived(oppfolging?.brev ?? null);
   const leseId = `${uid}-lesebrev`;
@@ -212,11 +210,8 @@
 
       {@render children()}
 
-      {#if sendes && !lagtTil}
-        <div class="hilsen" class:bh={avsender === 'BH'}>
-          <p>{BREVSTEG.hilsen}</p>
-          <p><strong>{avsendernavn}</strong></p>
-        </div>
+      {#if sendes && !lagtTil && underskrift}
+        <p class="underskrift" class:bh={avsender === 'BH'}>{underskrift}</p>
       {/if}
 
       {#if !side.smal}<div class="skjemafot" class:skilt>{@render forkast()}</div>{/if}
@@ -249,12 +244,12 @@
 {/if}
 
 <style>
-  .hilsen {
+  .underskrift {
     padding: var(--spacing-5) var(--spacing-6);
     border-top: var(--rule);
     font-family: var(--font-brev);
   }
-  .hilsen.bh {
+  .underskrift.bh {
     font-family: var(--font-brev-bh);
   }
   .steg {
