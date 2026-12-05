@@ -57,7 +57,7 @@ async function kravskjemaet(
   fristtabell: typeof FRISTTABELLEN | null = FRISTTABELLEN
 ) {
   const sendtTilServeren: unknown[] = [];
-  let registrert: boolean | 'kravetStaar' = false;
+  let registrert = false;
   const kjernesak = lagKjernesak({
     sakId: SAK,
     prosjektId: 'p-1',
@@ -92,7 +92,7 @@ async function kravskjemaet(
     u: kjernesak.utledning!,
     onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
     onforkast: () => {},
-    onregistrert: (kravetStaar: boolean) => (registrert = kravetStaar ? 'kravetStaar' : true),
+    onregistrert: () => (registrert = true),
   });
   return Object.assign(sendt, { sendtTilServeren, registrert: () => registrert });
 }
@@ -156,18 +156,23 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     await skriv(await screen.findByLabelText('Navnet i kontrakten'), 'Sluttfristen');
     await skriv(screen.getByLabelText('Antall dager du krever'), '10');
     await skriv(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Pelingen tar lenger tid.');
-    const seksjonene = screen
-      .getAllByRole('heading', { level: 3, name: /^\d+\./ })
-      .map((h) => h.textContent);
-    expect(seksjonene).toEqual(
-      expect.arrayContaining([expect.stringMatching(/^\d+\. Fristforlengelse$/)])
+    // Skjemaet har sin egen rekkefølge, så seksjonene og panelet har ikke brevets numre (U-6 og
+    // U-8 i BF-20, svar 2 A og 3 A i #2697).
+    const seksjonene = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(seksjonene.filter((t) => /^\d+\./.test(t ?? ''))).toEqual([]);
+    const rekkefoelgen = ['Fristforlengelse', 'Varselet om fristforlengelse', 'Begrunnelse'].map(
+      (t) => seksjonene.indexOf(t)
     );
+    expect(rekkefoelgen).toEqual([...rekkefoelgen].sort((a, b) => a - b));
+    expect(rekkefoelgen).not.toContain(-1);
     const panel = within(screen.getByRole('region', { name: 'Punktene i brevet' }));
-    expect(panel.getByText(/^\d+\. Fristforlengelse$/)).toBeVisible();
+    expect(panel.getByText('Fristforlengelse')).toBeVisible();
+    expect(panel.queryByText(/^\d+\./)).toBeNull();
     await seBrevet();
     expect(sendt).toHaveLength(1);
-    expect(seksjonene).toEqual(
-      sendt[0]!.avsnitt.flatMap((a) => (a.overskrift ? [a.overskrift] : []))
+    // Brevet har fortsatt numrene, med varselet først.
+    expect(sendt[0]!.avsnitt.flatMap((a) => (a.overskrift ? [a.overskrift] : []))).toEqual(
+      expect.arrayContaining([expect.stringMatching(/^\d+\.\s+Fristforlengelse$/u)])
     );
     expect(sendt[0]!.kommando).toMatchObject({
       type: 'krav',
@@ -437,25 +442,6 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     await vi.waitFor(() => expect(sendt.registrert()).toBe(true));
   });
 
-  it('et varsel registrert fra påminnelsen ved det første kravet lar kravet TE har begynt på, stå som utkast (U-3 i BF-51)', async () => {
-    const sendt = await kravskjemaet(medGrunnlag);
-    await fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Registrer et varsel som er sendt på annen måte etter punkt\u00a033.4',
-      })
-    );
-    await fireEvent.click(
-      within(screen.getByRole('group', { name: 'Hvordan ble varselet gitt?' })).getByRole('radio', {
-        name: 'E-post',
-      })
-    );
-    await skriv(screen.getByLabelText('Datoen det ble sendt'), '2026-10-05');
-    await leggVed();
-    await skriv(screen.getByLabelText('Kort beskrivelse av varselet'), 'Varsel på e-post.');
-    await fireEvent.click(screen.getByRole('button', { name: 'Registrer varselet' }));
-    await vi.waitFor(() => expect(sendt.registrert()).toBe('kravetStaar'));
-  });
-
   it('en registrering av varselet som ikke er fylt ut, blir ikke med når TE går tilbake til kravet, og kravet er varselet (U-6, U-13)', async () => {
     const sendt = await kravskjemaet(medGrunnlag);
     await fireEvent.click(screen.getByRole('button', { name: 'Varsle nå, og krev dagene senere' }));
@@ -473,6 +459,21 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     expect(sendt).toHaveLength(1);
     expect(sendt[0]!.kommando).toMatchObject({ type: 'krav' });
     expect(sendt[0]!.kommando).not.toHaveProperty('varsel');
+  });
+
+  it('det som mangler, står i skjemaets rekkefølge: fristen før varselet gitt før og begrunnelsen (U-6 i BF-20, #2697)', async () => {
+    await kravskjemaet(medGrunnlag);
+    await fireEvent.click(screen.getByRole('button', { name: 'Varselet er gitt før' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
+    const lenkene = within(
+      screen.getByRole('group', { name: 'Dette mangler før brevet kan lages:' })
+    )
+      .getAllByRole('link')
+      .map((l) => l.textContent ?? '');
+    const foerste = (m: RegExp) => lenkene.findIndex((t) => m.test(t));
+    expect(foerste(/frist/i)).toBeGreaterThanOrEqual(0);
+    expect(foerste(/frist/i)).toBeLessThan(foerste(/dato/i));
+    expect(foerste(/dato/i)).toBeLessThan(foerste(/begrunnelse/i));
   });
 
   it('et varsel gitt før, utenfor løsningen, står i kravet med datoen og brevet som vedlegg (U-6, OV-U5)', async () => {

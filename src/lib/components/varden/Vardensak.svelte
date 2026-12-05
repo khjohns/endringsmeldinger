@@ -1463,13 +1463,9 @@
     bind:valg={utkastene.fristkrav}
     onforkast={() => forkastKravet('frist')}
     onbrevkontroll={(k) => tilKravkontroll('frist', k)}
-    onregistrert={(kravetStaar) => {
-      if (kravetStaar && utkastene.fristkrav)
-        utkastene.fristkrav = { ...utkastene.fristkrav, hva: 'krav', utenfor: null };
-      else {
-        tom('fristkrav');
-        fjernUtkast('frist', 'fristkrav');
-      }
+    onregistrert={() => {
+      tom('fristkrav');
+      fjernUtkast('frist', 'fristkrav');
       return tilSaken(FRISTKRAV.registrert, 'sendt');
     }}
     onrett={(gjelder) => {

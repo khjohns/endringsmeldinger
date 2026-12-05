@@ -7,12 +7,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import type { Part } from '#kjerne/typer.ts';
-import { minnebane } from '#kjerne/tester/bane.ts';
-import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
-import type { Handling } from '#kjerne/tester/klient.ts';
-import Foerstekrav from '#lib/components/varden/Foerstekrav.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
-import { brevene } from '#lib/components/varden/lesing.ts';
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 
@@ -84,25 +79,23 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
     expect(screen.queryByRole('region', { name: 'Varsler og datoer' })).toBeNull();
   });
 
-  it('hovedvalget åpner skjemaet for kravet med påminnelsen om at kravet er det første, og at saken ikke har et varsel (U-3, OV-U3)', async () => {
+  it('hovedvalget åpner skjemaet for kravet med meldingen om det første kravet under brevtittelen, og registreringen av varselet er unntaket på raden i «Varslene» (U-3, OV-U3)', async () => {
     await vis('sporene-er-tomme', 'TE', 'vederlag');
     await fireEvent.click(screen.getByRole('button', { name: 'Send krav om vederlagsjustering' }));
     const skjema = within(await screen.findByRole('form'));
+    const hodet = skjema
+      .getByRole('heading', { level: 2, name: /^Krav om vederlagsjustering/ })
+      .closest('header')!;
+    expect(hodet).toHaveTextContent('Dette er det første kravet om vederlagsjustering i saken.');
     expect(
-      skjema.getByText('Dette er det første kravet om vederlagsjustering i saken.')
-    ).toBeTruthy();
-    expect(
-      skjema.getByRole('heading', { name: 'Varsler om vederlagsjustering i saken' })
-    ).toBeTruthy();
-    expect(
-      skjema.getByText(
-        'Saken har ikke et varsel om vederlagsjustering. Er varselet sendt på annen måte, kan du legge det til med datoen det ble sendt.'
-      )
-    ).toBeTruthy();
-    // Knappen åpner registreringen av varselet etter punkt 34.1.2 i «Bare varsle» (#2010, #2430).
+      skjema.queryByRole('heading', { name: 'Varsler om vederlagsjustering i saken' })
+    ).toBeNull();
+    const raden = within(skjema.getByRole('region', { name: 'Varslene' }).querySelector('li')!);
+    expect(raden.getByText('Gis i dette brevet.')).toBeTruthy();
+    // Lenken åpner registreringen av varselet etter punkt 34.1.2 i «Bare varsle» (#2010, #2430).
     await fireEvent.click(
-      skjema.getByRole('button', {
-        name: /^Registrer et varsel som er sendt på annen måte etter punkt.(34\.1\.2|33\.4)$/,
+      raden.getByRole('button', {
+        name: /^Registrer et varsel som er sendt på annen måte etter punkt.34\.1\.2$/,
       })
     );
     const varselet = within(await screen.findByRole('form'));
@@ -117,24 +110,27 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
     ).toBeTruthy();
   });
 
-  it('i fristen åpner «Registrer et varsel som er sendt på annen måte» i påminnelsen registreringen av varselet (U-3)', async () => {
+  it('i fristen står meldingen under brevtittelen, og varselet har én del etter fristene med «Varselet er gitt før» som unntak (U-3 i BF-51, U-6 i BF-20)', async () => {
     await vis('sporene-er-tomme', 'TE', 'frist');
     await fireEvent.click(screen.getByRole('button', { name: 'Send krav om fristforlengelse' }));
     const skjema = within(await screen.findByRole('form'));
+    const hodet = skjema
+      .getByRole('heading', { level: 2, name: /^Krav om fristforlengelse/ })
+      .closest('header')!;
+    expect(hodet).toHaveTextContent('Dette er det første kravet om fristforlengelse i saken.');
     expect(
-      skjema.getByText('Dette er det første kravet om fristforlengelse i saken.')
-    ).toBeTruthy();
-    await fireEvent.click(
-      skjema.getByRole('button', {
-        name: /^Registrer et varsel som er sendt på annen måte etter punkt.(34\.1\.2|33\.4)$/,
-      })
-    );
-    expect(
-      screen.queryByText('Dette er det første kravet om fristforlengelse i saken.')
+      skjema.queryByRole('heading', { name: 'Varsler om fristforlengelse i saken' })
     ).toBeNull();
-    expect(within(screen.getByRole('form')).getByRole('heading', { level: 2 }).textContent).toMatch(
-      /varsel/i
-    );
+    expect(skjema.queryByRole('button', { name: /^Registrer et varsel som er sendt/ })).toBeNull();
+    const fristene = skjema.getByRole('heading', { level: 3, name: 'Fristforlengelse' });
+    const varselet = skjema.getByRole('heading', {
+      level: 3,
+      name: 'Varselet om fristforlengelse',
+    });
+    expect(
+      fristene.compareDocumentPosition(varselet) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(skjema.getByRole('button', { name: 'Varselet er gitt før' })).toBeTruthy();
   });
 
   it('BH ser betegnelsen og linja uten handlinger i hodet, og ingen frist eller melding (U-5, OV-U126)', async () => {
@@ -160,32 +156,5 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
     const hode = within(hodet(/^Fristforlengelse/));
     expect(hode.getByText('Ingen varsel eller krav i saken')).toBeTruthy();
     expect(hode.getByRole('button', { name: 'Send krav om fristforlengelse' })).toBeTruthy();
-  });
-});
-
-describe('påminnelsen ved det første kravet (U-3 i BF-51)', () => {
-  it('varselet i sporet står med brevet og datoen, og uten veien til å legge det til (OV-U3, OV-U5)', async () => {
-    const steg: Handling[] = [
-      {
-        handling: 'krav',
-        spor: 'forhold',
-        hovedkategori: 'svikt',
-        underkategori: 'medvirkning',
-        navn: 'K-g1',
-      },
-      { handling: 'varsel', spor: 'frist', navn: 'V-f1' },
-    ];
-    const forloep: Forloep = { id: 'foerstekrav', rader: [], start: null, steg, kontroller: [] };
-    const k = await kjoer(forloep, minnebane({ sakstittel: 'Tegningene' }));
-    const u = await k.utledning();
-    render(Foerstekrav, { u, spor: 'frist', hjemmel: '33.4' });
-    const varselbrevet = brevene(u).find((b) => b.spor.includes('frist'))!;
-    const linje = screen.getByRole('listitem').textContent!;
-    expect(linje).toMatch(
-      new RegExp(
-        `^Varsel etter punkt.33\\.4 i brev ${varselbrevet.nummer}, sendt \\d{1,2}\\. \\S+ \\d{4}\\.$`
-      )
-    );
-    expect(screen.queryByRole('button')).toBeNull();
   });
 });

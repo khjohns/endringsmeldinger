@@ -194,14 +194,13 @@ describe('varslene med arbeidet etter brevet med tre varsler (kravene fra #2437 
     await fireEvent.click(knapp('Ferdig'));
   }
 
-  it('påminnelsen ved det første kravet viser arbeidet (VS-U87 punkt 27)', async () => {
+  it('«Varslene» i det første kravet viser varselet uten kravpost med arbeidet (VS-U87 punkt 27, U-3 i BF-51)', async () => {
     await aapneSom('te-har-varslet');
     await fireEvent.click(
       await screen.findByRole('button', { name: 'Send krav om vederlagsjustering' })
     );
-    expect(
-      screen.getByText(/punkt 34\.4 i brev 3, sendt .*: Ekstra graving i grøften ved kum 4\./)
-    ).toBeTruthy();
+    const varslene = within(screen.getByRole('region', { name: 'Varslene' }));
+    expect(varslene.getAllByText('Ekstra graving i grøften ved kum 4').length).toBeGreaterThan(0);
   });
 
   it('med to varsler før regningsarbeidet uten kravpost spør «Varslene» hvilket varsel posten gjelder, med arbeidet, uten forhåndsvalg (U-7, D-5, VS-U87 punkt 23)', async () => {

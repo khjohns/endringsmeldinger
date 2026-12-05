@@ -53,7 +53,7 @@ async function sendBrevet() {
 }
 
 describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
-  it('viser poster før varsler i skjemaet med nummer fra brevet, der varslene står først (#2190)', async () => {
+  it('viser postene før varslene i skjemaet uten brevets numre, og brevet har varslene først med numrene (U-15 i BF-14, svar 2 A i #2697)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();
     await skriv('Beskrivelse av posten', 'Omlegging av rør');
@@ -61,14 +61,17 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     await skriv('Beløpet du krever', '210 000');
     await fireEvent.click(knapp('Ferdig'));
 
-    const posten = screen.getByRole('heading', { name: /^\d+\. Vederlagsjustering$/ });
-    const varselet = screen.getByRole('heading', {
-      name: /^\d+\. Varselet om vederlagsjustering$/,
-    });
+    // Skjemaet kan nå lage brevet, og numrene kommer ikke til underveis.
+    const posten = screen.getByRole('heading', { level: 3, name: 'Vederlagsjustering' });
+    const varslene = screen.getByRole('heading', { level: 3, name: 'Varslene' });
     expect(
-      posten.compareDocumentPosition(varselet) & Node.DOCUMENT_POSITION_FOLLOWING
+      posten.compareDocumentPosition(varslene) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
-    expect(screen.getByRole('link', { name: posten.textContent! })).toBeVisible();
+    expect(screen.queryAllByRole('heading', { level: 3, name: /^\d+\./ })).toEqual([]);
+    const panelet = within(screen.getByRole('region', { name: 'Punktene i brevet' }));
+    expect(panelet.getByRole('link', { name: 'Vederlagsjustering' })).toBeVisible();
+    expect(panelet.getByRole('link', { name: 'Varslene' })).toBeVisible();
+    expect(panelet.queryByText(/^\d+\./)).toBeNull();
 
     await fireEvent.click(knapp('Se brevet før sending'));
     const brevet = await screen.findByRole('article', { name: /^Krav om vederlagsjustering/ });
@@ -76,7 +79,10 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
       within(brevet)
         .getAllByRole('heading', { level: 3 })
         .map((t) => t.textContent)
-    ).toEqual([varselet.textContent, posten.textContent]);
+    ).toEqual([
+      expect.stringMatching(/^1\.\s+Varselet om vederlagsjustering$/u),
+      expect.stringMatching(/^2\.\s+Vederlagsjustering$/u),
+    ]);
   });
 
   it('#2185: tabellhodet vises først når en kravpost er ferdig', async () => {
@@ -498,10 +504,16 @@ describe('totalentreprenørens standpunkt til svaret i en ny kravversjon (LV-U75
   it('feltet står når byggherren har svart, og teksten står i brevet rett etter setningen om kravet det erstatter, uten henvisningssetning', async () => {
     const demosak = await aapneSomTe('te-har-mottatt-svaret');
     await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater kravet' }));
-    expect(
-      screen.getByText(/Skriv under «Ditt standpunkt til svaret i brev \d+» om du godtar/)
-    ).toBeTruthy();
     const feltet = screen.getByRole('textbox', { name: /^Ditt standpunkt til svaret i brev / });
+    // Påminnelsen om svaret står ved feltet, ikke under brevtittelen (U-20 i BF-14, MM-U34 punkt 1).
+    expect(feltet).toHaveAccessibleDescription(
+      /^Du kan ikke godta det svaret her etter at du har sendt brevet\. Har byggherren gitt et tilbud\?/
+    );
+    const hodet = screen
+      .getByRole('heading', { level: 2, name: /^Krav om vederlagsjustering/ })
+      .closest('header')!;
+    expect(hodet).toHaveTextContent(/Gjeldende svar på kravet er brev \d+\./);
+    expect(hodet).not.toHaveTextContent(/Du kan ikke godta/);
     await fireEvent.input(feltet, { target: { value: ` ${STANDPUNKTET} ` } });
 
     await fireEvent.click(knapp('Se brevet før sending'));

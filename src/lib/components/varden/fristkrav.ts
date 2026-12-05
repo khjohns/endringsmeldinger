@@ -154,10 +154,18 @@ export function manglerIFristkravet(
       ...(ved ? { ved } : {}),
       post: post ?? null,
     });
-  if (v.utenfor)
-    for (const [felt, tekst] of korrespondansefeilene(v.utenfor, 'utenfor')) legg(felt, tekst);
-  if (v.hva === 'varsel') return ut;
+  // I skjemaets rekkefølge: fristene, varselet og begrunnelsen, og i svaret etter bokstav b
+  // varselet før grunnen (U-6 i BF-20).
+  const varselet = () => {
+    if (v.utenfor)
+      for (const [felt, tekst] of korrespondansefeilene(v.utenfor, 'utenfor')) legg(felt, tekst);
+  };
+  if (v.hva === 'varsel') {
+    varselet();
+    return ut;
+  }
   if (foresporsel && v.bokstav === 'b') {
+    varselet();
     if (!v.grunnB.trim()) legg('grunn-b', FRISTKRAV.manglerGrunnB);
     return ut;
   }
@@ -174,6 +182,7 @@ export function manglerIFristkravet(
     if (d === undefined) f('dager', FRISTKRAV.manglerDager);
     else if (d === 0) f('dager', FRISTKRAV.nullDager);
   }
+  varselet();
   if (!v.begrunnelse.trim()) legg('begrunnelse', FRISTKRAV.manglerBegrunnelse);
   return ut;
 }
