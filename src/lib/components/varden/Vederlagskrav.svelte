@@ -1374,7 +1374,8 @@
     font-size: 14px;
   }
   .kolonner,
-  .linje {
+  .linje,
+  .sum {
     display: grid;
     grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.3fr) 56px minmax(0, 1fr) 56px;
     column-gap: var(--spacing-4);
@@ -1515,9 +1516,6 @@
   }
   /* Summen står i kolonnen for beløpene, med tomrommet for «Endre» til høyre (#2703). */
   .sum {
-    display: grid;
-    grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.3fr) 56px minmax(0, 1fr) 56px;
-    column-gap: var(--spacing-4);
     font-size: 14px;
     font-weight: 600;
   }
