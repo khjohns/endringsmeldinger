@@ -180,9 +180,9 @@ describe('Byggherrens forespørsel om antall dager i Varden (BF-47)', () => {
         hent: d.hent,
         send: d.send,
       });
-      await te.last();
       const part = d.part;
       d.part = 'TE';
+      await te.last();
       const sendt = await te.send({
         type: 'krav',
         spor: 'frist',

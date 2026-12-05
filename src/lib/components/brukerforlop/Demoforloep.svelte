@@ -13,7 +13,7 @@
   import SegmentedControl from '#lib/components/primitives/SegmentedControl.svelte';
   import {
     DEMOKONTRAKT,
-    DEMOMERKING,
+    demomerking,
     DEMOPROSJEKT,
     lagDemosak,
     type Demosak,
@@ -145,7 +145,7 @@
         <NySak
           sakId={aapen.demosak.sakId}
           send={aapen.demosak.opprett}
-          hentMerking={async () => DEMOMERKING}
+          hentMerking={async () => demomerking(aapen.demosak.part)}
           vedleggForNySak={aapen.demosak.vedleggForNySak}
           onsendt={opprettet}
           onavbrutt={avbrutt}

@@ -44,7 +44,6 @@ export const VEDERLAGSVARSEL = haerdet({
   },
   ingenBrevtekst:
     'Det lages ingen brevtekst for et registrert dokument. Dokumentet er det du meddelte.',
-  avsnittPerVarsel: 'Hvert varsel står som et eget avsnitt i brevet, med arbeidet det gjelder.',
   // Panelet (U-9).
   panel: 'Varslene',
   tomt: 'Ingen varsler ennå.',
