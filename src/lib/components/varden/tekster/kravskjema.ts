@@ -149,7 +149,7 @@ export const KRAVSKJEMA = haerdet({
   gjelderPost: (post: string) => `Gjelder ${post}`,
   ingenPostViserTil: 'Ingen kravpost viser til det',
   gisIBrevet: 'Gis i dette brevet.',
-  // OV-U80: et krav lagt til har ingen brevtekst, så varselet står i dokumentet.
+  // OV-U80, #2699.
   gittIDokumentetLagtTil: 'Gitt i dokumentet du legger til.',
   // Typen som i omtalen etter LV-U45 (arbeidsvalget 1 A 16.11 i #807).
   gittIDokumentet: (type: Korrespondansetype | null, d: string) =>
