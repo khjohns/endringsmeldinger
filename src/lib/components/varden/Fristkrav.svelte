@@ -1036,7 +1036,7 @@
   .kolonner,
   .linje {
     display: grid;
-    grid-template-columns: 24px minmax(0, 1fr) 140px 80px 140px 64px;
+    grid-template-columns: 32px minmax(0, 1fr) 140px 80px 140px 64px;
     column-gap: var(--spacing-3);
     align-items: center;
   }
@@ -1069,6 +1069,10 @@
   .dato-celle,
   .dager-celle {
     white-space: nowrap;
+  }
+  /* Nummeret på en frist som ikke er registrert, skrives fritt. */
+  .nr {
+    overflow-wrap: anywhere;
   }
   .frist.trukket .navn,
   .frist.trukket .dato-celle {
@@ -1104,7 +1108,7 @@
   .tabell {
     container: fristtabell / inline-size;
   }
-  @container fristtabell (max-width: 619px) {
+  @container fristtabell (max-width: 625px) {
     .kolonner {
       display: none;
     }
