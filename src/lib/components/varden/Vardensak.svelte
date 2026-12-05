@@ -345,8 +345,6 @@
           lagtTil.valg.kategori === 'krav'
         ? lagtTil.valg.korrespondanse
         : null;
-  // Mens brevet leses ved siden av skjemaet, felles panelet til venstre inn, så brevet blir
-  // omtrent like bredt som ellers (oppdragsgiver 30.10, #1391).
   const utkastArbeid = $state<Record<Spor, Skjemaarbeid[]>>({
     forhold: [],
     vederlag: [],
