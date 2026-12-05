@@ -1,7 +1,8 @@
 <!--
-  Panelet til høyre i TEs krav om vederlagsjustering (U-5, U-15 og U-16 i BF-14): ett punkt per
-  avsnitt i skjemaet med status, kravpostene under vederlagsjusteringen, summene, fordelingen på
-  PNS og hva kravet er. Et punkt lenker til avsnittet. «Se brevet før sending» står nederst.
+  Panelet «Punktene i brevet» til høyre i TEs krav om vederlagsjustering (U-5, U-15 og U-16 i
+  BF-14) og fristforlengelse (#2696): ett punkt per avsnitt i skjemaet med status, kravpostene
+  under vederlagsjusteringen, summene, fordelingen på PNS og hva kravet er. Summene står bare i
+  vederlaget (U-2 i BF-45). Et punkt lenker til avsnittet. «Se brevet før sending» står nederst.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -11,11 +12,12 @@
 
   let {
     punkter,
-    faste,
-    anslag,
-    pns,
-    pnsOver,
-    hvaKravetEr,
+    hjelp,
+    faste = null,
+    anslag = 0,
+    pns = [],
+    pnsOver = [],
+    hvaKravetEr = [],
     handling,
     aktiv = null,
     venter = null,
@@ -24,7 +26,8 @@
     punkter: {
       id: string;
       tittel: string;
-      status: string;
+      /** Én linje, eller en linje per frist. */
+      status: string | readonly string[];
       poster?: {
         noekkel: string;
         /** Id-en til kravposten i skjemaet. */
@@ -35,12 +38,15 @@
         trukket: boolean;
       }[];
     }[];
-    faste: number;
-    anslag: number;
-    pns: { pns: string; faste: number; anslag: number }[];
-    pnsOver: string[];
-    hvaKravetEr: string[];
-    handling: Snippet;
+    /** Linja under tittelen. */
+    hjelp?: string;
+    /** Summen av de faste beløpene, eller `null` uten summer. */
+    faste?: number | null;
+    anslag?: number;
+    pns?: { pns: string; faste: number; anslag: number }[];
+    pnsOver?: string[];
+    hvaKravetEr?: string[];
+    handling?: Snippet;
     /** Punktet for avsnittet som er i syne. */
     aktiv?: string | null;
     /** Det første punktet som trenger et svar. */
@@ -54,7 +60,7 @@
 <section class="kort" aria-labelledby={`${uid}-tittel`}>
   <div class="hode">
     <h2 id={`${uid}-tittel`}>{KRAVSKJEMA.punktene}</h2>
-    <p class="dempet">{KRAVSKJEMA.punkteneHjelp}</p>
+    {#if hjelp}<p class="dempet">{hjelp}</p>{/if}
   </div>
   <ol class="punkter">
     {#each punkter as p (p.id)}
@@ -65,7 +71,9 @@
       >
         <div class="innhold">
           <a href={`#${p.id}`} aria-current={aktiv === p.id ? 'location' : undefined}>{p.tittel}</a>
-          <span class="status">{p.status}</span>
+          {#each typeof p.status === 'string' ? [p.status] : p.status as linje, i (i)}
+            <span class="status">{linje}</span>
+          {/each}
           {#if p.poster?.length}
             <ul class="poster">
               {#each p.poster as q (q.noekkel)}
@@ -85,18 +93,20 @@
       </li>
     {/each}
   </ol>
-  <dl class="summer" aria-live="polite">
-    <div>
-      <dt>{KRAVSKJEMA.fasteBeloep}</dt>
-      <dd>{kroner(faste)}</dd>
-    </div>
-    {#if anslag}
+  {#if faste !== null}
+    <dl class="summer" aria-live="polite">
       <div>
-        <dt>{KRAVSKJEMA.anslagIkkeKrevd}</dt>
-        <dd>{kroner(anslag)}</dd>
+        <dt>{KRAVSKJEMA.fasteBeloep}</dt>
+        <dd>{kroner(faste)}</dd>
       </div>
-    {/if}
-  </dl>
+      {#if anslag}
+        <div>
+          <dt>{KRAVSKJEMA.anslagIkkeKrevd}</dt>
+          <dd>{kroner(anslag)}</dd>
+        </div>
+      {/if}
+    </dl>
+  {/if}
   {#if pns.length}
     <div class="pns">
       <h3>{KRAVSKJEMA.fordelingPns}</h3>
@@ -116,10 +126,12 @@
       {#each hvaKravetEr as t, i (i)}<p>{t}</p>{/each}
     </div>
   {/if}
-  <div class="bunn">
-    {@render handling()}
-    {#if status}<p class="dempet status-utkast">{status}</p>{/if}
-  </div>
+  {#if handling}
+    <div class="bunn">
+      {@render handling()}
+      {#if status}<p class="dempet status-utkast">{status}</p>{/if}
+    </div>
+  {/if}
 </section>
 
 <style>

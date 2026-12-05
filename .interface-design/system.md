@@ -494,8 +494,10 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   står som én dempet linje. Unntaket er kravskjemaene for vederlaget og fristen, der skjemaet har
   en annen rekkefølge enn brevet: der har seksjonene og panelet ikke numrene, og numrene står i
   brevet og brevkontrollen (svar 2 A i
-  [#2697](https://github.com/khjohns/endringsmeldinger/issues/2697#issuecomment-7440855525)). Punktet som venter på svar, har blekkstreken til venstre og
-  spørsmålet i 20 px. Skjemaet slutter med hilsenen. «Tilbake» står over arket, på samme sted i
+  [#2697](https://github.com/khjohns/endringsmeldinger/issues/2697#issuecomment-7440855525)).
+  Punktet som venter på svar, har blekkstreken til venstre, og
+  spørsmålet har brødtekstens størrelse (oppdragsgiver 05.12, #2696). En åpen post eller frist
+  i punktet er innfelt i `--surface-inset`, uten egen strek. Skjemaet slutter med hilsenen. «Tilbake» står over arket, på samme sted i
   skjemaet og brevkontrollen, og stegviseren («Skriv brevet», «Kontroller og send») øverst i
   panelet. Panelet med hovedlinjene heter «Punktene i brevet», og tidslinja står under det som
   før, selv om prototypen ikke viser den. Det erstatter det gule hodet på utkastkortet og arbeidsraden (`Utkastrad`) når det

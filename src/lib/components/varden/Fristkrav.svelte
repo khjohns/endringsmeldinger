@@ -19,7 +19,8 @@
   import Brevskjema from './Brevskjema.svelte';
   import Foerstekrav from './Foerstekrav.svelte';
   import Gjeldendefrist from './Gjeldendefrist.svelte';
-  import Hovedlinjer from './Hovedlinjer.svelte';
+  import Kravpunkter from './Kravpunkter.svelte';
+  import { punktetISyne } from './punktetisyne.svelte';
   import Knapp from './Knapp.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
   import { fokuser, type Mangel } from './mangler';
@@ -58,6 +59,7 @@
     brevene,
     rettetDato,
     datoerISporet,
+    forholdetISaken,
     fristtabellen,
     klarOverForholdet,
   } from './lesing';
@@ -153,6 +155,7 @@
   const brevMed = (dokument: string | null | undefined) =>
     alleBrev.find((b) => b.id === dokument) ?? null;
   const paaberopelsen = $derived(brevMed(u.spor.forhold.gjeldendeKrav?.dokument));
+  const forholdet = $derived(forholdetISaken(u));
   const forrige = $derived(brevMed(utgangspunkt?.dokument));
   const svaret = $derived(eldre ? null : brevMed(u.spor.frist.gjeldendeSvar?.dokument));
   // Varselet etter punkt 33.4 er det registrerte varselet, ellers det første kravet i sporet
@@ -363,6 +366,18 @@
       overskriftene
     ),
   ]);
+  // Panelet er det samme som i vederlagskravet (#2696). Et punkt lenker til overskriften i skjemaet.
+  const anker = (punkt: string) =>
+    punkt === INNLEDNINGEN ? id('standpunkt') : id(punkt === '33.4' ? 'sp-varsel' : `sp-${punkt}`);
+  const panelet = $derived(
+    skjemapunkter.map((p) => ({
+      id: anker(p.punkt),
+      tittel: p.navn,
+      status: p.linjer?.map((l) => l.tekst) ?? [],
+      venter: !!p.aktiv,
+    }))
+  );
+  const aktivt = punktetISyne(() => panelet.map((p) => p.id));
   // Kalenderdagene fra datoen TE oppgir, til varselet eller i dag. Løsningen vurderer dem ikke.
   const dagerEtterKlarOver = $derived.by(() => {
     // Står varselet i saken, sier linja om brevet dagene.
@@ -741,7 +756,13 @@
       : forrige
         ? { tekst: KRAVSKJEMA.folgerOpp(forrige, svaret), brev: svaret ?? forrige }
         : paaberopelsen
-          ? { tekst: KRAVSKJEMA.paaberoptI(paaberopelsen), brev: paaberopelsen }
+          ? {
+              // Som i vederlagskravet (#2696).
+              tekst: forholdet
+                ? KRAVSKJEMA.forholdet(forholdet.navn, paaberopelsen)
+                : KRAVSKJEMA.paaberoptI(paaberopelsen),
+              brev: paaberopelsen,
+            }
           : null}
   {lagtTil}
   avbrudd={onavbrudd ? { hva: 'krav', leggTil: onavbrudd } : null}
@@ -762,17 +783,16 @@
         : HOVEDLINJER.seBrevet,
     onclick: seBrevet,
     opptatt: (registreres || !!lagtTil) && kjernesak.sender,
+    bred: true,
   }}
   kompakt={{ etikett: FRISTKRAV.punktene }}
 >
   {#snippet panel(sendeknapp)}
-    <Hovedlinjer
-      {linjer}
-      punkter={skjemapunkter}
-      alternativer={false}
+    <Kravpunkter
+      punkter={panelet}
+      aktiv={aktivt.punkt}
+      venter={panelet.find((p) => p.venter)?.id ?? null}
       handling={sendeknapp}
-      tittel={FRISTKRAV.punktene}
-      tom={FRISTKRAV.ingenFrister}
     />
   {/snippet}
   {#snippet tidslinje()}
@@ -1034,12 +1054,14 @@
   .frist {
     border-bottom: var(--rule);
   }
+  /* Den åpne fristen er innfelt, uten strek, som kravposten (#2696). */
   .frist.er-aapen {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-3);
-    padding: var(--spacing-4) 0 var(--spacing-4) var(--spacing-4);
-    border-left: 3px solid var(--ink);
+    padding: var(--spacing-4);
+    background: var(--surface-inset);
+    border-radius: var(--r-innfelt);
   }
   /* Som kravpostene i vederlagskravet: «Endre» med 44 px trykkflate står på linja. */
   .kolonner,
