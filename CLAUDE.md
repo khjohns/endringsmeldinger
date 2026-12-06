@@ -280,7 +280,7 @@ vedtak kan bare stå sammen med posten som opphever det, eller i en test merket 
 
 | Hva | Hvor |
 | --- | --- |
-| Vedtakene og beslutningene | Vedtaksfila, generert fra [vedtaksregisteret](docs/vedtaksregister/README.md) og rettet bare der. Til #1020 var den avsnitt 3.1 i hovedplanen. Skjemaet, visningen og arbeidsflyten står i brukerforløpet eller `system.md`. Hva som er hva, avgjøres av testen i [vedtaksskillen](.claude/skills/vedtak/SKILL.md) |
+| Vedtakene og beslutningene | Vedtaksfila, generert fra [vedtaksregisteret](docs/vedtaksregister/README.md) og rettet bare der. Til #1020 var den avsnitt 3.1 i hovedplanen. Har du en vedtaks-ID, slår du opp regelen som gjelder nå med `python3 docs/verktoy/vedtaksregister.py --gjeldende ID`; `--vis` og `--kjede` er for etterprøving. Skjemaet, visningen og arbeidsflyten står i brukerforløpet eller `system.md`. Hva som er hva, avgjøres av testen i [vedtaksskillen](.claude/skills/vedtak/SKILL.md) |
 | Funnstatus og alvorlighet, åpne beslutninger, føringer og krav til leveransene | Hovedplanen, med lenker til arbeidspakkene i issues |
 | Historiske funn, arbeidspakker og leveransemerknader | Arkivet. Flyttet tekst beholder dato, ID og belegg. Historisk funnstatus er ikke en vurdering av dagens kode. Åpnes et avsluttet funn igjen, flyttes raden tilbake til hovedplanen |
 | Invarianter og regler som står seg | Denne fila |

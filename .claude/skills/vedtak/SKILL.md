@@ -221,14 +221,18 @@ skriver ikke der.
   `samler` til vedtakene det samler. Formen, med kilden for hver setning og lista «Endret
   innhold», står i svar 7 A i #1534 ([6623423185](https://github.com/khjohns/endringsmeldinger/issues/1534#issuecomment-6623423185)).
   Løser samlevedtaket en motsigelse og endrer innholdet, opphever det i stedet (svar 4 A, [6623211248](https://github.com/khjohns/endringsmeldinger/issues/1534#issuecomment-6623211248)).
+  Står teksten i en blokk under tabellen, sier `folge`
+  `Teksten står under tabellen, i [tittel](#anker)`, så `--gjeldende` finner den. Vakttesten feiler ellers
+  ([README-fila for registeret](../../../docs/vedtaksregister/README.md#regelen-som-gjelder-nå)).
   Kartleggingen av et samlevedtak holdes liten (#1065). Vurderingsfila
   har høyst om lag 150 linjer for en ny versjon av et samlevedtak og om lag 250 for en ny
   kjede, og den viser til punktene uten å gjengi dem. Alternativene prøves én gang mot
   vedtakene, og funnene rettes én gang. Kodefunn fra kartleggingen står i
   vurderingsfila og samles i én kommentar i issuet kartleggingen er en del av. De får
   ikke egne issues før samlevedtaket er ført. Kartleggingsøkta følger «Hold hurtigbufferen
-  varm» i [arbeidsøkt-skillen](../arbeidsokt/SKILL.md#tid-og-kontekst). Postene og
-  kjedene slås opp med `vedtaksregister.py --vis` og `--kjede`, og subagentene følger
+  varm» i [arbeidsøkt-skillen](../arbeidsokt/SKILL.md#tid-og-kontekst). Regelen som
+  gjelder nå, slås opp med `vedtaksregister.py --gjeldende`, og postene og kjedene
+  etterprøves med `--vis` og `--kjede`. Subagentene følger
   skillen [`subagenter`](../subagenter/SKILL.md).
 - Før vedtaks-PR-en merges, kontrollerer en subagent én gang `folge` i de nye
   postene, hver endret `folge` i en importert post og hver ny eller endret

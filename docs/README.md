@@ -11,7 +11,7 @@ daterte undersøkelser og tidligere løsningsspor står under historisk underlag
 | Hvordan Varden skal utformes | [Designsystemet](../.interface-design/system.md) og [språkfila](sprak.md) |
 | Systemets ansvar og grenser | [CLAUDE.md](../CLAUDE.md#domenekjernen), [TS-kjernen](../kjerne/), [serveren](../server/) og [dataflyten](datamodell/relasjoner.md) |
 | Dataene som lagres og utveksles | [Tabeller](datamodell/tabeller.md), [kjernehendelser](datamodell/kjernehendelser.md) og [relasjoner og dataflyt](datamodell/relasjoner.md) |
-| Vedtatt atferd og begrunnelsen for den | [Vedtaksfila](plans/vedtak.md), [vedtaksregisteret](vedtaksregister/README.md), [temavisningene](vedtaksregister/temaer/) og [domenetabellen](domenetabell/README.md) |
+| Vedtatt atferd og begrunnelsen for den | [Vedtaksfila](plans/vedtak.md), [vedtaksregisteret](vedtaksregister/README.md) og [domenetabellen](domenetabell/README.md) |
 | Arbeidsrekkefølgen fram mot Første ekte sak | [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065); [#1534](https://github.com/khjohns/endringsmeldinger/issues/1534) samler vedtaksoppryddingen |
 | Plan, åpne beslutninger og funnstatus | [Hovedplanen](plans/2026-09-16-godkjenning-og-varig-levering.md); historiske og avsluttede funn, tidligere arbeidspakker og eldre leveransemerknader står i [arkivet](plans/arkiv.md) |
 
