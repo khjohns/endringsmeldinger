@@ -18697,6 +18697,165 @@ anbefalt = true
 kilde = "hovedplanen"
 tekst = "Et varsel løsningen utleder av vederlagskravet, hindrer det ikke."
 
+[[gruppe.vedtak]]
+id = "VS-U105"
+dato = 2026-12-06
+hvem = "oppdragsgiver"
+kilde = ["#2714"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål 1 ordrett slik det ble lagt fram 06.12 i en direkte økt og ført i [#2714](https://github.com/khjohns/endringsmeldinger/issues/2714#issuecomment-7452800127).
+
+## Spørsmål 1: Hva beskrivelsen i varselet om justering av enhetsprisene gjelder
+
+Bakgrunn: Samlevedtaket for sent varsel, versjon 4 (VS-U96), punkt 27 sier at hvert varsel etter punkt 34.3.3 første ledd og punkt 34.4 har
+«en beskrivelse av arbeidet det gjelder», og at totalentreprenøren kan sende flere varsler i samme
+brev, «ett for hvert arbeid». Punkt 34.3.3 knytter varslingsplikten til «forhold som gir grunnlag
+for slik justering», og punkt 34.3.2 annet ledd nevner omfanget eller antallet av
+endringsarbeider og tidspunktet for endringsarbeidet. Et slikt forhold er ikke alltid ett arbeid.
+
+- **A (anbefalt):** Et varsel etter punkt 34.3.3 første ledd har en beskrivelse av forholdet som
+  gir grunnlag for justeringen, og totalentreprenøren kan sende ett varsel for hvert forhold i
+  samme brev. Et varsel etter punkt 34.4 har som før en beskrivelse av arbeidet det gjelder, ett
+  for hvert arbeid. Ellers gjelder VS-U96 punkt 27 uendret: beskrivelsen står i brevet, er
+  påkrevd i et varsel sendt fra løsningen og valgfri ved registrering, og løsningen leser ikke av
+  beskrivelsen hva varselet gjelder. Forhold: endrer VS-U96 punkt 27. Valget av varsel per kravpost (VS-U96 punkt 23) står, så ett varsel kan gjelde flere kravposter.
+- **B:** Som i dag: begge varslene har en beskrivelse av arbeidet det gjelder, ett for hvert
+  arbeid.
+
+Anbefaling: A. Beskrivelsen følger det bestemmelsen knytter varselet til. Valget styrer
+budskapet i ledeteksten, hjelpeteksten, teksten når beskrivelsen mangler, og brevteksten for
+varselet etter punkt 34.3.3.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 06.12, ordrett ([#2714](https://github.com/khjohns/endringsmeldinger/issues/2714#issuecomment-7452800127)): «A, A, A. Men selv om dato er valgfri, må selv om dato ikke er oppgitt, BH kunne gjøre gjeldende at varsel er fremsatt for sent»'''
+forhold = [{ art = "endrer", vedtak = "vs-u96" }]
+folge = '''
+Gjelder punkt 27 i VS-U96, for varselet etter punkt 34.3.3: beskrivelsen gjelder forholdet, ikke arbeidet. Ordlyden i skjemaet og brevet er design. Bygges i PR-en for skjemaet.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Et varsel etter punkt 34.3.3 første ledd har en beskrivelse av forholdet som gir grunnlag for justeringen, og totalentreprenøren kan sende ett varsel for hvert forhold i samme brev. Et varsel etter punkt 34.4 har som før en beskrivelse av arbeidet det gjelder, ett for hvert arbeid. Ellers gjelder VS-U96 punkt 27 uendret: beskrivelsen står i brevet, er påkrevd i et varsel sendt fra løsningen og valgfri ved registrering, og løsningen leser ikke av beskrivelsen hva varselet gjelder. Forhold: endrer VS-U96 punkt 27. Valget av varsel per kravpost (VS-U96 punkt 23) står, så ett varsel kan gjelde flere kravposter.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Som i dag: begge varslene har en beskrivelse av arbeidet det gjelder, ett for hvert arbeid.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U106"
+dato = 2026-12-06
+hvem = "oppdragsgiver"
+kilde = ["#2714"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål 2 ordrett slik det ble lagt fram 06.12 i en direkte økt og ført i [#2714](https://github.com/khjohns/endringsmeldinger/issues/2714#issuecomment-7452800127).
+
+## Spørsmål 2: Datoen forholdet forelå, i varselet om justering av enhetsprisene
+
+Bakgrunn: Punkt 34.3.3 første ledd lar fristen løpe «etter at det foreligger forhold som gir
+grunnlag for slik justering». Det er et objektivt tidspunkt, ikke når parten ble klar over
+forholdet, slik punkt 32.2, 33.4 og 34.1.3 sier. I dag har varselet bare datoen det ble sendt: serverens dato for et varsel fra løsningen (DRF-03), eller datoen totalentreprenøren oppgir for et brev sendt utenfor (VS-U96 punkt 21).
+For punkt 34.1.3 kan totalentreprenøren oppgi når totalentreprenøren ble klar over at utgiftene
+ville påløpe (samlevedtaket for varslingsdatoen, versjon 3, punkt 12).
+
+- **A (anbefalt):** Varselet etter punkt 34.3.3 har ingen dato for når forholdet forelå. Brevet
+  har sendedatoen. Løsningen avgjør ikke om varselet kom i tide. Forhold: presiserer VS-U96
+  punkt 21.
+- **B:** Totalentreprenøren kan oppgi datoen forholdet som gir grunnlag for justeringen, forelå,
+  i varselet sendt fra løsningen, ved registrering og i kravet når kravet er varselet for en
+  kravpost (VS-U96 punkt 22). Opplysningen er valgfri og står i brevet ved siden av
+  sendedatoen. Totalentreprenøren kan senere supplere eller oppgi en annen dato som et nytt
+  utsagn, og det sendte brevet står uendret. Løsningen avviser en dato senere enn sendedatoen
+  og avgjør ikke om varselet kom i tide. Forhold: utvider VS-U96 punkt 21 og 27.
+- **C:** Som B, men datoen er påkrevd i et varsel sendt fra løsningen og i kravet når kravet
+  er varselet for en kravpost.
+
+Anbefaling: A. Kunnskapsdatoen etter punkt 34.1.3 er en opplysning bare totalentreprenøren har.
+Når forholdet forelå, kan begge parter vurdere ut fra saken. Etter punkt 34.3.2 annet ledd vokser
+forholdet ofte fram over flere endringer og har sjelden én dato. En dato totalentreprenøren
+oppgir, står i brevet som det sa da (MM-U60), og kan brukes mot totalentreprenøren uten å
+tilføre løsningen noe den leser.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 06.12, ordrett ([#2714](https://github.com/khjohns/endringsmeldinger/issues/2714#issuecomment-7452800127)): «A, A, A. Men selv om dato er valgfri, må selv om dato ikke er oppgitt, BH kunne gjøre gjeldende at varsel er fremsatt for sent»'''
+forhold = [{ art = "presiserer", vedtak = "vs-u96" }]
+folge = '''
+Gjelder punkt 21 i VS-U96. Vedtaksteksten er alternativ A med tilføyelsen i svaret: byggherren kan gjøre gjeldende at varselet kom for sent, uten at en dato er oppgitt. Kjernen har allerede innsigelsen uten vilkår om dato (VS-U57).'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Varselet etter punkt 34.3.3 har ingen dato for når forholdet forelå. Brevet har sendedatoen. Løsningen avgjør ikke om varselet kom i tide. Byggherren kan likevel gjøre gjeldende at varselet kom for sent. Forhold: presiserer VS-U96 punkt 21.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Totalentreprenøren kan oppgi datoen forholdet som gir grunnlag for justeringen, forelå, i varselet sendt fra løsningen, ved registrering og i kravet når kravet er varselet for en kravpost (VS-U96 punkt 22). Opplysningen er valgfri og står i brevet ved siden av sendedatoen. Totalentreprenøren kan senere supplere eller oppgi en annen dato som et nytt utsagn, og det sendte brevet står uendret. Løsningen avviser en dato senere enn sendedatoen og avgjør ikke om varselet kom i tide. Forhold: utvider VS-U96 punkt 21 og 27.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Som B, men datoen er påkrevd i et varsel sendt fra løsningen og i kravet når kravet er varselet for en kravpost.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U107"
+dato = 2026-12-06
+hvem = "oppdragsgiver"
+kilde = ["#2714"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål 3 ordrett slik det ble lagt fram 06.12 i en direkte økt og ført i [#2714](https://github.com/khjohns/endringsmeldinger/issues/2714#issuecomment-7452800127).
+
+## Spørsmål 3: Om kunnskapsdatoen etter punkt 34.1.3 fortsatt skal være valgfri
+
+Bakgrunn: I påberopelsen er datoen påkrevd i et krav fra løsningen (samlevedtaket for
+varslingsdatoen, versjon 3, punkt 2). Løsningen leser
+den: et varsel kan ikke være sendt før den (VS-U58), og fristkravet viser antall kalenderdager
+etter den. Kunnskapsdatoen etter punkt 34.1.3 er valgfri og kan suppleres senere (samlevedtaket
+for varslingsdatoen, versjon 3, punkt 12–14). Løsningen leser den for kontrollene i punkt 12a
+og 12b, for om kravet er varselet (punkt 9), og viser den i brevet og ved byggherrens svar
+(punkt 15). Ingen av dem avgjør om varselet kom i tide.
+
+- **A (anbefalt):** Som i dag: kunnskapsdatoen etter punkt 34.1.3 er valgfri, og kan suppleres
+  senere.
+- **B:** Kunnskapsdatoen er påkrevd i et særskilt varsel etter punkt 34.1.3 annet ledd sendt fra
+  løsningen, og i vederlagskravet når det er det første varselet løsningen kjenner om det kravet.
+  Den er ikke påkrevd når datoen alt er oppgitt i løsningen (punkt 12b), og ved registrering av
+  et brev sendt utenfor løsningen er den valgfri. Forhold: endrer samlevedtaket for
+  varslingsdatoen, versjon 3, punkt 13.
+
+Anbefaling: A. Varselet skal gis uten ugrunnet opphold, også når totalentreprenøren ennå ikke vet
+sikkert når utgiftene ble kjent. Et påkrevd felt kan forsinke varselet eller få fram en dato
+totalentreprenøren ikke står inne for. Kontrakten krever ingen dato i varselet, og prøven er når
+totalentreprenøren *burde* ha blitt klar over det, som den oppgitte datoen ikke avgjør. I
+påberopelsen bygger kontrollen av rekkefølgen og fristkravet på datoen, og der er den påkrevd.
+I punkt 34.1.3 leser løsningen den bare når den er oppgitt, og ingen regel krever den.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 06.12, ordrett ([#2714](https://github.com/khjohns/endringsmeldinger/issues/2714#issuecomment-7452800127)): «A, A, A. Men selv om dato er valgfri, må selv om dato ikke er oppgitt, BH kunne gjøre gjeldende at varsel er fremsatt for sent»'''
+forhold = [{ art = "presiserer", vedtak = "vs-u86" }]
+folge = '''
+Gjelder punkt 13 i VS-U86. Vedtaksteksten er alternativ A med tilføyelsen i svaret. Kjernen krever allerede byggherrens standpunkt til om det særskilte varselet kom i tide, uavhengig av datoen.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Som i dag: kunnskapsdatoen etter punkt 34.1.3 er valgfri, og kan suppleres senere. Byggherren kan gjøre gjeldende at det særskilte varselet kom for sent, også når totalentreprenøren ikke har oppgitt datoen.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Kunnskapsdatoen er påkrevd i et særskilt varsel etter punkt 34.1.3 annet ledd sendt fra løsningen, og i vederlagskravet når det er det første varselet løsningen kjenner om det kravet. Den er ikke påkrevd når datoen alt er oppgitt i løsningen (punkt 12b), og ved registrering av et brev sendt utenfor løsningen er den valgfri. Forhold: endrer samlevedtaket for varslingsdatoen, versjon 3, punkt 13.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Endringsordre og forsering"
 etter = '''
