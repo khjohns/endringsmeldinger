@@ -6,11 +6,16 @@
   panelet til høyre, som i de andre skjemaene i Varden (F-1). Skjemaet tilbyr ikke varselet
   som alt er sendt (U6 i handlingsregisteret, #1488).
   Vedleggene lastes opp før saken finnes og bindes av påberopelsen (#1037).
+  Med `saken` er det skjemaet for den første påberopelsen i en sak som finnes, som en sak fra en
+  topic (KT-U12 punkt 4, #2680): uten feltet for tittelen, og brevet går til brevkontrollen i saken.
 -->
 <script lang="ts">
   import { KJERNE } from '#kjerne/versjon.ts';
+  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
   import {
+    PROGRAMFEIL,
     erKvittertBrevMangler,
     sendeavvisningFra,
     tekstenKanVaereUtdatert,
@@ -38,6 +43,7 @@
   import { fokuser } from './mangler';
   import Manglene from './Manglene.svelte';
   import { ChevronDown } from 'lucide-svelte';
+  import { untrack } from 'svelte';
   import {
     FELTENE_UTEN_FORHOLD,
     FORHOLDENE,
@@ -52,6 +58,8 @@
     type Kjernevedlegg,
     type Utfylling,
     type VedleggForNySak,
+    vedleggsgrense,
+    vedleggskart,
   } from './nysak';
   import { NYSAK, dagensDato, haerdet, punkt } from './tekster';
 
@@ -65,20 +73,27 @@
     onsendt,
     onavbrutt,
     onendret,
+    saken = null,
   }: {
-    /** ID-en saken får (`NySak.sakId`). */
-    sakId: string;
-    send: SendNySak;
+    /** ID-en saken får (`NySak.sakId`). Ikke med `saken`, og heller ikke de tre under. */
+    sakId?: string;
+    send?: SendNySak;
     /** Koden saken vil få og kontraktsforkortelsen, lest før brevet vises (LV-U46). */
-    hentMerking: () => Promise<Saksmerking>;
-    vedleggForNySak: VedleggForNySak;
+    hentMerking?: () => Promise<Saksmerking>;
+    vedleggForNySak?: VedleggForNySak;
     /** Skjemaet slik TE forlot det, eller fra et forsøk som ikke ble lagret (#1508, #1526). */
     utkast?: Utfylling | null;
     gjenoppta?: NySak | null;
-    onsendt: (sakId: string) => void;
+    onsendt?: (sakId: string) => void;
     onavbrutt: () => void;
     /** Skjemaet hver gang det endres, når forholdet er valgt (#1508). */
     onendret?: (utkast: Utfylling) => void;
+    /** Saken påberopelsen sendes i, og brevkontrollen i den. `onsendt` brukes ikke da. */
+    saken?: {
+      kjernesak: Kjernesakkontekst;
+      u: Utledning;
+      onbrevkontroll: (k: TilBrevkontrollen & { vedlegg: ReturnType<typeof vedleggskart> }) => void;
+    } | null;
   } = $props();
   const uid = $props.id();
   const id = (felt: string) => `${uid}-${felt}`;
@@ -90,7 +105,7 @@
   let velgerAapen = $state(!start);
   let aapenGruppe = $state<string | null>(null);
   let sok = $state('');
-  let tittel = $state(start?.tittel ?? '');
+  let tittel = $state(start?.tittel ?? untrack(() => saken?.kjernesak.saksbilde?.tittel) ?? '');
   let beskrivelse = $state(start?.beskrivelse ?? '');
   let dato = $state(start?.dato ?? '');
   let endringsordre = $state(start?.endringsordre ?? '');
@@ -108,7 +123,16 @@
   let merking = $state<Saksmerking | null>(null);
   const valgt = $derived(forhold ? forholdet(forhold) : null);
   const hode = $derived(
-    utkastetsHode(null, merking, valgt ? paaberopelsenAv(valgt.navn) : NYSAK.tittel, true)
+    saken
+      ? utkastetsHode(
+          saken.u,
+          saken.kjernesak.sak?.merking,
+          valgt ? paaberopelsenAv(valgt.navn) : NYSAK.iSaken.tittel
+        )
+      : utkastetsHode(null, merking, valgt ? paaberopelsenAv(valgt.navn) : NYSAK.tittel, true)
+  );
+  const vedleggsgrensen = $derived(
+    saken ? vedleggsgrense((fil) => saken.kjernesak.lastOppVedlegg(fil)) : vedleggForNySak!
   );
   const iDag = dagensDato();
   // Panelet og tidslinja står fast når de får plass i vinduet, som panelet i vederlagssvaret.
@@ -189,13 +213,13 @@
   async function seBrevet() {
     const ny: Record<string, string> = {};
     if (!forhold) ny.forhold = NYSAK.velgForholdet;
-    if (!tittel.trim()) ny.tittel = NYSAK.skrivTittelen;
+    if (!saken && !tittel.trim()) ny.tittel = NYSAK.skrivTittelen;
     if (felt.datoMangler && !dato) ny.dato = felt.datoMangler;
     if (felt.endringsordre && !endringsordre.trim()) ny.endringsordre = NYSAK.oppgiEndringsordren;
     if (lasterOpp) ny.vedlegg = NYSAK.ventPaaOpplastingen;
     if (forhold && !ny.tittel && !ny.dato && !ny.endringsordre && !ny.vedlegg) {
       // Kjernen prøver påberopelsen slik serveren gjør, med kravet til beskrivelsen (GR-U15).
-      const brev = await brevetMedNummer();
+      const brev = saken ? brevetISaken() : await brevetMedNummer();
       const lest = kontrollbrev(brev);
       if (!brev) ny.kjernen = NYSAK.ingenMerking;
       else if ('programfeil' in brev) ny.kjernen = brev.programfeil;
@@ -205,7 +229,15 @@
         else ny.kjernen = brev.avvisning.melding;
       } else if (!Object.keys(ny).length && lest) {
         feil = {};
-        kontroll = { ...lest, kommando: kommandoene(utfylling(), KJERNE).paaberopelse };
+        const paaberopelse = kommandoene(utfylling(), KJERNE).paaberopelse;
+        if (saken)
+          saken.onbrevkontroll({
+            ...lest,
+            kommando: paaberopelse,
+            vedlegg: vedleggskart(vedlegg),
+            virkninger: [NYSAK.iSaken.virkning],
+          });
+        else kontroll = { ...lest, kommando: paaberopelse };
         return;
       }
     }
@@ -213,11 +245,22 @@
     await fokuser(() => oppsummering);
   }
 
+  /** Brevet mot saken, med en programfeil i kjernen som `PROGRAMFEIL`, som `brevet` (#898). */
+  function brevetISaken() {
+    try {
+      const { paaberopelse } = kommandoene(utfylling(), KJERNE);
+      return saken!.kjernesak.brev(paaberopelse, vedleggskart(vedlegg), true);
+    } catch (e) {
+      console.error(e);
+      return { programfeil: PROGRAMFEIL };
+    }
+  }
+
   /** Brevet med nummeret saken vil få nå (LV-U46), eller `null` når nummeret ikke kan hentes. */
   async function brevetMedNummer() {
     try {
-      merking = await hentMerking();
-      return brevet(utfylling(), sakId, merking, KJERNE);
+      merking = await hentMerking!();
+      return brevet(utfylling(), sakId!, merking, KJERNE);
     } catch (e) {
       console.error(e);
       return null;
@@ -236,7 +279,7 @@
     sendeavvisning = null;
     nummerEndret = false;
     try {
-      const utfall = await sendForsoek(forsok, send);
+      const utfall = await sendForsoek(forsok, send!);
       if (utfall.lagret || erKvittertBrevMangler(utfall.feil)) {
         ventende = null;
         return true;
@@ -300,7 +343,7 @@
         tittel: kontroll.tittel,
       };
       return sendForsok({
-        sakId,
+        sakId: sakId!,
         opprettelse,
         paaberopelse,
         brev,
@@ -348,7 +391,7 @@
     tilbakeTil={NYSAK.tilbakeTil}
     usikkert={NYSAK.usikkert}
     ontilbake={() => (kontroll = null)}
-    onsendt={() => onsendt(sakId)}
+    onsendt={() => onsendt?.(sakId!)}
   />
 {:else}
   <Arbeidsflate>
@@ -357,7 +400,7 @@
         id={id('utkast')}
         {...hode}
         avsender="TE"
-        nivaa={1}
+        nivaa={saken ? 2 : 1}
         novalidate
         onsubmit={seBrevet}
       >
@@ -447,16 +490,18 @@
             </p>
           </fieldset>
 
-          <Linjefelt
-            id={id('tittel')}
-            etikett={NYSAK.sakstittel}
-            hjelp={NYSAK.sakstittelHjelp}
-            bredde="tekst"
-            bind:verdi={tittel}
-            paakrevd
-            feil={feil.tittel ?? null}
-            oninput={() => delete feil.tittel}
-          />
+          {#if !saken}
+            <Linjefelt
+              id={id('tittel')}
+              etikett={NYSAK.sakstittel}
+              hjelp={NYSAK.sakstittelHjelp}
+              bredde="tekst"
+              bind:verdi={tittel}
+              paakrevd
+              feil={feil.tittel ?? null}
+              oninput={() => delete feil.tittel}
+            />
+          {/if}
 
           <Tekstomraade
             id={id('beskrivelse')}
@@ -499,7 +544,7 @@
             etikett={NYSAK.vedlegg}
             valgfri
             hjelp={NYSAK.vedleggHjelp}
-            grense={vedleggForNySak}
+            grense={vedleggsgrensen}
             bind:vedlegg
             bind:laster={
               () => lasterOpp,
@@ -516,8 +561,8 @@
           <div class="handlinger">
             <Forkastutkast
               knapp={NYSAK.avbryt}
-              tittel={NYSAK.forkastTittel}
-              tekst={NYSAK.forkastTekst}
+              tittel={saken ? NYSAK.iSaken.forkastTittel : NYSAK.forkastTittel}
+              tekst={saken ? NYSAK.iSaken.forkastTekst : NYSAK.forkastTekst}
               onforkast={onavbrutt}
             />
           </div>
@@ -548,7 +593,7 @@
 
 {#snippet sendeknapp()}
   <Knapp variant="primaer" onclick={seBrevet}>{NYSAK.seBrevet}</Knapp>
-  <p class="sendes-til">{NYSAK.sendesTil}</p>
+  <p class="sendes-til">{saken ? NYSAK.iSaken.sendesTil : NYSAK.sendesTil}</p>
 {/snippet}
 
 <style>

@@ -41,6 +41,39 @@ async function neiUtenfor(side: Side) {
 }
 
 export const TESTSAKER: Record<string, Testsak> = {
+  'sak-uten-paaberopelse': {
+    tittel: 'Teglforblending på fasaden',
+    formaal:
+      '#2680: en sak uten påberopelse, som en sak fra en topic (KT-U12 punkt 4). Totalentreprenøren får skjemaet for den første påberopelsen når saken åpnes, og sender den i saken.',
+    steg: [],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      // Lenken i kommentaren på topicen har ikke `?spor=` (#2680).
+      await te.goto(saksrute.split('?')[0]);
+      await te.getByRole('button', { name: 'Se brevet før sending' }).waitFor({ timeout: 30_000 });
+      await te.getByRole('button', { name: /^Endringer, jf\. punkt/ }).click();
+      await te.getByRole('radio', { name: /^Irregulær endring/ }).click();
+      await te
+        .getByLabel('Beskrivelse av pålegget')
+        .fill('Byggherren påla teglforblending i stedet for platekledning.');
+      await te.getByLabel('Dato du mottok pålegget').fill('2026-11-30');
+      await te.screenshot({ path: `${ut}/paaberopelse-skjema-te.png`, fullPage: true });
+      await te.getByRole('button', { name: 'Se brevet før sending' }).click();
+      await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check({ timeout: 30_000 });
+      await te.screenshot({ path: `${ut}/paaberopelse-brev-te.png`, fullPage: true });
+      await te.getByRole('button', { name: 'Send til byggherren', exact: true }).click();
+      await te.getByText('Påberopelsen er sendt.', { exact: false }).first().waitFor({ timeout: 30_000 });
+      await te.screenshot({ path: `${ut}/paaberopelse-sendt-te.png`, fullPage: true });
+      // Når påberopelsen er sendt, ser totalentreprenøren oversikten.
+      await te.goto(saksrute.split('?')[0]);
+      await te.getByRole('heading', { level: 1 }).waitFor({ timeout: 30_000 });
+      if (await te.getByRole('button', { name: 'Se brevet før sending' }).count())
+        throw new Error('Skjemaet for påberopelsen står etter at den er sendt.');
+      await te.screenshot({ path: `${ut}/paaberopelse-oversikt-te.png`, fullPage: true });
+      await bh.goto(saksrute.split('?')[0]);
+      await bh.getByRole('button', { name: 'Svar på påberopelsen' }).waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/paaberopelse-mottatt-bh.png`, fullPage: true });
+    },
+  },
   'standpunkt-til-svaret': {
     tittel: 'Pelingen i akse B',
     formaal:
