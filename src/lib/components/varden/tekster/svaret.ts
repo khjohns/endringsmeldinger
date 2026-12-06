@@ -1,4 +1,5 @@
 import { opplistet, PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
+import { medBeskrivelsen } from '#kjerne/frosset/ordlyd.ts';
 import { dager, kroner } from '#kjerne/frosset/tekst.ts';
 import { SVARTITTEL_PAA_VARSELET, svaretGjelder } from '#kjerne/frosset/brevtittel.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
@@ -213,8 +214,9 @@ export const VARSELSVARET = haerdet({
   // Handlingen står ved brevet, og brevet og arbeidet står i skjemaet (oppdragsgiver 27.11 i #2500).
   svar: (h: SvarbarVarselhjemmel) => `Svar på ${VARSELNAVNET[h]}`,
   nyttSvar: (h: SvarbarVarselhjemmel) => `Nytt svar på ${VARSELNAVNET[h]}`,
-  /** U-8 i BF-37: arbeidet under navnet på varselet. */
-  arbeidet: (arbeid: string) => `Arbeidet varselet gjelder: ${arbeid}`,
+  /** U-8 i BF-37: beskrivelsen under navnet på varselet (VS-U105). Ordene er design. */
+  arbeidet: (h: SvarbarVarselhjemmel, arbeid: string) =>
+    `${h === '34.3.3' ? 'Justeringen gjelder' : 'Arbeidet varselet gjelder'}: ${arbeid}`,
   // Kortet med svarene fra forrige brev i høyre kolonne i svaret på varselet (VS-U65).
   svareneFoer: (b: Brevref) => `Svarene på kravet i ${brevref(b)}`,
   svareneStaar: 'Disse svarene står som før.',
@@ -252,7 +254,7 @@ export const VARSELSVARET = haerdet({
   manglerVarsel: 'Ta stilling til minst ett varsel.',
   /** Ledeteksten kjernen gir forbeholdet når brevet har flere svar (LV-U81). */
   forbeholdFor: (h: SvarbarVarselhjemmel, arbeid?: string) =>
-    `Forbehold for svaret på ${VARSELNAVNET[h]}${arbeid ? ` for arbeidet «${arbeid}»` : ''}`,
+    `Forbehold for svaret på ${VARSELNAVNET[h]}${medBeskrivelsen(h, arbeid || undefined)}`,
 });
 
 /**

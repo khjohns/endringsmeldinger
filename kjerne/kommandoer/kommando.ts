@@ -654,7 +654,7 @@ function varselfeil(k: Extract<Kommando, { type: 'varsel' | 'send_varsel' }>): s
       );
     if (kravpost && k.type === 'send_varsel' && !v.arbeid?.trim())
       feil.push(
-        `${sti}.arbeid: mangler: et varsel etter punkt ${v.hjemmel} fra løsningen har arbeidet det gjelder`
+        `${sti}.arbeid: mangler: et varsel etter punkt ${v.hjemmel} fra løsningen har en beskrivelse`
       );
     if (!kravpost && sett.has(v.hjemmel))
       feil.push(`${sti}.hjemmel: brevet har alt et varsel etter punkt ${v.hjemmel}`);

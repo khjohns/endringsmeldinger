@@ -1763,7 +1763,7 @@ describe('varselet etter punkt 34.3.3 og 34.4 som står alene (VS-U48, VS-U52, V
       `Totalentreprenøren varsler etter NS 8407 punkt\u00a034.4 at totalentreprenøren vil kreve oppgjør som regningsarbeid for arbeidet «${ARBEIDET}» som følge av forholdet ${I_SAKEN}.`,
     ]);
     expect(laast(s.send('TE', sendVarsel('34.3.3')))).toEqual([
-      `Totalentreprenøren varsler etter NS 8407 punkt\u00a034.3.3 første ledd at totalentreprenøren vil kreve justering av enhetsprisene for arbeidet «${ARBEIDET}» som følge av forholdet ${I_SAKEN}.`,
+      `Totalentreprenøren varsler etter NS 8407 punkt\u00a034.3.3 første ledd at totalentreprenøren vil kreve justering av enhetsprisene («${ARBEIDET}») som følge av forholdet ${I_SAKEN}.`,
     ]);
     expect(s.u().spor.vederlag.kravpostvarsler.map((v) => v.hjemmel)).toEqual(['34.4', '34.3.3']);
     expect(s.u().spor.vederlag.varsler, 'ikke et varsel etter SK-12').toEqual({});

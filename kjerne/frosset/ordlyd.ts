@@ -113,9 +113,13 @@ const DOKUMENTTYPEN: Record<Dokumenttype, string> = {
   annet_dokument: 'dokument',
 };
 
-/** Arbeidet som skiller varsler etter samme bestemmelse (VS-U87 punkt 27), med mellomrom foran. */
-export const forArbeidet = (arbeid: string | undefined): string =>
-  arbeid === undefined ? '' : ` for arbeidet «${arbeid}»`;
+/** Beskrivelsen i varselet (VS-U96 punkt 27, VS-U105), med mellomrom foran. Ordlyden er design. */
+export const medBeskrivelsen = (hjemmel: Hjemmel, beskrivelse: string | undefined): string =>
+  beskrivelse === undefined
+    ? ''
+    : hjemmel === '34.3.3'
+      ? ` («${beskrivelse}»)`
+      : ` for arbeidet «${beskrivelse}»`;
 
 /**
  * Etiketten for laget, med ordene i LV-U4 punkt 4: «videre subsidiært» for hvert lag fra det
@@ -331,8 +335,8 @@ export const BREVTEKSTENS_ORDLYD = {
   forbehold: 'Forbehold',
   oversikt: 'Oversikt',
   /** Ledeteksten foran byggherrens forbehold når brevet svarer på flere krav (LV-U81, KA-U87, GR-U34). */
-  forbeholdFor: (del: string, arbeid: string | undefined) =>
-    `Forbehold for svaret på ${del}${forArbeidet(arbeid)}:`,
+  forbeholdFor: (del: string, hjemmel: Hjemmel | undefined, arbeid: string | undefined) =>
+    `Forbehold for svaret på ${del}${hjemmel ? medBeskrivelsen(hjemmel, arbeid) : ''}:`,
   /** U-6 i BF-37: overskriften på varselet i et brev med flere varsler. Ordlyden er design. */
   varselnavn: {
     '33.4': 'Varsel om fristforlengelse (punkt 33.4)',
@@ -360,7 +364,8 @@ export const BREVTEKSTENS_ORDLYD = {
   forPosten: (varselet: string, betegnelse: string) => `${varselet} for ${betegnelse}`,
   omVarselet: (varselet: string, annet: string | null, brevet: string) =>
     `${varselet}${annet === null ? '' : ` (${annet})`} i ${brevet}`,
-  omArbeidet: (varselet: string, arbeid: string | undefined) => `${varselet}${forArbeidet(arbeid)}`,
+  omArbeidet: (varselet: string, hjemmel: Hjemmel, arbeid: string | undefined) =>
+    `${varselet}${medBeskrivelsen(hjemmel, arbeid)}`,
   gjoerIkkeGjeldende: (om: string) => `byggherren gjør ikke gjeldende at ${om} kom for sent.`,
   girOpp: (brevet: string, om: string) =>
     `byggherren gir opp innsigelsen i ${brevet} og gjør ikke gjeldende at ${om} kom for sent.`,
@@ -433,14 +438,14 @@ export const BREVTEKSTENS_ORDLYD = {
       `${PARTENS.TE} krav${kravetOm ? ` om ${kravetOm}` : ''} i ${brevet}`,
     svaret: (brevet: string) => `byggherrens svar i ${brevet}`,
     varselet: (hjemmel: Kravvarselhjemmel, arbeid: string | undefined, brevet: string) =>
-      `${PARTENS.TE} varsel ${VARSEL_OM[hjemmel]}${forArbeidet(arbeid)} i ${brevet}`,
+      `${PARTENS.TE} varsel ${VARSEL_OM[hjemmel]}${medBeskrivelsen(hjemmel, arbeid)} i ${brevet}`,
     foresporselssvaret: (brevet: string) =>
       `${PARTENS.TE} svar i ${brevet} på forespørselen etter NS 8407 punkt 33.6.2`,
   },
 
   /** Utsagnene (LV-U4 punkt 3 og 6–13, VS-U15 og KA-U22 ordrett, MM-U47 punkt 2). */
   varsel: (hjemmel: Kravvarselhjemmel, arbeid: string | undefined, sak: string) =>
-    `Totalentreprenøren varsler etter ${VARSLET_ETTER[hjemmel]} at totalentreprenøren vil kreve ${vilKreve(hjemmel)}${forArbeidet(arbeid)} som følge av forholdet i ${sak}.`,
+    `Totalentreprenøren varsler etter ${VARSLET_ETTER[hjemmel]} at totalentreprenøren vil kreve ${vilKreve(hjemmel)}${medBeskrivelsen(hjemmel, arbeid)} som følge av forholdet i ${sak}.`,
   ogsaaEtter3412: 'Dette er også et varsel om vederlagsjustering etter NS 8407 punkt 34.1.2.',
   aksept: {
     godtar: (svaretGjelder: string, brevet: string) =>

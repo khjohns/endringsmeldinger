@@ -581,7 +581,7 @@ describe('arbeidet i brevet med rettingen (VS-U87 punkt 27, U-3 i BF-50)', () =>
     });
     const graving = utsagnet(rad);
     expect(laastTekst(s.send('TE', retting(graving, '2026-09-30')))).toEqual([
-      'Varselet om justering av enhetsprisene etter NS 8407 punkt\u00a034.3.3 første ledd for arbeidet «Graving» ble lagt til i saken 3. oktober 2026 med 28. september 2026 som datoen det ble sendt. Datoen er feil. Varselet ble sendt 30. september 2026.',
+      'Varselet om justering av enhetsprisene etter NS 8407 punkt\u00a034.3.3 første ledd («Graving») ble lagt til i saken 3. oktober 2026 med 28. september 2026 som datoen det ble sendt. Datoen er feil. Varselet ble sendt 30. september 2026.',
     ]);
   });
 });

@@ -273,8 +273,8 @@
                     <div class="under">
                       <Tekstomraade
                         id={id(`arbeid-${h}`)}
-                        etikett={VEDERLAGSVARSEL.arbeid}
-                        hjelp={VEDERLAGSVARSEL.arbeidHjelpRegistrert}
+                        etikett={VEDERLAGSVARSEL.beskrivelse[h].etikett}
+                        hjelp={VEDERLAGSVARSEL.beskrivelse[h].hjelpRegistrert}
                         bind:verdi={x.arbeid}
                         rader={2}
                       />

@@ -1,3 +1,4 @@
+import type { Kravpostvarselhjemmel } from '#kjerne/typer.ts';
 import type { Brevref } from '../lesing';
 import { brevref } from './felles';
 import { haerdet } from './format';
@@ -16,20 +17,35 @@ export const VEDERLAGSVARSEL = haerdet({
   radhjelp: 'Ett varsel per rad. Hvert varsel står som et eget avsnitt i brevet.',
   radhjelpRegistrert: 'Ett varsel per rad, slik dokumentet varslet dem.',
   hvaVarsler: 'Hva varsler du?',
-  arbeid: 'Arbeidet varselet gjelder',
-  arbeidHjelp:
-    'Står i brevet. Velg ett varsel per arbeid, så du senere kan si hvilket varsel en kravpost gjelder.',
-  arbeidHjelpRegistrert:
-    'Velg ett varsel per arbeid, så du senere kan si hvilket varsel en kravpost gjelder.',
+  /** Beskrivelsen i varselet etter § 34.3.3 og § 34.4 (VS-U96 punkt 27, VS-U105). Ordene er design. */
+  beskrivelse: {
+    '34.3.3': {
+      etikett: 'Hva gjelder justeringen?',
+      hjelp:
+        'Står i brevet. Skriv hvilke enhetspriser som skal justeres, og hvorfor. Lag ett varsel for hver grunn til justering, så du senere kan si hvilket varsel en kravpost gjelder.',
+      hjelpRegistrert:
+        'Skriv hvilke enhetspriser som skal justeres, og hvorfor. Lag ett varsel for hver grunn til justering, så du senere kan si hvilket varsel en kravpost gjelder.',
+      oppgi: 'Oppgi hva justeringen gjelder',
+      mangler: 'Mangler hva justeringen gjelder',
+      ikkeOppgitt: 'Det er ikke oppgitt hva justeringen gjelder',
+    },
+    '34.4': {
+      etikett: 'Arbeidet varselet gjelder',
+      hjelp:
+        'Står i brevet. Velg ett varsel per arbeid, så du senere kan si hvilket varsel en kravpost gjelder.',
+      hjelpRegistrert:
+        'Velg ett varsel per arbeid, så du senere kan si hvilket varsel en kravpost gjelder.',
+      oppgi: 'Oppgi arbeidet varselet gjelder',
+      mangler: 'Mangler arbeidet varselet gjelder',
+      ikkeOppgitt: 'Arbeidet er ikke oppgitt',
+    },
+  } satisfies Record<Kravpostvarselhjemmel, Record<string, string>>,
   leggTil: 'Legg til et varsel',
   endre: KRAVSKJEMA.endre,
   ferdig: KRAVSKJEMA.ferdig,
   fjern: 'Fjern',
   endreRaden: (navn: string) => `Endre ${liten(navn)}`,
   fjernRaden: (navn: string) => `Fjern ${liten(navn)}`,
-  /** U-9: det som står under navnet, i raden og i oppsummeringen. */
-  manglerArbeid: 'Mangler arbeidet varselet gjelder',
-  arbeidIkkeOppgitt: 'Arbeidet er ikke oppgitt',
   gjelderHele: KRAVSKJEMA.gjelderHele,
   gjelderSaerskilt: 'Gjelder den særskilte vederlagsjusteringen',
   /** Et varsel som alt er gitt i saken (U-3, D-2). */

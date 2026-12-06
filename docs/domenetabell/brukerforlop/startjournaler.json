@@ -3228,7 +3228,8 @@
             "TE åpner skjemaet for varslene fra blokken «Varsler du kan sende» på siden for vederlagsjusteringen, ser ett varsel per rad og legger til et varsel med arbeidet det gjelder.",
             "TE ser at varselet om vederlagsjustering alt er gitt i brev 2, og at skjemaet ikke har varselet om fristforlengelse.",
             "TE ser at et varsel etter punkt 34.3.3 eller 34.4 uten arbeidet stoppes ved feltet, og at brevet har ett avsnitt per varsel.",
-            "TE registrerer i stedet et varsel sendt utenfor løsningen, med én dato for alle varslene, og arbeidet er valgfritt."
+            "TE registrerer i stedet et varsel sendt utenfor løsningen, med én dato for alle varslene, og arbeidet er valgfritt.",
+            "Et varsel om justering av enhetsprisene beskriver hva justeringen gjelder, ikke arbeidet. Raden ber om beskrivelsen før den er skrevet."
           ],
           "neste": {
             "part": "TE",
@@ -3413,7 +3414,7 @@
                 "gjelder": "a77d5b1e-0000-4000-8000-000000000012",
                 "punkt": "varsel",
                 "overskrift": "3. Varsel om justering av enhetsprisene (punkt 34.3.3)",
-                "laast": "3. Varsel om justering av enhetsprisene (punkt 34.3.3)\n\nTotalentreprenøren varsler etter NS 8407 punkt 34.3.3 første ledd at totalentreprenøren vil kreve justering av enhetsprisene for arbeidet «Økte mengder sprengstein i byggegropen, post 03.21» som følge av forholdet i sak KOE-17 («TE sender flere varsler i ett brev, med arbeidet hvert varsel gjelder»). Dette er også et varsel om vederlagsjustering etter NS 8407 punkt 34.1.2."
+                "laast": "3. Varsel om justering av enhetsprisene (punkt 34.3.3)\n\nTotalentreprenøren varsler etter NS 8407 punkt 34.3.3 første ledd at totalentreprenøren vil kreve justering av enhetsprisene («Økte mengder sprengstein i byggegropen, post 03.21») som følge av forholdet i sak KOE-17 («TE sender flere varsler i ett brev, med arbeidet hvert varsel gjelder»). Dette er også et varsel om vederlagsjustering etter NS 8407 punkt 34.1.2."
               }
             ],
             "traadtittel": "Varsel om vederlagsjustering",
@@ -10084,7 +10085,7 @@
             "brevtekst": [
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000054",
-                "laast": "Varselet om justering av enhetsprisene etter NS 8407 punkt 34.3.3 første ledd for arbeidet «Justering av enhetspris for spunting» ble lagt til i saken 26. oktober 2026 med 18. oktober 2026 som datoen det ble sendt. Datoen er feil. Varselet ble sendt 16. oktober 2026."
+                "laast": "Varselet om justering av enhetsprisene etter NS 8407 punkt 34.3.3 første ledd («Justering av enhetspris for spunting») ble lagt til i saken 26. oktober 2026 med 18. oktober 2026 som datoen det ble sendt. Datoen er feil. Varselet ble sendt 16. oktober 2026."
               }
             ],
             "brevtittel": "Sendedatoen for varselet i sak KOE-17",
@@ -11635,7 +11636,7 @@
             "brevtekst": [
               {
                 "gjelder": "a46e4bdb-0000-4000-8000-000000000024",
-                "laast": "Totalentreprenøren varsler etter NS 8407 punkt 34.3.3 første ledd at totalentreprenøren vil kreve justering av enhetsprisene for arbeidet «Peling i akse C–F» som følge av forholdet i sak KOE-17 («Varslene og datoene i saken»). Dette er også et varsel om vederlagsjustering etter NS 8407 punkt 34.1.2."
+                "laast": "Totalentreprenøren varsler etter NS 8407 punkt 34.3.3 første ledd at totalentreprenøren vil kreve justering av enhetsprisene («Peling i akse C–F») som følge av forholdet i sak KOE-17 («Varslene og datoene i saken»). Dette er også et varsel om vederlagsjustering etter NS 8407 punkt 34.1.2."
               }
             ],
             "traadtittel": "Varsel om justering av enhetsprisene",
