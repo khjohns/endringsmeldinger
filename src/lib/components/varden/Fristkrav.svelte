@@ -1044,7 +1044,7 @@
   }
   /* Som kravpostene i vederlagskravet: «Endre» med 44 px trykkflate står på linja. Den nye
      datoen har plass til «15. september 2027» på én linje, og fristen tar resten (#2700).
-     Datoen nå står under fristen, så tabellen får plass ved siden av støttekolonnen (#2717). */
+     «Dato nå» står under fristen, så tabellen får plass ved siden av støttekolonnen (#2717). */
   .kolonner,
   .linje {
     display: grid;
@@ -1100,7 +1100,7 @@
     font-variant-numeric: tabular-nums;
   }
   .linje > .naa-celle {
-    grid-column: 2;
+    grid-column: 2 / -2;
     grid-row: 2;
     color: var(--ink-3);
     font-size: 12px;
@@ -1129,7 +1129,7 @@
   .tabell {
     container: fristtabell / inline-size;
   }
-  @container fristtabell (max-width: 500px) {
+  @container fristtabell (max-width: 540px) {
     .kolonner {
       display: none;
     }
@@ -1148,6 +1148,9 @@
     .linje > .naa-celle {
       grid-column: 1;
       grid-row: auto;
+    }
+    .ny-celle {
+      color: var(--ink-2);
     }
     .ny-celle:not(:has(*)) {
       display: none;
