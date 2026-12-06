@@ -43754,3 +43754,37 @@ vedtatt = "21.09"
 folge = '''
 Journalen bevares. Kryptografisk sletting bygges ikke. Tiltakene er MS-04 og MS-05.
 Bevaringstid og øvrige regler er ikke fastsatt (B-05)'''
+
+[[gruppe.vedtak]]
+id = "LV-U95"
+dato = 2026-12-06
+hvem = "oppdragsgiver"
+kilde = ["#2689", "#1901"]
+klasse = "design"
+bindende_i = ["lv-u75"]
+sporsmal = '''
+Stilt i tekst 06.12 i den direkte økta for #2689, etter at oppdragsgiver hadde pekt på feltet «Ditt standpunkt til svaret i brev x» i ny versjon av kravet: «Burde ikke forbehold være nederst som det er for andre kravskjema - i hvert fall BH svar.» og «Sett bort fra vedtak, noen grunn til å behandle krav og svarskjema ulikt her? Bør være likt for vederlag og for frist også. Kravskjema for vederlag har vel den beste løsningen - med felt som ekspanderer etter behov». Økta svarte at den ikke fant noen grunn til forskjellen. Vederlagskravet har forbeholdet som egen seksjon sist, fristkravet har ikke forbeholdet ennå, byggherrens svarskjema har det som et felt sist under «Begrunnelse», og standpunktet i en ny kravversjon står først (LV-U75). Forslaget: ett mønster i alle fire skjemaene, der «Forbehold» er en egen valgfri seksjon sist i skjemaet og sist i brevet, og der standpunktet til svaret i en ny kravversjon er en del av forbeholdet. Anbefaling: A.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 06.12, ordrett: «Ja, gå videre slik». Valgt: A.'''
+forhold = [{ art = "endrer", vedtak = "lv-u75" }]
+folge = '''
+Endrer plasseringen av standpunktet i LV-U75. Bygges i #2720.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+I en ny kravversjon skriver totalentreprenøren standpunktet til byggherrens svar i forbeholdet (LV-U74), som står sist i brevet. Kravet har ikke et eget felt for standpunktet. Brevet har fortsatt ingen henvisningssetning, og byggherrens svar står under Deres ref. (LV-U50). Forhold: endrer LV-U75. Kostnaden for byggherren er den samme som i LV-U75: skriver totalentreprenøren ikke noe, ser han ikke av brevet om svaret bestrides.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Standpunktet til byggherrens svar er fortsatt et eget valgfritt felt, men det står sist i brevet, foran forbeholdet. Forhold: endrer LV-U75.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+LV-U75 står. Feltet for standpunktet flyttes sist i skjemaet, men teksten står fortsatt først i brevet, rett etter setningen om at kravet erstatter et tidligere krav.'''
+forkastet = true
