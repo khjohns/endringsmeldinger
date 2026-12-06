@@ -107,6 +107,15 @@ export const punktoverskriftene = (avsnitt: readonly Avsnitt[] = []) => {
 };
 
 /**
+ * Overskriftene uten brevets nummer, til seksjonene og panelet i svarskjemaet: numrene står i
+ * brevet og brevkontrollen (svar A i #2719).
+ */
+export const utenNumrene = (
+  overskrifter: ReadonlyMap<string, string | undefined>
+): Map<string, string | undefined> =>
+  new Map([...overskrifter].map(([punkt, o]) => [punkt, o?.replace(/^\d+\.\s/, '')]));
+
+/**
  * Punktene i panelet i brevets rekkefølge. Et punkt med overskrift i brevet har brevets navn,
  * og står også før skjemaet har svaret. Punktene brevet ikke har, står sist.
  */

@@ -74,13 +74,12 @@ describe('Varden med brukerforløpet BF-01', () => {
       onforkast: () => {},
     });
     const panel = within(screen.getByRole('region', { name: 'Punktene i brevet' }));
-    // #2359 punkt 3: navnet på posten er det samme før og etter brevet. LV-U78: hver kravpost har
-    // sitt eget punkt, med betegnelsen og beskrivelsen i overskriften.
+    // #2359 punkt 3: navnet på posten er det samme før og etter brevet, uten brevets nummer (svar A
+    // i #2719). LV-U78: hver kravpost har sitt eget punkt, med betegnelsen og beskrivelsen i
+    // overskriften.
+    expect(panel.getByText(/^Vederlagsjustering for P1 Peling \(punkt.34\.1\.\d\)$/)).toBeVisible();
     expect(
-      panel.getByText(/^\d+\. Vederlagsjustering for P1 Peling \(punkt.34\.1\.\d\)$/)
-    ).toBeVisible();
-    expect(
-      panel.getByText(/^\d+\. Vederlagsjustering for P2 Utgraving \(punkt.34\.1\.\d\)$/)
+      panel.getByText(/^Vederlagsjustering for P2 Utgraving \(punkt.34\.1\.\d\)$/)
     ).toBeVisible();
     // WCAG 1.3.1: postene i lista (h4) står under en overskrift for gruppen.
     expect(screen.getByRole('heading', { level: 3, name: 'Kravpostene' })).toBeVisible();

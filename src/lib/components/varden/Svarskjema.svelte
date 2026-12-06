@@ -37,6 +37,7 @@
     kravbrevetI,
     panelpunktene,
     punktoverskriftene,
+    utenNumrene,
     type Begrunnelsespunkt,
     type BegrunnelseISkjemaet,
     type Postvelger,
@@ -132,6 +133,8 @@
         feil: (id: string) => string | null,
         begrunnelse: Snippet<[string]>,
         overskrift: (punkt: string) => string | undefined,
+        /** Overskriften i brevet, med nummeret, som gir brevets rekkefølge. */
+        brevetsOverskrift: (punkt: string) => string | undefined,
       ]
     >;
     /** Et kort i høyre kolonne under panelet (`Brevskjema`). */
@@ -216,10 +219,12 @@
       ? kjernesak.brev(medSvaretUtenfor(medTekstene(punktene.map((p) => p.punkt))))
       : null
   );
-  const overskriftene = $derived(
+  const overskrifteneIBrevet = $derived(
     punktoverskriftene((harTekst(medForbehold) ? medForbehold : brevMedTekst)?.avsnitt)
   );
+  const overskriftene = $derived(utenNumrene(overskrifteneIBrevet));
   const overskrift = (punkt: string) => overskriftene.get(punkt);
+  const brevetsOverskrift = (punkt: string) => overskrifteneIBrevet.get(punkt);
   const feltpunktene = $derived(
     panelpunktene(
       lagtTil || stopp !== null
@@ -482,7 +487,7 @@
     {#if spoersmaaletStilles}
       <SvaretUtenforLoesningen {u} {uid} {dokumenter} bind:svaret={svaretUtenfor} {feil} {idag} />
     {/if}
-    {@render spoersmaal(feil, begrunnelse, overskrift)}
+    {@render spoersmaal(feil, begrunnelse, overskrift, brevetsOverskrift)}
 
     {#if kommandoLagtTil}
       <Lagttilmerknader

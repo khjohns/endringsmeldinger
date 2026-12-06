@@ -585,7 +585,7 @@
   {onbrevkontroll}
   {onforkast}
 >
-  {#snippet spoersmaal(feil, begrunnelse, overskrift)}
+  {#snippet spoersmaal(feil, begrunnelse, overskrift, brevetsOverskrift)}
     <!-- Dagene byggherren måtte forstå står først i fristen når kravet er spesifisert for sent
          (D-5), så dagene byggherren godkjenner om kravet kom i tide (U-14, D-5, prototypen
          `fristkrav-te.html#svar`). -->
@@ -820,7 +820,7 @@
     }}
     {@const rekkefoelgen = iBrevetsRekkefoelge(
       skjemaetsRekkefoelge,
-      overskrift,
+      brevetsOverskrift,
       forrige.rekkefoelge
     )}
     <div class="seksjonene" onchangecapture={huskValget} {@attach tilbakeTilValget(rekkefoelgen)}>

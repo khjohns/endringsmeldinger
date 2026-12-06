@@ -498,9 +498,11 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   tittelen i avsenderens brevskrift og én linje med referansene, og hele brevhodet står i
   brevkontrollen. Seksjonene er punktene i brevet, med samme nummer, og et punkt uten arbeid
   står som én dempet linje. Unntaket er kravskjemaene for vederlaget og fristen, der skjemaet har
-  en annen rekkefølge enn brevet: der har seksjonene og panelet ikke numrene, og numrene står i
-  brevet og brevkontrollen (svar 2 A i
-  [#2697](https://github.com/khjohns/endringsmeldinger/issues/2697#issuecomment-7440855525)).
+  en annen rekkefølge enn brevet, og svarskjemaene: der har seksjonene og panelet ikke numrene, og
+  numrene står i brevet og brevkontrollen (svar 2 A i
+  [#2697](https://github.com/khjohns/endringsmeldinger/issues/2697#issuecomment-7440855525), og
+  oppdragsgiver 06.12 for svarskjemaene, svar A i #2719). Svaret på flere varsler i ett brev
+  har fortsatt nummeret per varsel (U-8 i BF-37).
   Punktet som venter på svar, har blekkstreken til venstre, og
   spørsmålet har brødtekstens størrelse (oppdragsgiver 05.12, #2696). En åpen post eller frist
   i punktet er innfelt i `--surface-inset`, uten egen strek. Skjemaet slutter med navnet brevet har på plassen til underskriften, uten hilsen, eller med ingenting når brevhodet ikke har et navn (LV-U90, svar A i [#2701](https://github.com/khjohns/endringsmeldinger/issues/2701)). «Tilbake» står over arket, på samme sted i

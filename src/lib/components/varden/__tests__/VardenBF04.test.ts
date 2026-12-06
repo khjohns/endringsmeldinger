@@ -47,7 +47,8 @@ describe('Varden med brukerforløpet BF-01', () => {
     const linjer = within(screen.getByRole('region', { name: 'Punktene i brevet' })).getAllByRole(
       'listitem'
     );
-    expect(within(linjer[0]).getByText('1. Forholdet')).toBeVisible();
+    // Svar A i #2719: panelet har ikke brevets nummer.
+    expect(within(linjer[0]).getByText('Forholdet')).toBeVisible();
     expect(within(linjer[0]).getByText('Du har avslått forholdet i brev 2')).toBeVisible();
     expect(within(linjer[0]).queryByText(/^prinsipalt$/i)).toBeNull();
     expect(
