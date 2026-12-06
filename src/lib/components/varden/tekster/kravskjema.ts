@@ -203,7 +203,7 @@ export const KRAVSKJEMA = haerdet({
    */
   forbeholdHjelp: (svar: Brevref | null) =>
     svar
-      ? `Står sist i brevet. Her skriver du også standpunktet ditt til svaret i ${brevref(svar)}. Har byggherren gitt et tilbud? Skriv om du godtar tilbudet, avslår det eller tar forbehold. Vil du godta svaret, bruker du «${GODTA}» i stedet. Det kan ikke gjøres etter at du har sendt brevet.`
+      ? `Står sist i brevet. Her skriver du også standpunktet ditt til svaret i ${brevref(svar)}. Har byggherren gitt et tilbud? Skriv om du godtar tilbudet, avslår det eller tar forbehold. Vil du godta svaret, bruker du «${GODTA}» i stedet. Du kan ikke godta svaret etter at du har sendt brevet.`
       : 'Står sist i brevet.',
   // Det som mangler, med feltet (MM-U32, språkfila: «<Verb> <feltet>.»).
   mangler: 'Dette mangler før brevet kan lages:',

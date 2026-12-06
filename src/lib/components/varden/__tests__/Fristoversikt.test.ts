@@ -407,7 +407,7 @@ describe('Handlingene på siden for fristforlengelsen (U-6, D-12)', () => {
     await demosaken('te-har-mottatt-svaret', 'TE');
     await fireEvent.click(screen.getByRole('button', { name: HANDLINGENE.revidertKrav }));
     expect(await screen.findByRole('textbox', { name: /^Forbehold/ })).toHaveAccessibleDescription(
-      /«Godta svaret» i stedet\. Det kan ikke gjøres etter at du har sendt brevet\.$/
+      /«Godta svaret» i stedet\. Du kan ikke godta svaret etter at du har sendt brevet\.$/
     );
     expect(screen.queryByText(/bundet/)).toBeNull();
   });
