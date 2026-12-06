@@ -5,7 +5,7 @@ import type { Korrespondansetype } from '#kjerne/typer.ts';
 import type { Brevref } from '../lesing';
 import { BREVSTEG, brevref, brevrefStor } from './felles';
 import { dato, kortDato, punkt, haerdet } from './format';
-import { HANDLINGENE } from './handlingene';
+import { BREVTYPER } from './handlingene';
 
 /**
  * TEs krav om vederlagsjustering (BF-14, prototype v4, økt 3 i #1663). Ordene følger språkfila:
@@ -28,6 +28,8 @@ const UBRUKT_VARSEL: Record<string, { spoersmaal: string; i: string; ett: string
       flere: 'varsler før regningsarbeidet settes i gang',
     },
   };
+
+const GODTA = BREVTYPER.find((b) => b.type === 'godta')!.tekst;
 
 export const KRAVSKJEMA = haerdet({
   forholdet: (navn: string, b: Brevref) =>
@@ -195,10 +197,10 @@ export const KRAVSKJEMA = haerdet({
     `${b.nummer === null && b.omtale ? b.omtale : brevrefStor(b)}, ${dato(b.sendt ?? b.registrert)}${arbeid ? `: ${arbeid}` : ''}`,
   ingenVarslerISaken: (hjemmel: string) =>
     `Saken har ikke noe varsel etter ${punkt(hjemmel)}. Legg til dokumentet i stedet.`,
-  /** LV-U74, LV-U95, MM-U34 punkt 1 og U-20 i BF-14. Knappen heter som i sporet. */
-  forbeholdHjelp: (svar: Brevref | null, avslag = false) =>
+  /** LV-U74, LV-U95, MM-U34 punkt 1 og U-20 i BF-14. */
+  forbeholdHjelp: (svar: Brevref | null) =>
     svar
-      ? `Står sist i brevet. Her skriver du også standpunktet ditt til svaret i ${brevref(svar)}. Har byggherren gitt et tilbud? Skriv om du godtar tilbudet, avslår det eller tar forbehold. Vil du godta svaret, bruker du «${HANDLINGENE.godta(avslag)}» i stedet. Du kan ikke godta svaret etter at du har sendt brevet.`
+      ? `Står sist i brevet. Her skriver du også standpunktet ditt til svaret i ${brevref(svar)}. Har byggherren gitt et tilbud? Skriv om du godtar tilbudet, avslår det eller tar forbehold. Vil du godta svaret, bruker du «${GODTA}» i stedet. Du kan ikke godta svaret etter at du har sendt brevet.`
       : 'Står sist i brevet.',
   // Det som mangler, med feltet (MM-U32, språkfila: «<Verb> <feltet>.»).
   mangler: 'Dette mangler før brevet kan lages:',
