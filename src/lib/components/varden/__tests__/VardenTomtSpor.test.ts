@@ -95,7 +95,7 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
     // Lenken åpner skjemaet for varselet etter punkt 34.1.2, som registrering (#2010, #2430).
     await fireEvent.click(
       raden.getByRole('button', {
-        name: /^Registrer et varsel som er sendt på annen måte etter punkt.34\.1\.2$/,
+        name: 'Legg til et varsel om vederlagsjustering som er sendt på annen måte',
       })
     );
     const varselet = within(await screen.findByRole('form'));

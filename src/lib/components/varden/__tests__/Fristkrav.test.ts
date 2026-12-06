@@ -142,11 +142,9 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     const sendt = await kravskjemaet(medGrunnlag);
     expect(screen.queryByRole('group', { name: 'Hva sender du?' })).toBeNull();
     expect(
-      screen.getByText(/^Skal du bare varsle, uten krav, gjør du det under «Varsler du kan sende»/)
+      screen.getByText(/^Et varsel uten krav sender du fra siden for kravet om fristforlengelse\./)
     ).toBeInTheDocument();
-    await fireEvent.click(
-      screen.getByRole('button', { name: 'Gå til siden for kravet om fristforlengelse' })
-    );
+    await fireEvent.click(screen.getByRole('button', { name: 'Gå til varslene du kan sende' }));
     expect(sendt.tilSporet()).toBe(true);
     expect(screen.getByLabelText('Antall dager du krever')).toBeInTheDocument();
   });
@@ -714,7 +712,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       expect(gjeldende).toHaveTextContent('Sak sak-a forlenget fristen med 10 dager.');
       expect(gjeldende).not.toHaveTextContent(SAK);
       expect(gjeldende).toHaveTextContent(
-        'Den nye datoen forutsetter at dagene du krever, kommer i tillegg til forlengelsen som er avtalt.'
+        'Den nye datoen forutsetter at dagene kommer i tillegg til den avtalte forlengelsen.'
       );
       const feltet = screen.getByLabelText('Antall dager du krever');
       expect(feltet.getAttribute('aria-describedby')).toContain(gjeldende.id);
@@ -722,7 +720,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       expect(screen.getByText('Ny dato: 31. mars 2027.')).toBeInTheDocument();
       await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
       const raden = screen.getByRole('listitem', { name: '5 Mekanisk ferdigstillelse' });
-      expect(raden).toHaveTextContent(/Dato nå:\s*Dato nå11\. mars 2027/);
+      expect(raden).toHaveTextContent(/Dato før kravet:\s*Dato før kravet11\. mars 2027/);
       expect(raden).toHaveTextContent(/Ny dato:\s*Ny dato31\. mars 2027/);
       expect(raden).toHaveTextContent('forlenget 10 dager i sak sak-a');
       expect(raden).not.toHaveTextContent(`i sak ${SAK}`);
@@ -771,7 +769,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       ).toBeInTheDocument();
       await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
       const raden = screen.getByRole('listitem', { name: '5 Mekanisk ferdigstillelse' });
-      expect(raden).toHaveTextContent(/Dato nå:\s*Dato nå–/);
+      expect(raden).toHaveTextContent(/Dato før kravet:\s*Dato før kravet–/);
       expect(raden).toHaveTextContent(/Ny dato:\s*Ny datoKan ikke regnes nå/);
     });
 
@@ -829,7 +827,7 @@ describe('forbeholdet sist i fristkravet, med standpunktet til svaret i en ny ve
     expect(screen.queryByRole('textbox', { name: /standpunkt/i })).toBeNull();
     const feltet = screen.getByRole('textbox', { name: /^Forbehold/ });
     expect(feltet).toHaveAccessibleDescription(
-      /^Står sist i brevet\. Her skriver du også standpunktet ditt til svaret i brev \d+\..*«Godta svaret»/
+      /^Står sist i brevet\. Skriv her standpunktet ditt til svaret i brev \d+, .*Du kan ikke godta svaret etter at brevet er sendt\. Vil du godta hele svaret, bruker du «Godta svaret»\.$/
     );
     await skriv(feltet, ` ${STANDPUNKTET} `);
     // En ny versjon som bare gjentar kravet, avvises (#1376), så dagene endres.

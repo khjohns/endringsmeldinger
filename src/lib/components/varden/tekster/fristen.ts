@@ -8,10 +8,6 @@ import { brevref } from './felles';
 import { dato, hjemmelsmerke, haerdet, punkt } from './format';
 import { standpunkttekst } from './standpunkt';
 
-/** Datoen uten året når året er det samme som i `ved`: «16. august» ved siden av «26. august 2027». */
-const datoUtenAar = (d: string, ved: string) =>
-  d.slice(0, 4) === ved.slice(0, 4) ? dato(d).replace(/ \d{4}$/, '') : dato(d);
-
 /** Siden for fristforlengelsen (BF-45, prototypen `fristoversikt.html` v2, oppsett B). */
 export const FRISTEN = haerdet({
   tittel: 'Fristforlengelse',
@@ -67,7 +63,7 @@ export const FRISTEN = haerdet({
   somIKontrakten: (d: string) => `Fristen er ${dato(d)} etter kontrakten.`,
   /** Gjeldende frist med forlengelsene i andre saker, før lenkene til sakene (U-5). */
   forlenget: (d: string, iKontrakten: string) =>
-    `Fristen er ${dato(d)} etter forlengelsene i andre saker. I kontrakten er fristen ${datoUtenAar(iKontrakten, d)}.`,
+    `Fristen er ${dato(d)} etter forlengelsene i andre saker. I kontrakten er fristen ${dato(iKontrakten)}.`,
   forlengelsen: (n: number) => `forlenget fristen med ${dager(n)}.`,
   sak: 'Sak',
   ukjent: (iKontrakten: string) =>

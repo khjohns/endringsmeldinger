@@ -82,7 +82,6 @@
     OPPGITT,
     RETTING,
     TOMT_SPOR,
-    varselet,
   } from './tekster';
   import {
     PNS_GRENSE,
@@ -168,7 +167,7 @@
   // U-3 i BF-51: det første kravet i sporet sier det i linjene under brevtittelen.
   const foerste = $derived(!lagtTil && nesteKravErDetFoerste(u, 'vederlag'));
   const visVarselveien = $derived(
-    !!ontilSporet && !lagtTil && !eldre && (kanSendeVarsel || kanRegistrereVarsel)
+    !!ontilSporet && foerste && !eldre && (kanSendeVarsel || kanRegistrereVarsel)
   );
 
   const forrige = $derived(utgangspunktet(u, 'vederlag', eldre));
@@ -550,7 +549,7 @@
           {
             id: id('saerskilt-seksjon'),
             tittel: KRAVSKJEMA.saerskilt,
-            status: fyltUt(v.saerskilt) ? panelverdi(v.saerskilt) : KRAVSKJEMA.postenIkkeFyltUt,
+            status: fyltUt(v.saerskilt) ? panelverdi(v.saerskilt) : KRAVSKJEMA.postenIkkeFerdig,
           },
         ]
       : []),
@@ -1175,7 +1174,7 @@
           {/if}
           {#if foerste && vederlagsvarselet === null && kanRegistrereVarsel && onvarsle}
             <Knapp variant="lenke" iFlukt onclick={() => onvarsle(true, '34.1.2')}
-              >{varselet('varsle', '34.1.2')}</Knapp
+              >{KRAVSKJEMA.leggTilVarselet}</Knapp
             >
           {/if}
         </div>

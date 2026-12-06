@@ -63,7 +63,7 @@ export const KUNNSKAPSDATO = haerdet({
   fast: (o: Opplysningen | null) =>
     o
       ? `Klar over utgiftene ved produktivitetstap ${dato(o.dato)}, oppgitt i ${brevref(o.brev)}.`
-      : 'Du har ikke oppgitt når du ble klar over at utgiftene ville påløpe.',
+      : 'Totalentreprenøren har ikke oppgitt når det ble klart at utgiftene ville påløpe.',
   egetBrevLenke: (oppgitt: boolean) => `${oppgitt ? 'Endre' : 'Oppgi'} datoen i et eget brev`,
 
   // Skjemaet for det egne brevet (U-5, U-6).

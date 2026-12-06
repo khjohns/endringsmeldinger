@@ -68,7 +68,6 @@
     LEGG_TIL,
     RETTING,
     SKJEMA,
-    brevref,
     dagensDato,
     dato,
     kalenderdager,
@@ -294,7 +293,7 @@
                 tekst: varsel
                   ? FRISTKRAV.dette.varsel
                   : varselbrev
-                    ? brevref(varselbrev)
+                    ? KRAVSKJEMA.gittI(varselbrev)
                     : utenfor
                       ? FRISTKRAV.gittFoer
                       : KRAVSKJEMA.gisIBrevet,
@@ -1038,7 +1037,7 @@
   }
   /* Som kravpostene i vederlagskravet: «Endre» med 44 px trykkflate står på linja. Den nye
      datoen har plass til «15. september 2027» på én linje, og fristen tar resten (#2700).
-     «Dato nå» står under fristen, så tabellen får plass ved siden av støttekolonnen (#2717). */
+     «Dato før kravet» står under fristen, så tabellen får plass ved siden av støttekolonnen (#2717). */
   .kolonner,
   .linje {
     display: grid;

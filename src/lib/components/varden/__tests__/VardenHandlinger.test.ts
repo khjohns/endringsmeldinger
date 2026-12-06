@@ -104,7 +104,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     await fireEvent.click(primaer);
     // LV-U95: påminnelsen står ved forbeholdet.
     expect(screen.getByRole('textbox', { name: /^Forbehold/ })).toHaveAccessibleDescription(
-      /«Godta svaret» i stedet\. Du kan ikke godta svaret etter at du har sendt brevet\.$/
+      /^Står sist i brevet\. Skriv her standpunktet ditt til svaret i brev \d+, .*Du kan ikke godta svaret etter at brevet er sendt\. Vil du godta hele svaret, bruker du «Godta svaret»\.$/
     );
     expect(document.body.textContent).not.toMatch(/avslår tilbudet/);
   });

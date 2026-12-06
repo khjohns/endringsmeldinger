@@ -30,11 +30,11 @@ export const VARSLENE = haerdet({
    * siden for sporet viser veien for et varsel som bare kan legges til.
    */
   iKravskjemaet: {
-    sende: (spor: Kravspor) =>
-      `Skal du bare varsle, uten krav, gjør du det under «Varsler du kan sende» på siden for ${SAKSDELEN[spor]}.`,
+    sende: (spor: Kravspor) => `Et varsel uten krav sender du fra siden for ${SAKSDELEN[spor]}.`,
     registrere: (spor: Kravspor) =>
       `Er varselet sendt på annen måte, legger du det til med «${LEGG_TIL.tittel}» på siden for ${SAKSDELEN[spor]}.`,
     lenke: (spor: Kravspor) => `Gå til siden for ${SAKSDELEN[spor]}`,
+    lenkeTilVarslene: 'Gå til varslene du kan sende',
   },
   bareLeggeTil: `Et varsel som er sendt på annen måte, legger du til med «${LEGG_TIL.tittel}» øverst i brevtråden.`,
   /**

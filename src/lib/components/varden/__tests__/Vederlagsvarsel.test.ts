@@ -91,8 +91,10 @@ describe('TE varsler uten krav i vederlaget (BF-37)', () => {
       await screen.findByRole('button', { name: 'Send krav om vederlagsjustering' })
     );
     expect(screen.queryByRole('group', { name: 'Hva sender du?' })).toBeNull();
-    expect(screen.getByText(/^Skal du bare varsle, uten krav, gjør du det under/)).toBeTruthy();
-    await fireEvent.click(knapp('Gå til siden for vederlagsjusteringen'));
+    expect(
+      screen.getByText(/^Et varsel uten krav sender du fra siden for vederlagsjusteringen\./)
+    ).toBeTruthy();
+    await fireEvent.click(knapp('Gå til varslene du kan sende'));
     await bareVarsle();
     expect(screen.getByText('Varsel om vederlagsjustering er gitt i brev 2.')).toBeTruthy();
     // U-4: skjemaet for vederlaget har ikke varselet om fristforlengelse.
@@ -229,7 +231,7 @@ describe('varslene med arbeidet etter brevet med tre varsler (kravene fra #2437 
 
     // Lenken fra «Dette mangler» åpner ikke det tredelte spørsmålet ved siden av (Gemini, funn 1).
     await fireEvent.click(oppsummering.getByRole('link', { name: /Velg varselet posten gjelder/ }));
-    expect(screen.queryByRole('group', { name: 'Hvor ble varselet for P1 gitt?' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Hvor står varselet for P1?' })).toBeNull();
     expect(
       screen.getAllByRole('group', { name: 'Hvilket varsel før regningsarbeidet gjelder P1?' })
     ).toHaveLength(1);
@@ -345,7 +347,7 @@ describe('utkastet til kravet og brevkontrollen etter varslene (/code-review)', 
     );
     await skriv('Beskrivelse av posten', 'Graving ved kum 4');
     // Lenken går til siden for vederlagsjusteringen, og utkastet til kravet står (svar 1 A i #2697).
-    await fireEvent.click(knapp('Gå til siden for vederlagsjusteringen'));
+    await fireEvent.click(knapp('Gå til varslene du kan sende'));
     await bareVarsle();
     await fireEvent.click(knapp(/^Endre varsel før regningsarbeidet/));
     await skriv('Arbeidet varselet gjelder', 'Ekstra graving i grøften ved kum 4');
