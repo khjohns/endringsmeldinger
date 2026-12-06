@@ -168,7 +168,10 @@ describe('TE varsler uten krav i vederlaget (BF-37)', () => {
       screen.getByRole('radio', { name: /^Varsel om særskilt vederlagsjustering/ })
     );
     expect(screen.queryByLabelText('Arbeidet varselet gjelder')).toBeNull();
-    await skriv('Når ble du klar over at utgiftene ville påløpe?, Valgfri', '2099-01-01');
+    await skriv(
+      'Når ble totalentreprenøren klar over at utgiftene ville påløpe?, Valgfri',
+      '2099-01-01'
+    );
     await fireEvent.click(knapp('Se brevet før sending'));
     const oppsummering = within(
       await screen.findByRole('group', { name: 'Dette mangler før brevet kan lages:' })
@@ -443,7 +446,9 @@ describe('datoen etter punkt 34.1.3 i et varsel som registreres (U-11 og D-1 i B
       screen.getByRole('checkbox', { name: /^Varsel om særskilt vederlagsjustering/ })
     );
     expect(
-      screen.getByLabelText('Når ble du klar over at utgiftene ville påløpe?, Valgfri')
+      screen.getByLabelText(
+        'Når ble totalentreprenøren klar over at utgiftene ville påløpe?, Valgfri'
+      )
     ).toBeTruthy();
     expect(
       screen.getByText(/^Klar over utgiftene ved produktivitetstap .*, oppgitt i/)

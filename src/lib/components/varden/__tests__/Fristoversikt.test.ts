@@ -407,7 +407,7 @@ describe('Handlingene på siden for fristforlengelsen (U-6, D-12)', () => {
     await demosaken('te-har-mottatt-svaret', 'TE');
     await fireEvent.click(screen.getByRole('button', { name: HANDLINGENE.revidertKrav }));
     expect(await screen.findByRole('textbox', { name: /^Forbehold/ })).toHaveAccessibleDescription(
-      'Skriv forbehold som ikke står ellers i skjemaet.'
+      'Skriv forbehold som ikke står andre steder i skjemaet.'
     );
     expect(screen.queryByText(/bundet/)).toBeNull();
   });

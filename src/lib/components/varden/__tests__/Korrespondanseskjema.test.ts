@@ -723,7 +723,9 @@ describe('vederlagskravet lagt til, sendt før det registrerte varselet etter pu
       .getByRole('heading', { level: 4, name: /^Varsel om særskilt/ })
       .closest('li')!;
     expect(
-      within(rad).queryByLabelText(/^Når ble du klar over at utgiftene ville påløpe\?/) !== null
+      within(rad).queryByLabelText(
+        /^Når ble totalentreprenøren klar over at utgiftene ville påløpe\?/
+      ) !== null
     ).toBe(feltet);
     expect(within(rad).queryByText('Gitt i dokumentet du legger til.') !== null).toBe(feltet);
   });
@@ -759,7 +761,9 @@ describe('vederlagskravet lagt til, sendt før det registrerte varselet etter pu
       .getByRole('heading', { level: 4, name: /^Varsel om særskilt/ })
       .closest('li')!;
     expect(
-      within(rad).queryByLabelText(/^Når ble du klar over at utgiftene ville påløpe\?/)
+      within(rad).queryByLabelText(
+        /^Når ble totalentreprenøren klar over at utgiftene ville påløpe\?/
+      )
     ).toBeNull();
     expect(within(rad).getByText('Gitt i dokumentet du legger til.')).toBeTruthy();
     expect(
@@ -826,7 +830,9 @@ describe('avsenderen og varslene i korrespondansen lagt til (BF-49)', () => {
     await fireEvent.click(
       screen.getByRole('checkbox', { name: /^Varsel om særskilt vederlagsjustering/ })
     );
-    const felt = screen.getByLabelText(/^Når ble du klar over at utgiftene ville påløpe\?/);
+    const felt = screen.getByLabelText(
+      /^Når ble totalentreprenøren klar over at utgiftene ville påløpe\?/
+    );
     await skriv(felt, '2026-10-17');
     await fireEvent.click(screen.getByRole('button', { name: LEGG_TIL.leggTil }));
     expect(tilServeren).toEqual([]);

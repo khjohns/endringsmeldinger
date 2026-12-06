@@ -103,7 +103,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(kortet.getByRole('button', { name: /^Godta svaret/ })).toBeTruthy();
     await fireEvent.click(primaer);
     expect(screen.getByRole('textbox', { name: /^Forbehold/ })).toHaveAccessibleDescription(
-      'Skriv forbehold som ikke står ellers i skjemaet.'
+      'Skriv forbehold som ikke står andre steder i skjemaet.'
     );
     expect(document.body.textContent).not.toMatch(/avslår tilbudet/);
   });

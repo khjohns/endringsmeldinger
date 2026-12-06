@@ -97,6 +97,15 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     expect(postene.querySelector('.kolonner')).toBeInTheDocument();
   });
 
+  it('linja ved posten nevner varselet ved navnet og sier at det gis i dette brevet (språkfila, «Navnet på et varsel», #1901)', async () => {
+    await aapneSomTe('forholdet-er-godkjent');
+    await aapneKravet();
+    await fireEvent.click(screen.getByRole('radio', { name: /^Regningsarbeid/ }));
+    expect(
+      screen.getByText(/^Varsel før regningsarbeidet settes i gang, gis i dette brevet\./)
+    ).toBeTruthy();
+  });
+
   it('det første kravet begynner med én åpen kravpost, og det som mangler, står øverst og ved feltet (MM-U32, D-1)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();
@@ -127,7 +136,7 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     // U-5: panelet skiller de faste beløpene fra overslaget, og sier hva som er tilbud.
     expect(
       screen.getByText(
-        'Kravet for P1 er et tilbud etter punkt 34.2.1. Byggherren kan godkjenne det.'
+        'Kravet for P1 er et tilbud etter punkt 34.2.1. Byggherren kan godkjenne beløpet.'
       )
     ).toBeTruthy();
     // VS-U48 og VS-U49: kravet regnes også som varselet etter § 34.4 for P2, som ikke har stått i
@@ -566,7 +575,9 @@ describe('totalentreprenørens standpunkt til svaret står i forbeholdet sist (L
     await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater kravet' }));
     expect(screen.queryByRole('textbox', { name: /standpunkt/i })).toBeNull();
     const feltet = screen.getByRole('textbox', { name: /^Forbehold/ });
-    expect(feltet).toHaveAccessibleDescription('Skriv forbehold som ikke står ellers i skjemaet.');
+    expect(feltet).toHaveAccessibleDescription(
+      'Skriv forbehold som ikke står andre steder i skjemaet.'
+    );
     const hodet = screen
       .getByRole('heading', { level: 2, name: /^Krav om vederlagsjustering/ })
       .closest('header')!;
@@ -585,7 +596,9 @@ describe('totalentreprenørens standpunkt til svaret står i forbeholdet sist (L
     expect(brevet.textContent).not.toMatch(/fremgår av/);
     // Påminnelsen står i brevkontrollen, under «Når du sender» (U-20 i BF-14).
     expect(
-      screen.getByText(/^Du kan ikke godta svaret i brev \d+ her etter at du har sendt brevet\.$/)
+      screen.getByText(
+        /^Du kan ikke godta svaret i brev \d+ etter at brevet er sendt\. Vil du godta svaret, bruker du «Godta svaret» i stedet\.$/
+      )
     ).toBeTruthy();
     await fireEvent.click(
       await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
@@ -603,7 +616,7 @@ describe('totalentreprenørens standpunkt til svaret står i forbeholdet sist (L
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();
     expect(screen.getByRole('textbox', { name: /^Forbehold/ })).toHaveAccessibleDescription(
-      'Skriv forbehold som ikke står ellers i skjemaet.'
+      'Skriv forbehold som ikke står andre steder i skjemaet.'
     );
   });
 });

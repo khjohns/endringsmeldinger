@@ -28,7 +28,7 @@ export const FRISTKRAV = haerdet({
     `Varselet ble sendt ${dato(b.sendt ?? b.registrert)} i ${brevref(b)}.${etter === null ? '' : ` Det var ${etter} kalenderdager etter at totalentreprenøren ble klar over forholdet.`}`,
   // U-13: varselet alene, uten dager (VS-U15).
   varselAleneHjelp:
-    'Kravet på fristforlengelse tapes hvis varselet kommer for sent. Totalentreprenøren skal angi og begrunne antall dager uten ugrunnet opphold når det er grunnlag for å beregne omfanget (punkt 33.6.1).',
+    'Kravet på fristforlengelse tapes hvis varselet kommer for sent. Totalentreprenøren skal angi og begrunne antall dager uten ugrunnet opphold etter å ha fått grunnlag for å beregne omfanget (punkt 33.6.1).',
   hvordanVarsler: 'Hvordan varsler du?',
   varselmaate: {
     send: 'Send varselet nå',
@@ -41,12 +41,12 @@ export const FRISTKRAV = haerdet({
   gittFoerHjelp: 'Brevet sier når varselet ble gitt. Dokumentet du varslet i, legges ved.',
   likevel: 'Gi varselet i dette brevet',
   // Datoen TE ble klar over forholdet, fra påberopelsen eller korrigeringen (`klarOverForholdet`).
-  klarOver: 'Når ble du klar over forholdet?',
+  klarOver: 'Når ble totalentreprenøren klar over forholdet?',
   oppgittI: (b: Brevref) => `Oppgitt i ${brevref(b)}.`,
   dagerTilIDag: (d: string, n: number) =>
-    `Du oppgir at du ble klar over forholdet ${dato(d)}. Det er ${n} kalenderdager fra da til i dag.`,
+    `Du oppgir at totalentreprenøren ble klar over forholdet ${dato(d)}. Det er ${n} kalenderdager fra da til i dag.`,
   dagerTilVarselet: (d: string, varslet: string, n: number) =>
-    `Du oppgir at du ble klar over forholdet ${dato(d)}. Varselet ble gitt ${dato(varslet)}. Det var ${n} kalenderdager etter.`,
+    `Du oppgir at totalentreprenøren ble klar over forholdet ${dato(d)}. Varselet ble gitt ${dato(varslet)}. Det var ${n} kalenderdager etter.`,
   // U-11: svaret på forespørselen etter punkt 33.6.2 (VS-U17, VS-U19).
   // #2485: dagene regnes fra datoen brevet ble sendt, og et brev lagt til har også datoen det ble
   // lagt til (designdelen i VS-U97). Løsningen sier ikke når brevet kom fram (LV-U86 punkt 1).
@@ -76,7 +76,7 @@ export const FRISTKRAV = haerdet({
   fristerHjelp:
     'Angi antall dager for hver frist kravet gjelder. Fristene står i kontrakten (Del II punkt E.1). Dagene gjelder hver frist for seg og legges ikke sammen. Dagene er kalenderdager (punkt 1.2).',
   delAvArbeidene:
-    'Beskriv i begrunnelsen hvis forlengelsen bare gjelder deler av arbeidene. Andelen av rigg og drift oppgis i posten for rigg og drift i vederlagskravet (Del II, tillegget til punkt 34.1.3).',
+    'Skriv i begrunnelsen hvilke deler av arbeidene forlengelsen gjelder, hvis den ikke gjelder alle. Andelen av rigg og drift oppgis i posten for rigg og drift i vederlagskravet (Del II, tillegget til punkt 34.1.3).',
   fristEtikett: 'Fristen',
   ikkeRegistrert: 'En frist som ikke er registrert',
   // Hvorfor fristen ikke har ny dato, står ved den (`FRISTEN.ikkeRegistrert`, KA-U79).
@@ -136,7 +136,7 @@ export const FRISTKRAV = haerdet({
   // U-5: fristene i tidslinja, med datoen den nye datoen er regnet fra.
   krevd: (d: string, fra: string | null) => `krevd forlenget ${d}${fra ? ` fra ${dato(fra)}` : ''}`,
   trekkHjelp:
-    'Brevet sier uttrykkelig hvilke frister du trekker. En frist kan kreves igjen i et senere brev.',
+    'En frist du tar ut av kravet, trekkes i brevet. Fristen kan kreves igjen i et senere brev.',
   // 3. Begrunnelsen.
   begrunnelseTittel: 'Begrunnelse',
   begrunnelseHjelp:
