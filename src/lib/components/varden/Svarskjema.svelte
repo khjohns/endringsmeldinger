@@ -250,7 +250,7 @@
   const forbeholdetId = `${uid}-punkt-forbeholdet`;
   const ankeret = (p: Skjemapunkt): string | undefined => {
     if (stopp !== null) return undefined;
-    if (p.punkt === FORHOLDET) return forholdetId;
+    if (p.punkt === FORHOLDET) return tidligereForhold ? forholdetId : undefined;
     if (p.punkt === FORBEHOLDET) return lagtTil ? undefined : forbeholdetId;
     return p.anker;
   };
