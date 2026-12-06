@@ -43800,20 +43800,20 @@ sporsmal = '''
 Stilt i tekst 06.12 i språkrunden for kravskjemaene (#1901). Økta foreslo en kortere hjelpetekst ved forbeholdet i en ny kravversjon, med standpunktet til svaret og påminnelsen om et tilbud fra byggherren, og en post som endrer LV-U95. Oppdragsgiver svarte med egne ord.'''
 valgt = "A"
 svar = '''
-Oppdragsgiver 06.12, ordrett: «Tenk litt helhetlig på dette. Mm-u34 peker på skjema, ikke hjelpteksten. Dette er vel mer naturlig i en brevkontroll at svar/krav ikke eleler er en ansept av BHs tilbud. Standpunktet fremgår av seg selv ved at TE fyller ut skjema. Det samme gjelder for BH. Forbehold er kun det; for å angi forbehold som ellers ikke fanges opp av skjema.» Og: «Både TE og BH kun "Skriv forbehold som ikke står ellers i skjemaet."» Valgt: A, oppdragsgivers egne ord.'''
+Oppdragsgiver 06.12, ordrett: «Tenk litt helhetlig på dette. Mm-u34 peker på skjema, ikke hjelpteksten. Dette er vel mer naturlig i en brevkontroll at svar/krav ikke eleler er en ansept av BHs tilbud. Standpunktet fremgår av seg selv ved at TE fyller ut skjema. Det samme gjelder for BH. Forbehold er kun det; for å angi forbehold som ellers ikke fanges opp av skjema.» Og: «Både TE og BH kun "Skriv forbehold som ikke står ellers i skjemaet."» Valgt: A, oppdragsgivers ord i vedtaksform.'''
 forhold = [{ art = "endrer", vedtak = "lv-u95" }]
 folge = '''
-Hjelpeteksten og påminnelsen i brevkontrollen står i U-20 i BF-14. Bygges i #2723.'''
+Hjelpeteksten og påminnelsen i brevkontrollen føres i U-20 i BF-14 i #2723. Bygges i #2723.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
 tekst = '''
-Standpunktet til byggherrens svar i en ny kravversjon går fram av kravet slik totalentreprenøren fyller ut skjemaet. Det samme gjelder standpunktet i byggherrens svar. Forbeholdet er for forbehold som skjemaet ellers ikke fanger opp, for begge parter. Kravet har fortsatt ikke et eget felt for standpunktet, og brevet har ingen henvisningssetning. Forhold: endrer LV-U95.'''
+Standpunktet til byggherrens svar i en ny kravversjon går fram av at totalentreprenøren fyller ut skjemaet. Det samme gjelder for byggherren. Forbeholdet er bare for forbehold som skjemaet ellers ikke fanger opp. Forhold: endrer LV-U95.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "B"
 tekst = '''
-LV-U95 står: i en ny kravversjon skriver totalentreprenøren standpunktet til byggherrens svar i forbeholdet, og hjelpeteksten ved forbeholdet sier det.'''
+Hjelpeteksten ved forbeholdet i en ny kravversjon sier at standpunktet til byggherrens svar skrives der, også til et tilbud fra byggherren, og at svaret ikke kan godtas etter at brevet er sendt (LV-U95).'''
 forkastet = true
 
 [[gruppe.vedtak]]
@@ -43826,10 +43826,10 @@ sporsmal = '''
 Stilt i tekst 06.12 i språkrunden for kravskjemaene (#1901), etter at oppdragsgiver spurte: «Blir løsningen i dag asymmetrisk for TE og BH? Både krav og svar er i realiteten tilbud, hvis de ikke er en fullt ut sammenfallende aksept med forutgående krav/svar». Økta svarte at løsningen registrerer enighet når byggherrens svar stemmer med kravet (KA-U88 punkt 11), men ikke når en ny kravversjon stemmer med byggherrens svar. Skal en ny kravversjon som stemmer med byggherrens gjeldende svar, registreres som enighet? A: ja. B: nei, totalentreprenøren bruker aksepten. C: regelen i B, og brevkontrollen varsler når den nye versjonen har det byggherren godkjente. Anbefaling: C. Oppdragsgiver svarte med rettelser til utkastet og formulerte regelen.'''
 valgt = "C"
 svar = '''
-Oppdragsgiver 06.12, ordrett: «Anbefaling: C, men utkastet bør rettes på fire punkter før det legges fram.» Og: «Regelen og teksten skilles. Regelen er B og følger allerede av KA-U88 punkt 8 og 10. Vedtaket blir én presisering av punkt 10, med A som forkastet: «En ny versjon av kravet registreres ikke som enighet, også når den stemmer med byggherrens svar. Totalentreprenøren godtar svaret med aksepten.» Linja i brevkontrollen er visning og hører hjemme i brukerforløpet.» Og: «Før presiseringen som en egen post, atskilt fra forbeholdet. De endrer ulike punkter, og A skal stå som forkastet ett sted.» Valgt: C, med regelen i oppdragsgivers ordlyd.'''
+Oppdragsgiver 06.12, ordrett: «Anbefaling: C, men utkastet bør rettes på fire punkter før det legges fram.» Og: «Regelen og teksten skilles. Regelen er B og følger allerede av KA-U88 punkt 8 og 10. Vedtaket blir én presisering av punkt 10, med A som forkastet: «En ny versjon av kravet registreres ikke som enighet, også når den stemmer med byggherrens svar. Totalentreprenøren godtar svaret med aksepten.» Linja i brevkontrollen er visning og hører hjemme i brukerforløpet.» Og: «Før presiseringen som en egen post, atskilt fra forbeholdet. De endrer ulike punkter, og A skal stå som forkastet ett sted.» Valgt: C, med regelen i oppdragsgivers ordlyd og uten visningsdelen, som hører hjemme i brukerforløpet.'''
 forhold = [{ art = "presiserer", vedtak = "ka-u88" }]
 folge = '''
-Presiserer punkt 10 i samlevedtaket. Varselet i brevkontrollen er design og står i U-20 i BF-14.'''
+Presiserer punkt 10 i samlevedtaket. Varselet i brevkontrollen er design og føres i U-20 i BF-14 i #2723.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"

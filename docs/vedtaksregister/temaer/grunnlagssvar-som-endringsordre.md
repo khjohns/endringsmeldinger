@@ -13,7 +13,7 @@ Temaet er [GR-U10](#gr-u10), [GR-U12](#gr-u12), [GR-U13](#gr-u13) (#451, #454). 
 - Regelradene: [`docs/domenetabell/regler.json`](../../domenetabell/regler.json)
 - Bevis-sakene: [`docs/domenetabell/bevis-saker-maalmodell.json`](../../domenetabell/bevis-saker-maalmodell.json)
 
-Kontrollsum (SHA-256 over utdraget visningen leser): `43d6f22bd6d8c4e6c9bab785026b3e810579a679899cd15a625840b490c5cafb`
+Kontrollsum (SHA-256 over utdraget visningen leser): `da5a777355d851a8e7e9a3e41344e04669bc7b118e1cd964de2120a7cc716e39`
 
 Lag visningen på nytt med `python3 docs/verktoy/temavisning.py`.
 
@@ -5721,13 +5721,13 @@ Forholdene etter `forhold` i registeret. Forhold som Følge bare sier med ord, s
 
 ### <a id="lv-u96"></a>LV-U96
 
-> LV-U96: Standpunktet til byggherrens svar i en ny kravversjon går fram av kravet slik totalentreprenøren fyller ut skjemaet. Det samme gjelder standpunktet i byggherrens svar. Forbeholdet er for forbehold som skjemaet ellers ikke fanger opp, for begge parter. Kravet har fortsatt ikke et eget felt for standpunktet, og brevet har ingen henvisningssetning. Forhold: endrer LV-U95.
+> LV-U96: Standpunktet til byggherrens svar i en ny kravversjon går fram av at totalentreprenøren fyller ut skjemaet. Det samme gjelder for byggherren. Forbeholdet er bare for forbehold som skjemaet ellers ikke fanger opp. Forhold: endrer LV-U95.
 
-**Forkastet:** «LV-U95 står: i en ny kravversjon skriver totalentreprenøren standpunktet til byggherrens svar i forbeholdet, og hjelpeteksten ved forbeholdet sier det.»
+**Forkastet:** «Hjelpeteksten ved forbeholdet i en ny kravversjon sier at standpunktet til byggherrens svar skrives der, også til et tilbud fra byggherren, og at svaret ikke kan godtas etter at brevet er sendt (LV-U95).»
 
 **Vedtatt:** 06.12, oppdragsgiver (#1901, #2723)
 
-**Følge:** Endrer [LV-U95](#lv-u95). Hjelpeteksten og påminnelsen i brevkontrollen står i U-20 i BF-14. Bygges i #2723.
+**Følge:** Endrer [LV-U95](#lv-u95). Hjelpeteksten og påminnelsen i brevkontrollen føres i U-20 i BF-14 i #2723. Bygges i #2723.
 
 **Regelrader:** —
 
@@ -5741,7 +5741,7 @@ Forholdene etter `forhold` i registeret. Forhold som Følge bare sier med ord, s
 
 **Vedtatt:** 06.12, oppdragsgiver (#1901, #2723)
 
-**Følge:** Presiserer [KA-U88](#ka-u88). Presiserer punkt 10 i samlevedtaket. Varselet i brevkontrollen er design og står i U-20 i BF-14.
+**Følge:** Presiserer [KA-U88](#ka-u88). Presiserer punkt 10 i samlevedtaket. Varselet i brevkontrollen er design og føres i U-20 i BF-14 i #2723.
 
 **Regelrader:** —
 
