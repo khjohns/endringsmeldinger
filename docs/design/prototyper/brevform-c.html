@@ -8,7 +8,9 @@
   Prototype av brevform C fra sparringen i #2731, versjon 2 (06.12). Versjon 2: lagene står i
   teksten, som oppdragsgiver skrev 06.12, i stedet for i lagslinjer, og V2, V3 og V10 er valgt (A).
   Versjon 3 (06.12, etter orkestratorens vurdering): tabellen har «Krevd» og det godkjente beløpet,
-  følgen står i samme setning som innsigelsen, og setningen om fast sum viser til tabellen. Dagens brev står til venstre og
+  følgen står i samme setning som innsigelsen, og setningen om fast sum viser til tabellen.
+  Versjon 4 (06.12): svarene S1 B (fast følgesetning etter punkt 34.4, ordlyden senere), S2 A (punktet
+  om at varselet etter punkt 32.2 kom i tide, står ikke) og S3 A (tabellen står også med én post). Dagens brev står til venstre og
   form C til høyre, med samme brevhode og typografi som src/lib/components/varden/Brev.svelte.
   Ingenting er vedtatt. Tilstandene er ankrene:
     #bf04-svar     byggherrens svar på vederlagskravet i BF-04
@@ -182,8 +184,8 @@ main{padding:24px;max-width:1640px;margin:0 auto}
 <header class="topp">
   <div class="radtopp">
     <div>
-      <h1>Brevform C · versjon 3</h1>
-      <p class="under">Dagens brev og form C side om side, for sparringen i #2731. Form C er et forslag. Ingenting er vedtatt. Versjon 3: to kolonner i tabellen og følgen i hver innsigelse.</p>
+      <h1>Brevform C · versjon 4</h1>
+      <p class="under">Dagens brev og form C side om side, for sparringen i #2731. Form C er et forslag. Ingenting er vedtatt. Versjon 4: svarene på S1–S3 06.12.</p>
     </div>
     <div class="verktoy">
       <label><input type="checkbox" id="vis-spor"> Vis sporbarhet</label>
@@ -284,7 +286,7 @@ main{padding:24px;max-width:1640px;margin:0 auto}
       <li><b>V1</b><span>Henvisningen til svaret på forholdet står først, som egen setning: «Byggherren viser til svaret i brev …».<span class="merke">forslag</span></span></li>
       <li><b>V4</b><span>Partens begrunnelse har ledeteksten «Begrunnelse» og innrykk, også i PDF-en, og står ordrett.<span class="merke">forslag</span></span></li>
       <li><b>V5</b><span>Overskriften på punktet for kravposten er posten selv.<span class="merke">forslag</span></span></li>
-      <li><b>V6</b><span>Tabellen er et eget punkt, «Beløpene», etter postene og før forbeholdet. Også med én post (V3). Orkestratoren foreslår at én post står i en setning i stedet: «Byggherren godkjenner subsidiært 60 000 kr av de krevde 100 000 kr.» Se spørsmål S3.<span class="merke">krever vedtak</span></span></li>
+      <li><b>V6</b><span>Tabellen er et eget punkt, «Beløpene», etter postene og før forbeholdet. Også med én post (V3). Orkestratorens forslag om en setning for én post er vurdert; tabellen står også med én post (S3, svar A 06.12).<span class="merke">krever vedtak</span></span></li>
     </ol>
   </section>
 </section>
@@ -349,24 +351,22 @@ main{padding:24px;max-width:1640px;margin:0 auto}
         <div class="tekst">
           <h3 class="del">Svar på forholdet</h3>
           <p>Byggherren svarer på totalentreprenørens påberopelse av irregulær endring i brev K201-KOE-017-01 av 2. oktober 2026.</p>
-          <h3>1. Varselet etter punkt 32.2</h3>
-          <p data-spor="C1 V2 S2">Byggherren gjør ikke gjeldende at varselet kom for sent (NS 8407 punkt 32.2).</p>
-          <h3>2. Forholdet</h3>
+          <h3 data-spor="S2">1. Forholdet</h3>
           <p>Byggherren avslår kravet på endringsordre (punkt 32.3 første ledd b).</p>
           <div class="partstekst" data-spor="C4 V4"><p class="etikett">Begrunnelse</p><p>Grunnforholdene er beskrevet i den geotekniske rapporten i konkurransegrunnlaget.</p></div>
           <h3 class="del">Svar på kravet om vederlagsjustering</h3>
           <p>Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-02 av 3. oktober 2026. Beløpene i brevet er eks. mva.</p>
-          <p data-spor="C1 V13">Byggherren har avslått kravet på endringsordre i punkt 2 ovenfor, og mener derfor at det ikke er grunnlag for krav om vederlagsjustering. Byggherrens standpunkter til kravpostene nedenfor er subsidiære.</p>
-          <h3 data-spor="V5">3. P1 Ny fundamentering (punkt 34.1.1)</h3>
-          <p data-spor="V15">Byggherren godkjenner fast sum som oppgjørsform for P1, med beløpet i tabellen og forbeholdet i punkt 7 nedenfor.</p>
+          <p data-spor="C1 V13">Byggherren har avslått kravet på endringsordre i punkt 1 ovenfor, og mener derfor at det ikke er grunnlag for krav om vederlagsjustering. Byggherrens standpunkter til kravpostene nedenfor er subsidiære.</p>
+          <h3 data-spor="V5">2. P1 Ny fundamentering (punkt 34.1.1)</h3>
+          <p data-spor="V15">Byggherren godkjenner fast sum som oppgjørsform for P1, med beløpet i tabellen og forbeholdet i punkt 6 nedenfor.</p>
           <div class="partstekst" data-spor="C4"><p class="etikett">Begrunnelse</p><p>Påslaget for rigg er regnet to ganger.</p></div>
-          <h3>4. P2 Pumping av grunnvann (punkt 34.1.1)</h3>
-          <p data-spor="C1 V8 V14">Byggherren gjør gjeldende at varselet om regningsarbeid for P2 ikke ble gitt eller kom for sent (NS 8407 punkt 34.4). <span class="venter" data-spor="S1">[Følgen etter punkt 34.4 venter på svar, S1]</span></p>
+          <h3>3. P2 Pumping av grunnvann (punkt 34.1.1)</h3>
+          <p data-spor="C1 V8 V14">Byggherren gjør gjeldende at varselet om regningsarbeid for P2 ikke ble gitt eller kom for sent (NS 8407 punkt 34.4), <span data-spor="S1">og at de kostnadene byggherren godkjenner, derfor er begrenset til det byggherren måtte forstå</span> <span class="venter">foreløpig ordlyd</span>.</p>
           <p data-spor="V9">Byggherren godtar at P2 gjøres opp som regningsarbeid (punkt 34.4). Byggherren godkjenner ikke mengder, priser, kostnader eller noe beløp.</p>
-          <div class="partstekst" data-spor="C4 S1"><p class="etikett">Begrunnelse</p><p>Byggherren fikk ikke varsel før pumpingen startet, og har ikke kunnet kontrollere timene.</p></div>
-          <h3>5. P3 Forsterket spunt (punkt 34.1.1)</h3>
+          <div class="partstekst" data-spor="C4"><p class="etikett">Begrunnelse</p><p>Byggherren fikk ikke varsel før pumpingen startet, og har ikke kunnet kontrollere timene.</p></div>
+          <h3>4. P3 Forsterket spunt (punkt 34.1.1)</h3>
           <p data-spor="C1 V9">Byggherren aksepterer ikke tilbudet for P3 (NS 8407 punkt 34.2.2 første ledd). Byggherren mener P3 skal gjøres opp som regningsarbeid (punkt 34.4).</p>
-          <h3 data-spor="V6">6. Beløpene</h3>
+          <h3 data-spor="V6">5. Beløpene</h3>
           <div class="tabell c" role="region" aria-label="Beløpene" tabindex="0" data-spor="C2 C3 C5 V7 V10">
             <table>
               <thead><tr><th scope="col">Post</th><th scope="col">Krevd</th><th scope="col">Godkjent subsidiært</th></tr></thead>
@@ -377,7 +377,7 @@ main{padding:24px;max-width:1640px;margin:0 auto}
               </tbody>
             </table>
           </div>
-          <h3 data-spor="C4">7. Forbehold</h3>
+          <h3 data-spor="C4">6. Forbehold</h3>
           <p>Forbehold for svaret på kravet om vederlagsjustering:</p>
           <div class="partstekst" data-spor="C4 V11"><p>Byggherren tar forbehold om å kontrollere mengdene i P1 mot sluttoppgjøret.</p></div>
         </div>
@@ -392,13 +392,13 @@ main{padding:24px;max-width:1640px;margin:0 auto}
         <br>· Punkt 34.1.2: «…, og at totalentreprenøren derfor har tapt retten til å kreve vederlagsjustering.»
         <br>· Punkt 34.1.3 tredje ledd: «…, og at totalentreprenøren derfor har tapt retten til å påberope seg påløpte utgifter.»
         <br>· Punkt 34.3.3 første ledd: «…, og at totalentreprenøren derfor bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til (punkt 34.3.3 annet ledd).»
-        <br>· Punkt 34.4: ingen følgesetning ennå. OV-U115 punkt 11 sier at løsningen ikke avgjør virkningen av et manglende eller sent varsel om regningsarbeid. Se spørsmål S1.
+        <br>· Punkt 34.4: løsningen skriver en fast følgesetning (S1, svar B 06.12). Budskapet er at de kostnadene byggherren godkjenner, er begrenset til det byggherren måtte forstå, med henvisning til punktet om regningsarbeid. Ordlyden og henvisningen avklares senere. OV-U115 punkt 11 sier at løsningen ikke avgjør virkningen; følgesetningen er byggherrens påstand, men forholdet til punkt 11 må vurderes når vedtaket føres.
         <br>«Uansett» står bare når en innsigelse foran gjør standpunktet subsidiært.<span class="merke">forslag, godkjennes én for én</span></span></li>
       <li><b>V13</b><span>Følgen av avslaget står én gang, under innledningen til svaret på kravet, i én setning med avslaget. Innsigelsen etter punkt 34.4 for P2 står under «standpunkter til kravpostene nedenfor er subsidiære». Det passer med KA-U64: varselet etter punkt 34.4 står ved posten og gir ikke eget lag.<span class="merke">oppdragsgiver 06.12</span></span></li>
       <li><b>V7</b><span>To kolonner: «Krevd» og «Godkjent subsidiært». «0 kr» og «Avslått» for det prinsipale laget går ut. En post uten fast beløp har «Regningsarbeid» i cellen (V10).<span class="merke">forslag</span></span></li>
-      <li><b>V15</b><span>«Byggherren godkjenner fast sum som oppgjørsform for P1, med beløpet i tabellen og forbeholdet i punkt 7 nedenfor.»<span class="merke">forslag, endres i registeret</span></span></li>
+      <li><b>V15</b><span>«Byggherren godkjenner fast sum som oppgjørsform for P1, med beløpet i tabellen og forbeholdet i punkt 6 nedenfor.»<span class="merke">forslag, endres i registeret</span></span></li>
       <li><b>V10</b><span>En post uten fast beløp har et ord i cellen, ikke «0 kr».<span class="merke">valgt 06.12, vedtak føres samlet</span></span></li>
-      <li><b>V2</b><span>Brevreferansen til varselet etter punkt 32.2 går ut, fordi innledningen til delen viser til brevet. Om punktet skal stå i det hele tatt, er spørsmål S2.<span class="merke">valgt 06.12</span></span></li>
+      <li><b>S2</b><span>Punktet «Byggherren gjør ikke gjeldende at varselet etter punkt 32.2 kom for sent» står ikke i brevet. Forholdet blir punkt 1.<span class="merke">valgt 06.12 (A), vedtak føres samlet</span></span></li>
       <li><b>V8</b><span>Hjemmelen står i parentes til slutt, med «NS 8407» foran.<span class="merke">forslag</span></span></li>
       <li><b>V9</b><span>«Det godkjenner ikke …» blir «Byggherren godkjenner ikke …», og «vederlaget for kravposten skal justeres som regningsarbeid, etter regningene for arbeidet» blir «P3 skal gjøres opp som regningsarbeid». Slå opp om ordlyden står i en post i vedtaksregisteret før den endres.<span class="merke">forslag</span></span></li>
       <li><b>V11</b><span>Forbeholdet er partens tekst med innrykk under ledeteksten fra løsningen (LV-U81).<span class="merke">forslag</span></span></li>
