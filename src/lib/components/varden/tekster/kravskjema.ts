@@ -5,7 +5,6 @@ import type { Korrespondansetype } from '#kjerne/typer.ts';
 import type { Brevref } from '../lesing';
 import { BREVSTEG, brevref, brevrefStor } from './felles';
 import { dato, kortDato, punkt, haerdet } from './format';
-import { BREVTYPER } from './handlingene';
 
 /**
  * TEs krav om vederlagsjustering (BF-14, prototype v4, økt 3 i #1663). Ordene følger språkfila:
@@ -28,8 +27,6 @@ const UBRUKT_VARSEL: Record<string, { spoersmaal: string; i: string; ett: string
       flere: 'varsler før regningsarbeidet settes i gang',
     },
   };
-
-const GODTA = BREVTYPER.find((b) => b.type === 'godta')!.tekst;
 
 export const KRAVSKJEMA = haerdet({
   forholdet: (navn: string, b: Brevref) =>
