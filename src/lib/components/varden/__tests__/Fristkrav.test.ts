@@ -846,6 +846,33 @@ describe('forbeholdet sist i fristkravet, med standpunktet til svaret i en ny ve
     expect(sendt[0]!.avsnitt[0]).not.toHaveProperty('utdypning');
   });
 
+  it('brevkontrollen sier fra når en frist i den nye versjonen har dagene byggherren godkjente, ellers ikke (KA-U90, U-20 i BF-14)', async () => {
+    const steg = (
+      JSON.parse(readFileSync('docs/domenetabell/brukerforlop/BF-45.json', 'utf8')) as {
+        steg: Handling[];
+      }
+    ).steg.slice(0, 4);
+    for (const [dagene, varsles] of [
+      ['14', true],
+      ['30', false],
+    ] as const) {
+      const bane = minnebane({ sakstittel: 'Pelingen' });
+      const forloep: Forloep = { id: 'samme', rader: [], start: null, steg, kontroller: [] };
+      await kjoer(forloep, bane, { valg: { klokke: testklokke(START) } });
+      const sendt = await kravskjemaet(await bane.journal(), [], [], FRISTTABELLEN_I_FORLOEPENE);
+      await fireEvent.click(screen.getAllByRole('button', { name: /^Endre / })[1]!);
+      await skriv(screen.getByLabelText('Antall dager du krever'), dagene);
+      await skriv(screen.getByRole('textbox', { name: /Begrunnelse/ }), 'Pelingen tar lenger.');
+      await seBrevet();
+      const virkninger = sendt[0]!.virkninger.join(' ');
+      expect(virkninger).toMatch(/Du kan ikke godta svaret i brev \d+ etter at brevet er sendt\./);
+      expect(/samme antall dager som byggherren godkjente i brev \d+\./.test(virkninger)).toBe(
+        varsles
+      );
+      cleanup();
+    }
+  });
+
   it('et første krav har forbeholdet sist, uten noe om et svar (LV-U74)', async () => {
     const sendt = await kravskjemaet(medGrunnlag);
     const feltet = screen.getByRole('textbox', { name: /^Forbehold/ });

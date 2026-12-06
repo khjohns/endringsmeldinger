@@ -612,6 +612,18 @@ describe('totalentreprenørens standpunkt til svaret står i forbeholdet sist (L
     expect(JSON.stringify(rad)).not.toContain('"innledning":"Totalentreprenøren');
   });
 
+  it('brevkontrollen sier fra når den nye versjonen har beløpet byggherren godkjente, også subsidiært (KA-U90, U-20 i BF-14)', async () => {
+    await aapneSomTe('te-har-mottatt-svaret');
+    await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater kravet' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Endre P1' }));
+    await skriv('Beløpet du krever', '60 000');
+    await fireEvent.click(knapp('Ferdig'));
+    await fireEvent.click(knapp('Se brevet før sending'));
+    expect(
+      await screen.findByText(/^Kravet har samme beløp som byggherren godkjente i brev \d+\.$/)
+    ).toBeTruthy();
+  });
+
   it('i et første krav nevner hjelpeteksten ikke noe svar (kontrollsak)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();

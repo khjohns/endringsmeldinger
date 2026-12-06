@@ -211,6 +211,11 @@ export const KRAVSKJEMA = haerdet({
     `Saken har ikke noe varsel etter ${punkt(hjemmel)}. Legg til dokumentet i stedet.`,
   /** LV-U74. Forbeholdet er for det skjemaet ellers ikke fanger opp (oppdragsgiver 06.12, #1901). */
   forbeholdHjelp: 'Skriv forbehold som ikke står andre steder i skjemaet.',
+  /** KA-U90: varselet i brevkontrollen når den nye versjonen har det byggherren godkjente (U-20 i BF-14). */
+  sammeBeloep: (svar: Brevref) =>
+    `Kravet har samme beløp som byggherren godkjente i ${brevref(svar)}.`,
+  sammeDager: (svar: Brevref) =>
+    `Kravet har samme antall dager som byggherren godkjente i ${brevref(svar)}.`,
   /** MM-U34 punkt 1: i brevkontrollen for en ny versjon, under «Når du sender» (U-20 i BF-14). */
   virkningNyttBrev: (svar: Brevref) =>
     `Du kan ikke godta svaret i ${brevref(svar)} etter at brevet er sendt. Vil du godta svaret, bruker du «${GODTA}» i stedet.`,
