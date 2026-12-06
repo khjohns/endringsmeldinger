@@ -828,9 +828,7 @@ describe('forbeholdet sist i fristkravet, med standpunktet til svaret i en ny ve
     const sendt = await kravskjemaet(await bane.journal(), [], [], FRISTTABELLEN_I_FORLOEPENE);
     expect(screen.queryByRole('textbox', { name: /standpunkt/i })).toBeNull();
     const feltet = screen.getByRole('textbox', { name: /^Forbehold/ });
-    expect(feltet).toHaveAccessibleDescription(
-      /^Står sist i brevet\. Skriv her standpunktet ditt til svaret i brev \d+, .*Du kan ikke godta svaret etter at brevet er sendt\. Vil du godta hele svaret, bruker du «Godta svaret»\.$/
-    );
+    expect(feltet).toHaveAccessibleDescription('Skriv forbehold som ikke står ellers i skjemaet.');
     await skriv(feltet, ` ${STANDPUNKTET} `);
     // En ny versjon som bare gjentar kravet, avvises (#1376), så dagene endres.
     await fireEvent.click(screen.getAllByRole('button', { name: /^Endre / })[0]!);
@@ -849,7 +847,7 @@ describe('forbeholdet sist i fristkravet, med standpunktet til svaret i en ny ve
   it('et første krav har forbeholdet sist, uten noe om et svar (LV-U74)', async () => {
     const sendt = await kravskjemaet(medGrunnlag);
     const feltet = screen.getByRole('textbox', { name: /^Forbehold/ });
-    expect(feltet).toHaveAccessibleDescription('Står sist i brevet.');
+    expect(feltet).toHaveAccessibleDescription('Skriv forbehold som ikke står ellers i skjemaet.');
     await fireEvent.click(screen.getByRole('radio', { name: 'Overtakelse' }));
     await skriv(screen.getByLabelText('Antall dager du krever'), '30');
     await skriv(screen.getByRole('textbox', { name: /Begrunnelse/ }), 'Pelingen tar lenger.');

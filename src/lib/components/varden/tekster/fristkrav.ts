@@ -167,7 +167,4 @@ export const FRISTKRAV = haerdet({
   // «Når du sender» (U-9, U-10).
   virkningVarseletIBrevet:
     'Varselet etter punkt 33.4 gis i dette brevet. Kravet på fristforlengelse tapes hvis varselet kommer for sent.',
-  /** MM-U34 punkt 1. */
-  virkningNyttBrev: (svar: Brevref) =>
-    `Du kan ikke godta svaret i ${brevref(svar)} her etter at du har sendt brevet.`,
 });

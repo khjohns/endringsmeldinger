@@ -561,15 +561,12 @@ describe('summen av de faste beløpene (#2698 punkt 1)', () => {
 describe('totalentreprenørens standpunkt til svaret står i forbeholdet sist (LV-U95, #2720)', () => {
   const STANDPUNKTET = 'Totalentreprenøren avslår tilbudet i svaret.';
 
-  it('en ny versjon har ikke feltet for standpunktet, forbeholdet nevner svaret og «Godta svaret», og teksten står sist i brevet', async () => {
+  it('en ny versjon har ikke feltet for standpunktet, teksten i forbeholdet står sist i brevet, og brevkontrollen sier at svaret ikke kan godtas etter sendingen (MM-U34 punkt 1)', async () => {
     const demosak = await aapneSomTe('te-har-mottatt-svaret');
     await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater kravet' }));
     expect(screen.queryByRole('textbox', { name: /standpunkt/i })).toBeNull();
     const feltet = screen.getByRole('textbox', { name: /^Forbehold/ });
-    // Påminnelsen om svaret står ved feltet, ikke under brevtittelen (U-20 i BF-14, MM-U34 punkt 1).
-    expect(feltet).toHaveAccessibleDescription(
-      /^Står sist i brevet\. Skriv her standpunktet ditt til svaret i brev \d+, .*Du kan ikke godta svaret etter at brevet er sendt\. Vil du godta hele svaret, bruker du «Godta svaret»\.$/
-    );
+    expect(feltet).toHaveAccessibleDescription('Skriv forbehold som ikke står ellers i skjemaet.');
     const hodet = screen
       .getByRole('heading', { level: 2, name: /^Krav om vederlagsjustering/ })
       .closest('header')!;
@@ -586,6 +583,10 @@ describe('totalentreprenørens standpunkt til svaret står i forbeholdet sist (L
       tekst.lastIndexOf('Forbehold')
     );
     expect(brevet.textContent).not.toMatch(/fremgår av/);
+    // Påminnelsen står i brevkontrollen, under «Når du sender» (U-20 i BF-14).
+    expect(
+      screen.getByText(/^Du kan ikke godta svaret i brev \d+ her etter at du har sendt brevet\.$/)
+    ).toBeTruthy();
     await fireEvent.click(
       await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
     );
@@ -602,7 +603,7 @@ describe('totalentreprenørens standpunkt til svaret står i forbeholdet sist (L
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();
     expect(screen.getByRole('textbox', { name: /^Forbehold/ })).toHaveAccessibleDescription(
-      'Står sist i brevet.'
+      'Skriv forbehold som ikke står ellers i skjemaet.'
     );
   });
 });

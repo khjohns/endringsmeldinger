@@ -163,7 +163,7 @@ export const SKJEMA = haerdet({
   staarIBrevet: 'Står i brevet',
   ikkeSkrevet: 'Ikke skrevet',
   forholdspunktet: 'Forholdet',
-  forbeholdHjelp: 'Står sist i brevet. Det erstatter ikke begrunnelsen i et punkt.',
+  forbeholdHjelp: 'Skriv forbehold som ikke står ellers i skjemaet.',
   mangler: 'Dette mangler før brevet kan lages:',
   lagfeil: 'Vi kunne ikke beregne vilkårene for svaret. Prøv å laste saken på nytt.',
   manglerITide: 'Velg om varselet kom i tide.',

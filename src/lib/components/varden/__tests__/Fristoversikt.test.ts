@@ -403,11 +403,11 @@ describe('Handlingene på siden for fristforlengelsen (U-6, D-12)', () => {
     expect(within(trekket).getByText(FRISTEN.trekkEtterSvar)).toBeTruthy();
   });
 
-  it('skjemaet for det nye kravet sier ved forbeholdet at svaret ikke kan godtas etter at brevet er sendt, og ikke at byggherren ikke er bundet (MM-U34 punkt 1, LV-U95)', async () => {
+  it('skjemaet for det nye kravet har den samme hjelpeteksten ved forbeholdet, og sier ikke at byggherren ikke er bundet (MM-U34 punkt 1)', async () => {
     await demosaken('te-har-mottatt-svaret', 'TE');
     await fireEvent.click(screen.getByRole('button', { name: HANDLINGENE.revidertKrav }));
     expect(await screen.findByRole('textbox', { name: /^Forbehold/ })).toHaveAccessibleDescription(
-      /^Står sist i brevet\. Skriv her standpunktet ditt til svaret i brev \d+, .*Du kan ikke godta svaret etter at brevet er sendt\. Vil du godta hele svaret, bruker du «Godta svaret»\.$/
+      'Skriv forbehold som ikke står ellers i skjemaet.'
     );
     expect(screen.queryByText(/bundet/)).toBeNull();
   });

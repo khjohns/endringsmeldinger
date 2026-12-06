@@ -612,7 +612,12 @@
       vedlegg,
       kanIkkeLages: KRAVSKJEMA.kanIkkeLages,
       tilBrevkontrollen: (brevet) =>
-        onbrevkontroll({ kommando, ...brevet, virkninger: [], vedlegg }),
+        onbrevkontroll({
+          kommando,
+          ...brevet,
+          virkninger: svarbrevet ? [KRAVSKJEMA.virkningNyttBrev(svarbrevet)] : [],
+          vedlegg,
+        }),
     });
   }
 </script>
@@ -1300,7 +1305,7 @@
     <Forbehold
       id={id('forbehold')}
       tittel={KRAVSKJEMA.forbeholdPunkt}
-      hjelp={KRAVSKJEMA.forbeholdHjelp(svarbrevet)}
+      hjelp={KRAVSKJEMA.forbeholdHjelp}
       bind:verdi={v.forbehold}
     />
   {/if}

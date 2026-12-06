@@ -164,7 +164,9 @@ describe('byggherrens svar på to varsler i samme brev (M-5 og U-8 i BF-37, #245
       ),
     });
     // Hjelpeteksten over feltene beskriver hvert av dem (WCAG 1.3.1, #2720).
-    expect(forbeholdet).toHaveAccessibleDescription(/^Står sist i brevet\./);
+    expect(forbeholdet).toHaveAccessibleDescription(
+      'Skriv forbehold som ikke står ellers i skjemaet.'
+    );
     await fireEvent.input(forbeholdet, { target: { value: 'Mengdene er ikke kontrollert.' } });
     await seBrevet();
     expect(sendt).toHaveLength(1);

@@ -530,7 +530,7 @@
                 ? [FRISTKRAV.virkningB]
                 : [
                     ...(varselbrev || utenfor ? [] : [FRISTKRAV.virkningVarseletIBrevet]),
-                    ...(svaret ? [FRISTKRAV.virkningNyttBrev(svaret)] : []),
+                    ...(svaret ? [KRAVSKJEMA.virkningNyttBrev(svaret)] : []),
                   ],
         }),
     });
@@ -991,7 +991,7 @@
     <Forbehold
       id={id('sp-forbehold')}
       tittel={KRAVSKJEMA.forbeholdPunkt}
-      hjelp={KRAVSKJEMA.forbeholdHjelp(svaret)}
+      hjelp={KRAVSKJEMA.forbeholdHjelp}
       bind:verdi={v.forbehold}
     />
   {/if}

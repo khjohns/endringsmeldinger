@@ -199,11 +199,11 @@ export const KRAVSKJEMA = haerdet({
   leggTilVarselet: 'Legg til et varsel om vederlagsjustering som er sendt på annen måte',
   ingenVarslerISaken: (hjemmel: string) =>
     `Saken har ikke noe varsel etter ${punkt(hjemmel)}. Legg til dokumentet i stedet.`,
-  /** LV-U74, LV-U95, MM-U34 punkt 1 og U-20 i BF-14. */
-  forbeholdHjelp: (svar: Brevref | null) =>
-    svar
-      ? `Står sist i brevet. Skriv her standpunktet ditt til svaret i ${brevref(svar)}, også om du godtar et tilbud fra byggherren, avslår det eller tar forbehold. Du kan ikke godta svaret etter at brevet er sendt. Vil du godta hele svaret, bruker du «${GODTA}».`
-      : 'Står sist i brevet.',
+  /** LV-U74. Forbeholdet er for det skjemaet ellers ikke fanger opp (oppdragsgiver 06.12, #1901). */
+  forbeholdHjelp: 'Skriv forbehold som ikke står ellers i skjemaet.',
+  /** MM-U34 punkt 1: i brevkontrollen for en ny versjon, under «Når du sender» (U-20 i BF-14). */
+  virkningNyttBrev: (svar: Brevref) =>
+    `Du kan ikke godta svaret i ${brevref(svar)} her etter at du har sendt brevet.`,
   // Det som mangler, med feltet (MM-U32, språkfila: «<Verb> <feltet>.»).
   mangler: 'Dette mangler før brevet kan lages:',
   iPosten: (post: string, tekst: string) => `${post}: ${tekst}`,
