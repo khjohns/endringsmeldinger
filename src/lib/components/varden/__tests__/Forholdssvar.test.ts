@@ -343,7 +343,7 @@ describe('vilkåret i punktene ved skjemaet (#2182, svar B 19.11)', () => {
     await radio('Ja, varselet kom for sent');
     await radio('Enig i at pålegget innebærer en endring');
     const punktene = screen.getByRole('region', { name: 'Punktene i brevet' });
-    const linjer = [...punktene.querySelectorAll('.punktstatus')].map((p) =>
+    const linjer = [...punktene.querySelectorAll('.status')].map((p) =>
       [...p.children].map((c) => c.textContent!.replaceAll('\u00a0', ' '))
     );
     expect(linjer.slice(0, 2)).toEqual([

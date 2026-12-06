@@ -154,6 +154,7 @@
     return {
       punkt: '34.1.2',
       navn: VARSELSVARET.punktet('34.1.2'),
+      anker: `${uid}-sp-hovedvarsel`,
       besvart: svar.length > 0,
       linjer: svar.length ? svar : [{ tekst: SKJEMA.ikkeBesvart, lag: null }],
     };
@@ -174,6 +175,7 @@
       return {
         punkt: p.post.betegnelse,
         navn: `${p.post.betegnelse} ${p.post.beskrivelse}`,
+        anker: `${uid}-${p.post.id}-sp`,
         besvart: iPunktet.length > 0,
         linjer: iPunktet.length ? iPunktet : [{ tekst: SKJEMA.ikkeBesvart, lag: null }],
       };
@@ -233,7 +235,6 @@
   {utkast}
   medTekstene={(punktene) => varslenesvaret(valg, varslene, kjernesak.regler, punktene)}
   bind:tekster={valg}
-  {linjer}
   {virkninger}
   {mangler}
   begrunnelserISkjemaet={hovedvarselet ? [hovedvarselet, ...postpunktene] : postpunktene}

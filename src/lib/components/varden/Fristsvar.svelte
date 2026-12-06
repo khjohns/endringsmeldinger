@@ -387,6 +387,13 @@
         return {
           ...p,
           aktiv: foerstePunkt === p.punkt,
+          anker: fristspoersmaalForPunkt(p.punkt)
+            ? `${uid}-sp-${p.punkt === '33.4' ? 'varsel' : p.punkt === '33.6.2' ? 'foresporsel' : p.punkt}`
+            : frister.some((f) => f.id === p.punkt)
+              ? flere
+                ? `${uid}-post-${p.punkt}`
+                : `${uid}-sp-dager`
+              : undefined,
           linjer: fraBrevet.length
             ? fraBrevet
             : (status.length ? status : [SKJEMA.ikkeBesvart]).map((tekst) => ({
@@ -570,7 +577,6 @@
   {onendre}
   {onlagttil}
   bind:tekster={valg}
-  {linjer}
   {virkninger}
   {mangler}
   {postliste}
@@ -825,8 +831,7 @@
 
     <Spoersmaal
       id={`${uid}-sp-dager`}
-      aktiv={!flere &&
-        (foersteSporsmaal === 'dager' || foersteSporsmaal === 'dager_maatte_forstaa')}
+      aktiv={foersteSporsmaal === 'dager' || foersteSporsmaal === 'dager_maatte_forstaa'}
       tittel={FRISTSVAR.dagerTittel}
       hjemmel={['33.5', '33.7']}
     >
@@ -847,7 +852,6 @@
         kolonne={SVARSKJEMA.fristKolonne}
         navn={(f) => f.navn}
         brevoverskrift={(f) => overskrift(f.id) ?? temanavn(temaene, f.id)}
-        aktiv={(f) => foerstePunkt === f.id}
         krever={(f) => FRISTSVAR.teKrever(f.dager)}
         kravet={(f) => dager(f.dager)}
         {leselinje}

@@ -90,6 +90,8 @@ export interface Skjemapunkt {
   tillegg?: string;
   linjer?: readonly Skjemalinje[];
   aktiv?: boolean;
+  /** ID-en til avsnittet i skjemaet punktet i panelet lenker til. Uten den står punktet uten lenke. */
+  anker?: string;
 }
 
 /**

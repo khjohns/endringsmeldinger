@@ -211,6 +211,7 @@
       {
         punkt: v.id,
         navn: navnet(v),
+        anker: `${uid}-${v.id}-sp`,
         // VS-U77 punkt 31: uten innsigelse trenger BH ikke svare på varselet etter § 34.4.
         linjer: iPunktet(v.id, v.hjemmel === '34.4' ? SKJEMA.ingenInnsigelse : SKJEMA.ikkeBesvart),
       },
@@ -318,7 +319,6 @@
       punkteneFor(varslene.find((v) => v.id === id)!).filter((p) => punktene.includes(p))
     )}
   {tekster}
-  {linjer}
   {virkninger}
   {mangler}
   {begrunnelserISkjemaet}
