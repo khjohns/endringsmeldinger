@@ -75,4 +75,12 @@ export const NYSAK = haerdet({
   },
   kvittering: 'Påberopelsen er sendt. Brevet sendes til Catenda.',
   avbrutt: 'Brevet er ikke sendt, og ingen sak er opprettet.',
+  /** Den første påberopelsen i en sak som finnes, som en sak fra en topic (#2680). */
+  iSaken: {
+    tittel: 'Påberopelse av forholdet',
+    sendesTil: 'Brevet sendes til byggherren når du sender.',
+    forkastTittel: 'Forkaste påberopelsen?',
+    forkastTekst: 'Brevet sendes ikke. Det du har skrevet, slettes. Det kan ikke gjøres om.',
+    virkning: 'Forholdet står fast når brevet sendes.',
+  },
 });

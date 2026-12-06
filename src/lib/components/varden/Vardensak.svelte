@@ -76,7 +76,8 @@
     type Korrespondansevalg,
     type Lagttilvalg,
   } from './korrespondansen';
-  import { vedleggskart } from './nysak';
+  import { vedleggskart, type Utfylling } from './nysak';
+  import NySak from './NySak.svelte';
   import Korrespondanseskjema from './Korrespondanseskjema.svelte';
   import Innlegg from './Innlegg.svelte';
   /** Handlingene i fristen som åpner skjemaet for kravet (BF-20). */
@@ -218,6 +219,7 @@
     | { art: 'retting'; gjelder: string }
     | { art: 'varselsvar'; gjelder: string }
     | { art: 'nyversjon' }
+    | { art: 'paaberopelse' }
     | { art: 'vederlagskrav'; fraKorrespondansen?: true }
     | { art: 'fristkrav'; fraKorrespondansen?: true }
     | { art: 'korrespondanse' }
@@ -305,6 +307,7 @@
     kunnskapsdato: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
     retting: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
     nyversjon: (): string | null => null,
+    paaberopelse: (): Utfylling | null => null,
     // Ett utkast per varsel som står alene, med varselet som nøkkel (G-9 i BF-14).
     varselsvar: (): Record<string, Varselsvalg> => ({}),
     // Ett utkast per vederlagskrav for svaret bare på varslene i det (VS-U96 punkt 38).
@@ -422,6 +425,7 @@
           (utkast.art === 'retting' && u && datorettingene(u, utkast.gjelder)?.det.art) || 'varsel'
         ],
       nyversjon: FORHOLDET.oppdater,
+      paaberopelse: NYSAK.iSaken.tittel,
       vederlagskrav:
         utkastene.vederlagskrav?.hva !== 'varsel'
           ? KRAVTITTEL.vederlag
@@ -819,13 +823,24 @@
     },
     nyversjon: {
       noekler: ['krav:forhold'],
-      aapne: () => aapneUtkast({ art: 'nyversjon' }),
+      // Uten påberopelse i saken er det den første, i skjemaet `paaberopelse` (#2680).
+      aapne: () =>
+        aapneUtkast({ art: u?.spor.forhold.gjeldendeKrav ? 'nyversjon' : 'paaberopelse' }),
       vises: (a) =>
         a.art === 'nyversjon' &&
         valgt === 'forhold' &&
         kjernesak.handlinger.includes('krav:forhold') &&
         !!u?.spor.forhold.gjeldendeKrav,
       skjema: nyversjon,
+    },
+    paaberopelse: {
+      noekler: [],
+      vises: (a) =>
+        a.art === 'paaberopelse' &&
+        valgt === 'forhold' &&
+        kjernesak.handlinger.includes('krav:forhold') &&
+        !u?.spor.forhold.gjeldendeKrav,
+      skjema: paaberopelse,
     },
     korrespondanse: {
       // OV-U79, OV-U80: korrespondanse parten har sendt utenfor løsningen (arbeidsvalget 16.11, #807).
@@ -952,6 +967,19 @@
     },
   } satisfies Record<string, Skjema>;
   const skjemalista: Skjema[] = Object.values(skjemaene);
+  // #2680: totalentreprenøren som åpner en sak uten påberopelse, som en sak fra en topic, får
+  // skjemaet for den. Det avgjøres én gang, når saken er lastet.
+  let foersteVisningVurdert = false;
+  $effect(() => {
+    if (foersteVisningVurdert || !u) return;
+    foersteVisningVurdert = true;
+    untrack(() => {
+      if (kjernesak.part !== 'TE' || arbeid.art !== 'les' || u.spor.forhold.gjeldendeKrav) return;
+      if (!kjernesak.handlinger.includes('krav:forhold')) return;
+      valgt = 'forhold';
+      aapneUtkast({ art: 'paaberopelse' });
+    });
+  });
   const aktivtSkjema = $derived(skjemalista.find((s) => s.vises(arbeid))?.skjema ?? null);
   /** Et utkast vises på oversikten bare når skjemaet for det kan åpnes nå. */
   const kanAapnes = (utkast: Skjemaarbeid) => skjemalista.some((s) => s.vises(utkast));
@@ -1361,6 +1389,32 @@
         tilbake: { art: 'nyversjon' },
         utkastet: null,
       });
+    }}
+  />
+{/snippet}
+
+{#snippet paaberopelse(u: Utledning)}
+  <NySak
+    utkast={utkastene.paaberopelse}
+    onendret={(utfylling) => (utkastene.paaberopelse = utfylling)}
+    onavbrutt={() => forkastUtkast('paaberopelse')}
+    saken={{
+      kjernesak,
+      u,
+      onbrevkontroll: (k) => {
+        melding = null;
+        tilArbeid({
+          art: 'kontroll',
+          versjon: kjernesak.versjon,
+          ...k,
+          sendTekst: NYSAK.sendTekst,
+          tilbakeTil: NYSAK.tilbakeTil,
+          svarerPaa: null,
+          kvittering: NYSAK.kvittering,
+          tilbake: { art: 'paaberopelse' },
+          utkastet: null,
+        });
+      },
     }}
   />
 {/snippet}
