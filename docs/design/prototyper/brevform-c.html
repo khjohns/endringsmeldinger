@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brevform C</title>
+<!--
+  Prototype av brevform C fra sparringen i #2731, versjon 1 (06.12). Dagens brev står til venstre og
+  form C til høyre, med samme brevhode og typografi som src/lib/components/varden/Brev.svelte.
+  Ingenting er vedtatt. Tilstandene er ankrene:
+    #bf04-svar     byggherrens svar på vederlagskravet i BF-04
+    #sammensatt    et sammensatt svar fra byggherren (forholdet og tre kravposter)
+    #bf04-krav     totalentreprenørens krav i BF-04, som byggherren svarer på i #bf04-svar
+    #a4            tabellen på A4-bredde med tre og fire lag, målt mot plassen i server/brevpdf.ts
+  Dagens tekst: BF-04 fra «node .claude/skills/mockup-nettleser/demoruta.mjs --forlop BF-04» (svaret)
+  og skjermbildet av brev 3 i samme kjøring (kravet). Det sammensatte svaret er kjernens tekst for en
+  sak satt sammen med sak() i kjerne/tester/brevsak.ts; oppskriften står i avsnittet om tilstanden.
+  C1–C5 er punktene i bestillingen fra sparringen, og V1–V12 er ordlydsvalgene. «Vis sporbarhet»
+  viser dem på elementene. Fargene og målene er .tema-varden i
+  src/lib/components/kontraktsbord/theme.css. Oslo Sans hentes fra node_modules og sjekkes ikke inn;
+  uten den står byggherrens brev i Noto Sans, og målingen på A4 blir unøyaktig.
+  Ingenting sendes, og ingenting lagres.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&family=Noto+Sans:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Oslo Sans';src:url('../../../node_modules/@oslokommune/punkt-assets/dist/fonts/OsloSans-Regular.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'Oslo Sans';src:url('../../../node_modules/@oslokommune/punkt-assets/dist/fonts/OsloSans-Medium.woff2') format('woff2');font-weight:500}
+@font-face{font-family:'Oslo Sans';src:url('../../../node_modules/@oslokommune/punkt-assets/dist/fonts/OsloSans-Bold.woff2') format('woff2');font-weight:600 700}
+:root{
+  --brand:#4a2a58; --on-brand:#fff; --brand-bg:#eee6f2;
+  --canvas:#f1eff3; --surface:#fff; --surface-warm:#f8f7f9; --surface-inset:#f3f0f5;
+  --ink:#1e1724; --ink-2:#3d3445; --ink-3:#5b5163; --ink-4:#615669;
+  --rule-color:#ddd8e2; --rule-subtle-color:#e9e5ed; --rule-strong-color:#c6bece;
+  --rule:1px solid var(--rule-color); --rule-subtle:1px solid var(--rule-subtle-color);
+  --danger:#b33e33; --draft:#5f4a00; --draft-bg:#fff3c4; --control-focus:#2457d6;
+  --font-sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --font-brev:'Source Serif 4','Noto Sans',serif;
+  --font-brev-bh:'Oslo Sans','Noto Sans',sans-serif;
+  --r-kort:12px; --r-merke:2px; --r-innfelt:6px; --r-knapp:6px;
+  --varden-ark:760px;
+  --spor:#8a4b00;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --brand:#f0eef4; --on-brand:#191b21; --brand-bg:#2d2c34;
+  --canvas:#111217; --surface:#191b21; --surface-warm:#202128; --surface-inset:#1c1e24;
+  --ink:#efedf3; --ink-2:#d1d1da; --ink-3:#b0b1bb; --ink-4:#a4a4ae;
+  --rule-color:#2e3038; --rule-subtle-color:#25272e; --rule-strong-color:#3d404a;
+  --danger:#f2a39b; --draft:#f3d675; --draft-bg:#2f2810; --control-focus:#8fb0ff; --spor:#f0b470;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --brand:#f0eef4; --on-brand:#191b21; --brand-bg:#2d2c34;
+  --canvas:#111217; --surface:#191b21; --surface-warm:#202128; --surface-inset:#1c1e24;
+  --ink:#efedf3; --ink-2:#d1d1da; --ink-3:#b0b1bb; --ink-4:#a4a4ae;
+  --rule-color:#2e3038; --rule-subtle-color:#25272e; --rule-strong-color:#3d404a;
+  --danger:#f2a39b; --draft:#f3d675; --draft-bg:#2f2810; --control-focus:#8fb0ff; --spor:#f0b470;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--canvas);color:var(--ink);font-family:var(--font-sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,dl,dd,ol,ul,table{margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--control-focus);outline-offset:2px}
+
+/* Rammen rundt prototypen: appens tekst i Inter. */
+.topp{background:var(--surface);border-bottom:var(--rule);padding:16px 24px 0}
+.topp h1{font-size:20px;font-weight:600;letter-spacing:-0.01em}
+.topp .under{color:var(--ink-3);margin-top:2px;max-width:90ch}
+.topp nav{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:12px}
+.topp nav a{display:inline-block;padding:8px 0 10px;text-decoration:none;color:var(--ink-3);border-bottom:2px solid transparent;min-height:40px}
+.topp nav a[aria-current="page"]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.verktoy{display:flex;align-items:center;gap:16px;margin-left:auto;color:var(--ink-3)}
+.verktoy label{display:inline-flex;align-items:center;gap:6px;min-height:40px;cursor:pointer}
+.radtopp{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 24px}
+main{padding:24px;max-width:1640px;margin:0 auto}
+.tilstand{display:none}
+.tilstand.vist{display:block}
+.forklaring{max-width:90ch;color:var(--ink-2);margin-bottom:20px}
+.forklaring p+p{margin-top:8px}
+.forklaring code{font-size:12px;background:var(--surface-inset);padding:1px 4px;border-radius:2px}
+.par{display:grid;grid-template-columns:repeat(2,minmax(0,var(--varden-ark)));gap:24px;justify-content:center;align-items:start}
+.kolonne>h2{font-size:14px;font-weight:600;color:var(--ink-3);margin:0 0 8px;display:flex;gap:8px;align-items:baseline}
+.kolonne>h2 span{font-weight:400}
+@media (max-width:1180px){.par{grid-template-columns:minmax(0,var(--varden-ark))}}
+
+.valg{max-width:var(--varden-ark);margin:28px auto 0;background:var(--surface);border:var(--rule);border-radius:var(--r-kort);padding:20px 24px}
+.par~.valg{max-width:calc(2 * var(--varden-ark) + 24px)}
+.valg h2{font-size:16px;font-weight:600;margin-bottom:8px}
+.valg ol{padding-left:0;list-style:none;display:grid;gap:8px}
+.valg li{display:grid;grid-template-columns:40px 1fr;gap:8px}
+.valg li b{font-variant-numeric:tabular-nums}
+.valg .merke{display:inline-block;font-size:12px;font-weight:600;padding:0 6px;border:1px solid var(--ink-3);border-radius:var(--r-merke);color:var(--ink-2);margin-left:6px}
+
+/* Brevet, som Brev.svelte. */
+.brev{max-width:var(--varden-ark);padding:28px 40px 36px;background:var(--surface);border:var(--rule);border-radius:var(--r-kort);font-family:var(--font-brev);font-size:16px;color:var(--ink);line-height:1.6}
+.brev.bh{font-family:var(--font-brev-bh);font-size:11pt}
+.hode{display:flex;flex-direction:column;gap:20px;padding-bottom:24px;margin-bottom:24px;border-bottom:var(--rule)}
+.avsender{display:flex;align-items:flex-start;gap:12px}
+.logo{width:7rem}
+:root[data-theme="dark"] .logo{filter:brightness(0) invert(1)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .logo{filter:brightness(0) invert(1)}}
+.avsender b{font-weight:600}
+.avsender span,.mottaker span{display:block}
+.part,.prosjekt{color:var(--ink-3)}
+.ref{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;font-variant-numeric:tabular-nums}
+.ref dt{color:var(--ink-3)}
+.brev h2.tittel{font-size:20px;font-weight:600;line-height:1.3;margin-bottom:16px}
+.tekst p{white-space:pre-line}
+.tekst p+p,.tekst p+.partstekst,.tekst .partstekst+p,.tekst p+.tabell,.tekst .tabell+p{margin-top:12px}
+.tekst h3{font-size:1em;font-weight:600;line-height:1.3;margin-top:20px;margin-bottom:8px}
+.tekst h3:first-child{margin-top:0}
+.tekst h3.del{font-size:1.15em;margin-top:28px;padding-top:16px;border-top:var(--rule-subtle)}
+.tekst h3.del:first-child{margin-top:0;padding-top:0;border-top:0}
+.tekst .lagslinje{color:var(--ink-3);font-size:.875em}
+.tekst .lagslinje b{color:var(--ink);font-weight:600}
+.tekst .lagslinje+p{margin-top:4px}
+.tekst .postlinje{padding-left:12px;border-left:2px solid var(--rule-strong-color)}
+.tekst .postlinje b{font-weight:600}
+.avsendernavn{margin-top:20px}
+
+/* Form C: partens egen tekst står ved punktet, med ledetekst og innrykk (C4). */
+.partstekst{margin-top:12px;padding-left:16px}
+.partstekst .etikett{font-size:.875em;font-weight:600;color:var(--ink-3)}
+.partstekst p{white-space:pre-wrap}
+.partstekst .etikett+p{margin-top:2px}
+
+/* Tabellen (C2, C3). Tallene står under hverandre; navnet på posten kan brytes. */
+.tabell{overflow-x:auto;margin-top:8px}
+.tabell table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tabell th,.tabell td{padding:4px 12px;border-bottom:var(--rule);text-align:right;white-space:nowrap;vertical-align:top}
+.tabell th:first-child,.tabell th[scope="row"]{text-align:left;padding-left:0}
+.tabell.c th[scope="row"]{white-space:normal;min-width:9em}
+.tabell thead th{font-weight:600;vertical-align:bottom}
+.tabell th[scope="row"]{font-weight:400}
+.tabell td.uten{color:var(--ink-2)}
+.tabell tr.sum>*{font-weight:600;border-top:1px solid var(--rule-strong-color);border-bottom:0}
+.tabellnote{font-size:.875em;color:var(--ink-3);margin-top:6px}
+
+/* A4: plassen mellom margene i server/brevpdf.ts er 595,28 − 2 · 56 pt. */
+.a4rad{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start}
+.a4{width:210mm;flex:none;padding:56pt;background:#fff;color:#1e1724;border:var(--rule);font-family:var(--font-brev-bh);font-size:11pt;line-height:1.6;position:relative}
+/* Margene i PDF-en er stiplet, så en tabell som går over dem, synes. */
+.a4::before{content:'';position:absolute;inset:56pt;border:1px dashed #c6bece;pointer-events:none}
+.a4 h3{font-size:1em;font-weight:600;margin-bottom:6px}
+.a4 .tabell{overflow:visible}
+.a4 .tabell th,.a4 .tabell td{border-bottom-color:#ddd8e2;padding:2px 0 2px 11pt}
+/* Mellomrommet mellom kolonnene er skriftstørrelsen, som i tegnTabell. */
+.a4 .tabell th:first-child{padding-left:0}
+.a4 .tabell td.uten{color:#3d3445}
+.a4 .tabellnote,.a4 .lagslinje{color:#5b5163}
+.a4 .lagslinje{font-size:.875em}
+.a4+.a4{margin-top:0}
+.a4wrap{display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-width:100%;overflow-x:auto;padding-bottom:4px}
+.a4wrap>h3{font-size:14px;font-weight:600}
+.maaling{font-family:var(--font-sans);font-size:13px;color:var(--ink-2);max-width:210mm;font-variant-numeric:tabular-nums}
+.maaling b{font-weight:600}
+.maaling .nei{color:var(--danger);font-weight:600}
+
+/* Sporbarhet. */
+[data-vis-spor="ja"] [data-spor]{outline:1px dashed var(--spor);outline-offset:2px;position:relative}
+[data-vis-spor="ja"] [data-spor]::after{content:attr(data-spor);position:absolute;top:-9px;right:-2px;font:500 11px/16px var(--font-sans);background:var(--spor);color:#fff;padding:0 4px;border-radius:2px;white-space:nowrap}
+.forklaring dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin-top:8px}
+.forklaring dt{font-weight:600}
+
+@media (max-width:860px){
+  main{padding:16px}
+  .topp{padding:12px 16px 0}
+  .brev{padding:20px 16px 28px}
+  .ref{grid-template-columns:max-content 1fr;row-gap:4px}
+  .ref>div{display:contents}
+  .ref .dato>*{order:-1}
+}
+</style>
+</head>
+<body>
+<header class="topp">
+  <div class="radtopp">
+    <div>
+      <h1>Brevform C · versjon 1</h1>
+      <p class="under">Dagens brev og form C side om side, for sparringen i #2731. Form C er et forslag. Ingenting er vedtatt.</p>
+    </div>
+    <div class="verktoy">
+      <label><input type="checkbox" id="vis-spor"> Vis sporbarhet</label>
+    </div>
+  </div>
+  <nav aria-label="Tilstandene">
+    <a href="#bf04-svar">Svaret i BF-04</a>
+    <a href="#sammensatt">Sammensatt svar</a>
+    <a href="#bf04-krav">Kravet i BF-04</a>
+    <a href="#a4">Tabellen på A4</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============================ BF-04: SVARET ============================ -->
+<section id="bf04-svar" class="tilstand" aria-labelledby="t-bf04-svar">
+  <h2 id="t-bf04-svar" class="forklaring" style="font-size:16px;font-weight:600;color:var(--ink);margin-bottom:6px">Byggherrens svar på vederlagskravet i BF-04</h2>
+  <div class="forklaring">
+    <p>Dagens tekst er kjernens tekst fra demoruta (<code>demoruta.mjs --forlop BF-04</code>, steg «bh-vurderer»). Byggherren avslår forholdet, påberoper at varselet etter punkt 34.1.2 kom for sent og godkjenner videre subsidiært 60 000 kr av 100 000 kr. Svaret har tre lag og én kravpost, så dagens brev har ingen tabell (LV-U85 punkt 10).</p>
+    <dl>
+      <dt>C1</dt><dd>Et standpunkt med rettsvirkning står som én kort setning med tydelig verb, uten gjentatt brevreferanse.</dd>
+      <dt>C2</dt><dd>Tallene står i en tabell, også med én post eller ett lag. Beløpssetningene under hver post går ut.</dd>
+      <dt>C3</dt><dd>Svaret har en «Krevd»-kolonne fra kravbrevet.</dd>
+      <dt>C4</dt><dd>Partens egen begrunnelse står ved punktet den gjelder, skilt fra teksten løsningen skriver. Forbehold står sist.</dd>
+      <dt>C5</dt><dd>Bare punkter og rader som er i bruk. En post uten beløp står ikke som «0 kr».</dd>
+    </dl>
+  </div>
+  <div class="par">
+    <div class="kolonne">
+      <h2>Dagens brev <span>kjernens tekst</span></h2>
+      <article class="brev bh" aria-label="Dagens svar i BF-04">
+        <header class="hode">
+          <div class="avsender"><img class="logo" src="../../../node_modules/@oslokommune/punkt-assets/dist/logos/oslologo.svg" alt="Oslo kommune"><p><b>Oslobygg KF</b><span class="part">Byggherren</span></p></div>
+          <p class="mottaker"><span>Veidekke Entreprenør AS</span><span>v/ Per Moen</span><span class="part">Totalentreprenøren</span></p>
+          <dl class="ref"><div><dt>Deres ref.:</dt><dd>K201-KOE-017-03</dd></div><div><dt>Vår ref.:</dt><dd>K201-KOE-017-04</dd></div><div class="dato"><dt>Dato:</dt><dd>2. oktober 2026</dd></div></dl>
+        </header>
+        <p class="prosjekt">Prosjekt: Operatunnelen — Parsell 3</p>
+        <h2 class="tittel">Svar på krav om vederlagsjustering i sak KOE-17</h2>
+        <div class="tekst">
+          <p>Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-03 av 1. oktober 2026. Beløpene i brevet er eks. mva.</p>
+          <h3>1. Forholdet</h3>
+          <p class="lagslinje"><b>Prinsipalt</b></p>
+          <p>Byggherren har i brev K201-KOE-017-02 av 1. oktober 2026 svart at byggherren ikke har risikoen for forholdet.</p>
+          <h3>2. Varselet om vederlagsjustering (punkt 34.1.2)</h3>
+          <p class="lagslinje"><b>Subsidiært</b>, hvis innsigelsen mot forholdet ikke fører frem</p>
+          <p>Byggherren gjør gjeldende at varselet om vederlagsjustering etter NS 8407 punkt 34.1.2 i brev K201-KOE-017-03 av 1. oktober 2026 kom for sent. Byggherren godkjenner etter dette ikke noe beløp for vederlagsjusteringen.</p>
+          <p>Varselet etter § 34.1.2 kom for sent. Subsidiært godtas 60 000 kr.</p>
+          <h3>3. Vederlagsjustering for P1 Kravposten i bevis-saken (punkt 34.1.2)</h3>
+          <p class="lagslinje"><b>Videre subsidiært</b>, hvis heller ikke innsigelsen mot varselet etter punkt 34.1.2 fører frem</p>
+          <p>Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 60 000 kr av de krevde 100 000 kr.</p>
+        </div>
+        <p class="avsendernavn">Kari Lund</p>
+      </article>
+    </div>
+    <div class="kolonne">
+      <h2>Form C <span>forslag</span></h2>
+      <article class="brev bh" aria-label="Svaret i BF-04 i form C">
+        <header class="hode">
+          <div class="avsender"><img class="logo" src="../../../node_modules/@oslokommune/punkt-assets/dist/logos/oslologo.svg" alt="Oslo kommune"><p><b>Oslobygg KF</b><span class="part">Byggherren</span></p></div>
+          <p class="mottaker"><span>Veidekke Entreprenør AS</span><span>v/ Per Moen</span><span class="part">Totalentreprenøren</span></p>
+          <dl class="ref"><div><dt>Deres ref.:</dt><dd>K201-KOE-017-03</dd></div><div><dt>Vår ref.:</dt><dd>K201-KOE-017-04</dd></div><div class="dato"><dt>Dato:</dt><dd>2. oktober 2026</dd></div></dl>
+        </header>
+        <p class="prosjekt">Prosjekt: Operatunnelen — Parsell 3</p>
+        <h2 class="tittel">Svar på krav om vederlagsjustering i sak KOE-17</h2>
+        <div class="tekst">
+          <p>Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-03 av 1. oktober 2026. Beløpene i brevet er eks. mva.</p>
+          <h3>1. Forholdet</h3>
+          <p class="lagslinje"><b>Prinsipalt</b></p>
+          <p data-spor="C1 V1">Byggherren har ikke risikoen for forholdet og viser til svaret i brev K201-KOE-017-02 av 1. oktober 2026.</p>
+          <h3>2. Varselet om vederlagsjustering (punkt 34.1.2)</h3>
+          <p class="lagslinje"><b>Subsidiært</b>, hvis innsigelsen mot forholdet ikke fører frem</p>
+          <p data-spor="C1 V2 V3">Byggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (NS 8407 punkt 34.1.2).</p>
+          <div class="partstekst" data-spor="C4 V4"><p class="etikett">Begrunnelse</p><p>Varselet etter § 34.1.2 kom for sent. Subsidiært godtas 60 000 kr.</p></div>
+          <h3 data-spor="V5">3. P1 Kravposten i bevis-saken (punkt 34.1.2)</h3>
+          <p class="lagslinje"><b>Videre subsidiært</b>, hvis heller ikke innsigelsen mot varselet etter punkt 34.1.2 fører frem</p>
+          <p>Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.</p>
+          <h3 data-spor="V6">4. Beløpene</h3>
+          <div class="tabell c" role="region" aria-label="Beløpene" tabindex="0" data-spor="C2 C3">
+            <table>
+              <thead><tr><th scope="col">Post</th><th scope="col">Krevd</th><th scope="col">Prinsipalt</th><th scope="col">Subsidiært</th><th scope="col">Videre subsidiært</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">P1 Kravposten i bevis-saken</th><td>100 000 kr</td><td>0 kr</td><td>0 kr</td><td>60 000 kr</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="tabellnote" data-spor="V7">Beløpet i hvert lag gjelder på vilkåret i punktet for laget ovenfor.</p>
+        </div>
+        <p class="avsendernavn">Kari Lund</p>
+      </article>
+    </div>
+  </div>
+  <section class="valg" aria-labelledby="v-bf04-svar">
+    <h2 id="v-bf04-svar">Ordlydsvalgene i dette brevet</h2>
+    <ol>
+      <li><b>V1</b><span>Henvisningen til svaret på forholdet står etter standpunktet: «Byggherren har ikke risikoen for forholdet og viser til svaret i brev …». I dag: «Byggherren har i brev … svart at byggherren ikke har risikoen for forholdet.»<span class="merke">forslag</span></span></li>
+      <li><b>V2</b><span>Brevreferansen til varselet går ut når varselet står i kravet innledningen viser til: «varselet om vederlagsjustering i kravet». Er varselet gitt i et annet brev, står referansen.<span class="merke">forslag</span></span></li>
+      <li><b>V3</b><span>Følgesetningen «Byggherren godkjenner etter dette ikke noe beløp for vederlagsjusteringen.» går ut, fordi tabellen viser 0 kr i laget. Setningen er budskapet i LV-U85 punkt 9, som gjelder når svaret ikke har tabell. Med tabell i hvert svar faller punkt 9 bort.<span class="merke">krever vedtak</span></span></li>
+      <li><b>V4</b><span>Partens begrunnelse har ledeteksten «Begrunnelse» og innrykk, også i PDF-en. Teksten står ordrett, også «§» og «godtas».<span class="merke">forslag</span></span></li>
+      <li><b>V5</b><span>Overskriften på punktet for kravposten er posten selv: «P1 Kravposten i bevis-saken (punkt 34.1.2)», ikke «Vederlagsjustering for P1 …». Brevet handler alt om vederlagsjusteringen.<span class="merke">forslag</span></span></li>
+      <li><b>V6</b><span>Tabellen er et eget punkt, «Beløpene», etter postene og før forbeholdet. I dag heter punktet «Oversikt» (OV-U73) og kommer bare med to poster med beløp og to lag.<span class="merke">krever vedtak</span></span></li>
+      <li><b>V7</b><span>Under tabellen står én setning om at beløpet i hvert lag gjelder på vilkåret i punktet ovenfor. Det møter risikoen sparringen peker på: at et subsidiært beløp i en kolonne leses som ubetinget. Raden «Sum» står bare med minst to poster med beløp.<span class="merke">forslag</span></span></li>
+    </ol>
+  </section>
+</section>
+
+<!-- ============================ SAMMENSATT ============================ -->
+<section id="sammensatt" class="tilstand" aria-labelledby="t-sammensatt">
+  <h2 id="t-sammensatt" class="forklaring" style="font-size:16px;font-weight:600;color:var(--ink);margin-bottom:6px">Et sammensatt svar fra byggherren</h2>
+  <div class="forklaring">
+    <p>Ingen brukerforløp eller testsak har dette brevet, så saken er satt sammen med <code>sak()</code> i <code>kjerne/tester/brevsak.ts</code> i en midlertidig test som ikke er sjekket inn. Totalentreprenøren påberoper irregulær endring (brev 1) og krever vederlag for tre kravposter (brev 2): P1 som tilbud på 180 000 kr, P2 som regningsarbeid og P3 som tilbud på 60 000 kr. Byggherren svarer i ett brev: forholdet avslås, P1 godkjennes med 140 000 kr, varselet om regningsarbeid for P2 påberopes for sent etter punkt 34.4, tilbudet for P3 aksepteres ikke, og byggherren tar et forbehold. Begrunnelsene og forbeholdet er eksempeltekst. Resten av dagens tekst er kjernens, ordrett.</p>
+    <p>Kjernen legger innsigelsen etter punkt 34.4 utenfor lagene, fordi den ikke gir noe lag (KA-U64). Den står derfor før lagslinja i punktet for P2, i begge brevene.</p>
+  </div>
+  <div class="par">
+    <div class="kolonne">
+      <h2>Dagens brev <span>kjernens tekst</span></h2>
+      <article class="brev bh" aria-label="Dagens sammensatte svar">
+        <header class="hode">
+          <div class="avsender"><img class="logo" src="../../../node_modules/@oslokommune/punkt-assets/dist/logos/oslologo.svg" alt="Oslo kommune"><p><b>Oslobygg KF</b><span class="part">Byggherren</span></p></div>
+          <p class="mottaker"><span>Veidekke Entreprenør AS</span><span>v/ Per Moen</span><span class="part">Totalentreprenøren</span></p>
+          <dl class="ref"><div><dt>Deres ref.:</dt><dd>K201-KOE-017-01<br>K201-KOE-017-02</dd></div><div><dt>Vår ref.:</dt><dd>K201-KOE-017-03</dd></div><div class="dato"><dt>Dato:</dt><dd>4. oktober 2026</dd></div></dl>
+        </header>
+        <p class="prosjekt">Prosjekt: Operatunnelen — Parsell 3</p>
+        <h2 class="tittel">Svar på forholdet og krav om vederlagsjustering i sak KOE-17</h2>
+        <div class="tekst">
+          <h3 class="del">Svar på forholdet</h3>
+          <p>Byggherren svarer på totalentreprenørens påberopelse av irregulær endring i brev K201-KOE-017-01 av 2. oktober 2026.</p>
+          <h3>1. Varselet etter punkt 32.2</h3>
+          <p>Byggherren gjør ikke gjeldende at totalentreprenørens varsel etter NS 8407 punkt 32.2 i brev K201-KOE-017-01 av 2. oktober 2026 kom for sent.</p>
+          <h3>2. Forholdet</h3>
+          <p class="lagslinje"><b>Prinsipalt</b></p>
+          <p>Byggherren avslår kravet på endringsordre (punkt 32.3 første ledd b).</p>
+          <p>Grunnforholdene er beskrevet i den geotekniske rapporten i konkurransegrunnlaget.</p>
+          <h3 class="del">Svar på kravet om vederlagsjustering</h3>
+          <p>Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-02 av 3. oktober 2026. Beløpene i brevet er eks. mva.</p>
+          <h3>3. Vederlagsjustering for P1 Ny fundamentering (punkt 34.1.1)</h3>
+          <p class="lagslinje"><b>Subsidiært</b>, hvis innsigelsen mot forholdet ikke fører frem</p>
+          <p>Byggherren godkjenner oppgjør som fast sum for P1 med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 140 000 kr av de krevde 180 000 kr.</p>
+          <p>Påslaget for rigg er regnet to ganger.</p>
+          <h3>4. Vederlagsjustering for P2 Pumping av grunnvann (punkt 34.1.1)</h3>
+          <p>Byggherren gjør gjeldende at varselet om regningsarbeid etter punkt 34.4 for P2 ikke ble gitt eller kom for sent.</p>
+          <p class="lagslinje"><b>Subsidiært</b>, hvis innsigelsen mot forholdet ikke fører frem</p>
+          <p>Byggherren godtar at vederlaget for P2 justeres som regningsarbeid (punkt 34.4). Det godkjenner ikke mengder, priser, kostnader eller noe beløp.</p>
+          <h3>5. Vederlagsjustering for P3 Forsterket spunt (punkt 34.1.1)</h3>
+          <p class="lagslinje"><b>Subsidiært</b>, hvis innsigelsen mot forholdet ikke fører frem</p>
+          <p>Byggherren aksepterer ikke tilbudet for P3 (punkt 34.2.2 første ledd). Byggherren mener vederlaget for kravposten skal justeres som regningsarbeid, etter regningene for arbeidet (punkt 34.4).</p>
+          <h3>6. Forbehold</h3>
+          <p>Forbehold for svaret på kravet om vederlagsjustering:</p>
+          <p>Byggherren tar forbehold om å kontrollere mengdene i P1 mot sluttoppgjøret.</p>
+        </div>
+        <p class="avsendernavn">Kari Lund</p>
+      </article>
+    </div>
+    <div class="kolonne">
+      <h2>Form C <span>forslag</span></h2>
+      <article class="brev bh" aria-label="Det sammensatte svaret i form C">
+        <header class="hode">
+          <div class="avsender"><img class="logo" src="../../../node_modules/@oslokommune/punkt-assets/dist/logos/oslologo.svg" alt="Oslo kommune"><p><b>Oslobygg KF</b><span class="part">Byggherren</span></p></div>
+          <p class="mottaker"><span>Veidekke Entreprenør AS</span><span>v/ Per Moen</span><span class="part">Totalentreprenøren</span></p>
+          <dl class="ref"><div><dt>Deres ref.:</dt><dd>K201-KOE-017-01<br>K201-KOE-017-02</dd></div><div><dt>Vår ref.:</dt><dd>K201-KOE-017-03</dd></div><div class="dato"><dt>Dato:</dt><dd>4. oktober 2026</dd></div></dl>
+        </header>
+        <p class="prosjekt">Prosjekt: Operatunnelen — Parsell 3</p>
+        <h2 class="tittel">Svar på forholdet og krav om vederlagsjustering i sak KOE-17</h2>
+        <div class="tekst">
+          <h3 class="del">Svar på forholdet</h3>
+          <p>Byggherren svarer på totalentreprenørens påberopelse av irregulær endring i brev K201-KOE-017-01 av 2. oktober 2026.</p>
+          <h3>1. Varselet etter punkt 32.2</h3>
+          <p data-spor="C1 V2">Byggherren gjør ikke gjeldende at varselet kom for sent (NS 8407 punkt 32.2).</p>
+          <h3>2. Forholdet</h3>
+          <p class="lagslinje"><b>Prinsipalt</b></p>
+          <p>Byggherren avslår kravet på endringsordre (punkt 32.3 første ledd b).</p>
+          <div class="partstekst" data-spor="C4 V4"><p class="etikett">Begrunnelse</p><p>Grunnforholdene er beskrevet i den geotekniske rapporten i konkurransegrunnlaget.</p></div>
+          <h3 class="del">Svar på kravet om vederlagsjustering</h3>
+          <p>Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-02 av 3. oktober 2026. Beløpene i brevet er eks. mva.</p>
+          <h3 data-spor="V5">3. P1 Ny fundamentering (punkt 34.1.1)</h3>
+          <p class="lagslinje"><b>Subsidiært</b>, hvis innsigelsen mot forholdet ikke fører frem</p>
+          <p data-spor="C2">Byggherren godkjenner oppgjør som fast sum for P1 med beløpet og forbeholdene som fremgår av svaret.</p>
+          <div class="partstekst" data-spor="C4"><p class="etikett">Begrunnelse</p><p>Påslaget for rigg er regnet to ganger.</p></div>
+          <h3>4. P2 Pumping av grunnvann (punkt 34.1.1)</h3>
+          <p data-spor="C1 V8">Byggherren gjør gjeldende at varselet om regningsarbeid for P2 ikke ble gitt eller kom for sent (NS 8407 punkt 34.4).</p>
+          <p class="lagslinje"><b>Subsidiært</b>, hvis innsigelsen mot forholdet ikke fører frem</p>
+          <p data-spor="V9">Byggherren godtar at P2 gjøres opp som regningsarbeid (punkt 34.4). Byggherren godkjenner ikke mengder, priser, kostnader eller noe beløp.</p>
+          <h3>5. P3 Forsterket spunt (punkt 34.1.1)</h3>
+          <p class="lagslinje"><b>Subsidiært</b>, hvis innsigelsen mot forholdet ikke fører frem</p>
+          <p data-spor="C1 V9">Byggherren aksepterer ikke tilbudet for P3 (NS 8407 punkt 34.2.2 første ledd). Byggherren mener P3 skal gjøres opp som regningsarbeid (punkt 34.4).</p>
+          <h3 data-spor="V6">6. Beløpene</h3>
+          <div class="tabell c" role="region" aria-label="Beløpene" tabindex="0" data-spor="C2 C3 C5 V10">
+            <table>
+              <thead><tr><th scope="col">Post</th><th scope="col">Krevd</th><th scope="col">Prinsipalt</th><th scope="col">Subsidiært</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">P1 Ny fundamentering</th><td>180 000 kr</td><td>0 kr</td><td>140 000 kr</td></tr>
+                <tr><th scope="row">P2 Pumping av grunnvann</th><td class="uten">Regningsarbeid</td><td class="uten">Avslått</td><td class="uten">Regningsarbeid</td></tr>
+                <tr><th scope="row">P3 Forsterket spunt</th><td>60 000 kr</td><td class="uten">Avslått</td><td class="uten">Regningsarbeid</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="tabellnote" data-spor="V7 V10">Beløpet i hvert lag gjelder på vilkåret i punktet for posten ovenfor. P2 og P3 har ikke fast beløp i svaret.</p>
+          <h3 data-spor="C4">7. Forbehold</h3>
+          <p>Forbehold for svaret på kravet om vederlagsjustering:</p>
+          <div class="partstekst" data-spor="C4 V11"><p>Byggherren tar forbehold om å kontrollere mengdene i P1 mot sluttoppgjøret.</p></div>
+        </div>
+        <p class="avsendernavn">Kari Lund</p>
+      </article>
+    </div>
+  </div>
+  <section class="valg" aria-labelledby="v-sammensatt">
+    <h2 id="v-sammensatt">Ordlydsvalgene i dette brevet</h2>
+    <ol>
+      <li><b>V2</b><span>Som i svaret i BF-04: brevreferansen til varselet etter punkt 32.2 går ut, fordi innledningen til delen viser til brevet med påberopelsen.<span class="merke">forslag</span></span></li>
+      <li><b>V4</b><span>Begrunnelsen for forholdet står i punktet om forholdet med ledeteksten «Begrunnelse».<span class="merke">forslag</span></span></li>
+      <li><b>V8</b><span>Hjemmelen står i parentes til slutt, med «NS 8407» foran: «… ikke ble gitt eller kom for sent (NS 8407 punkt 34.4)». I dag står hjemmelen midt i setningen: «varselet om regningsarbeid etter punkt 34.4 for P2».<span class="merke">forslag</span></span></li>
+      <li><b>V9</b><span>«Det godkjenner ikke mengder …» blir «Byggherren godkjenner ikke mengder …», og «vederlaget for kravposten skal justeres som regningsarbeid, etter regningene for arbeidet» blir «P3 skal gjøres opp som regningsarbeid». Begge er ordlyd i <code>kjerne/spor/vederlag/ordlyd.ts</code>. Slå opp om de står i en post i vedtaksregisteret før de endres.<span class="merke">forslag</span></span></li>
+      <li><b>V10</b><span>En post uten beløp i et lag har et ord i cellen: «Regningsarbeid» der byggherren godtar eller mener regningsarbeid, og «Avslått» i laget der forholdet er avslått. Posten med beløp har «0 kr» i samme lag, som i dag (LV-U33). Raden «Sum» står ikke, fordi bare én post har fast beløp i svaret (OV-U73 regner ikke med en post uten fast beløp).<span class="merke">krever vedtak</span></span></li>
+      <li><b>V11</b><span>Forbeholdet er partens tekst og står med innrykk under ledeteksten fra løsningen. Ledeteksten «Forbehold for svaret på kravet om vederlagsjustering:» er uendret (LV-U81).<span class="merke">forslag</span></span></li>
+    </ol>
+  </section>
+</section>
+
+<!-- ============================ BF-04: KRAVET ============================ -->
+<section id="bf04-krav" class="tilstand" aria-labelledby="t-bf04-krav">
+  <h2 id="t-bf04-krav" class="forklaring" style="font-size:16px;font-weight:600;color:var(--ink);margin-bottom:6px">Totalentreprenørens krav i BF-04</h2>
+  <div class="forklaring">
+    <p>Dagens tekst er brev 3 i demoruta for BF-04 (steg «bh-har-mottatt-kravet»), som byggherren svarer på i «Svaret i BF-04». Demosaken har ikke organisasjonsnavn i totalentreprenørens brevhode; her står de samme navnene som i byggherrens svar. Kravet har ingen begrunnelse fra totalentreprenøren.</p>
+  </div>
+  <div class="par">
+    <div class="kolonne">
+      <h2>Dagens brev <span>kjernens tekst</span></h2>
+      <article class="brev" aria-label="Dagens krav i BF-04">
+        <header class="hode">
+          <div class="avsender"><p><b>Veidekke Entreprenør AS</b><span class="part">Totalentreprenøren</span></p></div>
+          <p class="mottaker"><span>Oslobygg KF</span><span>v/ Kari Lund</span><span class="part">Byggherren</span></p>
+          <dl class="ref"><div><dt>Deres ref.:</dt><dd></dd></div><div><dt>Vår ref.:</dt><dd>K201-KOE-017-03</dd></div><div class="dato"><dt>Dato:</dt><dd>1. oktober 2026</dd></div></dl>
+        </header>
+        <p class="prosjekt">Prosjekt: Operatunnelen — Parsell 3</p>
+        <h2 class="tittel">Krav om vederlagsjustering i sak KOE-17</h2>
+        <div class="tekst">
+          <h3>1. Varselet om vederlagsjustering</h3>
+          <p>Totalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt 34.1.2.</p>
+          <h3>2. Vederlagsjustering</h3>
+          <p class="postlinje"><b>P1</b> Kravposten i bevis-saken. Totalentreprenøren tilbyr 100 000 kr eks. mva.</p>
+          <p>Kravet for P1 er et tilbud etter NS 8407 punkt 34.2.1.</p>
+        </div>
+        <p class="avsendernavn">Per Moen</p>
+      </article>
+    </div>
+    <div class="kolonne">
+      <h2>Form C <span>forslag</span></h2>
+      <article class="brev" aria-label="Kravet i BF-04 i form C">
+        <header class="hode">
+          <div class="avsender"><p><b>Veidekke Entreprenør AS</b><span class="part">Totalentreprenøren</span></p></div>
+          <p class="mottaker"><span>Oslobygg KF</span><span>v/ Kari Lund</span><span class="part">Byggherren</span></p>
+          <dl class="ref"><div><dt>Deres ref.:</dt><dd></dd></div><div><dt>Vår ref.:</dt><dd>K201-KOE-017-03</dd></div><div class="dato"><dt>Dato:</dt><dd>1. oktober 2026</dd></div></dl>
+        </header>
+        <p class="prosjekt">Prosjekt: Operatunnelen — Parsell 3</p>
+        <h2 class="tittel">Krav om vederlagsjustering i sak KOE-17</h2>
+        <div class="tekst">
+          <h3>1. Varselet om vederlagsjustering</h3>
+          <p data-spor="C1">Totalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt 34.1.2.</p>
+          <h3>2. Vederlagsjustering</h3>
+          <p data-spor="V12">Beløpene i brevet er eks. mva.</p>
+          <div class="tabell c" role="region" aria-label="Vederlagsjustering" tabindex="0" data-spor="C2 C3 V12">
+            <table>
+              <thead><tr><th scope="col">Post</th><th scope="col">Oppgjørsform</th><th scope="col">Krevd</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">P1 Kravposten i bevis-saken</th><td>Fast sum, tilbud</td><td>100 000 kr</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p data-spor="C1">Kravet for P1 er et tilbud etter NS 8407 punkt 34.2.1.</p>
+        </div>
+        <p class="avsendernavn">Per Moen</p>
+      </article>
+    </div>
+  </div>
+  <section class="valg" aria-labelledby="v-bf04-krav">
+    <h2 id="v-bf04-krav">Ordlydsvalgene i dette brevet</h2>
+    <ol>
+      <li><b>V12</b><span>Kravet har samme tabell som svaret, med kolonnen «Krevd» som svaret gjentar (C3), og en kolonne for oppgjørsformen. «Totalentreprenøren tilbyr 100 000 kr eks. mva.» går ut. «eks. mva.» står én gang over tabellen, som i innledningen til svaret. Setningen om at kravet er et tilbud etter punkt 34.2.1, står, fordi den har rettsvirkning. Kravposten med venstrelinje (prototype v4 i BF-14) blir en rad i tabellen.<span class="merke">forslag</span></span></li>
+    </ol>
+  </section>
+</section>
+
+<!-- ============================ A4 ============================ -->
+<section id="a4" class="tilstand" aria-labelledby="t-a4">
+  <h2 id="t-a4" class="forklaring" style="font-size:16px;font-weight:600;color:var(--ink);margin-bottom:6px">Tabellen på A4-bredde</h2>
+  <div class="forklaring">
+    <p>Arkene er 210 mm brede med 56 pt marg, og margene er stiplet, som i <code>server/brevpdf.ts</code>, og byggherrens tabell står i Oslo Sans 11 pt. <code>tegnTabell</code> gir hver kolonne bredden til den bredeste cellen pluss 11 pt mellomrom, og setter tabellen som tekstlinjer når summen er større enn plassen mellom margene (483 pt). Målingen under hvert ark regner på samme måte, med cellene i én linje. Overskriftene er målt i halvfet; PDF-en har bare vanlig vekt, så tallet er litt for høyt.</p>
+  </div>
+  <div class="a4rad">
+    <div class="a4wrap" role="region" aria-label="Svaret i BF-04 på A4" tabindex="0">
+      <h3>Svaret i BF-04, tre lag og én post</h3>
+      <div class="a4" data-maal>
+        <h3>4. Beløpene</h3>
+        <div class="tabell c"><table>
+          <thead><tr><th scope="col">Post</th><th scope="col">Krevd</th><th scope="col">Prinsipalt</th><th scope="col">Subsidiært</th><th scope="col">Videre subsidiært</th></tr></thead>
+          <tbody><tr><th scope="row">P1 Kravposten i bevis-saken</th><td>100 000 kr</td><td>0 kr</td><td>0 kr</td><td>60 000 kr</td></tr></tbody>
+        </table></div>
+        <p class="tabellnote">Beløpet i hvert lag gjelder på vilkåret i punktet for laget ovenfor.</p>
+      </div>
+      <p class="maaling" aria-live="polite"></p>
+    </div>
+    <div class="a4wrap" role="region" aria-label="Tre lag på A4" tabindex="0">
+      <h3>Tre lag, fire poster, millionbeløp</h3>
+      <div class="a4" data-maal>
+        <h3>7. Beløpene</h3>
+        <div class="tabell c"><table>
+          <thead><tr><th scope="col">Post</th><th scope="col">Krevd</th><th scope="col">Prinsipalt</th><th scope="col">Subsidiært</th><th scope="col">Videre subsidiært</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">P1 Ny fundamentering under kulverten</th><td>1 250 000 kr</td><td>0 kr</td><td>0 kr</td><td>980 000 kr</td></tr>
+            <tr><th scope="row">P2 Pumping av grunnvann</th><td class="uten">Regningsarbeid</td><td class="uten">Avslått</td><td class="uten">Avslått</td><td class="uten">Regningsarbeid</td></tr>
+            <tr><th scope="row">P3 Forsterket spunt langs nabotomta</th><td>460 000 kr</td><td>0 kr</td><td>0 kr</td><td>310 000 kr</td></tr>
+            <tr><th scope="row">Særskilt vederlagsjustering</th><td>240 000 kr</td><td>0 kr</td><td>0 kr</td><td>120 000 kr</td></tr>
+            <tr class="sum"><th scope="row">Sum</th><td>1 950 000 kr</td><td>0 kr</td><td>0 kr</td><td>1 410 000 kr</td></tr>
+          </tbody>
+        </table></div>
+        <p class="tabellnote">Beløpet i hvert lag gjelder på vilkåret i punktet for posten ovenfor. P2 har ikke fast beløp i svaret.</p>
+      </div>
+      <p class="maaling" aria-live="polite"></p>
+    </div>
+    <div class="a4wrap" role="region" aria-label="Fire lag på A4" tabindex="0">
+      <h3>Fire lag, til sammenligning</h3>
+      <div class="a4" data-maal>
+        <h3>7. Beløpene</h3>
+        <div class="tabell c"><table>
+          <thead><tr><th scope="col">Post</th><th scope="col">Krevd</th><th scope="col">Prinsipalt</th><th scope="col">Subsidiært</th><th scope="col">Videre subsidiært</th><th scope="col">Videre subsidiært</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">P1 Ny fundamentering under kulverten</th><td>1 250 000 kr</td><td>0 kr</td><td>0 kr</td><td>0 kr</td><td>980 000 kr</td></tr>
+            <tr><th scope="row">P3 Forsterket spunt langs nabotomta</th><td>460 000 kr</td><td>0 kr</td><td>0 kr</td><td>310 000 kr</td><td>310 000 kr</td></tr>
+            <tr class="sum"><th scope="row">Sum</th><td>1 710 000 kr</td><td>0 kr</td><td>0 kr</td><td>310 000 kr</td><td>1 290 000 kr</td></tr>
+          </tbody>
+        </table></div>
+        <p class="tabellnote">Kjernen kaller både tredje og fjerde lag «videre subsidiært» (<code>etikett</code> i <code>kjerne/frosset/ordlyd.ts</code>).</p>
+      </div>
+      <p class="maaling" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+// Tilstanden følger ankeret; uten anker vises svaret i BF-04.
+const tilstander = [...document.querySelectorAll('.tilstand')];
+function vis() {
+  const id = location.hash.slice(1);
+  const valgt = tilstander.find((t) => t.id === id) ?? tilstander[0];
+  for (const t of tilstander) t.classList.toggle('vist', t === valgt);
+  for (const a of document.querySelectorAll('.topp nav a')) {
+    if (a.getAttribute('href') === '#' + valgt.id) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  if (valgt.id === 'a4') maalAlle();
+}
+addEventListener('hashchange', vis);
+document.getElementById('vis-spor').addEventListener('change', (e) => {
+  document.body.dataset.visSpor = e.target.checked ? 'ja' : 'nei';
+});
+
+// Bredden tegnTabell i server/brevpdf.ts ville gitt: bredeste celle per kolonne + 11 pt per kolonne.
+const PT = 96 / 72;
+const PLASS = 595.28 - 2 * 56;
+const tall = (n) => n.toLocaleString('nb-NO', { maximumFractionDigits: 0 });
+function maal(ark) {
+  const tabell = ark.querySelector('table');
+  const proeve = document.createElement('span');
+  proeve.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap';
+  ark.appendChild(proeve);
+  const bredder = [];
+  for (const rad of tabell.rows) {
+    [...rad.cells].forEach((c, i) => {
+      proeve.style.fontWeight = getComputedStyle(c).fontWeight;
+      proeve.textContent = c.textContent;
+      bredder[i] = Math.max(bredder[i] ?? 0, proeve.getBoundingClientRect().width / PT);
+    });
+  }
+  proeve.remove();
+  const sum = bredder.reduce((s, b) => s + b + 11, 0);
+  const vist = tabell.getBoundingClientRect().width / PT;
+  const ut = ark.parentElement.querySelector('.maaling');
+  const plass = sum <= PLASS;
+  ut.innerHTML =
+    `Med cellene i én linje: <b>${tall(sum)} pt</b> av ${tall(PLASS)} pt. ` +
+    (plass
+      ? 'Tabellen får plass i PDF-en i dag.'
+      : `<span class="nei">For bred med ${tall(sum - PLASS)} pt.</span> PDF-en setter den i dag som tekstlinjer. Med navnet på posten brutt over flere linjer, som på arket, er den ${tall(vist)} pt.`) +
+    ` Skrift: ${document.fonts.check('11pt "Oslo Sans"') ? 'Oslo Sans' : 'reserveskrift, målingen er unøyaktig'}.`;
+}
+function maalAlle() {
+  document.fonts.ready.then(() => document.querySelectorAll('[data-maal]').forEach(maal));
+}
+vis();
+</script>
+</body>
+</html>
