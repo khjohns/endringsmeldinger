@@ -217,8 +217,8 @@ export function lagBrevtekst(
   };
 
   for (const k of nytt.krav) {
-    // LV-U4 punkt 2–3 og GR-U16. Kravet i sporet står i `BREVTEKST`. Innledningen har ingen
-    // begrunnelse, og standpunktet til svaret står i forbeholdet (LV-U95).
+    // LV-U4 punkt 2–3 og GR-U16. Kravet i sporet står i `BREVTEKST`. Innledningen tar ingen
+    // begrunnelse (LV-U95).
     const tekst = brevtekstI(k.spor);
     leggPunkter(k.id, tekst.krav(k, t, regler), tekst.utdypningensPunkt, [INNLEDNINGEN]);
   }

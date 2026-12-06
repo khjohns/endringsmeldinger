@@ -61,6 +61,7 @@
     forholdetISaken,
     fristtabellen,
     klarOverForholdet,
+    svaretAvslaarForholdet,
   } from './lesing';
   import {
     FRISTKRAV,
@@ -992,7 +993,7 @@
     <Forbehold
       id={id('sp-forbehold')}
       tittel={KRAVSKJEMA.forbeholdPunkt}
-      hjelp={KRAVSKJEMA.forbeholdHjelp(svaret)}
+      hjelp={KRAVSKJEMA.forbeholdHjelp(svaret, svaretAvslaarForholdet(u.spor.frist.gjeldendeSvar))}
       bind:verdi={v.forbehold}
     />
   {/if}

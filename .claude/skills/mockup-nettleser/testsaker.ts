@@ -82,22 +82,22 @@ export const TESTSAKER: Record<string, Testsak> = {
       },
     ],
     async iNettleseren({ te, saksrute, ut }) {
-      /** TE oppdaterer kravet i sporet, skriver standpunktet og ser brevet. */
+      /** TE oppdaterer kravet i sporet, skriver standpunktet i forbeholdet sist og ser brevet. */
       async function oppdater(spor: string, standpunkt: string, endre: () => Promise<void>) {
         await te.goto(`${saksrute.split('?')[0]}?spor=${spor}`);
         await te.getByRole('button', { name: 'Oppdater kravet' }).first().click({ timeout: 30_000 });
-        const feltet = te.getByRole('textbox', { name: /^Ditt standpunkt til svaret i brev / });
+        await endre();
+        const feltet = te.getByRole('textbox', { name: /^Forbehold/ });
         await feltet.fill(standpunkt);
         await feltet.scrollIntoViewIfNeeded();
-        await te.screenshot({ path: `${ut}/standpunkt-${spor}-te.png` });
+        await te.screenshot({ path: `${ut}/forbehold-${spor}-te.png` });
         await te.setViewportSize({ width: 390, height: 844 });
         await feltet.scrollIntoViewIfNeeded();
-        await te.screenshot({ path: `${ut}/standpunkt-${spor}-te-390.png` });
+        await te.screenshot({ path: `${ut}/forbehold-${spor}-te-390.png` });
         await te.setViewportSize({ width: 1440, height: 900 });
-        await endre();
         await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
         await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).waitFor({ timeout: 30_000 });
-        await te.screenshot({ path: `${ut}/standpunkt-${spor}-brev-te.png`, fullPage: true });
+        await te.screenshot({ path: `${ut}/forbehold-${spor}-brev-te.png`, fullPage: true });
       }
       await oppdater('vederlag', 'Totalentreprenøren er ikke enig i at merarbeidet er mindre enn kravet.', async () => {
         await te.getByRole('button', { name: /^Endre P1/ }).click();

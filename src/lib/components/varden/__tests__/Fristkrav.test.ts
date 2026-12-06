@@ -37,7 +37,7 @@ import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svel
 import Fristkrav from '#lib/components/varden/Fristkrav.svelte';
 import { nyFristpost, startvalg, type Fristkravvalg } from '#lib/components/varden/fristkrav.ts';
 import { reaktiv } from './reaktiv.svelte.ts';
-import { FRISTKRAV } from '#lib/components/varden/tekster/index.ts';
+import { FRISTKRAV, HANDLINGENE, KRAVSKJEMA } from '#lib/components/varden/tekster/index.ts';
 import type { Fristdato } from '#lib/kjernesak/brevtekst.ts';
 
 const FRISTTABELLEN = [
@@ -859,6 +859,12 @@ describe('forbeholdet sist i fristkravet, med standpunktet til svaret i en ny ve
       punkt: 'forbehold',
       utdypning: 'Kravet forutsetter at pelearbeidet kan gjøres på dagtid.',
     });
+  });
+
+  it('hjelpeteksten viser til knappen med navnet den har i sporet, også «Godta avslaget»', () => {
+    const brev = { nummer: 4 } as Parameters<typeof KRAVSKJEMA.forbeholdHjelp>[0];
+    expect(KRAVSKJEMA.forbeholdHjelp(brev, true)).toContain(`«${HANDLINGENE.godta(true)}»`);
+    expect(KRAVSKJEMA.forbeholdHjelp(brev, false)).toContain(`«${HANDLINGENE.godta(false)}»`);
   });
 
   it('bare varselet har ikke forbeholdet (kontrollsak)', async () => {

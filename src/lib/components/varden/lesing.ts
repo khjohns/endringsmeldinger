@@ -293,6 +293,10 @@ export function sendtBrevhode(brev: Brevet, journal: Journalrad[]): Brevhode | n
  * Brevene i tråden på siden for sporet, i rekkefølgen i journalen: alle brevene i saken på siden
  * for forholdet, og brevene i sporet på siden for et krav (oppdragsgiver 13.11, #1898).
  */
+/** Svaret avslår forholdet, så handlingen for å godta det heter «Godta avslaget». */
+export const svaretAvslaarForholdet = (svar: Svar | null | undefined): boolean =>
+  svar?.standpunkter.some((s) => s.art === 'forhold' && s.resultat === 'avslaatt') ?? false;
+
 export const brevITraaden = (brev: Brevet[], spor: Spor): Brevet[] =>
   brev.filter((b) => b.vistI === null && (spor === 'forhold' || b.spor.includes(spor)));
 

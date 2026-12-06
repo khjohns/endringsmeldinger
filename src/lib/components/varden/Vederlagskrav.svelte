@@ -72,6 +72,7 @@
     sisteKunnskapsdatoen,
     type Brevet,
     type Brevref,
+    svaretAvslaarForholdet,
   } from './lesing';
   import {
     dagensDato,
@@ -1301,7 +1302,10 @@
     <Forbehold
       id={id('forbehold')}
       tittel={KRAVSKJEMA.forbeholdPunkt}
-      hjelp={KRAVSKJEMA.forbeholdHjelp(svarbrevet)}
+      hjelp={KRAVSKJEMA.forbeholdHjelp(
+        svarbrevet,
+        svaretAvslaarForholdet(u.spor.vederlag.gjeldendeSvar)
+      )}
       bind:verdi={v.forbehold}
     />
   {/if}

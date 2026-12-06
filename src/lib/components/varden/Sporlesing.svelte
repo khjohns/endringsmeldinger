@@ -50,6 +50,7 @@
     leveringene,
     type Brevet,
     type Sideprops,
+    svaretAvslaarForholdet,
   } from './lesing';
   import {
     BREVTYPER,
@@ -478,9 +479,7 @@
       ...paaNyttVed.keys(),
     ]),
   ]);
-  const avslag = $derived(
-    svaret?.standpunkter.some((s) => s.art === 'forhold' && s.resultat === 'avslaatt') ?? false
-  );
+  const avslag = $derived(svaretAvslaarForholdet(svaret));
 
   async function lesBrevet(id: string, beholdFokus = false) {
     const brev = alleBrev.find((b) => b.id === id);

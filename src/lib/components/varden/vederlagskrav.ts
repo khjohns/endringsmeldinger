@@ -70,7 +70,7 @@ export interface Kravvalg {
   saerskilt: Saerskiltpostvalg | null;
   /** TE trekker den særskilte vederlagsjusteringen fra forrige versjon (KA-U83). */
   trekkerSaerskilt?: boolean;
-  /** Forbeholdet sist i kravet (LV-U74), også standpunktet til svaret i en ny versjon (LV-U95). */
+  /** Forbeholdet i kravet (LV-U74, LV-U95). */
   forbehold: string;
   /** Teller for nøklene til nye poster. */
   nye: number;

@@ -44,7 +44,7 @@ export interface Fristkravvalg {
   begrunnelse: string;
   /** Begrunnelsen etter punkt 33.6.2 annet ledd b. */
   grunnB: string;
-  /** Forbeholdet sist i kravet (LV-U74), også standpunktet til svaret i en ny versjon (LV-U95). */
+  /** Forbeholdet i kravet (LV-U74, LV-U95). */
   forbehold: string;
 }
 
