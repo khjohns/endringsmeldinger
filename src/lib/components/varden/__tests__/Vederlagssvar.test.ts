@@ -5,7 +5,7 @@
 
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
@@ -176,6 +176,43 @@ describe('det som mangler, er det kjernen sier er påkrevd og ubesvart (#2025)',
     await radio('Deler av beløpet');
     await seBrevet();
     expect(manglene()).toEqual(['Skriv beløpet du godkjenner.']);
+  });
+
+  it('beløpet du godkjenner får sifrene gruppert når feltet mister fokus, og leses som et gyldig beløp (#2708)', async () => {
+    await svarskjemaet(svikt);
+    await radio('Kom i tide');
+    await radio('Godkjenner fast sum (punkt\u00a034.2.1)');
+    await radio('Deler av beløpet');
+    const felt = screen.getByLabelText('Beløpet du godkjenner') as HTMLInputElement;
+    await fireEvent.input(felt, { target: { value: '75000' } });
+    expect(felt.value).toBe('75000');
+    await fireEvent.blur(felt);
+    expect(felt.value).toBe('75\u00a0000');
+    await fireEvent.input(felt, { target: { value: '75000,29' } });
+    await fireEvent.blur(felt);
+    expect(felt.value).toBe('75\u00a0000,29');
+    await fireEvent.input(felt, { target: { value: '75000' } });
+    await fireEvent.blur(felt);
+    await seBrevet();
+    expect(screen.queryByRole('group', { name: 'Dette mangler før brevet kan lages:' })).toBeNull();
+    await waitFor(() =>
+      expect(document.body.textContent!.replace(/\u00a0/g, ' ')).toContain('75 000 kr')
+    );
+  });
+
+  it('et beløp som ikke kan leses, står som parten skrev det når feltet mister fokus (#2708, OV-U58)', async () => {
+    await svarskjemaet(svikt);
+    await radio('Kom i tide');
+    await radio('Godkjenner fast sum (punkt\u00a034.2.1)');
+    await radio('Deler av beløpet');
+    const felt = screen.getByLabelText('Beløpet du godkjenner') as HTMLInputElement;
+    await fireEvent.input(felt, { target: { value: '75000,125' } });
+    await fireEvent.blur(felt);
+    expect(felt.value).toBe('75000,125');
+    // Over det et tall i JavaScript holder nøyaktig, ville grupperingen runde beløpet av.
+    await fireEvent.input(felt, { target: { value: '12345678901234567' } });
+    await fireEvent.blur(felt);
+    expect(felt.value).toBe('12345678901234567');
   });
 
   it('lenken til en lukket kravpost åpner den og fokuserer valggruppen (#2183)', async () => {

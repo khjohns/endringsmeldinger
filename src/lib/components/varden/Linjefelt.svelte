@@ -2,11 +2,13 @@
   Et felt i skjemaene med labelen over, hjelpeteksten under labelen, feltet med enheten og
   feilmeldingen under (system.md, «Feltene står under hverandre», #1925). Feltet har én linje,
   for et tall eller en kort tekst. Et tall står til høyre med like brede sifre; `bredde` gir et
-  kort felt eller et tekstfelt i full bredde.
+  kort felt eller et tekstfelt i full bredde. Med enheten «kr» grupperes sifrene med mellomrom når
+  feltet mister fokus, som «100 000», så markøren ikke flytter seg mens parten skriver (#2708).
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import Felt, { beskrevetAv } from './Felt.svelte';
+  import { grupperKroner } from '#lib/utils/belop.ts';
 
   let {
     id,
@@ -47,6 +49,12 @@
     /** Tekst under feltet og feilmeldingen. */
     children?: Snippet;
   } = $props();
+
+  // Et beløp som ikke kan leses, står som parten skrev det, med feilmeldingen fra skjemaet.
+  function grupper() {
+    if (enhet !== 'kr') return;
+    verdi = grupperKroner(verdi) ?? verdi;
+  }
 </script>
 
 <Felt {id} {etikett} {hjelp} {feil} {valgfri} under={children}>
@@ -65,6 +73,7 @@
       aria-required={paakrevd ? 'true' : undefined}
       disabled={inaktiv}
       {oninput}
+      onblur={grupper}
     />
     {#if enhet}<span class="enhet" aria-hidden="true">{enhet}</span>{/if}
   </span>
