@@ -2,60 +2,112 @@
   /** Brukerforløpene som kan kjøres i demoruta (#1330), fra startjournalene. */
   import { resolve } from '$app/paths';
   import { FORLOEP } from '#lib/kjernesak/demosak.ts';
+  import { SAKEN } from '#lib/components/varden/tekster/index.ts';
 </script>
 
 <svelte:head><title>Brukerforløp — demo</title></svelte:head>
 
-<main class="oversikt">
-  <h1>Brukerforløp</h1>
-  <p class="merknad">
-    Forløpene kjøres mot en journal i minnet i nettleseren. Ingenting sendes. Dekningen står i
-    <code>docs/domenetabell/brukerforlop/dekning.md</code>.
-  </p>
-  <ul>
-    {#each FORLOEP as f (f.id)}
-      <li>
-        <a href={resolve('/demo/[forlop]', { forlop: f.id })}>{f.id} · {f.tittel}</a>
-        <p>{f.brukerhistorie}</p>
-      </li>
-    {/each}
-  </ul>
+<main class="tema-varden oversikt">
+  <div class="innhold">
+    <p class="demomerke">{SAKEN.prototype}</p>
+    <h1>Brukerforløp</h1>
+    <p class="merknad">Forløpene kjøres mot en journal i minnet i nettleseren. Ingenting sendes.</p>
+    <ul class="forloep">
+      {#each FORLOEP as f (f.id)}
+        <li>
+          <a href={resolve('/demo/[forlop]', { forlop: f.id })}>
+            <span class="id">{f.id}</span>
+            <span class="tekst">
+              <span class="tittel">{f.tittel}</span>
+              <span class="historie">{f.brukerhistorie}</span>
+            </span>
+          </a>
+        </li>
+      {/each}
+    </ul>
+  </div>
 </main>
 
 <style>
   .oversikt {
-    max-width: 720px;
+    min-height: 100dvh;
+    box-sizing: border-box;
     padding: var(--spacing-10) var(--spacing-4);
-    margin: 0 auto;
+    background: var(--canvas);
     color: var(--ink);
     font-family: var(--font-sans);
   }
+  .innhold {
+    max-width: var(--varden-ark);
+    margin: 0 auto;
+  }
+  .demomerke {
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-bottom: var(--spacing-4);
+  }
   h1 {
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 600;
+    letter-spacing: var(--sperring-24);
     margin-bottom: var(--spacing-2);
   }
   .merknad {
+    font-size: 14px;
     color: var(--ink-2);
     margin-bottom: var(--spacing-6);
   }
-  ul {
-    display: flex;
-    flex-direction: column;
+  .forloep {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: var(--surface);
+    border: var(--rule);
+    border-radius: var(--r-kort);
+    overflow: hidden;
+  }
+  .forloep li + li {
+    border-top: var(--rule-subtle);
+  }
+  .forloep a {
+    display: grid;
+    grid-template-columns: 72px 1fr;
     gap: var(--spacing-4);
+    padding: var(--spacing-4) var(--spacing-5);
+    color: var(--ink);
+    text-decoration: none;
   }
-  a {
-    font-weight: 600;
-    color: var(--brand);
+  .forloep a:hover {
+    background: var(--surface-warm);
   }
-  a:hover {
+  .forloep a:hover .tittel {
     text-decoration: underline;
   }
-  a:focus-visible {
+  .forloep a:focus-visible {
     outline: 2px solid var(--control-focus);
-    outline-offset: 2px;
+    outline-offset: -2px;
   }
-  li p {
+  .id {
+    font-size: 12px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+    padding-top: var(--spacing-1);
+  }
+  .tittel {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .historie {
+    display: block;
+    font-size: 14px;
     color: var(--ink-2);
+    margin-top: var(--spacing-1);
+  }
+  @media (max-width: 559px) {
+    .forloep a {
+      grid-template-columns: 1fr;
+      gap: var(--spacing-1);
+    }
   }
 </style>

@@ -143,7 +143,7 @@ describe('Tidslinje', () => {
     expect(linjer[1]).toContain('Korrespondanse');
     expect(linjer[1]).not.toMatch(/Brev \d/);
     // LV-U44: kilden har brevets nummer i saken, ikke versjonen i journalen.
-    expect(linjer[2]).toContain('Brev 2 sendt av TE');
+    expect(linjer[2]).toContain('Brev 2 sendt av totalentreprenøren');
     expect(container.textContent).not.toMatch(/Brev 4|K201-KOE-017-04/);
   });
 
@@ -203,7 +203,7 @@ describe('Tidslinje', () => {
     ]);
     expect(container.textContent).not.toMatch(/K201-KOE|Lang tittel/);
     expect(container.querySelectorAll('.kilde')[2].textContent).toBe(
-      'Brev 3 sendt av BH kl.\u00a010.00'
+      'Brev 3 sendt av byggherren kl.\u00a010.00'
     );
   });
 });

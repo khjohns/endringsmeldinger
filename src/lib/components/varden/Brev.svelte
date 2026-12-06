@@ -234,6 +234,7 @@
     padding-bottom: var(--spacing-6);
     margin-bottom: var(--spacing-6);
     border-bottom: var(--rule);
+    container-type: inline-size;
   }
   .topp {
     display: flex;
@@ -311,6 +312,22 @@
   /* Referansene brytes bare ved bindestreken, ikke midt i en kode. */
   .ref dd {
     overflow-wrap: normal;
+  }
+  /* #2701: uten plass til tre kolonner står referansene under hverandre, så en kode og datoen
+     ikke brytes midt i. Dato står fortsatt øverst (LV-U91). */
+  @container (max-width: 30rem) {
+    .ref {
+      grid-template-columns: max-content minmax(0, 1fr);
+      grid-template-areas: none;
+      column-gap: var(--spacing-3);
+      row-gap: var(--spacing-1);
+    }
+    .ref > div {
+      display: contents;
+    }
+    .ref .dato > * {
+      order: -1;
+    }
   }
   h2 {
     font-size: 20px;

@@ -48,7 +48,6 @@
     valg = $bindable({}),
     onbrevkontroll,
     onforkast,
-    onvedsiden,
     onforholdet,
   }: {
     kjernesak: Kjernesakkontekst;
@@ -60,8 +59,6 @@
     onbrevkontroll: (k: TilBrevkontrollen) => void;
     /** BH har bekreftet at utkastet skal forkastes. */
     onforkast: () => void;
-    /** Brevet leses i en ramme ved siden av skjemaet, eller ikke lenger. */
-    onvedsiden?: (vedSiden: boolean) => void;
     /** Åpner siden for forholdet uten å forkaste svarutkastet. */
     onforholdet?: () => void;
   } = $props();
@@ -214,6 +211,7 @@
       {
         punkt: v.id,
         navn: navnet(v),
+        anker: `${uid}-${v.id}-sp`,
         // VS-U77 punkt 31: uten innsigelse trenger BH ikke svare på varselet etter § 34.4.
         linjer: iPunktet(v.id, v.hjemmel === '34.4' ? SKJEMA.ingenInnsigelse : SKJEMA.ikkeBesvart),
       },
@@ -294,9 +292,7 @@
   );
 </script>
 
-{#snippet forbeholdene(etikett: string | undefined)}
-  <h3>{etikett ?? SKJEMA.forbehold}</h3>
-  <p class="dempet">{SKJEMA.forbeholdHjelp}</p>
+{#snippet forbeholdene(hjelpId: string)}
   {#each varslene.filter(besvart) as v (v.id)}
     <Tekstomraade
       id={`${uid}-${v.id}-forbehold`}
@@ -304,6 +300,7 @@
       valgfri
       underordnet
       rader={2}
+      foran={[hjelpId]}
       bind:verdi={() => varselvalget(valg, v.id).forbehold, (x) => oppdater(v.id, { forbehold: x })}
     />
   {/each}
@@ -321,14 +318,12 @@
       punkteneFor(varslene.find((v) => v.id === id)!).filter((p) => punktene.includes(p))
     )}
   {tekster}
-  {linjer}
   {virkninger}
   {mangler}
   {begrunnelserISkjemaet}
   {skjemapunkter}
   {onbrevkontroll}
   {onforkast}
-  {onvedsiden}
   {forbeholdene}
   egnePunkter
 >
@@ -398,7 +393,7 @@
         aktiv={!besvart(v)}
         tittel={`${v.nr}. ${VARSELSVARET.punktet(v.hjemmel)}`}
       >
-        {#if v.arbeid}<p class="dempet">{VARSELSVARET.arbeidet(v.arbeid)}</p>{/if}
+        {#if v.arbeid}<p class="dempet">{VARSELSVARET.arbeidet(v.hjemmel, v.arbeid)}</p>{/if}
         <Varseldatoer {u} gjelder={v.id} />
         {#if v.hovedvarseletFoer !== undefined}
           <Varselstandpunkt
@@ -461,10 +456,5 @@
     color: var(--danger);
     font-size: 14px;
     font-weight: 500;
-  }
-  h3 {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--ink);
   }
 </style>

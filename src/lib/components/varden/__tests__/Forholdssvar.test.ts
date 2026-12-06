@@ -131,7 +131,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     expect(forholdspunktet.queryByRole('textbox')).toBeNull();
     // Forbeholdet står også før brevet kan lages, så teksten ikke blir borte, med ordet brevet
     // bruker (#2359).
-    expect(screen.getByLabelText('Forbehold, Valgfri')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Forbehold, Valgfri' })).toBeInTheDocument();
     await radio('Nei');
     const grunn = varselpunktet.getByRole('textbox', { name: /Varselet etter punkt 32\.2/ });
     await fireEvent.input(grunn, { target: { value: 'Varselet kom samme dag.' } });
@@ -140,7 +140,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     expect(overskrift).toHaveTextContent(/^Svar på forholdet i sak KOE-17$/);
     expect(varselpunktet.getByRole('textbox')).toHaveValue('Varselet kom samme dag.');
     expect(forholdspunktet.getByRole('textbox', { name: /Forholdet/ })).toBeInTheDocument();
-    expect(screen.getByLabelText('Forbehold, Valgfri')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Forbehold, Valgfri' })).toBeInTheDocument();
     // Hjemmelen står til høyre på linja med overskriften, som tekst og ikke som merke («Høyst tre
     // nivåer» i `system.md`, oppdragsgiver 16.11).
     expect(forholdet.parentElement).toHaveTextContent(/pkt\. 32\.3$/);
@@ -343,7 +343,7 @@ describe('vilkåret i punktene ved skjemaet (#2182, svar B 19.11)', () => {
     await radio('Ja, varselet kom for sent');
     await radio('Enig i at pålegget innebærer en endring');
     const punktene = screen.getByRole('region', { name: 'Punktene i brevet' });
-    const linjer = [...punktene.querySelectorAll('.punktstatus')].map((p) =>
+    const linjer = [...punktene.querySelectorAll('.status')].map((p) =>
       [...p.children].map((c) => c.textContent!.replaceAll('\u00a0', ' '))
     );
     expect(linjer.slice(0, 2)).toEqual([

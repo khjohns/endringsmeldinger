@@ -300,6 +300,7 @@ describe('Varden-tokenene i theme.css med Lyng (#2575)', () => {
       '--varden-ark',
       '--varden-stoette',
       '--varden-arbeid',
+      '--varden-ramme',
       '--r-knapp',
       '--r-kort',
       '--r-merke',

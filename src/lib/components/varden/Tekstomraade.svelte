@@ -13,7 +13,7 @@
     skjultTillegg,
     merketAv,
     hjelp = null,
-    rader = 3,
+    rader,
     vokser = false,
     verdi = $bindable(),
     felt = $bindable(null),
@@ -33,6 +33,7 @@
     /** ID-en til labelen når den står utenfor feltet. */
     merketAv?: string;
     hjelp?: string | null;
+    /** Høyden i linjer, 3 uten `vokser`. Med `vokser` er det høyden før teksten, ellers seks linjer. */
     rader?: number;
     /** Feltet vokser med teksten, så én setning ikke står i en stor tom boks. */
     vokser?: boolean;
@@ -90,8 +91,11 @@
     {id}
     class="feltramme"
     data-feltfeil={feil ? '' : undefined}
-    rows={rader}
+    rows={rader ?? 3}
     class:vokser
+    style:--vokser-fra={vokser && rader
+      ? `calc(${rader}lh + 2 * var(--spacing-3) + 2px)`
+      : undefined}
     bind:value={verdi}
     bind:this={felt}
     aria-labelledby={merketAv}
@@ -116,7 +120,7 @@
     resize: vertical;
   }
   textarea.vokser {
-    min-height: 6lh;
+    min-height: var(--vokser-fra, 6lh);
     resize: none;
     overflow: hidden;
   }

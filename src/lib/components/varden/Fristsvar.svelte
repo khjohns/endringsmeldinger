@@ -88,7 +88,6 @@
     valg = $bindable(tomtFristsvar()),
     onbrevkontroll,
     onforkast,
-    onvedsiden,
     onforholdet,
     lagtTil = null,
     onavbrudd,
@@ -102,8 +101,6 @@
     onbrevkontroll: (k: TilBrevkontrollen) => void;
     /** BH har bekreftet at utkastet skal forkastes. */
     onforkast: () => void;
-    /** Brevet leses i en ramme ved siden av skjemaet, eller ikke lenger. */
-    onvedsiden?: (vedSiden: boolean) => void;
     /** Åpner siden for forholdet uten å forkaste svarutkastet. */
     onforholdet?: () => void;
     /** Korrespondansen svaret legges til fra (OV-U80, OV-U98), eller `null`. */
@@ -390,6 +387,13 @@
         return {
           ...p,
           aktiv: foerstePunkt === p.punkt,
+          anker: fristspoersmaalForPunkt(p.punkt)
+            ? `${uid}-sp-${p.punkt === '33.4' ? 'varsel' : p.punkt === '33.6.2' ? 'foresporsel' : p.punkt}`
+            : frister.some((f) => f.id === p.punkt)
+              ? flere
+                ? `${uid}-post-${p.punkt}`
+                : `${uid}-sp-dager`
+              : undefined,
           linjer: fraBrevet.length
             ? fraBrevet
             : (status.length ? status : [SKJEMA.ikkeBesvart]).map((tekst) => ({
@@ -573,7 +577,6 @@
   {onendre}
   {onlagttil}
   bind:tekster={valg}
-  {linjer}
   {virkninger}
   {mangler}
   {postliste}
@@ -581,9 +584,8 @@
   {skjemapunkter}
   {onbrevkontroll}
   {onforkast}
-  {onvedsiden}
 >
-  {#snippet spoersmaal(feil, begrunnelse, overskrift)}
+  {#snippet spoersmaal(feil, begrunnelse, overskrift, brevetsOverskrift)}
     <!-- Dagene byggherren måtte forstå står først i fristen når kravet er spesifisert for sent
          (D-5), så dagene byggherren godkjenner om kravet kom i tide (U-14, D-5, prototypen
          `fristkrav-te.html#svar`). -->
@@ -818,7 +820,7 @@
     }}
     {@const rekkefoelgen = iBrevetsRekkefoelge(
       skjemaetsRekkefoelge,
-      overskrift,
+      brevetsOverskrift,
       forrige.rekkefoelge
     )}
     <div class="seksjonene" onchangecapture={huskValget} {@attach tilbakeTilValget(rekkefoelgen)}>
@@ -829,8 +831,7 @@
 
     <Spoersmaal
       id={`${uid}-sp-dager`}
-      aktiv={!flere &&
-        (foersteSporsmaal === 'dager' || foersteSporsmaal === 'dager_maatte_forstaa')}
+      aktiv={foersteSporsmaal === 'dager' || foersteSporsmaal === 'dager_maatte_forstaa'}
       tittel={FRISTSVAR.dagerTittel}
       hjemmel={['33.5', '33.7']}
     >
@@ -851,7 +852,6 @@
         kolonne={SVARSKJEMA.fristKolonne}
         navn={(f) => f.navn}
         brevoverskrift={(f) => overskrift(f.id) ?? temanavn(temaene, f.id)}
-        aktiv={(f) => foerstePunkt === f.id}
         krever={(f) => FRISTSVAR.teKrever(f.dager)}
         kravet={(f) => dager(f.dager)}
         {leselinje}

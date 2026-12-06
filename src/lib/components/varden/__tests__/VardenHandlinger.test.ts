@@ -84,7 +84,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(screen.queryByRole('button', { name: /Ta stilling/ })).toBeNull();
   });
 
-  it('etter svaret på vederlagskravet er primærhandlingen for TE «Oppdater kravet», og skjemaet sier at svaret ikke kan godtas her etter sendingen, uten å si at tilbudet avslås (oppdragsgiver 06.11, #1631, U-6 og D-6 i BF-44, MM-U34 punkt 1)', async () => {
+  it('etter svaret på vederlagskravet er primærhandlingen for TE «Oppdater kravet», uten å si at tilbudet avslås (oppdragsgiver 06.11, #1631, U-6 og D-6 i BF-44, MM-U34 punkt 1)', async () => {
     const demosak = lagDemosak(finnForloep('BF-04')!, 'te-har-mottatt-svaret', 'TE');
     const kjernesak = lagKjernesak({
       sakId: demosak.sakId,
@@ -102,9 +102,9 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(primaer).not.toHaveAttribute('aria-describedby');
     expect(kortet.getByRole('button', { name: /^Godta svaret/ })).toBeTruthy();
     await fireEvent.click(primaer);
-    expect(
-      screen.getByText(/Du kan ikke godta det svaret her etter at du har sendt brevet/)
-    ).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: /^Forbehold/ })).toHaveAccessibleDescription(
+      'Skriv forbehold som ikke står andre steder i skjemaet.'
+    );
     expect(document.body.textContent).not.toMatch(/avslår tilbudet/);
   });
 

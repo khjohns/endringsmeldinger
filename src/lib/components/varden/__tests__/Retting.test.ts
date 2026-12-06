@@ -247,12 +247,11 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
     expect(
       await screen.findByText(/^Datoen for varselet er 10\. oktober 2026, rettet i brev 3\./)
     ).toBeTruthy();
-    // Påminnelsen ved det første kravet viser datoen som gjelder i egen setning (U-5).
+    // Varselet står i én del i skjemaet, så datoen som gjelder, står én gang (U-6 i BF-20, #2697).
+    expect(screen.getAllByText(/Datoen for varselet er 10\. oktober 2026/)).toHaveLength(1);
     expect(
-      screen.getByText(
-        /^Varsel etter punkt\s33\.4 i totalentreprenørens brev av 14\. oktober 2026\. Datoen for varselet er 10\. oktober 2026, rettet i brev 3\.$/
-      )
-    ).toBeTruthy();
+      screen.queryByRole('heading', { name: 'Varsler om fristforlengelse i saken' })
+    ).toBeNull();
     const begrunnelse = screen.getByRole('textbox', { name: /^Begrunnelse/ });
     await fireEvent.input(begrunnelse, { target: { value: 'Pelingen tar lengre tid.' } });
     await fireEvent.click(screen.getByRole('button', { name: 'Rett datoen i et eget brev' }));

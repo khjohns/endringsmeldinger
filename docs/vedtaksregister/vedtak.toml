@@ -18697,6 +18697,165 @@ anbefalt = true
 kilde = "hovedplanen"
 tekst = "Et varsel løsningen utleder av vederlagskravet, hindrer det ikke."
 
+[[gruppe.vedtak]]
+id = "VS-U105"
+dato = 2026-12-06
+hvem = "oppdragsgiver"
+kilde = ["#2714"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål 1 ordrett slik det ble lagt fram 06.12 i en direkte økt og ført i [#2714](https://github.com/khjohns/endringsmeldinger/issues/2714#issuecomment-7452800127).
+
+## Spørsmål 1: Hva beskrivelsen i varselet om justering av enhetsprisene gjelder
+
+Bakgrunn: Samlevedtaket for sent varsel, versjon 4 (VS-U96), punkt 27 sier at hvert varsel etter punkt 34.3.3 første ledd og punkt 34.4 har
+«en beskrivelse av arbeidet det gjelder», og at totalentreprenøren kan sende flere varsler i samme
+brev, «ett for hvert arbeid». Punkt 34.3.3 knytter varslingsplikten til «forhold som gir grunnlag
+for slik justering», og punkt 34.3.2 annet ledd nevner omfanget eller antallet av
+endringsarbeider og tidspunktet for endringsarbeidet. Et slikt forhold er ikke alltid ett arbeid.
+
+- **A (anbefalt):** Et varsel etter punkt 34.3.3 første ledd har en beskrivelse av forholdet som
+  gir grunnlag for justeringen, og totalentreprenøren kan sende ett varsel for hvert forhold i
+  samme brev. Et varsel etter punkt 34.4 har som før en beskrivelse av arbeidet det gjelder, ett
+  for hvert arbeid. Ellers gjelder VS-U96 punkt 27 uendret: beskrivelsen står i brevet, er
+  påkrevd i et varsel sendt fra løsningen og valgfri ved registrering, og løsningen leser ikke av
+  beskrivelsen hva varselet gjelder. Forhold: endrer VS-U96 punkt 27. Valget av varsel per kravpost (VS-U96 punkt 23) står, så ett varsel kan gjelde flere kravposter.
+- **B:** Som i dag: begge varslene har en beskrivelse av arbeidet det gjelder, ett for hvert
+  arbeid.
+
+Anbefaling: A. Beskrivelsen følger det bestemmelsen knytter varselet til. Valget styrer
+budskapet i ledeteksten, hjelpeteksten, teksten når beskrivelsen mangler, og brevteksten for
+varselet etter punkt 34.3.3.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 06.12, ordrett ([#2714](https://github.com/khjohns/endringsmeldinger/issues/2714#issuecomment-7452800127)): «A, A, A. Men selv om dato er valgfri, må selv om dato ikke er oppgitt, BH kunne gjøre gjeldende at varsel er fremsatt for sent»'''
+forhold = [{ art = "endrer", vedtak = "vs-u96" }]
+folge = '''
+Gjelder punkt 27 i VS-U96, for varselet etter punkt 34.3.3: beskrivelsen gjelder forholdet, ikke arbeidet. Ordlyden i skjemaet og brevet er design. Bygges i PR-en for skjemaet.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Et varsel etter punkt 34.3.3 første ledd har en beskrivelse av forholdet som gir grunnlag for justeringen, og totalentreprenøren kan sende ett varsel for hvert forhold i samme brev. Et varsel etter punkt 34.4 har som før en beskrivelse av arbeidet det gjelder, ett for hvert arbeid. Ellers gjelder VS-U96 punkt 27 uendret: beskrivelsen står i brevet, er påkrevd i et varsel sendt fra løsningen og valgfri ved registrering, og løsningen leser ikke av beskrivelsen hva varselet gjelder. Forhold: endrer VS-U96 punkt 27. Valget av varsel per kravpost (VS-U96 punkt 23) står, så ett varsel kan gjelde flere kravposter.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Som i dag: begge varslene har en beskrivelse av arbeidet det gjelder, ett for hvert arbeid.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U106"
+dato = 2026-12-06
+hvem = "oppdragsgiver"
+kilde = ["#2714"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål 2 ordrett slik det ble lagt fram 06.12 i en direkte økt og ført i [#2714](https://github.com/khjohns/endringsmeldinger/issues/2714#issuecomment-7452800127).
+
+## Spørsmål 2: Datoen forholdet forelå, i varselet om justering av enhetsprisene
+
+Bakgrunn: Punkt 34.3.3 første ledd lar fristen løpe «etter at det foreligger forhold som gir
+grunnlag for slik justering». Det er et objektivt tidspunkt, ikke når parten ble klar over
+forholdet, slik punkt 32.2, 33.4 og 34.1.3 sier. I dag har varselet bare datoen det ble sendt: serverens dato for et varsel fra løsningen (DRF-03), eller datoen totalentreprenøren oppgir for et brev sendt utenfor (VS-U96 punkt 21).
+For punkt 34.1.3 kan totalentreprenøren oppgi når totalentreprenøren ble klar over at utgiftene
+ville påløpe (samlevedtaket for varslingsdatoen, versjon 3, punkt 12).
+
+- **A (anbefalt):** Varselet etter punkt 34.3.3 har ingen dato for når forholdet forelå. Brevet
+  har sendedatoen. Løsningen avgjør ikke om varselet kom i tide. Forhold: presiserer VS-U96
+  punkt 21.
+- **B:** Totalentreprenøren kan oppgi datoen forholdet som gir grunnlag for justeringen, forelå,
+  i varselet sendt fra løsningen, ved registrering og i kravet når kravet er varselet for en
+  kravpost (VS-U96 punkt 22). Opplysningen er valgfri og står i brevet ved siden av
+  sendedatoen. Totalentreprenøren kan senere supplere eller oppgi en annen dato som et nytt
+  utsagn, og det sendte brevet står uendret. Løsningen avviser en dato senere enn sendedatoen
+  og avgjør ikke om varselet kom i tide. Forhold: utvider VS-U96 punkt 21 og 27.
+- **C:** Som B, men datoen er påkrevd i et varsel sendt fra løsningen og i kravet når kravet
+  er varselet for en kravpost.
+
+Anbefaling: A. Kunnskapsdatoen etter punkt 34.1.3 er en opplysning bare totalentreprenøren har.
+Når forholdet forelå, kan begge parter vurdere ut fra saken. Etter punkt 34.3.2 annet ledd vokser
+forholdet ofte fram over flere endringer og har sjelden én dato. En dato totalentreprenøren
+oppgir, står i brevet som det sa da (MM-U60), og kan brukes mot totalentreprenøren uten å
+tilføre løsningen noe den leser.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 06.12, ordrett ([#2714](https://github.com/khjohns/endringsmeldinger/issues/2714#issuecomment-7452800127)): «A, A, A. Men selv om dato er valgfri, må selv om dato ikke er oppgitt, BH kunne gjøre gjeldende at varsel er fremsatt for sent»'''
+forhold = [{ art = "presiserer", vedtak = "vs-u96" }]
+folge = '''
+Gjelder punkt 21 i VS-U96. Vedtaksteksten er alternativ A med tilføyelsen i svaret: byggherren kan gjøre gjeldende at varselet kom for sent, uten at en dato er oppgitt. Kjernen har allerede innsigelsen uten vilkår om dato (VS-U57).'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Varselet etter punkt 34.3.3 har ingen dato for når forholdet forelå. Brevet har sendedatoen. Løsningen avgjør ikke om varselet kom i tide. Byggherren kan likevel gjøre gjeldende at varselet kom for sent. Forhold: presiserer VS-U96 punkt 21.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Totalentreprenøren kan oppgi datoen forholdet som gir grunnlag for justeringen, forelå, i varselet sendt fra løsningen, ved registrering og i kravet når kravet er varselet for en kravpost (VS-U96 punkt 22). Opplysningen er valgfri og står i brevet ved siden av sendedatoen. Totalentreprenøren kan senere supplere eller oppgi en annen dato som et nytt utsagn, og det sendte brevet står uendret. Løsningen avviser en dato senere enn sendedatoen og avgjør ikke om varselet kom i tide. Forhold: utvider VS-U96 punkt 21 og 27.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Som B, men datoen er påkrevd i et varsel sendt fra løsningen og i kravet når kravet er varselet for en kravpost.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U107"
+dato = 2026-12-06
+hvem = "oppdragsgiver"
+kilde = ["#2714"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål 3 ordrett slik det ble lagt fram 06.12 i en direkte økt og ført i [#2714](https://github.com/khjohns/endringsmeldinger/issues/2714#issuecomment-7452800127).
+
+## Spørsmål 3: Om kunnskapsdatoen etter punkt 34.1.3 fortsatt skal være valgfri
+
+Bakgrunn: I påberopelsen er datoen påkrevd i et krav fra løsningen (samlevedtaket for
+varslingsdatoen, versjon 3, punkt 2). Løsningen leser
+den: et varsel kan ikke være sendt før den (VS-U58), og fristkravet viser antall kalenderdager
+etter den. Kunnskapsdatoen etter punkt 34.1.3 er valgfri og kan suppleres senere (samlevedtaket
+for varslingsdatoen, versjon 3, punkt 12–14). Løsningen leser den for kontrollene i punkt 12a
+og 12b, for om kravet er varselet (punkt 9), og viser den i brevet og ved byggherrens svar
+(punkt 15). Ingen av dem avgjør om varselet kom i tide.
+
+- **A (anbefalt):** Som i dag: kunnskapsdatoen etter punkt 34.1.3 er valgfri, og kan suppleres
+  senere.
+- **B:** Kunnskapsdatoen er påkrevd i et særskilt varsel etter punkt 34.1.3 annet ledd sendt fra
+  løsningen, og i vederlagskravet når det er det første varselet løsningen kjenner om det kravet.
+  Den er ikke påkrevd når datoen alt er oppgitt i løsningen (punkt 12b), og ved registrering av
+  et brev sendt utenfor løsningen er den valgfri. Forhold: endrer samlevedtaket for
+  varslingsdatoen, versjon 3, punkt 13.
+
+Anbefaling: A. Varselet skal gis uten ugrunnet opphold, også når totalentreprenøren ennå ikke vet
+sikkert når utgiftene ble kjent. Et påkrevd felt kan forsinke varselet eller få fram en dato
+totalentreprenøren ikke står inne for. Kontrakten krever ingen dato i varselet, og prøven er når
+totalentreprenøren *burde* ha blitt klar over det, som den oppgitte datoen ikke avgjør. I
+påberopelsen bygger kontrollen av rekkefølgen og fristkravet på datoen, og der er den påkrevd.
+I punkt 34.1.3 leser løsningen den bare når den er oppgitt, og ingen regel krever den.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 06.12, ordrett ([#2714](https://github.com/khjohns/endringsmeldinger/issues/2714#issuecomment-7452800127)): «A, A, A. Men selv om dato er valgfri, må selv om dato ikke er oppgitt, BH kunne gjøre gjeldende at varsel er fremsatt for sent»'''
+forhold = [{ art = "presiserer", vedtak = "vs-u86" }]
+folge = '''
+Gjelder punkt 13 i VS-U86. Vedtaksteksten er alternativ A med tilføyelsen i svaret. Kjernen krever allerede byggherrens standpunkt til om det særskilte varselet kom i tide, uavhengig av datoen.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Som i dag: kunnskapsdatoen etter punkt 34.1.3 er valgfri, og kan suppleres senere. Byggherren kan gjøre gjeldende at det særskilte varselet kom for sent, også når totalentreprenøren ikke har oppgitt datoen.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Kunnskapsdatoen er påkrevd i et særskilt varsel etter punkt 34.1.3 annet ledd sendt fra løsningen, og i vederlagskravet når det er det første varselet løsningen kjenner om det kravet. Den er ikke påkrevd når datoen alt er oppgitt i løsningen (punkt 12b), og ved registrering av et brev sendt utenfor løsningen er den valgfri. Forhold: endrer samlevedtaket for varslingsdatoen, versjon 3, punkt 13.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Endringsordre og forsering"
 etter = '''
@@ -34248,6 +34407,61 @@ Samlevedtaket er et *vedtak* med designdel og beslutningsdel.
 - Når godkjenningen bygges, og at den siste godkjenningen sender, står i GFK-U5 og GFK-U7.
 
 **Samler:** GFK-U1, GFK-U2, GFK-U6 og GFK-U8–GFK-U15.
+
+##### <a id="samlevedtak-godkjenningskjeden-2"></a>Samlevedtaket for fullmakten og godkjenningen, versjon 2 (GFK-U34)
+
+Teksten under er samlevedtaket [GFK-U34](#gfk-u34), vedtatt 04.12 av oppdragsgiver, slik det ble
+lagt fram i [vurderingen](../vedtaksregister/vurdering-godkjenningen-to-representanter-2026-12-04.md)
+som spørsmål 12, med svaret A. Grunnlaget er byggherrens prosedyre for endringsordre og KOE, slik
+oppdragsgiver gjenga den 04.12 i vurderingen. Samlevedtaket opphever [GFK-U30](#gfk-u30) og
+[GFK-U5](#gfk-u5). «s2» er andre setning i svaret.
+
+Samlevedtaket er et *vedtak* med beslutningsdel.
+
+1. Et svar fra byggherren som går gjennom fullmakten, også et avslag og et svar der verdien ikke
+   kan regnes, sendes når saksbehandleren har lagt det fram og en godkjenner har godkjent det.
+   Godkjenneren er en annen enn saksbehandleren og har fullmakt etter fullmaktsmatrisen til
+   verdien etter [GFK-U29](#samlevedtak-verdien), eller ubegrenset fullmakt når verdien ikke kan
+   regnes. Den som har ubegrenset fullmakt, sender ikke alene. (10 A; svaret 04.12 s2)
+2. Svaret på forseringsvarselet ([FO-U10](#samlevedtak-forsering) punkt 11) og byggherrens
+   innlegg ([GFK-U33](#gfk-u33)) går ikke gjennom godkjenningen. (7 A s3)
+3. Saksbehandleren og godkjenneren er medlemmer av prosjektet i et kontraktsteam på byggherrens
+   side. Mer kontrollerer ikke løsningen. Saksbehandleren velger godkjenneren blant disse.
+   (svaret 04.12 s1 og s3; 3 B s1)
+4. Godkjenneren bekrefter i løsningen at den har fullmakten etter punkt 1. Løsningen kontrollerer
+   ikke bekreftelsen, og uten den kan svaret ikke sendes. (5 A, med «den av de to» endret til
+   «godkjenneren»)
+5. Godkjenningen i løsningen, med identitet og tidspunkt i journalen, er den elektroniske
+   underskriften byggherrens prosedyre krever. (4 A s1)
+6. Brevet har saksbehandleren og godkjenneren som underskrivere. Avsenderen i journalen er
+   godkjenneren. Stillingen er den underskriveren selv har oppgitt i løsningen. (8 A, uten den
+   eksterne rådgiveren)
+
+###### Beslutningsdel
+
+- Godkjenneren logger inn med Catenda, og godkjenningen bygges uten å vente på Entra ID.
+  (4 A s1–s2) HR-dataene brukes ikke. (følger av 3 B og punkt 3)
+- At godkjenningen sender svaret med det samme, står i [GFK-U7](#gfk-u7), med [EO-U25](#eo-u25).
+
+###### Endret innhold
+
+- **E1** Lederkjeden fra HR-dataene, rollene, grensene per rolle og HR-kopien faller bort
+  (GFK-U30 punkt 1–6, designdelen og beslutningsdelen). Driften registrerer ikke lenger roller
+  eller grenser. Leddet om roller driften ikke har registrert, i FO-U10 punkt 11, blir uten
+  innhold.
+- **E2** Den som har ubegrenset fullmakt, sender ikke lenger alene (GFK-U29 punkt 10 første
+  ledd). Der GFK-U29 punkt 2 og 9 og beslutningsdelen i EO-U39 sier «krever hele kjeden», gjelder
+  punkt 1 her med ubegrenset fullmakt.
+- **E3** Godkjenneren er medlem av et kontraktsteam på byggherrens side og har den samme
+  tilgangen som andre medlemmer av teamet. Tilgangen for en godkjenner uten medlemskap (GFK-U30
+  punkt 7, som samlet GFK-U9) faller bort.
+- **E4** Underskriften: «den siste godkjenneren» i LV-U88 punkt 6 er godkjenneren etter punkt 1,
+  og stillingen hentes ikke fra HR-dataene (LV-U65 s1). GFK-U32 og EO-U39 punkt 3, med to
+  underskrifter, står.
+- **E5** Får brevet nytt nummer etter [GFK-U31](#gfk-u31), godkjenner godkjenneren på nytt.
+  Tredje setning i GFK-U31, om rollen, HR-kopien og grensen, faller bort.
+
+**Opphever:** GFK-U30 og GFK-U5.
 '''
 
 [[gruppe.vedtak]]
@@ -35803,6 +36017,107 @@ anbefalt = true
 navn = "B"
 tekst = '''
 Byggherrens innlegg går gjennom godkjenningen etter fullmakten. Fordi verdien ikke kan regnes, kan den som har ubegrenset fullmakt, sende innlegget alene, og alle andre trenger hele kjeden.'''
+forkastet = true
+
+
+[[gruppe.vedtak]]
+klasse = "vedtak"
+beslutningsdel = "avsnittet «Beslutningsdel» i samlevedtaket"
+id = "GFK-U34"
+dato = 2026-12-04
+hvem = "oppdragsgiver"
+kilde = ["#818"]
+sporsmal = '''
+Spørsmålene 1–12 og svarene står ordrett i [vurderingsfila](https://github.com/khjohns/endringsmeldinger/blob/277f281ccdcd9eaa8c138b15beb94daa6b4fe4a2/docs/vedtaksregister/vurdering-godkjenningen-to-representanter-2026-12-04.md). Spørsmål 12 ordrett, med punkt 1–6 og følgene i samme fil under «Spørsmål 12: lesningen av svaret»:
+
+**12. Utkastet etter svaret 04.12 (juridisk).** Punkt 1–6 erstatter punkt 1–8 i utkastet over.
+- **A (anbefalt):** Ja, som punkt 1–6, med følgene.
+- **B:** Som A, men har saksbehandleren selv fullmakten, kan en annen i teamet godkjenne uten fullmakt.'''
+valgt = "12 A"
+svar = '''
+Oppdragsgiver 04.12, ordrett. Spørsmål 1–4: «A, A, B, A». Spørsmål 5–9: «A, B, A, A. A». Spørsmål 10 og 11: «Dropp dette med ekstern rådgiver. Fullmaktshaver må uansett godkjenne. Hvis brukere/saksbehandler først har tilgang (medlem av prosjekt og riktig team) så er det tilstrekkelig. Ellers: 10 A». Spørsmål 12: «A». Det er 12 A.'''
+forhold = [
+  { art = "opphever", vedtak = "gfk-u30" },
+  { art = "opphever", vedtak = "gfk-u5" },
+  { art = "endrer", vedtak = "gfk-u29" },
+  { art = "endrer", vedtak = "gfk-u31" },
+  { art = "endrer", vedtak = "eo-u39" },
+  { art = "endrer", vedtak = "lv-u65" },
+  { art = "endrer", vedtak = "lv-u88" },
+]
+folge = '''
+Teksten står under tabellen, i [Samlevedtaket for fullmakten og godkjenningen, versjon 2](#samlevedtak-godkjenningskjeden-2). Alternativ 12 A ble stilt som «Ja, som punkt 1–6, med følgene.» og står her i vedtaksform. De forkastede alternativene fra spørsmål 1–10 står med nummeret. Spørsmål 6 og 11 er ikke ført med forkastede alternativer, og heller ikke den delen av 2 A som gjaldt den eksterne rådgiveren, fordi svaret 04.12 tok ut den eksterne rådgiveren og bekreftelsen av ansettelsen. Prøvingen mot vedtakene og kontrollen av utkastet står i vurderingsfila. Står: GFK-U7, GFK-U32, GFK-U33 og EO-U39 punkt 3. Bygges i #818.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "12 A"
+tekst = '''
+Utkastet i spørsmål 12 i vurderingsfila gjelder som samlevedtaket for fullmakten og godkjenningen, versjon 2, med punkt 1–6 og følgene. Det opphever GFK-U30 og GFK-U5.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "12 B"
+tekst = '''
+Som A, men har saksbehandleren selv fullmakten, kan en annen i teamet godkjenne uten fullmakt.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "1 B"
+tekst = '''
+Som i dag: lederlinja oppover, til og med den første med dekkende grense.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "2 B"
+tekst = '''
+To godkjennere i tillegg til saksbehandleren, alltid.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "3 A"
+tekst = '''
+Saksbehandleren velger godkjenneren blant dem driften har registrert med en rolle etter skriftlig bestilling fra byggherren. Løsningen kontrollerer at grensen dekker verdien. HR-dataene brukes ikke.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "3 C"
+tekst = '''
+Som i dag: kjeden hentes fra HR-dataene.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "4 B"
+tekst = '''
+Som A, men brevet signeres i tillegg i en egen løsning for elektronisk signatur.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "5 B"
+tekst = '''
+Godkjenneren bekrefter alltid at minst én av de to har fullmakt til verdien, eller ubegrenset fullmakt når verdien ikke kan regnes. Løsningen kontrollerer ikke bekreftelsen.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "7 B"
+tekst = '''
+Som A, men den som har ubegrenset fullmakt, kan sende alene, som i dag.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "8 B"
+tekst = '''
+Som A, men stillingen registreres av driften.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "9 B"
+tekst = '''
+Én post per svar, som endrer enkeltpunktene i GFK-U30.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "10 B"
+tekst = '''
+«Et svar fra byggherren i en KOE-sak og endringsordren i en EO-sak …», som spørsmål 7. Svaret på vederlagskravet i forseringssaken og registreringen i en EO-sak krever da ikke to representanter.'''
 forkastet = true
 
 [[gruppe]]
@@ -43439,3 +43754,91 @@ vedtatt = "21.09"
 folge = '''
 Journalen bevares. Kryptografisk sletting bygges ikke. Tiltakene er MS-04 og MS-05.
 Bevaringstid og øvrige regler er ikke fastsatt (B-05)'''
+
+[[gruppe.vedtak]]
+id = "LV-U95"
+dato = 2026-12-06
+hvem = "oppdragsgiver"
+kilde = ["#2689", "#1901"]
+klasse = "design"
+bindende_i = ["lv-u75"]
+sporsmal = '''
+Stilt i tekst 06.12 i den direkte økta for #2689, etter at oppdragsgiver hadde pekt på feltet «Ditt standpunkt til svaret i brev x» i ny versjon av kravet: «Burde ikke forbehold være nederst som det er for andre kravskjema - i hvert fall BH svar.» og «Sett bort fra vedtak, noen grunn til å behandle krav og svarskjema ulikt her? Bør være likt for vederlag og for frist også. Kravskjema for vederlag har vel den beste løsningen - med felt som ekspanderer etter behov». Økta svarte at den ikke fant noen grunn til forskjellen. Vederlagskravet har forbeholdet som egen seksjon sist, fristkravet har ikke forbeholdet ennå, byggherrens svarskjema har det som et felt sist under «Begrunnelse», og standpunktet i en ny kravversjon står først (LV-U75). Forslaget: ett mønster i alle fire skjemaene, der «Forbehold» er en egen valgfri seksjon sist i skjemaet og sist i brevet, og der standpunktet til svaret i en ny kravversjon er en del av forbeholdet. Anbefaling: A.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 06.12, ordrett: «Ja, gå videre slik». Valgt: A.'''
+forhold = [{ art = "endrer", vedtak = "lv-u75" }]
+folge = '''
+Endrer plasseringen av standpunktet i LV-U75. Bygges i #2720.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+I en ny kravversjon skriver totalentreprenøren standpunktet til byggherrens svar i forbeholdet (LV-U74), som står sist i brevet. Kravet har ikke et eget felt for standpunktet. Brevet har fortsatt ingen henvisningssetning, og byggherrens svar står under Deres ref. (LV-U50). Forhold: endrer LV-U75. Kostnaden for byggherren er den samme som i LV-U75: skriver totalentreprenøren ikke noe, ser han ikke av brevet om svaret bestrides.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Standpunktet til byggherrens svar er fortsatt et eget valgfritt felt, men det står sist i brevet, foran forbeholdet. Forhold: endrer LV-U75.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+LV-U75 står. Feltet for standpunktet flyttes sist i skjemaet, men teksten står fortsatt først i brevet, rett etter setningen om at kravet erstatter et tidligere krav.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "LV-U96"
+dato = 2026-12-06
+hvem = "oppdragsgiver"
+kilde = ["#1901", "#2723"]
+klasse = "design"
+bindende_i = ["lv-u75"]
+sporsmal = '''
+Stilt i tekst 06.12 i språkrunden for kravskjemaene (#1901). Økta foreslo en kortere hjelpetekst ved forbeholdet i en ny kravversjon, med standpunktet til svaret og påminnelsen om et tilbud fra byggherren, og en post som endrer LV-U95. Oppdragsgiver svarte med egne ord.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 06.12, ordrett: «Tenk litt helhetlig på dette. Mm-u34 peker på skjema, ikke hjelpteksten. Dette er vel mer naturlig i en brevkontroll at svar/krav ikke eleler er en ansept av BHs tilbud. Standpunktet fremgår av seg selv ved at TE fyller ut skjema. Det samme gjelder for BH. Forbehold er kun det; for å angi forbehold som ellers ikke fanges opp av skjema.» Og: «Både TE og BH kun "Skriv forbehold som ikke står ellers i skjemaet."» Valgt: A, oppdragsgivers ord i vedtaksform.'''
+forhold = [{ art = "endrer", vedtak = "lv-u95" }]
+folge = '''
+Hjelpeteksten og påminnelsen i brevkontrollen føres i U-20 i BF-14 i #2723. Bygges i #2723.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Standpunktet til byggherrens svar i en ny kravversjon går fram av at totalentreprenøren fyller ut skjemaet. Det samme gjelder for byggherren. Forbeholdet er bare for forbehold som skjemaet ellers ikke fanger opp. Forhold: endrer LV-U95.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Hjelpeteksten ved forbeholdet i en ny kravversjon sier at standpunktet til byggherrens svar skrives der, også til et tilbud fra byggherren, og at svaret ikke kan godtas etter at brevet er sendt (LV-U95).'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "KA-U90"
+dato = 2026-12-06
+hvem = "oppdragsgiver"
+kilde = ["#1901", "#2723"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst 06.12 i språkrunden for kravskjemaene (#1901), etter at oppdragsgiver spurte: «Blir løsningen i dag asymmetrisk for TE og BH? Både krav og svar er i realiteten tilbud, hvis de ikke er en fullt ut sammenfallende aksept med forutgående krav/svar». Økta svarte at løsningen registrerer enighet når byggherrens svar stemmer med kravet (KA-U88 punkt 11), men ikke når en ny kravversjon stemmer med byggherrens svar. Skal en ny kravversjon som stemmer med byggherrens gjeldende svar, registreres som enighet? A: ja. B: nei, totalentreprenøren bruker aksepten. C: regelen i B, og brevkontrollen varsler når den nye versjonen har det byggherren godkjente. Anbefaling: C. Oppdragsgiver svarte med rettelser til utkastet og formulerte regelen.'''
+valgt = "C"
+svar = '''
+Oppdragsgiver 06.12, ordrett: «Anbefaling: C, men utkastet bør rettes på fire punkter før det legges fram.» Og: «Regelen og teksten skilles. Regelen er B og følger allerede av KA-U88 punkt 8 og 10. Vedtaket blir én presisering av punkt 10, med A som forkastet: «En ny versjon av kravet registreres ikke som enighet, også når den stemmer med byggherrens svar. Totalentreprenøren godtar svaret med aksepten.» Linja i brevkontrollen er visning og hører hjemme i brukerforløpet.» Og: «Før presiseringen som en egen post, atskilt fra forbeholdet. De endrer ulike punkter, og A skal stå som forkastet ett sted.» Valgt: C, med regelen i oppdragsgivers ordlyd og uten visningsdelen, som hører hjemme i brukerforløpet.'''
+forhold = [{ art = "presiserer", vedtak = "ka-u88" }]
+folge = '''
+Presiserer punkt 10 i samlevedtaket. Varselet i brevkontrollen er design og føres i U-20 i BF-14 i #2723.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+En ny versjon av kravet som stemmer med byggherrens gjeldende svar, registreres som enighet om svaret, slik et svar som stemmer med kravet gjør (KA-U88 punkt 11).'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+En ny versjon av kravet registreres ikke som enighet, også når den stemmer med byggherrens svar. Totalentreprenøren godtar svaret med aksepten.'''
+anbefalt = true

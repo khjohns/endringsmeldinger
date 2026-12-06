@@ -51,7 +51,7 @@
 }
 .tema-varden
   input:is([type='radio'], [type='checkbox']):hover:not(:checked):not(:disabled):not(
-    [aria-invalid='true']
+    [type='checkbox'][aria-invalid='true']
   ) {
   border-color: var(--ink-2);
 }
@@ -71,7 +71,8 @@
   background: var(--ink-4);
   border-color: var(--ink-4);
 }
-.tema-varden input:is([type='radio'], [type='checkbox'])[aria-invalid='true'] {
+/* En gruppe radioknapper står nøytral ved feil, og meldingen står under valgene (#2698). */
+.tema-varden input[type='checkbox'][aria-invalid='true'] {
   border-color: var(--danger);
 }
 @media (prefers-reduced-motion: reduce) {

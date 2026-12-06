@@ -52,7 +52,8 @@ export async function bhSvarerIVarden(): Promise<string[]> {
     target: { value: '60 000' },
   });
   const tittel = within(varselpunktet).getByRole('heading').textContent!;
-  expect(tittel).toMatch(/^\d+\. Varselet om vederlagsjustering/);
+  // Svar A i #2719: seksjonene i svarskjemaet har ikke brevets nummer.
+  expect(tittel).toMatch(/^Varselet om vederlagsjustering/);
   expect(
     within(screen.getByRole('region', { name: 'Punktene i brevet' })).getByText(
       (tekst) => tekst === tittel.replaceAll('\u00a0', ' ')

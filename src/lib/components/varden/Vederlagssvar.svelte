@@ -24,7 +24,7 @@
     varseletFoerBrevet,
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { lesKroner } from '#lib/utils/belop.ts';
+  import { grupperKroner, lesKroner } from '#lib/utils/belop.ts';
   import type { Forutsetning, Vederlagsspoersmaal } from '#kjerne/spor/vederlag/kommando.ts';
   import {
     erSvarPaaVarsel,
@@ -109,7 +109,6 @@
     valg = $bindable(tomtSvar()),
     onbrevkontroll,
     onforkast,
-    onvedsiden,
     onforholdet,
     lagtTil = null,
     onavbrudd,
@@ -123,8 +122,6 @@
     onbrevkontroll: (k: TilBrevkontrollen) => void;
     /** BH har bekreftet at utkastet skal forkastes. */
     onforkast: () => void;
-    /** Brevet leses i en ramme ved siden av skjemaet, eller ikke lenger. */
-    onvedsiden?: (vedSiden: boolean) => void;
     /** Åpner siden for forholdet uten å forkaste svarutkastet. */
     onforholdet?: () => void;
     /** Korrespondansen svaret legges til fra (OV-U80, OV-U98), eller `null`. */
@@ -377,11 +374,13 @@
           : SKJEMA.menerForm(v.form);
     return form && tilbud ? `${form}, ${SKJEMA.kreverTilbudKort}` : form;
   };
+  // Beløpet fra feltet med sifrene gruppert, som i feltet (#2708).
+  const somKroner = (tekst: string) => grupperKroner(tekst) ?? (tekst.trim() || '–');
   const beloepslinje = (beloep: Beloepsvalg | null, delbeloep: string): string | null =>
     beloep === null
       ? null
       : beloep === 'deler'
-        ? `${SKJEMA.deler}: ${delbeloep || '–'} kr`
+        ? `${SKJEMA.deler}: ${somKroner(delbeloep)} kr`
         : SKJEMA[beloep];
   // Valgene for posten etter § 34.1.3 annet ledd til kjernen har standpunktene. Med innsigelsen
   // mot varselet står beløpet under vilkåret, som i brevet (VS-U5).
@@ -396,7 +395,7 @@
         : s.varsletITide
           ? SKJEMA.komITide
           : fastSumISaerskilt
-            ? `${SKJEMA.komForSent}, ${SKJEMA.godkjennerEtterBegrensningen(s.begrenset || '–')}`
+            ? `${SKJEMA.komForSent}, ${SKJEMA.godkjennerEtterBegrensningen(somKroner(s.begrenset))}`
             : SKJEMA.komForSent;
     const beloep = fastSumISaerskilt ? beloepslinje(s.beloep, s.delbeloep) : null;
     return [
@@ -548,6 +547,16 @@
               return {
                 ...p,
                 aktiv: foerstePunkt === p.punkt,
+                anker:
+                  p.punkt === '34.1.2'
+                    ? `${uid}-sp-varsel`
+                    : p.punkt === SAERSKILT
+                      ? `${uid}-sp-saerskilt`
+                      : post
+                        ? flere
+                          ? `${uid}-post-${post.id}`
+                          : `${uid}-sp-post`
+                        : undefined,
                 linjer: [
                   ...(taus ? [{ tekst: taus, lag: null }] : []),
                   ...(fraBrevet.length
@@ -696,7 +705,6 @@
   {onendre}
   {onlagttil}
   bind:tekster={valg}
-  {linjer}
   {alternativer}
   {virkninger}
   {mangler}
@@ -708,7 +716,6 @@
   {onforkast}
   onvedsiden={(v) => {
     vedSiden = v;
-    onvedsiden?.(v);
   }}
   stoettekort={harPost ? kunnskapsdatokortet : undefined}
 >
@@ -973,7 +980,6 @@
           prefiks={uid}
           kolonne={SVARSKJEMA.postKolonne}
           navn={(p) => p.betegnelse}
-          aktiv={(p) => foerstePunkt === p.betegnelse}
           beskrivelse={(p) => p.beskrivelse}
           krever={(p) =>
             etterRegel(p) ? SKJEMA.teKreverRegel(p) : SKJEMA.teTilbyr(krevdI(p), p.pns)}

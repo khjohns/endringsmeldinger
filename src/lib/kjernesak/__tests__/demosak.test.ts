@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import startjournaler from '../../../../docs/domenetabell/brukerforlop/startjournaler.json';
+import { FRISTTABELLEN } from '#kjerne/tester/kjoerer.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { utledJournal } from '#kjerne/utledning/utled.ts';
 import { brevFor, brevfeltene, harTekst } from '../brevtekst.ts';
-import { finnForloep, FORLOEP, lagDemosak, medGjeldendeRegelversjon } from '../demosak.ts';
+import {
+  DEMOMERKING,
+  finnForloep,
+  FORLOEP,
+  lagDemosak,
+  medGjeldendeRegelversjon,
+} from '../demosak.ts';
 
 /** Hver verdi med feltet `regelversjon` i `data`, i alle nivåer. */
 function regelversjonene(data: unknown): unknown[] {
@@ -67,5 +74,14 @@ describe('klokka i demoruta (BF-46 G-1, U-5)', () => {
     expect(sendt.slice(0, 10)).toBe('2026-10-01');
     expect(tekst).toContain('godtar byggherrens svar');
     expect(tekst).not.toContain('etter akseptfristen');
+  });
+});
+
+describe('fristtabellen i demoruta (#2691)', () => {
+  it('demoen har fristtabellen fra kjøringen i minnet og saksruta, og en dato for hver frist i den', () => {
+    expect(DEMOMERKING.kontraktsfrister).toEqual(FRISTTABELLEN);
+    expect(DEMOMERKING.fristdatoer.map((d) => d.fristId)).toEqual(
+      FRISTTABELLEN.map((f) => f.fristId)
+    );
   });
 });

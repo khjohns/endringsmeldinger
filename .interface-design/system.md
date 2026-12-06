@@ -27,6 +27,7 @@ noe et vedtak sier, krever nytt vedtak ([vedtaksskillen](../.claude/skills/vedta
 
 **Lyng** (#2575). Oppdragsgiver 02.12 sa «La oss også endre til fargepalett "Lyng" - tror du finner det i prototype i commit for to dager siden.» og «Erstatter blekk helt.»
 Oppdragsgiver presiserte 02.12 «Tror vi bør være nærmere blekk på mørk modus. Ble litt vel mye Lilla i mørk modus»
+Demoruta (`/demo`) følger Lyng fra 04.12, med samme tokens, skala og kanter som Varden. Den viser Varden, så samme visuelle profil gjelder der.
 Oslo-logoen er fast.
 
 - **Lys modus bruker Lyng. Mørk modus ligger nær Blekk med et svakt lynghint.**
@@ -49,7 +50,9 @@ Oslo-logoen er fast.
 - **Demomerket** «Varden · eksperimentell visning» er nøytralt og bruker ikke utkastfargen.
 - **Skriften er Inter** (`--font-sans`), som før. Varden bruker fem størrelser: 12, 14, 16,
   20 og 24 px, omtrent forholdet 1,2 fra 14 px. 12 px er etiketter og metadata, 14 px er
-  brødtekst og hjelpetekst, og 20 px er overskriftene. Vekt og farge gjør resten av
+  brødtekst og hjelpetekst, og 20 px er overskriftene. I skjemaene er labelen over et felt og
+  spørsmålet over en gruppe valg 16 px, også i en tabellrad som er åpnet (oppdragsgiver 05.12,
+  #2705). Vekt og farge gjør resten av
   hierarkiet (#198). Brevene har egne skrifter, under «Typografi».
 - **Skallet** har et lyst panel til venstre (`--sidebar-bg`, 280 px) over hele høyden, med en
   kantlinje mot arbeidsflaten. En strek på 3 px i `--brand` løper ubrutt øverst over panelet og
@@ -69,24 +72,26 @@ Oslo-logoen er fast.
   partene står en ring som nøkkel mot ringene i brevtråden: åpen for totalentreprenøren og fylt
   for byggherren. Forkortelsene står bare i ringene. Topplinja står over arbeidsflaten, med rollen
   og handlingene som gjelder hele saken. Arbeidet i sporet begynner rett under.
-- **Panelet står fra 1900 px** på sidene for saken, også i skjemaene, så det ikke hopper når
-  parten bytter mellom oversikten og et skjema. Fra 1181 til 1899 px er det felt inn: sakens
-  tittel står i stien, og sporene i en rad under den, med merket «Utkast» (U-16 i
+- **Panelet står fra 1900 px** på sidene for saken, også i skjemaene og når brevet leses ved siden
+  av, så det ikke hopper når parten bytter mellom oversikten og et skjema. Fra 1181 til 1899 px
+  er det felt inn: sakens tittel står i stien, og sporene i en rad under den, med merket «Utkast» (U-16 i
   [BF-44](../docs/domenetabell/brukerforlop/BF-44.md#u-16), #1899). Under 860 px står panelet over
   arbeidet, og sporene står som tre like faner uten rulling, med bare navnet, de uleste og
   merket «Utkast». Under 560 px har fanene de korte navnene fra brevtråden: «Forholdet»,
   «Vederlaget» og «Fristen».
 - **Overskriftene i saken**: sakens tittel er `h1`, i omslaget eller skjult for øyet når panelet er
   felt inn. Siden for sporet er `h2`, tråden `h3` og radene i tråden `h4` (#1908).
-- **Arbeidet er like bredt som et ark**: hovedkolonnen er høyst
-  `--varden-ark`, like bred som brevet, og panelet til høyre er `--varden-stoette` i lesingen,
-  svaret og brevkontrollen. Er det plass til overs, står de samlet og midtstilt, og
-  topplinja og meldingene følger de samme kantene (`--varden-arbeid`).
-- **Et brev har samme bredde der det vises**. Leses brevet ved siden
-  av skjemaet, felles panelet til venstre inn, så begge kolonnene blir omtrent et ark, og
-  høyst et ark. Panelet kommer tilbake når brevet lukkes.
+- **Sidene i saken har én ramme: to ark og mellomrommet**, midtstilt i flaten, i oversikten over
+  sporet, skjemaene og brevkontrollen (#2690, oppdragsgiver 05.12). Hovedkolonnen er alltid det
+  venstre arket, høyst `--varden-ark`, så den har samme plass og samme bredde når parten går fra
+  oversikten til skjemaet og brevkontrollen. Det høyre arket har brevet i full bredde, eller
+  kortet på `--varden-stoette` øverst til venstre i arket. Plassen til høyre for kortet står tom.
+  Er det ikke plass til rammen, blir begge arkene like mye smalere. Topplinja og meldingene følger
+  kantene til rammen.
+- **Et brev har samme bredde der det vises**: det er like bredt som et ark i rammen, ved siden av
+  skjemaet, på oversikten og i brevkontrollen.
 
-Verdiene står i `.tema-varden` i `theme.css`, som Varden og showcasen bruker.
+Verdiene står i `.tema-varden` i `theme.css`, som Varden, showcasen og demoruta bruker.
 [`fargetokens.test.ts`](../src/lib/fargetokens.test.ts) prøver dem, også utkastfargen og
 feltkanten fra #1258.
 
@@ -96,6 +101,9 @@ feltkanten fra #1258.
 - **Fire nivåer blekk.** `--ink` for verdier og overskrifter, `--ink-2` for etiketter
   ved verdier og støttetekst, `--ink-3` for metadata og `--ink-4` for dempet tekst. Alle fire nivåene
   holder 4,5:1 på flatene, så tekst dempes med et nivå og aldri med `opacity`.
+  12 px i `--ink-3` er for metadata som referanse, dato og kilde. En virkning, som at en
+  kravpost trekkes i brevet, og en opplysning som mangler, som en dato parten ikke har oppgitt,
+  står i 14 px i `--ink-2` (#2703).
   [`fargetokens.test.ts`](../src/lib/fargetokens.test.ts) feiler under kravet for
   flatene den lister i `FLATER`, ikke for andre flater eller lokale overstyringer.
 - **Kanter, ikke skygger.** Strukturen tegnes med `--rule`, `--rule-subtle` og
@@ -247,6 +255,13 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   (`varden/Valgfri.svelte`, som `Feltetikett` og `Valg` bruker, oppdragsgiver 16.11). Ordet
   står ikke i labelen, og skjermleseren leser «<label>, Valgfri». Obligatoriske felt har
   `aria-required="true"` uten synlig merke. Appen bruker bare denne ene merkingen.
+- **Forbeholdet er den siste seksjonen i skjemaet**, i kravskjemaene og svarskjemaene for
+  vederlag og frist, som i brevet ([LV-U74](../docs/plans/vedtak.md#lv-u74),
+  [LV-U95](../docs/plans/vedtak.md#lv-u95), #2720). Seksjonen heter «Forbehold» med «Valgfri»,
+  og feltet vokser med teksten (`varden/Forbehold.svelte`). I en ny kravversjon sier
+  hjelpeteksten at standpunktet til svaret står her, og viser til «Godta svaret». Har brevet
+  flere svar, står ett felt per svar under overskriften
+  ([LV-U81](../docs/plans/vedtak.md#lv-u81)).
 - **Én leselinje til du åpner** (#1663). En liste med redigerbare
   elementer, som kravpostene, svarene per post og de besvarte punktene i et skjema, vises som
   leselinjer med faste kolonner, og én leselinje viser det brevet kommer til å si om elementet.
@@ -294,7 +309,8 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   - Et felt er minst 44 px, med kant i `--control-border`, som holder 3:1 mot flaten (WCAG 1.4.11), og `--ink-3` ved hover (oppdragsgiver 18.11). Et tall står til
     høyre med `tabular-nums`, og enheten står i en egen flate i `--surface-inset`.
   - Fokus er ringen i `--control-focus` rundt kortet eller feltet. Inaktivt er `--surface-inset`
-    med `--ink-4`. Feil er kanten i `--danger`, med meldingen under feltet.
+    med `--ink-4`. Feil er kanten i `--danger`, med meldingen under feltet. En gruppe valgkort
+    står nøytral, og meldingen står under valgene (oppdragsgiver 05.12, #2698).
   - Prikken og hakket kommer på 120 ms med ease-out, og ikke når brukeren har valgt redusert
     bevegelse.
 - **Utseendet velges med tre valg:** «Lys», «Mørk» og «Som systemet», som radioknapper i
@@ -488,8 +504,15 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   får «Sendt …», og arket har stiplet kant. I skjemaet står brevhodet foldet sammen til
   tittelen i avsenderens brevskrift og én linje med referansene, og hele brevhodet står i
   brevkontrollen. Seksjonene er punktene i brevet, med samme nummer, og et punkt uten arbeid
-  står som én dempet linje. Punktet som venter på svar, har blekkstreken til venstre og
-  spørsmålet i 20 px. Skjemaet slutter med hilsenen. «Tilbake» står over arket, på samme sted i
+  står som én dempet linje. Unntaket er kravskjemaene for vederlaget og fristen, der skjemaet har
+  en annen rekkefølge enn brevet, og svarskjemaene: der har seksjonene og panelet ikke numrene, og
+  numrene står i brevet og brevkontrollen (svar 2 A i
+  [#2697](https://github.com/khjohns/endringsmeldinger/issues/2697#issuecomment-7440855525), og
+  oppdragsgiver 06.12 for svarskjemaene, svar A i #2719). Svaret på flere varsler i ett brev
+  har fortsatt nummeret per varsel (U-8 i BF-37).
+  Punktet som venter på svar, har blekkstreken til venstre, og
+  spørsmålet har brødtekstens størrelse (oppdragsgiver 05.12, #2696). En åpen post eller frist
+  i punktet er innfelt i `--surface-inset`, uten egen strek. Skjemaet slutter med navnet brevet har på plassen til underskriften, uten hilsen, eller med ingenting når brevhodet ikke har et navn (LV-U90, svar A i [#2701](https://github.com/khjohns/endringsmeldinger/issues/2701)). «Tilbake» står over arket, på samme sted i
   skjemaet og brevkontrollen, og stegviseren («Skriv brevet», «Kontroller og send») øverst i
   panelet. Panelet med hovedlinjene heter «Punktene i brevet», og tidslinja står under det som
   før, selv om prototypen ikke viser den. Det erstatter det gule hodet på utkastkortet og arbeidsraden (`Utkastrad`) når det
@@ -500,7 +523,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     overskrift og ikke merket «Utkast».
   - Under stegviseren står bare «Mottaker» og «Svarer på», fordi avsenderen er parten selv.
     Partene står uten «(BH)» og «(TE)».
-  - «Punktene i brevet» har én linje per punkt, med samme nummer som brevet og skjemaet. Lista
+  - «Punktene i brevet» har én linje per punkt, med samme nummer som brevet. Lista
     gjentar ikke brevteksten.
   - «Når du sender» står rett over avkrysningen, med kant i blekk på `--surface-inset`, og med én
     påstand per setning. Det er der virkningen står, også den som før sto ved handlingen i tråden.
@@ -512,8 +535,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   vises bare når et annet spor er valgt, så statusen aldri står to steder samtidig.
 - **Lesing ved siden av** er én lenkeknapp som veksler mellom «Les brevet ved siden av»
   og «Lukk brevet». Rammen følger brevet og er høyst like høy som vinduet, så et
-  lengre brev ruller i den. Kolonnene er da like brede, og panelet til venstre er felt inn.
-  På smal skjerm står brevet i skjemaet.
+  lengre brev ruller i den. Brevet står i det høyre arket i stedet for kortet. Kolonnene og
+  panelet til venstre står der de sto. På smal skjerm står brevet i skjemaet.
 - **Handlingen står ved brevet den svarer på** på siden for forholdet, og på sidene for kravene
   når de bygges i oppsett B (U-16 i BF-44, #1898, #1906). Den står ved kravet når parten kan svare,
   og ved svaret når parten kan godta det eller sende en ny versjon. Hovedhandlingen er primærknappen,

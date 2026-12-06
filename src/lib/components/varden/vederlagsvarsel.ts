@@ -162,7 +162,7 @@ export function manglerIVarslingen(
         v.utenfor ? VEDERLAGSVARSEL.kanIkkeRegistreres : VEDERLAGSVARSEL.kanIkkeSendes
       );
     if (!v.utenfor && harArbeid(r.hjemmel) && !r.arbeid.trim())
-      legg('arbeid', VEDERLAGSVARSEL.manglerArbeid);
+      legg('arbeid', VEDERLAGSVARSEL.beskrivelse[r.hjemmel].mangler);
     if (r.hjemmel === '34.1.3' && r.klarOver && sendes && r.klarOver > sendes)
       legg('klar-over', KUNNSKAPSDATO.etterBrevet(r.klarOver, sendes));
   }

@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { harProduktivitetspost, kravposterI } from '../spor/vederlag/format.ts';
-import { punkteneMedBegrunnelse, punkteneMedBegrunnelseIKravet } from '../frosset/tekst.ts';
+import { punkteneMedBegrunnelse } from '../frosset/tekst.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { P1, medP1 } from './klient.ts';
 import type { Avsnitt } from '../typer.ts';
@@ -1670,62 +1670,35 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
     expect(innledning.overskrift).toBeUndefined();
   });
 
-  describe('totalentreprenørens standpunkt til svaret i en ny kravversjon (LV-U75)', () => {
+  describe('totalentreprenørens standpunkt til svaret står i forbeholdet, ikke i innledningen (LV-U95)', () => {
     const standpunktet = 'Totalentreprenøren er ikke enig i at kravet kom for sent.';
-    const ingenHenvisning = (avsnitt: Avsnitt[]) =>
-      expect(avsnitt.map((a) => a.laast).join('\n\n')).not.toContain('fremgår av');
 
-    it('vederlagskravet har standpunktet rett etter setningen om kravet det erstatter, uten henvisningssetning', () => {
+    it('en ny vederlagsversjon med en begrunnelse i innledningen avvises, og standpunktet står i forbeholdet sist', () => {
       const s = sakMedKrav();
-      const avsnitt = tekst(
-        s.send('TE', vederlagskrav(tilbud(130000), undefined, { innledning: standpunktet }))
+      const a = s.avvisning(
+        'TE',
+        vederlagskrav(tilbud(130000), undefined, { innledning: standpunktet })
       );
-      expect(avsnitt[0]).toMatchObject({
-        punkt: 'innledning',
-        laast:
-          'Kravet erstatter totalentreprenørens krav i brev K201-KOE-017-02 av 3. oktober 2026.',
-        utdypning: standpunktet,
-      });
-      expect(avsnitt[0]!.overskrift).toBeUndefined();
-      expect(avsnitt[1]!.punkt, 'kravpostene står etter standpunktet').toBe('P1');
-      ingenHenvisning(avsnitt);
+      expect(a?.regel).toBe('UGYLDIG_FORM');
+      expect(a?.melding).toContain('Punktet «Innledningen» i brevet har ingen begrunnelse.');
+      const avsnitt = tekst(
+        s.send('TE', { ...vederlagskrav(tilbud(130000)), forbehold: standpunktet })
+      );
+      expect(avsnitt[0]).not.toHaveProperty('utdypning');
+      expect(avsnitt.at(-1)).toMatchObject({ punkt: 'forbehold', utdypning: standpunktet });
     });
 
-    it('innledningen i en ny kravversjon tar standpunktet som begrunnelse, og innledningen i svaret gjør det ikke', () => {
+    it('en ny fristversjon med en begrunnelse i innledningen avvises', () => {
       const s = sakMedKrav();
-      const avsnitt = tekst(s.send('TE', vederlagskrav(tilbud(130000))));
-      const iKravet = punkteneMedBegrunnelseIKravet(avsnitt, true);
-      expect(iKravet[0]).toEqual({
-        punkt: 'innledning',
-        foerstIPunktet:
-          'Kravet erstatter totalentreprenørens krav i brev K201-KOE-017-02 av 3. oktober 2026.',
-      });
-      expect(iKravet.slice(1), 'resten er punktene i svarets liste').toEqual(
-        punkteneMedBegrunnelse(avsnitt)
+      const frist = {
+        ...utenFelt(FRISTKRAV, 'varsel'),
+        innhold: { frister: [{ navn: 'Sluttfristen', dager: 30 }] },
+      };
+      s.send('TE', frist);
+      expect(s.avvist('TE', { ...frist, utdypninger: { innledning: standpunktet } })).toBe(
+        'UGYLDIG_FORM'
       );
-      expect(punkteneMedBegrunnelse(avsnitt).map((p) => p.punkt)).not.toContain('innledning');
-      expect(
-        punkteneMedBegrunnelseIKravet(tekst(sakMedKrav().journal[2]!), false).map((p) => p.punkt),
-        'kontrollsak: det første kravet har ingen innledning'
-      ).not.toContain('innledning');
-    });
-
-    it('fristkravet har standpunktet rett etter setningen om kravet det erstatter', () => {
-      const s = sakMedKrav();
-      const avsnitt = tekst(
-        s.send('TE', {
-          ...utenFelt(FRISTKRAV, 'varsel'),
-          innhold: { frister: [{ navn: 'Sluttfristen', dager: 30 }] },
-          utdypninger: { innledning: standpunktet },
-        })
-      );
-      expect(avsnitt[0]).toMatchObject({
-        punkt: 'innledning',
-        laast:
-          'Kravet erstatter totalentreprenørens krav i brev K201-KOE-017-03 av 4. oktober 2026.',
-        utdypning: standpunktet,
-      });
-      ingenHenvisning(avsnitt);
+      expect(s.avvist('TE', { ...frist, forbehold: standpunktet }), 'kontrollsak').toBeNull();
     });
 
     it('det første kravet har ingen setning om et krav det erstatter, og et standpunkt avvises (LV-U71)', () => {

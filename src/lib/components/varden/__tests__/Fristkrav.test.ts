@@ -23,6 +23,7 @@ import {
 import type { Handling } from '#kjerne/tester/klient.ts';
 import { testklokke } from '#kjerne/tester/testmiljoe.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
+import type { Utledning } from '#kjerne/utledning/utled.ts';
 import {
   MERKING,
   SAK,
@@ -34,6 +35,8 @@ import {
 } from '#lib/kjernesak/__tests__/provejournal.ts';
 import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svelte';
 import Fristkrav from '#lib/components/varden/Fristkrav.svelte';
+import { nyFristpost, startvalg, type Fristkravvalg } from '#lib/components/varden/fristkrav.ts';
+import { reaktiv } from './reaktiv.svelte.ts';
 import { FRISTKRAV } from '#lib/components/varden/tekster/index.ts';
 import type { Fristdato } from '#lib/kjernesak/brevtekst.ts';
 
@@ -54,10 +57,15 @@ async function kravskjemaet(
   journal: Journalrad[],
   fristdatoer: readonly Fristdato[] = [],
   sakerIkkeForstaatt: string[] = [],
-  fristtabell: typeof FRISTTABELLEN | null = FRISTTABELLEN
+  fristtabell: typeof FRISTTABELLEN | null = FRISTTABELLEN,
+  /** Skjemaet for varselet alene, som åpnes fra blokken på siden for kravet (svar 1 A i #2697). */
+  hva: 'krav' | 'varsel' = 'krav',
+  /** Et utkast skjemaet åpnes med, i stedet for et nytt. */
+  utkast: ((u: Utledning) => Fristkravvalg) | null = null
 ) {
   const sendtTilServeren: unknown[] = [];
-  let registrert: boolean | 'kravetStaar' = false;
+  let registrert = false;
+  let tilSporet = false;
   const kjernesak = lagKjernesak({
     sakId: SAK,
     prosjektId: 'p-1',
@@ -92,9 +100,19 @@ async function kravskjemaet(
     u: kjernesak.utledning!,
     onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
     onforkast: () => {},
-    onregistrert: (kravetStaar: boolean) => (registrert = kravetStaar ? 'kravetStaar' : true),
+    onregistrert: () => (registrert = true),
+    ontilSporet: () => (tilSporet = true),
+    valg: utkast
+      ? reaktiv(utkast(kjernesak.utledning!))
+      : hva === 'varsel'
+        ? reaktiv({ ...startvalg(kjernesak.utledning!), hva })
+        : null,
   });
-  return Object.assign(sendt, { sendtTilServeren, registrert: () => registrert });
+  return Object.assign(sendt, {
+    sendtTilServeren,
+    registrert: () => registrert,
+    tilSporet: () => tilSporet,
+  });
 }
 
 const leggVed = async () => {
@@ -120,21 +138,17 @@ const skriv = (felt: HTMLElement, verdi: string) =>
 afterEach(cleanup);
 
 describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
-  it('#2185: kravet presenteres som en setning, og en lenke bytter til varselet og tilbake', async () => {
-    await kravskjemaet(medGrunnlag);
+  it('kravskjemaet sender kravet og sier hvor varselet sendes, med en lenke til siden for kravet (U-13 i BF-20, svar 1 A i #2697)', async () => {
+    const sendt = await kravskjemaet(medGrunnlag);
     expect(screen.queryByRole('group', { name: 'Hva sender du?' })).toBeNull();
-    expect(screen.getByText('Du krever et antall dager for hver frist.')).toBeInTheDocument();
-    await fireEvent.click(screen.getByRole('button', { name: 'Varsle nå, og krev dagene senere' }));
-    expect(screen.queryByLabelText('Antall dager du krever')).toBeNull();
-    await vi.waitFor(() =>
-      expect(
-        screen.getByRole('button', { name: 'Krev et antall dager for hver frist' })
-      ).toHaveFocus()
-    );
+    expect(
+      screen.getByText(/^Et varsel uten krav sender du fra siden for kravet om fristforlengelse\./)
+    ).toBeInTheDocument();
     await fireEvent.click(
-      screen.getByRole('button', { name: 'Krev et antall dager for hver frist' })
+      screen.getByRole('button', { name: 'Gå til siden for kravet om fristforlengelse' })
     );
-    expect(screen.getByText('Du krever et antall dager for hver frist.')).toBeInTheDocument();
+    expect(sendt.tilSporet()).toBe(true);
+    expect(screen.getByLabelText('Antall dager du krever')).toBeInTheDocument();
   });
 
   it('#2185: tabellhodet vises først når en frist er ferdig', async () => {
@@ -156,18 +170,28 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     await skriv(await screen.findByLabelText('Navnet i kontrakten'), 'Sluttfristen');
     await skriv(screen.getByLabelText('Antall dager du krever'), '10');
     await skriv(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Pelingen tar lenger tid.');
-    const seksjonene = screen
-      .getAllByRole('heading', { level: 3, name: /^\d+\./ })
-      .map((h) => h.textContent);
-    expect(seksjonene).toEqual(
-      expect.arrayContaining([expect.stringMatching(/^\d+\. Fristforlengelse$/)])
+    // Skjemaet har sin egen rekkefølge, så seksjonene og panelet har ikke brevets numre (U-6 og
+    // U-8 i BF-20, svar 2 A og 3 A i #2697).
+    const seksjonene = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(seksjonene.filter((t) => /^\d+\./.test(t ?? ''))).toEqual([]);
+    const rekkefoelgen = ['Fristforlengelse', 'Varselet om fristforlengelse', 'Begrunnelse'].map(
+      (t) => seksjonene.indexOf(t)
     );
+    expect(rekkefoelgen).toEqual([...rekkefoelgen].sort((a, b) => a - b));
+    expect(rekkefoelgen).not.toContain(-1);
     const panel = within(screen.getByRole('region', { name: 'Punktene i brevet' }));
-    expect(panel.getByText(/^\d+\. Fristforlengelse$/)).toBeVisible();
+    expect(panel.getByText('Fristforlengelse')).toBeVisible();
+    expect(panel.queryByText(/^\d+\./)).toBeNull();
+    // #2696: panelet er det samme som i vederlagskravet, og dagene leses fortsatt opp (WCAG 4.1.3).
+    expect(panel.getByText(/Sluttfristen: 10 dager/).closest('[aria-live]')).toHaveAttribute(
+      'aria-live',
+      'polite'
+    );
     await seBrevet();
     expect(sendt).toHaveLength(1);
-    expect(seksjonene).toEqual(
-      sendt[0]!.avsnitt.flatMap((a) => (a.overskrift ? [a.overskrift] : []))
+    // Brevet har fortsatt numrene, med varselet først.
+    expect(sendt[0]!.avsnitt.flatMap((a) => (a.overskrift ? [a.overskrift] : []))).toEqual(
+      expect.arrayContaining([expect.stringMatching(/^\d+\.\s+Fristforlengelse$/u)])
     );
     expect(sendt[0]!.kommando).toMatchObject({
       type: 'krav',
@@ -326,7 +350,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     expect(innhold.trekker).toHaveLength(1);
   });
 
-  it('en registrert frist fra forrige versjon står fast med ID-en og fristen i tabellen, og samme frist kan ikke velges to ganger (U-10, KA-U79)', async () => {
+  it('en registrert frist fra forrige versjon står fast med ID-en og fristen i tabellen, og en ny post kan ikke velge den (U-10, KA-U79, #2700)', async () => {
     const medKrav = skrevet(
       medGrunnlag,
       'TE',
@@ -347,18 +371,69 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     expect(screen.getByLabelText('Antall dager du krever')).toHaveFocus();
     await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
     await fireEvent.click(screen.getByRole('button', { name: 'Legg til frist' }));
-    await fireEvent.click(screen.getByRole('radio', { name: '5 Mekanisk ferdigstillelse' }));
+    // Kjernen avviser samme frist to ganger i en kravversjon (`fristeneStrider`).
+    expect(
+      screen.getAllByRole('radio').map((r) => r.closest('label')?.textContent?.trim())
+    ).toEqual(['Overtakelse', 'En frist som ikke er registrert']);
+    await fireEvent.click(screen.getByRole('radio', { name: 'Overtakelse' }));
     await skriv(screen.getByLabelText('Antall dager du krever'), '5');
     await skriv(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Begrunnelse.');
-    await seBrevet();
-    expect(sendt).toHaveLength(0);
-    expect(screen.getAllByText(/Fristen står allerede i kravet/).length).toBeGreaterThan(0);
-    await fireEvent.click(screen.getByRole('button', { name: 'Fjern 5 Mekanisk ferdigstillelse' }));
     await seBrevet();
     expect(sendt).toHaveLength(1);
     expect((sendt[0]!.kommando as { innhold: { frister: unknown[] } }).innhold.frister).toEqual([
       { id: expect.any(String), frist_id: 1, dager: 25 },
+      { frist_id: 2, dager: 5 },
     ]);
+  });
+
+  it('#2700: en frist som står i en annen post, er ikke et valg, og posten som har den, kan fortsatt bytte den', async () => {
+    await kravskjemaet(medGrunnlag);
+    await fireEvent.click(screen.getByRole('radio', { name: '5 Mekanisk ferdigstillelse' }));
+    await skriv(screen.getByLabelText('Antall dager du krever'), '10');
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Legg til frist' }));
+    expect(
+      screen.queryByRole('radio', { name: '5 Mekanisk ferdigstillelse' })
+    ).not.toBeInTheDocument();
+    await fireEvent.click(screen.getByRole('radio', { name: 'Overtakelse' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Endre 5 Mekanisk ferdigstillelse' }));
+    expect(screen.getByRole('radio', { name: '5 Mekanisk ferdigstillelse' })).toBeChecked();
+    expect(screen.queryByRole('radio', { name: 'Overtakelse' })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('radio', { name: 'En frist som ikke er registrert' })
+    ).toBeInTheDocument();
+  });
+
+  it('#2700: et utkast med samme frist i to poster viser fristen som valgt i posten, og sendes ikke før den ene er fjernet', async () => {
+    const sendt = await kravskjemaet(medGrunnlag, [], [], FRISTTABELLEN, 'krav', (u) => ({
+      ...startvalg(u),
+      frister: [
+        { ...nyFristpost(), frist: 1, dager: '5' },
+        { ...nyFristpost(), frist: 1, dager: '6' },
+      ],
+    }));
+    await fireEvent.click(
+      screen.getAllByRole('button', { name: 'Endre 5 Mekanisk ferdigstillelse' })[0]!
+    );
+    expect(screen.getByRole('radio', { name: '5 Mekanisk ferdigstillelse' })).toBeChecked();
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    await skriv(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Begrunnelse.');
+    await seBrevet();
+    expect(sendt).toHaveLength(0);
+    expect(screen.getAllByText(/Fristen står allerede i kravet/).length).toBeGreaterThan(0);
+  });
+
+  it('#2700: når valget har datoen, sier den åpne fristen den ikke en gang til under valget', async () => {
+    await kravskjemaet(medGrunnlag, FRISTDATOENE);
+    await fireEvent.click(
+      screen.getByRole('radio', { name: '5 Mekanisk ferdigstillelse · 1. mars 2027' })
+    );
+    expect(screen.queryByText(/etter kontrakten\./)).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Antall dager du krever')).not.toHaveAttribute(
+      'aria-describedby',
+      expect.stringMatching(/-gjeldende/)
+    );
   });
 
   it('merket ved spørsmålet om varselet sier «pkt. 33.4», fordi henvisningen står alene (OV-U75)', async () => {
@@ -369,8 +444,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
   });
 
   it('TE kan bare varsle etter punkt 33.4, uten dager, og «Når du sender» sier virkningen (U-13, VS-U15)', async () => {
-    const sendt = await kravskjemaet(medGrunnlag);
-    await fireEvent.click(screen.getByRole('button', { name: 'Varsle nå, og krev dagene senere' }));
+    const sendt = await kravskjemaet(medGrunnlag, [], [], FRISTTABELLEN, 'varsel');
     expect(screen.queryByLabelText('Antall dager du krever')).not.toBeInTheDocument();
     expect(
       screen.getByText('Varselet etter punkt 33.4. Antall dager er ikke oppgitt.')
@@ -382,8 +456,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
   });
 
   it('et varsel sendt utenfor løsningen registreres med typen, sendemåten, datoen, dokumentet og beskrivelsen, uten brevkontroll (U-13, VS-U16, LV-U45, OV-U79)', async () => {
-    const sendt = await kravskjemaet(medGrunnlag);
-    await fireEvent.click(screen.getByRole('button', { name: 'Varsle nå, og krev dagene senere' }));
+    const sendt = await kravskjemaet(medGrunnlag, [], [], FRISTTABELLEN, 'varsel');
     await fireEvent.click(
       screen.getByRole('radio', { name: 'Legg til et varsel du har sendt før' })
     );
@@ -437,42 +510,19 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     await vi.waitFor(() => expect(sendt.registrert()).toBe(true));
   });
 
-  it('et varsel registrert fra påminnelsen ved det første kravet lar kravet TE har begynt på, stå som utkast (U-3 i BF-51)', async () => {
-    const sendt = await kravskjemaet(medGrunnlag);
-    await fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Registrer et varsel som er sendt på annen måte etter punkt\u00a033.4',
-      })
-    );
-    await fireEvent.click(
-      within(screen.getByRole('group', { name: 'Hvordan ble varselet gitt?' })).getByRole('radio', {
-        name: 'E-post',
-      })
-    );
-    await skriv(screen.getByLabelText('Datoen det ble sendt'), '2026-10-05');
-    await leggVed();
-    await skriv(screen.getByLabelText('Kort beskrivelse av varselet'), 'Varsel på e-post.');
-    await fireEvent.click(screen.getByRole('button', { name: 'Registrer varselet' }));
-    await vi.waitFor(() => expect(sendt.registrert()).toBe('kravetStaar'));
-  });
-
-  it('en registrering av varselet som ikke er fylt ut, blir ikke med når TE går tilbake til kravet, og kravet er varselet (U-6, U-13)', async () => {
-    const sendt = await kravskjemaet(medGrunnlag);
-    await fireEvent.click(screen.getByRole('button', { name: 'Varsle nå, og krev dagene senere' }));
-    await fireEvent.click(
-      screen.getByRole('radio', { name: 'Legg til et varsel du har sendt før' })
-    );
-    await fireEvent.click(
-      screen.getByRole('button', { name: 'Krev et antall dager for hver frist' })
-    );
-    expect(screen.queryByLabelText('Datoen det ble sendt')).not.toBeInTheDocument();
-    await fireEvent.click(screen.getByRole('radio', { name: 'Overtakelse' }));
-    await skriv(screen.getByLabelText('Antall dager du krever'), '20');
-    await skriv(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Begrunnelse.');
-    await seBrevet();
-    expect(sendt).toHaveLength(1);
-    expect(sendt[0]!.kommando).toMatchObject({ type: 'krav' });
-    expect(sendt[0]!.kommando).not.toHaveProperty('varsel');
+  it('det som mangler, står i skjemaets rekkefølge: fristen før varselet gitt før og begrunnelsen (U-6 i BF-20, #2697)', async () => {
+    await kravskjemaet(medGrunnlag);
+    await fireEvent.click(screen.getByRole('button', { name: 'Varselet er gitt før' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
+    const lenkene = within(
+      screen.getByRole('group', { name: 'Dette mangler før brevet kan lages:' })
+    )
+      .getAllByRole('link')
+      .map((l) => l.textContent ?? '');
+    const foerste = (m: RegExp) => lenkene.findIndex((t) => m.test(t));
+    expect(foerste(/frist/i)).toBeGreaterThanOrEqual(0);
+    expect(foerste(/frist/i)).toBeLessThan(foerste(/dato/i));
+    expect(foerste(/dato/i)).toBeLessThan(foerste(/begrunnelse/i));
   });
 
   it('et varsel gitt før, utenfor løsningen, står i kravet med datoen og brevet som vedlegg (U-6, OV-U5)', async () => {
@@ -664,7 +714,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       expect(gjeldende).toHaveTextContent('Sak sak-a forlenget fristen med 10 dager.');
       expect(gjeldende).not.toHaveTextContent(SAK);
       expect(gjeldende).toHaveTextContent(
-        'Den nye datoen forutsetter at dagene du krever, kommer i tillegg til forlengelsen som er avtalt.'
+        'Den nye datoen forutsetter at dagene kommer i tillegg til den avtalte forlengelsen.'
       );
       const feltet = screen.getByLabelText('Antall dager du krever');
       expect(feltet.getAttribute('aria-describedby')).toContain(gjeldende.id);
@@ -672,7 +722,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       expect(screen.getByText('Ny dato: 31. mars 2027.')).toBeInTheDocument();
       await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
       const raden = screen.getByRole('listitem', { name: '5 Mekanisk ferdigstillelse' });
-      expect(raden).toHaveTextContent(/Dato nå:\s*Dato nå11\. mars 2027/);
+      expect(raden).toHaveTextContent(/Dato før kravet:\s*Dato før kravet11\. mars 2027/);
       expect(raden).toHaveTextContent(/Ny dato:\s*Ny dato31\. mars 2027/);
       expect(raden).toHaveTextContent('forlenget 10 dager i sak sak-a');
       expect(raden).not.toHaveTextContent(`i sak ${SAK}`);
@@ -721,7 +771,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       ).toBeInTheDocument();
       await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
       const raden = screen.getByRole('listitem', { name: '5 Mekanisk ferdigstillelse' });
-      expect(raden).toHaveTextContent(/Dato nå:\s*Dato nå–/);
+      expect(raden).toHaveTextContent(/Dato før kravet:\s*Dato før kravet–/);
       expect(raden).toHaveTextContent(/Ny dato:\s*Ny datoKan ikke regnes nå/);
     });
 
@@ -762,10 +812,10 @@ describe('veiledningen ved forespørselen etter punkt 33.6.2 regner fra datoen b
   });
 });
 
-describe('totalentreprenørens standpunkt til svaret i en ny kravversjon (LV-U75, #1379)', () => {
+describe('forbeholdet sist i fristkravet, med standpunktet til svaret i en ny versjon (LV-U74, LV-U95, #2720)', () => {
   const STANDPUNKTET = 'Totalentreprenøren er ikke enig i at hindringen er for liten.';
 
-  it('feltet står når byggherren har svart på fristkravet, og teksten står i brevet rett etter setningen om kravet det erstatter', async () => {
+  it('en ny versjon har ikke feltet for standpunktet, og forbeholdet nevner svaret og står sist i brevet', async () => {
     // BF-45 til byggherrens svar på fristkravet (D4).
     const steg = (
       JSON.parse(readFileSync('docs/domenetabell/brukerforlop/BF-45.json', 'utf8')) as {
@@ -776,26 +826,72 @@ describe('totalentreprenørens standpunkt til svaret i en ny kravversjon (LV-U75
     const forloep: Forloep = { id: 'standpunkt', rader: [], start: null, steg, kontroller: [] };
     await kjoer(forloep, bane, { valg: { klokke: testklokke(START) } });
     const sendt = await kravskjemaet(await bane.journal(), [], [], FRISTTABELLEN_I_FORLOEPENE);
-    const feltet = screen.getByRole('textbox', { name: /^Ditt standpunkt til svaret i brev / });
+    expect(screen.queryByRole('textbox', { name: /standpunkt/i })).toBeNull();
+    const feltet = screen.getByRole('textbox', { name: /^Forbehold/ });
+    expect(feltet).toHaveAccessibleDescription(
+      'Skriv forbehold som ikke står andre steder i skjemaet.'
+    );
     await skriv(feltet, ` ${STANDPUNKTET} `);
     // En ny versjon som bare gjentar kravet, avvises (#1376), så dagene endres.
     await fireEvent.click(screen.getAllByRole('button', { name: /^Endre / })[0]!);
     await skriv(screen.getByLabelText('Antall dager du krever'), '30');
     await skriv(screen.getByRole('textbox', { name: /Begrunnelse/ }), 'Pelingen tar lenger.');
     await seBrevet();
-    expect(sendt[0]!.kommando.utdypninger).toEqual({ innledning: STANDPUNKTET });
-    expect(sendt[0]!.avsnitt[0]).toMatchObject({
-      punkt: 'innledning',
-      laast: expect.stringMatching(/^Kravet erstatter totalentreprenørens krav i brev /),
+    expect(sendt[0]!.kommando.forbehold).toBe(STANDPUNKTET);
+    expect(sendt[0]!.kommando).not.toHaveProperty('utdypninger');
+    expect(sendt[0]!.avsnitt.at(-1)).toMatchObject({
+      punkt: 'forbehold',
       utdypning: STANDPUNKTET,
     });
-    expect(sendt[0]!.avsnitt.map((a) => a.laast).join(' '), 'ingen henvisningssetning').not.toMatch(
-      /fremgår av/
-    );
+    expect(sendt[0]!.avsnitt[0]).not.toHaveProperty('utdypning');
   });
 
-  it('et første krav har ikke feltet (kontrollsak)', async () => {
-    await kravskjemaet(medGrunnlag);
-    expect(screen.queryByRole('textbox', { name: /^Ditt standpunkt til svaret/ })).toBeNull();
+  it('brevkontrollen sier fra når en frist i den nye versjonen har dagene byggherren godkjente, ellers ikke (KA-U90, U-20 i BF-14)', async () => {
+    const steg = (
+      JSON.parse(readFileSync('docs/domenetabell/brukerforlop/BF-45.json', 'utf8')) as {
+        steg: Handling[];
+      }
+    ).steg.slice(0, 4);
+    for (const [dagene, varsles] of [
+      ['14', true],
+      ['30', false],
+    ] as const) {
+      const bane = minnebane({ sakstittel: 'Pelingen' });
+      const forloep: Forloep = { id: 'samme', rader: [], start: null, steg, kontroller: [] };
+      await kjoer(forloep, bane, { valg: { klokke: testklokke(START) } });
+      const sendt = await kravskjemaet(await bane.journal(), [], [], FRISTTABELLEN_I_FORLOEPENE);
+      await fireEvent.click(screen.getAllByRole('button', { name: /^Endre / })[1]!);
+      await skriv(screen.getByLabelText('Antall dager du krever'), dagene);
+      await skriv(screen.getByRole('textbox', { name: /Begrunnelse/ }), 'Pelingen tar lenger.');
+      await seBrevet();
+      const virkninger = sendt[0]!.virkninger.join(' ');
+      expect(virkninger).toMatch(/Du kan ikke godta svaret i brev \d+ etter at brevet er sendt\./);
+      expect(/samme antall dager som byggherren godkjente i brev \d+\./.test(virkninger)).toBe(
+        varsles
+      );
+      cleanup();
+    }
+  });
+
+  it('et første krav har forbeholdet sist, uten noe om et svar (LV-U74)', async () => {
+    const sendt = await kravskjemaet(medGrunnlag);
+    const feltet = screen.getByRole('textbox', { name: /^Forbehold/ });
+    expect(feltet).toHaveAccessibleDescription(
+      'Skriv forbehold som ikke står andre steder i skjemaet.'
+    );
+    await fireEvent.click(screen.getByRole('radio', { name: 'Overtakelse' }));
+    await skriv(screen.getByLabelText('Antall dager du krever'), '30');
+    await skriv(screen.getByRole('textbox', { name: /Begrunnelse/ }), 'Pelingen tar lenger.');
+    await skriv(feltet, 'Kravet forutsetter at pelearbeidet kan gjøres på dagtid.');
+    await seBrevet();
+    expect(sendt[0]!.avsnitt.at(-1)).toMatchObject({
+      punkt: 'forbehold',
+      utdypning: 'Kravet forutsetter at pelearbeidet kan gjøres på dagtid.',
+    });
+  });
+
+  it('bare varselet har ikke forbeholdet (kontrollsak)', async () => {
+    await kravskjemaet(medGrunnlag, [], [], FRISTTABELLEN, 'varsel');
+    expect(screen.queryByRole('textbox', { name: /^Forbehold/ })).toBeNull();
   });
 });

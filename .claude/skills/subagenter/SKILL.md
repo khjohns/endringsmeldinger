@@ -16,8 +16,9 @@ gjør selv. Her står hvordan den bestilles, i alle økter.
   kontrollene i [vedtaksskillen](../vedtak/SKILL.md). Episodene der kontrollen endret
   utfallet, står i episodefilene for [orkestreringen](../orkestrering/episoder.md) og
   [vedtakene](../vedtak/episoder.md).
-- **Eksempler på det økta gjør selv.** Én post eller kjede i vedtaksregisteret
-  (`vedtaksregister.py --vis` og `--kjede`), et `grep -c` og én funksjon. Tekstene til
+- **Eksempler på det økta gjør selv.** Regelen som gjelder nå for en vedtaks-ID
+  (`vedtaksregister.py --gjeldende`), og én post eller kjede i vedtaksregisteret
+  (`--vis` og `--kjede`), et `grep -c` og én funksjon. Tekstene til
   postene, `folge`-kjedene, radene i `KJENTE_FORHOLD_TIL_OPPHEVET`, henvisningene i koden
   og telling samles med skriptet, ikke av en modell. Orkestratoren leser likevel ikke kode
   eller differ selv ([orkestreringsskillen, punkt 1](../orkestrering/SKILL.md#1-kartlegg-før-du-fordeler)).

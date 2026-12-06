@@ -7,7 +7,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import NySak from '#lib/components/varden/NySak.svelte';
-import { DEMOMERKING, finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
+import { DEMOMERKING, demomerking, finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import {
   fjernAndresVentende,
   fjernVentende,
@@ -706,7 +706,7 @@ describe('saken i demoruta før opprettelsen (G-1, KT-U11)', () => {
     opprettelse,
     { ...paaberopelse, utdypning: BESKRIVELSE },
     'TE',
-    DEMOMERKING,
+    demomerking('TE'),
     KJERNE,
     new Map(),
     sakId
@@ -778,7 +778,7 @@ describe('saken i demoruta før opprettelsen (G-1, KT-U11)', () => {
       opprettelse,
       medVedlegg,
       'TE',
-      DEMOMERKING,
+      demomerking('TE'),
       KJERNE,
       new Map([[vedlegg.vedlegg_id, bundet]]),
       sakId

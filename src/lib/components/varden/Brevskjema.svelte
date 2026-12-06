@@ -21,8 +21,6 @@
   import Arbeidsflate from './Arbeidsflate.svelte';
   import Brev from './Brev.svelte';
   import Brevsteg from './Brevsteg.svelte';
-  import { organisasjonene } from './kontrakt';
-  import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
   import Knapp from './Knapp.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
   import Lagttillinje from './Lagttillinje.svelte';
@@ -30,7 +28,7 @@
   import Manglene from './Manglene.svelte';
   import Sendeknapp from './Sendeknapp.svelte';
   import Utkastkort from './Utkastkort.svelte';
-  import { BREVSTEG, LEGG_TIL, SKJEMA, brevtittel, dato } from './tekster';
+  import { LEGG_TIL, SKJEMA, brevtittel, dato } from './tekster';
 
   let {
     id,
@@ -66,7 +64,8 @@
     kjernesak: Kjernesakkontekst;
     u: Utledning;
     avsender: Part;
-    oppfolging?: { tekst: string; brev: Brevet | null; forrige?: string } | null;
+    /** `merknad` er en linje til under referansene, som at kravet er det første i sporet (U-3 i BF-51). */
+    oppfolging?: { tekst: string; brev: Brevet | null; forrige?: string; merknad?: string } | null;
     onvedsiden?: (vedSiden: boolean) => void;
     sendes?: boolean;
     /** Korrespondansen kravet eller svaret legges til fra (OV-U80), eller `null`. */
@@ -106,15 +105,15 @@
   } = $props();
 
   const uid = $props.id();
-  const hentOrganisasjoner = organisasjonene();
-  const avsendernavn = $derived(hentOrganisasjoner()[avsender] ?? stor(PARTEN[avsender]));
+  // Navnet brevet har på plassen til underskriften (LV-U90, #2701); uten det står ingenting.
+  const underskrift = $derived(kjernesak.sak?.merking?.brevhode?.avsender.navn ?? null);
   const hode = $derived(utkastetsHode(u, kjernesak.sak?.merking, tittel));
   const lesebrev = $derived(oppfolging?.brev ?? null);
   const leseId = `${uid}-lesebrev`;
   let leser = $state(false);
   const side = brevetVedSiden(
-    () => onvedsiden,
-    () => leser && lesebrev !== null
+    () => leser && lesebrev !== null,
+    () => onvedsiden
   );
   let panelet = $state<HTMLElement | null>(null);
   const linja = fastLinje(
@@ -141,7 +140,10 @@
 
 {#snippet knappen()}{@render sendeknappen(false)}{/snippet}
 
-{#snippet sendeknapp()}{@render sendeknappen(true)}{/snippet}
+{#snippet sendeknapp()}
+  {@render sendeknappen(true)}
+  {#if side.smal}<div>{@render forkast()}</div>{/if}
+{/snippet}
 
 {#snippet brevet(b: Brevet, ramme: 'kant' | 'innfelt')}
   <Brev
@@ -168,8 +170,16 @@
   >
 {/snippet}
 
+<!-- #2696: under 1180 px står stegviseren over arket og «Forkast utkast» under sendeknappen. -->
+{#snippet stegene()}
+  {#if sendes && !lagtTil}<div class="steg"><Brevsteg /></div>{/if}
+{/snippet}
+{#snippet forkast()}
+  <Forkastutkast tekst={forkastTekst} {onforkast} avbrudd={lagtTil ? avbrudd : null} />
+{/snippet}
 <Arbeidsflate leser={side.vedSiden}>
   {#snippet hoved()}
+    {#if side.smal}{@render stegene()}{/if}
     <Utkastkort
       {id}
       {...hode}
@@ -181,6 +191,7 @@
       {#snippet referanse()}
         {#if oppfolging}<span>{oppfolging.tekst}</span>{/if}
         {#if oppfolging?.forrige}<span>{oppfolging.forrige}</span>{/if}
+        {#if oppfolging?.merknad}<span>{oppfolging.merknad}</span>{/if}
       {/snippet}
       {#if lesebrev && leser && side.smal}
         <div class="innebrev" id={leseId}>{@render brevet(lesebrev, 'kant')}</div>
@@ -199,16 +210,11 @@
 
       {@render children()}
 
-      {#if sendes && !lagtTil}
-        <div class="hilsen" class:bh={avsender === 'BH'}>
-          <p>{BREVSTEG.hilsen}</p>
-          <p><strong>{avsendernavn}</strong></p>
-        </div>
+      {#if sendes && !lagtTil && underskrift}
+        <p class="underskrift" class:bh={avsender === 'BH'}>{underskrift}</p>
       {/if}
 
-      <div class="skjemafot" class:skilt>
-        <Forkastutkast tekst={forkastTekst} {onforkast} avbrudd={lagtTil ? avbrudd : null} />
-      </div>
+      {#if !side.smal}<div class="skjemafot" class:skilt>{@render forkast()}</div>{/if}
     </Utkastkort>
   {/snippet}
 
@@ -219,9 +225,10 @@
       </Leseramme>
     {:else}
       <div class="feste" class:fast={linja.faarPlass} bind:this={panelet}>
-        {#if sendes && !lagtTil}<div class="steg"><Brevsteg /></div>{/if}
+        {#if !side.smal}{@render stegene()}{/if}
         {@render panel(knapp ? sendeknapp : undefined)}
       </div>
+      {#if side.smal && !knapp}<div>{@render forkast()}</div>{/if}
       {@render stoettekort?.()}
       {@render tidslinje()}
     {/if}
@@ -237,12 +244,12 @@
 {/if}
 
 <style>
-  .hilsen {
+  .underskrift {
     padding: var(--spacing-5) var(--spacing-6);
     border-top: var(--rule);
     font-family: var(--font-brev);
   }
-  .hilsen.bh {
+  .underskrift.bh {
     font-family: var(--font-brev-bh);
   }
   .steg {

@@ -7,6 +7,8 @@ docs/vedtaksregister/README.md.
     python3 docs/verktoy/vedtaksregister.py            # kontroller registeret og skriv vedtaksfila
     python3 docs/verktoy/vedtaksregister.py --sjekk    # bare kontroller, skriv ingenting
     python3 docs/verktoy/vedtaksregister.py --forhold  # list forholdene i de importerte postene (#423)
+    python3 docs/verktoy/vedtaksregister.py --gjeldende HF-U4   # regelen som gjelder nå (#2727)
+    python3 docs/verktoy/vedtaksregister.py --maaling           # størrelsen på svarene for ID-ene i koden
     python3 docs/verktoy/vedtaksregister.py --vis KA-U1 MM-U34  # radene ordrett
     python3 docs/verktoy/vedtaksregister.py --kjede KA-U1       # forholdene, til vedtakene som gjelder nå
 
@@ -1899,6 +1901,460 @@ def oppslag(register: dict, navn: list[str], kjede_fra: str | None) -> int:
     return 0
 
 
+# --------------------------------------------------------------------------
+# Regelen som gjelder nå: --gjeldende og --maaling (#2727)
+# --------------------------------------------------------------------------
+
+# Posten sier selv i Følge hvor teksten til et samlevedtak står under tabellen.
+BLOKK_I_FOLGE = re.compile(r"Teksten står under tabellen, i \[[^\]]*\]\(#([^)\s]+)\)")
+OVERSKRIFT_MED_ANKER = re.compile(r'^(#+) <a id="([^"]+)"></a>', re.MULTILINE)
+OVERSKRIFT_I_TEKST = re.compile(r"^(#+) ", re.MULTILINE)
+ID_I_OVERSKRIFT = re.compile(r"\(([A-ZÆØÅ]+(?:-[A-Z0-9]+)+)\)\s*$")
+# Samlevedtakene med teksten i den valgte teksten i posten, ikke i en blokk under tabellen.
+SAMLEVEDTAK_MED_TEKSTEN_I_POSTEN = frozenset({"hf-u24", "ka-u50", "mm-u48", "mm-u49", "ov-u91"})
+# Spørsmålet tas med når den valgte teksten svarer på det og ikke kan leses alene: den
+# begynner med «Ja», «Nei» eller «Som» (et annet alternativ), eller er kortere enn KORT_SVAR.
+SVARER_PAA_SPORSMALET = re.compile(r"(?:Ja|Nei|Som)\b")
+KORT_SVAR = 80
+
+
+def _navn(p: dict) -> str:
+    return anker(p) or etikett(p)
+
+
+def blokkene(register: dict) -> dict[str, list[str]]:
+    """Blokkene i `etter` etter ankeret i overskriften: fra overskriften til neste overskrift
+    på samme eller høyere nivå i gruppen."""
+    ut: dict[str, list[str]] = {}
+    for g in register["gruppe"]:
+        etter = g.get("etter", "")
+        alle = list(OVERSKRIFT_I_TEKST.finditer(etter))
+        for m in OVERSKRIFT_MED_ANKER.finditer(etter):
+            nivaa = len(m.group(1))
+            slutt = next(
+                (n.start() for n in alle if n.start() > m.start() and len(n.group(1)) <= nivaa),
+                len(etter),
+            )
+            ut.setdefault(m.group(2), []).append(etter[m.start() : slutt].rstrip() + "\n")
+    return ut
+
+
+def blokkankre(post: dict) -> list[str]:
+    """Ankrene til blokkene posten sier at teksten står i."""
+    return list(dict.fromkeys(BLOKK_I_FOLGE.findall(linje(post.get("folge", "")))))
+
+
+def er_samlevedtak(post: dict) -> bool:
+    """En post som samler, eller som har teksten i en blokk under tabellen, som en ny versjon
+    av et samlevedtak som opphever den forrige (HF-U29)."""
+    return any(f["art"] == "samler" for f in post.get("forhold", [])) or bool(blokkankre(post))
+
+
+def blokken(post: dict, blokker: dict[str, list[str]]) -> str | None:
+    """Blokken til et samlevedtak, når posten viser til nøyaktig én som finnes nøyaktig én gang."""
+    ankre = blokkankre(post)
+    if len(ankre) == 1 and len(blokker.get(ankre[0], [])) == 1:
+        return blokker[ankre[0]][0]
+    return None
+
+
+def blokkfeil(register: dict) -> list[str]:
+    """Et samlevedtak som ikke er opphevet, har en entydig blokk under tabellen eller teksten i
+    posten (SAMLEVEDTAK_MED_TEKSTEN_I_POSTEN), så --gjeldende finner regelteksten (#2727)."""
+    opphevet, _ = opphevet_og_samlet(register)
+    blokker = blokkene(register)
+    feil = []
+    samlevedtak = {_navn(p): p for p in poster(register) if er_samlevedtak(p)}
+    for navn in sorted(SAMLEVEDTAK_MED_TEKSTEN_I_POSTEN - samlevedtak.keys()):
+        feil.append(f"{navn} står i SAMLEVEDTAK_MED_TEKSTEN_I_POSTEN, men er ikke et samlevedtak")
+    for navn, p in samlevedtak.items():
+        if navn in opphevet:
+            continue
+        ankre = blokkankre(p)
+        if navn in SAMLEVEDTAK_MED_TEKSTEN_I_POSTEN:
+            if ankre:
+                feil.append(
+                    f"{etikett(p)}: viser til blokken #{ankre[0]} og står i "
+                    "SAMLEVEDTAK_MED_TEKSTEN_I_POSTEN; ta den ut av lista"
+                )
+            continue
+        if len(ankre) != 1:
+            feil.append(
+                f"{etikett(p)}: samlevedtaket har verken teksten i posten eller én blokk under "
+                "tabellen; skriv «Teksten står under tabellen, i [tittel](#anker)» i folge"
+                if not ankre
+                else f"{etikett(p)}: Følge viser til flere blokker: {', '.join(ankre)}"
+            )
+            continue
+        funnet = blokker.get(ankre[0], [])
+        if len(funnet) != 1:
+            feil.append(
+                f"{etikett(p)}: blokken #{ankre[0]} står {len(funnet)} ganger under tabellene"
+            )
+            continue
+        m = ID_I_OVERSKRIFT.search(funnet[0].split("\n", 1)[0])
+        if m and m.group(1) != etikett(p):
+            feil.append(f"{etikett(p)}: overskriften til blokken #{ankre[0]} har {m.group(1)}")
+    return feil
+
+
+class Graf:
+    """Forholdene mellom postene begge veier, og om hver post gjelder, regnet én gang for
+    mange oppslag."""
+
+    def __init__(self, register: dict):
+        ps = poster(register)
+        alle = {anker(p): p for p in ps if anker(p)}
+        self.inn: dict[int, list[tuple[dict, str]]] = collections.defaultdict(list)
+        self.ut: dict[int, list[tuple[str, dict]]] = collections.defaultdict(list)
+        for p in ps:
+            for f in p.get("forhold", []):
+                if (v := alle.get(f["vedtak"])) is not None:
+                    self.inn[id(v)].append((p, f["art"]))
+                    self.ut[id(p)].append((f["art"], v))
+        self.opphevet, self.samlet = opphevet_og_samlet(register)
+        self.blokker = blokkene(register)
+        self.uleste = [
+            (p, ledd) for p in ps if not er_ny(p) for ledd in les_forhold(p["folge"])[1]
+        ]
+
+    def gjelder(self, p: dict) -> bool:
+        return _navn(p) not in self.opphevet and _navn(p) not in self.samlet
+
+    def status(self, p: dict) -> str:
+        return (
+            "opphevet" if _navn(p) in self.opphevet
+            else "samlet" if _navn(p) in self.samlet
+            else "gjeldende"
+        )
+
+    def etterfoelgere(self, q: dict) -> list[tuple[dict, str]]:
+        """Postene som tar innholdet i q videre: hvert samlevedtak som samler eller opphever det."""
+        return [
+            (p, art)
+            for p, art in self.inn[id(q)]
+            if art == "samler" or (art == "opphever" and er_samlevedtak(p))
+        ]
+
+
+class Svar:
+    """Svaret fra --gjeldende for én post."""
+
+    def __init__(self, post: dict):
+        self.post = post
+        self.maal: list[dict] = []
+        self.vei: list[tuple[dict, str, dict]] = []
+        self.falt_bort: list[tuple[dict, list[dict]]] = []
+        self.forgjengere: list[dict] = []
+        self.tillegg: list[tuple[dict, str, dict]] = []
+        # (samlevedtaket, arten, posten det gjelder, tillegget det har samlet eller None)
+        self.nevnt: list[tuple[dict, str, dict, dict | None]] = []
+        self.usikker: list[str] = []
+
+    def poster(self) -> list[dict]:
+        """Postene svaret har teksten til."""
+        return self.maal + [p for p, _, _ in self.tillegg]
+
+
+def _fram(g: Graf, post: dict, svar: Svar) -> Svar:
+    """Fører inn i svar postene innholdet er tatt videre til, veien dit og det som er falt bort."""
+    sett, koe = set(), [post]
+    while koe:
+        q = koe.pop(0)
+        if id(q) in sett:
+            continue
+        sett.add(id(q))
+        if g.gjelder(q):
+            svar.maal.append(q)
+            continue
+        neste = g.etterfoelgere(q)
+        if not neste:
+            svar.falt_bort.append((q, [p for p, art in g.inn[id(q)] if art == "opphever"]))
+        for p, art in neste:
+            svar.vei.append((p, art, q))
+            koe.append(p)
+    return svar
+
+
+def gjeldende(register: dict, post: dict, graf: Graf | None = None) -> Svar:
+    """Regelen som gjelder nå for posten (#2727): postene innholdet er tatt videre til gjennom
+    `samler`, og `opphever` fra et samlevedtak, fram til poster som verken er opphevet eller
+    samlet, og de gjeldende postene som endrer, presiserer, utvider eller snevrer inn dem eller
+    en forgjenger, fulgt framover. Et annet samlevedtak blant tilleggene nevnes bare, også det
+    et tillegg er samlet i."""
+    g = graf or Graf(register)
+    svar = Svar(post)
+    _fram(g, post, svar)
+
+    forgjengere = {id(q): q for _, _, q in svar.vei}
+    for t in svar.maal:
+        for art, q in g.ut[id(t)]:
+            if art == "samler" or (art == "opphever" and er_samlevedtak(t)):
+                forgjengere.setdefault(id(q), q)
+    svar.forgjengere = [q for q in forgjengere.values() if not any(q is m for m in svar.maal)]
+
+    vist = {id(p) for p in svar.maal} | set(forgjengere)
+    koe = svar.maal + svar.forgjengere
+    while koe:
+        x = koe.pop(0)
+        for p, art in sorted(
+            g.inn[id(x)], key=lambda t: (_dato_eller_tidlig(t[0].get("dato")), etikett(t[0]))
+        ):
+            if art not in ENDRINGER or id(p) in vist:
+                continue
+            vist.add(id(p))
+            if not g.gjelder(p):
+                for m in _fram(g, p, Svar(p)).maal:
+                    if id(m) not in vist:
+                        vist.add(id(m))
+                        svar.nevnt.append((m, art, x, p))
+                continue
+            if er_samlevedtak(p):
+                svar.nevnt.append((p, art, x, None))
+                continue
+            svar.tillegg.append((p, art, x))
+            koe.append(p)
+
+    for p in svar.poster():
+        if (
+            er_samlevedtak(p)
+            and _navn(p) not in SAMLEVEDTAK_MED_TEKSTEN_I_POSTEN
+            and blokken(p, g.blokker) is None
+        ):
+            svar.usikker.append(f"{etikett(p)}: blokken med teksten til samlevedtaket lar seg ikke finne")
+    i_svaret = {id(p) for p in svar.poster()}
+    kjent = {anker(p) for p in svar.maal + svar.forgjengere + [t for t, _, _ in svar.tillegg] if anker(p)}
+    for p, ledd in g.uleste:
+        if id(p) in i_svaret:
+            svar.usikker.append(f"{etikett(p)}: Følge sier med ord, uten forhold: «{ledd}»")
+        elif g.gjelder(p):
+            nevner = {a.lower() for a in HENVISNING.findall(ledd)} | set(
+                re.findall(r"\]\(#([^)]+)\)", ledd)
+            )
+            if nevner & kjent and anker(p) not in kjent:
+                svar.usikker.append(
+                    f"{etikett(p)} (gjeldende): Følge nevner {', '.join(sorted(a.upper() for a in nevner & kjent))} "
+                    f"med ord, uten forhold: «{ledd}»"
+                )
+    return svar
+
+
+def _sporsmal_trengs(post: dict) -> bool:
+    if not er_ny(post):
+        return False
+    tekst = linje(_valgt(post)["tekst"]).strip()
+    return bool(SVARER_PAA_SPORSMALET.match(tekst)) or len(tekst) < KORT_SVAR
+
+
+def _med_status(ps: list[dict], g: Graf) -> str:
+    return _liste_med_og([f"{etikett(p)} ({g.status(p)})" for p in ps])
+
+
+def _postteksten(post: dict, g: Graf, ix: Indeks, overskrift: str) -> str:
+    """Klassen, vedtatt, det valgte alternativet uten de forkastede, spørsmålet der svaret ikke
+    kan leses alene, og blokken til et samlevedtak."""
+    beslutning = (
+        f"{post['id']}: {linje(_valgt(post)['tekst'])}" if er_ny(post) else linje(post["vedtak"])
+    )
+    deler = [
+        f"## {overskrift}",
+        f"Klasse: {klassecelle(post, ix)}",
+        f"Vedtatt: {vedtattcelle(post)}",
+        f"Beslutning: {beslutning}",
+    ]
+    if _sporsmal_trengs(post):
+        deler.append(f"Spørsmål: {linje(post['sporsmal']).strip()}")
+    if er_samlevedtak(post) and (blokk := blokken(post, g.blokker)):
+        deler.append(f"Teksten står under tabellen:\n\n{blokk}")
+    return "\n".join(deler) + "\n"
+
+
+def gjeldende_tekst(
+    svar: Svar, g: Graf, ix: Indeks, ankre: set[str], vist: set[int] | None = None
+) -> str:
+    """Svaret som tekst. En post som står i `vist`, er skrevet tidligere i samme kjøring og
+    skrives ikke på nytt."""
+    vist = set() if vist is None else vist
+    p = svar.post
+    samlet_i = [s for s, art in g.inn[id(p)] if art == "samler"]
+    opphevet_av = [s for s, art in g.inn[id(p)] if art == "opphever"]
+    status = g.status(p)
+    if samlet_i or opphevet_av:
+        status = "; ".join(
+            ([f"samlet i {_med_status(samlet_i, g)}"] if samlet_i else [])
+            + ([f"opphevet av {_med_status(opphevet_av, g)}"] if opphevet_av else [])
+        )
+        if g.gjelder(p):
+            status = f"gjeldende ({status})"
+    deler = [f"# {etikett(p)}: {status}\n"]
+    if svar.vei:
+        deler.append(
+            "Fulgt: " + "; ".join(f"{etikett(a)} {art} {etikett(b)}" for a, art, b in svar.vei) + "\n"
+        )
+    for q, av in svar.falt_bort:
+        deler.append(
+            f"Regelen i {etikett(q)} er falt bort: opphevet av {_med_status(av, g)}, uten at innholdet "
+            "er samlet. Slå opp den som opphevet, for det som gjelder i stedet.\n"
+        )
+    if svar.maal:
+        deler.append(f"Gjelder nå: {_liste_med_og([etikett(m) for m in svar.maal])}\n")
+    for m in svar.maal:
+        deler.append(f"## {etikett(m)}\nStår over.\n" if id(m) in vist else _postteksten(m, g, ix, etikett(m)))
+        vist.add(id(m))
+    for t, art, v in svar.tillegg:
+        overskrift = f"Tillegg: {etikett(t)} {art} {etikett(v)}"
+        if id(v) not in {id(m) for m in svar.poster()}:
+            overskrift += f" ({g.status(v)})"
+        deler.append(f"## {overskrift}\nStår over.\n" if id(t) in vist else _postteksten(t, g, ix, overskrift))
+        vist.add(id(t))
+    if svar.nevnt:
+        deler.append(
+            "## Andre samlevedtak, slås opp for seg\n"
+            + "".join(
+                f"- {etikett(s)} {art} {etikett(v)}\n"
+                if via is None
+                else f"- {etikett(s)}, som har tatt inn {etikett(via)}, som {art} {etikett(v)}\n"
+                for s, art, v, via in svar.nevnt
+            )
+        )
+    if svar.usikker:
+        deler.append("## Usikker dekning\n" + "".join(f"- {u}\n" for u in svar.usikker))
+    return lenker_i_vedtaksfila("\n".join(deler), ankre)
+
+
+def _henvisningene():
+    """vedtakshenvisninger.py, som laster denne modulen, og derfor lastes først ved bruk."""
+    if "verktoy.laster" not in sys.modules:
+        sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))
+    from verktoy.laster import last
+
+    return last("vedtakshenvisninger")
+
+
+def poster_for_id(register: dict, navn: str, vh=None) -> list[dict]:
+    """Postene en ID er vedtaket for: posten med ankeret eller etiketten, ellers radene med en
+    B-ID foran i etiketten, som B-13 (vedtaks_ider i vedtakshenvisninger.py)."""
+    if p := finn(register, navn):
+        return [p]
+    vh = vh or _henvisningene()
+    return [p for p in poster(register) if navn.strip().upper() in vh.vedtaks_ider(p)]
+
+
+class Oppslag:
+    """Det som trengs for mange oppslag med --gjeldende, regnet én gang."""
+
+    def __init__(self, register: dict, plan: str | None = None):
+        self.register = register
+        self.graf = Graf(register)
+        self.ix = indeks(register)
+        self.ankre = set(ankre_i(markdown(register, klasse=True)))
+        self.vh = _henvisningene()
+        plan = plan if plan is not None else HOVEDPLAN.read_text(encoding="utf-8")
+        self.aapne = self.vh.aapne_beslutninger(plan)
+        self.avgjorte = self.vh.avgjorte_beslutninger(plan)
+
+    def svar(self, navn: str, vist: set[int] | None = None) -> tuple[str | None, list[Svar]]:
+        """Teksten og svarene for ID-en, eller (None, []) når den verken er en post eller en
+        B-ID i 3.4."""
+        ps = poster_for_id(self.register, navn, self.vh)
+        if not ps:
+            b = navn.strip().upper()
+            if b in self.aapne:
+                return f"# {b}: åpen beslutning i 3.4 i hovedplanen, ikke en post i registeret\n", []
+            if b in self.avgjorte:
+                tekst = (
+                    f"# {b}: avgjort i 3.4 i hovedplanen, som viser til vedtakene som avgjorde "
+                    "den; ikke en post i registeret\n"
+                )
+                return tekst, []
+            return None, []
+        svarene = [gjeldende(self.register, p, self.graf) for p in ps]
+        tekst = "\n".join(gjeldende_tekst(s, self.graf, self.ix, self.ankre, vist) for s in svarene)
+        if len(ps) > 1:
+            tekst = f"# {navn.strip().upper()}: vedtaket for {len(ps)} rader\n\n{tekst}"
+        return tekst, svarene
+
+
+def oppslag_gjeldende(register: dict, navn: list[str]) -> int:
+    o = Oppslag(register)
+    vist: set[int] = set()
+    tekster, mangler = [], []
+    for n in navn:
+        tekst, _ = o.svar(n, vist)
+        if tekst is None:
+            mangler.append(n)
+        else:
+            tekster.append(tekst)
+    if mangler:
+        print("Finnes ikke i registeret:", *mangler, sep="\n  ")
+        return 1
+    print("\n".join(tekster), end="")
+    return 0
+
+
+STOERRELSER = ((5_000, "under 5 kB"), (20_000, "5–20 kB"), (50_000, "20–50 kB"), (100_000, "50–100 kB"))
+ANTALL = ((0, "0 poster"), (1, "1 post"), (3, "2–3 poster"), (10, "4–10 poster"))
+
+
+def stoerrelsesklasse(byte: int) -> str:
+    return next((navn for grense, navn in STOERRELSER if byte < grense), "100 kB eller mer")
+
+
+def antallsklasse(antall: int) -> str:
+    return next((navn for grense, navn in ANTALL if antall <= grense), "over 10 poster")
+
+
+def maaling(register: dict, plan: str | None = None) -> tuple[list[tuple[str, int, int, str]], list[str]]:
+    """For hver vedtaks-ID det vises til i kjerne/, server/ og src/: størrelsen på svaret fra
+    --gjeldende i byte, antall poster med tekst i det, og statusen. Og ID-ene uten svar."""
+    o = Oppslag(register, plan)
+    ider = sorted({i for _, t in o.vh.filer() for i in o.vh.HENVISNING.findall(t)})
+    rader, uten_svar = [], []
+    for i in ider:
+        tekst, svarene = o.svar(i)
+        if not tekst:
+            uten_svar.append(i)
+            continue
+        status = _liste_med_og(
+            sorted({"falt bort" if not s.maal else o.graf.status(s.post) for s in svarene})
+        ) or "beslutning i 3.4"
+        antall = len({id(p) for s in svarene for p in s.poster()})
+        rader.append((i, len(tekst.encode("utf-8")), antall, status))
+    return rader, uten_svar
+
+
+def _tall(n: int) -> str:
+    return f"{n:,}".replace(",", " ")
+
+
+def maaling_tekst(rader: list[tuple[str, int, int, str]], uten_svar: list[str]) -> str:
+    if not rader:
+        return "Ingen vedtaks-ID har svar fra --gjeldende.\nUten svar: " + ", ".join(uten_svar) + "\n"
+    stoerrelser = sorted(r[1] for r in rader)
+    deler = [
+        f"{len(rader)} vedtaks-ID-er i kjerne/, server/ og src/ har svar fra --gjeldende.",
+        (
+            f"Størrelsen: median {_tall(stoerrelser[len(stoerrelser) // 2])} byte, største "
+            f"{_tall(stoerrelser[-1])} byte, til sammen {_tall(sum(stoerrelser))} byte."
+        ),
+        "",
+        "Fordelingen etter størrelse:",
+    ]
+    for navn in [n for _, n in STOERRELSER] + ["100 kB eller mer"]:
+        deler.append(f"  {navn}: {sum(1 for r in rader if stoerrelsesklasse(r[1]) == navn)}")
+    deler.append("Fordelingen etter antall poster med tekst:")
+    for navn in [n for _, n in ANTALL] + ["over 10 poster"]:
+        deler.append(f"  {navn}: {sum(1 for r in rader if antallsklasse(r[2]) == navn)}")
+    deler.append("Fordelingen etter status:")
+    for status, n in collections.Counter(r[3] for r in rader).most_common():
+        deler.append(f"  {status}: {n}")
+    if uten_svar:
+        deler.append("Uten svar: " + ", ".join(uten_svar))
+    deler += ["", "ID, byte, poster, status:"]
+    deler += [f"  {i} {b} {n} {s}" for i, b, n, s in sorted(rader, key=lambda r: (-r[1], r[0]))]
+    return "\n".join(deler) + "\n"
+
+
 def main() -> int:
     tolk = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     tolk.add_argument(
@@ -1922,11 +2378,35 @@ def main() -> int:
         help="list forholdene til og fra vedtaket, og videre framover det som endrer, "
         "opphever eller samler det, med merke for det som er opphevet eller samlet",
     )
+    tolk.add_argument(
+        "--gjeldende",
+        nargs="+",
+        metavar="ID",
+        help="skriv regelen som gjelder nå: postene innholdet er samlet i, teksten, også blokken "
+        "til et samlevedtak, tilleggene og det dekningen er usikker for",
+    )
+    tolk.add_argument(
+        "--maaling",
+        action="store_true",
+        help="skriv størrelsen på svaret fra --gjeldende og antall poster i det for hver "
+        "vedtaks-ID i kjerne/, server/ og src/, med fordelingen",
+    )
     valg = tolk.parse_args()
 
-    if (valg.vis or valg.kjede) and (valg.sjekk or valg.forhold):
-        tolk.error("--vis og --kjede er oppslag og kan ikke kombineres med --sjekk eller --forhold")
+    oppslagene = [v for v in (valg.vis, valg.kjede, valg.gjeldende, valg.maaling) if v]
+    if oppslagene and (valg.sjekk or valg.forhold):
+        tolk.error(
+            "--vis, --kjede, --gjeldende og --maaling er oppslag og kan ikke kombineres med "
+            "--sjekk eller --forhold"
+        )
+    if len(oppslagene) > 1 and (valg.gjeldende or valg.maaling):
+        tolk.error("--gjeldende og --maaling kjøres hver for seg")
     register = les()
+    if valg.gjeldende:
+        return oppslag_gjeldende(register, valg.gjeldende)
+    if valg.maaling:
+        print(maaling_tekst(*maaling(register)), end="")
+        return 0
     if valg.vis or valg.kjede:
         return oppslag(register, valg.vis or [], valg.kjede)
     plan = HOVEDPLAN.read_text(encoding="utf-8")
@@ -1950,6 +2430,7 @@ def main() -> int:
             forholdfeil(register)
             + forhold_til_opphevet_feil(register)
             + forhold_fjernet_feil(register)
+            + blokkfeil(register)
             + [
                 f"{p['id']}: kodenavn i vedtaksteksten, {k}"
                 for p in _nye(register)

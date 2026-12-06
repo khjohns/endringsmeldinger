@@ -2,7 +2,8 @@
   Valgkortene i Varden: ekte radioknapper i en `fieldset` med spørsmålet som `legend`, eller én
   avkrysning med samme form.
   Ingenting er forhåndsvalgt, og ingen valg har farge (prinsipp 6 og 7). Mangler svaret når
-  parten går videre, står feilmeldingen under valgene (MM-U32). Et valgfritt spørsmål som er
+  parten går videre, står feilmeldingen under valgene, og kortene står nøytrale (MM-U32,
+  #2698). Et valgfritt spørsmål som er
   besvart, har «Fjern svaret» under valgene (oppdragsgiver 17.11 i #2137, U-19 i BF-14).
 -->
 <script lang="ts" generics="T extends string | boolean">
@@ -71,7 +72,6 @@
 <fieldset
   disabled={inaktiv}
   class="valg"
-  class:ugyldig={!!feil}
   class:med-hjelp={!!hjelp}
   id={navn}
   tabindex="-1"
@@ -191,12 +191,26 @@
     font-size: 14px;
     font-weight: 400;
   }
+  /* Inne i et åpent element har bare det valgte svaret flate (system.md, «To vekter på et valg»). */
+  .lett .valgkort:not(.valgt) {
+    background: transparent;
+  }
+  .lett .valgkort:not(.valgt):hover {
+    background: var(--surface-inset);
+  }
   .lett .valgkort {
     border-color: transparent;
   }
   .lett .valgkort.valgt {
     border-color: transparent;
     box-shadow: none;
+  }
+  /* Uten ramme og uten forklaring står valgene tett, med treffflaten på 44 px (#2703). */
+  .kort.lett.stablet:not(:has(.forklart)) {
+    gap: 0;
+  }
+  .lett .valgkort:not(.forklart) {
+    min-height: 44px;
   }
   .valgkort:hover {
     background: var(--surface-inset);
@@ -208,9 +222,6 @@
   .valgkort:has(input:focus-visible) {
     outline: 2px solid var(--control-focus);
     outline-offset: 2px;
-  }
-  .valg.ugyldig .kort:not(.lett) .valgkort {
-    border-color: var(--danger);
   }
   .valg:disabled .valgkort {
     background: var(--surface-inset);

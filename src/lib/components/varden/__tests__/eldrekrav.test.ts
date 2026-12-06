@@ -209,7 +209,7 @@ describe('vederlagskravet sendt før det siste kravet i sporet (OV-U118, OV-U119
       name: /Er dette en kravpost i et annet krav i saken\?/,
     });
     // Kjernen gir en ny post neste betegnelse i sporet, også med kravene utenfor rekken (KA-U53).
-    expect(betegnelsene().at(-1)).toMatch(/^P4 · /);
+    expect(betegnelsene().at(-1)).toBe('P4');
     // P1 og P2 står alt i skjemaet, så bare P3 kan velges.
     const valgene = within(sporsmaal)
       .getAllByRole('radio')

@@ -25,19 +25,21 @@ import {
 import { brevfeltINySak, feilINySak } from '../kontroll/nysak';
 import { opprettelse } from '#kjerne/kommandoer/opprettelse.ts';
 import { vurder } from '#kjerne/kommandoer/skriving.ts';
-import type { Journalrad, Part, Vedlegg } from '#kjerne/typer.ts';
+import type { Brevhode, Journalrad, Part, Vedlegg } from '#kjerne/typer.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Saksmerking } from './brevtekst';
 
 /**
- * Koden og kontraktsforkortelsen i demoen, de samme som startjournalene er skrevet med i
- * `kjerne/tester/kjoerer.ts`, så teksten i demoen er den forløpet har. Datoene for fristene i
- * `FRISTTABELLEN` der, og en forlengelse i en annen sak, er eksempeldata for gjeldende frist på
- * siden for fristforlengelsen (BF-45 U-5).
+ * Koden, kontraktsforkortelsen og fristtabellen i demoen, de samme som startjournalene er skrevet
+ * med i `kjerne/tester/kjoerer.ts`, så teksten i demoen er den forløpet har. Fristtabellen
+ * (`FRISTTABELLEN`) kommer med startjournalene (#2691). Datoene for fristene i den, og en
+ * forlengelse i en annen sak, er eksempeldata for gjeldende frist på siden for
+ * fristforlengelsen (BF-45 U-5).
  */
-export const DEMOMERKING: Saksmerking = {
+export const DEMOMERKING = {
   sakskode: { kode: 'koe', loepenummer: 17 },
   kontraktsforkortelse: 'K201',
+  kontraktsfrister: startjournaler.kontraktsfrister,
   fristdatoer: [
     {
       fristId: 1,
@@ -50,7 +52,7 @@ export const DEMOMERKING: Saksmerking = {
     { fristId: 2, dato: '2027-06-01', dagmulktbelagt: false, forlengelser: [] },
   ],
   sakerIkkeForstaatt: [],
-};
+} satisfies Saksmerking;
 
 /** Startjournalen for et forløp, som `node kjerne/tester/brukerforloep.ts --skriv` lager den. */
 export interface Startjournal {
@@ -99,6 +101,33 @@ export const DEMOKONTRAKT = {
   byggherre: 'Oslobygg KF',
   entreprenoer: 'Veidekke Entreprenør AS',
 };
+
+/**
+ * Brevhodet for avsenderens side i demoruta, som serveren lager det av prosjektet og den innloggede
+ * (`brevgrunnlag` i `server/lager.ts`), så brevkontrollen og brevene i demoen har organisasjonene
+ * og navnet på plassen til underskriften (#2701). Navnene er eksempler.
+ */
+const DEMOREPRESENTANT: Record<Part, string> = { BH: 'Kari Lund', TE: 'Per Moen' };
+export const demobrevhode = (part: Part): Brevhode => {
+  const mottaker = part === 'TE' ? 'BH' : 'TE';
+  const organisasjon = (p: Part) =>
+    p === 'BH' ? DEMOKONTRAKT.byggherre : DEMOKONTRAKT.entreprenoer;
+  return {
+    prosjektnavn: DEMOKONTRAKT.prosjekt,
+    kontraktsnavn: null,
+    websak_saksnummer: null,
+    avsender: { navn: DEMOREPRESENTANT[part], organisasjon: organisasjon(part) },
+    mottaker: {
+      navn: DEMOREPRESENTANT[mottaker],
+      stilling: null,
+      organisasjon: organisasjon(mottaker),
+    },
+    kopi: [],
+  };
+};
+
+/** Merkingen i demoruta med brevhodet for avsenderens side, som serveren gir den (#2701). */
+export const demomerking = (part: Part) => ({ ...DEMOMERKING, brevhode: demobrevhode(part) });
 
 export function lagDemosak(forloep: Startjournal, punktId: string, part: Part) {
   const punkt = forloep.kontrollpunkter.find((p) => p.id === punktId);
@@ -154,7 +183,7 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part) {
       catenda_lenke: null,
       // Brevkontrollen lager teksten med demoens klokke, som sendingen, ikke nettleserens (U-5 i BF-46).
       merking: {
-        ...DEMOMERKING,
+        ...demomerking(demosak.part),
         klokka: { iBasen: new Date(klokke).toISOString(), iNettleserenVedLastingen: Date.now() },
       },
     };
@@ -176,8 +205,7 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part) {
         teamId: aktor_team_id,
         tidspunkt: () => new Date((klokke += 60_000)),
         nyId,
-        ...DEMOMERKING,
-        kontraktsfrister: [],
+        ...demomerking(demosak.part),
       },
       rader,
       KJERNE,

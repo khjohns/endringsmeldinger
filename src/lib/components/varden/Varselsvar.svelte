@@ -60,7 +60,6 @@
     valg = $bindable(tomtVarselsvar()),
     onbrevkontroll,
     onforkast,
-    onvedsiden,
     onforholdet,
     nyttSvarPaaKravet = null,
   }: {
@@ -73,8 +72,6 @@
     onbrevkontroll: (k: TilBrevkontrollen) => void;
     /** BH har bekreftet at utkastet skal forkastes. */
     onforkast: () => void;
-    /** Brevet leses i en ramme ved siden av skjemaet, eller ikke lenger. */
-    onvedsiden?: (vedSiden: boolean) => void;
     /** Åpner siden for forholdet uten å forkaste svarutkastet. */
     onforholdet?: () => void;
     /**
@@ -180,6 +177,7 @@
     return {
       punkt,
       navn,
+      anker: `${uid}-sp-${punkt === '34.1.2' ? 'hovedvarsel' : punkt === 'justering' ? 'justeringen' : 'varselet'}`,
       besvart: iPunktet.length > 0,
       linjer: iPunktet.length ? iPunktet : [{ tekst: foerSvaret, lag: null }],
     };
@@ -321,14 +319,12 @@
   {utkast}
   medTekstene={(punktene) => varselsvaret(valg, varselet, kjernesak.regler, punktene)}
   bind:tekster={valg}
-  {linjer}
   {virkninger}
   {mangler}
   begrunnelserISkjemaet={punkteneForVarselet}
   {skjemapunkter}
   {onbrevkontroll}
   {onforkast}
-  {onvedsiden}
   stoettekort={svareneFoer}
 >
   {#snippet spoersmaal(feil, begrunnelse, overskrift)}
@@ -416,7 +412,9 @@
       aktiv={hjemmel !== '34.3.3' && iTide === null}
       tittel={overskrift(hjemmel) ?? varselpunktet}
     >
-      {#if varselet.arbeid}<p class="dempet">{VARSELSVARET.arbeidet(varselet.arbeid)}</p>{/if}
+      {#if varselet.arbeid}<p class="dempet">
+          {VARSELSVARET.arbeidet(hjemmel, varselet.arbeid)}
+        </p>{/if}
       {@render standpunktet('varselet')}
     </Spoersmaal>
     {#if hjemmel === '34.3.3'}

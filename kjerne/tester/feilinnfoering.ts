@@ -1138,7 +1138,10 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'brevteksten i varselet fra appen viser ikke til saken (VS-U15)',
     fil: `${K}/frosset/ordlyd.ts`,
     endringer: [
-      ['${forArbeidet(arbeid)} som følge av forholdet i ${sak}.`', '${forArbeidet(arbeid)}.`'],
+      [
+        '${medBeskrivelsen(hjemmel, arbeid)} som følge av forholdet i ${sak}.`',
+        '${medBeskrivelsen(hjemmel, arbeid)}.`',
+      ],
     ],
     mal: ['med teksten i VS-U15', 'med teksten i LV-U19'],
   },
@@ -6874,7 +6877,10 @@ const MUTASJONER: Mutasjon[] = [
       'byggherrens forbehold for et svar står uten navnet på kravet i et brev med flere svar (LV-U81, #2337)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
-      ['        tekst && (flere || henvisning)\n', '        tekst && (false || henvisning)\n'],
+      [
+        'const ledetekst = tekst && (flere || henvisning) ?',
+        'const ledetekst = tekst && (false || henvisning) ?',
+      ],
     ],
     mal: ['LV-U81: brevet har ett punkt «Forbehold», sist'],
   },
@@ -7556,7 +7562,9 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'kravposten som viser til ett av to varsler i samme brev, sier ikke hvilket arbeid varselet gjelder (VS-U87 punkt 23 og 27, #1823)',
     fil: `${K}/frosset/brevdeler.ts`,
-    endringer: [['  const hva = `${om}${forArbeidet(arbeid)}`;', '  const hva = om;']],
+    endringer: [
+      ['      ? `${om}${medBeskrivelsen(e.utsagn.hjemmel, e.utsagn.arbeid)}`', '      ? om'],
+    ],
     mal: ['en kravpost viser til ett av varslene i brevet'],
   },
   {
@@ -8043,7 +8051,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'forbeholdene på to svar på varsler etter samme bestemmelse i ett brev har samme ledetekst, uten arbeidet (VS-U87 punkt 27, #2451)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['? e.utsagn.arbeid : undefined', '? undefined : undefined']],
+    endringer: [
+      [
+        'ORD.forbeholdFor(svaretGjelder(s).del, e.utsagn.hjemmel, e.utsagn.arbeid)',
+        'ORD.forbeholdFor(svaretGjelder(s).del, e.utsagn.hjemmel, undefined)',
+      ],
+    ],
     mal: [
       'forbeholdet på hvert av to svar på varsler etter samme bestemmelse sier hvilket arbeid det gjelder',
     ],
@@ -8524,8 +8537,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        'ORD.omArbeidet(varseletISvaret(hjemmel), arbeid)',
-        'ORD.omArbeidet(varseletISvaret(hjemmel), undefined)',
+        'ORD.omArbeidet(varseletISvaret(hjemmel), hjemmel, arbeid)',
+        'ORD.omArbeidet(varseletISvaret(hjemmel), hjemmel, undefined)',
       ],
     ],
     mal: [
@@ -9594,34 +9607,6 @@ const MUTASJONER: Mutasjon[] = [
     ],
   },
   {
-    id: 'F1379a',
-    feilklasse:
-      'innledningen i en ny kravversjon tar ikke standpunktet til svaret som begrunnelse (LV-U75, #1379)',
-    fil: `${K}/frosset/tekst.ts`,
-    endringer: [
-      [
-        'erstatter ? UTEN_BEGRUNNELSE_I_KRAVET : UTEN_BEGRUNNELSE_I_FOERSTE_KRAV',
-        'UTEN_BEGRUNNELSE_I_FOERSTE_KRAV',
-      ],
-    ],
-    mal: [
-      'innledningen i en ny kravversjon tar standpunktet som begrunnelse, og innledningen i svaret gjør det ikke',
-    ],
-  },
-  {
-    id: 'F1379b',
-    feilklasse:
-      'innledningen i det første kravet, med henvisningen til forespørselen, tar et standpunkt til et svar (LV-U75, LV-U18, #1379)',
-    fil: `${K}/frosset/tekst.ts`,
-    endringer: [
-      [
-        'erstatter ? UTEN_BEGRUNNELSE_I_KRAVET : UTEN_BEGRUNNELSE_I_FOERSTE_KRAV',
-        'UTEN_BEGRUNNELSE_I_KRAVET',
-      ],
-    ],
-    mal: ['kravet som svarer på forespørselen, sier det (LV-U18 setning 3)'],
-  },
-  {
     id: 'F1306a',
     feilklasse:
       'svaret på vederlaget mens forholdet er ubesvart godtas uten svar på spørsmålet om svaret utenfor løsningen (OV-U45)',
@@ -9757,6 +9742,17 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['varselet etter § 34.1.3 for sent uten fast sum: oppgjørsformen og beløpet for posten'],
+  },
+  {
+    id: 'F2720a',
+    feilklasse:
+      'innledningen i en ny kravversjon tar standpunktet til svaret som begrunnelse (LV-U95, #2720)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [['tekst.utdypningensPunkt, [INNLEDNINGEN]);', 'tekst.utdypningensPunkt);']],
+    mal: [
+      'en ny vederlagsversjon med en begrunnelse i innledningen avvises',
+      'en ny fristversjon med en begrunnelse i innledningen avvises',
+    ],
   },
 ];
 

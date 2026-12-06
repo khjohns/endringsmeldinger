@@ -772,7 +772,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'frosset/ordlyd.ts',
     'brevtekst',
-    'datoMedOrd KUNNSKAPSDATOEN medEksMva OMTALEN kravetErstatter forArbeidet VARSELET_GITT',
+    'datoMedOrd KUNNSKAPSDATOEN medEksMva OMTALEN kravetErstatter medBeskrivelsen VARSELET_GITT',
     ['frosset/brevdeler.ts'],
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'BREVTEKSTENS_ORDLYD', ['frosset/brevtekst.ts']],

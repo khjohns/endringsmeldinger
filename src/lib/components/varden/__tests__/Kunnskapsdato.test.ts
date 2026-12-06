@@ -24,7 +24,7 @@ import Demoforloep from '#lib/components/brukerforlop/Demoforloep.svelte';
 
 const paastand = (holder: boolean, melding: string) => expect(holder, melding).toBe(true);
 const FORKLARING = 'Peleriggen sto stille i uke 41.';
-const FELTET = /^Når ble du klar over at utgiftene ville påløpe\?/;
+const FELTET = /^Når ble totalentreprenøren klar over at utgiftene ville påløpe\?/;
 // Mellomrommet foran nummeret i den frosne tittelen kan være hardt (språkfila).
 const TITTEL = /^Når utgiftene etter punkt\s34\.1\.3 ble kjent i sak KOE-17$/;
 
@@ -198,7 +198,7 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     const felt = () => screen.getByLabelText(FELTET);
     await se();
     expect(felt()).toHaveAccessibleDescription(
-      /Skriv datoen du ble klar over at utgiftene ville påløpe\./
+      /Skriv datoen totalentreprenøren ble klar over at utgiftene ville påløpe\./
     );
     await skriv(FELTET, '2026-09-28');
     await se();

@@ -456,7 +456,7 @@ describe('Siden for forholdet', () => {
     const u = await utledning([PAABEROPELSE, REGISTRERT]);
     const { container } = render(Tidslinje, { brev: brevene(u), datoer: [] });
     const linje = [...container.querySelectorAll('li')].find((li) =>
-      li.textContent?.includes('Sendt ifølge BH')
+      li.textContent?.includes('Sendt ifølge byggherren')
     );
     expect(linje?.textContent).toContain('20. september 2026');
     expect(linje?.textContent).toMatch(/Lagt til \d+\. \w+ 2026/);

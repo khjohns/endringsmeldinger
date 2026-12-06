@@ -6,7 +6,7 @@
  * forskjellig per app. Om tenanten er godkjent, avgjør `koe_api.entra_identitet`.
  *
  * Påstandene i tokenet ut over identiteten, som roller og grupper, leses ikke:
- * Entra-sesjonen gir ingen prosjekttilgang (GFK-U5).
+ * Entra-sesjonen gir ingen prosjekttilgang (GFK-U5, opphevet av GFK-U34).
  *
  * Verifieren og nonce avledes av nettlesertokenet i innloggingskapselen, så basen
  * fortsatt bare har hashen av det. Et forsøk brukes én gang, så en nonce kan ikke

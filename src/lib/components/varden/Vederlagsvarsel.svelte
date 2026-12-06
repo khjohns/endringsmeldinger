@@ -1,6 +1,7 @@
 <!--
-  «Bare varsle, uten krav» i kravskjemaet for vederlaget (BF-37, prototypen
-  `varsler-i-ett-brev.html#varsler`, U-11 i BF-14). Valget øverst bytter til kravet (U-1). Varslene
+  Skjemaet for varslene i vederlaget (BF-37, prototypen `varsler-i-ett-brev.html#varsler`, U-11 i
+  BF-14), åpnet fra blokken «Varsler du kan sende» på siden for vederlagsjusteringen (svar 1 A i
+  #2697). Varslene
   står som leselinjer, og én rad er åpen om gangen (`system.md`, «Én leselinje til du åpner»):
   varselet som synlige alternativer, arbeidet etter punkt 34.3.3 og 34.4 (U-3) og datoen etter punkt
   34.1.3 (U-1 i BF-48). «Hvordan varsler du?» sender brevet fra løsningen eller registrerer et
@@ -19,7 +20,6 @@
   import Knapp from './Knapp.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
   import Linjefelt from './Linjefelt.svelte';
-  import Sendevalg from './Sendevalg.svelte';
   import Tidslinje from './Tidslinje.svelte';
   import Valg from './Valg.svelte';
   import {
@@ -59,25 +59,18 @@
     kjernesak,
     u,
     valg = $bindable(),
-    kanKreve,
-    onkrav,
     onbrevkontroll,
     onforkast,
-    onvedsiden,
     onregistrert,
     onkunnskapsdato,
   }: {
     kjernesak: Kjernesakkontekst;
     u: Utledning;
     valg: Varslingsvalg;
-    /** Kjernen tilbyr kravet, så valget øverst kan bytte til det (U-1). */
-    kanKreve: boolean;
-    onkrav: () => void;
     onbrevkontroll: (
       k: TilBrevkontrollen & { vedlegg: ReturnType<typeof vedleggIVarslingen> }
     ) => void;
     onforkast: () => void;
-    onvedsiden?: (vedSiden: boolean) => void;
     /** Varslene sendt utenfor løsningen er registrert. */
     onregistrert: () => void;
     /** TE endrer datoen etter § 34.1.3 i et eget brev (U-10 i BF-48). */
@@ -111,7 +104,7 @@
     if (harArbeid(r.hjemmel))
       return (
         r.arbeid.trim() ||
-        (registreres ? VEDERLAGSVARSEL.arbeidIkkeOppgitt : VEDERLAGSVARSEL.manglerArbeid)
+        VEDERLAGSVARSEL.beskrivelse[r.hjemmel][registreres ? 'ikkeOppgitt' : 'oppgi']
       );
     if (r.hjemmel === '34.1.3')
       return r.klarOver
@@ -264,8 +257,8 @@
       {#if harArbeid(r.hjemmel)}
         <Linjefelt
           id={id(`arbeid-${n}`)}
-          etikett={VEDERLAGSVARSEL.arbeid}
-          hjelp={registreres ? VEDERLAGSVARSEL.arbeidHjelpRegistrert : VEDERLAGSVARSEL.arbeidHjelp}
+          etikett={VEDERLAGSVARSEL.beskrivelse[r.hjemmel].etikett}
+          hjelp={VEDERLAGSVARSEL.beskrivelse[r.hjemmel][registreres ? 'hjelpRegistrert' : 'hjelp']}
           bredde="tekst"
           paakrevd={!registreres}
           valgfri={registreres}
@@ -302,7 +295,6 @@
   {u}
   avsender="TE"
   sendes={!registreres}
-  {onvedsiden}
   part={kjernesak.part}
   {flyt}
   {mangler}
@@ -315,6 +307,7 @@
     tekst: registreres ? VEDERLAGSVARSEL.registrer : KRAVSKJEMA.seBrevet,
     onclick: seBrevet,
     opptatt: registreres && kjernesak.sender,
+    bred: true,
   }}
   kompakt={{ etikett: VEDERLAGSVARSEL.panel }}
 >
@@ -336,10 +329,6 @@
   {#snippet tidslinje()}
     <Tidslinje brev={sporbrev} datoer={datoerISporet(u, 'vederlag')} {utfylt} />
   {/snippet}
-
-  {#if kanKreve}
-    <Sendevalg navn={id('hva')} hva="varsel" onvelg={(x) => x === 'krav' && onkrav()} />
-  {/if}
 
   <section class="seksjon" id={id('varslene')} aria-labelledby={id('varslene-tittel')}>
     <div class="seksjonshode">
@@ -412,7 +401,6 @@
         />
       </div>
     {/if}
-    {#if !registreres}<p class="dempet">{VEDERLAGSVARSEL.avsnittPerVarsel}</p>{/if}
   </section>
 </Brevskjema>
 

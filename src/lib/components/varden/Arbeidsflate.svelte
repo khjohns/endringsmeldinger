@@ -1,26 +1,23 @@
 <!--
   Arbeidet i sporet (Varden, prinsipp 8): hovedkolonnen med det brukeren gjør nå, og høyre
   kolonne med det som støtter arbeidet. Visningen er handlingsorientert, så den har ingen
-  egen overskrift over arbeidet (oppdragsgiver 29.10, #1391). Hovedkolonnen er høyst like
-  bred som brevet, og kolonnene står midtstilt (oppdragsgiver 30.10). Mens et brev leses ved
-  siden av, er kolonnene like brede, eller 60/40 når utkastet er arbeidet og brevene i høyre
-  kolonne støtter det (BF-10). En arbeidsrad over begge kolonnene følger rullingen, unntatt på 640 px og
-  smalere. På 1180 px og smalere legger høyre kolonne seg under arbeidet.
+  egen overskrift over arbeidet (oppdragsgiver 29.10, #1391). Kolonnene er de to arkene i
+  rammen (system.md, «Sidene i saken har én ramme», U-16 i BF-44): høyre kolonne har brevet
+  som leses, eller kortet øverst til venstre. En arbeidsrad over begge kolonnene følger
+  rullingen, unntatt på 640 px og smalere. På 1180 px og smalere legger høyre kolonne seg
+  under arbeidet.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
   let {
     leser = false,
-    deling = 'lik',
     rad,
     hoved,
     hoeyre,
   }: {
     /** Et brev leses i høyre kolonne. */
     leser?: boolean;
-    /** Mens et brev leses: like brede kolonner, eller utkastet bredest (60/40). */
-    deling?: 'lik' | 'utkast';
     /** Arbeidsraden over begge kolonnene, med status og primærhandling. */
     rad?: Snippet;
     hoved: Snippet;
@@ -41,12 +38,7 @@
   });
 </script>
 
-<div
-  class="flate"
-  class:leser
-  class:utkast={deling === 'utkast'}
-  style:--radhoeyde={rad ? `${radhoeyde}px` : undefined}
->
+<div class="flate" class:leser style:--radhoeyde={rad ? `${radhoeyde}px` : undefined}>
   {#if rad}<div class="rad" bind:this={radEl}>{@render rad()}</div>{/if}
   <div class="hoved">{@render hoved()}</div>
   {#if hoeyre}
@@ -57,16 +49,10 @@
 <style>
   .flate {
     display: grid;
-    grid-template-columns: minmax(0, var(--varden-ark)) var(--varden-stoette);
+    grid-template-columns: repeat(2, minmax(0, var(--varden-ark)));
     justify-content: center;
     gap: var(--spacing-6);
     align-items: start;
-  }
-  .flate.leser {
-    grid-template-columns: repeat(2, minmax(0, var(--varden-ark)));
-  }
-  .flate.leser.utkast {
-    grid-template-columns: minmax(0, var(--varden-ark)) minmax(0, calc(var(--varden-ark) * 2 / 3));
   }
   /* Raden står over begge kolonnene og følger rullingen, med flaten bak seg. */
   .rad {
@@ -92,6 +78,13 @@
     gap: var(--spacing-4);
     min-width: 0;
   }
+  /* Kortet står øverst til venstre i det høyre arket, og plassen til høyre for det står tom. */
+  @media (min-width: 1181px) {
+    .flate:not(.leser) > .hoeyre {
+      justify-self: start;
+      width: min(100%, var(--varden-stoette));
+    }
+  }
   /* På smal skjerm ville raden dekket nesten en tredjedel av skjermen, så den ligger fast
      (oppdragsgiver 07.11, PR 1650). */
   @media (max-width: 640px) {
@@ -100,9 +93,7 @@
     }
   }
   @media (max-width: 1180px) {
-    .flate,
-    .flate.leser,
-    .flate.leser.utkast {
+    .flate {
       grid-template-columns: minmax(0, 1fr);
     }
   }

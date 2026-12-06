@@ -25,12 +25,12 @@ export const SMAL = '(max-width: 1180px)';
 
 /**
  * Brevet leses ved siden av skjemaet når parten `leser` og vinduet er bredere enn `SMAL`, og i
- * skjemaet ellers (oppdragsgiver 29.10, #1391). `onvedsiden` får beskjed, så kalleren kan felle
- * inn panelet. Kalles mens komponenten initialiseres.
+ * skjemaet ellers (oppdragsgiver 29.10, #1391). `onvedsiden` får beskjed, så skjemaet
+ * kan tilpasse seg. Kalles mens komponenten initialiseres.
  */
 export function brevetVedSiden(
-  onvedsiden: () => ((vedSiden: boolean) => void) | undefined,
-  leser: () => boolean = () => true
+  leser: () => boolean = () => true,
+  onvedsiden: () => ((vedSiden: boolean) => void) | undefined = () => undefined
 ): { readonly smal: boolean; readonly vedSiden: boolean } {
   const vindu = medietreff(SMAL);
   const vedSiden = $derived(leser() && !vindu.treff);

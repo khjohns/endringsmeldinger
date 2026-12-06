@@ -14,7 +14,6 @@
   ufullstendig svar). Brevet leses ved siden av skjemaet, og på smal skjerm i skjemaet.
 -->
 <script lang="ts">
-  import type { Innsigelsen } from './svarlagene';
   import { untrack, type Snippet } from 'svelte';
   import { SVARTITTEL } from '#kjerne/frosset/brevtittel.ts';
   import { FORBEHOLDET, FORHOLDET } from '#kjerne/frosset/tekst.ts';
@@ -24,7 +23,8 @@
   import { harTekst } from '#lib/kjernesak/brevtekst.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Brevskjema from './Brevskjema.svelte';
-  import Hovedlinjer from './Hovedlinjer.svelte';
+  import Kravpunkter from './Kravpunkter.svelte';
+  import { punktetISyne } from './punktetisyne.svelte';
   import Melding from './Melding.svelte';
   import Knapp from './Knapp.svelte';
   import type { Mangel } from './mangler';
@@ -37,6 +37,7 @@
     kravbrevetI,
     panelpunktene,
     punktoverskriftene,
+    utenNumrene,
     type Begrunnelsespunkt,
     type BegrunnelseISkjemaet,
     type Postvelger,
@@ -44,6 +45,7 @@
   } from './svarskjema';
   import { HOVEDLINJER, LEGG_TIL, SKJEMA, SVARSKJEMA, TIDLIGERE_SVAR } from './tekster';
   import { lagtTil as kommandoenLagtTil, type Korrespondansevalg } from './korrespondansen';
+  import Forbehold from './Forbehold.svelte';
   import Lagttilmerknader from './Lagttilmerknader.svelte';
   import { vedleggskart } from './nysak';
   import type { Brevet } from './lesing';
@@ -66,7 +68,6 @@
     utkast,
     medTekstene,
     tekster = $bindable(),
-    linjer,
     alternativer = false,
     virkninger,
     mangler,
@@ -106,7 +107,6 @@
       /** OV-U45: svaret på spørsmålet om svaret utenfor løsningen, som står med utkastet. */
       svaretUtenfor?: SvaretUtenfor;
     };
-    linjer: { tekst: string; lag: string | null; vilkaar?: Innsigelsen[]; heller?: boolean }[];
     /** Beløp i mer enn ett lag er alternativer, ikke tillegg (Varden, skjerm B). */
     alternativer?: boolean;
     virkninger: string[];
@@ -134,6 +134,8 @@
         feil: (id: string) => string | null,
         begrunnelse: Snippet<[string]>,
         overskrift: (punkt: string) => string | undefined,
+        /** Overskriften i brevet, med nummeret, som gir brevets rekkefølge. */
+        brevetsOverskrift: (punkt: string) => string | undefined,
       ]
     >;
     /** Et kort i høyre kolonne under panelet (`Brevskjema`). */
@@ -162,7 +164,7 @@
      * Ett felt for forbeholdet per svar i brevet, i stedet for feltet for hele svaret, når brevet
      * har flere svar (LV-U81, #2451). `tekster.forbehold` sier da bare om et forbehold er skrevet.
      */
-    forbeholdene?: Snippet<[etikett: string | undefined]>;
+    forbeholdene?: Snippet<[hjelpId: string]>;
     /**
      * Panelet viser `skjemapunkter` og forbeholdet, ikke punktene i brevet, når brevet har flere
      * svar med samme punkt (#2451).
@@ -218,10 +220,12 @@
       ? kjernesak.brev(medSvaretUtenfor(medTekstene(punktene.map((p) => p.punkt))))
       : null
   );
-  const overskriftene = $derived(
+  const overskrifteneIBrevet = $derived(
     punktoverskriftene((harTekst(medForbehold) ? medForbehold : brevMedTekst)?.avsnitt)
   );
+  const overskriftene = $derived(utenNumrene(overskrifteneIBrevet));
   const overskrift = (punkt: string) => overskriftene.get(punkt);
+  const brevetsOverskrift = (punkt: string) => overskrifteneIBrevet.get(punkt);
   const feltpunktene = $derived(
     panelpunktene(
       lagtTil || stopp !== null
@@ -247,6 +251,29 @@
     )
   );
   const tidligereForhold = $derived(skjemapunkter.find((p) => p.punkt === FORHOLDET));
+  // Panelet er det samme som i kravskjemaene (#2709). Et punkt lenker til avsnittet i skjemaet.
+  const forholdetId = `${uid}-punkt-forholdet`;
+  const forbeholdetId = `${uid}-punkt-forbeholdet`;
+  const ankeret = (p: Skjemapunkt): string | undefined => {
+    if (stopp !== null) return undefined;
+    if (p.punkt === FORHOLDET) return tidligereForhold ? forholdetId : undefined;
+    if (p.punkt === FORBEHOLDET) return lagtTil ? undefined : forbeholdetId;
+    return p.anker;
+  };
+  const panelet = $derived(
+    feltpunktene.map((p) => {
+      const anker = ankeret(p);
+      return {
+        id: anker ?? `${uid}-punkt-${p.punkt}`,
+        lenke: anker !== undefined,
+        tittel: p.navn,
+        status: [],
+        linjer: p.linjer ?? [],
+        venter: !!p.aktiv,
+      };
+    })
+  );
+  const aktivt = punktetISyne(() => panelet.filter((p) => p.lenke).map((p) => p.id));
   const feltene = $derived(
     brevMedTekst ? punktene : begrunnelserISkjemaet.filter((punkt) => punkt.besvart)
   );
@@ -431,7 +458,18 @@
   {stoettekort}
 >
   {#snippet panel(sendeknapp)}
-    <Hovedlinjer {linjer} {alternativer} punkter={feltpunktene} handling={sendeknapp} />
+    <Kravpunkter
+      punkter={panelet}
+      merknad={!panelet.length
+        ? HOVEDLINJER.tom
+        : alternativer
+          ? HOVEDLINJER.alternativer
+          : undefined}
+      aktiv={aktivt.punkt}
+      venter={panelet.find((p) => p.venter)?.id ?? null}
+      handling={sendeknapp}
+      levende
+    />
   {/snippet}
   {#snippet tidslinje()}<Tidslinje brev={sporbrev} {datoer} />{/snippet}
 
@@ -442,7 +480,7 @@
     </div>
   {:else}
     {#if tidligereForhold}
-      <p class="fast-punkt">
+      <p class="fast-punkt" id={forholdetId}>
         <strong>{overskrift(FORHOLDET) ?? tidligereForhold.navn}</strong>
         {#each tidligereForhold.linjer ?? [] as l, i (i)}<span>{l.tekst}</span>{/each}
       </p>
@@ -450,7 +488,7 @@
     {#if spoersmaaletStilles}
       <SvaretUtenforLoesningen {u} {uid} {dokumenter} bind:svaret={svaretUtenfor} {feil} {idag} />
     {/if}
-    {@render spoersmaal(feil, begrunnelse, overskrift)}
+    {@render spoersmaal(feil, begrunnelse, overskrift, brevetsOverskrift)}
 
     {#if kommandoLagtTil}
       <Lagttilmerknader
@@ -462,32 +500,32 @@
         innfelt
       />
     {:else}
-      <!-- Forbeholdet står alltid, så teksten ikke blir borte når brevet ikke kan lages. -->
-      <section
-        class="begrunnelser"
-        aria-labelledby={felteneSist.length ? `${uid}-sp-begrunnelse` : undefined}
-      >
-        {#if felteneSist.length}
+      {#if felteneSist.length}
+        <section class="begrunnelser" aria-labelledby={`${uid}-sp-begrunnelse`}>
           <h3 id={`${uid}-sp-begrunnelse`}>{SKJEMA.begrunnelse}</h3>
           <p class="dempet" id={`${uid}-begrunnelse-hjelp`}>{SKJEMA.begrunnelseHjelp}</p>
           {#each felteneSist as p (p.punkt)}
             {@render begrunnelsesfelt(p, false)}
           {/each}
-        {/if}
-        <div class="forbehold">
-          {#if forbeholdene}
-            {@render forbeholdene(overskrift(FORBEHOLDET))}
-          {:else}
-            <Tekstomraade
-              id={`${uid}-forbehold`}
-              etikett={overskrift(FORBEHOLDET) ?? SKJEMA.forbehold}
-              valgfri
-              hjelp={SKJEMA.forbeholdHjelp}
-              bind:verdi={tekster.forbehold}
-            />
-          {/if}
-        </div>
-      </section>
+        </section>
+      {/if}
+      <!-- Forbeholdet står alltid, så teksten ikke blir borte når brevet ikke kan lages. -->
+      {#if forbeholdene}
+        <Forbehold
+          id={forbeholdetId}
+          tittel={overskrift(FORBEHOLDET) ?? SKJEMA.forbehold}
+          hjelp={SKJEMA.forbeholdHjelp}
+        >
+          {#snippet children(hjelpId)}{@render forbeholdene(hjelpId)}{/snippet}
+        </Forbehold>
+      {:else}
+        <Forbehold
+          id={forbeholdetId}
+          tittel={overskrift(FORBEHOLDET) ?? SKJEMA.forbehold}
+          hjelp={SKJEMA.forbeholdHjelp}
+          bind:verdi={tekster.forbehold}
+        />
+      {/if}
     {/if}
   {/if}
 </Brevskjema>
@@ -512,12 +550,6 @@
     font-size: 16px;
     font-weight: 600;
     color: var(--ink);
-  }
-  /* Forbeholdet gjelder hele svaret og står sist i brevet, skilt fra punktene. */
-  .forbehold:not(:first-child) {
-    margin-top: var(--spacing-3);
-    padding-top: var(--spacing-4);
-    border-top: var(--rule);
   }
   /* En melding om prøven, ikke en feil og ikke et utkast: blekk i kanten, ingen farge (#1391). */
   .ikke-stoettet {
