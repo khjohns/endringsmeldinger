@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Brevform C</title>
 <!--
-  Prototype av brevform C fra sparringen i #2731, versjon 1 (06.12). Dagens brev står til venstre og
+  Prototype av brevform C fra sparringen i #2731, versjon 2 (06.12). Versjon 2: lagene står i
+  teksten, som oppdragsgiver skrev 06.12, i stedet for i lagslinjer, og V2, V3 og V10 er valgt (A). Dagens brev står til venstre og
   form C til høyre, med samme brevhode og typografi som src/lib/components/varden/Brev.svelte.
   Ingenting er vedtatt. Tilstandene er ankrene:
     #bf04-svar     byggherrens svar på vederlagskravet i BF-04
@@ -178,8 +179,8 @@ main{padding:24px;max-width:1640px;margin:0 auto}
 <header class="topp">
   <div class="radtopp">
     <div>
-      <h1>Brevform C · versjon 1</h1>
-      <p class="under">Dagens brev og form C side om side, for sparringen i #2731. Form C er et forslag. Ingenting er vedtatt.</p>
+      <h1>Brevform C · versjon 2</h1>
+      <p class="under">Dagens brev og form C side om side, for sparringen i #2731. Form C er et forslag. Ingenting er vedtatt. Versjon 2 skriver lagene i teksten.</p>
     </div>
     <div class="verktoy">
       <label><input type="checkbox" id="vis-spor"> Vis sporbarhet</label>
@@ -248,14 +249,11 @@ main{padding:24px;max-width:1640px;margin:0 auto}
         <div class="tekst">
           <p>Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-03 av 1. oktober 2026. Beløpene i brevet er eks. mva.</p>
           <h3>1. Forholdet</h3>
-          <p class="lagslinje"><b>Prinsipalt</b></p>
-          <p data-spor="C1 V1">Byggherren har ikke risikoen for forholdet og viser til svaret i brev K201-KOE-017-02 av 1. oktober 2026.</p>
+          <p data-spor="C1 V1 V13">Byggherren mener at forholdet ikke er byggherrens risiko, og viser til svaret i brev K201-KOE-017-02 av 1. oktober 2026. Byggherren mener derfor at det ikke er grunnlag for krav om vederlagsjustering. Byggherrens standpunkter nedenfor er subsidiære.</p>
           <h3>2. Varselet om vederlagsjustering (punkt 34.1.2)</h3>
-          <p class="lagslinje"><b>Subsidiært</b>, hvis innsigelsen mot forholdet ikke fører frem</p>
-          <p data-spor="C1 V2 V3">Byggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (NS 8407 punkt 34.1.2).</p>
+          <p data-spor="C1 V2 V3 V13">Byggherren gjør videre gjeldende at varselet om vederlagsjustering i kravet kom for sent (NS 8407 punkt 34.1.2). Totalentreprenøren har dermed uansett tapt retten til å kreve vederlagsjustering. Kravposten nedenfor er derfor vurdert videre subsidiært.</p>
           <div class="partstekst" data-spor="C4 V4"><p class="etikett">Begrunnelse</p><p>Varselet etter § 34.1.2 kom for sent. Subsidiært godtas 60 000 kr.</p></div>
           <h3 data-spor="V5">3. P1 Kravposten i bevis-saken (punkt 34.1.2)</h3>
-          <p class="lagslinje"><b>Videre subsidiært</b>, hvis heller ikke innsigelsen mot varselet etter punkt 34.1.2 fører frem</p>
           <p>Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.</p>
           <h3 data-spor="V6">4. Beløpene</h3>
           <div class="tabell c" role="region" aria-label="Beløpene" tabindex="0" data-spor="C2 C3">
@@ -266,7 +264,7 @@ main{padding:24px;max-width:1640px;margin:0 auto}
               </tbody>
             </table>
           </div>
-          <p class="tabellnote" data-spor="V7">Beløpet i hvert lag gjelder på vilkåret i punktet for laget ovenfor.</p>
+          <p class="tabellnote" data-spor="V7">Kolonnene følger standpunktene i punkt 1–3 ovenfor.</p>
         </div>
         <p class="avsendernavn">Kari Lund</p>
       </article>
@@ -275,13 +273,14 @@ main{padding:24px;max-width:1640px;margin:0 auto}
   <section class="valg" aria-labelledby="v-bf04-svar">
     <h2 id="v-bf04-svar">Ordlydsvalgene i dette brevet</h2>
     <ol>
-      <li><b>V1</b><span>Henvisningen til svaret på forholdet står etter standpunktet: «Byggherren har ikke risikoen for forholdet og viser til svaret i brev …». I dag: «Byggherren har i brev … svart at byggherren ikke har risikoen for forholdet.»<span class="merke">forslag</span></span></li>
-      <li><b>V2</b><span>Brevreferansen til varselet går ut når varselet står i kravet innledningen viser til: «varselet om vederlagsjustering i kravet». Er varselet gitt i et annet brev, står referansen.<span class="merke">forslag</span></span></li>
-      <li><b>V3</b><span>Følgesetningen «Byggherren godkjenner etter dette ikke noe beløp for vederlagsjusteringen.» går ut, fordi tabellen viser 0 kr i laget. Setningen er budskapet i LV-U85 punkt 9, som gjelder når svaret ikke har tabell. Med tabell i hvert svar faller punkt 9 bort.<span class="merke">krever vedtak</span></span></li>
+      <li><b>V1</b><span>Henvisningen til svaret på forholdet står etter standpunktet: «Byggherren mener at forholdet ikke er byggherrens risiko, og viser til svaret i brev …». I dag: «Byggherren har i brev … svart at byggherren ikke har risikoen for forholdet.»<span class="merke">forslag</span></span></li>
+      <li><b>V2</b><span>Brevreferansen til varselet går ut når varselet står i kravet innledningen viser til: «varselet om vederlagsjustering i kravet». Er varselet gitt i et annet brev, står referansen.<span class="merke">valgt 06.12</span></span></li>
+      <li><b>V3</b><span>Følgesetningen «Byggherren godkjenner etter dette ikke noe beløp for vederlagsjusteringen.» går ut, fordi tabellen viser 0 kr i laget. Setningen er budskapet i LV-U85 punkt 9, som gjelder når svaret ikke har tabell. Med tabell i hvert svar faller punkt 9 bort. Følgen står i stedet i teksten (V13).<span class="merke">valgt 06.12, vedtak føres</span></span></li>
+      <li><b>V13</b><span>Lagene står i teksten, ikke i lagslinjer. Hver innsigelse sier følgen for kravet, og den siste setningen sier hva som er subsidiært nedenfor: «Byggherrens standpunkter nedenfor er subsidiære.», «Kravposten nedenfor er derfor vurdert videre subsidiært.» Ordet «videre» står bare når en innsigelse foran gjør standpunktet subsidiært («Byggherren gjør videre gjeldende …»). Rammer en innsigelse bare én kravpost (OV-U117), nevner setningen posten: «P2 er derfor vurdert videre subsidiært.» Budskapet i LV-U85 punkt 2 står; ordene for lagene er designdelen av LV-U85.<span class="merke">oppdragsgiver 06.12</span></span></li>
       <li><b>V4</b><span>Partens begrunnelse har ledeteksten «Begrunnelse» og innrykk, også i PDF-en. Teksten står ordrett, også «§» og «godtas».<span class="merke">forslag</span></span></li>
       <li><b>V5</b><span>Overskriften på punktet for kravposten er posten selv: «P1 Kravposten i bevis-saken (punkt 34.1.2)», ikke «Vederlagsjustering for P1 …». Brevet handler alt om vederlagsjusteringen.<span class="merke">forslag</span></span></li>
       <li><b>V6</b><span>Tabellen er et eget punkt, «Beløpene», etter postene og før forbeholdet. I dag heter punktet «Oversikt» (OV-U73) og kommer bare med to poster med beløp og to lag.<span class="merke">krever vedtak</span></span></li>
-      <li><b>V7</b><span>Under tabellen står én setning om at beløpet i hvert lag gjelder på vilkåret i punktet ovenfor. Det møter risikoen sparringen peker på: at et subsidiært beløp i en kolonne leses som ubetinget. Raden «Sum» står bare med minst to poster med beløp.<span class="merke">forslag</span></span></li>
+      <li><b>V7</b><span>Under tabellen står én setning: «Kolonnene følger standpunktene i punkt 1–3 ovenfor.» Kolonnene har lagnavnene, og setningen under tabellen viser til punktene der teksten sier hvorfor laget er subsidiært. Raden «Sum» står bare med minst to poster med beløp.<span class="merke">forslag</span></span></li>
     </ol>
   </section>
 </section>
@@ -291,7 +290,7 @@ main{padding:24px;max-width:1640px;margin:0 auto}
   <h2 id="t-sammensatt" class="forklaring" style="font-size:16px;font-weight:600;color:var(--ink);margin-bottom:6px">Et sammensatt svar fra byggherren</h2>
   <div class="forklaring">
     <p>Ingen brukerforløp eller testsak har dette brevet, så saken er satt sammen med <code>sak()</code> i <code>kjerne/tester/brevsak.ts</code> i en midlertidig test som ikke er sjekket inn. Totalentreprenøren påberoper irregulær endring (brev 1) og krever vederlag for tre kravposter (brev 2): P1 som tilbud på 180 000 kr, P2 som regningsarbeid og P3 som tilbud på 60 000 kr. Byggherren svarer i ett brev: forholdet avslås, P1 godkjennes med 140 000 kr, varselet om regningsarbeid for P2 påberopes for sent etter punkt 34.4, tilbudet for P3 aksepteres ikke, og byggherren tar et forbehold. Begrunnelsene og forbeholdet er eksempeltekst. Resten av dagens tekst er kjernens, ordrett.</p>
-    <p>Kjernen legger innsigelsen etter punkt 34.4 utenfor lagene, fordi den ikke gir noe lag (KA-U64). Den står derfor før lagslinja i punktet for P2, i begge brevene.</p>
+    <p>Kjernen legger innsigelsen etter punkt 34.4 utenfor lagene, fordi den ikke gir noe lag (KA-U64). Den står derfor før lagslinja i punktet for P2 i dagens brev. I form C står den under setningen om at standpunktene til kravpostene er subsidiære (V13).</p>
   </div>
   <div class="par">
     <div class="kolonne">
@@ -349,21 +348,18 @@ main{padding:24px;max-width:1640px;margin:0 auto}
           <h3>1. Varselet etter punkt 32.2</h3>
           <p data-spor="C1 V2">Byggherren gjør ikke gjeldende at varselet kom for sent (NS 8407 punkt 32.2).</p>
           <h3>2. Forholdet</h3>
-          <p class="lagslinje"><b>Prinsipalt</b></p>
           <p>Byggherren avslår kravet på endringsordre (punkt 32.3 første ledd b).</p>
           <div class="partstekst" data-spor="C4 V4"><p class="etikett">Begrunnelse</p><p>Grunnforholdene er beskrevet i den geotekniske rapporten i konkurransegrunnlaget.</p></div>
           <h3 class="del">Svar på kravet om vederlagsjustering</h3>
           <p>Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-02 av 3. oktober 2026. Beløpene i brevet er eks. mva.</p>
+          <p data-spor="C1 V13">Byggherren har avslått kravet på endringsordre i punkt 2 ovenfor. Byggherren mener derfor at det ikke er grunnlag for krav om vederlagsjustering. Byggherrens standpunkter til kravpostene nedenfor er subsidiære.</p>
           <h3 data-spor="V5">3. P1 Ny fundamentering (punkt 34.1.1)</h3>
-          <p class="lagslinje"><b>Subsidiært</b>, hvis innsigelsen mot forholdet ikke fører frem</p>
           <p data-spor="C2">Byggherren godkjenner oppgjør som fast sum for P1 med beløpet og forbeholdene som fremgår av svaret.</p>
           <div class="partstekst" data-spor="C4"><p class="etikett">Begrunnelse</p><p>Påslaget for rigg er regnet to ganger.</p></div>
           <h3>4. P2 Pumping av grunnvann (punkt 34.1.1)</h3>
           <p data-spor="C1 V8">Byggherren gjør gjeldende at varselet om regningsarbeid for P2 ikke ble gitt eller kom for sent (NS 8407 punkt 34.4).</p>
-          <p class="lagslinje"><b>Subsidiært</b>, hvis innsigelsen mot forholdet ikke fører frem</p>
           <p data-spor="V9">Byggherren godtar at P2 gjøres opp som regningsarbeid (punkt 34.4). Byggherren godkjenner ikke mengder, priser, kostnader eller noe beløp.</p>
           <h3>5. P3 Forsterket spunt (punkt 34.1.1)</h3>
-          <p class="lagslinje"><b>Subsidiært</b>, hvis innsigelsen mot forholdet ikke fører frem</p>
           <p data-spor="C1 V9">Byggherren aksepterer ikke tilbudet for P3 (NS 8407 punkt 34.2.2 første ledd). Byggherren mener P3 skal gjøres opp som regningsarbeid (punkt 34.4).</p>
           <h3 data-spor="V6">6. Beløpene</h3>
           <div class="tabell c" role="region" aria-label="Beløpene" tabindex="0" data-spor="C2 C3 C5 V10">
@@ -376,7 +372,7 @@ main{padding:24px;max-width:1640px;margin:0 auto}
               </tbody>
             </table>
           </div>
-          <p class="tabellnote" data-spor="V7 V10">Beløpet i hvert lag gjelder på vilkåret i punktet for posten ovenfor. P2 og P3 har ikke fast beløp i svaret.</p>
+          <p class="tabellnote" data-spor="V7 V10">Kolonnene følger standpunktene ovenfor. P2 og P3 har ikke fast beløp i svaret.</p>
           <h3 data-spor="C4">7. Forbehold</h3>
           <p>Forbehold for svaret på kravet om vederlagsjustering:</p>
           <div class="partstekst" data-spor="C4 V11"><p>Byggherren tar forbehold om å kontrollere mengdene i P1 mot sluttoppgjøret.</p></div>
@@ -388,11 +384,12 @@ main{padding:24px;max-width:1640px;margin:0 auto}
   <section class="valg" aria-labelledby="v-sammensatt">
     <h2 id="v-sammensatt">Ordlydsvalgene i dette brevet</h2>
     <ol>
-      <li><b>V2</b><span>Som i svaret i BF-04: brevreferansen til varselet etter punkt 32.2 går ut, fordi innledningen til delen viser til brevet med påberopelsen.<span class="merke">forslag</span></span></li>
+      <li><b>V2</b><span>Som i svaret i BF-04: brevreferansen til varselet etter punkt 32.2 går ut, fordi innledningen til delen viser til brevet med påberopelsen.<span class="merke">valgt 06.12</span></span></li>
+      <li><b>V13</b><span>Som i svaret i BF-04. Avslaget av forholdet står i delen om forholdet, og følgen for vederlaget står i delen om kravet, rett under innledningen. Lagslinjen «Subsidiært, hvis innsigelsen mot forholdet ikke fører frem» står ikke lenger ved hver kravpost. Innsigelsen etter punkt 34.4 for P2 står nå under «standpunkter til kravpostene nedenfor er subsidiære», som etter LV-U85 punkt 5. Dagens tekst setter den foran lagslinjen.<span class="merke">oppdragsgiver 06.12</span></span></li>
       <li><b>V4</b><span>Begrunnelsen for forholdet står i punktet om forholdet med ledeteksten «Begrunnelse».<span class="merke">forslag</span></span></li>
       <li><b>V8</b><span>Hjemmelen står i parentes til slutt, med «NS 8407» foran: «… ikke ble gitt eller kom for sent (NS 8407 punkt 34.4)». I dag står hjemmelen midt i setningen: «varselet om regningsarbeid etter punkt 34.4 for P2».<span class="merke">forslag</span></span></li>
       <li><b>V9</b><span>«Det godkjenner ikke mengder …» blir «Byggherren godkjenner ikke mengder …», og «vederlaget for kravposten skal justeres som regningsarbeid, etter regningene for arbeidet» blir «P3 skal gjøres opp som regningsarbeid». Begge er ordlyd i <code>kjerne/spor/vederlag/ordlyd.ts</code>. Slå opp om de står i en post i vedtaksregisteret før de endres.<span class="merke">forslag</span></span></li>
-      <li><b>V10</b><span>En post uten beløp i et lag har et ord i cellen: «Regningsarbeid» der byggherren godtar eller mener regningsarbeid, og «Avslått» i laget der forholdet er avslått. Posten med beløp har «0 kr» i samme lag, som i dag (LV-U33). Raden «Sum» står ikke, fordi bare én post har fast beløp i svaret (OV-U73 regner ikke med en post uten fast beløp).<span class="merke">krever vedtak</span></span></li>
+      <li><b>V10</b><span>En post uten beløp i et lag har et ord i cellen: «Regningsarbeid» der byggherren godtar eller mener regningsarbeid, og «Avslått» i laget der forholdet er avslått. Posten med beløp har «0 kr» i samme lag, som i dag (LV-U33). Raden «Sum» står ikke, fordi bare én post har fast beløp i svaret (OV-U73 regner ikke med en post uten fast beløp).<span class="merke">valgt 06.12, vedtak føres</span></span></li>
       <li><b>V11</b><span>Forbeholdet er partens tekst og står med innrykk under ledeteksten fra løsningen. Ledeteksten «Forbehold for svaret på kravet om vederlagsjustering:» er uendret (LV-U81).<span class="merke">forslag</span></span></li>
     </ol>
   </section>
