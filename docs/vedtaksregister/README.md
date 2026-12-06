@@ -13,6 +13,8 @@ og vakttestene står i
 ```bash
 python3 docs/verktoy/vedtaksregister.py           # kontroller registeret og skriv vedtaksfila
 python3 docs/verktoy/vedtaksregister.py --sjekk   # bare kontroller
+python3 docs/verktoy/vedtaksregister.py --gjeldende HF-U4    # regelen som gjelder nå, fra en vedtaks-ID
+python3 docs/verktoy/vedtaksregister.py --maaling            # størrelsen på svarene for ID-ene i koden
 python3 docs/verktoy/vedtaksregister.py --vis KA-U1 MM-U34   # radene ordrett, slik vedtaksfila har dem
 python3 docs/verktoy/vedtaksregister.py --kjede KA-U1        # forholdene, fram til vedtakene som gjelder nå
 python3 docs/verktoy/vedtakshenvisninger.py       # vedtaks-ID-ene i koden, domenetabellen og dokumentene (#452)
@@ -246,40 +248,42 @@ python3 docs/verktoy/byggestatus.py --uten-issues  # uten nett
   når teksten er ny etter `main`. «Bygges i #n» og «hører til #n» er lov, og det er
   dem visningen leser.
 
-## Temavisningene
+## Regelen som gjelder nå
 
-En temavisning samler regelgrunnlaget for ett tema på ett sted: vedtakene ordrett,
-slik raden står i 3.1, med de forkastede alternativene merket, forholdene mellom dem,
-og regelradene og bevis-sakene som viser til dem (#454, punkt 5 i #451). Den lager
-ingen sammenslått gjeldende ordlyd. Vedtaksfila er autoritativ (punkt 9 i #451, #1020),
-og visningen sier det.
+Har en agent en vedtaks-ID, er `--gjeldende ID [ID …]` det første oppslaget (#2727).
+`--vis` og `--kjede` er for etterprøving. Svaret har for hver ID:
 
-Temaene står i [`temaer.toml`](temaer.toml), og visningene i [`temaer/`](temaer/).
-Verktøyet er [`docs/verktoy/temavisning.py`](../verktoy/temavisning.py), og
-vakttesten står i
-[`test_temavisning.py`](../../verktoy/tester/test_vedtaksregister/test_temavisning.py).
-Testen feiler når en innsjekket visning avviker fra det verktøyet lager. Endres en
-post, en regelrad eller en bevis-sak som visningen bruker, må visningen derfor lages
-på nytt i samme PR.
+- **Statusen:** gjeldende, samlet i hvilke poster, eller opphevet av hvilke. Er posten
+  opphevet uten at innholdet er tatt videre, sier svaret at regelen er falt bort, og hvem
+  som opphevet den.
+- **Postene som gjelder nå.** Oppslaget følger `samler`, og `opphever` fra et samlevedtak,
+  fram til poster som verken er opphevet eller samlet, slik `opphevet_og_samlet` regner det.
+  Et samlevedtak er en post som samler, eller som har teksten i en blokk under tabellen,
+  som en ny versjon som opphever den forrige.
+- **Teksten:** klassen, vedtatt, det valgte alternativet uten de forkastede, og for et
+  samlevedtak blokken under tabellen. Spørsmålet er med når det valgte alternativet ikke kan
+  leses alene: det begynner med «Ja», «Nei» eller «Som», eller er kortere enn 80 tegn.
+- **Tilleggene:** de gjeldende postene som endrer, presiserer, utvider eller snevrer inn en
+  post som gjelder nå, en forgjenger den har samlet eller opphevet, eller en post på veien
+  dit, fulgt framover i flere ledd. Et annet samlevedtak nevnes bare og slås opp for seg.
+  Hver post står én gang, også når flere ID-er slås opp i samme kjøring.
+- **Usikker dekning:** et forhold som bare står med ord i Følge i en importert post, i en post
+  i svaret eller i en gjeldende post som nevner en av dem, og et samlevedtak der blokken ikke
+  lar seg finne.
 
-```bash
-python3 docs/verktoy/temavisning.py           # kontroller temaene og skriv visningene
-python3 docs/verktoy/temavisning.py --sjekk   # bare kontroller
-```
+En B-ID som står i 3.4 i hovedplanen og ikke i registeret, gir et svar som sier det.
 
-- **Et tema** har `kjerne`, som er vedtakene temaet er valgt etter, og `vedtak`.
-  `vedtak` er kjernen og, transitivt, hvert vedtak som endrer, utvider, snevrer inn,
-  presiserer, opphever, samler eller bygger på et vedtak i temaet etter `forhold` i registeret
-  (arbeidsvalg A i [#454](https://github.com/khjohns/endringsmeldinger/issues/454)).
-  Mangler ett, feiler kontrollen. Et nytt vedtak som endrer kjeden, gjør dermed
-  testen rød til det er tatt inn i temaet. Et vedtak temaet viser til, står som
-  lenke til 3.1.
-- **Kontrollsummen** er SHA-256 over utdraget av kildene visningen leser. Et
-  vedtak utenfor temaet endrer den ikke.
-- **Det verktøyet ikke ser:** et forhold som Følge bare sier med ord, uten lenke,
-  for eksempel at GR-U12 presiserer GR-U10. Det står ordrett under Følge, men ikke i
-  kjeden. Verktøyet ser heller ikke en regelrad eller en bevis-sak som bare nevner
-  vedtaket i fritekst, og ikke i `kilder` eller `kontroller[].kilde`.
+**Blokken.** Posten sier selv hvor teksten står, med setningen
+`Teksten står under tabellen, i [tittel](#anker)` i Følge. Blokken går fra overskriften med ankeret til neste
+overskrift på samme eller høyere nivå i gruppen. Har overskriften en ID i parentes til
+slutt, er det ID-en til posten. Samlevedtakene som har teksten i posten, står i
+`SAMLEVEDTAK_MED_TEKSTEN_I_POSTEN` i verktøyet. Vakttesten feiler når et samlevedtak som
+ikke er opphevet, verken har én blokk som finnes én gang, eller står i lista.
+
+**Målingen.** `--maaling` skriver, for hver vedtaks-ID det vises til i `kjerne/`, `server/`
+og `src/`, størrelsen på svaret fra `--gjeldende` og antall poster med tekst i det, og
+fordelingen etter størrelse, antall og status. ID-ene leses som i
+[`vedtakshenvisninger.py`](../verktoy/vedtakshenvisninger.py).
 
 ## Vakttestene
 
@@ -292,6 +296,7 @@ python3 docs/verktoy/temavisning.py --sjekk   # bare kontroller
 | En post i importert form står i 3.1 på `main`; et nytt vedtak kan ikke føres i den formen | importerte poster |
 | Hvert anker står én gang i hovedplanen og vedtaksfila til sammen, og ID-en til en ny post står ikke i hovedplanen eller arkivet på `main` fra før, heller ikke uten anker. I vedtaksfila stopper raden som står under ID-en. En ID på formen til et nytt vedtak (`XX-U<n>`) som bare er nevnt i teksten til en annen post, er holdt av og ledig; en ID på en annen form kan ikke stå noe sted i vedtaksfila | hovedplanen, arkivet og vedtaksfila |
 | Spørsmålet, alternativene, svaret og de andre feltene i en merget ny post står uendret. `folge` og klassen med delene kan endres, og forholdene etter [Klassen](#klassen) | nye poster på `main` |
+| Et samlevedtak som ikke er opphevet, viser i Følge til én blokk under tabellen som finnes én gang, og med ID-en til posten når overskriften har en, eller står i `SAMLEVEDTAK_MED_TEKSTEN_I_POSTEN` (#2727) | alle poster |
 | Posten har klassen, og delene og `bindende_i` passer til den; `flyttet_til` har formen `BF-06.md#u-12`, `BF-02A.md#u-3` eller `.interface-design/system.md#mm-u22`; en post i `bindende_i` er ikke opphevet uten å være samlet | alle poster |
 | Et gjeldende vedtak presiserer, utvider, snevrer inn, endrer eller bygger ikke på et opphevet vedtak, utenom den lukkede lista og vedtak som et gjeldende samlevedtak opphever | alle poster |
 | Forholdet står begge veier | nye poster med `forhold` |

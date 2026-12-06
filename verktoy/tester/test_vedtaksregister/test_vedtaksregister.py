@@ -1978,3 +1978,311 @@ def test_kjeden_folger_bare_det_som_erstatter_innholdet_videre(grunnregister):
 def test_oppslaget_avviser_en_id_som_ikke_finnes(register, capsys):
     assert vr.oppslag(register, ["KA-U1", "XX-U999"], None) == 1
     assert capsys.readouterr().out == "Finnes ikke i registeret:\n  XX-U999\n"
+
+
+# --------------------------------------------------------------------------
+# --gjeldende og --maaling: regelen som gjelder nå, fra en vedtaks-ID (#2727)
+# --------------------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def oppslaget(register):
+    return vr.Oppslag(register)
+
+
+def _gjeldende(oppslaget, navn: str):
+    tekst, svarene = oppslaget.svar(navn)
+    assert tekst and len(svarene) == 1, navn
+    return tekst, svarene[0]
+
+
+def _etiketter(ps) -> list[str]:
+    return [vr.etikett(p) for p in ps]
+
+
+def _tillegg(svar) -> set[tuple[str, str, str]]:
+    return {(vr.etikett(t), art, vr.etikett(v)) for t, art, v in svar.tillegg}
+
+
+def test_hf_u4_foerer_til_vs_u96_med_blokken_og_punkt_13(oppslaget):
+    """Forventning 1 i #2727: HF-U4 er samlet i VS-U96, og regelteksten er blokken under
+    tabellen, der punkt 13 står (VS-U96, avsnitt C)."""
+    tekst, svar = _gjeldende(oppslaget, "HF-U4")
+    assert _etiketter(svar.maal) == ["VS-U96"]
+    assert tekst.startswith("# HF-U4: samlet i ")
+    assert '<a id="samlevedtak-sent-varsel-4"></a>' in tekst
+    assert "\n13. Har byggherren uttrykkelig sagt at et varsel kom i tide" in tekst
+
+
+def test_vs_u96_har_tilleggene_og_tilleggene_til_vs_u98(oppslaget):
+    """Forventning 2 i #2727: VS-U105 endrer og VS-U98 utvider VS-U96, og VS-U99, VS-U101 og
+    VS-U103 presiserer VS-U98 uten egen kant til VS-U96 (kontrollen 06.12 i #2726)."""
+    _, svar = _gjeldende(oppslaget, "VS-U96")
+    assert {("VS-U105", "endrer", "VS-U96"), ("VS-U98", "utvider", "VS-U96")} <= _tillegg(svar)
+    assert {
+        ("VS-U99", "presiserer", "VS-U98"),
+        ("VS-U101", "presiserer", "VS-U98"),
+        ("VS-U103", "presiserer", "VS-U98"),
+    } <= _tillegg(svar)
+
+
+def test_tillegg_paa_forgjengeren_vs_u87_er_med_for_vs_u96(oppslaget):
+    """Forventning 3 i #2727: VS-U89 og VS-U90 står med forholdet til VS-U87, som VS-U96
+    samler, og gjelder selv."""
+    _, svar = _gjeldende(oppslaget, "VS-U96")
+    assert {("VS-U89", "endrer", "VS-U87"), ("VS-U90", "endrer", "VS-U87")} <= _tillegg(svar)
+
+
+def test_hver_post_staar_en_gang_i_svaret(oppslaget, register):
+    """#2727, «Hver post står én gang»: en post er mål, tillegg eller nevnt bare én gang."""
+    for p in vr.poster(register):
+        svar = vr.gjeldende(register, p, oppslaget.graf)
+        ider = [id(q) for q in svar.poster()] + [id(s) for s, _, _ in svar.nevnt]
+        assert len(ider) == len(set(ider)), vr.etikett(p)
+
+
+def test_gr_u10_gir_begge_samlevedtakene(oppslaget):
+    """Forventning 4 i #2727: GR-U10 er samlet i både GR-U42 og KA-U88."""
+    _, svar = _gjeldende(oppslaget, "GR-U10")
+    assert sorted(_etiketter(svar.maal)) == ["GR-U42", "KA-U88"]
+
+
+def test_ov_u115_gir_blokken_og_ikke_teksten_i_vs_u96(oppslaget):
+    """Forventning 5 i #2727: det valgte alternativet i OV-U115 viser til vurderingsfila, og
+    regelteksten står i blokken. Teksten i VS-U96 dras ikke inn."""
+    tekst, svar = _gjeldende(oppslaget, "OV-U115")
+    assert _etiketter(svar.maal) == ["OV-U115"]
+    assert '<a id="samlevedtak-vederlagsmetoden-3"></a>' in tekst
+    assert '<a id="samlevedtak-sent-varsel-4"></a>' not in tekst
+    assert "VS-U96" not in _etiketter(svar.poster())
+
+
+def test_en_post_opphevet_uten_aa_vaere_samlet_er_falt_bort(oppslaget):
+    """Forventning 6 i #2727: KA-U70 er opphevet av KA-U75, som ikke er et samlevedtak, og
+    KA-U70 er ikke samlet."""
+    tekst, svar = _gjeldende(oppslaget, "KA-U70")
+    assert svar.maal == []
+    assert [(vr.etikett(q), _etiketter(av)) for q, av in svar.falt_bort] == [("KA-U70", ["KA-U75"])]
+    assert "Regelen i KA-U70 er falt bort: opphevet av KA-U75" in tekst
+
+
+def test_en_importert_rad_uten_id_slaas_opp_paa_ankeret(oppslaget, register):
+    """Forventning 7 i #2727: raden om transporten i B-02 har ingen ID, bare ankeret
+    b-02-transport, og er samlet i B-20, der teksten står i en blokk uten ID i overskriften."""
+    tekst, svar = _gjeldende(oppslaget, "b-02-transport")
+    assert svar.post is _post(register, "b-02-transport")
+    assert _etiketter(svar.maal) == ["B-20"]
+    assert vr.blokken(svar.maal[0], oppslaget.graf.blokker) in tekst
+
+
+def test_en_gjeldende_post_uten_tillegg_gir_bare_posten(oppslaget):
+    """Forventning 8 i #2727: KA-U62 gjelder og har ingen forhold fra andre poster."""
+    tekst, svar = _gjeldende(oppslaget, "KA-U62")
+    assert _etiketter(svar.maal) == ["KA-U62"]
+    assert (svar.vei, svar.tillegg, svar.nevnt, svar.falt_bort) == ([], [], [], [])
+    assert [linje for linje in tekst.splitlines() if linje.startswith("#")] == [
+        "# KA-U62: gjeldende",
+        "## KA-U62",
+    ]
+
+
+def test_hver_id_i_koden_gir_et_svar_og_maalingen_skriver_fordelingen(register):
+    """Forventning 9 i #2727: ingen ID i kjerne/, server/ og src/ gir feil eller tomt svar, og
+    --maaling skriver fordelingen."""
+    rader, uten_svar = vr.maaling(register)
+    assert uten_svar == []
+    assert rader and all(byte > 0 for _, byte, _, _ in rader)
+    tekst = vr.maaling_tekst(rader, uten_svar)
+    for overskrift in (
+        "Fordelingen etter størrelse:",
+        "Fordelingen etter antall poster med tekst:",
+        "Fordelingen etter status:",
+    ):
+        assert overskrift in tekst
+
+
+def test_en_aapen_b_id_i_3_4_er_et_svar_og_ikke_en_feil(oppslaget):
+    """B-07 står åpen i 3.4 i hovedplanen og er kjent for vakten for vedtakshenvisninger, men
+    ikke en post i registeret."""
+    tekst, svarene = oppslaget.svar("B-07")
+    assert svarene == [] and "åpen beslutning i 3.4" in tekst
+
+
+def test_oppslaget_med_gjeldende_avviser_en_id_som_ikke_finnes(register, capsys):
+    assert vr.oppslag_gjeldende(register, ["KA-U1", "XX-U999"]) == 1
+    assert capsys.readouterr().out == "Finnes ikke i registeret:\n  XX-U999\n"
+
+
+def test_en_post_som_staar_tidligere_i_kjoeringen_skrives_ikke_paa_nytt(register, capsys):
+    """HF-U4 og VS-U96 gir begge VS-U96, og blokken skrives én gang."""
+    assert vr.oppslag_gjeldende(register, ["HF-U4", "VS-U96"]) == 0
+    ut = capsys.readouterr().out
+    assert ut.count('<a id="samlevedtak-sent-varsel-4"></a>') == 1
+    assert "## VS-U96\nStår over.\n" in ut
+
+
+def test_spoersmaalet_er_med_bare_naar_svaret_ikke_kan_leses_alene(oppslaget, register):
+    """#2727 lar byggeøkta velge: spørsmålet er med når den valgte teksten begynner med «Ja»,
+    «Nei» eller «Som», eller er kortere enn KORT_SVAR. LV-U63 er kort, og VS-U98 kan leses alene."""
+    ix, g = oppslaget.ix, oppslaget.graf
+    assert "\nSpørsmål: " in vr._postteksten(vr.finn(register, "LV-U63"), g, ix, "LV-U63")
+    assert "\nSpørsmål: " not in vr._postteksten(vr.finn(register, "VS-U98"), g, ix, "VS-U98")
+    assert vr._sporsmal_trengs(ny_post(alternativ=[{"navn": "A", "tekst": "Nei. " + "x" * 90}]))
+
+
+# Syntetiske registre: XX-U1 samler KA-U1 og har teksten i en blokk under tabellen.
+
+
+def _samlevedtak(**endringer) -> dict:
+    post = ny_post(
+        forhold=[{"art": "samler", "vedtak": "ka-u1"}],
+        folge="Teksten står under tabellen, i [Samlevedtaket for prøven](#samlevedtak-proeven).",
+    )
+    post.update(endringer)
+    return post
+
+
+BLOKK = (
+    '##### <a id="samlevedtak-proeven"></a>Samlevedtaket for prøven (XX-U1)\n\n'
+    "1. Første punkt.\n\n###### Designdel\n\n- Et punkt.\n"
+)
+
+
+def _med_blokk(register: dict, blokk: str = BLOKK) -> dict:
+    endret = copy.deepcopy(register)
+    endret["gruppe"][0]["etter"] = endret["gruppe"][0].get("etter", "") + "\n" + blokk
+    return endret
+
+
+def test_blokken_slutter_ved_neste_overskrift_paa_samme_nivaa(grunnregister):
+    endret = _med_blokk(grunnregister, BLOKK + "##### Neste avsnitt\n\nIkke med.\n")
+    assert vr.blokkene(endret)["samlevedtak-proeven"] == [BLOKK]
+
+
+def test_blokkvakten_godtar_registeret(register):
+    """#2727: hvert samlevedtak som ikke er opphevet, har en entydig blokk eller teksten i posten."""
+    assert vr.blokkfeil(register) == []
+
+
+@pytest.mark.parametrize(
+    "post, blokk, feil",
+    [
+        (
+            _samlevedtak(folge="Bygges i #1."),
+            BLOKK,
+            "XX-U1: samlevedtaket har verken teksten i posten eller én blokk under tabellen",
+        ),
+        (_samlevedtak(), "", "XX-U1: blokken #samlevedtak-proeven står 0 ganger under tabellene"),
+        (_samlevedtak(), BLOKK + BLOKK, "XX-U1: blokken #samlevedtak-proeven står 2 ganger"),
+        (
+            _samlevedtak(),
+            BLOKK.replace("(XX-U1)", "(XX-U9)"),
+            "XX-U1: overskriften til blokken #samlevedtak-proeven har XX-U9",
+        ),
+        (
+            _samlevedtak(
+                folge="Teksten står under tabellen, i [A](#samlevedtak-proeven). "
+                "Teksten står under tabellen, i [B](#samlevedtak-annen)."
+            ),
+            BLOKK,
+            "XX-U1: Følge viser til flere blokker",
+        ),
+    ],
+)
+def test_blokkvakten_avviser_et_samlevedtak_uten_entydig_blokk(grunnregister, post, blokk, feil):
+    endret = _med_blokk(med(grunnregister, post), blokk)
+    assert [f for f in vr.blokkfeil(endret) if f.startswith(feil)], vr.blokkfeil(endret)
+
+
+def test_blokkvakten_godtar_et_samlevedtak_med_entydig_blokk_og_et_opphevet_uten(
+    grunnregister, monkeypatch
+):
+    """Grunnregisteret har ikke forholdene «samler», så lista over samlevedtak med teksten i
+    posten er tom her."""
+    monkeypatch.setattr(vr, "SAMLEVEDTAK_MED_TEKSTEN_I_POSTEN", frozenset())
+    endret = _med_blokk(med(grunnregister, _samlevedtak()))
+    assert vr.blokkfeil(endret) == []
+    uten = med(med(grunnregister, _samlevedtak(folge="Bygges i #1.")), _opphever("XX-U2", "xx-u1"))
+    assert vr.blokkfeil(uten) == []
+
+
+def test_lista_over_samlevedtak_med_teksten_i_posten_er_lukket(grunnregister, monkeypatch):
+    """En post i lista som ikke er et samlevedtak, eller som har fått en blokk, gir feil."""
+    endret = _med_blokk(med(grunnregister, _samlevedtak()))
+    monkeypatch.setattr(vr, "SAMLEVEDTAK_MED_TEKSTEN_I_POSTEN", frozenset({"xx-u1", "ka-u1"}))
+    feil = vr.blokkfeil(endret)
+    assert "ka-u1 står i SAMLEVEDTAK_MED_TEKSTEN_I_POSTEN, men er ikke et samlevedtak" in feil
+    assert any(f.startswith("XX-U1: viser til blokken #samlevedtak-proeven") for f in feil)
+
+
+def test_traverseringen_stopper_ved_et_annet_samlevedtak_og_hopper_over_det_som_ikke_gjelder(
+    grunnregister,
+):
+    """XX-U1 samler KA-U1. XX-U2 presiserer XX-U1, og XX-U3 presiserer XX-U2. XX-U4 er et annet
+    samlevedtak som endrer XX-U1, og nevnes. XX-U5 presiserer XX-U4 og er ikke med. XX-U6
+    presiserer XX-U1 og er opphevet av XX-U7, som ikke er et samlevedtak, og er ikke med."""
+    endret = _med_blokk(med(grunnregister, _samlevedtak()))
+    for post in (
+        ny_post(id="XX-U2", forhold=[{"art": "presiserer", "vedtak": "xx-u1"}]),
+        ny_post(id="XX-U3", forhold=[{"art": "presiserer", "vedtak": "xx-u2"}]),
+        ny_post(
+            id="XX-U4",
+            forhold=[{"art": "samler", "vedtak": "ka-u2"}, {"art": "endrer", "vedtak": "xx-u1"}],
+        ),
+        ny_post(id="XX-U5", forhold=[{"art": "presiserer", "vedtak": "xx-u4"}]),
+        ny_post(id="XX-U6", forhold=[{"art": "presiserer", "vedtak": "xx-u1"}]),
+        _opphever("XX-U7", "xx-u6"),
+    ):
+        endret = med(endret, post)
+    svar = vr.gjeldende(endret, vr.finn(endret, "KA-U1"))
+    assert _etiketter(svar.maal) == ["XX-U1"]
+    assert {t for t in _tillegg(svar) if t[0].startswith("XX-")} == {
+        ("XX-U2", "presiserer", "XX-U1"),
+        ("XX-U3", "presiserer", "XX-U2"),
+    }
+    assert [(vr.etikett(s), art, vr.etikett(v)) for s, art, v in svar.nevnt] == [
+        ("XX-U4", "endrer", "XX-U1")
+    ]
+
+
+def test_et_samlevedtak_som_opphever_tar_innholdet_videre(grunnregister):
+    """Som HF-U29, som opphever HF-U25 uten «samler» og har teksten i en blokk: XX-U2 opphever
+    XX-U1, og opphevelsen fra et samlevedtak følges (#2727, «følger samler, og opphever fra et
+    samlevedtak»)."""
+    endret = _med_blokk(med(grunnregister, _samlevedtak()))
+    ny = _samlevedtak(
+        id="XX-U2",
+        forhold=[{"art": "opphever", "vedtak": "xx-u1"}],
+        folge="Teksten står under tabellen, i [Versjon 2](#samlevedtak-proeven-2).",
+    )
+    endret = _med_blokk(
+        med(endret, ny),
+        BLOKK.replace("proeven", "proeven-2").replace("(XX-U1)", "(XX-U2)"),
+    )
+    svar = vr.gjeldende(endret, vr.finn(endret, "XX-U1"))
+    assert _etiketter(svar.maal) == ["XX-U2"]
+    assert svar.falt_bort == []
+
+
+def test_hf_u25_foerer_gjennom_opphevelsen_i_hf_u29_til_hf_u36(oppslaget):
+    """HF-U29 opphever HF-U25 og har teksten i en blokk, og HF-U36 samler HF-U29."""
+    _, svar = _gjeldende(oppslaget, "HF-U25")
+    assert _etiketter(svar.maal) == ["HF-U36"]
+    assert ("HF-U29", "opphever", "HF-U25") in {
+        (vr.etikett(a), art, vr.etikett(b)) for a, art, b in svar.vei
+    }
+
+
+def test_et_forhold_som_bare_staar_med_ord_gir_usikker_dekning(oppslaget, register):
+    """#2727, «Usikker dekning»: MM-U13 er et tillegg i svaret for MM-U60, og Følge i MM-U13 sier
+    «Presiserer … MM-U11» uten lenke, så forholdet er ikke ført."""
+    svar = vr.gjeldende(register, vr.finn(register, "MM-U60"), oppslaget.graf)
+    assert "MM-U13" in _etiketter(svar.poster())
+    assert any(u.startswith("MM-U13: Følge sier med ord, uten forhold: «Presiserer") for u in svar.usikker)
+
+
+def test_et_samlevedtak_uten_blokk_gir_usikker_dekning(grunnregister):
+    endret = med(grunnregister, _samlevedtak(folge="Bygges i #1."))
+    svar = vr.gjeldende(endret, vr.finn(endret, "KA-U1"))
+    assert _etiketter(svar.maal) == ["XX-U1"]
+    assert "XX-U1: blokken med teksten til samlevedtaket lar seg ikke finne" in svar.usikker

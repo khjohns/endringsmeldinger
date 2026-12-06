@@ -48,7 +48,7 @@ def _egen_lasting(kilde: str) -> list[str]:
 def test_modulene_bruker_den_ene_lasteren_og_har_ingen_egen_kopi():
     """#925 punkt 5: en kopi som glir fra, gir modulen en egen laster."""
     lasteren = sys.modules["verktoy.laster"]
-    for navn in ("dataflyt", "datamodell", "temavisning", "vedtakshenvisninger"):
+    for navn in ("byggestatus", "dataflyt", "datamodell", "vedtakshenvisninger"):
         assert last(navn).last is lasteren.last, navn
     kopier = {
         sti.name: funn
@@ -82,7 +82,7 @@ def test_vakten_godtar_importen_fra_verktoy_laster():
 def test_et_skript_kjoerer_uten_mappa_i_sys_path(flagg):
     """#958: med `-P` og `-I` står ikke skriptets mappe i `sys.path`."""
     resultat = subprocess.run(
-        [sys.executable, flagg, str(MAPPE / "temavisning.py"), "--help"],
+        [sys.executable, flagg, str(MAPPE / "byggestatus.py"), "--help"],
         capture_output=True, text=True, cwd=MAPPE.parents[1],
     )
     assert resultat.returncode == 0, resultat.stderr
