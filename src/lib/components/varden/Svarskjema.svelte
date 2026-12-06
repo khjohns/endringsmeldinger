@@ -164,7 +164,7 @@
      * Ett felt for forbeholdet per svar i brevet, i stedet for feltet for hele svaret, når brevet
      * har flere svar (LV-U81, #2451). `tekster.forbehold` sier da bare om et forbehold er skrevet.
      */
-    forbeholdene?: Snippet;
+    forbeholdene?: Snippet<[hjelpId: string]>;
     /**
      * Panelet viser `skjemapunkter` og forbeholdet, ikke punktene i brevet, når brevet har flere
      * svar med samme punkt (#2451).
@@ -516,7 +516,7 @@
           tittel={overskrift(FORBEHOLDET) ?? SKJEMA.forbehold}
           hjelp={SKJEMA.forbeholdHjelp}
         >
-          {@render forbeholdene()}
+          {#snippet children(hjelpId)}{@render forbeholdene(hjelpId)}{/snippet}
         </Forbehold>
       {:else}
         <Forbehold

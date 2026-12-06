@@ -292,7 +292,7 @@
   );
 </script>
 
-{#snippet forbeholdene()}
+{#snippet forbeholdene(hjelpId: string)}
   {#each varslene.filter(besvart) as v (v.id)}
     <Tekstomraade
       id={`${uid}-${v.id}-forbehold`}
@@ -300,6 +300,7 @@
       valgfri
       underordnet
       rader={2}
+      foran={[hjelpId]}
       bind:verdi={() => varselvalget(valg, v.id).forbehold, (x) => oppdater(v.id, { forbehold: x })}
     />
   {/each}

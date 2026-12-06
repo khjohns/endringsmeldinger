@@ -20,16 +20,16 @@
     tittel: string;
     hjelp: string;
     verdi?: string;
-    /** Feltene når brevet har ett forbehold per svar. Hjelpeteksten står da over dem. */
-    children?: Snippet;
+    /** Feltene når brevet har ett forbehold per svar, med ID-en til hjelpeteksten over dem. */
+    children?: Snippet<[hjelpId: string]>;
   } = $props();
 </script>
 
 <section class="forbehold" {id} aria-labelledby={`${id}-tittel`}>
   <h3 id={`${id}-tittel`}><Valgfri>{tittel}</Valgfri></h3>
   {#if children}
-    <p class="hjelp">{hjelp}</p>
-    {@render children()}
+    <p class="hjelp" id={`${id}-hjelp`}>{hjelp}</p>
+    {@render children(`${id}-hjelp`)}
   {:else}
     <Tekstomraade id={`${id}-felt`} merketAv={`${id}-tittel`} {hjelp} rader={2} vokser bind:verdi />
   {/if}
