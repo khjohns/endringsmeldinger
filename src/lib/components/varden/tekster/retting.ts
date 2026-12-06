@@ -1,4 +1,5 @@
 import { liste, stor } from '#kjerne/frosset/brevdeler.ts';
+import { medBeskrivelsen } from '#kjerne/frosset/ordlyd.ts';
 import type { Brevref, Datorettingene, Rettetdato } from '../lesing';
 import { brevref, KRAVET, VARSELNAVN } from './felles';
 import { dato, haerdet } from './format';
@@ -31,7 +32,7 @@ export const RETTING = haerdet({
       return datoFor(flere && d.spor !== 'forhold' ? `kravet om ${KRAVET[d.spor]}` : hva(d));
     if (!flere) return datoFor('varselet');
     const navn = VARSELNAVN[d.hjemmel].replace(/^Varsel/, 'varselet');
-    return datoFor(d.arbeid ? `${navn} for arbeidet «${d.arbeid}»` : navn);
+    return datoFor(`${navn}${medBeskrivelsen(d.hjemmel, d.arbeid || undefined)}`);
   },
   /** Etter datoen: brevet med rettingen datoen kommer fra. */
   kilde: (b: Brevref) => `${rettetI(b)}.`,

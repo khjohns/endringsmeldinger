@@ -12,6 +12,7 @@ import type {
   Part,
   Sendemaate,
   Spor,
+  Kravpostvarselhjemmel,
   Varselhjemmel,
 } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
@@ -251,8 +252,9 @@ export const fyllesUtISkjemaet = (
 export const svareneSomGjaldt = (u: Utledning, spor: Spor, dag: string) =>
   svareneISporet(u, spor).filter((s) => !dag || svaretGjaldt(u, s, dag));
 
-/** VS-U87 punkt 27: varselet etter § 34.3.3 og § 34.4 har arbeidet det gjelder. */
-export const harArbeid = (h: Varselhjemmel) => h === '34.3.3' || h === '34.4';
+/** VS-U96 punkt 27: varselet etter § 34.3.3 og § 34.4 har en beskrivelse (VS-U105). */
+export const harArbeid = (h: Varselhjemmel): h is Kravpostvarselhjemmel =>
+  h === '34.3.3' || h === '34.4';
 
 /**
  * Varselet slik kommandoen bærer det: arbeidet bare etter § 34.3.3 og § 34.4, og datoen bare

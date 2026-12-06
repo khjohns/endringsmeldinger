@@ -170,6 +170,11 @@
       "dato": "2026-12-05",
       "forhold": "#2697",
       "hva": "Svar 1 A: skjemaet for varslene åpnes fra blokken «Varsler du kan sende» på siden for vederlagsjusteringen, ikke fra valget i kravskjemaet. Brukerhistorien, beskrivelsen og forståelsen er rettet."
+    },
+    {
+      "dato": "2026-12-06",
+      "forhold": "VS-U105, #2714",
+      "hva": "Beskrivelsen i varselet etter punkt 34.3.3 gjelder justeringen, ikke arbeidet. Forståelsen er utvidet."
     }
   ],
   "steg": [
@@ -287,6 +292,12 @@
             "VS-U87",
             "B-17",
             "OV-U127"
+          ]
+        },
+        {
+          "tekst": "Et varsel om justering av enhetsprisene beskriver hva justeringen gjelder, ikke arbeidet. Raden ber om beskrivelsen før den er skrevet.",
+          "kilde": [
+            "VS-U105"
           ]
         }
       ]

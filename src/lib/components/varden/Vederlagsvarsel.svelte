@@ -104,7 +104,7 @@
     if (harArbeid(r.hjemmel))
       return (
         r.arbeid.trim() ||
-        (registreres ? VEDERLAGSVARSEL.arbeidIkkeOppgitt : VEDERLAGSVARSEL.manglerArbeid)
+        VEDERLAGSVARSEL.beskrivelse[r.hjemmel][registreres ? 'ikkeOppgitt' : 'oppgi']
       );
     if (r.hjemmel === '34.1.3')
       return r.klarOver
@@ -257,8 +257,8 @@
       {#if harArbeid(r.hjemmel)}
         <Linjefelt
           id={id(`arbeid-${n}`)}
-          etikett={VEDERLAGSVARSEL.arbeid}
-          hjelp={registreres ? VEDERLAGSVARSEL.arbeidHjelpRegistrert : VEDERLAGSVARSEL.arbeidHjelp}
+          etikett={VEDERLAGSVARSEL.beskrivelse[r.hjemmel].etikett}
+          hjelp={VEDERLAGSVARSEL.beskrivelse[r.hjemmel][registreres ? 'hjelpRegistrert' : 'hjelp']}
           bredde="tekst"
           paakrevd={!registreres}
           valgfri={registreres}

@@ -304,10 +304,7 @@ export function lagBrevtekst(
       const foerst =
         i === 0 && !henvisning ? [overskrift, ...(omForholdet ? [omForholdet.setninger] : [])] : [];
       // Med henvisningen foran har byggherrens forbehold alltid ledeteksten, så avsnittet har låst tekst.
-      const ledetekst =
-        tekst && (flere || henvisning)
-          ? [ORD.forbeholdFor(svaretGjelder(s).del, arbeidet(s, j))]
-          : [];
+      const ledetekst = tekst && (flere || henvisning) ? [forbeholdetFor(s, j)] : [];
       avsnitt.push({
         gjelder: s.id,
         punkt: FORBEHOLDET,
@@ -1024,10 +1021,12 @@ function standpunkttekst(p: Standpunkt, s: Svar, krav: Krav, j: Journalen): stri
   return standpunktetISporet(p.art, p, krav, s, j);
 }
 
-/** VS-U87 punkt 27: arbeidet skiller svarene på varsler etter samme bestemmelse i brevet (#2451). */
-function arbeidet(s: Pick<Svar, 'gjelder'>, j: Journalen): string | undefined {
+/** VS-U96 punkt 27: beskrivelsen skiller svarene på varsler etter samme bestemmelse i brevet (#2451). */
+function forbeholdetFor(s: Svar, j: Journalen): string {
   const e = j.element(s.gjelder);
-  return e.art === 'utsagn' && e.utsagn.art === 'varsel' ? e.utsagn.arbeid : undefined;
+  return e.art === 'utsagn' && e.utsagn.art === 'varsel'
+    ? ORD.forbeholdFor(svaretGjelder(s).del, e.utsagn.hjemmel, e.utsagn.arbeid)
+    : ORD.forbeholdFor(svaretGjelder(s).del, undefined, undefined);
 }
 
 /**
@@ -1075,7 +1074,7 @@ function omtalenAvDetSomRettes(id: string, j: Journalen): string {
 }
 
 function omtalenAvVarselet(hjemmel: Varselhjemmel, arbeid?: string): string {
-  return ORD.omArbeidet(varseletISvaret(hjemmel), arbeid);
+  return ORD.omArbeidet(varseletISvaret(hjemmel), hjemmel, arbeid);
 }
 
 /**

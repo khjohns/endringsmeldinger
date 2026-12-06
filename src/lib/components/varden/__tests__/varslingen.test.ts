@@ -71,14 +71,14 @@ describe('kommandoen for varslene (BF-37)', () => {
 });
 
 describe('det som mangler (BF-37)', () => {
-  it('et varsel etter punkt 34.3.3 eller 34.4 fra løsningen må ha arbeidet, og ved registrering ikke (U-3, VS-U87 punkt 27)', () => {
+  it('et varsel etter punkt 34.3.3 eller 34.4 fra løsningen må ha beskrivelsen, og ved registrering ikke (U-3, VS-U96 punkt 27, VS-U105)', () => {
     const v = startvarsling('34.3.3', false);
     expect(manglerIVarslingen(v, 'x', navnet, '2026-11-26', ALLE)).toEqual([
       {
         felt: 'x-arbeid-varsel-1',
         post: 'varsel-1',
-        tekst: 'Varselet: Mangler arbeidet varselet gjelder',
-        ved: 'Mangler arbeidet varselet gjelder',
+        tekst: 'Varselet: Mangler hva justeringen gjelder',
+        ved: 'Mangler hva justeringen gjelder',
       },
     ]);
     v.utenfor = { ...tomKorrespondanse(), type: 'notat', dato: '2026-11-03', beskrivelse: 'x' };

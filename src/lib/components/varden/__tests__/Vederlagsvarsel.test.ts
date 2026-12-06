@@ -115,20 +115,20 @@ describe('TE varsler uten krav i vederlaget (BF-37)', () => {
       screen.getByRole('radio', { name: /^Varsel om justering av enhetsprisene/ })
     );
 
-    // U-3 og U-9: et varsel uten arbeidet stoppes, og panelet sier at arbeidet mangler.
+    // U-3 og U-9: et varsel uten beskrivelsen stoppes, panelet ber om den, og feilen sier at den mangler (VS-U105).
     await fireEvent.click(knapp('Se brevet før sending'));
     const oppsummering = within(
       await screen.findByRole('group', { name: 'Dette mangler før brevet kan lages:' })
     );
     expect(
       oppsummering.getByText(
-        'Varsel om justering av enhetsprisene: Mangler arbeidet varselet gjelder'
+        'Varsel om justering av enhetsprisene: Mangler hva justeringen gjelder'
       )
     ).toBeTruthy();
     const panel = screen.getByRole('heading', { name: 'Varslene' }).closest('section')!;
-    expect(within(panel).getByText('Mangler arbeidet varselet gjelder')).toBeTruthy();
+    expect(within(panel).getByText('Oppgi hva justeringen gjelder')).toBeTruthy();
 
-    await skriv('Arbeidet varselet gjelder', 'Sprengstein, post 03.21');
+    await skriv('Hva gjelder justeringen?', 'Sprengstein, post 03.21');
     await fireEvent.click(knapp('Ferdig'));
     await fireEvent.click(knapp('Se brevet før sending'));
     expect(await screen.findByText(/arbeidet «Omlegging av fjernvarmerør»/)).toBeTruthy();

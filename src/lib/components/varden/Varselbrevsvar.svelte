@@ -394,7 +394,7 @@
         aktiv={!besvart(v)}
         tittel={`${v.nr}. ${VARSELSVARET.punktet(v.hjemmel)}`}
       >
-        {#if v.arbeid}<p class="dempet">{VARSELSVARET.arbeidet(v.arbeid)}</p>{/if}
+        {#if v.arbeid}<p class="dempet">{VARSELSVARET.arbeidet(v.hjemmel, v.arbeid)}</p>{/if}
         <Varseldatoer {u} gjelder={v.id} />
         {#if v.hovedvarseletFoer !== undefined}
           <Varselstandpunkt

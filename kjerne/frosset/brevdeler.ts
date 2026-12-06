@@ -11,7 +11,7 @@ import { kravposterI } from '../spor/vederlag/format.ts';
 import { kroner } from './tekst.ts';
 import {
   datoMedOrd,
-  forArbeidet,
+  medBeskrivelsen,
   KUNNSKAPSDATOEN,
   kravetErstatter as kravetErstatterIBrevet,
   medEksMva,
@@ -481,8 +481,10 @@ export function gitt(
   const brevet = j.brevet(j.dokumentetTil(varsel));
   // VS-U87 punkt 27: arbeidet skiller varslene etter samme bestemmelse i samme brev.
   const e = j.element(varsel);
-  const arbeid = e.art === 'utsagn' && e.utsagn.art === 'varsel' ? e.utsagn.arbeid : undefined;
-  const hva = `${om}${forArbeidet(arbeid)}`;
+  const hva =
+    e.art === 'utsagn' && e.utsagn.art === 'varsel'
+      ? `${om}${medBeskrivelsen(e.utsagn.hjemmel, e.utsagn.arbeid)}`
+      : om;
   const vedlagte = new Set(nytt.dokumentasjon.map((v) => v.vedlegg_id));
   const dokumentet = j.dokumentMed(varsel)?.dokumentasjon ?? [];
   // LV-U83, endret av MM-U63: datoen som gjelder, med rettingen den kommer fra.
