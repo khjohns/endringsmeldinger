@@ -33,8 +33,7 @@
       <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
       {#if sakslenke}<a href={sakslenke(f.sakId)}>{sakensNavn(f)}</a>{:else}{sakensNavn(f)}{/if}
       {FRISTEN.forlengelsen(f.dager)}
-    {/each}{#if tillegg}
-      {tillegg}{/if}
+    {/each}{#if tillegg}{` ${tillegg}`}{/if}
   </p>
 {:else if g?.art === 'kjent'}
   <p class="gjeldende" {id}>{FRISTEN.somIKontrakten(g.dato)}</p>

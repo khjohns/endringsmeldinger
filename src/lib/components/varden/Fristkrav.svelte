@@ -50,7 +50,13 @@
     type Fristkravvalg,
     type Fristpostvalg,
   } from './fristkrav';
-  import { gjeldendeFrist, nyFrist, sakensNavn, type GjeldendeFrist } from './fristoversikt';
+  import {
+    gjeldendeFrist,
+    kravetOgSvaretIFristen,
+    nyFrist,
+    sakensNavn,
+    type GjeldendeFrist,
+  } from './fristoversikt';
   import { heleDager } from './fristsvar';
   import { vedleggsgrense, vedleggskart } from './nysak';
   import {
@@ -68,7 +74,6 @@
     LEGG_TIL,
     RETTING,
     SKJEMA,
-    brevref,
     dagensDato,
     dato,
     kalenderdager,
@@ -152,6 +157,20 @@
     utgangspunkt !== null &&
     innholdIFristen(utgangspunkt).frister.some((f) => f.id === p.id && f.frist_id !== undefined);
   const alleBrev = $derived(brevene(u));
+  // En frist i den nye versjonen har dagene byggherren godkjente i svaret, i et lag for fristen
+  // eller for hele kravet. Gir varselet i brevkontrollen (KA-U90, U-20 i BF-14).
+  const sammeDager = $derived.by(() => {
+    const k = svaret ? kravetOgSvaretIFristen(u, alleBrev) : null;
+    if (!k) return false;
+    const felles = k.felles.flatMap((l) => (l.dager ? [l.dager] : []));
+    return v.frister.some((p) => {
+      if (p.trukket || typeof p.frist !== 'number') return false;
+      const n = heleDager(p.dager);
+      const frist = k.frister.find((f) => f.fristId === p.frist);
+      const godkjent = [...felles, ...(frist?.lagene.map((l) => l.dager) ?? [])];
+      return !!n && godkjent.includes(n);
+    });
+  });
   const brevMed = (dokument: string | null | undefined) =>
     alleBrev.find((b) => b.id === dokument) ?? null;
   const paaberopelsen = $derived(brevMed(u.spor.forhold.gjeldendeKrav?.dokument));
@@ -294,7 +313,7 @@
                 tekst: varsel
                   ? FRISTKRAV.dette.varsel
                   : varselbrev
-                    ? brevref(varselbrev)
+                    ? KRAVSKJEMA.gittI(varselbrev)
                     : utenfor
                       ? FRISTKRAV.gittFoer
                       : KRAVSKJEMA.gisIBrevet,
@@ -531,7 +550,8 @@
                 ? [FRISTKRAV.virkningB]
                 : [
                     ...(varselbrev || utenfor ? [] : [FRISTKRAV.virkningVarseletIBrevet]),
-                    ...(svaret ? [FRISTKRAV.virkningNyttBrev(svaret)] : []),
+                    ...(svaret && sammeDager ? [KRAVSKJEMA.sammeDager(svaret)] : []),
+                    ...(svaret ? [KRAVSKJEMA.virkningNyttBrev(svaret)] : []),
                   ],
         }),
     });
@@ -992,7 +1012,7 @@
     <Forbehold
       id={id('sp-forbehold')}
       tittel={KRAVSKJEMA.forbeholdPunkt}
-      hjelp={KRAVSKJEMA.forbeholdHjelp(svaret)}
+      hjelp={KRAVSKJEMA.forbeholdHjelp}
       bind:verdi={v.forbehold}
     />
   {/if}
@@ -1038,7 +1058,7 @@
   }
   /* Som kravpostene i vederlagskravet: «Endre» med 44 px trykkflate står på linja. Den nye
      datoen har plass til «15. september 2027» på én linje, og fristen tar resten (#2700).
-     «Dato nå» står under fristen, så tabellen får plass ved siden av støttekolonnen (#2717). */
+     «Dato før kravet» står under fristen, så tabellen får plass ved siden av støttekolonnen (#2717). */
   .kolonner,
   .linje {
     display: grid;

@@ -53,7 +53,7 @@ export const KUNNSKAPSDATO = haerdet({
       : KUNNSKAPSDATO_IKKE_OPPGITT,
 
   // Kravskjemaet (U-1, U-10).
-  etikett: 'Når ble du klar over at utgiftene ville påløpe?',
+  etikett: 'Når ble totalentreprenøren klar over at utgiftene ville påløpe?',
   hjelp: 'Datoen står i brevet etter varselet.',
   /** U-6: datoen i korrespondanse som alt er sendt, sammenlignet med datoen den ble sendt (VS-U83). */
   etterSendt: (valgt: string, sendt: string) =>
@@ -63,7 +63,7 @@ export const KUNNSKAPSDATO = haerdet({
   fast: (o: Opplysningen | null) =>
     o
       ? `Klar over utgiftene ved produktivitetstap ${dato(o.dato)}, oppgitt i ${brevref(o.brev)}.`
-      : 'Du har ikke oppgitt når du ble klar over at utgiftene ville påløpe.',
+      : 'Det er ikke oppgitt når totalentreprenøren ble klar over at utgiftene ville påløpe.',
   egetBrevLenke: (oppgitt: boolean) => `${oppgitt ? 'Endre' : 'Oppgi'} datoen i et eget brev`,
 
   // Skjemaet for det egne brevet (U-5, U-6).
@@ -77,7 +77,7 @@ export const KUNNSKAPSDATO = haerdet({
   datoHjelp: 'Datoen kan ikke være etter dagens dato.',
   forklaring: 'Forklaring',
   forklaringHjelp: 'Forklaringen står i brevet under datoen.',
-  skrivDatoen: 'Skriv datoen du ble klar over at utgiftene ville påløpe.',
+  skrivDatoen: 'Skriv datoen totalentreprenøren ble klar over at utgiftene ville påløpe.',
   uendret: (o: Opplysningen) =>
     `Datoen er den samme som i ${brevref(o.brev)}, ${dato(o.dato)}. Skriv en annen dato.`,
   etterIdag: (valgt: string, idag: string) =>

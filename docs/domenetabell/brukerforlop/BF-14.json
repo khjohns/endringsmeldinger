@@ -205,7 +205,7 @@
     "LV-U71",
     "VS-U68",
     "VS-U69",
-    "VS-U96", "MM-U34"
+    "VS-U96", "MM-U34", "KA-U90"
   ],
   "venter_paa": [
     "#1299",
@@ -318,6 +318,11 @@
       "dato": "2026-12-06",
       "forhold": "#2720, LV-U95",
       "hva": "U-20 etter LV-U95: påminnelsen om svaret og tilbudet står ved forbeholdet sist i skjemaet, som har erstattet feltet «Ditt standpunkt til svaret i brev …»."
+    },
+    {
+      "dato": "2026-12-06",
+      "forhold": "#1901, språkrunden",
+      "hva": "U-20: påminnelsen om at svaret ikke kan godtas etter sendingen står i brevkontrollen, under «Når du sender». Hjelpeteksten ved forbeholdet er den samme for totalentreprenøren og byggherren: «Skriv forbehold som ikke står andre steder i skjemaet.» Påminnelsen om tilbudet i MM-U34 punkt 1 venter på vedtak."
     }
   ]
 }

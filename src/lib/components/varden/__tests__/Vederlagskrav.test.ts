@@ -97,6 +97,15 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     expect(postene.querySelector('.kolonner')).toBeInTheDocument();
   });
 
+  it('linja ved posten nevner varselet ved navnet og sier at det gis i dette brevet (språkfila, «Navnet på et varsel», #1901)', async () => {
+    await aapneSomTe('forholdet-er-godkjent');
+    await aapneKravet();
+    await fireEvent.click(screen.getByRole('radio', { name: /^Regningsarbeid/ }));
+    expect(
+      screen.getByText(/^Varsel før regningsarbeidet settes i gang, gis i dette brevet\./)
+    ).toBeTruthy();
+  });
+
   it('det første kravet begynner med én åpen kravpost, og det som mangler, står øverst og ved feltet (MM-U32, D-1)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();
@@ -127,7 +136,7 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     // U-5: panelet skiller de faste beløpene fra overslaget, og sier hva som er tilbud.
     expect(
       screen.getByText(
-        'Kravet for P1 er et tilbud etter punkt 34.2.1. Byggherren kan akseptere det.'
+        'Kravet for P1 er et tilbud etter punkt 34.2.1. Byggherren kan godkjenne beløpet.'
       )
     ).toBeTruthy();
     // VS-U48 og VS-U49: kravet regnes også som varselet etter § 34.4 for P2, som ikke har stått i
@@ -387,25 +396,25 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     ]);
   });
 
-  it('panelet viser «Ikke fylt ut» for den særskilte vederlagsjusteringen til den har en oppgjørsform, og ved fast sum et beløp, ikke en strek (#2701, arbeidsvalget 05.12)', async () => {
+  it('panelet viser «Ikke ferdig» for den særskilte vederlagsjusteringen til den har en oppgjørsform, og ved fast sum et beløp, ikke en strek (#2701, arbeidsvalget 05.12)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();
     await fireEvent.click(knapp('Legg til særskilt vederlagsjustering'));
     const panelet = within(screen.getByRole('region', { name: 'Punktene i brevet' }));
     const raden = () =>
       panelet.getByRole('link', { name: 'Særskilt vederlagsjustering' }).closest('li')!;
-    expect(raden().textContent).toContain('Ikke fylt ut');
+    expect(raden().textContent).toContain('Ikke ferdig');
     const seksjonen = within(
       screen.getByRole('region', {
         name: /^Særskilt vederlagsjustering pkt\.\s34\.1\.3\sannet\sledd$/,
       })
     );
     await fireEvent.click(seksjonen.getByRole('radio', { name: /^Fast sum/ }));
-    expect(raden().textContent).toContain('Ikke fylt ut');
+    expect(raden().textContent).toContain('Ikke ferdig');
     await fireEvent.input(seksjonen.getByLabelText('Beløpet du krever'), {
       target: { value: '40000' },
     });
-    expect(raden().textContent).not.toContain('Ikke fylt ut');
+    expect(raden().textContent).not.toContain('Ikke ferdig');
     expect(raden().textContent).toMatch(/40\s000/);
   });
 
@@ -474,9 +483,7 @@ describe('«Forkast utkast» i kravskjemaet (system.md «Forkast utkast», #2119
     );
     const dialogen = within(screen.getByRole('dialog', { name: 'Forkaste utkastet?' }));
     expect(
-      dialogen.getByText(
-        'Kravpostene og forbeholdet du har skrevet i utkastet, slettes. Det kan ikke gjøres om.'
-      )
+      dialogen.getByText('Utkastet slettes med kravpostene og forbeholdet. Det kan ikke gjøres om.')
     ).toBeTruthy();
     await fireEvent.click(dialogen.getByRole('button', { name: 'Behold utkastet' }));
     expect(screen.getByRole('heading', { name: 'P1', level: 4 })).toBeTruthy();
@@ -563,14 +570,13 @@ describe('summen av de faste beløpene (#2698 punkt 1)', () => {
 describe('totalentreprenørens standpunkt til svaret står i forbeholdet sist (LV-U95, #2720)', () => {
   const STANDPUNKTET = 'Totalentreprenøren avslår tilbudet i svaret.';
 
-  it('en ny versjon har ikke feltet for standpunktet, forbeholdet nevner svaret og «Godta svaret», og teksten står sist i brevet', async () => {
+  it('en ny versjon har ikke feltet for standpunktet, teksten i forbeholdet står sist i brevet, og brevkontrollen sier at svaret ikke kan godtas etter sendingen (MM-U34 punkt 1)', async () => {
     const demosak = await aapneSomTe('te-har-mottatt-svaret');
     await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater kravet' }));
     expect(screen.queryByRole('textbox', { name: /standpunkt/i })).toBeNull();
     const feltet = screen.getByRole('textbox', { name: /^Forbehold/ });
-    // Påminnelsen om svaret står ved feltet, ikke under brevtittelen (U-20 i BF-14, MM-U34 punkt 1).
     expect(feltet).toHaveAccessibleDescription(
-      /^Står sist i brevet\. Her skriver du også standpunktet ditt til svaret i brev \d+\..*«Godta svaret».*etter at du har sendt brevet\.$/
+      'Skriv forbehold som ikke står andre steder i skjemaet.'
     );
     const hodet = screen
       .getByRole('heading', { level: 2, name: /^Krav om vederlagsjustering/ })
@@ -588,6 +594,12 @@ describe('totalentreprenørens standpunkt til svaret står i forbeholdet sist (L
       tekst.lastIndexOf('Forbehold')
     );
     expect(brevet.textContent).not.toMatch(/fremgår av/);
+    // Påminnelsen står i brevkontrollen, under «Når du sender» (U-20 i BF-14).
+    expect(
+      screen.getByText(
+        /^Du kan ikke godta svaret i brev \d+ etter at brevet er sendt\. Vil du godta svaret, bruker du «Godta svaret» i stedet\.$/
+      )
+    ).toBeTruthy();
     await fireEvent.click(
       await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
     );
@@ -600,11 +612,23 @@ describe('totalentreprenørens standpunkt til svaret står i forbeholdet sist (L
     expect(JSON.stringify(rad)).not.toContain('"innledning":"Totalentreprenøren');
   });
 
+  it('brevkontrollen sier fra når den nye versjonen har beløpet byggherren godkjente, også subsidiært (KA-U90, U-20 i BF-14)', async () => {
+    await aapneSomTe('te-har-mottatt-svaret');
+    await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater kravet' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Endre P1' }));
+    await skriv('Beløpet du krever', '60 000');
+    await fireEvent.click(knapp('Ferdig'));
+    await fireEvent.click(knapp('Se brevet før sending'));
+    expect(
+      await screen.findByText(/^Kravet har samme beløp som byggherren godkjente i brev \d+\.$/)
+    ).toBeTruthy();
+  });
+
   it('i et første krav nevner hjelpeteksten ikke noe svar (kontrollsak)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();
     expect(screen.getByRole('textbox', { name: /^Forbehold/ })).toHaveAccessibleDescription(
-      'Står sist i brevet.'
+      'Skriv forbehold som ikke står andre steder i skjemaet.'
     );
   });
 });

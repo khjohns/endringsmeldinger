@@ -7,6 +7,9 @@ import { BREVSTEG, brevref, brevrefStor } from './felles';
 import { dato, kortDato, punkt, haerdet } from './format';
 import { BREVTYPER } from './handlingene';
 
+const GODTA = BREVTYPER.find((b) => b.type === 'godta')!.tekst;
+const IKKE_VALGT = 'Ikke valgt ennå.';
+
 /**
  * TEs krav om vederlagsjustering (BF-14, prototype v4, økt 3 i #1663). Ordene følger språkfila:
  * «vederlagsjustering» og «særskilt vederlagsjustering», partene fullt ut, «brev» og ikke
@@ -28,8 +31,6 @@ const UBRUKT_VARSEL: Record<string, { spoersmaal: string; i: string; ett: string
       flere: 'varsler før regningsarbeidet settes i gang',
     },
   };
-
-const GODTA = BREVTYPER.find((b) => b.type === 'godta')!.tekst;
 
 export const KRAVSKJEMA = haerdet({
   forholdet: (navn: string, b: Brevref) =>
@@ -57,8 +58,7 @@ export const KRAVSKJEMA = haerdet({
     {
       verdi: 'tilbud' as const,
       tekst: 'Fast sum',
-      forklaring:
-        'Beløpet du krever, er et tilbud etter punkt 34.2.1, som byggherren kan akseptere.',
+      forklaring: 'Beløpet er et tilbud etter punkt 34.2.1. Byggherren kan godkjenne beløpet.',
     },
     {
       verdi: 'enhetspriser' as const,
@@ -85,19 +85,29 @@ export const KRAVSKJEMA = haerdet({
   anslagHjelp: 'En opplysning, ikke et tilbud.',
   overslag: 'Kostnadsoverslag',
   overslagHjelp:
-    'En opplysning, ikke et tilbud (punkt 30.2). Ser det ut til å bli overskredet, skal du varsle byggherren.',
+    'En opplysning, ikke et tilbud (punkt 30.2). Totalentreprenøren skal varsle byggherren hvis overslaget ser ut til å bli overskredet.',
   pns: 'PNS',
   pnsHjelp: 'Byggherren kan velge en annen PNS-kode i endringsordren.',
-  varsellinje: (hjemmel: string, tekst: string) => `Varsel etter ${punkt(hjemmel)}: ${tekst}`,
-  tilVarslene: 'Se under Varslene',
+  /**
+   * Varselet heter etter hva det gjelder (språkfila, «Navnet på et varsel»). Et navn som ender
+   * med en leddsetning, får komma foran verbet. Uten valg er det stedet som ikke er valgt.
+   */
+  varsellinje: (hjemmel: string, tekst: string) => {
+    const navn =
+      VEDERLAGSVARSLENES_NAVN[hjemmel as keyof typeof VEDERLAGSVARSLENES_NAVN] ??
+      `Varsel etter ${punkt(hjemmel)}`;
+    if (tekst === IKKE_VALGT.toLowerCase()) return `${navn}: ${tekst}`;
+    const komma = navn.endsWith('settes i gang') ? ',' : '';
+    return `${navn}${komma} ${tekst.startsWith('gis ') ? '' : 'er '}${tekst}`;
+  },
+  tilVarslene: 'Se «Varslene»',
   ferdig: 'Ferdig',
   endre: 'Endre',
   endrePost: (post: string) => `Endre ${post}`,
   fjernNy: 'Fjern posten',
   trekk: (post: string) => `Trekk ${post}`,
   trekkes: 'Trekkes',
-  trekket: (post: string) =>
-    `Kravet i ${post} trekkes i dette brevet. Brevet sier det. Du kan angre før du sender.`,
+  trekket: (post: string) => `Kravet i ${post} trekkes i dette brevet. Du kan angre før du sender.`,
   angre: 'Angre',
   angreTrekk: (post: string) => `Angre trekket av ${post}`,
   utenBeloep: 'Uten beløp',
@@ -129,7 +139,7 @@ export const KRAVSKJEMA = haerdet({
   fjernSaerskilt: 'Fjern den særskilte vederlagsjusteringen',
   trekkSaerskilt: 'Trekk den særskilte vederlagsjusteringen',
   saerskiltEneste:
-    'Den særskilte vederlagsjusteringen er den eneste posten i kravet. Du trekker kravet på siden for vederlaget hvis du ikke lenger vil kreve den.',
+    'Den særskilte vederlagsjusteringen er den eneste posten i kravet. Du trekker kravet på siden for vederlagsjusteringen hvis du ikke lenger vil kreve den særskilte.',
   // 3. Varslene (prototype v4).
   varslene: 'Varslene',
   varsleneIntro:
@@ -159,13 +169,13 @@ export const KRAVSKJEMA = haerdet({
   sendtDato: (sendt: string, oppgitt: boolean) =>
     `Sendt ${dato(sendt)}${oppgitt ? ' (datoen er oppgitt)' : ''}.`,
   dagerEtterKlarOver: (dager: number, d: string) =>
-    `${dager} kalenderdager etter at du ble klar over forholdet ${dato(d)}`,
+    `${dager} kalenderdager etter at totalentreprenøren ble klar over forholdet ${dato(d)}`,
   utenKravpost: (hjemmel: string) =>
     `Saken har et varsel etter ${punkt(hjemmel)} som ingen kravpost viser til.`,
   seVarselet: (post: string) => `Se på varselet for ${post}`,
   endreVarselet: (post: string) => `Endre varselet for ${post}`,
   gittFoer: (post: string) => `Varselet for ${post} er gitt før`,
-  hvorGitt: (post: string) => `Hvor ble varselet for ${post} gitt?`,
+  hvorGitt: (post: string) => `Hvor står varselet for ${post}?`,
   varselvalg: {
     kravet: 'I dette brevet',
     saken: 'I et varsel som står i saken',
@@ -188,20 +198,27 @@ export const KRAVSKJEMA = haerdet({
     `Brevet sier at varselet for ${post} gis i dette brevet. ${antall === 1 ? 'Varselet i saken gjelder' : 'Varslene i saken gjelder'} ikke ${post}.`,
   brevetSierGitt: (post: string, b: Brevref) =>
     `Brevet sier at varselet for ${post} ble gitt i ${brevref(b)}. Gjør byggherren gjeldende i svaret på det varselet at det kom for sent, står det bare mot kravpostene som gjelder varselet.`,
-  ikkeValgt: 'Ikke valgt ennå.',
+  ikkeValgt: IKKE_VALGT,
   nrIBrevet: (tekst: string, n: number, hjemmel: string) =>
     `${tekst}, varsel ${n} etter ${punkt(hjemmel)} i brevet`,
   manglerValget: 'Velg varselet posten gjelder, eller at varselet gis i dette brevet.',
   /** U-7 i BF-37: varselet i saken med brevet, datoen og arbeidet (VS-U87 punkt 27). */
   varseletMedArbeid: (b: Brevref & { sendt: string | null }, arbeid: string | undefined) =>
     `${b.nummer === null && b.omtale ? b.omtale : brevrefStor(b)}, ${dato(b.sendt ?? b.registrert)}${arbeid ? `: ${arbeid}` : ''}`,
+  /** Lenken under «Varslene» i det første kravet (språkfila, «Korrespondanse»). */
+  leggTilVarselet: 'Legg til et varsel om vederlagsjustering som er sendt på annen måte',
   ingenVarslerISaken: (hjemmel: string) =>
     `Saken har ikke noe varsel etter ${punkt(hjemmel)}. Legg til dokumentet i stedet.`,
-  /** LV-U74, LV-U95, MM-U34 punkt 1 og U-20 i BF-14. */
-  forbeholdHjelp: (svar: Brevref | null) =>
-    svar
-      ? `Står sist i brevet. Her skriver du også standpunktet ditt til svaret i ${brevref(svar)}. Har byggherren gitt et tilbud? Skriv om du godtar tilbudet, avslår det eller tar forbehold. Vil du godta svaret, bruker du «${GODTA}» i stedet. Du kan ikke godta svaret etter at du har sendt brevet.`
-      : 'Står sist i brevet.',
+  /** LV-U74. Forbeholdet er for det skjemaet ellers ikke fanger opp (oppdragsgiver 06.12, #1901). */
+  forbeholdHjelp: 'Skriv forbehold som ikke står andre steder i skjemaet.',
+  /** KA-U90: varselet i brevkontrollen når den nye versjonen har det byggherren godkjente (U-20 i BF-14). */
+  sammeBeloep: (svar: Brevref) =>
+    `Kravet har samme beløp som byggherren godkjente i ${brevref(svar)}.`,
+  sammeDager: (svar: Brevref) =>
+    `Kravet har samme antall dager som byggherren godkjente i ${brevref(svar)}.`,
+  /** MM-U34 punkt 1: i brevkontrollen for en ny versjon, under «Når du sender» (U-20 i BF-14). */
+  virkningNyttBrev: (svar: Brevref) =>
+    `Du kan ikke godta svaret i ${brevref(svar)} etter at brevet er sendt. Vil du godta svaret, bruker du «${GODTA}» i stedet.`,
   // Det som mangler, med feltet (MM-U32, språkfila: «<Verb> <feltet>.»).
   mangler: 'Dette mangler før brevet kan lages:',
   iPosten: (post: string, tekst: string) => `${post}: ${tekst}`,
@@ -219,10 +236,10 @@ export const KRAVSKJEMA = haerdet({
   punkteneHjelp: 'Beløp eks. mva. Oppdateres mens du skriver.',
   antallPoster: (n: number) => (n === 1 ? '1 kravpost' : `${n} kravposter`),
   antallVarsler: (n: number, iBrevet: number, lagtTil = false) =>
-    `${n === 1 ? '1 varsel' : `${n} varsler`} · ${iBrevet} ${lagtTil ? 'gitt i dokumentet' : 'gis i dette brevet'}`,
+    `${n === 1 ? '1 varsel' : `${n} varsler`}${iBrevet ? ` · ${iBrevet} ${lagtTil ? 'gitt i dokumentet' : 'gis i dette brevet'}` : ''}`,
   skrevet: 'Skrevet',
   ikkeSkrevet: 'Ikke skrevet',
-  postenIkkeFyltUt: 'Ikke fylt ut',
+  postenIkkeFerdig: 'Ikke ferdig',
   forbeholdPunkt: 'Forbehold',
   fasteBeloep: 'Faste beløp',
   anslagIkkeKrevd: 'Anslag og overslag, ikke krevd',
@@ -233,7 +250,7 @@ export const KRAVSKJEMA = haerdet({
   pnsOver: (pns: string[], grense: number) =>
     `${pns.length === 1 ? `PNS ${pns[0]} har` : `PNS ${pns.join(' og ')} har hver`} over ${kroner(grense)}. Ved fakturering etter endringsordren skal endringen da fordeles på PNS-kodene (Del II punkt 184). Byggherren kan velge en annen PNS-kode i endringsordren.`,
   tilbudet: (poster: string[]) =>
-    `Kravet for ${opplistet(poster)} er et tilbud etter punkt 34.2.1. Byggherren kan akseptere det.`,
+    `Kravet for ${opplistet(poster)} er et tilbud etter punkt 34.2.1. Byggherren kan godkjenne ${poster.length === 1 ? 'beløpet' : 'beløpene'}.`,
   regelen: (poster: string[]) =>
     `${stor(opplistet(poster))} gjøres opp etter en beregningsregel og har ikke et krevd beløp.`,
   trekkesListe: (poster: string[]) => `${stor(opplistet(poster))} trekkes.`,
@@ -251,6 +268,5 @@ export const KRAVSKJEMA = haerdet({
   tilbakeTil: 'utkastet',
   kvittering: 'Brevet er sendt til byggherren.',
   kanIkkeLages: 'Brevet kan ikke lages ennå.',
-  forkastTekst:
-    'Kravpostene og forbeholdet du har skrevet i utkastet, slettes. Det kan ikke gjøres om.',
+  forkastTekst: 'Utkastet slettes med kravpostene og forbeholdet. Det kan ikke gjøres om.',
 });

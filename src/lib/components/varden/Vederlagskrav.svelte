@@ -38,6 +38,7 @@
     type Varselet,
   } from '#lib/kjernesak/vederlagskrav.ts';
   import Varselveien from './Varselveien.svelte';
+  import { kravetOgSvaret } from './vederlagsoversikt';
   import Brevskjema from './Brevskjema.svelte';
   import { kanVarsle, type Vederlagsvarselhjemmel } from './vederlagsvarsel';
   import Knapp from './Knapp.svelte';
@@ -82,7 +83,6 @@
     OPPGITT,
     RETTING,
     TOMT_SPOR,
-    varselet,
   } from './tekster';
   import {
     PNS_GRENSE,
@@ -483,6 +483,14 @@
   const grense = vedleggsgrense((fil) => kjernesak.lastOppVedlegg(fil));
 
   const summer = $derived(summene(v));
+  // Beløpene byggherren godkjente i svaret, per lag, for varselet i brevkontrollen (KA-U90, U-20).
+  const godkjentBeloep = $derived(
+    svarbrevet
+      ? (kravetOgSvaret(u, alleBrev)?.lagene ?? [])
+          .map((l) => l.beloep)
+          .filter((b): b is number => b !== null && b > 0)
+      : []
+  );
   const pns = $derived(fordelingenPaaPns(v));
   const pnsOver = $derived(pns.filter((r) => r.faste + r.anslag > PNS_GRENSE).map((r) => r.pns));
   const formene = $derived([
@@ -550,7 +558,7 @@
           {
             id: id('saerskilt-seksjon'),
             tittel: KRAVSKJEMA.saerskilt,
-            status: fyltUt(v.saerskilt) ? panelverdi(v.saerskilt) : KRAVSKJEMA.postenIkkeFyltUt,
+            status: fyltUt(v.saerskilt) ? panelverdi(v.saerskilt) : KRAVSKJEMA.postenIkkeFerdig,
           },
         ]
       : []),
@@ -613,7 +621,19 @@
       vedlegg,
       kanIkkeLages: KRAVSKJEMA.kanIkkeLages,
       tilBrevkontrollen: (brevet) =>
-        onbrevkontroll({ kommando, ...brevet, virkninger: [], vedlegg }),
+        onbrevkontroll({
+          kommando,
+          ...brevet,
+          virkninger: svarbrevet
+            ? [
+                ...(godkjentBeloep.includes(summer.faste)
+                  ? [KRAVSKJEMA.sammeBeloep(svarbrevet)]
+                  : []),
+                KRAVSKJEMA.virkningNyttBrev(svarbrevet),
+              ]
+            : [],
+          vedlegg,
+        }),
     });
   }
 </script>
@@ -1175,7 +1195,7 @@
           {/if}
           {#if foerste && vederlagsvarselet === null && kanRegistrereVarsel && onvarsle}
             <Knapp variant="lenke" iFlukt onclick={() => onvarsle(true, '34.1.2')}
-              >{varselet('varsle', '34.1.2')}</Knapp
+              >{KRAVSKJEMA.leggTilVarselet}</Knapp
             >
           {/if}
         </div>
@@ -1301,7 +1321,7 @@
     <Forbehold
       id={id('forbehold')}
       tittel={KRAVSKJEMA.forbeholdPunkt}
-      hjelp={KRAVSKJEMA.forbeholdHjelp(svarbrevet)}
+      hjelp={KRAVSKJEMA.forbeholdHjelp}
       bind:verdi={v.forbehold}
     />
   {/if}

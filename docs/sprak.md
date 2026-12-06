@@ -19,7 +19,10 @@ Rådene under er med egne ord.
   nye datoen står i saken etter at brevet er sendt», ikke «Når brevet er sendt, står den nye
   datoen i saken», og «Partene er enige om at varselet kom for sent hvis totalentreprenøren
   godtar svaret». En setning deles i to bare når begge delene kan stå alene. Et vilkår blir
-  ikke en påstand (oppdragsgiver 01.12).
+  ikke en påstand (oppdragsgiver 01.12). Unntaket er et vilkår som avgjør om leseren trenger
+  instruksen. Det kan stå først, så leseren vet om instruksen gjelder: «Skriv i begrunnelsen hvilke
+  deler av arbeidene forlengelsen gjelder, hvis den ikke gjelder alle.» En opplysning om en
+  virkning følger regelen: «Kravet tapes hvis varselet kommer for sent.» (oppdragsgiver 06.12, #1901)
 - Bestemt form bare når leseren vet hva som menes. Første gang noe nevnes, heter det det det
   er: «antall dager fristen skal forlenges», ikke «dagene» (#2163).
 - En dato heter etter det som skjedde: «datoen kravet ble sendt», «når pålegget ble mottatt».
@@ -52,7 +55,11 @@ Rådene under er med egne ord.
   «Partene er enige om …» (oppdragsgiver 01.12).
 - «Du» er brukeren som gjør noe i skjemaet nå: «Velg forholdet», «Når du sender». Rettsstillingen,
   enigheten og brevene som er sendt, står med partene fullt ut, «totalentreprenøren»,
-  «byggherren» og «partene», ikke «dere» (oppdragsgiver 01.12).
+  «byggherren» og «partene», ikke «dere» (oppdragsgiver 01.12). Det parten vet, er rettsstilling,
+  også i et spørsmål i skjemaet: «Når ble totalentreprenøren klar over forholdet?», ikke «Når ble
+  du klar over forholdet?». En kollega i teamet kan ha blitt klar over det, og fristen løper fra
+  partens kunnskap. Brukeren oppgir datoen: «Du oppgir at totalentreprenøren ble klar over
+  forholdet 12. oktober 2026.» (oppdragsgiver 06.12, #1901)
 - Ord brukeren kjenner. Kodenavn og interne fagbegreper, som «respons», vises ikke.
 - En feilmelding eller sperre sier hva som hindrer, og hva brukeren kan gjøre nå.
 - Feilmeldingene ved feltene har samme form: «<Verb> <feltet>.», for eksempel «Skriv tittelen.»,

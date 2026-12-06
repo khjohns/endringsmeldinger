@@ -91,7 +91,9 @@ describe('TE varsler uten krav i vederlaget (BF-37)', () => {
       await screen.findByRole('button', { name: 'Send krav om vederlagsjustering' })
     );
     expect(screen.queryByRole('group', { name: 'Hva sender du?' })).toBeNull();
-    expect(screen.getByText(/^Skal du bare varsle, uten krav, gjør du det under/)).toBeTruthy();
+    expect(
+      screen.getByText(/^Et varsel uten krav sender du fra siden for vederlagsjusteringen\./)
+    ).toBeTruthy();
     await fireEvent.click(knapp('Gå til siden for vederlagsjusteringen'));
     await bareVarsle();
     expect(screen.getByText('Varsel om vederlagsjustering er gitt i brev 2.')).toBeTruthy();
@@ -166,7 +168,10 @@ describe('TE varsler uten krav i vederlaget (BF-37)', () => {
       screen.getByRole('radio', { name: /^Varsel om særskilt vederlagsjustering/ })
     );
     expect(screen.queryByLabelText('Arbeidet varselet gjelder')).toBeNull();
-    await skriv('Når ble du klar over at utgiftene ville påløpe?, Valgfri', '2099-01-01');
+    await skriv(
+      'Når ble totalentreprenøren klar over at utgiftene ville påløpe?, Valgfri',
+      '2099-01-01'
+    );
     await fireEvent.click(knapp('Se brevet før sending'));
     const oppsummering = within(
       await screen.findByRole('group', { name: 'Dette mangler før brevet kan lages:' })
@@ -229,7 +234,7 @@ describe('varslene med arbeidet etter brevet med tre varsler (kravene fra #2437 
 
     // Lenken fra «Dette mangler» åpner ikke det tredelte spørsmålet ved siden av (Gemini, funn 1).
     await fireEvent.click(oppsummering.getByRole('link', { name: /Velg varselet posten gjelder/ }));
-    expect(screen.queryByRole('group', { name: 'Hvor ble varselet for P1 gitt?' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Hvor står varselet for P1?' })).toBeNull();
     expect(
       screen.getAllByRole('group', { name: 'Hvilket varsel før regningsarbeidet gjelder P1?' })
     ).toHaveLength(1);
@@ -441,7 +446,9 @@ describe('datoen etter punkt 34.1.3 i et varsel som registreres (U-11 og D-1 i B
       screen.getByRole('checkbox', { name: /^Varsel om særskilt vederlagsjustering/ })
     );
     expect(
-      screen.getByLabelText('Når ble du klar over at utgiftene ville påløpe?, Valgfri')
+      screen.getByLabelText(
+        'Når ble totalentreprenøren klar over at utgiftene ville påløpe?, Valgfri'
+      )
     ).toBeTruthy();
     expect(
       screen.getByText(/^Klar over utgiftene ved produktivitetstap .*, oppgitt i/)
