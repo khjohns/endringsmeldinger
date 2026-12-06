@@ -2047,7 +2047,8 @@ class Svar:
         self.falt_bort: list[tuple[dict, list[dict]]] = []
         self.forgjengere: list[dict] = []
         self.tillegg: list[tuple[dict, str, dict]] = []
-        self.nevnt: list[tuple[dict, str, dict]] = []
+        # (samlevedtaket, arten, posten det gjelder, tillegget det har samlet eller None)
+        self.nevnt: list[tuple[dict, str, dict, dict | None]] = []
         self.usikker: list[str] = []
 
     def poster(self) -> list[dict]:
@@ -2055,13 +2056,8 @@ class Svar:
         return self.maal + [p for p, _, _ in self.tillegg]
 
 
-def gjeldende(register: dict, post: dict, graf: Graf | None = None) -> Svar:
-    """Regelen som gjelder nå for posten (#2727): postene innholdet er tatt videre til gjennom
-    `samler`, og `opphever` fra et samlevedtak, fram til poster som verken er opphevet eller
-    samlet, og de gjeldende postene som endrer, presiserer, utvider eller snevrer inn dem eller
-    en forgjenger, fulgt framover. Et annet samlevedtak blant tilleggene nevnes bare."""
-    g = graf or Graf(register)
-    svar = Svar(post)
+def _fram(g: Graf, post: dict, svar: Svar) -> Svar:
+    """Fører inn i svar postene innholdet er tatt videre til, veien dit og det som er falt bort."""
     sett, koe = set(), [post]
     while koe:
         q = koe.pop(0)
@@ -2077,6 +2073,18 @@ def gjeldende(register: dict, post: dict, graf: Graf | None = None) -> Svar:
         for p, art in neste:
             svar.vei.append((p, art, q))
             koe.append(p)
+    return svar
+
+
+def gjeldende(register: dict, post: dict, graf: Graf | None = None) -> Svar:
+    """Regelen som gjelder nå for posten (#2727): postene innholdet er tatt videre til gjennom
+    `samler`, og `opphever` fra et samlevedtak, fram til poster som verken er opphevet eller
+    samlet, og de gjeldende postene som endrer, presiserer, utvider eller snevrer inn dem eller
+    en forgjenger, fulgt framover. Et annet samlevedtak blant tilleggene nevnes bare, også det
+    et tillegg er samlet i."""
+    g = graf or Graf(register)
+    svar = Svar(post)
+    _fram(g, post, svar)
 
     forgjengere = {id(q): q for _, _, q in svar.vei}
     for t in svar.maal:
@@ -2092,11 +2100,17 @@ def gjeldende(register: dict, post: dict, graf: Graf | None = None) -> Svar:
         for p, art in sorted(
             g.inn[id(x)], key=lambda t: (_dato_eller_tidlig(t[0].get("dato")), etikett(t[0]))
         ):
-            if art not in ENDRINGER or id(p) in vist or not g.gjelder(p):
+            if art not in ENDRINGER or id(p) in vist:
                 continue
             vist.add(id(p))
+            if not g.gjelder(p):
+                for m in _fram(g, p, Svar(p)).maal:
+                    if id(m) not in vist:
+                        vist.add(id(m))
+                        svar.nevnt.append((m, art, x, p))
+                continue
             if er_samlevedtak(p):
-                svar.nevnt.append((p, art, x))
+                svar.nevnt.append((p, art, x, None))
                 continue
             svar.tillegg.append((p, art, x))
             koe.append(p)
@@ -2196,7 +2210,12 @@ def gjeldende_tekst(
     if svar.nevnt:
         deler.append(
             "## Andre samlevedtak, slås opp for seg\n"
-            + "".join(f"- {etikett(s)} {art} {etikett(v)}\n" for s, art, v in svar.nevnt)
+            + "".join(
+                f"- {etikett(s)} {art} {etikett(v)}\n"
+                if via is None
+                else f"- {etikett(s)}, som har tatt inn {etikett(via)}, som {art} {etikett(v)}\n"
+                for s, art, v, via in svar.nevnt
+            )
         )
     if svar.usikker:
         deler.append("## Usikker dekning\n" + "".join(f"- {u}\n" for u in svar.usikker))
@@ -2309,6 +2328,8 @@ def _tall(n: int) -> str:
 
 
 def maaling_tekst(rader: list[tuple[str, int, int, str]], uten_svar: list[str]) -> str:
+    if not rader:
+        return "Ingen vedtaks-ID har svar fra --gjeldende.\nUten svar: " + ", ".join(uten_svar) + "\n"
     stoerrelser = sorted(r[1] for r in rader)
     deler = [
         f"{len(rader)} vedtaks-ID-er i kjerne/, server/ og src/ har svar fra --gjeldende.",

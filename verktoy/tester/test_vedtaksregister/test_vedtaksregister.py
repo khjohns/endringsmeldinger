@@ -2037,7 +2037,7 @@ def test_hver_post_staar_en_gang_i_svaret(oppslaget, register):
     """#2727, «Hver post står én gang»: en post er mål, tillegg eller nevnt bare én gang."""
     for p in vr.poster(register):
         svar = vr.gjeldende(register, p, oppslaget.graf)
-        ider = [id(q) for q in svar.poster()] + [id(s) for s, _, _ in svar.nevnt]
+        ider = [id(q) for q in svar.poster()] + [id(s) for s, *_ in svar.nevnt]
         assert len(ider) == len(set(ider)), vr.etikett(p)
 
 
@@ -2076,13 +2076,13 @@ def test_en_importert_rad_uten_id_slaas_opp_paa_ankeret(oppslaget, register):
 
 
 def test_en_gjeldende_post_uten_tillegg_gir_bare_posten(oppslaget):
-    """Forventning 8 i #2727: KA-U62 gjelder og har ingen forhold fra andre poster."""
-    tekst, svar = _gjeldende(oppslaget, "KA-U62")
-    assert _etiketter(svar.maal) == ["KA-U62"]
+    """Forventning 8 i #2727: KA-U67 gjelder og har ingen forhold fra andre poster."""
+    tekst, svar = _gjeldende(oppslaget, "KA-U67")
+    assert _etiketter(svar.maal) == ["KA-U67"]
     assert (svar.vei, svar.tillegg, svar.nevnt, svar.falt_bort) == ([], [], [], [])
     assert [linje for linje in tekst.splitlines() if linje.startswith("#")] == [
-        "# KA-U62: gjeldende",
-        "## KA-U62",
+        "# KA-U67: gjeldende",
+        "## KA-U67",
     ]
 
 
@@ -2240,7 +2240,7 @@ def test_traverseringen_stopper_ved_et_annet_samlevedtak_og_hopper_over_det_som_
         ("XX-U2", "presiserer", "XX-U1"),
         ("XX-U3", "presiserer", "XX-U2"),
     }
-    assert [(vr.etikett(s), art, vr.etikett(v)) for s, art, v in svar.nevnt] == [
+    assert [(vr.etikett(s), art, vr.etikett(v)) for s, art, v, _ in svar.nevnt] == [
         ("XX-U4", "endrer", "XX-U1")
     ]
 
@@ -2286,3 +2286,18 @@ def test_et_samlevedtak_uten_blokk_gir_usikker_dekning(grunnregister):
     svar = vr.gjeldende(endret, vr.finn(endret, "KA-U1"))
     assert _etiketter(svar.maal) == ["XX-U1"]
     assert "XX-U1: blokken med teksten til samlevedtaket lar seg ikke finne" in svar.usikker
+
+
+def test_et_tillegg_som_er_samlet_i_et_annet_samlevedtak_nevner_det(oppslaget, register):
+    """KA-U56 presiserer KA-U52 og er samlet i OV-U115. Presiseringen står nå i OV-U115, som
+    nevnes i svaret for KA-U52 (funn fra /code-review i PR-en for #2727)."""
+    svar = vr.gjeldende(register, vr.finn(register, "KA-U52"), oppslaget.graf)
+    assert _etiketter(svar.maal) == ["KA-U52"]
+    assert ("OV-U115", "presiserer", "KA-U52", "KA-U56") in {
+        (vr.etikett(s), art, vr.etikett(v), vr.etikett(via) if via else None)
+        for s, art, v, via in svar.nevnt
+    }
+
+
+def test_maalingen_uten_svar_skriver_id_ene_uten_svar():
+    assert vr.maaling_tekst([], ["XX-U1"]).endswith("Uten svar: XX-U1\n")
