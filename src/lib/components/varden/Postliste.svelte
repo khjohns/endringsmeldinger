@@ -193,6 +193,10 @@
     color: var(--ink-3);
     font-size: 14px;
   }
+  /* Overskriften i den åpne posten er 16 px, som i kravskjemaene. */
+  .posthode h4 {
+    font-size: 16px;
+  }
   .posthode {
     display: flex;
     flex-direction: column;

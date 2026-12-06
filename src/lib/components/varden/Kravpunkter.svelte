@@ -54,7 +54,7 @@
     pns?: { pns: string; faste: number; anslag: number }[];
     pnsOver?: string[];
     hvaKravetEr?: string[];
-    /** En dempet linje under punktene. */
+    /** En dempet linje under punktene, i den levende regionen når panelet er `levende`. */
     merknad?: string;
     handling?: Snippet;
     /** Punktet for avsnittet som er i syne. */
@@ -117,7 +117,10 @@
       </li>
     {/each}
   </ol>
-  {#if merknad}<p class="dempet merknad">{merknad}</p>{/if}
+  <!-- Regionen står også uten merknad, så den leses opp når merknaden kommer. -->
+  <div class="merknad" aria-live={levende ? 'polite' : undefined}>
+    {#if merknad}<p class="dempet">{merknad}</p>{/if}
+  </div>
   <!-- Lista står også uten rader, så den leses opp når den første summen kommer. -->
   {#if summer}
     <dl class="summer" class:tom={faste === null && !anslag} aria-live="polite">
@@ -238,7 +241,7 @@
     color: var(--ink-3);
     font-size: 12px;
   }
-  .merknad {
+  .merknad p {
     padding: 0 var(--spacing-5) var(--spacing-4);
   }
   .poster {

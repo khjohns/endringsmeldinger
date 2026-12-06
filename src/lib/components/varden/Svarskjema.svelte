@@ -454,8 +454,11 @@
   {#snippet panel(sendeknapp)}
     <Kravpunkter
       punkter={panelet}
-      hjelp={panelet.length ? undefined : HOVEDLINJER.tom}
-      merknad={alternativer && panelet.length ? HOVEDLINJER.alternativer : undefined}
+      merknad={!panelet.length
+        ? HOVEDLINJER.tom
+        : alternativer
+          ? HOVEDLINJER.alternativer
+          : undefined}
       aktiv={aktivt.punkt}
       venter={panelet.find((p) => p.venter)?.id ?? null}
       handling={sendeknapp}
