@@ -812,10 +812,10 @@ describe('veiledningen ved forespørselen etter punkt 33.6.2 regner fra datoen b
   });
 });
 
-describe('totalentreprenørens standpunkt til svaret i en ny kravversjon (LV-U75, #1379)', () => {
+describe('forbeholdet sist i fristkravet, med standpunktet til svaret i en ny versjon (LV-U74, LV-U95, #2720)', () => {
   const STANDPUNKTET = 'Totalentreprenøren er ikke enig i at hindringen er for liten.';
 
-  it('feltet står når byggherren har svart på fristkravet, og teksten står i brevet rett etter setningen om kravet det erstatter', async () => {
+  it('en ny versjon har ikke feltet for standpunktet, og forbeholdet nevner svaret og står sist i brevet', async () => {
     // BF-45 til byggherrens svar på fristkravet (D4).
     const steg = (
       JSON.parse(readFileSync('docs/domenetabell/brukerforlop/BF-45.json', 'utf8')) as {
@@ -826,26 +826,43 @@ describe('totalentreprenørens standpunkt til svaret i en ny kravversjon (LV-U75
     const forloep: Forloep = { id: 'standpunkt', rader: [], start: null, steg, kontroller: [] };
     await kjoer(forloep, bane, { valg: { klokke: testklokke(START) } });
     const sendt = await kravskjemaet(await bane.journal(), [], [], FRISTTABELLEN_I_FORLOEPENE);
-    const feltet = screen.getByRole('textbox', { name: /^Ditt standpunkt til svaret i brev / });
+    expect(screen.queryByRole('textbox', { name: /standpunkt/i })).toBeNull();
+    const feltet = screen.getByRole('textbox', { name: /^Forbehold/ });
+    expect(feltet).toHaveAccessibleDescription(
+      /^Står sist i brevet\. Her skriver du også standpunktet ditt til svaret i brev \d+\..*«Godta svaret»/
+    );
     await skriv(feltet, ` ${STANDPUNKTET} `);
     // En ny versjon som bare gjentar kravet, avvises (#1376), så dagene endres.
     await fireEvent.click(screen.getAllByRole('button', { name: /^Endre / })[0]!);
     await skriv(screen.getByLabelText('Antall dager du krever'), '30');
     await skriv(screen.getByRole('textbox', { name: /Begrunnelse/ }), 'Pelingen tar lenger.');
     await seBrevet();
-    expect(sendt[0]!.kommando.utdypninger).toEqual({ innledning: STANDPUNKTET });
-    expect(sendt[0]!.avsnitt[0]).toMatchObject({
-      punkt: 'innledning',
-      laast: expect.stringMatching(/^Kravet erstatter totalentreprenørens krav i brev /),
+    expect(sendt[0]!.kommando.forbehold).toBe(STANDPUNKTET);
+    expect(sendt[0]!.kommando).not.toHaveProperty('utdypninger');
+    expect(sendt[0]!.avsnitt.at(-1)).toMatchObject({
+      punkt: 'forbehold',
       utdypning: STANDPUNKTET,
     });
-    expect(sendt[0]!.avsnitt.map((a) => a.laast).join(' '), 'ingen henvisningssetning').not.toMatch(
-      /fremgår av/
-    );
+    expect(sendt[0]!.avsnitt[0]).not.toHaveProperty('utdypning');
   });
 
-  it('et første krav har ikke feltet (kontrollsak)', async () => {
-    await kravskjemaet(medGrunnlag);
-    expect(screen.queryByRole('textbox', { name: /^Ditt standpunkt til svaret/ })).toBeNull();
+  it('et første krav har forbeholdet sist, uten noe om et svar (LV-U74)', async () => {
+    const sendt = await kravskjemaet(medGrunnlag);
+    const feltet = screen.getByRole('textbox', { name: /^Forbehold/ });
+    expect(feltet).toHaveAccessibleDescription('Står sist i brevet.');
+    await fireEvent.click(screen.getByRole('radio', { name: 'Overtakelse' }));
+    await skriv(screen.getByLabelText('Antall dager du krever'), '30');
+    await skriv(screen.getByRole('textbox', { name: /Begrunnelse/ }), 'Pelingen tar lenger.');
+    await skriv(feltet, 'Kravet forutsetter at pelearbeidet kan gjøres på dagtid.');
+    await seBrevet();
+    expect(sendt[0]!.avsnitt.at(-1)).toMatchObject({
+      punkt: 'forbehold',
+      utdypning: 'Kravet forutsetter at pelearbeidet kan gjøres på dagtid.',
+    });
+  });
+
+  it('bare varselet har ikke forbeholdet (kontrollsak)', async () => {
+    await kravskjemaet(medGrunnlag, [], [], FRISTTABELLEN, 'varsel');
+    expect(screen.queryByRole('textbox', { name: /^Forbehold/ })).toBeNull();
   });
 });

@@ -5,6 +5,7 @@ import type { Korrespondansetype } from '#kjerne/typer.ts';
 import type { Brevref } from '../lesing';
 import { BREVSTEG, brevref, brevrefStor } from './felles';
 import { dato, kortDato, punkt, haerdet } from './format';
+import { BREVTYPER } from './handlingene';
 
 /**
  * TEs krav om vederlagsjustering (BF-14, prototype v4, økt 3 i #1663). Ordene følger språkfila:
@@ -28,7 +29,7 @@ const UBRUKT_VARSEL: Record<string, { spoersmaal: string; i: string; ett: string
     },
   };
 
-const standpunktetTil = (svar: Brevref) => `Ditt standpunkt til svaret i ${brevref(svar)}`;
+const GODTA = BREVTYPER.find((b) => b.type === 'godta')!.tekst;
 
 export const KRAVSKJEMA = haerdet({
   forholdet: (navn: string, b: Brevref) =>
@@ -37,11 +38,6 @@ export const KRAVSKJEMA = haerdet({
   /** Svaret er byggherrens gjeldende svar på kravet (system.md, «Det samme utenfor tråden»). */
   folgerOpp: (krav: Brevref, svar: Brevref | null) =>
     `Oppdaterer kravet i ${brevref(krav)}.${svar ? ` Gjeldende svar på kravet er ${brevref(svar)}.` : ''}`,
-  /** LV-U75: standpunktet står i brevet rett etter setningen om kravet det erstatter. */
-  standpunkt: standpunktetTil,
-  /** MM-U34 punkt 1: påminnelsen står ved feltet (U-20 i BF-14). */
-  standpunktHjelp:
-    'Du kan ikke godta svaret her etter at du har sendt brevet. Har byggherren gitt et tilbud? Skriv her om du godtar tilbudet, avslår det eller tar forbehold. Står i brevet rett etter setningen om at kravet erstatter det forrige kravet.',
   /** Den nye påberopelsen: påminnelsen om tilbudet gjelder kravene (MM-U34 punkt 1). */
   folgerOppPaaberopelsen: (paaberopelse: Brevref, svar: Brevref | null) =>
     `Oppdaterer påberopelsen i ${brevref(paaberopelse)}.${svar ? ` Gjeldende svar på påberopelsen er ${brevref(svar)}. Du kan ikke godta det svaret her etter at du har sendt brevet.` : ''}`,
@@ -201,8 +197,14 @@ export const KRAVSKJEMA = haerdet({
     `${b.nummer === null && b.omtale ? b.omtale : brevrefStor(b)}, ${dato(b.sendt ?? b.registrert)}${arbeid ? `: ${arbeid}` : ''}`,
   ingenVarslerISaken: (hjemmel: string) =>
     `Saken har ikke noe varsel etter ${punkt(hjemmel)}. Legg til dokumentet i stedet.`,
-  // 4. Forbeholdet, i kravets eget felt (LV-U74).
-  forbeholdHjelp: 'Står i brevet under kravet.',
+  /**
+   * Forbeholdet sist i kravet (LV-U74). I en ny versjon står standpunktet til svaret der (LV-U95),
+   * med påminnelsen om tilbudet og om å godta svaret (MM-U34 punkt 1, U-20 i BF-14).
+   */
+  forbeholdHjelp: (svar: Brevref | null) =>
+    svar
+      ? `Står sist i brevet. Her skriver du også standpunktet ditt til svaret i ${brevref(svar)}. Har byggherren gitt et tilbud? Skriv om du godtar tilbudet, avslår det eller tar forbehold. Vil du godta svaret, bruker du «${GODTA}» i stedet. Det kan ikke gjøres etter at du har sendt brevet.`
+      : 'Står sist i brevet.',
   // Det som mangler, med feltet (MM-U32, språkfila: «<Verb> <feltet>.»).
   mangler: 'Dette mangler før brevet kan lages:',
   iPosten: (post: string, tekst: string) => `${post}: ${tekst}`,

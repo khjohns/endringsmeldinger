@@ -37,7 +37,6 @@
     type Kravpostvarsel,
     type Varselet,
   } from '#lib/kjernesak/vederlagskrav.ts';
-  import Tekstomraade from './Tekstomraade.svelte';
   import Varselveien from './Varselveien.svelte';
   import Brevskjema from './Brevskjema.svelte';
   import { kanVarsle, type Vederlagsvarselhjemmel } from './vederlagsvarsel';
@@ -53,7 +52,6 @@
   import Linjefelt from './Linjefelt.svelte';
   import Tidslinje from './Tidslinje.svelte';
   import Valg from './Valg.svelte';
-  import Valgfri from './Valgfri.svelte';
   import { beloepet } from './kommandoer';
   import { vedleggsgrense, vedleggskart } from './nysak';
   import {
@@ -61,6 +59,7 @@
     lagtTil as kommandoenLagtTil,
     type Korrespondansevalg,
   } from './korrespondansen';
+  import Forbehold from './Forbehold.svelte';
   import Lagttilmerknader from './Lagttilmerknader.svelte';
   import { eldreKrav, utgangspunktet } from '#lib/kjernesak/eldrekrav.ts';
   import {
@@ -215,9 +214,7 @@
   // #2699: et krav lagt til fra korrespondanse er sendt den dagen dokumentet ble sendt.
   const sendesDato = $derived(lagtTil?.dato || iDag);
   const gisNaa = $derived(lagtTil ? KRAVSKJEMA.gittIDokumentetLagtTil : KRAVSKJEMA.gisIBrevet);
-  // LV-U75: standpunktet til svaret på kravet som erstattes. Et krav lagt til har ingen brevtekst.
-  const standpunktTil = $derived(lagtTil ? null : svarbrevet);
-  const kommando = $derived(vederlagskravet(v, varslene, kanOppgiDatoen, !!standpunktTil));
+  const kommando = $derived(vederlagskravet(v, varslene, kanOppgiDatoen));
   const vedlegg = $derived(vedleggIKravet(v, varslene));
   const varselkolonner = $derived(
     lagtTil ? KRAVSKJEMA.varselkolonnerLagtTil : KRAVSKJEMA.varselkolonner
@@ -535,15 +532,6 @@
   // Postene står før varslene, som følger av dem, og brevet har varslene først. Seksjonene og
   // panelet har derfor skjemaets titler og ikke brevets numre (U-15 i BF-14).
   const punkter = $derived([
-    ...(standpunktTil
-      ? [
-          {
-            id: id('standpunkt'),
-            tittel: KRAVSKJEMA.standpunkt(standpunktTil),
-            status: v.standpunkt?.trim() ? KRAVSKJEMA.skrevet : KRAVSKJEMA.ikkeSkrevet,
-          },
-        ]
-      : []),
     {
       id: id('postene'),
       tittel: KRAVSKJEMA.postene,
@@ -1016,24 +1004,6 @@
     <Varselveien spor="vederlag" kanSende={kanSendeVarsel} ontil={ontilSporet} />
   {/if}
 
-  {#if standpunktTil}
-    <section class="seksjon" id={id('standpunkt')} aria-labelledby={id('standpunkt-tittel')}>
-      <div class="seksjonshode">
-        <h3 class="fyller" id={id('standpunkt-tittel')}>
-          <Valgfri>{KRAVSKJEMA.standpunkt(standpunktTil)}</Valgfri>
-        </h3>
-      </div>
-      <Tekstomraade
-        id={id('standpunkt-felt')}
-        merketAv={id('standpunkt-tittel')}
-        hjelp={KRAVSKJEMA.standpunktHjelp}
-        rader={2}
-        vokser
-        bind:verdi={() => v.standpunkt ?? '', (t) => (v.standpunkt = t)}
-      />
-    </section>
-  {/if}
-
   <section
     class="seksjon"
     id={id('postene')}
@@ -1327,21 +1297,14 @@
       vedlegg={vedleggLagtTil}
       innfelt
     />
-  {:else}<section class="seksjon" id={id('forbehold')} aria-labelledby={id('forbehold-tittel')}>
-      <div class="seksjonshode">
-        <h3 class="fyller" id={id('forbehold-tittel')}>
-          <Valgfri>{KRAVSKJEMA.forbeholdPunkt}</Valgfri>
-        </h3>
-      </div>
-      <Tekstomraade
-        id={id('forbehold-felt')}
-        merketAv={id('forbehold-tittel')}
-        hjelp={KRAVSKJEMA.forbeholdHjelp}
-        rader={2}
-        vokser
-        bind:verdi={v.forbehold}
-      />
-    </section>{/if}
+  {:else}
+    <Forbehold
+      id={id('forbehold')}
+      tittel={KRAVSKJEMA.forbeholdPunkt}
+      hjelp={KRAVSKJEMA.forbeholdHjelp(svarbrevet)}
+      bind:verdi={v.forbehold}
+    />
+  {/if}
 </Brevskjema>
 
 <style>
@@ -1362,9 +1325,6 @@
     display: flex;
     align-items: baseline;
     gap: var(--spacing-3);
-  }
-  .fyller {
-    flex: 1;
   }
   h3 {
     font-size: 16px;

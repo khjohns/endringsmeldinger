@@ -403,12 +403,12 @@ describe('Handlingene på siden for fristforlengelsen (U-6, D-12)', () => {
     expect(within(trekket).getByText(FRISTEN.trekkEtterSvar)).toBeTruthy();
   });
 
-  it('skjemaet for det nye kravet sier at svaret ikke kan godtas her når brevet er sendt, og ikke at byggherren ikke er bundet (MM-U34 punkt 1)', async () => {
+  it('skjemaet for det nye kravet sier ved forbeholdet at svaret ikke kan godtas etter at brevet er sendt, og ikke at byggherren ikke er bundet (MM-U34 punkt 1, LV-U95)', async () => {
     await demosaken('te-har-mottatt-svaret', 'TE');
     await fireEvent.click(screen.getByRole('button', { name: HANDLINGENE.revidertKrav }));
-    expect(
-      await screen.findByText(/Du kan ikke godta svaret her etter at du har sendt brevet\./)
-    ).toBeTruthy();
+    expect(await screen.findByRole('textbox', { name: /^Forbehold/ })).toHaveAccessibleDescription(
+      /«Godta svaret» i stedet\. Det kan ikke gjøres etter at du har sendt brevet\.$/
+    );
     expect(screen.queryByText(/bundet/)).toBeNull();
   });
 

@@ -255,6 +255,13 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   (`varden/Valgfri.svelte`, som `Feltetikett` og `Valg` bruker, oppdragsgiver 16.11). Ordet
   står ikke i labelen, og skjermleseren leser «<label>, Valgfri». Obligatoriske felt har
   `aria-required="true"` uten synlig merke. Appen bruker bare denne ene merkingen.
+- **Forbeholdet er den siste seksjonen i skjemaet**, i kravskjemaene og svarskjemaene for
+  vederlag og frist, som i brevet ([LV-U74](../docs/plans/vedtak.md#lv-u74),
+  [LV-U95](../docs/plans/vedtak.md#lv-u95), #2720). Seksjonen heter «Forbehold» med «Valgfri»,
+  og feltet vokser med teksten (`varden/Forbehold.svelte`). I en ny kravversjon sier
+  hjelpeteksten at standpunktet til svaret står her, og viser til «Godta svaret». Har brevet
+  flere svar, står ett felt per svar under overskriften
+  ([LV-U81](../docs/plans/vedtak.md#lv-u81)).
 - **Én leselinje til du åpner** (#1663). En liste med redigerbare
   elementer, som kravpostene, svarene per post og de besvarte punktene i et skjema, vises som
   leselinjer med faste kolonner, og én leselinje viser det brevet kommer til å si om elementet.

@@ -11,7 +11,7 @@
 <script lang="ts">
   import { KRAVTITTEL } from '#kjerne/frosset/brevtittel.ts';
   import { untrack } from 'svelte';
-  import { dager, INNLEDNINGEN } from '#kjerne/frosset/tekst.ts';
+  import { dager } from '#kjerne/frosset/tekst.ts';
   import { betegnelsen, hindringenEtter, innholdIFristen } from '#kjerne/spor/frist/format.ts';
   import type { Utledning } from '#kjerne/utledning/utled.ts';
   import { nesteKravErDetFoerste, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -39,6 +39,7 @@
     type Korrespondansevalg,
   } from './korrespondansen';
   import { eldreKrav, utgangspunktet } from '#lib/kjernesak/eldrekrav.ts';
+  import Forbehold from './Forbehold.svelte';
   import Lagttilmerknader from './Lagttilmerknader.svelte';
   import {
     fristkravet,
@@ -234,9 +235,9 @@
     lagtTil ? kommandoenLagtTil(fristkravet(gjeldende) as { type: 'krav' }, lagtTil) : null
   );
   const vedleggLagtTil = $derived(vedleggskart(lagtTil?.vedlegg ?? []));
-  // LV-U75: standpunktet til svaret på kravet som erstattes. Et krav lagt til har ingen brevtekst.
-  const standpunktTil = $derived(lagtTil || modus !== 'krav' ? null : svaret);
-  const kommando = $derived(fristkravet(gjeldende, foresporsel, !!standpunktTil));
+  const kommando = $derived(fristkravet(gjeldende, foresporsel));
+  // LV-U74: forbeholdet står sist i kravet. Et krav lagt til har ikke noe forbehold (OV-U80).
+  const medForbehold = $derived(!varsel && !bokstavB && !lagtTil);
   const vedlegg = $derived(vedleggIFristkravet(gjeldende));
   const foersteMangel = $derived(mangler[0]);
   const ventendePunkt = $derived(
@@ -269,20 +270,7 @@
         }))
       : [{ tekst: FRISTKRAV.dette[modus], lag: null }]
   );
-  // Standpunktet står først, som i skjemaet og brevet (LV-U75).
   const skjemapunkter = $derived([
-    ...(standpunktTil
-      ? [
-          {
-            punkt: INNLEDNINGEN,
-            navn: KRAVSKJEMA.standpunkt(standpunktTil),
-            aktiv: false,
-            linjer: [
-              { tekst: v.standpunkt?.trim() ? SKJEMA.skrevet : SKJEMA.ikkeSkrevet, lag: null },
-            ],
-          },
-        ]
-      : []),
     // Skjemaets rekkefølge, uten brevets numre: fristene, varselet og begrunnelsen (U-6 og U-8 i
     // BF-20). Svaret etter bokstav b har varselet før grunnen.
     ...(!varsel && !bokstavB
@@ -338,10 +326,21 @@
           },
         ]
       : []),
+    ...(medForbehold
+      ? [
+          {
+            punkt: 'forbehold',
+            navn: KRAVSKJEMA.forbeholdPunkt,
+            aktiv: false,
+            linjer: [
+              { tekst: v.forbehold.trim() ? SKJEMA.skrevet : SKJEMA.ikkeSkrevet, lag: null },
+            ],
+          },
+        ]
+      : []),
   ]);
   // Panelet er det samme som i vederlagskravet (#2696). Et punkt lenker til overskriften i skjemaet.
-  const anker = (punkt: string) =>
-    punkt === INNLEDNINGEN ? id('standpunkt') : id(punkt === '33.4' ? 'sp-varsel' : `sp-${punkt}`);
+  const anker = (punkt: string) => id(punkt === '33.4' ? 'sp-varsel' : `sp-${punkt}`);
   const panelet = $derived(
     skjemapunkter.map((p) => ({
       id: anker(p.punkt),
@@ -797,20 +796,6 @@
     <Tidslinje brev={sporbrev} {datoer} frister={fristeneITidslinja} />
   {/snippet}
 
-  {#if standpunktTil}
-    <Spoersmaal>
-      <Tekstomraade
-        id={id('standpunkt')}
-        etikett={KRAVSKJEMA.standpunkt(standpunktTil)}
-        hjelp={KRAVSKJEMA.standpunktHjelp}
-        valgfri
-        rader={2}
-        vokser
-        bind:verdi={() => v.standpunkt ?? '', (t) => (v.standpunkt = t)}
-      />
-    </Spoersmaal>
-  {/if}
-
   {#if kanVarsle && !varsel && ontilSporet}
     <Varselveien spor="frist" {kanSende} ontil={ontilSporet} />
   {/if}
@@ -1001,6 +986,15 @@
           foran={[id('begrunnelse-hjelp')]}
         />
       </Spoersmaal>{/if}
+  {/if}
+
+  {#if medForbehold}
+    <Forbehold
+      id={id('sp-forbehold')}
+      tittel={KRAVSKJEMA.forbeholdPunkt}
+      hjelp={KRAVSKJEMA.forbeholdHjelp(svaret)}
+      bind:verdi={v.forbehold}
+    />
   {/if}
 </Brevskjema>
 

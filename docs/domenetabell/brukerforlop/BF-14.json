@@ -134,6 +134,7 @@
     ]
   },
   "kilder": [
+    "LV-U95",
     "KA-U53",
     "KA-U54",
     "KA-U55",
@@ -312,6 +313,11 @@
       "dato": "2026-12-01",
       "forhold": "#2572",
       "hva": "Ordlyden «Registrer et varsel sendt utenfor løsningen» er språkvasket til «Registrer et varsel sendt på annen måte» etter språkfila. Budskapet er det samme."
+    },
+    {
+      "dato": "2026-12-06",
+      "forhold": "#2720, LV-U95",
+      "hva": "U-20 etter LV-U95: påminnelsen om svaret og tilbudet står ved forbeholdet sist i skjemaet, som har erstattet feltet «Ditt standpunkt til svaret i brev …»."
     }
   ]
 }

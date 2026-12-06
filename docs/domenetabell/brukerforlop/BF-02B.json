@@ -1,13 +1,13 @@
 {
   "id": "BF-02B",
-  "tittel": "TE sender en ny kravversjon og sier sitt standpunkt til svaret",
-  "brukerhistorie": "TE er uenig i BHs svar og sender en ny kravversjon som endrer kravet. Brevet sier at kravet erstatter den tidligere kravversjonen, og TEs standpunkt til BHs svar står som valgfri tekst rett etter. Brevet har ingen henvisningssetning, og BHs svar står under Deres ref. Henvisningene bruker merkingen på brevene. Skjemaet minner TE før sending på å presisere om TE aksepterer, avslår eller tar forbehold knyttet til et tilbud i svaret, og sier at svaret ikke kan godtas her når den nye versjonen er sendt. Sender TE kravet utenfor løsningen og legger det til som korrespondanse med kategorien krav, fyller TE ut kravskjemaet, og løsningen lager ingen brevtekst.",
+  "tittel": "TE sender en ny kravversjon og sier sitt standpunkt til svaret i forbeholdet",
+  "brukerhistorie": "TE er uenig i BHs svar og sender en ny kravversjon som endrer kravet. Brevet sier at kravet erstatter den tidligere kravversjonen, og TEs standpunkt til BHs svar står i forbeholdet sist i brevet. Brevet har ingen henvisningssetning, og BHs svar står under Deres ref. Henvisningene bruker merkingen på brevene. Skjemaet minner TE før sending på å presisere om TE aksepterer, avslår eller tar forbehold knyttet til et tilbud i svaret, og sier at svaret ikke kan godtas her når den nye versjonen er sendt. Sender TE kravet utenfor løsningen og legger det til som korrespondanse med kategorien krav, fyller TE ut kravskjemaet, og løsningen lager ingen brevtekst.",
   "status": "planlagt",
   "utgangspunkt": {
     "start": null,
     "beskrivelse": "BH har svart på vederlagskravet."
   },
-  "kilder": ["OV-U54", "MM-U34", "HF-U8", "OV-U79", "OV-U80", "LV-U53", "LV-U75"],
+  "kilder": ["OV-U54", "MM-U34", "HF-U8", "OV-U79", "OV-U80", "LV-U53", "LV-U75", "LV-U95"],
   "venter_paa": ["#1379", "#1308", "#807"],
   "bevis_saker": [],
   "visninger": [],
@@ -31,6 +31,11 @@
       "dato": "2026-11-16",
       "forhold": "#1988, LV-U75",
       "hva": "LV-U75 opphever LV-U52: brevet har ingen henvisningssetning, og TEs standpunkt er en valgfri tekst rett etter setningen om at kravet erstatter et tidligere krav."
+    },
+    {
+      "dato": "2026-12-06",
+      "forhold": "#2720, LV-U95",
+      "hva": "LV-U95 endrer LV-U75: kravet har ikke et eget felt for standpunktet. TEs standpunkt til BHs svar står i forbeholdet sist i brevet, og hjelpeteksten ved forbeholdet nevner svaret og viser til «Godta svaret»."
     }
   ]
 }

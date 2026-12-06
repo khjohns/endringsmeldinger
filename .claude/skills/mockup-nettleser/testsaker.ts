@@ -44,7 +44,7 @@ export const TESTSAKER: Record<string, Testsak> = {
   'standpunkt-til-svaret': {
     tittel: 'Pelingen i akse B',
     formaal:
-      '#1379 punkt 1 (LV-U75): totalentreprenørens standpunkt til byggherrens svar i en ny kravversjon, i kravskjemaene for vederlag og frist.',
+      '#2720 (LV-U95, som endrer LV-U75): totalentreprenørens standpunkt til byggherrens svar i forbeholdet sist i en ny kravversjon, i kravskjemaene for vederlag og frist.',
     spor: 'vederlag',
     steg: [
       {

@@ -43,6 +43,11 @@
       "dato": "2026-12-03",
       "forhold": "#2599",
       "hva": "U-2: datoen heter «Klar over utgiftene ved produktivitetstap» i tidslinja, tråden og skjemaene."
+    },
+    {
+      "dato": "2026-12-06",
+      "forhold": "#2720, LV-U95",
+      "hva": "Den nye kravversjonen har ikke feltet «Ditt standpunkt til svaret i brev …». Standpunktet står i forbeholdet sist (LV-U95)."
     }
   ],
   "steg": [
