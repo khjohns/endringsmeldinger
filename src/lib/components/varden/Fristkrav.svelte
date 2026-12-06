@@ -686,7 +686,7 @@
           {#if ny}<span class="merke">{FRISTKRAV.nyIBrevet}</span>{/if}
           {#if d?.dagmulktbelagt}<span class="merke">{FRISTKRAV.dagmulktMerke}</span>{/if}
         </h4>
-        <p class="dato-celle">
+        <p class="dato-celle naa-celle">
           <span class="visually-hidden">{FRISTKRAV.kolonner[2]}:</span><span
             class="prefiks-smal"
             aria-hidden="true">{FRISTKRAV.kolonner[2]}</span
@@ -851,7 +851,7 @@
       <div class="tabell">
         {#if v.frister.some((p) => p.noekkel !== aapen || p.trukket)}
           <div class="kolonner" aria-hidden="true">
-            {#each FRISTKRAV.kolonner as k (k)}<span>{k}</span>{/each}
+            {#each FRISTKRAV.kolonner as k, i (k)}{#if i !== 2}<span>{k}</span>{/if}{/each}
             <span></span>
           </div>
         {/if}
@@ -1042,12 +1042,13 @@
     background: var(--surface-inset);
     border-radius: var(--r-innfelt);
   }
-  /* Som kravpostene i vederlagskravet: «Endre» med 44 px trykkflate står på linja. Datoene har
-     plass til «15. september 2027» på én linje, og fristen tar resten (#2700). */
+  /* Som kravpostene i vederlagskravet: «Endre» med 44 px trykkflate står på linja. Den nye
+     datoen har plass til «15. september 2027» på én linje, og fristen tar resten (#2700).
+     «Dato nå» står under fristen, så tabellen får plass ved siden av støttekolonnen (#2717). */
   .kolonner,
   .linje {
     display: grid;
-    grid-template-columns: 32px minmax(0, 1fr) 140px 80px 140px 64px;
+    grid-template-columns: 32px minmax(0, 1fr) 80px 140px 64px;
     column-gap: var(--spacing-3);
     align-items: center;
   }
@@ -1098,6 +1099,15 @@
     margin-right: var(--spacing-2);
     font-variant-numeric: tabular-nums;
   }
+  .linje > .naa-celle {
+    grid-column: 2 / -2;
+    grid-row: 2;
+    color: var(--ink-3);
+    font-size: 12px;
+  }
+  .naa-celle .prefiks-smal {
+    display: inline;
+  }
   .under {
     grid-column: 2 / -1;
     color: var(--ink-3);
@@ -1119,7 +1129,7 @@
   .tabell {
     container: fristtabell / inline-size;
   }
-  @container fristtabell (max-width: 625px) {
+  @container fristtabell (max-width: 540px) {
     .kolonner {
       display: none;
     }
@@ -1135,13 +1145,12 @@
     .prefiks-smal {
       display: inline;
     }
-    .dato-celle {
-      color: var(--ink-3);
-      font-size: 12px;
+    .linje > .naa-celle {
+      grid-column: 1;
+      grid-row: auto;
     }
     .ny-celle {
       color: var(--ink-2);
-      font-size: 14px;
     }
     .ny-celle:not(:has(*)) {
       display: none;
