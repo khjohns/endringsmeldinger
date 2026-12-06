@@ -17,17 +17,14 @@ export const VEDERLAGSVARSEL = haerdet({
   radhjelp: 'Ett varsel per rad. Hvert varsel står som et eget avsnitt i brevet.',
   radhjelpRegistrert: 'Ett varsel per rad, slik dokumentet varslet dem.',
   hvaVarsler: 'Hva varsler du?',
-  /**
-   * Beskrivelsen i varselet etter § 34.3.3 og § 34.4 (VS-U96 punkt 27). Etter § 34.3.3 gjelder
-   * den justeringen, ikke arbeidet (VS-U105). Ordene er design.
-   */
+  /** Beskrivelsen i varselet etter § 34.3.3 og § 34.4 (VS-U96 punkt 27, VS-U105). Ordene er design. */
   beskrivelse: {
     '34.3.3': {
       etikett: 'Hva gjelder justeringen?',
       hjelp:
-        'Står i brevet. Skriv hvilke enhetspriser som skal justeres, og hvorfor. Lag ett varsel per justering, så du senere kan si hvilket varsel en kravpost gjelder.',
+        'Står i brevet. Skriv hvilke enhetspriser som skal justeres, og hvorfor. Lag ett varsel for hver grunn til justering, så du senere kan si hvilket varsel en kravpost gjelder.',
       hjelpRegistrert:
-        'Skriv hvilke enhetspriser som skal justeres, og hvorfor. Lag ett varsel per justering, så du senere kan si hvilket varsel en kravpost gjelder.',
+        'Skriv hvilke enhetspriser som skal justeres, og hvorfor. Lag ett varsel for hver grunn til justering, så du senere kan si hvilket varsel en kravpost gjelder.',
       oppgi: 'Oppgi hva justeringen gjelder',
       mangler: 'Mangler hva justeringen gjelder',
       ikkeOppgitt: 'Det er ikke oppgitt hva justeringen gjelder',

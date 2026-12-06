@@ -479,7 +479,7 @@ export function gitt(
   { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>
 ): string {
   const brevet = j.brevet(j.dokumentetTil(varsel));
-  // VS-U87 punkt 27: arbeidet skiller varslene etter samme bestemmelse i samme brev.
+  // VS-U96 punkt 27, VS-U105: beskrivelsen skiller varslene etter samme bestemmelse i samme brev.
   const e = j.element(varsel);
   const hva =
     e.art === 'utsagn' && e.utsagn.art === 'varsel'

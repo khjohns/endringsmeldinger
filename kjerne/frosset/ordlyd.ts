@@ -113,10 +113,7 @@ const DOKUMENTTYPEN: Record<Dokumenttype, string> = {
   annet_dokument: 'dokument',
 };
 
-/**
- * Beskrivelsen som skiller varsler etter samme bestemmelse (VS-U96 punkt 27), med mellomrom foran.
- * Etter punkt 34.3.3 gjelder den justeringen, ikke arbeidet (VS-U105). Ordlyden er design.
- */
+/** Beskrivelsen i varselet (VS-U96 punkt 27, VS-U105), med mellomrom foran. Ordlyden er design. */
 export const medBeskrivelsen = (hjemmel: Hjemmel, beskrivelse: string | undefined): string =>
   beskrivelse === undefined
     ? ''

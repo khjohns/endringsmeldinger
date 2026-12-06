@@ -1049,7 +1049,7 @@ function beskriv(id: string, j: Journalen): string {
     case 'svar':
       return ORD.beskrevet.svaret(j.brevet(e.svar.dokument));
     case 'utsagn':
-      // VS-U87 punkt 27: arbeidet skiller varslene etter samme bestemmelse i samme brev.
+      // VS-U96 punkt 27, VS-U105: beskrivelsen skiller varslene etter samme bestemmelse i samme brev.
       if (e.utsagn.art === 'varsel')
         return ORD.beskrevet.varselet(
           uttrykkbar(e.utsagn.hjemmel),
@@ -1066,7 +1066,7 @@ function beskriv(id: string, j: Journalen): string {
 /** Varselet eller kravet en retting gjelder (U-3 i BF-50), uten brevet det står i. */
 function omtalenAvDetSomRettes(id: string, j: Journalen): string {
   const e = j.element(id);
-  // VS-U87 punkt 27: arbeidet skiller varslene etter samme bestemmelse i samme brev.
+  // VS-U96 punkt 27, VS-U105: beskrivelsen skiller varslene etter samme bestemmelse i samme brev.
   if (e.art === 'utsagn' && e.utsagn.art === 'varsel')
     return omtalenAvVarselet(e.utsagn.hjemmel, e.utsagn.arbeid);
   if (e.art === 'krav') return brevtekstI(e.krav.spor).svaretGjelder(e.krav);
