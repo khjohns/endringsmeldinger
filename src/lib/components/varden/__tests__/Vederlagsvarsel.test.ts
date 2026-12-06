@@ -94,7 +94,7 @@ describe('TE varsler uten krav i vederlaget (BF-37)', () => {
     expect(
       screen.getByText(/^Et varsel uten krav sender du fra siden for vederlagsjusteringen\./)
     ).toBeTruthy();
-    await fireEvent.click(knapp('Gå til varslene du kan sende'));
+    await fireEvent.click(knapp('Gå til siden for vederlagsjusteringen'));
     await bareVarsle();
     expect(screen.getByText('Varsel om vederlagsjustering er gitt i brev 2.')).toBeTruthy();
     // U-4: skjemaet for vederlaget har ikke varselet om fristforlengelse.
@@ -347,7 +347,7 @@ describe('utkastet til kravet og brevkontrollen etter varslene (/code-review)', 
     );
     await skriv('Beskrivelse av posten', 'Graving ved kum 4');
     // Lenken går til siden for vederlagsjusteringen, og utkastet til kravet står (svar 1 A i #2697).
-    await fireEvent.click(knapp('Gå til varslene du kan sende'));
+    await fireEvent.click(knapp('Gå til siden for vederlagsjusteringen'));
     await bareVarsle();
     await fireEvent.click(knapp(/^Endre varsel før regningsarbeidet/));
     await skriv('Arbeidet varselet gjelder', 'Ekstra graving i grøften ved kum 4');

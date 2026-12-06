@@ -121,7 +121,9 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
     expect(
       skjema.queryByRole('heading', { name: 'Varsler om fristforlengelse i saken' })
     ).toBeNull();
-    expect(skjema.queryByRole('button', { name: /^Registrer et varsel som er sendt/ })).toBeNull();
+    expect(
+      skjema.queryByRole('button', { name: /^(Registrer|Legg til) et varsel .*som er sendt/ })
+    ).toBeNull();
     const fristene = skjema.getByRole('heading', { level: 3, name: 'Fristforlengelse' });
     const varselet = skjema.getByRole('heading', {
       level: 3,

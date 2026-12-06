@@ -34,7 +34,6 @@ export const VARSLENE = haerdet({
     registrere: (spor: Kravspor) =>
       `Er varselet sendt på annen måte, legger du det til med «${LEGG_TIL.tittel}» på siden for ${SAKSDELEN[spor]}.`,
     lenke: (spor: Kravspor) => `Gå til siden for ${SAKSDELEN[spor]}`,
-    lenkeTilVarslene: 'Gå til varslene du kan sende',
   },
   bareLeggeTil: `Et varsel som er sendt på annen måte, legger du til med «${LEGG_TIL.tittel}» øverst i brevtråden.`,
   /**

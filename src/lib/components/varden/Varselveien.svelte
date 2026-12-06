@@ -23,11 +23,7 @@
 
 <p class="veien">
   {kanSende ? VARSLENE.iKravskjemaet.sende(spor) : VARSLENE.iKravskjemaet.registrere(spor)}
-  <Knapp variant="lenke" kompakt onclick={ontil}
-    >{kanSende
-      ? VARSLENE.iKravskjemaet.lenkeTilVarslene
-      : VARSLENE.iKravskjemaet.lenke(spor)}</Knapp
-  >
+  <Knapp variant="lenke" kompakt onclick={ontil}>{VARSLENE.iKravskjemaet.lenke(spor)}</Knapp>
 </p>
 
 <style>

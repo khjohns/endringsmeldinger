@@ -167,7 +167,7 @@
   // U-3 i BF-51: det første kravet i sporet sier det i linjene under brevtittelen.
   const foerste = $derived(!lagtTil && nesteKravErDetFoerste(u, 'vederlag'));
   const visVarselveien = $derived(
-    !!ontilSporet && foerste && !eldre && (kanSendeVarsel || kanRegistrereVarsel)
+    !!ontilSporet && !lagtTil && !eldre && (kanSendeVarsel || kanRegistrereVarsel)
   );
 
   const forrige = $derived(utgangspunktet(u, 'vederlag', eldre));

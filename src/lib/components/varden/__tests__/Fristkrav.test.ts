@@ -144,7 +144,9 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     expect(
       screen.getByText(/^Et varsel uten krav sender du fra siden for kravet om fristforlengelse\./)
     ).toBeInTheDocument();
-    await fireEvent.click(screen.getByRole('button', { name: 'Gå til varslene du kan sende' }));
+    await fireEvent.click(
+      screen.getByRole('button', { name: 'Gå til siden for kravet om fristforlengelse' })
+    );
     expect(sendt.tilSporet()).toBe(true);
     expect(screen.getByLabelText('Antall dager du krever')).toBeInTheDocument();
   });
