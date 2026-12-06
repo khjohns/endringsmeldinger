@@ -292,9 +292,7 @@
   );
 </script>
 
-{#snippet forbeholdene(etikett: string | undefined)}
-  <h3>{etikett ?? SKJEMA.forbehold}</h3>
-  <p class="dempet">{SKJEMA.forbeholdHjelp}</p>
+{#snippet forbeholdene(hjelpId: string)}
   {#each varslene.filter(besvart) as v (v.id)}
     <Tekstomraade
       id={`${uid}-${v.id}-forbehold`}
@@ -302,6 +300,7 @@
       valgfri
       underordnet
       rader={2}
+      foran={[hjelpId]}
       bind:verdi={() => varselvalget(valg, v.id).forbehold, (x) => oppdater(v.id, { forbehold: x })}
     />
   {/each}
@@ -457,10 +456,5 @@
     color: var(--danger);
     font-size: 14px;
     font-weight: 500;
-  }
-  h3 {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--ink);
   }
 </style>

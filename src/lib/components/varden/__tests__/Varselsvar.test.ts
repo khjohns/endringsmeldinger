@@ -511,7 +511,8 @@ describe('punktene heter det samme før og etter at brevet kan lages (#2359 punk
       screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent!.trim());
     const foer = navnene();
     const forbeholdet = screen.getByRole('textbox', { name: /^Forbehold/ });
-    const etiketten = () => document.querySelector(`label[for="${forbeholdet.id}"]`)!.textContent!;
+    const etiketten = () =>
+      document.getElementById(forbeholdet.getAttribute('aria-labelledby')!)!.textContent!;
     const forbeholdFoer = etiketten();
     await radio('Kom i tide');
     await radio('Godtar justeringen');

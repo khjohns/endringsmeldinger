@@ -10,7 +10,7 @@ import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import { utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
 import { heleDager } from './fristsvar';
-import { definert, standpunktetIInnledningen } from './kommandoer';
+import { definert } from './kommandoer';
 import { korrespondansefeilene, registreringen, type Korrespondansevalg } from './korrespondansen';
 import { vedleggskart } from './nysak';
 import { FRISTKRAV } from './tekster';
@@ -44,8 +44,8 @@ export interface Fristkravvalg {
   begrunnelse: string;
   /** Begrunnelsen etter punkt 33.6.2 annet ledd b. */
   grunnB: string;
-  /** TEs standpunkt til byggherrens svar i en ny kravversjon (LV-U75). */
-  standpunkt?: string;
+  /** Forbeholdet i kravet (LV-U74, LV-U95). */
+  forbehold: string;
 }
 
 let teller = 0;
@@ -71,6 +71,7 @@ export function startvalg(u: Utledning, eldre: Eldrekrav | null = null): Fristkr
     utenfor: null,
     bokstav: 'a' as const,
     grunnB: '',
+    forbehold: '',
   };
   const krav = utgangspunktet(u, 'frist', eldre);
   if (!krav) return { ...felles, frister: [nyFristpost()], begrunnelse: '' };
@@ -107,13 +108,10 @@ const fristen = (p: Fristpostvalg): Record<string, unknown> =>
  * VS-U16), begrunnelsen etter punkt 33.6.2 annet ledd b (VS-U17), eller kravet. Kravet er
  * varselet når saken ikke har et (`varselVedKravet` i kjernen), og et krav mens forespørselen er
  * ubesvart, svarer på den (`kommandoer/skriving.ts`). Kjernen avviser det den ikke godtar.
- * Standpunktet til svaret sendes som begrunnelsen i innledningen bare når skjemaet viser feltet
- * (`medStandpunkt`, LV-U75).
  */
 export function fristkravet(
   v: Fristkravvalg,
-  foresporsel: string | null = null,
-  medStandpunkt = false
+  foresporsel: string | null = null
 ): Record<string, unknown> {
   if (v.hva === 'varsel')
     return v.utenfor
@@ -132,7 +130,7 @@ export function fristkravet(
     // VS-U34, C1 i #2056: kjernen skriver varselet som et eget brev med typen før kravet.
     varsel: v.utenfor ? registreringen(v.utenfor) : undefined,
     utdypning: v.begrunnelse,
-    ...(medStandpunkt ? standpunktetIInnledningen(v.standpunkt) : {}),
+    forbehold: v.forbehold.trim() || undefined,
   });
 }
 

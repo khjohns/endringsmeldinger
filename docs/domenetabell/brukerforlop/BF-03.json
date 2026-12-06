@@ -127,6 +127,7 @@
           "kilde": [
             "KA-U52",
             "LV-U75",
+            "LV-U95",
             "LV-U52",
             "HF-U23"
           ]
@@ -598,6 +599,11 @@
       "dato": "2026-12-01",
       "forhold": "#2572",
       "hva": "Ordlyden «Løsningen leser bare standpunktene i svaret, ikke innleggene.» er språkvasket til «Brevet godtar standpunktene i svaret og nevner ikke innleggene.» etter språkfila. Linja beskriver brevet og sier ikke hva aksepten omfatter (MM-U47)."
+    },
+    {
+      "dato": "2026-12-06",
+      "forhold": "#2720, LV-U95",
+      "hva": "D-5 etter LV-U95: TEs standpunkt til svaret står i forbeholdet sist i brevet, ikke i et eget felt."
     }
   ]
 }

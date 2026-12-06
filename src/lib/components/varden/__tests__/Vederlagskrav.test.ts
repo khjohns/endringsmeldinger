@@ -560,33 +560,33 @@ describe('summen av de faste beløpene (#2698 punkt 1)', () => {
   });
 });
 
-describe('totalentreprenørens standpunkt til svaret i en ny kravversjon (LV-U75, #1379)', () => {
+describe('totalentreprenørens standpunkt til svaret står i forbeholdet sist (LV-U95, #2720)', () => {
   const STANDPUNKTET = 'Totalentreprenøren avslår tilbudet i svaret.';
 
-  it('feltet står når byggherren har svart, og teksten står i brevet rett etter setningen om kravet det erstatter, uten henvisningssetning', async () => {
+  it('en ny versjon har ikke feltet for standpunktet, forbeholdet nevner svaret og «Godta svaret», og teksten står sist i brevet', async () => {
     const demosak = await aapneSomTe('te-har-mottatt-svaret');
     await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater kravet' }));
-    const feltet = screen.getByRole('textbox', { name: /^Ditt standpunkt til svaret i brev / });
+    expect(screen.queryByRole('textbox', { name: /standpunkt/i })).toBeNull();
+    const feltet = screen.getByRole('textbox', { name: /^Forbehold/ });
     // Påminnelsen om svaret står ved feltet, ikke under brevtittelen (U-20 i BF-14, MM-U34 punkt 1).
     expect(feltet).toHaveAccessibleDescription(
-      /^Du kan ikke godta svaret her etter at du har sendt brevet\. Har byggherren gitt et tilbud\?/
+      /^Står sist i brevet\. Her skriver du også standpunktet ditt til svaret i brev \d+\..*«Godta svaret».*etter at du har sendt brevet\.$/
     );
     const hodet = screen
       .getByRole('heading', { level: 2, name: /^Krav om vederlagsjustering/ })
       .closest('header')!;
     expect(hodet).toHaveTextContent(/Gjeldende svar på kravet er brev \d+\./);
-    expect(hodet).not.toHaveTextContent(/Du kan ikke godta/);
     await fireEvent.input(feltet, { target: { value: ` ${STANDPUNKTET} ` } });
 
     await fireEvent.click(knapp('Se brevet før sending'));
     const brevet = await screen.findByRole('article', { name: /^Krav om vederlagsjustering/ });
     const tekst = brevet.textContent!;
-    const erstatter = tekst.indexOf('Kravet erstatter totalentreprenørens krav i brev');
-    expect(erstatter).toBeGreaterThan(-1);
-    expect(tekst.indexOf(STANDPUNKTET), 'standpunktet står etter setningen').toBeGreaterThan(
-      erstatter
+    expect(tekst.indexOf(STANDPUNKTET), 'standpunktet står etter kravpostene').toBeGreaterThan(
+      tekst.indexOf('P1')
     );
-    expect(tekst.indexOf(STANDPUNKTET), 'og før kravpostene').toBeLessThan(tekst.indexOf('P1'));
+    expect(tekst.indexOf(STANDPUNKTET), 'under «Forbehold»').toBeGreaterThan(
+      tekst.lastIndexOf('Forbehold')
+    );
     expect(brevet.textContent).not.toMatch(/fremgår av/);
     await fireEvent.click(
       await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
@@ -597,11 +597,14 @@ describe('totalentreprenørens standpunkt til svaret i en ny kravversjon (LV-U75
       .journal()
       .findLast((r) => 'krav' in r.data)!;
     expect(JSON.stringify(rad)).toContain(STANDPUNKTET);
+    expect(JSON.stringify(rad)).not.toContain('"innledning":"Totalentreprenøren');
   });
 
-  it('et første krav har ikke feltet (kontrollsak)', async () => {
+  it('i et første krav nevner hjelpeteksten ikke noe svar (kontrollsak)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();
-    expect(screen.queryByRole('textbox', { name: /^Ditt standpunkt til svaret/ })).toBeNull();
+    expect(screen.getByRole('textbox', { name: /^Forbehold/ })).toHaveAccessibleDescription(
+      'Står sist i brevet.'
+    );
   });
 });

@@ -382,6 +382,11 @@
       "dato": "2026-12-03",
       "forhold": "#2626",
       "hva": "U-15: etter varselet står kravet om fristforlengelse stiplet i brevtråden som forslag til neste brev, ikke nederst i kortet (oppdragsgiver 03.12). Kontrollpunktet te-skal-kreve-fristen er nytt."
+    },
+    {
+      "dato": "2026-12-06",
+      "forhold": "#2720, LV-U95",
+      "hva": "Den nye kravversjonen har forbeholdet sist i skjemaet og brevet, og ikke feltet «Ditt standpunkt til svaret i brev …» (LV-U74, LV-U95)."
     }
   ],
   "prototype": {

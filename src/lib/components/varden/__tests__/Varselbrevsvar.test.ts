@@ -158,14 +158,14 @@ describe('byggherrens svar på to varsler i samme brev (M-5 og U-8 i BF-37, #245
     await fireEvent.input(raden(2).getByRole('textbox', { name: /^Begrunnelse/ }), {
       target: { value: 'Arbeidet var i gang.' },
     });
-    await fireEvent.input(
-      screen.getByRole('textbox', {
-        name: new RegExp(
-          `^Forbehold for svaret på varselet om regningsarbeid for arbeidet «${GRAVING}»`
-        ),
-      }),
-      { target: { value: 'Mengdene er ikke kontrollert.' } }
-    );
+    const forbeholdet = screen.getByRole('textbox', {
+      name: new RegExp(
+        `^Forbehold for svaret på varselet om regningsarbeid for arbeidet «${GRAVING}»`
+      ),
+    });
+    // Hjelpeteksten over feltene beskriver hvert av dem (WCAG 1.3.1, #2720).
+    expect(forbeholdet).toHaveAccessibleDescription(/^Står sist i brevet\./);
+    await fireEvent.input(forbeholdet, { target: { value: 'Mengdene er ikke kontrollert.' } });
     await seBrevet();
     expect(sendt).toHaveLength(1);
     const { svar } = kommandoen(sendt[0]!);

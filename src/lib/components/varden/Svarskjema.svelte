@@ -45,6 +45,7 @@
   } from './svarskjema';
   import { HOVEDLINJER, LEGG_TIL, SKJEMA, SVARSKJEMA, TIDLIGERE_SVAR } from './tekster';
   import { lagtTil as kommandoenLagtTil, type Korrespondansevalg } from './korrespondansen';
+  import Forbehold from './Forbehold.svelte';
   import Lagttilmerknader from './Lagttilmerknader.svelte';
   import { vedleggskart } from './nysak';
   import type { Brevet } from './lesing';
@@ -163,7 +164,7 @@
      * Ett felt for forbeholdet per svar i brevet, i stedet for feltet for hele svaret, når brevet
      * har flere svar (LV-U81, #2451). `tekster.forbehold` sier da bare om et forbehold er skrevet.
      */
-    forbeholdene?: Snippet<[etikett: string | undefined]>;
+    forbeholdene?: Snippet<[hjelpId: string]>;
     /**
      * Panelet viser `skjemapunkter` og forbeholdet, ikke punktene i brevet, når brevet har flere
      * svar med samme punkt (#2451).
@@ -499,32 +500,32 @@
         innfelt
       />
     {:else}
-      <!-- Forbeholdet står alltid, så teksten ikke blir borte når brevet ikke kan lages. -->
-      <section
-        class="begrunnelser"
-        aria-labelledby={felteneSist.length ? `${uid}-sp-begrunnelse` : undefined}
-      >
-        {#if felteneSist.length}
+      {#if felteneSist.length}
+        <section class="begrunnelser" aria-labelledby={`${uid}-sp-begrunnelse`}>
           <h3 id={`${uid}-sp-begrunnelse`}>{SKJEMA.begrunnelse}</h3>
           <p class="dempet" id={`${uid}-begrunnelse-hjelp`}>{SKJEMA.begrunnelseHjelp}</p>
           {#each felteneSist as p (p.punkt)}
             {@render begrunnelsesfelt(p, false)}
           {/each}
-        {/if}
-        <div class="forbehold" id={forbeholdetId}>
-          {#if forbeholdene}
-            {@render forbeholdene(overskrift(FORBEHOLDET))}
-          {:else}
-            <Tekstomraade
-              id={`${uid}-forbehold`}
-              etikett={overskrift(FORBEHOLDET) ?? SKJEMA.forbehold}
-              valgfri
-              hjelp={SKJEMA.forbeholdHjelp}
-              bind:verdi={tekster.forbehold}
-            />
-          {/if}
-        </div>
-      </section>
+        </section>
+      {/if}
+      <!-- Forbeholdet står alltid, så teksten ikke blir borte når brevet ikke kan lages. -->
+      {#if forbeholdene}
+        <Forbehold
+          id={forbeholdetId}
+          tittel={overskrift(FORBEHOLDET) ?? SKJEMA.forbehold}
+          hjelp={SKJEMA.forbeholdHjelp}
+        >
+          {#snippet children(hjelpId)}{@render forbeholdene(hjelpId)}{/snippet}
+        </Forbehold>
+      {:else}
+        <Forbehold
+          id={forbeholdetId}
+          tittel={overskrift(FORBEHOLDET) ?? SKJEMA.forbehold}
+          hjelp={SKJEMA.forbeholdHjelp}
+          bind:verdi={tekster.forbehold}
+        />
+      {/if}
     {/if}
   {/if}
 </Brevskjema>
@@ -549,12 +550,6 @@
     font-size: 16px;
     font-weight: 600;
     color: var(--ink);
-  }
-  /* Forbeholdet gjelder hele svaret og står sist i brevet, skilt fra punktene. */
-  .forbehold:not(:first-child) {
-    margin-top: var(--spacing-3);
-    padding-top: var(--spacing-4);
-    border-top: var(--rule);
   }
   /* En melding om prøven, ikke en feil og ikke et utkast: blekk i kanten, ingen farge (#1391). */
   .ikke-stoettet {
