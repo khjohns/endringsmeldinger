@@ -505,22 +505,21 @@ describe('saken i tittelen på utkastet brytes ikke (#2359 punkt 4)', () => {
 });
 
 describe('punktene heter det samme før og etter at brevet kan lages (#2359 punkt 3)', () => {
-  it('overskriftene i skjemaet og panelet er ordene i brevet, med nummeret først når brevet finnes', async () => {
+  it('overskriftene i skjemaet og panelet er ordene i brevet, uten nummeret også når brevet finnes (svar A i #2719)', async () => {
     await svarskjemaet(medVarsel('34.3.3'));
     const navnene = () =>
-      screen
-        .getAllByRole('heading', { level: 3 })
-        .map((h) => h.textContent!.trim().replace(/^\d+\.\s*/, ''));
+      screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent!.trim());
     const foer = navnene();
     const forbeholdet = screen.getByRole('textbox', { name: /^Forbehold/ });
     const etiketten = () => document.querySelector(`label[for="${forbeholdet.id}"]`)!.textContent!;
     const forbeholdFoer = etiketten();
     await radio('Kom i tide');
     await radio('Godtar justeringen');
-    expect(screen.getAllByRole('heading', { level: 3 })[0]!.textContent).toMatch(/^1\. /);
+    const panelet = within(screen.getByRole('region', { name: 'Punktene i brevet' }));
+    expect(panelet.getByText('Står i brevet'), 'brevet er laget').toBeVisible();
+    expect(panelet.queryByText(/^\d+\./)).toBeNull();
     expect(navnene()).toEqual(foer);
-    expect(etiketten()).toMatch(/^3\. /);
-    expect(etiketten().replace(/^\d+\.\s*/, '')).toBe(forbeholdFoer);
+    expect(etiketten()).toBe(forbeholdFoer);
   });
 });
 

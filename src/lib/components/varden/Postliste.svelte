@@ -16,7 +16,6 @@
     valgt = $bindable(null),
     navn,
     brevoverskrift,
-    aktiv,
     beskrivelse,
     krever,
     kravet,
@@ -35,7 +34,6 @@
     /** Navnet posten står med, som betegnelsen på kravposten eller fristen. */
     navn: (p: P) => string;
     brevoverskrift?: (p: P) => string | undefined;
-    aktiv?: (p: P) => boolean;
     /** Det TE kalte posten, etter navnet. Med én post står den alene. */
     beskrivelse?: (p: P) => string;
     /** Kravet i posten, som en setning under navnet i den åpne posten. */
@@ -113,7 +111,7 @@
 {/if}
 <ul class="poster" class:flere>
   {#each poster as p (p.id)}
-    <li class="post" class:aapen={aapen === p.id} class:aktiv={aktiv?.(p)}>
+    <li class="post" id={`${prefiks}-post-${p.id}`} class:aapen={aapen === p.id}>
       {#if aapen === p.id}
         <div class="posthode">
           {@render tittel(p, !flere)}
@@ -146,6 +144,7 @@
           </div>
           <Knapp
             variant="lenke"
+            kompakt
             id={`${prefiks}-endre-${p.id}`}
             aria-label={lest.length ? SKJEMA.endrePost(navn(p)) : SKJEMA.svarPaaPost(navn(p))}
             onclick={() => aapneFraRad(p.id)}>{lest.length ? SKJEMA.endre : SKJEMA.svarPaa}</Knapp
@@ -172,12 +171,14 @@
     flex-direction: column;
     gap: var(--spacing-3);
   }
+  /* Den åpne posten er innfelt, uten strek, som i kravskjemaene: streken står ved spørsmålet som
+     venter (#2702, #2709). */
   .poster.flere > .post.aapen {
-    padding: var(--spacing-4) 0 var(--spacing-4) var(--spacing-4);
-  }
-  .poster.flere > .post.aktiv {
-    padding-inline-start: var(--spacing-4);
-    box-shadow: inset 3px 0 0 var(--ink);
+    margin-block: var(--spacing-2);
+    padding: var(--spacing-4);
+    border-bottom: 0;
+    background: var(--surface-inset);
+    border-radius: var(--r-innfelt);
   }
   h4 {
     font-size: 15px;
@@ -191,6 +192,10 @@
   .dempet {
     color: var(--ink-3);
     font-size: 14px;
+  }
+  /* Overskriften i den åpne posten er 16 px, som i kravskjemaene. */
+  .posthode h4 {
+    font-size: 16px;
   }
   .posthode {
     display: flex;
@@ -238,9 +243,9 @@
     padding: 0;
     list-style: none;
   }
+  /* «Ferdig» står til venstre, som i kravskjemaene (#2705). */
   .postfot {
     display: flex;
-    justify-content: flex-end;
   }
   /* Smalt står posten og kravet over svaret, og overskriftene faller bort. */
   @media (max-width: 640px) {

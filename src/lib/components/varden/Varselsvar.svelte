@@ -177,6 +177,7 @@
     return {
       punkt,
       navn,
+      anker: `${uid}-sp-${punkt === '34.1.2' ? 'hovedvarsel' : punkt === 'justering' ? 'justeringen' : 'varselet'}`,
       besvart: iPunktet.length > 0,
       linjer: iPunktet.length ? iPunktet : [{ tekst: foerSvaret, lag: null }],
     };
@@ -318,7 +319,6 @@
   {utkast}
   medTekstene={(punktene) => varselsvaret(valg, varselet, kjernesak.regler, punktene)}
   bind:tekster={valg}
-  {linjer}
   {virkninger}
   {mangler}
   begrunnelserISkjemaet={punkteneForVarselet}

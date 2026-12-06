@@ -298,6 +298,7 @@
         return {
           ...p,
           aktiv: foersteSporsmaal === (varsel ? 'grunnlag_varslet_i_tide' : 'resultat'),
+          anker: `${uid}-sp-${varsel ? 'varsel' : 'forhold'}`,
           linjer: fraBrevet.length
             ? fraBrevet
             : [{ tekst: tekst ?? SKJEMA.ikkeBesvart, lag: null }],
@@ -356,7 +357,6 @@
   {onendre}
   {onlagttil}
   bind:tekster={valg}
-  {linjer}
   virkninger={virkning ? [virkning] : []}
   {mangler}
   begrunnelseKreves={kreves}

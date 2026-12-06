@@ -247,7 +247,7 @@ describe('vilkåret i punktene ved skjemaet (#2182, svar B 19.11)', () => {
     await radio('Kom for sent');
     await godkjennHele();
     const punktene = screen.getByRole('region', { name: 'Punktene i brevet' });
-    const linjer = [...punktene.querySelectorAll('.punktstatus')].map((p) =>
+    const linjer = [...punktene.querySelectorAll('.status')].map((p) =>
       [...p.children].map((c) => c.textContent!.replaceAll('\u00a0', ' '))
     );
     const vilkaaret =

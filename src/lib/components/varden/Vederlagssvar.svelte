@@ -547,6 +547,16 @@
               return {
                 ...p,
                 aktiv: foerstePunkt === p.punkt,
+                anker:
+                  p.punkt === '34.1.2'
+                    ? `${uid}-sp-varsel`
+                    : p.punkt === SAERSKILT
+                      ? `${uid}-sp-saerskilt`
+                      : post
+                        ? flere
+                          ? `${uid}-post-${post.id}`
+                          : `${uid}-sp-post`
+                        : undefined,
                 linjer: [
                   ...(taus ? [{ tekst: taus, lag: null }] : []),
                   ...(fraBrevet.length
@@ -695,7 +705,6 @@
   {onendre}
   {onlagttil}
   bind:tekster={valg}
-  {linjer}
   {alternativer}
   {virkninger}
   {mangler}
@@ -971,7 +980,6 @@
           prefiks={uid}
           kolonne={SVARSKJEMA.postKolonne}
           navn={(p) => p.betegnelse}
-          aktiv={(p) => foerstePunkt === p.betegnelse}
           beskrivelse={(p) => p.beskrivelse}
           krever={(p) =>
             etterRegel(p) ? SKJEMA.teKreverRegel(p) : SKJEMA.teTilbyr(krevdI(p), p.pns)}

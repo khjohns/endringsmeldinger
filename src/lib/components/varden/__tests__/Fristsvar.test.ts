@@ -155,7 +155,8 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
     }
   );
 
-  // Arbeidsvalg 2 i #2507: seksjonene står i brevets rekkefølge, med brevets nummer (LV-U89).
+  // Arbeidsvalg 2 i #2507: seksjonene står i brevets rekkefølge (LV-U89), uten brevets nummer
+  // (svar A i #2719).
   const godkjennAlle = () =>
     fireEvent.click(
       screen.getByRole('button', { name: 'Godkjenn dagene som krevd for alle fristene' })
@@ -163,7 +164,7 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
   const titlene = () =>
     [...document.querySelectorAll('h3[id*="-sp-"]')].map((h) => h.textContent?.trim() ?? '');
 
-  it('seksjonene står i brevets rekkefølge med brevets nummer når spesifiseringen uten lag står foran hindringen (LV-U89)', async () => {
+  it('seksjonene står i brevets rekkefølge, uten brevets nummer, når spesifiseringen uten lag står foran hindringen (LV-U89, svar A i #2719)', async () => {
     await svarskjemaet(medFristkrav);
     expect(titlene().slice(0, 3), 'før brevet: skjemaets rekkefølge uten nummer').toEqual([
       expect.stringMatching(/^Varselet/),
@@ -180,9 +181,9 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
     hindret.focus();
     await fireEvent.click(hindret);
     expect(titlene().slice(0, 3)).toEqual([
-      expect.stringMatching(/^1\.\s+Varselet/),
-      expect.stringMatching(/^2\.\s+Spesifiseringen/),
-      expect.stringMatching(/^3\.\s+Hindringen/),
+      expect.stringMatching(/^Varselet/),
+      expect.stringMatching(/^Spesifiseringen/),
+      expect.stringMatching(/^Hindringen/),
     ]);
     expect(document.activeElement, 'fokus blir på valget som flyttet seksjonen').toBe(hindret);
   });
@@ -209,9 +210,9 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
     await radio('Ja, fremdriften er hindret, og hindringen skyldes forholdet');
     await godkjennAlle();
     expect(titlene().slice(0, 3)).toEqual([
-      expect.stringMatching(/^1\.\s+Varselet/),
-      expect.stringMatching(/^2\.\s+Hindringen/),
-      expect.stringMatching(/^3\.\s+Spesifiseringen/),
+      expect.stringMatching(/^Varselet/),
+      expect.stringMatching(/^Hindringen/),
+      expect.stringMatching(/^Spesifiseringen/),
     ]);
   });
 

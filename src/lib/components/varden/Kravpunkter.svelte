@@ -1,6 +1,6 @@
 <!--
   Panelet «Punktene i brevet» til høyre i TEs krav om vederlagsjustering (U-5, U-15 og U-16 i
-  BF-14) og fristforlengelse (#2696): ett punkt per avsnitt i skjemaet med status, kravpostene
+  BF-14) og fristforlengelse (#2696), og i byggherrens svar (#2709): ett punkt per avsnitt i skjemaet med status, kravpostene
   under vederlagsjusteringen, summene, fordelingen på PNS og hva kravet er. Summene står bare i
   vederlaget (U-2 i BF-45). Et punkt lenker til avsnittet. «Se brevet før sending» står nederst.
 -->
@@ -9,6 +9,8 @@
   import { kroner } from '#kjerne/frosset/tekst.ts';
   import { KRAVSKJEMA } from './tekster';
   import { PNS_GRENSE } from './vederlagskrav';
+  import Standpunktlinje from './Standpunktlinje.svelte';
+  import type { Skjemalinje } from './svarskjema';
 
   let {
     punkter,
@@ -18,6 +20,7 @@
     pns = [],
     pnsOver = [],
     hvaKravetEr = [],
+    merknad,
     handling,
     aktiv = null,
     venter = null,
@@ -29,6 +32,10 @@
       tittel: string;
       /** Én linje, eller en linje per frist. */
       status: string | readonly string[];
+      /** Standpunktene i svaret, med laget, i stedet for statusen. */
+      linjer?: readonly Skjemalinje[];
+      /** `false` når skjemaet ikke har noe avsnitt for punktet. Da står tittelen uten lenke. */
+      lenke?: boolean;
       poster?: {
         noekkel: string;
         /** Id-en til kravposten i skjemaet. */
@@ -47,6 +54,8 @@
     pns?: { pns: string; faste: number; anslag: number }[];
     pnsOver?: string[];
     hvaKravetEr?: string[];
+    /** En dempet linje under punktene, i den levende regionen når panelet er `levende`. */
+    merknad?: string;
     handling?: Snippet;
     /** Punktet for avsnittet som er i syne. */
     aktiv?: string | null;
@@ -73,10 +82,22 @@
         aria-current={venter === p.id ? 'step' : undefined}
       >
         <div class="innhold">
-          <a href={`#${p.id}`} aria-current={aktiv === p.id ? 'location' : undefined}>{p.tittel}</a>
-          {#each typeof p.status === 'string' ? [p.status] : p.status as linje, i (i)}
-            <span class="status">{linje}</span>
-          {/each}
+          {#if p.lenke === false}
+            <span class="tittel">{p.tittel}</span>
+          {:else}
+            <a href={`#${p.id}`} aria-current={aktiv === p.id ? 'location' : undefined}
+              >{p.tittel}</a
+            >
+          {/if}
+          {#if p.linjer}
+            {#each p.linjer as l, i (i)}
+              <span class="status"><Standpunktlinje linje={l} forrige={p.linjer[i - 1]} /></span>
+            {/each}
+          {:else}
+            {#each typeof p.status === 'string' ? [p.status] : p.status as linje, i (i)}
+              <span class="status">{linje}</span>
+            {/each}
+          {/if}
           {#if p.poster?.length}
             <ul class="poster">
               {#each p.poster as q (q.noekkel)}
@@ -96,6 +117,10 @@
       </li>
     {/each}
   </ol>
+  <!-- Regionen står også uten merknad, så den leses opp når merknaden kommer. -->
+  <div class="merknad" aria-live={levende ? 'polite' : undefined}>
+    {#if merknad}<p class="dempet">{merknad}</p>{/if}
+  </div>
   <!-- Lista står også uten rader, så den leses opp når den første summen kommer. -->
   {#if summer}
     <dl class="summer" class:tom={faste === null && !anslag} aria-live="polite">
@@ -187,14 +212,16 @@
     gap: 2px;
     min-width: 0;
   }
-  .innhold a {
+  .innhold a,
+  .tittel {
     color: var(--ink);
     font-size: 14px;
     font-weight: 500;
     text-decoration: none;
   }
   /* Tittelen er lenken, som en blokk over hele bredden, og fokus vises som i resten av Varden. */
-  .innhold a {
+  .innhold a,
+  .tittel {
     display: block;
     min-height: 24px;
     padding-block: var(--spacing-1);
@@ -207,9 +234,15 @@
     text-decoration: underline;
     text-underline-offset: 3px;
   }
+  /* Vilkåret står på sin egen linje over standpunktet (system.md, «Leselinja for et svar med lag»). */
   .status {
+    display: flex;
+    flex-direction: column;
     color: var(--ink-3);
     font-size: 12px;
+  }
+  .merknad p {
+    padding: 0 var(--spacing-5) var(--spacing-4);
   }
   .poster {
     display: flex;

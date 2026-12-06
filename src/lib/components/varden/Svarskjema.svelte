@@ -14,7 +14,6 @@
   ufullstendig svar). Brevet leses ved siden av skjemaet, og på smal skjerm i skjemaet.
 -->
 <script lang="ts">
-  import type { Innsigelsen } from './svarlagene';
   import { untrack, type Snippet } from 'svelte';
   import { SVARTITTEL } from '#kjerne/frosset/brevtittel.ts';
   import { FORBEHOLDET, FORHOLDET } from '#kjerne/frosset/tekst.ts';
@@ -24,7 +23,8 @@
   import { harTekst } from '#lib/kjernesak/brevtekst.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Brevskjema from './Brevskjema.svelte';
-  import Hovedlinjer from './Hovedlinjer.svelte';
+  import Kravpunkter from './Kravpunkter.svelte';
+  import { punktetISyne } from './punktetisyne.svelte';
   import Melding from './Melding.svelte';
   import Knapp from './Knapp.svelte';
   import type { Mangel } from './mangler';
@@ -37,6 +37,7 @@
     kravbrevetI,
     panelpunktene,
     punktoverskriftene,
+    utenNumrene,
     type Begrunnelsespunkt,
     type BegrunnelseISkjemaet,
     type Postvelger,
@@ -66,7 +67,6 @@
     utkast,
     medTekstene,
     tekster = $bindable(),
-    linjer,
     alternativer = false,
     virkninger,
     mangler,
@@ -106,7 +106,6 @@
       /** OV-U45: svaret på spørsmålet om svaret utenfor løsningen, som står med utkastet. */
       svaretUtenfor?: SvaretUtenfor;
     };
-    linjer: { tekst: string; lag: string | null; vilkaar?: Innsigelsen[]; heller?: boolean }[];
     /** Beløp i mer enn ett lag er alternativer, ikke tillegg (Varden, skjerm B). */
     alternativer?: boolean;
     virkninger: string[];
@@ -134,6 +133,8 @@
         feil: (id: string) => string | null,
         begrunnelse: Snippet<[string]>,
         overskrift: (punkt: string) => string | undefined,
+        /** Overskriften i brevet, med nummeret, som gir brevets rekkefølge. */
+        brevetsOverskrift: (punkt: string) => string | undefined,
       ]
     >;
     /** Et kort i høyre kolonne under panelet (`Brevskjema`). */
@@ -218,10 +219,12 @@
       ? kjernesak.brev(medSvaretUtenfor(medTekstene(punktene.map((p) => p.punkt))))
       : null
   );
-  const overskriftene = $derived(
+  const overskrifteneIBrevet = $derived(
     punktoverskriftene((harTekst(medForbehold) ? medForbehold : brevMedTekst)?.avsnitt)
   );
+  const overskriftene = $derived(utenNumrene(overskrifteneIBrevet));
   const overskrift = (punkt: string) => overskriftene.get(punkt);
+  const brevetsOverskrift = (punkt: string) => overskrifteneIBrevet.get(punkt);
   const feltpunktene = $derived(
     panelpunktene(
       lagtTil || stopp !== null
@@ -247,6 +250,29 @@
     )
   );
   const tidligereForhold = $derived(skjemapunkter.find((p) => p.punkt === FORHOLDET));
+  // Panelet er det samme som i kravskjemaene (#2709). Et punkt lenker til avsnittet i skjemaet.
+  const forholdetId = `${uid}-punkt-forholdet`;
+  const forbeholdetId = `${uid}-punkt-forbeholdet`;
+  const ankeret = (p: Skjemapunkt): string | undefined => {
+    if (stopp !== null) return undefined;
+    if (p.punkt === FORHOLDET) return tidligereForhold ? forholdetId : undefined;
+    if (p.punkt === FORBEHOLDET) return lagtTil ? undefined : forbeholdetId;
+    return p.anker;
+  };
+  const panelet = $derived(
+    feltpunktene.map((p) => {
+      const anker = ankeret(p);
+      return {
+        id: anker ?? `${uid}-punkt-${p.punkt}`,
+        lenke: anker !== undefined,
+        tittel: p.navn,
+        status: [],
+        linjer: p.linjer ?? [],
+        venter: !!p.aktiv,
+      };
+    })
+  );
+  const aktivt = punktetISyne(() => panelet.filter((p) => p.lenke).map((p) => p.id));
   const feltene = $derived(
     brevMedTekst ? punktene : begrunnelserISkjemaet.filter((punkt) => punkt.besvart)
   );
@@ -431,7 +457,18 @@
   {stoettekort}
 >
   {#snippet panel(sendeknapp)}
-    <Hovedlinjer {linjer} {alternativer} punkter={feltpunktene} handling={sendeknapp} />
+    <Kravpunkter
+      punkter={panelet}
+      merknad={!panelet.length
+        ? HOVEDLINJER.tom
+        : alternativer
+          ? HOVEDLINJER.alternativer
+          : undefined}
+      aktiv={aktivt.punkt}
+      venter={panelet.find((p) => p.venter)?.id ?? null}
+      handling={sendeknapp}
+      levende
+    />
   {/snippet}
   {#snippet tidslinje()}<Tidslinje brev={sporbrev} {datoer} />{/snippet}
 
@@ -442,7 +479,7 @@
     </div>
   {:else}
     {#if tidligereForhold}
-      <p class="fast-punkt">
+      <p class="fast-punkt" id={forholdetId}>
         <strong>{overskrift(FORHOLDET) ?? tidligereForhold.navn}</strong>
         {#each tidligereForhold.linjer ?? [] as l, i (i)}<span>{l.tekst}</span>{/each}
       </p>
@@ -450,7 +487,7 @@
     {#if spoersmaaletStilles}
       <SvaretUtenforLoesningen {u} {uid} {dokumenter} bind:svaret={svaretUtenfor} {feil} {idag} />
     {/if}
-    {@render spoersmaal(feil, begrunnelse, overskrift)}
+    {@render spoersmaal(feil, begrunnelse, overskrift, brevetsOverskrift)}
 
     {#if kommandoLagtTil}
       <Lagttilmerknader
@@ -474,7 +511,7 @@
             {@render begrunnelsesfelt(p, false)}
           {/each}
         {/if}
-        <div class="forbehold">
+        <div class="forbehold" id={forbeholdetId}>
           {#if forbeholdene}
             {@render forbeholdene(overskrift(FORBEHOLDET))}
           {:else}
