@@ -1,8 +1,6 @@
 /**
- * Den første påberopelsen i en sak som finnes, som en sak fra en topic (#2680). Saken har ingen
- * påberopelse, og totalentreprenøren sender den fra løsningen (KT-U12 punkt 4). Arbeidsvalget i
- * #2680 (oppdragsgiver 04.12, alternativ 1): totalentreprenøren får skjemaet når saken åpnes,
- * uansett hvor den åpnes fra, og byggherren og en sak med påberopelse viser oversikten.
+ * Den første påberopelsen i en sak som finnes, som en sak fra en topic (KT-U12 punkt 4). Kilden
+ * er arbeidsvalget og de forventede resultatene i #2680.
  */
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/svelte';

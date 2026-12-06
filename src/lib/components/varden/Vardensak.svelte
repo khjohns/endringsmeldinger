@@ -968,16 +968,19 @@
   } satisfies Record<string, Skjema>;
   const skjemalista: Skjema[] = Object.values(skjemaene);
   // #2680: totalentreprenøren som åpner en sak uten påberopelse, som en sak fra en topic, får
-  // skjemaet for den. Det avgjøres én gang, når saken er lastet.
+  // skjemaet for den. Det avgjøres én gang, når saken er lastet, og ikke etter at leseren har
+  // valgt et annet spor. Skjemaet erstatter oversikten i historikken.
   let foersteVisningVurdert = false;
+  const startspor = untrack(() => valgt);
   $effect(() => {
     if (foersteVisningVurdert || !u) return;
     foersteVisningVurdert = true;
     untrack(() => {
-      if (kjernesak.part !== 'TE' || arbeid.art !== 'les' || u.spor.forhold.gjeldendeKrav) return;
-      if (!kjernesak.handlinger.includes('krav:forhold')) return;
-      valgt = 'forhold';
-      aapneUtkast({ art: 'paaberopelse' });
+      if (kjernesak.part !== 'TE' || arbeid.art !== 'les' || valgt !== startspor) return;
+      if (u.spor.forhold.gjeldendeKrav || !kjernesak.handlinger.includes('krav:forhold')) return;
+      const neste = { art: 'paaberopelse' } as const;
+      utkastArbeid.forhold = [neste, ...utkastArbeid.forhold];
+      tilArbeid(neste, 'forhold', true);
     });
   });
   const aktivtSkjema = $derived(skjemalista.find((s) => s.vises(arbeid))?.skjema ?? null);

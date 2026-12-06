@@ -15,6 +15,7 @@
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
   import {
+    PROGRAMFEIL,
     erKvittertBrevMangler,
     sendeavvisningFra,
     tekstenKanVaereUtdatert,
@@ -218,10 +219,7 @@
     if (lasterOpp) ny.vedlegg = NYSAK.ventPaaOpplastingen;
     if (forhold && !ny.tittel && !ny.dato && !ny.endringsordre && !ny.vedlegg) {
       // Kjernen prøver påberopelsen slik serveren gjør, med kravet til beskrivelsen (GR-U15).
-      const paaberopelse = kommandoene(utfylling(), KJERNE).paaberopelse;
-      const brev = saken
-        ? saken.kjernesak.brev(paaberopelse, vedleggskart(vedlegg), true)
-        : await brevetMedNummer();
+      const brev = saken ? brevetISaken() : await brevetMedNummer();
       const lest = kontrollbrev(brev);
       if (!brev) ny.kjernen = NYSAK.ingenMerking;
       else if ('programfeil' in brev) ny.kjernen = brev.programfeil;
@@ -231,6 +229,7 @@
         else ny.kjernen = brev.avvisning.melding;
       } else if (!Object.keys(ny).length && lest) {
         feil = {};
+        const paaberopelse = kommandoene(utfylling(), KJERNE).paaberopelse;
         if (saken)
           saken.onbrevkontroll({
             ...lest,
@@ -244,6 +243,17 @@
     }
     feil = ny;
     await fokuser(() => oppsummering);
+  }
+
+  /** Brevet mot saken, med en programfeil i kjernen som `PROGRAMFEIL`, som `brevet` (#898). */
+  function brevetISaken() {
+    try {
+      const { paaberopelse } = kommandoene(utfylling(), KJERNE);
+      return saken!.kjernesak.brev(paaberopelse, vedleggskart(vedlegg), true);
+    } catch (e) {
+      console.error(e);
+      return { programfeil: PROGRAMFEIL };
+    }
   }
 
   /** Brevet med nummeret saken vil få nå (LV-U46), eller `null` når nummeret ikke kan hentes. */
