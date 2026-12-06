@@ -9607,34 +9607,6 @@ const MUTASJONER: Mutasjon[] = [
     ],
   },
   {
-    id: 'F1379a',
-    feilklasse:
-      'innledningen i en ny kravversjon tar ikke standpunktet til svaret som begrunnelse (LV-U75, #1379)',
-    fil: `${K}/frosset/tekst.ts`,
-    endringer: [
-      [
-        'erstatter ? UTEN_BEGRUNNELSE_I_KRAVET : UTEN_BEGRUNNELSE_I_FOERSTE_KRAV',
-        'UTEN_BEGRUNNELSE_I_FOERSTE_KRAV',
-      ],
-    ],
-    mal: [
-      'innledningen i en ny kravversjon tar standpunktet som begrunnelse, og innledningen i svaret gjør det ikke',
-    ],
-  },
-  {
-    id: 'F1379b',
-    feilklasse:
-      'innledningen i det første kravet, med henvisningen til forespørselen, tar et standpunkt til et svar (LV-U75, LV-U18, #1379)',
-    fil: `${K}/frosset/tekst.ts`,
-    endringer: [
-      [
-        'erstatter ? UTEN_BEGRUNNELSE_I_KRAVET : UTEN_BEGRUNNELSE_I_FOERSTE_KRAV',
-        'UTEN_BEGRUNNELSE_I_KRAVET',
-      ],
-    ],
-    mal: ['kravet som svarer på forespørselen, sier det (LV-U18 setning 3)'],
-  },
-  {
     id: 'F1306a',
     feilklasse:
       'svaret på vederlaget mens forholdet er ubesvart godtas uten svar på spørsmålet om svaret utenfor løsningen (OV-U45)',
@@ -9770,6 +9742,17 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['varselet etter § 34.1.3 for sent uten fast sum: oppgjørsformen og beløpet for posten'],
+  },
+  {
+    id: 'F2720a',
+    feilklasse:
+      'innledningen i en ny kravversjon tar standpunktet til svaret som begrunnelse (LV-U95, #2720)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [['tekst.utdypningensPunkt, [INNLEDNINGEN]);', 'tekst.utdypningensPunkt);']],
+    mal: [
+      'en ny vederlagsversjon med en begrunnelse i innledningen avvises',
+      'en ny fristversjon med en begrunnelse i innledningen avvises',
+    ],
   },
 ];
 

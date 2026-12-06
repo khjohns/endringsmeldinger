@@ -217,9 +217,10 @@ export function lagBrevtekst(
   };
 
   for (const k of nytt.krav) {
-    // LV-U4 punkt 2–3 og GR-U16. Kravet i sporet står i `BREVTEKST`.
+    // LV-U4 punkt 2–3 og GR-U16. Kravet i sporet står i `BREVTEKST`. Innledningen har ingen
+    // begrunnelse, og standpunktet til svaret står i forbeholdet (LV-U95).
     const tekst = brevtekstI(k.spor);
-    leggPunkter(k.id, tekst.krav(k, t, regler), tekst.utdypningensPunkt);
+    leggPunkter(k.id, tekst.krav(k, t, regler), tekst.utdypningensPunkt, [INNLEDNINGEN]);
   }
   // LV-U34, LV-U72: svaret på forholdet står først, så lagene i de andre svarene bygger på det.
   const svarene = iBrevetsRekkefoelge(nytt.svar);
