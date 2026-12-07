@@ -6924,7 +6924,7 @@ const MUTASJONER: Mutasjon[] = [
       'beløpet etter begrensningen etter § 34.1.3 står i et annet punkt enn innsigelsen (LV-U78, #2337)',
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [["      if (p.hjemmel === '34.1.3') return null;\n", '']],
-    mal: ['varselet etter punkt 34.1.3 og beløpet etter begrensningen står i samme avsnitt'],
+    mal: ['varselet etter punkt 34.1.3 står i punktet for den særskilte justeringen'],
   },
   {
     id: 'F2337h',
@@ -9979,7 +9979,10 @@ const MUTASJONER: Mutasjon[] = [
       'lagsetningen regner ikke med beløpet i tabellen som et standpunkt innsigelsen gjør subsidiært (LV-U85 punkt 2, LV-U97 punkt 3)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
-      ['const alle = [...iSporet, ...lagITeksten.iTabellen];', 'const alle = [...iSporet];'],
+      [
+        'const alle = [...iSporet, ...(lagITeksten?.iTabellen ?? [])];',
+        'const alle = [...iSporet];',
+      ],
     ],
     mal: ['bare § 34.1.3 påberopt: justeringen ellers er upåvirket'],
   },
