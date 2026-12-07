@@ -1951,6 +1951,21 @@ describe('lagene i utregningen er lagene i beslutningsgrunnlaget (OV-U32, KA-U64
               expect(u.forstaatt, tilfellet).toBe(true);
               const sv = u.spor.vederlag.gjeldendeSvar!;
               expect(utfalletIEnigheten(sv), tilfellet).toEqual(foersteLagIUtregningen(sv));
+              // LV-U97 punkt 2: hvert lag der et godkjent beløp står, har en kolonne.
+              const lagMedBeloep = new Set(
+                sv.standpunkter.flatMap((x) => {
+                  const medBeloep =
+                    (x.art === 'beloep' && x.godkjent !== undefined) ||
+                    (x.art === 'rettidighet' && x.begrenset !== undefined);
+                  const lag = sv.beslutningsgrunnlag.virkninger.find(
+                    (y) => y.standpunkt === x.id
+                  )?.virkning;
+                  return medBeloep && typeof lag === 'number' ? [lag] : [];
+                })
+              );
+              expect(kolonneneITabellen(brevet).length, tilfellet).toBeGreaterThanOrEqual(
+                Math.max(1, lagMedBeloep.size)
+              );
               const iBrevet = celleneITabellen(brevet, k);
               expect(iBrevet, tilfellet).toEqual(
                 celleneAvUtregningen(sv, iBrevet, kolonneneITabellen(brevet), forholdet ? 1 : 0)
@@ -1996,6 +2011,8 @@ describe('dagene enigheten fryser, er dagene i det første laget i utregningen (
         for (const spesifisert of ja)
           for (const [foerste, andre] of [
             [20, 10],
+            // FO-U1: én frist fullt godkjent og én avslått er et prinsipalt avslag.
+            [20, 0],
             [12, 0],
             [0, 0],
           ]) {
@@ -2068,6 +2085,6 @@ describe('dagene enigheten fryser, er dagene i det første laget i utregningen (
           }
     // Prøven når preklusjonen og «ikke hindret» (0 dager), dagene byggherren måtte forstå og de
     // vurderte dagene i det første laget.
-    expect([...sett].sort()).toEqual(['0,0', '12,0', '20,10', '5,0', '5,5']);
+    expect([...sett].sort()).toEqual(['0,0', '12,0', '20,0', '20,10', '5,0', '5,5']);
   });
 });
