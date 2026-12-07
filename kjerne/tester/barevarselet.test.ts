@@ -108,6 +108,7 @@ describe('svaret bare på varselet etter punkt 33.4 når kravet er varselet (VS-
   it('VS-U110, kontrollsak: «i tide» som gir opp påberopelsen før, kan sendes', () => {
     const { s, krav } = medFristkravet();
     s.send('BH', brev('frist', krav, { varslet_i_tide: false }));
+    expect(s.u().spor.frist.svarPaaVarsler).toHaveLength(1);
     const [forrige] = s.u().spor.frist.svarPaaVarsler;
     expect(
       s.avvist('BH', {

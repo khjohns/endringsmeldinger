@@ -125,6 +125,7 @@ describe('svaret på varselet etter punkt 33.4 som står alene (VS-U96 punkt 32 
       innsigelsenMotFristvarselet(s.u(), null),
       'forutsetning: kravet er det første varselet'
     ).toBeNull();
+    expect(s.u().spor.frist.svarPaaVarsler).toHaveLength(1);
     const [forrige] = s.u().spor.frist.svarPaaVarsler;
     expect(
       s.avvist('BH', {
