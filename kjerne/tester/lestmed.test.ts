@@ -1,12 +1,9 @@
 /**
  * MM-U69 (#2751): innsigelsene et svar ble lest med, lagres i beslutningsgrunnlaget, og merknaden om
- * endrede regler (`regelenErEndret` i `utledning/visning.ts`) leser dem derfra.
- *
- * Før `kjentFoer` ble fjernet, viste sammenligningen ved 8e2dcc2 at innsigelsene merknaden samlet
- * med `kjentFoer`, er de samme som de lagrede og som innsamlingen på saken før brevet, og at
- * merknaden ikke vises for noe svar, i startjournalene og brukerforløpene, også de registrerte.
- * Innsamlingen på saken før brevet står igjen som det gamle resultatet. Testen fastholder
- * atferden fra før lagringen.
+ * endrede regler (`regelenErEndret` i `utledning/visning.ts`) leser dem derfra. For hvert svar i
+ * startjournalene og brukerforløpene, også de registrerte, er de lagrede innsigelsene dem
+ * innsamleren gir på saken før brevet, og merknaden vises ikke. Testen fastholder atferden fra før
+ * lagringen; sammenligningen med den gamle innsamlingen står i PR-en.
  */
 
 import { readFileSync } from 'node:fs';

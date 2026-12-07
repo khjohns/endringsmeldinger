@@ -3,8 +3,8 @@
  * og 4): de seks gamle innsamlingene og `innsigelseneFoer` kjøres på hvert brev i
  * startjournalene, brukerforløpene og sakene nedenfor, og skal gi samme svar, unntatt tilfellene
  * VS-U111 og VS-U112 avgjør. De gamle står her som kopier av koden på `main` ved `addfcc4`, så
- * sammenligningen står etter at de er fjernet. Kopien av `standpunkteneTilVarslene` har ikke
- * `kjentFoer`, fordi visningen leser innsigelsene som er lagret (MM-U69, #2751).
+ * sammenligningen står etter at de er fjernet. Visningen leser innsigelsene som er lagret
+ * (MM-U69), så den er ikke med.
  * Testen fjernes ikke før PR-en er reviewet.
  */
 
