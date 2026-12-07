@@ -12,8 +12,15 @@ import {
   stiltIKravposten,
   ubesvartIKravposten,
 } from '../regler/vederlag.ts';
-import { kravposterI } from '../spor/vederlag/format.ts';
-import { innholdIFristen } from '../spor/frist/format.ts';
+import { kravposterI, utregningIVederlaget } from '../spor/vederlag/format.ts';
+import { innholdIFristen, utregningIFristen } from '../spor/frist/format.ts';
+import { prinsipaltAvslaatteDager } from '../spor/frist/utledning.ts';
+import { enighetsgrunnlag } from '../frosset/standpunkt.ts';
+import { etikett } from '../frosset/ordlyd.ts';
+import { kroner } from '../frosset/tekst.ts';
+import { VEDERLAGSSVARETS_ORDLYD } from '../spor/vederlag/ordlyd.ts';
+import { beloep } from '../regler/beloep.ts';
+import type { Journalrad, Krav, Svar } from '../typer.ts';
 import { lagForUtkastet } from '../kommandoer/lag.ts';
 import { P1, medKravpostIder, medP1 } from './klient.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
@@ -26,6 +33,7 @@ import {
   PAABEROPELSE,
   sak,
   svar,
+  tekst,
   tilbud,
   utenFelt,
 } from './brevsak.ts';
@@ -1728,6 +1736,96 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
   });
 });
 
+/** Det enigheten fryser i vederlaget (`enighetsgrunnlag`), med beløpet i øre. */
+const utfalletIEnigheten = (sv: Svar) => {
+  const { beloep: b, uten_fast_beloep: uten = [] } = enighetsgrunnlag(sv, 'aksept').utfall;
+  return { beloep: beloep(b), uten_fast_beloep: uten };
+};
+
+/** Det samme lest av utregningen i svaret: summen og postene uten beløp i det første laget. */
+const foersteLagIUtregningen = (sv: Svar) => {
+  const u = utregningIVederlaget(sv.utregning);
+  return {
+    beloep: beloep(u.godkjent_beloep),
+    uten_fast_beloep: u.poster.flatMap((p) =>
+      p.lag[0]!.beloep === undefined ? [p.gjelder ?? p.saerskilt!] : []
+    ),
+  };
+};
+
+const tabellen = (brev: Journalrad) => {
+  const o = tekst(brev).find((a) => a.oppbygning?.art === 'tabell')!;
+  return { rader: (o.oppbygning as { rader: string[][] }).rader, poster: o.poster! };
+};
+
+/** Overskriftene på kolonnene med det godkjente i tabellen i brevet. */
+const kolonneneITabellen = (brev: Journalrad): string[] => tabellen(brev).rader[0]!.slice(2);
+
+/** Cellene med det godkjente for hver post i tabellen i brevet, og summen. */
+const celleneITabellen = (brev: Journalrad, krav: Krav) => {
+  const { rader, poster } = tabellen(brev);
+  const id = (post: string) => kravposterI(krav).find((p) => p.betegnelse === post)?.id ?? post;
+  const celler = Object.fromEntries(poster.map((post, i) => [id(post), rader[i + 1]!.slice(2)]));
+  return { celler, sum: rader[poster.length + 1]?.slice(2) ?? null };
+};
+
+/**
+ * Cellene slik utregningen i svaret gir dem (`utregning.poster[].lag`), for lagene kolonnene i
+ * tabellen har: lagene i sporet som gir overskriftene `kolonner` når forholdet står i
+ * `forskyvning` lag foran. En post uten beløp i laget står med ord i brevet (`iBrevet`), som ikke
+ * prøves her, men ikke med et tall. Summen står med minst to poster med beløp (LV-U97). Gir flere
+ * utvalg av lag de samme overskriftene, velges det som gir cellene i brevet.
+ */
+const celleneAvUtregningen = (
+  sv: Svar,
+  iBrevet: ReturnType<typeof celleneITabellen>,
+  kolonner: string[],
+  forskyvning: number
+) => {
+  const poster = utregningIVederlaget(sv.utregning).poster;
+  const antall = poster[0]!.lag.length;
+  const ordlyd = VEDERLAGSSVARETS_ORDLYD;
+  const ettLag = kolonner.join() === ordlyd.oversiktGodkjent(null);
+  const overskrift = (lag: number) =>
+    ordlyd.oversiktGodkjent(ettLag ? null : etikett(lag + forskyvning));
+  const utvalg = (fra: number, igjen: string[]): number[][] =>
+    igjen.length === 0
+      ? [[]]
+      : Array.from({ length: antall - fra }, (_, i) => fra + i + 1)
+          .filter((lag) => overskrift(lag) === igjen[0])
+          .flatMap((lag) => utvalg(lag, igjen.slice(1)).map((rest) => [lag, ...rest]));
+  const avUtregningen = (lagene: number[]) => {
+    const iLaget = (p: (typeof poster)[number], lag: number) => p.lag[lag - 1]!.beloep;
+    const medBeloep = poster.filter((p) => lagene.every((l) => iLaget(p, l) !== undefined));
+    const celler = Object.fromEntries(
+      poster.map((p) => {
+        const post = p.gjelder ?? p.saerskilt!;
+        return [
+          post,
+          lagene.map((l, i) => {
+            const b = iLaget(p, l);
+            if (b !== undefined) return kroner(b);
+            const ordet = iBrevet.celler[post]?.[i] ?? '';
+            return /\d/.test(ordet) ? 'ikke et beløp' : ordet;
+          }),
+        ];
+      })
+    );
+    const sum =
+      medBeloep.length < 2
+        ? null
+        : lagene.map((l) =>
+            kroner(Number(medBeloep.reduce((a, p) => a + beloep(iLaget(p, l))!, 0n)) / 100)
+          );
+    return { celler, sum };
+  };
+  const kandidater = utvalg(0, kolonner).map(avUtregningen);
+  return (
+    kandidater.find((k) => JSON.stringify(k) === JSON.stringify(iBrevet)) ??
+    kandidater[0] ?? { celler: 'ingen lag i utregningen gir overskriftene i brevet', sum: null }
+  );
+};
+
 /**
  * #1774: utregningen og virkningene leser lagene for en kravpost etter en beregningsregel fra
  * `lagIKravposten`, og leseren kontrollerer at utregningen har like mange lag som det høyeste laget
@@ -1736,6 +1834,9 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
  * § 34.1.2 der den gjelder kategorien, og svaret på forholdet. Prøven utelater rigg og drift,
  * kravet om tilbud etter § 34.2.1 og en revisjon av svaret. Testen holder utregningen og virkningene
  * like. Laget for hvert standpunkt har kilden sin i testene for VS-U4, KA-U64 og KA-U72 over.
+ * Den holder også det enigheten fryser (`prinsipaltIVederlaget`) og cellene i tabellen i brevet
+ * (`oversikt`) like med utregningen for samme svar (#2764). Det er en sammenligning av to veier i
+ * koden, ikke en kilde for beløpene: de har kilden sin i testene for OV-U26, OV-U27 og OV-U73.
  */
 describe('lagene i utregningen er lagene i beslutningsgrunnlaget (OV-U32, KA-U64, KA-U72, VS-U56, #1774)', () => {
   const sviktkravet = {
@@ -1769,7 +1870,7 @@ describe('lagene i utregningen er lagene i beslutningsgrunnlaget (OV-U32, KA-U64
   );
 
   it.each(tilfellene)(
-    'svaret er forstått, og antallet lag i utregningen er det høyeste laget i virkningene: %o',
+    'svaret er forstått, antallet lag i utregningen er det høyeste laget i virkningene, og enigheten og tabellen har beløpene i utregningen (#2764): %o',
     ({ svikt, forholdet, hovedkrav }) => {
       const sett = new Set<number>();
       for (const p1 of ja)
@@ -1837,7 +1938,7 @@ describe('lagene i utregningen er lagene i beslutningsgrunnlaget (OV-U32, KA-U64
                 if (!(e instanceof UgyldigVurdering)) throw e;
                 expect.fail(`Utregningen avviser svaret ${tilfellet}: ${JSON.stringify(e.feil)}`);
               }
-              s.send('BH', {
+              const brevet = s.send('BH', {
                 type: 'brev',
                 svar: [
                   svar('vederlag', k.id, v, {
@@ -1849,6 +1950,11 @@ describe('lagene i utregningen er lagene i beslutningsgrunnlaget (OV-U32, KA-U64
               const u = s.u();
               expect(u.forstaatt, tilfellet).toBe(true);
               const sv = u.spor.vederlag.gjeldendeSvar!;
+              expect(utfalletIEnigheten(sv), tilfellet).toEqual(foersteLagIUtregningen(sv));
+              const iBrevet = celleneITabellen(brevet, k);
+              expect(iBrevet, tilfellet).toEqual(
+                celleneAvUtregningen(sv, iBrevet, kolonneneITabellen(brevet), forholdet ? 1 : 0)
+              );
               const antall = new Set(
                 (sv.utregning.poster as { lag: unknown[] }[]).map((p) => p.lag.length)
               );
@@ -1869,4 +1975,99 @@ describe('lagene i utregningen er lagene i beslutningsgrunnlaget (OV-U32, KA-U64
       ).toEqual([foerste, foerste + 1, foerste + 2]);
     }
   );
+});
+
+/**
+ * Dagene i det første laget har to veier: utregningen i svaret (`regnUtFristen`, som leseren prøver
+ * mot `dagerILaget`) og utfallet enigheten fryser (`utfallIFristen`). Testen holder dem like for
+ * samme svar (#2764): hvert svar på varselet etter § 33.4, hindringen og spesifiseringen, med og
+ * uten et standpunkt til forholdet foran, for to frister med ulike dager (KA-U74). Dagene i hvert
+ * lag har kilden sin i testene for KA-U78 over. Prøven utelater forespørselen etter § 33.6.2 og en
+ * revisjon av svaret.
+ */
+describe('dagene enigheten fryser, er dagene i det første laget i utregningen (KA-U74, KA-U78, GR-U7, #2764)', () => {
+  const ja = [true, false];
+  const forholdene = [null, 'avslaatt', 'prekludert'] as const;
+
+  it.each(forholdene)('for hvert svar på fristkravet, med forholdet %s', (forholdet) => {
+    const sett = new Set<string>();
+    for (const varsel of ja)
+      for (const hindret of ja)
+        for (const spesifisert of ja)
+          for (const [foerste, andre] of [
+            [20, 10],
+            [12, 0],
+            [0, 0],
+          ]) {
+            const s = sak();
+            s.send('TE', PAABEROPELSE);
+            if (forholdet)
+              s.send('BH', {
+                type: 'brev',
+                svar: [
+                  svar(
+                    'forhold',
+                    s.krav('forhold'),
+                    forholdet === 'avslaatt'
+                      ? { resultat: 'avslaatt', grunnlag_varslet_i_tide: true }
+                      : { resultat: 'godkjent', grunnlag_varslet_i_tide: false }
+                  ),
+                ],
+              });
+            s.send('TE', {
+              ...FRISTKRAV,
+              innhold: {
+                frister: [
+                  { navn: 'Sluttfristen', dager: 20 },
+                  { navn: 'Delfrist 1', dager: 10 },
+                ],
+              },
+            });
+            const k = s.u().spor.frist.gjeldendeKrav!;
+            const v: Data = {
+              frist_varsel_ok: varsel,
+              vilkar_oppfylt: hindret,
+              spesifisert_krav_ok: spesifisert,
+              frister: [foerste, andre].map((dager) => ({
+                dager,
+                ...(spesifisert ? {} : { dager_maatte_forstaa: Math.min(dager, 5) }),
+              })),
+            };
+            const tilfellet = JSON.stringify(v);
+            let r: ReturnType<typeof regnUtSvar>;
+            try {
+              r = regnUtSvar(
+                'frist',
+                v,
+                { krav: k, paaberopelse: s.u().spor.forhold.gjeldendeKrav },
+                KJERNE.regler
+              );
+            } catch (e) {
+              if (!(e instanceof UgyldigVurdering)) throw e;
+              expect.fail(`Utregningen avviser svaret ${tilfellet}: ${JSON.stringify(e.feil)}`);
+            }
+            s.send('BH', { type: 'brev', svar: [svar('frist', k.id, v, r)] });
+            const u = s.u();
+            expect(u.forstaatt, tilfellet).toBe(true);
+            const sv = u.spor.frist.gjeldendeSvar!;
+            const rader = utregningIFristen(sv.utregning).frister;
+            expect(enighetsgrunnlag(sv, 'aksept').utfall, tilfellet).toEqual({
+              frister: rader.map((rad) => ({ gjelder: rad.gjelder, dager: rad.godkjent_dager })),
+            });
+            // GR-U7, FO-U1: hele kravet er godkjent i første lag når ingen frist har fått færre dager.
+            const krevd = new Map(innholdIFristen(k).frister.map((f) => [f.id, f.dager]));
+            for (const rad of rader)
+              expect(rad.resultat === 'godkjent', tilfellet).toBe(
+                rad.godkjent_dager >= krevd.get(rad.gjelder)!
+              );
+            if (!forholdet)
+              expect(prinsipaltAvslaatteDager(u), tilfellet).toBe(
+                rader.some((rad) => rad.resultat !== 'godkjent')
+              );
+            sett.add(rader.map((rad) => rad.godkjent_dager).join());
+          }
+    // Prøven når preklusjonen og «ikke hindret» (0 dager), dagene byggherren måtte forstå og de
+    // vurderte dagene i det første laget.
+    expect([...sett].sort()).toEqual(['0,0', '12,0', '20,10', '5,0', '5,5']);
+  });
 });
