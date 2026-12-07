@@ -16,9 +16,16 @@ import { type Data, laast, medFristen, PAABEROPELSE, sak, svar } from '#kjerne/t
 import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
-import { fristkravet, manglerIFristkravet, nyFristpost, type Fristkravvalg } from '../fristkrav';
+import {
+  fristkravet,
+  manglerIFristkravet,
+  nyFristpost,
+  startvalg,
+  type Fristkravvalg,
+} from '../fristkrav';
 import { tomtVarselsvar, varselsvaret } from '../kommandoer';
 import { brevet, sisteKunnskapsdatoen } from '../lesing';
+import { FRISTKRAV } from '../tekster';
 
 type Sak = ReturnType<typeof sak>;
 
@@ -211,7 +218,7 @@ describe('3. kunnskapsdatoen svaret lagt til leses med (VS-U86 punkt 15, U-8 og 
 
 describe('4. fristene som kan stå i et fristkrav (VS-U88 punkt 12)', () => {
   /** Et fristkrav med to frister som ikke er registrert, med navnene `navnene`. */
-  const valgene = (navnene: [string, string]): Fristkravvalg => ({
+  const valgene = (navnene: string[]): Fristkravvalg => ({
     hva: 'krav',
     utenfor: null,
     bokstav: 'a',
@@ -226,17 +233,60 @@ describe('4. fristene som kan stå i et fristkrav (VS-U88 punkt 12)', () => {
     grunnB: '',
     forbehold: '',
   });
-  const prov = (navnene: [string, string]) => {
+  const prov = (v: Fristkravvalg) => {
     const { s } = medFristvarselet();
-    const v = valgene(navnene);
     return {
       skjemaet: manglerIFristkravet(v, 'fk', (p) => p.navn),
       kjernen: s.avvisning('TE', fristkravet(v) as Data),
     };
   };
 
-  it('#2763 4: skjemaet slipper gjennom to frister med samme nummer og navn, og kjernen avviser kravet uten feltmarkering', () => {
-    expect(prov(['Sluttfristen', 'Sluttfristen'])).toEqual({
+  const markert = (m: ReturnType<typeof manglerIFristkravet>, v: Fristkravvalg) =>
+    m.map((x) => [v.frister.findIndex((p) => p.noekkel === x.post), x.felt, x.ved]);
+
+  it('to frister som ikke er registrert, med samme nummer og navn: skjemaet markerer navnet i den siste, og kjernen avviser kravet', () => {
+    const v = valgene(['Sluttfristen', ' Sluttfristen ']);
+    const { skjemaet, kjernen } = prov(v);
+    expect(markert(skjemaet, v)).toEqual([
+      [1, `fk-navn-${v.frister[1]!.noekkel}`, FRISTKRAV.sammeNavn],
+    ]);
+    expect(kjernen).toEqual({
+      regel: 'FRISTENE',
+      melding: 'Kravversjonen har fristen 7 Sluttfristen to ganger.',
+    });
+  });
+
+  /** Valgene for en ny kravversjon etter et krav med «7 Sluttfristen», og en ny rad med `navn`. */
+  function nyVersjon(navn: string) {
+    const { s } = medFristvarselet();
+    s.send('TE', fristkravet(valgene(['Sluttfristen'])) as Data);
+    const v = { ...startvalg(s.u()), begrunnelse: 'Fire uker.' };
+    v.frister.push({ ...nyFristpost(), frist: 'annen', nummer: '7', navn, dager: '5' });
+    return { s, v };
+  }
+
+  it('en ny frist med samme nummer og navn som fristen totalentreprenøren trekker: skjemaet markerer navnet i den nye, og kjernen avviser kravet', () => {
+    const { s, v } = nyVersjon('Sluttfristen');
+    v.frister[0]!.trukket = true;
+    expect(
+      markert(
+        manglerIFristkravet(v, 'fk', (p) => p.navn),
+        v
+      )
+    ).toEqual([[1, `fk-navn-${v.frister[1]!.noekkel}`, FRISTKRAV.sammeNavn]]);
+    expect(s.avvisning('TE', fristkravet(v) as Data)).toEqual({
+      regel: 'FRISTENE',
+      melding: 'Kravversjonen både tar med og trekker fristen 7 Sluttfristen.',
+    });
+  });
+
+  it('#2763 4b: fristen fra forrige versjon får nytt navn, og en ny frist får det gamle: skjemaet slipper den gjennom, og kjernen avviser kravet uten feltmarkering', () => {
+    const { s, v } = nyVersjon('Sluttfristen');
+    v.frister[0]!.navn = 'Delfristen';
+    expect({
+      skjemaet: manglerIFristkravet(v, 'fk', (p) => p.navn),
+      kjernen: s.avvisning('TE', fristkravet(v) as Data),
+    }).toEqual({
       skjemaet: [],
       kjernen: {
         regel: 'FRISTENE',
@@ -245,7 +295,16 @@ describe('4. fristene som kan stå i et fristkrav (VS-U88 punkt 12)', () => {
     });
   });
 
-  it('#2763 4, kontrollsak: med ulike navn godtar både skjemaet og kjernen kravet', () => {
-    expect(prov(['Sluttfristen', 'Delfristen'])).toEqual({ skjemaet: [], kjernen: null });
+  it('#2763 4b, kontrollsak: med et tredje navn i den nye fristen godtar både skjemaet og kjernen kravet', () => {
+    const { s, v } = nyVersjon('Milepælen');
+    v.frister[0]!.navn = 'Delfristen';
+    expect({
+      skjemaet: manglerIFristkravet(v, 'fk', (p) => p.navn),
+      kjernen: s.avvisning('TE', fristkravet(v) as Data),
+    }).toEqual({ skjemaet: [], kjernen: null });
+  });
+
+  it('kontrollsak: med ulike navn godtar både skjemaet og kjernen kravet', () => {
+    expect(prov(valgene(['Sluttfristen', 'Delfristen']))).toEqual({ skjemaet: [], kjernen: null });
   });
 });

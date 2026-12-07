@@ -9,6 +9,7 @@
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import { utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
+import { fristnoekkel } from '#lib/kjernesak/fristsvar.ts';
 import { heleDager } from './fristsvar';
 import { definert } from './kommandoer';
 import { korrespondansefeilene, registreringen, type Korrespondansevalg } from './korrespondansen';
@@ -169,13 +170,23 @@ export function manglerIFristkravet(
   }
   const med = fristene(v);
   if (!med.length) legg('legg-til', FRISTKRAV.ingenFristerMangler);
+  // VS-U88 punkt 12: kjernen avgjør hva som er samme frist (`fristnoekkel`). Markeringen står i
+  // den siste av radene, og i raden som er lik en frist TE trekker.
+  const noekkelen = (p: Fristpostvalg) => fristnoekkel(fristen(p));
+  const staarAllerede = (p: Fristpostvalg) =>
+    v.frister.some(
+      (q, i) => q !== p && (q.trukket || i < v.frister.indexOf(p)) && noekkelen(q) === noekkelen(p)
+    );
   for (const p of med) {
     const f = (felt: string, tekst: string) =>
       legg(`${felt}-${p.noekkel}`, `${navnet(p)}: ${tekst}`, tekst, p.noekkel);
     if (p.frist === null) f('frist', FRISTKRAV.manglerFrist);
     else if (typeof p.frist === 'number' && v.frister.some((q) => q !== p && q.frist === p.frist))
       f('frist', FRISTKRAV.toGanger);
-    if (p.frist === 'annen' && !p.navn.trim()) f('navn', FRISTKRAV.manglerNavn);
+    if (p.frist === 'annen') {
+      if (!p.navn.trim()) f('navn', FRISTKRAV.manglerNavn);
+      else if (staarAllerede(p)) f('navn', FRISTKRAV.sammeNavn);
+    }
     const d = heleDager(p.dager);
     if (d === undefined) f('dager', FRISTKRAV.manglerDager);
     else if (d === 0) f('dager', FRISTKRAV.nullDager);
