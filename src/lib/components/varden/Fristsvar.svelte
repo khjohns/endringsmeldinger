@@ -67,6 +67,7 @@
     stilt,
     ubesvart,
     ugyldig,
+    utenforBrevet,
   } from './svarskjema';
   import {
     BREVKONTROLL,
@@ -200,7 +201,7 @@
     begrunnelserForTemaene(
       temaene.filter((tema) => tema.punkt !== FORHOLDET),
       (punkt) => {
-        if (!lagene) return false;
+        if (!lagene || utenforBrevet(lagene, punkt)) return false;
         const spoersmaal = fristspoersmaalForPunkt(punkt);
         if (spoersmaal)
           return (

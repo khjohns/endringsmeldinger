@@ -841,7 +841,12 @@ export const KOMMANDOENE: Lesbar[] = [
     'utledning/innsigelser.ts',
     'relasjon',
     'innsigelseneISporene',
-    ['kommandoer/skriving.ts:skriv', 'kommandoer/skriving.ts:frysBrev'],
+    [
+      'kommandoer/skriving.ts:skriv',
+      'kommandoer/skriving.ts:frysBrev',
+      // VS-U108, #2736: om standpunktet i utkastet står i brevet, med innsigelsene som skrivingen.
+      'kommandoer/utkastlag.ts:iBrevet',
+    ],
   ],
   [
     'utledning/innsigelser.ts',
@@ -997,10 +1002,12 @@ export const KOMMANDOENE: Lesbar[] = [
     'lageneIUtkastet',
     ['spor/vederlag/kommando.ts', 'spor/frist/kommando.ts'],
   ],
+  // VS-U108, #2736: forholdet regner lagene uten `lageneIUtkastet`.
+  ['kommandoer/utkastlag.ts', 'predikat', 'iBrevet', ['spor/forhold/kommando.ts:lagIForholdet']],
   [
     'kommandoer/utkastlag.ts:lageneIUtkastet',
     'predikat',
-    'grunner virkning lag etikett',
+    'grunner virkning lag etikett iBrevet',
     ['spor/vederlag/kommando.ts', 'spor/frist/kommando.ts'],
   ],
   // Nyttelastkontrollen i sporet (#1783).
