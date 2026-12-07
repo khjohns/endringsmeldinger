@@ -10037,7 +10037,10 @@ const MUTASJONER: Mutasjon[] = [
       'henvisningen til prisnummeret for en post med tilbud faller bort fra vederlagskravet (KA-U53, svar 2 A 07.12 i #2739)',
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
-      ['    p.kravpost?.pns ? `${p.navn} (PNS ${p.kravpost.pns})` : p.navn,', '    p.navn,'],
+      [
+        "    p.kravpost?.pns ? `${p.navn} (PNS ${p.kravpost.pns.replace(/\\s+/g, ' ')})` : p.navn,",
+        '    p.navn,',
+      ],
     ],
     mal: ['kravpostens henvisning til prisnummer står i raden'],
   },
