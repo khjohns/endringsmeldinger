@@ -434,10 +434,11 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
   const krav = j.krav(s.gjelder);
   const sporet = brevtekstI(s.spor);
   const iTeksten = lagITeksten(s, j);
-  // LV-U98 punkt 4, MM-U2: brevet sier ikke hvilken innsigelse fra et tidligere svar laget
-  // forutsetter. Et svar fra løsningen som ikke sier noe om varselet der innsigelsen står, avvises
-  // (VS-U80), og et brev lagt til har ingen brevtekst.
-  if (s.beslutningsgrunnlag.innsigelser_lest_med.length)
+  // LV-U98 punkt 4, MM-U2: med lagene i teksten sier brevet ikke hvilken innsigelse fra et tidligere
+  // svar laget forutsetter. Et svar på kravet fra løsningen som ikke sier noe om varselet der
+  // innsigelsen står, avvises (VS-U80), og et brev lagt til har ingen brevtekst. Svaret bare på
+  // varselet har lagslinjene som før.
+  if (iTeksten && s.beslutningsgrunnlag.innsigelser_lest_med.length)
     throw new KanIkkeUttrykkes(
       'svaret leses med en innsigelse fra et tidligere svar, som brevet ikke nevner'
     );
