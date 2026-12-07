@@ -810,8 +810,11 @@ export async function settBrevPdf(
       for (const linje of del.split('\n')) tegnLinje(linje);
     } else if (!Array.isArray(del)) {
       // V4 og V11 i brevform C: partens tekst med innrykk, under ledeteksten når den har en.
-      if (del.ledetekst)
+      if (del.ledetekst) {
+        // Ledeteksten står ikke alene nederst på en side, uten teksten under seg.
+        nyLinje(2);
         tegnHodelinjer([{ tekst: del.ledetekst, dempet: true }], stoerrelse, MARG + INNRYKK);
+      }
       for (const linje of del.partstekst.split('\n'))
         tegnLinjer(linjer(linje, bredde - INNRYKK, maal), MARG + INNRYKK);
     } else if (del.length > 0) {
