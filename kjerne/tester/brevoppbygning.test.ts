@@ -110,6 +110,18 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     );
   });
 
+  it('skriver tabellen under overskriften i svaret fra samme kilde som låst tekst (MM-U57, LV-U2)', () => {
+    const s = sakMedKrav();
+    const brev = s.send('BH', {
+      type: 'brev',
+      svar: [svar('vederlag', s.krav('vederlag'), ...VEDERLAG_DELVIS)],
+    });
+    const oversikt = tekst(brev).find((a) => a.punkt === 'oversikt')!;
+    expect(oversikt.oppbygning?.art).toBe('tabell');
+    expect(oversikt.laast.startsWith(`${oversikt.overskrift}\n\nPost\t`)).toBe(true);
+    expect(les(brev).art).toBe('dokument');
+  });
+
   it('skriver trådtittelen for et varsel uten brevtittel (MM-U57, BF-45 U-8)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);

@@ -1905,7 +1905,9 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
     expect(
       proev((a) => (a[0].laast = `Totalentreprenøren krever noe annet.\n\n${a[0].laast}`))
     ).toBe(false);
-    expect(proev((a) => (a[1].punkt = 'P1'))).toBe(false);
+    // Kravet med to tilbud er innledningen, tabellen og setningen om tilbudet (LV-U97 punkt 6).
+    expect(lagret.map((a) => a.punkt)).toEqual(['beloepene', 'oversikt', 'tilbud']);
+    expect(proev((a) => (a[2].punkt = a[0].punkt))).toBe(false);
     expect(proev((a) => delete a[1].punkt)).toBe(false);
     expect(proev((a) => delete a[0].punkt)).toBe(false);
   });
