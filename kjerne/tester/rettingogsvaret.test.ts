@@ -143,16 +143,36 @@ describe('varselet et svar lagt til før rettingen leser (MM-U59 punkt 8, OV-U12
     });
   });
 
-  it('utkastet med spørsmålet besvart gir samme lag som kontrollsaken, så avviket gjelder bare utgangspunktet', () => {
+  // Fristen har en ny ID i hver sak, så `gjelder` for dagene sammenlignes ikke. `iBrevet` (#2770)
+  // prøves for seg i testene under.
+  const lagene = (x: Sak, v: Data) =>
+    utkastet(x, v).standpunkter.map((l) => ({ ...l, gjelder: undefined, iBrevet: undefined }));
+  const iBrevet = (x: Sak, v: Data) =>
+    utkastet(x, v).standpunkter.find((l) => l.hjemmel === '33.4')!.iBrevet;
+
+  it('utkastet med spørsmålet besvart gir samme lag og virkning som kontrollsaken', () => {
     for (const iTide of [false, true]) {
-      const rettet = medInnsigelsenOgRettingen(FOER_VARSELET).s;
-      const kontroll = medInnsigelsenOgRettingen(ETTER_VARSELET).s;
       const v = { frist_varsel_ok: iTide, frister: [{}] };
-      // Fristen har en ny ID i hver sak, så `gjelder` for dagene sammenlignes ikke.
-      const lagene = (x: Sak) =>
-        utkastet(x, v).standpunkter.map((l) => ({ ...l, gjelder: undefined }));
-      expect(lagene(rettet)).toEqual(lagene(kontroll));
+      expect(lagene(medInnsigelsenOgRettingen(FOER_VARSELET).s, v)).toEqual(
+        lagene(medInnsigelsenOgRettingen(ETTER_VARSELET).s, v)
+      );
     }
+  });
+
+  it('#2762 A: med «i tide» sier utkastet at standpunktet ikke står i brevet, fordi det ikke ser innsigelsen mot V som gis opp (VS-U96 punkt 10, #2770)', () => {
+    const v = { frist_varsel_ok: true, frister: [{}] };
+    expect(iBrevet(medInnsigelsenOgRettingen(FOER_VARSELET).s, v)).toBe(false);
+  });
+
+  it('#2762 A, kontrollsak: når V er det første varselet, står oppgivelsen av innsigelsen i brevet', () => {
+    const v = { frist_varsel_ok: true, frister: [{}] };
+    expect(iBrevet(medInnsigelsenOgRettingen(ETTER_VARSELET).s, v)).toBe(true);
+  });
+
+  it('med «for sent» står standpunktet i brevet både i saken med rettingen og i kontrollsaken', () => {
+    const v = { frist_varsel_ok: false, frister: [{}] };
+    expect(iBrevet(medInnsigelsenOgRettingen(FOER_VARSELET).s, v)).toBe(true);
+    expect(iBrevet(medInnsigelsenOgRettingen(ETTER_VARSELET).s, v)).toBe(true);
   });
 
   it('svaret kan ikke sendes uten standpunkt til varselet, så det ubesvarte utgangspunktet lagres ikke (punkt 33.4, VS-U96 punkt 34)', () => {
