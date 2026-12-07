@@ -325,6 +325,7 @@ export interface PostenIOversikten {
   kravpost: Kravpost | null;
   /** Kravposten med betegnelse og beskrivelse (KA-U53), eller den særskilte justeringen. */
   navn: string;
+  oppgjoersform: Oppgjoersform;
   krevd: Oere | null;
 }
 
@@ -342,19 +343,22 @@ export const posteneUtenFastBeloep = (uten: readonly string[], krav: readonly Kr
 /** Postene i kravet, i rekkefølgen i tabellen over beløpene, med den særskilte sist (OV-U73). */
 export function posteneIOversikten(krav: Krav): PostenIOversikten[] {
   const produktivitet = krevdProduktivitet(krav);
+  const saerskilt = produktivitetspostI(krav);
   return [
     ...kravposterI(krav).map((p) => ({
       post: p.betegnelse,
       kravpost: p,
       navn: kravpostnavnet(p),
+      oppgjoersform: p.oppgjoersform,
       krevd: krevdIKravposten(krav, p),
     })),
-    ...(harProduktivitetspost(krav)
+    ...(saerskilt
       ? [
           {
             post: 'produktivitet',
             kravpost: null,
             navn: kravordlyd.saerskiltOverskrift,
+            oppgjoersform: saerskilt.oppgjoersform,
             krevd: produktivitet,
           },
         ]
@@ -371,28 +375,19 @@ function ordetForOppgjoersformen(p: PostenIOversikten, form: Oppgjoersform): str
   return svarordlyd.oppgjoersformICellen[form];
 }
 
-/** Oppgjørsformen i kravet for posten: kravposten, eller den særskilte. */
-const oppgjoersformenI = (krav: Krav, p: PostenIOversikten): Oppgjoersform =>
-  (p.kravpost ?? produktivitetspostI(krav)!).oppgjoersform;
-
 /**
  * Cellen i svaret for en post uten godkjent beløp: oppgjørsformen byggherren godtar eller mener,
  * eller at byggherren krever et spesifisert tilbud uten å si hvilken oppgjørsform byggherren
  * mener (KA-U69).
  */
-function cellenUtenBeloep(
-  krav: Krav,
-  p: PostenIOversikten,
-  standpunkter: readonly Standpunkt[]
-): string {
+function cellenUtenBeloep(p: PostenIOversikten, standpunkter: readonly Standpunkt[]): string {
   const form = standpunkter.find(
     (s): s is Extract<Standpunkt, { art: 'oppgjoersform' }> =>
-      s.art === 'oppgjoersform' &&
-      (p.kravpost === null ? s.saerskilt === 'produktivitet' : s.gjelder === p.kravpost.id)
+      s.art === 'oppgjoersform' && postenIStandpunktet(s) === (p.kravpost?.id ?? p.post)
   );
   if (!form)
     throw new KanIkkeUttrykkes(`svaret har ikke standpunkt til oppgjørsformen for ${p.navn}`);
-  if (form.aksepterer) return ordetForOppgjoersformen(p, oppgjoersformenI(krav, p));
+  if (form.aksepterer) return ordetForOppgjoersformen(p, p.oppgjoersform);
   return form.oensket ? ordetForOppgjoersformen(p, form.oensket) : svarordlyd.tilbudKrevesICellen;
 }
 
@@ -420,45 +415,44 @@ function oversikt(
     (a, b) => a - b
   );
   const kolonner = lagene.length ? lagene : [beloepene.length ? 0 : (utenBeloep ?? 0)];
-  const iLaget = (post: string, lag: number): Oere | null => {
+  // Beløpet for posten i laget: det siste i laget eller før.
+  const iLaget = (post: string, lag: number): Oere | undefined => {
     const b = beloepene
       .filter((x) => x.post === post && (x.plass ?? 0) <= lag)
-      .sort((x, y) => (x.plass ?? 0) - (y.plass ?? 0))
-      .at(-1);
-    return b === undefined ? null : beloep(b.beloep)!;
+      .reduce<
+        Lagbeloep | undefined
+      >((x, y) => (x && (x.plass ?? 0) > (y.plass ?? 0) ? x : y), undefined);
+    return b && beloep(b.beloep)!;
   };
-  const medBeloep = poster.filter((p) => beloepene.some((b) => b.post === p.post));
-  for (const p of medBeloep)
-    if (p.krevd === null || kolonner.some((lag) => iLaget(p.post, lag) === null))
-      throw new KanIkkeUttrykkes(`tabellen har ikke et beløp for ${p.navn} i hvert lag`);
+  /** Postene med beløp: det krevde og det godkjente i hver kolonne, i øre. */
+  const medBeloep: { krevd: Oere; godkjent: Oere[] }[] = [];
   const rader = poster.map((p) => {
-    if (!medBeloep.includes(p)) {
-      const ordet = cellenUtenBeloep(krav, p, standpunkter);
+    if (!beloepene.some((b) => b.post === p.post)) {
+      const ordet = cellenUtenBeloep(p, standpunkter);
       return [
         p.navn,
-        p.krevd === null
-          ? ordetForOppgjoersformen(p, oppgjoersformenI(krav, p))
-          : kroner(tilTall(p.krevd)),
+        p.krevd === null ? ordetForOppgjoersformen(p, p.oppgjoersform) : kroner(tilTall(p.krevd)),
         ...kolonner.map(() => ordet),
       ];
     }
-    return [
-      p.navn,
-      kroner(tilTall(p.krevd!)),
-      ...kolonner.map((lag) => kroner(tilTall(iLaget(p.post, lag)!))),
-    ];
+    const godkjent = kolonner.map((lag) => iLaget(p.post, lag));
+    if (p.krevd === null || godkjent.some((g) => g === undefined))
+      throw new KanIkkeUttrykkes(`tabellen har ikke et beløp for ${p.navn} i hvert lag`);
+    const rad = { krevd: p.krevd, godkjent: godkjent as Oere[] };
+    medBeloep.push(rad);
+    return [p.navn, kroner(tilTall(rad.krevd)), ...rad.godkjent.map((g) => kroner(tilTall(g)))];
   });
   // B-13, OV-U59: summen regnes i hele øre.
+  const summen = (beloepet: (rad: (typeof medBeloep)[number]) => Oere) =>
+    kroner(tilTall(medBeloep.reduce((sum, rad) => sum + beloepet(rad), 0n)));
   const sum =
     medBeloep.length < 2
       ? []
       : [
           [
             svarordlyd.oversiktSum,
-            kroner(tilTall(medBeloep.reduce((s, p) => s + p.krevd!, 0n))),
-            ...kolonner.map((lag) =>
-              kroner(tilTall(medBeloep.reduce((s, p) => s + iLaget(p.post, lag)!, 0n)))
-            ),
+            summen((rad) => rad.krevd),
+            ...kolonner.map((_, i) => summen((rad) => rad.godkjent[i])),
           ],
         ];
   return {

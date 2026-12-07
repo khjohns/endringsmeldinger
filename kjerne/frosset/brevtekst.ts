@@ -608,10 +608,10 @@ function punkteneISvaret(
   // LV-U98 punkt 4, LV-U85 punkt 2: setningen etter innsigelsen om standpunktene den gjør
   // subsidiære, med posten når innsigelsen ikke rammer hele kravet (OV-U117).
   const iSporet = ledd.filter((l) => l.punkt !== FORHOLDET);
+  const alle = [...iSporet, ...(lagITeksten?.iTabellen ?? [])];
   const lagsetning = (innsigelsen: Svarledd): string | null => {
     const { vilkaar: v, plass: fra } = innsigelsen;
     if (!v || fra === null || innsigelsen.punkt === FORHOLDET || !lagITeksten) return null;
-    const alle = [...iSporet, ...lagITeksten.iTabellen];
     const l = alle.filter((x) => x.plass !== null && x.plass > fra && v.rammer(x.post));
     if (!l.length) return null;
     const poster = [...new Set(l.map((x) => lagITeksten.postnavn(x.post)))];

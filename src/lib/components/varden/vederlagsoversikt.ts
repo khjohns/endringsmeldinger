@@ -15,7 +15,6 @@ import {
   krevdSamlet,
   kravposterI,
   postenIStandpunktet,
-  produktivitetspostI,
 } from '#kjerne/spor/vederlag/format.ts';
 import { posteneIOversikten } from '#kjerne/spor/vederlag/tekst.ts';
 import { plassene } from '#kjerne/frosset/byggeklosser.ts';
@@ -80,8 +79,7 @@ const postene = (krav: Krav): Posten[] =>
   posteneIOversikten(krav).map((p) => ({
     post: p.post,
     navn: p.navn,
-    // OV-U106: den særskilte posten har oppgjørsform som en kravpost.
-    oppgjoersform: p.kravpost?.oppgjoersform ?? produktivitetspostI(krav)!.oppgjoersform,
+    oppgjoersform: p.oppgjoersform,
     krevd: somTall(p.krevd),
     kravpost: p.kravpost,
     innsigelser: [],

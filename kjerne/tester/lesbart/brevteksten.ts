@@ -402,7 +402,14 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['Lagbeloep', 'brevtekst', 'post plass beloep', ['spor/vederlag/tekst.ts']],
   // OV-U73: tabellen får lagene i sporet, uten lagene fra forholdet.
   ['Lagbeloep', 'brevtekst', 'plass', ['frosset/brevtekst.ts']],
-  ['PostenIOversikten', 'brevtekst', 'post kravpost navn krevd', ['spor/vederlag/tekst.ts']],
+  [
+    'PostenIOversikten',
+    'brevtekst',
+    'post kravpost navn oppgjoersform krevd',
+    ['spor/vederlag/tekst.ts'],
+  ],
+  // LV-U97: radene med beløp i tabellen over beløpene, til summen.
+  ['spor/vederlag/tekst.ts:oversikt', 'brevtekst', 'krevd godkjent', ['spor/vederlag/tekst.ts']],
   // Svaret 16.11 i #1997: tabellen fryses med nøkkelen til posten i hver rad.
   ['Oversikten', 'brevtekst', 'rader poster', ['frosset/brevtekst.ts']],
   ['Kravsporsbrevtekst', 'brevtekst', 'enigI kravetOm trukket', ['frosset/brevtekst.ts']],

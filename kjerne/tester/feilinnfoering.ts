@@ -1488,8 +1488,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        '...kolonner.map((lag) => kroner(tilTall(iLaget(p.post, lag)!))),',
-        '...kolonner.map(() => kroner(tilTall(p.krevd!))),',
+        '...rad.godkjent.map((g) => kroner(tilTall(g)))]',
+        '...rad.godkjent.map(() => kroner(tilTall(rad.krevd)))]',
       ],
     ],
     mal: ['LV-U97: beløpet i et delvis godkjent vederlag står i tabellen med det krevde'],
@@ -9950,9 +9950,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en post uten fast beløp står med 0 kr i tabellen i stedet for oppgjørsformen (LV-U97 punkt 4, V10 i brevform C)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [
-      ['const ordet = cellenUtenBeloep(krav, p, standpunkter);', 'const ordet = kroner(0);'],
-    ],
+    endringer: [['const ordet = cellenUtenBeloep(p, standpunkter);', 'const ordet = kroner(0);']],
     mal: ['§ 34.2.2 «nei» sammen med preklusjon etter § 34.1.2'],
   },
   {

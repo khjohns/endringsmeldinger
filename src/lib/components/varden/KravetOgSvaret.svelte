@@ -5,7 +5,7 @@
   som liste. Tallene og standpunktene er de byggherren sendte i brevet (MM-U50).
 -->
 <script lang="ts">
-  import { brevMedUtsagn, type Brevet, type Sideprops } from './lesing';
+  import { brevMedUtsagn, erSumraden, type Brevet, type Sideprops } from './lesing';
   import { kroner } from '#kjerne/frosset/tekst.ts';
   import Forbeholdet from './Forbeholdet.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
@@ -46,8 +46,7 @@
         rader: rader.map((celler, r) => ({
           celler,
           post: postIRaden(k, r),
-          // Raden etter postene er summen, når tabellen har den (V7 i brevform C).
-          sum: r >= k.postradene.length,
+          sum: erSumraden(r, rader.length, k.postradene),
         })),
       };
     }
@@ -63,16 +62,15 @@
   });
   const stoerst = $derived(Math.max(k.krevd ?? 0, ...k.lagene.map((l) => l.beloep ?? 0)));
   const { trinn, andel, steg, ende } = $derived(maalestokken(stoerst, true));
-  // BF-44 U-2: beløpet per post i laget, lest av samme utregning som summen.
-  const postfordeling = (lag?: KravetOgSvaret['lagene'][number]) => {
-    return fast
+  // BF-44 U-2: beløpet per post i laget.
+  const postfordeling = (lag?: KravetOgSvaret['lagene'][number]) =>
+    fast
       .flatMap((p) => {
         if (p.krevd === null) return [];
         const verdi = lag ? lag.postbeloep.get(p.kravpost?.id ?? p.post) : p.krevd;
         return verdi == null ? [] : [VEDERLAGET.postbeloep(p.navn, kroner(verdi), p.post)];
       })
       .join(' + ');
-  };
   // Byggherrens standpunkt til oppgjørsformen for en kravpost med regningsarbeid (U-13).
   const formen = (kravpost: string) =>
     k.lagene
