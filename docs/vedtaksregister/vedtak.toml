@@ -34295,6 +34295,33 @@ tekst = '''
 Ja. Korrigeringen gjelder fortsatt etter trekket, som opplysning i saken.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "MM-U69"
+dato = 2026-12-07
+hvem = "oppdragsgiver"
+kilde = ["#2267"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt 07.12 i økta, i forklaringen til en jurist som oppdragsgiver ba om, ordrett: «Når et svar er sendt, lagrer løsningen virkningen. Den lagrer ikke hvilke tidligere innsigelser svaret ble lest med. Det betyr noe ett sted. Vedtakene sier at løsningen skal gi en merknad hvis dagens regler ville gitt et sendt svar en annen virkning enn det fikk da det ble sendt. For å avgjøre det må løsningen gjenskape hva som sto før brevet, slik løsningen kjente det på det tidspunktet.» Alternativene ble stilt under overskriften «Spørsmålet til deg: Hva skal tas vare på?», og forklaringen sa: «Ingen av alternativene endrer hva et brev sier, eller hvilken virkning det har overfor den andre parten.» Samme spørsmål med kodenavn står i #2267 ([kommentaren 7477769922](https://github.com/khjohns/endringsmeldinger/issues/2267#issuecomment-7477769922)). Anbefaling: A.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 07.12, ordrett: «A. Deretter kan du opprette en byggeøkt for dette».'''
+forhold = [{ art = "bygger på", vedtak = "mm-u60" }]
+folge = '''
+Bygges i #2751.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Ta vare på det. Når svaret sendes, lagres også hvilke innsigelser det ble lest med. Senere leser løsningen det som ble lagret, og trenger ikke rekonstruere.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+La det være. Løsningen fortsetter å gjenskape hva som sto før brevet, hver gang det trengs.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Fullmakt og intern godkjenning"
 etter = '''
