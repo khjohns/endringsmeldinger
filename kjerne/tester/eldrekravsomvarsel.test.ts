@@ -5,8 +5,8 @@
  *
  * Testene med #2766 og et nummer i navnet er reproduksjoner etter `.claude/rules/tester.md`: de
  * fastslår dagens feilaktige utfall eksakt, og kontrollsaken skiller seg bare i ett felt. Når feilen
- * er rettet, gjøres de om til ordinære tester av riktig utfall. Testene uten nummer fastholder et
- * utfall som er likt eller tilsiktet.
+ * er rettet, gjøres de om til ordinære tester av riktig utfall. Testene uten nummer fastholder dagens
+ * utfall. Er det tilsiktet, står kilden i navnet; ellers er det et spørsmål til oppdragsgiver i #2766.
  */
 
 import { randomUUID } from 'node:crypto';
@@ -108,7 +108,7 @@ function medRettingEtterKravet(k2RettesTil: string) {
     s.journal.at(-1)!.tidsstempel.slice(0, 10) > rad.tidsstempel.slice(0, 10),
     'Forutsetning: rettingen er sendt dagen etter K4'
   ).toBe(true);
-  return { s, k2, k3, k4, brevet: laast(rad).join(' ') };
+  return { s, k2, k3, k4, brevet: laast(rad).join(' '), sendt: rad.tidsstempel.slice(0, 10) };
 }
 
 describe('punkt 1 i #2766: rekkefølgen mellom de eldre kravene etter en retting sendt etter kravet', () => {
@@ -125,12 +125,10 @@ describe('punkt 1 i #2766: rekkefølgen mellom de eldre kravene etter en retting
     expect(varseletForKravposten(u, kravversjonen(u, k4), postenI(u, k4))).toBe(k2);
   });
 
-  it('#2766 1: `eldreKravFoer` ordner etter datoen på dagen K4 ble sendt, ikke datoen som gjelder', () => {
-    const { s, k2, k3, k4 } = medRettingEtterKravet('2026-09-29');
+  it('`eldreKravFoer`, som `varseletForKravposten` leser, ordner etter datoen på dagen K4 ble sendt (A1 i #2509)', () => {
+    const { s, k2, k3, sendt } = medRettingEtterKravet('2026-09-29');
     const u = s.u();
-    const dag = '2026-10-06';
-    expect(u.spor.vederlag.krav.at(-1)!.id).toBe(k4);
-    expect(eldreKravFoer(u, dag).map((k) => k.id)).toEqual([k2, k3]);
+    expect(eldreKravFoer(u, sendt).map((k) => k.id)).toEqual([k2, k3]);
     expect(eldreKravFoer(u, null).map((k) => k.id)).toEqual([k3, k2]);
   });
 
@@ -191,7 +189,7 @@ describe('punkt 2 i #2766: vilkår 3 og 4 i VS-U96 punkt 22', () => {
     });
   });
 
-  it('et krav utenfor rekken som viser til et varsel, lagt til etter kravet: E1 er ikke varselet noe sted', () => {
+  it('et krav utenfor rekken som viser til V for P1, lagt til etter K1: E1 er ikke varselet noe sted, V står i visningen (punkt 22 vilkår 3, punkt 23)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('TE', varselLagtTil('2026-09-20'));
@@ -207,6 +205,7 @@ describe('punkt 2 i #2766: vilkår 3 og 4 i VS-U96 punkt 22', () => {
     );
     const u = s.u();
     expect(iEldreKrav(u)).toEqual([]);
+    expect(iVisningen(u)).toEqual([[v, 'lagt_til']]);
     expect(varseletForKravposten(u, kravversjonen(u, k1), postenI(u, k1))).toBeUndefined();
   });
 
@@ -311,7 +310,7 @@ describe('punkt 3 i #2766: svaret bare på varselet i en kravversjon som ikke se
     expect(s.avvisning('BH', bareVarselet(k2, p))).toBeNull();
   });
 
-  it('svaret bare på varselet i K1 avvises når K2 er sendt, så varselet i K1 besvares bare gjennom K2', () => {
+  it('fastholder: svaret bare på varselet i K1 avvises når K2 er sendt (`FEIL_KRAVREFERANSE`)', () => {
     const { s, k1 } = medToVersjoner();
     const u = s.u();
     expect(s.avvisning('BH', bareVarselet(k1, postenI(u, k1)))).toEqual({
@@ -330,7 +329,7 @@ describe('punkt 4 i #2766: et krav lagt til som viser til et varsel med senere d
     return { s, v: s.u().spor.vederlag.kravpostvarsler.at(-1)!.id };
   }
 
-  it('kravet sendt 25.9 kan vise til V, og kontrollen godtar det (rekkefølgen i journalen, OV-U98)', () => {
+  it('fastholder: kravet sendt 25.9 kan vise til V sendt 28.9, i kommandoen og kontrollen', () => {
     const { s, v } = medVarselet();
     expect(
       s.avvisning(
@@ -350,12 +349,12 @@ describe('punkt 4 i #2766: et krav lagt til som viser til et varsel med senere d
     });
   });
 
-  it('kravet sendt 25.9 uten valg avvises ikke, fordi V er sendt etter kravet (`varselvalgetMangler`)', () => {
+  it('fastholder: kravet sendt 25.9 uten valg avvises ikke, fordi `varselvalgetMangler` leser datoen V ble sendt', () => {
     const { s } = medVarselet();
     expect(s.avvisning('TE', lagtTil('2026-09-25', P1('regningsarbeid')))).toBeNull();
   });
 
-  it('kontrollsak: kravet sendt 29.9 uten valg avvises, fordi V er sendt før', () => {
+  it('fastholder: kravet sendt 29.9 uten valg avvises, fordi V er sendt før', () => {
     const { s } = medVarselet();
     expect(s.avvisning('TE', lagtTil('2026-09-29', P1('regningsarbeid')))).toMatchObject({
       regel: 'VARSELVALGET_MANGLER',
