@@ -11,7 +11,12 @@ import {
   type Vederlagsresultat,
 } from './typer.ts';
 import { UgyldigVurdering } from './feil.ts';
-import { denAndreRegelen, justerteEnhetspriser, METODER } from '../spor/vederlag/format.ts';
+import {
+  beloepILaget,
+  denAndreRegelen,
+  justerteEnhetspriser,
+  METODER,
+} from '../spor/vederlag/format.ts';
 import type { Oppgjoersform, Varselhjemmel, Vederlagsvarselhjemmel } from '../typer.ts';
 import type { Regelsett } from './regelsett.ts';
 
@@ -318,15 +323,13 @@ function postresultater(svar: Vederlagssvar, p: Preklusjon): Postresultat[] {
         ? null
         : beregnGodkjentBeloep(post.vurdering, krevd, beloep(post.godkjent_beloep));
     // OV-U106: uten fast sum er begrensningen uten beløp.
-    const iFoerste =
+    const begrenset =
       erProduktivitet(post) && p.produktivitet
-        ? fastSum(post)
-          ? (beloep(post.begrenset_beloep) ?? NULL_OERE)
-          : null
-        : godkjent;
+        ? { begrenset: fastSum(post) ? (beloep(post.begrenset_beloep) ?? NULL_OERE) : null }
+        : {};
     const lag: Postlag[] = Array.from({ length: antall }, (_, i) => ({
       lag: i + 1,
-      beloep: i + 1 < foerste ? NULL_OERE : i + 1 === foerste ? iFoerste : godkjent,
+      beloep: beloepILaget({ godkjent, ...begrenset }, foerste, i + 1),
     }));
     return { post, krevd, lag };
   });

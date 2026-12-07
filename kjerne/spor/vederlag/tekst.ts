@@ -39,6 +39,7 @@ import type { Linjeledd, Sporslinje } from '../../frosset/linje.ts';
 import { FORHOLDET, INNLEDNINGEN, kroner, OVERSIKTEN } from '../../frosset/tekst.ts';
 import { begrensningen } from './frysing.ts';
 import {
+  beloepeneILagene,
   harProduktivitetspost,
   innsigelsenIVederlaget,
   innholdIVederlaget,
@@ -450,11 +451,12 @@ function cellenUtenBeloep(
  * og regnes ikke med i summen, og laget der en innsigelse rammer posten, har ingen kolonne
  * (punkt 4 og 5). Summen står med minst to poster med beløp (V7). Cellene står som tekst, adskilt
  * med tabulator, så tabellen fryses med brevteksten, med nøkkelen til posten i hver rad (svaret
- * 16.11 i #1997).
+ * 16.11 i #1997). Beløpet i en celle er beløpet posten har i laget i utregningen i svaret (OV-U31).
  */
 function oversikt(
   krav: Krav,
   beloepene: Lagbeloep[],
+  utregning: Record<string, unknown>,
   standpunkter: readonly Standpunkt[],
   etiketten: (lag: number) => string | null,
   laget: (standpunkt: string) => number | null
@@ -478,15 +480,10 @@ function oversikt(
     ),
   ].sort((a, b) => a - b);
   const kolonner = lagene.length ? lagene : [0];
-  // Beløpet for posten i laget: det siste i laget eller før.
-  const iLaget = (post: string, lag: number): Oere | undefined => {
-    const b = beloepene
-      .filter((x) => x.post === post && (x.plass ?? 0) <= lag)
-      .reduce<
-        Lagbeloep | undefined
-      >((x, y) => (x && (x.plass ?? 0) > (y.plass ?? 0) ? x : y), undefined);
-    return b && beloep(b.beloep)!;
-  };
+  // Uten lag har utregningen ett lag, som er kolonnen.
+  const iUtregningen = beloepeneILagene(utregning);
+  const iLaget = (p: PostenIOversikten, lag: number): Oere | null =>
+    beloep(iUtregningen.get(p.kravpost?.id ?? p.post)?.[Math.max(lag, 1) - 1]);
   /** Postene med beløp: det krevde og det godkjente i hver kolonne, i øre. */
   const medBeloep: { krevd: Oere; godkjent: Oere[] }[] = [];
   const rader = poster.map((p) => {
@@ -502,8 +499,8 @@ function oversikt(
         ),
       ];
     }
-    const godkjent = kolonner.map((lag) => iLaget(p.post, lag));
-    if (p.krevd === null || godkjent.some((g) => g === undefined))
+    const godkjent = kolonner.map((lag) => iLaget(p, lag));
+    if (p.krevd === null || godkjent.some((g) => g === null))
       throw new KanIkkeUttrykkes(`tabellen har ikke et beløp for ${p.navn} i hvert lag`);
     const rad = { krevd: p.krevd, godkjent: godkjent as Oere[] };
     medBeloep.push(rad);

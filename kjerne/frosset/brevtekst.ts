@@ -461,7 +461,7 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
     // `godkjent` (tilbudet er ikke akseptert) står ikke i brevet.
     if (p.art === 'beloep') {
       if (p.godkjent !== undefined) {
-        beloepene.push({ post: punktetFor(p, sporet, krav), plass, beloep: p.godkjent });
+        beloepene.push({ post: punktetFor(p, sporet, krav), plass });
         iTabellen.push({ plass, post: sporet.posten?.(p) });
       }
       continue;
@@ -486,8 +486,7 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
     if (p.art === 'rettidighet' && p.hjemmel === '34.1.3' && !p.iTide) {
       // OV-U106: uten fast sum er begrensningen uten beløp, og innsigelsen sier alt. LV-U97
       // punkt 3: beløpet etter begrensningen står i tabellen.
-      if (p.begrenset !== undefined)
-        beloepene.push({ post: 'produktivitet', plass, beloep: p.begrenset });
+      if (p.begrenset !== undefined) beloepene.push({ post: 'produktivitet', plass });
       // Designdelen i VS-U86, U-9 i BF-48: TEs siste opplysning om kunnskapsdatoen før svaret,
       // etter beløpet, så «etter dette» viser til innsigelsen (LV-U78).
       const kunnskapsdato = t.saken.sisteKunnskapsdato;
@@ -511,6 +510,7 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
     : (sporet.oversikt?.(
         krav,
         beloepene.map((b) => ({ ...b, plass: iSporet(b.plass) })),
+        s.utregning,
         s.standpunkter,
         (lag) => (ettLag ? null : etikett(lag + fra.forskyvning)),
         (standpunkt) => iSporet(plassen(standpunkt))
