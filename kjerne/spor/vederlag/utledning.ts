@@ -554,6 +554,38 @@ export function standpunkteneTilVarslene(
 }
 
 /**
+ * Byggherrens siste standpunkt til varselet for hver kravpost i `svarene` på vederlaget, valgt av
+ * innsamleren (`svareneFoer`, #2750), og til varselet etter § 34.1.2 og § 34.1.3
+ * (`sisteStandpunktTilVarslene`). Standpunktet i et svar foran et eldre krav som er varselet for
+ * kravposten, regnes ikke (OV-U120). En påberopelse som sto mot varselet før en retting, står også
+ * mot varselet etter den (MM-U64). `kjentFoer` er som i innsamleren (VS-U81).
+ */
+export function standpunkteneISvarene(
+  u: Utledning,
+  svarene: readonly { s: Svar; dag: string; lagtTil: boolean; paaVarselet: boolean }[],
+  { sendt, kjentFoer }: { sendt: string | null; kjentFoer?: string }
+): StandpunktTilVarselet[] {
+  const { krav, kravUtenforRekken } = u.spor.vederlag;
+  const plass = new Map([...dokumenterI(u.journal)].map((d, i) => [d.id, i]));
+  // A3 i #2509.
+  const eldre = varslerIEldreKrav(medRettingeneTil(u, sendt), kjentFoer);
+  const vedSvaret = varslerIEldreKravVedSvarene(u, kjentFoer);
+  return sisteStandpunktTilVarslene(
+    svarene.map((x) => ({
+      ...x,
+      s: utenStandpunkterForanEldreKrav(x.s, eldre, plass, vedSvaret[x.s.id]),
+    })),
+    // VS-U77 punkt 34: også en kravpost som er trukket i en senere versjon, for et svar på en
+    // eldre versjon (OV-U103). Kravposten har samme id i alle versjonene.
+    [
+      ...new Map(
+        [...kravUtenforRekken, ...krav].flatMap(kravposterI).map((p) => [p.id, p])
+      ).values(),
+    ]
+  );
+}
+
+/**
  * VS-U86 punkt 14 (VS-U82): det egne utsagnet om kunnskapsdatoen viser bakover til varselet etter
  * § 34.1.3 eller til et vederlagskrav med posten etter annet ledd. Datoen i vederlagskravet står
  * bare i den første versjonen som krever posten (D-2 i BF-48, VS-U85).

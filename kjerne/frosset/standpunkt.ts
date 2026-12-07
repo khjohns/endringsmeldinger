@@ -25,6 +25,7 @@ import { FRYSING_I_FRISTEN } from '../spor/frist/frysing.ts';
 import { erKravpostvarselhjemmel, erVederlagsvarselhjemmel } from '../typer.ts';
 import type {
   Enighetsgrunnlag,
+  Hjemmel,
   Kravpostvarselhjemmel,
   Krav,
   Kravpost,
@@ -63,6 +64,16 @@ export interface StandpunktTilVarselet {
   hjemmel: Vederlagsvarselhjemmel;
   iTide: boolean;
   /** Brevet standpunktet står i. */
+  dokument: string;
+}
+
+/**
+ * Byggherrens innsigelse mot varselet eller kravposten `gjelder` etter `hjemmel` som står før brevet,
+ * med brevet den først ble gjort gjeldende i (`innsigelseneFoer` i utledningen, #2750).
+ */
+export interface InnsigelseFoer {
+  gjelder: string;
+  hjemmel: Hjemmel;
   dokument: string;
 }
 
