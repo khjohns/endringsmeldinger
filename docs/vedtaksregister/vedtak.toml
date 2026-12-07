@@ -43842,3 +43842,71 @@ navn = "C"
 tekst = '''
 En ny versjon av kravet registreres ikke som enighet, også når den stemmer med byggherrens svar. Totalentreprenøren godtar svaret med aksepten.'''
 anbefalt = true
+
+[[gruppe.vedtak]]
+id = "LV-U97"
+dato = 2026-12-06
+hvem = "oppdragsgiver"
+kilde = ["#2731"]
+klasse = "vedtak"
+sporsmal = '''
+Lagt fram i tekst 06.12 som E1 i et samlet utkast etter prototypen av brevform C (#2731), med spørsmålene og svarene foran i vurderingsfila. Utkastet sa bare budskapet, fordi oppdragsgiver 06.12 skrev: «Merk at ordlyd er design; kun budskapet er vedtak». Oppdragsgiver kunne svare «ja» med rettelser per punkt.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 06.12, ordrett: «Ja». Svaret gjelder hele utkastet. Valgt: A, E1 i utkastet.'''
+forhold = [{ art = "endrer", vedtak = "lv-u85" }]
+folge = '''
+Endrer punkt 9 og 10 i samlevedtaket for oppbygningen og lagene. I tråd med MM-U60 punkt 7. Spørsmålene, svarene og utkastet står i [vurderingsfila](../vedtaksregister/vurdering-brevform-c-2026-12-06.md). Ordlyden og tabellens kolonner er design og står i prototypen [brevform-c.html](../design/prototyper/brevform-c.html).'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+(1) Byggherrens svar på et krav om justering av vederlaget meddeler beløpene i en tabell, også når svaret har én kravpost eller ett lag. Tabellen er en del av brevteksten. (2) Tabellen viser for hver kravpost det krevde beløpet fra kravet og beløpet byggherren godkjenner, og sier hvilket lag beløpet står i. Står beløpet for en kravpost i flere lag, viser tabellen hvert av dem. (3) Svaret gjentar ikke beløpene i en setning ved kravposten. (4) En kravpost uten fast beløp står i tabellen uten beløp og regnes ikke med i summen. (5) I et lag der en innsigelse rammer kravposten, framgår det av innsigelsen og følgen etter LV-U98 at byggherren ikke godkjenner noe beløp. (6) Totalentreprenørens krav meddeler de krevde beløpene i samme form. Forhold: endrer LV-U85 punkt 9 og 10. I tråd med MM-U60 punkt 7.'''
+anbefalt = true
+
+[[gruppe.vedtak]]
+id = "LV-U98"
+dato = 2026-12-06
+hvem = "oppdragsgiver"
+kilde = ["#2731"]
+klasse = "vedtak"
+sporsmal = '''
+Lagt fram i tekst 06.12 som E2 i et samlet utkast etter prototypen av brevform C (#2731), med spørsmålene og svarene foran i vurderingsfila, blant dem oppdragsgivers tekst om lagene og svaret B på spørsmål S1 om følgen etter punkt 34.4. Utkastet sa bare budskapet, fordi oppdragsgiver 06.12 skrev: «Merk at ordlyd er design; kun budskapet er vedtak». Oppdragsgiver kunne svare «ja» med rettelser per punkt.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 06.12, ordrett: «Ja». Svaret gjelder hele utkastet. Valgt: A, E2 i utkastet.'''
+forhold = [{ art = "presiserer", vedtak = "ov-u115" }]
+folge = '''
+Presiserer punkt 11 og 23 i samlevedtaket for vederlagsmetoden. I tråd med LV-U85 punkt 2. Spørsmålene, svarene og utkastet står i [vurderingsfila](../vedtaksregister/vurdering-brevform-c-2026-12-06.md). Ordlyden, også bestemmelsen om regningsarbeid det vises til etter punkt 34.4, avklares senere og er design.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+(1) Påberoper byggherren at et varsel om vederlagsjustering ikke ble gitt eller kom for sent, meddeler svaret i samme setning følgen byggherren gjør gjeldende for kravet eller kravposten. Følgen er byggherrens standpunkt. Løsningen avgjør ikke om den inntrer. (2) Følgen er: etter punkt 34.1.2, at totalentreprenøren har tapt retten til å kreve vederlagsjustering; etter punkt 34.1.3 tredje ledd, at totalentreprenøren har tapt retten til å påberope seg påløpte utgifter (OV-U115 punkt 23); etter punkt 34.3.3 første ledd, at totalentreprenøren bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til (OV-U115 punkt 23); etter punkt 34.4, at kostnadene byggherren godkjenner for kravposten, er begrenset til det byggherren måtte forstå. Bestemmelsen om regningsarbeid det vises til, avklares med ordlyden. (3) Avslår byggherren forholdet, meddeler svaret på kravet om vederlagsjustering at det etter byggherrens syn ikke er grunnlag for kravet. (4) Brevet sier etter følgen hvilke standpunkter som er subsidiære, og hvilke innsigelser de forutsetter ikke fører fram (LV-U85 punkt 2). Forhold: presiserer OV-U115 punkt 11 og 23. I tråd med LV-U85 punkt 2.'''
+anbefalt = true
+
+[[gruppe.vedtak]]
+id = "VS-U108"
+dato = 2026-12-06
+hvem = "oppdragsgiver"
+kilde = ["#2731"]
+klasse = "vedtak"
+sporsmal = '''
+Lagt fram i tekst 06.12 som E3 i et samlet utkast etter prototypen av brevform C (#2731), som oppfølging av svaret A på spørsmål S2 om punktet «Byggherren gjør ikke gjeldende at varselet kom for sent», fordi S2 ikke sa noe om en påberopelse byggherren har gjort før. Spørsmålene og svarene står foran i vurderingsfila. Anbefaling: A.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 06.12, ordrett: «Ja». Svaret gjelder hele utkastet, og i E3 anbefalingen A.'''
+forhold = [{ art = "endrer", vedtak = "vs-u96" }, { art = "endrer", vedtak = "lv-u84" }]
+folge = '''
+Endrer punkt 8 i samlevedtaket for påberopelsen av varslene og punkt 16 i samlevedtaket for det brevene meddeler, for et standpunkt uten påberopelse før. Spørsmålene, svarene og utkastet står i [vurderingsfila](../vedtaksregister/vurdering-brevform-c-2026-12-06.md).'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Byggherrens standpunkt om at et varsel kom i tide, meddeles ikke i brevet når byggherren ikke tidligere har påberopt at varselet kom for sent. Har byggherren påberopt det før, meddeler brevet at byggherren gir påberopelsen opp (VS-U96 punkt 10). Forhold: endrer VS-U96 punkt 8 og LV-U84 punkt 16 for et standpunkt uten påberopelse før.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Byggherrens standpunkt om at et varsel kom i tide, meddeles aldri i brevet, heller ikke når byggherren gir opp en påberopelse fra før. Forhold: endrer VS-U96 punkt 8, 10 og 12 og LV-U84 punkt 16.'''
