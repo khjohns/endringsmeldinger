@@ -1492,7 +1492,7 @@ const MUTASJONER: Mutasjon[] = [
         '...kolonner.map(() => kroner(tilTall(p.krevd!))),',
       ],
     ],
-    mal: ['med to kravposter står beløpet for den kravposten der tilbudet er akseptert'],
+    mal: ['LV-U97: beløpet i et delvis godkjent vederlag står i tabellen med det krevde'],
   },
   {
     id: 'F203',
@@ -9932,6 +9932,58 @@ const MUTASJONER: Mutasjon[] = [
       ["...(grunner.includes('avslaatt') ? [iTeksten.ikkeGrunnlag] : []),", '...([] as string[]),'],
     ],
     mal: ['forholdet avslått i samme brev', 'forholdet avslått i et tidligere brev'],
+  },
+  {
+    id: 'F2738a',
+    feilklasse: 'svaret med én kravpost har ikke tabellen over beløpene (LV-U97 punkt 1)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        'const oversikten = s.bareVarselet',
+        'const oversikten = s.bareVarselet || beloepene.length < 2',
+      ],
+    ],
+    mal: ['LV-U97: beløpet i et delvis godkjent vederlag står i tabellen med det krevde'],
+  },
+  {
+    id: 'F2738b',
+    feilklasse:
+      'en post uten fast beløp står med 0 kr i tabellen i stedet for oppgjørsformen (LV-U97 punkt 4, V10 i brevform C)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [
+      ['const ordet = cellenUtenBeloep(krav, p, standpunkter);', 'const ordet = kroner(0);'],
+    ],
+    mal: ['§ 34.2.2 «nei» sammen med preklusjon etter § 34.1.2'],
+  },
+  {
+    id: 'F2738c',
+    feilklasse: 'tabellen har raden «Sum» med bare én post med beløp (V7 i brevform C)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [['medBeloep.length < 2', 'medBeloep.length < 1']],
+    mal: ['LV-U97: beløpet i et delvis godkjent vederlag står i tabellen med det krevde'],
+  },
+  {
+    id: 'F2738d',
+    feilklasse:
+      'tabellen har bare kolonnen for det siste laget når den særskilte posten har beløp i to lag (LV-U97 punkt 2, V7 svar A)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [
+      [
+        'const kolonner = lagene.length ? lagene :',
+        'const kolonner = lagene.length ? lagene.slice(-1) :',
+      ],
+    ],
+    mal: ['bare § 34.1.3 påberopt: justeringen ellers er upåvirket'],
+  },
+  {
+    id: 'F2738e',
+    feilklasse:
+      'lagsetningen regner ikke med beløpet i tabellen som et standpunkt innsigelsen gjør subsidiært (LV-U85 punkt 2, LV-U97 punkt 3)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      ['const alle = [...iSporet, ...lagITeksten.iTabellen];', 'const alle = [...iSporet];'],
+    ],
+    mal: ['bare § 34.1.3 påberopt: justeringen ellers er upåvirket'],
   },
 ];
 
