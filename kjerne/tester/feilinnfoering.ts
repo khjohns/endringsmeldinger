@@ -6603,8 +6603,13 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2177e',
     feilklasse:
       'svaret på kravposten viser ikke til innsigelsen i svaret på varselet den gjentar (VS-U77 punkt 34, #2177)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['      kravposterI(krav),', '      [],']],
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      [
+        '[...kravUtenforRekken, ...krav].flatMap(kravposterI).map((p) => [p.id, p])',
+        '[].map((p: Kravpost) => [p.id, p] as const)',
+      ],
+    ],
     mal: ['viser til innsigelsen i svaret på varselet (punkt 34)'],
   },
   {
