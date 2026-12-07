@@ -43941,3 +43941,78 @@ Et svar som gjelder bare varselet, når byggherren ikke har noen innsigelse mot 
 navn = "C"
 tekst = '''
 Et svar som gjelder bare varselet, når byggherren ikke har noen innsigelse mot varselet og ikke har påberopt sent varsel før: Svaret kan sendes uten standpunkt om varselet, slik VS-U108 lyder.'''
+
+[[gruppe.vedtak]]
+id = "VS-U110"
+dato = 2026-12-07
+hvem = "oppdragsgiver"
+kilde = ["#2733"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst 07.12 i økta som bygger VS-U109 (#2733), spørsmål 1: «Hvilke svar bare på varselet VS-U109 gjelder.» Et svar bare på varselet kan ha et standpunkt om rettidigheten for hvert varsel og hver kravpost, en oppgivelse av en tidligere påberopelse og et standpunkt til justeringen etter punkt 34.3.3 (VS-U96 punkt 30 og 38). Forbeholdet om forholdet står av seg selv så lenge forholdet ikke er besvart (GR-U34). Varselet etter punkt 34.3.3 har svarplikt etter annet ledd: «Den part som mottar varsel om justering, skal svare uten ugrunnet opphold.» (VS-U96 punkt 39). Det gjelder svaret på et varsel som står alene og svaret bare på varselet i kravet. Anbefaling: A.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 07.12, ordrett: «A,A. For siste, sjekk ordlyd i khjohns/kontrakt». Den første A-en er svaret på spørsmål 1.'''
+forhold = [{ art = "presiserer", vedtak = "vs-u109" }]
+folge = '''
+Snevrer inn ordlyden i VS-U109 for varselet etter punkt 34.3.3, der det er svarplikt. Bygges i #2733.'''
+
+[[gruppe.vedtak.sitat]]
+kilde = "ns8407"
+tekst = "Den part som mottar varsel om justering, skal svare uten ugrunnet opphold."
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Et svar som gjelder bare varselet, kan sendes når det har minst ett av dette: en påberopelse av at et varsel kom for sent, en oppgivelse av en tidligere påberopelse, eller et standpunkt til justeringen av enhetsprisene etter punkt 34.3.3. Det avgjøres for svaret samlet: har ett varsel eller én kravpost noe av dette, kan svaret sendes, og «i tide» for de andre står ikke i brevet (VS-U108). Forbeholdet om forholdet teller ikke. Forhold: presiserer VS-U109, og snevrer inn ordlyden for varselet etter punkt 34.3.3, der det er svarplikt.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Etter ordlyden i VS-U109: svaret kan bare sendes når byggherren har en innsigelse mot varselet eller gir opp en tidligere. Et svar som bare godtar eller bestrider justeringen etter punkt 34.3.3, tilbys ikke. Forhold: endrer VS-U96 punkt 30, 33 og 39.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Som A, men brevet sier også «i tide» for de andre varslene eller kravpostene når svaret har en innsigelse. Forhold: unntak fra VS-U108.'''
+
+[[gruppe.vedtak]]
+id = "LV-U99"
+dato = 2026-12-07
+hvem = "oppdragsgiver"
+kilde = ["#2737"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst 07.12 i økta som bygger VS-U109 (#2733), spørsmål 2: følgen etter punkt 34.4 i LV-U98 punkt 2. Punkt 34.4 første ledd sier: «Byggherren skal varsles før regningsarbeidet igangsettes.» Den sier ikke hva som skjer når varselet ikke gis, og punkt 30 har ingen slik følge for varselet. Det nærmeste er punkt 30.3.1 tredje ledd, som gjelder oppgavene over påløpte kostnader: «… har han bare krav på dekning av de utgifter byggherren måtte forstå at totalentreprenøren har hatt, med tillegg av påslag til dekning av indirekte kostnader, risiko og fortjeneste». Følgen er byggherrens standpunkt, og løsningen avgjør ikke om den inntrer (LV-U98 punkt 1, OV-U115 punkt 11). Anbefaling: A.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 07.12, ordrett: «A,A. For siste, sjekk ordlyd i khjohns/kontrakt». Den andre A-en er svaret på spørsmål 2.'''
+forhold = [{ art = "presiserer", vedtak = "lv-u98" }]
+folge = '''
+Presiserer punkt 2 i LV-U98 for punkt 34.4. Ordlyden er design. Bygges i #2737.'''
+
+[[gruppe.vedtak.sitat]]
+kilde = "ns8407"
+tekst = "Byggherren skal varsles før regningsarbeidet igangsettes."
+
+[[gruppe.vedtak.sitat]]
+kilde = "ns8407"
+tekst = "har han bare krav på dekning av de utgifter byggherren måtte forstå at totalentreprenøren har hatt, med tillegg av påslag til dekning av indirekte kostnader, risiko og fortjeneste"
+utdrag = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Følgen byggherren gjør gjeldende etter punkt 34.4, er at totalentreprenøren bare har krav på dekning av de utgiftene byggherren måtte forstå at totalentreprenøren har hatt, med tillegg av påslag til dekning av indirekte kostnader, risiko og fortjeneste, og brevet viser til punkt 30.3.1 tredje ledd med «jf.». Forhold: fullfører LV-U98 punkt 2.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Samme følge uten henvisningen til punkt 30.3.1 tredje ledd. Forhold: presiserer LV-U98 punkt 2.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Ingen følgesetning etter punkt 34.4; byggherren sier følgen i begrunnelsen. Forhold: endrer LV-U98 punkt 1 og 2 for punkt 34.4.'''
