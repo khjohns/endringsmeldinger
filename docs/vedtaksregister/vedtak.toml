@@ -44097,3 +44097,35 @@ navn = "B"
 tekst = '''
 Det registrerte «i tide» regnes som en oppgivelse, fordi det ble lagt inn sist. Det nye brevet sier da ingenting om varselet.'''
 forkastet = true
+
+[[gruppe.vedtak]]
+id = "OV-U136"
+dato = 2026-12-07
+hvem = "oppdragsgiver"
+kilde = ["#2737", "#2756"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst 07.12 av orkestratoren, spørsmål 1, etter at økta som bygde #2737 (PR #2756) fant feilen. Bakgrunn ordrett: «OV-U115 punkt 23 (og VS-U56, som OV-U115 samler) sier: «Etter byggherrens syn har totalentreprenøren da bare krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til (punkt 34.3.3 annet ledd).» Etter kontraktsteksten står denne følgen i punkt 34.3.3 første ledd, annet punktum. Annet ledd er svarplikten for den som mottar varselet. Brevene bruker ikke henvisningen (PR #2756).» I meldingen til oppdragsgiver sto det, ordrett: «Følgen («bare krav på slik justering av enhetsprisen som den andre parten måtte forstå …») står i punkt 34.3.3 første ledd, annet punktum. Annet ledd gjelder svarplikten for den som mottar varselet.» Styrer: om vedtaksfila viser til riktig ledd når en senere økt bygger etter punkt 23.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 07.12, ordrett: «A, A, ja og du kan merge kjerne og vedtak også på forhånd». Den første A-en er svaret på spørsmål 1.'''
+forhold = [{ art = "endrer", vedtak = "ov-u115" }]
+folge = '''
+Endrer bare henvisningen i punkt 23 i samlevedtaket for vederlagsmetoden; innholdet ellers er uendret. Brevene bruker ikke henvisningen.'''
+
+[[gruppe.vedtak.sitat]]
+kilde = "ns8407"
+tekst = "bare krav på slik justering av enhetsprisen som den andre parten måtte forstå"
+utdrag = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Henvisningen i OV-U115 punkt 23 er punkt 34.3.3 første ledd, ikke annet ledd. Innholdet ellers er uendret. Forhold: endrer OV-U115 (bare henvisningen i punkt 23).'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Vedtaket står som det er. Feilen er kjent og påvirker ikke brevene.'''
+forkastet = true
