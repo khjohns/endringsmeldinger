@@ -29,6 +29,7 @@ export const RADENE: Lesbar[] = [
   ],
   ['spor/b.ts:annen', 'relasjon', 'dag'],
   ['spor/a.ts', 'relasjon', 'eldre annet'],
+  ['spor/b.ts:ytre.indre', 'relasjon', 'x'],
 ];
 """
 
@@ -84,6 +85,12 @@ const MUTASJONER: Mutasjon[] = [
     fil: 'src/x.ts',
     endringer: [["return 'brevet';", "return '';"]],
   },
+  {
+    id: 'F5',
+    feilklasse: 'eldre er ikke eksportert',
+    fil: `${K}/spor/a.ts`,
+    endringer: [['export function eldre(y) {', 'function eldre(y) {']],
+  },
 ];
 """
 
@@ -97,7 +104,7 @@ def _tre(rot: pathlib.Path) -> pathlib.Path:
         "rader": [
             {"id": "RA-01", "regelkoder": ["KODE_A"], "funksjoner": None, "kilder": ["XX-U1", "AV-1"]},
             {"id": "RA-02", "regelkoder": None, "funksjoner": ["kjerne/spor/a.ts#hent"], "kilder": []},
-            {"id": "RA-03", "regelkoder": None, "funksjoner": ["kjerne/spor/a.ts#eldre"], "kilder": []},
+            {"id": "RA-03", "regelkoder": None, "funksjoner": ["kjerne/spor/a.ts#eldre", "kjerne/spor/b.ts#annen"], "kilder": []},
             {"id": "RA-04", "regelkoder": ["KODE_B"], "funksjoner": ["kjerne/spor/a.ts#hent"], "kilder": []},
         ],
     }
@@ -167,7 +174,7 @@ def test_fil_og_funksjon_treffer_bare_funksjonen_ikke_resten_av_fila(tmp_path):
     assert treff["Bevis-sakene,"] == ["F-3"]
     # Konstanten ELDRE står i leserlista til raden for journal.
     assert treff["LESBART"] == ["Utledning · utsagn · journal", "spor/a.ts · relasjon · eldre annet"]
-    assert treff["Feilinnføringene"] == ["F2"]
+    assert treff["Feilinnføringene"] == ["F2", "F5"]
 
 
 def test_funksjonsnavnet_alene_og_stien_til_fila(tmp_path):
@@ -177,9 +184,9 @@ def test_funksjonsnavnet_alene_og_stien_til_fila(tmp_path):
     assert _ider(folgefiler.sok(rot, ["hent"]))["LESBART"] == ["spor/a.ts:hent · relasjon · dag"]
     sti = _ider(folgefiler.sok(rot, ["kjerne/spor/a.ts"]))
     assert sti["Radene"] == ["RA-02", "RA-03", "RA-04"]
-    assert sti["Feilinnføringene"] == ["F1", "F2"]
-    assert _ider(folgefiler.sok(rot, ["a.ts"]))["Feilinnføringene"] == ["F1", "F2"]
-    assert _ider(folgefiler.sok(rot, ["kjerne/spor"]))["Feilinnføringene"] == ["F1", "F2", "F3"]
+    assert sti["Feilinnføringene"] == ["F1", "F2", "F5"]
+    assert _ider(folgefiler.sok(rot, ["a.ts"]))["Feilinnføringene"] == ["F1", "F2", "F5"]
+    assert _ider(folgefiler.sok(rot, ["kjerne/spor"]))["Feilinnføringene"] == ["F1", "F2", "F3", "F5"]
 
 
 def test_linja_i_lesbart_er_linja_med_treffet(tmp_path):
@@ -232,7 +239,7 @@ def test_fil_og_funksjon_treffer_en_fra_streng_som_nevner_funksjonen(tmp_path):
     tekst = (rot / folgefiler.FEILINNFORING).read_text()
     (rot / folgefiler.FEILINNFORING).write_text(tekst.replace("return y * 2;", "eldre(y);"))
     treff = _ider(folgefiler.sok(rot, ["kjerne/spor/a.ts#eldre"]))
-    assert treff["Feilinnføringene"] == ["F2"]
+    assert treff["Feilinnføringene"] == ["F2", "F5"]
     assert _ider(folgefiler.sok(rot, ["kjerne/spor/b.ts#eldre"]))["Feilinnføringene"] == []
 
 
@@ -270,3 +277,27 @@ def test_rad_id_gir_raden_og_funksjonene_i_den_ikke_andre_rader(tmp_path):
     assert treff["Radene"] == ["RA-02"]
     assert treff["Bevis-sakene,"] == ["F-2"]
     assert treff["Feilinnføringene"] == ["F1"]
+
+
+def test_rekkefolgen_paa_nokler_endrer_ikke_treffene(tmp_path):
+    folgefiler = last("folgefiler")
+    rot = _tre(tmp_path)
+    forst = _ider(folgefiler.sok(rot, ["kjerne/spor/a.ts", "KODE_A"]))
+    sist = _ider(folgefiler.sok(rot, ["KODE_A", "kjerne/spor/a.ts"]))
+    assert forst == sist
+    # Funksjonen b.ts#annen i RA-03 kommer bare med for en regelkode eller rad-ID som traff RA-03.
+    assert "spor/b.ts:annen · relasjon · dag" not in forst["LESBART"]
+
+
+def test_indre_funksjon_i_lesbart_treffer_navnet(tmp_path):
+    folgefiler = last("folgefiler")
+    rot = _tre(tmp_path)
+    assert _ider(folgefiler.sok(rot, ["indre"]))["LESBART"] == ["spor/b.ts:ytre.indre · relasjon · x"]
+    assert _ider(folgefiler.sok(rot, ["kjerne/spor/b.ts#indre"]))["LESBART"] == ["spor/b.ts:ytre.indre · relasjon · x"]
+
+
+def test_anker_paa_en_deklarasjon_tilskrives_den_funksjonen(tmp_path):
+    folgefiler = last("folgefiler")
+    rot = _tre(tmp_path)
+    assert _ider(folgefiler.sok(rot, ["hent"]))["Feilinnføringene"] == ["F1"]
+    assert _ider(folgefiler.sok(rot, ["eldre"]))["Feilinnføringene"] == ["F2", "F5"]

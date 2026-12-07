@@ -71,7 +71,8 @@ class Nokkel:
             return False
         if funksjon is None:
             return bool(self.fil)
-        return not self.funksjon or funksjon == self.funksjon
+        # En indre funksjon heter `ytre.indre` i LESBART.
+        return not self.funksjon or self.funksjon in funksjon.split(".")
 
 
 def _linje(tekst: str, posisjon: int) -> int:
@@ -101,11 +102,12 @@ def regler(rot: pathlib.Path, nokler: list[Nokkel]) -> tuple[list, set[str], set
         for n in nokler:
             if n.art == "rad" and rad["id"] == n.tekst:
                 grunner.append("rad-ID")
-            if n.art == "regelkode" and n.tekst in (rad.get("regelkoder") or []):
+            elif n.art == "regelkode" and n.tekst in (rad.get("regelkoder") or []):
                 grunner.append(f"regelkode {n.tekst}")
-            if n.art in ("rad", "regelkode") and grunner:
-                funksjoner |= set(rad.get("funksjoner") or [])
-            grunner += [f"funksjon {f}" for f in rad.get("funksjoner") or [] if n.treffer_sted(*_sted(f))]
+            else:
+                grunner += [f"funksjon {f}" for f in rad.get("funksjoner") or [] if n.treffer_sted(*_sted(f))]
+                continue
+            funksjoner |= set(rad.get("funksjoner") or [])
         if grunner:
             rader.add(rad["id"])
             kilder |= set(rad["kilder"]) & vedtak
@@ -225,7 +227,8 @@ def _toppfunksjon(kilde: str, fra: str) -> str | None:
         posisjon = kilde.find(forste)
     if posisjon < 0:
         return None
-    for linje in reversed(kilde[:posisjon].split("\n")):
+    linjeslutt = kilde.find("\n", posisjon)
+    for linje in reversed(kilde[: linjeslutt if linjeslutt >= 0 else None].split("\n")):
         navn = TOPPFUNKSJON.match(linje)
         if navn:
             return navn.group(1)
