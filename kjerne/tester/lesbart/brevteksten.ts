@@ -286,7 +286,13 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['frosset/brevtekst.ts'],
   ],
   // Svaret 16.11 i #1997: leseren kontrollerer nøklene i punktet med tabellen.
-  ['frosset/tekst.ts', 'brevtekst', 'OVERSIKTEN', ['frosset/brevtekst.ts', 'format/leser.ts']],
+  // og i vederlagskravet etter LV-U97 punkt 6.
+  [
+    'frosset/tekst.ts',
+    'brevtekst',
+    'OVERSIKTEN',
+    ['frosset/brevtekst.ts', 'format/leser.ts', 'spor/vederlag/tekst.ts'],
+  ],
   [
     'Avsnitt',
     'brevtekst',
@@ -434,7 +440,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'VEDERLAGSKRAVETS_ORDLYD',
     'brevtekst',
-    'kravetOm begrunnelse justeringsoverskrift saerskiltOverskrift riggoverskrift saerskiltPost kravpostbeskrivelse tilbud enhetspriser varselOmEnhetspriser varslerOmEnhetspriser anslag regningsarbeid varselOmRegningsarbeid varslerOmRegningsarbeid kostnadsoverslag varslene trukketPost saerskilt saerskiltEtterRegel trukketSaerskilt rigg tilbudtePoster posterEtterBeregningsregel postbeloep saerskiltBeloep riggbeloep kravetsBeloep',
+    'kravetOm begrunnelse justeringsoverskrift saerskiltOverskrift riggoverskrift saerskiltPost kravpostbeskrivelse beloepene enhetspriser varselOmEnhetspriser varslerOmEnhetspriser anslag regningsarbeid varselOmRegningsarbeid varslerOmRegningsarbeid kostnadsoverslag varslene trukketPost saerskilt saerskiltEtterRegel trukketSaerskilt tilbudtePoster posterEtterBeregningsregel postbeloep saerskiltBeloep riggbeloep kravetsBeloep',
     ['spor/vederlag/tekst.ts'],
   ],
   ['VEDERLAGSKRAVETS_ORDLYD.varslene', 'brevtekst', '34.1.2 34.1.3', ['spor/vederlag/tekst.ts']],

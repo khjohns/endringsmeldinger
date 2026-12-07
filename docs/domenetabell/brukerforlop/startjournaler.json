@@ -280,19 +280,30 @@
               },
               {
                 "gjelder": "1975bfcf-0000-4000-8000-000000000011",
-                "punkt": "P1",
+                "punkt": "beloepene",
                 "overskrift": "2. Vederlagsjustering",
-                "laast": "2. Vederlagsjustering\n\nP1 Kravposten i bevis-saken. Totalentreprenøren tilbyr 100 000 kr eks. mva.",
+                "laast": "2. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "1975bfcf-0000-4000-8000-000000000011",
+                "punkt": "oversikt",
+                "laast": "Post\tKrevd\nP1 Kravposten i bevis-saken\t100 000 kr",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "kravpost",
-                      "betegnelse": "P1",
-                      "fortsettelse": " Kravposten i bevis-saken. Totalentreprenøren tilbyr 100 000 kr eks. mva."
-                    }
+                  "art": "tabell",
+                  "rader": [
+                    [
+                      "Post",
+                      "Krevd"
+                    ],
+                    [
+                      "P1 Kravposten i bevis-saken",
+                      "100 000 kr"
+                    ]
                   ]
-                }
+                },
+                "poster": [
+                  "P1"
+                ]
               },
               {
                 "gjelder": "1975bfcf-0000-4000-8000-000000000011",
@@ -1752,19 +1763,30 @@
               },
               {
                 "gjelder": "1b75c2f5-0000-4000-8000-000000000011",
-                "punkt": "P1",
+                "punkt": "beloepene",
                 "overskrift": "2. Vederlagsjustering",
-                "laast": "2. Vederlagsjustering\n\nP1 Kravposten i bevis-saken. Totalentreprenøren tilbyr 100 000 kr eks. mva.",
+                "laast": "2. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "1b75c2f5-0000-4000-8000-000000000011",
+                "punkt": "oversikt",
+                "laast": "Post\tKrevd\nP1 Kravposten i bevis-saken\t100 000 kr",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "kravpost",
-                      "betegnelse": "P1",
-                      "fortsettelse": " Kravposten i bevis-saken. Totalentreprenøren tilbyr 100 000 kr eks. mva."
-                    }
+                  "art": "tabell",
+                  "rader": [
+                    [
+                      "Post",
+                      "Krevd"
+                    ],
+                    [
+                      "P1 Kravposten i bevis-saken",
+                      "100 000 kr"
+                    ]
                   ]
-                }
+                },
+                "poster": [
+                  "P1"
+                ]
               },
               {
                 "gjelder": "1b75c2f5-0000-4000-8000-000000000011",
@@ -2440,19 +2462,30 @@
               },
               {
                 "gjelder": "1475b7f0-0000-4000-8000-000000000011",
-                "punkt": "P1",
+                "punkt": "beloepene",
                 "overskrift": "2. Vederlagsjustering",
-                "laast": "2. Vederlagsjustering\n\nP1 Kravposten i bevis-saken. Totalentreprenøren tilbyr 100 000 kr eks. mva.",
+                "laast": "2. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "1475b7f0-0000-4000-8000-000000000011",
+                "punkt": "oversikt",
+                "laast": "Post\tKrevd\nP1 Kravposten i bevis-saken\t100 000 kr",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "kravpost",
-                      "betegnelse": "P1",
-                      "fortsettelse": " Kravposten i bevis-saken. Totalentreprenøren tilbyr 100 000 kr eks. mva."
-                    }
+                  "art": "tabell",
+                  "rader": [
+                    [
+                      "Post",
+                      "Krevd"
+                    ],
+                    [
+                      "P1 Kravposten i bevis-saken",
+                      "100 000 kr"
+                    ]
                   ]
-                }
+                },
+                "poster": [
+                  "P1"
+                ]
               },
               {
                 "gjelder": "1475b7f0-0000-4000-8000-000000000011",
@@ -2950,19 +2983,30 @@
             "brevtekst": [
               {
                 "gjelder": "2075cad4-0000-4000-8000-00000000000b",
-                "punkt": "P1",
+                "punkt": "beloepene",
                 "overskrift": "1. Vederlagsjustering",
-                "laast": "1. Vederlagsjustering\n\nP1 Kravposten i bevis-saken. Totalentreprenøren tilbyr 100 000 kr eks. mva.",
+                "laast": "1. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "2075cad4-0000-4000-8000-00000000000b",
+                "punkt": "oversikt",
+                "laast": "Post\tKrevd\nP1 Kravposten i bevis-saken\t100 000 kr",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "kravpost",
-                      "betegnelse": "P1",
-                      "fortsettelse": " Kravposten i bevis-saken. Totalentreprenøren tilbyr 100 000 kr eks. mva."
-                    }
+                  "art": "tabell",
+                  "rader": [
+                    [
+                      "Post",
+                      "Krevd"
+                    ],
+                    [
+                      "P1 Kravposten i bevis-saken",
+                      "100 000 kr"
+                    ]
                   ]
-                }
+                },
+                "poster": [
+                  "P1"
+                ]
               },
               {
                 "gjelder": "2075cad4-0000-4000-8000-00000000000b",
@@ -3581,19 +3625,30 @@
               },
               {
                 "gjelder": "a46c0d44-0000-4000-8000-00000000000b",
-                "punkt": "P1",
+                "punkt": "beloepene",
                 "overskrift": "2. Vederlagsjustering",
-                "laast": "2. Vederlagsjustering\n\nP1 Kravposten i bevis-saken. Totalentreprenøren tilbyr 125 000 kr eks. mva.",
+                "laast": "2. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "a46c0d44-0000-4000-8000-00000000000b",
+                "punkt": "oversikt",
+                "laast": "Post\tKrevd\nP1 Kravposten i bevis-saken\t125 000 kr",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "kravpost",
-                      "betegnelse": "P1",
-                      "fortsettelse": " Kravposten i bevis-saken. Totalentreprenøren tilbyr 125 000 kr eks. mva."
-                    }
+                  "art": "tabell",
+                  "rader": [
+                    [
+                      "Post",
+                      "Krevd"
+                    ],
+                    [
+                      "P1 Kravposten i bevis-saken",
+                      "125 000 kr"
+                    ]
                   ]
-                }
+                },
+                "poster": [
+                  "P1"
+                ]
               },
               {
                 "gjelder": "a46c0d44-0000-4000-8000-00000000000b",
@@ -3682,25 +3737,45 @@
               },
               {
                 "gjelder": "a46c0d44-0000-4000-8000-000000000010",
-                "punkt": "P1",
+                "punkt": "beloepene",
                 "overskrift": "3. Vederlagsjustering",
-                "laast": "3. Vederlagsjustering\n\nP1 Kravposten i bevis-saken. Totalentreprenøren tilbyr 150 000 kr eks. mva.",
+                "laast": "3. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "a46c0d44-0000-4000-8000-000000000010",
+                "punkt": "oversikt",
+                "laast": "Post\tKrevd\nP1 Kravposten i bevis-saken\t150 000 kr\nSærskilt vederlagsjustering\t40 000 kr\nSum\t190 000 kr",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "kravpost",
-                      "betegnelse": "P1",
-                      "fortsettelse": " Kravposten i bevis-saken. Totalentreprenøren tilbyr 150 000 kr eks. mva."
-                    }
+                  "art": "tabell",
+                  "rader": [
+                    [
+                      "Post",
+                      "Krevd"
+                    ],
+                    [
+                      "P1 Kravposten i bevis-saken",
+                      "150 000 kr"
+                    ],
+                    [
+                      "Særskilt vederlagsjustering",
+                      "40 000 kr"
+                    ],
+                    [
+                      "Sum",
+                      "190 000 kr"
+                    ]
                   ]
-                }
+                },
+                "poster": [
+                  "P1",
+                  "produktivitet"
+                ]
               },
               {
                 "gjelder": "a46c0d44-0000-4000-8000-000000000010",
                 "punkt": "produktivitet",
                 "overskrift": "4. Særskilt vederlagsjustering",
-                "laast": "4. Særskilt vederlagsjustering\n\nTotalentreprenøren krever i tillegg særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid med 40 000 kr eks. mva."
+                "laast": "4. Særskilt vederlagsjustering\n\nTotalentreprenøren krever i tillegg særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid."
               },
               {
                 "gjelder": "a46c0d44-0000-4000-8000-000000000010",
@@ -5929,25 +6004,45 @@
               },
               {
                 "gjelder": "986bfa60-0000-4000-8000-000000000011",
-                "punkt": "P1",
+                "punkt": "beloepene",
                 "overskrift": "3. Vederlagsjustering",
-                "laast": "3. Vederlagsjustering\n\nP1 Kravposten i bevis-saken. Totalentreprenøren tilbyr 150 000 kr eks. mva.",
+                "laast": "3. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "986bfa60-0000-4000-8000-000000000011",
+                "punkt": "oversikt",
+                "laast": "Post\tKrevd\nP1 Kravposten i bevis-saken\t150 000 kr\nSærskilt vederlagsjustering\t40 000 kr\nSum\t190 000 kr",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "kravpost",
-                      "betegnelse": "P1",
-                      "fortsettelse": " Kravposten i bevis-saken. Totalentreprenøren tilbyr 150 000 kr eks. mva."
-                    }
+                  "art": "tabell",
+                  "rader": [
+                    [
+                      "Post",
+                      "Krevd"
+                    ],
+                    [
+                      "P1 Kravposten i bevis-saken",
+                      "150 000 kr"
+                    ],
+                    [
+                      "Særskilt vederlagsjustering",
+                      "40 000 kr"
+                    ],
+                    [
+                      "Sum",
+                      "190 000 kr"
+                    ]
                   ]
-                }
+                },
+                "poster": [
+                  "P1",
+                  "produktivitet"
+                ]
               },
               {
                 "gjelder": "986bfa60-0000-4000-8000-000000000011",
                 "punkt": "produktivitet",
                 "overskrift": "4. Særskilt vederlagsjustering",
-                "laast": "4. Særskilt vederlagsjustering\n\nTotalentreprenøren krever i tillegg særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid med 40 000 kr eks. mva."
+                "laast": "4. Særskilt vederlagsjustering\n\nTotalentreprenøren krever i tillegg særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid."
               },
               {
                 "gjelder": "986bfa60-0000-4000-8000-000000000011",
@@ -6716,25 +6811,45 @@
               },
               {
                 "gjelder": "14fac519-0000-4000-8000-000000000021",
-                "punkt": "P1",
+                "punkt": "beloepene",
                 "overskrift": "3. Vederlagsjustering",
-                "laast": "3. Vederlagsjustering\n\nP1 Kravposten i bevis-saken. Totalentreprenøren tilbyr 150 000 kr eks. mva.",
+                "laast": "3. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "14fac519-0000-4000-8000-000000000021",
+                "punkt": "oversikt",
+                "laast": "Post\tKrevd\nP1 Kravposten i bevis-saken\t150 000 kr\nSærskilt vederlagsjustering\t40 000 kr\nSum\t190 000 kr",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "kravpost",
-                      "betegnelse": "P1",
-                      "fortsettelse": " Kravposten i bevis-saken. Totalentreprenøren tilbyr 150 000 kr eks. mva."
-                    }
+                  "art": "tabell",
+                  "rader": [
+                    [
+                      "Post",
+                      "Krevd"
+                    ],
+                    [
+                      "P1 Kravposten i bevis-saken",
+                      "150 000 kr"
+                    ],
+                    [
+                      "Særskilt vederlagsjustering",
+                      "40 000 kr"
+                    ],
+                    [
+                      "Sum",
+                      "190 000 kr"
+                    ]
                   ]
-                }
+                },
+                "poster": [
+                  "P1",
+                  "produktivitet"
+                ]
               },
               {
                 "gjelder": "14fac519-0000-4000-8000-000000000021",
                 "punkt": "produktivitet",
                 "overskrift": "4. Særskilt vederlagsjustering",
-                "laast": "4. Særskilt vederlagsjustering\n\nTotalentreprenøren krever i tillegg særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid med 40 000 kr eks. mva."
+                "laast": "4. Særskilt vederlagsjustering\n\nTotalentreprenøren krever i tillegg særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid."
               },
               {
                 "gjelder": "14fac519-0000-4000-8000-000000000021",
@@ -7154,25 +7269,45 @@
               },
               {
                 "gjelder": "16fac83f-0000-4000-8000-00000000000b",
-                "punkt": "P1",
+                "punkt": "beloepene",
                 "overskrift": "3. Vederlagsjustering",
-                "laast": "3. Vederlagsjustering\n\nP1 Kravposten i bevis-saken. Totalentreprenøren tilbyr 150 000 kr eks. mva.",
+                "laast": "3. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "16fac83f-0000-4000-8000-00000000000b",
+                "punkt": "oversikt",
+                "laast": "Post\tKrevd\nP1 Kravposten i bevis-saken\t150 000 kr\nSærskilt vederlagsjustering\t40 000 kr\nSum\t190 000 kr",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "kravpost",
-                      "betegnelse": "P1",
-                      "fortsettelse": " Kravposten i bevis-saken. Totalentreprenøren tilbyr 150 000 kr eks. mva."
-                    }
+                  "art": "tabell",
+                  "rader": [
+                    [
+                      "Post",
+                      "Krevd"
+                    ],
+                    [
+                      "P1 Kravposten i bevis-saken",
+                      "150 000 kr"
+                    ],
+                    [
+                      "Særskilt vederlagsjustering",
+                      "40 000 kr"
+                    ],
+                    [
+                      "Sum",
+                      "190 000 kr"
+                    ]
                   ]
-                }
+                },
+                "poster": [
+                  "P1",
+                  "produktivitet"
+                ]
               },
               {
                 "gjelder": "16fac83f-0000-4000-8000-00000000000b",
                 "punkt": "produktivitet",
                 "overskrift": "4. Særskilt vederlagsjustering",
-                "laast": "4. Særskilt vederlagsjustering\n\nTotalentreprenøren krever i tillegg særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid med 40 000 kr eks. mva."
+                "laast": "4. Særskilt vederlagsjustering\n\nTotalentreprenøren krever i tillegg særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid."
               },
               {
                 "gjelder": "16fac83f-0000-4000-8000-00000000000b",
@@ -7774,9 +7909,35 @@
             "brevtekst": [
               {
                 "gjelder": "996bfbf3-0000-4000-8000-000000000013",
-                "punkt": "P1",
+                "punkt": "beloepene",
                 "overskrift": "1. Vederlagsjustering",
-                "laast": "1. Vederlagsjustering\n\nP1 Kravposten i bevis-saken. Totalentreprenøren krever at P1 gjøres opp etter kontraktens enhetspriser, justert etter NS 8407 punkt 34.3.2. Kravet er varsel om justering av enhetsprisene etter NS 8407 punkt 34.3.3.",
+                "laast": "1. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "996bfbf3-0000-4000-8000-000000000013",
+                "punkt": "oversikt",
+                "laast": "Post\tKrevd\nP1 Kravposten i bevis-saken\tEnhetspriser",
+                "oppbygning": {
+                  "art": "tabell",
+                  "rader": [
+                    [
+                      "Post",
+                      "Krevd"
+                    ],
+                    [
+                      "P1 Kravposten i bevis-saken",
+                      "Enhetspriser"
+                    ]
+                  ]
+                },
+                "poster": [
+                  "P1"
+                ]
+              },
+              {
+                "gjelder": "996bfbf3-0000-4000-8000-000000000013",
+                "punkt": "P1",
+                "laast": "P1 Kravposten i bevis-saken. Totalentreprenøren krever at P1 gjøres opp etter kontraktens enhetspriser, justert etter NS 8407 punkt 34.3.2. Kravet er varsel om justering av enhetsprisene etter NS 8407 punkt 34.3.3.",
                 "oppbygning": {
                   "art": "avsnitt",
                   "deler": [
@@ -8091,9 +8252,40 @@
               },
               {
                 "gjelder": "996bfbf3-0000-4000-8000-00000000002e",
-                "punkt": "P1",
+                "punkt": "beloepene",
                 "overskrift": "1. Vederlagsjustering",
-                "laast": "1. Vederlagsjustering\n\nP1 Kravposten i bevis-saken. Totalentreprenøren krever at P1 gjøres opp etter kontraktens enhetspriser, justert etter NS 8407 punkt 34.3.2.",
+                "laast": "1. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "996bfbf3-0000-4000-8000-00000000002e",
+                "punkt": "oversikt",
+                "laast": "Post\tKrevd\nP1 Kravposten i bevis-saken\tEnhetspriser\nP2 Kravposten i bevis-saken\tEnhetspriser",
+                "oppbygning": {
+                  "art": "tabell",
+                  "rader": [
+                    [
+                      "Post",
+                      "Krevd"
+                    ],
+                    [
+                      "P1 Kravposten i bevis-saken",
+                      "Enhetspriser"
+                    ],
+                    [
+                      "P2 Kravposten i bevis-saken",
+                      "Enhetspriser"
+                    ]
+                  ]
+                },
+                "poster": [
+                  "P1",
+                  "P2"
+                ]
+              },
+              {
+                "gjelder": "996bfbf3-0000-4000-8000-00000000002e",
+                "punkt": "P1",
+                "laast": "P1 Kravposten i bevis-saken. Totalentreprenøren krever at P1 gjøres opp etter kontraktens enhetspriser, justert etter NS 8407 punkt 34.3.2.",
                 "oppbygning": {
                   "art": "avsnitt",
                   "deler": [
@@ -10688,19 +10880,30 @@
               },
               {
                 "gjelder": "a56e4d6e-0000-4000-8000-000000000011",
-                "punkt": "P1",
+                "punkt": "beloepene",
                 "overskrift": "2. Vederlagsjustering",
-                "laast": "2. Vederlagsjustering\n\nP1 Kravposten i bevis-saken. Totalentreprenøren tilbyr 100 000 kr eks. mva.",
+                "laast": "2. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "a56e4d6e-0000-4000-8000-000000000011",
+                "punkt": "oversikt",
+                "laast": "Post\tKrevd\nP1 Kravposten i bevis-saken\t100 000 kr",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "kravpost",
-                      "betegnelse": "P1",
-                      "fortsettelse": " Kravposten i bevis-saken. Totalentreprenøren tilbyr 100 000 kr eks. mva."
-                    }
+                  "art": "tabell",
+                  "rader": [
+                    [
+                      "Post",
+                      "Krevd"
+                    ],
+                    [
+                      "P1 Kravposten i bevis-saken",
+                      "100 000 kr"
+                    ]
                   ]
-                }
+                },
+                "poster": [
+                  "P1"
+                ]
               },
               {
                 "gjelder": "a56e4d6e-0000-4000-8000-000000000011",
@@ -11042,19 +11245,30 @@
               },
               {
                 "gjelder": "a46e4bdb-0000-4000-8000-00000000000b",
-                "punkt": "P1",
+                "punkt": "beloepene",
                 "overskrift": "2. Vederlagsjustering",
-                "laast": "2. Vederlagsjustering\n\nP1 Kravposten i bevis-saken. Totalentreprenøren tilbyr 125 000 kr eks. mva.",
+                "laast": "2. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "a46e4bdb-0000-4000-8000-00000000000b",
+                "punkt": "oversikt",
+                "laast": "Post\tKrevd\nP1 Kravposten i bevis-saken\t125 000 kr",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "kravpost",
-                      "betegnelse": "P1",
-                      "fortsettelse": " Kravposten i bevis-saken. Totalentreprenøren tilbyr 125 000 kr eks. mva."
-                    }
+                  "art": "tabell",
+                  "rader": [
+                    [
+                      "Post",
+                      "Krevd"
+                    ],
+                    [
+                      "P1 Kravposten i bevis-saken",
+                      "125 000 kr"
+                    ]
                   ]
-                }
+                },
+                "poster": [
+                  "P1"
+                ]
               },
               {
                 "gjelder": "a46e4bdb-0000-4000-8000-00000000000b",
@@ -11143,25 +11357,45 @@
               },
               {
                 "gjelder": "a46e4bdb-0000-4000-8000-000000000010",
-                "punkt": "P1",
+                "punkt": "beloepene",
                 "overskrift": "3. Vederlagsjustering",
-                "laast": "3. Vederlagsjustering\n\nP1 Kravposten i bevis-saken. Totalentreprenøren tilbyr 150 000 kr eks. mva.",
+                "laast": "3. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "a46e4bdb-0000-4000-8000-000000000010",
+                "punkt": "oversikt",
+                "laast": "Post\tKrevd\nP1 Kravposten i bevis-saken\t150 000 kr\nSærskilt vederlagsjustering\t40 000 kr\nSum\t190 000 kr",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "kravpost",
-                      "betegnelse": "P1",
-                      "fortsettelse": " Kravposten i bevis-saken. Totalentreprenøren tilbyr 150 000 kr eks. mva."
-                    }
+                  "art": "tabell",
+                  "rader": [
+                    [
+                      "Post",
+                      "Krevd"
+                    ],
+                    [
+                      "P1 Kravposten i bevis-saken",
+                      "150 000 kr"
+                    ],
+                    [
+                      "Særskilt vederlagsjustering",
+                      "40 000 kr"
+                    ],
+                    [
+                      "Sum",
+                      "190 000 kr"
+                    ]
                   ]
-                }
+                },
+                "poster": [
+                  "P1",
+                  "produktivitet"
+                ]
               },
               {
                 "gjelder": "a46e4bdb-0000-4000-8000-000000000010",
                 "punkt": "produktivitet",
                 "overskrift": "4. Særskilt vederlagsjustering",
-                "laast": "4. Særskilt vederlagsjustering\n\nTotalentreprenøren krever i tillegg særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid med 40 000 kr eks. mva."
+                "laast": "4. Særskilt vederlagsjustering\n\nTotalentreprenøren krever i tillegg særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid."
               },
               {
                 "gjelder": "a46e4bdb-0000-4000-8000-000000000010",

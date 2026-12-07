@@ -67,6 +67,15 @@
   const websak = $derived(brevhode?.websak_saksnummer);
   const deresWebsak = $derived(avsender === 'TE' ? websak : null);
   const vaarWebsak = $derived(avsender === 'BH' ? websak : null);
+  /**
+   * Navnet på tabellen: overskriften i punktet, eller den nærmeste foran, når tabellen står under
+   * overskriften i et annet punkt, som i vederlagskravet (LV-U97 punkt 6).
+   */
+  const tabellnavnet = (i: number): string | undefined =>
+    avsnitt
+      .slice(0, i + 1)
+      .findLast((a) => a.overskrift)
+      ?.overskrift?.replace(/^\d+\.\s*/, '');
   const deresVerdier = $derived(deresWebsak ? [...deresRef, deresWebsak] : deresRef);
 </script>
 
@@ -146,7 +155,7 @@
             {@const [kolonner, ...rader] = a.oppbygning.rader}
             <!-- Tabellen kan rulles på smal skjerm, så rammen kan få fokus med tastaturet (WCAG 2.1.1). -->
             <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-            <div class="tabell" role="region" aria-label={a.overskrift} tabindex="0">
+            <div class="tabell" role="region" aria-label={tabellnavnet(i)} tabindex="0">
               <table>
                 <thead>
                   <tr>

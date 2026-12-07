@@ -36,7 +36,7 @@ import {
 import type { Regelsett } from '../../regler/regelsett.ts';
 import type { Linjeledd, Sporslinje } from '../../frosset/linje.ts';
 
-import { FORHOLDET, INNLEDNINGEN, kroner } from '../../frosset/tekst.ts';
+import { FORHOLDET, INNLEDNINGEN, kroner, OVERSIKTEN } from '../../frosset/tekst.ts';
 import { begrensningen } from './frysing.ts';
 import {
   harProduktivitetspost,
@@ -75,18 +75,27 @@ import type {
 
 // ---------- Brevteksten (LV-U4) ----------
 
+/** Punktet i kravet med setningen om merverdiavgiften over tabellen (V12 i brevform C). */
+const BELOEPENE = 'beloepene';
+const RIGG_OG_DRIFT = 'rigg_og_drift';
+
 const kravpostbeskrivelsen = (p: Kravpost) => punktum(p.beskrivelse).slice(0, -1);
 /** Betegnelsen og beskrivelsen av kravposten, uten punktum: «P1 Ny fundamentering» (KA-U53). */
 const kravpostnavnet = (p: Kravpost) => `${p.betegnelse} ${kravpostbeskrivelsen(p)}`;
 
-/** Avsnittet for én kravpost. Ordlyden er design (U-6 i BF-14); budskapet står i KA-U61 og KA-U66. */
+/**
+ * Avsnittet for en kravpost etter en beregningsregel. Ordlyden er design (U-6 i BF-14); budskapet
+ * står i KA-U61 og KA-U66. Beløpet står i tabellen, og en post med tilbud har ikke noe avsnitt
+ * (LV-U97 punkt 6, svar 2 A 07.12 i #2739).
+ */
 function kravposttekst(
   p: Kravpost,
   varselet: Kravpostvarselet | undefined,
   t: Pick<Tekst, 'j' | 'saken' | 'nytt'>
 ): Avsnittsdel {
   const deler = [kravordlyd.kravpostbeskrivelse(kravpostbeskrivelsen(p), p.pns)];
-  if (p.oppgjoersform === 'tilbud') deler.push(kravordlyd.tilbud(eksMva(p.beloep!)));
+  if (p.oppgjoersform === 'tilbud')
+    throw new KanIkkeUttrykkes(`kravposten ${p.betegnelse} har et tilbud og ikke noe avsnitt`);
   else if (p.oppgjoersform === 'enhetspriser') {
     deler.push(kravordlyd.enhetspriser(p.betegnelse, p.justert));
     if (varselet)
@@ -95,7 +104,7 @@ function kravposttekst(
           ? kravordlyd.varslerOmEnhetspriser
           : gitt(varselet.varsel, kravordlyd.varselOmEnhetspriser, t)
       );
-    if (p.anslag !== undefined) deler.push(kravordlyd.anslag(eksMva(p.anslag)));
+    if (p.anslag !== undefined) deler.push(kravordlyd.anslag(kroner(p.anslag)));
   } else if (p.oppgjoersform === 'regningsarbeid') {
     deler.push(kravordlyd.regningsarbeid(p.betegnelse));
     if (varselet)
@@ -105,7 +114,7 @@ function kravposttekst(
           : gitt(varselet.varsel, kravordlyd.varselOmRegningsarbeid, t)
       );
     if (p.kostnadsoverslag !== undefined)
-      deler.push(kravordlyd.kostnadsoverslag(eksMva(p.kostnadsoverslag)));
+      deler.push(kravordlyd.kostnadsoverslag(kroner(p.kostnadsoverslag)));
   } else utenGren(p.oppgjoersform);
   return { art: 'kravpost', betegnelse: p.betegnelse, fortsettelse: ` ${deler.join(' ')}` };
 }
@@ -157,14 +166,26 @@ function vederlagstekst(k: Krav, t: Tekst, regler: Regelsett): Brevpunkt[] {
     punkter.push(varselpunkt('34.1.2', t));
   if (saerskilt) punkter.push(varselpunkt('34.1.3', t, kunnskapsdatoIKravet(k)));
 
-  // LV-U70: hver kravpost og hvert trekk er et punkt, så utdypningen står under posten
-  // (#1823 punkt 1). Punktet er betegnelsen, som avsenderen ser før serveren gir en ny post
-  // `id` (KA-U53). Overskriften står over den første.
-  const justering: Brevpunkt[] = poster.map((p) => ({
-    punkt: p.betegnelse,
-    overskrift: null,
-    avsnitt: [kravposttekst(p, saken.kravpostvarsler[p.id], t)],
-  }));
+  // LV-U97 punkt 6: de krevde beløpene står i tabellen under overskriften, med «eks. mva.» én gang
+  // over den (V12 i brevform C).
+  punkter.push(
+    {
+      punkt: BELOEPENE,
+      overskrift: kravordlyd.justeringsoverskrift,
+      avsnitt: [kravordlyd.beloepene],
+    },
+    { punkt: OVERSIKTEN, overskrift: null, avsnitt: [], oversikt: kravtabellen(k) }
+  );
+  // LV-U70: en kravpost etter en beregningsregel og hvert trekk er et punkt, så utdypningen står
+  // under posten (#1823 punkt 1). Punktet er betegnelsen, som avsenderen ser før serveren gir en
+  // ny post `id` (KA-U53). En post med tilbud har bare raden i tabellen (svar 2 A 07.12 i #2739).
+  for (const p of poster)
+    if (p.oppgjoersform !== 'tilbud')
+      punkter.push({
+        punkt: p.betegnelse,
+        overskrift: null,
+        avsnitt: [kravposttekst(p, saken.kravpostvarsler[p.id], t)],
+      });
   const forrige = tidligere(k, j).at(-1);
   const innhold = innholdIVederlaget(k);
   for (const id of innhold.trekker) {
@@ -173,7 +194,7 @@ function vederlagstekst(k: Krav, t: Tekst, regler: Regelsett): Brevpunkt[] {
       throw new KanIkkeUttrykkes(
         `trekket gjelder kravposten ${id}, som ikke står i forrige kravversjon`
       );
-    justering.push({
+    punkter.push({
       punkt: p.betegnelse,
       overskrift: null,
       avsnitt: [
@@ -189,17 +210,13 @@ function vederlagstekst(k: Krav, t: Tekst, regler: Regelsett): Brevpunkt[] {
       ],
     });
   }
-  if (justering.length) {
-    justering[0].overskrift = kravordlyd.justeringsoverskrift;
-    punkter.push(...justering);
-  }
   // OV-U115 punkt 3, OV-U106: «i tillegg» når vederlagsjusteringen har minst én kravpost, og
-  // oppgjørsformen i stedet for beløpet uten fast sum.
+  // oppgjørsformen uten fast sum. Beløpet står i tabellen.
   if (saerskilt)
     punkter.push({
       punkt: 'produktivitet',
       overskrift: kravordlyd.saerskiltOverskrift,
-      avsnitt: [saerskiltTekst(saerskilt, post, poster.length > 0)],
+      avsnitt: [saerskiltTekst(saerskilt, poster.length > 0)],
     });
   // KA-U83.
   if (innhold.trekker_saerskilt.includes('produktivitet')) {
@@ -213,12 +230,6 @@ function vederlagstekst(k: Krav, t: Tekst, regler: Regelsett): Brevpunkt[] {
       avsnitt: [kravordlyd.trukketSaerskilt(j.brevet(forrige.dokument))],
     });
   }
-  if (rigg !== null)
-    punkter.push({
-      punkt: 'rigg_og_drift',
-      overskrift: kravordlyd.riggoverskrift,
-      avsnitt: [kravordlyd.rigg(eksMva(tilTall(rigg)))],
-    });
 
   const slutt: string[] = [];
   const tilbud = poster.filter((p) => p.oppgjoersform === 'tilbud').map((p) => p.betegnelse);
@@ -231,16 +242,43 @@ function vederlagstekst(k: Krav, t: Tekst, regler: Regelsett): Brevpunkt[] {
   return punkter;
 }
 
-/** Kravet om den særskilte vederlagsjusteringen, med beløpet eller oppgjørsformen (OV-U106). */
-function saerskiltTekst(p: Produktivitetspost, krevd: Oere | null, medKravposter: boolean): string {
-  if (p.oppgjoersform === 'tilbud')
-    return kravordlyd.saerskilt(eksMva(tilTall(krevd!)), medKravposter);
+/** Kravet om den særskilte vederlagsjusteringen, med oppgjørsformen uten fast sum (OV-U106). */
+function saerskiltTekst(p: Produktivitetspost, medKravposter: boolean): string {
+  if (p.oppgjoersform === 'tilbud') return kravordlyd.saerskilt(medKravposter);
   const deler = [kravordlyd.saerskiltEtterRegel(p.oppgjoersform, medKravposter)];
   if (p.oppgjoersform === 'enhetspriser' && p.anslag !== undefined)
-    deler.push(kravordlyd.anslag(eksMva(p.anslag)));
+    deler.push(kravordlyd.anslag(kroner(p.anslag)));
   if (p.oppgjoersform === 'regningsarbeid' && p.kostnadsoverslag !== undefined)
-    deler.push(kravordlyd.kostnadsoverslag(eksMva(p.kostnadsoverslag)));
+    deler.push(kravordlyd.kostnadsoverslag(kroner(p.kostnadsoverslag)));
   return deler.join(' ');
+}
+
+/**
+ * LV-U97 punkt 6: tabellen over de krevde beløpene i kravet, med kolonnen «Krevd» som i svaret
+ * (`oversikt`). Rigg og drift er en rad med fast sum (svar 3 A 07.12 i #2739), og en post uten fast
+ * sum har oppgjørsformen i cellen (svar 1 A). Summen står med minst to poster med beløp (V7).
+ */
+function kravtabellen(k: Krav): Oversikten {
+  const poster = posteneIOversikten(k);
+  const rader = poster.map((p) => [
+    p.kravpost?.pns ? `${p.navn} (PNS ${p.kravpost.pns})` : p.navn,
+    p.krevd === null ? ordetForOppgjoersformen(p, p.oppgjoersform) : kroner(tilTall(p.krevd)),
+  ]);
+  const beloepene = poster.flatMap((p) => (p.krevd === null ? [] : [p.krevd]));
+  const rigg = krevdRigg(k);
+  if (rigg !== null) {
+    rader.push([kravordlyd.riggoverskrift, kroner(tilTall(rigg))]);
+    beloepene.push(rigg);
+  }
+  const sum = beloepene.reduce((a, b) => a + b, 0n);
+  return {
+    rader: [
+      [svarordlyd.oversiktPost, svarordlyd.oversiktKrevd],
+      ...rader,
+      ...(beloepene.length < 2 ? [] : [[svarordlyd.oversiktSum, kroner(tilTall(sum))]]),
+    ],
+    poster: [...poster.map((p) => p.post), ...(rigg === null ? [] : [RIGG_OG_DRIFT])],
+  };
 }
 
 /** KA-U22: beløpene som identifiserer vederlagskravet i trekket: de krevde faste beløpene. */

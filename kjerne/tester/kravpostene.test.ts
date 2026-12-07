@@ -24,7 +24,6 @@ import {
   FORBEHOLDET,
   FRISTKRAV,
   KLAR_OVER,
-  KR,
   LAGENE,
   PAABEROPELSE,
   VEDERLAG_DELVIS,
@@ -420,7 +419,7 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
     ).join(' ');
     expect(neste).not.toContain('Kravet er varsel');
     expect(neste).toContain(
-      `Kostnadsoverslaget er ${KR('20 000')} Overslaget er en opplysning og ikke et tilbud.`
+      `Kostnadsoverslaget er ${kr('20 000')}. Overslaget er en opplysning og ikke et tilbud.`
     );
   });
 
@@ -1573,6 +1572,12 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
       { beskrivelse: 'Spunt', oppgjoersform: 'tilbud', beloep: 10000 },
     ],
   });
+  const medRegning = {
+    kravposter: [
+      { beskrivelse: 'Graving', oppgjoersform: 'tilbud', beloep: 125000 },
+      { beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' },
+    ],
+  };
 
   it('et varsel etter punkt 34.1.2 sendt før kravet står i punktet for varselet, med brevet det ble gitt i', () => {
     const s = sak();
@@ -1606,20 +1611,21 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const avsnitt = tekst(s.send('TE', vederlagskrav(tilbud(125000))));
-    expect(avsnitt[0]).toMatchObject({ punkt: 'P1', overskrift: '1. Vederlagsjustering' });
+    expect(avsnitt[0]).toMatchObject({ punkt: 'beloepene', overskrift: '1. Vederlagsjustering' });
     expect(avsnitt.map((a) => a.laast).join(' ')).not.toContain('34.1.2');
   });
 
-  it('hver kravpost er et eget avsnitt, og bare det første har overskriften (LV-U70)', () => {
+  it('tabellen står under overskriften, og en kravpost etter en beregningsregel er et eget avsnitt under den, mens en post med tilbud bare har raden (LV-U70, LV-U97 punkt 6)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
-    const avsnitt = tekst(s.send('TE', vederlagskrav(to(125000))));
+    const avsnitt = tekst(s.send('TE', vederlagskrav(medRegning)));
     expect(avsnitt.map((a) => [a.punkt, a.overskrift])).toEqual([
-      ['P1', '1. Vederlagsjustering'],
+      ['beloepene', '1. Vederlagsjustering'],
+      ['oversikt', undefined],
       ['P2', undefined],
       ['tilbud', undefined],
     ]);
-    expect(avsnitt[1].laast.startsWith('P2 Spunt.')).toBe(true);
+    expect(avsnitt[2].laast.startsWith('P2 Pumping.')).toBe(true);
   });
 
   it('forbeholdet står sist under sin egen overskrift, og teksten er partens utdypning, ikke den låste delen (KA-U82, LV-U74)', () => {
@@ -1644,13 +1650,14 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
     s.send('TE', PAABEROPELSE);
     const avsnitt = tekst(
       s.send('TE', {
-        ...vederlagskrav(to(125000), 'Forbeholdet.', { P2: 'Spunten er prosjektert på nytt.' }),
+        ...vederlagskrav(medRegning, 'Forbeholdet.', { P2: 'Pumpingen er prosjektert på nytt.' }),
         utdypning: 'Kalkylen er vedlagt.',
       })
     );
     expect(avsnitt.map((a) => [a.punkt, a.overskrift, a.utdypning])).toEqual([
-      ['P1', '1. Vederlagsjustering', undefined],
-      ['P2', undefined, 'Spunten er prosjektert på nytt.'],
+      ['beloepene', '1. Vederlagsjustering', undefined],
+      ['oversikt', undefined, undefined],
+      ['P2', undefined, 'Pumpingen er prosjektert på nytt.'],
       ['tilbud', undefined, undefined],
       ['begrunnelse', '2. Begrunnelse', 'Kalkylen er vedlagt.'],
       ['forbehold', '3. Forbehold', 'Forbeholdet.'],
@@ -1661,10 +1668,15 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
     const s = sak();
     s.send('TE', PAABEROPELSE);
     expect(
-      s.avvist('TE', vederlagskrav(to(125000), undefined, { P2: 'x' })),
+      s.avvist('TE', vederlagskrav(medRegning, undefined, { P2: 'x' })),
       'kontrollsak'
     ).toBeNull();
-    expect(s.avvist('TE', vederlagskrav(to(125000), undefined, { P3: 'x' }))).toBe('UGYLDIG_FORM');
+    expect(s.avvist('TE', vederlagskrav(medRegning, undefined, { P3: 'x' }))).toBe('UGYLDIG_FORM');
+    // LV-U97 punkt 6 og svar 2 A 07.12 i #2739: en post med tilbud har bare raden i tabellen.
+    expect(s.avvist('TE', vederlagskrav(medRegning, undefined, { P1: 'x' }))).toBe('UGYLDIG_FORM');
+    expect(s.avvist('TE', vederlagskrav(medRegning, undefined, { oversikt: 'x' }))).toBe(
+      'UGYLDIG_FORM'
+    );
     expect(
       s.avvist('TE', vederlagskrav(to(125000), 'Forbeholdet.', { forbehold: 'Et annet.' }))
     ).toBe('UGYLDIG_FORM');

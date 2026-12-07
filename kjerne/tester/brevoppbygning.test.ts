@@ -68,23 +68,46 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     ).toMatchObject({ art: 'ukjent', grunn: expect.stringContaining('GR-U31') });
   });
 
+  /**
+   * Et vederlagskrav med en kravpost etter regningsarbeid, som har sitt eget punkt. En post med
+   * tilbud har bare raden i tabellen (LV-U97 punkt 6, svar 2 A 07.12 i #2739).
+   */
+  const kravMedRegning = () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    return s.send('TE', {
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: {
+        kravposter: [
+          { betegnelse: 'P1', beskrivelse: 'Ny fundamentering', oppgjoersform: 'regningsarbeid' },
+        ],
+      },
+    });
+  };
+
   it('skriver kravpostens betegnelse og fortsettelse fra samme kilde som låst tekst (MM-U57, KA-U53)', () => {
-    const s = sakMedKrav();
-    const brev = s.journal[2]!;
+    const brev = kravMedRegning();
     const avsnitt = brevtekstI(brev);
-    expect(avsnitt?.[0]?.oppbygning).toEqual({
+    const post = avsnitt?.find((a) => a.punkt === 'P1');
+    expect(post?.oppbygning).toEqual({
       art: 'avsnitt',
       deler: [
         {
           art: 'kravpost',
           betegnelse: 'P1',
-          fortsettelse:
-            ' Ny fundamentering. Totalentreprenøren tilbyr 125\u00a0000\u00a0kr eks. mva.',
+          fortsettelse: expect.stringMatching(
+            /^ Ny fundamentering\. Totalentreprenøren krever at P1 gjøres opp som regningsarbeid/
+          ),
         },
       ],
     });
+    // Den låste teksten er betegnelsen og fortsettelsen fra delene.
+    expect(post?.laast).toMatch(/^P1 Ny fundamentering\. Totalentreprenøren krever at P1/);
     expect(les(brev).art).toBe('dokument');
-    expect(punkteneMedBegrunnelse(avsnitt!)[0].kravpost).toContain('P1 Ny fundamentering');
+    expect(punkteneMedBegrunnelse(avsnitt!).find((p) => p.punkt === 'P1')?.kravpost).toContain(
+      'P1 Ny fundamentering'
+    );
   });
 
   it('skriver trådtittelen for et varsel uten brevtittel (MM-U57, BF-45 U-8)', () => {
@@ -117,36 +140,36 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
   });
 
   it('leser kravpostens plass og tekst fra delene i punktet (KA-U53, LV-U71)', () => {
-    const s = sakMedKrav();
-    const brev = s.journal[2]!;
-    const [post, ...resten] = tekst(brev);
+    const brev = kravMedRegning();
+    const avsnittene = tekst(brev);
+    const post = avsnittene.find((a) => a.punkt === 'P1')!;
     expect(punkteneMedBegrunnelse([post])[0].kravpost).toMatch(/^P1 Ny fundamentering/);
     const endret = medFormat2(brev, {
-      brevtekst: [
-        {
-          ...post,
-          laast: `${post.overskrift}\n\nArbeidspost 1: Fundamentet endres.`,
-          oppbygning: {
-            art: 'avsnitt',
-            deler: [
-              {
-                art: 'kravpost',
-                betegnelse: 'Arbeidspost 1',
-                fortsettelse: ': Fundamentet endres.',
+      brevtekst: avsnittene.map((a) =>
+        a === post
+          ? {
+              ...post,
+              laast: 'Arbeidspost 1: Fundamentet endres.',
+              oppbygning: {
+                art: 'avsnitt',
+                deler: [
+                  {
+                    art: 'kravpost',
+                    betegnelse: 'Arbeidspost 1',
+                    fortsettelse: ': Fundamentet endres.',
+                  },
+                ],
               },
-            ],
-          },
-        },
-        ...resten,
-      ] satisfies Avsnitt[],
+            }
+          : a
+      ) satisfies Avsnitt[],
     });
     const lest = les(endret);
     expect(lest.art).toBe('dokument');
     if (lest.art !== 'dokument') return;
-    expect(punkteneMedBegrunnelse(lest.dokument.brevtekst!)[0]).toEqual({
+    expect(punkteneMedBegrunnelse(lest.dokument.brevtekst!).find((p) => p.punkt === 'P1')).toEqual({
       punkt: 'P1',
-      overskrift: post.overskrift,
-      foerstIPunktet: post.overskrift,
+      foerstIPunktet: 'Arbeidspost 1: Fundamentet endres.',
       kravpost: 'Arbeidspost 1: Fundamentet endres.',
     });
   });
@@ -253,8 +276,10 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
       art: 'dokument',
       dokument: { brevtekst: [...brevtekst, oversikt] },
     });
+    // LV-U97 punkt 6: tabellen i kravet står uten oppbygning i format 1, og tar ingen begrunnelse.
+    expect(tekst(krav).find((a) => a.punkt === 'oversikt')).not.toHaveProperty('oppbygning');
     const punktene = punkteneMedBegrunnelse(tekst(krav));
-    expect(punktene[0].punkt).toBe('P1');
+    expect(punktene.map((p) => p.punkt)).toEqual(['beloepene', 'tilbud']);
     expect(punktene[0]).not.toHaveProperty('kravpost');
   });
 

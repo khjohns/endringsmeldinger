@@ -52,7 +52,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
   const produktivitet =
     'økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid';
   // LV-U30, med partene skrevet fullt ut (LV-U35) og «punkt» (LV-U39).
-  const iTillegg = `Totalentreprenøren krever i tillegg særskilt justering av vederlaget etter NS 8407 punkt\u00a034.1.3 annet ledd for ${produktivitet} med ${KR('40 000')}`;
+  const iTillegg = `Totalentreprenøren krever i tillegg særskilt justering av vederlaget etter NS 8407 punkt\u00a034.1.3 annet ledd for ${produktivitet}.`;
 
   it('brevet er varselet etter § 34.1.3 tredje ledd for kravet etter annet ledd, uten beløp og dato (OV-U5, OV-U25, LV-U29)', () => {
     const s = sakMedKrav();
@@ -133,21 +133,25 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
       vederlagskrav(tilbud(undefined, { saerskilt: post, trekker: [p1I(s)] }))
     );
     // Ordlyden er LV-U30 med LV-U35 og LV-U39, og tilbudssetningen nevner posten (OV-U115
-    // punkt 3, BF-14 U-6). Punktene er prototype v4 i BF-14 (#1824); P1 er trukket.
-    // Forholdet er en endring, så varselet etter § 34.1.2 nevnes ikke (VS-U3, OV-U15).
+    // punkt 3, BF-14 U-6). Punktene er prototype v4 i BF-14 (#1824); P1 er trukket. Beløpet står
+    // i tabellen (LV-U97 punkt 6). Forholdet er en endring, så varselet etter § 34.1.2 nevnes ikke
+    // (VS-U3, OV-U15).
     expect(tekst(rad).map((a) => [a.punkt, a.overskrift])).toEqual([
       ['innledning', undefined],
       ['34.1.3', '1. Varselet om særskilt vederlagsjustering'],
-      ['P1', '2. Vederlagsjustering'],
+      ['beloepene', '2. Vederlagsjustering'],
+      ['oversikt', undefined],
+      ['P1', undefined],
       ['produktivitet', '3. Særskilt vederlagsjustering'],
       ['tilbud', undefined],
     ]);
+    expect(tekst(rad)[3].laast).toBe(`Post\tKrevd\nSærskilt vederlagsjustering\t${kr('40 000')}`);
     expect(
       tekst(rad)
         .map((a) => a.laast)
         .join('\n\n')
     ).toContain(
-      `3. Særskilt vederlagsjustering\n\nTotalentreprenøren krever særskilt justering av vederlaget etter NS 8407 punkt\u00a034.1.3 annet ledd for ${produktivitet} med ${KR('40 000')}\n\nKravet for den særskilte vederlagsjusteringen er et tilbud etter NS 8407 punkt\u00a034.2.1.`
+      `3. Særskilt vederlagsjustering\n\nTotalentreprenøren krever særskilt justering av vederlaget etter NS 8407 punkt\u00a034.1.3 annet ledd for ${produktivitet}.\n\nKravet for den særskilte vederlagsjusteringen er et tilbud etter NS 8407 punkt\u00a034.2.1.`
     );
   });
 
@@ -157,9 +161,10 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
     const laast = tekst(krav)
       .map((a) => a.laast.replaceAll('\n\n', ' '))
       .join(' ');
-    // Ordlyden er LV-U30, i punktet for posten etter punktet for kravpostene (prototype v4 i BF-14).
+    // Ordlyden er LV-U30, i punktet for posten etter tabellen (prototype v4 i BF-14). Beløpene og
+    // summen står i tabellen (LV-U97 punkt 6, V7 i brevform C).
     expect(laast).toContain(
-      `P1 Ny fundamentering. Totalentreprenøren tilbyr ${KR('150 000')} 3. Særskilt vederlagsjustering ${iTillegg} Kravet for P1 og den særskilte vederlagsjusteringen er et tilbud etter NS 8407 punkt\u00a034.2.1.`
+      `Post\tKrevd\nP1 Ny fundamentering\t${kr('150 000')}\nSærskilt vederlagsjustering\t${kr('40 000')}\nSum\t${kr('190 000')} 3. Særskilt vederlagsjustering ${iTillegg} Kravet for P1 og den særskilte vederlagsjusteringen er et tilbud etter NS 8407 punkt\u00a034.2.1.`
     );
     const trekk = s.send('TE', { type: 'trekk', spor: 'vederlag' });
     expect(tekst(trekk)[0].laast).toContain(
@@ -201,7 +206,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
       // OV-U106: oppgjørsformen i stedet for beløpet, og «i tillegg» etter OV-U115 punkt 3.
       // Overslaget er en opplysning, som for en kravpost (OV-U115 punkt 19).
       expect(brevet(krav)).toContain(
-        `3. Særskilt vederlagsjustering Totalentreprenøren krever i tillegg særskilt justering av vederlaget etter NS 8407 punkt\u00a034.1.3 annet ledd for ${produktivitet}, gjort opp som regningsarbeid etter NS 8407 punkt\u00a034.4 og punkt\u00a030. Kostnadsoverslaget er ${KR('60 000')} Overslaget er en opplysning og ikke et tilbud.`
+        `3. Særskilt vederlagsjustering Totalentreprenøren krever i tillegg særskilt justering av vederlaget etter NS 8407 punkt\u00a034.1.3 annet ledd for ${produktivitet}, gjort opp som regningsarbeid etter NS 8407 punkt\u00a034.4 og punkt\u00a030. Kostnadsoverslaget er ${kr('60 000')}. Overslaget er en opplysning og ikke et tilbud.`
       );
       // KA-U61, KA-U65: posten er ikke et tilbud.
       expect(brevet(krav)).toContain(

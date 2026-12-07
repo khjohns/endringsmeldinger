@@ -41,6 +41,52 @@ async function neiUtenfor(side: Side) {
 }
 
 export const TESTSAKER: Record<string, Testsak> = {
+  'brevform-c-kravet': {
+    tittel: 'Ny fundamentering under kulverten',
+    formaal:
+      '#2739: totalentreprenørens vederlagskrav med tre kravposter og den særskilte vederlagsjusteringen, så tabellen i kravet har beløp, sum og en post etter regningsarbeid med eget punkt (LV-U97 punkt 6, V12 i prototypen for brevform C).',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'medvirkning',
+        navn: 'K-g1',
+        utdypning: 'Byggherren leverte tegningene for fundamentene tre uker etter avtalt tid.',
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        kravposter: [
+          { belop: 180000 },
+          { oppgjoersform: 'regningsarbeid', varsel: 'kravet' },
+          { belop: 60000 },
+        ],
+        produktivitet: 40000,
+        utdypning: 'Kalkylen for postene er vedlagt.',
+      },
+    ],
+    async iNettleseren({ te, saksrute, ut }) {
+      /** TE åpner kravet i tråden og ser tabellen i brevet. */
+      async function tabellen(bredde: number, fil: string) {
+        await te.setViewportSize({ width: bredde, height: bredde < 500 ? 844 : 900 });
+        await te.goto(saksrute);
+        await te
+          .getByRole('button', { name: /Krav om vederlagsjustering/ })
+          .first()
+          .click({ timeout: 30_000 });
+        const overskriften = te.getByRole('heading', { name: /Vederlagsjustering$/ }).first();
+        await overskriften.waitFor({ timeout: 30_000 });
+        await overskriften.scrollIntoViewIfNeeded();
+        await te.screenshot({ path: `${ut}/${fil}` });
+      }
+      await tabellen(1440, 'kravet-brev-te.png');
+      await tabellen(390, 'kravet-brev-te-390.png');
+      await te.setViewportSize({ width: 1440, height: 900 });
+    },
+  },
   'brevform-c-beloepene': {
     tittel: 'Ny fundamentering under kulverten',
     formaal:
