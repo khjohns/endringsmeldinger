@@ -44043,3 +44043,57 @@ Samme setning uten «jf. punkt 30.3.1 tredje ledd». Forhold: presiserer LV-U98 
 navn = "C"
 tekst = '''
 Ingen følgesetning etter punkt 34.4; byggherren sier følgen i begrunnelsen. Forhold: endrer LV-U98 punkt 1 og 2 for punkt 34.4.'''
+
+[[gruppe.vedtak]]
+id = "VS-U111"
+dato = 2026-12-07
+hvem = "oppdragsgiver"
+kilde = ["#2753", "#2750"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 07.12 i tekst til oppdragsgiver, i kortform etter spørsmålene under «Åpne spørsmål» i [#2753](https://github.com/khjohns/endringsmeldinger/pull/2753), der grunnlaget står i full form. Innledningen ordrett: «Spørsmålene står i PR #2753 under «Åpne spørsmål». Her er de i kortform. Begge gjelder bare et svar byggherren gir på et varsel alene, etter at byggherren har registrert et svar som ble sendt utenfor løsningen.» Spørsmål 1 ordrett: «Spørsmål 1. Hvilket brev viser oppgivelsen til, når det registrerte svaret er sendt tidligere? Byggherren svarer fra løsningen 4. oktober at varselet kom for sent. Deretter registrerer byggherren et svar på samme varsel. Det ble sendt utenfor løsningen 3. oktober, og det sier også «for sent». Til slutt sender byggherren et nytt svar fra løsningen og gir opp innsigelsen.» Om valget, ordrett: «Bare henvisningen i brevet blir ulik. Virkningen er den samme.» Anbefaling ordrett: «Jeg støtter A: om en innsigelse kom tidsnok, avgjøres av når den ble sendt, så brevet bør vise til det tidligste brevet.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 07.12, ordrett: «A, A». Den første A-en er svaret på spørsmål 1.'''
+forhold = [{ art = "presiserer", vedtak = "vs-u96" }]
+folge = '''
+Bygges i #2750.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Brevet sier at byggherren gir opp innsigelsen i brevet av 3. oktober. Innsigelsen knyttes til brevet der den først ble gjort gjeldende, regnet etter datoen brevene ble sendt.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Brevet viser til brevet av 4. oktober, som var det første som ble lagt inn i løsningen.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U112"
+dato = 2026-12-07
+hvem = "oppdragsgiver"
+kilde = ["#2753", "#2750"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 07.12 i tekst til oppdragsgiver, i kortform etter spørsmålene under «Åpne spørsmål» i [#2753](https://github.com/khjohns/endringsmeldinger/pull/2753), der grunnlaget står i full form. Innledningen ordrett: «Spørsmålene står i PR #2753 under «Åpne spørsmål». Her er de i kortform. Begge gjelder bare et svar byggherren gir på et varsel alene, etter at byggherren har registrert et svar som ble sendt utenfor løsningen.» Spørsmål 2 ordrett: «Spørsmål 2. Gjelder et registrert «i tide» fra samme dag som innsigelsen? Byggherren svarer fra løsningen 4. oktober at varselet etter punkt 34.1.2 kom for sent. Deretter registrerer byggherren et svar som også ble sendt 4. oktober, utenfor løsningen, og som sier at varselet kom i tide. Til slutt sender byggherren et nytt svar fra løsningen som sier «i tide».» Anbefaling ordrett: «Jeg støtter A. Det er den forsiktige løsningen: løsningen tar ikke stilling til hvilket av to brev fra samme dag som kom sist. Det er noe kontrakten overlater til partene. Med A sier brevet uttrykkelig det byggherren uansett mener, og det skader ingen av partene.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 07.12, ordrett: «A, A». Den andre A-en er svaret på spørsmål 2.'''
+forhold = [{ art = "presiserer", vedtak = "vs-u96" }]
+folge = '''
+Bygges i #2750.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Innsigelsen fra 4. oktober regnes som stående. Etter OV-U123 er et brev sendt samme dag som et annet ikke sendt etter det, og et svar som registreres senere, endrer ikke virkningen av et sendt svar. Det nye brevet sier derfor uttrykkelig at byggherren gir opp innsigelsen i brevet av 4. oktober.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Det registrerte «i tide» regnes som en oppgivelse, fordi det ble lagt inn sist. Det nye brevet sier da ingenting om varselet.'''
+forkastet = true
