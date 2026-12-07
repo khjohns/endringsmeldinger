@@ -62,7 +62,7 @@ export interface Partstekst {
  * Partens utdypning under et punkt står med innrykk, og med ledeteksten «Begrunnelse» når punktet
  * har låst tekst (V4). Står punktet bare med overskriften, som «Begrunnelse» i kravet, er
  * overskriften ledeteksten. Forbeholdet har ledeteksten fra løsningen i den låste teksten (V11,
- * LV-U81). Et element uten punkter har utdypningen som et vanlig avsnitt, som beskrivelsen av
+ * LV-U81, KA-U87). Et element uten punkter har utdypningen som et vanlig avsnitt, som beskrivelsen av
  * forholdet i påberopelsen.
  */
 export function partensTekst(
