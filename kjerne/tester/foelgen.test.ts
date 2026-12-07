@@ -11,6 +11,8 @@ import type { Journalrad } from '../typer.ts';
 import {
   type Data,
   FOELGEN,
+  FRISTKRAV,
+  FRIST_FULLT,
   KLAR_OVER,
   LAGENE,
   PAABEROPELSE,
@@ -222,5 +224,26 @@ describe('svaret på varselet har lagslinjene som før (arbeidsvalget 07.12 i #2
         },
       ],
     });
+  });
+});
+
+describe('svaret på fristen beholder lagslinjene etter forholdet i samme brev (arbeidsvalget 07.12 i #2737)', () => {
+  it('etter preklusjon og avslag i samme brev står dagene i tredje lag, med «heller ikke» (OV-U32, LV-U79)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', FRISTKRAV);
+    const rad = s.send('BH', {
+      type: 'brev',
+      svar: [
+        svar('forhold', s.krav('forhold'), {
+          resultat: 'avslaatt',
+          grunnlag_varslet_i_tide: false,
+        }),
+        svar('frist', s.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1]),
+      ],
+    });
+    expect(brevet(rad)).toContain(
+      'Videre subsidiært, hvis heller ikke innsigelsen mot forholdet fører frem\n\nFor frist Sluttfristen godkjenner byggherren 20 dager.'
+    );
   });
 });

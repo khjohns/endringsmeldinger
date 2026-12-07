@@ -2984,7 +2984,7 @@ const MUTASJONER: Mutasjon[] = [
         '      forskyvning: grunner.length ? 1 : 0,\n      ledd: [],',
       ],
     ],
-    mal: ['forholdet prekludert og avslått subsidiært i samme brev'],
+    mal: ['etter preklusjon og avslag i samme brev står dagene i tredje lag'],
   },
   {
     id: 'F382',

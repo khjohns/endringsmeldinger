@@ -347,7 +347,8 @@ describe('svaret på en kravpost etter en beregningsregel (#1756, BF-14 D-7, D-1
       },
     ]);
     const tekst = laastTekst(skrevet(regelkrav, 'BH', kommando).at(-1)!)!.join(' ');
-    expect(tekst).toContain('Subsidiært');
+    // LV-U98 punkt 4, V13 i brevform C: laget står i teksten etter innsigelsen.
+    expect(tekst).toMatch(/nedenfor er derfor (videre )?subsidiær/);
   });
 
   it('lagene kan regnes før oppgjørsformen er besvart: beløpet står med regelen godtatt, og oppgjørsformen ubesvart (#1756 punkt 1, #1925)', () => {
