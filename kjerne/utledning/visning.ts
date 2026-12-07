@@ -22,6 +22,7 @@ import {
 } from '../format/leser.ts';
 import { ulikeVirkninger, virkninger } from '../frosset/standpunkt.ts';
 import { eldreKravFoer, kravpostvarslene } from '../spor/vederlag/utledning.ts';
+import { sakenNaa, sakenPaaDagen } from './rettingen.ts';
 import { kravposterI, varselhjemmel, varseletPostenViserTil } from '../spor/vederlag/format.ts';
 import { datoEtterRettingene } from './rettingen.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
@@ -365,8 +366,8 @@ export function varsleneIVederlaget(u: Utledning): VarseletIVederlaget[] {
     ];
   });
   const sporetsVarsler = (['34.1.2', '34.1.3'] as const).flatMap((hjemmel) => {
-    if (hjemmel === '34.1.2' && varselEtter3412KrevesIkke(u, null)) return [];
-    const foerst = varseletFoerBrevet(u, hjemmel) ?? '';
+    if (hjemmel === '34.1.2' && varselEtter3412KrevesIkke(sakenNaa(u))) return [];
+    const foerst = varseletFoerBrevet(sakenNaa(u), hjemmel) ?? '';
     const k = krav.get(foerst);
     if (k) return [{ ...iKravet(k), hjemmel }];
     // VS-U98: varselet etter § 34.1.3, § 34.3.3 eller § 34.4 som er det første etter § 34.1.2.
@@ -395,7 +396,11 @@ export function varsleneIVederlaget(u: Utledning): VarseletIVederlaget[] {
   const gittIEldre = new Set(eldre.map((v) => `${v.hjemmel} ${v.kravpost}`));
   const iRekken = s.krav
     .flatMap((k, i) =>
-      kravetForPosten(k, s.krav.slice(0, i), eldreKravFoer(u, datoenDetBleSendt(u, k)))
+      kravetForPosten(
+        k,
+        s.krav.slice(0, i),
+        eldreKravFoer(sakenPaaDagen(u, datoenDetBleSendt(u, k)))
+      )
     )
     .filter((v) => !gittIEldre.has(`${v.hjemmel} ${v.kravpost}`));
   const iRekkenFinnes = new Set(s.krav.flatMap(kravposterI).map((p) => p.id));
@@ -403,7 +408,7 @@ export function varsleneIVederlaget(u: Utledning): VarseletIVederlaget[] {
     kravetForPosten(
       k,
       [],
-      eldreKravFoer(u, datoenDetBleSendt(u, k)).filter((x) => x.id !== k.id)
+      eldreKravFoer(sakenPaaDagen(u, datoenDetBleSendt(u, k))).filter((x) => x.id !== k.id)
     ).filter((v) => !iRekkenFinnes.has(v.kravpost!))
   );
   const plass = new Map([...dokumenterI(u.journal)].map((d, i) => [d.id, i]));

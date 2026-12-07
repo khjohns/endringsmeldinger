@@ -30,7 +30,12 @@ import type {
   Utsagn,
 } from '../../utledning/utled.ts';
 import { dagenSendt, dokumenterI, foerDagen } from '../../format/leser.ts';
-import { datoEtterRettingene, medRettingeneTil, type Retting } from '../../utledning/rettingen.ts';
+import {
+  datoEtterRettingene,
+  sakenPaaDagen,
+  type Retting,
+  type SakenPaaDagen,
+} from '../../utledning/rettingen.ts';
 import {
   sisteStandpunktTilVarslene,
   utenStandpunkterForanEldreKrav,
@@ -117,33 +122,30 @@ const hattFoer = (
 ) => tidligere.some((k) => postenMed(k, p.id, hjemmel) !== undefined);
 
 /**
- * OV-U120: kravene utenfor rekken i vederlaget sendt før dagen `dag`, i rekkefølgen de ble sendt,
- * for et krav som legges til nå. Uten dag, for et krav fra løsningen, alle. Datoen er den som
- * gjaldt den dagen kravet ble sendt, med rettingene sendt til og med den dagen (A1 i #2509,
+ * OV-U120: kravene utenfor rekken i vederlaget sendt før dagen kravet ble sendt, i rekkefølgen de
+ * ble sendt, for et krav som legges til nå. Uten dag, for et krav fra løsningen, alle. Datoen er
+ * den som gjaldt den dagen kravet ble sendt, med rettingene sendt til og med den dagen (A1 i #2509,
  * OV-U123 punkt 17, OV-U98).
  */
 export function eldreKravFoer(
-  u: Pick<Utledning, 'journal' | 'rettinger' | 'spor'>,
-  dag: string | null
+  p: SakenPaaDagen<Pick<Utledning, 'journal' | 'rettinger' | 'spor'>>
 ): Krav[] {
-  const dokumenter = new Map([...dokumenterI(u.journal)].map((d) => [d.id, d]));
-  const rettinger = medRettingeneTil(u, dag).rettinger;
+  const dokumenter = new Map([...dokumenterI(p.saken.journal)].map((d) => [d.id, d]));
   return sendtFoer(
-    u.spor.vederlag.kravUtenforRekken,
-    (k) => datoEtterRettingene(rettinger, k.id, dagenSendt(k, dokumenter.get(k.dokument)!)),
-    dag
+    p.saken.spor.vederlag.kravUtenforRekken,
+    (k) => datoEtterRettingene(p.rettinger, k.id, dagenSendt(k, dokumenter.get(k.dokument)!)),
+    p.dag
   );
 }
 
 /**
- * OV-U120: kravene utenfor rekken som kan være varselet for en kravpost i et krav sendt dagen
- * `dag`. Hvilke krav som er sendt før, leser datoen som gjaldt den dagen (`eldreKravFoer`), og
+ * OV-U120: kravene utenfor rekken som kan være varselet for en kravpost i et krav sendt på dagen. Hvilke krav som er sendt før, leser datoen som gjaldt den dagen (`eldreKravFoer`), og
  * rekkefølgen mellom dem datoen som gjelder etter alle TEs rettinger (MM-U63, A1 og A2 i #2509).
  */
-export function eldreKravSomVarselFoer(u: Utledning, dag: string | null): Krav[] {
+export function eldreKravSomVarselFoer({ saken: u, dag }: SakenPaaDagen): Krav[] {
   const dokumenter = new Map([...dokumenterI(u.journal)].map((d) => [d.id, d]));
   return sendtFoer(
-    eldreKravFoer(u, dag),
+    eldreKravFoer(sakenPaaDagen(u, dag)),
     (k) => datoEtterRettingene(u.rettinger, k.id, dagenSendt(k, dokumenter.get(k.dokument)!)),
     null
   );
@@ -243,7 +245,7 @@ export function varseletForKravposten(
   const foerste = gjennom.find((v) => postenMed(v, post, hjemmel));
   if (!foerste) return undefined;
   const dokument = [...dokumenterI(u.journal)].find((d) => d.id === foerste.dokument);
-  const eldre = eldreKravFoer(u, dokument ? dagenSendt(foerste, dokument) : null);
+  const eldre = eldreKravFoer(sakenPaaDagen(u, dokument ? dagenSendt(foerste, dokument) : null));
   const tidligere = gjennom.slice(0, gjennom.indexOf(foerste));
   const v = kravpostvarslene(foerste, tidligere, eldre)[post];
   return v?.art === 'gitt' ? v.varsel : v ? foerste.id : undefined;
@@ -502,14 +504,14 @@ export const KONTROLLER_I_VEDERLAGET = {
  * mot varselet etter den (MM-U64).
  */
 export function standpunkteneISvarene(
-  u: Utledning,
-  svarene: readonly { s: Svar; dag: string; lagtTil: boolean; paaVarselet: boolean }[],
-  { sendt }: { sendt: string | null }
+  p: SakenPaaDagen,
+  svarene: readonly { s: Svar; dag: string; lagtTil: boolean; paaVarselet: boolean }[]
 ): StandpunktTilVarselet[] {
+  const u = p.saken;
   const { krav, kravUtenforRekken } = u.spor.vederlag;
   const plass = new Map([...dokumenterI(u.journal)].map((d, i) => [d.id, i]));
   // A3 i #2509.
-  const eldre = varslerIEldreKrav(medRettingeneTil(u, sendt));
+  const eldre = varslerIEldreKrav({ ...u, rettinger: [...p.rettinger] });
   const vedSvaret = varslerIEldreKravVedSvarene(u);
   return sisteStandpunktTilVarslene(
     svarene.map((x) => ({

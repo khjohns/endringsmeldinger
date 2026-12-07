@@ -443,7 +443,7 @@ export const UTREGNINGEN: Lesbar[] = [
   // OV-U98: svarene med standpunktet til varselet etter § 34.3.3 og § 34.4 leses i rekkefølgen
   // de ble sendt.
   ['frosset/standpunkt.ts:sisteStandpunktTilVarslene', 'relasjon', 's dag lagtTil paaVarselet'],
-  ['utledning/innsigelser.ts:svareneFoer', 'relasjon', 'dag'],
+  ['utledning/innsigelser.ts:tilOgMedDagen', 'relasjon', 'dag'],
   ['spor/frist/frysing.ts:paaberopelsenSomStaar', 'relasjon', 's dag'],
   // VS-U79: varselet svaret på et varsel gjelder, og dagen kravene ble sendt.
   [
@@ -563,12 +563,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'Dokument',
     'relasjon',
     'id',
-    [
-      'utledning/innsigelser.ts:svareneFoer',
-      'spor/vederlag/utledning.ts:standpunkteneISvarene',
-      'spor/vederlag/kommando.ts:besvarteVederlagskrav',
-      'spor/frist/kommando.ts:hindrerSvaretPaaFristvarselet',
-    ],
+    ['utledning/innsigelser.ts:tilOgMedDagen', 'spor/vederlag/utledning.ts:standpunkteneISvarene'],
   ],
   ['regler/svarkontroll.ts:kontrollerForholdet', 'utsagn', 'resultat grunnlag_varslet_i_tide'],
   // D-7, #2035: når svaret på forholdet må ha en begrunnelse, og punktene den kan stå i.

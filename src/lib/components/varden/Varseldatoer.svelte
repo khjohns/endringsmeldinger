@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
   import type { Utledning } from '#kjerne/utledning/utled.ts';
-  import { medRettingeneTil } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { medRettingenePaaDagen, sakenPaaDagen } from '#lib/kjernesak/kontekst.svelte.ts';
   import { brevMedElement, klarOverForholdet, rettetDato, type Brevet } from './lesing';
   import { kravbrevetI, kravetSendt, rettedeDatoer } from './svarskjema';
   import Datoer from './Datoer.svelte';
@@ -35,8 +35,9 @@
     svaretSendt?: string | null;
   } = $props();
 
-  const paaDagen = $derived(medRettingeneTil(u, svaretSendt));
-  const rettet = (id: string | undefined) => (id ? rettetDato(paaDagen, id) : null);
+  const paaDagen = $derived(sakenPaaDagen(u, svaretSendt));
+  const rettet = (id: string | undefined) =>
+    id ? rettetDato(medRettingenePaaDagen(paaDagen), id) : null;
   const linjer = $derived.by(() => {
     if (!spor || !sendt) {
       const dato = rettet(gjelder);

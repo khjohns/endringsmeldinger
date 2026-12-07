@@ -30,7 +30,7 @@ import {
 import { KRAVINNHOLD } from '#kjerne/format/format.ts';
 import { oppgittDato } from '#kjerne/spor/forhold/format.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
-import { kravversjonenPaaDagen } from '#lib/kjernesak/kontekst.svelte.ts';
+import { kravversjonenPaaDagen, sakenPaaDagen } from '#lib/kjernesak/kontekst.svelte.ts';
 import { lesKroner, visKroner } from '#lib/utils/belop.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
 import { KRAVSKJEMA } from './tekster';
@@ -327,13 +327,13 @@ export const kravetSvaretGjelder = (
   u: Utledning,
   spor: 'vederlag' | 'frist',
   sendt: string | null
-) =>
-  sendt === null
-    ? { krav: u.spor[spor].gjeldendeKrav, paaberopelse: u.spor.forhold.gjeldendeKrav }
-    : {
-        krav: kravversjonenPaaDagen(u, spor, sendt),
-        paaberopelse: kravversjonenPaaDagen(u, 'forhold', sendt),
-      };
+) => {
+  const paaDagen = sakenPaaDagen(u, sendt);
+  return {
+    krav: kravversjonenPaaDagen(paaDagen, spor),
+    paaberopelse: kravversjonenPaaDagen(paaDagen, 'forhold'),
+  };
+};
 
 /** Ett svar per kravpost (KA-U57). */
 function vurderingene(

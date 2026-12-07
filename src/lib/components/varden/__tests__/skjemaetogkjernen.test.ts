@@ -19,6 +19,7 @@ import { varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
 import { fristkravet, manglerIFristkravet, nyFristpost, type Fristkravvalg } from '../fristkrav';
 import { tomtVarselsvar, varselsvaret } from '../kommandoer';
 import { brevet, sisteKunnskapsdatoen } from '../lesing';
+import { sakenNaa } from '#kjerne/utledning/rettingen.ts';
 
 type Sak = ReturnType<typeof sak>;
 
@@ -97,7 +98,7 @@ describe('1. innsigelsen mot varselet etter punkt 33.4 som står før et nytt sv
     const { s, varsel, s1, s2 } = medToSvar('2026-10-03');
     expect(varseletSvaretPaa(s.u(), varsel)?.foer).toEqual({ iTide: false, dokument: s1 });
     expect(brevet(s.u(), s1)?.sendt).toBe('2026-10-04');
-    expect(innsigelsenMotFristvarselet(s.u(), null, varsel)?.dokument).toBe(s2);
+    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()), varsel)?.dokument).toBe(s2);
     expect(brevtekstenINyttSvar(s, varsel)).toBe(innsigelsenI('3. oktober 2026'));
   });
 
@@ -105,7 +106,7 @@ describe('1. innsigelsen mot varselet etter punkt 33.4 som står før et nytt sv
     const { s, varsel, s1 } = medToSvar('2026-10-04');
     expect(varseletSvaretPaa(s.u(), varsel)?.foer).toEqual({ iTide: false, dokument: s1 });
     expect(brevet(s.u(), s1)?.sendt).toBe('2026-10-04');
-    expect(innsigelsenMotFristvarselet(s.u(), null, varsel)?.dokument).toBe(s1);
+    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()), varsel)?.dokument).toBe(s1);
     expect(brevtekstenINyttSvar(s, varsel)).toBe(innsigelsenI('4. oktober 2026'));
   });
 });
@@ -124,7 +125,7 @@ describe('2. standpunktet som sendes når byggherren ikke har valgt (VS-U96 punk
       svar: { vurderinger: { varslet_i_tide: false } },
     });
     s.send('BH', kommandoen as Data);
-    expect(innsigelsenMotFristvarselet(s.u(), null, varsel)?.dokument).toBe(s1);
+    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()), varsel)?.dokument).toBe(s1);
   });
 
   it('kjernen godtar ikke et svar på varselet uten standpunkt, så det finnes ingen taus kommando å gjøre om (VS-U96 punkt 32)', () => {

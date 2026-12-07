@@ -15,6 +15,7 @@ import {
   vurdertVedRegistreringen,
   type Utledning,
 } from '../../utledning/utled.ts';
+import { sakenNaa } from '../../utledning/rettingen.ts';
 import type { Enighetsvirkning, Sporssenkning, Sporsvisning } from '../../utledning/visning.ts';
 import { sisteRettingFor } from '../../utledning/rettingen.ts';
 import {
@@ -134,7 +135,7 @@ export function varseleneIEldreKrav(u: Utledning): VarseletIEtEldreKrav[] {
 
 export const VISNING_I_VEDERLAGET = {
   // OV-U15: der TE krever endring, kreves det ikke varsel etter § 34.1.2 (§ 34.1.1).
-  varseletikett: (u) => (varselEtter3412KrevesIkke(u, null) ? 'varsel_kreves_ikke' : null),
+  varseletikett: (u) => (varselEtter3412KrevesIkke(sakenNaa(u)) ? 'varsel_kreves_ikke' : null),
   paaleggFrafalt: () => false,
   kravetErEtterspurt: () => false,
   senkning: SENKNING_I_VEDERLAGET,

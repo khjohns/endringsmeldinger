@@ -9,17 +9,11 @@
 import { dagenSendt, dokumenterI, erRegistrert, foerDagen } from '../format/leser.ts';
 import type { InnsigelseFoer, StandpunktTilVarselet } from '../frosset/standpunkt.ts';
 import { paaberopelsenSomStaar } from '../spor/frist/frysing.ts';
+import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
 import { standpunkteneISvarene } from '../spor/vederlag/utledning.ts';
-import type { Hjemmel, Spor, Svar } from '../typer.ts';
-import type { Utledning } from './utled.ts';
-
-/** Når brevet sendes, og hva av saken før det innsamleren leser. */
-export interface Tidspunktet {
-  /** Dagen et brev lagt til ble sendt (OV-U98), og `null` for et brev fra løsningen. */
-  sendt: string | null;
-  /** Svarene sendt samme dag leses med (OV-U104). */
-  medSammeDag?: boolean;
-}
+import type { Hjemmel, Spor, Svar, Varselhjemmel } from '../typer.ts';
+import type { SakenPaaDagen } from './rettingen.ts';
+import { varselEtter3412KrevesIkke, varseletFoerBrevet } from './utled.ts';
 
 /** Et svar innsigelsene leses av, med dagen det ble sendt. */
 export interface SvaretFoer {
@@ -38,33 +32,42 @@ const PAABEROPELSENE: Record<'frist' | 'forhold', readonly Hjemmel[]> = {
 };
 
 /**
- * Svarene i sporet som står før brevet: svarene med virkning, sendt før dagen `sendt`, eller til og
- * med den dagen med `medSammeDag`, i rekkefølgen i journalen. Svarene på et varsel som står alene,
- * er med, også kjeden over `erstatter` (VS-U96 punkt 33). Et svar uten virkning gir ikke opp en
- * innsigelse (MM-U43 punkt 9).
+ * Svarene i sporet som står før brevet: svarene med virkning, sendt til og med dagen (OV-U104), i
+ * rekkefølgen i journalen. Svarene på et varsel som står alene, er med, også kjeden over
+ * `erstatter` (VS-U96 punkt 33). Et svar uten virkning gir ikke opp en innsigelse (MM-U43 punkt 9).
  */
-export function svareneFoer(
-  u: Utledning,
-  spor: Spor,
-  { sendt, medSammeDag = false }: Tidspunktet
+export const svareneFoer = (p: SakenPaaDagen, spor: Spor): SvaretFoer[] => {
+  const { svar, svarUtenforRekken, svarPaaVarsler } = p.saken.spor[spor];
+  return tilOgMedDagen(p, [...svar, ...svarUtenforRekken, ...svarPaaVarsler], svarPaaVarsler);
+};
+
+/**
+ * Svarene på kravene i sporet som står før brevet: svarene med virkning på et krav, sendt til og
+ * med dagen (OV-U98), i rekkefølgen i journalen. Sperren for svaret på varselet leser dem (VS-U96
+ * punkt 33), og svarene på et varsel som står alene, er ikke med.
+ */
+export const svarenePaaKravFoer = (p: SakenPaaDagen, spor: Spor): SvaretFoer[] => {
+  const { svar, svarUtenforRekken } = p.saken.spor[spor];
+  return tilOgMedDagen(p, [...svar, ...svarUtenforRekken], []);
+};
+
+function tilOgMedDagen(
+  { saken, dag: sendt }: SakenPaaDagen,
+  utvalget: readonly Svar[],
+  svarPaaVarsler: readonly Svar[]
 ): SvaretFoer[] {
-  const sporet = u.spor[spor];
-  const medVirkning = new Set(
-    [...sporet.svar, ...sporet.svarUtenforRekken, ...sporet.svarPaaVarsler].map((s) => s.id)
-  );
-  const paaVarsler = new Set(sporet.svarPaaVarsler.map((s) => s.id));
-  return [...dokumenterI(u.journal)].flatMap((d) =>
+  const med = new Set(utvalget.map((s) => s.id));
+  const paaVarsler = new Set(svarPaaVarsler.map((s) => s.id));
+  return [...dokumenterI(saken.journal)].flatMap((d) =>
     d.svar
-      .filter((s) => medVirkning.has(s.id))
+      .filter((s) => med.has(s.id))
       .map((s) => ({
         s,
         dag: dagenSendt({ id: s.id, dokument: d.id }, d) ?? '',
         lagtTil: erRegistrert(d.opplysninger),
         paaVarselet: paaVarsler.has(s.id),
       }))
-      .filter(
-        ({ dag }) => sendt === null || foerDagen(dag, sendt) || (medSammeDag && dag === sendt)
-      )
+      .filter(({ dag }) => sendt === null || !foerDagen(sendt, dag))
   );
 }
 
@@ -72,18 +75,18 @@ export function svareneFoer(
  * Byggherrens innsigelser mot varslene i sporet som står før brevet, med brevet hver først ble
  * gjort gjeldende i.
  */
-export function innsigelseneFoer(u: Utledning, spor: Spor, t: Tidspunktet): InnsigelseFoer[] {
-  const svarene = svareneFoer(u, spor, t);
+export function innsigelseneFoer(p: SakenPaaDagen, spor: Spor): InnsigelseFoer[] {
+  const svarene = svareneFoer(p, spor);
   if (spor === 'vederlag')
-    return standpunkteneISvarene(u, svarene, t).flatMap(({ gjelder, hjemmel, iTide, dokument }) =>
+    return standpunkteneISvarene(p, svarene).flatMap(({ gjelder, hjemmel, iTide, dokument }) =>
       iTide ? [] : [{ gjelder, hjemmel, dokument }]
     );
   const hjemler = PAABEROPELSENE[spor];
   const varslene = new Map<string, { gjelder: string; hjemmel: Hjemmel }>();
   for (const { s } of svarene)
-    for (const p of s.standpunkter)
-      if (p.art === 'rettidighet' && hjemler.includes(p.hjemmel))
-        varslene.set(`${p.hjemmel} ${p.gjelder}`, { gjelder: p.gjelder, hjemmel: p.hjemmel });
+    for (const st of s.standpunkter)
+      if (st.art === 'rettidighet' && hjemler.includes(st.hjemmel))
+        varslene.set(`${st.hjemmel} ${st.gjelder}`, { gjelder: st.gjelder, hjemmel: st.hjemmel });
   return [...varslene.values()].flatMap(({ gjelder, hjemmel }) => {
     const dokument = paaberopelsenSomStaar(svarene, hjemmel as '32.2' | '33.4' | '33.6.2', gjelder);
     return dokument === undefined ? [] : [{ gjelder, hjemmel, dokument }];
@@ -94,21 +97,26 @@ export function innsigelseneFoer(u: Utledning, spor: Spor, t: Tidspunktet): Inns
  * Byggherrens siste standpunkt til hvert varsel i vederlaget før brevet, også «i tide», som
  * visningen viser (`standpunkteneISvarene`). Svarene velges som i `svareneFoer`.
  */
-export const standpunkteneTilVarslene = (
-  u: Utledning,
-  sendt: string | null,
-  medSammeDag = false
-): StandpunktTilVarselet[] => {
-  const t = { sendt, medSammeDag };
-  return standpunkteneISvarene(u, svareneFoer(u, 'vederlag', t), t);
-};
+export const standpunkteneTilVarslene = (p: SakenPaaDagen): StandpunktTilVarselet[] =>
+  standpunkteneISvarene(p, svareneFoer(p, 'vederlag'));
 
 /** Innsigelsene før brevet i hvert spor, som skrivingen gir frysingen og brevteksten. */
-export const innsigelseneISporene = (
-  u: Utledning,
-  t: Tidspunktet
-): Record<Spor, InnsigelseFoer[]> => ({
-  forhold: innsigelseneFoer(u, 'forhold', t),
-  vederlag: innsigelseneFoer(u, 'vederlag', t),
-  frist: innsigelseneFoer(u, 'frist', t),
+export const innsigelseneISporene = (p: SakenPaaDagen): Record<Spor, InnsigelseFoer[]> => ({
+  forhold: innsigelseneFoer(p, 'forhold'),
+  vederlag: innsigelseneFoer(p, 'vederlag'),
+  frist: innsigelseneFoer(p, 'frist'),
 });
+
+/**
+ * VS-U100: kan svaret på varselet også ta stilling etter § 34.1.2? Ikke når byggherren har svart
+ * på et vederlagskrav til og med dagen (`svarenePaaKravFoer`).
+ */
+export const varseletGjelderOgsaa3412 = (
+  p: SakenPaaDagen,
+  gjelder: string,
+  hjemmel: Varselhjemmel | null
+): boolean =>
+  (hjemmel === null || varslerOgsaaEtter3412(hjemmel)) &&
+  !varselEtter3412KrevesIkke(p) &&
+  varseletFoerBrevet(p, '34.1.2') === gjelder &&
+  !svarenePaaKravFoer(p, 'vederlag').length;

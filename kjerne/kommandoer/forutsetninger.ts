@@ -36,6 +36,7 @@ import type {
 } from '../typer.ts';
 import { FORUTSETNINGER_I_FORHOLDET, korrigering } from '../spor/forhold/kommando.ts';
 import { rettingen } from './rettingen.ts';
+import type { SakenPaaDagen } from '../utledning/rettingen.ts';
 
 export type Handlingsnoekkel =
   | { type: 'krav' | 'trekke' | 'godta' | 'svare' | 'revidere'; spor: Spor }
@@ -106,18 +107,15 @@ export const HANDLINGSTYPER = Object.keys(PART) as Handlingsnoekkel['type'][];
  * Handlingene som viser til et annet element: svaret på et varsel som står alene, begrunnelsen
  * på forespørselen, korrigeringen, kunnskapsdatoen og rettingen av datoen.
  */
-function henvisning(
-  h: Extract<Handlingsnoekkel, { gjelder: string }>,
-  u: Utledning,
-  sendt: string | null
-) {
+function henvisning(h: Extract<Handlingsnoekkel, { gjelder: string }>, p: SakenPaaDagen) {
+  const u = p.saken;
   switch (h.type) {
     case 'svare':
     case 'revidere': {
       // VS-U96 punkt 32 og 38: varselet etter § 33.4 i fristen, også når kravet selv er varselet,
       // varselet i et vederlagskrav som selv er varselet, ellers et varsel i vederlaget.
       const hindrer =
-        fristvarseletSvaretGjelder(u, h.gjelder) || fristvarseletIKravet(u, h.gjelder)
+        fristvarseletSvaretGjelder(u, h.gjelder) || fristvarseletIKravet(p, h.gjelder)
           ? hindrerSvaretPaaFristvarselet
           : u.spor.vederlag.krav.some((k) => k.id === h.gjelder)
             ? hindrerSvaretBarePaaVarselet
@@ -125,7 +123,7 @@ function henvisning(
       // HF-U35 punkt 9, som for svaret på kravet.
       return u.forholdAvvist
         ? avvis('FORHOLD_AVVIST', AVSLAGET_GODTATT)
-        : hindrer(u, h.gjelder, h.type === 'svare' ? 'Svaret' : 'Revisjonen', sendt);
+        : hindrer(p, h.gjelder, h.type === 'svare' ? 'Svaret' : 'Revisjonen');
     }
     case 'svare_paa_foresporsel': {
       // VS-U27: en forespørsel fra appen, i sporet som har den.
@@ -165,7 +163,7 @@ export const ELDRE_SVAR =
 /** Det som er sporets eget i forutsetningene (#1783). */
 export interface Sporsforutsetninger {
   /** Det som hindrer svaret på gjeldende krav i sporet, eller revisjonen av det. */
-  svaret(u: Utledning, hva: 'Svaret' | 'Revisjonen'): Avvisning | null;
+  svaret(p: SakenPaaDagen, hva: 'Svaret' | 'Revisjonen'): Avvisning | null;
   /** Kravet i sporet, med navnet i visningen (konseptet for Varden, versjon 14). */
   kravet: string;
   /** Det i sporet som hindrer TE i å trekke kravet, når det er sendt og ikke trukket. */
@@ -207,15 +205,15 @@ const KRAVET_ER_SENDT: Record<Kravspor, (sendt: string) => Avvisning> = {
 };
 
 /**
- * `sendt` er dagen et brev lagt til ble sendt (OV-U98), og `null` for et brev fra løsningen og for
- * handlingene løsningen tilbyr.
+ * Dagen i `p` er dagen et brev lagt til ble sendt (OV-U98), og `null` for et brev fra løsningen og
+ * for handlingene løsningen tilbyr.
  */
 export function forutsetninger(
   h: Handlingsnoekkel,
   part: Part,
-  u: Utledning,
-  sendt: string | null
+  p: SakenPaaDagen
 ): Avvisning | null {
+  const { saken: u, dag: sendt } = p;
   // OV-U4: hver side registrerer sine egne brev som dokumentasjon, uten virkning, også når
   // saken ikke er forstått, etter godtatt avslag og etter trekk.
   if (h.type === 'registrere_brev') return null;
@@ -228,7 +226,7 @@ export function forutsetninger(
   const eier = PART[h.type];
   if (eier !== null && eier !== part)
     return avvis('FEIL_PART', `Bare ${PARTEN[eier]} kan gjøre dette.`);
-  if ('gjelder' in h) return henvisning(h, u, sendt);
+  if ('gjelder' in h) return henvisning(h, p);
   // OV-U7, OV-U99 punkt 2: «ingen krav» venter.
   if (h.type === 'ingen_krav')
     return avvis(
@@ -302,13 +300,13 @@ export function forutsetninger(
       // OV-U103: et svar lagt til, sendt før det gjeldende svaret, står utenfor rekken.
       if (s.gjeldendeSvar && !sendtFoerGjeldendeSvar(u, h.spor, s.gjeldendeSvar.gjelder, sendt))
         return avvis('ALLEREDE_SVART', 'Du har allerede svart på denne versjonen. Revider svaret.');
-      return forutsetningerI(h.spor).svaret(u, 'Svaret');
+      return forutsetningerI(h.spor).svaret(p, 'Svaret');
     case 'revidere':
       if (s.trukket) return avvis('KRAV_TRUKKET', 'Kravet er trukket.');
       if (!s.gjeldendeSvar)
         return avvis('INGEN_SVAR', 'Det finnes ikke noe svar på gjeldende krav å revidere.');
       // MM-U34 punkt 11, EO-U12: også et svar TE har godtatt eller som stemmer med kravet.
-      return forutsetningerI(h.spor).svaret(u, 'Revisjonen');
+      return forutsetningerI(h.spor).svaret(p, 'Revisjonen');
     case 'godta':
       if (s.trukket) return avvis('KRAV_TRUKKET', 'Kravet er trukket.');
       // OV-U98, OV-U103: en aksept lagt til gjelder svaret den godtar, og om det var byggherrens

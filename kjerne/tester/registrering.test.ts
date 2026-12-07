@@ -21,6 +21,7 @@ import type { Utfall } from '../kommandoer/skriving.ts';
 import { SOM_BREV } from './brevet.ts';
 import { dagenEtterSisteRad, PAABEROPELSE, sak, svar } from './brevsak.ts';
 import { formfeil, KRAVTEKSTENE, SVARTEKSTENE } from '../kommandoer/kommando.ts';
+import { sakenPaaDagen } from '../utledning/rettingen.ts';
 
 async function prov(id: string, steg: Handling[], kontroller: Kontroll[]): Promise<void> {
   const forloep: Forloep = { id, rader: [], start: 'krav_irreg', steg, kontroller };
@@ -1361,7 +1362,7 @@ describe('et svar lagt til fryses med svaret på forholdet utenfor rekken som va
     };
     // Beløpet står i første lag i sporet, etter lagene fra forholdet.
     const beloepet = (sendt: string | null) => {
-      const x = lagForUtkastet(utkast, u, KJERNE.regler, sendt).standpunkter.find(
+      const x = lagForUtkastet(utkast, sakenPaaDagen(u, sendt), KJERNE.regler).standpunkter.find(
         (p) => p.art === 'beloep'
       );
       return x && { virkning: x.virkning, forutsetninger: x.forutsetninger };
@@ -1399,9 +1400,8 @@ describe('forhåndsvisningen av et svar lagt til leser kravversjonen det gjelder
         vurderinger: {},
         resultat: {},
       },
-      u,
-      KJERNE.regler,
-      sendt
+      sakenPaaDagen(u, sendt),
+      KJERNE.regler
     ).standpunkter.filter((x) => x.art === 'beloep').length;
 
   it('et svar sendt 23.09 på den første versjonen har lagene for kravpostene i den, ikke i den nye', async () => {
