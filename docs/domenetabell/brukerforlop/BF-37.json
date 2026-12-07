@@ -175,6 +175,11 @@
       "dato": "2026-12-06",
       "forhold": "VS-U105, #2714",
       "hva": "Beskrivelsen i varselet etter punkt 34.3.3 gjelder justeringen, ikke arbeidet. Forståelsen er utvidet."
+    },
+    {
+      "dato": "2026-12-07",
+      "forhold": "#2733, VS-U109, VS-U110",
+      "hva": "D-6: svaret på et varsel som står alene, kan ikke sendes uten innsigelse, oppgivelse eller standpunkt til justeringen."
     }
   ],
   "steg": [

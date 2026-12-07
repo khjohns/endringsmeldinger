@@ -641,16 +641,13 @@ describe('svaret på varselet etter punkt 34.1.2 eller 34.1.3 som står alene (V
     }
   );
 
-  it('svaret sier uttrykkelig at varselet kom i tide, uten en innsigelse å gi opp (punkt 32)', () => {
-    const { s, varsel } = medVarselEtter('34.1.2', 'svikt');
-    s.send('BH', brev(varsel, { varslet_i_tide: true }));
-    expect(laast(s.journal.at(-1)!)[1]).toBe(
-      '1. Varselet om vederlagsjustering (punkt 34.1.2)\n\nByggherren gjør ikke gjeldende at varselet kom for sent.'
-    );
-    expect(s.u().spor.vederlag.svarPaaVarsler[0].beslutningsgrunnlag.linje).toBe(
-      'Byggherrens standpunkt: varselet etter punkt 34.1.2 kom i tide.'
-    );
-  });
+  it.each(['34.1.2', '34.1.3'] as const)(
+    'VS-U110: svaret på varselet etter punkt %s som bare sier at varselet kom i tide, avvises',
+    (hjemmel) => {
+      const { s, varsel } = medVarselEtter(hjemmel, 'svikt');
+      expect(s.avvist('BH', brev(varsel, { varslet_i_tide: true }))).toBe('INGEN_INNSIGELSE');
+    }
+  );
 
   it.each([
     ['uten standpunktet til varselet', {}, 'varselet.varslet_i_tide'],

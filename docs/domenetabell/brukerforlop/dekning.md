@@ -423,3 +423,5 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U100](../../plans/vedtak.md#vs-u100) | BF-48C bh-har-svart-paa-varselet | BF-48C bh-har-svart-paa-varselet | — |
 | [VS-U105](../../plans/vedtak.md#vs-u105) | — | BF-37 te-skal-varsle | — |
 | [VS-U108](../../plans/vedtak.md#vs-u108) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
+| [VS-U109](../../plans/vedtak.md#vs-u109) | — | — | BF-14, BF-20 |
+| [VS-U110](../../plans/vedtak.md#vs-u110) | — | — | BF-14, BF-20 |

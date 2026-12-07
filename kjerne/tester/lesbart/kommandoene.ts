@@ -863,7 +863,22 @@ export const KOMMANDOENE: Lesbar[] = [
       // VS-U81: utregningen og lagene i utkastet leser innsigelsene som frysingen.
       'kommandoer/nyttelast.ts:kontrollerSvar',
       'kommandoer/utkastlag.ts:lageneIUtkastet',
+      // VS-U110: en påberopelse før, som svaret på varselet gir opp.
+      'kommandoer/nyttelast.ts:sierNoeOmVarselet',
     ],
+  ],
+  // VS-U110: innsigelsen mot varselet etter § 33.4 før, som svaret på varselet gir opp.
+  [
+    'spor/frist/kommando.ts',
+    'relasjon',
+    'innsigelsenMotFristvarselet',
+    ['kommandoer/nyttelast.ts:sierNoeOmVarselet'],
+  ],
+  [
+    'spor/frist/kommando.ts:innsigelsenMotFristvarselet',
+    'relasjon',
+    'gjelder',
+    ['kommandoer/nyttelast.ts:sierNoeOmVarselet'],
   ],
   ['spor/forhold/kommando.ts', 'kommando', 'SKRIVING_I_FORHOLDET', ['kommandoer/skriving.ts']],
   // Lagene i et svarutkast i sporet (#1778).

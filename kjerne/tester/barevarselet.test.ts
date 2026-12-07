@@ -99,12 +99,23 @@ describe('svaret bare på varselet etter punkt 33.4 når kravet er varselet (VS-
     ]);
   });
 
-  it('svaret bare på varselet med «i tide» uten påberopelse før meddeler fortsatt standpunktet, til #2733 er avgjort (VS-U108)', () => {
+  it('VS-U110: svaret bare på varselet med bare «i tide» uten påberopelse før avvises, og byggherren trenger ikke svare', () => {
     const { s, krav } = medFristkravet();
-    s.send('BH', brev('frist', krav, { varslet_i_tide: true }));
-    expect(brevet(s)[1]).toBe(
-      `1. Varselet om fristforlengelse (punkt\u00a033.4)\n\nByggherren gjør ikke gjeldende at varselet om fristforlengelse etter NS 8407 punkt\u00a033.4 i ${brev2} kom for sent.`
-    );
+    expect(s.avvist('BH', brev('frist', krav, { varslet_i_tide: true }))).toBe('INGEN_INNSIGELSE');
+    expect(s.u().spor.frist.svarPaaVarsler).toEqual([]);
+  });
+
+  it('VS-U110, kontrollsak: «i tide» som gir opp påberopelsen før, kan sendes', () => {
+    const { s, krav } = medFristkravet();
+    s.send('BH', brev('frist', krav, { varslet_i_tide: false }));
+    const [forrige] = s.u().spor.frist.svarPaaVarsler;
+    expect(
+      s.avvist('BH', {
+        type: 'revisjon',
+        erstatter: forrige.id,
+        svar: bareVarselet('frist', krav, { varslet_i_tide: true }),
+      })
+    ).toBeNull();
   });
 
   it('et nytt svar bare på varselet erstatter det forrige og gir opp innsigelsen uttrykkelig (punkt 33 og 38)', () => {
@@ -269,6 +280,38 @@ describe('svaret bare på varselet etter punkt 34.3.3 og 34.4 per kravpost (VS-U
     // Punkt 30, VS-U4: justeringen står subsidiært til innsigelsen etter § 34.3.3.
     expect(p2).toContain('Subsidiært, hvis innsigelsen mot varselet etter punkt 34.3.3 for P2');
     expect(p2).toContain('Byggherren godtar at enhetsprisene for P2 justeres');
+  });
+
+  it('VS-U110: med en innsigelse for én kravpost kan svaret sendes, og «i tide» for den andre står ikke i brevet (VS-U108)', () => {
+    const { s, krav, poster } = medVederlagskravet();
+    s.send(
+      'BH',
+      brev('vederlag', krav, {
+        kravposter: [
+          { gjelder: poster[0], varslet_i_tide: false },
+          { gjelder: poster[1], varslet_i_tide: true, godtar_justering: true },
+        ],
+      })
+    );
+    const tekst = brevet(s).join('\n');
+    expect(tekst).toMatch(
+      /varselet om regningsarbeid etter NS 8407 punkt.34\.4 for P1 kom for sent\./
+    );
+    expect(tekst).toContain('Byggherren godtar at enhetsprisene for P2 justeres');
+    expect(tekst).not.toContain('gjør ikke gjeldende');
+  });
+
+  it('VS-U110: svaret med standpunktet til justeringen etter punkt 34.3.3 kan sendes uten innsigelse mot varselet', () => {
+    const { s, krav, poster } = medVederlagskravet();
+    s.send(
+      'BH',
+      brev('vederlag', krav, {
+        kravposter: [{ gjelder: poster[1], varslet_i_tide: true, godtar_justering: true }],
+      })
+    );
+    const tekst = brevet(s).join('\n');
+    expect(tekst).toContain('Byggherren godtar at enhetsprisene for P2 justeres');
+    expect(tekst).not.toContain('gjør ikke gjeldende');
   });
 
   it('linja leser innsigelsen som står, for justeringen til hver kravpost (punkt 36 og 38, VS-U81)', () => {

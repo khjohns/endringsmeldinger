@@ -634,25 +634,31 @@ function svarpunkterPaaVarselet(s: Svar, t: Tekst, nr: Svardelen): Brevpunkt[] {
   const plassen = plassenI(s, fra.forskyvning);
   const ledd: Svarledd[] = [
     ...fra.ledd,
-    ...s.standpunkter.map((p): Svarledd => {
-      if (p.art === 'rettidighet')
-        return {
-          punkt: p.hjemmel,
-          plass: plassen(p.id),
-          vilkaar: p.iTide ? null : helt(INNSIGELSEN_MOT.varselet(p.hjemmel)),
-          tekst: stor(
-            erKravpostvarselhjemmel(p.hjemmel)
-              ? varseltekst(p, ORD.varselet, [], t)
-              : rettidighetIVarselet(p, s, j)
-          ),
-        };
+    ...s.standpunkter.flatMap((p): Svarledd[] => {
+      if (p.art === 'rettidighet') {
+        const tekst = erKravpostvarselhjemmel(p.hjemmel)
+          ? varseltekstPaaVarselet(p, t)
+          : rettidighetIVarselet(p, s, j);
+        return tekst === null
+          ? []
+          : [
+              {
+                punkt: p.hjemmel,
+                plass: plassen(p.id),
+                vilkaar: p.iTide ? null : helt(INNSIGELSEN_MOT.varselet(p.hjemmel)),
+                tekst: stor(tekst),
+              },
+            ];
+      }
       if (p.art === 'justering')
-        return {
-          punkt: 'justering',
-          plass: plassen(p.id),
-          vilkaar: null,
-          tekst: stor(justeringstekst(p.godtar, null)),
-        };
+        return [
+          {
+            punkt: 'justering',
+            plass: plassen(p.id),
+            vilkaar: null,
+            tekst: stor(justeringstekst(p.godtar, null)),
+          },
+        ];
       throw new KanIkkeUttrykkes(`standpunktet ${p.art} har ikke noe punkt i svaret på varselet`);
     }),
   ];
@@ -669,13 +675,14 @@ function svarpunkterPaaVarselet(s: Svar, t: Tekst, nr: Svardelen): Brevpunkt[] {
  * VS-U96 punkt 32 og 33: standpunktet i svaret på varselet etter § 33.4, § 34.1.2 eller § 34.1.3
  * som står alene. Svaret erstatter det forrige svaret på varselet. Innsigelsen fra et tidligere svar på det
  * bevares med brevet den først ble gjort gjeldende i, og svaret gjentar den eller gir den opp
- * uttrykkelig (punkt 6 og 10). Ordlyden følger `rettidighetstekst` for svaret på kravet.
+ * uttrykkelig (punkt 6 og 10). Ordlyden følger `rettidighetstekst` for svaret på kravet. «I tide»
+ * uten påberopelse før står ikke i brevet, og gir `null` (VS-U108, VS-U110).
  */
 function rettidighetIVarselet(
   p: Extract<Standpunkt, { art: 'rettidighet' }>,
   s: Svar,
   j: Journalen
-): string {
+): string | null {
   let foerst: string | undefined;
   for (let id = s.erstatter; id; ) {
     const forrige = j.svar(id);
@@ -686,8 +693,7 @@ function rettidighetIVarselet(
     if (merknad) foerst = j.brevet(forrige.dokument);
     id = forrige.erstatter;
   }
-  if (p.iTide)
-    return foerst ? ORD.girOpp(foerst, ORD.varselet) : ORD.gjoerIkkeGjeldende(ORD.varselet);
+  if (p.iTide) return foerst ? ORD.girOpp(foerst, ORD.varselet) : null;
   return forSentMedFoelgen(
     brevtekstI(s.spor),
     ORD.varselet,
@@ -951,7 +957,7 @@ function rettidighetstekst(
   { saken, nytt }: Pick<Tekst, 'saken' | 'nytt'>,
   bareVarselet: boolean
 ): string | null {
-  if (utelates(p, krav, sporet, { j, saken, nytt }, bareVarselet)) return null;
+  if (utelates(p, krav, sporet, { j, saken, nytt })) return null;
   if (erKravpostvarselhjemmel(p.hjemmel))
     return varseltekst(
       p,
@@ -985,21 +991,33 @@ function rettidighetstekst(
 /**
  * VS-U108: standpunktet om at varselet kom i tide, står ikke i brevet når byggherren ikke har
  * påberopt at det kom for sent før. Svaret på forespørselen etter § 33.6.2 er ikke et varsel,
- * etter § 34.4 er «i tide» at byggherren gir opp innsigelsen (VS-U63), og svaret bare på varselet
- * meddeler fortsatt «i tide» (#2733).
+ * etter § 34.4 er «i tide» at byggherren gir opp innsigelsen (VS-U63). Det gjelder også svaret bare
+ * på varselet (VS-U110).
  */
 function utelates(
   p: Extract<Standpunkt, { art: 'rettidighet' }>,
   krav: Krav,
   sporet: Sporsbrevtekst,
-  t: Pick<Tekst, 'j' | 'saken' | 'nytt'>,
-  bareVarselet: boolean
+  t: Pick<Tekst, 'j' | 'saken' | 'nytt'>
 ): boolean {
-  if (!p.iTide || bareVarselet || !erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4') return false;
+  if (!p.iTide || !erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4') return false;
   const foer = erKravpostvarselhjemmel(p.hjemmel)
     ? brevtekstI('vederlag').innsigelsenFoer?.(p, t, kravposterI(krav))
     : sporet.innsigelsenFoer?.(p, t);
   return !foer;
+}
+
+/**
+ * Standpunktet til varselet etter § 34.3.3 første ledd eller § 34.4 i svaret på et varsel som står
+ * alene, eller `null` når det er «i tide» uten påberopelse før (VS-U108, VS-U110).
+ */
+function varseltekstPaaVarselet(
+  p: Extract<Standpunkt, { art: 'rettidighet' }>,
+  t: Pick<Tekst, 'j' | 'saken' | 'nytt'>
+): string | null {
+  if (p.iTide && p.hjemmel !== '34.4' && !brevtekstI('vederlag').innsigelsenFoer?.(p, t, []))
+    return null;
+  return varseltekst(p, ORD.varselet, [], t);
 }
 
 /**
@@ -1332,7 +1350,7 @@ export function lagDeresRef(
  */
 function staarIBrevet(p: Standpunkt, s: Svar, t: Pick<Tekst, 'j' | 'saken' | 'nytt'>): boolean {
   if (p.art !== 'rettidighet' || t.j.element(s.gjelder).art === 'utsagn') return true;
-  return !utelates(p, t.j.krav(s.gjelder), brevtekstI(s.spor), t, s.bareVarselet);
+  return !utelates(p, t.j.krav(s.gjelder), brevtekstI(s.spor), t);
 }
 
 /**

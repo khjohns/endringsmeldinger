@@ -53,6 +53,7 @@ import {
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { standpunkteneTilVarslene } from '../spor/vederlag/utledning.ts';
 import {
+  innsigelsenMotFristvarselet,
   NYTTELAST_I_FRISTEN,
   vurderingeneISvaretPaaFristvarselet,
 } from '../spor/frist/kommando.ts';
@@ -245,7 +246,12 @@ function kontrollerSvaretPaaVarselet(
         ? vurderingeneISvaretPaaFristvarselet(s)
         : vurderingeneISvaretPaaVarselet(s, varselet, u, sendt);
   if (feil) return feil;
-  svarstandpunkter(s, {}, varselet, paaberopelse);
+  const standpunkter = svarstandpunkter(s, {}, varselet, paaberopelse);
+  if (!standpunkter.some((p) => sierNoeOmVarselet(p, s.spor, u, sendt)))
+    return avvis(
+      'INGEN_INNSIGELSE',
+      'Svaret på varselet sier ikke noe ut over at varselet kom i tide. Har byggherren ingen innsigelse mot varselet, trenger byggherren ikke svare.'
+    );
   const avvik = avvikIResultatet(s.spor, s.resultat, {});
   return avvik.length
     ? avvis(
@@ -253,6 +259,22 @@ function kontrollerSvaretPaaVarselet(
         `Serveren regner ut ${avvik.map((a) => `${a.sti}=${a.serveren}`).join(', ')}.`
       )
     : null;
+}
+
+/**
+ * VS-U110: standpunktet i svaret på varselet som gjør at svaret kan sendes. Det er en påberopelse av
+ * at varselet kom for sent, en oppgivelse av en påberopelse fra før, eller standpunktet til
+ * justeringen etter § 34.3.3. «I tide» uten påberopelse før står ikke i brevet (VS-U108).
+ */
+function sierNoeOmVarselet(p: Standpunkt, spor: Spor, u: Utledning, sendt: string | null): boolean {
+  if (p.art === 'justering') return true;
+  if (p.art !== 'rettidighet') return false;
+  if (!p.iTide) return true;
+  if (spor === 'frist') return innsigelsenMotFristvarselet(u, sendt)?.gjelder === p.gjelder;
+  // Svarene fra samme dag leses med, som i `vurderingeneISvaretPaaVarselet` (OV-U104).
+  return standpunkteneTilVarslene(u, sendt, true).some(
+    (x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel && !x.iTide
+  );
 }
 
 /**
