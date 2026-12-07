@@ -177,7 +177,7 @@ type Data = Record<string, unknown>;
  * seg (OV-U32). Standpunktene uten virkning står for seg, fordi det er appens
  * vurdering og ikke noe byggherren har sagt (HF-U2).
  */
-function lagret({ virkninger, ...resten }: Beslutningsgrunnlag): Data {
+function lagret({ virkninger, innsigelser_lest_med, ...resten }: Beslutningsgrunnlag): Data {
   const med = (virkning: 'upaavirket' | 'uten_virkning') =>
     virkninger.filter((v) => v.virkning === virkning).map((v) => v.standpunkt);
   const [upaavirket, uten] = [med('upaavirket'), med('uten_virkning')];
@@ -188,6 +188,7 @@ function lagret({ virkninger, ...resten }: Beslutningsgrunnlag): Data {
     ),
     ...(upaavirket.length ? { upaavirket } : {}),
     ...(uten.length ? { uten_virkning: uten } : {}),
+    ...(innsigelser_lest_med.length ? { innsigelser_lest_med } : {}),
   };
 }
 

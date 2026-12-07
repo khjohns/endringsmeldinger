@@ -161,6 +161,15 @@ export const BESLUTNINGSGRUNNLAG: Skjema = objekt(
     linje: TEKST,
     sammenfall: { type: 'boolean' },
     varslingsplikt: { type: 'boolean' },
+    // MM-U69: står ikke når svaret ikke ble lest med noen innsigelse, som i et svar lagret før feltet.
+    innsigelser_lest_med: {
+      type: 'array',
+      minItems: 1,
+      items: objekt({ gjelder: ID, hjemmel: { enum: ['34.1.2', '34.3.3', '34.4'] } }, [
+        'gjelder',
+        'hjemmel',
+      ]),
+    },
   },
   ['regelversjon', 'virkninger', 'linje', 'sammenfall']
 );

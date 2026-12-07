@@ -617,6 +617,11 @@ export interface Beslutningsgrunnlag {
    * Bare i et svar på forholdet.
    */
   varslingsplikt?: boolean;
+  /**
+   * MM-U69: byggherrens innsigelser fra svarene før som svaret ble lest med, fordi svaret ikke sier
+   * noe om varselet (VS-U81). Bare i et svar på vederlaget, og tom når det ikke ble lest med noen.
+   */
+  innsigelser_lest_med: { gjelder: string; hjemmel: Hjemmel }[];
 }
 
 export interface Utfall {
