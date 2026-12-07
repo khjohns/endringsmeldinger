@@ -410,7 +410,13 @@ export function lagIFristen(
     standpunkter: standpunkterISvaret('frist', { standpunkter: lagret, utregning }),
     utregning,
   };
-  const { grunner, virkning, lag, etikett } = lageneIUtkastet(svar, krav, u, regler, sendt);
+  const { grunner, virkning, lag, etikett, iBrevet } = lageneIUtkastet(
+    svar,
+    krav,
+    u,
+    regler,
+    sendt
+  );
   const fristene = fristvurderinger(utkast.vurderinger, krav);
   const utenDager = new Set(
     fristene.filter((f) => typeof f.dager !== 'number').map((f) => f.gjelder)
@@ -451,6 +457,7 @@ export function lagIFristen(
       ...(s.art === 'dager' ? { gjelder: s.gjelder } : {}),
       besvart: s.art === 'dager' ? !utenDager.has(s.gjelder) : !ubesvart.has(spoersmaaletFor(s)!),
       virkning: virkning[i]!,
+      iBrevet: iBrevet[i]!,
       etikett: etikett[i]!,
       forutsetninger: forutsetninger[i]!,
     })),
