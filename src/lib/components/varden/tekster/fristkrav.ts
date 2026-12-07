@@ -155,6 +155,8 @@ export const FRISTKRAV = haerdet({
   // Det som mangler.
   manglerFrist: 'Velg fristen kravet gjelder.',
   toGanger: 'Fristen står allerede i kravet. Velg en annen frist, eller fjern denne raden.',
+  sammeNavn:
+    'En frist med samme nummer og navn står allerede i kravet. Endre nummeret eller navnet, eller fjern denne raden.',
   ingenFristtabell:
     'Fristtabellen for prosjektet kunne ikke hentes. Last saken på nytt for å velge en frist fra den.',
   manglerNavn: 'Skriv navnet kontrakten gir fristen.',

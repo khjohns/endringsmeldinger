@@ -10112,6 +10112,40 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['begrunnelsen for byggherrens standpunkt i et punkt har ledeteksten'],
   },
   {
+    id: 'F2764a',
+    feilklasse:
+      'enigheten fryser dagene byggherren vurderte, også når det første laget avviser kravet (KA-U78, #2764)',
+    fil: `${K}/spor/frist/frysing.ts`,
+    endringer: [['    if (prekludert) return 0;', '    if (prekludert && false) return 0;']],
+    mal: ['for hvert svar på fristkravet, med forholdet'],
+  },
+  {
+    id: 'F2764b',
+    feilklasse:
+      'enigheten regner den særskilte posten uten begrensningen etter § 34.1.3 (VS-U5, OV-U22, #2764)',
+    fil: `${K}/spor/vederlag/frysing.ts`,
+    endringer: [
+      [
+        'beloepet += beloep(p.begrensning.beloep)!;',
+        'beloepet += beloep(p.godkjent ?? p.begrensning.beloep)!;',
+      ],
+    ],
+    mal: ['enigheten og tabellen har beløpene i utregningen'],
+  },
+  {
+    id: 'F2764c',
+    feilklasse:
+      'tabellen i svaret har beløpet etter begrensningen i laget etter den (LV-U97, OV-U31, #2764)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [
+      [
+        'x && (x.plass ?? 0) > (y.plass ?? 0) ? x : y',
+        'x && (x.plass ?? 0) < (y.plass ?? 0) ? x : y',
+      ],
+    ],
+    mal: ['enigheten og tabellen har beløpene i utregningen'],
+  },
+  {
     id: 'F2762a',
     feilklasse:
       'saken på dagen har alle rettingene, også de sendt etter dagen brevet oppgir (MM-U59 punkt 8, OV-U98, #2762)',
