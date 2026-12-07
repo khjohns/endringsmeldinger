@@ -52,6 +52,8 @@ export interface Utkastlag<F, S extends string, P extends object = object> {
     besvart: boolean;
     /** Laget etter lagene fra forholdet, `upaavirket` eller `uten_virkning`. */
     virkning: Virkning;
+    /** Standpunktet står i brevet når svaret sendes (VS-U108, `iBrevet`). */
+    iBrevet: boolean;
     /** `null` når standpunktet ikke står i et lag, eller hele svaret har ett lag (OV-U33). */
     etikett: string | null;
     /** Grunnene fra forholdet i brevets rekkefølge, så innsigelsene i sporet (S2-A i #1400). */

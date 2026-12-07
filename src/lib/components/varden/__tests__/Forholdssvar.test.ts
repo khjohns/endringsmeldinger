@@ -132,20 +132,32 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     // Forbeholdet står også før brevet kan lages, så teksten ikke blir borte, med ordet brevet
     // bruker (#2359).
     expect(screen.getByRole('textbox', { name: 'Forbehold, Valgfri' })).toBeInTheDocument();
+    // VS-U108: «i tide» uten påberopelse før står ikke i brevet, så punktet har ikke noe felt,
+    // heller ikke før brevet kan lages (#2736).
     await radio('Nei');
-    const grunn = varselpunktet.getByRole('textbox', { name: /Varselet etter punkt 32\.2/ });
-    await fireEvent.input(grunn, { target: { value: 'Varselet kom samme dag.' } });
+    expect(varselpunktet.queryByRole('textbox')).toBeNull();
     expect(forholdspunktet.queryByRole('textbox')).toBeNull();
     await radio('Enig. Svaret er en endringsordre');
     expect(overskrift).toHaveTextContent(/^Svar på forholdet i sak KOE-17$/);
-    // VS-U108: når brevet kan lages, står «i tide» uten påberopelse før ikke i det, og feltet
-    // for punktet faller bort.
     expect(varselpunktet.queryByRole('textbox')).toBeNull();
     expect(forholdspunktet.getByRole('textbox', { name: /Forholdet/ })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Forbehold, Valgfri' })).toBeInTheDocument();
     // Hjemmelen står til høyre på linja med overskriften, som tekst og ikke som merke («Høyst tre
     // nivåer» i `system.md`, oppdragsgiver 16.11).
     expect(forholdet.parentElement).toHaveTextContent(/pkt\. 32\.3$/);
+  });
+
+  it('kontrollsak: «Ja, varselet kom for sent» står i brevet, og punktet får begrunnelse før forholdet er besvart (VS-U108, #2190, #2736)', async () => {
+    await svarskjemaet(medGrunnlag);
+    const varselet = screen.getByRole('heading', { name: /Varselet etter punkt\u00a032\.2/ });
+    const varselpunktet = within(varselet.closest('section')!);
+    await radio('Ja, varselet kom for sent');
+    const grunn = varselpunktet.getByRole('textbox', { name: /Varselet etter punkt 32\.2/ });
+    await fireEvent.input(grunn, { target: { value: 'Varselet kom tre uker etter pålegget.' } });
+    await radio('Enig i at pålegget innebærer en endring');
+    expect(screen.getByRole('textbox', { name: /Varselet etter punkt\s32\.2/ })).toHaveValue(
+      'Varselet kom tre uker etter pålegget.'
+    );
   });
 
   it('brevet vises ikke før varselet og forholdet er besvart, og oppsummeringen sier hva som mangler (MM-U32)', async () => {

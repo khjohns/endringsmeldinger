@@ -11,7 +11,7 @@ import { virkninger } from '../../frosset/standpunkt.ts';
 import { laget } from '../../frosset/byggeklosser.ts';
 import { kontrollerForholdet } from '../../regler/svarkontroll.ts';
 import { mangler } from '../../regler/typer.ts';
-import { avvisteFelt, forutsetningene } from '../../kommandoer/utkastlag.ts';
+import { avvisteFelt, forutsetningene, iBrevet } from '../../kommandoer/utkastlag.ts';
 import type { Utkastlag } from '../poster/kommando.ts';
 import { KRAVINNHOLD } from '../../format/format.ts';
 import { erKalenderdato, feilI, objekt, tekst } from '../../format/skjema.ts';
@@ -353,7 +353,12 @@ type Forholdsfelt = 'grunnlag_varslet_i_tide' | 'resultat';
 export type LagIForholdet = Utkastlag<ForutsetningIForholdet, Forholdsfelt>;
 
 /** Lagene i svarutkastet regnes av de samme standpunktene og virkningene som brevet (#2181). */
-export function lagIForholdet(utkast: Svarutkast, u: Utledning, regler: Regelsett): LagIForholdet {
+export function lagIForholdet(
+  utkast: Svarutkast,
+  u: Utledning,
+  regler: Regelsett,
+  sendt: string | null = null
+): LagIForholdet {
   const krav = paaberopelseFor(utkast, u);
   if (!krav) throw new Error('Påberopelsen svarutkastet gjelder, finnes ikke.');
   const v = utkast.vurderinger;
@@ -392,6 +397,7 @@ export function lagIForholdet(utkast: Svarutkast, u: Utledning, regler: Regelset
     [],
     innsigelsenIForholdet
   );
+  const iSvaret = iBrevet(svar, u, sendt);
   return {
     stilt: feltene.filter(stilles).map((spoersmaal) => ({ spoersmaal })),
     ubesvart,
@@ -404,6 +410,7 @@ export function lagIForholdet(utkast: Svarutkast, u: Utledning, regler: Regelset
         ...(s.art === 'rettidighet' ? { hjemmel: s.hjemmel } : {}),
         besvart: !mangler(v[s.art === 'forhold' ? 'resultat' : 'grunnlag_varslet_i_tide']),
         virkning,
+        iBrevet: iSvaret[i]!,
         etikett: flereLag && lag !== null ? etikett(lag) : null,
         forutsetninger: forutsetninger[i]!,
       };

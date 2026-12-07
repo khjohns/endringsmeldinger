@@ -4,6 +4,7 @@
  * sporene importerer den tilbake.
  */
 
+import { rettidighetenStaarIBrevet } from '../frosset/brevtekst.ts';
 import { etikett } from '../frosset/ordlyd.ts';
 import { laget, type Svarinnhold } from '../frosset/byggeklosser.ts';
 import { innsigelserSvaretLesesMed, virkninger } from '../frosset/standpunkt.ts';
@@ -11,7 +12,7 @@ import { innsigelserSvaretLesesMed, virkninger } from '../frosset/standpunkt.ts'
 import { UgyldigVurdering } from '../regler/feil.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { innsigelseneFoer, innsigelseneISporene } from '../utledning/innsigelser.ts';
 import type { SpoersmaalIUtkastet } from '../spor/poster/kommando.ts';
 import type { Svarutkast } from './kommando.ts';
 import {
@@ -67,7 +68,24 @@ export function lageneIUtkastet(
     virkning,
     lag,
     etikett: lag.map((l) => (l !== null && flereLag ? etikett(l) : null)),
+    iBrevet: iBrevet(svar, u, sendt),
   };
+}
+
+/**
+ * For hvert standpunkt i svarutkastet: om det står i brevet når svaret sendes. Et standpunkt om at
+ * varselet kom i tide, står ikke i brevet uten en påberopelse før (VS-U108), med innsigelsene fra
+ * svarene før lest som når svaret skrives (#2736).
+ */
+export function iBrevet(
+  svar: Pick<Svarinnhold, 'spor' | 'standpunkter'>,
+  u: Utledning,
+  sendt: string | null
+): boolean[] {
+  const innsigelser = innsigelseneISporene(u, { sendt, medSammeDag: true });
+  return svar.standpunkter.map(
+    (p) => p.art !== 'rettidighet' || rettidighetenStaarIBrevet(p, svar.spor, innsigelser)
+  );
 }
 
 /**

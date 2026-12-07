@@ -69,6 +69,7 @@
     rettedeDatoer,
     stilt,
     ugyldig,
+    utenforBrevet,
   } from './svarskjema';
   import { brevref, dato, FORHOLDSSVAR, kalenderdager, RETTING, SKJEMA } from './tekster';
 
@@ -222,13 +223,10 @@
   const foersteSporsmaal = $derived(lagene?.ubesvart[0]?.spoersmaal);
   // GR-U12: kjernen stiller spørsmålet om varselet etter punkt 32.2 (#2279).
   const varseletStilt = $derived(stilt(lagene, 'grunnlag_varslet_i_tide'));
-  const utenforBrevet = $derived(
-    kjernesak.rettidighetenUtenforBrevet(utkast.svar[0]!, lagtTil?.dato || null)
-  );
   const begrunnelserISkjemaet = $derived(
     begrunnelserForTemaene(BREVTEKSTEN_I_FORHOLDET.temaer(), (punkt) =>
       punkt === '32.2'
-        ? !utenforBrevet.has(punkt) &&
+        ? !utenforBrevet(lagene, punkt) &&
           !!lagene?.standpunkter.some(
             (s) => s.art === 'rettidighet' && s.hjemmel === punkt && s.besvart
           ) &&

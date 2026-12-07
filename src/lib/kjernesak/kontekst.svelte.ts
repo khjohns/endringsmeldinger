@@ -33,7 +33,7 @@ import {
 } from '#lib/api/kjerne.ts';
 import { utledJournal, type Vedleggsoppslag } from '#kjerne/kommandoer/skriving.ts';
 import { tilbudte, tilbudteLagtTil } from '#kjerne/kommandoer/handlinger.ts';
-import { lagForUtkastet, rettidighetenUtenforBrevet } from '#kjerne/kommandoer/lag.ts';
+import { lagForUtkastet } from '#kjerne/kommandoer/lag.ts';
 import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
 import type { LagIForholdet } from '#kjerne/spor/forhold/kommando.ts';
 import type { LagIFristen } from '#kjerne/spor/frist/kommando.ts';
@@ -374,17 +374,6 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     }
   }
 
-  /** Hjemlene for standpunktene om rettidighet i utkastet som ikke står i brevet (VS-U108, #2736). */
-  function utenforBrevet(utkast: Svarutkast, sendt: string | null = null): Set<string> {
-    if (!utledning) return new Set();
-    try {
-      return new Set(rettidighetenUtenforBrevet(utkast, utledning, sendt).map((p) => p.hjemmel));
-    } catch (e) {
-      console.error(e);
-      return new Set();
-    }
-  }
-
   /**
    * Saken med raden kommandoen ville gitt, som `utledetMed`. `null` før saken er lastet,
    * uten side, når kjernen avviser kommandoen og ved en programfeil i kjernen.
@@ -600,7 +589,6 @@ export function lagKjernesak(valg: Kjernesakvalg) {
       return utledning ? grunnlagetForSvaret(utledning).forbehold : false;
     },
     lagForUtkastet: lagene,
-    rettidighetenUtenforBrevet: utenforBrevet,
     get lasteutfall() {
       return lasteutfall;
     },
