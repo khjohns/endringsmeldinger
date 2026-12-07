@@ -68,7 +68,7 @@ describe('spørsmålet om svaret utenfor løsningen (OV-U45, GR-U34 punkt 1)', (
 
   it('forhåndsvisningen uten svar viser forbeholdet, til byggherren har svart', () => {
     const s = sakMedKrav();
-    expect(s.vis('BH', brev(s, null))?.at(-1)).toBe(`2. Forbehold\n\n${FORBEHOLDET}`);
+    expect(s.vis('BH', brev(s, null))?.at(-1)).toBe(`3. Forbehold\n\n${FORBEHOLDET}`);
   });
 
   it('«nei» gir forbeholdet i punkt 3 og lagrer ingen henvisning', () => {
@@ -77,7 +77,9 @@ describe('spørsmålet om svaret utenfor løsningen (OV-U45, GR-U34 punkt 1)', (
     expect(laast(rad)).toEqual([
       INNLEDNING_VEDERLAG,
       expect.any(String),
-      `2. Forbehold\n\n${FORBEHOLDET}`,
+      // LV-U97 punkt 1: tabellen over beløpene står foran forbeholdet.
+      expect.stringMatching(/^2\. Beløpene\n/),
+      `3. Forbehold\n\n${FORBEHOLDET}`,
     ]);
     expect(utsagnene(s)).toEqual([]);
   });
@@ -130,7 +132,7 @@ describe('henvisningen til svaret utenfor løsningen (GR-U34 punkt 6–7, D-10 i
     const s = sakMedKrav();
     const rad = s.send('BH', brev(s, EPOSTEN));
     expect(laast(rad).slice(-2)).toEqual([
-      `2. Forbehold\n\n${henvisningen('byggherrens e-post av 28. september 2026')}`,
+      `3. Forbehold\n\n${henvisningen('byggherrens e-post av 28. september 2026')}`,
       FORBEHOLD_FOR.vederlag,
     ]);
     expect(utsagnene(s)).toEqual([
@@ -147,7 +149,7 @@ describe('henvisningen til svaret utenfor løsningen (GR-U34 punkt 6–7, D-10 i
     const s = sakMedKrav();
     const rad = s.send('BH', brev(s, { ...EPOSTEN, dokumenttype: 'annet_dokument' }));
     expect(laast(rad).slice(-2)).toEqual([
-      `2. Forbehold\n\n${henvisningen('byggherrens dokument av 28. september 2026')}`,
+      `3. Forbehold\n\n${henvisningen('byggherrens dokument av 28. september 2026')}`,
       FORBEHOLD_FOR.vederlag,
     ]);
   });
@@ -157,7 +159,7 @@ describe('henvisningen til svaret utenfor løsningen (GR-U34 punkt 6–7, D-10 i
     const id = korrespondanse(s, 'BH');
     const rad = s.send('BH', brev(s, { korrespondanse: id }));
     expect(laast(rad).slice(-2)).toEqual([
-      `2. Forbehold\n\n${henvisningen('byggherrens e-post av 28. september 2026')}`,
+      `3. Forbehold\n\n${henvisningen('byggherrens e-post av 28. september 2026')}`,
       FORBEHOLD_FOR.vederlag,
     ]);
     expect(utsagnene(s)).toMatchObject([{ art: 'henvisning_til_svar', korrespondanse: id }]);
@@ -198,7 +200,7 @@ describe('henvisningen til svaret utenfor løsningen (GR-U34 punkt 6–7, D-10 i
     expect(s.avvist('BH', brev(s, null))).toBe('MANGLER_SVAR_UTENFOR_LOESNINGEN');
     const rad = s.send('BH', brev(s, EPOSTEN));
     expect(laast(rad).slice(-2)).toEqual([
-      `2. Forbehold\n\n${henvisningen('byggherrens e-post av 28. september 2026', 'brev K201-KOE-017-05 av 6. oktober 2026')}`,
+      `3. Forbehold\n\n${henvisningen('byggherrens e-post av 28. september 2026', 'brev K201-KOE-017-05 av 6. oktober 2026')}`,
       FORBEHOLD_FOR.vederlag,
     ]);
     expect(utsagnene(s)).toMatchObject([{ gjelder: s.krav('forhold') }]);
@@ -216,7 +218,7 @@ describe('henvisningen til svaret utenfor løsningen (GR-U34 punkt 6–7, D-10 i
     expect(s.avvist('BH', revisjon(null))).toBe('MANGLER_SVAR_UTENFOR_LOESNINGEN');
     const rad = s.send('BH', revisjon(EPOSTEN));
     expect(laast(rad).slice(-2)).toEqual([
-      `2. Forbehold\n\n${henvisningen('byggherrens e-post av 28. september 2026')}`,
+      `3. Forbehold\n\n${henvisningen('byggherrens e-post av 28. september 2026')}`,
       FORBEHOLD_FOR.vederlag,
     ]);
   });

@@ -151,6 +151,10 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     });
   });
 
+  /** Brevteksten med punktet for tabellen byttet ut med `ny` (LV-U97 punkt 1: svaret har alltid tabellen). */
+  const medTabellen = (brev: Journalrad, ny: Avsnitt) =>
+    tekst(brev).map((a) => (a.punkt === 'oversikt' ? ny : a));
+
   it('kontrollerer postnøklene mot de lagrede tabellradene (OV-U73)', () => {
     const s = sakMedKrav();
     const brev = s.send('BH', {
@@ -178,17 +182,17 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
       laast: gammel.laast,
       oppbygning: { art: 'tabell', rader },
     } satisfies Avsnitt;
-    const endret = medFormat2(brev, { brevtekst: [...tekst(brev), ny] });
+    const endret = medFormat2(brev, { brevtekst: medTabellen(brev, ny) });
     expect(les(endret)).toMatchObject({ art: 'dokument' });
     // LV-U2: PDF-en gjengir tabellen fra radene, så den låste teksten må være den samme, også
     // mellomrommene.
     expect(
       les(
         medFormat2(brev, {
-          brevtekst: [
-            ...tekst(brev),
-            { ...ny, laast: 'Oversikt\nKravpost Godkjent beløp\nP1 10 kr\nTil sammen 10 kr' },
-          ],
+          brevtekst: medTabellen(brev, {
+            ...ny,
+            laast: 'Oversikt\nKravpost Godkjent beløp\nP1 10 kr\nTil sammen 10 kr',
+          }),
         })
       )
     ).toMatchObject({
@@ -197,13 +201,16 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     });
     expect(
       les(
-        medFormat2(brev, { brevtekst: [...tekst(brev), { ...ny, poster: ['post-1', 'post-2'] }] })
+        medFormat2(brev, {
+          // To rader under overskriften passer med én post og summen, eller to poster uten sum.
+          brevtekst: medTabellen(brev, { ...ny, poster: ['post-1', 'post-2', 'post-3'] }),
+        })
       )
     ).toMatchObject({ art: 'ukjent', grunn: expect.stringContaining('nøklene') });
     expect(
       les(
         medFormat2(brev, {
-          brevtekst: [...tekst(brev), { ...ny, laast: ny.laast.replace('10 kr', '20 kr') }],
+          brevtekst: medTabellen(brev, { ...ny, laast: ny.laast.replace('10 kr', '20 kr') }),
         })
       )
     ).toMatchObject({ art: 'ukjent', grunn: expect.stringContaining('den låste teksten') });
@@ -230,7 +237,8 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     });
     const krav = somFormat1(s.journal[2]!);
     const svarbrev = somFormat1(brev);
-    const brevtekst = tekst(svarbrev);
+    // LV-U97 punkt 1: svaret har tabellen, så den byttes ut med en uten oppbygning.
+    const brevtekst = tekst(svarbrev).filter((a) => a.punkt !== 'oversikt');
     const oversikt = {
       gjelder: brevtekst[0].gjelder,
       punkt: 'oversikt',

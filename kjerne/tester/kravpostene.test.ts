@@ -37,6 +37,7 @@ import {
   tekst,
   tilbud,
   utenFelt,
+  beloepene,
 } from './brevsak.ts';
 
 /**
@@ -568,13 +569,20 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
     });
     // KA-U72: tilbudet for P2 er ikke akseptert, og svaret tar ikke stilling til beløpet for P2,
     // så svaret har ett lag og ingen etiketter.
-    // LV-U78: hver kravpost har sitt eget punkt med oppgjørsformen og beløpet, og med flere
-    // kravposter nevner overskriften kravposten.
+    // LV-U78: hver kravpost har sitt eget punkt med oppgjørsformen, og med flere kravposter nevner
+    // overskriften kravposten. LV-U97 punkt 1–4: beløpet står i tabellen, P2 uten fast beløp har
+    // oppgjørsformen byggherren mener, og med én post med beløp har tabellen ingen sum.
     expect(laast(rad)).toEqual([
       'Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026. Beløpene i brevet er eks. mva.',
-      `1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\nByggherren godkjenner oppgjør som fast sum for P1 med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner ${kr('100 000')} av de krevde ${kr('125 000')}.`,
+      '1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\nByggherren godkjenner oppgjør som fast sum for P1 med beløpet og forbeholdene som fremgår av svaret.',
       '2. Vederlagsjustering for P2 Pumping (punkt\u00a034.1.1)\n\nByggherren aksepterer ikke tilbudet for P2 (NS 8407 punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget for kravposten skal justeres som regningsarbeid, etter regningene for arbeidet (punkt\u00a034.4).',
-      `3. Forbehold\n\n${FORBEHOLDET}`,
+      beloepene(
+        3,
+        ['Godkjent'],
+        ['P1 Ny fundamentering', kr('125 000'), kr('100 000')],
+        ['P2 Pumping', kr('40 000'), 'Regningsarbeid']
+      ),
+      `4. Forbehold\n\n${FORBEHOLDET}`,
     ]);
     // LV-U71, KA-U53, LV-U78: feltet for begrunnelsen i punktet for hver kravpost sier hvilken
     // kravpost det gjelder, i overskriften; innledningen og forbeholdet har ikke noe felt.
