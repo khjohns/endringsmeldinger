@@ -161,7 +161,7 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
     // LV-U97 punkt 3: beløpet etter begrensningen står ikke i en setning.
     const punktet = avsnittet(rad, '2. Særskilt vederlagsjustering').split('\n\n');
     expect(punktet[1]).toMatch(
-      /kom for sent \(NS 8407 punkt 34\.1\.3 tredje ledd\), .* Byggherrens standpunkt til den særskilte vederlagsjusteringen nedenfor er derfor subsidiært\.$/
+      /kom for sent \(NS 8407 punkt 34\.1\.3 tredje ledd\), .* Byggherrens standpunkter til den særskilte vederlagsjusteringen nedenfor er derfor subsidiære\.$/
     );
     expect(punktet[1]).not.toContain('10 000');
     expect(punktet[2]).toMatch(/^Byggherren godkjenner oppgjør som fast sum/);

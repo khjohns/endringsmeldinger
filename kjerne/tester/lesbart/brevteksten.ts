@@ -382,7 +382,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'frosset/brevtekst.ts:punkteneISvaret.lagITeksten',
     'brevtekst',
-    'postnavn',
+    'postnavn iTabellen',
     ['frosset/brevtekst.ts'],
   ],
   [

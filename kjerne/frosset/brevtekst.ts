@@ -443,14 +443,18 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
   const fra = forholdetsLag(s, t, nr, iTeksten);
   const ledd: Svarledd[] = [...fra.ledd];
   const beloepene: Lagbeloep[] = [];
+  /** Beløpene i tabellen, som også er standpunkter lagsetningen gjelder (LV-U85 punkt 2). */
+  const iTabellen: Pick<Svarledd, 'plass' | 'post'>[] = [];
   const plassen = plassenI(s, fra.forskyvning);
   for (const p of s.standpunkter) {
     const plass = plassen(p.id);
     // LV-U97 punkt 3: beløpet står i tabellen, ikke i en setning. KA-U72: et beløp uten
     // `godkjent` (tilbudet er ikke akseptert) står ikke i brevet.
     if (p.art === 'beloep') {
-      if (p.godkjent !== undefined)
+      if (p.godkjent !== undefined) {
         beloepene.push({ post: punktetFor(p, sporet, krav), plass, beloep: p.godkjent });
+        iTabellen.push({ plass, post: sporet.posten?.(p) });
+      }
       continue;
     }
     // V14 i brevform C: «videre» og «uansett» når en innsigelse foran gjør standpunktet subsidiært.
@@ -492,6 +496,11 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
   // laget har ingen etikett når svaret har bare ett lag.
   const iSporet = (plass: number | null) => (plass === null ? null : plass - fra.forskyvning);
   const ettLag = ![...ledd, ...beloepene].some((l) => l.plass !== null && l.plass > 1);
+  // Uten beløp står postene i laget til det siste standpunktet i sporet (V7, V10).
+  const sisteISporet = Math.max(
+    0,
+    ...ledd.filter((l) => l.punkt !== FORHOLDET).map((l) => iSporet(l.plass) ?? 0)
+  );
   // VS-U96 punkt 38: svaret bare på varselet har ingen utregning og ingen tabell.
   const oversikten = s.bareVarselet
     ? null
@@ -499,7 +508,8 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
         krav,
         beloepene.map((b) => ({ ...b, plass: iSporet(b.plass) })),
         s.standpunkter,
-        (lag) => (ettLag ? null : etikett(lag + fra.forskyvning))
+        (lag) => (ettLag ? null : etikett(lag + fra.forskyvning)),
+        sisteISporet || null
       ) ?? null);
   return punkteneISvaret(s, nr, {
     ledd,
@@ -516,6 +526,7 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
               : post === null
                 ? iTeksten.saerskiltPost
                 : kravpostenI(krav, post).betegnelse,
+          iTabellen,
         }
       : null,
   });
@@ -554,7 +565,10 @@ function punkteneISvaret(
     innledning: string;
     oversikten: Oversikten | null;
     /** Lagene står i teksten (V13 i brevform C): navnet på posten, eller `null` for hele kravet. */
-    lagITeksten?: { postnavn: (post: PostenISvaret) => string | null } | null;
+    lagITeksten?: {
+      postnavn: (post: PostenISvaret) => string | null;
+      iTabellen: Pick<Svarledd, 'plass' | 'post'>[];
+    } | null;
   }
 ): Brevpunkt[] {
   const ordnet =
@@ -597,11 +611,12 @@ function punkteneISvaret(
   const lagsetning = (innsigelsen: Svarledd): string | null => {
     const { vilkaar: v, plass: fra } = innsigelsen;
     if (!v || fra === null || innsigelsen.punkt === FORHOLDET || !lagITeksten) return null;
-    const l = iSporet.filter((x) => x.plass !== null && x.plass > fra && v.rammer(x.post));
+    const alle = [...iSporet, ...lagITeksten.iTabellen];
+    const l = alle.filter((x) => x.plass !== null && x.plass > fra && v.rammer(x.post));
     if (!l.length) return null;
     const poster = [...new Set(l.map((x) => lagITeksten.postnavn(x.post)))];
     const til =
-      iSporet.every((x) => v.rammer(x.post)) || poster.includes(null)
+      alle.every((x) => v.rammer(x.post)) || poster.includes(null)
         ? null
         : liste(poster.filter((x): x is string => x !== null));
     const lag = Math.min(...l.map((x) => x.plass!));

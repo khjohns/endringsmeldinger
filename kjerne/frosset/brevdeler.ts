@@ -383,13 +383,14 @@ export interface Sporsbrevtekst {
   /**
    * Tabellen over beløpene i svaret (LV-U97, OV-U73). `beloepene` har laget i sporet, eller `null`
    * for et upåvirket beløp, og `etiketten` gir betegnelsen for et lag i sporet, eller `null` når
-   * svaret har ett lag (OV-U32).
+   * svaret har ett lag (OV-U32). `utenBeloep` er laget i sporet for postene når ingen har beløp.
    */
   oversikt?(
     krav: Krav,
     beloepene: Lagbeloep[],
     standpunkter: readonly Standpunkt[],
-    etiketten: (lag: number) => string | null
+    etiketten: (lag: number) => string | null,
+    utenBeloep: number | null
   ): Oversikten;
 }
 

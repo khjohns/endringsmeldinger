@@ -135,7 +135,11 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       iDelen('vederlag', INNLEDNING_VEDERLAG),
       `2. Varselet om vederlagsjustering (punkt\u00a034.1.2)\n\nByggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (NS 8407 punkt\u00a034.1.2), og ${FOELGEN['34.1.2']()}. ${LAGENE.derfor()}`,
       `3. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.2)\n\nByggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal justeres som regningsarbeid, etter regningene for arbeidet (punkt\u00a034.4).`,
-      beloepene(4, ['Godkjent'], ['P1 Ny fundamentering', kr('125 000'), 'Regningsarbeid']),
+      beloepene(
+        4,
+        ['Godkjent subsidiært'],
+        ['P1 Ny fundamentering', kr('125 000'), 'Regningsarbeid']
+      ),
       `5. Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
     ]);
   });

@@ -410,14 +410,16 @@ function oversikt(
   krav: Krav,
   beloepene: Lagbeloep[],
   standpunkter: readonly Standpunkt[],
-  etiketten: (lag: number) => string | null
+  etiketten: (lag: number) => string | null,
+  utenBeloep: number | null
 ): Oversikten {
   const poster = posteneIOversikten(krav);
-  // Et upåvirket beløp (`plass` null) står i hver kolonne, og uten lag er det én kolonne (0).
+  // Et upåvirket beløp (`plass` null) står i hver kolonne. Uten beløp i et lag er det én
+  // kolonne, i laget `utenBeloep` eller uten lag (0).
   const lagene = [...new Set(beloepene.flatMap((b) => (b.plass === null ? [] : [b.plass])))].sort(
     (a, b) => a - b
   );
-  const kolonner = lagene.length ? lagene : [0];
+  const kolonner = lagene.length ? lagene : [beloepene.length ? 0 : (utenBeloep ?? 0)];
   const iLaget = (post: string, lag: number): Oere | null => {
     const b = beloepene
       .filter((x) => x.post === post && (x.plass ?? 0) <= lag)

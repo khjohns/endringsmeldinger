@@ -449,7 +449,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     // beløpet for posten i hvert sitt lag, og ikke i en setning.
     expect(laast(rad).slice(1)).toEqual([
       `1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA}`,
-      `2. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\n${saerskiltForSent()} ${LAGENE.derfor({ til: saerskiltPost })}\n\n${METODE_JA}`,
+      `2. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\n${saerskiltForSent()} ${LAGENE.derfor({ til: saerskiltPost, flere: true })}\n\n${METODE_JA}`,
       beloepene(
         3,
         ['Godkjent prinsipalt', 'Godkjent subsidiært'],
@@ -600,7 +600,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     // mener i cellene og regnes ikke med i summen, og den særskilte posten har et beløp i hvert lag.
     expect(laast(rad).slice(1)).toEqual([
       '1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\nByggherren aksepterer ikke tilbudet (NS 8407 punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal justeres som regningsarbeid, etter regningene for arbeidet (punkt\u00a034.4).',
-      `2. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\n${saerskiltForSent({ ns: false })} ${LAGENE.derfor({ til: saerskiltPost })}\n\n${METODE_JA}`,
+      `2. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\n${saerskiltForSent({ ns: false })} ${LAGENE.derfor({ til: saerskiltPost, flere: true })}\n\n${METODE_JA}`,
       beloepene(
         3,
         ['Godkjent prinsipalt', 'Godkjent subsidiært'],
@@ -725,7 +725,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     expect(laast(rad).slice(1)).toEqual([
       `1. Varselet om vederlagsjustering (punkt\u00a034.1.2)\n\nByggherren gjør gjeldende at varselet om vederlagsjustering i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent (NS 8407 punkt\u00a034.1.2), og ${FOELGEN['34.1.2']()}. ${LAGENE.derfor()}`,
       `2. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.2)\n\n${METODE_JA}`,
-      `3. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\n${saerskiltForSent({ ns: false, videre: true })} ${LAGENE.derfor({ videre: true, til: saerskiltPost })}\n\n${METODE_JA}`,
+      `3. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\n${saerskiltForSent({ ns: false, videre: true })} ${LAGENE.derfor({ videre: true, til: saerskiltPost, flere: true })}\n\n${METODE_JA}`,
       beloepene(
         4,
         ['Godkjent subsidiært', 'Godkjent videre subsidiært'],

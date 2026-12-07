@@ -3894,7 +3894,7 @@
                 "gjelder": "a46c0d44-0000-4000-8000-000000000020",
                 "punkt": "produktivitet",
                 "overskrift": "3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)",
-                "laast": "3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)\n\nByggherren gjør videre gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser i kravet kom for sent (punkt 34.1.3 tredje ledd), og at totalentreprenøren derfor uansett har tapt retten til å påberope seg påløpte utgifter som grunnlag for krav på vederlagsjustering. Byggherrens standpunkt til den særskilte vederlagsjusteringen nedenfor er derfor videre subsidiært.\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret."
+                "laast": "3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)\n\nByggherren gjør videre gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser i kravet kom for sent (punkt 34.1.3 tredje ledd), og at totalentreprenøren derfor uansett har tapt retten til å påberope seg påløpte utgifter som grunnlag for krav på vederlagsjustering. Byggherrens standpunkter til den særskilte vederlagsjusteringen nedenfor er derfor videre subsidiære.\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret."
               },
               {
                 "gjelder": "a46c0d44-0000-4000-8000-000000000020",
@@ -6121,7 +6121,7 @@
                 "gjelder": "986bfa60-0000-4000-8000-000000000022",
                 "punkt": "produktivitet",
                 "overskrift": "2. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)",
-                "laast": "2. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)\n\nByggherren gjør gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser i kravet kom for sent (NS 8407 punkt 34.1.3 tredje ledd), og at totalentreprenøren derfor har tapt retten til å påberope seg påløpte utgifter som grunnlag for krav på vederlagsjustering. Byggherrens standpunkt til den særskilte vederlagsjusteringen nedenfor er derfor subsidiært.\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret."
+                "laast": "2. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)\n\nByggherren gjør gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser i kravet kom for sent (NS 8407 punkt 34.1.3 tredje ledd), og at totalentreprenøren derfor har tapt retten til å påberope seg påløpte utgifter som grunnlag for krav på vederlagsjustering. Byggherrens standpunkter til den særskilte vederlagsjusteringen nedenfor er derfor subsidiære.\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret."
               },
               {
                 "gjelder": "986bfa60-0000-4000-8000-000000000022",
@@ -6914,7 +6914,7 @@
                 "gjelder": "14fac519-0000-4000-8000-000000000032",
                 "punkt": "produktivitet",
                 "overskrift": "3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)",
-                "laast": "3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)\n\nByggherren gjør gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser i totalentreprenørens e-post av 30. september 2026 kom for sent (punkt 34.1.3 tredje ledd), og at totalentreprenøren derfor har tapt retten til å påberope seg påløpte utgifter som grunnlag for krav på vederlagsjustering. Totalentreprenøren oppgir å ha blitt klar over at utgiftene ville påløpe 28. september 2026. Byggherrens standpunkt til den særskilte vederlagsjusteringen nedenfor er derfor subsidiært.\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret."
+                "laast": "3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)\n\nByggherren gjør gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser i totalentreprenørens e-post av 30. september 2026 kom for sent (punkt 34.1.3 tredje ledd), og at totalentreprenøren derfor har tapt retten til å påberope seg påløpte utgifter som grunnlag for krav på vederlagsjustering. Totalentreprenøren oppgir å ha blitt klar over at utgiftene ville påløpe 28. september 2026. Byggherrens standpunkter til den særskilte vederlagsjusteringen nedenfor er derfor subsidiære.\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret."
               },
               {
                 "gjelder": "14fac519-0000-4000-8000-000000000032",
@@ -8793,14 +8793,14 @@
                 "gjelder": "996bfbf3-0000-4000-8000-00000000008a",
                 "punkt": "oversikt",
                 "overskrift": "3. Beløpene",
-                "laast": "3. Beløpene\n\nPost\tKrevd\tGodkjent\nP1 Kravposten i bevis-saken\tEnhetspriser\tEnhetspriser\nP2 Kravposten i bevis-saken\tEnhetspriser\tEnhetspriser",
+                "laast": "3. Beløpene\n\nPost\tKrevd\tGodkjent subsidiært\nP1 Kravposten i bevis-saken\tEnhetspriser\tEnhetspriser\nP2 Kravposten i bevis-saken\tEnhetspriser\tEnhetspriser",
                 "oppbygning": {
                   "art": "tabell",
                   "rader": [
                     [
                       "Post",
                       "Krevd",
-                      "Godkjent"
+                      "Godkjent subsidiært"
                     ],
                     [
                       "P1 Kravposten i bevis-saken",
@@ -11355,7 +11355,7 @@
                 "gjelder": "a46e4bdb-0000-4000-8000-000000000020",
                 "punkt": "produktivitet",
                 "overskrift": "3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)",
-                "laast": "3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)\n\nByggherren gjør videre gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser i kravet kom for sent (punkt 34.1.3 tredje ledd), og at totalentreprenøren derfor uansett har tapt retten til å påberope seg påløpte utgifter som grunnlag for krav på vederlagsjustering. Byggherrens standpunkt til den særskilte vederlagsjusteringen nedenfor er derfor videre subsidiært.\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret."
+                "laast": "3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)\n\nByggherren gjør videre gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser i kravet kom for sent (punkt 34.1.3 tredje ledd), og at totalentreprenøren derfor uansett har tapt retten til å påberope seg påløpte utgifter som grunnlag for krav på vederlagsjustering. Byggherrens standpunkter til den særskilte vederlagsjusteringen nedenfor er derfor videre subsidiære.\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret."
               },
               {
                 "gjelder": "a46e4bdb-0000-4000-8000-000000000020",
