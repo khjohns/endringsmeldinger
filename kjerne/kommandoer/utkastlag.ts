@@ -73,9 +73,10 @@ export function lageneIUtkastet(
 }
 
 /**
- * For hvert standpunkt i svarutkastet: om det står i brevet når svaret sendes. Et standpunkt om at
- * varselet kom i tide, står ikke i brevet uten en påberopelse før (VS-U108), med innsigelsene fra
- * svarene før lest som når svaret skrives (#2736).
+ * For hvert standpunkt i svarutkastet: `false` når det er et standpunkt om at varselet kom i tide
+ * som ikke står i brevet fordi byggherren ikke har påberopt sent varsel før (VS-U108), med
+ * innsigelsene fra svarene før lest som når svaret skrives (#2736). Andre standpunkter er `true`;
+ * funksjonen avgjør ikke andre utelatelser i brevteksten, som beløpet etter KA-U72.
  */
 export function iBrevet(
   svar: Pick<Svarinnhold, 'spor' | 'standpunkter'>,
