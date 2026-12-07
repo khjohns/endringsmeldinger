@@ -381,17 +381,16 @@ export interface Sporsbrevtekst {
     j: Journalen
   ): Extract<Utsagn, { art: 'varsel' }> | null;
   /**
-   * Oversiktstabellen i svaret (OV-U73), eller `null` når svaret ikke har en. `beloepene` og
-   * `lagene` er lagene i sporet; `forskyvning` er lagene fra forholdet foran (OV-U32).
+   * Tabellen over beløpene i svaret (LV-U97, OV-U73). `beloepene` har laget i sporet, eller `null`
+   * for et upåvirket beløp, og `etiketten` gir betegnelsen for et lag i sporet, eller `null` når
+   * svaret har ett lag (OV-U32).
    */
   oversikt?(
     krav: Krav,
     beloepene: Lagbeloep[],
-    lagene: number,
-    forskyvning: number
-  ): Oversikten | null;
-  /** Følgen av påberopelsen etter § 34.1.2 når svaret ikke har tabell (LV-U33, LV-U38). */
-  ingenBeloep?(krav: Krav): string;
+    standpunkter: readonly Standpunkt[],
+    etiketten: (lag: number) => string | null
+  ): Oversikten;
 }
 
 /**
@@ -437,13 +436,13 @@ export interface Tema {
   overskrift: string | null;
 }
 
-/** Oversiktstabellen i svaret (OV-U73) med nøklene til postene (`Avsnitt.poster`). */
+/** Tabellen over beløpene i svaret (LV-U97, OV-U73) med nøklene til postene (`Avsnitt.poster`). */
 export interface Oversikten {
   rader: string[][];
   poster: string[];
 }
 
-/** Et beløp byggherren godkjenner for en post i et lag, til oversiktstabellen (OV-U73). */
+/** Et beløp byggherren godkjenner for en post i et lag, til tabellen over beløpene (LV-U97). */
 export interface Lagbeloep {
   post: string;
   plass: number | null;

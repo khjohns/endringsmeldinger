@@ -155,7 +155,8 @@
                 </thead>
                 <tbody>
                   {#each rader as rad, r (r)}
-                    <tr class:sum={r === rader.length - 1}>
+                    <!-- Raden etter postene er summen, når tabellen har den (V7 i brevform C). -->
+                    <tr class:sum={r >= (a.poster?.length ?? rader.length - 1)}>
                       {#each rad as c, m (m)}
                         {#if m === 0}<th scope="row">{c}</th>{:else}<td>{c}</td>{/if}
                       {/each}

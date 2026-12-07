@@ -177,24 +177,22 @@ export const VEDERLAGSSVARETS_ORDLYD = {
   },
   /** LV-U98 punkt 3: avslaget av forholdet, etter setningen om det (arbeidsvalget 07.12 i #2737). */
   ikkeGrunnlag: 'Byggherren mener derfor at det ikke er grunnlag for kravet om vederlagsjustering.',
-  ingenBeloep: (harKravposter: boolean, harSaerskilt: boolean) => {
-    const poster = [
-      ...(harKravposter ? ['vederlagsjusteringen'] : []),
-      ...(harSaerskilt ? [SAERSKILT_POST] : []),
-    ];
-    return `Byggherren godkjenner etter dette ikke noe beløp for ${poster.join(' eller ')}.`;
-  },
   fastSum: (aksepterer: boolean, post: string | null, oensket?: keyof typeof METODEN) =>
     aksepterer
       ? `byggherren godkjenner oppgjør som fast sum${post ? ` for ${post}` : ''} med beløpet og forbeholdene som fremgår av svaret.`
       : `byggherren aksepterer ikke tilbudet${post ? ` for ${post}` : ''} (NS 8407 punkt 34.2.2 første ledd). Byggherren mener vederlaget${post ? ' for kravposten' : ''} skal justeres ${OPPGJOERET_BYGGHERREN_MENER[oensket!]}.`,
-  godkjent: (godkjent: string) => `byggherren godkjenner ${godkjent}.`,
-  delvis_godkjent: (godkjent: string, krevd: string) =>
-    `byggherren godkjenner ${godkjent} av de krevde ${krevd}.`,
-  avslaatt: () => 'byggherren avslår kravet.',
   oversiktPost: 'Post',
   oversiktKrevd: 'Krevd',
+  /** V7 i brevform C: laget i overskriften, og uten lag bare «Godkjent». */
+  oversiktGodkjent: (laget: string | null) => (laget ? `Godkjent ${laget}` : 'Godkjent'),
   oversiktSum: 'Sum',
+  /** V10 i brevform C: oppgjørsformen i cellen for en post uten fast beløp. */
+  oppgjoersformICellen: {
+    regningsarbeid: 'Regningsarbeid',
+    enhetspriser: 'Enhetspriser',
+  } satisfies Record<keyof typeof METODEN, string>,
+  /** KA-U69: byggherren krever et spesifisert tilbud for posten. */
+  tilbudKrevesICellen: 'Tilbud kreves',
 };
 
 // ---------- Linjen for byggherrens standpunkt (MM-U9) ----------

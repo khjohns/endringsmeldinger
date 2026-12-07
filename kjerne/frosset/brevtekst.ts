@@ -32,7 +32,6 @@ import type { Regelsett } from '../regler/regelsett.ts';
 import { hjemmelenGjelder, iSporet, laget } from './byggeklosser.ts';
 import { iBrevetsRekkefoelge, svaretGjelder } from './brevtittel.ts';
 import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
-import { tilTall } from '../regler/beloep.ts';
 import {
   erDato,
   erSvarPaaVarselet,
@@ -68,13 +67,12 @@ import {
 } from '../spor/forhold/tekst.ts';
 import { BREVTEKSTEN_I_VEDERLAGET, STANDPUNKTENE_I_VEDERLAGET } from '../spor/vederlag/tekst.ts';
 import { justeringstekst } from '../spor/vederlag/ordlyd.ts';
-import { kravposterI, krevdProduktivitet } from '../spor/vederlag/format.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
 import { BREVTEKSTEN_I_FRISTEN, STANDPUNKTENE_I_FRISTEN } from '../spor/frist/tekst.ts';
 import {
   FORBEHOLDET,
   FORHOLDET,
   INNLEDNINGEN,
-  kroner,
   OVERSIKTEN,
   UTEN_BEGRUNNELSE_I_SVARET,
   AKSEPTFRISTEN,
@@ -446,8 +444,15 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
   const ledd: Svarledd[] = [...fra.ledd];
   const beloepene: Lagbeloep[] = [];
   const plassen = plassenI(s, fra.forskyvning);
-  for (const p of s.standpunkter.filter(harTekst)) {
+  for (const p of s.standpunkter) {
     const plass = plassen(p.id);
+    // LV-U97 punkt 3: beløpet står i tabellen, ikke i en setning. KA-U72: et beløp uten
+    // `godkjent` (tilbudet er ikke akseptert) står ikke i brevet.
+    if (p.art === 'beloep') {
+      if (p.godkjent !== undefined)
+        beloepene.push({ post: punktetFor(p, sporet, krav), plass, beloep: p.godkjent });
+      continue;
+    }
     // V14 i brevform C: «videre» og «uansett» når en innsigelse foran gjør standpunktet subsidiært.
     const videre = iTeksten ? plass !== null && plass > 1 : null;
     const tekst =
@@ -464,23 +469,12 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
       vilkaar: sporet.vilkaaret(p, krav),
       tekst: stor(tekst),
     });
-    if (p.art === 'beloep') beloepene.push({ post: punkt, plass, beloep: p.godkjent! });
     // LV-U78, LV-U34, OV-U32: beløpet etter begrensningen etter § 34.1.3 står i samme avsnitt som innsigelsen.
     if (p.art === 'rettidighet' && p.hjemmel === '34.1.3' && !p.iTide) {
-      // OV-U106: uten fast sum er begrensningen uten beløp, og innsigelsen sier alt.
-      if (p.begrenset !== undefined) {
-        ledd.push({
-          punkt: 'produktivitet',
-          plass,
-          post,
-          vilkaar: null,
-          tekst: ORD.begrensetProduktivitet(
-            kroner(p.begrenset),
-            kroner(tilTall(krevdProduktivitet(krav)!))
-          ),
-        });
+      // OV-U106: uten fast sum er begrensningen uten beløp, og innsigelsen sier alt. LV-U97
+      // punkt 3: beløpet etter begrensningen står i tabellen.
+      if (p.begrenset !== undefined)
         beloepene.push({ post: 'produktivitet', plass, beloep: p.begrenset });
-      }
       // Designdelen i VS-U86, U-9 i BF-48: TEs siste opplysning om kunnskapsdatoen før svaret,
       // etter beløpet, så «etter dette» viser til innsigelsen (LV-U78).
       const kunnskapsdato = t.saken.sisteKunnskapsdato;
@@ -494,24 +488,19 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
         });
     }
   }
-  const lagene = Math.max(0, ...ledd.map((l) => l.plass ?? 0));
-  // OV-U73: tabellen har lagene i sporet, så første og siste kolonne er beløpene i utregningen.
+  // OV-U73: tabellen har lagene i sporet, og overskriften laget i svaret. LV-U85, designdelen:
+  // laget har ingen etikett når svaret har bare ett lag.
   const iSporet = (plass: number | null) => (plass === null ? null : plass - fra.forskyvning);
+  const ettLag = ![...ledd, ...beloepene].some((l) => l.plass !== null && l.plass > 1);
   // VS-U96 punkt 38: svaret bare på varselet har ingen utregning og ingen tabell.
   const oversikten = s.bareVarselet
     ? null
     : (sporet.oversikt?.(
         krav,
         beloepene.map((b) => ({ ...b, plass: iSporet(b.plass) })),
-        lagene - fra.forskyvning,
-        fra.forskyvning
+        s.standpunkter,
+        (lag) => (ettLag ? null : etikett(lag + fra.forskyvning))
       ) ?? null);
-  // LV-U33, LV-U38: uten tabell sier punktet om varselet følgen for postene.
-  if (!oversikten) {
-    const varselet = ledd.find((l) => l.punkt === '34.1.2' && l.vilkaar);
-    if (varselet && sporet.ingenBeloep)
-      varselet.tekst = `${varselet.tekst} ${sporet.ingenBeloep(krav)}`;
-  }
   return punkteneISvaret(s, nr, {
     ledd,
     fra,
@@ -1193,9 +1182,6 @@ function varseltekst(
   if (p.iTide) return ORD.gjoerIkkeGjeldende(om, hjemmel);
   return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, forSent, iTeksten);
 }
-
-/** KA-U72: standpunktet til beløpet for en kravpost der tilbudet ikke er akseptert, står ikke i brevet. */
-const harTekst = (p: Standpunkt): boolean => !(p.art === 'beloep' && p.godkjent === undefined);
 
 /**
  * Ett standpunkt som ikke er om rettidighet, som en setning med liten forbokstav (LV-U4 punkt 5,
