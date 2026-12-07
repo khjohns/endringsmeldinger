@@ -44,6 +44,7 @@ export function beslutningsgrunnlag(
     virkninger: v,
     linje: beslutningslinje(svar, v, paaberopelse, forskyvning, kravet, staar),
     sammenfall: sammenfallet(svar, v, staar),
+    innsigelser_lest_med: staar,
     ...(svar.spor === 'forhold'
       ? { varslingsplikt: gjelderVarslingsplikten(paaberopelse, regler) }
       : {}),

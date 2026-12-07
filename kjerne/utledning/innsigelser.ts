@@ -19,8 +19,6 @@ export interface Tidspunktet {
   sendt: string | null;
   /** Svarene sendt samme dag leses med (OV-U104). */
   medSammeDag?: boolean;
-  /** Bare brevene før dette brevet, slik løsningen kjente dem ved registreringen (MM-U60 punkt 19). */
-  kjentFoer?: string;
 }
 
 /** Et svar innsigelsene leses av, med dagen det ble sendt. */
@@ -48,18 +46,14 @@ const PAABEROPELSENE: Record<'frist' | 'forhold', readonly Hjemmel[]> = {
 export function svareneFoer(
   u: Utledning,
   spor: Spor,
-  { sendt, medSammeDag = false, kjentFoer }: Tidspunktet
+  { sendt, medSammeDag = false }: Tidspunktet
 ): SvaretFoer[] {
   const sporet = u.spor[spor];
   const medVirkning = new Set(
     [...sporet.svar, ...sporet.svarUtenforRekken, ...sporet.svarPaaVarsler].map((s) => s.id)
   );
   const paaVarsler = new Set(sporet.svarPaaVarsler.map((s) => s.id));
-  const dokumenter = [...dokumenterI(u.journal)];
-  const slutt =
-    kjentFoer === undefined ? dokumenter.length : dokumenter.findIndex((d) => d.id === kjentFoer);
-  if (slutt === -1) throw new Error(`Brevet ${kjentFoer} er ikke i saken.`);
-  return dokumenter.slice(0, slutt).flatMap((d) =>
+  return [...dokumenterI(u.journal)].flatMap((d) =>
     d.svar
       .filter((s) => medVirkning.has(s.id))
       .map((s) => ({
@@ -103,10 +97,9 @@ export function innsigelseneFoer(u: Utledning, spor: Spor, t: Tidspunktet): Inns
 export const standpunkteneTilVarslene = (
   u: Utledning,
   sendt: string | null,
-  medSammeDag = false,
-  kjentFoer?: string
+  medSammeDag = false
 ): StandpunktTilVarselet[] => {
-  const t = { sendt, medSammeDag, kjentFoer };
+  const t = { sendt, medSammeDag };
   return standpunkteneISvarene(u, svareneFoer(u, 'vederlag', t), t);
 };
 

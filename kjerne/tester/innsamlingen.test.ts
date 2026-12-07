@@ -3,7 +3,8 @@
  * og 4): de seks gamle innsamlingene og `innsigelseneFoer` kjøres på hvert brev i
  * startjournalene, brukerforløpene og sakene nedenfor, og skal gi samme svar, unntatt tilfellene
  * VS-U111 og VS-U112 avgjør. De gamle står her som kopier av koden på `main` ved `addfcc4`, så
- * sammenligningen står etter at de er fjernet.
+ * sammenligningen står etter at de er fjernet. Visningen leser innsigelsene som er lagret
+ * (MM-U69), så den er ikke med.
  * Testen fjernes ikke før PR-en er reviewet.
  */
 
@@ -56,22 +57,17 @@ type Rettidighet = Extract<Standpunkt, { art: 'rettidighet' }>;
 function gammelStandpunkteneTilVarslene(
   u: Utledning,
   sendt: string | null,
-  medSammeDag = false,
-  kjentFoer?: string
+  medSammeDag = false
 ): StandpunktTilVarselet[] {
   const { svar, svarUtenforRekken, svarPaaVarsler, krav, kravUtenforRekken } = u.spor.vederlag;
   const medVirkning = new Set([...svar, ...svarUtenforRekken, ...svarPaaVarsler].map((s) => s.id));
   const paaVarsler = new Set(svarPaaVarsler.map((s) => s.id));
   const dokumenter = [...dokumenterI(u.journal)];
-  const slutt =
-    kjentFoer === undefined ? dokumenter.length : dokumenter.findIndex((d) => d.id === kjentFoer);
-  if (slutt === -1) throw new Error(`Brevet ${kjentFoer} er ikke i saken.`);
   const plass = new Map(dokumenter.map((d, i) => [d.id, i]));
-  const eldre = varslerIEldreKrav(medRettingeneTil(u, sendt), kjentFoer);
-  const vedSvaret = varslerIEldreKravVedSvarene(u, kjentFoer);
+  const eldre = varslerIEldreKrav(medRettingeneTil(u, sendt));
+  const vedSvaret = varslerIEldreKravVedSvarene(u);
   return sisteStandpunktTilVarslene(
     dokumenter
-      .slice(0, slutt)
       .flatMap((d) =>
         d.svar
           .filter((s) => medVirkning.has(s.id))
@@ -222,7 +218,8 @@ const iTideUt = (liste: readonly StandpunktTilVarselet[]) => stoppet(liste.filte
 
 /**
  * Sammenligner hver gamle innsamling med innsamleren for hvert svar i hvert brev i `journal`, slik
- * skrivingen ville lest saken før brevet, og for visningen med hele journalen (`kjentFoer`).
+ * skrivingen ville lest saken før brevet. Visningen leser innsigelsene som er lagret (MM-U69,
+ * `lestmed.test.ts`).
  */
 function sammenlign(journal: Journalrad[], telling: Telling): Avvik[] {
   const avvik: Avvik[] = [];
@@ -231,7 +228,6 @@ function sammenlign(journal: Journalrad[], telling: Telling): Avvik[] {
     tell(a.sted);
     if (JSON.stringify(gammelt) !== JSON.stringify(nytt)) avvik.push({ ...a, gammelt, nytt });
   };
-  const hele = utledJournal(journal, KJERNE);
   for (let i = 0; i < journal.length; i++) {
     const rad = journal[i]!;
     const svarene = (rad.data.svar ?? []) as unknown[];
@@ -295,17 +291,6 @@ function sammenlign(journal: Journalrad[], telling: Telling): Avvik[] {
           );
       }
     }
-    // Visningen (`regelenErEndret`): svaret slik løsningen kjente saken ved registreringen.
-    for (const s of d.svar.filter((x) => x.spor === 'vederlag')) {
-      const dag = dagenSendt({ id: s.id, dokument: d.id }, d) ?? null;
-      lik(
-        { brev: d.id, svar: s.id, sted: 'standpunkteneTilVarslene med kjentFoer' },
-        iTideUt(gammelStandpunkteneTilVarslene(hele, dag, true, d.id)),
-        stoppet(
-          innsigelseneFoer(hele, 'vederlag', { sendt: dag, medSammeDag: true, kjentFoer: d.id })
-        )
-      );
-    }
   }
   return avvik;
 }
@@ -328,7 +313,6 @@ describe('innsamleren gir samme svar som de seks gamle innsamlingene (#2750, for
         'brevteksten i forhold',
         'brevteksten i frist',
         'brevteksten i vederlag',
-        'standpunkteneTilVarslene med kjentFoer',
         'standpunkteneTilVarslene med samme dag',
       ])
     );
@@ -350,7 +334,6 @@ describe('innsamleren gir samme svar som de seks gamle innsamlingene (#2750, for
       'brevteksten i vederlag',
       'innsigelsenMotFristvarselet',
       'rettidighetIVarselet',
-      'standpunkteneTilVarslene med kjentFoer',
       'standpunkteneTilVarslene med samme dag',
       'standpunkteneTilVarslene uten samme dag',
     ]);

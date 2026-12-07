@@ -273,6 +273,22 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
 /** Standpunktene som er byggherrens påberopelser i sporet. */
 const PAABEROPELSER = new Set<Standpunktsart>(['rettidighet', 'hindring', 'spesifisering']);
 
+/**
+ * MM-U69: innsigelsene svaret ble lest med. Feltet står ikke når det ikke ble lest med noen, så et
+ * svar lagret før feltet leses som lest uten innsigelser (MM-U2). Bare vederlaget har varsler et
+ * svar kan tie om (VS-U81).
+ */
+function innsigelserLestMed(
+  spor: Spor,
+  b: Data,
+  sti: string
+): Beslutningsgrunnlag['innsigelser_lest_med'] {
+  const lest = (b.innsigelser_lest_med ?? []) as Beslutningsgrunnlag['innsigelser_lest_med'];
+  if (lest.length && spor !== 'vederlag')
+    throw new Uforstaatt(`${sti}: innsigelsene svaret ble lest med, hører til vederlaget (MM-U69)`);
+  return lest;
+}
+
 function lesBeslutningsgrunnlag(
   spor: Spor,
   v: unknown,
@@ -331,6 +347,7 @@ function lesBeslutningsgrunnlag(
     linje: b.linje as string,
     sammenfall: b.sammenfall as boolean,
     ...(spor === 'forhold' ? { varslingsplikt: b.varslingsplikt as boolean } : {}),
+    innsigelser_lest_med: innsigelserLestMed(spor, b, sti),
   };
 }
 

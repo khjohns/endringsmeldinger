@@ -240,6 +240,8 @@ export const DOKUMENTENE: Lesbar[] = [
   ['Opplysning', 'relasjon', 'id hva gjelder dokument brev'],
   ['Opplysning', 'utsagn', 'dato oppfylt'],
   ['Beslutningsgrunnlag', 'frosset', 'regelversjon virkninger sammenfall varslingsplikt'],
+  // MM-U69: innsigelsene svaret ble lest med, frosset med svaret.
+  ['Beslutningsgrunnlag', 'frosset', 'innsigelser_lest_med'],
   // GR-U32, LV-U41: ordene for standpunktet til forholdet, lest av det frosne svaret og påberopelsen.
   ['Forholdsordene', 'frosset', 'endringsordre varslingsplikt risiko', ['spor/forhold/tekst.ts']],
   ['Standpunktsvirkning', 'frosset', 'standpunkt art virkning'],

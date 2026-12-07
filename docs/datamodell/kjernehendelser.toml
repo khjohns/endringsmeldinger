@@ -405,10 +405,14 @@ byggherrens innsigelser rammer (`upaavirket`), standpunktene uten virkning
 (`uten_virkning`), brevlinjen, om svaret godkjenner hele kravet (`sammenfall`)
 og, i grunnlaget, om § 32.2 gjaldt etter reglene og underkategorien da
 (`varslingsplikt`). Hvert standpunkt står i `virkninger`, `upaavirket` eller
-`uten_virkning`. Et registrert svar har appens vurdering ved registreringen
+`uten_virkning`. I vederlaget står også byggherrens innsigelser fra svarene før
+som svaret ble lest med fordi det ikke sier noe om varselet
+(`innsigelser_lest_med`, med `gjelder` og `hjemmel`, MM-U69). Feltet står ikke
+når svaret ikke ble lest med noen, og et svar lagret før feltet leses slik.
+Et registrert svar har appens vurdering ved registreringen
 (OV-U6, OV-U80). Utfallet og vilkåret utledes og lagres ikke."""
-felt = ["regelversjon", "virkninger", "upaavirket", "uten_virkning", "linje", "sammenfall", "varslingsplikt"]
-grunnlag = "MM-U9, MM-U11, GR-U12, KA-U10, OV-U6, OV-U80, OV-U32"
+felt = ["regelversjon", "virkninger", "upaavirket", "uten_virkning", "linje", "sammenfall", "varslingsplikt", "innsigelser_lest_med"]
+grunnlag = "MM-U9, MM-U11, GR-U12, KA-U10, OV-U6, OV-U80, OV-U32, MM-U69"
 
 [[del]]
 navn = "brevtekst"

@@ -370,13 +370,8 @@ describe('påberopelsen står også mot det eldre kravet som er varselet etter r
       sendt: '2026-09-19',
     } satisfies Handling;
     const u = await saken([regningsarbeid(), forSent(), k2, k3, v, k5]);
-    const kuttet = u.spor.vederlag.kravUtenforRekken.at(-1)!.dokument;
     expect(staar(u), 'Forutsetning: med K5 er ikke noe eldre krav varselet').toHaveLength(1);
-    expect(
-      standpunkteneTilVarslene(u, null, false, kuttet).filter(
-        (x) => x.hjemmel === '34.4' && !x.iTide
-      )
-    ).toEqual([]);
+    expect(staar(await saken([regningsarbeid(), forSent(), k2, k3, v]))).toEqual([]);
   });
 
   // k2 rettes 26.09. Svaret lagt til står etter rettingen i saken, og k3 legges til etter svaret.

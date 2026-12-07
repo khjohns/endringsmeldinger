@@ -20,9 +20,8 @@ import {
   registrertDato,
   sakstittelen,
 } from '../format/leser.ts';
-import { innsigelserSvaretLesesMed, ulikeVirkninger, virkninger } from '../frosset/standpunkt.ts';
+import { ulikeVirkninger, virkninger } from '../frosset/standpunkt.ts';
 import { eldreKravFoer, kravpostvarslene } from '../spor/vederlag/utledning.ts';
-import { innsigelseneFoer } from './innsigelser.ts';
 import { kravposterI, varselhjemmel, varseletPostenViserTil } from '../spor/vederlag/format.ts';
 import { datoEtterRettingene } from './rettingen.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
@@ -471,31 +470,21 @@ const STATUS_FOR: Record<Saksbetegnelse, Statuskode> = {
 
 /**
  * Brevet vurdert med dagens regler gir et standpunkt en annen virkning (MM-U9), med lagene forholdet
- * opptok foran sporet da det ble sendt (`forskyvningIBrevet`). Svaret leses med
- * innsigelsene fra svarene før slik kjernen kjente dem da det ble sendt eller lagt til, som da det
- * ble frosset (VS-U81): de er ikke en regel.
+ * opptok foran sporet da det ble sendt (`forskyvningIBrevet`) og innsigelsene svaret ble lest med
+ * (MM-U69): de er ikke en regel.
  */
 function regelenErEndret(u: Utledning, spor: Spor, regler: Regelsett): boolean {
   const g = u.spor[spor].gjeldendeSvar;
   if (!g) return false;
-  const d = dokumentet(u, g.dokument);
-  const sporet = u.spor[spor];
-  const krav = [...sporet.krav, ...sporet.kravUtenforRekken].find((k) => k.id === g.gjelder);
-  const staar =
-    spor === 'vederlag' && d
-      ? innsigelserSvaretLesesMed(
-          g,
-          krav,
-          innsigelseneFoer(u, 'vederlag', {
-            sendt: dagenSendt(g, d) ?? null,
-            medSammeDag: true,
-            kjentFoer: d.id,
-          })
-        )
-      : [];
   return ulikeVirkninger(
     u.svar[g.id].virkninger,
-    virkninger(g, paaberopelseFor(g, u), regler, forskyvningIBrevet(g, u), staar)
+    virkninger(
+      g,
+      paaberopelseFor(g, u),
+      regler,
+      forskyvningIBrevet(g, u),
+      g.beslutningsgrunnlag.innsigelser_lest_med
+    )
   );
 }
 

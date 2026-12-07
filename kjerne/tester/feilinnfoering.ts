@@ -6838,7 +6838,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'visningen regner virkningene av et svar lest med innsigelsen fra svaret før uten den, og sier at regelen er endret (VS-U81, MM-U9, #2333)',
     fil: `${K}/utledning/visning.ts`,
-    endringer: [["    spor === 'vederlag' && d", "    spor === 'vederlag' && !d"]],
+    endringer: [['      g.beslutningsgrunnlag.innsigelser_lest_med', '      []']],
     mal: ['visningen sier ikke at regelen er endret for et svar lagt til'],
   },
   {
@@ -7112,7 +7112,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        '  const eldre = varslerIEldreKrav(medRettingeneTil(u, sendt), kjentFoer);',
+        '  const eldre = varslerIEldreKrav(medRettingeneTil(u, sendt));',
         '  const eldre: VarselIEtEldreKrav[] = [];',
       ],
     ],
@@ -8346,12 +8346,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'visningen regner virkningene på nytt uten forholdet foran sporet og sier at regelen er endret (MM-U9, LV-U85 punkt 11, #2438)',
     fil: `${K}/utledning/visning.ts`,
-    endringer: [
-      [
-        '    virkninger(g, paaberopelseFor(g, u), regler, forskyvningIBrevet(g, u), staar)',
-        '    virkninger(g, paaberopelseFor(g, u), regler, 0, staar)',
-      ],
-    ],
+    endringer: [['      forskyvningIBrevet(g, u),', '      0,']],
     mal: ['LV-U85 punkt 11: med forholdet avslått står hindringen i fristens lag'],
   },
   {
@@ -8667,9 +8662,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et svar lagt til leser en retting sendt etter dagen svaret ble sendt (MM-U64, OV-U98)',
     fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [
-      ['rettinger: foer.filter((r) => !foerDagen(dag, r.sendt)) },', 'rettinger: foer },'],
-    ],
+    endringer: [['rettinger: foer.filter((r) => !foerDagen(dag, r.sendt)),', 'rettinger: foer,']],
     mal: ['et svar lagt til, sendt dagen før rettingen, står mot K2'],
   },
   {
@@ -8677,21 +8670,18 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et svar som legges til, leser påberopelsen med rettingene sendt etter dagen det ble sendt (A3 i #2509)',
     fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [
-      [
-        'varslerIEldreKrav(medRettingeneTil(u, sendt), kjentFoer)',
-        'varslerIEldreKrav(u, kjentFoer)',
-      ],
-    ],
+    endringer: [['varslerIEldreKrav(medRettingeneTil(u, sendt))', 'varslerIEldreKrav(u)']],
     mal: ['et svar som legges til, sendt før rettingene, leser påberopelsen før K2 uten dem'],
   },
   {
     id: 'F2509j',
     feilklasse:
-      'de eldre kravene da svaret ble sendt, leses med hele saken, ikke som kjernen kjente den da brevet ble sendt (MM-U64, VS-U81)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [['varslerIEldreKravVedSvarene(u, kjentFoer)', 'varslerIEldreKravVedSvarene(u)']],
-    mal: ['med journalen kuttet foran et senere krav som viser til et varsel for P1'],
+      'innsigelsene svaret ble lest med, fryses ikke med svaret, så merknaden om endrede regler leser det uten dem og ikke som kjernen kjente saken da brevet ble sendt (MM-U69, VS-U81)',
+    fil: `${K}/frosset/frysing.ts`,
+    endringer: [['    innsigelser_lest_med: staar,', '    innsigelser_lest_med: [],']],
+    mal: [
+      'de lagrede innsigelsene er dem i saken før brevet, og merknaden vises ikke, for hvert svar i brukerforløpene',
+    ],
   },
   {
     id: 'F2509k',
@@ -9880,6 +9870,24 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [['!svarene.some((x) =>', '!svarene.every((x) =>']],
     mal: ['VS-U110: med en innsigelse mot det ene varselet kan brevet sendes'],
+  },
+  {
+    id: 'F2751a',
+    feilklasse: 'brevet lagrer ikke innsigelsene svaret ble lest med (MM-U69)',
+    fil: `${K}/kommandoer/skriving.ts`,
+    endringer: [['    ...(lestMed.length ? { innsigelser_lest_med: lestMed } : {}),', '']],
+    mal: [
+      'de lagrede innsigelsene er dem i saken før brevet, og merknaden vises ikke, for hvert svar i brukerforløpene',
+    ],
+  },
+  {
+    id: 'F2751b',
+    feilklasse: 'leseren ser bort fra innsigelsene svaret ble lest med (MM-U69)',
+    fil: `${K}/format/leser.ts`,
+    endringer: [['  return lest;', '  return [];']],
+    mal: [
+      'de lagrede innsigelsene er dem i saken før brevet, og merknaden vises ikke, for hvert svar i startjournalene',
+    ],
   },
 ];
 
