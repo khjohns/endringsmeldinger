@@ -308,6 +308,16 @@ export const BREVTEKSTEN: Lesbar[] = [
   ],
   // LV-U71, KA-U53.
   ['Avsnitt', 'brevtekst', 'laast punkt overskrift', ['frosset/tekst.ts:punkteneMed']],
+  // V4 og V11 i brevform C: partens tekst under et punkt, med ledeteksten, i visningen og PDF-en.
+  ['Avsnitt', 'brevtekst', 'laast punkt overskrift utdypning', ['frosset/tekst.ts:partensTekst']],
+  [
+    'frosset/ordlyd.ts',
+    'brevtekst',
+    'LEDETEKSTEN_FOR_BEGRUNNELSEN',
+    ['frosset/tekst.ts:partensTekst'],
+  ],
+  ['frosset/tekst.ts', 'brevtekst', 'partensTekst', ['frosset/brevtekst.ts:deleneTilGjengivelse']],
+  ['Partstekst', 'brevtekst', 'partstekst ledetekst', ['frosset/brevtekst.ts:gjengi']],
   [
     'frosset/tekst.ts',
     'brevtekst',

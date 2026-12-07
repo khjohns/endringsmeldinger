@@ -9,6 +9,7 @@
   import Utkaststempel from './Utkaststempel.svelte';
   import { MOTTATT } from './tekster';
   import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
+  import { partensTekst } from '#kjerne/frosset/tekst.ts';
 
   let {
     avsender,
@@ -184,7 +185,15 @@
         {:else}
           <p>{a.laast}</p>
         {/if}
-        {#if a.utdypning}<p class="utdypning" data-testid="utdypning">{a.utdypning}</p>{/if}
+        {#if a.utdypning}
+          {@const parten = partensTekst(a)}
+          {#if parten}
+            <div class="partstekst">
+              {#if parten.ledetekst}<p class="ledetekst">{parten.ledetekst}</p>{/if}
+              <p class="utdypning" data-testid="utdypning">{parten.partstekst}</p>
+            </div>
+          {:else}<p class="utdypning" data-testid="utdypning">{a.utdypning}</p>{/if}
+        {/if}
       {/each}
     </div>
     {#if brevhode?.avsender.navn}<p class="avsendernavn">{brevhode.avsender.navn}</p>{/if}
@@ -375,6 +384,22 @@
   }
   .tekst .utdypning {
     white-space: pre-wrap;
+  }
+  /* V4 og V11 i brevform C: partens tekst under et punkt har innrykk, under ledeteksten. */
+  .tekst .partstekst {
+    margin-top: var(--spacing-3);
+    padding-left: var(--spacing-4);
+  }
+  .tekst .partstekst + p {
+    margin-top: var(--spacing-3);
+  }
+  .tekst .partstekst .ledetekst {
+    color: var(--ink-3);
+    font-size: 0.875em;
+    font-weight: 600;
+  }
+  .tekst .partstekst .ledetekst + p {
+    margin-top: var(--spacing-1);
   }
   /* Lagslinjen står over standpunktet i laget (LV-U34); etiketten bærer vekten. */
   .tekst .lagslinje {

@@ -453,7 +453,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     // teksten. LV-U97 punkt 2 og 3: beløpene står i tabellen, med beløpet etter begrensningen og
     // beløpet for posten i hvert sitt lag, og ikke i en setning.
     expect(laast(rad).slice(1)).toEqual([
-      `1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA}`,
+      `1. P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA}`,
       `2. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\n${saerskiltForSent()} ${LAGENE.derfor({ til: saerskiltPost, flere: true })}\n\n${METODE_JA}`,
       beloepene(
         3,
@@ -604,7 +604,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     // tilbudet for P1 (LV-U98 punkt 4). LV-U97 punkt 2 og 4: P1 har oppgjørsformen byggherren
     // mener i cellene og regnes ikke med i summen, og den særskilte posten har et beløp i hvert lag.
     expect(laast(rad).slice(1)).toEqual([
-      '1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\nByggherren aksepterer ikke tilbudet (NS 8407 punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal justeres som regningsarbeid, etter regningene for arbeidet (punkt\u00a034.4).',
+      '1. P1 Ny fundamentering (punkt\u00a034.1.1)\n\nByggherren aksepterer ikke tilbudet (NS 8407 punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal gjøres opp som regningsarbeid (punkt\u00a034.4).',
       `2. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\n${saerskiltForSent({ ns: false })} ${LAGENE.derfor({ til: saerskiltPost, flere: true })}\n\n${METODE_JA}`,
       beloepene(
         3,
@@ -670,7 +670,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       `Byggherrens standpunkt: tilbudet ikke akseptert (punkt\u00a034.2.2), godkjent med ${kroner(30000)} for særskilt justering (punkt\u00a034.1.3 annet ledd).`
     );
     expect(laast(rad).slice(1)).toEqual([
-      '1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\nByggherren aksepterer ikke tilbudet (NS 8407 punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal justeres som regningsarbeid, etter regningene for arbeidet (punkt\u00a034.4).',
+      '1. P1 Ny fundamentering (punkt\u00a034.1.1)\n\nByggherren aksepterer ikke tilbudet (NS 8407 punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal gjøres opp som regningsarbeid (punkt\u00a034.4).',
       `2. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\n${METODE_JA}`,
       // LV-U97 punkt 1 og 4: ett lag og én post med beløp gir én kolonne uten etikett og ingen sum.
       beloepene(
@@ -729,7 +729,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     // «videre» og «uansett» (V13, V14).
     expect(laast(rad).slice(1)).toEqual([
       `1. Varselet om vederlagsjustering (punkt\u00a034.1.2)\n\nByggherren gjør gjeldende at varselet om vederlagsjustering i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent (NS 8407 punkt\u00a034.1.2), og ${FOELGEN['34.1.2']()}. ${LAGENE.derfor()}`,
-      `2. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.2)\n\n${METODE_JA}`,
+      `2. P1 Ny fundamentering (punkt\u00a034.1.2)\n\n${METODE_JA}`,
       `3. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\n${saerskiltForSent({ ns: false, videre: true })} ${LAGENE.derfor({ videre: true, til: saerskiltPost, flere: true })}\n\n${METODE_JA}`,
       beloepene(
         4,
@@ -1157,7 +1157,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         'Særskilt vederlagsjustering',
       ]);
       expect(laast(rad).join('\n\n')).toContain(
-        'Byggherren godtar at vederlaget justeres som regningsarbeid (NS 8407 punkt 34.4). Det godkjenner ikke mengder, priser, kostnader eller noe beløp.'
+        'Byggherren godtar at vederlaget justeres som regningsarbeid (NS 8407 punkt 34.4). Byggherren godkjenner ikke mengder, priser, kostnader eller noe beløp.'
       );
     });
 

@@ -4460,7 +4460,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F506',
     feilklasse: 'overskriften på punktet for posten nevner ikke kravposten (KA-U57 (c), LV-U78)',
     fil: `${K}/spor/vederlag/ordlyd.ts`,
-    endringer: [['`Vederlagsjustering for ${navn} (punkt', '`Vederlagsjustering (punkt']],
+    endringer: [['=> `${navn} (punkt ${hjemmel})`', '=> `Vederlagsjustering (punkt ${hjemmel})`']],
     mal: ['svaret på to kravposter med fast sum navngir kravposten'],
   },
   {

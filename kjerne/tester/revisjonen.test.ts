@@ -1345,7 +1345,7 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         const u = s.u();
         expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
         expect(laast(rad)[1]).toContain(
-          'Byggherren mener vederlaget skal justeres som regningsarbeid, etter regningene for arbeidet'
+          'Byggherren mener vederlaget skal gjøres opp som regningsarbeid'
         );
         expect(laast(rad).slice(0, 2).join('\n\n')).not.toMatch(/godkjenner|Subsidiært/);
         // LV-U97 punkt 1 og 4: tabellen har det krevde beløpet og oppgjørsformen byggherren mener.
@@ -1374,7 +1374,7 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         expect(s.u().forstaatt).toBe(true);
         expect(laast(rad)[2]).toBe(
           // V13 i brevform C: laget står i teksten i punktet om varselet, ikke i en lagslinje.
-          `2. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.2)\n\nByggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal justeres som regningsarbeid, etter regningene for arbeidet (punkt\u00a034.4).`
+          `2. P1 Ny fundamentering (punkt\u00a034.1.2)\n\nByggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal gjøres opp som regningsarbeid (punkt\u00a034.4).`
         );
         expect(laast(rad).join('\n\n')).not.toContain('Videre subsidiært');
       });
@@ -1426,7 +1426,7 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         // LV-U78: med flere kravposter har hver kravpost sitt punkt, og overskriften nevner kravposten.
         // LV-U97 punkt 3: beløpet står i tabellen, ikke i en setning.
         expect(laast(rad)[1]).toBe(
-          `1. Vederlagsjustering for P1 Graving (punkt\u00a034.1.1)\n\nByggherren godkjenner oppgjør som fast sum for P1 med beløpet og forbeholdene som fremgår av svaret.`
+          `1. P1 Graving (punkt\u00a034.1.1)\n\nByggherren godkjenner oppgjør som fast sum for P1 med beløpet og forbeholdene som fremgår av svaret.`
         );
         expect(tekst).toContain('aksepterer ikke tilbudet for P2');
         expect(tekst).not.toMatch(/beløpet for P2|av de krevde/);

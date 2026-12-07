@@ -4,7 +4,7 @@
  * `frosset/linje.ts`, og ordene i `frosset/ordlyd.ts`.
  */
 
-import { kronerAvOere } from './ordlyd.ts';
+import { kronerAvOere, LEDETEKSTEN_FOR_BEGRUNNELSEN } from './ordlyd.ts';
 import { beloep } from '../regler/beloep.ts';
 import type { Avsnitt, Avsnittsdel, Sakskode } from '../typer.ts';
 
@@ -51,6 +51,30 @@ export const VARSELPUNKTET = 'varsel';
  * avslått eller varselet etter punkt 32.2 er påberopt for sent (OV-U32, LV-U34).
  */
 export const FORHOLDET = 'forholdet';
+
+/** Partens utdypning under et punkt, med ledeteksten over den (V4 og V11 i brevform C). */
+export interface Partstekst {
+  partstekst: string;
+  ledetekst: string | null;
+}
+
+/**
+ * Partens utdypning under et punkt står med innrykk, og med ledeteksten «Begrunnelse» når punktet
+ * har låst tekst (V4). Står punktet bare med overskriften, som «Begrunnelse» i kravet, er
+ * overskriften ledeteksten. Forbeholdet har ledeteksten fra løsningen i den låste teksten (V11,
+ * LV-U81). Et element uten punkter har utdypningen som et vanlig avsnitt, som beskrivelsen av
+ * forholdet i påberopelsen.
+ */
+export function partensTekst(
+  a: Pick<Avsnitt, 'punkt' | 'overskrift' | 'laast' | 'utdypning'>
+): Partstekst | null {
+  if (!a.utdypning || a.punkt === undefined) return null;
+  return {
+    partstekst: a.utdypning,
+    ledetekst:
+      a.punkt !== FORBEHOLDET && a.laast !== a.overskrift ? LEDETEKSTEN_FOR_BEGRUNNELSEN : null,
+  };
+}
 
 export const tekstenIDelen = (del: Avsnittsdel): string =>
   del.art === 'tekst'

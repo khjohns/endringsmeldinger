@@ -84,8 +84,8 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
       DELEN.forhold,
       '1. Forholdet',
       DELEN.vederlag,
-      '2. Vederlagsjustering for P1 Spunt (punkt 34.1.1)',
-      '3. Vederlagsjustering for P2 Masseutskifting (punkt 34.1.1)',
+      '2. P1 Spunt (punkt 34.1.1)',
+      '3. P2 Masseutskifting (punkt 34.1.1)',
       // LV-U97 punkt 1: tabellen over beløpene står etter postene, foran forbeholdet.
       '4. Beløpene',
       '5. Forbehold',

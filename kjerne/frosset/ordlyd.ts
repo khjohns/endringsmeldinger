@@ -52,6 +52,9 @@ export function kronerAvOere(oere: bigint): string {
 /** Et beløp i brevet er uten merverdiavgift, og teksten sier det (LV-U4 punkt 2). */
 export const medEksMva = (kroner: string) => `${kroner} eks. mva.`;
 
+/** V4 i brevform C: ledeteksten over partens begrunnelse under et punkt med låst tekst. */
+export const LEDETEKSTEN_FOR_BEGRUNNELSEN = 'Begrunnelse';
+
 const MAANEDER = [
   'januar',
   'februar',
