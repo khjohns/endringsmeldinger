@@ -841,7 +841,7 @@ try {
     irregulaer_endring: {
       gruppe: 'Endringer, jf. punkt 31 og 32',
       forhold: /^Irregulær endring/,
-      dato: 'Dato du mottok pålegget',
+      dato: 'Når mottok totalentreprenøren pålegget?',
       beskrivelse: 'Beskrivelse av pålegget',
     },
   };
@@ -1044,7 +1044,7 @@ try {
       await godta.first().click();
       await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
       await te.getByRole('button', { name: 'Send til byggherren', exact: true }).click();
-      await te.getByText('Levering til prosjekthotellet').waitFor({ timeout: 30_000 });
+      await te.getByText('Levering til Catenda').waitFor({ timeout: 30_000 });
       await te.waitForTimeout(500);
       await te.screenshot({ path: join(UT, 'stanset-kvittering.png'), fullPage: true });
       await ventPaaOppdragene(

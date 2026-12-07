@@ -1145,6 +1145,22 @@ function utelates(
 }
 
 /**
+ * VS-U108 for et svar som ikke er skrevet ennå: om standpunktet om rettidighet `p` i et svar i sporet
+ * `spor` står i brevet, med innsigelsene fra svarene før (`Saken.innsigelseneFoer`, #2736). `utelates`
+ * leser bare innsigelsene i saken og sporet til svaret med `p`.
+ */
+export function rettidighetenStaarIBrevet(
+  p: Extract<Standpunkt, { art: 'rettidighet' }>,
+  spor: Spor,
+  innsigelseneFoer: Saken['innsigelseneFoer']
+): boolean {
+  return !utelates(p, {
+    saken: { innsigelseneFoer } as Saken,
+    nytt: { svar: [{ spor, standpunkter: [p] }] } as unknown as Dokument,
+  });
+}
+
+/**
  * Standpunktet til varselet etter § 34.3.3 første ledd eller § 34.4 i svaret på et varsel som står
  * alene, eller `null` når det er «i tide» uten påberopelse før (VS-U108, VS-U110).
  */

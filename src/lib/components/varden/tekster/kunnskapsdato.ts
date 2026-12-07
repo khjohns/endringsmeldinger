@@ -31,7 +31,7 @@ export const KUNNSKAPSDATO = haerdet({
   oppgi: 'Oppgi datoen',
   endre: 'Endre datoen',
   handlingNavn: (oppgitt: boolean) =>
-    `${oppgitt ? 'Endre' : 'Oppgi'} datoen du ble klar over at utgiftene ville påløpe`,
+    `${oppgitt ? 'Endre' : 'Oppgi'} datoen totalentreprenøren ble klar over at utgiftene ville påløpe`,
   /** Hva brevet gjør med saken (D-4 og D-6 i BF-48), og `null` når byggherren ikke har svart. */
   staar: (lukket: boolean, svar: Brevref | null): string | null =>
     lukket
@@ -96,5 +96,5 @@ export const KUNNSKAPSDATO = haerdet({
   tilbakeTil: 'utkastet',
   /** U-7 i BF-48: den nye datoen står i saken, og i en lukket sak endres ikke utfallet. */
   kvittering: (d: string, lukket: boolean) =>
-    `Brevet er sendt til byggherren. Det står nå i saken at du ble klar over at utgiftene ville påløpe ${dato(d)}.${lukket ? ' Saken står lukket. Utfallet er det samme.' : ''}`,
+    `Brevet er sendt til byggherren. Det står nå i saken at totalentreprenøren ble klar over at utgiftene ville påløpe ${dato(d)}.${lukket ? ' Saken står lukket. Utfallet er det samme.' : ''}`,
 });
