@@ -197,6 +197,7 @@ på kilden, men har ingen kontroller ennå.
 | [LV-U3](../../plans/vedtak.md#lv-u3) | — | BF-37 te-skal-varsle | BF-01V |
 | [LV-U4](../../plans/vedtak.md#lv-u4) | — | BF-05 start, BF-08 bh-har-mottatt-paaberopelsen, BF-44 bh-har-mottatt-kravet, BF-50 varseldatoen-er-rettet-til-en-senere-dato, BF-50 kravdatoen-er-rettet | BF-01V |
 | [LV-U7](../../plans/vedtak.md#lv-u7) | — | — | BF-01V |
+| [LV-U8](../../plans/vedtak.md#lv-u8) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [LV-U9](../../plans/vedtak.md#lv-u9) | — | BF-05 paaberopelsen-er-sendt, BF-46 te-etter-akseptfristen | BF-01V |
 | [LV-U14](../../plans/vedtak.md#lv-u14) | — | BF-44 bh-har-registrert-eposten, BF-45 bh-har-registrert-fremdriftsplanen | — |
 | [LV-U15](../../plans/vedtak.md#lv-u15) | — | — | BF-06 |

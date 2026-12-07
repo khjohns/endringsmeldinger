@@ -661,7 +661,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     );
     expect(laast(rad).slice(1)).toEqual([
       '1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\nByggherren aksepterer ikke tilbudet (NS 8407 punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal justeres som regningsarbeid, etter regningene for arbeidet (punkt\u00a034.4).',
-      `2. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\nByggherren gjør ikke gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter punkt\u00a034.1.3 tredje ledd i brev K201-KOE-017-04 av 5. oktober 2026 kom for sent. ${METODE_JA} Byggherren godkjenner ${kr('30 000')} av de krevde ${kr('40 000')}.`,
+      `2. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\n${METODE_JA} Byggherren godkjenner ${kr('30 000')} av de krevde ${kr('40 000')}.`,
       forbeholdet(3),
     ]);
   });
@@ -800,9 +800,9 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         })
       ).toBe('UGYLDIG_VURDERING');
     const rad = brevet(s, uten, { resultat: 'godkjent', godkjent_beloep: 40000 });
-    // LV-U78: varselet etter punkt 34.1.3 står i punktet for den særskilte justeringen.
+    // VS-U108: varselet etter punkt 34.1.3 i tide står ikke i punktet for den særskilte justeringen.
     expect(laast(rad)[1]).toBe(
-      `1. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\nByggherren gjør ikke gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter NS 8407 punkt\u00a034.1.3 tredje ledd i brev K201-KOE-017-04 av 5. oktober 2026 kom for sent.\n\n${METODE_JA} Byggherren godkjenner ${kr('40 000')}.`
+      `1. Særskilt vederlagsjustering (punkt\u00a034.1.3 annet ledd)\n\n${METODE_JA} Byggherren godkjenner ${kr('40 000')}.`
     );
   });
 
@@ -1138,7 +1138,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         'Særskilt vederlagsjustering',
       ]);
       expect(laast(rad).join('\n\n')).toContain(
-        'Byggherren godtar at vederlaget justeres som regningsarbeid (punkt 34.4). Det godkjenner ikke mengder, priser, kostnader eller noe beløp.'
+        'Byggherren godtar at vederlaget justeres som regningsarbeid (NS 8407 punkt 34.4). Det godkjenner ikke mengder, priser, kostnader eller noe beløp.'
       );
     });
 

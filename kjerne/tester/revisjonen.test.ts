@@ -1827,11 +1827,12 @@ describe('en registrert enighet sperrer ikke ny kravversjon eller nytt svar (MM-
     const s = sakMedKrav();
     const godkjenningen = brev(s, 'forhold', godkjentForhold);
     expect(s.u().endringsordre, 'forutsetning: godkjenningen er en endringsordre').toBe('ja');
-    // Punktet om forholdet, etter innledningen og punktet om varselet (LV-U34).
-    return { s, godkjenningen, tekst: laast(godkjenningen)[2] };
+    // Punktet om forholdet, etter innledningen; varselet i tide står ikke (LV-U34, VS-U108).
+    return { s, godkjenningen, tekst: laast(godkjenningen)[1] };
   };
-  // GR-U32; «NS 8407» står i punktet om varselet foran (LV-U39).
-  const endringsordreIBrevet = 'Svaret er en endringsordre etter punkt\u00a032.3 første ledd a';
+  // GR-U32; «NS 8407» står første gang i brevet (LV-U34).
+  const endringsordreIBrevet =
+    'Svaret er en endringsordre etter NS 8407 punkt\u00a032.3 første ledd a';
 
   it.each([
     ['avslag', avslag],
@@ -1863,7 +1864,7 @@ describe('en registrert enighet sperrer ikke ny kravversjon eller nytt svar (MM-
     expect(kanInngaaIEo(u)).toBe(false);
     expect(u.endringsordre).toBe('ja');
     const lagret = s.journal.find((r) => r.event_id === godkjenningen.event_id)!;
-    expect(laast(lagret)[2]).toBe(tekst);
+    expect(laast(lagret)[1]).toBe(tekst);
   });
 
   it('godkjenning som er en endringsordre, revisjon til avslag og en ny påberopelsesversjon fra TE: endringsordren leses ikke som bortfalt, og brevet med godkjenningen står uendret (EO-U12, MM-U12 (opphevet av MM-U50))', () => {
@@ -1879,7 +1880,7 @@ describe('en registrert enighet sperrer ikke ny kravversjon eller nytt svar (MM-
     expect(u.endringsordre).toBe('ja');
     expect(s.avvist('TE', { type: 'trekk', spor: 'forhold' })).toBe('FORHOLD_ER_ENDRINGSORDRE');
     const lagret = s.journal.find((r) => r.event_id === godkjenningen.event_id)!;
-    expect(laast(lagret)[2]).toBe(tekst);
+    expect(laast(lagret)[1]).toBe(tekst);
     expect(tekst).toContain(endringsordreIBrevet);
   });
 

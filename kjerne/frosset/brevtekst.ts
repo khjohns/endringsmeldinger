@@ -986,9 +986,9 @@ function rettidighetstekst(
 /**
  * Standpunktet til varselet etter § 34.3.3 første ledd eller § 34.4 (VS-U77 punkt 30 og 31), i
  * svaret på kravposten eller på varselet, eller `null` når standpunktet ikke står i brevet
- * (VS-U108). `bareVarselet` er at svaret gjelder bare varselet. `om` er varselet slik brevet nevner det. Innsigelsen
- * fra et tidligere svar på varselet eller kravposten står for posten, og svaret gjentar den
- * eller gir den opp (VS-U77 punkt 9, 10, 33 og 34). Etter § 34.4 sier svaret på kravposten
+ * (VS-U108). `bareVarselet` er at svaret gjelder bare varselet. `om` er varselet slik brevet
+ * nevner det. Innsigelsen fra et tidligere svar på varselet eller kravposten står for posten, og
+ * svaret gjentar den eller gir den opp (VS-U77 punkt 9, 10, 33 og 34). Etter § 34.4 sier svaret på kravposten
  * «ikke ble gitt eller kom for sent», og svaret på varselet «kom for sent» (punkt 31), også svaret
  * bare på varselet i kravet (`bareVarselet`, VS-U96 punkt 38).
  */
