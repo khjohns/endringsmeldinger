@@ -591,6 +591,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     ],
   ],
   ['Tekst', 'brevtekst', 'j saken', ['spor/forhold/tekst.ts']],
+  ['Tekst', 'brevtekst', 'nytt', ['spor/forhold/tekst.ts:paaberopelsenFoerIForholdet']],
   // LV-U34: punktene, lagene og nummereringen i byggherrens svar.
   ['Svarledd', 'brevtekst', 'punkt plass post vilkaar tekst', ['frosset/brevtekst.ts']],
   [
@@ -709,6 +710,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     ],
   ],
   ['Journalen', 'brevtekst', 'brevet erRegistrert utdypning', ['spor/forhold/tekst.ts']],
+  ['Journalen', 'brevtekst', 'dokumenter', ['spor/forhold/tekst.ts:paaberopelsenFoerIForholdet']],
   // #1711: brevtekstens egen `Element`, ikke elementet i utledningen.
   [
     'frosset/brevdeler.ts:Element',
@@ -889,7 +891,11 @@ export const BREVTEKSTEN: Lesbar[] = [
     'Dokument',
     'relasjon',
     'id',
-    ['spor/vederlag/tekst.ts:innsigelsenFoer', 'spor/frist/tekst.ts:paaberopelsenFoerIFristen'],
+    [
+      'spor/vederlag/tekst.ts:innsigelsenFoer',
+      'spor/frist/tekst.ts:paaberopelsenFoerIFristen',
+      'spor/forhold/tekst.ts:paaberopelsenFoerIForholdet',
+    ],
   ],
   [
     'frosset/brevdeler.ts:Element',

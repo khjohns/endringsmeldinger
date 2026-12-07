@@ -492,7 +492,11 @@ export const KOMMANDOENE: Lesbar[] = [
     'Saken',
     'relasjon',
     'utenVirkning',
-    ['spor/vederlag/tekst.ts:innsigelsenFoer', 'spor/frist/tekst.ts:paaberopelsenFoerIFristen'],
+    [
+      'spor/vederlag/tekst.ts:innsigelsenFoer',
+      'spor/frist/tekst.ts:paaberopelsenFoerIFristen',
+      'spor/forhold/tekst.ts:paaberopelsenFoerIForholdet',
+    ],
   ],
   // OV-U104: sammenlikningene samme dag.
   ['Utledning.sendtSammeDag', 'relasjon', 'element med'],

@@ -1101,7 +1101,12 @@ function brevtekstFor(
         { rettes: (gjelder) => rettes(u, gjelder), trukket: (gjelder) => trukket(u, gjelder) },
         partensTittel
       ),
-      deresRef: lagDeresRef(ny.dokument, lest, forbeholdetBestrider(ny.dokument, lest, saken)),
+      deresRef: lagDeresRef(
+        ny.dokument,
+        lest,
+        forbeholdetBestrider(ny.dokument, lest, saken),
+        saken
+      ),
     };
   } catch (feil) {
     if (feil instanceof KanIkkeUttrykkes)

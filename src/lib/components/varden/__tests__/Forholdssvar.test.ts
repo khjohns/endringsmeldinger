@@ -138,7 +138,9 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     expect(forholdspunktet.queryByRole('textbox')).toBeNull();
     await radio('Enig. Svaret er en endringsordre');
     expect(overskrift).toHaveTextContent(/^Svar på forholdet i sak KOE-17$/);
-    expect(varselpunktet.getByRole('textbox')).toHaveValue('Varselet kom samme dag.');
+    // VS-U108: når brevet kan lages, står «i tide» uten påberopelse før ikke i det, og feltet
+    // for punktet faller bort.
+    expect(varselpunktet.queryByRole('textbox')).toBeNull();
     expect(forholdspunktet.getByRole('textbox', { name: /Forholdet/ })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Forbehold, Valgfri' })).toBeInTheDocument();
     // Hjemmelen står til høyre på linja med overskriften, som tekst og ikke som merke («Høyst tre
@@ -287,10 +289,14 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
       'true'
     );
     // Feltet som ikke kreves, har «Valgfri» til høyre (system.md, «Et valgfritt felt har
-    // «Valgfri» til høyre på linja med labelen», oppdragsgiver 16.11).
+    // «Valgfri» til høyre på linja med labelen», oppdragsgiver 16.11). Punktet om varselet i tide
+    // står ikke i brevet og har ikke noe felt (VS-U108).
     expect(
-      screen.getByLabelText(/Varselet etter punkt 32\.2, Valgfri$/, { selector: 'textarea' })
+      screen.getByLabelText(/Forbehold, Valgfri$/, { selector: 'textarea' })
     ).not.toHaveAttribute('aria-required');
+    expect(
+      screen.queryByLabelText(/Varselet etter punkt 32\.2/, { selector: 'textarea' })
+    ).toBeNull();
   });
 
   it('frafallet sendes med standpunktet paalegg_frafalt der pålegget er byggherrens eget (GR-U18)', async () => {

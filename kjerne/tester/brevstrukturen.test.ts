@@ -121,32 +121,31 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
     );
     expect(overskriftene(rad)).toEqual([
       DELEN.forhold,
-      '1. Varselet etter punkt 32.2',
-      '2. Forholdet',
+      '1. Forholdet',
       DELEN.vederlag,
-      '3. Vederlagsjustering for P1 Spunt (punkt 34.1.1)',
-      '4. Vederlagsjustering for P2 Masseutskifting (punkt 34.1.1)',
-      '5. Forbehold',
+      '2. Vederlagsjustering for P1 Spunt (punkt 34.1.1)',
+      '3. Vederlagsjustering for P2 Masseutskifting (punkt 34.1.1)',
+      '4. Forbehold',
     ]);
   });
 
   it('LV-U79, OV-U117: lagslinjen for hver kravpost nevner bare innsigelsen som rammer posten, med navn og uten punktnummer', () => {
     const rad = toKravposterEtterAvslag();
-    expect(lagslinjeneI(rad, '3.')).toEqual([
+    expect(lagslinjeneI(rad, '2.')).toEqual([
       `Subsidiært, hvis ${MOT.forholdet} ikke fører frem`,
       `Videre subsidiært, hvis heller ikke ${mot(MOT.varselet('34.3.3', 'P1'))} fører frem`,
     ]);
-    expect(lagslinjeneI(rad, '4.')).toEqual([
+    expect(lagslinjeneI(rad, '3.')).toEqual([
       `Subsidiært, hvis ${MOT.forholdet} ikke fører frem`,
       `Videre subsidiært, hvis heller ikke ${MOT.beregningsregelen('P2')} fører frem`,
     ]);
-    // Et standpunkt uten etikett står først i punktet (presiseringen av 1 E, OV-U32).
-    expect(avsnittet(rad, '4.').split('\n\n')[1]).toMatch(/^Byggherren gjør ikke gjeldende/);
+    // VS-U108: standpunktet om at varselet for P2 kom i tide, står ikke i brevet.
+    expect(avsnittet(rad, '3.')).not.toContain('Byggherren gjør ikke gjeldende');
     expect(tekst(rad).some((a) => /ovenfor/.test(a.laast.split('\n\n')[0]!))).toBe(false);
   });
 
   it('LV-U82: avslaget av forholdet i samme brev får «Prinsipalt» når svaret på vederlaget står subsidiært til det', () => {
-    expect(lagslinjeneI(toKravposterEtterAvslag(), '2.')).toEqual(['Prinsipalt']);
+    expect(lagslinjeneI(toKravposterEtterAvslag(), '1.')).toEqual(['Prinsipalt']);
     // Kontrollsak: avslaget alene, uten noe standpunkt subsidiært til det, har ingen etikett.
     const s = sak();
     s.send('TE', PAABEROPELSE);
@@ -156,7 +155,7 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
         svar('forhold', s.krav('forhold'), { resultat: 'avslaatt', grunnlag_varslet_i_tide: true }),
       ],
     });
-    expect(lagslinjeneI(alene, '2.')).toEqual([]);
+    expect(lagslinjeneI(alene, '1.')).toEqual([]);
   });
 
   it('LV-U78: varselet etter punkt 34.1.3 og beløpet etter begrensningen står i samme avsnitt i punktet for den særskilte justeringen', () => {

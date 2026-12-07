@@ -105,6 +105,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'paaberopelsenSomStaar',
     [
       'spor/frist/tekst.ts:paaberopelsenFoerIFristen',
+      'spor/forhold/tekst.ts:paaberopelsenFoerIForholdet',
       'spor/frist/kommando.ts:innsigelsenMotFristvarselet',
     ],
   ],
@@ -154,6 +155,8 @@ export const UTREGNINGEN: Lesbar[] = [
       'frosset/brevdeler.ts',
       // VS-U77 punkt 34: kravpostene som viser til varselet byggherren har svart på.
       'frosset/brevtekst.ts:rettidighetstekst',
+      // VS-U108: om en innsigelse fra før står for kravposten.
+      'frosset/brevtekst.ts:utelates',
       'spor/vederlag/utledning.ts',
       // KA-U54, KA-U64, KA-U68: TEs oppgjørsform for standpunktene til kravposten.
       'spor/vederlag/kommando.ts',

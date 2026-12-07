@@ -413,7 +413,7 @@ export function foresporselsrelasjon(
  */
 export function paaberopelsenSomStaar(
   svarene: readonly { dag: string; s: Pick<Svar, 'dokument' | 'standpunkter'> }[],
-  hjemmel: '33.4' | '33.6.2',
+  hjemmel: '32.2' | '33.4' | '33.6.2',
   gjelder: string
 ): string | undefined {
   let foerste: string | undefined;

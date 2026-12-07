@@ -232,10 +232,12 @@ describe('innsigelsen i svaret på varselet etter punkt 33.4 står mot svaret p�
     );
   });
 
-  it('etter «i tide» i svaret på varselet viser svaret på kravet ikke til noen innsigelse (kontrollsak, punkt 8)', () => {
+  it('VS-U108: etter «i tide» i svaret på varselet står varselet i tide ikke i svaret på kravet, og svaret viser ikke til noen innsigelse (kontrollsak, punkt 8)', () => {
     const s = medInnsigelsen(true);
     s.send('BH', svarPaaKravet(s, true));
-    expect(brevet(s)).toContain(`Byggherren gjør ikke gjeldende at ${omVarselet} kom for sent.`);
+    expect(brevet(s)).not.toContain(
+      `Byggherren gjør ikke gjeldende at ${omVarselet} kom for sent.`
+    );
     expect(brevet(s)).not.toContain('gir opp innsigelsen');
   });
 });

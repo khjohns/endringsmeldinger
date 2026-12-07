@@ -31,7 +31,9 @@ import {
   type OppgittDato,
 } from './format.ts';
 import { blirEndringsordre } from './frysing.ts';
-import type { Beslutningsgrunnlag, Dokument, Krav } from '../../typer.ts';
+import { paaberopelsenSomStaar } from '../frist/frysing.ts';
+import { dagenSendt } from '../../format/leser.ts';
+import type { Beslutningsgrunnlag, Dokument, Krav, Standpunkt } from '../../typer.ts';
 import type { KATEGORIER, Hovedkategori, Underkategori } from '../../format/koder.ts';
 
 import {
@@ -221,6 +223,25 @@ function navnetPaaForholdet(paaberopelse: Krav): string {
 export const paaberopelsenAvForholdet = (paaberopelse: Krav): string =>
   svarordlyd.paaberopelsen(navnetPaaForholdet(paaberopelse));
 
+/**
+ * Brevet der byggherren først påberopte at varselet etter § 32.2 kom for sent, når påberopelsen
+ * står i et tidligere svar på forholdet (VS-U108, VS-U96 punkt 10), eller `undefined`.
+ */
+function paaberopelsenFoerIForholdet(
+  p: Extract<Standpunkt, { art: 'rettidighet' }>,
+  { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>
+): string | undefined {
+  if (p.hjemmel !== '32.2') return undefined;
+  const svarene = j.dokumenter
+    .filter((d) => d.id !== nytt.id)
+    .flatMap((d) =>
+      d.svar
+        .filter((x) => x.spor === 'forhold' && !saken.utenVirkning.includes(x.id))
+        .map((s) => ({ dag: dagenSendt({ id: s.id, dokument: d.id }, d) ?? '', s }))
+    );
+  return paaberopelsenSomStaar(svarene, p.hjemmel, p.gjelder);
+}
+
 export const BREVTEKSTEN_I_FORHOLDET = {
   varseletISvaret: svarordlyd.varseletISvaret,
   svaretGjelder: (krav) => svarordlyd.svaretGjelder(navnetPaaForholdet(krav)),
@@ -228,6 +249,7 @@ export const BREVTEKSTEN_I_FORHOLDET = {
   innledning: (krav, { j }) =>
     svarordlyd.innledning(navnetPaaForholdet(krav), j.brevet(krav.dokument)),
   punktet: (p) => (p.art === 'forhold' ? 'forhold' : undefined),
+  innsigelsenFoer: paaberopelsenFoerIForholdet,
   vilkaaret: (p) =>
     innsigelsenIForholdet(p)
       ? helt(INNSIGELSEN_MOT.varselet('32.2'))

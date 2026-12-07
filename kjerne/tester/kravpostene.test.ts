@@ -1478,10 +1478,10 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       expect(brevet).toMatch(
         /Byggherren gir opp innsigelsen i brev .+? og gjør ikke gjeldende at varselet om justering av enhetsprisene etter NS 8407 punkt\u00a034\.3\.3 første ledd for P2 kom for sent\./
       );
-      // Kontrollsak: uten en innsigelse fra før sier brevet bare at varselet ikke kom for sent.
+      // Kontrollsak: uten en innsigelse fra før står standpunktet om varselet ikke i brevet (VS-U108).
       const t = sakMed(justert);
       const utenFoer = laast(t.send('BH', svaret(t, med(true)))).join(' ');
-      expect(utenFoer).toContain(
+      expect(utenFoer).not.toContain(
         'Byggherren gjør ikke gjeldende at varselet om justering av enhetsprisene etter NS 8407 punkt\u00a034.3.3 første ledd for P2 kom for sent.'
       );
       expect(utenFoer).not.toContain('gir opp innsigelsen');

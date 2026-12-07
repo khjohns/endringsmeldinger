@@ -459,7 +459,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       i_tide: false,
     });
     expect(laast(rad).join('\n\n')).toContain(
-      '2. Svaret på forespørselen (punkt\u00a033.6.2)\n\nPrinsipalt\n\nByggherren gjør gjeldende at totalentreprenørens svar på forespørselen etter punkt\u00a033.6.2 i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent.'
+      '1. Svaret på forespørselen (punkt\u00a033.6.2)\n\nPrinsipalt\n\nByggherren gjør gjeldende at totalentreprenørens svar på forespørselen etter NS 8407 punkt\u00a033.6.2 i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent.'
     );
     expect((rad.data.svar as Data[])[0].utregning).toMatchObject({
       frister: [{ resultat: 'avslaatt' }],
@@ -556,7 +556,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     );
     expect(p).toMatchObject({ gjelder: b, i_tide: false });
     expect(laast(rad).join('\n\n')).toContain(
-      'Byggherren gjør gjeldende at totalentreprenørens svar på forespørselen etter punkt\u00a033.6.2 i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent.'
+      'Byggherren gjør gjeldende at totalentreprenørens svar på forespørselen etter NS 8407 punkt\u00a033.6.2 i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent.'
     );
   });
 
@@ -595,7 +595,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
         ],
       });
       expect(laast(rad).join('\n\n')).toContain(
-        '2. Svaret på forespørselen (punkt\u00a033.6.2)\n\nByggherren gjør gjeldende at totalentreprenørens begrunnelse i brev K201-KOE-017-03 av 4. oktober 2026 ikke er et svar på forespørselen etter punkt\u00a033.6.2 annet ledd.'
+        '1. Svaret på forespørselen (punkt\u00a033.6.2)\n\nByggherren gjør gjeldende at totalentreprenørens begrunnelse i brev K201-KOE-017-03 av 4. oktober 2026 ikke er et svar på forespørselen etter NS 8407 punkt\u00a033.6.2 annet ledd.'
       );
       expect(rad.data.deres_ref, 'LV-U49: brevet med begrunnelsen').toEqual([
         'K201-KOE-017-03',
@@ -669,19 +669,15 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
           .map((p) => p.split('\n\n').slice(0, 2))
       ).toEqual([
         [
-          '1. Varselet om fristforlengelse (punkt 33.4)',
-          expect.stringMatching(/^Byggherren gjør ikke gjeldende/),
-        ],
-        [
-          '2. Svaret på forespørselen (punkt 33.6.2)',
+          '1. Svaret på forespørselen (punkt 33.6.2)',
           expect.stringMatching(/^Byggherren gjør gjeldende at totalentreprenørens begrunnelse/),
         ],
         [
-          '3. Spesifiseringen av kravet (punkt 33.6.1)',
+          '2. Spesifiseringen av kravet (punkt 33.6.1)',
           expect.stringMatching(/^Byggherren gjør ikke gjeldende/),
         ],
-        ['4. Hindringen', 'Prinsipalt'],
-        ['5. Dagene for frist Sluttfristen', `Subsidiært, hvis ${MOT.hindringen} ikke fører frem`],
+        ['3. Hindringen', 'Prinsipalt'],
+        ['4. Dagene for frist Sluttfristen', `Subsidiært, hvis ${MOT.hindringen} ikke fører frem`],
       ]);
     });
 

@@ -748,8 +748,8 @@ describe('innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 stå
   const omVarselet = {
     '34.1.2': 'varselet om vederlagsjustering etter NS 8407 punkt\u00a034.1.2',
     '34.1.3':
-      // LV-U34: «NS 8407» står bare første gang, i punktet om varselet etter punkt 34.1.2.
-      'varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter punkt\u00a034.1.3 tredje ledd',
+      // LV-U34: «NS 8407» står bare første gang. Varselet etter punkt 34.1.2 i tide står ikke (VS-U108).
+      'varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter NS 8407 punkt\u00a034.1.3 tredje ledd',
   } as const;
   const brev2 = 'brev K201-KOE-017-02 av 3. oktober 2026';
   const brev3 = 'brev K201-KOE-017-03 av 4. oktober 2026';
@@ -786,14 +786,14 @@ describe('innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 stå
     ['34.1.3', true],
     ['34.1.3', false],
   ] as const)(
-    'etter punkt %s gir svaret på kravet opp innsigelsen i svaret på varselet uttrykkelig (punkt 10 og 12; %s; kontrollsak uten innsigelse)',
+    'etter punkt %s gir svaret på kravet opp innsigelsen i svaret på varselet uttrykkelig (punkt 10 og 12; %s; kontrollsak uten innsigelse, der varselet i tide ikke står i brevet etter VS-U108)',
     (hjemmel, forSent) => {
       const s = medInnsigelsen(hjemmel, forSent);
       s.send('BH', svarPaaKravet(s, vurderingene(hjemmel, true)));
       const ikke = `og gjør ikke gjeldende at ${omVarselet[hjemmel]} i ${brev2} kom for sent.`;
       if (forSent) expect(brevet(s)).toContain(`Byggherren gir opp innsigelsen i ${brev3} ${ikke}`);
       else {
-        expect(brevet(s)).toContain(`Byggherren gjør ikke gjeldende at ${omVarselet[hjemmel]}`);
+        expect(brevet(s)).not.toContain(`Byggherren gjør ikke gjeldende at ${omVarselet[hjemmel]}`);
         expect(brevet(s)).not.toContain('gir opp innsigelsen');
       }
     }

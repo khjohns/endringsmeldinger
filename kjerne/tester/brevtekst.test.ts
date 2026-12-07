@@ -485,8 +485,8 @@ describe('kravet til begrunnelse og beskrivelse (KA-U46, KA-U47, KA-U31–KA-U33
         ),
       ],
     };
-    // Innledningen, punktet om varselet etter punkt 32.2 og punktet om forholdet (LV-U34, LV-U41).
-    expect(s.vis('BH', avslag)).toHaveLength(3);
+    // Innledningen og punktet om forholdet (LV-U34, LV-U41); varselet i tide står ikke (VS-U108).
+    expect(s.vis('BH', avslag)).toHaveLength(2);
     expect(s.avvist('BH', avslag)).toBe('BEGRUNNELSE_MANGLER');
   });
 
@@ -1193,7 +1193,7 @@ describe('tegn PDF-en av brevet ikke kan vise, avvises når brevet skrives (#801
       regel: 'UGYLDIG_FORM',
       melding:
         // LV-U70: sitatet står i punktet om forholdet, og meldingen sier hvilket punkt.
-        'Punktet «2. Forholdet» i brevteksten har tegnet «😀» (U+1F600), som PDF-en av brevet ikke kan vise.',
+        'Punktet «1. Forholdet» i brevteksten har tegnet «😀» (U+1F600), som PDF-en av brevet ikke kan vise.',
     });
   });
 });

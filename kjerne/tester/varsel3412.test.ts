@@ -140,21 +140,25 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
     }
   );
 
-  it.each([true, false])(
-    'svaret på kravet om varselet kom i tide (%s) viser til varselet',
-    (iTide) => {
-      const s = paaberopt();
-      const varsel = s.send('TE', sendVarsel('34.4'));
-      s.send('TE', VEDERLAGSKRAV);
-      s.send('TE', { ...VEDERLAGSKRAV, innhold: tilbud(130000) });
-      const rad = svarPaaKravet(s, iTide);
-      expect(rettidigheten(rad)).toMatchObject({ gjelder: utsagn(varsel)[0].id, i_tide: iTide });
-      expect(laast(rad).join(' ')).toContain(
-        `varselet om regningsarbeid etter punkt\u00a034.4 for arbeidet «${ARBEIDET}»`
-      );
-      expect(s.u().forstaatt).toBe(true);
-    }
-  );
+  const svaretPaaKravetOmVarselet = (iTide: boolean) => {
+    const s = paaberopt();
+    const varsel = s.send('TE', sendVarsel('34.4'));
+    s.send('TE', VEDERLAGSKRAV);
+    s.send('TE', { ...VEDERLAGSKRAV, innhold: tilbud(130000) });
+    const rad = svarPaaKravet(s, iTide);
+    expect(rettidigheten(rad)).toMatchObject({ gjelder: utsagn(varsel)[0].id, i_tide: iTide });
+    expect(s.u().forstaatt).toBe(true);
+    return laast(rad).join(' ');
+  };
+  const omVarselet = `varselet om regningsarbeid etter punkt\u00a034.4 for arbeidet «${ARBEIDET}»`;
+
+  it('svaret på kravet om at varselet kom for sent, viser til varselet', () => {
+    expect(svaretPaaKravetOmVarselet(false)).toContain(omVarselet);
+  });
+
+  it('VS-U108: svaret på kravet om at varselet kom i tide, nevner ikke varselet når byggherren ikke har påberopt det for sent før', () => {
+    expect(svaretPaaKravetOmVarselet(true)).not.toContain(`for arbeidet «${ARBEIDET}»`);
+  });
 
   it('lesingen avviser en ny påberopelse som feilaktig viser til kravet', () => {
     const s = paaberopt();

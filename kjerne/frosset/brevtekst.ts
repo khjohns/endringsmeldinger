@@ -79,7 +79,12 @@ import {
   AKSEPTFRISTEN,
   VARSELPUNKTET,
 } from './tekst.ts';
-import { erKravpostvarselhjemmel, erSvarbarVarselhjemmel, VARSELSPOR } from '../typer.ts';
+import {
+  erKravpostvarselhjemmel,
+  erSvarbarVarselhjemmel,
+  erVarselhjemmel,
+  VARSELSPOR,
+} from '../typer.ts';
 import type {
   Avsnitt,
   Avsnittsdel,
@@ -416,6 +421,11 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
   const beloepene: Lagbeloep[] = [];
   const plassen = plassenI(s, fra.forskyvning);
   for (const p of s.standpunkter.filter(harTekst)) {
+    const tekst =
+      p.art === 'rettidighet'
+        ? rettidighetstekst(p, krav, j, sporet, t, s.bareVarselet)
+        : standpunkttekst(p, s, krav, j);
+    if (tekst === null) continue;
     const plass = plassen(p.id);
     const punkt = punktetFor(p, sporet, krav);
     const post = sporet.posten?.(p);
@@ -424,11 +434,7 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
       plass,
       post,
       vilkaar: sporet.vilkaaret(p, krav),
-      tekst: stor(
-        p.art === 'rettidighet'
-          ? rettidighetstekst(p, krav, j, sporet, t, s.bareVarselet)
-          : standpunkttekst(p, s, krav, j)
-      ),
+      tekst: stor(tekst),
     });
     if (p.art === 'beloep') beloepene.push({ post: punkt, plass, beloep: p.godkjent! });
     // LV-U78, LV-U34, OV-U32: beløpet etter begrensningen etter § 34.1.3 står i samme avsnitt som innsigelsen.
@@ -933,8 +939,9 @@ function varseletISvaret(hjemmel: Hjemmel): string {
 
 /**
  * Standpunktet om rettidighet i svaret (LV-U4 punkt 5, OV-U28,
- * KA-U64), med partene skrevet fullt ut (`docs/sprak.md`) og «punkt» (LV-U39). Beløpet etter
- * begrensningen etter § 34.1.3 står under punktet for posten (LV-U34).
+ * KA-U64), med partene skrevet fullt ut (`docs/sprak.md`) og «punkt» (LV-U39), eller `null` når
+ * standpunktet ikke står i brevet (VS-U108). Beløpet etter begrensningen etter § 34.1.3 står under
+ * punktet for posten (LV-U34).
  */
 function rettidighetstekst(
   p: Extract<Standpunkt, { art: 'rettidighet' }>,
@@ -943,7 +950,8 @@ function rettidighetstekst(
   sporet: Sporsbrevtekst,
   { saken, nytt }: Pick<Tekst, 'saken' | 'nytt'>,
   bareVarselet: boolean
-): string {
+): string | null {
+  if (utelates(p, krav, sporet, { j, saken, nytt }, bareVarselet)) return null;
   if (erKravpostvarselhjemmel(p.hjemmel))
     return varseltekst(
       p,
@@ -970,8 +978,28 @@ function rettidighetstekst(
       p.hjemmel,
       brevet ? ORD.jfInnsigelsen(brevet) : ''
     );
-  if (!brevet) return ORD.gjoerIkkeGjeldende(omVarselet);
-  return ORD.girOpp(brevet, omVarselet);
+  if (brevet) return ORD.girOpp(brevet, omVarselet);
+  return ORD.gjoerIkkeGjeldende(omVarselet);
+}
+
+/**
+ * VS-U108: standpunktet om at varselet kom i tide, står ikke i brevet når byggherren ikke har
+ * påberopt at det kom for sent før. Svaret på forespørselen etter § 33.6.2 er ikke et varsel,
+ * etter § 34.4 er «i tide» at byggherren gir opp innsigelsen (VS-U63), og svaret bare på varselet
+ * meddeler fortsatt «i tide» (#2733).
+ */
+function utelates(
+  p: Extract<Standpunkt, { art: 'rettidighet' }>,
+  krav: Krav,
+  sporet: Sporsbrevtekst,
+  t: Pick<Tekst, 'j' | 'saken' | 'nytt'>,
+  bareVarselet: boolean
+): boolean {
+  if (!p.iTide || bareVarselet || !erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4') return false;
+  const foer = erKravpostvarselhjemmel(p.hjemmel)
+    ? brevtekstI('vederlag').innsigelsenFoer?.(p, t, kravposterI(krav))
+    : sporet.innsigelsenFoer?.(p, t);
+  return !foer;
 }
 
 /**
@@ -1266,12 +1294,20 @@ const SVARER_GODTAR_BESTRIDER = new Set<Utsagn['art']>([
  * og `gjelder` og ikke av rekkefølgen (LV-U50, LV-U51). Et eget brev står ikke, og heller ikke
  * motpartens brev uten merking, som registrert korrespondanse (LV-U27: «når de finnes»).
  */
-export function lagDeresRef(nytt: Dokument, foer: Domenehendelse[], bestrider: string[]): string[] {
+export function lagDeresRef(
+  nytt: Dokument,
+  foer: Domenehendelse[],
+  bestrider: string[],
+  saken: Saken
+): string[] {
   const j = new Journalen(foer, nytt);
+  const t = { j, saken, nytt };
   const viserTil: string[] = [
     ...bestrider,
     ...nytt.svar.map((s) => s.gjelder),
-    ...nytt.svar.flatMap((s) => s.standpunkter.flatMap(detRettidighetenGjelder)),
+    ...nytt.svar.flatMap((s) =>
+      s.standpunkter.filter((p) => staarIBrevet(p, s, t)).flatMap(detRettidighetenGjelder)
+    ),
     ...nytt.utsagn.flatMap((x) =>
       SVARER_GODTAR_BESTRIDER.has(x.art) && 'gjelder' in x ? [x.gjelder] : []
     ),
@@ -1288,6 +1324,15 @@ export function lagDeresRef(nytt: Dokument, foer: Domenehendelse[], bestrider: s
   return [...brev.values()]
     .sort((a, b) => (a.brevnummer ?? 0) - (b.brevnummer ?? 0))
     .map((d) => d.merking!);
+}
+
+/**
+ * VS-U108: et standpunkt om rettidighet i svaret på kravet som brevteksten utelater, viser ikke
+ * til noe brev (LV-U88 punkt 9). Teksten avgjøres som i `svarpunkter`.
+ */
+function staarIBrevet(p: Standpunkt, s: Svar, t: Pick<Tekst, 'j' | 'saken' | 'nytt'>): boolean {
+  if (p.art !== 'rettidighet' || t.j.element(s.gjelder).art === 'utsagn') return true;
+  return !utelates(p, t.j.krav(s.gjelder), brevtekstI(s.spor), t, s.bareVarselet);
 }
 
 /**
