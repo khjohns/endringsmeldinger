@@ -297,10 +297,14 @@ describe('det egne brevet som supplerer eller endrer datoen (VS-U86 punkt 14, MM
     // det kom for sent.
     const brevet = laast(s.journal.at(-1)!).join('\n');
     expect(brevet).toContain(OPPGIR('15. september 2026'));
-    // LV-U78: beløpet etter begrensningen følger innsigelsen, og datoen står etter beløpet.
-    expect(brevet.indexOf('godkjenner etter dette')).toBeGreaterThan(-1);
-    expect(brevet.indexOf('godkjenner etter dette')).toBeLessThan(
+    // LV-U78: datoen står i punktet for den særskilte justeringen, etter innsigelsen. LV-U97 punkt 3:
+    // beløpet etter begrensningen står ikke i en setning, men i tabellen etter punktet.
+    expect(brevet).not.toContain('godkjenner etter dette');
+    expect(brevet.indexOf('Særskilt vederlagsjustering (punkt')).toBeLessThan(
       brevet.indexOf(OPPGIR('15. september 2026'))
+    );
+    expect(brevet.indexOf(OPPGIR('15. september 2026'))).toBeLessThan(
+      brevet.indexOf('. Beløpene\n')
     );
     expect(s.u().svar[svaret.id].kunnskapsdato).toBe((tilbake.data.utsagn as Data[])[0].id);
     expect(s.u().kunnskapsdatoer.map((o) => [o.dato, o.blirSiste])).toEqual([

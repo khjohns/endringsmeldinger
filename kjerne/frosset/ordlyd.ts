@@ -340,7 +340,7 @@ export const BREVTEKSTENS_ORDLYD = {
   svardelen: (del: string) => `Svar på ${del}`,
   /** Overskriftene i svaret (KA-U87 punkt 1, OV-U73). */
   forbehold: 'Forbehold',
-  oversikt: 'Oversikt',
+  oversikt: 'Beløpene',
   /** Ledeteksten foran byggherrens forbehold når brevet svarer på flere krav (LV-U81, KA-U87, GR-U34). */
   forbeholdFor: (del: string, hjemmel: Hjemmel | undefined, arbeid: string | undefined) =>
     `Forbehold for svaret på ${del}${hjemmel ? medBeskrivelsen(hjemmel, arbeid) : ''}:`,
@@ -407,9 +407,6 @@ export const BREVTEKSTENS_ORDLYD = {
   lagsetning: (til: string | null, flere: boolean, lag: number, derfor: boolean) =>
     `Byggherrens ${standpunkter(til, flere)} nedenfor er ${derfor ? 'derfor ' : ''}${subsidiaer(lag, flere)}.`,
 
-  /** LV-U78, LV-U34, OV-U32: beløpet etter begrensningen etter § 34.1.3. */
-  begrensetProduktivitet: (godkjent: string, krevd: string) =>
-    `Byggherren godkjenner etter dette ${godkjent} av de krevde ${krevd}.`,
   /** HF-U23 punkt 2: akseptfristen med datoen. Ordlyden er arbeidsvalget 14.11 i #502. */
   akseptfrist: (dato: string) => `Akseptfrist: ${dato}.`,
 

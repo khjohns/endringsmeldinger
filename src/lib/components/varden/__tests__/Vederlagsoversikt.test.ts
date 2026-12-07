@@ -103,7 +103,7 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
     expect(kravetOgSvaret(u, brev)).toMatchObject({ tabell: null, postradene: [] });
   });
 
-  it('svaret med tre lag: 0 kr prinsipalt, 110 000 kr subsidiært og 130 000 kr videre subsidiært, som i brevet (D-1, D-2, OV-U31, OV-U73)', async () => {
+  it('svaret med tre lag: 0 kr prinsipalt, 110 000 kr subsidiært og 130 000 kr videre subsidiært, og brevet har bare lagene med beløp (D-1, D-2, OV-U31, LV-U97)', async () => {
     const k = kravetOgSvaretI(await utledning(BF44.steg))!;
     expect(k.krevd).toBe(190000);
     expect(k.lagene.map((l) => [l.etikett, l.beloep])).toEqual([
@@ -111,8 +111,15 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
       ['subsidiært', 110000],
       ['videre subsidiært', 130000],
     ]);
-    // Summen i hvert lag er summen i oversiktstabellen i brevet (OV-U73, U-14).
-    expect(k.tabell?.at(-1)).toEqual(['Sum', '190 000 kr', '0 kr', '110 000 kr', '130 000 kr']);
+    // Summen i hvert lag med beløp er summen i tabellen i brevet (U-14). LV-U97 punkt 5: laget der
+    // innsigelsen rammer postene, har ingen kolonne i brevet (V7 i brevform C).
+    expect(k.tabell?.[0]).toEqual([
+      'Post',
+      'Krevd',
+      'Godkjent subsidiært',
+      'Godkjent videre subsidiært',
+    ]);
+    expect(k.tabell?.at(-1)).toEqual(['Sum', '190 000 kr', '110 000 kr', '130 000 kr']);
     expect(k.forbehold).toBe(true);
   });
 
@@ -128,7 +135,8 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
   it('postene i kravet heter som i tabellen i brevet, med oppgjørsformen (U-4)', async () => {
     const k = kravetOgSvaretI(await utledning(BF44.steg))!;
     expect(k.poster.map((p) => [p.navn, p.oppgjoersform, p.krevd])).toEqual([
-      ['Vederlagsjustering', 'tilbud', 150000],
+      // LV-U97 og V7 i brevform C: raden er kravposten med betegnelse og beskrivelse.
+      ['P1 Kravposten i bevis-saken', 'tilbud', 150000],
       // OV-U106: den særskilte posten har oppgjørsform.
       ['Særskilt vederlagsjustering', 'tilbud', 40000],
     ]);
@@ -150,7 +158,7 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
             return {
               ...(fjernNoekkelen ? uten : { ...uten, poster }),
               laast: a.laast
-                .replace('\nVederlagsjustering\t', '\nJustering av vederlaget\t')
+                .replace('\nP1 Kravposten i bevis-saken\t', '\nJustering av vederlaget\t')
                 .replace('\nSærskilt vederlagsjustering\t', '\nProduktivitet\t'),
             };
           }) ?? null,
@@ -164,7 +172,7 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
     ]);
     // Navnet kjernen gir raden i dag, står ved siden av.
     expect(k.poster.map((p) => p.navn)).toEqual([
-      'Vederlagsjustering',
+      'P1 Kravposten i bevis-saken',
       'Særskilt vederlagsjustering',
     ]);
     // OV-U106: den særskilte posten har oppgjørsformen fra kravet, som en kravpost.
@@ -407,9 +415,9 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     expect(
       lagene.map((l) => l.querySelector('.poster')?.textContent?.replaceAll('\u00a0', ' '))
     ).toEqual([
-      'Vederlagsjustering 0 kr + særskilt 0 kr',
-      'Vederlagsjustering 100 000 kr + særskilt 10 000 kr',
-      'Vederlagsjustering 100 000 kr + særskilt 30 000 kr',
+      'P1 Kravposten i bevis-saken 0 kr + særskilt 0 kr',
+      'P1 Kravposten i bevis-saken 100 000 kr + særskilt 10 000 kr',
+      'P1 Kravposten i bevis-saken 100 000 kr + særskilt 30 000 kr',
     ]);
     for (const [i, verdi] of ['0 kr', '110 000 kr', '130 000 kr'].entries()) {
       const beloep = within(lagene[i]!).getByText(verdi);
@@ -440,12 +448,11 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
           [...r.querySelectorAll('td')].map((c) => c.textContent?.replaceAll('\u00a0', ' '))
         )
     ).toEqual([
-      ['150 000', '0', '100 000', '100 000'],
-      ['40 000', '0', '10 000', '30 000'],
+      // U-14: tabellen som i brevet, uten kolonne for laget innsigelsen rammer (LV-U97 punkt 5).
+      ['150 000', '100 000', '100 000'],
+      ['40 000', '10 000', '30 000'],
     ]);
-    expect(within(tabell).getAllByRole('row').at(-1)?.textContent).toBe(
-      'Sum190 0000110 000130 000'
-    );
+    expect(within(tabell).getAllByRole('row').at(-1)?.textContent).toBe('Sum190 000110 000130 000');
     expect(kort.getAllByText(/gis under forutsetning av at forholdet gir grunnlag/)).toHaveLength(
       1
     );
@@ -513,7 +520,7 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
         .getByText(navn, { selector: 'dt' })
         .closest('div')!
         .textContent!.replaceAll('\u00a0', ' ');
-    expect(rad('Vederlagsjustering')).not.toContain('Delvis godkjent');
+    expect(rad('P1 Kravposten i bevis-saken')).not.toContain('Delvis godkjent');
     expect(rad('Særskilt vederlagsjustering')).toContain('Delvis godkjent av 40 000 kr');
   });
 

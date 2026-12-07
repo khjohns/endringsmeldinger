@@ -354,7 +354,8 @@ const AVSNITTSOPPBYGNING: Skjema = {
         art: { const: 'tabell' },
         rader: {
           type: 'array',
-          minItems: 3,
+          // LV-U97 punkt 1: overskriften og én post, uten sum.
+          minItems: 2,
           items: {
             type: 'array',
             minItems: 2,

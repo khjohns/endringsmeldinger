@@ -863,8 +863,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        '  for (const p of s.standpunkter.filter(harTekst)) {',
-        "  for (const p of s.standpunkter.filter(harTekst).filter((p) => s.beslutningsgrunnlag.virkninger.find((v) => v.standpunkt === p.id)?.virkning !== 'uten_virkning')) {",
+        '  for (const p of s.standpunkter) {',
+        "  for (const p of s.standpunkter.filter((p) => s.beslutningsgrunnlag.virkninger.find((v) => v.standpunkt === p.id)?.virkning !== 'uten_virkning')) {",
       ],
     ],
     mal: ['et standpunkt appen regner som uten virkning'],
@@ -1484,15 +1484,15 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F202',
     feilklasse:
-      'brevet sier at byggherren godkjenner hele beløpet for en kravpost «av de krevde» når tilbudet for en annen kravpost ikke er akseptert (B-13)',
+      'tabellen viser det krevde beløpet for posten i kolonnen for det byggherren godkjenner (LV-U97 punkt 2)',
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        'const resultat = erBeloepetGodkjentFullt(krevd, godkjent)',
-        "const resultat = p.resultat === 'godkjent'",
+        '...rad.godkjent.map((g) => kroner(tilTall(g)))]',
+        '...rad.godkjent.map(() => kroner(tilTall(rad.krevd)))]',
       ],
     ],
-    mal: ['med to kravposter står beløpet for den kravposten der tilbudet er akseptert'],
+    mal: ['LV-U97: beløpet i et delvis godkjent vederlag står i tabellen med det krevde'],
   },
   {
     id: 'F203',
@@ -3215,9 +3215,11 @@ const MUTASJONER: Mutasjon[] = [
         "    const plass = p.art === 'oppgjoersform' ? null : plassen(p.id);",
       ],
     ],
+    // LV-U97: beløpet står i tabellen og bærer ikke laget i teksten, så målene er svar der
+    // oppgjørsformen alene står bak innsigelsen.
     mal: [
-      '§ 34.1.2 «nei»: byggherren påberoper prinsipalt at varselet kom for sent',
-      'avslått forhold gir beløpet etiketten for andre lag, som brevet',
+      '§ 34.2.2 «nei» sammen med preklusjon etter § 34.1.2: oppgjørsformen står subsidiært',
+      'varselet etter § 34.1.3 for sent uten fast sum: prinsipalt tapt retten til påløpte utgifter',
     ],
   },
   {
@@ -3557,7 +3559,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'leseren godtar nøkler til postene som ikke svarer til radene i tabellen (MM-U2, svaret 16.11 i #1997)',
     fil: `${K}/format/leser.ts`,
-    endringer: [['a.poster.length !== tabell.slice(1, -1).length ||', 'false ||']],
+    endringer: [['!medEllerUtenSum(a.poster.length, tabell.length - 1) ||', 'false ||']],
     mal: ['nøkler til postene som ikke svarer til radene i tabellen'],
   },
   {
@@ -5014,9 +5016,9 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F567',
     feilklasse:
-      'tabellen regner lagene fra forholdet med, så første kolonne ikke er beløpet i utregningen (OV-U73)',
+      'tabellen gir kolonnen laget i sporet, ikke laget i svaret etter lagene fra forholdet (OV-U32, V7 i brevform C)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['      lagene - fra.forskyvning,\n', '      lagene,\n']],
+    endringer: [['etikett(lag + fra.forskyvning))', 'etikett(lag))']],
     mal: ['tabellen regner lagene i sporet'],
   },
   {
@@ -6924,7 +6926,7 @@ const MUTASJONER: Mutasjon[] = [
       'beløpet etter begrensningen etter § 34.1.3 står i et annet punkt enn innsigelsen (LV-U78, #2337)',
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [["      if (p.hjemmel === '34.1.3') return null;\n", '']],
-    mal: ['varselet etter punkt 34.1.3 og beløpet etter begrensningen står i samme avsnitt'],
+    mal: ['varselet etter punkt 34.1.3 står i punktet for den særskilte justeringen'],
   },
   {
     id: 'F2337h',
@@ -9945,6 +9947,67 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['VS-U108: varselet etter § 33.4 i tide uten påberopelse før'],
+  },
+  {
+    id: 'F2738a',
+    feilklasse: 'svaret med én kravpost har ikke tabellen over beløpene (LV-U97 punkt 1)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        'const oversikten = s.bareVarselet',
+        'const oversikten = s.bareVarselet || beloepene.length < 2',
+      ],
+    ],
+    mal: ['LV-U97: beløpet i et delvis godkjent vederlag står i tabellen med det krevde'],
+  },
+  {
+    id: 'F2738b',
+    feilklasse:
+      'en post uten fast beløp står med 0 kr i tabellen i stedet for oppgjørsformen (LV-U97 punkt 4, V10 i brevform C)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [['const ordet = cellenUtenBeloep(p, uten.form);', 'const ordet = kroner(0);']],
+    mal: ['§ 34.2.2 «nei» sammen med preklusjon etter § 34.1.2'],
+  },
+  {
+    id: 'F2738c',
+    feilklasse: 'tabellen har raden «Sum» med bare én post med beløp (V7 i brevform C)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [['medBeloep.length < 2', 'medBeloep.length < 1']],
+    mal: ['LV-U97: beløpet i et delvis godkjent vederlag står i tabellen med det krevde'],
+  },
+  {
+    id: 'F2738d',
+    feilklasse:
+      'tabellen har bare kolonnen for det siste laget når den særskilte posten har beløp i to lag (LV-U97 punkt 2, V7 svar A)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [
+      [
+        'const kolonner = lagene.length ? lagene :',
+        'const kolonner = lagene.length ? lagene.slice(-1) :',
+      ],
+    ],
+    mal: ['bare § 34.1.3 påberopt: justeringen ellers er upåvirket'],
+  },
+  {
+    id: 'F2738e',
+    feilklasse:
+      'lagsetningen regner ikke med beløpet i tabellen som et standpunkt innsigelsen gjør subsidiært (LV-U85 punkt 2, LV-U97 punkt 3)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        'const alle = [...iSporet, ...(lagITeksten?.iTabellen ?? [])];',
+        'const alle = [...iSporet];',
+      ],
+    ],
+    mal: ['bare § 34.1.3 påberopt: justeringen ellers er upåvirket'],
+  },
+  {
+    id: 'F2738f',
+    feilklasse:
+      'tabellen setter oppgjørsformen for en post i en kolonne uten lag når standpunktet står subsidiært (LV-U97 punkt 5, Codex-review av #2768)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [['...[...formene.values()].map((f) => f.lag)]', ']']],
+    mal: ['varselet etter § 34.1.3 for sent uten fast sum'],
   },
 ];
 

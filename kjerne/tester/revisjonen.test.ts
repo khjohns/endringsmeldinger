@@ -1348,7 +1348,11 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
           'Byggherren mener vederlaget skal justeres som regningsarbeid, etter regningene for arbeidet'
         );
         expect(laast(rad).slice(0, 2).join('\n\n')).not.toMatch(/godkjenner|Subsidiært/);
-        expect(laast(rad)).toHaveLength(3);
+        // LV-U97 punkt 1 og 4: tabellen har det krevde beløpet og oppgjørsformen byggherren mener.
+        expect(laast(rad)[2]).toBe(
+          `2. Beløpene\n\nPost\tKrevd\tGodkjent\nP1 Ny fundamentering\t${kr('125 000')}\tRegningsarbeid`
+        );
+        expect(laast(rad)).toHaveLength(4);
       });
 
       it('med preklusjon etter § 34.1.2 står kravposten med 0 kr i det første laget og uten beløp i det andre, og det subsidiære er ikke et avslag (OV-U27, OV-U73, KA-U72)', () => {
@@ -1375,6 +1379,29 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         expect(laast(rad).join('\n\n')).not.toContain('Videre subsidiært');
       });
 
+      it('en beskrivelse med linjeskift står på én linje i cellen i tabellen over beløpene (LV-U97 punkt 2, Codex-review av #2768)', () => {
+        const s = sak();
+        s.send('TE', PAABEROPELSE);
+        s.send('TE', {
+          type: 'krav',
+          spor: 'vederlag',
+          innhold: {
+            ...tilbud(100000),
+            kravposter: [
+              { beskrivelse: 'Grav grøft\nLegg rør', oppgjoersform: 'tilbud', beloep: 100000 },
+            ],
+          },
+        });
+        const rad = brev(s, 'vederlag', {
+          kravposter: [
+            { gjelder: 'P1', vurdering: 'godkjent', godkjent_beloep: 100000, aksepterer: true },
+          ],
+        });
+        expect(laast(rad).find((a) => /^\d+\. Beløpene\n/.test(a))).toContain(
+          '\nP1 Grav grøft Legg rør\t'
+        );
+      });
+
       it('med to kravposter står beløpet for den kravposten der tilbudet er akseptert, og brevet sier ikke noe om beløpet for den andre', () => {
         const s = sak();
         s.send('TE', PAABEROPELSE);
@@ -1397,11 +1424,17 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         });
         const tekst = laast(rad).join('\n\n');
         // LV-U78: med flere kravposter har hver kravpost sitt punkt, og overskriften nevner kravposten.
+        // LV-U97 punkt 3: beløpet står i tabellen, ikke i en setning.
         expect(laast(rad)[1]).toBe(
-          `1. Vederlagsjustering for P1 Graving (punkt\u00a034.1.1)\n\nByggherren godkjenner oppgjør som fast sum for P1 med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner ${kr('100 000')}.`
+          `1. Vederlagsjustering for P1 Graving (punkt\u00a034.1.1)\n\nByggherren godkjenner oppgjør som fast sum for P1 med beløpet og forbeholdene som fremgår av svaret.`
         );
         expect(tekst).toContain('aksepterer ikke tilbudet for P2');
         expect(tekst).not.toMatch(/beløpet for P2|av de krevde/);
+        // LV-U97 punkt 4: P2 har ikke et godkjent beløp, så tabellen har oppgjørsformen byggherren
+        // mener i cellen, og uten to poster med beløp har den ingen sum.
+        expect(laast(rad)[3]).toBe(
+          `3. Beløpene\n\nPost\tKrevd\tGodkjent\nP1 Graving\t${kr('100 000')}\t${kr('100 000')}\nP2 Rør\t${kr('25 000')}\tRegningsarbeid`
+        );
         const ut = (rad.data.svar as Data[])[0].utregning as Utregning;
         expect(ut.poster.map((p) => p.lag)).toEqual([[{ lag: 1, beloep: 100000 }], [{ lag: 1 }]]);
         expect(s.u().forstaatt).toBe(true);

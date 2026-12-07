@@ -1244,6 +1244,13 @@ export const kravposterUtenFastBeloep = (utfall: Utfall, krav: readonly Krav[]):
  * Avsnittene i et punkt i brevet, uten overskriften, som står først i den låste delen. Står den
  * ikke først, står hele den låste delen, så ingen tekst faller bort (#1824).
  */
+/**
+ * Om rad `r` under overskriften i tabellen over beløpene er summen: raden etter postene, når
+ * tabellen har den (V7 i brevform C). Uten nøklene til postene er den siste raden summen (OV-U73).
+ */
+export const erSumraden = (r: number, rader: number, poster: readonly string[] | undefined) =>
+  r >= (poster?.length ?? rader - 1);
+
 export function underOverskriften(
   a: Pick<Avsnitt, 'laast' | 'overskrift' | 'oppbygning'>
 ): string[] {

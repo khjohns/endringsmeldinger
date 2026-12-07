@@ -301,6 +301,14 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   ([LV-U98](../docs/plans/vedtak.md#lv-u98)). Står varselet i kravet innledningen viser til,
   står «i kravet» og ikke brevet (V2). Svaret på forholdet og fristen og svaret på varselet har
   lagslinjene som før.
+- **Tabellen over beløpene i svaret på kravet om vederlagsjustering** står i punktet «Beløpene»
+  etter postene og før forbeholdet, også med én post eller ett lag (V6,
+  [LV-U97](../docs/plans/vedtak.md#lv-u97)). Kolonnene er «Post», «Krevd» og én kolonne
+  «Godkjent» per lag der et beløp står, med laget i overskriften («Godkjent videre
+  subsidiært») når svaret har flere lag (V7). Raden er posten med betegnelse og beskrivelse. En
+  post uten fast beløp har oppgjørsformen i cellene, «Regningsarbeid» eller «Enhetspriser», og
+  ikke «0 kr» (V10). «Sum» står sist med minst to poster med beløp. Beløpet står ikke i en
+  setning ved posten.
 - **Hindringen i fristsvaret** står i laget kjernen gir den etter
   [KA-U84](../docs/plans/vedtak.md#ka-u84). Brevet viser vilkåret med henvisning til punktet
   om innsigelsen. Oversikten bruker vilkåret fra laget under «For alle fristene».

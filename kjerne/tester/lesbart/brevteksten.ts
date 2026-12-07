@@ -346,7 +346,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'medHindring utenHindring spesifisertITide spesifisertForSentMedDager spesifisertForSentUtenDager varseletKomITide godkjent avslaatt',
     ['spor/frist/tekst.ts'],
   ],
-  ['frosset/tekst.ts', 'brevtekst', 'kroner', ['frosset/brevdeler.ts', 'frosset/brevtekst.ts']],
+  ['frosset/tekst.ts', 'brevtekst', 'kroner', ['frosset/brevdeler.ts']],
   // OV-U79, LV-U45: typen korrespondanse i omtalen i brevet, med ordene skjemaet og visningen
   // deler (#807).
   ['KORRESPONDANSETYPEN', 'brevtekst', 'ubestemt', ['frosset/ordlyd.ts']],
@@ -379,7 +379,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'Sporsbrevtekst',
     'brevtekst',
-    'krav svaretGjelder utdypningensPunkt innledning temaer punkteneUtenLagFoerst punktet vilkaaret posten rettidighetUtenVarsel varseletISvaret foelgenAvSentVarsel oversikt ingenBeloep varseletOgHjemmelen lagITeksten',
+    'krav svaretGjelder utdypningensPunkt innledning temaer punkteneUtenLagFoerst punktet vilkaaret posten rettidighetUtenVarsel varseletISvaret foelgenAvSentVarsel oversikt varseletOgHjemmelen lagITeksten',
     ['frosset/brevtekst.ts'],
   ],
   // V8 og V13 i brevform C, LV-U98 punkt 3 og 4: hjemmelen sist og lagene i teksten.
@@ -389,7 +389,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'frosset/brevtekst.ts:punkteneISvaret.lagITeksten',
     'brevtekst',
-    'postnavn',
+    'postnavn iTabellen',
     ['frosset/brevtekst.ts'],
   ],
   [
@@ -409,7 +409,19 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['Lagbeloep', 'brevtekst', 'post plass beloep', ['spor/vederlag/tekst.ts']],
   // OV-U73: tabellen får lagene i sporet, uten lagene fra forholdet.
   ['Lagbeloep', 'brevtekst', 'plass', ['frosset/brevtekst.ts']],
-  ['PostenIOversikten', 'brevtekst', 'post navn krevd', ['spor/vederlag/tekst.ts']],
+  [
+    'PostenIOversikten',
+    'brevtekst',
+    'post kravpost navn oppgjoersform krevd',
+    ['spor/vederlag/tekst.ts'],
+  ],
+  // LV-U97: radene med beløp i tabellen over beløpene, til summen.
+  [
+    'spor/vederlag/tekst.ts:oversikt',
+    'brevtekst',
+    'krevd godkjent lag form',
+    ['spor/vederlag/tekst.ts'],
+  ],
   // Svaret 16.11 i #1997: tabellen fryses med nøkkelen til posten i hver rad.
   ['Oversikten', 'brevtekst', 'rader poster', ['frosset/brevtekst.ts']],
   ['Kravsporsbrevtekst', 'brevtekst', 'enigI kravetOm trukket', ['frosset/brevtekst.ts']],
@@ -442,7 +454,13 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'VEDERLAGSSVARETS_ORDLYD',
     'brevtekst',
-    'svaretGjelder innledning forholdet varselet kravpostoverskrift saerskiltOverskrift enigI varseletISvaret varseletOgHjemmelen foelgenAvSentVarsel ikkeGrunnlag ingenBeloep fastSum godkjent delvis_godkjent avslaatt oversiktPost oversiktKrevd oversiktSum',
+    'svaretGjelder innledning forholdet varselet kravpostoverskrift saerskiltOverskrift enigI varseletISvaret varseletOgHjemmelen foelgenAvSentVarsel ikkeGrunnlag fastSum oversiktPost oversiktKrevd oversiktGodkjent oversiktSum oppgjoersformICellen ikkeILagetICellen tilbudKrevesICellen',
+    ['spor/vederlag/tekst.ts'],
+  ],
+  [
+    'VEDERLAGSSVARETS_ORDLYD.oppgjoersformICellen',
+    'brevtekst',
+    'enhetspriser regningsarbeid',
     ['spor/vederlag/tekst.ts'],
   ],
   [
@@ -494,12 +512,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'frosset/ordlyd.ts',
     'brevtekst',
     'stor',
-    [
-      'frosset/brevtekst.ts',
-      'spor/forhold/tekst.ts',
-      'spor/vederlag/tekst.ts',
-      'spor/vederlag/ordlyd.ts',
-    ],
+    ['frosset/brevtekst.ts', 'spor/forhold/tekst.ts', 'spor/vederlag/ordlyd.ts'],
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'liste', ['frosset/brevtekst.ts']],
   ['frosset/brevdeler.ts', 'brevtekst', 'BrevetAvvises', ['spor/forhold/tekst.ts']],
@@ -514,7 +527,6 @@ export const BREVTEKSTEN: Lesbar[] = [
       'frosset/brevtekst.ts',
       'frosset/byggeklosser.ts',
       'kommandoer/utkastlag.ts',
-      'spor/vederlag/tekst.ts',
       'spor/forhold/kommando.ts:lagIForholdet',
     ],
   ],
@@ -822,7 +834,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'BREVTEKSTENS_ORDLYD',
     'brevtekst',
-    'sak svardelen varselnavn forbeholdFor vedlegg forbehold begrensetProduktivitet oversikt temaetIVarselsvaret varselet svarerPaa girOpp gjoerIkkeGjeldende jfInnsigelsen komForSent forSent akseptfrist bareVarselet forrigeSvar forholdetIEtTidligereBrev iKravet lagsetning derfor punktetOvenfor foresporselen forbeholdetForForholdet henvisningTilSvaret forPosten omVarselet ikkeGittEllerForSent girOppOm beskrevet omArbeidet varsel ogsaaEtter3412 aksept trekk foresporsel foresporselssvar korrigering kunnskapsdato retting innlegg opplysning',
+    'sak svardelen varselnavn forbeholdFor vedlegg forbehold oversikt temaetIVarselsvaret varselet svarerPaa girOpp gjoerIkkeGjeldende jfInnsigelsen komForSent forSent akseptfrist bareVarselet forrigeSvar forholdetIEtTidligereBrev iKravet lagsetning derfor punktetOvenfor foresporselen forbeholdetForForholdet henvisningTilSvaret forPosten omVarselet ikkeGittEllerForSent girOppOm beskrevet omArbeidet varsel ogsaaEtter3412 aksept trekk foresporsel foresporselssvar korrigering kunnskapsdato retting innlegg opplysning',
     ['frosset/brevtekst.ts'],
   ],
   [

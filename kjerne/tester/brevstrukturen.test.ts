@@ -86,7 +86,9 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
       DELEN.vederlag,
       '2. Vederlagsjustering for P1 Spunt (punkt 34.1.1)',
       '3. Vederlagsjustering for P2 Masseutskifting (punkt 34.1.1)',
-      '4. Forbehold',
+      // LV-U97 punkt 1: tabellen over beløpene står etter postene, foran forbeholdet.
+      '4. Beløpene',
+      '5. Forbehold',
     ]);
   });
 
@@ -130,7 +132,7 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
     expect(lagslinjeneI(alene, '1.')).toEqual([]);
   });
 
-  it('LV-U78: varselet etter punkt 34.1.3 og beløpet etter begrensningen står i samme avsnitt i punktet for den særskilte justeringen', () => {
+  it('LV-U78: varselet etter punkt 34.1.3 står i punktet for den særskilte justeringen, og beløpet etter begrensningen står i tabellen (LV-U97 punkt 2 og 3)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send(
@@ -155,12 +157,18 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
         ),
       ],
     });
-    // LV-U98 punkt 4: setningen om laget står etter beløpet, i samme avsnitt (V13 i brevform C).
+    // LV-U98 punkt 4: setningen om laget står etter følgen, i samme avsnitt (V13 i brevform C).
+    // LV-U97 punkt 3: beløpet etter begrensningen står ikke i en setning.
     const punktet = avsnittet(rad, '2. Særskilt vederlagsjustering').split('\n\n');
     expect(punktet[1]).toMatch(
-      /kom for sent \(NS 8407 punkt 34\.1\.3 tredje ledd\), .* Byggherren godkjenner etter dette 10 000 kr av de krevde 40 000 kr\. Byggherrens standpunkter til den særskilte vederlagsjusteringen nedenfor er derfor subsidiære\.$/
+      /kom for sent \(NS 8407 punkt 34\.1\.3 tredje ledd\), .* Byggherrens standpunkter til den særskilte vederlagsjusteringen nedenfor er derfor subsidiære\.$/
     );
+    expect(punktet[1]).not.toContain('10 000');
     expect(punktet[2]).toMatch(/^Byggherren godkjenner oppgjør som fast sum/);
+    // LV-U97 punkt 2: beløpet etter begrensningen og beløpet for posten står i hvert sitt lag.
+    expect(avsnittet(rad, '3. Beløpene')).toContain(
+      'Særskilt vederlagsjustering\t40 000 kr\t10 000 kr\t20 000 kr'
+    );
   });
 
   /** Svar på vederlaget og fristen i samme brev mens forholdet er ubesvart. */

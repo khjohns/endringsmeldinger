@@ -431,6 +431,13 @@ export function brevhodeI(rad: Journalrad): Brevhode | null {
   return hode as Brevhode;
 }
 
+/**
+ * Radene under overskriften er én per post, og raden «Sum» sist når tabellen har den (LV-U97, V7 i
+ * brevform C). Hvilken rad som er summen, avgjør teksten, som leseren ikke tolker.
+ */
+const medEllerUtenSum = (poster: number, rader: number) =>
+  poster > 0 && (rader === poster || rader === poster + 1);
+
 function avvikIOppbygningen(a: Avsnitt, format: Journalrad['format']): string | null {
   if (a.oppbygning === undefined) return null;
   if ((format ?? 0) < FORMAT_MED_BREVOPPBYGNING)
@@ -815,7 +822,7 @@ function lesDokument(h: Journalrad): Dokument {
         (a.poster !== undefined && !oversikten) ||
         (tabell !== undefined &&
           (a.poster === undefined ||
-            a.poster.length !== tabell.slice(1, -1).length ||
+            !medEllerUtenSum(a.poster.length, tabell.length - 1) ||
             new Set(a.poster).size !== a.poster.length))
       )
         throw new Uforstaatt('nøklene til postene i brevteksten svarer ikke til radene i tabellen');

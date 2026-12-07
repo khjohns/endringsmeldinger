@@ -159,11 +159,25 @@ describe('Varden med brukerforløpet BF-01', () => {
     const [svaret] = nyeRader(demosak(), versjonVed(punkt.id));
     expect(svaret.aktor_rolle).toBe('BH');
     // LV-U2: teksten BH kontrollerte, er teksten som er frosset i brevet.
-    const frosset = svaret.data.brevtekst as { laast: string; utdypning?: string }[];
-    // Et punkt viser overskriften og hvert avsnitt for seg (LV-U70).
+    const frosset = svaret.data.brevtekst as {
+      laast: string;
+      utdypning?: string;
+      oppbygning?: { art: string; rader?: string[][] };
+    }[];
+    // Et punkt viser overskriften og hvert avsnitt for seg (LV-U70). Tabellen over beløpene står
+    // under overskriften som rader, ikke som avsnitt (LV-U97 punkt 1).
     expect(
-      frosset.flatMap((a) => [...a.laast.split('\n\n'), ...(a.utdypning ? [a.utdypning] : [])])
+      frosset.flatMap((a) =>
+        a.oppbygning?.art === 'tabell'
+          ? [a.laast.split('\n\n')[0]]
+          : [...a.laast.split('\n\n'), ...(a.utdypning ? [a.utdypning] : [])]
+      )
     ).toEqual(vist);
+    const tabellen = frosset.find((a) => a.oppbygning?.art === 'tabell');
+    expect(tabellen?.oppbygning?.rader).toEqual([
+      ['Post', 'Krevd', 'Godkjent subsidiært'],
+      ['P1 Kravposten i bevis-saken', '100\u00a0000\u00a0kr', '60\u00a0000\u00a0kr'],
+    ]);
     k.registrer(BF.steg![3], [svaret]);
     await kontrollerEtter(forloep, 4, k, paastand);
 

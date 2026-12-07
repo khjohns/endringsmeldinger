@@ -5,7 +5,7 @@
   import type { Snippet } from 'svelte';
   import type { Avsnitt, Avsnittsdel, Brevhode, Part } from '#kjerne/typer.ts';
   import osloLogo from '@oslokommune/punkt-assets/dist/logos/oslologo.svg?inline';
-  import { underOverskriften } from './lesing';
+  import { erSumraden, underOverskriften } from './lesing';
   import Utkaststempel from './Utkaststempel.svelte';
   import { MOTTATT } from './tekster';
   import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
@@ -39,7 +39,7 @@
     /** Avsnittene kjernen lager. Et punkt med overskrift har den først i `laast` (#1824). */
     avsnitt: Pick<
       Avsnitt,
-      'gjelder' | 'laast' | 'punkt' | 'overskrift' | 'utdypning' | 'oppbygning'
+      'gjelder' | 'laast' | 'punkt' | 'overskrift' | 'utdypning' | 'oppbygning' | 'poster'
     >[];
     /** Tidspunktet brevet ble sendt. Bare et sendt brev har stempelet. */
     sendt?: string;
@@ -155,7 +155,7 @@
                 </thead>
                 <tbody>
                   {#each rader as rad, r (r)}
-                    <tr class:sum={r === rader.length - 1}>
+                    <tr class:sum={erSumraden(r, rader.length, a.poster)}>
                       {#each rad as c, m (m)}
                         {#if m === 0}<th scope="row">{c}</th>{:else}<td>{c}</td>{/if}
                       {/each}

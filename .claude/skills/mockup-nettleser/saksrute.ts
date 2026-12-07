@@ -48,11 +48,11 @@
 
 import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, realpathSync } from 'node:fs';
+import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { createRequire } from 'node:module';
 import type { AddressInfo } from 'node:net';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { iTransaksjon, kopierMigrertTestbase, settInn } from '../../../server/tester/sqlserver_migrert.ts';
 import { opprettKjoeretid, slettAlle, sql } from '../../../server/tester/sqlserver.ts';
@@ -284,7 +284,8 @@ async function levering(req: IncomingMessage, res: ServerResponse, url: URL): Pr
       return true;
     }
     if (req.method === 'POST') {
-      await lesKropp(req);
+      const deler: Buffer[] = [];
+      for await (const del of req) deler.push(del as Buffer);
       // Med `--stanset` er avvisningen varig, så jobbkjøreren parkerer leveringen (#1046).
       if (values.stanset) {
         svarJson(res, { feil: 'avvist i saksruta' }, 400);
@@ -293,6 +294,8 @@ async function levering(req: IncomingMessage, res: ServerResponse, url: URL): Pr
       const { name } = JSON.parse(String(req.headers['bimsync-params'] ?? '{}'));
       if (dokumenter.has(name)) svarJson(res, { feil: 'finnes' }, 409);
       else {
+        // Brevet som PDF, slik jobbkjøreren leverer det, i mappa for skjermbildene (#2738).
+        writeFileSync(`${UT}/levert-${basename(String(name))}`, Buffer.concat(deler));
         dokumenter.set(name, hex(randomUUID()));
         svarJson(res, [{ id: dokumenter.get(name), name }]);
       }

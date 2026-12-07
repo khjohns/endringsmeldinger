@@ -428,6 +428,12 @@ export const LAGENE = {
   }: { videre?: boolean; til?: string; flere?: boolean } = {}) =>
     `Byggherrens ${flere ? 'standpunkter' : 'standpunkt'}${til ? ` til ${til}` : ''} nedenfor er derfor ${videre ? 'videre ' : ''}subsidiær${flere ? 'e' : 't'}.`,
 } as const;
+/**
+ * LV-U97 punkt 1–5: punktet «Beløpene» med tabellen i byggherrens svar på vederlagskravet, med
+ * overskriften «Post», «Krevd» og kolonnene for det godkjente beløpet, og radene linje for linje.
+ */
+export const beloepene = (n: number, kolonner: string[], ...rader: string[][]) =>
+  `${n}. Beløpene\n\n${[['Post', 'Krevd', ...kolonner], ...rader].map((r) => r.join('\t')).join('\n')}`;
 /** LV-U34 og LV-U41: innledningen i svaret på påberopelsen i brev 1. */
 export const INNLEDNING_FORHOLDET =
   'Byggherren svarer på totalentreprenørens påberopelse av irregulær endring i brev K201-KOE-017-01 av 2. oktober 2026.';

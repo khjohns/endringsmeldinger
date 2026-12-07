@@ -2568,12 +2568,14 @@ describe('forskyvningen fra forholdet i linjen (OV-U32, OV-U33, #1199)', () => {
     const { linje, brevtekst } = await linjene({ resultat: 'avslaatt' });
     expect(linje('S-v1')).toBe(`Byggherrens standpunkt: subsidiært godkjent med ${kr(60000)}.`);
     // OV-U33, LV-U31: metoden står i laget til beløpet. LV-U98 punkt 4: brevet sier at
-    // standpunktene er subsidiære, i teksten (V13 i brevform C). LV-U78: metoden og beløpet står i
-    // samme avsnitt.
+    // standpunktene er subsidiære, i teksten (V13 i brevform C). LV-U97 punkt 2: beløpet står i
+    // tabellen, i kolonnen for andre lag.
     expect(brevtekst).toContain(LAGENE.etterForholdet());
     expect(brevtekst).toContain(
-      'Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 60'
+      'Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.'
     );
+    expect(brevtekst).toContain('Godkjent subsidiært');
+    expect(brevtekst).not.toContain('Byggherren godkjenner 60');
   });
 
   it('prinsipalt § 32.2 og subsidiært avslag gir beløpet etiketten for tredje lag', async () => {
