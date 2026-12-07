@@ -1379,6 +1379,29 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         expect(laast(rad).join('\n\n')).not.toContain('Videre subsidiært');
       });
 
+      it('en beskrivelse med linjeskift står på én linje i cellen i tabellen over beløpene (LV-U97 punkt 2, Codex-review av #2768)', () => {
+        const s = sak();
+        s.send('TE', PAABEROPELSE);
+        s.send('TE', {
+          type: 'krav',
+          spor: 'vederlag',
+          innhold: {
+            ...tilbud(100000),
+            kravposter: [
+              { beskrivelse: 'Grav grøft\nLegg rør', oppgjoersform: 'tilbud', beloep: 100000 },
+            ],
+          },
+        });
+        const rad = brev(s, 'vederlag', {
+          kravposter: [
+            { gjelder: 'P1', vurdering: 'godkjent', godkjent_beloep: 100000, aksepterer: true },
+          ],
+        });
+        expect(laast(rad).find((a) => /^\d+\. Beløpene\n/.test(a))).toContain(
+          '\nP1 Grav grøft Legg rør\t'
+        );
+      });
+
       it('med to kravposter står beløpet for den kravposten der tilbudet er akseptert, og brevet sier ikke noe om beløpet for den andre', () => {
         const s = sak();
         s.send('TE', PAABEROPELSE);

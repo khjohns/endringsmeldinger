@@ -191,6 +191,8 @@ export const VEDERLAGSSVARETS_ORDLYD = {
     regningsarbeid: 'Regningsarbeid',
     enhetspriser: 'Enhetspriser',
   } satisfies Record<keyof typeof METODEN, string>,
+  /** LV-U97 punkt 5: posten har ikke noe standpunkt i laget, fordi en innsigelse rammer den. */
+  ikkeILagetICellen: '–',
   /** KA-U69: byggherren krever et spesifisert tilbud for posten. */
   tilbudKrevesICellen: 'Tilbud kreves',
 };

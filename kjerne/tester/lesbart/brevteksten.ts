@@ -409,7 +409,12 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['spor/vederlag/tekst.ts'],
   ],
   // LV-U97: radene med beløp i tabellen over beløpene, til summen.
-  ['spor/vederlag/tekst.ts:oversikt', 'brevtekst', 'krevd godkjent', ['spor/vederlag/tekst.ts']],
+  [
+    'spor/vederlag/tekst.ts:oversikt',
+    'brevtekst',
+    'krevd godkjent lag form',
+    ['spor/vederlag/tekst.ts'],
+  ],
   // Svaret 16.11 i #1997: tabellen fryses med nøkkelen til posten i hver rad.
   ['Oversikten', 'brevtekst', 'rader poster', ['frosset/brevtekst.ts']],
   ['Kravsporsbrevtekst', 'brevtekst', 'enigI kravetOm trukket', ['frosset/brevtekst.ts']],
@@ -442,7 +447,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'VEDERLAGSSVARETS_ORDLYD',
     'brevtekst',
-    'svaretGjelder innledning forholdet varselet kravpostoverskrift saerskiltOverskrift enigI varseletISvaret varseletOgHjemmelen foelgenAvSentVarsel ikkeGrunnlag fastSum oversiktPost oversiktKrevd oversiktGodkjent oversiktSum oppgjoersformICellen tilbudKrevesICellen',
+    'svaretGjelder innledning forholdet varselet kravpostoverskrift saerskiltOverskrift enigI varseletISvaret varseletOgHjemmelen foelgenAvSentVarsel ikkeGrunnlag fastSum oversiktPost oversiktKrevd oversiktGodkjent oversiktSum oppgjoersformICellen ikkeILagetICellen tilbudKrevesICellen',
     ['spor/vederlag/tekst.ts'],
   ],
   [

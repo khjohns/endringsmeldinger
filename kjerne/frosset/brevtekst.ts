@@ -496,11 +496,6 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
   // laget har ingen etikett når svaret har bare ett lag.
   const iSporet = (plass: number | null) => (plass === null ? null : plass - fra.forskyvning);
   const ettLag = ![...ledd, ...beloepene].some((l) => l.plass !== null && l.plass > 1);
-  // Uten beløp står postene i laget til det siste standpunktet i sporet (V7, V10).
-  const sisteISporet = Math.max(
-    0,
-    ...ledd.filter((l) => l.punkt !== FORHOLDET).map((l) => iSporet(l.plass) ?? 0)
-  );
   // VS-U96 punkt 38: svaret bare på varselet har ingen utregning og ingen tabell.
   const oversikten = s.bareVarselet
     ? null
@@ -509,7 +504,7 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
         beloepene.map((b) => ({ ...b, plass: iSporet(b.plass) })),
         s.standpunkter,
         (lag) => (ettLag ? null : etikett(lag + fra.forskyvning)),
-        sisteISporet || null
+        (standpunkt) => iSporet(plassen(standpunkt))
       ) ?? null);
   return punkteneISvaret(s, nr, {
     ledd,

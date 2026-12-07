@@ -9950,7 +9950,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en post uten fast beløp står med 0 kr i tabellen i stedet for oppgjørsformen (LV-U97 punkt 4, V10 i brevform C)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['const ordet = cellenUtenBeloep(p, standpunkter);', 'const ordet = kroner(0);']],
+    endringer: [['const ordet = cellenUtenBeloep(p, uten.form);', 'const ordet = kroner(0);']],
     mal: ['§ 34.2.2 «nei» sammen med preklusjon etter § 34.1.2'],
   },
   {
@@ -9985,6 +9985,14 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['bare § 34.1.3 påberopt: justeringen ellers er upåvirket'],
+  },
+  {
+    id: 'F2738f',
+    feilklasse:
+      'tabellen setter oppgjørsformen for en post i en kolonne uten lag når standpunktet står subsidiært (LV-U97 punkt 5, Codex-review av #2768)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [['...[...formene.values()].map((f) => f.lag)]', ']']],
+    mal: ['varselet etter § 34.1.3 for sent uten fast sum'],
   },
 ];
 

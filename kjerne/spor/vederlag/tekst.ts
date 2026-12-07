@@ -348,7 +348,8 @@ export function posteneIOversikten(krav: Krav): PostenIOversikten[] {
     ...kravposterI(krav).map((p) => ({
       post: p.betegnelse,
       kravpost: p,
-      navn: kravpostnavnet(p),
+      // Cellen er én linje (`AVSNITTSOPPBYGNING`), også når beskrivelsen har linjeskift.
+      navn: kravpostnavnet(p).replace(/\s+/g, ' '),
       oppgjoersform: p.oppgjoersform,
       krevd: krevdIKravposten(krav, p),
     })),
@@ -380,13 +381,20 @@ function ordetForOppgjoersformen(p: PostenIOversikten, form: Oppgjoersform): str
  * eller at byggherren krever et spesifisert tilbud uten å si hvilken oppgjørsform byggherren
  * mener (KA-U69).
  */
-function cellenUtenBeloep(p: PostenIOversikten, standpunkter: readonly Standpunkt[]): string {
+function standpunktetTilFormen(p: PostenIOversikten, standpunkter: readonly Standpunkt[]) {
   const form = standpunkter.find(
     (s): s is Extract<Standpunkt, { art: 'oppgjoersform' }> =>
       s.art === 'oppgjoersform' && postenIStandpunktet(s) === (p.kravpost?.id ?? p.post)
   );
   if (!form)
     throw new KanIkkeUttrykkes(`svaret har ikke standpunkt til oppgjørsformen for ${p.navn}`);
+  return form;
+}
+
+function cellenUtenBeloep(
+  p: PostenIOversikten,
+  form: Extract<Standpunkt, { art: 'oppgjoersform' }>
+): string {
   if (form.aksepterer) return ordetForOppgjoersformen(p, p.oppgjoersform);
   return form.oensket ? ordetForOppgjoersformen(p, form.oensket) : svarordlyd.tilbudKrevesICellen;
 }
@@ -406,15 +414,27 @@ function oversikt(
   beloepene: Lagbeloep[],
   standpunkter: readonly Standpunkt[],
   etiketten: (lag: number) => string | null,
-  utenBeloep: number | null
+  laget: (standpunkt: string) => number | null
 ): Oversikten {
   const poster = posteneIOversikten(krav);
-  // Et upåvirket beløp (`plass` null) står i hver kolonne. Uten beløp i et lag er det én
-  // kolonne, i laget `utenBeloep` eller uten lag (0).
-  const lagene = [...new Set(beloepene.flatMap((b) => (b.plass === null ? [] : [b.plass])))].sort(
-    (a, b) => a - b
+  // Standpunktet til oppgjørsformen for en post uten beløp, og laget det står i.
+  const formene = new Map(
+    poster
+      .filter((p) => !beloepene.some((b) => b.post === p.post))
+      .map((p) => {
+        const form = standpunktetTilFormen(p, standpunkter);
+        return [p.post, { form, lag: laget(form.id) }] as const;
+      })
   );
-  const kolonner = lagene.length ? lagene : [beloepene.length ? 0 : (utenBeloep ?? 0)];
+  // Et upåvirket standpunkt (`null`) står i hver kolonne, og uten lag er det én kolonne (0).
+  const lagene = [
+    ...new Set(
+      [...beloepene.map((b) => b.plass), ...[...formene.values()].map((f) => f.lag)].flatMap(
+        (lag) => (lag === null ? [] : [lag])
+      )
+    ),
+  ].sort((a, b) => a - b);
+  const kolonner = lagene.length ? lagene : [0];
   // Beløpet for posten i laget: det siste i laget eller før.
   const iLaget = (post: string, lag: number): Oere | undefined => {
     const b = beloepene
@@ -427,12 +447,16 @@ function oversikt(
   /** Postene med beløp: det krevde og det godkjente i hver kolonne, i øre. */
   const medBeloep: { krevd: Oere; godkjent: Oere[] }[] = [];
   const rader = poster.map((p) => {
-    if (!beloepene.some((b) => b.post === p.post)) {
-      const ordet = cellenUtenBeloep(p, standpunkter);
+    const uten = formene.get(p.post);
+    if (uten) {
+      const ordet = cellenUtenBeloep(p, uten.form);
+      // LV-U97 punkt 5: i et lag foran standpunktet rammer en innsigelse posten.
       return [
         p.navn,
         p.krevd === null ? ordetForOppgjoersformen(p, p.oppgjoersform) : kroner(tilTall(p.krevd)),
-        ...kolonner.map(() => ordet),
+        ...kolonner.map((lag) =>
+          uten.lag === null || lag >= uten.lag ? ordet : svarordlyd.ikkeILagetICellen
+        ),
       ];
     }
     const godkjent = kolonner.map((lag) => iLaget(p.post, lag));

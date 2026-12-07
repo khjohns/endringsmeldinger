@@ -1194,6 +1194,16 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         `${saerskiltForSent()} ${LAGENE.derfor({ til: saerskiltPost })}\n\nByggherren godtar at vederlaget justeres som regningsarbeid`
       );
       expect(punktet, 'ingen beløp etter begrensningen').not.toContain('etter dette');
+      // LV-U97 punkt 5 (Codex-review av #2768): standpunktet til oppgjørsformen for posten står
+      // subsidiært, så kolonnen er det laget, ikke en kolonne uten lag.
+      const tabellen = brevtekstI(rad)?.find((a) => a.punkt === 'oversikt')?.oppbygning;
+      const rader = tabellen?.art === 'tabell' ? tabellen.rader : [];
+      expect(rader[0]?.slice(2)).toEqual(['Godkjent subsidiært']);
+      expect(rader.find((r) => r[0] === 'Særskilt vederlagsjustering')).toEqual([
+        'Særskilt vederlagsjustering',
+        'Regningsarbeid',
+        'Regningsarbeid',
+      ]);
       // Begrensningen uten beløp står i linjen som innsigelsen (MM-U9).
       expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
         `Byggherrens standpunkt: godkjent med ${kroner(100000)} for justeringen ellers, varselet etter punkt\u00a034.1.3 kom for sent.`
