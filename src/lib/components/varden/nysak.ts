@@ -152,7 +152,7 @@ export interface Feltene {
 export const FELTENE_UTEN_FORHOLD: Feltene = {
   dato: null,
   beskrivelse: 'Beskrivelse av pålegget',
-  datotekst: 'Dato du mottok pålegget',
+  datotekst: NYSAK.datoen(true),
   datoMangler: NYSAK.oppgiDatoen(true),
   punkt322: false,
   endringsordre: false,
@@ -169,12 +169,7 @@ export function feltene(valg: Forholdsvalg, kjerne: Kjerne): Feltene {
   return {
     dato,
     beskrivelse: paalegg ? 'Beskrivelse av pålegget' : 'Beskrivelse av forholdet',
-    datotekst:
-      dato === null
-        ? null
-        : paalegg
-          ? 'Dato du mottok pålegget'
-          : 'Dato du ble klar over forholdet',
+    datotekst: dato === null ? null : NYSAK.datoen(paalegg),
     datoMangler: dato === null ? null : NYSAK.oppgiDatoen(paalegg),
     punkt322: kjerne.regler.gjelderVarslingsplikten(hovedkategori, underkategori),
     endringsordre: underkategori === 'endringsordre',
