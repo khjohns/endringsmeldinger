@@ -9825,11 +9825,14 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        "  if (spor === 'frist') return innsigelsenMotFristvarselet(u, sendt)?.gjelder === p.gjelder;",
+        "  if (spor === 'frist') return innsigelsenMotFristvarselet(u, sendt, p.gjelder) !== null;",
         "  if (spor === 'frist') return false;",
       ],
     ],
-    mal: ['VS-U110, kontrollsak: «i tide» som gir opp påberopelsen før'],
+    mal: [
+      'VS-U110, kontrollsak: «i tide» som gir opp påberopelsen før',
+      'VS-U110: et nytt svar kan gi opp innsigelsen mot varselet det gjelder',
+    ],
   },
   {
     id: 'F2733c',
@@ -9843,6 +9846,27 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['dekningsoversikten og startjournalene stemmer med forløpsfilene'],
+  },
+  {
+    id: 'F2733d',
+    feilklasse:
+      'oppgivelsen etter § 33.4 leses mot det første varselet i saken, ikke varselet svaret gjelder (VS-U110, #2733)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [
+      [
+        'innsigelsenMotFristvarselet(u, sendt, p.gjelder) !== null',
+        'innsigelsenMotFristvarselet(u, sendt)?.gjelder === p.gjelder',
+      ],
+    ],
+    mal: ['VS-U110: et nytt svar kan gi opp innsigelsen mot varselet det gjelder'],
+  },
+  {
+    id: 'F2733e',
+    feilklasse:
+      'minstekravet i VS-U110 prøves per svar på et varsel, ikke for brevet samlet (VS-U110, #2733)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [['!svarene.some((x) =>', '!svarene.every((x) =>']],
+    mal: ['VS-U110: med en innsigelse mot det ene varselet kan brevet sendes'],
   },
 ];
 

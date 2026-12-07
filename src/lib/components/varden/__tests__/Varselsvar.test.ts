@@ -119,6 +119,31 @@ it('det første særskilte varselet kan besvares også etter punkt 34.1.2 (VS-U1
   });
 });
 
+it('VS-U110: et nytt svar med «Kom i tide» sendes når innsigelsen etter punkt 34.1.2 står og gjentas (Codex-reviewet)', async () => {
+  const journal = medVarselOmVederlaget('34.1.3');
+  const besvart = skrevet(journal, 'BH', {
+    type: 'brev',
+    svar: [
+      {
+        spor: 'vederlag',
+        gjelder: varselI(journal),
+        regelversjon: KJERNE.regler.versjon,
+        vurderinger: { hovedkrav_varslet_i_tide: false, varslet_i_tide: true },
+        resultat: {},
+      },
+    ],
+  });
+  const sendt = await svarskjemaet(besvart);
+  await radio('Kom i tide');
+  await seBrevet();
+  expect(screen.queryByText(/Ingenting å sende/)).toBeNull();
+  expect(sendt).toHaveLength(1);
+  expect(svaret(sendt[0]!)).toMatchObject({
+    type: 'revisjon',
+    svar: { vurderinger: { hovedkrav_varslet_i_tide: false, varslet_i_tide: true } },
+  });
+});
+
 describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U77 punkt 30, VS-U79)', () => {
   it('justeringen må besvares før brevet lages, og svaret gjelder varselet uten resultat', async () => {
     const journal = medVarsel('34.3.3');

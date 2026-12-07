@@ -226,14 +226,15 @@ export function fristvarseletIKravet(u: Utledning, gjelder: string): Svaretsvars
  * Byggherrens innsigelse mot varselet etter § 33.4 som står mot et nytt svar på kravet om
  * fristforlengelse, med brevet den først ble gjort gjeldende i, eller `null` (VS-U96 punkt 34,
  * samlevedtaket for varslene, versjon 4, punkt 6, 7, 9 og 10). Varselet er det et nytt svar
- * gjelder (`varseletForNyttSvar`). Et svar lagt til, sendt på dagen `sendt`, leser svarene sendt
- * til og med den dagen (OV-U104).
+ * gjelder (`varseletForNyttSvar`), eller `varsel` for et svar på et varsel (VS-U110). Et svar lagt
+ * til, sendt på dagen `sendt`, leser svarene sendt til og med den dagen (OV-U104).
  */
 export function innsigelsenMotFristvarselet(
   u: Utledning,
-  sendt: string | null
+  sendt: string | null,
+  varsel?: string
 ): { gjelder: string; dokument: string } | null {
-  const gjelder = varseletFoerBrevet(u, '33.4');
+  const gjelder = varsel ?? varseletFoerBrevet(u, '33.4');
   if (gjelder === undefined) return null;
   const { svar, svarUtenforRekken, svarPaaVarsler } = u.spor.frist;
   const medVirkning = new Set([...svar, ...svarUtenforRekken, ...svarPaaVarsler].map((s) => s.id));

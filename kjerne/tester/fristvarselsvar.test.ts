@@ -13,7 +13,17 @@ import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { innsigelsenMotFristvarselet } from '../spor/frist/kommando.ts';
 import { standpunkterISvaret } from '../format/leser.ts';
 import { Uforstaatt } from '../format/skjema.ts';
-import { FRISTKRAV, laast, medFristen, PAABEROPELSE, sak, svar, type Data } from './brevsak.ts';
+import {
+  FRISTKRAV,
+  laast,
+  medFristen,
+  PAABEROPELSE,
+  sak,
+  svar,
+  VARSELBREVET,
+  type Data,
+} from './brevsak.ts';
+import { SOM_BREV } from './brevet.ts';
 
 const brev2 = 'brev K201-KOE-017-02 av 3. oktober 2026';
 const brev3 = 'brev K201-KOE-017-03 av 4. oktober 2026';
@@ -98,6 +108,31 @@ describe('svaret på varselet etter punkt 33.4 som står alene (VS-U96 punkt 32 
     const { s, varsel } = medVarselet();
     expect(s.avvist('BH', paaVarselet(varsel, { varslet_i_tide: true }))).toBe('INGEN_INNSIGELSE');
     expect(s.u().spor.frist.svarPaaVarsler).toEqual([]);
+  });
+
+  it('VS-U110: et nytt svar kan gi opp innsigelsen mot varselet det gjelder, også når et krav lagt til er sendt før varselet (Codex-reviewet)', () => {
+    const { s, varsel } = medVarselet();
+    s.send('BH', paaVarselet(varsel, { varslet_i_tide: false }));
+    s.send('TE', {
+      type: 'krav',
+      spor: 'frist',
+      innhold: FRISTKRAV.innhold,
+      sendt: '2026-09-15',
+      ...SOM_BREV,
+      dokumentasjon: [VARSELBREVET],
+    });
+    expect(
+      innsigelsenMotFristvarselet(s.u(), null),
+      'forutsetning: kravet er det første varselet'
+    ).toBeNull();
+    const [forrige] = s.u().spor.frist.svarPaaVarsler;
+    expect(
+      s.avvist('BH', {
+        type: 'revisjon',
+        erstatter: forrige!.id,
+        svar: svar('frist', varsel, { varslet_i_tide: true }, {}, null),
+      })
+    ).toBeNull();
   });
 
   it('et nytt svar på varselet erstatter det forrige og gir opp innsigelsen uttrykkelig (punkt 32 og 33)', () => {

@@ -246,12 +246,7 @@ function kontrollerSvaretPaaVarselet(
         ? vurderingeneISvaretPaaFristvarselet(s)
         : vurderingeneISvaretPaaVarselet(s, varselet, u, sendt);
   if (feil) return feil;
-  const standpunkter = svarstandpunkter(s, {}, varselet, paaberopelse);
-  if (!standpunkter.some((p) => sierNoeOmVarselet(p, s.spor, u, sendt)))
-    return avvis(
-      'INGEN_INNSIGELSE',
-      'Svaret på varselet sier ikke noe ut over at varselet kom i tide. Har byggherren ingen innsigelse mot varselet, trenger byggherren ikke svare.'
-    );
+  svarstandpunkter(s, {}, varselet, paaberopelse);
   const avvik = avvikIResultatet(s.spor, s.resultat, {});
   return avvik.length
     ? avvis(
@@ -259,6 +254,29 @@ function kontrollerSvaretPaaVarselet(
         `Serveren regner ut ${avvik.map((a) => `${a.sti}=${a.serveren}`).join(', ')}.`
       )
     : null;
+}
+
+/**
+ * VS-U110: standpunktene i svarene på et varsel i kommandoen, slik `svarstandpunkter` lagrer dem.
+ * `utenInnsigelse` avviser kommandoen når ingen av dem sier noe om varselet. Det avgjøres for
+ * svarene i brevet samlet.
+ */
+function medSvarPaaVarsler(svarstandpunkter: Svarstandpunkter) {
+  const svarene: { spor: Spor; standpunkter: Standpunkt[] }[] = [];
+  const kontroll: Svarstandpunkter = (s, utregning, krav, paaberopelse) => {
+    const standpunkter = svarstandpunkter(s, utregning, krav, paaberopelse);
+    if (!('spor' in krav)) svarene.push({ spor: s.spor, standpunkter });
+    return standpunkter;
+  };
+  const utenInnsigelse = (u: Utledning, sendt: string | null): Avvisning | null =>
+    svarene.length &&
+    !svarene.some((x) => x.standpunkter.some((p) => sierNoeOmVarselet(p, x.spor, u, sendt)))
+      ? avvis(
+          'INGEN_INNSIGELSE',
+          'Svaret på varselet sier ikke noe ut over at varselet kom i tide. Har byggherren ingen innsigelse mot varselet, trenger byggherren ikke svare.'
+        )
+      : null;
+  return { kontroll, utenInnsigelse };
 }
 
 /**
@@ -270,7 +288,7 @@ function sierNoeOmVarselet(p: Standpunkt, spor: Spor, u: Utledning, sendt: strin
   if (p.art === 'justering') return true;
   if (p.art !== 'rettidighet') return false;
   if (!p.iTide) return true;
-  if (spor === 'frist') return innsigelsenMotFristvarselet(u, sendt)?.gjelder === p.gjelder;
+  if (spor === 'frist') return innsigelsenMotFristvarselet(u, sendt, p.gjelder) !== null;
   // Svarene fra samme dag leses med, som i `vurderingeneISvaretPaaVarselet` (OV-U104).
   return standpunkteneTilVarslene(u, sendt, true).some(
     (x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel && !x.iTide
@@ -859,11 +877,12 @@ export function nyttelastkontroll(
           'FEIL_KRAVREFERANSE',
           'To svar i samme spor i ett brev må gjelde hvert sitt varsel som står alene.'
         );
+      const paaVarsler = medSvarPaaVarsler(svarstandpunkter);
       for (const s of k.svar) {
-        const a = kontrollerSvar(s, u, regler, svarstandpunkter, utdypningKreves, sendt);
+        const a = kontrollerSvar(s, u, regler, paaVarsler.kontroll, utdypningKreves, sendt);
         if (a) return a;
       }
-      return null;
+      return paaVarsler.utenInnsigelse(u, sendt);
     case 'revisjon': {
       const sporet = u.spor[k.svar.spor];
       // VS-U77 punkt 33: det nye svaret på et varsel erstatter det forrige på samme varsel.
@@ -879,7 +898,11 @@ export function nyttelastkontroll(
           'FEIL_SVARREFERANSE',
           'Revisjonen gjelder en annen versjon av kravet enn svaret den erstatter.'
         );
-      return kontrollerSvar(k.svar, u, regler, svarstandpunkter, utdypningKreves, sendt);
+      const paaVarsler = medSvarPaaVarsler(svarstandpunkter);
+      return (
+        kontrollerSvar(k.svar, u, regler, paaVarsler.kontroll, utdypningKreves, sendt) ??
+        paaVarsler.utenInnsigelse(u, sendt)
+      );
     }
     case 'aksept': {
       // KA-U1, KT-U1: aksepten gjelder sporets gjeldende svar. En aksept som legges til, gjelder

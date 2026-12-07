@@ -205,17 +205,13 @@
       : []),
     ...punkteneForVarselet,
   ]);
-  // VS-U110: et svar som bare sier at varselet kom i tide, uten en påberopelse å gi opp, sendes ikke.
-  const sierNoe = (
-    iTide: boolean | null | undefined,
-    foer: { iTide: boolean } | null | undefined
-  ) => iTide === false || (iTide === true && foer?.iTide === false);
-  const utenInnsigelse = $derived(
-    varselPaakrevd &&
-      iTide !== null &&
-      !sierNoe(iTide, foer) &&
-      !sierNoe(valg.hovedvarseletITide, hovedvarseletFoer)
-  );
+  // VS-U110: kjernen avviser et svar som bare sier at varselet kom i tide, uten en påberopelse å gi
+  // opp (`INGEN_INNSIGELSE`). Skjemaet sier det ved spørsmålet før brevet lages.
+  const utenInnsigelse = $derived.by(() => {
+    if (iTide === null) return false;
+    const b = kjernesak.brev(utkast);
+    return !!b && 'avvisning' in b && b.avvisning.regel === 'INGEN_INNSIGELSE';
+  });
   const mangler = $derived(
     manglene(uid, [
       {

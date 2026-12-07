@@ -874,11 +874,18 @@ export const KOMMANDOENE: Lesbar[] = [
     'innsigelsenMotFristvarselet',
     ['kommandoer/nyttelast.ts:sierNoeOmVarselet'],
   ],
+  // VS-U110: standpunktene i svarene på et varsel i brevet, samlet (`medSvarPaaVarsler`).
   [
-    'spor/frist/kommando.ts:innsigelsenMotFristvarselet',
+    'kommandoer/nyttelast.ts:medSvarPaaVarsler',
     'relasjon',
-    'gjelder',
-    ['kommandoer/nyttelast.ts:sierNoeOmVarselet'],
+    'standpunkter spor',
+    ['kommandoer/nyttelast.ts:medSvarPaaVarsler.utenInnsigelse'],
+  ],
+  [
+    'kommandoer/nyttelast.ts:medSvarPaaVarsler',
+    'relasjon',
+    'kontroll utenInnsigelse',
+    ['kommandoer/nyttelast.ts:nyttelastkontroll'],
   ],
   ['spor/forhold/kommando.ts', 'kommando', 'SKRIVING_I_FORHOLDET', ['kommandoer/skriving.ts']],
   // Lagene i et svarutkast i sporet (#1778).
