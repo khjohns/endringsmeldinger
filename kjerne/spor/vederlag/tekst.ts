@@ -261,7 +261,8 @@ function saerskiltTekst(p: Produktivitetspost, medKravposter: boolean): string {
 function kravtabellen(k: Krav): Oversikten {
   const poster = posteneIOversikten(k);
   const rader = poster.map((p) => [
-    p.kravpost?.pns ? `${p.navn} (PNS ${p.kravpost.pns})` : p.navn,
+    // Cellen er én linje (`AVSNITTSOPPBYGNING`), også når prisnummeret har tabulator eller linjeskift.
+    p.kravpost?.pns ? `${p.navn} (PNS ${p.kravpost.pns.replace(/\s+/g, ' ')})` : p.navn,
     krevdICellen(p),
   ]);
   const beloepene = poster.flatMap((p) => (p.krevd === null ? [] : [p.krevd]));

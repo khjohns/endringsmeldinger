@@ -113,6 +113,11 @@ describe('tabellen over de krevde beløpene i vederlagskravet (LV-U97 punkt 6)',
       'P1 Graving (PNS 12.3)',
       kr('100 000'),
     ]);
+    // Codex-review av #2774: cellen er én linje, så kjernen kan lese sin egen tabell (MM-U2).
+    expect(tabellen(kravet([tilbudet('Graving', 100000, '12.3\tA')]))?.[1]).toEqual([
+      'P1 Graving (PNS 12.3 A)',
+      kr('100 000'),
+    ]);
   });
 
   it('kolonnen «Krevd» i kravet er den samme som i byggherrens svar', () => {
