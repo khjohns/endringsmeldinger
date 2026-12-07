@@ -196,11 +196,12 @@
     lagene?.ubesvart[0]?.gjelder ?? fristpunktForSpoersmaal(foersteSporsmaal)
   );
   const temaene = $derived(BREVTEKSTEN_I_FRISTEN.temaer(krav));
+  const utenforBrevet = $derived(kjernesak.rettidighetenUtenforBrevet(brevutkast.svar[0], sendt));
   const begrunnelserISkjemaet = $derived(
     begrunnelserForTemaene(
       temaene.filter((tema) => tema.punkt !== FORHOLDET),
       (punkt) => {
-        if (!lagene) return false;
+        if (!lagene || utenforBrevet.has(punkt)) return false;
         const spoersmaal = fristspoersmaalForPunkt(punkt);
         if (spoersmaal)
           return (
