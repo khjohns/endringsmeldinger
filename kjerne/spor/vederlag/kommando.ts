@@ -1565,7 +1565,13 @@ function lagIUtfyllingen(
     }),
     utregning: {},
   };
-  const { grunner, virkning, lag, etikett } = lageneIUtkastet(svar, krav, u, regler, sendt);
+  const { grunner, virkning, lag, etikett, iBrevet } = lageneIUtkastet(
+    svar,
+    krav,
+    u,
+    regler,
+    sendt
+  );
   const svaretPaaKravpostene = new Map(
     kravpostvurderinger(utkast.vurderinger, krav).map(({ post, svar }) => [post.id, svar])
   );
@@ -1591,6 +1597,7 @@ function lagIUtfyllingen(
         : {}),
       besvart: besvart(svaretPaaKravpostene, utkast.vurderinger, krav, s),
       virkning: virkning[i]!,
+      iBrevet: iBrevet[i]!,
       etikett: etikett[i]!,
       forutsetninger: forutsetninger[i]!,
     };

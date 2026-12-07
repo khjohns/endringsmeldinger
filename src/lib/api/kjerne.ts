@@ -51,7 +51,7 @@ export interface Kjernesak {
   leveringsoppdrag: Leveringsoppdrag[];
   leste_brev?: string[];
   /**
-   * Lenken til saken i Catenda, eller `null` når driften ikke har satt `CATENDA_SAKSLENKE`,
+   * Lenken til saken i Catenda, eller `null` når driften ikke har satt `CATENDA_NETTADRESSE`,
    * saken ennå ikke har en topic i Catenda, eller oppslaget feilet (#1985).
    */
   catenda_lenke: string | null;

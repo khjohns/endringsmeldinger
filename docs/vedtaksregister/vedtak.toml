@@ -44097,3 +44097,89 @@ navn = "B"
 tekst = '''
 Det registrerte «i tide» regnes som en oppgivelse, fordi det ble lagt inn sist. Det nye brevet sier da ingenting om varselet.'''
 forkastet = true
+
+[[gruppe.vedtak]]
+id = "OV-U136"
+dato = 2026-12-07
+hvem = "oppdragsgiver"
+kilde = ["#2737", "#2756"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst 07.12 av orkestratoren, etter at økta som bygde #2737 (PR #2756) fant feilen. Spørsmål 1 ordrett: «Henvisningen i OV-U115 punkt 23. Jeg har sjekket kontraktsteksten. Følgen («bare krav på slik justering av enhetsprisen som den andre parten måtte forstå …») står i punkt 34.3.3 første ledd, annet punktum. Annet ledd gjelder svarplikten for den som mottar varselet. Samme feil står i VS-U56, som OV-U115 samler.» Om valget, ordrett: «Valget avgjør om vedtaksfila viser til riktig ledd når noen senere bygger etter punkt 23. Brevene bruker ikke henvisningen. Svarer du A, fører jeg vedtaket i en egen liten PR.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 07.12, ordrett: «A, A, ja og du kan merge kjerne og vedtak også på forhånd». Den første A-en er svaret på spørsmål 1.'''
+forhold = [{ art = "endrer", vedtak = "ov-u115" }]
+folge = '''
+Endrer bare henvisningen i punkt 23 i samlevedtaket for vederlagsmetoden.'''
+
+[[gruppe.vedtak.sitat]]
+kilde = "ns8407"
+tekst = "bare krav på slik justering av enhetsprisen som den andre parten måtte forstå"
+utdrag = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Henvisningen i OV-U115 punkt 23 skal være punkt 34.3.3 første ledd, ikke annet ledd. Resten av innholdet er uendret. Den nye posten endrer bare henvisningen i OV-U115.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Vedtaket blir stående som det er.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "OV-U137"
+dato = 2026-12-07
+hvem = "oppdragsgiver"
+kilde = ["#2738", "#2768"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst 07.12 av orkestratoren, etter det åpne spørsmålet i PR #2768. Ordrett: «Det tilbudte beløpet i kolonnen «Krevd» når byggherren ikke godtar tilbudet om fast sum. LV-U97 punkt 2 sier at tabellen viser «det krevde beløpet fra kravet» for hver kravpost. Prototypen viser beløpet. OV-U115 punkt 24 sier at brevet i dette tilfellet «sier at tilbudet ikke er akseptert, og hvilken oppgjørsform byggherren mener, og sier ikke noe om det tilbudte beløpet». LV-U97 sier ikke at den endrer punkt 24.» Om valget, ordrett: «Valget avgjør hva svaret viser når byggherren avslår et tilbud. Velger du A, fører jeg presiseringen som et vedtak og merger #2768 etterpå. Velger du B, retter økta tabellen først.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 07.12, ordrett: «A».'''
+forhold = [{ art = "presiserer", vedtak = "ov-u115" }, { art = "presiserer", vedtak = "lv-u97" }]
+folge = '''
+Presiserer OV-U115 punkt 24 for tabellen etter LV-U97 punkt 2.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+«Krevd» viser det tilbudte beløpet, som de andre postene. Kolonnen gjengir totalentreprenørens krav. Byggherren tar ikke stilling til beløpet, og cellen for godkjent beløp er tom. Det krever et vedtak om at OV-U115 punkt 24 presiseres for tabellen: punktet gjelder det byggherren meddeler om beløpet, ikke gjengivelsen av kravet i tabellen.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Cellen viser «Tilbud» eller en strek i stedet for beløpet. Punkt 24 står uendret.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "OV-U138"
+dato = 2026-12-07
+hvem = "oppdragsgiver"
+kilde = ["#2738", "#2768"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst 07.12 av orkestratoren som oppfølging av OV-U137. Bakgrunnen ordrett: «Alternativ A som du svarte ja til, sa at «cellen for godkjent beløp er tom». Den setningen la jeg til selv, og den stemmer ikke med det som er bygget i #2768 eller med prototypen. Når byggherren ikke godtar tilbudet, viser cellen for godkjent beløp i dag hvilken oppgjørsform byggherren mener, «Regningsarbeid» eller «Enhetspriser». Har byggherren krevd et spesifisert tilbud, står det «Tilbud kreves». Brevformatet tillater heller ikke en helt tom celle.» Spørsmålet ordrett: «Oppfølgingsspørsmål: hva viser cellen for godkjent beløp når byggherren ikke godtar tilbudet om fast sum? «Krevd» viser det tilbudte beløpet, slik du valgte.» Avslutningen ordrett: «Svaret ditt går inn i OV-U137 i stedet for setningen om den tomme cellen.»'''
+valgt = "1"
+svar = '''
+Oppdragsgiver 07.12, ordrett: «1».'''
+forhold = [{ art = "endrer", vedtak = "ov-u137" }]
+folge = '''
+Endrer setningen i OV-U137 om at cellen for godkjent beløp er tom.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "1"
+tekst = '''
+Oppgjørsformen byggherren mener, eller «Tilbud kreves», slik det er bygget og slik prototypen viser. Det er det samme som OV-U115 punkt 24 sier at brevet skal meddele: at tilbudet ikke er akseptert, og hvilken oppgjørsform byggherren mener. Byggherren tar fortsatt ikke stilling til beløpet.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "2"
+tekst = '''
+En strek («–»), slik tabellen alt viser et lag foran standpunktet.'''
+forkastet = true

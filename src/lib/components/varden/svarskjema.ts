@@ -56,6 +56,17 @@ export const stilt = <S extends string>(
   gjelder?: string
 ): boolean => lag?.stilt.some((x) => x.spoersmaal === spoersmaal && x.gjelder === gjelder) ?? true;
 
+/**
+ * Om standpunktet om rettidighet etter `hjemmel` i utkastet ikke står i brevet (`iBrevet` i
+ * `Utkastlag`, VS-U108). Punktet har da ikke noe felt for begrunnelsen (#2736). `false` uten lag.
+ */
+export const utenforBrevet = (
+  lag: { standpunkter: readonly { art: string; hjemmel?: string; iBrevet: boolean }[] } | null,
+  hjemmel: string
+): boolean =>
+  lag?.standpunkter.some((s) => s.art === 'rettidighet' && s.hjemmel === hjemmel && !s.iBrevet) ??
+  false;
+
 /** Lista over postene, så oppsummeringen kan åpne posten et felt står i (`Postliste`). */
 export interface Postvelger {
   erAapen(id: string): boolean;

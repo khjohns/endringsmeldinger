@@ -3,6 +3,7 @@
  *
  *   eval "$(scripts/testbase/docker_sqlserver.sh start)"
  *   node scripts/testbase/ekte_innlogging.ts [--bh <team> …] [--te <team> …] [--board <id>]
+ *     [--byggherre <navn>] [--totalentreprenor <navn>] [--kontraktsforkortelse <kode>]
  *
  * Skriptet lager en migrert testbase, registrerer prosjektet `lokal-prove` mot det ekte
  * Catenda-prosjektet i `server/.env` (`CATENDA_PROJECT_ID`, `CATENDA_LIBRARY_ID`), lager en
@@ -15,6 +16,10 @@
  * `server/registrering.ts` og mot Catenda-prosjektet; kravet om én totalentreprenør
  * (DL-U14) kontrolleres ikke. Uten `--board` har prosjektet ikke noe board, så jobbkjøreren lager
  * ingen topic i det ekte prosjektet når en sak opprettes.
+ *
+ * Kontraktspartene settes med `koe_drift.sett_kontraktsparter`, med navnene og
+ * kontraktsforkortelsen fra `--byggherre`, `--totalentreprenor` og `--kontraktsforkortelse`,
+ * så et brev kan merkes og sendes.
  *
  * Bare variablene for Catenda-applikasjonen og innloggingen leses fra `server/.env`, og en
  * variabel med samme navn i skallet går foran, som `CATENDA_CLIENT_SECRET`;
@@ -40,6 +45,9 @@ const { values } = parseArgs({
     te: { type: 'string', multiple: true, default: [] },
     board: { type: 'string' },
     prosjekt: { type: 'string', default: 'lokal-prove' },
+    byggherre: { type: 'string', default: 'Lokal byggherre' },
+    totalentreprenor: { type: 'string', default: 'Lokal totalentreprenør' },
+    kontraktsforkortelse: { type: 'string', default: 'LOKAL' },
   },
 });
 
@@ -197,6 +205,12 @@ try {
     topic_board_id: values.board ? uuid(values.board, '--board') : null,
     is_active: true,
   });
+  await r()
+    .input('prosjekt', values.prosjekt!)
+    .input('byggherre', values.byggherre!)
+    .input('totalentreprenor', values.totalentreprenor!)
+    .input('kontraktsforkortelse', values.kontraktsforkortelse!)
+    .execute('koe_drift.sett_kontraktsparter');
   for (const t of kontraktsteam)
     await settInn(r, 'catenda_contract_teams', {
       internal_project_id: values.prosjekt!,

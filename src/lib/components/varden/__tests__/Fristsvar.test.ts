@@ -246,15 +246,24 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
 
   it('et besvart fristpunkt får begrunnelse før de andre punktene er besvart (#2190)', async () => {
     await svarskjemaet(medFristkrav);
-    const varselet = screen.getByRole('radio', { name: 'Kom i tide' });
+    const varselet = screen.getByRole('radio', { name: 'Kom for sent' });
     const punkt = within(varselet.closest('section')!);
     expect(punkt.queryByRole('textbox')).toBeNull();
-    await radio('Kom i tide');
+    await radio('Kom for sent');
     const grunn = punkt.getByRole('textbox', { name: /Varselet om fristforlengelse/ });
-    await fireEvent.input(grunn, { target: { value: 'Varselet kom i tide.' } });
+    await fireEvent.input(grunn, { target: { value: 'Varselet kom tre uker for sent.' } });
     await radio('Ja, fremdriften er hindret, og hindringen skyldes forholdet');
-    expect(punkt.getByRole('textbox')).toHaveValue('Varselet kom i tide.');
+    expect(punkt.getByRole('textbox')).toHaveValue('Varselet kom tre uker for sent.');
     expect(screen.queryByRole('textbox', { name: /Spesifiseringen av kravet/ })).toBeNull();
+  });
+
+  it('«Kom i tide» uten påberopelse før står ikke i brevet, og punktet har ikke noe felt for begrunnelsen (VS-U108, #2736)', async () => {
+    await svarskjemaet(medFristkrav);
+    const punkt = within(screen.getByRole('radio', { name: 'Kom i tide' }).closest('section')!);
+    await radio('Kom i tide');
+    expect(punkt.queryByRole('textbox')).toBeNull();
+    await radio('Ja, fremdriften er hindret, og hindringen skyldes forholdet');
+    expect(punkt.queryByRole('textbox')).toBeNull();
   });
 
   it('«Godkjenn dagene som krevd for alle fristene» gir én vurdering per frist med de krevde dagene (KA-U74)', async () => {
@@ -699,6 +708,14 @@ describe('innsigelsen mot varselet etter punkt 33.4 i svaret på fristkravet (VS
     expect(panelet.getByText(oppgitt)).toBeInTheDocument();
     await seBrevet();
     expect(vurderingen(sendt).frist_varsel_ok).toBe(true);
+  });
+
+  it('kontrollsak: når innsigelsen er gitt opp, står punktet i brevet og får begrunnelse før resten er besvart (VS-U108, #2736)', async () => {
+    await svarskjemaet(kravEtter(paaVarselet(false)));
+    await fireEvent.click(screen.getByRole('button', { name: 'Gi opp innsigelsen' }));
+    expect(
+      screen.getByRole('textbox', { name: /Varselet om fristforlengelse/ })
+    ).toBeInTheDocument();
   });
 
   it('utgangspunktet står ikke i valgene, så valget er tomt når innsigelsen er gitt opp mens utkastet ligger (U-14)', async () => {
