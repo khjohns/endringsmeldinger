@@ -67,7 +67,6 @@ import {
   kravpostvarslene,
   kravetVilleVaertVarselet,
   sisteKunnskapsdato,
-  standpunkteneTilVarslene,
 } from './utledning.ts';
 import { beloep, BroekdelAvOere, heleOere, tilTall } from '../../regler/beloep.ts';
 import type { Subsidiaergrunn } from '../../regler/forhold.ts';
@@ -98,6 +97,7 @@ import {
   varseletForNyttSvar,
   type Utledning,
 } from '../../utledning/utled.ts';
+import { innsigelseneFoer } from '../../utledning/innsigelser.ts';
 import { dagenSendt, dokumenterI, foerDagen } from '../../format/leser.ts';
 import type { Innhold, Kommando, Kravform, Svarutkast } from '../../kommandoer/kommando.ts';
 import type { Sporsnyttelast } from '../../kommandoer/nyttelast.ts';
@@ -520,7 +520,7 @@ export function vurderingeneISvaretBarePaaVarselet(
   u: Utledning,
   sendt: string | null
 ): Avvisning | null {
-  const staar = standpunkteneTilVarslene(u, sendt, true);
+  const staar = innsigelseneFoer(u, 'vederlag', { sendt, medSammeDag: true });
   const feil = avvisteFelt(() => {
     const v = s.vurderinger as Data;
     const ukjent = Object.keys(v).filter(
@@ -538,12 +538,12 @@ export function vurderingeneISvaretBarePaaVarselet(
       kontrollerInnsigelsenSomStaar(
         'varselet',
         v,
-        staar.some((x) => x.gjelder === krav.id && x.hjemmel === '34.1.2' && !x.iTide),
+        staar.some((x) => x.gjelder === krav.id && x.hjemmel === '34.1.2'),
         'hovedkrav_varslet_i_tide'
       );
     for (const { post, svar } of postsvarene(v, poster, krav)) {
       const innsigelsenStaar = staar.some(
-        (x) => x.gjelder === post.id && x.hjemmel === post.hjemmel && !x.iTide
+        (x) => x.gjelder === post.id && x.hjemmel === post.hjemmel
       );
       kontrollerSvaretPaaVarselet(post.hjemmel, svar, innsigelsenStaar, post.betegnelse);
       if (sendt === null) kontrollerInnsigelsenSomStaar(post.betegnelse, svar, innsigelsenStaar);
@@ -683,10 +683,8 @@ export function vurderingeneISvaretPaaVarselet(
   u: Utledning,
   sendt: string | null
 ): Avvisning | null {
-  const tidligere = standpunkteneTilVarslene(u, sendt, true);
-  const staar = tidligere.some(
-    (x) => x.gjelder === varselet.id && x.hjemmel === varselet.hjemmel && !x.iTide
-  );
+  const tidligere = innsigelseneFoer(u, 'vederlag', { sendt, medSammeDag: true });
+  const staar = tidligere.some((x) => x.gjelder === varselet.id && x.hjemmel === varselet.hjemmel);
   const gjelderOgsaa3412 = varseletGjelderOgsaa3412(u, varselet.id, varselet.hjemmel, sendt);
   const v = s.vurderinger as Data;
   const feil = avvisteFelt(() => {
@@ -696,7 +694,7 @@ export function vurderingeneISvaretPaaVarselet(
       kontrollerInnsigelsenSomStaar(
         'varselet',
         v,
-        tidligere.some((x) => x.gjelder === varselet.id && x.hjemmel === '34.1.2' && !x.iTide),
+        tidligere.some((x) => x.gjelder === varselet.id && x.hjemmel === '34.1.2'),
         'hovedkrav_varslet_i_tide'
       );
   });
@@ -706,8 +704,8 @@ export function vurderingeneISvaretPaaVarselet(
 /** VS-U63: kravpostene der byggherrens innsigelse mot varselet etter § 34.4 står. */
 const innsigelseneEtter344 = (u: Utledning, sendt: string | null): Set<string> =>
   new Set(
-    standpunkteneTilVarslene(u, sendt).flatMap((x) =>
-      x.hjemmel === '34.4' && !x.iTide ? [x.gjelder] : []
+    innsigelseneFoer(u, 'vederlag', { sendt }).flatMap((x) =>
+      x.hjemmel === '34.4' ? [x.gjelder] : []
     )
   );
 
@@ -724,9 +722,7 @@ function oppgivelseUtenInnsigelse(
 ): Avvisning | null {
   const staar = innsigelseneEtter344(u, sendt);
   const forSent = new Set(
-    standpunkteneTilVarslene(u, sendt).flatMap((x) =>
-      x.iTide ? [] : [`${x.hjemmel} ${x.gjelder}`]
-    )
+    innsigelseneFoer(u, 'vederlag', { sendt }).map((x) => `${x.hjemmel} ${x.gjelder}`)
   );
   const feil = avvisteFelt(() => {
     for (const { post, svar } of kravpostvurderinger(s.vurderinger, krav)) {
@@ -1491,7 +1487,7 @@ export function lagIVederlaget(
     besvart,
     krav,
     hovedkategori,
-    standpunkteneTilVarslene(u, sendt, true).filter((x) => !x.iTide)
+    innsigelseneFoer(u, 'vederlag', { sendt, medSammeDag: true })
   ).svar;
   const { stilt, ubesvart } = spoersmaaleneIVederlaget(svaret, besvart, krav, regler);
   return {

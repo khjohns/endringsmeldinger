@@ -11,7 +11,7 @@ import { innsigelserSvaretLesesMed, virkninger } from '../frosset/standpunkt.ts'
 import { UgyldigVurdering } from '../regler/feil.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
-import { standpunkteneTilVarslene } from '../spor/vederlag/utledning.ts';
+import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import type { SpoersmaalIUtkastet } from '../spor/poster/kommando.ts';
 import type { Svarutkast } from './kommando.ts';
 import {
@@ -48,7 +48,7 @@ export function lageneIUtkastet(
   const staar = innsigelserSvaretLesesMed(
     svar,
     krav,
-    svar.spor === 'vederlag' ? standpunkteneTilVarslene(u, sendt, true) : []
+    svar.spor === 'vederlag' ? innsigelseneFoer(u, 'vederlag', { sendt, medSammeDag: true }) : []
   );
   const virket: Standpunktsvirkning[] = virkninger(
     svar,

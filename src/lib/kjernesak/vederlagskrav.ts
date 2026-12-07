@@ -25,7 +25,7 @@ import {
   varseletGjelderOgsaa3412,
   type Utledning,
 } from '#kjerne/utledning/utled.ts';
-import { standpunkteneTilVarslene } from '#kjerne/spor/vederlag/utledning.ts';
+import { standpunkteneTilVarslene } from '#kjerne/utledning/innsigelser.ts';
 import { varseletSvaretGjelder } from '#kjerne/spor/vederlag/kommando.ts';
 import { fristvarseletIKravet, fristvarseletSvaretGjelder } from '#kjerne/spor/frist/kommando.ts';
 import { svarkjeden } from '#kjerne/utledning/utled.ts';

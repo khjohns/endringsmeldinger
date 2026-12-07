@@ -97,10 +97,25 @@ export function innsigelseneFoer(u: Utledning, spor: Spor, t: Tidspunktet): Inns
 }
 
 /**
- * Byggherrens siste standpunkt til hvert varsel i vederlaget før brevet, også «i tide», som visningen
- * viser (`standpunkteneISvarene`).
+ * Byggherrens siste standpunkt til hvert varsel i vederlaget før brevet, også «i tide», som
+ * visningen viser (`standpunkteneISvarene`). Svarene velges som i `svareneFoer`.
  */
-export const standpunkteneTilVederlagsvarslene = (
+export const standpunkteneTilVarslene = (
+  u: Utledning,
+  sendt: string | null,
+  medSammeDag = false,
+  kjentFoer?: string
+): StandpunktTilVarselet[] => {
+  const t = { sendt, medSammeDag, kjentFoer };
+  return standpunkteneISvarene(u, svareneFoer(u, 'vederlag', t), t);
+};
+
+/** Innsigelsene før brevet i hvert spor, som skrivingen gir frysingen og brevteksten. */
+export const innsigelseneISporene = (
   u: Utledning,
   t: Tidspunktet
-): StandpunktTilVarselet[] => standpunkteneISvarene(u, svareneFoer(u, 'vederlag', t), t);
+): Record<Spor, InnsigelseFoer[]> => ({
+  forhold: innsigelseneFoer(u, 'forhold', t),
+  vederlag: innsigelseneFoer(u, 'vederlag', t),
+  frist: innsigelseneFoer(u, 'frist', t),
+});

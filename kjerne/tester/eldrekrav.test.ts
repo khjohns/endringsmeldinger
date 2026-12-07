@@ -22,7 +22,7 @@ import { KJERNE } from '../versjon.ts';
 import type { Utfall } from '../kommandoer/skriving.ts';
 import type { Journalrad, Krav } from '../typer.ts';
 import { laast } from './brevsak.ts';
-import { standpunkteneTilVarslene } from '../spor/vederlag/utledning.ts';
+import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import { varseleneIEldreKrav } from '../spor/vederlag/visning.ts';
 
 interface LagtTil {

@@ -212,9 +212,6 @@ const FRYSING: Record<Spor, Svarsfrysing> = {
   frist: FRYSING_I_FRISTEN,
 };
 
-/** Partens standpunkt til et varsel i et tidligere svar (`sisteStandpunktTilVarslene`). */
-export type StandpunktFoer = Pick<StandpunktTilVarselet, 'gjelder' | 'hjemmel' | 'iTide'>;
-
 /**
  * VS-U80, VS-U81: varslene svaret ikke sier noe om, der byggherrens innsigelse fra svarene før
  * (`foer`) står. Svaret leses med dem, og virkningen fryses med svaret. `krav` er kravet svaret
@@ -223,10 +220,10 @@ export type StandpunktFoer = Pick<StandpunktTilVarselet, 'gjelder' | 'hjemmel' |
 export function innsigelserSvaretLesesMed(
   svar: Svarinnhold,
   krav: Krav | null | undefined,
-  foer: readonly StandpunktFoer[]
+  foer: readonly InnsigelseFoer[]
 ): VarselIKravet[] {
   return (frysingI(svar.spor).tausOmVarselet?.(svar, krav) ?? []).filter((t) =>
-    foer.some((x) => !x.iTide && x.gjelder === t.gjelder && x.hjemmel === t.hjemmel)
+    foer.some((x) => x.gjelder === t.gjelder && x.hjemmel === t.hjemmel)
   );
 }
 

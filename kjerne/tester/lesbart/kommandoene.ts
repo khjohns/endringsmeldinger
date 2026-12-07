@@ -488,16 +488,6 @@ export const KOMMANDOENE: Lesbar[] = [
   ['Utledning', 'relasjon', 'utenVirkning', ['kommandoer/skriving.ts:brevtekstFor']],
   ['Utledning.utenVirkning', 'relasjon', 'element', ['kommandoer/skriving.ts:brevtekstFor']],
   ['Saken', 'relasjon', 'utenVirkning', ['frosset/brevtekst.ts:innsigelseneIForesporselen']],
-  [
-    'Saken',
-    'relasjon',
-    'utenVirkning',
-    [
-      'spor/vederlag/tekst.ts:innsigelsenFoer',
-      'spor/frist/tekst.ts:paaberopelsenFoerIFristen',
-      'spor/forhold/tekst.ts:paaberopelsenFoerIForholdet',
-    ],
-  ],
   // OV-U104: sammenlikningene samme dag.
   ['Utledning.sendtSammeDag', 'relasjon', 'element med'],
   // OV-U80: et registrert svar har ingen tekst fra løsningen.
@@ -846,14 +836,18 @@ export const KOMMANDOENE: Lesbar[] = [
     ['spor/frist/kommando.ts:som', 'spor/vederlag/kommando.ts:vedleggVedEtVarsel'],
   ],
   ['spor/vederlag/kommando.ts', 'kommando', 'SKRIVING_I_VEDERLAGET', ['kommandoer/skriving.ts']],
-  // VS-U77 punkt 9 og 12: innsigelsene fra svarene før, når svaret fryses (#2316).
+  // VS-U77 punkt 9 og 12: innsigelsene fra svarene før, når svaret fryses (#2316, #2750).
   [
-    'spor/vederlag/utledning.ts',
+    'utledning/innsigelser.ts',
     'relasjon',
-    'standpunkteneTilVarslene',
+    'innsigelseneISporene',
+    ['kommandoer/skriving.ts:skriv', 'kommandoer/skriving.ts:frysBrev'],
+  ],
+  [
+    'utledning/innsigelser.ts',
+    'relasjon',
+    'innsigelseneFoer',
     [
-      'kommandoer/skriving.ts:frosneSvar',
-      'kommandoer/skriving.ts:frysBrev',
       // Leserne i kommandoen før flyttingen til utledningen (VS-U81).
       'spor/vederlag/kommando.ts:vurderingeneISvaretPaaVarselet',
       'spor/vederlag/kommando.ts:vurderingeneISvaretBarePaaVarselet',
@@ -865,6 +859,19 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/utkastlag.ts:lageneIUtkastet',
       // VS-U110: en påberopelse før, som svaret på varselet gir opp.
       'kommandoer/nyttelast.ts:sierNoeOmVarselet',
+      // VS-U96 punkt 34: innsigelsen mot varselet etter § 33.4.
+      'spor/frist/kommando.ts:innsigelsenMotFristvarselet',
+    ],
+  ],
+  [
+    'InnsigelseFoer',
+    'relasjon',
+    'gjelder hjemmel dokument',
+    [
+      'frosset/standpunkt.ts:innsigelserSvaretLesesMed',
+      'kommandoer/nyttelast.ts:sierNoeOmVarselet',
+      'spor/frist/kommando.ts:innsigelsenMotFristvarselet',
+      'spor/vederlag/kommando.ts',
     ],
   ],
   // VS-U110: innsigelsen mot varselet etter § 33.4 før, som svaret på varselet gir opp.
