@@ -7,6 +7,8 @@ const KRAVET_OM = 'justering av vederlaget';
 const SAERSKILT_JUSTERING = 'Særskilt vederlagsjustering';
 const JUSTERING = 'Vederlagsjustering';
 const SAERSKILT_POST = 'den særskilte vederlagsjusteringen';
+/** «eks. mva.» én gang i brevet: i innledningen til svaret og over tabellen i kravet (V12 i brevform C). */
+const BELOEPENE_EKS_MVA = 'Beløpene i brevet er eks. mva.';
 
 /** Det særskilte kravet etter § 34.1.3 annet ledd, med ordene i bestemmelsen. */
 export const PRODUKTIVITET =
@@ -22,7 +24,7 @@ export const VEDERLAGSKRAVETS_ORDLYD = {
   kravpostbeskrivelse: (beskrivelse: string, pns?: string) =>
     `${beskrivelse}${pns ? ` (PNS ${pns})` : ''}.`,
   /** V12 i brevform C: én gang over tabellen, som i innledningen til svaret. */
-  beloepene: 'Beløpene i brevet er eks. mva.',
+  beloepene: BELOEPENE_EKS_MVA,
   enhetspriser: (post: string, justert: boolean | undefined) =>
     justert
       ? `Totalentreprenøren krever at ${post} gjøres opp etter kontraktens enhetspriser, justert etter NS 8407 punkt 34.3.2.`
@@ -151,7 +153,7 @@ const medHjemmelen = <T extends Record<string, { varselet: string; hjemmel: stri
 export const VEDERLAGSSVARETS_ORDLYD = {
   svaretGjelder: () => `kravet om ${KRAVET_OM}`,
   innledning: (brev: string) =>
-    `Byggherren svarer på totalentreprenørens krav om ${KRAVET_OM} i ${brev}. Beløpene i brevet er eks. mva.`,
+    `Byggherren svarer på totalentreprenørens krav om ${KRAVET_OM} i ${brev}. ${BELOEPENE_EKS_MVA}`,
   forholdet: 'Forholdet',
   varselet: 'Varselet om vederlagsjustering (punkt 34.1.2)',
   kravpostoverskrift: (navn: string, hjemmel: string) =>

@@ -1248,6 +1248,9 @@ export const kravposterUtenFastBeloep = (utfall: Utfall, krav: readonly Krav[]):
  * Om rad `r` under overskriften i tabellen over beløpene er summen: raden etter postene, når
  * tabellen har den (V7 i brevform C). Uten nøklene til postene er den siste raden summen (OV-U73).
  */
+/** Overskriften uten brevets nummer foran («3. Beløpene» blir «Beløpene»). */
+export const utenNummeret = (overskrift: string): string => overskrift.replace(/^\d+\.\s/, '');
+
 export const erSumraden = (r: number, rader: number, poster: readonly string[] | undefined) =>
   r >= (poster?.length ?? rader - 1);
 

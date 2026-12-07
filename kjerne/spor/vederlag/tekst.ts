@@ -262,7 +262,7 @@ function kravtabellen(k: Krav): Oversikten {
   const poster = posteneIOversikten(k);
   const rader = poster.map((p) => [
     p.kravpost?.pns ? `${p.navn} (PNS ${p.kravpost.pns})` : p.navn,
-    p.krevd === null ? ordetForOppgjoersformen(p, p.oppgjoersform) : kroner(tilTall(p.krevd)),
+    krevdICellen(p),
   ]);
   const beloepene = poster.flatMap((p) => (p.krevd === null ? [] : [p.krevd]));
   const rigg = krevdRigg(k);
@@ -414,6 +414,10 @@ function ordetForOppgjoersformen(p: PostenIOversikten, form: Oppgjoersform): str
   return svarordlyd.oppgjoersformICellen[form];
 }
 
+/** Cellen «Krevd» i kravet og svaret: beløpet, eller oppgjørsformen uten fast sum (V10, svar 1 A 07.12 i #2739). */
+const krevdICellen = (p: PostenIOversikten): string =>
+  p.krevd === null ? ordetForOppgjoersformen(p, p.oppgjoersform) : kroner(tilTall(p.krevd));
+
 /**
  * Cellen i svaret for en post uten godkjent beløp: oppgjørsformen byggherren godtar eller mener,
  * eller at byggherren krever et spesifisert tilbud uten å si hvilken oppgjørsform byggherren
@@ -491,7 +495,7 @@ function oversikt(
       // LV-U97 punkt 5: i et lag foran standpunktet rammer en innsigelse posten.
       return [
         p.navn,
-        p.krevd === null ? ordetForOppgjoersformen(p, p.oppgjoersform) : kroner(tilTall(p.krevd)),
+        krevdICellen(p),
         ...kolonner.map((lag) =>
           uten.lag === null || lag >= uten.lag ? ordet : svarordlyd.ikkeILagetICellen
         ),

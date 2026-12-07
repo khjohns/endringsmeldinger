@@ -10011,12 +10011,12 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2739b',
     feilklasse:
-      'cellen «Krevd» i vederlagskravet er tom for en post uten fast sum (svar 1 A 07.12 i #2739)',
+      'cellen «Krevd» i vederlagskravet og svaret er tom for en post uten fast sum (V10, svar 1 A 07.12 i #2739)',
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        '    p.krevd === null ? ordetForOppgjoersformen(p, p.oppgjoersform) : kroner(tilTall(p.krevd)),\n  ]);',
-        "    p.krevd === null ? '' : kroner(tilTall(p.krevd)),\n  ]);",
+        '  p.krevd === null ? ordetForOppgjoersformen(p, p.oppgjoersform) : kroner(tilTall(p.krevd));',
+        "  p.krevd === null ? '' : kroner(tilTall(p.krevd));",
       ],
     ],
     mal: [

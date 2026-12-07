@@ -5,7 +5,7 @@
   import type { Snippet } from 'svelte';
   import type { Avsnitt, Avsnittsdel, Brevhode, Part } from '#kjerne/typer.ts';
   import osloLogo from '@oslokommune/punkt-assets/dist/logos/oslologo.svg?inline';
-  import { erSumraden, underOverskriften } from './lesing';
+  import { erSumraden, underOverskriften, utenNummeret } from './lesing';
   import Utkaststempel from './Utkaststempel.svelte';
   import { MOTTATT } from './tekster';
   import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
@@ -71,11 +71,10 @@
    * Navnet på tabellen: overskriften i punktet, eller den nærmeste foran, når tabellen står under
    * overskriften i et annet punkt, som i vederlagskravet (LV-U97 punkt 6).
    */
-  const tabellnavnet = (i: number): string | undefined =>
-    avsnitt
-      .slice(0, i + 1)
-      .findLast((a) => a.overskrift)
-      ?.overskrift?.replace(/^\d+\.\s*/, '');
+  const tabellnavnet = (i: number): string | undefined => {
+    const o = avsnitt.findLast((a, j) => j <= i && a.overskrift)?.overskrift;
+    return o && utenNummeret(o);
+  };
   const deresVerdier = $derived(deresWebsak ? [...deresRef, deresWebsak] : deresRef);
 </script>
 
