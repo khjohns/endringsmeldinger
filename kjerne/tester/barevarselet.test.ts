@@ -103,7 +103,7 @@ describe('svaret bare på varselet etter punkt 33.4 når kravet er varselet (VS-
     const { s, krav } = medFristkravet();
     s.send('BH', brev('frist', krav, { varslet_i_tide: true }));
     expect(brevet(s)[1]).toBe(
-      `1. Varselet om fristforlengelse (punkt 33.4)\n\nByggherren gjør ikke gjeldende at varselet om fristforlengelse etter NS 8407 punkt 33.4 i ${brev2} kom for sent.`
+      `1. Varselet om fristforlengelse (punkt\u00a033.4)\n\nByggherren gjør ikke gjeldende at varselet om fristforlengelse etter NS 8407 punkt\u00a033.4 i ${brev2} kom for sent.`
     );
   });
 
