@@ -44129,3 +44129,30 @@ navn = "B"
 tekst = '''
 Vedtaket blir stående som det er.'''
 forkastet = true
+
+[[gruppe.vedtak]]
+id = "OV-U137"
+dato = 2026-12-07
+hvem = "oppdragsgiver"
+kilde = ["#2738", "#2768"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst 07.12 av orkestratoren, etter det åpne spørsmålet i PR #2768. Ordrett: «Det tilbudte beløpet i kolonnen «Krevd» når byggherren ikke godtar tilbudet om fast sum. LV-U97 punkt 2 sier at tabellen viser «det krevde beløpet fra kravet» for hver kravpost. Prototypen viser beløpet. OV-U115 punkt 24 sier at brevet i dette tilfellet «sier at tilbudet ikke er akseptert, og hvilken oppgjørsform byggherren mener, og sier ikke noe om det tilbudte beløpet». LV-U97 sier ikke at den endrer punkt 24.» Om valget, ordrett: «Valget avgjør hva svaret viser når byggherren avslår et tilbud. Velger du A, fører jeg presiseringen som et vedtak og merger #2768 etterpå. Velger du B, retter økta tabellen først.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 07.12, ordrett: «A».'''
+forhold = [{ art = "presiserer", vedtak = "ov-u115" }, { art = "presiserer", vedtak = "lv-u97" }]
+folge = '''
+Presiserer OV-U115 punkt 24 for tabellen etter LV-U97 punkt 2.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+«Krevd» viser det tilbudte beløpet, som de andre postene. Kolonnen gjengir totalentreprenørens krav. Byggherren tar ikke stilling til beløpet, og cellen for godkjent beløp er tom. Det krever et vedtak om at OV-U115 punkt 24 presiseres for tabellen: punktet gjelder det byggherren meddeler om beløpet, ikke gjengivelsen av kravet i tabellen.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Cellen viser «Tilbud» eller en strek i stedet for beløpet. Punkt 24 står uendret.'''
+forkastet = true
