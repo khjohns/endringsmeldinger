@@ -644,19 +644,23 @@ describe('innsigelsen mot varselet etter punkt 33.4 i svaret på fristkravet (VS
     type: 'send_varsel',
     varsler: [{ hjemmel: '33.4' }],
   });
-  const paaVarselet = (varslet_i_tide: boolean) =>
-    skrevet(medVarselet, 'BH', {
-      type: 'brev',
-      svar: [
-        {
-          spor: 'frist',
-          gjelder: utledJournal(medVarselet, KJERNE).spor.frist.varsler['33.4']!.id,
-          vurderinger: { varslet_i_tide },
-          resultat: {},
-          regelversjon: KJERNE.regler.versjon,
-        },
-      ],
+  const svarPaaVarselet = (varslet_i_tide: boolean) => ({
+    spor: 'frist',
+    gjelder: utledJournal(medVarselet, KJERNE).spor.frist.varsler['33.4']!.id,
+    vurderinger: { varslet_i_tide },
+    resultat: {},
+    regelversjon: KJERNE.regler.versjon,
+  });
+  // VS-U110: «i tide» i svaret på varselet gir opp påberopelsen i et svar før.
+  const paaVarselet = (varslet_i_tide: boolean) => {
+    const forSent = skrevet(medVarselet, 'BH', { type: 'brev', svar: [svarPaaVarselet(false)] });
+    if (!varslet_i_tide) return forSent;
+    return skrevet(forSent, 'BH', {
+      type: 'revisjon',
+      erstatter: utledJournal(forSent, KJERNE).spor.frist.svarPaaVarsler[0]!.id,
+      svar: svarPaaVarselet(true),
     });
+  };
   const kravEtter = (journal: Journalrad[]) =>
     skrevet(journal, 'TE', {
       type: 'krav',
@@ -706,7 +710,7 @@ describe('innsigelsen mot varselet etter punkt 33.4 i svaret på fristkravet (VS
     expect(screen.getByRole('radio', { name: 'Kom for sent' })).not.toBeChecked();
   });
 
-  it('kontrollsak: etter «kom i tide» i svaret på varselet står valget om varselet tomt (S1-A, U-14)', async () => {
+  it('kontrollsak: etter at svaret på varselet ga opp innsigelsen, står valget om varselet tomt (S1-A, U-14)', async () => {
     await svarskjemaet(kravEtter(paaVarselet(true)));
     expect(screen.queryByText(/^Du har gjort gjeldende i brev/)).toBeNull();
     expect(screen.getByRole('radio', { name: 'Kom i tide' })).not.toBeChecked();
