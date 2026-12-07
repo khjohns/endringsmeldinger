@@ -3215,9 +3215,11 @@ const MUTASJONER: Mutasjon[] = [
         "    const plass = p.art === 'oppgjoersform' ? null : plassen(p.id);",
       ],
     ],
+    // LV-U97: beløpet står i tabellen og bærer ikke laget i teksten, så målene er svar der
+    // oppgjørsformen alene står bak innsigelsen.
     mal: [
-      '§ 34.1.2 «nei»: byggherren påberoper prinsipalt at varselet kom for sent',
-      'avslått forhold gir beløpet etiketten for andre lag, som brevet',
+      '§ 34.2.2 «nei» sammen med preklusjon etter § 34.1.2: oppgjørsformen står subsidiært',
+      'varselet etter § 34.1.3 for sent uten fast sum: prinsipalt tapt retten til påløpte utgifter',
     ],
   },
   {
