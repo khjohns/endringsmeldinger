@@ -105,7 +105,7 @@ async function fyllIrregulaerEndring({ beskrivelse = BESKRIVELSE } = {}) {
   await fireEvent.input(screen.getByLabelText('Beskrivelse av pålegget'), {
     target: { value: beskrivelse },
   });
-  await fireEvent.input(screen.getByLabelText('Dato du mottok pålegget'), {
+  await fireEvent.input(screen.getByLabelText('Når mottok totalentreprenøren pålegget?'), {
     target: { value: '2026-09-15' },
   });
 }
@@ -155,28 +155,30 @@ describe('skjemaet for ny sak (BF-05)', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it('F-4: mangler datoen pålegget ble mottatt, står «Oppgi når du mottok pålegget.»', async () => {
+  it('F-4: mangler datoen pålegget ble mottatt, står «Oppgi når totalentreprenøren mottok pålegget.»', async () => {
     aapne();
     await velgForhold(ENDRINGER, /^Irregulær endring/);
     await fireEvent.input(screen.getByLabelText('Tittel på saken'), { target: { value: 'T' } });
     await seBrevet();
-    expect(screen.getAllByText('Oppgi når du mottok pålegget.').length).toBe(2);
+    expect(screen.getAllByText('Oppgi når totalentreprenøren mottok pålegget.').length).toBe(2);
   });
 
   it('F-4: feilmeldingen for datoen navngir samme hendelse som ledeteksten, også i en endring som ikke er et pålegg (F-5, #2572)', async () => {
     aapne();
     await velgForhold(ENDRINGER, /^Endrede offentlige gebyrer og avgifter/);
-    expect(screen.getByLabelText('Dato du ble klar over forholdet')).toBeTruthy();
+    expect(screen.getByLabelText('Når ble totalentreprenøren klar over forholdet?')).toBeTruthy();
     await fireEvent.input(screen.getByLabelText('Tittel på saken'), { target: { value: 'T' } });
     await seBrevet();
-    expect(screen.getAllByText('Oppgi når du ble klar over forholdet.').length).toBe(2);
+    expect(
+      screen.getAllByText('Oppgi når totalentreprenøren ble klar over forholdet.').length
+    ).toBe(2);
   });
 
   it('F-5/VS-U26: ved svikt følger ledetekstene forholdet', async () => {
     aapne();
     await velgForhold(SVIKT, /^Manglende medvirkning/);
     expect(screen.getByLabelText('Beskrivelse av forholdet')).toBeTruthy();
-    expect(screen.getByLabelText('Dato du ble klar over forholdet')).toBeTruthy();
+    expect(screen.getByLabelText('Når ble totalentreprenøren klar over forholdet?')).toBeTruthy();
     expect(
       screen.queryByText(/allerede varslet byggherren på annen måte etter punkt 32.2/)
     ).toBeNull();
@@ -244,7 +246,7 @@ describe('skjemaet for ny sak (BF-05)', () => {
   it('skissen versjon 3 og F-5: beskrivelsen, datoen og vedlegget står før forholdet er valgt, uten spørsmål om punkt 32.2', async () => {
     aapne();
     expect(screen.getByLabelText('Beskrivelse av pålegget')).toBeTruthy();
-    expect(screen.getByLabelText('Dato du mottok pålegget')).toBeTruthy();
+    expect(screen.getByLabelText('Når mottok totalentreprenøren pålegget?')).toBeTruthy();
     expect(screen.getByLabelText('Vedlegg, Valgfri', { selector: 'input' })).toBeTruthy();
     expect(
       screen.queryByText(/allerede varslet byggherren på annen måte etter punkt 32.2/)
