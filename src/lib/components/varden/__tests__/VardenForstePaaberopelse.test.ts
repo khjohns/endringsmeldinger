@@ -48,7 +48,7 @@ describe('den første påberopelsen i en sak uten påberopelse (#2680)', () => {
     await fireEvent.input(screen.getByLabelText('Beskrivelse av pålegget'), {
       target: { value: 'Byggherren påla teglforblending i stedet for platekledning.' },
     });
-    await fireEvent.input(screen.getByLabelText('Dato du mottok pålegget'), {
+    await fireEvent.input(screen.getByLabelText('Når mottok totalentreprenøren pålegget?'), {
       target: { value: '2026-09-15' },
     });
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));

@@ -47,9 +47,11 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
       svar('frist', s.krav('frist'), vurderinger) as Svarutkast & { spor: 'frist' },
       s.u(),
       KJERNE.regler
-    ).standpunkter.map(({ art, hjemmel, gjelder, ...rest }) => ({
+    ).standpunkter.map(({ art, hjemmel, gjelder, iBrevet, ...rest }) => ({
       standpunkt: [art, hjemmel].filter(Boolean).join(' '),
       ...(gjelder === undefined ? {} : { gjelder: gjelder === fristen(s) ? 'fristen' : gjelder }),
+      // VS-U108: bare standpunktet som ikke står i brevet, viser feltet.
+      ...(iBrevet ? {} : { iBrevet }),
       ...rest,
     }));
   const fristen = (s: ReturnType<typeof sak>) =>
@@ -60,6 +62,7 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
     expect(lagene(s, { frister: [{}] })).toEqual([
       {
         standpunkt: 'rettidighet 33.4',
+        iBrevet: false,
         besvart: false,
         virkning: 'uten_virkning',
         etikett: null,
@@ -153,11 +156,22 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
     ]);
   });
 
+  it('VS-U108: varselet etter § 33.4 i tide uten påberopelse før står ikke i brevet, og for sent står det (#2736)', () => {
+    const s = saken({ resultat: 'godkjent' });
+    const varselet = (iTide: boolean) =>
+      lagene(s, { frist_varsel_ok: iTide, frister: [{}] }).find(
+        (p) => p.standpunkt === 'rettidighet 33.4'
+      );
+    expect(varselet(true)).toMatchObject({ besvart: true, iBrevet: false });
+    expect(varselet(false)).not.toHaveProperty('iBrevet');
+  });
+
   it('avslått forhold står foran sporet: dagene står subsidiært med avslaget foran (OV-U32, S1-A)', () => {
     const s = saken({ resultat: 'avslaatt' });
     expect(lagene(s, { vilkar_oppfylt: false, frister: [{}] })).toEqual([
       {
         standpunkt: 'rettidighet 33.4',
+        iBrevet: false,
         besvart: false,
         virkning: 'uten_virkning',
         etikett: null,
@@ -398,10 +412,15 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
       ) as never,
       s.u(),
       KJERNE.regler
-    ).standpunkter.map(({ art, hjemmel, saerskilt, ...rest }) => {
+    ).standpunkter.map(({ art, hjemmel, saerskilt, iBrevet, ...rest }) => {
       // Kravposten står i sin egen test under; her er det lagene som prøves.
       delete rest.gjelder;
-      return { standpunkt: [art, hjemmel ?? saerskilt].filter(Boolean).join(' '), ...rest };
+      return {
+        standpunkt: [art, hjemmel ?? saerskilt].filter(Boolean).join(' '),
+        // VS-U108: bare standpunktet som ikke står i brevet, viser feltet.
+        ...(iBrevet ? {} : { iBrevet }),
+        ...rest,
+      };
     });
 
   it('med to kravposter sier hvert lag for beløpet og oppgjørsformen hvilken kravpost det gjelder (KA-U57 (c) og (d))', () => {
@@ -516,6 +535,7 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
       [
         {
           standpunkt: 'rettidighet 34.1.2',
+          iBrevet: false,
           besvart: true,
           virkning: 'uten_virkning',
           etikett: null,

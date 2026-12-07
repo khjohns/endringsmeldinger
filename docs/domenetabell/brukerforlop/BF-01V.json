@@ -163,7 +163,7 @@
             "staar": "Brev 5 er sendt"
           },
           {
-            "staar": "Ikke bekreftet levert til prosjekthotellet ennå."
+            "staar": "Ikke bekreftet levert til Catenda ennå."
           }
         ]
       },
@@ -179,21 +179,21 @@
             "staar": "Brev 5 er sendt"
           },
           {
-            "staar": "Ikke bekreftet levert til prosjekthotellet ennå."
+            "staar": "Ikke bekreftet levert til Catenda ennå."
           },
           {
             "klikk": "Vis levert",
             "tilstand": "sendt-levert"
           },
           {
-            "staar": "Levert til prosjekthotellet 8. okt 2026 kl. 10.05."
+            "staar": "Levert til Catenda 8. okt 2026 kl. 10.05."
           },
           {
             "klikk": "Vis stanset",
             "tilstand": "sendt-stanset"
           },
           {
-            "staar": "Leveringen til prosjekthotellet er stanset"
+            "staar": "Leveringen til Catenda er stanset"
           },
           {
             "staar": "Svaret påberoper at varselet kom for sent, og er et varsel med frist."
@@ -366,6 +366,11 @@
       "dato": "2026-11-28",
       "forhold": "#2443",
       "hva": "Valget om varselet heter «Kom i tide» og «Kom for sent», som i de andre svarskjemaene. Det forventede resultatet er uendret."
+    },
+    {
+      "dato": "2026-12-07",
+      "forhold": "#2673",
+      "hva": "Leveringen heter «Levert til Catenda», ikke «Levert til prosjekthotellet» (oppdragsgiver 04.12). Det forventede resultatet er ellers uendret."
     }
   ]
 }
