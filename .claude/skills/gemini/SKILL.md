@@ -229,7 +229,7 @@ Claude bruker også denne kontrollen når Codex bygger. Byggeprofilen står i
 
 Gemini vurderer funnene etter stoppregelen og retter dem som skal rettes i PR-en. Claude
 kontrollerer vurderingen og gjør det som skjer på GitHub. Stoppregelen og utfallene står i
-[leveranseskillen, «Review og funn»](../leveranse/SKILL.md#review-og-funn), og bare der.
+[leveranseskillen, «Review og funn»](../leveranse/klar.md#review-og-funn), og bare der.
 
 1. **Bestillingen** har funnene ordrett fra `/code-review`, og diffen PR-en gjelder
    (`git diff main...HEAD`). Den har også de åpne `review-oppfølging`-issuene med sjekklistene,

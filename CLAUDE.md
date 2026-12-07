@@ -286,7 +286,7 @@ vedtak kan bare stå sammen med posten som opphever det, eller i en test merket 
 | Invarianter og regler som står seg | Denne fila |
 | Beviset: auditer, design, reviewer, oppdrag, og gjennomføringsnotater ved særskilt behov eller bestilling | `docs/`, med det historiske underlaget i `docs/historikk/`, i formen [`.claude/rules/dokumentasjon.md`](.claude/rules/dokumentasjon.md) beskriver |
 | Regler som bare gjelder én del av treet: databasen, testene, tilgangen, kjernen, `docs/` | `.claude/rules/`, som lastes når du arbeider der |
-| Leveranseprosedyren: akseptkriterier, eierskap, utfasing, review, stoppregelen for funn og bevis før en PR er klar | [Leveranseskillen](.claude/skills/leveranse/SKILL.md). PR- og oppgavemalene i `.github/` samler beviset, men eier ingen regler |
+| Leveranseprosedyren: akseptkriterier, eierskap, utfasing, review, stoppregelen for funn og bevis før en PR er klar | [Leveranseskillen](.claude/skills/leveranse/SKILL.md), med reviewet, stoppregelen og beviset i [`klar.md`](.claude/skills/leveranse/klar.md). PR- og oppgavemalene i `.github/` samler beviset, men eier ingen regler |
 | Beslutningene for visningen: retning, tokens i bruk, mønstre og vedtakene som styrer farge og ord. Metoden for frontendarbeid | [`.interface-design/system.md`](.interface-design/system.md). Felleskomponentene står i [komponentkatalogen](.interface-design/komponenter.md), generert av hodekommentarene i komponentene. Verdiene står i `theme.css`. Metoden står i [interface-design-skillen](.claude/skills/interface-design/SKILL.md) |
 | Kommandoene for tester, typesjekk og verktøykjeden, og omveiene i skyøkta | [Miljø-skillen](.claude/skills/miljo/SKILL.md). Reglene står i «Miljø» |
 | Hurtigbufferen, kontekstgrensene, reviewet i byggeøkta og tilstanden i en skyøkt, og de faste reglene for en orkestrert arbeidsøkt | [Arbeidsøkt-skillen](.claude/skills/arbeidsokt/SKILL.md). Regelen om at hver skyøkt leser den, står øverst i denne fila |
@@ -329,9 +329,11 @@ mulig konsekvens under beskrevne forutsetninger, ikke observert hendelse.
 Ingen produksjonskode endres uten at det er bedt om det. Auditrunder leverer
 dokumenter og reproduksjonstester, ikke rettinger.
 
-**Les og følg [leveranseskillen](.claude/skills/leveranse/SKILL.md) to ganger:
-før kode endres i en implementerings- eller refaktoreringsoppgave, og igjen før
-en PR meldes klar.** En PR som ikke har gått gjennom den, er ikke klar.
+**Les og følg leveranseskillen i to deler:
+[første del](.claude/skills/leveranse/SKILL.md) før kode endres i en implementerings-
+eller refaktoreringsoppgave, og [`klar.md`](.claude/skills/leveranse/klar.md) når reviewet
+starter og før en PR meldes klar.** Les ikke `klar.md` før reviewet starter. En PR som ikke
+har gått gjennom begge, er ikke klar.
 Bruk [PR-malen](.github/pull_request_template.md), også ved opprettelse via
 CLI eller API. Arkitekturoppgaver kan bruke
 [oppgavemalen](.github/ISSUE_TEMPLATE/arkitekturendring.md); eksisterende
@@ -348,7 +350,7 @@ For en diff som bare rører `docs/`, skillene og `CLAUDE.md`, avgjør orkestrato
 økta selv når den ikke er orkestrert, om det er verdt det (#1338). Nivået, reviewet av samspillet mellom reglene, `/simplify`,
 ryddingen og reviewet av visningen, kjøringen av den ekte saksruta og stoppregelen for
 funn står i
-[leveranseskillen, «Review og funn»](.claude/skills/leveranse/SKILL.md#review-og-funn).
+[leveranseskillen, «Review og funn»](.claude/skills/leveranse/klar.md#review-og-funn).
 
 **Et review leter etter det som gir feil resultat, ikke etter alt som kan forbedres.**
 Hvert funn har et konkret scenario med gyldig tilstand og inndata, og en kilde for at

@@ -71,7 +71,7 @@ verktøysvar tidlig i økta leses på nytt i hvert kall etter det
   uten `limit` i hovedtråden, og `CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS` i
   innstillingene gir første side av en stor fil (#2551).
 - **Review i byggeøkta.** Byggeøkta kjører `/code-review` og rettingene selv, etter
-  [leveranseskillen, «Review og funn»](../leveranse/SKILL.md#review-og-funn), og
+  [leveranseskillen, «Review og funn»](../leveranse/klar.md#review-og-funn), og
   markerer PR-en klar når reviewet er gjort og de lokale sjekkene er grønne. Den har
   konteksten som trengs for å rette funnene, og en ny økt måtte bygge den opp igjen.
   Reviewet av samspillet mellom reglene krever ny kontekst og gjøres av en subagent som
@@ -121,7 +121,7 @@ verktøysvar tidlig i økta leses på nytt i hvert kall etter det
   prøvd mot grenen til den første. Blir feilinnføringene røde på den første, rettes de der,
   og den neste oppdateres på nytt. En rad i «Funn og utfall» viser ikke til den første PR-en,
   som lukkes før denne merges (#2672); se
-  [leveranseskillen, «Review og funn»](../leveranse/SKILL.md#review-og-funn). Hver PR har
+  [leveranseskillen, «Review og funn»](../leveranse/klar.md#review-og-funn). Hver PR har
   sin egen kjøring som bevis, og kjøringene går samtidig.
 - **Ikke abonner på PR-en** (`subscribe_pr_activity`), med mindre oppdragsgiver ber om
   det. Hver hendelse vekker økta og leser hele konteksten på nytt, også en grønn
