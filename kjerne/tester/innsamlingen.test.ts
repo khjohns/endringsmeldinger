@@ -1,8 +1,9 @@
 /**
  * Sammenligningen for innsamleren av innsigelsene som sto før brevet (#2750, forventet resultat 3
  * og 4): de seks gamle innsamlingene og `innsigelseneFoer` kjøres på hvert brev i
- * startjournalene, brukerforløpene og sakene nedenfor, og skal gi samme svar. De gamle står her
- * som kopier av koden på `main` ved `addfcc4`, så sammenligningen står etter at de er fjernet.
+ * startjournalene, brukerforløpene og sakene nedenfor, og skal gi samme svar, unntatt tilfellene
+ * VS-U111 og VS-U112 avgjør. De gamle står her som kopier av koden på `main` ved `addfcc4`, så
+ * sammenligningen står etter at de er fjernet.
  * Testen fjernes ikke før PR-en er reviewet.
  */
 
@@ -561,14 +562,14 @@ describe('kjeden over `erstatter` i sammenligningen (#2750, forventet resultat 4
 
 /**
  * Brevene der kjeden over `erstatter` og innsamleren gir ulikt svar (reviewet av samspillet mellom
- * reglene i #2753). Avviket venter på oppdragsgiver, og testen viser begge svarene uten å velge.
+ * reglene og Codex-reviewet i #2753). Innsamleren gir svaret etter VS-U111 og VS-U112.
  */
-describe('avvikene mellom kjeden over `erstatter` og innsamleren, som venter på svar (#2753)', () => {
+describe('der kjeden over `erstatter` og innsamleren gir ulikt svar, gjelder innsamleren (VS-U111, VS-U112)', () => {
   const avvikene = (journal: Journalrad[]) =>
     sammenlign(journal, {}).map(({ sted, gammelt, nytt }) => ({ sted, gammelt, nytt }));
 
   it.each(['33.4', '34.1.2'] as const)(
-    'et nytt svar lagt til med en dag før svaret det erstatter, etter punkt %s: kjeden viser til det erstattede svaret, innsamleren til svaret sendt først',
+    'VS-U111: et nytt svar lagt til med en dag før svaret det erstatter, etter punkt %s: brevet viser til innsigelsen i brevet sendt først',
     (hjemmel) => {
       const { s, spor, varsel } = medVarselet(hjemmel);
       // Varselet er sendt 3. oktober, og det første svaret 4. oktober.
@@ -583,7 +584,7 @@ describe('avvikene mellom kjeden over `erstatter` og innsamleren, som venter på
     }
   );
 
-  it('et nytt svar lagt til samme dag med «i tide» etter punkt 34.1.2: kjeden ser oppgivelsen, innsamleren lar innsigelsen fra samme dag stå (OV-U104)', () => {
+  it('VS-U112: et nytt svar lagt til samme dag med «i tide» etter punkt 34.1.2 gir ikke opp innsigelsen, og det nye brevet gir den opp uttrykkelig', () => {
     const { s, spor, varsel } = medVarselet('34.1.2');
     s.send('BH', { type: 'brev', svar: [svaretPaaVarselet(spor, varsel, false)] });
     const foerste = s.journal.at(-1)!.event_id;
@@ -593,7 +594,7 @@ describe('avvikene mellom kjeden over `erstatter` og innsamleren, som venter på
       { sted: 'rettidighetIVarselet', gammelt: undefined, nytt: foerste },
     ]);
   });
-  it('et svar lagt til og en oppgivelse fra løsningen samme dag, og en ny påberopelse dagen etter, etter punkt 34.1.2: kjeden leser en ny påberopelse, innsamleren en gjentakelse av den første (Codex-reviewet)', () => {
+  it('VS-U112: etter et svar lagt til og en oppgivelse fra løsningen samme dag etter punkt 34.1.2, viser en ny påberopelse dagen etter til innsigelsen i brevet lagt til (Codex-reviewet)', () => {
     const { s, spor, varsel } = medVarselet('34.1.2');
     // Svaret lagt til og oppgivelsen fra løsningen er begge sendt 4. oktober.
     s.send(
