@@ -29,6 +29,7 @@ import {
   tilbud,
   utenFelt,
 } from './brevsak.ts';
+import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 
 describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, OV-U32, OV-U33)', () => {
   /** Forholdet, BHs svar på det og fristkravet med varselet etter § 33.4 i et tidligere brev. */
@@ -45,7 +46,7 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
   const lagene = (s: ReturnType<typeof sak>, vurderinger: Data) =>
     lagForUtkastet(
       svar('frist', s.krav('frist'), vurderinger) as Svarutkast & { spor: 'frist' },
-      s.u(),
+      sakenNaa(s.u()),
       KJERNE.regler
     ).standpunkter.map(({ art, hjemmel, gjelder, iBrevet, ...rest }) => ({
       standpunkt: [art, hjemmel].filter(Boolean).join(' '),
@@ -297,7 +298,7 @@ describe('forutsetningene i forholdssvaret (#2181, OV-U32, OV-U33, GR-U11)', () 
   const lagene = (s: ReturnType<typeof sak>, vurderinger: Data) =>
     lagForUtkastet(
       svar('forhold', s.krav('forhold'), vurderinger) as Svarutkast & { spor: 'forhold' },
-      s.u(),
+      sakenNaa(s.u()),
       KJERNE.regler
     );
 
@@ -410,7 +411,7 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
         s.krav('vederlag'),
         medKravpostIder(vurderinger, s.u().spor.vederlag.gjeldendeKrav)
       ) as never,
-      s.u(),
+      sakenNaa(s.u()),
       KJERNE.regler
     ).standpunkter.map(({ art, hjemmel, saerskilt, iBrevet, ...rest }) => {
       // Kravposten står i sin egen test under; her er det lagene som prøves.
@@ -451,7 +452,7 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
           s.u().spor.vederlag.gjeldendeKrav
         )
       ) as never,
-      s.u(),
+      sakenNaa(s.u()),
       KJERNE.regler
     );
     expect(
@@ -625,7 +626,7 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
           s.u().spor.vederlag.gjeldendeKrav
         )
       ) as never,
-      s.u(),
+      sakenNaa(s.u()),
       KJERNE.regler
     );
     const justeringen = (id: string) =>
@@ -771,7 +772,7 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
           s.u().spor.vederlag.gjeldendeKrav
         )
       ) as never,
-      s.u(),
+      sakenNaa(s.u()),
       KJERNE.regler
     );
     const finn = (art: string, hjemmel?: string) =>
@@ -850,7 +851,7 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
           s.krav('vederlag'),
           medKravpostIder(vurderinger, s.u().spor.vederlag.gjeldendeKrav)
         ) as never,
-        s.u(),
+        sakenNaa(s.u()),
         KJERNE.regler
       );
 
@@ -981,7 +982,11 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
     ]);
     let lag: ReturnType<typeof lagForUtkastet>;
     try {
-      lag = lagForUtkastet(utkastet(s, spor, vurderinger) as Svarutkast, s.u(), KJERNE.regler);
+      lag = lagForUtkastet(
+        utkastet(s, spor, vurderinger) as Svarutkast,
+        sakenNaa(s.u()),
+        KJERNE.regler
+      );
     } catch (e) {
       // Et kast er en feil i lagene, ikke i oppsettet, så testen feiler som en assertion.
       expect.fail(`lagene kastet: ${String(e)}`);
@@ -1056,7 +1061,11 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
       ubesvart(s, 'frist', { ...v, begrunnelse_ikke_svar: undefined }),
       'kontrollsak: uten standpunktet er spørsmålet ubesvart'
     ).toEqual(['foresporsel_svar_ok']);
-    const lag = lagForUtkastet(utkastet(s, 'frist', v) as Svarutkast, s.u(), KJERNE.regler);
+    const lag = lagForUtkastet(
+      utkastet(s, 'frist', v) as Svarutkast,
+      sakenNaa(s.u()),
+      KJERNE.regler
+    );
     expect(lag.standpunkter.find((x) => x.art === 'ikke_svar')).toMatchObject({
       besvart: true,
       virkning: 'uten_virkning',
@@ -1064,7 +1073,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
     // VS-U88 punkt 8: med begge svarene gir lagene en ugyldig rad, ikke en feil.
     const begge = { ...v, foresporsel_svar_ok: false };
     expect(() =>
-      lagForUtkastet(utkastet(s, 'frist', begge) as Svarutkast, s.u(), KJERNE.regler)
+      lagForUtkastet(utkastet(s, 'frist', begge) as Svarutkast, sakenNaa(s.u()), KJERNE.regler)
     ).not.toThrow();
     expect(ugyldig(s, 'frist', begge)).toEqual(['foresporsel_svar_ok']);
   });
@@ -1094,7 +1103,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
       frister: [{ dager: 20 }],
     };
     const utkast = { ...(utkastet(s, 'frist', v) as Svarutkast), gjelder: kravet };
-    const lag = lagForUtkastet(utkast, s.u(), KJERNE.regler, dagen);
+    const lag = lagForUtkastet(utkast, sakenPaaDagen(s.u(), dagen), KJERNE.regler);
     expect(lag.standpunkter.find((x) => x.art === 'ikke_svar')).toMatchObject({ besvart: true });
   });
 
@@ -1560,7 +1569,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
     const oppgjoersformen = (vurderinger: Data) =>
       lagForUtkastet(
         utkastet(s, 'vederlag', vurderinger) as Svarutkast,
-        s.u(),
+        sakenNaa(s.u()),
         KJERNE.regler
       ).standpunkter.find((x) => x.art === 'oppgjoersform')?.besvart;
     expect(oppgjoersformen(v)).toBe(false);
