@@ -1728,13 +1728,13 @@
     {
       "id": "KA-03",
       "tilfelle": "TE sender en ny kravversjon etter et fullt godkjent svar.",
-      "forventet": "Den nye kravversjonen avvises, og journalen er uendret. Svaret godkjente hele kravet, så partene er enige ved sammenfall, og enigheten binder begge parter. TE kan trekke kravet (KA-26). Et krav på nytt grunnlag går i en ny sak.",
+      "forventet": "Den nye kravversjonen tas imot og venter på nytt svar. Den registrerte enigheten bevares og vises, og visningen viser at den nye versjonen avviker fra den. TE kan trekke kravet (KA-26). Et krav på nytt grunnlag går i en ny sak.",
       "bh_standpunkt": "Godkjent, for kravversjonen svaret gjaldt.",
-      "rettslig_virkning": "Enigheten står.",
+      "rettslig_virkning": "Løsningen avgjør ikke om enigheten står (MM-U50).",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
-        "KA-U7",
+        "KA-U52",
         "MM-U34",
         "GR-U7",
         "KA-U6"
@@ -1759,13 +1759,13 @@
     {
       "id": "KA-05",
       "tilfelle": "TE sender en ny kravversjon etter å ha godtatt et avslag.",
-      "forventet": "Den nye kravversjonen avvises, og journalen er uendret. Et godtatt avslag er en enighet på byggherrens premisser.",
+      "forventet": "Den nye kravversjonen tas imot og venter på nytt svar. Den registrerte enigheten bevares og vises, og visningen viser at den nye versjonen avviker fra den. Et godtatt avslag er en enighet på byggherrens premisser.",
       "bh_standpunkt": "Avslaget TE har godtatt.",
-      "rettslig_virkning": "Enigheten binder begge parter.",
+      "rettslig_virkning": "Løsningen avgjør ikke om enigheten står (MM-U50).",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
-        "KA-U7",
+        "KA-U52",
         "MM-U34",
         "KA-U1"
       ],
