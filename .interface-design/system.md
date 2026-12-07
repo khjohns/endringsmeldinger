@@ -309,6 +309,13 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   post uten fast beløp har oppgjørsformen i cellene, «Regningsarbeid» eller «Enhetspriser», og
   ikke «0 kr» (V10). «Sum» står sist med minst to poster med beløp. Beløpet står ikke i en
   setning ved posten.
+- **Tabellen i vederlagskravet** står under overskriften «Vederlagsjustering», etter setningen
+  «Beløpene i brevet er eks. mva.», som står én gang i brevet (V12,
+  [LV-U97](../docs/plans/vedtak.md#lv-u97) punkt 6). Kolonnene er «Post» og «Krevd», med samme
+  celler som i svaret. Den særskilte vederlagsjusteringen og rigg og drift er rader. En kravpost
+  med prisnummer har det i parentes i raden. En post med bare et tilbud har bare raden. En post
+  etter en beregningsregel har sitt punkt under tabellen, med varselet og anslaget eller
+  overslaget. Setningen om tilbudet etter punkt 34.2.1 står sist. Tabellen har navnet fra overskriften over den.
 - **Hindringen i fristsvaret** står i laget kjernen gir den etter
   [KA-U84](../docs/plans/vedtak.md#ka-u84). Brevet viser vilkåret med henvisning til punktet
   om innsigelsen. Oversikten bruker vilkåret fra laget under «For alle fristene».

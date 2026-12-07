@@ -9078,7 +9078,7 @@ const MUTASJONER: Mutasjon[] = [
         "laastMedOppbygning({ overskrift, oppbygning })!.replace('\\n\\n', '\\n')",
       ],
     ],
-    mal: ['skriver kravpostens betegnelse og fortsettelse fra samme kilde'],
+    mal: ['skriver tabellen under overskriften i svaret fra samme kilde'],
   },
   {
     id: 'F1173a',
@@ -9521,9 +9521,10 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F2624a',
-    feilklasse: 'brevteksten sier at totalentreprenøren krever beløpet i tilbudet (#2624)',
+    feilklasse:
+      'brevteksten sier ikke at kravet for en post med fast sum er et tilbud (#2624, KA-U61, LV-U97 punkt 6)',
     fil: `${K}/spor/vederlag/ordlyd.ts`,
-    endringer: [['Totalentreprenøren tilbyr ${beloep}', 'Totalentreprenøren krever ${beloep}']],
+    endringer: [['er et tilbud etter NS 8407 punkt 34.2.1.`', 'er et krav.`']],
     mal: ['vederlaget er et tilbud uten merverdiavgift'],
   },
   {
@@ -9757,7 +9758,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'innledningen i en ny kravversjon tar standpunktet til svaret som begrunnelse (LV-U95, #2720)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['tekst.utdypningensPunkt, [INNLEDNINGEN]);', 'tekst.utdypningensPunkt);']],
+    endringer: [['      INNLEDNINGEN,\n      OVERSIKTEN,\n    ]);', '      OVERSIKTEN,\n    ]);']],
     mal: [
       'en ny vederlagsversjon med en begrunnelse i innledningen avvises',
       'en ny fristversjon med en begrunnelse i innledningen avvises',
@@ -10008,6 +10009,78 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [['...[...formene.values()].map((f) => f.lag)]', ']']],
     mal: ['varselet etter § 34.1.3 for sent uten fast sum'],
+  },
+  {
+    id: 'F2739a',
+    feilklasse:
+      'tabellen i vederlagskravet har ikke summen med minst to poster med beløp (LV-U97 punkt 6, V7 i brevform C)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [
+      [
+        '      ...(beloepene.length < 2 ? [] : [[svarordlyd.oversiktSum',
+        '      ...(true ? [] : [[svarordlyd.oversiktSum',
+      ],
+    ],
+    mal: ['en post uten fast sum har oppgjørsformen i cellen og beholder punktet'],
+  },
+  {
+    id: 'F2739b',
+    feilklasse:
+      'cellen «Krevd» i vederlagskravet og svaret er tom for en post uten fast sum (V10, svar 1 A 07.12 i #2739)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [
+      [
+        '  p.krevd === null ? ordetForOppgjoersformen(p, p.oppgjoersform) : kroner(tilTall(p.krevd));',
+        "  p.krevd === null ? '' : kroner(tilTall(p.krevd));",
+      ],
+    ],
+    mal: [
+      'en post uten fast sum har oppgjørsformen i cellen og beholder punktet',
+      'den særskilte vederlagsjusteringen er en rad',
+    ],
+  },
+  {
+    id: 'F2739c',
+    feilklasse: 'vederlagskravet sier ikke at beløpene er eks. mva. (V12 i brevform C)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [['      avsnitt: [kravordlyd.beloepene],', "      avsnitt: [''],"]],
+    mal: ['med én post med tilbud står beløpet i tabellen'],
+  },
+  {
+    id: 'F2739d',
+    feilklasse:
+      'henvisningen til prisnummeret for en post med tilbud faller bort fra vederlagskravet (KA-U53, svar 2 A 07.12 i #2739)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [
+      [
+        "    p.kravpost?.pns ? `${p.navn} (PNS ${p.kravpost.pns.replace(/\\s+/g, ' ')})` : p.navn,",
+        '    p.navn,',
+      ],
+    ],
+    mal: ['kravpostens henvisning til prisnummer står i raden'],
+  },
+  {
+    id: 'F2739e',
+    feilklasse:
+      'anslaget for en kravpost gjentar «eks. mva.» som står over tabellen (V12 i brevform C)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [
+      [
+        '    if (p.anslag !== undefined) deler.push(kravordlyd.anslag(kroner(p.anslag)));',
+        '    if (p.anslag !== undefined) deler.push(kravordlyd.anslag(eksMva(p.anslag)));',
+      ],
+    ],
+    mal: ['en post uten fast sum har oppgjørsformen i cellen og beholder punktet'],
+  },
+  {
+    id: 'F2739f',
+    feilklasse:
+      'leseren godtar ikke tabellen i vederlagskravet, så saken ikke er forstått (LV-U97 punkt 6, MM-U2)',
+    fil: `${K}/format/leser.ts`,
+    endringer: [
+      ['(svarene.has(a.gjelder) || vederlagskravene.has(a.gjelder))', 'svarene.has(a.gjelder)'],
+    ],
+    mal: ['forstår saken med oversikt og kravposttekst uten oppbygning i format 1'],
   },
 ];
 

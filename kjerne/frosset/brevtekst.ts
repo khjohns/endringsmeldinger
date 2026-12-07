@@ -225,9 +225,12 @@ export function lagBrevtekst(
 
   for (const k of nytt.krav) {
     // LV-U4 punkt 2–3 og GR-U16. Kravet i sporet står i `BREVTEKST`. Innledningen tar ingen
-    // begrunnelse (LV-U95).
+    // begrunnelse (LV-U95), og heller ikke tabellen over beløpene (LV-U97 punkt 6).
     const tekst = brevtekstI(k.spor);
-    leggPunkter(k.id, tekst.krav(k, t, regler), tekst.utdypningensPunkt, [INNLEDNINGEN]);
+    leggPunkter(k.id, tekst.krav(k, t, regler), tekst.utdypningensPunkt, [
+      INNLEDNINGEN,
+      OVERSIKTEN,
+    ]);
   }
   // LV-U34, LV-U72: svaret på forholdet står først, så lagene i de andre svarene bygger på det.
   const svarene = iBrevetsRekkefoelge(nytt.svar);

@@ -10,7 +10,7 @@ import type { Tema } from '#kjerne/frosset/brevdeler.ts';
 import type { Avsnitt, Spor } from '#kjerne/typer.ts';
 import type { Enkeltvarselhjemmel, Utledning } from '#kjerne/utledning/utled.ts';
 import { varseletFoerBrevet } from '#lib/kjernesak/kontekst.svelte.ts';
-import { brevet, rettetDato, type Brevet } from './lesing';
+import { brevet, rettetDato, utenNummeret, type Brevet } from './lesing';
 import type { Mangel } from './mangler';
 
 /**
@@ -124,7 +124,7 @@ export const punktoverskriftene = (avsnitt: readonly Avsnitt[] = []) => {
 export const utenNumrene = (
   overskrifter: ReadonlyMap<string, string | undefined>
 ): Map<string, string | undefined> =>
-  new Map([...overskrifter].map(([punkt, o]) => [punkt, o?.replace(/^\d+\.\s/, '')]));
+  new Map([...overskrifter].map(([punkt, o]) => [punkt, o && utenNummeret(o)]));
 
 /**
  * Punktene i panelet i brevets rekkefølge. Et punkt med overskrift i brevet har brevets navn,

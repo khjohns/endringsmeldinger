@@ -7,6 +7,8 @@ const KRAVET_OM = 'justering av vederlaget';
 const SAERSKILT_JUSTERING = 'Særskilt vederlagsjustering';
 const JUSTERING = 'Vederlagsjustering';
 const SAERSKILT_POST = 'den særskilte vederlagsjusteringen';
+/** «eks. mva.» én gang i brevet: i innledningen til svaret og over tabellen i kravet (V12 i brevform C). */
+const BELOEPENE_EKS_MVA = 'Beløpene i brevet er eks. mva.';
 
 /** Det særskilte kravet etter § 34.1.3 annet ledd, med ordene i bestemmelsen. */
 export const PRODUKTIVITET =
@@ -21,7 +23,8 @@ export const VEDERLAGSKRAVETS_ORDLYD = {
   saerskiltPost: SAERSKILT_POST,
   kravpostbeskrivelse: (beskrivelse: string, pns?: string) =>
     `${beskrivelse}${pns ? ` (PNS ${pns})` : ''}.`,
-  tilbud: (beloep: string) => `Totalentreprenøren tilbyr ${beloep}`,
+  /** V12 i brevform C: én gang over tabellen, som i innledningen til svaret. */
+  beloepene: BELOEPENE_EKS_MVA,
   enhetspriser: (post: string, justert: boolean | undefined) =>
     justert
       ? `Totalentreprenøren krever at ${post} gjøres opp etter kontraktens enhetspriser, justert etter NS 8407 punkt 34.3.2.`
@@ -29,14 +32,14 @@ export const VEDERLAGSKRAVETS_ORDLYD = {
   varselOmEnhetspriser: 'Varselet om justering av enhetsprisene etter NS 8407 punkt 34.3.3',
   varslerOmEnhetspriser:
     'Kravet er varsel om justering av enhetsprisene etter NS 8407 punkt 34.3.3.',
-  anslag: (beloep: string) => `Anslaget er ${beloep} Anslaget er en opplysning og ikke et tilbud.`,
+  anslag: (beloep: string) => `Anslaget er ${beloep}. Anslaget er en opplysning og ikke et tilbud.`,
   regningsarbeid: (post: string) =>
     `Totalentreprenøren krever at ${post} gjøres opp som regningsarbeid etter NS 8407 punkt 34.4 og punkt 30.`,
   varselOmRegningsarbeid: 'Varselet før regningsarbeidet settes i gang (NS 8407 punkt 34.4)',
   varslerOmRegningsarbeid:
     'Kravet er varsel før regningsarbeidet settes i gang (NS 8407 punkt 34.4).',
   kostnadsoverslag: (beloep: string) =>
-    `Kostnadsoverslaget er ${beloep} Overslaget er en opplysning og ikke et tilbud.`,
+    `Kostnadsoverslaget er ${beloep}. Overslaget er en opplysning og ikke et tilbud.`,
   varslene: {
     '34.1.2': {
       overskrift: 'Varselet om vederlagsjustering',
@@ -51,15 +54,13 @@ export const VEDERLAGSKRAVETS_ORDLYD = {
   },
   trukketPost: (beskrivelse: string, post: string, brev: string) =>
     ` ${beskrivelse}. Totalentreprenøren trekker kravet i ${post}, fremsatt i ${brev}.`,
-  saerskilt: (beloep: string, medKravposter: boolean) =>
-    `Totalentreprenøren krever ${medKravposter ? 'i tillegg ' : ''}særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for ${PRODUKTIVITET} med ${beloep}`,
+  saerskilt: (medKravposter: boolean) =>
+    `Totalentreprenøren krever ${medKravposter ? 'i tillegg ' : ''}særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for ${PRODUKTIVITET}.`,
   /** OV-U106: uten fast sum sier kravbrevet oppgjørsformen for posten i stedet for beløpet. */
   saerskiltEtterRegel: (regel: 'enhetspriser' | 'regningsarbeid', medKravposter: boolean) =>
     `Totalentreprenøren krever ${medKravposter ? 'i tillegg ' : ''}særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for ${PRODUKTIVITET}, gjort opp ${regel === 'enhetspriser' ? 'etter kontraktens enhetspriser etter NS 8407 punkt 34.3.1' : 'som regningsarbeid etter NS 8407 punkt 34.4 og punkt 30'}.`,
   trukketSaerskilt: (brev: string) =>
     `Totalentreprenøren trekker kravet om særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd, fremsatt i ${brev}.`,
-  rigg: (beloep: string) =>
-    `Totalentreprenøren krever ${beloep} for rigg og drift i forlenget byggetid.`,
   tilbudtePoster: (poster: string[]) =>
     `Kravet for ${opplistet(poster)} er et tilbud etter NS 8407 punkt 34.2.1.`,
   posterEtterBeregningsregel: (poster: string[]) =>
@@ -152,7 +153,7 @@ const medHjemmelen = <T extends Record<string, { varselet: string; hjemmel: stri
 export const VEDERLAGSSVARETS_ORDLYD = {
   svaretGjelder: () => `kravet om ${KRAVET_OM}`,
   innledning: (brev: string) =>
-    `Byggherren svarer på totalentreprenørens krav om ${KRAVET_OM} i ${brev}. Beløpene i brevet er eks. mva.`,
+    `Byggherren svarer på totalentreprenørens krav om ${KRAVET_OM} i ${brev}. ${BELOEPENE_EKS_MVA}`,
   forholdet: 'Forholdet',
   varselet: 'Varselet om vederlagsjustering (punkt 34.1.2)',
   kravpostoverskrift: (navn: string, hjemmel: string) =>

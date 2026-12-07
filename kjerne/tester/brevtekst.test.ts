@@ -41,6 +41,7 @@ import {
   KLAR_OVER_TEKST,
   KOE_17,
   KR,
+  kr,
   MOTTATT,
   MOTTATT_TEKST,
   NAVNET,
@@ -236,26 +237,30 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
   it('vederlaget er et tilbud uten merverdiavgift, og fristkravet har datoen for varselet og brevet med det (OV-U5)', () => {
     const s = sakMedKrav();
     const [, , v, varselet, f] = s.journal;
-    // Punktene i prototype v4 i BF-14 (#1824), ett avsnitt per kravpost, og brevet sier hvilke
-    // poster som er tilbud (KA-U61, BF-14 U-6). Partene skrives fullt ut (LV-U35).
+    // Punktene i prototype v4 i BF-14 (#1824), og brevet sier hvilke poster som er tilbud
+    // (KA-U61, BF-14 U-6). Det krevde beløpet står i tabellen, med «eks. mva.» én gang over den
+    // (LV-U97 punkt 6, V12 i brevform C). Partene skrives fullt ut (LV-U35).
     // Ett avsnitt per punkt (LV-U70). Forholdet er en endring, så varselet etter
     // § 34.1.2 nevnes ikke (VS-U3, OV-U15).
     expect(tekst(v)).toEqual([
       {
         gjelder: s.krav('vederlag'),
-        punkt: 'P1',
+        punkt: 'beloepene',
         overskrift: '1. Vederlagsjustering',
-        laast: `1. Vederlagsjustering\n\nP1 Ny fundamentering. Totalentreprenøren tilbyr ${KR('125 000')}`,
+        laast: '1. Vederlagsjustering\n\nBeløpene i brevet er eks. mva.',
+      },
+      {
+        gjelder: s.krav('vederlag'),
+        punkt: 'oversikt',
+        laast: `Post\tKrevd\nP1 Ny fundamentering\t${kr('125 000')}`,
         oppbygning: {
-          art: 'avsnitt',
-          deler: [
-            {
-              art: 'kravpost',
-              betegnelse: 'P1',
-              fortsettelse: ` Ny fundamentering. Totalentreprenøren tilbyr ${KR('125 000')}`,
-            },
+          art: 'tabell',
+          rader: [
+            ['Post', 'Krevd'],
+            ['P1 Ny fundamentering', kr('125 000')],
           ],
         },
+        poster: ['P1'],
       },
       {
         gjelder: s.krav('vederlag'),

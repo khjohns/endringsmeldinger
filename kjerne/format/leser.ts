@@ -764,6 +764,9 @@ function lesDokument(h: Journalrad): Dokument {
     const sett = new Set<string>();
     const forbeholdetSist = new Set<string>();
     const svarene = new Set(dokument.svar.map((s) => s.id));
+    const vederlagskravene = new Set(
+      dokument.krav.filter((k) => k.spor === 'vederlag').map((k) => k.id)
+    );
     let forrige: (typeof data.brevtekst)[number] | undefined;
     for (const a of data.brevtekst) {
       const fortsetter = forrige?.gjelder === a.gjelder;
@@ -813,10 +816,11 @@ function lesDokument(h: Journalrad): Dokument {
         throw new Uforstaatt('overskriften i et avsnitt i brevteksten står ikke først i punktet');
       const avvik = avvikIOppbygningen(a, h.format);
       if (avvik) throw new Uforstaatt(avvik);
-      // Svaret 16.11 i #1997 (`Avsnitt.poster`).
-      const oversikten = a.punkt === OVERSIKTEN && svarene.has(a.gjelder);
+      // Svaret 16.11 i #1997 (`Avsnitt.poster`), og i vederlagskravet LV-U97 punkt 6.
+      const oversikten =
+        a.punkt === OVERSIKTEN && (svarene.has(a.gjelder) || vederlagskravene.has(a.gjelder));
       if (a.oppbygning !== undefined && (a.oppbygning.art === 'tabell') !== oversikten)
-        throw new Uforstaatt('tabellen må stå i oversiktspunktet i svaret');
+        throw new Uforstaatt('tabellen må stå i oversiktspunktet i svaret eller vederlagskravet');
       const tabell = a.oppbygning?.art === 'tabell' ? a.oppbygning.rader : undefined;
       if (
         (a.poster !== undefined && !oversikten) ||

@@ -5,7 +5,7 @@
   import type { Snippet } from 'svelte';
   import type { Avsnitt, Avsnittsdel, Brevhode, Part } from '#kjerne/typer.ts';
   import osloLogo from '@oslokommune/punkt-assets/dist/logos/oslologo.svg?inline';
-  import { erSumraden, underOverskriften } from './lesing';
+  import { erSumraden, underOverskriften, utenNummeret } from './lesing';
   import Utkaststempel from './Utkaststempel.svelte';
   import { MOTTATT } from './tekster';
   import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
@@ -67,6 +67,14 @@
   const websak = $derived(brevhode?.websak_saksnummer);
   const deresWebsak = $derived(avsender === 'TE' ? websak : null);
   const vaarWebsak = $derived(avsender === 'BH' ? websak : null);
+  /**
+   * Navnet på tabellen: overskriften i punktet, eller den nærmeste foran, når tabellen står under
+   * overskriften i et annet punkt, som i vederlagskravet (LV-U97 punkt 6).
+   */
+  const tabellnavnet = (i: number): string | undefined => {
+    const o = avsnitt.findLast((a, j) => j <= i && a.overskrift)?.overskrift;
+    return o && utenNummeret(o);
+  };
   const deresVerdier = $derived(deresWebsak ? [...deresRef, deresWebsak] : deresRef);
 </script>
 
@@ -146,7 +154,7 @@
             {@const [kolonner, ...rader] = a.oppbygning.rader}
             <!-- Tabellen kan rulles på smal skjerm, så rammen kan få fokus med tastaturet (WCAG 2.1.1). -->
             <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-            <div class="tabell" role="region" aria-label={a.overskrift} tabindex="0">
+            <div class="tabell" role="region" aria-label={tabellnavnet(i)} tabindex="0">
               <table>
                 <thead>
                   <tr>
