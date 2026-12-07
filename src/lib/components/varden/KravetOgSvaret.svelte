@@ -36,16 +36,18 @@
 
   const regning = $derived(k.poster.filter((p) => p.oppgjoersform === 'regningsarbeid'));
   const fast = $derived(k.poster.filter((p) => p.oppgjoersform !== 'regningsarbeid'));
-  // Tabellen slik brevet har den (U-14, OV-U73), og uten tabell i brevet postene i kravet (U-4).
+  // Tabellen slik brevet har den (U-14, LV-U97), og uten tabell i brevet postene i kravet (U-4).
+  // Regningsarbeid står som liste, også når brevet har tabellen (U-13).
   const tabellen = $derived.by(() => {
-    if (k.tabell) {
+    if (k.tabell && fast.length) {
       const [kolonner, ...rader] = k.tabell;
       return {
         kolonner,
         rader: rader.map((celler, r) => ({
           celler,
           post: postIRaden(k, r),
-          sum: r === rader.length - 1,
+          // Raden etter postene er summen, når tabellen har den (V7 i brevform C).
+          sum: r >= k.postradene.length,
         })),
       };
     }
@@ -61,19 +63,8 @@
   });
   const stoerst = $derived(Math.max(k.krevd ?? 0, ...k.lagene.map((l) => l.beloep ?? 0)));
   const { trinn, andel, steg, ende } = $derived(maalestokken(stoerst, true));
-  // BF-44 U-2: et lag bruker de samme cellene som «Per post» når brevet har tabellen. Kravet
-  // leses av postene i kravet, fordi tabellen i svaret utelater en post uten beløp (MM-U50).
+  // BF-44 U-2: beløpet per post i laget, lest av samme utregning som summen.
   const postfordeling = (lag?: KravetOgSvaret['lagene'][number]) => {
-    if (lag && k.tabell && tabellen) {
-      const kolonne = lag.iSporet + 1;
-      return tabellen.rader
-        .flatMap(({ celler, post, sum }) => {
-          const [navn] = celler;
-          const verdi = celler[kolonne];
-          return !sum && navn && verdi ? [VEDERLAGET.postbeloep(navn, verdi, post?.post)] : [];
-        })
-        .join(' + ');
-    }
     return fast
       .flatMap((p) => {
         if (p.krevd === null) return [];
