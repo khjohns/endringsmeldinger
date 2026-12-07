@@ -282,15 +282,11 @@ export function kravpostvarslene(
 
 /**
  * OV-U120: kravpostene som har et krav utenfor rekken som varsel, for hver kravversjon i rekken
- * som ellers ville vært varselet for posten (`kravpostvarslene`). Bare brevene i `u.journal` før
- * brevet `kjentFoer` leses, med rettingene i dem, slik kjernen kjente saken da (VS-U81). Kravene
- * sammenlignes med datoen som gjelder etter rettingene (MM-U63, A2 i #2509).
+ * som ellers ville vært varselet for posten (`kravpostvarslene`). Kravene sammenlignes med datoen
+ * som gjelder etter rettingene (MM-U63, A2 i #2509).
  */
-export function varslerIEldreKrav(u: Utledning, kjentFoer?: string): VarselIEtEldreKrav[] {
-  const alle = [...dokumenterI(u.journal)];
-  const slutt = kjentFoer === undefined ? alle.length : alle.findIndex((d) => d.id === kjentFoer);
-  if (slutt === -1) throw new Error(`Brevet ${kjentFoer} er ikke i saken.`);
-  const dokumenter = alle.slice(0, slutt);
+export function varslerIEldreKrav(u: Utledning): VarselIEtEldreKrav[] {
+  const dokumenter = [...dokumenterI(u.journal)];
   const plass = new Map(dokumenter.map((d, i) => [d.id, i]));
   const kjent = (x: { dokument: string }) => plass.has(x.dokument);
   const krav = u.spor.vederlag.krav.filter(kjent);
@@ -324,22 +320,19 @@ export function varslerIEldreKrav(u: Utledning, kjentFoer?: string): VarselIEtEl
  * MM-U64: for hvert svar på vederlaget, de eldre kravene som var varselet da svaret ble
  * sendt. Alle kravene utenfor rekken i saken regnes med, og rettingene som står før svaret og er
  * sendt til og med dagen det ble sendt (som `gjaldtVedSvaret` i `utledning/utled.ts`, OV-U98,
- * OV-U104). Med `kjentFoer` leses bare brevene før det brevet (VS-U81).
+ * OV-U104).
  */
-export function varslerIEldreKravVedSvarene(
-  u: Utledning,
-  kjentFoer?: string
-): Record<string, VarselIEtEldreKrav[]> {
+export function varslerIEldreKravVedSvarene(u: Utledning): Record<string, VarselIEtEldreKrav[]> {
   const ut: Record<string, VarselIEtEldreKrav[]> = {};
   if (!u.spor.vederlag.kravUtenforRekken.length) return ut;
   const foer: Retting[] = [];
   for (const d of dokumenterI(u.journal)) {
     for (const s of d.svar.filter((x) => x.spor === 'vederlag')) {
       const dag = dagenSendt({ id: s.id, dokument: d.id }, d);
-      ut[s.id] = varslerIEldreKrav(
-        { ...u, rettinger: foer.filter((r) => !foerDagen(dag, r.sendt)) },
-        kjentFoer
-      );
+      ut[s.id] = varslerIEldreKrav({
+        ...u,
+        rettinger: foer.filter((r) => !foerDagen(dag, r.sendt)),
+      });
     }
     foer.push(...u.rettinger.filter((r) => r.dokument === d.id));
   }
@@ -506,18 +499,18 @@ export const KONTROLLER_I_VEDERLAGET = {
  * innsamleren (`svareneFoer`, #2750), og til varselet etter § 34.1.2 og § 34.1.3
  * (`sisteStandpunktTilVarslene`). Standpunktet i et svar foran et eldre krav som er varselet for
  * kravposten, regnes ikke (OV-U120). En påberopelse som sto mot varselet før en retting, står også
- * mot varselet etter den (MM-U64). `kjentFoer` er som i innsamleren (VS-U81).
+ * mot varselet etter den (MM-U64).
  */
 export function standpunkteneISvarene(
   u: Utledning,
   svarene: readonly { s: Svar; dag: string; lagtTil: boolean; paaVarselet: boolean }[],
-  { sendt, kjentFoer }: { sendt: string | null; kjentFoer?: string }
+  { sendt }: { sendt: string | null }
 ): StandpunktTilVarselet[] {
   const { krav, kravUtenforRekken } = u.spor.vederlag;
   const plass = new Map([...dokumenterI(u.journal)].map((d, i) => [d.id, i]));
   // A3 i #2509.
-  const eldre = varslerIEldreKrav(medRettingeneTil(u, sendt), kjentFoer);
-  const vedSvaret = varslerIEldreKravVedSvarene(u, kjentFoer);
+  const eldre = varslerIEldreKrav(medRettingeneTil(u, sendt));
+  const vedSvaret = varslerIEldreKravVedSvarene(u);
   return sisteStandpunktTilVarslene(
     svarene.map((x) => ({
       ...x,

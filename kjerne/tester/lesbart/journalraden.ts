@@ -134,6 +134,7 @@ export const JOURNALRADEN: Lesbar[] = [
     ['format/leser.ts'],
   ],
   ['format/leser.ts:lesBeslutningsgrunnlag(p)', 'rad', 'standpunkt lag', ['format/leser.ts']],
+  ['format/leser.ts:innsigelserLestMed(b)', 'rad', 'innsigelser_lest_med', ['format/leser.ts']],
   ['format/leser.ts:datoFor', 'relasjon', 'id dokument', ['format/leser.ts']],
   // Det brevet fryser, som skrivingen og predikatet for et svarutkast deler (#351).
   ['frosset/frysing.ts', 'regelsett', 'frys', ['kommandoer/skriving.ts']],

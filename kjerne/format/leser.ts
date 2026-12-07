@@ -286,9 +286,7 @@ function innsigelserLestMed(
   const lest = (b.innsigelser_lest_med ?? []) as Beslutningsgrunnlag['innsigelser_lest_med'];
   if (lest.length && spor !== 'vederlag')
     throw new Uforstaatt(`${sti}: innsigelsene svaret ble lest med, hører til vederlaget (MM-U69)`);
-  if (new Set(lest.map((x) => `${x.hjemmel} ${x.gjelder}`)).size !== lest.length)
-    throw new Uforstaatt(`${sti}: en innsigelse svaret ble lest med, står to ganger (MM-U69)`);
-  return lest.map(({ gjelder, hjemmel }) => ({ gjelder, hjemmel }));
+  return lest;
 }
 
 function lesBeslutningsgrunnlag(

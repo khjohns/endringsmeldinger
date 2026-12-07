@@ -1,8 +1,12 @@
 /**
  * MM-U69 (#2751): innsigelsene et svar ble lest med, lagres i beslutningsgrunnlaget, og merknaden om
- * endrede regler (`regelenErEndret` i `utledning/visning.ts`) leser dem derfra. Sammenligningen
- * nedenfor viser at merknaden gir samme resultat som da den samlet innsigelsene på nytt med
- * `kjentFoer`, for hvert svar i startjournalene og brukerforløpene, også de registrerte.
+ * endrede regler (`regelenErEndret` i `utledning/visning.ts`) leser dem derfra.
+ *
+ * Før `kjentFoer` ble fjernet, viste sammenligningen ved 8e2dcc2 at innsigelsene merknaden samlet
+ * med `kjentFoer`, er de samme som de lagrede og som innsamlingen på saken før brevet, og at
+ * merknaden ikke vises for noe svar, i startjournalene og brukerforløpene, også de registrerte.
+ * Innsamlingen på saken før brevet står igjen som det gamle resultatet. Testen fastholder
+ * atferden fra før lagringen.
  */
 
 import { readFileSync } from 'node:fs';
@@ -36,8 +40,8 @@ const tekst = (liste: readonly { gjelder: string; hjemmel: string }[]) =>
   liste.map((x) => `${x.hjemmel} ${x.gjelder}`).sort();
 
 /**
- * For hvert svar på vederlaget i `journal`: innsigelsene den gamle merknaden samlet med `kjentFoer`,
- * mot dem som er lagret, og merknaden med hver av dem.
+ * For hvert svar på vederlaget i `journal`: innsigelsene i saken før brevet, slik skrivingen leser
+ * den, mot dem som er lagret, og merknaden med hver av dem.
  */
 function sammenlign(journal: Journalrad[], telling: Telling): Avvik[] {
   const avvik: Avvik[] = [];
@@ -65,12 +69,6 @@ function sammenlign(journal: Journalrad[], telling: Telling): Avvik[] {
       const gammelt = innsigelserSvaretLesesMed(
         g,
         krav,
-        innsigelseneFoer(u, 'vederlag', { sendt: dag, medSammeDag: true, kjentFoer: d.id })
-      );
-      // Saken før brevet, som skrivingen leser den.
-      const saken = innsigelserSvaretLesesMed(
-        g,
-        krav,
         innsigelseneFoer(foer, 'vederlag', { sendt: registrert ? dag : null, medSammeDag: true })
       );
       const merknad = (staar: readonly { gjelder: string; hjemmel: string }[]) =>
@@ -85,7 +83,6 @@ function sammenlign(journal: Journalrad[], telling: Telling): Avvik[] {
           )
         );
       lik(d.id, g.id, tekst(gammelt), tekst(lagret));
-      lik(d.id, g.id, tekst(gammelt), tekst(saken));
       lik(d.id, g.id, merknad(gammelt), merknad(lagret));
       lik(d.id, g.id, merknad(gammelt), false);
     }
@@ -112,7 +109,7 @@ const STARTJOURNALENE = (
 ).forlop;
 
 describe('merknaden om endrede regler leser innsigelsene svaret ble lest med (MM-U69, #2751)', () => {
-  it('gir samme resultat som da innsigelsene ble samlet på nytt, for hvert svar i startjournalene', () => {
+  it('de lagrede innsigelsene er dem i saken før brevet, og merknaden vises ikke, for hvert svar i startjournalene', () => {
     const telling: Telling = { svar: 0, registrerte: 0, lestMed: 0 };
     const avvik = STARTJOURNALENE.flatMap((f) =>
       sammenlign(f.journal, telling).map((a) => ({ forloep: f.id, ...a }))
@@ -122,7 +119,7 @@ describe('merknaden om endrede regler leser innsigelsene svaret ble lest med (MM
     expect(telling.registrerte, 'forutsetning: et registrert svar').toBeGreaterThan(0);
   });
 
-  it('gir samme resultat som da innsigelsene ble samlet på nytt, for hvert svar i brukerforløpene', async () => {
+  it('de lagrede innsigelsene er dem i saken før brevet, og merknaden vises ikke, for hvert svar i brukerforløpene', async () => {
     const telling: Telling = { svar: 0, registrerte: 0, lestMed: 0 };
     const avvik: unknown[] = [];
     for (const b of kjoerbare()) {
@@ -141,4 +138,52 @@ describe('merknaden om endrede regler leser innsigelsene svaret ble lest med (MM
       STARTJOURNALENE.flatMap((f) => merknadene(f.journal).map((m) => `${f.id} ${m}`))
     ).toEqual([]);
   }, 120_000);
+});
+
+type Data = Record<string, unknown>;
+
+/** Startjournalen og raden med et svar på vederlaget som ble lest med en innsigelse. */
+function journalenMedLestMed(): { journal: Journalrad[]; svar: Data } {
+  for (const f of STARTJOURNALENE) {
+    const journal = structuredClone(f.journal);
+    for (const rad of journal)
+      for (const svar of (rad.data.svar ?? []) as Data[])
+        if ((svar.beslutningsgrunnlag as Data).innsigelser_lest_med) return { journal, svar };
+  }
+  throw new Error('Ingen startjournal har et svar som ble lest med en innsigelse.');
+}
+
+const svarene = (journal: Journalrad[]) =>
+  lesJournal(journal, KJERNE.leserformat).flatMap((h) =>
+    h.art === 'dokument' ? h.dokument.svar : []
+  );
+
+describe('formatet for innsigelsene svaret ble lest med (MM-U69)', () => {
+  it('kontrollsak: svaret leses med innsigelsene som er lagret', () => {
+    const { journal, svar } = journalenMedLestMed();
+    expect(utledJournal(journal, KJERNE).forstaatt).toBe(true);
+    expect(
+      svarene(journal).find((s) => s.id === svar.id)?.beslutningsgrunnlag.innsigelser_lest_med
+    ).toEqual((svar.beslutningsgrunnlag as Data).innsigelser_lest_med);
+  });
+
+  it('et svar lagret før feltet fantes, leses som lest uten innsigelser, og saken er forstått (MM-U2)', () => {
+    const { journal, svar } = journalenMedLestMed();
+    delete (svar.beslutningsgrunnlag as Data).innsigelser_lest_med;
+    expect(utledJournal(journal, KJERNE).forstaatt).toBe(true);
+    expect(
+      svarene(journal).find((s) => s.id === svar.id)?.beslutningsgrunnlag.innsigelser_lest_med
+    ).toEqual([]);
+  });
+
+  it('innsigelsene svaret ble lest med, i et svar på fristen eller forholdet, gjør saken uforstått (MM-U69, MM-U2)', () => {
+    const { journal, svar } = journalenMedLestMed();
+    const lest = (svar.beslutningsgrunnlag as Data).innsigelser_lest_med;
+    const annet = journal
+      .flatMap((r) => (r.data.svar ?? []) as Data[])
+      .find((s) => s.spor !== 'vederlag');
+    expect(annet, 'forutsetning: et svar i et annet spor').toBeDefined();
+    (annet!.beslutningsgrunnlag as Data).innsigelser_lest_med = lest;
+    expect(utledJournal(journal, KJERNE).forstaatt).toBe(false);
+  });
 });

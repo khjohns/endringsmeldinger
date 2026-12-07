@@ -468,17 +468,15 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
     ],
   };
   /** Innsigelsene etter § 34.4 som står. Saken må finnes, altså brevet være lagt til. */
-  const forSent = (u: Utledning | null, kjentFoer?: string) => {
+  const forSent = (u: Utledning | null) => {
     expect(u, 'brevet er lagt til').not.toBeNull();
     return u
-      ? standpunkteneTilVarslene(u, null, false, kjentFoer).filter(
-          (x) => x.hjemmel === '34.4' && !x.iTide
-        )
+      ? standpunkteneTilVarslene(u, null).filter((x) => x.hjemmel === '34.4' && !x.iTide)
       : [];
   };
 
   it('innsigelsen i et svar før brevet ble lagt til, følger ikke med til det eldre kravet (OV-U120 andre ledd)', async () => {
-    const { utfall, u } = await leggTil(
+    const { utfall, u, journal } = await leggTil(
       [medP1('regningsarbeid'), svaretForSent],
       medP1('regningsarbeid'),
       '2026-09-21'
@@ -487,7 +485,9 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
     expect(forSent(u)).toEqual([]);
     // Svaret står med virkningen det hadde, slik saken var da brevet ble lagt til.
     const lagtTil = kravetIRaden(utfall, u).dokument;
-    expect(forSent(u, lagtTil)).toHaveLength(1);
+    const raden = journal.findIndex((r) => r.event_id === lagtTil);
+    expect(raden, 'raden med brevet som ble lagt til').toBeGreaterThan(0);
+    expect(forSent(utledJournal(journal.slice(0, raden), KJERNE))).toHaveLength(1);
   });
 
   /** Byggherrens nye svar etter at brevet er lagt til, som igjen sier at varselet kom for sent. */

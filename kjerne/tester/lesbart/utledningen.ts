@@ -394,9 +394,9 @@ export const UTLEDNINGEN: Lesbar[] = [
     ['spor/vederlag/utledning.ts:standpunkteneISvarene'],
   ],
   // #2750: innsamleren for innsigelsene før brevet, og regelen i vederlaget den gir svarene til.
-  ['Tidspunktet', 'relasjon', 'sendt medSammeDag kjentFoer'],
+  ['Tidspunktet', 'relasjon', 'sendt medSammeDag'],
   ['SvaretFoer', 'relasjon', 's'],
   ['spor/vederlag/utledning.ts', 'relasjon', 'standpunkteneISvarene', ['utledning/innsigelser.ts']],
-  ['spor/vederlag/utledning.ts:standpunkteneISvarene', 'relasjon', 'sendt kjentFoer s'],
+  ['spor/vederlag/utledning.ts:standpunkteneISvarene', 'relasjon', 'sendt s'],
   ['utledning/innsigelser.ts:innsigelseneFoer', 'relasjon', 'gjelder hjemmel'],
 ];
