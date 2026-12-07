@@ -411,6 +411,7 @@ export const FORMATET: Lesbar[] = [
       'spor/vederlag/tekst.ts:innsigelsenFoer',
       // VS-U88 punkt 9: dagen et tidligere fristsvar med påberopelsen ble sendt.
       'spor/frist/tekst.ts:paaberopelsenFoerIFristen',
+      'spor/forhold/tekst.ts:paaberopelsenFoerIForholdet',
       'spor/vederlag/utledning.ts:standpunkteneTilVarslene',
       'spor/vederlag/kommando.ts:besvarteVederlagskrav',
       'spor/frist/kommando.ts:hindrerSvaretPaaFristvarselet',

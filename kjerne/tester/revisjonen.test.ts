@@ -1089,6 +1089,21 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
       }
     );
 
+    it('VS-U108: revisjonen til frafall med «i tide» gir opp innsigelsen mot varselet etter § 32.2 i brevet', () => {
+      const s = sakMedKrav();
+      brev(s, 'forhold', { ...forSent, resultat: 'godkjent' });
+      const forrige = s.journal.at(-1)!.data.brevnummer as number;
+      const rad = s.send(
+        'BH',
+        revisjon(s, 'forhold', { grunnlag_varslet_i_tide: true, resultat: 'paalegg_frafalt' })
+      );
+      expect(laast(rad).join('\n\n')).toMatch(
+        new RegExp(
+          `Byggherren gir opp innsigelsen i brev K201-KOE-017-0${forrige} av .+? og gjør ikke gjeldende at totalentreprenørens varsel etter NS 8407 punkt 32\\.2`
+        )
+      );
+    });
+
     it('et avslag kan revideres til godkjenning (HF-U5)', () => {
       const s = sakMedKrav();
       brev(s, 'forhold', { ...forSent, resultat: 'avslaatt' });

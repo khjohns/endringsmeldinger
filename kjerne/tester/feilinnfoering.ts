@@ -1068,8 +1068,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        '!bareVarselet ? null : ORD.gjoerIkkeGjeldende(omVarselet);',
-        '!bareVarselet ? null : ORD.gjoerIkkeGjeldende(ORD.varselet);',
+        'return ORD.gjoerIkkeGjeldende(omVarselet);',
+        'return ORD.gjoerIkkeGjeldende(ORD.varselet);',
       ],
     ],
     mal: [
@@ -9762,33 +9762,27 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'svaret på kravet meddeler at et varsel kom i tide uten påberopelse før (VS-U108, #2731)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        'return erVarselhjemmel(p.hjemmel) && !bareVarselet ? null : ORD.gjoerIkkeGjeldende(omVarselet);',
-        'return ORD.gjoerIkkeGjeldende(omVarselet);',
-      ],
+    endringer: [['  return !foer;\n}', '  return false;\n}']],
+    mal: [
+      'VS-U108: § 34.1.2 «ja» uten påberopelse før',
+      'VS-U108: etter § 32.2-preklusjonen',
+      'brevet som gir opp innsigelsen mot varselet etter punkt 34.3.3',
     ],
-    mal: ['VS-U108: § 34.1.2 «ja» uten påberopelse før', 'VS-U108: etter § 32.2-preklusjonen'],
   },
   {
     id: 'F2731b',
     feilklasse:
-      'svaret på kravposten meddeler at varselet etter § 34.3.3 kom i tide uten påberopelse før (VS-U108, #2731)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        'if (p.iTide) return bareVarselet ? ORD.gjoerIkkeGjeldende(om) : null;',
-        'if (p.iTide) return ORD.gjoerIkkeGjeldende(om);',
-      ],
-    ],
-    mal: ['brevet som gir opp innsigelsen mot varselet etter punkt 34.3.3'],
+      'svaret på forholdet finner ikke påberopelsen etter § 32.2 i et tidligere svar, og utelater oppgivelsen (VS-U108, #2731)',
+    fil: `${K}/spor/forhold/tekst.ts`,
+    endringer: [['  innsigelsenFoer: paaberopelsenFoerIForholdet,\n', '']],
+    mal: ['VS-U108: revisjonen til frafall med «i tide» gir opp innsigelsen'],
   },
   {
     id: 'F2731c',
     feilklasse:
       'svaret bare på varselet utelater «i tide» uten påberopelse før, før #2733 er bygget (VS-U108, #2733)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['erVarselhjemmel(p.hjemmel) && !bareVarselet ?', 'erVarselhjemmel(p.hjemmel) ?']],
+    endringer: [['if (!p.iTide || bareVarselet || ', 'if (!p.iTide || ']],
     mal: ['svaret bare på varselet med «i tide» uten påberopelse før'],
   },
   {
@@ -9796,8 +9790,16 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'svaret på forespørselen etter § 33.6.2 behandles som et varsel og utelates (VS-U108, #2731)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['erVarselhjemmel(p.hjemmel) && !bareVarselet ?', '!bareVarselet ?']],
+    endringer: [['|| !erVarselhjemmel(p.hjemmel) ||', '||']],
     mal: ['KA-U84, VS-U88 punkt 16, LV-U85 punkt 2: etter innsigelsen etter § 33.4 står'],
+  },
+  {
+    id: 'F2731e',
+    feilklasse:
+      'Deres ref. viser til brevet med et varsel som brevteksten utelater (VS-U108, LV-U88 punkt 9, #2731)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [['.filter((p) => staarIBrevet(p, s, t))', '']],
+    mal: ['VS-U108, LV-U88 punkt 9: et varsel i tide uten påberopelse før'],
   },
 ];
 

@@ -8,6 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { lesJournal } from '../format/leser.ts';
 import { lagDeresRef } from '../frosset/brevtekst.ts';
+import type { Saken } from '../frosset/brevdeler.ts';
 import { utledJournal } from '../kommandoer/skriving.ts';
 import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';
@@ -48,6 +49,24 @@ const svarFrist = (vurdering: Record<string, unknown>): Handling => ({
     },
   ],
 });
+
+/** Saken uten opplysninger utover koden, til et direkte kall av `lagDeresRef`. */
+const SAKEN: Saken = {
+  sakskode: { kode: 'koe', loepenummer: 17 },
+  tittel: 'Saken',
+  svarPaaPaaberopelsen: null,
+  datoopplysninger: [],
+  rettetDato: {},
+  sisteKunnskapsdato: null,
+  subsidiaer: { vederlag: [], frist: [] },
+  avklartVedFrafall: false,
+  varslerIEldreKrav: [],
+  varslerIEldreKravVedSvaret: {},
+  kravpostvarsler: {},
+  utenVirkning: [],
+  varsletFoer: {},
+  paaberopelse: null,
+};
 
 const m = (n: number) => `K201-KOE-017-${String(n).padStart(2, '0')}`;
 
@@ -169,7 +188,7 @@ describe('Deres ref. i brevet løsningen sender (LV-U27, LV-U49, BF-07)', () => 
       const lest = lesJournal(rader, KJERNE.leserformat);
       const svaret = lest.at(-1)!;
       if (svaret.art !== 'dokument') throw new Error('Forutsetning: svaret er et dokument');
-      return lagDeresRef(svaret.dokument, lest.slice(0, -1), []);
+      return lagDeresRef(svaret.dokument, lest.slice(0, -1), [], SAKEN);
     };
     expect(deresRef(journal)).toEqual([m(1)]);
     // Som registrert korrespondanse har kravet ingen merking (G-3).
@@ -188,6 +207,18 @@ describe('Deres ref. i brevet løsningen sender (LV-U27, LV-U49, BF-07)', () => 
     const rad = await sist(k);
     expect(JSON.stringify(rad.data.brevtekst)).toContain(`brev ${m(2)}`);
     expect(rad.data.deres_ref).toEqual([m(2), m(3)]);
+  });
+
+  it('VS-U108, LV-U88 punkt 9: et varsel i tide uten påberopelse før står ikke i brevet, og svaret viser ikke til brevet med varselet', async () => {
+    const k = await kjoering([
+      KRAV_FORHOLD,
+      { handling: 'varsel', spor: 'frist', navn: 'V-f1' },
+      KRAV_FRIST,
+      svarFrist({ varsel_i_tide: true }),
+    ]);
+    const rad = await sist(k);
+    expect(JSON.stringify(rad.data.brevtekst)).not.toContain(`brev ${m(2)}`);
+    expect(rad.data.deres_ref).toEqual([m(3)]);
   });
 
   it('står varselet i brevet med kravet, viser svaret til det brevet én gang (kontrollsak)', async () => {
