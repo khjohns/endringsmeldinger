@@ -99,6 +99,14 @@ describe('svaret bare på varselet etter punkt 33.4 når kravet er varselet (VS-
     ]);
   });
 
+  it('svaret bare på varselet med «i tide» uten påberopelse før meddeler fortsatt standpunktet, til #2733 er avgjort (VS-U108)', () => {
+    const { s, krav } = medFristkravet();
+    s.send('BH', brev('frist', krav, { varslet_i_tide: true }));
+    expect(brevet(s)[1]).toBe(
+      `1. Varselet om fristforlengelse (punkt 33.4)\n\nByggherren gjør ikke gjeldende at varselet om fristforlengelse etter NS 8407 punkt 33.4 i ${brev2} kom for sent.`
+    );
+  });
+
   it('et nytt svar bare på varselet erstatter det forrige og gir opp innsigelsen uttrykkelig (punkt 33 og 38)', () => {
     const { s, krav } = medFristkravet();
     s.send('BH', brev('frist', krav, { varslet_i_tide: false }));

@@ -279,12 +279,12 @@
           ]
         },
         {
-          "tekst": "BH ser valgene for forholdet med kontraktens ord, og brevet har de samme ordene, med «punkt» og partene skrevet fullt ut. Et varsel BH ikke påberoper er for sent, er et uttrykkelig standpunkt (U-4, D-2).",
+          "tekst": "BH ser valgene for forholdet med kontraktens ord, og brevet har de samme ordene, med «punkt» og partene skrevet fullt ut. Et varsel BH ikke påberoper er for sent, og ikke har påberopt før, står ikke i brevet (U-4, D-2).",
           "kilde": [
             "GR-U32",
             "LV-U41",
             "LV-U4",
-            "LV-U8",
+            "VS-U108",
             "LV-U39",
             "LV-U35",
             "MM-U9"
@@ -514,6 +514,11 @@
       "dato": "2026-12-03",
       "forhold": "#2601",
       "hva": "Forståelsen ved «te-har-mottatt-svaret» har tidslinja «Varsler og datoer» etter U-8 og U-9 i BF-52."
+    },
+    {
+      "dato": "2026-12-07",
+      "forhold": "VS-U108, #2731",
+      "hva": "Et varsel byggherren ikke påberoper er for sent, og ikke har påberopt før, står ikke i brevet (U-4)."
     }
   ]
 }

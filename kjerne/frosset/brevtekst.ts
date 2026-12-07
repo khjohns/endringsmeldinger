@@ -79,7 +79,12 @@ import {
   AKSEPTFRISTEN,
   VARSELPUNKTET,
 } from './tekst.ts';
-import { erKravpostvarselhjemmel, erSvarbarVarselhjemmel, VARSELSPOR } from '../typer.ts';
+import {
+  erKravpostvarselhjemmel,
+  erSvarbarVarselhjemmel,
+  erVarselhjemmel,
+  VARSELSPOR,
+} from '../typer.ts';
 import type {
   Avsnitt,
   Avsnittsdel,
@@ -416,6 +421,11 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
   const beloepene: Lagbeloep[] = [];
   const plassen = plassenI(s, fra.forskyvning);
   for (const p of s.standpunkter.filter(harTekst)) {
+    const tekst =
+      p.art === 'rettidighet'
+        ? rettidighetstekst(p, krav, j, sporet, t, s.bareVarselet)
+        : standpunkttekst(p, s, krav, j);
+    if (tekst === null) continue;
     const plass = plassen(p.id);
     const punkt = punktetFor(p, sporet, krav);
     const post = sporet.posten?.(p);
@@ -424,11 +434,7 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
       plass,
       post,
       vilkaar: sporet.vilkaaret(p, krav),
-      tekst: stor(
-        p.art === 'rettidighet'
-          ? rettidighetstekst(p, krav, j, sporet, t, s.bareVarselet)
-          : standpunkttekst(p, s, krav, j)
-      ),
+      tekst: stor(tekst),
     });
     if (p.art === 'beloep') beloepene.push({ post: punkt, plass, beloep: p.godkjent! });
     // LV-U78, LV-U34, OV-U32: beløpet etter begrensningen etter § 34.1.3 står i samme avsnitt som innsigelsen.
@@ -636,7 +642,7 @@ function svarpunkterPaaVarselet(s: Svar, t: Tekst, nr: Svardelen): Brevpunkt[] {
           vilkaar: p.iTide ? null : helt(INNSIGELSEN_MOT.varselet(p.hjemmel)),
           tekst: stor(
             erKravpostvarselhjemmel(p.hjemmel)
-              ? varseltekst(p, ORD.varselet, [], t)
+              ? varseltekst(p, ORD.varselet, [], t, true)!
               : rettidighetIVarselet(p, s, j)
           ),
         };
@@ -933,8 +939,9 @@ function varseletISvaret(hjemmel: Hjemmel): string {
 
 /**
  * Standpunktet om rettidighet i svaret (LV-U4 punkt 5, OV-U28,
- * KA-U64), med partene skrevet fullt ut (`docs/sprak.md`) og «punkt» (LV-U39). Beløpet etter
- * begrensningen etter § 34.1.3 står under punktet for posten (LV-U34).
+ * KA-U64), med partene skrevet fullt ut (`docs/sprak.md`) og «punkt» (LV-U39), eller `null` når
+ * standpunktet ikke står i brevet (VS-U108). Beløpet etter begrensningen etter § 34.1.3 står under
+ * punktet for posten (LV-U34).
  */
 function rettidighetstekst(
   p: Extract<Standpunkt, { art: 'rettidighet' }>,
@@ -943,7 +950,7 @@ function rettidighetstekst(
   sporet: Sporsbrevtekst,
   { saken, nytt }: Pick<Tekst, 'saken' | 'nytt'>,
   bareVarselet: boolean
-): string {
+): string | null {
   if (erKravpostvarselhjemmel(p.hjemmel))
     return varseltekst(
       p,
@@ -970,13 +977,16 @@ function rettidighetstekst(
       p.hjemmel,
       brevet ? ORD.jfInnsigelsen(brevet) : ''
     );
-  if (!brevet) return ORD.gjoerIkkeGjeldende(omVarselet);
-  return ORD.girOpp(brevet, omVarselet);
+  if (brevet) return ORD.girOpp(brevet, omVarselet);
+  // VS-U108 gjelder et varsel. Svaret på forespørselen etter § 33.6.2 er ikke et varsel, og
+  // svaret bare på varselet meddeler fortsatt «i tide» (#2733).
+  return erVarselhjemmel(p.hjemmel) && !bareVarselet ? null : ORD.gjoerIkkeGjeldende(omVarselet);
 }
 
 /**
  * Standpunktet til varselet etter § 34.3.3 første ledd eller § 34.4 (VS-U77 punkt 30 og 31), i
- * svaret på kravposten eller på varselet. `om` er varselet slik brevet nevner det. Innsigelsen
+ * svaret på kravposten eller på varselet, eller `null` når standpunktet ikke står i brevet
+ * (VS-U108). `bareVarselet` er at svaret gjelder bare varselet. `om` er varselet slik brevet nevner det. Innsigelsen
  * fra et tidligere svar på varselet eller kravposten står for posten, og svaret gjentar den
  * eller gir den opp (VS-U77 punkt 9, 10, 33 og 34). Etter § 34.4 sier svaret på kravposten
  * «ikke ble gitt eller kom for sent», og svaret på varselet «kom for sent» (punkt 31), også svaret
@@ -988,7 +998,7 @@ function varseltekst(
   poster: readonly Kravpost[],
   { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>,
   bareVarselet = false
-): string {
+): string | null {
   const foer = brevtekstI('vederlag').innsigelsenFoer?.(p, { j, saken, nytt }, poster);
   const brevet = foer && j.brevet(foer);
   const jf = brevet ? ORD.jfInnsigelsen(brevet) : '';
@@ -1006,7 +1016,8 @@ function varseltekst(
   if (p.iTide && p.hjemmel === '34.4')
     return ORD.girOppOm(brevet, om, iSvaretPaaVarselet ? ORD.komForSent : forSent);
   if (p.iTide && brevet) return ORD.girOpp(brevet, om);
-  if (p.iTide) return ORD.gjoerIkkeGjeldende(om);
+  // VS-U108; svaret bare på varselet meddeler fortsatt «i tide» (#2733).
+  if (p.iTide) return bareVarselet ? ORD.gjoerIkkeGjeldende(om) : null;
   return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, forSent);
 }
 
