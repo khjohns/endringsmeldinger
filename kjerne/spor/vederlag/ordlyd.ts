@@ -128,6 +128,27 @@ export function justeringstekst(godtar: boolean, post: string | null): string {
     : 'byggherren bestrider at enhetsprisene skal justeres (NS 8407 punkt 34.3.2).';
 }
 
+/** Varslene i vederlaget i svaret, og hjemmelen for hvert (LV-U34, V8 i brevform C). */
+const VARSELET_OG_HJEMMELEN = {
+  '34.1.2': { varselet: 'varselet om vederlagsjustering', hjemmel: 'NS 8407 punkt 34.1.2' },
+  '34.1.3': {
+    varselet: 'varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser',
+    hjemmel: 'NS 8407 punkt 34.1.3 tredje ledd',
+  },
+  '34.3.3': {
+    varselet: 'varselet om justering av enhetsprisene',
+    hjemmel: 'NS 8407 punkt 34.3.3 første ledd',
+  },
+  '34.4': { varselet: 'varselet om regningsarbeid', hjemmel: 'NS 8407 punkt 34.4' },
+} as const satisfies Partial<Record<Hjemmel, { varselet: string; hjemmel: string }>>;
+
+const medHjemmelen = <T extends Record<string, { varselet: string; hjemmel: string }>>(
+  varslene: T
+): Record<keyof T, string> =>
+  Object.fromEntries(
+    Object.entries(varslene).map(([h, v]) => [h, `${v.varselet} etter ${v.hjemmel}`])
+  ) as Record<keyof T, string>;
+
 export const VEDERLAGSSVARETS_ORDLYD = {
   svaretGjelder: () => `kravet om ${KRAVET_OM}`,
   innledning: (brev: string) =>
@@ -138,20 +159,24 @@ export const VEDERLAGSSVARETS_ORDLYD = {
     `Vederlagsjustering for ${navn} (punkt ${hjemmel})`,
   saerskiltOverskrift: `${SAERSKILT_JUSTERING} (punkt 34.1.3 annet ledd)`,
   enigI: 'beløpet',
-  varseletISvaret: {
-    '34.1.2': 'varselet om vederlagsjustering etter NS 8407 punkt 34.1.2',
-    '34.1.3':
-      'varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter NS 8407 punkt 34.1.3 tredje ledd',
-    '34.3.3': 'varselet om justering av enhetsprisene etter NS 8407 punkt 34.3.3 første ledd',
-    '34.4': 'varselet om regningsarbeid etter NS 8407 punkt 34.4',
-  },
-  // VS-U4 og VS-U87 punkt 30 for § 34.3.3, § 34.1.3 tredje ledd.
+  varseletISvaret: medHjemmelen(VARSELET_OG_HJEMMELEN),
+  /** V8 i brevform C: varselet uten hjemmelen, som står i parentes sist i setningen. */
+  varseletOgHjemmelen: VARSELET_OG_HJEMMELEN,
+  /**
+   * LV-U98 punkt 2 og LV-U99: følgen byggherren gjør gjeldende, med «derfor» eller «derfor uansett»
+   * (V14 i brevform C). Ordene er arbeidsvalget 07.12 i #2737, etter kontraktsteksten.
+   */
   foelgenAvSentVarsel: {
-    '34.1.3':
-      'at totalentreprenøren har tapt retten til å påberope seg påløpte utgifter som grunnlag for kravet',
-    '34.3.3':
-      'at totalentreprenøren bare har krav på den justeringen av enhetsprisene byggherren måtte forstå at forholdet ville føre til',
+    '34.1.2': (derfor: string) => `at kravet på vederlagsjustering ${derfor} er tapt`,
+    '34.1.3': (derfor: string) =>
+      `at totalentreprenøren ${derfor} har tapt retten til å påberope seg påløpte utgifter som grunnlag for krav på vederlagsjustering`,
+    '34.3.3': (derfor: string) =>
+      `at totalentreprenøren ${derfor} bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til`,
+    '34.4': (derfor: string) =>
+      `at totalentreprenøren ${derfor} bare har krav på dekning av de utgiftene byggherren måtte forstå at totalentreprenøren har hatt, med tillegg av påslag til dekning av indirekte kostnader, risiko og fortjeneste, jf. punkt 30.3.1 tredje ledd`,
   },
+  /** LV-U98 punkt 3: avslaget av forholdet, etter setningen om det (arbeidsvalget 07.12 i #2737). */
+  ikkeGrunnlag: 'Byggherren mener derfor at det ikke er grunnlag for kravet om vederlagsjustering.',
   ingenBeloep: (harKravposter: boolean, harSaerskilt: boolean) => {
     const poster = [
       ...(harKravposter ? ['vederlagsjusteringen'] : []),

@@ -1,6 +1,6 @@
 /**
- * Strukturen i byggherrens svar (#2337): ett punkt per post (LV-U78), lagslinjen med navnet på
- * innsigelsen i det nærmeste laget foran som rammer standpunktet (LV-U79, OV-U117), én del per
+ * Strukturen i byggherrens svar (#2337): ett punkt per post (LV-U78), lagene i teksten i svaret på
+ * kravet om vederlagsjustering (LV-U98 punkt 4, OV-U117), én del per
  * krav med tittelen som nevner alle kravene (LV-U80), høyst ett punkt «Forbehold», sist i brevet
  * (LV-U81), og «Prinsipalt» på avslaget av forholdet (LV-U82). Saken i minnet er `sak()` i
  * `brevsak.ts`, og tilfellene er brevene i sammenstillingen i #2337.
@@ -8,10 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { lesJournal } from '../format/leser.ts';
-import { regnUtSvar } from '../frosset/utregning.ts';
 import { tekstenIDelen, FORBEHOLDET as PUNKTET_FORBEHOLD } from '../frosset/tekst.ts';
-import { UgyldigVurdering } from '../regler/feil.ts';
-import { kravposterI } from '../spor/vederlag/format.ts';
 import type { Avsnitt, Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import {
@@ -20,60 +17,25 @@ import {
   FORBEHOLD_FOR,
   FORBEHOLDET,
   FRISTKRAV,
+  FRIST_FULLT,
+  fastSum,
+  LAGENE,
+  justert,
   MOT,
   PAABEROPELSE,
   sak,
   svar,
   tekst,
+  vederlagskrav,
+  vederlagssvar as svaretPaaVederlaget,
 } from './brevsak.ts';
 
 type Saken = ReturnType<typeof sak>;
 
 const FORBEHOLD_V = 'Byggherrens forbehold for hele svaret på vederlagskravet.';
 const FORBEHOLD_F = 'Byggherrens forbehold for hele svaret på fristkravet.';
-
-const vederlagskrav = (kravposter: Data[], rest: Data = {}) => ({
-  type: 'krav',
-  spor: 'vederlag',
-  innhold: { kravposter, ...rest },
-  utdypning: 'Totalentreprenørens begrunnelse for kravet.',
-});
-const justert = (beskrivelse: string) => ({
-  beskrivelse,
-  oppgjoersform: 'enhetspriser',
-  justert: true,
-});
-const fastSum = (beskrivelse: string, beloep: number) => ({
-  beskrivelse,
-  oppgjoersform: 'tilbud',
-  beloep,
-});
-
-/** Svaret på vederlagskravet med vurderingene per kravpost og resultatet fra regelen. */
-function vederlagssvar(s: Saken, kravposter: Record<string, Data>, resten: Data = {}) {
-  const u = s.u();
-  const k = u.spor.vederlag.gjeldendeKrav!;
-  const v = {
-    ...resten,
-    kravposter: kravposterI(k).map((p) => ({ gjelder: p.id, ...kravposter[p.betegnelse] })),
-  };
-  let resultat: Data = {};
-  try {
-    const r = regnUtSvar(
-      'vederlag',
-      v,
-      { krav: k, paaberopelse: u.spor.forhold.gjeldendeKrav },
-      KJERNE.regler
-    );
-    resultat = { resultat: r.resultat, godkjent_beloep: r.godkjent_beloep };
-    if ('subsidiaert_godkjent_beloep' in r)
-      resultat.subsidiaert_godkjent_beloep = r.subsidiaert_godkjent_beloep;
-    if ('poster' in r) resultat.poster = r.poster;
-  } catch (e) {
-    if (!(e instanceof UgyldigVurdering)) throw e;
-  }
-  return svar('vederlag', k.id, v, resultat, FORBEHOLD_V);
-}
+const vederlagssvar = (s: Saken, kravposter: Record<string, Data>, resten: Data = {}) =>
+  svaretPaaVederlaget(s, kravposter, resten, FORBEHOLD_V);
 
 const lest = (t: string) => t.replaceAll(' ', ' ');
 const overskriftene = (rad: Journalrad) =>
@@ -89,7 +51,6 @@ const lagslinjeneI = (rad: Journalrad, punkt: string) => {
 };
 const avsnittet = (rad: Journalrad, punkt: string) =>
   lest(tekst(rad).find((a) => a.overskrift?.startsWith(punkt))!.laast);
-const mot = (t: string) => lest(t);
 
 /** Tilfellet i #2337 (brev 01): forholdet avslått i samme brev, P1 og P2 med ulike vilkår. */
 function toKravposterEtterAvslag() {
@@ -129,23 +90,34 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
     ]);
   });
 
-  it('LV-U79, OV-U117: lagslinjen for hver kravpost nevner bare innsigelsen som rammer posten, med navn og uten punktnummer', () => {
+  it('LV-U98 punkt 4, OV-U117: lagene står i teksten, og setningen etter innsigelsen for én kravpost nevner bare den posten', () => {
     const rad = toKravposterEtterAvslag();
-    expect(lagslinjeneI(rad, '2.')).toEqual([
-      `Subsidiært, hvis ${MOT.forholdet} ikke fører frem`,
-      `Videre subsidiært, hvis heller ikke ${mot(MOT.varselet('34.3.3', 'P1'))} fører frem`,
-    ]);
-    expect(lagslinjeneI(rad, '3.')).toEqual([
-      `Subsidiært, hvis ${MOT.forholdet} ikke fører frem`,
-      `Videre subsidiært, hvis heller ikke ${MOT.beregningsregelen('P2')} fører frem`,
-    ]);
+    // V13 i brevform C: ingen lagslinjer i svaret på kravet om vederlagsjustering.
+    expect(lagslinjeneI(rad, '2.')).toEqual([]);
+    expect(lagslinjeneI(rad, '3.')).toEqual([]);
+    expect(avsnittet(rad, '2.')).toContain(`. ${lest(LAGENE.derfor({ videre: true, til: 'P1' }))}`);
+    expect(avsnittet(rad, '3.')).toContain(`. ${lest(LAGENE.derfor({ videre: true, til: 'P2' }))}`);
+    expect(avsnittet(rad, '2.')).not.toContain('P2');
     // VS-U108: standpunktet om at varselet for P2 kom i tide, står ikke i brevet.
     expect(avsnittet(rad, '3.')).not.toContain('Byggherren gjør ikke gjeldende');
     expect(tekst(rad).some((a) => /ovenfor/.test(a.laast.split('\n\n')[0]!))).toBe(false);
   });
 
-  it('LV-U82: avslaget av forholdet i samme brev får «Prinsipalt» når svaret på vederlaget står subsidiært til det', () => {
-    expect(lagslinjeneI(toKravposterEtterAvslag(), '1.')).toEqual(['Prinsipalt']);
+  it('LV-U82: avslaget av forholdet i samme brev får «Prinsipalt» når svaret på fristen står subsidiært til det, men ikke når bare svaret på vederlaget gjør det', () => {
+    // V13 i brevform C: svaret på kravet om vederlagsjustering sier selv at standpunktene er
+    // subsidiære, så avslaget trenger ingen etikett for det.
+    expect(lagslinjeneI(toKravposterEtterAvslag(), '1.')).toEqual([]);
+    const f = sak();
+    f.send('TE', PAABEROPELSE);
+    f.send('TE', FRISTKRAV);
+    const medFristen = f.send('BH', {
+      type: 'brev',
+      svar: [
+        svar('forhold', f.krav('forhold'), { resultat: 'avslaatt', grunnlag_varslet_i_tide: true }),
+        svar('frist', f.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1]),
+      ],
+    });
+    expect(lagslinjeneI(medFristen, '1.')).toEqual(['Prinsipalt']);
     // Kontrollsak: avslaget alene, uten noe standpunkt subsidiært til det, har ingen etikett.
     const s = sak();
     s.send('TE', PAABEROPELSE);
@@ -183,12 +155,12 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
         ),
       ],
     });
+    // LV-U98 punkt 4: setningen om laget står etter beløpet, i samme avsnitt (V13 i brevform C).
     const punktet = avsnittet(rad, '2. Særskilt vederlagsjustering').split('\n\n');
-    expect(punktet[1]).toBe('Prinsipalt');
-    expect(punktet[2]).toMatch(
-      /punkt 34\.1\.3 tredje ledd .* kom for sent, .* Byggherren godkjenner etter dette 10 000 kr av de krevde 40 000 kr\.$/
+    expect(punktet[1]).toMatch(
+      /kom for sent \(NS 8407 punkt 34\.1\.3 tredje ledd\), .* Byggherren godkjenner etter dette 10 000 kr av de krevde 40 000 kr\. Byggherrens standpunkter til den særskilte vederlagsjusteringen nedenfor er derfor subsidiære\.$/
     );
-    expect(punktet[3]).toBe(`Subsidiært, hvis ${mot(MOT.varselet('34.1.3'))} ikke fører frem`);
+    expect(punktet[2]).toMatch(/^Byggherren godkjenner oppgjør som fast sum/);
   });
 
   /** Svar på vederlaget og fristen i samme brev mens forholdet er ubesvart. */

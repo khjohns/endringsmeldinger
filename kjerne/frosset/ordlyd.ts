@@ -157,6 +157,13 @@ export function vilkaaretILagslinjen(
   return resten.length ? `hvis verken ${eller} fører frem` : `hvis ${foerste} ikke fører frem`;
 }
 
+const iParentes = (hjemmel: string | undefined) => (hjemmel ? ` (${hjemmel})` : '');
+const standpunkter = (til: string | null, flere: boolean) =>
+  `${flere ? 'standpunkter' : 'standpunkt'}${til ? ` til ${til}` : ''}`;
+/** «Subsidiært» i lag 2 og «videre subsidiært» fra lag 3 (LV-U4 punkt 4), i tall med standpunktene. */
+const subsidiaer = (lag: number, flere: boolean) =>
+  `${lag > 2 ? 'videre ' : ''}subsidiær${flere ? 'e' : 't'}`;
+
 /** Det byggherren gjør gjeldende kom for sent, i kortform av `VARSELET` i brevteksten (LV-U4 punkt 5). */
 export const SENT_I_LINJEN: Record<Hjemmel, string> = {
   '32.2': 'varselet etter punkt 32.2',
@@ -366,15 +373,39 @@ export const BREVTEKSTENS_ORDLYD = {
     `${varselet}${annet === null ? '' : ` (${annet})`} i ${brevet}`,
   omArbeidet: (varselet: string, hjemmel: Hjemmel, arbeid: string | undefined) =>
     `${varselet}${medBeskrivelsen(hjemmel, arbeid)}`,
-  gjoerIkkeGjeldende: (om: string) => `byggherren gjør ikke gjeldende at ${om} kom for sent.`,
-  girOpp: (brevet: string, om: string) =>
-    `byggherren gir opp innsigelsen i ${brevet} og gjør ikke gjeldende at ${om} kom for sent.`,
+  gjoerIkkeGjeldende: (om: string, hjemmel?: string) =>
+    `byggherren gjør ikke gjeldende at ${om} kom for sent${iParentes(hjemmel)}.`,
+  girOpp: (brevet: string, om: string, hjemmel?: string) =>
+    `byggherren gir opp innsigelsen i ${brevet} og gjør ikke gjeldende at ${om} kom for sent${iParentes(hjemmel)}.`,
   /** VS-U63: etter § 34.4 er «i tide» at byggherren gir opp innsigelsen. */
-  girOppOm: (brevet: string | undefined, om: string, forSent: string) =>
-    `byggherren gir opp innsigelsen${brevet ? ` i ${brevet}` : ''} om at ${om} ${forSent}.`,
-  /** «Byggherren gjør gjeldende at `om` kom for sent», med henvisningen og følgen (#1905 punkt 7). */
-  forSent: (om: string, kom: string, jf: string, foelgen: string | undefined) =>
-    `byggherren gjør gjeldende at ${om} ${kom}${jf}${foelgen ? `, og ${foelgen}` : ''}.`,
+  girOppOm: (brevet: string | undefined, om: string, forSent: string, hjemmel?: string) =>
+    `byggherren gir opp innsigelsen${brevet ? ` i ${brevet}` : ''} om at ${om} ${forSent}${iParentes(hjemmel)}.`,
+  /**
+   * «Byggherren gjør gjeldende at `om` kom for sent», med hjemmelen sist i parentes (V8 i brevform C),
+   * henvisningen og følgen (#1905 punkt 7, LV-U98 punkt 1). «Videre» står når standpunktet er
+   * subsidiært (V13).
+   */
+  forSent: (
+    om: string,
+    kom: string,
+    jf: string,
+    foelgen: string | undefined,
+    hjemmel?: string,
+    videre = false
+  ) =>
+    `byggherren gjør${videre ? ' videre' : ''} gjeldende at ${om} ${kom}${iParentes(hjemmel)}${jf}${foelgen ? `, og ${foelgen}` : ''}.`,
+  /** LV-U98 punkt 2: «derfor», og «derfor uansett» når en innsigelse foran gjør standpunktet subsidiært (V14). */
+  derfor: (uansett: boolean) => (uansett ? 'derfor uansett' : 'derfor'),
+  /** V2 i brevform C: varselet står i kravet innledningen viser til. */
+  iKravet: 'kravet',
+  /** Avslaget av forholdet i samme brev (LV-U98 punkt 3, arbeidsvalget 07.12 i #2737). */
+  punktetOvenfor: (nummer: number) => `punkt ${nummer} ovenfor`,
+  /**
+   * LV-U98 punkt 4 og LV-U85 punkt 2: hvilke standpunkter som er subsidiære, etter innsigelsen som
+   * gjør dem det (V13, arbeidsvalget 07.12 i #2737). `til` er posten, eller `null` for hele kravet.
+   */
+  lagsetning: (til: string | null, flere: boolean, lag: number, derfor: boolean) =>
+    `Byggherrens ${standpunkter(til, flere)} nedenfor er ${derfor ? 'derfor ' : ''}${subsidiaer(lag, flere)}.`,
 
   /** LV-U78, LV-U34, OV-U32: beløpet etter begrensningen etter § 34.1.3. */
   begrensetProduktivitet: (godkjent: string, krevd: string) =>

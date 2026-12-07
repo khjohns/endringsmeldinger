@@ -285,9 +285,22 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   som begynner med vilkåret i klarspråk. Hvert standpunkt står på sin egen linje.
   Det gjelder skjemaet, panelet «Punktene i brevet», «Kravet og svaret» og brevtråden.
   Lagnavnene «Prinsipalt», «Subsidiært» og «Videre subsidiært» brukes i brevet og
-  brevkontrollen (#2182, oppdragsgiver 19.11). En innsigelse som rammer hele kravet, står én gang over
+  brevkontrollen (#2182, oppdragsgiver 19.11), med unntaket for svaret på kravet om
+  vederlagsjustering under. En innsigelse som rammer hele kravet, står én gang over
   tabellen og gjentas ikke per element. Summene per lag hører til panelet. Tabellen i brevet og
   panelet følger [OV-U73](../docs/plans/vedtak.md#ov-u73); leselinja er skjemaets.
+- **Lagene i teksten i svaret på kravet om vederlagsjustering** (V13 og V14 i
+  [prototypen for brevform C](../docs/design/prototyper/brevform-c.html), arbeidsvalget 07.12 i
+  #2737). Brevet har ingen lagslinjer der. Påberoper byggherren at et varsel kom for sent, står
+  følgen i samme setning, med hjemmelen i parentes sist (V8). Etter den sier en setning hvilke
+  standpunkter nedenfor som er subsidiære: «Byggherrens standpunkter nedenfor er derfor videre
+  subsidiære.», eller «Byggherrens standpunkt til P2 …» når innsigelsen bare rammer én kravpost
+  ([OV-U117](../docs/plans/vedtak.md#ov-u117)). «Videre» og «uansett» står bare når en
+  innsigelse foran gjør standpunktet subsidiært. Etter avslaget av forholdet står setningen om at
+  det ikke er grunnlag for kravet, og at standpunktene nedenfor er subsidiære
+  ([LV-U98](../docs/plans/vedtak.md#lv-u98)). Står varselet i kravet innledningen viser til,
+  står «i kravet» og ikke brevet (V2). Svaret på forholdet og fristen og svaret på varselet har
+  lagslinjene som før.
 - **Hindringen i fristsvaret** står i laget kjernen gir den etter
   [KA-U84](../docs/plans/vedtak.md#ka-u84). Brevet viser vilkåret med henvisning til punktet
   om innsigelsen. Oversikten bruker vilkåret fra laget under «For alle fristene».

@@ -12,7 +12,7 @@ import { regnUtSvar } from '../frosset/utregning.ts';
 import { betegnelse } from '../utledning/visning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { KJERNE } from '../versjon.ts';
-import { laast, medFristen, PAABEROPELSE, sak, svar, type Data } from './brevsak.ts';
+import { FOELGEN, laast, medFristen, PAABEROPELSE, sak, svar, type Data } from './brevsak.ts';
 
 const brev2 = 'brev K201-KOE-017-02 av 3. oktober 2026';
 const brev3 = 'brev K201-KOE-017-03 av 4. oktober 2026';
@@ -274,9 +274,10 @@ describe('svaret bare på varselet etter punkt 34.3.3 og 34.4 per kravpost (VS-U
     expect(innledning).toBe(
       `Byggherren svarer bare på varselet i totalentreprenørens krav om justering av vederlaget i ${brev2}. ${IKKE_TATT_STILLING}`
     );
-    // Punkt 31: i svaret på varselet sier byggherren at varselet etter § 34.4 kom for sent.
+    // Punkt 31: i svaret på varselet sier byggherren at varselet etter § 34.4 kom for sent. LV-U98
+    // punkt 1 og LV-U99: følgen står i samme setning.
     expect(p1).toContain(
-      'Byggherren gjør gjeldende at varselet om regningsarbeid etter NS 8407 punkt 34.4 for P1 kom for sent.'
+      `Byggherren gjør gjeldende at varselet om regningsarbeid etter NS 8407 punkt\u00a034.4 for P1 kom for sent, og ${FOELGEN['34.4']()}.`
     );
     // Punkt 30, VS-U4: justeringen står subsidiært til innsigelsen etter § 34.3.3.
     expect(p2).toContain('Subsidiært, hvis innsigelsen mot varselet etter punkt 34.3.3 for P2');
@@ -296,7 +297,7 @@ describe('svaret bare på varselet etter punkt 34.3.3 og 34.4 per kravpost (VS-U
     );
     const tekst = brevet(s).join('\n');
     expect(tekst).toMatch(
-      /varselet om regningsarbeid etter NS 8407 punkt.34\.4 for P1 kom for sent\./
+      /varselet om regningsarbeid etter NS 8407 punkt.34\.4 for P1 kom for sent, og at/
     );
     expect(tekst).toContain('Byggherren godtar at enhetsprisene for P2 justeres');
     expect(tekst).not.toContain('gjør ikke gjeldende');

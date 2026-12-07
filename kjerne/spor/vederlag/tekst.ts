@@ -457,6 +457,8 @@ export const BREVTEKSTEN_I_VEDERLAGET = {
   trukket: kravetsBeloep,
   varseletISvaret: svarordlyd.varseletISvaret,
   foelgenAvSentVarsel: svarordlyd.foelgenAvSentVarsel,
+  varseletOgHjemmelen: svarordlyd.varseletOgHjemmelen,
+  lagITeksten: { ikkeGrunnlag: svarordlyd.ikkeGrunnlag, saerskiltPost: kravordlyd.saerskiltPost },
   annetVarsel,
 } satisfies Kravsporsbrevtekst;
 

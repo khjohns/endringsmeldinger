@@ -1239,12 +1239,13 @@ describe('varselet etter § 34.1.2 (OV-U5, #1096)', () => {
       (p) => p.art === 'rettidighet'
     );
     expect(standpunkt?.gjelder).toBe(id);
+    // V8 i brevform C: hjemmelen står sist i parentes.
     expect(laast(rad)[3]).toContain(
-      'Byggherren gjør gjeldende at varselet om vederlagsjustering etter NS 8407 punkt\u00a034.1.2 i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent.'
+      'Byggherren gjør gjeldende at varselet om vederlagsjustering i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent (NS 8407 punkt\u00a034.1.2)'
     );
   });
 
-  it('uten eget varsel gjelder påberopelsen det første vederlagskravet, og brevet nevner brevet med kravet (OV-U5, LV-U21)', () => {
+  it('uten eget varsel gjelder påberopelsen det første vederlagskravet, og brevet sier at varselet står i kravet (OV-U5, LV-U21, V2 i brevform C)', () => {
     const s = medPaaberopelse('svikt');
     s.send('TE', vederlagskrav);
     const rad = svarMedPaaberopelse(s);
@@ -1252,8 +1253,9 @@ describe('varselet etter § 34.1.2 (OV-U5, #1096)', () => {
       (p) => p.art === 'rettidighet'
     );
     expect(standpunkt?.gjelder).toBe(s.krav('vederlag'));
+    // V2 i brevform C: varselet står i kravet innledningen viser til, så brevet nevnes ikke der.
     expect(laast(rad)[3]).toContain(
-      'Byggherren gjør gjeldende at varselet om vederlagsjustering etter NS 8407 punkt\u00a034.1.2 i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent.'
+      'Byggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (NS 8407 punkt\u00a034.1.2)'
     );
   });
 });

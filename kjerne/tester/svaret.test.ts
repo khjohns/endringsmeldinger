@@ -42,6 +42,8 @@ import {
   INNLEDNING_FORHOLDET,
   INNLEDNING_FRIST,
   INNLEDNING_VEDERLAG,
+  FOELGEN,
+  LAGENE,
   KLAR_OVER,
   METODE_JA,
   MOT,
@@ -96,14 +98,13 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
   };
 
   it('§ 34.1.2 «nei»: byggherren påberoper prinsipalt at varselet kom for sent, og beløpet står subsidiært (VS-U3, B-13)', () => {
-    // HF-U1: teksten viser til brevet varselet etter § 34.1.2 står i (oppdragsgiver 17.10, #497).
-    // LV-U34, LV-U40 og LV-U33/LV-U38: punktene i svaret, med lagslinjene. LV-U78: metoden og
-    // beløpet står i punktet for kravposten. LV-U79: lagslinjen nevner innsigelsen. LV-U80 og
-    // LV-U81: brevet svarer på to krav.
+    // LV-U34, LV-U40 og LV-U33/LV-U38: punktene i svaret. LV-U98: følgen står i setningen, og lagene
+    // står i teksten. V2 i brevform C: varselet står i kravet, så brevet nevnes ikke. LV-U78: metoden
+    // og beløpet står i punktet for kravposten. LV-U80 og LV-U81: brevet svarer på to krav.
     expect(vederlagssvar(false)).toEqual([
       iDelen('vederlag', INNLEDNING_VEDERLAG),
-      `2. Varselet om vederlagsjustering (punkt\u00a034.1.2)\n\nPrinsipalt\n\nByggherren gjør gjeldende at varselet om vederlagsjustering etter NS 8407 punkt\u00a034.1.2 i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent. Byggherren godkjenner etter dette ikke noe beløp for vederlagsjusteringen.`,
-      `3. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.2)\n\nSubsidiært, hvis ${MOT.varselet('34.1.2')} ikke fører frem\n\n${METODE_JA} Byggherren godkjenner ${kr('100 000')} av de krevde ${kr('125 000')}.`,
+      `2. Varselet om vederlagsjustering (punkt\u00a034.1.2)\n\nByggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (NS 8407 punkt\u00a034.1.2), og ${FOELGEN['34.1.2']()}. Byggherren godkjenner etter dette ikke noe beløp for vederlagsjusteringen. ${LAGENE.derfor()}`,
+      `3. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.2)\n\n${METODE_JA} Byggherren godkjenner ${kr('100 000')} av de krevde ${kr('125 000')}.`,
       `4. Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
     ]);
   });
@@ -125,11 +126,11 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
         ),
       ],
     });
-    // HF-U1: teksten viser til brevet varselet etter § 34.1.2 står i (oppdragsgiver 17.10, #497).
+    // LV-U98: følgen står i setningen, og lagene står i teksten (V2 og V13 i brevform C).
     expect(laast(rad).slice(2)).toEqual([
       iDelen('vederlag', INNLEDNING_VEDERLAG),
-      `2. Varselet om vederlagsjustering (punkt\u00a034.1.2)\n\nPrinsipalt\n\nByggherren gjør gjeldende at varselet om vederlagsjustering etter NS 8407 punkt\u00a034.1.2 i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent. Byggherren godkjenner etter dette ikke noe beløp for vederlagsjusteringen.`,
-      `3. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.2)\n\nSubsidiært, hvis ${MOT.varselet('34.1.2')} ikke fører frem\n\nByggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal justeres som regningsarbeid, etter regningene for arbeidet (punkt\u00a034.4).`,
+      `2. Varselet om vederlagsjustering (punkt\u00a034.1.2)\n\nByggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (NS 8407 punkt\u00a034.1.2), og ${FOELGEN['34.1.2']()}. Byggherren godkjenner etter dette ikke noe beløp for vederlagsjusteringen. ${LAGENE.derfor()}`,
+      `3. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.2)\n\nByggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal justeres som regningsarbeid, etter regningene for arbeidet (punkt\u00a034.4).`,
       `4. Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
     ]);
   });
@@ -763,8 +764,12 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
     svar('forhold', s.krav('forhold'), { resultat, grunnlag_varslet_i_tide: iTide });
   // LV-U34, LV-U40 og OV-U32: punktet i vederlagssvaret, med lagslinjen foran standpunktene.
   // LV-U78: metoden og beløpet står i punktet for kravposten, i samme avsnitt.
-  const delvis = (n: number, lag: string) =>
-    `${n}. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${lag}\n\n${METODE_JA} Byggherren godkjenner ${kr('100 000')} av de krevde ${kr('125 000')}.`;
+  const delvis = (n: number) =>
+    `${n}. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA} Byggherren godkjenner ${kr('100 000')} av de krevde ${kr('125 000')}.`;
+  // LV-U98 punkt 3 og 4: svaret på kravet sier at det ikke er grunnlag for kravet, og at
+  // standpunktene er subsidiære (V13 i brevform C, arbeidsvalget 07.12 i #2737).
+  const iSammeBrev = (...setninger: string[]) =>
+    iDelen('vederlag', `${INNLEDNING_VEDERLAG}\n\n${setninger.join(' ')}`);
   // LV-U79: lagslinjen nevner innsigelsen i det nærmeste laget foran.
   const subsidiaert = (innsigelsen: string) => `Subsidiært, hvis ${innsigelsen} ikke fører frem`;
   const videre = (innsigelsen: string) =>
@@ -778,11 +783,15 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
       'avslaatt',
       true,
       [
-        // LV-U82: avslaget får «Prinsipalt» når vederlaget står subsidiært til det. Varselet i tide
-        // står ikke (VS-U108).
-        '1. Forholdet\n\nPrinsipalt\n\nByggherren avslår kravet på endringsordre (NS 8407 punkt\u00a032.3 første ledd b).',
-        iDelen('vederlag', INNLEDNING_VEDERLAG),
-        delvis(2, subsidiaert(MOT.forholdet)),
+        // LV-U82: avslaget får ikke «Prinsipalt» når bare vederlaget står subsidiært til det, fordi
+        // svaret på kravet sier det selv (V13). Varselet i tide står ikke (VS-U108).
+        '1. Forholdet\n\nByggherren avslår kravet på endringsordre (NS 8407 punkt\u00a032.3 første ledd b).',
+        iSammeBrev(
+          'Byggherren har avslått kravet på endringsordre i punkt\u00a01 ovenfor.',
+          LAGENE.ikkeGrunnlag,
+          LAGENE.etterForholdet()
+        ),
+        delvis(2),
       ],
     ],
     [
@@ -792,8 +801,12 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
       [
         prekludert,
         `2. Forholdet\n\n${subsidiaert(MOT.varselet('32.2'))}\n\nByggherren er enig i at pålegget innebærer en endring.`,
-        iDelen('vederlag', INNLEDNING_VEDERLAG),
-        delvis(3, subsidiaert(MOT.varselet('32.2'))),
+        // LV-U98 punkt 3 gjelder avslaget, så preklusjonen står uten «ikke grunnlag».
+        iSammeBrev(
+          'Byggherren har i punkt\u00a01 ovenfor gjort gjeldende at totalentreprenørens varsel etter punkt\u00a032.2 kom for sent.',
+          LAGENE.etterForholdet()
+        ),
+        delvis(3),
       ],
     ],
     [
@@ -803,8 +816,13 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
       [
         prekludert,
         `2. Forholdet\n\n${subsidiaert(MOT.varselet('32.2'))}\n\nByggherren avslår kravet på endringsordre (punkt\u00a032.3 første ledd b).`,
-        iDelen('vederlag', INNLEDNING_VEDERLAG),
-        delvis(3, videre(MOT.forholdet)),
+        iSammeBrev(
+          'Byggherren har i punkt\u00a01 ovenfor gjort gjeldende at totalentreprenørens varsel etter punkt\u00a032.2 kom for sent.',
+          'Byggherren har avslått kravet på endringsordre i punkt\u00a02 ovenfor.',
+          LAGENE.ikkeGrunnlag,
+          LAGENE.etterForholdet(true)
+        ),
+        delvis(3),
       ],
     ],
   ])('forholdet %s', (_n, resultat, iTide, forventet) => {
@@ -826,8 +844,8 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
       'avslaatt',
       true,
       [
-        '1. Forholdet\n\nPrinsipalt\n\nByggherren har avslått kravet på endringsordre i brev K201-KOE-017-04 av 5. oktober 2026.',
-        delvis(2, subsidiaert(MOT.forholdet)),
+        `1. Forholdet\n\nByggherren har avslått kravet på endringsordre i brev K201-KOE-017-04 av 5. oktober 2026. ${LAGENE.ikkeGrunnlag} ${LAGENE.etterForholdet()}`,
+        delvis(2),
       ],
     ],
     [
@@ -835,8 +853,8 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
       'godkjent',
       false,
       [
-        '1. Forholdet\n\nPrinsipalt\n\nByggherren har i brev K201-KOE-017-04 av 5. oktober 2026 gjort gjeldende at totalentreprenørens varsel etter NS 8407 punkt\u00a032.2 kom for sent.',
-        delvis(2, subsidiaert(MOT.varselet('32.2'))),
+        `1. Forholdet\n\nByggherren har i brev K201-KOE-017-04 av 5. oktober 2026 gjort gjeldende at totalentreprenørens varsel etter NS 8407 punkt\u00a032.2 kom for sent. ${LAGENE.etterForholdet()}`,
+        delvis(2),
       ],
     ],
     [
@@ -844,8 +862,8 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
       'avslaatt',
       false,
       [
-        `1. Forholdet\n\nPrinsipalt\n\nByggherren har i brev K201-KOE-017-04 av 5. oktober 2026 gjort gjeldende at totalentreprenørens varsel etter NS 8407 punkt\u00a032.2 kom for sent.\n\n${subsidiaert(MOT.varselet('32.2'))}\n\nByggherren har avslått kravet på endringsordre i brev K201-KOE-017-04 av 5. oktober 2026.`,
-        delvis(2, videre(MOT.forholdet)),
+        `1. Forholdet\n\nByggherren har i brev K201-KOE-017-04 av 5. oktober 2026 gjort gjeldende at totalentreprenørens varsel etter NS 8407 punkt\u00a032.2 kom for sent. Byggherren har avslått kravet på endringsordre i brev K201-KOE-017-04 av 5. oktober 2026. ${LAGENE.ikkeGrunnlag} ${LAGENE.etterForholdet(true)}`,
+        delvis(2),
       ],
     ],
   ])('forholdet %s', (_n, resultat, iTide, forventet) => {
