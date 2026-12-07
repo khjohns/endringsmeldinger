@@ -866,7 +866,7 @@ export function nyttelastkontroll(
             'Varselet er registrert med en annen dato og kan ikke flyttes.'
           );
     }
-    case 'brev':
+    case 'brev': {
       // #2451, VS-U96 punkt 33.
       if (
         k.svar.some(
@@ -883,6 +883,7 @@ export function nyttelastkontroll(
         if (a) return a;
       }
       return paaVarsler.utenInnsigelse(u, sendt);
+    }
     case 'revisjon': {
       const sporet = u.spor[k.svar.spor];
       // VS-U77 punkt 33: det nye svaret på et varsel erstatter det forrige på samme varsel.
