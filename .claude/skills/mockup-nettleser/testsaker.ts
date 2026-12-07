@@ -44,7 +44,7 @@ export const TESTSAKER: Record<string, Testsak> = {
   'brevform-c-beloepene': {
     tittel: 'Ny fundamentering under kulverten',
     formaal:
-      '#2738: byggherrens svar på et vederlagskrav med tre kravposter, forholdet avslått og varselet etter punkt 34.1.2 for sent, så tabellen «Beløpene» har et beløp, regningsarbeid og et tilbud som ikke er akseptert (LV-U97, prototypen for brevform C).',
+      '#2738: byggherrens svar på et vederlagskrav med fire kravposter, forholdet avslått og varselet etter punkt 34.1.2 for sent, så tabellen «Beløpene» har beløp og sum, regningsarbeid og et tilbud som ikke er akseptert (LV-U97, prototypen for brevform C).',
     spor: 'vederlag',
     steg: [
       {
@@ -68,6 +68,7 @@ export const TESTSAKER: Record<string, Testsak> = {
           { belop: 180000 },
           { oppgjoersform: 'regningsarbeid' },
           { belop: 60000 },
+          { belop: 30000 },
         ],
       },
       {
@@ -83,6 +84,7 @@ export const TESTSAKER: Record<string, Testsak> = {
               { post: 'P1', vurdering: 'delvis', godkjent_belop: 140000 },
               { post: 'P2' },
               { post: 'P3', metode_akseptert: false, oensket_metode: 'regningsarbeid' },
+              { post: 'P4', vurdering: 'godkjent', godkjent_belop: 30000 },
             ],
           },
         ],
