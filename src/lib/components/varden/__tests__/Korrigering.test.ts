@@ -256,7 +256,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     expect(skjema.getByText('Utkast · ikke sendt')).toBeTruthy();
     expect(skjema.getByText(/^Brev \d+ til byggherren$/)).toBeTruthy();
     expect(
-      skjema.getByText('15. september 2026, datoen du oppga for når pålegget ble mottatt')
+      skjema.getByText('15. september 2026, oppgitt som datoen pålegget ble mottatt')
     ).toBeTruthy();
     expect(
       skjema.getByText('Den nye datoen står i saken etter at korrigeringen er sendt.')
