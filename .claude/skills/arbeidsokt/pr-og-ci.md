@@ -14,7 +14,7 @@ Del av [arbeidsøkt-skillen](SKILL.md). Den leses når økta åpner PR-en.
   kjøring (#2067), tar økta etiketten av og setter den på igjen etter pushen, og
   kontrollerer `head_sha` på kjøringen; en kjøring på en eldre commit er ikke beviset.
   Hva økta kjører lokalt av
-  feilinnføringene, står i [miljø-skillen](../miljo/SKILL.md#feilinnføringer).
+  feilinnføringene, står i [miljø-skillen](../miljo/feilinnforinger.md#feilinnføringer).
   Før PR-en markeres klar, kjører økta `python3 docs/verktoy/funnkontroll.py --tekst <fil med beskrivelsen> --uten-oppslag --uten-git` på PR-beskrivelsen, fordi en rød funnkontroll stopper merge-køen (#1065, 03.12: #2622 og #2617). En kort SHA av bare sifre godtas ikke; skriv den så lang at den har en bokstav (#1294).
 - **Feilinnføringene i en orkestrert runde.** Økta venter ikke på feilinnføringene i CI
   før den melder PR-en klar. Den melder fra når den vanlige CI-en er grønn og de nye
