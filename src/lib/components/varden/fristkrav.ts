@@ -7,6 +7,7 @@
  */
 
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
+import { fristnoekkel } from '#kjerne/spor/frist/utledning.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import { utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
 import { heleDager } from './fristsvar';
@@ -169,13 +170,18 @@ export function manglerIFristkravet(
   }
   const med = fristene(v);
   if (!med.length) legg('legg-til', FRISTKRAV.ingenFristerMangler);
-  for (const p of med) {
+  // VS-U88 punkt 12: kjernen avgjør hva som er samme frist (`fristnoekkel`).
+  const noekler = med.map((p) => fristnoekkel(fristen(p)));
+  for (const [i, p] of med.entries()) {
     const f = (felt: string, tekst: string) =>
       legg(`${felt}-${p.noekkel}`, `${navnet(p)}: ${tekst}`, tekst, p.noekkel);
     if (p.frist === null) f('frist', FRISTKRAV.manglerFrist);
     else if (typeof p.frist === 'number' && v.frister.some((q) => q !== p && q.frist === p.frist))
       f('frist', FRISTKRAV.toGanger);
-    if (p.frist === 'annen' && !p.navn.trim()) f('navn', FRISTKRAV.manglerNavn);
+    if (p.frist === 'annen') {
+      if (!p.navn.trim()) f('navn', FRISTKRAV.manglerNavn);
+      else if (noekler.some((n, j) => j !== i && n === noekler[i])) f('navn', FRISTKRAV.sammeNavn);
+    }
     const d = heleDager(p.dager);
     if (d === undefined) f('dager', FRISTKRAV.manglerDager);
     else if (d === 0) f('dager', FRISTKRAV.nullDager);

@@ -19,6 +19,7 @@ import { varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
 import { fristkravet, manglerIFristkravet, nyFristpost, type Fristkravvalg } from '../fristkrav';
 import { tomtVarselsvar, varselsvaret } from '../kommandoer';
 import { brevet, sisteKunnskapsdatoen } from '../lesing';
+import { FRISTKRAV } from '../tekster';
 
 type Sak = ReturnType<typeof sak>;
 
@@ -235,17 +236,20 @@ describe('4. fristene som kan stå i et fristkrav (VS-U88 punkt 12)', () => {
     };
   };
 
-  it('#2763 4: skjemaet slipper gjennom to frister med samme nummer og navn, og kjernen avviser kravet uten feltmarkering', () => {
-    expect(prov(['Sluttfristen', 'Sluttfristen'])).toEqual({
-      skjemaet: [],
-      kjernen: {
-        regel: 'FRISTENE',
-        melding: 'Kravversjonen har fristen 7 Sluttfristen to ganger.',
-      },
+  it('to frister som ikke er registrert, med samme nummer og navn: skjemaet markerer navnet i begge, og kjernen avviser kravet', () => {
+    const { skjemaet, kjernen } = prov(['Sluttfristen', ' Sluttfristen ']);
+    expect(skjemaet.map((m) => [m.felt.replace(/-[^-]+$/, ''), m.ved])).toEqual([
+      ['fk-navn', FRISTKRAV.sammeNavn],
+      ['fk-navn', FRISTKRAV.sammeNavn],
+    ]);
+    expect(new Set(skjemaet.map((m) => m.post)).size).toBe(2);
+    expect(kjernen).toEqual({
+      regel: 'FRISTENE',
+      melding: 'Kravversjonen har fristen 7 Sluttfristen to ganger.',
     });
   });
 
-  it('#2763 4, kontrollsak: med ulike navn godtar både skjemaet og kjernen kravet', () => {
+  it('kontrollsak: med ulike navn godtar både skjemaet og kjernen kravet', () => {
     expect(prov(['Sluttfristen', 'Delfristen'])).toEqual({ skjemaet: [], kjernen: null });
   });
 });
