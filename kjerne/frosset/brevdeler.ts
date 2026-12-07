@@ -361,9 +361,17 @@ export interface Sporsbrevtekst {
   varseletISvaret: Partial<Record<Hjemmel, string>>;
   /**
    * Følgen byggherren gjør gjeldende av at varselet etter en bestemmelse i sporet kom for sent, som
-   * leddsetningen etter «byggherren gjør gjeldende at varselet kom for sent, og».
+   * leddsetningen etter «byggherren gjør gjeldende at varselet kom for sent, og», med «derfor» eller
+   * «derfor uansett».
    */
-  foelgenAvSentVarsel?: Partial<Record<Hjemmel, string>>;
+  foelgenAvSentVarsel?: Partial<Record<Hjemmel, (derfor: string) => string>>;
+  /** Varselet uten hjemmelen, og hjemmelen, når hjemmelen står sist i parentes (V8 i brevform C). */
+  varseletOgHjemmelen?: Partial<Record<Hjemmel, { varselet: string; hjemmel: string }>>;
+  /**
+   * Lagene står i teksten i svaret på kravet, ikke i lagslinjer (LV-U98 punkt 4, V13 i brevform C),
+   * med setningen om at det ikke er grunnlag for kravet når forholdet er avslått (punkt 3).
+   */
+  lagITeksten?: { ikkeGrunnlag: string; saerskiltPost: string };
   /**
    * Et annet varsel standpunktet om rettidighet også gjelder, som svaret nevner i parentes etter
    * varselet (VS-U98), eller `null`.

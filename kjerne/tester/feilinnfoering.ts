@@ -971,7 +971,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F120',
     feilklasse: 'et svar på påberopelsen i et tidligere brev omtales som i samme brev (A2, LV-U3)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['  if (nytt.id === g.dokument || staar)\n', '  if (true)\n']],
+    endringer: [['  if (nytt.id === g.dokument || staar) {\n', '  if (true) {\n']],
     mal: ['VS-U108: etter § 32.2-preklusjonen'],
   },
   {
@@ -1068,8 +1068,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        'return ORD.gjoerIkkeGjeldende(omVarselet);',
-        'return ORD.gjoerIkkeGjeldende(ORD.varselet);',
+        'return ORD.gjoerIkkeGjeldende(omVarselet, sist?.hjemmel);',
+        'return ORD.gjoerIkkeGjeldende(ORD.varselet, sist?.hjemmel);',
       ],
     ],
     mal: ['KA-U84, VS-U88 punkt 16, LV-U85 punkt 2: etter innsigelsen etter § 33.4 står'],
@@ -1079,7 +1079,10 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'innsigelsen som gis opp, nevner ikke varselet etter § 33.4 (LV-U5)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
-      ['return ORD.girOpp(brevet, omVarselet);', 'return ORD.girOpp(brevet, ORD.varselet);'],
+      [
+        'return ORD.girOpp(brevet, omVarselet, sist?.hjemmel);',
+        'return ORD.girOpp(brevet, ORD.varselet, sist?.hjemmel);',
+      ],
     ],
     mal: ['svaret på kravet gir opp innsigelsen i svaret på varselet'],
   },
@@ -1089,8 +1092,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        'const omVarselet = ORD.omVarselet(\n    varseletISvaret(p.hjemmel),',
-        "const omVarselet = ORD.omVarselet(\n    varseletISvaret(p.hjemmel === '32.2' ? '34.1.2' : '32.2'),",
+        'const omVarselet = ORD.omVarselet(\n    sist?.varselet ?? varseletISvaret(p.hjemmel),',
+        "const omVarselet = ORD.omVarselet(\n    sist?.varselet ?? varseletISvaret(p.hjemmel === '32.2' ? '34.1.2' : '32.2'),",
       ],
     ],
     mal: ['innledningen nevner sporet, og standpunktene ordnes slik brevet ordner dem'],
@@ -2981,7 +2984,7 @@ const MUTASJONER: Mutasjon[] = [
         '      forskyvning: grunner.length ? 1 : 0,\n      ledd: [],',
       ],
     ],
-    mal: ['forholdet prekludert og avslått subsidiært i samme brev'],
+    mal: ['etter preklusjon og avslag i samme brev står dagene i tredje lag'],
   },
   {
     id: 'F382',
@@ -3797,10 +3800,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'brevet nevner ikke brevet med det første grunnlagskravet (VS-U86 designdelen)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
-      [
-        '    annetVarsel,\n    j.brevet(j.dokumentetTil(gjelder))\n',
-        '    annetVarsel,\n    j.brevet(krav.dokument)\n',
-      ],
+      ['const dokumentet = j.dokumentetTil(gjelder);', 'const dokumentet = krav.dokument;'],
     ],
     mal: ['svaret på versjon 2 påberoper varselet i den første versjonen'],
   },
@@ -6863,7 +6863,7 @@ const MUTASJONER: Mutasjon[] = [
       'lagslinjen for en kravpost nevner en innsigelse som bare gjelder en annen kravpost (OV-U117, LV-U79, #2337)',
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [['rammer: (x) => x === undefined || rammerPosten(i, x)', 'rammer: () => true']],
-    mal: ['lagslinjen for hver kravpost nevner bare innsigelsen som rammer posten'],
+    mal: ['setningen etter innsigelsen for én kravpost nevner bare den posten'],
   },
   {
     id: 'F2337b',
@@ -6875,7 +6875,7 @@ const MUTASJONER: Mutasjon[] = [
         'vilkaaretILagslinjen([foerste, ...resten], plass > 1)',
       ],
     ],
-    mal: ['lagslinjen for hver kravpost nevner bare innsigelsen som rammer posten'],
+    mal: ['lagene i svaret på varselet står etter avslaget av forholdet, i brevet som i linjen'],
   },
   {
     id: 'F2337c',
@@ -6931,7 +6931,9 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'avslaget av forholdet fra et tidligere brev står som et punkt i hver del av et brev med flere svar («12 A» i #2337)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['  if (nytt.id === g.dokument || staar)\n', '  if (nytt.id === g.dokument)\n']],
+    endringer: [
+      ['  if (nytt.id === g.dokument || staar) {\n', '  if (nytt.id === g.dokument) {\n'],
+    ],
     mal: ['står som punktet «Forholdet» én gang, i den første delen'],
   },
   // #2011 punkt 2: et krav eller en påberopelse sendt før den siste (OV-U118–OV-U122).
@@ -8867,8 +8869,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        '    varseletISvaret(p.hjemmel),\n    annetVarsel,\n',
-        '    varseletISvaret(p.hjemmel),\n    null,\n',
+        '    sist?.varselet ?? varseletISvaret(p.hjemmel),\n    annetVarsel,\n',
+        '    sist?.varselet ?? varseletISvaret(p.hjemmel),\n    null,\n',
       ],
     ],
     mal: ['svaret på kravet om at varselet kom for sent, viser til varselet'],
@@ -9244,9 +9246,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'lagslinjen i tredje lag sier ikke «heller ikke» (LV-U79)',
     fil: `${K}/frosset/ordlyd.ts`,
     endringer: [['  if (hellerIkke) return', '  if (false) return']],
-    mal: [
-      'LV-U79, OV-U117: lagslinjen for hver kravpost nevner bare innsigelsen som rammer posten, med navn og uten punktnummer',
-    ],
+    mal: ['lagene i svaret på varselet står etter avslaget av forholdet, i brevet som i linjen'],
   },
   {
     id: 'F2558a',
@@ -9888,6 +9888,50 @@ const MUTASJONER: Mutasjon[] = [
     mal: [
       'de lagrede innsigelsene er dem i saken før brevet, og merknaden vises ikke, for hvert svar i startjournalene',
     ],
+  },
+  {
+    id: 'F2737a',
+    feilklasse:
+      'følgen av en påberopelse som en innsigelse foran gjør subsidiær, står uten «uansett» (LV-U98 punkt 4, V14 i brevform C)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [['ORD.derfor(iTeksten?.videre ?? false)', 'ORD.derfor(false)']],
+    mal: ['etter avslaget av forholdet er påberopelsen subsidiær'],
+  },
+  {
+    id: 'F2737b',
+    feilklasse:
+      'påberopelsen i det første laget står med «videre» og «uansett» (LV-U98 punkt 4, V14 i brevform C)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        'const videre = iTeksten ? plass !== null && plass > 1 : null;',
+        'const videre = iTeksten ? plass !== null && plass > 0 : null;',
+      ],
+    ],
+    mal: ['står følgen etter påberopelsen, med hjemmelen sist i parentes'],
+  },
+  {
+    id: 'F2737c',
+    feilklasse:
+      'varselet i kravet innledningen viser til, står med brevet i stedet for «i kravet» (V2 i brevform C)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        'sist && dokumentet === krav.dokument ? ORD.iKravet',
+        'sist && dokumentet !== dokumentet ? ORD.iKravet',
+      ],
+    ],
+    mal: ['og brevet sier at varselet står i kravet'],
+  },
+  {
+    id: 'F2737d',
+    feilklasse:
+      'svaret på kravet sier ikke at det ikke er grunnlag for kravet når forholdet er avslått (LV-U98 punkt 3)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      ["...(grunner.includes('avslaatt') ? [iTeksten.ikkeGrunnlag] : []),", '...([] as string[]),'],
+    ],
+    mal: ['forholdet avslått i samme brev', 'forholdet avslått i et tidligere brev'],
   },
 ];
 

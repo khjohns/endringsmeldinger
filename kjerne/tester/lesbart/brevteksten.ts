@@ -372,8 +372,30 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'Sporsbrevtekst',
     'brevtekst',
-    'krav svaretGjelder utdypningensPunkt innledning temaer punkteneUtenLagFoerst punktet vilkaaret posten rettidighetUtenVarsel varseletISvaret foelgenAvSentVarsel oversikt ingenBeloep',
+    'krav svaretGjelder utdypningensPunkt innledning temaer punkteneUtenLagFoerst punktet vilkaaret posten rettidighetUtenVarsel varseletISvaret foelgenAvSentVarsel oversikt ingenBeloep varseletOgHjemmelen lagITeksten',
     ['frosset/brevtekst.ts'],
+  ],
+  // V8 og V13 i brevform C, LV-U98 punkt 3 og 4: hjemmelen sist og lagene i teksten.
+  ['Sporsbrevtekst.varseletOgHjemmelen', 'brevtekst', 'varselet hjemmel', ['frosset/brevtekst.ts']],
+  ['Sporsbrevtekst.lagITeksten', 'brevtekst', 'saerskiltPost', ['frosset/brevtekst.ts']],
+  ['HjemmelenSist', 'brevtekst', 'hjemmel videre', ['frosset/brevtekst.ts']],
+  [
+    'frosset/brevtekst.ts:punkteneISvaret.lagITeksten',
+    'brevtekst',
+    'postnavn',
+    ['frosset/brevtekst.ts'],
+  ],
+  [
+    'frosset/brevtekst.ts:forholdetsLag.foelgen',
+    'brevtekst',
+    'ikkeGrunnlag',
+    ['frosset/brevtekst.ts'],
+  ],
+  [
+    'spor/vederlag/ordlyd.ts:medHjemmelen',
+    'brevtekst',
+    'varselet hjemmel',
+    ['spor/vederlag/ordlyd.ts'],
   ],
   // LV-U34 og OV-U73: temaene og beløpene per lag i byggherrens svar.
   ['Tema', 'brevtekst', 'punkt overskrift', ['frosset/brevtekst.ts']],
@@ -413,7 +435,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'VEDERLAGSSVARETS_ORDLYD',
     'brevtekst',
-    'svaretGjelder innledning forholdet varselet kravpostoverskrift saerskiltOverskrift enigI varseletISvaret foelgenAvSentVarsel ingenBeloep fastSum godkjent delvis_godkjent avslaatt oversiktPost oversiktKrevd oversiktSum',
+    'svaretGjelder innledning forholdet varselet kravpostoverskrift saerskiltOverskrift enigI varseletISvaret varseletOgHjemmelen foelgenAvSentVarsel ikkeGrunnlag ingenBeloep fastSum godkjent delvis_godkjent avslaatt oversiktPost oversiktKrevd oversiktSum',
     ['spor/vederlag/tekst.ts'],
   ],
   [
@@ -596,20 +618,20 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'Svardelen',
     'brevtekst',
-    'ns del subsidiaertTilForholdet forholdetStaar',
+    'ns del subsidiaertTilForholdet forholdetStaar nummeretIForholdet',
     ['frosset/brevtekst.ts'],
   ],
   // VS-U77 punkt 30 og 31: svaret på kravet og på varselet skrives med de samme punktene.
   [
     'frosset/brevtekst.ts:punkteneISvaret',
     'brevtekst',
-    'ledd fra temaene utenLagFoerst innledning oversikten',
+    'ledd fra temaene utenLagFoerst innledning oversikten lagITeksten',
     ['frosset/brevtekst.ts'],
   ],
   [
     'frosset/brevtekst.ts:forholdetsLag',
     'brevtekst',
-    'ledd forskyvning vilkaar',
+    'ledd forskyvning vilkaar innledning',
     ['frosset/brevtekst.ts'],
   ],
   ['frosset/brevtekst.ts:utenGjentattNs', 'brevtekst', 'nevnt', ['frosset/brevtekst.ts']],
@@ -793,7 +815,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'BREVTEKSTENS_ORDLYD',
     'brevtekst',
-    'sak svardelen varselnavn forbeholdFor vedlegg forbehold begrensetProduktivitet oversikt temaetIVarselsvaret varselet svarerPaa girOpp gjoerIkkeGjeldende jfInnsigelsen komForSent forSent akseptfrist bareVarselet forrigeSvar forholdetIEtTidligereBrev foresporselen forbeholdetForForholdet henvisningTilSvaret forPosten omVarselet ikkeGittEllerForSent girOppOm beskrevet omArbeidet varsel ogsaaEtter3412 aksept trekk foresporsel foresporselssvar korrigering kunnskapsdato retting innlegg opplysning',
+    'sak svardelen varselnavn forbeholdFor vedlegg forbehold begrensetProduktivitet oversikt temaetIVarselsvaret varselet svarerPaa girOpp gjoerIkkeGjeldende jfInnsigelsen komForSent forSent akseptfrist bareVarselet forrigeSvar forholdetIEtTidligereBrev iKravet lagsetning derfor punktetOvenfor foresporselen forbeholdetForForholdet henvisningTilSvaret forPosten omVarselet ikkeGittEllerForSent girOppOm beskrevet omArbeidet varsel ogsaaEtter3412 aksept trekk foresporsel foresporselssvar korrigering kunnskapsdato retting innlegg opplysning',
     ['frosset/brevtekst.ts'],
   ],
   [

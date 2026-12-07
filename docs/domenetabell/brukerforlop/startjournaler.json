@@ -419,40 +419,13 @@
                 "gjelder": "1975bfcf-0000-4000-8000-00000000001c",
                 "punkt": "34.1.2",
                 "overskrift": "1. Varselet om vederlagsjustering (punkt 34.1.2)",
-                "laast": "1. Varselet om vederlagsjustering (punkt 34.1.2)\n\nPrinsipalt\n\nByggherren gjør gjeldende at varselet om vederlagsjustering etter NS 8407 punkt 34.1.2 i brev K201-KOE-017-03 av 1. oktober 2026 kom for sent. Byggherren godkjenner etter dette ikke noe beløp for vederlagsjusteringen.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Prinsipalt"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren gjør gjeldende at varselet om vederlagsjustering etter NS 8407 punkt 34.1.2 i brev K201-KOE-017-03 av 1. oktober 2026 kom for sent. Byggherren godkjenner etter dette ikke noe beløp for vederlagsjusteringen."
-                    }
-                  ]
-                }
+                "laast": "1. Varselet om vederlagsjustering (punkt 34.1.2)\n\nByggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (NS 8407 punkt 34.1.2), og at kravet på vederlagsjustering derfor er tapt. Byggherren godkjenner etter dette ikke noe beløp for vederlagsjusteringen. Byggherrens standpunkter nedenfor er derfor subsidiære."
               },
               {
                 "gjelder": "1975bfcf-0000-4000-8000-00000000001c",
                 "punkt": "P1",
                 "overskrift": "2. Vederlagsjustering for P1 Kravposten i bevis-saken (punkt 34.1.2)",
-                "laast": "2. Vederlagsjustering for P1 Kravposten i bevis-saken (punkt 34.1.2)\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 34.1.2 ikke fører frem\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 60 000 kr av de krevde 100 000 kr.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Subsidiært",
-                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 34.1.2 ikke fører frem"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 60 000 kr av de krevde 100 000 kr."
-                    }
-                  ]
-                }
+                "laast": "2. Vederlagsjustering for P1 Kravposten i bevis-saken (punkt 34.1.2)\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 60 000 kr av de krevde 100 000 kr."
               },
               {
                 "gjelder": "1975bfcf-0000-4000-8000-00000000001c",
@@ -1894,40 +1867,13 @@
                 "gjelder": "1b75c2f5-0000-4000-8000-00000000001c",
                 "punkt": "34.1.2",
                 "overskrift": "1. Varselet om vederlagsjustering (punkt 34.1.2)",
-                "laast": "1. Varselet om vederlagsjustering (punkt 34.1.2)\n\nPrinsipalt\n\nByggherren gjør gjeldende at varselet om vederlagsjustering etter NS 8407 punkt 34.1.2 i brev K201-KOE-017-03 av 1. oktober 2026 kom for sent. Byggherren godkjenner etter dette ikke noe beløp for vederlagsjusteringen.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Prinsipalt"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren gjør gjeldende at varselet om vederlagsjustering etter NS 8407 punkt 34.1.2 i brev K201-KOE-017-03 av 1. oktober 2026 kom for sent. Byggherren godkjenner etter dette ikke noe beløp for vederlagsjusteringen."
-                    }
-                  ]
-                }
+                "laast": "1. Varselet om vederlagsjustering (punkt 34.1.2)\n\nByggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (NS 8407 punkt 34.1.2), og at kravet på vederlagsjustering derfor er tapt. Byggherren godkjenner etter dette ikke noe beløp for vederlagsjusteringen. Byggherrens standpunkter nedenfor er derfor subsidiære."
               },
               {
                 "gjelder": "1b75c2f5-0000-4000-8000-00000000001c",
                 "punkt": "P1",
                 "overskrift": "2. Vederlagsjustering for P1 Kravposten i bevis-saken (punkt 34.1.2)",
-                "laast": "2. Vederlagsjustering for P1 Kravposten i bevis-saken (punkt 34.1.2)\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 34.1.2 ikke fører frem\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 60 000 kr av de krevde 100 000 kr.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Subsidiært",
-                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 34.1.2 ikke fører frem"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 60 000 kr av de krevde 100 000 kr."
-                    }
-                  ]
-                }
+                "laast": "2. Vederlagsjustering for P1 Kravposten i bevis-saken (punkt 34.1.2)\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 60 000 kr av de krevde 100 000 kr."
               },
               {
                 "gjelder": "1b75c2f5-0000-4000-8000-00000000001c",
@@ -2585,60 +2531,19 @@
                 "gjelder": "1475b7f0-0000-4000-8000-00000000001c",
                 "punkt": "forholdet",
                 "overskrift": "1. Forholdet",
-                "laast": "1. Forholdet\n\nPrinsipalt\n\nByggherren har i brev K201-KOE-017-02 av 1. oktober 2026 svart at byggherren ikke har risikoen for forholdet.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Prinsipalt"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren har i brev K201-KOE-017-02 av 1. oktober 2026 svart at byggherren ikke har risikoen for forholdet."
-                    }
-                  ]
-                }
+                "laast": "1. Forholdet\n\nByggherren har i brev K201-KOE-017-02 av 1. oktober 2026 svart at byggherren ikke har risikoen for forholdet. Byggherren mener derfor at det ikke er grunnlag for kravet om vederlagsjustering. Byggherrens standpunkter nedenfor er subsidiære."
               },
               {
                 "gjelder": "1475b7f0-0000-4000-8000-00000000001c",
                 "punkt": "34.1.2",
                 "overskrift": "2. Varselet om vederlagsjustering (punkt 34.1.2)",
-                "laast": "2. Varselet om vederlagsjustering (punkt 34.1.2)\n\nSubsidiært, hvis innsigelsen mot forholdet ikke fører frem\n\nByggherren gjør gjeldende at varselet om vederlagsjustering etter NS 8407 punkt 34.1.2 i brev K201-KOE-017-03 av 1. oktober 2026 kom for sent. Byggherren godkjenner etter dette ikke noe beløp for vederlagsjusteringen.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Subsidiært",
-                      "fortsettelse": ", hvis innsigelsen mot forholdet ikke fører frem"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren gjør gjeldende at varselet om vederlagsjustering etter NS 8407 punkt 34.1.2 i brev K201-KOE-017-03 av 1. oktober 2026 kom for sent. Byggherren godkjenner etter dette ikke noe beløp for vederlagsjusteringen."
-                    }
-                  ]
-                }
+                "laast": "2. Varselet om vederlagsjustering (punkt 34.1.2)\n\nByggherren gjør videre gjeldende at varselet om vederlagsjustering i kravet kom for sent (NS 8407 punkt 34.1.2), og at kravet på vederlagsjustering derfor uansett er tapt. Byggherren godkjenner etter dette ikke noe beløp for vederlagsjusteringen. Byggherrens standpunkter nedenfor er derfor videre subsidiære."
               },
               {
                 "gjelder": "1475b7f0-0000-4000-8000-00000000001c",
                 "punkt": "P1",
                 "overskrift": "3. Vederlagsjustering for P1 Kravposten i bevis-saken (punkt 34.1.2)",
-                "laast": "3. Vederlagsjustering for P1 Kravposten i bevis-saken (punkt 34.1.2)\n\nVidere subsidiært, hvis heller ikke innsigelsen mot varselet etter punkt 34.1.2 fører frem\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 60 000 kr av de krevde 100 000 kr.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Videre subsidiært",
-                      "fortsettelse": ", hvis heller ikke innsigelsen mot varselet etter punkt 34.1.2 fører frem"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 60 000 kr av de krevde 100 000 kr."
-                    }
-                  ]
-                }
+                "laast": "3. Vederlagsjustering for P1 Kravposten i bevis-saken (punkt 34.1.2)\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 60 000 kr av de krevde 100 000 kr."
               },
               {
                 "gjelder": "1475b7f0-0000-4000-8000-00000000001c",
@@ -3905,69 +3810,19 @@
                 "gjelder": "a46c0d44-0000-4000-8000-000000000020",
                 "punkt": "34.1.2",
                 "overskrift": "1. Varselet om vederlagsjustering (punkt 34.1.2)",
-                "laast": "1. Varselet om vederlagsjustering (punkt 34.1.2)\n\nPrinsipalt\n\nByggherren gjør gjeldende at varselet om vederlagsjustering etter NS 8407 punkt 34.1.2 i brev K201-KOE-017-02 av 1. oktober 2026 kom for sent.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Prinsipalt"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren gjør gjeldende at varselet om vederlagsjustering etter NS 8407 punkt 34.1.2 i brev K201-KOE-017-02 av 1. oktober 2026 kom for sent."
-                    }
-                  ]
-                }
+                "laast": "1. Varselet om vederlagsjustering (punkt 34.1.2)\n\nByggherren gjør gjeldende at varselet om vederlagsjustering i brev K201-KOE-017-02 av 1. oktober 2026 kom for sent (NS 8407 punkt 34.1.2), og at kravet på vederlagsjustering derfor er tapt. Byggherrens standpunkter nedenfor er derfor subsidiære."
               },
               {
                 "gjelder": "a46c0d44-0000-4000-8000-000000000020",
                 "punkt": "P1",
                 "overskrift": "2. Vederlagsjustering for P1 Kravposten i bevis-saken (punkt 34.1.2)",
-                "laast": "2. Vederlagsjustering for P1 Kravposten i bevis-saken (punkt 34.1.2)\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 34.1.2 ikke fører frem\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 100 000 kr av de krevde 150 000 kr.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Subsidiært",
-                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 34.1.2 ikke fører frem"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 100 000 kr av de krevde 150 000 kr."
-                    }
-                  ]
-                }
+                "laast": "2. Vederlagsjustering for P1 Kravposten i bevis-saken (punkt 34.1.2)\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 100 000 kr av de krevde 150 000 kr."
               },
               {
                 "gjelder": "a46c0d44-0000-4000-8000-000000000020",
                 "punkt": "produktivitet",
                 "overskrift": "3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)",
-                "laast": "3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 34.1.2 ikke fører frem\n\nByggherren gjør gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter punkt 34.1.3 tredje ledd i brev K201-KOE-017-03 av 1. oktober 2026 kom for sent, og at totalentreprenøren har tapt retten til å påberope seg påløpte utgifter som grunnlag for kravet. Byggherren godkjenner etter dette 10 000 kr av de krevde 40 000 kr.\n\nVidere subsidiært, hvis heller ikke innsigelsen mot varselet etter punkt 34.1.3 fører frem\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 30 000 kr av de krevde 40 000 kr.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Subsidiært",
-                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 34.1.2 ikke fører frem"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren gjør gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter punkt 34.1.3 tredje ledd i brev K201-KOE-017-03 av 1. oktober 2026 kom for sent, og at totalentreprenøren har tapt retten til å påberope seg påløpte utgifter som grunnlag for kravet. Byggherren godkjenner etter dette 10 000 kr av de krevde 40 000 kr."
-                    },
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Videre subsidiært",
-                      "fortsettelse": ", hvis heller ikke innsigelsen mot varselet etter punkt 34.1.3 fører frem"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 30 000 kr av de krevde 40 000 kr."
-                    }
-                  ]
-                }
+                "laast": "3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)\n\nByggherren gjør videre gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser i kravet kom for sent (punkt 34.1.3 tredje ledd), og at totalentreprenøren derfor uansett har tapt retten til å påberope seg påløpte utgifter som grunnlag for krav på vederlagsjustering. Byggherren godkjenner etter dette 10 000 kr av de krevde 40 000 kr. Byggherrens standpunkter til den særskilte vederlagsjusteringen nedenfor er derfor videre subsidiære.\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 30 000 kr av de krevde 40 000 kr."
               },
               {
                 "gjelder": "a46c0d44-0000-4000-8000-000000000020",
@@ -6198,29 +6053,7 @@
                 "gjelder": "986bfa60-0000-4000-8000-000000000022",
                 "punkt": "produktivitet",
                 "overskrift": "2. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)",
-                "laast": "2. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)\n\nPrinsipalt\n\nByggherren gjør gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter NS 8407 punkt 34.1.3 tredje ledd i brev K201-KOE-017-03 av 1. oktober 2026 kom for sent, og at totalentreprenøren har tapt retten til å påberope seg påløpte utgifter som grunnlag for kravet. Byggherren godkjenner etter dette 10 000 kr av de krevde 40 000 kr.\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 34.1.3 ikke fører frem\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 30 000 kr av de krevde 40 000 kr.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Prinsipalt"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren gjør gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter NS 8407 punkt 34.1.3 tredje ledd i brev K201-KOE-017-03 av 1. oktober 2026 kom for sent, og at totalentreprenøren har tapt retten til å påberope seg påløpte utgifter som grunnlag for kravet. Byggherren godkjenner etter dette 10 000 kr av de krevde 40 000 kr."
-                    },
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Subsidiært",
-                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 34.1.3 ikke fører frem"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 30 000 kr av de krevde 40 000 kr."
-                    }
-                  ]
-                }
+                "laast": "2. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)\n\nByggherren gjør gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser i kravet kom for sent (NS 8407 punkt 34.1.3 tredje ledd), og at totalentreprenøren derfor har tapt retten til å påberope seg påløpte utgifter som grunnlag for krav på vederlagsjustering. Byggherren godkjenner etter dette 10 000 kr av de krevde 40 000 kr. Byggherrens standpunkter til den særskilte vederlagsjusteringen nedenfor er derfor subsidiære.\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 30 000 kr av de krevde 40 000 kr."
               },
               {
                 "gjelder": "986bfa60-0000-4000-8000-000000000022",
@@ -6737,7 +6570,7 @@
                 "gjelder": "14fac519-0000-4000-8000-00000000001c",
                 "punkt": "34.1.2",
                 "overskrift": "1. Varselet om vederlagsjustering (punkt 34.1.2)",
-                "laast": "1. Varselet om vederlagsjustering (punkt 34.1.2)\n\nByggherren gjør gjeldende at varselet kom for sent."
+                "laast": "1. Varselet om vederlagsjustering (punkt 34.1.2)\n\nByggherren gjør gjeldende at varselet kom for sent, og at kravet på vederlagsjustering derfor er tapt."
               }
             ],
             "brevtittel": "Svar på varsel om særskilt vederlagsjustering i sak KOE-17",
@@ -7001,7 +6834,7 @@
                 "gjelder": "14fac519-0000-4000-8000-000000000032",
                 "punkt": "34.1.2",
                 "overskrift": "1. Varselet om vederlagsjustering (punkt 34.1.2)",
-                "laast": "1. Varselet om vederlagsjustering (punkt 34.1.2)\n\nByggherren gir opp innsigelsen i brev K201-KOE-017-03 av 1. oktober 2026 og gjør ikke gjeldende at varselet om vederlagsjustering etter NS 8407 punkt 34.1.2 (varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter punkt 34.1.3 tredje ledd) i totalentreprenørens e-post av 30. september 2026 kom for sent."
+                "laast": "1. Varselet om vederlagsjustering (punkt 34.1.2)\n\nByggherren gir opp innsigelsen i brev K201-KOE-017-03 av 1. oktober 2026 og gjør ikke gjeldende at varselet om vederlagsjustering (varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter NS 8407 punkt 34.1.3 tredje ledd) i totalentreprenørens e-post av 30. september 2026 kom for sent (punkt 34.1.2)."
               },
               {
                 "gjelder": "14fac519-0000-4000-8000-000000000032",
@@ -7013,29 +6846,7 @@
                 "gjelder": "14fac519-0000-4000-8000-000000000032",
                 "punkt": "produktivitet",
                 "overskrift": "3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)",
-                "laast": "3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)\n\nPrinsipalt\n\nByggherren gjør gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter punkt 34.1.3 tredje ledd i totalentreprenørens e-post av 30. september 2026 kom for sent, og at totalentreprenøren har tapt retten til å påberope seg påløpte utgifter som grunnlag for kravet. Byggherren godkjenner etter dette 10 000 kr av de krevde 40 000 kr. Totalentreprenøren oppgir å ha blitt klar over at utgiftene ville påløpe 28. september 2026.\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 34.1.3 ikke fører frem\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 30 000 kr av de krevde 40 000 kr.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Prinsipalt"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren gjør gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter punkt 34.1.3 tredje ledd i totalentreprenørens e-post av 30. september 2026 kom for sent, og at totalentreprenøren har tapt retten til å påberope seg påløpte utgifter som grunnlag for kravet. Byggherren godkjenner etter dette 10 000 kr av de krevde 40 000 kr. Totalentreprenøren oppgir å ha blitt klar over at utgiftene ville påløpe 28. september 2026."
-                    },
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Subsidiært",
-                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 34.1.3 ikke fører frem"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 30 000 kr av de krevde 40 000 kr."
-                    }
-                  ]
-                }
+                "laast": "3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)\n\nByggherren gjør gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser i totalentreprenørens e-post av 30. september 2026 kom for sent (punkt 34.1.3 tredje ledd), og at totalentreprenøren derfor har tapt retten til å påberope seg påløpte utgifter som grunnlag for krav på vederlagsjustering. Byggherren godkjenner etter dette 10 000 kr av de krevde 40 000 kr. Totalentreprenøren oppgir å ha blitt klar over at utgiftene ville påløpe 28. september 2026. Byggherrens standpunkter til den særskilte vederlagsjusteringen nedenfor er derfor subsidiære.\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 30 000 kr av de krevde 40 000 kr."
               },
               {
                 "gjelder": "14fac519-0000-4000-8000-000000000032",
@@ -8094,7 +7905,7 @@
                 "gjelder": "996bfbf3-0000-4000-8000-000000000029",
                 "punkt": "34.3.3",
                 "overskrift": "2. Varselet om justering av enhetsprisene (punkt 34.3.3)",
-                "laast": "2. Varselet om justering av enhetsprisene (punkt 34.3.3)\n\nSubsidiært, hvis innsigelsen mot forholdet ikke fører frem\n\nByggherren gjør gjeldende at varselet kom for sent, og at totalentreprenøren bare har krav på den justeringen av enhetsprisene byggherren måtte forstå at forholdet ville føre til.",
+                "laast": "2. Varselet om justering av enhetsprisene (punkt 34.3.3)\n\nSubsidiært, hvis innsigelsen mot forholdet ikke fører frem\n\nByggherren gjør gjeldende at varselet kom for sent, og at totalentreprenøren derfor bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til.",
                 "oppbygning": {
                   "art": "avsnitt",
                   "deler": [
@@ -8105,7 +7916,7 @@
                     },
                     {
                       "art": "tekst",
-                      "tekst": "Byggherren gjør gjeldende at varselet kom for sent, og at totalentreprenøren bare har krav på den justeringen av enhetsprisene byggherren måtte forstå at forholdet ville føre til."
+                      "tekst": "Byggherren gjør gjeldende at varselet kom for sent, og at totalentreprenøren derfor bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til."
                     }
                   ]
                 }
@@ -8908,33 +8719,7 @@
                 "gjelder": "996bfbf3-0000-4000-8000-00000000008a",
                 "punkt": "P2",
                 "overskrift": "2. Vederlagsjustering for P2 Kravposten i bevis-saken (punkt 34.1.1)",
-                "laast": "2. Vederlagsjustering for P2 Kravposten i bevis-saken (punkt 34.1.1)\n\nByggherren godtar at vederlaget for P2 justeres etter enhetspriser (punkt 34.3). Det godkjenner ikke mengder, priser, kostnader eller noe beløp.\n\nPrinsipalt\n\nByggherren gjør gjeldende at varselet om justering av enhetsprisene etter punkt 34.3.3 første ledd for P2 kom for sent, jf. innsigelsen i brev K201-KOE-017-04 av 5. oktober 2026, og at totalentreprenøren bare har krav på den justeringen av enhetsprisene byggherren måtte forstå at forholdet ville føre til.\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 34.3.3 for P2 ikke fører frem\n\nByggherren godtar at enhetsprisene for P2 justeres (punkt 34.3.2). Det godkjenner ikke priser, mengder eller beløp.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren godtar at vederlaget for P2 justeres etter enhetspriser (punkt 34.3). Det godkjenner ikke mengder, priser, kostnader eller noe beløp."
-                    },
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Prinsipalt"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren gjør gjeldende at varselet om justering av enhetsprisene etter punkt 34.3.3 første ledd for P2 kom for sent, jf. innsigelsen i brev K201-KOE-017-04 av 5. oktober 2026, og at totalentreprenøren bare har krav på den justeringen av enhetsprisene byggherren måtte forstå at forholdet ville føre til."
-                    },
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Subsidiært",
-                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 34.3.3 for P2 ikke fører frem"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren godtar at enhetsprisene for P2 justeres (punkt 34.3.2). Det godkjenner ikke priser, mengder eller beløp."
-                    }
-                  ]
-                }
+                "laast": "2. Vederlagsjustering for P2 Kravposten i bevis-saken (punkt 34.1.1)\n\nByggherren godtar at vederlaget for P2 justeres etter enhetspriser (punkt 34.3). Det godkjenner ikke mengder, priser, kostnader eller noe beløp.\n\nByggherren gjør gjeldende at varselet om justering av enhetsprisene for P2 kom for sent (punkt 34.3.3 første ledd), jf. innsigelsen i brev K201-KOE-017-04 av 5. oktober 2026, og at totalentreprenøren derfor bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til. Byggherrens standpunkt til P2 nedenfor er derfor subsidiært.\n\nByggherren godtar at enhetsprisene for P2 justeres (punkt 34.3.2). Det godkjenner ikke priser, mengder eller beløp."
               },
               {
                 "gjelder": "996bfbf3-0000-4000-8000-00000000008a",
@@ -11436,69 +11221,19 @@
                 "gjelder": "a46e4bdb-0000-4000-8000-000000000020",
                 "punkt": "34.1.2",
                 "overskrift": "1. Varselet om vederlagsjustering (punkt 34.1.2)",
-                "laast": "1. Varselet om vederlagsjustering (punkt 34.1.2)\n\nPrinsipalt\n\nByggherren gjør gjeldende at varselet om vederlagsjustering etter NS 8407 punkt 34.1.2 i brev K201-KOE-017-02 av 1. oktober 2026 kom for sent.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Prinsipalt"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren gjør gjeldende at varselet om vederlagsjustering etter NS 8407 punkt 34.1.2 i brev K201-KOE-017-02 av 1. oktober 2026 kom for sent."
-                    }
-                  ]
-                }
+                "laast": "1. Varselet om vederlagsjustering (punkt 34.1.2)\n\nByggherren gjør gjeldende at varselet om vederlagsjustering i brev K201-KOE-017-02 av 1. oktober 2026 kom for sent (NS 8407 punkt 34.1.2), og at kravet på vederlagsjustering derfor er tapt. Byggherrens standpunkter nedenfor er derfor subsidiære."
               },
               {
                 "gjelder": "a46e4bdb-0000-4000-8000-000000000020",
                 "punkt": "P1",
                 "overskrift": "2. Vederlagsjustering for P1 Kravposten i bevis-saken (punkt 34.1.2)",
-                "laast": "2. Vederlagsjustering for P1 Kravposten i bevis-saken (punkt 34.1.2)\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 34.1.2 ikke fører frem\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 100 000 kr av de krevde 150 000 kr.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Subsidiært",
-                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 34.1.2 ikke fører frem"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 100 000 kr av de krevde 150 000 kr."
-                    }
-                  ]
-                }
+                "laast": "2. Vederlagsjustering for P1 Kravposten i bevis-saken (punkt 34.1.2)\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 100 000 kr av de krevde 150 000 kr."
               },
               {
                 "gjelder": "a46e4bdb-0000-4000-8000-000000000020",
                 "punkt": "produktivitet",
                 "overskrift": "3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)",
-                "laast": "3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 34.1.2 ikke fører frem\n\nByggherren gjør gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter punkt 34.1.3 tredje ledd i brev K201-KOE-017-03 av 1. oktober 2026 kom for sent, og at totalentreprenøren har tapt retten til å påberope seg påløpte utgifter som grunnlag for kravet. Byggherren godkjenner etter dette 10 000 kr av de krevde 40 000 kr.\n\nVidere subsidiært, hvis heller ikke innsigelsen mot varselet etter punkt 34.1.3 fører frem\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 30 000 kr av de krevde 40 000 kr.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Subsidiært",
-                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 34.1.2 ikke fører frem"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren gjør gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter punkt 34.1.3 tredje ledd i brev K201-KOE-017-03 av 1. oktober 2026 kom for sent, og at totalentreprenøren har tapt retten til å påberope seg påløpte utgifter som grunnlag for kravet. Byggherren godkjenner etter dette 10 000 kr av de krevde 40 000 kr."
-                    },
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Videre subsidiært",
-                      "fortsettelse": ", hvis heller ikke innsigelsen mot varselet etter punkt 34.1.3 fører frem"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 30 000 kr av de krevde 40 000 kr."
-                    }
-                  ]
-                }
+                "laast": "3. Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)\n\nByggherren gjør videre gjeldende at varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser i kravet kom for sent (punkt 34.1.3 tredje ledd), og at totalentreprenøren derfor uansett har tapt retten til å påberope seg påløpte utgifter som grunnlag for krav på vederlagsjustering. Byggherren godkjenner etter dette 10 000 kr av de krevde 40 000 kr. Byggherrens standpunkter til den særskilte vederlagsjusteringen nedenfor er derfor videre subsidiære.\n\nByggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner 30 000 kr av de krevde 40 000 kr."
               },
               {
                 "gjelder": "a46e4bdb-0000-4000-8000-000000000020",

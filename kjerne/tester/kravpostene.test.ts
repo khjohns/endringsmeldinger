@@ -20,11 +20,12 @@ import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 import {
   type Data,
+  FOELGEN,
   FORBEHOLDET,
   FRISTKRAV,
   KLAR_OVER,
   KR,
-  MOT,
+  LAGENE,
   PAABEROPELSE,
   VEDERLAG_DELVIS,
   kr,
@@ -833,11 +834,12 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     expect(gjeldende(s).beslutningsgrunnlag.sammenfall, 'D-17').toBe(false);
     const brevet = laast(rad).join(' ');
     expect(brevet).toContain(
-      'Prinsipalt\n\nByggherren gjør gjeldende at varselet om justering av enhetsprisene etter punkt\u00a034.3.3 første ledd for P2 kom for sent, og at totalentreprenøren bare har krav på den justeringen av enhetsprisene byggherren måtte forstå at forholdet ville føre til.'
+      // V8 i brevform C: hjemmelen står sist. LV-U98 punkt 2: følgen står i samme setning.
+      `Byggherren gjør gjeldende at varselet om justering av enhetsprisene for P2 kom for sent (punkt\u00a034.3.3 første ledd), og ${FOELGEN['34.3.3']()}.`
     );
     expect(brevet).toContain(
-      // LV-U79: lagslinjen nevner innsigelsen med navn.
-      `Subsidiært, hvis ${MOT.varselet('34.3.3', 'P2')} ikke fører frem\n\nByggherren godtar at enhetsprisene for P2 justeres (punkt\u00a034.3.2).`
+      // LV-U98 punkt 4, V13: laget står i teksten etter følgen.
+      `${LAGENE.derfor()}\n\nByggherren godtar at enhetsprisene for P2 justeres (punkt\u00a034.3.2).`
     );
   });
 
@@ -881,7 +883,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     expect(gjeldende(s).beslutningsgrunnlag.sammenfall).toBe(false);
     // OV-U32: standpunktet uten virkning står uten etikett, foran lagene i punktet.
     expect(laast(rad).join(' ')).toContain(
-      '1. Vederlagsjustering for P2 Pumping (punkt\u00a034.1.1)\n\nByggherren gjør gjeldende at varselet om regningsarbeid etter NS 8407 punkt\u00a034.4 for P2 ikke ble gitt eller kom for sent.'
+      `1. Vederlagsjustering for P2 Pumping (punkt\u00a034.1.1)\n\nByggherren gjør gjeldende at varselet om regningsarbeid for P2 ikke ble gitt eller kom for sent (NS 8407 punkt\u00a034.4), og ${FOELGEN['34.4']()}.`
     );
   });
 
@@ -927,7 +929,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     const rad = s.send('BH', oppgivelse());
     // VS-U77 punkt 10: brevet sier hvilken innsigelse som gis opp.
     expect(laast(rad).join(' ')).toMatch(
-      /Byggherren gir opp innsigelsen i brev .+? om at varselet om regningsarbeid etter NS 8407 punkt\u00a034\.4 for P2 ikke ble gitt eller kom for sent\./
+      /Byggherren gir opp innsigelsen i brev .+? om at varselet om regningsarbeid for P2 ikke ble gitt eller kom for sent \(NS 8407 punkt\u00a034\.4\)\./
     );
     // VS-U77 punkt 31: innsigelsen er gitt opp, så det er ingen å gi opp igjen.
     expect(s.avvisning('BH', oppgivelse())?.melding ?? '', 'etter oppgivelsen').toContain(
@@ -1476,13 +1478,13 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       s.send('BH', svaret(s, med(false)));
       const brevet = laast(s.send('BH', revisjon(s, med(true)))).join(' ');
       expect(brevet).toMatch(
-        /Byggherren gir opp innsigelsen i brev .+? og gjør ikke gjeldende at varselet om justering av enhetsprisene etter NS 8407 punkt\u00a034\.3\.3 første ledd for P2 kom for sent\./
+        /Byggherren gir opp innsigelsen i brev .+? og gjør ikke gjeldende at varselet om justering av enhetsprisene for P2 kom for sent \(NS 8407 punkt\u00a034\.3\.3 første ledd\)\./
       );
       // Kontrollsak: uten en innsigelse fra før står standpunktet om varselet ikke i brevet (VS-U108).
       const t = sakMed(justert);
       const utenFoer = laast(t.send('BH', svaret(t, med(true)))).join(' ');
       expect(utenFoer).not.toContain(
-        'Byggherren gjør ikke gjeldende at varselet om justering av enhetsprisene etter NS 8407 punkt\u00a034.3.3 første ledd for P2 kom for sent.'
+        'Byggherren gjør ikke gjeldende at varselet om justering av enhetsprisene for P2'
       );
       expect(utenFoer).not.toContain('gir opp innsigelsen');
     });
@@ -1497,13 +1499,15 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       expect(foerste, 'det første svaret viser ikke til noe').not.toContain('jf. innsigelsen');
       const andre = laast(s.send('BH', revisjon(s, svarene))).join(' ');
       expect(andre).toMatch(
-        /punkt\u00a034\.3\.3 første ledd for P2 kom for sent, jf\. innsigelsen i brev .+?, og at totalentreprenøren bare har krav/
+        /for P2 kom for sent \((?:NS 8407 )?punkt\u00a034\.3\.3 første ledd\), jf\. innsigelsen i brev .+?, og at totalentreprenøren derfor bare har krav/
       );
       expect(andre).toMatch(
-        /punkt\u00a034\.4 for P3 ikke ble gitt eller kom for sent, jf\. innsigelsen i brev .+?\./
+        /for P3 ikke ble gitt eller kom for sent \((?:NS 8407 )?punkt\u00a034\.4\), jf\. innsigelsen i brev .+?, og at/
       );
       const henvisning = (tekst: string) =>
-        /for P3 ikke ble gitt eller kom for sent, jf\. innsigelsen i (brev .+?)\./.exec(tekst)![1];
+        /for P3 ikke ble gitt eller kom for sent \([^)]*\), jf\. innsigelsen i (brev .+?), og at/.exec(
+          tekst
+        )![1];
       const tredje = laast(s.send('BH', revisjon(s, svarene))).join(' ');
       expect(henvisning(tredje), 'den første innsigelsen, ikke gjentakelsen').toBe(
         henvisning(andre)

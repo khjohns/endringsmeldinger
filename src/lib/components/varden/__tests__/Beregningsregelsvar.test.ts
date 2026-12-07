@@ -172,9 +172,9 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     await fireEvent.click(radio('Mener regningsarbeid (punkt\u00a034.4)'));
     await fireEvent.click(hovedvarselet('Kom i tide'));
     await seBrevet();
-    // LV-U34: «NS 8407» står bare første gang i brevet.
-    expect(sendt[0]!.avsnitt.map((a) => a.laast).join(' ')).toContain(
-      'Byggherren gjør gjeldende at varselet om regningsarbeid etter punkt\u00a034.4 for P1 ikke ble gitt eller kom for sent.'
+    // V8 i brevform C: hjemmelen står sist. LV-U98 punkt 2 og LV-U99: følgen står i setningen.
+    expect(sendt[0]!.avsnitt.map((a) => a.laast).join(' ')).toMatch(
+      /Byggherren gjør gjeldende at varselet om regningsarbeid for P1 ikke ble gitt eller kom for sent \((NS 8407 )?punkt\u00a034\.4\), og at totalentreprenøren derfor bare har krav på dekning/
     );
   });
 
@@ -189,8 +189,8 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     await fireEvent.click(radio('Mener regningsarbeid (punkt\u00a034.4)'));
     await fireEvent.click(hovedvarselet('Kom i tide'));
     await seBrevet();
-    expect(sendt[0]!.avsnitt.map((a) => a.laast).join(' ')).toContain(
-      'Byggherren gjør gjeldende at varselet om regningsarbeid etter NS 8407 punkt\u00a034.4 for P1 ikke ble gitt eller kom for sent.'
+    expect(sendt[0]!.avsnitt.map((a) => a.laast).join(' ')).toMatch(
+      /Byggherren gjør gjeldende at varselet om regningsarbeid for P1 ikke ble gitt eller kom for sent \((NS 8407 )?punkt\u00a034\.4\), og at totalentreprenøren derfor bare har krav på dekning/
     );
   });
 

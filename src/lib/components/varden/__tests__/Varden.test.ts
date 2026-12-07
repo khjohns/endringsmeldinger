@@ -144,8 +144,9 @@ describe('Varden med brukerforløpet BF-01', () => {
         .getAllByRole('listitem')
         .map((rad) => rad.textContent?.trim())
     ).toEqual(vist.filter((avsnitt) => /^\d+\. /.test(avsnitt)));
-    // LV-U34: lagslinjen står for seg over påberopelsen, og begrunnelsen under punktet.
-    expect(vist).toContain('Prinsipalt');
+    // LV-U98 punkt 4, V13 i brevform C: svaret på kravet har lagene i teksten, ikke lagslinjer.
+    // Begrunnelsen står under punktet.
+    expect(vist).not.toContain('Prinsipalt');
     expect(vist.join(' ')).toMatch(/Byggherren gjør gjeldende at varselet om vederlagsjustering/);
     expect(vist).toContain(BEGRUNNELSE);
     // MM-U34 punkt 26: skjemaet sier ikke at BH er bundet av svaret eller at det ikke kan revideres.

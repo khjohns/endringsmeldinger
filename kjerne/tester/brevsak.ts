@@ -8,6 +8,8 @@ import { AssertionError } from 'node:assert';
 import { randomUUID } from 'node:crypto';
 import { expect } from 'vitest';
 import { brevmerking } from '../frosset/brevtittel.ts';
+import { regnUtSvar } from '../frosset/utregning.ts';
+import { UgyldigVurdering } from '../regler/feil.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { erRegistrert } from '../format/leser.ts';
@@ -394,6 +396,38 @@ export const MOT = {
   beregningsregelen: (post: string) => `innsigelsen mot beregningsregelen for ${post}`,
   tilbudet: (post: string) => `innsigelsen mot tilbudet for ${post}`,
 } as const;
+/**
+ * LV-U98 punkt 2 og LV-U99: følgen byggherren gjør gjeldende av at varselet kom for sent, med ordene
+ * i arbeidsvalget 07.12 i #2737, som er kontrollert mot kontraktsteksten. «Uansett» står når en
+ * innsigelse foran gjør standpunktet subsidiært (V14 i brevform C).
+ */
+export const FOELGEN = {
+  '34.1.2': (uansett = false) =>
+    `at kravet på vederlagsjustering derfor${uansett ? ' uansett' : ''} er tapt`,
+  '34.1.3': (uansett = false) =>
+    `at totalentreprenøren derfor${uansett ? ' uansett' : ''} har tapt retten til å påberope seg påløpte utgifter som grunnlag for krav på vederlagsjustering`,
+  '34.3.3': (uansett = false) =>
+    `at totalentreprenøren derfor${uansett ? ' uansett' : ''} bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til`,
+  '34.4': (uansett = false) =>
+    `at totalentreprenøren derfor${uansett ? ' uansett' : ''} bare har krav på dekning av de utgiftene byggherren måtte forstå at totalentreprenøren har hatt, med tillegg av påslag til dekning av indirekte kostnader, risiko og fortjeneste, jf. punkt\u00a030.3.1 tredje ledd`,
+} as const;
+/**
+ * LV-U98 punkt 3 og 4 og LV-U85 punkt 2: lagene i teksten i svaret på kravet om vederlagsjustering
+ * (V13 i brevform C), med ordene i arbeidsvalget 07.12 i #2737.
+ */
+export const LAGENE = {
+  ikkeGrunnlag: 'Byggherren mener derfor at det ikke er grunnlag for kravet om vederlagsjustering.',
+  /** Etter forholdet: «subsidiære», og «videre subsidiære» etter preklusjon og avslag. */
+  etterForholdet: (videre = false) =>
+    `Byggherrens standpunkter nedenfor er ${videre ? 'videre ' : ''}subsidiære.`,
+  /** Etter en innsigelse i sporet, for hele kravet eller for posten `til`. */
+  derfor: ({
+    videre = false,
+    til,
+    flere = !til,
+  }: { videre?: boolean; til?: string; flere?: boolean } = {}) =>
+    `Byggherrens ${flere ? 'standpunkter' : 'standpunkt'}${til ? ` til ${til}` : ''} nedenfor er derfor ${videre ? 'videre ' : ''}subsidiær${flere ? 'e' : 't'}.`,
+} as const;
 /** LV-U34 og LV-U41: innledningen i svaret på påberopelsen i brev 1. */
 export const INNLEDNING_FORHOLDET =
   'Byggherren svarer på totalentreprenørens påberopelse av irregulær endring i brev K201-KOE-017-01 av 2. oktober 2026.';
@@ -431,6 +465,57 @@ export const svar = (
       ? { utdypninger: { forhold: utdypning } }
       : { utdypning }),
 });
+
+/** Et vederlagskrav med kravpostene `kravposter` og begrunnelsen (LV-U78). */
+export const vederlagskrav = (kravposter: Data[], rest: Data = {}) => ({
+  type: 'krav',
+  spor: 'vederlag',
+  innhold: { kravposter, ...rest },
+  utdypning: 'Totalentreprenørens begrunnelse for kravet.',
+});
+/** En kravpost med enhetspriser som skal justeres (§ 34.3.2). */
+export const justert = (beskrivelse: string) => ({
+  beskrivelse,
+  oppgjoersform: 'enhetspriser',
+  justert: true,
+});
+/** En kravpost med tilbud om fast sum (§ 34.2.2). */
+export const fastSum = (beskrivelse: string, beloep: number) => ({
+  beskrivelse,
+  oppgjoersform: 'tilbud',
+  beloep,
+});
+
+/** Svaret på vederlagskravet med vurderingene per kravpost og resultatet fra regelen. */
+export function vederlagssvar(
+  s: ReturnType<typeof sak>,
+  kravposter: Record<string, Data>,
+  resten: Data = {},
+  forbehold: string | null = BEGRUNNELSE
+) {
+  const u = s.u();
+  const k = u.spor.vederlag.gjeldendeKrav!;
+  const v = {
+    ...resten,
+    kravposter: kravposterI(k).map((p) => ({ gjelder: p.id, ...kravposter[p.betegnelse] })),
+  };
+  let resultat: Data = {};
+  try {
+    const r = regnUtSvar(
+      'vederlag',
+      v,
+      { krav: k, paaberopelse: u.spor.forhold.gjeldendeKrav },
+      KJERNE.regler
+    );
+    resultat = { resultat: r.resultat, godkjent_beloep: r.godkjent_beloep };
+    if ('subsidiaert_godkjent_beloep' in r)
+      resultat.subsidiaert_godkjent_beloep = r.subsidiaert_godkjent_beloep;
+    if ('poster' in r) resultat.poster = r.poster;
+  } catch (e) {
+    if (!(e instanceof UgyldigVurdering)) throw e;
+  }
+  return svar('vederlag', k.id, v, resultat, forbehold);
+}
 
 export const VEDERLAG_DELVIS = [
   P1({ vurdering: 'delvis', godkjent_beloep: 100000, aksepterer: true }),
