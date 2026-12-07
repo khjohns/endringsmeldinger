@@ -29,13 +29,14 @@ import type {
   Opplysning,
   Hjemmel,
   Sakskode,
+  Spor,
   Standpunkt,
   Standpunktsart,
   Svar,
   Utsagn,
 } from '../typer.ts';
 import type { OppgittDato } from '../spor/forhold/format.ts';
-import type { VarselIEtEldreKrav } from './standpunkt.ts';
+import type { InnsigelseFoer } from './standpunkt.ts';
 
 /**
  * Saken slik den var før brevet: sakens kode (LV-U44, S3 i #1497) og sakstittelen (KA-U22), gjeldende
@@ -72,13 +73,11 @@ export interface Saken {
   paaberopelse: Krav | null;
   /** Elementene uten virkning (MM-U43 punkt 9): et svar blant dem gir ikke opp en innsigelse. */
   utenVirkning: readonly string[];
-  /** Kravpostene som har et krav utenfor rekken som varsel (`varslerIEldreKrav`, OV-U120). */
-  varslerIEldreKrav: readonly VarselIEtEldreKrav[];
   /**
-   * De eldre kravene som var varselet da hvert svar på vederlaget ble sendt, etter svaret
-   * (`varslerIEldreKravVedSvaret`, MM-U64).
+   * Byggherrens innsigelser mot varslene i hvert spor som står før brevet (`innsigelseneFoer` i
+   * utledningen, #2750). Skrivingen gir frysingen de samme.
    */
-  varslerIEldreKravVedSvaret: Readonly<Record<string, readonly VarselIEtEldreKrav[]>>;
+  innsigelseneFoer: Readonly<Record<Spor, readonly InnsigelseFoer[]>>;
 }
 
 /** Kravet en kommando om et kommende avsnitt ikke kan uttrykke. Brevet skrives ikke. */
@@ -366,15 +365,6 @@ export interface Sporsbrevtekst {
    */
   foelgenAvSentVarsel?: Partial<Record<Hjemmel, string>>;
   /**
-   * Brevet med byggherrens innsigelse mot varselet etter en bestemmelse i sporet fra et tidligere
-   * svar, som standpunktet om rettidighet gjentar eller gir opp (LV-U4 punkt 5), eller `undefined`.
-   */
-  innsigelsenFoer?(
-    p: Extract<Standpunkt, { art: 'rettidighet' }>,
-    t: Pick<Tekst, 'j' | 'saken' | 'nytt'>,
-    poster?: readonly Kravpost[]
-  ): string | undefined;
-  /**
    * Et annet varsel standpunktet om rettidighet også gjelder, som svaret nevner i parentes etter
    * varselet (VS-U98), eller `null`.
    */
@@ -416,6 +406,22 @@ export const erSvarPaaVarselet = (
   s: Pick<Svar, 'gjelder' | 'bareVarselet'>,
   j: Journalen
 ): boolean => s.bareVarselet || j.element(s.gjelder).art === 'utsagn';
+
+/**
+ * Brevet med byggherrens innsigelse mot varselet standpunktet `p` i det nye brevet gjelder, fra et
+ * svar før brevet, som standpunktet gjentar eller gir opp (LV-U4 punkt 5), eller `undefined`.
+ * Innsigelsen står i `saken.innsigelseneFoer` for sporet svaret er i.
+ */
+export function innsigelsenFoer(
+  p: Extract<Standpunkt, { art: 'rettidighet' }>,
+  { saken, nytt }: Pick<Tekst, 'saken' | 'nytt'>
+): string | undefined {
+  const svaret = nytt.svar.find((s) => s.standpunkter.some((q) => q.id === p.id));
+  if (!svaret) throw new KanIkkeUttrykkes(`standpunktet ${p.id} står ikke i brevet`);
+  return saken.innsigelseneFoer[svaret.spor].find(
+    (x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel
+  )?.dokument;
+}
 
 /** Et tema i byggherrens svar: punktet og overskriften (LV-U34). */
 export interface Tema {

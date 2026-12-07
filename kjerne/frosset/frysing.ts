@@ -12,7 +12,7 @@ import {
   innsigelserSvaretLesesMed,
   sammenfallet,
   virkninger,
-  type StandpunktFoer,
+  type InnsigelseFoer,
 } from './standpunkt.ts';
 import { gjelderVarslingsplikten, type Svarinnhold, type Svarvurdering } from './byggeklosser.ts';
 import { beslutningslinje } from './linje.ts';
@@ -25,9 +25,9 @@ type Data = Record<string, unknown>;
  * Brevet frosset når det sendes (MM-U9, MM-U11 (opphevet av MM-U50)). For forholdet fryses også om
  * § 32.2 gjaldt kategorien i kravversjonen (GR-U12). `forskyvning` er `lagFraForholdet`
  * for svaret på forholdet brevteksten setter foran sporet, og 0 for forholdet selv. `kravet` er
- * kravet svaret gjelder, som linjen navngir kravpostene i. `foer` er partens siste standpunkt til
- * varslene i svarene før. Svaret leses med innsigelsene der som det ikke sier noe om, og
- * virkningen fryses med svaret (VS-U81).
+ * kravet svaret gjelder, som linjen navngir kravpostene i. `foer` er byggherrens innsigelser mot
+ * varslene som står før brevet (`innsigelseneFoer`). Svaret leses med innsigelsene der som det
+ * ikke sier noe om, og virkningen fryses med svaret (VS-U81).
  */
 export function beslutningsgrunnlag(
   svar: Svarinnhold,
@@ -35,7 +35,7 @@ export function beslutningsgrunnlag(
   regler: Regelsett,
   forskyvning: number,
   kravet?: Krav | null,
-  foer: readonly StandpunktFoer[] = []
+  foer: readonly InnsigelseFoer[] = []
 ): Beslutningsgrunnlag {
   const staar = innsigelserSvaretLesesMed(svar, kravet, foer);
   const v = virkninger(svar, paaberopelse, regler, forskyvning, staar);
@@ -54,8 +54,8 @@ export function beslutningsgrunnlag(
  * Brevet frosset i et svar i formen det lagres i (MM-U9, MM-U11 (opphevet av MM-U50), GR-U12).
  * `paaberopelse` er kravet et svar på påberopelsen gjelder, ellers gjeldende
  * påberopelse. `forskyvning` er lagene svaret på forholdet opptar foran sporet
- * (`lagFraForholdet`), og `kravet` kravet svaret gjelder. `foer` er partens siste standpunkt
- * til varslene i svarene før. Kaster `Uforstaatt` når standpunktene ikke kan leses.
+ * (`lagFraForholdet`), og `kravet` kravet svaret gjelder. `foer` er byggherrens innsigelser mot
+ * varslene som står før brevet. Kaster `Uforstaatt` når standpunktene ikke kan leses.
  */
 export function frys(
   svar: Data,
@@ -63,7 +63,7 @@ export function frys(
   regler: Regelsett,
   forskyvning: number,
   kravet?: Krav | null,
-  foer: readonly StandpunktFoer[] = []
+  foer: readonly InnsigelseFoer[] = []
 ) {
   const spor = svar.spor as Spor;
   const innhold = {

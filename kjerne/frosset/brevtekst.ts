@@ -36,6 +36,7 @@ import { tilTall } from '../regler/beloep.ts';
 import {
   erDato,
   erSvarPaaVarselet,
+  innsigelsenFoer,
   Journalen,
   KanIkkeUttrykkes,
   kravpostenI,
@@ -638,7 +639,7 @@ function svarpunkterPaaVarselet(s: Svar, t: Tekst, nr: Svardelen): Brevpunkt[] {
       if (p.art === 'rettidighet') {
         const tekst = erKravpostvarselhjemmel(p.hjemmel)
           ? varseltekstPaaVarselet(p, t)
-          : rettidighetIVarselet(p, s, j);
+          : rettidighetIVarselet(p, s, t);
         return tekst === null
           ? []
           : [
@@ -673,26 +674,18 @@ function svarpunkterPaaVarselet(s: Svar, t: Tekst, nr: Svardelen): Brevpunkt[] {
 
 /**
  * VS-U96 punkt 32 og 33: standpunktet i svaret på varselet etter § 33.4, § 34.1.2 eller § 34.1.3
- * som står alene. Svaret erstatter det forrige svaret på varselet. Innsigelsen fra et tidligere svar på det
- * bevares med brevet den først ble gjort gjeldende i, og svaret gjentar den eller gir den opp
- * uttrykkelig (punkt 6 og 10). Ordlyden følger `rettidighetstekst` for svaret på kravet. «I tide»
- * uten påberopelse før står ikke i brevet, og gir `null` (VS-U108, VS-U110).
+ * som står alene. Svaret erstatter det forrige svaret på varselet. Innsigelsen fra et tidligere svar
+ * bevares med brevet den først ble gjort gjeldende i (`innsigelsenFoer`), og svaret gjentar den
+ * eller gir den opp uttrykkelig (punkt 6 og 10). Ordlyden følger `rettidighetstekst` for svaret på
+ * kravet. «I tide» uten påberopelse før står ikke i brevet, og gir `null` (VS-U108, VS-U110).
  */
 function rettidighetIVarselet(
   p: Extract<Standpunkt, { art: 'rettidighet' }>,
   s: Svar,
-  j: Journalen
+  t: Pick<Tekst, 'j' | 'saken' | 'nytt'>
 ): string | null {
-  let foerst: string | undefined;
-  for (let id = s.erstatter; id; ) {
-    const forrige = j.svar(id);
-    const merknad = forrige.standpunkter.find(
-      (x) => x.art === 'rettidighet' && x.hjemmel === p.hjemmel && x.gjelder === p.gjelder
-    );
-    if (merknad?.art === 'rettidighet' && merknad.iTide) break;
-    if (merknad) foerst = j.brevet(forrige.dokument);
-    id = forrige.erstatter;
-  }
+  const dokument = innsigelsenFoer(p, t);
+  const foerst = dokument && t.j.brevet(dokument);
   if (p.iTide) return foerst ? ORD.girOpp(foerst, ORD.varselet) : null;
   return forSentMedFoelgen(
     brevtekstI(s.spor),
@@ -957,7 +950,7 @@ function rettidighetstekst(
   { saken, nytt }: Pick<Tekst, 'saken' | 'nytt'>,
   bareVarselet: boolean
 ): string | null {
-  if (utelates(p, krav, sporet, { j, saken, nytt })) return null;
+  if (utelates(p, { saken, nytt })) return null;
   if (erKravpostvarselhjemmel(p.hjemmel))
     return varseltekst(
       p,
@@ -967,7 +960,7 @@ function rettidighetstekst(
       bareVarselet
     );
   // Innsigelsen fra et tidligere svar i sporet, som svaret viser til (#1905 punkt 7).
-  const foer = sporet.innsigelsenFoer?.(p, { j, saken, nytt });
+  const foer = innsigelsenFoer(p, { saken, nytt });
   const brevet = foer ? j.brevet(foer) : null;
   const gjelder = utenVarsel(p, sporet)?.(p.gjelder, j) ?? p.gjelder;
   const annet = sporet.annetVarsel?.(p, j);
@@ -996,15 +989,10 @@ function rettidighetstekst(
  */
 function utelates(
   p: Extract<Standpunkt, { art: 'rettidighet' }>,
-  krav: Krav,
-  sporet: Sporsbrevtekst,
-  t: Pick<Tekst, 'j' | 'saken' | 'nytt'>
+  t: Pick<Tekst, 'saken' | 'nytt'>
 ): boolean {
   if (!p.iTide || !erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4') return false;
-  const foer = erKravpostvarselhjemmel(p.hjemmel)
-    ? brevtekstI('vederlag').innsigelsenFoer?.(p, t, kravposterI(krav))
-    : sporet.innsigelsenFoer?.(p, t);
-  return !foer;
+  return !innsigelsenFoer(p, t);
 }
 
 /**
@@ -1015,8 +1003,7 @@ function varseltekstPaaVarselet(
   p: Extract<Standpunkt, { art: 'rettidighet' }>,
   t: Pick<Tekst, 'j' | 'saken' | 'nytt'>
 ): string | null {
-  if (p.iTide && p.hjemmel !== '34.4' && !brevtekstI('vederlag').innsigelsenFoer?.(p, t, []))
-    return null;
+  if (p.iTide && p.hjemmel !== '34.4' && !innsigelsenFoer(p, t)) return null;
   return varseltekst(p, ORD.varselet, [], t);
 }
 
@@ -1035,7 +1022,7 @@ function varseltekst(
   { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>,
   bareVarselet = false
 ): string {
-  const foer = brevtekstI('vederlag').innsigelsenFoer?.(p, { j, saken, nytt }, poster);
+  const foer = innsigelsenFoer(p, { saken, nytt });
   const brevet = foer && j.brevet(foer);
   const jf = brevet ? ORD.jfInnsigelsen(brevet) : '';
   const forSent =
@@ -1350,7 +1337,7 @@ export function lagDeresRef(
  */
 function staarIBrevet(p: Standpunkt, s: Svar, t: Pick<Tekst, 'j' | 'saken' | 'nytt'>): boolean {
   if (p.art !== 'rettidighet' || t.j.element(s.gjelder).art === 'utsagn') return true;
-  return !utelates(p, t.j.krav(s.gjelder), brevtekstI(s.spor), t);
+  return !utelates(p, t);
 }
 
 /**

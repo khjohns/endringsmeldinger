@@ -92,10 +92,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'frosset/standpunkt.ts',
     'relasjon',
     'sisteStandpunktTilVarslene',
-    [
-      'spor/vederlag/tekst.ts:innsigelsenFoer',
-      'spor/vederlag/utledning.ts:standpunkteneTilVarslene',
-    ],
+    ['spor/vederlag/utledning.ts:standpunkteneISvarene'],
   ],
   // VS-U96 punkt 34: byggherrens innsigelse mot varselet etter § 33.4 som står, likt i skjemaet og
   // brevteksten.
@@ -103,11 +100,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'spor/frist/frysing.ts',
     'relasjon',
     'paaberopelsenSomStaar',
-    [
-      'spor/frist/tekst.ts:paaberopelsenFoerIFristen',
-      'spor/forhold/tekst.ts:paaberopelsenFoerIForholdet',
-      'spor/frist/kommando.ts:innsigelsenMotFristvarselet',
-    ],
+    ['utledning/innsigelser.ts:innsigelseneFoer'],
   ],
   // MM-U43 punkt 8: sammenfallet stemmer med standpunktene i samme frosne brev.
   [
@@ -155,8 +148,6 @@ export const UTREGNINGEN: Lesbar[] = [
       'frosset/brevdeler.ts',
       // VS-U77 punkt 34: kravpostene som viser til varselet byggherren har svart på.
       'frosset/brevtekst.ts:rettidighetstekst',
-      // VS-U108: om en innsigelse fra før står for kravposten.
-      'frosset/brevtekst.ts:utelates',
       'spor/vederlag/utledning.ts',
       // KA-U54, KA-U64, KA-U68: TEs oppgjørsform for standpunktene til kravposten.
       'spor/vederlag/kommando.ts',
@@ -454,9 +445,8 @@ export const UTREGNINGEN: Lesbar[] = [
   // OV-U98: svarene med standpunktet til varselet etter § 34.3.3 og § 34.4 leses i rekkefølgen
   // de ble sendt.
   ['frosset/standpunkt.ts:sisteStandpunktTilVarslene', 'relasjon', 's dag lagtTil paaVarselet'],
-  ['spor/vederlag/utledning.ts:standpunkteneTilVarslene', 'relasjon', 'dag'],
+  ['utledning/innsigelser.ts:svareneFoer', 'relasjon', 'dag'],
   ['spor/frist/frysing.ts:paaberopelsenSomStaar', 'relasjon', 's dag'],
-  ['spor/frist/kommando.ts:innsigelsenMotFristvarselet', 'relasjon', 'dag'],
   // VS-U79: varselet svaret på et varsel gjelder, og dagen kravene ble sendt.
   [
     'spor/vederlag/kommando.ts',
@@ -576,10 +566,10 @@ export const UTREGNINGEN: Lesbar[] = [
     'relasjon',
     'id',
     [
-      'spor/vederlag/utledning.ts:standpunkteneTilVarslene',
+      'utledning/innsigelser.ts:svareneFoer',
+      'spor/vederlag/utledning.ts:standpunkteneISvarene',
       'spor/vederlag/kommando.ts:besvarteVederlagskrav',
       'spor/frist/kommando.ts:hindrerSvaretPaaFristvarselet',
-      'spor/frist/kommando.ts:innsigelsenMotFristvarselet',
     ],
   ],
   ['regler/svarkontroll.ts:kontrollerForholdet', 'utsagn', 'resultat grunnlag_varslet_i_tide'],

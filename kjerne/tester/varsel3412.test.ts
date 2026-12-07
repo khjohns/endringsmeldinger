@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { datoenDetBleSendt, varseletFoerBrevet } from '../utledning/utled.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
-import { standpunkteneTilVarslene } from '../spor/vederlag/utledning.ts';
+import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import { visning } from '../utledning/visning.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import {

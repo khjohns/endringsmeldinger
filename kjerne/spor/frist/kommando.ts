@@ -22,6 +22,7 @@ import {
   varseletForNyttSvar,
   type Utledning,
 } from '../../utledning/utled.ts';
+import { innsigelseneFoer } from '../../utledning/innsigelser.ts';
 import {
   avvis,
   type Avvisning,
@@ -59,7 +60,6 @@ import {
   dagerMaatteForstaa,
   fristkravet,
   fristvurderinger,
-  paaberopelsenSomStaar,
   standpunkterIFristen,
   vurderingenAvFristen,
 } from './frysing.ts';
@@ -236,15 +236,9 @@ export function innsigelsenMotFristvarselet(
 ): { gjelder: string; dokument: string } | null {
   const gjelder = varsel ?? varseletFoerBrevet(u, '33.4');
   if (gjelder === undefined) return null;
-  const { svar, svarUtenforRekken, svarPaaVarsler } = u.spor.frist;
-  const medVirkning = new Set([...svar, ...svarUtenforRekken, ...svarPaaVarsler].map((s) => s.id));
-  const svarene = [...dokumenterI(u.journal)].flatMap((d) =>
-    d.svar
-      .filter((s) => medVirkning.has(s.id))
-      .map((s) => ({ dag: dagenSendt({ id: s.id, dokument: d.id }, d) ?? '', s }))
-      .filter(({ dag }) => sendt === null || !foerDagen(sendt, dag))
-  );
-  const dokument = paaberopelsenSomStaar(svarene, '33.4', gjelder);
+  const dokument = innsigelseneFoer(u, 'frist', { sendt, medSammeDag: true }).find(
+    (x) => x.hjemmel === '33.4' && x.gjelder === gjelder
+  )?.dokument;
   return dokument === undefined ? null : { gjelder, dokument };
 }
 

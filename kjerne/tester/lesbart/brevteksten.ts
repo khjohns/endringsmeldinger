@@ -591,7 +591,6 @@ export const BREVTEKSTEN: Lesbar[] = [
     ],
   ],
   ['Tekst', 'brevtekst', 'j saken', ['spor/forhold/tekst.ts']],
-  ['Tekst', 'brevtekst', 'nytt', ['spor/forhold/tekst.ts:paaberopelsenFoerIForholdet']],
   // LV-U34: punktene, lagene og nummereringen i byggherrens svar.
   ['Svarledd', 'brevtekst', 'punkt plass post vilkaar tekst', ['frosset/brevtekst.ts']],
   [
@@ -710,7 +709,6 @@ export const BREVTEKSTEN: Lesbar[] = [
     ],
   ],
   ['Journalen', 'brevtekst', 'brevet erRegistrert utdypning', ['spor/forhold/tekst.ts']],
-  ['Journalen', 'brevtekst', 'dokumenter', ['spor/forhold/tekst.ts:paaberopelsenFoerIForholdet']],
   // #1711: brevtekstens egen `Element`, ikke elementet i utledningen.
   [
     'frosset/brevdeler.ts:Element',
@@ -879,24 +877,13 @@ export const BREVTEKSTEN: Lesbar[] = [
   ],
   ['LINJENS_ORDLYD', 'brevtekst', 'sent etikettert linje', ['frosset/linje.ts']],
   ['spor/vederlag/ordlyd.ts', 'brevtekst', 'PRODUKTIVITET', ['frosset/ordlyd.ts']],
-  // #1905 punkt 7: innsigelsen fra et tidligere svar og det andre varselet slås opp i sporet.
-  ['Sporsbrevtekst', 'brevtekst', 'innsigelsenFoer annetVarsel', ['frosset/brevtekst.ts']],
-  [
-    'frosset/brevdeler.ts',
-    'brevtekst',
-    'erSvarPaaVarselet',
-    ['frosset/brevtekst.ts', 'spor/vederlag/tekst.ts:innsigelsenFoer'],
-  ],
-  [
-    'Dokument',
-    'relasjon',
-    'id',
-    [
-      'spor/vederlag/tekst.ts:innsigelsenFoer',
-      'spor/frist/tekst.ts:paaberopelsenFoerIFristen',
-      'spor/forhold/tekst.ts:paaberopelsenFoerIForholdet',
-    ],
-  ],
+  // VS-U98: det andre varselet slås opp i sporet.
+  ['Sporsbrevtekst', 'brevtekst', 'annetVarsel', ['frosset/brevtekst.ts']],
+  // #2750: innsigelsen fra et svar før brevet, som skrivingen har samlet.
+  ['frosset/brevdeler.ts', 'relasjon', 'innsigelsenFoer', ['frosset/brevtekst.ts']],
+  ['Saken', 'relasjon', 'innsigelseneFoer', ['frosset/brevdeler.ts:innsigelsenFoer']],
+  ['InnsigelseFoer', 'relasjon', 'gjelder hjemmel dokument'],
+  ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet', ['frosset/brevtekst.ts']],
   [
     'frosset/brevdeler.ts:Element',
     'brevtekst',

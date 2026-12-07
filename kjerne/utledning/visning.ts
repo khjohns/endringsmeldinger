@@ -21,11 +21,8 @@ import {
   sakstittelen,
 } from '../format/leser.ts';
 import { innsigelserSvaretLesesMed, ulikeVirkninger, virkninger } from '../frosset/standpunkt.ts';
-import {
-  eldreKravFoer,
-  kravpostvarslene,
-  standpunkteneTilVarslene,
-} from '../spor/vederlag/utledning.ts';
+import { eldreKravFoer, kravpostvarslene } from '../spor/vederlag/utledning.ts';
+import { innsigelseneFoer } from './innsigelser.ts';
 import { kravposterI, varselhjemmel, varseletPostenViserTil } from '../spor/vederlag/format.ts';
 import { datoEtterRettingene } from './rettingen.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
@@ -489,7 +486,11 @@ function regelenErEndret(u: Utledning, spor: Spor, regler: Regelsett): boolean {
       ? innsigelserSvaretLesesMed(
           g,
           krav,
-          standpunkteneTilVarslene(u, dagenSendt(g, d) ?? null, true, d.id)
+          innsigelseneFoer(u, 'vederlag', {
+            sendt: dagenSendt(g, d) ?? null,
+            medSammeDag: true,
+            kjentFoer: d.id,
+          })
         )
       : [];
   return ulikeVirkninger(

@@ -7,15 +7,8 @@
 import { etikett, INNSIGELSEN_MOT, punktum, stor } from '../../frosset/ordlyd.ts';
 import { beloep, tilTall, type Oere } from '../../regler/beloep.ts';
 import { erBeloepetGodkjentFullt, varslerOgsaaEtter3412 } from '../../regler/vederlag.ts';
-import { dagenSendt, erRegistrert } from '../../format/leser.ts';
-import {
-  sisteStandpunktTilVarslene,
-  utenStandpunkterForanEldreKrav,
-  type StandpunktTilVarselet,
-} from '../../frosset/standpunkt.ts';
 import {
   eksMva,
-  erSvarPaaVarselet,
   gitt,
   KanIkkeUttrykkes,
   kravetErstatter,
@@ -430,39 +423,6 @@ function oversikt(
 }
 
 /**
- * Byggherrens innsigelse mot varselet standpunktet `p` gjelder, fra et tidligere svar i vederlaget,
- * når den står før brevet (`sisteStandpunktTilVarslene`, VS-U87 punkt 9, 10 og 34), ellers
- * `undefined`.
- */
-function innsigelsenFoer(
-  p: Extract<Standpunkt, { art: 'rettidighet' }>,
-  poster: readonly Kravpost[],
-  { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>
-): StandpunktTilVarselet | undefined {
-  const plass = new Map(j.dokumenter.map((d, i) => [d.id, i]));
-  return sisteStandpunktTilVarslene(
-    j.dokumenter
-      .filter((d) => d.id !== nytt.id)
-      .flatMap((d) =>
-        d.svar
-          .filter((x) => x.spor === 'vederlag' && !saken.utenVirkning.includes(x.id))
-          .map((x) => ({
-            s: utenStandpunkterForanEldreKrav(
-              x,
-              saken.varslerIEldreKrav,
-              plass,
-              saken.varslerIEldreKravVedSvaret[x.id]
-            ),
-            dag: dagenSendt({ id: x.id, dokument: d.id }, d) ?? '',
-            lagtTil: erRegistrert(d.opplysninger),
-            paaVarselet: erSvarPaaVarselet(x, j),
-          }))
-      ),
-    poster
-  ).find((x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel && !x.iTide);
-}
-
-/**
  * VS-U98: varselet etter § 34.1.2 som også er et annet varsel i vederlaget, nevnes med det andre
  * varselet i parentes.
  */
@@ -497,8 +457,6 @@ export const BREVTEKSTEN_I_VEDERLAGET = {
   trukket: kravetsBeloep,
   varseletISvaret: svarordlyd.varseletISvaret,
   foelgenAvSentVarsel: svarordlyd.foelgenAvSentVarsel,
-  // VS-U87 punkt 34: innsigelsen i svaret på varselet etter § 34.1.2 eller § 34.1.3.
-  innsigelsenFoer: (p, t, poster = []) => innsigelsenFoer(p, poster, t)?.dokument,
   annetVarsel,
 } satisfies Kravsporsbrevtekst;
 

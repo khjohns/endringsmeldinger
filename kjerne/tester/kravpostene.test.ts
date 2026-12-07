@@ -14,7 +14,7 @@ import { handlinger } from '../kommandoer/handlinger.ts';
 import { P1, medP1 } from './klient.ts';
 import type { Avsnitt } from '../typer.ts';
 import { visning } from '../utledning/visning.ts';
-import { standpunkteneTilVarslene } from '../spor/vederlag/utledning.ts';
+import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import type { VarselIKravet } from '../frosset/byggeklosser.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';

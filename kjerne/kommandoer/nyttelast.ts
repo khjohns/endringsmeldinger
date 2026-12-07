@@ -51,7 +51,7 @@ import {
   type Utledning,
 } from '../utledning/utled.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
-import { standpunkteneTilVarslene } from '../spor/vederlag/utledning.ts';
+import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import {
   innsigelsenMotFristvarselet,
   NYTTELAST_I_FRISTEN,
@@ -194,7 +194,7 @@ function kontrollerSvar(
         // VS-U80, VS-U81: innsigelsene fra svarene før, som i frysingen (OV-U104).
         staar:
           s.spor === 'vederlag'
-            ? standpunkteneTilVarslene(u, sendt, true).filter((x) => !x.iTide)
+            ? innsigelseneFoer(u, 'vederlag', { sendt, medSammeDag: true })
             : [],
       },
       regler
@@ -290,8 +290,8 @@ function sierNoeOmVarselet(p: Standpunkt, spor: Spor, u: Utledning, sendt: strin
   if (!p.iTide) return true;
   if (spor === 'frist') return innsigelsenMotFristvarselet(u, sendt, p.gjelder) !== null;
   // Svarene fra samme dag leses med, som i `vurderingeneISvaretPaaVarselet` (OV-U104).
-  return standpunkteneTilVarslene(u, sendt, true).some(
-    (x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel && !x.iTide
+  return innsigelseneFoer(u, 'vederlag', { sendt, medSammeDag: true }).some(
+    (x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel
   );
 }
 

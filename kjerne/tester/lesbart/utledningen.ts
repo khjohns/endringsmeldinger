@@ -84,10 +84,10 @@ export const UTLEDNINGEN: Lesbar[] = [
       'utledning/utled.ts:akseptenStrider',
       'spor/frist/utledning.ts:fristkravErFremmet',
       // OV-U104: om svaret med standpunktet etter § 34.4 er lagt til.
-      'spor/vederlag/utledning.ts:standpunkteneTilVarslene',
+      'utledning/innsigelser.ts:svareneFoer',
+      'spor/vederlag/utledning.ts:standpunkteneISvarene',
       'spor/vederlag/kommando.ts:besvarteVederlagskrav',
       'spor/frist/kommando.ts:hindrerSvaretPaaFristvarselet',
-      'spor/frist/kommando.ts:innsigelsenMotFristvarselet',
     ],
   ],
   // VS-U79: om svaret gjelder et varsel, og om det står alene.
@@ -222,12 +222,12 @@ export const UTLEDNINGEN: Lesbar[] = [
     // A3 i #2509.
     [
       ELDRE_KRAV,
-      'spor/vederlag/utledning.ts:standpunkteneTilVarslene',
+      'spor/vederlag/utledning.ts:standpunkteneISvarene',
       'utledning/utled.ts:varseletFoerBrevet',
     ],
   ],
   // MM-U64.
-  ['spor/vederlag/utledning.ts:standpunkteneTilVarslene(vedSvaret)', 'relasjon', '*'],
+  ['spor/vederlag/utledning.ts:standpunkteneISvarene(vedSvaret)', 'relasjon', '*'],
   [
     'utledning/rettingen.ts',
     'utsagn',
@@ -386,26 +386,17 @@ export const UTLEDNINGEN: Lesbar[] = [
     'kravetVilleVaertVarselet',
     ['spor/vederlag/kommando.ts:varselvalgetMangler'],
   ],
-  [
-    'spor/vederlag/utledning.ts',
-    'relasjon',
-    'varslerIEldreKrav varslerIEldreKravVedSvarene',
-    ['kommandoer/skriving.ts:brevtekstFor'],
-  ],
   ['VarselIEtEldreKrav', 'relasjon', 'gjelder hjemmel dokument', ['frosset/standpunkt.ts']],
   [
     'frosset/standpunkt.ts',
     'relasjon',
     'utenStandpunkterForanEldreKrav',
-    [
-      'spor/vederlag/tekst.ts:innsigelsenFoer',
-      'spor/vederlag/utledning.ts:standpunkteneTilVarslene',
-    ],
+    ['spor/vederlag/utledning.ts:standpunkteneISvarene'],
   ],
-  [
-    'Saken',
-    'relasjon',
-    'varslerIEldreKrav varslerIEldreKravVedSvaret varslerIEldreKravVedSvaret.*',
-    ['spor/vederlag/tekst.ts:innsigelsenFoer'],
-  ],
+  // #2750: innsamleren for innsigelsene før brevet, og regelen i vederlaget den gir svarene til.
+  ['Tidspunktet', 'relasjon', 'sendt medSammeDag kjentFoer'],
+  ['SvaretFoer', 'relasjon', 's'],
+  ['spor/vederlag/utledning.ts', 'relasjon', 'standpunkteneISvarene', ['utledning/innsigelser.ts']],
+  ['spor/vederlag/utledning.ts:standpunkteneISvarene', 'relasjon', 'sendt kjentFoer s'],
+  ['utledning/innsigelser.ts:innsigelseneFoer', 'relasjon', 'gjelder hjemmel'],
 ];

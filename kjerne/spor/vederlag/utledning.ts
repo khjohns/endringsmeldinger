@@ -29,7 +29,7 @@ import type {
   Utledning,
   Utsagn,
 } from '../../utledning/utled.ts';
-import { dagenSendt, dokumenterI, erRegistrert, foerDagen } from '../../format/leser.ts';
+import { dagenSendt, dokumenterI, foerDagen } from '../../format/leser.ts';
 import { datoEtterRettingene, medRettingeneTil, type Retting } from '../../utledning/rettingen.ts';
 import {
   sisteStandpunktTilVarslene,
@@ -502,47 +502,27 @@ export const KONTROLLER_I_VEDERLAGET = {
 } satisfies Sporskontroller;
 
 /**
- * Byggherrens siste standpunkt til varselet for hver kravpost i svarene på vederlaget
- * (`sisteStandpunktTilVarslene`). Et svar lagt til, sendt på dagen `sendt`, leser bare svarene
- * sendt før den dagen (OV-U98, OV-U104), eller til og med den dagen når `medSammeDag` er satt.
- * `kjentFoer` er et brev i saken: da leses bare brevene som var i journalen før det, slik
- * kjernen kjente dem da brevet ble sendt eller lagt til (VS-U81). En påberopelse som sto mot
- * varselet før en retting, står også mot varselet etter den (MM-U64).
+ * Byggherrens siste standpunkt til varselet for hver kravpost i `svarene` på vederlaget, valgt av
+ * innsamleren (`svareneFoer`, #2750), og til varselet etter § 34.1.2 og § 34.1.3
+ * (`sisteStandpunktTilVarslene`). Standpunktet i et svar foran et eldre krav som er varselet for
+ * kravposten, regnes ikke (OV-U120). En påberopelse som sto mot varselet før en retting, står også
+ * mot varselet etter den (MM-U64). `kjentFoer` er som i innsamleren (VS-U81).
  */
-export function standpunkteneTilVarslene(
+export function standpunkteneISvarene(
   u: Utledning,
-  sendt: string | null,
-  medSammeDag = false,
-  kjentFoer?: string
+  svarene: readonly { s: Svar; dag: string; lagtTil: boolean; paaVarselet: boolean }[],
+  { sendt, kjentFoer }: { sendt: string | null; kjentFoer?: string }
 ): StandpunktTilVarselet[] {
-  const { svar, svarUtenforRekken, svarPaaVarsler, krav, kravUtenforRekken } = u.spor.vederlag;
-  const medVirkning = new Set([...svar, ...svarUtenforRekken, ...svarPaaVarsler].map((s) => s.id));
-  const paaVarsler = new Set(svarPaaVarsler.map((s) => s.id));
-  // Journalens rekkefølge, som brevteksten leser, så svar fra samme dag leses likt (OV-U104).
-  const dokumenter = [...dokumenterI(u.journal)];
-  const slutt =
-    kjentFoer === undefined ? dokumenter.length : dokumenter.findIndex((d) => d.id === kjentFoer);
-  if (slutt === -1) throw new Error(`Brevet ${kjentFoer} er ikke i saken.`);
-  const plass = new Map(dokumenter.map((d, i) => [d.id, i]));
+  const { krav, kravUtenforRekken } = u.spor.vederlag;
+  const plass = new Map([...dokumenterI(u.journal)].map((d, i) => [d.id, i]));
   // A3 i #2509.
   const eldre = varslerIEldreKrav(medRettingeneTil(u, sendt), kjentFoer);
   const vedSvaret = varslerIEldreKravVedSvarene(u, kjentFoer);
   return sisteStandpunktTilVarslene(
-    dokumenter
-      .slice(0, slutt)
-      .flatMap((d) =>
-        d.svar
-          .filter((s) => medVirkning.has(s.id))
-          .map((s) => ({
-            s: utenStandpunkterForanEldreKrav(s, eldre, plass, vedSvaret[s.id]),
-            dag: dagenSendt({ id: s.id, dokument: d.id }, d) ?? '',
-            lagtTil: erRegistrert(d.opplysninger),
-            paaVarselet: paaVarsler.has(s.id),
-          }))
-      )
-      .filter(
-        ({ dag }) => sendt === null || foerDagen(dag, sendt) || (medSammeDag && dag === sendt)
-      ),
+    svarene.map((x) => ({
+      ...x,
+      s: utenStandpunkterForanEldreKrav(x.s, eldre, plass, vedSvaret[x.s.id]),
+    })),
     // VS-U77 punkt 34: også en kravpost som er trukket i en senere versjon, for et svar på en
     // eldre versjon (OV-U103). Kravposten har samme id i alle versjonene.
     [

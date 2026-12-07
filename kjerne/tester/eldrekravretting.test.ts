@@ -13,7 +13,8 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { utledJournal, type Utledning } from '../utledning/utled.ts';
-import { standpunkteneTilVarslene, varslerIEldreKrav } from '../spor/vederlag/utledning.ts';
+import { varslerIEldreKrav } from '../spor/vederlag/utledning.ts';
+import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';
 import { kjoer } from './kjoerer.ts';
