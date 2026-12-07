@@ -863,8 +863,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        '  for (const p of s.standpunkter.filter(harTekst)) {',
-        "  for (const p of s.standpunkter.filter(harTekst).filter((p) => s.beslutningsgrunnlag.virkninger.find((v) => v.standpunkt === p.id)?.virkning !== 'uten_virkning')) {",
+        '  for (const p of s.standpunkter) {',
+        "  for (const p of s.standpunkter.filter((p) => s.beslutningsgrunnlag.virkninger.find((v) => v.standpunkt === p.id)?.virkning !== 'uten_virkning')) {",
       ],
     ],
     mal: ['et standpunkt appen regner som uten virkning'],
@@ -1484,12 +1484,12 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F202',
     feilklasse:
-      'brevet sier at byggherren godkjenner hele beløpet for en kravpost «av de krevde» når tilbudet for en annen kravpost ikke er akseptert (B-13)',
+      'tabellen viser det krevde beløpet for posten i kolonnen for det byggherren godkjenner (LV-U97 punkt 2)',
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        'const resultat = erBeloepetGodkjentFullt(krevd, godkjent)',
-        "const resultat = p.resultat === 'godkjent'",
+        '...kolonner.map((lag) => kroner(tilTall(iLaget(p.post, lag)!))),',
+        '...kolonner.map(() => kroner(tilTall(p.krevd!))),',
       ],
     ],
     mal: ['med to kravposter står beløpet for den kravposten der tilbudet er akseptert'],
@@ -3557,7 +3557,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'leseren godtar nøkler til postene som ikke svarer til radene i tabellen (MM-U2, svaret 16.11 i #1997)',
     fil: `${K}/format/leser.ts`,
-    endringer: [['a.poster.length !== tabell.slice(1, -1).length ||', 'false ||']],
+    endringer: [['!medEllerUtenSum(a.poster.length, tabell.length - 1) ||', 'false ||']],
     mal: ['nøkler til postene som ikke svarer til radene i tabellen'],
   },
   {
@@ -5014,9 +5014,9 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F567',
     feilklasse:
-      'tabellen regner lagene fra forholdet med, så første kolonne ikke er beløpet i utregningen (OV-U73)',
+      'tabellen gir kolonnen laget i sporet, ikke laget i svaret etter lagene fra forholdet (OV-U32, V7 i brevform C)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['      lagene - fra.forskyvning,\n', '      lagene,\n']],
+    endringer: [['etikett(lag + fra.forskyvning))', 'etikett(lag))']],
     mal: ['tabellen regner lagene i sporet'],
   },
   {
