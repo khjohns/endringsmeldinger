@@ -4462,7 +4462,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F506',
     feilklasse: 'overskriften på punktet for posten nevner ikke kravposten (KA-U57 (c), LV-U78)',
     fil: `${K}/spor/vederlag/ordlyd.ts`,
-    endringer: [['`Vederlagsjustering for ${navn} (punkt', '`Vederlagsjustering (punkt']],
+    endringer: [['=> `${navn} (punkt ${hjemmel})`', '=> `Vederlagsjustering (punkt ${hjemmel})`']],
     mal: ['svaret på to kravposter med fast sum navngir kravposten'],
   },
   {
@@ -9447,12 +9447,12 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2588a',
     feilklasse:
-      'brevet sier ikke at regningsarbeidet justeres etter regningene for arbeidet (#2588)',
+      'brevet sier ikke hvilken oppgjørsform byggherren mener når tilbudet ikke er akseptert (#2588, V9 i brevform C)',
     fil: `${K}/spor/vederlag/ordlyd.ts`,
     endringer: [
       [
-        "regningsarbeid: 'som regningsarbeid, etter regningene for arbeidet (NS 8407 punkt 34.4)',",
-        "regningsarbeid: 'som regningsarbeid (NS 8407 punkt 34.4)',",
+        "  regningsarbeid: 'som regningsarbeid (NS 8407 punkt 34.4)',\n} as const satisfies Record<keyof typeof METODEN, string>;",
+        "  regningsarbeid: '(NS 8407 punkt 34.4)',\n} as const satisfies Record<keyof typeof METODEN, string>;",
       ],
     ],
     mal: ['§ 34.2.2 «nei» sammen med preklusjon etter § 34.1.2'],
@@ -10081,6 +10081,22 @@ const MUTASJONER: Mutasjon[] = [
       ['(svarene.has(a.gjelder) || vederlagskravene.has(a.gjelder))', 'svarene.has(a.gjelder)'],
     ],
     mal: ['forstår saken med oversikt og kravposttekst uten oppbygning i format 1'],
+  },
+  {
+    id: 'F2740a',
+    feilklasse:
+      'partens tekst under overskriften «Begrunnelse» eller i punktet «Forbehold» får ledeteksten «Begrunnelse» i tillegg (V4 og V11 i brevform C)',
+    fil: `${K}/frosset/tekst.ts`,
+    endringer: [['a.punkt !== FORBEHOLDET && a.laast !== a.overskrift', 'true']],
+    mal: ['under overskriften «Begrunnelse» i kravet og i punktet «Forbehold»'],
+  },
+  {
+    id: 'F2740b',
+    feilklasse:
+      'PDF-en setter begrunnelsen under et punkt uten ledeteksten og innrykket (V4 i brevform C)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [['...(parten ? [parten] : a.utdypning ?', '...(false ? [parten] : a.utdypning ?']],
+    mal: ['begrunnelsen for byggherrens standpunkt i et punkt har ledeteksten'],
   },
 ];
 

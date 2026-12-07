@@ -80,10 +80,10 @@ const METODEN = {
   string
 >;
 
-/** Oppgjøret byggherren mener, når tilbudet om fast sum ikke er akseptert (#2588). */
+/** Oppgjøret byggherren mener, når tilbudet om fast sum ikke er akseptert (#2588, V9 i brevform C). */
 const OPPGJOERET_BYGGHERREN_MENER = {
   enhetspriser: 'etter enhetsprisene i kontrakten (NS 8407 punkt 34.3)',
-  regningsarbeid: 'som regningsarbeid, etter regningene for arbeidet (NS 8407 punkt 34.4)',
+  regningsarbeid: 'som regningsarbeid (NS 8407 punkt 34.4)',
 } as const satisfies Record<keyof typeof METODEN, string>;
 
 /** TEs beregningsregel i standpunktet, etter hjemmelen. */
@@ -107,7 +107,7 @@ export function beregningsregeltekst(
   const forPosten = forKravpost(post);
   const regelen = REGELEN[hjemmel];
   if (aksepterer)
-    return `byggherren godtar at vederlaget${forPosten} justeres ${regelen}. Det godkjenner ikke mengder, priser, kostnader eller noe beløp.`;
+    return `byggherren godtar at ${post ?? 'vederlaget'} gjøres opp ${regelen}. Byggherren godkjenner ikke mengder, priser, kostnader eller noe beløp.`;
   const mener = oensket ? `, og mener det skal justeres ${METODEN[oensket]}` : '';
   const tilbud = kreverTilbud
     ? ` Byggherren krever at totalentreprenøren gir et spesifisert tilbud for ${post ?? (ukjentPost === 'saerskilt' ? SAERSKILT_POST : 'kravposten')} (NS 8407 punkt 34.2.1 første ledd).`
@@ -123,7 +123,7 @@ export function beregningsregeltekst(
 export function justeringstekst(godtar: boolean, post: string | null): string {
   const forPosten = forKravpost(post);
   if (godtar)
-    return `byggherren godtar at enhetsprisene${forPosten} justeres (NS 8407 punkt 34.3.2). Det godkjenner ikke priser, mengder eller beløp.`;
+    return `byggherren godtar at enhetsprisene${forPosten} justeres (NS 8407 punkt 34.3.2). Byggherren godkjenner ikke priser, mengder eller beløp.`;
   return post
     ? `byggherren bestrider at enhetsprisene for ${post} skal justeres (NS 8407 punkt 34.3.2), og mener ${post} skal gjøres opp etter kontraktens enhetspriser.`
     : 'byggherren bestrider at enhetsprisene skal justeres (NS 8407 punkt 34.3.2).';
@@ -156,8 +156,8 @@ export const VEDERLAGSSVARETS_ORDLYD = {
     `Byggherren svarer på totalentreprenørens krav om ${KRAVET_OM} i ${brev}. ${BELOEPENE_EKS_MVA}`,
   forholdet: 'Forholdet',
   varselet: 'Varselet om vederlagsjustering (punkt 34.1.2)',
-  kravpostoverskrift: (navn: string, hjemmel: string) =>
-    `Vederlagsjustering for ${navn} (punkt ${hjemmel})`,
+  /** V5 i brevform C: overskriften er posten selv. */
+  kravpostoverskrift: (navn: string, hjemmel: string) => `${navn} (punkt ${hjemmel})`,
   saerskiltOverskrift: `${SAERSKILT_JUSTERING} (punkt 34.1.3 annet ledd)`,
   enigI: 'beløpet',
   varseletISvaret: medHjemmelen(VARSELET_OG_HJEMMELEN),
@@ -181,7 +181,7 @@ export const VEDERLAGSSVARETS_ORDLYD = {
   fastSum: (aksepterer: boolean, post: string | null, oensket?: keyof typeof METODEN) =>
     aksepterer
       ? `byggherren godkjenner oppgjør som fast sum${post ? ` for ${post}` : ''} med beløpet og forbeholdene som fremgår av svaret.`
-      : `byggherren aksepterer ikke tilbudet${post ? ` for ${post}` : ''} (NS 8407 punkt 34.2.2 første ledd). Byggherren mener vederlaget${post ? ' for kravposten' : ''} skal justeres ${OPPGJOERET_BYGGHERREN_MENER[oensket!]}.`,
+      : `byggherren aksepterer ikke tilbudet${post ? ` for ${post}` : ''} (NS 8407 punkt 34.2.2 første ledd). Byggherren mener ${post ?? 'vederlaget'} skal gjøres opp ${OPPGJOERET_BYGGHERREN_MENER[oensket!]}.`,
   oversiktPost: 'Post',
   oversiktKrevd: 'Krevd',
   /** V7 i brevform C: laget i overskriften, og uten lag bare «Godkjent». */

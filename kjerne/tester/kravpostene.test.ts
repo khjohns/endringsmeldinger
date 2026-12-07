@@ -573,8 +573,8 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
     // oppgjørsformen byggherren mener, og med én post med beløp har tabellen ingen sum.
     expect(laast(rad)).toEqual([
       'Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026. Beløpene i brevet er eks. mva.',
-      '1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\nByggherren godkjenner oppgjør som fast sum for P1 med beløpet og forbeholdene som fremgår av svaret.',
-      '2. Vederlagsjustering for P2 Pumping (punkt\u00a034.1.1)\n\nByggherren aksepterer ikke tilbudet for P2 (NS 8407 punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget for kravposten skal justeres som regningsarbeid, etter regningene for arbeidet (punkt\u00a034.4).',
+      '1. P1 Ny fundamentering (punkt\u00a034.1.1)\n\nByggherren godkjenner oppgjør som fast sum for P1 med beløpet og forbeholdene som fremgår av svaret.',
+      '2. P2 Pumping (punkt\u00a034.1.1)\n\nByggherren aksepterer ikke tilbudet for P2 (NS 8407 punkt\u00a034.2.2 første ledd). Byggherren mener P2 skal gjøres opp som regningsarbeid (punkt\u00a034.4).',
       beloepene(
         3,
         ['Godkjent'],
@@ -588,13 +588,13 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
     expect(punkteneMedBegrunnelse(tekst(rad))).toEqual([
       {
         punkt: 'P1',
-        overskrift: '1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)',
-        foerstIPunktet: '1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)',
+        overskrift: '1. P1 Ny fundamentering (punkt\u00a034.1.1)',
+        foerstIPunktet: '1. P1 Ny fundamentering (punkt\u00a034.1.1)',
       },
       {
         punkt: 'P2',
-        overskrift: '2. Vederlagsjustering for P2 Pumping (punkt\u00a034.1.1)',
-        foerstIPunktet: '2. Vederlagsjustering for P2 Pumping (punkt\u00a034.1.1)',
+        overskrift: '2. P2 Pumping (punkt\u00a034.1.1)',
+        foerstIPunktet: '2. P2 Pumping (punkt\u00a034.1.1)',
       },
     ]);
     const b = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
@@ -752,7 +752,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     expect(sv.utregning.poster).toEqual([{ gjelder: expect.any(String), lag: [{ lag: 1 }] }]);
     expect(sv.beslutningsgrunnlag.sammenfall, 'D-17: enig i beregningsregelen').toBe(true);
     expect(laast(rad).join(' ')).toContain(
-      'Byggherren godtar at vederlaget justeres som regningsarbeid (NS 8407 punkt\u00a034.4). Det godkjenner ikke mengder, priser, kostnader eller noe beløp.'
+      'Byggherren godtar at vederlaget gjøres opp som regningsarbeid (NS 8407 punkt\u00a034.4). Byggherren godkjenner ikke mengder, priser, kostnader eller noe beløp.'
     );
   });
 
@@ -890,7 +890,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     expect(gjeldende(s).beslutningsgrunnlag.sammenfall).toBe(false);
     // OV-U32: standpunktet uten virkning står uten etikett, foran lagene i punktet.
     expect(laast(rad).join(' ')).toContain(
-      `1. Vederlagsjustering for P2 Pumping (punkt\u00a034.1.1)\n\nByggherren gjør gjeldende at varselet om regningsarbeid for P2 ikke ble gitt eller kom for sent (NS 8407 punkt\u00a034.4), og ${FOELGEN['34.4']()}.`
+      `1. P2 Pumping (punkt\u00a034.1.1)\n\nByggherren gjør gjeldende at varselet om regningsarbeid for P2 ikke ble gitt eller kom for sent (NS 8407 punkt\u00a034.4), og ${FOELGEN['34.4']()}.`
     );
   });
 

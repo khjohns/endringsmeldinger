@@ -106,7 +106,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     expect(vederlagssvar(false)).toEqual([
       iDelen('vederlag', INNLEDNING_VEDERLAG),
       `2. Varselet om vederlagsjustering (punkt\u00a034.1.2)\n\nByggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (NS 8407 punkt\u00a034.1.2), og ${FOELGEN['34.1.2']()}. ${LAGENE.derfor()}`,
-      `3. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.2)\n\n${METODE_JA}`,
+      `3. P1 Ny fundamentering (punkt\u00a034.1.2)\n\n${METODE_JA}`,
       beloepene(4, ['Godkjent subsidiært'], ['P1 Ny fundamentering', kr('125 000'), kr('100 000')]),
       `5. Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
     ]);
@@ -134,7 +134,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     expect(laast(rad).slice(2)).toEqual([
       iDelen('vederlag', INNLEDNING_VEDERLAG),
       `2. Varselet om vederlagsjustering (punkt\u00a034.1.2)\n\nByggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (NS 8407 punkt\u00a034.1.2), og ${FOELGEN['34.1.2']()}. ${LAGENE.derfor()}`,
-      `3. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.2)\n\nByggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal justeres som regningsarbeid, etter regningene for arbeidet (punkt\u00a034.4).`,
+      `3. P1 Ny fundamentering (punkt\u00a034.1.2)\n\nByggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal gjøres opp som regningsarbeid (punkt\u00a034.4).`,
       beloepene(
         4,
         ['Godkjent subsidiært'],
@@ -221,7 +221,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     });
     expect(laast(rad)).toEqual([
       INNLEDNING_VEDERLAG,
-      `1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\nByggherren aksepterer ikke tilbudet (NS 8407 punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal justeres etter enhetsprisene i kontrakten (punkt\u00a034.3).`,
+      `1. P1 Ny fundamentering (punkt\u00a034.1.1)\n\nByggherren aksepterer ikke tilbudet (NS 8407 punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal gjøres opp etter enhetsprisene i kontrakten (punkt\u00a034.3).`,
       // LV-U97 punkt 4 og V10 i brevform C: uten beløp står oppgjørsformen byggherren mener, i cellen.
       beloepene(2, ['Godkjent'], ['P1 Ny fundamentering', kr('125 000'), 'Enhetspriser']),
       `3. Forbehold\n\n${FORBEHOLDET}`,
@@ -400,7 +400,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     expect(punktene.join('\n\n')).not.toContain('Byggherren gjør ikke gjeldende at varselet');
     expect(punktene).toEqual([
       iDelen('vederlag', INNLEDNING_VEDERLAG),
-      `2. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.2)\n\n${METODE_JA}`,
+      `2. P1 Ny fundamentering (punkt\u00a034.1.2)\n\n${METODE_JA}`,
       beloepene(3, ['Godkjent'], ['P1 Ny fundamentering', kr('125 000'), kr('100 000')]),
       `4. Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
     ]);
@@ -604,7 +604,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     });
     expect(laast(rad)).toEqual([
       INNLEDNING_VEDERLAG,
-      `1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA}`,
+      `1. P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA}`,
       // LV-U97 punkt 3: beløpet står ikke i en setning ved kravposten.
       beloepene(2, ['Godkjent'], ['P1 Ny fundamentering', kr('125 000'), kr('100 000')]),
       `3. Forbehold\n\n${FORBEHOLDET}`,
@@ -779,7 +779,7 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
   // LV-U34, LV-U40 og OV-U32: punktet i vederlagssvaret. LV-U78: metoden står i punktet for
   // kravposten. LV-U97 punkt 1–3: beløpet står i tabellen etter postene, med laget i overskriften.
   const delvis = (n: number, laget: string) => [
-    `${n}. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA}`,
+    `${n}. P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA}`,
     beloepene(n + 1, [`Godkjent ${laget}`], ['P1 Ny fundamentering', kr('125 000'), kr('100 000')]),
   ];
   // LV-U98 punkt 3 og 4: svaret på kravet sier at det ikke er grunnlag for kravet, og at
@@ -1030,7 +1030,7 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
     const rad = s.send('BH', { type: 'brev', svar: [vederlag(s)] });
     expect(laast(rad)).toEqual([
       INNLEDNING_VEDERLAG,
-      `1. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA}`,
+      `1. P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA}`,
       beloepene(2, ['Godkjent'], ['P1 Ny fundamentering', kr('125 000'), kr('100 000')]),
       '3. Forbehold',
     ]);
@@ -1068,7 +1068,7 @@ describe('forbeholdet når forholdet ikke er besvart (GR-U26)', () => {
    * beløpet i punktet etter.
    */
   const punktene = (n: number, beloep = '100 000') => [
-    `${n}. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA}`,
+    `${n}. P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA}`,
     beloepene(n + 1, ['Godkjent'], ['P1 Ny fundamentering', kr('125 000'), kr(beloep)]),
   ];
   const vederlag = (s: Sak) =>
@@ -1239,7 +1239,7 @@ describe('oppgjør som fast sum (LV-U31, LV-U32)', () => {
     const { tekst, b } = godkjentFor(100000);
     expect(tekst).toEqual([
       iDelen('vederlag', INNLEDNING_VEDERLAG),
-      `2. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA}`,
+      `2. P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA}`,
       beloepene(3, ['Godkjent'], ['P1 Ny fundamentering', kr('125 000'), kr('100 000')]),
       `4. Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
     ]);
@@ -1251,7 +1251,7 @@ describe('oppgjør som fast sum (LV-U31, LV-U32)', () => {
     const { tekst, b } = godkjentFor(125000);
     expect(tekst).toEqual([
       iDelen('vederlag', INNLEDNING_VEDERLAG),
-      `2. Vederlagsjustering for P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA}`,
+      `2. P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA}`,
       beloepene(3, ['Godkjent'], ['P1 Ny fundamentering', kr('125 000'), kr('125 000')]),
       `4. Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
     ]);

@@ -36,9 +36,12 @@ import {
   type PDFPage,
   rgb,
 } from 'pdf-lib';
+import type { Gjengivelsesdel } from '../kjerne/frosset/brevtekst.ts';
 
 const A4 = [595.28, 841.89] as const;
 const MARG = 56;
+/** Innrykket for partens tekst under et punkt (V4 og V11 i brevform C). */
+const INNRYKK = 16;
 const DELT = 'Delt';
 const HODEFELT = 'Hodefelt';
 /** Ledetekstene og opplysningene under hovedlinjen i hodet. */
@@ -522,7 +525,7 @@ function linjer(
  *   mykt bindestrek), i stedet for å sette en tom glyf eller et mellomrom
  */
 export async function skrivBrevPdf(
-  innhold: string | (string | string[][])[],
+  innhold: string | Gjengivelsesdel[],
   tittel: string,
   tidspunkt: Date,
   avsender: Avsender,
@@ -622,7 +625,7 @@ export const sammeBrevprofil = (profil: unknown, avsender: Avsender): boolean =>
  * Tegntabellen prøver hver skrift.
  */
 export async function settBrevPdf(
-  innhold: string | (string | string[][])[],
+  innhold: string | Gjengivelsesdel[],
   tittel: string,
   tidspunkt: Date,
   brevskrift: Skriftnavn,
@@ -639,11 +642,21 @@ export async function settBrevPdf(
   pdf.registerFontkit(fontkitMedBindestrek);
   const normaliser = (tekst: string) => tekst.replace(/\r\n?/g, '\n').replace(/[\t\f\v]/g, ' ');
   const deler = (typeof innhold === 'string' ? [innhold] : innhold).map((del) =>
-    typeof del === 'string' ? normaliser(del) : del.map((rad) => rad.map(normaliser))
+    typeof del === 'string'
+      ? normaliser(del)
+      : Array.isArray(del)
+        ? del.map((rad) => rad.map(normaliser))
+        : { ...del, partstekst: normaliser(del.partstekst) }
   );
   const hodelinjer = hode ? [...hodelinjene(hode), ...sluttlinjene(hode)] : [];
   const tegn = [...hodelinjer.map(normaliser), ...deler]
-    .map((del) => (typeof del === 'string' ? del : del.map((rad) => rad.join(' ')).join('\n')))
+    .map((del) =>
+      typeof del === 'string'
+        ? del
+        : Array.isArray(del)
+          ? del.map((rad) => rad.join(' ')).join('\n')
+          : `${del.ledetekst ?? ''}\n${del.partstekst}`
+    )
     .join('\n')
     .replace(/\n/g, '');
   const brukte = new Set([...tegn].map((t) => t.codePointAt(0)!));
@@ -795,6 +808,15 @@ export async function settBrevPdf(
     if (i > 0 || hode) tegnLinje('');
     if (typeof del === 'string') {
       for (const linje of del.split('\n')) tegnLinje(linje);
+    } else if (!Array.isArray(del)) {
+      // V4 og V11 i brevform C: partens tekst med innrykk, under ledeteksten når den har en.
+      if (del.ledetekst) {
+        // Ledeteksten står ikke alene nederst på en side, uten teksten under seg.
+        nyLinje(2);
+        tegnHodelinjer([{ tekst: del.ledetekst, dempet: true }], stoerrelse, MARG + INNRYKK);
+      }
+      for (const linje of del.partstekst.split('\n'))
+        tegnLinjer(linjer(linje, bredde - INNRYKK, maal), MARG + INNRYKK);
     } else if (del.length > 0) {
       tegnTabell(del);
     }

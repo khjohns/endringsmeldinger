@@ -50,7 +50,7 @@ export const SVAR_MED_TABELL: Avsnitt[] = [
   medOppbygning({
     gjelder: 's',
     punkt: 'P1',
-    overskrift: '2. Vederlagsjustering for P1 Peling i akse D (punkt 34.1.2)',
+    overskrift: '2. P1 Peling i akse D (punkt 34.1.2)',
     oppbygning: {
       art: 'avsnitt',
       deler: [

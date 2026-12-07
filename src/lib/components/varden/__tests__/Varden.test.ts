@@ -77,10 +77,8 @@ describe('Varden med brukerforløpet BF-01', () => {
     // #2359 punkt 3: navnet på posten er det samme før og etter brevet, uten brevets nummer (svar A
     // i #2719). LV-U78: hver kravpost har sitt eget punkt, med betegnelsen og beskrivelsen i
     // overskriften.
-    expect(panel.getByText(/^Vederlagsjustering for P1 Peling \(punkt.34\.1\.\d\)$/)).toBeVisible();
-    expect(
-      panel.getByText(/^Vederlagsjustering for P2 Utgraving \(punkt.34\.1\.\d\)$/)
-    ).toBeVisible();
+    expect(panel.getByText(/^P1 Peling \(punkt.34\.1\.\d\)$/)).toBeVisible();
+    expect(panel.getByText(/^P2 Utgraving \(punkt.34\.1\.\d\)$/)).toBeVisible();
     // WCAG 1.3.1: postene i lista (h4) står under en overskrift for gruppen.
     expect(screen.getByRole('heading', { level: 3, name: 'Kravpostene' })).toBeVisible();
     await svarNeiUtenfor();
@@ -265,9 +263,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     await fireEvent.click(screen.getByRole('radio', { name: 'Kom for sent' }));
     expect(varselpunkt).not.toHaveClass('aktiv');
     expect(postpunktet).toHaveClass('aktiv');
-    expect(punktpanelet.getByRole('listitem', { current: 'step' })).toHaveTextContent(
-      /Vederlagsjustering for P1/
-    );
+    expect(punktpanelet.getByRole('listitem', { current: 'step' })).toHaveTextContent(/P1/);
     expect(ved('Kom varselet i tide?')).toBeNull();
     expect(
       within(

@@ -14,7 +14,13 @@
  * utdypningen (KA-U16, KA-U19).
  */
 
-import { laastMedOppbygning, sakensKode, tekstenIDelen } from './tekst.ts';
+import {
+  laastMedOppbygning,
+  partensTekst,
+  sakensKode,
+  tekstenIDelen,
+  type Partstekst,
+} from './tekst.ts';
 import {
   BREVTEKSTENS_ORDLYD as ORD,
   etikett,
@@ -1526,13 +1532,19 @@ function sisteSvarPaa(krav: string, j: Journalen): string[] {
 // ---------- Gjengivelsen (LV-U2) ----------
 
 /** Delene i brevet i leserekkefølge, med cellene fra den frosne oppbygningen. */
-export function deleneTilGjengivelse(brevtekst: Avsnitt[]): (string | string[][])[] {
-  return brevtekst.flatMap((a): (string | string[][])[] => [
-    ...(a.oppbygning?.art === 'tabell'
-      ? [...(a.overskrift === undefined ? [] : [a.overskrift]), a.oppbygning.rader]
-      : [laastMedOppbygning(a) ?? a.laast]),
-    ...(a.utdypning ? [a.utdypning] : []),
-  ]);
+/** En del av brevet i dokumentet: tekst, en tabell eller partens tekst under et punkt. */
+export type Gjengivelsesdel = string | string[][] | Partstekst;
+
+export function deleneTilGjengivelse(brevtekst: Avsnitt[]): Gjengivelsesdel[] {
+  return brevtekst.flatMap((a): Gjengivelsesdel[] => {
+    const parten = partensTekst(a);
+    return [
+      ...(a.oppbygning?.art === 'tabell'
+        ? [...(a.overskrift === undefined ? [] : [a.overskrift]), a.oppbygning.rader]
+        : [laastMedOppbygning(a) ?? a.laast]),
+      ...(parten ? [parten] : a.utdypning ? [a.utdypning] : []),
+    ];
+  });
 }
 
 /** Teksten i avsnittene slik et dokument gjengir den. */
@@ -1541,7 +1553,9 @@ export function gjengi(brevtekst: Avsnitt[]): string {
     .map((del) =>
       typeof del === 'string'
         ? del.replace(/\t/g, ' ')
-        : del.map((rad) => rad.join('\t')).join('\n')
+        : Array.isArray(del)
+          ? del.map((rad) => rad.join('\t')).join('\n')
+          : [del.ledetekst, del.partstekst].filter((t) => t !== null).join('\n')
     )
     .join('\n\n');
 }

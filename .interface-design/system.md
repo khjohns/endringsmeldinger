@@ -316,6 +316,14 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   med prisnummer har det i parentes i raden. En post med bare et tilbud har bare raden. En post
   etter en beregningsregel har sitt punkt under tabellen, med varselet og anslaget eller
   overslaget. Setningen om tilbudet etter punkt 34.2.1 står sist. Tabellen har navnet fra overskriften over den.
+- **Partens tekst under et punkt** i brevet og PDF-en står med innrykk (16 px, `--spacing-4`).
+  Har punktet låst tekst, står ledeteksten «Begrunnelse» over den, dempet og i halvfet (V4 i
+  [prototypen for brevform C](../docs/design/prototyper/brevform-c.html)). Under overskriften
+  «Begrunnelse» i kravet og i punktet «Forbehold» er overskriften og løsningens tekst ledeteksten
+  (V11, [LV-U81](../docs/plans/vedtak.md#lv-u81)). Et brev uten punkter, som påberopelsen, har
+  partens tekst som et vanlig avsnitt. Regelen er `partensTekst` i `kjerne/frosset/tekst.ts`.
+- **Overskriften på punktet for en kravpost** i svaret er posten selv, med hjemmelen for kravet
+  i parentes: «2. P1 Ny fundamentering (punkt 34.1.1)» (V5).
 - **Hindringen i fristsvaret** står i laget kjernen gir den etter
   [KA-U84](../docs/plans/vedtak.md#ka-u84). Brevet viser vilkåret med henvisning til punktet
   om innsigelsen. Oversikten bruker vilkåret fra laget under «For alle fristene».

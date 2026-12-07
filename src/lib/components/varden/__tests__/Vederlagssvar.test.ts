@@ -491,8 +491,7 @@ describe('nytt svar på kravet (`revidere:vederlag`, #2365)', () => {
 });
 
 describe('begrunnelsen for punktet for kravposten (LV-U71, LV-U78)', () => {
-  const feltet = () =>
-    screen.queryByRole('textbox', { name: /^Begrunnelse.*Vederlagsjustering for P1/s });
+  const feltet = () => screen.queryByRole('textbox', { name: /^Begrunnelse.*P1/s });
 
   it('når byggherren mener en annen oppgjørsform og ikke svarer på beløpet, har punktet for posten et felt for begrunnelsen, og teksten står i brevet', async () => {
     const sendt = await svarskjemaet(medVederlag);
