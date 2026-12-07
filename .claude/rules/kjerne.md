@@ -86,3 +86,25 @@ fjerner en post, eller når begge sider har endret samme post ulikt (#2342).
 - Regelversjonsvakten godtar en flytting uten nye versjoner bare i tilfellene
   `.github/scripts/flytting.py` avgjør (#309, #1549). En deling er ikke et av dem, så
   `REGELVERSJON` og `PROJEKSJONSVERSJON` økes, og startjournalene skrives på nytt med `node kjerne/tester/brukerforloep.ts --skriv`.
+
+## Følgefilene til en regelendring
+
+En regelendring fører med seg filer utenfor koden. Søk i dem, og les bare treffene: alt
+som leses, sendes på nytt i hvert senere kall til modellen (#2745).
+
+**Genereres. Kjør kommandoen og se på `git diff --stat`; les fila bare når vakttesten er rød.**
+
+| Fil | Kommando |
+| --- | --- |
+| `docs/domenetabell/brukerforlop/startjournaler.json` og `dekning.md` | `node kjerne/tester/brukerforloep.ts --skriv` |
+| Tabellen og sporbarhetsblokken i `docs/domenetabell/README.md` | `python3 docs/verktoy/domenetabell.py --skriv` |
+
+**Skrives for hånd. Finn radene med et smalt søk.**
+
+| Fil | Søk etter |
+| --- | --- |
+| `docs/domenetabell/regler.json` | regelkoden eller `fil#funksjon` |
+| `docs/domenetabell/bevis-saker-maalmodell.json` | rad-ID-en fra `regler.json` |
+| `docs/domenetabell/brukerforlop/BF-*.json` | vedtaks- eller rad-ID-en i `dekning.md`, som sier hvilke forløp og kontrollpunkter som viser til den |
+| `kjerne/tester/lesbart/*.ts` (`LESBART`) | eieren og feltet |
+| `kjerne/tester/feilinnfoering.ts` | stien i `fil:`; `--ankre` sier hvilke ankre endringen brøt |

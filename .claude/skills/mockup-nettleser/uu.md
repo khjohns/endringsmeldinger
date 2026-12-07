@@ -1,0 +1,22 @@
+# Universell utforming med axe
+
+Del av [skillen `mockup-nettleser`](SKILL.md).
+
+## Universell utforming med axe
+
+```bash
+node .claude/skills/mockup-nettleser/uu.mjs [--url http://localhost:5173] [--sti <sti>] [--vis 5]
+```
+
+Legger `axe.min.js` fra devDependency-en `axe-core` inn i Varden i demoruta
+(`/demo/BF-01…`) og kjører reglene for WCAG 2.1 A og AA i fire oppsett: lys og mørk
+modus (`colorScheme`, som `app.html` leser), på 1440 og 390 px. `--varden` godtas og er
+standard. Med `--sti <sti>`, som kan gjentas, kjører den stiene i stedet, på samme måte,
+for eksempel showcasen `/demo/komponenter`. axe går ikke inn i en iframe, så rammene i
+showcasen kjøres som egne stier (`/demo/komponenter/ramme?…`). Det skriver reglene som er
+brutt, med inntil `--vis` steder hver og forholdstallet for kontrast, og det axe ikke kan
+avgjøre («kontroller»). Et brudd gir exit 1.
+
+axe finner bare en del av feilene. Resten, og den ekte saksruta med innlogging og
+feiltilstandene fra `saksrute.ts --feil`, kontrolleres for hånd etter skillen
+[`uu-sjekk`](../uu-sjekk/SKILL.md). Det er ingen CI-jobb for skriptet (#1187).

@@ -14,11 +14,11 @@ på standardmodellen.
 ## Mekanisk kontroll
 
 For et forløp i demoruta er den mekaniske kontrollen `demoruta.mjs` i skillen
-[mockup-nettleser](../mockup-nettleser/SKILL.md#demoruta-for-brukerforløpene). Demoruta driver i dag
+[mockup-nettleser](../mockup-nettleser/demoruta.md#demoruta-for-brukerforløpene). Demoruta driver i dag
 bare BF-01, så andre forløp må bygges der før de kan forprøves.
 
 For en HTML-skisse av et nytt mønster er den mekaniske kontrollen skriptet `prototype.mjs` i
-samme skill, under [prototypen for et brukerforløp](../mockup-nettleser/SKILL.md#prototypen-for-et-brukerforløp),
+samme skill, under [prototypen for et brukerforløp](../mockup-nettleser/prototype.md#prototypen-for-et-brukerforløp),
 ikke en agent (#1347). Klikkstiene står i forløpsfila under `prototype` (formatet står i
 [README](../../../docs/domenetabell/brukerforlop/README.md#formatet)). Skriv dem før første
 kjøring, og rett dem når prototypen endrer veiene:

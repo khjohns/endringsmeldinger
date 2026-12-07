@@ -178,7 +178,7 @@ vakttesten for brukerforløpene kjøres i CI. Kommandoene står i
 HTML-skisse vises i nettleseren med skillen `mockup-nettleser`.
 
 En endring i formatet, i `kjerne/tester/`, følger reglene i
-[leveranseskillen, «Review og funn»](../leveranse/SKILL.md#review-og-funn).
+[leveranseskillen, «Review og funn»](../leveranse/klar.md#review-og-funn).
 
 ## Klar til bygging
 

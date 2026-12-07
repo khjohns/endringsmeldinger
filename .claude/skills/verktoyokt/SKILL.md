@@ -14,7 +14,7 @@ og leverer Codex-endringen som et utkast til PR.
 
 Hvordan verktøyene settes opp og kjøres, står i [codex-skillen](../codex/SKILL.md) og
 [gemini-skillen](../gemini/SKILL.md). Hvilke PR-er som får et review med en annen
-modellfamilie, står i [leveranseskillen](../leveranse/SKILL.md#review-og-funn) («Review med en
+modellfamilie, står i [leveranseskillen](../leveranse/klar.md#review-og-funn) («Review med en
 annen modellfamilie»).
 
 ## Oppstarten

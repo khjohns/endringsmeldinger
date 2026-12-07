@@ -3,9 +3,9 @@ paths:
   - "verktoy/tester/**"
   - "src/**/__tests__/**"
   - "src/**/*.test.ts"
-  - "kjerne/**"
+  - "kjerne/tester/**"
   - "sprakprove/**"
-  - "server/**"
+  - "server/tester/**"
   - "docs/domenetabell/**"
   - "docs/vedlegg/**"
 ---
