@@ -2,8 +2,9 @@
  * Sakens kode og løpenummer i `koe.sak_kode`, mot testbasen i SQL Server (#1497).
  *
  * Kildene:
- * - LV-U44: saken får koden fra sitt første brev, KOE-nn når totalentreprenøren sender
- *   det og EO-nn når byggherren gjør det, med løpenummer per kode;
+ * - LV-U88 punkt 7: saken får koden fra sitt første brev, KOE-nn når totalentreprenøren
+ *   oppretter saken og EO-nn når byggherren gjør det, med løpenummer per kode (#2730);
+ * - KT-U12 punkt 2: bare totalentreprenøren oppretter en KOE-sak;
  * - LV-U46: saken får koden og løpenummeret når det første brevet sendes, nummeret er
  *   det neste ubrukte for koden i prosjektet, et brev med et nummer en annen sak har
  *   fått, sendes ikke, og nummerrekken har ingen hull;
@@ -244,12 +245,22 @@ describe.skipIf(!TESTBASE_URL)('sakens kode og løpenummer (#1497)', () => {
     expect(await kodenTil(sak)).toEqual({ kode: 'koe', loepenummer: neste });
   });
 
-  it('byggherrens første brev gir saken EO, med egen rekke for koden (LV-U44)', async () => {
+  it('byggherrens første brev i en sak totalentreprenøren opprettet, gir saken KOE, også i forslaget før brevet (LV-U88 punkt 7, #2730)', async () => {
     const sak = await opprettKjernesak(o);
     const nesteKoe = await nesteFor('koe');
-    await skriv('BH', sak, 1, { brev: true, loepenummer: await nesteFor('eo') });
-    expect((await kodenTil(sak))?.kode).toBe('eo');
-    expect(await nesteFor('koe')).toBe(nesteKoe);
+    const nesteEo = await nesteFor('eo');
+    for (const bruker of [o.te, o.bh]) {
+      const forslag = await kall(server.url, `/api/kjerne/saker/${sak}/sakskode`, {
+        bruker,
+        prosjektId: o.prosjekt.id,
+      });
+      expect(forslag.kropp).toMatchObject({ kode: 'koe', loepenummer: nesteKoe, tildelt: false });
+    }
+    expect(await avvisning(skriv('BH', sak, 1, { brev: true, loepenummer: nesteEo }))).toBe(51411);
+    expect(await kodenTil(sak)).toBeNull();
+    await skriv('BH', sak, 1, { brev: true, loepenummer: nesteKoe });
+    expect(await kodenTil(sak)).toEqual({ kode: 'koe', loepenummer: nesteKoe });
+    expect(await nesteFor('eo')).toBe(nesteEo);
   });
 
   it('et løpenummer som ikke er det neste for koden, avvises, og ingenting skrives (LV-U46)', async () => {
