@@ -11,6 +11,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
+import { tilbudteLagtTil } from '../kommandoer/handlinger.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { lagForUtkastet } from '../kommandoer/lag.ts';
 import { fristvarseletIKravet, innsigelsenMotFristvarselet } from '../spor/frist/kommando.ts';
@@ -224,6 +225,11 @@ describe('svaret bare på varselet i kravet, lagt til før rettingen (VS-U96 pun
     rettingenEtter(s, SVARET_FOER_RETTINGEN);
     return { s, kravet };
   }
+  /** Forutsetningene tilbyr byggherren å legge til et svar på `kravet` sendt før rettingen. */
+  const tilbudtLagtTil = (s: Sak, kravet: string) =>
+    tilbudteLagtTil(s.u(), 'BH', SVARET_FOER_RETTINGEN, 'BH', KJERNE.regler).some(
+      (h) => h.type === 'svare' && h.gjelder === kravet
+    );
   const bareVarseletFoerRettingen = (kravet: string) => ({
     ...bareVarselet(kravet),
     ...lagtTil(SVARET_FOER_RETTINGEN),
@@ -232,7 +238,21 @@ describe('svaret bare på varselet i kravet, lagt til før rettingen (VS-U96 pun
   it('#2762 C: et svar bare på varselet i K1, som var det første varselet dagen svaret oppgir, avvises', () => {
     const { s, kravet } = kravetFoerst('2026-09-27');
     expect(varseletFoerBrevet(s.u(), '33.4', SVARET_FOER_RETTINGEN)).toBe(kravet);
-    expect(s.avvisning('BH', bareVarseletFoerRettingen(kravet))?.regel).toBe('INGEN_VARSEL');
+    expect(s.avvisning('BH', bareVarseletFoerRettingen(kravet))).toEqual({
+      regel: 'INGEN_VARSEL',
+      melding:
+        'Svaret må gjelde et varsel etter punkt 33.4, 34.1.2, 34.1.3, 34.3.3 eller 34.4 fra totalentreprenøren.',
+    });
+  });
+
+  it('#2762 C: forutsetningene (`henvisning` med `fristvarseletIKravet`) tilbyr ikke svaret lagt til', () => {
+    const { s, kravet } = kravetFoerst('2026-09-27');
+    expect(tilbudtLagtTil(s, kravet)).toBe(false);
+  });
+
+  it('#2762 C, kontrollsak: forutsetningene tilbyr svaret lagt til når rettingen beholder K1 som det første varselet', () => {
+    const { s, kravet } = kravetFoerst('2026-09-29');
+    expect(tilbudtLagtTil(s, kravet)).toBe(true);
   });
 
   it('#2762 C, kontrollsak: når rettingen beholder K1 som det første varselet, godtas svaret', () => {
