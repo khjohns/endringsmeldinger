@@ -1062,6 +1062,41 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     );
   });
 
+  /**
+   * #2762, gjennomgangen 07.12 punkt 1: svaret S1 lagt til med innsigelsen etter punkt 34.4, og en
+   * revisjon av S1 lagt til som gir den opp, sendt `revisjonenSendt`.
+   */
+  const oppgivelsenLagtTil = (revisjonenSendt: (s1: string) => string) => {
+    const s = sakMed(regning);
+    const s1 = s.journal.at(-1)!.tidsstempel.slice(0, 10);
+    s.send('BH', {
+      ...lagtTilSvar(s, { P2: { aksepterer: true, varslet_i_tide: false } }),
+      sendt: s1,
+    });
+    const sv = svaret(s, { P2: { aksepterer: true, varslet_i_tide: true } }).svar[0]!;
+    return s.avvisning('BH', {
+      type: 'revisjon',
+      erstatter: gjeldende(s).id,
+      svar: utenFelt(utenFelt(sv, 'utdypning'), 'utdypninger'),
+      sendt: revisjonenSendt(s1),
+      ...SOM_BREV,
+      dokumentasjon: [randomUUID()],
+    });
+  };
+  const dagenEtter = (dag: string) =>
+    new Date(Date.parse(dag) + 86_400_000).toISOString().slice(0, 10);
+
+  it('#2762 D: en revisjon lagt til, sendt samme dag som svaret med innsigelsen etter punkt 34.4, avvises som en oppgivelse uten innsigelse', () => {
+    expect(oppgivelsenLagtTil((s1) => s1)).toEqual({
+      regel: 'UGYLDIG_VURDERING',
+      melding: expect.stringContaining('P2.varslet_i_tide: byggherren har ikke gjort gjeldende'),
+    });
+  });
+
+  it('#2762 D, kontrollsak: sendt dagen etter svaret med innsigelsen godtas oppgivelsen', () => {
+    expect(oppgivelsenLagtTil(dagenEtter)).toBeNull();
+  });
+
   it('standpunktet til varselet og justeringen gjelder bare kravposter som har dem (KA-U64, KA-U68)', () => {
     const s = sakMed(regning);
     expect(

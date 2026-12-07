@@ -192,6 +192,13 @@ export const BREVTEKSTEN: Lesbar[] = [
     'lagBrevtekst lagDeresRef forbeholdetBestrider',
     ['kommandoer/skriving.ts:brevtekstFor'],
   ],
+  // VS-U108, #2736: lagene i utkastet sier om standpunktet står i brevet, som brevteksten.
+  [
+    'frosset/brevtekst.ts',
+    'brevtekst',
+    'rettidighetenStaarIBrevet',
+    ['kommandoer/utkastlag.ts:iBrevet'],
+  ],
   ['frosset/brevdeler.ts', 'brevtekst', 'BrevetAvvises', ['kommandoer/skriving.ts:skriv']],
   [
     'frosset/brevdeler.ts',

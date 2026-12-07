@@ -9934,6 +9934,19 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['forholdet avslått i samme brev', 'forholdet avslått i et tidligere brev'],
   },
   {
+    id: 'F2736a',
+    feilklasse:
+      'lagene i svarutkastet sier at «i tide» uten påberopelse før står i brevet, så skjemaet viser et felt for en begrunnelse som ikke sendes (VS-U108, #2736)',
+    fil: `${K}/kommandoer/utkastlag.ts`,
+    endringer: [
+      [
+        "(p) => p.art !== 'rettidighet' || rettidighetenStaarIBrevet(p, svar.spor, innsigelser)",
+        '() => true',
+      ],
+    ],
+    mal: ['VS-U108: varselet etter § 33.4 i tide uten påberopelse før'],
+  },
+  {
     id: 'F2738a',
     feilklasse: 'svaret med én kravpost har ikke tabellen over beløpene (LV-U97 punkt 1)',
     fil: `${K}/frosset/brevtekst.ts`,

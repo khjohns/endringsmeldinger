@@ -1,0 +1,363 @@
+/**
+ * Hvilket eldre krav som er varselet for en kravpost, lest fire steder i kjernen (#2766). Kildene for
+ * hva som er riktig, er VS-U96 punkt 22, 23 og 38 (som samler OV-U120), MM-U50, MM-U63 og MM-U64, og
+ * arbeidsvalgene A1 og A2 i #2509.
+ *
+ * Testene med #2766 og et nummer i navnet er reproduksjoner etter `.claude/rules/tester.md`: de
+ * fastslår dagens feilaktige utfall eksakt, og kontrollsaken skiller seg bare i ett felt. Når feilen
+ * er rettet, gjøres de om til ordinære tester av riktig utfall. Testene uten nummer fastholder dagens
+ * utfall. Er det tilsiktet, står kilden i navnet; ellers er det et spørsmål til oppdragsgiver i #2766.
+ */
+
+import { randomUUID } from 'node:crypto';
+import { describe, expect, it } from 'vitest';
+import { kravposterI } from '../spor/vederlag/format.ts';
+import { kravposteneSomVarsler } from '../spor/vederlag/kommando.ts';
+import {
+  eldreKravFoer,
+  kravpostvarslene,
+  varseletForKravposten,
+  varslerIEldreKrav,
+} from '../spor/vederlag/utledning.ts';
+import type { Utledning } from '../utledning/utled.ts';
+import { varsleneIVederlaget } from '../utledning/visning.ts';
+import { SOM_BREV } from './brevet.ts';
+import { type Data, laast, PAABEROPELSE, sak, svar } from './brevsak.ts';
+
+type Sak = ReturnType<typeof sak>;
+
+const P1 = (oppgjoersform: string, rest: Data = {}) => ({
+  betegnelse: 'P1',
+  beskrivelse: 'Riving',
+  oppgjoersform,
+  ...(oppgjoersform === 'tilbud' ? { beloep: 50000 } : {}),
+  ...rest,
+});
+const lagtTil = (sendt: string, post: Data) => ({
+  type: 'krav',
+  spor: 'vederlag',
+  innhold: { kravposter: [post] },
+  sendt,
+  ...SOM_BREV,
+  dokumentasjon: [randomUUID()],
+});
+const fraLoesningen = (post: Data) => ({
+  type: 'krav',
+  spor: 'vederlag',
+  innhold: { kravposter: [post] },
+});
+const varselLagtTil = (sendt: string) => ({
+  type: 'varsel',
+  varsler: [{ hjemmel: '34.4', arbeid: 'Riving' }],
+  sendt,
+  ...SOM_BREV,
+  dokumentasjon: [randomUUID()],
+});
+const kravet = (rad: { data: Data }) => (rad.data.krav as Data[])[0].id as string;
+const rett = (s: Sak, gjelder: string, dato: string) =>
+  s.send('TE', { type: 'retting', gjelder, dato });
+const kravversjonen = (u: Utledning, id: string) => u.spor.vederlag.krav.find((k) => k.id === id)!;
+const postenI = (u: Utledning, id: string) => kravposterI(kravversjonen(u, id))[0].id;
+const dokumentet = (u: Utledning, id: string) =>
+  [...u.spor.vederlag.krav, ...u.spor.vederlag.kravUtenforRekken].find((k) => k.id === id)!
+    .dokument;
+
+/** Brevet eller kravet som er varselet for posten, slik visningen av varslene i vederlaget har det. */
+const iVisningen = (u: Utledning) =>
+  varsleneIVederlaget(u)
+    .filter((v) => v.hjemmel === '34.4')
+    .map((v) => [v.id, v.gitt]);
+
+/** Det eldre kravet `varslerIEldreKrav` har som varselet for en kravpost, etter dokumentet. */
+const iEldreKrav = (u: Utledning) => varslerIEldreKrav(u).map((v) => v.dokument);
+
+const bareVarselet = (gjelder: string, post: string) => ({
+  type: 'brev',
+  svar: [
+    {
+      ...svar(
+        'vederlag',
+        gjelder,
+        { kravposter: [{ gjelder: post, varslet_i_tide: false }] },
+        {},
+        null
+      ),
+      bare_varselet: true,
+    },
+  ],
+});
+
+const BREVET_26 = 'ble gitt i totalentreprenørens brev av 26. september 2026.';
+
+/**
+ * Hendelsesrekken i punkt 1 i #2766: K1 lagt til, sendt 30.9, med P1 til fast sum, og to eldre krav
+ * lagt til med P1 som regningsarbeid, K2 sendt 26.9 og K3 sendt 28.9, utenfor rekken. Så K4 fra
+ * løsningen med P1 som regningsarbeid, og etter det totalentreprenørens retting av datoen for K2 til
+ * `k2RettesTil`.
+ */
+function medRettingEtterKravet(k2RettesTil: string) {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  s.send('TE', lagtTil('2026-09-30', P1('tilbud')));
+  const k2 = kravet(s.send('TE', lagtTil('2026-09-26', P1('regningsarbeid'))));
+  const k3 = kravet(s.send('TE', lagtTil('2026-09-28', P1('regningsarbeid'))));
+  const rad = s.send('TE', fraLoesningen(P1('regningsarbeid')));
+  const k4 = kravet(rad);
+  rett(s, k2, k2RettesTil);
+  expect(
+    s.journal.at(-1)!.tidsstempel.slice(0, 10) > rad.tidsstempel.slice(0, 10),
+    'Forutsetning: rettingen er sendt dagen etter K4'
+  ).toBe(true);
+  return { s, k2, k3, k4, brevet: laast(rad).join(' '), sendt: rad.tidsstempel.slice(0, 10) };
+}
+
+describe('punkt 1 i #2766: rekkefølgen mellom de eldre kravene etter en retting sendt etter kravet', () => {
+  it('brevet for K4 sier at varselet ble gitt i K2, og står slik etter rettingen (MM-U50)', () => {
+    const { brevet } = medRettingEtterKravet('2026-09-29');
+    expect(brevet).toContain(BREVET_26);
+  });
+
+  it('#2766 1: varselet for P1 er K3 i utledningen og visningen, men K2 i `varseletForKravposten`', () => {
+    const { s, k2, k3, k4 } = medRettingEtterKravet('2026-09-29');
+    const u = s.u();
+    expect(iEldreKrav(u)).toEqual([dokumentet(u, k3)]);
+    expect(iVisningen(u)).toEqual([[k3, 'kravet']]);
+    expect(varseletForKravposten(u, kravversjonen(u, k4), postenI(u, k4))).toBe(k2);
+  });
+
+  it('`eldreKravFoer`, som `varseletForKravposten` leser, ordner etter datoen på dagen K4 ble sendt (A1 i #2509)', () => {
+    const { s, k2, k3, sendt } = medRettingEtterKravet('2026-09-29');
+    const u = s.u();
+    expect(eldreKravFoer(u, sendt).map((k) => k.id)).toEqual([k2, k3]);
+    expect(eldreKravFoer(u, null).map((k) => k.id)).toEqual([k3, k2]);
+  });
+
+  it('kontrollsak: rettes K2 til 27.9, før K3, er K2 varselet alle stedene', () => {
+    const { s, k2, k4 } = medRettingEtterKravet('2026-09-27');
+    const u = s.u();
+    expect(iEldreKrav(u)).toEqual([dokumentet(u, k2)]);
+    expect(iVisningen(u)).toEqual([[k2, 'kravet']]);
+    expect(varseletForKravposten(u, kravversjonen(u, k4), postenI(u, k4))).toBe(k2);
+  });
+});
+
+describe('punkt 1 i #2766: et eldre krav lagt til etter kravet (A1 og A2 i #2509, MM-U64)', () => {
+  /** K1 lagt til med P1 til fast sum, K4 fra løsningen med P1 som regningsarbeid, så K2 lagt til. */
+  function medEldreKravEtterKravet() {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', lagtTil('2026-09-30', P1('tilbud')));
+    const rad = s.send('TE', fraLoesningen(P1('regningsarbeid')));
+    const k4 = kravet(rad);
+    const k2 = kravet(s.send('TE', lagtTil('2026-09-26', P1('regningsarbeid'))));
+    return { s, k2, k4, brevet: laast(rad).join(' ') };
+  }
+
+  it('brevet for K4 sier at kravet er varselet, og kontrollen holder K4 gyldig (A1)', () => {
+    const { s, k4, brevet } = medEldreKravEtterKravet();
+    expect(brevet).toContain('Kravet er varsel før regningsarbeidet settes i gang');
+    const u = s.u();
+    expect(u.forstaatt).toBe(true);
+    expect(u.utenVirkning.map((x) => x.element)).not.toContain(k4);
+    expect(u.spor.vederlag.gjeldendeKrav!.id).toBe(k4);
+  });
+
+  it('utledningen, visningen og `varseletForKravposten` har K2 som varselet nå (A2, MM-U64)', () => {
+    const { s, k2, k4 } = medEldreKravEtterKravet();
+    const u = s.u();
+    expect(iEldreKrav(u)).toEqual([dokumentet(u, k2)]);
+    expect(iVisningen(u)).toEqual([[k2, 'kravet']]);
+    expect(varseletForKravposten(u, kravversjonen(u, k4), postenI(u, k4))).toBe(k2);
+  });
+});
+
+describe('punkt 2 i #2766: vilkår 3 og 4 i VS-U96 punkt 22', () => {
+  it('en senere kravversjon kan ikke vise til et varsel for en post som var med uten valg', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', lagtTil('2026-09-30', P1('tilbud')));
+    s.send('TE', lagtTil('2026-09-26', P1('regningsarbeid')));
+    s.send('TE', fraLoesningen(P1('regningsarbeid')));
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.4', arbeid: 'Riving' }] });
+    const v = s.u().spor.vederlag.kravpostvarsler.at(-1)!.id;
+    expect(
+      s.avvisning('TE', fraLoesningen(P1('regningsarbeid', { varsel: { art: 'gitt', varsel: v } })))
+    ).toMatchObject({
+      regel: 'KRAVPOSTVARSELET',
+      melding:
+        'I kravversjonen kravpost nr. 1 viser til et varsel, men hadde oppgjørsformen i en tidligere kravversjon.',
+    });
+  });
+
+  it('et krav utenfor rekken som viser til V for P1, lagt til etter K1: E1 er ikke varselet noe sted, V står i visningen (punkt 22 vilkår 3, punkt 23)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', varselLagtTil('2026-09-20'));
+    const v = s.u().spor.vederlag.kravpostvarsler.at(-1)!.id;
+    s.send('TE', lagtTil('2026-09-30', P1('tilbud')));
+    s.send('TE', lagtTil('2026-09-26', P1('regningsarbeid', { varsel: { art: 'kravet' } })));
+    const rad = s.send('TE', fraLoesningen(P1('regningsarbeid')));
+    const k1 = kravet(rad);
+    expect(laast(rad).join(' ')).toContain(BREVET_26);
+    s.send(
+      'TE',
+      lagtTil('2026-09-28', P1('regningsarbeid', { varsel: { art: 'gitt', varsel: v } }))
+    );
+    const u = s.u();
+    expect(iEldreKrav(u)).toEqual([]);
+    expect(iVisningen(u)).toEqual([[v, 'lagt_til']]);
+    expect(varseletForKravposten(u, kravversjonen(u, k1), postenI(u, k1))).toBeUndefined();
+  });
+
+  /**
+   * Vilkår 4: K1 i rekken lagt til, sendt 30.9, og E1 utenfor rekken sendt 26.9, begge med P1 som
+   * regningsarbeid. Så rettes datoen for K1 til `k1RettesTil`.
+   */
+  function medRettetKravversjon(k1RettesTil: string) {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const k1 = kravet(s.send('TE', lagtTil('2026-09-30', P1('regningsarbeid'))));
+    const e1 = kravet(s.send('TE', lagtTil('2026-09-26', P1('regningsarbeid'))));
+    expect(iEldreKrav(s.u()), 'Forutsetning: E1 er varselet før rettingen').toEqual([
+      dokumentet(s.u(), e1),
+    ]);
+    rett(s, k1, k1RettesTil);
+    return { s, k1, e1 };
+  }
+
+  it('#2766 2: K1 rettet til før E1 er varselet etter vilkår 4, men står ikke som varsel noe sted', () => {
+    const { s, k1, e1 } = medRettetKravversjon('2026-09-25');
+    const u = s.u();
+    expect(iEldreKrav(u)).toEqual([]);
+    expect(iVisningen(u)).toEqual([]);
+    expect(varseletForKravposten(u, kravversjonen(u, k1), postenI(u, k1))).toBe(e1);
+  });
+
+  it('kontrollsak: K1 rettet til 27.9, etter E1, har E1 som varselet alle stedene', () => {
+    const { s, k1, e1 } = medRettetKravversjon('2026-09-27');
+    const u = s.u();
+    expect(iEldreKrav(u)).toEqual([dokumentet(u, e1)]);
+    expect(iVisningen(u)).toEqual([[e1, 'kravet']]);
+    expect(varseletForKravposten(u, kravversjonen(u, k1), postenI(u, k1))).toBe(e1);
+  });
+});
+
+describe('punkt 3 i #2766: svaret bare på varselet i en kravversjon som ikke selv er varselet (VS-U96 punkt 22 og 38)', () => {
+  /** K0 lagt til med P1 til fast sum, E1 lagt til med P1 i `oppgjoersform`, og K1 fra løsningen. */
+  function medEldreKrav(oppgjoersform: string) {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', lagtTil('2026-09-30', P1('tilbud')));
+    const e1 = kravet(s.send('TE', lagtTil('2026-09-26', P1(oppgjoersform))));
+    const rad = s.send('TE', fraLoesningen(P1('regningsarbeid')));
+    return { s, e1, k1: kravet(rad), brevet: laast(rad).join(' ') };
+  }
+
+  it('#2766 3: E1 er varselet for P1 i K1, men byggherren kan svare bare på varselet i K1', () => {
+    const { s, e1, k1, brevet } = medEldreKrav('regningsarbeid');
+    expect(brevet).toContain(BREVET_26);
+    const u = s.u();
+    const p = postenI(u, k1);
+    expect(varseletForKravposten(u, kravversjonen(u, k1), p)).toBe(e1);
+    expect(kravposteneSomVarsler(u, k1)).toEqual([{ id: p, hjemmel: '34.4' }]);
+    const [innledning] = laast(s.send('BH', bareVarselet(k1, p)));
+    expect(innledning).toBe(
+      'Byggherren svarer bare på varselet i totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-02 av 5. oktober 2026. Byggherren har ikke tatt stilling til kravet.'
+    );
+  });
+
+  it('kontrollsak: med P1 til fast sum i E1 er K1 varselet, og svaret bare på varselet godtas', () => {
+    const { s, k1, brevet } = medEldreKrav('tilbud');
+    expect(brevet).toContain('Kravet er varsel før regningsarbeidet settes i gang');
+    const u = s.u();
+    const p = postenI(u, k1);
+    expect(varseletForKravposten(u, kravversjonen(u, k1), p)).toBe(k1);
+    expect(kravposteneSomVarsler(u, k1)).toEqual([{ id: p, hjemmel: '34.4' }]);
+    expect(s.avvisning('BH', bareVarselet(k1, p))).toBeNull();
+  });
+
+  /** K1 fra løsningen med P1 i `iK1`, ubesvart, og K2 med P1 som regningsarbeid. */
+  function medToVersjoner(iK1 = 'regningsarbeid') {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const k1 = kravet(s.send('TE', fraLoesningen(P1(iK1))));
+    const k2 = kravet(
+      s.send('TE', fraLoesningen(P1('regningsarbeid', { beskrivelse: 'Riving og bortkjøring' })))
+    );
+    return { s, k1, k2 };
+  }
+
+  it('#2766 3: K1 er varselet for P1, men byggherren kan svare bare på varselet i K2', () => {
+    const { s, k1, k2 } = medToVersjoner();
+    const u = s.u();
+    const p = postenI(u, k2);
+    const tidligere = [kravversjonen(u, k1)];
+    expect(kravpostvarslene(kravversjonen(u, k2), tidligere, [])).toEqual({});
+    expect(varseletForKravposten(u, kravversjonen(u, k2), p)).toBe(k1);
+    expect(kravposteneSomVarsler(u, k2)).toEqual([{ id: p, hjemmel: '34.4' }]);
+    const [innledning] = laast(s.send('BH', bareVarselet(k2, p)));
+    expect(innledning).toBe(
+      'Byggherren svarer bare på varselet i totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026. Byggherren har ikke tatt stilling til kravet.'
+    );
+  });
+
+  it('kontrollsak: med P1 til fast sum i K1 er K2 varselet, og svaret bare på varselet i K2 godtas', () => {
+    const { s, k2 } = medToVersjoner('tilbud');
+    const u = s.u();
+    const p = postenI(u, k2);
+    expect(varseletForKravposten(u, kravversjonen(u, k2), p)).toBe(k2);
+    expect(kravposteneSomVarsler(u, k2)).toEqual([{ id: p, hjemmel: '34.4' }]);
+    expect(s.avvisning('BH', bareVarselet(k2, p))).toBeNull();
+  });
+
+  it('fastholder: svaret bare på varselet i K1 avvises når K2 er sendt (`FEIL_KRAVREFERANSE`)', () => {
+    const { s, k1 } = medToVersjoner();
+    const u = s.u();
+    expect(s.avvisning('BH', bareVarselet(k1, postenI(u, k1)))).toEqual({
+      regel: 'FEIL_KRAVREFERANSE',
+      melding: 'Svaret må gjelde den gjeldende versjonen av kravet.',
+    });
+  });
+});
+
+describe('punkt 4 i #2766: et krav lagt til som viser til et varsel med senere dato', () => {
+  /** Varselet V lagt til, sendt 28.9, før kravet i journalen. */
+  function medVarselet() {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', varselLagtTil('2026-09-28'));
+    return { s, v: s.u().spor.vederlag.kravpostvarsler.at(-1)!.id };
+  }
+
+  it('fastholder: kravet sendt 25.9 kan vise til V sendt 28.9, i kommandoen og kontrollen', () => {
+    const { s, v } = medVarselet();
+    expect(
+      s.avvisning(
+        'TE',
+        lagtTil('2026-09-25', P1('regningsarbeid', { varsel: { art: 'gitt', varsel: v } }))
+      )
+    ).toBeNull();
+    s.send(
+      'TE',
+      lagtTil('2026-09-25', P1('regningsarbeid', { varsel: { art: 'gitt', varsel: v } }))
+    );
+    const u = s.u();
+    expect(u.forstaatt).toBe(true);
+    expect(kravposterI(u.spor.vederlag.gjeldendeKrav!)[0].varsel).toEqual({
+      art: 'gitt',
+      varsel: v,
+    });
+  });
+
+  it('fastholder: kravet sendt 25.9 uten valg avvises ikke, fordi `varselvalgetMangler` leser datoen V ble sendt', () => {
+    const { s } = medVarselet();
+    expect(s.avvisning('TE', lagtTil('2026-09-25', P1('regningsarbeid')))).toBeNull();
+  });
+
+  it('fastholder: kravet sendt 29.9 uten valg avvises, fordi V er sendt før', () => {
+    const { s } = medVarselet();
+    expect(s.avvisning('TE', lagtTil('2026-09-29', P1('regningsarbeid')))).toMatchObject({
+      regel: 'VARSELVALGET_MANGLER',
+    });
+  });
+});

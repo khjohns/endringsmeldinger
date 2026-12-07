@@ -102,7 +102,7 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     );
     await fireEvent.click(
       varselet.li.getByRole('button', {
-        name: 'Oppgi datoen du ble klar over at utgiftene ville påløpe',
+        name: 'Oppgi datoen totalentreprenøren ble klar over at utgiftene ville påløpe',
       })
     );
     // U-5: skjemaet sier hvilket varsel opplysningen gjelder, og at datoen ikke er oppgitt.
@@ -142,7 +142,7 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     // U-7: kvitteringen sier hvilken dato som står i saken (oppdragsgiver 01.12).
     await vi.waitFor(() =>
       expect(kvitteringen()).toMatch(
-        /Det står nå i saken at du ble klar over at utgiftene ville påløpe 28\. september 2026\./
+        /Det står nå i saken at totalentreprenøren ble klar over at utgiftene ville påløpe 28\. september 2026\./
       )
     );
     await fireEvent.click(screen.getByRole('button', { name: 'Tilbake til saken' }));
@@ -191,7 +191,7 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     await tilVederlaget();
     await fireEvent.click(
       (await innlegget(5)).li.getByRole('button', {
-        name: 'Endre datoen du ble klar over at utgiftene ville påløpe',
+        name: 'Endre datoen totalentreprenøren ble klar over at utgiftene ville påløpe',
       })
     );
     const se = () => fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
@@ -368,7 +368,7 @@ describe('det egne brevet i en lukket sak (BF-48 variant E, BF-48E)', () => {
     await tilVederlaget();
     await fireEvent.click(
       (await innlegget(2)).li.getByRole('button', {
-        name: 'Oppgi datoen du ble klar over at utgiftene ville påløpe',
+        name: 'Oppgi datoen totalentreprenøren ble klar over at utgiftene ville påløpe',
       })
     );
     const skjema = within(screen.getByRole('form'));
@@ -423,7 +423,7 @@ describe('det egne brevet etter at påberopelsen er trukket (BF-48E med trekket,
     await tilVederlaget();
     await fireEvent.click(
       (await innlegget(2)).li.getByRole('button', {
-        name: 'Oppgi datoen du ble klar over at utgiftene ville påløpe',
+        name: 'Oppgi datoen totalentreprenøren ble klar over at utgiftene ville påløpe',
       })
     );
     const skjema = within(screen.getByRole('form'));
