@@ -17,7 +17,7 @@ import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
 import { fristkravet, manglerIFristkravet, nyFristpost, type Fristkravvalg } from '../fristkrav';
-import { tomtVarselsvar, varseletISvaret } from '../kommandoer';
+import { tomtVarselsvar, varselsvaret } from '../kommandoer';
 import { brevet, sisteKunnskapsdatoen } from '../lesing';
 
 type Sak = ReturnType<typeof sak>;
@@ -42,7 +42,7 @@ function medFristvarselet() {
   return { s, varsel: s.u().spor.frist.varsler['33.4']!.id };
 }
 
-describe('1. innsigelsen mot varselet etter punkt 33.4 som står før et nytt svar på varselet', () => {
+describe('1. innsigelsen mot varselet etter punkt 33.4 som står før et nytt svar på varselet (VS-U96 punkt 7 og 33, OV-U123)', () => {
   /**
    * Svaret S1 lagt til, sendt 4.10, og en revisjon S2 av det, lagt til og oppgitt sendt
    * `revisjonenSendt`. Begge gjør gjeldende at varselet kom for sent.
@@ -85,22 +85,28 @@ describe('1. innsigelsen mot varselet etter punkt 33.4 som står før et nytt sv
     expect(s.avvisning('BH', innsigelsen(varsel))?.regel).toBe('KRAVET_ER_BESVART');
   });
 
-  it('#2763 1: skjemaet viser innsigelsen i brevet for S1, men kjernen og brevet leser den fra S2, som ble sendt først', () => {
+  /** Brevteksten om varselet i et nytt svar fra løsningen som gjentar innsigelsen. */
+  function brevtekstenINyttSvar(s: Sak, varsel: string): string {
+    s.send('BH', innsigelsen(varsel, s.u().spor.frist.svarPaaVarsler.at(-1)!.id));
+    return laast(s.journal.at(-1)!)[1]!;
+  }
+  const innsigelsenI = (dato: string) =>
+    `1. Varselet om fristforlengelse (punkt\u00a033.4)\n\nByggherren gjør gjeldende at varselet kom for sent, jf. innsigelsen i byggherrens brev av ${dato}.`;
+
+  it('#2763 1: skjemaet viser innsigelsen i brevet for S1 (4.10), men kjernen og brevet leser den fra S2, som ble sendt først (3.10)', () => {
     const { s, varsel, s1, s2 } = medToSvar('2026-10-03');
     expect(varseletSvaretPaa(s.u(), varsel)?.foer).toEqual({ iTide: false, dokument: s1 });
-    expect(innsigelsenMotFristvarselet(s.u(), null, varsel)?.dokument).toBe(s2);
     expect(brevet(s.u(), s1)?.sendt).toBe('2026-10-04');
-    const forrige = s.u().spor.frist.svarPaaVarsler.at(-1)!.id;
-    s.send('BH', innsigelsen(varsel, forrige));
-    expect(laast(s.journal.at(-1)!)[1]).toBe(
-      '1. Varselet om fristforlengelse (punkt 33.4)\n\nByggherren gjør gjeldende at varselet kom for sent, jf. innsigelsen i byggherrens brev av 3. oktober 2026.'
-    );
+    expect(innsigelsenMotFristvarselet(s.u(), null, varsel)?.dokument).toBe(s2);
+    expect(brevtekstenINyttSvar(s, varsel)).toBe(innsigelsenI('3. oktober 2026'));
   });
 
-  it('#2763 1, kontrollsak: med S2 sendt samme dag som S1 leser skjemaet og kjernen samme brev', () => {
+  it('#2763 1, kontrollsak: med S2 sendt samme dag som S1 leser skjemaet, kjernen og brevet samme brev', () => {
     const { s, varsel, s1 } = medToSvar('2026-10-04');
     expect(varseletSvaretPaa(s.u(), varsel)?.foer).toEqual({ iTide: false, dokument: s1 });
+    expect(brevet(s.u(), s1)?.sendt).toBe('2026-10-04');
     expect(innsigelsenMotFristvarselet(s.u(), null, varsel)?.dokument).toBe(s1);
+    expect(brevtekstenINyttSvar(s, varsel)).toBe(innsigelsenI('4. oktober 2026'));
   });
 });
 
@@ -108,9 +114,16 @@ describe('2. standpunktet som sendes når byggherren ikke har valgt (VS-U96 punk
   it('skjemaet gjentar innsigelsen uttrykkelig, og kjernen leser innsigelsen fra samme brev etter gjentakelsen', () => {
     const { s, varsel } = medFristvarselet();
     const s1 = s.send('BH', innsigelsen(varsel)).event_id;
-    const varselet = varseletSvaretPaa(s.u(), varsel)!;
-    expect(varseletISvaret(tomtVarselsvar(), varselet)).toBe(false);
-    s.send('BH', innsigelsen(varsel, varselet.forrigeSvar!));
+    const kommandoen = varselsvaret(
+      tomtVarselsvar(),
+      varseletSvaretPaa(s.u(), varsel)!,
+      KJERNE.regler
+    );
+    expect(kommandoen).toMatchObject({
+      type: 'revisjon',
+      svar: { vurderinger: { varslet_i_tide: false } },
+    });
+    s.send('BH', kommandoen as Data);
     expect(innsigelsenMotFristvarselet(s.u(), null, varsel)?.dokument).toBe(s1);
   });
 
@@ -196,7 +209,7 @@ describe('3. kunnskapsdatoen svaret lagt til leses med (VS-U86 punkt 15, U-8 og 
   });
 });
 
-describe('4. fristene som kan stå i et fristkrav (KA-U76)', () => {
+describe('4. fristene som kan stå i et fristkrav (VS-U88 punkt 12)', () => {
   /** Et fristkrav med to frister som ikke er registrert, med navnene `navnene`. */
   const valgene = (navnene: [string, string]): Fristkravvalg => ({
     hva: 'krav',
