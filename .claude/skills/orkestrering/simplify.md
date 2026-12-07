@@ -18,7 +18,7 @@ Den bestilles for en gren som
 Den bestilles ikke for en ren flytting, for `docs/` og skillene, for en liten retting
 eller for en PR som er merget. Den står i oppdraget for økter som ventes å gi en slik
 gren. Ellers bestilles den når byggeøkta melder at et kriterium gjelder («I en
-orkestrert økt» i [arbeidsøkt-skillen](../arbeidsokt/SKILL.md#i-en-orkestrert-økt)).
+orkestrert økt» i [arbeidsøkt-skillen](../arbeidsokt/orkestrert.md#i-en-orkestrert-økt)).
 Den skal treffe der den finner noe (oppdragsgiver 13.11).
 
 Bestillingen til økta sier:

@@ -9,7 +9,7 @@ Arbeidsformen, kontrollen og håndteringen av funn er de samme som for Gemini. D
 [gemini-skillen](../gemini/SKILL.md) («Arbeidsformen», «Bestillingen», «Kontrollen» og
 «Funn fra `/code-review`») og bare der. Hvilke PR-er som får et review med en annen
 modellfamilie, står i
-[leveranseskillen](../leveranse/SKILL.md#review-og-funn) («Review med en annen
+[leveranseskillen](../leveranse/klar.md#review-og-funn) («Review med en annen
 modellfamilie»). Hvordan en orkestrert byggeøkt bestiller review, sparring eller bygging,
 står i [verktøyøkt-skillen](../verktoyokt/SKILL.md). Her står det som er
 annerledes for Codex. Codex er ikke en del av løsningen. Det Codex sier, er en påstand til
