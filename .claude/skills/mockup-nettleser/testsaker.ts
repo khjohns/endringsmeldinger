@@ -86,6 +86,68 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.setViewportSize({ width: 1440, height: 900 });
     },
   },
+  'brevform-c-ordene': {
+    tittel: 'Ny fundamentering under kulverten',
+    formaal:
+      '#2740: byggherrens svar med begrunnelse under to kravposter og forbehold, så brevet viser ledeteksten «Begrunnelse», innrykket, overskriften med posten og ordene i V9 (prototypen for brevform C).',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'medvirkning',
+        navn: 'K-g1',
+        utdypning: 'Byggherren leverte tegningene for fundamentene tre uker etter avtalt tid.',
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        kravposter: [{ belop: 180000 }, { oppgjoersform: 'regningsarbeid' }, { belop: 60000 }],
+      },
+      {
+        handling: 'brev',
+        navn: 'D3',
+        svar: [
+          { spor: 'forhold', navn: 'S-g1', resultat: 'godkjent' },
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            varslet_i_tide: true,
+            utdypninger: {
+              P1: 'Påslaget for rigg er regnet to ganger.',
+              P2: 'Timelistene skal leveres ukentlig.',
+            },
+            utdypning: 'Byggherren tar forbehold om å kontrollere mengdene i P1 mot sluttoppgjøret.',
+            kravposter: [
+              { post: 'P1', vurdering: 'delvis', godkjent_belop: 140000 },
+              { post: 'P2' },
+              { post: 'P3', metode_akseptert: false, oensket_metode: 'regningsarbeid' },
+            ],
+          },
+        ],
+      },
+    ],
+    async iNettleseren({ te, saksrute, ut }) {
+      /** TE åpner svaret i tråden og ser punktet for P1 med begrunnelsen. */
+      async function punktet(bredde: number, fil: string) {
+        await te.setViewportSize({ width: bredde, height: bredde < 500 ? 844 : 900 });
+        await te.goto(saksrute);
+        await te
+          .getByRole('button', { name: /Svar på krav om vederlagsjustering/ })
+          .first()
+          .click({ timeout: 30_000 });
+        const overskriften = te.getByRole('heading', { name: /P1 Kravposten i bevis-saken/ }).first();
+        await overskriften.waitFor({ timeout: 30_000 });
+        await overskriften.scrollIntoViewIfNeeded();
+        await te.screenshot({ path: `${ut}/${fil}` });
+      }
+      await punktet(1440, 'ordene-brev-te.png');
+      await punktet(390, 'ordene-brev-te-390.png');
+      await te.setViewportSize({ width: 1440, height: 900 });
+    },
+  },
   'brevform-c-beloepene': {
     tittel: 'Ny fundamentering under kulverten',
     formaal:

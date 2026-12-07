@@ -272,6 +272,47 @@ describe('PDF-en av brevet (#371 del 2)', () => {
     expect(gjengirTro(lest, tekst)).toBe(true);
   });
 
+  it('setter partens tekst under et punkt med innrykk, under ledeteksten «Begrunnelse» når punktet har låst tekst (V4 og V11 i brevform C)', async () => {
+    const tekst: Avsnitt[] = [
+      {
+        gjelder: 's',
+        punkt: 'P1',
+        overskrift: '1. P1 Graving (punkt 34.1.1)',
+        laast: '1. P1 Graving (punkt 34.1.1)\n\nByggherren godkjenner oppgjør som fast sum.',
+        utdypning: 'Påslaget er regnet to ganger.',
+      },
+      {
+        gjelder: 's',
+        punkt: 'forbehold',
+        overskrift: '2. Forbehold',
+        laast: '2. Forbehold',
+        utdypning: 'Forbeholdet.',
+      },
+    ];
+    const pdf = (await brevdokument(oppdrag(tekst), 'n')).innhold;
+    const lest = lesBrevPdf(pdf);
+    expect(lest.split('\n').slice(-6)).toEqual([
+      '1. P1 Graving (punkt 34.1.1)',
+      'Byggherren godkjenner oppgjør som fast sum.',
+      'Begrunnelse',
+      'Påslaget er regnet to ganger.',
+      '2. Forbehold',
+      'Forbeholdet.',
+    ]);
+    expect(gjengirTro(lest, tekst)).toBe(true);
+    const stroem = [...objekter(pdf).values()]
+      .map(({ stroem }) => (stroem ? new TextDecoder().decode(stroem) : ''))
+      .find((t) => t.includes('Tm'))!;
+    const x = [...stroem.matchAll(/(-?[\d.]+) (-?[\d.]+) Tm/g)].map(([, x]) => Number(x));
+    const linjer = lest.split('\n');
+    const plass = (linje: string) => x[linjer.indexOf(linje)];
+    // Kontrollsak: den låste teksten står i margen.
+    expect(plass('Byggherren godkjenner oppgjør som fast sum.')).toBe(56);
+    expect(plass('Begrunnelse')).toBe(72);
+    expect(plass('Påslaget er regnet to ganger.')).toBe(72);
+    expect(plass('Forbeholdet.')).toBe(72);
+  });
+
   it('setter oversiktstabellen i byggherrens svar i kolonner, og lesingen gir cellene tilbake med mellomrom (OV-U73)', async () => {
     const rader = [
       ['Post', 'Krevd', 'Prinsipalt', 'Subsidiært'],

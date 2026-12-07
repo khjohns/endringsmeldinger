@@ -10064,6 +10064,22 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['forstår saken med oversikt og kravposttekst uten oppbygning i format 1'],
   },
+  {
+    id: 'F2740a',
+    feilklasse:
+      'partens tekst under overskriften «Begrunnelse» eller i punktet «Forbehold» får ledeteksten «Begrunnelse» i tillegg (V4 og V11 i brevform C)',
+    fil: `${K}/frosset/tekst.ts`,
+    endringer: [['a.punkt !== FORBEHOLDET && a.laast !== a.overskrift', 'true']],
+    mal: ['under overskriften «Begrunnelse» i kravet og i punktet «Forbehold»'],
+  },
+  {
+    id: 'F2740b',
+    feilklasse:
+      'PDF-en setter begrunnelsen under et punkt uten ledeteksten og innrykket (V4 i brevform C)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [['...(parten ? [parten] : a.utdypning ?', '...(false ? [parten] : a.utdypning ?']],
+    mal: ['begrunnelsen for byggherrens standpunkt i et punkt har ledeteksten'],
+  },
 ];
 
 /** En kopi av arbeidstreet. */
