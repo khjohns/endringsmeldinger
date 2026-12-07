@@ -336,9 +336,9 @@ lagring = "SQL Server"
 type = ["transaksjon"]
 status = "i bruk"
 beskrivelse = """
-Sakens kode, `koe` eller `eo`, og løpenummeret for koden i prosjektet (LV-U44,
+Sakens kode, `koe` eller `eo`, og løpenummeret for koden i prosjektet (LV-U88 punkt 7,
 arbeidsvalget N2 04.11 i #1497). Raden skrives én gang, når sakens første brev fra
-løsningen skrives (LV-U46): koden følger parten som sendte brevet, og nummeret er det
+løsningen skrives (LV-U46): koden følger parten som opprettet saken (#2730), og nummeret er det
 neste for koden i prosjektet, kontrollert under lås, så rekken ikke får hull. Et
 registrert brev gir ikke saken en kode, og til det første brevet er sendt, har saken
 ingen rad (LV-U47). «KOE-17» lagres ikke, men settes sammen når det vises. En trigger
@@ -351,7 +351,7 @@ kan_gjenoppbygges = "nei. Nummeret står i de sendte brevene."
 personopplysninger = "Nei."
 skrivere = ["database/migrasjoner/20261207100000_sakskode_etter_oppretteren.sql (`koe_api.skriv_hendelse`, kalt fra `server/kommandoer.ts`)"]
 funn = []
-belegg = "L 04.11: `database/migrasjoner/20261104100000_sakskode.sql`. K 04.11: `server/tester/sakskode.test.ts` mot testbasen."
+belegg = "L 04.11: `database/migrasjoner/20261104100000_sakskode.sql`. K 04.11: `server/tester/sakskode.test.ts` mot testbasen. L 07.12: `database/migrasjoner/20261207100000_sakskode_etter_oppretteren.sql`. K 07.12: de samme testene."
 
 [[tabell]]
 navn = "koe.hendelse"

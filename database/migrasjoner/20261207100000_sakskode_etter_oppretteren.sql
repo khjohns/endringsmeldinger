@@ -1,8 +1,6 @@
--- Sakens kode følger parten som opprettet saken, ikke parten som sender det første brevet
--- (LV-U88 punkt 7, KT-U12 punkt 2, #2730). Før fila fikk en KOE-sak koden `eo` når
--- byggherren sendte det første brevet fra løsningen, og forslaget byggherren fikk før det
--- første brevet, var `EO`. Oppretteren er siden på `sak_opprettet`, som bare
--- `koe_api.opprett_sak` skriver.
+-- Sakens kode følger parten som opprettet saken, uansett hvem som sender det første brevet
+-- (LV-U88 punkt 7, KT-U12 punkt 2, #2730). Oppretteren er siden på `sak_opprettet`, som
+-- bare `koe_api.opprett_sak` skriver.
 
 -- Som i `20261104100000_sakskode.sql`, med koden etter oppretteren. En sak som ikke er
 -- lagret ennå, opprettes av parten i konteksten (KT-U11).
