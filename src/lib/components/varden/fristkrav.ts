@@ -7,9 +7,9 @@
  */
 
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
-import { fristnoekkel } from '#kjerne/spor/frist/utledning.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import { utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
+import { fristnoekkel } from '#lib/kjernesak/fristsvar.ts';
 import { heleDager } from './fristsvar';
 import { definert } from './kommandoer';
 import { korrespondansefeilene, registreringen, type Korrespondansevalg } from './korrespondansen';
