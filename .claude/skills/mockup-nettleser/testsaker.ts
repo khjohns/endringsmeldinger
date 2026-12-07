@@ -135,7 +135,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         await te.setViewportSize({ width: bredde, height: bredde < 500 ? 844 : 900 });
         await te.goto(saksrute);
         await te
-          .getByRole('button', { name: /Svar på forholdet og krav om vederlagsjustering/ })
+          .getByRole('button', { name: /Svar på påberopelsen og krav om vederlagsjustering/ })
           .first()
           .click({ timeout: 30_000 });
         const overskriften = te.getByRole('heading', { name: /P1 Kravposten i bevis-saken/ }).first();

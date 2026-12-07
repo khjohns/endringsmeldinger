@@ -107,7 +107,7 @@ export function beregningsregeltekst(
   const forPosten = forKravpost(post);
   const regelen = REGELEN[hjemmel];
   if (aksepterer)
-    return `byggherren godtar at vederlaget${forPosten} justeres ${regelen}. Byggherren godkjenner ikke mengder, priser, kostnader eller noe beløp.`;
+    return `byggherren godtar at ${post ?? 'vederlaget'} gjøres opp ${regelen}. Byggherren godkjenner ikke mengder, priser, kostnader eller noe beløp.`;
   const mener = oensket ? `, og mener det skal justeres ${METODEN[oensket]}` : '';
   const tilbud = kreverTilbud
     ? ` Byggherren krever at totalentreprenøren gir et spesifisert tilbud for ${post ?? (ukjentPost === 'saerskilt' ? SAERSKILT_POST : 'kravposten')} (NS 8407 punkt 34.2.1 første ledd).`

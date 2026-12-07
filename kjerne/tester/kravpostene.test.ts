@@ -752,7 +752,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     expect(sv.utregning.poster).toEqual([{ gjelder: expect.any(String), lag: [{ lag: 1 }] }]);
     expect(sv.beslutningsgrunnlag.sammenfall, 'D-17: enig i beregningsregelen').toBe(true);
     expect(laast(rad).join(' ')).toContain(
-      'Byggherren godtar at vederlaget justeres som regningsarbeid (NS 8407 punkt\u00a034.4). Byggherren godkjenner ikke mengder, priser, kostnader eller noe beløp.'
+      'Byggherren godtar at vederlaget gjøres opp som regningsarbeid (NS 8407 punkt\u00a034.4). Byggherren godkjenner ikke mengder, priser, kostnader eller noe beløp.'
     );
   });
 

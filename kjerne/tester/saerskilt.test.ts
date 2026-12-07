@@ -1157,7 +1157,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         'Særskilt vederlagsjustering',
       ]);
       expect(laast(rad).join('\n\n')).toContain(
-        'Byggherren godtar at vederlaget justeres som regningsarbeid (NS 8407 punkt 34.4). Byggherren godkjenner ikke mengder, priser, kostnader eller noe beløp.'
+        'Byggherren godtar at vederlaget gjøres opp som regningsarbeid (NS 8407 punkt 34.4). Byggherren godkjenner ikke mengder, priser, kostnader eller noe beløp.'
       );
     });
 
@@ -1196,7 +1196,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       expect(rettidigheten).not.toHaveProperty('begrenset_beloep');
       const punktet = laast(rad).find((a) => a.startsWith('2. Særskilt'))!;
       expect(punktet).toContain(
-        `${saerskiltForSent()} ${LAGENE.derfor({ til: saerskiltPost })}\n\nByggherren godtar at vederlaget justeres som regningsarbeid`
+        `${saerskiltForSent()} ${LAGENE.derfor({ til: saerskiltPost })}\n\nByggherren godtar at vederlaget gjøres opp som regningsarbeid`
       );
       expect(punktet, 'ingen beløp etter begrensningen').not.toContain('etter dette');
       // LV-U97 punkt 5 (Codex-review av #2768): standpunktet til oppgjørsformen for posten står
