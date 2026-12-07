@@ -43918,7 +43918,7 @@ hvem = "oppdragsgiver"
 kilde = ["#2733"]
 klasse = "vedtak"
 sporsmal = '''
-Stilt i tekst 07.12 i økta som bygger VS-U108 (#2731), og i #2733: «Hva skal et svar som gjelder bare varselet, gjøre når byggherren ikke har noen innsigelse mot varselet og ikke har påberopt sent varsel før?» Et svar som gjelder bare varselet, er svaret på et varsel som står alene (VS-U96 punkt 30–32, VS-U79) og svaret bare på varselet i kravet (VS-U96 punkt 38 og 39). Er standpunktet «i tide» uten påberopelse før, står det etter VS-U108 ikke noe standpunkt om varselet i brevet. Anbefaling: A.'''
+Stilt i tekst 07.12 i økta som bygger brevform C (#2731), og i #2733: «Hva skal et svar som gjelder bare varselet, gjøre når byggherren ikke har noen innsigelse mot varselet og ikke har påberopt sent varsel før?» Et svar som gjelder bare varselet, er svaret på et varsel som står alene (VS-U96 punkt 30–32, VS-U79) og svaret bare på varselet i kravet (VS-U96 punkt 38 og 39). Er standpunktet «i tide» uten påberopelse før, står det etter VS-U108 ikke noe standpunkt om varselet i brevet. Anbefaling: A.'''
 valgt = "A"
 svar = '''
 Oppdragsgiver 07.12, ordrett: «Enig med:'A. Løsningen tilbyr ikke et slikt svar. Har byggherren ingen innsigelse, trenger byggherren ikke svare, som for varselet etter punkt 34.4 (VS-U96 punkt 31).»'''
