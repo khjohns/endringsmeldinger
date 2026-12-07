@@ -9078,7 +9078,7 @@ const MUTASJONER: Mutasjon[] = [
         "laastMedOppbygning({ overskrift, oppbygning })!.replace('\\n\\n', '\\n')",
       ],
     ],
-    mal: ['skriver kravpostens betegnelse og fortsettelse fra samme kilde'],
+    mal: ['skriver tabellen under overskriften i svaret fra samme kilde'],
   },
   {
     id: 'F1173a',
