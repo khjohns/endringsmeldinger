@@ -211,6 +211,9 @@ export const VARSELSVARET = haerdet({
   // VS-U77 punkt 31: uten innsigelse trenger byggherren ikke svare.
   manglerInnsigelse:
     'Ingenting å sende. Varselet krever ikke svar. Gjør gjeldende at det kom for sent, eller forkast utkastet.',
+  // VS-U110: et svar som bare sier at varselet kom i tide, sendes ikke.
+  utenInnsigelse:
+    'Ingenting å sende. Byggherren trenger ikke svare når varselet kom i tide. Gjør gjeldende at det kom for sent, eller forkast utkastet.',
   // Handlingen står ved brevet, og brevet og arbeidet står i skjemaet (oppdragsgiver 27.11 i #2500).
   svar: (h: SvarbarVarselhjemmel) => `Svar på ${VARSELNAVNET[h]}`,
   nyttSvar: (h: SvarbarVarselhjemmel) => `Nytt svar på ${VARSELNAVNET[h]}`,

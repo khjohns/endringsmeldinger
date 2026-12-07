@@ -205,6 +205,17 @@
       : []),
     ...punkteneForVarselet,
   ]);
+  // VS-U110: et svar som bare sier at varselet kom i tide, uten en påberopelse å gi opp, sendes ikke.
+  const sierNoe = (
+    iTide: boolean | null | undefined,
+    foer: { iTide: boolean } | null | undefined
+  ) => iTide === false || (iTide === true && foer?.iTide === false);
+  const utenInnsigelse = $derived(
+    varselPaakrevd &&
+      iTide !== null &&
+      !sierNoe(iTide, foer) &&
+      !sierNoe(valg.hovedvarseletITide, hovedvarseletFoer)
+  );
   const mangler = $derived(
     manglene(uid, [
       {
@@ -216,6 +227,11 @@
         felt: 'varsel',
         post: null,
         tekst: varselPaakrevd && iTide === null ? SKJEMA.manglerITide : null,
+      },
+      {
+        felt: 'varsel',
+        post: null,
+        tekst: utenInnsigelse ? VARSELSVARET.utenInnsigelse : null,
       },
       {
         felt: 'justering',
