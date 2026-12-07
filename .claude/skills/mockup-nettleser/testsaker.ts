@@ -65,7 +65,6 @@ export const TESTSAKER: Record<string, Testsak> = {
           { belop: 60000 },
         ],
         produktivitet: 40000,
-        utdypning: 'Kalkylen for postene er vedlagt.',
       },
     ],
     async iNettleseren({ te, saksrute, ut }) {
