@@ -558,3 +558,39 @@ describe('kjeden over `erstatter` i sammenligningen (#2750, forventet resultat 4
     ).toEqual([{ gjelder: varsel, hjemmel: '33.4', dokument: foerste }]);
   });
 });
+
+/**
+ * Brevene der kjeden over `erstatter` og innsamleren gir ulikt svar (reviewet av samspillet mellom
+ * reglene i #2753). Avviket venter på oppdragsgiver, og testen viser begge svarene uten å velge.
+ */
+describe('avvikene mellom kjeden over `erstatter` og innsamleren, som venter på svar (#2753)', () => {
+  const avvikene = (journal: Journalrad[]) =>
+    sammenlign(journal, {}).map(({ sted, gammelt, nytt }) => ({ sted, gammelt, nytt }));
+
+  it.each(['33.4', '34.1.2'] as const)(
+    'et nytt svar lagt til med en dag før svaret det erstatter, etter punkt %s: kjeden viser til det erstattede svaret, innsamleren til svaret sendt først',
+    (hjemmel) => {
+      const { s, spor, varsel } = medVarselet(hjemmel);
+      // Varselet er sendt 3. oktober, og det første svaret 4. oktober.
+      s.send('BH', { type: 'brev', svar: [svaretPaaVarselet(spor, varsel, false)] });
+      const foerste = s.journal.at(-1)!.event_id;
+      s.send('BH', nyttSvar(s, spor, varsel, false, lagtTil('2026-10-03')));
+      const lagtTilFoer = s.journal.at(-1)!.event_id;
+      s.send('BH', nyttSvar(s, spor, varsel, true));
+      expect(avvikene(s.journal)).toEqual([
+        { sted: 'rettidighetIVarselet', gammelt: foerste, nytt: lagtTilFoer },
+      ]);
+    }
+  );
+
+  it('et nytt svar lagt til samme dag med «i tide» etter punkt 34.1.2: kjeden ser oppgivelsen, innsamleren lar innsigelsen fra samme dag stå (OV-U104)', () => {
+    const { s, spor, varsel } = medVarselet('34.1.2');
+    s.send('BH', { type: 'brev', svar: [svaretPaaVarselet(spor, varsel, false)] });
+    const foerste = s.journal.at(-1)!.event_id;
+    s.send('BH', nyttSvar(s, spor, varsel, true, lagtTil('2026-10-04')));
+    s.send('BH', nyttSvar(s, spor, varsel, true));
+    expect(avvikene(s.journal)).toEqual([
+      { sted: 'rettidighetIVarselet', gammelt: undefined, nytt: foerste },
+    ]);
+  });
+});
