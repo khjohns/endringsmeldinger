@@ -1072,10 +1072,7 @@ const MUTASJONER: Mutasjon[] = [
         'return ORD.gjoerIkkeGjeldende(ORD.varselet);',
       ],
     ],
-    mal: [
-      'svaret bare på varselet med «i tide» uten påberopelse før',
-      'KA-U84, VS-U88 punkt 16, LV-U85 punkt 2: etter innsigelsen etter § 33.4 står',
-    ],
+    mal: ['KA-U84, VS-U88 punkt 16, LV-U85 punkt 2: etter innsigelsen etter § 33.4 står'],
   },
   {
     id: 'F133',
@@ -9784,10 +9781,15 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2731c',
     feilklasse:
-      'svaret bare på varselet utelater «i tide» uten påberopelse før, før #2733 er bygget (VS-U108, #2733)',
+      'svaret bare på varselet meddeler «i tide» uten påberopelse før når en annen kravpost har en innsigelse (VS-U108, VS-U110, #2733)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['if (!p.iTide || bareVarselet || ', 'if (!p.iTide || ']],
-    mal: ['svaret bare på varselet med «i tide» uten påberopelse før'],
+    endringer: [
+      [
+        "if (!p.iTide || !erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4') return false;",
+        "if (!p.iTide || !erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4' || krav.spor === 'vederlag') return false;",
+      ],
+    ],
+    mal: ['VS-U110: med en innsigelse for én kravpost kan svaret sendes'],
   },
   {
     id: 'F2731d',
@@ -9804,6 +9806,67 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [['.filter((p) => staarIBrevet(p, s, t))', '']],
     mal: ['VS-U108, LV-U88 punkt 9: et varsel i tide uten påberopelse før'],
+  },
+  {
+    id: 'F2733a',
+    feilklasse:
+      'svaret på varselet med bare «i tide» uten påberopelse før tas imot (VS-U109, VS-U110, #2733)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [['  if (!p.iTide) return true;\n', '  return true;\n']],
+    mal: [
+      'VS-U110: svaret bare på varselet med bare «i tide»',
+      'VS-U110: svaret på varselet etter punkt',
+    ],
+  },
+  {
+    id: 'F2733b',
+    feilklasse:
+      '«i tide» som gir opp påberopelsen før i svaret på varselet, avvises (VS-U110, #2733)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [
+      [
+        "  if (spor === 'frist') return innsigelsenMotFristvarselet(u, sendt, p.gjelder) !== null;",
+        "  if (spor === 'frist') return false;",
+      ],
+    ],
+    mal: [
+      'VS-U110, kontrollsak: «i tide» som gir opp påberopelsen før',
+      'VS-U110: et nytt svar kan gi opp innsigelsen mot varselet det gjelder',
+    ],
+  },
+  {
+    id: 'F2733c',
+    feilklasse:
+      'svaret på et varsel som står alene, meddeler «i tide» uten påberopelse før (VS-U108, VS-U110, #2733)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        '  if (p.iTide) return foerst ? ORD.girOpp(foerst, ORD.varselet) : null;',
+        '  if (p.iTide) return foerst ? ORD.girOpp(foerst, ORD.varselet) : ORD.gjoerIkkeGjeldende(ORD.varselet);',
+      ],
+    ],
+    mal: ['dekningsoversikten og startjournalene stemmer med forløpsfilene'],
+  },
+  {
+    id: 'F2733d',
+    feilklasse:
+      'oppgivelsen etter § 33.4 leses mot det første varselet i saken, ikke varselet svaret gjelder (VS-U110, #2733)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [
+      [
+        'innsigelsenMotFristvarselet(u, sendt, p.gjelder) !== null',
+        'innsigelsenMotFristvarselet(u, sendt)?.gjelder === p.gjelder',
+      ],
+    ],
+    mal: ['VS-U110: et nytt svar kan gi opp innsigelsen mot varselet det gjelder'],
+  },
+  {
+    id: 'F2733e',
+    feilklasse:
+      'minstekravet i VS-U110 prøves per svar på et varsel, ikke for brevet samlet (VS-U110, #2733)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [['!svarene.some((x) =>', '!svarene.every((x) =>']],
+    mal: ['VS-U110: med en innsigelse mot det ene varselet kan brevet sendes'],
   },
 ];
 

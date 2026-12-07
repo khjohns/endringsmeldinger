@@ -254,7 +254,9 @@
     "OV-U79",
     "VS-U96",
     "LV-U76",
-    "LV-U77"
+    "LV-U77",
+    "VS-U109",
+    "VS-U110"
   ],
   "venter_paa": [
     "#1427"
@@ -351,6 +353,11 @@
       "dato": "2026-12-04",
       "forhold": "#2379",
       "hva": "Steg 6: brevet med begrunnelsen etter bokstav b har tittelen «Svar på forespørselen om spesifisert krav»."
+    },
+    {
+      "dato": "2026-12-07",
+      "forhold": "#2733, VS-U109, VS-U110",
+      "hva": "Steg 8 og svaret på varselet etter punkt 33.4 som står alene: svaret som bare sier at varselet kom i tide, uten en påberopelse å gi opp, kan ikke sendes."
     }
   ]
 }

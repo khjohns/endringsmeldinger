@@ -205,6 +205,13 @@
       : []),
     ...punkteneForVarselet,
   ]);
+  // VS-U110: kjernen avviser et svar som bare sier at varselet kom i tide, uten en påberopelse å gi
+  // opp (`INGEN_INNSIGELSE`). Skjemaet sier det ved spørsmålet før brevet lages.
+  const utenInnsigelse = $derived.by(() => {
+    if (iTide === null) return false;
+    const b = kjernesak.brev(utkast);
+    return !!b && 'avvisning' in b && b.avvisning.regel === 'INGEN_INNSIGELSE';
+  });
   const mangler = $derived(
     manglene(uid, [
       {
@@ -216,6 +223,11 @@
         felt: 'varsel',
         post: null,
         tekst: varselPaakrevd && iTide === null ? SKJEMA.manglerITide : null,
+      },
+      {
+        felt: 'varsel',
+        post: null,
+        tekst: utenInnsigelse ? VARSELSVARET.utenInnsigelse : null,
       },
       {
         felt: 'justering',

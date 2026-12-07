@@ -119,6 +119,31 @@ it('det første særskilte varselet kan besvares også etter punkt 34.1.2 (VS-U1
   });
 });
 
+it('VS-U110: et nytt svar med «Kom i tide» sendes når innsigelsen etter punkt 34.1.2 står og gjentas (Codex-reviewet)', async () => {
+  const journal = medVarselOmVederlaget('34.1.3');
+  const besvart = skrevet(journal, 'BH', {
+    type: 'brev',
+    svar: [
+      {
+        spor: 'vederlag',
+        gjelder: varselI(journal),
+        regelversjon: KJERNE.regler.versjon,
+        vurderinger: { hovedkrav_varslet_i_tide: false, varslet_i_tide: true },
+        resultat: {},
+      },
+    ],
+  });
+  const sendt = await svarskjemaet(besvart);
+  await radio('Kom i tide');
+  await seBrevet();
+  expect(screen.queryByText(/Ingenting å sende/)).toBeNull();
+  expect(sendt).toHaveLength(1);
+  expect(svaret(sendt[0]!)).toMatchObject({
+    type: 'revisjon',
+    svar: { vurderinger: { hovedkrav_varslet_i_tide: false, varslet_i_tide: true } },
+  });
+});
+
 describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U77 punkt 30, VS-U79)', () => {
   it('justeringen må besvares før brevet lages, og svaret gjelder varselet uten resultat', async () => {
     const journal = medVarsel('34.3.3');
@@ -724,18 +749,21 @@ describe('svaret på varselet etter punkt 34.1.2 eller 34.1.3 som står alene (V
     }
   );
 
-  it('«Kom i tide» sendes uttrykkelig for varselet etter punkt 34.1.2 (VS-U87 punkt 32)', async () => {
+  it('VS-U110: «Kom i tide» uten en påberopelse å gi opp sendes ikke, og skjemaet sier at byggherren ikke trenger å svare', async () => {
     const sendt = await svarskjemaet(medVarselOmVederlaget('34.1.2'));
     await radio('Kom i tide');
     await seBrevet();
-    expect(svaret(sendt[0]!).svar).toMatchObject([{ vurderinger: { varslet_i_tide: true } }]);
+    expect(sendt).toHaveLength(0);
+    expect(
+      screen.getByRole('link', { name: /^Ingenting å sende\. Byggherren trenger ikke svare/ })
+    ).toBeInTheDocument();
   });
 
   it('kontrollsak: gjelder saken en endring, tilbys standpunktet til varselet etter punkt 34.1.3 (OV-U89 punkt 13 gjelder bare punkt 34.1.2)', async () => {
     const sendt = await svarskjemaet(medVarselOmVederlaget('34.1.3', medGrunnlag));
-    await radio('Kom i tide');
+    await radio('Kom for sent');
     await seBrevet();
-    expect(svaret(sendt[0]!).svar).toMatchObject([{ vurderinger: { varslet_i_tide: true } }]);
+    expect(svaret(sendt[0]!).svar).toMatchObject([{ vurderinger: { varslet_i_tide: false } }]);
   });
 
   it('et nytt svar på varselet etter punkt 34.1.2 gjentar innsigelsen til byggherren gir den opp (VS-U87 punkt 33)', async () => {
@@ -820,13 +848,14 @@ describe('svaret på varselet om fristforlengelse etter punkt 33.4 som står ale
     );
   });
 
-  it('«Kom i tide» sendes uttrykkelig (VS-U96 punkt 32)', async () => {
+  it('VS-U110: «Kom i tide» uten en påberopelse å gi opp sendes ikke, og skjemaet sier at byggherren ikke trenger å svare', async () => {
     const sendt = await fristskjemaet(medFristvarsel());
     await radio('Kom i tide');
     await seBrevet();
-    expect(svaret(sendt[0]!).svar).toMatchObject([
-      { spor: 'frist', vurderinger: { varslet_i_tide: true } },
-    ]);
+    expect(sendt).toHaveLength(0);
+    expect(
+      screen.getByRole('link', { name: /^Ingenting å sende\. Byggherren trenger ikke svare/ })
+    ).toBeInTheDocument();
   });
 
   it('et nytt svar erstatter det forrige, gjentar innsigelsen og kan gi den opp (VS-U96 punkt 33 og 34)', async () => {
@@ -1017,7 +1046,7 @@ describe('svaret bare på varselet når fristkravet selv er varselet etter punkt
           gjelder: kravetI(journal),
           bare_varselet: true,
           regelversjon: KJERNE.regler.versjon,
-          vurderinger: { varslet_i_tide: true },
+          vurderinger: { varslet_i_tide: false },
           resultat: {},
         },
       ],

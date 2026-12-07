@@ -296,6 +296,41 @@ describe('byggherrens svar på flere varsler i ett brev (#2451, svaret 27.11, VS
     expect(tekst.filter((t) => /^\d\. Varselet om regningsarbeid/.test(t))).toHaveLength(2);
   });
 
+  it('VS-U110: med en innsigelse mot det ene varselet kan brevet sendes, og «i tide» for det andre står ikke i brevet', () => {
+    const s = paaberopt();
+    const rad = s.send(
+      'TE',
+      sendVarsler({ hjemmel: '34.1.3' }, { hjemmel: '34.4', arbeid: GRAVING })
+    );
+    const [saerskilt, graving] = (rad.data.utsagn as Data[]).map((u) => u.id as string);
+    const brevet = {
+      type: 'brev',
+      svar: [
+        svar('vederlag', saerskilt!, { varslet_i_tide: true }, {}, null),
+        svar('vederlag', graving!, { varslet_i_tide: false }, {}, null),
+      ],
+    };
+    expect(s.avvist('BH', brevet)).toBeNull();
+    const tekst = laast(s.send('BH', brevet)).join('\n');
+    expect(tekst).toMatch(/varselet kom for sent/);
+    expect(tekst).not.toContain('gjør ikke gjeldende');
+  });
+
+  it('VS-U110, kontrollsak: et brev der hvert svar på et varsel bare sier «i tide», avvises', () => {
+    const s = paaberopt();
+    const rad = s.send('TE', sendVarsler({ hjemmel: '34.1.2' }, { hjemmel: '34.1.3' }));
+    const [hoved, saerskilt] = (rad.data.utsagn as Data[]).map((u) => u.id as string);
+    expect(
+      s.avvist('BH', {
+        type: 'brev',
+        svar: [
+          svar('vederlag', hoved!, { varslet_i_tide: true }, {}, null),
+          svar('vederlag', saerskilt!, { varslet_i_tide: true }, {}, null),
+        ],
+      })
+    ).toBe('INGEN_INNSIGELSE');
+  });
+
   it('forbeholdet på hvert av to svar på varsler etter samme bestemmelse sier hvilket arbeid det gjelder (VS-U87 punkt 27, LV-U81)', () => {
     const { s, graving, fjernvarme } = toVarsler();
     const rad = s.send('BH', {

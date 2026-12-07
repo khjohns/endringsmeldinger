@@ -13,7 +13,17 @@ import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { innsigelsenMotFristvarselet } from '../spor/frist/kommando.ts';
 import { standpunkterISvaret } from '../format/leser.ts';
 import { Uforstaatt } from '../format/skjema.ts';
-import { FRISTKRAV, laast, medFristen, PAABEROPELSE, sak, svar, type Data } from './brevsak.ts';
+import {
+  FRISTKRAV,
+  laast,
+  medFristen,
+  PAABEROPELSE,
+  sak,
+  svar,
+  VARSELBREVET,
+  type Data,
+} from './brevsak.ts';
+import { SOM_BREV } from './brevet.ts';
 
 const brev2 = 'brev K201-KOE-017-02 av 3. oktober 2026';
 const brev3 = 'brev K201-KOE-017-03 av 4. oktober 2026';
@@ -94,15 +104,36 @@ describe('svaret på varselet etter punkt 33.4 som står alene (VS-U96 punkt 32 
     ]);
   });
 
-  it('byggherren kan si at varselet kom i tide (punkt 32, #2456 svar 1 A)', () => {
+  it('VS-U110: svaret som bare sier at varselet kom i tide, uten en påberopelse å gi opp, avvises', () => {
     const { s, varsel } = medVarselet();
-    s.send('BH', paaVarselet(varsel, { varslet_i_tide: true }));
-    expect(laast(s.journal.at(-1)!)[1]).toBe(
-      `${OVERSKRIFT}\n\nByggherren gjør ikke gjeldende at varselet kom for sent.`
-    );
-    expect(s.u().spor.frist.svarPaaVarsler[0].beslutningsgrunnlag.linje).toBe(
-      'Byggherrens standpunkt: varselet etter punkt\u00a033.4 kom i tide.'
-    );
+    expect(s.avvist('BH', paaVarselet(varsel, { varslet_i_tide: true }))).toBe('INGEN_INNSIGELSE');
+    expect(s.u().spor.frist.svarPaaVarsler).toEqual([]);
+  });
+
+  it('VS-U110: et nytt svar kan gi opp innsigelsen mot varselet det gjelder, også når et krav lagt til er sendt før varselet (Codex-reviewet)', () => {
+    const { s, varsel } = medVarselet();
+    s.send('BH', paaVarselet(varsel, { varslet_i_tide: false }));
+    s.send('TE', {
+      type: 'krav',
+      spor: 'frist',
+      innhold: FRISTKRAV.innhold,
+      sendt: '2026-09-15',
+      ...SOM_BREV,
+      dokumentasjon: [VARSELBREVET],
+    });
+    expect(
+      innsigelsenMotFristvarselet(s.u(), null),
+      'forutsetning: kravet er det første varselet'
+    ).toBeNull();
+    expect(s.u().spor.frist.svarPaaVarsler).toHaveLength(1);
+    const [forrige] = s.u().spor.frist.svarPaaVarsler;
+    expect(
+      s.avvist('BH', {
+        type: 'revisjon',
+        erstatter: forrige!.id,
+        svar: svar('frist', varsel, { varslet_i_tide: true }, {}, null),
+      })
+    ).toBeNull();
   });
 
   it('et nytt svar på varselet erstatter det forrige og gir opp innsigelsen uttrykkelig (punkt 32 og 33)', () => {
@@ -208,9 +239,16 @@ describe('svaret på varselet etter punkt 33.4 som står alene (VS-U96 punkt 32 
 
 describe('innsigelsen i svaret på varselet etter punkt 33.4 står mot svaret på kravet (VS-U96 punkt 7, 9, 10 og 34)', () => {
   /** Varselet i brev 2, svaret på det i brev 3 og kravet i brev 4. */
-  function medInnsigelsen(iTide: boolean) {
+  // VS-U110: «i tide» i svaret på varselet gir opp en påberopelse i et svar før.
+  function medInnsigelsen(oppgitt: boolean) {
     const { s, varsel } = medVarselet();
-    s.send('BH', paaVarselet(varsel, { varslet_i_tide: iTide }));
+    s.send('BH', paaVarselet(varsel, { varslet_i_tide: false }));
+    if (oppgitt)
+      s.send('BH', {
+        type: 'revisjon',
+        erstatter: s.u().spor.frist.svarPaaVarsler[0]!.id,
+        svar: svar('frist', varsel, { varslet_i_tide: true }, {}, null),
+      });
     s.send('TE', FRISTKRAVET);
     return s;
   }
@@ -232,7 +270,7 @@ describe('innsigelsen i svaret på varselet etter punkt 33.4 står mot svaret p�
     );
   });
 
-  it('VS-U108: etter «i tide» i svaret på varselet står varselet i tide ikke i svaret på kravet, og svaret viser ikke til noen innsigelse (kontrollsak, punkt 8)', () => {
+  it('VS-U108: etter at svaret på varselet ga opp innsigelsen, står varselet i tide ikke i svaret på kravet, og svaret viser ikke til noen innsigelse (kontrollsak, punkt 8)', () => {
     const s = medInnsigelsen(true);
     s.send('BH', svarPaaKravet(s, true));
     expect(brevet(s)).not.toContain(
@@ -305,14 +343,11 @@ describe('innsigelsen mot varselet etter punkt 33.4 i skjemaet for svaret på kr
     expect(varselet(s, { frister: [{}] }).virkning).toBe(1);
   });
 
-  it('kontrollsak: uten innsigelse, eller etter «i tide» i svaret på varselet, regnes det ubesvarte spørsmålet som uten innsigelse (S1-A, punkt 8)', () => {
-    for (const foer of [null, true]) {
-      const { s, varsel } = medVarselet();
-      if (foer !== null) s.send('BH', paaVarselet(varsel, { varslet_i_tide: foer }));
-      s.send('TE', FRISTKRAVET);
-      expect(innsigelsenMotFristvarselet(s.u(), null)).toBeNull();
-      expect(varselet(s, { frister: [{}] }).virkning).toBe('uten_virkning');
-    }
+  it('kontrollsak: uten innsigelse regnes det ubesvarte spørsmålet som uten innsigelse (S1-A, punkt 8)', () => {
+    const { s } = medVarselet();
+    s.send('TE', FRISTKRAVET);
+    expect(innsigelsenMotFristvarselet(s.u(), null)).toBeNull();
+    expect(varselet(s, { frister: [{}] }).virkning).toBe('uten_virkning');
   });
 
   it('innsigelsen som er gitt opp i et nytt svar på varselet, står ikke (punkt 10 og 33)', () => {

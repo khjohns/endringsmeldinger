@@ -526,6 +526,7 @@ kontrollen leter etter, står under [Formatet](#formatet).
 | `INGEN_BREV` | KA-61 | — |
 | `INGEN_DATO_I_KATEGORIEN` | GR-36 | — |
 | `INGEN_FORESPORSEL` | — | Kontrollen av kommandoen: TEs begrunnelse etter § 33.6.2 annet ledd b gjelder en forespørsel fra appen (VS-U27). Ingen rad sier avvisningen; den prøves i `kjerne/tester/foresporselen.test.ts`. |
+| `INGEN_INNSIGELSE` | — | Kontrollen av kommandoen: et svar på et varsel som står alene, eller bare på varselet i kravet, må påberope at et varsel kom for sent, gi opp en påberopelse fra før, eller ha standpunktet til justeringen etter punkt 34.3.3 (VS-U109, VS-U110). Ingen rad sier avvisningen; den prøves i `kjerne/tester/barevarselet.test.ts`, `kjerne/tester/varselsvar.test.ts` og `kjerne/tester/fristvarselsvar.test.ts`. |
 | `INGEN_KORRESPONDANSE` | — | Kontrollen av kommandoen: henvisningen til samme korrespondanse må gjelde en registrering motparten har lagt til i saken, ikke et brev sendt fra løsningen (OV-U131). Ingen rad sier avvisningen; den prøves i `kjerne/tester/sammekorrespondanse.test.ts`. |
 | `INGEN_KRAV` | — | Kontrollen av kommandoen: et svar eller et trekk i et spor uten krav avvises. Ingen rad sier avvisningen; den prøves i `kjerne/tester/avvisningen.test.ts`. |
 | `INGEN_SPOERSMAAL_OM_SVAR_UTENFOR_LOESNINGEN` | GR-39 | — |
