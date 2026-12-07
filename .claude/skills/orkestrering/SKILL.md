@@ -8,7 +8,7 @@ description: Når én økt fordeler issues på flere skyøkter og følger PR-ene
 Reglene for hver arbeidsøkt, også grensene for kontekst, står i
 [arbeidsøkt-skillen](../arbeidsokt/SKILL.md). Begrunnelsene og episodene står i
 [episodefila](episoder.md), og omveiene i miljøet i
-[miljø-skillen](../miljo/SKILL.md#orkestreringen-i-skyøkta).
+[miljø-skillen](../miljo/skyokta.md#orkestreringen-i-skyøkta).
 
 Oppdragsgiver svarer på spørsmål, ser over skjermbildene for nye mønstre
 ([leveranseskillen](../leveranse/klar.md#review-og-funn)) og godkjenner merge, per PR
@@ -225,10 +225,10 @@ viser bare det som er endret. Orkestratoren skriver til oppdragsgiver når noe m
 eller ses på, når en PR er merget og når runden avsluttes, kort og uten forklaring av
 hvert steg. En sjekk der ingenting er endret, gir én linje eller ingenting. Mellom
 verktøykallene gjelder «Teksten i økta» i
-[arbeidsøkt-skillen](../arbeidsokt/SKILL.md#i-en-orkestrert-økt) (oppdragsgiver 24.11).
+[arbeidsøkt-skillen](../arbeidsokt/orkestrert.md#i-en-orkestrert-økt) (oppdragsgiver 24.11).
 
 **Meldinger.** Øktene melder fra når PR-en er klar
-([arbeidsøkt-skillen](../arbeidsokt/SKILL.md#i-en-orkestrert-økt)).
+([arbeidsøkt-skillen](../arbeidsokt/orkestrert.md#i-en-orkestrert-økt)).
 
 - Orkestratoren sender en melding bare når økta må gjøre noe: en bestilling, et svar,
   funn som skal rettes, en rebase av dens egen PR eller endret eierskap til en fil den
@@ -248,7 +248,7 @@ verktøykallene gjelder «Teksten i økta» i
 - I hver sjekk leser orkestratoren brukt kontekst og kostnad for hver økt med
   `get_session`, og bruker grensene under også når en økt ikke har meldt fra. Feltene,
   og når tallet er for gammelt, står i
-  [miljø-skillen](../miljo/SKILL.md#orkestreringen-i-skyøkta); da leses tallet økta
+  [miljø-skillen](../miljo/skyokta.md#orkestreringen-i-skyøkta); da leses tallet økta
   skriver i PR-en eller issuet (#731).
 - **En økt over grensen.** Passerer en økt grensen sin
   ([arbeidsøkt-skillen](../arbeidsokt/SKILL.md#tid-og-kontekst)) uten å stoppe, eller

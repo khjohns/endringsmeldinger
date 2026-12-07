@@ -11,7 +11,7 @@ Merge bare når oppdragsgiver har godkjent det og CI er grønn på siste commit.
 `expectedHeadSha`, så en push etter gjennomgangen stopper mergen. CI-jobbene
 regelsettet på `main` krever, står i
 `gh api repos/khjohns/endringsmeldinger/rules/branches/main`. Kommandoene for
-oppdatering og merge står i [miljø-skillen](../miljo/SKILL.md#orkestreringen-i-skyøkta).
+oppdatering og merge står i [miljø-skillen](../miljo/skyokta.md#orkestreringen-i-skyøkta).
 
 **Forhåndsgodkjenning.** Når runden legges fram, spør orkestratoren om oppdragsgiver
 godkjenner merge av alle PR-er i runden som oppfyller vilkårene under. Svarer
@@ -143,7 +143,7 @@ nærmer seg grensene i «Orkestratorens tid og kontekst», gjør den dette:
    til den nye økta.
 
 Er økta på dybde 7 eller dypere
-([miljø-skillen](../miljo/SKILL.md#orkestreringen-i-skyøkta)), eller avvises
+([miljø-skillen](../miljo/skyokta.md#orkestreringen-i-skyøkta)), eller avvises
 `create_session`, starter den ikke neste økt selv. Den sier fra til oppdragsgiver at
 neste økt må startes for hånd, med en kort prompt som viser til `CLAUDE.md`, denne
 skillen og overleveringen, som i steg 4.

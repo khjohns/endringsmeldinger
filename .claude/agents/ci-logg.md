@@ -13,13 +13,13 @@ commiten `gh api repos/khjohns/endringsmeldinger/pulls/<n> --jq .head.sha`. Finn
 jobben som feilet med `gh api "repos/khjohns/endringsmeldinger/actions/runs/<id>/jobs?per_page=100&page=N" --jq
 '.jobs[] | select(.conclusion=="failure") | {id, name}'`, side for side til en tom side. Hent
 loggen for den første med `gh api repos/khjohns/endringsmeldinger/actions/jobs/<id>/logs > <fil>`.
-Er det en feilinnføringsjob, leser skriptet i «En rød jobb i CI» i `.claude/skills/miljo/SKILL.md`
+Er det en feilinnføringsjob, leser skriptet i «En rød jobb i CI» i `.claude/skills/miljo/feilinnforinger.md`
 den fila.
 
 Les ikke halen av loggen og søk ikke i blinde. Slutten kan være loggen fra en
 container, som i feilinnføringsjobbene, der SQL Server-loggen står sist. Gjelder
 det feilinnføringene, kjør skriptet i «En rød jobb i CI» i
-`.claude/skills/miljo/SKILL.md` og rapporter linjene det skriver: ID-en, endringen
+`.claude/skills/miljo/feilinnforinger.md` og rapporter linjene det skriver: ID-en, endringen
 og grunnen for hver feilinnføring som ikke ble oppdaget, og sluttlinja.
 
 Time matters here: do not spend time that can be avoided, and the earlier a correct result is obtained, the better.

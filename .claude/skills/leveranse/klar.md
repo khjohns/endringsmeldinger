@@ -81,10 +81,10 @@ PR-beskrivelsen hva som ble endret i visningen, i et eget punkt.
 En diff i `src/routes/[prosjektId]/` eller `src/lib/kjernesak/` krever også at den
 ekte saksruta kjøres med `saksrute.ts` før PR-en meldes klar, og skjermbildene legges
 i PR-en fra grenen `skjermbilder`, slik
-[mockup-nettleser](../mockup-nettleser/SKILL.md#skjermbildene-i-pr-en) sier (#1222). Når ingen
+[mockup-nettleser](../mockup-nettleser/skjermbilder.md#skjermbildene-i-pr-en) sier (#1222). Når ingen
 brukerforløp når tilstanden endringen gjelder, kjøres den med en testsak (`--testsak`), og
 PR-en sier «prøvd med testsaken X». Når en testsak og når et forløp brukes, står i
-[mockup-nettleser](../mockup-nettleser/SKILL.md#den-ekte-saksruta) (#2349).
+[mockup-nettleser](../mockup-nettleser/saksruta.md#den-ekte-saksruta) (#2349).
 
 **Stoppregelen for funn.** Den gjelder alle funnene fra reviewene i dette avsnittet, også
 forslagene fra `/simplify` som ikke gjennomføres. En modell som blir bedt om å finne feil,
@@ -167,9 +167,9 @@ nivået for reviewet er ikke nok.
   vis at de representative testene oppdager relevante feil. For kjernen er beviset
   CI-kjøringen med etiketten `feilinnfoering` på committen som merges. I en orkestrert
   runde følger orkestratoren den, og økta venter ikke på den
-  ([arbeidsøkt-skillen](../arbeidsokt/SKILL.md#pr-en-og-ci)). For serveren er beviset den målrettede
+  ([arbeidsøkt-skillen](../arbeidsokt/pr-og-ci.md#pr-en-og-ci)). For serveren er beviset den målrettede
   lokale kjøringen; CI kjører bare `--ankre` der. Hva en skyøkt kjører lokalt, og
-  hvordan, står i [miljø-skillen](../miljo/SKILL.md#feilinnføringer).
+  hvordan, står i [miljø-skillen](../miljo/feilinnforinger.md#feilinnføringer).
 - Ved endret domeneregel eller kontrakt: prøv de berørte inngangene, også vanlig
   innsending, batch og godkjenning der de bruker regelen. Ved endret
   hendelsesdata eller serialisering: prøv faktisk lagring og gjenlesing. Vurder

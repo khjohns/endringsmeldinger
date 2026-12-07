@@ -11,6 +11,12 @@ omveiene.
 Nettleseren for skriptene i `mockup-nettleser`, i skyøkta og lokalt med global Playwright,
 står i [«Nettleseren» i den skillen](../mockup-nettleser/SKILL.md#nettleseren).
 
+**Skillen har tre filer.** Her står sjekkene og hvordan utdataene holdes små.
+[`feilinnforinger.md`](feilinnforinger.md) har kommandoene for feilinnføringene og en rød
+feilinnføringsjobb i CI. [`skyokta.md`](skyokta.md) har omveiene i skyøkta: `khjohns/kontrakt`,
+søk med `gh api`, plattformens grenser for orkestreringen og `CssSyntaxError` i
+komponenttestene. Les den fila oppgaven trenger.
+
 ## Sjekker
 
 ```bash
@@ -51,7 +57,7 @@ SQL Server for datalaget i F0b (#488) starter hooken i bakgrunnen med
 `scripts/testbase/docker_sqlserver.sh`, og den setter `KOE_SQLSERVER_TILKOBLING`
 med en gang. Testene i `server/` og `sprakprove/kjernelagring/` venter på
 serveren i opptil tre minutter og hoppes over uten variabelen. I en økt med flere
-repoer setter ikke hooken variabelen; se «Skyøkta». Hver testfil får sin egen
+repoer setter ikke hooken variabelen; se [`skyokta.md`](skyokta.md). Hver testfil får sin egen
 base fra `opprettTestbase` i `server/tester/sqlserver.ts`, med innstillingene fra
 Azure SQL Database. Loggen står i `/tmp/koe-sqlserver.log`. Utenfor skyøkta:
 
@@ -147,154 +153,3 @@ av hele fila gir bare en ny fil og en ny forhåndsvisning. Setter miljøet
 `CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS`, gir `Read` av en fil over grensen bare
 første side og en merknad om resten
 ([tools-reference](https://code.claude.com/docs/en/tools-reference)).
-
-## Feilinnføringer
-
-`node kjerne/tester/feilinnfoering.ts` kjører feilinnføringene for kjernen, i
-parallelle kopier av treet med hver sin testbase. Én kjøring tar lang tid; start
-den i bakgrunnen. Med `--ankre` kontrollerer den bare at teksten hver
-feilinnføring bytter ut, finnes nøyaktig én gang, og at hvert mål er en del av
-navnet på en test, lest med `vitest list`. Det tar sekunder, og
-leveranseskillen sier når det kjøres. I CI fordeler workflowen `feilinnfoering.yml` dem på tolv
-jobber og kjører dem om natta når kjernen, lagringstestene eller
-verktøykjeden er endret, ved manuell start og på PR-er med etiketten
-`feilinnfoering`.
-
-En skyøkt kjører ikke hele samlingen for kjernen lokalt som del av leveransen: kjøringen tar lang tid, og økta mister kontekstcachen. Full
-lokal kjøring brukes bare til å feilsøke en rød jobb i CI. `--ankre` kjøres fortsatt
-lokalt. For serveren kjøres i stedet de ID-ene som gjelder endringen, mot en kopi av
-arbeidstreet: `python3 server/tester/feilinnfoering.py /tmp/kopi S39 S40`.
-
-Kjøres fra repoets rot, med SQL Server oppe og `KOE_SQLSERVER_TILKOBLING` satt.
-`--ankre` trenger ikke basen.
-
-Med `FEILINNFOERING_UTVALG=1` kjører hver mutasjon bare filene med målene sine, slik CI gjør på en PR. Uten den kjøres hele samlingen, som om natta.
-
-### En rød jobb i CI
-
-Slutten av loggen er SQL Server-loggen fra containeren, så den siste delen av loggen viser
-ikke feilen. Oppsummeringen står lenger opp. Hent hele loggen som ren tekst med
-`gh api repos/khjohns/endringsmeldinger/actions/jobs/<id>/logs > <fil>`.
-Skriptet skriver bare ut hver feilinnføring som ikke ble oppdaget, med endringen og
-grunnen:
-
-```bash
-python3 -I - <lagret fil> <<'EOF'
-import re, sys
-GRUNN = ('  målet feilet ikke', '  ikke en assertion', '  suitefeil', '  tidsavbrudd')
-for sti in sys.argv[1:]:
-    blokk = False
-    for l in open(sti, encoding='utf-8').read().split('\n'):
-        l = re.sub(r'^\S+Z ', '', l)
-        if re.match(r'F\d+\w* .*: IKKE', l) or 'mutasjonene ble oppdaget' in l:
-            blokk = True
-            print(l)
-        elif blokk and (l.startswith(GRUNN) or re.match(r'  \S+\.ts: ', l)):
-            print(l[:200])
-        elif not l.startswith('  '):
-            blokk = False
-EOF
-```
-
-Grunnen sier hva som skal rettes:
-
-- `målet feilet ikke: <mål>`: målet består under mutasjonen, også om andre tester
-  feilet. Prøver målet fortsatt feilklassen, eller har endringen fjernet det målet
-  prøvde? Tas det ut, må et annet mål eller en ny test prøve feilklassen.
-- `ikke en assertion: <test>`: en test i en fil med målene kastet en vanlig `Error`, ikke
-  `AssertionError`. En slik feil i en annen fil står i linjen `utenfor målfilene` og
-  avgjør ikke utfallet (#2108). I en bevis-sak er det en kontrollsak eller en forutsetning
-  (`Forutsetning` i `kjerne/tester/kjoerer.ts`). Sjekk om kontrollen er blitt en
-  forventning og skal ha `rolle: mal`.
-- `suitefeil`: en testfil med målene feilet før testene kjørte, for eksempel på import.
-- `tidsavbrudd`: kjøringen ble avbrutt to ganger; da er utfallet ikke avgjort.
-
-Kjør deretter bare de ID-ene som feilet, med `FEILINNFOERING_UTVALG=1`, i bakgrunnen.
-
-## Skyøkta
-
-Reglene for skyøkta står i «Miljø» i `CLAUDE.md`. Her står kommandoene.
-
-`khjohns/kontrakt` legges til underveis:
-
-```text
-add_repo(owner="khjohns", repo="kontrakt")   # klones til ../kontrakt
-```
-
-Er økta likevel startet med flere repoer, starter den i `/home/user`. Da lastes ikke
-`.claude/settings.json` i repoet, så ingen av hookene kjører: oppstartshooken ikke, og
-heller ikke `brokervakt` og `skrivevakt` før verktøykallene (#1319, kontrollert 26.10).
-Står arbeidsmappa ved start som `/home/user` i systemprompten, kjør hooken for hånd. Den kan bruke flere minutter med
-pip og npm, så gi kallet `timeout` på 600000:
-
-```bash
-CLAUDE_PROJECT_DIR= bash /home/user/endringsmeldinger/.claude/hooks/session-start.sh
-```
-
-Uten `CLAUDE_ENV_FILE` legges tilkoblingen ikke i miljøet. Hooken skriver ut en
-`export KOE_SQLSERVER_TILKOBLING=…`-linje som leser den. Kjør linja i hvert Bash-kall
-som trenger tilkoblingen. Med standardporten er den:
-
-```bash
-export KOE_SQLSERVER_TILKOBLING="$(KOE_SQLSERVER_PORT=14331 KOE_SQLSERVER_SA_PASSORD="$(cat /tmp/koe-sqlserver-14331.passord)" /home/user/endringsmeldinger/scripts/testbase/docker_sqlserver.sh tilkobling)"
-```
-
-Hentingen av bildet kan ta om lag ti minutter, og testene venter bare i tre. Serveren
-har svart når `/tmp/koe-sqlserver-14331.container` finnes. Til da viser
-`/tmp/koe-sqlserver.log` hvor langt oppstarten er kommet.
-
-Vaktene kan ikke kjøres for hånd. I en slik økt verner ingenting token-brokeren, og
-`diffkontroll` er ikke begrenset til lesing, så hold deg til det oppdraget sier.
-
-`gh issue`, `gh pr` og `gh label` går over GraphQL, som gir 403 i skyøktene; bruk
-REST-formen med `gh api`. `gh api -X GET search/issues -f q='repo:khjohns/endringsmeldinger …'`
-virker (prøvd 04.12). `--paginate` kan stoppe stille etter første side, så lister hentes med
-`per_page=100&page=N`.
-
-Side for side i repo-listen, for lister uten søk:
-`gh api "repos/khjohns/endringsmeldinger/issues?state=all&per_page=100&page=N" --jq '.[] | select(.title | test("…"; "i"))'`.
-
-Filtrert kjøring, som holder under arbeidet: `npx vitest run <filer>`. For en hel `npx vitest run` gjelder timeout-regelen i `CLAUDE.md`.
-
-Et arbeidstre under `.claude/worktrees/` har ingen `node_modules`, så vite og vitest
-der laster pakkene fra hovedcheckouten. `tsconfig.json` utvider `$app/tsconfig`, som
-SvelteKit 3 skriver i `node_modules/$app/` når vite eller vitest starter, også i
-arbeidstreet (kontrollert 16.11, #2092). Feilen «Tsconfig not found» fra kit 2 (#1114)
-skal derfor ikke komme igjen. Kjør `npx svelte-kit sync` i arbeidstreet før `tsc -p` eller
-`svelte-check` der. Ellers finner TypeScript `$app/tsconfig` i hovedcheckouten. Importene
-`#lib/…` og `#kjerne/…` løses fra `imports` i `package.json` i arbeidstreet (#2101).
-
-### Orkestreringen i skyøkta
-
-Reglene står i [orkestreringsskillen](../orkestrering/SKILL.md). Her står det
-plattformen gjør.
-
-- **Dybden.** En økt på dybde 8 får ikke satt påminnelsen med `send_later` («lineage
-  depth 8», #1031). Dybden står i `lineage.depth` når økta kaller `get_session` uten
-  `session_id`.
-- **Øktenes kontekst og kostnad** står i `external_metadata.context_usage.used_tokens`
-  og `external_metadata.usage.cost_usd` fra `get_session`. Svaret oppdateres bare når
-  en tur ender. Er `used_tokens` 0, eller mangler `usage`, har økta ikke fullført sin
-  første tur. Ellers er verdien fra siste avsluttede tur og kan ligge en hel tur bak.
-  `list_events` viser heller ikke noe før turen er ferdig, og `usage.cost_usd` kan
-  mangle (#731).
-- **Actions.** Skyøkta kan starte mislykkede eller avbrutte jobber i en kjøring på nytt:
-  `gh api -X POST repos/khjohns/endringsmeldinger/actions/runs/<run_id>/rerun-failed-jobs`,
-  der `<run_id>` finnes med `gh api "repos/khjohns/endringsmeldinger/actions/runs?head_sha=<SHA>"`.
-  Står jobbene uten runner og med en annotasjon om betaling eller
-  utgiftsgrense, er Actions-kvoten brukt opp (FK runde 6).
-- **Oppdatering og merge** virker i REST-formen også i skyøkta:
-  `gh api -X PUT repos/<eier>/<repo>/pulls/<n>/update-branch -f expected_head_sha=<SHA>`
-  og `gh api -X PUT repos/<eier>/<repo>/pulls/<n>/merge -f sha=<hele SHA-en> -f merge_method=merge`.
-
-### `CssSyntaxError` i komponenttestene (#1394, #1840)
-
-`CssSyntaxError: Invalid declaration` fra `@tailwindcss/vite:generate:serve`, med
-`failed to load virtual css module` foran, kommer av en Svelte-komponent i
-`node_modules/.vitest-cache` uten CSS-modulen sin. Det skjer når en kjøring avbrytes
-mellom de to skrivingene. `vite.config.ts` holder komponentene utenfor cachen (#1972).
-På en gren uten den rettingen er omveien:
-
-```bash
-npx vitest --clearCache
-```
