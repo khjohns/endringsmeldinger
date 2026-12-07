@@ -76,7 +76,7 @@ export const FORHOLDET = haerdet({
   // Korrigeringen av datoen (BF-02A, MM-U59 punkt 10 og designdelen).
   korriger: 'Korriger datoen',
   korrigerNavn: (hva: 'paalegg_mottatt' | 'klar_over_forholdet') =>
-    `Korriger datoen ${hva === 'paalegg_mottatt' ? 'pålegget ble mottatt' : 'du ble klar over forholdet'}`,
+    `Korriger datoen ${hva === 'paalegg_mottatt' ? 'pålegget ble mottatt' : 'totalentreprenøren ble klar over forholdet'}`,
   korrigerer: (forrige: { dato: string; brev: Brevref }) =>
     `Korrigerer datoen ${dato(forrige.dato)} i ${brevref(forrige.brev)}.`,
   korrigertI: (b: Brevref) => `Korrigert i ${brevref(b)}.`,

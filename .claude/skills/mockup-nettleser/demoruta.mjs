@@ -171,7 +171,7 @@ try {
   await page.getByRole('button', { name: 'Endringer, jf. punkt 31 og 32' }).click();
   await page.getByRole('radio', { name: /^Irregulær endring/ }).click();
   await page.getByLabel('Tittel på saken').fill(SAKSTITTEL);
-  await page.getByLabel('Dato du mottok pålegget').fill('2026-09-15');
+  await page.getByLabel('Når mottok totalentreprenøren pålegget?').fill('2026-09-15');
   await knapp('Se brevet før sending').click();
   // Kjernen avviser påberopelsen uten beskrivelse (GR-U15), og feilen står ved feltet.
   await page.locator('p.feilmelding', { hasText: 'Beskriv pålegget.' }).waitFor();
