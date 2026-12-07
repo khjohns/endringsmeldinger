@@ -9445,12 +9445,12 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2588a',
     feilklasse:
-      'brevet sier ikke at regningsarbeidet justeres etter regningene for arbeidet (#2588)',
+      'brevet sier ikke hvilken oppgjørsform byggherren mener når tilbudet ikke er akseptert (#2588, V9 i brevform C)',
     fil: `${K}/spor/vederlag/ordlyd.ts`,
     endringer: [
       [
-        "regningsarbeid: 'som regningsarbeid, etter regningene for arbeidet (NS 8407 punkt 34.4)',",
-        "regningsarbeid: 'som regningsarbeid (NS 8407 punkt 34.4)',",
+        "  regningsarbeid: 'som regningsarbeid (NS 8407 punkt 34.4)',\n} as const satisfies Record<keyof typeof METODEN, string>;",
+        "  regningsarbeid: '(NS 8407 punkt 34.4)',\n} as const satisfies Record<keyof typeof METODEN, string>;",
       ],
     ],
     mal: ['§ 34.2.2 «nei» sammen med preklusjon etter § 34.1.2'],
