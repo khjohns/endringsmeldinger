@@ -1099,7 +1099,7 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
       );
       expect(laast(rad).join('\n\n')).toMatch(
         new RegExp(
-          `Byggherren gir opp innsigelsen i brev K201-KOE-017-0${forrige} av .+? og gjør ikke gjeldende at totalentreprenørens varsel etter NS 8407 punkt 32\\.2`
+          `Byggherren gir opp innsigelsen i brev K201-KOE-017-0${forrige} av .+? og gjør ikke gjeldende at totalentreprenørens varsel etter NS 8407 punkt\u00a032\\.2`
         )
       );
     });
