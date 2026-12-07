@@ -41,6 +41,72 @@ async function neiUtenfor(side: Side) {
 }
 
 export const TESTSAKER: Record<string, Testsak> = {
+  'brevform-c-beloepene': {
+    tittel: 'Ny fundamentering under kulverten',
+    formaal:
+      '#2738: byggherrens svar på et vederlagskrav med tre kravposter, forholdet avslått og varselet etter punkt 34.1.2 for sent, så tabellen «Beløpene» har et beløp, regningsarbeid og et tilbud som ikke er akseptert (LV-U97, prototypen for brevform C).',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'medvirkning',
+        navn: 'K-g1',
+        utdypning: 'Byggherren leverte tegningene for fundamentene tre uker etter avtalt tid.',
+      },
+      {
+        handling: 'brev',
+        navn: 'D2',
+        svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'avslaatt' }],
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        kravposter: [
+          { belop: 180000 },
+          { oppgjoersform: 'regningsarbeid' },
+          { belop: 60000 },
+        ],
+      },
+      {
+        handling: 'brev',
+        navn: 'D4',
+        svar: [
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            varslet_i_tide: false,
+            utdypning: 'Varselet kom etter at arbeidet var i gang.',
+            kravposter: [
+              { post: 'P1', vurdering: 'delvis', godkjent_belop: 140000 },
+              { post: 'P2' },
+              { post: 'P3', metode_akseptert: false, oensket_metode: 'regningsarbeid' },
+            ],
+          },
+        ],
+      },
+    ],
+    async iNettleseren({ bh, saksrute, ut }) {
+      /** BH åpner svaret i tråden og ser tabellen i brevet. */
+      async function tabellen(bredde: number, fil: string) {
+        await bh.setViewportSize({ width: bredde, height: bredde < 500 ? 844 : 900 });
+        await bh.goto(saksrute);
+        await bh
+          .getByRole('button', { name: /Svar på krav om vederlagsjustering/ })
+          .first()
+          .click({ timeout: 30_000 });
+        const overskriften = bh.getByRole('heading', { name: 'Beløpene' }).first();
+        await overskriften.waitFor({ timeout: 30_000 });
+        await overskriften.scrollIntoViewIfNeeded();
+        await bh.screenshot({ path: `${ut}/${fil}` });
+      }
+      await tabellen(1440, 'beloepene-brev-bh.png');
+      await tabellen(390, 'beloepene-brev-bh-390.png');
+      await bh.setViewportSize({ width: 1440, height: 900 });
+    },
+  },
   'sak-uten-paaberopelse': {
     tittel: 'Teglforblending på fasaden',
     formaal:
