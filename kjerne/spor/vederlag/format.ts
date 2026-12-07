@@ -444,6 +444,23 @@ export function fasteBeloepISvaret(svar: Pick<Svar, 'standpunkter'>): FasteBeloe
   };
 }
 
+/**
+ * OV-U27, VS-U5, OV-U22, KA-U72: beløpet en post har i laget `lag`, når `foerste` er det første
+ * laget etter påberopelsen etter § 34.1.2: 0 kr i laget for påberopelsen, beløpet etter
+ * begrensningen etter § 34.1.3 i laget etter den, og ellers det byggherren godkjenner for posten.
+ * `begrenset` står bare når begrensningen rammer posten, og et beløp er `null` når posten ikke
+ * har et fast beløp (OV-U106). Utregningen regner lagene med den (`postresultater`), og enigheten
+ * leser det første laget (`prinsipaltIVederlaget`).
+ */
+export function beloepILaget(
+  post: { godkjent: Oere | null; begrenset?: Oere | null },
+  foerste: number,
+  lag: number
+): Oere | null {
+  if (lag < foerste) return 0n;
+  return lag === foerste && post.begrenset !== undefined ? post.begrenset : post.godkjent;
+}
+
 /** Utregningen i et svar på vederlaget. */
 export const utregningIVederlaget = (utregning: Record<string, unknown>): Vederlagsutregning =>
   utregning as unknown as Vederlagsutregning;

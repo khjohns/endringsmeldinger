@@ -382,13 +382,14 @@ export interface Sporsbrevtekst {
   ): Extract<Utsagn, { art: 'varsel' }> | null;
   /**
    * Tabellen over beløpene i svaret (LV-U97, OV-U73). `beloepene` har laget i sporet, eller `null`
-   * for et upåvirket beløp, og `etiketten` gir betegnelsen for et lag i sporet, eller `null` når
-   * svaret har ett lag (OV-U32). `laget` gir laget i sporet for et standpunkt, eller `null` når
-   * det er upåvirket.
+   * for et upåvirket beløp, `utregning` er utregningen i svaret, med beløpet for hver post i hvert
+   * lag, og `etiketten` gir betegnelsen for et lag i sporet, eller `null` når svaret har ett lag
+   * (OV-U32). `laget` gir laget i sporet for et standpunkt, eller `null` når det er upåvirket.
    */
   oversikt?(
     krav: Krav,
     beloepene: Lagbeloep[],
+    utregning: Record<string, unknown>,
     standpunkter: readonly Standpunkt[],
     etiketten: (lag: number) => string | null,
     laget: (standpunkt: string) => number | null
@@ -444,11 +445,13 @@ export interface Oversikten {
   poster: string[];
 }
 
-/** Et beløp byggherren godkjenner for en post i et lag, til tabellen over beløpene (LV-U97). */
+/**
+ * Posten og laget for et beløp byggherren godkjenner, til tabellen over beløpene (LV-U97). Beløpet
+ * står i utregningen i svaret.
+ */
 export interface Lagbeloep {
   post: string;
   plass: number | null;
-  beloep: number;
 }
 
 /** Brevteksten i et spor med krav om vederlag eller frist. */

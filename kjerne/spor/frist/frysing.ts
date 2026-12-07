@@ -37,20 +37,15 @@ import { dagenSendt, standpunkterISvaret } from '../../format/leser.ts';
 import { Uforstaatt, ukjenteFelt } from '../../format/skjema.ts';
 import type { Dokument, Krav, Standpunkt, Standpunktsvirkning, Svar, Utfall } from '../../typer.ts';
 
-/** Det svaret gir i dager for hver frist i laget (KA-U74). */
-function utfallIFristen(svar: Svarinnhold, v: Standpunktsvirkning[], prekludert: boolean): Utfall {
-  const spesifisering = standpunktet(svar, 'spesifisering');
-  const maatteForstaa =
-    spesifisering && v.find((p) => p.standpunkt === spesifisering.id)?.virkning === 1
-      ? spesifisering.maatteForstaa
-      : undefined;
-  const dagerI = (d: Extract<Standpunkt, { art: 'dager' }>): number => {
-    if (prekludert) return 0;
-    if (maatteForstaa) return maatteForstaa.find((m) => m.frist === d.gjelder)!.dager;
-    return d.resultat === 'avslaatt' ? 0 : d.vurdert;
-  };
+/**
+ * Det svaret gir i dager for hver frist (KA-U74): dagene i det første laget, som i utregningen
+ * (`dagerILaget`).
+ */
+function utfallIFristen(svar: Svarinnhold, v: Standpunktsvirkning[]): Utfall {
   const frister = svar.standpunkter.flatMap((d) =>
-    d.art === 'dager' ? [{ gjelder: d.gjelder, dager: dagerI(d) }] : []
+    d.art === 'dager'
+      ? [{ gjelder: d.gjelder, dager: dagerILaget(svar.standpunkter, v, d, 1)! }]
+      : []
   );
   return { frister };
 }
