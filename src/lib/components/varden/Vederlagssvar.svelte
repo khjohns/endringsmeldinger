@@ -85,6 +85,7 @@
     stilt,
     ubesvart,
     ugyldig,
+    utenforBrevet,
   } from './svarskjema';
   import {
     BREVKONTROLL,
@@ -489,7 +490,7 @@
   );
   const begrunnelserISkjemaet = $derived(
     begrunnelserForTemaene(svartemaene, (punkt) => {
-      if (!lagene) return false;
+      if (!lagene || utenforBrevet(lagene, punkt)) return false;
       if (punkt === '34.1.2') return hovedvarselet && !ubesvart(lagene, 'hovedkrav_varslet_i_tide');
       const feil = [...lagene.ubesvart, ...lagene.ugyldig];
       if (punkt === SAERSKILT)

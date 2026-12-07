@@ -5,14 +5,14 @@ import { dato, haerdet } from './format';
 /** Skjemaet for korrigeringen av datoen (BF-02A, skissen `korrigering-av-datoen.html`). */
 const DATOEN: Record<'paalegg_mottatt' | 'klar_over_forholdet', string> = {
   paalegg_mottatt: 'pålegget ble mottatt',
-  klar_over_forholdet: 'du ble klar over forholdet',
+  klar_over_forholdet: 'totalentreprenøren ble klar over forholdet',
 };
 
 export const KORRIGERING = haerdet({
   tittel: (hva: keyof typeof DATOEN) => `Korriger datoen ${DATOEN[hva]}`,
   duKorrigerer: 'Du korrigerer',
   opplysningen: (o: { hva: keyof typeof DATOEN; dato: string }) =>
-    `${dato(o.dato)}, datoen du oppga for når ${DATOEN[o.hva]}`,
+    `${dato(o.dato)}, oppgitt som datoen ${DATOEN[o.hva]}`,
   oppgittI: 'Oppgitt i',
   brevet: (b: Brevref) => `${brevrefStor(b)} av ${dato(b.registrert)}`,
   /** U-2 i BF-02A. */

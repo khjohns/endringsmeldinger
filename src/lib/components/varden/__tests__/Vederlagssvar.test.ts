@@ -145,6 +145,20 @@ describe('varselet etter punkt 34.1.2 i byggherrens svar (#1842)', () => {
     expect(vurderingen(sendt)).toMatchObject({ hovedkrav_varslet_i_tide: true });
   });
 
+  it('ved svikt står «Kom i tide» uten påberopelse før ikke i brevet, og punktet om varselet har ikke noe felt for begrunnelsen (VS-U108, #2736)', async () => {
+    await svarskjemaet(svikt);
+    await radio('Kom i tide');
+    expect(screen.queryByRole('textbox', { name: /Varselet om vederlagsjustering/ })).toBeNull();
+  });
+
+  it('kontrollsak: ved svikt står «Kom for sent» i brevet, og punktet om varselet får begrunnelse før beløpet er besvart (VS-U108, #2190)', async () => {
+    await svarskjemaet(svikt);
+    await radio('Kom for sent');
+    expect(
+      screen.getByRole('textbox', { name: /Varselet om vederlagsjustering/ })
+    ).toBeInTheDocument();
+  });
+
   it('ved endring etter punkt 34.1.1 med forholdet avslått står avslaget fortsatt under «Gjelder hvis» i skjemaet (OV-U33, OV-U15)', async () => {
     await svarskjemaet(avslaatt);
     expect(spoersmaalet()).toBeNull();

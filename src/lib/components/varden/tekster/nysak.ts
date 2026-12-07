@@ -61,8 +61,14 @@ export const NYSAK = haerdet({
   velgForholdet: 'Velg forholdet.',
   skrivTittelen: 'Skriv tittelen.',
   beskriv: (paalegg: boolean) => (paalegg ? 'Beskriv pålegget.' : 'Beskriv forholdet.'),
+  datoen: (paalegg: boolean) =>
+    paalegg
+      ? 'Når mottok totalentreprenøren pålegget?'
+      : 'Når ble totalentreprenøren klar over forholdet?',
   oppgiDatoen: (paalegg: boolean) =>
-    paalegg ? 'Oppgi når du mottok pålegget.' : 'Oppgi når du ble klar over forholdet.',
+    paalegg
+      ? 'Oppgi når totalentreprenøren mottok pålegget.'
+      : 'Oppgi når totalentreprenøren ble klar over forholdet.',
   oppgiEndringsordren: 'Oppgi endringsordren.',
   virkning: 'Saken opprettes og forholdet står fast når brevet sendes.',
   sendTekst: 'Send til byggherren',

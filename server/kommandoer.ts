@@ -365,9 +365,9 @@ export interface Skrivegrunnlag extends Brevgrunnlag {
 }
 
 /**
- * Koden og løpenummeret saken har (`tildelt`), eller koden etter parten i konteksten og
- * det neste løpenummeret for koden i prosjektet, som sakens første brev fra løsningen
- * gir saken (LV-U44, LV-U46, LV-U47). «KOE-17» settes sammen når det vises.
+ * Koden og løpenummeret saken har (`tildelt`), eller koden etter parten som opprettet
+ * saken og det neste løpenummeret for koden i prosjektet, som sakens første brev fra
+ * løsningen gir saken (LV-U88 punkt 7, LV-U46, LV-U47). «KOE-17» settes sammen når det vises.
  */
 export interface Sakskode {
   kode: 'koe' | 'eo';

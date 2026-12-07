@@ -230,7 +230,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te
         .getByLabel('Beskrivelse av pålegget')
         .fill('Byggherren påla teglforblending i stedet for platekledning.');
-      await te.getByLabel('Dato du mottok pålegget').fill('2026-11-30');
+      await te.getByLabel('Når mottok totalentreprenøren pålegget?').fill('2026-11-30');
       await te.screenshot({ path: `${ut}/paaberopelse-skjema-te.png`, fullPage: true });
       await te.getByRole('button', { name: 'Se brevet før sending' }).click();
       await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check({ timeout: 30_000 });
