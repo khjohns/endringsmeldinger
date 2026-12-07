@@ -1096,7 +1096,7 @@ const MUTASJONER: Mutasjon[] = [
         "const omVarselet = ORD.omVarselet(\n    varseletISvaret(p.hjemmel === '32.2' ? '34.1.2' : '32.2'),",
       ],
     ],
-    mal: ['VS-U108: etter § 32.2-preklusjonen'],
+    mal: ['innledningen nevner sporet, og standpunktene ordnes slik brevet ordner dem'],
   },
   {
     id: 'F135',
