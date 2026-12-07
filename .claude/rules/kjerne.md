@@ -99,12 +99,14 @@ som leses, sendes på nytt i hvert senere kall til modellen (#2745).
 | `docs/domenetabell/brukerforlop/startjournaler.json` og `dekning.md` | `node kjerne/tester/brukerforloep.ts --skriv` |
 | Tabellen og sporbarhetsblokken i `docs/domenetabell/README.md` | `python3 docs/verktoy/domenetabell.py --skriv` |
 
-**Skrives for hånd. Finn radene med et smalt søk.**
+**Skrives for hånd. Finn stedene med oppslagsverktøyet, og les bare dem.**
 
-| Fil | Søk etter |
-| --- | --- |
-| `docs/domenetabell/regler.json` | regelkoden eller `fil#funksjon` |
-| `docs/domenetabell/bevis-saker-maalmodell.json` | rad-ID-en fra `regler.json` |
-| `docs/domenetabell/brukerforlop/BF-*.json` | vedtaks- eller rad-ID-en i `dekning.md`, som sier hvilke forløp og kontrollpunkter som viser til den |
-| `kjerne/tester/lesbart/*.ts` (`LESBART`) | eieren og feltet |
-| `kjerne/tester/feilinnfoering.ts` | stien i `fil:`; `--ankre` sier hvilke ankre endringen brøt |
+```bash
+python3 docs/verktoy/folgefiler.py <regelkode | rad-ID | fil#funksjon | funksjon | sti> ...
+```
+
+Svaret er `sti:linje` og ID-en per fil, for radene i `docs/domenetabell/regler.json`,
+bevis-sakene i `bevis-saker-maalmodell.json`, kontrollpunktene i `brukerforlop/BF-*.json`,
+radene i `LESBART` (`kjerne/tester/lesbart/*.ts`) og feilinnføringene i
+`kjerne/tester/feilinnfoering.ts`. Hva verktøyet følger, står i docstringen.
+`node kjerne/tester/feilinnfoering.ts --ankre` sier hvilke ankre endringen brøt.

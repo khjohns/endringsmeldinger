@@ -133,6 +133,11 @@ det, så svarene holdes små:
 - Les et vindu, ikke hele fila: `Read` med `offset` og `limit`, eller
   `sed -n 'a,bp'` rundt treffet. En hel fil leses bare når hele trengs.
 - `git diff --stat` eller `--name-only` før `git diff`, og diffen fil for fil.
+- Følgefilene til en regelendring i kjernen finnes med
+  `python3 docs/verktoy/folgefiler.py <nøkkel> ...`, ikke ved å lese dem (#2745).
+  En nøkkel er en regelkode, en rad-ID, `fil#funksjon`, et funksjonsnavn eller en
+  sti under `kjerne/`. Svaret er `sti:linje` og ID-en per følgefil, med høyst 15
+  treff per gruppe; `--alle` viser resten.
 - Store JSON-svar lagres til fil og leses med et kort
   skript som skriver ut bare det som trengs.
 - Les ikke hele tråden i et issue. De siste `n` kommentarene, forkortet:
