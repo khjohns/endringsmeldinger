@@ -65,9 +65,12 @@ export async function bhSvarerIVarden(): Promise<string[]> {
   );
 }
 
-/** Avsnittene i brevteksten slik de står i brevet på skjermen. */
+/**
+ * Avsnittene i brevteksten slik de står i brevet på skjermen, uten ledeteksten over partens tekst,
+ * som visningen setter og brevteksten ikke har (V4 i brevform C).
+ */
 export const avsnittene = (brev: HTMLElement) =>
-  [...within(brev).getByTestId('laast-tekst').querySelectorAll('h3, p')].map(
+  [...within(brev).getByTestId('laast-tekst').querySelectorAll('h3, p:not(.ledetekst)')].map(
     (p) => p.textContent ?? ''
   );
 
