@@ -52,6 +52,11 @@ export interface Utkastlag<F, S extends string, P extends object = object> {
     besvart: boolean;
     /** Laget etter lagene fra forholdet, `upaavirket` eller `uten_virkning`. */
     virkning: Virkning;
+    /**
+     * `false` når standpunktet om rettidighet ikke står i brevet etter VS-U108 (`iBrevet`). Andre
+     * standpunkter er alltid `true`, også et brevteksten utelater av andre grunner (KA-U72).
+     */
+    iBrevet: boolean;
     /** `null` når standpunktet ikke står i et lag, eller hele svaret har ett lag (OV-U33). */
     etikett: string | null;
     /** Grunnene fra forholdet i brevets rekkefølge, så innsigelsene i sporet (S2-A i #1400). */

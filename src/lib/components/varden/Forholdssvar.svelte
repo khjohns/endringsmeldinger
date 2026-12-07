@@ -69,6 +69,7 @@
     rettedeDatoer,
     stilt,
     ugyldig,
+    utenforBrevet,
   } from './svarskjema';
   import { brevref, dato, FORHOLDSSVAR, kalenderdager, RETTING, SKJEMA } from './tekster';
 
@@ -225,9 +226,11 @@
   const begrunnelserISkjemaet = $derived(
     begrunnelserForTemaene(BREVTEKSTEN_I_FORHOLDET.temaer(), (punkt) =>
       punkt === '32.2'
-        ? !!lagene?.standpunkter.some(
+        ? !utenforBrevet(lagene, punkt) &&
+          !!lagene?.standpunkter.some(
             (s) => s.art === 'rettidighet' && s.hjemmel === punkt && s.besvart
-          ) && !ugyldig(lagene, 'grunnlag_varslet_i_tide')
+          ) &&
+          !ugyldig(lagene, 'grunnlag_varslet_i_tide')
         : !!lagene?.standpunkter.some((s) => s.art === 'forhold' && s.besvart) &&
           !ugyldig(lagene, 'resultat')
     )
