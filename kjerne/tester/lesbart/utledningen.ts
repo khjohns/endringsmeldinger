@@ -241,7 +241,6 @@ export const UTLEDNINGEN: Lesbar[] = [
       'spor/vederlag/kommando.ts:kravpostsperre',
       'spor/vederlag/kommando.ts:kravpostvarslerIBrevet',
       'spor/vederlag/kommando.ts:varselvalgetMangler',
-      SOM_GJELDER,
       FOR_KRAVPOSTEN,
       'utledning/utled.ts:registreringenStrider',
     ],

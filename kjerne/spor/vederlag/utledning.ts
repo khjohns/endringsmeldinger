@@ -142,10 +142,11 @@ export function eldreKravFoer(
  * OV-U120: kravene utenfor rekken som kan være varselet for en kravpost i et krav sendt på dagen. Hvilke krav som er sendt før, leser datoen som gjaldt den dagen (`eldreKravFoer`), og
  * rekkefølgen mellom dem datoen som gjelder etter alle TEs rettinger (MM-U63, A1 og A2 i #2509).
  */
-export function eldreKravSomVarselFoer({ saken: u, dag }: SakenPaaDagen): Krav[] {
+export function eldreKravSomVarselFoer(p: SakenPaaDagen): Krav[] {
+  const u = p.saken;
   const dokumenter = new Map([...dokumenterI(u.journal)].map((d) => [d.id, d]));
   return sendtFoer(
-    eldreKravFoer(sakenPaaDagen(u, dag)),
+    eldreKravFoer(p),
     (k) => datoEtterRettingene(u.rettinger, k.id, dagenSendt(k, dokumenter.get(k.dokument)!)),
     null
   );
