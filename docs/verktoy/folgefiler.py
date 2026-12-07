@@ -37,7 +37,9 @@ FEILINNFORING = "kjerne/tester/feilinnfoering.ts"
 GRENSE = 15
 
 STRENG = re.compile(r"""'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`""", re.DOTALL)
-TOPPFUNKSJON = re.compile(r"^(?:export\s+)?(?:async\s+)?(?:function\*?\s+|const\s+|let\s+)(\w+)")
+TOPPFUNKSJON = re.compile(
+    r"^(?:export\s+)?(?:default\s+)?(?:async\s+)?(?:abstract\s+)?(?:function\*?\s+|const\s+|let\s+|class\s+)(\w+)"
+)
 
 
 class Nokkel:
@@ -50,7 +52,8 @@ class Nokkel:
         if not self.funksjon and "/" not in tekst and not tekst.endswith(".ts"):
             self.fil = ""
             if re.fullmatch(r"[A-Z][A-Z0-9]*(_[A-Z0-9]+)+|[A-Z][A-Z0-9]{3,}", tekst):
-                self.art = "regelkode"
+                # Kan også være en konstant i kjernen, så navnet prøves som funksjon.
+                self.art, self.funksjon = "regelkode", tekst
             elif re.fullmatch(r"[A-Z]{2,4}-\w+", tekst):
                 self.art = "rad"
             else:
@@ -58,15 +61,17 @@ class Nokkel:
 
     def treffer_fil(self, fil: str) -> bool:
         """Om `fil` er fila nøkkelen peker på, eller ligger i mappa. Uten sti: alle."""
-        return not self.fil or fil == self.fil or fil.startswith(self.fil.rstrip("/") + "/")
+        if not self.fil:
+            return True
+        return fil == self.fil or fil.endswith("/" + self.fil) or fil.startswith(self.fil.rstrip("/") + "/")
 
     def treffer_sted(self, fil: str, funksjon: str | None = None) -> bool:
-        """Om stedet `fil` (og funksjonen i den) er det nøkkelen peker på."""
-        if not self.treffer_fil(fil):
+        """Om stedet er det nøkkelen peker på. Et sted uten funksjon er hele fila."""
+        if not (self.fil or self.funksjon) or not self.treffer_fil(fil):
             return False
-        if self.funksjon and funksjon != self.funksjon:
-            return False
-        return bool(self.fil or self.funksjon)
+        if funksjon is None:
+            return bool(self.fil)
+        return not self.funksjon or funksjon == self.funksjon
 
 
 def _linje(tekst: str, posisjon: int) -> int:
@@ -84,11 +89,13 @@ def _sted(streng: str, prefiks: str = "") -> tuple[str, str | None]:
     return prefiks + fil, (funksjon.split("(")[0] or None)
 
 
-def regler(rot: pathlib.Path, nokler: list[Nokkel]) -> tuple[list, set[str], set[str]]:
+def regler(rot: pathlib.Path, nokler: list[Nokkel]) -> tuple[list, set[str], set[str], set[str]]:
+    """Radene som treffer, og ID-ene, vedtakene og funksjonene i radene en regelkode
+    eller rad-ID traff, som LESBART og feilinnføringene søkes etter."""
     tekst = (rot / REGLER).read_text(encoding="utf-8")
     data = json.loads(tekst)
     vedtak = {k["id"] for k in data["kilder"] if k.get("type") == "vedtak"}
-    treff, rader, kilder = [], set(), set()
+    treff, rader, kilder, funksjoner = [], set(), set(), set()
     for rad in data["rader"]:
         grunner = []
         for n in nokler:
@@ -96,6 +103,8 @@ def regler(rot: pathlib.Path, nokler: list[Nokkel]) -> tuple[list, set[str], set
                 grunner.append("rad-ID")
             if n.art == "regelkode" and n.tekst in (rad.get("regelkoder") or []):
                 grunner.append(f"regelkode {n.tekst}")
+            if n.art in ("rad", "regelkode") and grunner:
+                funksjoner |= set(rad.get("funksjoner") or [])
             grunner += [f"funksjon {f}" for f in rad.get("funksjoner") or [] if n.treffer_sted(*_sted(f))]
         if grunner:
             rader.add(rad["id"])
@@ -106,14 +115,15 @@ def regler(rot: pathlib.Path, nokler: list[Nokkel]) -> tuple[list, set[str], set
         if n.art == "regelkode" and n.tekst in data["koder_uten_rad"]:
             linje = _linje(tekst, tekst.find(json.dumps(n.tekst), uten_rad))
             treff.append((REGLER, linje, f"koder_uten_rad.{n.tekst}", "regelkode uten rad"))
-    return treff, rader, kilder
+    return treff, rader, kilder, funksjoner
 
 
 def bevis_saker(rot: pathlib.Path, rader: set[str]) -> tuple[list, set[str]]:
     tekst = (rot / BEVIS).read_text(encoding="utf-8")
     treff, saker = [], set()
     for sak in json.loads(tekst)["forlop"]:
-        grunner = [f"rader: {', '.join(sorted(rader & set(sak.get('rader') or [])))}"] if rader & set(sak.get("rader") or []) else []
+        felles = rader & set(sak.get("rader") or [])
+        grunner = [f"rader: {', '.join(sorted(felles))}"] if felles else []
         for k in sak.get("kontroller") or []:
             felles = rader & set(k.get("kilde") or [])
             if felles:
@@ -125,6 +135,7 @@ def bevis_saker(rot: pathlib.Path, rader: set[str]) -> tuple[list, set[str]]:
 
 
 def brukerforlop(rot: pathlib.Path, rader: set[str], vedtak: set[str], saker: set[str]) -> list:
+    sett = json.loads((rot / FORLOP / "kontrollsett.json").read_text(encoding="utf-8"))["sett"]
     treff = []
     for sti in sorted((rot / FORLOP).glob("BF-*.json")):
         relativ = sti.relative_to(rot).as_posix()
@@ -135,7 +146,10 @@ def brukerforlop(rot: pathlib.Path, rader: set[str], vedtak: set[str], saker: se
             treff.append((relativ, _linje(tekst, tekst.find('"bevis_saker"')), data["id"], f"bevis_saker: {', '.join(sorted(felles))}"))
         start = tekst.find('"kontrollpunkter"')
         for punkt in data.get("kontrollpunkter") or []:
-            kilder = {kilde for del_ in ("kontroller", "forstaaelse") for k in punkt.get(del_) or [] for kilde in k.get("kilde") or []}
+            kontroller = punkt.get("kontroller", []) + punkt.get("forstaaelse", [])
+            for bruk in punkt.get("kontrollsett") or []:
+                kontroller += sett[bruk["sett"]]["kontroller"]
+            kilder = {kilde for k in kontroller for kilde in k.get("kilde") or []}
             grunner = [f"rad {i}" for i in sorted(kilder & rader)] + [f"vedtak {i}" for i in sorted(kilder & vedtak)]
             if grunner:
                 linje = _linje_for_id(tekst, punkt["id"], max(start, 0))
@@ -167,13 +181,28 @@ def _rader_i_lesbart(tekst: str):
                 linje = i + 1 + blokk.count("\n", 0, treff.start())
                 verdi = treff.group(0)
                 if verdi[0] in "'\"`":
+                    verdi = re.sub(
+                        r"\$\{(\w+)\}",
+                        lambda m: konstanter.get(m.group(1), [m.group(0)])[0],
+                        verdi,
+                    )
                     rad.append((linje, verdi[1:-1]))
-                    for innsatt in re.findall(r"\$\{(\w+)\}", verdi):
-                        rad += [(linje, s) for s in konstanter.get(innsatt, [])]
                 else:
                     rad += [(linje, s) for s in konstanter.get(verdi, [])]
             yield rad
         i = slutt + 1
+
+
+def _steder_i_raden(rad: list[tuple[int, str]]):
+    """(linje, fil, funksjon) for eieren og leserne. En eier som er en fil, eier feltene."""
+    (linje, eier), _, (feltlinje, felt) = rad[:3]
+    if ":" in eier:
+        yield (linje, *_sted(eier, "kjerne/"))
+    elif ".ts" in eier:
+        yield from ((feltlinje, "kjerne/" + eier, navn) for navn in felt.split())
+    for linje, leser in rad[3:]:
+        if ".ts" in leser:
+            yield (linje, *_sted(leser, "kjerne/"))
 
 
 def lesbart(rot: pathlib.Path, nokler: list[Nokkel]) -> list:
@@ -181,12 +210,10 @@ def lesbart(rot: pathlib.Path, nokler: list[Nokkel]) -> list:
     for sti in sorted((rot / LESBART).glob("*.ts")):
         relativ = sti.relative_to(rot).as_posix()
         for rad in _rader_i_lesbart(sti.read_text(encoding="utf-8")):
-            linjer = [
-                linje
-                for linje, streng in rad
-                if ".ts" in streng and any(n.treffer_sted(*_sted(streng, "kjerne/")) for n in nokler)
-            ]
-            if linjer and len(rad) >= 3:
+            if len(rad) < 3:
+                continue
+            linjer = [linje for linje, fil, felt in _steder_i_raden(rad) if any(n.treffer_sted(fil, felt) for n in nokler)]
+            if linjer:
                 treff.append((relativ, linjer[0], " · ".join(s for _, s in rad[:3]), ""))
     return treff
 
@@ -217,10 +244,10 @@ def feilinnforinger(rot: pathlib.Path, nokler: list[Nokkel]) -> list:
     for blokk in re.finditer(r"^  \{\n(.*?)^  \},?$", tekst, re.DOTALL | re.MULTILINE):
         innhold = blokk.group(1)
         id_ = re.search(r"^    id: '([^']+)'", innhold, re.MULTILINE)
-        fil = re.search(r"^    fil: [`'](?:\$\{K\}/)?([^`']+)[`']", innhold, re.MULTILINE)
+        fil = re.search(r"^    fil: [`'](\$\{K\}/)?([^`']+)[`']", innhold, re.MULTILINE)
         if not (id_ and fil):
             continue
-        fil = fil.group(1) if fil.group(1).startswith("sprakprove/") else "kjerne/" + fil.group(1)
+        fil = ("kjerne/" if fil.group(1) else "") + fil.group(2)
         endringer = re.search(r"^    endringer: (.*?)(?=^    \w+:|\Z)", innhold, re.DOTALL | re.MULTILINE)
         fra_strenger = [_avkod(s) for s in _fra(endringer.group(1) if endringer else "")]
         if fil not in kilder:
@@ -229,13 +256,13 @@ def feilinnforinger(rot: pathlib.Path, nokler: list[Nokkel]) -> list:
         funksjoner = {_toppfunksjon(kilder[fil], f) for f in fra_strenger} - {None}
         grunner = []
         for n in nokler:
-            navn = n.funksjon or (n.tekst if n.art == "regelkode" else "")
+            navn = n.funksjon
             if n.fil and not n.funksjon and n.treffer_fil(fil):
                 grunner.append(f"fil {fil}")
             elif n.funksjon in funksjoner and n.treffer_sted(fil, n.funksjon):
                 grunner.append(f"i {n.funksjon} ({fil})")
             elif navn and n.treffer_fil(fil) and any(
-                re.search(rf"\b{navn}\b", f) for f in fra_strenger
+                re.search(rf"(?<![\w$]){re.escape(navn)}(?![\w$])", f) for f in fra_strenger
             ):
                 grunner.append(f"fra-strengen nevner {navn} ({fil})")
         if grunner:
@@ -267,8 +294,9 @@ def _fra(endringer: str) -> list[str]:
 
 def sok(rot: pathlib.Path, tekster: list[str]) -> list[tuple[str, list]]:
     nokler = [Nokkel(t) for t in tekster]
-    regeltreff, rader, vedtak = regler(rot, nokler)
+    regeltreff, rader, vedtak, funksjoner = regler(rot, nokler)
     bevistreff, saker = bevis_saker(rot, rader)
+    nokler += [Nokkel(f) for f in sorted(funksjoner)]
     return [
         ("Radene i domenetabellen (regler.json)", regeltreff),
         ("Bevis-sakene, gjennom radene", bevistreff),

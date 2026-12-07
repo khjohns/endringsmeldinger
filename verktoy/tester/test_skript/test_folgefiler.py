@@ -28,6 +28,7 @@ export const RADENE: Lesbar[] = [
     ],
   ],
   ['spor/b.ts:annen', 'relasjon', 'dag'],
+  ['spor/a.ts', 'relasjon', 'eldre annet'],
 ];
 """
 
@@ -38,6 +39,16 @@ export function hent(x) {
 
 export function eldre(y) {
   return y * 2;
+}
+"""
+
+KLASSE_TS = """\
+function foer() {}
+
+export class Journalen {
+  utdypning() {
+    return 'brevet';
+  }
 }
 """
 
@@ -67,6 +78,12 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
   },
+  {
+    id: 'F4',
+    feilklasse: 'utdypningen er tom',
+    fil: 'src/x.ts',
+    endringer: [["return 'brevet';", "return '';"]],
+  },
 ];
 """
 
@@ -81,6 +98,7 @@ def _tre(rot: pathlib.Path) -> pathlib.Path:
             {"id": "RA-01", "regelkoder": ["KODE_A"], "funksjoner": None, "kilder": ["XX-U1", "AV-1"]},
             {"id": "RA-02", "regelkoder": None, "funksjoner": ["kjerne/spor/a.ts#hent"], "kilder": []},
             {"id": "RA-03", "regelkoder": None, "funksjoner": ["kjerne/spor/a.ts#eldre"], "kilder": []},
+            {"id": "RA-04", "regelkoder": ["KODE_B"], "funksjoner": ["kjerne/spor/a.ts#hent"], "kilder": []},
         ],
     }
     (domene / "regler.json").write_text(json.dumps(regler, indent=2))
@@ -99,15 +117,20 @@ def _tre(rot: pathlib.Path) -> pathlib.Path:
             {"id": "start", "kontroller": [{"kilde": ["RA-01"]}], "forstaaelse": []},
             {"id": "svart", "kontroller": [], "forstaaelse": [{"kilde": ["XX-U1"]}]},
             {"id": "annet", "kontroller": [{"kilde": ["AV-1"]}], "forstaaelse": []},
+            {"id": "via-sett", "kontrollsett": [{"sett": "s", "med": {}}]},
         ],
     }
     (domene / "brukerforlop" / "BF-01.json").write_text(json.dumps(forlop, indent=2))
+    sett = {"sett": {"s": {"kontroller": [{"kilde": ["RA-02"]}]}}}
+    (domene / "brukerforlop" / "kontrollsett.json").write_text(json.dumps(sett))
     tester = rot / "kjerne" / "tester"
     (tester / "lesbart").mkdir(parents=True)
     (tester / "lesbart" / "radene.ts").write_text(LESBART_TS)
     (tester / "feilinnfoering.ts").write_text(FEILINNFORING_TS)
     (rot / "kjerne" / "spor").mkdir()
     (rot / "kjerne" / "spor" / "a.ts").write_text(KILDE_TS)
+    (rot / "src").mkdir()
+    (rot / "src" / "x.ts").write_text(KLASSE_TS)
     return rot
 
 
@@ -143,7 +166,7 @@ def test_fil_og_funksjon_treffer_bare_funksjonen_ikke_resten_av_fila(tmp_path):
     assert treff["Radene"] == ["RA-03"]
     assert treff["Bevis-sakene,"] == ["F-3"]
     # Konstanten ELDRE står i leserlista til raden for journal.
-    assert treff["LESBART"] == ["Utledning · utsagn · journal"]
+    assert treff["LESBART"] == ["Utledning · utsagn · journal", "spor/a.ts · relasjon · eldre annet"]
     assert treff["Feilinnføringene"] == ["F2"]
 
 
@@ -153,8 +176,9 @@ def test_funksjonsnavnet_alene_og_stien_til_fila(tmp_path):
     assert _ider(folgefiler.sok(rot, ["hent"]))["Feilinnføringene"] == ["F1"]
     assert _ider(folgefiler.sok(rot, ["hent"]))["LESBART"] == ["spor/a.ts:hent · relasjon · dag"]
     sti = _ider(folgefiler.sok(rot, ["kjerne/spor/a.ts"]))
-    assert sti["Radene"] == ["RA-02", "RA-03"]
+    assert sti["Radene"] == ["RA-02", "RA-03", "RA-04"]
     assert sti["Feilinnføringene"] == ["F1", "F2"]
+    assert _ider(folgefiler.sok(rot, ["a.ts"]))["Feilinnføringene"] == ["F1", "F2"]
     assert _ider(folgefiler.sok(rot, ["kjerne/spor"]))["Feilinnføringene"] == ["F1", "F2", "F3"]
 
 
@@ -210,3 +234,39 @@ def test_fil_og_funksjon_treffer_en_fra_streng_som_nevner_funksjonen(tmp_path):
     treff = _ider(folgefiler.sok(rot, ["kjerne/spor/a.ts#eldre"]))
     assert treff["Feilinnføringene"] == ["F2"]
     assert _ider(folgefiler.sok(rot, ["kjerne/spor/b.ts#eldre"]))["Feilinnføringene"] == []
+
+
+def test_kontrollpunkt_med_kontrollsett_treffer_gjennom_kildene_i_settet(tmp_path):
+    folgefiler = last("folgefiler")
+    treff = _ider(folgefiler.sok(_tre(tmp_path), ["kjerne/spor/a.ts#hent"]))
+    assert treff["Radene"] == ["RA-02", "RA-04"]
+    assert treff["Brukerforløpene,"] == ["BF-01 via-sett"]
+
+
+def test_regelkoden_folger_funksjonene_i_raden_til_lesbart_og_feilinnforingene(tmp_path):
+    folgefiler = last("folgefiler")
+    treff = _ider(folgefiler.sok(_tre(tmp_path), ["KODE_B"]))
+    assert treff["Radene"] == ["RA-04"]
+    assert treff["LESBART"] == ["spor/a.ts:hent · relasjon · dag"]
+    assert treff["Feilinnføringene"] == ["F1"]
+
+
+def test_feilinnforing_utenfor_kjernen_og_i_en_klasse(tmp_path):
+    folgefiler = last("folgefiler")
+    rot = _tre(tmp_path)
+    assert _ider(folgefiler.sok(rot, ["src/x.ts#Journalen"]))["Feilinnføringene"] == ["F4"]
+    assert _ider(folgefiler.sok(rot, ["foer"]))["Feilinnføringene"] == []
+
+
+def test_nokkel_med_spesialtegn_gir_ikke_feil(tmp_path):
+    folgefiler = last("folgefiler")
+    grupper = folgefiler.sok(_tre(tmp_path), ["kjerne/spor/a.ts#hent("])
+    assert [len(treff) for _, treff in grupper] == [0, 0, 0, 0, 0]
+
+
+def test_rad_id_gir_raden_og_funksjonene_i_den_ikke_andre_rader(tmp_path):
+    folgefiler = last("folgefiler")
+    treff = _ider(folgefiler.sok(_tre(tmp_path), ["RA-02"]))
+    assert treff["Radene"] == ["RA-02"]
+    assert treff["Bevis-sakene,"] == ["F-2"]
+    assert treff["Feilinnføringene"] == ["F1"]
