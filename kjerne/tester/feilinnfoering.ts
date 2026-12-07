@@ -1259,7 +1259,11 @@ const MUTASJONER: Mutasjon[] = [
         "if (typeof v.hovedkrav_varslet_i_tide === 'string')",
       ],
     ],
-    mal: ['F-MM-V-34-1-2-nei', 'F-MM-V-34-1-2-ja', '§ 34.1.2 «ja»'],
+    mal: [
+      'F-MM-V-34-1-2-nei',
+      'F-MM-V-34-1-2-ja',
+      '§ 34.1.2 «nei»: byggherren påberoper prinsipalt',
+    ],
   },
   {
     id: 'F179',

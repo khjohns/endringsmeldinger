@@ -107,7 +107,7 @@ function innsigelserIPosten(svar: Svar, id: string): Postinnsigelse[] {
 }
 
 /** Henvisningene til NS 8407 i parentes, som kortet utelater (oppdragsgiver 03.12, #2584). */
-const UTEN_HENVISNING = / \(punkt[\s\u00a0][^)]*\)/g;
+const UTEN_HENVISNING = / \((?:NS[\s\u00a0]8407[\s\u00a0])?punkt[\s\u00a0][^)]*\)/g;
 
 /**
  * Kravet som gjelder i vederlaget og byggherrens svar på det, eller `null` uten krav. `alle` er
