@@ -593,4 +593,19 @@ describe('avvikene mellom kjeden over `erstatter` og innsamleren, som venter på
       { sted: 'rettidighetIVarselet', gammelt: undefined, nytt: foerste },
     ]);
   });
+  it('et svar lagt til og en oppgivelse fra løsningen samme dag, og en ny påberopelse dagen etter, etter punkt 34.1.2: kjeden leser en ny påberopelse, innsamleren en gjentakelse av den første (Codex-reviewet)', () => {
+    const { s, spor, varsel } = medVarselet('34.1.2');
+    // Svaret lagt til og oppgivelsen fra løsningen er begge sendt 4. oktober.
+    s.send(
+      'BH',
+      { type: 'brev', svar: [svaretPaaVarselet(spor, varsel, false)], ...lagtTil('2026-10-04') },
+      true
+    );
+    const lagtTilSammeDag = s.journal.at(-1)!.event_id;
+    s.send('BH', nyttSvar(s, spor, varsel, true));
+    s.send('BH', nyttSvar(s, spor, varsel, false));
+    expect(avvikene(s.journal)).toEqual([
+      { sted: 'rettidighetIVarselet', gammelt: undefined, nytt: lagtTilSammeDag },
+    ]);
+  });
 });
