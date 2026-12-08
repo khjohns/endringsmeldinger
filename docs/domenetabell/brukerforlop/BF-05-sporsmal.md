@@ -355,3 +355,44 @@ Force majeure står som P-3.
 
 Svaret, ordrett: «3. ja til begge forslag». Ført i [språkfila](../../sprak.md) og som F-2 og
 F-4 i bestillingen.
+
+### Panelet ved ny sak (stilt 08.12)
+
+Stilt med spørsmålsverktøyet i #2801, ordrett. Designspørsmål, ført som U-13 i bestillingen.
+
+1. «Hva skal venstrepanelet vise når totalentreprenøren oppretter en ny sak (#2801)? I dag viser
+   det bare «Kontrakten» nederst. Den godkjente skissen for BF-05 (versjon 3) hadde sakslistens
+   panel, men Varden bygde det tomme saksomslaget. Stegene eller hjelpetekst frarådes, fordi
+   system.md sier at visningen ikke forklarer hvordan løsningen virker eller hvem som skal handle.»
+   - **Saken som blir til (anbefalt):** «Saksomslaget slik det blir etter sendingen: tittelen
+     speiler feltet mens TE skriver, partene med ringene, og forholdet med merket «Utkast». Ingen
+     saksnummer før sending (KT-U11). Prosjekt og kontraktsform står i avsenderen nederst, som i
+     saken. Panelet hopper ikke når brevet er sendt.»
+   - **Sakslistens panel:** «‹Saker› med ‹Krav om endringsordre› valgt, som i godkjent skisse
+     versjon 3 (60fdc0a9). Viser hvor TE er i prosjektet. Risiko: lenkene leder bort fra et
+     skjema som ikke er lagret (utkast er av, G-6).»
+   - **Kontrakten øverst:** «Flytt blokken ‹Kontrakten› (prosjekt, kontraktsform, partene) til
+     toppen. Minst endring, men resten av panelet står fortsatt tomt.»
+   - **Ingen panel:** «Skjemaet får hele bredden. Rammen med to ark er midtstilt og har fast
+     bredde, så lite vinnes, og skallet hopper når saken åpnes etter sendingen.»
+
+   Svaret: «Saken som blir til».
+2. «Hvis panelet viser saken som blir til: skal vederlaget og fristen stå der før påberopelsen er
+   sendt? Etter sendingen står de som tomme spor i saken. Krav om vederlag og frist i samme brev
+   er ikke avgjort (P-1, #1036).»
+   - **Dempet, uten handling (anbefalt):** «Vederlaget og fristen står under ‹Kravene› i dempet
+     blekk, uten status og ikke klikkbare. Viser sakens oppbygning og gir samme panel før og
+     etter sending.»
+   - **Bare forholdet:** «Bare forholdet står i panelet før sending. Unngår at TE tror kravene kan
+     fylles ut nå, men panelet endrer seg etter sendingen.»
+
+   Svaret: «Dempet, uten handling».
+3. «Hva står som tittel i panelet før totalentreprenøren har skrevet tittelen på saken?»
+   - **«Uten tittel», dempet (anbefalt):** «Samme tekst som sakslisten bruker for en sak uten
+     tittel, i dempet blekk. Byttes med tittelen mens TE skriver (U-8: tittelen er sakstittelen).»
+   - **«Nytt krav om endringsordre»:** «Handlingens navn til TE har skrevet tittelen. Gjentar
+     overskriften i skjemaet.»
+
+   Svaret: «‹Uten tittel›, dempet».
+
+KT-U11 i spørsmål 1 er samlet i [KT-U12](../../plans/vedtak.md#kt-u12).

@@ -192,6 +192,7 @@ på kilden, men har ingen kontroller ennå.
 | [KT-U7](../../plans/vedtak.md#kt-u7) | — | BF-05 start | — |
 | [KT-U10](../../plans/vedtak.md#kt-u10) | — | BF-05 start | — |
 | [KT-U11](../../plans/vedtak.md#kt-u11) | BF-05 start, BF-05 paaberopelsen-er-sendt | BF-05 start | — |
+| [KT-U12](../../plans/vedtak.md#kt-u12) | — | BF-05 start | — |
 | [LV-U1](../../plans/vedtak.md#lv-u1) | — | — | BF-01V, BF-07 |
 | [LV-U2](../../plans/vedtak.md#lv-u2) | — | BF-46 te-etter-akseptfristen, BF-47 te-har-mottatt-foresporselen | BF-01V, BF-07 |
 | [LV-U3](../../plans/vedtak.md#lv-u3) | — | BF-37 te-skal-varsle | BF-01V |
