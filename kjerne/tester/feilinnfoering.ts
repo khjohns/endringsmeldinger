@@ -10310,6 +10310,19 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['et lagret krav utenfor rekken som viser til et senere varsel'],
   },
+  {
+    id: 'F2766h',
+    feilklasse:
+      '«Deres ref.» i svaret bare på varselet viser ikke til brevet varselet for kravposten ble gitt i (LV-U49, VS-U113)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        's.bareVarselet ? varseleneISvaret(s, saken).map((v) => v.krav) : []',
+        's.bareVarselet ? [] : []',
+      ],
+    ],
+    mal: ['K1 er varselet for P1: byggherren kan svare bare på varselet i K2'],
+  },
 ];
 
 /** En kopi av arbeidstreet. */

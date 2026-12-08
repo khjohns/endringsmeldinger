@@ -486,10 +486,12 @@ describe('punkt 3 i #2766: svaret bare på varselet i en kravversjon som ikke se
     expect(kravpostvarslene(kravversjonen(u, k2), tidligere, [])).toEqual({});
     expect(varseletForKravposten(sakenNaa(u), kravversjonen(u, k2), p)).toBe(k1);
     expect(kravposteneSomVarsler(u, k2)).toEqual([{ id: p, hjemmel: '34.4' }]);
-    const [innledning] = laast(s.send('BH', bareVarselet(k2, p)));
-    expect(innledning).toBe(
+    const rad = s.send('BH', bareVarselet(k2, p));
+    expect(laast(rad)[0]).toBe(
       'Byggherren svarer bare på varselet for P1, som ble gitt i brev K201-KOE-017-02 av 3. oktober 2026. Byggherren har ikke tatt stilling til totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026.'
     );
+    // LV-U49: «Deres ref.» viser også til brevet med varselet.
+    expect(rad.data.deres_ref).toEqual(['K201-KOE-017-02', 'K201-KOE-017-03']);
   });
 
   it('kontrollsak: med P1 til fast sum i K1 er K2 varselet, og svaret bare på varselet i K2 godtas', () => {

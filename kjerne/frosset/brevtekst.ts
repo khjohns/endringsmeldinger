@@ -1508,6 +1508,10 @@ export function lagDeresRef(
     ...nytt.svar.flatMap((s) =>
       s.standpunkter.filter((p) => staarIBrevet(p, s, t)).flatMap(detRettidighetenGjelder)
     ),
+    // VS-U113: brevet varselet for kravposten ble gitt i, som svaret bare på varselet nevner.
+    ...nytt.svar.flatMap((s) =>
+      s.bareVarselet ? varseleneISvaret(s, saken).map((v) => v.krav) : []
+    ),
     ...nytt.utsagn.flatMap((x) =>
       SVARER_GODTAR_BESTRIDER.has(x.art) && 'gjelder' in x ? [x.gjelder] : []
     ),

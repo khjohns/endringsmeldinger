@@ -33,6 +33,7 @@
     varseletFoerKravet,
     varslenePerKravpost,
     varsleneISaken,
+    varsleneKravetKanViseTil,
     varslerUtenKravpost,
     type Kravpostvarsel,
     type Varselet,
@@ -463,6 +464,8 @@
     )
   );
   const iSaken = $derived(varsleneISaken(u));
+  // VS-U114: et krav lagt til kan bare vise til et varsel sendt samme dag eller før.
+  const kanViseTil = $derived(varsleneKravetKanViseTil(u, lagtTil?.dato ?? null));
   function postvarseltekst(p: Kravpostvalg, vs: Varselet): string {
     if (vs.art === 'gitt') return varselI(vs.dokument);
     if (vs.art === 'foer')
@@ -894,7 +897,7 @@
   {@const n = p.noekkel}
   {@const valgt = gjeldendeVarselvalg(v, p)}
   {@const andre = medDokument(p)}
-  {@const varsler = iSaken.filter((x) => x.hjemmel === hjemmel)}
+  {@const varsler = kanViseTil.filter((x) => x.hjemmel === hjemmel)}
   <div class="varselvalg" id={id(`varselvalg-${n}`)}>
     <Valg
       navn={id(`varsel-${n}`)}
