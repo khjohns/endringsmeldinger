@@ -3009,7 +3009,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F383',
     feilklasse: 'linjen ser bort fra gjeldende svar på påberopelsen før brevet (OV-U32, #1199)',
     fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [['lagFraForholdet(gjeldende, gjeldende.beslutningsgrunnlag.virkninger)', '0']],
+    endringer: [['lagFraForholdet(f, f.beslutningsgrunnlag.virkninger)', '0']],
     mal: [
       'en revisjon har sitt eget beslutningsgrunnlag og viser til svaret den erstatter',
       'registrert korrespondanse fryses med forskyvningen fra gjeldende svar på påberopelsen',
@@ -3517,10 +3517,7 @@ const MUTASJONER: Mutasjon[] = [
       'et svar lagt til fryses med lagene i byggherrens nyeste svar på forholdet, ikke svaret som gjaldt da det ble sendt (OV-U98, #2057)',
     fil: `${K}/utledning/utled.ts`,
     endringer: [
-      [
-        '  if (dag === null) return u.spor.forhold.gjeldendeSvar;',
-        '  return u.spor.forhold.gjeldendeSvar;',
-      ],
+      ['        paaberopelse.id,\n        dag,', '        paaberopelse.id,\n        null,'],
     ],
     mal: [
       'et svar sendt før avslaget på forholdet er ikke subsidiært',
@@ -10389,6 +10386,29 @@ const MUTASJONER: Mutasjon[] = [
     mal: [
       '#2763 4b: fristen fra forrige versjon får nytt navn, og en ny frist får det gamle: avvisningen gjelder den nye',
     ],
+  },
+  {
+    id: 'F2090a',
+    feilklasse:
+      'frysingen regner et svar lagt til mot påberopelsen som gjaldt på dagen, ikke den svaret viser til, så linjen og visningen glir fra hverandre (#342, K7 i #2090)',
+    fil: `${K}/kommandoer/skriving.ts`,
+    endringer: [
+      ['svaretPaaForholdetPaaDagen(p, paaberopelse(s))', 'svaretPaaForholdetPaaDagen(p)'],
+    ],
+    mal: ['#342: et vederlagssvar lagt til fryses, vises og merkes med svaret på påberopelsen'],
+  },
+  {
+    id: 'F2090b',
+    feilklasse:
+      'merkingen samme dag sammenlikner et svar lagt til med svaret på påberopelsen som gjaldt på dagen, ikke den svaret viser til (#342, OV-U104, K7 i #2090)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [
+      [
+        's.paaberopelse === null ? null : { id: s.paaberopelse },\n        medSvaret',
+        'undefined,\n        medSvaret',
+      ],
+    ],
+    mal: ['#342: et vederlagssvar lagt til fryses, vises og merkes med svaret på påberopelsen'],
   },
   {
     id: 'F2764d',

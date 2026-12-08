@@ -2038,6 +2038,68 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.setViewportSize({ width: 1440, height: 900 });
     },
   },
+  'innsigelsen-fra-tidligere-svar': {
+    tittel: 'Pumping i byggegropa',
+    formaal:
+      '#2677: byggherrens første svar gjør gjeldende at varselet etter punkt 34.4 for P1 kom for sent, og et nytt svar lagt til sier ingenting om varselet. Før aksepten av det nye svaret sier skjemaet at aksepten omfatter innsigelsen, som svaret leses med (VS-U96 punkt 9 og 12, KA-U88 punkt 7).',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'medvirkning',
+        sendt: '2026-08-31',
+        navn: 'K-g1',
+        utdypning: 'Byggherren leverte grunnundersøkelsene for byggegropa for sent.',
+      },
+      {
+        handling: 'brev',
+        navn: 'D2',
+        sendt: '2026-09-01',
+        svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'godkjent' }],
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        kravposter: [{ oppgjoersform: 'regningsarbeid' }],
+        sendt: '2026-09-01',
+        navn: 'K-v1',
+      },
+      {
+        handling: 'brev',
+        navn: 'D4',
+        sendt: '2026-09-02',
+        svar: [
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            varslet_i_tide: true,
+            kravposter: [{ post: 'P1', varslet_i_tide: false }],
+          },
+        ],
+      },
+      {
+        handling: 'revisjon',
+        spor: 'vederlag',
+        navn: 'S-v2',
+        sendt: '2026-09-03',
+        varslet_i_tide: true,
+        kravposter: [{ post: 'P1' }],
+      },
+    ],
+    async iNettleseren({ te, saksrute, ut }) {
+      await te.goto(saksrute);
+      await te.getByRole('main').getByRole('button', { name: /^Godta svaret/ }).click({ timeout: 30_000 });
+      const linja = te.getByText(/^Aksepten omfatter også at byggherren gjør gjeldende at varselet etter punkt.34\.4/);
+      await linja.waitFor({ timeout: 30_000 });
+      await te.screenshot({ path: `${ut}/aksepten-innsigelsen-te.png`, fullPage: true });
+      await te.setViewportSize({ width: 390, height: 844 });
+      await linja.scrollIntoViewIfNeeded();
+      await te.screenshot({ path: `${ut}/aksepten-innsigelsen-te-390.png` });
+      await te.setViewportSize({ width: 1440, height: 900 });
+    },
+  },
   'nytt-svar-forhold': {
     tittel: 'Målene for ventilasjonssjakten',
     formaal:

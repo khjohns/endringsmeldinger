@@ -141,8 +141,9 @@
 {#key omstarter + ':' + aapen.demosak.part}
   {#if utenSak}
     <Vardensak kjernesak={aapen.kjernesak} kontrakt={DEMOKONTRAKT} {kvittering}>
-      {#snippet nySak()}
+      {#snippet nySak(onpanel)}
         <NySak
+          {onpanel}
           sakId={aapen.demosak.sakId}
           send={aapen.demosak.opprett}
           hentMerking={async () => demomerking(aapen.demosak.part)}

@@ -798,22 +798,22 @@ export function forholdssvaretPaaDagen(
 
 /**
  * Svaret på forholdet et svar sendt på dagen fryses med (`forholdssvaretPaaDagen`), mot
- * påberopelsen som var gjeldende den dagen. Uten dag er det det gjeldende svaret. Frysingen,
- * forhåndsvisningen og `registreringenStrider` leser det herfra; `samme` får hvert svar på
- * forholdet sendt samme dag (OV-U104).
+ * påberopelsen svaret viser til, eller den som var gjeldende den dagen når svaret ikke er skrevet
+ * ennå. Frysingen, forhåndsvisningen og `registreringenStrider` leser det herfra, og visningen
+ * (`settForholdssvarene`) leser `forholdssvaretPaaDagen` med samme påberopelse (K7 i #2090).
+ * `samme` får hvert svar på forholdet sendt samme dag (OV-U104).
  */
 export function svaretPaaForholdetPaaDagen(
   p: SakenPaaDagen,
+  paaberopelse: Pick<Krav, 'id'> | null | undefined = kravversjonenPaaDagen(p, 'forhold'),
   samme: (forholdssvaret: string) => void = () => {}
 ): Svar | null {
   const { saken: u, dag } = p;
-  if (dag === null) return u.spor.forhold.gjeldendeSvar;
-  const krav = kravversjonenPaaDagen(p, 'forhold');
-  return krav
+  return paaberopelse
     ? forholdssvaretPaaDagen(
         u.spor.forhold.svar,
         u.spor.forhold.svarUtenforRekken,
-        krav.id,
+        paaberopelse.id,
         dag,
         (g) => datoenDetBleSendt(u, g),
         samme
@@ -932,7 +932,11 @@ function registreringenStrider(d: Dokument, u: Utledning, samme: SammeDag): Stri
     // OV-U32, OV-U104: dagen sammenliknes med svarene på forholdet lagene regnes fra (#2057).
     // Med svaret på forholdet i samme brev regnes lagene fra det, uten å sammenlikne dagene (OV-U32).
     if (s.spor !== 'forhold' && !forholdIBrevet)
-      svaretPaaForholdetPaaDagen(sakenPaaDagen(u, sendt), medSvaret);
+      svaretPaaForholdetPaaDagen(
+        sakenPaaDagen(u, sendt),
+        s.paaberopelse === null ? null : { id: s.paaberopelse },
+        medSvaret
+      );
     if (krav && (sendt === null || !kravversjonenGjaldt(u, krav, sendt, medSvaret)))
       strider.push({
         element: s.id,

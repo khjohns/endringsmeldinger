@@ -507,7 +507,7 @@
   const akseptkommando = $derived(
     kanGodta && svaret ? aksepten(spor, svaret.id, kjernesak.regelversjon) : null
   );
-  const paaberopt = $derived(paaberopteVarsler(svaret?.standpunkter ?? [], u.spor[spor].krav));
+  const paaberopt = $derived(svaret ? paaberopteVarsler(svaret, u.spor[spor].krav) : []);
   // Virkningen av aksepten slik kjernen regner den, av svaret slik det ble sendt (KA-U10, MM-U50).
   const enighet = $derived(
     akseptkommando ? (kjernesak.forhaandsvist(akseptkommando)?.spor[spor].enighet ?? null) : null

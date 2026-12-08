@@ -327,13 +327,16 @@ export function flaten(deler: readonly BrevetISporet[], spor: Spor): Flate {
 
 /**
  * Hvert krav i sporet som et senere krav i et annet brev følger opp, med brevet som følger opp
- * (U-5 i BF-44).
+ * (U-5 i BF-44). Et krav står ved registreringen tråden viser det i (`vistI`, OV-U132), som
+ * `oppdatertI` i kjernens `brevtraaden`.
  */
 function oppfoelgingeneISporet(u: Utledning, spor: Spor, brev: Map<string, Brevet>) {
   const krav = u.spor[spor].krav;
+  const vist = (id: string) => brev.get(id)?.vistI ?? id;
   return krav.slice(0, -1).flatMap((k, i) => {
-    const neste = brev.get(krav[i + 1].dokument);
-    return neste && k.dokument !== neste.id ? [{ dokument: k.dokument, neste }] : [];
+    const dokument = vist(k.dokument);
+    const neste = brev.get(vist(krav[i + 1].dokument));
+    return neste && dokument !== neste.id ? [{ dokument, neste }] : [];
   });
 }
 
@@ -341,7 +344,12 @@ export function oppfoelgingene(u: Utledning, alle: Brevet[]): Map<string, Brevre
   const brev = new Map(alle.map((b) => [b.id, b]));
   const SPORENE = ['forhold', 'vederlag', 'frist'] as const;
   // Et brev med et krav som gjelder i et annet spor, er ikke fulgt opp som helhet.
-  const gjelder = new Set(SPORENE.flatMap((s) => u.spor[s].gjeldendeKrav?.dokument ?? []));
+  const gjelder = new Set(
+    SPORENE.flatMap((s) => {
+      const id = u.spor[s].gjeldendeKrav?.dokument;
+      return id ? [brev.get(id)?.vistI ?? id] : [];
+    })
+  );
   const ut = new Map<string, Brevref>();
   for (const s of SPORENE)
     for (const { dokument, neste } of oppfoelgingeneISporet(u, s, brev))
@@ -1228,20 +1236,25 @@ export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): Tilkny
 }
 
 /**
- * Innsigelsene mot varslene i svaret som aksepten omfatter, hver én gang (D-1 i BF-03, MM-U34
- * punkt 16, K-1 i #1290). `ikkeGitt` er innsigelsen etter § 34.4 i svaret på en kravpost i
- * `krav`, som brevet sier med «ikke ble gitt eller kom for sent» (VS-U63, MM-U50).
+ * Innsigelsene mot varslene som aksepten av svaret omfatter, hver én gang (D-1 i BF-03, MM-U34
+ * punkt 16, K-1 i #1290): de svaret gjør gjeldende, og de fra et tidligere svar som svaret ikke
+ * sier noe om og leses med, slik brevet er frosset (`innsigelser_lest_med`, VS-U96 punkt 9 og 12,
+ * MM-U50). `ikkeGitt` er innsigelsen etter § 34.4 mot en kravpost i `krav`, som brevet sier med
+ * «ikke ble gitt eller kom for sent» (VS-U63, MM-U50).
  */
 export function paaberopteVarsler(
-  standpunkter: readonly Standpunkt[],
+  svar: Pick<Svar, 'standpunkter' | 'beslutningsgrunnlag'>,
   krav: readonly Krav[]
 ): { hjemmel: string; ikkeGitt: boolean }[] {
   const varslene = new Map<string, { hjemmel: string; ikkeGitt: boolean }>();
-  for (const s of standpunkter) {
-    if (s.art !== 'rettidighet' || s.iTide) continue;
+  const innsigelsene = [
+    ...svar.standpunkter.flatMap((s) => (s.art === 'rettidighet' && !s.iTide ? [s] : [])),
+    ...svar.beslutningsgrunnlag.innsigelser_lest_med,
+  ];
+  for (const { hjemmel, gjelder } of innsigelsene) {
     const ikkeGitt =
-      s.hjemmel === '34.4' && krav.some((k) => kravposterI(k).some((p) => p.id === s.gjelder));
-    varslene.set(`${s.hjemmel} ${ikkeGitt}`, { hjemmel: s.hjemmel, ikkeGitt });
+      hjemmel === '34.4' && krav.some((k) => kravposterI(k).some((p) => p.id === gjelder));
+    varslene.set(`${hjemmel} ${ikkeGitt}`, { hjemmel, ikkeGitt });
   }
   return [...varslene.values()];
 }

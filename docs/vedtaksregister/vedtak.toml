@@ -44359,3 +44359,90 @@ navn = "B"
 tekst = '''
 Bare VS-U115 nå. Presiseringen av de tre tas inn i neste samlevedtak for temaene (#1534 og #2541).'''
 forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U117"
+dato = 2026-12-08
+hvem = "oppdragsgiver"
+kilde = ["#2764", "#2810"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, etter reproduksjonen i #2810 og kartleggingen i #2764 ([kommentaren](https://github.com/khjohns/endringsmeldinger/issues/2764#issuecomment-7528342484)). Det første spørsmålet var om datokontrollen i VS-U58 og VS-U59 også gjelder et varsel etter punkt 34.3.3 første ledd eller 34.4 som etter VS-U98 regnes som varsel etter punkt 34.1.2. Oppdragsgiver svarte ordrett: «A virker i prinsippet riktig. Spørsmålet er hvor mange kombinasjoner av slike utfall som eksisterer og om vi må håndtere alle.» Etter kartleggingen ble spørsmålet stilt slik, ordrett: «Skal datokontrollene i VS-U58 og MM-U59 punkt 10 lese det samme første varselet som utledningen etter VS-U86 og VS-U98? Da kontrolleres et varsel etter 34.3.3 eller 34.4 som varsel etter 34.1.2 når varslingsplikten etter 34.1.2 gjelder. Anbefaling: ja.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 08.12, ordrett: «1. Ja, men bør omfatte varsel etter 34.1.3 også.» «Ja» er alternativ A. Tillegget om punkt 34.1.3 er en del av svaret.'''
+forhold = [{ art = "presiserer", vedtak = "vs-u58" }, { art = "presiserer", vedtak = "mm-u59" }, { art = "presiserer", vedtak = "vs-u86" }, { art = "presiserer", vedtak = "vs-u98" }]
+folge = '''
+Presiserer VS-U58, MM-U59 punkt 10, VS-U86 og VS-U98. Etter svaret gjelder det også varsel etter punkt 34.1.3. Bygges i #2764.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Ja. Datokontrollene i VS-U58 og MM-U59 punkt 10 leser det samme første varselet som utledningen etter VS-U86 og VS-U98. Et varsel etter punkt 34.3.3 første ledd eller 34.4 kontrolleres som varsel etter punkt 34.1.2 når varslingsplikten etter punkt 34.1.2 gjelder.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Nei. VS-U58 og VS-U59 gjelder bare varslene med egen hjemmel i lista. Avviket blir stående som villet.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U118"
+dato = 2026-12-08
+hvem = "oppdragsgiver"
+kilde = ["#2764", "#2810"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, sammen med spørsmålet i VS-U117, ordrett: «Et varsel etter 34.3.3 eller 34.4 kan komme etter at totalentreprenøren alt har sendt et eget varsel etter 34.1.2. Skal datogrensen gjelde det også, eller bare når det er det første varselet? Anbefaling: det også. Grensen gjelder hvert eget varsel etter 34.1.2 som legges til, ikke bare det første, så det samme bør gjelde her.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 08.12, ordrett: «2. ok.» «ok» er alternativ A, det anbefalte.'''
+forhold = [{ art = "presiserer", vedtak = "vs-u117" }]
+folge = '''
+Presiserer VS-U117. Bygges i #2764.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Datogrensen gjelder også et varsel etter punkt 34.3.3 eller 34.4 som ikke er det første varselet etter punkt 34.1.2, fordi et eget varsel etter punkt 34.1.2 er sendt før.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Datogrensen gjelder bare når varselet etter punkt 34.3.3 eller 34.4 er det første varselet etter punkt 34.1.2.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U119"
+dato = 2026-12-08
+hvem = "oppdragsgiver"
+kilde = ["#2763", "#2809"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, etter kartleggingen av punkt 6 i #2763 ([kommentaren](https://github.com/khjohns/endringsmeldinger/issues/2763#issuecomment-7528612923)). Oppdragsgiver hadde spurt ordrett: «hva skjer i dag? BH må velge om det ble varslet i tide eller ikke - og spørsmålet er om BH kan velge "ikke vurdert"? I så fall vil ikke "ikke vurdert" egentlig da måtte være aktuelt for samtlige felter i skjema?» Spørsmålet ble stilt slik, ordrett: «Hva skal byggherren kunne registrere når et svar sendt utenfor løsningen ikke sier noe om et varsel?»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 08.12, ordrett: «A»'''
+forhold = [{ art = "presiserer", vedtak = "vs-u96" }]
+folge = '''
+Presiserer VS-U96 punkt 4 og 12. Bygges i #2812.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+I et svar som legges til, får hvert standpunkt til et varsel valget «Svaret sier ikke noe om varselet», slik kravposten har i dag. Det gjelder 32.2, 33.4, 33.6.1, 33.6.2, 34.1.2 og 34.1.3. Beløpet, dagene, oppgjørsformen og hindringen er fortsatt påkrevd. Dette følger VS-U96 punkt 4 og 12, og krever en endring i kjernen.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Som i dag: byggherren må velge «i tide» eller «for sent» for varslene. Et brev som tidde, kan da bli registrert med et standpunkt som binder.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+«Ikke vurdert» for alle feltene, også beløpet og dagene. Anbefales ikke. Uten standpunkt til kravet kan løsningen ikke regne ut enigheten eller lagene.'''
+forkastet = true
