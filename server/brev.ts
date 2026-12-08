@@ -3,18 +3,19 @@
  * ikke et utkast (oppdragsgiver 20.10, #1054). Et brev er sendt når det står i
  * journalen. Utkastene ligger utenfor journalen (`server/godkjenning.ts`).
  *
- * PDF-en lages av det frosne leveringsoppdraget med `brevdokument`, samme funksjon som
- * lager filen til Catenda, så nedlastingen og Catenda-kopien har samme innhold
- * (LV-U2). Et registrert brev er sendt utenfor appen og har ingen PDF herfra (LV-U11).
+ * Nedlastingen gir PDF-en som er lagret for leveringsoppdraget, den som ble lastet opp til
+ * Catenda (MM-U50, arbeidsvalget 08.12 i #2765). Før første leveringsforsøk lages den av det
+ * frosne oppdraget med `brevdokument`, samme funksjon som lager filen til Catenda (LV-U2).
+ * Et registrert brev er sendt utenfor appen og har ingen PDF herfra (LV-U11).
  */
 
 import type { Avhengigheter, Forespoersel, Saksrute, Svar } from './rutetyper.ts';
 import { sesjonskontekst } from './autorisasjon.ts';
-import { sql, transaksjon, UUID, type Kontekst, type Pool } from './datalag.ts';
+import { sql, Tilbakerulling, transaksjon, UUID, type Kontekst, type Pool } from './datalag.ts';
 import { feilsvar } from './inngang.ts';
 import { utledJournal } from '../kjerne/kommandoer/skriving.ts';
 import { lesJournal, lesSaken, SakFinnesIkke, skrevetAvKjernen } from './lager.ts';
-import { brevdokument, filnavn, UgjengivbartBrev } from './levering.ts';
+import { brevdokument, dokumentnavn, filnavn, UgjengivbartBrev } from './levering.ts';
 import { asciiReserve, attrTegn } from './vedlegg.ts';
 
 const brevFinnesIkke = () => feilsvar(404, 'BREV_FINNES_IKKE', 'Brevet finnes ikke i saken.');
@@ -23,6 +24,16 @@ const lastNedBrev = (
   { bruker, prosjekt, side, sakId, ressurs }: Forespoersel,
   avh: Required<Avhengigheter>
 ) => brevSomPdf(avh.datalag, sesjonskontekst(bruker.id, prosjekt.prosjektId, side), sakId, ressurs);
+
+/** PDF-en som er lagret for leveringsoppdraget og lastet opp til Catenda, eller `null` før det. */
+const lagretBrevdokument = (datalag: Pool, kontekst: Kontekst, oppdragId: string) =>
+  transaksjon<Uint8Array | null>(datalag, kontekst, async (foresp) => {
+    const svar = await foresp()
+      .input('leveringsoppdrag_id', sql.UniqueIdentifier, oppdragId)
+      .execute<{ pdf: Buffer }>('koe_api.lagret_brevdokument');
+    const rad = svar.recordset[0];
+    return new Tilbakerulling(rad ? new Uint8Array(rad.pdf) : null);
+  });
 
 /** Det sendte brevet med hendelsen `ressurs` i saken som PDF, når aktøren i konteksten når saken. */
 export async function brevSomPdf(
@@ -49,7 +60,10 @@ export async function brevSomPdf(
     );
   let dokument;
   try {
-    dokument = await brevdokument(o.innhold, o.dokumentnoekkel);
+    const lagret = await lagretBrevdokument(datalag, kontekst, o.id);
+    dokument = lagret
+      ? { navn: dokumentnavn(o.innhold, o.dokumentnoekkel), innhold: lagret }
+      : await brevdokument(o.innhold, o.dokumentnoekkel);
   } catch (feil) {
     if (feil instanceof UgjengivbartBrev)
       return feilsvar(409, 'BREV_KAN_IKKE_GJENGIS', `PDF-en kan ikke lages: ${feil.message}`);
