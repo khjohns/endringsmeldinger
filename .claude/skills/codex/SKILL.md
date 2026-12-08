@@ -18,7 +18,7 @@ Claude har kontrollert det.
 ## Når
 
 - **Review** av en PR, mot en commit som er pushet. Byggeøkta installerer ingenting.
-- **Sparring** i et viktig spørsmål, med reglene i gemini-skillen, «Sparring».
+- **Sparring** i et viktig spørsmål, med reglene i [gemini-skillen, «Sparring»](../gemini/sparring.md).
 - **Bygging** av et issue på en egen gren i en klon fra `main`.
 
 Passer ikke: det samme som for Gemini (tolkning av NS 8407, vedtak, saksdata, nøkler, push og

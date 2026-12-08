@@ -37,8 +37,7 @@ annen modellfamilie»).
 **Innloggingen varer bare så lenge containeren.** Når containeren tas tilbake etter en periode
 uten aktivitet, forsvinner innloggingen, installasjonen og scratchpad. Før hvert oppdrag
 kontrollerer verktøyøkta at verktøyet er installert og innlogget. For Codex er det binæren i
-installasjonsmappa og `codex login status`. For Gemini er det statusprøven i gemini-skillen,
-«Oppsett». Mangler innloggingen, installerer verktøyøkta på nytt og sender én melding til økta som ba om
+installasjonsmappa og `codex login status`. For Gemini er det statusprøven i [gemini-skillen, «Oppsett»](../gemini/oppsett.md). Mangler innloggingen, installerer verktøyøkta på nytt og sender én melding til økta som ba om
 oppdraget og til orkestratoren: at innloggingen mangler, og at oppdraget ikke er kjørt.
 Orkestratoren ber oppdragsgiver logge inn på nytt.
 
@@ -53,7 +52,7 @@ sparring eller bygging, og med hvilket verktøy. Byggeøkta sender da én meldin
   Byggeøkta sender meldingen rett etter pushen av commiten `/code-review` skal gjelde, altså
   etter `/simplify` når den er bestilt, og kjører `/code-review` mens den venter.
   Funnene fra `/code-review` står ikke i meldingen.
-- **Sparring:** hele bestillingen står i meldingen, etter gemini-skillen, «Sparring». Meldingen
+- **Sparring:** hele bestillingen står i meldingen, etter [gemini-skillen, «Sparring»](../gemini/sparring.md). Meldingen
   sier om spørsmålet gjelder arkitektur eller er sammensatt på annen måte, og hvilket issue
   svaret postes i.
 - **Bygging.** Oppgi issuenummer, omfang, akseptkriterier og hvilke sjekker Codex skal kjøre.
