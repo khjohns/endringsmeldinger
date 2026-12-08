@@ -405,6 +405,11 @@
       "dato": "2026-12-03",
       "forhold": "#1530",
       "hva": "U-12: etter et usikkert utfall sier brevkontrollen at saken kan være opprettet, og at et nytt forsøk gir én sak og ett brev."
+    },
+    {
+      "dato": "2026-12-08",
+      "forhold": "#2801",
+      "hva": "U-13: panelet ved ny sak viser saken som blir til, uten saksnummer før sendingen."
     }
   ],
   "steg": [
@@ -516,6 +521,12 @@
             "LV-U43",
             "LV-U4",
             "LV-U57"
+          ]
+        },
+        {
+          "tekst": "Mens TE fyller ut skjemaet, viser panelet saken slik den blir etter sendingen, uten saksnummer før saken er opprettet.",
+          "kilde": [
+            "KT-U12"
           ]
         }
       ]

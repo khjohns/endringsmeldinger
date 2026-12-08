@@ -2716,7 +2716,8 @@
             "TE forstår hvilken dato skjemaet spør etter: datoen pålegget ble mottatt, eller datoen TE ble klar over forholdet.",
             "TE ser feilen ved feltet før brevkontrollen når forholdet, tittelen, beskrivelsen eller datoen mangler, og ingen sak er opprettet.",
             "Der punkt 32.2 gjelder, svarer TE på om varselet alt er sendt til BH på annen måte, og ser hva kapittel B krever av et slikt varsel. Har TE svart ja ved en feil, går TE tilbake til nei før sending.",
-            "TE ser i brevkontrollen hele brevet som sendes, med partene skrevet fullt ut, og finner veien tilbake uten å miste det som er skrevet."
+            "TE ser i brevkontrollen hele brevet som sendes, med partene skrevet fullt ut, og finner veien tilbake uten å miste det som er skrevet.",
+            "Mens TE fyller ut skjemaet, viser panelet saken slik den blir etter sendingen, uten saksnummer før saken er opprettet."
           ],
           "neste": {
             "part": "TE",
