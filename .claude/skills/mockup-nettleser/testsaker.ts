@@ -41,6 +41,50 @@ async function neiUtenfor(side: Side) {
 }
 
 export const TESTSAKER: Record<string, Testsak> = {
+  'fristen-faar-nytt-navn': {
+    tittel: 'Forsinket stålleveranse til hall B',
+    formaal:
+      '#2763 4b: totalentreprenøren gir fristen «7 Sluttfristen» fra forrige kravversjon et nytt navn og legger til en ny frist med det gamle. Skjemaet markerer navnet i den nye raden, som kjernen avviser (KA-U79).',
+    spor: 'frist',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'medvirkning',
+        navn: 'K-g1',
+        utdypning: 'Byggherren leverte arbeidstegningene for stålet tre uker etter avtalt tid.',
+      },
+      {
+        handling: 'krav',
+        spor: 'frist',
+        frister: [{ nummer: '7', navn: 'Sluttfristen', dager: 20 }],
+        navn: 'K-f1',
+      },
+    ],
+    async iNettleseren({ te, saksrute, ut }) {
+      await te.goto(`${saksrute.split('?')[0]}?spor=frist`);
+      await te.getByRole('button', { name: 'Oppdater kravet' }).first().click({ timeout: 30_000 });
+      await te.getByRole('button', { name: /^Endre / }).first().click();
+      await te.getByRole('textbox', { name: 'Navnet i kontrakten' }).fill('Delfristen');
+      await te.getByRole('button', { name: 'Ferdig' }).click();
+      await te.getByRole('button', { name: 'Legg til frist' }).click();
+      await te.getByRole('radio', { name: 'En frist som ikke er registrert' }).last().check();
+      await te.getByRole('textbox', { name: 'Nummeret i kontrakten' }).last().fill('7');
+      await te.getByRole('textbox', { name: 'Navnet i kontrakten' }).last().fill('Sluttfristen');
+      await te.getByLabel('Antall dager du krever').last().fill('5');
+      await te.getByRole('textbox', { name: /Begrunnelse/ }).fill('Stålet kom tre uker for sent.');
+      await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      const feltet = te.getByText('Fristen har stått i en annen rad i kravet før.', { exact: false }).first();
+      await feltet.waitFor({ timeout: 30_000 });
+      await feltet.scrollIntoViewIfNeeded();
+      await te.screenshot({ path: `${ut}/fristen-to-ganger-te.png` });
+      await te.setViewportSize({ width: 390, height: 844 });
+      await feltet.scrollIntoViewIfNeeded();
+      await te.screenshot({ path: `${ut}/fristen-to-ganger-te-390.png` });
+      await te.setViewportSize({ width: 1440, height: 900 });
+    },
+  },
   'brevform-c-kravet': {
     tittel: 'Ny fundamentering under kulverten',
     formaal:

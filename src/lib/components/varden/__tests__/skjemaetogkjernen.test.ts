@@ -2,15 +2,17 @@
  * Det skjemaene for svaret avgjør selv, mot det kjernen leser av samme journal (#2763). Hvert
  * antatt avvik har en test som viser hva skjemaet og kjernen gir, med kilden for hva som er riktig.
  *
- * Testene med #2763 og et nummer i navnet er reproduksjoner etter `.claude/rules/tester.md`: de
- * fastslår dagens utfall eksakt, og kontrollsaken skiller seg bare i én verdi. Når avviket er
- * rettet, gjøres de om til ordinære tester av riktig utfall.
+ * Avvikene 1, 3 og 4b er rettet, og testene med #2763 i navnet viser at skjemaet gir det kjernen
+ * gir, med en kontrollsak som skiller seg i én verdi.
  */
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { handlinger } from '#kjerne/kommandoer/handlinger.ts';
-import { innsigelsenMotFristvarselet } from '#kjerne/spor/frist/kommando.ts';
+import {
+  fristeneIKravetStrider,
+  innsigelsenMotFristvarselet,
+} from '#kjerne/spor/frist/kommando.ts';
 import { SOM_BREV } from '#kjerne/tester/brevet.ts';
 import { type Data, laast, medFristen, PAABEROPELSE, sak, svar } from '#kjerne/tester/brevsak.ts';
 import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
@@ -24,7 +26,7 @@ import {
   type Fristkravvalg,
 } from '../fristkrav';
 import { tomtVarselsvar, varselsvaret } from '../kommandoer';
-import { brevet, sisteKunnskapsdatoen } from '../lesing';
+import { brevet, kunnskapsdatoenSvaretLesesMed, sisteKunnskapsdatoen } from '../lesing';
 import { sakenNaa } from '#kjerne/utledning/rettingen.ts';
 import { FRISTKRAV } from '../tekster';
 
@@ -101,12 +103,39 @@ describe('1. innsigelsen mot varselet etter punkt 33.4 som står før et nytt sv
   const innsigelsenI = (dato: string) =>
     `1. Varselet om fristforlengelse (punkt\u00a033.4)\n\nByggherren gjør gjeldende at varselet kom for sent, jf. innsigelsen i byggherrens brev av ${dato}.`;
 
-  it('#2763 1: skjemaet viser innsigelsen i brevet for S1 (4.10), men kjernen og brevet leser den fra S2, som ble sendt først (3.10)', () => {
-    const { s, varsel, s1, s2 } = medToSvar('2026-10-03');
-    expect(varseletSvaretPaa(s.u(), varsel)?.foer).toEqual({ iTide: false, dokument: s1 });
-    expect(brevet(s.u(), s1)?.sendt).toBe('2026-10-04');
+  it('#2763 1: skjemaet, kjernen og brevet leser innsigelsen fra S2, som ble sendt først (3.10), ikke fra S1 (4.10)', () => {
+    const { s, varsel, s2 } = medToSvar('2026-10-03');
+    expect(varseletSvaretPaa(s.u(), varsel)?.foer).toEqual({ iTide: false, dokument: s2 });
+    expect(brevet(s.u(), s2)?.sendt).toBe('2026-10-03');
     expect(innsigelsenMotFristvarselet(sakenNaa(s.u()), varsel)?.dokument).toBe(s2);
     expect(brevtekstenINyttSvar(s, varsel)).toBe(innsigelsenI('3. oktober 2026'));
+  });
+
+  /** En revisjon av det siste svaret på varselet, lagt til og oppgitt sendt `sendt`. */
+  const revisjon = (s: Sak, varsel: string, iTide: boolean, sendt: string) =>
+    s.send('BH', {
+      type: 'revisjon',
+      erstatter: s.u().spor.frist.svarPaaVarsler.at(-1)!.id,
+      svar: svar('frist', varsel, { varslet_i_tide: iTide }, {}, null),
+      ...lagtTil(sendt),
+    }).event_id;
+
+  it('#2763 1: innsigelsen gis opp i S2 (4.10), og revisjonen S3 gjentar den, oppgitt sendt 3.10: skjemaet og kjernen leser «i tide» fra S2, som ble sendt sist', () => {
+    const { s, varsel } = medFristvarselet();
+    s.send('BH', { ...innsigelsen(varsel), ...lagtTil('2026-10-02') });
+    const s2 = revisjon(s, varsel, true, '2026-10-04');
+    revisjon(s, varsel, false, '2026-10-03');
+    expect(varseletSvaretPaa(s.u(), varsel)?.foer).toEqual({ iTide: true, dokument: s2 });
+    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()), varsel)).toBeNull();
+  });
+
+  it('#2763 1, kontrollsak: med S3 oppgitt sendt 5.10 står innsigelsen igjen, med brevet for S3', () => {
+    const { s, varsel } = medFristvarselet();
+    s.send('BH', { ...innsigelsen(varsel), ...lagtTil('2026-10-02') });
+    revisjon(s, varsel, true, '2026-10-04');
+    const s3 = revisjon(s, varsel, false, '2026-10-05');
+    expect(varseletSvaretPaa(s.u(), varsel)?.foer).toEqual({ iTide: false, dokument: s3 });
+    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()), varsel)?.dokument).toBe(s3);
   });
 
   it('#2763 1, kontrollsak: med S2 sendt samme dag som S1 leser skjemaet, kjernen og brevet samme brev', () => {
@@ -204,16 +233,22 @@ describe('3. kunnskapsdatoen svaret lagt til leses med (VS-U86 punkt 15, U-8 og 
     return u.kunnskapsdatoer.find((o) => o.id === id)?.dato ?? null;
   }
 
-  it('#2763 3: skjemaet viser 28.9 for et svar sendt 3.10, men kjernen leser svaret med 20.9', () => {
+  it('#2763 3: for et svar sendt 3.10 viser skjemaet 20.9, opplysningen kjernen leser svaret med (MM-U71)', () => {
     const s = medToDatoer();
-    expect(sisteKunnskapsdatoen(s.u())?.dato).toBe('2026-09-28');
+    expect(kunnskapsdatoenSvaretLesesMed(s.u(), '2026-10-03')?.dato).toBe('2026-09-20');
     expect(kjernensDato(s, '2026-10-03')).toBe('2026-09-20');
   });
 
-  it('#2763 3, kontrollsak: for et svar sendt 4.10, dagen datoen ble oppgitt, viser skjemaet det kjernen leser', () => {
+  it('#2763 3, kontrollsak: for et svar sendt 4.10, dagen datoen ble oppgitt, viser skjemaet 28.9, som kjernen leser', () => {
     const s = medToDatoer();
-    expect(sisteKunnskapsdatoen(s.u())?.dato).toBe('2026-09-28');
+    expect(kunnskapsdatoenSvaretLesesMed(s.u(), '2026-10-04')?.dato).toBe('2026-09-28');
     expect(kjernensDato(s, '2026-10-04')).toBe('2026-09-28');
+  });
+
+  it('et svar fra løsningen leses med totalentreprenørens siste opplysning', () => {
+    const s = medToDatoer();
+    expect(kunnskapsdatoenSvaretLesesMed(s.u(), null)).toEqual(sisteKunnskapsdatoen(s.u()));
+    expect(kunnskapsdatoenSvaretLesesMed(s.u(), null)?.dato).toBe('2026-09-28');
   });
 });
 
@@ -281,18 +316,25 @@ describe('4. fristene som kan stå i et fristkrav (VS-U88 punkt 12)', () => {
     });
   });
 
-  it('#2763 4b: fristen fra forrige versjon får nytt navn, og en ny frist får det gamle: skjemaet slipper den gjennom, og kjernen avviser kravet uten feltmarkering', () => {
+  /** Skjemaet med kjernens avvisning av fristene, som `Fristkrav` gir det. */
+  const medKjernen = (s: Sak, v: Fristkravvalg) =>
+    manglerIFristkravet(
+      v,
+      'fk',
+      (p) => p.navn,
+      null,
+      fristeneIKravetStrider(fristkravet(v) as { innhold: Data }, sakenNaa(s.u()))
+    );
+
+  it('#2763 4b: fristen fra forrige versjon får nytt navn, og en ny frist får det gamle: skjemaet markerer navnet i den nye, og kjernen avviser kravet (KA-U79)', () => {
     const { s, v } = nyVersjon('Sluttfristen');
     v.frister[0]!.navn = 'Delfristen';
-    expect({
-      skjemaet: manglerIFristkravet(v, 'fk', (p) => p.navn),
-      kjernen: s.avvisning('TE', fristkravet(v) as Data),
-    }).toEqual({
-      skjemaet: [],
-      kjernen: {
-        regel: 'FRISTENE',
-        melding: 'Kravversjonen har fristen 7 Sluttfristen to ganger.',
-      },
+    expect(markert(medKjernen(s, v), v)).toEqual([
+      [1, `fk-navn-${v.frister[1]!.noekkel}`, FRISTKRAV.harStaattFoer],
+    ]);
+    expect(s.avvisning('TE', fristkravet(v) as Data)).toEqual({
+      regel: 'FRISTENE',
+      melding: 'Kravversjonen har fristen 7 Sluttfristen to ganger.',
     });
   });
 
@@ -300,9 +342,39 @@ describe('4. fristene som kan stå i et fristkrav (VS-U88 punkt 12)', () => {
     const { s, v } = nyVersjon('Milepælen');
     v.frister[0]!.navn = 'Delfristen';
     expect({
-      skjemaet: manglerIFristkravet(v, 'fk', (p) => p.navn),
+      skjemaet: medKjernen(s, v),
       kjernen: s.avvisning('TE', fristkravet(v) as Data),
     }).toEqual({ skjemaet: [], kjernen: null });
+  });
+
+  it('en avvisning skjemaet alt har markert, gir ikke en mangel til i raden', () => {
+    const { s, v } = nyVersjon('Sluttfristen');
+    v.frister[0]!.trukket = true;
+    expect(markert(medKjernen(s, v), v)).toEqual([
+      [1, `fk-navn-${v.frister[1]!.noekkel}`, FRISTKRAV.sammeNavn],
+    ]);
+  });
+
+  it('en mangel i et annet felt i raden tar ikke bort markeringen av navnet', () => {
+    const { s, v } = nyVersjon('Sluttfristen');
+    v.frister[0]!.navn = 'Delfristen';
+    v.frister[1]!.dager = '';
+    expect(markert(medKjernen(s, v), v)).toEqual([
+      [1, `fk-dager-${v.frister[1]!.noekkel}`, FRISTKRAV.manglerDager],
+      [1, `fk-navn-${v.frister[1]!.noekkel}`, FRISTKRAV.harStaattFoer],
+    ]);
+  });
+
+  it('fristen fra forrige versjon er utelatt uten å trekkes: skjemaet viser kjernens avvisning ved fristene, og kjernen avviser kravet (KA-U76)', () => {
+    const { s, v } = nyVersjon('Delfristen');
+    v.frister.splice(0, 1);
+    expect(s.avvisning('TE', fristkravet(v) as Data)).toEqual({
+      regel: 'FRISTENE',
+      melding: 'Kravversjonen mangler 7 Sluttfristen uten at den er trukket.',
+    });
+    expect(medKjernen(s, v).map((m) => [m.felt, m.tekst])).toEqual([
+      ['fk-legg-til', FRISTKRAV.fristeneStrider('mangler 7 Sluttfristen uten at den er trukket')],
+    ]);
   });
 
   it('kontrollsak: med ulike navn godtar både skjemaet og kjernen kravet', () => {

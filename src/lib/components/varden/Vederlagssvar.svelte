@@ -73,7 +73,7 @@
     brevet,
     brevMedElement,
     nyttSvarIUtkastet,
-    sisteKunnskapsdatoen,
+    kunnskapsdatoenSvaretLesesMed,
     standpunktene,
   } from './lesing';
   import { forhaandsvistSvar, type Korrespondansevalg } from './korrespondansen';
@@ -189,8 +189,8 @@
         : SKJEMA.godkjennAlleFormerBlandet
   );
   const stoppet = $derived(hinder !== null);
-  // U-9 i BF-48: TEs siste opplysning om datoen etter § 34.1.3 ved svaret på kravet med posten.
-  const sisteKunnskapsdato = $derived(sisteKunnskapsdatoen(u));
+  // U-9 i BF-48, MM-U71: TEs opplysning om datoen etter § 34.1.3 som svaret leses med.
+  const kunnskapsdato = $derived(kunnskapsdatoenSvaretLesesMed(u, sendt));
 
   // Brevet ved siden av skjemaet tar plassen til støttekortet (`Brevskjema`).
   let vedSiden = $state(false);
@@ -686,7 +686,7 @@
 
 {#snippet kunnskapsdatokortet()}
   <Stoettekort id={`${uid}-kunnskapsdato`} tittel={KUNNSKAPSDATO.stoettetittel}>
-    <p class="kunnskapsdato">{KUNNSKAPSDATO.iSvaret(sisteKunnskapsdato)}</p>
+    <p class="kunnskapsdato">{KUNNSKAPSDATO.iSvaret(kunnskapsdato)}</p>
   </Stoettekort>
 {/snippet}
 
@@ -1034,7 +1034,7 @@
         <!-- U-9 i BF-48: datoen står ved valget når kortet står under skjemaet (smal skjerm) eller
            ikke vises (brevet ved siden av). Valget viser til den også når den er skjult. -->
         <p class="kunnskapsdato" class:smal={!vedSiden} id={`${uid}-kunnskapsdato-ved-valget`}>
-          {KUNNSKAPSDATO.iSvaret(sisteKunnskapsdato)}
+          {KUNNSKAPSDATO.iSvaret(kunnskapsdato)}
         </p>
         <Varseldatoer {u} gjelder={varseletFoerBrevet(paaDagen, '34.1.3')} svaretSendt={sendt} />
         <Gjelderhvis

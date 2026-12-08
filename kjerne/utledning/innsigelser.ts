@@ -100,6 +100,29 @@ export function innsigelseneFoer(p: SakenPaaDagen, spor: Spor): InnsigelseFoer[]
 export const standpunkteneTilVarslene = (p: SakenPaaDagen): StandpunktTilVarselet[] =>
   standpunkteneISvarene(p, svareneFoer(p, 'vederlag'));
 
+/**
+ * Byggherrens standpunkt til varselet `gjelder` etter § 33.4 før brevet, som visningen viser: en
+ * innsigelse som står, med brevet den først ble gjort gjeldende i (`paaberopelsenSomStaar`), ellers
+ * «i tide» i det siste svaret, i rekkefølgen svarene ble sendt (OV-U123), eller `null`.
+ */
+export function standpunktetTilFristvarselet(
+  p: SakenPaaDagen,
+  gjelder: string
+): { iTide: boolean; dokument: string } | null {
+  const svarene = svareneFoer(p, 'frist');
+  const innsigelsen = paaberopelsenSomStaar(svarene, '33.4', gjelder);
+  if (innsigelsen !== undefined) return { iTide: false, dokument: innsigelsen };
+  const siste = svarene
+    .filter(({ s }) =>
+      s.standpunkter.some(
+        (x) => x.art === 'rettidighet' && x.hjemmel === '33.4' && x.gjelder === gjelder
+      )
+    )
+    .sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0))
+    .at(-1);
+  return siste ? { iTide: true, dokument: siste.s.dokument } : null;
+}
+
 /** Innsigelsene før brevet i hvert spor, som skrivingen gir frysingen og brevteksten. */
 export const innsigelseneISporene = (p: SakenPaaDagen): Record<Spor, InnsigelseFoer[]> => ({
   forhold: innsigelseneFoer(p, 'forhold'),

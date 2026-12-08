@@ -105,7 +105,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   ],
   // KA-U76, KA-U79: versjonsregelen for fristene i kravet, og hvilken frist i kontrakten som har
   // stått med hvilken `id`.
-  ['spor/frist/utledning.ts', 'predikat', 'fristeneStrider', ['spor/frist/kommando.ts']],
+  ['spor/frist/utledning.ts', 'predikat', 'stridenIFristene', ['spor/frist/kommando.ts']],
   [
     'spor/frist/utledning.ts',
     'relasjon',
@@ -113,7 +113,14 @@ export const UTLEDNINGEN: Lesbar[] = [
     ['spor/frist/kommando.ts', 'spor/frist/tekst.ts'],
   ],
   ['spor/frist/utledning.ts:fristeneISporet', 'relasjon', 'forrige sist eier'],
-  ['spor/frist/utledning.ts:fristeneStrider', 'kommando', 'frister trekker'],
+  ['spor/frist/utledning.ts:stridenIFristene', 'kommando', 'frister trekker'],
+  // #2763 4b: grunnen og fristen som står to ganger, så skjemaet kan markere raden.
+  [
+    'spor/frist/utledning.ts:stridenIFristene',
+    'predikat',
+    'grunn toGanger',
+    ['spor/frist/utledning.ts:fristeneStrider', 'spor/frist/kommando.ts:fristeneIKravetStrider'],
+  ],
   ['Fristinndata', 'kommando', 'id frist_id nummer navn', ['spor/frist/utledning.ts']],
   ['spor/frist/kommando.ts:fristeneSomLagres(innhold)', 'kommando', 'frister'],
   ['spor/frist/kommando.ts:fristeneSomLagres(p)', 'kommando', 'id frist_id dager'],
@@ -437,6 +444,8 @@ export const UTLEDNINGEN: Lesbar[] = [
   ],
   // #2750: innsamleren for innsigelsene før brevet, og regelen i vederlaget den gir svarene til.
   ['SvaretFoer', 'relasjon', 's'],
+  // OV-U123: «i tide» i svaret som ble sendt sist, som visningen viser.
+  ['SvaretFoer', 'relasjon', 'dag', ['utledning/innsigelser.ts:standpunktetTilFristvarselet']],
   ['spor/vederlag/utledning.ts', 'relasjon', 'standpunkteneISvarene', ['utledning/innsigelser.ts']],
   ['spor/vederlag/utledning.ts:standpunkteneISvarene', 'relasjon', 's'],
   ['utledning/innsigelser.ts:innsigelseneFoer', 'relasjon', 'gjelder hjemmel'],

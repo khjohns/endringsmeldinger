@@ -158,7 +158,7 @@ export const FORMATET: Lesbar[] = [
       'spor/vederlag/kommando.ts:kunnskapsdatoenErOppgitt',
       'spor/vederlag/kommando.ts:kontrollerKunnskapsdatoen',
       'kommandoer/skriving.ts:brevtekstFor',
-      'utledning/utled.ts:settKunnskapsdatoene',
+      'utledning/utled.ts:kunnskapsdatoenSendtTil',
     ],
   ],
   [
@@ -320,7 +320,7 @@ export const FORMATET: Lesbar[] = [
     'spor/poster/utledning.ts',
     'predikat',
     'trekketStrider utelattUtenTrekk',
-    ['spor/frist/utledning.ts:fristeneStrider'],
+    ['spor/frist/utledning.ts:stridenIFristene'],
   ],
   // KA-U83: den særskilte vederlagsjusteringen mangler som en post uten trekk.
   [

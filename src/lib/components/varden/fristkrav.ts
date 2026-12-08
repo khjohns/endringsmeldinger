@@ -9,7 +9,7 @@
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import { utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
-import { fristnoekkel } from '#lib/kjernesak/fristsvar.ts';
+import { fristeneIKravetStrider, fristnoekkel } from '#lib/kjernesak/fristsvar.ts';
 import { heleDager } from './fristsvar';
 import { definert } from './kommandoer';
 import { korrespondansefeilene, registreringen, type Korrespondansevalg } from './korrespondansen';
@@ -138,12 +138,16 @@ export function fristkravet(
 /** Vedleggene kommandoen viser til, så kjernen kan lage brevet før sendingen (OV-U5). */
 export const vedleggIFristkravet = (v: Fristkravvalg) => vedleggskart(v.utenfor?.vedlegg ?? []);
 
-/** Det som mangler, med feltet det gjelder (`<prefiks>-<felt>`). Kjernen avviser det samme. */
+/**
+ * Det som mangler, med feltet det gjelder (`<prefiks>-<felt>`). Kjernen avviser det samme. `strid`
+ * er kjernens avvisning av fristene mot de tidligere kravversjonene (`fristeneIKravetStrider`).
+ */
 export function manglerIFristkravet(
   v: Fristkravvalg,
   prefiks: string,
   navnet: (p: Fristpostvalg) => string,
-  foresporsel: string | null = null
+  foresporsel: string | null = null,
+  strid: ReturnType<typeof fristeneIKravetStrider> = null
 ): Mangel[] {
   const ut: Mangel[] = [];
   const legg = (felt: string, tekst: string, ved?: string, post?: string) =>
@@ -190,7 +194,15 @@ export function manglerIFristkravet(
     const d = heleDager(p.dager);
     if (d === undefined) f('dager', FRISTKRAV.manglerDager);
     else if (d === 0) f('dager', FRISTKRAV.nullDager);
+    // KA-U79, #2763 4b: fristen har stått i en annen rad i kravet før (`fristeneIKravetStrider`).
+    const feltet = p.frist === 'annen' ? 'navn' : 'frist';
+    const merket = ut.some((m) => m.felt === `${prefiks}-${feltet}-${p.noekkel}`);
+    if (strid?.toGanger === med.indexOf(p) && !merket) f(feltet, FRISTKRAV.harStaattFoer);
   }
+  // #2763 4b: en avvisning som ikke gjelder én rad, står ved fristene med grunnen fra kjernen, når
+  // skjemaet ikke alt har markert en frist.
+  if (strid?.toGanger === null && !ut.length)
+    legg('legg-til', FRISTKRAV.fristeneStrider(strid.grunn));
   varselet();
   if (!v.begrunnelse.trim()) legg('begrunnelse', FRISTKRAV.manglerBegrunnelse);
   return ut;

@@ -1994,15 +1994,31 @@ function settKunnskapsdatoene(
   for (const b of Object.values(svar)) {
     if (b.svar.spor !== 'vederlag') continue;
     const svaret = versjonen(b.svar.id);
-    const sendt = dagen(b.svar);
     b.kunnskapsdato =
-      sisteKunnskapsdato({
-        kunnskapsdatoer: kunnskapsdatoer.filter(
-          (o) => versjonen(o.id) < svaret && !foerDagen(sendt, dagen(o))
-        ),
-      })?.id ?? null;
+      kunnskapsdatoenSendtTil(
+        kunnskapsdatoer.filter((o) => versjonen(o.id) < svaret),
+        dagen(b.svar),
+        dagen
+      )?.id ?? null;
   }
 }
+
+/** TEs siste opplysning om kunnskapsdatoen i `opplysningene`, sendt til og med dagen `sendt`. */
+const kunnskapsdatoenSendtTil = (
+  opplysningene: readonly Kunnskapsopplysning[],
+  sendt: string | null,
+  dagen: (o: Kunnskapsopplysning) => string | null
+): Kunnskapsopplysning | null =>
+  sisteKunnskapsdato({
+    kunnskapsdatoer: opplysningene.filter((o) => !foerDagen(sendt, dagen(o))),
+  });
+
+/**
+ * MM-U71 (U-8 i BF-48, VS-U86 punkt 15): TEs opplysning om kunnskapsdatoen et nytt svar i
+ * vederlaget sendt dagen `p.dag` leses med, som `Svarberegning.kunnskapsdato`, eller `null`.
+ */
+export const kunnskapsdatoenPaaDagen = (p: SakenPaaDagen): Kunnskapsopplysning | null =>
+  kunnskapsdatoenSendtTil(p.saken.kunnskapsdatoer, p.dag, (o) => datoenDetBleSendt(p.saken, o));
 
 /** Dagen et svar ble sendt (OV-U98), og om det står i et brev lagt til. */
 function dagene(journal: Domenehendelse[]) {

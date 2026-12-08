@@ -303,12 +303,23 @@ export function fristeneISporet(
  * trukket. `lagret` sier om innholdet er en lagret versjon, der serveren har satt `id`, og `andre` er
  * de andre kravversjonene i sporet (`fristeneISporet`).
  */
-export function fristeneStrider(
+export const fristeneStrider = (
   ny: { frister?: readonly Fristinndata[]; trekker?: readonly unknown[] },
   tidligere: readonly Pick<Krav, 'innhold'>[],
   lagret: boolean,
   andre: readonly Pick<Krav, 'innhold'>[]
-): string | null {
+): string | null => stridenIFristene(ny, tidligere, lagret, andre)?.grunn ?? null;
+
+/**
+ * Det `fristeneStrider` gir, med plassen i `ny.frister` til fristen som står to ganger når det er
+ * grunnen, ellers `null` (#2763 4b).
+ */
+export function stridenIFristene(
+  ny: { frister?: readonly Fristinndata[]; trekker?: readonly unknown[] },
+  tidligere: readonly Pick<Krav, 'innhold'>[],
+  lagret: boolean,
+  andre: readonly Pick<Krav, 'innhold'>[]
+): { grunn: string; toGanger: number | null } | null {
   const { forrige, sist, eier } = fristeneISporet(tidligere, andre);
   // KA-U79 og OV-U118: en frist er registrert når den var det i en kravversjon i `tidligere`.
   const sistITidligere = fristeneISporet(tidligere, []).sist;
@@ -317,31 +328,34 @@ export function fristeneStrider(
     const f = forrige.get(id);
     return `fristen ${f ? betegnelsen(f) : id}`;
   });
-  if (trekket) return trekket;
+  if (trekket) return { grunn: trekket, toGanger: null };
   const trukket = new Set(trekker);
   const noekler = new Set<string>();
   const med = new Set<string>();
-  for (const p of ny.frister ?? []) {
+  for (const [plass, p] of (ny.frister ?? []).entries()) {
+    const strider = (grunn: string) => ({ grunn, toGanger: null });
+    const toGanger = () => ({ grunn: `har fristen ${omtalen(p)} to ganger`, toGanger: plass });
     const noekkel = fristnoekkel(p);
-    if (noekler.has(noekkel)) return `har fristen ${omtalen(p)} to ganger`;
+    if (noekler.has(noekkel)) return toGanger();
     noekler.add(noekkel);
     const id = p.id as string | undefined;
     if (id !== undefined && !sist.has(id) && !lagret)
-      return `har fristen ${id}, som ikke har stått i sporet`;
+      return strider(`har fristen ${id}, som ikke har stått i sporet`);
     const sto = eier.get(noekkel);
     // KA-U79: en frist uten `id` er raden den har stått i, og den raden kan være erstattet siden.
     const rad = id ?? sto;
     const kjent = rad === undefined ? undefined : sistITidligere.get(rad);
     if (kjent?.frist_id !== undefined && p.frist_id !== kjent.frist_id)
-      return `bytter den registrerte fristen ${betegnelsen(kjent)} med en annen frist`;
+      return strider(`bytter den registrerte fristen ${betegnelsen(kjent)} med en annen frist`);
     // KA-U76: en frist som har stått i sporet, beholder raden sin.
     if (id !== undefined && sto !== undefined && sto !== id)
-      return `gir fristen ${omtalen(p)} en ny rad, men den har stått i sporet før`;
+      return strider(`gir fristen ${omtalen(p)} en ny rad, men den har stått i sporet før`);
     if (rad === undefined) continue;
-    if (med.has(rad)) return `har fristen ${omtalen(p)} to ganger`;
+    if (med.has(rad)) return toGanger();
     med.add(rad);
-    if (trukket.has(rad)) return `både tar med og trekker fristen ${omtalen(p)}`;
+    if (trukket.has(rad)) return strider(`både tar med og trekker fristen ${omtalen(p)}`);
   }
   // KA-U76.
-  return utelattUtenTrekk(forrige, (id) => med.has(id) || trukket.has(id), betegnelsen);
+  const utelatt = utelattUtenTrekk(forrige, (id) => med.has(id) || trukket.has(id), betegnelsen);
+  return utelatt === null ? null : { grunn: utelatt, toGanger: null };
 }

@@ -4,6 +4,7 @@
  * punkt 31–34.
  */
 
+import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { elementenesSpor, handlinger } from '../kommandoer/handlinger.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
@@ -25,6 +26,7 @@ import {
 } from './brevsak.ts';
 import { SOM_BREV } from './brevet.ts';
 import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
+import { standpunktetTilFristvarselet } from '../utledning/innsigelser.ts';
 
 const brev2 = 'brev K201-KOE-017-02 av 3. oktober 2026';
 const brev3 = 'brev K201-KOE-017-03 av 4. oktober 2026';
@@ -387,5 +389,58 @@ describe('forespørselen etter punkt 33.6.2 fastholder innsigelsen i svaret på 
     });
     s.send('BH', foresporsel);
     expect(brevet(s)).not.toContain('fastholder');
+  });
+});
+
+describe('byggherrens standpunkt til varselet etter punkt 33.4 før et nytt svar på det (VS-U96 punkt 33 og 34, OV-U123)', () => {
+  /** Et svar på varselet, lagt til og oppgitt sendt `sendt`, som revisjon av det siste svaret når det finnes. */
+  function lagtTil(s: ReturnType<typeof sak>, varsel: string, iTide: boolean, sendt: string) {
+    const forrige = s.u().spor.frist.svarPaaVarsler.at(-1);
+    const paa = svar('frist', varsel, { varslet_i_tide: iTide }, {}, null);
+    return s.send('BH', {
+      ...(forrige
+        ? { type: 'revisjon', erstatter: forrige.id, svar: paa }
+        : { type: 'brev', svar: [paa] }),
+      ...SOM_BREV,
+      sendt,
+      dokumentasjon: [randomUUID()],
+    }).event_id;
+  }
+
+  it('#2763 1: innsigelsen gjentatt i en revisjon oppgitt sendt før svaret den erstatter, står med revisjonen, som ble sendt først', () => {
+    const { s, varsel } = medVarselet();
+    lagtTil(s, varsel, false, '2026-10-04');
+    const s2 = lagtTil(s, varsel, false, '2026-10-03');
+    expect(standpunktetTilFristvarselet(sakenNaa(s.u()), varsel)).toEqual({
+      iTide: false,
+      dokument: s2,
+    });
+  });
+
+  it('#2763 1: innsigelsen gitt opp i S2 og gjentatt i en revisjon oppgitt sendt før S2, er gitt opp, og «i tide» står med S2', () => {
+    const { s, varsel } = medVarselet();
+    lagtTil(s, varsel, false, '2026-10-03');
+    const s2 = lagtTil(s, varsel, true, '2026-10-05');
+    lagtTil(s, varsel, false, '2026-10-04');
+    expect(standpunktetTilFristvarselet(sakenNaa(s.u()), varsel)).toEqual({
+      iTide: true,
+      dokument: s2,
+    });
+  });
+
+  it('kontrollsak: med revisjonen oppgitt sendt etter S2 står innsigelsen igjen, med revisjonen', () => {
+    const { s, varsel } = medVarselet();
+    lagtTil(s, varsel, false, '2026-10-03');
+    lagtTil(s, varsel, true, '2026-10-05');
+    const s3 = lagtTil(s, varsel, false, '2026-10-06');
+    expect(standpunktetTilFristvarselet(sakenNaa(s.u()), varsel)).toEqual({
+      iTide: false,
+      dokument: s3,
+    });
+  });
+
+  it('uten svar på varselet er det ikke noe standpunkt', () => {
+    const { s, varsel } = medVarselet();
+    expect(standpunktetTilFristvarselet(sakenNaa(s.u()), varsel)).toBeNull();
   });
 });
