@@ -111,11 +111,20 @@ export interface Felles {
   hoder?: Record<string, string>;
 }
 
+/**
+ * Feltene en JSON-kropp kan ha. Ruteren avviser et felt utenom dem med 400 etter
+ * tilgangskontrollen, før behandleren kalles (sikkerhetsinvariantene i CLAUDE.md, #2765). Uten
+ * feltet kan kroppen ikke ha noen. `behandleren` er for en kropp med flere former, der
+ * behandleren prøver feltene for formen selv, med begrunnelsen.
+ */
+export type Kroppsfelt = ReadonlySet<string> | { behandleren: string };
+
 type Behandler<F> = (f: F, avh: Required<Avhengigheter>) => Promise<Svar>;
 
 /** En inngang med sesjon og prosjekttilgang (CLAUDE.md). */
 export interface Saksrute extends Felles {
   tilgang: Tilgang;
+  kroppsfelt?: Kroppsfelt;
   /** Kroppen er en fil, som leses etter tilgangskontrollen og ikke tolkes som JSON. */
   fil?: true;
   behandle: Behandler<Forespoersel>;
@@ -136,6 +145,7 @@ export interface Prosjektrute extends Felles {
      */
     kontraktsrolle: 'lesing' | { ikke: string };
   };
+  kroppsfelt?: Kroppsfelt;
   behandle: Behandler<Prosjektforespoersel>;
 }
 
@@ -147,6 +157,7 @@ export interface Prosjektrute extends Felles {
 export interface Opprettelsesrute extends Felles {
   metode: 'GET' | 'POST' | 'DELETE';
   tilgang: { prosjektrolle: 'member'; kontraktsrolle: 'kreves'; nySak: string };
+  kroppsfelt?: Kroppsfelt;
   /** Kroppen er en fil, som leses etter tilgangskontrollen og ikke tolkes som JSON. */
   fil?: true;
   /** Bare TE bruker inngangen, med meldingen BH får (KT-U10). Prøves før en fil leses. */
@@ -174,6 +185,7 @@ export interface Godkjennerforespoersel {
 export interface Godkjennerrute extends Felles {
   metode: 'GET' | 'POST';
   tilgang: { utenMedlemskap: string };
+  kroppsfelt?: Kroppsfelt;
   behandle: Behandler<Godkjennerforespoersel>;
 }
 

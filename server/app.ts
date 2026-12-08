@@ -34,6 +34,7 @@ import {
   type FraSti,
 } from './autorisasjon.ts';
 import { INNLOGGINGSRUTER } from './innlogging.ts';
+import { ukjenteFeltmelding } from '../src/lib/kontroll/kroppsfelt.ts';
 import { feilsvar, FOR_STOR, lesInntil, reserveFor, svarhoder } from './inngang.ts';
 import { PROSJEKTRUTER } from './prosjekter.ts';
 import { SAKSLISTERUTER } from './saksliste.ts';
@@ -54,6 +55,7 @@ import {
   type Avhengigheter,
   type Felles,
   type Godkjennerrute,
+  type Kroppsfelt,
   type Opprettelsesrute,
   type Prosjektrute,
   type Rute,
@@ -63,6 +65,7 @@ import {
 } from './rutetyper.ts';
 
 const STORSTE_KROPP = 1_000_000;
+const UTEN_FELT: ReadonlySet<string> = new Set();
 
 async function lesKropp(
   foresporsel: IncomingMessage
@@ -149,12 +152,18 @@ export function lagServer(avh: Avhengigheter) {
     metode: Felles['metode'],
     foresporsel: IncomingMessage,
     fil: boolean,
+    kroppsfelt: Kroppsfelt | undefined,
     tilgang: (bruker: Bruker, nyttelast: unknown) => Promise<T>
   ) {
     const bruker = await krevInnlogging(full.datalag, foresporsel);
     const innhold = metode === 'GET' || fil ? { verdi: {} } : await lesKropp(foresporsel);
     const avgjort = await tilgang(bruker, 'feil' in innhold ? {} : innhold.verdi);
     if ('feil' in innhold) throw innhold.feil;
+    const ukjent =
+      erObjekt(innhold.verdi) && !(kroppsfelt && 'behandleren' in kroppsfelt)
+        ? ukjenteFeltmelding(innhold.verdi, kroppsfelt ?? UTEN_FELT)
+        : null;
+    if (ukjent) throw new Nektet(400, 'UGYLDIG_FORESPOERSEL', ukjent);
     return { bruker, avgjort, kropp: innhold.verdi };
   }
 
@@ -167,6 +176,7 @@ export function lagServer(avh: Avhengigheter) {
     metode: Felles['metode'],
     foresporsel: IncomingMessage,
     fraSti: FraSti,
+    kroppsfelt: Kroppsfelt | undefined,
     fil = false
   ) {
     const krav = 'kontraktsrolle' in tilgang ? tilgang.kontraktsrolle : undefined;
@@ -174,6 +184,7 @@ export function lagServer(avh: Avhengigheter) {
       metode,
       foresporsel,
       fil,
+      kroppsfelt,
       (bruker, nyttelast) =>
         krevProsjekttilgang(
           full.datalag,
@@ -203,7 +214,14 @@ export function lagServer(avh: Avhengigheter) {
   ): Promise<Svar> {
     const sakId = dekod(treff[1], 'Ukjent sak.')!;
     const ressurs = dekod(treff[2], 'Ukjent ressurs i saken.');
-    const f = await tilgangOgKropp(r.tilgang, r.metode, foresporsel, { sakId }, r.fil);
+    const f = await tilgangOgKropp(
+      r.tilgang,
+      r.metode,
+      foresporsel,
+      { sakId },
+      r.kroppsfelt,
+      r.fil
+    );
     const fil = r.fil ? await lesFil(foresporsel, f.side) : null;
     return r.behandle({ ...f, sakId, ressurs, fil }, full);
   }
@@ -214,7 +232,7 @@ export function lagServer(avh: Avhengigheter) {
     foresporsel: IncomingMessage
   ): Promise<Svar> {
     const ressurs = dekod(treff[1], 'Ukjent ressurs.');
-    const f = await tilgangOgKropp(r.tilgang, r.metode, foresporsel, UTEN_STI, r.fil);
+    const f = await tilgangOgKropp(r.tilgang, r.metode, foresporsel, UTEN_STI, r.kroppsfelt, r.fil);
     if (r.bareTE !== undefined && f.side?.rolle !== 'TE')
       return feilsvar(403, 'FORBIDDEN', r.bareTE);
     const fil = r.fil ? await lesFil(foresporsel, f.side) : null;
@@ -232,7 +250,8 @@ export function lagServer(avh: Avhengigheter) {
       r.tilgang,
       r.metode,
       foresporsel,
-      { prosjektId }
+      { prosjektId },
+      r.kroppsfelt
     );
     return r.behandle({ bruker, prosjekt, side, ressurs, kropp }, full);
   }
@@ -248,6 +267,7 @@ export function lagServer(avh: Avhengigheter) {
       r.metode,
       foresporsel,
       false,
+      r.kroppsfelt,
       (bruker) => krevGodkjennertilgang(full.datalag, full.catenda, foresporsel, bruker)
     );
     if (!erObjekt(kropp))
