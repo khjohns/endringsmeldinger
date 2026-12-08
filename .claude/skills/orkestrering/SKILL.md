@@ -76,8 +76,9 @@ Modellen og innsatsen for arbeidsøktene står i [modell.md](modell.md), som les
 ## Spørsmål og vedtak
 
 Hvordan domenespørsmålene stilles til oppdragsgiver, og hvordan svarene føres som
-vedtak, står i [vedtaksskillen](../vedtak/SKILL.md). Les den før en spørsmålsrunde og
-før en vedtaks-PR.
+vedtak, står i [vedtaksskillen](../vedtak/SKILL.md). Les den før en spørsmålsrunde, og
+les [kontroller.md](../vedtak/kontroller.md) før et spørsmål stilles og
+[vedtaks-pr.md](../vedtak/vedtaks-pr.md) før en vedtaks-PR føres.
 
 ## Milepæler og etiketter
 
@@ -87,10 +88,11 @@ rekkefølgen i AF-06 står i hovedplanen, ikke i issuet.
 ## Oppgavetypene
 
 Avgjør oppgavetypen før oppdraget skrives; den bestemmer skillene og kontrollene, og
-oppdraget sier hvilken det er. Kontrollene står i kilden tabellen viser til, og
-tabellen gjentar dem ikke (#1338).
+oppdraget sier hvilken det er.
 
 Tabellen står i [oppgavetyper.md](oppgavetyper.md), som leses når oppgavetypen avgjøres.
+Kolonnen «Kontrollene og reviewet» viser hvilken kilde som har kontrollene for hver
+oppgavetype. Reglene står i kilden, ikke i tabellen (#1338).
 
 En PR som blander typene, følger den strengeste.
 
