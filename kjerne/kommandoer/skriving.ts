@@ -237,33 +237,35 @@ function svar(
 /**
  * Fryser brevet i hvert svar i dokumentet (MM-U9, MM-U11 (opphevet av MM-U50)). Lagene i vederlag og frist
  * flyttes ned med lagene svaret på forholdet opptar foran dem: svaret i samme dokument,
- * ellers `gjeldende`, som i brevteksten (OV-U32, OV-U33, svaret i #1199). `kravet` gir kravet
+ * ellers svaret på påberopelsen svaret viser til, på dagen `p` (`svaretPaaForholdetPaaDagen`),
+ * som i brevteksten (OV-U32, OV-U33, svaret i #1199, K7 i #2090). `kravet` gir kravet
  * svaret gjelder, og `foer` byggherrens innsigelser mot varslene i hvert spor som står før brevet
  * (`innsigelseneFoer`, `sammenfallet`).
  */
 function frysSvarene(
   svarene: Data[],
-  gjeldende: Svar | null,
+  p: SakenPaaDagen,
   paaberopelse: (s: Data) => Krav | null | undefined,
   kravet: (s: Data) => Krav | undefined,
   foer: Readonly<Record<Spor, readonly InnsigelseFoer[]>>,
   kjerne: Kjerne
 ): void {
   const g = svarene.find((s) => s.spor === 'forhold');
-  let forskyvning = gjeldende
-    ? lagFraForholdet(gjeldende, gjeldende.beslutningsgrunnlag.virkninger)
-    : 0;
+  let iBrevet: number | null = null;
   if (g) {
     const frosset = frys(g, paaberopelse(g), kjerne.regler, 0);
     g.beslutningsgrunnlag = lagret(frosset);
     const innhold = { spor: 'forhold' as const, standpunkter: standpunkterISvaret('forhold', g) };
-    forskyvning = lagFraForholdet({ ...innhold, utregning: {} }, frosset.virkninger);
+    iBrevet = lagFraForholdet({ ...innhold, utregning: {} }, frosset.virkninger);
   }
-  for (const s of svarene)
-    if (s !== g)
-      s.beslutningsgrunnlag = lagret(
-        frys(s, paaberopelse(s), kjerne.regler, forskyvning, kravet(s), foer[s.spor as Spor])
-      );
+  for (const s of svarene) {
+    if (s === g) continue;
+    const f = iBrevet === null ? svaretPaaForholdetPaaDagen(p, paaberopelse(s)) : null;
+    const forskyvning = iBrevet ?? (f ? lagFraForholdet(f, f.beslutningsgrunnlag.virkninger) : 0);
+    s.beslutningsgrunnlag = lagret(
+      frys(s, paaberopelse(s), kjerne.regler, forskyvning, kravet(s), foer[s.spor as Spor])
+    );
+  }
 }
 
 /** Innsigelsene for et dokument uten svar. */
@@ -286,7 +288,7 @@ function frosneSvar(
   const u = p.saken;
   frysSvarene(
     svarene,
-    svaretPaaForholdetPaaDagen(p),
+    p,
     (s) =>
       paaberopelseFor(
         {
@@ -1160,7 +1162,7 @@ export function frysBrev(rad: Journalrad, foer: Journalrad[], kjerne: Kjerne): v
   const p = sakenPaaDagen(utledJournal(foer, kjerne), dag);
   frysSvarene(
     (rad.data.svar ?? []) as Data[],
-    svaretPaaForholdetPaaDagen(p),
+    p,
     (s) => paaberopelse.find((k) => k.id === (s.spor === 'forhold' ? s.gjelder : s.paaberopelse)),
     (s) => kravene.find((k) => k.id === s.gjelder),
     innsigelseneISporene(p),

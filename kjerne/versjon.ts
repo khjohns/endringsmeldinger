@@ -7,7 +7,7 @@ import { GJELDENDE_REGLER, type Regelsett } from './regler/regelsett.ts';
  * Økes ved enhver endring i kjernen utenom `regler/` og testene som kan gi et
  * annet resultat, også en feilretting. Regelversjonsvakten i CI krever det.
  */
-export const PROJEKSJONSVERSJON = 271;
+export const PROJEKSJONSVERSJON = 272;
 
 export interface Kjerne {
   regler: Regelsett;

@@ -456,8 +456,8 @@ export const KOMMANDOENE: Lesbar[] = [
     'relasjon',
     'svaretPaaForholdetPaaDagen',
     [
-      'kommandoer/skriving.ts:frosneSvar',
-      'kommandoer/skriving.ts:frysBrev',
+      // K7 i #2090: hvert svar fryses mot påberopelsen det viser til.
+      'kommandoer/skriving.ts:frysSvarene',
       // #2090: forhåndsvisningen av et svar lagt til leser lagene fra det samme.
       'kommandoer/utkastlag.ts:lageneIUtkastet',
     ],
