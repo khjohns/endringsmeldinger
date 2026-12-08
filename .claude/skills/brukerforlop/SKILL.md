@@ -89,11 +89,11 @@ er» i [vedtaksskillen](../vedtak/SKILL.md).
 
 ## Bestillingen
 
-Innholdet står i [bestilling.md](bestilling.md), som leses når en bestilling for et forløp skrives.
+Les [bestilling.md](bestilling.md) når en bestilling for et forløp skrives.
 
 ## Prototypen
 
-Innholdet står i [prototypen.md](prototypen.md), som leses når en prototype for et nytt mønster lages.
+Les [prototypen.md](prototypen.md) når en prototype for et nytt mønster lages.
 
 ## Gjennomgang i runder
 
@@ -156,4 +156,4 @@ visningen» i orkestreringsskillen; episoden står i
 
 ## Sammenligne en bygget visning
 
-Innholdet står i [sammenligne.md](sammenligne.md), som leses når en bygget visning sammenlignes med forløpet.
+Les [sammenligne.md](sammenligne.md) når en bygget visning sammenlignes med forløpet.
