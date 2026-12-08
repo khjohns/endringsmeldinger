@@ -7139,8 +7139,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        'kravpostvarseletStrider(k, krav.slice(0, i), foer, eldre(k));',
-        'kravpostvarseletStrider(k, krav.slice(0, i), foer, []);',
+        'kravpostvarseletStrider(k, krav.slice(0, i), foer(k), eldre(k));',
+        'kravpostvarseletStrider(k, krav.slice(0, i), foer(k), []);',
       ],
     ],
     mal: ['en lagret versjon som viser til et annet varsel for P1 enn brevet før den'],
