@@ -14,8 +14,8 @@ param bildetag string
 @description('Nivået på planen for App Service.')
 param appServiceSku string = 'B1'
 
-@description('Nivået på basen. S0 kan ikke speiles til Fabric; S3 er det minste DTU-nivået som kan.')
-@allowed(['S0', 'S1', 'S2', 'S3'])
+@description('Nivået på basen. Basic er nok til tidlig test. S0–S2 kan ikke speiles til Fabric; S3 er det minste DTU-nivået som kan.')
+@allowed(['Basic', 'S0', 'S1', 'S2', 'S3'])
 param sqlSku string = 'S0'
 
 @description('Visningsnavnet på Entra-gruppen som administrerer SQL-serveren.')
@@ -36,11 +36,19 @@ param entraClientId string = ''
 param entraAuthority string = ''
 param hrTenantId string = ''
 
+@description('Kontaktperson eller team for ressursene (vises som tag i Azure).')
+param eier string = ''
+
 var token = toLower(uniqueString(subscription().id, resourceGroup().id, environmentName))
-var tagger = {
-  'azd-env-name': environmentName
-  system: 'endringsmeldinger'
-}
+var tagger = union(
+  {
+    'azd-env-name': environmentName
+    system: 'endringsmeldinger'
+    miljo: environmentName
+    kilde: 'github.com/khjohns/endringsmeldinger'
+  },
+  empty(eier) ? {} : { eier: eier }
+)
 
 resource logg 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
   name: 'log-koe-${environmentName}-${take(token, 6)}'
@@ -112,7 +120,7 @@ resource base 'Microsoft.Sql/servers/databases@2023-08-01-preview' = {
   tags: tagger
   sku: {
     name: sqlSku
-    tier: 'Standard'
+    tier: sqlSku == 'Basic' ? 'Basic' : 'Standard'
   }
   properties: {
     collation: 'Latin1_General_100_BIN2_UTF8'
@@ -151,6 +159,7 @@ resource webapp 'Microsoft.Web/sites@2024-04-01' = {
       ftpsState: 'Disabled'
       minTlsVersion: '1.2'
       http20Enabled: true
+      healthCheckPath: '/health'
     }
   }
 }
@@ -185,6 +194,26 @@ var valgfrie = union(
 
 var serverensInnstillinger = union(grunninnstillinger, entrainnstillinger, valgfrie)
 
+var serverensInnstillingNavn = concat(
+  [
+    'KOE_LYTTEADRESSE'
+    'KOE_DATALAG_TILKOBLING'
+    'AUTH_FRONTEND_URL'
+    'CATENDA_LOGIN_REDIRECT_URI'
+    'CATENDA_CLIENT_ID'
+    'CATENDA_CLIENT_SECRET'
+    'WEBHOOK_SECRET_PATH'
+  ],
+  empty(entraClientId) ? [] : [
+    'ENTRA_CLIENT_ID'
+    'ENTRA_CLIENT_SECRET'
+    'ENTRA_AUTHORITY'
+    'ENTRA_REDIRECT_URI'
+  ],
+  empty(catendaNettadresse) ? [] : ['CATENDA_NETTADRESSE'],
+  empty(hrTenantId) ? [] : ['HR_TENANT_ID']
+)
+
 resource innstillinger 'Microsoft.Web/sites/config@2024-04-01' = {
   parent: webapp
   name: 'appsettings'
@@ -215,7 +244,7 @@ resource serveren 'Microsoft.Web/sites/sitecontainers@2024-04-01' = {
     isMain: false
     targetPort: '8090'
     authType: 'SystemIdentity'
-    environmentVariables: [for navn in objectKeys(serverensInnstillinger): { name: navn, value: navn }]
+    environmentVariables: [for navn in serverensInnstillingNavn: { name: navn, value: navn }]
   }
 }
 

@@ -9,7 +9,7 @@ avgjort, og spørsmålene til IKT står i #78.
 | Ressurs | Merknad |
 | --- | --- |
 | App Service-plan (Linux) og webapp | To containere: nginx (`Dockerfile`, port 8080) foran TS-serveren (`Dockerfile.ts-serveren`, port 8090) på samme vert. «Always On» for jobbløkka |
-| Azure SQL, server og basen `koe` | Bare Entra-pålogging. Sorteringen `Latin1_General_100_BIN2_UTF8`. Nivået er `SQL_SKU` |
+| Azure SQL, server og basen `koe` | Bare Entra-pålogging. Sorteringen `Latin1_General_100_BIN2_UTF8`. Nivået er `SQL_SKU` (`Basic` for tidlig test, `S0` standard, `S3` for Fabric-speiling) |
 | Container Registry (Basic) | Webappen henter bildene med sin managed identity (AcrPull) |
 | Key Vault | Hemmelighetene. Webappen leser dem som Key Vault-referanser |
 | Log Analytics | Konsollen og plattformloggen fra webappen. Ikke HTTP-loggen, som ville lagret hemmeligheten i stien til webhooken (INT-01) |
@@ -35,7 +35,8 @@ nytt. Appen starter likevel ikke før stegene under er gjort.
 1. **Hemmelighetene** legges i Key Vault med disse navnene: `catenda-client-secret`,
    `webhook-secret-path` og, med Entra-innloggingen, `entra-client-secret`. Den som
    legger dem inn, trenger rollen «Key Vault Secrets Officer». En referanse som ikke
-   løses, blir stående som tekst i appen.
+   løses, blir stående som tekst i appen — la `CATENDA_CLIENT_ID` stå tom til
+   `catenda-client-secret` er lagt inn i hvelvet.
 2. **Migrasjonene** anvendes med runneren i `server/migrering.ts`, som `dbo` (A8 og A9 i
    #78). Det finnes ikke noe kommandolinjeverktøy for runneren ennå. Serveren starter ikke
    mot en base som ikke er migrert.
@@ -62,7 +63,7 @@ webappen. `azd deploy` brukes ikke, fordi bildene og taggen står i `main.bicep`
 
 ## Ikke prøvd
 
-Ingenting her er kjørt mot Azure, og Bicep er ikke kompilert.
+`infra/main.bicep` kompilerer med `az bicep build`, men ressursene er ikke provisjonert mot Azure ennå. Hooks i `azure.yaml` gjelder `posix` (Linux/GitHub Actions) og kjøres ikke automatisk på Windows.
 
 - Om managed identity når TS-serveren når den kjører som sidecar. Tilkoblingsstrengen
   bruker `Authentication=Active Directory Integrated`, som `mssql` gjør om til
