@@ -52,14 +52,6 @@ export function erByggherrensPaalegg(
   return hovedkategori === ENDRING && BYGGHERRENS_PAALEGG.some((u) => u === underkategori);
 }
 
-export function erPrekludert(
-  hovedkategori: string | null,
-  underkategori: string | null,
-  varsletITide: boolean | null
-): boolean {
-  return erEndringMedVarslingsplikt(hovedkategori, underkategori) && varsletITide === false;
-}
-
 export function gyldigeResultater(
   hovedkategori: string | null,
   underkategori: string | null
@@ -80,46 +72,6 @@ export const kanFrafalle = (
 ): boolean => f.resultater.includes('paalegg_frafalt') && !(f.varslingsplikt && forSent);
 
 export type Subsidiaergrunn = 'avslaatt' | 'prekludert';
-
-/** M1: standpunktet i et svar på vederlag eller frist, utledet av forholdet. */
-export interface Standpunkt {
-  subsidiaert: boolean;
-  hovedgrunn: Subsidiaergrunn | null;
-  aarsaker: Subsidiaergrunn[];
-}
-
-export interface ForholdForStandpunkt {
-  resultat: Forholdsresultat | null;
-  hovedkategori: string | null;
-  underkategori: string | string[] | null;
-  varsletITide: boolean | null;
-}
-
-/**
- * Preklusjonen er hovedgrunnen når begge gjelder (vedtaket 05.10 om avslag
- * sammen med § 32.2). Et svar som var subsidiært da svaret på påberopelsen falt,
- * forblir det til sporet eller forholdet besvares igjen (`tilNyttSvar`).
- * Frafall er ikke avslag, men en § 32.2-preklusjon gjelder også ved frafall (#235).
- */
-export function standpunkt(
-  forhold: ForholdForStandpunkt,
-  tilNyttSvar: Subsidiaergrunn | null
-): Standpunkt {
-  if (tilNyttSvar !== null)
-    return { subsidiaert: true, hovedgrunn: tilNyttSvar, aarsaker: [tilNyttSvar] };
-  const aarsaker: Subsidiaergrunn[] = [];
-  if (
-    erPrekludert(
-      forhold.hovedkategori,
-      foersteUnderkategori(forhold.underkategori),
-      forhold.varsletITide
-    )
-  ) {
-    aarsaker.push('prekludert');
-  }
-  if (forhold.resultat === 'avslaatt') aarsaker.push('avslaatt');
-  return { subsidiaert: aarsaker.length > 0, hovedgrunn: aarsaker[0] ?? null, aarsaker };
-}
 
 /** Hvorfor svaret på forholdet må ha en begrunnelse (D-7). */
 export type Begrunnelseskrav = 'for_sent' | 'avslag';
