@@ -113,49 +113,7 @@ oppdragsgiver.
 
 ## Kontrollene før spørsmålene stilles
 
-- **Kontroller belegget før du spør.** Sitater fra vedtak og NS 8407 skal være
-  ordrette og hele setninger, og de føres som `sitat` i registeret
-  ([vakttestene](../../../docs/vedtaksregister/README.md#vakttestene)). NS 8407-teksten er opphavsrettsbeskyttet og ligger
-  i det private repoet `khjohns/kontrakt`. Legg det til med `add_repo`, som kloner
-  det til `../kontrakt`, der verktøyet leser det, eller sett `NS8407_TEKST` til fila. Ellers
-  hoppes sitattestene over lokalt. Teksten legges aldri i dette repoet, i et issue eller i en PR
-  (#424). Påstander om koden i
-  spørsmålene kontrolleres av en subagent. En økt ser bare det den har lett
-  etter.
-- **Prøv hvert alternativ mot vedtakene i vedtaksfila, én gang, når spørsmålet
-  stilles.** Det er skjønn og ingen vakttest ser det. En subagent gjør det, med
-  kildene: strider alternativet mot et vedtak, og stemmer forholdet
-  (presiserer, utvider, snevrer inn, endrer, opphever) med spørsmålet? Et
-  alternativ som strider mot et vedtak, er enten feil eller et forslag om å
-  oppheve vedtaket, og det skal stå i alternativet. Forholdet skrives i
-  spørsmålet, så det følger svaret inn i registeret. Prøvingen er ikke slavisk:
-  et vedtak kan være feil. Funnene deles i fire typer: indre feil i
-  alternativet, motstrid der alternativet bør vike, motstrid der vedtaket bør
-  vike (med forholdet som må stå i alternativet), og en arbeidsflyt som er
-  riktig, men tungvint. En motstrid legges fram som et valg, og rettes ikke
-  automatisk med den nærmeste regelen som finnes.
-- **Prøv arbeidsflyten før vedtaksteksten skrives.** Når et spørsmål endrer hva
-  en bruker gjør i appen, prøver en subagent retningen med tre til fem konkrete
-  forløp, også forløp der brukeren angrer eller har gjort en feil. Utgangspunktet
-  er hva brukeren skal få gjort, ikke vedtakene som finnes. Den spør: kommer
-  brukeren i mål i appen, lønner det seg å svare uriktig på et kontrollspørsmål,
-  utløser en opplysning en rettslig handling ingen mente å gjøre, kan en part
-  utilsiktet tape en posisjon, og finnes det en blindvei? Tre grenser gjelder
-  likevel: appen tolker ikke fritekst (KA-U16), appen avgjør ikke det kontrakten
-  overlater til partene (MM-U12, opphevet av MM-U50), og en forenkling forklares med hva den koster
-  den andre parten. Ren ordlyd og samsvar mellom vedtak trenger ikke denne
-  prøvingen.
-- **Juridisk sparring.** Vil oppdragsgiver drøfte spørsmålene med en annen
-  modell eller en rådgiver, lag en selvstendig prompt med bakgrunnen,
-  prinsippene og spørsmålene, uten saksdata. Et svar fra sparringen gjelder
-  først når oppdragsgiver slutter seg til det, og det prøves mot vedtakene som
-  andre svar. Lagre svaret ordrett i en fil og la en subagent prøve det mot
-  vedtakene og koden før spørsmålene stilles.
-- **Den som stilte spørsmålet, retter det.** Finner kontrollen feil, sender
-  orkestratoren funnene til økta som stilte spørsmålet. Orkestratoren skriver
-  ikke spørsmålet om selv. Skriver orkestratoren likevel, går teksten gjennom
-  samme kontroll. Er spørsmålet stilt av kartleggingssubagenten (punkt 1 i
-  orkestreringsskillen), kjøres den på nytt med funnene.
+Kontrollene står i [kontroller.md](kontroller.md), som leses før et spørsmål stilles.
 
 ## Når spørsmålene stilles
 
@@ -203,50 +161,4 @@ autoritativ for dem og var avsnitt 3.1 i hovedplanen (#1020), gjennom
 [vedtaksregisteret](../../../docs/vedtaksregister/README.md). Arbeidsøktene
 skriver ikke der.
 
-- Svarene fra en spørsmålsrunde fører orkestratoren inn i én liten PR: én ny
-  post i `docs/vedtaksregister/vedtak.toml` per svar, med spørsmålet,
-  alternativene, det valgte, svaret ordrett, kilden, forholdet til andre poster,
-  sitatene og klassen etter testen i «Hva som er et vedtak». `python3 docs/verktoy/vedtaksregister.py` skriver raden i
-  vedtaksfila og henvisningen i Følge hos vedtaket forholdet gjelder. Skriv ikke
-  i vedtaksfila for hånd. PR-en merges før arbeids-PR-ene, som viser til ID-ene.
-  Da får parallelle PR-er ikke konflikt i vedtaksfila. Lenker et vedtak til et dokument i en
-  arbeids-PR, merges den PR-en først, så lenken virker.
-- En vedtakstekst skrives ikke om, verken når den føres eller etter merge.
-  [Vakttestene](../../../docs/vedtaksregister/README.md#vakttestene) i CI
-  erstatter kontrollrundene av vedtaksteksten. Det som krever skjønn, er
-  kontrollert én gang, da spørsmålet ble stilt («Kontrollene før spørsmålene stilles»). Kommer et svar som ikke
-  passer på et alternativ, stilles et oppfølgingsspørsmål.
-- **Samlevedtakene er unntaket** fra regelen over, i de samme tilfellene som under «Vedtak ved
-  behov». Et samlevedtak skriver regelen for et tema med nye ord og føres med forholdet
-  `samler` til vedtakene det samler. Formen, med kilden for hver setning og lista «Endret
-  innhold», står i svar 7 A i #1534 ([6623423185](https://github.com/khjohns/endringsmeldinger/issues/1534#issuecomment-6623423185)).
-  Løser samlevedtaket en motsigelse og endrer innholdet, opphever det i stedet (svar 4 A, [6623211248](https://github.com/khjohns/endringsmeldinger/issues/1534#issuecomment-6623211248)).
-  Står teksten i en blokk under tabellen, sier `folge`
-  `Teksten står under tabellen, i [tittel](#anker)`, så `--gjeldende` finner den. Vakttesten feiler ellers
-  ([README-fila for registeret](../../../docs/vedtaksregister/README.md#regelen-som-gjelder-nå)).
-  Kartleggingen av et samlevedtak holdes liten (#1065). Vurderingsfila
-  har høyst om lag 150 linjer for en ny versjon av et samlevedtak og om lag 250 for en ny
-  kjede, og den viser til punktene uten å gjengi dem. Alternativene prøves én gang mot
-  vedtakene, og funnene rettes én gang. Kodefunn fra kartleggingen står i
-  vurderingsfila og samles i én kommentar i issuet kartleggingen er en del av. De får
-  ikke egne issues før samlevedtaket er ført. Kartleggingsøkta følger «Hold hurtigbufferen
-  varm» i [arbeidsøkt-skillen](../arbeidsokt/SKILL.md#tid-og-kontekst). Regelen som
-  gjelder nå, slås opp med `vedtaksregister.py --gjeldende`, og postene og kjedene
-  etterprøves med `--vis` og `--kjede`. Subagentene følger
-  skillen [`subagenter`](../subagenter/SKILL.md).
-- Før vedtaks-PR-en merges, kontrollerer en subagent én gang `folge` i de nye
-  postene, hver endret `folge` i en importert post og hver ny eller endret
-  tekst i `etter` og `innledning` mot svarene ordrett. Den ser etter ord oppdragsgiver ikke har sagt, slutninger,
-  beskrivelser av dagens atferd uten belegg, og arbeidsstatus.
-- **Berørte forløp.** Føres et vedtak, kontrolleres [dekning.md](../../../docs/domenetabell/brukerforlop/dekning.md)
-  og bestillingene (`BF-xx.md`) mot vedtak-ID-en: viser et forløp til vedtaket, eller
-  burde det gjøre det? De berørte forløpene nevnes i vedtaks-PR-en.
-- **Berørt kode.** Oppheves, endres eller snevres et vedtak inn, sier oppdraget til
-  byggeøkta at koden for den gamle regelen fjernes, slik
-  [leveranseskillen](../leveranse/SKILL.md#under-implementering) sier.
-- Byggestatus føres ikke i `folge`. Den lages av `docs/verktoy/byggestatus.py`
-  av koden og issuene (#1021), og vakttesten melder ny
-  byggestatus i Følge. `folge` kan nevne issuet som bygger vedtaket, «Bygges i
-  #n», og visningen leser tilstanden derfra.
-- Merknaden om at et punkt i en arbeidspakke er levert, skriver orkestratoren i
-  en egen liten PR etter mergen.
+Reglene for å føre PR-en står i [vedtaks-pr.md](vedtaks-pr.md), som leses når PR-en føres.
