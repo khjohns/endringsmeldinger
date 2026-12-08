@@ -113,7 +113,7 @@ oppdragsgiver.
 
 ## Kontrollene før spørsmålene stilles
 
-Kontrollene står i [kontroller.md](kontroller.md), som leses før et spørsmål stilles.
+Les [kontroller.md](kontroller.md) før et spørsmål stilles.
 
 ## Når spørsmålene stilles
 
@@ -161,4 +161,4 @@ autoritativ for dem og var avsnitt 3.1 i hovedplanen (#1020), gjennom
 [vedtaksregisteret](../../../docs/vedtaksregister/README.md). Arbeidsøktene
 skriver ikke der.
 
-Reglene for å føre PR-en står i [vedtaks-pr.md](vedtaks-pr.md), som leses når PR-en føres.
+Les [vedtaks-pr.md](vedtaks-pr.md) før en vedtaks-PR føres.

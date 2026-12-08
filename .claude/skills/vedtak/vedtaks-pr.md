@@ -15,7 +15,7 @@ Del av [vedtaksskillen](SKILL.md). Leses når orkestratoren fører en vedtaks-PR
   erstatter kontrollrundene av vedtaksteksten. Det som krever skjønn, er
   kontrollert én gang, da spørsmålet ble stilt ([«Kontrollene før spørsmålene stilles»](kontroller.md)). Kommer et svar som ikke
   passer på et alternativ, stilles et oppfølgingsspørsmål.
-- **Samlevedtakene er unntaket** fra regelen over, i de samme tilfellene som under [«Vedtak ved behov»](SKILL.md#hva-som-er-et-vedtak). Et samlevedtak skriver regelen for et tema med nye ord og føres med forholdet
+- **Samlevedtakene er unntaket** fra regelen over, i de samme tilfellene som under «Vedtak ved behov» i [«Hva som er et vedtak»](SKILL.md#hva-som-er-et-vedtak). Et samlevedtak skriver regelen for et tema med nye ord og føres med forholdet
   `samler` til vedtakene det samler. Formen, med kilden for hver setning og lista «Endret
   innhold», står i svar 7 A i #1534 ([6623423185](https://github.com/khjohns/endringsmeldinger/issues/1534#issuecomment-6623423185)).
   Løser samlevedtaket en motsigelse og endrer innholdet, opphever det i stedet (svar 4 A, [6623211248](https://github.com/khjohns/endringsmeldinger/issues/1534#issuecomment-6623211248)).

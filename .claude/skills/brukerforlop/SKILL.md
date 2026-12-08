@@ -63,7 +63,7 @@ Prototypen og forløpet i demoruta viser til punktene i bestillingen og gjentar 
    Bredden på 390 px rapporteres, men stopper ikke, fordi mobil ikke er prioritert nå. Den kognitive gjennomgangen avgjør ikke
    rettsspørsmål; de føres som spørsmål til oppdragsgiver, med alternativer. Den sammenligner
    ikke med dagens visning, saksruta eller dagens app. Blindveier i arbeidsflyten prøves etter
-   «Prøv arbeidsflyten før vedtaksteksten skrives» i [vedtaksskillen, kontroller.md](../vedtak/kontroller.md).
+   «Prøv arbeidsflyten før vedtaksteksten skrives» i [kontrollene før spørsmålene stilles](../vedtak/kontroller.md).
 
    Forprøven viser risiko og feil før brukerprøven. Den er ikke bevis for forståelse,
    og brukerprøven er fortsatt den første kontrollen (se «Klar til bygging»).
