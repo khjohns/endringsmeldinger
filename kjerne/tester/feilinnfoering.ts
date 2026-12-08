@@ -7165,8 +7165,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        '      ([...l.krav, ...l.utenfor].some((x) => viserTilEtVarsel(x, q.id)) ||',
-        '      (false ||',
+        'if (e && [...l.krav, ...l.utenfor].some((x) => viserTilEtVarsel(x, q.id))) continue;',
+        'if (e && false) continue;',
       ],
     ],
     mal: ['viser P1 i en senere kravversjon til et varsel, står innsigelsen'],
@@ -8725,15 +8725,18 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2509m',
     feilklasse:
-      'vilkår 4 i OV-U120 leser rekkefølgen i rekken, ikke datoen som gjelder for kravversjonene etter en retting (MM-U63)',
+      'vilkår 4 i OV-U120 og den tidligere kravversjonen leser rekkefølgen i rekken, ikke datoen som gjelder etter en retting (MM-U63, VS-U115)',
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        '(x) => foerDagen(l.sendt(x), l.sendt(e)) && postenMed(x, q.id, varselhjemmel(q)!)',
-        '() => false',
+        '.filter(({ j, sendt }) => j !== i && (sendt < dag || (sendt === dag && j < i)))',
+        '.filter(({ j }) => j < i)',
       ],
     ],
-    mal: ['rettes K1 til en dag etter K3, er K3 ikke varselet'],
+    mal: [
+      'rettes K1 til en dag etter K3, er K3 ikke varselet',
+      'K2 rettet til 25.9, før E1 og K1, er varselet for P1 alle stedene',
+    ],
   },
   {
     id: 'F2523a',
@@ -8766,7 +8769,12 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/utledning.ts`,
     feilklasse: 'varselet for en kravpost er versjonen som viderefører posten (VS-U87 punkt 22)',
     mal: ['er første versjon varselet for posten i den neste'],
-    endringer: [['v ? foerste.id : undefined', 'v ? k.id : undefined']],
+    endringer: [
+      [
+        "if (v) return v.art === 'gitt' ? v.varsel : x.id;",
+        "if (v) return v.art === 'gitt' ? v.varsel : k.id;",
+      ],
+    ],
   },
   {
     id: 'F2529a',
@@ -10223,6 +10231,16 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['#2762 punkt 3: i utkastet til et svar lagt til før rettingen'],
+  },
+  {
+    id: 'F2766d',
+    feilklasse:
+      'datoen ved et svar som alt er sendt, leses med kravversjoner lagt til etter svaret, så vilkår 3 fjerner det eldre kravet svaret tok stilling til (A3 i #2509)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [['krav: foer(spor.vederlag.krav),', 'krav: spor.vederlag.krav,']],
+    mal: [
+      'en senere kravversjon som viser til V, fjerner ikke datoen E1 hadde da svaret ble sendt',
+    ],
   },
 ];
 

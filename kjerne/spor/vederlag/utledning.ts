@@ -230,9 +230,9 @@ export function varseletPostenGjelder(
 /**
  * VS-U87 punkt 22 og OV-U120: varselet for kravposten `post` i kravet `k`, slik saken på dagen `p`
  * har det: saken nå, eller saken på dagen et svar ble sendt (A2 og A3 i #2509, MM-U63). Viser en
- * versjon til et varsel (`varseletPostenGjelder`), er det varselet. Ellers leses den første
- * versjonen i rekken med posten (`kravpostvarsleneIKravet`). `undefined` er at kravet ikke sier noe
- * om varselet.
+ * versjon til et varsel (`varseletPostenGjelder`), er det varselet. Ellers er det kravversjonen i
+ * rekken med posten som er sendt først, eller et eldre krav (`kravpostvarsleneIKravet`, VS-U115).
+ * `undefined` er at kravet ikke sier noe om varselet.
  */
 export function varseletForKravposten(
   p: SakenPaaDagen<UtledningForVarslene>,
@@ -244,10 +244,13 @@ export function varseletForKravposten(
   const q = kravposterI(k).find((x) => x.id === post);
   const hjemmel = q && varselhjemmel(q);
   if (!hjemmel) return undefined;
-  const foerste = rekkenTil(p.saken, k).find((v) => postenMed(v, post, hjemmel));
-  if (!foerste) return undefined;
-  const v = kravpostvarsleneIKravet(p, foerste)[post];
-  return v?.art === 'gitt' ? v.varsel : v ? foerste.id : undefined;
+  const l = lestPaaDagen(p);
+  const iRekken = l.krav.some((x) => x.id === k.id) ? l.krav : [k];
+  for (const x of iRekken.filter((v) => postenMed(v, post, hjemmel))) {
+    const v = varsleneIKravversjonen(l, x)[post];
+    if (v) return v.art === 'gitt' ? v.varsel : x.id;
+  }
+  return undefined;
 }
 
 /**
@@ -258,8 +261,9 @@ export function varseletForKravposten(
  *   `spor/vederlag/kommando.ts`). Et valg som rettes i en ny versjon, gjelder som for en ny post.
  * - OV-U120: ellers det første kravet i `eldre` med posten og samme varselhjemmel, med
  *   vilkår 3 prøvd mot det og `tidligere`.
- * `tidligere` er versjonene før `krav` i rekken, og `eldre` kravene utenfor rekken sendt før `krav`
- * i rekkefølgen de ble sendt (`eldreKravFoer`).
+ * `tidligere` er versjonene sendt før `krav`, i rekken for et nytt krav og etter datoen som gjelder
+ * når saken leses (`kravpostvarsleneIKravet`, VS-U115), og `eldre` kravene utenfor rekken sendt før
+ * `krav` i rekkefølgen de ble sendt (`eldreKravFoer`).
  */
 export function kravpostvarslene(
   krav: Pick<Krav, 'innhold'>,
@@ -284,9 +288,11 @@ export function kravpostvarslene(
 /**
  * OV-U120: varselet for hver kravpost i kravet `k` som trenger et, slik saken på dagen `p` har det
  * (`kravpostvarslene`). De eldre kravene og rekkefølgen mellom dem leser datoen som gjelder
- * (`eldreKravFoer`, A2 i #2509, MM-U63). Et krav utenfor rekken er ikke varselet når en kravversjon
- * eller et annet krav utenfor rekken viser til et varsel for posten (vilkår 3), eller når en
- * kravversjon i rekken med posten er sendt før det (vilkår 4). Posten står da uten varsel.
+ * (`eldreKravFoer`, A2 i #2509, MM-U63), og de tidligere kravversjonene er de som er sendt før
+ * kravet etter den datoen (VS-U115). Kravet som er sendt først, er varselet, så en kravversjon sendt
+ * før det eldre kravet gjør det ikke til varselet (vilkår 4). Et krav utenfor rekken er heller ikke
+ * varselet når en kravversjon eller et annet krav utenfor rekken viser til et varsel for posten
+ * (vilkår 3).
  */
 export function kravpostvarsleneIKravet(
   p: SakenPaaDagen<UtledningForVarslene>,
@@ -300,25 +306,29 @@ function varsleneIKravversjonen(
   k: Krav
 ): Record<string, Kravpostvarselet> {
   const i = l.krav.findIndex((x) => x.id === k.id);
+  // VS-U115: de tidligere kravversjonene er de som er sendt før, etter datoen som gjelder. Samme dag
+  // avgjør rekkefølgen i rekken.
+  const dag = l.sendt(k) ?? '';
+  const tidligere =
+    i === -1
+      ? []
+      : l.krav
+          .map((x, j) => ({ x, j, sendt: l.sendt(x) ?? '' }))
+          .filter(({ j, sendt }) => j !== i && (sendt < dag || (sendt === dag && j < i)))
+          .sort((a, b) => a.sendt.localeCompare(b.sendt) || a.j - b.j)
+          .map(({ x }) => x);
   const eldre = sendtFoer(
     l.utenfor.filter((x) => x.id !== k.id),
     l.sendt,
     l.sendt(k)
   );
-  const varslene = kravpostvarslene(k, i === -1 ? [] : l.krav.slice(0, i), eldre);
+  const varslene = kravpostvarslene(k, tidligere, eldre);
   const ut: Record<string, Kravpostvarselet> = {};
   for (const q of kravposterI(k)) {
     const v = varslene[q.id];
     if (!v) continue;
     const e = v.art === 'gitt' ? l.utenfor.find((x) => x.id === v.varsel) : undefined;
-    if (
-      e &&
-      ([...l.krav, ...l.utenfor].some((x) => viserTilEtVarsel(x, q.id)) ||
-        l.krav.some(
-          (x) => foerDagen(l.sendt(x), l.sendt(e)) && postenMed(x, q.id, varselhjemmel(q)!)
-        ))
-    )
-      continue;
+    if (e && [...l.krav, ...l.utenfor].some((x) => viserTilEtVarsel(x, q.id))) continue;
     ut[q.id] = v;
   }
   return ut;
