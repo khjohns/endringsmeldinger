@@ -19,6 +19,7 @@ import { KJERNE } from '#kjerne/versjon.ts';
 import { varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
 import {
   somNyttSvar,
+  tomPost,
   tomtVarselsvar,
   valgFraSvaret,
   vederlagssvaret,
@@ -182,6 +183,37 @@ describe('punkt 6 i #2763, svaret lagt til: et svar lagt til åpner svarskjemaet
       });
     }
   );
+
+  /** Innsigelsen etter punkt 34.1.2 i svaret S1 på varselet V, og så vederlagskravet. */
+  function medInnsigelsenFraVarselsvaret() {
+    const { s } = medForsteSvar(false);
+    s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(100000) });
+    const krav = s.u().spor.vederlag.gjeldendeKrav!;
+    const valg = {
+      iTide: null,
+      poster: Object.fromEntries(
+        kravposterI(krav).map((p) => [
+          p.betegnelse,
+          { ...tomPost(), form: 'godtar' as const, beloep: 'hele' as const },
+        ])
+      ),
+      begrunnelser: {},
+      forbehold: '',
+    };
+    return { s, valg };
+  }
+
+  it('et svar lagt til uten valg gjentar ikke innsigelsen etter punkt 34.1.2 fra svaret på varselet (U-7 i BF-49, VS-U96 punkt 12)', () => {
+    const { s, valg } = medInnsigelsenFraVarselsvaret();
+    const k = vederlagssvaret(valg, s.u(), KJERNE.regler, [], '2026-10-05')!;
+    expect(k.svar[0]!.vurderinger).not.toHaveProperty('hovedkrav_varslet_i_tide');
+  });
+
+  it('kontrollsak: fra løsningen gjentar kommandoen innsigelsen etter punkt 34.1.2 fra svaret på varselet (VS-U96 punkt 9)', () => {
+    const { s, valg } = medInnsigelsenFraVarselsvaret();
+    const k = vederlagssvaret(valg, s.u(), KJERNE.regler, [], null)!;
+    expect(k.svar[0]!.vurderinger).toHaveProperty('hovedkrav_varslet_i_tide', false);
+  });
 
   it('kontrollsak: med innsigelsen valgt godtar kjernen svaret lagt til', () => {
     const s = medSvaretPaaKravet();
