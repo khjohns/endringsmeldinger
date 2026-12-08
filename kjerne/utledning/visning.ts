@@ -21,8 +21,8 @@ import {
   sakstittelen,
 } from '../format/leser.ts';
 import { ulikeVirkninger, virkninger } from '../frosset/standpunkt.ts';
-import { eldreKravFoer, kravpostvarslene } from '../spor/vederlag/utledning.ts';
-import { sakenNaa, sakenPaaDagen } from './rettingen.ts';
+import { kravpostvarsleneIKravet } from '../spor/vederlag/utledning.ts';
+import { sakenNaa } from './rettingen.ts';
 import { kravposterI, varselhjemmel, varseletPostenViserTil } from '../spor/vederlag/format.ts';
 import { datoEtterRettingene } from './rettingen.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
@@ -333,8 +333,8 @@ export interface VarseletIVederlaget {
  * - kravet som er varselet etter § 34.1.2 og § 34.1.3 (`varseletFoerBrevet`, OV-U5, OV-U24), etter
  *   § 34.1.2 bare der varsel kreves (OV-U15), og varselet etter § 34.1.3, § 34.3.3 eller § 34.4
  *   som er det første etter § 34.1.2 (VS-U98, #2628) også under § 34.1.2;
- * - kravversjonen som er varselet for en kravpost etter § 34.3.3 eller § 34.4, slik brevet leste
- *   det (`kravpostvarslene`, VS-U48, VS-U87 punkt 22 og 23, MM-U50);
+ * - kravversjonen som er varselet for en kravpost etter § 34.3.3 eller § 34.4, med datoene som
+ *   gjelder nå (`kravpostvarsleneIKravet`, VS-U48, VS-U87 punkt 22 og 23, A2 i #2509);
  * - kravet utenfor rekken som er varselet for en kravpost i rekken (`varseleneIEldreKrav`,
  *   OV-U120, MM-U63), og et krav utenfor rekken som er varselet for en post rekken ikke har.
  */
@@ -374,17 +374,16 @@ export function varsleneIVederlaget(u: Utledning): VarseletIVederlaget[] {
     const v = egne.find((x) => x.id === foerst && x.hjemmel !== hjemmel);
     return v ? [{ id: v.id, hjemmel, dokument: v.dokument, gitt: v.gitt, sendt: v.sendt }] : [];
   });
-  const kravetForPosten = (k: Krav, tidligere: readonly Krav[], eldre: readonly Krav[]) =>
-    Object.entries(kravpostvarslene(k, tidligere, eldre)).flatMap(
-      ([post, v]): VarseletIVederlaget[] => {
-        const p = posten(k, post);
-        const hjemmel = p && varselhjemmel(p);
-        return v.art === 'kravet' && p && hjemmel
-          ? [{ ...iKravet(k), hjemmel, arbeid: p.beskrivelse, kravpost: post }]
-          : [];
-      }
-    );
-  const eldre = varseleneIEldreKrav(u).flatMap((v): VarseletIVederlaget[] => {
+  const naa = sakenNaa(u);
+  const kravetForPosten = (k: Krav) =>
+    Object.entries(kravpostvarsleneIKravet(naa, k)).flatMap(([post, v]): VarseletIVederlaget[] => {
+      const p = posten(k, post);
+      const hjemmel = p && varselhjemmel(p);
+      return v.art === 'kravet' && p && hjemmel
+        ? [{ ...iKravet(k), hjemmel, arbeid: p.beskrivelse, kravpost: post }]
+        : [];
+    });
+  const eldre = varseleneIEldreKrav(naa).flatMap((v): VarseletIVederlaget[] => {
     const k = s.kravUtenforRekken.find((x) => x.dokument === v.dokument);
     const p = k && posten(k, v.gjelder);
     return k && p
@@ -392,24 +391,11 @@ export function varsleneIVederlaget(u: Utledning): VarseletIVederlaget[] {
       : [];
   });
   // OV-U120, MM-U63: er et eldre krav varselet for posten etter TEs rettinger, er ikke kravet i
-  // rekken det også.
-  const gittIEldre = new Set(eldre.map((v) => `${v.hjemmel} ${v.kravpost}`));
-  const iRekken = s.krav
-    .flatMap((k, i) =>
-      kravetForPosten(
-        k,
-        s.krav.slice(0, i),
-        eldreKravFoer(sakenPaaDagen(u, datoenDetBleSendt(u, k)))
-      )
-    )
-    .filter((v) => !gittIEldre.has(`${v.hjemmel} ${v.kravpost}`));
+  // rekken det også (`kravpostvarsleneIKravet`).
+  const iRekken = s.krav.flatMap(kravetForPosten);
   const iRekkenFinnes = new Set(s.krav.flatMap(kravposterI).map((p) => p.id));
   const utenforRekken = s.kravUtenforRekken.flatMap((k) =>
-    kravetForPosten(
-      k,
-      [],
-      eldreKravFoer(sakenPaaDagen(u, datoenDetBleSendt(u, k))).filter((x) => x.id !== k.id)
-    ).filter((v) => !iRekkenFinnes.has(v.kravpost!))
+    kravetForPosten(k).filter((v) => !iRekkenFinnes.has(v.kravpost!))
   );
   const plass = new Map([...dokumenterI(u.journal)].map((d, i) => [d.id, i]));
   const iJournalen = (v: VarseletIVederlaget) => plass.get(v.dokument)!;

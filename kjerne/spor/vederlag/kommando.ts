@@ -331,14 +331,16 @@ export const KRAVFORM_I_VEDERLAGET = {
 /**
  * KA-U56 og KA-U75: kravpostene mot de tidligere kravversjonene, KA-U83: den særskilte
  * vederlagsjusteringen mot forrige versjon, og VS-U50: varselet for posten. Et krav lagt til
- * prøves mot kravversjonene sendt før det (OV-U118).
+ * prøves mot kravversjonene sendt før det (OV-U118), og mot kravene utenfor rekken sendt før dagen
+ * `dag` (`eldreKravFoer`, A1 i #2509).
  */
 function kravpostsperre(
   k: Extract<Kommando, { type: 'krav' }>,
-  { saken: u, dag: sendt }: SakenPaaDagen,
+  p: SakenPaaDagen,
   dag: string
 ): Avvisning | null {
   if (k.spor !== 'vederlag') return null;
+  const { saken: u, dag: sendt } = p;
   const { tidligere, andre } = kravversjoneneKravetProevesMot(u, 'vederlag', sendt);
   const strid =
     kravposteneStrider(k.innhold, tidligere, false, andre) ??
@@ -348,7 +350,7 @@ function kravpostsperre(
     { innhold: k.innhold },
     tidligere,
     u.spor.vederlag.kravpostvarsler,
-    eldreKravFoer(sakenPaaDagen(u, dag))
+    eldreKravFoer(p, dag)
   );
   return varselet ? avvis('KRAVPOSTVARSELET', `I kravversjonen ${varselet}.`) : null;
 }
@@ -1011,14 +1013,15 @@ function medVarslene(
 
 /**
  * Varselet for hver kravpost i vederlagskravet som trenger et, til brevteksten (A6). Et krav
- * utenfor rekken kan være varselet (OV-U120).
+ * utenfor rekken kan være varselet (OV-U120). Brevet sendes fra løsningen, så saken leses nå, og de
+ * eldre kravene er de som er sendt før dagen `dag` brevet sendes (OV-U104).
  */
 const kravpostvarslerIBrevet = (
   k: Krav,
   u: Utledning,
   dag: string
 ): Record<string, Kravpostvarselet> =>
-  kravpostvarslene(k, u.spor.vederlag.krav, eldreKravFoer(sakenPaaDagen(u, dag)));
+  kravpostvarslene(k, u.spor.vederlag.krav, eldreKravFoer(sakenNaa(u), dag));
 
 /**
  * Et vedlegg ved et krav sendt fra løsningen som alt ligger ved et varsel for en kravpost i saken
@@ -1085,7 +1088,7 @@ function varselvalgetMangler(
   );
   if (!ubrukte.length) return null;
   const { tidligere } = kravversjoneneKravetProevesMot(u, 'vederlag', sendt);
-  const eldre = eldreKravFoer(sakenPaaDagen(u, dag));
+  const eldre = eldreKravFoer(sakenPaaDagen(u, sendt), dag);
   for (const [i, p] of kravposterI({ innhold: k.innhold }).entries()) {
     const hjemmel = varselhjemmel(p);
     if (
