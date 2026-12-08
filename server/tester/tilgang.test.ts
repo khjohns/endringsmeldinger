@@ -62,21 +62,22 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
   let base: Testbase;
   let kjoeretid: { pool: Pool; slett(): Promise<void> };
   /** Brukerne: TE i to team, en kollega i samme team, BH, en leser, en med inaktivt medlemskap og en i P2. */
-  const b: Record<'te' | 'kollega' | 'bh' | 'leser' | 'inaktiv' | 'p2', string> = {
+  const b: Record<'te' | 'kollega' | 'bh' | 'leser' | 'inaktiv' | 'p2' | 'admin', string> = {
     te: '',
     kollega: '',
     bh: '',
     leser: '',
     inaktiv: '',
     p2: '',
+    admin: '',
   };
 
   beforeAll(async () => {
     base = await opprettMigrertTestbase('tilgang', { maks: 12 });
     for (const navn of Object.keys(b) as (keyof typeof b)[])
       b[navn] = await catendaBruker(base.pool);
-    const medlem = (p: string, u: string, leser = 0, aktiv = 1) =>
-      `(N'${p}', '${u}', N'${team()}', N'', N'', N'member', ${leser}, ${aktiv})`;
+    const medlem = (p: string, u: string, leser = 0, aktiv = 1, rolle = 'member') =>
+      `(N'${p}', '${u}', N'${team()}', N'', N'', N'${rolle}', ${leser}, ${aktiv})`;
     await base.pool.request().batch(`
       CREATE USER ${KJOERETID} WITHOUT LOGIN;
       ALTER ROLE koe_runtime ADD MEMBER ${KJOERETID};
@@ -94,6 +95,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         medlem(P2, b.p2),
         medlem(INAKTIVT, b.te),
         medlem(KOBLING_AV, b.te),
+        medlem(P1, b.admin, 0, 1, 'admin'),
+        medlem(INAKTIVT, b.admin, 0, 1, 'admin'),
+        medlem(KOBLING_AV, b.admin, 0, 1, 'admin'),
       ].join(', ')};
       INSERT koe.catenda_contract_teams (internal_project_id, team_id, contract_role)
       VALUES (N'${P1}', N'${TE1}', N'TE'), (N'${P1}', N'${TE2}', N'TE'), (N'${P1}', N'${BH1}', N'BH'),
@@ -273,7 +277,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'koe_api.opprett_sak': 'topic-boardet for nye saker står på koblingen',
         'koe_api.deaktiver_ved_innlogging': 'medlemssynkroniseringen følger koblingen',
         'koe_api.synkroniser_medlemskap': 'medlemssynkroniseringen følger koblingen',
-        'koe_api.koblede_prosjekter': 'medlemssynkroniseringen følger koblingen',
+        'koe_api.koblede_prosjekter':
+          'medlemssynkroniseringen følger koblingen; krever også aktivt_prosjekt',
         'koe_api.medlemsliste_alder': 'medlemssynkroniseringen følger koblingen',
         'koe_api.hent_jobb': 'jobbene følger koblingen (#1210)',
         'koe_api.leveringsmaal': 'jobbene følger koblingen (#1210)',
@@ -355,6 +360,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
           .input('prosjekt', sql.NVarChar(4000), prosjekt)
           .execute('koe_api.prosjektkobling')
           .then((svar) => svar.recordset.length > 0);
+        // En admin setter leserollen til et annet medlem; uten en aktiv admin endres ingenting.
+        const leserolle = await kjoeretid.pool
+          .request()
+          .input('aktor', sql.UniqueIdentifier, b.admin)
+          .input('prosjekt', sql.NVarChar(4000), prosjekt)
+          .input('medlem', sql.UniqueIdentifier, b.te)
+          .input('leserolle', sql.Bit, 0)
+          .output('endret', sql.Bit)
+          .execute('koe_api.sett_leserolle')
+          .then((svar) => (svar.output as { endret: boolean }).endret);
         const mine = await kjoeretid.pool
           .request()
           .input('aktor', sql.UniqueIdentifier, b.te)
@@ -367,6 +382,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
           medlemmer: await kall('medlemmer'),
           prosjekt: await kall('prosjekt'),
           brukerens_prosjekter: mine,
+          sett_leserolle: leserolle,
         }).toEqual({
           prosjektkobling: tilgang,
           prosjektmedlemskap: tilgang,
@@ -374,6 +390,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
           medlemmer: tilgang,
           prosjekt: tilgang,
           brukerens_prosjekter: tilgang,
+          sett_leserolle: tilgang,
         });
       });
     });
