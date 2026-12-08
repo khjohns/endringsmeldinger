@@ -81,8 +81,9 @@
     prosjekter={resolve('/')}
     bruker={page.data.user}
   >
-    {#snippet nySak()}
+    {#snippet nySak(onpanel)}
       <NySak
+        {onpanel}
         {sakId}
         {send}
         hentMerking={() => hentSaksmerkingForNySak(prosjektId)}

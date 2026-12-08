@@ -131,11 +131,41 @@ describe('demoruta for brukerforløpet BF-01', () => {
       name: 'Nytt krav om endringsordre',
     });
     expect(within(overskrift.closest('header')!).getByText('Utkast · ikke sendt')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Kontrakten' })).toBeTruthy();
     const sti = screen.getByRole('navigation', { name: 'Du er her' });
     expect(within(sti).getByText('Ny sak').getAttribute('aria-current')).toBe('page');
     expect(screen.queryByRole('radiogroup', { name: 'Du handler som' })).toBeNull();
     expect(screen.queryByText('Du handler som')).toBeNull();
+  });
+
+  it('BF-05 U-13: panelet viser saken som blir til, med tittelen og forholdet fra skjemaet, kravene uten handling og uten saksnummer og «Kontrakten»', async () => {
+    const bf05 = finnForloep('BF-05')!;
+    render(Demoforloep, { forloep: bf05, punkt: bf05.kontrollpunkter[0].id, onpunkt: () => {} });
+    await screen.findByRole('heading', { level: 1, name: 'Nytt krav om endringsordre' });
+    const panelet = within(screen.getByRole('group', { name: 'Forholdet og kravene i saken' }));
+    const omslag = screen.getByText('Uten tittel');
+    const forholdet = within(panelet.getByRole('list', { name: 'Kontraktsforhold' }));
+    expect(forholdet.getByText('Forholdet')).toBeTruthy();
+    expect(forholdet.getByText('Utkast')).toBeTruthy();
+    const kravene = within(panelet.getByRole('list', { name: 'Krav' }));
+    expect(kravene.getAllByRole('listitem').map((l) => l.textContent?.trim())).toEqual([
+      'Vederlagsjustering',
+      'Fristforlengelse',
+    ]);
+    expect(panelet.queryAllByRole('button')).toEqual([]);
+    expect(screen.queryByRole('heading', { name: 'Kontrakten' })).toBeNull();
+    expect(screen.queryByText(/^KOE-\d+$/)).toBeNull();
+
+    // Tittelen speiles før forholdet er valgt (U-13, U-8).
+    await fireEvent.input(screen.getByRole('textbox', { name: /^Tittel på saken/ }), {
+      target: { value: 'Teglforblending på fasaden' },
+    });
+    expect(omslag.textContent).toBe('Teglforblending på fasaden');
+    await fireEvent.click(
+      screen.getByRole('button', { name: 'Endringer, jf. punkt\u00a031 og 32' })
+    );
+    await fireEvent.click(screen.getByRole('radio', { name: /^Irregulær endring/ }));
+    expect(forholdet.getByText('Irregulær endring')).toBeTruthy();
+    expect(screen.queryByText(/^KOE-\d+$/)).toBeNull();
   });
 
   it('BH sender svaret i demoruta, kontrollene ved kontrollpunktet holder, og når TE åpner saken, sier panelet at den er endret', async () => {
