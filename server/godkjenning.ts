@@ -164,7 +164,8 @@ export interface LagretPakke {
   brev: unknown;
   fullmaktsgrunnlag: unknown;
   opprettet: Date;
-  godkjennere: string[];
+  /** Stegene i kjeden med nummeret fra `koe.godkjenningssteg`, i rekkefølge. */
+  kjede: { steg: number; godkjennerId: string }[];
   handlinger: LagretHandling[];
 }
 
@@ -205,7 +206,7 @@ export async function lesPakke(foresp: Foresp, pakkeId: string): Promise<LagretP
               LOWER(CONVERT(nvarchar(36), forrige_pakke_id)) AS forrige_pakke_id,
               LOWER(CONVERT(nvarchar(36), aktor_id)) AS aktor_id, brev, fullmaktsgrunnlag, opprettet
          FROM koe.godkjenningspakke WHERE pakke_id = @pakke_id;
-       SELECT LOWER(CONVERT(nvarchar(36), godkjenner_id)) AS godkjenner_id
+       SELECT steg, LOWER(CONVERT(nvarchar(36), godkjenner_id)) AS godkjenner_id
          FROM koe.godkjenningssteg WHERE pakke_id = @pakke_id ORDER BY steg;
        SELECT ${HANDLINGSFELT} FROM koe.godkjenningshandling WHERE pakke_id = @pakke_id ORDER BY loepenr;`
     );
@@ -219,7 +220,7 @@ export async function lesPakke(foresp: Foresp, pakkeId: string): Promise<LagretP
       fullmaktsgrunnlag: string;
       opprettet: Date;
     }[],
-    { godkjenner_id: string }[],
+    { steg: number; godkjenner_id: string }[],
     Handlingsrad[],
   ];
   const p = pakker[0];
@@ -232,7 +233,7 @@ export async function lesPakke(foresp: Foresp, pakkeId: string): Promise<LagretP
     brev: JSON.parse(p.brev),
     fullmaktsgrunnlag: JSON.parse(p.fullmaktsgrunnlag),
     opprettet: p.opprettet,
-    godkjennere: steg.map((s) => s.godkjenner_id),
+    kjede: steg.map((s) => ({ steg: s.steg, godkjennerId: s.godkjenner_id })),
     handlinger: handlinger.map(somHandling),
   };
 }
@@ -256,12 +257,16 @@ export async function lesEgneHandlinger(
   return r.recordset.map(somHandling);
 }
 
-/** Godkjenneren i det første steget uten godkjenning, eller `null`. Stegene telles fra 1. */
+/**
+ * Godkjenneren i det første steget uten godkjenning, eller `null`. Steget er nummeret i
+ * `koe.godkjenningssteg`, som i `koe_api.registrer_godkjenningshandling` og
+ * `koe_api.ventende_pakker` (#2765).
+ */
 export function ventendeGodkjenner(p: LagretPakke): string | null {
   const godkjent = new Set(
     p.handlinger.filter((h) => h.handling === 'godkjent').map((h) => h.steg)
   );
-  return p.godkjennere.find((_, i) => !godkjent.has(i + 1)) ?? null;
+  return p.kjede.find((s) => !godkjent.has(s.steg))?.godkjennerId ?? null;
 }
 
 /** Godkjent i hvert steg i kjeden, og verken returnert eller trukket. */

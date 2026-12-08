@@ -509,12 +509,13 @@ describe.skipIf(!TESTBASE_URL)('medlemsinngangene mot testbasene', () => {
   it('en kropp med annet enn viewer_override som boolsk verdi gir 400 og endrer ingenting', async () => {
     const p = await prosjektMed([{ rolle: 'admin' }, { rolle: 'member' }]);
     const [admin, medlem] = p.deltakere;
-    for (const kropp of [
-      {},
-      { viewer_override: 'true' },
-      { viewer_override: 1 },
-      { viewer_override: true, role: 'admin' },
-    ]) {
+    // Et felt utenom `viewer_override` avvises av ruteren, som for hver inngang (#2765).
+    for (const [kropp, feil] of [
+      [{}, 'INVALID_REQUEST'],
+      [{ viewer_override: 'true' }, 'INVALID_REQUEST'],
+      [{ viewer_override: 1 }, 'INVALID_REQUEST'],
+      [{ viewer_override: true, role: 'admin' }, 'UGYLDIG_FORESPOERSEL'],
+    ] as const) {
       const svar = await kall(server.url, `/api/projects/${p.id}/members/${medlem.id}`, {
         bruker: admin,
         prosjektId: p.id,
@@ -522,7 +523,7 @@ describe.skipIf(!TESTBASE_URL)('medlemsinngangene mot testbasene', () => {
         kropp,
       });
       expect(svar.status, JSON.stringify(kropp)).toBe(400);
-      expect(svar.kropp.error).toBe('INVALID_REQUEST');
+      expect(svar.kropp.error).toBe(feil);
     }
     expect(await leserolle(p.id, medlem.id)).toBe(false);
   });

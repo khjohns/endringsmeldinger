@@ -118,15 +118,18 @@ if (!NY_SAK && FORUTSETNINGER.length !== ETIKETTER.length - (ETIKETTER[0] === 'p
   throw new Error(`Lagene ${ETIKETTER.join(', ')} i ${arg.forlop} passer ikke med forutsetningene skriptet venter`);
 const forloep = (punkt) =>
   `${arg.url}/demo/${arg.forlop}?punkt=${punkt ?? 'start'}`;
-// Laget står i lagslinjen først på linja i brevet (LV-U34, #1858): «Prinsipalt», «Subsidiært, hvis
-// …» og «Videre subsidiært, hvis …». «Subsidiært» i begrunnelsen («Subsidiært godtas …») teller ikke.
+// Lagene i brevform C (LV-U98), hver i et avsnitt brevet lager. `.` går ikke over et avsnitt, så
+// begrunnelsen skriptet fyller inn («Subsidiært godtas 60 000 kr.»), teller ikke.
 const LAGET = {
-  prinsipalt: /^prinsipalt$/im,
-  subsidiært: /^subsidiært, hvis/im,
-  'videre subsidiært': /^videre subsidiært, hvis/im,
+  prinsipalt: punktet('forholdet-er-avslaatt')
+    ? /ikke er grunnlag for kravet/
+    : /^Byggherren gjør gjeldende at .*, og at .* derfor er /m,
+  subsidiært: /Byggherrens standpunkt.* nedenfor er (?:derfor )?subsidiær[et]\./,
+  'videre subsidiært': /Byggherrens standpunkt.* nedenfor er (?:derfor )?videre subsidiær[et]\./,
 };
+// Beløpet står i kolonnen for det godkjente beløpet i tabellen, ikke bare i begrunnelsen.
 const brevetHarLagene = (tekst) =>
-  ETIKETTER.every((e) => LAGET[e].test(tekst)) && /60\s000/.test(tekst);
+  ETIKETTER.every((e) => LAGET[e].test(tekst)) && /\t60\s000\skr$/m.test(tekst);
 const { chromium, start } = globalPlaywright();
 mkdirSync(arg.utdata, { recursive: true });
 const vite = await startVite(`${arg.url}/demo`);

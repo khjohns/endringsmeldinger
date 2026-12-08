@@ -24,7 +24,7 @@ import {
   type Saksrute,
   type Svar,
 } from './rutetyper.ts';
-import { Nektet, type Kontraktstilgang } from './autorisasjon.ts';
+import { Nektet, sesjonskontekst, type Kontraktstilgang } from './autorisasjon.ts';
 import { lagret, lesInntil } from './inngang.ts';
 import {
   BLOKKERT,
@@ -153,15 +153,8 @@ const UTEN_TEAM_MELDING =
 const UTEN_TEAM = feilsvar(403, 'MANGLER_TEAM', UTEN_TEAM_MELDING);
 
 /** Konteksten for radsikkerheten. Uten team ses bare bundne vedlegg. */
-function kontekst({ bruker, prosjekt, side }: Forespoersel): Kontekst {
-  const { rolle, teamId } = medSide(side);
-  return {
-    aktor: bruker.id,
-    prosjekt: prosjekt.prosjektId,
-    side: rolle,
-    ...(teamId ? { team: teamId } : {}),
-  };
-}
+const kontekst = ({ bruker, prosjekt, side }: Forespoersel): Kontekst =>
+  sesjonskontekst(bruker.id, prosjekt.prosjektId, medSide(side));
 
 interface Vedleggsrad {
   vedlegg_id: string;
@@ -373,12 +366,8 @@ export const VEDLEGGSRUTER: readonly Saksrute[] = [
  * bare TE oppretter en sak (KT-U10), og radsikkerheten viser et slikt vedlegg bare for
  * teamet som lastet det opp.
  */
-function kontekstUtenSak(
-  { bruker, prosjekt, side }: Opprettelsesforespoersel,
-  team: string
-): Kontekst {
-  return { aktor: bruker.id, prosjekt: prosjekt.prosjektId, side: side.rolle, team };
-}
+const kontekstUtenSak = ({ bruker, prosjekt, side }: Opprettelsesforespoersel): Kontekst =>
+  sesjonskontekst(bruker.id, prosjekt.prosjektId, side);
 
 /** Teamet for et vedlegg uten sak, eller avvisningen uten entydig team. Ruteren har avvist BH. */
 function teamUtenSak(f: Opprettelsesforespoersel): string | Svar {
@@ -399,7 +388,7 @@ async function lastOppUtenSak(
   const { filnavn, sum } = kontrollert;
   const vedleggId = avh.nyId();
   try {
-    const rad = await transaksjon(avh.datalag, kontekstUtenSak(f, team), async (foresp) => {
+    const rad = await transaksjon(avh.datalag, kontekstUtenSak(f), async (foresp) => {
       await foresp()
         .input('vedlegg_id', sql.UniqueIdentifier, vedleggId)
         .input('filnavn', sql.NVarChar(STOERSTE_FILNAVN), filnavn)
@@ -435,7 +424,7 @@ async function slettUtenSak(
   const team = teamUtenSak(f);
   if (typeof team !== 'string') return team;
   if (!id) return finnesIkkeUtenSak();
-  const slettet = await transaksjon(avh.datalag, kontekstUtenSak(f, team), async (foresp) => {
+  const slettet = await transaksjon(avh.datalag, kontekstUtenSak(f), async (foresp) => {
     const svar = await foresp()
       .input('vedlegg_id', sql.UniqueIdentifier, id)
       .execute<{ slettet: number }>('koe_api.slett_vedlegg_uten_sak');

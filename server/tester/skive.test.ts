@@ -638,23 +638,19 @@ describe.skipIf(!TESTBASE_URL)('koblingen slås av under skrivingen (#739 punkt 
     }
   }
 
-  it('uten leveringsmål gir kommandoen 403 før kjernen, og ingenting skrives', async () => {
+  // Arbeidsvalget 08.12 i #2765: et prosjekt uten aktiv kobling er ikke aktivt, så
+  // lesefilteret skjuler saken i skrivetransaksjonen før leveringsmålet leses.
+  it('når koblingen slås av under skrivingen, finner skrivingen ikke saken før kjernen, og ingenting skrives', async () => {
     const sakId = await opprettKjernesak(o);
     // Kontrollsak: med koblingen på når kommandoen kjernen, som avviser den.
     const kontroll = await kommandoMedKobling(true, sakId);
     expect(kontroll.status).toBe(400);
-    // Tilgangskontrollen gir samme 403. Bare skrivingen logger at målet manglet, så
-    // loggen viser at avvisningen kom etter tilgangskontrollen (#763 punkt 5).
-    const advarsel = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const svar = await kommandoMedKobling(false, sakId);
-    expect(svar.status).toBe(403);
-    expect(svar.kropp.error).toBe('FORBIDDEN');
-    expect(JSON.parse(String(advarsel.mock.calls[0][0]))).toMatchObject({
-      sted: 'Skrivingen ble avvist',
-      feilklasse: 'IngenLeveringsmaal',
-      prosjekt_id: o.prosjekt.id,
-      aktor_id: o.te.id,
-    });
+    expect(svar.status).toBe(404);
+    expect(svar.kropp.error).toBe('SAK_FINNES_IKKE');
+    await o.datalag.base.pool.request().input('p', sql.NVarChar(100), o.prosjekt.id).query(`
+      UPDATE koe.catenda_project_configs SET is_active = 1 WHERE internal_project_id = @p;
+      UPDATE koe.app_project_memberships SET active = 1, deactivated_at = NULL WHERE project_id = @p;`);
     const lest = await lesSaken(
       o.datalag.kjoeretid.pool,
       { aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' as const },

@@ -1,0 +1,16 @@
+# Modell og innsats
+
+Del av [orkestreringsskillen](SKILL.md). Leses når en økt opprettes med `create_session`.
+
+- **Orkestratoren** skriver ikke kode og kjører på innsats `high`, ikke `xhigh`
+  (#425). Startes den med `create_session`, får den `effort: "high"` der; ellers
+  settes innsatsen i appen.
+- **Arbeidsøktene** som bygger, reviewer eller retter, går på standardmodellen med innsats
+  `medium`, og `low` for enkle ting. Innsatsen settes i `create_session`; uten den får økta
+  standardnivået, og innsatsen kan ikke endres mens økta kjører. Oppdragsgiver 04.12,
+  ordrett: «Det skal være innsats medium. low er også ok for enkle ting» (#1065).
+- **Mekaniske arbeidsøkter**, med rent mekanisk arbeid som infrastruktur, CI-bilder og
+  ren flytting, kan gå på Haiku med innsats `high`, aldri en økt som rører kjernen,
+  vedtak eller tilgang (#439). Modellen og innsatsen settes i `create_session`.
+- **Verktøyøkta** ([verktøyøkt-skillen](../verktoyokt/SKILL.md)) går på Haiku med innsats
+  `high`. Den kjører Codex og Gemini og vurderer ingenting.

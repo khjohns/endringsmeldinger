@@ -11,7 +11,7 @@ import type { Kjerne } from '../kjerne/versjon.ts';
 import { utledJournal } from '../kjerne/kommandoer/skriving.ts';
 import { sakslinjen, type Sakslinje } from '../kjerne/utledning/visning.ts';
 import type { Avhengigheter, Prosjektforespoersel, Rute, Svar } from './rutetyper.ts';
-import { lesekontekst } from './autorisasjon.ts';
+import { sesjonskontekst } from './autorisasjon.ts';
 import { transaksjon, type Foresp, type Kontekst, type Pool } from './datalag.ts';
 import { skrevetAvKjernen } from './lager.ts';
 
@@ -109,7 +109,10 @@ async function sakslisten(
   { bruker, prosjekt, side }: Prosjektforespoersel,
   avh: Required<Avhengigheter>
 ): Promise<Svar> {
-  const saker = await lesSakslisten(avh.datalag, lesekontekst(bruker, prosjekt.prosjektId, side));
+  const saker = await lesSakslisten(
+    avh.datalag,
+    sesjonskontekst(bruker.id, prosjekt.prosjektId, side)
+  );
   const linjer = saker.map((s) => sakslinje(s, avh.kjerne));
   return [
     200,

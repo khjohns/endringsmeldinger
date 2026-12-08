@@ -64,6 +64,16 @@ const navn = (r: Rute) =>
   `${r.metode} ${r.eksempel(erUtenSak(r) ? '<prosjekt>' : erGodkjenner(r) ? '<pakke>' : '<sak>')}`;
 const kropp = (r: Rute) => (r.metode === 'GET' ? undefined : {});
 
+/**
+ * Inngangene med en JSON-kropp der ruteren prøver feltene (sikkerhetsinvariantene i CLAUDE.md,
+ * #2765): ikke `GET`, ikke en fil, og ikke en kropp med flere former som behandleren prøver.
+ */
+const ruterenProeverFeltene = (r: Rute) =>
+  r.metode !== 'GET' &&
+  !('fil' in r && r.fil) &&
+  !('kroppsfelt' in r && r.kroppsfelt && 'behandleren' in r.kroppsfelt);
+const UKJENT_FELT = { aktor_id: '00000000-0000-4000-8000-000000000000' };
+
 const UTEN_SESJON = [
   'GET /api/auth/catenda/login',
   'GET /api/auth/catenda/callback',
@@ -288,6 +298,23 @@ describe.skipIf(!TESTBASE_URL)('hver inngang i registeret mot testbasene', () =>
     }
   );
 
+  // En egen sesjon, så en utlogging som ikke avvises, ikke tar sesjonen de andre testene bruker.
+  it.each(utenProsjekt.filter(([, r]) => r.metode !== 'GET'))(
+    '%s: et ukjent felt i kroppen gir 400 etter sesjonen',
+    async (_n, r) => {
+      const ny = await opprettSesjon(o.datalag.kjoeretid.pool, o.te.id);
+      const svar = await kall(server.url, r.eksempel(''), {
+        bruker: { ...o.te, token: ny.token, csrf: ny.csrfToken },
+        prosjektId: null,
+        kropp: UKJENT_FELT,
+        metode: r.metode,
+      });
+      expect(svar.status).toBe(400);
+      expect(svar.kropp.error).toBe('UGYLDIG_FORESPOERSEL');
+      expect(svar.kropp.message).toContain('aktor_id');
+    }
+  );
+
   // En egen sesjon, så utloggingen ikke tar sesjonen de andre testene bruker.
   it.each(utenProsjekt)('%s: kontrollsaken uten prosjekt gir 200', async (_n, r) => {
     const ny = await opprettSesjon(o.datalag.kjoeretid.pool, o.te.id);
@@ -428,6 +455,20 @@ describe.skipIf(!TESTBASE_URL)('hver inngang i registeret mot testbasene', () =>
     }
   );
 
+  it.each(
+    utenSak.filter(([, r]) => r.tilgang.prosjektrolle === 'admin' && ruterenProeverFeltene(r))
+  )('%s: et ukjent felt i kroppen gir 400 etter tilgangen', async (_n, r) => {
+    const svar = await kall(server.url, r.eksempel(o.prosjekt.id), {
+      bruker: admin,
+      prosjektId: o.prosjekt.id,
+      kropp: UKJENT_FELT,
+      metode: r.metode,
+    });
+    expect(svar.status).toBe(400);
+    expect(svar.kropp.error).toBe('UGYLDIG_FORESPOERSEL');
+    expect(svar.kropp.message).toContain('aktor_id');
+  });
+
   // Uten kontraktsrolle avgjøres ingen side, så sakene leses uten (#1106).
   it.each(utenSak.filter(([, r]) => r.tilgang.prosjektrolle === 'admin'))(
     '%s: en sak i prosjektet i kroppen stopper ikke admin uten side, en sak i et annet prosjekt gir FORBIDDEN (#1106)',
@@ -438,7 +479,9 @@ describe.skipIf(!TESTBASE_URL)('hver inngang i registeret mot testbasene', () =>
         kropp: { sak_id: sak },
         metode: r.metode,
       });
-      expect(iProsjektet.status).toBe(ETTER_TILGANGEN[n]);
+      // Sync tar ingen felt, så ruteren avviser `sak_id` med 400 etter tilgangen (#2765).
+      expect([ETTER_TILGANGEN[n], 400]).toContain(iProsjektet.status);
+      expect(iProsjektet.kropp.error ?? 'ingen').not.toMatch(/FORBIDDEN|UNAUTHORIZED|CONTRACT/);
       const utenfor = await kall(server.url, r.eksempel(o.prosjekt.id), {
         bruker: admin,
         prosjektId: o.prosjekt.id,
@@ -613,6 +656,38 @@ describe.skipIf(!TESTBASE_URL)('hver inngang i registeret mot testbasene', () =>
     expect(svar.kropp.error ?? 'ingen').not.toMatch(/FORBIDDEN|CSRF|UNAUTHORIZED|CONTRACT/);
   });
 
+  it.each(hver.filter(([, r]) => ruterenProeverFeltene(r)))(
+    '%s: et ukjent felt i kroppen gir 400 etter tilgangen',
+    async (_n, r) => {
+      const svar = await kall(server.url, r.eksempel(sak), {
+        bruker: o.te,
+        prosjektId: o.prosjekt.id,
+        kropp: UKJENT_FELT,
+        metode: r.metode,
+      });
+      expect(svar.status).toBe(400);
+      expect(svar.kropp.error).toBe('UGYLDIG_FORESPOERSEL');
+      expect(svar.kropp.message).toContain('aktor_id');
+    }
+  );
+
+  // `krevProsjekttilgang` avviser en kropp som ikke er et objekt før ruteren prøver feltene, så
+  // den når aldri behandleren (#2765).
+  it.each(hver.filter(([, r]) => ruterenProeverFeltene(r)))(
+    '%s: en kropp som ikke er et objekt, avvises med 403 og når ikke behandleren',
+    async (_n, r) => {
+      for (const kropp of [['x'], 'x', 1]) {
+        const svar = await kall(server.url, r.eksempel(sak), {
+          bruker: o.te,
+          prosjektId: o.prosjekt.id,
+          kropp,
+          metode: r.metode,
+        });
+        expect([svar.status, svar.kropp.error], JSON.stringify(kropp)).toEqual([403, 'FORBIDDEN']);
+      }
+    }
+  );
+
   const nySak = RUTER.filter(erOpprettelse).map((r) => [navn(r), r] as const);
 
   it.each(nySak)('%s: krever kontraktsrolle og medlemskap', (_n, r) => {
@@ -724,6 +799,21 @@ describe.skipIf(!TESTBASE_URL)('hver inngang i registeret mot testbasene', () =>
     expect(svar.status, JSON.stringify(svar.kropp)).toBe(status);
     expect(svar.kropp.error).toBe(feil);
   });
+
+  it.each(nySak.filter(([, r]) => ruterenProeverFeltene(r)))(
+    '%s: et ukjent felt i kroppen gir 400 etter tilgangen',
+    async (_n, r) => {
+      const svar = await kall(server.url, r.eksempel(''), {
+        metode: r.metode,
+        bruker: o.te,
+        prosjektId: o.prosjekt.id,
+        kropp: UKJENT_FELT,
+      });
+      expect(svar.status).toBe(400);
+      expect(svar.kropp.error).toBe('UGYLDIG_FORESPOERSEL');
+      expect(svar.kropp.message).toContain('aktor_id');
+    }
+  );
 
   it('lesingen av saken gir leserens side i part, og null med leserolle (#705, DL-U15)', async () => {
     for (const [bruker, part] of [

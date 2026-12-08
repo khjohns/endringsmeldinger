@@ -21,6 +21,7 @@ import {
   settInn,
 } from './sqlserver_migrert.ts';
 import {
+  feilnummer,
   opprettKjoeretid,
   slettAlle,
   sql,
@@ -37,12 +38,15 @@ const KAN_IKKE_BLI = 15517;
 const P1 = 'tilgang-p1';
 const P2 = 'tilgang-p2';
 const INAKTIVT = 'tilgang-p3';
+/** Prosjektet er aktivt i `koe.projects`, men koblingen til Catenda er ikke det. */
+const KOBLING_AV = 'tilgang-p5';
 const team = () => randomBytes(16).toString('hex');
 const TE1 = team();
 const TE2 = team();
 const BH1 = team();
 const TE_P2 = team();
 const TE_P3 = team();
+const TE_P5 = team();
 const KJOERETID = 'koe_runtime_prove';
 const SAKSTABELLER = ['sak_metadata', 'hendelse', 'notat', 'leveringsoppdrag', 'kjernebuffer'];
 
@@ -58,26 +62,28 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
   let base: Testbase;
   let kjoeretid: { pool: Pool; slett(): Promise<void> };
   /** Brukerne: TE i to team, en kollega i samme team, BH, en leser, en med inaktivt medlemskap og en i P2. */
-  const b: Record<'te' | 'kollega' | 'bh' | 'leser' | 'inaktiv' | 'p2', string> = {
+  const b: Record<'te' | 'kollega' | 'bh' | 'leser' | 'inaktiv' | 'p2' | 'admin', string> = {
     te: '',
     kollega: '',
     bh: '',
     leser: '',
     inaktiv: '',
     p2: '',
+    admin: '',
   };
 
   beforeAll(async () => {
     base = await opprettMigrertTestbase('tilgang', { maks: 12 });
     for (const navn of Object.keys(b) as (keyof typeof b)[])
       b[navn] = await catendaBruker(base.pool);
-    const medlem = (p: string, u: string, leser = 0, aktiv = 1) =>
-      `(N'${p}', '${u}', N'${team()}', N'', N'', N'member', ${leser}, ${aktiv})`;
+    const medlem = (p: string, u: string, leser = 0, aktiv = 1, rolle = 'member') =>
+      `(N'${p}', '${u}', N'${team()}', N'', N'', N'${rolle}', ${leser}, ${aktiv})`;
     await base.pool.request().batch(`
       CREATE USER ${KJOERETID} WITHOUT LOGIN;
       ALTER ROLE koe_runtime ADD MEMBER ${KJOERETID};
       INSERT koe.projects (id, name, organisasjon_id, is_active)
-      VALUES (N'${P1}', N'P1', N'org', 1), (N'${P2}', N'P2', N'org', 1), (N'${INAKTIVT}', N'P3', N'org', 0);
+      VALUES (N'${P1}', N'P1', N'org', 1), (N'${P2}', N'P2', N'org', 1), (N'${INAKTIVT}', N'P3', N'org', 0),
+        (N'${KOBLING_AV}', N'P5', N'org', 1);
       INSERT koe.app_project_memberships
         (project_id, user_id, catenda_subject, user_email, display_name, role, viewer_override, active)
       VALUES ${[
@@ -88,10 +94,19 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         medlem(P1, b.inaktiv, 0, 0),
         medlem(P2, b.p2),
         medlem(INAKTIVT, b.te),
+        medlem(KOBLING_AV, b.te),
+        medlem(P1, b.admin, 0, 1, 'admin'),
+        medlem(INAKTIVT, b.admin, 0, 1, 'admin'),
+        medlem(KOBLING_AV, b.admin, 0, 1, 'admin'),
       ].join(', ')};
       INSERT koe.catenda_contract_teams (internal_project_id, team_id, contract_role)
       VALUES (N'${P1}', N'${TE1}', N'TE'), (N'${P1}', N'${TE2}', N'TE'), (N'${P1}', N'${BH1}', N'BH'),
-             (N'${P2}', N'${TE_P2}', N'TE'), (N'${INAKTIVT}', N'${TE_P3}', N'TE');`);
+             (N'${P2}', N'${TE_P2}', N'TE'), (N'${INAKTIVT}', N'${TE_P3}', N'TE'),
+             (N'${KOBLING_AV}', N'${TE_P5}', N'TE');
+      -- Koblingen er aktiv også for INAKTIVT; der er det koe.projects som er inaktivt.
+      INSERT koe.catenda_project_configs (internal_project_id, catenda_project_id, library_id, topic_board_id, is_active) VALUES 
+        (N'${P1}', NEWID(), NEWID(), NEWID(), 1), (N'${P2}', NEWID(), NEWID(), NEWID(), 1),
+        (N'${INAKTIVT}', NEWID(), NEWID(), NEWID(), 1), (N'${KOBLING_AV}', NEWID(), NEWID(), NEWID(), 0);`);
     kjoeretid = await opprettKjoeretid(base);
   }, 240_000);
   afterAll(() => slettAlle(kjoeretid, base), 60_000);
@@ -244,6 +259,140 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         )
       );
       expect(feil).toBe(BLOKKERT);
+    });
+
+    // Arbeidsvalget 08.12 i #2765: «er prosjektet aktivt» og «er aktøren medlem» har ett hjem
+    // hver. En modul som nevner flaggene eller medlemskapet, står her med grunnen til at den
+    // ikke spør gjennom `koe_sikkerhet.aktivt_prosjekt` eller `aktivt_medlemskap`; en ny modul
+    // gjør testen rød.
+    it('bare de to funksjonene og modulene med en grunn leser flaggene og medlemskapet direkte', async () => {
+      const FLAGGENE: Record<string, string> = {
+        'koe_sikkerhet.aktivt_prosjekt': 'hjemmet',
+        'koe.catenda_project_configs_kobling_endret':
+          'triggeren som reagerer på at koblingen endres',
+        'koe.catenda_project_configs_tilgangslogg': 'logger endringen av koblingen',
+        'koe_api.brukerens_prosjekter': 'gir flagget som felt; tilgangen er aktivt_medlemskap',
+        'koe_api.prosjekt': 'gir flagget som felt; tilgangen er aktivt_medlemskap',
+        'koe_api.prosjektkobling': 'gir koblingen; krever også aktivt_prosjekt',
+        'koe_api.opprett_sak': 'topic-boardet for nye saker står på koblingen',
+        'koe_api.deaktiver_ved_innlogging': 'medlemssynkroniseringen følger koblingen',
+        'koe_api.synkroniser_medlemskap': 'medlemssynkroniseringen følger koblingen',
+        'koe_api.koblede_prosjekter':
+          'medlemssynkroniseringen følger koblingen; krever også aktivt_prosjekt',
+        'koe_api.medlemsliste_alder': 'medlemssynkroniseringen følger koblingen',
+        'koe_api.hent_jobb': 'jobbene følger koblingen (#1210)',
+        'koe_api.leveringsmaal': 'jobbene følger koblingen (#1210)',
+        'koe_api.topicens_prosjekt': 'webhooken følger koblingen (#1210)',
+        'koe_drift.kontraktsteam': 'driften leser og setter koblingen',
+        'koe_drift.registrer_prosjekt': 'driften leser og setter koblingen',
+        'koe_drift.sett_kontraktsteam': 'driften leser og setter koblingen',
+      };
+      const MEDLEMSKAPET: Record<string, string> = {
+        'koe_sikkerhet.aktivt_medlemskap': 'hjemmet',
+        'koe.app_project_memberships_tilbakekall': 'triggeren på tabellen',
+        'koe.catenda_project_configs_kobling_endret':
+          'gjør medlemskapene inaktive når koblingen endres',
+        'koe_api.deaktiver_ved_innlogging': 'skriver medlemskapet',
+        'koe_api.synkroniser_medlemskap': 'skriver medlemskapet',
+        'koe_api.sett_leserolle': 'skriver leserollen; kalleren prøves med aktivt_medlemskap',
+        'koe_api.medlemmer': 'lister medlemmene; kalleren prøves med aktivt_medlemskap',
+        'koe_drift.koble_catenda_identitet': 'flytter medlemskapene til brukeren',
+      };
+      const moduler = (moenster: string) =>
+        base.pool
+          .request()
+          .input('m', sql.NVarChar(200), moenster)
+          .query<{ navn: string }>(
+            `SELECT OBJECT_SCHEMA_NAME(object_id) + N'.' + OBJECT_NAME(object_id) AS navn
+               FROM sys.sql_modules WHERE definition LIKE @m ORDER BY navn`
+          )
+          .then((svar) => svar.recordset.map((m) => m.navn));
+      expect(await moduler('%is_active%')).toEqual(Object.keys(FLAGGENE).sort());
+      expect(await moduler('%app_project_memberships%')).toEqual(Object.keys(MEDLEMSKAPET).sort());
+    });
+
+    // Arbeidsvalget 08.12 i #2765: et prosjekt er aktivt når begge flaggene er 1, og hvert
+    // predikat og oppslag avgjør det likt. Kontrollsaken er P1, der begge er aktive.
+    describe('et prosjekt der ett av flaggene er 0, gir samme avslag fra hvert predikat og oppslag', () => {
+      const prosjekter = [
+        ['P1 (kontrollsak)', () => ({ prosjekt: P1, team: TE1 }), true],
+        ['koe.projects.is_active = 0', () => ({ prosjekt: INAKTIVT, team: TE_P3 }), false],
+        ['koblingen er ikke aktiv', () => ({ prosjekt: KOBLING_AV, team: TE_P5 }), false],
+      ] as const;
+      const PREDIKATER = [
+        'kontraktsmedlem(@p)',
+        'medlem(@p)',
+        "skriver(@p, @a, N'TE', @t, 1)",
+        'oppretter(@p, @a)',
+        'notat_synlig(@p, @t)',
+      ];
+
+      it.each(prosjekter)('%s: predikatene i koe_sikkerhet', async (_, valg, tilgang) => {
+        const { prosjekt, team: t } = valg();
+        const svar = await iKontekst({ aktor: b.te, prosjekt, team: t }, (r) =>
+          r()
+            .input('p', sql.NVarChar(100), prosjekt)
+            .input('a', sql.UniqueIdentifier, b.te)
+            .input('t', sql.NVarChar(32), t)
+            .query<Record<string, number>>(
+              `SELECT ${PREDIKATER.map(
+                (f, i) => `(SELECT COUNT(*) FROM koe_sikkerhet.${f}) AS p${i}`
+              ).join(', ')}`
+            )
+        );
+        const rad = svar.recordset[0];
+        expect(PREDIKATER.map((_, i) => rad[`p${i}`] > 0)).toEqual(PREDIKATER.map(() => tilgang));
+      });
+
+      it.each(prosjekter)('%s: oppslagene i koe_api', async (_, valg, tilgang) => {
+        const { prosjekt } = valg();
+        const kall = (prosedyre: string, ekstra: (r: sql.Request) => sql.Request = (r) => r) =>
+          ekstra(
+            kjoeretid.pool
+              .request()
+              .input('aktor', sql.UniqueIdentifier, b.te)
+              .input('prosjekt', sql.NVarChar(4000), prosjekt)
+          )
+            .execute(`koe_api.${prosedyre}`)
+            .then((svar) => svar.recordset.length > 0);
+        const kobling = await kjoeretid.pool
+          .request()
+          .input('prosjekt', sql.NVarChar(4000), prosjekt)
+          .execute('koe_api.prosjektkobling')
+          .then((svar) => svar.recordset.length > 0);
+        // En admin setter leserollen til et annet medlem; uten en aktiv admin endres ingenting.
+        const leserolle = await kjoeretid.pool
+          .request()
+          .input('aktor', sql.UniqueIdentifier, b.admin)
+          .input('prosjekt', sql.NVarChar(4000), prosjekt)
+          .input('medlem', sql.UniqueIdentifier, b.te)
+          .input('leserolle', sql.Bit, 0)
+          .output('endret', sql.Bit)
+          .execute('koe_api.sett_leserolle')
+          .then((svar) => (svar.output as { endret: boolean }).endret);
+        const mine = await kjoeretid.pool
+          .request()
+          .input('aktor', sql.UniqueIdentifier, b.te)
+          .execute<{ id: string }>('koe_api.brukerens_prosjekter')
+          .then((svar) => svar.recordset.some((p) => p.id === prosjekt));
+        expect({
+          prosjektkobling: kobling,
+          prosjektmedlemskap: await kall('prosjektmedlemskap'),
+          kontraktsteam: await kall('kontraktsteam', (r) => r.input('med_leserolle', sql.Bit, 1)),
+          medlemmer: await kall('medlemmer'),
+          prosjekt: await kall('prosjekt'),
+          brukerens_prosjekter: mine,
+          sett_leserolle: leserolle,
+        }).toEqual({
+          prosjektkobling: tilgang,
+          prosjektmedlemskap: tilgang,
+          kontraktsteam: tilgang,
+          medlemmer: tilgang,
+          prosjekt: tilgang,
+          brukerens_prosjekter: tilgang,
+          sett_leserolle: tilgang,
+        });
+      });
     });
 
     it('konteksten gjelder ikke i en senere transaksjon på samme forbindelse', async () => {
@@ -603,6 +752,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'GRANT EXECUTE koe_api.lagre_brevdokument',
         'GRANT EXECUTE koe_api.lagre_vedlegg',
         'GRANT EXECUTE koe_api.lagre_vedlegg_uten_sak',
+        'GRANT EXECUTE koe_api.lagret_brevdokument',
         'GRANT EXECUTE koe_api.les_brev',
         'GRANT EXECUTE koe_api.les_sesjon',
         'GRANT EXECUTE koe_api.les_tildelt_sakskode',
@@ -840,7 +990,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
                (N'${GP}', '${g.gp}', N'${team()}', N'', N'', N'member', 0, 1),
                (N'${GP}', '${b.te}', N'${team()}', N'', N'', N'member', 0, 1);
         INSERT koe.catenda_contract_teams (internal_project_id, team_id, contract_role)
-        VALUES (N'${GP}', N'${TE_GP}', N'TE');`);
+        VALUES (N'${GP}', N'${TE_GP}', N'TE');
+        INSERT koe.catenda_project_configs (internal_project_id, catenda_project_id, library_id, topic_board_id, is_active) VALUES (N'${GP}', NEWID(), NEWID(), NEWID(), 1);`);
     });
 
     /** En sak med det første brevet og kvitteringen for kommandoen som skrev det. */
@@ -978,6 +1129,47 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
       const utenTx = () => kjoeretid.pool.request();
       expect(await avvisning(sakerIProsjektet(utenTx, [sakId]))).toBe(51000);
       expect(await avvisning(kvittertSak(utenTx, kommando))).toBe(51000);
+    });
+
+    // `koe_api.kvittering` og `koe_api.kvittert_sak` svarer på samme spørsmål, med og uten
+    // siden i konteksten (#963), og skal gi samme utfall for samme kommando (#2765).
+    it.each<
+      [
+        string,
+        (k: { id: string; sum: string }) => { id: string; sum: string },
+        'sak' | null | 51410,
+      ]
+    >([
+      ['samme ID og sum gir saken', (k) => k, 'sak'],
+      [
+        'samme ID med en annen sum avvises med 51410',
+        (k) => ({ ...k, sum: randomBytes(32).toString('hex') }),
+        51410,
+      ],
+      ['en ny ID gir ingen sak', (k) => ({ ...k, id: randomUUID() }), null],
+    ])('kvittering og kvittert_sak: %s, likt i begge', async (_, variant, forventet) => {
+      const { sakId, kommando } = await kvittertBrev(b.te);
+      const spurt = variant(kommando);
+      const kvittering = (r: Foresp) =>
+        r()
+          .input('kommando_id', sql.NVarChar(4000), spurt.id)
+          .input('kommando_sha256', sql.NVarChar(4000), spurt.sum)
+          .output('sak_id', sql.NVarChar(36))
+          .output('event_id', sql.NVarChar(36))
+          .output('versjon', sql.Int)
+          .execute('koe_api.kvittering')
+          .then((svar) => (svar.output as { sak_id: string | null }).sak_id);
+      const utfall = (p: Promise<string | null>) =>
+        p.then(
+          (sak) => (sak === sakId ? 'sak' : sak),
+          (feil: unknown) => feilnummer(feil)
+        );
+      expect(await utfall(iKontekst({ aktor: b.te }, kvittering, 'kjoeretid'))).toBe(forventet);
+      expect(
+        await utfall(
+          iKontekst({ aktor: b.te, ...UTEN_SIDE }, (r) => kvittertSak(r, spurt), 'kjoeretid')
+        )
+      ).toBe(forventet);
     });
 
     // Prosedyrene avviser en kontekst fra en annen transaksjon og leser bare prosjektet i

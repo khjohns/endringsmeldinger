@@ -324,6 +324,7 @@ export const PROSJEKTRUTER: readonly Rute[] = [
         ikke: 'Leserollen er administrasjon av prosjektet og krever prosjektrollen admin. Den leser og skriver ingen saksdata, men endrer medlemmets tilgang til sakene: leserollen gir lesetilgang og hindrer skriving, og uten den følger tilgangen kontraktsteamet (DL-U15).',
       },
     },
+    kroppsfelt: new Set(['viewer_override']),
     behandle: begrensMedlem,
   },
 ];

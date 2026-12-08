@@ -7,7 +7,7 @@
  */
 import { beloep, tilTall } from '../kjerne/regler/beloep.ts';
 import { fristtabellsvaret, type FristIKontrakten } from '../kjerne/spor/frist/visning.ts';
-import { lesekontekst } from './autorisasjon.ts';
+import { sesjonskontekst } from './autorisasjon.ts';
 import { tall, transaksjon, type Foresp } from './datalag.ts';
 import { lesForlengelsene } from './forlengelser.ts';
 import type { Avhengigheter, Prosjektforespoersel, Rute, Svar } from './rutetyper.ts';
@@ -132,7 +132,7 @@ async function fristtabellsvar(
 ): Promise<Svar> {
   const linjer = await transaksjon(
     avh.datalag,
-    lesekontekst(bruker, prosjekt.prosjektId, side),
+    sesjonskontekst(bruker.id, prosjekt.prosjektId, side),
     async (foresp) =>
       fristtabellsvaret(
         (await lesKontraktsfrister(foresp)).frister,
