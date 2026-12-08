@@ -443,7 +443,7 @@ describe('punkt 3 i #2766: svaret bare på varselet i en kravversjon som ikke se
             ...svar(
               'vederlag',
               k2,
-              { kravposter: [{ gjelder: p, varslet_i_tide: true, godtar_justering: true }] },
+              { kravposter: [{ gjelder: p, godtar_justering: true }] },
               {},
               null
             ),
