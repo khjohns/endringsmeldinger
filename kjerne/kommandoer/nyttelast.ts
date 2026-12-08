@@ -475,7 +475,7 @@ function kontrollerRettingen(
 /**
  * VS-U86 punkt 6–10: kravet blir det første varselet etter hjemmelen løsningen kjenner, med datoen
  * `dag` etter rettingen. Et eget varsel med samme eller en tidligere dato går foran, og et annet krav
- * med en tidligere dato.
+ * med en tidligere dato, eller med samme dato og foran i lista.
  */
 function kravetErFoerst(
   hjemmel: VarselOmForholdet,
@@ -485,13 +485,15 @@ function kravetErFoerst(
   regler: Regelsett
 ): boolean {
   const { varsler, krav } = varslerOmForholdet(hjemmel, u, regler);
-  if (!krav.some((k) => k.id === kravet.id)) return false;
+  const plass = krav.findIndex((k) => k.id === kravet.id);
+  if (plass < 0) return false;
   const foer = (v: Pick<Krav, 'id' | 'dokument'>, sammeDag: boolean) => {
     const dato = datoenSomGjelder(u, v);
     return dato !== null && (dato < dag || (sammeDag && dato === dag));
   };
+  // Med samme dato går kravet først i lista foran, som `foerstSendt` i utledningen (VS-U117).
   return (
-    !varsler.some((v) => foer(v, true)) && !krav.some((k) => k.id !== kravet.id && foer(k, false))
+    !varsler.some((v) => foer(v, true)) && !krav.some((k, i) => i !== plass && foer(k, i < plass))
   );
 }
 

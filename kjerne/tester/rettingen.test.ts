@@ -369,6 +369,17 @@ describe('avvisningene (D-7 i BF-50)', () => {
     expect(s.avvist('TE', retting(krav, '2026-09-25'))).toBeNull();
   });
 
+  it('VS-U117: med samme dato etter rettingen er kravet først i sporet det første varselet, ikke det eldre kravet utenfor rekken', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', fristkravLagtTil('2026-09-24'));
+    const eldre = kravet(s.send('TE', fristkravLagtTil('2026-09-23')));
+    expect(s.avvist('TE', retting(eldre, '2026-09-24'))).toBeNull();
+    expect(s.avvist('TE', retting(eldre, '2026-09-22')), 'kontrollsak: før det første').toBe(
+      'VARSEL_FOER_GRUNNLAGSDATOEN'
+    );
+  });
+
   it('arbeidsvalget i D-7: en dato etter brevets dato avvises', () => {
     const { s, varselet } = medVarselet();
     expect(s.avvisning('TE', retting(varselet, '2026-12-01'))).toMatchObject({
