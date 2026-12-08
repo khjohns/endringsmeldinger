@@ -26,6 +26,7 @@ import {
   FRISTKRAV,
   FRIST_FULLT,
   fristforlengelse,
+  KLAR_OVER,
   medFristen,
   PAABEROPELSE,
   sak,
@@ -338,6 +339,17 @@ describe('avvisningene (D-7 i BF-50)', () => {
       melding:
         'Varselet etter punkt 33.4 er oppgitt sendt 24. september 2026, før datoen pålegget ble mottatt, 25. september 2026, slik totalentreprenøren har oppgitt den i påberopelsen.',
     });
+  });
+
+  it('VS-U58, VS-U98: en retting av datoen for et varsel etter § 34.4 til før datoen i påberopelsen avvises når varselet regnes som varsel etter § 34.1.2 (VS-U117)', () => {
+    const s = sak();
+    s.send('TE', {
+      ...PAABEROPELSE,
+      innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+    });
+    const varselet = utsagnet(s.send('TE', registrer('34.4', '2026-09-28')));
+    expect(s.avvist('TE', retting(varselet, '2026-09-24'))).toBe('VARSEL_FOER_GRUNNLAGSDATOEN');
+    expect(s.avvist('TE', retting(varselet, '2026-09-25'))).toBeNull();
   });
 
   it('VS-U58, kontrollsak: samme dag som datoen i påberopelsen godtas', () => {

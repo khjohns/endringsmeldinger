@@ -79,7 +79,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'journal',
     [
       'utledning/utled.ts:datoenDetBleSendt',
-      'utledning/utled.ts:varseletFoerBrevet',
+      'utledning/utled.ts:varsleneOgsaaEtter3412',
       // GR-U8, OV-U98: aksepten av et svar som ikke lenger er gjeldende, er alt godtatt.
       'utledning/utled.ts:akseptenStrider',
       'spor/frist/utledning.ts:fristkravErFremmet',
@@ -171,6 +171,15 @@ export const UTLEDNINGEN: Lesbar[] = [
       'spor/frist/kommando.ts:innsigelsenMotFristvarselet',
     ],
   ],
+  // VS-U98, VS-U117: varslene som også regnes som varsel etter § 34.1.2, som
+  // datokontrollene leser fra utledningen.
+  [
+    'utledning/utled.ts',
+    'relasjon',
+    'varsleneOgsaaEtter3412',
+    ['kommandoer/nyttelast.ts:varslerOmForholdet'],
+  ],
+  ['kommandoer/nyttelast.ts:varslerOmForholdet', 'relasjon', 'varsler krav'],
   // VS-U60, VS-U66: kravet som er det første varselet, ved siden av et eget varsel.
   [
     'utledning/utled.ts',
@@ -247,6 +256,9 @@ export const UTLEDNINGEN: Lesbar[] = [
     'relasjon',
     'sakenNaa',
     [
+      // VS-U117: datokontrollene leser varslene i saken nå.
+      'kommandoer/nyttelast.ts:kontrolleresMotPaaberopelsen',
+      'kommandoer/nyttelast.ts:varslerOmForholdet',
       'kommandoer/handlinger.ts:kandidater',
       'kommandoer/handlinger.ts:tilbudte',
       'kommandoer/skriving.ts:brevtekstFor',
@@ -340,6 +352,8 @@ export const UTLEDNINGEN: Lesbar[] = [
     'predikat',
     'varselEtter3412KrevesIkke',
     [
+      // VS-U117: datokontrollen for varslene etter VS-U98.
+      'kommandoer/nyttelast.ts:kontrolleresMotPaaberopelsen',
       'spor/vederlag/kommando.ts:hindrerSvaretPaaVarselet',
       'utledning/innsigelser.ts:varseletGjelderOgsaa3412',
     ],
