@@ -466,6 +466,51 @@ describe.skipIf(!TESTBASE_URL)('inngangene for godkjenneren mot testbasen', () =
     expect(brev.headers.get('content-type')).toBe('application/pdf');
   });
 
+  // Kilde: MM-U50 og arbeidsvalget 08.12 i #2765: godkjenneren i en åpen pakke i saken får den
+  // lagrede PDF-en, med samme vilkår som leveringsoppdraget. Utenfor kjeden, og med en åpen
+  // pakke bare i en annen sak, når godkjenneren den ikke.
+  it('G1: godkjenneren i en åpen pakke får den lagrede PDF-en; utenfor kjeden, og med en åpen pakke bare i en annen sak, når den ikke brevdokumentet', async () => {
+    const pakke = await nyPakke(TO);
+    const sakId = await sakenTil(pakke);
+    const { eventId } = await medBrevOgVedlegg(sakId);
+    const lagret = Buffer.from('%PDF-1.7\nPDF-en som ble lastet opp til Catenda\n');
+    const rett = (setning: string) => o.datalag.base.pool.request().query(setning);
+    await rett('GRANT INSERT ON koe.brevdokument TO koe_jobbkjoerer');
+    try {
+      await somJobbkjoerer(
+        o,
+        `INSERT koe.brevdokument (leveringsoppdrag_id, prosjekt_id, pdf, pdf_sha256, forsoek_id)
+         SELECT id, prosjekt_id, @pdf, LOWER(CONVERT(nvarchar(64), HASHBYTES('SHA2_256', @pdf), 2)), NEWID()
+           FROM koe.leveringsoppdrag WHERE sak_id = @sak_id`,
+        { sak_id: sakId, pdf: lagret }
+      );
+    } finally {
+      await rett('REVOKE INSERT ON koe.brevdokument TO koe_jobbkjoerer');
+    }
+    const oppdragId = (
+      (await les(leder, `${pakke}/saken`)).kropp.leveringsoppdrag as { id: string }[]
+    )[0].id;
+    const brevdokumentet = (aktor: string) =>
+      transaksjon(o.datalag.kjoeretid.pool, { aktor, prosjekt: o.prosjekt.id }, (f) =>
+        f()
+          .input('leveringsoppdrag_id', oppdragId)
+          .execute('koe_api.lagret_brevdokument')
+          .then((svar) => svar.recordset.length)
+      );
+
+    const pdf = await fetch(`${server.url}${sti(pakke)}/brev/${eventId}`, {
+      headers: { Cookie: `__Host-koe_session=${leder.token}`, 'X-Project-ID': o.prosjekt.id },
+    });
+    expect(pdf.status).toBe(200);
+    expect(Buffer.compare(Buffer.from(await pdf.arrayBuffer()), lagret)).toBe(0);
+    expect(await brevdokumentet(leder.id), 'kontrollsak: i kjeden, pakken er åpen').toBe(1);
+    expect(await brevdokumentet(utenforKjeden.id)).toBe(0);
+    // Lederen står også i en åpen pakke i en annen sak; den gir ikke denne sakens brevdokument.
+    await nyPakke(TO);
+    expect((await handle(leder, pakke, { handling: 'returnert' })).status).toBe(200);
+    expect(await brevdokumentet(leder.id)).toBe(0);
+  });
+
   // Kilde: LV-U16: den som leser saken, ser at leveringen er stanset; godkjenneren leser saken
   // gjennom pakken (GFK-U9).
   it('G1: godkjenneren ser at leveringen er stanset når leveringsjobben er parkert (#1046)', async () => {

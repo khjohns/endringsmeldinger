@@ -14,6 +14,7 @@ import { gjengirTro } from '../../kjerne/frosset/brevtekst.ts';
 import type { Avsnitt } from '../../kjerne/typer.ts';
 import { lesBrevPdf } from '../brevpdf.ts';
 import { lesSaken } from '../lager.ts';
+import { sql } from '../datalag.ts';
 import { dokumentnavn } from '../levering.ts';
 import {
   kall,
@@ -170,5 +171,42 @@ describe.skipIf(!TESTBASE_URL)('nedlasting av et sendt brev som PDF', () => {
     const svar = await lastNed(o.te, randomUUID(), utenfor);
     expect(svar.status).toBe(403);
     expect((svar.kropp as { error: string }).error).toBe('FORBIDDEN');
+  });
+
+  // Kilde: MM-U50 og arbeidsvalget 08.12 i #2765: det sendte brevet er PDF-en som ble lastet
+  // opp til Catenda. Den lagrede PDF-en her er en annen enn den serveren ville laget, så
+  // svaret viser hvilken av dem nedlastingen gir. Siste test i fila, fordi PDF-en blir stående.
+  it('når PDF-en er lagret for leveringen, gir nedlastingen den lagrede og lager ingen ny', async () => {
+    const { journal, oppdrag } = await lest();
+    const kravet = oppdrag.find((x) => x.event_id === journal[1]!.event_id)!;
+    const foer = await lastNed(o.te, kravet.event_id);
+    const lagret = Buffer.from('%PDF-1.7\nPDF-en som ble lastet opp til Catenda\n');
+    expect(Buffer.compare(foer.kropp as Buffer, lagret), 'kontrollsak: før lagringen').not.toBe(0);
+    await o.datalag.base.pool
+      .request()
+      .input('oppdrag', sql.UniqueIdentifier, kravet.id)
+      .input('prosjekt', sql.NVarChar(100), o.prosjekt.id)
+      .input('pdf', sql.VarBinary(sql.MAX), lagret)
+      .input('forsoek', sql.UniqueIdentifier, randomUUID()).query(`
+        BEGIN TRANSACTION;
+        GRANT INSERT ON koe.brevdokument TO koe_jobbkjoerer;
+        EXECUTE AS USER = 'koe_jobbkjoerer';
+        BEGIN TRY
+          INSERT koe.brevdokument (leveringsoppdrag_id, prosjekt_id, pdf, pdf_sha256, forsoek_id)
+          VALUES (@oppdrag, @prosjekt, @pdf,
+                  LOWER(CONVERT(nvarchar(64), HASHBYTES('SHA2_256', @pdf), 2)), @forsoek);
+        END TRY
+        BEGIN CATCH IF XACT_STATE() <> 0 ROLLBACK; REVERT; THROW; END CATCH;
+        REVERT;
+        REVOKE INSERT ON koe.brevdokument FROM koe_jobbkjoerer;
+        COMMIT;`);
+    for (const bruker of [o.te, o.bh]) {
+      const svar = await lastNed(bruker, kravet.event_id);
+      expect(svar.status).toBe(200);
+      expect(Buffer.compare(svar.kropp as Buffer, lagret)).toBe(0);
+      expect(svar.hoder['content-disposition']).toContain(
+        dokumentnavn(kravet.innhold, kravet.dokumentnoekkel)
+      );
+    }
   });
 });
