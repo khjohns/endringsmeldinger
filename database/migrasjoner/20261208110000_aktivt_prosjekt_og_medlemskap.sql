@@ -679,7 +679,8 @@ BEGIN
 END
 GO
 
--- Prosjektene med aktiv kobling til ett av Catenda-prosjektene i listen, for
+-- De aktive prosjektene (`koe_sikkerhet.aktivt_prosjekt`, arbeidsvalget 08.12 i #2765) med
+-- kobling til ett av Catenda-prosjektene i listen, for
 -- synkroniseringen ved innlogging. Listen er brukerens egne Catenda-prosjekter,
 -- hentet med brukerens token, i `catenda_id()`-formen som i
 -- `koe_api.deaktiver_ved_innlogging` (52045).
@@ -826,7 +827,7 @@ BEGIN
     VALUES (N'catenda_topic', @sak_id, @prosjekt, @catenda_prosjekt, @board, @tittel, @tidsstempel);
   ELSE
     EXEC koe_api.koble_topic @sak_id, @prosjekt, @catenda_board_id, @catenda_topic_id, @catenda_topic_nummer;
-  -- Etter innsettingene, så ventingen på låsene teller med, som i `skriv_hendelse`.
+  -- Etter innsettingene, så ventingen på låsene teller med.
   IF @fra_klienten = 1 AND DATEDIFF_BIG(millisecond, @tidsstempel, SYSUTCDATETIME()) > 30000
     THROW 51419, N'Det har gått mer enn 30 sekunder siden basen ga tidspunktet', 1;
 END

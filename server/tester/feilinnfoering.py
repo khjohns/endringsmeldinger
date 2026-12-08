@@ -478,7 +478,7 @@ FEILINNFOERINGER = [
      "      if (false) return feilsvar(400, 'UGYLDIG_FORESPOERSEL', ukjent);",
      "et ukjent felt i kroppen gir 400 etter sesjonen"),
     ("S201", "opprett_sak med saks-ID-en fra klienten godtar et tidspunkt eldre enn 30 sekunder (#2765)",
-     "database/migrasjoner/20261208100000_opprettelsens_tidsgrense.sql",
+     "database/migrasjoner/20261208110000_aktivt_prosjekt_og_medlemskap.sql",
      "  IF @fra_klienten = 1 AND DATEDIFF_BIG(millisecond, @tidsstempel, SYSUTCDATETIME()) > 30000",
      "  IF 1 = 0",
      "opprett_sak med saks-ID-en fra klienten"),
