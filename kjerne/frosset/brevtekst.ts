@@ -854,7 +854,8 @@ function innledningen(s: Svar, krav: Krav, { j, saken }: Tekst): string {
 const varseleneISvaret = (s: Svar, saken: Saken) => [
   ...new Map(
     s.standpunkter.flatMap((p) => {
-      if (p.art !== 'rettidighet') return [];
+      // VS-U110: svaret kan ha bare standpunktet til justeringen for posten.
+      if (p.art !== 'rettidighet' && p.art !== 'justering') return [];
       const v = saken.varseletISvaret[p.gjelder];
       return v ? [[p.gjelder, v] as const] : [];
     })

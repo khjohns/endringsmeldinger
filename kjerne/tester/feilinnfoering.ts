@@ -10287,6 +10287,29 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['  if (valgt && iValget) return', '  if (false && valgt && iValget) return']],
     mal: ['K2 som retter valget til at kravet er varselet, er varselet for P1'],
   },
+  {
+    id: 'F2766f',
+    feilklasse:
+      'brevet for svaret bare på varselet med bare standpunktet til justeringen sier ikke hvor varselet ble gitt (VS-U113, VS-U110)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        "if (p.art !== 'rettidighet' && p.art !== 'justering') return [];",
+        "if (p.art !== 'rettidighet') return [];",
+      ],
+    ],
+    mal: ['svaret bare på varselet i K2 med bare standpunktet til justeringen'],
+  },
+  {
+    id: 'F2766g',
+    feilklasse:
+      'kontrollen ved lesing prøver ikke et krav utenfor rekken mot varslene det viser til (VS-U114, VS-U50, MM-U2)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      ['const strid = kravpostvarseletStrider(k, [], foer(k), []);', 'const strid = null;'],
+    ],
+    mal: ['et lagret krav utenfor rekken som viser til et senere varsel'],
+  },
 ];
 
 /** En kopi av arbeidstreet. */

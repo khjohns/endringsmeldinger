@@ -420,6 +420,43 @@ describe('punkt 3 i #2766: svaret bare på varselet i en kravversjon som ikke se
     );
   });
 
+  it('svaret bare på varselet i K2 med bare standpunktet til justeringen sier at varselet ble gitt i K1 (VS-U113, VS-U110)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const justert = (beskrivelse: string) => ({
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: {
+        kravposter: [
+          { betegnelse: 'P1', beskrivelse, oppgjoersform: 'enhetspriser', justert: true },
+        ],
+      },
+    });
+    s.send('TE', justert('Riving'));
+    const k2 = kravet(s.send('TE', justert('Riving og bortkjøring')));
+    const p = postenI(s.u(), k2);
+    const [innledning] = laast(
+      s.send('BH', {
+        type: 'brev',
+        svar: [
+          {
+            ...svar(
+              'vederlag',
+              k2,
+              { kravposter: [{ gjelder: p, varslet_i_tide: true, godtar_justering: true }] },
+              {},
+              null
+            ),
+            bare_varselet: true,
+          },
+        ],
+      })
+    );
+    expect(innledning).toBe(
+      'Byggherren svarer bare på varselet for P1, som ble gitt i brev K201-KOE-017-02 av 3. oktober 2026. Byggherren har ikke tatt stilling til totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026.'
+    );
+  });
+
   it('kontrollsak: med P1 til fast sum i E1 er K1 varselet, og svaret bare på varselet godtas', () => {
     const { s, k1, brevet } = medEldreKrav('tilbud');
     expect(brevet).toContain('Kravet er varsel før regningsarbeidet settes i gang');
@@ -506,6 +543,23 @@ describe('punkt 4 i #2766: et krav lagt til kan bare vise til et varsel sendt sa
     s.send('TE', viserTil('2026-09-28', v));
     expect(s.u().utenVirkning, 'kontrollsak').toEqual([]);
     // Kravet i journalen får datoen 25.9, slik det kunne vært lagt til før VS-U114.
+    const sendt = (s.journal.at(-1)!.data.opplysninger as Data[]).find((o) => o.hva === 'sendt')!;
+    sendt.dato = '2026-09-25';
+    expect(utledJournal(s.journal, KJERNE).begrensninger.map((b) => b.grunn)).toEqual([
+      expect.stringContaining('viser til et varsel som ikke er et varsel etter punkt 34.4'),
+    ]);
+  });
+
+  it('et lagret krav utenfor rekken som viser til et senere varsel, gjør saken ikke forstått (VS-U114, MM-U2)', () => {
+    const { s, v } = medVarselet();
+    s.send('TE', lagtTil('2026-09-30', P1('tilbud')));
+    s.send('TE', viserTil('2026-09-28', v));
+    const u = s.u();
+    expect(
+      u.spor.vederlag.kravUtenforRekken,
+      'forutsetning: kravet står utenfor rekken'
+    ).toHaveLength(1);
+    expect(u.utenVirkning, 'kontrollsak').toEqual([]);
     const sendt = (s.journal.at(-1)!.data.opplysninger as Data[]).find((o) => o.hva === 'sendt')!;
     sendt.dato = '2026-09-25';
     expect(utledJournal(s.journal, KJERNE).begrensninger.map((b) => b.grunn)).toEqual([

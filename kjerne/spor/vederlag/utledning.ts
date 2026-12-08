@@ -435,19 +435,26 @@ export function kravpostvarseletStrider(
  */
 function kontrollerKravpostvarslene(
   krav: readonly Krav[],
+  utenfor: readonly Krav[],
   varsler: readonly LestVarsel[],
   bakover: Bakover,
   ugyldig: Ugyldig,
   eldre: (k: Krav) => readonly Krav[],
   sendtFoerKravet: (v: LestVarsel, k: Krav) => boolean
 ): void {
-  krav.forEach((k, i) => {
-    const foer = varsler.filter(
+  const foer = (k: Krav) =>
+    varsler.filter(
       (v) => erKravpostvarselhjemmel(v.hjemmel) && bakover(k.id, v.id) && sendtFoerKravet(v, k)
     );
-    const strid = kravpostvarseletStrider(k, krav.slice(0, i), foer, eldre(k));
+  krav.forEach((k, i) => {
+    const strid = kravpostvarseletStrider(k, krav.slice(0, i), foer(k), eldre(k));
     if (strid) ugyldig(k.id, strid);
   });
+  // VS-U50 og VS-U114 gjelder også et krav lagt til utenfor rekken.
+  for (const k of utenfor) {
+    const strid = kravpostvarseletStrider(k, [], foer(k), []);
+    if (strid) ugyldig(k.id, strid);
+  }
 }
 
 /**
