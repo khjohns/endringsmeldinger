@@ -5,18 +5,30 @@
  *
  * `Varselsvar`, `Varslenesvar` og `Varselbrevsvar` har ikke noe svar lagt til, så kommandoen derfra
  * sendes alltid fra løsningen. Testene kjører `varselsvaret` (`Varselsvar`). `varslenesvaret` og
- * `varselbrevsvaret` bruker samme utfylling og er ikke kjørt her.
+ * `varselbrevsvaret` bruker samme utfylling og er ikke kjørt her. Et svar lagt til åpner
+ * svarskjemaet for kravet, og den siste gruppen kjører `vederlagssvaret` (`Vederlagssvar`).
  */
 
 import { describe, expect, it } from 'vitest';
 import { standpunkteneTilVarslene } from '#kjerne/utledning/innsigelser.ts';
-import { KLAR_OVER, laast, PAABEROPELSE, sak, svar } from '#kjerne/tester/brevsak.ts';
+import { randomUUID } from 'node:crypto';
+import { SOM_BREV } from '#kjerne/tester/brevet.ts';
+import { KLAR_OVER, laast, PAABEROPELSE, sak, svar, tilbud } from '#kjerne/tester/brevsak.ts';
+import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
-import { tomtVarselsvar, varselsvaret } from '../kommandoer';
+import {
+  somNyttSvar,
+  tomtVarselsvar,
+  valgFraSvaret,
+  vederlagssvaret,
+  varselsvaret,
+} from '../kommandoer';
 import { sakenNaa } from '#kjerne/utledning/rettingen.ts';
 
 type Sak = ReturnType<typeof sak>;
+
+const lagtTil = (sendt: string) => ({ ...SOM_BREV, sendt, dokumentasjon: [randomUUID()] });
 
 /** Svikt, varselet V etter punkt 34.4 fra løsningen, og byggherrens første svar S1 på V. */
 function medForsteSvar(hovedvarseletITide: boolean) {
@@ -107,5 +119,72 @@ describe('punkt 6 i #2763: standpunktet etter punkt 34.1.2 som skjemaet fyller u
       iTide: true,
       dokument: s1,
     });
+  });
+});
+
+describe('punkt 6 i #2763, svaret lagt til: et svar lagt til åpner svarskjemaet for kravet, ikke for varselet (`videreFraKorrespondansen`)', () => {
+  /** Svikt, vederlagskravet og byggherrens svar S1 med innsigelsen etter punkt 34.1.2. */
+  function medSvaretPaaKravet() {
+    const s = sak();
+    s.send('TE', {
+      ...PAABEROPELSE,
+      innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+    });
+    s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(100000) });
+    const krav = s.u().spor.vederlag.gjeldendeKrav!;
+    s.send('BH', {
+      type: 'brev',
+      svar: [
+        svar(
+          'vederlag',
+          krav.id,
+          {
+            hovedkrav_varslet_i_tide: false,
+            kravposter: kravposterI(krav).map((p) => ({
+              gjelder: p.id,
+              aksepterer: true,
+              vurdering: 'godkjent',
+              godkjent_beloep: 100000,
+            })),
+          },
+          { resultat: 'avslaatt', godkjent_beloep: 0 }
+        ),
+      ],
+    });
+    return s;
+  }
+  /** Det nye svaret skjemaet bygger med valget `iTide` etter punkt 34.1.2, lagt til når `sendt` er satt. */
+  const nyttSvarPaaKravet = (s: Sak, sendt: string | null, iTide: boolean | null) => {
+    const u = s.u();
+    const valg = {
+      ...valgFraSvaret(u.spor.vederlag.gjeldendeSvar!, u.spor.vederlag.gjeldendeKrav!),
+      iTide,
+    };
+    const k = somNyttSvar(vederlagssvaret(valg, u, KJERNE.regler, [], sendt)!, valg.erstatter);
+    return {
+      ...(k as unknown as { svar: { vurderinger: Record<string, unknown> } }),
+      ...(sendt ? lagtTil(sendt) : {}),
+    };
+  };
+
+  it.each([
+    ['et svar lagt til', '2026-10-05'],
+    ['et svar fra løsningen', null],
+  ])(
+    '%s uten valg: skjemaet fyller ikke ut standpunktet etter punkt 34.1.2, og kjernen avviser kommandoen, så ingenting lagres uten byggherrens valg',
+    (_, sendt) => {
+      const s = medSvaretPaaKravet();
+      const kommandoen = nyttSvarPaaKravet(s, sendt, null);
+      expect(kommandoen.svar.vurderinger).not.toHaveProperty('hovedkrav_varslet_i_tide');
+      expect(s.avvisning('BH', kommandoen)).toEqual({
+        regel: 'UGYLDIG_VURDERING',
+        melding: expect.stringContaining('hovedkrav_varslet_i_tide: mangler'),
+      });
+    }
+  );
+
+  it('kontrollsak: med innsigelsen valgt godtar kjernen svaret lagt til', () => {
+    const s = medSvaretPaaKravet();
+    expect(s.avvisning('BH', nyttSvarPaaKravet(s, '2026-10-05', false))).toBeNull();
   });
 });

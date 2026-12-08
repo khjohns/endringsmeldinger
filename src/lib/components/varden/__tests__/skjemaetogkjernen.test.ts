@@ -14,7 +14,16 @@ import {
   innsigelsenMotFristvarselet,
 } from '#kjerne/spor/frist/kommando.ts';
 import { SOM_BREV } from '#kjerne/tester/brevet.ts';
-import { type Data, laast, medFristen, PAABEROPELSE, sak, svar } from '#kjerne/tester/brevsak.ts';
+import {
+  type Data,
+  laast,
+  medFristen,
+  PAABEROPELSE,
+  sak,
+  svar,
+  vederlagskrav,
+} from '#kjerne/tester/brevsak.ts';
+import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
@@ -25,7 +34,13 @@ import {
   startvalg,
   type Fristkravvalg,
 } from '../fristkrav';
-import { tomtVarselsvar, varselsvaret } from '../kommandoer';
+import {
+  somNyttSvar,
+  tomtVarselsvar,
+  valgFraSvaret,
+  vederlagssvaret,
+  varselsvaret,
+} from '../kommandoer';
 import { brevet, kunnskapsdatoenSvaretLesesMed, sisteKunnskapsdatoen } from '../lesing';
 import { sakenNaa } from '#kjerne/utledning/rettingen.ts';
 import { FRISTKRAV } from '../tekster';
@@ -178,6 +193,69 @@ describe('2. standpunktet som sendes når byggherren ikke har valgt (VS-U96 punk
       regel: 'UGYLDIG_VURDERING',
       melding: expect.stringContaining('varselet.varslet_i_tide: mangler'),
     });
+  });
+});
+
+describe('#2763 2: standpunktet til varselet for en kravpost når byggherren ikke har valgt, i svaret på kravet (VS-U96 punkt 9 og 12)', () => {
+  /** Kravposten P1 etter regningsarbeid, og svaret S1 som gjør gjeldende at varselet etter § 34.4 kom for sent. */
+  function medInnsigelsen() {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('BH', {
+      type: 'brev',
+      svar: [
+        svar('forhold', s.krav('forhold'), { resultat: 'godkjent', grunnlag_varslet_i_tide: true }),
+      ],
+    });
+    s.send('TE', vederlagskrav([{ beskrivelse: 'Arbeid', oppgjoersform: 'regningsarbeid' }]));
+    const post = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!;
+    s.send('BH', {
+      type: 'brev',
+      svar: [
+        svar(
+          'vederlag',
+          s.krav('vederlag'),
+          {
+            kravposter: [{ gjelder: post.id, aksepterer: true, varslet_i_tide: false }],
+          },
+          { resultat: 'godkjent', godkjent_beloep: 0 }
+        ),
+      ],
+    });
+    return { s, post };
+  }
+  /** Kommandoen skjemaet bygger for et nytt svar uten valg om varselet, som `Vederlagssvar`. */
+  const ubesvart = (sendt: string | null, s: Sak) => {
+    const u = s.u();
+    const valg = valgFraSvaret(u.spor.vederlag.gjeldendeSvar!, u.spor.vederlag.gjeldendeKrav!);
+    valg.poster.P1 = { ...valg.poster.P1!, varsletITide: null };
+    const brev = vederlagssvaret(valg, u, KJERNE.regler, [], sendt)!;
+    return somNyttSvar(brev, valg.erstatter) as unknown as { type: 'revisjon'; svar: Data };
+  };
+  const varseletIKommandoen = (k: { svar: Data }) =>
+    ((k.svar.vurderinger as Data).kravposter as Data[])[0]!.varslet_i_tide;
+
+  it('et svar fra løsningen: skjemaet gjentar innsigelsen, og kjernen avviser det samme svaret uten standpunkt', () => {
+    const { s } = medInnsigelsen();
+    const kommandoen = ubesvart(null, s);
+    expect(varseletIKommandoen(kommandoen)).toBe(false);
+    const uten = structuredClone(kommandoen);
+    delete ((uten.svar.vurderinger as Data).kravposter as Data[])[0]!.varslet_i_tide;
+    expect(s.avvisning('BH', uten)).toEqual({
+      regel: 'UGYLDIG_VURDERING',
+      melding: expect.stringContaining('svaret må gjenta innsigelsen eller gi den opp'),
+    });
+    expect(s.avvisning('BH', kommandoen)).toBeNull();
+  });
+
+  it('kontrollsak: et svar lagt til sier ingenting om varselet, og kjernen godtar det og leser svaret med innsigelsen (U-7 i BF-49)', () => {
+    const { s } = medInnsigelsen();
+    const kommandoen = { ...ubesvart('2026-10-06', s), ...lagtTil('2026-10-06') };
+    expect(varseletIKommandoen(kommandoen)).toBeUndefined();
+    s.send('BH', kommandoen);
+    expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.innsigelser_lest_med).toEqual([
+      expect.objectContaining({ hjemmel: '34.4' }),
+    ]);
   });
 });
 
