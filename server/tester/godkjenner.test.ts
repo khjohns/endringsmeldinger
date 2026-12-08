@@ -467,8 +467,9 @@ describe.skipIf(!TESTBASE_URL)('inngangene for godkjenneren mot testbasen', () =
   });
 
   // Kilde: MM-U50 og arbeidsvalget 08.12 i #2765: godkjenneren i en åpen pakke i saken får den
-  // lagrede PDF-en, med samme vilkår som leveringsoppdraget, og ingen annen godkjenner når den.
-  it('G1: godkjenneren i en åpen pakke får den lagrede PDF-en; utenfor kjeden og etter at pakken er lukket, når den ikke brevdokumentet', async () => {
+  // lagrede PDF-en, med samme vilkår som leveringsoppdraget. Utenfor kjeden, og med en åpen
+  // pakke bare i en annen sak, når godkjenneren den ikke.
+  it('G1: godkjenneren i en åpen pakke får den lagrede PDF-en; utenfor kjeden, og med en åpen pakke bare i en annen sak, når den ikke brevdokumentet', async () => {
     const pakke = await nyPakke(TO);
     const sakId = await sakenTil(pakke);
     const { eventId } = await medBrevOgVedlegg(sakId);
@@ -504,6 +505,8 @@ describe.skipIf(!TESTBASE_URL)('inngangene for godkjenneren mot testbasen', () =
     expect(Buffer.compare(Buffer.from(await pdf.arrayBuffer()), lagret)).toBe(0);
     expect(await brevdokumentet(leder.id), 'kontrollsak: i kjeden, pakken er åpen').toBe(1);
     expect(await brevdokumentet(utenforKjeden.id)).toBe(0);
+    // Lederen står også i en åpen pakke i en annen sak; den gir ikke denne sakens brevdokument.
+    await nyPakke(TO);
     expect((await handle(leder, pakke, { handling: 'returnert' })).status).toBe(200);
     expect(await brevdokumentet(leder.id)).toBe(0);
   });

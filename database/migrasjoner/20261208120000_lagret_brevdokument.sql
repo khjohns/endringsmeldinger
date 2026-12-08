@@ -24,22 +24,13 @@ GRANT EXECUTE ON koe_api.lagret_brevdokument TO koe_runtime;
 GO
 
 -- Arbeidsvalget 08.12 i #2765: godkjenneren i en åpen pakke i saken leser også den lagrede
--- PDF-en, med samme vilkår som for leveringsoppdraget (`koe_sikkerhet.oppdrag_synlig`).
--- Filteret leser saken gjennom oppdraget, siden `koe.brevdokument` ikke har saken.
+-- PDF-en, med samme vilkår som for leveringsoppdraget. Filteret er det på
+-- `koe.leveringskvittering`, som også er nøklet på oppdraget: partene og jobbkjøreren etter
+-- prosjektet, og godkjenneren etter saken til oppdraget (`godkjenner_i_sak`).
 ALTER SECURITY POLICY koe_sikkerhet.tilgang
   DROP FILTER PREDICATE ON koe.brevdokument;
 GO
 
-CREATE FUNCTION koe_sikkerhet.brevdokument_synlig(
-  @prosjekt_id nvarchar(100), @leveringsoppdrag_id uniqueidentifier)
-RETURNS TABLE WITH SCHEMABINDING AS RETURN
-SELECT s.tilgang
-  FROM koe.leveringsoppdrag o
- CROSS APPLY koe_sikkerhet.oppdrag_synlig(o.prosjekt_id, o.sak_id) s
- WHERE o.id = @leveringsoppdrag_id
-   AND o.prosjekt_id = @prosjekt_id;
-GO
-
 ALTER SECURITY POLICY koe_sikkerhet.tilgang
-  ADD FILTER PREDICATE koe_sikkerhet.brevdokument_synlig(prosjekt_id, leveringsoppdrag_id) ON koe.brevdokument;
+  ADD FILTER PREDICATE koe_sikkerhet.leveringskvittering_synlig(prosjekt_id, leveringsoppdrag_id) ON koe.brevdokument;
 GO
