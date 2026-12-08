@@ -118,12 +118,15 @@ if (!NY_SAK && FORUTSETNINGER.length !== ETIKETTER.length - (ETIKETTER[0] === 'p
   throw new Error(`Lagene ${ETIKETTER.join(', ')} i ${arg.forlop} passer ikke med forutsetningene skriptet venter`);
 const forloep = (punkt) =>
   `${arg.url}/demo/${arg.forlop}?punkt=${punkt ?? 'start'}`;
-// Laget står i lagslinjen først på linja i brevet (LV-U34, #1858): «Prinsipalt», «Subsidiært, hvis
-// …» og «Videre subsidiært, hvis …». «Subsidiært» i begrunnelsen («Subsidiært godtas …») teller ikke.
+// Lagene i brevform C (LV-U98, #2768, #2775): det prinsipale laget er følgen byggherren gjør
+// gjeldende, i samme setning som innsigelsen («og at kravet på vederlagsjustering derfor er tapt»),
+// eller at det ikke er grunnlag for kravet når forholdet er avslått. Hvert lag etter det sier
+// setningen «Byggherrens standpunkter nedenfor er subsidiære» eller «… videre subsidiære».
+// «Subsidiært» i begrunnelsen («Subsidiært godtas …») og i tabellen teller ikke.
 const LAGET = {
-  prinsipalt: /^prinsipalt$/im,
-  subsidiært: /^subsidiært, hvis/im,
-  'videre subsidiært': /^videre subsidiært, hvis/im,
+  prinsipalt: /, og at [^.]*derfor[^.]*\.|ikke er grunnlag for kravet/i,
+  subsidiært: /\bstandpunkt(?:er)?\b[^.]* nedenfor er (?:derfor )?subsidiær[et]\./i,
+  'videre subsidiært': /\bstandpunkt(?:er)?\b[^.]* nedenfor er (?:derfor )?videre subsidiær[et]\./i,
 };
 const brevetHarLagene = (tekst) =>
   ETIKETTER.every((e) => LAGET[e].test(tekst)) && /60\s000/.test(tekst);
