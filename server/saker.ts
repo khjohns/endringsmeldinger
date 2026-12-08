@@ -15,12 +15,7 @@ import {
 import type { Avvisning, Journalrad, Sakskode as Kjernesakskode } from '../kjerne/typer.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
 import { visning } from '../kjerne/utledning/visning.ts';
-import {
-  lesekontekst,
-  type Bruker,
-  type Kontraktstilgang,
-  type Prosjekttilgang,
-} from './autorisasjon.ts';
+import { sesjonskontekst, type Kontraktstilgang } from './autorisasjon.ts';
 import { UsikkertUtfall, UUID, type Kontekst, type Pool } from './datalag.ts';
 import { fast, lagret, ugyldig, feilsvar, ukjenteFelt } from './inngang.ts';
 import { lesSaken, lesSakensMaal, type Brevgrunnlag, type Leveringsmaal } from './lager.ts';
@@ -134,7 +129,7 @@ function sakenSomVises(journal: Journalrad[], kjerne: Kjerne) {
 const visSaken = ({ bruker, prosjekt, side, sakId }: Forespoersel, avh: Required<Avhengigheter>) =>
   sakssvar(
     avh,
-    lesekontekst(bruker, prosjekt.prosjektId, side),
+    sesjonskontekst(bruker.id, prosjekt.prosjektId, side),
     sakId,
     side?.rolle ?? null,
     side !== null && prosjekt.rolle !== 'viewer'
@@ -230,17 +225,6 @@ async function catendaLenke(
   }
 }
 
-/**
- * Aktøren, siden og teamet er konteksten basen stempler; tidspunktet er basens klokke.
- * Teamet står bare når det er entydig (DL-U4, `krevKontraktsrolle`).
- */
-const skrivekontekst = (bruker: Bruker, prosjekt: Prosjekttilgang, side: Kontraktstilgang) => ({
-  aktor: bruker.id,
-  prosjekt: prosjekt.prosjektId,
-  side: side.rolle,
-  ...(side.teamId ? { team: side.teamId } : {}),
-});
-
 /** Sakens kode til kjernen, som setter den i tittelen (LV-U27, LV-U44). */
 const tilKjernen = ({ kode, loepenummer }: Sakskode): Kjernesakskode => ({ kode, loepenummer });
 
@@ -249,8 +233,6 @@ const OPPRETTELSESKROPP = new Set(['kommando', 'kommando_id']);
 
 async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Promise<Svar> {
   const { bruker, prosjekt, side, sakId, kropp } = f;
-  const ukjent = ukjenteFelt(kropp, KOMMANDOKROPP);
-  if (ukjent) return ukjent;
   const forventet = kropp.expected_version;
   if (!erHeltall(forventet)) return ugyldig('expected_version må være et heltall ≥ 0.');
   if (kropp.kommando === undefined) return ugyldig('kommando er påkrevd.');
@@ -266,7 +248,7 @@ async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Prom
     }),
   };
   // Kjernen får aktøren, siden og teamet fra samme kontekst som basen (#739 punkt 4).
-  const kontekst = skrivekontekst(bruker, prosjekt, medSide(side));
+  const kontekst = sesjonskontekst(bruker.id, prosjekt.prosjektId, medSide(side));
   let utfall;
   try {
     utfall = await skrivHendelse(
@@ -351,7 +333,7 @@ async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Prom
   try {
     const { journal, oppdrag } = await lesSaken(
       avh.datalag,
-      lesekontekst(bruker, prosjekt.prosjektId, side),
+      sesjonskontekst(bruker.id, prosjekt.prosjektId, side),
       sakId
     );
     const tilBrevet = journal.filter((r) => r.versjon <= utfall.rad.versjon);
@@ -425,7 +407,10 @@ async function opprettMedPaaberopelse(
       varsel,
     }),
   };
-  const kontekst = { ...skrivekontekst(bruker, prosjekt, side), kontraktsteam: side.kontraktsteam };
+  const kontekst = {
+    ...sesjonskontekst(bruker.id, prosjekt.prosjektId, side),
+    kontraktsteam: side.kontraktsteam,
+  };
   let utfall;
   try {
     utfall = await opprettSakMedPaaberopelse(
@@ -550,7 +535,10 @@ async function opprettNySak(
     // Kjernen vurderer etter at kvitteringen er lest, så et gjentak får saken (#792 punkt 2).
     utfall = await opprettSak(
       avh.datalag,
-      { ...skrivekontekst(bruker, prosjekt, side), kontraktsteam: side.kontraktsteam },
+      {
+        ...sesjonskontekst(bruker.id, prosjekt.prosjektId, side),
+        kontraktsteam: side.kontraktsteam,
+      },
       kommando,
       () => {
         const vurdert = opprettelse(kropp.kommando, side.rolle);
@@ -597,7 +585,7 @@ const sakskodesvar = ({
 ];
 
 async function visSakskode(f: Forespoersel, avh: Required<Avhengigheter>): Promise<Svar> {
-  const kontekst = skrivekontekst(f.bruker, f.prosjekt, medSide(f.side));
+  const kontekst = sesjonskontekst(f.bruker.id, f.prosjekt.prosjektId, medSide(f.side));
   try {
     return sakskodesvar(await lesNesteSakskode(avh.datalag, kontekst, f.sakId));
   } catch (feil) {
@@ -610,7 +598,7 @@ async function visSakskodeForNySak(
   f: Opprettelsesforespoersel,
   avh: Required<Avhengigheter>
 ): Promise<Svar> {
-  const kontekst = skrivekontekst(f.bruker, f.prosjekt, f.side);
+  const kontekst = sesjonskontekst(f.bruker.id, f.prosjekt.prosjektId, f.side);
   try {
     return sakskodesvar(await lesNesteSakskode(avh.datalag, kontekst, avh.nyId()));
   } catch (feil) {
@@ -636,6 +624,7 @@ export const KJERNERUTER: readonly Saksrute[] = [
     sti: new RegExp(`^/api/kjerne/saker/${SAK}/kommandoer$`),
     eksempel: (s) => `/api/kjerne/saker/${s}/kommandoer`,
     tilgang: { prosjektrolle: 'member', kontraktsrolle: 'kreves' },
+    kroppsfelt: KOMMANDOKROPP,
     behandle: sendKommando,
   },
   {
@@ -656,6 +645,10 @@ export const OPPRETTELSE: Opprettelsesrute = {
     kontraktsrolle: 'kreves',
     nySak:
       'Opprettelsen: saken finnes ikke før kommandoen er lagret, så stien har ingen sak. Prosjektet er det i `X-Project-ID`, og bare TE oppretter (KT-U12 punkt 2, #696).',
+  },
+  kroppsfelt: {
+    behandleren:
+      'To former: kommandoen, og saken med påberopelsen når kroppen har `ny_sak_id`. `opprettNySak` prøver feltene med `OPPRETTELSESKROPP`, og `feilINySak` med sine.',
   },
   behandle: opprettNySak,
 };

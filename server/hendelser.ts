@@ -32,7 +32,7 @@ import { kjenteLoggfelter } from './logg.ts';
 import { createHash } from 'node:crypto';
 import { erObjekt, tegnSomIkkeKanVises } from '../kjerne/format/skjema.ts';
 import { opprettelse } from '../kjerne/kommandoer/opprettelse.ts';
-import { kontraktssideUtenSesjon, uuidMedBindestreker } from './autorisasjon.ts';
+import { kontraktssideUtenSesjon, sesjonskontekst, uuidMedBindestreker } from './autorisasjon.ts';
 import { TOPICTYPE, type Innboksoppslag, type Kommentar } from './catenda.ts';
 import { sql, utenKontekst, type Pool } from './datalag.ts';
 import { catendaIdentitet } from './innlogging.ts';
@@ -412,13 +412,7 @@ export async function behandle(
   try {
     const utfall = await opprettSak(
       avh.datalag,
-      {
-        aktor,
-        prosjekt: prosjektId,
-        side: 'TE',
-        ...(side.teamId ? { team: side.teamId } : {}),
-        kontraktsteam: side.kontraktsteam,
-      },
+      { ...sesjonskontekst(aktor, prosjektId, side), kontraktsteam: side.kontraktsteam },
       kommando,
       () => {
         const vurdert = opprettelse(opprett, side.rolle);

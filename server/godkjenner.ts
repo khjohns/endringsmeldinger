@@ -7,7 +7,12 @@
  * Publiseringen ved siste godkjenning hører til S-1b (#818).
  */
 
-import { hindringForGodkjenner, lesekontekst, utilgjengelig, type Bruker } from './autorisasjon.ts';
+import {
+  hindringForGodkjenner,
+  sesjonskontekst,
+  utilgjengelig,
+  type Bruker,
+} from './autorisasjon.ts';
 import { transaksjon, Tilbakerulling, UUID, type Foresp, type Kontekst } from './datalag.ts';
 import {
   godkjennerIPakken,
@@ -23,7 +28,7 @@ import {
   type LagretHandling,
 } from './godkjenning.ts';
 import { brevSomPdf } from './brev.ts';
-import { fast, feilsvar, ugyldig, ukjenteFelt } from './inngang.ts';
+import { fast, feilsvar, ugyldig } from './inngang.ts';
 import { sakssvar } from './saker.ts';
 import { vedleggISaken, vedleggsfil } from './vedlegg.ts';
 import type {
@@ -36,7 +41,7 @@ import type {
 } from './rutetyper.ts';
 
 const kontekst = (bruker: Bruker, prosjektId: string): Kontekst =>
-  lesekontekst(bruker, prosjektId, null);
+  sesjonskontekst(bruker.id, prosjektId, null);
 
 /** Samme svar når pakken ikke finnes, er i et annet prosjekt eller ikke venter på aktøren. */
 const ingenPakke = () =>
@@ -94,7 +99,7 @@ async function visPakken(
         brev: p.brev,
         fullmaktsgrunnlag: p.fullmaktsgrunnlag,
         opprettet: p.opprettet,
-        kjede: p.godkjennere.map((id, n) => ({ steg: n + 1, godkjenner_id: id })),
+        kjede: p.kjede.map((s) => ({ steg: s.steg, godkjenner_id: s.godkjennerId })),
         handlinger: p.handlinger.map(handlingssvar),
         venter_paa_deg: ventendeGodkjenner(p) === bruker.id,
       },
@@ -109,8 +114,6 @@ async function registrer(
   { bruker, prosjektId, pakkeId, kropp }: Godkjennerforespoersel,
   avh: Required<Avhengigheter>
 ): Promise<Svar> {
-  const ukjent = ukjenteFelt(kropp, HANDLINGSKROPP);
-  if (ukjent) return ukjent;
   const { handling, begrunnelse = null } = kropp;
   if (handling !== 'godkjent' && handling !== 'returnert')
     return ugyldig('Handlingen må være «godkjent» eller «returnert».');
@@ -194,6 +197,7 @@ export const GODKJENNERRUTER: readonly Godkjennerrute[] = [
     sti: new RegExp(`^/api/godkjenning/pakker/${PAKKE}/handlinger$`),
     eksempel: (p) => `/api/godkjenning/pakker/${p}/handlinger`,
     tilgang: { utenMedlemskap: UTEN_MEDLEMSKAP },
+    kroppsfelt: HANDLINGSKROPP,
     behandle: registrer,
   },
   lesning(

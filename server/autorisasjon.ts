@@ -363,19 +363,32 @@ export async function ferskeProsjekter(
 const gyldigProsjektId = (id: string) => id.trim() === id && id.length <= 100;
 
 /**
- * Konteksten for en lesing: aktøren, prosjektet og siden med teamet når det er entydig
- * (DL-U4). Uten side leser bare leserollen (DL-U15); lesefilteret i basen krever det (#1056).
+ * Konteksten for radsikkerheten i en lesing eller skriving: aktøren, prosjektet og siden med
+ * teamet når det er entydig (DL-U4). Uten side leser bare leserollen (DL-U15); lesefilteret i
+ * basen krever det (#1056). Hver inngang bygger konteksten her (#2765).
  */
-export const lesekontekst = (
-  bruker: Bruker,
+export function sesjonskontekst(
+  aktor: string,
   prosjektId: string,
-  side: Kontraktstilgang | null
-): Kontekst => ({
-  aktor: bruker.id,
-  prosjekt: prosjektId,
-  ...(side ? { side: side.rolle } : {}),
-  ...(side?.teamId ? { team: side.teamId } : {}),
-});
+  side: Pick<Kontraktstilgang, 'rolle' | 'teamId'>
+): Kontekst & { side: Rolle };
+export function sesjonskontekst(
+  aktor: string,
+  prosjektId: string,
+  side: Pick<Kontraktstilgang, 'rolle' | 'teamId'> | null
+): Kontekst;
+export function sesjonskontekst(
+  aktor: string,
+  prosjektId: string,
+  side: Pick<Kontraktstilgang, 'rolle' | 'teamId'> | null
+): Kontekst {
+  return {
+    aktor,
+    prosjekt: prosjektId,
+    ...(side ? { side: side.rolle } : {}),
+    ...(side?.teamId ? { team: side.teamId } : {}),
+  };
+}
 
 /**
  * Sakene blant `saker` som er i prosjektet, uavhengig av siden (#1106): `koe_api.saker_i_prosjektet`
@@ -388,7 +401,7 @@ async function sakerIProsjektet(
   saker: Set<string>
 ): Promise<Set<string>> {
   if (!saker.size) return new Set();
-  const rader = await transaksjon(db, lesekontekst(bruker, prosjektId, null), (foresp) =>
+  const rader = await transaksjon(db, sesjonskontekst(bruker.id, prosjektId, null), (foresp) =>
     foresp()
       .input('saker', sql.NVarChar(sql.MAX), JSON.stringify([...saker]))
       .execute<{ sak_id: string; prosjekt_id: string }>('koe_api.saker_i_prosjektet')

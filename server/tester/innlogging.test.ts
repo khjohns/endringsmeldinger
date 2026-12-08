@@ -446,13 +446,13 @@ describe.skipIf(!TESTBASE_URL)('innloggingsinngangene mot testbasene', () => {
     const r = () => eier().request();
 
     /** Et prosjekt koblet til et nytt Catenda-prosjekt, uten medlemsliste. */
-    async function koblet() {
+    async function koblet(aktivt = true) {
       const p = { id: `innlogging-${randomBytes(4).toString('hex')}`, catenda: randomUUID() };
       await settInn(r, 'projects', {
         id: p.id,
         name: p.id,
         organisasjon_id: 'org-test',
-        is_active: true,
+        is_active: aktivt,
       });
       await settInn(r, 'catenda_project_configs', {
         internal_project_id: p.id,
@@ -495,6 +495,20 @@ describe.skipIf(!TESTBASE_URL)('innloggingsinngangene mot testbasene', () => {
       expect(svar.kapsler.has(SESJON)).toBe(true);
       expect(await aktive(med.id)).toEqual([bruker.subjekt]);
       expect(await aktive(utenListe.id)).toEqual([]);
+    });
+
+    // Arbeidsvalget 08.12 i #2765: et prosjekt med aktiv kobling, men `koe.projects.is_active = 0`,
+    // er ikke aktivt. Det synkroniseres ikke, og stopper ikke innloggingen.
+    it('et koblet prosjekt som ikke er aktivt, hoppes over, og innloggingen gir sesjon og medlemskapet i det aktive', async () => {
+      const med = await koblet();
+      const inaktivt = await koblet(false);
+      const bruker = catenda as CatendaBruker;
+      catendaProsjekter = new Set([med.catendaId, inaktivt.catendaId]);
+      medlemslister = { [med.catendaId]: [som(bruker)], [inaktivt.catendaId]: [som(bruker)] };
+      const svar = await loggInn();
+      expect(svar.kapsler.has(SESJON)).toBe(true);
+      expect(await aktive(med.id)).toEqual([bruker.subjekt]);
+      expect(await aktive(inaktivt.id)).toEqual([]);
     });
 
     it('ved første innlogging gir en liste hentet før innloggingen ikke medlemskap i et prosjekt brukeren ikke er med i (DL-U9)', async () => {

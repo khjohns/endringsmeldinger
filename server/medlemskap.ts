@@ -151,7 +151,8 @@ export async function synkroniserKobling(
 }
 
 /**
- * Prosjektene med aktiv kobling til ett av `catendaProsjekter`, sortert. Hver ID
+ * De aktive prosjektene (`koe_sikkerhet.aktivt_prosjekt`) med kobling til ett av
+ * `catendaProsjekter`, sortert. Hver ID
  * har `catendaId()`-formen.
  *
  * @throws UgyldigInnlogging
