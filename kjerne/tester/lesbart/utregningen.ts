@@ -100,7 +100,10 @@ export const UTREGNINGEN: Lesbar[] = [
     'spor/frist/frysing.ts',
     'relasjon',
     'paaberopelsenSomStaar',
-    ['utledning/innsigelser.ts:innsigelseneFoer'],
+    [
+      'utledning/innsigelser.ts:innsigelseneFoer',
+      'utledning/innsigelser.ts:standpunktetTilFristvarselet',
+    ],
   ],
   // MM-U43 punkt 8: sammenfallet stemmer med standpunktene i samme frosne brev.
   [

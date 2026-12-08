@@ -14,7 +14,12 @@
   import { dager } from '#kjerne/frosset/tekst.ts';
   import { betegnelsen, hindringenEtter, innholdIFristen } from '#kjerne/spor/frist/format.ts';
   import type { Utledning } from '#kjerne/utledning/utled.ts';
-  import { nesteKravErDetFoerste, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { fristeneIKravetStrider } from '#lib/kjernesak/fristsvar.ts';
+  import {
+    nesteKravErDetFoerste,
+    sakenPaaDagen,
+    type Kjernesakkontekst,
+  } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Brevskjema from './Brevskjema.svelte';
   import Gjeldendefrist from './Gjeldendefrist.svelte';
@@ -245,8 +250,18 @@
   /** Valgene slik kommandoen leser dem: et varsel utenfor bare der skjemaet viser det. */
   const gjeldende = $derived({ ...v, utenfor });
   // OV-U80: et krav lagt til har ingen begrunnelse.
+  // #2763 4b: kjernens avvisning av fristene mot de tidligere kravversjonene, med fristen den gjelder.
+  const strid = $derived.by(() => {
+    const k = fristkravet(gjeldende, foresporsel);
+    return k.type === 'krav' && k.innhold
+      ? fristeneIKravetStrider(
+          k as { innhold: Record<string, unknown> },
+          sakenPaaDagen(u, lagtTil?.dato || null)
+        )
+      : null;
+  });
   const mangler = $derived(
-    manglerIFristkravet(gjeldende, uid, navnet, foresporsel).filter(
+    manglerIFristkravet(gjeldende, uid, navnet, foresporsel, strid).filter(
       (m) => !lagtTil || m.felt !== id('begrunnelse')
     )
   );

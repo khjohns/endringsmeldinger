@@ -22,3 +22,6 @@ export { fristnoekkel } from '#kjerne/spor/frist/utledning.ts';
 
 /** VS-U96 punkt 34, slik kjernen leser det. */
 export { innsigelsenMotFristvarselet } from '#kjerne/spor/frist/kommando.ts';
+
+/** KA-U76 og KA-U79, med fristen avvisningen gjelder, slik kjernen leser det. */
+export { fristeneIKravetStrider } from '#kjerne/spor/frist/kommando.ts';

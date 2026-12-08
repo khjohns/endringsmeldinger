@@ -374,13 +374,20 @@ export const KOMMANDOENE: Lesbar[] = [
     ],
   ],
   ['format/leser.ts', 'relasjon', 'kalenderdag', ['spor/forhold/kommando.ts:datosperre']],
+  // KA-U76, KA-U79: avvisningen av fristene, med fristen den gjelder (#2763 4b).
+  [
+    'spor/frist/kommando.ts:fristeneIKravetStrider',
+    'predikat',
+    'avvisning',
+    ['spor/frist/kommando.ts:fristsperre'],
+  ],
   // OV-U118, OV-U119: kravversjonene et krav lagt til prøves mot.
   [
     'utledning/utled.ts',
     'relasjon',
     'kravversjoneneKravetProevesMot',
     [
-      'spor/frist/kommando.ts:fristsperre',
+      'spor/frist/kommando.ts:fristeneIKravetStrider',
       'spor/vederlag/kommando.ts:kravpostsperre',
       'spor/vederlag/kommando.ts:varselvalgetMangler',
     ],
@@ -396,7 +403,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'relasjon',
     'tidligere andre',
     [
-      'spor/frist/kommando.ts:fristsperre',
+      'spor/frist/kommando.ts:fristeneIKravetStrider',
       'spor/vederlag/kommando.ts:kravpostsperre',
       'spor/vederlag/kommando.ts:varselvalgetMangler',
       'utledning/utled.ts:kravetStrider',

@@ -9,7 +9,7 @@
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import { utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
-import { fristnoekkel } from '#lib/kjernesak/fristsvar.ts';
+import { fristeneIKravetStrider, fristnoekkel } from '#lib/kjernesak/fristsvar.ts';
 import { heleDager } from './fristsvar';
 import { definert } from './kommandoer';
 import { korrespondansefeilene, registreringen, type Korrespondansevalg } from './korrespondansen';
@@ -138,12 +138,16 @@ export function fristkravet(
 /** Vedleggene kommandoen viser til, så kjernen kan lage brevet før sendingen (OV-U5). */
 export const vedleggIFristkravet = (v: Fristkravvalg) => vedleggskart(v.utenfor?.vedlegg ?? []);
 
-/** Det som mangler, med feltet det gjelder (`<prefiks>-<felt>`). Kjernen avviser det samme. */
+/**
+ * Det som mangler, med feltet det gjelder (`<prefiks>-<felt>`). Kjernen avviser det samme. `strid`
+ * er kjernens avvisning av fristene mot de tidligere kravversjonene (`fristeneIKravetStrider`).
+ */
 export function manglerIFristkravet(
   v: Fristkravvalg,
   prefiks: string,
   navnet: (p: Fristpostvalg) => string,
-  foresporsel: string | null = null
+  foresporsel: string | null = null,
+  strid: ReturnType<typeof fristeneIKravetStrider> = null
 ): Mangel[] {
   const ut: Mangel[] = [];
   const legg = (felt: string, tekst: string, ved?: string, post?: string) =>
@@ -190,6 +194,9 @@ export function manglerIFristkravet(
     const d = heleDager(p.dager);
     if (d === undefined) f('dager', FRISTKRAV.manglerDager);
     else if (d === 0) f('dager', FRISTKRAV.nullDager);
+    // #2763 4b: raden med fristen kjernen avviser, når skjemaet ikke alt har markert den.
+    if (strid && strid.frist === med.indexOf(p) && !ut.some((m) => m.post === p.noekkel))
+      f(p.frist === 'annen' ? 'navn' : 'frist', strid.avvisning.melding);
   }
   varselet();
   if (!v.begrunnelse.trim()) legg('begrunnelse', FRISTKRAV.manglerBegrunnelse);

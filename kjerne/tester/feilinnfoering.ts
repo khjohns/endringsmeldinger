@@ -10349,6 +10349,57 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['også når V senere rettes til 29.9'],
   },
+  {
+    id: 'F2763a',
+    feilklasse:
+      'standpunktet til varselet etter § 33.4 før et nytt svar leser innsigelsen i journalens rekkefølge, ikke i rekkefølgen svarene ble sendt (OV-U123, VS-U96 punkt 34)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        "const innsigelsen = paaberopelsenSomStaar(svarene, '33.4', gjelder);",
+        "const innsigelsen = paaberopelsenSomStaar(svarene.map((x) => ({ ...x, dag: '' })), '33.4', gjelder);",
+      ],
+    ],
+    mal: ['#2763 1: innsigelsen gjentatt i en revisjon oppgitt sendt før svaret den erstatter'],
+  },
+  {
+    id: 'F2763b',
+    feilklasse:
+      '«i tide» før et nytt svar på varselet etter § 33.4 står med det siste svaret i journalen, ikke det som ble sendt sist (OV-U123)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      ['.sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0))\n    .at(-1);', '.at(-1);'],
+    ],
+    mal: ['#2763 1: innsigelsen gitt opp i S2'],
+  },
+  {
+    id: 'F2763c',
+    feilklasse:
+      'kunnskapsdatoen et nytt svar leses med, regner med en opplysning sendt etter dagen svaret oppgir (MM-U71)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [
+      [
+        'kunnskapsdatoenSendtTil(p.saken.kunnskapsdatoer, p.dag,',
+        'kunnskapsdatoenSendtTil(p.saken.kunnskapsdatoer, null,',
+      ],
+    ],
+    mal: ['et nytt svar som oppgis sendt 3.10, leses med 20.9'],
+  },
+  {
+    id: 'F2763d',
+    feilklasse:
+      'avvisningen av fristene sier ikke hvilken frist den gjelder, så skjemaet ikke kan markere raden (KA-U79, #2763 4b)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [
+      [
+        'const strider = (grunn: string) => ({ grunn, frist });',
+        'const strider = (grunn: string) => ({ grunn, frist: null });',
+      ],
+    ],
+    mal: [
+      '#2763 4b: fristen fra forrige versjon får nytt navn, og en ny frist får det gamle: avvisningen gjelder den nye',
+    ],
+  },
 ];
 
 /** En kopi av arbeidstreet. */

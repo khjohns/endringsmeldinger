@@ -52,11 +52,13 @@ import type {
 import { SPOR } from '#kjerne/typer.ts';
 import type { Korrespondansekategori } from './tekster/typer';
 import type { Utledning, Utsagn } from '#kjerne/utledning/utled.ts';
+import { kunnskapsdatoenPaaDagen } from '#lib/kjernesak/vederlagskrav.ts';
 import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';
 import {
   datoenDetBleSendt,
   detSomRettes,
   elementenesSpor,
+  sakenPaaDagen,
   type Kjernesakkontekst,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { GjeldendeFristdato } from '#lib/kjernesak/brevtekst.ts';
@@ -614,6 +616,18 @@ const kunnskapsdatoenePerUtledning = new WeakMap<Utledning, Kunnskapsdatoen[]>()
 /** TEs siste opplysning om kunnskapsdatoen, eller `null` når datoen ikke er oppgitt (VS-U85). */
 export const sisteKunnskapsdatoen = (u: Utledning): Kunnskapsdatoen | null =>
   kunnskapsdatoene(u).find((o) => o.siste) ?? null;
+
+/**
+ * TEs opplysning om kunnskapsdatoen et nytt svar sendt dagen `sendt` leses med, som kjernen leser
+ * den (`kunnskapsdatoenPaaDagen`, MM-U71), eller `null`. Uten dag er det TEs siste opplysning.
+ */
+export function kunnskapsdatoenSvaretLesesMed(
+  u: Utledning,
+  sendt: string | null
+): Kunnskapsdatoen | null {
+  const o = kunnskapsdatoenPaaDagen(sakenPaaDagen(u, sendt));
+  return o ? (kunnskapsdatoene(u).find((x) => x.id === o.id) ?? null) : null;
+}
 
 /** Én dato for et varsel eller et krav lagt til: datoen TE oppga, eller en retting av den. */
 export interface Rettetdato {

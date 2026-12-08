@@ -41,7 +41,7 @@ import {
   begrunnelsenKanAvvisesSomSvar,
   foresporselForFristsvar,
   fristeneISporet,
-  fristeneStrider,
+  stridenIFristene,
   fristkravErFremmet,
   fristnoekkel,
 } from './utledning.ts';
@@ -98,21 +98,27 @@ const utdypningIFristen = (): Avvisning | null =>
 
 /**
  * KA-U76, KA-U79: fristene i kravet mot de tidligere kravversjonene, og for et krav lagt til mot
- * kravversjonene sendt før det (OV-U118).
+ * kravversjonene sendt før det (OV-U118). `frist` er plassen i `innhold.frister` til fristen
+ * avvisningen gjelder, eller `null` når den gjelder kravversjonen (`stridenIFristene`).
  */
-function fristsperre(
-  k: Extract<Kommando, { type: 'krav' }>,
+export function fristeneIKravetStrider(
+  k: Pick<Extract<Kommando, { type: 'krav' }>, 'innhold'>,
   { saken, dag }: SakenPaaDagen
-): Avvisning | null {
+): { avvisning: Avvisning; frist: number | null } | null {
   const { tidligere, andre } = kravversjoneneKravetProevesMot(saken, 'frist', dag);
-  const strid = fristeneStrider(
-    k.innhold as Parameters<typeof fristeneStrider>[0],
+  const strid = stridenIFristene(
+    k.innhold as Parameters<typeof stridenIFristene>[0],
     tidligere,
     false,
     andre
   );
-  return strid ? avvis('FRISTENE', `Kravversjonen ${strid}.`) : null;
+  return strid
+    ? { avvisning: avvis('FRISTENE', `Kravversjonen ${strid.grunn}.`), frist: strid.frist }
+    : null;
 }
+
+const fristsperre = (k: Extract<Kommando, { type: 'krav' }>, p: SakenPaaDagen) =>
+  fristeneIKravetStrider(k, p)?.avvisning ?? null;
 
 /** Nyttelastkontrollen i fristen (`NYTTELAST`). */
 export const NYTTELAST_I_FRISTEN = {
