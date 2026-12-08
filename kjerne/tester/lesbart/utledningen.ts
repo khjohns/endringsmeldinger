@@ -361,6 +361,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     [
       'spor/vederlag/utledning.ts:eldreKravFoer',
       'spor/vederlag/utledning.ts:varslerSendtTilOgMed',
+      'spor/vederlag/utledning.ts:etterDatoen',
       I_KRAVVERSJONEN,
       VARSLER_I_ELDRE_KRAV,
       FOR_KRAVPOSTEN,
@@ -389,7 +390,12 @@ export const UTLEDNINGEN: Lesbar[] = [
   ],
   [`${FOR_KRAVPOSTEN}(varsleneIKravversjonen(l, x))`, 'relasjon', '*', [FOR_KRAVPOSTEN]],
   // VS-U115: kravversjonene i rekken med datoen som gjelder, og plassen i rekken for samme dag.
-  [I_KRAVVERSJONEN, 'relasjon', 'x j sendt', [I_KRAVVERSJONEN]],
+  [
+    'spor/vederlag/utledning.ts:etterDatoen',
+    'relasjon',
+    'x j sendt',
+    ['spor/vederlag/utledning.ts:etterDatoen'],
+  ],
   // A3 i #2509: kravene og rettingene før svaret.
   [
     'utledning/utled.ts:utledSporene.sakenForSvaret.foer',

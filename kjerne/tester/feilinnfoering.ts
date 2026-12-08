@@ -8734,8 +8734,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        '.filter(({ j, sendt }) => j !== i && (sendt < dag || (sendt === dag && j < i)))',
-        '.filter(({ j }) => j < i)',
+        '.sort((a, b) => a.sendt.localeCompare(b.sendt) || a.j - b.j)',
+        '.sort((a, b) => a.j - b.j)',
       ],
     ],
     mal: [
