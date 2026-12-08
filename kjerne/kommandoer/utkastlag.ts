@@ -23,37 +23,33 @@ import {
   type Standpunktsvirkning,
   type Virkning,
 } from '../typer.ts';
-import {
-  kravversjonenPaaDagen,
-  svaretPaaForholdetPaaDagen,
-  type Utledning,
-} from '../utledning/utled.ts';
+import { kravversjonenPaaDagen, svaretPaaForholdetPaaDagen } from '../utledning/utled.ts';
+import type { SakenPaaDagen } from '../utledning/rettingen.ts';
 
 /**
  * Lagene i svarutkastet i et spor, regnet som brevet regner dem (OV-U32, OV-U33, S1-A i #1400).
  * Grunnene fra svaret på forholdet står foran sporet, og `virkning`, `lag` og `etikett` for hvert
- * standpunkt er flyttet ned med dem. `sendt` er dagen et svar lagt til ble sendt, og `null` for et
- * svar fra løsningen. Svaret på forholdet og påberopelsen er de som gjaldt den dagen, som når svaret
+ * standpunkt er flyttet ned med dem. Svaret på forholdet og påberopelsen er de som gjaldt dagen
+ * svaret ble sendt, som når svaret
  * fryses og kontrolleres (#2057, #2011). Svaret leses med innsigelsene fra svarene før som det
  * ikke sier noe om, som når det fryses (VS-U81), mot kravversjonen `krav` svaret gjelder.
  */
 export function lageneIUtkastet(
   svar: Svarinnhold,
   krav: Krav,
-  u: Utledning,
-  regler: Regelsett,
-  sendt: string | null
+  p: SakenPaaDagen,
+  regler: Regelsett
 ) {
-  const g = svaretPaaForholdetPaaDagen(u, sendt);
+  const g = svaretPaaForholdetPaaDagen(p);
   const grunner = g ? grunnerFraForholdet(g, g.beslutningsgrunnlag.virkninger) : [];
   const staar = innsigelserSvaretLesesMed(
     svar,
     krav,
-    svar.spor === 'vederlag' ? innsigelseneFoer(u, 'vederlag', { sendt, medSammeDag: true }) : []
+    svar.spor === 'vederlag' ? innsigelseneFoer(p, 'vederlag') : []
   );
   const virket: Standpunktsvirkning[] = virkninger(
     svar,
-    kravversjonenPaaDagen(u, 'forhold', sendt),
+    kravversjonenPaaDagen(p, 'forhold'),
     regler,
     grunner.length,
     staar
@@ -68,7 +64,7 @@ export function lageneIUtkastet(
     virkning,
     lag,
     etikett: lag.map((l) => (l !== null && flereLag ? etikett(l) : null)),
-    iBrevet: iBrevet(svar, u, sendt),
+    iBrevet: iBrevet(svar, p),
   };
 }
 
@@ -80,12 +76,11 @@ export function lageneIUtkastet(
  */
 export function iBrevet(
   svar: Pick<Svarinnhold, 'spor' | 'standpunkter'>,
-  u: Utledning,
-  sendt: string | null
+  p: SakenPaaDagen
 ): boolean[] {
-  const innsigelser = innsigelseneISporene(u, { sendt, medSammeDag: true });
+  const innsigelser = innsigelseneISporene(p);
   return svar.standpunkter.map(
-    (p) => p.art !== 'rettidighet' || rettidighetenStaarIBrevet(p, svar.spor, innsigelser)
+    (s) => s.art !== 'rettidighet' || rettidighetenStaarIBrevet(s, svar.spor, innsigelser)
   );
 }
 
@@ -94,13 +89,12 @@ export function iBrevet(
  * lagt til kravversjonen i `gjelder`, som kontrollen av svaret leser (OV-U98, D-7 i BF-49).
  */
 export function kravetUtkastetGjelder(
-  u: Utledning,
-  utkast: Pick<Svarutkast, 'spor' | 'gjelder'>,
-  sendt: string | null
+  { saken, dag }: SakenPaaDagen,
+  utkast: Pick<Svarutkast, 'spor' | 'gjelder'>
 ): Krav {
-  const sporet = u.spor[utkast.spor];
+  const sporet = saken.spor[utkast.spor];
   const krav =
-    sendt === null ? sporet.gjeldendeKrav : sporet.krav.find((k) => k.id === utkast.gjelder);
+    dag === null ? sporet.gjeldendeKrav : sporet.krav.find((k) => k.id === utkast.gjelder);
   if (!krav) throw new Error(`Svarutkastet gjelder ikke en kravversjon i ${utkast.spor}.`);
   return krav;
 }

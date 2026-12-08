@@ -24,6 +24,7 @@ import { varseleneIEldreKrav } from '../spor/vederlag/visning.ts';
 import { varsleneIVederlaget } from '../utledning/visning.ts';
 import { SOM_BREV } from './brevet.ts';
 import { type Data, laast, PAABEROPELSE, sak } from './brevsak.ts';
+import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 
 type Sak = ReturnType<typeof sak>;
 
@@ -294,7 +295,7 @@ describe('påberopelsen står også mot det eldre kravet som er varselet etter r
     return u;
   }
   const staar = (u: Utledning) =>
-    standpunkteneTilVarslene(u, null).filter((x) => x.hjemmel === '34.4' && !x.iTide);
+    standpunkteneTilVarslene(sakenNaa(u)).filter((x) => x.hjemmel === '34.4' && !x.iTide);
   const varselet = (u: Utledning) => varslerIEldreKrav(u).map((v) => v.dokument);
   const brevetMed = (u: Utledning, i: number) => u.spor.vederlag.kravUtenforRekken[i]!.dokument;
 
@@ -343,12 +344,12 @@ describe('påberopelsen står også mot det eldre kravet som er varselet etter r
       retting('K3', '2026-09-25'),
     ]);
     expect(
-      standpunkteneTilVarslene(u, '2026-09-27', true).filter(
+      standpunkteneTilVarslene(sakenPaaDagen(u, '2026-09-27')).filter(
         (x) => x.hjemmel === '34.4' && !x.iTide
       )
     ).toEqual([]);
     expect(
-      standpunkteneTilVarslene(u, '2026-09-29', true).filter(
+      standpunkteneTilVarslene(sakenPaaDagen(u, '2026-09-29')).filter(
         (x) => x.hjemmel === '34.4' && !x.iTide
       ),
       'kontrollsak: sendt samme dag som den siste rettingen'

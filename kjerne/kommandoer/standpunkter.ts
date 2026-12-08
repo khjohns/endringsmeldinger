@@ -15,7 +15,7 @@ import {
   type VarseletIKravposten,
 } from '../spor/vederlag/kommando.ts';
 import type { Svarutkast } from './kommando.ts';
-import type { Utledning } from '../utledning/utled.ts';
+import type { SakenPaaDagen } from '../utledning/rettingen.ts';
 import {
   fristvarseletIKravet,
   fristvarseletSvaretGjelder,
@@ -31,9 +31,8 @@ type Data = Record<string, unknown>;
 export type Sporsstandpunkter = (
   v: Svarvurdering,
   krav: Krav,
-  u: Utledning,
-  nyId: () => string,
-  sendt?: string | null
+  p: SakenPaaDagen,
+  nyId: () => string
 ) => Data[];
 
 /** Varselet som står alene, et svar gjelder (VS-U79, VS-U87 punkt 30–32). */
@@ -57,14 +56,13 @@ export interface VarsleneIKravet {
  * Uten et slikt varsel er et svar med `bare_varselet` ikke et svar på et varsel.
  */
 export function svaretsVarsel(
-  u: Utledning,
-  { spor, gjelder, bare_varselet: bare }: { spor: Spor; gjelder: string; bare_varselet?: true },
-  sendt: string | null = null
+  p: SakenPaaDagen,
+  { spor, gjelder, bare_varselet: bare }: { spor: Spor; gjelder: string; bare_varselet?: true }
 ): Svaretsvarsel | VarsleneIKravet | null {
+  const u = p.saken;
   if (bare) {
-    if (spor === 'frist') return fristvarseletIKravet(u, gjelder);
-    const poster =
-      spor === 'vederlag' ? ubesvartePoster(u, kravposteneSomVarsler(u, gjelder), sendt) : [];
+    if (spor === 'frist') return fristvarseletIKravet(p, gjelder);
+    const poster = spor === 'vederlag' ? ubesvartePoster(p, kravposteneSomVarsler(u, gjelder)) : [];
     return poster.length ? { krav: gjelder, poster } : null;
   }
   if (spor === 'vederlag') return varseletSvaretGjelder(u, gjelder);
@@ -79,19 +77,18 @@ export function svaretsVarsel(
 export function standpunkter(
   s: Svarutkast,
   maal: Krav | Svaretsvarsel | VarsleneIKravet,
-  u: Utledning,
-  nyId: () => string,
-  sendt: string | null
+  p: SakenPaaDagen,
+  nyId: () => string
 ): Data[] {
   if ('poster' in maal) {
-    const krav = u.spor.vederlag.krav.find((k) => k.id === maal.krav)!;
+    const krav = p.saken.spor.vederlag.krav.find((k) => k.id === maal.krav)!;
     return standpunkterBarePaaVarselet(s.vurderinger, maal.poster, krav, nyId);
   }
   if ('hjemmel' in maal)
     return maal.hjemmel === '33.4'
       ? standpunkterPaaFristvarselet(s.vurderinger, maal, nyId)
       : standpunkterPaaVarselet(s.vurderinger, maal, nyId);
-  return iSporet(STANDPUNKTER, s.spor)(s.vurderinger, maal, u, nyId, sendt);
+  return iSporet(STANDPUNKTER, s.spor)(s.vurderinger, maal, p, nyId);
 }
 
 /** Standpunktene i hvert spor. */

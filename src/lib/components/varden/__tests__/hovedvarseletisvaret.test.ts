@@ -14,6 +14,7 @@ import { KLAR_OVER, laast, PAABEROPELSE, sak, svar } from '#kjerne/tester/brevsa
 import { KJERNE } from '#kjerne/versjon.ts';
 import { varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
 import { tomtVarselsvar, varselsvaret } from '../kommandoer';
+import { sakenNaa } from '#kjerne/utledning/rettingen.ts';
 
 type Sak = ReturnType<typeof sak>;
 
@@ -50,7 +51,7 @@ const nyttSvar = (s: Sak, varsel: string) =>
   );
 
 const etter3412 = (s: Sak, varsel: string) =>
-  standpunkteneTilVarslene(s.u(), null, true).find(
+  standpunkteneTilVarslene(sakenNaa(s.u())).find(
     (x) => x.hjemmel === '34.1.2' && x.gjelder === varsel
   );
 

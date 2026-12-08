@@ -408,9 +408,7 @@ export const FORMATET: Lesbar[] = [
       // D-9 i BF-50: datoen som gjaldt da rettingen ble sendt, uten en tidligere retting.
       'frosset/brevtekst.ts:utsagnstekst',
       // VS-U77 punkt 9 og 12, VS-U88 punkt 9: dagen et svar før brevet ble sendt (#2750).
-      'utledning/innsigelser.ts:svareneFoer',
-      'spor/vederlag/kommando.ts:besvarteVederlagskrav',
-      'spor/frist/kommando.ts:hindrerSvaretPaaFristvarselet',
+      'utledning/innsigelser.ts:tilOgMedDagen',
       // OV-U109, OV-U104: dagen forespørselen og fristkravet ble sendt.
       'spor/frist/frysing.ts:svarPaaForesporsler',
     ],

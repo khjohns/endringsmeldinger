@@ -24,7 +24,7 @@
   import {
     erRegistrertEndringsordre,
     kravversjonenPaaDagen,
-    medRettingeneTil,
+    sakenPaaDagen,
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import { harTekst } from '#lib/kjernesak/brevtekst.ts';
@@ -105,7 +105,7 @@
 
   // OV-U98: et svar lagt til gjelder versjonen av påberopelsen som var gjeldende da det ble sendt.
   const krav = $derived(
-    (lagtTil?.dato ? kravversjonenPaaDagen(u, 'forhold', lagtTil.dato) : null) ??
+    (lagtTil?.dato ? kravversjonenPaaDagen(sakenPaaDagen(u, lagtTil.dato), 'forhold') : null) ??
       u.spor.forhold.gjeldendeKrav!
   );
   const f = $derived(forholdet(krav, kjernesak.regler));
@@ -120,7 +120,7 @@
     const { hovedkategori, underkategori } = kategori(krav);
     const felt = oppgittDato(hovedkategori, underkategori);
     const oppgitt = felt ? innholdIForholdet(krav).datoer[felt] : null;
-    const paaDagen = medRettingeneTil(u, lagtTil?.dato || null);
+    const paaDagen = sakenPaaDagen(u, lagtTil?.dato || null);
     const { krav: rettetKrav, varsel: rettetVarsel } = rettedeDatoer(paaDagen, krav.id, '32.2');
     const sendt = rettetKrav?.dato ?? kravetSendt(kravbrevet);
     return [

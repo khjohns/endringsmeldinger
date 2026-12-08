@@ -24,6 +24,7 @@ import type { Journalrad, Krav } from '../typer.ts';
 import { laast } from './brevsak.ts';
 import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import { varseleneIEldreKrav } from '../spor/vederlag/visning.ts';
+import { sakenNaa } from '../utledning/rettingen.ts';
 
 interface LagtTil {
   utfall: Utfall;
@@ -471,7 +472,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
   const forSent = (u: Utledning | null) => {
     expect(u, 'brevet er lagt til').not.toBeNull();
     return u
-      ? standpunkteneTilVarslene(u, null).filter((x) => x.hjemmel === '34.4' && !x.iTide)
+      ? standpunkteneTilVarslene(sakenNaa(u)).filter((x) => x.hjemmel === '34.4' && !x.iTide)
       : [];
   };
 

@@ -84,10 +84,9 @@ export const UTLEDNINGEN: Lesbar[] = [
       'utledning/utled.ts:akseptenStrider',
       'spor/frist/utledning.ts:fristkravErFremmet',
       // OV-U104: om svaret med standpunktet etter § 34.4 er lagt til.
-      'utledning/innsigelser.ts:svareneFoer',
+      'utledning/innsigelser.ts:tilOgMedDagen',
       'spor/vederlag/utledning.ts:standpunkteneISvarene',
       'spor/vederlag/kommando.ts:besvarteVederlagskrav',
-      'spor/frist/kommando.ts:hindrerSvaretPaaFristvarselet',
     ],
   ],
   // VS-U79: om svaret gjelder et varsel, og om det står alene.
@@ -128,12 +127,22 @@ export const UTLEDNINGEN: Lesbar[] = [
     ['spor/frist/kommando.ts', 'spor/vederlag/kommando.ts', 'spor/forhold/kommando.ts'],
   ],
   [
-    'utledning/utled.ts',
+    'utledning/innsigelser.ts',
     'predikat',
     'varseletGjelderOgsaa3412',
     [
       'spor/vederlag/kommando.ts:vurderingeneISvaretPaaVarselet',
       'spor/vederlag/kommando.ts:vurderingeneISvaretBarePaaVarselet',
+    ],
+  ],
+  // VS-U96 punkt 33: svarene på kravene sendt til og med dagen, som sperrer svaret på varselet.
+  [
+    'utledning/innsigelser.ts',
+    'relasjon',
+    'svarenePaaKravFoer',
+    [
+      'spor/frist/kommando.ts:hindrerSvaretPaaFristvarselet',
+      'spor/vederlag/kommando.ts:besvarteVederlagskrav',
     ],
   ],
   // #1824: varselet etter § 34.1.2 og § 34.1.3 før brevet, som vederlagskravet viser til.
@@ -146,6 +155,8 @@ export const UTLEDNINGEN: Lesbar[] = [
       'kommandoer/skriving.ts:brevtekstFor',
       'kommandoer/handlinger.ts:kandidater',
       'spor/vederlag/kommando.ts:kunnskapsdatoen',
+      // VS-U100.
+      'utledning/innsigelser.ts:varseletGjelderOgsaa3412',
       'spor/vederlag/kommando.ts:kravetErDetFoersteVarselet',
       // VS-U96 punkt 38: varselet etter § 33.4 når kravet selv er varselet.
       'spor/frist/kommando.ts:fristvarseletIKravet',
@@ -214,16 +225,38 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Retting', 'utsagn', 'dato'],
   // OV-U98: dagen brevet med rettingen ble sendt, mot dagen et svar lagt til oppgir.
   ['Retting', 'utsagn', 'sendt'],
-  ['utledning/rettingen.ts:medRettingeneTil', 'relasjon', 'rettinger'],
+  ['utledning/rettingen.ts:sakenPaaDagen', 'relasjon', 'rettinger'],
+  // MM-U59 punkt 8, OV-U98: saken slik den var dagen brevet ble sendt. Oppslagene som avhenger av
+  // dagen, tar den, og den lages bare der dagen er kjent (#2762).
+  ['SakenPaaDagen', 'relasjon', 'dag rettinger saken'],
   [
     'utledning/rettingen.ts',
     'relasjon',
-    'medRettingeneTil',
-    // A3 i #2509.
+    'sakenPaaDagen',
     [
-      ELDRE_KRAV,
-      'spor/vederlag/utledning.ts:standpunkteneISvarene',
-      'utledning/utled.ts:varseletFoerBrevet',
+      'kommandoer/avvisning.ts:sakenForKommandoen',
+      'kommandoer/handlinger.ts:tilbudteLagtTil',
+      'kommandoer/skriving.ts:frysBrev',
+      // OV-U104, A1 i #2509: dagen kravet sendes eller ble sendt, også for et krav fra løsningen.
+      'spor/vederlag/kommando.ts:kravpostsperre',
+      'spor/vederlag/kommando.ts:kravpostvarslerIBrevet',
+      'spor/vederlag/kommando.ts:varselvalgetMangler',
+      FOR_KRAVPOSTEN,
+      'utledning/utled.ts:registreringenStrider',
+    ],
+  ],
+  // Det som med vilje leser saken nå, med alle rettingene.
+  [
+    'utledning/rettingen.ts',
+    'relasjon',
+    'sakenNaa',
+    [
+      'kommandoer/handlinger.ts:kandidater',
+      'kommandoer/handlinger.ts:tilbudte',
+      'kommandoer/skriving.ts:brevtekstFor',
+      'spor/vederlag/kommando.ts:kravetErDetFoersteVarselet',
+      'spor/vederlag/kommando.ts:kunnskapsdatoen',
+      'utledning/utled.ts',
     ],
   ],
   // MM-U64.
@@ -234,6 +267,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'datoEtterRettingene',
     [
       'utledning/utled.ts:datoenSomGjelder',
+      'utledning/utled.ts:datoenPaaDagen',
       // MM-U63: hvilket eldre krav som er varselet for en kravpost (A2 i #2509), og A1: datoen som
       // gjaldt den dagen kravet ble sendt.
       SOM_GJELDER,
@@ -301,7 +335,10 @@ export const UTLEDNINGEN: Lesbar[] = [
     'utledning/utled.ts',
     'predikat',
     'varselEtter3412KrevesIkke',
-    ['spor/vederlag/kommando.ts:hindrerSvaretPaaVarselet'],
+    [
+      'spor/vederlag/kommando.ts:hindrerSvaretPaaVarselet',
+      'utledning/innsigelser.ts:varseletGjelderOgsaa3412',
+    ],
   ],
   ['utledning/utled.ts:paaberopelseFor', 'relasjon', 'paaberopelse'],
   // Plassen hvert element har i journalen: dokumentet og saksversjonen (4.2 i designnotatet).
@@ -394,9 +431,8 @@ export const UTLEDNINGEN: Lesbar[] = [
     ['spor/vederlag/utledning.ts:standpunkteneISvarene'],
   ],
   // #2750: innsamleren for innsigelsene før brevet, og regelen i vederlaget den gir svarene til.
-  ['Tidspunktet', 'relasjon', 'sendt medSammeDag'],
   ['SvaretFoer', 'relasjon', 's'],
   ['spor/vederlag/utledning.ts', 'relasjon', 'standpunkteneISvarene', ['utledning/innsigelser.ts']],
-  ['spor/vederlag/utledning.ts:standpunkteneISvarene', 'relasjon', 'sendt s'],
+  ['spor/vederlag/utledning.ts:standpunkteneISvarene', 'relasjon', 's'],
   ['utledning/innsigelser.ts:innsigelseneFoer', 'relasjon', 'gjelder hjemmel'],
 ];

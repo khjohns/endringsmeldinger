@@ -20,7 +20,7 @@ Passer:
 - **Review med en annen modellfamilie,** etter leveranseskillen («Review med en annen
   modellfamilie»).
 - **Sparring i viktige spørsmål**, som arkitekturvurderinger, før Claude legger fram en
-  anbefaling. Se «Sparring» under. Om sparringen er god, vurderes underveis.
+  anbefaling. Se [«Sparring»](sparring.md). Om sparringen er god, vurderes underveis.
 - **Bygging i kjernen etter et vedtak**, med de samme kontrollene som ellers: feilinnføringene,
   regelversjonsvakten og arkitekturtesten.
 
@@ -36,34 +36,7 @@ Passer ikke:
 
 ## Oppsett, én gang per container
 
-1. **Nettverket.** Miljøet må tillate `antigravity.google` og oppdateringsverten
-   `antigravity-cli-auto-updater-974169037036.us-central1.run.app`. Binæren lastes fra
-   `storage.googleapis.com`. Mangler en vert, foreslås den med miljøverktøyene.
-2. **Installasjonen.** Last ned `https://antigravity.google/cli/install.sh` til en egen mappe
-   i scratchpad, les skriptet og kjør det. Det sjekker SHA-512 og legger `agy` i
-   `~/.local/bin`. Skriptet kjører også `agy install`, som endrer oppsettet for skallet.
-3. **Innloggingen.** Start `agy` i `tmux` og velg Google OAuth. Gi oppdragsgiver lenken, og
-   lim koden inn med `tmux send-keys -l`. Koden skrives ikke noe annet sted. Lenken brytes over
-   flere linjer i panelet. `tmux capture-pane -J` skal gi den på én linje, men det er ikke
-   prøvd. Etter koden kommer skjermene i denne rekkefølgen: fargetemaet («Next»), vilkårene og
-   datainnsamlingen (punkt 4), «Yes, I trust this folder» for arbeidsmappa (punkt 5) og
-   hovedskjermen (#2274).
-4. **Datainnsamlingen.** Haken på siden «Terms of Service & Data Use» er satt på forhånd.
-   Enter veksler haken. Fjern den, og gå til «Done» med Down, Right og Enter. Kontroller i
-   `/settings` at «Enable Telemetry» er `off`.
-5. **Arbeidsmappa.** Godkjenn en egen, tom mappe i scratchpad, og avslutt med Escape. Start
-   alltid `agy` interaktivt i den mappa. Startet i repoet spør `agy` om hovedkopien skal
-   godkjennes, og svaret er nei (#2337). Legg klonene utenfor mappa. I prøven lå klonene under
-   den godkjente mappa, og `agy` skrev og committet uten å spørre, selv om «Tool Permission»
-   sto på `request-review`. Godkjenningen gjelder trolig alt under mappa. `agy -p` i en klon
-   utenfor mappa er prøvd og virker uten spørsmål (#2337).
-6. **Statusprøven.** Kjør i arbeidsmappa, med `env -i`
-   som i «Arbeidsformen»:
-   `agy -p "Svar med ordet OK og ingenting annet." --mode plan --model gemini-4-neon-high --output-format json --print-timeout 5m`.
-   `status` `SUCCESS` og svaret `OK` bekrefter innloggingen. Prøvd i verktøyøkta 25.11 med
-   `--mode default`: svaret kom, men stderr hadde advarselen
-   «unrecognized --mode value "default" (valid: accept-edits, auto, plan)». Med `--mode plan` ga
-   statusprøven `SUCCESS` og `OK`, uten advarsel, 29.11 (#2546).
+Oppsettet står i [oppsett.md](oppsett.md), som leses før `agy` startes første gang i en container.
 
 Innstillingene til `agy` har samme filnavn som hookoppsettet. Brokervakten stopper derfor
 skallkommandoer som nevner det filnavnet. Les fila med Read (#1764).
@@ -151,28 +124,7 @@ kontrolleres etter stoppregelen i leveranseskillen.
 
 ## Sparring
 
-En subagent fra Claude deler Claudes antakelser, og en fork arver i tillegg det økta tror.
-Gemini 4 Argon er en annen modellfamilie og har andre blindsoner.
-
-1. **Argon svarer før den ser Claudes konklusjon.** Bestillingen har spørsmålet, alternativene,
-   de relevante filene og vedtakene som binder. Den har ikke Claudes anbefaling, så svaret ikke
-   forankres i den. Kjør med `--json-schema`: anbefaling, antakelser, risiko og hva som må
-   undersøkes. `--mode plan` avviser `git grep`, så sparringen kjøres som en kartlegging: i en
-   egen klon, med `--mode accept-edits`, en liste over lesekommandoer som `command(git)`, og
-   `git status` etterpå (se «Kartlegging og review uten skriving»). Bestillingen ber om ett JSON-objekt, høyst fem punkter i runde 1 og en grense for antall ord. Stiene står som i «Bestillingen». Er svaret over grensen, går det tilbake i samme samtale med «Kort ned til <n> ord.», og den kortede versjonen postes (#2337). Gjelder spørsmålet visningen, tas designnotatene og `.interface-design/system.md` med blant filene (#2256).
-2. **Deretter skal Argon kritisere Claudes vurdering**, i samme samtale med `--conversation`. Runden er fast, ikke valgfri. Argon bes følge en anbefaling om å avvise noe helt til der kjernen leser feltet.
-   Hurtigbufferen treffer innenfor én samtale, men ikke mellom samtaler: en ny samtale betaler
-   hele prefikset ved første kall (målt 24.11, #2274). Fortsett derfor i samme samtale innenfor
-   et oppdrag, og start en ny samtale per oppdrag.
-3. **Claude kontrollerer det de er uenige om**, mot koden og katalogen etter
-   resonneringsreglene i `CLAUDE.md`. Det som står igjen, legges fram for oppdragsgiver som
-   alternativer, med hvem som mente hva.
-
-Svaret postes av verktøyøkta som kommentar i issuet sparringen gjelder, etter
-[verktøyøkt-skillen, «Svaret»](../verktoyokt/SKILL.md#svaret).
-
-Argon avgjør ingenting. Juridiske spørsmål kan få samme sparring før de legges fram, men
-legges fram slik [vedtaksskillen](../vedtak/SKILL.md) sier.
+Sparringen står i [sparring.md](sparring.md), som leses før en sparring med Argon.
 
 ## Bestillingen
 
@@ -227,32 +179,4 @@ Claude bruker også denne kontrollen når Codex bygger. Byggeprofilen står i
 
 ## Funn fra `/code-review`
 
-Gemini vurderer funnene etter stoppregelen og retter dem som skal rettes i PR-en. Claude
-kontrollerer vurderingen og gjør det som skjer på GitHub. Stoppregelen og utfallene står i
-[leveranseskillen, «Review og funn»](../leveranse/klar.md#review-og-funn), og bare der.
-
-1. **Bestillingen** har funnene ordrett fra `/code-review`, og diffen PR-en gjelder
-   (`git diff main...HEAD`). Den har også de åpne `review-oppfølging`-issuene med sjekklistene,
-   hentet med `gh api`, siden Gemini ikke kan søke selv. Gemini leser «Review og funn» i
-   leveranseskillen og [vedtaksskillen](../vedtak/SKILL.md). Har Gemini skrevet koden, fortsetter
-   samtalen med `--conversation <id>`. Da har den konteksten, slik leveranseskillen forutsetter
-   for byggeøkta. Bestillingen sier hva issuet skal oppnå, og ber Gemini holde hver retting mot
-   det. Foreslår et funn flere løsninger, er den første ikke nødvendigvis riktig. I runde 1 i
-   #2256 ble tre av fire rettinger tilbakeført, fordi de fulgte forslaget mot målet i issuet.
-2. **Gemini svarer etter et skjema med én rad per funn**: prioriteten P0–P3, utfallet
-   (rettet, avvist, krav i issue, spørsmål eller oppfølgingsissue), begrunnelsen etter stoppregelen og commiten for et
-   rettet funn. For de andre utfallene har raden teksten som skal stå i PR-en eller issuet. Hvert
-   rettet funn får sin egen commit.
-3. **Gemini svarer ikke selv på et spørsmål som krever en avgjørelse fra oppdragsgiver.** Et
-   funn som krever et vedtak, et designvalg eller en tolkning, får utfallet «spørsmål». Det
-   rettes ikke, og en bestemmelse eller et vedtak ikke sier, blir ikke tolket.
-4. **Claude kontrollerer vurderingen**: hver rad mot stoppregelen, særlig «avvist» og
-   «spørsmål». Et avvist funn som er P0 eller P1, rettes eller føres videre, og P0–P2
-   prøves med `funnprove` før de rettes. Claude ser også
-   at ingen test er svekket eller hoppet over for å bli grønn (`--stat`, og diffen i testfilene).
-5. **Claude gjør det som skjer på GitHub**: tabellen «Funn og utfall», kommentarene i issuene,
-   oppfølgingsissuet og spørsmålene, etter leveranseskillen og
-   [GitHub-skillen](../github/SKILL.md). Et domenespørsmål stilles etter vedtaksskillen.
-6. **Kontrollen av rettingene** kjøres én gang, som `/code-review` på rettingsdiffen, på
-   nivået leveranseskillen sier. Funnene fra kontrollen følger leveranseskillen. Ingen ny runde
-   med vurdering hos Gemini.
+Funnene fra `/code-review` vurderes etter [funn.md](funn.md), som leses når funnene kommer.

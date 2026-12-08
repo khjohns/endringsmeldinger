@@ -31,8 +31,8 @@ import { utledJournal } from '../kommandoer/skriving.ts';
 import { paaberopelsenSomStaar } from '../spor/frist/frysing.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { varslerIEldreKrav, varslerIEldreKravVedSvarene } from '../spor/vederlag/utledning.ts';
-import { medRettingeneTil } from '../utledning/rettingen.ts';
-import { innsigelseneFoer, type Tidspunktet } from '../utledning/innsigelser.ts';
+import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
+import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { varseletFoerBrevet, type Utledning } from '../utledning/utled.ts';
 import {
   erKravpostvarselhjemmel,
@@ -64,7 +64,7 @@ function gammelStandpunkteneTilVarslene(
   const paaVarsler = new Set(svarPaaVarsler.map((s) => s.id));
   const dokumenter = [...dokumenterI(u.journal)];
   const plass = new Map(dokumenter.map((d, i) => [d.id, i]));
-  const eldre = varslerIEldreKrav(medRettingeneTil(u, sendt));
+  const eldre = varslerIEldreKrav({ ...u, rettinger: [...sakenPaaDagen(u, sendt).rettinger] });
   const vedSvaret = varslerIEldreKravVedSvarene(u);
   return sisteStandpunktTilVarslene(
     dokumenter
@@ -95,7 +95,7 @@ function gammelInnsigelsenMotFristvarselet(
   sendt: string | null,
   varsel?: string
 ): { gjelder: string; dokument: string } | null {
-  const gjelder = varsel ?? varseletFoerBrevet(u, '33.4');
+  const gjelder = varsel ?? varseletFoerBrevet(sakenNaa(u), '33.4');
   if (gjelder === undefined) return null;
   const { svar, svarUtenforRekken, svarPaaVarsler } = u.spor.frist;
   const medVirkning = new Set([...svar, ...svarUtenforRekken, ...svarPaaVarsler].map((s) => s.id));
@@ -250,25 +250,21 @@ function sammenlign(journal: Journalrad[], telling: Telling): Avvik[] {
     };
     for (const s of d.svar) {
       const sted = (navn: string) => ({ brev: d.id, svar: s.id, sted: navn });
-      const med: Tidspunktet = { sendt, medSammeDag: true };
-      // Frysingen, utkastlaget, nyttelasten og kommandoen i vederlaget (OV-U104).
+      const med = sakenPaaDagen(u, sendt);
+      // Frysingen, utkastlaget, nyttelasten og kommandoen i vederlaget (OV-U104). Lesingen uten
+      // svarene fra samme dag, som `innsigelseneEtter344` og `oppgivelseUtenInnsigelse` hadde,
+      // er fjernet (D i #2762), så den sammenlignes ikke.
       if (s.spor === 'vederlag') {
         lik(
           sted('standpunkteneTilVarslene med samme dag'),
           iTideUt(gammelStandpunkteneTilVarslene(u, sendt, true)),
-          stoppet(innsigelseneFoer(u, 'vederlag', med))
-        );
-        // `innsigelseneEtter344` og `oppgivelseUtenInnsigelse` i kommandoen.
-        lik(
-          sted('standpunkteneTilVarslene uten samme dag'),
-          iTideUt(gammelStandpunkteneTilVarslene(u, sendt)),
-          stoppet(innsigelseneFoer(u, 'vederlag', { sendt }))
+          stoppet(innsigelseneFoer(med, 'vederlag'))
         );
       }
       for (const p of s.standpunkter) {
         if (p.art !== 'rettidighet') continue;
-        const nytt = (tid: Tidspunktet) =>
-          innsigelseneFoer(u, s.spor, tid).find(
+        const nytt = (tid: typeof med) =>
+          innsigelseneFoer(tid, s.spor).find(
             (x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel
           )?.dokument;
         // Kommandoen og nyttelasten i fristen.
@@ -335,7 +331,6 @@ describe('innsamleren gir samme svar som de seks gamle innsamlingene (#2750, for
       'innsigelsenMotFristvarselet',
       'rettidighetIVarselet',
       'standpunkteneTilVarslene med samme dag',
-      'standpunkteneTilVarslene uten samme dag',
     ]);
   }, 120_000);
 });
@@ -418,10 +413,7 @@ const ingenAvvik = (journal: Journalrad[]) => {
 
 /** Innsigelsene før det siste brevet i saken, slik skrivingen leste dem. */
 const foerSisteBrev = (s: Sak, spor: 'frist' | 'vederlag', sendt: string | null = null) =>
-  innsigelseneFoer(utledJournal(s.journal.slice(0, -1), KJERNE), spor, {
-    sendt,
-    medSammeDag: true,
-  });
+  innsigelseneFoer(sakenPaaDagen(utledJournal(s.journal.slice(0, -1), KJERNE), sendt), spor);
 
 describe('kjeden over `erstatter` i sammenligningen (#2750, forventet resultat 4)', () => {
   it.each(['33.4', '34.1.2'] as const)(

@@ -354,11 +354,9 @@ export const KOMMANDOENE: Lesbar[] = [
     'erRegistrering',
     [
       'kommandoer/skriving.ts:skriv',
-      'kommandoer/skriving.ts:skriv.svarstandpunkter',
-      'kommandoer/skriving.ts:dokument',
       'kommandoer/nyttelast.ts:oppgittDatoI',
       'kommandoer/nyttelast.ts:kunnskapsdatoEtterBrevet',
-      'kommandoer/avvisning.ts:avvisning',
+      'kommandoer/avvisning.ts:sakenForKommandoen',
       // D-13 i BF-49: en registrering kan rette dokumentasjonen fra samme side.
       'kommandoer/nyttelast.ts:nyttelastkontroll',
     ],
@@ -404,27 +402,16 @@ export const KOMMANDOENE: Lesbar[] = [
       'utledning/utled.ts:kravetStrider',
     ],
   ],
-  ['format/leser.ts', 'relasjon', 'kalenderdag', ['kommandoer/skriving.ts:dokument']],
   // VS-U87 punkt 23, OV-U98: et krav lagt til viser bare til et varsel sendt samme dag eller før.
   ['format/leser.ts', 'relasjon', 'kalenderdag', ['spor/vederlag/kommando.ts:varselvalgetMangler']],
   ['Registrering', 'kommando', 'sendt', ['spor/vederlag/kommando.ts:varselvalgetMangler']],
   // VS-U87 punkt 23: valget av varsel prøves mot saken før handlingen.
   ['Sakssperre', 'kommando', 'foer dag', ['spor/vederlag/kommando.ts:varselvalgetMangler']],
-  // OV-U104, A1 i #2509: dagen et krav fra løsningen sendes, for de eldre kravene sendt før det.
-  ['format/leser.ts', 'relasjon', 'kalenderdag', ['kommandoer/skriving.ts:skriv']],
   ['format/leser.ts', 'kontekst', 'registrertDato', ['kommandoer/skriving.ts:brevtekstFor']],
   ['LestSak', 'kommando', 'u', ['spor/vederlag/kommando.ts:varselvalgetMangler']],
-  ['Registrering', 'kommando', 'sendt', ['kommandoer/skriving.ts:dokument']],
-  // Punkt 8 i samlevedtaket for retting av sendt brev (MM-U59), OV-U98: et svar lagt til står med
-  // rettingene sendt til og med dagen det oppgir.
-  ['Registrering', 'kommando', 'sendt', ['kommandoer/skriving.ts:skriv.svarstandpunkter']],
-  ['format/leser.ts', 'relasjon', 'kalenderdag', ['kommandoer/skriving.ts:skriv.svarstandpunkter']],
-  [
-    'utledning/rettingen.ts',
-    'relasjon',
-    'medRettingeneTil',
-    ['kommandoer/skriving.ts:skriv.svarstandpunkter'],
-  ],
+  // Punkt 8 i samlevedtaket for retting av sendt brev (MM-U59), OV-U98: saken slik den var dagen
+  // kommandoen oppgir at brevet ble sendt. Den lages her, én gang per kommando.
+  ['kommandoer/avvisning.ts', 'relasjon', 'sakenForKommandoen', ['kommandoer/skriving.ts:skriv']],
   // OV-U103: et svar lagt til, sendt før det gjeldende svaret, står utenfor rekken.
   [
     'utledning/utled.ts',
@@ -470,8 +457,8 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['Journalrad.data', 'rad', 'opplysninger', ['kommandoer/skriving.ts:frysBrev']],
   ['format/leser.ts', 'relasjon', 'kalenderdag', ['kommandoer/skriving.ts:frysBrev']],
-  ['format/leser.ts', 'relasjon', 'kalenderdag', ['kommandoer/avvisning.ts:avvisning']],
-  ['Registrering', 'kommando', 'sendt', ['kommandoer/avvisning.ts:avvisning']],
+  ['format/leser.ts', 'relasjon', 'kalenderdag', ['kommandoer/avvisning.ts:sakenForKommandoen']],
+  ['Registrering', 'kommando', 'sendt', ['kommandoer/avvisning.ts:sakenForKommandoen']],
   // VS-U73: et krav lagt til.
   [
     'Registrering',
