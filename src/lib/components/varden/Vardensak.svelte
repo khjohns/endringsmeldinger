@@ -1706,14 +1706,21 @@
     {#if !nySak && u && kjernesak.saksbilde}
       <nav class="sporrad" aria-label={SAKEN.sporene}>
         {#each SPORGRUPPENE.flatMap((g) => g.spor) as s (s)}
+          {@const l = sporlinjer[s]}
+          <!-- Betegnelsen og linja under den, som i panelet, så fanene sier det samme (#2384). -->
           <button
             type="button"
             aria-current={valgt === s ? 'page' : undefined}
             onclick={() => velgSpor(s)}
-            >{s === 'forhold' ? forholdsnavn : SPORNAVN[s]}{#if harUtkast(s) && valgt !== s}<span
-                class="merke-utkast">{SAKEN.utkast}</span
-              >{/if}</button
           >
+            <span class="fanenavn"
+              >{s === 'forhold' ? forholdsnavn : SPORNAVN[s]}{#if harUtkast(s) && valgt !== s}<span
+                  class="merke-utkast">{SAKEN.utkast}</span
+                >{/if}</span
+            >
+            {#if l.betegnelse}<span class="fanebetegnelse">{l.betegnelse}</span>{/if}
+            {#each l.tillegg as t (t)}<span class="fanelinje">{t}</span>{/each}
+          </button>
         {/each}
       </nav>
     {/if}
@@ -2148,9 +2155,10 @@
   }
   .sporrad button {
     display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-2);
+    flex-direction: column;
+    align-items: flex-start;
     padding: 9px 0;
+    text-align: start;
     border: 0;
     border-bottom: 2px solid transparent;
     background: none;
@@ -2166,6 +2174,27 @@
     color: var(--ink);
     font-weight: 600;
     border-bottom-color: var(--ink);
+  }
+  .fanenavn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+  }
+  .fanebetegnelse,
+  .fanelinje {
+    font-size: 12px;
+    line-height: 1.4;
+    font-weight: 400;
+  }
+  .fanebetegnelse {
+    color: var(--ink-2);
+  }
+  .fanelinje {
+    color: var(--ink-3);
+  }
+  .sporrad button[aria-current='page'] .fanebetegnelse {
+    color: var(--ink);
+    font-weight: 500;
   }
   .merke-utkast {
     padding: 0 var(--spacing-2);

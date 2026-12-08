@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
-import { lagDemosak } from '#lib/kjernesak/demosak.ts';
+import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import Demoforloep from '#lib/components/brukerforlop/Demoforloep.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
@@ -215,5 +215,50 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(screen.getByText('Kari Nordmann')).toBeTruthy();
     expect(screen.queryByText(/^Du er /)).toBeNull();
     expect(screen.queryByRole('button', { name: 'Kopier lenke' })).toBeNull();
+  });
+});
+
+describe('fanene i topplinja der panelet er felt inn, fra 1181 til 1899 px (#2384, U-16 i BF-44)', () => {
+  const mellombredt = () =>
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q === '(min-width: 1181px) and (max-width: 1899px)',
+      media: q,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+  const fanene = async (forloep: string, punkt: string) => {
+    mellombredt();
+    render(Demoforloep, { forloep: finnForloep(forloep)!, punkt, onpunkt: () => {} });
+    const rad = await screen.findByRole('navigation', { name: 'Forholdet og kravene i saken' });
+    // Panelet er skjult for skjermleseren, så den eneste navigasjonen er raden i topplinja.
+    expect(rad.closest('.topplinje')).not.toBeNull();
+    const navn = (b: HTMLElement) => b.querySelector('.fanenavn')?.textContent?.trim();
+    return (spor: string) =>
+      within(rad)
+        .getAllByRole('button')
+        .find((b) => navn(b) === spor)!;
+  };
+  const tekst = (fane: HTMLElement, klasse: string) =>
+    [...fane.querySelectorAll(klasse)].map((e) => e.textContent);
+
+  it('ved «Enige» står linja om at aksepten er sendt etter akseptfristen under betegnelsen (U-6 og G-5 i BF-46, oppdragsgiver 25.11 svar A)', async () => {
+    const fane = await fanene('BF-46', 'bh-har-mottatt-aksepten');
+    const frist = fane('Fristforlengelse');
+    expect(tekst(frist, '.fanebetegnelse')).toEqual(['Enige']);
+    expect(tekst(frist, '.fanelinje')).toEqual([
+      'Aksepten er sendt etter akseptfristen 15. oktober 2026',
+    ]);
+  });
+
+  it('akseptfristen står under betegnelsen før aksepten, og hvert spor har betegnelsen (U-11 i BF-44, oppdragsgiver 25.11 svar A)', async () => {
+    const fane = await fanene('BF-44', 'te-har-mottatt-svaret');
+    expect(tekst(fane('Vederlagsjustering'), '.fanebetegnelse')).toEqual(['Byggherren har svart']);
+    expect(tekst(fane('Vederlagsjustering'), '.fanelinje')[0]).toMatch(
+      /^Akseptfrist 15\. oktober 2026/
+    );
+    expect(tekst(fane('Fristforlengelse'), '.fanebetegnelse')).toEqual([
+      'Ingen varsel eller krav i saken',
+    ]);
+    expect(tekst(fane('Fristforlengelse'), '.fanelinje')).toEqual([]);
   });
 });

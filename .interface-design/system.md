@@ -75,7 +75,9 @@ Oslo-logoen er fast.
 - **Panelet står fra 1900 px** på sidene for saken, også i skjemaene og når brevet leses ved siden
   av, så det ikke hopper når parten bytter mellom oversikten og et skjema. Fra 1181 til 1899 px
   er det felt inn: sakens tittel står i stien, og sporene i en rad under den, med merket «Utkast» (U-16 i
-  [BF-44](../docs/domenetabell/brukerforlop/BF-44.md#u-16), #1899). Under 860 px står panelet over
+  [BF-44](../docs/domenetabell/brukerforlop/BF-44.md#u-16), #1899). Under navnet står betegnelsen
+  og linjene under den i panelet, som akseptfristen og at aksepten er sendt etter fristen, men ikke
+  brevet (#2384). Under 860 px står panelet over
   arbeidet, og sporene står som tre like faner uten rulling, med bare navnet, de uleste og
   merket «Utkast». Under 560 px har fanene de korte navnene fra brevtråden: «Forholdet»,
   «Vederlaget» og «Fristen».
