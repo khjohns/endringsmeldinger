@@ -21,7 +21,7 @@ import { utledJournal, type Utledning } from '../utledning/utled.ts';
 import { KJERNE } from '../versjon.ts';
 import { varsleneIVederlaget } from '../utledning/visning.ts';
 import { SOM_BREV } from './brevet.ts';
-import { type Data, laast, PAABEROPELSE, sak, svar } from './brevsak.ts';
+import { type Data, laast, PAABEROPELSE, sak, svar, vederlagssvar } from './brevsak.ts';
 import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 
 type Sak = ReturnType<typeof sak>;
@@ -249,6 +249,80 @@ describe('punkt 2 i #2766: vilkår 3 og 4 i VS-U96 punkt 22', () => {
     expect(iEldreKrav(u)).toEqual([dokumentet(u, e1)]);
     expect(iVisningen(u)).toEqual([[e1, 'kravet']]);
     expect(varseletForKravposten(sakenNaa(u), kravversjonen(u, k1), postenI(u, k1))).toBe(e1);
+  });
+});
+
+describe('VS-U115: den tidligere kravversjonen er den som er sendt først etter rettingene', () => {
+  /**
+   * K1 lagt til, sendt 30.9, E1 utenfor rekken, sendt 26.9, og K2 lagt til, sendt 2.10, alle med P1
+   * som regningsarbeid. Så rettes datoen for K2 til `k2RettesTil`.
+   */
+  function medRettetSenereVersjon(k2RettesTil: string) {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const k1 = kravet(s.send('TE', lagtTil('2026-09-30', P1('regningsarbeid'))));
+    const e1 = kravet(s.send('TE', lagtTil('2026-09-26', P1('regningsarbeid'))));
+    const k2 = kravet(s.send('TE', lagtTil('2026-10-02', P1('regningsarbeid'))));
+    rett(s, k2, k2RettesTil);
+    return { s, k1, e1, k2 };
+  }
+
+  it('K2 rettet til 25.9, før E1 og K1, er varselet for P1 alle stedene (VS-U115, vilkår 4)', () => {
+    const { s, k1, k2 } = medRettetSenereVersjon('2026-09-25');
+    const u = s.u();
+    expect(iEldreKrav(u)).toEqual([]);
+    expect(iVisningen(u)).toEqual([[k2, 'kravet']]);
+    for (const k of [k1, k2])
+      expect(varseletForKravposten(sakenNaa(u), kravversjonen(u, k), postenI(u, k))).toBe(k2);
+  });
+
+  it('kontrollsak: K2 rettet til 27.9, etter E1, gir E1 som varselet alle stedene', () => {
+    const { s, k1, e1, k2 } = medRettetSenereVersjon('2026-09-27');
+    const u = s.u();
+    expect(iEldreKrav(u)).toEqual([dokumentet(u, e1)]);
+    expect(iVisningen(u)).toEqual([[e1, 'kravet']]);
+    for (const k of [k1, k2])
+      expect(varseletForKravposten(sakenNaa(u), kravversjonen(u, k), postenI(u, k))).toBe(e1);
+  });
+});
+
+describe('A3 i #2509: datoen ved et svar leses i saken slik den var da svaret ble sendt', () => {
+  /**
+   * V registrert. K1 lagt til, sendt 30.9, med P1 som regningsarbeid og kravet som varsel, og E1
+   * utenfor rekken, sendt 26.9, med P1. Byggherren svarer at varselet for P1 kom for sent. Så viser
+   * `k2` til V for P1 eller ikke, og E1 rettes til 27.9.
+   */
+  function medSvarFoerK2(k2ViserTilV: boolean) {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', varselLagtTil('2026-09-20'));
+    const v = s.u().spor.vederlag.kravpostvarsler.at(-1)!.id;
+    s.send('TE', lagtTil('2026-09-30', P1('regningsarbeid', { varsel: { art: 'kravet' } })));
+    const e1 = kravet(
+      s.send('TE', lagtTil('2026-09-26', P1('regningsarbeid', { varsel: { art: 'kravet' } })))
+    );
+    s.send('BH', {
+      type: 'brev',
+      svar: [vederlagssvar(s, { P1: { aksepterer: true, varslet_i_tide: false } })],
+    });
+    s.send(
+      'TE',
+      fraLoesningen(P1('regningsarbeid', k2ViserTilV ? { varsel: { art: 'gitt', varsel: v } } : {}))
+    );
+    rett(s, e1, '2026-09-27');
+    return { s, e1 };
+  }
+
+  it('en senere kravversjon som viser til V, fjerner ikke datoen E1 hadde da svaret ble sendt (A3, MM-U63)', () => {
+    const { s, e1 } = medSvarFoerK2(true);
+    const linjer = Object.values(s.u().datoerVedSvar).flat();
+    expect(linjer).toEqual([expect.objectContaining({ gjelder: e1, dato: '2026-09-26' })]);
+  });
+
+  it('kontrollsak: uten henvisningen til V står samme linje', () => {
+    const { s, e1 } = medSvarFoerK2(false);
+    const linjer = Object.values(s.u().datoerVedSvar).flat();
+    expect(linjer).toEqual([expect.objectContaining({ gjelder: e1, dato: '2026-09-26' })]);
   });
 });
 

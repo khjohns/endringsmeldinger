@@ -230,7 +230,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       'spor/vederlag/kommando.ts:varselvalgetMangler',
       // A3 i #2509: saken på dagen et svar ble sendt, med rettingene før det.
       VED_SVARENE,
-      'utledning/utled.ts:utledSporene',
+      'utledning/utled.ts:utledSporene.sakenForSvaret',
       'utledning/utled.ts:registreringenStrider',
     ],
   ],
@@ -363,6 +363,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       'spor/vederlag/utledning.ts:varslerSendtTilOgMed',
       I_KRAVVERSJONEN,
       VARSLER_I_ELDRE_KRAV,
+      FOR_KRAVPOSTEN,
     ],
   ],
   // VS-U114: varslene et krav kan vise til, sendt samme dag eller før det.
@@ -386,7 +387,16 @@ export const UTLEDNINGEN: Lesbar[] = [
     'art varsel',
     [VARSLER_I_ELDRE_KRAV, I_KRAVVERSJONEN, FOR_KRAVPOSTEN],
   ],
-  [`${FOR_KRAVPOSTEN}(kravpostvarsleneIKravet(p, foerste))`, 'relasjon', '*', [FOR_KRAVPOSTEN]],
+  [`${FOR_KRAVPOSTEN}(varsleneIKravversjonen(l, x))`, 'relasjon', '*', [FOR_KRAVPOSTEN]],
+  // VS-U115: kravversjonene i rekken med datoen som gjelder, og plassen i rekken for samme dag.
+  [I_KRAVVERSJONEN, 'relasjon', 'x j sendt', [I_KRAVVERSJONEN]],
+  // A3 i #2509: kravene og rettingene før svaret.
+  [
+    'utledning/utled.ts:utledSporene.sakenForSvaret.foer',
+    'relasjon',
+    'id',
+    ['utledning/utled.ts:utledSporene.sakenForSvaret.foer'],
+  ],
   [
     'spor/vederlag/utledning.ts',
     'relasjon',

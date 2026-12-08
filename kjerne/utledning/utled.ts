@@ -1433,6 +1433,26 @@ function utledSporene(
   );
   settSubsidiaer(spor, svar);
   const datoerVedSvar: Utledning['datoerVedSvar'] = {};
+  // A3 i #2509: saken slik den var da svaret ble sendt, med kravene og rettingene før det.
+  const sakenForSvaret = (s: Svar) => {
+    const foer = <T extends { id: string }>(xs: readonly T[]) =>
+      xs.filter((x) => bakover(s.id, x.id));
+    return sakenPaaDagen(
+      {
+        journal,
+        rettinger: foer(rettingene),
+        spor: {
+          ...spor,
+          vederlag: {
+            ...spor.vederlag,
+            krav: foer(spor.vederlag.krav),
+            kravUtenforRekken: foer(spor.vederlag.kravUtenforRekken),
+          },
+        },
+      },
+      sendt(s)
+    );
+  };
   if (rettingene.length) {
     for (const s of svareneSomKontrolleres.values()) {
       const krav = alleKrav.get(s.gjelder);
@@ -1442,14 +1462,7 @@ function utledSporene(
           if (p.art !== 'rettidighet') return [];
           const varsel =
             krav && s.spor === 'vederlag' && erKravpostvarselhjemmel(p.hjemmel)
-              ? varseletForKravposten(
-                  sakenPaaDagen(
-                    { journal, rettinger: rettingene.filter((r) => bakover(s.id, r.id)), spor },
-                    sendt(s)
-                  ),
-                  krav,
-                  p.gjelder
-                )
+              ? varseletForKravposten(sakenForSvaret(s), krav, p.gjelder)
               : undefined;
           return [varsel ?? p.gjelder];
         }),
