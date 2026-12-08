@@ -9,9 +9,9 @@
  */
 
 import type { Avhengigheter, Forespoersel, Saksrute, Svar } from './rutetyper.ts';
-import { lesekontekst } from './autorisasjon.ts';
+import { sesjonskontekst } from './autorisasjon.ts';
 import { sql, transaksjon, UUID, type Kontekst, type Pool } from './datalag.ts';
-import { feilsvar, ukjenteFelt } from './inngang.ts';
+import { feilsvar } from './inngang.ts';
 import { utledJournal } from '../kjerne/kommandoer/skriving.ts';
 import { lesJournal, lesSaken, SakFinnesIkke, skrevetAvKjernen } from './lager.ts';
 import { brevdokument, filnavn, UgjengivbartBrev } from './levering.ts';
@@ -22,7 +22,7 @@ const brevFinnesIkke = () => feilsvar(404, 'BREV_FINNES_IKKE', 'Brevet finnes ik
 const lastNedBrev = (
   { bruker, prosjekt, side, sakId, ressurs }: Forespoersel,
   avh: Required<Avhengigheter>
-) => brevSomPdf(avh.datalag, lesekontekst(bruker, prosjekt.prosjektId, side), sakId, ressurs);
+) => brevSomPdf(avh.datalag, sesjonskontekst(bruker.id, prosjekt.prosjektId, side), sakId, ressurs);
 
 /** Det sendte brevet med hendelsen `ressurs` i saken som PDF, når aktøren i konteksten når saken. */
 export async function brevSomPdf(
@@ -68,13 +68,11 @@ export async function brevSomPdf(
 }
 
 async function registrerBrevlesing(
-  { bruker, prosjekt, side, sakId, ressurs, kropp }: Forespoersel,
+  { bruker, prosjekt, side, sakId, ressurs }: Forespoersel,
   avh: Required<Avhengigheter>
 ): Promise<Svar> {
-  const ukjent = ukjenteFelt(kropp, new Set());
-  if (ukjent) return ukjent;
   if (!side || !ressurs || !UUID.test(ressurs)) return brevFinnesIkke();
-  const kontekst = lesekontekst(bruker, prosjekt.prosjektId, side);
+  const kontekst = sesjonskontekst(bruker.id, prosjekt.prosjektId, side);
   return transaksjon(avh.datalag, kontekst, async (foresp) => {
     const journal = await lesJournal(foresp, sakId, false);
     if (!skrevetAvKjernen(journal)) return brevFinnesIkke();

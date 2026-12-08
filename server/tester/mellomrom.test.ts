@@ -675,7 +675,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('mellomrom til slutt i SQL Server', () =>
         INSERT koe.app_project_memberships
           (project_id, user_id, catenda_subject, user_email, display_name, role, viewer_override, active)
         VALUES (@p, @u, @s, N'', N'', N'member', 0, 1);
-        INSERT koe.catenda_contract_teams (internal_project_id, team_id, contract_role) VALUES (@p, @t, N'TE');`);
+        INSERT koe.catenda_contract_teams (internal_project_id, team_id, contract_role) VALUES (@p, @t, N'TE');
+        INSERT koe.catenda_project_configs (internal_project_id, catenda_project_id, library_id, topic_board_id, is_active) VALUES (@p, NEWID(), NEWID(), NEWID(), 1);`);
   }, 240_000);
   afterAll(async () => {
     await base?.slett();
@@ -978,7 +979,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('mellomrom til slutt i SQL Server', () =>
           INSERT koe.app_project_memberships
             (project_id, user_id, catenda_subject, user_email, display_name, role, viewer_override, active)
           VALUES (@p, @u, @s, N'', N'', N'member', 0, 1);
-          INSERT koe.catenda_contract_teams (internal_project_id, team_id, contract_role) VALUES (@p, @t, N'TE');`);
+          INSERT koe.catenda_contract_teams (internal_project_id, team_id, contract_role) VALUES (@p, @t, N'TE');
+        INSERT koe.catenda_project_configs (internal_project_id, catenda_project_id, library_id, topic_board_id, is_active) VALUES (@p, NEWID(), NEWID(), NEWID(), 1);`);
     });
 
     it('projects.id avviser mellomrom til slutt (547)', async () => {

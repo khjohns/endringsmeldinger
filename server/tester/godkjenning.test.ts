@@ -37,6 +37,7 @@ import { lesFristgrunnlaget, type Brevverdi } from '../fullmakt.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import {
   erGodkjent,
+  ventendeGodkjenner,
   IngenRoller,
   type LagretHandling,
   type LagretPakke,
@@ -329,7 +330,7 @@ describe.skipIf(!TESTBASE_URL)('kjeden og godkjenningspakkene i SQL Server', () 
       pakkeId: p.pakkeId,
       sakId,
       aktorId: o.bh.id,
-      godkjennere: [leder],
+      kjede: [{ steg: 1, godkjennerId: leder }],
       handlinger: [],
     });
     expect(await i(som(raadgiver, { team: raadgiverteam }), (f) => lesPakke(f, p.pakkeId))).toBe(
@@ -351,10 +352,9 @@ describe.skipIf(!TESTBASE_URL)('kjeden og godkjenningspakkene i SQL Server', () 
   it('stegene godkjennes i rekkefølge, og pakken er godkjent når alle er det', async () => {
     const p = pakke(TO);
     await i(som(o.bh.id), (f) => lagPakke(f, p));
-    expect((await i(som(o.bh.id), (f) => lesPakke(f, p.pakkeId)))!.godkjennere).toEqual([
-      leder,
-      direktoer,
-    ]);
+    expect(
+      (await i(som(o.bh.id), (f) => lesPakke(f, p.pakkeId)))!.kjede.map((s) => s.godkjennerId)
+    ).toEqual([leder, direktoer]);
     await expect(
       i(som(direktoer), (f) => registrerHandling(f, p.pakkeId, 'godkjent'))
     ).rejects.toThrow(PakkeNektet);
@@ -434,10 +434,9 @@ describe.skipIf(!TESTBASE_URL)('kjeden og godkjenningspakkene i SQL Server', () 
         godkjenner(leder, { side: 'BH', team: raadgiverteam }),
       ]) {
         expect(await synlig(k)).toEqual([1, hendelser, 0]);
-        expect((await i(k, (f) => lesPakke(f, p.pakkeId)))?.godkjennere).toEqual([
-          leder,
-          direktoer,
-        ]);
+        expect(
+          (await i(k, (f) => lesPakke(f, p.pakkeId)))?.kjede.map((s) => s.godkjennerId)
+        ).toEqual([leder, direktoer]);
       }
       // Entreprenørsiden, et annet prosjekt og en som ikke står i kjeden, når ingenting.
       const ingen = [
@@ -526,7 +525,9 @@ describe.skipIf(!TESTBASE_URL)('kjeden og godkjenningspakkene i SQL Server', () 
     const egen = pakke(TO);
     await i(som(leder, { team: raadgiverteam }), (f) => lagPakke(f, egen));
     expect(
-      (await i(som(leder, { team: raadgiverteam }), (f) => lesPakke(f, egen.pakkeId)))?.godkjennere
+      (await i(som(leder, { team: raadgiverteam }), (f) => lesPakke(f, egen.pakkeId)))?.kjede.map(
+        (s) => s.godkjennerId
+      )
     ).toEqual([direktoer]);
   });
 
@@ -538,7 +539,9 @@ describe.skipIf(!TESTBASE_URL)('kjeden og godkjenningspakkene i SQL Server', () 
         `UPDATE koe.hr_kopi SET leder_oid = '${oid.direktoer}' WHERE bruker_id = '${o.bh.id}'`
       );
       expect((await kjede(EN)).map((g) => g.brukerId)).toEqual([direktoer]);
-      expect((await i(som(o.bh.id), (f) => lesPakke(f, p.pakkeId)))!.godkjennere).toEqual([leder]);
+      expect(
+        (await i(som(o.bh.id), (f) => lesPakke(f, p.pakkeId)))!.kjede.map((s) => s.godkjennerId)
+      ).toEqual([leder]);
       await i(som(leder), (f) => registrerHandling(f, p.pakkeId, 'godkjent'));
     } finally {
       await registrerHierarki();
@@ -833,7 +836,10 @@ describe('erGodkjent', () => {
     brev: {},
     fullmaktsgrunnlag: {},
     opprettet: new Date(0),
-    godkjennere: Array.from({ length: godkjennere }, () => randomUUID()),
+    kjede: Array.from({ length: godkjennere }, (_, n) => ({
+      steg: n + 1,
+      godkjennerId: randomUUID(),
+    })),
     handlinger,
   });
 
@@ -849,5 +855,43 @@ describe('erGodkjent', () => {
   it('en trukket pakke er ikke godkjent, også når hvert steg er det', () => {
     const trukket = { ...godkjent(1), handling: 'trukket' as const, steg: null };
     expect(erGodkjent(pakke(1, [godkjent(1), trukket]))).toBe(false);
+  });
+});
+
+// Kilde: steget i `koe.godkjenningssteg`, som `koe_api.registrer_godkjenningshandling`
+// (`TOP 1 ORDER BY steg`) og `koe_api.ventende_pakker` (`MIN(steg)`) leser (#2765).
+describe('ventendeGodkjenner', () => {
+  const pakke = (kjede: LagretPakke['kjede'], handlinger: LagretHandling[]): LagretPakke => ({
+    pakkeId: randomUUID(),
+    sakId: randomUUID(),
+    forrigePakkeId: null,
+    aktorId: randomUUID(),
+    brev: {},
+    fullmaktsgrunnlag: {},
+    opprettet: new Date(0),
+    kjede,
+    handlinger,
+  });
+  const godkjentI = (steg: number): LagretHandling => ({
+    handling: 'godkjent',
+    steg,
+    aktorId: randomUUID(),
+    fullmakt: { tittel: 'Seksjonsleder', grense: null },
+    begrunnelse: null,
+    tidspunkt: new Date(0),
+  });
+  const [a, b] = [randomUUID(), randomUUID()];
+
+  it('venter på godkjenneren i det laveste steget uten godkjenning, etter stegnummeret og ikke plassen i listen', () => {
+    const kjede = [
+      { steg: 2, godkjennerId: a },
+      { steg: 3, godkjennerId: b },
+    ];
+    expect(ventendeGodkjenner(pakke(kjede, []))).toBe(a);
+    expect(ventendeGodkjenner(pakke(kjede, [godkjentI(2)]))).toBe(b);
+    expect(ventendeGodkjenner(pakke(kjede, [godkjentI(1)]))).toBe(a);
+  });
+  it('venter ikke på noen når hvert steg er godkjent', () => {
+    expect(ventendeGodkjenner(pakke([{ steg: 1, godkjennerId: a }], [godkjentI(1)]))).toBe(null);
   });
 });

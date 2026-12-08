@@ -129,6 +129,51 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('skrivetidspunktet i SQL Server', () => {
     expect(await antallBrev(sak.sak_id)).toBe(1);
   });
 
+  /** `koe_api.opprett_sak` med saks-ID-en fra klienten, alene, uten påberopelsen etter. */
+  const opprettMedKlientensId = (f: () => sql.Request, sakId: string) =>
+    f()
+      .input('format', sql.Int, 1)
+      .input(
+        'data',
+        sql.NVarChar(sql.MAX),
+        JSON.stringify({ sakstittel: 'Klientens ID', sakstype: 'standard' })
+      )
+      .input('kommando_id', sql.NVarChar(4000), randomUUID())
+      .input('kommando_sha256', sql.NVarChar(4000), heks() + heks())
+      .input('catenda_board_id', sql.NVarChar(100), null)
+      .input('catenda_topic_id', sql.NVarChar(100), null)
+      .input('catenda_topic_nummer', sql.Int, null)
+      .input(
+        'kontraktsteam',
+        sql.NVarChar(sql.MAX),
+        JSON.stringify([{ team_id: TE1, contract_role: 'TE' }])
+      )
+      .output('sak_id', sql.NVarChar(36), sakId)
+      .output('event_id', sql.NVarChar(36), randomUUID())
+      .output('tidsstempel', sql.DateTime2(3))
+      .execute('koe_api.opprett_sak');
+
+  // Kilde: grensen i `koe_api.skriv_hendelse` (#599). Med saks-ID-en fra klienten tar
+  // `opprett_sak` tidspunktet fra samme rad, og basen holder grensen selv, ikke bare
+  // gjennom påberopelsen serveren skriver etter (#2765).
+  it.each([
+    [28_000, null, 1],
+    [31_000, FOR_GAMMELT, 0],
+  ] as const)(
+    'opprett_sak med saks-ID-en fra klienten og et tidspunkt basen ga for %i ms siden gir feil %s, og saken har %i brev',
+    async (alder, forventet, brev) => {
+      const sakId = randomUUID();
+      const feil = await avvisning(
+        transaksjon(kjoeretid.pool, te, async (f) => {
+          await foerTidspunkt(f, alder);
+          await opprettMedKlientensId(f, sakId);
+        })
+      );
+      expect(feil ?? null).toBe(forventet);
+      expect(await antallBrev(sakId)).toBe(brev);
+    }
+  );
+
   it.each([
     ['et tidspunkt basen ikke ga', 'uten', UGYLDIG],
     ['et tidspunkt eldre enn 30 sekunder', 'gammelt', FOR_GAMMELT],
