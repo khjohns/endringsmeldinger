@@ -12,7 +12,7 @@ gjør selv. Her står hvordan den bestilles, i alle økter.
   testutdata, et søk over hele registeret, transkripsjonene i forbruksskillen. Uavhengig
   kontroll: diffen mot bestillingen (`diffkontroll`), sikkerhetsinvariantene før merge
   («Gjennomgang av hver PR» i
-  [orkestreringsskillen](../orkestrering/SKILL.md#gjennomgang-av-hver-pr)) og
+  [orkestreringsskillen](../orkestrering/gjennomgang.md)) og
   kontrollene i [vedtaksskillen](../vedtak/SKILL.md). Episodene der kontrollen endret
   utfallet, står i episodefilene for [orkestreringen](../orkestrering/episoder.md) og
   [vedtakene](../vedtak/episoder.md).

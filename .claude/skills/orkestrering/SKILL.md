@@ -27,7 +27,7 @@ melder at et kriterium gjelder.
 
 ## Når runden starter
 
-1. Innsatsen er `high` («Modell og innsats»).
+1. Innsatsen er `high` («Modell og innsats», [modell.md](modell.md)).
 2. Kartlegg hvert issue og del runden etter filoverlapp (punkt 1).
 3. Slå opp review-oppfølgingen i filene runden rører, og legg fram punktene som er
    eldre enn fire uker (punkt 1).
@@ -39,7 +39,7 @@ melder at et kriterium gjelder.
 
 ## Før merge
 
-1. PR-en er gått gjennom («Gjennomgang av hver PR», punkt 3). For funnene i punkt 2
+1. PR-en er gått gjennom ([«Gjennomgang av hver PR»](gjennomgang.md), punkt 3). For funnene i punkt 2
    er arbeidsflyten «Funnkontroll» grønn, og har PR-en funn som er ført videre, har
    agenten `funnkontroll` lest dem. Den som bestiller den, henter issuene og
    kommentarene med `gh api … --jq`, side for side med `per_page=100&page=N`, og legger teksten i bestillingen; agenten har ingen
@@ -71,18 +71,7 @@ utsetter ikke overleveringen for å vente på CI, et review eller oppdragsgiver.
 
 ## Modell og innsats
 
-- **Orkestratoren** skriver ikke kode og kjører på innsats `high`, ikke `xhigh`
-  (#425). Startes den med `create_session`, får den `effort: "high"` der; ellers
-  settes innsatsen i appen.
-- **Arbeidsøktene** som bygger, reviewer eller retter, går på standardmodellen med innsats
-  `medium`, og `low` for enkle ting. Innsatsen settes i `create_session`; uten den får økta
-  standardnivået, og innsatsen kan ikke endres mens økta kjører. Oppdragsgiver 04.12,
-  ordrett: «Det skal være innsats medium. low er også ok for enkle ting» (#1065).
-- **Mekaniske arbeidsøkter**, med rent mekanisk arbeid som infrastruktur, CI-bilder og
-  ren flytting, kan gå på Haiku med innsats `high`, aldri en økt som rører kjernen,
-  vedtak eller tilgang (#439). Modellen og innsatsen settes i `create_session`.
-- **Verktøyøkta** ([verktøyøkt-skillen](../verktoyokt/SKILL.md)) går på Haiku med innsats
-  `high`. Den kjører Codex og Gemini og vurderer ingenting.
+Modellen og innsatsen for arbeidsøktene står i [modell.md](modell.md), som leses når en økt opprettes.
 
 ## Spørsmål og vedtak
 
@@ -95,6 +84,15 @@ før en vedtaks-PR.
 Reglene og etikettene står i [GitHub-skillen](../github/SKILL.md). Unntak fra
 rekkefølgen i AF-06 står i hovedplanen, ikke i issuet.
 
+## Oppgavetypene
+
+Avgjør oppgavetypen før oppdraget skrives; den bestemmer skillene og kontrollene, og
+oppdraget sier hvilken det er. Kontrollene står i kilden tabellen viser til, og
+tabellen gjentar dem ikke (#1338).
+
+Tabellen står i [oppgavetyper.md](oppgavetyper.md), som leses når oppgavetypen avgjøres.
+
+En PR som blander typene, følger den strengeste.
 
 ## 1. Kartlegg før du fordeler
 
@@ -138,14 +136,7 @@ ta mange av, så lenge filoverlappen tillater det, og de tekniske valgene tas me
 orkestratoren og øktene, ikke av oppdragsgiver. Et valg som blir en kontrakt, en regel i domenekjernen eller
 et lagret navn, venter på oppdragsgiver («Spørsmål» i arbeidsøkt-skillen).
 
-Ber oppdragsgiver om en etikett («ta review-oppfølging»), velges runden slik:
-
-1. Ta bort issues med `venter-på-beslutning` og issues som #1065 eller AF-06 holder
-   igjen. Ett spørsmål om et avvik er greit; flere hører til en egen runde.
-2. Feil som stopper appen eller gir gale data, går foran opprydding.
-3. Grupper etter filoverlapp. Det som ikke får plass, venter til neste runde; si
-   hvilke issues og hvorfor. Punktene i et samleissue `review-oppfølging` grupperes
-   likt og føres etter stoppregelen for funn i leveranseskillen.
+Ber oppdragsgiver om en etikett («ta review-oppfølging»), velges runden etter [etikett-runde.md](etikett-runde.md), som leses da.
 
 ## 2. Fordel og skriv oppdragene
 
@@ -173,49 +164,7 @@ Ber oppdragsgiver om en etikett («ta review-oppfølging»), velges runden slik:
   `diffkontroll` kontrollerer diffen mot bestillingen før merge, og `/code-review`
   kjøres etter leveranseskillen, «Review og funn», før PR-en markeres klar.
 
-**Oppdraget** går til én økt per gruppe av relaterte issues. Det er kort og gjengir
-ikke de faste reglene i [arbeidsøkt-skillen](../arbeidsokt/SKILL.md). Det inneholder:
-
-- issuenummerne, og at økta leser issuene, `CLAUDE.md` og skillen `arbeidsokt` først;
-- oppgavetypen etter «Oppgavetypene», med skillene og kontrollene den gir. Punktene
-  under om review, feilinnføring og nettleser gjelder bygging, ikke designsløyfa;
-- branchnavn (`claude/<kort-navn>-<issue>`);
-- filene de parallelle øktene arbeider i, som ikke røres så lenge PR-en som eier fila,
-  er åpen, og uttrykkelig at fordelingen opphører når den PR-en er merget;
-- avgjørelser oppdragsgiver allerede har tatt, ordrett;
-- kildene som er fasit: issuet, bestillingen, vedtakene og kommentarene med
-  arbeidsvalg. Oppdraget sier hvilken som er fasit, og gjengir eller tolker ikke
-  innholdet. Funn fra kartleggingen er utgangspunkt, ikke krav. Peker issuet på en
-  bestilling, er den fasit, og en skisse utenfor `docs/design/prototyper/` gjelder bare
-  der bestillingen ikke endrer noe. For bygging i Varden er prototypene i
-  `docs/design/prototyper/` og issuene fasit sammen (#1450); motstrid avklares med
-  oppdragsgiver før byggeøkta starter, og oppdraget viser ikke til den gamle visningen
-  som utgangspunkt. Bestillingen fra designsløyfa er fortsatt fasit der den finnes.
-  Økta leser kildene selv og skriver akseptkriteriene ut fra dem, etter
-  leveranseskillen. Avviker oppdraget fra en kilde, gjelder kilden, og økta skriver
-  avviket i PR-en. En begrensning på lesingen, som «Les ikke historikken», gjelder
-  aldri kildene som er fasit (#1492);
-- for kjerne-oppgaver: svarene på domenespørsmålene fra kartleggingen;
-- om ingen følger øktene, når oppdragsgiver har sagt det;
-- hvilke relaterte issues økta tar etter hverandre, og i hvilken rekkefølge;
-- sjekkene før push, og nettleserkontroll med skillen `mockup-nettleser` der issuet
-  krever det. Endrer økta visningen, sier oppdraget at den følger `interface-design`,
-  og hvem som kjører `/design-deslop` og `/design-review` etter leveranseskillen,
-  «Review og funn». Demoruta viser ikke at den ekte saksruta virker; den kjøres med
-  «Den ekte saksruta» i skillen. Det kontrollen ikke dekker, står i PR-beskrivelsen;
-- hvem som kjører reviewet, etter «Review i byggeøkta» i arbeidsøkt-skillen, og
-  `/simplify` før `/code-review` når orkestratoren har bestilt den;
-- om PR-en skal ha review eller sparring fra verktøyøkta, med verktøyet og
-  ID-en til verktøyøkta ([verktøyøkt-skillen](../verktoyokt/SKILL.md)). Et review
-  bestilles når commiten `/code-review` skal gjelde, er pushet, etter `/simplify` når
-  den er bestilt. Oppdraget skriver ikke «rett etter pushen»;
-- svarene på det som ellers blir spørsmål: importlinjer i en annen økts fil kan endres
-  i en egen commit uten å spørre, tekniske valg i egne filer tar økta og fører i PR-en,
-  og `/simplify` står i oppdraget når et kriterium er kjent (oppdragsgiver 13.11).
-
-`create_session` setter modellen med `model` og innsatsen med `effort`. Innsatsen
-arves ikke fra orkestratoren; sett den bare når denne skillen eller oppdragsgiver gir
-et nivå.
+**Oppdraget** står i [oppdraget.md](oppdraget.md), som leses når oppdragene skrives.
 
 ## 3. Følg øktene
 
@@ -260,42 +209,5 @@ verktøykallene gjelder «Teksten i økta» i
   kildene, under de samme grensene. Er økta fortsatt over grensen ved neste sjekk,
   avbryter orkestratoren den med `interrupt_session` og sender ingen ny melding.
 
-### Gjennomgang av hver PR
+Gjennomgangen av hver PR står i [gjennomgang.md](gjennomgang.md), som leses når en PR er klar til gjennomgang.
 
-1. Les PR-beskrivelsen. Mangler den noe arbeidsøkt-skillen krever, hent de siste
-   meldingene fra økta (`list_events` med `kinds: ["assistant"]` og lav `limit`). Skal
-   diffen vurderes ut over reviewet økta har kjørt, leser en subagent den og leverer
-   konklusjon og funn.
-2. Funn som verken er rettet, ført eller avvist etter stoppregelen for funn i
-   leveranseskillen, kontrolleres og meldes. Skal funnet rettes i PR-en, sendes det
-   til økta som eier den. Ellers føres det i PR-ens samleissue, eller i issuet for
-   samme rotårsak når det finnes. Er økta ved grensen sin, fører orkestratoren funnene
-   i samleissuet selv og sender dem ikke til økta. Et funn økta har tilskrevet testmiljøet, sjekkes før det
-   avskrives.
-3. **Sikkerhetsinvariantene.** Legger PR-en til en serverinngang, en tabell eller en
-   migrasjon, kontrollerer en subagent på standardmodellen hver sikkerhetsinvariant i
-   `CLAUDE.md` mot koden før merge, uavhengig av `/code-review` i økta. Kontrollen
-   spør katalogen i en egen base bygget fra migrasjonene, ikke bare filene.
-4. Samle de åpne spørsmålene fra alle PR-ene og still dem etter «Spørsmål og vedtak».
-5. Før svarene inn: vedtak i vedtaksregisteret etter «Spørsmål og vedtak», arbeidsvalg
-   som kommentar i PR-en eller issuet. Ny oppfølging fra review følger stoppregelen for
-   funn; annen ny oppfølging blir et nytt issue.
-6. Kontroller CI på siste commit. Er den rød, finner subagenten `ci-logg` første
-   feilende steg, og funnet sendes til økta som eier PR-en.
-
-## Oppgavetypene
-
-Avgjør oppgavetypen før oppdraget skrives; den bestemmer skillene og kontrollene, og
-oppdraget sier hvilken det er. Kontrollene står i kilden tabellen viser til, og
-tabellen gjentar dem ikke (#1338).
-
-| Oppgavetype | Kjennetegn | Skillene | Kontrollene og reviewet |
-| --- | --- | --- | --- |
-| Designsløyfe | Bestilling og prototype for et brukerforløp, etiketten `bestilling`. Rører bare `docs/` | `brukerforlop`, `interface-design` med [systemfila](../../../.interface-design/system.md) før skissen, og `vedtak` for D- og S-punktene | «Kontrollene» i `brukerforlop`. Kan være én økt sammen med oppdragsgiver |
-| Vedtaks-PR | Svar fra oppdragsgiver føres som vedtak | `vedtak` | Vakttestene i vedtaksskillen. Orkestratoren fører den («Spørsmål og vedtak») |
-| Bygging i kjernen, på serveren eller i lagringen | `kjerne/`, `server/`, `sprakprove/`, migrasjonene | `leveranse` og `miljo`, og `brukerforlop` når issuet viser til en bestilling | Leveranseskillen, «Review og funn», og «Review i byggeøkta» i arbeidsøkt-skillen |
-| Bygging av visningen | `.svelte`- eller CSS-filer i `src/`, eller synlig tekst i `src/lib` | Som over, og `interface-design`, `mockup-nettleser`, `/design-deslop` og `/design-review`, i det omfanget leveranseskillen, «Review og funn», gir dem. Viser issuet til en bestilling, også `brukerforlop`, for byggeøkta, ryddeøkta og reviewøkta. Et designvalg går gjennom avvikstabellen i `brukerforlop`, steg 4, også uten bestilling | Leveranseskillen, «Review og funn». Med bestilling kjøres `/design-review` også mot den, etter «Sammenligne en bygget visning» i `brukerforlop`, i den rekkefølgen leveranseskillen gir. Avvikstabellen og skjermbildene side om side, i samme bredde, står i PR-en før den meldes klar. `/design-deslop` endrer ikke det bestillingen fastsetter, med mindre endringen føres som bevisst endring i avvikstabellen. En bevisst endring er ikke godkjent før oppdragsgiver har sagt ja (#1492) |
-| Dokumentasjon og mekanisk arbeid | `docs/`, skillene, lenker, flytting, CI, papercuts | En mekanisk arbeidsøkt på Haiku, med `github` | `diffkontroll` mot bestillingen før merge, leveranseskillen, «Review og funn», og «Mekanisk arbeid» i punkt 2 |
-| Review i ny økt | Fortsetter en PR fra en byggeøkt som har overlevert | `code-review`, og `/simplify` når den er bestilt («`/simplify`») | Leveranseskillen, «Review og funn» |
-
-En PR som blander typene, følger den strengeste.
