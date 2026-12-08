@@ -118,18 +118,18 @@ if (!NY_SAK && FORUTSETNINGER.length !== ETIKETTER.length - (ETIKETTER[0] === 'p
   throw new Error(`Lagene ${ETIKETTER.join(', ')} i ${arg.forlop} passer ikke med forutsetningene skriptet venter`);
 const forloep = (punkt) =>
   `${arg.url}/demo/${arg.forlop}?punkt=${punkt ?? 'start'}`;
-// Lagene i brevform C (LV-U98, #2768, #2775): det prinsipale laget er følgen byggherren gjør
-// gjeldende, i samme setning som innsigelsen («og at kravet på vederlagsjustering derfor er tapt»),
-// eller at det ikke er grunnlag for kravet når forholdet er avslått. Hvert lag etter det sier
-// setningen «Byggherrens standpunkter nedenfor er subsidiære» eller «… videre subsidiære».
-// «Subsidiært» i begrunnelsen («Subsidiært godtas …») og i tabellen teller ikke.
+// Lagene i brevform C (LV-U98), hver i et avsnitt brevet lager. `.` går ikke over et avsnitt, så
+// begrunnelsen skriptet fyller inn («Subsidiært godtas 60 000 kr.»), teller ikke.
 const LAGET = {
-  prinsipalt: /, og at [^.]*derfor[^.]*\.|ikke er grunnlag for kravet/i,
-  subsidiært: /\bstandpunkt(?:er)?\b[^.]* nedenfor er (?:derfor )?subsidiær[et]\./i,
-  'videre subsidiært': /\bstandpunkt(?:er)?\b[^.]* nedenfor er (?:derfor )?videre subsidiær[et]\./i,
+  prinsipalt: punktet('forholdet-er-avslaatt')
+    ? /ikke er grunnlag for kravet/
+    : /^Byggherren gjør gjeldende at .*, og at .* derfor er /m,
+  subsidiært: /Byggherrens standpunkt.* nedenfor er (?:derfor )?subsidiær[et]\./,
+  'videre subsidiært': /Byggherrens standpunkt.* nedenfor er (?:derfor )?videre subsidiær[et]\./,
 };
+// Beløpet står i kolonnen for det godkjente beløpet i tabellen, ikke bare i begrunnelsen.
 const brevetHarLagene = (tekst) =>
-  ETIKETTER.every((e) => LAGET[e].test(tekst)) && /60\s000/.test(tekst);
+  ETIKETTER.every((e) => LAGET[e].test(tekst)) && /\t60\s000\skr$/m.test(tekst);
 const { chromium, start } = globalPlaywright();
 mkdirSync(arg.utdata, { recursive: true });
 const vite = await startVite(`${arg.url}/demo`);
