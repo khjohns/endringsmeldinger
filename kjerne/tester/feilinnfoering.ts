@@ -9340,8 +9340,8 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2599f',
     feilklasse:
       'kravversjonen i rekken står som varselet for en post der et eldre krav er varselet etter rettingen (OV-U120, MM-U63, G-1 i BF-52)',
-    fil: `${K}/utledning/visning.ts`,
-    endringer: [['!gittIEldre.has(`${v.hjemmel} ${v.kravpost}`)', 'true']],
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [['    l.utenfor.filter((x) => x.id !== k.id),\n', '    [],\n']],
     mal: ['rettes K3 til en dag før K1, er K3 varselet for P1, og K1 står ikke også som varselet'],
   },
   {

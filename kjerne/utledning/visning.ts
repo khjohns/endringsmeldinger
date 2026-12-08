@@ -391,11 +391,8 @@ export function varsleneIVederlaget(u: Utledning): VarseletIVederlaget[] {
       : [];
   });
   // OV-U120, MM-U63: er et eldre krav varselet for posten etter TEs rettinger, er ikke kravet i
-  // rekken det også.
-  const gittIEldre = new Set(eldre.map((v) => `${v.hjemmel} ${v.kravpost}`));
-  const iRekken = s.krav
-    .flatMap(kravetForPosten)
-    .filter((v) => !gittIEldre.has(`${v.hjemmel} ${v.kravpost}`));
+  // rekken det også (`kravpostvarsleneIKravet`).
+  const iRekken = s.krav.flatMap(kravetForPosten);
   const iRekkenFinnes = new Set(s.krav.flatMap(kravposterI).map((p) => p.id));
   const utenforRekken = s.kravUtenforRekken.flatMap((k) =>
     kravetForPosten(k).filter((v) => !iRekkenFinnes.has(v.kravpost!))
