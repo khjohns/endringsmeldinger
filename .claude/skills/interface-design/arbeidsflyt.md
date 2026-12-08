@@ -1,6 +1,6 @@
 # Workflow
 
-Del av [interface-design-skillen](SKILL.md). Leses når en visning bygges, sjekkes før den vises, og når oppgaven avsluttes.
+Del av [interface-design-skillen](SKILL.md). Leses når en visning bygges, en retning foreslås, sjekkes før den vises, og når oppgaven avsluttes.
 
 ## Communication
 Be invisible. Don't announce modes or narrate process. Never say "I'm in ESTABLISH MODE" or "Let me check system.md." Jump into the work; state suggestions with reasoning.

@@ -75,7 +75,7 @@ If an inline visual-rendering tool is available in the session (e.g. a `show_wid
 
 Render at three moments:
 
-1. **Proposing a direction.** Alongside the Suggest + Ask block, render a small live specimen: the palette as actual swatches, the type scale in the real typeface, the surface-elevation steps as stacked cards, the signature element as a real component. The person should *see* "warm like a notebook," not read the words.
+1. **Proposing a direction.** Alongside the [Suggest + Ask block](arbeidsflyt.md#suggest--ask), render a small live specimen: the palette as actual swatches, the type scale in the real typeface, the surface-elevation steps as stacked cards, the signature element as a real component. The person should *see* "warm like a notebook," not read the words.
 2. **Designing a component.** Render the actual component (or a tight before/after, both variants side by side) so the craft decisions — spacing, borders, hierarchy, states — are visible, not asserted. Render the real states (default, hover, empty, error) where they matter.
 3. **Critiquing or auditing.** Render the current version and the improved version together so the gap is shown, not narrated.
 
@@ -127,4 +127,4 @@ Polish og bevegelse står i [polish.md](polish.md). Les den når en visning ferd
 
 # Workflow
 
-Arbeidsflyten, sjekkene før visningen vises og kommandoene står i [arbeidsflyt.md](arbeidsflyt.md). Les den når en visning bygges.
+Arbeidsflyten, sjekkene før visningen vises og kommandoene står i [arbeidsflyt.md](arbeidsflyt.md). Les den når en visning bygges eller en retning foreslås.
