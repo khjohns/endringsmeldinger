@@ -671,6 +671,23 @@ describe.skipIf(!TESTBASE_URL)('hver inngang i registeret mot testbasene', () =>
     }
   );
 
+  // `krevProsjekttilgang` avviser en kropp som ikke er et objekt før ruteren prøver feltene, så
+  // den når aldri behandleren (#2765).
+  it.each(hver.filter(([, r]) => ruterenProeverFeltene(r)))(
+    '%s: en kropp som ikke er et objekt, avvises med 403 og når ikke behandleren',
+    async (_n, r) => {
+      for (const kropp of [['x'], 'x', 1]) {
+        const svar = await kall(server.url, r.eksempel(sak), {
+          bruker: o.te,
+          prosjektId: o.prosjekt.id,
+          kropp,
+          metode: r.metode,
+        });
+        expect([svar.status, svar.kropp.error], JSON.stringify(kropp)).toEqual([403, 'FORBIDDEN']);
+      }
+    }
+  );
+
   const nySak = RUTER.filter(erOpprettelse).map((r) => [navn(r), r] as const);
 
   it.each(nySak)('%s: krever kontraktsrolle og medlemskap', (_n, r) => {
