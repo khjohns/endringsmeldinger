@@ -6,6 +6,7 @@
 import { kravposterI, varseletPostenViserTil } from '#kjerne/spor/vederlag/format.ts';
 import {
   eldreKravFoer,
+  varslerSendtTilOgMed,
   kravpostvarslene,
   varslerIEldreKrav,
 } from '#kjerne/spor/vederlag/utledning.ts';
@@ -18,9 +19,8 @@ import {
   type SvarbarVarselhjemmel,
   VARSELSPOR,
 } from '#kjerne/typer.ts';
-import { foerDagen, kalenderdag, registrertDato } from '#kjerne/format/leser.ts';
+import { kalenderdag, registrertDato } from '#kjerne/format/leser.ts';
 import {
-  datoenDetBleSendt,
   varseletFoerBrevet as foersteVarselFoerBrevet,
   type Utledning,
 } from '#kjerne/utledning/utled.ts';
@@ -137,7 +137,7 @@ export const arbeidetI = (u: Utledning, id: string): string | undefined =>
  * Varslene i saken som ingen kravpost i et krav viser til, så skjemaet kan si at saken har dem
  * (U-12 i BF-14, oppdragsgiver 09.11) og spørre hvilket varsel en kravpost gjelder (VS-U87
  * punkt 23). For et krav lagt til, sendt dagen `sendt`, bare varslene sendt samme dag eller før,
- * som kjernen leser dem (`varselvalgetMangler`, OV-U98).
+ * som kjernen leser dem (`varslerSendtTilOgMed`, VS-U114, OV-U98).
  */
 export function varslerUtenKravpost(u: Utledning, sendt: string | null = null): Kravpostvarsel[] {
   const { krav, kravUtenforRekken } = u.spor.vederlag;
@@ -145,8 +145,8 @@ export function varslerUtenKravpost(u: Utledning, sendt: string | null = null): 
     [...krav, ...kravUtenforRekken].flatMap(kravposterI).map(varseletPostenViserTil)
   );
   const dag = sendt === null ? null : kalenderdag(sendt);
-  return varsleneISaken(u).filter(
-    (v) => !brukt.has(v.id) && (dag === null || !foerDagen(dag, datoenDetBleSendt(u, v) ?? ''))
+  return varslerSendtTilOgMed(sakenPaaDagen(u, dag), varsleneISaken(u), dag).filter(
+    (v) => !brukt.has(v.id)
   );
 }
 

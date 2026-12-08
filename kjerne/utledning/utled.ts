@@ -1132,14 +1132,16 @@ export interface Sporskontroller {
   kravet(k: Krav, tidligere: readonly Krav[], andre: readonly Krav[]): string | null;
   /**
    * Kravversjonene i sporet mot varslene. `eldre` gir kravene utenfor rekken sendt før
-   * kravversjonen og lagt til før den, i rekkefølgen de ble sendt.
+   * kravversjonen og lagt til før den, i rekkefølgen de ble sendt. `sendtFoerKravet` sier om
+   * varselet er sendt samme dag som kravversjonen eller før, med datoen som gjaldt den dagen.
    */
   kravene(
     krav: readonly Krav[],
     varsler: readonly LestVarsel[],
     bakover: Bakover,
     ugyldig: Ugyldig,
-    eldre: (k: Krav) => readonly Krav[]
+    eldre: (k: Krav) => readonly Krav[],
+    sendtFoerKravet: (v: LestVarsel, k: Krav) => boolean
   ): void;
   /** Svaret `s` mot kravversjonen det gjelder. */
   svaret(s: Svar, krav: Krav, ugyldig: Ugyldig): void;
@@ -1348,7 +1350,9 @@ function utledSporene(
       spor[n].kravUtenforRekken
         .filter((e) => bakover(k.id, e.id) && foerDagen(gjaldtVedSvaret(e, k), sendt(k)))
         .sort((a, b) => (gjaldtVedSvaret(a, k) ?? '').localeCompare(gjaldtVedSvaret(b, k) ?? ''));
-    kontrollerI(n).kravene(spor[n].krav, varsler, bakover, ugyldig, eldre);
+    // VS-U114: et krav kan bare vise til et varsel sendt samme dag eller før.
+    const sendtFoerKravet = (v: LestVarsel, k: Krav) => !foerDagen(sendt(k), gjaldtVedSvaret(v, k));
+    kontrollerI(n).kravene(spor[n].krav, varsler, bakover, ugyldig, eldre, sendtFoerKravet);
   }
   kontrollerSvarene(
     svareneSomKontrolleres,

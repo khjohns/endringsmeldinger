@@ -7126,8 +7126,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        '    u.spor.vederlag.kravpostvarsler,\n    eldreKravFoer(p, dag)\n',
-        '    u.spor.vederlag.kravpostvarsler,\n    []\n',
+        '    varslerSendtTilOgMed(p, u.spor.vederlag.kravpostvarsler, sendt),\n    eldreKravFoer(p, dag)\n',
+        '    varslerSendtTilOgMed(p, u.spor.vederlag.kravpostvarsler, sendt),\n    []\n',
       ],
     ],
     mal: ['er brevet varselet for P1, kan den neste versjonen ikke vise til et annet varsel'],
@@ -7452,7 +7452,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et krav lagt til må velge et varsel sendt etter kravet (VS-U87 punkt 23, OV-U98, #2408)',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['!brukt.has(v.id) && (sendt === null ||', '!brukt.has(v.id) && (true ||']],
+    endringer: [
+      [
+        'varslerSendtTilOgMed(paaDagen, sporet.kravpostvarsler, sendt)',
+        'varslerSendtTilOgMed(paaDagen, sporet.kravpostvarsler, null)',
+      ],
+    ],
     mal: [
       'er brevet varselet for P1, kan den neste versjonen ikke vise til et annet varsel for P1',
     ],
@@ -7989,7 +7994,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'svaret bare på varselet sier ikke at byggherren ikke har tatt stilling til kravet (VS-U96 punkt 39, #2456)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['  const innledning = s.bareVarselet', '  const innledning = false']],
+    endringer: [['  const innledning = !s.bareVarselet', '  const innledning = true']],
     mal: ['svaret gjelder bare varselet, standpunktet viser til kravet'],
   },
   {
@@ -10223,6 +10228,38 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['#2762 punkt 3: i utkastet til et svar lagt til før rettingen'],
+  },
+  {
+    id: 'F2766a',
+    feilklasse: 'kommandoen lar et krav lagt til vise til et varsel sendt etter kravet (VS-U114)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        'varslerSendtTilOgMed(p, u.spor.vederlag.kravpostvarsler, sendt),',
+        'u.spor.vederlag.kravpostvarsler,',
+      ],
+    ],
+    mal: ['kravet sendt 25.9 kan ikke vise til V sendt 28.9'],
+  },
+  {
+    id: 'F2766b',
+    feilklasse:
+      'kontrollen ved lesing godtar et lagret krav som viser til et varsel sendt etter kravet (VS-U114, MM-U2)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [['bakover(k.id, v.id) && sendtFoerKravet(v, k)', 'bakover(k.id, v.id)']],
+    mal: ['et lagret krav sendt 25.9 som viser til V sendt 28.9'],
+  },
+  {
+    id: 'F2766c',
+    feilklasse:
+      'brevet for svaret bare på varselet sier ikke at varselet for kravposten ble gitt i et annet brev enn kravversjonen (VS-U113)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [['varslene.every((v) => v.krav === krav.id)', 'true']],
+    mal: [
+      'E1 er varselet for P1 i K1: byggherren kan svare bare på varselet',
+      'K1 er varselet for P1: byggherren kan svare bare på varselet i K2',
+      'P1 med varselet i E1 og P2 med varselet i K1',
+    ],
   },
 ];
 

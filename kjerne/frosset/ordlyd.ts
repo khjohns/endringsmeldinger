@@ -416,6 +416,23 @@ export const BREVTEKSTENS_ORDLYD = {
   /** Innledningen i svaret bare på varselet i kravet (VS-U96 punkt 39). Ordlyden er design. */
   bareVarselet: (kravetOm: string, brevet: string) =>
     `Byggherren svarer bare på varselet i totalentreprenørens krav om ${kravetOm} i ${brevet}. Byggherren har ikke tatt stilling til kravet.`,
+  /**
+   * VS-U113: innledningen når varselet for en kravpost ble gitt i et annet brev enn kravversjonen.
+   * `brevet` er brevet varselet ble gitt i, eller `null` for kravversjonen selv. Ordlyden er design.
+   */
+  bareVarseletGittI: (
+    varslene: readonly (readonly [post: string, brevet: string | null])[],
+    kravetOm: string,
+    brevet: string
+  ) => {
+    const deler = varslene.map(
+      ([post, brevet]) => `varselet for ${post}, som ble gitt i ${brevet ?? 'kravet'}`
+    );
+    // Hver del slutter med en leddsetning, så kommaet står også foran «og».
+    const opplistet =
+      deler.length < 2 ? deler.join('') : `${deler.slice(0, -1).join(', ')}, og ${deler.at(-1)}`;
+    return `Byggherren svarer bare på ${opplistet}. Byggherren har ikke tatt stilling til totalentreprenørens krav om ${kravetOm} i ${brevet}.`;
+  },
   svarerPaa: (beskrivelse: string) => `Byggherren svarer på ${beskrivelse}.`,
   /** LV-U73: setningene om byggherrens forrige svar, med mellomrom foran. */
   forrigeSvar: (brevet: string) =>

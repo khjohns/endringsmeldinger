@@ -65,6 +65,12 @@ export interface Saken {
   /** Varselet etter § 34.3.3 eller § 34.4 for hver kravpost i brevet som har et (`kravpostvarslene`). */
   kravpostvarsler: Record<string, Kravpostvarselet>;
   /**
+   * VS-U113: for hver kravpost i et svar bare på varselet i vederlaget, betegnelsen og kravet
+   * varselet for posten ble gitt i: kravversjonen selv, en tidligere versjon eller et eldre krav
+   * (`varselForKravposteneISvaret`).
+   */
+  varseletISvaret: Record<string, { betegnelse: string; krav: string }>;
+  /**
    * Varselet etter § 33.4, § 34.1.2 og § 34.1.3 saken har før brevet, som et registrert varsel eller et
    * tidligere krav (`varseletFoerBrevet` i utledningen). Uten det er kravet i brevet varselet.
    */

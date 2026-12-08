@@ -184,17 +184,6 @@ export const UTLEDNINGEN: Lesbar[] = [
     'varseletFoerSvaret',
     ['spor/forhold/kommando.ts:varseletEtter322'],
   ],
-  // VS-U38: varselet etter § 32.2 kan ikke være sendt etter påberopelsen. VS-U59: en korrigering
-  // kan ikke flytte datoen i grunnlagskravet til etter et varsel om forholdet.
-  [
-    'utledning/utled.ts',
-    'relasjon',
-    'datoenDetBleSendt',
-    [
-      // VS-U87 punkt 23: varslene et krav lagt til kan vise til.
-      'spor/vederlag/kommando.ts:varselvalgetMangler',
-    ],
-  ],
   // Punkt 19 i samlevedtaket for retting av sendt brev (MM-U59): datoen som gjelder etter en
   // retting, for de samme kontrollene.
   [
@@ -256,6 +245,8 @@ export const UTLEDNINGEN: Lesbar[] = [
       'kommandoer/skriving.ts:brevtekstFor',
       // OV-U104: brevet fra løsningen sendes nå.
       'spor/vederlag/kommando.ts:kravpostvarslerIBrevet',
+      // VS-U113: svaret bare på varselet sendes fra løsningen.
+      'spor/vederlag/kommando.ts:varselForKravposteneISvaret',
       'spor/vederlag/kommando.ts:kravetErDetFoersteVarselet',
       'spor/vederlag/kommando.ts:kunnskapsdatoen',
       'utledning/utled.ts',
@@ -292,7 +283,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'spor/vederlag/utledning.ts',
     'relasjon',
     'varseletForKravposten',
-    ['utledning/utled.ts:utledSporene'],
+    ['utledning/utled.ts:utledSporene', 'spor/vederlag/kommando.ts:varselForKravposteneISvaret'],
   ],
   ['utledning/utled.ts:kontrollerRettingene(elementer)', 'relasjon', '*'],
   [
@@ -367,7 +358,19 @@ export const UTLEDNINGEN: Lesbar[] = [
     LEST,
     'relasjon',
     'krav utenfor sendt',
-    ['spor/vederlag/utledning.ts:eldreKravFoer', I_KRAVVERSJONEN, VARSLER_I_ELDRE_KRAV],
+    [
+      'spor/vederlag/utledning.ts:eldreKravFoer',
+      'spor/vederlag/utledning.ts:varslerSendtTilOgMed',
+      I_KRAVVERSJONEN,
+      VARSLER_I_ELDRE_KRAV,
+    ],
+  ],
+  // VS-U114: varslene et krav kan vise til, sendt samme dag eller før det.
+  [
+    'spor/vederlag/utledning.ts',
+    'relasjon',
+    'varslerSendtTilOgMed',
+    ['spor/vederlag/kommando.ts:kravpostsperre', 'spor/vederlag/kommando.ts:varselvalgetMangler'],
   ],
   [
     'spor/vederlag/utledning.ts:sendtFoer',

@@ -830,14 +830,36 @@ function utenGjentattNs(tekst: string, ns: { nevnt: boolean }): string {
 }
 
 /** Innledningen i svaret (LV-U34, LV-U41), med setningene om byggherrens forrige svar (LV-U73). */
-function innledningen(s: Svar, krav: Krav, { j }: Tekst): string {
+function innledningen(s: Svar, krav: Krav, { j, saken }: Tekst): string {
   const sporet = brevtekstI(s.spor);
-  // VS-U96 punkt 39: brevet sier at byggherren ikke har tatt stilling til kravet. Ordlyden er design.
-  const innledning = s.bareVarselet
-    ? ORD.bareVarselet(sporet.kravetOm!, j.brevet(krav.dokument))
-    : sporet.innledning(krav, { j });
+  const varslene = s.bareVarselet ? varseleneISvaret(s, saken) : [];
+  // VS-U96 punkt 39: brevet sier at byggherren ikke har tatt stilling til kravet. VS-U113: og
+  // brevet varselet for kravposten ble gitt i, når det er et annet. Ordlyden er design.
+  const innledning = !s.bareVarselet
+    ? sporet.innledning(krav, { j })
+    : varslene.every((v) => v.krav === krav.id)
+      ? ORD.bareVarselet(sporet.kravetOm!, j.brevet(krav.dokument))
+      : ORD.bareVarseletGittI(
+          varslene.map((v) => [
+            v.betegnelse,
+            v.krav === krav.id ? null : j.brevet(j.dokumentMed(v.krav)!.id),
+          ]),
+          sporet.kravetOm!,
+          j.brevet(krav.dokument)
+        );
   return `${innledning}${forrigeSvar(s, j)}`;
 }
+
+/** VS-U113: kravpostene svaret bare på varselet tar stilling til, med kravet varselet ble gitt i. */
+const varseleneISvaret = (s: Svar, saken: Saken) => [
+  ...new Map(
+    s.standpunkter.flatMap((p) => {
+      if (p.art !== 'rettidighet') return [];
+      const v = saken.varseletISvaret[p.gjelder];
+      return v ? [[p.gjelder, v] as const] : [];
+    })
+  ).values(),
+];
 
 /** LV-U73: setningene om byggherrens forrige svar, med mellomrom foran, eller ingenting. */
 const forrigeSvar = (s: Svar, j: Journalen): string =>
