@@ -1478,6 +1478,20 @@ describe('varselet om forholdet og datoen i grunnlagskravet (VS-U58, VS-U59)', (
     expect(s.avvist('TE', korrigering(s, 'klar_over_forholdet', '2026-09-29'))).toBeNull();
   });
 
+  // Kombinasjon D1 × VS-U98 i kartleggingen 08.12 i #2764: registreringen kontrollerer ikke datoen
+  // for varslene som etter VS-U98 også regnes som varsel etter § 34.1.2. Testen fastslår dagens utfall.
+  it.each(['34.4', '34.3.3'])(
+    '#2764 punkt 2: et varsel etter § %s oppgitt sendt før datoen TE ble klar over forholdet, godtas, og utledningen regner det som det første etter § 34.1.2 (VS-U98)',
+    (hjemmel) => {
+      const s = medForhold(svikt);
+      expect(s.avvist('TE', registrering('vederlag', hjemmel, '2026-09-24'))).toBeNull();
+      const rad = s.send('TE', registrering('vederlag', hjemmel, '2026-09-24'));
+      expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBe(
+        (rad.data.utsagn as { id: string }[])[0].id
+      );
+    }
+  );
+
   it('kontrollsak: en korrigering til en dato etter et eget varsel etter § 34.1.2 avvises (VS-U59)', () => {
     const s = medForhold(svikt);
     const rad = s.send('TE', registrering('vederlag', '34.1.2', '2026-09-28'));
