@@ -27,7 +27,7 @@ melder at et kriterium gjelder.
 
 ## Når runden starter
 
-1. Innsatsen er `high` («Modell og innsats»).
+1. Innsatsen er `high` («Modell og innsats», [modell.md](modell.md)).
 2. Kartlegg hvert issue og del runden etter filoverlapp (punkt 1).
 3. Slå opp review-oppfølgingen i filene runden rører, og legg fram punktene som er
    eldre enn fire uker (punkt 1).
