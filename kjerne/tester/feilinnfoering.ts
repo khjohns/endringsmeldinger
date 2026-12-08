@@ -4253,8 +4253,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        '  return [s.varsler[hjemmel], ...krav].filter((v) => v !== undefined);',
-        '  return [s.varsler[hjemmel] ?? krav[0]].filter((v) => v !== undefined);',
+        'const [sendt = null] = [...varsler, ...krav]',
+        'const [sendt = null] = [...varsler, ...(varsler.length ? [] : krav)]',
       ],
     ],
     mal: ['et eget varsel registrert etter det første fristkravet, skjuler ikke kravet'],
