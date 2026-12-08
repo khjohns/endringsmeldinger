@@ -199,9 +199,10 @@ export function manglerIFristkravet(
     const merket = ut.some((m) => m.felt === `${prefiks}-${feltet}-${p.noekkel}`);
     if (strid?.toGanger === med.indexOf(p) && !merket) f(feltet, FRISTKRAV.harStaattFoer);
   }
-  // #2763 4b: en avvisning som ikke gjelder én rad, står ved fristene med kjernens melding, når
+  // #2763 4b: en avvisning som ikke gjelder én rad, står ved fristene med grunnen fra kjernen, når
   // skjemaet ikke alt har markert en frist.
-  if (strid?.toGanger === null && !ut.length) legg('legg-til', strid.avvisning.melding);
+  if (strid?.toGanger === null && !ut.length)
+    legg('legg-til', FRISTKRAV.fristeneStrider(strid.grunn));
   varselet();
   if (!v.begrunnelse.trim()) legg('begrunnelse', FRISTKRAV.manglerBegrunnelse);
   return ut;

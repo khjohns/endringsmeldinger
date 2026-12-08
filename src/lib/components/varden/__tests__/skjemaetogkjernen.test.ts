@@ -368,10 +368,12 @@ describe('4. fristene som kan stå i et fristkrav (VS-U88 punkt 12)', () => {
   it('fristen fra forrige versjon er utelatt uten å trekkes: skjemaet viser kjernens avvisning ved fristene, og kjernen avviser kravet (KA-U76)', () => {
     const { s, v } = nyVersjon('Delfristen');
     v.frister.splice(0, 1);
-    const avvisning = s.avvisning('TE', fristkravet(v) as Data);
-    expect(avvisning?.regel).toBe('FRISTENE');
+    expect(s.avvisning('TE', fristkravet(v) as Data)).toEqual({
+      regel: 'FRISTENE',
+      melding: 'Kravversjonen mangler 7 Sluttfristen uten at den er trukket.',
+    });
     expect(medKjernen(s, v).map((m) => [m.felt, m.tekst])).toEqual([
-      ['fk-legg-til', avvisning!.melding],
+      ['fk-legg-til', FRISTKRAV.fristeneStrider('mangler 7 Sluttfristen uten at den er trukket')],
     ]);
   });
 

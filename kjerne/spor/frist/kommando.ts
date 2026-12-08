@@ -104,7 +104,7 @@ const utdypningIFristen = (): Avvisning | null =>
 export function fristeneIKravetStrider(
   k: Pick<Extract<Kommando, { type: 'krav' }>, 'innhold'>,
   { saken, dag }: SakenPaaDagen
-): { avvisning: Avvisning; toGanger: number | null } | null {
+): { avvisning: Avvisning; grunn: string; toGanger: number | null } | null {
   const { tidligere, andre } = kravversjoneneKravetProevesMot(saken, 'frist', dag);
   const strid = stridenIFristene(
     k.innhold as Parameters<typeof stridenIFristene>[0],
@@ -113,7 +113,11 @@ export function fristeneIKravetStrider(
     andre
   );
   return strid
-    ? { avvisning: avvis('FRISTENE', `Kravversjonen ${strid.grunn}.`), toGanger: strid.toGanger }
+    ? {
+        avvisning: avvis('FRISTENE', `Kravversjonen ${strid.grunn}.`),
+        grunn: strid.grunn,
+        toGanger: strid.toGanger,
+      }
     : null;
 }
 

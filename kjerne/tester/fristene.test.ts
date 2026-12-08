@@ -40,6 +40,7 @@ describe('fristen som står to ganger i kravet (KA-U79, #2763 4b)', () => {
         regel: 'FRISTENE',
         melding: 'Kravversjonen har fristen 7 Sluttfristen to ganger.',
       },
+      grunn: 'har fristen 7 Sluttfristen to ganger',
       toGanger: 1,
     });
   });

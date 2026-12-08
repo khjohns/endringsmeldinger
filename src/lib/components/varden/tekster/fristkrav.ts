@@ -160,6 +160,8 @@ export const FRISTKRAV = haerdet({
   /** KA-U79: raden fristen har stått i før, har fått et annet nummer eller navn (#2763 4b). */
   harStaattFoer:
     'Fristen har stått i en annen rad i kravet før. Endre nummeret eller navnet, eller fjern denne raden.',
+  /** KA-U76, KA-U79: kjernens grunn når avvisningen av fristene ikke gjelder én rad (#2763 4b). */
+  fristeneStrider: (grunn: string) => `Kravet ${grunn}. Rett fristene før du sender.`,
   ingenFristtabell:
     'Fristtabellen for prosjektet kunne ikke hentes. Last saken på nytt for å velge en frist fra den.',
   manglerNavn: 'Skriv navnet kontrakten gir fristen.',
