@@ -2315,8 +2315,7 @@
     display: none;
   }
   /* Der panelet står over arbeidet, er sporene tre like faner uten rulling, og bare navnet, de
-     uleste og merket «Utkast» står, som i topplinja der panelet er felt inn. Partene og
-     betegnelsen står i saken og i sporet. */
+     uleste og merket «Utkast» står. Partene og betegnelsen står i saken og i sporet. */
   @media (max-width: 860px) {
     .omslag {
       padding: var(--spacing-3) var(--spacing-4);
