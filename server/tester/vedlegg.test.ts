@@ -457,6 +457,16 @@ describe.skipIf(!TESTBASE_URL)('vedleggene mot testbasen', () => {
         (innhold.brev as { dokument: { dokumentasjon: unknown } }).dokument.dokumentasjon,
         'LV-U1: vedleggene fryses i oppdraget'
       ).toEqual(rad.data.dokumentasjon);
+      // `koe.brevets_vedlegg` leser lista i oppdraget, `koe_api.bind_vedlegg` den i hendelsen;
+      // leveringen kvitteres bare for vedleggene basen finner i oppdraget (#2765).
+      const iBasen = await o.datalag.base.pool
+        .request()
+        .input('innhold', sql.NVarChar(sql.MAX), JSON.stringify(innhold))
+        .query<{ vedlegg_id: string }>(
+          `SELECT LOWER(CONVERT(nvarchar(36), vedlegg_id)) AS vedlegg_id
+             FROM koe.brevets_vedlegg(@innhold) ORDER BY posisjon`
+        );
+      expect(iBasen.recordset.map((v) => v.vedlegg_id)).toEqual([ny, bundet]);
     });
 
     it('samme kommando sendt på nytt gir brevet fra kvitteringen og binder ikke på nytt (KT-U5)', async () => {

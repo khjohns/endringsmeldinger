@@ -21,6 +21,7 @@ import {
   settInn,
 } from './sqlserver_migrert.ts';
 import {
+  feilnummer,
   opprettKjoeretid,
   slettAlle,
   sql,
@@ -978,6 +979,47 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
       const utenTx = () => kjoeretid.pool.request();
       expect(await avvisning(sakerIProsjektet(utenTx, [sakId]))).toBe(51000);
       expect(await avvisning(kvittertSak(utenTx, kommando))).toBe(51000);
+    });
+
+    // `koe_api.kvittering` og `koe_api.kvittert_sak` svarer på samme spørsmål, med og uten
+    // siden i konteksten (#963), og skal gi samme utfall for samme kommando (#2765).
+    it.each<
+      [
+        string,
+        (k: { id: string; sum: string }) => { id: string; sum: string },
+        'sak' | null | 51410,
+      ]
+    >([
+      ['samme ID og sum gir saken', (k) => k, 'sak'],
+      [
+        'samme ID med en annen sum avvises med 51410',
+        (k) => ({ ...k, sum: randomBytes(32).toString('hex') }),
+        51410,
+      ],
+      ['en ny ID gir ingen sak', (k) => ({ ...k, id: randomUUID() }), null],
+    ])('kvittering og kvittert_sak: %s, likt i begge', async (_, variant, forventet) => {
+      const { sakId, kommando } = await kvittertBrev(b.te);
+      const spurt = variant(kommando);
+      const kvittering = (r: Foresp) =>
+        r()
+          .input('kommando_id', sql.NVarChar(4000), spurt.id)
+          .input('kommando_sha256', sql.NVarChar(4000), spurt.sum)
+          .output('sak_id', sql.NVarChar(36))
+          .output('event_id', sql.NVarChar(36))
+          .output('versjon', sql.Int)
+          .execute('koe_api.kvittering')
+          .then((svar) => (svar.output as { sak_id: string | null }).sak_id);
+      const utfall = (p: Promise<string | null>) =>
+        p.then(
+          (sak) => (sak === sakId ? 'sak' : sak),
+          (feil: unknown) => feilnummer(feil)
+        );
+      expect(await utfall(iKontekst({ aktor: b.te }, kvittering, 'kjoeretid'))).toBe(forventet);
+      expect(
+        await utfall(
+          iKontekst({ aktor: b.te, ...UTEN_SIDE }, (r) => kvittertSak(r, spurt), 'kjoeretid')
+        )
+      ).toBe(forventet);
     });
 
     // Prosedyrene avviser en kontekst fra en annen transaksjon og leser bare prosjektet i

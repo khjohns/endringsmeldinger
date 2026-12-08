@@ -9,6 +9,7 @@
 
 import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { CATENDA } from '../catenda.ts';
 import { opprettMigrertTestbase } from './sqlserver_migrert.ts';
 import { feilnummer, sql, SQLSERVER_TILKOBLING, type Testbase } from './sqlserver.ts';
 
@@ -96,6 +97,38 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
       .input('s', sql.NVarChar(400), s)
       .query('SELECT provider, issuer FROM koe.app_identities WHERE subject = @s');
     expect(svar.recordset).toEqual([{ provider: 'catenda', issuer: 'https://api.catenda.com' }]);
+  });
+
+  // Kilde: sikkerhetsinvariantene i CLAUDE.md: samme issuer og samme normaliserte subjekt for
+  // en Catenda-identitet. Modulene som nevner provideren, er en lukket liste, så en ny vei inn
+  // må tas med her, og hver bruker issueren `CATENDA` i serveren og formen på subjektet (#2765).
+  it('hver modul som nevner Catenda-provideren, bruker samme issuer og samme form på subjektet', async () => {
+    const svar = await base.pool.request().query<{ navn: string; definisjon: string }>(
+      `SELECT OBJECT_SCHEMA_NAME(object_id) + N'.' + OBJECT_NAME(object_id) AS navn,
+              definition AS definisjon
+         FROM sys.sql_modules WHERE definition LIKE N'%N''catenda''%' ORDER BY navn`
+    );
+    // Triggeren slipper bare gjennom slettingen `koble_catenda_identitet` gjør, og leser ingen
+    // issuer eller subjekt.
+    const BARE_SLETTINGEN = 'koe.app_identities_uforanderlig';
+    expect(svar.recordset.map((m) => m.navn)).toEqual([
+      BARE_SLETTINGEN,
+      'koe_api.catenda_identitet',
+      'koe_api.deaktiver_ved_innlogging',
+      'koe_api.synkroniser_medlemskap',
+      'koe_drift.koble_catenda_identitet',
+    ]);
+    const FORM =
+      /(@?\w+) IS NULL OR DATALENGTH\(\1\) <> 64\s+OR \1 COLLATE Latin1_General_100_BIN2_UTF8 LIKE N'%\[\^0-9a-f\]%'/;
+    for (const { navn, definisjon } of svar.recordset) {
+      if (navn === BARE_SLETTINGEN) continue;
+      const issuere = [
+        ...definisjon.matchAll(/N'catenda'(?:,\s*|\s+AND\s+issuer\s*=\s*)N'([^']*)'/g),
+      ].map((t) => t[1]);
+      expect(issuere.length, navn).toBeGreaterThan(0);
+      expect(new Set(issuere), navn).toEqual(new Set([CATENDA]));
+      expect(definisjon, navn).toMatch(FORM);
+    }
   });
 
   it('en tom e-post eller et tomt navn skriver ikke over det som står', async () => {
