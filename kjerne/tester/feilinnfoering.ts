@@ -10388,14 +10388,9 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2763d',
     feilklasse:
-      'avvisningen av fristene sier ikke hvilken frist den gjelder, så skjemaet ikke kan markere raden (KA-U79, #2763 4b)',
+      'avvisningen av fristene sier ikke hvilken frist som står to ganger, så skjemaet ikke kan markere raden (KA-U79, #2763 4b)',
     fil: `${K}/spor/frist/utledning.ts`,
-    endringer: [
-      [
-        'const strider = (grunn: string) => ({ grunn, frist });',
-        'const strider = (grunn: string) => ({ grunn, frist: null });',
-      ],
-    ],
+    endringer: [['toGanger: plass });', 'toGanger: null });']],
     mal: [
       '#2763 4b: fristen fra forrige versjon får nytt navn, og en ny frist får det gamle: avvisningen gjelder den nye',
     ],

@@ -98,13 +98,13 @@ const utdypningIFristen = (): Avvisning | null =>
 
 /**
  * KA-U76, KA-U79: fristene i kravet mot de tidligere kravversjonene, og for et krav lagt til mot
- * kravversjonene sendt før det (OV-U118). `frist` er plassen i `innhold.frister` til fristen
- * avvisningen gjelder, eller `null` når den gjelder kravversjonen (`stridenIFristene`).
+ * kravversjonene sendt før det (OV-U118). `toGanger` er plassen i `innhold.frister` til fristen
+ * som står to ganger, når det er grunnen (`stridenIFristene`).
  */
 export function fristeneIKravetStrider(
   k: Pick<Extract<Kommando, { type: 'krav' }>, 'innhold'>,
   { saken, dag }: SakenPaaDagen
-): { avvisning: Avvisning; frist: number | null } | null {
+): { avvisning: Avvisning; toGanger: number | null } | null {
   const { tidligere, andre } = kravversjoneneKravetProevesMot(saken, 'frist', dag);
   const strid = stridenIFristene(
     k.innhold as Parameters<typeof stridenIFristene>[0],
@@ -113,7 +113,7 @@ export function fristeneIKravetStrider(
     andre
   );
   return strid
-    ? { avvisning: avvis('FRISTENE', `Kravversjonen ${strid.grunn}.`), frist: strid.frist }
+    ? { avvisning: avvis('FRISTENE', `Kravversjonen ${strid.grunn}.`), toGanger: strid.toGanger }
     : null;
 }
 

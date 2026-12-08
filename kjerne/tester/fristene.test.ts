@@ -1,6 +1,6 @@
 /**
  * Fristene i en ny kravversjon mot de tidligere versjonene i sporet (KA-U76, KA-U79), og fristen
- * en avvisning gjelder, så skjemaet kan markere raden (#2763 4b).
+ * som står to ganger, så skjemaet kan markere raden (#2763 4b).
  */
 
 import { describe, expect, it } from 'vitest';
@@ -32,7 +32,7 @@ const nyVersjon = (rad: string, navn: string) => ({
   },
 });
 
-describe('fristen en avvisning av fristene i kravet gjelder (KA-U79, #2763 4b)', () => {
+describe('fristen som står to ganger i kravet (KA-U79, #2763 4b)', () => {
   it('#2763 4b: fristen fra forrige versjon får nytt navn, og en ny frist får det gamle: avvisningen gjelder den nye, på plass 1', () => {
     const { s, rad } = medSluttfristen();
     expect(fristeneIKravetStrider(nyVersjon(rad, 'Sluttfristen'), sakenNaa(s.u()))).toEqual({
@@ -40,7 +40,7 @@ describe('fristen en avvisning av fristene i kravet gjelder (KA-U79, #2763 4b)',
         regel: 'FRISTENE',
         melding: 'Kravversjonen har fristen 7 Sluttfristen to ganger.',
       },
-      frist: 1,
+      toGanger: 1,
     });
   });
 
@@ -49,13 +49,13 @@ describe('fristen en avvisning av fristene i kravet gjelder (KA-U79, #2763 4b)',
     expect(fristeneIKravetStrider(nyVersjon(rad, 'Milepælen'), sakenNaa(s.u()))).toBeNull();
   });
 
-  it('en frist fra forrige versjon som mangler uten trekk, gjelder kravversjonen og ikke en frist (KA-U76)', () => {
+  it('en frist fra forrige versjon som mangler uten trekk, gir ingen frist som står to ganger (KA-U76)', () => {
     const { s } = medSluttfristen();
     const strid = fristeneIKravetStrider(
       { innhold: { frister: [{ nummer: '8', navn: 'Delfristen', dager: 5 }] } },
       sakenNaa(s.u())
     );
-    expect(strid?.frist).toBeNull();
+    expect(strid?.toGanger).toBeNull();
     expect(strid?.avvisning.regel).toBe('FRISTENE');
   });
 });

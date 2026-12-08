@@ -374,7 +374,7 @@ export const KOMMANDOENE: Lesbar[] = [
     ],
   ],
   ['format/leser.ts', 'relasjon', 'kalenderdag', ['spor/forhold/kommando.ts:datosperre']],
-  // KA-U76, KA-U79: avvisningen av fristene, med fristen den gjelder (#2763 4b).
+  // KA-U76, KA-U79: avvisningen av fristene, med fristen som står to ganger (#2763 4b).
   [
     'spor/frist/kommando.ts:fristeneIKravetStrider',
     'predikat',

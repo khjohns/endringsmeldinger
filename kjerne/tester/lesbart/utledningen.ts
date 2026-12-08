@@ -114,11 +114,11 @@ export const UTLEDNINGEN: Lesbar[] = [
   ],
   ['spor/frist/utledning.ts:fristeneISporet', 'relasjon', 'forrige sist eier'],
   ['spor/frist/utledning.ts:stridenIFristene', 'kommando', 'frister trekker'],
-  // #2763 4b: grunnen og fristen den gjelder, så skjemaet kan markere raden.
+  // #2763 4b: grunnen og fristen som står to ganger, så skjemaet kan markere raden.
   [
     'spor/frist/utledning.ts:stridenIFristene',
     'predikat',
-    'grunn frist',
+    'grunn toGanger',
     ['spor/frist/utledning.ts:fristeneStrider', 'spor/frist/kommando.ts:fristeneIKravetStrider'],
   ],
   ['Fristinndata', 'kommando', 'id frist_id nummer navn', ['spor/frist/utledning.ts']],

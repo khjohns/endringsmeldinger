@@ -326,14 +326,16 @@ describe('4. fristene som kan stå i et fristkrav (VS-U88 punkt 12)', () => {
       fristeneIKravetStrider(fristkravet(v) as { innhold: Data }, sakenNaa(s.u()))
     );
 
-  it('#2763 4b: fristen fra forrige versjon får nytt navn, og en ny frist får det gamle: skjemaet markerer navnet i den nye med kjernens avvisning (KA-U79)', () => {
+  it('#2763 4b: fristen fra forrige versjon får nytt navn, og en ny frist får det gamle: skjemaet markerer navnet i den nye, og kjernen avviser kravet (KA-U79)', () => {
     const { s, v } = nyVersjon('Sluttfristen');
     v.frister[0]!.navn = 'Delfristen';
-    const melding = 'Kravversjonen har fristen 7 Sluttfristen to ganger.';
     expect(markert(medKjernen(s, v), v)).toEqual([
-      [1, `fk-navn-${v.frister[1]!.noekkel}`, melding],
+      [1, `fk-navn-${v.frister[1]!.noekkel}`, FRISTKRAV.harStaattFoer],
     ]);
-    expect(s.avvisning('TE', fristkravet(v) as Data)).toEqual({ regel: 'FRISTENE', melding });
+    expect(s.avvisning('TE', fristkravet(v) as Data)).toEqual({
+      regel: 'FRISTENE',
+      melding: 'Kravversjonen har fristen 7 Sluttfristen to ganger.',
+    });
   });
 
   it('#2763 4b, kontrollsak: med et tredje navn i den nye fristen godtar både skjemaet og kjernen kravet', () => {

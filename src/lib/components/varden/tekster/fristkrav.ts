@@ -157,6 +157,9 @@ export const FRISTKRAV = haerdet({
   toGanger: 'Fristen står allerede i kravet. Velg en annen frist, eller fjern denne raden.',
   sammeNavn:
     'En frist med samme nummer og navn står allerede i kravet. Endre nummeret eller navnet, eller fjern denne raden.',
+  /** KA-U79: raden fristen har stått i før, har fått et annet nummer eller navn (#2763 4b). */
+  harStaattFoer:
+    'Fristen har stått i en annen rad i kravet før. Endre nummeret eller navnet, eller fjern denne raden.',
   ingenFristtabell:
     'Fristtabellen for prosjektet kunne ikke hentes. Last saken på nytt for å velge en frist fra den.',
   manglerNavn: 'Skriv navnet kontrakten gir fristen.',

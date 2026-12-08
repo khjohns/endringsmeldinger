@@ -194,9 +194,9 @@ export function manglerIFristkravet(
     const d = heleDager(p.dager);
     if (d === undefined) f('dager', FRISTKRAV.manglerDager);
     else if (d === 0) f('dager', FRISTKRAV.nullDager);
-    // #2763 4b: raden med fristen kjernen avviser, når skjemaet ikke alt har markert den.
-    if (strid && strid.frist === med.indexOf(p) && !ut.some((m) => m.post === p.noekkel))
-      f(p.frist === 'annen' ? 'navn' : 'frist', strid.avvisning.melding);
+    // KA-U79, #2763 4b: fristen har stått i en annen rad i kravet før (`fristeneIKravetStrider`).
+    if (strid?.toGanger === med.indexOf(p) && !ut.some((m) => m.post === p.noekkel))
+      f(p.frist === 'annen' ? 'navn' : 'frist', FRISTKRAV.harStaattFoer);
   }
   varselet();
   if (!v.begrunnelse.trim()) legg('begrunnelse', FRISTKRAV.manglerBegrunnelse);
