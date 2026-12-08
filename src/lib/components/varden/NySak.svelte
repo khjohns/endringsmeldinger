@@ -73,6 +73,7 @@
     onsendt,
     onavbrutt,
     onendret,
+    onpanel,
     saken = null,
   }: {
     /** ID-en saken får (`NySak.sakId`). Ikke med `saken`, og heller ikke de tre under. */
@@ -88,6 +89,8 @@
     onavbrutt: () => void;
     /** Skjemaet hver gang det endres, når forholdet er valgt (#1508). */
     onendret?: (utkast: Utfylling) => void;
+    /** Tittelen og forholdet hver gang de endres, til panelet til venstre (U-13 i BF-05). */
+    onpanel?: (skjemaet: { tittel: string; forhold: string | null }) => void;
     /** Saken påberopelsen sendes i, og brevkontrollen i den. `onsendt` brukes ikke da. */
     saken?: {
       kjernesak: Kjernesakkontekst;
@@ -181,6 +184,7 @@
   $effect(() => {
     if (forhold) onendret?.($state.snapshot(utfylling()));
   });
+  $effect(() => onpanel?.({ tittel, forhold: valgt?.navn ?? null }));
 
   // Velgeren fra `/mockup` (arbeidsvalg 02.11): gruppene er felt sammen til TE åpner én,
   // og et søk åpner alle gruppene med treff.
