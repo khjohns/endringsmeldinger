@@ -286,6 +286,31 @@ describe('VS-U115: den tidligere kravversjonen er den som er sendt først etter 
   });
 });
 
+describe('VS-U87 punkt 23: en senere kravversjon retter valget til at kravet er varselet', () => {
+  /** V registrert. K1 med P1 som viser til V, og K2 med P1 og valget `iK2`. */
+  function medRettetValg(iK2: Data) {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', varselLagtTil('2026-09-20'));
+    const v = s.u().spor.vederlag.kravpostvarsler.at(-1)!.id;
+    s.send('TE', fraLoesningen(P1('regningsarbeid', { varsel: { art: 'gitt', varsel: v } })));
+    const k2 = kravet(s.send('TE', fraLoesningen(P1('regningsarbeid', iK2))));
+    return { s, v, k2 };
+  }
+
+  it('K2 som retter valget til at kravet er varselet, er varselet for P1 (VS-U87 punkt 23 sjette setning)', () => {
+    const { s, k2 } = medRettetValg({ varsel: { art: 'kravet' } });
+    const u = s.u();
+    expect(varseletForKravposten(sakenNaa(u), kravversjonen(u, k2), postenI(u, k2))).toBe(k2);
+  });
+
+  it('kontrollsak: uten nytt valg i K2 er V fortsatt varselet', () => {
+    const { s, v, k2 } = medRettetValg({});
+    const u = s.u();
+    expect(varseletForKravposten(sakenNaa(u), kravversjonen(u, k2), postenI(u, k2))).toBe(v);
+  });
+});
+
 describe('A3 i #2509: datoen ved et svar leses i saken slik den var da svaret ble sendt', () => {
   /**
    * V registrert. K1 lagt til, sendt 30.9, med P1 som regningsarbeid og kravet som varsel, og E1

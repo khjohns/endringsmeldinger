@@ -260,6 +260,13 @@ export function varseletForKravposten(
   const hjemmel = q && varselhjemmel(q);
   if (!hjemmel) return undefined;
   const l = lestPaaDagen(p);
+  // VS-U87 punkt 23, sjette setning: har en versjon rettet valget til at kravet er varselet, gjelder
+  // valget som for en ny post.
+  const valgt = rekkenTil(p.saken, k)
+    .reverse()
+    .find((x) => kravposterI(x).find((y) => y.id === post)?.varsel !== undefined);
+  const iValget = valgt && varsleneIKravversjonen(l, valgt)[post];
+  if (valgt && iValget) return iValget.art === 'gitt' ? iValget.varsel : valgt.id;
   const iRekken = l.krav.some((x) => x.id === k.id) ? l.krav : [k];
   for (const x of etterDatoen(l, iRekken).filter((v) => postenMed(v, post, hjemmel))) {
     const v = varsleneIKravversjonen(l, x)[post];
