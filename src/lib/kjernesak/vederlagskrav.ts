@@ -6,6 +6,7 @@
 import { kravposterI, varseletPostenViserTil } from '#kjerne/spor/vederlag/format.ts';
 import {
   eldreKravFoer,
+  varslerSendtTilOgMed,
   kravpostvarslene,
   varslerIEldreKrav,
 } from '#kjerne/spor/vederlag/utledning.ts';
@@ -18,9 +19,8 @@ import {
   type SvarbarVarselhjemmel,
   VARSELSPOR,
 } from '#kjerne/typer.ts';
-import { foerDagen, kalenderdag, registrertDato } from '#kjerne/format/leser.ts';
+import { kalenderdag, registrertDato } from '#kjerne/format/leser.ts';
 import {
-  datoenDetBleSendt,
   varseletFoerBrevet as foersteVarselFoerBrevet,
   type Utledning,
 } from '#kjerne/utledning/utled.ts';
@@ -134,20 +134,29 @@ export const arbeidetI = (u: Utledning, id: string): string | undefined =>
   u.spor.vederlag.kravpostvarsler.find((v) => v.id === id)?.arbeid;
 
 /**
+ * VS-U114: varslene i saken et krav kan vise til. For et krav lagt til, sendt dagen `sendt`, bare
+ * varslene sendt samme dag eller før etter TEs rettinger, som kjernen leser dem
+ * (`varslerSendtTilOgMed`, MM-U70).
+ */
+export function varsleneKravetKanViseTil(
+  u: Utledning,
+  sendt: string | null = null
+): Kravpostvarsel[] {
+  const dag = sendt === null ? null : kalenderdag(sendt);
+  return varslerSendtTilOgMed(u, varsleneISaken(u), dag);
+}
+
+/**
  * Varslene i saken som ingen kravpost i et krav viser til, så skjemaet kan si at saken har dem
  * (U-12 i BF-14, oppdragsgiver 09.11) og spørre hvilket varsel en kravpost gjelder (VS-U87
- * punkt 23). For et krav lagt til, sendt dagen `sendt`, bare varslene sendt samme dag eller før,
- * som kjernen leser dem (`varselvalgetMangler`, OV-U98).
+ * punkt 23), blant dem et krav sendt dagen `sendt` kan vise til (`varsleneKravetKanViseTil`).
  */
 export function varslerUtenKravpost(u: Utledning, sendt: string | null = null): Kravpostvarsel[] {
   const { krav, kravUtenforRekken } = u.spor.vederlag;
   const brukt = new Set(
     [...krav, ...kravUtenforRekken].flatMap(kravposterI).map(varseletPostenViserTil)
   );
-  const dag = sendt === null ? null : kalenderdag(sendt);
-  return varsleneISaken(u).filter(
-    (v) => !brukt.has(v.id) && (dag === null || !foerDagen(dag, datoenDetBleSendt(u, v) ?? ''))
-  );
+  return varsleneKravetKanViseTil(u, sendt).filter((v) => !brukt.has(v.id));
 }
 
 /**

@@ -591,6 +591,13 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['Saken', 'relasjon', 'kravpostvarsler kravpostvarsler.*', ['spor/vederlag/tekst.ts']],
   ['Kravpostvarselet', 'relasjon', 'art varsel', ['spor/vederlag/tekst.ts']],
   ['Saken', 'relasjon', 'varsletFoer', ['spor/vederlag/tekst.ts', 'spor/frist/tekst.ts']],
+  // VS-U113: kravet varselet for kravposten ble gitt i, for innledningen i svaret bare på varselet.
+  [
+    'Saken',
+    'relasjon',
+    'varseletISvaret varseletISvaret.* varseletISvaret.krav varseletISvaret.betegnelse',
+    ['frosset/brevtekst.ts'],
+  ],
   [
     'Saken',
     'relasjon',
@@ -850,7 +857,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'BREVTEKSTENS_ORDLYD',
     'brevtekst',
-    'sak svardelen varselnavn forbeholdFor vedlegg forbehold oversikt temaetIVarselsvaret varselet svarerPaa girOpp gjoerIkkeGjeldende jfInnsigelsen komForSent forSent akseptfrist bareVarselet forrigeSvar forholdetIEtTidligereBrev iKravet lagsetning derfor punktetOvenfor foresporselen forbeholdetForForholdet henvisningTilSvaret forPosten omVarselet ikkeGittEllerForSent girOppOm beskrevet omArbeidet varsel ogsaaEtter3412 aksept trekk foresporsel foresporselssvar korrigering kunnskapsdato retting innlegg opplysning',
+    'sak svardelen varselnavn forbeholdFor vedlegg forbehold oversikt temaetIVarselsvaret varselet svarerPaa girOpp gjoerIkkeGjeldende jfInnsigelsen komForSent forSent akseptfrist bareVarselet bareVarseletGittI forrigeSvar forholdetIEtTidligereBrev iKravet lagsetning derfor punktetOvenfor foresporselen forbeholdetForForholdet henvisningTilSvaret forPosten omVarselet ikkeGittEllerForSent girOppOm beskrevet omArbeidet varsel ogsaaEtter3412 aksept trekk foresporsel foresporselssvar korrigering kunnskapsdato retting innlegg opplysning',
     ['frosset/brevtekst.ts'],
   ],
   [

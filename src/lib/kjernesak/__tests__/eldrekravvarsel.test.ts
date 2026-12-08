@@ -16,7 +16,11 @@ import {
 } from '#kjerne/utledning/utled.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
-import { varseletFoerKravet, varslenePerKravpost } from '#lib/kjernesak/vederlagskrav.ts';
+import {
+  varseletFoerKravet,
+  varslenePerKravpost,
+  varsleneKravetKanViseTil,
+} from '#lib/kjernesak/vederlagskrav.ts';
 import { SOM_BREV } from '#kjerne/tester/brevet.ts';
 import { KLAR_OVER, PAABEROPELSE, sak } from '#kjerne/tester/brevsak.ts';
 
@@ -151,5 +155,32 @@ describe('varselet skjemaet viser når et eldre krav er rettet (MM-U63, OV-U120,
   it('kontrollsak: uten rettingen er K2 varselet', () => {
     const { s, k2 } = medEldreKrav();
     expect(iSkjemaet(s.u())).toMatchObject({ art: 'gitt', varsel: k2 });
+  });
+});
+
+describe('VS-U114: varslene skjemaet tilbyr for et krav lagt til', () => {
+  /** Varselet V lagt til, sendt 28.9. */
+  function medVarselet() {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', {
+      type: 'varsel',
+      varsler: [{ hjemmel: '34.4', arbeid: 'Riving' }],
+      sendt: '2026-09-28',
+      ...SOM_BREV,
+      dokumentasjon: [crypto.randomUUID()],
+    });
+    return { u: s.u(), v: s.u().spor.vederlag.kravpostvarsler.at(-1)!.id };
+  }
+
+  it('et krav sendt 25.9 får ikke tilbud om V sendt 28.9', () => {
+    const { u } = medVarselet();
+    expect(varsleneKravetKanViseTil(u, '2026-09-25')).toEqual([]);
+  });
+
+  it('kontrollsak: et krav sendt 28.9 og et krav fra løsningen får tilbud om V', () => {
+    const { u, v } = medVarselet();
+    expect(varsleneKravetKanViseTil(u, '2026-09-28').map((x) => x.id)).toEqual([v]);
+    expect(varsleneKravetKanViseTil(u).map((x) => x.id)).toEqual([v]);
   });
 });

@@ -1064,6 +1064,7 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
       avklartVedFrafall: false,
       innsigelseneFoer: { forhold: [], vederlag: [], frist: [] },
       kravpostvarsler: {},
+      varseletISvaret: {},
       utenVirkning: [],
       varsletFoer: {},
       paaberopelse: null,

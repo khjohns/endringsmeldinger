@@ -737,7 +737,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'Sporsskriving',
     'kommando',
-    'kravinnhold handlingen postvarsler kontekstsperre saksperre',
+    'kravinnhold handlingen postvarsler varseletISvaret kontekstsperre saksperre',
     ['kommandoer/skriving.ts'],
   ],
   // VS-U51, VS-U53: skrivingen gir sporet stegene for en handling med flere rader.

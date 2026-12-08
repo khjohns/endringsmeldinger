@@ -32,6 +32,7 @@ import type {
 import { dagenSendt, dokumenterI, foerDagen } from '../../format/leser.ts';
 import {
   datoEtterRettingene,
+  sakenNaa,
   sakenPaaDagen,
   type Retting,
   type SakenPaaDagen,
@@ -136,9 +137,24 @@ function lestPaaDagen(p: SakenPaaDagen<UtledningForVarslene>) {
   return {
     krav: p.saken.spor.vederlag.krav.filter(kjent),
     utenfor: p.saken.spor.vederlag.kravUtenforRekken.filter(kjent),
-    sendt: (k: Krav) =>
+    sendt: (k: Pick<Krav, 'id' | 'dokument'>) =>
       datoEtterRettingene(rettinger, k.id, dagenSendt(k, dokumenter[plass.get(k.dokument)!])),
   };
+}
+
+/**
+ * VS-U114: varslene i `varsler` et krav sendt dagen `dag` kan vise til, altså de som er sendt samme
+ * dag eller før, med datoen etter TEs rettinger i saken `u` (MM-U70, VS-U116). Uten dag, for et
+ * krav fra løsningen, alle.
+ */
+export function varslerSendtTilOgMed<V extends { id: string; dokument: string }>(
+  u: UtledningForVarslene,
+  varsler: readonly V[],
+  dag: string | null
+): V[] {
+  if (dag === null) return [...varsler];
+  const { sendt } = lestPaaDagen(sakenNaa(u));
+  return varsler.filter((v) => !foerDagen(dag, sendt(v)));
 }
 
 /**
@@ -385,8 +401,9 @@ export function varslerIEldreKravVedSvarene(u: Utledning): Record<string, Varsel
  * Hvorfor en kravpost i den nye kravversjonen viser til et varsel den ikke kan vise til, eller
  * `null` (VS-U50, VS-U54). Kravposten må trenge varselet etter § 34.3.3 eller § 34.4 og være
  * varsel for seg (VS-U49), og varselet må stå i saken før kravet med samme bestemmelse.
- * `varsler` er varslene etter § 34.3.3 og § 34.4 før kravet, og `eldre` kravene utenfor rekken
- * sendt før det, som også er tidligere versjoner (OV-U118, OV-U120).
+ * `varsler` er varslene etter § 34.3.3 og § 34.4 før kravet og sendt samme dag eller før det
+ * (VS-U114), og `eldre` kravene utenfor rekken sendt før det, som også er tidligere versjoner
+ * (OV-U118, OV-U120).
  */
 export function kravpostvarseletStrider(
   ny: Pick<Krav, 'innhold'>,
@@ -419,16 +436,26 @@ export function kravpostvarseletStrider(
  */
 function kontrollerKravpostvarslene(
   krav: readonly Krav[],
+  utenfor: readonly Krav[],
   varsler: readonly LestVarsel[],
   bakover: Bakover,
   ugyldig: Ugyldig,
-  eldre: (k: Krav) => readonly Krav[]
+  eldre: (k: Krav) => readonly Krav[],
+  sendtFoerKravet: (v: LestVarsel, k: Krav) => boolean
 ): void {
+  const foer = (k: Krav) =>
+    varsler.filter(
+      (v) => erKravpostvarselhjemmel(v.hjemmel) && bakover(k.id, v.id) && sendtFoerKravet(v, k)
+    );
   krav.forEach((k, i) => {
-    const foer = varsler.filter((v) => erKravpostvarselhjemmel(v.hjemmel) && bakover(k.id, v.id));
-    const strid = kravpostvarseletStrider(k, krav.slice(0, i), foer, eldre(k));
+    const strid = kravpostvarseletStrider(k, krav.slice(0, i), foer(k), eldre(k));
     if (strid) ugyldig(k.id, strid);
   });
+  // VS-U50 og VS-U114 gjelder også et krav lagt til utenfor rekken.
+  for (const k of utenfor) {
+    const strid = kravpostvarseletStrider(k, [], foer(k), []);
+    if (strid) ugyldig(k.id, strid);
+  }
 }
 
 /**
