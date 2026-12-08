@@ -462,7 +462,9 @@ describe.skipIf(!TESTBASE_URL)('hver inngang i registeret mot testbasene', () =>
         kropp: { sak_id: sak },
         metode: r.metode,
       });
-      expect(iProsjektet.status).toBe(ETTER_TILGANGEN[n]);
+      // Sync tar ingen felt, så ruteren avviser `sak_id` med 400 etter tilgangen (#2765).
+      expect([ETTER_TILGANGEN[n], 400]).toContain(iProsjektet.status);
+      expect(iProsjektet.kropp.error ?? 'ingen').not.toMatch(/FORBIDDEN|UNAUTHORIZED|CONTRACT/);
       const utenfor = await kall(server.url, r.eksempel(o.prosjekt.id), {
         bruker: admin,
         prosjektId: o.prosjekt.id,
