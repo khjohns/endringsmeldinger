@@ -31,6 +31,7 @@ import { tilfeldigeIder, type NyId } from './testmiljoe.ts';
 import { oppgittDato } from '../spor/forhold/format.ts';
 import { SOM_BREV } from './brevet.ts';
 import { forbeholdetGjelder } from '../regler/forhold.ts';
+import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 
 export type Handling = Record<string, unknown> & { handling: string };
 
@@ -244,7 +245,7 @@ function svarutkast(
           paaberopelse: u.spor.forhold.gjeldendeKrav,
           // VS-U80, VS-U81: innsigelsene som står, som serveren regner med (`kontrollerSvar`).
           ...(spor === 'vederlag'
-            ? { staar: standpunkteneTilVarslene(u, sendt, true).filter((x) => !x.iTide) }
+            ? { staar: standpunkteneTilVarslene(sakenPaaDagen(u, sendt)).filter((x) => !x.iTide) }
             : {}),
         },
         regler
@@ -659,7 +660,7 @@ export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: 
         gjelder:
           typeof h.gjelder === 'string'
             ? navn.id(h.gjelder)
-            : (varseletFoerBrevet(u, '34.1.3') ?? 'ingen'),
+            : (varseletFoerBrevet(sakenNaa(u), '34.1.3') ?? 'ingen'),
         klar_over_utgiftene: h.klar_over_utgiftene as string,
         ...(typeof h.utdypning === 'string' ? { utdypning: h.utdypning } : {}),
       };
@@ -760,9 +761,8 @@ export function radFor(
     const standpunkter = standpunkterIUtkastet(
       { spor, vurderinger: v } as Svarutkast,
       krav,
-      u,
-      () => navn.nyId(),
-      null
+      sakenNaa(u),
+      () => navn.nyId()
     );
     const svar: Record<string, unknown> = {
       id: navn.ta(s.navn),

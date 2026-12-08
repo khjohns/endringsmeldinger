@@ -8,6 +8,7 @@
  */
 
 import { foerDagen } from '../format/leser.ts';
+import type { Utledning } from './utled.ts';
 
 /** En retting av datoen, slik den står i journalen. */
 export interface Retting {
@@ -42,12 +43,37 @@ export function datoEtterRettingene(
   return sisteRettingFor(rettinger, gjelder, foer)?.dato ?? oppgitt;
 }
 
+declare const PAA_DAGEN: unique symbol;
+
 /**
- * Utledningen med rettingene sendt til og med dagen `dag`, for et svar lagt til som oppgir at det
- * ble sendt den dagen (punkt 8 i samlevedtaket for retting av sendt brev, MM-U59, og OV-U98).
+ * Saken slik den var dagen et brev ble sendt (punkt 8 i samlevedtaket for retting av sendt brev,
+ * MM-U59, og OV-U98). Oppslagene som avhenger av dagen, krever verdien, så en kaller ikke kan lese
+ * dem med hele saken. `sakenPaaDagen` lager den, én gang per kommando eller utkast.
  */
-export const medRettingeneTil = <U extends { rettinger: readonly Retting[] }>(
-  u: U,
+export interface SakenPaaDagen<U extends { rettinger: readonly Retting[] } = Utledning> {
+  readonly [PAA_DAGEN]: true;
+  /** Dagen et brev lagt til ble sendt, og `null` for et brev fra løsningen, som sendes nå. */
+  readonly dag: string | null;
+  /** Rettingene sendt til og med dagen. Uten dag er det alle. */
+  readonly rettinger: readonly Retting[];
+  /**
+   * Hele saken, for det som følger journalen og ikke dagen: sperrene etter rekkefølgen brevene ble
+   * lagt til i (OV-U123), og totalentreprenørens egne opplysninger.
+   */
+  readonly saken: U;
+}
+
+export const sakenPaaDagen = <U extends { rettinger: readonly Retting[] }>(
+  saken: U,
   dag: string | null
-): U =>
-  dag === null ? u : { ...u, rettinger: u.rettinger.filter((r) => !foerDagen(dag, r.sendt)) };
+): SakenPaaDagen<U> =>
+  ({
+    dag,
+    rettinger:
+      dag === null ? saken.rettinger : saken.rettinger.filter((r) => !foerDagen(dag, r.sendt)),
+    saken,
+  }) as SakenPaaDagen<U>;
+
+/** Saken nå, med alle rettingene: for et brev fra løsningen, og for det som med vilje leser saken nå. */
+export const sakenNaa = <U extends { rettinger: readonly Retting[] }>(saken: U): SakenPaaDagen<U> =>
+  sakenPaaDagen(saken, null);

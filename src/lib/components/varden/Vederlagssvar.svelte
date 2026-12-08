@@ -20,7 +20,8 @@
   import { FORHOLDET, medHardeMellomrom } from '#kjerne/frosset/tekst.ts';
   import {
     hindrerSvarPaaKravet,
-    medRettingeneTil,
+    medRettingenePaaDagen,
+    sakenPaaDagen,
     varseletFoerBrevet,
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -139,7 +140,8 @@
   const krav = $derived(
     kravetSvaretGjelder(u, 'vederlag', sendt).krav ?? u.spor.vederlag.gjeldendeKrav!
   );
-  const medDatoene = $derived(medRettingeneTil(u, sendt));
+  const paaDagen = $derived(sakenPaaDagen(u, sendt));
+  const medDatoene = $derived(medRettingenePaaDagen(paaDagen));
   const varseletForPosten = (p: Kravpost) =>
     varseletForKravposten(medDatoene, krav, p.id) ?? krav.id;
   const varseletFoer = (u: Utledning, post: Kravpost) => varseletFoerIdag(u, post, sendt);
@@ -1037,7 +1039,7 @@
         <p class="kunnskapsdato" class:smal={!vedSiden} id={`${uid}-kunnskapsdato-ved-valget`}>
           {KUNNSKAPSDATO.iSvaret(sisteKunnskapsdato)}
         </p>
-        <Varseldatoer {u} gjelder={varseletFoerBrevet(medDatoene, '34.1.3')} svaretSendt={sendt} />
+        <Varseldatoer {u} gjelder={varseletFoerBrevet(paaDagen, '34.1.3')} svaretSendt={sendt} />
         <Gjelderhvis
           id={`${uid}-saerskilt-itide-forutsetninger`}
           liste={forutsetningeneForVarselet}

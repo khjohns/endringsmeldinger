@@ -23,6 +23,7 @@ import {
   velgDagene,
   type Fristsvarvalg,
 } from '../fristsvar';
+import { sakenNaa } from '#kjerne/utledning/rettingen.ts';
 
 const medFristkrav = skrevet(medGrunnlag, 'TE', {
   type: 'krav',
@@ -111,7 +112,11 @@ describe('svaret på fristkravet Varden sender (G-4 i BF-20)', () => {
 
   it('lagene i utkastet regnes også før dagene er besvart (M-8 i BF-20)', () => {
     const valg = { ...tomtFristsvar(), varselITide: false };
-    const lag = lagForUtkastet(fristsvaret(valg, u, KJERNE.regler)!.svar[0], u, KJERNE.regler);
+    const lag = lagForUtkastet(
+      fristsvaret(valg, u, KJERNE.regler)!.svar[0],
+      sakenNaa(u),
+      KJERNE.regler
+    );
     const dager = lag.standpunkter.filter((s) => s.art === 'dager');
     expect(dager.map((s) => s.gjelder)).toEqual([f1!.id, f2!.id]);
     expect(dager[0]!.forutsetninger).toContainEqual({ innsigelse: '33.4' });

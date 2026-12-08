@@ -26,7 +26,7 @@
   } from '#lib/kjernesak/fristsvar.ts';
   import type { Forutsetning } from '#kjerne/spor/frist/kommando.ts';
   import type { Utledning } from '#kjerne/utledning/utled.ts';
-  import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { sakenPaaDagen, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Forholdsgrunn from './Forholdsgrunn.svelte';
   import Gjelderhvis from './Gjelderhvis.svelte';
@@ -143,7 +143,7 @@
     valg.foresporselITide = v === 'ikke_svar' ? null : v;
   }
   // VS-U96 punkt 34. Utgangspunktet står ikke i `valg`, så det faller bort med innsigelsen.
-  const innsigelsen = $derived(innsigelsenMotFristvarselet(u, sendt));
+  const innsigelsen = $derived(innsigelsenMotFristvarselet(sakenPaaDagen(u, sendt)));
   const innsigelsesbrevet = $derived(innsigelsen && brevet(u, innsigelsen.dokument));
   const varselITide = $derived(valg.varselITide ?? (innsigelsen ? false : null));
   const hindringPunkt = $derived(hindringenEtter(paaDagen.paaberopelse));

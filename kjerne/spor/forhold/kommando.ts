@@ -28,6 +28,7 @@ import {
   varseletForNyttSvar,
   type Utledning,
 } from '../../utledning/utled.ts';
+import type { SakenPaaDagen } from '../../utledning/rettingen.ts';
 import { avvis, type Avvisning, type Krav, type OppgittDatofelt } from '../../typer.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
 import type { Innhold, Kommando, Kravform, Svarutkast } from '../../kommandoer/kommando.ts';
@@ -247,7 +248,7 @@ export function varseletEtter322(sendt: string, u: Utledning, regler: Regelsett)
 export const NYTTELAST_I_FORHOLDET = {
   begrunnelse: begrunnelseIForholdet,
   svarsperre: () => null,
-  kravsperre: (k, u, sendt) => kategorisperre(k, u, sendt) ?? datosperre(k, u, sendt),
+  kravsperre: (k, { saken, dag }) => kategorisperre(k, saken, dag) ?? datosperre(k, saken, dag),
   utdypning: utdypningIForholdet,
   oppgittDatoIKravet: oppgittDatoIForholdet,
 } satisfies Sporsnyttelast;
@@ -257,9 +258,9 @@ export const NYTTELAST_I_FORHOLDET = {
  * varselet fra `varseletForNyttSvar`. Er det et registrert varsel etter § 32.2, har det ingen
  * brevtekst før #1600 er bygget. Sperren gjelder også et svar uten et slikt standpunkt.
  */
-function svaretPaaberoperRegistrertVarsel(u: Utledning, hva: 'Svaret' | 'Revisjonen') {
-  const registrert = u.spor.forhold.varsler['32.2'];
-  return registrert && varseletForNyttSvar(u, '32.2') === registrert.id
+function svaretPaaberoperRegistrertVarsel(p: SakenPaaDagen, hva: 'Svaret' | 'Revisjonen') {
+  const registrert = p.saken.spor.forhold.varsler['32.2'];
+  return registrert && varseletForNyttSvar(p, '32.2') === registrert.id
     ? avvis(
         'IKKE_I_FOERSTE_VERSJON',
         `${hva} på forholdet kan ikke sendes ennå, fordi totalentreprenøren har registrert et varsel etter punkt 32.2 sendt utenfor løsningen, og brevet kan ikke vise til det. Brevet kan registreres som dokumentasjon.`
@@ -341,8 +342,8 @@ export const FORUTSETNINGER_I_FORHOLDET = {
  * det registrerte varselet etter § 32.2, ellers det første grunnlagskravet, ikke versjonen svaret
  * gjelder. Med et registrert varsel avviser forutsetningene svaret til #1600 er bygget.
  */
-export const STANDPUNKTER_I_FORHOLDET: Sporsstandpunkter = (v, _krav, u, nyId) =>
-  forholdsstandpunkter(v, varseletForNyttSvar(u, '32.2'), nyId);
+export const STANDPUNKTER_I_FORHOLDET: Sporsstandpunkter = (v, _krav, p, nyId) =>
+  forholdsstandpunkter(v, varseletForNyttSvar(p, '32.2'), nyId);
 
 /** Skrivingen av påberopelsen (`SKRIVING`): innholdet lagres som det er. */
 export const SKRIVING_I_FORHOLDET = {
@@ -355,10 +356,10 @@ export type LagIForholdet = Utkastlag<ForutsetningIForholdet, Forholdsfelt>;
 /** Lagene i svarutkastet regnes av de samme standpunktene og virkningene som brevet (#2181). */
 export function lagIForholdet(
   utkast: Svarutkast,
-  u: Utledning,
-  regler: Regelsett,
-  sendt: string | null = null
+  p: SakenPaaDagen,
+  regler: Regelsett
 ): LagIForholdet {
+  const u = p.saken;
   const krav = paaberopelseFor(utkast, u);
   if (!krav) throw new Error('Påberopelsen svarutkastet gjelder, finnes ikke.');
   const v = utkast.vurderinger;
@@ -384,7 +385,7 @@ export function lagIForholdet(
       standpunkter: STANDPUNKTER_I_FORHOLDET(
         { ...v, ...(feil.resultat ? { resultat: 'avslaatt' } : {}) },
         krav,
-        u,
+        p,
         () => `utkast-${n++}`
       ),
     }),
@@ -397,7 +398,7 @@ export function lagIForholdet(
     [],
     innsigelsenIForholdet
   );
-  const iSvaret = iBrevet(svar, u, sendt);
+  const iSvaret = iBrevet(svar, p);
   return {
     stilt: feltene.filter(stilles).map((spoersmaal) => ({ spoersmaal })),
     ubesvart,
