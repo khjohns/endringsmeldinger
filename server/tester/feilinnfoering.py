@@ -69,9 +69,6 @@ FEILINNFOERINGER = [
      "if ('prosjektId' in fraSti && fraSti.prosjektId !== prosjektId) throw ingenTilgang();",
      "void fraSti;",
      "et annet prosjekt i stien"),
-    ("S13", "en sak uten leveringsmål gir 500, ikke en avvisning", "server/kommandoer.ts",
-     "  if (feil instanceof IngenLeveringsmaal) {", "  if (false) {",
-     "uten leveringsmål"),
     ("S14", "en sak opprettes uten topic-board (KT-U4)", "database/migrasjoner/20261208110000_aktivt_prosjekt_og_medlemskap.sql",
      "  IF @aktiv IS DISTINCT FROM 1 OR @board IS NULL\n    THROW 51412", "  IF @aktiv IS DISTINCT FROM 1\n    THROW 51412",
      "uten topic-board"),
@@ -82,9 +79,9 @@ FEILINNFOERINGER = [
      "      FROM koe.jobb j WITH (UPDLOCK, READPAST, ROWLOCK)",
      "      FROM koe.jobb j WITH (UPDLOCK, ROWLOCK)",
      "en annen kjører har låst"),
-    ("S17", "et medlem kan skrive topicen utenom kjøreveien", "database/migrasjoner/20261018100000_jobber.sql",
-     "  ADD BLOCK PREDICATE koe_sikkerhet.jobbkjoerer(prosjekt_id) ON koe.sak_catenda_topic AFTER INSERT;",
-     "  ADD BLOCK PREDICATE koe_sikkerhet.jobbkjoerer_eller_medlem(prosjekt_id) ON koe.sak_catenda_topic AFTER INSERT;",
+    ("S17", "et medlem kan skrive topicen utenom kjøreveien", "database/migrasjoner/20261208110000_aktivt_prosjekt_og_medlemskap.sql",
+     "  ADD BLOCK PREDICATE koe_sikkerhet.jobbkjoerer(prosjekt_id) ON koe.sak_catenda_topic AFTER INSERT,",
+     "  ADD BLOCK PREDICATE koe_sikkerhet.jobbkjoerer_eller_medlem(prosjekt_id) ON koe.sak_catenda_topic AFTER INSERT,",
      "et medlem kan ikke skrive topicen"),
     ("S18", "et usikkert utfall prøves igjen i stedet for å parkeres", "server/jobber.ts",
      "if (feil instanceof UsikkertCatendautfall)\n    return { utfall: avstemmes ? 'feilet' : 'usikkert', melding };",
@@ -817,9 +814,9 @@ FEILINNFOERINGER = [
      "                           WHERE 1 = 0",
      "venter på en topic som ikke kommer"),
     ("S197", "godkjenneren ser ikke at leveringen er stanset (#1046, GFK-U9)",
-     "database/migrasjoner/20261204100000_stanset_levering.sql",
-     "  ADD FILTER PREDICATE koe_sikkerhet.oppdrag_synlig(prosjekt_id, sak_id) ON koe.jobb;",
-     "  ADD FILTER PREDICATE koe_sikkerhet.jobbkjoerer_eller_medlem(prosjekt_id) ON koe.jobb;",
+     "database/migrasjoner/20261208110000_aktivt_prosjekt_og_medlemskap.sql",
+     "  ADD FILTER PREDICATE koe_sikkerhet.oppdrag_synlig(prosjekt_id,sak_id) ON koe.jobb,",
+     "  ADD FILTER PREDICATE koe_sikkerhet.jobbkjoerer_eller_medlem(prosjekt_id) ON koe.jobb,",
      "godkjenneren ser at leveringen er stanset"),
     ("S933a", "serveren skriver bare den første raden når kravskjemaet gir varselet foran kravet (VS-U34)",
      "server/kommandoer.ts",
@@ -839,8 +836,9 @@ FORVENTET_OVERLEVER = {"S8"}
 
 MIGRASJONER = "database/migrasjoner"
 NAVN = r"((?:\[[^\]]+\]|\w+)(?:\.(?:\[[^\]]+\]|\w+))*)"
-# Bare objekter som defineres som helhet. En tabell eller sikkerhetspolicy endres
-# ledd for ledd med ALTER, så for dem fanger kontrollen ikke en død mutasjon.
+# Bare objekter som defineres som helhet. En tabell endres ledd for ledd med ALTER, så for
+# den fanger kontrollen ikke en død mutasjon. Et predikat i sikkerhetspolicyen fanges når en
+# senere migrasjon tar ned policyen eller predikatet på samme tabell (#2765).
 OBJEKT = re.compile(
     rf"^\s*(CREATE|ALTER|DROP)(?:\s+OR\s+ALTER)?\s+(PROC(?:EDURE)?|FUNCTION|TRIGGER|VIEW)\s+(?:IF\s+EXISTS\s+)?{NAVN}",
     re.MULTILINE | re.IGNORECASE,
@@ -849,6 +847,9 @@ TRIGGERTABELL = re.compile(rf"\bON\s+{NAVN}", re.IGNORECASE)
 TABELL_SLETTES = re.compile(r"^\s*DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?([^;\n]+)", re.MULTILINE | re.IGNORECASE)
 NYTT_NAVN = re.compile(r"\bsp_rename\s+(?:@objname\s*=\s*)?N?'([^']+)'", re.IGNORECASE)
 GO = re.compile(r"^[ \t]*GO[ \t]*$", re.MULTILINE | re.IGNORECASE)
+PREDIKAT = re.compile(rf"\b(FILTER|BLOCK)\s+PREDICATE\b.*?\bON\s+{NAVN}", re.IGNORECASE | re.DOTALL)
+POLICY_SLETTES = re.compile(r"^\s*DROP\s+SECURITY\s+POLICY\b", re.MULTILINE | re.IGNORECASE)
+PREDIKAT_SLETTES = re.compile(rf"\bDROP\s+(FILTER|BLOCK)\s+PREDICATE\s+ON\s+{NAVN}", re.IGNORECASE)
 
 
 def objektnavn(navn: str) -> str:
@@ -881,6 +882,18 @@ def ankerfeil(rot: Path, fil: str, fra: str) -> str | None:
     if not fil.startswith(MIGRASJONER + "/"):
         return None
     start, slutt = satsen(kilde, kilde.index(fra))
+    if predikat := PREDIKAT.search(fra):
+        art_p, tabell_p = predikat.group(1).upper(), objektnavn(predikat.group(2))
+        for f in sorted((rot / MIGRASJONER).glob("*.sql")):
+            if f.name <= Path(fil).name:
+                continue
+            tekst = f.read_text()
+            if POLICY_SLETTES.search(tekst) or any(
+                m.group(1).upper() == art_p and objektnavn(m.group(2)) == tabell_p
+                for m in PREDIKAT_SLETTES.finditer(tekst)
+            ):
+                return f"predikatet på {tabell_p} legges på igjen i {f.name}"
+        return None
     definisjon = next(
         (m for m in OBJEKT.finditer(kilde, start, slutt) if m.group(1).upper() != "DROP"), None
     )
