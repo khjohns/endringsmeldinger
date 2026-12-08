@@ -10242,6 +10242,14 @@ const MUTASJONER: Mutasjon[] = [
       'en senere kravversjon som viser til V, fjerner ikke datoen E1 hadde da svaret ble sendt',
     ],
   },
+  {
+    id: 'F2766e',
+    feilklasse:
+      'varselet for kravposten er det gamle varselet når en senere kravversjon retter valget til at kravet er varselet (VS-U87 punkt 23 sjette setning)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [['  if (valgt && iValget) return', '  if (false && valgt && iValget) return']],
+    mal: ['K2 som retter valget til at kravet er varselet, er varselet for P1'],
+  },
 ];
 
 /** En kopi av arbeidstreet. */
