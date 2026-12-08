@@ -846,9 +846,16 @@ export function radFor(
   }
   // Registrert korrespondanse: sendt utenfor appen, om § 31.3 er oppfylt, og en
   // merking med sporene den gjelder, som leseren ikke forstår (KA-U45).
+  // OV-U98: et svar i brevet kan ha sin egen dag (`sendt` på svaret), som en rad fra en annen skriver.
+  const egneDager = (Array.isArray(h.svar) ? (h.svar as Handling[]) : []).flatMap((s) =>
+    typeof s.sendt === 'string'
+      ? [{ id: navn.nyId(), hva: 'sendt', dato: s.sendt, gjelder: navn.id(s.navn as string) }]
+      : []
+  );
   if (typeof h.sendt === 'string')
     data.opplysninger = [
       { id: navn.nyId(), hva: 'sendt', dato: h.sendt },
+      ...egneDager,
       ...(typeof h.endringsordre === 'boolean'
         ? [{ id: navn.nyId(), hva: 'endringsordre', oppfylt: h.endringsordre }]
         : []),
