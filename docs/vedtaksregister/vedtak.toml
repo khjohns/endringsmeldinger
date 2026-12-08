@@ -44183,3 +44183,119 @@ navn = "2"
 tekst = '''
 En strek («–»), slik tabellen alt viser et lag foran standpunktet.'''
 forkastet = true
+
+[[gruppe.vedtak]]
+id = "MM-U70"
+dato = 2026-12-08
+hvem = "oppdragsgiver"
+kilde = ["#2762", "#2267"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, i kortform etter spørsmålet i [#2762](https://github.com/khjohns/endringsmeldinger/issues/2762#issuecomment-7486996271), der grunnlaget står i full form. Spørsmålet der ordrett: «`kravetErDetFoersteVarselet` (`kjerne/spor/vederlag/kommando.ts:779`) leser alle rettingene, også rettinger sendt etter dagen et vederlagskrav lagt til oppgir. Eksempel: varselet etter § 34.1.3 lagt til som sendt 30.9 og rettet til 27.9 i et brev 4.10. Et vederlagskrav lagt til som sendt 29.9 med datoen totalentreprenøren ble klar over utgiftene, avvises i dag med `KRAVET_ER_IKKE_VARSELET`. Uten rettingen godtas det.
+
+Rettingen er totalentreprenørens egen opplysning om når varselet faktisk ble sendt (MM-U63), og MM-U59 punkt 8 sier at et *svar* står med datoen som gjaldt dagen det ble sendt. Vedtakene sier ikke uttrykkelig hva som gjelder for totalentreprenørens eget krav lagt til før rettingen. Testen fastholder dagens atferd og sier at den gjør det.
+
+Hvilket varsel er det første for et vederlagskrav lagt til med en dato før totalentreprenørens retting? Hvilket varsel er det første for et vederlagskrav lagt til med en dato før totalentreprenørens retting?»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 08.12, ordrett: «Tilstrekkelig at det vises et sted i grensesnittet, og det gjør det vel alt i brevtråden. Da velger jeg som anbefalt på alle spørsmål». «Som anbefalt» er alternativ A, (a) i spørsmålet. Svaret gjelder spørsmålet og oppfølgingen om at rettingen også bør vises. Oppfølgingen ordrett: «Vil du ha med en setning i vedtaket om at brevet eller visningen for kravet sier at datoen for varselet er rettet, og i hvilket brev? Eller er svaret ditt bare (a)?»'''
+forhold = [{ art = "presiserer", vedtak = "mm-u63" }]
+folge = '''
+Presiserer MM-U63 for et vederlagskrav lagt til før totalentreprenørens retting. Bygges i #2762.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Datoene etter alle rettingene, som i dag. Rettingen sier når varselet faktisk ble sendt, og den gjelder totalentreprenørens egne opplysninger.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Datoene som gjaldt dagen kravet oppgir, som for et svar etter punkt 8.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "MM-U71"
+dato = 2026-12-08
+hvem = "oppdragsgiver"
+kilde = ["#2763", "#2267"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, i kortform etter spørsmålet i [#2763](https://github.com/khjohns/endringsmeldinger/issues/2763#issuecomment-7487351921), der grunnlaget står i full form. Spørsmålet der ordrett: «Kravet 3.10 oppgir 20.9, totalentreprenøren oppgir 28.9 i et brev 4.10, og byggherren legger til et svar sendt 3.10. Skjemaet (`sisteKunnskapsdatoen(u)`) viser 28.9. Kjernen leser svaret med 20.9 (`settKunnskapsdatoene`, U-8 i BF-48). Kontrollsaken, et svar sendt 4.10, gir 28.9 begge steder.
+
+Det lagrede blir ikke feil. Det som avviker, er støtteteksten i skjemaet. U-9 i BF-48 sier at skjemaet viser «totalentreprenørens siste opplysning», men sier ikke hva som gjelder for et svar lagt til. U-8 og MM-U59 punkt 8 peker mot opplysningen som gjaldt dagen svaret ble sendt.
+
+Hvilken dato skal svarskjemaet vise for et svar lagt til med en dato før totalentreprenørens nyeste opplysning? Hvilken dato skal svarskjemaet vise for et svar lagt til med en dato før totalentreprenørens nyeste opplysning?»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 08.12, ordrett: «Tilstrekkelig at det vises et sted i grensesnittet, og det gjør det vel alt i brevtråden. Da velger jeg som anbefalt på alle spørsmål». «Som anbefalt» er alternativ A, (a) i spørsmålet.'''
+forhold = [{ art = "presiserer", vedtak = "mm-u59" }]
+folge = '''
+Presiserer MM-U59 for svarskjemaet. Bygges i #2763.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Opplysningen som gjaldt dagen svaret oppgir, som kjernen leser svaret med (U-8, MM-U59 punkt 8).'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Den siste opplysningen, som i dag, og kanskje med en merknad om at svaret leses med en tidligere dato.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U113"
+dato = 2026-12-08
+hvem = "oppdragsgiver"
+kilde = ["#2766", "#2267"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, i kortform etter spørsmålet i [#2766](https://github.com/khjohns/endringsmeldinger/issues/2766#issuecomment-7488564279), der grunnlaget står i full form. Spørsmålet der ordrett: «1. **Svaret bare på varselet når varselet for kravposten er gitt i et annet brev enn kravversjonen.** Etter VS-U96 punkt 38 kan byggherren svare bare på varselet når kravet selv er varselet for kravposten. Etter punkt 22 er kravet ikke varselet når posten hadde oppgjørsformen i en tidligere kravversjon, eller når et eldre krav sendt utenfor løsningen er varselet. I dag kan byggherren likevel svare bare på varselet i den gjeldende kravversjonen, og brevet sier at svaret gjelder varselet i den kravversjonen.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 08.12, ordrett: «Tilstrekkelig at det vises et sted i grensesnittet, og det gjør det vel alt i brevtråden. Da velger jeg som anbefalt på alle spørsmål». «Som anbefalt» er alternativ A, (a) i spørsmålet.'''
+forhold = [{ art = "presiserer", vedtak = "vs-u96" }]
+folge = '''
+Presiserer VS-U96 punkt 38. Bygges i #2766.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Byggherren kan svare bare på varselet for kravposten også da, og svaret gjelder varselet i brevet der det ble gitt: den første kravversjonen med posten, eller det eldre kravet. Brevet sier det. Begrunnelse: punkt 33 gir byggherren rett til å svare på varselet til byggherren har svart på en kravversjon med det varselet gjelder, og den eldre kravversjonen kan ikke lenger besvares.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Byggherren kan ikke svare bare på varselet for den kravposten, og tar stilling i svaret på kravet.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U114"
+dato = 2026-12-08
+hvem = "oppdragsgiver"
+kilde = ["#2766", "#2267"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, i kortform etter spørsmålet i [#2766](https://github.com/khjohns/endringsmeldinger/issues/2766#issuecomment-7488564279), der grunnlaget står i full form. Spørsmålet der ordrett: «2. **Et krav lagt til som viser til et varsel sendt etter kravet.** Etter VS-U96 punkt 23 kan totalentreprenøren oppgi at varselet for kravposten «alt er gitt», og velge et varsel sendt eller registrert i løsningen. Etter OV-U98 avgjør rekkefølgen utsagnene ble lagt til, sperrene. I dag kan et krav lagt til med en dato vise til et varsel lagt til før det, men oppgitt sendt senere enn kravet. Plikten til å velge varsel gjelder bare varsler sendt samme dag eller før.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 08.12, ordrett: «Tilstrekkelig at det vises et sted i grensesnittet, og det gjør det vel alt i brevtråden. Da velger jeg som anbefalt på alle spørsmål». «Som anbefalt» er alternativ A, (a) i spørsmålet.'''
+forhold = [{ art = "presiserer", vedtak = "vs-u96" }]
+folge = '''
+Presiserer VS-U96 punkt 23. Bygges i #2766.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Et krav lagt til kan bare vise til et varsel sendt samme dag eller før kravet. Begrunnelse: «alt er gitt» forutsetter at varselet kom før kravet, og plikten til å velge leser allerede datoen.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Kravet kan vise til varselet. Byggherren kan bestride datoen (punkt 23).'''
+forkastet = true
