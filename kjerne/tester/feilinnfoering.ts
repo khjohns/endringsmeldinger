@@ -10413,7 +10413,7 @@ const MUTASJONER: Mutasjon[] = [
         'undefined,\n        medSvaret',
       ],
     ],
-    mal: ['kontrollsak: et vederlagssvar lagt til mot påberopelsen som gjaldt'],
+    mal: ['#342: et vederlagssvar lagt til fryses, vises og merkes med svaret på påberopelsen'],
   },
 ];
 
