@@ -72,7 +72,9 @@ import {
 import type { Kjerne } from '../versjon.ts';
 import {
   datoEtterRettingene,
-  medRettingeneTil,
+  sakenNaa,
+  sakenPaaDagen,
+  type SakenPaaDagen,
   sisteRettingFor,
   type Retting,
 } from './rettingen.ts';
@@ -747,23 +749,23 @@ export function sendtFoerGjeldendeSvar(
 }
 
 /**
- * OV-U98: kravversjonen i rekken som var gjeldende på dagen `dag`, etter `kravversjonenGjaldt`, og
+ * OV-U98: kravversjonen i rekken som var gjeldende på dagen, etter `kravversjonenGjaldt`, og
  * den siste av dem når to var det samme dag (OV-U104). Uten dag, for et brev fra løsningen, er det
  * den gjeldende kravversjonen. Et svar lagt til regnes mot påberopelsen slik den var da (#2011).
  */
-export function kravversjonenPaaDagen(u: Utledning, spor: Spor, dag: string | null): Krav | null {
+export function kravversjonenPaaDagen({ saken: u, dag }: SakenPaaDagen, spor: Spor): Krav | null {
   if (dag === null) return u.spor[spor].gjeldendeKrav;
   return u.spor[spor].krav.filter((k) => kravversjonenGjaldt(u, k, dag, () => {})).at(-1) ?? null;
 }
 
 /**
- * OV-U89 punkt 13: saken gjelder en endring i påberopelsen som gjaldt på dagen `dag`, eller den
+ * OV-U89 punkt 13: saken gjelder en endring i påberopelsen som gjaldt på dagen, eller den
  * gjeldende uten dag, så § 34.1.2 ikke krever varsel. Svaret på varselet tilbys ikke og avvises
  * (`hindrerSvaretPaaVarselet`), og vederlaget har etiketten `varsel_kreves_ikke` (OV-U15).
  */
-export function varselEtter3412KrevesIkke(u: Utledning, dag: string | null): boolean {
-  const paaberopelse = kravversjonenPaaDagen(u, 'forhold', dag);
-  return paaberopelse !== null && u.paaberopelserUtenVarsel3412.includes(paaberopelse.id);
+export function varselEtter3412KrevesIkke(p: SakenPaaDagen): boolean {
+  const paaberopelse = kravversjonenPaaDagen(p, 'forhold');
+  return paaberopelse !== null && p.saken.paaberopelserUtenVarsel3412.includes(paaberopelse.id);
 }
 
 /**
@@ -795,18 +797,18 @@ export function forholdssvaretPaaDagen(
 }
 
 /**
- * Svaret på forholdet et svar sendt på dagen `dag` fryses med (`forholdssvaretPaaDagen`), mot
+ * Svaret på forholdet et svar sendt på dagen fryses med (`forholdssvaretPaaDagen`), mot
  * påberopelsen som var gjeldende den dagen. Uten dag er det det gjeldende svaret. Frysingen,
  * forhåndsvisningen og `registreringenStrider` leser det herfra; `samme` får hvert svar på
  * forholdet sendt samme dag (OV-U104).
  */
 export function svaretPaaForholdetPaaDagen(
-  u: Utledning,
-  dag: string | null,
+  p: SakenPaaDagen,
   samme: (forholdssvaret: string) => void = () => {}
 ): Svar | null {
+  const { saken: u, dag } = p;
   if (dag === null) return u.spor.forhold.gjeldendeSvar;
-  const krav = kravversjonenPaaDagen(u, 'forhold', dag);
+  const krav = kravversjonenPaaDagen(p, 'forhold');
   return krav
     ? forholdssvaretPaaDagen(
         u.spor.forhold.svar,
@@ -929,7 +931,8 @@ function registreringenStrider(d: Dokument, u: Utledning, samme: SammeDag): Stri
     const medSvaret = (med: string) => samme(s.id, med);
     // OV-U32, OV-U104: dagen sammenliknes med svarene på forholdet lagene regnes fra (#2057).
     // Med svaret på forholdet i samme brev regnes lagene fra det, uten å sammenlikne dagene (OV-U32).
-    if (s.spor !== 'forhold' && !forholdIBrevet) svaretPaaForholdetPaaDagen(u, sendt, medSvaret);
+    if (s.spor !== 'forhold' && !forholdIBrevet)
+      svaretPaaForholdetPaaDagen(sakenPaaDagen(u, sendt), medSvaret);
     if (krav && (sendt === null || !kravversjonenGjaldt(u, krav, sendt, medSvaret)))
       strider.push({
         element: s.id,
@@ -969,7 +972,9 @@ function egneVarsler(u: Utledning, k: Krav): LestVarsel[] {
 
 const sammenliknesMedVarselet = (hjemmel: Varselhjemmel, k: Krav, u: Utledning): boolean =>
   (datoenSammenliknes(hjemmel) && !erKravpostvarselhjemmel(hjemmel) && varslerEtter(hjemmel, k)) ||
-  (k.spor === 'vederlag' && varslerOgsaaEtter3412(hjemmel) && !varselEtter3412KrevesIkke(u, null));
+  (k.spor === 'vederlag' &&
+    varslerOgsaaEtter3412(hjemmel) &&
+    !varselEtter3412KrevesIkke(sakenNaa(u)));
 
 /** Etter § 32.2 gjelder det registrerte varselet til #1600 er bygget, uten å sammenlikne datoene. */
 const datoenSammenliknes = (hjemmel: Varselhjemmel): boolean => hjemmel !== '32.2';
@@ -1508,7 +1513,7 @@ function settAnnetVarsel(
       erKravpostvarselhjemmel(p.hjemmel)
     )
       return false;
-    if (!foerst.has(p.hjemmel)) foerst.set(p.hjemmel, varseletFoerBrevet(u, p.hjemmel));
+    if (!foerst.has(p.hjemmel)) foerst.set(p.hjemmel, varseletFoerBrevet(sakenNaa(u), p.hjemmel));
     const varsel = foerst.get(p.hjemmel);
     return varsel !== undefined && p.gjelder !== varsel && oppgittEtter(varsel, s);
   };
@@ -2116,6 +2121,12 @@ export function datoenDetBleSendt(
   throw new Error(`${utsagn.id} står ikke i et dokument i journalen.`);
 }
 
+/** Datoen som gjaldt for varselet eller kravet på dagen, etter rettingene sendt til og med den. */
+export const datoenPaaDagen = (
+  p: SakenPaaDagen<Pick<Utledning, 'journal' | 'rettinger'>>,
+  utsagn: Pick<Krav, 'id' | 'dokument'>
+): string | null => datoEtterRettingene(p.rettinger, utsagn.id, datoenDetBleSendt(p.saken, utsagn));
+
 /**
  * Punkt 19 i samlevedtaket for retting av sendt brev (MM-U59): dagen som gjelder for kravet eller
  * varselet etter TEs rettinger, som premiss for nye svar og for det første varselet løsningen
@@ -2271,14 +2282,10 @@ export function varseletFoerSvaret(
 
 /**
  * Varselet en påberopelse etter hjemmelen gjelder i et nytt svar (#766). For et svar lagt til
- * er `sendt` datoen byggherren har oppgitt.
+ * er dagen datoen byggherren har oppgitt.
  */
-export function varseletForNyttSvar(
-  u: Utledning,
-  hjemmel: Enkeltvarselhjemmel,
-  sendt: string | null = null
-): string {
-  const varsel = varseletFoerBrevet(u, hjemmel, sendt);
+export function varseletForNyttSvar(p: SakenPaaDagen, hjemmel: Enkeltvarselhjemmel): string {
+  const varsel = varseletFoerBrevet(p, hjemmel);
   if (varsel === undefined)
     throw new Error(`Et svar kan ikke påberope § ${hjemmel} uten varsel eller krav som varsler.`);
   return varsel;
@@ -2289,14 +2296,14 @@ export function varseletForNyttSvar(
  * `undefined` når saken ikke har noe. Brevteksten for vederlagskravet viser til det (#1824).
  */
 export function varseletFoerBrevet(
-  u: Utledning,
-  hjemmel: Enkeltvarselhjemmel,
-  sendt: string | null = null
+  p: SakenPaaDagen,
+  hjemmel: Enkeltvarselhjemmel
 ): string | undefined {
+  const u = p.saken;
   const s = u.spor[VARSELSPOR[hjemmel]];
   const registrert = s.varsler[hjemmel];
   const varslene = registrert ? [registrert] : [];
-  if (hjemmel === '34.1.2' && !varselEtter3412KrevesIkke(u, sendt)) {
+  if (hjemmel === '34.1.2' && !varselEtter3412KrevesIkke(p)) {
     const andre = new Set([s.varsler['34.1.3']?.id, ...s.kravpostvarsler.map((v) => v.id)]);
     for (const d of dokumenterI(u.journal))
       for (const v of d.utsagn)
@@ -2304,30 +2311,11 @@ export function varseletFoerBrevet(
           varslene.push(v);
   }
   const krav = kravSomVarsler(hjemmel, s, () => true);
-  const medDatoene = medRettingeneTil(u, sendt);
   return varseletFoerSvaret(
     hjemmel,
     varslene,
     krav,
     () => true,
-    (v) => datoenSomGjelder(medDatoene, v)
-  );
-}
-
-/** VS-U100: kan svaret på varselet også ta stilling etter § 34.1.2? */
-export function varseletGjelderOgsaa3412(
-  u: Utledning,
-  gjelder: string,
-  hjemmel: Varselhjemmel | null,
-  sendt: string | null
-): boolean {
-  const { svar, svarUtenforRekken } = u.spor.vederlag;
-  return (
-    (hjemmel === null || varslerOgsaaEtter3412(hjemmel)) &&
-    !varselEtter3412KrevesIkke(u, sendt) &&
-    varseletFoerBrevet(u, '34.1.2', sendt) === gjelder &&
-    ![...svar, ...svarUtenforRekken].some(
-      (s) => sendt === null || !foerDagen(sendt, datoenDetBleSendt(u, s))
-    )
+    (v) => datoenPaaDagen(p, v)
   );
 }

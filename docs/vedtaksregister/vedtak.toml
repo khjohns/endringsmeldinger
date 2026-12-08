@@ -44183,3 +44183,179 @@ navn = "2"
 tekst = '''
 En strek («–»), slik tabellen alt viser et lag foran standpunktet.'''
 forkastet = true
+
+[[gruppe.vedtak]]
+id = "MM-U70"
+dato = 2026-12-08
+hvem = "oppdragsgiver"
+kilde = ["#2762", "#2267"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, i kortform etter spørsmålet i [#2762](https://github.com/khjohns/endringsmeldinger/issues/2762#issuecomment-7486996271), der grunnlaget står i full form. Spørsmålet der ordrett: «`kravetErDetFoersteVarselet` (`kjerne/spor/vederlag/kommando.ts:779`) leser alle rettingene, også rettinger sendt etter dagen et vederlagskrav lagt til oppgir. Eksempel: varselet etter § 34.1.3 lagt til som sendt 30.9 og rettet til 27.9 i et brev 4.10. Et vederlagskrav lagt til som sendt 29.9 med datoen totalentreprenøren ble klar over utgiftene, avvises i dag med `KRAVET_ER_IKKE_VARSELET`. Uten rettingen godtas det.
+
+Rettingen er totalentreprenørens egen opplysning om når varselet faktisk ble sendt (MM-U63), og MM-U59 punkt 8 sier at et *svar* står med datoen som gjaldt dagen det ble sendt. Vedtakene sier ikke uttrykkelig hva som gjelder for totalentreprenørens eget krav lagt til før rettingen. Testen fastholder dagens atferd og sier at den gjør det.
+
+Hvilket varsel er det første for et vederlagskrav lagt til med en dato før totalentreprenørens retting?»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 08.12, ordrett: «Tilstrekkelig at det vises et sted i grensesnittet, og det gjør det vel alt i brevtråden. Da velger jeg som anbefalt på alle spørsmål». «Som anbefalt» er alternativ A, (a) i spørsmålet. Svaret kom etter en oppfølging fra orkestratoren, ordrett: «Vil du ha med en setning i vedtaket om at brevet eller visningen for kravet sier at datoen for varselet er rettet, og i hvilket brev? Eller er svaret ditt bare (a)?»'''
+forhold = [{ art = "presiserer", vedtak = "mm-u63" }]
+folge = '''
+Presiserer MM-U63 for et vederlagskrav lagt til før totalentreprenørens retting. Bygges i #2762.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+datoene etter alle rettingene, som i dag. Rettingen sier når varselet faktisk ble sendt, og den gjelder totalentreprenørens egne opplysninger.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Datoene som gjaldt dagen kravet oppgir, som for et svar etter punkt 8.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "MM-U71"
+dato = 2026-12-08
+hvem = "oppdragsgiver"
+kilde = ["#2763", "#2267"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, i kortform etter spørsmålet i [#2763](https://github.com/khjohns/endringsmeldinger/issues/2763#issuecomment-7487351921), der grunnlaget står i full form. Spørsmålet der ordrett: «Kravet 3.10 oppgir 20.9, totalentreprenøren oppgir 28.9 i et brev 4.10, og byggherren legger til et svar sendt 3.10. Skjemaet (`sisteKunnskapsdatoen(u)`) viser 28.9. Kjernen leser svaret med 20.9 (`settKunnskapsdatoene`, U-8 i BF-48). Kontrollsaken, et svar sendt 4.10, gir 28.9 begge steder.
+
+Det lagrede blir ikke feil. Det som avviker, er støtteteksten i skjemaet. U-9 i BF-48 sier at skjemaet viser «totalentreprenørens siste opplysning», men sier ikke hva som gjelder for et svar lagt til. U-8 og MM-U59 punkt 8 peker mot opplysningen som gjaldt dagen svaret ble sendt.
+
+Hvilken dato skal svarskjemaet vise for et svar lagt til med en dato før totalentreprenørens nyeste opplysning?»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 08.12, ordrett: «Tilstrekkelig at det vises et sted i grensesnittet, og det gjør det vel alt i brevtråden. Da velger jeg som anbefalt på alle spørsmål». «Som anbefalt» er alternativ A, (a) i spørsmålet.'''
+forhold = [{ art = "presiserer", vedtak = "mm-u59" }]
+folge = '''
+Presiserer MM-U59 for svarskjemaet. Bygges i #2763.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+opplysningen som gjaldt dagen svaret oppgir, som kjernen leser svaret med (U-8, MM-U59 punkt 8).'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Den siste opplysningen, som i dag, og kanskje med en merknad om at svaret leses med en tidligere dato.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U113"
+dato = 2026-12-08
+hvem = "oppdragsgiver"
+kilde = ["#2766", "#2267"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, i kortform etter spørsmålet i [#2766](https://github.com/khjohns/endringsmeldinger/issues/2766#issuecomment-7488564279), der grunnlaget står i full form. Spørsmålet der ordrett: «1. **Svaret bare på varselet når varselet for kravposten er gitt i et annet brev enn kravversjonen.** Etter VS-U96 punkt 38 kan byggherren svare bare på varselet når kravet selv er varselet for kravposten. Etter punkt 22 er kravet ikke varselet når posten hadde oppgjørsformen i en tidligere kravversjon, eller når et eldre krav sendt utenfor løsningen er varselet. I dag kan byggherren likevel svare bare på varselet i den gjeldende kravversjonen, og brevet sier at svaret gjelder varselet i den kravversjonen.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 08.12, ordrett: «Tilstrekkelig at det vises et sted i grensesnittet, og det gjør det vel alt i brevtråden. Da velger jeg som anbefalt på alle spørsmål». «Som anbefalt» er alternativ A, (a) i spørsmålet.'''
+forhold = [{ art = "utvider", vedtak = "vs-u96" }]
+folge = '''
+Utvider VS-U96 punkt 38. Bygges i #2766.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Byggherren kan svare bare på varselet for kravposten også da, og svaret gjelder varselet i brevet der det ble gitt: den første kravversjonen med posten, eller det eldre kravet. Brevet sier det. Begrunnelse: punkt 33 gir byggherren rett til å svare på varselet til byggherren har svart på en kravversjon med det varselet gjelder, og den eldre kravversjonen kan ikke lenger besvares.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Byggherren kan ikke svare bare på varselet for den kravposten, og tar stilling i svaret på kravet.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U114"
+dato = 2026-12-08
+hvem = "oppdragsgiver"
+kilde = ["#2766", "#2267"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, i kortform etter spørsmålet i [#2766](https://github.com/khjohns/endringsmeldinger/issues/2766#issuecomment-7488564279), der grunnlaget står i full form. Spørsmålet der ordrett: «2. **Et krav lagt til som viser til et varsel sendt etter kravet.** Etter VS-U96 punkt 23 kan totalentreprenøren oppgi at varselet for kravposten «alt er gitt», og velge et varsel sendt eller registrert i løsningen. Etter OV-U98 avgjør rekkefølgen utsagnene ble lagt til, sperrene. I dag kan et krav lagt til med en dato vise til et varsel lagt til før det, men oppgitt sendt senere enn kravet. Plikten til å velge varsel gjelder bare varsler sendt samme dag eller før.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 08.12, ordrett: «Tilstrekkelig at det vises et sted i grensesnittet, og det gjør det vel alt i brevtråden. Da velger jeg som anbefalt på alle spørsmål». «Som anbefalt» er alternativ A, (a) i spørsmålet.'''
+forhold = [{ art = "snevrer inn", vedtak = "vs-u96" }]
+folge = '''
+Snevrer inn VS-U96 punkt 23. Bygges i #2766.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Et krav lagt til kan bare vise til et varsel sendt samme dag eller før kravet. Begrunnelse: «alt er gitt» forutsetter at varselet kom før kravet, og plikten til å velge leser allerede datoen.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Kravet kan vise til varselet. Byggherren kan bestride datoen (punkt 23).'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U115"
+dato = 2026-12-08
+hvem = "oppdragsgiver"
+kilde = ["#2766", "#2786"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, etter spørsmålet fra økta som bygger #2766 (PR #2786). Ordrett: «5. Hvilket brev er varselet for kravposten når en kravversjon får rettet datoen sin til før de andre? (PR #2786) Forløpet er slik: 1. Kravversjon K1 i rekken er sendt 30.9 og har kravposten P1 som regningsarbeid. 2. Et eldre krav E1, sendt utenfor løsningen 26.9, har også P1. 3. Kravversjon K2 i rekken er sendt 2.10, også med P1. 4. Totalentreprenøren retter datoen for K2 til 25.9. E1 er ikke lenger varselet, fordi K2 nå er sendt før E1. Da sier første setning i VS-U96 punkt 22 at kravet er varselet når kravposten ikke hadde oppgjørsformen «i en tidligere kravversjon». Verken punkt 22, MM-U63 eller MM-U70 sier om «tidligere» leses etter rekkefølgen i rekken eller etter datoen som gjelder etter rettingen. I dag står kravposten uten varsel. Valget endrer ikke hva som står om noen kravpost i et brev som allerede er sendt.» Alternativene A, B og C ble lagt fram med A som anbefalt. Oppdragsgiver spurte ordrett: «5 : hvorfor er a anbefalt? Er ikke den første mulige datoen da K2?» Orkestratoren svarte, ordrett i utdrag: «Ja, du har rett. Jeg anbefaler (b) i stedet. (a) henger heller ikke sammen. Forløpet bruker datoen til å slå fast at E1 (26.9) ikke er varselet, fordi K2 (rettet til 25.9) er sendt før. Med (a) bytter det så til rekkefølgen og peker på K1 (30.9), som er sendt etter E1.» Orkestratoren foreslo så vedtaksteksten i alternativ B, som er (b) skrevet ut.'''
+valgt = "B"
+svar = '''
+Oppdragsgiver 08.12, ordrett: «Ja. Er det andre vedtak som fører dette prinsippet feil?» Svaret er ja til forslaget, alternativ B.'''
+forhold = [{ art = "presiserer", vedtak = "vs-u96" }]
+folge = '''
+Presiserer VS-U96 punkt 22. Bygges i #2766.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+«Tidligere kravversjon» leses etter rekkefølgen i rekken. K1, den første kravversjonen i rekken med kravposten, er varselet. Slik leser brevet og kommandoen det i dag (VS-U49, KA-U75). Retting av datoer flytter da ikke hvilken kravversjon i rekken som kom først. Det er i tråd med OV-U98 og OV-U123: rekkefølgen brevene ble lagt til i, avgjør.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+«Tidligere kravversjon» i VS-U96 punkt 22 leses etter datoen som gjelder etter totalentreprenørens rettinger. Kravversjonen med kravposten som etter rettingene er sendt først, er varselet.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Kravposten står uten varsel som i dag, og spørsmålet føres som et eget issue.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U116"
+dato = 2026-12-08
+hvem = "oppdragsgiver"
+kilde = ["#2766", "#2786"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, etter at oppdragsgiver spurte ordrett «Er det andre vedtak som fører dette prinsippet feil?» da VS-U115 ble vedtatt. En subagent kartla vedtakene. Funnene ble lagt fram slik, ordrett: «1. OV-U123 punkt 14. «Ellers avgjør rekkefølgen utsagnene ble lagt til i løsningen, sperrene og hva som er gjeldende.» Det er riktig for sperrene og for hva som er gjeldende. Men punktet kan leses som at rekkefølgen også avgjør hvilket brev som kom først. 2. VS-U113 (vedtatt i dag). «Den første kravversjonen med posten» står uten målestokk. 3. VS-U86 punkt 6–10 og VS-U98 (varslingsdatoen). Her står «det første fristkravet», «den første kravversjonen» og «En senere kravversjon flytter ikke varselet». MM-U63 dekker innholdet, men ordlyden kan leses som plassen i rekken.» Spørsmålet ordrett: «6. Prinsippet for «første», «tidligere» og «senere».» Hva valget styrer, ordrett: «hvordan løsningen leser disse ordene i vedtakene som gjelder i dag. Etter MM-U63 skal ingen atferd endres utover det VS-U115 alt endrer. Endringen gjør at vedtakene sier det samme som atferden.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 08.12, ordrett: «6a, ikke merge #2789 - synes det blir mye bruk av vertikal plass. jeg vurderer den senere. merge #2793, 2794 - som 2789: ikke noe vits å jobbe med nå». «6a» er alternativ A.'''
+forhold = [{ art = "presiserer", vedtak = "ov-u123" }, { art = "presiserer", vedtak = "vs-u86" }, { art = "presiserer", vedtak = "vs-u98" }, { art = "presiserer", vedtak = "vs-u113" }]
+folge = '''
+Presiserer OV-U123 punkt 14, VS-U86 punkt 6–10, VS-U98 og VS-U113.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Hvilket krav, hvilken kravversjon eller hvilket varsel som er det første, et tidligere eller et senere, avgjøres etter datoen som gjelder etter totalentreprenørens rettinger (MM-U63, MM-U70, VS-U115), ikke etter rekkefølgen brevene ble lagt til. Rekkefølgen avgjør fortsatt sperrene og hva som er gjeldende (OV-U123 punkt 14–17). Et svar leses med opplysningene som gjaldt dagen det ble sendt, og et sendt brev betyr det det sa da (MM-U50).'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Bare VS-U115 nå. Presiseringen av de tre tas inn i neste samlevedtak for temaene (#1534 og #2541).'''
+forkastet = true

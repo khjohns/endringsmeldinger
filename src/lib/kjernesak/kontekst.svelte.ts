@@ -57,10 +57,21 @@ export {
   varseletFoerBrevet,
 } from '#kjerne/utledning/utled.ts';
 /**
- * Rettingene sendt til og med dagen et svar lagt til oppgir (OV-U98), for svarskjemaet i Varden, og
- * datoen etter rettingene for et varsel i tidslinja (U-8 i BF-52).
+ * Saken slik den var dagen et svar lagt til oppgir (OV-U98), for svarskjemaet i Varden, og datoen
+ * etter rettingene for et varsel i tidslinja (U-8 i BF-52).
  */
-export { datoEtterRettingene, medRettingeneTil } from '#kjerne/utledning/rettingen.ts';
+import { sakenPaaDagen, type SakenPaaDagen } from '#kjerne/utledning/rettingen.ts';
+import type { Utledning } from '#kjerne/utledning/utled.ts';
+export { datoEtterRettingene, sakenNaa } from '#kjerne/utledning/rettingen.ts';
+export { sakenPaaDagen, type SakenPaaDagen };
+/**
+ * Utledningen med rettingene sendt til og med dagen, for oppslagene i visningen som tar utledningen
+ * (`rettetDato`, `varseletForKravposten`, `varseleneIEldreKrav`).
+ */
+export const medRettingenePaaDagen = (p: SakenPaaDagen): Utledning => ({
+  ...p.saken,
+  rettinger: [...p.rettinger],
+});
 /** G-2 i BF-49: feltene med tekst fra løsningen, som et krav og et svar lagt til ikke har (OV-U80). */
 export { KRAVTEKSTENE, SVARTEKSTENE } from '#kjerne/kommandoer/kommando.ts';
 
@@ -367,7 +378,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     if (!utledning) return null;
     if (utkast.spor !== spor) throw new Error(`Utkastet gjelder ${utkast.spor}, ikke ${spor}`);
     try {
-      return lagForUtkastet(utkast, utledning, kjerne.regler, sendt);
+      return lagForUtkastet(utkast, sakenPaaDagen(utledning, sendt), kjerne.regler);
     } catch (e) {
       console.error(e);
       return null;

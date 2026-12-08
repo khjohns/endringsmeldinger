@@ -23,6 +23,7 @@ import type { Utledning } from '../utledning/utled.ts';
 import { varsleneIVederlaget } from '../utledning/visning.ts';
 import { SOM_BREV } from './brevet.ts';
 import { type Data, laast, PAABEROPELSE, sak, svar } from './brevsak.ts';
+import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 
 type Sak = ReturnType<typeof sak>;
 
@@ -128,8 +129,8 @@ describe('punkt 1 i #2766: rekkefølgen mellom de eldre kravene etter en retting
   it('`eldreKravFoer`, som `varseletForKravposten` leser, ordner etter datoen på dagen K4 ble sendt (A1 i #2509)', () => {
     const { s, k2, k3, sendt } = medRettingEtterKravet('2026-09-29');
     const u = s.u();
-    expect(eldreKravFoer(u, sendt).map((k) => k.id)).toEqual([k2, k3]);
-    expect(eldreKravFoer(u, null).map((k) => k.id)).toEqual([k3, k2]);
+    expect(eldreKravFoer(sakenPaaDagen(u, sendt)).map((k) => k.id)).toEqual([k2, k3]);
+    expect(eldreKravFoer(sakenNaa(u)).map((k) => k.id)).toEqual([k3, k2]);
   });
 
   it('kontrollsak: rettes K2 til 27.9, før K3, er K2 varselet alle stedene', () => {

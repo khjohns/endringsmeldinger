@@ -9,7 +9,11 @@ import { medHardeMellomrom, punkteneMedBegrunnelse } from '#kjerne/frosset/tekst
 import type { Tema } from '#kjerne/frosset/brevdeler.ts';
 import type { Avsnitt, Spor } from '#kjerne/typer.ts';
 import type { Enkeltvarselhjemmel, Utledning } from '#kjerne/utledning/utled.ts';
-import { varseletFoerBrevet } from '#lib/kjernesak/kontekst.svelte.ts';
+import {
+  medRettingenePaaDagen,
+  varseletFoerBrevet,
+  type SakenPaaDagen,
+} from '#lib/kjernesak/kontekst.svelte.ts';
 import { brevet, rettetDato, utenNummeret, type Brevet } from './lesing';
 import type { Mangel } from './mangler';
 
@@ -183,12 +187,13 @@ export const kravetSendt = (b: Brevet): string | null =>
  * `paaDagen`. Er varselet kravet selv, er det ikke med en gang til (U-6 i BF-50, MM-U63).
  */
 export function rettedeDatoer(
-  paaDagen: Utledning,
+  paaDagen: SakenPaaDagen,
   kravId: string | undefined,
   hjemmel: Enkeltvarselhjemmel
 ) {
-  const krav = kravId ? rettetDato(paaDagen, kravId) : null;
+  const medDatoene = medRettingenePaaDagen(paaDagen);
+  const krav = kravId ? rettetDato(medDatoene, kravId) : null;
   const varselId = varseletFoerBrevet(paaDagen, hjemmel);
-  const varsel = varselId && varselId !== kravId ? rettetDato(paaDagen, varselId) : null;
+  const varsel = varselId && varselId !== kravId ? rettetDato(medDatoene, varselId) : null;
   return { krav, varsel };
 }

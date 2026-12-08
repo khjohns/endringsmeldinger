@@ -1,7 +1,7 @@
 # Sparringen om versjon 3 av spørsmålene i BF-06
 
 ChatGPTs vurdering av versjon 3 av [spørsmålsfila](BF-06-sporsmal.md) (commit `5f5fbd3`), lagret
-ordrett etter «Juridisk sparring» i [vedtaksskillen](../../../.claude/skills/vedtak/SKILL.md).
+ordrett etter «Juridisk sparring» i [kontrollene før spørsmålene stilles](../../../.claude/skills/vedtak/kontroller.md).
 Vurderingen gjelder først når oppdragsgiver slutter seg til den. Hvordan den er prøvd mot
 vedtakene og ført inn, står under «Endret i versjon 4» i spørsmålsfila. Mottatt 03.11.
 

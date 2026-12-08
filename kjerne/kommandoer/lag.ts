@@ -9,21 +9,15 @@ import { lagIForholdet, type LagIForholdet } from '../spor/forhold/kommando.ts';
 import { lagIFristen, type LagIFristen } from '../spor/frist/kommando.ts';
 import { lagIVederlaget, type LagIVederlaget } from '../spor/vederlag/kommando.ts';
 import type { Spor } from '../typer.ts';
-import type { Utledning } from '../utledning/utled.ts';
+import type { SakenPaaDagen } from '../utledning/rettingen.ts';
 import type { Svarutkast } from './kommando.ts';
 
 /**
- * Lagene i et svarutkast i ett spor, med sporets egen type for lagene (`Utkastlag`). `sendt` er
- * dagen et svar lagt til ble sendt, og `null` for et svar fra løsningen. Lagene fra forholdet leses
- * på dagen (`lageneIUtkastet`), og kravversjonen er den utkastet gjelder (`kravetUtkastetGjelder`,
- * D-7 i BF-49).
+ * Lagene i et svarutkast i ett spor, med sporets egen type for lagene (`Utkastlag`). Lagene fra
+ * forholdet leses på dagen (`lageneIUtkastet`), og kravversjonen er den utkastet gjelder
+ * (`kravetUtkastetGjelder`, D-7 i BF-49).
  */
-export type Sporslag<L> = (
-  utkast: Svarutkast,
-  u: Utledning,
-  regler: Regelsett,
-  sendt: string | null
-) => L;
+export type Sporslag<L> = (utkast: Svarutkast, p: SakenPaaDagen, regler: Regelsett) => L;
 
 const LAG: Record<Spor, Sporslag<LagIForholdet | LagIVederlaget | LagIFristen>> = {
   forhold: lagIForholdet,
@@ -34,34 +28,29 @@ const LAG: Record<Spor, Sporslag<LagIForholdet | LagIVederlaget | LagIFristen>> 
 /** Lagene i svarutkastet, med sporets type. */
 export function lagForUtkastet(
   utkast: Svarutkast & { spor: 'vederlag' },
-  u: Utledning,
-  regler: Regelsett,
-  sendt?: string | null
+  p: SakenPaaDagen,
+  regler: Regelsett
 ): LagIVederlaget;
 export function lagForUtkastet(
   utkast: Svarutkast & { spor: 'frist' },
-  u: Utledning,
-  regler: Regelsett,
-  sendt?: string | null
+  p: SakenPaaDagen,
+  regler: Regelsett
 ): LagIFristen;
 export function lagForUtkastet(
   utkast: Svarutkast & { spor: 'forhold' },
-  u: Utledning,
-  regler: Regelsett,
-  sendt?: string | null
+  p: SakenPaaDagen,
+  regler: Regelsett
 ): LagIForholdet;
 export function lagForUtkastet(
   utkast: Svarutkast,
-  u: Utledning,
-  regler: Regelsett,
-  sendt?: string | null
+  p: SakenPaaDagen,
+  regler: Regelsett
 ): LagIForholdet | LagIVederlaget | LagIFristen;
 export function lagForUtkastet(
   utkast: Svarutkast,
-  u: Utledning,
-  regler: Regelsett,
-  sendt: string | null = null
+  p: SakenPaaDagen,
+  regler: Regelsett
 ): LagIForholdet | LagIVederlaget | LagIFristen {
   const lag = iSporet(LAG, utkast.spor);
-  return lag(utkast, u, regler, sendt);
+  return lag(utkast, p, regler);
 }

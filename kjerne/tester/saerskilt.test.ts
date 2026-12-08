@@ -37,6 +37,7 @@ import {
   utenFelt,
   beloepene,
 } from './brevsak.ts';
+import { sakenNaa } from '../utledning/rettingen.ts';
 
 describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–OV-U25, #1047)', () => {
   const sendVarsel = { type: 'send_varsel', varsler: [{ hjemmel: '34.1.3' }] };
@@ -179,16 +180,18 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
     const medPost = s.krav('vederlag');
     s.send('TE', vederlagskrav(tilbud(160000, { saerskilt: post })));
     expect(medPost).not.toBe(uten);
-    expect(varseletForNyttSvar(s.u(), '34.1.3')).toBe(medPost);
+    expect(varseletForNyttSvar(sakenNaa(s.u()), '34.1.3')).toBe(medPost);
     // Etter § 34.1.2 er det fortsatt det første vederlagskravet (OV-U5).
-    expect(varseletForNyttSvar(s.u(), '34.1.2')).toBe(uten);
+    expect(varseletForNyttSvar(sakenNaa(s.u()), '34.1.2')).toBe(uten);
     // MM-U1: det utledede varselet låses ikke; et registrert varsel går foran (OV-U24).
     const registrert = s.send('TE', registrer('34.1.3'));
-    expect(varseletForNyttSvar(s.u(), '34.1.3')).toBe((registrert.data.utsagn as Data[])[0].id);
+    expect(varseletForNyttSvar(sakenNaa(s.u()), '34.1.3')).toBe(
+      (registrert.data.utsagn as Data[])[0].id
+    );
   });
 
   it('uten krav med posten og uten varsel finnes det ikke noe varsel etter § 34.1.3 (OV-U24)', () => {
-    expect(() => varseletForNyttSvar(sakMedKrav().u(), '34.1.3')).toThrow('§ 34.1.3');
+    expect(() => varseletForNyttSvar(sakenNaa(sakMedKrav().u()), '34.1.3')).toThrow('§ 34.1.3');
   });
 
   describe('posten med oppgjørsform som en kravpost (OV-U106, OV-U107, #1294)', () => {

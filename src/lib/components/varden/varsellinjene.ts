@@ -12,6 +12,7 @@ import {
   akseptfristen,
   datoEtterRettingene,
   datoenSomGjelder,
+  sakenNaa,
   varseletFoerBrevet,
   varsleneISporet,
   varsleneIVederlaget,
@@ -79,7 +80,7 @@ export function varsellinjeneIFristen(u: Utledning, alle: readonly Brevet[]): Va
       sendt: datoEtterRettingene(u.rettinger, v.id, v.sendt),
     })
   );
-  const k = kravet(s, varseletFoerBrevet(u, '33.4'));
+  const k = kravet(s, varseletFoerBrevet(sakenNaa(u), '33.4'));
   const iKravet: Varselet[] = k
     ? [
         {
@@ -107,7 +108,7 @@ export function varsellinjeneIForholdet(
   regler: Regelsett = GJELDENDE_REGLER
 ): Varsellinje[] {
   const s = u.spor.forhold;
-  const id = varseletFoerBrevet(u, '32.2');
+  const id = varseletFoerBrevet(sakenNaa(u), '32.2');
   const registrert = s.varsler['32.2'];
   const k = kravet(s, id);
   // Som i fristen står varselet lagt til alltid, og påberopelsen når den er varselet.

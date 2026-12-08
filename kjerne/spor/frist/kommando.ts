@@ -4,13 +4,7 @@
  * `regler/frist.ts`.
  */
 
-import {
-  dagenSendt,
-  dokumenterI,
-  erRegistrert,
-  foerDagen,
-  standpunkterISvaret,
-} from '../../format/leser.ts';
+import { erRegistrert, standpunkterISvaret } from '../../format/leser.ts';
 import { omtalen } from '../../frosset/brevdeler.ts';
 import { feilI, objekt } from '../../format/skjema.ts';
 import type { Subsidiaergrunn } from '../../regler/forhold.ts';
@@ -22,7 +16,8 @@ import {
   varseletForNyttSvar,
   type Utledning,
 } from '../../utledning/utled.ts';
-import { innsigelseneFoer } from '../../utledning/innsigelser.ts';
+import { innsigelseneFoer, svarenePaaKravFoer } from '../../utledning/innsigelser.ts';
+import type { SakenPaaDagen } from '../../utledning/rettingen.ts';
 import {
   avvis,
   type Avvisning,
@@ -107,10 +102,9 @@ const utdypningIFristen = (): Avvisning | null =>
  */
 function fristsperre(
   k: Extract<Kommando, { type: 'krav' }>,
-  u: Utledning,
-  sendt: string | null
+  { saken, dag }: SakenPaaDagen
 ): Avvisning | null {
-  const { tidligere, andre } = kravversjoneneKravetProevesMot(u, 'frist', sendt);
+  const { tidligere, andre } = kravversjoneneKravetProevesMot(saken, 'frist', dag);
   const strid = fristeneStrider(
     k.innhold as Parameters<typeof fristeneStrider>[0],
     tidligere,
@@ -189,12 +183,12 @@ export const FORUTSETNINGER_I_FRISTEN = {
 } satisfies Sporsforutsetninger;
 
 /** Standpunktene i fristen (`STANDPUNKTER`). */
-export const STANDPUNKTER_I_FRISTEN: Sporsstandpunkter = (v, krav, u, nyId) =>
+export const STANDPUNKTER_I_FRISTEN: Sporsstandpunkter = (v, krav, p, nyId) =>
   standpunkterIFristen(
     v,
     krav,
-    () => varseletForNyttSvar(u, '33.4'),
-    foresporselForFristsvar(u),
+    () => varseletForNyttSvar(p, '33.4'),
+    foresporselForFristsvar(p.saken),
     nyId
   );
 
@@ -213,12 +207,16 @@ export function fristvarseletSvaretGjelder(
 /**
  * VS-U96 punkt 38: varselet etter § 33.4 et svar bare på varselet i kravversjonen `gjelder` gjelder,
  * når kravet selv er varselet (punkt 7), ellers `null`. Varselet er det første kravet som varsler,
- * som i svaret på kravet (`varseletForNyttSvar`).
+ * som i svaret på kravet (`varseletForNyttSvar`), med datoene som gjaldt dagen svaret ble sendt
+ * (MM-U59 punkt 8, OV-U98).
  */
-export function fristvarseletIKravet(u: Utledning, gjelder: string): Svaretsvarsel<'33.4'> | null {
-  const sporet = u.spor.frist;
+export function fristvarseletIKravet(
+  p: SakenPaaDagen,
+  gjelder: string
+): Svaretsvarsel<'33.4'> | null {
+  const sporet = p.saken.spor.frist;
   if (!sporet.krav.some((k) => k.id === gjelder)) return null;
-  const v = varseletFoerBrevet(u, '33.4');
+  const v = varseletFoerBrevet(p, '33.4');
   return v !== undefined && v !== sporet.varsler['33.4']?.id ? { id: v, hjemmel: '33.4' } : null;
 }
 
@@ -227,16 +225,15 @@ export function fristvarseletIKravet(u: Utledning, gjelder: string): Svaretsvars
  * fristforlengelse, med brevet den først ble gjort gjeldende i, eller `null` (VS-U96 punkt 34,
  * samlevedtaket for varslene, versjon 4, punkt 6, 7, 9 og 10). Varselet er det et nytt svar
  * gjelder (`varseletForNyttSvar`), eller `varsel` for et svar på et varsel (VS-U110). Et svar lagt
- * til, sendt på dagen `sendt`, leser svarene sendt til og med den dagen (OV-U104).
+ * til leser svarene sendt til og med dagen det ble sendt (OV-U104).
  */
 export function innsigelsenMotFristvarselet(
-  u: Utledning,
-  sendt: string | null,
+  p: SakenPaaDagen,
   varsel?: string
 ): { gjelder: string; dokument: string } | null {
-  const gjelder = varsel ?? varseletFoerBrevet(u, '33.4');
+  const gjelder = varsel ?? varseletFoerBrevet(p, '33.4');
   if (gjelder === undefined) return null;
-  const dokument = innsigelseneFoer(u, 'frist', { sendt, medSammeDag: true }).find(
+  const dokument = innsigelseneFoer(p, 'frist').find(
     (x) => x.hjemmel === '33.4' && x.gjelder === gjelder
   )?.dokument;
   return dokument === undefined ? null : { gjelder, dokument };
@@ -244,16 +241,15 @@ export function innsigelsenMotFristvarselet(
 
 /**
  * VS-U96 punkt 32 og 33: det som hindrer byggherrens svar på varselet `gjelder` etter § 33.4, eller
- * et nytt svar som erstatter det forrige (`hva`). Et svar lagt til, sendt på dagen `sendt`, prøves
- * mot byggherrens svar på kravene sendt til og med den dagen (OV-U98).
+ * et nytt svar som erstatter det forrige (`hva`). Et svar lagt til prøves mot byggherrens svar på
+ * kravene sendt til og med dagen det ble sendt (`svarenePaaKravFoer`, OV-U98).
  */
 export function hindrerSvaretPaaFristvarselet(
-  u: Utledning,
+  p: SakenPaaDagen,
   gjelder: string,
-  hva: 'Svaret' | 'Revisjonen',
-  sendt: string | null
+  hva: 'Svaret' | 'Revisjonen'
 ): Avvisning | null {
-  const sporet = u.spor.frist;
+  const sporet = p.saken.spor.frist;
   if (sporet.trukket) return avvis('KRAV_TRUKKET', 'Kravet er trukket.');
   // VS-U96 punkt 33 og 38: svarene bare på varselet i kravet er én kjede (`svarkjeden`).
   const bare = sporet.krav.some((k) => k.id === gjelder);
@@ -265,16 +261,7 @@ export function hindrerSvaretPaaFristvarselet(
   if (hva === 'Revisjonen' && !forrige)
     return avvis('INGEN_SVAR', 'Det finnes ikke noe svar på varselet å erstatte.');
   // VS-U96 punkt 33: ethvert svar med virkning på et krav i fristen.
-  const medVirkning = new Set([...sporet.svar, ...sporet.svarUtenforRekken].map((x) => x.id));
-  if (!medVirkning.size) return null;
-  const besvart = [...dokumenterI(u.journal)].some((d) =>
-    d.svar.some(
-      (x) =>
-        medVirkning.has(x.id) &&
-        (sendt === null || !foerDagen(sendt, dagenSendt({ id: x.id, dokument: d.id }, d) ?? ''))
-    )
-  );
-  return besvart
+  return svarenePaaKravFoer(p, 'frist').length
     ? avvis(
         'KRAVET_ER_BESVART',
         `${hva} kan ikke gjelde varselet, fordi byggherren har svart på kravet om fristforlengelse. Byggherren tar stilling til varselet i svaret på kravet.`
@@ -347,9 +334,10 @@ function spoersmaaletFor(s: Standpunkt): Fristspoersmaal | null {
  * Vurderingene i utkastet med hvert ubesvart spørsmål regelsettet stiller (`paakrevdeSpoersmaal`),
  * besvart uten innsigelse (S1-A), og spørsmålene som var ubesvart (#1925, KA-U78). Står
  * byggherrens innsigelse mot varselet etter § 33.4 før svaret, er spørsmålet om varselet besvart
- * med innsigelsen (`innsigelsenMotFristvarselet`). `sendt` er dagen et svar lagt til ble sendt.
+ * med innsigelsen (`innsigelsenMotFristvarselet`).
  */
-function utfylt(v: Svarutkast['vurderinger'], u: Utledning, sendt: string | null, krav: Krav) {
+function utfylt(v: Svarutkast['vurderinger'], p: SakenPaaDagen, krav: Krav) {
+  const u = p.saken;
   const paakrevde = paakrevdeSpoersmaal(fristkravet(0, foresporselForFristsvar(u))).map(
     ([felt]) => felt
   );
@@ -365,7 +353,7 @@ function utfylt(v: Svarutkast['vurderinger'], u: Utledning, sendt: string | null
   if (!ikkeSvar || !mangler(v.foresporsel_svar_ok)) delete utfylt.begrunnelse_ikke_svar;
   for (const felt of ubesvart) utfylt[felt] = true;
   // VS-U96 punkt 34.
-  if (ubesvart.has('frist_varsel_ok') && innsigelsenMotFristvarselet(u, sendt))
+  if (ubesvart.has('frist_varsel_ok') && innsigelsenMotFristvarselet(p))
     utfylt.frist_varsel_ok = false;
   if (utfylt.spesifisert_krav_ok === false && Array.isArray(v.frister))
     utfylt.frister = v.frister.map((r: unknown) =>
@@ -388,16 +376,12 @@ function utfylt(v: Svarutkast['vurderinger'], u: Utledning, sendt: string | null
  * dagene som er vurdert (#1796). Kaster `UgyldigVurdering` når vurderingene av
  * fristene ikke er én per frist i kravet.
  */
-export function lagIFristen(
-  utkast: Svarutkast,
-  u: Utledning,
-  regler: Regelsett,
-  sendt: string | null
-): LagIFristen {
-  const krav = kravetUtkastetGjelder(u, utkast, sendt);
-  const { v, ubesvart, paakrevde } = utfylt(utkast.vurderinger, u, sendt, krav);
+export function lagIFristen(utkast: Svarutkast, p: SakenPaaDagen, regler: Regelsett): LagIFristen {
+  const u = p.saken;
+  const krav = kravetUtkastetGjelder(p, utkast);
+  const { v, ubesvart, paakrevde } = utfylt(utkast.vurderinger, p, krav);
   let n = 0;
-  const lagret = STANDPUNKTER_I_FRISTEN(v, krav, u, () => `utkast-${n++}`);
+  const lagret = STANDPUNKTER_I_FRISTEN(v, krav, p, () => `utkast-${n++}`);
   const utregning = {
     frister: innholdIFristen(krav).frister.map((f) => ({
       gjelder: f.id,
@@ -410,13 +394,7 @@ export function lagIFristen(
     standpunkter: standpunkterISvaret('frist', { standpunkter: lagret, utregning }),
     utregning,
   };
-  const { grunner, virkning, lag, etikett, iBrevet } = lageneIUtkastet(
-    svar,
-    krav,
-    u,
-    regler,
-    sendt
-  );
+  const { grunner, virkning, lag, etikett, iBrevet } = lageneIUtkastet(svar, krav, p, regler);
   const fristene = fristvurderinger(utkast.vurderinger, krav);
   const utenDager = new Set(
     fristene.filter((f) => typeof f.dager !== 'number').map((f) => f.gjelder)
