@@ -246,7 +246,7 @@ export function varseletForKravposten(
   if (!hjemmel) return undefined;
   const l = lestPaaDagen(p);
   const iRekken = l.krav.some((x) => x.id === k.id) ? l.krav : [k];
-  for (const x of iRekken.filter((v) => postenMed(v, post, hjemmel))) {
+  for (const x of etterDatoen(l, iRekken).filter((v) => postenMed(v, post, hjemmel))) {
     const v = varsleneIKravversjonen(l, x)[post];
     if (v) return v.art === 'gitt' ? v.varsel : x.id;
   }
@@ -301,22 +301,24 @@ export function kravpostvarsleneIKravet(
   return varsleneIKravversjonen(lestPaaDagen(p), k);
 }
 
+/**
+ * VS-U115: kravene i `krav` i rekkefølgen de ble sendt, etter datoen som gjelder. Samme dag avgjør
+ * plassen i `krav`.
+ */
+const etterDatoen = (l: ReturnType<typeof lestPaaDagen>, krav: readonly Krav[]): Krav[] =>
+  krav
+    .map((x, j) => ({ x, j, sendt: l.sendt(x) ?? '' }))
+    .sort((a, b) => a.sendt.localeCompare(b.sendt) || a.j - b.j)
+    .map(({ x }) => x);
+
 function varsleneIKravversjonen(
   l: ReturnType<typeof lestPaaDagen>,
   k: Krav
 ): Record<string, Kravpostvarselet> {
   const i = l.krav.findIndex((x) => x.id === k.id);
-  // VS-U115: de tidligere kravversjonene er de som er sendt før, etter datoen som gjelder. Samme dag
-  // avgjør rekkefølgen i rekken.
-  const dag = l.sendt(k) ?? '';
-  const tidligere =
-    i === -1
-      ? []
-      : l.krav
-          .map((x, j) => ({ x, j, sendt: l.sendt(x) ?? '' }))
-          .filter(({ j, sendt }) => j !== i && (sendt < dag || (sendt === dag && j < i)))
-          .sort((a, b) => a.sendt.localeCompare(b.sendt) || a.j - b.j)
-          .map(({ x }) => x);
+  // VS-U115: de tidligere kravversjonene er de som er sendt før (`etterDatoen`).
+  const rekken = etterDatoen(l, l.krav);
+  const tidligere = i === -1 ? [] : rekken.slice(0, rekken.indexOf(l.krav[i]));
   const eldre = sendtFoer(
     l.utenfor.filter((x) => x.id !== k.id),
     l.sendt,
