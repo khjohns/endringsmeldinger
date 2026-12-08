@@ -189,7 +189,7 @@
         : SKJEMA.godkjennAlleFormerBlandet
   );
   const stoppet = $derived(hinder !== null);
-  // U-9 i BF-48: TEs siste opplysning om datoen etter § 34.1.3 ved svaret på kravet med posten.
+  // U-9 i BF-48, MM-U71: TEs opplysning om datoen etter § 34.1.3 som svaret leses med.
   const kunnskapsdato = $derived(kunnskapsdatoenSvaretLesesMed(u, sendt));
 
   // Brevet ved siden av skjemaet tar plassen til støttekortet (`Brevskjema`).

@@ -249,7 +249,6 @@
 
   /** Valgene slik kommandoen leser dem: et varsel utenfor bare der skjemaet viser det. */
   const gjeldende = $derived({ ...v, utenfor });
-  // OV-U80: et krav lagt til har ingen begrunnelse.
   // #2763 4b: kjernens avvisning av fristene mot de tidligere kravversjonene, med fristen den gjelder.
   const strid = $derived.by(() => {
     const k = fristkravet(gjeldende, foresporsel);
@@ -260,6 +259,7 @@
         )
       : null;
   });
+  // OV-U80: et krav lagt til har ingen begrunnelse.
   const mangler = $derived(
     manglerIFristkravet(gjeldende, uid, navnet, foresporsel, strid).filter(
       (m) => !lagtTil || m.felt !== id('begrunnelse')

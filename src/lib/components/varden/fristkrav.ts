@@ -195,9 +195,13 @@ export function manglerIFristkravet(
     if (d === undefined) f('dager', FRISTKRAV.manglerDager);
     else if (d === 0) f('dager', FRISTKRAV.nullDager);
     // KA-U79, #2763 4b: fristen har stått i en annen rad i kravet før (`fristeneIKravetStrider`).
-    if (strid?.toGanger === med.indexOf(p) && !ut.some((m) => m.post === p.noekkel))
-      f(p.frist === 'annen' ? 'navn' : 'frist', FRISTKRAV.harStaattFoer);
+    const feltet = p.frist === 'annen' ? 'navn' : 'frist';
+    const merket = ut.some((m) => m.felt === `${prefiks}-${feltet}-${p.noekkel}`);
+    if (strid?.toGanger === med.indexOf(p) && !merket) f(feltet, FRISTKRAV.harStaattFoer);
   }
+  // #2763 4b: en avvisning som ikke gjelder én rad, står ved fristene med kjernens melding, når
+  // skjemaet ikke alt har markert en frist.
+  if (strid?.toGanger === null && !ut.length) legg('legg-til', strid.avvisning.melding);
   varselet();
   if (!v.begrunnelse.trim()) legg('begrunnelse', FRISTKRAV.manglerBegrunnelse);
   return ut;

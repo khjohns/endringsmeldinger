@@ -355,6 +355,26 @@ describe('4. fristene som kan stå i et fristkrav (VS-U88 punkt 12)', () => {
     ]);
   });
 
+  it('en mangel i et annet felt i raden tar ikke bort markeringen av navnet', () => {
+    const { s, v } = nyVersjon('Sluttfristen');
+    v.frister[0]!.navn = 'Delfristen';
+    v.frister[1]!.dager = '';
+    expect(markert(medKjernen(s, v), v)).toEqual([
+      [1, `fk-dager-${v.frister[1]!.noekkel}`, FRISTKRAV.manglerDager],
+      [1, `fk-navn-${v.frister[1]!.noekkel}`, FRISTKRAV.harStaattFoer],
+    ]);
+  });
+
+  it('fristen fra forrige versjon er utelatt uten å trekkes: skjemaet viser kjernens avvisning ved fristene, og kjernen avviser kravet (KA-U76)', () => {
+    const { s, v } = nyVersjon('Delfristen');
+    v.frister.splice(0, 1);
+    const avvisning = s.avvisning('TE', fristkravet(v) as Data);
+    expect(avvisning?.regel).toBe('FRISTENE');
+    expect(medKjernen(s, v).map((m) => [m.felt, m.tekst])).toEqual([
+      ['fk-legg-til', avvisning!.melding],
+    ]);
+  });
+
   it('kontrollsak: med ulike navn godtar både skjemaet og kjernen kravet', () => {
     expect(prov(valgene(['Sluttfristen', 'Delfristen']))).toEqual({ skjemaet: [], kjernen: null });
   });
