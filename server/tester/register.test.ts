@@ -298,12 +298,13 @@ describe.skipIf(!TESTBASE_URL)('hver inngang i registeret mot testbasene', () =>
     }
   );
 
-  // En egen sesjon, så utloggingen ikke tar sesjonen de andre testene bruker.
+  // En egen sesjon, så en utlogging som ikke avvises, ikke tar sesjonen de andre testene bruker.
   it.each(utenProsjekt.filter(([, r]) => r.metode !== 'GET'))(
     '%s: et ukjent felt i kroppen gir 400 etter sesjonen',
     async (_n, r) => {
+      const ny = await opprettSesjon(o.datalag.kjoeretid.pool, o.te.id);
       const svar = await kall(server.url, r.eksempel(''), {
-        bruker: o.te,
+        bruker: { ...o.te, token: ny.token, csrf: ny.csrfToken },
         prosjektId: null,
         kropp: UKJENT_FELT,
         metode: r.metode,
@@ -314,6 +315,7 @@ describe.skipIf(!TESTBASE_URL)('hver inngang i registeret mot testbasene', () =>
     }
   );
 
+  // En egen sesjon, så utloggingen ikke tar sesjonen de andre testene bruker.
   it.each(utenProsjekt)('%s: kontrollsaken uten prosjekt gir 200', async (_n, r) => {
     const ny = await opprettSesjon(o.datalag.kjoeretid.pool, o.te.id);
     const svar = await kall(server.url, r.eksempel(''), {
