@@ -1732,10 +1732,14 @@
       <span class="navn" class:ikkevalgt={!iSkjemaet.forhold}
         >{iSkjemaet.forhold ?? SPORNAVN.forhold}</span
       >
+      <span class="kortnavn">{TRAADEN.sporet[s]}</span>
       <span class="merke-utkast">{SAKEN.utkast}</span>
     </div>
   {:else}
-    <div class="valg utenhandling tomt"><span class="navn">{SPORNAVN[s]}</span></div>
+    <div class="valg utenhandling tomt">
+      <span class="navn">{SPORNAVN[s]}</span>
+      <span class="kortnavn">{TRAADEN.sporet[s]}</span>
+    </div>
   {/if}
 {/snippet}
 
