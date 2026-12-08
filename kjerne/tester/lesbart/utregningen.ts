@@ -274,28 +274,6 @@ export const UTREGNINGEN: Lesbar[] = [
     ['spor/vederlag/frysing.ts:postlisten'],
   ],
   ['frosset/byggeklosser.ts', 'frosset', 'plassene', ['spor/vederlag/frysing.ts:postlisten']],
-  // Valg 4 i #1047: postene i det frosne brevet, med beløpet etter en virksom begrensning.
-  // Utfallet summerer dem; visningen leser resten av postlisten.
-  [
-    'spor/vederlag/frysing.ts:postlisten',
-    'frosset',
-    'poster',
-    ['spor/vederlag/frysing.ts:prinsipaltIVederlaget'],
-  ],
-  [
-    'Vederlagspost',
-    'utsagn',
-    'godkjent begrensning saerskilt gjelder',
-    ['spor/vederlag/frysing.ts:prinsipaltIVederlaget'],
-  ],
-  // OV-U73: en kravpost med beløpet i et senere lag regnes ikke med i det prinsipale.
-  ['Plass', 'frosset', 'lag', ['spor/vederlag/frysing.ts:prinsipaltIVederlaget']],
-  [
-    'Vederlagspost.begrensning',
-    'utsagn',
-    'beloep',
-    ['spor/vederlag/frysing.ts:prinsipaltIVederlaget'],
-  ],
   // OV-U23, OV-U24: posten etter § 34.1.3 leses ett sted, av brevet og første kjente varsel.
   [
     'spor/vederlag/format.ts',

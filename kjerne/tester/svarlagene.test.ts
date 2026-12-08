@@ -1782,14 +1782,16 @@ const celleneITabellen = (brev: Journalrad, krav: Krav) => {
  * Cellene slik utregningen i svaret gir dem (`utregning.poster[].lag`), for lagene kolonnene i
  * tabellen har: lagene i sporet som gir overskriftene `kolonner` når forholdet står i
  * `forskyvning` lag foran. En post uten beløp i laget står med ord i brevet (`iBrevet`), som ikke
- * prøves her, men ikke med et tall. Summen står med minst to poster med beløp (LV-U97). Gir flere
- * utvalg av lag de samme overskriftene, velges det som gir cellene i brevet.
+ * prøves her, men ikke med et tall. Summen står med minst to poster med beløp (LV-U97). Utvalget
+ * har hvert lag i `medBeloep`, lagene der et godkjent beløp står. Gir flere slike utvalg de samme
+ * overskriftene, velges det som gir cellene i brevet.
  */
 const celleneAvUtregningen = (
   sv: Svar,
   iBrevet: ReturnType<typeof celleneITabellen>,
   kolonner: string[],
-  forskyvning: number
+  forskyvning: number,
+  medBeloep: ReadonlySet<number>
 ) => {
   const poster = utregningIVederlaget(sv.utregning).poster;
   const antall = poster[0]!.lag.length;
@@ -1828,7 +1830,10 @@ const celleneAvUtregningen = (
           );
     return { celler, sum };
   };
-  const kandidater = utvalg(0, kolonner).map(avUtregningen);
+  // LV-U97 punkt 2, OV-U32: lik etikett betyr ikke samme lag, så utvalget har hvert lag med beløp.
+  const kandidater = utvalg(0, kolonner)
+    .filter((lagene) => [...medBeloep].every((lag) => lagene.includes(lag)))
+    .map(avUtregningen);
   return (
     kandidater.find((k) => JSON.stringify(k) === JSON.stringify(iBrevet)) ??
     kandidater[0] ?? { celler: 'ingen lag i utregningen gir overskriftene i brevet', sum: null }
@@ -1960,9 +1965,27 @@ describe('lagene i utregningen er lagene i beslutningsgrunnlaget (OV-U32, KA-U64
               expect(u.forstaatt, tilfellet).toBe(true);
               const sv = u.spor.vederlag.gjeldendeSvar!;
               expect(utfalletIEnigheten(sv), tilfellet).toEqual(foersteLagIUtregningen(sv));
+              // LV-U97 punkt 2: hvert lag der et godkjent beløp står, har en kolonne.
+              const lagMedBeloep = new Set(
+                sv.standpunkter.flatMap((x) => {
+                  const medBeloep =
+                    (x.art === 'beloep' && x.godkjent !== undefined) ||
+                    (x.art === 'rettidighet' && x.begrenset !== undefined);
+                  const lag = sv.beslutningsgrunnlag.virkninger.find(
+                    (y) => y.standpunkt === x.id
+                  )?.virkning;
+                  return medBeloep && typeof lag === 'number' ? [lag] : [];
+                })
+              );
               const iBrevet = celleneITabellen(brevet, k);
               expect(iBrevet, tilfellet).toEqual(
-                celleneAvUtregningen(sv, iBrevet, kolonneneITabellen(brevet), forholdet ? 1 : 0)
+                celleneAvUtregningen(
+                  sv,
+                  iBrevet,
+                  kolonneneITabellen(brevet),
+                  forholdet ? 1 : 0,
+                  lagMedBeloep
+                )
               );
               const antall = new Set(
                 (sv.utregning.poster as { lag: unknown[] }[]).map((p) => p.lag.length)
@@ -2005,6 +2028,8 @@ describe('dagene enigheten fryser, er dagene i det første laget i utregningen (
         for (const spesifisert of ja)
           for (const [foerste, andre] of [
             [20, 10],
+            // FO-U1: én frist fullt godkjent og én avslått er et prinsipalt avslag.
+            [20, 0],
             [12, 0],
             [0, 0],
           ]) {
@@ -2077,6 +2102,6 @@ describe('dagene enigheten fryser, er dagene i det første laget i utregningen (
           }
     // Prøven når preklusjonen og «ikke hindret» (0 dager), dagene byggherren måtte forstå og de
     // vurderte dagene i det første laget.
-    expect([...sett].sort()).toEqual(['0,0', '12,0', '20,10', '5,0', '5,5']);
+    expect([...sett].sort()).toEqual(['0,0', '12,0', '20,0', '20,10', '5,0', '5,5']);
   });
 });

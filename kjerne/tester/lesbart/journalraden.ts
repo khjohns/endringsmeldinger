@@ -115,7 +115,28 @@ export const JOURNALRADEN: Lesbar[] = [
   ['Postnoekkel', 'rad', 'gjelder saerskilt', ['spor/poster/format.ts:kontrollerRadene']],
   // #2242: utregningen i fristen regner lagene og dagene i dem slik lesingen kontrollerer dem.
   ['spor/poster/format.ts', 'rad', 'lagIGrunnlaget', ['spor/frist/frysing.ts:regnUtFristen']],
-  ['spor/frist/format.ts', 'rad', 'dagerILaget', ['spor/frist/frysing.ts:regnUtFristen']],
+  [
+    'spor/frist/format.ts',
+    'rad',
+    'dagerILaget',
+    ['spor/frist/frysing.ts:regnUtFristen', 'spor/frist/frysing.ts:utfallIFristen'],
+  ],
+  // #2764: beløpet posten har i laget, som utregningen regner lagene med og enigheten leser.
+  [
+    'spor/vederlag/format.ts',
+    'rad',
+    'beloepILaget',
+    ['regler/vederlag.ts:postresultater', 'spor/vederlag/frysing.ts:prinsipaltIVederlaget'],
+  ],
+  [
+    'spor/vederlag/format.ts:beloepILaget',
+    'utsagn',
+    'godkjent begrenset',
+    ['spor/vederlag/format.ts:beloepILaget'],
+  ],
+  // OV-U31, LV-U97: tabellen over beløpene leser beløpet per post og lag i utregningen i svaret.
+  ['Svar', 'frosset svar', 'utregning', ['frosset/brevtekst.ts:svarpunkter']],
+  ['spor/vederlag/format.ts', 'rad', 'beloepeneILagene', ['spor/vederlag/tekst.ts:oversikt']],
   // #2242: kommandoen og utregningen lager standpunktene i fristen av vurderingene likt.
   ['spor/frist/frysing.ts', 'rad', 'standpunkterIFristen', ['spor/frist/kommando.ts']],
   [

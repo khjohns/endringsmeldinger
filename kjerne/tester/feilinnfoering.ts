@@ -1278,10 +1278,7 @@ const MUTASJONER: Mutasjon[] = [
       'aksept av et svar med preklusjon etter § 34.1.2 gir det subsidiære beløpet (VS-U3)',
     fil: `${K}/spor/vederlag/frysing.ts`,
     endringer: [
-      [
-        'prekludert ? { beloep: 0 } : prinsipaltIVederlaget(svar, v)',
-        'prinsipaltIVederlaget(svar, v)',
-      ],
+      ['prinsipaltIVederlaget(svar, v, prekludert ? 2 : 1)', 'prinsipaltIVederlaget(svar, v, 1)'],
     ],
     mal: ['en aksept av svaret med § 34.1.2 og § 34.1.3 påberopt gir 0'],
   },
@@ -1398,7 +1395,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'aksept av et svar med påberopelse etter § 33.6.1 gir de vurderte dagene, ikke de prinsipale (VS-U4)',
     fil: `${K}/spor/frist/frysing.ts`,
-    endringer: [['      ? spesifisering.maatteForstaa\n', '      ? undefined\n']],
+    endringer: [
+      [
+        'dager: dagerILaget(svar.standpunkter, v, d, 1)!',
+        "dager: dagerILaget(svar.standpunkter.filter((x) => x.art !== 'spesifisering'), v, d, 1)!",
+      ],
+    ],
     mal: ['F-MM-F-33-6-1-nei'],
   },
   {
@@ -3097,8 +3099,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/regler/vederlag.ts`,
     endringer: [
       [
-        'beloep: i + 1 < foerste ? NULL_OERE',
-        'beloep: i + 1 < foerste && !erProduktivitet(post) ? NULL_OERE',
+        'beloepILaget({ godkjent, ...begrenset }, foerste, i + 1)',
+        'beloepILaget({ godkjent, ...begrenset }, erProduktivitet(post) ? 1 : foerste, i + 1)',
       ],
     ],
     mal: ['preklusjonen etter § 34.1.2 gjelder hele kravet, også posten'],
@@ -4550,12 +4552,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/frysing.ts`,
     endringer: [
       [
-        '    else if (p.godkjent === undefined || (!p.saerskilt && (p.lag ?? 1) > 1))',
-        '    else if (!p.saerskilt && (p.lag ?? 1) > 1)',
-      ],
-      [
-        '    else beloepet += beloep(p.godkjent)!;',
-        '    else beloepet += beloep(p.godkjent) ?? 0n;',
+        '    if (iFoersteLag === null) uten.push(postenIStandpunktet(s));',
+        '    if (iFoersteLag === null) beloepet += 0n;',
       ],
     ],
     mal: ['svaret på to kravposter med fast sum navngir kravposten'],
@@ -8363,8 +8361,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/frysing.ts`,
     endringer: [
       [
-        '    spesifisering && v.find((p) => p.standpunkt === spesifisering.id)?.virkning === 1',
-        '    spesifisering && v.find((p) => p.virkning === 1)?.standpunkt === spesifisering.id',
+        'dager: dagerILaget(svar.standpunkter, v, d, 1)!',
+        'dager: dagerILaget(svar.standpunkter, v, d, 2)!',
       ],
     ],
     mal: ['med forholdet avslått og spesifiseringen for sent gir aksepten dagene'],
@@ -10114,9 +10112,14 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2764a',
     feilklasse:
-      'enigheten fryser dagene byggherren vurderte, også når det første laget avviser kravet (KA-U78, #2764)',
+      'enigheten leser dagene uten lagene i brevet, så den fryser de vurderte dagene også når det første laget avviser kravet (KA-U78, #2764)',
     fil: `${K}/spor/frist/frysing.ts`,
-    endringer: [['    if (prekludert) return 0;', '    if (prekludert && false) return 0;']],
+    endringer: [
+      [
+        'dager: dagerILaget(svar.standpunkter, v, d, 1)!',
+        'dager: dagerILaget(svar.standpunkter, [], d, 1)!',
+      ],
+    ],
     mal: ['for hvert svar på fristkravet, med forholdet'],
   },
   {
@@ -10126,8 +10129,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/frysing.ts`,
     endringer: [
       [
-        'beloepet += beloep(p.begrensning.beloep)!;',
-        'beloepet += beloep(p.godkjent ?? p.begrensning.beloep)!;',
+        '...(s.saerskilt && begrenset ? { begrenset: beloep(begrenset.begrenset) } : {}),',
+        '...{},',
       ],
     ],
     mal: ['enigheten og tabellen har beløpene i utregningen'],
@@ -10135,14 +10138,9 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2764c',
     feilklasse:
-      'tabellen i svaret har beløpet etter begrensningen i laget etter den (LV-U97, OV-U31, #2764)',
+      'tabellen i svaret har beløpet i det første laget i hver kolonne (LV-U97, OV-U31, #2764)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [
-      [
-        'x && (x.plass ?? 0) > (y.plass ?? 0) ? x : y',
-        'x && (x.plass ?? 0) < (y.plass ?? 0) ? x : y',
-      ],
-    ],
+    endringer: [['?.[Math.max(lag, 1) - 1]', '?.[0]']],
     mal: ['enigheten og tabellen har beløpene i utregningen'],
   },
   {

@@ -32,6 +32,7 @@ import {
   type VarselIKravet,
 } from '../../frosset/byggeklosser.ts';
 import {
+  beloepILaget,
   krevdIKravposten,
   krevdProduktivitet,
   kravposterI,
@@ -322,22 +323,32 @@ export function postlisten(
 }
 
 /**
- * Det byggherren godkjenner prinsipalt i vederlaget, av postene og lagene i brevet (OV-U26,
- * OV-U27): posten etter § 34.1.3 annet ledd med beløpet etter en virksom begrensning. En
- * kravpost med beløpet i et senere lag, eller uten beløp fordi tilbudet ikke er akseptert
- * (KA-U72), har ikke et fast beløp i det første og regnes ikke med (OV-U73). Det samme gjelder den
- * særskilte posten uten fast sum (OV-U106). `uten_fast_beloep` er de postene, med `produktivitet`
- * for den særskilte, så beløpet ikke leses som et avslag (svar 6 A i #1663).
+ * Det byggherren godkjenner prinsipalt i vederlaget (OV-U26, OV-U27): summen av beløpene postene
+ * har i det første laget, som i utregningen (`beloepILaget`). `foerste` er det første laget etter
+ * påberopelsen etter § 34.1.2. En post uten fast beløp i det første laget regnes ikke med
+ * (OV-U73, KA-U72, OV-U106). `uten_fast_beloep` er de postene, med `produktivitet` for den
+ * særskilte, så beløpet ikke leses som et avslag (svar 6 A i #1663).
  */
-function prinsipaltIVederlaget(svar: Svarinnhold, v: Standpunktsvirkning[]): Utfall {
+function prinsipaltIVederlaget(
+  svar: Svarinnhold,
+  v: Standpunktsvirkning[],
+  foerste: number
+): Utfall {
+  const begrenset = begrensningen(svar, v);
   let beloepet = 0n;
   const uten: string[] = [];
-  for (const p of postlisten(svar, v, 0).poster) {
-    if (p.begrensning?.beloep !== undefined) beloepet += beloep(p.begrensning.beloep)!;
-    // OV-U106: den særskilte posten uten fast sum har heller ikke et fast beløp.
-    else if (p.godkjent === undefined || (!p.saerskilt && (p.lag ?? 1) > 1))
-      uten.push(p.gjelder ?? p.saerskilt!);
-    else beloepet += beloep(p.godkjent)!;
+  for (const s of svar.standpunkter) {
+    if (s.art !== 'beloep') continue;
+    const iFoersteLag = beloepILaget(
+      {
+        godkjent: beloep(s.godkjent),
+        ...(s.saerskilt && begrenset ? { begrenset: beloep(begrenset.begrenset) } : {}),
+      },
+      foerste,
+      1
+    );
+    if (iFoersteLag === null) uten.push(postenIStandpunktet(s));
+    else beloepet += iFoersteLag;
   }
   return { beloep: tilTall(beloepet), ...(uten.length ? { uten_fast_beloep: uten } : {}) };
 }
@@ -413,7 +424,8 @@ function tausOmVarselet(svar: Svarinnhold, krav: Krav | null | undefined): Varse
 
 export const FRYSING_I_VEDERLAGET = {
   virkninger: vederlagsvirkninger,
-  utfall: (svar, v, prekludert) => (prekludert ? { beloep: 0 } : prinsipaltIVederlaget(svar, v)),
+  // Påberopelsen etter § 34.1.2 er den eneste som avviser hele vederlagskravet (`avvisesPrinsipalt`).
+  utfall: (svar, v, prekludert) => prinsipaltIVederlaget(svar, v, prekludert ? 2 : 1),
   godkjennerHeleKravet,
   tausOmVarselet,
   vilkaar: 'forhold_avklart',
