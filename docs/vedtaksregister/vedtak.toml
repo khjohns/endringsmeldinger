@@ -44195,10 +44195,10 @@ Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, i kortform etter spørsm
 
 Rettingen er totalentreprenørens egen opplysning om når varselet faktisk ble sendt (MM-U63), og MM-U59 punkt 8 sier at et *svar* står med datoen som gjaldt dagen det ble sendt. Vedtakene sier ikke uttrykkelig hva som gjelder for totalentreprenørens eget krav lagt til før rettingen. Testen fastholder dagens atferd og sier at den gjør det.
 
-Hvilket varsel er det første for et vederlagskrav lagt til med en dato før totalentreprenørens retting? Hvilket varsel er det første for et vederlagskrav lagt til med en dato før totalentreprenørens retting?»'''
+Hvilket varsel er det første for et vederlagskrav lagt til med en dato før totalentreprenørens retting?»'''
 valgt = "A"
 svar = '''
-Oppdragsgiver 08.12, ordrett: «Tilstrekkelig at det vises et sted i grensesnittet, og det gjør det vel alt i brevtråden. Da velger jeg som anbefalt på alle spørsmål». «Som anbefalt» er alternativ A, (a) i spørsmålet. Svaret gjelder spørsmålet og oppfølgingen om at rettingen også bør vises. Oppfølgingen ordrett: «Vil du ha med en setning i vedtaket om at brevet eller visningen for kravet sier at datoen for varselet er rettet, og i hvilket brev? Eller er svaret ditt bare (a)?»'''
+Oppdragsgiver 08.12, ordrett: «Tilstrekkelig at det vises et sted i grensesnittet, og det gjør det vel alt i brevtråden. Da velger jeg som anbefalt på alle spørsmål». «Som anbefalt» er alternativ A, (a) i spørsmålet. Svaret kom etter en oppfølging fra orkestratoren, ordrett: «Vil du ha med en setning i vedtaket om at brevet eller visningen for kravet sier at datoen for varselet er rettet, og i hvilket brev? Eller er svaret ditt bare (a)?»'''
 forhold = [{ art = "presiserer", vedtak = "mm-u63" }]
 folge = '''
 Presiserer MM-U63 for et vederlagskrav lagt til før totalentreprenørens retting. Bygges i #2762.'''
@@ -44206,7 +44206,7 @@ Presiserer MM-U63 for et vederlagskrav lagt til før totalentreprenørens rettin
 [[gruppe.vedtak.alternativ]]
 navn = "A"
 tekst = '''
-Datoene etter alle rettingene, som i dag. Rettingen sier når varselet faktisk ble sendt, og den gjelder totalentreprenørens egne opplysninger.'''
+datoene etter alle rettingene, som i dag. Rettingen sier når varselet faktisk ble sendt, og den gjelder totalentreprenørens egne opplysninger.'''
 anbefalt = true
 
 [[gruppe.vedtak.alternativ]]
@@ -44226,7 +44226,7 @@ Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, i kortform etter spørsm
 
 Det lagrede blir ikke feil. Det som avviker, er støtteteksten i skjemaet. U-9 i BF-48 sier at skjemaet viser «totalentreprenørens siste opplysning», men sier ikke hva som gjelder for et svar lagt til. U-8 og MM-U59 punkt 8 peker mot opplysningen som gjaldt dagen svaret ble sendt.
 
-Hvilken dato skal svarskjemaet vise for et svar lagt til med en dato før totalentreprenørens nyeste opplysning? Hvilken dato skal svarskjemaet vise for et svar lagt til med en dato før totalentreprenørens nyeste opplysning?»'''
+Hvilken dato skal svarskjemaet vise for et svar lagt til med en dato før totalentreprenørens nyeste opplysning?»'''
 valgt = "A"
 svar = '''
 Oppdragsgiver 08.12, ordrett: «Tilstrekkelig at det vises et sted i grensesnittet, og det gjør det vel alt i brevtråden. Da velger jeg som anbefalt på alle spørsmål». «Som anbefalt» er alternativ A, (a) i spørsmålet.'''
@@ -44237,7 +44237,7 @@ Presiserer MM-U59 for svarskjemaet. Bygges i #2763.'''
 [[gruppe.vedtak.alternativ]]
 navn = "A"
 tekst = '''
-Opplysningen som gjaldt dagen svaret oppgir, som kjernen leser svaret med (U-8, MM-U59 punkt 8).'''
+opplysningen som gjaldt dagen svaret oppgir, som kjernen leser svaret med (U-8, MM-U59 punkt 8).'''
 anbefalt = true
 
 [[gruppe.vedtak.alternativ]]
@@ -44257,9 +44257,9 @@ Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, i kortform etter spørsm
 valgt = "A"
 svar = '''
 Oppdragsgiver 08.12, ordrett: «Tilstrekkelig at det vises et sted i grensesnittet, og det gjør det vel alt i brevtråden. Da velger jeg som anbefalt på alle spørsmål». «Som anbefalt» er alternativ A, (a) i spørsmålet.'''
-forhold = [{ art = "presiserer", vedtak = "vs-u96" }]
+forhold = [{ art = "utvider", vedtak = "vs-u96" }]
 folge = '''
-Presiserer VS-U96 punkt 38. Bygges i #2766.'''
+Utvider VS-U96 punkt 38. Bygges i #2766.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -44284,9 +44284,9 @@ Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, i kortform etter spørsm
 valgt = "A"
 svar = '''
 Oppdragsgiver 08.12, ordrett: «Tilstrekkelig at det vises et sted i grensesnittet, og det gjør det vel alt i brevtråden. Da velger jeg som anbefalt på alle spørsmål». «Som anbefalt» er alternativ A, (a) i spørsmålet.'''
-forhold = [{ art = "presiserer", vedtak = "vs-u96" }]
+forhold = [{ art = "snevrer inn", vedtak = "vs-u96" }]
 folge = '''
-Presiserer VS-U96 punkt 23. Bygges i #2766.'''
+Snevrer inn VS-U96 punkt 23. Bygges i #2766.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
