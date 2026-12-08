@@ -60,6 +60,7 @@ import {
   type Prosjektrute,
   type Rute,
   type Saksrute,
+  type Sesjonsrute,
   type Svar,
   type Tilgang,
 } from './rutetyper.ts';
@@ -275,13 +276,27 @@ export function lagServer(avh: Avhengigheter) {
     return r.behandle({ bruker, prosjektId: avgjort.prosjektId, pakkeId, ressurs, kropp }, full);
   }
 
+  /** Sesjonen, og en kropp uten felt for en inngang som ikke er `GET` (sikkerhetsinvariantene, #2765). */
+  async function sesjonsrute(r: Sesjonsrute, foresporsel: IncomingMessage): Promise<Svar> {
+    const innlogget = await krevSesjon(full.datalag, foresporsel);
+    if (r.metode !== 'GET') {
+      const innhold = await lesKropp(foresporsel);
+      if ('feil' in innhold) throw innhold.feil;
+      if (!erObjekt(innhold.verdi))
+        return feilsvar(400, 'UGYLDIG_FORESPOERSEL', 'Kroppen må være et objekt.');
+      const ukjent = ukjenteFeltmelding(innhold.verdi, UTEN_FELT);
+      if (ukjent) return feilsvar(400, 'UGYLDIG_FORESPOERSEL', ukjent);
+    }
+    return r.behandle(innlogget, full);
+  }
+
   async function kjoer(
     r: Rute,
     treff: RegExpMatchArray,
     foresporsel: IncomingMessage
   ): Promise<Svar> {
     if (erAapen(r)) return r.behandle(foresporsel, full, treff);
-    if (erUtenProsjekt(r)) return r.behandle(await krevSesjon(full.datalag, foresporsel), full);
+    if (erUtenProsjekt(r)) return sesjonsrute(r, foresporsel);
     if (erUtenSak(r)) return prosjektrute(r, treff, foresporsel);
     if (erOpprettelse(r)) return opprettelsesrute(r, treff, foresporsel);
     if (erGodkjenner(r)) return godkjennerrute(r, treff, foresporsel);

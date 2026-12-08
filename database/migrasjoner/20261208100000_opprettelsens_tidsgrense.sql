@@ -1,6 +1,7 @@
 -- Med saks-ID-en fra klienten tar `koe_api.opprett_sak` tidspunktet fra
--- `koe.skrivetidspunkt`, og avviser det med 51419 når det er eldre enn 30 sekunder, som
--- `koe_api.skriv_hendelse` gjør (#599), også uten påberopelsen etter i samme transaksjon (#2765).
+-- `koe.skrivetidspunkt`, og avviser det med 51419 når det er eldre enn 30 sekunder etter
+-- innsettingene, som `koe_api.skriv_hendelse` gjør (#599), også uten påberopelsen etter i
+-- samme transaksjon (#2765).
 --
 -- Resten av prosedyren er som i `20261116130000_opprettelse_med_kontraktsteamene.sql`.
 
@@ -113,8 +114,6 @@ BEGIN
     IF @tidsstempel IS NULL
       THROW 51422, N'Basen har ikke gitt noe tidspunkt for skrivingen', 1;
   END
-  IF @fra_klienten = 1 AND DATEDIFF_BIG(millisecond, @tidsstempel, SYSUTCDATETIME()) > 30000
-    THROW 51419, N'Det har gått mer enn 30 sekunder siden basen ga tidspunktet', 1;
   INSERT koe.sak_metadata (sak_id, prosjekt_id, sakstype, created_by) VALUES (@sak_id, @prosjekt, @sakstype, @aktor);
   INSERT koe.hendelse (event_id, sak_id, prosjekt_id, event_type, versjon, tidsstempel, aktor_id, aktor_rolle,
                        aktor_team_id, refererer_til_event_id, format, data, transaksjon, skriving)
@@ -128,5 +127,8 @@ BEGIN
     VALUES (N'catenda_topic', @sak_id, @prosjekt, @catenda_prosjekt, @board, @tittel, @tidsstempel);
   ELSE
     EXEC koe_api.koble_topic @sak_id, @prosjekt, @catenda_board_id, @catenda_topic_id, @catenda_topic_nummer;
+  -- Etter innsettingene, så ventingen på låsene teller med, som i `skriv_hendelse`.
+  IF @fra_klienten = 1 AND DATEDIFF_BIG(millisecond, @tidsstempel, SYSUTCDATETIME()) > 30000
+    THROW 51419, N'Det har gått mer enn 30 sekunder siden basen ga tidspunktet', 1;
 END
 GO

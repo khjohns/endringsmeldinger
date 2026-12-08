@@ -679,6 +679,33 @@ BEGIN
 END
 GO
 
+-- Prosjektene med aktiv kobling til ett av Catenda-prosjektene i listen, for
+-- synkroniseringen ved innlogging. Listen er brukerens egne Catenda-prosjekter,
+-- hentet med brukerens token, i `catenda_id()`-formen som i
+-- `koe_api.deaktiver_ved_innlogging` (52045).
+CREATE OR ALTER PROCEDURE koe_api.koblede_prosjekter
+  @catenda_prosjekter nvarchar(max)
+AS
+BEGIN
+  SET NOCOUNT ON;
+  IF @catenda_prosjekter IS NULL OR ISJSON(@catenda_prosjekter, ARRAY) = 0
+    THROW 52045, N'Prosjektlisten er ikke en JSON-liste', 1;
+  IF EXISTS (SELECT 1 FROM OPENJSON(@catenda_prosjekter)
+              WHERE type <> 1 OR DATALENGTH(value) <> 64
+                 OR value COLLATE Latin1_General_100_BIN2_UTF8 LIKE N'%[^0-9a-f]%')
+    THROW 52045, N'Et element i prosjektlisten er ikke en normalisert Catenda-prosjekt-ID', 1;
+  SELECT c.internal_project_id AS prosjekt
+    FROM koe.catenda_project_configs c
+   WHERE c.is_active = 1
+     AND EXISTS (SELECT 1 FROM koe_sikkerhet.aktivt_prosjekt(c.internal_project_id))
+     AND c.catenda_project_id IN (
+       SELECT CAST(STUFF(STUFF(STUFF(STUFF(value, 21, 0, N'-'), 17, 0, N'-'), 13, 0, N'-'), 9, 0, N'-')
+                   AS uniqueidentifier)
+         FROM OPENJSON(@catenda_prosjekter))
+   ORDER BY c.internal_project_id;
+END
+GO
+
 CREATE OR ALTER PROCEDURE koe_api.opprett_sak
   @format int, @data nvarchar(max), @kommando_id nvarchar(4000), @kommando_sha256 nvarchar(4000),
   @catenda_board_id nvarchar(100), @catenda_topic_id nvarchar(100), @catenda_topic_nummer int,
@@ -786,8 +813,6 @@ BEGIN
     IF @tidsstempel IS NULL
       THROW 51422, N'Basen har ikke gitt noe tidspunkt for skrivingen', 1;
   END
-  IF @fra_klienten = 1 AND DATEDIFF_BIG(millisecond, @tidsstempel, SYSUTCDATETIME()) > 30000
-    THROW 51419, N'Det har gått mer enn 30 sekunder siden basen ga tidspunktet', 1;
   INSERT koe.sak_metadata (sak_id, prosjekt_id, sakstype, created_by) VALUES (@sak_id, @prosjekt, @sakstype, @aktor);
   INSERT koe.hendelse (event_id, sak_id, prosjekt_id, event_type, versjon, tidsstempel, aktor_id, aktor_rolle,
                        aktor_team_id, refererer_til_event_id, format, data, transaksjon, skriving)
@@ -801,5 +826,8 @@ BEGIN
     VALUES (N'catenda_topic', @sak_id, @prosjekt, @catenda_prosjekt, @board, @tittel, @tidsstempel);
   ELSE
     EXEC koe_api.koble_topic @sak_id, @prosjekt, @catenda_board_id, @catenda_topic_id, @catenda_topic_nummer;
+  -- Etter innsettingene, så ventingen på låsene teller med, som i `skriv_hendelse`.
+  IF @fra_klienten = 1 AND DATEDIFF_BIG(millisecond, @tidsstempel, SYSUTCDATETIME()) > 30000
+    THROW 51419, N'Det har gått mer enn 30 sekunder siden basen ga tidspunktet', 1;
 END
 GO

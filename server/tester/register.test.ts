@@ -299,6 +299,21 @@ describe.skipIf(!TESTBASE_URL)('hver inngang i registeret mot testbasene', () =>
   );
 
   // En egen sesjon, så utloggingen ikke tar sesjonen de andre testene bruker.
+  it.each(utenProsjekt.filter(([, r]) => r.metode !== 'GET'))(
+    '%s: et ukjent felt i kroppen gir 400 etter sesjonen',
+    async (_n, r) => {
+      const svar = await kall(server.url, r.eksempel(''), {
+        bruker: o.te,
+        prosjektId: null,
+        kropp: UKJENT_FELT,
+        metode: r.metode,
+      });
+      expect(svar.status).toBe(400);
+      expect(svar.kropp.error).toBe('UGYLDIG_FORESPOERSEL');
+      expect(svar.kropp.message).toContain('aktor_id');
+    }
+  );
+
   it.each(utenProsjekt)('%s: kontrollsaken uten prosjekt gir 200', async (_n, r) => {
     const ny = await opprettSesjon(o.datalag.kjoeretid.pool, o.te.id);
     const svar = await kall(server.url, r.eksempel(''), {
