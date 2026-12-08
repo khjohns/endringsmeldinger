@@ -1135,6 +1135,46 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.screenshot({ path: `${ut}/eldre-krav-lagt-til.png`, fullPage: true });
     },
   },
+  'eldre-krav-rettet-kravversjon': {
+    tittel: 'Riving i kjelleren',
+    formaal:
+      '#2766 punkt 2: kravversjonen i rekken rettes til før det eldre kravet og blir varselet for P1 etter vilkår 4 (A2 i #2509, MM-U63). Svarskjemaet viser den rettede datoen for kravet ved spørsmålet om varselet.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren har pålagt riving av en vegg i kjelleren.',
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        sendt: '2026-09-10',
+        kravposter: [{ oppgjoersform: 'regningsarbeid' }],
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v0',
+        sendt: '2026-09-06',
+        kravposter: [{ post: 'P1', oppgjoersform: 'regningsarbeid' }],
+      },
+      { handling: 'retting', gjelder: 'K-v1', dato: '2026-09-05' },
+    ],
+    async iNettleseren({ bh, saksrute, ut }) {
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: 'Svar på kravet' }).click({ timeout: 30_000 });
+      const linjen = bh.getByText(/ 5\. september 2026/).first();
+      await linjen.waitFor({ timeout: 10_000 });
+      console.log(`BH  datoen ved varselet for P1: ${await linjen.innerText()}`);
+      await linjen.scrollIntoViewIfNeeded();
+      await bh.screenshot({ path: `${ut}/eldre-krav-rettet-kravversjon.png` });
+    },
+  },
   'eldre-krav-varsel': {
     tittel: 'Regningsarbeid i heissjakt',
     formaal:

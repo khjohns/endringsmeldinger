@@ -15,7 +15,7 @@ import {
   vurdertVedRegistreringen,
   type Utledning,
 } from '../../utledning/utled.ts';
-import { sakenNaa } from '../../utledning/rettingen.ts';
+import { sakenNaa, type SakenPaaDagen } from '../../utledning/rettingen.ts';
 import type { Enighetsvirkning, Sporssenkning, Sporsvisning } from '../../utledning/visning.ts';
 import { sisteRettingFor } from '../../utledning/rettingen.ts';
 import {
@@ -119,15 +119,17 @@ export interface VarseletIEtEldreKrav extends VarselIEtEldreKrav {
 
 /**
  * OV-U120, G-18 i BF-49: kravpostene som har et krav utenfor rekken som varsel, med brevet og
- * datoen som gjelder for det, så byggherren ser hvilket brev som er varselet for posten (D-15, U-15).
+ * datoen som gjelder for det på dagen `p`, så byggherren ser hvilket brev som er varselet for posten
+ * (D-15, U-15, A2 og A3 i #2509).
  */
-export function varseleneIEldreKrav(u: Utledning): VarseletIEtEldreKrav[] {
-  return varslerIEldreKrav(u).map((v) => {
+export function varseleneIEldreKrav(p: SakenPaaDagen): VarseletIEtEldreKrav[] {
+  const u = p.saken;
+  return varslerIEldreKrav(p).map((v) => {
     const krav = u.spor.vederlag.kravUtenforRekken.find((k) => k.dokument === v.dokument)!;
-    const retting = sisteRettingFor(u.rettinger, krav.id);
+    const retting = sisteRettingFor(p.rettinger, krav.id);
     return {
       ...v,
-      sendt: datoenSomGjelder(u, krav),
+      sendt: datoenSomGjelder({ journal: u.journal, rettinger: [...p.rettinger] }, krav),
       ...(retting ? { rettetIDokument: retting.dokument } : {}),
     };
   });

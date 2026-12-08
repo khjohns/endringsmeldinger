@@ -20,6 +20,7 @@ import { posteneIOversikten } from '#kjerne/spor/vederlag/tekst.ts';
 import { plassene } from '#kjerne/frosset/byggeklosser.ts';
 import type { Krav, Kravpost, Oppgjoersform, Standpunkt, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
+import { sakenNaa } from '#lib/kjernesak/kontekst.svelte.ts';
 import { varseleneIEldreKrav, varseletFoerKravet } from '#lib/kjernesak/vederlagskrav.ts';
 import { underOverskriften, type Brevet } from './lesing';
 import { lageneISvaret, medForbehold, type Svarlaget } from './svarlagene';
@@ -242,7 +243,7 @@ export function varseletIEldreKrav(u: Utledning): Map<string, string[]> {
       .map((p) => [p.id, p.betegnelse])
   );
   const ut = new Map<string, string[]>();
-  for (const v of varseleneIEldreKrav(u)) {
+  for (const v of varseleneIEldreKrav(sakenNaa(u))) {
     const betegnelse = navn.get(v.gjelder);
     if (betegnelse && !ut.get(v.dokument)?.includes(betegnelse))
       ut.set(v.dokument, [...(ut.get(v.dokument) ?? []), betegnelse]);

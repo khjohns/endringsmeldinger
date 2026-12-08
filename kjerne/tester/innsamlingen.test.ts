@@ -64,7 +64,7 @@ function gammelStandpunkteneTilVarslene(
   const paaVarsler = new Set(svarPaaVarsler.map((s) => s.id));
   const dokumenter = [...dokumenterI(u.journal)];
   const plass = new Map(dokumenter.map((d, i) => [d.id, i]));
-  const eldre = varslerIEldreKrav({ ...u, rettinger: [...sakenPaaDagen(u, sendt).rettinger] });
+  const eldre = varslerIEldreKrav(sakenPaaDagen(u, sendt));
   const vedSvaret = varslerIEldreKravVedSvarene(u);
   return sisteStandpunktTilVarslene(
     dokumenter
@@ -245,7 +245,7 @@ function sammenlign(journal: Journalrad[], telling: Telling): Avvik[] {
       j: new Journalen(lest.slice(0, -1), d),
       nytt: d,
       utenVirkning: u.utenVirkning.map((x) => x.element),
-      varslerIEldreKrav: varslerIEldreKrav(u),
+      varslerIEldreKrav: varslerIEldreKrav(sakenNaa(u)),
       varslerIEldreKravVedSvaret: varslerIEldreKravVedSvarene(u),
     };
     for (const s of d.svar) {

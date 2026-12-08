@@ -20,7 +20,6 @@
   import { FORHOLDET, medHardeMellomrom } from '#kjerne/frosset/tekst.ts';
   import {
     hindrerSvarPaaKravet,
-    medRettingenePaaDagen,
     sakenPaaDagen,
     varseletFoerBrevet,
     type Kjernesakkontekst,
@@ -141,14 +140,12 @@
     kravetSvaretGjelder(u, 'vederlag', sendt).krav ?? u.spor.vederlag.gjeldendeKrav!
   );
   const paaDagen = $derived(sakenPaaDagen(u, sendt));
-  const medDatoene = $derived(medRettingenePaaDagen(paaDagen));
-  const varseletForPosten = (p: Kravpost) =>
-    varseletForKravposten(medDatoene, krav, p.id) ?? krav.id;
+  const varseletForPosten = (p: Kravpost) => varseletForKravposten(paaDagen, krav, p.id) ?? krav.id;
   const varseletFoer = (u: Utledning, post: Kravpost) => varseletFoerIdag(u, post, sendt);
   // U-15 i BF-49, OV-U120: kravpostene der et eldre krav er varselet, med brevet.
   const iEldreKrav = $derived(
     new Map(
-      varseleneIEldreKrav(medDatoene).flatMap((v) => {
+      varseleneIEldreKrav(paaDagen).flatMap((v) => {
         const b = brevet(u, v.dokument);
         const retting = v.rettetIDokument ? brevet(u, v.rettetIDokument) : null;
         return b ? [[`${v.gjelder} ${v.hjemmel}`, { b, sendt: v.sendt, retting }] as const] : [];

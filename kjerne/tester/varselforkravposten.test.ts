@@ -9,6 +9,7 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { varseletForKravposten } from '../spor/vederlag/utledning.ts';
+import { sakenNaa } from '../utledning/rettingen.ts';
 import { SOM_BREV } from './brevet.ts';
 import { type Data, PAABEROPELSE, sak } from './brevsak.ts';
 
@@ -48,12 +49,12 @@ describe('en kravpost som står i flere versjoner i rekken (VS-U87 punkt 22)', (
 
   it('er første versjon varselet for posten i den neste, så en retting av den leses ved varselet', () => {
     const { s, k1, k2 } = medToVersjoner();
-    expect(varseletForKravposten(s.u(), k2, posten(s))).toBe(k1.id);
+    expect(varseletForKravposten(sakenNaa(s.u()), k2, posten(s))).toBe(k1.id);
   });
 
   it('er første versjon varselet for posten i seg selv', () => {
     const { s, k1 } = medToVersjoner();
-    expect(varseletForKravposten(s.u(), k1, posten(s))).toBe(k1.id);
+    expect(varseletForKravposten(sakenNaa(s.u()), k1, posten(s))).toBe(k1.id);
   });
 
   it('kontrollsak: en post uten varselhjemmel har ikke noe varsel', () => {
@@ -65,7 +66,7 @@ describe('en kravpost som står i flere versjoner i rekken (VS-U87 punkt 22)', (
       innhold: { kravposter: [P1('tilbud')] },
     });
     const k = s.u().spor.vederlag.gjeldendeKrav!;
-    expect(varseletForKravposten(s.u(), k, posten(s))).toBeUndefined();
+    expect(varseletForKravposten(sakenNaa(s.u()), k, posten(s))).toBeUndefined();
   });
 });
 
@@ -81,12 +82,16 @@ describe('et krav utenfor rekken er varselet for posten (OV-U120)', () => {
 
   it('er det eldre kravet varselet for posten i versjonen i rekken', () => {
     const { s, eldre } = medEldreKrav();
-    expect(varseletForKravposten(s.u(), s.u().spor.vederlag.gjeldendeKrav!, posten(s))).toBe(eldre);
+    expect(
+      varseletForKravposten(sakenNaa(s.u()), s.u().spor.vederlag.gjeldendeKrav!, posten(s))
+    ).toBe(eldre);
   });
 
   it('er det fortsatt varselet når det rettes, så lenge det ikke rettes til etter et annet krav', () => {
     const { s, eldre } = medEldreKrav();
     rett(s, eldre, '2026-09-27');
-    expect(varseletForKravposten(s.u(), s.u().spor.vederlag.gjeldendeKrav!, posten(s))).toBe(eldre);
+    expect(
+      varseletForKravposten(sakenNaa(s.u()), s.u().spor.vederlag.gjeldendeKrav!, posten(s))
+    ).toBe(eldre);
   });
 });
