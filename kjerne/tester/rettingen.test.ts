@@ -33,6 +33,7 @@ import {
   svar,
   varseletIFristkravet,
 } from './brevsak.ts';
+import { sakenNaa } from '../utledning/rettingen.ts';
 
 type Sak = ReturnType<typeof sak>;
 
@@ -182,9 +183,9 @@ describe('datoen som gjelder (MM-U59 punkt 8 og 18, MM-U63, D-3 og D-4 i BF-50)'
   it('VS-U86: det første varselet skifter når varselet rettes til en dag etter kravet', () => {
     const { s, varselet } = medVarselet();
     const krav = kravet(s.send('TE', fristkravLagtTil('2026-09-30')));
-    expect(varseletForNyttSvar(s.u(), '33.4')).toBe(varselet);
+    expect(varseletForNyttSvar(sakenNaa(s.u()), '33.4')).toBe(varselet);
     rett(s, varselet, '2026-10-01');
-    expect(varseletForNyttSvar(s.u(), '33.4')).toBe(krav);
+    expect(varseletForNyttSvar(sakenNaa(s.u()), '33.4')).toBe(krav);
   });
 
   it('VS-U86: det første varselet skifter også når varselet rettes til en dag før kravet', () => {
@@ -192,9 +193,9 @@ describe('datoen som gjelder (MM-U59 punkt 8 og 18, MM-U63, D-3 og D-4 i BF-50)'
     s.send('TE', PAABEROPELSE);
     const varselet = utsagnet(s.send('TE', registrer('33.4', '2026-10-01')));
     const krav = kravet(s.send('TE', fristkravLagtTil('2026-09-30')));
-    expect(varseletForNyttSvar(s.u(), '33.4')).toBe(krav);
+    expect(varseletForNyttSvar(sakenNaa(s.u()), '33.4')).toBe(krav);
     rett(s, varselet, '2026-09-29');
-    expect(varseletForNyttSvar(s.u(), '33.4')).toBe(varselet);
+    expect(varseletForNyttSvar(sakenNaa(s.u()), '33.4')).toBe(varselet);
   });
 
   it('punkt 8: et svar sendt før rettingen står med varselet det gjaldt, og saken er forstått', () => {
@@ -230,7 +231,7 @@ describe('datoen som gjelder (MM-U59 punkt 8 og 18, MM-U63, D-3 og D-4 i BF-50)'
     rett(s, krav.id, '2026-10-02');
     expect(s.u().begrensninger).toEqual([]);
     expect(rettidighet()).toMatchObject({ gjelder: krav.id });
-    expect(varseletForNyttSvar(s.u(), '33.4')).toBe(varselet);
+    expect(varseletForNyttSvar(sakenNaa(s.u()), '33.4')).toBe(varselet);
     expect(datoenDetBleSendt(s.u(), krav)).toBe('2026-09-30');
     expect(s.u().datoerVedSvar[svaret.dokument]).toEqual([
       { gjelder: krav.id, dato: '2026-09-30', dokument: krav.dokument },
@@ -248,7 +249,9 @@ describe('et svar lagt til før rettingen (MM-U59 punkt 8, OV-U98)', () => {
     rett(s, varselet, '2026-10-01');
     const u = s.u();
     const krav = u.spor.frist.gjeldendeKrav!;
-    expect(varseletForNyttSvar(u, '33.4'), 'Forutsetning: kravet er det første nå').toBe(krav.id);
+    expect(varseletForNyttSvar(sakenNaa(u), '33.4'), 'Forutsetning: kravet er det første nå').toBe(
+      krav.id
+    );
     const v = medFristen({ ...FRIST_FULLT[0], frist_varsel_ok: false });
     const utregning = regnUtSvar(
       'frist',
@@ -285,9 +288,10 @@ describe('et svar lagt til før en retting til en tidligere dato (MM-U59 punkt 8
     rett(s, varselet, '2026-09-29');
     const u = s.u();
     const krav = u.spor.frist.gjeldendeKrav!;
-    expect(varseletForNyttSvar(u, '33.4'), 'Forutsetning: varselet er det første nå').toBe(
-      varselet
-    );
+    expect(
+      varseletForNyttSvar(sakenNaa(u), '33.4'),
+      'Forutsetning: varselet er det første nå'
+    ).toBe(varselet);
     const v = medFristen({ ...FRIST_FULLT[0], frist_varsel_ok: false });
     const utregning = regnUtSvar(
       'frist',

@@ -22,6 +22,7 @@ import { varseletsDato } from './nyttelast.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { KRAVSPOR, SPOR, type Part, type Spor, type Varselhjemmel } from '../typer.ts';
 import { varsleneOgKraveneI } from './rettingen.ts';
+import { sakenNaa, sakenPaaDagen, type SakenPaaDagen } from '../utledning/rettingen.ts';
 
 /**
  * En tilbudt handling med nøkkelen og det den gjelder, så visningen ikke deler nøkkelen
@@ -79,7 +80,7 @@ export function kandidater(u: Utledning): Handlingsnoekkel[] {
   // siste opplysning om datoen.
   for (const o of u.datoopplysninger) ut.push({ type: 'korrigere', gjelder: o.id });
   // VS-U86 punkt 14 (VS-U85): det egne utsagnet viser til det første varselet etter § 34.1.3.
-  const varselet = varseletFoerBrevet(u, '34.1.3');
+  const varselet = varseletFoerBrevet(sakenNaa(u), '34.1.3');
   if (varselet !== undefined) ut.push({ type: 'oppgi_kunnskapsdato', gjelder: varselet });
   // Punkt 8 og 18 i samlevedtaket for retting av sendt brev (MM-U59): rettingen viser til et
   // varsel eller et krav, og forutsetningen avgjør hvilke (D-1 og D-2 i BF-50).
@@ -144,8 +145,9 @@ function handling(h: Handlingsnoekkel, sporTil: Map<string, Spor>): TilbudtHandl
 /** Handlingene parten får tilbud om, med sporet og det hver gjelder. */
 export function tilbudte(u: Utledning, part: Part): TilbudtHandling[] {
   const sporTil = elementenesSpor(u);
+  const naa = sakenNaa(u);
   return kandidater(u)
-    .filter((h) => forutsetninger(h, part, u, null) === null)
+    .filter((h) => forutsetninger(h, part, naa) === null)
     .map((h) => handling(h, sporTil));
 }
 
@@ -177,6 +179,7 @@ export function tilbudteLagtTil(
   regler: Regelsett
 ): TilbudtHandling[] {
   const sporTil = elementenesSpor(u);
+  const paaDagen = sakenPaaDagen(u, sendt);
   const kandidatene: Handlingsnoekkel[] =
     avsender === part
       ? [
@@ -188,10 +191,10 @@ export function tilbudteLagtTil(
     .map((h) => handling(h, sporTil))
     .filter(
       (h, i) =>
-        forutsetninger(kandidatene[i]!, part, u, sendt) === null &&
+        forutsetninger(kandidatene[i]!, part, paaDagen) === null &&
         (h.type !== 'varsle' || varseletsDato(h.hjemmel!, sendt, u, regler) === null) &&
         (h.type !== 'godta' || svarSomKanGodtas(u, h.spor!, sendt)) &&
-        ((h.type !== 'svare' && h.type !== 'revidere') || kravversjonGjaldt(u, h.spor!, sendt))
+        ((h.type !== 'svare' && h.type !== 'revidere') || kravversjonGjaldt(paaDagen, h.spor!))
     );
 }
 
@@ -208,11 +211,11 @@ const svarSomKanGodtas = (u: Utledning, spor: Spor, dag: string): boolean => {
 };
 
 /**
- * D-7 i BF-49, OV-U98: en kravversjon i sporet var gjeldende på dagen `dag`, og påberopelsen var
+ * D-7 i BF-49, OV-U98: en kravversjon i sporet var gjeldende på dagen, og påberopelsen var
  * sendt, som `registreringenStrider` og `kontrollerSvar` krever av et svar lagt til.
  */
-const kravversjonGjaldt = (u: Utledning, spor: Spor, dag: string): boolean =>
-  kravversjonenPaaDagen(u, spor, dag) !== null && kravversjonenPaaDagen(u, 'forhold', dag) !== null;
+const kravversjonGjaldt = (p: SakenPaaDagen, spor: Spor): boolean =>
+  kravversjonenPaaDagen(p, spor) !== null && kravversjonenPaaDagen(p, 'forhold') !== null;
 
 export function handlinger(u: Utledning, part: Part): string[] {
   return tilbudte(u, part).map((h) => h.noekkel);

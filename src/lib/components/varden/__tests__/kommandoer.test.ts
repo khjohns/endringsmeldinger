@@ -21,6 +21,7 @@ import {
   type Svarvalg,
 } from '../kommandoer';
 import { lagForUtkastet } from '#kjerne/kommandoer/lag.ts';
+import { sakenNaa } from '#kjerne/utledning/rettingen.ts';
 
 const grunnforhold = skrevet([opprettet], 'TE', {
   type: 'krav',
@@ -191,7 +192,7 @@ describe('svaret per kravpost (KA-U57, #1663)', () => {
     expect(v1).toMatchObject({ gjelder: p1!.id, aksepterer: false });
     expect(v2, 'P2 uten valgt form sendes uten den').not.toHaveProperty('aksepterer');
     const formen = (id: string) =>
-      lagForUtkastet(utkast, u, KJERNE.regler).standpunkter.find(
+      lagForUtkastet(utkast, sakenNaa(u), KJERNE.regler).standpunkter.find(
         (x) => x.art === 'oppgjoersform' && x.gjelder === id
       );
     expect(formen(p1!.id)?.besvart, 'laget for oppgjørsformen i P1').toBe(true);
@@ -356,7 +357,7 @@ describe('svaret på en kravpost etter en beregningsregel (#1756, BF-14 D-7, D-1
     expect((utkast.vurderinger.kravposter as Record<string, unknown>[])[0]).toEqual({
       gjelder: p1!.id,
     });
-    const lag = lagForUtkastet(utkast, u, KJERNE.regler);
+    const lag = lagForUtkastet(utkast, sakenNaa(u), KJERNE.regler);
     expect(
       lag.standpunkter.find((x) => x.art === 'oppgjoersform' && x.gjelder === p1!.id)?.besvart
     ).toBe(false);

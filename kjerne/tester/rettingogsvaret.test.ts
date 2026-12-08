@@ -1,11 +1,10 @@
 /**
  * Et svar lagt til med en tidligere dato etter at totalentreprenøren har rettet datoen for et varsel
  * eller et krav om fristforlengelse (#2762). Kildene for hva som er riktig, er MM-U59 punkt 8,
- * OV-U123 (som samler OV-U98) og VS-U96 punkt 9 og 38.
+ * OV-U123 (som samler OV-U98) og VS-U96 punkt 9, 10 og 38.
  *
- * Testene med #2762 og en bokstav i navnet er reproduksjoner etter `.claude/rules/tester.md`: de fastslår dagens
- * feilaktige utfall eksakt, og kontrollsaken skiller seg bare i datoen i rettingen. Når feilen er
- * rettet, gjøres de om til ordinære tester av riktig utfall.
+ * Testene med #2762 og en bokstav i navnet prøver riktig utfall for A, B og C i issuet. Kontrollsaken
+ * skiller seg bare i datoen i rettingen.
  */
 
 import { randomUUID } from 'node:crypto';
@@ -20,6 +19,7 @@ import { varseletFoerBrevet } from '../utledning/utled.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 import { type Data, medFristen, PAABEROPELSE, sak, svar } from './brevsak.ts';
+import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 
 type Sak = ReturnType<typeof sak>;
 
@@ -83,9 +83,8 @@ const utkastet = (s: Sak, vurderinger: Data) =>
     svar('frist', s.u().spor.frist.gjeldendeKrav!.id, vurderinger) as Svarutkast & {
       spor: 'frist';
     },
-    s.u(),
-    KJERNE.regler,
-    SVARET_SENDT
+    sakenPaaDagen(s.u(), SVARET_SENDT),
+    KJERNE.regler
   );
 
 /** Svaret på kravet K1, lagt til med `SVARET_SENDT`, med resultatet kjernen regner ut. */
@@ -109,32 +108,30 @@ function svarPaaKravet(s: Sak, vurderinger: Data) {
 describe('varselet et svar lagt til før rettingen leser (MM-U59 punkt 8, OV-U123)', () => {
   it('forutsetningen: rettingen gjør K1 til det første varselet nå, men dagen svaret oppgir var det V', () => {
     const { s, varselet, kravet } = medInnsigelsenOgRettingen(FOER_VARSELET);
-    expect(varseletFoerBrevet(s.u(), '33.4')).toBe(kravet);
-    expect(varseletFoerBrevet(s.u(), '33.4', SVARET_SENDT)).toBe(varselet);
+    expect(varseletFoerBrevet(sakenNaa(s.u()), '33.4')).toBe(kravet);
+    expect(varseletFoerBrevet(sakenPaaDagen(s.u(), SVARET_SENDT), '33.4')).toBe(varselet);
   });
 
-  it('#2762 A: innsigelsen mot V står mot svaret, men skjemaet leter etter en innsigelse mot K1 og finner ingen', () => {
+  it('#2762 A: innsigelsen mot V står mot svaret lagt til, selv om K1 er det første varselet nå (VS-U96 punkt 9, MM-U59 punkt 8)', () => {
     const { s, varselet } = medInnsigelsenOgRettingen(FOER_VARSELET);
-    expect(innsigelsenMotFristvarselet(s.u(), SVARET_SENDT)).toBeNull();
-    expect(innsigelsenMotFristvarselet(s.u(), SVARET_SENDT, varselet)).not.toBeNull();
+    const paaDagen = sakenPaaDagen(s.u(), SVARET_SENDT);
+    expect(innsigelsenMotFristvarselet(paaDagen)?.gjelder).toBe(varselet);
+    expect(innsigelsenMotFristvarselet(sakenNaa(s.u())), 'et svar sendt nå gjelder K1').toBeNull();
   });
 
-  it('#2762 A: utkastet gjentar ikke innsigelsen som utgangspunkt; det ubesvarte spørsmålet står uten virkning', () => {
+  it('#2762 A: utkastet gjentar innsigelsen mot V som utgangspunkt, og dagene rammes av den (VS-U96 punkt 9)', () => {
     const { s } = medInnsigelsenOgRettingen(FOER_VARSELET);
     const lagene = utkastet(s, { frister: [{}] }).standpunkter;
-    expect(lagene.find((l) => l.hjemmel === '33.4')).toMatchObject({
-      besvart: false,
-      virkning: 'uten_virkning',
-    });
+    expect(lagene.find((l) => l.hjemmel === '33.4')).toMatchObject({ besvart: false, virkning: 1 });
     expect(lagene.find((l) => l.art === 'dager')).toMatchObject({
-      virkning: 1,
-      forutsetninger: [],
+      virkning: 2,
+      forutsetninger: [{ innsigelse: '33.4' }],
     });
   });
 
   it('#2762 A, kontrollsak: når rettingen beholder V som det første varselet, gjentar utkastet innsigelsen (VS-U96 punkt 9)', () => {
     const { s, varselet } = medInnsigelsenOgRettingen(ETTER_VARSELET);
-    expect(innsigelsenMotFristvarselet(s.u(), SVARET_SENDT)?.gjelder).toBe(varselet);
+    expect(innsigelsenMotFristvarselet(sakenPaaDagen(s.u(), SVARET_SENDT))?.gjelder).toBe(varselet);
     const lagene = utkastet(s, { frister: [{}] }).standpunkter;
     expect(lagene.find((l) => l.hjemmel === '33.4')).toMatchObject({ besvart: false, virkning: 1 });
     expect(lagene.find((l) => l.art === 'dager')).toMatchObject({
@@ -150,18 +147,18 @@ describe('varselet et svar lagt til før rettingen leser (MM-U59 punkt 8, OV-U12
   const iBrevet = (x: Sak, v: Data) =>
     utkastet(x, v).standpunkter.find((l) => l.hjemmel === '33.4')!.iBrevet;
 
-  it('utkastet med spørsmålet besvart gir samme lag og virkning som kontrollsaken', () => {
-    for (const iTide of [false, true]) {
-      const v = { frist_varsel_ok: iTide, frister: [{}] };
+  it('utkastet gir samme lag og virkning som kontrollsaken, med spørsmålet om varselet ubesvart og besvart', () => {
+    for (const iTide of [undefined, false, true]) {
+      const v = { ...(iTide === undefined ? {} : { frist_varsel_ok: iTide }), frister: [{}] };
       expect(lagene(medInnsigelsenOgRettingen(FOER_VARSELET).s, v)).toEqual(
         lagene(medInnsigelsenOgRettingen(ETTER_VARSELET).s, v)
       );
     }
   });
 
-  it('#2762 A: med «i tide» sier utkastet at standpunktet ikke står i brevet, fordi det ikke ser innsigelsen mot V som gis opp (VS-U96 punkt 10, #2770)', () => {
+  it('#2762 A: med «i tide» står standpunktet i brevet, fordi det gir opp innsigelsen mot V (VS-U96 punkt 10, #2770)', () => {
     const v = { frist_varsel_ok: true, frister: [{}] };
-    expect(iBrevet(medInnsigelsenOgRettingen(FOER_VARSELET).s, v)).toBe(false);
+    expect(iBrevet(medInnsigelsenOgRettingen(FOER_VARSELET).s, v)).toBe(true);
   });
 
   it('#2762 A, kontrollsak: når V er det første varselet, står oppgivelsen av innsigelsen i brevet', () => {
@@ -217,17 +214,19 @@ describe('svaret bare på varselet i kravet, lagt til før rettingen (VS-U96 pun
     svar: [{ ...svar('frist', kravet, { varslet_i_tide: false }, {}, null), bare_varselet: true }],
   });
 
-  it('#2762 B: skrivingen tar K1 som varselet, lesingen V, og kommandoen gir en skrivefeil i stedet for en avvisning', () => {
-    const { s, varselet, kravet } = medInnsigelsenOgRettingen(FOER_VARSELET);
-    expect(fristvarseletIKravet(s.u(), kravet)).toEqual({ id: kravet, hjemmel: '33.4' });
-    expect(() => s.avvisning('BH', bareVarselet(kravet))).toThrow(
-      `Kjernen forstår ikke dokumentet den selv skriver: påberopelsen etter § 33.4 viser til ${kravet}, men varselet før svaret er ${varselet}`
-    );
+  it('#2762 B: svaret bare på varselet i K1 avvises, fordi V var det første varselet dagen svaret oppgir', () => {
+    const { s, kravet } = medInnsigelsenOgRettingen(FOER_VARSELET);
+    expect(fristvarseletIKravet(sakenNaa(s.u()), kravet), 'K1 er varselet nå').toEqual({
+      id: kravet,
+      hjemmel: '33.4',
+    });
+    expect(fristvarseletIKravet(sakenPaaDagen(s.u(), SVARET_SENDT), kravet)).toBeNull();
+    expect(s.avvisning('BH', bareVarselet(kravet))?.regel).toBe('INGEN_VARSEL');
   });
 
   it('#2762 B, kontrollsak: når V er det første varselet, avvises svaret bare på varselet i K1', () => {
     const { s, kravet } = medInnsigelsenOgRettingen(ETTER_VARSELET);
-    expect(fristvarseletIKravet(s.u(), kravet)).toBeNull();
+    expect(fristvarseletIKravet(sakenNaa(s.u()), kravet)).toBeNull();
     expect(s.avvisning('BH', bareVarselet(kravet))?.regel).toBe('INGEN_VARSEL');
   });
 
@@ -255,19 +254,27 @@ describe('svaret bare på varselet i kravet, lagt til før rettingen (VS-U96 pun
     ...lagtTil(SVARET_FOER_RETTINGEN),
   });
 
-  it('#2762 C: et svar bare på varselet i K1, som var det første varselet dagen svaret oppgir, avvises', () => {
+  it('#2762 C: et svar bare på varselet i K1, som var det første varselet dagen svaret oppgir, godtas', () => {
     const { s, kravet } = kravetFoerst('2026-09-27');
-    expect(varseletFoerBrevet(s.u(), '33.4', SVARET_FOER_RETTINGEN)).toBe(kravet);
-    expect(s.avvisning('BH', bareVarseletFoerRettingen(kravet))).toEqual({
-      regel: 'INGEN_VARSEL',
-      melding:
-        'Svaret må gjelde et varsel etter punkt 33.4, 34.1.2, 34.1.3, 34.3.3 eller 34.4 fra totalentreprenøren.',
-    });
+    expect(varseletFoerBrevet(sakenNaa(s.u()), '33.4'), 'V er varselet nå').not.toBe(kravet);
+    expect(varseletFoerBrevet(sakenPaaDagen(s.u(), SVARET_FOER_RETTINGEN), '33.4')).toBe(kravet);
+    expect(s.avvisning('BH', bareVarseletFoerRettingen(kravet))).toBeNull();
   });
 
-  it('#2762 C: forutsetningene (`henvisning` med `fristvarseletIKravet`) tilbyr ikke svaret lagt til', () => {
+  it('#2762 C: forutsetningene (`henvisning` med `fristvarseletIKravet`) tilbyr svaret lagt til', () => {
     const { s, kravet } = kravetFoerst('2026-09-27');
-    expect(tilbudtLagtTil(s, kravet)).toBe(false);
+    expect(tilbudtLagtTil(s, kravet)).toBe(true);
+  });
+
+  it('#2762 C: et svar bare på varselet i K1 sendt fra løsningen etter rettingen avvises, fordi V er varselet nå', () => {
+    const { s, kravet } = kravetFoerst('2026-09-27');
+    const fraLoesningen = {
+      type: 'brev',
+      svar: [
+        { ...svar('frist', kravet, { varslet_i_tide: false }, {}, null), bare_varselet: true },
+      ],
+    };
+    expect(s.avvisning('BH', fraLoesningen)?.regel).toBe('INGEN_VARSEL');
   });
 
   it('#2762 C, kontrollsak: forutsetningene tilbyr svaret lagt til når rettingen beholder K1 som det første varselet', () => {
@@ -307,6 +314,51 @@ describe('vederlagskravet lagt til som det første varselet etter § 34.1.3 (VS-
     rettingenEtter(s, '2026-09-29');
     return s;
   }
+
+  /**
+   * Punkt 3 i gjennomgangen i #2762: varselet V etter § 34.1.3 sendt 28.9 og kravet K1 med posten
+   * etter annet ledd sendt 30.9, byggherrens innsigelse mot V sendt 2.10, og rettingen av K1 til
+   * `kravetRettesTil`, sendt etter dagen svaret oppgir.
+   */
+  function medInnsigelsenMotVarselet(kravetRettesTil: string) {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const varselet = utsagnet(s.send('TE', varsel3413('2026-09-28')));
+    s.send('TE', {
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } } },
+      ...lagtTil('2026-09-30'),
+    });
+    const kravet = s.u().spor.vederlag.gjeldendeKrav!.id;
+    s.send('BH', {
+      type: 'brev',
+      ...lagtTil('2026-10-02'),
+      svar: [svar('vederlag', varselet, { varslet_i_tide: false }, {}, null)],
+    });
+    s.send('TE', retting(kravet, kravetRettesTil));
+    rettingenEtter(s, SVARET_SENDT);
+    return { s, varselet, kravet };
+  }
+  const iTideIBrevet = (s: Sak) =>
+    lagForUtkastet(
+      svar('vederlag', s.u().spor.vederlag.gjeldendeKrav!.id, {
+        produktivitet_varslet_i_tide: true,
+      }) as Svarutkast & { spor: 'vederlag' },
+      sakenPaaDagen(s.u(), SVARET_SENDT),
+      KJERNE.regler
+    ).standpunkter.find((l) => l.hjemmel === '34.1.3')?.iBrevet;
+
+  it('#2762 punkt 3: i utkastet til et svar lagt til før rettingen står «i tide» etter punkt 34.1.3 i brevet, fordi det gir opp innsigelsen mot V (VS-U96 punkt 10, MM-U59 punkt 8)', () => {
+    const { s, varselet, kravet } = medInnsigelsenMotVarselet(FOER_VARSELET);
+    expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.3'), 'K1 er varselet nå').toBe(kravet);
+    expect(varseletFoerBrevet(sakenPaaDagen(s.u(), SVARET_SENDT), '34.1.3')).toBe(varselet);
+    expect(iTideIBrevet(s)).toBe(true);
+  });
+
+  it('#2762 punkt 3, kontrollsak: når V er det første varselet, står oppgivelsen i brevet', () => {
+    expect(iTideIBrevet(medInnsigelsenMotVarselet(ETTER_VARSELET).s)).toBe(true);
+  });
 
   it('fastholder dagens atferd, som er et spørsmål til oppdragsgiver: et krav sendt 29.9 leses mot en retting sendt senere, og avvises', () => {
     const s = medRettingen('2026-09-27');

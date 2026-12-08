@@ -10,7 +10,7 @@ import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
 import { sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
 import { innsigelseneISporene } from '../utledning/innsigelser.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
-import { avvisning } from './avvisning.ts';
+import { avvisning, sakenForKommandoen } from './avvisning.ts';
 import { akseptfristeneIBrevet } from './nyttelast.ts';
 import {
   BREVFELTENE,
@@ -42,7 +42,7 @@ import {
 import { brevmerking, lagBrevetsTitler } from '../frosset/brevtittel.ts';
 import { FORMAT_MED_BREVHODE, FORMAT_MED_BREVOPPBYGNING } from '../format/format.ts';
 import { detSomRettes } from './rettingen.ts';
-import { medRettingeneTil } from '../utledning/rettingen.ts';
+import { sakenNaa, sakenPaaDagen, type SakenPaaDagen } from '../utledning/rettingen.ts';
 import {
   brevhodeI,
   brevtekstI,
@@ -274,20 +274,19 @@ const INGEN_INNSIGELSER: Record<Spor, readonly InnsigelseFoer[]> = {
 };
 
 /**
- * Svarene i et brev eller en revisjon, med brevet frosset i hvert. `sendt` er dagen et brev lagt
- * til ble sendt, og `null` for et brev fra løsningen. `foer` er innsigelsene før brevet, som
- * brevteksten får de samme av.
+ * Svarene i et brev eller en revisjon, med brevet frosset i hvert. `foer` er innsigelsene før
+ * brevet, som brevteksten får de samme av.
  */
 function frosneSvar(
   svarene: Data[],
-  u: Utledning,
+  p: SakenPaaDagen,
   kjerne: Kjerne,
-  sendt: string | null,
   foer: Readonly<Record<Spor, readonly InnsigelseFoer[]>>
 ): Data[] {
+  const u = p.saken;
   frysSvarene(
     svarene,
-    svaretPaaForholdetPaaDagen(u, sendt),
+    svaretPaaForholdetPaaDagen(p),
     (s) =>
       paaberopelseFor(
         {
@@ -447,7 +446,7 @@ const varselutsagn = (varsler: readonly Varselposten[], nyId: () => string) =>
 /** Innholdet i dokumentet kommandoen gir. */
 function dokument(
   k: Kommando,
-  u: Utledning,
+  p: SakenPaaDagen,
   kjerne: Kjerne,
   kontekst: Kontekst,
   utdypninger: Utdypninger,
@@ -456,8 +455,7 @@ function dokument(
   innsigelser: Readonly<Record<Spor, readonly InnsigelseFoer[]>>
 ): Data {
   const nyId = kontekst.nyId;
-  // OV-U98: dagen et brev lagt til ble sendt, og `null` for et brev fra løsningen.
-  const sendt = erRegistrering(k) ? kalenderdag(k.sendt) : null;
+  const { saken: u, dag: sendt } = p;
   switch (k.type) {
     case 'krav': {
       // OV-U102: et krav lagt til, sendt før det siste, står utenfor rekken og erstatter ikke det.
@@ -491,9 +489,8 @@ function dokument(
       return {
         svar: frosneSvar(
           k.svar.map((s) => svar(s, nyId, utdypninger, bygde)),
-          u,
+          p,
           kjerne,
-          sendt,
           innsigelser
         ),
         ...henvisningTilSvaret(k, u, nyId),
@@ -505,9 +502,8 @@ function dokument(
       return {
         svar: frosneSvar(
           [svar(k.svar, nyId, utdypninger, bygde, foer ? undefined : k.erstatter)],
-          u,
+          p,
           kjerne,
-          sendt,
           innsigelser
         ),
         ...henvisningTilSvaret(k, u, nyId),
@@ -769,6 +765,7 @@ function skriv(
   const lestSak = saken(journal);
   const lest = [...lestSak.lest];
   const { u } = lestSak;
+  const paaDagen = sakenForKommandoen(u, k);
   const tidspunkt = kontekst.tidspunkt();
   const bygde: Bygde = new Map();
   // Nyttelastkontrollen leser standpunktene slik brevet lagrer dem (#776).
@@ -780,8 +777,7 @@ function skriv(
   ) => {
     // Punkt 8 i samlevedtaket for retting av sendt brev (MM-U59): et svar lagt til står med
     // datoen som gjaldt dagen det oppgir (OV-U98).
-    const sendt = erRegistrering(k) ? kalenderdag(k.sendt) : null;
-    const lagret = standpunkter(s, krav, medRettingeneTil(u, sendt), kontekst.nyId, sendt);
+    const lagret = standpunkter(s, krav, paaDagen, kontekst.nyId);
     bygde.set(s, { standpunkter: lagret, utregning, paaberopelse });
     try {
       return standpunkterISvaret(s.spor, { standpunkter: lagret, utregning });
@@ -795,7 +791,7 @@ function skriv(
   const brudd = avvisning(
     k,
     kontekst.part,
-    u,
+    paaDagen,
     kjerne.regler,
     svarstandpunkter,
     brevetsDato,
@@ -812,7 +808,7 @@ function skriv(
           foer,
           vedKravet,
           oppslag: vedlegg,
-          dag: (erRegistrering(k) ? kalenderdag(k.sendt) : null) ?? brevetsDato,
+          dag: paaDagen.dag ?? brevetsDato,
         }))
       : k.type === 'varsel'
         ? kravetErVarselet(k, lestSak, vedlegg)
@@ -835,15 +831,10 @@ function skriv(
   const utdypninger: Utdypninger = new Map();
   // #2750: innsamlingen regnes én gang, og frysingen og brevteksten får den samme (VS-U81).
   const innsigelser =
-    k.type === 'brev' || k.type === 'revisjon'
-      ? innsigelseneISporene(u, {
-          sendt: erRegistrering(k) ? kalenderdag(k.sendt) : null,
-          medSammeDag: true,
-        })
-      : INGEN_INNSIGELSER;
+    k.type === 'brev' || k.type === 'revisjon' ? innsigelseneISporene(paaDagen) : INGEN_INNSIGELSER;
   let data: Data;
   try {
-    data = dokument(k, u, kjerne, kontekst, utdypninger, bygde, bundne, innsigelser);
+    data = dokument(k, paaDagen, kjerne, kontekst, utdypninger, bygde, bundne, innsigelser);
   } catch (feil) {
     // Frysingen leser standpunktene kjernen nettopp skrev; kan den ikke det, er raden feil.
     if (feil instanceof Uforstaatt)
@@ -1111,7 +1102,7 @@ function brevtekstFor(
         (['33.4', '34.1.2', '34.1.3'] as const)
           .filter((h) => ny.dokument.krav.some((k) => k.spor === VARSELSPOR[h]))
           .flatMap((h) => {
-            const varsel = varseletFoerBrevet(u, h);
+            const varsel = varseletFoerBrevet(sakenNaa(u), h);
             return varsel === undefined ? [] : [[h, varsel]];
           })
       ),
@@ -1156,13 +1147,13 @@ export function frysBrev(rad: Journalrad, foer: Journalrad[], kjerne: Kjerne): v
   const sendt = datoForDokumentet((rad.data.opplysninger ?? []) as Opplysning[], 'sendt');
   const dag = typeof sendt?.dato === 'string' ? kalenderdag(sendt.dato) : null;
   // Kategorien i påberopelsen: § 32.2 i forholdet (GR-U12), § 34.1.2 i vederlaget (HF-U1, #342).
-  const u = utledJournal(foer, kjerne);
+  const p = sakenPaaDagen(utledJournal(foer, kjerne), dag);
   frysSvarene(
     (rad.data.svar ?? []) as Data[],
-    svaretPaaForholdetPaaDagen(u, dag),
+    svaretPaaForholdetPaaDagen(p),
     (s) => paaberopelse.find((k) => k.id === (s.spor === 'forhold' ? s.gjelder : s.paaberopelse)),
     (s) => kravene.find((k) => k.id === s.gjelder),
-    innsigelseneISporene(u, { sendt: dag, medSammeDag: true }),
+    innsigelseneISporene(p),
     kjerne
   );
 }

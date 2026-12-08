@@ -19,6 +19,7 @@ import { visning } from '../utledning/visning.ts';
 import { SPOR, type Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { kjoerBrukerforloep, kjoerbare, MAPPE } from './brukerforloep.ts';
+import { sakenPaaDagen } from '../utledning/rettingen.ts';
 
 interface Avvik {
   brev: string;
@@ -66,7 +67,7 @@ function sammenlign(journal: Journalrad[], telling: Telling): Avvik[] {
       const gammelt = innsigelserSvaretLesesMed(
         g,
         krav,
-        innsigelseneFoer(foer, 'vederlag', { sendt: registrert ? dag : null, medSammeDag: true })
+        innsigelseneFoer(sakenPaaDagen(foer, registrert ? dag : null), 'vederlag')
       );
       const merknad = (staar: readonly { gjelder: string; hjemmel: string }[]) =>
         ulikeVirkninger(

@@ -38,6 +38,7 @@ import {
   utenFelt,
   beloepene,
 } from './brevsak.ts';
+import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 
 /**
  * #1301 (VG-F-01): vurderingen og beløpet byggherren oppgir for en post, må si det samme
@@ -1062,8 +1063,8 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
   });
 
   /**
-   * #2762, gjennomgangen 07.12 punkt 1: svaret S1 lagt til med innsigelsen etter punkt 34.4, og en
-   * revisjon av S1 lagt til som gir den opp, sendt `revisjonenSendt`.
+   * D i #2762: svaret S1 lagt til med innsigelsen etter punkt 34.4, og en revisjon av S1 lagt til som
+   * gir den opp, sendt `revisjonenSendt`.
    */
   const oppgivelsenLagtTil = (revisjonenSendt: (s1: string) => string) => {
     const s = sakMed(regning);
@@ -1085,11 +1086,8 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
   const dagenEtter = (dag: string) =>
     new Date(Date.parse(dag) + 86_400_000).toISOString().slice(0, 10);
 
-  it('#2762 D: en revisjon lagt til, sendt samme dag som svaret med innsigelsen etter punkt 34.4, avvises som en oppgivelse uten innsigelse', () => {
-    expect(oppgivelsenLagtTil((s1) => s1)).toEqual({
-      regel: 'UGYLDIG_VURDERING',
-      melding: expect.stringContaining('P2.varslet_i_tide: byggherren har ikke gjort gjeldende'),
-    });
+  it('#2762 D: en revisjon lagt til, sendt samme dag som svaret med innsigelsen etter punkt 34.4, kan gi opp innsigelsen (OV-U123, VS-U96 punkt 7)', () => {
+    expect(oppgivelsenLagtTil((s1) => s1)).toBeNull();
   });
 
   it('#2762 D, kontrollsak: sendt dagen etter svaret med innsigelsen godtas oppgivelsen', () => {
@@ -1281,7 +1279,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       const betegnelse = new Map(
         kravposterI(u.spor.vederlag.gjeldendeKrav!).map((p) => [p.id, p.betegnelse])
       );
-      return standpunkteneTilVarslene(u, null).map((x) => ({
+      return standpunkteneTilVarslene(sakenNaa(u)).map((x) => ({
         post: betegnelse.get(x.gjelder),
         hjemmel: x.hjemmel,
         iTide: x.iTide,
@@ -1371,7 +1369,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       svarene: Record<string, Data>,
       sendt: string
     ) => {
-      const staar = standpunkteneTilVarslene(s.u(), sendt, true).filter((x) => !x.iTide);
+      const staar = standpunkteneTilVarslene(sakenPaaDagen(s.u(), sendt)).filter((x) => !x.iTide);
       const ny = (svaret(s, svarene, staar).svar as Data[])[0]!;
       return {
         type: 'revisjon',
@@ -1417,7 +1415,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       );
       const p2 = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id;
       s.send('TE', krav([{ ...justert, justert: false, id: p2 }]));
-      const staar = standpunkteneTilVarslene(s.u(), null, true).filter((x) => !x.iTide);
+      const staar = standpunkteneTilVarslene(sakenNaa(s.u())).filter((x) => !x.iTide);
       expect(staar, 'forutsetning: innsigelsen står for posten').toHaveLength(1);
       s.send('BH', svaret(s, { P2: { aksepterer: true } }, staar));
       expect(gjeldende(s).utregning.resultat).toBe('godkjent');

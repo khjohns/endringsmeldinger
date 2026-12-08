@@ -59,6 +59,7 @@ import {
   utenFelt,
   varseletGitt,
 } from './brevsak.ts';
+import { sakenNaa } from '../utledning/rettingen.ts';
 
 /** VS-U87 punkt 27: arbeidet varselet etter punkt 34.3.3 eller 34.4 gjelder. */
 const ARBEIDET = 'Graving ved kum 4';
@@ -880,9 +881,10 @@ describe('et brev sendt utenfor løsningen som både varsler og krever, legges t
     const varselet = s.send('TE', varsel('frist', '33.4', [VARSELBREVET], '2026-09-28'));
     const u = s.u();
     expect(u.spor.frist.varsler['33.4']?.dokument).toBe(varselet.event_id);
-    expect(varseletForNyttSvar(u, '33.4'), 'påberopelsen gjelder varselet sendt før kravet').toBe(
-      u.spor.frist.varsler['33.4']?.id
-    );
+    expect(
+      varseletForNyttSvar(sakenNaa(u), '33.4'),
+      'påberopelsen gjelder varselet sendt før kravet'
+    ).toBe(u.spor.frist.varsler['33.4']?.id);
   });
 
   it('samme brev lastet opp på nytt er samme brev, og et brev med et vedlegg til er et annet (#2100)', () => {
@@ -1560,7 +1562,7 @@ describe('varselet om forholdet og datoen i grunnlagskravet (VS-U58, VS-U59)', (
       s.send('TE', registrering('vederlag', '34.1.2', dato));
       const varselet = s.u().spor.vederlag.varsler['34.1.2']!.id;
       const forventet = gjelder === 'kravet' ? kravet : varselet;
-      expect(varseletForNyttSvar(s.u(), '34.1.2')).toBe(forventet);
+      expect(varseletForNyttSvar(sakenNaa(s.u()), '34.1.2')).toBe(forventet);
       const punktene = tekst(
         s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(130000) })
       ).filter((a) => a.punkt === '34.1.2');
@@ -1612,7 +1614,7 @@ describe('varselet om forholdet og datoen i grunnlagskravet (VS-U58, VS-U59)', (
     });
     const kravet = s.krav('frist');
     s.send('TE', registrering('frist', '33.4', '2026-10-04'));
-    expect(varseletForNyttSvar(s.u(), '33.4')).toBe(kravet);
+    expect(varseletForNyttSvar(sakenNaa(s.u()), '33.4')).toBe(kravet);
   });
 });
 
