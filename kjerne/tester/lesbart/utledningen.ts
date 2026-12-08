@@ -249,6 +249,8 @@ export const UTLEDNINGEN: Lesbar[] = [
       'spor/vederlag/kommando.ts:varselForKravposteneISvaret',
       'spor/vederlag/kommando.ts:kravetErDetFoersteVarselet',
       'spor/vederlag/kommando.ts:kunnskapsdatoen',
+      // MM-U70: datoen for varselet et krav viser til, etter TEs rettinger.
+      'spor/vederlag/utledning.ts:varslerSendtTilOgMed',
       'utledning/utled.ts',
     ],
   ],
@@ -271,7 +273,12 @@ export const UTLEDNINGEN: Lesbar[] = [
     'utledning/rettingen.ts',
     'relasjon',
     'sisteRettingFor',
-    ['utledning/utled.ts:utledSporene', 'utledning/utled.ts:utledSporene.rettingVedSvaret'],
+    [
+      'utledning/utled.ts:utledSporene',
+      'utledning/utled.ts:utledSporene.rettingVedSvaret',
+      // MM-U70, VS-U114: datoen for varselet med rettingene før kravet.
+      'utledning/utled.ts:utledSporene.sendtFoerKravet',
+    ],
   ],
   [
     'spor/vederlag/utledning.ts',

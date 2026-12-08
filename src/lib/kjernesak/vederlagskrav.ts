@@ -135,14 +135,15 @@ export const arbeidetI = (u: Utledning, id: string): string | undefined =>
 
 /**
  * VS-U114: varslene i saken et krav kan vise til. For et krav lagt til, sendt dagen `sendt`, bare
- * varslene sendt samme dag eller før, som kjernen leser dem (`varslerSendtTilOgMed`, OV-U98).
+ * varslene sendt samme dag eller før etter TEs rettinger, som kjernen leser dem
+ * (`varslerSendtTilOgMed`, MM-U70).
  */
 export function varsleneKravetKanViseTil(
   u: Utledning,
   sendt: string | null = null
 ): Kravpostvarsel[] {
   const dag = sendt === null ? null : kalenderdag(sendt);
-  return varslerSendtTilOgMed(sakenPaaDagen(u, dag), varsleneISaken(u), dag);
+  return varslerSendtTilOgMed(u, varsleneISaken(u), dag);
 }
 
 /**

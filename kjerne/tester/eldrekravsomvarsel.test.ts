@@ -581,11 +581,20 @@ describe('punkt 4 i #2766: et krav lagt til kan bare vise til et varsel sendt sa
     });
   });
 
-  it('V rettet til 24.9 i et brev sendt etter 25.9: kravet sendt 25.9 kan fortsatt ikke vise til V, fordi datoen 25.9 var 28.9 (VS-U114, A1 i #2509)', () => {
+  it('V rettet til 24.9 i et brev sendt etter 25.9: et krav sendt 25.9 kan vise til V, fordi datoen etter rettingen gjelder (VS-U114, MM-U70)', () => {
     const { s, v } = medVarselet();
     s.send('TE', { type: 'retting', gjelder: v, dato: '2026-09-24' });
-    expect(s.avvisning('TE', viserTil('2026-09-25', v))).toMatchObject({
-      regel: 'KRAVPOSTVARSELET',
-    });
+    expect(s.avvisning('TE', viserTil('2026-09-25', v))).toBeNull();
+    s.send('TE', viserTil('2026-09-25', v));
+    expect(s.u().utenVirkning).toEqual([]);
+  });
+
+  it('kravet sendt 28.9 som viser til V står, også når V senere rettes til 29.9 (VS-U116: rekkefølgen avgjør sperren)', () => {
+    const { s, v } = medVarselet();
+    s.send('TE', viserTil('2026-09-28', v));
+    s.send('TE', { type: 'retting', gjelder: v, dato: '2026-09-29' });
+    const u = s.u();
+    expect(u.forstaatt).toBe(true);
+    expect(u.begrensninger).toEqual([]);
   });
 });

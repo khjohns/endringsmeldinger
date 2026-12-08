@@ -7126,8 +7126,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        '    varslerSendtTilOgMed(p, u.spor.vederlag.kravpostvarsler, sendt),\n    eldreKravFoer(p, dag)\n',
-        '    varslerSendtTilOgMed(p, u.spor.vederlag.kravpostvarsler, sendt),\n    []\n',
+        '    varslerSendtTilOgMed(u, u.spor.vederlag.kravpostvarsler, sendt),\n    eldreKravFoer(p, dag)\n',
+        '    varslerSendtTilOgMed(u, u.spor.vederlag.kravpostvarsler, sendt),\n    []\n',
       ],
     ],
     mal: ['er brevet varselet for P1, kan den neste versjonen ikke vise til et annet varsel'],
@@ -7454,8 +7454,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        'varslerSendtTilOgMed(paaDagen, sporet.kravpostvarsler, sendt)',
-        'varslerSendtTilOgMed(paaDagen, sporet.kravpostvarsler, null)',
+        'varslerSendtTilOgMed(u, sporet.kravpostvarsler, sendt)',
+        'varslerSendtTilOgMed(u, sporet.kravpostvarsler, null)',
       ],
     ],
     mal: [
@@ -10243,7 +10243,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        'varslerSendtTilOgMed(p, u.spor.vederlag.kravpostvarsler, sendt),',
+        'varslerSendtTilOgMed(u, u.spor.vederlag.kravpostvarsler, sendt),',
         'u.spor.vederlag.kravpostvarsler,',
       ],
     ],
@@ -10322,6 +10322,32 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['K1 er varselet for P1: byggherren kan svare bare på varselet i K2'],
+  },
+  {
+    id: 'F2766i',
+    feilklasse:
+      'varslene et krav lagt til kan vise til, leser datoen som gjaldt dagen kravet oppgir, ikke datoen etter TEs rettinger (MM-U70, VS-U114)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      [
+        'const { sendt } = lestPaaDagen(sakenNaa(u));',
+        'const { sendt } = lestPaaDagen(sakenPaaDagen(u, dag));',
+      ],
+    ],
+    mal: ['V rettet til 24.9 i et brev sendt etter 25.9: et krav sendt 25.9 kan vise til V'],
+  },
+  {
+    id: 'F2766j',
+    feilklasse:
+      'kontrollen ved lesing regner med en retting av varselet lagt til etter kravet, så et godtatt krav blir ugyldig (VS-U116, MM-U2)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [
+      [
+        'sisteRettingFor(rettingene, v.id, (r) => bakover(k.id, r.id))?.dato ?? sendt(v)',
+        'sisteRettingFor(rettingene, v.id)?.dato ?? sendt(v)',
+      ],
+    ],
+    mal: ['også når V senere rettes til 29.9'],
   },
 ];
 

@@ -1352,7 +1352,13 @@ function utledSporene(
         .filter((e) => bakover(k.id, e.id) && foerDagen(gjaldtVedSvaret(e, k), sendt(k)))
         .sort((a, b) => (gjaldtVedSvaret(a, k) ?? '').localeCompare(gjaldtVedSvaret(b, k) ?? ''));
     // VS-U114: et krav kan bare vise til et varsel sendt samme dag eller før.
-    const sendtFoerKravet = (v: LestVarsel, k: Krav) => !foerDagen(sendt(k), gjaldtVedSvaret(v, k));
+    // MM-U70, VS-U116: datoen for varselet etter TEs rettinger, og rekkefølgen avgjør sperren, så
+    // bare rettingene før kravet regnes med.
+    const sendtFoerKravet = (v: LestVarsel, k: Krav) =>
+      !foerDagen(
+        sendt(k),
+        sisteRettingFor(rettingene, v.id, (r) => bakover(k.id, r.id))?.dato ?? sendt(v)
+      );
     kontrollerI(n).kravene(
       spor[n].krav,
       spor[n].kravUtenforRekken,

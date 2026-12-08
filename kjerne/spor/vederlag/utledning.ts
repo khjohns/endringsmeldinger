@@ -32,6 +32,7 @@ import type {
 import { dagenSendt, dokumenterI, foerDagen } from '../../format/leser.ts';
 import {
   datoEtterRettingene,
+  sakenNaa,
   sakenPaaDagen,
   type Retting,
   type SakenPaaDagen,
@@ -143,16 +144,16 @@ function lestPaaDagen(p: SakenPaaDagen<UtledningForVarslene>) {
 
 /**
  * VS-U114: varslene i `varsler` et krav sendt dagen `dag` kan vise til, altså de som er sendt samme
- * dag eller før, med datoen som gjaldt på dagen `p` (A1 i #2509). Uten dag, for et krav fra
- * løsningen, alle.
+ * dag eller før, med datoen etter TEs rettinger i saken `u` (MM-U70, VS-U116). Uten dag, for et
+ * krav fra løsningen, alle.
  */
 export function varslerSendtTilOgMed<V extends { id: string; dokument: string }>(
-  p: SakenPaaDagen<UtledningForVarslene>,
+  u: UtledningForVarslene,
   varsler: readonly V[],
   dag: string | null
 ): V[] {
   if (dag === null) return [...varsler];
-  const { sendt } = lestPaaDagen(p);
+  const { sendt } = lestPaaDagen(sakenNaa(u));
   return varsler.filter((v) => !foerDagen(dag, sendt(v)));
 }
 

@@ -351,7 +351,7 @@ function kravpostsperre(
   const varselet = kravpostvarseletStrider(
     { innhold: k.innhold },
     tidligere,
-    varslerSendtTilOgMed(p, u.spor.vederlag.kravpostvarsler, sendt),
+    varslerSendtTilOgMed(u, u.spor.vederlag.kravpostvarsler, sendt),
     eldreKravFoer(p, dag)
   );
   return varselet ? avvis('KRAVPOSTVARSELET', `I kravversjonen ${varselet}.`) : null;
@@ -1086,7 +1086,7 @@ function varselvalgetMangler(
   );
   const sendt = k.sendt === undefined ? null : kalenderdag(k.sendt);
   const paaDagen = sakenPaaDagen(u, sendt);
-  const ubrukte = varslerSendtTilOgMed(paaDagen, sporet.kravpostvarsler, sendt).filter(
+  const ubrukte = varslerSendtTilOgMed(u, sporet.kravpostvarsler, sendt).filter(
     (v) => !brukt.has(v.id)
   );
   if (!ubrukte.length) return null;
