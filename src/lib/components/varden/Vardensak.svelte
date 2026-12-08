@@ -1710,6 +1710,7 @@
           <!-- Betegnelsen og linja under den, som i panelet, så fanene sier det samme (#2384). -->
           <button
             type="button"
+            class={sportilstand(l.kode)}
             aria-current={valgt === s ? 'page' : undefined}
             onclick={() => velgSpor(s)}
           >
@@ -2182,9 +2183,11 @@
   }
   .fanebetegnelse,
   .fanelinje {
+    margin-top: var(--spacing-1);
     font-size: 12px;
     line-height: 1.4;
     font-weight: 400;
+    font-variant-numeric: tabular-nums;
   }
   .fanebetegnelse {
     color: var(--ink-2);
@@ -2192,8 +2195,18 @@
   .fanelinje {
     color: var(--ink-3);
   }
-  .sporrad button[aria-current='page'] .fanebetegnelse {
+  /* Et tomt spor er dempet, som i panelet (system.md, «Skallet»). */
+  .sporrad .tomt .fanenavn {
+    color: var(--ink-3);
+  }
+  .sporrad .tomt .fanebetegnelse {
+    color: var(--ink-4);
+  }
+  .sporrad button:hover .fanenavn,
+  .sporrad button[aria-current='page'] :is(.fanenavn, .fanebetegnelse) {
     color: var(--ink);
+  }
+  .sporrad button[aria-current='page'] .fanebetegnelse {
     font-weight: 500;
   }
   .merke-utkast {
