@@ -78,6 +78,12 @@ Reviewet går i runder, etter steg 1–4 i
 Endrer en retting visningen etter at oppdragsgiver har sett skjermbildene, sier
 PR-beskrivelsen hva som ble endret i visningen, i et eget punkt.
 
+Med bestilling kjøres `/design-review` også mot den, etter
+[«Sammenligne en bygget visning» i `brukerforlop`](../brukerforlop/SKILL.md#sammenligne-en-bygget-visning), i den rekkefølgen denne skillen gir.
+Avvikstabellen og skjermbildene side om side, i samme bredde, står i PR-en før den meldes klar.
+`/design-deslop` endrer ikke det bestillingen fastsetter, med mindre endringen føres som bevisst endring i avvikstabellen.
+En bevisst endring er ikke godkjent før oppdragsgiver har sagt ja (#1492).
+
 En diff i `src/routes/[prosjektId]/` eller `src/lib/kjernesak/` krever også at den
 ekte saksruta kjøres med `saksrute.ts` før PR-en meldes klar, og skjermbildene legges
 i PR-en fra grenen `skjermbilder`, slik

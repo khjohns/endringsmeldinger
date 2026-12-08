@@ -90,6 +90,8 @@ export const DOKUMENTENE: Lesbar[] = [
       'spor/vederlag/kommando.ts:varselvalgetMangler',
       // VS-U96 punkt 23 og 33: uten valg i versjonen står valget i den forrige.
       'spor/vederlag/utledning.ts:varseletPostenGjelder',
+      // Punkt 23, sjette setning: versjonen med det siste valget.
+      'spor/vederlag/utledning.ts:varseletForKravposten',
     ],
   ],
   [

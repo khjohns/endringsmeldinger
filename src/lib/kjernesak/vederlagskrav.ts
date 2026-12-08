@@ -5,7 +5,7 @@
 
 import { kravposterI, varseletPostenViserTil } from '#kjerne/spor/vederlag/format.ts';
 import {
-  eldreKravSomVarselFoer,
+  eldreKravFoer,
   kravpostvarslene,
   varslerIEldreKrav,
 } from '#kjerne/spor/vederlag/utledning.ts';
@@ -71,11 +71,12 @@ export function varslenePerKravpost(
 ): (Varselet | null)[] {
   const lest = poster.map((p, i) => ({ ...p, id: p.id ?? `ny-${i}` }));
   // Uten `varsel` sier kjernen om kravet ville vært varselet, før TE oppgir noe for posten.
-  // Et krav fra løsningen sendes i dag, som kommandoen leser det (OV-U104, A1 i #2509).
-  const eldreKrav = eldreKravSomVarselFoer(sakenPaaDagen(u, sendt ?? iDag));
+  // Kravene sendt før leses som kommandoen og brevet leser dem: på dagen et krav lagt til ble
+  // sendt, og nå for et krav fra løsningen, som sendes dagen `iDag` (OV-U104, A1 i #2509).
+  const eldreKrav = eldreKravFoer(sakenPaaDagen(u, sendt), sendt ?? iDag);
   const etter = kravpostvarslene({ innhold: { kravposter: lest } }, krav, eldreKrav);
   const sendtFoer = new Set(eldreKrav.map((k) => k.dokument));
-  const iEldre = varslerIEldreKrav(u).filter((v) => sendtFoer.has(v.dokument));
+  const iEldre = varslerIEldreKrav(sakenNaa(u)).filter((v) => sendtFoer.has(v.dokument));
   const ubrukte = varslerUtenKravpost(u, sendt);
   return lest.map((p) => {
     const hjemmel = varselhjemmel(p);

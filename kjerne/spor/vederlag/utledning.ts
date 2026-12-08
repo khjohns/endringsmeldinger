@@ -121,35 +121,36 @@ const hattFoer = (
   tidligere: readonly Pick<Krav, 'innhold'>[]
 ) => tidligere.some((k) => postenMed(k, p.id, hjemmel) !== undefined);
 
+/** Den lesbare utledningen et oppslag for de eldre kravene tar. */
+type UtledningForVarslene = Pick<Utledning, 'journal' | 'rettinger' | 'spor'>;
+
 /**
- * OV-U120: kravene utenfor rekken i vederlaget sendt før dagen kravet ble sendt, i rekkefølgen de
- * ble sendt, for et krav som legges til nå. Uten dag, for et krav fra løsningen, alle. Datoen er
- * den som gjaldt den dagen kravet ble sendt, med rettingene sendt til og med den dagen (A1 i #2509,
- * OV-U123 punkt 17, OV-U98).
+ * Kravene i vederlaget som står i journalen, og datoen som gjelder for et krav på dagen `p`, med
+ * rettingene sendt til og med den (MM-U63, OV-U98).
  */
-export function eldreKravFoer(
-  p: SakenPaaDagen<Pick<Utledning, 'journal' | 'rettinger' | 'spor'>>
-): Krav[] {
-  const dokumenter = new Map([...dokumenterI(p.saken.journal)].map((d) => [d.id, d]));
-  return sendtFoer(
-    p.saken.spor.vederlag.kravUtenforRekken,
-    (k) => datoEtterRettingene(p.rettinger, k.id, dagenSendt(k, dokumenter.get(k.dokument)!)),
-    p.dag
-  );
+function lestPaaDagen(p: SakenPaaDagen<UtledningForVarslene>) {
+  const dokumenter = [...dokumenterI(p.saken.journal)];
+  const plass = new Map(dokumenter.map((d, i) => [d.id, i]));
+  const kjent = (x: { dokument: string }) => plass.has(x.dokument);
+  const rettinger = p.rettinger.filter(kjent);
+  return {
+    krav: p.saken.spor.vederlag.krav.filter(kjent),
+    utenfor: p.saken.spor.vederlag.kravUtenforRekken.filter(kjent),
+    sendt: (k: Krav) =>
+      datoEtterRettingene(rettinger, k.id, dagenSendt(k, dokumenter[plass.get(k.dokument)!])),
+  };
 }
 
 /**
- * OV-U120: kravene utenfor rekken som kan være varselet for en kravpost i et krav sendt på dagen. Hvilke krav som er sendt før, leser datoen som gjaldt den dagen (`eldreKravFoer`), og
- * rekkefølgen mellom dem datoen som gjelder etter alle TEs rettinger (MM-U63, A1 og A2 i #2509).
+ * OV-U120: kravene utenfor rekken i vederlaget sendt før `dag`, i rekkefølgen de ble sendt, med
+ * datoen som gjaldt på dagen `p`. Uten dag alle. Om et krav som legges til, er gyldig, leses på
+ * dagen kravet ble sendt, og for et krav fra løsningen nå, med `dag` dagen det sendes (A1 i #2509,
+ * OV-U123 punkt 17, OV-U98, OV-U104). Hvilket krav som er varselet for kravposten, leses på dagen
+ * saken leses, med `dag` datoen som gjelder for kravversjonen (A2, MM-U63).
  */
-export function eldreKravSomVarselFoer(p: SakenPaaDagen): Krav[] {
-  const u = p.saken;
-  const dokumenter = new Map([...dokumenterI(u.journal)].map((d) => [d.id, d]));
-  return sendtFoer(
-    eldreKravFoer(p),
-    (k) => datoEtterRettingene(u.rettinger, k.id, dagenSendt(k, dokumenter.get(k.dokument)!)),
-    null
-  );
+export function eldreKravFoer(p: SakenPaaDagen<UtledningForVarslene>, dag: string | null): Krav[] {
+  const { utenfor, sendt } = lestPaaDagen(p);
+  return sendtFoer(utenfor, sendt, dag);
 }
 
 /** Kravene i `krav` sendt før dagen `dag`, i rekkefølgen de ble sendt; uten dag alle. */
@@ -227,29 +228,36 @@ export function varseletPostenGjelder(
 }
 
 /**
- * VS-U87 punkt 22 og OV-U120: varselet for kravposten `post` i kravet `k`, som `kravpostvarslene`
- * leser det i den første versjonen i rekken med posten. Viser en versjon til et varsel
- * (`varseletPostenGjelder`), er det varselet. Ellers er det den første versjonen i rekken, eller
- * varselet i et krav utenfor rekken. `undefined` er at kravet ikke sier noe om varselet.
+ * VS-U87 punkt 22 og OV-U120: varselet for kravposten `post` i kravet `k`, slik saken på dagen `p`
+ * har det: saken nå, eller saken på dagen et svar ble sendt (A2 og A3 i #2509, MM-U63). Viser en
+ * versjon til et varsel (`varseletPostenGjelder`), er det varselet. Ellers er det kravversjonen i
+ * rekken med posten som er sendt først, eller et eldre krav (`kravpostvarsleneIKravet`, VS-U115).
+ * `undefined` er at kravet ikke sier noe om varselet.
  */
 export function varseletForKravposten(
-  u: Pick<Utledning, 'journal' | 'rettinger' | 'spor'>,
+  p: SakenPaaDagen<UtledningForVarslene>,
   k: Krav,
   post: string
 ): string | undefined {
-  const egen = varseletPostenGjelder(u, k, post);
+  const egen = varseletPostenGjelder(p.saken, k, post);
   if (egen !== undefined) return egen;
-  const gjennom = rekkenTil(u, k);
-  const p = kravposterI(k).find((q) => q.id === post);
-  const hjemmel = p && varselhjemmel(p);
+  const q = kravposterI(k).find((x) => x.id === post);
+  const hjemmel = q && varselhjemmel(q);
   if (!hjemmel) return undefined;
-  const foerste = gjennom.find((v) => postenMed(v, post, hjemmel));
-  if (!foerste) return undefined;
-  const dokument = [...dokumenterI(u.journal)].find((d) => d.id === foerste.dokument);
-  const eldre = eldreKravFoer(sakenPaaDagen(u, dokument ? dagenSendt(foerste, dokument) : null));
-  const tidligere = gjennom.slice(0, gjennom.indexOf(foerste));
-  const v = kravpostvarslene(foerste, tidligere, eldre)[post];
-  return v?.art === 'gitt' ? v.varsel : v ? foerste.id : undefined;
+  const l = lestPaaDagen(p);
+  // VS-U87 punkt 23, sjette setning: har en versjon rettet valget til at kravet er varselet, gjelder
+  // valget som for en ny post.
+  const valgt = rekkenTil(p.saken, k)
+    .reverse()
+    .find((x) => kravposterI(x).find((y) => y.id === post)?.varsel !== undefined);
+  const iValget = valgt && varsleneIKravversjonen(l, valgt)[post];
+  if (valgt && iValget) return iValget.art === 'gitt' ? iValget.varsel : valgt.id;
+  const iRekken = l.krav.some((x) => x.id === k.id) ? l.krav : [k];
+  for (const x of etterDatoen(l, iRekken).filter((v) => postenMed(v, post, hjemmel))) {
+    const v = varsleneIKravversjonen(l, x)[post];
+    if (v) return v.art === 'gitt' ? v.varsel : x.id;
+  }
+  return undefined;
 }
 
 /**
@@ -260,8 +268,9 @@ export function varseletForKravposten(
  *   `spor/vederlag/kommando.ts`). Et valg som rettes i en ny versjon, gjelder som for en ny post.
  * - OV-U120: ellers det første kravet i `eldre` med posten og samme varselhjemmel, med
  *   vilkår 3 prøvd mot det og `tidligere`.
- * `tidligere` er versjonene før `krav` i rekken, og `eldre` kravene utenfor rekken sendt før `krav`
- * i rekkefølgen etter datoen som gjelder (`eldreKravSomVarselFoer`).
+ * `tidligere` er versjonene sendt før `krav`, i rekken for et nytt krav og etter datoen som gjelder
+ * når saken leses (`kravpostvarsleneIKravet`, VS-U115), og `eldre` kravene utenfor rekken sendt før
+ * `krav` i rekkefølgen de ble sendt (`eldreKravFoer`).
  */
 export function kravpostvarslene(
   krav: Pick<Krav, 'innhold'>,
@@ -284,37 +293,69 @@ export function kravpostvarslene(
 }
 
 /**
- * OV-U120: kravpostene som har et krav utenfor rekken som varsel, for hver kravversjon i rekken
- * som ellers ville vært varselet for posten (`kravpostvarslene`). Kravene sammenlignes med datoen
- * som gjelder etter rettingene (MM-U63, A2 i #2509).
+ * OV-U120: varselet for hver kravpost i kravet `k` som trenger et, slik saken på dagen `p` har det
+ * (`kravpostvarslene`). De eldre kravene og rekkefølgen mellom dem leser datoen som gjelder
+ * (`eldreKravFoer`, A2 i #2509, MM-U63), og de tidligere kravversjonene er de som er sendt før
+ * kravet etter den datoen (VS-U115). Kravet som er sendt først, er varselet, så en kravversjon sendt
+ * før det eldre kravet gjør det ikke til varselet (vilkår 4). Et krav utenfor rekken er heller ikke
+ * varselet når en kravversjon eller et annet krav utenfor rekken viser til et varsel for posten
+ * (vilkår 3).
  */
-export function varslerIEldreKrav(u: Utledning): VarselIEtEldreKrav[] {
-  const dokumenter = [...dokumenterI(u.journal)];
-  const plass = new Map(dokumenter.map((d, i) => [d.id, i]));
-  const kjent = (x: { dokument: string }) => plass.has(x.dokument);
-  const krav = u.spor.vederlag.krav.filter(kjent);
-  const kravUtenforRekken = u.spor.vederlag.kravUtenforRekken.filter(kjent);
-  if (!kravUtenforRekken.length) return [];
-  const rettinger = u.rettinger.filter(kjent);
-  const sendt = (k: Krav) =>
-    datoEtterRettingene(rettinger, k.id, dagenSendt(k, dokumenter[plass.get(k.dokument)!]));
-  const eldre = new Map(kravUtenforRekken.map((k) => [k.id, k]));
-  return krav.flatMap((k, i) => {
-    const varslene = kravpostvarslene(
-      k,
-      krav.slice(0, i),
-      sendtFoer(kravUtenforRekken, sendt, sendt(k))
-    );
-    return kravposterI(k).flatMap((p) => {
-      const v = varslene[p.id];
-      const e = v?.art === 'gitt' ? eldre.get(v.varsel) : undefined;
-      // OV-U120 vilkår 3 gjelder også kravversjonene etter `k` og de andre kravene utenfor rekken,
-      // og vilkår 4 en kravversjon i rekken som er sendt før det eldre kravet etter en retting.
-      return e &&
-        ![...krav, ...kravUtenforRekken].some((x) => viserTilEtVarsel(x, p.id)) &&
-        !krav.some((x) => foerDagen(sendt(x), sendt(e)) && postenMed(x, p.id, varselhjemmel(p)!))
-        ? [{ gjelder: p.id, hjemmel: varselhjemmel(p)!, dokument: e.dokument }]
-        : [];
+export function kravpostvarsleneIKravet(
+  p: SakenPaaDagen<UtledningForVarslene>,
+  k: Krav
+): Record<string, Kravpostvarselet> {
+  return varsleneIKravversjonen(lestPaaDagen(p), k);
+}
+
+/**
+ * VS-U115: kravene i `krav` i rekkefølgen de ble sendt, etter datoen som gjelder. Samme dag avgjør
+ * plassen i `krav`.
+ */
+const etterDatoen = (l: ReturnType<typeof lestPaaDagen>, krav: readonly Krav[]): Krav[] =>
+  krav
+    .map((x, j) => ({ x, j, sendt: l.sendt(x) ?? '' }))
+    .sort((a, b) => a.sendt.localeCompare(b.sendt) || a.j - b.j)
+    .map(({ x }) => x);
+
+function varsleneIKravversjonen(
+  l: ReturnType<typeof lestPaaDagen>,
+  k: Krav
+): Record<string, Kravpostvarselet> {
+  const i = l.krav.findIndex((x) => x.id === k.id);
+  // VS-U115: de tidligere kravversjonene er de som er sendt før (`etterDatoen`).
+  const rekken = etterDatoen(l, l.krav);
+  const tidligere = i === -1 ? [] : rekken.slice(0, rekken.indexOf(l.krav[i]));
+  const eldre = sendtFoer(
+    l.utenfor.filter((x) => x.id !== k.id),
+    l.sendt,
+    l.sendt(k)
+  );
+  const varslene = kravpostvarslene(k, tidligere, eldre);
+  const ut: Record<string, Kravpostvarselet> = {};
+  for (const q of kravposterI(k)) {
+    const v = varslene[q.id];
+    if (!v) continue;
+    const e = v.art === 'gitt' ? l.utenfor.find((x) => x.id === v.varsel) : undefined;
+    if (e && [...l.krav, ...l.utenfor].some((x) => viserTilEtVarsel(x, q.id))) continue;
+    ut[q.id] = v;
+  }
+  return ut;
+}
+
+/**
+ * OV-U120: kravpostene som har et krav utenfor rekken som varsel, for hver kravversjon i rekken,
+ * slik saken på dagen `p` har det (`kravpostvarsleneIKravet`, A2 i #2509).
+ */
+export function varslerIEldreKrav(p: SakenPaaDagen<UtledningForVarslene>): VarselIEtEldreKrav[] {
+  const l = lestPaaDagen(p);
+  if (!l.utenfor.length) return [];
+  return l.krav.flatMap((k) => {
+    const varslene = varsleneIKravversjonen(l, k);
+    return kravposterI(k).flatMap((q) => {
+      const v = varslene[q.id];
+      const e = v?.art === 'gitt' ? l.utenfor.find((x) => x.id === v.varsel) : undefined;
+      return e ? [{ gjelder: q.id, hjemmel: varselhjemmel(q)!, dokument: e.dokument }] : [];
     });
   });
 }
@@ -331,11 +372,9 @@ export function varslerIEldreKravVedSvarene(u: Utledning): Record<string, Varsel
   const foer: Retting[] = [];
   for (const d of dokumenterI(u.journal)) {
     for (const s of d.svar.filter((x) => x.spor === 'vederlag')) {
-      const dag = dagenSendt({ id: s.id, dokument: d.id }, d);
-      ut[s.id] = varslerIEldreKrav({
-        ...u,
-        rettinger: foer.filter((r) => !foerDagen(dag, r.sendt)),
-      });
+      ut[s.id] = varslerIEldreKrav(
+        sakenPaaDagen({ ...u, rettinger: [...foer] }, dagenSendt({ id: s.id, dokument: d.id }, d))
+      );
     }
     foer.push(...u.rettinger.filter((r) => r.dokument === d.id));
   }
@@ -512,7 +551,7 @@ export function standpunkteneISvarene(
   const { krav, kravUtenforRekken } = u.spor.vederlag;
   const plass = new Map([...dokumenterI(u.journal)].map((d, i) => [d.id, i]));
   // A3 i #2509.
-  const eldre = varslerIEldreKrav({ ...u, rettinger: [...p.rettinger] });
+  const eldre = varslerIEldreKrav(p);
   const vedSvaret = varslerIEldreKravVedSvarene(u);
   return sisteStandpunktTilVarslene(
     svarene.map((x) => ({
