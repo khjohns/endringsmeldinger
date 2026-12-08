@@ -44371,9 +44371,9 @@ Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, etter reproduksjonen i #
 valgt = "A"
 svar = '''
 Oppdragsgiver 08.12, ordrett: «1. Ja, men bør omfatte varsel etter 34.1.3 også.» «Ja» er alternativ A. Tillegget om punkt 34.1.3 er en del av svaret.'''
-forhold = [{ art = "presiserer", vedtak = "vs-u58" }, { art = "presiserer", vedtak = "vs-u59" }, { art = "presiserer", vedtak = "mm-u59" }, { art = "presiserer", vedtak = "vs-u86" }, { art = "presiserer", vedtak = "vs-u98" }]
+forhold = [{ art = "presiserer", vedtak = "vs-u58" }, { art = "presiserer", vedtak = "mm-u59" }, { art = "presiserer", vedtak = "vs-u86" }, { art = "presiserer", vedtak = "vs-u98" }]
 folge = '''
-Presiserer VS-U58, VS-U59, MM-U59 punkt 10, VS-U86 og VS-U98. Bygges i #2764.'''
+Presiserer VS-U58, MM-U59 punkt 10, VS-U86 og VS-U98. Etter svaret gjelder det også varsel etter punkt 34.1.3. Bygges i #2764.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -44425,9 +44425,9 @@ Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, etter kartleggingen av p
 valgt = "A"
 svar = '''
 Oppdragsgiver 08.12, ordrett: «A»'''
-forhold = [{ art = "presiserer", vedtak = "vs-u96" }, { art = "utvider", vedtak = "vs-u57" }, { art = "utvider", vedtak = "vs-u77" }]
+forhold = [{ art = "presiserer", vedtak = "vs-u96" }]
 folge = '''
-Presiserer VS-U96 punkt 4 og 12, og utvider valget i VS-U57 og VS-U77 til varslene på kravnivå.'''
+Presiserer VS-U96 punkt 4 og 12. Bygges i #2812.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
