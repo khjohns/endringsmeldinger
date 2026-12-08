@@ -144,10 +144,11 @@ describe('demoruta for brukerforløpet BF-01', () => {
     const panelet = within(screen.getByRole('group', { name: 'Forholdet og kravene i saken' }));
     const omslag = screen.getByText('Uten tittel');
     const forholdet = within(panelet.getByRole('list', { name: 'Kontraktsforhold' }));
-    expect(forholdet.getByText('Forholdet')).toBeTruthy();
+    const navn = (l: HTMLElement) => l.querySelector('.navn')?.textContent?.trim();
+    expect(forholdet.getAllByRole('listitem').map(navn)).toEqual(['Forholdet']);
     expect(forholdet.getByText('Utkast')).toBeTruthy();
     const kravene = within(panelet.getByRole('list', { name: 'Krav' }));
-    expect(kravene.getAllByRole('listitem').map((l) => l.textContent?.trim())).toEqual([
+    expect(kravene.getAllByRole('listitem').map(navn)).toEqual([
       'Vederlagsjustering',
       'Fristforlengelse',
     ]);
@@ -164,7 +165,7 @@ describe('demoruta for brukerforløpet BF-01', () => {
       screen.getByRole('button', { name: 'Endringer, jf. punkt\u00a031 og 32' })
     );
     await fireEvent.click(screen.getByRole('radio', { name: /^Irregulær endring/ }));
-    expect(forholdet.getByText('Irregulær endring')).toBeTruthy();
+    expect(forholdet.getAllByRole('listitem').map(navn)).toEqual(['Irregulær endring']);
     expect(screen.queryByText(/^KOE-\d+$/)).toBeNull();
   });
 

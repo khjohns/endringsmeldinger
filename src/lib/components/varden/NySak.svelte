@@ -13,7 +13,6 @@
   import { KJERNE } from '#kjerne/versjon.ts';
   import type { Utledning } from '#kjerne/utledning/utled.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
-  import type { NySakIPanelet } from './Vardensak.svelte';
   import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
   import {
     PROGRAMFEIL,
@@ -91,7 +90,7 @@
     /** Skjemaet hver gang det endres, når forholdet er valgt (#1508). */
     onendret?: (utkast: Utfylling) => void;
     /** Tittelen og forholdet hver gang de endres, til panelet til venstre (U-13 i BF-05). */
-    onpanel?: (skjemaet: NySakIPanelet) => void;
+    onpanel?: (skjemaet: { tittel: string; forhold: string | null }) => void;
     /** Saken påberopelsen sendes i, og brevkontrollen i den. `onsendt` brukes ikke da. */
     saken?: {
       kjernesak: Kjernesakkontekst;
