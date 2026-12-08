@@ -44299,3 +44299,36 @@ navn = "B"
 tekst = '''
 Kravet kan vise til varselet. Byggherren kan bestride datoen (punkt 23).'''
 forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U115"
+dato = 2026-12-08
+hvem = "oppdragsgiver"
+kilde = ["#2766", "#2786"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, etter spørsmålet fra økta som bygger #2766 (PR #2786). Spørsmålet ordrett: «Hvilket brev er varselet for kravposten når en kravversjon får rettet datoen sin til før de andre? (PR #2786) Hendelsesrekken: Kravversjon K1 i rekken er sendt 30.9 med kravposten P1 som regningsarbeid. Et eldre krav E1 sendt utenfor løsningen 26.9 har også P1. Kravversjon K2 i rekken er sendt 2.10 med P1. Totalentreprenøren retter datoen for K2 til 25.9. E1 er ikke lenger varselet, fordi K2 nå er sendt før E1. Da sier første setning i VS-U96 punkt 22 at kravet er varselet når kravposten ikke hadde oppgjørsformen «i en tidligere kravversjon». Verken punkt 22, MM-U63 eller MM-U70 sier om «tidligere» leses etter rekkefølgen i rekken eller etter datoen som gjelder etter rettingen.» Alternativene ble lagt fram med (a) som anbefalt. Oppdragsgiver spurte ordrett: «5 : hvorfor er a anbefalt? Er ikke den første mulige datoen da K2?» Orkestratoren svarte at (b) anbefales i stedet, fordi (a) bruker datoen til å sette E1 til side og så rekkefølgen til å velge K1, som er sendt etter E1, og foreslo vedtaksteksten i alternativ B.'''
+valgt = "B"
+svar = '''
+Oppdragsgiver 08.12, ordrett: «Ja. Er det andre vedtak som fører dette prinsippet feil?» Svaret er ja til forslaget, alternativ B.'''
+forhold = [{ art = "presiserer", vedtak = "vs-u96" }]
+folge = '''
+Presiserer VS-U96 punkt 22. Bygges i #2766.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+«Tidligere kravversjon» leses etter rekkefølgen i rekken. K1, den første kravversjonen i rekken med kravposten, er varselet. Slik leser brevet og kommandoen det i dag (VS-U49, KA-U75).'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+«Tidligere kravversjon» i VS-U96 punkt 22 leses etter datoen som gjelder etter totalentreprenørens rettinger. Kravversjonen med kravposten som etter rettingene er sendt først, er varselet.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Kravposten står uten varsel som i dag, og spørsmålet føres som et eget issue.'''
+forkastet = true
