@@ -1438,7 +1438,14 @@ function utledSporene(
           if (p.art !== 'rettidighet') return [];
           const varsel =
             krav && s.spor === 'vederlag' && erKravpostvarselhjemmel(p.hjemmel)
-              ? varseletForKravposten({ journal, rettinger: rettingene, spor }, krav, p.gjelder)
+              ? varseletForKravposten(
+                  sakenPaaDagen(
+                    { journal, rettinger: rettingene.filter((r) => bakover(s.id, r.id)), spor },
+                    sendt(s)
+                  ),
+                  krav,
+                  p.gjelder
+                )
               : undefined;
           return [varsel ?? p.gjelder];
         }),

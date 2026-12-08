@@ -64,10 +64,7 @@ import { sakenPaaDagen, type SakenPaaDagen } from '#kjerne/utledning/rettingen.t
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 export { datoEtterRettingene, sakenNaa } from '#kjerne/utledning/rettingen.ts';
 export { sakenPaaDagen, type SakenPaaDagen };
-/**
- * Utledningen med rettingene sendt til og med dagen, for oppslagene i visningen som tar utledningen
- * (`rettetDato`, `varseletForKravposten`, `varseleneIEldreKrav`).
- */
+/** Utledningen med rettingene sendt til og med dagen, for `rettetDato` i visningen. */
 export const medRettingenePaaDagen = (p: SakenPaaDagen): Utledning => ({
   ...p.saken,
   rettinger: [...p.rettinger],

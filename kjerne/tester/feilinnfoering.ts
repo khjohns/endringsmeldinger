@@ -7091,7 +7091,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        'kravpostvarslene(k, u.spor.vederlag.krav, eldreKravFoer(sakenPaaDagen(u, dag)));',
+        'kravpostvarslene(k, u.spor.vederlag.krav, eldreKravFoer(sakenNaa(u), dag));',
         'kravpostvarslene(k, u.spor.vederlag.krav, []);',
       ],
     ],
@@ -7115,10 +7115,7 @@ const MUTASJONER: Mutasjon[] = [
       'svarbrevet viser til innsigelsen i et svar før det eldre kravet ble lagt til (OV-U120 andre ledd)',
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
-      [
-        '  const eldre = varslerIEldreKrav({ ...u, rettinger: [...p.rettinger] });',
-        '  const eldre: VarselIEtEldreKrav[] = [];',
-      ],
+      ['  const eldre = varslerIEldreKrav(p);', '  const eldre: VarselIEtEldreKrav[] = [];'],
     ],
     mal: ['et svar etter brevet viser ikke til innsigelsen før det'],
   },
@@ -7129,7 +7126,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        '    u.spor.vederlag.kravpostvarsler,\n    eldreKravFoer(sakenPaaDagen(u, dag))\n',
+        '    u.spor.vederlag.kravpostvarsler,\n    eldreKravFoer(p, dag)\n',
         '    u.spor.vederlag.kravpostvarsler,\n    []\n',
       ],
     ],
@@ -7168,8 +7165,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        '        ![...krav, ...kravUtenforRekken].some((x) => viserTilEtVarsel(x, p.id)) &&',
-        '        true &&',
+        '      ([...l.krav, ...l.utenfor].some((x) => viserTilEtVarsel(x, q.id)) ||',
+        '      (false ||',
       ],
     ],
     mal: ['viser P1 i en senere kravversjon til et varsel, står innsigelsen'],
@@ -8601,8 +8598,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        'datoEtterRettingene(rettinger, k.id, dagenSendt(k, dokumenter[plass.get(k.dokument)!]));',
-        'dagenSendt(k, dokumenter[plass.get(k.dokument)!]);',
+        'datoEtterRettingene(rettinger, k.id, dagenSendt(k, dokumenter[plass.get(k.dokument)!])),',
+        'dagenSendt(k, dokumenter[plass.get(k.dokument)!]),',
       ],
     ],
     mal: [
@@ -8617,8 +8614,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/visning.ts`,
     endringer: [
       [
-        'sendt: datoenSomGjelder(u, krav)',
-        'sendt: datoenSomGjelder({ ...u, rettinger: [] }, krav)',
+        'sendt: datoenSomGjelder({ journal: u.journal, rettinger: [...p.rettinger] }, krav)',
+        'sendt: datoenSomGjelder({ journal: u.journal, rettinger: [] }, krav)',
       ],
     ],
     mal: ['rettes det eldre kravet selv, vises den nye datoen'],
@@ -8628,7 +8625,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'kommandoen leser datoen TE først oppga for et eldre krav, ikke datoen som gjaldt den dagen kravet ble sendt (A1 i #2509, OV-U123 punkt 17)',
     fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [['datoEtterRettingene(p.rettinger, k.id,', 'datoEtterRettingene([], k.id,']],
+    endringer: [
+      [
+        'const rettinger = p.rettinger.filter(kjent);',
+        'const rettinger = p.rettinger.filter(() => false);',
+      ],
+    ],
     mal: ['rettes K2 samme dag som K4 sendes, til den dagen, er K2 ikke sendt før K4'],
   },
   {
@@ -8637,7 +8639,10 @@ const MUTASJONER: Mutasjon[] = [
       'kommandoen regner med en retting sendt etter dagen kravet ble sendt (A1 i #2509, OV-U98)',
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
-      ['datoEtterRettingene(p.rettinger, k.id,', 'datoEtterRettingene(p.saken.rettinger, k.id,'],
+      [
+        'const rettinger = p.rettinger.filter(kjent);',
+        'const rettinger = p.saken.rettinger.filter(kjent);',
+      ],
     ],
     mal: ['kontrollsak fra #2517: en retting sendt etter dagen K4 ble sendt, regnes ikke med'],
   },
@@ -8665,7 +8670,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et svar lagt til leser en retting sendt etter dagen svaret ble sendt (MM-U64, OV-U98)',
     fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [['rettinger: foer.filter((r) => !foerDagen(dag, r.sendt)),', 'rettinger: foer,']],
+    endringer: [
+      [
+        'sakenPaaDagen({ ...u, rettinger: [...foer] }, dagenSendt({ id: s.id, dokument: d.id }, d))',
+        'sakenPaaDagen({ ...u, rettinger: [...foer] }, null)',
+      ],
+    ],
     mal: ['et svar lagt til, sendt dagen før rettingen, står mot K2'],
   },
   {
@@ -8674,7 +8684,10 @@ const MUTASJONER: Mutasjon[] = [
       'et svar som legges til, leser påberopelsen med rettingene sendt etter dagen det ble sendt (A3 i #2509)',
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
-      ['varslerIEldreKrav({ ...u, rettinger: [...p.rettinger] })', 'varslerIEldreKrav(u)'],
+      [
+        '  const eldre = varslerIEldreKrav(p);',
+        '  const eldre = varslerIEldreKrav({ ...p, rettinger: p.saken.rettinger });',
+      ],
     ],
     mal: ['et svar som legges til, sendt før rettingene, leser påberopelsen før K2 uten dem'],
   },
@@ -8695,8 +8708,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        'u.spor.vederlag.krav, eldreKravFoer(sakenPaaDagen(u, dag)));',
-        'u.spor.vederlag.krav, eldreKravFoer(sakenPaaDagen(u, null)));',
+        'u.spor.vederlag.krav, eldreKravFoer(sakenNaa(u), dag));',
+        'u.spor.vederlag.krav, eldreKravFoer(sakenNaa(u), null));',
       ],
     ],
     mal: ['er K2 rettet til dagen kravet sendes, er kravet selv varselet i brevet og i saken'],
@@ -8706,12 +8719,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'kommandoen regner et eldre krav rettet til samme dag som sendt før et krav fra løsningen (OV-U104, A1 i #2509)',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        '    eldreKravFoer(sakenPaaDagen(u, dag))\n',
-        '    eldreKravFoer(sakenPaaDagen(u, sendt))\n',
-      ],
-    ],
+    endringer: [['    eldreKravFoer(p, dag)\n', '    eldreKravFoer(p, p.dag)\n']],
     mal: ['med et varselvalg for P1 godtas kravet samme dag'],
   },
   {
@@ -8721,8 +8729,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        '!krav.some((x) => foerDagen(sendt(x), sendt(e)) && postenMed(x, p.id, varselhjemmel(p)!))',
-        'true',
+        '(x) => foerDagen(l.sendt(x), l.sendt(e)) && postenMed(x, q.id, varselhjemmel(q)!)',
+        '() => false',
       ],
     ],
     mal: ['rettes K1 til en dag etter K3, er K3 ikke varselet'],

@@ -13,9 +13,9 @@ const SVARET_MED_ID = [
   'kommandoer/nyttelast.ts:nyttelastkontroll',
 ];
 
-const ELDRE_KRAV = 'spor/vederlag/utledning.ts:eldreKravFoer';
+const LEST = 'spor/vederlag/utledning.ts:lestPaaDagen';
 const VARSLER_I_ELDRE_KRAV = 'spor/vederlag/utledning.ts:varslerIEldreKrav';
-const SOM_GJELDER = 'spor/vederlag/utledning.ts:eldreKravSomVarselFoer';
+const I_KRAVVERSJONEN = 'spor/vederlag/utledning.ts:varsleneIKravversjonen';
 const VED_SVARENE = 'spor/vederlag/utledning.ts:varslerIEldreKravVedSvarene';
 const FOR_KRAVPOSTEN = 'spor/vederlag/utledning.ts:varseletForKravposten';
 
@@ -237,11 +237,11 @@ export const UTLEDNINGEN: Lesbar[] = [
       'kommandoer/avvisning.ts:sakenForKommandoen',
       'kommandoer/handlinger.ts:tilbudteLagtTil',
       'kommandoer/skriving.ts:frysBrev',
-      // OV-U104, A1 i #2509: dagen kravet sendes eller ble sendt, også for et krav fra løsningen.
-      'spor/vederlag/kommando.ts:kravpostsperre',
-      'spor/vederlag/kommando.ts:kravpostvarslerIBrevet',
+      // A1 i #2509: saken før handlingen på dagen et krav lagt til ble sendt.
       'spor/vederlag/kommando.ts:varselvalgetMangler',
-      FOR_KRAVPOSTEN,
+      // A3 i #2509: saken på dagen et svar ble sendt, med rettingene før det.
+      VED_SVARENE,
+      'utledning/utled.ts:utledSporene',
       'utledning/utled.ts:registreringenStrider',
     ],
   ],
@@ -254,6 +254,8 @@ export const UTLEDNINGEN: Lesbar[] = [
       'kommandoer/handlinger.ts:kandidater',
       'kommandoer/handlinger.ts:tilbudte',
       'kommandoer/skriving.ts:brevtekstFor',
+      // OV-U104: brevet fra løsningen sendes nå.
+      'spor/vederlag/kommando.ts:kravpostvarslerIBrevet',
       'spor/vederlag/kommando.ts:kravetErDetFoersteVarselet',
       'spor/vederlag/kommando.ts:kunnskapsdatoen',
       'utledning/utled.ts',
@@ -268,11 +270,8 @@ export const UTLEDNINGEN: Lesbar[] = [
     [
       'utledning/utled.ts:datoenSomGjelder',
       'utledning/utled.ts:datoenPaaDagen',
-      // MM-U63: hvilket eldre krav som er varselet for en kravpost (A2 i #2509), og A1: datoen som
-      // gjaldt den dagen kravet ble sendt.
-      SOM_GJELDER,
-      ELDRE_KRAV,
-      `${VARSLER_I_ELDRE_KRAV}.sendt`,
+      // MM-U63: datoen som gjaldt for et eldre krav på dagen saken leses (A1 og A2 i #2509).
+      LEST,
       // LV-U83: datoen som gjelder for varselet i fristkravet.
       'kommandoer/nyttelast.ts:nyttelastkontroll',
     ],
@@ -347,51 +346,29 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['utledning/utled.ts:utledSporene.registrer', 'relasjon', 'id'],
   // OV-U120: et krav utenfor rekken som varsel for en kravpost, og standpunktene i svarene før
   // det eldre kravet ble lagt til.
-  [
-    'format/leser.ts',
-    'rad',
-    'dokumenterI',
-    [ELDRE_KRAV, VARSLER_I_ELDRE_KRAV, SOM_GJELDER, VED_SVARENE, FOR_KRAVPOSTEN],
-  ],
-  [
-    'format/leser.ts',
-    'kontekst',
-    'dagenSendt',
-    [ELDRE_KRAV, `${VARSLER_I_ELDRE_KRAV}.sendt`, SOM_GJELDER, VED_SVARENE, FOR_KRAVPOSTEN],
-  ],
-  [
-    'Utledning',
-    'utsagn',
-    'journal',
-    [ELDRE_KRAV, VARSLER_I_ELDRE_KRAV, SOM_GJELDER, VED_SVARENE, FOR_KRAVPOSTEN],
-  ],
+  ['format/leser.ts', 'rad', 'dokumenterI', [LEST, VED_SVARENE]],
+  ['format/leser.ts', 'kontekst', 'dagenSendt', [LEST, VED_SVARENE]],
+  ['Utledning', 'utsagn', 'journal', [LEST, VED_SVARENE]],
   [
     'Dokument',
     'relasjon',
     'id',
     [
-      ELDRE_KRAV,
-      VARSLER_I_ELDRE_KRAV,
-      SOM_GJELDER,
+      LEST,
       VED_SVARENE,
-      FOR_KRAVPOSTEN,
       // GR-U34 punkt 6: korrespondansen henvisningen viser til, før henvisningen.
       'utledning/utled.ts:kontrollerHenvisningeneTilSvar',
     ],
   ],
+  ['Krav', 'relasjon', 'dokument', [LEST, VARSLER_I_ELDRE_KRAV]],
+  [`${LEST}.kjent`, 'relasjon', 'dokument', [`${LEST}.kjent`]],
+  // OV-U120: kravene i vederlaget og datoen som gjelder for dem på dagen saken leses.
   [
-    'Krav',
+    LEST,
     'relasjon',
-    'dokument',
-    [
-      ELDRE_KRAV,
-      VARSLER_I_ELDRE_KRAV,
-      `${VARSLER_I_ELDRE_KRAV}.sendt`,
-      SOM_GJELDER,
-      FOR_KRAVPOSTEN,
-    ],
+    'krav utenfor sendt',
+    ['spor/vederlag/utledning.ts:eldreKravFoer', I_KRAVVERSJONEN, VARSLER_I_ELDRE_KRAV],
   ],
-  [`${VARSLER_I_ELDRE_KRAV}.kjent`, 'relasjon', 'dokument', [`${VARSLER_I_ELDRE_KRAV}.kjent`]],
   [
     'spor/vederlag/utledning.ts:sendtFoer',
     'relasjon',
@@ -399,13 +376,14 @@ export const UTLEDNINGEN: Lesbar[] = [
     ['spor/vederlag/utledning.ts:sendtFoer'],
   ],
   [`${VARSLER_I_ELDRE_KRAV}(varslene)`, 'relasjon', '*', [VARSLER_I_ELDRE_KRAV]],
-  ['Kravpostvarselet', 'relasjon', 'art varsel', [VARSLER_I_ELDRE_KRAV, FOR_KRAVPOSTEN]],
+  [`${I_KRAVVERSJONEN}(varslene)`, 'relasjon', '*', [I_KRAVVERSJONEN]],
   [
-    `${FOR_KRAVPOSTEN}(kravpostvarslene(foerste, tidligere, eldre))`,
+    'Kravpostvarselet',
     'relasjon',
-    '*',
-    [FOR_KRAVPOSTEN],
+    'art varsel',
+    [VARSLER_I_ELDRE_KRAV, I_KRAVVERSJONEN, FOR_KRAVPOSTEN],
   ],
+  [`${FOR_KRAVPOSTEN}(kravpostvarsleneIKravet(p, foerste))`, 'relasjon', '*', [FOR_KRAVPOSTEN]],
   [
     'spor/vederlag/utledning.ts',
     'relasjon',
