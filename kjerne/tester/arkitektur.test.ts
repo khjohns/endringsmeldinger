@@ -533,19 +533,11 @@ const LESBART: Lesbar[] = [
 /**
  * Lesinger av en samlebetegnelse som står i dag (MM-U13), med issuet som
  * fjerner dem: `[sted, nøkkel, begrunnelse]`, der stedet er funksjonen som
- * leser (`modul:navn`). Lista er lukket: den kan bare bli kortere.
- * - Forholdsfeltene i regelsettets inndata (#309: fjernes fra porten) er
- *   utfallet i forholdssporet,
- *   kopiert inn i ett svar. At hele svaret er subsidiært til forholdet, er en
- *   relasjon mellom brev som utledes ved lesing (merknaden 05.10 til B-13, MM-U9),
- *   og `utledning/utled.ts` utleder den av de frosne standpunktene.
+ * leser (`modul:navn`). Lista er lukket: den kan bare bli kortere. Den siste lesingen,
+ * forholdsfeltene i `standpunkt` i regelsettet, er fjernet med funksjonen (#309, punkt 4 i
+ * kommentaren 07.12 i #2764).
  */
-const KJENTE_AVVIK: [sted: string, noekkel: string, begrunnelse: string][] = [
-  ['regler/forhold.ts:standpunkt', 'ForholdForStandpunkt.hovedkategori', '#309'],
-  ['regler/forhold.ts:standpunkt', 'ForholdForStandpunkt.underkategori', '#309'],
-  ['regler/forhold.ts:standpunkt', 'ForholdForStandpunkt.resultat', '#309'],
-  ['regler/forhold.ts:standpunkt', 'ForholdForStandpunkt.varsletITide', '#309'],
-];
+const KJENTE_AVVIK: [sted: string, noekkel: string, begrunnelse: string][] = [];
 
 /**
  * Én lesing i en regel: modulen, funksjonen (`modul:navn`), linjen og nøkkelen
@@ -957,17 +949,9 @@ describe('reglene leser bare det LESBART tillater (#308, #329)', () => {
     }
   });
 
-  // Lista under er låsen: et nytt avvik må føres begge steder, og det er meningen.
-  it('de kjente avvikene er bare forholdsfeltene i regelsettet (#309)', () => {
-    const lukket = new Set([
-      'regler/forhold.ts:standpunkt ForholdForStandpunkt.hovedkategori',
-      'regler/forhold.ts:standpunkt ForholdForStandpunkt.underkategori',
-      'regler/forhold.ts:standpunkt ForholdForStandpunkt.resultat',
-      'regler/forhold.ts:standpunkt ForholdForStandpunkt.varsletITide',
-    ]);
-    expect(KJENTE_AVVIK.map(([sted, k]) => `${sted} ${k}`).filter((x) => !lukket.has(x))).toEqual(
-      []
-    );
+  // Låsen: et nytt avvik krever at denne testen endres, og det er meningen.
+  it('det finnes ingen kjente avvik (#309, #2764)', () => {
+    expect(KJENTE_AVVIK).toEqual([]);
   });
 
   it('finner lesingene i reglene', () => {
@@ -1177,17 +1161,6 @@ describe('reglene leser bare det LESBART tillater (#308, #329)', () => {
       'Utledning.forholdAvklart',
     ],
     [
-      'et paaberopelsesfelt i en ny funksjon i samme modul som et kjent avvik',
-      join(KJERNE, 'regler', 'forhold.ts'),
-      [
-        [
-          join(KJERNE, 'regler', 'forhold.ts'),
-          'export const proeve = (k: ForholdForStandpunkt) => k.varsletITide;',
-        ],
-      ],
-      'ForholdForStandpunkt.varsletITide',
-    ],
-    [
       'klientens utregning utenfor nyttelastkontrollen',
       forutsetninger,
       [
@@ -1197,15 +1170,15 @@ describe('reglene leser bare det LESBART tillater (#308, #329)', () => {
       'Svarutkast.resultat',
     ],
     [
-      'et paaberopelsesfelt i en annen del av regelsettet enn de kjente avvikene',
+      'et paaberopelsesfelt i en ny type i regelsettet',
       join(KJERNE, 'regler', 'vederlag.ts'),
       [
         [
           join(KJERNE, 'regler', 'vederlag.ts'),
-          "import type { ForholdForStandpunkt } from './forhold.ts';\nexport const proeve = (k: ForholdForStandpunkt) => k.hovedkategori;",
+          'interface ForholdIProeven {\n  hovedkategori: string | null;\n}\nexport const proeve = (k: ForholdIProeven) => k.hovedkategori;',
         ],
       ],
-      'ForholdForStandpunkt.hovedkategori',
+      'ForholdIProeven.hovedkategori',
     ],
     [
       'utfallet i en annen regel enn de kjente avvikene',

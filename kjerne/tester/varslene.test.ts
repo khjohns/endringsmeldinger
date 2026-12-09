@@ -26,7 +26,7 @@ import { type Kommando, formfeil } from '../kommandoer/kommando.ts';
 import { oppgittDatoEtterBrevet } from '../kommandoer/nyttelast.ts';
 import type { Dokument, Journalrad } from '../typer.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
-import { varseletForNyttSvar, venterPaaSvar } from '../utledning/utled.ts';
+import { varseletFoerBrevet, varseletForNyttSvar, venterPaaSvar } from '../utledning/utled.ts';
 import { varsleneIVederlaget, visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { utenAvsnitt } from './formatprove.ts';
@@ -1463,6 +1463,58 @@ describe('varselet om forholdet og datoen i grunnlagskravet (VS-U58, VS-U59)', (
       melding: expect.stringMatching(/29\. september 2026.*28\. september 2026/),
     });
     expect(s.avvist('TE', korrigering(s, 'paalegg_mottatt', '2026-09-28'))).toBeNull();
+  });
+
+  // VS-U117: datokontrollene leser det samme første varselet etter § 34.1.2 som
+  // utledningen, også varslene etter VS-U98 (`varsleneOgsaaEtter3412`).
+  it('VS-U98, MM-U59 punkt 10: en korrigering til en dato etter et varsel etter § 34.4 avvises når varselet regnes som varsel etter § 34.1.2', () => {
+    const s = medForhold(svikt);
+    const rad = s.send('TE', registrering('vederlag', '34.4', '2026-09-28'));
+    expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2'), 'forutsetning: VS-U98').toBe(
+      (rad.data.utsagn as { id: string }[])[0].id
+    );
+    expect(s.avvisning('TE', korrigering(s, 'klar_over_forholdet', '2026-09-29'))).toMatchObject({
+      regel: 'VARSEL_FOER_GRUNNLAGSDATOEN',
+      melding: expect.stringMatching(/29\. september 2026.*punkt 34\.1\.2.*28\. september 2026/),
+    });
+    expect(s.avvist('TE', korrigering(s, 'klar_over_forholdet', '2026-09-28'))).toBeNull();
+  });
+
+  it.each(['34.4', '34.3.3'])(
+    'VS-U58, VS-U98: et varsel etter § %s oppgitt sendt før datoen TE ble klar over forholdet, avvises, samme dag godtas',
+    (hjemmel) => {
+      const s = medForhold(svikt);
+      expect(s.avvist('TE', registrering('vederlag', hjemmel, '2026-09-24'))).toBe(
+        'VARSEL_FOER_GRUNNLAGSDATOEN'
+      );
+      expect(s.avvist('TE', registrering('vederlag', hjemmel, '2026-09-25'))).toBeNull();
+    }
+  );
+
+  it('VS-U118: et varsel etter § 34.4 kontrolleres også når et eget varsel etter § 34.1.2 er sendt før det', () => {
+    const s = medForhold(svikt);
+    s.send('TE', registrering('vederlag', '34.1.2', '2026-09-25'));
+    expect(s.avvist('TE', registrering('vederlag', '34.4', '2026-09-24'))).toBe(
+      'VARSEL_FOER_GRUNNLAGSDATOEN'
+    );
+  });
+
+  it('kontrollsak: når saken gjelder en endring der § 34.1.2 ikke krever varsel, kontrolleres ikke varselet etter § 34.4 mot datoen (VS-U98)', () => {
+    const s = medForhold();
+    const rad = s.send('TE', registrering('vederlag', '34.4', '2026-09-24'));
+    expect(rad.data.utsagn, 'forutsetning: godtatt').toBeDefined();
+    expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBeUndefined();
+  });
+
+  it('kontrollsak: en korrigering til en dato etter et eget varsel etter § 34.1.2 avvises (VS-U59)', () => {
+    const s = medForhold(svikt);
+    const rad = s.send('TE', registrering('vederlag', '34.1.2', '2026-09-28'));
+    expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBe(
+      (rad.data.utsagn as { id: string }[])[0].id
+    );
+    expect(s.avvist('TE', korrigering(s, 'klar_over_forholdet', '2026-09-29'))).toBe(
+      'VARSEL_FOER_GRUNNLAGSDATOEN'
+    );
   });
 
   it('en korrigering til en dato etter et varsel sendt fra løsningen avvises (VS-U59)', () => {

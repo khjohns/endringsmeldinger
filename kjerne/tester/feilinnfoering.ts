@@ -1269,7 +1269,12 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F179',
     feilklasse: 'påberopelsen etter § 34.1.2 får ingen virkning for svikt (VS-U3)',
     fil: `${K}/frosset/byggeklosser.ts`,
-    endringer: [["if (hjemmel === '34.1.2')", "if (hjemmel === ('' as Hjemmel))"]],
+    endringer: [
+      [
+        'return regler.gjelderVarslingspliktenForVederlag(kategori(paaberopelse).hovedkategori);',
+        'return false;',
+      ],
+    ],
     mal: ['F-MM-V-34-1-2-nei', '§ 34.1.2 «nei»: byggherren påberoper prinsipalt'],
   },
   {
@@ -4250,8 +4255,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        '  return [s.varsler[hjemmel], ...krav].filter((v) => v !== undefined);',
-        '  return [s.varsler[hjemmel] ?? krav[0]].filter((v) => v !== undefined);',
+        'const [sendt = null] = [...varsler, ...krav]',
+        'const [sendt = null] = [...varsler, ...(varsler.length ? [] : krav)]',
       ],
     ],
     mal: ['et eget varsel registrert etter det første fristkravet, skjuler ikke kravet'],
@@ -4672,7 +4677,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        '    (erVarselOmForholdet(hjemmel) ? varseletFoerGrunnlagsdatoen(hjemmel, sendt, u) : null)',
+        '    (kontrolleresMotPaaberopelsen(hjemmel, u)\n      ? varseletFoerGrunnlagsdatoen(hjemmel, sendt, u)\n      : null)',
         '    null',
       ],
     ],
@@ -8801,7 +8806,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2529c',
     feilklasse: 'varselet som står sist i journalen vinner ved lik dato (VS-U98, #2529)',
     fil: `${K}/utledning/utled.ts`,
-    endringer: [['varslene.push(v);', 'varslene.unshift(v);']],
+    endringer: [['ut.push(v);', 'ut.unshift(v);']],
     mal: ['det første varselet i journalen vinner ved lik dato mellom de tre varslene'],
   },
   {
@@ -8835,12 +8840,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2529g',
     feilklasse: 'et av de tre varslene er kandidat også ved endring (VS-U98)',
     fil: `${K}/utledning/utled.ts`,
-    endringer: [
-      [
-        "  if (hjemmel === '34.1.2' && !varselEtter3412KrevesIkke(p)) {",
-        "  if (hjemmel === '34.1.2') {",
-      ],
-    ],
+    endringer: [['  if (varselEtter3412KrevesIkke(p)) return [];', '  if (false) return [];']],
     mal: ['ved endring teller ikke varselet etter punkt 34.4 etter punkt 34.1.2'],
   },
   {
@@ -10414,6 +10414,56 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['#342: et vederlagssvar lagt til fryses, vises og merkes med svaret på påberopelsen'],
+  },
+  {
+    id: 'F2764d',
+    feilklasse:
+      'et varsel etter § 34.3.3 eller § 34.4 som regnes som varsel etter § 34.1.2, kontrolleres ikke mot datoen i påberopelsen (VS-U58, VS-U98, #2764)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [
+      [
+        '(varslerOgsaaEtter3412(hjemmel) && !varselEtter3412KrevesIkke(sakenNaa(u)))',
+        '(false && !varselEtter3412KrevesIkke(sakenNaa(u)))',
+      ],
+    ],
+    mal: [
+      'oppgitt sendt før datoen TE ble klar over forholdet, avvises, samme dag godtas',
+      'en retting av datoen for et varsel etter § 34.4 til før datoen i påberopelsen avvises',
+    ],
+  },
+  {
+    id: 'F2764e',
+    feilklasse:
+      'korrigeringen av datoen i påberopelsen regner ikke med varslene som etter VS-U98 er varsel etter § 34.1.2 (MM-U59 punkt 10, #2764)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [
+      [
+        "const ogsaa = hjemmel === '34.1.2' ? varsleneOgsaaEtter3412(sakenNaa(u)) : [];",
+        'const ogsaa: never[] = [];',
+      ],
+    ],
+    mal: ['en korrigering til en dato etter et varsel etter § 34.4 avvises'],
+  },
+  {
+    id: 'F2764f',
+    feilklasse:
+      'kontrollen av varselet etter § 34.4 gjelder også når saken ikke krever varsel etter § 34.1.2 (VS-U98, #2764)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [
+      [
+        '(varslerOgsaaEtter3412(hjemmel) && !varselEtter3412KrevesIkke(sakenNaa(u)))',
+        'varslerOgsaaEtter3412(hjemmel)',
+      ],
+    ],
+    mal: ['kontrolleres ikke varselet etter § 34.4 mot datoen'],
+  },
+  {
+    id: 'F2764g',
+    feilklasse:
+      'med samme dato regnes et senere krav i lista som det første varselet, ikke kravet foran det som i utledningen (VS-U117, #2764)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [['foer(k, i < plass)', 'foer(k, false)']],
+    mal: ['VS-U117: med samme dato etter rettingen er kravet først i sporet det første varselet'],
   },
 ];
 

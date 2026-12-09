@@ -95,7 +95,8 @@ export const KOMMANDOENE: Lesbar[] = [
     'utledning/utled.ts',
     'utsagn',
     'datoenSomGjelder',
-    ['kommandoer/nyttelast.ts:kontrollerRettingen'],
+    // VS-U86 punkt 6–10: om kravet blir det første varselet etter rettingen.
+    ['kommandoer/nyttelast.ts:kontrollerRettingen', 'kommandoer/nyttelast.ts:kravetErFoerst.foer'],
   ],
   [
     'frosset/brevdeler.ts',

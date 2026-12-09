@@ -26,6 +26,7 @@ import {
   FRISTKRAV,
   FRIST_FULLT,
   fristforlengelse,
+  KLAR_OVER,
   medFristen,
   PAABEROPELSE,
   sak,
@@ -340,6 +341,17 @@ describe('avvisningene (D-7 i BF-50)', () => {
     });
   });
 
+  it('VS-U58, VS-U98: en retting av datoen for et varsel etter § 34.4 til før datoen i påberopelsen avvises når varselet regnes som varsel etter § 34.1.2 (VS-U117)', () => {
+    const s = sak();
+    s.send('TE', {
+      ...PAABEROPELSE,
+      innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+    });
+    const varselet = utsagnet(s.send('TE', registrer('34.4', '2026-09-28')));
+    expect(s.avvist('TE', retting(varselet, '2026-09-24'))).toBe('VARSEL_FOER_GRUNNLAGSDATOEN');
+    expect(s.avvist('TE', retting(varselet, '2026-09-25'))).toBeNull();
+  });
+
   it('VS-U58, kontrollsak: samme dag som datoen i påberopelsen godtas', () => {
     const { s, varselet } = medVarselet();
     expect(s.avvist('TE', retting(varselet, '2026-09-25'))).toBeNull();
@@ -355,6 +367,17 @@ describe('avvisningene (D-7 i BF-50)', () => {
         'Den nye datoen for kravet om fristforlengelse, 24. september 2026, er før datoen pålegget ble mottatt, 25. september 2026, slik totalentreprenøren har oppgitt den i påberopelsen. Kravet er det første varselet etter punkt 33.4 løsningen kjenner.',
     });
     expect(s.avvist('TE', retting(krav, '2026-09-25'))).toBeNull();
+  });
+
+  it('VS-U117: med samme dato etter rettingen er kravet først i sporet det første varselet, ikke det eldre kravet utenfor rekken', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', fristkravLagtTil('2026-09-24'));
+    const eldre = kravet(s.send('TE', fristkravLagtTil('2026-09-23')));
+    expect(s.avvist('TE', retting(eldre, '2026-09-24'))).toBeNull();
+    expect(s.avvist('TE', retting(eldre, '2026-09-22')), 'kontrollsak: før det første').toBe(
+      'VARSEL_FOER_GRUNNLAGSDATOEN'
+    );
   });
 
   it('arbeidsvalget i D-7: en dato etter brevets dato avvises', () => {

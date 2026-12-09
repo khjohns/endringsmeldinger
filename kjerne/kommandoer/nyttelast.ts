@@ -48,8 +48,12 @@ import {
   rettedeBrev,
   sendtFoerGjeldendeSvar,
   svarkjeden,
+  varselEtter3412KrevesIkke,
+  varsleneOgsaaEtter3412,
   type Utledning,
 } from '../utledning/utled.ts';
+import { sakenNaa } from '../utledning/rettingen.ts';
+import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import {
@@ -307,6 +311,15 @@ const erVarselOmForholdet = (hjemmel: string): hjemmel is VarselOmForholdet =>
   (VARSLER_OM_FORHOLDET as readonly string[]).includes(hjemmel);
 
 /**
+ * VS-U58 og VS-U98: varselet kontrolleres mot datoen i påberopelsen. Det gjelder varslene om
+ * forholdet, og et varsel etter § 34.3.3 første ledd eller § 34.4 når det også regnes som varsel
+ * etter § 34.1.2, også når det ikke er det første (VS-U117, VS-U118).
+ */
+const kontrolleresMotPaaberopelsen = (hjemmel: Varselhjemmel, u: Utledning): boolean =>
+  erVarselOmForholdet(hjemmel) ||
+  (varslerOgsaaEtter3412(hjemmel) && !varselEtter3412KrevesIkke(sakenNaa(u)));
+
+/**
  * Det som hindrer et varsel etter `hjemmel` lagt til med datoen `sendt`, eller `null`: varselet
  * etter § 32.2 før påberopelsen (VS-U38–VS-U40), og et varsel om forholdet ikke før datoen i
  * påberopelsen (VS-U58). Tilbudet av varselet leser det samme (G-1 i BF-49, INV-MM-1).
@@ -319,7 +332,9 @@ export function varseletsDato(
 ): Avvisning | null {
   return (
     (hjemmel === '32.2' ? varseletEtter322(sendt, u, regler) : null) ??
-    (erVarselOmForholdet(hjemmel) ? varseletFoerGrunnlagsdatoen(hjemmel, sendt, u) : null)
+    (kontrolleresMotPaaberopelsen(hjemmel, u)
+      ? varseletFoerGrunnlagsdatoen(hjemmel, sendt, u)
+      : null)
   );
 }
 
@@ -340,7 +355,7 @@ function grunnlagsdatoen(u: Utledning): { felt: OppgittDatofelt; dag: string } |
  * godtas. Mangler en av datoene, eller kan den ikke leses, kontrolleres ingenting.
  */
 function varseletFoerGrunnlagsdatoen(
-  hjemmel: VarselOmForholdet,
+  hjemmel: Varselhjemmel,
   sendt: unknown,
   u: Utledning
 ): Avvisning | null {
@@ -355,19 +370,21 @@ function varseletFoerGrunnlagsdatoen(
 
 /**
  * VS-U60 og VS-U66: det egne varselet etter hjemmelen og kravene som kan være det første varselet
- * løsningen kjenner (VS-U86 punkt 6–9, OV-U102). Ulikt `varseletForNyttSvar` gir den begge, og kalleren
- * bruker det tidligste.
+ * løsningen kjenner (VS-U86 punkt 6–9, OV-U102). Etter § 34.1.2 er varslene etter VS-U98 med, som
+ * i utledningen (`varsleneOgsaaEtter3412`, VS-U117). Ulikt `varseletForNyttSvar` gir
+ * den alle, og kalleren bruker det tidligste.
  */
 function varslerOmForholdet(
   hjemmel: VarselOmForholdet,
   u: Utledning,
   regler: Regelsett
-): Pick<Krav, 'id' | 'dokument'>[] {
+): { varsler: Pick<Krav, 'id' | 'dokument'>[]; krav: readonly Krav[] } {
   const s = u.spor[VARSELSPOR[hjemmel]];
   const krav = hjemmelenGjelder(hjemmel, u.spor.forhold.gjeldendeKrav, regler)
     ? kravSomVarsler(hjemmel, s, () => true)
     : [];
-  return [s.varsler[hjemmel], ...krav].filter((v) => v !== undefined);
+  const ogsaa = hjemmel === '34.1.2' ? varsleneOgsaaEtter3412(sakenNaa(u)) : [];
+  return { varsler: [s.varsler[hjemmel], ...ogsaa].filter((v) => v !== undefined), krav };
 }
 
 /** VS-U59, VS-U60 og VS-U66: det tidligste varselet om forholdet etter hver hjemmel. */
@@ -380,7 +397,8 @@ function korrigeringEtterVarslene(
   const ny = kalenderdag(dato);
   if (ny === null) return null;
   for (const hjemmel of VARSLER_OM_FORHOLDET) {
-    const [sendt = null] = varslerOmForholdet(hjemmel, u, regler)
+    const { varsler, krav } = varslerOmForholdet(hjemmel, u, regler);
+    const [sendt = null] = [...varsler, ...krav]
       .map((v) => datoenSomGjelder(u, v))
       .filter((d) => d !== null)
       .sort();
@@ -431,7 +449,7 @@ function kontrollerRettingen(
       `Datoen som gjelder for ${hva}, er alt ${norskDato(ny)}. Rettingen må oppgi en annen dato.`
     );
   if (d.art === 'varsel')
-    return erVarselOmForholdet(d.hjemmel)
+    return kontrolleresMotPaaberopelsen(d.hjemmel, u)
       ? (varseletFoerGrunnlagsdatoen(d.hjemmel, ny, u) ??
           (d.hjemmel === '32.2' ? varseletEtter322(ny, u, regler) : null))
       : null;
@@ -445,15 +463,38 @@ function kontrollerRettingen(
     );
   const grunnlag = grunnlagsdatoen(u);
   if (grunnlag === null || ny >= grunnlag.dag) return null;
-  const varsler = VARSLER_OM_FORHOLDET.find((h) =>
-    varslerOmForholdet(h, u, regler).some((v) => v.id === d.element.id)
-  );
+  const varsler = VARSLER_OM_FORHOLDET.find((h) => kravetErFoerst(h, d.element, ny, u, regler));
   return varsler
     ? avvis(
         'VARSEL_FOER_GRUNNLAGSDATOEN',
         `Den nye datoen for ${hva}, ${norskDato(ny)}, er før datoen ${DATOEN_GJELDER[grunnlag.felt]}, ${norskDato(grunnlag.dag)}, slik totalentreprenøren har oppgitt den i påberopelsen. Kravet er det første varselet etter punkt ${varsler} løsningen kjenner.`
       )
     : null;
+}
+
+/**
+ * VS-U86 punkt 6–10: kravet blir det første varselet etter hjemmelen løsningen kjenner, med datoen
+ * `dag` etter rettingen. Et eget varsel med samme eller en tidligere dato går foran, og et annet krav
+ * med en tidligere dato, eller med samme dato og foran i lista.
+ */
+function kravetErFoerst(
+  hjemmel: VarselOmForholdet,
+  kravet: Pick<Krav, 'id' | 'dokument'>,
+  dag: string,
+  u: Utledning,
+  regler: Regelsett
+): boolean {
+  const { varsler, krav } = varslerOmForholdet(hjemmel, u, regler);
+  const plass = krav.findIndex((k) => k.id === kravet.id);
+  if (plass < 0) return false;
+  const foer = (v: Pick<Krav, 'id' | 'dokument'>, sammeDag: boolean) => {
+    const dato = datoenSomGjelder(u, v);
+    return dato !== null && (dato < dag || (sammeDag && dato === dag));
+  };
+  // Med samme dato går kravet først i lista foran, som `foerstSendt` i utledningen (VS-U117).
+  return (
+    !varsler.some((v) => foer(v, true)) && !krav.some((k, i) => i !== plass && foer(k, i < plass))
+  );
 }
 
 export type OppgittDato = {

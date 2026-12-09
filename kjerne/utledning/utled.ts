@@ -2351,6 +2351,23 @@ export function varseletForNyttSvar(p: SakenPaaDagen, hjemmel: Enkeltvarselhjemm
 }
 
 /**
+ * VS-U98: de registrerte varslene etter § 34.1.3, § 34.3.3 første ledd og § 34.4 som også regnes
+ * som varsel etter § 34.1.2, i rekkefølgen i journalen. Ingen når saken gjelder en endring der
+ * § 34.1.2 ikke krever varsel. Utledningen og datokontrollene i kommandoene leser dem herfra
+ * (VS-U117).
+ */
+export function varsleneOgsaaEtter3412(p: SakenPaaDagen): Utsagn<'varsel'>[] {
+  if (varselEtter3412KrevesIkke(p)) return [];
+  const s = p.saken.spor.vederlag;
+  const andre = new Set([s.varsler['34.1.3']?.id, ...s.kravpostvarsler.map((v) => v.id)]);
+  const ut: Utsagn<'varsel'>[] = [];
+  for (const d of dokumenterI(p.saken.journal))
+    for (const v of d.utsagn)
+      if (v.art === 'varsel' && andre.has(v.id) && varslerOgsaaEtter3412(v.hjemmel)) ut.push(v);
+  return ut;
+}
+
+/**
  * Varselet etter hjemmelen saken har før et nytt brev, slik `varseletForNyttSvar` leser det, eller
  * `undefined` når saken ikke har noe. Brevteksten for vederlagskravet viser til det (#1824).
  */
@@ -2362,13 +2379,7 @@ export function varseletFoerBrevet(
   const s = u.spor[VARSELSPOR[hjemmel]];
   const registrert = s.varsler[hjemmel];
   const varslene = registrert ? [registrert] : [];
-  if (hjemmel === '34.1.2' && !varselEtter3412KrevesIkke(p)) {
-    const andre = new Set([s.varsler['34.1.3']?.id, ...s.kravpostvarsler.map((v) => v.id)]);
-    for (const d of dokumenterI(u.journal))
-      for (const v of d.utsagn)
-        if (v.art === 'varsel' && andre.has(v.id) && varslerOgsaaEtter3412(v.hjemmel))
-          varslene.push(v);
-  }
+  if (hjemmel === '34.1.2') varslene.push(...varsleneOgsaaEtter3412(p));
   const krav = kravSomVarsler(hjemmel, s, () => true);
   return varseletFoerSvaret(
     hjemmel,
