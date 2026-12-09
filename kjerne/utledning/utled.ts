@@ -481,7 +481,7 @@ function ikkeVurderte(
     })
   );
   return [...dokumenter.values()]
-    .filter((d) => erRegistrert(d.opplysninger) && !rettet.has(d.id))
+    .filter((d) => erGjeldendeRegistrering(d, rettet))
     .filter((d) => kilden(d, forstaatt) === 'dokumentasjon')
     .filter((d) => !(medAvsenderensVirkning.has(d.id) && d.lagtTilAv !== d.avsender))
     .map((d) => d.id);
@@ -490,6 +490,25 @@ function ikkeVurderte(
 /** OV-U17, OV-U18: de registrerte brevene en gjeldende retting har rettet. */
 export const rettedeBrev = (brev: readonly RegistrertBrev[]): Set<string> =>
   new Set(brev.flatMap((b) => (b.rettetAv !== null ? [b.dokument] : [])));
+
+/**
+ * Dokumentet er korrespondanse lagt til i saken. Rettingen som sier at brevet ikke hører til
+ * saken, er ikke en registrering (OV-U18).
+ */
+export const erRegistreringISaken = (d: Dokument): boolean =>
+  erRegistrert(d.opplysninger) && !d.ikkeISaken;
+
+/** OV-U17, OV-U18: registreringen står i saken, og ingen gjeldende retting har rettet den. */
+export const erGjeldendeRegistrering = (d: Dokument, rettet: ReadonlySet<string>): boolean =>
+  erRegistreringISaken(d) && !rettet.has(d.id);
+
+/** De gjeldende registreringene i saken (`erGjeldendeRegistrering`), i journalens rekkefølge. */
+export function gjeldendeRegistreringer(
+  u: Pick<Utledning, 'journal' | 'registrerteBrev'>
+): Dokument[] {
+  const rettet = rettedeBrev(u.registrerteBrev);
+  return [...dokumenterI(u.journal)].filter((d) => erGjeldendeRegistrering(d, rettet));
+}
 
 /**
  * OV-U17, OV-U18: brevene registrert som dokumentasjon, og rettingene av dem. En retting
@@ -513,7 +532,7 @@ function registreringer(journal: Domenehendelse[]): {
         ugyldige.add(d.id);
       }
     }
-    if (erRegistrert(d.opplysninger) && !d.ikkeISaken) lagtTil.set(d.id, d);
+    if (erRegistreringISaken(d)) lagtTil.set(d.id, d);
     if (d.retter !== null) {
       const rettet = brev.find((b) => b.dokument === d.retter);
       if (!rettet || rettet.lagtTilAv !== d.lagtTilAv || rettet.rettetAv !== null) {
@@ -553,7 +572,7 @@ function sammeKorrespondanseFeil(
   motpartens: Dokument | undefined,
   brev: readonly RegistrertBrev[]
 ): string | null {
-  if (!motpartens || brev.find((b) => b.dokument === motpartens.id)?.rettetAv)
+  if (!motpartens || !erGjeldendeRegistrering(motpartens, rettedeBrev(brev)))
     return 'samme korrespondanse viser ikke til en gjeldende registrering i saken (OV-U131)';
   if (motpartens.lagtTilAv === d.lagtTilAv)
     return 'samme korrespondanse viser til en registrering fra samme side (OV-U130)';

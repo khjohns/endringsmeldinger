@@ -20,7 +20,7 @@ import { ELDRE_SVAR } from './forutsetninger.ts';
 import { datoEtterRettingene } from '../utledning/rettingen.ts';
 import { detSomRettes, type DetSomRettes } from './rettingen.ts';
 import { klarOverUtgiftene, norskDato } from '../frosset/brevdeler.ts';
-import { datoFor, dokumenterI, erRegistrert, kalenderdag } from '../format/leser.ts';
+import { datoFor, dokumenterI, kalenderdag } from '../format/leser.ts';
 import { erKalenderdato } from '../format/skjema.ts';
 import {
   BARE_LAGT_TIL,
@@ -43,6 +43,9 @@ import { svaretBlirEndringsordre } from '../frosset/frysing.ts';
 
 import {
   datoenSomGjelder,
+  erGjeldendeRegistrering,
+  erRegistreringISaken,
+  gjeldendeRegistreringer,
   kravSomVarsler,
   kravversjonenPaaDagen,
   rettedeBrev,
@@ -680,9 +683,7 @@ function sammeKorrespondansen(
   avsender: Part,
   u: Utledning
 ): Avvisning | null {
-  const d = [...dokumenterI(u.journal)].find(
-    (x) => x.id === motpartens && erRegistrert(x.opplysninger) && !x.ikkeISaken
-  );
+  const d = [...dokumenterI(u.journal)].find((x) => x.id === motpartens && erRegistreringISaken(x));
   if (!d)
     return avvis(
       'INGEN_KORRESPONDANSE',
@@ -693,7 +694,7 @@ function sammeKorrespondansen(
       'FEIL_PART',
       `Korrespondansen er lagt til av ${PARTEN[part]}. Er registreringen feil, legges korrespondansen til på nytt med henvisning til den som skal rettes.`
     );
-  if (u.registrerteBrev.find((b) => b.dokument === d.id)?.rettetAv)
+  if (!erGjeldendeRegistrering(d, rettedeBrev(u.registrerteBrev)))
     return avvis(
       'REGISTRERINGEN_ER_RETTET',
       'Registreringen er rettet. Vis til den siste registreringen av korrespondansen.'
@@ -711,13 +712,7 @@ function sammeKorrespondansen(
  * Skjemaet tilbyr de samme.
  */
 export function korrespondansenFraByggherren(u: Utledning): Dokument[] {
-  return [...dokumenterI(u.journal)].filter(
-    (d) =>
-      erRegistrert(d.opplysninger) &&
-      !d.ikkeISaken &&
-      d.avsender === 'BH' &&
-      !u.registrerteBrev.find((b) => b.dokument === d.id)?.rettetAv
-  );
+  return gjeldendeRegistreringer(u).filter((d) => d.avsender === 'BH');
 }
 
 /**
