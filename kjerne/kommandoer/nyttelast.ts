@@ -192,8 +192,9 @@ function kontrollerSvar(
         krav,
         paaberopelse,
         foresporsel: foresporselForFristsvar(u),
-        // VS-U80, VS-U81: innsigelsene fra svarene før, som i frysingen (OV-U104).
-        staar: s.spor === 'vederlag' ? innsigelseneFoer(p, 'vederlag') : [],
+        // VS-U80, VS-U81, VS-U119: innsigelsene fra svarene før, som i frysingen (OV-U104).
+        staar: innsigelseneFoer(p, s.spor),
+        lagtTil: sendt !== null,
       },
       regler
     );

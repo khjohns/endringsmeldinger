@@ -71,6 +71,8 @@ export const REGELSETTET: Lesbar[] = [
   // Svaret per post (#1663, 2a-1b): kravposten med `gjelder`, de særskilte med `saerskilt`.
   ['Vederlagssvar', 'regelsett', 'hovedkategori poster'],
   ['Vederlagssvar', 'utsagn', 'varslet_i_tide'],
+  // VS-U119: varslene for hele kravet et svar lagt til kan la være å si noe om.
+  ['Vederlagssvar', 'utsagn', 'kan_tie_om'],
   ['Postbeloep', 'regelsett', 'krevd'],
   ['Postbeloep', 'utsagn', 'vurdering godkjent_beloep'],
   ['Kravpostsvar', 'relasjon', 'gjelder'],

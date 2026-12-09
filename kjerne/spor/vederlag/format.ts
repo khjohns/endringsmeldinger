@@ -22,6 +22,7 @@ import {
   erVederlagsvarselhjemmel,
   KORRESPONDANSETYPER,
   SENDEMAATER,
+  type Hjemmel,
   type Krav,
   type Kravpost,
   type Kravpostvarselhjemmel,
@@ -763,15 +764,18 @@ function kontrollerUtregningenPerPost(
   ut: Standpunkt[],
   utregning: Vederlagsutregning,
   virkninger: Standpunktsvirkning[],
-  sti: string
+  sti: string,
+  lestMed: readonly { hjemmel: Hjemmel }[]
 ): void {
   const rader = utregning.poster;
   const beloepene = ut.filter((s) => s.art === 'beloep');
   const utenAksept = utenFastBeloep(ut);
   const hele = ut.find((s) => s.art === 'rettidighet' && s.hjemmel === '34.1.2');
+  // VS-U119: innsigelsen etter § 34.1.2 et svar lagt til ble lest med, står i det første laget.
   const prekludert = Number(
-    hele !== undefined &&
-      typeof virkninger.find((v) => v.standpunkt === hele.id)?.virkning === 'number'
+    (hele !== undefined &&
+      typeof virkninger.find((v) => v.standpunkt === hele.id)?.virkning === 'number') ||
+      lestMed.some((x) => x.hjemmel === '34.1.2')
   );
   const feil = (hva: string) => new Uforstaatt(`${sti}.utregning.poster: ${hva}`);
   const antall = kontrollerRadene(rader, beloepene, virkninger, 'beløpet', feil, (r, b, i) => {
@@ -891,11 +895,12 @@ export const LESING_I_VEDERLAGET = {
     ut: Standpunkt[],
     utregning: Record<string, unknown>,
     virkninger: Standpunktsvirkning[],
-    sti: string
+    sti: string,
+    lestMed: readonly { hjemmel: Hjemmel }[]
   ) =>
     svaretGjelderEtVarsel({ standpunkter: ut })
       ? undefined
-      : kontrollerUtregningenPerPost(ut, utregningIVederlaget(utregning), virkninger, sti),
+      : kontrollerUtregningenPerPost(ut, utregningIVederlaget(utregning), virkninger, sti, lestMed),
   // OV-U32, OV-U33: en beregningsregel byggherren ikke godtar og et tilbud byggherren ikke
   // aksepterer, er innsigelser som rammer bare posten (arbeidsvalg 1 punkt 2 i spørsmålsfila
   // 09.11 for #1663, #1760).

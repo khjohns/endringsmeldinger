@@ -1,6 +1,6 @@
 /** Vederlagets ordlyd i brev og i linjen for byggherrens standpunkt. */
 
-import { opplistet, SENT_I_LINJEN, stor } from '../../frosset/ordlyd.ts';
+import { opplistet, SENT_I_LINJEN, SOM_FOER, stor } from '../../frosset/ordlyd.ts';
 import type { Hjemmel, Standpunkt } from '../../typer.ts';
 
 const KRAVET_OM = 'justering av vederlaget';
@@ -200,8 +200,6 @@ export const VEDERLAGSSVARETS_ORDLYD = {
 
 // ---------- Linjen for byggherrens standpunkt (MM-U9) ----------
 
-/** VS-U81: innsigelsen svaret leses med, står i et tidligere svar. */
-const SOM_FOER = ', som gjort gjeldende i et tidligere svar';
 const forKravpost = (post: string | null | undefined) => (post ? ` for ${post}` : '');
 
 export const VEDERLAGSLINJENS_ORDLYD = {

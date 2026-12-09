@@ -18,6 +18,7 @@ import {
   type Svarsfrysing,
   type Svarsutregning,
   type Svarvurdering,
+  type TaustVarsel,
 } from '../../frosset/byggeklosser.ts';
 import { kategori } from './format.ts';
 import type { Beslutningsgrunnlag, Krav, Standpunktsvirkning } from '../../typer.ts';
@@ -101,8 +102,16 @@ export function blirEndringsordre(b: Beslutningsgrunnlag): boolean {
   return b.sammenfall && b.varslingsplikt === true;
 }
 
+/** Et svar lagt til som ikke sier noe om varselet etter § 32.2 (VS-U119). */
+function tausOmVarselet(svar: Svarinnhold, _krav: unknown, lagtTil: boolean): TaustVarsel[] {
+  return lagtTil && !svar.standpunkter.some((s) => s.art === 'rettidighet')
+    ? [{ gjelder: null, hjemmel: '32.2' }]
+    : [];
+}
+
 export const FRYSING_I_FORHOLDET = {
   virkninger: virkningerIForholdetOgFristen,
+  tausOmVarselet,
   utfall: () => ({}),
   godkjennerHeleKravet: (svar) => standpunktet(svar, 'forhold')?.resultat === 'godkjent',
   vilkaar: null,
@@ -110,11 +119,19 @@ export const FRYSING_I_FORHOLDET = {
 
 // ---------- Utregningen av svaret (B-13) ----------
 
-/** Forholdet har ingen utregning, bare kontrollen av vurderingene (§ 32.2 og § 32.3). */
-function regnUtForhold(v: Svarvurdering, krav: Krav, regler: Regelsett): Record<string, unknown> {
+/**
+ * Forholdet har ingen utregning, bare kontrollen av vurderingene (§ 32.2 og § 32.3). `lagtTil` er
+ * et svar lagt til (`kontrollerForholdet`).
+ */
+function regnUtForhold(
+  v: Svarvurdering,
+  krav: Krav,
+  regler: Regelsett,
+  lagtTil: boolean
+): Record<string, unknown> {
   avvisUkjenteFelt(v, FORHOLDSVURDERINGER, 'forholdet');
   const { hovedkategori, underkategori } = kategori(krav);
-  kontrollerForholdet(v, hovedkategori, underkategori, regler);
+  kontrollerForholdet(v, hovedkategori, underkategori, regler, lagtTil);
   return {};
 }
 
@@ -122,6 +139,6 @@ function regnUtForhold(v: Svarvurdering, krav: Krav, regler: Regelsett): Record<
 const FORHOLDSVURDERINGER = new Set<string>(['resultat', 'grunnlag_varslet_i_tide']);
 
 export const UTREGNING_I_FORHOLDET = {
-  regnUt: (v, { krav }, regler) => regnUtForhold(v, krav, regler),
+  regnUt: (v, { krav, lagtTil }, regler) => regnUtForhold(v, krav, regler, lagtTil),
   utenforOmfanget: () => null,
 } satisfies Svarsutregning;

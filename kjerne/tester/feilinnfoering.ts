@@ -361,8 +361,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/frysing.ts`,
     endringer: [
       [
-        'return beslutningsgrunnlag(innhold, paaberopelse, regler, forskyvning, kravet, foer);',
-        'return beslutningsgrunnlag(innhold, undefined, regler, forskyvning, kravet, foer);',
+        'return beslutningsgrunnlag(innhold, paaberopelse, regler, forskyvning, kravet, foer, lagtTil);',
+        'return beslutningsgrunnlag(innhold, undefined, regler, forskyvning, kravet, foer, lagtTil);',
       ],
     ],
     mal: ['registrert korrespondanse fryses med kategorien', 'F-MM-C', 'F-MM-G18'],
@@ -624,8 +624,8 @@ const MUTASJONER: Mutasjon[] = [
         "import { avvisning, sakenForKommandoen } from './avvisning.ts';\nimport { GJELDENDE_REGLER } from '../regler/regelsett.ts';",
       ],
       [
-        'innsigelseneISporene(p),\n    kjerne\n',
-        'innsigelseneISporene(p),\n    { ...kjerne, regler: GJELDENDE_REGLER }\n',
+        'innsigelseneISporene(p),\n    kjerne,\n',
+        'innsigelseneISporene(p),\n    { ...kjerne, regler: GJELDENDE_REGLER },\n',
       ],
     ],
     mal: ['F-MM-G45-regel'],
@@ -3083,12 +3083,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F391',
     feilklasse: 'en begrensning etter § 34.1.3 i første lag avviser hele vederlagskravet (VS-U5)',
     fil: `${K}/frosset/standpunkt.ts`,
-    endringer: [
-      [
-        "(s?.art === 'rettidighet' &&\n        !s.iTide &&\n        (s.hjemmel === '34.1.2' || !s.hjemmel.startsWith('34')))",
-        "(s?.art === 'rettidighet' && !s.iTide)",
-      ],
-    ],
+    endringer: [["  hjemmel === '34.1.2' || !hjemmel.startsWith('34');", '  true;']],
     mal: ['en aksept av svaret gir prinsipalt beløp etter begrensningen, ikke 0'],
   },
   {
@@ -5326,7 +5321,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/regler/frist.ts`,
     endringer: [
       [
-        "[synlig.spesifisert_krav_ok, 'spesifisert_krav_ok', 'punkt 33.6.1'],",
+        "[varsel(synlig.spesifisert_krav_ok), 'spesifisert_krav_ok', 'punkt 33.6.1'],",
         "[true, 'spesifisert_krav_ok', 'punkt 33.6.1'],",
       ],
     ],
@@ -5916,7 +5911,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/kommando.ts`,
     endringer: [
       [
-        "    paakrevde.includes('spesifisert_krav_ok') && utkast.vurderinger.spesifisert_krav_ok === false;",
+        "    stilte.includes('spesifisert_krav_ok') && utkast.vurderinger.spesifisert_krav_ok === false;",
         '    utkast.vurderinger.spesifisert_krav_ok === false;',
       ],
     ],
@@ -6429,7 +6424,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'frysingen av svaret leser ikke innsigelsene fra svarene før (VS-U77 punkt 9 og 12, OV-U115 punkt 25, #2316)',
     fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [['    foer,\n    kjerne\n', '    INGEN_INNSIGELSER,\n    kjerne\n']],
+    endringer: [
+      [
+        '    foer,\n    kjerne,\n    lagtTil\n',
+        '    INGEN_INNSIGELSER,\n    kjerne,\n    lagtTil\n',
+      ],
+    ],
     mal: [
       // Svaret etter § 34.3.3 har sammenfall false av utregningen uansett; lagene viser feilen.
       'fryser justeringen subsidiært (VS-U80, VS-U81, VS-U77 punkt 30)',
@@ -6441,7 +6441,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'utledningen avviser et svar uten sammenfall som ikke sier noe om varselet (MM-U43 punkt 8, #2316)',
     fil: `${K}/frosset/standpunkt.ts`,
-    endringer: [['?? []).length > 0;', '?? []).length < 0;']],
+    endringer: [['return lestMed + taus > 0;', 'return lestMed + taus < 0;']],
     // Etter § 34.4 godkjenner det tause svaret hele kravet uten sammenfall (VS-U81 gir ikke lag).
     mal: ['et svar lagt til som ikke sier noe om varselet etter punkt 34.4 der innsigelsen står'],
   },
@@ -10179,19 +10179,6 @@ const MUTASJONER: Mutasjon[] = [
     ],
   },
   {
-    id: 'F2762b',
-    feilklasse:
-      'utkastet til et svar lagt til leter etter innsigelsen mot varselet etter punkt 33.4 slik saken er nå, ikke slik den var dagen svaret oppgir (A i #2762, VS-U96 punkt 9)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [
-      [
-        'innsigelsenMotFristvarselet(p))',
-        'innsigelsenMotFristvarselet({ ...p, rettinger: p.saken.rettinger }))',
-      ],
-    ],
-    mal: ['#2762 A: utkastet gjentar innsigelsen mot V som utgangspunkt'],
-  },
-  {
     id: 'F2762c',
     feilklasse:
       'standpunktet etter punkt 33.4 i utkastet gjelder varselet slik saken er nå, så oppgivelsen av innsigelsen ikke står i brevet (A i #2762, VS-U96 punkt 10)',
@@ -10464,6 +10451,64 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [['foer(k, i < plass)', 'foer(k, false)']],
     mal: ['VS-U117: med samme dato etter rettingen er kravet først i sporet det første varselet'],
+  },
+  {
+    id: 'F2812a',
+    feilklasse:
+      'et svar lagt til som ikke sier noe om varselet etter § 33.4, leses ikke med innsigelsen som står (VS-U119, #2812)',
+    fil: `${K}/spor/frist/frysing.ts`,
+    endringer: [
+      [
+        'if (!lagtTil || svaretGjelderFristvarselet(svar)) return [];',
+        'if (lagtTil || svaretGjelderFristvarselet(svar)) return [];',
+      ],
+    ],
+    mal: [
+      'kontrollsak: med innsigelse før leses det samme svaret med den',
+      'svaret lagt til som ikke sier noe om varselet, lagres lest med innsigelsen mot V',
+    ],
+  },
+  {
+    id: 'F2812b',
+    feilklasse:
+      'laget for innsigelsen svaret leses med, gir de vurderte dagene i stedet for 0 (VS-U119, #2812)',
+    fil: `${K}/spor/frist/format.ts`,
+    endringer: [['  if (!iLaget.size) return 0;\n', '']],
+    mal: ['kontrollsak: med innsigelse før leses det samme svaret med den'],
+  },
+  {
+    id: 'F2812c',
+    feilklasse:
+      'et svar lagt til som ikke sier noe om varselet etter § 32.2, leses ikke med innsigelsen som står (VS-U119, #2812)',
+    fil: `${K}/spor/forhold/frysing.ts`,
+    endringer: [
+      [
+        "lagtTil && !svar.standpunkter.some((s) => s.art === 'rettidighet')",
+        "false && !svar.standpunkter.some((s) => s.art === 'rettidighet')",
+      ],
+    ],
+    mal: ['som ikke sier noe om varselet, leses med innsigelsen og avslaget står subsidiært'],
+  },
+  {
+    id: 'F2812d',
+    feilklasse:
+      'et svar lagt til kan tie om varselet etter § 34.1.3 også når innsigelsen står, som kjernen ikke kan lese ennå (VS-U119, #2825)',
+    fil: `${K}/regler/vederlag.ts`,
+    endringer: [
+      [
+        "svar.kan_tie_om?.includes(x.post === null ? '34.1.2' : '34.1.3')",
+        "svar.kan_tie_om?.includes('34.1.2')",
+      ],
+    ],
+    mal: ['et svar lagt til kan tie om varslene det kan tie om'],
+  },
+  {
+    id: 'F2812e',
+    feilklasse:
+      'utkastet til et svar lagt til krever standpunkt til varselet etter § 33.4 (VS-U119, #2812)',
+    fil: `${K}/spor/frist/kommando.ts`,
+    endringer: [['paakrevdeSpoersmaal(kravet, p.dag !== null)', 'paakrevdeSpoersmaal(kravet)']],
+    mal: ['#2762 A: utkastet som ikke sier noe om varselet, leses med innsigelsen mot V'],
   },
 ];
 

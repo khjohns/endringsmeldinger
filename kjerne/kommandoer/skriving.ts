@@ -240,7 +240,7 @@ function svar(
  * ellers svaret på påberopelsen svaret viser til, på dagen `p` (`svaretPaaForholdetPaaDagen`),
  * som i brevteksten (OV-U32, OV-U33, svaret i #1199, K7 i #2090). `kravet` gir kravet
  * svaret gjelder, og `foer` byggherrens innsigelser mot varslene i hvert spor som står før brevet
- * (`innsigelseneFoer`, `sammenfallet`).
+ * (`innsigelseneFoer`, `sammenfallet`). `lagtTil` er et brev lagt til (VS-U119).
  */
 function frysSvarene(
   svarene: Data[],
@@ -248,12 +248,13 @@ function frysSvarene(
   paaberopelse: (s: Data) => Krav | null | undefined,
   kravet: (s: Data) => Krav | undefined,
   foer: Readonly<Record<Spor, readonly InnsigelseFoer[]>>,
-  kjerne: Kjerne
+  kjerne: Kjerne,
+  lagtTil: boolean
 ): void {
   const g = svarene.find((s) => s.spor === 'forhold');
   let iBrevet: number | null = null;
   if (g) {
-    const frosset = frys(g, paaberopelse(g), kjerne.regler, 0);
+    const frosset = frys(g, paaberopelse(g), kjerne.regler, 0, kravet(g), foer.forhold, lagtTil);
     g.beslutningsgrunnlag = lagret(frosset);
     const innhold = { spor: 'forhold' as const, standpunkter: standpunkterISvaret('forhold', g) };
     iBrevet = lagFraForholdet({ ...innhold, utregning: {} }, frosset.virkninger);
@@ -263,7 +264,7 @@ function frysSvarene(
     const f = iBrevet === null ? svaretPaaForholdetPaaDagen(p, paaberopelse(s)) : null;
     const forskyvning = iBrevet ?? (f ? lagFraForholdet(f, f.beslutningsgrunnlag.virkninger) : 0);
     s.beslutningsgrunnlag = lagret(
-      frys(s, paaberopelse(s), kjerne.regler, forskyvning, kravet(s), foer[s.spor as Spor])
+      frys(s, paaberopelse(s), kjerne.regler, forskyvning, kravet(s), foer[s.spor as Spor], lagtTil)
     );
   }
 }
@@ -277,13 +278,14 @@ const INGEN_INNSIGELSER: Record<Spor, readonly InnsigelseFoer[]> = {
 
 /**
  * Svarene i et brev eller en revisjon, med brevet frosset i hvert. `foer` er innsigelsene før
- * brevet, som brevteksten får de samme av.
+ * brevet, som brevteksten får de samme av, og `lagtTil` et brev lagt til.
  */
 function frosneSvar(
   svarene: Data[],
   p: SakenPaaDagen,
   kjerne: Kjerne,
-  foer: Readonly<Record<Spor, readonly InnsigelseFoer[]>>
+  foer: Readonly<Record<Spor, readonly InnsigelseFoer[]>>,
+  lagtTil: boolean
 ): Data[] {
   const u = p.saken;
   frysSvarene(
@@ -300,7 +302,8 @@ function frosneSvar(
       ),
     (s) => u.spor[s.spor as Spor].krav.find((k) => k.id === s.gjelder),
     foer,
-    kjerne
+    kjerne,
+    lagtTil
   );
   return svarene;
 }
@@ -498,7 +501,8 @@ function dokument(
           k.svar.map((s) => svar(s, nyId, utdypninger, bygde)),
           p,
           kjerne,
-          innsigelser
+          innsigelser,
+          erRegistrering(k)
         ),
         ...henvisningTilSvaret(k, u, nyId),
         ...registrering(k, nyId, bundne),
@@ -511,7 +515,8 @@ function dokument(
           [svar(k.svar, nyId, utdypninger, bygde, foer ? undefined : k.erstatter)],
           p,
           kjerne,
-          innsigelser
+          innsigelser,
+          erRegistrering(k)
         ),
         ...henvisningTilSvaret(k, u, nyId),
         ...registrering(k, nyId, bundne),
@@ -1166,6 +1171,7 @@ export function frysBrev(rad: Journalrad, foer: Journalrad[], kjerne: Kjerne): v
     (s) => paaberopelse.find((k) => k.id === (s.spor === 'forhold' ? s.gjelder : s.paaberopelse)),
     (s) => kravene.find((k) => k.id === s.gjelder),
     innsigelseneISporene(p),
-    kjerne
+    kjerne,
+    erRegistrert((rad.data.opplysninger ?? []) as Opplysning[])
   );
 }

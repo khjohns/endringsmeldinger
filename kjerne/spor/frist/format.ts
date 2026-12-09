@@ -359,8 +359,9 @@ function kontrollerStandpunkteneIFristen(ut: Standpunkt[], utregning: Data, sti:
 /**
  * KA-U78, OV-U32: dagene innsigelsen i laget `lag` gir fristen `d`, med lagene i `virkninger`: 0
  * for preklusjon etter § 33.4 eller § 33.6.2 og for at fremdriften ikke ble hindret, dagene
- * byggherren måtte forstå for spesifiseringen, og de vurderte dagene i laget uten innsigelse.
- * Utregningen regner dagene i lagene med den (`regnUtFristen`), og lesingen kontrollerer dem.
+ * byggherren måtte forstå for spesifiseringen, og de vurderte dagene i laget uten innsigelse. Et
+ * lag uten standpunkt er innsigelsen etter § 33.4 eller § 33.6.2 svaret leses med (VS-U119), og gir
+ * 0. Utregningen regner dagene i lagene med den (`regnUtFristen`), og lesingen kontrollerer dem.
  */
 export function dagerILaget(
   standpunkter: readonly Standpunkt[],
@@ -369,6 +370,7 @@ export function dagerILaget(
   lag: number
 ): number | undefined {
   const iLaget = new Set(virkninger.flatMap((v) => (v.virkning === lag ? [v.standpunkt] : [])));
+  if (!iLaget.size) return 0;
   const s = standpunkter.find((x) => iLaget.has(x.id) && erInnsigelseIFristen(x));
   if (s?.art === 'spesifisering') return s.maatteForstaa?.find((m) => m.frist === d.gjelder)?.dager;
   return s ? 0 : d.vurdert;

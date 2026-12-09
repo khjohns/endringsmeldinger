@@ -621,6 +621,9 @@ function leddIVederlaget(
     return ledd;
   }
   const sine: Linjeledd[] = [];
+  // VS-U119: innsigelsen etter § 34.1.2 et svar lagt til leses med.
+  if (staar.some((x) => x.hjemmel === '34.1.2'))
+    sine.push({ tekst: linjeordlyd.forSentFoer('34.1.2'), virkning: 1 });
   const begrenset = begrensningen(svar, v);
   // OV-U26: hver post for seg når kravet har posten etter § 34.1.3 annet ledd, med
   // begrensningen som eget ledd foran posten.

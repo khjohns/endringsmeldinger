@@ -17,6 +17,8 @@ import {
   type Svarinnhold,
   type Svarsfrysing,
   type VarselIKravet,
+  hjemmelenGjelder,
+  innsigelserSomTies,
   iSporet,
 } from './byggeklosser.ts';
 import { FRYSING_I_FORHOLDET } from '../spor/forhold/frysing.ts';
@@ -224,21 +226,24 @@ const FRYSING: Record<Spor, Svarsfrysing> = {
 };
 
 /**
- * VS-U80, VS-U81, VS-U119: varslene svaret ikke sier noe om, der byggherrens innsigelse fra
- * svarene før (`foer`) står. Svaret leses med dem, og virkningen fryses med svaret. `krav` er
- * kravet svaret gjelder, og mangler for et svar på et varsel som står alene.
+ * VS-U80, VS-U81: varslene svaret ikke sier noe om, der byggherrens innsigelse fra svarene før
+ * (`foer`) står. Svaret leses med dem, og virkningen fryses med svaret. `krav` er kravet svaret
+ * gjelder, og mangler for et svar på et varsel som står alene. Et svar lagt til (`lagtTil`) leses
+ * også med innsigelsen mot varselet for hele kravet der bestemmelsen gjelder kravet i
+ * påberopelsen (VS-U119).
  */
 export function innsigelserSvaretLesesMed(
   svar: Svarinnhold,
   krav: Krav | null | undefined,
-  foer: readonly InnsigelseFoer[]
+  foer: readonly InnsigelseFoer[],
+  lagtTil: { paaberopelse: Krav | null | undefined; regler: Regelsett } | null = null
 ): VarselIKravet[] {
-  return (frysingI(svar.spor).tausOmVarselet?.(svar, krav) ?? []).flatMap((t) => {
-    const x = foer.find(
-      (x) => x.hjemmel === t.hjemmel && (t.gjelder === null || x.gjelder === t.gjelder)
-    );
-    return x ? [{ gjelder: x.gjelder, hjemmel: x.hjemmel }] : [];
-  });
+  const taus = frysingI(svar.spor).tausOmVarselet?.(svar, krav, lagtTil !== null) ?? [];
+  return innsigelserSomTies(
+    taus,
+    foer,
+    (h) => lagtTil !== null && hjemmelenGjelder(h, lagtTil.paaberopelse, lagtTil.regler)
+  );
 }
 
 /**
@@ -263,7 +268,11 @@ export function sammenfallStemmer(svar: Svar, krav: Krav | undefined): boolean {
   const { sammenfall, virkninger } = svar.beslutningsgrunnlag;
   const godkjenner = godkjennerHeleKravet(svar, virkninger);
   if (sammenfall || !godkjenner) return sammenfall === godkjenner;
-  return krav !== undefined && (frysingI(svar.spor).tausOmVarselet?.(svar, krav) ?? []).length > 0;
+  // VS-U119: et svar lagt til kan også være lest med innsigelsen mot varselet for hele kravet.
+  const lestMed = svar.beslutningsgrunnlag.innsigelser_lest_med.length;
+  const taus =
+    krav === undefined ? 0 : (frysingI(svar.spor).tausOmVarselet?.(svar, krav, false) ?? []).length;
+  return lestMed + taus > 0;
 }
 
 /** Enigheten om svaret slik brevet uttrykte det (MM-U9; KA-U10, MM-U3 og MM-U11, opphevet av MM-U50). */
