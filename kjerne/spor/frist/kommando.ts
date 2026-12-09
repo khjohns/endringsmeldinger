@@ -4,14 +4,14 @@
  * `regler/frist.ts`.
  */
 
-import { erRegistrert, standpunkterISvaret } from '../../format/leser.ts';
+import { standpunkterISvaret } from '../../format/leser.ts';
 import { omtalen } from '../../frosset/brevdeler.ts';
 import { feilI, objekt } from '../../format/skjema.ts';
 import type { Subsidiaergrunn } from '../../regler/forhold.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
 import {
   kravversjoneneKravetProevesMot,
-  rettedeBrev,
+  gjeldendeRegistreringer,
   varseletFoerBrevet,
   varseletForNyttSvar,
   type Utledning,
@@ -588,13 +588,9 @@ function varseldokumentetISaken(
   // VS-U73. Et krav lagt til har datoen det ble sendt (`erRegistrering`).
   const vedKravetsBrev = varselet && k.sendt === undefined && !!k.dokumentasjon?.length;
   if (!vedlagte.size && !vedKravetsBrev) return null;
-  const rettet = rettedeBrev(foer.u.registrerteBrev);
+  const gjeldende = new Set(gjeldendeRegistreringer(foer.u).map((d) => d.id));
   const brevene = foer.lest.filter(
-    (h): h is Brevet =>
-      h.art === 'dokument' &&
-      h.dokument.lagtTilAv === 'TE' &&
-      erRegistrert(h.dokument.opplysninger) &&
-      !rettet.has(h.id)
+    (h): h is Brevet => h.art === 'dokument' && h.dokument.lagtTilAv === 'TE' && gjeldende.has(h.id)
   );
   const brevet = vedlagte.size
     ? brevene.find((h) => sammeDokument(h.dokument, vedlagte))

@@ -11,6 +11,7 @@ import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { KJERNE } from '../versjon.ts';
+import { erSvarPaaVarselet, Journalen } from '../frosset/brevdeler.ts';
 import {
   FOELGEN,
   KLAR_OVER,
@@ -586,6 +587,28 @@ describe('leseren kontrollerer svaret på varselet (MM-U2, VS-U79)', () => {
     s.send('BH', nytt({ varslet_i_tide: false }));
     if (endret) svarIRaden(s.journal.at(-1)!).erstatter = foerste;
     expect(s.u().forstaatt).toBe(!endret);
+  });
+
+  // #2764, rad 7: utledningen og tekstlaget leser «svar på varselet» likt, og bare et varsel er det.
+  it.each([
+    [
+      'et svar på byggherrens forespørsel er ikke et svar på et varsel, og gjør saken ikke forstått',
+      true,
+    ],
+    ['kontrollsak: svaret gjelder varselet', false],
+  ])('%s', (_, endret) => {
+    const { s, varsel } = medVarsel('34.4');
+    s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
+    const foresporsel = s.u().spor.frist.foresporsler.at(-1)!.foresporsel;
+    s.send('BH', brev(varsel, { varslet_i_tide: false }));
+    const besvart = svarIRaden(s.journal.at(-1)!);
+    if (endret) besvart.gjelder = foresporsel;
+    expect(s.u().forstaatt).toBe(!endret);
+    const dokumenter = s.u().journal.flatMap((h) => (h.art === 'dokument' ? [h] : []));
+    const j = new Journalen(dokumenter.slice(0, -1), dokumenter.at(-1)!.dokument);
+    expect(erSvarPaaVarselet({ gjelder: besvart.gjelder as string, bareVarselet: false }, j)).toBe(
+      !endret
+    );
   });
 });
 

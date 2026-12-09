@@ -1841,7 +1841,9 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F250',
     feilklasse: 'en dato etter brevets dato godtas (arbeidsvalg 1 i #664)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['    if (dag !== null && dag > brevetsDato)\n', '    if (false)\n']],
+    endringer: [
+      ['    const dag = dagenEtter(oppgitt.dato, brevetsDato);\n', '    const dag = null;\n'],
+    ],
     mal: ['en dato etter brevets dato avvises'],
   },
   {
@@ -1850,8 +1852,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        '    if (dag !== null && dag > brevetsDato)\n',
-        '    if (dag !== null && dag >= brevetsDato)\n',
+        '  return dagen !== null && dagen > dag ? dagen : null;',
+        '  return dagen !== null && dagen >= dag ? dagen : null;',
       ],
     ],
     mal: ['samme dag godtas', 'brevets dato er datoen i norsk tid'],
@@ -2477,7 +2479,10 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'en registrering rettet bort gir fortsatt merknaden for saken (OV-U19)',
     fil: `${K}/utledning/utled.ts`,
     endringer: [
-      ['erRegistrert(d.opplysninger) && !rettet.has(d.id)', 'erRegistrert(d.opplysninger)'],
+      [
+        '    .filter((d) => erGjeldendeRegistrering(d, rettet))\n    .filter((d) => kilden(',
+        '    .filter((d) => erRegistreringISaken(d))\n    .filter((d) => kilden(',
+      ],
     ],
     mal: ['OV-U18: brevet i feil sak rettes bort'],
   },
@@ -2886,7 +2891,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et brev registrert som dokumentasjon kan ha en dato etter registreringsdagen (#1045)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['    return dag !== null && dag > brevetsDato', '    return dag === null']],
+    endringer: [['    const dag = dagenEtter(k.sendt, brevetsDato);', '    const dag = null;']],
     mal: ['avviser en dato etter dagen brevet registreres'],
   },
   {
@@ -5891,7 +5896,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et krav sendt fra løsningen med brevet som vedlegg sperrer brevet som varsel (VS-U74, #2133)',
     fil: `${K}/kommandoer/vedlegg.ts`,
-    endringer: [['      erRegistrert(h.dokument.opplysninger) &&', '      true &&']],
+    endringer: [
+      [
+        "h.dokument.avsender === 'TE' && gjeldende.has(h.id)",
+        "h.dokument.avsender === 'TE' && true",
+      ],
+    ],
     mal: ['et krav sendt fra løsningen med brevet som vedlegg sperrer ikke brevet som varsel'],
   },
   {
@@ -6552,7 +6562,10 @@ const MUTASJONER: Mutasjon[] = [
       'et brev byggherren har lagt til med totalentreprenøren som avsender, hindrer fristkravet med samme brev (#2069, V1)',
     fil: `${K}/spor/frist/kommando.ts`,
     endringer: [
-      ["      h.dokument.lagtTilAv === 'TE' &&", "      h.dokument.avsender === 'TE' &&"],
+      [
+        "h.dokument.lagtTilAv === 'TE' && gjeldende.has(h.id)",
+        "h.dokument.avsender === 'TE' && gjeldende.has(h.id)",
+      ],
     ],
     mal: ['totalentreprenørens brev som byggherren har lagt til som dokumentasjon'],
   },
@@ -7193,10 +7206,7 @@ const MUTASJONER: Mutasjon[] = [
       'en kunnskapsdato senere enn datoen brevet sendes, godtas (VS-U83, VS-U86 punkt 12a, #2012)',
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
-      [
-        '  if (dag === null || sendt === null || dag <= sendt) return null;',
-        '  if (dag === null || sendt === null || true) return null;',
-      ],
+      ['  const dag = dagenEtter(kunnskapsdatoIKommandoen(k), sendt);', '  const dag = null;'],
     ],
     mal: ['datoen kan ikke være senere enn datoen brevet sendes'],
   },
@@ -9683,7 +9693,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'korrespondanse fra totalentreprenøren godtas som byggherrens svar (GR-U34 punkt 6)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [["      d.avsender === 'BH' &&\n", '      true &&\n']],
+    endringer: [["filter((d) => d.avsender === 'BH')", 'filter(() => true)']],
     mal: ['korrespondanse fra totalentreprenøren kan ikke være byggherrens svar'],
   },
   {
