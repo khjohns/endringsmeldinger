@@ -352,8 +352,10 @@
       case '33.4':
         if (varselITide && innsigelsesbrevet)
           return [oppgivelsestekst('33.4', innsigelsesbrevet, true)];
+        if (valg.taus.varsel) return [LEGG_TIL.tausOmVarselet];
         return varselITide === null ? [] : [varselITide ? SKJEMA.komITide : SKJEMA.komForSent];
       case '33.6.2':
+        if (valg.taus.foresporsel) return [LEGG_TIL.tausOmForesporselen];
         return valg.begrunnelseIkkeSvar
           ? [FRISTSVAR.begrunnelseIkkeSvar]
           : valg.foresporselITide === null
@@ -364,6 +366,7 @@
           ? []
           : [valg.hindret ? FRISTSVAR.hindret : FRISTSVAR.ikkeHindret];
       case 'spesifisering':
+        if (valg.taus.spesifisering) return [LEGG_TIL.tausOmSpesifiseringen];
         return valg.spesifisertITide === null
           ? []
           : [valg.spesifisertITide ? FRISTSVAR.spesifisertITide : FRISTSVAR.spesifisertForSent];

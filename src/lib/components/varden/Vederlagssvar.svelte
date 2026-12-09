@@ -541,9 +541,11 @@
                 p.punkt === SAERSKILT
                   ? saerskiltlinje()
                   : (p.punkt === '34.1.2'
-                      ? hovedvarseletITide === null
-                        ? []
-                        : [hovedvarseletITide ? SKJEMA.komITide : SKJEMA.komForSent]
+                      ? valg.tausOmHovedvarselet
+                        ? [LEGG_TIL.tausOmVarselet]
+                        : hovedvarseletITide === null
+                          ? []
+                          : [hovedvarseletITide ? SKJEMA.komITide : SKJEMA.komForSent]
                       : post
                         ? leselinje(post)
                         : []
