@@ -27,6 +27,7 @@ import {
   kalenderdag,
   lesJournal,
   dagenSendt,
+  oppgittDagSendt,
 } from '../format/leser.ts';
 import { harProduktivitetspost } from '../spor/vederlag/format.ts';
 import {
@@ -615,14 +616,11 @@ function sammeKorrespondanse(
     return {
       dokument,
       ogsaa: hele.flatMap((d) => (d.id === dokument ? [] : [d.id])),
-      datoer: hele.map((d) => {
-        const oppgitt = datoForDokumentet(d.opplysninger, 'sendt');
-        return {
-          dokument: d.id,
-          sendt: oppgitt ? kalenderdag(oppgitt.dato) : null,
-          oppgittAv: d.lagtTilAv,
-        };
-      }),
+      datoer: hele.map((d) => ({
+        dokument: d.id,
+        sendt: oppgittDagSendt({ id: d.id, dokument: d.id }, d.opplysninger) ?? null,
+        oppgittAv: d.lagtTilAv,
+      })),
       henvisningFra: [
         ...new Set(hele.flatMap((d) => (d.sammeKorrespondanse === null ? [] : [d.lagtTilAv]))),
       ],
@@ -914,10 +912,7 @@ function svaretStod(
  * senere retting av datoen endrer det ikke.
  */
 function registreringenStrider(d: Dokument, u: Utledning, samme: SammeDag): Strid[] {
-  const dag = (id: string) => {
-    const oppgitt = datoFor({ id, dokument: d.id }, 'sendt', d.opplysninger);
-    return oppgitt ? kalenderdag(oppgitt.dato) : null;
-  };
+  const dag = (id: string) => oppgittDagSendt({ id, dokument: d.id }, d.opplysninger) ?? null;
   const strider: Strid[] = [];
   for (const k of d.krav) {
     if (sendtFoerSisteKrav(u, k.spor, dag(k.id), (siste) => samme(k.id, siste))) {
