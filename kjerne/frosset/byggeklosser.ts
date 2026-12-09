@@ -144,6 +144,32 @@ export interface VarselIKravet {
   hjemmel: Hjemmel;
 }
 
+/**
+ * Et varsel svaret ikke sier noe om (`tausOmVarselet`). `gjelder` er `null` for et varsel som
+ * gjelder hele kravet: svaret leses med innsigelsen mot varselet etter bestemmelsen, uansett
+ * hvilket brev varselet står i (VS-U119).
+ */
+export interface TaustVarsel {
+  gjelder: string | null;
+  hjemmel: Hjemmel;
+}
+
+/**
+ * Innsigelsene svaret leses med, der bestemmelsen gjelder kravet etter kategorien i påberopelsen
+ * (`hjemmelenGjelder`): varselet etter § 32.2 og § 34.1.2 bare der varslingsplikten gjelder
+ * (VS-U98). De andre leses som de står.
+ */
+export const innsigelserSomGjelder = (
+  staar: readonly VarselIKravet[],
+  paaberopelse: Krav | null | undefined,
+  regler: Regelsett
+): VarselIKravet[] =>
+  staar.filter(
+    (x) =>
+      (x.hjemmel !== '32.2' && x.hjemmel !== '34.1.2') ||
+      hjemmelenGjelder(x.hjemmel, paaberopelse, regler)
+  );
+
 /** Frysingen i ett spor, som `frosset/standpunkt.ts` slår opp gjennom `FRYSING` (#1783). */
 export interface Svarsfrysing {
   /**
@@ -166,7 +192,7 @@ export interface Svarsfrysing {
    * (`innsigelserSvaretLesesMed` i `frosset/standpunkt.ts`). `krav` er kravet svaret gjelder,
    * og mangler for et svar på et varsel som står alene.
    */
-  tausOmVarselet?(svar: Svarinnhold, krav: Krav | null | undefined): VarselIKravet[];
+  tausOmVarselet?(svar: Svarinnhold, krav: Krav | null | undefined): TaustVarsel[];
   /** Vilkåret for enigheten om svaret (GR-U7, `enighetsgrunnlag`). */
   vilkaar: Enighetsgrunnlag['vilkaar'];
 }
@@ -181,6 +207,11 @@ export interface Utregningsgrunnlag {
    * kravpost svaret ikke sier noe om varselet for, regnes med innsigelsen (VS-U80, VS-U81).
    */
   staar: readonly VarselIKravet[];
+  /**
+   * Svaret er lagt til, og kan la være å si noe om varselet for hele kravet (VS-U119). Det regnes
+   * da med innsigelsen i `staar` der den står.
+   */
+  lagtTil: boolean;
 }
 
 /** Utregningen i ett spor, som `frosset/utregning.ts` slår opp gjennom `UTREGNING` (#1783). */
@@ -208,21 +239,45 @@ export const virkningen = (v: Standpunktsvirkning[], id: string): Virkning =>
   v.find((p) => p.standpunkt === id)!.virkning;
 
 /**
+ * Plassen til en påberopelse av sent varsel blant standpunktene i forholdet og fristen: varselet
+ * etter § 32.2 og § 33.4 først, så § 33.6.2, så resten (`standpunkterIFristen`).
+ */
+const plassenForVarselet = (hjemmel: Hjemmel): number =>
+  hjemmel === '32.2' || hjemmel === '33.4' ? 0 : hjemmel === '33.6.2' ? 1 : 2;
+
+const plassenForStandpunktet = (s: Standpunkt): number =>
+  s.art === 'rettidighet' || s.art === 'ikke_svar' ? plassenForVarselet(s.hjemmel) : 2;
+
+/**
  * Lagene i forholdet og fristen: hver grunn med virkning åpner et nytt lag (`virkninger`).
  * `forskyvning` er lagene svaret på forholdet opptar foran sporet (`lagFraForholdet`), og 0 for
- * forholdet selv.
+ * forholdet selv. `staar` er innsigelsene fra svarene før som svaret leses med (VS-U119, VS-U96
+ * punkt 12): hver åpner laget der standpunktet til varselet ville stått.
  */
 export function virkningerIForholdetOgFristen(
   svar: Svarinnhold,
   paaberopelse: Krav | null | undefined,
   regler: Regelsett,
-  forskyvning: number
+  forskyvning: number,
+  staar: readonly VarselIKravet[] = []
 ): Standpunktsvirkning[] {
   const ut: Standpunktsvirkning[] = [];
   let lag = 1;
   let etterInnsigelseOmTap = false;
   const iLaget = () => lag;
+  const lestMed = [...staar].sort(
+    (a, b) => plassenForVarselet(a.hjemmel) - plassenForVarselet(b.hjemmel)
+  );
+  const lesMedFoer = (plass: number) => {
+    while (lestMed.length && plassenForVarselet(lestMed[0]!.hjemmel) < plass) {
+      const { hjemmel } = lestMed.shift()!;
+      if (!hjemmelenGjelder(hjemmel, paaberopelse, regler)) continue;
+      lag++;
+      if (hjemmel === '33.4' || hjemmel === '33.6.2') etterInnsigelseOmTap = true;
+    }
+  };
   for (const s of svar.standpunkter) {
+    lesMedFoer(plassenForStandpunktet(s));
     if (s.art === 'rettidighet') {
       const virker = !s.iTide && hjemmelenGjelder(s.hjemmel, paaberopelse, regler);
       const virkning = virker || etterInnsigelseOmTap ? iLaget() : 'uten_virkning';

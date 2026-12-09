@@ -14,7 +14,12 @@ import {
   virkninger,
   type InnsigelseFoer,
 } from './standpunkt.ts';
-import { gjelderVarslingsplikten, type Svarinnhold, type Svarvurdering } from './byggeklosser.ts';
+import {
+  gjelderVarslingsplikten,
+  innsigelserSomGjelder,
+  type Svarinnhold,
+  type Svarvurdering,
+} from './byggeklosser.ts';
 import { beslutningslinje } from './linje.ts';
 import type { Beslutningsgrunnlag, Krav, Spor } from '../typer.ts';
 import { blirEndringsordre, forholdsstandpunkter } from '../spor/forhold/frysing.ts';
@@ -37,7 +42,11 @@ export function beslutningsgrunnlag(
   kravet?: Krav | null,
   foer: readonly InnsigelseFoer[] = []
 ): Beslutningsgrunnlag {
-  const staar = innsigelserSvaretLesesMed(svar, kravet, foer);
+  const staar = innsigelserSomGjelder(
+    innsigelserSvaretLesesMed(svar, kravet, foer),
+    paaberopelse,
+    regler
+  );
   const v = virkninger(svar, paaberopelse, regler, forskyvning, staar);
   return {
     regelversjon: regler.versjon,

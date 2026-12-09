@@ -10,12 +10,16 @@ import { kanFrafalle } from './forhold.ts';
 import { mangler } from './typer.ts';
 import type { Regelsett } from './regelsett.ts';
 
-/** § 32.3 c og § 32.2: svaret på forholdet i kategorien i kravet. */
+/**
+ * § 32.3 c og § 32.2: svaret på forholdet i kategorien i kravet. Et svar lagt til (`lagtTil`) kan
+ * la være å si noe om varselet etter § 32.2 (VS-U119).
+ */
 export function kontrollerForholdet(
   v: { resultat?: unknown; grunnlag_varslet_i_tide?: unknown },
   hovedkategori: string | null,
   underkategori: string | null,
-  regler: Regelsett
+  regler: Regelsett,
+  lagtTil = false
 ): void {
   const feil: Record<string, string> = {};
   const resultater = regler.gyldigeForholdsresultater(hovedkategori, underkategori);
@@ -24,7 +28,8 @@ export function kontrollerForholdet(
   const iTide = v.grunnlag_varslet_i_tide;
   const varslingsplikt = regler.gjelderVarslingsplikten(hovedkategori, underkategori);
   if (varslingsplikt) {
-    if (typeof iTide !== 'boolean') feil.grunnlag_varslet_i_tide = 'mangler (punkt 32.2)';
+    if (typeof iTide !== 'boolean' && !(lagtTil && mangler(iTide)))
+      feil.grunnlag_varslet_i_tide = 'mangler (punkt 32.2)';
   } else if (iTide !== undefined) {
     feil.grunnlag_varslet_i_tide = 'gjelder bare punkt 32.2';
   }
