@@ -552,8 +552,8 @@ export function oppgittDatoEtterBrevet(k: Kommando, brevetsDato: string): Avvisn
   // Kartleggingen i #1045: datoen et brev registrert som dokumentasjon ble sendt, er ikke
   // etter dagen det registreres, etter mønsteret i VS-U26.
   if (k.type === 'registrert_brev') {
-    const dag = kalenderdag(k.sendt);
-    return dag !== null && dag > brevetsDato
+    const dag = dagenEtter(k.sendt, brevetsDato);
+    return dag !== null
       ? avvis(
           'DATO_ETTER_BREVET',
           `Brevet er oppgitt sendt ${norskDato(dag)}, etter dagen det registreres, ${norskDato(brevetsDato)}.`
@@ -563,9 +563,8 @@ export function oppgittDatoEtterBrevet(k: Kommando, brevetsDato: string): Avvisn
   const kunnskapsdato = kunnskapsdatoEtterBrevet(k, brevetsDato);
   if (kunnskapsdato) return kunnskapsdato;
   for (const oppgitt of oppgittDatoI(k)) {
-    // #766: en dato som ikke kan tolkes, kontrolleres ikke her, som når den mangler (KA-U38).
-    const dag = typeof oppgitt.dato === 'string' ? kalenderdag(oppgitt.dato) : null;
-    if (dag !== null && dag > brevetsDato)
+    const dag = dagenEtter(oppgitt.dato, brevetsDato);
+    if (dag !== null)
       return avvis(
         'DATO_ETTER_BREVET',
         `${oppgitt.av} har oppgitt at ${oppgitt.gjelder} ${norskDato(dag)}, etter brevets dato ${norskDato(brevetsDato)}.`
@@ -575,16 +574,25 @@ export function oppgittDatoEtterBrevet(k: Kommando, brevetsDato: string): Avvisn
 }
 
 /**
+ * Dagen `dato` gjelder, når den er etter `dag`, ellers `null`. Dagene sammenliknes som
+ * kalenderdager, og en dato som ikke kan leses, sperrer ikke, som når den mangler (KA-U38, #766).
+ */
+function dagenEtter(dato: unknown, dag: string): string | null {
+  const dagen = typeof dato === 'string' ? kalenderdag(dato) : null;
+  return dagen !== null && dagen > dag ? dagen : null;
+}
+
+/**
  * VS-U83 (VS-U86 punkt 12a): kunnskapsdatoen etter § 34.1.3 er ikke senere enn datoen brevet med
  * opplysningen er sendt: for et brev fra løsningen brevets dato, og for korrespondanse datoen den
  * som legger den til, oppgir at den ble sendt. Andre datoer i saken sperrer ikke.
  */
 function kunnskapsdatoEtterBrevet(k: Kommando, brevetsDato: string): Avvisning | null {
-  const oppgitt = kunnskapsdatoIKommandoen(k);
-  const dag = oppgitt === undefined ? null : kalenderdag(oppgitt);
   const lagtTil = k.type === 'varsel' || erRegistrering(k);
   const sendt = lagtTil ? kalenderdag(k.sendt) : brevetsDato;
-  if (dag === null || sendt === null || dag <= sendt) return null;
+  if (sendt === null) return null;
+  const dag = dagenEtter(kunnskapsdatoIKommandoen(k), sendt);
+  if (dag === null) return null;
   return avvis(
     'DATO_ETTER_BREVET',
     `Totalentreprenøren har oppgitt ${klarOverUtgiftene(dag)}, etter datoen brevet ${lagtTil ? 'ble sendt' : 'sendes'}, ${norskDato(sendt)}.`
@@ -750,7 +758,7 @@ function svaretUtenforLoesningen(
   if ('dato' in svaret && !svaret.identifikasjon.trim())
     return avvis('UGYLDIG_FORM', 'Identifikasjonen av dokumentet med svaret er tom.');
   if ('dato' in svaret)
-    return erKalenderdato(svaret.dato) && svaret.dato <= brevetsDato
+    return erKalenderdato(svaret.dato) && dagenEtter(svaret.dato, brevetsDato) === null
       ? null
       : avvis(
           'UGYLDIG_DATO',
