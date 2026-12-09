@@ -176,6 +176,13 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['kommandoer/skriving.ts:avvikIBrevhodet'],
   ],
   ['Kopimottaker', 'brevtekst', 'navn organisasjon', ['kommandoer/skriving.ts:avvikIBrevhodet']],
+  // LV-U90, LV-U91: partene og referansene i hodet, som PDF-en og visningen leser (#2763).
+  [
+    'Brevhode',
+    'brevtekst',
+    'websak_saksnummer avsender mottaker avsender.organisasjon mottaker.navn mottaker.organisasjon',
+    ['frosset/brevhode.ts:brevhodefeltene'],
+  ],
   // #864: brevteksten i en lagret rad leses ett sted, med formen i formatet.
   [
     'Journalrad.data',
@@ -528,7 +535,12 @@ export const BREVTEKSTEN: Lesbar[] = [
     'frosset/ordlyd.ts',
     'brevtekst',
     'stor',
-    ['frosset/brevtekst.ts', 'spor/forhold/tekst.ts', 'spor/vederlag/ordlyd.ts'],
+    [
+      'frosset/brevtekst.ts',
+      'frosset/brevhode.ts:brevhodefeltene',
+      'spor/forhold/tekst.ts',
+      'spor/vederlag/ordlyd.ts',
+    ],
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'liste', ['frosset/brevtekst.ts']],
   ['frosset/brevdeler.ts', 'brevtekst', 'BrevetAvvises', ['spor/forhold/tekst.ts']],
@@ -686,6 +698,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'brevtekst',
     'PARTEN',
     [
+      'frosset/brevhode.ts:brevhodefeltene',
       'kommandoer/forutsetninger.ts:forutsetninger',
       'kommandoer/nyttelast.ts:retting',
       'kommandoer/nyttelast.ts:sammeKorrespondansen',

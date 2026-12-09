@@ -6,6 +6,9 @@
 
 import { sakstittelen } from '#kjerne/format/leser.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
+
+/** Totalentreprenørens siste opplysning om datoen i feltet (MM-U59 punkt 10). */
+export { sisteDatoopplysning } from '#kjerne/spor/forhold/utledning.ts';
 import type { Betegnelse, Visning } from '#kjerne/utledning/visning.ts';
 import { SPOR, type Spor } from '#kjerne/typer.ts';
 

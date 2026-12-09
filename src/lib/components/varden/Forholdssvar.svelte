@@ -14,7 +14,6 @@
   } from '#kjerne/spor/forhold/format.ts';
   import { standpunktet } from '#kjerne/frosset/byggeklosser.ts';
   import { blirEndringsordre, preklusjonPaaberopt } from '#kjerne/spor/forhold/frysing.ts';
-  import { svaretBlirEndringsordre } from '#kjerne/frosset/frysing.ts';
   import {
     BREVTEKSTEN_I_FORHOLDET,
     forholdet as forholdIKatalogen,
@@ -46,6 +45,7 @@
   import Valg from './Valg.svelte';
   import {
     begrunnelsenKreves,
+    blirEndringsordren,
     forholdet,
     forholdslinjen,
     forholdssvaret,
@@ -156,10 +156,13 @@
 
   // D-6: frafallet tas bort når BH gjør gjeldende at varselet kom for sent, og teksten ved valgene
   // sier hvorfor.
+  const eo = (resultat: Forholdsresultat, forSent: boolean | null) =>
+    blirEndringsordren({ resultat, forSent }, krav, kjernesak.regler);
   function velgForSent(x: boolean | null) {
     // U-4, D-3 og D-4: får valget et annet navn, gjelder det noe annet, og byggherren velger på nytt.
     const r = valg.resultat;
-    if (r && valgteksten(r, f, x) !== valgteksten(r, f, valg.forSent)) valg.resultat = null;
+    if (r && valgteksten(r, f, eo(r, x)) !== valgteksten(r, f, eo(r, valg.forSent)))
+      valg.resultat = null;
     valg.forSent = x;
     if (valg.resultat === 'paalegg_frafalt' && !kanFrafalle(f, valg.forSent === true))
       valg.resultat = null;
@@ -167,7 +170,7 @@
   const valgene = $derived(
     f.resultater
       .filter((r) => r !== 'paalegg_frafalt' || frafallMulig)
-      .map((r) => ({ verdi: r, tekst: valgteksten(r, f, valg.forSent) }))
+      .map((r) => ({ verdi: r, tekst: valgteksten(r, f, eo(r, valg.forSent)) }))
   );
   const frafallMangler = $derived.by(() => {
     if (!f.varslingsplikt) return null;
@@ -192,8 +195,7 @@
   // U-13 i BF-49, OV-U6: valget står bare i et svar lagt til som kjernen leser som en endringsordre
   // etter § 31.3 (`svaretBlirEndringsordre`), og følger med bare da.
   const kanVaereEndringsordre = $derived(
-    !!lagtTil &&
-      svaretBlirEndringsordre(utkast.svar[0]!.vurderinger, kategori(krav), kjernesak.regler)
+    !!lagtTil && blirEndringsordren(valg, krav, kjernesak.regler)
   );
   // Et svar lagt til etter byggherrens gjeldende svar er et nytt svar på det (HF-U29).
   const erstatter = $derived(
@@ -296,7 +298,7 @@
               : FORHOLDSSVAR.varselNei
           : valg.resultat === null
             ? null
-            : valgteksten(valg.resultat, f, valg.forSent);
+            : valgteksten(valg.resultat, f, eo(valg.resultat, valg.forSent));
         const fraBrevet = linjer.filter((l) => l.punkt === p.punkt);
         return {
           ...p,

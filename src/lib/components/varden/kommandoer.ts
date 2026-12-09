@@ -28,6 +28,7 @@ import {
   type SvarbarVarselhjemmel,
 } from '#kjerne/typer.ts';
 import { KRAVINNHOLD } from '#kjerne/format/format.ts';
+import { sisteDatoopplysning } from '#lib/kjernesak/saksbilde.ts';
 import { oppgittDato } from '#kjerne/spor/forhold/format.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import { kravversjonenPaaDagen, sakenPaaDagen } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -817,8 +818,7 @@ export function nyVersjonAvPaaberopelsen(u: Utledning, tekst: string) {
     )
   );
   const felt = oppgittDato(gjeldende.hovedkategori, gjeldende.underkategori);
-  // TEs siste opplysning i feltet, som `sisteDatoopplysning` i kjernen (lesepunktet er `#lib/kjernesak/`).
-  const siste = felt === null ? null : u.datoopplysninger.findLast((o) => o.felt === felt);
+  const siste = felt === null ? null : sisteDatoopplysning(u, felt);
   if (felt !== null && siste) innhold[felt] = siste.dato;
   const utdypning = tekst.trim();
   return {

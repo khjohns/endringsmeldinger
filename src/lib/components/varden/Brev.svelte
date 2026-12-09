@@ -8,7 +8,7 @@
   import { erSumraden, underOverskriften, utenNummeret } from './lesing';
   import Utkaststempel from './Utkaststempel.svelte';
   import { MOTTATT } from './tekster';
-  import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
+  import { brevhodefeltene } from '#kjerne/frosset/brevhode.ts';
   import { partensTekst } from '#kjerne/frosset/tekst.ts';
 
   let {
@@ -63,11 +63,7 @@
     dempet?: boolean;
   } = $props();
 
-  const avsenderpart = $derived(stor(PARTEN[avsender]));
-  const mottakerpart = $derived(stor(PARTEN[avsender === 'TE' ? 'BH' : 'TE']));
-  const websak = $derived(brevhode?.websak_saksnummer);
-  const deresWebsak = $derived(avsender === 'TE' ? websak : null);
-  const vaarWebsak = $derived(avsender === 'BH' ? websak : null);
+  const felt = $derived(brevhodefeltene(brevhode ?? undefined, avsender, merking, deresRef));
   /**
    * Navnet på tabellen: overskriften i punktet, eller den nærmeste foran, når tabellen står under
    * overskriften i et annet punkt, som i vederlagskravet (LV-U97 punkt 6).
@@ -76,7 +72,6 @@
     const o = avsnitt.findLast((a, j) => j <= i && a.overskrift)?.overskrift;
     return o && utenNummeret(o);
   };
-  const deresVerdier = $derived(deresWebsak ? [...deresRef, deresWebsak] : deresRef);
 </script>
 
 {#snippet delene(deler: Avsnittsdel[])}
@@ -109,8 +104,8 @@
           <div class="avsender">
             {#if avsender === 'BH'}<img class="logo" src={osloLogo} alt="Oslo kommune" />{/if}
             <p>
-              <b>{brevhode?.avsender.organisasjon ?? avsenderpart}</b>
-              {#if brevhode?.avsender.organisasjon}<span class="part">{avsenderpart}</span>{/if}
+              {#each felt.avsender as l, i (i)}{#if l.dempet}<span class="part">{l.tekst}</span
+                  >{:else}<b>{l.tekst}</b>{/if}{/each}
             </p>
           </div>
           {#if sendt}
@@ -120,21 +115,19 @@
           {/if}
         </div>
         <p class="mottaker">
-          {#if brevhode?.mottaker.organisasjon}<span>{brevhode.mottaker.organisasjon}</span>{/if}
-          {#if brevhode?.mottaker.navn}<span>v/ {brevhode.mottaker.navn}</span>{/if}
-          <span class="part">{mottakerpart}</span>
+          {#each felt.mottaker as l, i (i)}<span class:part={l.dempet}>{l.tekst}</span>{/each}
         </p>
         <dl class="ref">
           <div class="deres">
-            <dt>{deresWebsak ? 'Deres ref. (saksnr.):' : 'Deres ref.:'}</dt>
+            <dt>{felt.deres.etikett}</dt>
             <dd data-testid="deres-ref">
-              {#each deresVerdier as kode, i (i)}{#if i}<br />{/if}{kode}{/each}
+              {#each felt.deres.verdier as kode, i (i)}{#if i}<br />{/if}{kode}{/each}
             </dd>
           </div>
-          {#if merking !== null || vaarWebsak}<div class="vaar">
-              <dt>{vaarWebsak ? 'Vår ref. (saksnr.):' : 'Vår ref.:'}</dt>
+          {#if felt.vaar.verdier.length}<div class="vaar">
+              <dt>{felt.vaar.etikett}</dt>
               <dd data-testid="vaar-ref">
-                {merking}{#if vaarWebsak}{#if merking}<br />{/if}{vaarWebsak}{/if}
+                {#each felt.vaar.verdier as kode, i (i)}{#if i}<br />{/if}{kode}{/each}
               </dd>
             </div>{/if}
           <div class="dato">

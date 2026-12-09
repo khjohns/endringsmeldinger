@@ -14,7 +14,12 @@ import {
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
 import type { Forholdsresultat } from '#kjerne/regler/typer.ts';
 import { kategori } from '#kjerne/spor/forhold/format.ts';
-import { forholdstilfellet, harRisikoen } from '#kjerne/spor/forhold/tekst.ts';
+import {
+  forholdstilfellet,
+  harRisikoen,
+  type Forholdstilfelle,
+} from '#kjerne/spor/forhold/tekst.ts';
+import { svaretBlirEndringsordre } from '#kjerne/frosset/frysing.ts';
 import type { Krav, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import { definert, svarbrevet } from './kommandoer';
@@ -127,14 +132,42 @@ export function forholdssvaret(
   );
 }
 
-/** Teksten i valget for forholdet, med kontraktens ord (U-4, D-2). */
-export function valgteksten(r: Forholdsresultat, f: Forholdet, forSent: boolean | null): string {
-  if (r === 'paalegg_frafalt') return FORHOLDSSVAR.frafaller;
-  if (f.risiko) return r === 'godkjent' ? FORHOLDSSVAR.harRisikoen : FORHOLDSSVAR.harIkkeRisikoen;
-  if (!f.varslingsplikt)
-    return r === 'godkjent' ? FORHOLDSSVAR.enigEndringsordre313 : FORHOLDSSVAR.avslaarForholdet;
-  if (r === 'avslaatt') return FORHOLDSSVAR.avslaarEndringsordre;
-  return forSent === true ? FORHOLDSSVAR.enigIEndring : FORHOLDSSVAR.enigEndringsordre;
+/**
+ * Om svaret med valgene blir en endringsordre etter § 32.3 første ledd a eller § 31.3, som kjernen
+ * regner det når brevet sendes (`svaretBlirEndringsordre`, GR-U12).
+ */
+export const blirEndringsordren = (
+  v: Pick<Forholdssvarvalg, 'forSent' | 'resultat'>,
+  krav: Krav,
+  regler: Regelsett
+): boolean =>
+  svaretBlirEndringsordre(
+    vurderingene(v, gjelderVarslingsplikten(krav, regler)),
+    kategori(krav),
+    regler
+  );
+
+/** Teksten i valget for hvert tilfelle kjernen setter ordene for forholdet etter (U-4, D-2). */
+const VALGTEKSTEN: Record<Forholdstilfelle, string> = {
+  frafall: FORHOLDSSVAR.frafaller,
+  endringsordre: FORHOLDSSVAR.enigEndringsordre,
+  enig_i_endring: FORHOLDSSVAR.enigIEndring,
+  har_risikoen: FORHOLDSSVAR.harRisikoen,
+  enig_31_3: FORHOLDSSVAR.enigEndringsordre313,
+  avslag_endringsordre: FORHOLDSSVAR.avslaarEndringsordre,
+  har_ikke_risikoen: FORHOLDSSVAR.harIkkeRisikoen,
+  avslag: FORHOLDSSVAR.avslaarForholdet,
+};
+
+/**
+ * Teksten i valget for forholdet, med kontraktens ord (U-4, D-2), etter tilfellet i kjernen
+ * (`forholdstilfellet`). `endringsordre` er om godkjenningen blir en endringsordre
+ * (`blirEndringsordren`).
+ */
+export function valgteksten(r: Forholdsresultat, f: Forholdet, endringsordre: boolean): string {
+  return VALGTEKSTEN[
+    forholdstilfellet(r, { endringsordre, varslingsplikt: f.varslingsplikt, risiko: f.risiko })
+  ];
 }
 
 /** Linjen i hovedlinjene for standpunktet til forholdet, i du-form (U-7). */

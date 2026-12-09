@@ -27,6 +27,7 @@ import {
   type Forholdsordene,
 } from '#kjerne/spor/forhold/tekst.ts';
 import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
+import { sisteDatoopplysning } from '#lib/kjernesak/saksbilde.ts';
 import { plassene } from '#kjerne/frosset/byggeklosser.ts';
 import { datoForDokumentet, dokumenterI, manglerBrevhode } from '#kjerne/format/leser.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
@@ -514,9 +515,13 @@ export const datoerISporet = (u: Utledning, spor: Spor) =>
     (d) => d.spor.includes(spor) || (spor === 'vederlag' && d.spor.includes('forhold'))
   );
 
-/** TEs siste opplysning om når TE ble klar over forholdet (MM-U59 punkt 10). */
+/** TEs siste opplysning om når TE ble klar over forholdet (`sisteDatoopplysning`, MM-U59 punkt 10). */
 export function klarOverForholdet(u: Utledning): OppgittDato | null {
-  return oppgitteDatoer(u).findLast((d) => d.hva === 'klar_over_forholdet') ?? null;
+  const o = sisteDatoopplysning(u, 'klar_over_forholdet');
+  const b = o && brevene(u).find((x) => x.id === o.dokument);
+  return o && b
+    ? { dato: o.dato, hva: o.felt, oppgittAv: 'TE', brev: ref(b), spor: ['forhold'] }
+    : null;
 }
 
 /** TEs opplysning om datoen etter VS-U26, i påberopelsen eller en korrigering (MM-U59 punkt 10). */
@@ -543,10 +548,7 @@ export function datoopplysningene(u: Utledning): Datoopplysningen[] {
     const b = brev.get(o.dokument);
     if (!b) continue;
     const forrige = ut.findLast((x) => x.hva === o.felt) ?? null;
-    if (forrige) {
-      forrige.siste = false;
-      forrige.korrigertI = ref(b);
-    }
+    if (forrige) forrige.korrigertI = ref(b);
     ut.push({
       id: o.id,
       hva: o.felt,
@@ -554,7 +556,7 @@ export function datoopplysningene(u: Utledning): Datoopplysningen[] {
       brev: ref(b),
       korrigering: o.korrigering,
       forrige,
-      siste: true,
+      siste: sisteDatoopplysning(u, o.felt) === o,
       korrigertI: null,
     });
   }
