@@ -295,6 +295,6 @@ export const JOURNALRADEN: Lesbar[] = [
     'format/leser.ts',
     'relasjon',
     'oppgittDagSendt',
-    ['utledning/utled.ts:registreringenStrider.dag'],
+    ['utledning/utled.ts:registreringenStrider.dag', 'utledning/utled.ts:utledSporene.sendt'],
   ],
 ];
