@@ -19,7 +19,6 @@
  */
 
 import {
-  datoFor,
   datoForDokumentet,
   dokumenterI,
   erRegistrert,
@@ -1343,8 +1342,8 @@ function utledSporene(
   const sendt = (v: Pick<Krav, 'id' | 'dokument'>): string | null => {
     const d = dokumentet.get(v.dokument);
     if (!d) return null;
-    const oppgitt = datoFor(v, 'sendt', d.opplysninger);
-    return kalenderdag(oppgitt ? oppgitt.dato : d.registrert);
+    const oppgitt = oppgittDagSendt(v, d.opplysninger);
+    return oppgitt === undefined ? kalenderdag(d.registrert) : oppgitt;
   };
   const rettingene: Retting[] = rettinger.map((x) => ({
     id: x.id,
