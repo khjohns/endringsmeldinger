@@ -1269,7 +1269,12 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F179',
     feilklasse: 'påberopelsen etter § 34.1.2 får ingen virkning for svikt (VS-U3)',
     fil: `${K}/frosset/byggeklosser.ts`,
-    endringer: [["if (hjemmel === '34.1.2')", "if (hjemmel === ('' as Hjemmel))"]],
+    endringer: [
+      [
+        'return regler.gjelderVarslingspliktenForVederlag(kategori(paaberopelse).hovedkategori);',
+        'return false;',
+      ],
+    ],
     mal: ['F-MM-V-34-1-2-nei', '§ 34.1.2 «nei»: byggherren påberoper prinsipalt'],
   },
   {
