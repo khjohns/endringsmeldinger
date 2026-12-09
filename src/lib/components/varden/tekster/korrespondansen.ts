@@ -214,7 +214,7 @@ export const LEGG_TIL = haerdet({
   tausOmVarselet: 'Svaret sier ikke noe om varselet',
   /** VS-U119: svaret lagt til sier ikke noe om spesifiseringen eller svaret på forespørselen. */
   tausOmSpesifiseringen: 'Svaret sier ikke noe om spesifiseringen',
-  tausOmForesporselen: 'Svaret sier ikke noe om svaret på forespørselen',
+  tausOmForesporselen: 'Svaret sier ikke noe om forespørselen',
   svaretOmVarseletMangler: 'Velg hva svaret sier om varselet.',
   forSentSomFoer: (b: Brevref, post?: string) =>
     `Byggherren har gjort gjeldende at varselet${post ? ` for ${post}` : ''} kom for sent (${brevref(b)}).`,

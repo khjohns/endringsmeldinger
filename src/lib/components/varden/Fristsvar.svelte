@@ -511,7 +511,9 @@
         tekst:
           ubesvart(lagene, 'frist_varsel_ok') ||
           utenValg(stilt(lagene, 'frist_varsel_ok'), valg.varselITide, valg.taus.varsel)
-            ? FRISTSVAR.manglerVarsel
+            ? lagtTil
+              ? LEGG_TIL.svaretOmVarseletMangler
+              : FRISTSVAR.manglerVarsel
             : null,
       },
       {
@@ -746,6 +748,7 @@
               (x) => ([valg.varselITide, valg.taus.varsel] = utenTaus(x))
             }
             feil={feil(`${uid}-varsel`)}
+            stablet={!!lagtTil}
           />
         {/if}
         {@render begrunnelse('33.4')}
@@ -787,6 +790,7 @@
             ]}
             bind:verdi={foresporselsvalget, velgForesporselen}
             feil={feil(`${uid}-foresporsel`)}
+            stablet={!!lagtTil}
           />
           {@render begrunnelse('33.6.2')}
         </Spoersmaal>
@@ -850,6 +854,7 @@
               (x) => ([valg.spesifisertITide, valg.taus.spesifisering] = utenTaus(x))
             }
             feil={feil(`${uid}-spesifisert`)}
+            stablet={!!lagtTil}
           />
           {@render begrunnelse('spesifisering')}
         </Spoersmaal>

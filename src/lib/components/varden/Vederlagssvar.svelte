@@ -591,7 +591,9 @@
         tekst:
           ubesvart(lagene, 'hovedkrav_varslet_i_tide') ||
           (!!lagtTil && hovedvarselet && valg.iTide === null && !valg.tausOmHovedvarselet)
-            ? SKJEMA.manglerITide
+            ? lagtTil
+              ? LEGG_TIL.svaretOmVarseletMangler
+              : SKJEMA.manglerITide
             : null,
       },
       ...poster.flatMap((p) => {
@@ -957,6 +959,7 @@
               }
             }
             feil={feil(`${uid}-itide`)}
+            stablet={!!lagtTil}
           />
         {/if}
         {@render begrunnelse('34.1.2')}
@@ -1089,6 +1092,7 @@
             }
           }
           feil={feil(`${uid}-saerskilt-itide`)}
+          stablet={!!lagtTil}
           lett
         />
         {#if fastSumISaerskilt && s.varsletITide === false}
