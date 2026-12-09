@@ -1148,8 +1148,7 @@ function brevtekstFor(
  * Fryser brevet i hvert svar i en rad som er registrert uten kommandoen, for
  * eksempel registrert korrespondanse (merknaden til MM-U9, GR-U12). Kategorien
  * brevet regnes med, leses fra radene før, også når saken ikke er forstått.
- * Kaster `Uforstaatt` når et svar ikke kan leses. For et svar en kommando har
- * skrevet, gir den samme frysing som kommandoen (`frysingen.test.ts`, #2764).
+ * Kaster `Uforstaatt` når et svar ikke kan leses.
  */
 export function frysBrev(rad: Journalrad, foer: Journalrad[], kjerne: Kjerne): void {
   const kravene: Krav[] = [];
