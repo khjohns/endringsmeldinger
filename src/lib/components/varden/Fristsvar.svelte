@@ -75,6 +75,7 @@
     BREVSTEG,
     FRISTEN,
     FRISTSVAR,
+    LEGG_TIL,
     SKJEMA,
     SVARSKJEMA,
     grunntekst,
@@ -136,16 +137,26 @@
     if (!ikkeSvarKanVelges) valg.begrunnelseIkkeSvar = false;
   });
   type Foresporselsvalg = boolean | 'ikke_svar';
-  const foresporselsvalget = (): Foresporselsvalg | null =>
-    valg.begrunnelseIkkeSvar ? 'ikke_svar' : valg.foresporselITide;
-  function velgForesporselen(v: Foresporselsvalg | null) {
+  const foresporselsvalget = (): Foresporselsvalg | 'taus' | null =>
+    valg.begrunnelseIkkeSvar ? 'ikke_svar' : medTaus(valg.foresporselITide, valg.taus.foresporsel);
+  function velgForesporselen(v: Foresporselsvalg | 'taus' | null) {
     valg.begrunnelseIkkeSvar = v === 'ikke_svar';
-    valg.foresporselITide = v === 'ikke_svar' ? null : v;
+    [valg.foresporselITide, valg.taus.foresporsel] = utenTaus(v === 'ikke_svar' ? null : v);
   }
+  // VS-U119: et svar lagt til kan la være å si noe om varselet, forespørselen og spesifiseringen.
+  const tausValget = (tekst: string) => (lagtTil ? [{ verdi: 'taus' as const, tekst }] : []);
+  const medTaus = (iTide: boolean | null, taus: boolean): boolean | 'taus' | null =>
+    taus ? 'taus' : iTide;
+  const utenTaus = (x: boolean | 'taus' | null): [boolean | null, boolean] =>
+    x === 'taus' ? [null, true] : [x, false];
+  // Kjernen krever ikke standpunktet i et svar lagt til, men skjemaet krever et av de tre valgene.
+  const utenValg = (stilles: boolean, iTide: boolean | null, taus: boolean) =>
+    !!lagtTil && stilles && iTide === null && !taus;
   // VS-U96 punkt 34. Utgangspunktet står ikke i `valg`, så det faller bort med innsigelsen.
   const innsigelsen = $derived(innsigelsenMotFristvarselet(sakenPaaDagen(u, sendt)));
   const innsigelsesbrevet = $derived(innsigelsen && brevet(u, innsigelsen.dokument));
-  const varselITide = $derived(valg.varselITide ?? (innsigelsen ? false : null));
+  // VS-U119: et svar lagt til gjentar ikke innsigelsen uten et valg.
+  const varselITide = $derived(valg.varselITide ?? (innsigelsen && !lagtTil ? false : null));
   const hindringPunkt = $derived(hindringenEtter(paaDagen.paaberopelse));
 
   let valgtFrist = $state<string | null>(null);
@@ -173,6 +184,7 @@
         begrunnelseIkkeSvar: valg.begrunnelseIkkeSvar,
         hindret: valg.hindret,
         spesifisertITide: valg.spesifisertITide,
+        taus: valg.taus,
         frister: valg.frister,
         begrunnelser: {},
         forbehold: '',
@@ -493,12 +505,24 @@
       {
         felt: 'varsel',
         post: null,
-        tekst: ubesvart(lagene, 'frist_varsel_ok') ? FRISTSVAR.manglerVarsel : null,
+        tekst:
+          ubesvart(lagene, 'frist_varsel_ok') ||
+          utenValg(stilt(lagene, 'frist_varsel_ok'), valg.varselITide, valg.taus.varsel)
+            ? FRISTSVAR.manglerVarsel
+            : null,
       },
       {
         felt: 'foresporsel',
         post: null,
-        tekst: ubesvart(lagene, 'foresporsel_svar_ok') ? FRISTSVAR.manglerForesporsel : null,
+        tekst:
+          ubesvart(lagene, 'foresporsel_svar_ok') ||
+          utenValg(
+            stilt(lagene, 'foresporsel_svar_ok') && !valg.begrunnelseIkkeSvar,
+            valg.foresporselITide,
+            valg.taus.foresporsel
+          )
+            ? FRISTSVAR.manglerForesporsel
+            : null,
       },
       {
         felt: 'hindret',
@@ -508,7 +532,11 @@
       {
         felt: 'spesifisert',
         post: null,
-        tekst: ubesvart(lagene, 'spesifisert_krav_ok') ? FRISTSVAR.manglerSpesifisering : null,
+        tekst:
+          ubesvart(lagene, 'spesifisert_krav_ok') ||
+          utenValg(spesifiseringen, valg.spesifisertITide, valg.taus.spesifisering)
+            ? FRISTSVAR.manglerSpesifisering
+            : null,
       },
       ...frister.flatMap((f) => {
         const i = (tekst: string | null) =>
@@ -693,6 +721,8 @@
             hjemmel="33.4"
             foer={{ iTide: false, brev: innsigelsesbrevet, ikkeGitt: false }}
             bind:varsletITide={valg.varselITide}
+            bind:taus={valg.taus.varsel}
+            lagtTil={!!lagtTil}
             godtarJustering={null}
             ikkeGitt={false}
             justeringValgfri
@@ -706,8 +736,12 @@
             valg={[
               { verdi: true, tekst: SKJEMA.komITide },
               { verdi: false, tekst: SKJEMA.komForSent },
+              ...tausValget(LEGG_TIL.tausOmVarselet),
             ]}
-            bind:verdi={valg.varselITide}
+            bind:verdi={
+              () => medTaus(valg.varselITide, valg.taus.varsel),
+              (x) => ([valg.varselITide, valg.taus.varsel] = utenTaus(x))
+            }
             feil={feil(`${uid}-varsel`)}
           />
         {/if}
@@ -746,6 +780,7 @@
                     },
                   ]
                 : []),
+              ...tausValget(LEGG_TIL.tausOmForesporselen),
             ]}
             bind:verdi={foresporselsvalget, velgForesporselen}
             feil={feil(`${uid}-foresporsel`)}
@@ -805,8 +840,12 @@
             valg={[
               { verdi: true, tekst: FRISTSVAR.spesifisertITide },
               { verdi: false, tekst: FRISTSVAR.spesifisertForSent },
+              ...tausValget(LEGG_TIL.tausOmSpesifiseringen),
             ]}
-            bind:verdi={valg.spesifisertITide}
+            bind:verdi={
+              () => medTaus(valg.spesifisertITide, valg.taus.spesifisering),
+              (x) => ([valg.spesifisertITide, valg.taus.spesifisering] = utenTaus(x))
+            }
             feil={feil(`${uid}-spesifisert`)}
           />
           {@render begrunnelse('spesifisering')}

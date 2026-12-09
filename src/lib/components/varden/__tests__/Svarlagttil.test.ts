@@ -345,6 +345,16 @@ describe('byggherrens egen endringsordre lagt til som svar på forholdet (U-13, 
     return { sendt, lagtTil: () => lagtTil };
   }
 
+  it('«Svaret sier ikke noe om varselet» sender svaret uten standpunkt til varselet etter punkt 32.2, og kjernen legger det til (VS-U119)', async () => {
+    const { sendt, lagtTil } = await forholdssvaret();
+    await radio(LEGG_TIL.tausOmVarselet);
+    await radio(FORHOLDSSVAR.avslaarEndringsordre);
+    await leggTil();
+    await vi.waitFor(() => expect(lagtTil()).toBe(true));
+    const svaret = (sendt[0] as { svar: { vurderinger: Record<string, unknown> } }).svar;
+    expect(svaret.vurderinger).not.toHaveProperty('grunnlag_varslet_i_tide');
+  });
+
   it('valget står bare med standpunktet «godkjent», og sendes som et nytt svar med endringsordren', async () => {
     const { sendt, lagtTil } = await forholdssvaret();
     await radio(FORHOLDSSVAR.varselNei);

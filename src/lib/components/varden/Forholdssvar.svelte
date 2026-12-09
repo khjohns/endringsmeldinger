@@ -71,7 +71,7 @@
     ugyldig,
     utenforBrevet,
   } from './svarskjema';
-  import { brevref, dato, FORHOLDSSVAR, kalenderdager, RETTING, SKJEMA } from './tekster';
+  import { brevref, dato, FORHOLDSSVAR, kalenderdager, LEGG_TIL, RETTING, SKJEMA } from './tekster';
 
   let {
     kjernesak,
@@ -330,7 +330,10 @@
       {
         felt: 'varsel',
         post: null,
-        tekst: varseletStilt && valg.forSent === null ? FORHOLDSSVAR.manglerVarsel : null,
+        tekst:
+          varseletStilt && valg.forSent === null && !valg.tausOmVarselet
+            ? FORHOLDSSVAR.manglerVarsel
+            : null,
       },
       {
         felt: 'forhold',
@@ -388,8 +391,16 @@
           valg={[
             { verdi: true, tekst: FORHOLDSSVAR.varselJa },
             { verdi: false, tekst: FORHOLDSSVAR.varselNei },
+            // VS-U119: et svar lagt til kan la være å si noe om varselet.
+            ...(lagtTil ? [{ verdi: 'taus' as const, tekst: LEGG_TIL.tausOmVarselet }] : []),
           ]}
-          bind:verdi={() => valg.forSent, velgForSent}
+          bind:verdi={
+            () => (valg.tausOmVarselet ? 'taus' : valg.forSent),
+            (x) => {
+              valg.tausOmVarselet = x === 'taus';
+              velgForSent(x === 'taus' ? null : x);
+            }
+          }
           feil={feil(`${uid}-varsel`)}
           stablet
         />
