@@ -222,17 +222,17 @@ export interface Element {
 }
 
 /**
- * Svaret gjelder et varsel, ikke en kravversjon (VS-U79), eller bare varselet i kravversjonen
- * (VS-U96 punkt 38 og 39). At varselet kan besvares alene, kontrollerer `kontrollerSvarPaaVarselet`
- * og `Sporskontroller.svaretBarePaaVarselet`.
- */
-/**
  * Kjeden et svar står i: kravversjonen eller varselet det gjelder, og for svarene bare på varselet i
  * et spor én kjede på tvers av kravversjonene, fordi varselet er det samme (VS-U96 punkt 33 og 38).
  */
 export const svarkjeden = (s: Pick<Svar, 'spor' | 'gjelder' | 'bareVarselet'>): string =>
   s.bareVarselet ? `bare_varselet ${s.spor}` : s.gjelder;
 
+/**
+ * Svaret gjelder et varsel, ikke en kravversjon (VS-U79), eller bare varselet i kravversjonen
+ * (VS-U96 punkt 38 og 39). At varselet kan besvares alene, kontrollerer `kontrollerSvarPaaVarselet`
+ * og `Sporskontroller.svaretBarePaaVarselet`. Tekstlaget leser det samme (`frosset/brevdeler.ts`).
+ */
 const erSvarPaaVarselet = (
   s: Pick<Svar, 'gjelder' | 'bareVarselet'>,
   elementer: Record<string, Element>

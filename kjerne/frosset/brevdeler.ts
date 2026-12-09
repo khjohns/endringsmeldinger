@@ -417,11 +417,20 @@ export interface Vilkaar {
 /** En innsigelse som rammer hele kravet, som innsigelsene i fristen (KA-U78). */
 export const helt = (navn: string): Vilkaar => ({ navn, rammer: () => true });
 
+/**
+ * Elementet er et varsel som står alene (VS-U79), slik utledningen leser det
+ * (`erSvarPaaVarselet` i `utledning/utled.ts`). Et svar på et annet utsagn gjør saken ikke forstått.
+ */
+export function erVarselet(id: string, j: Journalen): boolean {
+  const e = j.element(id);
+  return e.art === 'utsagn' && e.utsagn.art === 'varsel';
+}
+
 /** Svaret gjelder et varsel som står alene (VS-U79), eller bare varselet i kravet (VS-U96 punkt 38). */
 export const erSvarPaaVarselet = (
   s: Pick<Svar, 'gjelder' | 'bareVarselet'>,
   j: Journalen
-): boolean => s.bareVarselet || j.element(s.gjelder).art === 'utsagn';
+): boolean => s.bareVarselet || erVarselet(s.gjelder, j);
 
 /**
  * Brevet med byggherrens innsigelse mot varselet standpunktet `p` i det nye brevet gjelder, fra et
