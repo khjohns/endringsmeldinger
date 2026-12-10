@@ -447,7 +447,13 @@ describe('byggherrens standpunkt til varselet etter punkt 33.4 før et nytt svar
 
 describe('utkastflaten for svaret på varselet etter punkt 33.4 leser det kjernen krever (#2821)', () => {
   const utkast = (gjelder: string, vurderinger: Data): Svarutkast =>
-    ({ spor: 'frist', gjelder, regelversjon: KJERNE.regler.versjon, vurderinger, resultat: {} }) as Svarutkast;
+    ({
+      spor: 'frist',
+      gjelder,
+      regelversjon: KJERNE.regler.versjon,
+      vurderinger,
+      resultat: {},
+    }) as Svarutkast;
 
   const felt = (x: { spoersmaal: string }[]) => x.map((y) => y.spoersmaal);
 
@@ -460,7 +466,11 @@ describe('utkastflaten for svaret på varselet etter punkt 33.4 leser det kjerne
       { varslet_i_tide: false, godtar_justering: true },
     ];
     for (const v of valg) {
-      const lag = lagForVarselsvaret(utkast(varsel, v), { id: varsel, hjemmel: '33.4' }, sakenNaa(s.u()));
+      const lag = lagForVarselsvaret(
+        utkast(varsel, v),
+        { id: varsel, hjemmel: '33.4' },
+        sakenNaa(s.u())
+      );
       const avvist = s.avvisning('BH', paaVarselet(varsel, v));
       const projeksjon = [...felt(lag.ubesvart), ...felt(lag.ugyldig)];
       if (avvist === null) {
@@ -477,7 +487,11 @@ describe('utkastflaten for svaret på varselet etter punkt 33.4 leser det kjerne
 
   it('kontrollsak: et tomt svar krever rettidigheten (VS-U96 punkt 32)', () => {
     const { s, varsel } = medVarselet();
-    const lag = lagForVarselsvaret(utkast(varsel, {}), { id: varsel, hjemmel: '33.4' }, sakenNaa(s.u()));
+    const lag = lagForVarselsvaret(
+      utkast(varsel, {}),
+      { id: varsel, hjemmel: '33.4' },
+      sakenNaa(s.u())
+    );
     expect(felt(lag.stilt)).toEqual(['varslet_i_tide']);
     expect(felt(lag.ubesvart)).toEqual(['varslet_i_tide']);
   });

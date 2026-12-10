@@ -74,7 +74,10 @@ export function lagForUtkastet(
 export type Varselspoersmaal = 'varslet_i_tide' | 'godtar_justering' | 'hovedkrav_varslet_i_tide';
 
 /** Lagene i svaret på et varsel som står alene: ingen forutsetninger og ingen standpunkter. */
-export type LagPaaVarselet = Utkastlag<never, Varselspoersmaal>;
+export type LagPaaVarselet = Utkastlag<never, Varselspoersmaal> & {
+  /** Sendingen ville avvist svaret etter VS-U110 (`utenInnsigelseAvvisning`). */
+  utenInnsigelse: boolean;
+};
 
 /**
  * De stilte spørsmålene i svaret på `varselet`, i rekkefølgen brevet setter dem: rettidigheten
@@ -145,15 +148,9 @@ export function lagForVarselsvaret(
     .filter(erUbesvart)
     .map((spoersmaal) => ({ spoersmaal }));
 
-  const ugyldig: LagPaaVarselet['ugyldig'] = [];
-  for (const [felt, grunn] of Object.entries(feil)) {
-    const spoersmaal = felt.replace(/^varselet\./, '') as Varselspoersmaal;
-    const kjent = (
-      ['varslet_i_tide', 'godtar_justering', 'hovedkrav_varslet_i_tide'] as const
-    ).includes(spoersmaal);
-    if (kjent && !grunn.startsWith('mangler')) ugyldig.push({ spoersmaal });
-    else if (!kjent) ugyldig.push({ spoersmaal });
-  }
+  const ugyldig: LagPaaVarselet['ugyldig'] = Object.entries(feil)
+    .filter(([, grunn]) => !grunn.startsWith('mangler'))
+    .map(([felt]) => ({ spoersmaal: felt.replace(/^varselet\./, '') as Varselspoersmaal }));
   if (utenInnsigelse && !ugyldig.some((x) => x.spoersmaal === 'varslet_i_tide'))
     ugyldig.push({ spoersmaal: 'varslet_i_tide' });
 
@@ -181,5 +178,6 @@ export function lagForVarselsvaret(
     ugyldig,
     valgfri,
     standpunkter: [],
+    utenInnsigelse: utenInnsigelse !== null,
   };
 }

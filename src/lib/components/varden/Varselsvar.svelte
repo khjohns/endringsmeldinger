@@ -233,7 +233,7 @@
                 ? hjemmel === '34.4'
                   ? VARSELSVARET.manglerInnsigelse
                   : SKJEMA.manglerITide
-                : lagenePaaVarselet?.ugyldig.some((x) => x.spoersmaal === 'varslet_i_tide')
+                : lagenePaaVarselet?.utenInnsigelse
                   ? VARSELSVARET.utenInnsigelse
                   : null,
             },

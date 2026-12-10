@@ -897,13 +897,19 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
 
   it('et tomt svar på varselet etter punkt 34.3.3 krever justeringen og ikke rettidigheten (VS-U77 punkt 30, VS-U87 punkt 32)', () => {
     const { s, varsel } = medVarsel('34.3.3');
-    const lag = lagForVarselsvaret(utkast('vederlag', varsel, {}), { id: varsel, hjemmel: '34.3.3' }, sakenNaa(s.u()));
+    const lag = lagForVarselsvaret(
+      utkast('vederlag', varsel, {}),
+      { id: varsel, hjemmel: '34.3.3' },
+      sakenNaa(s.u())
+    );
     expect(felt(lag.stilt)).toEqual(['varslet_i_tide', 'godtar_justering']);
     expect(felt(lag.ubesvart)).toEqual(['godtar_justering']);
     expect(felt(lag.ugyldig)).toEqual([]);
     // Kontrollsak: med justeringen besvart godtas svaret, også uten standpunktet til varselet.
     const besvart = utkast('vederlag', varsel, { godtar_justering: true });
-    expect(felt(lagForVarselsvaret(besvart, { id: varsel, hjemmel: '34.3.3' }, sakenNaa(s.u())).ubesvart)).toEqual([]);
+    expect(
+      felt(lagForVarselsvaret(besvart, { id: varsel, hjemmel: '34.3.3' }, sakenNaa(s.u())).ubesvart)
+    ).toEqual([]);
     expect(s.avvisning('BH', brev(varsel, { godtar_justering: true }))).toBeNull();
   });
 
@@ -915,9 +921,30 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
     });
     s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
     const varsel = s.u().spor.vederlag.varsler['34.1.2']!.id;
-    const lag = lagForVarselsvaret(utkast('vederlag', varsel, {}), { id: varsel, hjemmel: '34.1.2' }, sakenNaa(s.u()));
+    const lag = lagForVarselsvaret(
+      utkast('vederlag', varsel, {}),
+      { id: varsel, hjemmel: '34.1.2' },
+      sakenNaa(s.u())
+    );
     expect(felt(lag.ubesvart)).toEqual(['varslet_i_tide']);
     expect(felt(lag.ugyldig)).toEqual([]);
+  });
+
+  it('en rettidighet som verken er true eller false, er ugyldig uten å være avvist etter VS-U110 (#2821)', () => {
+    const s = sak();
+    s.send('TE', {
+      ...PAABEROPELSE,
+      innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+    });
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
+    const varsel = s.u().spor.vederlag.varsler['34.1.2']!.id;
+    const lag = lagForVarselsvaret(
+      utkast('vederlag', varsel, { varslet_i_tide: 'ja' }),
+      { id: varsel, hjemmel: '34.1.2' },
+      sakenNaa(s.u())
+    );
+    expect(felt(lag.ugyldig)).toEqual(['varslet_i_tide']);
+    expect(lag.utenInnsigelse).toBe(false);
   });
 
   it('projeksjonen og avvisningen gir samme felt for hjemlene og valgene, også INGEN_INNSIGELSE (VS-U110, #2821)', () => {
@@ -929,7 +956,12 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
           innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
         });
         s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel }] });
-        return { s, varsel: s.u().spor.vederlag.varsler[hjemmel]!.id, hjemmel, spor: 'vederlag' as const };
+        return {
+          s,
+          varsel: s.u().spor.vederlag.varsler[hjemmel]!.id,
+          hjemmel,
+          spor: 'vederlag' as const,
+        };
       }),
       ...(['34.3.3', '34.4'] as const).map((hjemmel) => {
         const { s, varsel } = medVarsel(hjemmel);
@@ -946,17 +978,28 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
     ];
     for (const { s, varsel, hjemmel, spor } of saker) {
       for (const v of valg) {
-        const lag = lagForVarselsvaret(utkast(spor, varsel, v), { id: varsel, hjemmel }, sakenNaa(s.u()));
+        const lag = lagForVarselsvaret(
+          utkast(spor, varsel, v),
+          { id: varsel, hjemmel },
+          sakenNaa(s.u())
+        );
         const avvist = s.avvisning('BH', brev(varsel, v));
         const projeksjon = [...felt(lag.ubesvart), ...felt(lag.ugyldig)];
+        expect(lag.utenInnsigelse, `${hjemmel} ${JSON.stringify(v)} VS-U110`).toBe(
+          avvist?.regel === 'INGEN_INNSIGELSE'
+        );
         if (avvist === null) {
           expect(projeksjon, `${hjemmel} ${JSON.stringify(v)} godtas`).toEqual([]);
         } else if (avvist.regel === 'INGEN_INNSIGELSE') {
-          expect(projeksjon, `${hjemmel} ${JSON.stringify(v)} INGEN_INNSIGELSE`).toEqual(['varslet_i_tide']);
+          expect(projeksjon, `${hjemmel} ${JSON.stringify(v)} INGEN_INNSIGELSE`).toEqual([
+            'varslet_i_tide',
+          ]);
         } else {
           expect(avvist.regel, `${hjemmel} ${JSON.stringify(v)}`).toBe('UGYLDIG_VURDERING');
           for (const f of projeksjon)
-            expect(avvist.melding, `${hjemmel} ${JSON.stringify(v)} felt ${f}`).toContain(`varselet.${f}`);
+            expect(avvist.melding, `${hjemmel} ${JSON.stringify(v)} felt ${f}`).toContain(
+              `varselet.${f}`
+            );
           expect(projeksjon.length, `${hjemmel} ${JSON.stringify(v)}`).toBeGreaterThan(0);
         }
       }
