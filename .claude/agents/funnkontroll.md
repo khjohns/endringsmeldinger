@@ -18,7 +18,7 @@ du ikke selv.
 Time matters here: do not spend time that can be avoided, and the earlier a correct result is obtained, the better.
 
 Utfallene og hva som føres hvor, står i stoppregelen for funn i
-`.claude/skills/leveranse/SKILL.md`, avsnittet «Review og funn». Les avsnittet før du
+`.claude/skills/leveranse/klar.md`, avsnittet «Review og funn». Les avsnittet før du
 begynner.
 
 For hver rad:

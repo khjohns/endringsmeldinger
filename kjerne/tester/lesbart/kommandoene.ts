@@ -217,7 +217,6 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:henvisningenIInnlegget',
       'kommandoer/nyttelast.ts:retting',
       'kommandoer/nyttelast.ts:sammeKorrespondansen',
-      'kommandoer/nyttelast.ts:korrespondansenFraByggherren',
     ],
   ],
   [
@@ -228,7 +227,6 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:henvisningenIInnlegget',
       'kommandoer/nyttelast.ts:retting',
       'kommandoer/nyttelast.ts:sammeKorrespondansen',
-      'kommandoer/nyttelast.ts:korrespondansenFraByggherren',
     ],
   ],
   // GR-U34 punkt 1 og 6 (OV-U45): byggherrens svar på spørsmålet, som skrivingen lagrer som
@@ -260,25 +258,45 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:henvisningenIInnlegget',
       'kommandoer/nyttelast.ts:retting',
       'kommandoer/nyttelast.ts:sammeKorrespondansen',
-      'kommandoer/nyttelast.ts:korrespondansenFraByggherren',
     ],
   ],
   // OV-U130, OV-U131: henvisningen til korrespondansen motparten har lagt til, med samme
   // avsender. Bare visningen og merknaden etter OV-U86 leser gruppene (OV-U132).
-  [
-    'Dokument',
-    'relasjon',
-    'opplysninger lagtTilAv avsender',
-    ['kommandoer/nyttelast.ts:sammeKorrespondansen'],
-  ],
+  ['Dokument', 'relasjon', 'lagtTilAv avsender', ['kommandoer/nyttelast.ts:sammeKorrespondansen']],
   // GR-U34 punkt 6: henvisningen viser til korrespondanse fra byggherren som ikke er rettet.
+  ['Dokument', 'relasjon', 'avsender', ['kommandoer/nyttelast.ts:korrespondansenFraByggherren']],
+  // OV-U17, OV-U18, #2764: registreringen som gjelder og kan vises til, avgjøres ett sted.
   [
     'Dokument',
     'relasjon',
-    'opplysninger avsender',
-    ['kommandoer/nyttelast.ts:korrespondansenFraByggherren'],
+    'id opplysninger ikkeISaken',
+    ['utledning/utled.ts:erRegistreringISaken', 'utledning/utled.ts:erGjeldendeRegistrering'],
+  ],
+  [
+    'Utledning',
+    'relasjon',
+    'journal registrerteBrev',
+    ['utledning/utled.ts:gjeldendeRegistreringer'],
+  ],
+  [
+    'utledning/utled.ts',
+    'relasjon',
+    'erRegistreringISaken erGjeldendeRegistrering gjeldendeRegistreringer',
+    [
+      'kommandoer/nyttelast.ts:sammeKorrespondansen',
+      'kommandoer/nyttelast.ts:korrespondansenFraByggherren',
+      'kommandoer/vedlegg.ts:kravetErVarselet',
+      'spor/frist/kommando.ts:varseldokumentetISaken',
+    ],
   ],
   ['Dokument', 'relasjon', 'id', ['kommandoer/nyttelast.ts:svaretUtenforLoesningen']],
+  // Identiteten til de gjeldende registreringene, slått opp blant brevene i saken.
+  [
+    'Dokument',
+    'relasjon',
+    'id',
+    ['kommandoer/vedlegg.ts:kravetErVarselet', 'spor/frist/kommando.ts:varseldokumentetISaken'],
+  ],
   [
     'Kommando',
     'kommando',
@@ -302,12 +320,7 @@ export const KOMMANDOENE: Lesbar[] = [
   ['Utledning.utenVirkning', 'relasjon', 'hendelse', ['utledning/utled.ts:ikkeVurderte']],
   ['SammeKorrespondanse', 'relasjon', 'dokument ogsaa', ['utledning/utled.ts:ikkeVurderte']],
   // OV-U123 punkt 11, OV-U132: datoen hver registrering av samme korrespondanse oppga, for tråden.
-  [
-    'format/leser.ts',
-    'relasjon',
-    'datoForDokumentet kalenderdag',
-    ['utledning/utled.ts:sammeKorrespondanse'],
-  ],
+  ['format/leser.ts', 'relasjon', 'oppgittDagSendt', ['utledning/utled.ts:sammeKorrespondanse']],
   ['Utledning', 'relasjon', 'sammeKorrespondanse', ['utledning/utled.ts:utled']],
   // OV-U16, OV-U79: en beskrivelse med bare mellomrom er ingen beskrivelse.
   ['kommandoer/kommando.ts:formfeil(k)', 'kommando', 'beskrivelse'],
@@ -522,9 +535,8 @@ export const KOMMANDOENE: Lesbar[] = [
     'relasjon',
     'rettedeBrev',
     [
-      'kommandoer/vedlegg.ts:kravetErVarselet',
-      'spor/frist/kommando.ts:varseldokumentetISaken',
       'kommandoer/nyttelast.ts:henvisningenIInnlegget',
+      'kommandoer/nyttelast.ts:sammeKorrespondansen',
     ],
   ],
   [
@@ -535,17 +547,7 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['Dokument', 'utsagn', 'beskrivelse spor dokumentasjon', ['utledning/utled.ts:registreringer']],
   ['utledning/utled.ts:registreringer', 'relasjon', 'brev samme feil', ['utledning/utled.ts']],
-  [
-    'RegistrertBrev',
-    'relasjon',
-    'dokument rettetAv',
-    [
-      'utledning/utled.ts:sammeKorrespondanse',
-      'utledning/utled.ts:sammeKorrespondanseFeil',
-      'kommandoer/nyttelast.ts:sammeKorrespondansen',
-      'kommandoer/nyttelast.ts:korrespondansenFraByggherren',
-    ],
-  ],
+  ['RegistrertBrev', 'relasjon', 'dokument rettetAv', ['utledning/utled.ts:sammeKorrespondanse']],
   [
     'Utledning',
     'relasjon',
@@ -555,10 +557,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:sammeKorrespondansen',
       'kommandoer/nyttelast.ts:henvisningenIInnlegget',
       'utledning/utled.ts:utled',
-      'kommandoer/vedlegg.ts:kravetErVarselet',
-      'spor/frist/kommando.ts:varseldokumentetISaken',
       'kommandoer/nyttelast.ts:endringsordren',
-      'kommandoer/nyttelast.ts:korrespondansenFraByggherren',
     ],
   ],
   [

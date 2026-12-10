@@ -1,6 +1,6 @@
 ---
 name: leveranse
-description: Leveranseprosedyren for implementering og refaktorering, med reglene for review og stoppregelen for funn. Brukes når en kodeoppgave starter, før akseptkriteriene skrives. Andre del, `klar.md` i samme mappe, leses når reviewet starter og før en PR meldes klar. Rene dokumentendringer bruker bare de relevante kontrollene.
+description: Leveranseprosedyren for implementering og refaktorering, med reglene for review og stoppregelen for funn. Brukes når en kodeoppgave starter, før akseptkriteriene skrives. Andre del, `klar.md` i samme mappe, leses når reviewet starter og før en PR meldes klar. Tredje del, `visning.md`, leses når diffen rører visningen. Rene dokumentendringer bruker bare de relevante kontrollene.
 ---
 
 # Leveranse og vedlikehold
@@ -10,9 +10,10 @@ vedtaksfila, og arbeidsrekkefølgen i samleissuet for arbeidet. Denne
 prosedyren bestemmer hvordan en avgrenset oppgave leveres. Den brukes to ganger:
 før kode endres, og før en PR meldes klar.
 
-**Skillen har to filer.** Denne fila leses før kode endres. [`klar.md`](klar.md) har
-«Review og funn» og «Før en PR meldes klar», og leses først når reviewet starter. Det som
-leses tidlig, sendes på nytt i hvert senere kall til modellen.
+**Skillen har tre filer.** Denne fila leses før kode endres. [`klar.md`](klar.md) har
+«Review og funn» og «Før en PR meldes klar», og leses først når reviewet starter.
+[`visning.md`](visning.md) har ryddingen, designreviewet og `saksrute.ts`, og leses bare når
+diffen rører visningen. Det som leses tidlig, sendes på nytt i hvert senere kall til modellen.
 
 ## Når en endring regnes som vesentlig
 
@@ -62,7 +63,7 @@ To krav har hver sin utløser. Filområdet er et eksempel, ikke utløseren.
   krever. Mangler raden eller vedtaket, stanser byggingen av den delen.
 - Endrer oppgaven visningen, følg [interface-design-skillen](../interface-design/SKILL.md) og
   [systemfila](../../../.interface-design/system.md). Ryddingen og reviewet av visningen
-  står i «Review og funn» over.
+  står i [visning.md](visning.md).
 - Avklar bare uavklart tiltenkt atferd med oppdragsgiver. Tekniske valg innenfor
   oppgaven avgjør du selv. En uløst domenebeslutning blokkerer bare den
   implementeringen den gjelder.

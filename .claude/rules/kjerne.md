@@ -5,8 +5,14 @@ paths:
 
 # Kjernen
 
-Reglene som gjelder hele kjernen, står i `CLAUDE.md` under «Domenekjernen». Denne fila
-har det som gjelder modulene i `kjerne/` og flyttinger mellom dem (#1695).
+Reglene som gjelder hele kjernen, og at den er ren kode, står i `CLAUDE.md` under
+«Domenekjernen». Denne fila har hvordan det håndheves, og det som gjelder modulene i
+`kjerne/` og flyttinger mellom dem (#1695).
+
+Arkitekturtesten i `kjerne/tester/` håndhever at kjernen ikke importerer noe utenfor mappa,
+og hva reglene leser. Regelversjonsvakten i CI krever nye versjoner når kjernen endres
+(«Versjonene» under). Lagringstestene mot testbasen i SQL Server står i
+`sprakprove/kjernelagring/`.
 
 ## Hva reglene leser
 

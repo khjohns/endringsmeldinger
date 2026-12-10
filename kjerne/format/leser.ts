@@ -151,15 +151,28 @@ export function datoForDokumentet(
 }
 
 /**
- * OV-U98: dagen elementet i dokumentet `d` ble sendt: datoen avsenderen oppgir, ellers dagen
- * dokumentet ble registrert. `null` når den oppgitte datoen ikke kan leses.
+ * OV-U98: dagen avsenderen oppgir at elementet i dokumentet ble sendt, for elementet eller for
+ * dokumentet som helhet. `undefined` når ingen dag er oppgitt, og `null` når den ikke kan leses.
+ */
+export function oppgittDagSendt(
+  element: { id: string; dokument: string },
+  opplysninger: Opplysning[]
+): string | null | undefined {
+  const sendt = datoFor(element, 'sendt', opplysninger);
+  return sendt && kalenderdag(sendt.dato);
+}
+
+/**
+ * OV-U98: dagen elementet i dokumentet `d` ble sendt: dagen avsenderen oppgir
+ * (`oppgittDagSendt`), ellers dagen dokumentet ble registrert. `null` når den oppgitte datoen
+ * ikke kan leses.
  */
 export function dagenSendt(
   element: { id: string; dokument: string },
   d: Pick<Dokument, 'opplysninger' | 'registrert'>
 ): string | null {
-  const sendt = datoFor(element, 'sendt', d.opplysninger);
-  return sendt ? kalenderdag(sendt.dato) : registrertDato(d);
+  const oppgitt = oppgittDagSendt(element, d.opplysninger);
+  return oppgitt === undefined ? registrertDato(d) : oppgitt;
 }
 
 /**

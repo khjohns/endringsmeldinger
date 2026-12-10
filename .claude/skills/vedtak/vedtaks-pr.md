@@ -12,8 +12,13 @@ Del av [vedtaksskillen](SKILL.md). Leses når orkestratoren fører en vedtaks-PR
   arbeids-PR, merges den PR-en først, så lenken virker.
 - En vedtakstekst skrives ikke om, verken når den føres eller etter merge.
   [Vakttestene](../../../docs/vedtaksregister/README.md#vakttestene) i CI
-  erstatter kontrollrundene av vedtaksteksten. Det som krever skjønn, er
-  kontrollert én gang, da spørsmålet ble stilt ([«Kontrollene før spørsmålene stilles»](kontroller.md)). Kommer et svar som ikke
+  erstatter kontrollrundene av vedtaksteksten. CI har ikke NS 8407-teksten; kjør derfor
+  `python docs/verktoy/vedtaksregister.py --sjekk` og `pytest test_vedtaksregister` fra
+  `verktoy/tester/` med klonen av `khjohns/kontrakt` på plass
+  ([kildene](../../../docs/vedtaksregister/README.md#vakttestene)), og før resultatet i
+  PR-en. Meldingen «Sitatene fra NS 8407 er hoppet over» betyr at kontrollen ikke er kjørt.
+  Det som krever skjønn, er kontrollert én gang, da spørsmålet ble stilt
+  ([«Kontrollene før spørsmålene stilles»](kontroller.md)). Kommer et svar som ikke
   passer på et alternativ, stilles et oppfølgingsspørsmål.
 - **Samlevedtakene er unntaket** fra regelen over, i de samme tilfellene som under «Vedtak ved behov» i [«Hva som er et vedtak»](SKILL.md#hva-som-er-et-vedtak). Et samlevedtak skriver regelen for et tema med nye ord og føres med forholdet
   `samler` til vedtakene det samler. Formen, med kilden for hver setning og lista «Endret
