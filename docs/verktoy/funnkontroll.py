@@ -215,9 +215,9 @@ def henvisninger(tekst: str) -> list[Henvisning]:
 
 
 def commits(tekst: str, finnes=None) -> list[str]:
-    """SHA-ene i teksten. En kort SHA av bare sifre telles når den står i backticks,
-    eller når `finnes` bekrefter at commiten finnes; ellers kan tallet like gjerne være
-    et beløp (#2579, #2833)."""
+    """SHA-ene i teksten. En kort SHA av bare sifre telles når `finnes` bekrefter at
+    commiten finnes, og uten `finnes` når den står i backticks; ellers kan tallet like
+    gjerne være et beløp (#2579, #2833)."""
     fra_lenker = COMMITLENKE.findall(tekst)
     rest = COMMITLENKE.sub(" ", tekst)
     return fra_lenker + [
@@ -229,8 +229,9 @@ def _er_sha(treff: re.Match, tekst: str, finnes) -> bool:
     kandidat = treff.group(1)
     if re.search(r"[a-f]", kandidat):
         return bool(re.search(r"\d", kandidat))
-    i_backticks = tekst[treff.start() - 1 : treff.start()] == "`" == tekst[treff.end() : treff.end() + 1]
-    return i_backticks or (finnes is not None and bool(finnes(kandidat)))
+    if finnes is not None:
+        return bool(finnes(kandidat))
+    return tekst[treff.start() - 1 : treff.start()] == "`" == tekst[treff.end() : treff.end() + 1]
 
 
 def har_dato(tekst: str) -> bool:

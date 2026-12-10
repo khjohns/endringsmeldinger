@@ -152,7 +152,7 @@ def test_behold_lar_worktreen_staa_og_skriver_fjerningen(repo, tmp_path):
 
 
 def test_push_som_feiler_fjerner_worktreen(repo, tmp_path):
-    """#2658: worktreen ble stående når git push feilet."""
+    """En push som feiler, fjerner også worktreen (#2658)."""
     _pr(repo, {"kjerne/utled.ts": "export const a = 2;\n", **_versjoner(5, 3)})
     _skriv(repo, {"kjerne/ny.ts": "export const c = 1;\n", **_versjoner(5, 3)})
     _git(repo, "remote", "add", "borte", str(tmp_path / "finnes-ikke"))

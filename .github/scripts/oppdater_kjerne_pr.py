@@ -450,7 +450,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Stopp: {stopp}", file=sys.stderr)
         return 1
     finally:
-        if tmp and not valg.behold:
+        if tmp and (not valg.behold or not mappe.exists()):
             shutil.rmtree(tmp, ignore_errors=True)
 
 

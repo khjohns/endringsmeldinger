@@ -347,10 +347,12 @@ def test_rettet_med_siffersha_i_backticks_godtas_uten_git_og_uten_oppslag():
     )
 
 
-def test_siffersha_i_backticks_som_ikke_finnes_avvises_med_oppslag():
-    assert f"commiten {KORT_SIFFERSHA} finnes ikke" in " ".join(
-        _kontroller(_funn(f"Rettet i `{KORT_SIFFERSHA}`")).feil
-    )
+def test_tall_i_backticks_med_oppslag_telles_bare_naar_commiten_finnes():
+    """Med oppslag avgjør oppslaget, så et beløp i backticks gir ikke «finnes ikke» (#2579)."""
+    assert _kontroller(_funn(f"Rettet i `{KORT_SIFFERSHA}`"), OPPSLAG_MED_SIFFERSHA).feil == []
+    feil = " ".join(_kontroller(_funn(f"Rettet, beløp `{KORT_SIFFERSHA}`")).feil)
+    assert "«rettet» uten commit" in feil
+    assert "finnes ikke" not in feil
 
 
 PRIORITETSHODE = "| Funn | Kilde | Prioritet | Utfall |"
