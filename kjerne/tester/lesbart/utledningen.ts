@@ -138,9 +138,8 @@ export const UTLEDNINGEN: Lesbar[] = [
     'predikat',
     'varseletGjelderOgsaa3412',
     [
-      'spor/vederlag/kommando.ts:vurderingeneISvaretPaaVarselet',
+      'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
       'spor/vederlag/kommando.ts:vurderingeneISvaretBarePaaVarselet',
-      'kommandoer/lag.ts:lagForVarselsvaret',
       'kommandoer/lag.ts:stiltePaaVarselet',
     ],
   ],

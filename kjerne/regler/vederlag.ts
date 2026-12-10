@@ -683,7 +683,7 @@ export function kontrollerSvaretPaaVarselet(
     ukjent.map((f) => [`${navn}.${f}`, 'kjernen leser ikke feltet i svaret på varselet'])
   );
   try {
-    kontrollerHovedvarseletISvaret(v, gjelderOgsaa3412);
+    kontrollerHovedvarseletISvaret(v, gjelderOgsaa3412, navn);
   } catch (e) {
     if (!(e instanceof UgyldigVurdering)) throw e;
     Object.assign(feil, e.feil);
@@ -722,20 +722,25 @@ export function kontrollerSvaretPaaVarselet(
   if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
 }
 
-/** VS-U100: standpunktet etter § 34.1.2 gjelder hele vederlagskravet. */
+/**
+ * VS-U100: standpunktet etter § 34.1.2 gjelder hele vederlagskravet. Feilen står på
+ * `<navn>.hovedkrav_varslet_i_tide` når `navn` er gitt (`varselet` eller kravposten), så samme
+ * felt ikke står to ganger når feilene samles.
+ */
 export function kontrollerHovedvarseletISvaret(
   v: { hovedkrav_varslet_i_tide?: unknown },
-  gjelderOgsaa3412: boolean
+  gjelderOgsaa3412: boolean,
+  navn?: string
 ): void {
   const standpunkt = v.hovedkrav_varslet_i_tide;
   if (standpunkt === undefined) return;
+  const felt = navn ? `${navn}.hovedkrav_varslet_i_tide` : 'hovedkrav_varslet_i_tide';
   if (!gjelderOgsaa3412)
     throw new UgyldigVurdering({
-      hovedkrav_varslet_i_tide:
-        'standpunktet etter punkt 34.1.2 kan ikke gis i dette svaret på varselet',
+      [felt]: 'standpunktet etter punkt 34.1.2 kan ikke gis i dette svaret på varselet',
     });
   if (typeof standpunkt !== 'boolean')
-    throw new UgyldigVurdering({ hovedkrav_varslet_i_tide: 'er verken true eller false' });
+    throw new UgyldigVurdering({ [felt]: 'er verken true eller false' });
 }
 
 /**

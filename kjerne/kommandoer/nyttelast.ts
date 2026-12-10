@@ -257,6 +257,24 @@ function kontrollerSvaretPaaVarselet(
 }
 
 /**
+ * VS-U110: avvisningen når ingen av standpunktene i svarene på varselet sier noe om varselet.
+ * Felles for sendingen (`medSvarPaaVarsler`) og utkastflaten (`lagForVarselsvaret`), så
+ * predikatet, terskelen og teksten har ett hjem (#2821).
+ */
+export function utenInnsigelseAvvisning(
+  svarene: readonly { spor: Spor; standpunkter: Standpunkt[] }[],
+  p: SakenPaaDagen
+): Avvisning | null {
+  return svarene.length &&
+    !svarene.some((x) => x.standpunkter.some((st) => sierNoeOmVarselet(st, x.spor, p)))
+    ? avvis(
+        'INGEN_INNSIGELSE',
+        'Svaret på varselet sier ikke noe ut over at varselet kom i tide. Har byggherren ingen innsigelse mot varselet, trenger byggherren ikke svare.'
+      )
+    : null;
+}
+
+/**
  * VS-U110: standpunktene i svarene på et varsel i kommandoen, slik `svarstandpunkter` lagrer dem.
  * `utenInnsigelse` avviser kommandoen når ingen av dem sier noe om varselet. Det avgjøres for
  * svarene i brevet samlet.
@@ -269,13 +287,7 @@ function medSvarPaaVarsler(svarstandpunkter: Svarstandpunkter) {
     return standpunkter;
   };
   const utenInnsigelse = (p: SakenPaaDagen): Avvisning | null =>
-    svarene.length &&
-    !svarene.some((x) => x.standpunkter.some((st) => sierNoeOmVarselet(st, x.spor, p)))
-      ? avvis(
-          'INGEN_INNSIGELSE',
-          'Svaret på varselet sier ikke noe ut over at varselet kom i tide. Har byggherren ingen innsigelse mot varselet, trenger byggherren ikke svare.'
-        )
-      : null;
+    utenInnsigelseAvvisning(svarene, p);
   return { kontroll, utenInnsigelse };
 }
 

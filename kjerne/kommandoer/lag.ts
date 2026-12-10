@@ -4,29 +4,25 @@
  */
 
 import { iSporet } from '../frosset/byggeklosser.ts';
-import { kontrollerSvaretPaaFristvarselet } from '../regler/frist.ts';
-import {
-  kontrollerInnsigelsenSomStaar,
-  kontrollerSvaretPaaVarselet,
-} from '../regler/vederlag.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { lagIForholdet, type LagIForholdet } from '../spor/forhold/kommando.ts';
 import {
+  feilIVurderingenePaaFristvarselet,
   standpunkterPaaFristvarselet,
   type LagIFristen,
   lagIFristen,
 } from '../spor/frist/kommando.ts';
 import {
+  feilIVurderingenePaaVarselet,
   standpunkterPaaVarselet,
   type LagIVederlaget,
   lagIVederlaget,
 } from '../spor/vederlag/kommando.ts';
 import type { Utkastlag } from '../spor/poster/kommando.ts';
-import { innsigelseneFoer, varseletGjelderOgsaa3412 } from '../utledning/innsigelser.ts';
+import { varseletGjelderOgsaa3412 } from '../utledning/innsigelser.ts';
 import { standpunkterISvaret } from '../format/leser.ts';
-import { sierNoeOmVarselet } from './nyttelast.ts';
-import { avvisteFelt } from './utkastlag.ts';
-import type { Spor, SvarbarVarselhjemmel } from '../typer.ts';
+import { utenInnsigelseAvvisning } from './nyttelast.ts';
+import type { Spor, SvarbarVarselhjemmel, Vederlagsvarselhjemmel } from '../typer.ts';
 import type { SakenPaaDagen } from '../utledning/rettingen.ts';
 import type { Svarutkast } from './kommando.ts';
 import type { Svaretsvarsel } from './standpunkter.ts';
@@ -96,93 +92,54 @@ function stiltePaaVarselet(varselet: Svaretsvarsel, p: SakenPaaDagen): Varselspo
 /**
  * Spørsmålene i svaret på varselet `varselet` som står alene (`Utkastlag`-formen, #2821): det
  * regelen stiller, det den krever besvart, og det kontrollen ved sending avviser, lest av de
- * samme kontrollene som sendingen gjennom `avvisteFelt`. `INGEN_INNSIGELSE` (VS-U110) står ved
- * `varslet_i_tide`, med samme predikat som sendingen (`sierNoeOmVarselet`). Et spørsmål som er
- * ubesvart, står i `ubesvart`, ikke i `ugyldig`; en ukjent feltavvisning og svar på spørsmål som
- * ikke stilles, står i `ugyldig` under sitt eget feltnavn, som sendingen.
+ * samme kontrollene som sendingen. `INGEN_INNSIGELSE` (VS-U110) står i `ugyldig` ved
+ * `varslet_i_tide` med regelkoden `INGEN_INNSIGELSE` og samme predikat som sendingen
+ * (`utenInnsigelseAvvisning`). Et spørsmål som er ubesvart, står i `ubesvart`, ikke i
+ * `ugyldig`; et spørsmål som er stilt, men ikke ville vært ubesvart med et tomt svar, står i
+ * `valgfri`.
  */
+/** Grunnen kontrollen førte for spørsmålet, eller `undefined` når feltet står uten feil. */
+function grunnFor(feilene: Record<string, string>, spoersmaal: Varselspoersmaal) {
+  return feilene[`varselet.${spoersmaal}`];
+}
+
 export function lagForVarselsvaret(
   utkast: Svarutkast,
-  varselet: Svaretsvarsel<SvarbarVarselhjemmel>,
+  varselet: { id: string; hjemmel: SvarbarVarselhjemmel },
   p: SakenPaaDagen
 ): LagPaaVarselet {
-  const v = utkast.vurderinger as Record<string, unknown>;
   const hjemmel = varselet.hjemmel;
   const stilt: Varselspoersmaal[] = stiltePaaVarselet(varselet, p);
-  const feil: Record<string, string> = {};
-
-  if (hjemmel === '33.4') {
-    Object.assign(
-      feil,
-      avvisteFelt(() => kontrollerSvaretPaaFristvarselet(v))
-    );
-  } else {
-    const tidligere = innsigelseneFoer(p, 'vederlag');
-    const staar = tidligere.some((x) => x.gjelder === varselet.id && x.hjemmel === hjemmel);
-    const gjelderOgsaa3412 = varseletGjelderOgsaa3412(p, varselet.id, hjemmel);
-    Object.assign(
-      feil,
-      avvisteFelt(() =>
-        kontrollerSvaretPaaVarselet(
-          hjemmel as never,
-          v,
-          staar,
-          'varselet',
-          gjelderOgsaa3412
-        )
-      )
-    );
-    if (p.dag === null) {
-      Object.assign(
-        feil,
-        avvisteFelt(() => kontrollerInnsigelsenSomStaar('varselet', v, staar))
-      );
-      if (gjelderOgsaa3412) {
-        Object.assign(
-          feil,
-          avvisteFelt(() =>
-            kontrollerInnsigelsenSomStaar(
-              'varselet',
-              v,
-              tidligere.some((x) => x.gjelder === varselet.id && x.hjemmel === '34.1.2'),
-              'hovedkrav_varslet_i_tide'
-            )
-          )
+  const feil: Record<string, string> =
+    hjemmel === '33.4'
+      ? feilIVurderingenePaaFristvarselet(utkast)
+      : feilIVurderingenePaaVarselet(
+          utkast,
+          { id: varselet.id, hjemmel: hjemmel as Vederlagsvarselhjemmel },
+          p
         );
-      }
-    }
-  }
 
-  // VS-U110: et svar som bare sier «i tide» uten stående innsigelse, avvises ved sendingen.
-  // Predikatet er sendingens (`sierNoeOmVarselet`); her på standpunktene utkastet gir, lest
-  // gjennom `standpunkterISvaret` så `i_tide` blir `iTide` som i et lagret svar.
+  // VS-U110: `utenInnsigelseAvvisning` i `nyttelast.ts`.
   let n = 0;
   const nyId = () => `utkast-${n++}`;
   const raa =
     hjemmel === '33.4'
-      ? standpunkterPaaFristvarselet(utkast.vurderinger, varselet as never, nyId)
+      ? standpunkterPaaFristvarselet(utkast.vurderinger, { id: varselet.id, hjemmel: '33.4' }, nyId)
       : standpunkterPaaVarselet(
           utkast.vurderinger,
-          varselet as never,
+          { id: varselet.id, hjemmel: hjemmel as Vederlagsvarselhjemmel },
           nyId
         );
   const lagrede = raa.length
     ? standpunkterISvaret(utkast.spor, { standpunkter: raa, utregning: {} })
     : [];
-  if (
-    lagrede.length > 0 &&
-    !Object.keys(feil).length &&
-    !lagrede.some((st) => sierNoeOmVarselet(st, utkast.spor, p))
-  ) {
-    feil['varselet.varslet_i_tide'] ??=
-      'Svaret på varselet sier ikke noe ut over at varselet kom i tide.';
-  }
+  const utenInnsigelse =
+    lagrede.length > 0 && !Object.keys(feil).length
+      ? utenInnsigelseAvvisning([{ spor: utkast.spor, standpunkter: lagrede }], p)
+      : null;
 
-  const erUbesvart = (spoersmaal: Varselspoersmaal): boolean => {
-    const felt = `varselet.${spoersmaal}`;
-    const grunn = feil[felt];
-    return grunn !== undefined && grunn.startsWith('mangler');
-  };
+  const erUbesvart = (spoersmaal: Varselspoersmaal): boolean =>
+    grunnFor(feil, spoersmaal)?.startsWith('mangler') ?? false;
 
   const ubesvart: LagPaaVarselet['ubesvart'] = stilt
     .filter(erUbesvart)
@@ -191,12 +148,38 @@ export function lagForVarselsvaret(
   const ugyldig: LagPaaVarselet['ugyldig'] = [];
   for (const [felt, grunn] of Object.entries(feil)) {
     const spoersmaal = felt.replace(/^varselet\./, '') as Varselspoersmaal;
-    const kjent = (['varslet_i_tide', 'godtar_justering', 'hovedkrav_varslet_i_tide'] as const).includes(
-      spoersmaal
-    );
-    const ubesvartFelt = kjent && grunn.startsWith('mangler');
-    if (!ubesvartFelt) ugyldig.push({ spoersmaal });
+    const kjent = (
+      ['varslet_i_tide', 'godtar_justering', 'hovedkrav_varslet_i_tide'] as const
+    ).includes(spoersmaal);
+    if (kjent && !grunn.startsWith('mangler')) ugyldig.push({ spoersmaal });
+    else if (!kjent) ugyldig.push({ spoersmaal });
   }
+  if (utenInnsigelse && !ugyldig.some((x) => x.spoersmaal === 'varslet_i_tide'))
+    ugyldig.push({ spoersmaal: 'varslet_i_tide' });
 
-  return { stilt: stilt.map((spoersmaal) => ({ spoersmaal })), ubesvart, ugyldig, standpunkter: [] };
+  // Valgfri: stilt, men ikke ubesvart med et tomt svar (VS-U57). Leses av det samme
+  // kontrolloppsettet på et tomt utkast, så visningen ikke avgjør det per hjemmel.
+  const tomt: Svarutkast = { ...utkast, vurderinger: {} };
+  const tommeFeil =
+    hjemmel === '33.4'
+      ? feilIVurderingenePaaFristvarselet(tomt)
+      : feilIVurderingenePaaVarselet(
+          tomt,
+          { id: varselet.id, hjemmel: hjemmel as Vederlagsvarselhjemmel },
+          p
+        );
+  const valgfri: LagPaaVarselet['valgfri'] = stilt
+    .filter((spoersmaal) => {
+      const grunn = grunnFor(tommeFeil, spoersmaal);
+      return grunn === undefined || !grunn.startsWith('mangler');
+    })
+    .map((spoersmaal) => ({ spoersmaal }));
+
+  return {
+    stilt: stilt.map((spoersmaal) => ({ spoersmaal })),
+    ubesvart,
+    ugyldig,
+    valgfri,
+    standpunkter: [],
+  };
 }

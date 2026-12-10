@@ -669,6 +669,7 @@ export const KOMMANDOENE: Lesbar[] = [
     ],
   ],
   ['Svaretsvarsel', 'relasjon', 'id hjemmel'],
+  ['kommandoer/lag.ts:lagForVarselsvaret', 'relasjon', 'id hjemmel'],
   [
     'typer.ts',
     'relasjon',
@@ -908,7 +909,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'innsigelseneFoer',
     [
       // Leserne i kommandoen før flyttingen til utledningen (VS-U81).
-      'spor/vederlag/kommando.ts:vurderingeneISvaretPaaVarselet',
+      'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
       'spor/vederlag/kommando.ts:vurderingeneISvaretBarePaaVarselet',
       'spor/vederlag/kommando.ts:innsigelseneEtter344',
       'spor/vederlag/kommando.ts:oppgivelseUtenInnsigelse',
@@ -918,7 +919,6 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/utkastlag.ts:lageneIUtkastet',
       // VS-U110: en påberopelse før, som svaret på varselet gir opp.
       'kommandoer/nyttelast.ts:sierNoeOmVarselet',
-      'kommandoer/lag.ts:lagForVarselsvaret',
       // VS-U96 punkt 34: innsigelsen mot varselet etter § 33.4.
       'spor/frist/kommando.ts:innsigelsenMotFristvarselet',
       // VS-U119: lagene i utkastet for et svar lagt til på forholdet.
@@ -947,16 +947,10 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'kommandoer/nyttelast.ts',
     'predikat',
-    'sierNoeOmVarselet',
+    'utenInnsigelseAvvisning',
     ['kommandoer/lag.ts:lagForVarselsvaret'],
   ],
-  // VS-U110: standpunktene i svarene på et varsel i brevet, samlet (`medSvarPaaVarsler`).
-  [
-    'kommandoer/nyttelast.ts:medSvarPaaVarsler',
-    'relasjon',
-    'standpunkter spor',
-    ['kommandoer/nyttelast.ts:medSvarPaaVarsler.utenInnsigelse'],
-  ],
+  ['kommandoer/nyttelast.ts:utenInnsigelseAvvisning', 'relasjon', 'standpunkter spor'],
   [
     'kommandoer/nyttelast.ts:medSvarPaaVarsler',
     'relasjon',
@@ -969,6 +963,12 @@ export const KOMMANDOENE: Lesbar[] = [
   ['spor/forhold/kommando.ts', 'predikat', 'lagIForholdet', ['kommandoer/lag.ts']],
   ['spor/forhold/kommando.ts:lagIForholdet(feil)', 'regelsett', 'resultat grunnlag_varslet_i_tide'],
   ['spor/frist/kommando.ts', 'predikat', 'lagIFristen', ['kommandoer/lag.ts']],
+  // #2821: utkastflaten for svaret på et varsel leser feltene i `feil` som den selv fører.
+  [
+    'kommandoer/lag.ts:grunnFor(feilene)',
+    'regelsett',
+    'varselet.varslet_i_tide varselet.godtar_justering varselet.hovedkrav_varslet_i_tide',
+  ],
   // #1925: et ubesvart spørsmål i svarutkastet regnes som besvart uten innsigelse (S1-A).
   [
     'spor/frist/kommando.ts:utfylt',
@@ -1025,11 +1025,10 @@ export const KOMMANDOENE: Lesbar[] = [
       'spor/vederlag/kommando.ts:ugyldigIVederlaget',
       'spor/vederlag/kommando.ts:feilIOppgjoersformen',
       'spor/vederlag/kommando.ts:oppgivelseUtenInnsigelse',
-      'spor/vederlag/kommando.ts:vurderingeneISvaretPaaVarselet',
       'spor/vederlag/kommando.ts:vurderingeneISvaretBarePaaVarselet',
-      'spor/frist/kommando.ts:vurderingeneISvaretPaaFristvarselet',
       'spor/forhold/kommando.ts:lagIForholdet',
-      'kommandoer/lag.ts:lagForVarselsvaret',
+      'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
+      'spor/frist/kommando.ts:feilIVurderingenePaaFristvarselet',
     ],
   ],
   [
@@ -1053,7 +1052,12 @@ export const KOMMANDOENE: Lesbar[] = [
     'utenom',
     ['spor/frist/kommando.ts:lagIFristen', 'spor/vederlag/kommando.ts:lagIVederlaget'],
   ],
-  ['SpoersmaalIUtkastet', 'kommando', 'spoersmaal gjelder', ['kommandoer/utkastlag.ts']],
+  [
+    'SpoersmaalIUtkastet',
+    'kommando',
+    'spoersmaal gjelder',
+    ['kommandoer/utkastlag.ts', 'kommandoer/lag.ts'],
+  ],
   // OV-U32, OV-U33: lagene i utkastet regnet som brevet regner dem, felles for sporene.
   [
     'kommandoer/utkastlag.ts',
