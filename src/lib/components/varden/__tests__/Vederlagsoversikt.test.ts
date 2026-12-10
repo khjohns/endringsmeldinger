@@ -610,6 +610,32 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
       'Byggherren aksepterer ikke tilbudet. Byggherren mener vederlaget skal gjøres opp som regningsarbeid.'
     );
   });
+
+  it('et tilbud byggherren ikke aksepterer, står med oppgjørsformen og ikke 0 kr i laget etter påberopelsen etter punkt 34.1.2 (#2823, #2584, MM-U50)', async () => {
+    await vis([
+      PAABEROPELSE,
+      { handling: 'krav', spor: 'vederlag', kravposter: [{ belop: 150_000 }] },
+      {
+        handling: 'brev',
+        svar: [
+          {
+            spor: 'vederlag',
+            varslet_i_tide: false,
+            kravposter: [{ post: 'P1', metode_akseptert: false, oensket_metode: 'regningsarbeid' }],
+          },
+        ],
+      } as Handling,
+    ]);
+    const lagene = within(screen.getByRole('region', { name: 'Kravet og svaret' }))
+      .getAllByRole('listitem')
+      .filter((li) => li.parentElement?.classList.contains('lagene'));
+    expect(lagene).toHaveLength(2);
+    // Brevets tabell har «Regningsarbeid» i kolonnen for laget, ikke 0 kr (OV-U115).
+    expect(lagene[1]!.textContent).not.toMatch(/(^|\s)0\u00a0kr/);
+    expect(lagene[1]!.querySelector('.forklaring')?.textContent).toBe(
+      'Byggherren aksepterer ikke tilbudet. Byggherren mener vederlaget skal gjøres opp som regningsarbeid.'
+    );
+  });
 });
 
 describe('Saken med vederlaget i Varden (BF-44)', () => {
