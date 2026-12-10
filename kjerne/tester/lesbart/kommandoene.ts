@@ -750,6 +750,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'frosset/linje.ts:beslutningslinje',
       'kommandoer/utkastlag.ts:lageneIUtkastet',
       'spor/forhold/kommando.ts:lagIForholdet',
+      'spor/forhold/frysing.ts:preklusjonenStaarPrinsipalt',
     ],
   ],
   [
@@ -760,6 +761,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'frosset/linje.ts:beslutningslinje',
       'kommandoer/utkastlag.ts:lageneIUtkastet',
       'spor/forhold/kommando.ts:lagIForholdet',
+      'spor/forhold/frysing.ts:preklusjonenStaarPrinsipalt',
     ],
   ],
   ['spor/vederlag/frysing.ts', 'frosset', 'begrensningen', ['spor/vederlag/tekst.ts']],

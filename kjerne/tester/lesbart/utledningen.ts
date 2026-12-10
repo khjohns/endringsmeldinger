@@ -327,7 +327,6 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Utledning', 'relasjon', 'svar', SVARET_MED_ID],
   ['Utledning.svar', 'relasjon', '*', SVARET_MED_ID],
   ['Svarberegning', 'relasjon', 'svar'],
-  ['Svarberegning', 'frosset', 'virkninger'],
   ['Enighet', 'predikat', 'grunnlag'],
   ['Enighetsgrunnlag', 'predikat', 'kilde vilkaar'],
   ['utledning/utled.ts', 'predikat', 'utled utledJournal'],
