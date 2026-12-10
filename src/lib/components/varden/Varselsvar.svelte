@@ -38,7 +38,7 @@
   } from './kommandoer';
   import { brevMedUtsagn, brevene, brevet, rettetDato, standpunktene } from './lesing';
   import type { Innsigelsen } from './svarlagene';
-  import { manglene } from './svarskjema';
+  import { manglene, stilt, ubesvart, ugyldig } from './svarskjema';
   import {
     grunntekst,
     HANDLINGENE,
@@ -116,10 +116,23 @@
   };
   const nyeStandpunkter = $derived(nyttSvarI(utkast));
   const iTide = $derived(varseletISvaret(valg, varselet));
-  // VS-U87 punkt 32, VS-U96 punkt 32.
-  const varselPaakrevd = $derived(
-    hjemmel === '34.1.2' || hjemmel === '34.1.3' || hjemmel === '33.4'
+  // Hva som stilles, er påkrevd og avvises, lest av kjernen med de samme kontrollene som
+  // sendingen (#2821). Uten lag ennå: spørsmålet står, og ingenting er påkrevd eller ugyldig.
+  const lagenePaaVarselet = $derived(
+    kjernesak.lagPaaVarsel(
+      Array.isArray(utkast.svar) ? (utkast.svar[0] as never) : (utkast.svar as never),
+      varselet
+    ) ?? null
   );
+  const varselStilt = $derived(stilt(lagenePaaVarselet, 'varslet_i_tide'));
+  const justeringStilt = $derived(stilt(lagenePaaVarselet, 'godtar_justering'));
+  const hovedvarselStilt = $derived(stilt(lagenePaaVarselet, 'hovedkrav_varslet_i_tide'));
+  const varselUbesvart = $derived(ubesvart(lagenePaaVarselet, 'varslet_i_tide'));
+  const justeringUbesvart = $derived(ubesvart(lagenePaaVarselet, 'godtar_justering'));
+  const hovedvarselUbesvart = $derived(ubesvart(lagenePaaVarselet, 'hovedkrav_varslet_i_tide'));
+  const varselUgyldig = $derived(ugyldig(lagenePaaVarselet, 'varslet_i_tide'));
+  const justeringUgyldig = $derived(ugyldig(lagenePaaVarselet, 'godtar_justering'));
+  const hovedvarselUgyldig = $derived(ugyldig(lagenePaaVarselet, 'hovedkrav_varslet_i_tide'));
   // OV-U32, VS-U4: det varselet og justeringen gjelder hvis, lest av kjernen, også før de er
   // besvart (`utfyltVarselsvalg`).
   const utfylt = $derived(
@@ -205,36 +218,42 @@
       : []),
     ...punkteneForVarselet,
   ]);
-  // VS-U110: kjernen avviser et svar som bare sier at varselet kom i tide, uten en påberopelse å gi
-  // opp (`INGEN_INNSIGELSE`). Skjemaet sier det ved spørsmålet før brevet lages.
-  const utenInnsigelse = $derived.by(() => {
-    if (iTide === null) return false;
-    const b = kjernesak.brev(utkast);
-    return !!b && 'avvisning' in b && b.avvisning.regel === 'INGEN_INNSIGELSE';
-  });
+  // VS-U110 står i `ugyldig` ved `varslet_i_tide` fra kjernen, med samme predikat som sendingen.
   const mangler = $derived(
     manglene(uid, [
       {
         felt: 'varsel-standpunkt',
         post: null,
-        tekst: hjemmel === '34.4' && iTide === null ? VARSELSVARET.manglerInnsigelse : null,
-      },
-      {
-        felt: 'varsel',
-        post: null,
-        tekst: varselPaakrevd && iTide === null ? SKJEMA.manglerITide : null,
-      },
-      {
-        felt: 'varsel',
-        post: null,
-        tekst: utenInnsigelse ? VARSELSVARET.utenInnsigelse : null,
-      },
-      {
-        felt: 'justering',
-        post: null,
         tekst:
-          hjemmel === '34.3.3' && valg.godtarJustering === null ? SKJEMA.manglerJustering : null,
+          hjemmel === '34.4' && varselUbesvart ? VARSELSVARET.manglerInnsigelse : null,
       },
+      ...(varselStilt
+        ? [
+            {
+              felt: 'varsel',
+              post: null,
+              tekst: varselUbesvart ? SKJEMA.manglerITide : varselUgyldig ? VARSELSVARET.utenInnsigelse : null,
+            },
+          ]
+        : []),
+      ...(justeringStilt
+        ? [
+            {
+              felt: 'justering',
+              post: null,
+              tekst: justeringUbesvart ? SKJEMA.manglerJustering : null,
+            },
+          ]
+        : []),
+      ...(hovedvarselStilt
+        ? [
+            {
+              felt: 'hovedvarsel',
+              post: null,
+              tekst: hovedvarselUbesvart || hovedvarselUgyldig ? SKJEMA.manglerITide : null,
+            },
+          ]
+        : []),
     ])
   );
   // Svaret på kravet som gjelder, med brevet og kravpostene, til kortet i høyre kolonne (VS-U65).
@@ -378,9 +397,9 @@
         bind:varsletITide={valg.varsletITide}
         bind:godtarJustering={valg.godtarJustering}
         ikkeGitt={false}
-        varselValgfri={!varselPaakrevd}
+        varselValgfri={!varselUbesvart && lagenePaaVarselet !== null}
         varselFeil={feil(`${uid}-varsel`)}
-        justeringValgfri={false}
+        justeringValgfri={!justeringUbesvart && lagenePaaVarselet !== null}
         justeringFeil={feil(`${uid}-justering`)}
         {foranVarselet}
         {foranJusteringen}
@@ -412,6 +431,8 @@
           }
           godtarJustering={null}
           ikkeGitt={false}
+          varselValgfri={!hovedvarselUbesvart && lagenePaaVarselet !== null}
+          varselFeil={feil(`${uid}-hovedvarsel`)}
           justeringValgfri={true}
           vis="varselet"
           ogsaa3412
@@ -421,7 +442,7 @@
     {/if}
     <Spoersmaal
       id={`${uid}-sp-varselet`}
-      aktiv={hjemmel !== '34.3.3' && iTide === null}
+      aktiv={hjemmel !== '34.3.3' && varselUbesvart}
       tittel={overskrift(hjemmel) ?? varselpunktet}
     >
       {#if varselet.arbeid}<p class="dempet">
@@ -432,7 +453,7 @@
     {#if hjemmel === '34.3.3'}
       <Spoersmaal
         id={`${uid}-sp-justeringen`}
-        aktiv={valg.godtarJustering === null}
+        aktiv={justeringUbesvart}
         tittel={overskrift('justering') ?? VARSELSVARET.justeringen}
       >
         {@render standpunktet('justeringen')}

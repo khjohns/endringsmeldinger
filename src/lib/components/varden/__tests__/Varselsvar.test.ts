@@ -1056,3 +1056,17 @@ describe('svaret bare på varselet når fristkravet selv er varselet etter punkt
     );
   });
 });
+
+describe('to mangler i samme svar vises ved hvert felt og øverst (MM-U32, #2821)', () => {
+  it('svaret på varselet etter punkt 34.1.3 viser mangelen ved varselet og ved hovedvarselet', async () => {
+    const journal = medVarselOmVederlaget('34.1.3');
+    const sendt = await svarskjemaet(journal);
+    await seBrevet();
+    expect(sendt).toHaveLength(0);
+    // Øverst i skjemaet (oppsummeringen) og ved hvert felt.
+    expect(
+      screen.getByRole('link', { name: 'Velg om varselet kom i tide.' })
+    ).toBeInTheDocument();
+    expect(screen.getAllByText('Velg om varselet kom i tide.').length).toBe(2);
+  });
+});

@@ -5,11 +5,13 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { kunnskapsdatoEtterBrevet as etterBrevetIKjernen } from '#kjerne/kommandoer/nyttelast.ts';
 import { tomKorrespondanse } from '../korrespondansen';
 import {
   foersteVarsel,
   handlingsnoekkel,
   hjemlerForRaden,
+  kunnskapsdatoEtterBrevetIRaden,
   manglerIVarslingen,
   nyVarselrad,
   startvarsling,
@@ -20,6 +22,9 @@ import {
 
 const navnet = () => 'Varselet';
 const ALLE = ['34.4', '34.3.3', '34.1.2', '34.1.3'] as const;
+/** Kjernens predikat i lesepunktet, som `Vederlagsvarsel.svelte` sender den inn som. */
+const etterBrevet = ((k: unknown, d: string) =>
+  etterBrevetIKjernen(k as never, d) !== null) as never;
 const brev = (): Varslingsvalg => {
   const v = startvarsling('34.4', false);
   v.rader[0]!.arbeid = 'Ekstra graving i grøften ved kum 4';
@@ -99,11 +104,20 @@ describe('det som mangler (BF-37)', () => {
   it('en dato etter punkt 34.1.3 etter datoen brevet sendes, stoppes ved feltet, og samme dag går (U-6 i BF-48, VS-U83)', () => {
     const v = startvarsling('34.1.3', false);
     v.rader[0]!.klarOver = '2026-11-27';
-    expect(manglerIVarslingen(v, 'x', navnet, '2026-11-26', ALLE).map((m) => m.felt)).toEqual([
+    expect(manglerIVarslingen(v, 'x', navnet, '2026-11-26', ALLE, etterBrevet).map((m) => m.felt)).toEqual([
       'x-klar-over-varsel-1',
     ]);
     v.rader[0]!.klarOver = '2026-11-26';
-    expect(manglerIVarslingen(v, 'x', navnet, '2026-11-26', ALLE)).toEqual([]);
+    expect(manglerIVarslingen(v, 'x', navnet, '2026-11-26', ALLE, etterBrevet)).toEqual([]);
+  });
+
+  it('kunnskapsdatoen etter punkt 34.1.3 leses av kjernens predikat, med samme dag og dagen etter som ved sendingen (VS-U83, #2821)', () => {
+    const v = startvarsling('34.1.3', false);
+    const rad = v.rader[0]!;
+    rad.klarOver = '2026-11-26';
+    expect(kunnskapsdatoEtterBrevetIRaden(rad, v, '2026-11-26', etterBrevet)).toBe(false);
+    rad.klarOver = '2026-11-27';
+    expect(kunnskapsdatoEtterBrevetIRaden(rad, v, '2026-11-26', etterBrevet)).toBe(true);
   });
 });
 
