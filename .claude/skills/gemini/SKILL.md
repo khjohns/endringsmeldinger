@@ -99,7 +99,8 @@ kommando per kall og om skript i en fil. Lesing gjennom symlenken til `node_modu
 Fortsett samtalen med `--conversation <id>` og en utvidet liste, så går ikke arbeidet tapt.
 `--dangerously-skip-permissions` stoppes av auto-modus i Claude Code.
 
-Svaret fra `agy` er en JSON-streng i feltet `response`. Pakk den ut med `json.loads` før
+Svaret fra `agy` er en JSON-streng i feltet `response`. Med `--json-schema` står det samme
+svaret også ferdig tolket i `structured_output` (#2836). Pakk den ut med `json.loads` før
 funnene telles (#2667). Svaret kan ha tekst foran JSON-en. Les fra første `{"` etter teksten. Argon kan gi to
 JSON-objekter etter hverandre, med ulike nøkler, som varianter av samme svar. Les begge som
 ett svar, og nevn det i kontrollen (#2274).
@@ -138,7 +139,7 @@ cd "$KLON" && env -i HOME="$HOME" PATH="$PATH" TERM=xterm \
 
 Prøvd i #2836: diff på om lag 2 900 linjer, om lag 15 minutter, 806 000 tokens og seks funn i
 `structured_output`. Kontroller `git status` i klonen og i hovedkopien etterpå, og fjern
-`diff.patch` og `pr-beskrivelse.md` før den sammenlignes. Funnene kontrolleres etter
+`diff.patch` før de sammenlignes. Funnene kontrolleres etter
 stoppregelen i [leveranseskillen](../leveranse/klar.md#review-og-funn).
 
 ## Sparring
