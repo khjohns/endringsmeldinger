@@ -8240,7 +8240,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        '  if (krav && !svaretBlirEndringsordre(s.vurderinger, kategori(krav), regler))',
+        '  if (krav && !svaretBlirEndringsordre(s.vurderinger, kategori(krav), regler, foer, p.dag !== null))',
         '  if (krav && false)',
       ],
     ],

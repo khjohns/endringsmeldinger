@@ -15,7 +15,7 @@
   import { standpunktet } from '#kjerne/frosset/byggeklosser.ts';
   import { blirEndringsordre, preklusjonPaaberopt } from '#kjerne/spor/forhold/frysing.ts';
   import { svaretBlirEndringsordre } from '#kjerne/frosset/frysing.ts';
-  import { innsigelseneFoer } from '#kjerne/utledning/innsigelser.ts';
+  import { innsigelseneIForholdet } from '#lib/kjernesak/forholdssvar.ts';
   import {
     BREVTEKSTEN_I_FORHOLDET,
     forholdet as forholdIKatalogen,
@@ -111,10 +111,8 @@
   );
   const f = $derived(forholdet(krav, kjernesak.regler));
   // VS-U119, VS-U96 punkt 9: et svar lagt til som ikke sier noe om varselet, leses med innsigelsen
-  // etter § 32.2 fra et svar før, som kjernen gjør (`innsigelseneFoer`).
-  const innsigelsenFoer = $derived(
-    lagtTil ? innsigelseneFoer(sakenPaaDagen(u, lagtTil.dato || null), 'forhold') : []
-  );
+  // etter § 32.2 fra et svar før, som kjernen gjør (`innsigelseneIForholdet`).
+  const innsigelsenFoer = $derived(lagtTil ? innsigelseneIForholdet(u, lagtTil.dato || null) : []);
   const frafallMulig = $derived(
     kanFrafalle(f, valg.forSent === true || (!!valg.tausOmVarselet && innsigelsenFoer.length > 0))
   );

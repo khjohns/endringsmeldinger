@@ -786,6 +786,8 @@ export const KOMMANDOENE: Lesbar[] = [
       'spor/vederlag/frysing.ts',
       'spor/vederlag/tekst.ts',
       'spor/forhold/kommando.ts:lagIForholdet',
+      // VS-U119, GR-U41 punkt 2: frafallet i et svar lagt til som leses med innsigelsen.
+      'spor/forhold/frysing.ts:regnUtForhold',
     ],
   ],
   ['spor/forhold/frysing.ts', 'frosset', 'FRYSING_I_FORHOLDET', ['frosset/standpunkt.ts']],
@@ -920,6 +922,8 @@ export const KOMMANDOENE: Lesbar[] = [
       'spor/frist/kommando.ts:innsigelsenMotFristvarselet',
       // VS-U119: lagene i utkastet for et svar lagt til på forholdet.
       'spor/forhold/kommando.ts:lagIForholdet',
+      // VS-U119: endringsordren lagt til leses med innsigelsen, som når brevet skrives.
+      'kommandoer/nyttelast.ts:endringsordren',
     ],
   ],
   [
