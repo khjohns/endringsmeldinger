@@ -815,6 +815,39 @@ describe.skipIf(!TESTBASE_URL)('kjeden og godkjenningspakkene i SQL Server', () 
     );
     avsluttetMed2601(feil);
   });
+
+  // #2800, punkt 1 og 2: sidevilkåret for godkjenneren og den ferske fullmakten har ett
+  // hjem hver, som i arbeidsvalget 08.12 i #2765. En modul som leser HR-kopien, står her med
+  // grunnen til at den ikke går gjennom `koe.fersk_fullmakt`; en ny modul gjør testen rød.
+  it('bare koe_sikkerhet.godkjennerside avgjør sidevilkåret, og bare modulene med en grunn leser HR-kopien direkte', async () => {
+    const HR_KOPIEN: Record<string, string> = {
+      'koe.fersk_fullmakt': 'hjemmet',
+      'koe_api.godkjenningskjede': 'tenanten i feilmeldingen, også fra en gammel kopi',
+      'koe_api.synkroniser_hr': 'skriver kopien',
+      'koe_drift.fjern_rolle': 'prøver om rollen er i bruk',
+    };
+    const moduler = (...moenstre: string[]) =>
+      eier(async (r) => {
+        const navn = new Set<string>();
+        for (const m of moenstre) {
+          const svar = await r()
+            .input('m', m)
+            .query<{ navn: string }>(
+              `SELECT OBJECT_SCHEMA_NAME(object_id) + N'.' + OBJECT_NAME(object_id) AS navn
+                 FROM sys.sql_modules WHERE definition LIKE @m`
+            );
+          for (const rad of svar.recordset) navn.add(rad.navn);
+        }
+        return [...navn].sort();
+      });
+    expect(
+      await moduler(
+        "%SESSION[_]CONTEXT(N'koe[_]side') IS NULL%",
+        "%SESSION[_]CONTEXT(N'koe[_]side') IS NOT NULL%"
+      )
+    ).toEqual(['koe_sikkerhet.godkjennerside']);
+    expect(await moduler('%koe.hr[_]kopi%')).toEqual(Object.keys(HR_KOPIEN).sort());
+  });
 });
 
 // Kilde: #829 punkt 5. Pakken er godkjent når hvert steg i kjeden har en godkjenning,
