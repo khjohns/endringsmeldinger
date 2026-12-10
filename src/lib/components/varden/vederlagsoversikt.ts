@@ -137,24 +137,20 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
   // Laget i sporet er laget i brevet uten grunnene fra forholdet foran (OV-U73, HF-U34).
   const iLagene = [...beloepeneILagene(svar.utregning)];
   const sporlag = Math.max(0, ...iLagene.map(([, l]) => l.length));
-  const medBeloep = iLagene.filter(([, lag]) => lag.some((belop) => belop !== null));
-  // I et lag står postens siste beløp i laget eller før, også over et lag uten beløp (KA-U72), og
-  // 0 kr før det første, som i tabellen i brevet (OV-U73, LV-U33). Summen regnes i hele øre.
+  // Beløpet posten har i laget i utregningen, som i tabellen i brevet (OV-U31, LV-U97). En post uten
+  // fast beløp i laget har ikke et beløp (OV-U115, #2584). Summen regnes i hele øre (OV-U59).
   const medPostbeloep = new Set<Laget>();
   const lagene: Laget[] = lageneISvaret(u, svar, alle, sporlag, null, innsigelsenIVederlaget).map(
     (l) => {
       const postbeloep = new Map<string, number>();
       let sum = 0n;
-      let harBeloep = false;
-      if (l.iSporet > 0) {
-        for (const [post, lag] of medBeloep) {
-          const foer = lag.slice(0, l.iSporet).findLast((x) => x !== null);
-          harBeloep ||= foer !== undefined;
-          const belop = foer ?? 0;
-          postbeloep.set(post, belop);
-          sum += beloep(belop) ?? 0n;
-        }
+      for (const [post, lag] of l.iSporet > 0 ? iLagene : []) {
+        const belop = lag[l.iSporet - 1];
+        if (belop === null || belop === undefined) continue;
+        postbeloep.set(post, belop);
+        sum += beloep(belop)!;
       }
+      const harBeloep = postbeloep.size > 0;
       const laget: Laget = {
         ...l,
         postbeloep,
