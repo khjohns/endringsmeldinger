@@ -11,11 +11,10 @@ PR-er og sier hvordan de følges på GitHub. Kommandoene for `gh api` og omveien
 
 ## Reglene
 
-- **Oppfølging som ikke løses i samme PR, føres i et issue.** Funn fra review og
-  code-review følger stoppregelen for funn i leveranseskillen. Feil du oppdager
-  underveis utenfor oppdraget, og som ikke er reviewfunn, blir egne issues. Venter
-  en slik feil på en B-ID, får den `venter-på-beslutning`. Å nevne den i
-  PR-beskrivelsen er ikke nok.
+- **Oppfølging og feil underveis** føres i et issue (`CLAUDE.md`, «Hvor hva står»).
+  Funn fra review og code-review følger stoppregelen for funn i leveranseskillen. Feil
+  du oppdager underveis utenfor oppdraget, og som ikke er reviewfunn, blir egne
+  issues. Venter en slik feil på en B-ID, får den `venter-på-beslutning`.
 
 - **Hvert issue har en milepæl eller en sporetikett, og et byggeissue har en
   lagetikett for hvert lag det rører.** Milepælen er arbeidspakken i hovedplanen;
