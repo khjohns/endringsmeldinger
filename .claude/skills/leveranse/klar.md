@@ -124,7 +124,7 @@ Et funn med P0 eller P1 rettes ikke i PR-en, når
   annet åpent issue. Da føres kravet som kommentar i det issuet, også når PR-en er «Del
   av» det issuet;
 - funnet sto før PR-en, utenfor funksjonene PR-en skriver eller endrer. Da blir et P0 et
-  eget issue (`CLAUDE.md`, «Hvor hva står»), og et P1 føres i ett
+  eget issue ([GitHub-skillen](../github/SKILL.md#reglene)), og et P1 føres i ett
   oppfølgingsissue per PR, med etiketten `review-oppfølging` og en sjekkliste. Ett issue
   per funn lages ikke (#649).
 
@@ -225,6 +225,6 @@ nivået for reviewet er ikke nok.
   kommando, resultat og kontrollert commit eller diff. Skill egne kjøringer fra
   historiske resultater. Kontroller som ikke er gjennomført eller ikke var
   tilgjengelige, oppgis uttrykkelig. Mangler en påkrevd sjekk eller review, er
-  PR-en fortsatt utkast. Restanser får issues etter `CLAUDE.md`, «Hvor hva står». Et issue gjør
+  PR-en fortsatt utkast. Restanser får issues etter [GitHub-skillen](../github/SKILL.md#reglene). Et issue gjør
   ikke et uoppfylt akseptkriterium oppfylt.
 

@@ -249,44 +249,21 @@ vedtak kan bare stå sammen med posten som opphever det, eller i en test merket 
 
 | Hva | Hvor |
 | --- | --- |
-| Vedtakene og beslutningene | Vedtaksfila, generert fra [vedtaksregisteret](docs/vedtaksregister/README.md) og rettet bare der. Til #1020 var den avsnitt 3.1 i hovedplanen. Har du en vedtaks-ID, slår du opp regelen som gjelder nå med `python3 docs/verktoy/vedtaksregister.py --gjeldende ID`; `--vis` og `--kjede` er for etterprøving. Skjemaet, visningen og arbeidsflyten står i brukerforløpet eller `system.md`. Hva som er hva, avgjøres av testen i [vedtaksskillen](.claude/skills/vedtak/SKILL.md) |
+| Vedtakene og beslutningene | Vedtaksfila, generert fra [vedtaksregisteret](docs/vedtaksregister/README.md) og rettet bare der. Har du en vedtaks-ID, slår du opp regelen som gjelder nå med `python3 docs/verktoy/vedtaksregister.py --gjeldende ID` |
 | Funnstatus og alvorlighet, åpne beslutninger, føringer og krav til leveransene | Hovedplanen, med lenker til arbeidspakkene i issues |
-| Historiske funn, arbeidspakker og leveransemerknader | Arkivet. Flyttet tekst beholder dato, ID og belegg. Historisk funnstatus er ikke en vurdering av dagens kode. Åpnes et avsluttet funn igjen, flyttes raden tilbake til hovedplanen |
+| Historiske funn, arbeidspakker og leveransemerknader | Arkivet |
 | Invarianter og regler som står seg | Denne fila |
-| Beviset: auditer, design, reviewer, oppdrag, og gjennomføringsnotater ved særskilt behov eller bestilling | `docs/`, med det historiske underlaget i `docs/historikk/`, i formen [`.claude/rules/dokumentasjon.md`](.claude/rules/dokumentasjon.md) beskriver |
 | Regler som bare gjelder én del av treet: databasen, testene, tilgangen, kjernen, `docs/` | `.claude/rules/`, som lastes når du arbeider der |
-| Leveranseprosedyren: akseptkriterier, eierskap, utfasing, review, stoppregelen for funn og bevis før en PR er klar | [Leveranseskillen](.claude/skills/leveranse/SKILL.md), med reviewet, stoppregelen og beviset i [`klar.md`](.claude/skills/leveranse/klar.md). PR- og oppgavemalene i `.github/` samler beviset, men eier ingen regler |
-| Beslutningene for visningen: retning, tokens i bruk, mønstre og vedtakene som styrer farge og ord. Metoden for frontendarbeid | [`.interface-design/system.md`](.interface-design/system.md). Felleskomponentene står i [komponentkatalogen](.interface-design/komponenter.md), generert av hodekommentarene i komponentene. Verdiene står i `theme.css`. Metoden står i [interface-design-skillen](.claude/skills/interface-design/SKILL.md) |
-| Kommandoene for tester, typesjekk og verktøykjeden, og omveiene i skyøkta | [Miljø-skillen](.claude/skills/miljo/SKILL.md). Reglene står i «Miljø» |
-| Hurtigbufferen, kontekstgrensene, reviewet i byggeøkta og tilstanden i en skyøkt, og de faste reglene for en orkestrert arbeidsøkt | [Arbeidsøkt-skillen](.claude/skills/arbeidsokt/SKILL.md). Regelen om at hver skyøkt leser den, står øverst i denne fila |
-| Modellen, størrelsen og bestillingen for en subagent | [Subagent-skillen](.claude/skills/subagenter/SKILL.md). Når en subagent brukes, står i «Arbeidsform» |
-| Datamodellen: hver tabell, hendelsestype og relasjon, hvem som skriver, og hvilke kall til Catenda som leser eller skriver | Kilderegistrene `tabeller.toml`, `kjernehendelser.toml` (typene TS-kjernen skriver), `relasjoner.toml` og `dataflyt.toml` i `docs/datamodell/`, med skjemaet i SQL Server i `katalog.json`. Markdown og Excel lages av `docs/verktoy/datamodell.py`. Vakttestene i `verktoy/tester/test_datamodell/` feiler når et register mangler en tabell eller en fremmednøkkel, eller avviker fra koden eller migrasjonene, og når et kall til Catenda i `server/` mangler en pil i dataflyten |
-| Arbeidsrekkefølge, bestilling og overlevering: hva, hvem, hvilken PR, hva det venter på | GitHub-issues og milepæler. [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065) samler arbeidet mot første ekte sak; [#1534](https://github.com/khjohns/endringsmeldinger/issues/1534) eier oppryddingen i vedtaksregisteret. Les bestillingen og siste relevante overlevering |
-| Etikettene og milepælene, og formen på issues og PR-er | [GitHub-skillen](.claude/skills/github/SKILL.md). Reglene står i skillen |
+| Beslutningene for visningen og metoden for frontendarbeid | [`.interface-design/system.md`](.interface-design/system.md) |
+| Datamodellen: tabellene, hendelsestypene, relasjonene og kallene til Catenda | Kilderegistrene i `docs/datamodell/`, etter [`dokumentasjon.md`](.claude/rules/dokumentasjon.md) |
+| Arbeidsrekkefølge, bestilling og overlevering: hva, hvem, hvilken PR, hva det venter på | GitHub-issues og milepæler, etter [GitHub-skillen](.claude/skills/github/SKILL.md). Les bestillingen og siste relevante overlevering |
 
-- **Hovedplanen er autoritativ for funnstatus, sammen med arkivet for den daterte
-  statusen til historiske funn, og vedtaksfila for vedtakene.** Sier et annet dokument noe annet,
-  er det andre foreldet — rett det, ikke gjenopprett diskusjonen.
-- **Et issue viser til ID-en, ikke til vurderingen.** Skriv funn- eller
-  beslutnings-ID-en og lenk til hovedplanen, arkivet eller vedtaksfila der ID-en står. Gjenta ikke alvorlighet, belegg
-  eller begrunnelse; da har de to hjem.
-- **En PR som fullfører et issue, har `Closes #n` i beskrivelsen.** Endrer PR-en
-  funnstatus eller en beslutning, får hovedplanen en datert merknad i samme PR.
-  Planen får én merknad når et punkt i en arbeidspakke er levert, ikke én per
-  PR; framdriften står i issuene. I en orkestrert runde fører orkestratoren
-  vedtakene og merknadene i egne små PR-er, slik
-  [vedtaksskillen](.claude/skills/vedtak/SKILL.md) sier.
 - **Skriv ikke arbeidsstatus i hovedplanen eller `docs/README.md`**: «neste
   oppgave», «pågår», «venter på», «merges etter #45». Det hører til i issuet.
-- **Oppfølging som ikke løses i samme PR, føres i et issue.** Funn fra review og
-  code-review følger stoppregelen for funn i leveranseskillen. Feil du oppdager
-  underveis utenfor oppdraget, og som ikke er reviewfunn, blir egne issues. Venter
-  en slik feil på en B-ID, får den `venter-på-beslutning`. Å nevne den i
-  PR-beskrivelsen er ikke nok. Tilskriver du en feil testmiljøet, er det en
-  påstand. Kontroller den, eller meld den.
-- **Hvert issue har en milepæl eller en sporetikett, og det som sinker arbeidet, blir
-  et issue med etiketten `papercut`.** Reglene for etikettene og milepælene står i
-  [GitHub-skillen](.claude/skills/github/SKILL.md).
+- **Oppfølging som ikke løses i samme PR, og feil du oppdager underveis utenfor
+  oppdraget, føres i et issue.** Å nevne den i PR-beskrivelsen er ikke nok. Reglene står
+  i [GitHub-skillen](.claude/skills/github/SKILL.md). Tilskriver du en feil testmiljøet,
+  er det en påstand. Kontroller den, eller meld den.
 - **Issues er like offentlige som repoet.** Ingen saksdata, kontraktsinnhold,
   personnavn fra prosjekter, nøkler eller tilgangsopplysninger.
 

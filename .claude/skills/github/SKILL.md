@@ -5,11 +5,17 @@ description: Etikettene, milepælene og formen på issues og PR-er i endringsmel
 
 # Issues, etiketter og milepæler
 
-Reglene for hvor arbeidet står, er i `CLAUDE.md`, «Hvor hva står». Skillen sier
-hvordan de følges på GitHub. Kommandoene for `gh api` og omveiene i skyøkta står i
+Hvor hva står, står i `CLAUDE.md`, «Hvor hva står». Skillen har reglene for issues og
+PR-er og sier hvordan de følges på GitHub. Kommandoene for `gh api` og omveiene i skyøkta står i
 [miljø-skillen](../miljo/SKILL.md).
 
 ## Reglene
+
+- **Oppfølging som ikke løses i samme PR, føres i et issue.** Funn fra review og
+  code-review følger stoppregelen for funn i leveranseskillen. Feil du oppdager
+  underveis utenfor oppdraget, og som ikke er reviewfunn, blir egne issues. Venter
+  en slik feil på en B-ID, får den `venter-på-beslutning`. Å nevne den i
+  PR-beskrivelsen er ikke nok.
 
 - **Hvert issue har en milepæl eller en sporetikett, og et byggeissue har en
   lagetikett for hvert lag det rører.** Milepælen er arbeidspakken i hovedplanen;
@@ -70,7 +76,7 @@ saken eller hele prosjektet, får ingen.
 
 - `beslutning`: issuet samler grunnlaget for en åpen beslutning (B-ID) i hovedplanen.
 - `venter-på-beslutning`: arbeidet kan ikke starte før en B-ID er avgjort. Det gjelder
-  også en feil oppdaget underveis som venter på en B-ID (`CLAUDE.md`).
+  også en feil oppdaget underveis som venter på en B-ID («Reglene» over).
 - `venter-på-rekkefølge`: rekkefølgen i AF-06 holder issuet igjen. Etiketten fjernes
   når hovedplanen har en datert merknad om unntak. Unntaket står i hovedplanen, ikke i
   issuet.
@@ -107,21 +113,25 @@ de fra issuet PR-en lukker eller er del av.
 
 - **Søk før du oppretter.** Supplér et eksisterende issue om samme arbeid med en
   kommentar i stedet for å lage et nytt. Søk i den aktuelle milepælen og etiketten.
-- **Vis til ID-en, ikke til vurderingen** (`CLAUDE.md`). Funn-, vedtaks- og
-  beslutnings-ID-en står med lenke til kilden. Alvorlighet, belegg og begrunnelse står
-  der, ikke i issuet.
+- **Et issue viser til ID-en, ikke til vurderingen.** Skriv funn-, vedtaks- eller
+  beslutnings-ID-en og lenk til hovedplanen, arkivet eller vedtaksfila der ID-en står.
+  Gjenta ikke alvorlighet, belegg eller begrunnelse; da har de to hjem.
 - **Et byggeissue har forventede resultater**: konkrete og prøvbare, og hva som prøves.
   Skriv dem etter [leveranseskillen](../leveranse/SKILL.md). Er arbeidet en del av et
   brukerforløp med andre issues, sier issuet hvilke, og hvor forløpet prøves samlet.
 - **Et svar eller et arbeidsvalg fra oppdragsgiver** føres som kommentar i issuet som
   bygger det, med dato, kilden og teksten ordrett. Et vedtak føres i
   vedtaksregisteret, og issuet viser til ID-en ([vedtaksskillen](../vedtak/SKILL.md)).
-- **Issues er offentlige** (`CLAUDE.md`).
+- **Issues er offentlige** (`CLAUDE.md`, «Hvor hva står»).
 
 ## PR-en
 
 - Bruk [PR-malen](../../../.github/pull_request_template.md), også gjennom API-et.
 - `Closes #n` når PR-en fullfører issuet, «Del av #n» når den leverer en del. Et
   oppfølgingsissue fra review lukkes aldri med `Closes` (leveranseskillen, «Review og funn»).
+- Endrer PR-en funnstatus eller en beslutning, får hovedplanen en datert merknad i samme
+  PR. Planen får én merknad når et punkt i en arbeidspakke er levert, ikke én per PR;
+  framdriften står i issuene. I en orkestrert runde fører orkestratoren vedtakene og
+  merknadene i egne små PR-er, slik [vedtaksskillen](../vedtak/SKILL.md) sier.
 - PR-en får ikke lag- og temaetikettene fra issuet. Den får bare etiketter som styrer
   CI, som `feilinnfoering`. Milepælen og sporet står i issuet PR-en viser til.
