@@ -331,6 +331,28 @@ def test_kort_sha_av_bare_sifre_uten_verifisering_telles_ikke():
     ]
 
 
+def test_kort_sha_av_bare_sifre_i_backticks_telles_uten_verifisering():
+    """Arbeidsvalget i #2833: backticks skiller en SHA fra et beløp."""
+    funnkontroll = last("funnkontroll")
+    assert funnkontroll.commits(f"Rettet i `{KORT_SIFFERSHA}`") == [KORT_SIFFERSHA]
+    assert funnkontroll.commits(f"Rettet i `{KORT_SIFFERSHA}") == []
+
+
+def test_rettet_med_siffersha_i_backticks_godtas_uten_git_og_uten_oppslag():
+    funnkontroll = last("funnkontroll")
+    tekst = _funn(f"Rettet i `{KORT_SIFFERSHA}`")
+    assert funnkontroll.kontroller(tekst, 1960, None, None).feil == []
+    assert "«rettet» uten commit" in " ".join(
+        funnkontroll.kontroller(_funn(f"Rettet i {KORT_SIFFERSHA}"), 1960, None, None).feil
+    )
+
+
+def test_siffersha_i_backticks_som_ikke_finnes_avvises_med_oppslag():
+    assert f"commiten {KORT_SIFFERSHA} finnes ikke" in " ".join(
+        _kontroller(_funn(f"Rettet i `{KORT_SIFFERSHA}`")).feil
+    )
+
+
 PRIORITETSHODE = "| Funn | Kilde | Prioritet | Utfall |"
 
 
