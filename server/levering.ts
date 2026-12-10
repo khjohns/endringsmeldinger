@@ -39,11 +39,11 @@ import { norskDato } from '../kjerne/frosset/brevdeler.ts';
 import { deleneTilGjengivelse, gjengi, gjengirTro } from '../kjerne/frosset/brevtekst.ts';
 import { brevhodeI, brevtekstI } from '../kjerne/format/leser.ts';
 import { FORMAT_MED_BREVHODE } from '../kjerne/format/format.ts';
+import { brevhodefeltene } from '../kjerne/frosset/brevhode.ts';
 import {
   type BrevhodePdf,
   hodelinjene,
   sluttlinjene,
-  type Referansefelt,
   brevprofil,
   type Brevprofil,
   lesBrevPdf,
@@ -171,29 +171,16 @@ function gjengiBrevhodet(brev: Oppdragsbrev): BrevhodePdf | string {
     throw new UgjengivbartBrev(
       'Oppdraget mangler brevhodet, eller hodet har ikke formen i formatet'
     );
-  const websak = hode.websak_saksnummer ? [hode.websak_saksnummer] : [];
-  const tilParten = byggherren ? 'Totalentreprenøren' : 'Byggherren';
-  const { navn, organisasjon } = hode.mottaker;
-  const vaar: Referansefelt = {
-    etikett: byggherren && websak.length ? 'Vår ref. (saksnr.):' : 'Vår ref.:',
-    verdier: [brev.merking, ...(byggherren ? websak : [])],
-  };
-  const deresVerdier = [...deresRef, ...(byggherren ? [] : websak)];
   // LV-U91: uten Deres ref. står ledeteksten med tom verdi.
-  const deres: Referansefelt = {
-    etikett: !byggherren && websak.length ? 'Deres ref. (saksnr.):' : 'Deres ref.:',
-    verdier: deresVerdier,
-  };
+  const { avsender, mottaker, deres, vaar } = brevhodefeltene(
+    hode,
+    brev.avsender.part,
+    brev.merking,
+    deresRef
+  );
   return {
-    avsender: [
-      { tekst: hode.avsender.organisasjon ?? fra },
-      ...(hode.avsender.organisasjon ? [{ tekst: fra, dempet: true }] : []),
-    ],
-    mottaker: [
-      ...(organisasjon ? [{ tekst: organisasjon }] : []),
-      ...(navn ? [{ tekst: `v/ ${navn}` }] : []),
-      { tekst: tilParten, dempet: true },
-    ],
+    avsender,
+    mottaker,
     referanser: [deres, vaar, { etikett: 'Dato:', verdier: [norskDato(brev.tidsstempel)] }],
     emne: [
       ...(hode.prosjektnavn ? [{ tekst: `Prosjekt: ${hode.prosjektnavn}`, dempet: true }] : []),

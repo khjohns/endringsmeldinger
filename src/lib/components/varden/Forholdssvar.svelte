@@ -14,7 +14,6 @@
   } from '#kjerne/spor/forhold/format.ts';
   import { standpunktet } from '#kjerne/frosset/byggeklosser.ts';
   import { blirEndringsordre, preklusjonPaaberopt } from '#kjerne/spor/forhold/frysing.ts';
-  import { svaretBlirEndringsordre } from '#kjerne/frosset/frysing.ts';
   import { innsigelseneIForholdet } from '#lib/kjernesak/forholdssvar.ts';
   import {
     BREVTEKSTEN_I_FORHOLDET,
@@ -47,6 +46,7 @@
   import Valg from './Valg.svelte';
   import {
     begrunnelsenKreves,
+    blirEndringsordren,
     forholdet,
     forholdslinjen,
     forholdssvaret,
@@ -113,9 +113,10 @@
   // VS-U119, VS-U96 punkt 9: et svar lagt til som ikke sier noe om varselet, leses med innsigelsen
   // etter § 32.2 fra et svar før, som kjernen gjør (`innsigelseneIForholdet`).
   const innsigelsenFoer = $derived(lagtTil ? innsigelseneIForholdet(u, lagtTil.dato || null) : []);
-  const frafallMulig = $derived(
-    kanFrafalle(f, valg.forSent === true || (!!valg.tausOmVarselet && innsigelsenFoer.length > 0))
-  );
+  // GR-U41 punkt 2: frafallet står ikke når svaret leses med innsigelsen etter § 32.2.
+  const kanFrafalleMedValget = () =>
+    kanFrafalle(f, valg.forSent === true || (!!valg.tausOmVarselet && innsigelsenFoer.length > 0));
+  const frafallMulig = $derived(kanFrafalleMedValget());
 
   // U-3: datoen TE oppgir, sendingen av påberopelsen og dagene mellom. Partene avgjør om varselet
   // kom i tide.
@@ -162,18 +163,20 @@
 
   // D-6: frafallet tas bort når BH gjør gjeldende at varselet kom for sent, og teksten ved valgene
   // sier hvorfor.
+  const eo = (resultat: Forholdsresultat, forSent: boolean | null) =>
+    blirEndringsordren({ resultat, forSent }, krav, kjernesak.regler, innsigelsenFoer, !!lagtTil);
   function velgForSent(x: boolean | null) {
     // U-4, D-3 og D-4: får valget et annet navn, gjelder det noe annet, og byggherren velger på nytt.
     const r = valg.resultat;
-    if (r && valgteksten(r, f, x) !== valgteksten(r, f, valg.forSent)) valg.resultat = null;
-    valg.forSent = x;
-    if (valg.resultat === 'paalegg_frafalt' && !kanFrafalle(f, valg.forSent === true))
+    if (r && valgteksten(r, f, eo(r, x)) !== valgteksten(r, f, eo(r, valg.forSent)))
       valg.resultat = null;
+    valg.forSent = x;
+    if (valg.resultat === 'paalegg_frafalt' && !kanFrafalleMedValget()) valg.resultat = null;
   }
   const valgene = $derived(
     f.resultater
       .filter((r) => r !== 'paalegg_frafalt' || frafallMulig)
-      .map((r) => ({ verdi: r, tekst: valgteksten(r, f, valg.forSent) }))
+      .map((r) => ({ verdi: r, tekst: valgteksten(r, f, eo(r, valg.forSent)) }))
   );
   const frafallMangler = $derived.by(() => {
     if (!f.varslingsplikt) return null;
@@ -198,14 +201,7 @@
   // U-13 i BF-49, OV-U6: valget står bare i et svar lagt til som kjernen leser som en endringsordre
   // etter § 31.3 (`svaretBlirEndringsordre`), og følger med bare da.
   const kanVaereEndringsordre = $derived(
-    !!lagtTil &&
-      svaretBlirEndringsordre(
-        utkast.svar[0]!.vurderinger,
-        kategori(krav),
-        kjernesak.regler,
-        innsigelsenFoer,
-        true
-      )
+    !!lagtTil && blirEndringsordren(valg, krav, kjernesak.regler, innsigelsenFoer, true)
   );
   // Et svar lagt til etter byggherrens gjeldende svar er et nytt svar på det (HF-U29).
   const erstatter = $derived(
@@ -310,7 +306,7 @@
                 : FORHOLDSSVAR.varselNei
           : valg.resultat === null
             ? null
-            : valgteksten(valg.resultat, f, valg.forSent);
+            : valgteksten(valg.resultat, f, eo(valg.resultat, valg.forSent));
         const fraBrevet = linjer.filter((l) => l.punkt === p.punkt);
         return {
           ...p,
