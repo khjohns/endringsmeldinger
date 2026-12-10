@@ -14,8 +14,7 @@ står i [«Nettleseren» i den skillen](../mockup-nettleser/SKILL.md#nettleseren
 **Skillen har tre filer.** Her står sjekkene og hvordan utdataene holdes små.
 [`feilinnforinger.md`](feilinnforinger.md) har kommandoene for feilinnføringene og en rød
 feilinnføringsjobb i CI. [`skyokta.md`](skyokta.md) har omveiene i skyøkta: `khjohns/kontrakt`,
-søk med `gh api`, plattformens grenser for orkestreringen og `CssSyntaxError` i
-komponenttestene. Les den fila oppgaven trenger.
+søk med `gh api` og plattformens grenser for orkestreringen. Les den fila oppgaven trenger.
 
 ## Sjekker
 
@@ -53,48 +52,39 @@ npx vitest run kjerne/tester/brukerforloep.test.ts
 headeren til `server/start.ts`. Vite-proxyen sender hele `/api` og webhooken dit,
 som `tilTsServeren()` i `server/ruting.ts` velger (#1026).
 
-I skyøktene lager `.claude/hooks/session-start.sh` venv-en og starter Docker og testbasen i SQL Server
-([DL-U1](../../../docs/plans/vedtak.md#dl-u1)) i bakgrunnen. Katalogen i testbasen er kilden for
-TS-stien ([`database.md`](../../rules/database.md)).
+I skyøktene lager `.claude/hooks/session-start.sh` venv-en og starter Docker og testbasen
+i SQL Server ([DL-U1](../../../docs/plans/vedtak.md#dl-u1), #488) i bakgrunnen via
+`scripts/testbase/docker_sqlserver.sh`, og setter `KOE_SQLSERVER_TILKOBLING` med én gang.
+Katalogen i testbasen er kilden for TS-stien ([`database.md`](../../rules/database.md)).
+Testene i `server/` og `sprakprove/kjernelagring/` venter på serveren i opptil tre minutter
+og hoppes over uten variabelen. I en økt med flere repoer setter ikke hooken variabelen; se
+[`skyokta.md`](skyokta.md). Hver testfil får sin egen base fra `opprettTestbase` i
+`server/tester/sqlserver.ts` (Azure SQL-innstillinger), og `globalSetup` bygger malen bare
+når en fil fra `server/` er med. Loggen står i `/tmp/koe-sqlserver.log`.
 
-`docs/verktoy/katalog.py` tar øyeblikksbildet `docs/datamodell/katalog.json` fra en
-base i SQL Server bygget fra migrasjonene, og trenger bare `KOE_SQLSERVER_TILKOBLING`.
-Kjør `datamodell.py` etterpå:
+Øyeblikksbildet `docs/datamodell/katalog.json` og datamodellen:
 
 ```bash
 python3 docs/verktoy/katalog.py && /tmp/venv/bin/python docs/verktoy/datamodell.py
 ```
 
-SQL Server for datalaget i F0b (#488) starter hooken i bakgrunnen med
-`scripts/testbase/docker_sqlserver.sh`, og den setter `KOE_SQLSERVER_TILKOBLING`
-med en gang. Testene i `server/` og `sprakprove/kjernelagring/` venter på
-serveren i opptil tre minutter og hoppes over uten variabelen. I en økt med flere
-repoer setter ikke hooken variabelen; se [`skyokta.md`](skyokta.md). Hver testfil får sin egen
-base fra `opprettTestbase` i `server/tester/sqlserver.ts`, med innstillingene fra
-Azure SQL Database. Loggen står i `/tmp/koe-sqlserver.log`. Utenfor skyøkta:
+Utenfor skyøkta:
 
 ```bash
 eval "$(scripts/testbase/docker_sqlserver.sh start)"   # setter KOE_SQLSERVER_TILKOBLING
 npx vitest run server/tester/sqlserver.test.ts
 ```
 
-`globalSetup` bygger malen bare når en fil fra `server/` er med i kjøringen. En fullført mal brukes uten lås.
-
-Kontraktstestene mot ekte Catenda (#902) går gjennom token-brokeren og bare
-fra skyøkta, der `CATENDA_GRUNNADRESSE` og de andre `CATENDA_*`-variablene er satt.
-De hoppes over uten `KOE_CATENDA_LIVE=1`, også i CI og i vanlig `npm test`.
-Steg B lager topics og dokumenter med prefikset `koe-livetest-` i
-`CATENDA_FOLDER_ID` og sletter dem etterpå. Feiler en sletting, blir kjøringen rød,
-og meldingen sier hva som ble liggende igjen. Steg C leverer et brev ende til ende
-og trenger også `KOE_SQLSERVER_TILKOBLING`; uten den hoppes C over:
+Kontraktstestene mot ekte Catenda (#902) kjører bare i skyøkta med `CATENDA_*`-variablene
+og hoppes over uten `KOE_CATENDA_LIVE=1` (steg C trenger også `KOE_SQLSERVER_TILKOBLING`;
+detaljer i testfila):
 
 ```bash
 KOE_CATENDA_LIVE=1 npx vitest run server/tester/catenda.live.test.ts
 ```
 
-Den ekte innloggingen gjennom Catenda (#715) går ikke gjennom brokeren og prøves
-bare fra egen maskin, med egen bruker i egen nettleser. Skriptet starter testbasen,
-TS-serveren og `vite dev` mot det ekte prosjektet; bruken står i headeren:
+Ekte innlogging mot Catenda (#715) prøves bare fra egen maskin i egen nettleser (bruken
+står i skriptheaderen):
 
 ```bash
 node scripts/testbase/ekte_innlogging.ts [--bh <team> …] [--te <team> …]
@@ -164,10 +154,6 @@ det, så svarene holdes små:
   Står færre enn `n` kommentarer på siste side, gir den bare dem. Kommentarene etter et
   tidspunkt: `gh api "$R/$nr/comments?since=2026-11-28T00:00:00Z&per_page=100" --jq …`.
 
-`.claude/settings.json` setter `bashOutputMaxChars` til 10 000 tegn. Lengre
-utdata fra Bash lagres til fil, og økta får en kort forhåndsvisning og stien.
-Les den lagrede fila med `Read` med `offset` og `limit`, eller med `grep`. `cat`
-av hele fila gir bare en ny fil og en ny forhåndsvisning. Setter miljøet
-`CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS`, gir `Read` av en fil over grensen bare
-første side og en merknad om resten
-([tools-reference](https://code.claude.com/docs/en/tools-reference)).
+`.claude/settings.json` setter `bashOutputMaxChars` til 10 000 tegn; lengre utdata lagres
+til fil og leses med `Read` med `offset`/`limit` eller `grep`, ikke `cat` (se «Små
+verktøysvar» i [arbeidsøkt-skillen](../arbeidsokt/SKILL.md#tid-og-kontekst)).

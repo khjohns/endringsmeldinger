@@ -253,12 +253,13 @@ gjelder til den første reelle hendelsen er skrevet (B-17), og fjernes da.
 Ingen produksjonskode endres uten at det er bedt om det. Auditrunder leverer
 dokumenter og reproduksjonstester, ikke rettinger.
 
-**Les og følg leveranseskillen i to deler:
+**Les og følg leveranseskillen i tre deler:
 [første del](.claude/skills/leveranse/SKILL.md) før kode endres i en implementerings-
-eller refaktoreringsoppgave, og [`klar.md`](.claude/skills/leveranse/klar.md) når reviewet
-starter og før en PR meldes klar.** Les ikke `klar.md` før reviewet starter. En PR som ikke
-har gått gjennom begge, er ikke klar. Det uavhengige reviewet, nivåene og unntaket for en
-diff som bare rører `docs/`, står i `klar.md`.
+eller refaktoreringsoppgave, [`klar.md`](.claude/skills/leveranse/klar.md) når reviewet
+starter og før en PR meldes klar, og [`visning.md`](.claude/skills/leveranse/visning.md)
+når diffen rører visningen.** Les ikke `klar.md` før reviewet starter. En PR som ikke har
+gått gjennom delene som gjelder, er ikke klar. Det uavhengige reviewet, nivåene og unntaket
+for en diff som bare rører `docs/`, står i `klar.md`.
 
 **Oppgavetypene, og skillene og kontrollene hver av dem bruker, står i
 [orkestreringsskillen](.claude/skills/orkestrering/SKILL.md#oppgavetypene).** Designsløyfa

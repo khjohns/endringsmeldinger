@@ -11,7 +11,7 @@ prioritet fra P0 til P2, og diffen eller filene PR-en endrer. Du leser bare.
 
 Time matters here: do not spend time that can be avoided, and the earlier a correct result is obtained, the better.
 
-Skalaen står i stoppregelen for funn i `.claude/skills/leveranse/SKILL.md`, avsnittet
+Skalaen står i stoppregelen for funn i `.claude/skills/leveranse/klar.md`, avsnittet
 «Review og funn». Les tabellen før du begynner.
 
 Du er motpart. Reviewet var bedt om å finne feil og fant noe. Oppgaven din er å finne ut

@@ -21,8 +21,10 @@ bare den runden, så en ny orkestrator spør på nytt. Vilkårene:
 - CI er grønn på siste commit, også etter oppdateringen mot `main`;
 - økta har kjørt `/code-review` og markert PR-en klar;
 - PR-en har ingen åpne spørsmål til oppdragsgiver;
-- sikkerhetsinvariantene er kontrollert (punkt 3) der PR-en legger til en
-  serverinngang, en tabell eller en migrasjon.
+- sikkerhetsinvariantene er kontrollert — enten med security review i byggeøkta
+  ([klar.md](../leveranse/klar.md#review-og-funn)) eller orkestratorens kontroll
+  ([gjennomgang.md](gjennomgang.md), punkt 3) — der PR-en legger til en serverinngang, en
+  tabell eller en migrasjon.
 
 En PR som rører `kjerne/`, fører et vedtak i vedtaksregisteret eller endrer
 `CLAUDE.md` eller en skill, er unntatt og venter på oppdragsgiver. Avslutningen sier
@@ -45,14 +47,9 @@ til de påkrevde jobbene finnes, ikke bare til ingen kjøring står igjen. En PR
 under unntaket for tekst, kan merges først uten at de andre må oppdateres på nytt.
 
 - **En kjerne-PR** oppdateres med skriptet, ikke med `update-branch`-kallet over, når
-  en PR merget siden basen har rørt `kjerne/` (#2293). To kjerne-PR-er øker
-  versjonene fra samme tall, og den andre blir rød i regelversjonsvakten eller får
-  konflikt i versjonsfilene. Skriptet fletter `main` inn i en egen worktree, løser
-  bare konflikter i versjonslinja, de genererte filene og slutten av
-  feilinnføringslista (#2342), øker versjonene vakten krever, skriver startjournalene
-  og dekningen på nytt, kjører vakten, og `--ankre` når det har flettet lista, og
-  pusher alt i ett. Får en ny feilinnføring på grenen en ID `main` alt har, skriver
-  skriptet omnummereringen. Kjør det fra en klon av `main` med `node_modules`, først uten `--push`:
+  en PR merget siden basen har rørt `kjerne/` (#2293), så versjoner, genererte filer og
+  feilinnføringslista (#2342) oppdateres samlet i egen worktree. Kjør det fra en klon av
+  `main` med `node_modules`, først uten `--push`:
 
   ```bash
   git fetch -q origin main && git checkout -q --detach origin/main
@@ -60,12 +57,10 @@ under unntaket for tekst, kan merges først uten at de andre må oppdateres på 
   python3 .github/scripts/oppdater_kjerne_pr.py <gren> --push    # pusher
   ```
 
-  Kjøringen uten `--push` lar worktreen stå og skriver kommandoen som fjerner den. Kjør
-  `git worktree list` etter skriptet, også etter `--push`, og fjern restene med
-  `git worktree remove --force` (#2658).
-  Etter `--push` sier den siste linja den nye committen, som er `expectedHeadSha`.
-  Stopper skriptet på en annen konflikt eller en rød vakt, er ingenting pushet, og
-  økta som eier PR-en fletter selv.
+  Kjør `git worktree list` etter skriptet, også etter `--push`, og fjern restene med
+  `git worktree remove --force` (#2658). Siste linje etter `--push` gir ny
+  `expectedHeadSha`. Stopper skriptet på en annen konflikt eller en rød vakt, er ingenting
+  pushet, og økta som eier PR-en fletter selv.
 - **En stablet PR** oppdateres etter
   [arbeidsøkt-skillen, «Neste PR i en rekke …»](../arbeidsokt/SKILL.md) når PR-en under er
   merget. Merge-økta gjør det når eieren har stoppet, etter regelen for push til en annen
@@ -112,48 +107,19 @@ videre, står i issuene, ikke bare i økta.
 **Neste runde** tas i samme økt når konteksten trengs for den, og ellers i en ny økt.
 Ingen ny runde startes når sporet er tomt, når det som gjenstår, venter på
 oppdragsgiver, eller når oppdragsgiver har sagt stopp. Venter det på oppdragsgiver,
-stiller orkestratoren spørsmålene etter «Spørsmål og vedtak» og stopper.
+stiller orkestratoren spørsmålene etter [vedtaksskillen](../vedtak/SKILL.md) og stopper.
 
-### Bølger
-
-Oppdragsgiver kan bestille et spor i bølger: runder der hver orkestrator starter den
-neste. Bestillingen sier hva sporet omfatter (en etikett, en milepæl eller en liste med
-issues) og hvilke spor som går parallelt. Når runden er over eller orkestratoren
-nærmer seg grensene i «Orkestratorens tid og kontekst», gjør den dette:
-
-1. Merger det som er nær merge og avslutter. En åpen PR som ikke er nær merge, går
-   videre med økta som eier den.
-2. Skriver overleveringen som kommentar i issuet bestillingen viser til, eller i et
-   nytt issue med sporets milepæl eller etikett: hva som er merget, de åpne PR-ene med
-   økt-ID, ID-en til verktøyøkta når den finnes, de neste issuene i rekkefølge,
-   avgjørelsene fra oppdragsgiver ordrett eller med lenke, og filene det parallelle
-   sporet arbeider i. Overleveringen begynner med et kort avsnitt som står for seg:
-   neste steg, statusen for verktøyøkta og Codex, og grensene som gjelder for neste økt, som en tidsgrense hos Codex.
-   Gjelder noe fortsatt fra en eldre overlevering, lenker avsnittet dit, så neste økt
-   leser bare den siste. Har bølgeissuet en rekkefølge i beskrivelsen, står trinnet
-   runden står på, i dette avsnittet, og hvorfor
-   et issue eventuelt er tatt fra et senere trinn. Rekkefølgen endres bare av
-   oppdragsgiver, og da i beskrivelsen (#1065).
-3. Sletter sjekkene sine.
-4. Starter neste orkestrator med `create_session`, med bare dette repoet i
-   `source_url` («Miljø» i `CLAUDE.md`). Oppdraget er kort: les `CLAUDE.md`, denne
-   skillen og overleveringen, og hva sporet omfatter, uten historikken. Har
-   bølgeissuet en prompt, brukes den ordrett.
-5. Sier til oppdragsgiver hva som er merget, og gir lenken til overleveringen og ID-en
-   til den nye økta.
-
-Er økta på dybde 7 eller dypere
-([miljø-skillen](../miljo/skyokta.md#orkestreringen-i-skyøkta)), eller avvises
-`create_session`, starter den ikke neste økt selv. Den sier fra til oppdragsgiver at
-neste økt må startes for hånd, med en kort prompt som viser til `CLAUDE.md`, denne
-skillen og overleveringen, som i steg 4.
-
-**Én økt i runden.** Går det bare én arbeidsøkt i neste runde, vurderer orkestratoren
-om den trengs. Trengs den ikke, starter den ingen ny orkestrator, og arbeidsøkta eier
-sporet videre og overleverer selv. Den kjører reviewet selv («Review i byggeøkta» i
-[arbeidsøkt-skillen](../arbeidsokt/SKILL.md#tid-og-kontekst)), legger PR-en fram for
-oppdragsgiver og merger etter punkt 4 når oppdragsgiver har godkjent. Etter mergen
-skriver den overleveringen i bølgeissuet som i steg 2. Er neste issue relatert, tar den
-det selv etter «Flere PR-er i én økt». Ellers starter den neste byggeøkt når neste
-runde har én økt, og en ny orkestrator når den har flere. Overleveringen sier hvilken
-økt som eier sporet. Dybderegelen over gjelder også den.
+**Overlevering.** Når orkestratoren overleverer ved kontekstgrensen eller før en pause,
+merger den det som er nær merge (andre åpne PR-er går videre med øktene som eier dem),
+sletter sjekkene sine og skriver overleveringen som kommentar i issuet bestillingen viser
+til — eller i et nytt issue med sporets milepæl eller etikett. Overleveringen begynner med
+et kort avsnitt med neste steg, status for verktøyøkta og eventuelle tidsgrenser, og
+oppgir hva som er merget, åpne PR-er med økt-ID, verktøyøktas ID, neste issues i
+rekkefølge, avgjørelser fra oppdragsgiver (ordrett eller med lenke) og filer parallelle
+spor arbeider i. Gjelder noe fra en eldre overlevering, lenker avsnittet dit så neste økt
+bare leser den siste. Har issuet en rekkefølge i beskrivelsen, står trinnet runden står på
+i første avsnitt, og hvorfor et issue eventuelt er tatt fra et senere trinn; rekkefølgen
+endres bare av oppdragsgiver (#1065). Til slutt sier orkestratoren fra til oppdragsgiver
+hva som er merget, og at en ny orkestrator må startes når det står igjen åpne PR-er eller
+arbeid, med lenken til overleveringen og en kort prompt som viser til `CLAUDE.md`, denne
+skillen og overleveringen.
