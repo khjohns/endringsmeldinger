@@ -796,7 +796,7 @@ export function standpunktene(
       ? u.svar[beregning.forholdssvaret].svar
       : null
     : (forholdssvaret ?? null);
-  const grunner = g ? grunnerFraForholdet(g, g.beslutningsgrunnlag.virkninger) : [];
+  const grunner = g ? grunnerFraForholdet(g, g.beslutningsgrunnlag) : [];
   const plass = plassene(svar, svar.beslutningsgrunnlag.virkninger, grunner.length);
   const lagene =
     svar.spor === 'vederlag'

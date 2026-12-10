@@ -318,7 +318,7 @@
     if (
       brevet &&
       standpunktet(brevet.svar, 'forhold')?.resultat !== 'avslaatt' &&
-      preklusjonPaaberopt(brevet.svar, brevet.virkninger)
+      preklusjonPaaberopt(brevet.svar, brevet.svar.beslutningsgrunnlag)
     )
       return FORHOLDSSVAR.virkningSubsidiaertEnig;
     return FORHOLDSSVAR.virkningSubsidiaertAvslag;

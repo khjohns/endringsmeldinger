@@ -10,6 +10,7 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { innsigelserSvaretLesesMed } from '../frosset/standpunkt.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
+import { grunnerFraForholdet, preklusjonPaaberopt } from '../spor/forhold/frysing.ts';
 import { stilteSpoersmaal, ubesvarteSpoersmaal, type Vederlagssvar } from '../regler/vederlag.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { sakenPaaDagen } from '../utledning/rettingen.ts';
@@ -190,6 +191,28 @@ describe('svaret på forholdet (VS-U119)', () => {
       'Byggherrens standpunkt: prinsipalt varselet etter punkt 32.2 kom for sent, som gjort gjeldende i et tidligere svar, subsidiært avslått.'
     );
   });
+
+  it.each([
+    ['ikke sier noe om varselet', {}],
+    ['uttrykkelig sier at varselet kom for sent', { grunnlag_varslet_i_tide: false }],
+  ])(
+    'et svar lagt til som godkjenner en ny versjon av påberopelsen og %s, påberoper preklusjonen prinsipalt, så forholdet ikke er avklart',
+    (_, varselet) => {
+      const s = sak();
+      s.send('TE', PAABEROPELSE);
+      s.send(
+        'BH',
+        svaret(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: false }, '2026-10-02')
+      );
+      s.send('TE', PAABEROPELSE);
+      s.send('BH', svaret(s, { resultat: 'godkjent', ...varselet }, '2026-10-04'));
+      const u = s.u();
+      const g = u.spor.forhold.gjeldendeSvar!;
+      expect(u.forholdAvklart).toBe(false);
+      expect(preklusjonPaaberopt(g, g.beslutningsgrunnlag)).toBe(true);
+      expect(grunnerFraForholdet(g, g.beslutningsgrunnlag)).toEqual(['prekludert']);
+    }
+  );
 });
 
 describe('svaret på vederlaget i regelsettet (VS-U119)', () => {

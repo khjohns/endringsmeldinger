@@ -182,13 +182,15 @@ export function forholdssvaretsVirkning(
     // enighet om det (KA-U10, MM-U11, MM-U50).
     forholdAvklart:
       venterEtterFrafall ||
-      (!spor.forhold.trukket && gBrev !== null && forholdetErAvklart(gBrev.svar, gBrev.virkninger)),
+      (!spor.forhold.trukket &&
+        gBrev !== null &&
+        forholdetErAvklart(gBrev.svar, gBrev.svar.beslutningsgrunnlag)),
     // HF-U35 punkt 9, HF-U37: TE har godtatt et svar som avslår forholdet, også subsidiært til
     // en påberopt preklusjon.
     forholdAvvist: godtatt && standpunktet(gBrev.svar, 'forhold')?.resultat === 'avslaatt',
     // HF-U35 punkt 10 (svar 6 B), MM-U13: TE har godtatt et svar som prinsipalt påberoper
     // preklusjon etter § 32.2.
-    preklusjonGodtatt: godtatt && preklusjonPaaberopt(gBrev.svar, gBrev.virkninger),
+    preklusjonGodtatt: godtatt && preklusjonPaaberopt(gBrev.svar, gBrev.svar.beslutningsgrunnlag),
     // GR-U12: om § 32.2 gjaldt, er frosset i brevet. Dagens regelsett vurderer det
     // ikke på nytt (MM-U9), og det avhenger ikke av om brevet sier noe om varslingen.
     // § 31.3: et brev sendt i appen oppfyller den, fordi appen lager brevet (#310). En

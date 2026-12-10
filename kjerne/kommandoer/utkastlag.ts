@@ -41,7 +41,7 @@ export function lageneIUtkastet(
   regler: Regelsett
 ) {
   const g = svaretPaaForholdetPaaDagen(p);
-  const grunner = g ? grunnerFraForholdet(g, g.beslutningsgrunnlag.virkninger) : [];
+  const grunner = g ? grunnerFraForholdet(g, g.beslutningsgrunnlag) : [];
   const paaberopelse = kravversjonenPaaDagen(p, 'forhold');
   // VS-U119: et svar lagt til (`p.dag`) leses også med innsigelsen mot varselet for hele kravet.
   const staar = innsigelserSvaretLesesMed(

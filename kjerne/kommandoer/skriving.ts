@@ -257,12 +257,12 @@ function frysSvarene(
     const frosset = frys(g, paaberopelse(g), kjerne.regler, 0, kravet(g), foer.forhold, lagtTil);
     g.beslutningsgrunnlag = lagret(frosset);
     const innhold = { spor: 'forhold' as const, standpunkter: standpunkterISvaret('forhold', g) };
-    iBrevet = lagFraForholdet({ ...innhold, utregning: {} }, frosset.virkninger);
+    iBrevet = lagFraForholdet({ ...innhold, utregning: {} }, frosset);
   }
   for (const s of svarene) {
     if (s === g) continue;
     const f = iBrevet === null ? svaretPaaForholdetPaaDagen(p, paaberopelse(s)) : null;
-    const forskyvning = iBrevet ?? (f ? lagFraForholdet(f, f.beslutningsgrunnlag.virkninger) : 0);
+    const forskyvning = iBrevet ?? (f ? lagFraForholdet(f, f.beslutningsgrunnlag) : 0);
     s.beslutningsgrunnlag = lagret(
       frys(s, paaberopelse(s), kjerne.regler, forskyvning, kravet(s), foer[s.spor as Spor], lagtTil)
     );

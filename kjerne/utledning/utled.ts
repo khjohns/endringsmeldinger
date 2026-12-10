@@ -2140,7 +2140,7 @@ function settSubsidiaer(
             .map((k) => ikkeErstattet(spor.forhold.svar, k.id)[0])
             .find((x) => x !== undefined) ?? null));
     spor[n].subsidiaer = kilde
-      ? grunnerFraForholdet(svar[kilde.id].svar, svar[kilde.id].virkninger)
+      ? grunnerFraForholdet(svar[kilde.id].svar, svar[kilde.id].svar.beslutningsgrunnlag)
       : [];
   }
 }

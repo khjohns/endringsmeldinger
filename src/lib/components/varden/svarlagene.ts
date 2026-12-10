@@ -155,7 +155,7 @@ export function lageneISvaret(
       : beregning?.forholdssvaret
         ? u.svar[beregning.forholdssvaret].svar
         : null;
-  const grunner = g ? grunnerFraForholdet(g, g.beslutningsgrunnlag.virkninger) : [];
+  const grunner = g ? grunnerFraForholdet(g, g.beslutningsgrunnlag) : [];
   const grunnbrev = g ? brev(g.dokument) : null;
   const plass = plassene(svar, svar.beslutningsgrunnlag.virkninger, grunner.length);
   const antall = Math.max(

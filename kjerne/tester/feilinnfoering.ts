@@ -3019,7 +3019,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F383',
     feilklasse: 'linjen ser bort fra gjeldende svar på påberopelsen før brevet (OV-U32, #1199)',
     fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [['lagFraForholdet(f, f.beslutningsgrunnlag.virkninger)', '0']],
+    endringer: [['lagFraForholdet(f, f.beslutningsgrunnlag)', '0']],
     mal: [
       'en revisjon har sitt eget beslutningsgrunnlag og viser til svaret den erstatter',
       'registrert korrespondanse fryses med forskyvningen fra gjeldende svar på påberopelsen',
@@ -7641,7 +7641,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         "    forholdAvvist: godtatt && standpunktet(gBrev.svar, 'forhold')?.resultat === 'avslaatt',",
-        '    forholdAvvist: godtatt && !forholdetErAvklart(gBrev.svar, gBrev.virkninger),',
+        '    forholdAvvist: godtatt && !forholdetErAvklart(gBrev.svar, gBrev.svar.beslutningsgrunnlag),',
       ],
     ],
     mal: ['HF-U35 punkt 10: med forholdet godkjent subsidiært lukkes saken ikke'],
@@ -7654,7 +7654,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         "?.resultat === 'avslaatt',",
-        "?.resultat === 'avslaatt' && !preklusjonPaaberopt(gBrev.svar, gBrev.virkninger),",
+        "?.resultat === 'avslaatt' && !preklusjonPaaberopt(gBrev.svar, gBrev.svar.beslutningsgrunnlag),",
       ],
     ],
     mal: ['HF-U37: med forholdet avslått subsidiært er aksepten også en aksept av avslaget'],
@@ -10519,6 +10519,14 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/kommando.ts`,
     endringer: [['paakrevdeSpoersmaal(kravet, p.dag !== null)', 'paakrevdeSpoersmaal(kravet)']],
     mal: ['#2762 A: utkastet som ikke sier noe om varselet, leses med innsigelsen mot V'],
+  },
+  {
+    id: 'F2812f',
+    feilklasse:
+      'et svar på forholdet lagt til og lest med innsigelsen etter § 32.2 avklarer forholdet (VS-U119, #2812)',
+    fil: `${K}/spor/forhold/frysing.ts`,
+    endringer: [["(x) => x.hjemmel === '32.2' && x.lag === 1", '() => false']],
+    mal: ['påberoper preklusjonen prinsipalt, så forholdet ikke er avklart'],
   },
 ];
 

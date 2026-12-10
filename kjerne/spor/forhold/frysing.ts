@@ -11,7 +11,7 @@ import { kontrollerForholdet } from '../../regler/svarkontroll.ts';
 import { HJEMMEL } from '../../format/format.ts';
 import {
   avvisUkjenteFelt,
-  prinsipalt,
+  innsigelserLestMedILagene,
   standpunktet,
   virkningerIForholdetOgFristen,
   type Svarinnhold,
@@ -21,7 +21,7 @@ import {
   type TaustVarsel,
 } from '../../frosset/byggeklosser.ts';
 import { kategori } from './format.ts';
-import type { Beslutningsgrunnlag, Krav, Standpunktsvirkning } from '../../typer.ts';
+import type { Beslutningsgrunnlag, Krav } from '../../typer.ts';
 
 type Data = Record<string, unknown>;
 
@@ -47,17 +47,30 @@ export function forholdsstandpunkter(
   return ut;
 }
 
+/** Virkningene i brevet om forholdet og innsigelsene svaret ble lest med (MM-U69, VS-U119). */
+export type Forholdsbrevet = Pick<Beslutningsgrunnlag, 'virkninger' | 'innsigelser_lest_med'>;
+
+/**
+ * MM-U13: preklusjonen etter § 32.2 står i det første laget, uttrykt i svaret eller lest med fra et
+ * svar før når et svar lagt til ikke sier noe om varselet (VS-U119, VS-U96 punkt 9 og 12).
+ */
+function preklusjonenStaarPrinsipalt(b: Forholdsbrevet): boolean {
+  return (
+    b.virkninger.some((p) => p.art === 'rettidighet' && p.virkning === 1) ||
+    innsigelserLestMedILagene(b.virkninger, b.innsigelser_lest_med).some(
+      (x) => x.hjemmel === '32.2' && x.lag === 1
+    )
+  );
+}
+
 /**
  * Hvorfor svarene på vederlag og frist er subsidiære til svaret på påberopelsen, etter
  * standpunktene i brevet om forholdet (vedtaket 05.10, MM-U9). Utledningen og
  * brevteksten (A2) leser det samme.
  */
-export function grunnerFraForholdet(
-  svar: Svarinnhold,
-  virkninger: Standpunktsvirkning[]
-): Subsidiaergrunn[] {
+export function grunnerFraForholdet(svar: Svarinnhold, b: Forholdsbrevet): Subsidiaergrunn[] {
   const ut: Subsidiaergrunn[] = [];
-  if (prinsipalt(virkninger)?.art === 'rettidighet') ut.push('prekludert');
+  if (preklusjonenStaarPrinsipalt(b)) ut.push('prekludert');
   if (standpunktet(svar, 'forhold')?.resultat === 'avslaatt') ut.push('avslaatt');
   return ut;
 }
@@ -67,10 +80,10 @@ export function grunnerFraForholdet(
  * eller frafalt pålegget. Leses av standpunktene og virkningen i brevet om
  * forholdet, ikke av et utfall.
  */
-export function forholdetErAvklart(svar: Svarinnhold, v: Standpunktsvirkning[]): boolean {
+export function forholdetErAvklart(svar: Svarinnhold, b: Forholdsbrevet): boolean {
   const resultat = standpunktet(svar, 'forhold')?.resultat;
   return (
-    !preklusjonPaaberopt(svar, v) && (resultat === 'godkjent' || resultat === 'paalegg_frafalt')
+    !preklusjonPaaberopt(svar, b) && (resultat === 'godkjent' || resultat === 'paalegg_frafalt')
   );
 }
 
@@ -79,8 +92,8 @@ export function forholdetErAvklart(svar: Svarinnhold, v: Standpunktsvirkning[]):
  * forholdet.
  * Rettidigheten i forholdet er alltid etter § 32.2 (`HJEMMEL`).
  */
-export function preklusjonPaaberopt(svar: Svarinnhold, v: Standpunktsvirkning[]): boolean {
-  return svar.spor === 'forhold' && v.some((p) => p.art === 'rettidighet' && p.virkning === 1);
+export function preklusjonPaaberopt(svar: Svarinnhold, b: Forholdsbrevet): boolean {
+  return svar.spor === 'forhold' && preklusjonenStaarPrinsipalt(b);
 }
 
 /**
@@ -89,8 +102,8 @@ export function preklusjonPaaberopt(svar: Svarinnhold, v: Standpunktsvirkning[])
  * flytter ikke lagene (GR-U7). Linjen leser det herfra; brevteksten skriver ett ledd for
  * hver av de samme grunnene (`grunnerFraForholdet`).
  */
-export const lagFraForholdet = (g: Svarinnhold | undefined, v: Standpunktsvirkning[]): number =>
-  g ? grunnerFraForholdet(g, v).length : 0;
+export const lagFraForholdet = (g: Svarinnhold | undefined, b: Forholdsbrevet): number =>
+  g ? grunnerFraForholdet(g, b).length : 0;
 
 /**
  * Et svar på forholdet i et brev sendt i appen er en endringsordre etter § 32.3
