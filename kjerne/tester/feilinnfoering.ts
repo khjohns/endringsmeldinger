@@ -6844,8 +6844,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "    if (sendt === null) kontrollerInnsigelsenSomStaar('varselet', v, staar);",
-        "    if (false) kontrollerInnsigelsenSomStaar('varselet', v, staar);",
+        "    ...(p.dag === null\n      ? avvisteFelt(() => kontrollerInnsigelsenSomStaar('varselet', v, staar))",
+        "    ...(false\n      ? avvisteFelt(() => kontrollerInnsigelsenSomStaar('varselet', v, staar))",
       ],
     ],
     mal: ['fra løsningen som ikke sier noe om varselet der innsigelsen står, avvises'],
@@ -10535,6 +10535,19 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/regler/svarkontroll.ts`,
     endringer: [['iTide === false || lestMed', 'iTide === false']],
     mal: ['avvises bare når det leses med innsigelsen'],
+  },
+  {
+    id: 'F2821a',
+    feilklasse:
+      'kontrollen av svaret på varselet kaster ved første feil i stedet for å samle feltfeilene (#2821)',
+    fil: `${K}/regler/vederlag.ts`,
+    endringer: [
+      [
+        '    if (Object.keys(feil).length) throw new UgyldigVurdering(feil);\n    return;\n  }\n  const post =',
+        '    if (Object.keys(feil).length)\n      throw new UgyldigVurdering(Object.fromEntries(Object.entries(feil).slice(0, 1)));\n    return;\n  }\n  const post =',
+      ],
+    ],
+    mal: ['et svar etter punkt 34.1.2 med justeringen og uten rettidigheten gir begge feltene'],
   },
 ];
 

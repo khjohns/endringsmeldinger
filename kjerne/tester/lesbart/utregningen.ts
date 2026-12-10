@@ -374,7 +374,12 @@ export const UTREGNINGEN: Lesbar[] = [
     'UgyldigVurdering',
     'regelsett',
     'feil',
-    ['spor/vederlag/frysing.ts', 'kommandoer/utkastlag.ts:avvisteFelt'],
+    [
+      'spor/vederlag/frysing.ts',
+      'kommandoer/utkastlag.ts:avvisteFelt',
+      'regler/vederlag.ts',
+      'regler/vederlag.ts:kontrollerSvaretPaaVarselet',
+    ],
   ],
   // Kontrollene av vurderingene i svaret, med feltene fra `Svarvurdering` (#1695).
   ['regler/svarkontroll.ts', 'regelsett', 'kontrollerSpesifiseringen', ['spor/frist/frysing.ts']],
@@ -424,7 +429,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'kontrollerInnsigelsenSomStaar',
     [
       'spor/vederlag/kommando.ts:oppgivelseUtenInnsigelse',
-      'spor/vederlag/kommando.ts:vurderingeneISvaretPaaVarselet',
+      'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
       'spor/vederlag/kommando.ts:vurderingeneISvaretBarePaaVarselet',
     ],
   ],
@@ -481,7 +486,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'spor/frist/kommando.ts',
     'relasjon',
     'standpunkterPaaFristvarselet',
-    ['kommandoer/standpunkter.ts:standpunkter'],
+    ['kommandoer/standpunkter.ts:standpunkter', 'kommandoer/lag.ts:lagForVarselsvaret'],
   ],
   [
     'spor/frist/kommando.ts',
@@ -490,10 +495,16 @@ export const UTREGNINGEN: Lesbar[] = [
     ['kommandoer/nyttelast.ts:kontrollerSvaretPaaVarselet'],
   ],
   [
+    'spor/frist/kommando.ts',
+    'relasjon',
+    'feilIVurderingenePaaFristvarselet',
+    ['kommandoer/lag.ts:lagForVarselsvaret'],
+  ],
+  [
     'regler/frist.ts',
     'regelsett',
     'kontrollerSvaretPaaFristvarselet',
-    ['spor/frist/kommando.ts:vurderingeneISvaretPaaFristvarselet'],
+    ['spor/frist/kommando.ts:feilIVurderingenePaaFristvarselet'],
   ],
   ['regler/frist.ts:kontrollerSvaretPaaFristvarselet(v)', 'utsagn', 'varslet_i_tide'],
   [
@@ -513,7 +524,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'spor/vederlag/kommando.ts',
     'relasjon',
     'standpunkterPaaVarselet',
-    ['kommandoer/standpunkter.ts:standpunkter'],
+    ['kommandoer/standpunkter.ts:standpunkter', 'kommandoer/lag.ts:lagForVarselsvaret'],
   ],
   [
     'spor/vederlag/kommando.ts',
@@ -522,11 +533,17 @@ export const UTREGNINGEN: Lesbar[] = [
     ['kommandoer/nyttelast.ts:kontrollerSvaretPaaVarselet'],
   ],
   [
+    'spor/vederlag/kommando.ts',
+    'relasjon',
+    'feilIVurderingenePaaVarselet',
+    ['kommandoer/lag.ts:lagForVarselsvaret'],
+  ],
+  [
     'regler/vederlag.ts',
     'regelsett',
     'kontrollerSvaretPaaVarselet',
     [
-      'spor/vederlag/kommando.ts:vurderingeneISvaretPaaVarselet',
+      'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
       'spor/vederlag/kommando.ts:vurderingeneISvaretBarePaaVarselet',
     ],
   ],
@@ -535,6 +552,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'utsagn',
     'varslet_i_tide godtar_justering',
   ],
+  ['regler/vederlag.ts:kontrollerSvaretPaaVarselet(feil)', 'regelsett', '*'],
   [
     'regler/vederlag.ts',
     'regelsett',

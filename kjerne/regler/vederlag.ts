@@ -679,55 +679,68 @@ export function kontrollerSvaretPaaVarselet(
   const ukjent = Object.keys(v).filter(
     (f) => f !== 'varslet_i_tide' && f !== 'godtar_justering' && f !== 'hovedkrav_varslet_i_tide'
   );
-  if (ukjent.length)
-    throw new UgyldigVurdering(
-      Object.fromEntries(
-        ukjent.map((f) => [`${navn}.${f}`, 'kjernen leser ikke feltet i svaret på varselet'])
-      )
-    );
-  kontrollerHovedvarseletISvaret(v, gjelderOgsaa3412);
+  const feil: Record<string, string> = Object.fromEntries(
+    ukjent.map((f) => [`${navn}.${f}`, 'kjernen leser ikke feltet i svaret på varselet'])
+  );
+  try {
+    kontrollerHovedvarseletISvaret(v, gjelderOgsaa3412, navn);
+  } catch (e) {
+    if (!(e instanceof UgyldigVurdering)) throw e;
+    Object.assign(feil, e.feil);
+  }
   // VS-U87 punkt 32.
   if (hjemmel === '34.1.2' || hjemmel === '34.1.3') {
     if (v.godtar_justering != null)
-      throw new UgyldigVurdering({
-        [`${navn}.godtar_justering`]: `gjelder ikke varselet etter punkt ${hjemmel}`,
-      });
+      feil[`${navn}.godtar_justering`] = `gjelder ikke varselet etter punkt ${hjemmel}`;
     if (typeof v.varslet_i_tide !== 'boolean')
-      throw new UgyldigVurdering({
-        [`${navn}.varslet_i_tide`]:
-          v.varslet_i_tide == null
-            ? `mangler: svaret på varselet etter punkt ${hjemmel} har bare standpunktet til varselet`
-            : 'er verken true eller false',
-      });
+      feil[`${navn}.varslet_i_tide`] =
+        v.varslet_i_tide == null
+          ? `mangler: svaret på varselet etter punkt ${hjemmel} har bare standpunktet til varselet`
+          : 'er verken true eller false';
+    if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
     return;
   }
   const post =
     hjemmel === '34.4'
       ? ({ oppgjoersform: 'regningsarbeid' } as const)
       : ({ oppgjoersform: 'enhetspriser', justert: true } as const);
-  kontrollerOppgjoersformen(navn, { ...v, aksepterer: true }, post);
-  if (hjemmel === '34.4' && v.varslet_i_tide == null)
-    throw new UgyldigVurdering({
-      [`${navn}.varslet_i_tide`]:
-        'mangler: svaret på varselet etter punkt 34.4 har bare standpunktet til varselet',
-    });
-  kontrollerOppgivelsenEtter344(navn, v, post, innsigelsenStaar);
+  try {
+    kontrollerOppgjoersformen(navn, { ...v, aksepterer: true }, post);
+  } catch (e) {
+    if (!(e instanceof UgyldigVurdering)) throw e;
+    Object.assign(feil, e.feil);
+  }
+  if (hjemmel === '34.4' && v.varslet_i_tide == null && !feil[`${navn}.varslet_i_tide`])
+    feil[`${navn}.varslet_i_tide`] =
+      'mangler: svaret på varselet etter punkt 34.4 har bare standpunktet til varselet';
+  try {
+    kontrollerOppgivelsenEtter344(navn, v, post, innsigelsenStaar);
+  } catch (e) {
+    if (!(e instanceof UgyldigVurdering)) throw e;
+    Object.assign(feil, e.feil);
+  }
+  if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
 }
 
-/** VS-U100: standpunktet etter § 34.1.2 gjelder hele vederlagskravet. */
+/**
+ * VS-U100: standpunktet etter § 34.1.2 gjelder hele vederlagskravet. Feilen står på
+ * `<navn>.hovedkrav_varslet_i_tide` når `navn` er gitt (`varselet` eller kravposten), så samme
+ * felt ikke står to ganger når feilene samles.
+ */
 export function kontrollerHovedvarseletISvaret(
   v: { hovedkrav_varslet_i_tide?: unknown },
-  gjelderOgsaa3412: boolean
+  gjelderOgsaa3412: boolean,
+  navn?: string
 ): void {
   const standpunkt = v.hovedkrav_varslet_i_tide;
   if (standpunkt === undefined) return;
+  const felt = navn ? `${navn}.hovedkrav_varslet_i_tide` : 'hovedkrav_varslet_i_tide';
   if (!gjelderOgsaa3412)
     throw new UgyldigVurdering({
-      hovedkrav_varslet_i_tide:
-        'standpunktet etter punkt 34.1.2 kan ikke gis i dette svaret på varselet',
+      [felt]: 'standpunktet etter punkt 34.1.2 kan ikke gis i dette svaret på varselet',
     });
   if (typeof standpunkt !== 'boolean')
-    throw new UgyldigVurdering({ hovedkrav_varslet_i_tide: 'er verken true eller false' });
+    throw new UgyldigVurdering({ [felt]: 'er verken true eller false' });
 }
 
 /**

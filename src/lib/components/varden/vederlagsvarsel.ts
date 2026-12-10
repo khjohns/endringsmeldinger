@@ -6,6 +6,7 @@
  * det den ikke godtar.
  */
 
+import type { Kommando } from '#kjerne/kommandoer/kommando.ts';
 import type { Kravvarselhjemmel } from '#kjerne/typer.ts';
 import {
   harArbeid,
@@ -20,6 +21,36 @@ import { vedleggskart } from './nysak';
 
 export { harArbeid };
 import { KUNNSKAPSDATO, VEDERLAGSVARSEL } from './tekster';
+
+type KunnskapsdatoEtterBrevet = (k: Kommando, brevetsDato: string) => boolean;
+
+/**
+ * Om kunnskapsdatoen i raden `r` er etter datoen brevet sendes eller ble sendt, med
+ * kjernens predikat (`kunnskapsdatoEtterBrevet` i lesepunktet, VS-U83) og datoen visningen
+ * oppgir. `etterBrevet` er `null` før saken er lastet. Samme dag går; dagen etter avvises,
+ * som ved sendingen.
+ */
+export function kunnskapsdatoEtterBrevetIRaden(
+  r: Varselrad,
+  v: Varslingsvalg,
+  sendes: string | null,
+  etterBrevet: KunnskapsdatoEtterBrevet | null
+): boolean {
+  if (r.hjemmel !== '34.1.3' || !r.klarOver || !sendes || !etterBrevet) return false;
+  const kommando = (
+    v.utenfor
+      ? {
+          type: 'varsel',
+          varsler: [{ hjemmel: '34.1.3' as const, klar_over_utgiftene: r.klarOver }],
+          sendt: sendes,
+        }
+      : {
+          type: 'send_varsel',
+          varsler: [{ hjemmel: '34.1.3' as const, klar_over_utgiftene: r.klarOver }],
+        }
+  ) as Kommando;
+  return etterBrevet(kommando, sendes);
+}
 
 /**
  * Bestemmelsene et varsel i vederlaget kan gjelde, i rekkefølgen skjemaet tilbyr dem, som i
@@ -137,7 +168,8 @@ export function manglerIVarslingen(
   prefiks: string,
   navnet: (r: Varselrad) => string,
   sendes: string | null,
-  tilbudt: readonly Vederlagsvarselhjemmel[]
+  tilbudt: readonly Vederlagsvarselhjemmel[],
+  etterBrevet: KunnskapsdatoEtterBrevet
 ): Mangel[] {
   const ut: Mangel[] = [];
   if (!v.rader.length)
@@ -163,7 +195,7 @@ export function manglerIVarslingen(
       );
     if (!v.utenfor && harArbeid(r.hjemmel) && !r.arbeid.trim())
       legg('arbeid', VEDERLAGSVARSEL.beskrivelse[r.hjemmel].mangler);
-    if (r.hjemmel === '34.1.3' && r.klarOver && sendes && r.klarOver > sendes)
+    if (kunnskapsdatoEtterBrevetIRaden(r, v, sendes, etterBrevet) && r.klarOver && sendes)
       legg('klar-over', KUNNSKAPSDATO.etterBrevet(r.klarOver, sendes));
   }
   if (v.utenfor)

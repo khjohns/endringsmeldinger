@@ -678,28 +678,46 @@ export function standpunkterPaaVarselet(
  * svaret et nytt svar erstatter (VS-U77 punkt 33), og et svar på en kravpost som viser til varselet,
  * hindrer svaret (`hindrerSvaretPaaVarselet`).
  */
+/**
+ * Feltfeilene i vurderingene i svaret på varselet eller et nytt svar på det, lest av de samme
+ * kontrollene som sendingen. Felles for sendingen (`vurderingeneISvaretPaaVarselet`) og
+ * utkastflaten (`lagForVarselsvaret`), så regelen har ett hjem (#2821).
+ */
+export function feilIVurderingenePaaVarselet(
+  s: Svarutkast,
+  varselet: Svaretsvarsel<Vederlagsvarselhjemmel>,
+  p: SakenPaaDagen
+): Record<string, string> {
+  const tidligere = innsigelseneFoer(p, 'vederlag');
+  const staar = tidligere.some((x) => x.gjelder === varselet.id && x.hjemmel === varselet.hjemmel);
+  const gjelderOgsaa3412 = varseletGjelderOgsaa3412(p, varselet.id, varselet.hjemmel);
+  const v = s.vurderinger as Data;
+  return {
+    ...avvisteFelt(() =>
+      kontrollerSvaretPaaVarselet(varselet.hjemmel, v, staar, 'varselet', gjelderOgsaa3412)
+    ),
+    ...(p.dag === null
+      ? avvisteFelt(() => kontrollerInnsigelsenSomStaar('varselet', v, staar))
+      : {}),
+    ...(p.dag === null && gjelderOgsaa3412
+      ? avvisteFelt(() =>
+          kontrollerInnsigelsenSomStaar(
+            'varselet',
+            v,
+            tidligere.some((x) => x.gjelder === varselet.id && x.hjemmel === '34.1.2'),
+            'hovedkrav_varslet_i_tide'
+          )
+        )
+      : {}),
+  };
+}
+
 export function vurderingeneISvaretPaaVarselet(
   s: Svarutkast,
   varselet: Svaretsvarsel<Vederlagsvarselhjemmel>,
   p: SakenPaaDagen
 ): Avvisning | null {
-  const sendt = p.dag;
-  const tidligere = innsigelseneFoer(p, 'vederlag');
-  const staar = tidligere.some((x) => x.gjelder === varselet.id && x.hjemmel === varselet.hjemmel);
-  const gjelderOgsaa3412 = varseletGjelderOgsaa3412(p, varselet.id, varselet.hjemmel);
-  const v = s.vurderinger as Data;
-  const feil = avvisteFelt(() => {
-    kontrollerSvaretPaaVarselet(varselet.hjemmel, v, staar, 'varselet', gjelderOgsaa3412);
-    if (sendt === null) kontrollerInnsigelsenSomStaar('varselet', v, staar);
-    if (sendt === null && gjelderOgsaa3412)
-      kontrollerInnsigelsenSomStaar(
-        'varselet',
-        v,
-        tidligere.some((x) => x.gjelder === varselet.id && x.hjemmel === '34.1.2'),
-        'hovedkrav_varslet_i_tide'
-      );
-  });
-  return avvisteVurderinger(feil);
+  return avvisteVurderinger(feilIVurderingenePaaVarselet(s, varselet, p));
 }
 
 /**
@@ -1519,6 +1537,7 @@ export function lagIVederlaget(
       ugyldigIVederlaget(svaret, besvart, krav, hovedkategori, iOppgjoersformen, regler),
       ubesvart
     ),
+    valgfri: [],
     standpunkter: beloepet.flatMap(({ s, lag }) => {
       if (iKravposten(s)) return [];
       if (s.art === 'beloep' && s.saerskilt) return [...iDenSaerskilte(s.saerskilt), lag];

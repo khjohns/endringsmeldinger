@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { elementenesSpor, handlinger } from '../kommandoer/handlinger.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { KJERNE } from '../versjon.ts';
-import { lagForUtkastet } from '../kommandoer/lag.ts';
+import { lagForUtkastet, lagForVarselsvaret } from '../kommandoer/lag.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { innsigelsenMotFristvarselet } from '../spor/frist/kommando.ts';
 import { standpunkterISvaret } from '../format/leser.ts';
@@ -442,5 +442,57 @@ describe('byggherrens standpunkt til varselet etter punkt 33.4 før et nytt svar
   it('uten svar på varselet er det ikke noe standpunkt', () => {
     const { s, varsel } = medVarselet();
     expect(standpunktetTilFristvarselet(sakenNaa(s.u()), varsel)).toBeNull();
+  });
+});
+
+describe('utkastflaten for svaret på varselet etter punkt 33.4 leser det kjernen krever (#2821)', () => {
+  const utkast = (gjelder: string, vurderinger: Data): Svarutkast =>
+    ({
+      spor: 'frist',
+      gjelder,
+      regelversjon: KJERNE.regler.versjon,
+      vurderinger,
+      resultat: {},
+    }) as Svarutkast;
+
+  const felt = (x: { spoersmaal: string }[]) => x.map((y) => y.spoersmaal);
+
+  it('projeksjonen og avvisningen gir samme felt, også INGEN_INNSIGELSE (VS-U110, #2821)', () => {
+    const { s, varsel } = medVarselet();
+    const valg: Data[] = [
+      {},
+      { varslet_i_tide: true },
+      { varslet_i_tide: false },
+      { varslet_i_tide: false, godtar_justering: true },
+    ];
+    for (const v of valg) {
+      const lag = lagForVarselsvaret(
+        utkast(varsel, v),
+        { id: varsel, hjemmel: '33.4' },
+        sakenNaa(s.u())
+      );
+      const avvist = s.avvisning('BH', paaVarselet(varsel, v));
+      const projeksjon = [...felt(lag.ubesvart), ...felt(lag.ugyldig)];
+      if (avvist === null) {
+        expect(projeksjon, `${JSON.stringify(v)} godtas`).toEqual([]);
+      } else if (avvist.regel === 'INGEN_INNSIGELSE') {
+        expect(projeksjon, `${JSON.stringify(v)} INGEN_INNSIGELSE`).toEqual(['varslet_i_tide']);
+      } else {
+        expect(avvist.regel, JSON.stringify(v)).toBe('UGYLDIG_VURDERING');
+        for (const f of projeksjon) expect(avvist.melding).toContain(`varselet.${f}`);
+        expect(projeksjon.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('kontrollsak: et tomt svar krever rettidigheten (VS-U96 punkt 32)', () => {
+    const { s, varsel } = medVarselet();
+    const lag = lagForVarselsvaret(
+      utkast(varsel, {}),
+      { id: varsel, hjemmel: '33.4' },
+      sakenNaa(s.u())
+    );
+    expect(felt(lag.stilt)).toEqual(['varslet_i_tide']);
+    expect(felt(lag.ubesvart)).toEqual(['varslet_i_tide']);
   });
 });

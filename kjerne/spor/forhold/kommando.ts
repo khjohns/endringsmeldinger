@@ -418,6 +418,7 @@ export function lagIForholdet(
     stilt: feltene.filter(stilles).map((spoersmaal) => ({ spoersmaal })),
     ubesvart,
     ugyldig,
+    valgfri: [],
     standpunkter: svar.standpunkter.map((s, i) => {
       const virkning = virket[i]!.virkning;
       const lag = laget(virkning);

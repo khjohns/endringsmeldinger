@@ -114,7 +114,9 @@
   }
 
   const sendes = $derived(registreres ? valg.utenfor!.dato || null : iDag);
-  const mangler: Mangel[] = $derived(manglerIVarslingen(valg, uid, navnet, sendes, tilbudt));
+  const mangler: Mangel[] = $derived(
+    manglerIVarslingen(valg, uid, navnet, sendes, tilbudt, kjernesak.kunnskapsdatoEtterBrevet)
+  );
   const kommando = $derived(varslingen(valg));
   const vedlegg = $derived(vedleggIVarslingen(valg));
   const flyt = sendeflyt(() => kjernesak, id('hindring'));

@@ -33,14 +33,15 @@ import {
 } from '#lib/api/kjerne.ts';
 import { utledJournal, type Vedleggsoppslag } from '#kjerne/kommandoer/skriving.ts';
 import { tilbudte, tilbudteLagtTil } from '#kjerne/kommandoer/handlinger.ts';
-import { lagForUtkastet } from '#kjerne/kommandoer/lag.ts';
-import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
+import { lagForUtkastet, lagForVarselsvaret, type LagPaaVarselet } from '#kjerne/kommandoer/lag.ts';
+import { kunnskapsdatoEtterBrevet as kunnskapsdatoEtterBrevetIKjernen } from '#kjerne/kommandoer/nyttelast.ts';
+import type { Kommando, Svarutkast } from '#kjerne/kommandoer/kommando.ts';
 import type { LagIForholdet } from '#kjerne/spor/forhold/kommando.ts';
 import type { LagIFristen } from '#kjerne/spor/frist/kommando.ts';
 import type { LagIVederlaget } from '#kjerne/spor/vederlag/kommando.ts';
 import { visning } from '#kjerne/utledning/visning.ts';
 import { KJERNE, type Kjerne } from '#kjerne/versjon.ts';
-import type { Part, Spor } from '#kjerne/typer.ts';
+import type { Part, Spor, SvarbarVarselhjemmel } from '#kjerne/typer.ts';
 
 /** Sporet kjernen gir hvert element i saken, for brevene i Varden (#1663). */
 export { elementenesSpor } from '#kjerne/kommandoer/handlinger.ts';
@@ -383,6 +384,34 @@ export function lagKjernesak(valg: Kjernesakvalg) {
   }
 
   /**
+   * Spørsmålene i svaret på et varsel som står alene, lest av kjernen med de samme kontrollene
+   * som sendingen (#2821). `null` før saken er lastet og ved en programfeil i kjernen.
+   */
+  function lagPaaVarselet(
+    utkast: Svarutkast,
+    varselet: { id: string; hjemmel: SvarbarVarselhjemmel },
+    sendt: string | null = null
+  ): LagPaaVarselet | null {
+    if (!utledning) return null;
+    try {
+      return lagForVarselsvaret(utkast, varselet, sakenPaaDagen(utledning, sendt));
+    } catch (e) {
+      console.error(e);
+      return null;
+    }
+  }
+
+  /** VS-U83, #2821: `kunnskapsdatoEtterBrevet` i kjernen. */
+  function kunnskapsdatoEtterBrevet(k: Kommando, brevetsDato: string): boolean {
+    try {
+      return kunnskapsdatoEtterBrevetIKjernen(k, brevetsDato) !== null;
+    } catch (e) {
+      console.error(e);
+      return false;
+    }
+  }
+
+  /**
    * Saken med raden kommandoen ville gitt, som `utledetMed`. `null` før saken er lastet,
    * uten side, når kjernen avviser kommandoen og ved en programfeil i kjernen.
    */
@@ -597,6 +626,8 @@ export function lagKjernesak(valg: Kjernesakvalg) {
       return utledning ? grunnlagetForSvaret(utledning).forbehold : false;
     },
     lagForUtkastet: lagene,
+    lagPaaVarsel: lagPaaVarselet,
+    kunnskapsdatoEtterBrevet,
     get lasteutfall() {
       return lasteutfall;
     },

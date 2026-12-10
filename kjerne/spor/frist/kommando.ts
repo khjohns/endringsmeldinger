@@ -279,11 +279,19 @@ export function hindrerSvaretPaaFristvarselet(
     : null;
 }
 
+/**
+ * VS-U96 punkt 32: feltfeilene i vurderingen i svaret på varselet etter § 33.4
+ * (`kontrollerSvaretPaaFristvarselet`), felles for sendingen og utkastflaten (#2821).
+ */
+export function feilIVurderingenePaaFristvarselet(s: Svarutkast): Record<string, string> {
+  return avvisteFelt(() =>
+    kontrollerSvaretPaaFristvarselet(s.vurderinger as Record<string, unknown>)
+  );
+}
+
 /** VS-U96 punkt 32: vurderingen i svaret på varselet etter § 33.4 (`kontrollerSvaretPaaFristvarselet`). */
 export function vurderingeneISvaretPaaFristvarselet(s: Svarutkast): Avvisning | null {
-  return avvisteVurderinger(
-    avvisteFelt(() => kontrollerSvaretPaaFristvarselet(s.vurderinger as Record<string, unknown>))
-  );
+  return avvisteVurderinger(feilIVurderingenePaaFristvarselet(s));
 }
 
 /** VS-U96 punkt 32: standpunktet i svaret på varselet etter § 33.4 som står alene. */
@@ -454,6 +462,7 @@ export function lagIFristen(utkast: Svarutkast, p: SakenPaaDagen, regler: Regels
       ugyldigIFristen(utkast.vurderinger, fristene, krav, u, p.dag !== null),
       ubesvarte
     ),
+    valgfri: [],
     standpunkter: svar.standpunkter.map((s, i) => ({
       art: s.art,
       ...(s.art === 'rettidighet' ? { hjemmel: s.hjemmel } : {}),
