@@ -12,10 +12,11 @@ Del av [orkestreringsskillen](SKILL.md). Leses når en PR er klar til gjennomgan
    samme rotårsak når det finnes. Er økta ved grensen sin, fører orkestratoren funnene
    i samleissuet selv og sender dem ikke til økta. Et funn økta har tilskrevet testmiljøet, sjekkes før det
    avskrives.
-3. **Sikkerhetsinvariantene.** Legger PR-en til en serverinngang, en tabell eller en
-   migrasjon, kontrollerer en subagent på standardmodellen hver sikkerhetsinvariant i
-   `CLAUDE.md` mot koden før merge, uavhengig av `/code-review` i økta. Kontrollen
-   spør katalogen i en egen base bygget fra migrasjonene, ikke bare filene.
+3. **Sikkerhetsinvariantene.** Har PR-en en ny tabell eller en migrasjon uten at den
+   alt har fått security review etter [leveranseskillen](../leveranse/klar.md#review-og-funn),
+   kontrollerer en subagent på standardmodellen hver sikkerhetsinvariant i `CLAUDE.md` mot
+   koden og mot katalogen i en egen base bygget fra migrasjonene før merge. Én sikkerhetskontroll
+   per PR (oppdragsgiver 10.12, #2832).
 4. Samle de åpne spørsmålene fra alle PR-ene og still dem etter «Spørsmål og vedtak».
 5. Før svarene inn: vedtak i vedtaksregisteret etter «Spørsmål og vedtak», arbeidsvalg
    som kommentar i PR-en eller issuet. Ny oppfølging fra review følger stoppregelen for

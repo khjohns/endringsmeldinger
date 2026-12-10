@@ -26,8 +26,7 @@ annen modellfamilie»).
   som kilde, før byggeøktene og mens oppdragsgiver er til stede. Den setter
   `permission_mode: "auto"`. Startet uten fikk verktøyøkta 24.11 `default` og ventet på
   godkjenning av `send_message`. Om `auto` kan settes for en økt i et annet miljø, er ikke
-  prøvd (#2274). Modellen står i
-  [orkestreringsskillen, «Modell og innsats»](../orkestrering/SKILL.md#modell-og-innsats).
+  prøvd (#2274). Modellen står i [modell.md](../orkestrering/modell.md).
   Oppdraget viser til denne skillen og sier hvilke verktøy som skal settes opp.
 - Verktøyøkta setter opp verktøyene etter «Oppsett» i codex-skillen og gemini-skillen. Lenken
   og koden står i økta, og oppdragsgiver logger inn der.

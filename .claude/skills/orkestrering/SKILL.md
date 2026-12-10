@@ -11,7 +11,7 @@ Reglene for hver arbeidsøkt, også grensene for kontekst, står i
 [miljø-skillen](../miljo/skyokta.md#orkestreringen-i-skyøkta).
 
 Oppdragsgiver svarer på spørsmål, ser over skjermbildene for nye mønstre
-([leveranseskillen](../leveranse/klar.md#review-og-funn)) og godkjenner merge, per PR
+([leveranseskillen](../leveranse/visning.md)) og godkjenner merge, per PR
 eller på forhånd for runden (punkt 4), men leser ikke koden. Orkestreringsøkta
 fordeler arbeidet, går gjennom resultatet og fører det inn der det hører hjemme. Den
 skriver ikke koden selv.
@@ -58,43 +58,29 @@ Står flere PR-er i kø, kan orkestratoren gi følging av CI og merge til en [me
 
 ## Orkestratorens tid og kontekst
 
-**Orkestratorens kontekst.** Grensene i
-[arbeidsøkt-skillen](../arbeidsokt/SKILL.md#tid-og-kontekst) gjelder også
-orkestratoren (#425), med overleveringen der arbeidsøkta skriver tilstanden i PR-en.
-Vurderingen etter hver sjekk og over om lag 400 000 tokens gjelder resten av sporet:
-er resten større og konteksten mest avsluttede PR-er, gjør den overgangen i «Bølger»,
-også med åpne PR-er, som går videre med øktene som eier dem, mens neste orkestrator
-overtar sjekkene. Ved om lag 800 000 tokens overleverer den uansett, og når den nærmer
-seg det, avsluttes runden når PR-ene som er nær merge, er merget; resten går til neste
-runde. I et spor uten bølger skriver den overleveringen og stopper. Den
-utsetter ikke overleveringen for å vente på CI, et review eller oppdragsgiver.
+Grensene i [arbeidsøkt-skillen](../arbeidsokt/SKILL.md#tid-og-kontekst) gjelder også
+orkestratoren (#425), med overlevering i samleissuet etter
+[«Avslutt og overlever»](merge.md#5-avslutt-og-overlever). Vurderingen over om lag
+400 000 tokens gjelder resten av sporet: er resten større og konteksten mest avsluttede
+PR-er, overleverer orkestratoren (åpne PR-er går videre med øktene som eier dem). Ved om
+lag 800 000 tokens overleverer den uansett, og utsetter ikke overleveringen for å vente på
+CI, et review eller oppdragsgiver.
 
-## Modell og innsats
+## Faste referanser
 
-Modellen og innsatsen for arbeidsøktene står i [modell.md](modell.md), som leses når en økt opprettes.
-
-## Spørsmål og vedtak
-
-Hvordan domenespørsmålene stilles til oppdragsgiver, og hvordan svarene føres som
-vedtak, står i [vedtaksskillen](../vedtak/SKILL.md). Les den før en spørsmålsrunde, og
-les [kontroller.md](../vedtak/kontroller.md) før et spørsmål stilles og
-[vedtaks-pr.md](../vedtak/vedtaks-pr.md) før en vedtaks-PR føres.
-
-## Milepæler og etiketter
-
-Reglene og etikettene står i [GitHub-skillen](../github/SKILL.md). Unntak fra
-rekkefølgen i AF-06 står i hovedplanen, ikke i issuet.
+- **Modell og innsats:** [modell.md](modell.md) (leses når en økt opprettes).
+- **Spørsmål og vedtak:** [vedtaksskillen](../vedtak/SKILL.md) før en spørsmålsrunde,
+  [kontroller.md](../vedtak/kontroller.md) før et spørsmål stilles, og
+  [vedtaks-pr.md](../vedtak/vedtaks-pr.md) før en vedtaks-PR føres.
+- **Milepæler og etiketter:** [GitHub-skillen](../github/SKILL.md). Unntak fra
+  rekkefølgen i AF-06 står i hovedplanen, ikke i issuet.
 
 ## Oppgavetypene
 
-Avgjør oppgavetypen før oppdraget skrives; den bestemmer skillene og kontrollene, og
-oppdraget sier hvilken det er.
-
-Tabellen står i [oppgavetyper.md](oppgavetyper.md), som leses når oppgavetypen avgjøres.
-Kolonnen «Kontrollene og reviewet» viser hvilken kilde som har kontrollene for hver
-oppgavetype. Reglene står i kilden, ikke i tabellen (#1338).
-
-En PR som blander typene, følger den strengeste.
+Avgjør oppgavetypen før oppdraget skrives ([oppgavetyper.md](oppgavetyper.md)); den
+bestemmer skillene og kontrollene, og oppdraget sier hvilken det er. Reglene står i
+kilden tabellen viser til, ikke i tabellen (#1338). En PR som blander typene, følger den
+strengeste.
 
 ## 1. Kartlegg før du fordeler
 
@@ -162,7 +148,7 @@ Ber oppdragsgiver om en etikett («ta review-oppfølging»), velges runden etter
   subagent etter skillen [`subagenter`](../subagenter/SKILL.md). Arbeid som gir en PR,
   får egen økt.
 - **Mekanisk arbeid.** En liten PR med dokumentasjon eller mekanisk arbeid leveres av
-  en mekanisk arbeidsøkt på Haiku («Modell og innsats»), som lar PR-en stå som utkast.
+  en mekanisk arbeidsøkt på Haiku ([modell.md](modell.md)), som lar PR-en stå som utkast.
   `diffkontroll` kontrollerer diffen mot bestillingen før merge, og `/code-review`
   kjøres etter leveranseskillen, «Review og funn», før PR-en markeres klar.
 
@@ -170,46 +156,31 @@ Ber oppdragsgiver om en etikett («ta review-oppfølging»), velges runden etter
 
 ## 3. Følg øktene
 
-Orkestratoren holder tilstanden i issuene og PR-ene, ikke bare i samtalen, og gjentar
-ikke lange lister der. Spørsmålene står i én fil som oppdragsgiver får, og samtalen
-viser bare det som er endret. Orkestratoren skriver til oppdragsgiver når noe må avgjøres
-eller ses på, når en PR er merget og når runden avsluttes, kort og uten forklaring av
-hvert steg. En sjekk der ingenting er endret, gir én linje eller ingenting. Mellom
-verktøykallene gjelder «Teksten i økta» i
-[arbeidsøkt-skillen](../arbeidsokt/orkestrert.md#i-en-orkestrert-økt) (oppdragsgiver 24.11).
+Hold tilstanden i issuene og PR-ene, ikke i samtalen. Spørsmål samles i én fil til
+oppdragsgiver; skriv ellers kort og bare når noe krever handling, en PR er merget eller
+runden avsluttes (en sjekk uten endring gir én linje eller ingenting; se «Meldinger og
+tekst i økta» i [arbeidsøkt-skillen](../arbeidsokt/orkestrert.md#i-en-orkestrert-økt)).
 
-**Meldinger.** Øktene melder fra når PR-en er klar
-([arbeidsøkt-skillen](../arbeidsokt/orkestrert.md#i-en-orkestrert-økt)).
-
-- Orkestratoren sender en melding bare når økta må gjøre noe: en bestilling, et svar,
-  funn som skal rettes, en rebase av dens egen PR eller endret eierskap til en fil den
-  arbeider i. Ingen orientering om andre økter, som et bytte av økt eller en merge som
-  ikke angår mottakeren.
-- Ingen nye issues midt i en oppgave. Et relatert issue kan gis når økta melder PR-en
-  klar eller venter på CI. Samle det en økt skal ha, i én melding, og vent på svaret
-  før neste.
-- Skriv svarene der de kan leses igjen før de sendes: vedtak i vedtaksregisteret og
-  arbeidsvalg i issuet. Meldingen viser dit.
+**Meldinger.** Øktene melder fra når PR-en er klar. Send melding til en økt bare når den
+må gjøre noe (bestilling, svar, funn, rebase eller endret filoverlapp) — ingen orientering
+om andre økter. Samle alt til én økt i én melding og vent på svar før neste. Ingen nye
+issues midt i en oppgave (et relatert issue kan gis når PR-en er klar eller venter på CI).
+Skriv svar der de kan leses igjen (vedtak i registeret, arbeidsvalg i issuet) før de sendes.
 
 **Sjekkene.**
 
-- Mens noe venter, står sjekkene med `send_later` som sikkerhetsnett, innen 55
-  minutter og under en time fra hverandre.
-- Venter flere PR-er på CI, poller én bakgrunnskommando alle.
-- I hver sjekk leser orkestratoren brukt kontekst og kostnad for hver økt med
-  `get_session`, og bruker grensene under også når en økt ikke har meldt fra. Feltene,
-  og når tallet er for gammelt, står i
-  [miljø-skillen](../miljo/skyokta.md#orkestreringen-i-skyøkta); da leses tallet økta
-  skriver i PR-en eller issuet (#731).
-- **En økt over grensen.** Passerer en økt grensen sin
+- Mens noe venter, står sjekkene med `send_later` innen 55 minutter og under en time fra
+  hverandre. Venter flere PR-er på CI, poller én bakgrunnskommando alle.
+- I hver sjekk leser orkestratoren kontekst og kostnad med `get_session`
+  ([miljø-skillen](../miljo/skyokta.md#orkestreringen-i-skyøkta)), som er måten grensene
+  følges på for øktene.
+- **En økt over grensen.** Passerer en økt kontekstgrensen
   ([arbeidsøkt-skillen](../arbeidsokt/SKILL.md#tid-og-kontekst)) uten å stoppe, eller
-  blir den komprimert, sender orkestratoren én samlet sjekkliste over det som gjenstår,
-  med kildene som skal leses på nytt. Har en økt passert om lag 400 000 tokens uten å
-  skrive vurderingen sin i PR-en, ber orkestratoren om den. Gjenstår mer enn rettinger
-  og CI, pusher den gamle økta det den har og avsluttes, og en ny økt overtar fra PR-en
-  og issuene med en avgrenset bestilling: sjekklisten, PR-nummeret og de konkrete
-  kildene, under de samme grensene. Er økta fortsatt over grensen ved neste sjekk,
-  avbryter orkestratoren den med `interrupt_session` og sender ingen ny melding.
+  blir den komprimert, sender orkestratoren én samlet sjekkliste over det som gjenstår med
+  kildene som skal leses på nytt. Gjenstår mer enn rettinger og CI, pusher den gamle økta
+  det den har og avsluttes, og en ny økt overtar med en avgrenset bestilling. Er økta
+  fortsatt over grensen ved neste sjekk, avbryter orkestratoren den med `interrupt_session`
+  uten ny melding.
 
 Gjennomgangen av hver PR står i [gjennomgang.md](gjennomgang.md), som leses når en PR er klar til gjennomgang.
 

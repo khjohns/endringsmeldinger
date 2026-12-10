@@ -33,33 +33,27 @@ verktøysvar tidlig i økta leses på nytt i hvert kall etter det
 - **Hold hurtigbufferen varm.** Det som teller, er tiden mellom to kall, ikke hvor lenge
   økta har pågått. Venter økta på CI eller feilinnføringene og regner med å fortsette
   innen en time, venter den med en bakgrunnskommando som vekker den. Venter den på noe
-  som kan ta over en time, for eksempel et svar fra oppdragsgiver, og har den passert om
-  lag 150 000 tokens, skriver den tilstanden i PR-en og stopper. Den vekkes ikke igjen:
-  en ny, liten økt tar over fra PR-en, vedtakene og issuet. Still derfor spørsmålene
-  tidlig, og send svarene samlet så snart de foreligger, helst innen en time.
+  som kan ta over en time, for eksempel et svar fra oppdragsgiver, skriver den tilstanden
+  i PR-en og stopper. Den vekkes ikke igjen (kald hurtigbuffer): en ny, liten økt tar over
+  fra PR-en, vedtakene og issuet. Still derfor spørsmålene tidlig, og send svarene samlet
+  så snart de foreligger, helst innen en time.
 - **Mens et spørsmål venter.** Økta kartlegger og spør først, og tar så det som ikke
   avhenger av svaret. Det som avhenger av svaret, bygges ikke på øktas egen anbefaling.
   Er resten gjort, følger økta «Hold hurtigbufferen varm». I en orkestrert runde avgjør
   orkestratoren om annet arbeid skal settes i gang mens økta venter, eller spør
   oppdragsgiver.
-- **Melder fra om egen størrelse.** Etter hvert hovedsteg (kartlegging, bygging,
-  review, rettinger) skriver økta tilstanden i PR-en, eller i issuet før PR-en
-  finnes. Brukt kontekst måler økta med transkriptet, ikke med `get_session`:
-  `jq -s '[.[]|select(.type=="assistant" and (.isSidechain|not) and .message.usage)]|last|.message.usage|.input_tokens+.cache_read_input_tokens+.cache_creation_input_tokens+.output_tokens' ~/.claude/projects/*/"$CLAUDE_CODE_SESSION_ID".jsonl`
-  gir konteksten etter siste API-kall, og tallet skrives i PR-en (#731). Finnes
-  ikke transkriptet, anslår økta brukt kontekst ut fra det den har lest og
-  kjørt, og skriver anslaget i PR-en. Tilstanden skal gjøre det mulig å lese seg inn
-  på nytt: vedtakene, arbeidsvalgene i issuet, kravene i PR-beskrivelsen og hva som
-  gjenstår (#484).
-- **Fortsett så lenge konteksten trengs.** Etter hvert hovedsteg, og alltid over om lag
-  400 000 tokens, vurderer økta om det den har i konteksten, trengs til det som
-  gjenstår. Hvert kall leser hele konteksten, og en ny økt må bygge opp sin på nytt.
-  Det lønner seg derfor å overlevere når det gjenstår mer enn om lag 10–20 kall og
-  konteksten mest er avsluttet arbeid og gamle lesinger. Trenger resten konteksten,
-  eller gjenstår få kall, fortsetter økta. Vurderingen skrives med tallet i PR-en. Ved
-  om lag 800 000 tokens stopper økta uansett, før Claude Code komprimerer samtalen
-  ([om lag 967 000](https://code.claude.com/docs/en/context-window#when-your-context-fills-up)):
-  den pusher, skriver tilstanden og melder fra.
+- **Tilstanden i PR-en.** Etter hvert hovedsteg (kartlegging, bygging, review, rettinger)
+  skriver økta tilstanden i PR-en, eller i issuet før PR-en finnes, så en ny økt kan lese
+  seg inn på nytt: vedtakene, arbeidsvalgene i issuet, kravene i PR-beskrivelsen og hva som
+  gjenstår (#484). Kontekststørrelsen trenger ikke måles eller føres i PR-en; orkestratoren
+  leser den med `get_session`, og en direkte økt som vil sjekke egen størrelse, finner
+  kommandoen i [skyokta.md](../miljo/skyokta.md#orkestreringen-i-skyøkta).
+- **Fortsett så lenge konteksten trengs.** Sikt på høyst om lag 400 000 tokens ved
+  oppdeling av oppgaver. Passerer økta om lag 400 000 tokens, vurderer den om konteksten
+  trengs til det som gjenstår — det lønner seg å overlevere når det gjenstår mer enn om lag
+  10–20 kall og konteksten mest er avsluttet arbeid. Ved om lag 800 000 tokens stopper økta
+  uansett før komprimering ([om lag 967 000](https://code.claude.com/docs/en/context-window#when-your-context-fills-up)):
+  den pusher, skriver tilstanden i PR-en og melder fra.
 - **Vekket etter over en time.** En økt som vekkes etter over en time uten
   kall, kan være komprimert av Claude Code (`idleCompaction`, standardverdien
   beholdes), og behandles da som komprimert: den leser vedtakene, issuet og

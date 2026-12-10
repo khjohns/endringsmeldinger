@@ -68,7 +68,8 @@ plattformen gjør.
   en tur ender. Er `used_tokens` 0, eller mangler `usage`, har økta ikke fullført sin
   første tur. Ellers er verdien fra siste avsluttede tur og kan ligge en hel tur bak.
   `list_events` viser heller ikke noe før turen er ferdig, og `usage.cost_usd` kan
-  mangle (#731).
+  mangle (#731). En direkte økt som vil sjekke egen kontekststørrelse fra transkriptet:
+  `jq -s '[.[]|select(.type=="assistant" and (.isSidechain|not) and .message.usage)]|last|.message.usage|.input_tokens+.cache_read_input_tokens+.cache_creation_input_tokens+.output_tokens' ~/.claude/projects/*/"$CLAUDE_CODE_SESSION_ID".jsonl`.
 - **Actions.** Skyøkta kan starte mislykkede eller avbrutte jobber i en kjøring på nytt:
   `gh api -X POST repos/khjohns/endringsmeldinger/actions/runs/<run_id>/rerun-failed-jobs`,
   der `<run_id>` finnes med `gh api "repos/khjohns/endringsmeldinger/actions/runs?head_sha=<SHA>"`.

@@ -49,16 +49,11 @@ uten at oppdraget gjentar det:
   i tabellen «Funn og utfall», med én rad per funn.
 - **PR mot `main`** med `Closes #n`, eller «Del av #n» når bare en del leveres.
   Økta merger ikke.
-- **Meldingene til orkestratoren** er bare tre: at PR-en er klar, på én linje med
-  nummeret, et spørsmål som krever en avgjørelse, og at økta stopper, med lenke til
-  overleveringen. PR-beskrivelsen er rapporten og gjentas ikke i meldingen. Ingen
-  bekreftelser eller statusmeldinger (oppdragsgiver 13.11).
-- **Teksten i økta.** Oppdragsgiver leser ikke øktene mens de er orkestrert. Mellom
-  verktøykallene skriver økta ingenting, eller én kort linje når plattformen ber om det,
-  og når turen ender, én linje om hva som venter. Det står i PR-en og går som melding til
-  orkestratoren. Bare det oppdragsgiver må gjøre i selve økta, som å logge inn, skrives
-  til oppdragsgiver (oppdragsgiver 24.11).
-- **Meld fra** med `send_message` til `@parent` når den vanlige CI-en er grønn og
-  klar for gjennomgang. Økta pusher ikke etter det uten at orkestratoren
-  ber om det. En push etter meldingen kan komme etter mergen og bli stående
-  utenfor `main`.
+- **Meldinger og tekst i økta.** Meld fra med `send_message` til `@parent` bare når noe
+  krever handling: at PR-en er klar (én linje med nummeret, når vanlig CI er grønn), et
+  spørsmål som krever avgjørelse, eller at økta stopper (med lenke til overleveringen).
+  PR-beskrivelsen er rapporten og gjentas ikke i meldingen; ingen statusprat eller
+  bekreftelser. Mellom verktøykallene skriver økta ingenting (eller én kort linje når
+  plattformen ber om det), og ved turslutt én linje om hva som venter. Etter meldingen om
+  klar PR pusher økta ikke uten at orkestratoren ber om det, så en push ikke kommer etter
+  mergen (oppdragsgiver 13.11, 24.11).
