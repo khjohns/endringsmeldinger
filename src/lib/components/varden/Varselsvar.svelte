@@ -38,7 +38,7 @@
   } from './kommandoer';
   import { brevMedUtsagn, brevene, brevet, rettetDato, standpunktene } from './lesing';
   import type { Innsigelsen } from './svarlagene';
-  import { manglene, stilt, ubesvart, ugyldig, valgfri } from './svarskjema';
+  import { manglene, stilt, ubesvart, valgfri } from './svarskjema';
   import {
     grunntekst,
     HANDLINGENE,
@@ -130,9 +130,6 @@
   const varselUbesvart = $derived(ubesvart(lagenePaaVarselet, 'varslet_i_tide'));
   const justeringUbesvart = $derived(ubesvart(lagenePaaVarselet, 'godtar_justering'));
   const hovedvarselUbesvart = $derived(ubesvart(lagenePaaVarselet, 'hovedkrav_varslet_i_tide'));
-  const varselUgyldig = $derived(ugyldig(lagenePaaVarselet, 'varslet_i_tide'));
-  const justeringUgyldig = $derived(ugyldig(lagenePaaVarselet, 'godtar_justering'));
-  const hovedvarselUgyldig = $derived(ugyldig(lagenePaaVarselet, 'hovedkrav_varslet_i_tide'));
   const varselValgfri = $derived(valgfri(lagenePaaVarselet, 'varslet_i_tide'));
   const justeringValgfri = $derived(valgfri(lagenePaaVarselet, 'godtar_justering'));
   const hovedvarselValgfri = $derived(valgfri(lagenePaaVarselet, 'hovedkrav_varslet_i_tide'));
@@ -253,7 +250,7 @@
             {
               felt: 'hovedvarsel',
               post: null,
-              tekst: hovedvarselUbesvart || hovedvarselUgyldig ? SKJEMA.manglerITide : null,
+              tekst: hovedvarselUbesvart ? SKJEMA.manglerITide : null,
             },
           ]
         : []),
