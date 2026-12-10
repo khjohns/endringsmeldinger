@@ -10,12 +10,9 @@
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import {
-  datoenDetBleSendt,
-  datoenSomGjelder,
-  varseletForNyttSvar,
-  type Utledning,
-} from '../utledning/utled.ts';
+import { datoenDetBleSendt, datoenSomGjelder } from '../utledning/dagene.ts';
+import type { Utledning } from '../utledning/typer.ts';
+import { varseletForNyttSvar } from '../utledning/varslene.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { laastTekst } from '../kommandoer/skriving.ts';
 import { tilbudte } from '../kommandoer/handlinger.ts';

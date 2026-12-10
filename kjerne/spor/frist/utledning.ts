@@ -1,6 +1,6 @@
 /**
  * Utledningen i fristsporet: forespørselen etter § 33.6.2 i utledningen og i svaret, og
- * kontrollene i fristen (`KONTROLLER_I_FRISTEN`, som `utledning/utled.ts` slår opp gjennom
+ * kontrollene i fristen (`KONTROLLER_I_FRISTEN`, som `utledning/kontroller.ts` slår opp gjennom
  * `KONTROLLER`, #1783).
  */
 
@@ -14,7 +14,7 @@ import type {
   Ugyldig,
   Utledning,
   Utsagn,
-} from '../../utledning/utled.ts';
+} from '../../utledning/typer.ts';
 import type { Krav } from '../../typer.ts';
 import {
   erUbesvart,
@@ -27,7 +27,7 @@ import { trekketStrider, utelattUtenTrekk } from '../poster/utledning.ts';
 import { forholdetErAvvistVedEnighet } from '../forhold/utledning.ts';
 
 /**
- * Kontrollene i fristen, som `utledning/utled.ts` slår opp gjennom `KONTROLLER`: lesereglene
+ * Kontrollene i fristen, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`: lesereglene
  * for forespørselen etter § 33.6.2 (`saken`) og versjonsregelen for fristene (`kravet`).
  */
 export const KONTROLLER_I_FRISTEN = {
@@ -41,7 +41,7 @@ export const KONTROLLER_I_FRISTEN = {
       ugyldig(s.id, 'dagene i svaret er ikke de samme fristene som i kravet');
   },
   // VS-U96 punkt 38: bare standpunktet til varselet etter § 33.4, og varselet prøver
-  // `kontrollerStandpunktet` i `utledning/utled.ts`.
+  // `kontrollerStandpunktet` i `utledning/kontroller.ts`.
   svaretBarePaaVarselet: (s, _, ugyldig) => {
     if (s.standpunkter.some((p) => p.art !== 'rettidighet' || p.hjemmel !== '33.4'))
       ugyldig(

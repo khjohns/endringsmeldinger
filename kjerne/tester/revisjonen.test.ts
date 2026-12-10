@@ -18,7 +18,7 @@ import {
   standpunktetErSubsidiaert,
   svarIkkeGodtatt,
   venterPaaSvar,
-} from '../utledning/utled.ts';
+} from '../utledning/predikater.ts';
 import { kanInngaaIEo } from '../spor/forhold/utledning.ts';
 import { harIkkeVurdertBrev, visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';

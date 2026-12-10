@@ -12,14 +12,14 @@ export const DOKUMENTENE: Lesbar[] = [
   // Dokumentene og utsagnene i dem (typer.ts).
   ['Dokument', 'relasjon', 'avsender'],
   // D-12 i BF-49: skjemaet parten avbrøt, for merket i visningen. Ingen regel leser det.
-  ['Dokument', 'utsagn', 'ikkeFyltUt', ['utledning/utled.ts:registreringer']],
+  ['Dokument', 'utsagn', 'ikkeFyltUt', ['utledning/registreringen.ts:registreringer']],
   // OV-U17, OV-U79: parten som la til brevet, eier registreringen og opplysningen om datoen.
   [
     'Dokument',
     'relasjon',
     'lagtTilAv',
     [
-      'utledning/utled.ts:registreringer',
+      'utledning/registreringen.ts:registreringer',
       'utledning/utled.ts:utledSporene.lesDokumentet',
       'spor/frist/kommando.ts:varseldokumentetISaken',
     ],

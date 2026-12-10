@@ -18,7 +18,7 @@
   import { SVARTITTEL } from '#kjerne/frosset/brevtittel.ts';
   import { FORBEHOLDET, FORHOLDET } from '#kjerne/frosset/tekst.ts';
   import type { Spor } from '#kjerne/typer.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { brevaarsak, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import { harTekst } from '#lib/kjernesak/brevtekst.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';

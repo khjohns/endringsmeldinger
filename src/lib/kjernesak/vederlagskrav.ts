@@ -20,10 +20,8 @@ import {
   VARSELSPOR,
 } from '#kjerne/typer.ts';
 import { kalenderdag, registrertDato } from '#kjerne/format/leser.ts';
-import {
-  varseletFoerBrevet as foersteVarselFoerBrevet,
-  type Utledning,
-} from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
+import { varseletFoerBrevet as foersteVarselFoerBrevet } from '#kjerne/utledning/varslene.ts';
 import {
   standpunkteneTilVarslene,
   standpunktetTilFristvarselet,
@@ -32,14 +30,14 @@ import {
 import { sakenNaa, sakenPaaDagen } from '#kjerne/utledning/rettingen.ts';
 import { varseletSvaretGjelder } from '#kjerne/spor/vederlag/kommando.ts';
 import { fristvarseletIKravet, fristvarseletSvaretGjelder } from '#kjerne/spor/frist/kommando.ts';
-import { svarkjeden } from '#kjerne/utledning/utled.ts';
+import { svarkjeden } from '#kjerne/utledning/kontroller.ts';
 import { svaretsVarsel } from '#kjerne/kommandoer/standpunkter.ts';
 
 /** Om vederlagskravet sendt dagen `sendt` gir det særskilte varselet etter § 34.1.3 (#2425). */
 export { kravetErDetFoersteVarselet } from '#kjerne/spor/vederlag/kommando.ts';
 export { varseletForKravposten } from '#kjerne/spor/vederlag/utledning.ts';
 /** MM-U71: opplysningen om kunnskapsdatoen et nytt svar leses med, slik kjernen leser den. */
-export { kunnskapsdatoenPaaDagen } from '#kjerne/utledning/utled.ts';
+export { kunnskapsdatoenPaaDagen } from '#kjerne/utledning/dagene.ts';
 import type { StandpunktTilVarselet } from '#kjerne/frosset/standpunkt.ts';
 import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
 

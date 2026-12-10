@@ -219,11 +219,15 @@ export const JOURNALRADEN: Lesbar[] = [
     'rad',
     'dokumenterI',
     [
-      'utledning/utled.ts',
       'spor/frist/utledning.ts',
       'utledning/innsigelser.ts:tilOgMedDagen',
       'spor/vederlag/utledning.ts:standpunkteneISvarene',
       'spor/vederlag/kommando.ts:besvarteVederlagskrav',
+      'utledning/aksepten.ts',
+      'utledning/dagene.ts',
+      'utledning/registreringen.ts',
+      'utledning/utfylling.ts',
+      'utledning/varslene.ts',
     ],
   ],
   [
@@ -269,7 +273,7 @@ export const JOURNALRADEN: Lesbar[] = [
     'relasjon',
     'datoForDokumentet',
     [
-      'utledning/utled.ts:registreringer',
+      'utledning/registreringen.ts:registreringer',
       'kommandoer/skriving.ts:frysBrev',
       // #2140 punkt 2: datoen i omtalen av brevet.
       'frosset/brevdeler.ts:omtalen',
@@ -281,18 +285,18 @@ export const JOURNALRADEN: Lesbar[] = [
   ['format/leser.ts', 'relasjon', 'foerDagen'],
   // OV-U32, OV-U98, #2057: dagen et svar ble sendt, og om brevet er lagt til, for svaret på
   // forholdet svaret regnes med.
-  ['Dokument', 'relasjon', 'id', ['utledning/utled.ts:dagene']],
-  ['format/leser.ts', 'kontekst', 'dagenSendt', ['utledning/utled.ts:dagene']],
+  ['Dokument', 'relasjon', 'id', ['utledning/utfylling.ts:dagene']],
+  ['format/leser.ts', 'kontekst', 'dagenSendt', ['utledning/utfylling.ts:dagene']],
   // OV-U118: dagen et krav lagt til ble sendt, for kravversjonene det prøves mot.
-  ['format/leser.ts', 'kontekst', 'dagenSendt', ['utledning/utled.ts:kravetStrider']],
+  ['format/leser.ts', 'kontekst', 'dagenSendt', ['utledning/registreringen.ts:kravetStrider']],
   [
-    'utledning/utled.ts:dagene',
+    'utledning/utfylling.ts:dagene',
     'relasjon',
     'dagen lagtTil',
-    ['utledning/utled.ts:settForholdssvarene'],
+    ['utledning/utfylling.ts:settForholdssvarene'],
   ],
   // U-8 i BF-48: dagen et svar lagt til ble sendt, for kunnskapsdatoen som gjaldt da.
-  ['utledning/utled.ts:dagene', 'relasjon', 'dagen', ['utledning/utled.ts:utledSporene']],
+  ['utledning/utfylling.ts:dagene', 'relasjon', 'dagen', ['utledning/utled.ts:utledSporene']],
   // #474: datoene i KA-U36 (opphevet av KA-U46) og VS-U26 sammenliknes som kalenderdager.
   [
     'format/leser.ts',
@@ -310,6 +314,9 @@ export const JOURNALRADEN: Lesbar[] = [
     'format/leser.ts',
     'relasjon',
     'oppgittDagSendt',
-    ['utledning/utled.ts:registreringenStrider.dag', 'utledning/utled.ts:utledSporene.sendt'],
+    [
+      'utledning/registreringen.ts:registreringenStrider.dag',
+      'utledning/utled.ts:utledSporene.sendt',
+    ],
   ],
 ];

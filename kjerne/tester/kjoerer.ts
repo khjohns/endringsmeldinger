@@ -23,12 +23,9 @@ import {
   type Kontekst,
   type Utfall,
 } from '../kommandoer/skriving.ts';
-import {
-  datoenSomGjelder,
-  enighetensVirkning,
-  kraveneErAvgjort,
-  type Utledning,
-} from '../utledning/utled.ts';
+import { datoenSomGjelder } from '../utledning/dagene.ts';
+import { enighetensVirkning, kraveneErAvgjort } from '../utledning/predikater.ts';
+import type { Utledning } from '../utledning/typer.ts';
 import { kanInngaaIEo } from '../spor/forhold/utledning.ts';
 import { visning } from '../utledning/visning.ts';
 import type { Bane } from './bane.ts';

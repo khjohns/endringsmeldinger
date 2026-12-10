@@ -26,7 +26,7 @@ import {
 import { createRawSnippet } from 'svelte';
 import Brevtraad from '#lib/components/varden/Brevtraad.svelte';
 import type { Spor } from '#kjerne/typer.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { betegnelse } from '#kjerne/utledning/visning.ts';
 
 /** Betegnelsene slik saksbildet gir dem (`betegnelsene`), regnet av kjernen. */

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { datoenDetBleSendt, varseletFoerBrevet } from '../utledning/utled.ts';
+import { datoenDetBleSendt } from '../utledning/dagene.ts';
+import { varseletFoerBrevet } from '../utledning/varslene.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import { visning } from '../utledning/visning.ts';

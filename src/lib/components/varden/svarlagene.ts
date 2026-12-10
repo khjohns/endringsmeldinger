@@ -20,7 +20,7 @@ import {
 import type { PostenISvaret } from '#kjerne/frosset/brevdeler.ts';
 import { BREVTEKSTEN_I_VEDERLAGET } from '#kjerne/spor/vederlag/tekst.ts';
 import type { Standpunkt, Standpunktsart, Svar } from '#kjerne/typer.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Brevet, Brevref } from './lesing';
 
 /**

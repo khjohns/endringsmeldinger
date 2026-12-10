@@ -8,7 +8,7 @@ import type { Innsigelsen } from './svarlagene';
 import { medHardeMellomrom, punkteneMedBegrunnelse } from '#kjerne/frosset/tekst.ts';
 import type { Tema } from '#kjerne/frosset/brevdeler.ts';
 import type { Avsnitt, Spor } from '#kjerne/typer.ts';
-import type { Enkeltvarselhjemmel, Utledning } from '#kjerne/utledning/utled.ts';
+import type { Enkeltvarselhjemmel, Utledning } from '#kjerne/utledning/typer.ts';
 import {
   medRettingenePaaDagen,
   varseletFoerBrevet,

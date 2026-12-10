@@ -59,16 +59,15 @@ import {
   tekstSomIkkeKanLagres,
   Uforstaatt,
 } from '../format/skjema.ts';
+import { utled, utledJournal } from '../utledning/utled.ts';
 import {
-  paaberopelseFor,
   sendtFoerGjeldendeSvar,
   sendtFoerSisteKrav,
   svaretPaaForholdetPaaDagen,
-  utled,
-  utledJournal,
-  varseletFoerBrevet,
-  type Utledning,
-} from '../utledning/utled.ts';
+} from '../utledning/gjeldende.ts';
+import { paaberopelseFor } from '../utledning/predikater.ts';
+import type { Utledning } from '../utledning/typer.ts';
+import { varseletFoerBrevet } from '../utledning/varslene.ts';
 import type { Kjerne } from '../versjon.ts';
 import {
   avvis,

@@ -2452,7 +2452,7 @@
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/utledning/utled.ts#utledSporene",
-        "kjerne/utledning/utled.ts#enighetensVirkning"
+        "kjerne/utledning/predikater.ts#enighetensVirkning"
       ],
       "regelkoder": [
         "KRAV_TRUKKET"
@@ -2515,7 +2515,7 @@
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/spor/forhold/utledning.ts#kanInngaaIEo",
-        "kjerne/utledning/utled.ts#kraveneErAvgjort",
+        "kjerne/utledning/predikater.ts#kraveneErAvgjort",
         "kjerne/spor/forhold/frysing.ts#forholdetErAvklart"
       ]
     },
@@ -2535,7 +2535,7 @@
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/utled.ts#kraveneErAvgjort",
+        "kjerne/utledning/predikater.ts#kraveneErAvgjort",
         "kjerne/spor/forhold/utledning.ts#kanInngaaIEo"
       ]
     },
@@ -2557,7 +2557,7 @@
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/spor/forhold/frysing.ts#forholdetErAvklart",
-        "kjerne/utledning/utled.ts#kraveneErAvgjort"
+        "kjerne/utledning/predikater.ts#kraveneErAvgjort"
       ]
     },
     {
@@ -2627,7 +2627,7 @@
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/kommandoer/forutsetninger.ts#forutsetninger",
-        "kjerne/utledning/utled.ts#enighetensVirkning",
+        "kjerne/utledning/predikater.ts#enighetensVirkning",
         "kjerne/spor/forhold/utledning.ts#kanInngaaIEo"
       ]
     },
@@ -2670,9 +2670,9 @@
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/utled.ts#enighetensVirkning",
+        "kjerne/utledning/predikater.ts#enighetensVirkning",
         "kjerne/spor/forhold/frysing.ts#forholdetErAvklart",
-        "kjerne/utledning/utled.ts#kraveneErAvgjort"
+        "kjerne/utledning/predikater.ts#kraveneErAvgjort"
       ]
     },
     {
@@ -2692,8 +2692,8 @@
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/utled.ts#enighetensVirkning",
-        "kjerne/utledning/utled.ts#kraveneErAvgjort"
+        "kjerne/utledning/predikater.ts#enighetensVirkning",
+        "kjerne/utledning/predikater.ts#kraveneErAvgjort"
       ]
     },
     {
@@ -2728,7 +2728,7 @@
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/frosset/standpunkt.ts#godkjennerHeleKravet",
-        "kjerne/utledning/utled.ts#enighetensVirkning"
+        "kjerne/utledning/predikater.ts#enighetensVirkning"
       ],
       "regelkoder": [
         "ENIGHET_I_SPORET"
@@ -3172,7 +3172,7 @@
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/utledning/utled.ts#utledSporene",
-        "kjerne/utledning/utled.ts#ikkeErstattet",
+        "kjerne/utledning/gjeldende.ts#ikkeErstattet",
         "kjerne/spor/forhold/frysing.ts#grunnerFraForholdet"
       ]
     },
@@ -3200,7 +3200,7 @@
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/kommandoer/nyttelast.ts#kontrollerSvar",
-        "kjerne/utledning/utled.ts#strid"
+        "kjerne/utledning/registreringen.ts#strid"
       ]
     },
     {
@@ -3227,7 +3227,7 @@
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/kommandoer/nyttelast.ts#kontrollerSvar",
-        "kjerne/utledning/utled.ts#strid"
+        "kjerne/utledning/registreringen.ts#strid"
       ]
     },
     {
@@ -3255,7 +3255,7 @@
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/utledning/utled.ts#utled",
-        "kjerne/utledning/utled.ts#kraveneErAvgjort"
+        "kjerne/utledning/predikater.ts#kraveneErAvgjort"
       ]
     },
     {
@@ -3385,7 +3385,7 @@
         "kjerne/kommandoer/rettingen.ts#rettingen",
         "kjerne/kommandoer/nyttelast.ts#kontrollerRettingen",
         "kjerne/utledning/rettingen.ts#datoEtterRettingene",
-        "kjerne/utledning/utled.ts#datoenSomGjelder",
+        "kjerne/utledning/dagene.ts#datoenSomGjelder",
         "kjerne/frosset/brevtekst.ts#utsagnstekst",
         "kjerne/frosset/brevdeler.ts#gitt"
       ],
@@ -3520,7 +3520,7 @@
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/utled.ts#strid"
+        "kjerne/utledning/registreringen.ts#strid"
       ]
     },
     {
@@ -3544,7 +3544,7 @@
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/utled.ts#strid"
+        "kjerne/utledning/registreringen.ts#strid"
       ]
     },
     {
@@ -3569,7 +3569,7 @@
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/utled.ts#strid"
+        "kjerne/utledning/registreringen.ts#strid"
       ]
     },
     {
@@ -3590,7 +3590,7 @@
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/utled.ts#strid",
+        "kjerne/utledning/registreringen.ts#strid",
         "kjerne/kommandoer/forutsetninger.ts#forutsetninger"
       ],
       "regelkoder": [
@@ -3617,7 +3617,7 @@
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/utled.ts#strid"
+        "kjerne/utledning/registreringen.ts#strid"
       ]
     },
     {
@@ -3639,7 +3639,7 @@
       ],
       "tolkningsstatus": "arbeidshypotese",
       "funksjoner": [
-        "kjerne/utledning/utled.ts#strid"
+        "kjerne/utledning/registreringen.ts#strid"
       ]
     },
     {
@@ -3954,9 +3954,9 @@
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/utled.ts#dokumentasjonIBrevet",
-        "kjerne/utledning/utled.ts#registreringenStrider",
-        "kjerne/utledning/utled.ts#kravSomVarsler",
+        "kjerne/utledning/registreringen.ts#dokumentasjonIBrevet",
+        "kjerne/utledning/registreringen.ts#registreringenStrider",
+        "kjerne/utledning/varslene.ts#kravSomVarsler",
         "kjerne/utledning/visning.ts#merknader"
       ]
     },
@@ -4156,7 +4156,7 @@
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/utled.ts#kravversjoneneKravetProevesMot",
+        "kjerne/utledning/gjeldende.ts#kravversjoneneKravetProevesMot",
         "kjerne/spor/vederlag/kommando.ts#kravpostsperre",
         "kjerne/spor/vederlag/utledning.ts#kravpostvarslene",
         "kjerne/spor/vederlag/utledning.ts#varslerIEldreKrav",

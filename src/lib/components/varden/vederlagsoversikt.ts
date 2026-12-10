@@ -19,7 +19,7 @@ import {
 import { posteneIOversikten } from '#kjerne/spor/vederlag/tekst.ts';
 import { plassene } from '#kjerne/frosset/byggeklosser.ts';
 import type { Krav, Kravpost, Oppgjoersform, Standpunkt, Svar } from '#kjerne/typer.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { sakenNaa } from '#lib/kjernesak/kontekst.svelte.ts';
 import { varseleneIEldreKrav, varseletFoerKravet } from '#lib/kjernesak/vederlagskrav.ts';
 import { underOverskriften, type Brevet } from './lesing';

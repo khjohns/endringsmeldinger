@@ -15,7 +15,7 @@ import type {
   Kravpostvarselhjemmel,
   Varselhjemmel,
 } from '#kjerne/typer.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
   KRAVTEKSTENE,
   SVARTEKSTENE,

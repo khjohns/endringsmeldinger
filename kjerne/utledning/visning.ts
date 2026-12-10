@@ -46,26 +46,21 @@ import {
 } from '../spor/frist/visning.ts';
 import { prinsipaltAvslaatteDager } from '../spor/frist/utledning.ts';
 import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
+import { utled } from './utled.ts';
+import { datoenDetBleSendt, datoenSomGjelder } from './dagene.ts';
+import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import {
-  datoenDetBleSendt,
-  datoenSomGjelder,
   enighetensVirkning,
   paaberopelseFor,
-  kilden,
-  rettedeBrev,
   kraveneErAvgjort,
   sporetErLukket,
   svarIkkeGodtatt,
-  utled,
-  varselEtter3412KrevesIkke,
-  varseletFoerBrevet,
   venterPaaSvar,
   vurdertVedRegistreringen,
-  type Enighet,
-  type Kilde,
-  type RegistrertBrev,
-  type Utledning,
-} from './utled.ts';
+} from './predikater.ts';
+import { kilden, rettedeBrev, type Kilde } from './registreringen.ts';
+import type { Enighet, RegistrertBrev, Utledning } from './typer.ts';
+import { varseletFoerBrevet } from './varslene.ts';
 import {
   SPOR,
   VARSELSPOR,

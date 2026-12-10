@@ -11,13 +11,10 @@ import {
   VARSEL_I_SPORET,
   type Handlingsnoekkel,
 } from './forutsetninger.ts';
-import {
-  akseptenStrider,
-  kravversjonenPaaDagen,
-  svaretGjaldt,
-  varseletFoerBrevet,
-  type Utledning,
-} from '../utledning/utled.ts';
+import { akseptenStrider } from '../utledning/aksepten.ts';
+import { kravversjonenPaaDagen, svaretGjaldt } from '../utledning/gjeldende.ts';
+import type { Utledning } from '../utledning/typer.ts';
+import { varseletFoerBrevet } from '../utledning/varslene.ts';
 import { varseletsDato } from './nyttelast.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { KRAVSPOR, SPOR, type Part, type Spor, type Varselhjemmel } from '../typer.ts';

@@ -23,7 +23,7 @@ import {
 import type { Handling } from '#kjerne/tester/klient.ts';
 import { testklokke } from '#kjerne/tester/testmiljoe.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
   MERKING,
   SAK,

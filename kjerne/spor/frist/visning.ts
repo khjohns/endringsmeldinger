@@ -4,11 +4,8 @@
  */
 
 import type { Fristresultat } from '../../regler/typer.ts';
-import {
-  enighetensVirkning,
-  standpunktetErSubsidiaert,
-  type Utledning,
-} from '../../utledning/utled.ts';
+import { enighetensVirkning, standpunktetErSubsidiaert } from '../../utledning/predikater.ts';
+import type { Utledning } from '../../utledning/typer.ts';
 import type { Enighetsvirkning, Sporsvisning } from '../../utledning/visning.ts';
 import { betegnelsen, dageneILagene, innholdIFristen, type FristIKravet } from './format.ts';
 import { fristenEtterForlengelsene, fristeneISporet, type Forlengelse } from './utledning.ts';

@@ -158,7 +158,7 @@ export const FORMATET: Lesbar[] = [
       'spor/vederlag/kommando.ts:kunnskapsdatoenErOppgitt',
       'spor/vederlag/kommando.ts:kontrollerKunnskapsdatoen',
       'kommandoer/skriving.ts:brevtekstFor',
-      'utledning/utled.ts:kunnskapsdatoenSendtTil',
+      'utledning/dagene.ts:kunnskapsdatoenSendtTil',
     ],
   ],
   [
@@ -404,7 +404,7 @@ export const FORMATET: Lesbar[] = [
     'kontekst',
     'dagenSendt',
     [
-      'utledning/utled.ts:datoenDetBleSendt',
+      'utledning/dagene.ts:datoenDetBleSendt',
       // D-9 i BF-50: datoen som gjaldt da rettingen ble sendt, uten en tidligere retting.
       'frosset/brevtekst.ts:utsagnstekst',
       // VS-U77 punkt 9 og 12, VS-U88 punkt 9: dagen et svar før brevet ble sendt (#2750).

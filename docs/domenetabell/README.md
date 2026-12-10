@@ -586,53 +586,53 @@ kontrollen leter etter, står under [Formatet](#formatet).
 | GR-08 | [`utledSporene`](../../kjerne/utledning/utled.ts), [`grunnerFraForholdet`](../../kjerne/spor/forhold/frysing.ts) |
 | GR-09 | [`utledSporene`](../../kjerne/utledning/utled.ts), [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts) |
 | GR-10 | [`utledSporene`](../../kjerne/utledning/utled.ts), [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts) |
-| GR-11 | [`utledSporene`](../../kjerne/utledning/utled.ts), [`enighetensVirkning`](../../kjerne/utledning/utled.ts) |
+| GR-11 | [`utledSporene`](../../kjerne/utledning/utled.ts), [`enighetensVirkning`](../../kjerne/utledning/predikater.ts) |
 | GR-12 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts) |
 | GR-13 | [`utledSporene`](../../kjerne/utledning/utled.ts) |
-| GR-14 | [`kanInngaaIEo`](../../kjerne/spor/forhold/utledning.ts), [`kraveneErAvgjort`](../../kjerne/utledning/utled.ts), [`forholdetErAvklart`](../../kjerne/spor/forhold/frysing.ts) |
-| GR-15 | [`kraveneErAvgjort`](../../kjerne/utledning/utled.ts), [`kanInngaaIEo`](../../kjerne/spor/forhold/utledning.ts) |
-| GR-16 | [`forholdetErAvklart`](../../kjerne/spor/forhold/frysing.ts), [`kraveneErAvgjort`](../../kjerne/utledning/utled.ts) |
+| GR-14 | [`kanInngaaIEo`](../../kjerne/spor/forhold/utledning.ts), [`kraveneErAvgjort`](../../kjerne/utledning/predikater.ts), [`forholdetErAvklart`](../../kjerne/spor/forhold/frysing.ts) |
+| GR-15 | [`kraveneErAvgjort`](../../kjerne/utledning/predikater.ts), [`kanInngaaIEo`](../../kjerne/spor/forhold/utledning.ts) |
+| GR-16 | [`forholdetErAvklart`](../../kjerne/spor/forhold/frysing.ts), [`kraveneErAvgjort`](../../kjerne/utledning/predikater.ts) |
 | GR-17 | [`regnUtSvar`](../../kjerne/frosset/utregning.ts), [`kontrollerSvar`](../../kjerne/kommandoer/nyttelast.ts) |
 | GR-18 | [`kategorisperre`](../../kjerne/spor/forhold/kommando.ts), [`regnUtSvar`](../../kjerne/frosset/utregning.ts), [`gyldigeResultater`](../../kjerne/regler/forhold.ts), [`erByggherrensPaalegg`](../../kjerne/regler/forhold.ts) |
-| GR-19 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts), [`enighetensVirkning`](../../kjerne/utledning/utled.ts), [`kanInngaaIEo`](../../kjerne/spor/forhold/utledning.ts) |
+| GR-19 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts), [`enighetensVirkning`](../../kjerne/utledning/predikater.ts), [`kanInngaaIEo`](../../kjerne/spor/forhold/utledning.ts) |
 | GR-20 | [`utledSporene`](../../kjerne/utledning/utled.ts), [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts) |
-| GR-21 | [`enighetensVirkning`](../../kjerne/utledning/utled.ts), [`forholdetErAvklart`](../../kjerne/spor/forhold/frysing.ts), [`kraveneErAvgjort`](../../kjerne/utledning/utled.ts) |
-| GR-22 | [`enighetensVirkning`](../../kjerne/utledning/utled.ts), [`kraveneErAvgjort`](../../kjerne/utledning/utled.ts) |
+| GR-21 | [`enighetensVirkning`](../../kjerne/utledning/predikater.ts), [`forholdetErAvklart`](../../kjerne/spor/forhold/frysing.ts), [`kraveneErAvgjort`](../../kjerne/utledning/predikater.ts) |
+| GR-22 | [`enighetensVirkning`](../../kjerne/utledning/predikater.ts), [`kraveneErAvgjort`](../../kjerne/utledning/predikater.ts) |
 | GR-23 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts) |
-| GR-24 | [`godkjennerHeleKravet`](../../kjerne/frosset/standpunkt.ts), [`enighetensVirkning`](../../kjerne/utledning/utled.ts) |
+| GR-24 | [`godkjennerHeleKravet`](../../kjerne/frosset/standpunkt.ts), [`enighetensVirkning`](../../kjerne/utledning/predikater.ts) |
 | GR-25 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts), [`godkjennerHeleKravet`](../../kjerne/frosset/standpunkt.ts) |
 | GR-26 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts), [`godkjennerHeleKravet`](../../kjerne/frosset/standpunkt.ts) |
 | GR-27 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts), [`godkjennerHeleKravet`](../../kjerne/frosset/standpunkt.ts) |
 | GR-28 | [`trekkAvPaaberopelsenErSperret`](../../kjerne/spor/forhold/utledning.ts), [`blirEndringsordre`](../../kjerne/spor/forhold/frysing.ts), [`trekkAvPaaberopelsen`](../../kjerne/spor/forhold/kommando.ts) |
 | GR-29 | [`utledSporene`](../../kjerne/utledning/utled.ts), [`trekkAvPaaberopelsenErSperret`](../../kjerne/spor/forhold/utledning.ts), [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts) |
-| GR-30 | [`utledSporene`](../../kjerne/utledning/utled.ts), [`ikkeErstattet`](../../kjerne/utledning/utled.ts), [`grunnerFraForholdet`](../../kjerne/spor/forhold/frysing.ts) |
-| GR-31 | [`kontrollerSvar`](../../kjerne/kommandoer/nyttelast.ts), [`strid`](../../kjerne/utledning/utled.ts) |
-| GR-32 | [`kontrollerSvar`](../../kjerne/kommandoer/nyttelast.ts), [`strid`](../../kjerne/utledning/utled.ts) |
-| GR-33 | [`utled`](../../kjerne/utledning/utled.ts), [`kraveneErAvgjort`](../../kjerne/utledning/utled.ts) |
+| GR-30 | [`utledSporene`](../../kjerne/utledning/utled.ts), [`ikkeErstattet`](../../kjerne/utledning/gjeldende.ts), [`grunnerFraForholdet`](../../kjerne/spor/forhold/frysing.ts) |
+| GR-31 | [`kontrollerSvar`](../../kjerne/kommandoer/nyttelast.ts), [`strid`](../../kjerne/utledning/registreringen.ts) |
+| GR-32 | [`kontrollerSvar`](../../kjerne/kommandoer/nyttelast.ts), [`strid`](../../kjerne/utledning/registreringen.ts) |
+| GR-33 | [`utled`](../../kjerne/utledning/utled.ts), [`kraveneErAvgjort`](../../kjerne/utledning/predikater.ts) |
 | GR-34 | [`utdypningIForholdet`](../../kjerne/spor/forhold/kommando.ts) |
 | GR-35 | [`endringsordretekst`](../../kjerne/spor/forhold/tekst.ts) |
 | GR-36 | [`korrigering`](../../kjerne/spor/forhold/kommando.ts), [`kontrollerKorrigering`](../../kjerne/spor/forhold/kommando.ts), [`opplysningerOmDatoen`](../../kjerne/spor/forhold/utledning.ts) |
 | GR-37 | [`datosperre`](../../kjerne/spor/forhold/kommando.ts), [`forholdstekst`](../../kjerne/spor/forhold/tekst.ts) |
-| GR-38 | [`rettingen`](../../kjerne/kommandoer/rettingen.ts), [`kontrollerRettingen`](../../kjerne/kommandoer/nyttelast.ts), [`datoEtterRettingene`](../../kjerne/utledning/rettingen.ts), [`datoenSomGjelder`](../../kjerne/utledning/utled.ts), [`utsagnstekst`](../../kjerne/frosset/brevtekst.ts), [`gitt`](../../kjerne/frosset/brevdeler.ts) |
-| KA-35 | [`strid`](../../kjerne/utledning/utled.ts) |
-| KA-36 | [`strid`](../../kjerne/utledning/utled.ts) |
-| KA-37 | [`strid`](../../kjerne/utledning/utled.ts) |
-| KA-39 | [`strid`](../../kjerne/utledning/utled.ts), [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts) |
-| KA-40 | [`strid`](../../kjerne/utledning/utled.ts) |
-| KA-41 | [`strid`](../../kjerne/utledning/utled.ts) |
+| GR-38 | [`rettingen`](../../kjerne/kommandoer/rettingen.ts), [`kontrollerRettingen`](../../kjerne/kommandoer/nyttelast.ts), [`datoEtterRettingene`](../../kjerne/utledning/rettingen.ts), [`datoenSomGjelder`](../../kjerne/utledning/dagene.ts), [`utsagnstekst`](../../kjerne/frosset/brevtekst.ts), [`gitt`](../../kjerne/frosset/brevdeler.ts) |
+| KA-35 | [`strid`](../../kjerne/utledning/registreringen.ts) |
+| KA-36 | [`strid`](../../kjerne/utledning/registreringen.ts) |
+| KA-37 | [`strid`](../../kjerne/utledning/registreringen.ts) |
+| KA-39 | [`strid`](../../kjerne/utledning/registreringen.ts), [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts) |
+| KA-40 | [`strid`](../../kjerne/utledning/registreringen.ts) |
+| KA-41 | [`strid`](../../kjerne/utledning/registreringen.ts) |
 | VS-01 | [`formfeil`](../../kjerne/kommandoer/kommando.ts), [`lesDokument`](../../kjerne/format/leser.ts) |
 | VS-05 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts), [`henvisning`](../../kjerne/kommandoer/forutsetninger.ts) |
 | VS-06 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts), [`nyttelastkontroll`](../../kjerne/kommandoer/nyttelast.ts) |
 | VS-07 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts), [`nyttelastkontroll`](../../kjerne/kommandoer/nyttelast.ts) |
 | VS-08 | [`kravpostvarslene`](../../kjerne/spor/vederlag/utledning.ts), [`kravpostvarseletStrider`](../../kjerne/spor/vederlag/utledning.ts) |
 | VS-09 | [`medVarslene`](../../kjerne/spor/vederlag/kommando.ts), [`vedleggetErEtVarsel`](../../kjerne/spor/vederlag/kommando.ts) |
-| KA-50 | [`dokumentasjonIBrevet`](../../kjerne/utledning/utled.ts), [`registreringenStrider`](../../kjerne/utledning/utled.ts), [`kravSomVarsler`](../../kjerne/utledning/utled.ts), [`merknader`](../../kjerne/utledning/visning.ts) |
+| KA-50 | [`dokumentasjonIBrevet`](../../kjerne/utledning/registreringen.ts), [`registreringenStrider`](../../kjerne/utledning/registreringen.ts), [`kravSomVarsler`](../../kjerne/utledning/varslene.ts), [`merknader`](../../kjerne/utledning/visning.ts) |
 | KA-51 | [`tekstavvik`](../../kjerne/kommandoer/skriving.ts) |
 | KA-55 | [`kravposteneStrider`](../../kjerne/spor/vederlag/utledning.ts) |
 | KA-56 | [`hindrerSvarPaaKravet`](../../kjerne/spor/vederlag/kommando.ts), [`kravpostvurderinger`](../../kjerne/spor/vederlag/frysing.ts) |
 | KA-57 | [`fristeneStrider`](../../kjerne/spor/frist/utledning.ts), [`fristIkkeRegistrert`](../../kjerne/spor/frist/kommando.ts) |
 | KA-58 | [`saerskiltStrider`](../../kjerne/spor/vederlag/utledning.ts) |
-| KA-60 | [`kravversjoneneKravetProevesMot`](../../kjerne/utledning/utled.ts), [`kravpostsperre`](../../kjerne/spor/vederlag/kommando.ts), [`kravpostvarslene`](../../kjerne/spor/vederlag/utledning.ts), [`varslerIEldreKrav`](../../kjerne/spor/vederlag/utledning.ts), [`fristsperre`](../../kjerne/spor/frist/kommando.ts), [`kategorisperre`](../../kjerne/spor/forhold/kommando.ts), [`datosperre`](../../kjerne/spor/forhold/kommando.ts) |
+| KA-60 | [`kravversjoneneKravetProevesMot`](../../kjerne/utledning/gjeldende.ts), [`kravpostsperre`](../../kjerne/spor/vederlag/kommando.ts), [`kravpostvarslene`](../../kjerne/spor/vederlag/utledning.ts), [`varslerIEldreKrav`](../../kjerne/spor/vederlag/utledning.ts), [`fristsperre`](../../kjerne/spor/frist/kommando.ts), [`kategorisperre`](../../kjerne/spor/forhold/kommando.ts), [`datosperre`](../../kjerne/spor/forhold/kommando.ts) |
 | KA-61 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts), [`henvisningenIInnlegget`](../../kjerne/kommandoer/nyttelast.ts) |
 <!-- sporbarhet:slutt -->
 

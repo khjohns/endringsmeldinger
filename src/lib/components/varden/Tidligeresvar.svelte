@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
   import type { Spor } from '#kjerne/typer.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import Kravkort from './Kravkort.svelte';
   import Melding from './Melding.svelte';
   import type { Brevet, Sideprops } from './lesing';

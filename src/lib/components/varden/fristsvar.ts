@@ -13,7 +13,7 @@ import {
   foresporselenISvaret,
   innsigelseneIFristen,
 } from '#lib/kjernesak/fristsvar.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { definert, kravetSvaretGjelder, standpunktet, svarbrevet } from './kommandoer';
 import type { Krav, Svar } from '#kjerne/typer.ts';
 import { HJEMMEL } from '#kjerne/format/format.ts';

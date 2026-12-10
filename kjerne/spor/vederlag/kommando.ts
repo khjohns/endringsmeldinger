@@ -90,15 +90,14 @@ import {
   type Svar,
   type Vederlagsvarselhjemmel,
 } from '../../typer.ts';
+import { datoenSomGjelder } from '../../utledning/dagene.ts';
 import {
-  datoenSomGjelder,
   kravversjoneneKravetProevesMot,
   kravversjonenPaaDagen,
-  varseletFoerBrevet,
   varselEtter3412KrevesIkke,
-  varseletForNyttSvar,
-  type Utledning,
-} from '../../utledning/utled.ts';
+} from '../../utledning/gjeldende.ts';
+import type { Utledning } from '../../utledning/typer.ts';
+import { varseletFoerBrevet, varseletForNyttSvar } from '../../utledning/varslene.ts';
 import {
   innsigelseneFoer,
   svarenePaaKravFoer,

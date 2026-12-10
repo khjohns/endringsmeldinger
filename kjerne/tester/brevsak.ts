@@ -26,7 +26,7 @@ import {
 } from '../kommandoer/skriving.ts';
 import { P1, medKravpostIder, medSvaretUtenforLoesningen, mellomlager } from './klient.ts';
 import type { Avsnitt, Brevhode, Journalrad, Krav, Opplysning, Part, Sakskode } from '../typer.ts';
-import type { Utledning } from '../utledning/utled.ts';
+import type { Utledning } from '../utledning/typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 

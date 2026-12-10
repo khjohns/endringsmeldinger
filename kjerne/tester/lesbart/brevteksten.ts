@@ -383,13 +383,13 @@ export const BREVTEKSTEN: Lesbar[] = [
       'frosset/linje.ts',
       'frosset/standpunkt.ts',
       'frosset/utregning.ts',
-      'utledning/utled.ts',
       'kommandoer/standpunkter.ts',
       'kommandoer/forutsetninger.ts',
       'kommandoer/kommando.ts',
       'kommandoer/nyttelast.ts',
       'kommandoer/skriving.ts',
       'kommandoer/lag.ts',
+      'utledning/kontroller.ts',
     ],
   ],
   [
@@ -590,7 +590,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'Sporutledning',
     'predikat',
     'subsidiaer',
-    ['kommandoer/skriving.ts:brevtekstFor', 'utledning/utled.ts:standpunktetErSubsidiaert'],
+    ['kommandoer/skriving.ts:brevtekstFor', 'utledning/predikater.ts:standpunktetErSubsidiaert'],
   ],
   // GR-U26: forbeholdet for ubesvart forhold skrives ikke når forholdet er avklart ved frafall.
   [
@@ -772,7 +772,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'Krav',
     'relasjon',
     'dokument',
-    ['utledning/utled.ts:datoenDetBleSendt', 'utledning/utled.ts:utledSporene.sendt'],
+    ['utledning/dagene.ts:datoenDetBleSendt', 'utledning/utled.ts:utledSporene.sendt'],
   ],
   ['Forholdsinnhold', 'utsagn', 'datoer', ['frosset/brevtekst.ts', 'spor/forhold/tekst.ts']],
   [

@@ -1,6 +1,6 @@
 import { brevmerking, medSakskode } from '#kjerne/frosset/brevtittel.ts';
 import { sakensKode } from '#kjerne/frosset/tekst.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
 import { brevene } from './lesing';
 

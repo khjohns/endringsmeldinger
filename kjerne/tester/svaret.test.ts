@@ -24,7 +24,7 @@ import {
   kraveneErAvgjort,
   standpunktetErSubsidiaert,
   venterPaaSvar,
-} from '../utledning/utled.ts';
+} from '../utledning/predikater.ts';
 import { kanInngaaIEo } from '../spor/forhold/utledning.ts';
 import { visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';

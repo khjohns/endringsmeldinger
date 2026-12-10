@@ -51,7 +51,7 @@ export const TILLATTE_STANDPUNKTER_I_VEDERLAGET: { art: Standpunktsart; paakrevd
 /**
  * Svaret gjelder et varsel i vederlaget som står alene, ikke en kravversjon: det har ikke
  * standpunktet til beløpet (VS-U79, VS-U87 punkt 30–32). Formatet kontrollerer formen, og
- * utledningen at svaret gjelder et varsel (`kontrollerSvarPaaVarselet` i `utledning/utled.ts`).
+ * utledningen at svaret gjelder et varsel (`kontrollerSvarPaaVarselet` i `utledning/kontroller.ts`).
  */
 export const svaretGjelderEtVarsel = (svar: Pick<Svar, 'standpunkter'>): boolean =>
   svar.standpunkter.length > 0 &&

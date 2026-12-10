@@ -16,7 +16,7 @@ import {
   vurder,
 } from '../../kjerne/kommandoer/skriving.ts';
 import type { Journalrad, Spor } from '../../kjerne/typer.ts';
-import type { Utledning } from '../../kjerne/utledning/utled.ts';
+import type { Utledning } from '../../kjerne/utledning/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { fristgrunnlaget, fullmaktsverdi, type Fristgrunnlag } from '../fullmakt.ts';
 import type { Fristtabell } from '../kontraktsfrister.ts';

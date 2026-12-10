@@ -8,7 +8,7 @@ import { sakenPaaDagen } from '#kjerne/utledning/rettingen.ts';
 
 /** Koblingen mellom punktet i brevet og spørsmålet i fristsvaret, som kjernen eier (#2234). */
 export { fristpunktForSpoersmaal, fristspoersmaalForPunkt } from '#kjerne/spor/frist/kommando.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 
 /**
  * Forespørselen etter punkt 33.6.2 svaret tar stilling til, eller `null` når svaret ikke har et

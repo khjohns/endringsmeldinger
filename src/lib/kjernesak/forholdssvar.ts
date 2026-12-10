@@ -4,7 +4,7 @@
 
 import { innsigelseneFoer } from '#kjerne/utledning/innsigelser.ts';
 import { sakenPaaDagen } from '#kjerne/utledning/rettingen.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 
 /**
  * Byggherrens innsigelser etter § 32.2 før et svar sendt `sendt`, som et svar lagt til leses med

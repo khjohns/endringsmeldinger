@@ -14,7 +14,7 @@
   import Standpunktliste from './Standpunktliste.svelte';
   import { utenKr, VEDERLAGET } from './tekster';
   import { postIRaden, type KravetOgSvaret } from './vederlagsoversikt';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
 
   let {
     k,

@@ -14,7 +14,7 @@ import { innsigelserSvaretLesesMed, ulikeVirkninger, virkninger } from '../fross
 import { utledJournal } from '../kommandoer/skriving.ts';
 import { forskyvningIBrevet } from '../spor/vederlag/visning.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
-import { paaberopelseFor } from '../utledning/utled.ts';
+import { paaberopelseFor } from '../utledning/predikater.ts';
 import { visning } from '../utledning/visning.ts';
 import { SPOR, type Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';

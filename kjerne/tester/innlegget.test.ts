@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
-import { sporetErLukket } from '../utledning/utled.ts';
+import { sporetErLukket } from '../utledning/predikater.ts';
 import { KJERNE } from '../versjon.ts';
 import { innholdssummen, medKravpostIder } from './klient.ts';
 import { SOM_BREV } from './brevet.ts';

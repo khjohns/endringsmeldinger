@@ -13,7 +13,7 @@
   import { untrack } from 'svelte';
   import { dager } from '#kjerne/frosset/tekst.ts';
   import { betegnelsen, hindringenEtter, innholdIFristen } from '#kjerne/spor/frist/format.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { fristeneIKravetStrider } from '#lib/kjernesak/fristsvar.ts';
   import {
     nesteKravErDetFoerste,

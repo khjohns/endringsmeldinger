@@ -6,11 +6,8 @@
  */
 
 import type { Krav, Kravspor } from '#kjerne/typer.ts';
-import {
-  kravversjoneneKravetProevesMot,
-  sendtFoerSisteKrav,
-  type Utledning,
-} from '#kjerne/utledning/utled.ts';
+import { kravversjoneneKravetProevesMot, sendtFoerSisteKrav } from '#kjerne/utledning/gjeldende.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 
 /** Kravversjonene kravet prøves mot (`tidligere`), de andre i sporet (`andre`), og den siste av dem
  * kravet prøves mot (`utgangspunkt`). */

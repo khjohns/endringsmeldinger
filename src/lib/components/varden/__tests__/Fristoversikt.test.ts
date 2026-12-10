@@ -11,7 +11,7 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { minnebane } from '#kjerne/tester/bane.ts';
 import { SOM_BREV } from '#kjerne/tester/brevet.ts';
 import { PAABEROPELSE, sak, svar } from '#kjerne/tester/brevsak.ts';
