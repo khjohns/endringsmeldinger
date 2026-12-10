@@ -401,12 +401,8 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     }
   }
 
-  /**
-   * Om kunnskapsdatoen etter § 34.1.3 i kommandoen er etter datoen brevet sendes eller ble
-   * sendt, med kjernens predikat (VS-U83, #2821). `false` før saken er lastet.
-   */
+  /** VS-U83, #2821: `kunnskapsdatoEtterBrevet` i kjernen. */
   function kunnskapsdatoEtterBrevet(k: Kommando, brevetsDato: string): boolean {
-    if (!utledning) return false;
     try {
       return kunnskapsdatoEtterBrevetIKjernen(k, brevetsDato) !== null;
     } catch (e) {

@@ -38,7 +38,7 @@
   } from './kommandoer';
   import { brevMedUtsagn, brevene, brevet, rettetDato, standpunktene } from './lesing';
   import type { Innsigelsen } from './svarlagene';
-  import { manglene, stilt, ubesvart, ugyldig } from './svarskjema';
+  import { manglene, stilt, ubesvart, ugyldig, valgfri } from './svarskjema';
   import {
     grunntekst,
     HANDLINGENE,
@@ -133,6 +133,9 @@
   const varselUgyldig = $derived(ugyldig(lagenePaaVarselet, 'varslet_i_tide'));
   const justeringUgyldig = $derived(ugyldig(lagenePaaVarselet, 'godtar_justering'));
   const hovedvarselUgyldig = $derived(ugyldig(lagenePaaVarselet, 'hovedkrav_varslet_i_tide'));
+  const varselValgfri = $derived(valgfri(lagenePaaVarselet, 'varslet_i_tide'));
+  const justeringValgfri = $derived(valgfri(lagenePaaVarselet, 'godtar_justering'));
+  const hovedvarselValgfri = $derived(valgfri(lagenePaaVarselet, 'hovedkrav_varslet_i_tide'));
   // OV-U32, VS-U4: det varselet og justeringen gjelder hvis, lest av kjernen, også før de er
   // besvart (`utfyltVarselsvalg`).
   const utfylt = $derived(
@@ -218,21 +221,21 @@
       : []),
     ...punkteneForVarselet,
   ]);
-  // VS-U110 står i `ugyldig` ved `varslet_i_tide` fra kjernen, med samme predikat som sendingen.
+  // VS-U110: `utenInnsigelseAvvisning` i `nyttelast.ts`.
   const mangler = $derived(
     manglene(uid, [
-      {
-        felt: 'varsel-standpunkt',
-        post: null,
-        tekst:
-          hjemmel === '34.4' && varselUbesvart ? VARSELSVARET.manglerInnsigelse : null,
-      },
       ...(varselStilt
         ? [
             {
               felt: 'varsel',
               post: null,
-              tekst: varselUbesvart ? SKJEMA.manglerITide : varselUgyldig ? VARSELSVARET.utenInnsigelse : null,
+              tekst: varselUbesvart
+                ? hjemmel === '34.4'
+                  ? VARSELSVARET.manglerInnsigelse
+                  : SKJEMA.manglerITide
+                : lagenePaaVarselet?.ugyldig.some((x) => x.spoersmaal === 'varslet_i_tide')
+                  ? VARSELSVARET.utenInnsigelse
+                  : null,
             },
           ]
         : []),
@@ -397,9 +400,9 @@
         bind:varsletITide={valg.varsletITide}
         bind:godtarJustering={valg.godtarJustering}
         ikkeGitt={false}
-        varselValgfri={!varselUbesvart && lagenePaaVarselet !== null}
+        {varselValgfri}
         varselFeil={feil(`${uid}-varsel`)}
-        justeringValgfri={!justeringUbesvart && lagenePaaVarselet !== null}
+        {justeringValgfri}
         justeringFeil={feil(`${uid}-justering`)}
         {foranVarselet}
         {foranJusteringen}
@@ -431,7 +434,7 @@
           }
           godtarJustering={null}
           ikkeGitt={false}
-          varselValgfri={!hovedvarselUbesvart && lagenePaaVarselet !== null}
+          varselValgfri={hovedvarselValgfri}
           varselFeil={feil(`${uid}-hovedvarsel`)}
           justeringValgfri={true}
           vis="varselet"

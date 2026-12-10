@@ -61,6 +61,17 @@ export const stilt = <S extends string>(
 ): boolean => lag?.stilt.some((x) => x.spoersmaal === spoersmaal && x.gjelder === gjelder) ?? true;
 
 /**
+ * Om kjernen sier at spørsmålet er valgfri (`valgfri` i svaret på et varsel, #2821): stilt, men
+ * ikke påkrevd. `false` uten lag.
+ */
+export const valgfri = <S extends string>(
+  lag: { valgfri?: readonly { spoersmaal: S; gjelder?: string }[] } | null,
+  spoersmaal: S,
+  gjelder?: string
+): boolean =>
+  lag?.valgfri?.some((x) => x.spoersmaal === spoersmaal && x.gjelder === gjelder) ?? false;
+
+/**
  * Om standpunktet om rettidighet etter `hjemmel` i utkastet ikke står i brevet (`iBrevet` i
  * `Utkastlag`, VS-U108). Punktet har da ikke noe felt for begrunnelsen (#2736). `false` uten lag.
  */

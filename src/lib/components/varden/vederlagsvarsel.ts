@@ -37,12 +37,18 @@ export function kunnskapsdatoEtterBrevetIRaden(
   etterBrevet: KunnskapsdatoEtterBrevet | null
 ): boolean {
   if (r.hjemmel !== '34.1.3' || !r.klarOver || !sendes || !etterBrevet) return false;
-  const kommando = (v.utenfor
-    ? { type: 'varsel', varsler: [{ hjemmel: '34.1.3' as const, klar_over_utgiftene: r.klarOver }], sendt: sendes }
-    : {
-        type: 'send_varsel',
-        varsler: [{ hjemmel: '34.1.3' as const, klar_over_utgiftene: r.klarOver }],
-      }) as Kommando;
+  const kommando = (
+    v.utenfor
+      ? {
+          type: 'varsel',
+          varsler: [{ hjemmel: '34.1.3' as const, klar_over_utgiftene: r.klarOver }],
+          sendt: sendes,
+        }
+      : {
+          type: 'send_varsel',
+          varsler: [{ hjemmel: '34.1.3' as const, klar_over_utgiftene: r.klarOver }],
+        }
+  ) as Kommando;
   return etterBrevet(kommando, sendes);
 }
 
@@ -163,7 +169,7 @@ export function manglerIVarslingen(
   navnet: (r: Varselrad) => string,
   sendes: string | null,
   tilbudt: readonly Vederlagsvarselhjemmel[],
-  etterBrevet: KunnskapsdatoEtterBrevet | null = null
+  etterBrevet: KunnskapsdatoEtterBrevet
 ): Mangel[] {
   const ut: Mangel[] = [];
   if (!v.rader.length)

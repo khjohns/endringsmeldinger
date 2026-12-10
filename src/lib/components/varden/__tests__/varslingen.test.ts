@@ -78,7 +78,7 @@ describe('kommandoen for varslene (BF-37)', () => {
 describe('det som mangler (BF-37)', () => {
   it('et varsel etter punkt 34.3.3 eller 34.4 fra løsningen må ha beskrivelsen, og ved registrering ikke (U-3, VS-U96 punkt 27, VS-U105)', () => {
     const v = startvarsling('34.3.3', false);
-    expect(manglerIVarslingen(v, 'x', navnet, '2026-11-26', ALLE)).toEqual([
+    expect(manglerIVarslingen(v, 'x', navnet, '2026-11-26', ALLE, etterBrevet)).toEqual([
       {
         felt: 'x-arbeid-varsel-1',
         post: 'varsel-1',
@@ -90,23 +90,23 @@ describe('det som mangler (BF-37)', () => {
     v.utenfor.vedlegg = [
       { vedlegg_id: 'v1', filnavn: 'a.pdf', innhold_sha256: 'a', stoerrelse: 1 },
     ];
-    expect(manglerIVarslingen(v, 'x', navnet, '2026-11-03', ALLE)).toEqual([]);
+    expect(manglerIVarslingen(v, 'x', navnet, '2026-11-03', ALLE, etterBrevet)).toEqual([]);
   });
 
   it('et brev uten varsler sendes ikke («Ugyldig valg og avbrudd» i BF-37)', () => {
     const v = startvarsling('34.4', false);
     v.rader = [];
-    expect(manglerIVarslingen(v, 'x', navnet, '2026-11-26', ALLE).map((m) => m.felt)).toEqual([
-      'x-legg-til',
-    ]);
+    expect(
+      manglerIVarslingen(v, 'x', navnet, '2026-11-26', ALLE, etterBrevet).map((m) => m.felt)
+    ).toEqual(['x-legg-til']);
   });
 
   it('en dato etter punkt 34.1.3 etter datoen brevet sendes, stoppes ved feltet, og samme dag går (U-6 i BF-48, VS-U83)', () => {
     const v = startvarsling('34.1.3', false);
     v.rader[0]!.klarOver = '2026-11-27';
-    expect(manglerIVarslingen(v, 'x', navnet, '2026-11-26', ALLE, etterBrevet).map((m) => m.felt)).toEqual([
-      'x-klar-over-varsel-1',
-    ]);
+    expect(
+      manglerIVarslingen(v, 'x', navnet, '2026-11-26', ALLE, etterBrevet).map((m) => m.felt)
+    ).toEqual(['x-klar-over-varsel-1']);
     v.rader[0]!.klarOver = '2026-11-26';
     expect(manglerIVarslingen(v, 'x', navnet, '2026-11-26', ALLE, etterBrevet)).toEqual([]);
   });
@@ -144,7 +144,7 @@ describe('et varsel kjernen ikke tilbyr slik det gis nå (D-2 i BF-37)', () => {
   it('står i raden med bestemmelsen og stoppes ved feltet', () => {
     const v = startvarsling('34.1.2', false);
     expect(hjemlerForRaden(v, v.rader[0]!, ['34.4'])).toEqual(['34.4', '34.1.2']);
-    expect(manglerIVarslingen(v, 'x', navnet, '2026-11-26', ['34.4'])).toEqual([
+    expect(manglerIVarslingen(v, 'x', navnet, '2026-11-26', ['34.4'], etterBrevet)).toEqual([
       expect.objectContaining({ felt: 'x-hjemmel-varsel-1', post: 'varsel-1' }),
     ]);
   });

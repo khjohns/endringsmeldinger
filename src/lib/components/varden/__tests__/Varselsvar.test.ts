@@ -1057,16 +1057,61 @@ describe('svaret bare på varselet når fristkravet selv er varselet etter punkt
   });
 });
 
-describe('to mangler i samme svar vises ved hvert felt og øverst (MM-U32, #2821)', () => {
-  it('svaret på varselet etter punkt 34.1.3 viser mangelen ved varselet og ved hovedvarselet', async () => {
+describe('mangler i samme svar vises ved feltet og øverst (MM-U32, #2821)', () => {
+  it('svaret på varselet etter punkt 34.1.3 viser «Velg om varselet kom i tide» ved varselet', async () => {
     const journal = medVarselOmVederlaget('34.1.3');
     const sendt = await svarskjemaet(journal);
     await seBrevet();
     expect(sendt).toHaveLength(0);
-    // Øverst i skjemaet (oppsummeringen) og ved hvert felt.
-    expect(
-      screen.getByRole('link', { name: 'Velg om varselet kom i tide.' })
-    ).toBeInTheDocument();
+    // Øverst i skjemaet (oppsummeringen) og ved feltet.
+    expect(screen.getByRole('link', { name: 'Velg om varselet kom i tide.' })).toBeInTheDocument();
     expect(screen.getAllByText('Velg om varselet kom i tide.').length).toBe(2);
+  });
+});
+
+describe('valgfri og mangler leses fra kjernen (#2821)', () => {
+  it('et besvart påkrevd spørsmål etter punkt 34.1.2 viser ikke «Valgfri» eller «Fjern»', async () => {
+    const journal = medVarselOmVederlaget('34.1.2');
+    await svarskjemaet(journal);
+    await radio('Kom for sent');
+    await seBrevet();
+    // «Valgfri» kan stå ved et annet felt (f.eks. begrunnelse); det påkrevde spørsmålet
+    // om rettidigheten skal ikke bære det. Sjekk at spørsmålet «Kom varselet i tide?»
+    // ikke er merket valgfri.
+    const gruppe = screen.getByRole('group', { name: /Kom varselet i tide/ });
+    expect(gruppe.textContent).not.toMatch(/Valgfri/);
+    expect(screen.queryByRole('button', { name: 'Fjern' })).toBeNull();
+  });
+
+  it('justeringen etter punkt 34.3.3 er påkrevd og viser ikke «Valgfri» når den er besvart', async () => {
+    const journal = medVarsel('34.3.3');
+    await svarskjemaet(journal);
+    await radio('Godtar justeringen');
+    const gruppe = screen.getByRole('group', { name: /Godtar du justeringen av enhetsprisene/ });
+    expect(gruppe.textContent).not.toMatch(/Valgfri/);
+  });
+
+  it('et ubesvart svar etter punkt 34.4 viser én mangel, ikke «Velg om varselet kom i tide»', async () => {
+    const journal = medVarsel('34.4');
+    const sendt = await svarskjemaet(journal);
+    await seBrevet();
+    expect(sendt).toHaveLength(0);
+    expect(screen.queryByText('Velg om varselet kom i tide.')).toBeNull();
+    expect(
+      screen.getByRole('link', {
+        name: 'Ingenting å sende. Varselet krever ikke svar. Gjør gjeldende at det kom for sent, eller forkast utkastet.',
+      })
+    ).toBeInTheDocument();
+  });
+
+  it('svar på varselet etter punkt 34.4 med «i tide» uten stående innsigelse viser ikke teksten for VS-U110', async () => {
+    // Etter § 34.4 tilbys ikke «i tide» som valg (VS-U63); svaret på varselet etter § 34.4
+    // uten innsigelse viser «Ingenting å sende», se testen over. VS-U110-teksten hører til
+    // hjemlene der «i tide» er et reelt valg (#2821).
+    const journal = medVarsel('34.4');
+    const sendt = await svarskjemaet(journal);
+    await seBrevet();
+    expect(sendt).toHaveLength(0);
+    expect(screen.queryByText(/Ingenting å sende\. Byggherren trenger ikke svare/)).toBeNull();
   });
 });
