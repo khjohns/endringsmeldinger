@@ -134,15 +134,16 @@ Kommandoene for testene, typesjekkene og verktøykjeden, og omveiene i skyøkta,
 
 Brytes en av disse, er det en sikkerhetsfeil uansett hvor liten endringen så ut.
 De gjelder hver serverinngang, også en som ikke er bygget ennå. Mekanismene, og det
-TS-serveren mangler, står i [`.claude/rules/tilgang.md`](.claude/rules/tilgang.md).
+TS-serveren mangler, og begrunnelsene, står i
+[`.claude/rules/tilgang.md`](.claude/rules/tilgang.md).
 
 - **Hver serverinngang krever innlogget sesjon og tilgang til prosjektet, og
   eventuelt kontraktsrolle.** Hver inngang står i et register med kravene sine. En
   inngang uten sesjon, uten prosjekt eller uten kontraktsrolle har en skriftlig
   begrunnelse der, og en test feiler for en inngang som verken har kontrollen eller
   begrunnelsen.
-- **CSRF håndheves inne i autentiseringen** for hver inngang med sesjon, bevisst,
-  slik at en ny mutasjonsinngang ikke kan glemme den. Ikke flytt den ut. En inngang
+- **CSRF håndheves inne i autentiseringen** for hver inngang med sesjon. Ikke flytt
+  den ut. En inngang
   uten sesjon, som webhooken og innloggingen, har sitt eget vern og står i registeret.
 - **`aktor_id`, `aktor_rolle`, `aktor_team_id`, `tidsstempel` og `event_id` kommer
   aldri fra klienten.** En kommando har ingen aktør, ID eller tidspunkt, og en kropp
@@ -151,34 +152,26 @@ TS-serveren mangler, står i [`.claude/rules/tilgang.md`](.claude/rules/tilgang.
   rolle eller en identitet klienten oppgir.
 - **Journalen bærer `aktor_id`, aldri et personnavn — og bare én form.**
   Verdien er `app_users.id`, punktum, også for en Catenda-forfatter. Samme person
-  skal ha én brukerrad: innloggingen, behandlingen av webhooken og
-  medlemssynkroniseringen løser en Catenda-identitet gjennom
-  `koe.resolve_identity`, med samme issuer og samme normaliserte subjekt. En ny vei
-  inn gjør det samme. Lar identiteten seg ikke avgjøre, skrives ingen hendelse —
-  fail-closed, som for kontraktssiden. Navnet slås opp ved visning, og et oppslag
-  som feiler, skal falle tilbake til identiteten og aldri velte tidslinjen eller
-  brevet. En hendelse er append-only, så en andre verdiform kan aldri rettes igjen.
-  Unntatt er navnene i brevhodet og underskriften, som fryses med brevet i
+  skal ha én brukerrad: hver vei inn løser en Catenda-identitet gjennom
+  `koe.resolve_identity`, med samme issuer og samme normaliserte subjekt. Lar
+  identiteten seg ikke avgjøre, skrives ingen hendelse — fail-closed. Navnet slås
+  opp ved visning, og et oppslag som feiler, skal falle tilbake til identiteten og
+  aldri velte tidslinjen eller brevet. Unntatt er navnene i brevhodet og underskriften, som fryses med brevet i
   journalen ([LV-U64](docs/plans/vedtak.md#lv-u64),
   [LV-U67](docs/plans/vedtak.md#lv-u67) og [LV-U69](docs/plans/vedtak.md#lv-u69)).
   `aktor_id` er fortsatt den eneste formen for aktørens identitet på
   hendelsen, og resten av invarianten står.
 - **Interne notater og utkast er fail-closed.** Uten entydig team finnes det ikke noe
   å lese eller skrive, heller ikke for forfatteren. Unntaket er at godkjenneren ser
-  pakken mens den er åpen, aldri notatene (GFK-U9). Notatet ligger i `koe.notat`, ikke
-  i journalen (MS-05): det er ikke et kontraktsvarsel, det flytter ikke sakens versjon,
-  og det kan slettes. Når tidslinjen fletter notatene og journalen, gjelder
+  pakken mens den er åpen, aldri notatene (GFK-U9). Når tidslinjen fletter notatene og journalen, gjelder
   skjermingsfilteret begge.
 - **Prosjektgrensen må håndheves ved hvert lesepunkt**, også for saker det refereres
   til. Klientoppgitte relasjoner skal ikke utvide tilgangen.
 - **Det finnes ikke noe defaultprosjekt.** Mangler `X-Project-ID`, er prosjektet
   *ukjent* — ikke `oslobygg` — og kallere skal behandle det som «ingen
-  tilgang». `prosjekt_id` er `NOT NULL` uten default på `koe.hendelse` og
-  `koe.sak_metadata`. Skrivestiene stempler det fra autorisert kontekst. Gjeninnfører du en
-  fallback — også som et uskyldig
+  tilgang». Gjeninnfør ingen fallback, heller ikke som et uskyldig
   `prosjektId ?? "oslobygg"` i én sammenlikning, eller som et tomt filter som
-  «betyr alle» — blir attribusjonen uetterprøvbar igjen, og det lar seg ikke rette
-  i ettertid når ekte saker først finnes.
+  «betyr alle».
 
 ## Resonneringsregler
 
