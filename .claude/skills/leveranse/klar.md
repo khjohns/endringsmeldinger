@@ -5,14 +5,14 @@ PR-en meldes klar.
 
 ## Review og funn
 
-**Uavhengig review før en PR meldes klar er `/code-review` på egen diff** (`CLAUDE.md`), på
+**Uavhengig review før en PR meldes klar er `/code-review` på egen diff** (#484, #490), på
 nivå `high` når diffen rører serverinngangene, tilgang, CSRF, lagring, journalen
 eller migrasjonene, uansett språk, ellers `medium`. Får PR-en også review fra Codex eller
 Gemini, eller er den bygget av Codex, kjøres `/code-review` på nivå `low`, også når diffen
 rører sikkerheten. Security review kommer i tillegg som før (oppdragsgiver 28.11, «Low for
 alle», #1065). For en diff som bare rører
-`docs/`, skillene og `CLAUDE.md`, avgjør orkestratoren om `/code-review` er verdt
-det, og begrunner valget i én linje i PR-en (#1338). Endrer diffen utledningen eller reglene i domenet, kommer i
+`docs/`, skillene og `CLAUDE.md`, avgjør orkestratoren, eller økta selv når den ikke er
+orkestrert, om `/code-review` er verdt det, og begrunner valget i én linje i PR-en (#1338). Endrer diffen utledningen eller reglene i domenet, kommer i
 tillegg en review av samspillet mellom reglene, i ny kontekst og med reglene og
 bevis-sakene samlet, én gang per PR. Hvor reviewet og rettingene kjøres, står i
 [arbeidsøkt-skillen, «Review i byggeøkta»](../arbeidsokt/SKILL.md#tid-og-kontekst).
@@ -124,7 +124,7 @@ Et funn med P0 eller P1 rettes ikke i PR-en, når
   annet åpent issue. Da føres kravet som kommentar i det issuet, også når PR-en er «Del
   av» det issuet;
 - funnet sto før PR-en, utenfor funksjonene PR-en skriver eller endrer. Da blir et P0 et
-  eget issue (`CLAUDE.md`, «Hvor hva står»), og et P1 føres i ett
+  eget issue ([GitHub-skillen](../github/SKILL.md#reglene)), og et P1 føres i ett
   oppfølgingsissue per PR, med etiketten `review-oppfølging` og en sjekkliste. Ett issue
   per funn lages ikke (#649).
 
@@ -225,6 +225,6 @@ nivået for reviewet er ikke nok.
   kommando, resultat og kontrollert commit eller diff. Skill egne kjøringer fra
   historiske resultater. Kontroller som ikke er gjennomført eller ikke var
   tilgjengelige, oppgis uttrykkelig. Mangler en påkrevd sjekk eller review, er
-  PR-en fortsatt utkast. Restanser får issues etter `CLAUDE.md`, «Hvor hva står». Et issue gjør
+  PR-en fortsatt utkast. Restanser får issues etter [GitHub-skillen](../github/SKILL.md#reglene). Et issue gjør
   ikke et uoppfylt akseptkriterium oppfylt.
 

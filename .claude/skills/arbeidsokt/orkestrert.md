@@ -20,7 +20,7 @@ uten at oppdraget gjentar det:
   den og spør på samme måte.
 - **Hovedplanen og vedtaksregisteret.** Økta skriver ikke i hovedplanen,
   vedtaksregisteret eller vedtaksfila. I en orkestrert runde fører orkestratoren
-  vedtakene og merknadene i egne små PR-er (`CLAUDE.md`, «Hvor hva står», og
+  vedtakene og merknadene i egne små PR-er ([GitHub-skillen](../github/SKILL.md#pr-en) og
   [vedtaksskillen](../vedtak/SKILL.md#vedtaks-pr-en)).
 - **Feil utenfor oppdraget**, som ikke er reviewfunn, blir egne issues (regelen i
   `CLAUDE.md`). Økta løser en slik feil i samme PR med `Closes #n` bare når

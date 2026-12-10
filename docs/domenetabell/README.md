@@ -55,7 +55,13 @@ og beholdes; tabellen bestiller ingen omdøping.
 
 | Begrep | Betydning | I API og kode | Grunnlag |
 | --- | --- | --- | --- |
-| **Krav** | TEs formelle krav om vederlag eller frist. I sporet for forholdet heter det påberopelse, som ikke er et krav (oppdragsgiver 30.11, #2566). Koden og hendelsene bruker fortsatt «krav» for alle tre sporene (`gjeldendeKrav`, `grunnlag_*`) | Hendelsene `grunnlag_*`, `vederlag_krav_*`, `frist_krav_*` | CLAUDE.md |
+| **TE** / **BH** | Totalentreprenøren / byggherren. Kontraktens to sider. En side kan ha flere team, og skjerming går på team, ikke på side (`CLAUDE.md`, «Domenet») | `Part` i `kjerne/typer.ts` (`'TE' \| 'BH'`), `aktor_rolle` | Flyttet fra CLAUDE.md (#2827) |
+| **Sak** | Én endringssak, med en egen hendelsesstrøm | `sak_id`, `sakstype`, `koe.sak_metadata` | Flyttet fra CLAUDE.md (#2827) |
+| **Spor** | Forholdet TE påberoper, vederlag (penger) og frist (tid). Går parallelt i én sak. «Spor» er et ord i koden og vedtakene, ikke i visningen | `Spor` i `kjerne/typer.ts` (`'forhold' \| 'vederlag' \| 'frist'`); hendelsene `grunnlag_*`, `vederlag_*`, `frist_*` | Flyttet fra CLAUDE.md (#2827), [OV-U83](../plans/vedtak.md#ov-u83) |
+| **Varsel** | Formell melding med frist. For sent varsel kan prekludere kravet | Handlingen `varsle` i `kjerne/kommandoer/` | Flyttet fra CLAUDE.md (#2827) |
+| **Forsering** | Punkt 33.8. TE fremskynder arbeid etter avslått fristforlengelse | Sakstypen `forsering` | NS 8407 punkt 33.8; flyttet fra CLAUDE.md (#2827) |
+| **Internt notat** | Kun synlig for forfatterens eget team. Ikke et kontraktsvarsel og ikke en del av journalen | Tabellen `koe.notat` | MS-05, CLAUDE.md, «Sikkerhetsinvarianter»; flyttet fra CLAUDE.md (#2827) |
+| **Krav** | TEs formelle krav om vederlag eller frist. I sporet for forholdet heter det påberopelse, som ikke er et krav (oppdragsgiver 30.11, #2566). Koden og hendelsene bruker fortsatt «krav» for alle tre sporene (`gjeldendeKrav`, `grunnlag_*`) | Hendelsene `grunnlag_*`, `vederlag_krav_*`, `frist_krav_*` | Flyttet fra CLAUDE.md (#2827), oppdragsgiver 30.11 (#2566) |
 | **Kravversjon** | Én innsending av kravet. Hver innsending er en ny versjon, også med uendrede verdier. Et frittstående konsekvensvarsel, et trekk og byggherrens innsigelse eller forespørsel er ikke kravversjoner | `antall_versjoner` (antallet), `versjon` på hendelsen | Vedtaket om kravversjon 05.10, [KA-U2](../plans/vedtak.md#ka-u2) |
 | **Gjeldende krav** | Sporets siste kravversjon | `krav_event_id` i projeksjonen, `claimId` fra `submissionRefs` i frontenden, `claims()` i godkjenningsflyten (avviker: DT-02) | KA-U2 |
 | **Svar** | Byggherrens hendelse og brev om én kravversjon. En revisjon erstatter svaret på samme versjon | `respons_*`, `respons_*_oppdatert`, `respons_event_id`, `bh_respondert_versjon` (0-indeksert) | B-13, B-03 |
