@@ -930,6 +930,23 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
     expect(felt(lag.ugyldig)).toEqual([]);
   });
 
+  it('et svar etter punkt 34.1.2 med justeringen og uten rettidigheten gir begge feltene (VS-U87 punkt 32, #2821)', () => {
+    const s = sak();
+    s.send('TE', {
+      ...PAABEROPELSE,
+      innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+    });
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
+    const varsel = s.u().spor.vederlag.varsler['34.1.2']!.id;
+    const lag = lagForVarselsvaret(
+      utkast('vederlag', varsel, { godtar_justering: true }),
+      { id: varsel, hjemmel: '34.1.2' },
+      sakenNaa(s.u())
+    );
+    expect(felt(lag.ubesvart)).toEqual(['varslet_i_tide']);
+    expect(felt(lag.ugyldig)).toEqual(['godtar_justering']);
+  });
+
   it('en rettidighet som verken er true eller false, er ugyldig uten å være avvist etter VS-U110 (#2821)', () => {
     const s = sak();
     s.send('TE', {

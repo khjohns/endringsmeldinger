@@ -6844,8 +6844,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "    ...(p.dag === null\n      ? avvisteFelt(() => kontrollerInnsigelsenSomStaar('varselet', v, staar))\n      : {}),",
-        '    ...({},',
+        "    ...(p.dag === null\n      ? avvisteFelt(() => kontrollerInnsigelsenSomStaar('varselet', v, staar))",
+        "    ...(false\n      ? avvisteFelt(() => kontrollerInnsigelsenSomStaar('varselet', v, staar))",
       ],
     ],
     mal: ['fra løsningen som ikke sier noe om varselet der innsigelsen står, avvises'],
@@ -10544,10 +10544,10 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         '    if (Object.keys(feil).length) throw new UgyldigVurdering(feil);\n    return;\n  }\n  const post =',
-        '    if (Object.keys(feil).length) throw new UgyldigVurdering({ [`${navn}.varslet_i_tide`]: feil[`${navn}.varslet_i_tide`] });\n    return;\n  }\n  const post =',
+        '    if (Object.keys(feil).length)\n      throw new UgyldigVurdering(Object.fromEntries(Object.entries(feil).slice(0, 1)));\n    return;\n  }\n  const post =',
       ],
     ],
-    mal: ['samme felt for hjemlene og valgene', 'krever justeringen og ikke rettidigheten'],
+    mal: ['et svar etter punkt 34.1.2 med justeringen og uten rettidigheten gir begge feltene'],
   },
 ];
 
