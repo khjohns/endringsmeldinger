@@ -67,10 +67,12 @@ export interface KravetOgSvaretIFristen {
 /**
  * Et lag gjelder hele kravet når standpunktet i det rammer varselet, svaret på forespørselen eller
  * hindringen, eller er en grunn fra forholdet. Det leses av standpunktene, ikke av at dagene er like
- * (G-2, D-2, D-3).
+ * (G-2, D-2, D-3). Et lag med innsigelsen mot varselet som svaret ble lest med, har ingen
+ * standpunkter og gjelder hele kravet som standpunktet til varselet ville gjort (VS-U119).
  */
 const gjelderAlle = (l: Svarlaget): boolean =>
   l.iSporet < 1 ||
+  l.innsigelsene.some(({ innsigelse }) => innsigelse.art === 'varsel') ||
   l.standpunkter.some(
     ({ standpunkt }) => gjelderHeleFristkravet(standpunkt) && erInnsigelseIFristen(standpunkt)
   );

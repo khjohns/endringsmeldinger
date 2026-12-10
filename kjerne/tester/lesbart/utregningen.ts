@@ -32,6 +32,8 @@ export const UTREGNINGEN: Lesbar[] = [
       'utledning/utled.ts:utledSporene',
       'utledning/utled.ts:kontrollerStandpunktet',
       'frosset/frysing.ts:beslutningsgrunnlag',
+      // VS-U119: innsigelsen mot varselet for hele kravet et svar lagt til leses med.
+      'frosset/standpunkt.ts:innsigelserSvaretLesesMed',
       'frosset/brevtekst.ts:utsagnstekst',
       'spor/vederlag/frysing.ts',
       // #1824: varselet etter § 34.1.2 står i vederlagskravet der det gjelder.
@@ -125,6 +127,8 @@ export const UTREGNINGEN: Lesbar[] = [
   ['Utregningsgrunnlag', 'relasjon', 'foresporsel'],
   // VS-U80, VS-U81: innsigelsene fra svarene før.
   ['Utregningsgrunnlag', 'relasjon', 'staar'],
+  // VS-U119: et svar lagt til kan la være å si noe om varselet for hele kravet.
+  ['Utregningsgrunnlag', 'utsagn', 'lagtTil'],
   [
     'spor/vederlag/frysing.ts',
     'regelsett',
@@ -139,6 +143,7 @@ export const UTREGNINGEN: Lesbar[] = [
     ['frosset/utregning.ts'],
   ],
   ['frosset/utregning.ts:regnUtSvar', 'relasjon', 'foresporsel staar'],
+  ['frosset/utregning.ts:regnUtSvar', 'utsagn', 'lagtTil'],
   // OV-U115 punkt 19–22: kravpostene og beløpene i dem, som brevet og versjonsreglene leser,
   // og utledningen, som prøver postene i svaret mot dem (OV-U23).
   [
@@ -348,6 +353,13 @@ export const UTREGNINGEN: Lesbar[] = [
       'spor/vederlag/kommando.ts:lagIVederlaget.regelGodtatt',
       'spor/vederlag/kommando.ts:besvart',
     ],
+  ],
+  // VS-U119: varselet for hele kravet et svar lagt til kan la være å si noe om.
+  [
+    'regler/vederlag.ts',
+    'regelsett',
+    'paakrevd',
+    ['spor/vederlag/kommando.ts:spoersmaaleneIVederlaget'],
   ],
   ['UbesvartIVederlaget', 'regelsett', 'post felt'],
   // #2279: spørsmålene regelen stiller i utkastet, besvart eller ikke.

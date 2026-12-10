@@ -7,11 +7,18 @@
  * og FO-U1 og OV-U2 for forseringen.
  */
 
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import { minnebane } from '#kjerne/tester/bane.ts';
+import { SOM_BREV } from '#kjerne/tester/brevet.ts';
+import { PAABEROPELSE, sak, svar } from '#kjerne/tester/brevsak.ts';
+import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
+import { innsigelseneFoer } from '#kjerne/utledning/innsigelser.ts';
+import { sakenPaaDagen } from '#kjerne/utledning/rettingen.ts';
+import { KJERNE } from '#kjerne/versjon.ts';
 import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
 import { START } from '#kjerne/tester/brukerforloep.ts';
@@ -189,6 +196,76 @@ describe('Kravet og svaret i fristen, lest av kjernen (BF-45)', () => {
       [20, []],
       [20, []],
     ]);
+  });
+});
+
+describe('Svaret lagt til som ikke sier noe om varselet (VS-U119)', () => {
+  const lagtTil = (sendt: string) => ({ ...SOM_BREV, sendt, dokumentasjon: [randomUUID()] });
+  const FRISTENE = [
+    { navn: 'Sluttfristen', dager: 20 },
+    { navn: 'Delfristen', dager: 10 },
+  ];
+  /** Byggherrens svar på kravet lagt til 04.10, mens innsigelsen etter § 33.4 fra svaret på varselet står. */
+  function kravetOgSvaret(varselet: Record<string, unknown>) {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const v = s.send('TE', {
+      type: 'varsel',
+      varsler: [{ hjemmel: '33.4' }],
+      ...lagtTil('2026-09-28'),
+    });
+    const varsel = ((v.data as Record<string, unknown>).utsagn as { id: string }[])[0]!.id;
+    s.send('TE', {
+      type: 'krav',
+      spor: 'frist',
+      innhold: { frister: FRISTENE },
+      ...lagtTil('2026-09-30'),
+    });
+    s.send('BH', {
+      type: 'brev',
+      ...lagtTil('2026-10-02'),
+      svar: [svar('frist', varsel, { varslet_i_tide: false }, {}, null)],
+    });
+    const u = s.u();
+    const krav = u.spor.frist.gjeldendeKrav!;
+    const vurderinger = {
+      ...varselet,
+      spesifisert_krav_ok: true,
+      vilkar_oppfylt: true,
+      frister: FRISTENE.map((f) => ({ dager: f.dager })),
+    };
+    const resultat = regnUtSvar(
+      'frist',
+      vurderinger,
+      {
+        krav,
+        paaberopelse: u.spor.forhold.gjeldendeKrav,
+        staar: innsigelseneFoer(sakenPaaDagen(u, '2026-10-04'), 'frist'),
+        lagtTil: true,
+      },
+      KJERNE.regler
+    );
+    s.send('BH', {
+      type: 'brev',
+      ...lagtTil('2026-10-04'),
+      svar: [svar('frist', krav.id, vurderinger, resultat, null)],
+    });
+    const etter = s.u();
+    return kravetOgSvaretIFristen(etter, brevene(etter))!;
+  }
+
+  it('laget med innsigelsen svaret ble lest med, står felles for fristene, som når svaret sier at varselet kom for sent (VS-U119, VS-U96 punkt 9, VS-U20)', () => {
+    const lagene = (k: ReturnType<typeof kravetOgSvaret>) => ({
+      felles: k.felles.map((l) => [l.etikett, l.dager]),
+      perFrist: k.perFrist.map((l) => l.etikett),
+    });
+    const taus = lagene(kravetOgSvaret({}));
+    expect(taus.felles, 'det tause svaret').toEqual([
+      ['prinsipalt', 0],
+      ['subsidiært', null],
+    ]);
+    expect(taus.perFrist, 'det tause svaret').toEqual(['subsidiært']);
+    expect(lagene(kravetOgSvaret({ frist_varsel_ok: false })), 'kontrollsak').toEqual(taus);
   });
 });
 

@@ -159,6 +159,11 @@
   };
   // Innsigelsene svaret leses med, for valget etter U-7 i BF-49.
   const innsigelsene = $derived(innsigelseneSomStaar(u, sendt));
+  // VS-U119: et svar lagt til kan la være å si noe om varselet for hele kravet, men skjemaet krever
+  // et av de tre valgene.
+  const tausValget = $derived(
+    lagtTil ? [{ verdi: 'taus' as const, tekst: LEGG_TIL.tausOmVarselet }] : []
+  );
   // U-7: svaret lagt til som ikke sier noe om varselet, leses med innsigelsen fra brevet den sto i.
   const tausMedInnsigelsen = (p: Kravpost): string | null => {
     if (!lagtTil || !postvalget(valg, p.betegnelse).tausOmVarselet) return null;
@@ -536,9 +541,11 @@
                 p.punkt === SAERSKILT
                   ? saerskiltlinje()
                   : (p.punkt === '34.1.2'
-                      ? hovedvarseletITide === null
-                        ? []
-                        : [hovedvarseletITide ? SKJEMA.komITide : SKJEMA.komForSent]
+                      ? valg.tausOmHovedvarselet
+                        ? [LEGG_TIL.tausOmVarselet]
+                        : hovedvarseletITide === null
+                          ? []
+                          : [hovedvarseletITide ? SKJEMA.komITide : SKJEMA.komForSent]
                       : post
                         ? leselinje(post)
                         : []
@@ -581,7 +588,13 @@
       {
         felt: 'itide',
         post: null,
-        tekst: ubesvart(lagene, 'hovedkrav_varslet_i_tide') ? SKJEMA.manglerITide : null,
+        tekst:
+          ubesvart(lagene, 'hovedkrav_varslet_i_tide') ||
+          (!!lagtTil && hovedvarselet && valg.iTide === null && !valg.tausOmHovedvarselet)
+            ? lagtTil
+              ? LEGG_TIL.svaretOmVarseletMangler
+              : SKJEMA.manglerITide
+            : null,
       },
       ...poster.flatMap((p) => {
         const i = (tekst: string | null) =>
@@ -635,7 +648,13 @@
             ),
             iSaerskiltPosten(
               'itide',
-              ubesvart(lagene, 'produktivitet_varslet_i_tide') ? SKJEMA.manglerSaerskiltITide : null
+              ubesvart(lagene, 'produktivitet_varslet_i_tide') ||
+                (!!lagtTil &&
+                  stilt(lagene, 'produktivitet_varslet_i_tide') &&
+                  valg.saerskilt?.varsletITide == null &&
+                  !valg.saerskilt?.tausOmVarselet)
+                ? SKJEMA.manglerSaerskiltITide
+                : null
             ),
             iSaerskiltPosten('begrenset', begrensetFeil),
             iSaerskiltPosten(
@@ -908,13 +927,15 @@
           liste={iPosten(grunnene)}
           punkt={forutsetning}
         />
-        {#if !lagtTil && hovedvarseletFoer?.iTide === false}
+        {#if hovedvarseletFoer?.iTide === false}
           <Varselstandpunkt
             varselId={`${uid}-itide`}
             justeringId={`${uid}-itide-justering`}
             hjemmel="34.1.2"
             foer={{ iTide: false, brev: brevet(u, hovedvarseletFoer.dokument), ikkeGitt: false }}
             bind:varsletITide={valg.iTide}
+            bind:taus={valg.tausOmHovedvarselet}
+            lagtTil={!!lagtTil}
             godtarJustering={null}
             ikkeGitt={false}
             justeringValgfri={true}
@@ -928,9 +949,17 @@
             valg={[
               { verdi: true, tekst: SKJEMA.komITide },
               { verdi: false, tekst: SKJEMA.komForSent },
+              ...tausValget,
             ]}
-            bind:verdi={valg.iTide}
+            bind:verdi={
+              () => (valg.tausOmHovedvarselet ? 'taus' : valg.iTide),
+              (x) => {
+                valg.tausOmHovedvarselet = x === 'taus';
+                valg.iTide = x === 'taus' ? null : x;
+              }
+            }
             feil={feil(`${uid}-itide`)}
+            stablet={!!lagtTil}
           />
         {/if}
         {@render begrunnelse('34.1.2')}
@@ -1052,9 +1081,18 @@
           valg={[
             { verdi: true, tekst: SKJEMA.komITide },
             { verdi: false, tekst: SKJEMA.komForSent },
+            // #2825: bare når ingen innsigelse mot varselet etter § 34.1.3 står.
+            ...(innsigelsene.some((x) => x.hjemmel === '34.1.3') ? [] : tausValget),
           ]}
-          bind:verdi={s.varsletITide}
+          bind:verdi={
+            () => (s.tausOmVarselet ? 'taus' : s.varsletITide),
+            (x) => {
+              s.tausOmVarselet = x === 'taus';
+              s.varsletITide = x === 'taus' ? null : x;
+            }
+          }
           feil={feil(`${uid}-saerskilt-itide`)}
+          stablet={!!lagtTil}
           lett
         />
         {#if fastSumISaerskilt && s.varsletITide === false}

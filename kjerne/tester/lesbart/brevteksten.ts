@@ -561,6 +561,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['frosset/linje.ts', 'brevtekst', 'beslutningslinje', ['frosset/frysing.ts:beslutningsgrunnlag']],
   ['frosset/tekst.ts', 'brevtekst', 'kroner', ['spor/vederlag/tekst.ts']],
   ['frosset/ordlyd.ts', 'brevtekst', 'SENT_I_LINJEN', ['spor/vederlag/ordlyd.ts']],
+  ['frosset/ordlyd.ts', 'brevtekst', 'SOM_FOER', ['spor/vederlag/ordlyd.ts']],
   // Arbeidsvalget i #479: metoden byggherren ønsker, slik brevet sier den.
   ['METODEN', 'brevtekst', 'enhetspriser regningsarbeid', ['spor/vederlag/ordlyd.ts']],
   ['REGELEN', 'brevtekst', '34.3 34.4', ['spor/vederlag/ordlyd.ts']],
@@ -939,7 +940,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'forhold vederlag frist',
     ['frosset/brevtittel.ts'],
   ],
-  ['LINJENS_ORDLYD', 'brevtekst', 'sent etikettert linje', ['frosset/linje.ts']],
+  ['LINJENS_ORDLYD', 'brevtekst', 'sent sentFoer etikettert linje', ['frosset/linje.ts']],
   ['spor/vederlag/ordlyd.ts', 'brevtekst', 'PRODUKTIVITET', ['frosset/ordlyd.ts']],
   // VS-U98: det andre varselet slås opp i sporet.
   ['Sporsbrevtekst', 'brevtekst', 'annetVarsel', ['frosset/brevtekst.ts']],

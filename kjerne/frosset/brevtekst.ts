@@ -247,7 +247,7 @@ export function lagBrevtekst(
   const forholdssvaret = svarene.find((s) => s.spor === 'forhold');
   const subsidiaertTilForholdet =
     !!forholdssvaret &&
-    grunnerFraForholdet(forholdssvaret, forholdssvaret.beslutningsgrunnlag.virkninger).length > 0 &&
+    grunnerFraForholdet(forholdssvaret, forholdssvaret.beslutningsgrunnlag).length > 0 &&
     svarene.some(
       (s) =>
         s.spor !== 'forhold' &&
@@ -908,7 +908,7 @@ function forholdetsLag(
   if (s.spor === 'forhold') return ingen;
   const g = svaretPaaForholdet({ j, saken, nytt });
   if (!g) return ingen;
-  const grunner = grunnerFraForholdet(g, g.beslutningsgrunnlag.virkninger);
+  const grunner = grunnerFraForholdet(g, g.beslutningsgrunnlag);
   const setningen = (grunn: Subsidiaergrunn, brevet: string) =>
     ORD.forholdetIEtTidligereBrev[grunn === 'prekludert' ? 'prekludert' : avslaget(g, j)](brevet);
   // LV-U98 punkt 3 og 4: følgen av avslaget, og at standpunktene nedenfor er subsidiære.
@@ -1020,7 +1020,7 @@ function innsigelseneIForesporselen(t: Tekst): Fastholdt[] {
     });
 
   const g = svaretPaaForholdet(t);
-  if (g && grunnerFraForholdet(g, g.beslutningsgrunnlag.virkninger).includes('avslaatt')) {
+  if (g && grunnerFraForholdet(g, g.beslutningsgrunnlag).includes('avslaatt')) {
     // MM-U50, LV-U41: det byggherren sa i svaret, med de samme ordene som i svarene (`forholdetsLag`).
     ut.push({
       hva: ORD.foresporselen.jfSvaret(

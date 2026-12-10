@@ -165,10 +165,14 @@ export const BESLUTNINGSGRUNNLAG: Skjema = objekt(
     innsigelser_lest_med: {
       type: 'array',
       minItems: 1,
-      items: objekt({ gjelder: ID, hjemmel: { enum: ['34.1.2', '34.3.3', '34.4'] } }, [
-        'gjelder',
-        'hjemmel',
-      ]),
+      // VS-U119: varselet for hele kravet i et svar lagt til.
+      items: objekt(
+        {
+          gjelder: ID,
+          hjemmel: { enum: ['32.2', '33.4', '33.6.2', '34.1.2', '34.1.3', '34.3.3', '34.4'] },
+        },
+        ['gjelder', 'hjemmel']
+      ),
     },
   },
   ['regelversjon', 'virkninger', 'linje', 'sammenfall']

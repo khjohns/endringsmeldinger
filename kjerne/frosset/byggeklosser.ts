@@ -144,6 +144,37 @@ export interface VarselIKravet {
   hjemmel: Hjemmel;
 }
 
+/**
+ * Et varsel svaret ikke sier noe om (`tausOmVarselet`). `gjelder` er `null` for et varsel som
+ * gjelder hele kravet: svaret leses med innsigelsen mot varselet etter bestemmelsen, uansett
+ * hvilket brev varselet står i (VS-U119).
+ */
+export interface TaustVarsel {
+  gjelder: string | null;
+  hjemmel: Hjemmel;
+}
+
+/**
+ * Innsigelsene fra svarene før (`foer`) som svaret leses med, for varslene svaret ikke sier noe om
+ * (`taus`). Et varsel for hele kravet (`gjelder` er `null`) leses bare med innsigelsen der
+ * bestemmelsen gjelder kravet (`gjelderKravet`, VS-U98, VS-U119).
+ */
+export function innsigelserSomTies(
+  taus: readonly TaustVarsel[],
+  foer: readonly VarselIKravet[],
+  gjelderKravet: (hjemmel: Hjemmel) => boolean
+): VarselIKravet[] {
+  return taus.flatMap((t): VarselIKravet[] =>
+    foer
+      .filter(
+        (x) =>
+          x.hjemmel === t.hjemmel &&
+          (t.gjelder === null ? gjelderKravet(t.hjemmel) : x.gjelder === t.gjelder)
+      )
+      .map(({ gjelder, hjemmel }) => ({ gjelder, hjemmel }))
+  );
+}
+
 /** Frysingen i ett spor, som `frosset/standpunkt.ts` slår opp gjennom `FRYSING` (#1783). */
 export interface Svarsfrysing {
   /**
@@ -164,9 +195,14 @@ export interface Svarsfrysing {
   /**
    * Varslene svaret ikke sier noe om, der svaret leses med partens tidligere standpunkt
    * (`innsigelserSvaretLesesMed` i `frosset/standpunkt.ts`). `krav` er kravet svaret gjelder,
-   * og mangler for et svar på et varsel som står alene.
+   * og mangler for et svar på et varsel som står alene. Varslene for hele kravet er med bare for et
+   * svar lagt til (`lagtTil`, VS-U119).
    */
-  tausOmVarselet?(svar: Svarinnhold, krav: Krav | null | undefined): VarselIKravet[];
+  tausOmVarselet?(
+    svar: Svarinnhold,
+    krav: Krav | null | undefined,
+    lagtTil: boolean
+  ): TaustVarsel[];
   /** Vilkåret for enigheten om svaret (GR-U7, `enighetsgrunnlag`). */
   vilkaar: Enighetsgrunnlag['vilkaar'];
 }
@@ -181,6 +217,11 @@ export interface Utregningsgrunnlag {
    * kravpost svaret ikke sier noe om varselet for, regnes med innsigelsen (VS-U80, VS-U81).
    */
   staar: readonly VarselIKravet[];
+  /**
+   * Svaret er lagt til, og kan la være å si noe om varselet for hele kravet (VS-U119). Det regnes
+   * da med innsigelsen i `staar` der den står.
+   */
+  lagtTil: boolean;
 }
 
 /** Utregningen i ett spor, som `frosset/utregning.ts` slår opp gjennom `UTREGNING` (#1783). */
@@ -208,21 +249,66 @@ export const virkningen = (v: Standpunktsvirkning[], id: string): Virkning =>
   v.find((p) => p.standpunkt === id)!.virkning;
 
 /**
+ * Plassen til en påberopelse av sent varsel blant standpunktene i forholdet og fristen: varselet
+ * etter § 32.2 og § 33.4 først, så § 33.6.2, så resten (`standpunkterIFristen`).
+ */
+export const plassenForVarselet = (hjemmel: Hjemmel): number =>
+  hjemmel === '32.2' || hjemmel === '33.4' ? 0 : hjemmel === '33.6.2' ? 1 : 2;
+
+const plassenForStandpunktet = (s: Standpunkt): number =>
+  s.art === 'rettidighet' || s.art === 'ikke_svar' ? plassenForVarselet(s.hjemmel) : 2;
+
+/** Varslene for hele kravet et svar lagt til kan leses med innsigelsen mot (VS-U119). */
+const FOR_HELE_KRAVET: readonly Hjemmel[] = ['32.2', '33.4', '33.6.2', '34.1.2'];
+
+/**
+ * Laget hver innsigelse mot varselet for hele kravet svaret leses med, står i: lagene uten
+ * standpunkt, i rekkefølgen standpunktene til varslene ville stått (`virkningerIForholdetOgFristen`,
+ * `vederlagsvirkninger`, VS-U119). Linjen og lagene i svarutkastet leser dem.
+ */
+export function innsigelserLestMedILagene(
+  v: readonly Standpunktsvirkning[],
+  staar: readonly VarselIKravet[]
+): { hjemmel: Hjemmel; lag: number }[] {
+  const hjemlene = [...new Set(staar.map((x) => x.hjemmel))]
+    .filter((h) => FOR_HELE_KRAVET.includes(h))
+    .sort((a, b) => plassenForVarselet(a) - plassenForVarselet(b));
+  const brukt = new Set(v.map((p) => p.virkning));
+  const tomme: number[] = [];
+  for (let lag = 1; tomme.length < hjemlene.length; lag++) if (!brukt.has(lag)) tomme.push(lag);
+  return hjemlene.map((hjemmel, i) => ({ hjemmel, lag: tomme[i]! }));
+}
+
+/**
  * Lagene i forholdet og fristen: hver grunn med virkning åpner et nytt lag (`virkninger`).
  * `forskyvning` er lagene svaret på forholdet opptar foran sporet (`lagFraForholdet`), og 0 for
- * forholdet selv.
+ * forholdet selv. `staar` er innsigelsene fra svarene før som svaret leses med (VS-U119, VS-U96
+ * punkt 12): hver bestemmelse åpner laget der standpunktet til varselet ville stått, uten
+ * standpunkt i laget (`dagerILaget`, linjen).
  */
 export function virkningerIForholdetOgFristen(
   svar: Svarinnhold,
   paaberopelse: Krav | null | undefined,
   regler: Regelsett,
-  forskyvning: number
+  forskyvning: number,
+  staar: readonly VarselIKravet[] = []
 ): Standpunktsvirkning[] {
   const ut: Standpunktsvirkning[] = [];
   let lag = 1;
   let etterInnsigelseOmTap = false;
   const iLaget = () => lag;
+  const igjen = [...new Set(staar.map((x) => x.hjemmel))].sort(
+    (a, b) => plassenForVarselet(a) - plassenForVarselet(b)
+  );
+  const lesMedFoer = (plass: number) => {
+    while (igjen.length && plassenForVarselet(igjen[0]!) < plass) {
+      const hjemmel = igjen.shift()!;
+      lag++;
+      if (hjemmel === '33.4' || hjemmel === '33.6.2') etterInnsigelseOmTap = true;
+    }
+  };
   for (const s of svar.standpunkter) {
+    lesMedFoer(plassenForStandpunktet(s));
     if (s.art === 'rettidighet') {
       const virker = !s.iTide && hjemmelenGjelder(s.hjemmel, paaberopelse, regler);
       const virkning = virker || etterInnsigelseOmTap ? iLaget() : 'uten_virkning';

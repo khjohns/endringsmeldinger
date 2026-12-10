@@ -91,6 +91,8 @@ export interface Saerskiltvalg {
   form: Formvalg | null;
   kreverTilbud: boolean;
   varsletITide: boolean | null;
+  /** VS-U119: et svar lagt til sier ikke noe om varselet etter § 34.1.3 (#2825). */
+  tausOmVarselet?: boolean;
   /** Teksten BH skrev i feltet for beløpet etter begrensningen, lest med `lesKroner`. */
   begrenset: string;
   beloep: Beloepsvalg | null;
@@ -103,6 +105,8 @@ export interface Saerskiltvalg {
  */
 export interface Svarvalg {
   iTide: boolean | null;
+  /** VS-U119: et svar lagt til sier ikke noe om varselet etter § 34.1.2. `iTide` er da `null`. */
+  tausOmHovedvarselet?: boolean;
   poster: Record<string, Postvalg>;
   /** Svaret på posten etter § 34.1.3 annet ledd. Sendes bare når kravet har posten. */
   saerskilt?: Saerskiltvalg;
@@ -507,7 +511,8 @@ export function vederlagssvaret(
     'vederlag',
     krav,
     vurderingene(v, krav, spoerOmHovedvarselet(u, regler, paaberopelse), u, sendt, staar),
-    { paaberopelse, staar },
+    // VS-U119: et svar lagt til leses også med innsigelsen mot varselet etter § 34.1.2.
+    { paaberopelse, staar, lagtTil: sendt !== null },
     v,
     regler,
     punktene

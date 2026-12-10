@@ -368,6 +368,8 @@ export const KOMMANDOENE: Lesbar[] = [
     'erRegistrering',
     [
       'kommandoer/skriving.ts:skriv',
+      // VS-U119: et svar lagt til fryses med innsigelsen mot varselet for hele kravet.
+      'kommandoer/skriving.ts:dokument',
       'kommandoer/nyttelast.ts:oppgittDatoI',
       'kommandoer/nyttelast.ts:kunnskapsdatoEtterBrevet',
       'kommandoer/avvisning.ts:sakenForKommandoen',
@@ -712,7 +714,55 @@ export const KOMMANDOENE: Lesbar[] = [
     'frosset/standpunkt.ts',
     'relasjon',
     'innsigelserSvaretLesesMed',
-    ['frosset/frysing.ts:beslutningsgrunnlag', 'kommandoer/utkastlag.ts:lageneIUtkastet'],
+    [
+      'frosset/frysing.ts:beslutningsgrunnlag',
+      'kommandoer/utkastlag.ts:lageneIUtkastet',
+      'spor/forhold/kommando.ts:lagIForholdet',
+    ],
+  ],
+  // VS-U119: et svar lagt til leses med innsigelsen mot varselet for hele kravet der bestemmelsen
+  // gjelder kravet i påberopelsen.
+  [
+    'frosset/standpunkt.ts:innsigelserSvaretLesesMed',
+    'utsagn',
+    'paaberopelse',
+    ['frosset/standpunkt.ts:innsigelserSvaretLesesMed'],
+  ],
+  [
+    'frosset/standpunkt.ts:innsigelserSvaretLesesMed',
+    'regelsett',
+    'regler',
+    ['frosset/standpunkt.ts:innsigelserSvaretLesesMed'],
+  ],
+  [
+    'frosset/byggeklosser.ts',
+    'relasjon',
+    'innsigelserSomTies',
+    ['frosset/standpunkt.ts:innsigelserSvaretLesesMed', 'spor/frist/frysing.ts:regnUtFrist'],
+  ],
+  ['TaustVarsel', 'relasjon', 'gjelder hjemmel', ['frosset/byggeklosser.ts:innsigelserSomTies']],
+  // VS-U119: laget hver innsigelse svaret leses med står i, til linjen og lagene i utkastet.
+  [
+    'frosset/byggeklosser.ts',
+    'relasjon',
+    'innsigelserLestMedILagene',
+    [
+      'frosset/linje.ts:beslutningslinje',
+      'kommandoer/utkastlag.ts:lageneIUtkastet',
+      'spor/forhold/kommando.ts:lagIForholdet',
+      'spor/forhold/frysing.ts:preklusjonenStaarPrinsipalt',
+    ],
+  ],
+  [
+    'frosset/byggeklosser.ts:innsigelserLestMedILagene',
+    'relasjon',
+    'hjemmel lag',
+    [
+      'frosset/linje.ts:beslutningslinje',
+      'kommandoer/utkastlag.ts:lageneIUtkastet',
+      'spor/forhold/kommando.ts:lagIForholdet',
+      'spor/forhold/frysing.ts:preklusjonenStaarPrinsipalt',
+    ],
   ],
   ['spor/vederlag/frysing.ts', 'frosset', 'begrensningen', ['spor/vederlag/tekst.ts']],
   // #1783: det som er sporets eget i frysingen av svaret.
@@ -728,7 +778,17 @@ export const KOMMANDOENE: Lesbar[] = [
     'VarselIKravet',
     'relasjon',
     'gjelder hjemmel',
-    ['frosset/standpunkt.ts', 'spor/vederlag/frysing.ts', 'spor/vederlag/tekst.ts'],
+    [
+      'frosset/standpunkt.ts',
+      'frosset/byggeklosser.ts:innsigelserSomTies',
+      'frosset/byggeklosser.ts:innsigelserLestMedILagene',
+      'frosset/byggeklosser.ts:virkningerIForholdetOgFristen',
+      'spor/vederlag/frysing.ts',
+      'spor/vederlag/tekst.ts',
+      'spor/forhold/kommando.ts:lagIForholdet',
+      // VS-U119, GR-U41 punkt 2: frafallet i et svar lagt til som leses med innsigelsen.
+      'spor/forhold/frysing.ts:regnUtForhold',
+    ],
   ],
   ['spor/forhold/frysing.ts', 'frosset', 'FRYSING_I_FORHOLDET', ['frosset/standpunkt.ts']],
   ['spor/vederlag/frysing.ts', 'frosset', 'FRYSING_I_VEDERLAGET', ['frosset/standpunkt.ts']],
@@ -860,6 +920,10 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:sierNoeOmVarselet',
       // VS-U96 punkt 34: innsigelsen mot varselet etter § 33.4.
       'spor/frist/kommando.ts:innsigelsenMotFristvarselet',
+      // VS-U119: lagene i utkastet for et svar lagt til på forholdet.
+      'spor/forhold/kommando.ts:lagIForholdet',
+      // VS-U119: endringsordren lagt til leses med innsigelsen, som når brevet skrives.
+      'kommandoer/nyttelast.ts:endringsordren',
     ],
   ],
   [
@@ -867,7 +931,6 @@ export const KOMMANDOENE: Lesbar[] = [
     'relasjon',
     'gjelder hjemmel dokument',
     [
-      'frosset/standpunkt.ts:innsigelserSvaretLesesMed',
       'kommandoer/nyttelast.ts:sierNoeOmVarselet',
       'spor/frist/kommando.ts:innsigelsenMotFristvarselet',
       'spor/vederlag/kommando.ts',
@@ -903,7 +966,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'spor/frist/kommando.ts:utfylt',
     'kommando',
-    'v ubesvart paakrevde',
+    'v ubesvart stilte',
     ['spor/frist/kommando.ts:lagIFristen'],
   ],
   [
@@ -1003,6 +1066,19 @@ export const KOMMANDOENE: Lesbar[] = [
     'predikat',
     'grunner virkning lag etikett iBrevet',
     ['spor/vederlag/kommando.ts', 'spor/frist/kommando.ts'],
+  ],
+  // VS-U119: innsigelsene svaret leses med, i laget de står i, som forutsetning i senere lag.
+  [
+    'kommandoer/utkastlag.ts:lageneIUtkastet',
+    'relasjon',
+    'lestMed hjemmel',
+    ['spor/vederlag/kommando.ts', 'spor/frist/kommando.ts'],
+  ],
+  [
+    'kommandoer/utkastlag.ts:forutsetningene',
+    'relasjon',
+    'lag forutsetning',
+    ['kommandoer/utkastlag.ts:forutsetningene'],
   ],
   // Nyttelastkontrollen i sporet (#1783).
   [

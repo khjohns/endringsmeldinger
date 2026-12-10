@@ -24,6 +24,8 @@ import { FORHOLDSSVAR } from './tekster';
 export interface Forholdssvarvalg {
   /** Gjør BH gjeldende at varselet etter punkt 32.2 kom for sent? */
   forSent: boolean | null;
+  /** VS-U119: et svar lagt til sier ikke noe om varselet. `forSent` står da som `null`. */
+  tausOmVarselet?: boolean;
   resultat: Forholdsresultat | null;
   /** Begrunnelsen per punkt i brevet, med punktet som nøkkel (LV-U71). */
   begrunnelser: Record<string, string>;

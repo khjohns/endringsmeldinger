@@ -195,8 +195,9 @@ function kontrollerSvar(
         krav,
         paaberopelse,
         foresporsel: foresporselForFristsvar(u),
-        // VS-U80, VS-U81: innsigelsene fra svarene før, som i frysingen (OV-U104).
-        staar: s.spor === 'vederlag' ? innsigelseneFoer(p, 'vederlag') : [],
+        // VS-U80, VS-U81, VS-U119: innsigelsene fra svarene før, som i frysingen (OV-U104).
+        staar: innsigelseneFoer(p, s.spor),
+        lagtTil: sendt !== null,
       },
       regler
     );
@@ -794,9 +795,10 @@ function henvisningenIInnlegget(gjelder: string, u: Utledning): Avvisning | null
  */
 function endringsordren(
   svar: readonly Svarutkast[],
-  u: Utledning,
+  p: SakenPaaDagen,
   regler: Regelsett
 ): Avvisning | null {
+  const u = p.saken;
   const s = svar.find((x) => x.spor === 'forhold');
   if (!s) return null;
   if (u.registrerteBrev.some((b) => b.dokument === s.gjelder))
@@ -805,10 +807,11 @@ function endringsordren(
       'Endringsordren kan ikke legges til som svar på et krav som står som dokumentasjon. Totalentreprenøren må ha sendt kravet fra løsningen eller lagt det til som krav. Brevet kan legges til som dokumentasjon.'
     );
   const krav = u.spor.forhold.krav.find((x) => x.id === s.gjelder);
-  if (krav && !svaretBlirEndringsordre(s.vurderinger, kategori(krav), regler))
+  const foer = innsigelseneFoer(p, 'forhold');
+  if (krav && !svaretBlirEndringsordre(s.vurderinger, kategori(krav), regler, foer, p.dag !== null))
     return avvis(
       'UGYLDIG_VURDERING',
-      'Svaret er ikke en endringsordre etter punkt 31.3: byggherren må godkjenne forholdet uten å påberope preklusjon, og forholdet må være i en underkategori der punkt 32.2 gjelder.'
+      'Svaret er ikke en endringsordre etter punkt 31.3: byggherren må godkjenne forholdet uten å påberope preklusjon, heller ikke med en innsigelse fra et svar før som svaret leses med, og forholdet må være i en underkategori der punkt 32.2 gjelder.'
     );
   return null;
 }
@@ -847,7 +850,7 @@ export function nyttelastkontroll(
     if (hinder) return hinder;
   }
   if ((k.type === 'brev' || k.type === 'revisjon') && k.endringsordre) {
-    const hinder = endringsordren([k.svar].flat(), u, regler);
+    const hinder = endringsordren([k.svar].flat(), p, regler);
     if (hinder) return hinder;
   }
   switch (k.type) {

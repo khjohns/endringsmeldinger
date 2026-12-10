@@ -168,21 +168,22 @@ describe('punkt 6 i #2763, svaret lagt til: et svar lagt til åpner svarskjemaet
     };
   };
 
-  it.each([
-    ['et svar lagt til', '2026-10-05'],
-    ['et svar fra løsningen', null],
-  ])(
-    '%s uten valg: skjemaet fyller ikke ut standpunktet etter punkt 34.1.2, og kjernen avviser kommandoen, så ingenting lagres uten byggherrens valg',
-    (_, sendt) => {
-      const s = medSvaretPaaKravet();
-      const kommandoen = nyttSvarPaaKravet(s, sendt, null);
-      expect(kommandoen.svar.vurderinger).not.toHaveProperty('hovedkrav_varslet_i_tide');
-      expect(s.avvisning('BH', kommandoen)).toEqual({
-        regel: 'UGYLDIG_VURDERING',
-        melding: expect.stringContaining('hovedkrav_varslet_i_tide: mangler'),
-      });
-    }
-  );
+  it('et svar fra løsningen uten valg: skjemaet fyller ikke ut standpunktet etter punkt 34.1.2, og kjernen avviser kommandoen, så ingenting lagres uten byggherrens valg', () => {
+    const s = medSvaretPaaKravet();
+    const kommandoen = nyttSvarPaaKravet(s, null, null);
+    expect(kommandoen.svar.vurderinger).not.toHaveProperty('hovedkrav_varslet_i_tide');
+    expect(s.avvisning('BH', kommandoen)).toEqual({
+      regel: 'UGYLDIG_VURDERING',
+      melding: expect.stringContaining('hovedkrav_varslet_i_tide: mangler'),
+    });
+  });
+
+  it('et svar lagt til uten valg sier ikke noe om varselet etter punkt 34.1.2, og kjernen godtar det (VS-U119)', () => {
+    const s = medSvaretPaaKravet();
+    const kommandoen = nyttSvarPaaKravet(s, '2026-10-05', null);
+    expect(kommandoen.svar.vurderinger).not.toHaveProperty('hovedkrav_varslet_i_tide');
+    expect(s.avvisning('BH', kommandoen)).toBeNull();
+  });
 
   /** Innsigelsen etter punkt 34.1.2 i svaret S1 på varselet V, og så vederlagskravet. */
   function medInnsigelsenFraVarselsvaret() {
@@ -207,6 +208,15 @@ describe('punkt 6 i #2763, svaret lagt til: et svar lagt til åpner svarskjemaet
     const { s, valg } = medInnsigelsenFraVarselsvaret();
     const k = vederlagssvaret(valg, s.u(), KJERNE.regler, [], '2026-10-05')!;
     expect(k.svar[0]!.vurderinger).not.toHaveProperty('hovedkrav_varslet_i_tide');
+  });
+
+  it('et svar lagt til uten valg leses med innsigelsen etter punkt 34.1.2 fra svaret på varselet, og beløpet står subsidiært (VS-U96 punkt 12, VS-U119)', () => {
+    const { s, valg } = medInnsigelsenFraVarselsvaret();
+    const k = vederlagssvaret(valg, s.u(), KJERNE.regler, [], '2026-10-05')!;
+    s.send('BH', { ...k, ...lagtTil('2026-10-05') });
+    const g = s.u().spor.vederlag.gjeldendeSvar!;
+    expect(g.beslutningsgrunnlag.innsigelser_lest_med.map((x) => x.hjemmel)).toEqual(['34.1.2']);
+    expect(g.utregning).toMatchObject({ godkjent_beloep: 0, subsidiaert_godkjent_beloep: 100000 });
   });
 
   it('kontrollsak: fra løsningen gjentar kommandoen innsigelsen etter punkt 34.1.2 fra svaret på varselet (VS-U96 punkt 9)', () => {

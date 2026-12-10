@@ -39,7 +39,7 @@ export function utenforOmfanget(spor: Spor, v: Record<string, unknown>): string 
  * vurderingene som ikke er et tall. Et krevd beløp som ikke kan leses, kaster `Error`. `staar`
  * er innsigelsene fra svarene før (`Utregningsgrunnlag`). Uten dem regnes svaret bare med
  * standpunktene i vurderingene, som for et svar fra løsningen, som ikke kan være taust om et
- * varsel der innsigelsen står (VS-U80).
+ * varsel der innsigelsen står (VS-U80). `lagtTil` er et svar lagt til (VS-U119).
  */
 export function regnUtSvar(
   spor: Spor,
@@ -49,15 +49,17 @@ export function regnUtSvar(
     paaberopelse,
     foresporsel = null,
     staar = [],
+    lagtTil = false,
   }: {
     krav: Krav;
     paaberopelse: Krav | null;
     foresporsel?: Foresporselsrelasjon | null;
     staar?: readonly VarselIKravet[];
+    lagtTil?: boolean;
   },
   regler: Regelsett
 ): Record<string, unknown> {
-  return utregningI(spor).regnUt(v, { krav, paaberopelse, foresporsel, staar }, regler);
+  return utregningI(spor).regnUt(v, { krav, paaberopelse, foresporsel, staar, lagtTil }, regler);
 }
 
 /** Utregningen i sporet (`iSporet`). */

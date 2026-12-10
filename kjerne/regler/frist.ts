@@ -71,23 +71,27 @@ export type Fristspoersmaal =
 
 /**
  * Spørsmålene om hele kravet regelen krever svar på (`beregnSynlighet`, og hindringen etter
- * § 33.1 alltid), med bestemmelsen. Dagene for hver frist kreves i tillegg (`kontroller`).
+ * § 33.1 alltid), med bestemmelsen. Dagene for hver frist kreves i tillegg (`kontroller`). Et svar
+ * lagt til (`lagtTil`) kan la være å si noe om varselet etter § 33.4, § 33.6.1 og § 33.6.2
+ * (VS-U119), så da kreves bare hindringen.
  */
-export function paakrevdeSpoersmaal(krav: Fristkrav): [Fristspoersmaal, string][] {
+export function paakrevdeSpoersmaal(krav: Fristkrav, lagtTil = false): [Fristspoersmaal, string][] {
   const synlig = beregnSynlighet(krav);
+  const varsel = (stilt: boolean) => stilt && !lagtTil;
   const spoersmaal: [boolean, Fristspoersmaal, string][] = [
-    [synlig.frist_varsel_ok, 'frist_varsel_ok', 'punkt 33.4'],
-    [synlig.spesifisert_krav_ok, 'spesifisert_krav_ok', 'punkt 33.6.1'],
-    [synlig.foresporsel_svar_ok, 'foresporsel_svar_ok', 'punkt 33.6.2'],
+    [varsel(synlig.frist_varsel_ok), 'frist_varsel_ok', 'punkt 33.4'],
+    [varsel(synlig.spesifisert_krav_ok), 'spesifisert_krav_ok', 'punkt 33.6.1'],
+    [varsel(synlig.foresporsel_svar_ok), 'foresporsel_svar_ok', 'punkt 33.6.2'],
     [true, 'vilkar_oppfylt', 'punkt 33.1'],
   ];
   return spoersmaal.filter(([gjelder]) => gjelder).map(([, felt, hjemmel]) => [felt, hjemmel]);
 }
 
-export function kontroller(v: Fristvurdering, krav: Fristkrav): void {
+/** Kontrollen av svaret før utregningen. `lagtTil` er et svar lagt til (`paakrevdeSpoersmaal`). */
+export function kontroller(v: Fristvurdering, krav: Fristkrav, lagtTil = false): void {
   const feil: Record<string, string> = {};
   const ikkeSvar = v.begrunnelse_ikke_svar === true;
-  for (const [felt, hjemmel] of paakrevdeSpoersmaal(krav)) {
+  for (const [felt, hjemmel] of paakrevdeSpoersmaal(krav, lagtTil)) {
     if (mangler(v[felt]) && !(ikkeSvar && felt === 'foresporsel_svar_ok'))
       feil[felt] = `mangler (${hjemmel})`;
   }

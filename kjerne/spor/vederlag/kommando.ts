@@ -33,6 +33,7 @@ import {
   kontrollerOppgjoersformen,
   kontrollerSvaretPaaVarselet,
   kontrollerVarseletForVederlag,
+  paakrevd as kreverSvar,
   stilteSpoersmaal,
   stiltIKravposten,
   ubesvartIKravposten,
@@ -1270,7 +1271,8 @@ function spoersmaaleneIVederlaget(
     if (!besvart) ubesvart.push(spoersmaal);
   };
   for (const x of stilte)
-    if (x.post === null) still({ spoersmaal: 'hovedkrav_varslet_i_tide' }, x.besvart);
+    if (x.post === null)
+      still({ spoersmaal: 'hovedkrav_varslet_i_tide' }, x.besvart || !kreverSvar(svaret, x));
   for (const { post, svar } of kravpostvurderinger(v, krav)) {
     for (const x of stilte)
       if (iKravpost(x) && x.post.gjelder === post.id)
@@ -1282,7 +1284,7 @@ function spoersmaaleneIVederlaget(
   }
   for (const x of stilte)
     if (iSaerskilt(x) && x.post.saerskilt === 'produktivitet')
-      still({ spoersmaal: PRODUKTIVITETSFELT[x.felt] }, x.besvart);
+      still({ spoersmaal: PRODUKTIVITETSFELT[x.felt] }, x.besvart || !kreverSvar(svaret, x));
   // OV-U106: oppgjørsformen for den særskilte posten, uten varselet og justeringen (#1294).
   const saerskilt = produktivitetspostI(krav);
   if (saerskilt) {
@@ -1501,11 +1503,13 @@ export function lagIVederlaget(
     formene.filter(({ s }) => 'saerskilt' in s && s.saerskilt === navn).map(({ lag }) => lag);
   const { hovedkategori } = kategori(kravversjonenPaaDagen(p, 'forhold'));
   const besvart = utkast.vurderinger;
+  // VS-U119: et svar lagt til (`p.dag`) kan la være å si noe om varselet for hele kravet.
   const svaret = svaretFraVurderingene(
     besvart,
     krav,
     hovedkategori,
-    innsigelseneFoer(p, 'vederlag')
+    innsigelseneFoer(p, 'vederlag'),
+    p.dag !== null
   ).svar;
   const { stilt, ubesvart } = spoersmaaleneIVederlaget(svaret, besvart, krav, regler);
   return {
@@ -1582,7 +1586,12 @@ function lagIUtfyllingen(
     }),
     utregning: {},
   };
-  const { grunner, virkning, lag, etikett, iBrevet } = lageneIUtkastet(svar, krav, p, regler);
+  const { grunner, virkning, lag, etikett, iBrevet, lestMed } = lageneIUtkastet(
+    svar,
+    krav,
+    p,
+    regler
+  );
   const svaretPaaKravpostene = new Map(
     kravpostvurderinger(utkast.vurderinger, krav).map(({ post, svar }) => [post.id, svar])
   );
@@ -1590,7 +1599,8 @@ function lagIUtfyllingen(
     svar.standpunkter,
     lag,
     grunner.map((grunn) => ({ grunn })),
-    rammerIVederlaget
+    rammerIVederlaget,
+    lestMed.map((x) => ({ lag: x.lag, forutsetning: { innsigelse: '34.1.2' as const } }))
   );
   return svar.standpunkter.map((s, i) => {
     const lagt = {
