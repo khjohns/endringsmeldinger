@@ -1,6 +1,7 @@
 ---
 paths:
   - "server/**"
+  - "database/**"
   - "sprakprove/kjernelagring/**"
   - "src/lib/kontroll/**"
 ---

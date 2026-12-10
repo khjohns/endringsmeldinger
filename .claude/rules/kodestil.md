@@ -1,16 +1,12 @@
 ---
 paths:
-  - "kjerne/**"
-  - "server/**"
-  - "src/**"
-  - "sprakprove/**"
-  - "database/**"
-  - "verktoy/**"
-  - "docs/verktoy/**"
-  - "scripts/**"
-  - "prove/**"
-  - ".claude/hooks/**"
-  - ".github/scripts/**"
+  - "**/*.ts"
+  - "**/*.js"
+  - "**/*.mjs"
+  - "**/*.cjs"
+  - "**/*.svelte"
+  - "**/*.py"
+  - "**/*.sql"
 ---
 
 # Kodestil

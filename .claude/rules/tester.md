@@ -8,6 +8,8 @@ paths:
   - "server/tester/**"
   - "docs/domenetabell/**"
   - "docs/vedlegg/**"
+  - "**/*.test.ts"
+  - "**/tester/**"
 ---
 
 # Tester

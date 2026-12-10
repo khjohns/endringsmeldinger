@@ -32,16 +32,15 @@ gjengivelse er aldri regelgrunnlag (`CLAUDE.md`, «Hvor hva står»).
 - Vedtatt forventet atferd og bevis-saker holdes atskilt fra beskrivelse av dagens
   kode. Oppdater den eksisterende domenetabellen når oppgaven har en; ikke lag
   en ordliste eller regelbeskrivelse ved siden av med samme innhold.
-- **Hovedplanen er autoritativ for funnstatus, sammen med arkivet for den daterte
-  statusen til historiske funn, og vedtaksfila for vedtakene.** Sier et annet dokument
-  noe annet, er det andre foreldet — rett det, ikke gjenopprett diskusjonen.
 - Hovedplanen er autoritativ for de åpne beslutningene, føringene og
   funnstatusen. Arbeidsrekkefølge, bestilling og overlevering står i samleissuet
   for arbeidet, blant annet #1065 for første ekte sak og #1534 for oppryddingen i
   vedtaksregisteret. Planen viser dit uten å
   gjenta oppgavelistene. ADR-er og designnotater kan begrunne valg, men oppretter ikke et
   konkurrerende beslutningsregister. En flytting av autoriteten må være
-  uttrykkelig, med lenker og markering av hva som er erstattet.
+  uttrykkelig, med lenker og markering av hva som er erstattet. Sier et annet
+  dokument noe annet enn hovedplanen, arkivet eller vedtaksfila, er det andre
+  foreldet — rett det, ikke gjenopprett diskusjonen.
 - **Vedtaksfila er autoritativ for vedtakene** (#1020):
   et vedtak er det som står i
   [`docs/plans/vedtak.md`](../../docs/plans/vedtak.md) på `main`. Fila var
