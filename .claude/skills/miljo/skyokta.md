@@ -4,7 +4,7 @@ Del av [miljø-skillen](SKILL.md).
 
 ## Skyøkta
 
-Reglene for skyøkta står i «Miljø» i `CLAUDE.md`. Her står kommandoene.
+Fellene i skyøkta står i «Miljø» i `CLAUDE.md`. Her står kommandoene.
 
 `khjohns/kontrakt` legges til underveis:
 

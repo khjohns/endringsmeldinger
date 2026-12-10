@@ -5,8 +5,8 @@ description: Kommandoene for pytest, TS-typesjekk og feilinnføringer, hvordan u
 
 # Miljø og kommandoer
 
-Reglene for miljøet står i «Miljø» i `CLAUDE.md`. Her står kommandoene og
-omveiene.
+Fellene i miljøet står i «Miljø» i `CLAUDE.md`. Her står kommandoene, omveiene og
+forklaringene. Testene er raske. Kjør dem ofte.
 
 Nettleseren for skriptene i `mockup-nettleser`, i skyøkta og lokalt med global Playwright,
 står i [«Nettleseren» i den skillen](../mockup-nettleser/SKILL.md#nettleseren).
@@ -30,6 +30,16 @@ python3 server/tester/feilinnfoering.py --ankre  # ankrene for serveren, som CI 
 ruff check verktoy/tester/           # porten, skal være 0
 ```
 
+`svelte-check` ser ikke `kjerne/`, `sprakprove/` og `server/`, så de har hver sin
+`tsc -p`-kommando. Med `KOE_SQLSERVER_TILKOBLING` kjører `npm test` også testene mot
+SQL Server i `server/` og kjernens lagringstester i `sprakprove/kjernelagring/`.
+
+**Formatering.** `npm run lint` håndhever prettier for omfanget i `.prettierignore` og
+navnereglene i eslint for `kjerne/`, og `npm run format` skriver prettier. Utenfor er
+JSON som et verktøy skriver (som `regler.json`), tsconfig-filene og `docs/`: der ville
+prettier og verktøyet skrevet om hverandres form. `ruff format` er ikke en port fordi
+repoet aldri er formatert med den.
+
 Lenkekontrollen og vakttesten for brukerforløpene kjører i CI. For hånd, når en
 Markdown-fil eller en forløpsfil er endret:
 
@@ -43,7 +53,9 @@ npx vitest run kjerne/tester/brukerforloep.test.ts
 headeren til `server/start.ts`. Vite-proxyen sender hele `/api` og webhooken dit,
 som `tilTsServeren()` i `server/ruting.ts` velger (#1026).
 
-I skyøktene lager `.claude/hooks/session-start.sh` venv-en og starter Docker og testbasen i SQL Server.
+I skyøktene lager `.claude/hooks/session-start.sh` venv-en og starter Docker og testbasen i SQL Server
+([DL-U1](../../../docs/plans/vedtak.md#dl-u1)) i bakgrunnen. Katalogen i testbasen er kilden for
+TS-stien ([`database.md`](../../rules/database.md)).
 
 `docs/verktoy/katalog.py` tar øyeblikksbildet `docs/datamodell/katalog.json` fra en
 base i SQL Server bygget fra migrasjonene, og trenger bare `KOE_SQLSERVER_TILKOBLING`.
@@ -91,7 +103,8 @@ node scripts/testbase/ekte_innlogging.ts [--bh <team> …] [--te <team> …]
 Utenfor skyøktene: `python3 -m venv /tmp/venv` og `pip install -r
 verktoy/tester/requirements.txt` (systempython mangler pytest).
 
-Timeouten for en hel vitest-kjøring står i «Miljø» i `CLAUDE.md`.
+Timeouten for en hel vitest-kjøring står i «Miljø» i `CLAUDE.md`, fordi kjøringen kan ta
+over 120 s, standardgrensen for Bash.
 
 ### Rask kjøring under arbeidet
 

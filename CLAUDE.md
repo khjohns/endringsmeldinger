@@ -133,47 +133,25 @@ du arbeider i `kjerne/`. Lagringstestene mot testbasen i SQL Server står i
 
 ## Miljø
 
-Kommandoene for testene, typesjekkene og verktøykjeden står i
-[miljø-skillen](.claude/skills/miljo/SKILL.md) (`miljo`).
-Omveiene i skyøktene står i denne fila, og kommandoene for dem står i skillen.
-Skyøkta har en testbase for SQL Server
-([DL-U1](docs/plans/vedtak.md#dl-u1)); kommandoene står i miljø-skillen.
-**En skyøkt startes med bare dette repoet som kilde.** En økt med flere repoer
-starter over klonene og leser ikke hookene i `.claude/settings.json`, så verken
-oppstartshooken eller vaktene kjører (#1319). Trengs `khjohns/kontrakt`, legges det til
-underveis med `add_repo`.
-Oppstartshooken starter SQL Server-testbasen i bakgrunnen. Katalogen i den er kilden for TS-stien
-([`database.md`](.claude/rules/database.md)), og `docs/verktoy/katalog.py` leser
-den.
+Kommandoene for testene, typesjekkene og verktøykjeden, og omveiene i skyøkta, står i
+[miljø-skillen](.claude/skills/miljo/SKILL.md) (`miljo`). Her står fellene.
 
-`svelte-check` ser ikke `kjerne/`, `sprakprove/` og `server/`, så de har hver sin
-`tsc -p`-kommando.
-
-I skyøkta kan hele `npx vitest run` ta over 120 s, standardgrensen for Bash. Gi kallet
-`timeout` på 300000 eller mer, eller kjør det med `run_in_background`.
-
-Testene er raske. Kjør dem ofte.
-Med `KOE_SQLSERVER_TILKOBLING` kjører `npm test` også testene mot SQL Server i
-`server/` og kjernens lagringstester i `sprakprove/kjernelagring/`.
-Sett etiketten `feilinnfoering` på en PR som rører kjernen, ved første push. Hva den kjører,
-står i miljø-skillen.
-
-**Nettleserkontroll av den ekte saksruta og demoruta går gjennom skillen `mockup-nettleser`.** Kjør
-aldri `npm i playwright` eller `playwright install`; skillen sier hvorfor.
-
-**`npm run lint` håndhever prettier** for omfanget i `.prettierignore` og
-navnereglene i eslint for `kjerne/`, og `npm run format` skriver prettier.
-Utenfor er JSON som et verktøy skriver (som `regler.json`), tsconfig-filene og
-`docs/`: der ville prettier og verktøyet skrevet om hverandres form.
-
-**`ruff format` er ikke en port.** Repoet er aldri formatert med den. Kjør den
-ikke på hele treet.
-
-**Kjøretidstilstanden i basen avgjøres av katalogen, ikke av migrasjonsfilene,
-og skjemaet endres bare gjennom en migrasjonsfil — aldri med DDL rett mot en
-base eller et verktøy som stempler sin egen versjon.** Reglene står i
-[`.claude/rules/database.md`](.claude/rules/database.md), som lastes for
-migrasjonene og TS-serveren; les den før du endrer en base.
+- **En skyøkt startes med bare dette repoet som kilde.** En økt med flere repoer
+  starter over klonene og leser ikke hookene i `.claude/settings.json`, så verken
+  oppstartshooken eller vaktene kjører (#1319). Trengs `khjohns/kontrakt`, legges det
+  til underveis med `add_repo`.
+- **Gi en hel `npx vitest run` `timeout` på 300000 eller mer**, eller kjør den med
+  `run_in_background`. I skyøkta kan den ta over 120 s, standardgrensen for Bash.
+- **Kjør aldri `npm i playwright` eller `playwright install`.** Nettleserkontroll av den
+  ekte saksruta og demoruta går gjennom skillen `mockup-nettleser`, som sier hvorfor.
+- **`ruff format` er ikke en port.** Kjør den ikke på hele treet.
+- **Kjøretidstilstanden i basen avgjøres av katalogen, ikke av migrasjonsfilene,
+  og skjemaet endres bare gjennom en migrasjonsfil — aldri med DDL rett mot en
+  base eller et verktøy som stempler sin egen versjon.** Reglene står i
+  [`database.md`](.claude/rules/database.md), som lastes for migrasjonene og
+  TS-serveren; les den før du endrer en base.
+- **Sett etiketten `feilinnfoering` på en PR som rører kjernen, ved første push.** Hva
+  den kjører, står i miljø-skillen.
 
 ## Sikkerhetsinvarianter
 
