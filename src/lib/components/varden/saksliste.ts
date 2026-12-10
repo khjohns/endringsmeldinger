@@ -11,6 +11,7 @@ import {
 } from '#kjerne/format/koder.ts';
 import { dager, kroner } from '#kjerne/frosset/tekst.ts';
 import { kalenderdag } from '#kjerne/format/leser.ts';
+import { beloep, NULL_OERE, tilTall } from '#kjerne/regler/beloep.ts';
 import { getKontraktsforholdLabel } from '#lib/constants/categories.ts';
 import { FORHOLDENE, type Utfylling } from './nysak';
 import { FORHOLDET, SAKSLISTE } from './tekster';
@@ -148,6 +149,8 @@ export function noekkeltall(linjer: readonly Sakslinje[], eo: Endringsordrer): N
     vederlag: { sum: 0, krav: 0, varslet: 0, utenBeloep: 0 },
     frist: { krav: 0, varslet: 0 },
   };
+  // I øre, som summen i kjernen (`krevdSamlet`), så summen ikke får avrundingsfeil.
+  let sum = NULL_OERE;
   for (const l of linjer) {
     if (!l.forstaatt || eo[l.sak_id] || l.avsluttet_av_te) continue;
     const v = l.vederlag;
@@ -155,12 +158,13 @@ export function noekkeltall(linjer: readonly Sakslinje[], eo: Endringsordrer): N
     // beregningsregel (KA-U61, #1663).
     if (v.krav && v.kravet_staar && v.krav.beloep !== null) {
       n.vederlag.krav += 1;
-      n.vederlag.sum += v.krav.beloep;
+      sum += beloep(v.krav.beloep)!;
     } else if (v.krav && v.kravet_staar) n.vederlag.utenBeloep += 1;
     else if (v.varselet_staar) n.vederlag.varslet += 1;
     if (l.frist.krav && l.frist.kravet_staar) n.frist.krav += 1;
     else if (l.frist.varselet_staar) n.frist.varslet += 1;
   }
+  n.vederlag.sum = tilTall(sum);
   return n;
 }
 

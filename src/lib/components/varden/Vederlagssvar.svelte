@@ -175,10 +175,6 @@
   const flere = $derived(poster.length > 1);
   const navnet = (p: Kravpost) => (flere ? p.betegnelse : undefined);
   const krevdI = (p: Kravpost) => p.beloep ?? 0;
-  // I øre, så summen ikke får avrundingsfeil.
-  const krevdTotalt = $derived(
-    poster.reduce((sum, p) => sum + Math.round(krevdI(p) * 100), 0) / 100
-  );
   // OV-U106: den særskilte posten har fast sum eller følger en beregningsregel uten beløp.
   const saerskiltpost = $derived(produktivitetspostI(krav));
   const harPost = $derived(saerskiltpost !== undefined);
@@ -1026,7 +1022,7 @@
         tittel={overskrift(p.betegnelse) ?? temanavn(svartemaene, p.betegnelse)}
       >
         <p class="dempet">
-          {etterRegel(p) ? SKJEMA.teKreverRegel(p) : SKJEMA.teTilbyr(krevdTotalt, p.pns)}
+          {etterRegel(p) ? SKJEMA.teKreverRegel(p) : SKJEMA.teTilbyr(krevdI(p), p.pns)}
         </p>
         {@render postvalgene(p)}
       </Spoersmaal>

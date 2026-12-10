@@ -30,7 +30,11 @@ import {
 import { KRAVINNHOLD } from '#kjerne/format/format.ts';
 import { oppgittDato } from '#kjerne/spor/forhold/format.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
-import { kravversjonenPaaDagen, sakenPaaDagen } from '#lib/kjernesak/kontekst.svelte.ts';
+import {
+  kravversjonenPaaDagen,
+  sakenPaaDagen,
+  sisteDatoopplysning,
+} from '#lib/kjernesak/kontekst.svelte.ts';
 import { lesKroner, visKroner } from '#lib/utils/belop.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
 import { KRAVSKJEMA } from './tekster';
@@ -822,8 +826,7 @@ export function nyVersjonAvPaaberopelsen(u: Utledning, tekst: string) {
     )
   );
   const felt = oppgittDato(gjeldende.hovedkategori, gjeldende.underkategori);
-  // TEs siste opplysning i feltet, som `sisteDatoopplysning` i kjernen (lesepunktet er `#lib/kjernesak/`).
-  const siste = felt === null ? null : u.datoopplysninger.findLast((o) => o.felt === felt);
+  const siste = felt === null ? null : sisteDatoopplysning(u, felt);
   if (felt !== null && siste) innhold[felt] = siste.dato;
   const utdypning = tekst.trim();
   return {
