@@ -1,8 +1,6 @@
 /**
  * Beløpet per post i hvert lag i vederlagsoversikten mot tabellen over beløpene i det frosne
- * svarbrevet (#2823). Kortet viser tallene byggherren sendte (MM-U50), og cellen i brevet er
- * beløpet posten har i laget i utregningen i svaret (OV-U31, LV-U97). En post uten fast beløp i
- * laget har oppgjørsformen i cellen og ikke 0 kr (OV-U115, oppdragsgiver 03.12 i #2584).
+ * svarbrevet (#2823): MM-U50, OV-U31, LV-U97, OV-U115 og oppdragsgiver 03.12 i #2584.
  */
 
 import { readFileSync } from 'node:fs';

@@ -631,7 +631,7 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
       .filter((li) => li.parentElement?.classList.contains('lagene'));
     expect(lagene).toHaveLength(2);
     // Brevets tabell har «Regningsarbeid» i kolonnen for laget, ikke 0 kr (OV-U115).
-    expect(lagene[1]!.textContent).not.toMatch(/0\u00a0kr/);
+    expect(lagene[1]!.textContent).not.toMatch(/(^|\s)0\u00a0kr/);
     expect(lagene[1]!.querySelector('.forklaring')?.textContent).toBe(
       'Byggherren aksepterer ikke tilbudet. Byggherren mener vederlaget skal gjøres opp som regningsarbeid.'
     );
