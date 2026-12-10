@@ -10528,6 +10528,14 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [["(x) => x.hjemmel === '32.2' && x.lag === 1", '() => false']],
     mal: ['påberoper preklusjonen prinsipalt, så forholdet ikke er avklart'],
   },
+  {
+    id: 'F2812g',
+    feilklasse:
+      'et svar på forholdet lagt til og lest med innsigelsen etter § 32.2 kan frafalle pålegget (VS-U119, GR-U41, #2812)',
+    fil: `${K}/regler/svarkontroll.ts`,
+    endringer: [['iTide === false || lestMed', 'iTide === false']],
+    mal: ['avvises bare når det leses med innsigelsen'],
+  },
 ];
 
 /** En kopi av arbeidstreet. */

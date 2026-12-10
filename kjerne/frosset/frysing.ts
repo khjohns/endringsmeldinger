@@ -91,12 +91,15 @@ export function frys(
  * den utledningen leser. Kategorien har kjernens koder (#335). Vurderingene
  * kontrolleres ikke (`regnUtSvar`): skjemaet viser varselet mens svaret fylles
  * ut, også før § 32.2 er besvart. Et resultat kjernen ikke kjenner, gir ingen
- * endringsordre.
+ * endringsordre. Et svar lagt til (`lagtTil`) leses med innsigelsene fra svarene før (`foer`), som
+ * når brevet skrives (VS-U119).
  */
 export function svaretBlirEndringsordre(
   vurderinger: Svarvurdering,
   kategori: { hovedkategori?: string | null; underkategori?: string | null },
-  regler: Regelsett
+  regler: Regelsett,
+  foer: readonly InnsigelseFoer[],
+  lagtTil: boolean
 ): boolean {
   const krav: Krav = {
     id: 'utkast',
@@ -111,7 +114,7 @@ export function svaretBlirEndringsordre(
     standpunkter: forholdsstandpunkter(vurderinger, krav.id, () => `standpunkt-${++n}`),
   };
   try {
-    return blirEndringsordre(frys(svar, krav, regler, 0));
+    return blirEndringsordre(frys(svar, krav, regler, 0, krav, foer, lagtTil));
   } catch (feil) {
     if (feil instanceof Uforstaatt) return false;
     throw feil;

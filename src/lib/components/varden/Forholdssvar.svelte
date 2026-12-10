@@ -15,6 +15,7 @@
   import { standpunktet } from '#kjerne/frosset/byggeklosser.ts';
   import { blirEndringsordre, preklusjonPaaberopt } from '#kjerne/spor/forhold/frysing.ts';
   import { svaretBlirEndringsordre } from '#kjerne/frosset/frysing.ts';
+  import { innsigelseneFoer } from '#kjerne/utledning/innsigelser.ts';
   import {
     BREVTEKSTEN_I_FORHOLDET,
     forholdet as forholdIKatalogen,
@@ -109,7 +110,14 @@
       u.spor.forhold.gjeldendeKrav!
   );
   const f = $derived(forholdet(krav, kjernesak.regler));
-  const frafallMulig = $derived(kanFrafalle(f, valg.forSent === true));
+  // VS-U119, VS-U96 punkt 9: et svar lagt til som ikke sier noe om varselet, leses med innsigelsen
+  // etter § 32.2 fra et svar før, som kjernen gjør (`innsigelseneFoer`).
+  const innsigelsenFoer = $derived(
+    lagtTil ? innsigelseneFoer(sakenPaaDagen(u, lagtTil.dato || null), 'forhold') : []
+  );
+  const frafallMulig = $derived(
+    kanFrafalle(f, valg.forSent === true || (!!valg.tausOmVarselet && innsigelsenFoer.length > 0))
+  );
 
   // U-3: datoen TE oppgir, sendingen av påberopelsen og dagene mellom. Partene avgjør om varselet
   // kom i tide.
@@ -193,7 +201,13 @@
   // etter § 31.3 (`svaretBlirEndringsordre`), og følger med bare da.
   const kanVaereEndringsordre = $derived(
     !!lagtTil &&
-      svaretBlirEndringsordre(utkast.svar[0]!.vurderinger, kategori(krav), kjernesak.regler)
+      svaretBlirEndringsordre(
+        utkast.svar[0]!.vurderinger,
+        kategori(krav),
+        kjernesak.regler,
+        innsigelsenFoer,
+        true
+      )
   );
   // Et svar lagt til etter byggherrens gjeldende svar er et nytt svar på det (HF-U29).
   const erstatter = $derived(
@@ -289,11 +303,13 @@
       .map((p) => {
         const varsel = p.punkt === '32.2';
         const tekst = varsel
-          ? valg.forSent === null
-            ? null
-            : valg.forSent
-              ? FORHOLDSSVAR.varselJa
-              : FORHOLDSSVAR.varselNei
+          ? valg.tausOmVarselet
+            ? LEGG_TIL.tausOmVarselet
+            : valg.forSent === null
+              ? null
+              : valg.forSent
+                ? FORHOLDSSVAR.varselJa
+                : FORHOLDSSVAR.varselNei
           : valg.resultat === null
             ? null
             : valgteksten(valg.resultat, f, valg.forSent);

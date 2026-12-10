@@ -133,7 +133,9 @@ describe('frafallet kan ikke velges sammen med at varselet etter punkt 32.2 kom 
         { resultat: 'paalegg_frafalt', grunnlag_varslet_i_tide: iTide },
         'endring',
         'irregulaer_endring',
-        GJELDENDE_REGLER
+        GJELDENDE_REGLER,
+        false,
+        false
       );
     expect(kontroll(true), 'kontrollsak').not.toThrow();
     expect(kontroll(false)).toThrow();

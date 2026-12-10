@@ -213,6 +213,39 @@ describe('svaret på forholdet (VS-U119)', () => {
       expect(grunnerFraForholdet(g, g.beslutningsgrunnlag)).toEqual(['prekludert']);
     }
   );
+
+  // VS-U96 punkt 9: svaret som ikke sier noe om varselet, leses med påberopelsen, så det kan ikke
+  // frafalle pålegget (GR-U41 punkt 2) eller bli en endringsordre (OV-U6) mer enn et svar som
+  // uttrykkelig sier at varselet kom for sent. Kontrollsaken sier at varselet kom i tide.
+  const medInnsigelsen = () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('BH', svaret(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: false }, '2026-10-02'));
+    s.send('TE', PAABEROPELSE);
+    return s;
+  };
+  const VARSELET = [
+    ['ikke sier noe om varselet', {}, 'UGYLDIG_VURDERING'],
+    ['sier at varselet kom i tide', { grunnlag_varslet_i_tide: true }, null],
+  ] as const;
+
+  it.each(VARSELET)(
+    'et svar lagt til som frafaller pålegget i en ny versjon av påberopelsen og %s, mens innsigelsen etter punkt 32.2 står, avvises bare når det leses med innsigelsen',
+    (_, varselet, regel) => {
+      const s = medInnsigelsen();
+      const v = { resultat: 'paalegg_frafalt', ...varselet };
+      expect(s.avvist('BH', svaret(s, v, '2026-10-04'))).toBe(regel);
+    }
+  );
+
+  it.each(VARSELET)(
+    'en endringsordre lagt til som svar på en ny versjon av påberopelsen som %s, mens innsigelsen etter punkt 32.2 står, avvises bare når svaret leses med innsigelsen',
+    (_, varselet, regel) => {
+      const s = medInnsigelsen();
+      const v = { resultat: 'godkjent', ...varselet };
+      expect(s.avvist('BH', { ...svaret(s, v, '2026-10-04'), endringsordre: true })).toBe(regel);
+    }
+  );
 });
 
 describe('svaret på vederlaget i regelsettet (VS-U119)', () => {

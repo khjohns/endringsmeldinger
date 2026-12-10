@@ -12,14 +12,17 @@ import type { Regelsett } from './regelsett.ts';
 
 /**
  * § 32.3 c og § 32.2: svaret på forholdet i kategorien i kravet. Et svar lagt til (`lagtTil`) kan
- * la være å si noe om varselet etter § 32.2 (VS-U119).
+ * la være å si noe om varselet etter § 32.2 (VS-U119). Står byggherrens innsigelse etter § 32.2 fra
+ * et svar før (`innsigelsenStaar`), leses et slikt svar med den (VS-U96 punkt 9), som om varselet
+ * kom for sent.
  */
 export function kontrollerForholdet(
   v: { resultat?: unknown; grunnlag_varslet_i_tide?: unknown },
   hovedkategori: string | null,
   underkategori: string | null,
   regler: Regelsett,
-  lagtTil = false
+  lagtTil: boolean,
+  innsigelsenStaar: boolean
 ): void {
   const feil: Record<string, string> = {};
   const resultater = regler.gyldigeForholdsresultater(hovedkategori, underkategori);
@@ -33,13 +36,15 @@ export function kontrollerForholdet(
   } else if (iTide !== undefined) {
     feil.grunnlag_varslet_i_tide = 'gjelder bare punkt 32.2';
   }
+  const lestMed = lagtTil && mangler(iTide) && innsigelsenStaar;
   if (
     v.resultat === 'paalegg_frafalt' &&
     !feil.resultat &&
-    !kanFrafalle({ varslingsplikt, resultater }, iTide === false)
+    !kanFrafalle({ varslingsplikt, resultater }, iTide === false || lestMed)
   )
-    feil.grunnlag_varslet_i_tide =
-      'frafall kan ikke kombineres med at grunnlaget er varslet for sent';
+    feil.grunnlag_varslet_i_tide = lestMed
+      ? 'frafall kan ikke kombineres med innsigelsen fra et svar før om at grunnlaget er varslet for sent, som svaret leses med'
+      : 'frafall kan ikke kombineres med at grunnlaget er varslet for sent';
   if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
 }
 

@@ -367,8 +367,9 @@ export function lagIForholdet(
   const { hovedkategori, underkategori } = kategori(krav);
   const varslingsplikt = gjelderVarslingsplikten(krav, regler);
   // VS-U119: et svar lagt til (`p.dag`) kan la være å si noe om varselet etter § 32.2.
+  const innsigelsenStaar = innsigelseneFoer(p, 'forhold').length > 0;
   const feil = avvisteFelt(() =>
-    kontrollerForholdet(v, hovedkategori, underkategori, regler, p.dag !== null)
+    kontrollerForholdet(v, hovedkategori, underkategori, regler, p.dag !== null, innsigelsenStaar)
   );
   const feltene = ['grunnlag_varslet_i_tide', 'resultat'] as const;
   // GR-U12, #2279.

@@ -19,6 +19,7 @@ import {
   type Svarsutregning,
   type Svarvurdering,
   type TaustVarsel,
+  type VarselIKravet,
 } from '../../frosset/byggeklosser.ts';
 import { kategori } from './format.ts';
 import type { Beslutningsgrunnlag, Krav } from '../../typer.ts';
@@ -140,11 +141,13 @@ function regnUtForhold(
   v: Svarvurdering,
   krav: Krav,
   regler: Regelsett,
-  lagtTil: boolean
+  lagtTil: boolean,
+  staar: readonly VarselIKravet[]
 ): Record<string, unknown> {
   avvisUkjenteFelt(v, FORHOLDSVURDERINGER, 'forholdet');
   const { hovedkategori, underkategori } = kategori(krav);
-  kontrollerForholdet(v, hovedkategori, underkategori, regler, lagtTil);
+  const innsigelsenStaar = staar.some((x) => x.hjemmel === '32.2');
+  kontrollerForholdet(v, hovedkategori, underkategori, regler, lagtTil, innsigelsenStaar);
   return {};
 }
 
@@ -152,6 +155,6 @@ function regnUtForhold(
 const FORHOLDSVURDERINGER = new Set<string>(['resultat', 'grunnlag_varslet_i_tide']);
 
 export const UTREGNING_I_FORHOLDET = {
-  regnUt: (v, { krav, lagtTil }, regler) => regnUtForhold(v, krav, regler, lagtTil),
+  regnUt: (v, { krav, lagtTil, staar }, regler) => regnUtForhold(v, krav, regler, lagtTil, staar),
   utenforOmfanget: () => null,
 } satisfies Svarsutregning;
