@@ -4,11 +4,9 @@ Kontraktsadministrasjon etter NS 8407: formelle varsler mellom totalentreprenør
 byggherre, lagret som en hendelseslogg. Hendelsene har juridisk vekt — de avgjør om
 et krav er bevart eller prekludert.
 
-**Denne fila inneholder bare det som er stabilt.** Plan, funnstatus og
-beslutninger står i `docs/plans/2026-09-16-godkjenning-og-varig-levering.md`
-(hovedplanen), vedtakene i `docs/plans/vedtak.md` (vedtaksfila) og historiske
-funn, arbeidspakker og leveransemerknader i `docs/plans/arkiv.md` (arkivet), og bare der. Arbeidsrekkefølge og arbeid som pågår eller venter, står i GitHub-issues
-(se «Hvor hva står»). Handoffene er historiske. Ikke før slikt inn hit — det blir
+**Denne fila inneholder bare det som er stabilt.** Plan, funnstatus, vedtak og
+arbeid som pågår eller venter, står der tabellen i «Hvor hva står» sier, og bare der.
+Handoffene er historiske. Ikke før slikt inn hit — det blir
 foreldet, og fila lastes automatisk og blir trodd. Regler for kode som skal
 erstattes, står i `.claude/rules/` og sier når de slutter å gjelde.
 
@@ -228,9 +226,9 @@ vedtak kan bare stå sammen med posten som opphever det, eller i en test merket 
 
 | Hva | Hvor |
 | --- | --- |
-| Vedtakene og beslutningene | Vedtaksfila, generert fra [vedtaksregisteret](docs/vedtaksregister/README.md) og rettet bare der. Har du en vedtaks-ID, slår du opp regelen som gjelder nå med `python3 docs/verktoy/vedtaksregister.py --gjeldende ID` |
-| Funnstatus og alvorlighet, åpne beslutninger, føringer og krav til leveransene | Hovedplanen, med lenker til arbeidspakkene i issues |
-| Historiske funn, arbeidspakker og leveransemerknader | Arkivet |
+| Vedtakene og beslutningene | Vedtaksfila (`docs/plans/vedtak.md`), generert fra [vedtaksregisteret](docs/vedtaksregister/README.md) og rettet bare der. Har du en vedtaks-ID, slår du opp regelen som gjelder nå med `python3 docs/verktoy/vedtaksregister.py --gjeldende ID` |
+| Funnstatus og alvorlighet, åpne beslutninger, føringer og krav til leveransene | Hovedplanen (`docs/plans/2026-09-16-godkjenning-og-varig-levering.md`), med lenker til arbeidspakkene i issues |
+| Historiske funn, arbeidspakker og leveransemerknader | Arkivet (`docs/plans/arkiv.md`) |
 | Invarianter og regler som står seg | Denne fila |
 | Regler som bare gjelder én del av treet: databasen, testene, tilgangen, kjernen, `docs/` | `.claude/rules/`, som lastes når du arbeider der |
 | Beslutningene for visningen og metoden for frontendarbeid | [`.interface-design/system.md`](.interface-design/system.md) |
