@@ -224,12 +224,12 @@ describe('svaret på forholdet (VS-U119)', () => {
     s.send('TE', PAABEROPELSE);
     return s;
   };
-  const VARSELET = [
+  const varselvalgene = [
     ['ikke sier noe om varselet', {}, 'UGYLDIG_VURDERING'],
     ['sier at varselet kom i tide', { grunnlag_varslet_i_tide: true }, null],
   ] as const;
 
-  it.each(VARSELET)(
+  it.each(varselvalgene)(
     'et svar lagt til som frafaller pålegget i en ny versjon av påberopelsen og %s, mens innsigelsen etter punkt 32.2 står, avvises bare når det leses med innsigelsen',
     (_, varselet, regel) => {
       const s = medInnsigelsen();
@@ -238,7 +238,7 @@ describe('svaret på forholdet (VS-U119)', () => {
     }
   );
 
-  it.each(VARSELET)(
+  it.each(varselvalgene)(
     'en endringsordre lagt til som svar på en ny versjon av påberopelsen som %s, mens innsigelsen etter punkt 32.2 står, avvises bare når svaret leses med innsigelsen',
     (_, varselet, regel) => {
       const s = medInnsigelsen();
