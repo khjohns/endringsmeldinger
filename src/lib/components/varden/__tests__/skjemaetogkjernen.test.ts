@@ -43,7 +43,9 @@ import {
 } from '../kommandoer';
 import { brevet, kunnskapsdatoenSvaretLesesMed, sisteKunnskapsdatoen } from '../lesing';
 import { sakenNaa } from '#kjerne/utledning/rettingen.ts';
-import { FRISTKRAV } from '../tekster';
+import { FORHOLDSSVAR, FRISTKRAV } from '../tekster';
+import { blirEndringsordren, forholdet, valgteksten } from '../forholdssvar';
+import { innsigelseneIForholdet } from '#lib/kjernesak/forholdssvar.ts';
 
 type Sak = ReturnType<typeof sak>;
 
@@ -457,5 +459,69 @@ describe('4. fristene som kan stå i et fristkrav (VS-U88 punkt 12)', () => {
 
   it('kontrollsak: med ulike navn godtar både skjemaet og kjernen kravet', () => {
     expect(prov(valgene(['Sluttfristen', 'Delfristen']))).toEqual({ skjemaet: [], kjernen: null });
+  });
+});
+
+describe('#2763, samme regel: teksten i valget for forholdet følger endringsordren kjernen leser (GR-U12, VS-U119)', () => {
+  /** Byggherrens svar lagt til 2.10 med innsigelsen etter § 32.2, så en ny versjon av påberopelsen. */
+  function medInnsigelsen() {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('BH', {
+      type: 'brev',
+      ...lagtTil('2026-10-02'),
+      svar: [
+        svar(
+          'forhold',
+          s.u().spor.forhold.gjeldendeKrav!.id,
+          { resultat: 'godkjent', grunnlag_varslet_i_tide: false },
+          {},
+          null
+        ),
+      ],
+    });
+    s.send('TE', PAABEROPELSE);
+    return s;
+  }
+
+  /** Teksten i valget «godkjent», og om kjernen avviser svaret lagt til 4.10 som endringsordre. */
+  function prov(s: Sak, varselet: Data, forSent: boolean | null) {
+    const u = s.u();
+    const krav = u.spor.forhold.gjeldendeKrav!;
+    const foer = innsigelseneIForholdet(u, '2026-10-04');
+    const eo = blirEndringsordren(
+      { resultat: 'godkjent', forSent },
+      krav,
+      KJERNE.regler,
+      foer,
+      true
+    );
+    const svaret = {
+      type: 'brev',
+      ...lagtTil('2026-10-04'),
+      endringsordre: true,
+      svar: [svar('forhold', krav.id, { resultat: 'godkjent', ...varselet }, {}, null)],
+    };
+    return {
+      innsigelserFoer: foer.length,
+      valget: valgteksten('godkjent', forholdet(krav, KJERNE.regler), eo),
+      kjernen: s.avvist('BH', svaret),
+    };
+  }
+
+  it('et svar lagt til som godkjenner og ikke sier noe om varselet mens innsigelsen står: valget er ikke en endringsordre, og kjernen avviser endringsordren (VS-U96 punkt 9, OV-U6)', () => {
+    expect(prov(medInnsigelsen(), {}, null)).toEqual({
+      innsigelserFoer: 1,
+      valget: FORHOLDSSVAR.enigIEndring,
+      kjernen: 'UGYLDIG_VURDERING',
+    });
+  });
+
+  it('kontrollsak: svaret sier at varselet kom i tide, så valget er en endringsordre, og kjernen godtar den', () => {
+    expect(prov(medInnsigelsen(), { grunnlag_varslet_i_tide: true }, false)).toEqual({
+      innsigelserFoer: 1,
+      valget: FORHOLDSSVAR.enigEndringsordre,
+      kjernen: null,
+    });
   });
 });
