@@ -10546,6 +10546,19 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['et svar etter punkt 34.1.2 med justeringen og uten rettidigheten gir begge feltene'],
   },
+  {
+    id: 'F2764h',
+    feilklasse:
+      'leseren godtar et svar regnet mot en påberopelse utenfor rekken, så frysingen og visningen kan lese ulike påberopelser (#2764 rad 8, #342, OV-U102)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [
+      [
+        '  const alleKrav = new Map(SPOR.flatMap((n) => spor[n].krav).map((k) => [k.id, k]));',
+        '  const alleKrav = new Map(SPOR.flatMap((n) => [...spor[n].krav, ...spor[n].kravUtenforRekken]).map((k) => [k.id, k]));',
+      ],
+    ],
+    mal: ['et svar regnet mot en påberopelse utenfor rekken gjør saken ikke forstått'],
+  },
 ];
 
 /** En kopi av arbeidstreet. */
