@@ -48,6 +48,8 @@ const MODULER = new Set(
     'kjernesak/vederlagskrav',
     // Forespørselen byggherrens svar på fristen tar stilling til (G-4 i BF-20). Kaller bare kjernen.
     'kjernesak/fristsvar',
+    // Innsigelsene etter § 32.2 et svar lagt til på forholdet leses med (VS-U119). Kaller bare kjernen.
+    'kjernesak/forholdssvar',
     // Kravversjonene et krav sendt før det siste prøves mot (OV-U118, #2011). Kaller bare kjernen.
     'kjernesak/eldrekrav',
   ].map((m) => join(LIB, m))

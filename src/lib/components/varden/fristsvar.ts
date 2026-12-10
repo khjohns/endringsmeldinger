@@ -8,7 +8,11 @@ import type { Svarvurdering } from '#kjerne/frosset/byggeklosser.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
 import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
 import { innholdIFristen, type FristIKravet } from '#kjerne/spor/frist/format.ts';
-import { begrunnelsenKanAvvisesSomSvar, foresporselenISvaret } from '#lib/kjernesak/fristsvar.ts';
+import {
+  begrunnelsenKanAvvisesSomSvar,
+  foresporselenISvaret,
+  innsigelseneIFristen,
+} from '#lib/kjernesak/fristsvar.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import { definert, kravetSvaretGjelder, standpunktet, svarbrevet } from './kommandoer';
 import type { Krav, Svar } from '#kjerne/typer.ts';
@@ -43,6 +47,11 @@ export interface Fristsvarvalg {
   hindret: boolean | null;
   /** Spesifiseringen etter punkt 33.6.1. */
   spesifisertITide: boolean | null;
+  /**
+   * VS-U119: et svar lagt til sier ikke noe om varselet etter punkt 33.4, svaret på forespørselen
+   * etter punkt 33.6.2 eller spesifiseringen etter punkt 33.6.1. Standpunktet står da som `null`.
+   */
+  taus: { varsel: boolean; foresporsel: boolean; spesifisering: boolean };
   frister: Record<string, Fristvalg>;
   /** Begrunnelsen per punkt i brevet, med punktet som nøkkel (LV-U71). */
   begrunnelser: Record<string, string>;
@@ -63,6 +72,7 @@ export const tomtFristsvar = (): Fristsvarvalg => ({
   begrunnelseIkkeSvar: false,
   hindret: null,
   spesifisertITide: null,
+  taus: { varsel: false, foresporsel: false, spesifisering: false },
   frister: {},
   begrunnelser: {},
   forbehold: '',
@@ -164,7 +174,8 @@ export function fristsvaret(
     'frist',
     krav,
     vurderingene(v, innholdIFristen(krav).frister, foresporsel !== null, ikkeSvar),
-    { paaberopelse, foresporsel },
+    // VS-U119: et svar lagt til leses med innsigelsene det ikke sier noe om, som i kjernen.
+    { paaberopelse, foresporsel, staar: innsigelseneIFristen(u, sendt), lagtTil: sendt !== null },
     v,
     regler,
     punktene

@@ -2,7 +2,13 @@
  * Linjen for byggherrens standpunkt i beslutningsgrunnlaget (MM-U9), med leddene i sporet.
  */
 
-import { iSporet, laget, type Svarinnhold, type VarselIKravet } from './byggeklosser.ts';
+import {
+  iSporet,
+  laget,
+  innsigelserLestMedILagene,
+  type Svarinnhold,
+  type VarselIKravet,
+} from './byggeklosser.ts';
 import { LINJEN_I_FORHOLDET } from '../spor/forhold/tekst.ts';
 import { LINJEN_I_VEDERLAGET } from '../spor/vederlag/tekst.ts';
 import { LINJEN_I_FRISTEN } from '../spor/frist/tekst.ts';
@@ -58,7 +64,17 @@ export function beslutningslinje(
         : grunntekst[s.art];
     return tekst === undefined ? [] : [{ tekst, virkning }];
   });
-  const sine = iSporet(LINJE, svar.spor).ledd(svar, v, kravet, forKravposten, staar);
+  const sine = [
+    // VS-U119: innsigelsene mot varselet for hele kravet et svar lagt til leses med. Vederlaget
+    // skriver sine selv (`LINJE`).
+    ...(svar.spor === 'vederlag'
+      ? []
+      : innsigelserLestMedILagene(v, staar).map(({ hjemmel, lag }) => ({
+          tekst: LINJENS_ORDLYD.sentFoer(hjemmel),
+          virkning: lag,
+        }))),
+    ...iSporet(LINJE, svar.spor).ledd(svar, v, kravet, forKravposten, staar),
+  ];
   // OV-U32, OV-U33: etiketten følger det fryste laget, én gang for hvert lag og bare når svaret
   // har mer enn ett lag. Et upåvirket standpunkt står uten etikett. Som i brevteksten.
   const plass = ({ virkning }: { virkning: Virkning }) => {

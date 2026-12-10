@@ -78,6 +78,8 @@ export interface Vederlagssvar {
   hovedkategori: string | null;
   varslet_i_tide?: boolean | null;
   poster: Postsvar[];
+  /** Varslene for hele kravet et svar lagt til kan la være å si noe om (`paakrevd`, VS-U119). */
+  kan_tie_om?: readonly ('34.1.2' | '34.1.3')[];
 }
 
 /** Feltene i en feil: `<post>.<felt>`, der posten er `gjelder` eller `saerskilt`. */
@@ -235,12 +237,24 @@ export function stilteSpoersmaal(svar: Vederlagssvar, regler: Varslingsplikt): S
   return ut;
 }
 
-/** Spørsmålene regelen stiller i svaret som er ubesvart (`stilteSpoersmaal`). */
+/**
+ * Spørsmålet regelen stiller, må besvares, unntatt varselet for hele kravet svaret kan la være å
+ * si noe om (`kan_tie_om`, VS-U119).
+ */
+export const paakrevd = (
+  svar: Vederlagssvar,
+  x: Pick<StiltIVederlaget, 'felt' | 'post'>
+): boolean =>
+  !(
+    x.felt === 'varslet_i_tide' && svar.kan_tie_om?.includes(x.post === null ? '34.1.2' : '34.1.3')
+  );
+
+/** Spørsmålene regelen stiller i svaret som er påkrevd og ubesvart (`stilteSpoersmaal`). */
 export function ubesvarteSpoersmaal(
   svar: Vederlagssvar,
   regler: Varslingsplikt
 ): UbesvartIVederlaget[] {
-  return stilteSpoersmaal(svar, regler).filter((x) => !x.besvart);
+  return stilteSpoersmaal(svar, regler).filter((x) => !x.besvart && paakrevd(svar, x));
 }
 
 /** Standpunktene for en kravpost etter en beregningsregel som kan åpne et lag (KA-U64, KA-U68). */

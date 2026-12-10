@@ -15,6 +15,7 @@ import { UgyldigVurdering } from '../../regler/feil.ts';
 import { kontrollerSpesifiseringen } from '../../regler/svarkontroll.ts';
 import {
   avvisUkjenteFelt,
+  innsigelserSomTies,
   laget,
   standpunktet,
   virkningerIForholdetOgFristen,
@@ -22,6 +23,7 @@ import {
   type Svarsfrysing,
   type Svarsutregning,
   type Svarvurdering,
+  type TaustVarsel,
   type Utregningsgrunnlag,
 } from '../../frosset/byggeklosser.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
@@ -35,7 +37,15 @@ import {
 import { HJEMMEL } from '../../format/format.ts';
 import { dagenSendt, standpunkterISvaret } from '../../format/leser.ts';
 import { Uforstaatt, ukjenteFelt } from '../../format/skjema.ts';
-import type { Dokument, Krav, Standpunkt, Standpunktsvirkning, Svar, Utfall } from '../../typer.ts';
+import type {
+  Dokument,
+  Hjemmel,
+  Krav,
+  Standpunkt,
+  Standpunktsvirkning,
+  Svar,
+  Utfall,
+} from '../../typer.ts';
 
 /**
  * Det svaret gir i dager for hver frist (KA-U74): dagene i det første laget, som i utregningen
@@ -66,10 +76,27 @@ function fristenGodkjent(svar: Svarinnhold, v: Standpunktsvirkning[]): boolean {
   return utregningIFristen(svar.utregning).frister.every((r) => r.resultat === 'godkjent');
 }
 
+/**
+ * Varselet etter § 33.4 og svaret på forespørselen etter § 33.6.2 som et svar lagt til på kravet
+ * ikke sier noe om (VS-U119). Spesifiseringen etter § 33.6.1 har ingen innsigelse som står mot et
+ * senere svar (`innsigelseneFoer`), så den er ikke med.
+ */
+function tausOmVarselet(svar: Svarinnhold, _krav: unknown, lagtTil: boolean): TaustVarsel[] {
+  if (!lagtTil || svaretGjelderFristvarselet(svar)) return [];
+  const sier = (hjemmel: Hjemmel) =>
+    svar.standpunkter.some(
+      (s) => (s.art === 'rettidighet' || s.art === 'ikke_svar') && s.hjemmel === hjemmel
+    );
+  return (['33.4', '33.6.2'] as const).flatMap((hjemmel) =>
+    sier(hjemmel) ? [] : [{ gjelder: null, hjemmel }]
+  );
+}
+
 export const FRYSING_I_FRISTEN = {
   virkninger: virkningerIForholdetOgFristen,
   utfall: utfallIFristen,
   godkjennerHeleKravet: fristenGodkjent,
+  tausOmVarselet,
   vilkaar: 'forhold_avklart',
 } satisfies Svarsfrysing;
 
@@ -258,11 +285,12 @@ function regnUtFristen(
  * `virkningerIForholdetOgFristen` gir standpunktene vurderingene blir lagret som (#2242). Lagene
  * leser ikke hvilket varsel rettidigheten etter § 33.4 gjelder, så det står som kravet. De regnes
  * uten forholdet foran sporet, som bare flytter en oppfylt hindring (LV-U85 punkt 11), og den gir
- * ikke dagene (`erInnsigelseIFristen`).
+ * ikke dagene (`erInnsigelseIFristen`). Et svar lagt til leses med innsigelsene i `staar` det ikke
+ * sier noe om, som når det fryses (VS-U119).
  */
 function regnUtFrist(
   v: Svarvurdering,
-  { krav, paaberopelse, foresporsel }: Utregningsgrunnlag,
+  { krav, paaberopelse, foresporsel, staar, lagtTil }: Utregningsgrunnlag,
   regler: Regelsett
 ): Record<string, unknown> {
   avvisUkjenteFelt(v, FRISTVURDERINGER, 'fristen');
@@ -271,7 +299,8 @@ function regnUtFrist(
   fristene.forEach((f, i) => {
     kontroller(
       vurderingenAvFristen(v, f),
-      fristkravet(krevd[i]!, foresporsel, krav.erstatter === null)
+      fristkravet(krevd[i]!, foresporsel, krav.erstatter === null),
+      lagtTil
     );
     dagerMaatteForstaa(v, f);
   });
@@ -291,12 +320,9 @@ function regnUtFrist(
   const standpunkter = lest(() =>
     standpunkterISvaret('frist', { standpunkter: lagret, utregning: { frister: rader } })
   );
-  const virkninger = virkningerIForholdetOgFristen(
-    { spor: 'frist', standpunkter, utregning: {} },
-    paaberopelse,
-    regler,
-    0
-  );
+  const innhold = { spor: 'frist' as const, standpunkter, utregning: {} };
+  const lestMed = innsigelserSomTies(tausOmVarselet(innhold, krav, lagtTil), staar, () => true);
+  const virkninger = virkningerIForholdetOgFristen(innhold, paaberopelse, regler, 0, lestMed);
   // Dagene står i kravets rekkefølge (`standpunkterIFristen`).
   const dagene = standpunkter.filter((d) => d.art === 'dager');
   return {

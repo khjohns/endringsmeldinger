@@ -41,6 +41,7 @@ import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
 import {
   erDato,
   erSvarPaaVarselet,
+  erVarselet,
   innsigelsenFoer,
   Journalen,
   KanIkkeUttrykkes,
@@ -246,7 +247,7 @@ export function lagBrevtekst(
   const forholdssvaret = svarene.find((s) => s.spor === 'forhold');
   const subsidiaertTilForholdet =
     !!forholdssvaret &&
-    grunnerFraForholdet(forholdssvaret, forholdssvaret.beslutningsgrunnlag.virkninger).length > 0 &&
+    grunnerFraForholdet(forholdssvaret, forholdssvaret.beslutningsgrunnlag).length > 0 &&
     svarene.some(
       (s) =>
         s.spor !== 'forhold' &&
@@ -907,7 +908,7 @@ function forholdetsLag(
   if (s.spor === 'forhold') return ingen;
   const g = svaretPaaForholdet({ j, saken, nytt });
   if (!g) return ingen;
-  const grunner = grunnerFraForholdet(g, g.beslutningsgrunnlag.virkninger);
+  const grunner = grunnerFraForholdet(g, g.beslutningsgrunnlag);
   const setningen = (grunn: Subsidiaergrunn, brevet: string) =>
     ORD.forholdetIEtTidligereBrev[grunn === 'prekludert' ? 'prekludert' : avslaget(g, j)](brevet);
   // LV-U98 punkt 3 og 4: følgen av avslaget, og at standpunktene nedenfor er subsidiære.
@@ -1019,7 +1020,7 @@ function innsigelseneIForesporselen(t: Tekst): Fastholdt[] {
     });
 
   const g = svaretPaaForholdet(t);
-  if (g && grunnerFraForholdet(g, g.beslutningsgrunnlag.virkninger).includes('avslaatt')) {
+  if (g && grunnerFraForholdet(g, g.beslutningsgrunnlag).includes('avslaatt')) {
     // MM-U50, LV-U41: det byggherren sa i svaret, med de samme ordene som i svarene (`forholdetsLag`).
     ut.push({
       hva: ORD.foresporselen.jfSvaret(
@@ -1535,7 +1536,7 @@ export function lagDeresRef(
  * til noe brev (LV-U88 punkt 9). Teksten avgjøres som i `svarpunkter`.
  */
 function staarIBrevet(p: Standpunkt, s: Svar, t: Pick<Tekst, 'j' | 'saken' | 'nytt'>): boolean {
-  if (p.art !== 'rettidighet' || t.j.element(s.gjelder).art === 'utsagn') return true;
+  if (p.art !== 'rettidighet' || erVarselet(s.gjelder, t.j)) return true;
   return !utelates(p, t);
 }
 

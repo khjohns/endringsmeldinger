@@ -20,7 +20,7 @@ import { ELDRE_SVAR } from './forutsetninger.ts';
 import { datoEtterRettingene } from '../utledning/rettingen.ts';
 import { detSomRettes, type DetSomRettes } from './rettingen.ts';
 import { klarOverUtgiftene, norskDato } from '../frosset/brevdeler.ts';
-import { datoFor, dokumenterI, erRegistrert, kalenderdag } from '../format/leser.ts';
+import { datoFor, dokumenterI, kalenderdag } from '../format/leser.ts';
 import { erKalenderdato } from '../format/skjema.ts';
 import {
   BARE_LAGT_TIL,
@@ -43,6 +43,9 @@ import { svaretBlirEndringsordre } from '../frosset/frysing.ts';
 
 import {
   datoenSomGjelder,
+  erGjeldendeRegistrering,
+  erRegistreringISaken,
+  gjeldendeRegistreringer,
   kravSomVarsler,
   kravversjonenPaaDagen,
   rettedeBrev,
@@ -192,8 +195,9 @@ function kontrollerSvar(
         krav,
         paaberopelse,
         foresporsel: foresporselForFristsvar(u),
-        // VS-U80, VS-U81: innsigelsene fra svarene før, som i frysingen (OV-U104).
-        staar: s.spor === 'vederlag' ? innsigelseneFoer(p, 'vederlag') : [],
+        // VS-U80, VS-U81, VS-U119: innsigelsene fra svarene før, som i frysingen (OV-U104).
+        staar: innsigelseneFoer(p, s.spor),
+        lagtTil: sendt !== null,
       },
       regler
     );
@@ -549,8 +553,8 @@ export function oppgittDatoEtterBrevet(k: Kommando, brevetsDato: string): Avvisn
   // Kartleggingen i #1045: datoen et brev registrert som dokumentasjon ble sendt, er ikke
   // etter dagen det registreres, etter mønsteret i VS-U26.
   if (k.type === 'registrert_brev') {
-    const dag = kalenderdag(k.sendt);
-    return dag !== null && dag > brevetsDato
+    const dag = dagenEtter(k.sendt, brevetsDato);
+    return dag !== null
       ? avvis(
           'DATO_ETTER_BREVET',
           `Brevet er oppgitt sendt ${norskDato(dag)}, etter dagen det registreres, ${norskDato(brevetsDato)}.`
@@ -560,9 +564,8 @@ export function oppgittDatoEtterBrevet(k: Kommando, brevetsDato: string): Avvisn
   const kunnskapsdato = kunnskapsdatoEtterBrevet(k, brevetsDato);
   if (kunnskapsdato) return kunnskapsdato;
   for (const oppgitt of oppgittDatoI(k)) {
-    // #766: en dato som ikke kan tolkes, kontrolleres ikke her, som når den mangler (KA-U38).
-    const dag = typeof oppgitt.dato === 'string' ? kalenderdag(oppgitt.dato) : null;
-    if (dag !== null && dag > brevetsDato)
+    const dag = dagenEtter(oppgitt.dato, brevetsDato);
+    if (dag !== null)
       return avvis(
         'DATO_ETTER_BREVET',
         `${oppgitt.av} har oppgitt at ${oppgitt.gjelder} ${norskDato(dag)}, etter brevets dato ${norskDato(brevetsDato)}.`
@@ -572,16 +575,25 @@ export function oppgittDatoEtterBrevet(k: Kommando, brevetsDato: string): Avvisn
 }
 
 /**
+ * Dagen `dato` gjelder, når den er etter `dag`, ellers `null`. Dagene sammenliknes som
+ * kalenderdager, og en dato som ikke kan leses, sperrer ikke, som når den mangler (KA-U38, #766).
+ */
+function dagenEtter(dato: unknown, dag: string): string | null {
+  const dagen = typeof dato === 'string' ? kalenderdag(dato) : null;
+  return dagen !== null && dagen > dag ? dagen : null;
+}
+
+/**
  * VS-U83 (VS-U86 punkt 12a): kunnskapsdatoen etter § 34.1.3 er ikke senere enn datoen brevet med
  * opplysningen er sendt: for et brev fra løsningen brevets dato, og for korrespondanse datoen den
  * som legger den til, oppgir at den ble sendt. Andre datoer i saken sperrer ikke.
  */
 function kunnskapsdatoEtterBrevet(k: Kommando, brevetsDato: string): Avvisning | null {
-  const oppgitt = kunnskapsdatoIKommandoen(k);
-  const dag = oppgitt === undefined ? null : kalenderdag(oppgitt);
   const lagtTil = k.type === 'varsel' || erRegistrering(k);
   const sendt = lagtTil ? kalenderdag(k.sendt) : brevetsDato;
-  if (dag === null || sendt === null || dag <= sendt) return null;
+  if (sendt === null) return null;
+  const dag = dagenEtter(kunnskapsdatoIKommandoen(k), sendt);
+  if (dag === null) return null;
   return avvis(
     'DATO_ETTER_BREVET',
     `Totalentreprenøren har oppgitt ${klarOverUtgiftene(dag)}, etter datoen brevet ${lagtTil ? 'ble sendt' : 'sendes'}, ${norskDato(sendt)}.`
@@ -680,9 +692,7 @@ function sammeKorrespondansen(
   avsender: Part,
   u: Utledning
 ): Avvisning | null {
-  const d = [...dokumenterI(u.journal)].find(
-    (x) => x.id === motpartens && erRegistrert(x.opplysninger) && !x.ikkeISaken
-  );
+  const d = [...dokumenterI(u.journal)].find((x) => x.id === motpartens && erRegistreringISaken(x));
   if (!d)
     return avvis(
       'INGEN_KORRESPONDANSE',
@@ -693,7 +703,7 @@ function sammeKorrespondansen(
       'FEIL_PART',
       `Korrespondansen er lagt til av ${PARTEN[part]}. Er registreringen feil, legges korrespondansen til på nytt med henvisning til den som skal rettes.`
     );
-  if (u.registrerteBrev.find((b) => b.dokument === d.id)?.rettetAv)
+  if (!erGjeldendeRegistrering(d, rettedeBrev(u.registrerteBrev)))
     return avvis(
       'REGISTRERINGEN_ER_RETTET',
       'Registreringen er rettet. Vis til den siste registreringen av korrespondansen.'
@@ -711,13 +721,7 @@ function sammeKorrespondansen(
  * Skjemaet tilbyr de samme.
  */
 export function korrespondansenFraByggherren(u: Utledning): Dokument[] {
-  return [...dokumenterI(u.journal)].filter(
-    (d) =>
-      erRegistrert(d.opplysninger) &&
-      !d.ikkeISaken &&
-      d.avsender === 'BH' &&
-      !u.registrerteBrev.find((b) => b.dokument === d.id)?.rettetAv
-  );
+  return gjeldendeRegistreringer(u).filter((d) => d.avsender === 'BH');
 }
 
 /**
@@ -755,7 +759,7 @@ function svaretUtenforLoesningen(
   if ('dato' in svaret && !svaret.identifikasjon.trim())
     return avvis('UGYLDIG_FORM', 'Identifikasjonen av dokumentet med svaret er tom.');
   if ('dato' in svaret)
-    return erKalenderdato(svaret.dato) && svaret.dato <= brevetsDato
+    return erKalenderdato(svaret.dato) && dagenEtter(svaret.dato, brevetsDato) === null
       ? null
       : avvis(
           'UGYLDIG_DATO',
@@ -791,9 +795,10 @@ function henvisningenIInnlegget(gjelder: string, u: Utledning): Avvisning | null
  */
 function endringsordren(
   svar: readonly Svarutkast[],
-  u: Utledning,
+  p: SakenPaaDagen,
   regler: Regelsett
 ): Avvisning | null {
+  const u = p.saken;
   const s = svar.find((x) => x.spor === 'forhold');
   if (!s) return null;
   if (u.registrerteBrev.some((b) => b.dokument === s.gjelder))
@@ -802,10 +807,11 @@ function endringsordren(
       'Endringsordren kan ikke legges til som svar på et krav som står som dokumentasjon. Totalentreprenøren må ha sendt kravet fra løsningen eller lagt det til som krav. Brevet kan legges til som dokumentasjon.'
     );
   const krav = u.spor.forhold.krav.find((x) => x.id === s.gjelder);
-  if (krav && !svaretBlirEndringsordre(s.vurderinger, kategori(krav), regler))
+  const foer = innsigelseneFoer(p, 'forhold');
+  if (krav && !svaretBlirEndringsordre(s.vurderinger, kategori(krav), regler, foer, p.dag !== null))
     return avvis(
       'UGYLDIG_VURDERING',
-      'Svaret er ikke en endringsordre etter punkt 31.3: byggherren må godkjenne forholdet uten å påberope preklusjon, og forholdet må være i en underkategori der punkt 32.2 gjelder.'
+      'Svaret er ikke en endringsordre etter punkt 31.3: byggherren må godkjenne forholdet uten å påberope preklusjon, heller ikke med en innsigelse fra et svar før som svaret leses med, og forholdet må være i en underkategori der punkt 32.2 gjelder.'
     );
   return null;
 }
@@ -844,7 +850,7 @@ export function nyttelastkontroll(
     if (hinder) return hinder;
   }
   if ((k.type === 'brev' || k.type === 'revisjon') && k.endringsordre) {
-    const hinder = endringsordren([k.svar].flat(), u, regler);
+    const hinder = endringsordren([k.svar].flat(), p, regler);
     if (hinder) return hinder;
   }
   switch (k.type) {

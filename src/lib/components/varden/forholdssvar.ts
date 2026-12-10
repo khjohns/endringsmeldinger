@@ -20,6 +20,7 @@ import {
   type Forholdstilfelle,
 } from '#kjerne/spor/forhold/tekst.ts';
 import { svaretBlirEndringsordre } from '#kjerne/frosset/frysing.ts';
+import type { InnsigelseFoer } from '#kjerne/frosset/standpunkt.ts';
 import type { Krav, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
 import { definert, svarbrevet } from './kommandoer';
@@ -29,6 +30,8 @@ import { FORHOLDSSVAR } from './tekster';
 export interface Forholdssvarvalg {
   /** Gjør BH gjeldende at varselet etter punkt 32.2 kom for sent? */
   forSent: boolean | null;
+  /** VS-U119: et svar lagt til sier ikke noe om varselet. `forSent` står da som `null`. */
+  tausOmVarselet?: boolean;
   resultat: Forholdsresultat | null;
   /** Begrunnelsen per punkt i brevet, med punktet som nøkkel (LV-U71). */
   begrunnelser: Record<string, string>;
@@ -134,17 +137,22 @@ export function forholdssvaret(
 
 /**
  * Om svaret med valgene blir en endringsordre etter § 32.3 første ledd a eller § 31.3, som kjernen
- * regner det når brevet sendes (`svaretBlirEndringsordre`, GR-U12).
+ * regner det når brevet sendes (`svaretBlirEndringsordre`, GR-U12). `foer` og `lagtTil` er som i
+ * kjernen: innsigelsen etter § 32.2 et svar lagt til leses med når det tier om varselet (VS-U119).
  */
 export const blirEndringsordren = (
   v: Pick<Forholdssvarvalg, 'forSent' | 'resultat'>,
   krav: Krav,
-  regler: Regelsett
+  regler: Regelsett,
+  foer: readonly InnsigelseFoer[],
+  lagtTil: boolean
 ): boolean =>
   svaretBlirEndringsordre(
     vurderingene(v, gjelderVarslingsplikten(krav, regler)),
     kategori(krav),
-    regler
+    regler,
+    foer,
+    lagtTil
   );
 
 /** Teksten i valget for hvert tilfelle kjernen setter ordene for forholdet etter (U-4, D-2). */

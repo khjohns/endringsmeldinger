@@ -1,14 +1,30 @@
 ---
 paths:
   - "server/**"
+  - "database/**"
   - "sprakprove/kjernelagring/**"
   - "src/lib/kontroll/**"
 ---
 
 # Tilgang: mekanismene bak sikkerhetsinvariantene
 
-Invariantene står i `CLAUDE.md` og gjelder hver serverinngang. Her står hvordan
-TS-serveren håndhever dem, og hva den mangler.
+Invariantene står i `CLAUDE.md` og gjelder hver serverinngang. Her står begrunnelsene,
+hvordan TS-serveren håndhever dem, og hva den mangler.
+
+## Begrunnelsene
+
+- **CSRF inne i autentiseringen** er bevisst, slik at en ny mutasjonsinngang ikke kan
+  glemme den.
+- **Én form for `aktor_id`.** En hendelse er append-only, så en andre verdiform kan aldri
+  rettes igjen. Veiene inn som løser en Catenda-identitet gjennom `koe.resolve_identity`,
+  er innloggingen, behandlingen av webhooken og medlemssynkroniseringen; en ny vei inn gjør
+  det samme. Fail-closed gjelder som for kontraktssiden.
+- **Notatet ligger i `koe.notat`, ikke i journalen** (MS-05): det er ikke et
+  kontraktsvarsel, det flytter ikke sakens versjon, og det kan slettes.
+- **Ikke noe defaultprosjekt.** `prosjekt_id` er `NOT NULL` uten default på
+  `koe.hendelse` og `koe.sak_metadata`, og skrivestiene stempler det fra autorisert
+  kontekst. Med en fallback blir attribusjonen uetterprøvbar igjen, og det lar seg ikke
+  rette i ettertid når ekte saker først finnes.
 
 ## TS-serveren
 

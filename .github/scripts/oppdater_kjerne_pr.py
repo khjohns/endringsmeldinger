@@ -20,14 +20,16 @@ for hånd:
 5. kjører regelversjonsvakten mot basen med skriptene i den flettede worktreen, som
    CI gjør, og `--ankre` for feilinnføringene når begge sider har endret lista, og
    stopper uten push når en av dem feiler;
-6. pusher flettingen og økningen samlet, med `--push`, og fjerner worktreen. Uten
-   `--push`, og når steg 3–5 stopper, blir worktreen stående, så resultatet kan ses.
-   Skriptet skriver kommandoen som fjerner den.
+6. pusher flettingen og økningen samlet, med `--push`.
+
+Worktreen fjernes til slutt, også når skriptet stopper eller pushen feiler. Med
+`--behold` blir den stående, så resultatet kan ses, og skriptet skriver kommandoen som
+fjerner den (#2833).
 
 Bruk, fra en klon av `main`, der `node_modules` er installert. Worktreen får en lenke
 til den, for vakten og generatorene:
 
-    python3 .github/scripts/oppdater_kjerne_pr.py <gren> [--base main] [--push]
+    python3 .github/scripts/oppdater_kjerne_pr.py <gren> [--base main] [--push] [--behold]
 
 `--lokal` bruker de lokale refene for grenen og basen uten `git fetch`, til prøver.
 Utgangskoden er 0 når grenen er oppdatert eller alt var oppdatert, 1 når flettingen
@@ -37,6 +39,7 @@ eller vakten stopper, og 2 ved feil bruk.
 import argparse
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -339,7 +342,9 @@ def _miljo() -> dict[str, str]:
     return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
 
 
-def oppdater(repo: Path, gren: str, basenavn: str, remote: str, lokal: bool, push: bool, mappe: Path) -> int:
+def oppdater(
+    repo: Path, gren: str, basenavn: str, remote: str, lokal: bool, push: bool, mappe: Path, behold: bool = False,
+) -> int:
     if lokal:
         grenref, baseref = gren, basenavn
     else:
@@ -353,10 +358,18 @@ def oppdater(repo: Path, gren: str, basenavn: str, remote: str, lokal: bool, pus
 
     git(repo, "worktree", "add", "-q", "--detach", str(mappe), tupp)
     try:
-        lost, omnummerert = flett(mappe, base, basenavn, gren)
-    except Stopp:
-        fjern(repo, mappe)
-        raise
+        return _oppdater_i_worktree(mappe, base, tupp, basenavn, gren, remote, push, repo)
+    finally:
+        if behold:
+            print(f"Worktreen står igjen: {mappe}\nFjern den med {fjerning(mappe)}", file=sys.stderr)
+        else:
+            fjern(repo, mappe)
+
+
+def _oppdater_i_worktree(
+    mappe: Path, base: str, tupp: str, basenavn: str, gren: str, remote: str, push: bool, repo: Path,
+) -> int:
+    lost, omnummerert = flett(mappe, base, basenavn, gren)
     # Vakten fjerner kommentarene med typescript, og generatorene kan importere pakker.
     if (repo / "node_modules").is_dir():
         (mappe / "node_modules").symlink_to(repo / "node_modules")
@@ -368,13 +381,12 @@ def oppdater(repo: Path, gren: str, basenavn: str, remote: str, lokal: bool, pus
     try:
         ny = ok_og_kontroller(mappe, base, basenavn, ankre=begge_endret(mappe, FEILINNFOERINGER))
     except Stopp as stopp:
-        raise Stopp(f"{stopp}\nIngenting er pushet. Worktreen står igjen: {mappe}\nFjern den med {fjerning(mappe)}") from None
+        raise Stopp(f"{stopp}\nIngenting er pushet. Kjør med --behold for å se worktreen.") from None
 
     if not push:
-        print(f"Ikke pushet. Ny tupp {ny}, i worktreen {mappe}.\nFjern den med {fjerning(mappe)}, og kjør med --push for å pushe.")
+        print(f"Ikke pushet. Ny tupp {ny}. Kjør med --push for å pushe, og med --behold for å se worktreen.")
         return 0
     git(mappe, "push", "-q", remote, f"HEAD:refs/heads/{gren}")
-    fjern(repo, mappe)
     print(f"Pushet {gren}: {tupp[:9]} -> {ny}. Bruk {ny} som expectedHeadSha.")
     return 0
 
@@ -427,14 +439,19 @@ def main(argv: list[str] | None = None) -> int:
     tolker.add_argument("--lokal", action="store_true", help="bruk lokale refer, uten git fetch")
     tolker.add_argument("--push", action="store_true", help="push resultatet til grenen")
     tolker.add_argument("--mappe", type=Path, help="worktreen (standard: en ny mappe i tmp)")
+    tolker.add_argument("--behold", action="store_true", help="la worktreen stå etter kjøringen")
     valg = tolker.parse_args(argv)
     repo = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").stdout.strip())
-    mappe = valg.mappe or Path(tempfile.mkdtemp(prefix="oppdater-kjerne-")) / "tre"
+    tmp = None if valg.mappe else Path(tempfile.mkdtemp(prefix="oppdater-kjerne-"))
+    mappe = valg.mappe or tmp / "tre"
     try:
-        return oppdater(repo, valg.gren, valg.base, valg.remote, valg.lokal, valg.push, mappe)
+        return oppdater(repo, valg.gren, valg.base, valg.remote, valg.lokal, valg.push, mappe, valg.behold)
     except Stopp as stopp:
         print(f"Stopp: {stopp}", file=sys.stderr)
         return 1
+    finally:
+        if tmp and (not valg.behold or not mappe.exists()):
+            shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":

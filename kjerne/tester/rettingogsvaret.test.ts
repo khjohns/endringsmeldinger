@@ -15,6 +15,7 @@ import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { lagForUtkastet } from '../kommandoer/lag.ts';
 import { fristvarseletIKravet, innsigelsenMotFristvarselet } from '../spor/frist/kommando.ts';
 import { kravetErDetFoersteVarselet } from '../spor/vederlag/kommando.ts';
+import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { varseletFoerBrevet } from '../utledning/utled.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -95,7 +96,12 @@ function svarPaaKravet(s: Sak, vurderinger: Data) {
   const r = regnUtSvar(
     'frist',
     v,
-    { krav, paaberopelse: u.spor.forhold.gjeldendeKrav },
+    {
+      krav,
+      paaberopelse: u.spor.forhold.gjeldendeKrav,
+      staar: innsigelseneFoer(sakenPaaDagen(u, SVARET_SENDT), 'frist'),
+      lagtTil: true,
+    },
     KJERNE.regler
   );
   return {
@@ -119,21 +125,23 @@ describe('varselet et svar lagt til før rettingen leser (MM-U59 punkt 8, OV-U12
     expect(innsigelsenMotFristvarselet(sakenNaa(s.u())), 'et svar sendt nå gjelder K1').toBeNull();
   });
 
-  it('#2762 A: utkastet gjentar innsigelsen mot V som utgangspunkt, og dagene rammes av den (VS-U96 punkt 9)', () => {
+  it('#2762 A: utkastet som ikke sier noe om varselet, leses med innsigelsen mot V, og dagene rammes av den (VS-U96 punkt 9 og 12, VS-U119)', () => {
     const { s } = medInnsigelsenOgRettingen(FOER_VARSELET);
-    const lagene = utkastet(s, { frister: [{}] }).standpunkter;
-    expect(lagene.find((l) => l.hjemmel === '33.4')).toMatchObject({ besvart: false, virkning: 1 });
-    expect(lagene.find((l) => l.art === 'dager')).toMatchObject({
+    const utkast = utkastet(s, { frister: [{}] });
+    expect(utkast.standpunkter.find((l) => l.hjemmel === '33.4')).toBeUndefined();
+    expect(utkast.ubesvart).not.toContainEqual({ spoersmaal: 'frist_varsel_ok' });
+    expect(utkast.stilt).toContainEqual({ spoersmaal: 'frist_varsel_ok' });
+    expect(utkast.standpunkter.find((l) => l.art === 'dager')).toMatchObject({
       virkning: 2,
       forutsetninger: [{ innsigelse: '33.4' }],
     });
   });
 
-  it('#2762 A, kontrollsak: når rettingen beholder V som det første varselet, gjentar utkastet innsigelsen (VS-U96 punkt 9)', () => {
+  it('#2762 A, kontrollsak: når rettingen beholder V som det første varselet, leses utkastet med innsigelsen (VS-U96 punkt 9 og 12, VS-U119)', () => {
     const { s, varselet } = medInnsigelsenOgRettingen(ETTER_VARSELET);
     expect(innsigelsenMotFristvarselet(sakenPaaDagen(s.u(), SVARET_SENDT))?.gjelder).toBe(varselet);
     const lagene = utkastet(s, { frister: [{}] }).standpunkter;
-    expect(lagene.find((l) => l.hjemmel === '33.4')).toMatchObject({ besvart: false, virkning: 1 });
+    expect(lagene.find((l) => l.hjemmel === '33.4')).toBeUndefined();
     expect(lagene.find((l) => l.art === 'dager')).toMatchObject({
       virkning: 2,
       forutsetninger: [{ innsigelse: '33.4' }],
@@ -172,18 +180,18 @@ describe('varselet et svar lagt til før rettingen leser (MM-U59 punkt 8, OV-U12
     expect(iBrevet(medInnsigelsenOgRettingen(ETTER_VARSELET).s, v)).toBe(true);
   });
 
-  it('svaret kan ikke sendes uten standpunkt til varselet, så det ubesvarte utgangspunktet lagres ikke (punkt 33.4, VS-U96 punkt 34)', () => {
-    const { s } = medInnsigelsenOgRettingen(FOER_VARSELET);
-    const v = { spesifisert_krav_ok: true, vilkar_oppfylt: true, dager: 20 };
-    const k = {
-      type: 'brev',
-      ...lagtTil(SVARET_SENDT),
-      svar: [svar('frist', s.u().spor.frist.gjeldendeKrav!.id, v, {}, null)],
-    };
-    expect(s.avvisning('BH', k)).toEqual({
-      regel: 'UGYLDIG_VURDERING',
-      melding: expect.stringContaining('frist_varsel_ok: mangler (punkt 33.4)'),
+  it('svaret lagt til som ikke sier noe om varselet, lagres lest med innsigelsen mot V, med 0 dager prinsipalt (VS-U96 punkt 9 og 12, VS-U119)', () => {
+    const { s, varselet } = medInnsigelsenOgRettingen(FOER_VARSELET);
+    s.send('BH', svarPaaKravet(s, { spesifisert_krav_ok: true, vilkar_oppfylt: true, dager: 20 }));
+    const g = s.u().spor.frist.gjeldendeSvar!;
+    expect(g.standpunkter.some((p) => p.art === 'rettidighet')).toBe(false);
+    expect(g.beslutningsgrunnlag.innsigelser_lest_med).toEqual([
+      { gjelder: varselet, hjemmel: '33.4' },
+    ]);
+    expect(g.utregning).toMatchObject({
+      frister: [{ godkjent_dager: 0, subsidiaert_godkjent_dager: 20 }],
     });
+    expect(g.beslutningsgrunnlag.linje).toContain('som gjort gjeldende i et tidligere svar');
   });
 
   it('det lagrede standpunktet gjelder V, varselet som gjaldt dagen svaret oppgir (MM-U59 punkt 8, OV-U123)', () => {

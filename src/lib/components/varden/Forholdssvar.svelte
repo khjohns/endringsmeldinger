@@ -14,6 +14,7 @@
   } from '#kjerne/spor/forhold/format.ts';
   import { standpunktet } from '#kjerne/frosset/byggeklosser.ts';
   import { blirEndringsordre, preklusjonPaaberopt } from '#kjerne/spor/forhold/frysing.ts';
+  import { innsigelseneIForholdet } from '#lib/kjernesak/forholdssvar.ts';
   import {
     BREVTEKSTEN_I_FORHOLDET,
     forholdet as forholdIKatalogen,
@@ -71,7 +72,7 @@
     ugyldig,
     utenforBrevet,
   } from './svarskjema';
-  import { brevref, dato, FORHOLDSSVAR, kalenderdager, RETTING, SKJEMA } from './tekster';
+  import { brevref, dato, FORHOLDSSVAR, kalenderdager, LEGG_TIL, RETTING, SKJEMA } from './tekster';
 
   let {
     kjernesak,
@@ -109,7 +110,12 @@
       u.spor.forhold.gjeldendeKrav!
   );
   const f = $derived(forholdet(krav, kjernesak.regler));
-  const frafallMulig = $derived(kanFrafalle(f, valg.forSent === true));
+  // VS-U119, VS-U96 punkt 9: et svar lagt til som ikke sier noe om varselet, leses med innsigelsen
+  // etter § 32.2 fra et svar før, som kjernen gjør (`innsigelseneIForholdet`).
+  const innsigelsenFoer = $derived(lagtTil ? innsigelseneIForholdet(u, lagtTil.dato || null) : []);
+  const frafallMulig = $derived(
+    kanFrafalle(f, valg.forSent === true || (!!valg.tausOmVarselet && innsigelsenFoer.length > 0))
+  );
 
   // U-3: datoen TE oppgir, sendingen av påberopelsen og dagene mellom. Partene avgjør om varselet
   // kom i tide.
@@ -157,7 +163,7 @@
   // D-6: frafallet tas bort når BH gjør gjeldende at varselet kom for sent, og teksten ved valgene
   // sier hvorfor.
   const eo = (resultat: Forholdsresultat, forSent: boolean | null) =>
-    blirEndringsordren({ resultat, forSent }, krav, kjernesak.regler);
+    blirEndringsordren({ resultat, forSent }, krav, kjernesak.regler, innsigelsenFoer, !!lagtTil);
   function velgForSent(x: boolean | null) {
     // U-4, D-3 og D-4: får valget et annet navn, gjelder det noe annet, og byggherren velger på nytt.
     const r = valg.resultat;
@@ -195,7 +201,7 @@
   // U-13 i BF-49, OV-U6: valget står bare i et svar lagt til som kjernen leser som en endringsordre
   // etter § 31.3 (`svaretBlirEndringsordre`), og følger med bare da.
   const kanVaereEndringsordre = $derived(
-    !!lagtTil && blirEndringsordren(valg, krav, kjernesak.regler)
+    !!lagtTil && blirEndringsordren(valg, krav, kjernesak.regler, innsigelsenFoer, true)
   );
   // Et svar lagt til etter byggherrens gjeldende svar er et nytt svar på det (HF-U29).
   const erstatter = $derived(
@@ -291,11 +297,13 @@
       .map((p) => {
         const varsel = p.punkt === '32.2';
         const tekst = varsel
-          ? valg.forSent === null
-            ? null
-            : valg.forSent
-              ? FORHOLDSSVAR.varselJa
-              : FORHOLDSSVAR.varselNei
+          ? valg.tausOmVarselet
+            ? LEGG_TIL.tausOmVarselet
+            : valg.forSent === null
+              ? null
+              : valg.forSent
+                ? FORHOLDSSVAR.varselJa
+                : FORHOLDSSVAR.varselNei
           : valg.resultat === null
             ? null
             : valgteksten(valg.resultat, f, eo(valg.resultat, valg.forSent));
@@ -320,7 +328,7 @@
     if (
       brevet &&
       standpunktet(brevet.svar, 'forhold')?.resultat !== 'avslaatt' &&
-      preklusjonPaaberopt(brevet.svar, brevet.virkninger)
+      preklusjonPaaberopt(brevet.svar, brevet.svar.beslutningsgrunnlag)
     )
       return FORHOLDSSVAR.virkningSubsidiaertEnig;
     return FORHOLDSSVAR.virkningSubsidiaertAvslag;
@@ -332,7 +340,10 @@
       {
         felt: 'varsel',
         post: null,
-        tekst: varseletStilt && valg.forSent === null ? FORHOLDSSVAR.manglerVarsel : null,
+        tekst:
+          varseletStilt && valg.forSent === null && !valg.tausOmVarselet
+            ? FORHOLDSSVAR.manglerVarsel
+            : null,
       },
       {
         felt: 'forhold',
@@ -390,8 +401,16 @@
           valg={[
             { verdi: true, tekst: FORHOLDSSVAR.varselJa },
             { verdi: false, tekst: FORHOLDSSVAR.varselNei },
+            // VS-U119: et svar lagt til kan la være å si noe om varselet.
+            ...(lagtTil ? [{ verdi: 'taus' as const, tekst: LEGG_TIL.tausOmVarselet }] : []),
           ]}
-          bind:verdi={() => valg.forSent, velgForSent}
+          bind:verdi={
+            () => (valg.tausOmVarselet ? 'taus' : valg.forSent),
+            (x) => {
+              valg.tausOmVarselet = x === 'taus';
+              velgForSent(x === 'taus' ? null : x);
+            }
+          }
           feil={feil(`${uid}-varsel`)}
           stablet
         />

@@ -29,25 +29,11 @@ Med `FEILINNFOERING_UTVALG=1` kjører hver mutasjon bare filene med målene sine
 Slutten av loggen er SQL Server-loggen fra containeren, så den siste delen av loggen viser
 ikke feilen. Oppsummeringen står lenger opp. Hent hele loggen som ren tekst med
 `gh api repos/khjohns/endringsmeldinger/actions/jobs/<id>/logs > <fil>`.
-Skriptet skriver bare ut hver feilinnføring som ikke ble oppdaget, med endringen og
-grunnen:
+`scripts/feilinnforingslogg.py` skriver bare ut hver feilinnføring som ikke ble oppdaget,
+med endringen og grunnen:
 
 ```bash
-python3 -I - <lagret fil> <<'EOF'
-import re, sys
-GRUNN = ('  målet feilet ikke', '  ikke en assertion', '  suitefeil', '  tidsavbrudd')
-for sti in sys.argv[1:]:
-    blokk = False
-    for l in open(sti, encoding='utf-8').read().split('\n'):
-        l = re.sub(r'^\S+Z ', '', l)
-        if re.match(r'F\d+\w* .*: IKKE', l) or 'mutasjonene ble oppdaget' in l:
-            blokk = True
-            print(l)
-        elif blokk and (l.startswith(GRUNN) or re.match(r'  \S+\.ts: ', l)):
-            print(l[:200])
-        elif not l.startswith('  '):
-            blokk = False
-EOF
+python3 scripts/feilinnforingslogg.py <lagret fil>
 ```
 
 Grunnen sier hva som skal rettes:

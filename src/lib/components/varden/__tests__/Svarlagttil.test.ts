@@ -16,7 +16,7 @@ import Forholdssvar from '#lib/components/varden/Forholdssvar.svelte';
 import Korrespondanseskjema from '#lib/components/varden/Korrespondanseskjema.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import type { Korrespondansevalg } from '#lib/components/varden/korrespondansen.ts';
-import { FORHOLDSSVAR, LEGG_TIL, SAKEN } from '#lib/components/varden/tekster/index.ts';
+import { FORHOLDSSVAR, LEGG_TIL, SAKEN, SKJEMA } from '#lib/components/varden/tekster/index.ts';
 
 async function saken(punkt: string, part: Part) {
   const demosak = lagDemosak(finnForloep('BF-49')!, punkt, part);
@@ -344,6 +344,24 @@ describe('byggherrens egen endringsordre lagt til som svar på forholdet (U-13, 
     });
     return { sendt, lagtTil: () => lagtTil };
   }
+
+  it('«Svaret sier ikke noe om varselet» sender svaret uten standpunkt til varselet etter punkt 32.2, og kjernen legger det til (VS-U119)', async () => {
+    const { sendt, lagtTil } = await forholdssvaret();
+    await radio(LEGG_TIL.tausOmVarselet);
+    await radio(FORHOLDSSVAR.avslaarEndringsordre);
+    await leggTil();
+    await vi.waitFor(() => expect(lagtTil()).toBe(true));
+    const svaret = (sendt[0] as { svar: { vurderinger: Record<string, unknown> } }).svar;
+    expect(svaret.vurderinger).not.toHaveProperty('grunnlag_varslet_i_tide');
+  });
+
+  it('punktet om varselet i oversikten over svaret er besvart med valget «Svaret sier ikke noe om varselet» (VS-U119, U-7 i BF-49)', async () => {
+    await forholdssvaret();
+    const ubesvart = () => screen.queryAllByText(SKJEMA.ikkeBesvart).length;
+    const foer = ubesvart();
+    await radio(LEGG_TIL.tausOmVarselet);
+    expect(ubesvart()).toBe(foer - 1);
+  });
 
   it('valget står bare med standpunktet «godkjent», og sendes som et nytt svar med endringsordren', async () => {
     const { sendt, lagtTil } = await forholdssvaret();

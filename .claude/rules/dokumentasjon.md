@@ -24,15 +24,23 @@ gjengivelse er aldri regelgrunnlag (`CLAUDE.md`, «Hvor hva står»).
   rett eksportene for hånd. Kjør relevante vakttester. De kontrollerer struktur
   og samsvar, ikke at all prosa eller juridisk beskrivelse er riktig; les berørt
   tekst selv.
+- Datamodellens kilderegistre er `tabeller.toml`, `kjernehendelser.toml` (typene
+  TS-kjernen skriver), `relasjoner.toml` og `dataflyt.toml`, med skjemaet i SQL Server
+  i `katalog.json`. Vakttestene i `verktoy/tester/test_datamodell/` feiler når et
+  register mangler en tabell eller en fremmednøkkel, eller avviker fra koden eller
+  migrasjonene, og når et kall til Catenda i `server/` mangler en pil i dataflyten.
 - Vedtatt forventet atferd og bevis-saker holdes atskilt fra beskrivelse av dagens
   kode. Oppdater den eksisterende domenetabellen når oppgaven har en; ikke lag
   en ordliste eller regelbeskrivelse ved siden av med samme innhold.
 - Hovedplanen er autoritativ for de åpne beslutningene, føringene og
   funnstatusen. Arbeidsrekkefølge, bestilling og overlevering står i samleissuet
-  for arbeidet, blant annet #1065 for første ekte sak. Planen viser dit uten å
+  for arbeidet, blant annet #1065 for første ekte sak og #1534 for oppryddingen i
+  vedtaksregisteret. Planen viser dit uten å
   gjenta oppgavelistene. ADR-er og designnotater kan begrunne valg, men oppretter ikke et
   konkurrerende beslutningsregister. En flytting av autoriteten må være
-  uttrykkelig, med lenker og markering av hva som er erstattet.
+  uttrykkelig, med lenker og markering av hva som er erstattet. Sier et annet
+  dokument noe annet enn hovedplanen, arkivet eller vedtaksfila, er det andre
+  foreldet — rett det, ikke gjenopprett diskusjonen.
 - **Vedtaksfila er autoritativ for vedtakene** (#1020):
   et vedtak er det som står i
   [`docs/plans/vedtak.md`](../../docs/plans/vedtak.md) på `main`. Fila var
@@ -44,7 +52,9 @@ gjengivelse er aldri regelgrunnlag (`CLAUDE.md`, «Hvor hva står»).
   ikke i vedtaksfila.
 - **Arkivet** ([`docs/plans/arkiv.md`](../../docs/plans/arkiv.md)) har de
   historiske funn, arbeidspakker og leveransemerknader fra hovedplanen.
-  Det er autoritativt for den daterte statusen til funnene det har. Arkivering
+  Det er autoritativt for den daterte statusen til funnene det har. Flyttet tekst
+  beholder dato, ID og belegg. Historisk funnstatus er ikke en vurdering av dagens
+  kode. Åpnes et avsluttet funn igjen, flyttes raden tilbake til hovedplanen. Arkivering
   lukker ikke et krav som fortsatt gjelder: behold kravet eller en presis
   henvisning til det i hovedplanen. Skill funn i slettet kode fra krav til dagens kode.
   Nye merknader føres i hovedplanen. Gjør merknadene planen tung å lese, flyttes

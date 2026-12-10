@@ -56,7 +56,7 @@ export function forskyvningIBrevet(svar: Svar, u: Utledning): number {
   const id = u.svar[svar.id].forholdssvaret;
   if (id === null) return 0;
   const kilde = u.svar[id].svar;
-  return lagFraForholdet(kilde, kilde.beslutningsgrunnlag.virkninger);
+  return lagFraForholdet(kilde, kilde.beslutningsgrunnlag);
 }
 
 export function vederlagssvaret(u: Utledning, svar: Svar): Vederlagssvaret {

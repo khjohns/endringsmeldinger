@@ -156,6 +156,20 @@ export const JOURNALRADEN: Lesbar[] = [
   ],
   ['format/leser.ts:lesBeslutningsgrunnlag(p)', 'rad', 'standpunkt lag', ['format/leser.ts']],
   ['format/leser.ts:innsigelserLestMed(b)', 'rad', 'innsigelser_lest_med', ['format/leser.ts']],
+  // VS-U119: hver innsigelse svaret ble lest med, gjelder et varsel i sporet.
+  [
+    'Beslutningsgrunnlag.innsigelser_lest_med',
+    'frosset',
+    'hjemmel',
+    ['format/leser.ts:innsigelserLestMed'],
+  ],
+  // VS-U119: innsigelsen etter § 34.1.2 et svar lagt til ble lest med, står i det første laget.
+  [
+    'spor/vederlag/format.ts:kontrollerUtregningenPerPost',
+    'frosset',
+    'hjemmel',
+    ['spor/vederlag/format.ts:kontrollerUtregningenPerPost'],
+  ],
   ['format/leser.ts:datoFor', 'relasjon', 'id dokument', ['format/leser.ts']],
   // Det brevet fryser, som skrivingen og predikatet for et svarutkast deler (#351).
   ['frosset/frysing.ts', 'regelsett', 'frys', ['kommandoer/skriving.ts']],
@@ -288,7 +302,13 @@ export const JOURNALRADEN: Lesbar[] = [
       'spor/forhold/kommando.ts:varseletEtter322',
       'frosset/brevdeler.ts',
       'utledning/utled.ts:utledSporene.sendt',
-      'utledning/utled.ts:registreringenStrider.dag',
     ],
+  ],
+  // OV-U98, #2764: dagen avsenderen oppga at et element i et registrert brev ble sendt.
+  [
+    'format/leser.ts',
+    'relasjon',
+    'oppgittDagSendt',
+    ['utledning/utled.ts:registreringenStrider.dag', 'utledning/utled.ts:utledSporene.sendt'],
   ],
 ];

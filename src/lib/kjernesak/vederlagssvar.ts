@@ -17,7 +17,7 @@ export function grunnlagetForSvaret(u: Utledning): {
 } {
   const g = u.spor.forhold.gjeldendeSvar;
   return {
-    grunner: g ? grunnerFraForholdet(g, g.beslutningsgrunnlag.virkninger) : [],
+    grunner: g ? grunnerFraForholdet(g, g.beslutningsgrunnlag) : [],
     forbehold: !g && !u.frafalt,
   };
 }

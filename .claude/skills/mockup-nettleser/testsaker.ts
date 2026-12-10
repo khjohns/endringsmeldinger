@@ -1568,6 +1568,76 @@ export const TESTSAKER: Record<string, Testsak> = {
       { handling: 'krav', spor: 'frist', navn: 'K-f1', dager: 14 },
     ],
   },
+  'svar-lagt-til-tier-frist': {
+    tittel: 'Ny ventilasjon i kjelleren',
+    formaal:
+      '#2812 (VS-U119): byggherrens svar på fristkravet lagt til, som ikke sier noe om varselet etter punkt 33.4 der innsigelsen fra svaret på varselet står.',
+    spor: 'frist',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        sendt: '2026-08-20',
+        dato: '2026-08-15',
+      },
+      {
+        handling: 'varsel',
+        spor: 'frist',
+        sendt: '2026-08-25',
+        korrespondansetype: 'e_post',
+        beskrivelse: 'Varsel om fristforlengelse',
+        navn: 'V-f1',
+      },
+      // Byggherren gjorde gjeldende at varselet kom for sent, i en e-post lagt til.
+      {
+        handling: 'brev',
+        navn: 'D3',
+        sendt: '2026-09-01',
+        korrespondansetype: 'e_post',
+        beskrivelse: 'Svar på varselet om fristforlengelse',
+        svar: [{ spor: 'frist', navn: 'S-f0', gjelder: 'V-f1#varsel', varslet_i_tide: false }],
+      },
+      {
+        handling: 'krav',
+        spor: 'frist',
+        frister: [{ frist_id: 2, dager: 20 }],
+        navn: 'K-f1',
+        sendt: '2026-09-05',
+      },
+    ],
+    // BH legger til e-posten 10.09 som svar på fristkravet. Svaret sier ikke noe om varselet, og
+    // leses med innsigelsen fra svaret på varselet.
+    async iNettleseren({ bh, saksrute, ut }) {
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: 'Legg til korrespondanse' }).click({ timeout: 30_000 });
+      await bh.getByRole('radio', { name: 'E-post', exact: true }).check();
+      await bh.getByRole('radio', { name: 'Byggherren' }).check();
+      await bh.getByLabel('Datoen det ble sendt').fill('2026-09-10');
+      await bh.locator('input[type=file]').setInputFiles({
+        name: 'svaret.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('%PDF-1.4\n%%EOF\n'),
+      });
+      await bh.getByText('svaret.pdf').waitFor({ timeout: 30_000 });
+      await bh.getByRole('textbox', { name: /Kort beskrivelse/ }).fill('Svar på kravet om fristforlengelse');
+      await bh.getByRole('radio', { name: 'Et svar' }).check();
+      await bh.getByRole('button', { name: 'Gå videre' }).click();
+      await bh.getByRole('radio', { name: 'Svaret sier ikke noe om varselet' }).check({ timeout: 30_000 });
+      await bh.getByRole('radio', { name: /^Ja, fremdriften er hindret/ }).check();
+      await bh.getByRole('radio', { name: 'Svaret sier ikke noe om spesifiseringen' }).check();
+      await bh.getByRole('radio', { name: 'Alle 20 dagene' }).check();
+      await bh.screenshot({ path: `${ut}/svar-tier-frist-bh.png`, fullPage: true });
+      await bh.setViewportSize({ width: 390, height: 844 });
+      await bh.screenshot({ path: `${ut}/svar-tier-frist-bh-390.png`, fullPage: true });
+      await bh.setViewportSize({ width: 1440, height: 900 });
+      await bh.getByRole('button', { name: 'Legg til svaret' }).first().click();
+      await bh.getByText('Svaret er lagt til.').waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/svar-tier-frist-lagt-til-bh.png`, fullPage: true });
+    },
+  },
   'varselsvar-33-4': {
     tittel: 'Endret trappeløsning i trapperom B',
     formaal:

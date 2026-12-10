@@ -11,6 +11,7 @@ import { FORBEHOLDET } from '#kjerne/frosset/tekst.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { ForutsetningIForholdet } from '#kjerne/spor/forhold/format.ts';
 import type { InnsigelseIFristen } from '#kjerne/spor/frist/format.ts';
+import { innsigelserLestMedILagene } from '#kjerne/frosset/byggeklosser.ts';
 import {
   kravposterI,
   rammerPosten,
@@ -154,7 +155,7 @@ export function lageneISvaret(
       : beregning?.forholdssvaret
         ? u.svar[beregning.forholdssvaret].svar
         : null;
-  const grunner = g ? grunnerFraForholdet(g, g.beslutningsgrunnlag.virkninger) : [];
+  const grunner = g ? grunnerFraForholdet(g, g.beslutningsgrunnlag) : [];
   const grunnbrev = g ? brev(g.dokument) : null;
   const plass = plassene(svar, svar.beslutningsgrunnlag.virkninger, grunner.length);
   const antall = Math.max(
@@ -192,6 +193,14 @@ export function lageneISvaret(
   const krav = u.spor[svar.spor].krav.find((k) => k.id === svar.gjelder);
   const poster = svar.spor === 'vederlag' && krav ? kravposterI(krav).map((p) => p.id) : [];
   for (const l of lagene) l.innsigelsene = innsigelseneI(l, innsigelsenI, svar.spor === 'vederlag');
+  // VS-U119: innsigelsen mot varselet for hele kravet svaret ble lest med, står i laget sitt uten
+  // standpunkt, og et senere lag gjelder hvis den ikke fører frem.
+  const { virkninger, innsigelser_lest_med: lestMed } = svar.beslutningsgrunnlag;
+  for (const { hjemmel, lag } of innsigelserLestMedILagene(virkninger, lestMed))
+    lagene[lag + grunner.length - 1]?.innsigelsene.push({
+      innsigelse: { art: 'varsel', hjemmel },
+      rammer: () => true,
+    });
   for (const l of lagene.slice(1)) {
     l.vilkaar = lagene[l.lag - 2]!.innsigelsene.flatMap((x) =>
       x.innsigelse.art !== 'beregningsregel' && !bareNoenAv(poster, x) ? [x.innsigelse] : []

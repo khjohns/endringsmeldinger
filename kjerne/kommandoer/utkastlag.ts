@@ -6,7 +6,7 @@
 
 import { rettidighetenStaarIBrevet } from '../frosset/brevtekst.ts';
 import { etikett } from '../frosset/ordlyd.ts';
-import { laget, type Svarinnhold } from '../frosset/byggeklosser.ts';
+import { innsigelserLestMedILagene, laget, type Svarinnhold } from '../frosset/byggeklosser.ts';
 import { innsigelserSvaretLesesMed, virkninger } from '../frosset/standpunkt.ts';
 
 import { UgyldigVurdering } from '../regler/feil.ts';
@@ -32,7 +32,7 @@ import type { SakenPaaDagen } from '../utledning/rettingen.ts';
  * standpunkt er flyttet ned med dem. Svaret på forholdet og påberopelsen er de som gjaldt dagen
  * svaret ble sendt, som når svaret
  * fryses og kontrolleres (#2057, #2011). Svaret leses med innsigelsene fra svarene før som det
- * ikke sier noe om, som når det fryses (VS-U81), mot kravversjonen `krav` svaret gjelder.
+ * ikke sier noe om, som når det fryses (VS-U81, VS-U119), mot kravversjonen `krav` svaret gjelder.
  */
 export function lageneIUtkastet(
   svar: Svarinnhold,
@@ -41,15 +41,18 @@ export function lageneIUtkastet(
   regler: Regelsett
 ) {
   const g = svaretPaaForholdetPaaDagen(p);
-  const grunner = g ? grunnerFraForholdet(g, g.beslutningsgrunnlag.virkninger) : [];
+  const grunner = g ? grunnerFraForholdet(g, g.beslutningsgrunnlag) : [];
+  const paaberopelse = kravversjonenPaaDagen(p, 'forhold');
+  // VS-U119: et svar lagt til (`p.dag`) leses også med innsigelsen mot varselet for hele kravet.
   const staar = innsigelserSvaretLesesMed(
     svar,
     krav,
-    svar.spor === 'vederlag' ? innsigelseneFoer(p, 'vederlag') : []
+    innsigelseneFoer(p, svar.spor),
+    p.dag === null ? null : { paaberopelse, regler }
   );
   const virket: Standpunktsvirkning[] = virkninger(
     svar,
-    kravversjonenPaaDagen(p, 'forhold'),
+    paaberopelse,
     regler,
     grunner.length,
     staar
@@ -65,6 +68,11 @@ export function lageneIUtkastet(
     lag,
     etikett: lag.map((l) => (l !== null && flereLag ? etikett(l) : null)),
     iBrevet: iBrevet(svar, p),
+    // VS-U119: innsigelsene mot varselet for hele kravet svaret leses med, i laget de står i.
+    lestMed: innsigelserLestMedILagene(virket, staar).map((x) => ({
+      hjemmel: x.hjemmel,
+      lag: x.lag + grunner.length,
+    })),
   };
 }
 
@@ -100,7 +108,8 @@ export function kravetUtkastetGjelder(
 }
 
 /**
- * Forutsetningene for hvert standpunkt i skjemaets form (OV-U32): grunnene fra forholdet, og det
+ * Forutsetningene for hvert standpunkt i skjemaets form (OV-U32): grunnene fra forholdet, det
+ * innsigelsene svaret leses med i et tidligere lag rammer det med (`lestMed`, VS-U119), og det
  * hvert standpunkt i et tidligere lag rammer standpunktet med, etter sporets `rammer`. Brevet har
  * bare laget rett foran (`svarlagene.ts` i visningen). Et standpunkt uten lag har ingen.
  */
@@ -108,13 +117,15 @@ export function forutsetningene<F>(
   standpunkter: readonly Standpunkt[],
   lag: readonly (number | null)[],
   grunner: readonly F[],
-  rammer: (s: Standpunkt, t: Standpunkt) => F | null
+  rammer: (s: Standpunkt, t: Standpunkt) => F | null,
+  lestMed: readonly { lag: number; forutsetning: F }[] = []
 ): F[][] {
   return standpunkter.map((t, i) => {
     const l = lag[i]!;
     if (l === null) return [];
     return [
       ...grunner,
+      ...lestMed.flatMap((x) => (x.lag < l ? [x.forutsetning] : [])),
       ...standpunkter.flatMap((s, j) => {
         const lj = lag[j]!;
         const f = lj !== null && lj < l ? rammer(s, t) : null;

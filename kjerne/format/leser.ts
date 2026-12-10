@@ -151,15 +151,28 @@ export function datoForDokumentet(
 }
 
 /**
- * OV-U98: dagen elementet i dokumentet `d` ble sendt: datoen avsenderen oppgir, ellers dagen
- * dokumentet ble registrert. `null` når den oppgitte datoen ikke kan leses.
+ * OV-U98: dagen avsenderen oppgir at elementet i dokumentet ble sendt, for elementet eller for
+ * dokumentet som helhet. `undefined` når ingen dag er oppgitt, og `null` når den ikke kan leses.
+ */
+export function oppgittDagSendt(
+  element: { id: string; dokument: string },
+  opplysninger: Opplysning[]
+): string | null | undefined {
+  const sendt = datoFor(element, 'sendt', opplysninger);
+  return sendt && kalenderdag(sendt.dato);
+}
+
+/**
+ * OV-U98: dagen elementet i dokumentet `d` ble sendt: dagen avsenderen oppgir
+ * (`oppgittDagSendt`), ellers dagen dokumentet ble registrert. `null` når den oppgitte datoen
+ * ikke kan leses.
  */
 export function dagenSendt(
   element: { id: string; dokument: string },
   d: Pick<Dokument, 'opplysninger' | 'registrert'>
 ): string | null {
-  const sendt = datoFor(element, 'sendt', d.opplysninger);
-  return sendt ? kalenderdag(sendt.dato) : registrertDato(d);
+  const oppgitt = oppgittDagSendt(element, d.opplysninger);
+  return oppgitt === undefined ? registrertDato(d) : oppgitt;
 }
 
 /**
@@ -275,8 +288,8 @@ const PAABEROPELSER = new Set<Standpunktsart>(['rettidighet', 'hindring', 'spesi
 
 /**
  * MM-U69: innsigelsene svaret ble lest med. Feltet står ikke når det ikke ble lest med noen, så et
- * svar lagret før feltet leses som lest uten innsigelser (MM-U2). Bare vederlaget har varsler et
- * svar kan tie om (VS-U81).
+ * svar lagret før feltet leses som lest uten innsigelser (MM-U2). Hver innsigelse gjelder et varsel
+ * i sporet svaret er i (VS-U81, VS-U119).
  */
 function innsigelserLestMed(
   spor: Spor,
@@ -284,10 +297,20 @@ function innsigelserLestMed(
   sti: string
 ): Beslutningsgrunnlag['innsigelser_lest_med'] {
   const lest = (b.innsigelser_lest_med ?? []) as Beslutningsgrunnlag['innsigelser_lest_med'];
-  if (lest.length && spor !== 'vederlag')
-    throw new Uforstaatt(`${sti}: innsigelsene svaret ble lest med, hører til vederlaget (MM-U69)`);
+  const fremmed = lest.find((x) => !LEST_MED_I_SPORET[spor].includes(x.hjemmel));
+  if (fremmed)
+    throw new Uforstaatt(
+      `${sti}: innsigelsen etter ${fremmed.hjemmel} svaret ble lest med, hører ikke til sporet ${spor} (MM-U69)`
+    );
   return lest;
 }
+
+/** Varslene i hvert spor et svar kan leses med innsigelsen mot (`innsigelserLestMed`). */
+const LEST_MED_I_SPORET: Record<Spor, readonly Hjemmel[]> = {
+  forhold: ['32.2'],
+  frist: ['33.4', '33.6.2'],
+  vederlag: ['34.1.2', '34.1.3', '34.3.3', '34.4'],
+};
 
 function lesBeslutningsgrunnlag(
   spor: Spor,
@@ -368,7 +391,8 @@ function lesSvar(v: unknown, dokument: string, sti: string): Svar {
     standpunkter,
     e.utregning as Data,
     beslutningsgrunnlag.virkninger,
-    sti
+    sti,
+    beslutningsgrunnlag.innsigelser_lest_med
   );
   return {
     id: e.id as string,
