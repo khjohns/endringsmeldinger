@@ -283,8 +283,9 @@ function medSvarPaaVarsler(svarstandpunkter: Svarstandpunkter) {
  * VS-U110: standpunktet i svaret på varselet som gjør at svaret kan sendes. Det er en påberopelse av
  * at varselet kom for sent, en oppgivelse av en påberopelse fra før, eller standpunktet til
  * justeringen etter § 34.3.3. «I tide» uten påberopelse før står ikke i brevet (VS-U108).
+ * Eksportert for utkastflaten (`lag.ts`): den leser VS-U110-avvisningen før brevet lages.
  */
-function sierNoeOmVarselet(st: Standpunkt, spor: Spor, p: SakenPaaDagen): boolean {
+export function sierNoeOmVarselet(st: Standpunkt, spor: Spor, p: SakenPaaDagen): boolean {
   if (st.art === 'justering') return true;
   if (st.art !== 'rettidighet') return false;
   if (!st.iTide) return true;
@@ -587,8 +588,9 @@ function dagenEtter(dato: unknown, dag: string): string | null {
  * VS-U83 (VS-U86 punkt 12a): kunnskapsdatoen etter § 34.1.3 er ikke senere enn datoen brevet med
  * opplysningen er sendt: for et brev fra løsningen brevets dato, og for korrespondanse datoen den
  * som legger den til, oppgir at den ble sendt. Andre datoer i saken sperrer ikke.
+ * Eksportert slik at varslingsskjemaet leser samme predikat med datoen det sender (#2821).
  */
-function kunnskapsdatoEtterBrevet(k: Kommando, brevetsDato: string): Avvisning | null {
+export function kunnskapsdatoEtterBrevet(k: Kommando, brevetsDato: string): Avvisning | null {
   const lagtTil = k.type === 'varsel' || erRegistrering(k);
   const sendt = lagtTil ? kalenderdag(k.sendt) : brevetsDato;
   if (sendt === null) return null;

@@ -243,6 +243,7 @@ export const JOURNALRADEN: Lesbar[] = [
       'spor/frist/kommando.ts',
       'spor/frist/frysing.ts:regnUtFrist',
       'spor/forhold/kommando.ts:lagIForholdet',
+      'kommandoer/lag.ts:lagForVarselsvaret',
     ],
   ],
   [

@@ -688,17 +688,24 @@ export function vurderingeneISvaretPaaVarselet(
   const staar = tidligere.some((x) => x.gjelder === varselet.id && x.hjemmel === varselet.hjemmel);
   const gjelderOgsaa3412 = varseletGjelderOgsaa3412(p, varselet.id, varselet.hjemmel);
   const v = s.vurderinger as Data;
-  const feil = avvisteFelt(() => {
-    kontrollerSvaretPaaVarselet(varselet.hjemmel, v, staar, 'varselet', gjelderOgsaa3412);
-    if (sendt === null) kontrollerInnsigelsenSomStaar('varselet', v, staar);
-    if (sendt === null && gjelderOgsaa3412)
-      kontrollerInnsigelsenSomStaar(
-        'varselet',
-        v,
-        tidligere.some((x) => x.gjelder === varselet.id && x.hjemmel === '34.1.2'),
-        'hovedkrav_varslet_i_tide'
-      );
-  });
+  const feil = {
+    ...avvisteFelt(() =>
+      kontrollerSvaretPaaVarselet(varselet.hjemmel, v, staar, 'varselet', gjelderOgsaa3412)
+    ),
+    ...(sendt === null
+      ? avvisteFelt(() => kontrollerInnsigelsenSomStaar('varselet', v, staar))
+      : {}),
+    ...(sendt === null && gjelderOgsaa3412
+      ? avvisteFelt(() =>
+          kontrollerInnsigelsenSomStaar(
+            'varselet',
+            v,
+            tidligere.some((x) => x.gjelder === varselet.id && x.hjemmel === '34.1.2'),
+            'hovedkrav_varslet_i_tide'
+          )
+        )
+      : {}),
+  };
   return avvisteVurderinger(feil);
 }
 

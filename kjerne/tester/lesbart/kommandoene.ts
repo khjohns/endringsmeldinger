@@ -918,6 +918,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/utkastlag.ts:lageneIUtkastet',
       // VS-U110: en påberopelse før, som svaret på varselet gir opp.
       'kommandoer/nyttelast.ts:sierNoeOmVarselet',
+      'kommandoer/lag.ts:lagForVarselsvaret',
       // VS-U96 punkt 34: innsigelsen mot varselet etter § 33.4.
       'spor/frist/kommando.ts:innsigelsenMotFristvarselet',
       // VS-U119: lagene i utkastet for et svar lagt til på forholdet.
@@ -942,6 +943,12 @@ export const KOMMANDOENE: Lesbar[] = [
     'relasjon',
     'innsigelsenMotFristvarselet',
     ['kommandoer/nyttelast.ts:sierNoeOmVarselet'],
+  ],
+  [
+    'kommandoer/nyttelast.ts',
+    'predikat',
+    'sierNoeOmVarselet',
+    ['kommandoer/lag.ts:lagForVarselsvaret'],
   ],
   // VS-U110: standpunktene i svarene på et varsel i brevet, samlet (`medSvarPaaVarsler`).
   [
@@ -1022,6 +1029,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'spor/vederlag/kommando.ts:vurderingeneISvaretBarePaaVarselet',
       'spor/frist/kommando.ts:vurderingeneISvaretPaaFristvarselet',
       'spor/forhold/kommando.ts:lagIForholdet',
+      'kommandoer/lag.ts:lagForVarselsvaret',
     ],
   ],
   [
