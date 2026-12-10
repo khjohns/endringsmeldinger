@@ -57,9 +57,8 @@ under unntaket for tekst, kan merges først uten at de andre må oppdateres på 
   python3 .github/scripts/oppdater_kjerne_pr.py <gren> --push    # pusher
   ```
 
-  Kjør `git worktree list` etter skriptet, også etter `--push`, og fjern restene med
-  `git worktree remove --force` (#2658). Siste linje etter `--push` gir ny
-  `expectedHeadSha`. Stopper skriptet på en annen konflikt eller en rød vakt, er ingenting
+  Skriptet fjerner worktreen selv. Med `--behold` blir den stående for inspeksjon (#2833).
+  Siste linje etter `--push` gir ny `expectedHeadSha`. Stopper skriptet på en annen konflikt eller en rød vakt, er ingenting
   pushet, og økta som eier PR-en fletter selv.
 - **En stablet PR** oppdateres etter
   [arbeidsøkt-skillen, «Neste PR i en rekke …»](../arbeidsokt/SKILL.md) når PR-en under er
