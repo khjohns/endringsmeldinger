@@ -466,7 +466,7 @@ describe('et krav sendt før totalentreprenørens siste krav står utenfor rekke
     ));
 });
 
-describe('påberopelsen et svar lagt til fryses mot, leses likt i frysingen og visningen (#2764 rad 8)', () => {
+describe('leseren godtar bare et svar regnet mot en påberopelse i rekken (#2764 rad 8)', () => {
   /**
    * Saken med svaret på vederlaget i en rad uten kommando, regnet mot `paaberopelse`, og
    * påberopelsen `paaberopelseFor` leser for svaret når saken er forstått.
@@ -503,8 +503,9 @@ describe('påberopelsen et svar lagt til fryses mot, leses likt i frysingen og v
     };
   };
 
-  // Frysingen av raden (`frysBrev`) og visningen slår opp påberopelsen i rekken. At de ikke gir
-  // ulike svar, hviler på at leseren avviser en versjon utenfor rekken (#342, OV-U102).
+  // `frysBrev` slår opp påberopelsen i radene og `paaberopelseFor` i rekken. At de gir samme
+  // påberopelse for et svar med virkning, hviler på at leseren avviser en versjon utenfor rekken
+  // (#342, OV-U102). Testen prøver den kontrollen, ikke hvilken versjon `frysBrev` velger.
   it('et svar regnet mot en påberopelse utenfor rekken gjør saken ikke forstått (#342, OV-U102)', async () => {
     expect(await saken('K-g0')).toEqual({
       forstaatt: false,

@@ -45,8 +45,9 @@ export function kraveneErAvgjort(u: Utledning): boolean {
  * Påberopelsen et svar vurderes mot: kravet et svar på påberopelsen gjelder, ellers
  * påberopelsesversjonen svaret viser til (#342), eller gjeldende påberopelse for
  * et svar som ennå ikke er skrevet. Frysingen av en rad uten kommando (`frysBrev`) slår opp i
- * radene, fordi den fryser også når saken før ikke er forstått. I en forstått sak gir de samme
- * påberopelse fordi leseren bare godtar en versjon i rekken (#2764 rad 8).
+ * radene, fordi den fryser også når saken før ikke er forstått. For et svar med virkning i en
+ * forstått sak gir de samme påberopelse, fordi leseren bare godtar en versjon i rekken
+ * (#2764 rad 8).
  */
 export function paaberopelseFor(
   svar: Pick<Svar, 'spor' | 'gjelder'> & { paaberopelse?: string | null },

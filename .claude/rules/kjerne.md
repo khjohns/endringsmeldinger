@@ -78,8 +78,8 @@ fjerner en post, eller når begge sider har endret samme post ulikt (#2342).
 
   | Rollefil | Tabellen og typen |
   | --- | --- |
-  | `format.ts` | `TILLATTE_STANDPUNKTER` og `STANDPUNKT` (`format/format.ts`), `SVARLESING` (`Svarlesing`, `format/leser.ts`) og `UTREGNINGSSKJEMA` i kravsporene |
-  | `frysing.ts` | `FRYSING` (`Svarsfrysing`, `frosset/standpunkt.ts`) og `UTREGNING` (`Svarsutregning`) og `SAMMENLIKNES` i kravsporene (`frosset/utregning.ts`) |
+  | `format.ts` | `TILLATTE_STANDPUNKTER` (`format/format.ts`), `SVARLESING` (`Svarlesing`, `format/leser.ts`) og `UTREGNINGSSKJEMA` i kravsporene. `STANDPUNKT` i `format/format.ts` slås opp etter standpunktsart, ikke spor, og sporet gir skjemaene for sine arter |
+  | `frysing.ts` | `FRYSING` (`Svarsfrysing`, `frosset/standpunkt.ts`), `UTREGNING` (`Svarsutregning`, `frosset/utregning.ts`) og `SAMMENLIKNES` i kravsporene |
   | `tekst.ts` | `BREVTEKST` (`Sporsbrevtekst` og `Kravsporsbrevtekst`) og standpunktene (`frosset/brevtekst.ts`), `LINJE` (`Sporslinje`, `frosset/linje.ts`) |
   | `utledning.ts` | `KONTROLLER` (`Sporskontroller`, `utledning/kontroller.ts`) |
   | `visning.ts` | `VISNING` (`Sporsvisning`, `utledning/visning.ts`) |
