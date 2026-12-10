@@ -127,6 +127,8 @@ de fra issuet PR-en lukker eller er del av.
 ## PR-en
 
 - Bruk [PR-malen](../../../.github/pull_request_template.md), også gjennom API-et.
+  Arkitekturoppgaver kan bruke
+  [oppgavemalen](../../../.github/ISSUE_TEMPLATE/arkitekturendring.md).
 - `Closes #n` når PR-en fullfører issuet, «Del av #n» når den leverer en del. Et
   oppfølgingsissue fra review lukkes aldri med `Closes` (leveranseskillen, «Review og funn»).
 - Endrer PR-en funnstatus eller en beslutning, får hovedplanen en datert merknad i samme

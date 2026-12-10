@@ -270,7 +270,8 @@ vedtak kan bare stå sammen med posten som opphever det, eller i en test merket 
 ## Arbeidsform
 
 Appen er ikke i produksjon og har ingen reelle data. Alvorlighet i dokumentene angir
-mulig konsekvens under beskrevne forutsetninger, ikke observert hendelse.
+mulig konsekvens under beskrevne forutsetninger, ikke observert hendelse. Avsnittet
+gjelder til den første reelle hendelsen er skrevet (B-17), og fjernes da.
 
 Ingen produksjonskode endres uten at det er bedt om det. Auditrunder leverer
 dokumenter og reproduksjonstester, ikke rettinger.
@@ -279,24 +280,12 @@ dokumenter og reproduksjonstester, ikke rettinger.
 [første del](.claude/skills/leveranse/SKILL.md) før kode endres i en implementerings-
 eller refaktoreringsoppgave, og [`klar.md`](.claude/skills/leveranse/klar.md) når reviewet
 starter og før en PR meldes klar.** Les ikke `klar.md` før reviewet starter. En PR som ikke
-har gått gjennom begge, er ikke klar.
-Bruk [PR-malen](.github/pull_request_template.md), også ved opprettelse via
-CLI eller API. Arkitekturoppgaver kan bruke
-[oppgavemalen](.github/ISSUE_TEMPLATE/arkitekturendring.md); eksisterende
-issues suppleres i stedet for å dupliseres.
+har gått gjennom begge, er ikke klar. Det uavhengige reviewet, nivåene og unntaket for en
+diff som bare rører `docs/`, står i `klar.md`.
 
 **Oppgavetypene, og skillene og kontrollene hver av dem bruker, står i
-[orkestreringsskillen](.claude/skills/orkestrering/SKILL.md#oppgavetypene).** Designsløyfa,
-der brukerforløp og prototyper avklares før byggingen, følger skillen `brukerforlop`.
-En iterasjon i designsløyfa, som bare rører `docs/`, har kontrollene i tabellen, ikke
-reviewet i leveranseskillen.
-
-**Uavhengig review før en PR meldes klar er `/code-review` på egen diff** (#484, #490).
-For en diff som bare rører `docs/`, skillene og `CLAUDE.md`, avgjør orkestratoren, eller
-økta selv når den ikke er orkestrert, om det er verdt det (#1338). Nivået, reviewet av samspillet mellom reglene, `/simplify`,
-ryddingen og reviewet av visningen, kjøringen av den ekte saksruta og stoppregelen for
-funn står i
-[leveranseskillen, «Review og funn»](.claude/skills/leveranse/klar.md#review-og-funn).
+[orkestreringsskillen](.claude/skills/orkestrering/SKILL.md#oppgavetypene).** Designsløyfa
+følger skillen `brukerforlop`.
 
 **Et review leter etter det som gir feil resultat, ikke etter alt som kan forbedres.**
 Hvert funn har et konkret scenario med gyldig tilstand og inndata, og en kilde for at
@@ -305,19 +294,7 @@ navn, kommentarer og ytelse uten måling er ikke feil. Prioriteten P0–P3 og ut
 stoppregelen i leveranseskillen (#1958).
 
 **Hold hurtigbufferen varm**, i alle skyøkter, også en direkte økt som ikke er
-orkestrert (#425). Hele konteksten sendes på nytt ved hvert kall til modellen, og
-hurtigbufferen gjør det billig bare når det er under en time siden forrige kall. Hvor
-lenge økta har pågått, betyr ikke noe.
-
-- Fortsett så lenge konteksten trengs for det som gjenstår, og stopp ved om lag 800 000
-  tokens, før Claude Code komprimerer samtalen.
-- Arbeid videre mens CI går, og vent med en bakgrunnskommando som vekker økta, ikke
-  med en pause.
-- Har økta passert om lag 150 000 tokens og ikke mer å gjøre uten et svar som kan ta
-  over en time, for eksempel fra oppdragsgiver, skriver den tilstanden i PR-en og
-  stopper. En ny, liten økt tar over derfra.
-
-Kontekstgrensene og hvor reviewet kjøres, står i
+orkestrert (#425). Grensene og hvordan står i
 [arbeidsøkt-skillen](.claude/skills/arbeidsokt/SKILL.md).
 
 **En subagent brukes bare når den sparer mer enn den koster**, i alle økter. Den betaler

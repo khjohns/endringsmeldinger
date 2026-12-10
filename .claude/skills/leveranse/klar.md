@@ -5,14 +5,14 @@ PR-en meldes klar.
 
 ## Review og funn
 
-**Uavhengig review før en PR meldes klar er `/code-review` på egen diff** (`CLAUDE.md`), på
+**Uavhengig review før en PR meldes klar er `/code-review` på egen diff** (#484, #490), på
 nivå `high` når diffen rører serverinngangene, tilgang, CSRF, lagring, journalen
 eller migrasjonene, uansett språk, ellers `medium`. Får PR-en også review fra Codex eller
 Gemini, eller er den bygget av Codex, kjøres `/code-review` på nivå `low`, også når diffen
 rører sikkerheten. Security review kommer i tillegg som før (oppdragsgiver 28.11, «Low for
 alle», #1065). For en diff som bare rører
-`docs/`, skillene og `CLAUDE.md`, avgjør orkestratoren om `/code-review` er verdt
-det, og begrunner valget i én linje i PR-en (#1338). Endrer diffen utledningen eller reglene i domenet, kommer i
+`docs/`, skillene og `CLAUDE.md`, avgjør orkestratoren, eller økta selv når den ikke er
+orkestrert, om `/code-review` er verdt det, og begrunner valget i én linje i PR-en (#1338). Endrer diffen utledningen eller reglene i domenet, kommer i
 tillegg en review av samspillet mellom reglene, i ny kontekst og med reglene og
 bevis-sakene samlet, én gang per PR. Hvor reviewet og rettingene kjøres, står i
 [arbeidsøkt-skillen, «Review i byggeøkta»](../arbeidsokt/SKILL.md#tid-og-kontekst).
