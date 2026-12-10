@@ -82,18 +82,12 @@ og mellom kontraktens ordlyd, vår tolkning og appens atferd.
 
 ## Domenet
 
-| Begrep | Betydning |
-| --- | --- |
-| **TE** / **BH** | Totalentreprenøren / byggherren. Kontraktens to sider |
-| **sak** | Én endringssak, med en egen hendelsesstrøm |
-| **spor** | `grunnlag` (forholdet TE påberoper), `vederlag` (penger), `frist` (tid). Går parallelt. «Spor» er et ord i koden og vedtakene, ikke i visningen |
-| **krav** / **svar** | TEs krav om vederlag eller frist, og BHs svar på én versjon av kravet. I sporet for forholdet heter det påberopelse, ikke krav |
-| **varsel** | Formell melding med frist. For sent varsel kan prekludere kravet |
-| **forsering** | Punkt 33.8. TE fremskynder arbeid etter avslått fristforlengelse |
-| **endringsordre (EO)** | Punkt 31.3. BH pålegger formelt en endring |
-| **internt notat** | Kun synlig for forfatterens eget team |
+**TE** og **BH** er totalentreprenøren og byggherren, kontraktens to sider. En **sak** er
+én endringssak med en egen hendelsesstrøm, og den har tre **spor** som går parallelt:
+forholdet TE påberoper, vederlag og frist.
 
-Begrepene i full bredde står i [domenetabellen](docs/domenetabell/README.md#begreper),
+Begrepene i full bredde, som krav, svar, varsel, forsering, endringsordre og internt
+notat, står i [domenetabellen](docs/domenetabell/README.md#begreper),
 og ordene i visningen og brevene i [språkfila](docs/sprak.md#ordene-i-brevene-og-skjemaene).
 
 **Kontraktsside (TE/BH) er ikke det samme som organisasjon.** Én side kan ha flere
@@ -125,11 +119,8 @@ er vedtatt i sin helhet.
 
 **Kjernen ligger i `kjerne/` (B-14) og er ren kode.** Den importerer ingenting utenfor
 mappa, ingen databasedriver og ingen server, og ingen regel når visningen eller bufferen.
-Arkitekturtesten i `kjerne/tester/` håndhever det, og hva reglene leser.
-Regelversjonsvakten i CI krever nye versjoner når kjernen endres. Hvitelisten `LESBART`
-og versjonene står i [`.claude/rules/kjerne.md`](.claude/rules/kjerne.md), som lastes når
-du arbeider i `kjerne/`. Lagringstestene mot testbasen i SQL Server står i
-`sprakprove/kjernelagring/`. `sprakprove/` er prøvekode og ikke en mal.
+Testene og vaktene som håndhever det, står i [`.claude/rules/kjerne.md`](.claude/rules/kjerne.md),
+som lastes når du arbeider i `kjerne/`. `sprakprove/` er prøvekode og ikke en mal.
 
 ## Miljø
 

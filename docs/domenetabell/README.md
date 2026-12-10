@@ -55,6 +55,12 @@ og beholdes; tabellen bestiller ingen omdøping.
 
 | Begrep | Betydning | I API og kode | Grunnlag |
 | --- | --- | --- | --- |
+| **TE** / **BH** | Totalentreprenøren / byggherren. Kontraktens to sider. En side kan ha flere team, og skjerming går på team, ikke på side (`CLAUDE.md`, «Domenet») | `Part` i `kjerne/typer.ts` (`'TE' \| 'BH'`), `aktor_rolle` | CLAUDE.md |
+| **Sak** | Én endringssak, med en egen hendelsesstrøm | `sak_id`, `sakstype`, `koe.sak_metadata` | CLAUDE.md |
+| **Spor** | Forholdet TE påberoper, vederlag (penger) og frist (tid). Går parallelt i én sak. «Spor» er et ord i koden og vedtakene, ikke i visningen | `Spor` i `kjerne/typer.ts` (`'forhold' \| 'vederlag' \| 'frist'`); hendelsene `grunnlag_*`, `vederlag_*`, `frist_*` | CLAUDE.md, [OV-U83](../plans/vedtak.md#ov-u83) |
+| **Varsel** | Formell melding med frist. For sent varsel kan prekludere kravet | Handlingen `varsle` i `kjerne/kommandoer/` | CLAUDE.md |
+| **Forsering** | Punkt 33.8. TE fremskynder arbeid etter avslått fristforlengelse | Sakstypen `forsering` | CLAUDE.md |
+| **Internt notat** | Kun synlig for forfatterens eget team. Ikke et kontraktsvarsel og ikke en del av journalen | Tabellen `koe.notat` | CLAUDE.md, «Sikkerhetsinvarianter» |
 | **Krav** | TEs formelle krav om vederlag eller frist. I sporet for forholdet heter det påberopelse, som ikke er et krav (oppdragsgiver 30.11, #2566). Koden og hendelsene bruker fortsatt «krav» for alle tre sporene (`gjeldendeKrav`, `grunnlag_*`) | Hendelsene `grunnlag_*`, `vederlag_krav_*`, `frist_krav_*` | CLAUDE.md |
 | **Kravversjon** | Én innsending av kravet. Hver innsending er en ny versjon, også med uendrede verdier. Et frittstående konsekvensvarsel, et trekk og byggherrens innsigelse eller forespørsel er ikke kravversjoner | `antall_versjoner` (antallet), `versjon` på hendelsen | Vedtaket om kravversjon 05.10, [KA-U2](../plans/vedtak.md#ka-u2) |
 | **Gjeldende krav** | Sporets siste kravversjon | `krav_event_id` i projeksjonen, `claimId` fra `submissionRefs` i frontenden, `claims()` i godkjenningsflyten (avviker: DT-02) | KA-U2 |
