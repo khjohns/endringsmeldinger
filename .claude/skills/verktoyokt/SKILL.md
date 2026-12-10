@@ -76,8 +76,8 @@ denne skillen.
 3. **Bestillingen til verktøyet** følger malen under for review og bygging. For sparring
    bruker du teksten fra byggeøkta. Både Codex og Gemini leser diffen for review fra
    `diff.patch`, laget mot basen som commit: for Codex i kjøremappa (codex-skillen, «Review
-   og sparring»), for Gemini i klonens rot i `--mode plan` uten skallkommandoer
-   (gemini-skillen, «Kartlegging og review uten skriving»).
+   og sparring»), for Gemini i klonens rot i `--mode accept-edits` med lesekommandoer
+   (gemini-skillen, «Review og kartlegging uten skriving»).
    Legg tekst fra GitHub i filer og vis til filene i bestillingen. Ved bygging legges
    issuet og de relevante kommentarene i `issue.md` i kjøremappa. Hent kommentarene etter
    gemini-skillen, «Bestillingen». For Codex legges filene i kjøremappa. For Gemini legges
@@ -105,9 +105,8 @@ ikke fikk kjørt. En tom funnliste er et gyldig svar, men bare med den begrunnel
 `<verktøyregler>` er:
 - **Codex:** «Diffen står i `<kjøremappe>/diff.patch`. Kjør én kommando per kall uten `&&`,
   `;`, `$(...)` eller heredoc, og søk med `git grep -n -e a -e b` (ikke `|` i mønsteret).»
-- **Gemini (`--mode plan`):** «Diffen står i `diff.patch` i klonens rot. Bruk bare
-  innebygde lese- og søkeverktøy og ingen skallkommandoer (enhver skallkommando avvises i
-  planmodus).»
+- **Gemini (`--mode accept-edits`):** «Diffen står i `diff.patch` i klonens rot. Du skal
+  ikke skrive eller endre filer. Én kommando per kall uten `&&`, `;`, `|` eller `python`.»
 
 #### Bygging med Codex
 
