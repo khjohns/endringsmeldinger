@@ -94,7 +94,7 @@ denne skillen.
 Gjør et review av PR <nummer> i khjohns/endringsmeldinger, commit <sha>, mot <base>.
 Klonen står i <klon>, på commiten.
 Les CLAUDE.md, særlig avsnittet om review under «Arbeidsform», «Review og funn» i
-.claude/skills/leveranse/SKILL.md, og reglene i .claude/rules/ for mappene diffen endrer.
+.claude/skills/leveranse/klar.md, og reglene i .claude/rules/ for mappene diffen endrer.
 Kjør én kommando per kall. Søk med git grep -n -e a -e b, ikke med | i mønsteret. Kjør ikke
 tester eller skript.
 Svar etter skjemaet. «kontrollert» sier hva du leste og søkte etter, og «usikkert» hva du

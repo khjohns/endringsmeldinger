@@ -62,7 +62,7 @@ To krav har hver sin utløser. Filområdet er et eksempel, ikke utløseren.
   krever. Mangler raden eller vedtaket, stanser byggingen av den delen.
 - Endrer oppgaven visningen, følg [interface-design-skillen](../interface-design/SKILL.md) og
   [systemfila](../../../.interface-design/system.md). Ryddingen og reviewet av visningen
-  står i «Review og funn» over.
+  står i [«Review og funn»](klar.md#review-og-funn).
 - Avklar bare uavklart tiltenkt atferd med oppdragsgiver. Tekniske valg innenfor
   oppgaven avgjør du selv. En uløst domenebeslutning blokkerer bare den
   implementeringen den gjelder.
