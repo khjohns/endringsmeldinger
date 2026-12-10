@@ -27,7 +27,6 @@ import {
   type Forholdsordene,
 } from '#kjerne/spor/forhold/tekst.ts';
 import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
-import { sisteDatoopplysning } from '#lib/kjernesak/saksbilde.ts';
 import { plassene } from '#kjerne/frosset/byggeklosser.ts';
 import { datoForDokumentet, dokumenterI, manglerBrevhode } from '#kjerne/format/leser.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
@@ -60,6 +59,7 @@ import {
   detSomRettes,
   elementenesSpor,
   sakenPaaDagen,
+  sisteDatoopplysning,
   type Kjernesakkontekst,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { GjeldendeFristdato } from '#lib/kjernesak/brevtekst.ts';

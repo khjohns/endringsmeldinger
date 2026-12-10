@@ -29,7 +29,7 @@ export interface Brevhodefeltene {
  * Feltene i hodet i brevet fra `part` med merkingen `merking` og referansene `deresRef`, av
  * brevhodet `hode`. Et brev eldre enn brevhodet har bare partene og referansene. Saksnummeret i
  * WebSak er byggherrens referanse, så det står under Vår ref. i et brev fra byggherren og under
- * Deres ref. i et brev fra totalentreprenøren (LV-U91).
+ * Deres ref. i et brev fra totalentreprenøren (LV-U88, LV-U91).
  */
 export function brevhodefeltene(
   hode: Pick<Brevhode, 'avsender' | 'mottaker' | 'websak_saksnummer'> | undefined,

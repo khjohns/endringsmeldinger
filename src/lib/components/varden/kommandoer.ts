@@ -28,10 +28,13 @@ import {
   type SvarbarVarselhjemmel,
 } from '#kjerne/typer.ts';
 import { KRAVINNHOLD } from '#kjerne/format/format.ts';
-import { sisteDatoopplysning } from '#lib/kjernesak/saksbilde.ts';
 import { oppgittDato } from '#kjerne/spor/forhold/format.ts';
 import type { Utledning } from '#kjerne/utledning/utled.ts';
-import { kravversjonenPaaDagen, sakenPaaDagen } from '#lib/kjernesak/kontekst.svelte.ts';
+import {
+  kravversjonenPaaDagen,
+  sakenPaaDagen,
+  sisteDatoopplysning,
+} from '#lib/kjernesak/kontekst.svelte.ts';
 import { lesKroner, visKroner } from '#lib/utils/belop.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
 import { KRAVSKJEMA } from './tekster';
