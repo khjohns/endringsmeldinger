@@ -17,6 +17,11 @@
  *   en import med et navn som settes sammen under kjøringen, og ikke en global fra Node,
  *   som `process` eller `Buffer`, i modulen.
  *
+ * - En fil i `src/` utenom testene importerer fra kjernen bare gjennom inngangene i
+ *   `INNGANGER`, med `import type` eller med et par av fil og kjernemodul som står i
+ *   `kjernegrense.unntak.txt` (#2822). Lista fryser importene slik de var, og et par som
+ *   forsvinner, kan bli stående til lista ryddes, så parallelle PR-er ikke får konflikt i den.
+ *
  * Importene leses med TypeScript-parseren, så `import`, `import type`,
  * `export … from`, `import()` og `require()` teller likt, med og uten filendelse.
  */
@@ -64,12 +69,15 @@ const ALIASER: [string, string][] = [
 /** Importene i `kilde`: aliasene og relative stier løst til absolutte, pakkenavn som de står. */
 export function importer(fil: string, kilde: string): string[] {
   const { importedFiles } = ts.preProcessFile(kode(fil, kilde), true, true);
-  return importedFiles.map(({ fileName: navn }) => {
-    const alias = ALIASER.find(([a]) => navn === a || navn.startsWith(a + '/'));
-    if (alias) return join(alias[1], navn.slice(alias[0].length));
-    if (navn.startsWith('/')) return join(ROT, navn);
-    return navn.startsWith('.') ? resolve(dirname(fil), navn) : navn;
-  });
+  return importedFiles.map(({ fileName: navn }) => losImport(fil, navn));
+}
+
+/** `navn` importert fra `fil`: aliaset eller den relative stien løst til absolutt, et pakkenavn som det står. */
+function losImport(fil: string, navn: string): string {
+  const alias = ALIASER.find(([a]) => navn === a || navn.startsWith(a + '/'));
+  if (alias) return join(alias[1], navn.slice(alias[0].length));
+  if (navn.startsWith('/')) return join(ROT, navn);
+  return navn.startsWith('.') ? resolve(dirname(fil), navn) : navn;
 }
 
 const iKjernen = (sti: string) => sti === KJERNE || sti.startsWith(KJERNE + sep);
@@ -139,6 +147,68 @@ export function utenforNettleseren(start: string[], les: Leser): string[] {
   return funnet;
 }
 
+/** Kjernemodulene appen kan importere verdier fra uten å stå i lista (#2822). */
+const INNGANGER = ['kjerne/utledning/visning.ts', 'kjerne/typer.ts'].map((m) => join(ROT, m));
+const UNNTAK = join(SRC, 'lib', 'kjernegrense.unntak.txt');
+
+/** Hvor mange ganger hver spesifikator står i `import type` eller `export type … from`. */
+function typeimporter(fil: string, kilde: string): Map<string, number> {
+  const kildefil = ts.createSourceFile(fil, kode(fil, kilde), ts.ScriptTarget.Latest);
+  const antall = new Map<string, number>();
+  for (const s of kildefil.statements) {
+    if (!ts.isImportDeclaration(s) && !ts.isExportDeclaration(s)) continue;
+    const erType = ts.isImportDeclaration(s) ? !!s.importClause?.isTypeOnly : s.isTypeOnly;
+    if (!erType || !s.moduleSpecifier || !ts.isStringLiteral(s.moduleSpecifier)) continue;
+    antall.set(s.moduleSpecifier.text, (antall.get(s.moduleSpecifier.text) ?? 0) + 1);
+  }
+  return antall;
+}
+
+/**
+ * Parene av fil i `src/` utenom testene og kjernemodul utenfor `kjerne/tester/` og
+ * `INNGANGER` som fila importerer verdier fra, som «fil → modul», sortert og uten
+ * gjentakelser. En import uten filendelse løses til fila den peker på.
+ */
+export function kjerneimporter(kilder: Map<string, string>, les: Leser): string[] {
+  const par = [...kilder]
+    .filter(([fil]) => !erTest(fil))
+    .flatMap(([fil, kilde]) => {
+      const typer = typeimporter(fil, kilde);
+      const verdier = ts
+        .preProcessFile(kode(fil, kilde), true, true)
+        .importedFiles.map((i) => i.fileName)
+        .filter((navn) => {
+          const igjen = typer.get(navn) ?? 0;
+          typer.set(navn, igjen - 1);
+          return igjen <= 0;
+        });
+      return verdier
+        .map((navn) => losImport(fil, navn))
+        .filter((i) => iKjernen(i) && !iTestene(i))
+        .map(
+          (i) =>
+            [i, `${i}.ts`, i.replace(/\.js$/, '.ts'), join(i, 'index.ts')].find(
+              (f) => les(f) !== undefined
+            ) ?? i
+        )
+        .filter((i) => !INNGANGER.includes(i))
+        .map((i) => `${vis(fil)} → ${vis(i)}`);
+    });
+  return [...new Set(par)].sort();
+}
+
+/** Parene i `brudd` som ikke står i `liste`. */
+export function nyePar(brudd: string[], liste: string[]): string[] {
+  const kjent = new Set(liste);
+  return brudd.filter((p) => !kjent.has(p));
+}
+
+const lesListe = (fil: string) =>
+  readFileSync(fil, 'utf8')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#'));
+
 const appfiler = filer(SRC, /\.(ts|js|svelte)$/);
 const kjernefiler = filer(KJERNE, /\.ts$/).filter((f) => !iTestene(f));
 
@@ -165,6 +235,56 @@ describe('grensen mellom appen og kjernen', () => {
   it('det appen kan importere fra kjernen, når ingen pakke, node-modul eller test', () => {
     expect(kjernefiler.length).toBeGreaterThan(0);
     expect(utenforNettleseren(kjernefiler, lesFil)).toEqual([]);
+  });
+
+  it('en fil i src/ utenom testene importerer verdier fra kjernen bare gjennom inngangene eller et par i lista', () => {
+    const brudd = kjerneimporter(
+      new Map(appfiler.map((f) => [f, readFileSync(f, 'utf8')])),
+      lesFil
+    );
+    expect(brudd.length).toBeGreaterThan(0);
+    expect(nyePar(brudd, lesListe(UNNTAK))).toEqual([]);
+  });
+
+  it('vakten for kjernen slipper gjennom inngangene, import type og testene, og løser stien', () => {
+    const kjernekilder: Record<string, string> = {
+      [join(KJERNE, 'frosset', 'tekst.ts')]: '',
+      [join(KJERNE, 'regler', 'index.ts')]: '',
+      [join(KJERNE, 'utledning', 'visning.ts')]: '',
+    };
+    const les: Leser = (f) => kjernekilder[f];
+    const kilder = new Map([
+      [
+        join(SRC, 'lib', 'a.ts'),
+        `import { visning } from '#kjerne/utledning/visning.ts';\nimport type { Spor } from '../../kjerne/typer.ts';`,
+      ],
+      [
+        join(SRC, 'lib', 'b.ts'),
+        `import type { T } from '#kjerne/frosset/tekst.ts';\nexport type { U } from '#kjerne/frosset/tekst.ts';`,
+      ],
+      [join(SRC, 'lib', 'c.ts'), `import { tekst } from '#kjerne/frosset/tekst';`],
+      [join(SRC, 'lib', 'd.ts'), `import { type T } from '#kjerne/frosset/tekst.js';`],
+      [
+        join(SRC, 'lib', 'e.svelte'),
+        `<script lang="ts">\n  import type { T } from '#kjerne/frosset/tekst.ts';\n  const m = await import('#kjerne/frosset/tekst.ts');\n</script>`,
+      ],
+      [join(SRC, 'lib', 'f.ts'), `export * from '#lib/../../kjerne/regler';`],
+      [join(SRC, 'lib', 'g.test.ts'), `import { tekst } from '#kjerne/frosset/tekst.ts';`],
+      [
+        join(SRC, 'lib', 'h.ts'),
+        `import { tekst } from '../../kjerne/frosset/tekst.ts';\nimport { visning } from '#kjerne/utledning/visning';`,
+      ],
+    ]);
+    const brudd = kjerneimporter(kilder, les);
+    expect(brudd).toEqual([
+      'src/lib/c.ts → kjerne/frosset/tekst.ts',
+      'src/lib/d.ts → kjerne/frosset/tekst.ts',
+      'src/lib/e.svelte → kjerne/frosset/tekst.ts',
+      'src/lib/f.ts → kjerne/regler/index.ts',
+      'src/lib/h.ts → kjerne/frosset/tekst.ts',
+    ]);
+    expect(nyePar(brudd, brudd.slice(1))).toEqual(['src/lib/c.ts → kjerne/frosset/tekst.ts']);
+    expect(nyePar(brudd.slice(1), brudd)).toEqual([]);
   });
 
   it('vakten kjenner igjen de forbudte importene', () => {
