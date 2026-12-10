@@ -113,14 +113,16 @@ tre er hentet fra pluginen
 [antigravity-for-claude-code](https://github.com/yuting0624/antigravity-for-claude-code) og er
 ikke prøvd her.
 
-**Kartlegging og review uten skriving:** `--mode plan` avviser alle skallkommandoer, også
-`git show` og `grep`, og en kartlegging får da tomt svar. Kartlegg med en liste over
-lesekommandoer i stedet, i en klon, og kontroller `git status` etterpå. For review: be om
-`git diff <base-commit>...<sha>` og lesing i klonen, ikke diffen inline, og om funnene etter et
-skjema med `--json-schema`. Med `--mode accept-edits` og `git`, `cat`, `sed`, `rg`, `ls`, `wc`,
-`head`, `tail` og `grep` i den tillatte lista tok reviewet av en diff på 197 KB om lag 10
-minutter (#2667). Funnene
-kontrolleres etter stoppregelen i leveranseskillen.
+**Kartlegging og review uten skriving:** `--mode plan` avviser alle skallkommandoer, men
+lar `agy` bruke innebygde lese- og søkeverktøy uten avbrudd fra `&&`, `\|` eller
+`node`/`python3`. For **review**: legg ferdig `diff.patch` i klonens rot og kjør med
+`--mode plan` og `--json-schema` (prøvd i #2256 på #2569, 824 linjer diff: 106 000 tokens
+og 0 stopp, mot 692 000–830 000 tokens med skallkommandoer). Fjern `diff.patch` før
+`git status` kontrolleres. For **kartlegging** som trenger `git`-kommandoer: bruk
+`--mode accept-edits` med en liste over lesekommandoer (`git`, `cat`, `sed`, `rg`, `ls`,
+`wc`, `head`, `tail`, `grep`), og kontroller `git status` etterpå (alternativt kan
+`--mode auto --sandbox` prøves i `agy` 1.5.28, ikke prøvd i containeren ennå). Funnene
+kontrolleres etter stoppregelen i [leveranseskillen](../leveranse/klar.md#review-og-funn).
 
 ## Sparring
 
@@ -134,12 +136,13 @@ Sparringen står i [sparring.md](sparring.md), som leses før en sparring med Ar
 - Svaret har stier relative til repoet og ingen lenker til lokale filer, som `file:///tmp/…`.
   Slike lenker virker ikke på GitHub (#2337).
 - Be den lese filene oppgaven trenger, ved sti, så de har ett hjem og ikke gjengis i
-  bestillingen. Det gjelder alltid `CLAUDE.md`, [leveranseskillen](../leveranse/SKILL.md) og
+  bestillingen. Det gjelder alltid `CLAUDE.md`, [leveranseskillen](../leveranse/SKILL.md)
+  (og [klar.md](../leveranse/klar.md) for «Review og funn») og
   [miljø-skillen](../miljo/SKILL.md) for testkommandoene, og i tillegg reglene i
   `.claude/rules/` for treet den endrer. Den skal også lese
   `.claude/rules/tester.md` når den skriver tester, og språkfila når den endrer synlig tekst.
   Når et spørsmål til oppdragsgiver kan oppstå, skal den lese [vedtaksskillen](../vedtak/SKILL.md).
-  Skriv hvilke avsnitt som gjelder, for eksempel «Review og funn».
+  Skriv hvilke avsnitt som gjelder.
 - Ikke [arbeidsøkt-skillen](../arbeidsokt/SKILL.md). Den styrer Claude-økta: hurtigbufferen,
   push, PR-en, CI og orkestratoren. Reglene der strider mot reglene for Gemini.
 - Reglene: arbeid bare i mappa, ikke push, ikke endre remote eller git config, og commit med

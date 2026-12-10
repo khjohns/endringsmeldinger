@@ -74,13 +74,14 @@ denne skillen.
    Hent commiten fra `origin` ved review. Ved bygging bruker Codex
    [byggeprofilen og grenen fra `main`](../codex/bygging.md).
 3. **Bestillingen til verktøyet** følger malen under for review og bygging. For sparring
-   bruker du teksten fra byggeøkta. Codex leser diffen for review fra `diff.patch` i kjøremappa,
-   laget mot basen som commit (codex-skillen, «Review og sparring»). Gemini kjører `git diff`
-   i klonen (gemini-skillen, «Kartlegging og review uten skriving»).
+   bruker du teksten fra byggeøkta. Både Codex og Gemini leser diffen for review fra
+   `diff.patch`, laget mot basen som commit: for Codex i kjøremappa (codex-skillen, «Review
+   og sparring»), for Gemini i klonens rot i `--mode plan` uten skallkommandoer
+   (gemini-skillen, «Kartlegging og review uten skriving»).
    Legg tekst fra GitHub i filer og vis til filene i bestillingen. Ved bygging legges
    issuet og de relevante kommentarene i `issue.md` i kjøremappa. Hent kommentarene etter
    gemini-skillen, «Bestillingen». For Codex legges filene i kjøremappa. For Gemini legges
-   de i klonens rot og fjernes før `git status` kontrolleres.
+   de (og `diff.patch`) i klonens rot og fjernes før `git status` kontrolleres.
 4. **Kjør** med `run_in_background`, etter «Kommandoen» i codex-skillen eller
    «Arbeidsformen» i gemini-skillen. Fortsett en Codex-bygging i samme samtale ved
    oppfølging. Uavhengige oppdrag kjøres samtidig, hver i sin klon.
@@ -94,15 +95,17 @@ Gjør et review av PR <nummer> i khjohns/endringsmeldinger, commit <sha>, mot <b
 Klonen står i <klon>, på commiten.
 Les CLAUDE.md, særlig avsnittet om review under «Arbeidsform», «Review og funn» i
 .claude/skills/leveranse/klar.md, og reglene i .claude/rules/ for mappene diffen endrer.
-Kjør én kommando per kall. Søk med git grep -n -e a -e b, ikke med | i mønsteret. Kjør ikke
-tester eller skript.
+Bruk stier relative til repoet og ingen file://-lenker. Kjør ikke tester, skript eller
+node/python3. Hvis skallkommandoer brukes: én kommando per kall uten &&, ;, $(...) eller
+heredoc, og søk med git grep -n -e a -e b (ikke | i mønsteret).
 Svar etter skjemaet. «kontrollert» sier hva du leste og søkte etter, og «usikkert» hva du
 ikke fikk kjørt. En tom funnliste er et gyldig svar, men bare med den begrunnelsen.
 <diff>
 ```
 
-`<diff>` er «Diffen står i <kjøremappe>/diff.patch.» for Codex. For Gemini er det «Kjør
-git diff <base-commit>...<sha> i klonen, og les filene der.»
+`<diff>` er «Diffen står i <kjøremappe>/diff.patch.» for Codex, og «Diffen står i
+diff.patch i klonens rot; les den og de berørte filene med innebygde leseverktøy.» for
+Gemini (`--mode plan`).
 
 #### Bygging med Codex
 
