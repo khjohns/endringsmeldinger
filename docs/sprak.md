@@ -79,8 +79,8 @@ Rådene under er med egne ord.
 
 ## Hva løsningen kalles
 
-Regelen står i [`CLAUDE.md`](../CLAUDE.md), «Språk». Her står begrunnelsen og
-eksemplene.
+Tilpass betegnelsen til teksten. Her står regelen med begrunnelsen og eksemplene, og
+`CLAUDE.md`, «Språk», viser hit.
 
 «Appen» er forståelig mellom oss som utvikler løsningen, men den som leser et vedtak,
 et skjema eller et brev, trenger noe annet. Et vedtak skal kunne leses som en
@@ -110,7 +110,8 @@ Eksempler fra sparringen om spørsmål 2 i
   hvor svaret ble sendt fra. Eksempelet er skrevet om etter reglene i denne fila 01.12.
 
 Regelen gjelder ny og omskrevet tekst. Den er ingen grunn til å skrive om vedtak,
-sitater, lagrede navn eller et sendt brev. Ordlyden i en post i
+sitater, lagrede navn eller et sendt brev. Et vedtak angir budskapet, ikke ordlyden
+([vedtaksskillen](../.claude/skills/vedtak/SKILL.md)). Ordlyden i en post i
 [vedtaksregisteret](vedtaksregister/README.md) endres bare gjennom registeret, til den er
 klassifisert på nytt. Merknaden «Appen vurderer ikke
 innholdet» (OV-U4, OV-U19) er endret av [OV-U81](plans/vedtak.md#ov-u81) og [OV-U86](plans/vedtak.md#ov-u86).

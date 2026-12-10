@@ -12,6 +12,14 @@ paths:
 
 # Tester
 
+## Skriv etter hva teksten gjør
+
+Samme regel som for kommentarer og feilmeldinger ([`kodestil.md`](kodestil.md)):
+
+- et testnavn beskriver tilfellet og virkningen, og ID-en kan fortsatt stå i navnet
+  (feilinnføringene finner testene sine på navnet, #432);
+- en forventning har en uttrykkelig kilde («En test skrevet ut fra koden» under).
+
 ## Velg tester etter risiko og observerbar atferd
 
 Test et konkret krav eller en feilklasse, ikke hver funksjon bare fordi den

@@ -30,25 +30,16 @@ byggherren»). **All synlig tekst i visningen og brevene følger
 blant annet at partene skrives fullt ut, og hvordan en bestemmelse i NS 8407 vises.
 Les den før du skriver eller endrer synlig tekst.
 
-**Tilpass betegnelsen til teksten.** I vedtak og produktbeskrivelser brukes normalt
-«løsningen». I tekniske beskrivelser navngis den aktuelle delen, for eksempel kjernen,
-visningen eller registreringen. I brukerrettet tekst foretrekkes konkrete beskrivelser
-av handlingen. Partenes brev omtaler normalt partene, handlingene og dokumentene, ikke
-programvaren. Ikke endre sitater, lagrede navn, et sendt brev eller ordlyd som står i
-en post i vedtaksregisteret, som en ren språkretting. Et vedtak angir budskapet, ikke
-ordlyden (vedtaksskillen). Begrunnelsen og eksemplene står i
+**Tilpass betegnelsen til teksten**: «løsningen» i vedtak og produktbeskrivelser, delen
+som menes i en teknisk beskrivelse. Regelen, unntakene og eksemplene står i
 [språkfila](docs/sprak.md#hva-løsningen-kalles).
 
 Egne funksjoner, klasser, variabler og regel- og feilkoder har norske navn:
 `hent_saker`, ikke `fetch_cases`; `SAK_AVSLUTTET`, ikke `CASE_CLOSED`. Engelsk
 brukes bare for navn utenfra (biblioteker, protokollfelt, eksterne API-er) og
-etablerte tekniske begreper som `Request`, `retry` og `commit`. Python i
-verktøyene bruker `snake_case`. TypeScript bruker `camelCase`, `PascalCase` for typer og
-Svelte-komponenter, `STORE_BOKSTAVER` bare for koder og faste konstanter på
-modulnivå, og union av strenger i stedet for `enum`. Data over grensen
-(hendelsestyper, felt og verdier i journal, API og database) er `snake_case` med
-små bokstaver. I kjernen skrives æ, ø og å som ae, oe og aa (`kanInngaaIEo`);
-ellers følger du modulens skrivemåte uten å blande. Commit-meldinger begynner med liten forbokstav og et verb i imperativ.
+etablerte tekniske begreper som `Request`, `retry` og `commit`. Skrivemåtene per språk
+står i [`.claude/rules/kodestil.md`](.claude/rules/kodestil.md), som lastes for
+kodemappene. Commit-meldinger begynner med liten forbokstav og et verb i imperativ.
 
 **Eksisterende navn er utgangspunkt, ikke fasit.** Forbedre upresise navn innenfor
 oppgaven, og før gamle og nye navn i [domenetabellen](docs/domenetabell/README.md) eller
@@ -68,14 +59,9 @@ endringshistorikk («her sto tidligere …») — den står i Git og PR-en.
 Gjengi ikke et vedtak, en bestilling eller en kontrakt med egne ord i en kommentar.
 Skriv ID-en, så står teksten ett sted.
 
-**Skriv etter hva teksten gjør.** Samme regel for kommentarer, testnavn,
-forventninger og feilmeldinger:
-
-- en kommentar beskriver hva koden gjør, og viser til vedtaket;
-- et testnavn beskriver tilfellet og virkningen, og ID-en kan fortsatt stå i navnet
-  (feilinnføringene finner testene sine på navnet, #432);
-- en forventning har en uttrykkelig kilde;
-- en feilmelding sier hva som hindrer, ikke den generelle regelen.
+**Skriv etter hva teksten gjør**, i kommentarer, testnavn, forventninger og
+feilmeldinger. Formen står i [`kodestil.md`](.claude/rules/kodestil.md) og
+[`tester.md`](.claude/rules/tester.md).
 
 Skriv korte, konkrete setninger. Skill mellom vedtatt, implementert og verifisert,
 og mellom kontraktens ordlyd, vår tolkning og appens atferd.
