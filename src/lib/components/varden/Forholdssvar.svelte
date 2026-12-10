@@ -113,9 +113,10 @@
   // VS-U119, VS-U96 punkt 9: et svar lagt til som ikke sier noe om varselet, leses med innsigelsen
   // etter § 32.2 fra et svar før, som kjernen gjør (`innsigelseneIForholdet`).
   const innsigelsenFoer = $derived(lagtTil ? innsigelseneIForholdet(u, lagtTil.dato || null) : []);
-  const frafallMulig = $derived(
-    kanFrafalle(f, valg.forSent === true || (!!valg.tausOmVarselet && innsigelsenFoer.length > 0))
-  );
+  // GR-U41 punkt 2: frafallet står ikke når svaret leses med innsigelsen etter § 32.2.
+  const kanFrafalleMedValget = () =>
+    kanFrafalle(f, valg.forSent === true || (!!valg.tausOmVarselet && innsigelsenFoer.length > 0));
+  const frafallMulig = $derived(kanFrafalleMedValget());
 
   // U-3: datoen TE oppgir, sendingen av påberopelsen og dagene mellom. Partene avgjør om varselet
   // kom i tide.
@@ -170,8 +171,7 @@
     if (r && valgteksten(r, f, eo(r, x)) !== valgteksten(r, f, eo(r, valg.forSent)))
       valg.resultat = null;
     valg.forSent = x;
-    if (valg.resultat === 'paalegg_frafalt' && !kanFrafalle(f, valg.forSent === true))
-      valg.resultat = null;
+    if (valg.resultat === 'paalegg_frafalt' && !kanFrafalleMedValget()) valg.resultat = null;
   }
   const valgene = $derived(
     f.resultater

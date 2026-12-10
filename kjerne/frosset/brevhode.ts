@@ -55,7 +55,7 @@ export function brevhodefeltene(
     },
     vaar: {
       etikett: byggherren && websak.length ? 'Vår ref. (saksnr.):' : 'Vår ref.:',
-      verdier: [...(merking === null ? [] : [merking]), ...(byggherren ? websak : [])],
+      verdier: [...(merking ? [merking] : []), ...(byggherren ? websak : [])],
     },
   };
 }
