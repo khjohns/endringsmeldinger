@@ -41,6 +41,7 @@ import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
 import {
   erDato,
   erSvarPaaVarselet,
+  erVarselet,
   innsigelsenFoer,
   Journalen,
   KanIkkeUttrykkes,
@@ -1535,7 +1536,7 @@ export function lagDeresRef(
  * til noe brev (LV-U88 punkt 9). Teksten avgjøres som i `svarpunkter`.
  */
 function staarIBrevet(p: Standpunkt, s: Svar, t: Pick<Tekst, 'j' | 'saken' | 'nytt'>): boolean {
-  if (p.art !== 'rettidighet' || t.j.element(s.gjelder).art === 'utsagn') return true;
+  if (p.art !== 'rettidighet' || erVarselet(s.gjelder, t.j)) return true;
   return !utelates(p, t);
 }
 

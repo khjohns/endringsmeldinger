@@ -4,7 +4,7 @@ Del av [miljø-skillen](SKILL.md).
 
 ## Skyøkta
 
-Reglene for skyøkta står i «Miljø» i `CLAUDE.md`. Her står kommandoene.
+Fellene i skyøkta står i «Miljø» i `CLAUDE.md`. Her står kommandoene.
 
 `khjohns/kontrakt` legges til underveis:
 
@@ -49,26 +49,23 @@ Filtrert kjøring, som holder under arbeidet: `npx vitest run <filer>`. For en h
 
 Et arbeidstre under `.claude/worktrees/` har ingen `node_modules`, så vite og vitest
 der laster pakkene fra hovedcheckouten. `tsconfig.json` utvider `$app/tsconfig`, som
-SvelteKit 3 skriver i `node_modules/$app/` når vite eller vitest starter, også i
-arbeidstreet (kontrollert 16.11, #2092). Feilen «Tsconfig not found» fra kit 2 (#1114)
-skal derfor ikke komme igjen. Kjør `npx svelte-kit sync` i arbeidstreet før `tsc -p` eller
-`svelte-check` der. Ellers finner TypeScript `$app/tsconfig` i hovedcheckouten. Importene
-`#lib/…` og `#kjerne/…` løses fra `imports` i `package.json` i arbeidstreet (#2101).
+SvelteKit 3 skriver i `node_modules/$app/` når vite eller vitest starter (#2092). Kjør
+`npx svelte-kit sync` i arbeidstreet før `tsc -p` eller `svelte-check` der, så TypeScript
+ikke leser `$app/tsconfig` fra hovedcheckouten. Importene `#lib/…` og `#kjerne/…` løses fra
+`imports` i `package.json` i arbeidstreet (#2101).
 
 ### Orkestreringen i skyøkta
 
 Reglene står i [orkestreringsskillen](../orkestrering/SKILL.md). Her står det
 plattformen gjør.
 
-- **Dybden.** En økt på dybde 8 får ikke satt påminnelsen med `send_later` («lineage
-  depth 8», #1031). Dybden står i `lineage.depth` når økta kaller `get_session` uten
-  `session_id`.
 - **Øktenes kontekst og kostnad** står i `external_metadata.context_usage.used_tokens`
   og `external_metadata.usage.cost_usd` fra `get_session`. Svaret oppdateres bare når
   en tur ender. Er `used_tokens` 0, eller mangler `usage`, har økta ikke fullført sin
   første tur. Ellers er verdien fra siste avsluttede tur og kan ligge en hel tur bak.
   `list_events` viser heller ikke noe før turen er ferdig, og `usage.cost_usd` kan
-  mangle (#731).
+  mangle (#731). En direkte økt som vil sjekke egen kontekststørrelse fra transkriptet:
+  `jq -s '[.[]|select(.type=="assistant" and (.isSidechain|not) and .message.usage)]|last|.message.usage|.input_tokens+.cache_read_input_tokens+.cache_creation_input_tokens+.output_tokens' ~/.claude/projects/*/"$CLAUDE_CODE_SESSION_ID".jsonl`.
 - **Actions.** Skyøkta kan starte mislykkede eller avbrutte jobber i en kjøring på nytt:
   `gh api -X POST repos/khjohns/endringsmeldinger/actions/runs/<run_id>/rerun-failed-jobs`,
   der `<run_id>` finnes med `gh api "repos/khjohns/endringsmeldinger/actions/runs?head_sha=<SHA>"`.
@@ -77,15 +74,3 @@ plattformen gjør.
 - **Oppdatering og merge** virker i REST-formen også i skyøkta:
   `gh api -X PUT repos/<eier>/<repo>/pulls/<n>/update-branch -f expected_head_sha=<SHA>`
   og `gh api -X PUT repos/<eier>/<repo>/pulls/<n>/merge -f sha=<hele SHA-en> -f merge_method=merge`.
-
-### `CssSyntaxError` i komponenttestene (#1394, #1840)
-
-`CssSyntaxError: Invalid declaration` fra `@tailwindcss/vite:generate:serve`, med
-`failed to load virtual css module` foran, kommer av en Svelte-komponent i
-`node_modules/.vitest-cache` uten CSS-modulen sin. Det skjer når en kjøring avbrytes
-mellom de to skrivingene. `vite.config.ts` holder komponentene utenfor cachen (#1972).
-På en gren uten den rettingen er omveien:
-
-```bash
-npx vitest --clearCache
-```

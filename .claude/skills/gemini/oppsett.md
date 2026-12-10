@@ -9,10 +9,12 @@ Del av [gemini-skillen](SKILL.md). Leses før `agy` startes første gang i en co
 2. **Installasjonen.** Last ned `https://antigravity.google/cli/install.sh` til en egen mappe
    i scratchpad, les skriptet og kjør det. Det sjekker SHA-512 og legger `agy` i
    `~/.local/bin`. Skriptet kjører også `agy install`, som endrer oppsettet for skallet.
-3. **Innloggingen.** Start `agy` i `tmux` og velg Google OAuth. Gi oppdragsgiver lenken, og
-   lim koden inn med `tmux send-keys -l`. Koden skrives ikke noe annet sted. Lenken brytes over
-   flere linjer i panelet. `tmux capture-pane -J` skal gi den på én linje, men det er ikke
-   prøvd. Etter koden kommer skjermene i denne rekkefølgen: fargetemaet («Next»), vilkårene og
+3. **Innloggingen.** Fra `agy` 1.5.28 finnes `agy login --no-browser` (skriver ut lenke og
+   tar imot kode rett i skallet; ikke prøvd i verktøyøkt-containeren ennå). Fungerer ikke
+   den eller mangler den, start `agy` i `tmux` og velg Google OAuth: gi oppdragsgiver
+   lenken, og lim koden inn med `tmux send-keys -l`. Koden skrives ikke noe annet sted.
+   Lenken brytes over flere linjer i panelet (`tmux capture-pane -J` skal gi den på én
+   linje, ikke prøvd). Etter koden kommer fargetemaet («Next»), vilkårene og
    datainnsamlingen (punkt 4), «Yes, I trust this folder» for arbeidsmappa (punkt 5) og
    hovedskjermen (#2274).
 4. **Datainnsamlingen.** Haken på siden «Terms of Service & Data Use» er satt på forhånd.
@@ -24,10 +26,9 @@ Del av [gemini-skillen](SKILL.md). Leses før `agy` startes første gang i en co
    den godkjente mappa, og `agy` skrev og committet uten å spørre, selv om «Tool Permission»
    sto på `request-review`. Godkjenningen gjelder trolig alt under mappa. `agy -p` i en klon
    utenfor mappa er prøvd og virker uten spørsmål (#2337).
-6. **Statusprøven.** Kjør i arbeidsmappa, med `env -i`
-   som i «Arbeidsformen»:
+6. **Statusprøven og kvote.** Fra `agy` 1.5.28 sjekkes innloggingen med `agy login --status`
+   (exit `0` når innlogget, `1` ellers) og kvoten med `agy usage` eller `agy usage --json`
+   rett fra skallet (kontrollert i `--help` 10.12, ikke prøvd i containeren ennå). Trengs en
+   eksplisitt modellprøve, kjør i arbeidsmappa med `env -i` som i «Arbeidsformen»:
    `agy -p "Svar med ordet OK og ingenting annet." --mode plan --model gemini-4-neon-high --output-format json --print-timeout 5m`.
-   `status` `SUCCESS` og svaret `OK` bekrefter innloggingen. Prøvd i verktøyøkta 25.11 med
-   `--mode default`: svaret kom, men stderr hadde advarselen
-   «unrecognized --mode value "default" (valid: accept-edits, auto, plan)». Med `--mode plan` ga
-   statusprøven `SUCCESS` og `OK`, uten advarsel, 29.11 (#2546).
+   `status` `SUCCESS` og svaret `OK` bekrefter innloggingen (#2546).

@@ -5,14 +5,14 @@ PR-en meldes klar.
 
 ## Review og funn
 
-**Uavhengig review før en PR meldes klar er `/code-review` på egen diff** (`CLAUDE.md`), på
+**Uavhengig review før en PR meldes klar er `/code-review` på egen diff** (#484, #490), på
 nivå `high` når diffen rører serverinngangene, tilgang, CSRF, lagring, journalen
 eller migrasjonene, uansett språk, ellers `medium`. Får PR-en også review fra Codex eller
 Gemini, eller er den bygget av Codex, kjøres `/code-review` på nivå `low`, også når diffen
-rører sikkerheten. Security review kommer i tillegg som før (oppdragsgiver 28.11, «Low for
-alle», #1065). For en diff som bare rører
-`docs/`, skillene og `CLAUDE.md`, avgjør orkestratoren om `/code-review` er verdt
-det, og begrunner valget i én linje i PR-en (#1338). Endrer diffen utledningen eller reglene i domenet, kommer i
+rører sikkerheten. Security review kommer i tillegg etter kriteriene under (oppdragsgiver
+28.11, «Low for alle», #1065). For en diff som bare rører
+`docs/`, skillene og `CLAUDE.md`, avgjør orkestratoren, eller økta selv når den ikke er
+orkestrert, om `/code-review` er verdt det, og begrunner valget i én linje i PR-en (#1338). Endrer diffen utledningen eller reglene i domenet, kommer i
 tillegg en review av samspillet mellom reglene, i ny kontekst og med reglene og
 bevis-sakene samlet, én gang per PR. Hvor reviewet og rettingene kjøres, står i
 [arbeidsøkt-skillen, «Review i byggeøkta»](../arbeidsokt/SKILL.md#tid-og-kontekst).
@@ -34,9 +34,9 @@ dette:
 
 Den kjøres i ny kontekst, i en subagent som får diffen, sikkerhetsinvariantene i
 `CLAUDE.md` og [`tilgang.md`](../../rules/tilgang.md), og ber om bare funn med et konkret
-scenario. Funnene følger stoppregelen under. En diff utenom kriteriene får ingen security
-review. Grunnlaget er reviewet av #2243–#2245, der security review fant ett funn (DoS)
-som `/code-review` også fant, og bekreftet at de andre lagene holdt.
+scenario. Har diffen en migrasjon, spør subagenten også katalogen i en egen base bygget fra
+migrasjonene, ikke bare filene (oppdragsgiver 10.12, #2832). Funnene følger stoppregelen
+under. En diff utenom kriteriene får ingen security review.
 
 **Review med en annen modellfamilie** prøves for diffene med høyest risiko:
 serverinngangene, tilgangen og reglene i kjernen. Det kommer i tillegg til `/code-review`,
@@ -59,38 +59,11 @@ rebase eller fletting. `/simplify` kjøres på PR-en som kriteriet gjelder, før
 `/simplify` kjøres når et kriterium i [orkestreringsskillen, «`/simplify`»](../orkestrering/simplify.md)
 gjelder: orkestratoren bestiller den, eller økta avgjør selv når den ikke er orkestrert.
 Den kjøres før `/code-review`, slik at reviewet ser den endelige koden.
-**Endrer diffen visningen** (`.svelte`- eller CSS-filer i `src/`, synlig), rydder
-byggeøkta egen diff med kommandoen `/design-deslop` og lar PR-en stå som utkast.
-Etter `/design-deslop` legger byggeøkta skjermbildene i PR-en. Oppdragsgiver ser over dem
-bare når PR-en innfører et mønster som verken står i
-[systemfila](../../../.interface-design/system.md) eller i en prototype i
-`docs/design/prototyper/`, eller når avvikstabellen har en bevisst endring
-(oppdragsgiver 24.11). Da ber byggeøkta om det og venter med `/design-review` til
-oppdragsgiver har sagt fra. Mens den venter, arbeider den videre etter «Arbeid mens CI
-går» i arbeidsøkt-skillen. Kommer svaret ikke innen en time, følger den «Hold
-hurtigbufferen varm». I de andre PR-ene kjører den `/design-review` med en gang, og i en
-orkestrert runde ser orkestratoren over skjermbildene og sender dem til oppdragsgiver når
-noe er tvilsomt. `/design-review` kjøres i en subagent i ny kontekst, før `/code-review`,
-og byggeøkta retter funnene selv. Alvorligheten settes av
-`/design-review`; hva som rettes i PR-en, følger stoppregelen for funn under (#1080, #1492).
-Reviewet går i runder, etter steg 1–4 i
-[«Gjennomgang i runder» i `brukerforlop`](../brukerforlop/SKILL.md#gjennomgang-i-runder).
-Endrer en retting visningen etter at oppdragsgiver har sett skjermbildene, sier
-PR-beskrivelsen hva som ble endret i visningen, i et eget punkt.
 
-Med bestilling kjøres `/design-review` også mot den, etter
-[«Sammenligne en bygget visning» i `brukerforlop`](../brukerforlop/SKILL.md#sammenligne-en-bygget-visning), i den rekkefølgen denne skillen gir.
-Avvikstabellen og skjermbildene side om side, i samme bredde, står i PR-en før den meldes klar.
-`/design-deslop` endrer ikke det bestillingen fastsetter, med mindre endringen føres som bevisst endring i avvikstabellen.
-En bevisst endring er ikke godkjent før oppdragsgiver har sagt ja (#1492).
-
-En diff i `src/routes/[prosjektId]/` eller `src/lib/kjernesak/` krever også at den
-ekte saksruta kjøres med `saksrute.ts` før PR-en meldes klar, og skjermbildene legges
-i PR-en fra grenen `skjermbilder`, slik
-[mockup-nettleser](../mockup-nettleser/skjermbilder.md#skjermbildene-i-pr-en) sier (#1222). Når ingen
-brukerforløp når tilstanden endringen gjelder, kjøres den med en testsak (`--testsak`), og
-PR-en sier «prøvd med testsaken X». Når en testsak og når et forløp brukes, står i
-[mockup-nettleser](../mockup-nettleser/saksruta.md#den-ekte-saksruta) (#2349).
+**Endrer diffen visningen** (`.svelte`- eller CSS-filer i `src/`, synlig, eller
+`src/routes/[prosjektId]/` eller `src/lib/kjernesak/`), følg [visning.md](visning.md) for
+`/design-deslop`, `/design-review`, sammenligning mot bestillingen og kjøring av
+`saksrute.ts`.
 
 **Stoppregelen for funn.** Den gjelder alle funnene fra reviewene i dette avsnittet, også
 forslagene fra `/simplify` som ikke gjennomføres. En modell som blir bedt om å finne feil,
@@ -105,15 +78,10 @@ tenkes (#1958).
 | **P2** | Et konkret scenario utenfor vanlig bruk: et kanttilfelle, en sjelden inndata eller en feilsti, med inndata eller steg som kan beskrives | Prøves. Kan scenariet inntreffe med gyldig tilstand og inndata, og gir det feil resultat etter en kilde, blir det P1. Ellers P3. P2 er aldri det endelige nivået |
 | **P3** | Alt annet: kode ingen kaller treffer, som PR-en ikke skriver eller endrer, stil, navn, docstringer, ytelse uten måling, duplisering av kode i samme lag, små designpunkter, og testkode, verktøy, hooks og dokumentasjon som verken kan gjøre en test grønn for feil atferd i produktkoden eller skjule en feil der | Avvises med én linje. Duplisering PR-en selv innfører, rettes |
 
-**Prøvingen.** Funnene med P0–P2 prøves av agenten `funnprove` i ny kontekst før de
-rettes, én gang per review. Den får funnene med prioriteten og diffen, ikke byggeøktas
-begrunnelse, og forsøker å avkrefte hvert funn. Et P0 holder når agenten finner inndata
-eller et steg i vanlig bruk som gir feilen, og en kilde for at resultatet er feil. Et P1
-eller P2 holder når scenariet kan inntreffe med gyldig tilstand og inndata, og en kilde
-viser at resultatet blir feil. Da blir et P2 et P1. Ellers settes funnet ned. Et brudd på et
-vedtak, kontrakten eller en sikkerhetsinvariant settes ikke ned fordi scenariet er
-sjeldent. Et funn med en test som feiler før rettingen, er alt prøvd, og et P2 blir da
-P1. Har reviewet bare P3-funn, kjøres ikke prøvingen.
+**Prøvingen.** Funnene med P0–P2 prøves én gang per review av agenten
+[`funnprove`](../../agents/funnprove.md) i ny kontekst med funnene og diffen, uten
+byggeøktas begrunnelse. Et funn med en test som feiler før rettingen, er alt prøvd (et P2
+blir da P1). Har reviewet bare P3-funn, kjøres ikke prøvingen.
 
 Et funn med P0 eller P1 rettes ikke i PR-en, når
 
@@ -124,7 +92,7 @@ Et funn med P0 eller P1 rettes ikke i PR-en, når
   annet åpent issue. Da føres kravet som kommentar i det issuet, også når PR-en er «Del
   av» det issuet;
 - funnet sto før PR-en, utenfor funksjonene PR-en skriver eller endrer. Da blir et P0 et
-  eget issue (`CLAUDE.md`, «Hvor hva står»), og et P1 føres i ett
+  eget issue ([GitHub-skillen](../github/SKILL.md#reglene)), og et P1 føres i ett
   oppfølgingsissue per PR, med etiketten `review-oppfølging` og en sjekkliste. Ett issue
   per funn lages ikke (#649).
 
@@ -142,24 +110,19 @@ en PR som lukkes før denne PR-en merges, for da blir raden rød i funnkontrolle
 Et funn prøvingen satte ned, har begge prioritetene, for eksempel «P2 → P3». Finner flere
 reviewer samme funn, får det én rad med alle kildene, så det ikke får to utfall.
 
-Reviewet kjøres én gang, og kontrollen av rettingene én gang. Fra kontrollen av
-rettingene rettes et P0, og et P1 eller prøvd P2 i linjene rettingen selv skrev. Et annet
-P1 føres videre, et annet P2 settes til P3 («P2 → P3») uten prøving, og et P3 avvises.
-
 **Søk før du fører.** Søk i de åpne `review-oppfølging`-issuene først. Står punktet der
-alt, skriver du en kommentar der i stedet for et nytt punkt.
+alt, skriver du en kommentar der i stedet for et nytt punkt. Oppfølgingsissuet får samme
+milepæl eller sporetikett som PR-en det kommer fra. En PR som løser punkter, skriver «Del av
+#n». Orkestratoren krysser av punktene når PR-en er merget, og lukker issuet når alle er
+krysset av. PR-ene krysser ikke av selv, og ingen skriver `Closes` for et oppfølgingsissue.
 
-Oppfølgingsissuet får samme milepæl
-eller sporetikett som PR-en det kommer fra. En PR som løser punkter, skriver
-«Del av #n». Orkestratoren krysser av punktene når PR-en er merget, og lukker
-issuet når alle er krysset av. PR-ene krysser ikke av selv, og ingen skriver
-`Closes` for et oppfølgingsissue.
-
-Kontrollen av rettingene gjelder bare rettingsdiffen, og kjøres bare når et P0 eller P1
-er rettet i `kjerne/`, `server/` eller `src/`. Den kjøres på nivå `medium` når rettingene
-rører serverinngangene, tilgang, CSRF, lagring, journalen eller migrasjonene, ellers på
-`low`, som gir bare funnene modellen er mest sikker på (#484, #490, #1958). Er bare P3,
-tester og dokumentasjon rettet, kjøres testene, og PR-en sier at kontrollen er utelatt.
+**Kontrollen av rettingene.** Reviewet kjøres én gang, og kontrollen av rettingene én gang.
+Den gjelder bare rettingsdiffen og kjøres bare når et P0 eller P1 er rettet i `kjerne/`,
+`server/` eller `src/`, på nivå `medium` for serverinngangene, tilgang, CSRF, lagring,
+journalen og migrasjonene, ellers `low` (#484, #490, #1958). Derfra rettes et P0, og et P1
+eller prøvd P2 i linjene rettingen selv skrev; et annet P1 føres videre, et annet P2 settes
+til P3 («P2 → P3») uten prøving, og et P3 avvises. Er bare P3, tester og dokumentasjon
+rettet, kjøres testene, og PR-en sier at kontrollen er utelatt.
 
 ## Før en PR meldes klar
 
@@ -194,18 +157,9 @@ nivået for reviewet er ikke nok.
   [dekningsoversikten](../../../docs/domenetabell/brukerforlop/dekning.md) er
   generert på nytt når forløpet er endret (#1065). En
   mangel som ikke løses i PR-en, får et issue.
-- Fører PR-en et vedtak, er det en ny post i
-  [vedtaksregisteret](../../../docs/vedtaksregister/README.md), og raden i
-  vedtaksfila er skrevet av `docs/verktoy/vedtaksregister.py`, ikke for hånd. CI har ikke
-  NS 8407-teksten. Kjør derfor `python docs/verktoy/vedtaksregister.py --sjekk`
-  og `pytest test_vedtaksregister` fra `verktoy/tester/` med klonen av
-  `khjohns/kontrakt` på plass ([kildene](../../../docs/vedtaksregister/README.md#vakttestene)),
-  og før resultatet i PR-en. Meldingen «Sitatene fra NS 8407 er hoppet over»
-  betyr at kontrollen ikke er kjørt.
-  [Vakttestene](../../../docs/vedtaksregister/README.md#vakttestene) erstatter
-  kontrollrundene av vedtaksteksten. Det som krever skjønn, og kontrollen av
-  `folge` og merknadene mot svarene, står i
-  [vedtaksskillen](../vedtak/SKILL.md).
+- Fører PR-en et vedtak, følger den [vedtaks-PR-kravene](../vedtak/vedtaks-pr.md) og
+  [vedtaksskillen](../vedtak/SKILL.md), inkludert `vedtaksregister.py --sjekk` og
+  `pytest test_vedtaksregister` med klonen av `khjohns/kontrakt` på plass.
 - Gjennomfør uavhengig review etter «Review og funn», med akseptkriteriene som
   grunnlag. Se særlig etter ny duplisering, om regelen ligger der den skal eies,
   og om utfasingen er planlagt. Funn om dette følger stoppregelen for funn, og hvert
@@ -225,6 +179,6 @@ nivået for reviewet er ikke nok.
   kommando, resultat og kontrollert commit eller diff. Skill egne kjøringer fra
   historiske resultater. Kontroller som ikke er gjennomført eller ikke var
   tilgjengelige, oppgis uttrykkelig. Mangler en påkrevd sjekk eller review, er
-  PR-en fortsatt utkast. Restanser får issues etter `CLAUDE.md`, «Hvor hva står». Et issue gjør
+  PR-en fortsatt utkast. Restanser får issues etter [GitHub-skillen](../github/SKILL.md#reglene). Et issue gjør
   ikke et uoppfylt akseptkriterium oppfylt.
 

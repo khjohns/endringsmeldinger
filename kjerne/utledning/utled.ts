@@ -19,7 +19,6 @@
  */
 
 import {
-  datoFor,
   datoForDokumentet,
   dokumenterI,
   erRegistrert,
@@ -27,6 +26,7 @@ import {
   kalenderdag,
   lesJournal,
   dagenSendt,
+  oppgittDagSendt,
 } from '../format/leser.ts';
 import { harProduktivitetspost } from '../spor/vederlag/format.ts';
 import {
@@ -222,17 +222,17 @@ export interface Element {
 }
 
 /**
- * Svaret gjelder et varsel, ikke en kravversjon (VS-U79), eller bare varselet i kravversjonen
- * (VS-U96 punkt 38 og 39). At varselet kan besvares alene, kontrollerer `kontrollerSvarPaaVarselet`
- * og `Sporskontroller.svaretBarePaaVarselet`.
- */
-/**
  * Kjeden et svar står i: kravversjonen eller varselet det gjelder, og for svarene bare på varselet i
  * et spor én kjede på tvers av kravversjonene, fordi varselet er det samme (VS-U96 punkt 33 og 38).
  */
 export const svarkjeden = (s: Pick<Svar, 'spor' | 'gjelder' | 'bareVarselet'>): string =>
   s.bareVarselet ? `bare_varselet ${s.spor}` : s.gjelder;
 
+/**
+ * Svaret gjelder et varsel, ikke en kravversjon (VS-U79), eller bare varselet i kravversjonen
+ * (VS-U96 punkt 38 og 39). At varselet kan besvares alene, kontrollerer `kontrollerSvarPaaVarselet`
+ * og `Sporskontroller.svaretBarePaaVarselet`. Tekstlaget leser det samme (`frosset/brevdeler.ts`).
+ */
 const erSvarPaaVarselet = (
   s: Pick<Svar, 'gjelder' | 'bareVarselet'>,
   elementer: Record<string, Element>
@@ -481,7 +481,7 @@ function ikkeVurderte(
     })
   );
   return [...dokumenter.values()]
-    .filter((d) => erRegistrert(d.opplysninger) && !rettet.has(d.id))
+    .filter((d) => erGjeldendeRegistrering(d, rettet))
     .filter((d) => kilden(d, forstaatt) === 'dokumentasjon')
     .filter((d) => !(medAvsenderensVirkning.has(d.id) && d.lagtTilAv !== d.avsender))
     .map((d) => d.id);
@@ -490,6 +490,25 @@ function ikkeVurderte(
 /** OV-U17, OV-U18: de registrerte brevene en gjeldende retting har rettet. */
 export const rettedeBrev = (brev: readonly RegistrertBrev[]): Set<string> =>
   new Set(brev.flatMap((b) => (b.rettetAv !== null ? [b.dokument] : [])));
+
+/**
+ * Dokumentet er korrespondanse lagt til i saken. Rettingen som sier at brevet ikke hører til
+ * saken, er ikke en registrering (OV-U18).
+ */
+export const erRegistreringISaken = (d: Dokument): boolean =>
+  erRegistrert(d.opplysninger) && !d.ikkeISaken;
+
+/** OV-U17, OV-U18: registreringen står i saken, og ingen gjeldende retting har rettet den. */
+export const erGjeldendeRegistrering = (d: Dokument, rettet: ReadonlySet<string>): boolean =>
+  erRegistreringISaken(d) && !rettet.has(d.id);
+
+/** De gjeldende registreringene i saken (`erGjeldendeRegistrering`), i journalens rekkefølge. */
+export function gjeldendeRegistreringer(
+  u: Pick<Utledning, 'journal' | 'registrerteBrev'>
+): Dokument[] {
+  const rettet = rettedeBrev(u.registrerteBrev);
+  return [...dokumenterI(u.journal)].filter((d) => erGjeldendeRegistrering(d, rettet));
+}
 
 /**
  * OV-U17, OV-U18: brevene registrert som dokumentasjon, og rettingene av dem. En retting
@@ -513,7 +532,7 @@ function registreringer(journal: Domenehendelse[]): {
         ugyldige.add(d.id);
       }
     }
-    if (erRegistrert(d.opplysninger) && !d.ikkeISaken) lagtTil.set(d.id, d);
+    if (erRegistreringISaken(d)) lagtTil.set(d.id, d);
     if (d.retter !== null) {
       const rettet = brev.find((b) => b.dokument === d.retter);
       if (!rettet || rettet.lagtTilAv !== d.lagtTilAv || rettet.rettetAv !== null) {
@@ -553,7 +572,7 @@ function sammeKorrespondanseFeil(
   motpartens: Dokument | undefined,
   brev: readonly RegistrertBrev[]
 ): string | null {
-  if (!motpartens || brev.find((b) => b.dokument === motpartens.id)?.rettetAv)
+  if (!motpartens || !erGjeldendeRegistrering(motpartens, rettedeBrev(brev)))
     return 'samme korrespondanse viser ikke til en gjeldende registrering i saken (OV-U131)';
   if (motpartens.lagtTilAv === d.lagtTilAv)
     return 'samme korrespondanse viser til en registrering fra samme side (OV-U130)';
@@ -596,14 +615,11 @@ function sammeKorrespondanse(
     return {
       dokument,
       ogsaa: hele.flatMap((d) => (d.id === dokument ? [] : [d.id])),
-      datoer: hele.map((d) => {
-        const oppgitt = datoForDokumentet(d.opplysninger, 'sendt');
-        return {
-          dokument: d.id,
-          sendt: oppgitt ? kalenderdag(oppgitt.dato) : null,
-          oppgittAv: d.lagtTilAv,
-        };
-      }),
+      datoer: hele.map((d) => ({
+        dokument: d.id,
+        sendt: oppgittDagSendt({ id: d.id, dokument: d.id }, d.opplysninger) ?? null,
+        oppgittAv: d.lagtTilAv,
+      })),
       henvisningFra: [
         ...new Set(hele.flatMap((d) => (d.sammeKorrespondanse === null ? [] : [d.lagtTilAv]))),
       ],
@@ -895,10 +911,7 @@ function svaretStod(
  * senere retting av datoen endrer det ikke.
  */
 function registreringenStrider(d: Dokument, u: Utledning, samme: SammeDag): Strid[] {
-  const dag = (id: string) => {
-    const oppgitt = datoFor({ id, dokument: d.id }, 'sendt', d.opplysninger);
-    return oppgitt ? kalenderdag(oppgitt.dato) : null;
-  };
+  const dag = (id: string) => oppgittDagSendt({ id, dokument: d.id }, d.opplysninger) ?? null;
   const strider: Strid[] = [];
   for (const k of d.krav) {
     if (sendtFoerSisteKrav(u, k.spor, dag(k.id), (siste) => samme(k.id, siste))) {
@@ -1329,8 +1342,8 @@ function utledSporene(
   const sendt = (v: Pick<Krav, 'id' | 'dokument'>): string | null => {
     const d = dokumentet.get(v.dokument);
     if (!d) return null;
-    const oppgitt = datoFor(v, 'sendt', d.opplysninger);
-    return kalenderdag(oppgitt ? oppgitt.dato : d.registrert);
+    const oppgitt = oppgittDagSendt(v, d.opplysninger);
+    return oppgitt === undefined ? kalenderdag(d.registrert) : oppgitt;
   };
   const rettingene: Retting[] = rettinger.map((x) => ({
     id: x.id,
