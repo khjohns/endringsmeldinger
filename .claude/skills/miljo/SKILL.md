@@ -77,11 +77,16 @@ npx vitest run server/tester/sqlserver.test.ts
 
 Kontraktstestene mot ekte Catenda (#902) kjører bare i skyøkta med `CATENDA_*`-variablene
 og hoppes over uten `KOE_CATENDA_LIVE=1` (steg C trenger også `KOE_SQLSERVER_TILKOBLING`;
-detaljer i testfila). Ekte innlogging mot Catenda (#715) prøves bare fra egen maskin i egen
-nettleser (bruken står i skriptheaderen):
+detaljer i testfila):
 
 ```bash
 KOE_CATENDA_LIVE=1 npx vitest run server/tester/catenda.live.test.ts
+```
+
+Ekte innlogging mot Catenda (#715) prøves bare fra egen maskin i egen nettleser (bruken
+står i skriptheaderen):
+
+```bash
 node scripts/testbase/ekte_innlogging.ts [--bh <team> …] [--te <team> …]
 ```
 

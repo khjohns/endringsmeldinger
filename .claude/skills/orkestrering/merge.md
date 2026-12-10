@@ -21,8 +21,10 @@ bare den runden, så en ny orkestrator spør på nytt. Vilkårene:
 - CI er grønn på siste commit, også etter oppdateringen mot `main`;
 - økta har kjørt `/code-review` og markert PR-en klar;
 - PR-en har ingen åpne spørsmål til oppdragsgiver;
-- sikkerhetsinvariantene er kontrollert (punkt 3) der PR-en legger til en
-  serverinngang, en tabell eller en migrasjon.
+- sikkerhetsinvariantene er kontrollert — enten med security review i byggeøkta
+  ([klar.md](../leveranse/klar.md#review-og-funn)) eller orkestratorens kontroll
+  ([gjennomgang.md](gjennomgang.md), punkt 3) — der PR-en legger til en serverinngang, en
+  tabell eller en migrasjon.
 
 En PR som rører `kjerne/`, fører et vedtak i vedtaksregisteret eller endrer
 `CLAUDE.md` eller en skill, er unntatt og venter på oppdragsgiver. Avslutningen sier
@@ -105,14 +107,19 @@ videre, står i issuene, ikke bare i økta.
 **Neste runde** tas i samme økt når konteksten trengs for den, og ellers i en ny økt.
 Ingen ny runde startes når sporet er tomt, når det som gjenstår, venter på
 oppdragsgiver, eller når oppdragsgiver har sagt stopp. Venter det på oppdragsgiver,
-stiller orkestratoren spørsmålene etter «Spørsmål og vedtak» og stopper.
+stiller orkestratoren spørsmålene etter [vedtaksskillen](../vedtak/SKILL.md) og stopper.
 
 **Overlevering.** Når orkestratoren overleverer ved kontekstgrensen eller før en pause,
 merger den det som er nær merge (andre åpne PR-er går videre med øktene som eier dem),
-sletter sjekkene sine og skriver overleveringen i samleissuet for sporet. Overleveringen
-begynner med et kort avsnitt med neste steg, status for verktøyøkta og eventuelle
-tidsgrenser, og oppgir hva som er merget, åpne PR-er med økt-ID, verktøyøktas ID, neste
-issues i rekkefølge, avgjørelser fra oppdragsgiver (ordrett eller med lenke) og filer
-parallelle spor arbeider i. Gjelder noe fra en eldre overlevering, lenker avsnittet dit så
-neste økt bare leser den siste. Har samleissuet en rekkefølge i beskrivelsen, endres den
-bare av oppdragsgiver (#1065).
+sletter sjekkene sine og skriver overleveringen som kommentar i issuet bestillingen viser
+til — eller i et nytt issue med sporets milepæl eller etikett. Overleveringen begynner med
+et kort avsnitt med neste steg, status for verktøyøkta og eventuelle tidsgrenser, og
+oppgir hva som er merget, åpne PR-er med økt-ID, verktøyøktas ID, neste issues i
+rekkefølge, avgjørelser fra oppdragsgiver (ordrett eller med lenke) og filer parallelle
+spor arbeider i. Gjelder noe fra en eldre overlevering, lenker avsnittet dit så neste økt
+bare leser den siste. Har issuet en rekkefølge i beskrivelsen, står trinnet runden står på
+i første avsnitt, og hvorfor et issue eventuelt er tatt fra et senere trinn; rekkefølgen
+endres bare av oppdragsgiver (#1065). Til slutt sier orkestratoren fra til oppdragsgiver
+hva som er merget, og at en ny orkestrator må startes når det står igjen åpne PR-er eller
+arbeid, med lenken til overleveringen og en kort prompt som viser til `CLAUDE.md`, denne
+skillen og overleveringen.

@@ -27,7 +27,7 @@ melder at et kriterium gjelder.
 
 ## Når runden starter
 
-1. Innsatsen er `high` («Modell og innsats», [modell.md](modell.md)).
+1. Innsatsen er `high` ([modell.md](modell.md)).
 2. Kartlegg hvert issue og del runden etter filoverlapp (punkt 1).
 3. Slå opp review-oppfølgingen i filene runden rører, og legg fram punktene som er
    eldre enn fire uker (punkt 1).
@@ -107,7 +107,7 @@ strengeste.
   ryddrunde eller avvisning med én linje i issuet. Regelen gjelder også i FK og F0b
   før #310.
 - **Spørsmål før bygging.** For `kjerne/` kartlegger en subagent i orkestratoren
-  først og samler domenespørsmålene etter «Spørsmål og vedtak», og byggeøkta starter
+  først og samler domenespørsmålene etter [vedtaksskillen](../vedtak/SKILL.md), og byggeøkta starter
   med svarene i oppdraget. Utenfor kjernen kartlegger og spør økta selv når det er
   mange spørsmål, og bygger videre hvis svarene kommer mens konteksten er varm; ellers
   tar en ny økt over med svarene («Mens et spørsmål venter» i arbeidsøkt-skillen,

@@ -12,14 +12,16 @@ Del av [orkestreringsskillen](SKILL.md). Leses når en PR er klar til gjennomgan
    samme rotårsak når det finnes. Er økta ved grensen sin, fører orkestratoren funnene
    i samleissuet selv og sender dem ikke til økta. Et funn økta har tilskrevet testmiljøet, sjekkes før det
    avskrives.
-3. **Sikkerhetsinvariantene.** Har PR-en en ny tabell eller en migrasjon uten at den
-   alt har fått security review etter [leveranseskillen](../leveranse/klar.md#review-og-funn),
-   kontrollerer en subagent på standardmodellen hver sikkerhetsinvariant i `CLAUDE.md` mot
-   koden og mot katalogen i en egen base bygget fra migrasjonene før merge. Én sikkerhetskontroll
-   per PR (oppdragsgiver 10.12, #2832).
-4. Samle de åpne spørsmålene fra alle PR-ene og still dem etter «Spørsmål og vedtak».
-5. Før svarene inn: vedtak i vedtaksregisteret etter «Spørsmål og vedtak», arbeidsvalg
-   som kommentar i PR-en eller issuet. Ny oppfølging fra review følger stoppregelen for
-   funn; annen ny oppfølging blir et nytt issue.
+3. **Sikkerhetsinvariantene.** Har PR-en en ny serverinngang, tabell eller migrasjon
+   uten at den alt har fått security review etter
+   [leveranseskillen](../leveranse/klar.md#review-og-funn), kontrollerer en subagent på
+   standardmodellen hver sikkerhetsinvariant i `CLAUDE.md` mot koden — og mot katalogen i
+   en egen base bygget fra migrasjonene når diffen har en tabell eller migrasjon — før
+   merge. Én sikkerhetskontroll per PR (oppdragsgiver 10.12, #2832).
+4. Samle de åpne spørsmålene fra alle PR-ene og still dem etter
+   [vedtaksskillen](../vedtak/SKILL.md).
+5. Før svarene inn: vedtak i vedtaksregisteret etter [vedtaks-PR-kravene](../vedtak/vedtaks-pr.md),
+   arbeidsvalg som kommentar i PR-en eller issuet. Ny oppfølging fra review følger
+   stoppregelen for funn; annen ny oppfølging blir et nytt issue.
 6. Kontroller CI på siste commit. Er den rød, finner subagenten `ci-logg` første
    feilende steg, og funnet sendes til økta som eier PR-en.

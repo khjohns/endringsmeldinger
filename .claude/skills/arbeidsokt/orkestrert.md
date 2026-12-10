@@ -54,6 +54,7 @@ uten at oppdraget gjentar det:
   spørsmål som krever avgjørelse, eller at økta stopper (med lenke til overleveringen).
   PR-beskrivelsen er rapporten og gjentas ikke i meldingen; ingen statusprat eller
   bekreftelser. Mellom verktøykallene skriver økta ingenting (eller én kort linje når
-  plattformen ber om det), og ved turslutt én linje om hva som venter. Etter meldingen om
-  klar PR pusher økta ikke uten at orkestratoren ber om det, så en push ikke kommer etter
-  mergen (oppdragsgiver 13.11, 24.11).
+  plattformen ber om det), og ved turslutt én linje om hva som venter. Bare det
+  oppdragsgiver må gjøre i selve økta, som å logge inn, skrives til oppdragsgiver. Etter
+  meldingen om klar PR pusher økta ikke uten at orkestratoren ber om det, så en push ikke
+  kommer etter mergen (oppdragsgiver 13.11, 24.11).

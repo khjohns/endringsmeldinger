@@ -60,9 +60,10 @@ rebase eller fletting. `/simplify` kjøres på PR-en som kriteriet gjelder, før
 gjelder: orkestratoren bestiller den, eller økta avgjør selv når den ikke er orkestrert.
 Den kjøres før `/code-review`, slik at reviewet ser den endelige koden.
 
-**Endrer diffen visningen** (`.svelte`- eller CSS-filer i `src/`, `src/routes/[prosjektId]/`
-eller `src/lib/kjernesak/`), følg [visning.md](visning.md) for `/design-deslop`,
-`/design-review`, sammenligning mot bestillingen og kjøring av `saksrute.ts`.
+**Endrer diffen visningen** (`.svelte`- eller CSS-filer i `src/`, synlig, eller
+`src/routes/[prosjektId]/` eller `src/lib/kjernesak/`), følg [visning.md](visning.md) for
+`/design-deslop`, `/design-review`, sammenligning mot bestillingen og kjøring av
+`saksrute.ts`.
 
 **Stoppregelen for funn.** Den gjelder alle funnene fra reviewene i dette avsnittet, også
 forslagene fra `/simplify` som ikke gjennomføres. En modell som blir bedt om å finne feil,

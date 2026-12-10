@@ -96,16 +96,18 @@ Klonen står i <klon>, på commiten.
 Les CLAUDE.md, særlig avsnittet om review under «Arbeidsform», «Review og funn» i
 .claude/skills/leveranse/klar.md, og reglene i .claude/rules/ for mappene diffen endrer.
 Bruk stier relative til repoet og ingen file://-lenker. Kjør ikke tester, skript eller
-node/python3. Hvis skallkommandoer brukes: én kommando per kall uten &&, ;, $(...) eller
-heredoc, og søk med git grep -n -e a -e b (ikke | i mønsteret).
+node/python3.
 Svar etter skjemaet. «kontrollert» sier hva du leste og søkte etter, og «usikkert» hva du
 ikke fikk kjørt. En tom funnliste er et gyldig svar, men bare med den begrunnelsen.
-<diff>
+<verktøyregler>
 ```
 
-`<diff>` er «Diffen står i <kjøremappe>/diff.patch.» for Codex, og «Diffen står i
-diff.patch i klonens rot; les den og de berørte filene med innebygde leseverktøy.» for
-Gemini (`--mode plan`).
+`<verktøyregler>` er:
+- **Codex:** «Diffen står i `<kjøremappe>/diff.patch`. Kjør én kommando per kall uten `&&`,
+  `;`, `$(...)` eller heredoc, og søk med `git grep -n -e a -e b` (ikke `|` i mønsteret).»
+- **Gemini (`--mode plan`):** «Diffen står i `diff.patch` i klonens rot. Bruk bare
+  innebygde lese- og søkeverktøy og ingen skallkommandoer (enhver skallkommando avvises i
+  planmodus).»
 
 #### Bygging med Codex
 

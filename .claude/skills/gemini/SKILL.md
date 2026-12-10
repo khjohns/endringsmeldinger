@@ -113,16 +113,31 @@ tre er hentet fra pluginen
 [antigravity-for-claude-code](https://github.com/yuting0624/antigravity-for-claude-code) og er
 ikke prøvd her.
 
-**Kartlegging og review uten skriving:** `--mode plan` avviser alle skallkommandoer, men
-lar `agy` bruke innebygde lese- og søkeverktøy uten avbrudd fra `&&`, `\|` eller
-`node`/`python3`. For **review**: legg ferdig `diff.patch` i klonens rot og kjør med
-`--mode plan` og `--json-schema` (prøvd i #2256 på #2569, 824 linjer diff: 106 000 tokens
-og 0 stopp, mot 692 000–830 000 tokens med skallkommandoer). Fjern `diff.patch` før
-`git status` kontrolleres. For **kartlegging** som trenger `git`-kommandoer: bruk
-`--mode accept-edits` med en liste over lesekommandoer (`git`, `cat`, `sed`, `rg`, `ls`,
-`wc`, `head`, `tail`, `grep`), og kontroller `git status` etterpå (alternativt kan
-`--mode auto --sandbox` prøves i `agy` 1.5.28, ikke prøvd i containeren ennå). Funnene
-kontrolleres etter stoppregelen i [leveranseskillen](../leveranse/klar.md#review-og-funn).
+**Kartlegging og review uten skriving:** `--mode plan` avviser alle skallkommandoer — et
+forsøk på å kjøre en skallkommando stopper kjøringen med tomt svar selv om `status` er
+`SUCCESS` (se «Tillatelsene» over). Bestillingen i planmodus må derfor eksplisitt be om å
+bruke bare innebygde lese- og søkeverktøy og ingen skallkommandoer.
+
+For **review** i planmodus (uten `--settings`): legg ferdig `diff.patch` i klonens rot og
+kjør med `--mode plan` og `--json-schema`:
+
+```bash
+cd "$KLON" && env -i HOME="$HOME" PATH="$PATH" TERM=xterm \
+  HTTPS_PROXY="$HTTPS_PROXY" https_proxy="$https_proxy" NO_PROXY="$NO_PROXY" no_proxy="$no_proxy" \
+  SSL_CERT_FILE="$SSL_CERT_FILE" GIT_SSL_CAINFO="$GIT_SSL_CAINFO" NODE_EXTRA_CA_CERTS="$NODE_EXTRA_CA_CERTS" \
+  ~/.local/bin/agy -p "$(cat "$BESTILLING")" --mode plan \
+  --json-schema "$SKJEMA" --model "$MODELL" --output-format json \
+  --print-timeout 30m > svar.json
+```
+
+Review i `--mode plan` er prøvd i #2256 (på #2569, 824 linjer diff, 106 000 tokens);
+kombinasjonen med `diff.patch` i klonens rot er ikke prøvd i verktøyøkta ennå. Fjern
+`diff.patch` før `git status` kontrolleres. For **kartlegging** som trenger
+`git`-kommandoer: bruk `--mode accept-edits` med en liste over lesekommandoer (`git`,
+`cat`, `sed`, `rg`, `ls`, `wc`, `head`, `tail`, `grep`), og kontroller `git status`
+etterpå (alternativt kan `--mode auto --sandbox` prøves i `agy` 1.5.28, ikke prøvd i
+containeren ennå). Funnene kontrolleres etter stoppregelen i
+[leveranseskillen](../leveranse/klar.md#review-og-funn).
 
 ## Sparring
 
