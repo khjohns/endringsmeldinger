@@ -6719,8 +6719,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        "  return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, iTeksten, forSent);",
-        "  return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, iTeksten, p.hjemmel === '34.4' ? ORD.ikkeGittEllerForSent : forSent);",
+        "  return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, forSent, iTeksten);",
+        "  return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, p.hjemmel === '34.4' ? ORD.ikkeGittEllerForSent : forSent, iTeksten);",
       ],
     ],
     mal: [

@@ -776,8 +776,8 @@ function forSentMedFoelgen(
   om: string,
   hjemmel: Hjemmel,
   jf: string,
-  iTeksten?: HjemmelenSist,
-  kom: string = ORD.komForSent
+  kom = ORD.komForSent,
+  iTeksten?: HjemmelenSist
 ): string {
   const foelgen = sporet.foelgenAvSentVarsel?.[hjemmel]?.(ORD.derfor(iTeksten?.videre ?? false));
   return ORD.forSent(om, kom, jf, foelgen, iTeksten?.hjemmel, iTeksten?.videre);
@@ -1120,9 +1120,9 @@ function rettidighetstekst(
     return varseltekst(
       p,
       ORD.forPosten(sist?.varselet ?? varseletISvaret(p.hjemmel), betegnelse),
+      betegnelse,
       { j, saken, nytt },
-      iTeksten,
-      betegnelse
+      iTeksten
     );
   }
   // Innsigelsen fra et tidligere svar i sporet, som svaret viser til (#1905 punkt 7).
@@ -1144,6 +1144,7 @@ function rettidighetstekst(
       omVarselet,
       p.hjemmel,
       brevet ? ORD.jfInnsigelsen(brevet) : '',
+      undefined,
       iTeksten
     );
   if (brevet) return ORD.girOpp(brevet, omVarselet, sist?.hjemmel);
@@ -1189,7 +1190,7 @@ function varseltekstPaaVarselet(
   t: Pick<Tekst, 'j' | 'saken' | 'nytt'>
 ): string | null {
   if (p.iTide && p.hjemmel !== '34.4' && !innsigelsenFoer(p, t)) return null;
-  return varseltekst(p, ORD.varselet, t);
+  return varseltekst(p, ORD.varselet, undefined, t);
 }
 
 /**
@@ -1199,14 +1200,15 @@ function varseltekstPaaVarselet(
  * eller gir den opp (VS-U77 punkt 9, 10, 33 og 34). Etter § 34.4 sier svaret at varselet «ikke ble
  * gitt eller kom for sent» når saken ikke har noe registrert varsel for posten
  * (`Saken.utenRegistrertVarsel`), ellers at det kom for sent (VS-U121). Oppgivelsen gjengir
- * innsigelsen med ordene i brevet den ble gjort gjeldende i (MM-U50). `betegnelse` er kravposten.
+ * innsigelsen med ordene i brevet den ble gjort gjeldende i (MM-U50). `betegnelse` er kravposten, og
+ * `undefined` i svaret på varselet.
  */
 function varseltekst(
   p: Extract<Standpunkt, { art: 'rettidighet' }>,
   om: string,
+  betegnelse: string | undefined,
   { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>,
-  iTeksten?: HjemmelenSist,
-  betegnelse?: string
+  iTeksten?: HjemmelenSist
 ): string {
   const foer = innsigelsenFoer(p, { saken, nytt });
   const brevet = foer && j.brevet(foer);
@@ -1226,7 +1228,7 @@ function varseltekst(
     );
   if (p.iTide && brevet) return ORD.girOpp(brevet, om, hjemmel);
   if (p.iTide) return ORD.gjoerIkkeGjeldende(om, hjemmel);
-  return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, iTeksten, forSent);
+  return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, forSent, iTeksten);
 }
 
 /**
@@ -1234,7 +1236,7 @@ function varseltekst(
  * frosne teksten i brevet `dokument`, eller `undefined` når brevet ikke har tekst fra løsningen.
  */
 function ordeneIBrevet(j: Journalen, dokument: string, betegnelse: string): string | undefined {
-  const tekst = j.dokumenter.find((d) => d.id === dokument)?.brevtekst;
+  const tekst = j.dokumentMed(dokument)?.brevtekst;
   if (!tekst) return undefined;
   const ikkeGitt = `for ${betegnelse} ${ORD.ikkeGittEllerForSent}`;
   return tekst.some((a) => a.laast.includes(ikkeGitt)) ? ORD.ikkeGittEllerForSent : ORD.komForSent;
