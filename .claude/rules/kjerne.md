@@ -99,6 +99,46 @@ fjerner en post, eller når begge sider har endret samme post ulikt (#2342).
   `SVARLESING`, beholder dem. Navnene som er byttet, står i
   [domenetabellen](../../docs/domenetabell/README.md#navn-i-kjernen).
 
+## En ny kommandotype eller utsagnsart
+
+Stedene står i rekkefølgen arbeidet går, med `'trekk'` som eksempel (#2844). Les hvert sted
+for det det krever; oppskriften gjengir ikke innholdet.
+
+1. **Raden i [handlingsregisteret](../../docs/datamodell/handlinger.toml)** og vedtaket
+   OV-U97 krever, før koden endres (leveranseskillen, «Før kode endres»). Raden har
+   handlingsnøkkelen og kommandotypen. Arten og feltene i journalen føres i
+   `docs/datamodell/kjernehendelser.toml`. `handlingsregister.test.ts` og `register.test.ts`
+   prøver begge mot kjernen.
+2. **Typen.** En kommandotype legges i `Kommando` (`kommandoer/kommando.ts`), en utsagnsart i
+   `Utsagn` (`typer.ts`), og en ny handlingsnøkkel i `Handlingsnoekkel`
+   (`kommandoer/forutsetninger.ts`).
+3. **Kjør `npx tsc -p kjerne/tsconfig.json`.** Hver tabell med typen som nøkkel og hver
+   `switch` som må svare, gir en typefeil til den nye verdien har sin gren: skjemaene
+   (`SKJEMA`, `UTSAGN`), hvem som sier det (`PART_FOR_UTSAGN`, `PART`), handlingsnøklene til
+   kommandoen (`handlingsnoekler`), forutsetningene for nøkkelen, nyttelasten, skrivingen, utledningen (`utled.ts`) og teksten i brevet (`utsagnstekst`).
+   En ny standpunktsart gir på samme måte `STANDPUNKT` og byggeklossene, og sporets tabeller
+   i «Hvor koden hører hjemme».
+4. **Stedene typesjekken ikke ser**, fordi en verdi som mangler, er et gyldig svar. Ta stilling
+   til hvert:
+   - om brevet får tittel av utsagnet: `UTSAGN_MED_TITTEL` (`format/brevet.ts`) og
+     `tittelen` (`frosset/brevtittel.ts`);
+   - om utsagnet kan endre utfallet: `ENDRER_UTFALLET` (`utledning/registreringen.ts`);
+   - om et annet brev kan vise til det: `beskriv` (`frosset/brevtekst.ts`);
+   - om handlingen tilbys: typene `handlinger` går gjennom (`kommandoer/handlinger.ts`);
+   - om utledningen sender den nye lista videre, som `trekk` til `kontroller.ts` og
+     `utfylling.ts`.
+5. **`LESBART`** for hvert nytt felt reglene leser («Hva reglene leser»).
+6. **Testene**: kommandoen i `kjerne/tester/klient.ts` (`PART` og kommandoen fra handlingen),
+   bevis-sakene og en feilinnføring etter «ID-en til en ny feilinnføring».
+7. **Utenfor kjernen**: kommandoen og teksten på handlingen i Varden
+   (`src/lib/components/varden/kommandoer.ts` og `tekster/handlingene.ts`).
+8. **Versjonene og følgefilene**, etter avsnittene om dem.
+
+Vi legger ikke en `utenGren` i `default` på disse switchene. Med `strict` og en returtype uten
+`undefined` gir en manglende gren alt TS2366, og en `default` som samler resten, gir en typefeil
+når verdien ikke passer typen der (`utled.ts`). `utenGren` (`typer.ts`) brukes der en gren
+ellers ville falle gjennom uten å returnere.
+
 ## Når kode flyttes mellom moduler
 
 - `fil` i feilinnføringene følger koden. Ankerstrengene beholdes, også innrykket når det
