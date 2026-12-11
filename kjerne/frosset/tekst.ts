@@ -90,7 +90,10 @@ const UTEN_BEGRUNNELSE = new Set([...UTEN_BEGRUNNELSE_I_SVARET, FORBEHOLDET]);
 export interface PunktMedBegrunnelse {
   punkt: string;
   overskrift?: string;
-  /** Avsnittet som navngir kravposten, først i et punkt for en kravpost (KA-U53). */
+  /**
+   * Avsnittet som navngir kravposten, først i punktet: i et trekk, og i en kravpost i et krav sendt
+   * før posten fikk overskriften (KA-U53, #2857).
+   */
   kravpost?: string;
   /** Overskriften, eller det første avsnittet i et punkt uten overskrift. */
   foerstIPunktet: string;
@@ -115,9 +118,9 @@ const punkteneMed = (
   });
 
 /**
- * LV-U71: punktene i brevet som tar en begrunnelse, i brevets rekkefølge. Kravposten er avsnittet
- * brevteksten for vederlagskravet setter først i punktet for kravposten (`kravposttekst` i
- * `spor/vederlag/tekst.ts`). I byggherrens svar står kravposten i overskriften (LV-U78).
+ * LV-U71: punktene i brevet som tar en begrunnelse, i brevets rekkefølge. Kravposten står i
+ * overskriften, i vederlagskravet (#2857) og i byggherrens svar (LV-U78). I et trekk, og i et krav
+ * sendt før #2857, er den avsnittet først i punktet.
  */
 export const punkteneMedBegrunnelse = (avsnitt: readonly Avsnitt[]): PunktMedBegrunnelse[] =>
   punkteneMed(avsnitt, UTEN_BEGRUNNELSE);

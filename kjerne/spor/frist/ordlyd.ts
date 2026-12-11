@@ -38,7 +38,7 @@ export const FRISTKRAVETS_ORDLYD = {
   frist: (navn: string, medNummer: boolean, antall: number) =>
     `${stor(fristen(navn, medNummer))}: ${dager(antall)}.`,
   erstattetFrist: (navn: string, medNummer: boolean, brev: string) =>
-    `Fristen erstatter ${fristen(navn, medNummer)} i ${brev}.`,
+    `Fristen erstatter ${medNummer ? fristen(navn, true) : navn.charAt(0).toLowerCase() + navn.slice(1)} i ${brev}.`,
   trukketFrist: (navn: string, medNummer: boolean, brev: string) =>
     `${stor(fristen(navn, medNummer))}: Totalentreprenøren trekker kravet om forlengelse av fristen, fremsatt i ${brev}.`,
   begrunnelse: 'Begrunnelse',

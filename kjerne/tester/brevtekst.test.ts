@@ -464,7 +464,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
       },
     });
     expect(laast(rad).join('\n\n')).toContain(
-      'Sluttfrist: 30 dager. Fristen erstatter Sluttfristen i brev K201-KOE-017-03 av 4. oktober 2026.'
+      'Sluttfrist: 30 dager. Fristen erstatter sluttfristen i brev K201-KOE-017-03 av 4. oktober 2026.'
     );
   });
 });
