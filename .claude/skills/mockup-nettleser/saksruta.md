@@ -115,7 +115,7 @@ med et eget Playwright-skript. Send aldri rett i tabellene; unntaket er de tilba
 3. Det skjermbildet ikke skal vise, hører hjemme i forløpet. Formen på hver handling står
    i `kommandoFor` i `kjerne/tester/klient.ts`. Kjernen avviser en kommando som ikke passer
    saken, og meldingen sier hvorfor.
-4. Det skjermbildet skal vise, drives i skjemaet: fyll ut, «Se brev og send»,
+4. Det skjermbildet skal vise, drives i skjemaet: fyll ut, «Se brevet før sending»,
    avkrysningen og «Send til byggherren» (eller BHs knapp for svaret). Ta bildet før og
    etter sendingen. Vent på teksten i siden, ikke på en fast tid.
 

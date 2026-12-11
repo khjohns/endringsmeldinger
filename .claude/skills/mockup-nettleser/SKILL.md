@@ -14,6 +14,7 @@ Hvert verktøy har sin egen fil. Les bare den oppgaven trenger:
 | Forprøve en HTML-skisse av et nytt mønster | [`prototype.md`](prototype.md) |
 | Legge skjermbilder i en PR | [`skjermbilder.md`](skjermbilder.md) |
 | Kjøre axe for WCAG 2.1 A og AA | [`uu.md`](uu.md) |
+| Drive Catendas nettklient under prøven ende til ende, bare lokalt (#2668) | Oppskriften øverst i `catenda-ui.mjs` |
 
 Under står det som er felles for verktøyene.
 
@@ -35,12 +36,13 @@ Bruk den globale playwright-pakken (`npm root -g`), ikke `npm i playwright`.
 Den globale er låst til nettleserne i `PLAYWRIGHT_BROWSERS_PATH`
 (`/opt/pw-browsers`); en nyere versjon leter etter en revisjon som ikke finnes,
 og `launch()` feiler med «Executable doesn't exist». Kjør aldri
-`playwright install`. Skriptet laster pakken med `createRequire` fra den
-globale mappa, fordi `import` ikke leser `NODE_PATH`, og stopper med en tydelig
-melding hvis revisjonen ikke finnes.
+`playwright install`. Skriptene laster pakken med `createRequire` fra den
+globale mappa, fordi `import` ikke leser `NODE_PATH`. `demoruta.mjs`, `uu.mjs` og
+`prototype.mjs` stopper med en tydelig melding hvis revisjonen ikke finnes.
+`saksrute.ts` stopper med feilen fra `launch()`.
 
-Skal du skrive et eget skript, kopier `globalPlaywright()` fra
-`uu.mjs`.
+Skal du skrive et eget skript, kopier `globalPlaywright()` og `startNettleser()` fra
+`uu.mjs`. `globalPlaywright()` gir pakken med `start`, valgene til `launch()`.
 
 **Lokalt** (#1410) trengs den globale pakken og en nettleser. `demoruta.mjs` og `uu.mjs`
 viser hit når en av dem mangler.
@@ -54,7 +56,8 @@ viser hit når en av dem mangler.
    `chromium_headless_shell-<revisjon>` for revisjonen den globale pakken venter. Ellers
    stopper skriptet og sier hvilken mappe det lette etter.
 
-De andre skriptene i skillen krever fortsatt `PLAYWRIGHT_BROWSERS_PATH`.
+`catenda-ui.mjs` starter også installert Chrome. De andre skriptene i skillen krever
+fortsatt `PLAYWRIGHT_BROWSERS_PATH`.
 
 ## Det statiske bygget
 

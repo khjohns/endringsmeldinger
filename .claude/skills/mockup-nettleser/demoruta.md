@@ -9,7 +9,7 @@ innlogging og uten server (#1330). Formatet og demoruta står i
 [README for brukerforløpene](../../../docs/domenetabell/brukerforlop/README.md).
 
 ```bash
-node .claude/skills/mockup-nettleser/demoruta.mjs [--url http://localhost:5173] [--utdata <mappe>]
+node .claude/skills/mockup-nettleser/demoruta.mjs [--forlop BF-04] [--url http://localhost:5173] [--utdata <mappe>]
 ```
 
 Skriptet starter `vite dev` hvis ingen svarer, og driver BF-01, eller forløpet i `--forlop`

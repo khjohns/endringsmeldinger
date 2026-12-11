@@ -37,7 +37,7 @@ skriptet, og transkripsjonene til øktene bare av subagenten i punkt 2.
    `~/.claude/projects/*/*/subagents/agent-*.jsonl`, også når et svar er lagret til
    fil.
 5. Kjør skriptet på transkripsjonen og alle sidene:
-   `python3 .claude/skills/forbruk/oversikt.py --fra <dato> --til <dato> --transkripsjon <agent-….jsonl> -- <fil> ...`.
+   `python3 .claude/skills/forbruk/oversikt.py --fra <dato> --til <dato> --topp 5 --transkripsjon <agent-….jsonl> -- <fil> ...`.
    Det skriver sum, dag, rolle, kontekst over grensene og de dyreste øktene.
    `total_cost_usd` begynner på nytt når en økt startes igjen, så kostnaden er
    summen av siste verdi før hvert fall. Den er et nedre anslag når result-hendelsene
