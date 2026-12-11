@@ -904,7 +904,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     expect(tekst).not.toContain('ikke ble gitt');
   });
 
-  it('VS-U63: «i tide» etter punkt 34.4 avvises når byggherren ikke har gjort gjeldende at varselet for posten ikke ble gitt eller kom for sent', () => {
+  it('VS-U63: «i tide» etter punkt 34.4 avvises når byggherren ikke har gjort gjeldende at varselet for posten kom for sent', () => {
     const s = sakMed(regning, { ...regning, beskrivelse: 'Lensing' });
     expect(
       s.avvisning(
@@ -913,7 +913,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       )?.melding,
       'første svar'
     ).toContain(
-      'P2.varslet_i_tide: byggherren har ikke gjort gjeldende at varselet etter punkt 34.4 for kravposten ikke ble gitt eller kom for sent'
+      'P2.varslet_i_tide: byggherren har ikke gjort gjeldende at varselet etter punkt 34.4 for kravposten kom for sent'
     );
     s.send(
       'BH',
