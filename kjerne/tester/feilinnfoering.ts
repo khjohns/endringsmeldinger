@@ -10615,6 +10615,14 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['med innsigelsen står begrensningen uten beløp prinsipalt'],
+    // Med mutasjonen har den særskilte posten ikke laget etter innsigelsen, og lagene i utkastet
+    // avvises (`lagetForanDenSaerskiltePosten`).
+    forutsetninger: [
+      {
+        test: 'i utkastet rammer innsigelsen ikke justeringen for kravposten',
+        melding: 'har ingen særskilt post i laget etter',
+      },
+    ],
   },
   {
     id: 'F2825e',
