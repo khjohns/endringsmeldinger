@@ -378,10 +378,9 @@
   .tekst .utdypning {
     white-space: pre-wrap;
   }
-  /* V4 og V11 i brevform C: partens tekst under et punkt har innrykk, under ledeteksten. */
+  /* V4 og V11 i brevform C: partens tekst under et punkt står i margen, under ledeteksten (#2857). */
   .tekst .partstekst {
     margin-top: var(--spacing-3);
-    padding-left: var(--spacing-4);
   }
   .tekst .partstekst + p {
     margin-top: var(--spacing-3);

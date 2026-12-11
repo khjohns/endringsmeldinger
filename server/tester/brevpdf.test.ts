@@ -272,7 +272,7 @@ describe('PDF-en av brevet (#371 del 2)', () => {
     expect(gjengirTro(lest, tekst)).toBe(true);
   });
 
-  it('setter partens tekst under et punkt med innrykk, under ledeteksten «Begrunnelse» når punktet har låst tekst (V4 og V11 i brevform C)', async () => {
+  it('setter partens tekst under et punkt i margen som den låste teksten, under ledeteksten «Begrunnelse» når punktet har låst tekst (V4 og V11 i brevform C, #2857)', async () => {
     const tekst: Avsnitt[] = [
       {
         gjelder: 's',
@@ -306,11 +306,10 @@ describe('PDF-en av brevet (#371 del 2)', () => {
     const x = [...stroem.matchAll(/(-?[\d.]+) (-?[\d.]+) Tm/g)].map(([, x]) => Number(x));
     const linjer = lest.split('\n');
     const plass = (linje: string) => x[linjer.indexOf(linje)];
-    // Kontrollsak: den låste teksten står i margen.
     expect(plass('Byggherren godkjenner oppgjør som fast sum.')).toBe(56);
-    expect(plass('Begrunnelse')).toBe(72);
-    expect(plass('Påslaget er regnet to ganger.')).toBe(72);
-    expect(plass('Forbeholdet.')).toBe(72);
+    expect(plass('Begrunnelse')).toBe(56);
+    expect(plass('Påslaget er regnet to ganger.')).toBe(56);
+    expect(plass('Forbeholdet.')).toBe(56);
   });
 
   it('setter oversiktstabellen i byggherrens svar i kolonner, og lesingen gir cellene tilbake med mellomrom (OV-U73)', async () => {

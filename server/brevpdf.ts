@@ -40,8 +40,6 @@ import type { Gjengivelsesdel } from '../kjerne/frosset/brevtekst.ts';
 
 const A4 = [595.28, 841.89] as const;
 const MARG = 56;
-/** Innrykket for partens tekst under et punkt (V4 og V11 i brevform C). */
-const INNRYKK = 16;
 const DELT = 'Delt';
 const HODEFELT = 'Hodefelt';
 /** Ledetekstene og opplysningene under hovedlinjen i hodet. */
@@ -809,14 +807,13 @@ export async function settBrevPdf(
     if (typeof del === 'string') {
       for (const linje of del.split('\n')) tegnLinje(linje);
     } else if (!Array.isArray(del)) {
-      // V4 og V11 i brevform C: partens tekst med innrykk, under ledeteksten når den har en.
+      // V4 og V11 i brevform C: partens tekst i margen, under ledeteksten når den har en (#2857).
       if (del.ledetekst) {
         // Ledeteksten står ikke alene nederst på en side, uten teksten under seg.
         nyLinje(2);
-        tegnHodelinjer([{ tekst: del.ledetekst, dempet: true }], stoerrelse, MARG + INNRYKK);
+        tegnHodelinjer([{ tekst: del.ledetekst, dempet: true }]);
       }
-      for (const linje of del.partstekst.split('\n'))
-        tegnLinjer(linjer(linje, bredde - INNRYKK, maal), MARG + INNRYKK);
+      for (const linje of del.partstekst.split('\n')) tegnLinje(linje);
     } else if (del.length > 0) {
       tegnTabell(del);
     }

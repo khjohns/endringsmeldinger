@@ -235,8 +235,8 @@ describe('Punktene i brevet (#1824, prototype v4 i BF-14)', () => {
       'P2 Rør.',
       'Forbeholdet.',
     ]);
-    // V4 og V11 i brevform C: partens tekst under et punkt har innrykk, og ledeteksten
-    // «Begrunnelse» bare der punktet har låst tekst. I punktet «Forbehold» er overskriften den.
+    // V4 og V11 i brevform C: ledeteksten «Begrunnelse» bare der punktet har låst tekst. I
+    // punktet «Forbehold» er overskriften den.
     const parten = [...tekst.querySelectorAll('.partstekst')];
     expect(parten.map((d) => d.querySelector('.ledetekst')?.textContent ?? null)).toEqual([
       'Begrunnelse',
