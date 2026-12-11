@@ -54,6 +54,7 @@ function aapne(
     utkast = null as Utfylling | null,
     gjenoppta = null as Parameters<SendNySak>[0] | null,
     hentMerking = async (): Promise<Saksmerking> => DEMOMERKING,
+    onpanel = vi.fn(),
   } = {}
 ) {
   const onsendt = vi.fn();
@@ -70,8 +71,9 @@ function aapne(
     onsendt,
     onavbrutt,
     onendret,
+    onpanel,
   });
-  return { send, onsendt, onavbrutt, onendret, vedleggForNySak };
+  return { send, onsendt, onavbrutt, onendret, onpanel, vedleggForNySak };
 }
 
 const velgFiler = (...filer: File[]) =>
@@ -283,6 +285,19 @@ describe('skjemaet for ny sak (BF-05)', () => {
     // GR-U31: der punkt 32.2 gjelder, sier brevet at TE varsler etter bestemmelsen.
     expect(within(panel).getByText('Brevet varsler etter punkt 32.2')).toBeTruthy();
     expect(within(panel).getByText('Ingen vedlegg')).toBeTruthy();
+  });
+
+  it('#2813: panelet får kontraktsforkortelsen fra merkingen før sendingen, som i skissen for U-13 i BF-05 (LV-U46)', async () => {
+    const { onpanel } = aapne(undefined, {
+      hentMerking: async () => ({ ...DEMOMERKING, kontraktsforkortelse: 'K305' }),
+    });
+    await vi.waitFor(() =>
+      expect(onpanel).toHaveBeenLastCalledWith({
+        tittel: '',
+        forhold: null,
+        kontraktsforkortelse: 'K305',
+      })
+    );
   });
 
   it('#1533: velgeren viser punktet slik brevet skriver det, «33.1 c», og kontraktens regel står', async () => {

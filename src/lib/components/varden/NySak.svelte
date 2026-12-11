@@ -14,6 +14,7 @@
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
+  import type { NySakIPanelet } from './Vardensak.svelte';
   import {
     PROGRAMFEIL,
     erKvittertBrevMangler,
@@ -89,8 +90,11 @@
     onavbrutt: () => void;
     /** Skjemaet hver gang det endres, når forholdet er valgt (#1508). */
     onendret?: (utkast: Utfylling) => void;
-    /** Tittelen og forholdet hver gang de endres, til panelet til venstre (U-13 i BF-05). */
-    onpanel?: (skjemaet: { tittel: string; forhold: string | null }) => void;
+    /**
+     * Tittelen, forholdet og kontraktsforkortelsen hver gang de endres, til panelet til venstre
+     * (U-13 i BF-05). Forkortelsen er lest med `hentMerking` (LV-U46).
+     */
+    onpanel?: (skjemaet: NySakIPanelet) => void;
     /** Saken påberopelsen sendes i, og brevkontrollen i den. `onsendt` brukes ikke da. */
     saken?: {
       kjernesak: Kjernesakkontekst;
@@ -184,7 +188,15 @@
   $effect(() => {
     if (forhold) onendret?.($state.snapshot(utfylling()));
   });
-  $effect(() => onpanel?.({ tittel, forhold: valgt?.navn ?? null }));
+  // Panelet viser forkortelsen før sendingen (#2813), og et gjenopptatt forsøk henter ingenting
+  // (#2188 punkt 3).
+  let lestForkortelse = $state<string | null>(null);
+  untrack(() => (startForsok ? undefined : hentMerking?.()))?.then(
+    (m) => (lestForkortelse = m.kontraktsforkortelse),
+    (e) => console.error(e)
+  );
+  const kontraktsforkortelse = $derived(merking ? merking.kontraktsforkortelse : lestForkortelse);
+  $effect(() => onpanel?.({ tittel, forhold: valgt?.navn ?? null, kontraktsforkortelse }));
 
   // Velgeren fra `/mockup` (arbeidsvalg 02.11): gruppene er felt sammen til TE åpner én,
   // og et søk åpner alle gruppene med treff.
