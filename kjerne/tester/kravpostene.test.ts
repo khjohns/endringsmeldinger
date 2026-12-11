@@ -913,7 +913,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       )?.melding,
       'første svar'
     ).toContain(
-      'P2.varslet_i_tide: byggherren har ikke gjort gjeldende at varselet etter punkt 34.4 for kravposten kom for sent'
+      'P2.varslet_i_tide: byggherren har ikke gjort gjeldende noen innsigelse mot varselet etter punkt 34.4 for kravposten'
     );
     s.send(
       'BH',

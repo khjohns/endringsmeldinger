@@ -373,7 +373,6 @@ export const BREVTEKSTENS_ORDLYD = {
   // Standpunktet om rettidighet (LV-U4 punkt 5, OV-U28, KA-U64, VS-U77, VS-U87).
   varselet: 'varselet',
   komForSent: 'kom for sent',
-  /** VS-U121: varselet etter § 34.4 for kravposten er ikke registrert gitt i løsningen. */
   ikkeGittEllerForSent: 'ikke ble gitt eller kom for sent',
   jfInnsigelsen: (brevet: string) => `, jf. innsigelsen i ${brevet}`,
   forPosten: (varselet: string, betegnelse: string) => `${varselet} for ${betegnelse}`,

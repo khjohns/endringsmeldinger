@@ -482,6 +482,22 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
     );
   });
 
+  it('uten registrert varsel for P1 gir svaret opp innsigelsen om at varselet ikke ble gitt eller kom for sent (VS-U121, VS-U63)', async () => {
+    const { etter } = await utenVarselForP1([
+      { ...medP1('regningsarbeid'), sendt: '2026-09-21' },
+      medP1('regningsarbeid'),
+      svaretPaaP1,
+      {
+        handling: 'revisjon',
+        spor: 'vederlag',
+        kravposter: [{ post: 'P1', aksepterer: true, varslet_i_tide: true }],
+      },
+    ]);
+    expect(brevteksten(etter[3]!)).toMatch(
+      /gir opp innsigelsen i .+? om at varselet om regningsarbeid for P1 ikke ble gitt eller kom for sent/
+    );
+  });
+
   it('viser ingen kravpost til et varsel, er det eldre kravet varselet for P1, og svaret sier at varselet kom for sent (VS-U96 punkt 22, VS-U121)', async () => {
     const { etter, u } = await leggTil([], medP1('enhetspriser', { justert: true }), '2026-09-20', [
       { ...medP1('regningsarbeid'), sendt: '2026-09-21' },
@@ -564,6 +580,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
     );
     const tekst = brevteksten(etter[0]!);
     expect(tekst).toContain('kom for sent');
+    expect(tekst).not.toContain('ikke ble gitt');
     expect(tekst).not.toContain('jf. innsigelsen');
   });
 

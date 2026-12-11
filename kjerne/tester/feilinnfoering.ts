@@ -8042,7 +8042,23 @@ const MUTASJONER: Mutasjon[] = [
         '    false && saken.utenRegistrertVarsel.includes(p.gjelder)',
       ],
     ],
-    mal: ['uten registrert varsel for P1 sier svaret at varselet ikke ble gitt eller kom for sent'],
+    mal: [
+      'uten registrert varsel for P1 sier svaret at varselet ikke ble gitt eller kom for sent',
+      'uten registrert varsel for P1 gir svaret opp innsigelsen',
+    ],
+  },
+  {
+    id: 'F2863c',
+    feilklasse:
+      'oppgivelsen av innsigelsen etter punkt 34.4 sier at varselet kom for sent, enda løsningen ikke har registrert noe varsel for posten (VS-U121, VS-U63, #2863)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        "  if (p.iTide && p.hjemmel === '34.4') return ORD.girOppOm(brevet, om, forSent, hjemmel);",
+        "  if (p.iTide && p.hjemmel === '34.4') return ORD.girOppOm(brevet, om, ORD.komForSent, hjemmel);",
+      ],
+    ],
+    mal: ['uten registrert varsel for P1 gir svaret opp innsigelsen'],
   },
   {
     id: 'F2863b',
