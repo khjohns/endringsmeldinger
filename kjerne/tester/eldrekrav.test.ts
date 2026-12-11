@@ -26,6 +26,7 @@ import { laast } from './brevsak.ts';
 import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import { varseleneIEldreKrav } from '../spor/vederlag/visning.ts';
 import { sakenNaa } from '../utledning/rettingen.ts';
+import { varseletForKravposten } from '../spor/vederlag/utledning.ts';
 
 interface LagtTil {
   utfall: Utfall;
@@ -436,6 +437,54 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
     );
     expect(etter[0], 'det andre eldre kravet er lagt til').toMatchObject({ godtatt: true });
     expect(brevteksten(etter[1]!)).not.toContain(GITT_344);
+  });
+
+  /** Varselet løsningen har for P1 i det gjeldende kravet, eller `undefined` uten registrert varsel. */
+  const varseletForP1 = (u: Utledning | null) => {
+    const krav = u?.spor.vederlag.gjeldendeKrav;
+    const p1 = krav && kravposterI(krav).find((p) => p.betegnelse === 'P1');
+    expect(p1, 'det gjeldende kravet har P1').toBeDefined();
+    return u && krav && p1 ? varseletForKravposten(sakenNaa(u), krav, p1.id) : undefined;
+  };
+
+  /** Byggherrens svar på det gjeldende kravet, som gjør gjeldende innsigelsen mot varselet for P1. */
+  const svaretPaaP1: Handling = {
+    handling: 'brev',
+    svar: [
+      {
+        spor: 'vederlag',
+        kravposter: [{ post: 'P1', aksepterer: true, varslet_i_tide: false }],
+      },
+    ],
+  };
+
+  it('#2863 reproduksjon: uten registrert varsel for P1 sier svaret at varselet kom for sent, ikke at det ikke ble gitt eller kom for sent (VS-U121)', async () => {
+    const { etter, u } = await leggTil(
+      [{ ...varselet, hjemmel: '34.3.3', sendt: '2026-09-19' }],
+      medP1('enhetspriser', { justert: true, varsel: 'V' }),
+      '2026-09-20',
+      [{ ...medP1('regningsarbeid'), sendt: '2026-09-21' }, medP1('regningsarbeid'), svaretPaaP1]
+    );
+    expect(
+      varseletForP1(u),
+      'løsningen har ikke registrert noe varsel for P1 (OV-U120 vilkår 3)'
+    ).toBeUndefined();
+    const tekst = brevteksten(etter[2]!);
+    // Dagens feilaktige utfall: VS-U121 krever «ikke ble gitt eller kom for sent» her.
+    expect(tekst).toContain('varselet om regningsarbeid for P1 kom for sent');
+    expect(tekst).not.toContain('ikke ble gitt');
+  });
+
+  it('#2863 kontrollsak: viser ingen kravpost til et varsel, er det eldre kravet varselet for P1, og svaret sier at varselet kom for sent (VS-U96 punkt 22, VS-U121)', async () => {
+    const { etter, u } = await leggTil([], medP1('enhetspriser', { justert: true }), '2026-09-20', [
+      { ...medP1('regningsarbeid'), sendt: '2026-09-21' },
+      medP1('regningsarbeid'),
+      svaretPaaP1,
+    ]);
+    expect(varseletForP1(u), 'det eldre kravet er varselet').toBeDefined();
+    const tekst = brevteksten(etter[2]!);
+    expect(tekst).toContain('varselet om regningsarbeid for P1 kom for sent');
+    expect(tekst).not.toContain('ikke ble gitt');
   });
 
   it('en lagret versjon som viser til et annet varsel for P1 enn brevet før den, gjør saken ikke forstått (OV-U120, MM-U2)', async () => {
