@@ -197,9 +197,9 @@ try {
   await page.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
   await knapp('Send til byggherren').click();
 
-  // Steg 6: saken står med påberopelsen sendt, og kvitteringen sier at brevet sendes til Catenda (F-6).
+  // Steg 6: saken står med påberopelsen sendt, og kvitteringen sier det (F-6).
   await page.getByRole('heading', { name: SAKSTITTEL, level: 1 }).waitFor();
-  await page.getByText('Brevet sendes til Catenda.').waitFor();
+  await page.getByText('Påberopelsen er sendt.').waitFor();
   await steg('sendt', true);
 
   // Steg 5a: avbryter TE, finnes ingen sak.

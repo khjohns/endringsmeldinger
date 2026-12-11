@@ -7,7 +7,7 @@
  * gjeldende frist og dagene (G-4). Modulen avgjør ingenting selv.
  */
 
-import { sakensKode } from '#kjerne/frosset/tekst.ts';
+import { sakensKode } from '#kjerne/format/brevet.ts';
 import { forlengetFrist } from '#kjerne/regler/hverdager.ts';
 import {
   erInnsigelseIFristen,
