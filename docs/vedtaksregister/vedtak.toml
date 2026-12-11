@@ -44454,7 +44454,7 @@ hvem = "oppdragsgiver"
 kilde = ["#2825"]
 klasse = "vedtak"
 sporsmal = '''
-Stilt 11.12 i tekst til oppdragsgiver av byggeøkta for #2825, som spørsmål 1 i [spørsmålsfila](../vedlegg/begrensning-i-svar-som-tier-2026-12-11/sporsmal.md), ordrett: «Beløpet etter begrensningen i et svar lagt til som ikke sier noe om det særskilte varselet». Byggherren legger til et svar på vederlagskravet. Svaret sier ikke noe om det særskilte varselet etter punkt 34.1.3, og byggherrens påberopelse av at varselet kom for sent, står fra et svar før. Byggherren godkjenner fast sum for den særskilte vederlagsjusteringen. Uten fast sum gir alle alternativene samme resultat (OV-U115 punkt 23).'''
+Stilt 11.12 i tekst til oppdragsgiver av byggeøkta for #2825, som spørsmål 1 i [spørsmålsfila](../vedlegg/begrensning-i-svar-som-tier-2026-12-11/sporsmal.md), ordrett: «Beløpet etter begrensningen i et svar lagt til som ikke sier noe om det særskilte varselet». Byggherren legger til et svar på vederlagskravet. Svaret sier ikke noe om det særskilte varselet etter punkt 34.1.3, og byggherrens påberopelse av at varselet kom for sent, står fra et svar før. Byggherren godkjenner fast sum for den særskilte vederlagsjusteringen. Uten fast sum gir alle alternativene samme resultat (OV-U115 punkt 23), så spørsmålet gjelder bare fast sum.'''
 valgt = "A"
 svar = '''
 Oppdragsgiver 11.12, ordrett: «A»'''
