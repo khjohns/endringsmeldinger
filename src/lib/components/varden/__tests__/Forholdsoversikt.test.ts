@@ -6,7 +6,7 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { minnebane } from '#kjerne/tester/bane.ts';
 import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
@@ -822,7 +822,7 @@ describe('Et krav i vederlaget eller fristen i brevtråden på siden for forhold
   }
   const lenken = (navn: string) => traad().queryAllByRole('button', { name: navn });
 
-  it('byggherren får lenken til siden for vederlagsjusteringen ved det ubesvarte kravet, og lenken åpner siden der svaret sendes', async () => {
+  it('byggherren får lenken til siden for vederlagsjusteringen ved det ubesvarte kravet, og lenken åpner siden der svaret sendes, med fokus på overskriften (WCAG 2.4.3)', async () => {
     await forholdet('BH');
     const [lenke, ...flere] = lenken('Gå til siden for vederlagsjusteringen');
     expect(flere).toHaveLength(0);
@@ -832,6 +832,8 @@ describe('Et krav i vederlaget eller fristen i brevtråden på siden for forhold
     expect(
       screen.queryByRole('button', { name: 'Gå til siden for vederlagsjusteringen' })
     ).toBeNull();
+    await waitFor(() => expect(document.activeElement?.tagName).toBe('H2'));
+    expect(document.activeElement).toBe(document.querySelector('h2[tabindex="-1"]'));
   });
 
   it('kravet om fristforlengelse får sin egen lenke ved sitt brev', async () => {
