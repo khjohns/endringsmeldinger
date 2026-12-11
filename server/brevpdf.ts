@@ -36,6 +36,7 @@ import {
   type PDFPage,
   rgb,
 } from 'pdf-lib';
+import { HILSENEN } from '../kjerne/frosset/brevhode.ts';
 import type { Gjengivelsesdel } from '../kjerne/frosset/brevtekst.ts';
 
 const A4 = [595.28, 841.89] as const;
@@ -578,8 +579,12 @@ export const hodelinjene = (hode: BrevhodePdf): string[] =>
     ...(hode.tittel ? [{ tekst: hode.tittel }] : []),
   ].map((l) => l.tekst);
 
-/** Linjene etter brevteksten, i rekkefølgen PDF-en setter dem: underskriften og kopilisten. */
+/**
+ * Linjene etter brevteksten, i rekkefølgen PDF-en setter dem: hilsenen og underskriften, når
+ * brevet har en, og kopilisten.
+ */
 export const sluttlinjene = (hode: BrevhodePdf): string[] => [
+  ...(hode.underskrift.length ? [HILSENEN] : []),
   ...hode.underskrift.map((l) => l.tekst),
   ...hode.kopi,
 ];
@@ -819,8 +824,13 @@ export async function settBrevPdf(
     }
   }
   if (hode) {
-    // Plass til underskriften over navnet (#818).
-    nyLinje(4 + hode.underskrift.length);
+    const underskrevet = hode.underskrift.length > 0;
+    // Plass til underskriften mellom hilsenen og navnet (#818).
+    nyLinje(4 + hode.underskrift.length + (underskrevet ? 2 : 0));
+    if (underskrevet) {
+      tegnLinje('');
+      tegnLinje(HILSENEN);
+    }
     y -= 3 * linjehoeyde;
     tegnHodelinjer(hode.underskrift);
   }

@@ -94,6 +94,7 @@ describe('det frosne brevhodet (#1173)', () => {
     'gjengir hodet for %s med Websak under riktig referanse',
     async (part, parter, ref) => {
       // LV-U88, LV-U2, #1173 kommentaren 6349599039, og referanselinjen fra oppdragsgiver 29.11.
+      // Hilsenen over navnet: LV-U25, svar A 11.12 i #2857.
       const o = oppdragMedHode(part);
       const pdf = (await brevdokument(o, 'n')).innhold;
       const lest = lesBrevPdf(pdf);
@@ -108,7 +109,7 @@ describe('det frosne brevhodet (#1173)', () => {
       expect(lest).not.toContain(FROSSET_HODE.kontraktsnavn!);
       expect(lest).not.toContain('Prosjektleder');
       expect(lest).toMatch(
-        /Svar på kravet i sak KOE-5\nFørste avsnitt i brevet\.\nFrida Foss\nKopi:\nKim Moen, Kontraktsoppfølging\nSiv Lund, Prosjektarkivet$/
+        /Svar på kravet i sak KOE-5\nFørste avsnitt i brevet\.\nMed vennlig hilsen\nFrida Foss\nKopi:\nKim Moen, Kontraktsoppfølging\nSiv Lund, Prosjektarkivet$/
       );
       expect(normaliser(lest)).toBe(normaliser(gjengiOppdrag(o)!));
     }

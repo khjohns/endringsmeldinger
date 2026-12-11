@@ -79,7 +79,10 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
     expect(felt.getByRole('heading', { level: 2 }).previousElementSibling).toHaveTextContent(
       'Prosjekt: Frosset prosjekt'
     );
-    expect(felt.getByTestId('laast-tekst').nextElementSibling).toHaveTextContent('Per Moen');
+    // LV-U25, svar A 11.12 i #2857: hilsenen står over navnet.
+    const hilsen = felt.getByTestId('laast-tekst').nextElementSibling;
+    expect(hilsen).toHaveTextContent('Med vennlig hilsen');
+    expect(hilsen?.nextElementSibling).toHaveTextContent('Per Moen');
     expect(felt.getByRole('list', { name: 'Kopi' })).toHaveTextContent('Anne Berg, Byggherre KF');
     expect(felt.getByTestId('deres-ref').previousElementSibling).toHaveTextContent(
       'Deres ref. (saksnr.):'
@@ -135,13 +138,13 @@ describe('underskriften i skjemaet (LV-U90, #2701)', () => {
     return within(screen.getByRole('form'));
   }
 
-  it('slutter med navnet brevet har på plassen til underskriften, uten hilsen og organisasjon', async () => {
+  it('slutter med hilsenen og navnet brevet har på plassen til underskriften, uten organisasjon (LV-U25, #2857)', async () => {
     const skjemaet = await aapneSvaret({
       ...frossetHode,
       avsender: { organisasjon: 'Byggherre KF', navn: 'Kari Lund' },
     });
     expect(skjemaet.getByText('Kari Lund')).toBeInTheDocument();
-    expect(skjemaet.queryByText('Med vennlig hilsen')).toBeNull();
+    expect(skjemaet.getByText('Med vennlig hilsen')).toBeInTheDocument();
     expect(skjemaet.queryByText('Dagens byggherre')).toBeNull();
   });
 
@@ -212,9 +215,9 @@ describe('brevhodet og en avvist sending (A2b i #1497)', () => {
     expect(brev).toHaveTextContent('Entreprenør fra forhåndsvisningen');
     expect(brev).toHaveTextContent('v/ Jon Moen');
     expect(brev).toHaveTextContent('Prosjekt: Prosjekt fra forhåndsvisningen');
-    expect(within(brev).getByTestId('laast-tekst').nextElementSibling).toHaveTextContent(
-      'Ida Lund'
-    );
+    expect(
+      within(brev).getByTestId('laast-tekst').nextElementSibling?.nextElementSibling
+    ).toHaveTextContent('Ida Lund');
     expect(brev).not.toHaveTextContent('Dagens');
     const versjon = kjernesak.versjon;
     const krav = demosak.journal().at(-1)!;

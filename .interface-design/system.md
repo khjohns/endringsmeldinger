@@ -548,7 +548,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   har fortsatt nummeret per varsel (U-8 i BF-37).
   Punktet som venter på svar, har blekkstreken til venstre, og
   spørsmålet har brødtekstens størrelse (oppdragsgiver 05.12, #2696). En åpen post eller frist
-  i punktet er innfelt i `--surface-inset`, uten egen strek. Skjemaet slutter med navnet brevet har på plassen til underskriften, uten hilsen, eller med ingenting når brevhodet ikke har et navn (LV-U90, svar A i [#2701](https://github.com/khjohns/endringsmeldinger/issues/2701)). «Tilbake» står over arket, på samme sted i
+  i punktet er innfelt i `--surface-inset`, uten egen strek. Skjemaet slutter med «Med vennlig hilsen» og navnet brevet har på plassen til underskriften, som brevet og PDF-en, eller med ingenting når brevhodet ikke har et navn (LV-U90, svar A i [#2701](https://github.com/khjohns/endringsmeldinger/issues/2701), LV-U25, svar A 11.12 i [#2857](https://github.com/khjohns/endringsmeldinger/issues/2857#issuecomment-7625639884)). Hilsenen er `HILSENEN` i `kjerne/frosset/brevhode.ts`. «Tilbake» står over arket, på samme sted i
   skjemaet og brevkontrollen, og stegviseren («Skriv brevet», «Kontroller og send») øverst i
   panelet. Panelet med hovedlinjene heter «Punktene i brevet», og tidslinja står under det som
   før, selv om prototypen ikke viser den. Det erstatter det gule hodet på utkastkortet og arbeidsraden (`Utkastrad`) når det

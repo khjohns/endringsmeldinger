@@ -12,6 +12,7 @@
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Korrespondansevalg } from './korrespondansen';
+  import { HILSENEN } from '#kjerne/frosset/brevhode.ts';
   import { sendtBrevhode, type Brevet } from './lesing';
   import type { Mangel } from './mangler';
   import type { sendeflyt } from './sendeflyt.svelte';
@@ -211,7 +212,10 @@
       {@render children()}
 
       {#if sendes && !lagtTil && underskrift}
-        <p class="underskrift" class:bh={avsender === 'BH'}>{underskrift}</p>
+        <div class="underskrift" class:bh={avsender === 'BH'}>
+          <p>{HILSENEN}</p>
+          <p class="navn">{underskrift}</p>
+        </div>
       {/if}
 
       {#if !side.smal}<div class="skjemafot" class:skilt>{@render forkast()}</div>{/if}
@@ -251,6 +255,9 @@
   }
   .underskrift.bh {
     font-family: var(--font-brev-bh);
+  }
+  .underskrift .navn {
+    margin-top: var(--spacing-8);
   }
   .steg {
     background: var(--surface);

@@ -8,7 +8,7 @@
   import { erSumraden, underOverskriften, utenNummeret } from './lesing';
   import Utkaststempel from './Utkaststempel.svelte';
   import { MOTTATT } from './tekster';
-  import { brevhodefeltene } from '#kjerne/frosset/brevhode.ts';
+  import { brevhodefeltene, HILSENEN } from '#kjerne/frosset/brevhode.ts';
   import { partensTekst } from '#kjerne/frosset/tekst.ts';
 
   let {
@@ -189,7 +189,10 @@
         {/if}
       {/each}
     </div>
-    {#if brevhode?.avsender.navn}<p class="avsendernavn">{brevhode.avsender.navn}</p>{/if}
+    {#if brevhode?.avsender.navn}
+      <p class="hilsen">{HILSENEN}</p>
+      <p class="avsendernavn">{brevhode.avsender.navn}</p>
+    {/if}
     {#if brevhode?.kopi.length}
       <p class="kopi">Kopi:</p>
       <ul aria-label="Kopi">
@@ -356,9 +359,13 @@
   .tekst p + p {
     margin-top: var(--spacing-3);
   }
-  .avsendernavn,
+  .hilsen,
   .kopi {
     margin-top: var(--spacing-5);
+  }
+  /* Plass til underskriften mellom hilsenen og navnet (#818), som i PDF-en. */
+  .avsendernavn {
+    margin-top: var(--spacing-10);
   }
   /* Overskriften i et punkt har brødtekstens størrelse; vekten bærer den, som tittelen i et dempet brev. */
   .tekst h3 {
