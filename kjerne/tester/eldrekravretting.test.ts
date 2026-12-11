@@ -318,6 +318,7 @@ describe('påberopelsen står også mot det eldre kravet som er varselet etter r
   it('kontrollsak: det nye svaret viser ikke til en påberopelse før K2 ble lagt til (VS-U96 punkt 37)', async () => {
     await saken([regningsarbeid(), forSent(), k2, k3, retting('K2', '2026-09-22'), nyttSvar]);
     expect(sisteTekst).toContain('kom for sent');
+    expect(sisteTekst).not.toContain('ikke ble gitt');
     expect(sisteTekst).not.toContain('jf. innsigelsen');
   });
 
