@@ -6,7 +6,8 @@ Del av [arbeidsøkt-skillen](SKILL.md). Den leses når økta åpner PR-en.
 
 - **Utkast.** Byggeøkta åpner PR-en som utkast og markerer den klar
   (`ready_for_review`) når reviewet er gjort og de lokale sjekkene er grønne. CI og
-  regelversjonsvakten kjører ikke på utkast og ikke ved push til `main` (#390).
+  regelversjonsvakten kjører ikke på utkast (#390). CI kjører heller ikke ved push til `main`,
+  men regelversjonsvakten gjør det, mot tuppen før pushen.
   Feilinnføringene kjører også på et utkast når etiketten `feilinnfoering` er satt, og
   et nytt push avbryter kjøringen som pågår. Rører PR-en kjernen, setter økta etiketten
   ved første push, så feilinnføringene (om lag 10 minutter i CI) går mens økta kjører

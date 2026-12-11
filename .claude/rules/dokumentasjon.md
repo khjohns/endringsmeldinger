@@ -25,7 +25,7 @@ gjengivelse er aldri regelgrunnlag (`CLAUDE.md`, «Hvor hva står»).
   og samsvar, ikke at all prosa eller juridisk beskrivelse er riktig; les berørt
   tekst selv.
 - Datamodellens kilderegistre er `tabeller.toml`, `kjernehendelser.toml` (typene
-  TS-kjernen skriver), `relasjoner.toml` og `dataflyt.toml`, med skjemaet i SQL Server
+  TS-kjernen skriver), `handlinger.toml`, `relasjoner.toml` og `dataflyt.toml`, med skjemaet i SQL Server
   i `katalog.json`. Vakttestene i `verktoy/tester/test_datamodell/` feiler når et
   register mangler en tabell eller en fremmednøkkel, eller avviker fra koden eller
   migrasjonene, og når et kall til Catenda i `server/` mangler en pil i dataflyten.

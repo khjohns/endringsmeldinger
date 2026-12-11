@@ -38,8 +38,8 @@ Vaktene kan ikke kjøres for hånd. I en slik økt verner ingenting token-broker
 `diffkontroll` er ikke begrenset til lesing, så hold deg til det oppdraget sier.
 
 `gh issue`, `gh pr` og `gh label` går over GraphQL, som gir 403 i skyøktene; bruk
-REST-formen med `gh api`. `gh api -X GET search/issues -f q='repo:khjohns/endringsmeldinger …'`
-virker (prøvd 04.12). `--paginate` kan stoppe stille etter første side, så lister hentes med
+REST-formen med `gh api`. `gh api -X GET search/issues -f q='repo:khjohns/endringsmeldinger is:issue …'`
+virker (prøvd 11.12). Uten `is:issue` eller `is:pull-request` svarer søket 422. `--paginate` kan stoppe stille etter første side, så lister hentes med
 `per_page=100&page=N`.
 
 Side for side i repo-listen, for lister uten søk:
