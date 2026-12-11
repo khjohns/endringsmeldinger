@@ -8023,8 +8023,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        '      foer && betegnelse ? ordeneIBrevet(j, foer, betegnelse) : forSent,',
-        '      ORD.ikkeGittEllerForSent,',
+        '? ordene(innsigelsenSierIkkeGitt(j.dokumentMed(foer)?.brevtekst, betegnelse))',
+        '? ORD.ikkeGittEllerForSent',
       ],
     ],
     mal: [
@@ -8038,8 +8038,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        "    p.hjemmel === '34.4' && saken.utenRegistrertVarsel.includes(p.gjelder)",
-        '    false && saken.utenRegistrertVarsel.includes(p.gjelder)',
+        "ordene(p.hjemmel === '34.4' && saken.utenRegistrertVarsel.includes(p.gjelder))",
+        'ordene(false && saken.utenRegistrertVarsel.includes(p.gjelder))',
       ],
     ],
     mal: [
@@ -8054,8 +8054,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        '      foer && betegnelse ? ordeneIBrevet(j, foer, betegnelse) : forSent,',
-        '      ORD.komForSent,',
+        '? ordene(innsigelsenSierIkkeGitt(j.dokumentMed(foer)?.brevtekst, betegnelse))',
+        '? ORD.komForSent',
       ],
     ],
     mal: ['uten registrert varsel for P1 gir svaret opp innsigelsen'],
@@ -8067,8 +8067,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        '      foer && betegnelse ? ordeneIBrevet(j, foer, betegnelse) : forSent,',
-        '      forSent,',
+        '? ordene(innsigelsenSierIkkeGitt(j.dokumentMed(foer)?.brevtekst, betegnelse))',
+        '? forSent',
       ],
     ],
     mal: ['oppgivelsen gjengir innsigelsen med ordene i brevet den ble gjort gjeldende i'],
@@ -8078,9 +8078,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'oppgivelsen av en innsigelse i et svar sendt utenfor løsningen sier bare «kom for sent», enda ordene i svaret ikke er kjent (MM-U50, VS-U121, #2863)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      ['  if (!tekst) return ORD.ikkeGittEllerForSent;', '  if (!tekst) return ORD.komForSent;'],
-    ],
+    endringer: [['  if (!brevtekst) return true;', '  if (!brevtekst) return false;']],
     mal: ['oppgivelsen av en innsigelse i et svar sendt utenfor løsningen'],
   },
   {
@@ -8100,11 +8098,11 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2863b',
     feilklasse:
       'skrivingen fører kravpostene med et registrert varsel som poster uten varsel (VS-U121, VS-U96 punkt 22, #2863)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
+    fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        '    varseletForKravposten(naa, krav, p.gjelder) === undefined',
-        '    varseletForKravposten(naa, krav, p.gjelder) !== undefined',
+        'varseletForKravposten(sakenNaa(u), k, post) === undefined',
+        'varseletForKravposten(sakenNaa(u), k, post) !== undefined',
       ],
     ],
     mal: [

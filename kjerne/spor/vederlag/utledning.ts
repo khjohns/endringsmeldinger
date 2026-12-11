@@ -245,6 +245,16 @@ export function varseletPostenGjelder(
 }
 
 /**
+ * VS-U121: om saken nå ikke har noe registrert varsel for kravposten `post` i kravet `k`
+ * (`varseletForKravposten`). Skrivingen og visningen leser det herfra.
+ */
+export const utenRegistrertVarselForPosten = (
+  u: UtledningForVarslene,
+  k: Krav,
+  post: string
+): boolean => varseletForKravposten(sakenNaa(u), k, post) === undefined;
+
+/**
  * VS-U87 punkt 22 og OV-U120: varselet for kravposten `post` i kravet `k`, slik saken på dagen `p`
  * har det: saken nå, eller saken på dagen et svar ble sendt (A2 og A3 i #2509, MM-U63). Viser en
  * versjon til et varsel (`varseletPostenGjelder`), er det varselet. Ellers er det kravversjonen i

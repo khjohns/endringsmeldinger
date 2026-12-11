@@ -52,7 +52,11 @@ import type {
 import { SPOR } from '#kjerne/typer.ts';
 import type { Korrespondansekategori } from './tekster/typer';
 import type { Utledning, Utsagn } from '#kjerne/utledning/typer.ts';
-import { kunnskapsdatoenPaaDagen } from '#lib/kjernesak/vederlagskrav.ts';
+import {
+  ikkeGittIBrevet,
+  kunnskapsdatoenPaaDagen,
+  varseletFoerBrevet,
+} from '#lib/kjernesak/vederlagskrav.ts';
 import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';
 import {
   datoenDetBleSendt,
@@ -1241,21 +1245,28 @@ export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): Tilkny
  * Innsigelsene mot varslene som aksepten av svaret omfatter, hver én gang (D-1 i BF-03, MM-U34
  * punkt 16, K-1 i #1290): de svaret gjør gjeldende, og de fra et tidligere svar som svaret ikke
  * sier noe om og leses med, slik brevet er frosset (`innsigelser_lest_med`, VS-U96 punkt 9 og 12,
- * MM-U50). `ikkeGitt` er innsigelsen etter § 34.4 mot en kravpost i `krav`, som brevet sier med
- * «ikke ble gitt eller kom for sent» (VS-U63, MM-U50).
+ * MM-U50). `ikkeGitt` er at innsigelsen etter § 34.4 mot en kravpost i `krav` sier «ikke ble gitt
+ * eller kom for sent» i brevet den ble gjort gjeldende i (`ikkeGittIBrevet`, VS-U121).
  */
 export function paaberopteVarsler(
-  svar: Pick<Svar, 'standpunkter' | 'beslutningsgrunnlag'>,
-  krav: readonly Krav[]
+  svar: Pick<Svar, 'standpunkter' | 'beslutningsgrunnlag' | 'dokument'>,
+  krav: readonly Krav[],
+  u: Utledning
 ): { hjemmel: string; ikkeGitt: boolean }[] {
   const varslene = new Map<string, { hjemmel: string; ikkeGitt: boolean }>();
-  const innsigelsene = [
-    ...svar.standpunkter.flatMap((s) => (s.art === 'rettidighet' && !s.iTide ? [s] : [])),
-    ...svar.beslutningsgrunnlag.innsigelser_lest_med,
-  ];
-  for (const { hjemmel, gjelder } of innsigelsene) {
+  const egne = svar.standpunkter.flatMap((s) =>
+    s.art === 'rettidighet' && !s.iTide ? [{ ...s, dokument: svar.dokument }] : []
+  );
+  const lestMed = svar.beslutningsgrunnlag.innsigelser_lest_med.map((x) => ({
+    ...x,
+    dokument: undefined,
+  }));
+  for (const { hjemmel, gjelder, dokument } of [...egne, ...lestMed]) {
+    const post =
+      hjemmel === '34.4' ? krav.flatMap(kravposterI).find((p) => p.id === gjelder) : undefined;
+    const brevet = post && (dokument ?? varseletFoerBrevet(u, post, svar.dokument)?.dokument);
     const ikkeGitt =
-      hjemmel === '34.4' && krav.some((k) => kravposterI(k).some((p) => p.id === gjelder));
+      !!post && (brevet === undefined || ikkeGittIBrevet(u, brevet, post.betegnelse));
     varslene.set(`${hjemmel} ${ikkeGitt}`, { hjemmel, ikkeGitt });
   }
   return [...varslene.values()];
