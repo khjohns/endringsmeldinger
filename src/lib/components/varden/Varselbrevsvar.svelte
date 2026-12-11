@@ -128,7 +128,7 @@
     v.foer && {
       iTide: v.foer.iTide,
       brev: brevet(u, v.foer.dokument),
-      // VS-U121: innsigelsen i svaret på varselet sier at det kom for sent (`varseltekst` i kjernen).
+      // VS-U121: ordene i svaret på varselet, som `varseltekst` i kjernen.
       ikkeGitt: false,
     };
   const hovedvarseletFoerI = (v: VarseletAlene) =>

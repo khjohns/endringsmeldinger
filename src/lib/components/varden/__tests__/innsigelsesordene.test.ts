@@ -19,7 +19,7 @@ import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { ikkeGittIBrevet, utenRegistrertVarselForPosten } from '#lib/kjernesak/vederlagskrav.ts';
 import { brevet, paaberopteVarsler } from '#lib/components/varden/lesing.ts';
 import { STILLING } from '#lib/components/varden/tekster/handlingene.ts';
-import { oppgivelsestekst } from '#lib/components/varden/tekster';
+import { oppgivelsestekst } from '#lib/components/varden/tekster/index.ts';
 
 const medP1 = (oppgjoersform: string, ekstra: Record<string, unknown> = {}): Handling => ({
   handling: 'krav',

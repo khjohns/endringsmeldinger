@@ -245,8 +245,7 @@ export function varseletPostenGjelder(
 
 /**
  * VS-U121: om saken nå ikke har noe registrert varsel for kravposten `post` i kravet `k`
- * (`varseletForKravposten`). Svaret på kravposten sier da at varselet etter § 34.4 «ikke ble gitt
- * eller kom for sent», ellers at det kom for sent. Skrivingen og visningen leser det herfra.
+ * (`varseletForKravposten`). Skrivingen og visningen leser det herfra.
  */
 export const utenRegistrertVarselForPosten = (
   u: UtledningForVarslene,
