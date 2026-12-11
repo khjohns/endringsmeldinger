@@ -213,9 +213,7 @@ let brudd = 0;
 try {
   browser = await startNettleser(chromium, start);
   for (const oppsett of [...OPPSETT, ...MØRK]) {
-    const smal = oppsett.viewport.width < 768;
     for (const tilstand of arg.sti ? STIENE : VARDEN) {
-      if (tilstand.bareBred && smal) continue;
       const kontekst = await browser.newContext({
         colorScheme: oppsett.colorScheme,
         viewport: oppsett.viewport,

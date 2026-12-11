@@ -174,7 +174,7 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     await seBrevet();
     // V8 i brevform C: hjemmelen står sist. LV-U98 punkt 2 og LV-U99: følgen står i setningen.
     expect(sendt[0]!.avsnitt.map((a) => a.laast).join(' ')).toMatch(
-      /Byggherren gjør gjeldende at varselet om regningsarbeid for P1 ikke ble gitt eller kom for sent \((NS 8407 )?punkt\u00a034\.4\), og at totalentreprenøren derfor bare har krav på dekning/
+      /Byggherren gjør gjeldende at varselet om regningsarbeid for P1 kom for sent \((NS 8407 )?punkt\u00a034\.4\), og at totalentreprenøren derfor bare har krav på dekning/
     );
   });
 
@@ -190,7 +190,7 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     await fireEvent.click(hovedvarselet('Kom i tide'));
     await seBrevet();
     expect(sendt[0]!.avsnitt.map((a) => a.laast).join(' ')).toMatch(
-      /Byggherren gjør gjeldende at varselet om regningsarbeid for P1 ikke ble gitt eller kom for sent \((NS 8407 )?punkt\u00a034\.4\), og at totalentreprenøren derfor bare har krav på dekning/
+      /Byggherren gjør gjeldende at varselet om regningsarbeid for P1 kom for sent \((NS 8407 )?punkt\u00a034\.4\), og at totalentreprenøren derfor bare har krav på dekning/
     );
   });
 

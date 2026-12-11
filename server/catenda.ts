@@ -49,7 +49,7 @@ export class CatendaAvvisning extends CatendaUtilgjengelig {
 }
 
 /** Catenda godtok ikke tokenet (401). Integrasjonsnøkkelen forkaster det (#783 punkt 5). */
-export class CatendaUautorisert extends CatendaUtilgjengelig {}
+class CatendaUautorisert extends CatendaUtilgjengelig {}
 
 /**
  * Catenda avviste tokenkallet til integrasjonen: oppsettet er feil, for eksempel
@@ -698,7 +698,7 @@ export interface NyTopic {
   beskrivelse: string;
 }
 
-export function tekst(verdi: unknown): string {
+function tekst(verdi: unknown): string {
   return typeof verdi === 'string' ? verdi : '';
 }
 

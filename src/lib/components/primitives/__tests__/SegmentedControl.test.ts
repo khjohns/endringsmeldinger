@@ -46,7 +46,6 @@ describe('SegmentedControl', () => {
       ],
       onchange,
       onclear,
-      variant: 'mockup',
       label: 'Varslet i tide',
     });
     const no = screen.getByRole('radio', { name: 'Nei' });

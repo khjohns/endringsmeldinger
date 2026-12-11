@@ -10,7 +10,10 @@
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { innsigelserLestMedILagene } from '../frosset/byggeklosser.ts';
 import { innsigelserSvaretLesesMed } from '../frosset/standpunkt.ts';
+import { lagForUtkastet } from '../kommandoer/lag.ts';
+import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { grunnerFraForholdet, preklusjonPaaberopt } from '../spor/forhold/frysing.ts';
 import { stilteSpoersmaal, ubesvarteSpoersmaal, type Vederlagssvar } from '../regler/vederlag.ts';
@@ -19,16 +22,9 @@ import { sakenPaaDagen } from '../utledning/rettingen.ts';
 import type { Standpunkt } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
-import {
-  type Data,
-  fastSum,
-  medFristen,
-  PAABEROPELSE,
-  sak,
-  svar,
-  vederlagskrav,
-} from './brevsak.ts';
+import { type Data, justert, medFristen, PAABEROPELSE, sak, svar } from './brevsak.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
+import { vederlagssak, vederlagssvaret } from './taustsaerskilt.ts';
 
 type Sak = ReturnType<typeof sak>;
 
@@ -286,69 +282,6 @@ describe('svaret på vederlaget i regelsettet (VS-U119)', () => {
 });
 
 describe('svaret lagt til på vederlaget, som ikke sier noe om det særskilte varselet (VS-U120)', () => {
-  /**
-   * Varselet etter § 34.1.3 og vederlagskravet med en kravpost og den særskilte posten, lagt til,
-   * og med `innsigelse` byggherrens svar på varselet om at det kom for sent.
-   */
-  function vederlagssak(innsigelse: boolean) {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    const varselet = utsagnet(
-      s.send('TE', { type: 'varsel', varsler: [{ hjemmel: '34.1.3' }], ...lagtTil('2026-09-28') })
-    );
-    // Et krav lagt til har ikke begrunnelsen.
-    const kravet: Data = vederlagskrav([fastSum('Ny fundamentering', 125000)], {
-      saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
-    });
-    delete kravet.utdypning;
-    s.send('TE', { ...kravet, ...lagtTil('2026-09-30') });
-    if (innsigelse)
-      s.send('BH', {
-        type: 'brev',
-        ...lagtTil('2026-10-02'),
-        svar: [svar('vederlag', varselet, { varslet_i_tide: false }, {}, null)],
-      });
-    return s;
-  }
-
-  /** Svaret på vederlagskravet, lagt til med `sendt`, eller fra løsningen med `null`. */
-  function vederlagssvaret(s: Sak, saerskilt: Data, sendt: string | null) {
-    const u = s.u();
-    const krav = u.spor.vederlag.gjeldendeKrav!;
-    const v = {
-      produktivitet_aksepterer: true,
-      produktivitet_vurdering: 'delvis',
-      produktivitet_godkjent_beloep: 20000,
-      ...saerskilt,
-      kravposter: kravposterI(krav).map((p) => ({
-        gjelder: p.id,
-        aksepterer: true,
-        vurdering: 'godkjent',
-      })),
-    };
-    let r: Data = {};
-    try {
-      r = regnUtSvar(
-        'vederlag',
-        v,
-        {
-          krav,
-          paaberopelse: u.spor.forhold.gjeldendeKrav,
-          staar: innsigelseneFoer(sakenPaaDagen(u, sendt), 'vederlag'),
-          lagtTil: sendt !== null,
-        },
-        KJERNE.regler
-      ) as Data;
-    } catch {
-      // Avvisningen prøves i kommandoen.
-    }
-    return {
-      type: 'brev',
-      ...(sendt === null ? {} : lagtTil(sendt)),
-      svar: [svar('vederlag', krav.id, v, r, sendt === null ? undefined : null)],
-    };
-  }
-
   const lagene = (s: Sak) =>
     Object.fromEntries(
       (s.u().spor.vederlag.gjeldendeSvar!.utregning.poster as Data[]).map((p) => [
@@ -402,5 +335,92 @@ describe('svaret lagt til på vederlaget, som ikke sier noe om det særskilte va
   it('et svar fra løsningen som ikke sier noe om varselet etter punkt 34.1.3, avvises som før', () => {
     const s = vederlagssak(true);
     expect(s.avvist('BH', vederlagssvaret(s, {}, null))).toBe('UGYLDIG_VURDERING');
+  });
+
+  describe('laget innsigelsen etter punkt 34.1.3 står i, i oversikten og utkastet (#2825)', () => {
+    const lest = (s: Sak) => {
+      const g = s.u().spor.vederlag.gjeldendeSvar!;
+      return innsigelserLestMedILagene(
+        g.beslutningsgrunnlag.virkninger,
+        g.beslutningsgrunnlag.innsigelser_lest_med,
+        g.standpunkter
+      );
+    };
+    const utkastet = (s: Sak, kravposten: Data = { aksepterer: true, vurdering: 'godkjent' }) =>
+      lagForUtkastet(
+        svar('vederlag', s.u().spor.vederlag.gjeldendeKrav!.id, {
+          kravposter: kravposterI(s.u().spor.vederlag.gjeldendeKrav!).map((p) => ({
+            gjelder: p.id,
+            ...kravposten,
+          })),
+          produktivitet_aksepterer: true,
+          produktivitet_vurdering: 'delvis',
+          produktivitet_godkjent_beloep: 20000,
+        }) as Svarutkast & { spor: 'vederlag' },
+        sakenPaaDagen(s.u(), SENDT),
+        KJERNE.regler
+      ).standpunkter;
+    const forutsetningene = (lagene: ReturnType<typeof utkastet>, saerskilt: boolean) =>
+      lagene.find((l) => l.art === 'beloep' && !!l.saerskilt === saerskilt)?.forutsetninger;
+
+    it('alene står innsigelsen i det første laget, foran posten (VS-U120)', () => {
+      const s = vederlagssak(true);
+      s.send('BH', vederlagssvaret(s, {}, SENDT));
+      expect(lest(s)).toEqual([{ hjemmel: '34.1.3', lag: 1 }]);
+    });
+
+    it('med innsigelsen etter punkt 34.1.2 står den i laget med de andre postene, foran den særskilte posten, ikke i det første tomme laget (VS-U119, VS-U120)', () => {
+      const s = vederlagssak(true, true);
+      s.send('BH', vederlagssvaret(s, {}, SENDT));
+      expect(
+        s
+          .u()
+          .spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.innsigelser_lest_med.map(
+            (x) => x.hjemmel
+          ),
+        'forutsetning: svaret er lest med begge innsigelsene'
+      ).toEqual(['34.1.2', '34.1.3']);
+      expect(lest(s)).toEqual([
+        { hjemmel: '34.1.2', lag: 1 },
+        { hjemmel: '34.1.3', lag: 2 },
+      ]);
+    });
+
+    it('i utkastet gjelder beløpet for den særskilte posten hvis innsigelsen ikke fører frem, og beløpet for kravposten ikke (VS-U120, OV-U22)', () => {
+      const s = vederlagssak(true);
+      const lagene = utkastet(s);
+      expect(forutsetningene(lagene, true)).toEqual([{ innsigelse: '34.1.3' }]);
+      expect(forutsetningene(lagene, false)).toEqual([]);
+    });
+
+    it('i utkastet med begge innsigelsene gjelder beløpet for kravposten bare den etter punkt 34.1.2 (VS-U119, VS-U120)', () => {
+      const s = vederlagssak(true, true);
+      const lagene = utkastet(s);
+      expect(forutsetningene(lagene, true)).toEqual([
+        { innsigelse: '34.1.2' },
+        { innsigelse: '34.1.3' },
+      ]);
+      expect(forutsetningene(lagene, false)).toEqual([{ innsigelse: '34.1.2' }]);
+    });
+
+    it('i utkastet rammer innsigelsen ikke justeringen for kravposten i laget etter den (VS-U120, OV-U22, OV-U117)', () => {
+      const s = vederlagssak(true, false, justert('Ny fundamentering'));
+      const lagene = utkastet(s, {
+        aksepterer: true,
+        varslet_i_tide: false,
+        godtar_justering: true,
+        vurdering: 'godkjent',
+      });
+      expect(lagene.find((l) => l.art === 'justering')).toMatchObject({
+        virkning: 2,
+        forutsetninger: [{ innsigelse: '34.3.3' }],
+      });
+      expect(forutsetningene(lagene, true)).toEqual([{ innsigelse: '34.1.3' }]);
+    });
+
+    it('kontrollsak: uten innsigelse før har utkastet ingen forutsetning for den særskilte posten', () => {
+      const lagene = utkastet(vederlagssak(false));
+      expect(forutsetningene(lagene, true)).toEqual([]);
+    });
   });
 });
