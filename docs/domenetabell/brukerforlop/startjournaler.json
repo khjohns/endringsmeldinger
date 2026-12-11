@@ -2729,7 +2729,7 @@
           "beskrivelse": "TE har opprettet saken og sendt påberopelsen av irregulær endring. BH har ikke svart.",
           "versjon": 2,
           "forstaaelse": [
-            "TE ser etter sendingen at påberopelsen er sendt, med dato, og at svar ikke er registrert. Visningen sier ikke hvem som skal handle, og kvitteringen sier at brevet sendes til Catenda."
+            "TE ser etter sendingen at påberopelsen er sendt, med dato, og at svar ikke er registrert. Visningen sier ikke hvem som skal handle, og kvitteringen sier om brevet er levert til Catenda."
           ],
           "neste": null
         }
