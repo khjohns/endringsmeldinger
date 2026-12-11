@@ -749,7 +749,7 @@ describe.skipIf(!TESTBASE_URL)('jobbkjøreren og topicen i Catenda (#741)', () =
   });
 
   // #2858, del C (punkt 1 i kartleggingen i #2800): ventetiden mellom forsøk står i tre
-  // moduler. Testen fastholder at uttrykket er likt, med tellingen byttet ut; den sier ikke
+  // moduler. Testen fastholder at uttrykket og enheten er like, med tellingen byttet ut; den sier ikke
   // at ventetiden er riktig. En ny modul med ventetiden gjør testen rød.
   it('ventetiden mellom forsøk er samme uttrykk i avslutt_forsoek, neste_innkommende og neste_kommentar', async () => {
     const svar = await o.datalag.base.pool.request().query<{ navn: string; definisjon: string }>(
@@ -762,16 +762,20 @@ describe.skipIf(!TESTBASE_URL)('jobbkjøreren og topicen i Catenda (#741)', () =
         r.navn,
         [
           ...r.definisjon.matchAll(
-            /IIF\(([\w.@]+) >= (\d+), (\d+), (\d+) \* POWER\(2, \1 - 1\)\)/g
+            /DATEADD\((\w+), (-?)IIF\(([\w.@]+) >= (\d+), (\d+), (\d+) \* POWER\(2, \3 - 1\)\)/g
           ),
-        ].map((m) => `IIF(antall >= ${m[2]}, ${m[3]}, ${m[4]} * POWER(2, antall - 1))`),
+        ].map(
+          (m) =>
+            `DATEADD(${m[1]}, ${m[2]}IIF(antall >= ${m[4]}, ${m[5]}, ${m[6]} * POWER(2, antall - 1))`
+        ),
       ])
     );
+    // Jobben legger ventetiden til nå; innboksen og kommentarene trekker den fra siste forsøk.
     const VENTETIDEN = 'IIF(antall >= 8, 3600, 30 * POWER(2, antall - 1))';
     expect(uttrykk).toEqual({
-      'koe_api.avslutt_forsoek': [VENTETIDEN],
-      'koe_api.neste_innkommende': [VENTETIDEN],
-      'koe_api.neste_kommentar': [VENTETIDEN],
+      'koe_api.avslutt_forsoek': [`DATEADD(second, ${VENTETIDEN}`],
+      'koe_api.neste_innkommende': [`DATEADD(second, -${VENTETIDEN}`],
+      'koe_api.neste_kommentar': [`DATEADD(second, -${VENTETIDEN}`],
     });
   });
 });
