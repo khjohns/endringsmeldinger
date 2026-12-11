@@ -101,10 +101,10 @@ export const FORMATET: Lesbar[] = [
   // sendt (VS-U83), at den bare endres i det egne utsagnet (VS-U85) og brevteksten leser den;
   // ingen regel vurderer rettidigheten (punkt 16).
   ['Utsagn', 'utsagn', 'klar_over_utgiftene'],
-  ['format/leser.ts:lesDokument(e)', 'rad', 'klar_over_utgiftene'],
+  ['format/leser.ts:lesUtsagnet(e)', 'rad', 'klar_over_utgiftene'],
   // VS-U87 punkt 27: arbeidet i varselet står i brevet.
   ['Utsagn', 'utsagn', 'arbeid'],
-  ['format/leser.ts:lesDokument(e)', 'rad', 'arbeid'],
+  ['format/leser.ts:lesUtsagnet(e)', 'rad', 'arbeid'],
   ['Kommando', 'kommando', 'klar_over_utgiftene'],
   [
     'Vederlagsinnhold.saerskilt',
@@ -439,7 +439,7 @@ export const FORMATET: Lesbar[] = [
     'frosset/brevtittel.ts',
     'brevtekst',
     'ulikSakIMerkingenOgTittelen',
-    ['format/leser.ts:lesDokument'],
+    ['format/leser.ts:kontrollerBrevfeltene'],
   ],
   ['format/leser.ts:lesSvar(e)', 'rad', 'akseptfrist', ['format/leser.ts']],
   // VS-U96 punkt 38: svaret bare på varselet i kravversjonen.

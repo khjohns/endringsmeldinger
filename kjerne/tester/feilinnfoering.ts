@@ -894,7 +894,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'leseren godtar brevtekst fra appen i et registrert brev (MM-U17, MM-U50)',
     fil: `${K}/format/leser.ts`,
     endringer: [
-      ['    if (erRegistrert(dokument.opplysninger))\n      throw', '    if (false)\n      throw'],
+      ['  if (erRegistrert(dokument.opplysninger))\n    throw', '  if (false)\n    throw'],
     ],
     mal: ['brevtekst i et registrert brev'],
   },
@@ -6907,7 +6907,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'leseren godtar et punkt i svaret etter forbeholdet sist i brevet (LV-U70, LV-U81, MM-U2, #2337)',
     fil: `${K}/format/leser.ts`,
-    endringer: [['        forbeholdetSist.has(a.gjelder) ||\n', '']],
+    endringer: [['      forbeholdetSist.has(a.gjelder) ||\n', '']],
     mal: ['LV-U81: leseren godtar forbeholdet for et svar sist i brevet'],
   },
   {

@@ -52,6 +52,7 @@ import type {
   Domenehendelse,
   Hjemmel,
   Journalrad,
+  Krav,
   Utsagn,
   Opplysning,
   Part,
@@ -477,39 +478,56 @@ function avvikIOppbygningen(a: Avsnitt, format: Journalrad['format']): string | 
   return null;
 }
 
+type Dokumentdata = {
+  krav?: unknown[];
+  svar?: unknown[];
+  utsagn?: unknown[];
+  opplysninger?: Data[];
+  dokumentasjon?: Vedlegg[];
+  brevtekst?: Avsnitt[];
+  brevtittel?: string;
+  brevhode?: Brevhode;
+  tittelopplysninger?: Tittelopplysninger;
+  traadtittel?: string;
+  brevnummer?: number;
+  merking?: string;
+  deres_ref?: string[];
+  korrespondansetype?: Korrespondansetype;
+  sendemaate?: Sendemaate;
+  beskrivelse?: string;
+  spor?: Spor[];
+  retter?: string;
+  ikke_i_saken?: true;
+  samme_korrespondanse?: string;
+  avsender?: Part;
+  ikke_fylt_ut?: IkkeFyltUt;
+};
+
 function lesDokument(h: Journalrad): Dokument {
   kontroller(h.data, DOKUMENT, '$');
-  const data = h.data as {
-    krav?: unknown[];
-    svar?: unknown[];
-    utsagn?: unknown[];
-    opplysninger?: Data[];
-    dokumentasjon?: Vedlegg[];
-    brevtekst?: Avsnitt[];
-    brevtittel?: string;
-    brevhode?: Brevhode;
-    tittelopplysninger?: Tittelopplysninger;
-    traadtittel?: string;
-    brevnummer?: number;
-    merking?: string;
-    deres_ref?: string[];
-    korrespondansetype?: Korrespondansetype;
-    sendemaate?: Sendemaate;
-    beskrivelse?: string;
-    spor?: Spor[];
-    retter?: string;
-    ikke_i_saken?: true;
-    samme_korrespondanse?: string;
-    avsender?: Part;
-    ikke_fylt_ut?: IkkeFyltUt;
-  };
+  const data = h.data as Dokumentdata;
+  kontrollerTittelopplysningene(h, data);
+  if (data.ikke_i_saken) return ikkeISaken(h, data);
+  kontrollerInnholdet(h, data);
+  const dokument = lesInnholdet(h, data);
+  kontrollerUtsagnene(dokument);
+  kontrollerRegistreringen(h, data, dokument);
+  kontrollerDatoeneForVarslene(dokument);
+  kontrollerBrevfeltene(h, data, dokument);
+  if (data.brevtekst) kontrollerBrevteksten(h, data.brevtekst, dokument);
+  return dokument;
+}
+
+function kontrollerTittelopplysningene(h: Journalrad, data: Dokumentdata): void {
   if (data.tittelopplysninger !== undefined || data.traadtittel !== undefined) {
     if ((h.format ?? 0) < FORMAT_MED_BREVOPPBYGNING)
       throw new Uforstaatt('tittelopplysningene krever format 2 (B-10)');
     if (!data.brevtekst || (data.tittelopplysninger !== undefined && !data.brevtittel))
       throw new Uforstaatt('tittelopplysningene står uten den frosne teksten eller tittelen');
   }
-  if (data.ikke_i_saken) return ikkeISaken(h, data);
+}
+
+function kontrollerInnholdet(h: Journalrad, data: Dokumentdata): void {
   // OV-U13: opplysningen om § 31.3 gis bare i brevet selv, som hører til registrert
   // korrespondanse med et svar på forholdet. Kontrollen står foran kontrollen av et tomt
   // dokument, så en avklaring alene får denne grunnen. At svaret er byggherrens
@@ -528,14 +546,48 @@ function lesDokument(h: Journalrad): Dokument {
     );
   if (!data.krav && !data.svar && !data.utsagn && data.beskrivelse === undefined)
     throw new Uforstaatt('dokumentet har verken krav, svar, utsagn eller beskrivelse');
+}
+
+function kreverPart(lagtTilAv: Part, part: Part | null, hva: string): void {
+  if (part !== null && lagtTilAv !== part)
+    throw new Uforstaatt(`${hva} er skrevet av ${lagtTilAv}, ikke ${part}`);
+}
+
+function lesInnholdet(h: Journalrad, data: Dokumentdata): Dokument {
   const id = h.event_id;
   const lagtTilAv: Part = h.aktor_rolle;
-  const kreverPart = (part: Part | null, hva: string) => {
-    if (part !== null && lagtTilAv !== part)
-      throw new Uforstaatt(`${hva} er skrevet av ${lagtTilAv}, ikke ${part}`);
+  if (data.krav) kreverPart(lagtTilAv, 'TE', 'et krav');
+  if (data.svar) kreverPart(lagtTilAv, 'BH', 'et svar');
+  const opplysninger = lesOpplysningene(data, id, lagtTilAv);
+  return {
+    id,
+    avsender: data.avsender ?? lagtTilAv,
+    lagtTilAv,
+    registrert: h.tidsstempel,
+    opplysninger,
+    dokumentasjon: data.dokumentasjon ?? [],
+    krav: (data.krav ?? []).map((v, i) => lesKravet(v, `$.krav[${i}]`, id)),
+    svar: (data.svar ?? []).map((v, i) => lesSvar(v, id, `$.svar[${i}]`)),
+    brevtekst: data.brevtekst ?? null,
+    brevtittel: data.brevtittel ?? null,
+    brevhode: data.brevhode ?? null,
+    ...(data.traadtittel === undefined ? {} : { traadtittel: data.traadtittel }),
+    brevnummer: data.brevnummer ?? null,
+    merking: data.merking ?? null,
+    deresRef: data.deres_ref ?? [],
+    korrespondansetype: data.korrespondansetype ?? null,
+    sendemaate: data.sendemaate ?? null,
+    beskrivelse: data.beskrivelse ?? null,
+    spor: data.spor ?? [],
+    retter: data.retter ?? null,
+    ikkeISaken: false,
+    sammeKorrespondanse: data.samme_korrespondanse ?? null,
+    ikkeFyltUt: data.ikke_fylt_ut ?? null,
+    utsagn: (data.utsagn ?? []).map((v, i) => lesUtsagnet(v, `$.utsagn[${i}]`, id, lagtTilAv)),
   };
-  if (data.krav) kreverPart('TE', 'et krav');
-  if (data.svar) kreverPart('BH', 'et svar');
+}
+
+function lesOpplysningene(data: Dokumentdata, id: string, lagtTilAv: Part): Opplysning[] {
   const hva = new Set<string>();
   const opplysninger = (data.opplysninger ?? []).map((v, i): Opplysning => {
     const o = element(v, OPPLYSNING, 'hva', `$.opplysninger[${i}]`);
@@ -572,70 +624,52 @@ function lesDokument(h: Journalrad): Dokument {
     throw new Uforstaatt(
       'opplysningen om endringsordre står uten et registrert svar på grunnlaget i dokumentet'
     );
-  const dokument: Dokument = {
-    id,
-    avsender: data.avsender ?? lagtTilAv,
-    lagtTilAv,
-    registrert: h.tidsstempel,
-    opplysninger,
-    dokumentasjon: data.dokumentasjon ?? [],
-    krav: (data.krav ?? []).map((v, i) => {
-      const e = element(v, KRAV, 'spor', `$.krav[${i}]`);
-      const { id: kravId, spor, erstatter, gjelder, ...innhold } = e;
-      return {
-        id: kravId as string,
-        spor: spor as Spor,
-        dokument: id,
-        erstatter: (erstatter as string | undefined) ?? null,
-        ...(gjelder === undefined ? {} : { gjelder: gjelder as string }),
-        innhold,
-      };
-    }),
-    svar: (data.svar ?? []).map((v, i) => lesSvar(v, id, `$.svar[${i}]`)),
-    brevtekst: data.brevtekst ?? null,
-    brevtittel: data.brevtittel ?? null,
-    brevhode: data.brevhode ?? null,
-    ...(data.traadtittel === undefined ? {} : { traadtittel: data.traadtittel }),
-    brevnummer: data.brevnummer ?? null,
-    merking: data.merking ?? null,
-    deresRef: data.deres_ref ?? [],
-    korrespondansetype: data.korrespondansetype ?? null,
-    sendemaate: data.sendemaate ?? null,
-    beskrivelse: data.beskrivelse ?? null,
-    spor: data.spor ?? [],
-    retter: data.retter ?? null,
-    ikkeISaken: false,
-    sammeKorrespondanse: data.samme_korrespondanse ?? null,
-    ikkeFyltUt: data.ikke_fylt_ut ?? null,
-    utsagn: (data.utsagn ?? []).map((v, i): Utsagn => {
-      const e = element(v, UTSAGN, 'art', `$.utsagn[${i}]`);
-      const art = e.art as Utsagnsart;
-      kreverPart(PART_FOR_UTSAGN[art], `et utsagn med art ${art}`);
-      if (art === 'varsel')
-        return {
-          id: e.id as string,
-          art,
-          hjemmel: e.hjemmel as Varselhjemmel,
-          dokument: id,
-          ...(e.klar_over_utgiftene === undefined
-            ? {}
-            : { klar_over_utgiftene: e.klar_over_utgiftene as string }),
-          ...(e.arbeid === undefined ? {} : { arbeid: e.arbeid as string }),
-        };
-      if (art === 'korrigering') {
-        // Formatet krever nøyaktig ett av feltene.
-        const felt = e.paalegg_mottatt !== undefined ? 'paalegg_mottatt' : 'klar_over_forholdet';
-        return {
-          id: e.id as string,
-          art,
-          gjelder: e.gjelder as string,
-          felt,
-          dato: e[felt] as string,
-        };
-      }
-      return e as unknown as Utsagn;
-    }),
+  return opplysninger;
+}
+
+function lesKravet(v: unknown, sti: string, id: string): Krav {
+  const e = element(v, KRAV, 'spor', sti);
+  const { id: kravId, spor, erstatter, gjelder, ...innhold } = e;
+  return {
+    id: kravId as string,
+    spor: spor as Spor,
+    dokument: id,
+    erstatter: (erstatter as string | undefined) ?? null,
+    ...(gjelder === undefined ? {} : { gjelder: gjelder as string }),
+    innhold,
   };
+}
+
+function lesUtsagnet(v: unknown, sti: string, id: string, lagtTilAv: Part): Utsagn {
+  const e = element(v, UTSAGN, 'art', sti);
+  const art = e.art as Utsagnsart;
+  kreverPart(lagtTilAv, PART_FOR_UTSAGN[art], `et utsagn med art ${art}`);
+  if (art === 'varsel')
+    return {
+      id: e.id as string,
+      art,
+      hjemmel: e.hjemmel as Varselhjemmel,
+      dokument: id,
+      ...(e.klar_over_utgiftene === undefined
+        ? {}
+        : { klar_over_utgiftene: e.klar_over_utgiftene as string }),
+      ...(e.arbeid === undefined ? {} : { arbeid: e.arbeid as string }),
+    };
+  if (art === 'korrigering') {
+    // Formatet krever nøyaktig ett av feltene.
+    const felt = e.paalegg_mottatt !== undefined ? 'paalegg_mottatt' : 'klar_over_forholdet';
+    return {
+      id: e.id as string,
+      art,
+      gjelder: e.gjelder as string,
+      felt,
+      dato: e[felt] as string,
+    };
+  }
+  return e as unknown as Utsagn;
+}
+
+function kontrollerUtsagnene(dokument: Dokument): void {
   // VS-U23, VS-U27: en forespørsel eller begrunnelse etter § 33.6.2 utenfor appen er
   // dokumentasjon, og registreringen av den er ikke med ennå.
   if (
@@ -684,6 +718,10 @@ function lesDokument(h: Journalrad): Dokument {
   // MM-U47 punkt 1–2: innlegget er et eget brev med én henvisning.
   if (innlegg && (dokument.utsagn.length > 1 || dokument.krav.length || dokument.svar.length))
     throw new Uforstaatt('innlegget står ikke alene i brevet');
+}
+
+function kontrollerRegistreringen(h: Journalrad, data: Dokumentdata, dokument: Dokument): void {
+  const lagtTilAv: Part = h.aktor_rolle;
   // OV-U4, OV-U16: et dokument uten krav, svar eller utsagn er et brev registrert som
   // dokumentasjon. OV-U79: annen registrert korrespondanse kan ha beskrivelsen, men ikke sporene.
   if (!data.krav && !data.svar && !data.utsagn) dokumentasjonsbrev(dokument);
@@ -712,6 +750,9 @@ function lesDokument(h: Journalrad): Dokument {
     );
   if (data.ikke_fylt_ut !== undefined && data.avsender !== undefined)
     throw new Uforstaatt('skjemaet som ikke er fylt ut, står i et brev motparten sendte');
+}
+
+function kontrollerDatoeneForVarslene(dokument: Dokument): void {
   // HF-U1: en datoopplysning med `gjelder` gjelder et varsel i samme registrerte dokument, og
   // aldri i et dokument fra løsningen (VS-U34, C1 i #2056).
   const registrert = erRegistrert(dokument.opplysninger);
@@ -726,6 +767,10 @@ function lesDokument(h: Journalrad): Dokument {
       !dokument.utsagn.some((u) => u.art === 'varsel' && u.id === o.gjelder)
     )
       throw new Uforstaatt('opplysningen gjelder ikke et varsel i dokumentet');
+}
+
+function kontrollerBrevfeltene(h: Journalrad, data: Dokumentdata, dokument: Dokument): void {
+  const registrert = erRegistrert(dokument.opplysninger);
   // LV-U45, D1 A i #1497: registrert korrespondanse har typen, et brev fra løsningen ingen.
   if (erRegistrert(dokument.opplysninger) !== (data.korrespondansetype !== undefined))
     throw new Uforstaatt(
@@ -747,7 +792,7 @@ function lesDokument(h: Journalrad): Dokument {
   if (data.brevtittel !== undefined && !data.brevtekst)
     throw new Uforstaatt('brevtittelen står bare i et brev med tekst fra appen (MM-U50)');
   // MM-U47, designdelen: innlegget fra løsningen har tittelen parten skrev.
-  if (innlegg && data.brevtekst && data.brevtittel === undefined)
+  if (erInnlegg(dokument) && data.brevtekst && data.brevtittel === undefined)
     throw new Uforstaatt('innlegget har ingen tittel');
   if (data.tittelopplysninger !== undefined) {
     const avvik = avvikITittelen(dokument, data.tittelopplysninger);
@@ -767,99 +812,113 @@ function lesDokument(h: Journalrad): Dokument {
   // LV-U27, LV-U23: Deres ref. står i hodet på et brev fra løsningen, som har merkingen.
   if (data.deres_ref !== undefined && data.merking === undefined)
     throw new Uforstaatt('Deres ref. står bare i hodet på et brev fra løsningen, med merkingen');
-  if (data.brevtekst) {
-    // MM-U17, MM-U50: et registrert brev står som det ble sendt og har ingen tekst fra appen.
-    if (erRegistrert(dokument.opplysninger))
-      throw new Uforstaatt('et registrert brev har brevtekst fra appen');
-    if (manglerBrevhode(h))
-      throw new Uforstaatt('et brev med tekst fra løsningen i format 2 mangler brevhodet (LV-U88)');
-    // HF-U1: hvert avsnitt uttrykker ett element i samme brev, eller vedleggene i det (A4).
-    const elementer = new Set<string>([
-      ...(dokument.dokumentasjon.length ? [id] : []),
-      ...dokument.krav.map((k) => k.id),
-      ...dokument.svar.map((x) => x.id),
-      ...dokument.utsagn.map((u) => u.id),
-      ...dokument.opplysninger.map((o) => o.id),
-    ]);
-    // LV-U70: et element har ett avsnitt, eller ett avsnitt per punkt etter hverandre.
-    // Overskriften står først i den låste delen og har et punkt. LV-U81: avsnittet for punktet
-    // «Forbehold» i et svar kan stå i punktet «Forbehold» sist i brevet, etter de andre
-    // elementene, og er da det siste avsnittet for svaret.
-    const sett = new Set<string>();
-    const forbeholdetSist = new Set<string>();
-    const svarene = new Set(dokument.svar.map((s) => s.id));
-    const vederlagskravene = new Set(
-      dokument.krav.filter((k) => k.spor === 'vederlag').map((k) => k.id)
-    );
-    let forrige: (typeof data.brevtekst)[number] | undefined;
-    for (const a of data.brevtekst) {
-      const fortsetter = forrige?.gjelder === a.gjelder;
-      const forbeholdet = a.punkt === FORBEHOLDET && svarene.has(a.gjelder);
-      if (
-        !elementer.has(a.gjelder) ||
-        forbeholdetSist.has(a.gjelder) ||
-        (sett.has(a.gjelder) && !fortsetter && !forbeholdet) ||
-        (fortsetter && (a.punkt === undefined || forrige!.punkt === undefined))
-      )
-        throw new Uforstaatt('et avsnitt i brevteksten gjelder ikke ett element i brevet');
-      // Bare et krav, et svar og et varsel i et brev med flere varsler (U-6 i BF-37) har punkter;
-      // kjernen skriver ikke punkter for andre elementer (MM-U2, LV-U72).
-      if (
-        a.punkt !== undefined &&
-        !dokument.krav.some((k) => k.id === a.gjelder) &&
-        !dokument.svar.some((s) => s.id === a.gjelder) &&
-        !(
-          a.punkt === VARSELPUNKTET &&
-          !dokument.krav.length &&
-          !dokument.svar.length &&
-          dokument.utsagn.length > 1 &&
-          dokument.utsagn.every((u) => u.art === 'varsel') &&
-          dokument.utsagn.some((u) => u.id === a.gjelder)
-        ) &&
-        // GR-U34 punkt 6: henvisningen står i punktet «Forbehold».
-        !(
-          a.punkt === FORBEHOLDET &&
-          dokument.utsagn.some((u) => u.id === a.gjelder && u.art === 'henvisning_til_svar')
-        )
-      )
-        throw new Uforstaatt(
-          'et avsnitt i brevteksten har et punkt, men gjelder ikke et krav, et svar, et varsel eller henvisningen'
-        );
-      if (a.punkt !== undefined) {
-        if (sett.has(`${a.gjelder}\u0000${a.punkt}`))
-          throw new Uforstaatt('to avsnitt i brevteksten gjelder samme punkt i et element');
-        sett.add(`${a.gjelder}\u0000${a.punkt}`);
-      }
-      if (
-        a.overskrift !== undefined &&
-        (a.punkt === undefined ||
-          (a.oppbygning === undefined &&
-            a.laast !== a.overskrift &&
-            !a.laast.startsWith(`${a.overskrift}\n\n`)))
-      )
-        throw new Uforstaatt('overskriften i et avsnitt i brevteksten står ikke først i punktet');
-      const avvik = avvikIOppbygningen(a, h.format);
-      if (avvik) throw new Uforstaatt(avvik);
-      // Svaret 16.11 i #1997 (`Avsnitt.poster`), og i vederlagskravet LV-U97 punkt 6.
-      const oversikten =
-        a.punkt === OVERSIKTEN && (svarene.has(a.gjelder) || vederlagskravene.has(a.gjelder));
-      if (a.oppbygning !== undefined && (a.oppbygning.art === 'tabell') !== oversikten)
-        throw new Uforstaatt('tabellen må stå i oversiktspunktet i svaret eller vederlagskravet');
-      const tabell = a.oppbygning?.art === 'tabell' ? a.oppbygning.rader : undefined;
-      if (
-        (a.poster !== undefined && !oversikten) ||
-        (tabell !== undefined &&
-          (a.poster === undefined ||
-            !medEllerUtenSum(a.poster.length, tabell.length - 1) ||
-            new Set(a.poster).size !== a.poster.length))
-      )
-        throw new Uforstaatt('nøklene til postene i brevteksten svarer ikke til radene i tabellen');
-      sett.add(a.gjelder);
-      if (forbeholdet && !fortsetter) forbeholdetSist.add(a.gjelder);
-      forrige = a;
-    }
+}
+
+function kontrollerBrevteksten(h: Journalrad, brevtekst: Avsnitt[], dokument: Dokument): void {
+  const id = h.event_id;
+  // MM-U17, MM-U50: et registrert brev står som det ble sendt og har ingen tekst fra appen.
+  if (erRegistrert(dokument.opplysninger))
+    throw new Uforstaatt('et registrert brev har brevtekst fra appen');
+  if (manglerBrevhode(h))
+    throw new Uforstaatt('et brev med tekst fra løsningen i format 2 mangler brevhodet (LV-U88)');
+  // HF-U1: hvert avsnitt uttrykker ett element i samme brev, eller vedleggene i det (A4).
+  const elementer = new Set<string>([
+    ...(dokument.dokumentasjon.length ? [id] : []),
+    ...dokument.krav.map((k) => k.id),
+    ...dokument.svar.map((x) => x.id),
+    ...dokument.utsagn.map((u) => u.id),
+    ...dokument.opplysninger.map((o) => o.id),
+  ]);
+  // LV-U70: et element har ett avsnitt, eller ett avsnitt per punkt etter hverandre.
+  // Overskriften står først i den låste delen og har et punkt. LV-U81: avsnittet for punktet
+  // «Forbehold» i et svar kan stå i punktet «Forbehold» sist i brevet, etter de andre
+  // elementene, og er da det siste avsnittet for svaret.
+  const sett = new Set<string>();
+  const forbeholdetSist = new Set<string>();
+  const svarene = new Set(dokument.svar.map((s) => s.id));
+  const vederlagskravene = new Set(
+    dokument.krav.filter((k) => k.spor === 'vederlag').map((k) => k.id)
+  );
+  let forrige: Avsnitt | undefined;
+  for (const a of brevtekst) {
+    const fortsetter = forrige?.gjelder === a.gjelder;
+    const forbeholdet = a.punkt === FORBEHOLDET && svarene.has(a.gjelder);
+    if (
+      !elementer.has(a.gjelder) ||
+      forbeholdetSist.has(a.gjelder) ||
+      (sett.has(a.gjelder) && !fortsetter && !forbeholdet) ||
+      (fortsetter && (a.punkt === undefined || forrige!.punkt === undefined))
+    )
+      throw new Uforstaatt('et avsnitt i brevteksten gjelder ikke ett element i brevet');
+    kontrollerPunktet(a, dokument, sett);
+    kontrollerOppbygningen(a, h.format, svarene, vederlagskravene);
+    sett.add(a.gjelder);
+    if (forbeholdet && !fortsetter) forbeholdetSist.add(a.gjelder);
+    forrige = a;
   }
-  return dokument;
+}
+
+function kontrollerPunktet(a: Avsnitt, dokument: Dokument, sett: Set<string>): void {
+  // Bare et krav, et svar og et varsel i et brev med flere varsler (U-6 i BF-37) har punkter;
+  // kjernen skriver ikke punkter for andre elementer (MM-U2, LV-U72).
+  if (
+    a.punkt !== undefined &&
+    !dokument.krav.some((k) => k.id === a.gjelder) &&
+    !dokument.svar.some((s) => s.id === a.gjelder) &&
+    !(
+      a.punkt === VARSELPUNKTET &&
+      !dokument.krav.length &&
+      !dokument.svar.length &&
+      dokument.utsagn.length > 1 &&
+      dokument.utsagn.every((u) => u.art === 'varsel') &&
+      dokument.utsagn.some((u) => u.id === a.gjelder)
+    ) &&
+    // GR-U34 punkt 6: henvisningen står i punktet «Forbehold».
+    !(
+      a.punkt === FORBEHOLDET &&
+      dokument.utsagn.some((u) => u.id === a.gjelder && u.art === 'henvisning_til_svar')
+    )
+  )
+    throw new Uforstaatt(
+      'et avsnitt i brevteksten har et punkt, men gjelder ikke et krav, et svar, et varsel eller henvisningen'
+    );
+  if (a.punkt !== undefined) {
+    if (sett.has(`${a.gjelder}\u0000${a.punkt}`))
+      throw new Uforstaatt('to avsnitt i brevteksten gjelder samme punkt i et element');
+    sett.add(`${a.gjelder}\u0000${a.punkt}`);
+  }
+  if (
+    a.overskrift !== undefined &&
+    (a.punkt === undefined ||
+      (a.oppbygning === undefined &&
+        a.laast !== a.overskrift &&
+        !a.laast.startsWith(`${a.overskrift}\n\n`)))
+  )
+    throw new Uforstaatt('overskriften i et avsnitt i brevteksten står ikke først i punktet');
+}
+
+function kontrollerOppbygningen(
+  a: Avsnitt,
+  format: Journalrad['format'],
+  svarene: Set<string>,
+  vederlagskravene: Set<string>
+): void {
+  const avvik = avvikIOppbygningen(a, format);
+  if (avvik) throw new Uforstaatt(avvik);
+  // Svaret 16.11 i #1997 (`Avsnitt.poster`), og i vederlagskravet LV-U97 punkt 6.
+  const oversikten =
+    a.punkt === OVERSIKTEN && (svarene.has(a.gjelder) || vederlagskravene.has(a.gjelder));
+  if (a.oppbygning !== undefined && (a.oppbygning.art === 'tabell') !== oversikten)
+    throw new Uforstaatt('tabellen må stå i oversiktspunktet i svaret eller vederlagskravet');
+  const tabell = a.oppbygning?.art === 'tabell' ? a.oppbygning.rader : undefined;
+  if (
+    (a.poster !== undefined && !oversikten) ||
+    (tabell !== undefined &&
+      (a.poster === undefined ||
+        !medEllerUtenSum(a.poster.length, tabell.length - 1) ||
+        new Set(a.poster).size !== a.poster.length))
+  )
+    throw new Uforstaatt('nøklene til postene i brevteksten svarer ikke til radene i tabellen');
 }
 
 /**
