@@ -10,7 +10,7 @@
   import { lagBrevtittel } from '#kjerne/frosset/brevtittel.ts';
   import { tick } from 'svelte';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import { sendeflyt } from './sendeflyt.svelte';
   import Arbeidsflate from './Arbeidsflate.svelte';

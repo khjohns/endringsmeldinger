@@ -20,7 +20,7 @@
     forholdet as forholdIKatalogen,
   } from '#kjerne/spor/forhold/tekst.ts';
   import type { Forholdsresultat } from '#kjerne/regler/typer.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import {
     erRegistrertEndringsordre,
     kravversjonenPaaDagen,

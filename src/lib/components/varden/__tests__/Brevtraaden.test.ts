@@ -12,7 +12,7 @@ import { minnebane } from '#kjerne/tester/bane.ts';
 import { finn, kjoerBrukerforloep } from '#kjerne/tester/brukerforloep.ts';
 import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Spor } from '#kjerne/typer.ts';
 import { brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
 import Brevtraad from '#lib/components/varden/Brevtraad.svelte';

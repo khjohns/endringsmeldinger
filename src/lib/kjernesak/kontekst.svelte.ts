@@ -52,17 +52,14 @@ export { elementenesSpor } from '#kjerne/kommandoer/handlinger.ts';
 export { detSomRettes } from '#kjerne/kommandoer/rettingen.ts';
 // GR-U34 punkt 6: dokumentene byggherren kan vise til i henvisningen (`svaretutenfor.ts`).
 export { korrespondansenFraByggherren } from '#kjerne/kommandoer/nyttelast.ts';
-export {
-  datoenDetBleSendt,
-  datoenSomGjelder,
-  varseletFoerBrevet,
-} from '#kjerne/utledning/utled.ts';
+export { datoenDetBleSendt, datoenSomGjelder } from '#kjerne/utledning/dagene.ts';
+export { varseletFoerBrevet } from '#kjerne/utledning/varslene.ts';
 /**
  * Saken slik den var dagen et svar lagt til oppgir (OV-U98), for svarskjemaet i Varden, og datoen
  * etter rettingene for et varsel i tidslinja (U-8 i BF-52).
  */
 import { sakenPaaDagen, type SakenPaaDagen } from '#kjerne/utledning/rettingen.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 export { datoEtterRettingene, sakenNaa } from '#kjerne/utledning/rettingen.ts';
 export { sakenPaaDagen, type SakenPaaDagen };
 /** Utledningen med rettingene sendt til og med dagen, for `rettetDato` i visningen. */
@@ -77,13 +74,13 @@ export { KRAVTEKSTENE, SVARTEKSTENE } from '#kjerne/kommandoer/kommando.ts';
  * Kravversjonen som var gjeldende på dagen et svar lagt til ble sendt, som svaret gjelder (OV-U98),
  * for svarskjemaet i Varden.
  */
-export { kravversjonenPaaDagen } from '#kjerne/utledning/utled.ts';
+export { kravversjonenPaaDagen } from '#kjerne/utledning/gjeldende.ts';
 
 /**
  * D-9 i BF-49, OV-U98: svaret var byggherrens gjeldende svar på dagen, så en aksept lagt til kan
  * gjelde det (G-7).
  */
-export { svaretGjaldt } from '#kjerne/utledning/utled.ts';
+export { svaretGjaldt } from '#kjerne/utledning/gjeldende.ts';
 
 /** Akseptfristen i byggherrens gjeldende svar så lenge TE kan godta det (HF-U23), for Varden (#2120). */
 export { akseptfristen } from '#kjerne/utledning/visning.ts';

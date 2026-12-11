@@ -23,7 +23,7 @@ import {
   type Standpunktsvirkning,
   type Virkning,
 } from '../typer.ts';
-import { kravversjonenPaaDagen, svaretPaaForholdetPaaDagen } from '../utledning/utled.ts';
+import { kravversjonenPaaDagen, svaretPaaForholdetPaaDagen } from '../utledning/gjeldende.ts';
 import type { SakenPaaDagen } from '../utledning/rettingen.ts';
 
 /**

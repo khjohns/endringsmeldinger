@@ -18,7 +18,8 @@ import { kravposterI } from '../spor/vederlag/format.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { hindrerSvarPaaKravet } from '../spor/vederlag/kommando.ts';
 import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
-import { varseletFoerBrevet, type Utledning } from '../utledning/utled.ts';
+import type { Utledning } from '../utledning/typer.ts';
+import { varseletFoerBrevet } from '../utledning/varslene.ts';
 import type {
   Korrespondansetype,
   Krav,

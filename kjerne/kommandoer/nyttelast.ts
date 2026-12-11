@@ -41,20 +41,21 @@ import { avvikIResultatet, regnUtSvar, utenforOmfanget } from '../frosset/utregn
 
 import { svaretBlirEndringsordre } from '../frosset/frysing.ts';
 
+import { datoenSomGjelder } from '../utledning/dagene.ts';
 import {
-  datoenSomGjelder,
+  kravversjonenPaaDagen,
+  sendtFoerGjeldendeSvar,
+  varselEtter3412KrevesIkke,
+} from '../utledning/gjeldende.ts';
+import { svarkjeden } from '../utledning/kontroller.ts';
+import {
   erGjeldendeRegistrering,
   erRegistreringISaken,
   gjeldendeRegistreringer,
-  kravSomVarsler,
-  kravversjonenPaaDagen,
   rettedeBrev,
-  sendtFoerGjeldendeSvar,
-  svarkjeden,
-  varselEtter3412KrevesIkke,
-  varsleneOgsaaEtter3412,
-  type Utledning,
-} from '../utledning/utled.ts';
+} from '../utledning/registreringen.ts';
+import type { Utledning } from '../utledning/typer.ts';
+import { kravSomVarsler, varsleneOgsaaEtter3412 } from '../utledning/varslene.ts';
 import { sakenNaa } from '../utledning/rettingen.ts';
 import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';

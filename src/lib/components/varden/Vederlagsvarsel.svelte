@@ -9,7 +9,7 @@
   bestemmelsene, lager brevet og avviser det den ikke godtar.
 -->
 <script lang="ts">
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import { varsleneISporet } from '#lib/kjernesak/kontekst.svelte.ts';
   import { arbeidetI } from '#lib/kjernesak/vederlagskrav.ts';

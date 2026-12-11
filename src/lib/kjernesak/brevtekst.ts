@@ -7,7 +7,7 @@ import {
 } from '#kjerne/kommandoer/skriving.ts';
 import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import { opprettelse as opprett } from '#kjerne/kommandoer/opprettelse.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Kjerne } from '#kjerne/versjon.ts';
 import { brevhodeI, brevtekstI } from '#kjerne/format/leser.ts';
 import type { Avsnitt, Avvisning, Brevhode, Journalrad, Part, Sakskode } from '#kjerne/typer.ts';

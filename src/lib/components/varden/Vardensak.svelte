@@ -16,7 +16,7 @@
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import { VARSELSPOR, type Spor, type Svar } from '#kjerne/typer.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Betegnelse } from '#kjerne/utledning/visning.ts';
   import { page } from '$app/state';
   import { ChevronLeft } from 'lucide-svelte';

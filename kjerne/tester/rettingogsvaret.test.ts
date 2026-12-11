@@ -16,7 +16,7 @@ import { lagForUtkastet } from '../kommandoer/lag.ts';
 import { fristvarseletIKravet, innsigelsenMotFristvarselet } from '../spor/frist/kommando.ts';
 import { kravetErDetFoersteVarselet } from '../spor/vederlag/kommando.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
-import { varseletFoerBrevet } from '../utledning/utled.ts';
+import { varseletFoerBrevet } from '../utledning/varslene.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 import { type Data, medFristen, PAABEROPELSE, sak, svar } from './brevsak.ts';

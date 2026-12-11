@@ -79,7 +79,7 @@ export const TILLATTE_STANDPUNKTER_I_FRISTEN: { art: Standpunktsart; paakrevd: b
 /**
  * VS-U96 punkt 32: svaret gjelder varselet etter § 33.4 som står alene, ikke en kravversjon. Det har
  * bare standpunktet til varselet. Utledningen kontrollerer at `gjelder` er varselet
- * (`kontrollerSvarPaaVarselet` i `utledning/utled.ts`).
+ * (`kontrollerSvarPaaVarselet` i `utledning/kontroller.ts`).
  */
 export const svaretGjelderFristvarselet = (svar: Pick<Svar, 'standpunkter'>): boolean =>
   svar.standpunkter.length === 1 &&

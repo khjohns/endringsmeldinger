@@ -9,13 +9,10 @@ import { omtalen } from '../../frosset/brevdeler.ts';
 import { feilI, objekt } from '../../format/skjema.ts';
 import type { Subsidiaergrunn } from '../../regler/forhold.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
-import {
-  kravversjoneneKravetProevesMot,
-  gjeldendeRegistreringer,
-  varseletFoerBrevet,
-  varseletForNyttSvar,
-  type Utledning,
-} from '../../utledning/utled.ts';
+import { kravversjoneneKravetProevesMot } from '../../utledning/gjeldende.ts';
+import { gjeldendeRegistreringer } from '../../utledning/registreringen.ts';
+import type { Utledning } from '../../utledning/typer.ts';
+import { varseletFoerBrevet, varseletForNyttSvar } from '../../utledning/varslene.ts';
 import { innsigelseneFoer, svarenePaaKravFoer } from '../../utledning/innsigelser.ts';
 import type { SakenPaaDagen } from '../../utledning/rettingen.ts';
 import {

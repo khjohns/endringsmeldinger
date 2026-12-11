@@ -7,7 +7,7 @@
  */
 
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
 import { fristeneIKravetStrider, fristnoekkel } from '#lib/kjernesak/fristsvar.ts';
 import { heleDager } from './fristsvar';

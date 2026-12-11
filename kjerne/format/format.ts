@@ -9,7 +9,7 @@
  * Et ukjent felt, en ukjent art eller et felt arten krever som mangler, gjør
  * raden ikke forstått (4.4, MM-U2). Skjemaene her er formen, sammen med skjemaene for et spor
  * i `spor/<spor>/format.ts` som de slår opp i (#1783); lesereglene som går på tvers av radene,
- * står i `utled.ts`.
+ * står i `utledning/kontroller.ts`.
  *
  * Registeret over typene og artene er `docs/datamodell/kjernehendelser.toml`
  * (#320), og en vakttest holder det likt med det som eksporteres her.

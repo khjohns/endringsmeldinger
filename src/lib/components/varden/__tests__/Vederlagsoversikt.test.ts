@@ -25,7 +25,7 @@ import {
 import { trinnene } from '#lib/components/varden/Maalrad.svelte';
 import { brevene, leveringene, type Brevet } from '#lib/components/varden/lesing.ts';
 import { FRISTEN, VEDERLAGET } from '#lib/components/varden/tekster/index.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 
 const kravetOgSvaretI = (u: Utledning) => kravetOgSvaret(u, brevene(u));
 

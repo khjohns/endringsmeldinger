@@ -13,7 +13,8 @@ import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
 import { standpunkteneISvarene } from '../spor/vederlag/utledning.ts';
 import type { Hjemmel, Spor, Svar, Varselhjemmel } from '../typer.ts';
 import type { SakenPaaDagen } from './rettingen.ts';
-import { varselEtter3412KrevesIkke, varseletFoerBrevet } from './utled.ts';
+import { varselEtter3412KrevesIkke } from './gjeldende.ts';
+import { varseletFoerBrevet } from './varslene.ts';
 
 /** Et svar innsigelsene leses av, med dagen det ble sendt. */
 export interface SvaretFoer {

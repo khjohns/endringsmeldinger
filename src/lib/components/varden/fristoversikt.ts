@@ -17,7 +17,7 @@ import {
   utregningIFristen,
 } from '#kjerne/spor/frist/format.ts';
 import type { Standpunkt } from '#kjerne/typer.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Fristdato } from '#lib/kjernesak/brevtekst.ts';
 import type { Brevet, Fristtabellen } from './lesing';
 import { lageneISvaret, medForbehold, utenLag, type Svarlaget } from './svarlagene';

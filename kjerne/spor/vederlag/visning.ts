@@ -7,14 +7,14 @@ import { postlisten, type Paaberopt, type Vederlagspost } from './frysing.ts';
 import { posteneUtenFastBeloep } from './tekst.ts';
 import { tilTall } from '../../regler/beloep.ts';
 import type { Vederlagsresultat } from '../../regler/typer.ts';
+import { datoenSomGjelder } from '../../utledning/dagene.ts';
+import { varselEtter3412KrevesIkke } from '../../utledning/gjeldende.ts';
 import {
-  datoenSomGjelder,
   enighetensVirkning,
   standpunktetErSubsidiaert,
-  varselEtter3412KrevesIkke,
   vurdertVedRegistreringen,
-  type Utledning,
-} from '../../utledning/utled.ts';
+} from '../../utledning/predikater.ts';
+import type { Utledning } from '../../utledning/typer.ts';
 import { sakenNaa, type SakenPaaDagen } from '../../utledning/rettingen.ts';
 import type { Enighetsvirkning, Sporssenkning, Sporsvisning } from '../../utledning/visning.ts';
 import { sisteRettingFor } from '../../utledning/rettingen.ts';

@@ -1,7 +1,7 @@
 /**
  * Utledningen i forholdssporet: virkningen av svaret på forholdet, endringsordren etter § 31.3,
  * TEs opplysninger om datoen og lesereglene i 4.2 som er forholdets egne
- * (`KONTROLLER_I_FORHOLDET`, som `utledning/utled.ts` slår opp gjennom `KONTROLLER`, #1783).
+ * (`KONTROLLER_I_FORHOLDET`, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`, #1783).
  */
 
 import { erRegistrert } from '../../format/leser.ts';
@@ -16,7 +16,7 @@ import type {
   Ugyldig,
   Utledning,
   Utsagn,
-} from '../../utledning/utled.ts';
+} from '../../utledning/typer.ts';
 import type {
   Dokument,
   Domenehendelse,
@@ -29,7 +29,7 @@ import type {
 import { innholdIForholdet, oppgittDato } from './format.ts';
 import { blirEndringsordre, forholdetErAvklart, preklusjonPaaberopt } from './frysing.ts';
 
-/** Kontrollene i forholdet, som `utledning/utled.ts` slår opp gjennom `KONTROLLER`. */
+/** Kontrollene i forholdet, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`. */
 export const KONTROLLER_I_FORHOLDET = {
   kravet: () => null,
   kravene: () => {},

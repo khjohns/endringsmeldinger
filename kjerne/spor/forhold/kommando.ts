@@ -19,15 +19,15 @@ import { foerDagen, kalenderdag } from '../../format/leser.ts';
 import { norskDato } from '../../frosset/brevdeler.ts';
 import { gjelderVarslingsplikten } from '../../frosset/byggeklosser.ts';
 import { BEGRUNNELSESPUNKTENE, begrunnelseskravet } from '../../regler/forhold.ts';
+import { datoenSomGjelder } from '../../utledning/dagene.ts';
+import { sendtFoerSisteKrav } from '../../utledning/gjeldende.ts';
+import { paaberopelseFor } from '../../utledning/predikater.ts';
+import type { Utledning } from '../../utledning/typer.ts';
 import {
-  datoenSomGjelder,
-  paaberopelseFor,
   kravSomVarsler,
-  sendtFoerSisteKrav,
   varseletFoerSvaret,
   varseletForNyttSvar,
-  type Utledning,
-} from '../../utledning/utled.ts';
+} from '../../utledning/varslene.ts';
 import type { SakenPaaDagen } from '../../utledning/rettingen.ts';
 import { innsigelseneFoer } from '../../utledning/innsigelser.ts';
 import { avvis, type Avvisning, type Krav, type OppgittDatofelt } from '../../typer.ts';

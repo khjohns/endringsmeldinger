@@ -11,7 +11,7 @@ import { brevtekstI, lesJournal } from '../format/leser.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { P1, medP1IkkeAkseptert } from './klient.ts';
 import type { Avsnitt, Journalrad, Standpunkt } from '../typer.ts';
-import { varseletForNyttSvar } from '../utledning/utled.ts';
+import { varseletForNyttSvar } from '../utledning/varslene.ts';
 import { vederlagetISakslisten, vederlagssvaret } from '../spor/vederlag/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';

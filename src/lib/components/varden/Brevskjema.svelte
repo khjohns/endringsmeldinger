@@ -10,7 +10,7 @@
   import type { ComponentProps, Snippet } from 'svelte';
   import type { Part } from '#kjerne/typer.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Korrespondansevalg } from './korrespondansen';
   import { sendtBrevhode, type Brevet } from './lesing';
   import type { Mangel } from './mangler';

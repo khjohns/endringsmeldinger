@@ -30,7 +30,7 @@ export const UTREGNINGEN: Lesbar[] = [
       'spor/forhold/kommando.ts:varseletEtter322',
       // OV-U89 punkt 13: påberopelsesversjonene der § 34.1.2 ikke krever varsel.
       'utledning/utled.ts:utledSporene',
-      'utledning/utled.ts:kontrollerStandpunktet',
+      'utledning/kontroller.ts:kontrollerStandpunktet',
       'frosset/frysing.ts:beslutningsgrunnlag',
       // VS-U119: innsigelsen mot varselet for hele kravet et svar lagt til leses med.
       'frosset/standpunkt.ts:innsigelserSvaretLesesMed',
@@ -59,7 +59,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'predikat',
     'grunnerFraForholdet',
     [
-      'utledning/utled.ts:settSubsidiaer',
+      'utledning/utfylling.ts:settSubsidiaer',
       'frosset/brevtekst.ts:forholdetsLag',
       // LV-U82: «Prinsipalt» på avslaget når et standpunkt i brevet står subsidiært til det.
       'frosset/brevtekst.ts:lagBrevtekst',
@@ -112,7 +112,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'frosset/standpunkt.ts',
     'frosset',
     'sammenfallStemmer',
-    ['utledning/utled.ts:kontrollerSvarene'],
+    ['utledning/kontroller.ts:kontrollerSvarene'],
   ],
   ['frosset/utregning.ts:regnUtSvar', 'utsagn', 'krav paaberopelse'],
   [
@@ -288,13 +288,13 @@ export const UTREGNINGEN: Lesbar[] = [
     'regelsett',
     'krevdProduktivitet harProduktivitetspost',
     [
-      'utledning/utled.ts',
       'spor/vederlag/utledning.ts',
       'spor/vederlag/frysing.ts',
       'spor/vederlag/tekst.ts',
       // VS-U96 punkt 33: svaret på varselet etter § 34.1.3 sperres av byggherrens svar på en
       // kravversjon med posten.
       'spor/vederlag/kommando.ts:hindrerSvaretPaaVarselet',
+      'utledning/varslene.ts',
     ],
   ],
   // #814: standpunktene og utregningen nyttelastkontrollen leste, er de brevet lagrer.

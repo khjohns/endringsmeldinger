@@ -72,6 +72,22 @@ fjerner en post, eller når begge sider har endret samme post ulikt (#2342).
   den, og arkitekturtesten avviser en annen fil i `spor/`. Rollene står i `ROLLER` i
   arkitekturtesten, og vaktene i Python prøves mot dem. Den felles modulen slår opp i sporet
   gjennom en `Record<Spor, …>` for rollen. Regelsettet for sporet står i `regler/`.
+- **Tabellene et spor fyller** (#1877). Hver rollefil gir et innslag `<TABELL>_I_<SPORET>` til
+  en `Record<Spor, …>` i den felles modulen, og typen i tabellen er kontrakten. Les typen, ikke
+  et annet spor:
+
+  | Rollefil | Tabellen og typen |
+  | --- | --- |
+  | `format.ts` | `TILLATTE_STANDPUNKTER` (`format/format.ts`), `SVARLESING` (`Svarlesing`, `format/leser.ts`) og `UTREGNINGSSKJEMA` i kravsporene. `STANDPUNKT` i `format/format.ts` slås opp etter standpunktsart, ikke spor, og sporet gir skjemaene for sine arter |
+  | `frysing.ts` | `FRYSING` (`Svarsfrysing`, `frosset/standpunkt.ts`), `UTREGNING` (`Svarsutregning`, `frosset/utregning.ts`) og `SAMMENLIKNES` i kravsporene |
+  | `tekst.ts` | `BREVTEKST` (`Sporsbrevtekst` og `Kravsporsbrevtekst`) og standpunktene (`frosset/brevtekst.ts`), `LINJE` (`Sporslinje`, `frosset/linje.ts`) |
+  | `utledning.ts` | `KONTROLLER` (`Sporskontroller`, `utledning/kontroller.ts`) |
+  | `visning.ts` | `VISNING` (`Sporsvisning`, `utledning/visning.ts`) |
+  | `kommando.ts` | `KRAVFORM` (`Kravform`), `FORUTSETNINGER` (`Sporsforutsetninger`), `NYTTELAST` (`Sporsnyttelast`), `SKRIVING` (`Sporsskriving`), `STANDPUNKTER` (`Sporsstandpunkter`) og `LAG` (`Sporslag`, med `lagI<Sporet>`) i `kommandoer/` |
+
+  `ordlyd.ts` fyller ingen felles tabell; ordene leses av `tekst.ts` i sporet. En ny regel i ett
+  spor legges i rollefilen og i typen den fyller, ikke som en gren på sporet i den felles
+  modulen.
 - **Et navn betyr én ting i sporet** (#1783). To rollefiler i samme spor har ikke samme
   navn på toppnivå, og arkitekturtesten håndhever det. Et innslag har sporet etter `_I_`, og
   et nytt innslag heter som den felles tabellen det fyller (`KRAVFORM_I_FRISTEN` i

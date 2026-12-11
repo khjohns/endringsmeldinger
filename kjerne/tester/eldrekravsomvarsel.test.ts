@@ -17,7 +17,8 @@ import {
   varseletForKravposten,
   varslerIEldreKrav,
 } from '../spor/vederlag/utledning.ts';
-import { utledJournal, type Utledning } from '../utledning/utled.ts';
+import { utledJournal } from '../utledning/utled.ts';
+import type { Utledning } from '../utledning/typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { varsleneIVederlaget } from '../utledning/visning.ts';
 import { SOM_BREV } from './brevet.ts';

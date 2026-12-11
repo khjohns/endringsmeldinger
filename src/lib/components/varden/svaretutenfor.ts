@@ -8,7 +8,7 @@
 import { korrespondansenFraByggherren } from '#lib/kjernesak/kontekst.svelte.ts';
 import { forbeholdetGjelder } from '#kjerne/regler/forhold.ts';
 import type { Dokumentet, Dokumenttype, Spor } from '#kjerne/typer.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { brevene, type Brevet } from './lesing';
 import type { Mangel } from './mangler';
 import { SVARET_UTENFOR } from './tekster';

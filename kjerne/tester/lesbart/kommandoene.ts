@@ -92,7 +92,7 @@ export const KOMMANDOENE: Lesbar[] = [
     ['kommandoer/handlinger.ts:kandidater'],
   ],
   [
-    'utledning/utled.ts',
+    'utledning/dagene.ts',
     'utsagn',
     'datoenSomGjelder',
     // VS-U86 punkt 6–10: om kravet blir det første varselet etter rettingen.
@@ -119,14 +119,19 @@ export const KOMMANDOENE: Lesbar[] = [
     'varseletsDato',
     ['kommandoer/handlinger.ts:tilbudteLagtTil'],
   ],
-  ['utledning/utled.ts', 'relasjon', 'svaretGjaldt', ['kommandoer/handlinger.ts:svarSomKanGodtas']],
+  [
+    'utledning/gjeldende.ts',
+    'relasjon',
+    'svaretGjaldt',
+    ['kommandoer/handlinger.ts:svarSomKanGodtas', 'utledning/registreringen.ts'],
+  ],
   // D-7 og D-9 i BF-49, INV-MM-1: tilbudet av korrespondanse lagt til leser det samme som
   // utledningen: aksepten (GR-U8, GR-U9) og kravversjonen og påberopelsen på dagen (OV-U98).
   [
-    'utledning/utled.ts',
+    'utledning/aksepten.ts',
     'predikat',
     'akseptenStrider',
-    ['kommandoer/handlinger.ts:svarSomKanGodtas'],
+    ['kommandoer/handlinger.ts:svarSomKanGodtas', 'utledning/registreringen.ts'],
   ],
   [
     'Utledning',
@@ -246,7 +251,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'korrespondanse dokumenttype dato identifikasjon',
     [
       'kommandoer/nyttelast.ts:svaretUtenforLoesningen',
-      'utledning/utled.ts:kontrollerHenvisningeneTilSvar',
+      'utledning/kontroller.ts:kontrollerHenvisningeneTilSvar',
       'frosset/brevtekst.ts:forbeholdetForForholdet',
     ],
   ],
@@ -270,16 +275,19 @@ export const KOMMANDOENE: Lesbar[] = [
     'Dokument',
     'relasjon',
     'id opplysninger ikkeISaken',
-    ['utledning/utled.ts:erRegistreringISaken', 'utledning/utled.ts:erGjeldendeRegistrering'],
+    [
+      'utledning/registreringen.ts:erRegistreringISaken',
+      'utledning/registreringen.ts:erGjeldendeRegistrering',
+    ],
   ],
   [
     'Utledning',
     'relasjon',
     'journal registrerteBrev',
-    ['utledning/utled.ts:gjeldendeRegistreringer'],
+    ['utledning/registreringen.ts:gjeldendeRegistreringer'],
   ],
   [
-    'utledning/utled.ts',
+    'utledning/registreringen.ts',
     'relasjon',
     'erRegistreringISaken erGjeldendeRegistrering gjeldendeRegistreringer',
     [
@@ -309,18 +317,28 @@ export const KOMMANDOENE: Lesbar[] = [
     'relasjon',
     'id opplysninger ikkeISaken lagtTilAv avsender sammeKorrespondanse',
     [
-      'utledning/utled.ts:registreringer',
-      'utledning/utled.ts:sammeKorrespondanseFeil',
-      'utledning/utled.ts:sammeKorrespondanse',
+      'utledning/registreringen.ts:registreringer',
+      'utledning/registreringen.ts:sammeKorrespondanseFeil',
+      'utledning/registreringen.ts:sammeKorrespondanse',
     ],
   ],
-  ['Dokument', 'relasjon', 'lagtTilAv avsender', ['utledning/utled.ts:ikkeVurderte']],
+  ['Dokument', 'relasjon', 'lagtTilAv avsender', ['utledning/registreringen.ts:ikkeVurderte']],
   // OV-U132: avsenderens registrering har virkning når kjernen ikke har satt den uten virkning.
   ['Utledning', 'relasjon', 'utenVirkning', ['utledning/utled.ts:utled']],
-  ['Utledning.utenVirkning', 'relasjon', 'hendelse', ['utledning/utled.ts:ikkeVurderte']],
-  ['SammeKorrespondanse', 'relasjon', 'dokument ogsaa', ['utledning/utled.ts:ikkeVurderte']],
+  ['Utledning.utenVirkning', 'relasjon', 'hendelse', ['utledning/registreringen.ts:ikkeVurderte']],
+  [
+    'SammeKorrespondanse',
+    'relasjon',
+    'dokument ogsaa',
+    ['utledning/registreringen.ts:ikkeVurderte'],
+  ],
   // OV-U123 punkt 11, OV-U132: datoen hver registrering av samme korrespondanse oppga, for tråden.
-  ['format/leser.ts', 'relasjon', 'oppgittDagSendt', ['utledning/utled.ts:sammeKorrespondanse']],
+  [
+    'format/leser.ts',
+    'relasjon',
+    'oppgittDagSendt',
+    ['utledning/registreringen.ts:sammeKorrespondanse'],
+  ],
   ['Utledning', 'relasjon', 'sammeKorrespondanse', ['utledning/utled.ts:utled']],
   // OV-U16, OV-U79: en beskrivelse med bare mellomrom er ingen beskrivelse.
   ['kommandoer/kommando.ts:formfeil(k)', 'kommando', 'beskrivelse'],
@@ -380,13 +398,14 @@ export const KOMMANDOENE: Lesbar[] = [
   // OV-U102: et krav lagt til, sendt før det siste, står utenfor rekken. OV-U121, OV-U122: en
   // påberopelse sendt før den siste prøves mot forholdet og datoen i den siste.
   [
-    'utledning/utled.ts',
+    'utledning/gjeldende.ts',
     'relasjon',
     'sendtFoerSisteKrav',
     [
       'kommandoer/skriving.ts:dokument',
       'spor/forhold/kommando.ts:kategorisperre',
       'spor/forhold/kommando.ts:datosperre',
+      'utledning/registreringen.ts',
     ],
   ],
   ['format/leser.ts', 'relasjon', 'kalenderdag', ['spor/forhold/kommando.ts:datosperre']],
@@ -399,30 +418,31 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   // OV-U118, OV-U119: kravversjonene et krav lagt til prøves mot.
   [
-    'utledning/utled.ts',
+    'utledning/gjeldende.ts',
     'relasjon',
     'kravversjoneneKravetProevesMot',
     [
       'spor/frist/kommando.ts:fristeneIKravetStrider',
       'spor/vederlag/kommando.ts:kravpostsperre',
       'spor/vederlag/kommando.ts:varselvalgetMangler',
+      'utledning/registreringen.ts',
     ],
   ],
   [
-    'utledning/utled.ts:kravversjoneneKravetProevesMot',
+    'utledning/gjeldende.ts:kravversjoneneKravetProevesMot',
     'relasjon',
     'k sendt',
-    ['utledning/utled.ts:kravversjoneneKravetProevesMot'],
+    ['utledning/gjeldende.ts:kravversjoneneKravetProevesMot'],
   ],
   [
-    'utledning/utled.ts:kravversjoneneKravetProevesMot',
+    'utledning/gjeldende.ts:kravversjoneneKravetProevesMot',
     'relasjon',
     'tidligere andre',
     [
       'spor/frist/kommando.ts:fristeneIKravetStrider',
       'spor/vederlag/kommando.ts:kravpostsperre',
       'spor/vederlag/kommando.ts:varselvalgetMangler',
-      'utledning/utled.ts:kravetStrider',
+      'utledning/registreringen.ts:kravetStrider',
     ],
   ],
   // VS-U87 punkt 23, OV-U98: et krav lagt til viser bare til et varsel sendt samme dag eller før.
@@ -437,18 +457,19 @@ export const KOMMANDOENE: Lesbar[] = [
   ['kommandoer/avvisning.ts', 'relasjon', 'sakenForKommandoen', ['kommandoer/skriving.ts:skriv']],
   // OV-U103: et svar lagt til, sendt før det gjeldende svaret, står utenfor rekken.
   [
-    'utledning/utled.ts',
+    'utledning/gjeldende.ts',
     'relasjon',
     'sendtFoerGjeldendeSvar',
     [
       'kommandoer/skriving.ts:dokument',
       'kommandoer/forutsetninger.ts:forutsetninger',
       'kommandoer/nyttelast.ts:kontrollerSvar',
+      'utledning/registreringen.ts',
     ],
   ],
   // OV-U98, #2011: et svar lagt til regnes mot påberopelsen slik den var da det ble sendt.
   [
-    'utledning/utled.ts',
+    'utledning/gjeldende.ts',
     'relasjon',
     'kravversjonenPaaDagen',
     [
@@ -468,7 +489,7 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   // OV-U98, #2057: et svar lagt til fryses med lagene i svaret på forholdet som gjaldt da.
   [
-    'utledning/utled.ts',
+    'utledning/gjeldende.ts',
     'relasjon',
     'svaretPaaForholdetPaaDagen',
     [
@@ -476,6 +497,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/skriving.ts:frysSvarene',
       // #2090: forhåndsvisningen av et svar lagt til leser lagene fra det samme.
       'kommandoer/utkastlag.ts:lageneIUtkastet',
+      'utledning/registreringen.ts',
     ],
   ],
   ['Journalrad.data', 'rad', 'opplysninger', ['kommandoer/skriving.ts:frysBrev']],
@@ -504,7 +526,7 @@ export const KOMMANDOENE: Lesbar[] = [
   ['Svarutkast', 'kommando', 'utdypning utdypninger', ['kommandoer/kommando.ts:formfeil']],
   // OV-U98: en registrering godtas bare når utledningen gir den virkning.
   ['Utledning', 'relasjon', 'utenVirkning', ['kommandoer/skriving.ts:skriv']],
-  ['Dokument', 'relasjon', 'id', ['utledning/utled.ts:registreringenStrider.dag']],
+  ['Dokument', 'relasjon', 'id', ['utledning/registreringen.ts:registreringenStrider.dag']],
   ['Utledning.utenVirkning', 'relasjon', 'hendelse grunn', ['kommandoer/skriving.ts:skriv']],
   // OV-U17, OV-U18: registreringen en retting viser til, kontrollert mot utledningen. D-13 i
   // BF-49: også fra et krav, svar, aksept eller varsel lagt til.
@@ -517,21 +539,21 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   // OV-U4, OV-U16: brevene registrert som dokumentasjon og rettingene av dem. Bare
   // kontrollen av rettingen leser dem; beskrivelsen og sporene går uendret til visningen.
-  ['Dokument', 'relasjon', 'id retter', ['utledning/utled.ts:registreringer']],
+  ['Dokument', 'relasjon', 'id retter', ['utledning/registreringen.ts:registreringer']],
   // OV-U19: brevene appen ikke vurderer, for visningen. Ingen regel leser dem.
-  ['Dokument', 'relasjon', 'id', ['utledning/utled.ts:ikkeVurderte']],
+  ['Dokument', 'relasjon', 'id', ['utledning/registreringen.ts:ikkeVurderte']],
   // VS-U70: datoen varselet og kravet ble sendt, i kontrollen av påberopelsen.
   [
     'Dokument',
     'relasjon',
     'id',
-    ['utledning/utled.ts:datoenDetBleSendt', 'utledning/utled.ts:utledSporene'],
+    ['utledning/dagene.ts:datoenDetBleSendt', 'utledning/utled.ts:utledSporene'],
   ],
   ['Dokument', 'relasjon', 'registrert', ['utledning/utled.ts:utledSporene.sendt']],
   // OV-U17, OV-U18: en registrering er rettet bare av en gjeldende retting (#2126).
-  ['RegistrertBrev', 'relasjon', 'dokument rettetAv', ['utledning/utled.ts:rettedeBrev']],
+  ['RegistrertBrev', 'relasjon', 'dokument rettetAv', ['utledning/registreringen.ts:rettedeBrev']],
   [
-    'utledning/utled.ts',
+    'utledning/registreringen.ts',
     'relasjon',
     'rettedeBrev',
     [
@@ -543,11 +565,26 @@ export const KOMMANDOENE: Lesbar[] = [
     'Dokument',
     'relasjon',
     'ikkeISaken',
-    ['kommandoer/skriving.ts:brevtekstFor', 'utledning/utled.ts:kilden'],
+    ['kommandoer/skriving.ts:brevtekstFor', 'utledning/registreringen.ts:kilden'],
   ],
-  ['Dokument', 'utsagn', 'beskrivelse spor dokumentasjon', ['utledning/utled.ts:registreringer']],
-  ['utledning/utled.ts:registreringer', 'relasjon', 'brev samme feil', ['utledning/utled.ts']],
-  ['RegistrertBrev', 'relasjon', 'dokument rettetAv', ['utledning/utled.ts:sammeKorrespondanse']],
+  [
+    'Dokument',
+    'utsagn',
+    'beskrivelse spor dokumentasjon',
+    ['utledning/registreringen.ts:registreringer'],
+  ],
+  [
+    'utledning/registreringen.ts:registreringer',
+    'relasjon',
+    'brev samme feil',
+    ['utledning/utled.ts'],
+  ],
+  [
+    'RegistrertBrev',
+    'relasjon',
+    'dokument rettetAv',
+    ['utledning/registreringen.ts:sammeKorrespondanse'],
+  ],
   [
     'Utledning',
     'relasjon',
@@ -564,7 +601,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'RegistrertBrev',
     'relasjon',
     'dokument lagtTilAv rettetAv',
-    ['utledning/utled.ts:registreringer', 'kommandoer/nyttelast.ts:retting'],
+    ['utledning/registreringen.ts:registreringer', 'kommandoer/nyttelast.ts:retting'],
   ],
   // OV-U124: endringsordren avvises som svar på et krav som står som dokumentasjon.
   ['RegistrertBrev', 'relasjon', 'dokument', ['kommandoer/nyttelast.ts:endringsordren']],
@@ -621,7 +658,12 @@ export const KOMMANDOENE: Lesbar[] = [
     ],
   ],
   // VS-U96 punkt 33 og 38: kjeden svarene bare på varselet står i.
-  ['utledning/utled.ts', 'relasjon', 'svarkjeden', ['kommandoer/nyttelast.ts:nyttelastkontroll']],
+  [
+    'utledning/kontroller.ts',
+    'relasjon',
+    'svarkjeden',
+    ['kommandoer/nyttelast.ts:nyttelastkontroll'],
+  ],
   [
     'VarsleneIKravet',
     'relasjon',
@@ -799,7 +841,13 @@ export const KOMMANDOENE: Lesbar[] = [
     'Sporskontroller',
     'predikat',
     'kravet kravene svaret svaretBarePaaVarselet leserDatoen svaretKanGodtas saken',
-    ['utledning/utled.ts'],
+    [
+      'utledning/utled.ts',
+      'utledning/registreringen.ts',
+      'utledning/utfylling.ts',
+      'utledning/kontroller.ts',
+      'utledning/predikater.ts',
+    ],
   ],
   // Skrivingen i sporet (#1783).
   [
@@ -1139,9 +1187,14 @@ export const KOMMANDOENE: Lesbar[] = [
   ['spor/frist/kommando.ts', 'predikat', 'NYTTELAST_I_FRISTEN', ['kommandoer/nyttelast.ts']],
   ['spor/frist/kommando.ts', 'kommando', 'KRAVFORM_I_FRISTEN', ['kommandoer/kommando.ts']],
   ['spor/frist/kommando.ts', 'kommando', 'SKRIVING_I_FRISTEN', ['kommandoer/skriving.ts']],
-  ['spor/vederlag/utledning.ts', 'predikat', 'KONTROLLER_I_VEDERLAGET', ['utledning/utled.ts']],
-  ['spor/forhold/utledning.ts', 'predikat', 'KONTROLLER_I_FORHOLDET', ['utledning/utled.ts']],
-  ['spor/frist/utledning.ts', 'predikat', 'KONTROLLER_I_FRISTEN', ['utledning/utled.ts']],
+  [
+    'spor/vederlag/utledning.ts',
+    'predikat',
+    'KONTROLLER_I_VEDERLAGET',
+    ['utledning/kontroller.ts'],
+  ],
+  ['spor/forhold/utledning.ts', 'predikat', 'KONTROLLER_I_FORHOLDET', ['utledning/kontroller.ts']],
+  ['spor/frist/utledning.ts', 'predikat', 'KONTROLLER_I_FRISTEN', ['utledning/kontroller.ts']],
   // § 33.6.2 (VS-U19, VS-U31, HF-U1): utsagnene i saken lesereglene for forespørselen leser,
   // gjennom `Sporskontroller.saken` (#1783).
   [
@@ -1158,7 +1211,7 @@ export const KOMMANDOENE: Lesbar[] = [
     ['utledning/utled.ts'],
   ],
   // GR-U9: en aksept av et frafall, også i et svar som ikke er gjeldende (#2022 punkt 3).
-  ['spor/forhold/utledning.ts', 'predikat', 'frafaller', ['utledning/utled.ts:akseptenStrider']],
+  ['spor/forhold/utledning.ts', 'predikat', 'frafaller', ['utledning/aksepten.ts:akseptenStrider']],
   [
     'spor/forhold/format.ts',
     'utsagn',

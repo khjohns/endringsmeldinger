@@ -905,7 +905,7 @@ describe('reglene leser bare det LESBART tillater (#308, #329)', () => {
 
   it('to typer med samme navn i ulike moduler slås opp hver for seg (#1711)', () => {
     const eiere = new Set(alleLesinger.map((l) => l.noekkel.replace(/\.[^.]+$/, '')));
-    expect(eiere).toContain('utledning/utled.ts:Element');
+    expect(eiere).toContain('utledning/typer.ts:Element');
     expect(eiere).toContain('frosset/brevdeler.ts:Element');
     expect(eiere).not.toContain('Element');
   });
@@ -968,6 +968,7 @@ describe('reglene leser bare det LESBART tillater (#308, #329)', () => {
 
   const forutsetninger = join(KJERNE, 'kommandoer', 'forutsetninger.ts');
   const utled = join(KJERNE, 'utledning', 'utled.ts');
+  const utledningstyper = join(KJERNE, 'utledning', 'typer.ts');
   const utledningIForholdet = join(KJERNE, 'spor', 'forhold', 'utledning.ts');
   const leser = join(KJERNE, 'format', 'leser.ts');
   const standpunkt = join(KJERNE, 'frosset', 'standpunkt.ts');
@@ -981,7 +982,7 @@ describe('reglene leser bare det LESBART tillater (#308, #329)', () => {
     const p = program(kjernefiler, erstatt, kjerneprogram);
     return vis(ikkeTillatt(lesinger(p, [modul])));
   };
-  const ferdig: Tillegg = [utled, 'export interface Utledning {\n  ferdig: boolean;\n}'];
+  const ferdig: Tillegg = [utledningstyper, 'export interface Utledning {\n  ferdig: boolean;\n}'];
   const regel = (kode: string): Tillegg => [
     forutsetninger,
     `export function proeve(u: Utledning) {\n${kode}\n}`,

@@ -9,11 +9,9 @@ import { minnebane } from '#kjerne/tester/bane.ts';
 import { kjoer } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
 import { dagklokke } from '#kjerne/tester/testmiljoe.ts';
-import {
-  kravversjoneneKravetProevesMot,
-  utledJournal,
-  type Utledning,
-} from '#kjerne/utledning/utled.ts';
+import { utledJournal } from '#kjerne/utledning/utled.ts';
+import { kravversjoneneKravetProevesMot } from '#kjerne/utledning/gjeldende.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import {

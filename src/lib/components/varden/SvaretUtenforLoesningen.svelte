@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
   import { DOKUMENTTYPER } from '#kjerne/typer.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import Datofelt from './Datofelt.svelte';
   import Linjefelt from './Linjefelt.svelte';
   import Valg from './Valg.svelte';

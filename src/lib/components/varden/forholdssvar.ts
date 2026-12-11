@@ -22,7 +22,7 @@ import {
 import { svaretBlirEndringsordre } from '#kjerne/frosset/frysing.ts';
 import type { InnsigelseFoer } from '#kjerne/frosset/standpunkt.ts';
 import type { Krav, Svar } from '#kjerne/typer.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { definert, svarbrevet } from './kommandoer';
 import { FORHOLDSSVAR } from './tekster';
 

@@ -14,7 +14,7 @@ import { dokumenterI } from '../format/leser.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { kanInngaaIEo } from '../spor/forhold/utledning.ts';
 import { forlengelseneISaken } from '../spor/frist/utledning.ts';
-import { enighetensVirkning, sporetErLukket } from '../utledning/utled.ts';
+import { enighetensVirkning, sporetErLukket } from '../utledning/predikater.ts';
 import {
   avsluttetAvTe,
   avsluttetAvTeFoer,

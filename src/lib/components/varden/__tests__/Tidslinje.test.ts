@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import Tidslinje from '#lib/components/varden/Tidslinje.svelte';
 import { brevene, type Brevet } from '#lib/components/varden/lesing.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 
 afterEach(cleanup);
 
