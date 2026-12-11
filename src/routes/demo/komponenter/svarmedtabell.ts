@@ -57,7 +57,7 @@ export const SVAR_MED_TABELL: Avsnitt[] = [
         subsidiaert,
         {
           art: 'tekst',
-          tekst: `Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner ${kr('100 000')} av de krevde ${kr('150 000')}.`,
+          tekst: `Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som ellers fremgår av svaret i dette brevet. Byggherren godkjenner ${kr('100 000')} av de krevde ${kr('150 000')}.`,
         },
       ],
     },

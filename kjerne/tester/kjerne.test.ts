@@ -2574,7 +2574,7 @@ describe('forskyvningen fra forholdet i linjen (OV-U32, OV-U33, #1199)', () => {
     // tabellen, i kolonnen for andre lag.
     expect(brevtekst).toContain(LAGENE.etterForholdet());
     expect(brevtekst).toContain(
-      'Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.'
+      'Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som ellers fremgår av svaret i dette brevet.'
     );
     expect(brevtekst).toContain('Godkjent subsidiært');
     expect(brevtekst).not.toContain('Byggherren godkjenner 60');
