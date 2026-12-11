@@ -4,7 +4,7 @@
  * dokument. Hvert krav, svar, utsagn og hver opplysning har en UUID fra
  * serveren, og relasjonene står som `gjelder` og `erstatter`.
  *
- * Utenom brevhodet har `data` ingen `null` eller tom liste, og ingen tom streng. Et felt som
+ * Utenom brevhodet og rammeteksten har `data` ingen `null` eller tom liste, og ingen tom streng. Et felt som
  * mangler, betyr at parten ikke har sagt det, eller at det ikke hører til arten.
  * Et ukjent felt, en ukjent art eller et felt arten krever som mangler, gjør
  * raden ikke forstått (4.4, MM-U2). Skjemaene her er formen, sammen med skjemaene for et spor
@@ -48,17 +48,19 @@ import {
 } from '../typer.ts';
 
 /** Formatversjonen kjernen skriver. Står i kolonnen `format`. */
-export const FORMAT = 2;
+export const FORMAT = 3;
 
 export const FORMAT_MED_BREVOPPBYGNING = 2;
 export const FORMAT_MED_BREVHODE = 2;
+/** LV-U100: ordene rundt brevteksten og ledetekstene i punktene fryses med brevet. */
+export const FORMAT_MED_RAMMETEKST = 3;
 
 /**
  * Det høyeste formatet kjernen leser. Et nytt format leses i én versjon av
  * kjernen før det skrives i den neste, så en tilbakerulling ett trinn ikke
  * stopper noen sak (B-10, #316). `FORMAT` er aldri høyere.
  */
-export const LESERFORMAT = 2;
+export const LESERFORMAT = 3;
 
 export const HENDELSESTYPER = ['sak_opprettet', 'dokument_registrert'] as const;
 
@@ -387,6 +389,7 @@ export const BREVTEKST: Skjema = liste(
       utdypning: TEKST,
       poster: liste(ID),
       oppbygning: AVSNITTSOPPBYGNING,
+      ledetekst: TEKST,
     },
     ['gjelder', 'laast']
   )
@@ -435,6 +438,34 @@ export const BREVHODE: Skjema = objekt(
   ['prosjektnavn', 'kontraktsnavn', 'websak_saksnummer', 'avsender', 'mottaker', 'kopi']
 );
 
+const HODELINJER: Skjema = {
+  type: 'array',
+  items: objekt({ tekst: TEKST, dempet: { type: 'boolean' } }, ['tekst']),
+};
+const REFERANSEFELT: Skjema = objekt({ etikett: TEKST, verdier: { type: 'array', items: TEKST } }, [
+  'etikett',
+  'verdier',
+]);
+
+/**
+ * LV-U100: ordene rundt brevteksten i format 3, med tom liste og null der brevet ikke har dem,
+ * som brevhodet.
+ */
+export const RAMMETEKST: Skjema = objekt(
+  {
+    avsender: HODELINJER,
+    mottaker: HODELINJER,
+    deres: REFERANSEFELT,
+    vaar: REFERANSEFELT,
+    dato: REFERANSEFELT,
+    prosjekt: { type: ['string', 'null'], minLength: 1 },
+    hilsen: { type: ['string', 'null'], minLength: 1 },
+    underskrift: { type: 'array', items: TEKST },
+    kopi: { anyOf: [{ type: 'null' }, REFERANSEFELT] },
+  },
+  ['avsender', 'mottaker', 'deres', 'vaar', 'dato', 'prosjekt', 'hilsen', 'underskrift', 'kopi']
+);
+
 /**
  * `data` i `dokument_registrert`. Elementene kontrolleres hver for seg etter `spor` eller `art`.
  * `spor` hører til et brev registrert som dokumentasjon (OV-U4, OV-U16), som har beskrivelsen
@@ -458,6 +489,7 @@ export const DOKUMENT: Skjema = objekt(
     brevtekst: BREVTEKST,
     brevtittel: TEKST,
     brevhode: BREVHODE,
+    rammetekst: RAMMETEKST,
     tittelopplysninger: TITTEL_OPPLYSNINGER,
     traadtittel: TEKST,
     brevnummer: { type: 'integer', minimum: 1 },

@@ -36,7 +36,6 @@ import {
   type PDFPage,
   rgb,
 } from 'pdf-lib';
-import { HILSENEN } from '../kjerne/frosset/brevhode.ts';
 import type { Gjengivelsesdel } from '../kjerne/frosset/brevtekst.ts';
 
 const A4 = [595.28, 841.89] as const;
@@ -558,6 +557,8 @@ export interface BrevhodePdf {
   referanser: (Referansefelt | null)[];
   emne: Hodelinje[];
   tittel: string | null;
+  /** Hilsenen over underskriften, slik brevet ble frosset (LV-U100). */
+  hilsen: string | null;
   /** Navnet på plassen til underskriften, til underskriverne bygges (#818). */
   underskrift: Hodelinje[];
   kopi: string[];
@@ -584,7 +585,7 @@ export const hodelinjene = (hode: BrevhodePdf): string[] =>
  * brevet har en, og kopilisten.
  */
 export const sluttlinjene = (hode: BrevhodePdf): string[] => [
-  ...(hode.underskrift.length ? [HILSENEN] : []),
+  ...(hode.hilsen ? [hode.hilsen] : []),
   ...hode.underskrift.map((l) => l.tekst),
   ...hode.kopi,
 ];
@@ -824,12 +825,11 @@ export async function settBrevPdf(
     }
   }
   if (hode) {
-    const underskrevet = hode.underskrift.length > 0;
     // Plass til underskriften mellom hilsenen og navnet (#818).
-    nyLinje(4 + hode.underskrift.length + (underskrevet ? 2 : 0));
-    if (underskrevet) {
+    nyLinje(4 + hode.underskrift.length + (hode.hilsen ? 2 : 0));
+    if (hode.hilsen) {
       tegnLinje('');
-      tegnLinje(HILSENEN);
+      tegnLinje(hode.hilsen);
     }
     y -= 3 * linjehoeyde;
     tegnHodelinjer(hode.underskrift);

@@ -41,7 +41,14 @@ import {
 } from '../frosset/brevdeler.ts';
 import { lagBrevetsTitler } from '../frosset/brevtittel.ts';
 import { brevmerking } from '../format/brevet.ts';
-import { FORMAT_MED_BREVHODE, FORMAT_MED_BREVOPPBYGNING } from '../format/format.ts';
+import {
+  FORMAT_MED_BREVHODE,
+  FORMAT_MED_BREVOPPBYGNING,
+  FORMAT_MED_RAMMETEKST,
+} from '../format/format.ts';
+import { rammetekst } from '../frosset/brevhode.ts';
+import { norskDato } from '../frosset/brevdeler.ts';
+import { medLedeteksten } from '../frosset/tekst.ts';
 import { detSomRettes } from './rettingen.ts';
 import { sakenNaa, sakenPaaDagen, type SakenPaaDagen } from '../utledning/rettingen.ts';
 import {
@@ -923,7 +930,10 @@ function skriv(
         null
       );
     if (tegn) return ugyldigForm(tegn);
-    if (kjerne.format >= FORMAT_MED_BREVOPPBYGNING) {
+    if (kjerne.format >= FORMAT_MED_RAMMETEKST) {
+      data.brevtekst = brevtekst.map(medLedeteksten);
+      Object.assign(data, titler);
+    } else if (kjerne.format >= FORMAT_MED_BREVOPPBYGNING) {
       data.brevtekst = brevtekst;
       Object.assign(data, titler);
     } else {
@@ -941,11 +951,22 @@ function skriv(
     // LV-U44: merkingen fryses i brevet, så en senere henvisning viser til den som
     // står på det, også om kontraktsforkortelsen endres (oppdragsgiver 04.11 i #1570). Uten
     // forkortelsen merkes brevet ikke, og leveringen avviser sendingen (S2 A i #1497).
-    if (kontekst.kontraktsforkortelse) {
-      data.merking = brevmerking(kontekst.kontraktsforkortelse, kontekst.sakskode, brevnummer);
+    const merking = kontekst.kontraktsforkortelse
+      ? brevmerking(kontekst.kontraktsforkortelse, kontekst.sakskode, brevnummer)
+      : null;
+    if (merking) {
+      data.merking = merking;
       // LV-U23, LV-U27, A-3 A i #1497: Deres ref. fryses med hodet, slik journalen står nå.
       if (deresRef.length) data.deres_ref = deresRef;
     }
+    if (kjerne.format >= FORMAT_MED_RAMMETEKST)
+      data.rammetekst = rammetekst(
+        frysBrevhode(kontekst.brevhode),
+        kontekst.part,
+        merking,
+        merking ? deresRef : [],
+        norskDato(tidspunkt.toISOString())
+      );
   }
   if (sendes) {
     const avvik = tekstavvik(k, forhaandsvistBrev(rad));

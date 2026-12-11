@@ -897,6 +897,11 @@ FEILINNFOERINGER = [
      "      const brevgrunnlag = await lesBrevgrunnlag(foresp, kontekst);\n      const kontraktsfrister = await registrerteFrister(foresp);",
      "      const brevgrunnlag = await lesBrevgrunnlag(foresp, kontekst);\n      const kontraktsfrister: Registrertfrist[] = [];",
      "F-MM-KA-U76"),
+    ("S2776a", "PDF-en av et brev i format 3 setter sammen ordene rundt brevteksten i dag (LV-U100, #2776)",
+     "server/levering.ts",
+     "  if ((brev.hendelsesformat ?? 0) < FORMAT_MED_RAMMETEKST)\n    return rammetekst(",
+     "  if (true)\n    return rammetekst(",
+     "slik de ble frosset i format 3"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.

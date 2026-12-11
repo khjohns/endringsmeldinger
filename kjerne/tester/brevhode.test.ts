@@ -26,7 +26,7 @@ function lestBrev(rad: Journalrad) {
 it('fryser brevhodet i format 2 og leser det tilbake fra journalen (LV-U88)', () => {
   const s = sak(undefined, undefined, undefined, OPPLYSNINGER);
   const rad = s.send('TE', PAABEROPELSE);
-  expect(rad.format).toBe(2);
+  expect(rad.format).toBeGreaterThanOrEqual(2);
   expect(rad.data.brevhode).toEqual(OPPLYSNINGER);
   const brev = lestBrev(rad);
   expect(brev.brevhode).toEqual(OPPLYSNINGER);
@@ -59,10 +59,11 @@ it('et sendt brev beholder mottakeren og kopilisten når prosjektinnstillingene 
 
 it('et sendt brev i format 2 uten brevhodet gjør saken ikke forstått (LV-U88, MM-U2)', () => {
   const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE);
-  expect(rad.format).toBe(2);
+  expect(rad.format).toBeGreaterThanOrEqual(2);
   expect(lestBrev(rad).brevhode).toEqual(OPPLYSNINGER);
   const utenHode = structuredClone(rad);
   delete utenHode.data.brevhode;
+  delete utenHode.data.rammetekst;
   expect(lesJournal([utenHode], KJERNE.leserformat)).toMatchObject([
     {
       art: 'ukjent',
@@ -113,3 +114,39 @@ it.each<[string, (hode: Brevhode) => void]>([
     });
   }
 );
+
+it('fryser ordene rundt brevteksten med brevet, med ledetekstene og datoen det ble skrevet (LV-U100)', () => {
+  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE);
+  // LV-U100, med LV-U88 punkt 5 og LV-U91: hele hodet og hilsenen står i brevet slik det ble sendt.
+  const forventet = {
+    avsender: [{ tekst: 'Bygg AS' }, { tekst: 'Totalentreprenøren', dempet: true }],
+    mottaker: [
+      { tekst: 'Kommunen' },
+      { tekst: 'v/ Per Vik' },
+      { tekst: 'Byggherren', dempet: true },
+    ],
+    deres: { etikett: 'Deres ref. (saksnr.):', verdier: ['26/0042'] },
+    vaar: { etikett: 'Vår ref.:', verdier: [rad.data.merking] },
+    dato: { etikett: 'Dato:', verdier: ['2. oktober 2026'] },
+    prosjekt: 'Prosjekt: Skolegården',
+    hilsen: 'Med vennlig hilsen',
+    underskrift: ['Ada Lund'],
+    kopi: { etikett: 'Kopi:', verdier: ['Liv Ness, Rådgiver AS', 'Mia Berg, Bygg AS'] },
+  };
+  expect(rad.data.rammetekst).toEqual(forventet);
+  expect(lestBrev(rad).rammetekst).toEqual(forventet);
+});
+
+it('et sendt brev i format 3 uten ordene rundt brevteksten gjør saken ikke forstått (LV-U100, MM-U2)', () => {
+  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE);
+  expect(lestBrev(rad).rammetekst).not.toBeNull();
+  const uten = structuredClone(rad);
+  delete uten.data.rammetekst;
+  expect(lesJournal([uten], KJERNE.leserformat)).toMatchObject([
+    { art: 'ukjent', grunn: expect.stringContaining('mangler ordene rundt brevteksten') },
+  ]);
+  const iFormat2 = { ...structuredClone(rad), format: 2 };
+  expect(lesJournal([iFormat2], KJERNE.leserformat)).toMatchObject([
+    { art: 'ukjent', grunn: expect.stringContaining('krever format 3') },
+  ]);
+});

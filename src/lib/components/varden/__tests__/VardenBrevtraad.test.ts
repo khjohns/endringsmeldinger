@@ -20,7 +20,6 @@ it('bruker den frosne trådtittelen med en annen ordlyd i brevtittelen (MM-U57)'
   const rad = medVederlag.at(-1)!;
   const ny = {
     ...rad,
-    format: 2,
     data: {
       ...rad.data,
       brevtittel: 'Vederlaget for pelingen · KOE-17',
@@ -40,6 +39,7 @@ it('viser den lagrede brevtittelen eller «Brev» når trådtittelen mangler i f
   expect(rad.data.traadtittel).toBe('Krav om vederlagsjustering');
   const gammel = structuredClone({ ...rad, format: 1 });
   delete gammel.data.brevhode;
+  delete gammel.data.rammetekst;
   delete gammel.data.traadtittel;
   delete gammel.data.tittelopplysninger;
   for (const a of gammel.data.brevtekst as Avsnitt[]) delete a.oppbygning;

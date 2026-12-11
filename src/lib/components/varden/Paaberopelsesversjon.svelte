@@ -170,6 +170,7 @@
               <Brev
                 avsender={valgt.avsender}
                 brevhode={sendtBrevhode(valgt, kjernesak.journal)}
+                rammetekst={valgt.rammetekst}
                 merking={valgt.merking}
                 deresRef={valgt.deresRef}
                 dato={dato(valgt.registrert)}

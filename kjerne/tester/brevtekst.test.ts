@@ -851,6 +851,7 @@ describe('vedleggene står i teksten (A4)', () => {
     brevtekst: null,
     brevtittel: null,
     brevhode: null,
+    rammetekst: null,
     brevnummer: null,
     merking: null,
     deresRef: [],
@@ -961,6 +962,7 @@ describe('leseren kontrollerer brevteksten (HF-U1, MM-U17 (opphevet av MM-U50))'
         delete d.merking;
         delete d.brevnummer;
         delete d.brevhode;
+        delete d.rammetekst;
         delete d.brevtittel;
         delete d.tittelopplysninger;
         delete d.traadtittel;

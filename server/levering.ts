@@ -37,9 +37,10 @@ import { createHash } from 'node:crypto';
 import type { Brevdokument } from './catenda.ts';
 import { norskDato } from '../kjerne/frosset/brevdeler.ts';
 import { deleneTilGjengivelse, gjengi, gjengirTro } from '../kjerne/frosset/brevtekst.ts';
-import { brevhodeI, brevtekstI } from '../kjerne/format/leser.ts';
-import { FORMAT_MED_BREVHODE } from '../kjerne/format/format.ts';
-import { brevhodefeltene } from '../kjerne/frosset/brevhode.ts';
+import { brevhodeI, brevtekstI, rammetekstI } from '../kjerne/format/leser.ts';
+import { FORMAT_MED_BREVHODE, FORMAT_MED_RAMMETEKST } from '../kjerne/format/format.ts';
+import { rammetekst } from '../kjerne/frosset/brevhode.ts';
+import { medLedeteksten } from '../kjerne/frosset/tekst.ts';
 import {
   type BrevhodePdf,
   hodelinjene,
@@ -52,7 +53,7 @@ import {
   TegnUtenforSkriften,
 } from './brevpdf.ts';
 import { sjekksum } from './sjekksum.ts';
-import type { Avsnitt, Journalrad } from '../kjerne/typer.ts';
+import type { Avsnitt, Brevhode, Journalrad, Rammetekst } from '../kjerne/typer.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
 import type { Visning } from '../kjerne/utledning/visning.ts';
 import type { Leveringsmaal, Oppdragsrad } from './lager.ts';
@@ -140,7 +141,11 @@ export function gjengiOppdrag(innhold: Record<string, unknown>): string | null {
   const brev = innhold.brev as Oppdragsbrev;
   if (!brev.brevtekst) return null;
   const hode = gjengiBrevhodet(brev);
-  return [hodelinjer(hode).join('\n'), gjengi(brev.brevtekst), sluttlinjer(hode).join('\n')]
+  return [
+    hodelinjer(hode).join('\n'),
+    gjengi(brevteksten({ ...brev, brevtekst: brev.brevtekst })),
+    sluttlinjer(hode).join('\n'),
+  ]
     .filter(Boolean)
     .join('\n\n');
 }
@@ -166,32 +171,56 @@ function gjengiBrevhodet(brev: Oppdragsbrev): BrevhodePdf | string {
       dato,
     ].join('\n');
   }
-  const hode = brevhodeI({ data: dokument, format: brev.hendelsesformat } as Journalrad);
+  const rad = { data: dokument, format: brev.hendelsesformat } as Journalrad;
+  const hode = brevhodeI(rad);
   if (!hode)
     throw new UgjengivbartBrev(
       'Oppdraget mangler brevhodet, eller hodet har ikke formen i formatet'
     );
-  // LV-U91: uten Deres ref. står ledeteksten med tom verdi.
-  const { avsender, mottaker, deres, vaar } = brevhodefeltene(
-    hode,
-    brev.avsender.part,
-    brev.merking,
-    deresRef
-  );
+  const ord = ordeneRundtTeksten(brev, rad, hode, deresRef);
   return {
-    avsender,
-    mottaker,
-    referanser: [deres, vaar, { etikett: 'Dato:', verdier: [norskDato(brev.tidsstempel)] }],
-    emne: [
-      ...(hode.prosjektnavn ? [{ tekst: `Prosjekt: ${hode.prosjektnavn}`, dempet: true }] : []),
-    ],
+    avsender: ord.avsender,
+    mottaker: ord.mottaker,
+    referanser: [ord.deres, ord.vaar, ord.dato],
+    emne: ord.prosjekt ? [{ tekst: ord.prosjekt, dempet: true }] : [],
     tittel: tittel ?? null,
-    underskrift: hode.avsender.navn ? [{ tekst: hode.avsender.navn }] : [],
-    kopi: hode.kopi.length
-      ? ['Kopi:', ...hode.kopi.map(({ navn, organisasjon }) => `${navn}, ${organisasjon}`)]
-      : [],
+    hilsen: ord.hilsen,
+    underskrift: ord.underskrift.map((tekst) => ({ tekst })),
+    kopi: ord.kopi ? [ord.kopi.etikett, ...ord.kopi.verdier] : [],
   };
 }
+
+/**
+ * Ordene rundt brevteksten slik de ble frosset med brevet (LV-U100). Et brev i format 2 har dem
+ * ikke, og de settes sammen av det frosne hodet med ordene i dag.
+ */
+function ordeneRundtTeksten(
+  brev: Oppdragsbrev,
+  rad: Journalrad,
+  hode: Brevhode,
+  deresRef: string[]
+): Rammetekst {
+  if ((brev.hendelsesformat ?? 0) < FORMAT_MED_RAMMETEKST)
+    return rammetekst(
+      hode,
+      brev.avsender.part,
+      brev.merking,
+      deresRef,
+      norskDato(brev.tidsstempel)
+    );
+  const frosset = rammetekstI(rad);
+  if (!frosset)
+    throw new UgjengivbartBrev(
+      'Oppdraget mangler ordene rundt brevteksten, eller de har ikke formen i formatet'
+    );
+  return frosset;
+}
+
+/** Brevteksten med ledetekstene: frosset i format 3, og etter regelen i dag i et eldre brev. */
+const brevteksten = (brev: Oppdragsbrev & { brevtekst: Avsnitt[] }): Avsnitt[] =>
+  (brev.hendelsesformat ?? 0) < FORMAT_MED_RAMMETEKST
+    ? brev.brevtekst.map(medLedeteksten)
+    : brev.brevtekst;
 
 function hodelinjer(hode: BrevhodePdf | string): string[] {
   return typeof hode === 'string' ? hode.split('\n') : hodelinjene(hode);
@@ -253,7 +282,7 @@ export async function brevdokument(
     );
   const tittel = `${grunnnavn(innhold)}.pdf`;
   const hode = gjengiBrevhodet(brev);
-  const deler = deleneTilGjengivelse(brev.brevtekst);
+  const deler = deleneTilGjengivelse(brevteksten({ ...brev, brevtekst: brev.brevtekst }));
   let pdf: Uint8Array;
   try {
     pdf = await skrivBrevPdf(
