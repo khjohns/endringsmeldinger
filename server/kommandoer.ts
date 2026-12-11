@@ -253,11 +253,11 @@ export function kontraktsteamSomJson(kontraktsteam: Kontraktsteam): string {
 }
 
 /**
- * Topicen en sak opprettes fra (KT-U6), med ID-ene i formen 8-4-4-4-12. Saken kobles til
- * den i transaksjonen, og ingen ny topic lages.
+ * Topicen en sak opprettes fra (KT-U6), med ID-ene i formen 8-4-4-4-12, og Catenda-prosjektet
+ * fra webhooken. Saken kobles til den i transaksjonen, og ingen ny topic lages.
  */
 export interface Opprettelsesvalg {
-  topic?: { board: string; topic: string; nummer: number | null };
+  topic?: { catendaProsjekt: string; board: string; topic: string; nummer: number | null };
 }
 
 /**
@@ -318,6 +318,7 @@ export async function opprettSak<A>(
         .input('catenda_board_id', sql.NVarChar(100), topic?.board ?? null)
         .input('catenda_topic_id', sql.NVarChar(100), topic?.topic ?? null)
         .input('catenda_topic_nummer', sql.Int, topic?.nummer ?? null)
+        .input('catenda_prosjekt_id', sql.UniqueIdentifier, topic?.catendaProsjekt ?? null)
         .input('kontraktsteam', sql.NVarChar(sql.MAX), kontraktsteamSomJson(kontekst.kontraktsteam))
         .output('sak_id', sql.NVarChar(36))
         .output('event_id', sql.NVarChar(36))

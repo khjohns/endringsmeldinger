@@ -23,6 +23,7 @@ import {
 } from '../datalag.ts';
 import { enGang, tidsavbrudd, vedNesteLaan } from './forbindelse.ts';
 import {
+  IngenTopicBoard,
   KommandoIdBrukt,
   LaasIkkeGitt,
   opprettSak,
@@ -31,6 +32,7 @@ import {
   SakFinnesIkke,
   SkrivingAvvist,
   skrivHendelse,
+  TopicHarSak,
   UgyldigKommando,
   Versjonskonflikt,
   type Skriveutfall,
@@ -370,6 +372,110 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
         )
       );
       expect(svar).toEqual({ nummer: UGYLDIG, melding: 'Topicens nummer er gitt uten topicen' });
+    });
+
+    // #2858, del A: om topicen står på prosjektets topicboard, avgjøres i
+    // `koe_sikkerhet.prosjekt_med_topicboard`, med Catenda-prosjektet fra webhooken. Kilde:
+    // KT-U6 (saken kobles til topicen den opprettes fra) og prosjektgrensen i CLAUDE.md.
+    describe('topicen saken opprettes fra (#2858)', () => {
+      const INGEN_BOARD = 51412;
+      const kobling = async (prosjekt: string) =>
+        (
+          await base.pool
+            .request()
+            .input('p', prosjekt)
+            .query<{ catendaProsjekt: string; board: string }>(
+              `SELECT LOWER(CONVERT(nvarchar(36), catenda_project_id)) AS catendaProsjekt,
+                      LOWER(CONVERT(nvarchar(36), topic_board_id)) AS board
+                 FROM koe.catenda_project_configs WHERE internal_project_id = @p`
+            )
+        ).recordset[0];
+      const fraTopic = (topic: { catendaProsjekt: string; board: string; topic: string }) =>
+        opprettSak(
+          kjoeretid.pool,
+          te,
+          ny(),
+          { format: 1, data: SAK_OPPRETTET },
+          { topic: { ...topic, nummer: 1 } }
+        );
+
+      it('kontrollsak: en topic på prosjektets board i prosjektets Catenda-prosjekt gir saken, koblet til topicen', async () => {
+        const topic = randomUUID();
+        const rad = await fraTopic({ ...(await kobling(P1)), topic });
+        expect(rad.sak_id).toMatch(UUID_SMAA);
+        await expect(fraTopic({ ...(await kobling(P1)), topic })).rejects.toBeInstanceOf(
+          TopicHarSak
+        );
+      });
+
+      it.each([
+        [
+          'et annet Catenda-prosjekt',
+          async () => ({
+            ...(await kobling(P1)),
+            catendaProsjekt: (await kobling(P2)).catendaProsjekt,
+          }),
+        ],
+        [
+          'et annet prosjekts board',
+          async () => ({ ...(await kobling(P1)), board: (await kobling(P2)).board }),
+        ],
+        [
+          'boardet med store bokstaver',
+          async () => {
+            const k = await kobling(P1);
+            return { ...k, board: k.board.toUpperCase() };
+          },
+        ],
+      ])('en topic fra %s gir ingen sak (51412)', async (_n, hent) => {
+        const valg = { ...(await hent()), topic: randomUUID() };
+        await expect(fraTopic(valg)).rejects.toBeInstanceOf(IngenTopicBoard);
+        // Kontrollsak: samme topic på riktig board gir saken.
+        expect((await fraTopic({ ...(await kobling(P1)), topic: valg.topic })).sak_id).toMatch(
+          UUID_SMAA
+        );
+      });
+
+      it('koble_topic avviser selv et board som ikke er prosjektets, også uten Catenda-prosjektet', async () => {
+        const koble = (board: string, catendaProsjekt: string | null) =>
+          avvisningMedMelding(
+            base.pool
+              .request()
+              .input('sak_id', sql.NVarChar(36), randomUUID())
+              .input('prosjekt_id', sql.NVarChar(100), P1)
+              .input('catenda_board_id', sql.NVarChar(100), board)
+              .input('catenda_topic_id', sql.NVarChar(100), randomUUID())
+              .input('catenda_topic_nummer', sql.Int, 1)
+              .input('catenda_prosjekt', sql.UniqueIdentifier, catendaProsjekt)
+              .execute('koe_api.koble_topic')
+          );
+        const p1 = await kobling(P1);
+        const avvist = {
+          nummer: INGEN_BOARD,
+          melding: 'Topicen står ikke på prosjektets topic-board for nye saker',
+        };
+        expect(await koble((await kobling(P2)).board, p1.catendaProsjekt)).toEqual(avvist);
+        expect(await koble(p1.board, null)).toEqual(avvist);
+        // Kontrollsak: riktig board kommer forbi kontrollen og stopper på saken som ikke finnes.
+        expect((await koble(p1.board, p1.catendaProsjekt))?.nummer).not.toBe(INGEN_BOARD);
+      });
+
+      it('bare koe_sikkerhet.prosjekt_med_topicboard avgjør om boardet er prosjektets, og modulene som leser topicboardet, står med en grunn', async () => {
+        const LESER_TOPICBOARDET: Record<string, string> = {
+          'koe_sikkerhet.prosjekt_med_topicboard': 'hjemmet',
+          'koe_api.hent_jobb': 'bare som navnet på en kolonne i svaret',
+          'koe_api.opprett_sak':
+            'avviser et prosjekt uten board og fryser boardet i jobben (KT-U4)',
+          'koe_api.registrer_behandling':
+            'boardet for kommentaren, som også kan være boardet i topickoblingen (#972 punkt 8)',
+          'koe_drift.registrer_prosjekt': 'skriver koblingen',
+        };
+        const svar = await base.pool.request().query<{ navn: string }>(
+          `SELECT OBJECT_SCHEMA_NAME(object_id) + N'.' + OBJECT_NAME(object_id) AS navn
+               FROM sys.sql_modules WHERE definition LIKE N'%topic[_]board[_]id%' ORDER BY 1`
+        );
+        expect(svar.recordset.map((r) => r.navn)).toEqual(Object.keys(LESER_TOPICBOARDET).sort());
+      });
     });
   });
 
