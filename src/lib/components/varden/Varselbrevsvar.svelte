@@ -140,8 +140,8 @@
       : null;
   const besvart = (v: VarseletAlene) => harStandpunkt(varselvalget(valg, v.id), v);
   // Hva som stilles, er påkrevd og valgfritt i svaret på hvert varsel, lest av kjernen med de
-  // samme kontrollene som sendingen (#2840, som `Varselsvar`). Et varsel BH ikke har tatt stilling
-  // til, har ikke noe svar i brevet, og spørsmålene til det er valgfri.
+  // samme kontrollene som sendingen (#2840, som `Varselsvar`). Et varsel uten standpunkt har
+  // ikke noe lag, og spørsmålene til det er valgfri.
   const lagene = $derived(
     new Map(
       varslene.filter(besvart).map((v) => {

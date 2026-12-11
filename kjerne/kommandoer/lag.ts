@@ -195,11 +195,10 @@ export type LagPaaVarsleneIKravet = Utkastlag<never, Varselspoersmaal> & {
 
 /**
  * Spørsmålene i svaret bare på varslene i vederlagskravet `utkast` gjelder (`Utkastlag`-formen,
- * #2840), lest av de samme kontrollene som sendingen (`feilIVurderingeneBarePaaVarselet`). Byggherren
- * svarer på postene byggherren vil ta stilling til (VS-U96 punkt 38), så spørsmålene til en post
- * svaret ikke har, er valgfri. For en post svaret har, er et spørsmål valgfri når det ikke ville vært
- * ubesvart med et tomt svar på posten, som varselet etter § 34.3.3 (VS-U57). `null` når svaret ikke
- * er et svar bare på varslene i kravet.
+ * #2840), lest av de samme kontrollene som sendingen (`feilIVurderingeneBarePaaVarselet`). `valgfri`
+ * er spørsmålene til en post svaret ikke har (VS-U96 punkt 38), og for en post svaret har, de som
+ * ikke ville vært ubesvart med et tomt svar på posten (VS-U57). `null` når svaret ikke er et svar
+ * bare på varslene i kravet.
  */
 export function lagForSvaretBarePaaVarslene(
   utkast: Svarutkast,
