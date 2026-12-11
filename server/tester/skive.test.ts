@@ -315,9 +315,9 @@ describe.skipIf(!TESTBASE_URL)(
       // Journalen i basen: kjernens rader, med aktøren fra sesjonen.
       const journal = await journalen(sakId);
       expect(journal.map((r) => [r.versjon, r.event_type, r.format])).toEqual([
-        [1, 'sak_opprettet', 2],
-        [2, 'dokument_registrert', 2],
-        [3, 'dokument_registrert', 2],
+        [1, 'sak_opprettet', 3],
+        [2, 'dokument_registrert', 3],
+        [3, 'dokument_registrert', 3],
       ]);
       const [, g, v] = journal;
       expect(g.event_id).toBe(forhold.kropp.event_id);
@@ -326,6 +326,11 @@ describe.skipIf(!TESTBASE_URL)(
         expect(rad.aktor_id).toBe(o.te.id);
         expect(rad.aktor_rolle).toBe('TE');
         expect(rad.aktor_team_id).toBe(o.prosjekt.teTeam.replaceAll('-', ''));
+        // LV-U100: ordene rundt brevteksten er lagret med brevet og leses tilbake fra basen.
+        expect(rad.data.rammetekst).toMatchObject({
+          dato: { etikett: 'Dato:' },
+          vaar: { etikett: 'Vår ref.:', verdier: [rad.data.merking] },
+        });
       }
       expect((g.data.krav as Record<string, unknown>[])[0]).toMatchObject({
         spor: 'forhold',
