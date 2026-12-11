@@ -272,7 +272,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       // VS-U113: svaret bare på varselet sendes fra løsningen.
       'spor/vederlag/kommando.ts:varselForKravposteneISvaret',
       // VS-U121: svaret på kravet sendes fra løsningen.
-      'spor/vederlag/kommando.ts:utenRegistrertVarsel',
+      'spor/vederlag/utledning.ts:utenRegistrertVarselForPosten',
       'spor/vederlag/kommando.ts:kravetErDetFoersteVarselet',
       'spor/vederlag/kommando.ts:kunnskapsdatoen',
       // MM-U70: datoen for varselet et krav viser til, etter TEs rettinger.
@@ -317,11 +317,14 @@ export const UTLEDNINGEN: Lesbar[] = [
     'spor/vederlag/utledning.ts',
     'relasjon',
     'varseletForKravposten',
-    [
-      'utledning/utled.ts:utledSporene',
-      'spor/vederlag/kommando.ts:varselForKravposteneISvaret',
-      'spor/vederlag/kommando.ts:utenRegistrertVarsel',
-    ],
+    ['utledning/utled.ts:utledSporene', 'spor/vederlag/kommando.ts:varselForKravposteneISvaret'],
+  ],
+  // VS-U121: kravpostene i svaret på kravet uten registrert varsel.
+  [
+    'spor/vederlag/utledning.ts',
+    'relasjon',
+    'utenRegistrertVarselForPosten',
+    ['spor/vederlag/kommando.ts:utenRegistrertVarsel'],
   ],
   ['utledning/kontroller.ts:kontrollerRettingene(elementer)', 'relasjon', '*'],
   [

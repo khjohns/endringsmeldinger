@@ -316,8 +316,11 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   med prisnummer har det i parentes i raden. En post med bare et tilbud har bare raden. En post
   etter en beregningsregel har sitt punkt under tabellen, med varselet og anslaget eller
   overslaget. Setningen om tilbudet etter punkt 34.2.1 står sist. Tabellen har navnet fra overskriften over den.
-- **Partens tekst under et punkt** i brevet og PDF-en står med innrykk (16 px, `--spacing-4`).
-  Har punktet låst tekst, står ledeteksten «Begrunnelse» over den, dempet og i halvfet (V4 i
+- **Ingen innrykk på forklaringer.** En forklaring eller begrunnelse står aldri med innrykk eller
+  venstrelinje, i noe brev, verken i visningen eller i PDF-en: partens tekst under et punkt,
+  beskrivelsen av en kravpost og byggherrens begrunnelse står i margen som resten av punktet
+  (oppdragsgiver 11.12 i [#2857](https://github.com/khjohns/endringsmeldinger/issues/2857)).
+- **Partens tekst under et punkt** står i margen. Har punktet låst tekst, står ledeteksten «Begrunnelse» over den, dempet og i halvfet (V4 i
   [prototypen for brevform C](../docs/design/prototyper/brevform-c.html)). Under overskriften
   «Begrunnelse» i kravet og i punktet «Forbehold» er overskriften og løsningens tekst ledeteksten
   (V11, [LV-U81](../docs/plans/vedtak.md#lv-u81)). Et brev uten punkter, som påberopelsen, har
@@ -548,7 +551,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   har fortsatt nummeret per varsel (U-8 i BF-37).
   Punktet som venter på svar, har blekkstreken til venstre, og
   spørsmålet har brødtekstens størrelse (oppdragsgiver 05.12, #2696). En åpen post eller frist
-  i punktet er innfelt i `--surface-inset`, uten egen strek. Skjemaet slutter med navnet brevet har på plassen til underskriften, uten hilsen, eller med ingenting når brevhodet ikke har et navn (LV-U90, svar A i [#2701](https://github.com/khjohns/endringsmeldinger/issues/2701)). «Tilbake» står over arket, på samme sted i
+  i punktet er innfelt i `--surface-inset`, uten egen strek. Skjemaet slutter med «Med vennlig hilsen» og navnet brevet har på plassen til underskriften, som brevet og PDF-en, eller med ingenting når brevhodet ikke har et navn (LV-U90, svar A i [#2701](https://github.com/khjohns/endringsmeldinger/issues/2701), LV-U25, svar A 11.12 i [#2857](https://github.com/khjohns/endringsmeldinger/issues/2857#issuecomment-7625639884)). Hilsenen er `HILSENEN` i `kjerne/frosset/brevhode.ts`. «Tilbake» står over arket, på samme sted i
   skjemaet og brevkontrollen, og stegviseren («Skriv brevet», «Kontroller og send») øverst i
   panelet. Panelet med hovedlinjene heter «Punktene i brevet», og tidslinja står under det som
   før, selv om prototypen ikke viser den. Det erstatter det gule hodet på utkastkortet og arbeidsraden (`Utkastrad`) når det

@@ -72,7 +72,8 @@ export const SKJEMA = haerdet({
   ingenInnsigelse: 'Ingen innsigelse.',
   ikkeGittEllerForSent: 'Du gjør gjeldende at varselet ikke ble gitt eller kom for sent.',
   gjoerGjeldendeVarsel: 'Varselet ble ikke gitt eller kom for sent',
-  // Svaret på varselet som står alene (VS-U77 punkt 31, S-16).
+  // Svaret på varselet som står alene (VS-U77 punkt 31, S-16), og på kravposten med et registrert
+  // varsel (VS-U121).
   varseletKomForSent: 'Du gjør gjeldende at varselet kom for sent.',
   gjoerGjeldendeForSent: 'Varselet kom for sent',
   ingenInnsigelseLikevel: 'Ingen innsigelse likevel',
@@ -190,8 +191,8 @@ const VARSELNAVNET = {
 } as const satisfies Record<SvarbarVarselhjemmel, string>;
 
 /**
- * Ordene for innsigelsen mot varselet, med `ikkeGitt` for innsigelsen etter § 34.4 i svaret på
- * kravposten (VS-U77 punkt 31).
+ * Ordene for innsigelsen mot varselet, med `ikkeGitt` når innsigelsen etter § 34.4 sier at
+ * varselet «ikke ble gitt eller kom for sent», som kjernen leser det (VS-U121).
  */
 export const innsigelsesordene = (hjemmel: SvarbarVarselhjemmel, ikkeGitt = true) =>
   hjemmel === '34.4' && ikkeGitt ? 'ikke ble gitt eller kom for sent' : 'kom for sent';

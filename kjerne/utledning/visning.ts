@@ -21,6 +21,7 @@ import {
   sakstittelen,
 } from '../format/leser.ts';
 import { ulikeVirkninger, virkninger } from '../frosset/standpunkt.ts';
+import { innsigelsenSierIkkeGitt } from '../frosset/brevtekst.ts';
 import { kravpostvarsleneIKravet } from '../spor/vederlag/utledning.ts';
 import { sakenNaa } from './rettingen.ts';
 import { kravposterI, varselhjemmel, varseletPostenViserTil } from '../spor/vederlag/format.ts';
@@ -201,6 +202,22 @@ export const BETEGNELSER = [
 ] as const;
 
 export type Betegnelse = (typeof BETEGNELSER)[number];
+
+/**
+ * Om innsigelsen mot varselet etter § 34.4 for kravposten `betegnelse` i brevet `dokument` sier at
+ * varselet «ikke ble gitt eller kom for sent», og ikke «kom for sent», slik brevteksten leser ordene
+ * i brevet (`innsigelsenSierIkkeGitt`, MM-U50, VS-U121). Skjemaet, visningen og aksepten bruker
+ * ordene herfra.
+ */
+export const ikkeGittIBrevet = (
+  u: Pick<Utledning, 'journal'>,
+  dokument: string,
+  betegnelse: string
+): boolean =>
+  innsigelsenSierIkkeGitt(
+    [...dokumenterI(u.journal)].find((d) => d.id === dokument)?.brevtekst,
+    betegnelse
+  );
 
 /** Sporet har et varsel løsningen kjenner (OV-U5), uavhengig av betegnelsen (MM-U30, MM-U37). */
 export const harVarsel = (u: Utledning, spor: Spor): boolean =>

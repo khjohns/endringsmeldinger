@@ -426,3 +426,4 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U108](../../plans/vedtak.md#vs-u108) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [VS-U109](../../plans/vedtak.md#vs-u109) | — | BF-37 te-har-varslet | BF-14, BF-20 |
 | [VS-U110](../../plans/vedtak.md#vs-u110) | — | BF-37 te-har-varslet | BF-14, BF-20 |
+| [VS-U121](../../plans/vedtak.md#vs-u121) | — | — | BF-14 |
