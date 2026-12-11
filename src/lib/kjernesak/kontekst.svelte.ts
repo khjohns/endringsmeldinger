@@ -5,7 +5,7 @@
  */
 
 import { getContext, setContext } from 'svelte';
-import { SvelteSet } from 'svelte/reactivity';
+import { createSubscriber, SvelteSet } from 'svelte/reactivity';
 import { ApiError } from '#lib/api/client.ts';
 import { BREVFELTENE, type ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import {
@@ -233,6 +233,17 @@ export function avvisningFoerBrevet(brev: Brev | Programfeil): Error | null {
     : new Error(aarsak);
 }
 
+/**
+ * Pausene før leveringen hentes på nytt mens et brev i saken venter på leveringen til Catenda,
+ * om lag to minutter i alt (#2856). Etter siste pause hentes den først når saken lastes igjen.
+ */
+export const LEVERINGSPAUSENE_MS: readonly number[] = [
+  2_000, 3_000, 5_000, 10_000, 10_000, 15_000, 15_000, 20_000, 20_000, 30_000,
+];
+
+const venterPaaLevering = (s: LastetKjernesak | null) =>
+  !!s?.leveringsoppdrag.some((o) => o.levert === null && !o.stanset);
+
 export function lagKjernesak(valg: Kjernesakvalg) {
   const { sakId } = valg;
   const hent = valg.hent ?? hentKjernesakMedMerking;
@@ -263,6 +274,43 @@ export function lagKjernesak(valg: Kjernesakvalg) {
   let lastinger = 0;
   let gjeldende: Promise<boolean> = Promise.resolve(false);
   let lastefeil: string | null = null;
+
+  // Leveringen følges bare mens noe i visningen leser saken, og bare leveringsoppdragene byttes,
+  // så journalen, feilen og skjemaene står urørt (#2856).
+  let leveringenFoelges = false;
+  let leveringsforsoek = 0;
+  let leveringstidtaker: ReturnType<typeof setTimeout> | undefined;
+
+  function foelgLeveringen() {
+    if (!leveringenFoelges || leveringstidtaker !== undefined || !venterPaaLevering(sak)) return;
+    const pause = LEVERINGSPAUSENE_MS[leveringsforsoek];
+    if (pause !== undefined) leveringstidtaker = setTimeout(hentLeveringen, pause);
+  }
+
+  async function hentLeveringen() {
+    leveringsforsoek++;
+    const nr = lastinger;
+    try {
+      const hentet = await hent(sakId, valg.prosjektId);
+      // En lasting som startet etter denne, har nyere opplysninger.
+      if (nr === lastinger && sak) sak.leveringsoppdrag = hentet.leveringsoppdrag;
+    } catch {
+      // Et forsøk som feiler, teller mot taket.
+    }
+    leveringstidtaker = undefined;
+    foelgLeveringen();
+  }
+
+  const lesSaken = createSubscriber(() => {
+    leveringenFoelges = true;
+    leveringsforsoek = 0;
+    foelgLeveringen();
+    return () => {
+      leveringenFoelges = false;
+      clearTimeout(leveringstidtaker);
+      leveringstidtaker = undefined;
+    };
+  });
 
   const bekreftetLest = new SvelteSet<string>();
   const paagaaendeLesinger = new SvelteSet<string>();
@@ -312,6 +360,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
       utdatert = null;
       // Et usikkert utfall står til «Prøv igjen» har fått svar (#816).
       feil = staaende();
+      foelgLeveringen();
       return true;
     } catch (e) {
       if (nr !== lastinger) return gjeldende;
@@ -503,6 +552,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
       if (utfall.lagret || erKvittertBrevMangler(utfall.feil)) {
         ventende = null;
         sistSendteHendelse = utfall.lagret ? utfall.svar.event_id : null;
+        leveringsforsoek = 0;
         // Et nyere kall som feilet, gir utfallet uten å vite om lagringen.
         if (!(await last(true))) {
           utdatert = { fordi: IKKE_LASTET, aarsak: lastefeil };
@@ -543,7 +593,12 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     get part() {
       return part;
     },
+    /**
+     * Saken slik den sist ble hentet. Mens en effekt leser den og et brev venter på leveringen
+     * til Catenda, hentes leveringen på nytt etter `LEVERINGSPAUSENE_MS` (#2856).
+     */
     get sak() {
+      lesSaken();
       return sak;
     },
     /**
