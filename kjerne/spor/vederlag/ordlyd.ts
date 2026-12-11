@@ -72,7 +72,7 @@ export const VEDERLAGSKRAVETS_ORDLYD = {
     `Totalentreprenøren krever ${medKravposter ? 'i tillegg ' : ''}særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for ${PRODUKTIVITET}.`,
   /** OV-U106: uten fast sum sier kravbrevet oppgjørsformen for posten i stedet for beløpet. */
   saerskiltEtterRegel: (regel: 'enhetspriser' | 'regningsarbeid', medKravposter: boolean) =>
-    `Totalentreprenøren krever ${medKravposter ? 'i tillegg ' : ''}særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for ${PRODUKTIVITET}, gjort opp ${regel === 'enhetspriser' ? 'etter kontraktens enhetspriser etter NS 8407 punkt 34.3.1' : 'som regningsarbeid etter NS 8407 punkt 34.4 og punkt 30'}.`,
+    `Totalentreprenøren krever ${medKravposter ? 'i tillegg ' : ''}særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for ${PRODUKTIVITET}, gjort opp ${regel === 'enhetspriser' ? 'etter kontraktens enhetspriser etter NS 8407 punkt 34.3.1' : 'som regningsarbeid etter NS 8407 punkt 30 og 34.4'}.`,
   trukketSaerskilt: (brev: string) =>
     `Totalentreprenøren trekker kravet om særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd, fremsatt i ${brev}.`,
   tilbudtePoster: (poster: string[]) =>

@@ -101,28 +101,22 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     });
   };
 
-  it('skriver kravpostens betegnelse og fortsettelse fra samme kilde som låst tekst (MM-U57, KA-U53)', () => {
+  it('skriver kravposten etter en beregningsregel som et punkt med posten i overskriften (MM-U57, KA-U53, #2857)', () => {
     const brev = kravMedRegning();
     const avsnitt = brevtekstI(brev);
     const post = avsnitt?.find((a) => a.punkt === 'P1');
-    expect(post?.oppbygning).toEqual({
-      art: 'avsnitt',
-      deler: [
-        {
-          art: 'kravpost',
-          betegnelse: 'P1',
-          fortsettelse: expect.stringMatching(
-            /^ Ny fundamentering\. Totalentreprenøren krever at P1 gjøres opp som regningsarbeid/
-          ),
-        },
-      ],
-    });
-    // Den låste teksten er betegnelsen og fortsettelsen fra delene.
-    expect(post?.laast).toMatch(/^P1 Ny fundamentering\. Totalentreprenøren krever at P1/);
-    expect(les(brev).art).toBe('dokument');
-    expect(punkteneMedBegrunnelse(avsnitt!).find((p) => p.punkt === 'P1')?.kravpost).toContain(
-      'P1 Ny fundamentering'
+    expect(post?.overskrift).toBe('2. P1 Ny fundamentering (regningsarbeid)');
+    // Avsnittet under overskriften er en vanlig tekst, uten en del for kravposten.
+    expect(post).not.toHaveProperty('oppbygning');
+    expect(post?.laast).toMatch(
+      /^2\. P1 Ny fundamentering \(regningsarbeid\)\n\nTotalentreprenøren krever at P1/
     );
+    expect(les(brev).art).toBe('dokument');
+    expect(punkteneMedBegrunnelse(avsnitt!).find((p) => p.punkt === 'P1')).toEqual({
+      punkt: 'P1',
+      overskrift: '2. P1 Ny fundamentering (regningsarbeid)',
+      foerstIPunktet: '2. P1 Ny fundamentering (regningsarbeid)',
+    });
   });
 
   it('skriver tabellen under overskriften i svaret fra samme kilde som låst tekst (MM-U57, LV-U2)', () => {
@@ -166,16 +160,19 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     ).toMatchObject({ art: 'ukjent', grunn: expect.stringContaining('ulike saker') });
   });
 
-  it('leser kravpostens plass og tekst fra delene i punktet (KA-U53, LV-U71)', () => {
+  it('leser kravpostens plass og tekst fra delene i et punkt med en del for kravposten (KA-U53, LV-U71)', () => {
     const brev = kravMedRegning();
     const avsnittene = tekst(brev);
     const post = avsnittene.find((a) => a.punkt === 'P1')!;
-    expect(punkteneMedBegrunnelse([post])[0].kravpost).toMatch(/^P1 Ny fundamentering/);
+    // Brevet løsningen skriver nå, har posten i overskriften og ingen del for kravposten (#2857).
+    expect(punkteneMedBegrunnelse([post])[0]).not.toHaveProperty('kravpost');
+    const utenOverskrift = { ...post };
+    delete utenOverskrift.overskrift;
     const endret = medFormat2(brev, {
       brevtekst: avsnittene.map((a) =>
         a === post
           ? {
-              ...post,
+              ...utenOverskrift,
               laast: 'Arbeidspost 1: Fundamentet endres.',
               oppbygning: {
                 art: 'avsnitt',
@@ -313,12 +310,11 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
   it('i format 1: en overskrift som ikke står først, gjør saken ikke forstått (LV-U70, MM-U2)', () => {
     const brev = somFormat1(sakMedKrav().journal[2]!);
     expect(les(brev).art).toBe('dokument');
-    const [foerste, ...resten] = tekst(brev);
-    expect(foerste.overskrift).toBeDefined();
-    brev.data.brevtekst = [
-      { ...foerste, laast: `Kravet gjelder peling.\n\n${foerste.laast}` },
-      ...resten,
-    ];
+    const brevtekst = tekst(brev);
+    const medOverskrift = brevtekst.find((a) => a.overskrift !== undefined)!;
+    brev.data.brevtekst = brevtekst.map((a) =>
+      a === medOverskrift ? { ...a, laast: `Kravet gjelder peling.\n\n${a.laast}` } : a
+    );
     expect(les(brev)).toMatchObject({
       art: 'ukjent',
       grunn: expect.stringContaining('overskriften i et avsnitt i brevteksten står ikke først'),

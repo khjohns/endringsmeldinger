@@ -20,6 +20,7 @@ import {
   MOT,
   PAABEROPELSE,
   SLUTTFRISTEN_20,
+  fristforlengelse,
   laast,
   sak,
   svar,
@@ -399,7 +400,10 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     const krav = s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
     expect(laast(krav)).toEqual([
       'Kravet er svar på byggherrens forespørsel etter NS 8407 punkt\u00a033.6.2 i brev K201-KOE-017-02 av 3. oktober 2026.',
-      ...SLUTTFRISTEN_20,
+      // #2857: «NS 8407» står bare første gang i brevet.
+      '1. Varselet om fristforlengelse\n\nTotalentreprenøren varsler krav om fristforlengelse etter punkt\u00a033.4.',
+      fristforlengelse(2),
+      '3. Begrunnelse',
     ]);
     const kravId = s.krav('frist');
     expect(

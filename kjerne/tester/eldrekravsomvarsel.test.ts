@@ -164,7 +164,7 @@ describe('punkt 1 i #2766: et eldre krav lagt til etter kravet (A1 og A2 i #2509
 
   it('brevet for K4 sier at kravet er varselet, og kontrollen holder K4 gyldig (A1)', () => {
     const { s, k4, brevet } = medEldreKravEtterKravet();
-    expect(brevet).toContain('Kravet er varsel før regningsarbeidet settes i gang');
+    expect(brevet).toContain('Kravet er også varsel før regningsarbeidet settes i gang');
     const u = s.u();
     expect(u.forstaatt).toBe(true);
     expect(u.utenVirkning.map((x) => x.element)).not.toContain(k4);
@@ -460,7 +460,7 @@ describe('punkt 3 i #2766: svaret bare på varselet i en kravversjon som ikke se
 
   it('kontrollsak: med P1 til fast sum i E1 er K1 varselet, og svaret bare på varselet godtas', () => {
     const { s, k1, brevet } = medEldreKrav('tilbud');
-    expect(brevet).toContain('Kravet er varsel før regningsarbeidet settes i gang');
+    expect(brevet).toContain('Kravet er også varsel før regningsarbeidet settes i gang');
     const u = s.u();
     const p = postenI(u, k1);
     expect(varseletForKravposten(sakenNaa(u), kravversjonen(u, k1), p)).toBe(k1);

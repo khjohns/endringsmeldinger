@@ -429,7 +429,7 @@ describe('et krav fra løsningen samme dag som rettingen av et eldre krav til de
 
   it('er K2 rettet til dagen kravet sendes, er kravet selv varselet i brevet og i saken', () => {
     const { tekst, u } = kravetSammeDag('2026-10-05');
-    expect(tekst).toContain('Kravet er varsel før regningsarbeidet settes i gang');
+    expect(tekst).toContain('Kravet er også varsel før regningsarbeidet settes i gang');
     expect(varseleneIEldreKrav(sakenNaa(u))).toEqual([]);
   });
 

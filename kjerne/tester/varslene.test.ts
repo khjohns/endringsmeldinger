@@ -1806,8 +1806,8 @@ describe('varselet etter punkt 34.3.3 og 34.4 som står alene (VS-U48, VS-U52, V
     sendt: '2026-09-28',
     dokumentasjon: [randomUUID()],
   });
-  const varselRegning = 'Kravet er varsel før regningsarbeidet settes i gang';
-  const varselEnhetspriser = 'Kravet er varsel om justering av enhetsprisene';
+  const varselRegning = 'Kravet er også varsel før regningsarbeidet settes i gang';
+  const varselEnhetspriser = 'Kravet er også varsel om justering av enhetsprisene';
   const paaberopt = () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
@@ -1873,7 +1873,7 @@ describe('varselet etter punkt 34.3.3 og 34.4 som står alene (VS-U48, VS-U52, V
     ).join(' ');
     expect(tekst).not.toContain(varselRegning);
     expect(tekst).toContain(
-      `Varselet før regningsarbeidet settes i gang (NS 8407 punkt\u00a034.4) for arbeidet «${ARBEIDET}» ble gitt i brev K201-KOE-017-02 av 3. oktober 2026.`
+      `Varselet før regningsarbeidet settes i gang (punkt\u00a034.4) for arbeidet «${ARBEIDET}» ble gitt i brev K201-KOE-017-02 av 3. oktober 2026.`
     );
     // Kontrollsak: varselet etter punkt 34.4 krever ikke valget for justeringen av enhetsprisene.
     expect(tekst).toContain(varselEnhetspriser);
@@ -1923,7 +1923,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
     sendt,
     dokumentasjon: [randomUUID()],
   });
-  const varselRegning = 'Kravet er varsel før regningsarbeidet settes i gang';
+  const varselRegning = 'Kravet er også varsel før regningsarbeidet settes i gang';
   const paaberopt = () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
@@ -1948,7 +1948,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
     ).join(' ');
     expect(tekst).not.toContain(varselRegning);
     expect(tekst).toContain(
-      `Varselet før regningsarbeidet settes i gang (NS 8407 punkt\u00a034.4) for arbeidet «${ARBEIDET}» ble gitt i brev K201-KOE-017-03 av 4. oktober 2026.`
+      `Varselet før regningsarbeidet settes i gang (punkt\u00a034.4) for arbeidet «${ARBEIDET}» ble gitt i brev K201-KOE-017-03 av 4. oktober 2026.`
     );
     const post = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[1]!;
     expect(post.varsel, 'kravposten viser til varselet, ikke omvendt (VS-U54)').toEqual({
@@ -2219,7 +2219,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
       nyId: randomUUID,
     });
 
-    it('dokumentet står som et eget registrert varsel før kravet, kravposten viser til det, og kravet legger det ved og sier at TE opplyser det (VS-U51, VS-U53, VS-U54)', () => {
+    it('dokumentet står som et eget registrert varsel før kravet, kravposten viser til det, og kravet legger det ved og sier hvor varselet ble gitt (VS-U51, VS-U53, VS-U54)', () => {
       const s = paaberopt();
       const varsel = dokument();
       const foer = s.journal.length;
@@ -2247,7 +2247,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
       expect(laast(krav)).toEqual(
         expect.arrayContaining([
           expect.stringContaining(
-            'Totalentreprenøren opplyser at varselet før regningsarbeidet settes i gang (NS 8407 punkt\u00a034.4) ble gitt i totalentreprenørens brev av 25. september 2026, som er vedlagt.'
+            'Varselet før regningsarbeidet settes i gang (NS 8407 punkt\u00a034.4) ble gitt i totalentreprenørens brev av 25. september 2026. Brevet er vedlagt.'
           ),
           `Brevet har vedlegg: «${vedlegg}.pdf».`,
         ])
@@ -2267,7 +2267,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
         ])
       );
       const tekst = laast(krav).join(' ');
-      expect(tekst.match(/Totalentreprenøren opplyser at/g)).toHaveLength(2);
+      expect(tekst.match(/Brevet er vedlagt\./g)).toHaveLength(2);
       expect(tekst.match(new RegExp(varselRegning, 'g')), 'P2 er varsel for seg').toHaveLength(1);
       expect((krav.data.dokumentasjon ?? []) as Data[]).toHaveLength(2);
     });
@@ -2344,7 +2344,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
       expect(
         laast(krav)
           .join(' ')
-          .match(/Totalentreprenøren opplyser at/g)
+          .match(/Brevet er vedlagt\./g)
       ).toHaveLength(3);
       expect(s.u().forstaatt, JSON.stringify(s.u().begrensninger)).toBe(true);
       // G-1 i BF-52: lesningen av varslene har arbeidet fra kravposten som viser til hvert.

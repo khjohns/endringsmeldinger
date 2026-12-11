@@ -321,6 +321,8 @@ export const FRISTKRAV = {
   varsel: { sendt: '2026-09-28', ...SOM_BREV, dokumentasjon: [VARSELBREVET] },
   utdypning: 'Pelingen tar fire uker lenger.',
 };
+/** V12 i brevform C og #2857: innledningen i vederlagskravet, med «eks. mva.» én gang i brevet. */
+export const VEDERLAGSKRAVET = `Totalentreprenøren krever justering av vederlaget ${I_SAKEN}. Beløpene i brevet er eks. mva.`;
 /** KA-U74, KA-U79: den faste innledningen i fristkravet. */
 export const FRISTKRAVET =
   'Totalentreprenøren krever fristforlengelse etter punkt\u00a033.6.1 for fristene under. Antall dager gjelder hver frist for seg.';
