@@ -265,7 +265,7 @@ describe('datoen i vederlagskravet (BF-48 variant B)', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     const brevet = await screen.findByRole('article', { name: /^Krav om vederlagsjustering/ });
     expect(tekst(brevet)).toContain(
-      'Totalentreprenøren varsler særskilt etter NS 8407 punkt 34.1.3 tredje ledd. Totalentreprenøren oppgir å ha blitt klar over at utgiftene ville påløpe 28. september 2026.'
+      'Totalentreprenøren varsler særskilt etter punkt 34.1.3 tredje ledd. Totalentreprenøren oppgir å ha blitt klar over at utgiftene ville påløpe 28. september 2026.'
     );
   });
 
