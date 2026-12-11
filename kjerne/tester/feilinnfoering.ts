@@ -6651,9 +6651,14 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2177k',
     feilklasse:
-      'oppgivelsen i svaret på kravposten gjengir innsigelsen i svaret på varselet med andre ord enn brevet brukte (MM-U50, VS-U77 punkt 31, #2177)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['iSvaretPaaVarselet ? ORD.komForSent : forSent', 'forSent']],
+      'oppgivelsen i svaret på kravposten gjengir innsigelsen i svaret på varselet med andre ord enn brevet brukte (MM-U50, VS-U121, #2177, #2863)',
+    fil: `${K}/frosset/ordlyd.ts`,
+    endringer: [
+      [
+        'om at ${om} kom for sent${iParentes(hjemmel)}',
+        'om at ${om} ikke ble gitt eller kom for sent${iParentes(hjemmel)}',
+      ],
+    ],
     mal: ['svaret på kravposten etter punkt 34.4 kan gi opp innsigelsen'],
   },
   {
@@ -6708,15 +6713,17 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2177g',
     feilklasse:
-      'svaret på varselet etter § 34.4 sier at varselet «ikke ble gitt», som bare svaret på kravposten sier (VS-U77 punkt 31, #2177)',
+      'svaret på kravposten sier at varselet etter § 34.4 «ikke ble gitt eller kom for sent», enda kravet er varselet for posten (VS-U96 punkt 22, VS-U121, #2863)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        "    p.hjemmel === '34.4' && !bareVarselet && poster.some((x) => x.id === p.gjelder)",
-        "    p.hjemmel === '34.4' && !bareVarselet",
+        "  return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, iTeksten);",
+        "  return forSentMedFoelgen(brevtekstI('vederlag'), p.hjemmel === '34.4' ? `${om} ikke ble gitt eller` : om, p.hjemmel, jf, iTeksten);",
       ],
     ],
-    mal: ['etter punkt 34.4 sier brevet at varselet kom for sent'],
+    mal: [
+      'når kravet er varselet for posten, sier svaret på kravposten at varselet etter punkt 34.4 kom for sent',
+    ],
   },
   {
     id: 'F2177h',
@@ -8010,15 +8017,17 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2456m',
     feilklasse:
-      'svaret bare på varselet etter punkt 34.4 sier at varselet «ikke ble gitt», som bare svaret på kravposten sier (VS-U96 punkt 31 og 38, #2456)',
+      'oppgivelsen av innsigelsen etter punkt 34.4 sier at varselet «ikke ble gitt eller kom for sent», enda kravet er varselet for posten (VS-U96 punkt 22, VS-U121, #2863)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        "    p.hjemmel === '34.4' && !bareVarselet && poster.some((x) => x.id === p.gjelder)",
-        "    p.hjemmel === '34.4' && poster.some((x) => x.id === p.gjelder)",
+        "  if (p.iTide && p.hjemmel === '34.4') return ORD.girOppOm(brevet, om, hjemmel);",
+        "  if (p.iTide && p.hjemmel === '34.4') return ORD.girOppOm(brevet, `${om} ikke ble gitt eller`, hjemmel);",
       ],
     ],
-    mal: ['byggherren svarer bare på varselet for postene'],
+    mal: [
+      'VS-U63: har byggherren gjort gjeldende at varselet etter punkt 34.4 kom for sent, er «i tide»',
+    ],
   },
   {
     id: 'F2456n',

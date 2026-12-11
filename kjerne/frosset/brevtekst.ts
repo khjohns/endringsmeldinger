@@ -74,7 +74,6 @@ import {
 } from '../spor/forhold/tekst.ts';
 import { BREVTEKSTEN_I_VEDERLAGET, STANDPUNKTENE_I_VEDERLAGET } from '../spor/vederlag/tekst.ts';
 import { justeringstekst } from '../spor/vederlag/ordlyd.ts';
-import { kravposterI } from '../spor/vederlag/format.ts';
 import { BREVTEKSTEN_I_FRISTEN, STANDPUNKTENE_I_FRISTEN } from '../spor/frist/tekst.ts';
 import {
   FORBEHOLDET,
@@ -100,7 +99,6 @@ import type {
   Hjemmel,
   Kravspor,
   Krav,
-  Kravpost,
   Opplysning,
   Part,
   Spor,
@@ -471,7 +469,7 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
     const videre = iTeksten ? plass !== null && plass > 1 : null;
     const tekst =
       p.art === 'rettidighet'
-        ? rettidighetstekst(p, krav, j, sporet, t, s.bareVarselet, videre)
+        ? rettidighetstekst(p, krav, j, sporet, t, videre)
         : standpunkttekst(p, s, krav, j);
     if (tekst === null) continue;
     const punkt = punktetFor(p, sporet, krav);
@@ -784,11 +782,10 @@ function forSentMedFoelgen(
   om: string,
   hjemmel: Hjemmel,
   jf: string,
-  kom = ORD.komForSent,
   iTeksten?: HjemmelenSist
 ): string {
   const foelgen = sporet.foelgenAvSentVarsel?.[hjemmel]?.(ORD.derfor(iTeksten?.videre ?? false));
-  return ORD.forSent(om, kom, jf, foelgen, iTeksten?.hjemmel, iTeksten?.videre);
+  return ORD.forSent(om, jf, foelgen, iTeksten?.hjemmel, iTeksten?.videre);
 }
 
 /**
@@ -1117,7 +1114,6 @@ function rettidighetstekst(
   j: Journalen,
   sporet: Sporsbrevtekst,
   { saken, nytt }: Pick<Tekst, 'saken' | 'nytt'>,
-  bareVarselet: boolean,
   videre: boolean | null = null
 ): string | null {
   if (utelates(p, { saken, nytt })) return null;
@@ -1131,9 +1127,7 @@ function rettidighetstekst(
         sist?.varselet ?? varseletISvaret(p.hjemmel),
         kravpostenI(krav, p.gjelder).betegnelse
       ),
-      kravposterI(krav),
       { j, saken, nytt },
-      bareVarselet,
       iTeksten
     );
   // Innsigelsen fra et tidligere svar i sporet, som svaret viser til (#1905 punkt 7).
@@ -1155,7 +1149,6 @@ function rettidighetstekst(
       omVarselet,
       p.hjemmel,
       brevet ? ORD.jfInnsigelsen(brevet) : '',
-      undefined,
       iTeksten
     );
   if (brevet) return ORD.girOpp(brevet, omVarselet, sist?.hjemmel);
@@ -1201,45 +1194,31 @@ function varseltekstPaaVarselet(
   t: Pick<Tekst, 'j' | 'saken' | 'nytt'>
 ): string | null {
   if (p.iTide && p.hjemmel !== '34.4' && !innsigelsenFoer(p, t)) return null;
-  return varseltekst(p, ORD.varselet, [], t);
+  return varseltekst(p, ORD.varselet, t);
 }
 
 /**
  * Standpunktet til varselet etter § 34.3.3 første ledd eller § 34.4 (VS-U77 punkt 30 og 31), i
  * svaret på kravposten eller på varselet. `om` er varselet slik brevet nevner det. Innsigelsen
  * fra et tidligere svar på varselet eller kravposten står for posten, og svaret gjentar den
- * eller gir den opp (VS-U77 punkt 9, 10, 33 og 34). Etter § 34.4 sier svaret på kravposten
- * «ikke ble gitt eller kom for sent», og svaret på varselet «kom for sent» (punkt 31), også svaret
- * bare på varselet i kravet (`bareVarselet`, VS-U96 punkt 38).
+ * eller gir den opp (VS-U77 punkt 9, 10, 33 og 34). Varselet for en kravpost er registrert gitt
+ * (VS-U96 punkt 22 og 23), så svaret sier at det kom for sent (VS-U121).
  */
 function varseltekst(
   p: Extract<Standpunkt, { art: 'rettidighet' }>,
   om: string,
-  poster: readonly Kravpost[],
   { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>,
-  bareVarselet = false,
   iTeksten?: HjemmelenSist
 ): string {
   const foer = innsigelsenFoer(p, { saken, nytt });
   const brevet = foer && j.brevet(foer);
   const jf = brevet ? ORD.jfInnsigelsen(brevet) : '';
-  const forSent =
-    p.hjemmel === '34.4' && !bareVarselet && poster.some((x) => x.id === p.gjelder)
-      ? ORD.ikkeGittEllerForSent
-      : ORD.komForSent;
-  // MM-U50: innsigelsen i svaret på varselet sa «kom for sent» (punkt 31).
-  const iSvaretPaaVarselet =
-    foer !== undefined &&
-    j.dokumenter.some(
-      (d) => d.id === foer && d.svar.some((x) => x.spor === 'vederlag' && erSvarPaaVarselet(x, j))
-    );
   // VS-U63: etter § 34.4 er «i tide» at byggherren gir opp innsigelsen (`kontrollerOppgivelsenEtter344`).
   const hjemmel = iTeksten?.hjemmel;
-  if (p.iTide && p.hjemmel === '34.4')
-    return ORD.girOppOm(brevet, om, iSvaretPaaVarselet ? ORD.komForSent : forSent, hjemmel);
+  if (p.iTide && p.hjemmel === '34.4') return ORD.girOppOm(brevet, om, hjemmel);
   if (p.iTide && brevet) return ORD.girOpp(brevet, om, hjemmel);
   if (p.iTide) return ORD.gjoerIkkeGjeldende(om, hjemmel);
-  return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, forSent, iTeksten);
+  return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, iTeksten);
 }
 
 /**

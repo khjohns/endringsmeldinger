@@ -154,8 +154,6 @@ export const UTREGNINGEN: Lesbar[] = [
       // KA-U57 (c) og (d): linjen navngir kravposten når kravet har flere.
       'spor/vederlag/tekst.ts',
       'frosset/brevdeler.ts',
-      // VS-U77 punkt 34: kravpostene som viser til varselet byggherren har svart på.
-      'frosset/brevtekst.ts:rettidighetstekst',
       'spor/vederlag/utledning.ts',
       // KA-U54, KA-U64, KA-U68: TEs oppgjørsform for standpunktene til kravposten.
       'spor/vederlag/kommando.ts',

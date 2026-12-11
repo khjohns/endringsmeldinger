@@ -891,7 +891,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'BREVTEKSTENS_ORDLYD',
     'brevtekst',
-    'sak svardelen varselnavn forbeholdFor vedlegg forbehold oversikt temaetIVarselsvaret varselet svarerPaa girOpp gjoerIkkeGjeldende jfInnsigelsen komForSent forSent akseptfrist bareVarselet bareVarseletGittI forrigeSvar forholdetIEtTidligereBrev iKravet lagsetning derfor punktetOvenfor foresporselen forbeholdetForForholdet henvisningTilSvaret forPosten omVarselet ikkeGittEllerForSent girOppOm beskrevet omArbeidet varsel ogsaaEtter3412 aksept trekk foresporsel foresporselssvar korrigering kunnskapsdato retting innlegg opplysning',
+    'sak svardelen varselnavn forbeholdFor vedlegg forbehold oversikt temaetIVarselsvaret varselet svarerPaa girOpp gjoerIkkeGjeldende jfInnsigelsen forSent akseptfrist bareVarselet bareVarseletGittI forrigeSvar forholdetIEtTidligereBrev iKravet lagsetning derfor punktetOvenfor foresporselen forbeholdetForForholdet henvisningTilSvaret forPosten omVarselet girOppOm beskrevet omArbeidet varsel ogsaaEtter3412 aksept trekk foresporsel foresporselssvar korrigering kunnskapsdato retting innlegg opplysning',
     ['frosset/brevtekst.ts'],
   ],
   [

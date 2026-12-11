@@ -44489,3 +44489,25 @@ navn = "D"
 tekst = '''
 Et svar lagt til som ikke sier noe om det særskilte varselet etter punkt 34.1.3, leses med beløpet etter begrensningen i det siste svaret som oppga det. Er det beløpet høyere enn beløpet byggherren nå godkjenner for posten, eller oppga intet svar før et beløp, leses svaret som i A. Forhold: presiserer VS-U96 punkt 9 og OV-U89 punkt 8.'''
 forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U121"
+dato = 2026-12-11
+hvem = "oppdragsgiver"
+kilde = ["#2863"]
+klasse = "vedtak"
+designdel = "ordene «kom for sent» og «ikke ble gitt eller kom for sent»"
+sporsmal = '''
+Stilt 11.12 til oppdragsgiver av orkestratoren for issuet, slik «Avklaring før bygging» i #2863 sier, ordrett: «Vurder og legg fram for oppdragsgiver om ordlyden skal skille på om varselet etter § 34.4 er registrert gitt (da «kom for sent») vs. ikke registrert gitt (f.eks. «ikke ble gitt» eller «ikke ble gitt eller kom for sent», hensyntatt mulige varsler gitt utenfor appen).» Bakgrunnen er prøven ende til ende 11.12 (#1027): svaret på kravposten sa at varselet om regningsarbeid «ikke ble gitt eller kom for sent», enda varselet var gitt i kravet.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 11.12, ordrett: «OK på alle spørsmål - som anbefalt». A er det anbefalte (#2863). Oppdragsgiver 11.12, ordrett: «Merk at ordlyd alltid er design; vedtak er kun buskapet».'''
+forhold = [{ art = "endrer", vedtak = "vs-u96" }]
+folge = '''
+Endrer VS-U96 punkt 31 for budskapet: i svaret på kravposten skiller brevet mellom et varsel etter punkt 34.4 som er registrert gitt, og et som ikke er det, og sier ikke at varselet mangler når løsningen ikke vet. Ordene er design og står i [språkfila](../sprak.md). Bygges i #2863.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Er varselet etter punkt 34.4 registrert gitt, står det «kom for sent». Er det ikke registrert gitt, står det «ikke ble gitt eller kom for sent», fordi varselet kan være gitt utenfor løsningen.'''
+anbefalt = true

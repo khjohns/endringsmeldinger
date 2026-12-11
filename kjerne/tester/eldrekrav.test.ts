@@ -507,7 +507,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
       [nyttSvar]
     );
     const tekst = brevteksten(etter[0]!);
-    expect(tekst).toContain('ikke ble gitt eller kom for sent');
+    expect(tekst).toContain('kom for sent');
     expect(tekst).not.toContain('jf. innsigelsen');
   });
 

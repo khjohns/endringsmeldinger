@@ -372,8 +372,6 @@ export const BREVTEKSTENS_ORDLYD = {
 
   // Standpunktet om rettidighet (LV-U4 punkt 5, OV-U28, KA-U64, VS-U77, VS-U87).
   varselet: 'varselet',
-  komForSent: 'kom for sent',
-  ikkeGittEllerForSent: 'ikke ble gitt eller kom for sent',
   jfInnsigelsen: (brevet: string) => `, jf. innsigelsen i ${brevet}`,
   forPosten: (varselet: string, betegnelse: string) => `${varselet} for ${betegnelse}`,
   omVarselet: (varselet: string, annet: string | null, brevet: string) =>
@@ -385,8 +383,8 @@ export const BREVTEKSTENS_ORDLYD = {
   girOpp: (brevet: string, om: string, hjemmel?: string) =>
     `byggherren gir opp innsigelsen i ${brevet} og gjør ikke gjeldende at ${om} kom for sent${iParentes(hjemmel)}.`,
   /** VS-U63: etter § 34.4 er «i tide» at byggherren gir opp innsigelsen. */
-  girOppOm: (brevet: string | undefined, om: string, forSent: string, hjemmel?: string) =>
-    `byggherren gir opp innsigelsen${brevet ? ` i ${brevet}` : ''} om at ${om} ${forSent}${iParentes(hjemmel)}.`,
+  girOppOm: (brevet: string | undefined, om: string, hjemmel?: string) =>
+    `byggherren gir opp innsigelsen${brevet ? ` i ${brevet}` : ''} om at ${om} kom for sent${iParentes(hjemmel)}.`,
   /**
    * «Byggherren gjør gjeldende at `om` kom for sent», med hjemmelen sist i parentes (V8 i brevform C),
    * henvisningen og følgen (#1905 punkt 7, LV-U98 punkt 1). «Videre» står når standpunktet er
@@ -394,13 +392,12 @@ export const BREVTEKSTENS_ORDLYD = {
    */
   forSent: (
     om: string,
-    kom: string,
     jf: string,
     foelgen: string | undefined,
     hjemmel?: string,
     videre = false
   ) =>
-    `byggherren gjør${videre ? ' videre' : ''} gjeldende at ${om} ${kom}${iParentes(hjemmel)}${jf}${foelgen ? `, og ${foelgen}` : ''}.`,
+    `byggherren gjør${videre ? ' videre' : ''} gjeldende at ${om} kom for sent${iParentes(hjemmel)}${jf}${foelgen ? `, og ${foelgen}` : ''}.`,
   /** LV-U98 punkt 2: «derfor», og «derfor uansett» når en innsigelse foran gjør standpunktet subsidiært (V14). */
   derfor: (uansett: boolean) => (uansett ? 'derfor uansett' : 'derfor'),
   /** V2 i brevform C: varselet står i kravet innledningen viser til. */
