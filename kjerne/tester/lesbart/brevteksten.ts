@@ -11,7 +11,12 @@ export const BREVTEKSTEN: Lesbar[] = [
     'Dokumentdata',
     'rad',
     'brevtekst brevtittel brevnummer merking deres_ref korrespondansetype sendemaate tittelopplysninger traadtittel',
-    ['format/leser.ts'],
+    [
+      'format/leser.ts:lesDokument',
+      'format/leser.ts:kontrollerTittelopplysningene',
+      'format/leser.ts:lesInnholdet',
+      'format/leser.ts:kontrollerBrevfeltene',
+    ],
   ],
   ['Avsnitt', 'brevtekst', 'gjelder', ['format/leser.ts', 'frosset/brevdeler.ts']],
   ['Avsnitt', 'brevtekst', 'laast utdypning', ['frosset/brevtekst.ts', 'frosset/brevdeler.ts']],
