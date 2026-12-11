@@ -47,7 +47,7 @@ melder at et kriterium gjelder.
 2. Oppdragsgiver har godkjent, per PR eller på forhånd, og vilkårene og unntakene i
    «Forhåndsgodkjenning» er sjekket (punkt 4).
 3. PR-en er oppdatert mot `main`, eller et unntak gjelder, CI er grønn på siste
-   commit, og mergen bruker `expectedHeadSha` (punkt 4).
+   commit, og mergen bruker hele SHA-en (`-f sha=<SHA>`) (punkt 4).
 4. Har oppdraget bestilt review fra verktøyøkta, står kommentaren «Ukontrollert review
    fra …» i PR-en for commiten `/code-review` gjelder, og utfallet står i «Funn og
    utfall». Ellers sier PR-en hvorfor reviewet ikke er kjørt
