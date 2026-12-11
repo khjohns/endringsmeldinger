@@ -478,6 +478,31 @@ describe.skipIf(!TESTBASE_URL)('behandlingen av innboksen fra webhooken (#819)',
     expect((await utfallFor(forste))[0]?.utfall).toBe('sak_opprettet');
   });
 
+  // Kilde: #2858, del B (punkt 5 i kartleggingen i #2800) og arbeidsvalget 08.12 i #2765: et
+  // prosjekt er aktivt når raden i koe.projects og koblingen er aktive. Er bare koblingen
+  // aktiv, finner webhooken prosjektet (#1210), og utfallet sier at prosjektet ikke er aktivt.
+  it('#2858: en topic i et prosjekt som ikke er aktivt, med aktiv kobling, gir prosjekt_ikke_aktivt og ingen sak', async () => {
+    const settAktivt = (aktivt: number) =>
+      somEier('UPDATE koe.projects SET is_active = @a WHERE id = @p', {
+        a: aktivt,
+        p: o.prosjekt.id,
+      });
+    const topic = randomUUID();
+    await settAktivt(0);
+    try {
+      expect(await behandleKropp(kropp(topic))).toMatchObject({
+        utfall: 'prosjekt_ikke_aktivt',
+        prosjekt_id: o.prosjekt.id,
+        sak_id: null,
+      });
+    } finally {
+      await settAktivt(1);
+    }
+    expect(await sakerForTopic(topic)).toEqual([]);
+    // Kontrollsak: samme forfatter i det aktive prosjektet gir saken.
+    expect((await behandleKropp(kropp(randomUUID()))).utfall).toBe('sak_opprettet');
+  });
+
   it('en topic på et annet board enn prosjektets gir ingen sak', async () => {
     const topic = randomUUID();
     expect((await behandleKropp(kropp(topic, { boardId: randomUUID() }))).utfall).toBe(

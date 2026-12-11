@@ -56,6 +56,7 @@ export type Behandlingsutfall =
   | 'ukjent_prosjekt'
   | 'ukjent_forfatter'
   | 'ukjent_side'
+  | 'prosjekt_ikke_aktivt'
   | 'avvist'
   | 'tittel_kan_ikke_vises'
   | 'ugyldig_hendelse'
@@ -356,7 +357,11 @@ export async function behandle(
     .input('catenda_prosjekt', sql.UniqueIdentifier, catendaProsjekt)
     .input('board', sql.UniqueIdentifier, board)
     .input('topic', sql.UniqueIdentifier, topicId)
-    .execute<{ prosjekt_id: string; fra_topickoblingen: boolean }>('koe_api.topicens_prosjekt');
+    .execute<{
+      prosjekt_id: string;
+      fra_topickoblingen: boolean;
+      prosjekt_aktivt: boolean;
+    }>('koe_api.topicens_prosjekt');
   const prosjektId = oppslag.recordset[0]?.prosjekt_id;
   const sakenFinnes = oppslag.recordset[0]?.fra_topickoblingen === true;
   if (!prosjektId)
@@ -379,6 +384,9 @@ export async function behandle(
     ...(utfall === 'sak_opprettet' || !sakenFinnes ? { boardId: board } : {}),
     ...(melding ? { melding } : {}),
   });
+
+  // Før Catenda spørres og siden avgjøres (#2858, del B).
+  if (oppslag.recordset[0].prosjekt_aktivt !== true) return ut('prosjekt_ikke_aktivt');
 
   const topic = await avh.catenda.topic(board, topicId);
   if (!topic)
