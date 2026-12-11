@@ -62,7 +62,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Utkaststempel`](../src/lib/components/varden/Utkaststempel.svelte) | 3 | Stempelet i brevhodet mens brevet skrives og kontrolleres, og ved TEs utkast i sakslisten (system.md, #2178, #1508). |
 | [`Valg`](../src/lib/components/varden/Valg.svelte) | 11 | Valgkortene i Varden: ekte radioknapper i en `fieldset` med spørsmålet som `legend`, eller én avkrysning med samme form. |
 | [`Valgfri`](../src/lib/components/varden/Valgfri.svelte) | 4 | Teksten i en label eller et spørsmål over et valgfritt felt, med «Valgfri» til høyre på linja (system.md, «Et valgfritt felt har «Valgfri» til høyre», oppdragsgiver 16.11). |
-| [`Vardensak`](../src/lib/components/varden/Vardensak.svelte) | 3 | Varden: eksperimentell saksvisning (#1331, konseptet i docs/design/konsept-varden/). |
+| [`Vardensak`](../src/lib/components/varden/Vardensak.svelte) | 4 | Varden: eksperimentell saksvisning (#1331, konseptet i docs/design/konsept-varden/). |
 | [`Vardenskall`](../src/lib/components/varden/Vardenskall.svelte) | 2 | Skallet i Varden: panelet til venstre som et saksomslag, med innholdet kalleren gir øverst og avsenderen nederst (panel B i `vederlagsoversikt.html`, #1899), og arbeidsflaten med topplinja. |
 | [`Varseldatoer`](../src/lib/components/varden/Varseldatoer.svelte) | 4 | Datoene ved spørsmålet om varselet i svarskjemaet: når TE ble klar over forholdet, når kravet ble sendt og avstanden mellom dem. |
 | [`Varselstandpunkt`](../src/lib/components/varden/Varselstandpunkt.svelte) | 5 | Byggherrens standpunkt til et varsel etter punkt 34.3.3 eller 34.4, og til justeringen etter punkt 34.3.3, i svaret på kravposten og i svaret på et varsel som står alene (designdelen i VS-U77: samme svarskjema). |

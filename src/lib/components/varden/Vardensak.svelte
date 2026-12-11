@@ -5,8 +5,15 @@
   visning: brevteksten, handlingene og avvisningene kommer fra kjernen.
 -->
 <script lang="ts" module>
-  /** Det panelet viser fra skjemaet for ny sak: tittelen og navnet på forholdet TE har valgt. */
-  export type NySakIPanelet = { tittel: string; forhold: string | null };
+  /**
+   * Det panelet viser fra skjemaet for ny sak: tittelen, navnet på forholdet TE har valgt og
+   * kontraktsforkortelsen før sendingen.
+   */
+  export type NySakIPanelet = {
+    tittel: string;
+    forhold: string | null;
+    kontraktsforkortelse: string | null;
+  };
 </script>
 
 <script lang="ts">
@@ -228,7 +235,7 @@
   type Visning = { spor: Spor; arbeid: Arbeid };
 
   // Saken slik den blir etter sendingen, uten saksnummer før den finnes (U-13 i BF-05, KT-U12).
-  let iSkjemaet = $state<NySakIPanelet>({ tittel: '', forhold: null });
+  let iSkjemaet = $state<NySakIPanelet>({ tittel: '', forhold: null, kontraktsforkortelse: null });
   const iPanelet = (skjemaet: NySakIPanelet) => (iSkjemaet = skjemaet);
 
   const SPORGRUPPENE: { id: string; etikett: string; spor: Spor[] }[] = [
@@ -1761,7 +1768,8 @@
   visKontrakten={false}
   bred
   toArk
-  kontraktsforkortelse={kjernesak.sak?.merking?.kontraktsforkortelse ?? null}
+  kontraktsforkortelse={kjernesak.sak?.merking?.kontraktsforkortelse ??
+    iSkjemaet.kontraktsforkortelse}
   panelnavn={sakskode ? SAKEN.saksoversikt(sakskode) : undefined}
   sakstittel={nySak ? null : (kjernesak.saksbilde?.tittel ?? null)}
 >
