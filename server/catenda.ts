@@ -17,6 +17,7 @@ import { erObjekt } from '../kjerne/format/skjema.ts';
 import { catendaId, uuidMedBindestreker, type Catenda } from './autorisasjon.ts';
 import type { Medlem } from './medlemskap.ts';
 import { UUID } from './datalag.ts';
+import { hemmelighetFraMiljoe } from './hemmelighet.ts';
 
 export const CATENDA = 'https://api.catenda.com';
 
@@ -880,7 +881,7 @@ export function catendaFraMiljoe(miljoe: NodeJS.ProcessEnv = process.env): {
 } {
   const oppsett: CatendaOppsett = {
     klientId: miljoe.CATENDA_CLIENT_ID ?? '',
-    klienthemmelighet: miljoe.CATENDA_CLIENT_SECRET ?? '',
+    klienthemmelighet: hemmelighetFraMiljoe(miljoe, 'CATENDA_CLIENT_SECRET') ?? '',
     // Verten i punycode, små bokstaver og uten standardport, som `AUTH_FRONTEND_URL` i
     // innloggingen (#854 punkt 4). En adresse som ikke kan leses, avviser innloggingen.
     tilbakekallsadresse: normalisertAdresse(miljoe.CATENDA_LOGIN_REDIRECT_URI ?? ''),

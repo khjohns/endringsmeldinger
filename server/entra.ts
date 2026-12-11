@@ -20,6 +20,7 @@ import { createHash } from 'node:crypto';
 import { createRemoteJWKSet, jwtVerify, type JWTPayload, type JWTVerifyGetKey } from 'jose';
 
 import { sql, utenKontekst, type Pool } from './datalag.ts';
+import { hemmelighetFraMiljoe } from './hemmelighet.ts';
 
 export interface EntraOppsett {
   klientId: string;
@@ -165,10 +166,10 @@ export async function entraIdentitet(pool: Pool, bruker: EntraBruker): Promise<s
 export function entraFraMiljoe(miljoe: NodeJS.ProcessEnv): EntraOIDC | null {
   const {
     ENTRA_CLIENT_ID: klientId,
-    ENTRA_CLIENT_SECRET: klienthemmelighet,
     ENTRA_REDIRECT_URI: tilbakekallsadresse,
     ENTRA_AUTHORITY: autoritet,
   } = miljoe;
+  const klienthemmelighet = hemmelighetFraMiljoe(miljoe, 'ENTRA_CLIENT_SECRET');
   if (!klientId && !klienthemmelighet && !tilbakekallsadresse && !autoritet) return null;
   if (!klientId || !klienthemmelighet || !tilbakekallsadresse || !autoritet)
     throw new Error('Entra-innloggingen mangler oppsett');

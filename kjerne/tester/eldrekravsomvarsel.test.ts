@@ -24,6 +24,7 @@ import { varsleneIVederlaget } from '../utledning/visning.ts';
 import { SOM_BREV } from './brevet.ts';
 import { type Data, laast, PAABEROPELSE, sak, svar, vederlagssvar } from './brevsak.ts';
 import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
+import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 
 type Sak = ReturnType<typeof sak>;
 
@@ -597,5 +598,96 @@ describe('punkt 4 i #2766: et krav lagt til kan bare vise til et varsel sendt sa
     const u = s.u();
     expect(u.forstaatt).toBe(true);
     expect(u.begrensninger).toEqual([]);
+  });
+});
+
+/**
+ * #2886: innsigelsen mot varselet etter § 34.4 i svaret på kravposten P1, sendt mens saken ikke har
+ * noe registrert varsel for P1, og et svar på varselet etter det. Kilden er VS-U63 (bare en
+ * innsigelse som står, kan gis opp), VS-U121 (ordene i innsigelsen) og MM-U50 (oppgivelsen gjengir
+ * brevet den ble gjort gjeldende i). Saken er den i punkt 22 vilkår 3: varselet V er registrert,
+ * E2 viser til V for P1, og K1 har ikke noe registrert varsel for P1.
+ */
+describe('svaret på varselet etter innsigelsen i svaret på kravposten uten registrert varsel (#2886)', () => {
+  function medInnsigelsenMotP1() {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', varselLagtTil('2026-09-20'));
+    const v = s.u().spor.vederlag.kravpostvarsler.at(-1)!.id;
+    s.send('TE', lagtTil('2026-09-30', P1('tilbud')));
+    s.send('TE', lagtTil('2026-09-26', P1('regningsarbeid', { varsel: { art: 'kravet' } })));
+    const k1 = kravet(s.send('TE', fraLoesningen(P1('regningsarbeid'))));
+    s.send(
+      'TE',
+      lagtTil('2026-09-28', P1('regningsarbeid', { varsel: { art: 'gitt', varsel: v } }))
+    );
+    const innsigelsen = s.send('BH', {
+      type: 'brev',
+      svar: [vederlagssvar(s, { P1: { aksepterer: true, varslet_i_tide: false } })],
+    });
+    expect(
+      laast(innsigelsen).join(' '),
+      'Forutsetning: K1 har ikke noe registrert varsel'
+    ).toContain('varselet om regningsarbeid for P1 ikke ble gitt eller kom for sent');
+    return { s, v, k1, p1: postenI(s.u(), k1), innsigelsen };
+  }
+  const paaVarselet = (v: string, iTide: boolean) =>
+    svar('vederlag', v, { varslet_i_tide: iTide }, {}, null);
+  /** Innsigelsene etter § 34.4 som står for `gjelder`, med brevet hver ble gjort gjeldende i. */
+  const staar = (s: Sak, gjelder: string) =>
+    standpunkteneTilVarslene(sakenNaa(s.u()))
+      .filter((x) => x.hjemmel === '34.4' && x.gjelder === gjelder && !x.iTide)
+      .map((x) => x.dokument);
+
+  it('svaret på V kan ikke gi opp innsigelsen i svaret på P1, fordi den ikke gjelder V (VS-U63)', () => {
+    const { s, v } = medInnsigelsenMotP1();
+    expect(s.avvisning('BH', { type: 'brev', svar: [paaVarselet(v, true)] })?.melding).toContain(
+      'varselet.varslet_i_tide: byggherren har ikke gjort gjeldende noen innsigelse mot varselet etter punkt 34.4'
+    );
+  });
+
+  it('kontrollsak: svaret på V som sier at varselet kom for sent, godtas', () => {
+    const { s, v } = medInnsigelsenMotP1();
+    expect(s.avvisning('BH', { type: 'brev', svar: [paaVarselet(v, false)] })).toBeNull();
+  });
+
+  it('svaret bare på varselet i K1 kan ikke gi opp innsigelsen, fordi byggherren har svart på P1 (VS-U96 punkt 33)', () => {
+    const { s, k1, p1 } = medInnsigelsenMotP1();
+    expect(
+      s.avvisning('BH', {
+        type: 'brev',
+        svar: [
+          {
+            ...svar(
+              'vederlag',
+              k1,
+              { kravposter: [{ gjelder: p1, varslet_i_tide: true }] },
+              {},
+              null
+            ),
+            bare_varselet: true,
+          },
+        ],
+      })
+    ).toMatchObject({ regel: 'KRAVET_ER_BESVART' });
+  });
+
+  it('det nye svaret på V gir opp innsigelsen i det forrige svaret på V med ordene der, og innsigelsen mot P1 står (MM-U50, VS-U121)', () => {
+    const { s, v, p1, innsigelsen } = medInnsigelsenMotP1();
+    const forrige = s.send('BH', { type: 'brev', svar: [paaVarselet(v, false)] });
+    const tekst = laast(
+      s.send('BH', {
+        type: 'revisjon',
+        erstatter: s.u().spor.vederlag.svarPaaVarsler.at(-1)!.id,
+        svar: paaVarselet(v, true),
+      })
+    ).join(' ');
+    expect(tekst).toMatch(
+      new RegExp(
+        `gir opp innsigelsen i brev ${String(forrige.data.merking)} av .+? om at varselet kom for sent`
+      )
+    );
+    expect(tekst).not.toContain('ikke ble gitt');
+    expect(staar(s, p1)).toEqual([innsigelsen.event_id]);
   });
 });
