@@ -216,6 +216,18 @@ function ordeneRundtTeksten(
   return frosset;
 }
 
+/**
+ * Om den gjengitte teksten har ledeteksten foran partens tekst i hvert punkt, i rekkefølgen i
+ * brevet (LV-U100, LV-U87 punkt 4). `gjengirTro` prøver bare den låste teksten og partens tekst.
+ */
+export const gjengirLedetekstene = (gjengitt: string, brevtekst: Avsnitt[]): boolean =>
+  gjengirTro(
+    gjengitt,
+    brevtekst.map((a) =>
+      a.ledetekst && a.utdypning ? { ...a, utdypning: `${a.ledetekst}\n${a.utdypning}` } : a
+    )
+  );
+
 /** Brevteksten med ledetekstene: frosset i format 3, og etter regelen i dag i et eldre brev. */
 const brevteksten = (brev: Oppdragsbrev & { brevtekst: Avsnitt[] }): Avsnitt[] =>
   (brev.hendelsesformat ?? 0) < FORMAT_MED_RAMMETEKST
@@ -282,7 +294,8 @@ export async function brevdokument(
     );
   const tittel = `${grunnnavn(innhold)}.pdf`;
   const hode = gjengiBrevhodet(brev);
-  const deler = deleneTilGjengivelse(brevteksten({ ...brev, brevtekst: brev.brevtekst }));
+  const frosne = brevteksten({ ...brev, brevtekst: brev.brevtekst });
+  const deler = deleneTilGjengivelse(frosne);
   let pdf: Uint8Array;
   try {
     pdf = await skrivBrevPdf(
@@ -314,6 +327,8 @@ export async function brevdokument(
     throw new UgjengivbartBrev('PDF-en gjengir ikke brevhodet og kopilisten tro');
   if (!gjengirTro(tekst.slice(start.length, tekst.length - slutt.length), brev.brevtekst))
     throw new UgjengivbartBrev('PDF-en gjengir ikke brevteksten tro');
+  if (!gjengirLedetekstene(tekst.slice(start.length, tekst.length - slutt.length), frosne))
+    throw new UgjengivbartBrev('PDF-en gjengir ikke ledetekstene over partens tekst tro');
   return { navn, innhold: pdf };
 }
 

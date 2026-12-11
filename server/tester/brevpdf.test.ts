@@ -23,7 +23,7 @@ import {
   TegnUtenforSkriften,
 } from '../brevpdf.ts';
 import { TEGNSETTFIL, tegnsettfil, utelatteTegn } from '../tegnsett.ts';
-import { brevdokument, gjengiOppdrag, UgjengivbartBrev } from '../levering.ts';
+import { brevdokument, gjengiOppdrag, gjengirLedetekstene, UgjengivbartBrev } from '../levering.ts';
 
 const TIDSSTEMPEL = '2026-10-01T10:00:00.000Z';
 
@@ -225,6 +225,23 @@ describe('det frosne brevhodet (#1173)', () => {
     );
     expect(lest).not.toMatch(/Med vennlig hilsen|Begrunnelse|Dato:|Deres ref\.|Kopi:/);
     expect(normaliser(lest)).toBe(normaliser(gjengiOppdrag({ ...o, brev })!));
+  });
+
+  it('lesekontrollen avviser en tekst der ledeteksten over partens tekst mangler (LV-U100, LV-U87 punkt 4)', () => {
+    const brevtekst: Avsnitt[] = [
+      {
+        gjelder: 'b',
+        punkt: 'P2',
+        laast: 'Andre avsnitt i brevet.',
+        utdypning: 'Påslaget er regnet to ganger.',
+        ledetekst: 'Grunnlaget',
+      },
+    ];
+    const med = 'Andre avsnitt i brevet. Grunnlaget Påslaget er regnet to ganger.';
+    const uten = 'Andre avsnitt i brevet. Påslaget er regnet to ganger.';
+    expect(gjengirLedetekstene(med, brevtekst)).toBe(true);
+    expect(gjengirTro(uten, brevtekst)).toBe(true);
+    expect(gjengirLedetekstene(uten, brevtekst)).toBe(false);
   });
 
   it('avviser et brev i format 3 uten ordene rundt brevteksten, og gir det ikke ordene i dag (LV-U100, MM-U2)', async () => {
