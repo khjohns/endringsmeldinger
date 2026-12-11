@@ -139,8 +139,9 @@ export const UTLEDNINGEN: Lesbar[] = [
     'varseletGjelderOgsaa3412',
     [
       'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
-      'spor/vederlag/kommando.ts:vurderingeneISvaretBarePaaVarselet',
+      'spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet',
       'kommandoer/lag.ts:stiltePaaVarselet',
+      'kommandoer/lag.ts:lagForSvaretBarePaaVarslene',
     ],
   ],
   // VS-U96 punkt 33: svarene på kravene sendt til og med dagen, som sperrer svaret på varselet.

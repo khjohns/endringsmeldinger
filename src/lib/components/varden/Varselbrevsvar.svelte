@@ -25,13 +25,14 @@
     utfyltVarselsvalg,
     varselbrevsvaret,
     varseletISvaret,
+    varselsvaret,
     varselvalget,
     type Varselbrevvalg,
     type Varselsvalg,
   } from './kommandoer';
   import { brevMedUtsagn, brevet, standpunktene } from './lesing';
   import type { Innsigelsen } from './svarlagene';
-  import { manglene, type Skjemapunkt } from './svarskjema';
+  import { manglene, stilt, ubesvart, valgfri, type Skjemapunkt } from './svarskjema';
   import {
     grunntekst,
     SKJEMA,
@@ -138,6 +139,22 @@
         }
       : null;
   const besvart = (v: VarseletAlene) => harStandpunkt(varselvalget(valg, v.id), v);
+  // Hva som stilles, er påkrevd og valgfritt i svaret på hvert varsel, lest av kjernen med de
+  // samme kontrollene som sendingen (#2840, som `Varselsvar`). Et varsel BH ikke har tatt stilling
+  // til, har ikke noe svar i brevet, og spørsmålene til det er valgfri.
+  const lagene = $derived(
+    new Map(
+      varslene.filter(besvart).map((v) => {
+        const k = varselsvaret(utenTekster(varselvalget(valg, v.id)), v, kjernesak.regler);
+        return [
+          v.id,
+          kjernesak.lagPaaVarsel((Array.isArray(k.svar) ? k.svar[0] : k.svar) as never, v) ?? null,
+        ];
+      })
+    )
+  );
+  const valgfriI = (v: VarseletAlene, spoersmaal: Parameters<typeof valgfri>[1]) =>
+    !besvart(v) || valgfri(lagene.get(v.id) ?? null, spoersmaal);
   // I panelet uten nummeret fra totalentreprenørens brev, som ikke er nummeret i svaret (system.md).
   const navnet = (v: VarseletAlene, navn = VARSELSVARET.punktet(v.hjemmel)) =>
     `${navn}${v.arbeid ? `: ${v.arbeid}` : ''}`;
@@ -262,23 +279,28 @@
         tekst: varslene.some(besvart) ? null : VARSELSVARET.manglerVarsel,
       },
       ...varslene.flatMap((v) => {
-        if (!besvart(v)) return [];
-        const x = varselvalget(valg, v.id);
-        const omJustering = v.hjemmel === '34.3.3';
-        const omVarselet =
-          omJustering ||
-          ((v.hjemmel === '34.1.3' || v.hjemmel === '34.4') && x.hovedvarseletITide != null);
+        const lag = lagene.get(v.id) ?? null;
+        if (!lag) return [];
         return [
           {
             felt: `${v.id}-varsel`,
             post: null,
-            tekst: omVarselet && varseletISvaret(x, v) === null ? SKJEMA.manglerITide : null,
+            tekst: ubesvart(lag, 'varslet_i_tide') ? SKJEMA.manglerITide : null,
           },
           {
             felt: `${v.id}-justering`,
             post: null,
-            tekst: omJustering && x.godtarJustering === null ? SKJEMA.manglerJustering : null,
+            tekst: ubesvart(lag, 'godtar_justering') ? SKJEMA.manglerJustering : null,
           },
+          ...(stilt(lag, 'hovedkrav_varslet_i_tide')
+            ? [
+                {
+                  felt: `${v.id}-hovedvarsel`,
+                  post: null,
+                  tekst: ubesvart(lag, 'hovedkrav_varslet_i_tide') ? SKJEMA.manglerITide : null,
+                },
+              ]
+            : []),
         ];
       }),
     ])
@@ -406,6 +428,8 @@
             }
             godtarJustering={null}
             ikkeGitt={false}
+            varselValgfri={valgfriI(v, 'hovedkrav_varslet_i_tide')}
+            varselFeil={feil(`${id}-hovedvarsel`)}
             justeringValgfri={true}
             vis="varselet"
             ogsaa3412
@@ -422,9 +446,9 @@
             () => x.godtarJustering, (y) => oppdater(v.id, { godtarJustering: y })
           }
           ikkeGitt={false}
-          varselValgfri={!besvart(v)}
+          varselValgfri={valgfriI(v, 'varslet_i_tide')}
           varselFeil={feil(`${id}-varsel`)}
-          justeringValgfri={!besvart(v)}
+          justeringValgfri={valgfriI(v, 'godtar_justering')}
           justeringFeil={feil(`${id}-justering`)}
           {foranVarselet}
           {foranJusteringen}

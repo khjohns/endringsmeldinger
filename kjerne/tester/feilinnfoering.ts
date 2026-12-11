@@ -9050,10 +9050,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'flervarselskjemaet etterspør ikke standpunktet til selve varselet (VS-U100)',
     fil: 'src/lib/components/varden/Varselbrevsvar.svelte',
     endringer: [
-      [
-        "omJustering ||\n          ((v.hjemmel === '34.1.3' || v.hjemmel === '34.4') && x.hovedvarseletITide != null)",
-        'omJustering',
-      ],
+      ["tekst: ubesvart(lag, 'varslet_i_tide') ? SKJEMA.manglerITide : null,", 'tekst: null,'],
     ],
     mal: [
       'bare standpunkt etter punkt 34.1.2 i svaret på punkt 34.4 gir beskjed om at varselet må besvares',
@@ -10666,6 +10663,72 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['i utkastet gjelder beløpet for den særskilte posten hvis innsigelsen ikke fører frem'],
   },
+  {
+    id: 'F2840a',
+    feilklasse:
+      'varselet for posten etter § 34.3.3 er påkrevd i skjemaet for svaret bare på varslene i kravet, der kjernen bare krever justeringen (VS-U57, #2840)',
+    fil: `${K}/kommandoer/lag.ts`,
+    endringer: [
+      [
+        '      (x) => (x.gjelder !== undefined && !iSvaret.has(x.gjelder)) || !mangler(grunn(tommeFeil, x))',
+        '      (x) => x.gjelder !== undefined && !iSvaret.has(x.gjelder)',
+      ],
+    ],
+    mal: ['for posten etter punkt 34.3.3 er varselet valgfritt og justeringen påkrevd'],
+  },
+  {
+    id: 'F2840b',
+    feilklasse:
+      'kontrollen av svaret bare på varslene i kravet stopper ved den første posten, så skjemaet viser ikke det som mangler i de andre (#2840)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        '  for (const { post, svar } of svarene) {',
+        '  for (const { post, svar } of svarene.slice(0, 1)) {',
+      ],
+    ],
+    mal: ['det som mangler i to poster, står for begge'],
+  },
+  {
+    id: 'F2840c',
+    feilklasse:
+      'skjemaet for svaret bare på varslene i kravet leser ikke feilene for kravposten, så ingenting mangler (#2840)',
+    fil: `${K}/kommandoer/lag.ts`,
+    endringer: [
+      [
+        '      : feil[`${betegnelsen.get(x.gjelder)}.${x.spoersmaal}`];',
+        '      : feil[x.spoersmaal];',
+      ],
+    ],
+    mal: [
+      'kontrollsak: svaret på posten etter punkt 34.3.3 med bare varselet mangler justeringen',
+      'det som mangler i to poster, står for begge',
+    ],
+  },
+  {
+    id: 'F2840d',
+    feilklasse:
+      'svaret bare på varslene i kravet uten noen post mangler ikke en post i skjemaet (VS-U96 punkt 38, #2840)',
+    fil: `${K}/kommandoer/lag.ts`,
+    endringer: [['    utenPost: mangler(feil.kravposter),', '    utenPost: false,']],
+    mal: [
+      'uten noen post mangler svaret en post',
+      'uten standpunkt til noen post vises ikke brevet',
+    ],
+  },
+  {
+    id: 'F2840e',
+    feilklasse:
+      'skjemaet for svaret bare på varslene i kravet krever ikke justeringen for posten etter § 34.3.3 (VS-U96 punkt 30, #2840)',
+    fil: 'src/lib/components/varden/Varslenesvar.svelte',
+    endringer: [
+      [
+        "tekst: ubesvart(lag, 'godtar_justering', p.post.id) ? SKJEMA.manglerJustering : null,",
+        'tekst: null,',
+      ],
+    ],
+    mal: ['må justeringen også besvares (VS-U96 punkt 30)'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
@@ -10702,6 +10765,7 @@ function testnavn(): Test[] {
         'sprakprove/kjernelagring/',
         'src/lib/kjernesak/__tests__/eldrekravvarsel.test.ts',
         'src/lib/components/varden/__tests__/Varselbrevsvar.test.ts',
+        'src/lib/components/varden/__tests__/Varslenesvar.test.ts',
         // vitest 5 leser filene statisk og ser ikke testene hjelpefunksjonene registrerer.
         '--staticParse=false',
         `--json=${ut}`,
