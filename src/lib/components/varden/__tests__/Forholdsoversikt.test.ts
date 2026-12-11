@@ -6,7 +6,7 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { minnebane } from '#kjerne/tester/bane.ts';
 import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
@@ -24,6 +24,7 @@ import {
   type Brevinnholdet,
 } from '#lib/components/varden/lesing.ts';
 import { createRawSnippet } from 'svelte';
+import { MERKING, linje, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
 import Brevtraad from '#lib/components/varden/Brevtraad.svelte';
 import type { Spor } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
@@ -779,5 +780,73 @@ describe('«Tilknyttede krav» med lagene i svaret (D1 A 24.11 i #2248)', () => 
         'Hvis også varselet etter punkt 34.1.3 kom i tide 130 000 kr'
     );
     expect(tekst).not.toMatch(/subsidiært/);
+  });
+});
+
+describe('Et krav i vederlaget eller fristen i brevtråden på siden for forholdet (#2860)', () => {
+  /**
+   * BF-04 der byggherren har avslått forholdet og fått kravet om vederlagsjustering. `fristkrav`
+   * legger til et krav om fristforlengelse fra totalentreprenøren.
+   */
+  async function forholdet(part: 'TE' | 'BH', fristkrav = false) {
+    const demosak = lagDemosak(finnForloep('BF-04')!, 'bh-har-mottatt-vederlagskravet', part);
+    const journal = fristkrav
+      ? skrevet(demosak.journal(), 'TE', {
+          type: 'krav',
+          spor: 'frist',
+          innhold: { frister: [{ navn: 'Sluttfristen', dager: 10 }] },
+          utdypning: 'Tegningene forsinket arbeidet.',
+        })
+      : demosak.journal();
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part,
+      hent: async () => ({
+        versjon: journal.at(-1)!.versjon,
+        part,
+        visning: null as never,
+        journal: journal.map(linje),
+        leveringsoppdrag: [],
+        catenda_lenke: null,
+        sakskode: null,
+        kontraktsforkortelse: null,
+        kan_foreslaa_sakskode: false,
+        merking: MERKING,
+      }),
+      send: demosak.send,
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, spor: 'forhold' });
+    await screen.findByRole('list', { name: 'Brevene i saken, nyeste først' });
+  }
+  const lenken = (navn: string) => traad().queryAllByRole('button', { name: navn });
+
+  it('byggherren får lenken til siden for vederlagsjusteringen ved det ubesvarte kravet, og lenken åpner siden der svaret sendes, med fokus på overskriften (WCAG 2.4.3)', async () => {
+    await forholdet('BH');
+    const [lenke, ...flere] = lenken('Gå til siden for vederlagsjusteringen');
+    expect(flere).toHaveLength(0);
+    expect(lenke.closest('li')!.textContent).toMatch(/Krav om vederlagsjustering/);
+    await fireEvent.click(lenke);
+    expect(await screen.findByRole('button', { name: 'Svar på kravet' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Gå til siden for vederlagsjusteringen' })
+    ).toBeNull();
+    await waitFor(() => expect(document.activeElement?.tagName).toBe('H2'));
+    expect(document.activeElement).toBe(document.querySelector('h2[tabindex="-1"]'));
+  });
+
+  it('kravet om fristforlengelse får sin egen lenke ved sitt brev', async () => {
+    await forholdet('BH', true);
+    const [frist] = lenken('Gå til siden for kravet om fristforlengelse');
+    const [vederlag] = lenken('Gå til siden for vederlagsjusteringen');
+    expect(frist.closest('li')).not.toBe(vederlag.closest('li'));
+    expect(frist.closest('li')!.textContent).toMatch(/Krav om fristforlengelse/);
+  });
+
+  it('kontrollsak: totalentreprenøren, som ikke skal svare på sitt eget krav, får ingen lenke', async () => {
+    await forholdet('TE', true);
+    expect(lenken('Gå til siden for vederlagsjusteringen')).toHaveLength(0);
+    expect(lenken('Gå til siden for kravet om fristforlengelse')).toHaveLength(0);
   });
 });
