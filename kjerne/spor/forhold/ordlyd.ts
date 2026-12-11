@@ -48,14 +48,15 @@ export const PAABEROPELSENS_ORDLYD = {
   ],
   oppdatertEndringsordre: (saken: string, endringsordre: string | null, hjemmel: string) =>
     `Påberopelsen gjelder endringsordre «${endringsordre}» fra byggherren (NS 8407 punkt ${hjemmel}) for ${saken}.`,
-  kreverEndringsordre: (saken: string, navn: string, hjemmel: string) =>
-    `Totalentreprenøren krever endringsordre for ${saken} som ${navn.toLowerCase()} (NS 8407 punkt ${hjemmel}).`,
+  kreverEndringsordre: (sak: string, navn: string, hjemmel: string) =>
+    `Totalentreprenøren krever endringsordre i ${sak} for ${navn.toLowerCase()} etter NS 8407 punkt ${hjemmel}.`,
+  /** Kravet og varselet etter punkt 32.2 sier det samme om pålegget, så de står sammen (#2857). */
+  kreverEndringsordreOgVarsler: (sak: string, navn: string, hjemmel: string) =>
+    `Totalentreprenøren påberoper seg at pålegget i ${sak} innebærer en endring, og krever endringsordre for ${navn.toLowerCase()} etter NS 8407 punkt ${hjemmel}. Brevet er varsel etter NS 8407 punkt 32.2.`,
   oppdatertEndring: (saken: string, navn: string, hjemmel: string) =>
     `Påberopelsen gjelder ${navn.toLowerCase()} (NS 8407 punkt ${hjemmel}) for ${saken}.`,
-  varsel:
-    'Totalentreprenøren varsler etter NS 8407 punkt 32.2 at totalentreprenøren påberoper seg at pålegget innebærer en endring.',
-  risiko: (saken: string, navn: string, henvisning: string) =>
-    `Totalentreprenøren påberoper ${navn.toLowerCase()} (NS 8407 ${henvisning}) for ${saken}.`,
+  risiko: (sak: string, navn: string, henvisning: string) =>
+    `Totalentreprenøren påberoper ${navn.toLowerCase()} i ${sak} etter NS 8407 ${henvisning}.`,
   oppdatertRisiko: (saken: string, navn: string, henvisning: string) =>
     `Påberopelsen gjelder ${navn.toLowerCase()} (NS 8407 ${henvisning}) for ${saken}.`,
   dato: (gjelder: string, dato: string) => `${gjelder} ${dato}.`,

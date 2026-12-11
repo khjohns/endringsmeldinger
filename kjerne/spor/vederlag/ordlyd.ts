@@ -1,6 +1,6 @@
 /** Vederlagets ordlyd i brev og i linjen for byggherrens standpunkt. */
 
-import { opplistet, SENT_I_LINJEN, SOM_FOER, stor } from '../../frosset/ordlyd.ts';
+import { opplistet, SENT_I_LINJEN, SOM_FOER } from '../../frosset/ordlyd.ts';
 import type { Hjemmel, Standpunkt } from '../../typer.ts';
 
 const KRAVET_OM = 'justering av vederlaget';
@@ -21,23 +21,37 @@ export const VEDERLAGSKRAVETS_ORDLYD = {
   saerskiltOverskrift: SAERSKILT_JUSTERING,
   riggoverskrift: 'Rigg og drift i forlenget byggetid',
   saerskiltPost: SAERSKILT_POST,
-  kravpostbeskrivelse: (beskrivelse: string, pns?: string) =>
-    `${beskrivelse}${pns ? ` (PNS ${pns})` : ''}.`,
-  /** V12 i brevform C: én gang over tabellen, som i innledningen til svaret. */
-  beloepene: BELOEPENE_EKS_MVA,
+  /** Innledningen i kravet, med «eks. mva.» én gang i brevet, som i svaret (V12 i brevform C, svar A 11.12 i #2857). */
+  innledning: (sak: string) =>
+    `Totalentreprenøren krever justering av vederlaget i ${sak}. ${BELOEPENE_EKS_MVA}`,
+  /** Overskriften på punktet for en kravpost etter en beregningsregel (svar B 11.12 i #2857). */
+  kravpostoverskrift: (
+    navn: string,
+    pns: string | undefined,
+    regel: 'enhetspriser' | 'regningsarbeid',
+    justert: boolean | undefined
+  ) => {
+    const form =
+      regel === 'regningsarbeid'
+        ? 'regningsarbeid'
+        : justert
+          ? 'justerte enhetspriser'
+          : 'enhetspriser';
+    return `${navn} (${pns ? `PNS ${pns}, ${form}` : form})`;
+  },
   enhetspriser: (post: string, justert: boolean | undefined) =>
     justert
       ? `Totalentreprenøren krever at ${post} gjøres opp etter kontraktens enhetspriser, justert etter NS 8407 punkt 34.3.2.`
       : `Totalentreprenøren krever at ${post} gjøres opp etter kontraktens enhetspriser etter NS 8407 punkt 34.3.1.`,
   varselOmEnhetspriser: 'Varselet om justering av enhetsprisene etter NS 8407 punkt 34.3.3',
   varslerOmEnhetspriser:
-    'Kravet er varsel om justering av enhetsprisene etter NS 8407 punkt 34.3.3.',
+    'Kravet er også varsel om justering av enhetsprisene etter NS 8407 punkt 34.3.3.',
   anslag: (beloep: string) => `Anslaget er ${beloep}. Anslaget er en opplysning og ikke et tilbud.`,
   regningsarbeid: (post: string) =>
-    `Totalentreprenøren krever at ${post} gjøres opp som regningsarbeid etter NS 8407 punkt 34.4 og punkt 30.`,
+    `Totalentreprenøren krever at ${post} gjøres opp som regningsarbeid etter NS 8407 punkt 30 og 34.4.`,
   varselOmRegningsarbeid: 'Varselet før regningsarbeidet settes i gang (NS 8407 punkt 34.4)',
-  varslerOmRegningsarbeid:
-    'Kravet er varsel før regningsarbeidet settes i gang (NS 8407 punkt 34.4).',
+  /** Hjemmelen står i setningen foran (#2857). */
+  varslerOmRegningsarbeid: 'Kravet er også varsel før regningsarbeidet settes i gang.',
   kostnadsoverslag: (beloep: string) =>
     `Kostnadsoverslaget er ${beloep}. Overslaget er en opplysning og ikke et tilbud.`,
   varslene: {
@@ -64,7 +78,7 @@ export const VEDERLAGSKRAVETS_ORDLYD = {
   tilbudtePoster: (poster: string[]) =>
     `Kravet for ${opplistet(poster)} er et tilbud etter NS 8407 punkt 34.2.1.`,
   posterEtterBeregningsregel: (poster: string[]) =>
-    `${stor(opplistet(poster))} gjøres opp etter en beregningsregel, og kravet for ${poster.length > 1 ? 'dem' : 'den'} er ikke et tilbud.`,
+    `Kravet for ${opplistet(poster)} er ikke et tilbud, fordi ${poster.length > 1 ? 'postene' : poster[0]} gjøres opp etter en beregningsregel.`,
   postbeloep: (beloep: string, post: string) => `${beloep} i ${post}`,
   saerskiltBeloep: (beloep: string) => `${beloep} etter NS 8407 punkt 34.1.3 annet ledd`,
   riggbeloep: (beloep: string) => `${beloep} for rigg og drift`,

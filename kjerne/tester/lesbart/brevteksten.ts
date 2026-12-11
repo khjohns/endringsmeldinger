@@ -482,7 +482,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'VEDERLAGSKRAVETS_ORDLYD',
     'brevtekst',
-    'kravetOm begrunnelse justeringsoverskrift saerskiltOverskrift riggoverskrift saerskiltPost kravpostbeskrivelse beloepene enhetspriser varselOmEnhetspriser varslerOmEnhetspriser anslag regningsarbeid varselOmRegningsarbeid varslerOmRegningsarbeid kostnadsoverslag varslene trukketPost saerskilt saerskiltEtterRegel trukketSaerskilt tilbudtePoster posterEtterBeregningsregel postbeloep saerskiltBeloep riggbeloep kravetsBeloep',
+    'kravetOm begrunnelse justeringsoverskrift saerskiltOverskrift riggoverskrift saerskiltPost innledning kravpostoverskrift enhetspriser varselOmEnhetspriser varslerOmEnhetspriser anslag regningsarbeid varselOmRegningsarbeid varslerOmRegningsarbeid kostnadsoverslag varslene trukketPost saerskilt saerskiltEtterRegel trukketSaerskilt tilbudtePoster posterEtterBeregningsregel postbeloep saerskiltBeloep riggbeloep kravetsBeloep',
     ['spor/vederlag/tekst.ts'],
   ],
   ['VEDERLAGSKRAVETS_ORDLYD.varslene', 'brevtekst', '34.1.2 34.1.3', ['spor/vederlag/tekst.ts']],
@@ -557,7 +557,7 @@ export const BREVTEKSTEN: Lesbar[] = [
       'frosset/brevtekst.ts',
       'frosset/brevhode.ts:brevhodefeltene',
       'spor/forhold/tekst.ts',
-      'spor/vederlag/ordlyd.ts',
+      'spor/frist/ordlyd.ts',
     ],
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'liste', ['frosset/brevtekst.ts']],
@@ -687,7 +687,7 @@ export const BREVTEKSTEN: Lesbar[] = [
       'spor/frist/tekst.ts',
     ],
   ],
-  ['Tekst', 'brevtekst', 'j saken', ['spor/forhold/tekst.ts']],
+  ['Tekst', 'brevtekst', 'j saken sak', ['spor/forhold/tekst.ts']],
   // LV-U34: punktene, lagene og nummereringen i byggherrens svar.
   ['Svarledd', 'brevtekst', 'punkt plass post vilkaar tekst', ['frosset/brevtekst.ts']],
   [
@@ -835,7 +835,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'PAABEROPELSENS_ORDLYD',
     'brevtekst',
-    'sakstittel mottattEndringsordre oppdatertEndringsordre kreverEndringsordre oppdatertEndring varsel risiko oppdatertRisiko dato datoIBrevet tidligereDatoer',
+    'sakstittel mottattEndringsordre oppdatertEndringsordre kreverEndringsordre kreverEndringsordreOgVarsler oppdatertEndring risiko oppdatertRisiko dato datoIBrevet tidligereDatoer',
     ['spor/forhold/tekst.ts'],
   ],
   [

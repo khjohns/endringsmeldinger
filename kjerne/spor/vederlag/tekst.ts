@@ -64,7 +64,6 @@ import {
 } from './ordlyd.ts';
 import { erKravpostvarselhjemmel, etterBeregningsregel, utenGren } from '../../typer.ts';
 import type {
-  Avsnittsdel,
   Krav,
   Kravpost,
   Kravpostvarselet,
@@ -86,7 +85,8 @@ const kravpostbeskrivelsen = (p: Kravpost) => punktum(p.beskrivelse).slice(0, -1
 const kravpostnavnet = (p: Kravpost) => `${p.betegnelse} ${kravpostbeskrivelsen(p)}`;
 
 /**
- * Avsnittet for en kravpost etter en beregningsregel. Ordlyden er design (U-6 i BF-14); budskapet
+ * Avsnittet for en kravpost etter en beregningsregel, under overskriften med posten. Ordlyden er
+ * design (U-6 i BF-14, #2857); budskapet
  * står i KA-U61 og KA-U66. Beløpet står i tabellen, og en post med tilbud har ikke noe avsnitt
  * (LV-U97 punkt 6, svar 2 A 07.12 i #2739).
  */
@@ -94,8 +94,8 @@ function kravposttekst(
   p: Kravpost,
   varselet: Kravpostvarselet | undefined,
   t: Pick<Tekst, 'j' | 'saken' | 'nytt'>
-): Avsnittsdel {
-  const deler = [kravordlyd.kravpostbeskrivelse(kravpostbeskrivelsen(p), p.pns)];
+): string {
+  const deler: string[] = [];
   if (p.oppgjoersform === 'tilbud')
     throw new KanIkkeUttrykkes(`kravposten ${p.betegnelse} har et tilbud og ikke noe avsnitt`);
   else if (p.oppgjoersform === 'enhetspriser') {
@@ -118,7 +118,7 @@ function kravposttekst(
     if (p.kostnadsoverslag !== undefined)
       deler.push(kravordlyd.kostnadsoverslag(kroner(p.kostnadsoverslag)));
   } else utenGren(p.oppgjoersform);
-  return { art: 'kravpost', betegnelse: p.betegnelse, fortsettelse: ` ${deler.join(' ')}` };
+  return deler.join(' ');
 }
 
 /**
@@ -156,38 +156,37 @@ function vederlagstekst(k: Krav, t: Tekst, regler: Regelsett): Brevpunkt[] {
   const rigg = krevdRigg(k);
   if (!poster.length && !saerskilt && rigg === null)
     throw new KanIkkeUttrykkes('vederlagskravet har ingen poster');
-  const punkter: Brevpunkt[] = [];
-  if (k.erstatter)
-    punkter.push({
+  // Svar A 11.12 i #2857: innledningen sier hva brevet krever, med «eks. mva.» én gang i brevet.
+  const punkter: Brevpunkt[] = [
+    {
       punkt: INNLEDNINGEN,
       overskrift: null,
-      avsnitt: [kravetErstatter(k.erstatter, j)],
-    });
+      avsnitt: [
+        [
+          kravordlyd.innledning(t.sak),
+          ...(k.erstatter ? [kravetErstatter(k.erstatter, j)] : []),
+        ].join(' '),
+      ],
+    },
+  ];
   // VS-U3, OV-U15: varselet etter § 34.1.2 nevnes der varslingsplikten gjelder forholdet.
   if (hjemmelenGjelder('34.1.2', saken.paaberopelse, regler))
     punkter.push(varselpunkt('34.1.2', t));
   if (saerskilt) punkter.push(varselpunkt('34.1.3', t, kunnskapsdatoIKravet(k)));
 
-  // LV-U97 punkt 6: de krevde beløpene står i tabellen under overskriften, med «eks. mva.» én gang
-  // over den (V12 i brevform C).
+  // LV-U97 punkt 6: de krevde beløpene står i tabellen under overskriften.
   punkter.push(
-    {
-      punkt: BELOEPENE,
-      overskrift: kravordlyd.justeringsoverskrift,
-      avsnitt: [kravordlyd.beloepene],
-    },
+    { punkt: BELOEPENE, overskrift: kravordlyd.justeringsoverskrift, avsnitt: [] },
     { punkt: OVERSIKTEN, overskrift: null, avsnitt: [], oversikt: kravtabellen(k) }
   );
-  // LV-U70: en kravpost etter en beregningsregel og hvert trekk er et punkt, så utdypningen står
-  // under posten (#1823 punkt 1). Punktet er betegnelsen, som avsenderen ser før serveren gir en
-  // ny post `id` (KA-U53). En post med tilbud har bare raden i tabellen (svar 2 A 07.12 i #2739).
-  for (const p of poster)
-    if (etterBeregningsregel(p))
-      punkter.push({
-        punkt: p.betegnelse,
-        overskrift: null,
-        avsnitt: [kravposttekst(p, saken.kravpostvarsler[p.id], t)],
-      });
+  const slutt: string[] = [];
+  const tilbud = poster.filter((p) => p.oppgjoersform === 'tilbud').map((p) => p.betegnelse);
+  if (post !== null) tilbud.push(kravordlyd.saerskiltPost);
+  if (tilbud.length) slutt.push(kravordlyd.tilbudtePoster(tilbud));
+  const regel = poster.filter(etterBeregningsregel).map((p) => p.betegnelse);
+  if (saerskilt && post === null) regel.push(kravordlyd.saerskiltPost);
+  if (regel.length) slutt.push(kravordlyd.posterEtterBeregningsregel(regel));
+  if (slutt.length) punkter.push({ punkt: 'tilbud', overskrift: null, avsnitt: [slutt.join(' ')] });
   const forrige = tidligere(k, j).at(-1);
   const innhold = innholdIVederlaget(k);
   for (const id of innhold.trekker) {
@@ -212,6 +211,22 @@ function vederlagstekst(k: Krav, t: Tekst, regler: Regelsett): Brevpunkt[] {
       ],
     });
   }
+  // LV-U70: en kravpost etter en beregningsregel er et eget punkt etter tabellen, med posten som
+  // overskrift, så utdypningen står under posten (#1823 punkt 1, svar B 11.12 i #2857). Punktet er
+  // betegnelsen, som avsenderen ser før serveren gir en ny post `id` (KA-U53). En post med tilbud
+  // har bare raden i tabellen (svar 2 A 07.12 i #2739).
+  for (const p of poster)
+    if (etterBeregningsregel(p))
+      punkter.push({
+        punkt: p.betegnelse,
+        overskrift: kravordlyd.kravpostoverskrift(
+          kravpostnavnet(p),
+          p.pns,
+          p.oppgjoersform,
+          p.justert
+        ),
+        avsnitt: [kravposttekst(p, saken.kravpostvarsler[p.id], t)],
+      });
   // OV-U115 punkt 3, OV-U106: «i tillegg» når vederlagsjusteringen har minst én kravpost, og
   // oppgjørsformen uten fast sum. Beløpet står i tabellen.
   if (saerskilt)
@@ -232,15 +247,6 @@ function vederlagstekst(k: Krav, t: Tekst, regler: Regelsett): Brevpunkt[] {
       avsnitt: [kravordlyd.trukketSaerskilt(j.brevet(forrige.dokument))],
     });
   }
-
-  const slutt: string[] = [];
-  const tilbud = poster.filter((p) => p.oppgjoersform === 'tilbud').map((p) => p.betegnelse);
-  if (post !== null) tilbud.push(kravordlyd.saerskiltPost);
-  if (tilbud.length) slutt.push(kravordlyd.tilbudtePoster(tilbud));
-  const regel = poster.filter(etterBeregningsregel).map((p) => p.betegnelse);
-  if (saerskilt && post === null) regel.push(kravordlyd.saerskiltPost);
-  if (regel.length) slutt.push(kravordlyd.posterEtterBeregningsregel(regel));
-  if (slutt.length) punkter.push({ punkt: 'tilbud', overskrift: null, avsnitt: [slutt.join(' ')] });
   return punkter;
 }
 

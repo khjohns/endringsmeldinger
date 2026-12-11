@@ -199,7 +199,7 @@ export const VARSELET_GITT = {
   rettet: (brevet: string, dato: string) =>
     ` Totalentreprenøren har i ${brevet} opplyst at varselet ble sendt ${dato}.`,
   vedlagt: (hva: string, gitt: string, brevet: string, etter: string) =>
-    `Totalentreprenøren opplyser at ${hva.charAt(0).toLowerCase()}${hva.slice(1)} ${gitt} ${brevet}, som er vedlagt.${etter}`,
+    `${hva} ${gitt} ${brevet}. Brevet er vedlagt.${etter}`,
   iBrevet: (hva: string, gitt: string, brevet: string, etter: string) =>
     `${hva} ${gitt} ${brevet}.${etter}`,
 };
