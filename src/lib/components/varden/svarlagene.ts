@@ -7,7 +7,7 @@
 
 import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
 import { etikett, plassene } from '#kjerne/frosset/byggeklosser.ts';
-import { FORBEHOLDET } from '#kjerne/frosset/tekst.ts';
+import { FORBEHOLDET } from '#kjerne/format/brevet.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { ForutsetningIForholdet } from '#kjerne/spor/forhold/format.ts';
 import type { InnsigelseIFristen } from '#kjerne/spor/frist/format.ts';
@@ -193,17 +193,33 @@ export function lageneISvaret(
   const krav = u.spor[svar.spor].krav.find((k) => k.id === svar.gjelder);
   const poster = svar.spor === 'vederlag' && krav ? kravposterI(krav).map((p) => p.id) : [];
   for (const l of lagene) l.innsigelsene = innsigelseneI(l, innsigelsenI, svar.spor === 'vederlag');
-  // VS-U119: innsigelsen mot varselet for hele kravet svaret ble lest med, står i laget sitt uten
-  // standpunkt, og et senere lag gjelder hvis den ikke fører frem.
+  // VS-U119, VS-U120: innsigelsen mot varselet svaret ble lest med, står i laget sitt, og et senere
+  // lag gjelder hvis den ikke fører frem. Den etter § 34.1.3 rammer postene som i `innsigelsen`.
   const { virkninger, innsigelser_lest_med: lestMed } = svar.beslutningsgrunnlag;
-  for (const { hjemmel, lag } of innsigelserLestMedILagene(virkninger, lestMed))
+  for (const { hjemmel, lag } of innsigelserLestMedILagene(virkninger, lestMed, svar.standpunkter))
     lagene[lag + grunner.length - 1]?.innsigelsene.push({
       innsigelse: { art: 'varsel', hjemmel },
-      rammer: () => true,
+      rammer:
+        hjemmel === '34.1.3'
+          ? (post) => post === undefined || rammerPosten({ innsigelse: '34.1.3' }, post)
+          : () => true,
     });
+  // OV-U117: heller ikke en innsigelse som ikke rammer en post med standpunkt i laget, som
+  // innsigelsen etter § 34.1.3 når laget også har en kravpost (lagslinjen i brevet).
+  const posteneI = (lag: number) =>
+    svar.spor === 'vederlag'
+      ? svar.standpunkter.flatMap((x) =>
+          plass.standpunkt(x.id).lag === lag ? [BREVTEKSTEN_I_VEDERLAGET.posten(x)] : []
+        )
+      : [];
   for (const l of lagene.slice(1)) {
+    const iLaget = posteneI(l.lag);
     l.vilkaar = lagene[l.lag - 2]!.innsigelsene.flatMap((x) =>
-      x.innsigelse.art !== 'beregningsregel' && !bareNoenAv(poster, x) ? [x.innsigelse] : []
+      x.innsigelse.art !== 'beregningsregel' &&
+      !bareNoenAv(poster, x) &&
+      iLaget.every((p) => x.rammer(p))
+        ? [x.innsigelse]
+        : []
     );
     l.heller = lagene.slice(1, l.lag - 1).some((x) => x.vilkaar.length > 0);
   }

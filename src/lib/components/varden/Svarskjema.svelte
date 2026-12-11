@@ -16,7 +16,8 @@
 <script lang="ts">
   import { untrack, type Snippet } from 'svelte';
   import { SVARTITTEL } from '#kjerne/frosset/brevtittel.ts';
-  import { FORBEHOLDET, FORHOLDET } from '#kjerne/frosset/tekst.ts';
+  import { FORHOLDET } from '#kjerne/frosset/tekst.ts';
+  import { FORBEHOLDET } from '#kjerne/format/brevet.ts';
   import type { Spor } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { brevaarsak, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
