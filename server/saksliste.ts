@@ -52,7 +52,7 @@ export async function lesSakslisten(pool: Pool, kontekst: Kontekst): Promise<Les
 }
 
 /** Det samme som `lesSakslisten`, i en transaksjon som alt har konteksten. */
-export async function lesSakene(foresp: Foresp): Promise<LestSak[]> {
+async function lesSakene(foresp: Foresp): Promise<LestSak[]> {
   return (await lesAlleSakene(foresp)).filter((s) => skrevetAvKjernen(s.journal));
 }
 
