@@ -4,7 +4,6 @@
     id: T;
     label: string;
     icon?: typeof Icon;
-    tone?: 'success' | 'danger' | 'warning' | 'neutral';
   }
 
   interface Props {
@@ -45,7 +44,6 @@
     <button
       type="button"
       class="segment-option"
-      data-tone={option.tone}
       class:segment-active={value === option.id}
       role="radio"
       aria-checked={value === option.id}
