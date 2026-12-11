@@ -317,7 +317,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     expect((await innlegget(4)).getAllByText(/^Saken står lukket\. Korrigeringen/)).toHaveLength(1);
   });
 
-  it('uten svar fra byggherren gir teksten om korrigeringen ingen linje om svaret, og kvitteringen nevner ikke et svar (U-2, U-4)', () => {
+  it('i en åpen sak uten svar fra byggherren har korrigeringen ingen tekst om svaret, og kvitteringen nevner ikke et svar (U-2, U-4)', () => {
     expect(FORHOLDET.korrigeringenStaar(false, null)).toBeNull();
     expect(KORRIGERING.kvittering('2026-09-20', 'paalegg_mottatt', false)).toBe(
       'Korrigeringen er sendt til byggherren. Det står nå i saken at pålegget ble mottatt 20. september 2026.'
