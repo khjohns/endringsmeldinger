@@ -1,11 +1,18 @@
 /**
  * Kontrollen av en lagret rad mot skriveformatet (7.1.2 i designnotatet for #273),
  * brukt både i minnet og mot testbasen: `format` er satt, `referstoid` er ikke
- * brukt, og tomme opplysninger i `data` følger formatet for brevhodet (LV-U88).
+ * brukt, og tomme opplysninger i `data` følger formatet for brevhodet (LV-U88) og rammeteksten
+ * (LV-U100).
  * At leseren forstår raden, prøves for seg.
  */
 
-import { BREVHODE, FORMAT, FORMAT_MED_BREVHODE } from '../format/format.ts';
+import {
+  BREVHODE,
+  FORMAT,
+  FORMAT_MED_BREVHODE,
+  FORMAT_MED_RAMMETEKST,
+  RAMMETEKST,
+} from '../format/format.ts';
 import { feilI } from '../format/skjema.ts';
 import type { Journalrad } from '../typer.ts';
 
@@ -24,12 +31,16 @@ export function tommeVerdier(v: unknown, sti = '$'): string[] {
 
 /** Avvikene fra skriveformatet i raden, tomme når raden har formen. */
 export function avvikFraFormatet(rad: Journalrad): string[] {
-  const { brevhode, ...data } = rad.data;
+  const { brevhode, rammetekst, ...data } = rad.data;
   const avvik = tommeVerdier(data).map((sti) => `${rad.event_type} ${sti}: tom eller null`);
   if ((rad.format ?? 0) >= FORMAT_MED_BREVHODE && data.brevtekst !== undefined)
     avvik.push(...feilI(brevhode, BREVHODE, '$.brevhode'));
   else if (brevhode !== undefined)
     avvik.push('brevhodet står uten et brev fra løsningen i format 2');
+  if ((rad.format ?? 0) >= FORMAT_MED_RAMMETEKST && data.brevtekst !== undefined)
+    avvik.push(...feilI(rammetekst, RAMMETEKST, '$.rammetekst'));
+  else if (rammetekst !== undefined)
+    avvik.push('ordene rundt brevteksten står uten et brev fra løsningen i format 3');
   if (rad.format !== FORMAT) avvik.push(`${rad.event_type}: format ${String(rad.format)}`);
   if (rad.refererer_til_event_id !== null) avvik.push(`${rad.event_type}: referstoid er satt`);
   return avvik;

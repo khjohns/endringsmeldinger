@@ -40,6 +40,7 @@ it('viser den lagrede brevtittelen eller «Brev» når trådtittelen mangler i f
   expect(rad.data.traadtittel).toBe('Krav om vederlagsjustering');
   const gammel = structuredClone({ ...rad, format: 1 });
   delete gammel.data.brevhode;
+  delete gammel.data.rammetekst;
   delete gammel.data.traadtittel;
   delete gammel.data.tittelopplysninger;
   for (const a of gammel.data.brevtekst as Avsnitt[]) delete a.oppbygning;

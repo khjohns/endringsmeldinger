@@ -150,6 +150,7 @@
   <Brev
     avsender={b.avsender}
     brevhode={sendtBrevhode(b, kjernesak.journal)}
+    rammetekst={b.rammetekst}
     merking={b.merking}
     deresRef={b.deresRef}
     dato={dato(b.registrert)}

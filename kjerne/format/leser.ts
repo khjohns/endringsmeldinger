@@ -18,6 +18,8 @@ import {
   DOKUMENT,
   FORMAT_MED_BREVHODE,
   FORMAT_MED_BREVOPPBYGNING,
+  FORMAT_MED_RAMMETEKST,
+  RAMMETEKST,
   KRAV,
   OPPLYSNING,
   SAK_OPPRETTET,
@@ -51,6 +53,7 @@ import type {
   Avsnitt,
   Beslutningsgrunnlag,
   Brevhode,
+  Rammetekst,
   Dokument,
   Domenehendelse,
   Hjemmel,
@@ -462,6 +465,17 @@ export function brevhodeI(rad: Journalrad): Brevhode | null {
 }
 
 /**
+ * LV-U100: ordene rundt brevteksten, frosset med et brev fra løsningen i format 3 eller senere.
+ * `null` for et eldre brev, og når feltet ikke har formen.
+ */
+export function rammetekstI(rad: Journalrad): Rammetekst | null {
+  const r = rad.data.rammetekst;
+  if ((rad.format ?? 0) < FORMAT_MED_RAMMETEKST || r === undefined || feilI(r, RAMMETEKST).length)
+    return null;
+  return r as Rammetekst;
+}
+
+/**
  * Radene under overskriften er én per post, og raden «Sum» sist når tabellen har den (LV-U97, V7 i
  * brevform C). Hvilken rad som er summen, avgjør teksten, som leseren ikke tolker.
  */
@@ -469,6 +483,8 @@ const medEllerUtenSum = (poster: number, rader: number) =>
   poster > 0 && (rader === poster || rader === poster + 1);
 
 function avvikIOppbygningen(a: Avsnitt, format: Journalrad['format']): string | null {
+  if (a.ledetekst !== undefined && (format ?? 0) < FORMAT_MED_RAMMETEKST)
+    return 'ledeteksten i punktet krever format 3 (B-10)';
   if (a.oppbygning === undefined) return null;
   if ((format ?? 0) < FORMAT_MED_BREVOPPBYGNING)
     return 'brevtekstens oppbygning krever format 2 (B-10)';
@@ -492,6 +508,7 @@ type Dokumentdata = {
   brevtekst?: Avsnitt[];
   brevtittel?: string;
   brevhode?: Brevhode;
+  rammetekst?: Rammetekst;
   tittelopplysninger?: Tittelopplysninger;
   traadtittel?: string;
   brevnummer?: number;
@@ -576,6 +593,7 @@ function lesInnholdet(h: Journalrad, data: Dokumentdata): Dokument {
     brevtekst: data.brevtekst ?? null,
     brevtittel: data.brevtittel ?? null,
     brevhode: data.brevhode ?? null,
+    rammetekst: data.rammetekst ?? null,
     ...(data.traadtittel === undefined ? {} : { traadtittel: data.traadtittel }),
     brevnummer: data.brevnummer ?? null,
     merking: data.merking ?? null,
@@ -790,6 +808,15 @@ function kontrollerBrevfeltene(h: Journalrad, data: Dokumentdata, dokument: Doku
     if (!data.brevtekst || registrert)
       throw new Uforstaatt('brevhodet står bare i et sendt brev med tekst fra løsningen (LV-U88)');
   }
+  // LV-U100: ordene rundt brevteksten fryses med et brev fra løsningen.
+  if (data.rammetekst !== undefined) {
+    if ((h.format ?? 0) < FORMAT_MED_RAMMETEKST)
+      throw new Uforstaatt('ordene rundt brevteksten krever format 3 (B-10)');
+    if (!data.brevtekst || registrert)
+      throw new Uforstaatt(
+        'ordene rundt brevteksten står bare i et sendt brev med tekst fra løsningen (LV-U100)'
+      );
+  }
   if (data.brevnummer !== undefined && erRegistrert(dokument.opplysninger))
     throw new Uforstaatt('korrespondanse lagt til har ikke noe nummer i saken ennå (LV-U45)');
   if (data.sendemaate !== undefined && data.korrespondansetype !== 'brev')
@@ -826,6 +853,10 @@ function kontrollerBrevteksten(h: Journalrad, brevtekst: Avsnitt[], dokument: Do
     throw new Uforstaatt('et registrert brev har brevtekst fra appen');
   if (manglerBrevhode(h))
     throw new Uforstaatt('et brev med tekst fra løsningen i format 2 mangler brevhodet (LV-U88)');
+  if ((h.format ?? 0) >= FORMAT_MED_RAMMETEKST && h.data.rammetekst === undefined)
+    throw new Uforstaatt(
+      'et brev med tekst fra løsningen i format 3 mangler ordene rundt brevteksten (LV-U100)'
+    );
   // HF-U1: hvert avsnitt uttrykker ett element i samme brev, eller vedleggene i det (A4).
   const elementer = new Set<string>([
     ...(dokument.dokumentasjon.length ? [id] : []),
@@ -949,6 +980,7 @@ function ikkeISaken(h: Journalrad, data: Record<string, unknown>): Dokument {
     brevtekst: null,
     brevtittel: null,
     brevhode: null,
+    rammetekst: null,
     brevnummer: null,
     merking: null,
     deresRef: [],

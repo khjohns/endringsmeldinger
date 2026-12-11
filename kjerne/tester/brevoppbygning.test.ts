@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { brevtekstI, lesJournal } from '../format/leser.ts';
 import { punkteneMedBegrunnelse } from '../frosset/tekst.ts';
 import { UNDERKATEGORIER } from '../format/koder.ts';
+import { FORMAT } from '../format/format.ts';
 import { paaberoptForholdskode } from '../spor/forhold/format.ts';
 import { paaberoptForhold } from '../spor/forhold/tekst.ts';
 import { utledJournal } from '../utledning/utled.ts';
@@ -14,20 +15,29 @@ const tittelopplysninger: Tittelopplysninger = {
   paaberopt_forhold: 'irregulaer_endring',
 };
 
-const medFormat2 = (brev: Journalrad, data: Journalrad['data']): Journalrad => ({
-  ...brev,
-  format: 2,
-  data: { ...brev.data, ...data },
-});
+/** Brevet i format 2, uten det format 3 fryser i tillegg (LV-U100). */
+function medFormat2(brev: Journalrad, data: Journalrad['data']): Journalrad {
+  const medData = { ...brev.data, ...data };
+  delete medData.rammetekst;
+  if (Array.isArray(medData.brevtekst))
+    medData.brevtekst = (medData.brevtekst as Avsnitt[]).map((a) => {
+      const avsnitt = { ...a };
+      delete avsnitt.ledetekst;
+      return avsnitt;
+    });
+  return { ...brev, format: 2, data: medData };
+}
 
 function somFormat1(brev: Journalrad): Journalrad {
   const data = { ...brev.data };
   delete data.brevhode;
+  delete data.rammetekst;
   delete data.tittelopplysninger;
   delete data.traadtittel;
   data.brevtekst = (data.brevtekst as Avsnitt[]).map((a) => {
     const avsnitt = { ...a };
     delete avsnitt.oppbygning;
+    delete avsnitt.ledetekst;
     return avsnitt;
   });
   return { ...brev, format: 1, data };
@@ -39,7 +49,7 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
   it('saken er forstått når tittelopplysningene nevner forholdet med en annen ordlyd (MM-U2)', () => {
     const s = sak();
     const brev = s.send('TE', PAABEROPELSE);
-    expect(brev.format).toBe(2);
+    expect(brev.format).toBe(FORMAT);
     expect(brev.data).toMatchObject({
       tittelopplysninger,
       traadtittel: 'Påberopelse av irregulær endring',

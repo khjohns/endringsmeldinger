@@ -220,6 +220,7 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
     const uten = { ...rad, format: 1, data: { ...rad.data } };
     delete uten.data.brevtittel;
     delete uten.data.brevhode;
+    delete uten.data.rammetekst;
     delete uten.data.tittelopplysninger;
     delete uten.data.traadtittel;
     expect(lesJournal([...s.journal.slice(0, -1), uten], KJERNE.leserformat).at(-1)!.art).toBe(
@@ -1042,6 +1043,7 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
       brevtekst: null,
       brevtittel: null,
       brevhode: null,
+      rammetekst: null,
       brevnummer: null,
       merking: null,
       deresRef: [],

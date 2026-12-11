@@ -36,6 +36,7 @@ import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
 import type {
   Avsnitt,
   Brevhode,
+  Rammetekst,
   Dokument,
   IkkeFyltUt,
   Journalrad,
@@ -97,6 +98,8 @@ export interface Brevet {
   deresRef: string[];
   /** Opplysningene som ble frosset med brevet (LV-U88). */
   brevhode?: Brevhode;
+  /** Ordene rundt brevteksten, frosset med et brev i format 3 (LV-U100). */
+  rammetekst?: Rammetekst;
   /**
    * Omtalen av brevet slik brevteksten gir den: «brev K201-KOE-017-03 av 2. oktober 2026», eller
    * «totalentreprenørens e-post av …» for registrert korrespondanse uten merking (LV-U45).
@@ -249,6 +252,7 @@ function lesBrevene(u: Utledning): Brevet[] {
         merking: d.merking,
         deresRef: d.deresRef,
         brevhode: d.brevhode ?? undefined,
+        rammetekst: d.rammetekst ?? undefined,
         omtale: omtalen(d),
         brevtittel: d.brevtittel,
         ...(d.traadtittel === undefined ? {} : { traadtittel: d.traadtittel }),

@@ -187,6 +187,34 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['kommandoer/skriving.ts:avvikIBrevhodet'],
   ],
   ['Kopimottaker', 'brevtekst', 'navn organisasjon', ['kommandoer/skriving.ts:avvikIBrevhodet']],
+  // LV-U100: ordene rundt brevteksten fryses med brevet, og leseren kontrollerer formen.
+  ['format/format.ts', 'skjema', 'RAMMETEKST', ['format/leser.ts:rammetekstI']],
+  [
+    'Journalrad.data',
+    'rad',
+    'rammetekst',
+    ['format/leser.ts:rammetekstI', 'format/leser.ts:kontrollerBrevteksten'],
+  ],
+  [
+    'Dokumentdata',
+    'rad',
+    'rammetekst',
+    ['format/leser.ts:lesInnholdet', 'format/leser.ts:kontrollerBrevfeltene'],
+  ],
+  ['frosset/brevhode.ts', 'brevtekst', 'rammetekst', ['kommandoer/skriving.ts:skriv']],
+  [
+    'Brevhodefeltene',
+    'brevtekst',
+    'avsender mottaker deres vaar',
+    ['frosset/brevhode.ts:rammetekst'],
+  ],
+  [
+    'Brevhode',
+    'brevtekst',
+    'avsender avsender.navn prosjektnavn kopi',
+    ['frosset/brevhode.ts:rammetekst'],
+  ],
+  ['Kopimottaker', 'brevtekst', 'navn organisasjon', ['frosset/brevhode.ts:rammetekst']],
   // LV-U90, LV-U91: partene og referansene i hodet, som PDF-en og visningen leser (#2763).
   [
     'Brevhode',
@@ -341,13 +369,17 @@ export const BREVTEKSTEN: Lesbar[] = [
   // LV-U71, KA-U53.
   ['Avsnitt', 'brevtekst', 'laast punkt overskrift', ['frosset/tekst.ts:punkteneMed']],
   // V4 og V11 i brevform C: partens tekst under et punkt, med ledeteksten, i visningen og PDF-en.
-  ['Avsnitt', 'brevtekst', 'laast punkt overskrift utdypning', ['frosset/tekst.ts:partensTekst']],
+  // Ledeteksten fryses med punktet (LV-U100), og gjengivelsen leser den frosne.
+  ['Avsnitt', 'brevtekst', 'laast punkt overskrift utdypning', ['frosset/tekst.ts:ledeteksten']],
+  ['Avsnitt', 'brevtekst', 'punkt utdypning ledetekst', ['frosset/tekst.ts:partensTekst']],
+  ['Avsnitt', 'brevtekst', 'ledetekst', ['format/leser.ts:avvikIOppbygningen']],
   [
     'frosset/ordlyd.ts',
     'brevtekst',
     'LEDETEKSTEN_FOR_BEGRUNNELSEN',
-    ['frosset/tekst.ts:partensTekst'],
+    ['frosset/tekst.ts:ledeteksten'],
   ],
+  ['frosset/tekst.ts', 'brevtekst', 'medLedeteksten', ['kommandoer/skriving.ts:skriv']],
   ['frosset/tekst.ts', 'brevtekst', 'partensTekst', ['frosset/brevtekst.ts:deleneTilGjengivelse']],
   ['Partstekst', 'brevtekst', 'partstekst ledetekst', ['frosset/brevtekst.ts:gjengi']],
   [

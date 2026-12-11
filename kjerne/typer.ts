@@ -443,6 +443,8 @@ export interface Avsnitt {
   poster?: string[];
   /** Inndelingen av den låste teksten (MM-U57). */
   oppbygning?: Avsnittsoppbygning;
+  /** Ledeteksten over partens begrunnelse, frosset med punktet i format 3 (LV-U100). */
+  ledetekst?: string;
 }
 
 export type Avsnittsdel =
@@ -476,6 +478,34 @@ export interface Kopimottaker {
 }
 
 /** Opplysningene fra prosjektet og avsenderen, frosset med brevet (LV-U88). */
+/** En linje i brevhodet. Partens betegnelse er dempet. */
+export interface Hodelinje {
+  tekst: string;
+  dempet?: boolean;
+}
+
+/** Et felt i brevhodet med ledeteksten og verdiene under den. */
+export interface Referansefelt {
+  etikett: string;
+  verdier: string[];
+}
+
+/**
+ * Ordene rundt brevteksten slik brevet viste dem da det ble sendt: hodet med ledetekstene, datoen
+ * og prosjektet, og hilsenen, underskriften og kopilisten (LV-U100, LV-U88 punkt 5).
+ */
+export interface Rammetekst {
+  avsender: Hodelinje[];
+  mottaker: Hodelinje[];
+  deres: Referansefelt;
+  vaar: Referansefelt;
+  dato: Referansefelt;
+  prosjekt: string | null;
+  hilsen: string | null;
+  underskrift: string[];
+  kopi: Referansefelt | null;
+}
+
 export interface Brevhode {
   prosjektnavn: string | null;
   kontraktsnavn: string | null;
@@ -503,6 +533,8 @@ export interface Dokument {
   /** Tittelen på et brev løsningen sendte, frosset med teksten (LV-U2, LV-U25, MM-U9, MM-U50, #1536). `null` ellers. */
   brevtittel: string | null;
   brevhode: Brevhode | null;
+  /** Ordene rundt brevteksten, frosset med brevet i format 3 (LV-U100). `null` ellers. */
+  rammetekst: Rammetekst | null;
   /** Brevets frosne betegnelse i tråden (MM-U57). */
   traadtittel?: string;
   /**

@@ -102,7 +102,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'frosset/brevdeler.ts',
     'kontekst',
     'norskDato',
-    ['kommandoer/nyttelast.ts:kontrollerRettingen'],
+    ['kommandoer/nyttelast.ts:kontrollerRettingen', 'kommandoer/skriving.ts:skriv'],
   ],
   // #1703: nøkkelen i den tilbudte handlingen. De andre feltene leses bare av visningen.
   ['TilbudtHandling', 'kommando', 'noekkel'],

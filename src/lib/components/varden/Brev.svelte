@@ -10,13 +10,13 @@
 
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import type { Avsnitt, Avsnittsdel, Brevhode, Part } from '#kjerne/typer.ts';
+  import type { Avsnitt, Avsnittsdel, Brevhode, Part, Rammetekst } from '#kjerne/typer.ts';
   import osloLogo from '@oslokommune/punkt-assets/dist/logos/oslologo.svg?inline';
   import { erSumraden, underOverskriften, utenNummeret } from './lesing';
   import Utkaststempel from './Utkaststempel.svelte';
   import { MOTTATT } from './tekster';
-  import { brevhodefeltene } from '#kjerne/frosset/brevhode.ts';
-  import { partensTekst } from '#kjerne/frosset/tekst.ts';
+  import { rammetekst as ordeneIDag } from '#kjerne/frosset/brevhode.ts';
+  import { medLedeteksten, partensTekst } from '#kjerne/frosset/tekst.ts';
 
   let {
     avsender,
@@ -24,6 +24,7 @@
     merking,
     deresRef = [],
     dato,
+    rammetekst,
     tittel,
     avsnitt,
     sendt,
@@ -43,11 +44,23 @@
      */
     deresRef?: string[];
     dato: string;
+    /**
+     * Ordene rundt brevteksten slik de ble frosset med et sendt brev (LV-U100). Uten dem, i et brev
+     * som ikke er sendt eller er eldre enn format 3, settes de sammen med ordene i dag.
+     */
+    rammetekst?: Rammetekst;
     tittel: string;
     /** Avsnittene kjernen lager. Et punkt med overskrift har den først i `laast` (#1824). */
     avsnitt: Pick<
       Avsnitt,
-      'gjelder' | 'laast' | 'punkt' | 'overskrift' | 'utdypning' | 'oppbygning' | 'poster'
+      | 'gjelder'
+      | 'laast'
+      | 'punkt'
+      | 'overskrift'
+      | 'utdypning'
+      | 'oppbygning'
+      | 'poster'
+      | 'ledetekst'
     >[];
     /** Tidspunktet brevet ble sendt. Bare et sendt brev har stempelet. */
     sendt?: string;
@@ -70,7 +83,11 @@
     dempet?: boolean;
   } = $props();
 
-  const felt = $derived(brevhodefeltene(brevhode ?? undefined, avsender, merking, deresRef));
+  const ord = $derived(
+    rammetekst ?? ordeneIDag(brevhode ?? undefined, avsender, merking, deresRef, dato)
+  );
+  /** Ledetekstene er frosset med et sendt brev i format 3, og settes ellers etter regelen i dag. */
+  const punktene = $derived(rammetekst ? avsnitt : avsnitt.map(medLedeteksten));
   /**
    * Navnet på tabellen: overskriften i punktet, eller den nærmeste foran, når tabellen står under
    * overskriften i et annet punkt, som i vederlagskravet (LV-U97 punkt 6).
@@ -111,7 +128,7 @@
           <div class="avsender">
             {#if avsender === 'BH'}<img class="logo" src={osloLogo} alt="Oslo kommune" />{/if}
             <p>
-              {#each felt.avsender as l, i (i)}{#if l.dempet}<span class="part">{l.tekst}</span
+              {#each ord.avsender as l, i (i)}{#if l.dempet}<span class="part">{l.tekst}</span
                   >{:else}<b>{l.tekst}</b>{/if}{/each}
             </p>
           </div>
@@ -122,33 +139,31 @@
           {/if}
         </div>
         <p class="mottaker">
-          {#each felt.mottaker as l, i (i)}<span class:part={l.dempet}>{l.tekst}</span>{/each}
+          {#each ord.mottaker as l, i (i)}<span class:part={l.dempet}>{l.tekst}</span>{/each}
         </p>
         <dl class="ref">
           <div class="deres">
-            <dt>{felt.deres.etikett}</dt>
+            <dt>{ord.deres.etikett}</dt>
             <dd data-testid="deres-ref">
-              {#each felt.deres.verdier as kode, i (i)}{#if i}<br />{/if}{kode}{/each}
+              {#each ord.deres.verdier as kode, i (i)}{#if i}<br />{/if}{kode}{/each}
             </dd>
           </div>
-          {#if felt.vaar.verdier.length}<div class="vaar">
-              <dt>{felt.vaar.etikett}</dt>
+          {#if ord.vaar.verdier.length}<div class="vaar">
+              <dt>{ord.vaar.etikett}</dt>
               <dd data-testid="vaar-ref">
-                {#each felt.vaar.verdier as kode, i (i)}{#if i}<br />{/if}{kode}{/each}
+                {#each ord.vaar.verdier as kode, i (i)}{#if i}<br />{/if}{kode}{/each}
               </dd>
             </div>{/if}
           <div class="dato">
-            <dt>Dato:</dt>
-            <dd>{dato}</dd>
+            <dt>{ord.dato.etikett}</dt>
+            <dd>{ord.dato.verdier.join(' ')}</dd>
           </div>
         </dl>
       </header>{/if}
-    {#if hode && brevhode?.prosjektnavn}<p class="prosjekt">
-        Prosjekt: {brevhode.prosjektnavn}
-      </p>{/if}
+    {#if hode && ord.prosjekt}<p class="prosjekt">{ord.prosjekt}</p>{/if}
     <h2>{tittel}</h2>
     <div class="tekst" data-testid="laast-tekst">
-      {#each avsnitt as a, i (i)}
+      {#each punktene as a, i (i)}
         {#if a.punkt !== undefined}
           {#if a.overskrift}<h3>{a.overskrift}</h3>{/if}
           {#if a.oppbygning?.art === 'tabell'}
@@ -196,15 +211,13 @@
         {/if}
       {/each}
     </div>
-    {#if brevhode?.avsender.navn}
-      <p class="hilsen">{HILSENEN}</p>
-      <p class="avsendernavn">{brevhode.avsender.navn}</p>
-    {/if}
-    {#if brevhode?.kopi.length}
-      <p class="kopi">Kopi:</p>
+    {#if ord.hilsen}<p class="hilsen">{ord.hilsen}</p>{/if}
+    {#each ord.underskrift as navn, i (i)}<p class="avsendernavn">{navn}</p>{/each}
+    {#if ord.kopi}
+      <p class="kopi">{ord.kopi.etikett}</p>
       <ul aria-label="Kopi">
-        {#each brevhode.kopi as { navn, organisasjon }, i (i)}
-          <li>{navn}, {organisasjon}</li>
+        {#each ord.kopi.verdier as linje, i (i)}
+          <li>{linje}</li>
         {/each}
       </ul>
     {/if}

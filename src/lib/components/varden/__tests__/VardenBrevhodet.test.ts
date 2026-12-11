@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
-import type { Avsnitt, Brevhode } from '#kjerne/typer.ts';
+import type { Avsnitt, Brevhode, Rammetekst } from '#kjerne/typer.ts';
+import { rammetekst } from '#kjerne/frosset/brevhode.ts';
 import { lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
@@ -31,6 +32,16 @@ const frossetHode: Brevhode = {
   mottaker: { organisasjon: 'Frosset byggherre', navn: 'Kari Lund', stilling: 'Prosjektleder' },
   kopi: [{ navn: 'Anne Berg', organisasjon: 'Byggherre KF' }],
 };
+
+/** Ordene rundt brevteksten slik kjernen fryser dem med hodet `hode` (LV-U100). */
+const frossetRamme = (rad: Journallinje, hode: Brevhode): Rammetekst =>
+  rammetekst(
+    hode,
+    rad.aktor_rolle,
+    rad.data.merking as string,
+    (rad.data.deres_ref as string[] | undefined) ?? [],
+    '2. oktober 2026'
+  );
 
 describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
   async function visSaken(endre: (rad: Journallinje) => void) {
@@ -94,10 +105,47 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
     );
   });
 
+  it('viser ordene rundt brevteksten slik de ble frosset, ikke ordene i dag (LV-U100)', async () => {
+    const panel = await visSendtBrev((rad) => {
+      // Et brev i format 3, som kjernen skriver fra neste utgivelse (B-10).
+      rad.format = 3;
+      const ramme = frossetRamme(rad, frossetHode);
+      rad.data = {
+        ...rad.data,
+        brevhode: frossetHode,
+        rammetekst: {
+          ...ramme,
+          mottaker: [{ tekst: 'Til byggherren' }],
+          deres: { ...ramme.deres, etikett: 'Deres referanse:' },
+          dato: { etikett: 'Datert:', verdier: ['1. oktober 2026'] },
+          prosjekt: 'Gjelder prosjekt: Frosset prosjekt',
+          hilsen: 'Vennlig hilsen',
+          kopi: { etikett: 'Kopi til:', verdier: ['Anne Berg (Byggherre KF)'] },
+        },
+      };
+    });
+    const brev = panel.getByRole('article');
+    const felt = within(brev);
+    // Forventningene i Vitest, og ikke i jest-dom, så en feil er en AssertionError.
+    expect(brev.querySelector('.mottaker')?.textContent?.trim()).toBe('Til byggherren');
+    expect(felt.getByTestId('deres-ref').previousElementSibling?.textContent).toBe(
+      'Deres referanse:'
+    );
+    expect(brev.querySelector('.dato')).toHaveTextContent(/Datert:\s*1. oktober 2026/);
+    expect(brev).toHaveTextContent('Gjelder prosjekt: Frosset prosjekt');
+    expect(felt.getByTestId('laast-tekst').nextElementSibling).toHaveTextContent(
+      /^Vennlig hilsen$/
+    );
+    expect(felt.getByRole('list', { name: 'Kopi' })).toHaveTextContent('Anne Berg (Byggherre KF)');
+    expect(brev).toHaveTextContent('Kopi til:');
+    expect(brev).not.toHaveTextContent(/Med vennlig hilsen|Dato:|Deres ref\./);
+  });
+
   it('et format 2-brev uten brevhodet gjør saken ikke forstått, og brevet vises ikke (LV-U88, MM-U2, #2558)', async () => {
     await visSaken((rad) => {
       rad.data = { ...rad.data };
       delete rad.data.brevhode;
+      delete rad.data.rammetekst;
     });
     expect(await screen.findByText(SAKEN.ikkeForstaatt)).toBeVisible();
     expect(screen.queryByRole('article')).toBeNull();
@@ -108,6 +156,7 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
       rad.format = 1;
       rad.data = structuredClone(rad.data);
       delete rad.data.brevhode;
+      delete rad.data.rammetekst;
       delete rad.data.tittelopplysninger;
       delete rad.data.traadtittel;
       for (const avsnitt of rad.data.brevtekst as Avsnitt[]) delete avsnitt.oppbygning;

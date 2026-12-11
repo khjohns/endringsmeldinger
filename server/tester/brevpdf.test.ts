@@ -23,7 +23,7 @@ import {
   TegnUtenforSkriften,
 } from '../brevpdf.ts';
 import { TEGNSETTFIL, tegnsettfil, utelatteTegn } from '../tegnsett.ts';
-import { brevdokument, gjengiOppdrag, UgjengivbartBrev } from '../levering.ts';
+import { brevdokument, gjengiOppdrag, gjengirLedetekstene, UgjengivbartBrev } from '../levering.ts';
 
 const TIDSSTEMPEL = '2026-10-01T10:00:00.000Z';
 
@@ -183,6 +183,74 @@ describe('det frosne brevhodet (#1173)', () => {
     }
   );
 
+  it('gjengir ordene rundt brevteksten og ledeteksten slik de ble frosset i format 3, ikke ordene i dag (LV-U100)', async () => {
+    const o = oppdragMedHode('TE');
+    const brevtekst: Avsnitt[] = [
+      { gjelder: 'a', punkt: 'P1', laast: 'Første avsnitt i brevet.' },
+      {
+        gjelder: 'b',
+        punkt: 'P2',
+        laast: 'Andre avsnitt i brevet.',
+        utdypning: 'Påslaget er regnet to ganger.',
+        ledetekst: 'Grunnlaget',
+      },
+    ];
+    const rammetekst = {
+      avsender: [{ tekst: 'Røed Utbygging AS' }, { tekst: 'Entreprenøren', dempet: true }],
+      mottaker: [{ tekst: 'Til byggherren' }],
+      deres: { etikett: 'Deres referanse:', verdier: ['K201-KOE-005-01'] },
+      vaar: { etikett: 'Vår referanse:', verdier: ['K201-KOE-005-03'] },
+      dato: { etikett: 'Datert:', verdier: ['1. oktober 2026'] },
+      prosjekt: 'Gjelder prosjekt: Nordmarka',
+      hilsen: 'Vennlig hilsen',
+      underskrift: ['Frida Foss'],
+      kopi: { etikett: 'Kopi til:', verdier: ['Kim Moen (Kontraktsoppfølging)'] },
+    };
+    const brev = {
+      ...o.brev,
+      brevtekst,
+      hendelsesformat: 3,
+      dokument: { ...o.brev.dokument, rammetekst },
+    };
+    const lest = lesBrevPdf((await brevdokument({ ...o, brev }, 'n')).innhold);
+    expect(
+      lest.startsWith(
+        'Røed Utbygging AS\nEntreprenøren\nTil byggherren\nDeres referanse:\nK201-KOE-005-01\n' +
+          'Vår referanse:\nK201-KOE-005-03\nDatert:\n1. oktober 2026\nGjelder prosjekt: Nordmarka\n'
+      )
+    ).toBe(true);
+    expect(lest).toContain('Grunnlaget\nPåslaget er regnet to ganger.');
+    expect(lest).toMatch(
+      /Vennlig hilsen\nFrida Foss\nKopi til:\nKim Moen \(Kontraktsoppfølging\)$/
+    );
+    expect(lest).not.toMatch(/Med vennlig hilsen|Begrunnelse|Dato:|Deres ref\.|Kopi:/);
+    expect(normaliser(lest)).toBe(normaliser(gjengiOppdrag({ ...o, brev })!));
+  });
+
+  it('lesekontrollen avviser en tekst der ledeteksten over partens tekst mangler (LV-U100, LV-U87 punkt 4)', () => {
+    const brevtekst: Avsnitt[] = [
+      {
+        gjelder: 'b',
+        punkt: 'P2',
+        laast: 'Andre avsnitt i brevet.',
+        utdypning: 'Påslaget er regnet to ganger.',
+        ledetekst: 'Grunnlaget',
+      },
+    ];
+    const med = 'Andre avsnitt i brevet. Grunnlaget Påslaget er regnet to ganger.';
+    const uten = 'Andre avsnitt i brevet. Påslaget er regnet to ganger.';
+    expect(gjengirLedetekstene(med, brevtekst)).toBe(true);
+    expect(gjengirTro(uten, brevtekst)).toBe(true);
+    expect(gjengirLedetekstene(uten, brevtekst)).toBe(false);
+  });
+
+  it('avviser et brev i format 3 uten ordene rundt brevteksten, og gir det ikke ordene i dag (LV-U100, MM-U2)', async () => {
+    const o = oppdragMedHode('TE');
+    const brev = { ...o.brev, hendelsesformat: 3 };
+    expect(() => gjengiOppdrag({ ...o, brev })).toThrow(UgjengivbartBrev);
+    await expect(brevdokument({ ...o, brev }, 'n')).rejects.toBeInstanceOf(UgjengivbartBrev);
+  });
+
   it('avviser et lagret brevhode med ugyldig form (MM-U2)', async () => {
     const o = oppdragMedHode('TE');
     const brev = {
@@ -196,6 +264,7 @@ describe('det frosne brevhodet (#1173)', () => {
     const o = oppdragMedHode('BH');
     const utenHode: Record<string, unknown> = { ...o.brev.dokument };
     delete utenHode.brevhode;
+    delete utenHode.rammetekst;
     const brev = { ...o.brev, dokument: utenHode };
     expect(() => gjengiOppdrag({ ...o, brev })).toThrow(UgjengivbartBrev);
     await expect(brevdokument({ ...o, brev }, 'n')).rejects.toBeInstanceOf(UgjengivbartBrev);

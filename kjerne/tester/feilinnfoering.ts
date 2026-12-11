@@ -10813,6 +10813,55 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['må justeringen også besvares (VS-U96 punkt 30)'],
   },
+  {
+    id: 'F2776a',
+    feilklasse: 'brevet fryses uten ordene rundt brevteksten (LV-U100, #2776)',
+    fil: 'kjerne/kommandoer/skriving.ts',
+    endringer: [
+      [
+        '    if (kjerne.format >= FORMAT_MED_RAMMETEKST)\n      data.rammetekst = rammetekst(',
+        '    if (kjerne.format > FORMAT_MED_RAMMETEKST)\n      data.rammetekst = rammetekst(',
+      ],
+    ],
+    mal: ['fryser ordene rundt brevteksten med brevet'],
+  },
+  {
+    id: 'F2776b',
+    feilklasse: 'gjengivelsen gir ledeteksten i dag og ikke den frosne (LV-U100, #2776)',
+    fil: 'kjerne/frosset/tekst.ts',
+    endringer: [
+      [
+        'ledetekst: a.ledetekst ?? null };',
+        "ledetekst: a.ledetekst === undefined ? null : 'Begrunnelse' };",
+      ],
+    ],
+    mal: ['gjengivelsen leser den frosne og ikke regelen i dag'],
+  },
+  {
+    id: 'F2776c',
+    feilklasse:
+      'et brev i format 3 uten ordene rundt brevteksten er forstått (LV-U100, MM-U2, #2776)',
+    fil: 'kjerne/format/leser.ts',
+    endringer: [
+      [
+        'if ((h.format ?? 0) >= FORMAT_MED_RAMMETEKST && h.data.rammetekst === undefined)',
+        'if ((h.format ?? 0) > FORMAT_MED_RAMMETEKST && h.data.rammetekst === undefined)',
+      ],
+    ],
+    mal: ['uten ordene rundt brevteksten gjør saken ikke forstått'],
+  },
+  {
+    id: 'F2776d',
+    feilklasse: 'visningen av et sendt brev setter sammen ordene i dag (LV-U100, #2776)',
+    fil: 'src/lib/components/varden/Brev.svelte',
+    endringer: [
+      [
+        'rammetekst ?? ordeneIDag(brevhode ?? undefined, avsender, merking, deresRef, dato)',
+        'ordeneIDag(brevhode ?? undefined, avsender, merking, deresRef, dato)',
+      ],
+    ],
+    mal: ['viser ordene rundt brevteksten slik de ble frosset, ikke ordene i dag'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
@@ -10850,6 +10899,7 @@ function testnavn(): Test[] {
         'src/lib/kjernesak/__tests__/eldrekravvarsel.test.ts',
         'src/lib/components/varden/__tests__/Varselbrevsvar.test.ts',
         'src/lib/components/varden/__tests__/Varslenesvar.test.ts',
+        'src/lib/components/varden/__tests__/VardenBrevhodet.test.ts',
         // vitest 5 leser filene statisk og ser ikke testene hjelpefunksjonene registrerer.
         '--staticParse=false',
         `--json=${ut}`,

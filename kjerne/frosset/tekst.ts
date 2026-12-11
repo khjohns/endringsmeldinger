@@ -48,21 +48,34 @@ export interface Partstekst {
 }
 
 /**
- * Partens utdypning under et punkt står med ledeteksten «Begrunnelse» når punktet
+ * Ledeteksten over partens utdypning under et punkt, når brevet sendes: «Begrunnelse» når punktet
  * har låst tekst (V4). Står punktet bare med overskriften, som «Begrunnelse» i kravet, er
  * overskriften ledeteksten. Forbeholdet har ledeteksten fra løsningen i den låste teksten (V11,
- * LV-U81, KA-U87). Et element uten punkter har utdypningen som et vanlig avsnitt, som beskrivelsen av
- * forholdet i påberopelsen.
+ * LV-U81, KA-U87). Et element uten punkter har utdypningen som et vanlig avsnitt, som beskrivelsen
+ * av forholdet i påberopelsen. Ledeteksten fryses med punktet (LV-U100).
+ */
+export function ledeteksten(
+  a: Pick<Avsnitt, 'punkt' | 'overskrift' | 'laast' | 'utdypning'>
+): string | null {
+  if (!a.utdypning || a.punkt === undefined) return null;
+  return a.punkt !== FORBEHOLDET && a.laast !== a.overskrift ? LEDETEKSTEN_FOR_BEGRUNNELSEN : null;
+}
+
+/** Punktet med ledeteksten det skal fryses med, når det har en (LV-U100). */
+export const medLedeteksten = <A extends Avsnitt>(a: A): A => {
+  const ledetekst = ledeteksten(a);
+  return ledetekst === null ? a : { ...a, ledetekst };
+};
+
+/**
+ * Partens utdypning under et punkt, med ledeteksten punktet ble frosset med (LV-U100). Et element
+ * uten punkter har utdypningen som et vanlig avsnitt.
  */
 export function partensTekst(
-  a: Pick<Avsnitt, 'punkt' | 'overskrift' | 'laast' | 'utdypning'>
+  a: Pick<Avsnitt, 'punkt' | 'utdypning' | 'ledetekst'>
 ): Partstekst | null {
   if (!a.utdypning || a.punkt === undefined) return null;
-  return {
-    partstekst: a.utdypning,
-    ledetekst:
-      a.punkt !== FORBEHOLDET && a.laast !== a.overskrift ? LEDETEKSTEN_FOR_BEGRUNNELSEN : null,
-  };
+  return { partstekst: a.utdypning, ledetekst: a.ledetekst ?? null };
 }
 
 /** Et punkt for en kravpost har kravpostens faste betegnelse som navn (KA-U53). */
