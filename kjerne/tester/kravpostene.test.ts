@@ -574,7 +574,7 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
     // oppgjørsformen byggherren mener, og med én post med beløp har tabellen ingen sum.
     expect(laast(rad)).toEqual([
       'Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026. Beløpene i brevet er eks. mva.',
-      '1. P1 Ny fundamentering (punkt\u00a034.1.1)\n\nByggherren godkjenner oppgjør som fast sum for P1 med beløpet og forbeholdene som ellers fremgår av dette brevet.',
+      '1. P1 Ny fundamentering (punkt\u00a034.1.1)\n\nByggherren godkjenner oppgjør som fast sum for P1 med beløpet og forbeholdene som ellers fremgår av svaret i dette brevet.',
       '2. P2 Pumping (punkt\u00a034.1.1)\n\nByggherren aksepterer ikke tilbudet for P2 (NS 8407 punkt\u00a034.2.2 første ledd). Byggherren mener P2 skal gjøres opp som regningsarbeid (punkt\u00a034.4).',
       beloepene(
         3,

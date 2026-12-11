@@ -3199,7 +3199,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/ordlyd.ts`,
     endringer: [
       [
-        "? `byggherren godkjenner oppgjør som fast sum${post ? ` for ${post}` : ''} med beløpet og forbeholdene som ellers fremgår av dette brevet.`",
+        "? `byggherren godkjenner oppgjør som fast sum${post ? ` for ${post}` : ''} med beløpet og forbeholdene som ellers fremgår av svaret i dette brevet.`",
         "? 'byggherren aksepterer beregningsmåten i TEs tilbud (NS 8407 § 34.2.2).'",
       ],
     ],

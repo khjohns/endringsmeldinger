@@ -180,7 +180,7 @@ export const VEDERLAGSSVARETS_ORDLYD = {
   ikkeGrunnlag: 'Byggherren mener derfor at det ikke er grunnlag for kravet om vederlagsjustering.',
   fastSum: (aksepterer: boolean, post: string | null, oensket?: keyof typeof METODEN) =>
     aksepterer
-      ? `byggherren godkjenner oppgjør som fast sum${post ? ` for ${post}` : ''} med beløpet og forbeholdene som ellers fremgår av dette brevet.`
+      ? `byggherren godkjenner oppgjør som fast sum${post ? ` for ${post}` : ''} med beløpet og forbeholdene som ellers fremgår av svaret i dette brevet.`
       : `byggherren aksepterer ikke tilbudet${post ? ` for ${post}` : ''} (NS 8407 punkt 34.2.2 første ledd). Byggherren mener ${post ?? 'vederlaget'} skal gjøres opp ${OPPGJOERET_BYGGHERREN_MENER[oensket!]}.`,
   oversiktPost: 'Post',
   oversiktKrevd: 'Krevd',
