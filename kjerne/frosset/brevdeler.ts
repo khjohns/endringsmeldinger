@@ -288,6 +288,8 @@ export interface Brevpunkt {
   oversikt?: Oversikten;
   /** Overskriften har ikke nummer, som overskriften på svaret på hvert krav (LV-U80, LV-U34). */
   unummerert?: true;
+  /** Punktet har navn parten har gitt, så «NS 8407» tas ikke bort der (#2857, KA-U79). */
+  beholdNs?: true;
 }
 
 /**

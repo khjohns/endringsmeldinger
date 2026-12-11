@@ -293,7 +293,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
         punkt: '33.4',
         overskrift: '1. Varselet om fristforlengelse',
         laast:
-          '1. Varselet om fristforlengelse\n\nVarsel om fristforlengelse etter NS 8407 punkt\u00a033.4 ble gitt i totalentreprenørens brev av 28. september 2026. Brevet er vedlagt.',
+          '1. Varselet om fristforlengelse\n\nTotalentreprenøren opplyser at varsel om fristforlengelse etter NS 8407 punkt\u00a033.4 ble gitt i totalentreprenørens brev av 28. september 2026. Brevet er vedlagt.',
       },
       {
         gjelder: s.krav('frist'),

@@ -131,7 +131,7 @@ function fristkravtekst(k: Krav, t: Tekst): Brevpunkt[] {
       ? [{ punkt: INNLEDNINGEN, overskrift: null, avsnitt: [innledning.join(' ')] }]
       : []),
     ...varselpunkt(t),
-    { punkt: 'frister', overskrift: FRISTKRAVETS_ORDLYD.fristoverskrift, avsnitt },
+    { punkt: 'frister', overskrift: FRISTKRAVETS_ORDLYD.fristoverskrift, avsnitt, beholdNs: true },
   ];
 }
 

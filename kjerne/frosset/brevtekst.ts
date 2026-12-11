@@ -230,7 +230,9 @@ export function lagBrevtekst(
     const tekst = brevtekstI(k.spor);
     const punktene = tekst.krav(k, t, regler).map((p) => ({
       ...p,
-      avsnitt: p.avsnitt.map((a) => (typeof a === 'string' ? utenGjentattNs(a, ns) : a)),
+      avsnitt: p.beholdNs
+        ? p.avsnitt
+        : p.avsnitt.map((a) => (typeof a === 'string' ? utenGjentattNs(a, ns) : a)),
     }));
     leggPunkter(k.id, punktene, tekst.utdypningensPunkt, [INNLEDNINGEN, OVERSIKTEN]);
   }
@@ -815,13 +817,21 @@ const akseptfristpunktet = (s: Svar): Brevpunkt[] =>
  * til et punkt med bare ett nummer har alltid «NS 8407» foran (LV-U40).
  */
 function utenGjentattNs(tekst: string, ns: { nevnt: boolean }): string {
-  return tekst.replace(/NS 8407 punkt (\d+(?:\.\d+)+)/g, (hele, punkt: string) => {
-    if (!ns.nevnt) {
-      ns.nevnt = true;
-      return hele;
-    }
-    return `punkt ${punkt}`;
-  });
+  // Et navn i «» er partens eget og står som det er (#2857).
+  return tekst
+    .split(/(«[^»]*»)/)
+    .map((del) =>
+      del.startsWith('«')
+        ? del
+        : del.replace(/NS 8407 punkt (\d+(?:\.\d+)*)/g, (hele, punkt: string) => {
+            if (!ns.nevnt || !punkt.includes('.')) {
+              ns.nevnt = true;
+              return hele;
+            }
+            return `punkt ${punkt}`;
+          })
+    )
+    .join('');
 }
 
 /** Innledningen i svaret (LV-U34, LV-U41), med setningene om byggherrens forrige svar (LV-U73). */

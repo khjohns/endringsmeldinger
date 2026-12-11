@@ -85,7 +85,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'Brevpunkt',
     'brevtekst',
-    'punkt overskrift avsnitt oversikt unummerert',
+    'punkt overskrift avsnitt oversikt unummerert beholdNs',
     ['frosset/brevtekst.ts'],
   ],
   // LV-U71: utdypningen per punkt kopieres til teksten under punktet.

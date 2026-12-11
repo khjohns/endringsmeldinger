@@ -1246,7 +1246,7 @@ describe('varselet etter § 34.1.2 (OV-U5, #1096)', () => {
     expect(standpunkt?.gjelder).toBe(id);
     // V8 i brevform C: hjemmelen står sist i parentes.
     expect(laast(rad)[3]).toContain(
-      'Byggherren gjør gjeldende at varselet om vederlagsjustering i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent (NS 8407 punkt\u00a034.1.2)'
+      'Byggherren gjør gjeldende at varselet om vederlagsjustering i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent (punkt\u00a034.1.2)'
     );
   });
 
@@ -1260,7 +1260,7 @@ describe('varselet etter § 34.1.2 (OV-U5, #1096)', () => {
     expect(standpunkt?.gjelder).toBe(s.krav('vederlag'));
     // V2 i brevform C: varselet står i kravet innledningen viser til, så brevet nevnes ikke der.
     expect(laast(rad)[3]).toContain(
-      'Byggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (NS 8407 punkt\u00a034.1.2)'
+      'Byggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (punkt\u00a034.1.2)'
     );
   });
 });
@@ -2247,7 +2247,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
       expect(laast(krav)).toEqual(
         expect.arrayContaining([
           expect.stringContaining(
-            'Varselet før regningsarbeidet settes i gang (NS 8407 punkt\u00a034.4) ble gitt i totalentreprenørens brev av 25. september 2026. Brevet er vedlagt.'
+            'Totalentreprenøren opplyser at varselet før regningsarbeidet settes i gang (punkt\u00a034.4) ble gitt i totalentreprenørens brev av 25. september 2026. Brevet er vedlagt.'
           ),
           `Brevet har vedlegg: «${vedlegg}.pdf».`,
         ])

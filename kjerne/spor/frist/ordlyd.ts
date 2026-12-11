@@ -34,7 +34,7 @@ export const FRISTKRAVETS_ORDLYD = {
   varselGittFoer: 'Varsel om fristforlengelse etter NS 8407 punkt 33.4',
   fristoverskrift: 'Fristforlengelse',
   fristinnledning:
-    'Totalentreprenøren krever fristforlengelse etter NS 8407 punkt 33.6.1 for fristene under. Antall dager gjelder hver frist for seg.',
+    'Totalentreprenøren krever fristforlengelse etter punkt 33.6.1 for fristene under. Antall dager gjelder hver frist for seg.',
   frist: (navn: string, medNummer: boolean, antall: number) =>
     `${stor(fristen(navn, medNummer))}: ${dager(antall)}.`,
   erstattetFrist: (navn: string, medNummer: boolean, brev: string) =>
