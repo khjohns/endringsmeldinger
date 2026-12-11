@@ -384,15 +384,20 @@
         ? `${SKJEMA.deler}: ${somKroner(delbeloep)} kr`
         : SKJEMA[beloep];
   // Valgene for posten etter § 34.1.3 annet ledd til kjernen har standpunktene. Med innsigelsen
-  // mot varselet står beløpet under vilkåret, som i brevet (VS-U5).
+  // mot varselet står beløpet under vilkåret, som i brevet (VS-U5), også når svaret lagt til leses
+  // med innsigelsen fra svaret før (VS-U120).
   const saerskiltlinje = (): Skjemalinje[] => {
     const s = valg.saerskilt ?? tomtSaerskilt();
     const form = saerskiltpost
       ? formlinje(s, saerskiltpost.oppgjoersform, stilt(lagene, 'produktivitet_krever_tilbud'))
       : null;
+    const lestMed =
+      !!lagtTil && s.tausOmVarselet && innsigelsene.some((x) => x.hjemmel === '34.1.3');
     const varselet =
       s.varsletITide === null
-        ? null
+        ? lagtTil && s.tausOmVarselet
+          ? LEGG_TIL.tausOmVarselet
+          : null
         : s.varsletITide
           ? SKJEMA.komITide
           : fastSumISaerskilt
@@ -407,7 +412,7 @@
             {
               tekst: beloep,
               lag: null,
-              ...(s.varsletITide === false
+              ...(s.varsletITide === false || lestMed
                 ? { vilkaar: [{ art: 'varsel' as const, hjemmel: '34.1.3' }] }
                 : {}),
             },
@@ -1077,8 +1082,7 @@
           valg={[
             { verdi: true, tekst: SKJEMA.komITide },
             { verdi: false, tekst: SKJEMA.komForSent },
-            // #2825: bare når ingen innsigelse mot varselet etter § 34.1.3 står.
-            ...(innsigelsene.some((x) => x.hjemmel === '34.1.3') ? [] : tausValget),
+            ...tausValget,
           ]}
           bind:verdi={
             () => (s.tausOmVarselet ? 'taus' : s.varsletITide),

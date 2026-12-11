@@ -270,13 +270,16 @@ const plassenForStandpunktet = (s: Standpunkt): number =>
 const FOR_HELE_KRAVET: readonly Hjemmel[] = ['32.2', '33.4', '33.6.2', '34.1.2'];
 
 /**
- * Laget hver innsigelse mot varselet for hele kravet svaret leses med, står i: lagene uten
- * standpunkt, i rekkefølgen standpunktene til varslene ville stått (`virkningerIForholdetOgFristen`,
- * `vederlagsvirkninger`, VS-U119). Linjen og lagene i svarutkastet leser dem.
+ * Laget hver innsigelse mot et varsel svaret leses med, står i. Et varsel for hele kravet står i et
+ * lag uten standpunkt, i rekkefølgen standpunktene til varslene ville stått
+ * (`virkningerIForholdetOgFristen`, `vederlagsvirkninger`, VS-U119). Begrensningen etter § 34.1.3
+ * står i laget foran den særskilte posten i `standpunkter`, som også kan ha standpunktene til de
+ * andre postene (VS-U120). Linjen og lagene i svarutkastet og i oversikten leser dem.
  */
 export function innsigelserLestMedILagene(
   v: readonly Standpunktsvirkning[],
-  staar: readonly VarselIKravet[]
+  staar: readonly VarselIKravet[],
+  standpunkter?: readonly Standpunkt[]
 ): { hjemmel: Hjemmel; lag: number }[] {
   const hjemlene = [...new Set(staar.map((x) => x.hjemmel))]
     .filter((h) => FOR_HELE_KRAVET.includes(h))
@@ -284,7 +287,28 @@ export function innsigelserLestMedILagene(
   const brukt = new Set(v.map((p) => p.virkning));
   const tomme: number[] = [];
   for (let lag = 1; tomme.length < hjemlene.length; lag++) if (!brukt.has(lag)) tomme.push(lag);
-  return hjemlene.map((hjemmel, i) => ({ hjemmel, lag: tomme[i]! }));
+  const lest = hjemlene.map((hjemmel, i) => ({ hjemmel, lag: tomme[i]! }));
+  if (!staar.some((x) => x.hjemmel === '34.1.3')) return lest;
+  return [...lest, { hjemmel: '34.1.3', lag: lagetForanDenSaerskiltePosten(v, standpunkter) }];
+}
+
+function lagetForanDenSaerskiltePosten(
+  v: readonly Standpunktsvirkning[],
+  standpunkter: readonly Standpunkt[] | undefined
+): number {
+  const iPosten = new Set(
+    (standpunkter ?? []).flatMap((s) =>
+      (s.art === 'beloep' || s.art === 'oppgjoersform') && s.saerskilt ? [s.id] : []
+    )
+  );
+  const lagene = v.flatMap((p) =>
+    iPosten.has(p.standpunkt) && typeof p.virkning === 'number' ? [p.virkning] : []
+  );
+  if (!lagene.length)
+    throw new Error(
+      'Innsigelsen etter § 34.1.3 svaret leses med, har ingen særskilt post i laget etter.'
+    );
+  return Math.min(...lagene) - 1;
 }
 
 /**

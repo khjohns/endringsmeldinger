@@ -81,6 +81,7 @@ import {
   erVederlagsvarselhjemmel,
   type Avvisning,
   type Dokument,
+  type Hjemmel,
   type Journalrad,
   type Krav,
   type Kravpost,
@@ -1214,6 +1215,28 @@ export type Forutsetning =
   | { innsigelse: '34.1.2' | '34.1.3' | '34.3.3' }
   | { oppgjoersform: string };
 
+/** Standpunktet gjelder den særskilte posten etter § 34.1.3 annet ledd (OV-U106). */
+const iDenSaerskiltePosten = (t: Standpunkt): boolean =>
+  (t.art === 'beloep' || t.art === 'oppgjoersform') && !!t.saerskilt;
+
+/**
+ * Forutsetningen innsigelsen svaret leses med gir standpunktene etter laget sitt: etter § 34.1.2 alle,
+ * og etter § 34.1.3 bare den særskilte posten (VS-U119, VS-U120, som `rammerIVederlaget`).
+ */
+function lestMedIVederlaget(hjemmel: Hjemmel, lag: number) {
+  if (hjemmel !== '34.1.2' && hjemmel !== '34.1.3')
+    throw new Error(`Vederlagssvaret leses ikke med innsigelsen etter § ${hjemmel}.`);
+  return {
+    lag,
+    forutsetning: { innsigelse: hjemmel } satisfies Forutsetning,
+    ...(hjemmel === '34.1.3'
+      ? {
+          rammer: iDenSaerskiltePosten,
+        }
+      : {}),
+  };
+}
+
 /**
  * Det standpunktet `s` i et tidligere lag rammer standpunktet `t` med i skjemaet (OV-U22, VS-U5,
  * `rammerKravposten`). Beregningsregelen og varselet etter § 34.3.3 står foran beløpet i
@@ -1224,10 +1247,7 @@ function rammerIVederlaget(s: Standpunkt, t: Standpunkt): Forutsetning | null {
   if (i === null) return null;
   const f: Forutsetning = 'oppgjoersform' in i ? i : { innsigelse: i.innsigelse };
   if ('innsigelse' in i && i.innsigelse !== '34.3.3')
-    return i.innsigelse === '34.1.2' ||
-      ((t.art === 'beloep' || t.art === 'oppgjoersform') && t.saerskilt)
-      ? f
-      : null;
+    return i.innsigelse === '34.1.2' || iDenSaerskiltePosten(t) ? f : null;
   const post = t.art === 'beloep' || !('gjelder' in t) ? undefined : t.gjelder;
   return post !== undefined && rammerKravposten(i, post) ? f : null;
 }
@@ -1618,7 +1638,7 @@ function lagIUtfyllingen(
     lag,
     grunner.map((grunn) => ({ grunn })),
     rammerIVederlaget,
-    lestMed.map((x) => ({ lag: x.lag, forutsetning: { innsigelse: '34.1.2' as const } }))
+    lestMed.map((x) => lestMedIVederlaget(x.hjemmel, x.lag))
   );
   return svar.standpunkter.map((s, i) => {
     const lagt = {

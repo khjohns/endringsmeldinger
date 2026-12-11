@@ -1638,6 +1638,83 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.screenshot({ path: `${ut}/svar-tier-frist-lagt-til-bh.png`, fullPage: true });
     },
   },
+  'svar-lagt-til-tier-saerskilt': {
+    tittel: 'Omlegging av overvann',
+    formaal:
+      '#2825 (VS-U120): byggherrens svar på vederlagskravet lagt til, som ikke sier noe om varselet etter punkt 34.1.3 der innsigelsen fra svaret på varselet står.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        sendt: '2026-08-20',
+        dato: '2026-08-15',
+      },
+      {
+        handling: 'varsel',
+        spor: 'vederlag',
+        varsler: [{ hjemmel: '34.1.3' }],
+        sendt: '2026-08-25',
+        korrespondansetype: 'e_post',
+        beskrivelse: 'Varsel om særskilt vederlagsjustering',
+        navn: 'V-v1',
+      },
+      // Byggherren gjorde gjeldende at varselet kom for sent, i en e-post lagt til.
+      {
+        handling: 'brev',
+        navn: 'D3',
+        sendt: '2026-09-01',
+        korrespondansetype: 'e_post',
+        beskrivelse: 'Svar på varselet om særskilt vederlagsjustering',
+        svar: [{ spor: 'vederlag', navn: 'S-v0', gjelder: 'V-v1#varsel', varslet_i_tide: false }],
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        belop: 125000,
+        produktivitet: 40000,
+        navn: 'K-v1',
+        sendt: '2026-09-05',
+      },
+    ],
+    // BH legger til e-posten 10.09 som svar på vederlagskravet. Svaret sier ikke noe om varselet
+    // etter punkt 34.1.3, og leses med innsigelsen fra svaret på varselet.
+    async iNettleseren({ bh, saksrute, ut }) {
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: 'Legg til korrespondanse' }).click({ timeout: 30_000 });
+      await bh.getByRole('radio', { name: 'E-post', exact: true }).check();
+      await bh.getByRole('radio', { name: 'Byggherren' }).check();
+      await bh.getByLabel('Datoen det ble sendt').fill('2026-09-10');
+      await bh.locator('input[type=file]').setInputFiles({
+        name: 'svaret.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('%PDF-1.4\n%%EOF\n'),
+      });
+      await bh.getByText('svaret.pdf').waitFor({ timeout: 30_000 });
+      await bh.getByRole('textbox', { name: /Kort beskrivelse/ }).fill('Svar på vederlagskravet');
+      await bh.getByRole('radio', { name: 'Et svar' }).check();
+      await bh.getByRole('button', { name: 'Gå videre' }).click();
+      const varselet = bh.locator('fieldset[id$="saerskilt-itide"]');
+      await varselet.waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/svar-tier-saerskilt-tomt-bh.png`, fullPage: true });
+      // P1 og den særskilte posten godkjennes med fast sum og hele beløpet.
+      for (const i of [0, 1]) {
+        await bh.getByRole('radio', { name: /^Godkjenner fast sum/ }).nth(i).check();
+        await bh.getByRole('radio', { name: 'Hele beløpet' }).nth(i).check();
+      }
+      await varselet.getByRole('radio', { name: 'Svaret sier ikke noe om varselet' }).check();
+      await bh.screenshot({ path: `${ut}/svar-tier-saerskilt-bh.png`, fullPage: true });
+      await bh.setViewportSize({ width: 390, height: 844 });
+      await bh.screenshot({ path: `${ut}/svar-tier-saerskilt-bh-390.png`, fullPage: true });
+      await bh.setViewportSize({ width: 1440, height: 900 });
+      await bh.getByRole('button', { name: 'Legg til svaret' }).first().click();
+      await bh.getByText('Svaret er lagt til.').waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/svar-tier-saerskilt-lagt-til-bh.png`, fullPage: true });
+    },
+  },
   'varselsvar-33-4': {
     tittel: 'Endret trappeløsning i trapperom B',
     formaal:

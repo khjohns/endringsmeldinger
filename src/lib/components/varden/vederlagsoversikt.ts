@@ -6,7 +6,7 @@
  * Modulen avgjør ingenting selv.
  */
 
-import { OVERSIKTEN } from '#kjerne/frosset/tekst.ts';
+import { OVERSIKTEN } from '#kjerne/format/brevet.ts';
 import { beloep, tilTall, type Oere } from '#kjerne/regler/beloep.ts';
 import {
   beloepeneILagene,
