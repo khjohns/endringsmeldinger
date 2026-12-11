@@ -45,7 +45,7 @@ import {
   utregningIVederlaget,
   varselhjemmel,
 } from './format.ts';
-import { erKravpostvarselhjemmel } from '../../typer.ts';
+import { erKravpostvarselhjemmel, etterBeregningsregel } from '../../typer.ts';
 import type {
   Hjemmel,
   Krav,
@@ -778,7 +778,7 @@ export function vederlagsposter(
       // En kravpost der tilbudet ikke er akseptert (KA-U72), eller etter en beregningsregel
       // (OV-U115 punkt 5), får ikke beløp.
       godkjent:
-        svar.aksepterer === false || k.oppgjoersform !== 'tilbud'
+        svar.aksepterer === false || etterBeregningsregel(k)
           ? null
           : post(svar.vurdering, krevdIKravposten(krav, k)!, svar.godkjent_beloep),
       gjelder: k.id,
@@ -790,7 +790,7 @@ export function vederlagsposter(
           {
             // OV-U106: som for en kravpost.
             godkjent:
-              saerskilt.aksepterer === false || produktivitet.oppgjoersform !== 'tilbud'
+              saerskilt.aksepterer === false || etterBeregningsregel(produktivitet)
                 ? null
                 : post(
                     v.produktivitet_vurdering,

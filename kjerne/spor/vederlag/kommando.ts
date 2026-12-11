@@ -79,6 +79,7 @@ import {
   avvis,
   erKravpostvarselhjemmel,
   erVederlagsvarselhjemmel,
+  etterBeregningsregel,
   type Avvisning,
   type Dokument,
   type Hjemmel,
@@ -1538,7 +1539,7 @@ export function lagIVederlaget(
   // #2140: oppgjørsformen byggherren mener, når tilbudet eller regelen ikke godtas og den ikke er
   // valgt, fylles ut med en regel byggherren kan mene. Lagene leser ikke hvilken.
   const regelGodtatt = (svar: Kravpostvurdering, post: Postform) =>
-    post.oppgjoersform !== 'tilbud' && typeof svar.aksepterer !== 'boolean'
+    etterBeregningsregel(post) && typeof svar.aksepterer !== 'boolean'
       ? { ...svar, aksepterer: true }
       : ubesvartIKravposten(svar, post).includes('oensket_oppgjoersform')
         ? {
@@ -1733,7 +1734,7 @@ function besvart(
     // OV-U115 punkt 5 og KA-U72: uten fast sum har posten ikke et beløp å besvare.
     if (s.art === 'beloep')
       return (
-        post.oppgjoersform !== 'tilbud' ||
+        etterBeregningsregel(post) ||
         svar.aksepterer === false ||
         typeof v[VURDERINGEN_AV_SAERSKILT[s.saerskilt]] === 'string'
       );
@@ -1762,5 +1763,8 @@ const kravposten = (krav: Krav, gjelder: string | undefined): Kravpost | undefin
   kravposterI(krav).find((p) => p.id === gjelder);
 
 /** En kravpost etter en beregningsregel har ikke et beløp å besvare (OV-U115 punkt 5). */
-const utenFastBeloepIKravposten = (krav: Krav, gjelder: string | undefined): boolean =>
-  gjelder !== undefined && kravposten(krav, gjelder)?.oppgjoersform !== 'tilbud';
+const utenFastBeloepIKravposten = (krav: Krav, gjelder: string | undefined): boolean => {
+  if (gjelder === undefined) return false;
+  const post = kravposten(krav, gjelder);
+  return post === undefined || etterBeregningsregel(post);
+};
