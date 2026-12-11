@@ -936,7 +936,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('transaksjonshjelperen mot SQL Server (#4
         ms?: number,
         ...rest: unknown[]
       ) => {
-        if (ms !== frist) return ekte(fn, ms, ...rest);
+        // Fristen regnes fra lånet med to lesinger av klokka, så den kan være litt under.
+        if (utloes || ms === undefined || ms > frist || ms <= frist - 1_000)
+          return ekte(fn, ms, ...rest);
         utloes = fn;
         return ekte(() => undefined, 0);
       }) as typeof setTimeout);
