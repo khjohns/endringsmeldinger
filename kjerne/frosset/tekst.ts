@@ -6,7 +6,8 @@
 
 import { kronerAvOere, LEDETEKSTEN_FOR_BEGRUNNELSEN } from './ordlyd.ts';
 import { beloep } from '../regler/beloep.ts';
-import type { Avsnitt, Avsnittsdel, Sakskode } from '../typer.ts';
+import { FORBEHOLDET, OVERSIKTEN, tekstenIDelen } from '../format/brevet.ts';
+import type { Avsnitt } from '../typer.ts';
 
 export {
   dager,
@@ -31,20 +32,8 @@ export function iLagene<T>(ledd: T[], plass: (l: T) => number | null, foerste: n
     .map(({ l }) => l);
 }
 
-/** Sakens kode slik brevene omtaler saken, uten utfylling: «KOE-17» (LV-U44, LV-U45). */
-export const sakensKode = (s: Sakskode): string => `${s.kode.toUpperCase()}-${s.loepenummer}`;
-
 /** Punktet med innledningen i svaret, først i brevet og uten overskrift. */
 export const INNLEDNINGEN = 'innledning';
-
-/** Punktet med oversiktstabellen i svaret (OV-U73). Cellene står adskilt med tabulator. */
-export const OVERSIKTEN = 'oversikt';
-
-/** Punktet med forbeholdet i svaret etter GR-U34, sist i svaret. */
-export const FORBEHOLDET = 'forbehold';
-
-/** U-6 i BF-37: punktet for hvert varsel i et brev med flere varsler. */
-export const VARSELPUNKTET = 'varsel';
 
 /**
  * Punktet med forholdet i svaret på vederlaget og fristen: det første laget når forholdet er
@@ -74,24 +63,6 @@ export function partensTekst(
     ledetekst:
       a.punkt !== FORBEHOLDET && a.laast !== a.overskrift ? LEDETEKSTEN_FOR_BEGRUNNELSEN : null,
   };
-}
-
-export const tekstenIDelen = (del: Avsnittsdel): string =>
-  del.art === 'tekst'
-    ? del.tekst
-    : (del.art === 'lagslinje' ? del.etikett : del.betegnelse) + (del.fortsettelse ?? '');
-
-/** Den låste teksten i den lagrede inndelingen, med skilletegnene PDF-en bruker. */
-export function laastMedOppbygning(
-  a: Pick<Avsnitt, 'overskrift' | 'oppbygning'>
-): string | undefined {
-  const oppbygning = a.oppbygning;
-  if (oppbygning === undefined) return undefined;
-  const deler =
-    oppbygning.art === 'tabell'
-      ? [oppbygning.rader.map((rad) => rad.join('\t')).join('\n')]
-      : (oppbygning.deler ?? []).map(tekstenIDelen);
-  return (a.overskrift === undefined ? deler : [a.overskrift, ...deler]).join('\n\n');
 }
 
 /** Et punkt for en kravpost har kravpostens faste betegnelse som navn (KA-U53). */

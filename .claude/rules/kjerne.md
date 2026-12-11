@@ -53,6 +53,10 @@ fjerner en post, eller når begge sider har endret samme post ulikt (#2342).
   en annen modul. Arkitekturtesten håndhever det. En regel som trenger noe fra kravet, tar
   verdien den trenger, som kategoriene som tekst, og ikke `Krav`
   (`regler/svarkontroll.ts`).
+- **`format/` når ikke `frosset/`**, heller ikke formatfila i et spor eller gjennom en annen
+  modul, så leseren og teksten ikke importerer hverandre (#2844). Arkitekturtesten håndhever
+  det. Det leseren prøver i brevet løsningen har frosset, som punktene, den låste teksten,
+  merkingen og tittelopplysningene, står i `format/brevet.ts`, og `frosset/` leser det derfra.
 - **Kravinnholdet og utregningen i svaret leses gjennom formatfila for sporet**
   (`spor/<spor>/format.ts`), med typen for sporet. En ny lesing av `Krav.innhold` eller
   `Svar.utregning` legges der, ikke som en ny typekonvertering hos kalleren. Det gjelder også

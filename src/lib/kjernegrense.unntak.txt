@@ -30,10 +30,12 @@ src/lib/components/varden/NySak.svelte → kjerne/versjon.ts
 src/lib/components/varden/Paaberopelsesversjon.svelte → kjerne/frosset/brevtittel.ts
 src/lib/components/varden/Retting.svelte → kjerne/frosset/brevtittel.ts
 src/lib/components/varden/Saksliste.svelte → kjerne/frosset/tekst.ts
+src/lib/components/varden/Svarskjema.svelte → kjerne/format/brevet.ts
 src/lib/components/varden/Svarskjema.svelte → kjerne/frosset/brevtittel.ts
 src/lib/components/varden/Svarskjema.svelte → kjerne/frosset/tekst.ts
 src/lib/components/varden/TilknyttedeKrav.svelte → kjerne/frosset/tekst.ts
 src/lib/components/varden/Utkastkort.svelte → kjerne/frosset/brevdeler.ts
+src/lib/components/varden/Vardensak.svelte → kjerne/format/brevet.ts
 src/lib/components/varden/Vardensak.svelte → kjerne/frosset/brevtittel.ts
 src/lib/components/varden/Vardensak.svelte → kjerne/frosset/tekst.ts
 src/lib/components/varden/Varselbrevsvar.svelte → kjerne/frosset/brevtittel.ts
@@ -55,6 +57,7 @@ src/lib/components/varden/forholdssvar.ts → kjerne/regler/forhold.ts
 src/lib/components/varden/forholdssvar.ts → kjerne/spor/forhold/format.ts
 src/lib/components/varden/forholdssvar.ts → kjerne/spor/forhold/tekst.ts
 src/lib/components/varden/fristkrav.ts → kjerne/spor/frist/format.ts
+src/lib/components/varden/fristoversikt.ts → kjerne/format/brevet.ts
 src/lib/components/varden/fristoversikt.ts → kjerne/frosset/tekst.ts
 src/lib/components/varden/fristoversikt.ts → kjerne/regler/hverdager.ts
 src/lib/components/varden/fristoversikt.ts → kjerne/spor/frist/format.ts
@@ -69,6 +72,7 @@ src/lib/components/varden/kommandoer.ts → kjerne/regler/feil.ts
 src/lib/components/varden/kommandoer.ts → kjerne/regler/vederlag.ts
 src/lib/components/varden/kommandoer.ts → kjerne/spor/forhold/format.ts
 src/lib/components/varden/kommandoer.ts → kjerne/spor/vederlag/format.ts
+src/lib/components/varden/lesing.ts → kjerne/format/brevet.ts
 src/lib/components/varden/lesing.ts → kjerne/format/leser.ts
 src/lib/components/varden/lesing.ts → kjerne/frosset/brevdeler.ts
 src/lib/components/varden/lesing.ts → kjerne/frosset/brevtittel.ts
@@ -88,6 +92,7 @@ src/lib/components/varden/saksliste.ts → kjerne/format/leser.ts
 src/lib/components/varden/saksliste.ts → kjerne/frosset/tekst.ts
 src/lib/components/varden/saksliste.ts → kjerne/regler/beloep.ts
 src/lib/components/varden/svaretutenfor.ts → kjerne/regler/forhold.ts
+src/lib/components/varden/svarlagene.ts → kjerne/format/brevet.ts
 src/lib/components/varden/svarlagene.ts → kjerne/frosset/byggeklosser.ts
 src/lib/components/varden/svarlagene.ts → kjerne/frosset/tekst.ts
 src/lib/components/varden/svarlagene.ts → kjerne/spor/forhold/frysing.ts
@@ -136,11 +141,13 @@ src/lib/components/varden/tidligeresvar.ts → kjerne/frosset/byggeklosser.ts
 src/lib/components/varden/tidligeresvar.ts → kjerne/spor/frist/format.ts
 src/lib/components/varden/tidligeresvar.ts → kjerne/spor/vederlag/format.ts
 src/lib/components/varden/tidligeresvar.ts → kjerne/spor/vederlag/tekst.ts
+src/lib/components/varden/utkastetsHode.ts → kjerne/format/brevet.ts
 src/lib/components/varden/utkastetsHode.ts → kjerne/frosset/brevtittel.ts
 src/lib/components/varden/utkastetsHode.ts → kjerne/frosset/tekst.ts
 src/lib/components/varden/varsellinjene.ts → kjerne/frosset/byggeklosser.ts
 src/lib/components/varden/varsellinjene.ts → kjerne/regler/regelsett.ts
 src/lib/components/varden/vederlagskrav.ts → kjerne/spor/vederlag/format.ts
+src/lib/components/varden/vederlagsoversikt.ts → kjerne/format/brevet.ts
 src/lib/components/varden/vederlagsoversikt.ts → kjerne/frosset/byggeklosser.ts
 src/lib/components/varden/vederlagsoversikt.ts → kjerne/frosset/tekst.ts
 src/lib/components/varden/vederlagsoversikt.ts → kjerne/regler/beloep.ts
@@ -191,4 +198,5 @@ src/lib/kjernesak/vederlagssvar.ts → kjerne/spor/forhold/frysing.ts
 src/lib/kontroll/kroppsfelt.ts → kjerne/format/skjema.ts
 src/lib/kontroll/nysak.ts → kjerne/format/skjema.ts
 src/lib/kontroll/nysak.ts → kjerne/kommandoer/kommando.ts
+src/routes/demo/komponenter/svarmedtabell.ts → kjerne/format/brevet.ts
 src/routes/demo/komponenter/svarmedtabell.ts → kjerne/frosset/tekst.ts

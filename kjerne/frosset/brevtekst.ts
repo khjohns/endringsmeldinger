@@ -14,13 +14,15 @@
  * utdypningen (KA-U16, KA-U19).
  */
 
+import { partensTekst, type Partstekst } from './tekst.ts';
 import {
+  FORBEHOLDET,
   laastMedOppbygning,
-  partensTekst,
+  OVERSIKTEN,
   sakensKode,
   tekstenIDelen,
-  type Partstekst,
-} from './tekst.ts';
+  VARSELPUNKTET,
+} from '../format/brevet.ts';
 import {
   BREVTEKSTENS_ORDLYD as ORD,
   etikett,
@@ -75,15 +77,7 @@ import {
 import { BREVTEKSTEN_I_VEDERLAGET, STANDPUNKTENE_I_VEDERLAGET } from '../spor/vederlag/tekst.ts';
 import { justeringstekst } from '../spor/vederlag/ordlyd.ts';
 import { BREVTEKSTEN_I_FRISTEN, STANDPUNKTENE_I_FRISTEN } from '../spor/frist/tekst.ts';
-import {
-  FORBEHOLDET,
-  FORHOLDET,
-  INNLEDNINGEN,
-  OVERSIKTEN,
-  UTEN_BEGRUNNELSE_I_SVARET,
-  AKSEPTFRISTEN,
-  VARSELPUNKTET,
-} from './tekst.ts';
+import { FORHOLDET, INNLEDNINGEN, UTEN_BEGRUNNELSE_I_SVARET, AKSEPTFRISTEN } from './tekst.ts';
 import {
   erKravpostvarselhjemmel,
   erSvarbarVarselhjemmel,

@@ -36,7 +36,8 @@ import {
 import type { Regelsett } from '../../regler/regelsett.ts';
 import type { Linjeledd, Sporslinje } from '../../frosset/linje.ts';
 
-import { FORHOLDET, INNLEDNINGEN, kroner, OVERSIKTEN } from '../../frosset/tekst.ts';
+import { FORHOLDET, INNLEDNINGEN, kroner } from '../../frosset/tekst.ts';
+import { OVERSIKTEN } from '../../format/brevet.ts';
 import { begrensningen } from './frysing.ts';
 import {
   beloepeneILagene,

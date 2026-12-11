@@ -61,7 +61,7 @@ async function svarskjemaet(journal: Journalrad[], onleggtil?: () => void) {
 
 const radio = (navn: string) => fireEvent.click(screen.getByRole('radio', { name: navn }));
 const seBrevet = () =>
-  fireEvent.click(screen.getAllByRole('button', { name: 'Se brevet før sending' })[0]!);
+  fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
 type Sendt = {
   svar: { vurderinger: Record<string, unknown>; utdypninger?: Record<string, string> }[];
 };
