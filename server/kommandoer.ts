@@ -767,7 +767,7 @@ async function skrivOgBind(
  * rad per kommando-ID (`kvittering_pk`), og handlingens ID har påberopelsen. ID-en er en
  * UUID av versjon 8 fra SHA-256 av handlingens ID, så et nytt forsøk får den samme.
  */
-export function varseletsKommandoId(handlingensId: string): string {
+function varseletsKommandoId(handlingensId: string): string {
   return avledetId(`varsel_32_2:${handlingensId}`);
 }
 
@@ -775,7 +775,7 @@ export function varseletsKommandoId(handlingensId: string): string {
  * Kommando-ID-en rad nummer `nr` i en handling med flere rader kvitteres under, når den ikke
  * er den siste (VS-U53). Laget som `varseletsKommandoId`, så et nytt forsøk får den samme.
  */
-export function radensKommandoId(handlingensId: string, nr: number): string {
+function radensKommandoId(handlingensId: string, nr: number): string {
   return avledetId(`rad_${nr}:${handlingensId}`);
 }
 

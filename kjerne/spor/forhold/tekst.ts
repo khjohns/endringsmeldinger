@@ -23,11 +23,12 @@ import {
 import { gjelderVarslingsplikten, standpunktet, virkningen } from '../../frosset/byggeklosser.ts';
 import type { Sporslinje } from '../../frosset/linje.ts';
 
-import { sakensKode } from '../../frosset/tekst.ts';
+import { sakensKode } from '../../format/brevet.ts';
 import {
   DATOEN_GJELDER,
   innholdIForholdet,
   innsigelsenIForholdet,
+  paaberoptForholdskode,
   type OppgittDato,
 } from './format.ts';
 import { blirEndringsordre } from './frysing.ts';
@@ -113,10 +114,8 @@ export const forholdet = (kode: unknown): Forholdet | null =>
   (typeof kode === 'string' && FORHOLDENE.get(kode)) || null;
 
 /** Forholdet brevet påberoper (GR-U31): et krav i forholdssporet i et brev uten svar. */
-export function paaberoptForhold(d: Pick<Dokument, 'krav' | 'svar'>) {
-  if (d.svar.length) return null;
-  return forholdet(innholdIForholdet(d.krav.find((k) => k.spor === 'forhold')).underkategori);
-}
+export const paaberoptForhold = (d: Pick<Dokument, 'krav' | 'svar'>) =>
+  forholdet(paaberoptForholdskode(d));
 
 /** Bokstaven i § 33.1 for hovedkategoriene svikt og andre forhold. */
 const LEDD_I_33_1: Record<string, string> = { svikt: 'b', andre_forhold: 'c' };

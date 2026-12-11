@@ -33,7 +33,7 @@ async function vis(levering?: Leveringen) {
     })
   ).utledning();
   const brev = brevene(u).find((b) => b.art === 'svar')!;
-  render(Brevkvittering, {
+  return render(Brevkvittering, {
     brev,
     levering,
     journal: [],
@@ -74,5 +74,18 @@ describe('leveringen i kvitteringen', () => {
   it('sier ingenting om leveringen når brevet ikke har et leveringsoppdrag, som i demoruta (G-3)', async () => {
     await vis();
     expect(screen.queryByText(/Catenda/)).toBeNull();
+  });
+
+  it('viser leveringen når den kommer etter at kvitteringen står, og leser den opp (#2856)', async () => {
+    const { rerender } = await vis({ levert: null, stanset: false });
+    const leveringen = document.querySelector('[data-leveringen]')!;
+    expect(leveringen.getAttribute('aria-live')).toBe('polite');
+
+    await rerender({ levering: { levert: '2026-10-08T08:05:00Z', stanset: false } });
+    expect(leveringen.textContent).toMatch(/Levert til Catenda 8\. oktober 2026/);
+    expect(leveringen.textContent).not.toContain('Ikke bekreftet');
+
+    await rerender({ levering: { levert: null, stanset: true } });
+    expect(leveringen.textContent).toContain('Leveringen til Catenda er stanset');
   });
 });

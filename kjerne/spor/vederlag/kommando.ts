@@ -81,6 +81,7 @@ import {
   erVederlagsvarselhjemmel,
   type Avvisning,
   type Dokument,
+  type Hjemmel,
   type Journalrad,
   type Krav,
   type Kravpost,
@@ -519,37 +520,63 @@ export function vurderingeneISvaretBarePaaVarselet(
   krav: Krav,
   p: SakenPaaDagen
 ): Avvisning | null {
+  return avvisteVurderinger(feilIVurderingeneBarePaaVarselet(s, poster, krav, p));
+}
+
+/**
+ * Feltfeilene i vurderingene i svaret bare på varselet i vederlagskravet, for hovedvarselet og
+ * for hver kravpost for seg, lest av de samme kontrollene som sendingen. Felles for sendingen
+ * (`vurderingeneISvaretBarePaaVarselet`) og utkastflaten (`lagForSvaretBarePaaVarslene`, #2840).
+ * Feilene for en kravpost står på `<betegnelse>.<felt>`, og for hovedvarselet på
+ * `hovedkrav_varslet_i_tide` og `varselet.hovedkrav_varslet_i_tide`. Er postene i svaret ikke
+ * postene i `poster`, står feilen på `kravposter`, og postene kontrolleres ikke.
+ */
+export function feilIVurderingeneBarePaaVarselet(
+  s: Svarutkast,
+  poster: readonly VarseletIKravposten[],
+  krav: Krav,
+  p: SakenPaaDagen
+): Record<string, string> {
   const sendt = p.dag;
   const staar = innsigelseneFoer(p, 'vederlag');
-  const feil = avvisteFelt(() => {
-    const v = s.vurderinger as Data;
-    const ukjent = Object.keys(v).filter(
-      (f) => f !== 'kravposter' && f !== 'hovedkrav_varslet_i_tide'
+  const v = s.vurderinger as Data;
+  const ukjent = Object.keys(v).filter(
+    (f) => f !== 'kravposter' && f !== 'hovedkrav_varslet_i_tide'
+  );
+  if (ukjent.length)
+    return Object.fromEntries(
+      ukjent.map((f) => [f, 'kjernen leser ikke feltet i svaret bare på varselet'])
     );
-    if (ukjent.length)
-      throw new UgyldigVurdering(
-        Object.fromEntries(
-          ukjent.map((f) => [f, 'kjernen leser ikke feltet i svaret bare på varselet'])
+  const gjelderOgsaa3412 = varseletGjelderOgsaa3412(p, krav.id, null);
+  const feil: Record<string, string> = {
+    ...avvisteFelt(() => kontrollerHovedvarseletISvaret(v, gjelderOgsaa3412)),
+    ...(sendt === null && gjelderOgsaa3412
+      ? avvisteFelt(() =>
+          kontrollerInnsigelsenSomStaar(
+            'varselet',
+            v,
+            staar.some((x) => x.gjelder === krav.id && x.hjemmel === '34.1.2'),
+            'hovedkrav_varslet_i_tide'
+          )
         )
-      );
-    const gjelderOgsaa3412 = varseletGjelderOgsaa3412(p, krav.id, null);
-    kontrollerHovedvarseletISvaret(v, gjelderOgsaa3412);
-    if (sendt === null && gjelderOgsaa3412)
-      kontrollerInnsigelsenSomStaar(
-        'varselet',
-        v,
-        staar.some((x) => x.gjelder === krav.id && x.hjemmel === '34.1.2'),
-        'hovedkrav_varslet_i_tide'
-      );
-    for (const { post, svar } of postsvarene(v, poster, krav)) {
-      const innsigelsenStaar = staar.some(
-        (x) => x.gjelder === post.id && x.hjemmel === post.hjemmel
-      );
-      kontrollerSvaretPaaVarselet(post.hjemmel, svar, innsigelsenStaar, post.betegnelse);
-      if (sendt === null) kontrollerInnsigelsenSomStaar(post.betegnelse, svar, innsigelsenStaar);
-    }
-  });
-  return avvisteVurderinger(feil);
+      : {}),
+  };
+  let svarene: ReturnType<typeof postsvarene> = [];
+  const iPostene = avvisteFelt(() => (svarene = postsvarene(v, poster, krav)));
+  if (Object.keys(iPostene).length) return { ...feil, ...iPostene };
+  for (const { post, svar } of svarene) {
+    const innsigelsenStaar = staar.some((x) => x.gjelder === post.id && x.hjemmel === post.hjemmel);
+    Object.assign(
+      feil,
+      avvisteFelt(() =>
+        kontrollerSvaretPaaVarselet(post.hjemmel, svar, innsigelsenStaar, post.betegnelse)
+      ),
+      sendt === null
+        ? avvisteFelt(() => kontrollerInnsigelsenSomStaar(post.betegnelse, svar, innsigelsenStaar))
+        : {}
+    );
+  }
+  return feil;
 }
 
 /**
@@ -1214,6 +1241,28 @@ export type Forutsetning =
   | { innsigelse: '34.1.2' | '34.1.3' | '34.3.3' }
   | { oppgjoersform: string };
 
+/** Standpunktet gjelder den særskilte posten etter § 34.1.3 annet ledd (OV-U106). */
+const iDenSaerskiltePosten = (t: Standpunkt): boolean =>
+  (t.art === 'beloep' || t.art === 'oppgjoersform') && !!t.saerskilt;
+
+/**
+ * Forutsetningen innsigelsen svaret leses med gir standpunktene etter laget sitt: etter § 34.1.2 alle,
+ * og etter § 34.1.3 bare den særskilte posten (VS-U119, VS-U120, som `rammerIVederlaget`).
+ */
+function lestMedIVederlaget(hjemmel: Hjemmel, lag: number) {
+  if (hjemmel !== '34.1.2' && hjemmel !== '34.1.3')
+    throw new Error(`Vederlagssvaret leses ikke med innsigelsen etter § ${hjemmel}.`);
+  return {
+    lag,
+    forutsetning: { innsigelse: hjemmel } satisfies Forutsetning,
+    ...(hjemmel === '34.1.3'
+      ? {
+          rammer: iDenSaerskiltePosten,
+        }
+      : {}),
+  };
+}
+
 /**
  * Det standpunktet `s` i et tidligere lag rammer standpunktet `t` med i skjemaet (OV-U22, VS-U5,
  * `rammerKravposten`). Beregningsregelen og varselet etter § 34.3.3 står foran beløpet i
@@ -1224,10 +1273,7 @@ function rammerIVederlaget(s: Standpunkt, t: Standpunkt): Forutsetning | null {
   if (i === null) return null;
   const f: Forutsetning = 'oppgjoersform' in i ? i : { innsigelse: i.innsigelse };
   if ('innsigelse' in i && i.innsigelse !== '34.3.3')
-    return i.innsigelse === '34.1.2' ||
-      ((t.art === 'beloep' || t.art === 'oppgjoersform') && t.saerskilt)
-      ? f
-      : null;
+    return i.innsigelse === '34.1.2' || iDenSaerskiltePosten(t) ? f : null;
   const post = t.art === 'beloep' || !('gjelder' in t) ? undefined : t.gjelder;
   return post !== undefined && rammerKravposten(i, post) ? f : null;
 }
@@ -1618,7 +1664,7 @@ function lagIUtfyllingen(
     lag,
     grunner.map((grunn) => ({ grunn })),
     rammerIVederlaget,
-    lestMed.map((x) => ({ lag: x.lag, forutsetning: { innsigelse: '34.1.2' as const } }))
+    lestMed.map((x) => lestMedIVederlaget(x.hjemmel, x.lag))
   );
   return svar.standpunkter.map((s, i) => {
     const lagt = {

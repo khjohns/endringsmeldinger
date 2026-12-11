@@ -431,9 +431,8 @@ async function rydd() {
 }
 
 // Barneprosessene har egne prosessgrupper og får ikke Ctrl+C. Signalet stopper dem og
-// uten handleSIGINT, som ellers avslutter med 130 før oppryddingen. Et andre signal
-// avslutter straks.
-// uten handleSIGINT, som ellers avslutter med 130 før oppryddingen.
+// nettleseren, som startes uten handleSIGINT, som ellers avslutter med 130 før
+// oppryddingen. Et andre signal avslutter straks.
 let avbrutt = false;
 let avbryt!: () => void;
 const avbrudd = new Promise<void>((ok) => (avbryt = ok));
@@ -914,7 +913,7 @@ try {
         await te.waitForURL(new RegExp(`/${katalog.prosjekt}/[0-9a-f-]{36}$`), { timeout: 30_000 });
         sak = new URL(te.url()).pathname.split('/').at(-1)!;
         kode = await sakskodeFor(sak);
-        await te.getByText('Brevet sendes til Catenda.').waitFor({ timeout: 30_000 });
+        await te.getByText('Påberopelsen er sendt.').waitFor({ timeout: 30_000 });
         await te.getByRole('heading', { name: tittel, level: 1 }).waitFor();
         await te.screenshot({ path: join(UT, 'ny-sak-sendt.png'), fullPage: true });
         const nye = (await lesJournal(sak)).filter((r) => r.versjon > forventet);

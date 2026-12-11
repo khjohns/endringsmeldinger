@@ -13,19 +13,21 @@ import {
   lagIFristen,
 } from '../spor/frist/kommando.ts';
 import {
+  feilIVurderingeneBarePaaVarselet,
   feilIVurderingenePaaVarselet,
   standpunkterPaaVarselet,
   type LagIVederlaget,
   lagIVederlaget,
 } from '../spor/vederlag/kommando.ts';
-import type { Utkastlag } from '../spor/poster/kommando.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
+import type { SpoersmaalIUtkastet, Utkastlag } from '../spor/poster/kommando.ts';
 import { varseletGjelderOgsaa3412 } from '../utledning/innsigelser.ts';
 import { standpunkterISvaret } from '../format/leser.ts';
 import { utenInnsigelseAvvisning } from './nyttelast.ts';
 import type { Spor, SvarbarVarselhjemmel, Vederlagsvarselhjemmel } from '../typer.ts';
 import type { SakenPaaDagen } from '../utledning/rettingen.ts';
 import type { Svarutkast } from './kommando.ts';
-import type { Svaretsvarsel } from './standpunkter.ts';
+import { svaretsVarsel, type Svaretsvarsel } from './standpunkter.ts';
 
 /**
  * Lagene i et svarutkast i ett spor, med sporets egen type for lagene (`Utkastlag`). Lagene fra
@@ -179,5 +181,75 @@ export function lagForVarselsvaret(
     valgfri,
     standpunkter: [],
     utenInnsigelse: utenInnsigelse !== null,
+  };
+}
+
+/**
+ * Lagene i svaret bare på varslene i vederlagskravet (VS-U96 punkt 38): spørsmålene til
+ * hovedvarselet uten `gjelder`, og til varselet i hver kravpost med posten i `gjelder`.
+ */
+export type LagPaaVarsleneIKravet = Utkastlag<never, Varselspoersmaal> & {
+  /** Svaret har ikke standpunktet til varselet for noen kravpost. */
+  utenPost: boolean;
+};
+
+/**
+ * Spørsmålene i svaret bare på varslene i vederlagskravet `utkast` gjelder (`Utkastlag`-formen,
+ * #2840), lest av de samme kontrollene som sendingen (`feilIVurderingeneBarePaaVarselet`). `valgfri`
+ * er spørsmålene til en post svaret ikke har (VS-U96 punkt 38), og for en post svaret har, de som
+ * ikke ville vært ubesvart med et tomt svar på posten (VS-U57). `null` når svaret ikke er et svar
+ * bare på varslene i kravet.
+ */
+export function lagForSvaretBarePaaVarslene(
+  utkast: Svarutkast,
+  p: SakenPaaDagen
+): LagPaaVarsleneIKravet | null {
+  const maal = utkast.bare_varselet ? svaretsVarsel(p, utkast) : null;
+  if (!maal || !('poster' in maal)) return null;
+  const krav = p.saken.spor.vederlag.krav.find((k) => k.id === maal.krav)!;
+  const betegnelsen = new Map(kravposterI(krav).map((k) => [k.id, k.betegnelse]));
+  const stilt: SpoersmaalIUtkastet<Varselspoersmaal>[] = [
+    ...(varseletGjelderOgsaa3412(p, krav.id, null)
+      ? [{ spoersmaal: 'hovedkrav_varslet_i_tide' as const }]
+      : []),
+    ...maal.poster.flatMap((post) => [
+      { spoersmaal: 'varslet_i_tide' as const, gjelder: post.id },
+      ...(post.hjemmel === '34.3.3'
+        ? [{ spoersmaal: 'godtar_justering' as const, gjelder: post.id }]
+        : []),
+    ]),
+  ];
+  const grunn = (feil: Record<string, string>, x: SpoersmaalIUtkastet<Varselspoersmaal>) =>
+    x.gjelder === undefined
+      ? (feil[`varselet.${x.spoersmaal}`] ?? feil[x.spoersmaal])
+      : feil[`${betegnelsen.get(x.gjelder)}.${x.spoersmaal}`];
+  const mangler = (g: string | undefined) => g?.startsWith('mangler') ?? false;
+  const feil = feilIVurderingeneBarePaaVarselet(utkast, maal.poster, krav, p);
+
+  const vurderinger = utkast.vurderinger as { kravposter?: unknown };
+  const iSvaret = new Set(
+    (Array.isArray(vurderinger.kravposter) ? vurderinger.kravposter : []).map(
+      (x) => (x as { gjelder?: unknown }).gjelder
+    )
+  );
+  const tomt: Svarutkast = {
+    ...utkast,
+    vurderinger: {
+      kravposter: [...iSvaret].map((gjelder) => ({ gjelder })),
+    } as unknown as Svarutkast['vurderinger'],
+  };
+  const tommeFeil = feilIVurderingeneBarePaaVarselet(tomt, maal.poster, krav, p);
+  return {
+    stilt,
+    ubesvart: stilt.filter((x) => mangler(grunn(feil, x))),
+    ugyldig: stilt.filter((x) => {
+      const g = grunn(feil, x);
+      return g !== undefined && !mangler(g);
+    }),
+    valgfri: stilt.filter(
+      (x) => (x.gjelder !== undefined && !iSvaret.has(x.gjelder)) || !mangler(grunn(tommeFeil, x))
+    ),
+    standpunkter: [],
+    utenPost: mangler(feil.kravposter),
   };
 }

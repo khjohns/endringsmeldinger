@@ -665,6 +665,8 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:revisjonen',
       // #2451.
       'kommandoer/kommando.ts:svareneIBrevet',
+      // #2840.
+      'kommandoer/lag.ts:lagForSvaretBarePaaVarslene',
     ],
   ],
   // VS-U96 punkt 33 og 38: kjeden svarene bare på varselet står i.
@@ -676,6 +678,7 @@ export const KOMMANDOENE: Lesbar[] = [
     [
       'kommandoer/standpunkter.ts:standpunkter',
       'kommandoer/nyttelast.ts:kontrollerSvaretPaaVarselet',
+      'kommandoer/lag.ts:lagForSvaretBarePaaVarslene',
     ],
   ],
   [
@@ -710,6 +713,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'relasjon',
     'svaretsVarsel',
     [
+      'kommandoer/lag.ts:lagForSvaretBarePaaVarslene',
       'kommandoer/avvisning.ts:handlingsnoekler.paaVarselet',
       'kommandoer/nyttelast.ts:kontrollerSvar',
       'kommandoer/nyttelast.ts:svarbrevet',
@@ -964,7 +968,7 @@ export const KOMMANDOENE: Lesbar[] = [
     [
       // Leserne i kommandoen før flyttingen til utledningen (VS-U81).
       'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
-      'spor/vederlag/kommando.ts:vurderingeneISvaretBarePaaVarselet',
+      'spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet',
       'spor/vederlag/kommando.ts:innsigelseneEtter344',
       'spor/vederlag/kommando.ts:oppgivelseUtenInnsigelse',
       'spor/vederlag/kommando.ts:lagIVederlaget',
@@ -1023,6 +1027,15 @@ export const KOMMANDOENE: Lesbar[] = [
     'regelsett',
     'varselet.varslet_i_tide varselet.godtar_justering varselet.hovedkrav_varslet_i_tide',
   ],
+  // #2840: utkastflaten for svaret bare på varslene i kravet leser feltene i `feil` som
+  // `feilIVurderingeneBarePaaVarselet` fører, og kravpostene i utkastet.
+  [
+    'kommandoer/lag.ts:lagForSvaretBarePaaVarslene.grunn(feil)',
+    'regelsett',
+    'varselet.varslet_i_tide varselet.godtar_justering varselet.hovedkrav_varslet_i_tide varslet_i_tide godtar_justering hovedkrav_varslet_i_tide *',
+  ],
+  ['kommandoer/lag.ts:lagForSvaretBarePaaVarslene(feil)', 'regelsett', 'kravposter'],
+  ['kommandoer/lag.ts:lagForSvaretBarePaaVarslene', 'kommando', 'kravposter gjelder'],
   // #1925: et ubesvart spørsmål i svarutkastet regnes som besvart uten innsigelse (S1-A).
   [
     'spor/frist/kommando.ts:utfylt',
@@ -1079,7 +1092,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'spor/vederlag/kommando.ts:ugyldigIVederlaget',
       'spor/vederlag/kommando.ts:feilIOppgjoersformen',
       'spor/vederlag/kommando.ts:oppgivelseUtenInnsigelse',
-      'spor/vederlag/kommando.ts:vurderingeneISvaretBarePaaVarselet',
+      'spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet',
       'spor/forhold/kommando.ts:lagIForholdet',
       'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
       'spor/frist/kommando.ts:feilIVurderingenePaaFristvarselet',
@@ -1144,6 +1157,13 @@ export const KOMMANDOENE: Lesbar[] = [
     'kommandoer/utkastlag.ts:forutsetningene',
     'relasjon',
     'lag forutsetning',
+    ['kommandoer/utkastlag.ts:forutsetningene'],
+  ],
+  // VS-U120: innsigelsen etter § 34.1.3 svaret leses med, rammer bare den særskilte posten.
+  [
+    'kommandoer/utkastlag.ts:forutsetningene',
+    'predikat',
+    'rammer',
     ['kommandoer/utkastlag.ts:forutsetningene'],
   ],
   // Nyttelastkontrollen i sporet (#1783).
@@ -1339,17 +1359,17 @@ export const KOMMANDOENE: Lesbar[] = [
   // GFK-U23, KA-U79: fristtabellen for prosjektet, som serveren leser i skrivetransaksjonen.
   ['Registrertfrist', 'kontekst', 'fristId nummer navn', ['spor/frist/kommando.ts']],
   // LV-U27, LV-U44: sakens kode i tittelen.
-  ['Sakskode', 'kontekst', 'kode loepenummer', ['frosset/brevtittel.ts', 'frosset/tekst.ts']],
+  ['Sakskode', 'kontekst', 'kode loepenummer', ['format/brevet.ts']],
   // LV-U44, S3 i #1497: brevteksten omtaler saken og tidligere brev med koden.
   [
-    'frosset/tekst.ts',
+    'format/brevet.ts',
     'brevtekst',
     'sakensKode',
     ['frosset/brevtekst.ts', 'frosset/brevtittel.ts', 'spor/forhold/tekst.ts'],
   ],
   // LV-U53, LV-U24: merkingen fryses i brevet når det skrives, og leseren prøver den (#1570).
   [
-    'frosset/brevtittel.ts',
+    'format/brevet.ts',
     'brevtekst',
     'brevmerking avvikIMerkingen',
     ['kommandoer/skriving.ts:skriv', 'format/leser.ts:kontrollerBrevfeltene'],

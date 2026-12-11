@@ -3199,7 +3199,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/ordlyd.ts`,
     endringer: [
       [
-        "? `byggherren godkjenner oppgjør som fast sum${post ? ` for ${post}` : ''} med beløpet og forbeholdene som fremgår av svaret.`",
+        "? `byggherren godkjenner oppgjør som fast sum${post ? ` for ${post}` : ''} med beløpet og forbeholdene som ellers fremgår av svaret i dette brevet.`",
         "? 'byggherren aksepterer beregningsmåten i TEs tilbud (NS 8407 § 34.2.2).'",
       ],
     ],
@@ -3355,7 +3355,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "    return i.innsigelse === '34.1.2' ||\n      ((t.art === 'beloep' || t.art === 'oppgjoersform') && t.saerskilt)\n      ? f\n      : null;",
+        "    return i.innsigelse === '34.1.2' || iDenSaerskiltePosten(t) ? f : null;",
         '    return f;',
       ],
     ],
@@ -3439,15 +3439,17 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F438',
     feilklasse: 'leseren godtar tittelopplysninger for et annet forhold (GR-U31, #1533)',
-    fil: `${K}/frosset/brevtittel.ts`,
-    endringer: [['opplysninger.paaberopt_forhold === paaberoptForhold(d)?.kode', 'true']],
+    fil: `${K}/format/brevet.ts`,
+    endringer: [
+      ['opplysninger.paaberopt_forhold === (paaberoptForholdskode(d) ?? undefined)', 'true'],
+    ],
     mal: ['avviser tittelopplysninger for et annet forhold'],
   },
   {
     id: 'F439',
     feilklasse:
       'leseren godtar en tittel i et brev løsningen ikke gir en tittel (MM-U3, MM-U50, #1533)',
-    fil: `${K}/frosset/brevtittel.ts`,
+    fil: `${K}/format/brevet.ts`,
     endringer: [
       [
         "!d.utsagn.some(\n      (x) =>\n        harUtsagnstittel(x.art) ||\n        x.art === 'korrigering' ||\n        x.art === 'retting' ||\n        x.art === 'innlegg'\n    )",
@@ -3735,7 +3737,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F446',
     feilklasse: 'merkingen i henvisningen har to sifre i løpenummeret (LV-U53, LV-U48)',
-    fil: `${K}/frosset/brevtittel.ts`,
+    fil: `${K}/format/brevet.ts`,
     // Skrivingen og leseren endres sammen; ellers stopper selvkontrollen i skrivingen brevet (MM-U2).
     endringer: [
       ['utfylt(s.loepenummer, 3)', 'utfylt(s.loepenummer, 2)'],
@@ -3762,7 +3764,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F448',
     feilklasse: 'leseren godtar en merking som ikke slutter med brevnummeret (LV-U48, MM-U2)',
-    fil: `${K}/frosset/brevtittel.ts`,
+    fil: `${K}/format/brevet.ts`,
     endringer: [
       ["    return 'merkingen slutter ikke med brevnummeret (LV-U48)';", '    return null;'],
     ],
@@ -4324,7 +4326,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F553',
     feilklasse:
       'leseren forstår en merking som slutter med brevnummeret, men ikke har formen fra brevmerkingen (LV-U44, LV-U48, #1588)',
-    fil: `${K}/frosset/brevtittel.ts`,
+    fil: `${K}/format/brevet.ts`,
     endringer: [
       ["  if (!MERKINGEN.test(merking.slice(0, merking.lastIndexOf('-'))))", '  if (false)'],
     ],
@@ -5508,7 +5510,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F619',
     feilklasse: 'merkingen og brevtittelen kan nevne ulike saker (LV-U27, LV-U48, #1588)',
-    fil: `${K}/frosset/brevtittel.ts`,
+    fil: `${K}/format/brevet.ts`,
     endringer: [
       [
         '  return treff !== null && `${treff[1]}-${Number(treff[2])}` !== sakensKode(sak);',
@@ -9048,10 +9050,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'flervarselskjemaet etterspør ikke standpunktet til selve varselet (VS-U100)',
     fil: 'src/lib/components/varden/Varselbrevsvar.svelte',
     endringer: [
-      [
-        "omJustering ||\n          ((v.hjemmel === '34.1.3' || v.hjemmel === '34.4') && x.hovedvarseletITide != null)",
-        'omJustering',
-      ],
+      ["tekst: ubesvart(lag, 'varslet_i_tide') ? SKJEMA.manglerITide : null,", 'tekst: null,'],
     ],
     mal: [
       'bare standpunkt etter punkt 34.1.2 i svaret på punkt 34.4 gir beskjed om at varselet må besvares',
@@ -9637,7 +9636,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2379a',
     feilklasse: 'forespørselen etter punkt 33.6.2 får ingen brevtittel (#2379, LV-U25)',
-    fil: `${K}/frosset/brevtittel.ts`,
+    fil: `${K}/format/brevet.ts`,
     endringer: [
       [
         "  'foresporsel',\n  'foresporselssvar',\n] as const;",
@@ -9792,8 +9791,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "      ((t.art === 'beloep' || t.art === 'oppgjoersform') && t.saerskilt)",
-        "      (t.art === 'beloep' && t.saerskilt)",
+        "  (t.art === 'beloep' || t.art === 'oppgjoersform') && !!t.saerskilt;",
+        "  t.art === 'beloep' && !!t.saerskilt;",
       ],
     ],
     mal: ['varselet etter § 34.1.3 for sent uten fast sum: oppgjørsformen og beløpet for posten'],
@@ -10613,6 +10612,119 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['med innsigelsen står begrensningen uten beløp prinsipalt'],
+    // Med mutasjonen har den særskilte posten ikke laget etter innsigelsen, og lagene i utkastet
+    // avvises (`lagetForanDenSaerskiltePosten`).
+    forutsetninger: [
+      {
+        test: 'i utkastet rammer innsigelsen ikke justeringen for kravposten',
+        melding: 'har ingen særskilt post i laget etter',
+      },
+    ],
+  },
+  {
+    id: 'F2825e',
+    feilklasse:
+      'innsigelsen etter § 34.1.3 et svar lagt til leses med, mangler i lagene i oversikten og utkastet (VS-U120, #2825)',
+    fil: `${K}/frosset/byggeklosser.ts`,
+    endringer: [
+      [
+        "  if (!staar.some((x) => x.hjemmel === '34.1.3')) return lest;",
+        '  if (lest) return lest;',
+      ],
+    ],
+    mal: ['alene står innsigelsen i det første laget, foran posten'],
+  },
+  {
+    id: 'F2825f',
+    feilklasse:
+      'innsigelsen etter § 34.1.3 et svar lagt til leses med, står i det første laget også når innsigelsen etter § 34.1.2 står der (VS-U119, VS-U120, #2825)',
+    fil: `${K}/frosset/byggeklosser.ts`,
+    endringer: [['  return Math.min(...lagene) - 1;', '  return 1;']],
+    mal: ['med innsigelsen etter punkt 34.1.2 står den i laget med de andre postene'],
+  },
+  {
+    id: 'F2825g',
+    feilklasse:
+      'innsigelsen etter § 34.1.3 svaret leses med, rammer kravpostene i utkastet (VS-U120, OV-U22, #2825)',
+    fil: `${K}/kommandoer/utkastlag.ts`,
+    endringer: [['x.lag < l && (!x.rammer || x.rammer(t))', 'x.lag < l']],
+    mal: ['i utkastet rammer innsigelsen ikke justeringen for kravposten'],
+  },
+  {
+    id: 'F2825h',
+    feilklasse:
+      'innsigelsen etter § 34.1.3 svaret leses med, merkes som innsigelsen etter § 34.1.2 i utkastet (VS-U120, #2825)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        '    forutsetning: { innsigelse: hjemmel } satisfies Forutsetning,',
+        "    forutsetning: { innsigelse: '34.1.2' } satisfies Forutsetning,",
+      ],
+    ],
+    mal: ['i utkastet gjelder beløpet for den særskilte posten hvis innsigelsen ikke fører frem'],
+  },
+  {
+    id: 'F2840a',
+    feilklasse:
+      'varselet for posten etter § 34.3.3 er påkrevd i skjemaet for svaret bare på varslene i kravet, der kjernen bare krever justeringen (VS-U57, #2840)',
+    fil: `${K}/kommandoer/lag.ts`,
+    endringer: [
+      [
+        '      (x) => (x.gjelder !== undefined && !iSvaret.has(x.gjelder)) || !mangler(grunn(tommeFeil, x))',
+        '      (x) => x.gjelder !== undefined && !iSvaret.has(x.gjelder)',
+      ],
+    ],
+    mal: ['for posten etter punkt 34.3.3 er varselet valgfritt og justeringen påkrevd'],
+  },
+  {
+    id: 'F2840b',
+    feilklasse:
+      'kontrollen av svaret bare på varslene i kravet stopper ved den første posten, så skjemaet viser ikke det som mangler i de andre (#2840)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        '  for (const { post, svar } of svarene) {',
+        '  for (const { post, svar } of svarene.slice(0, 1)) {',
+      ],
+    ],
+    mal: ['det som mangler i to poster, står for begge'],
+  },
+  {
+    id: 'F2840c',
+    feilklasse:
+      'skjemaet for svaret bare på varslene i kravet leser ikke feilene for kravposten, så ingenting mangler (#2840)',
+    fil: `${K}/kommandoer/lag.ts`,
+    endringer: [
+      [
+        '      : feil[`${betegnelsen.get(x.gjelder)}.${x.spoersmaal}`];',
+        '      : feil[x.spoersmaal];',
+      ],
+    ],
+    mal: [
+      'kontrollsak: svaret på posten etter punkt 34.3.3 med bare varselet mangler justeringen',
+      'det som mangler i to poster, står for begge',
+    ],
+  },
+  {
+    id: 'F2840d',
+    feilklasse:
+      'svaret bare på varslene i kravet uten noen post mangler ikke en post i skjemaet (VS-U96 punkt 38, #2840)',
+    fil: `${K}/kommandoer/lag.ts`,
+    endringer: [['    utenPost: mangler(feil.kravposter),', '    utenPost: false,']],
+    mal: ['uten noen post mangler svaret en post'],
+  },
+  {
+    id: 'F2840e',
+    feilklasse:
+      'skjemaet for svaret bare på varslene i kravet krever ikke justeringen for posten etter § 34.3.3 (VS-U96 punkt 30, #2840)',
+    fil: 'src/lib/components/varden/Varslenesvar.svelte',
+    endringer: [
+      [
+        "tekst: ubesvart(lag, 'godtar_justering', p.post.id) ? SKJEMA.manglerJustering : null,",
+        'tekst: null,',
+      ],
+    ],
+    mal: ['må justeringen også besvares (VS-U96 punkt 30)'],
   },
 ];
 /** En kopi av arbeidstreet. */
@@ -10650,6 +10762,7 @@ function testnavn(): Test[] {
         'sprakprove/kjernelagring/',
         'src/lib/kjernesak/__tests__/eldrekravvarsel.test.ts',
         'src/lib/components/varden/__tests__/Varselbrevsvar.test.ts',
+        'src/lib/components/varden/__tests__/Varslenesvar.test.ts',
         // vitest 5 leser filene statisk og ser ikke testene hjelpefunksjonene registrerer.
         '--staticParse=false',
         `--json=${ut}`,
