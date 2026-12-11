@@ -460,21 +460,32 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
         expect((await koble(p1.board, p1.catendaProsjekt))?.nummer).not.toBe(INGEN_BOARD);
       });
 
-      it('bare koe_sikkerhet.prosjekt_med_topicboard avgjør om boardet er prosjektets, og modulene som leser topicboardet, står med en grunn', async () => {
-        const LESER_TOPICBOARDET: Record<string, string> = {
-          'koe_sikkerhet.prosjekt_med_topicboard': 'hjemmet',
-          'koe_api.hent_jobb': 'bare som navnet på en kolonne i svaret',
-          'koe_api.opprett_sak':
+      // Antallet forekomster per modul, så en ny kopi i en modul som alt står her, også gjør
+      // testen rød (Codex-reviewet av #2861). Kommentarene i definisjonen telles med.
+      it('bare koe_sikkerhet.prosjekt_med_topicboard avgjør om boardet er prosjektets, og modulene som leser topicboardet, står med antallet og en grunn', async () => {
+        const LESER_TOPICBOARDET: Record<string, [number, string]> = {
+          'koe_sikkerhet.prosjekt_med_topicboard': [1, 'hjemmet'],
+          'koe_api.hent_jobb': [1, 'bare som navnet på en kolonne i svaret'],
+          'koe_api.opprett_sak': [
+            1,
             'avviser et prosjekt uten board og fryser boardet i jobben (KT-U4)',
-          'koe_api.registrer_behandling':
+          ],
+          'koe_api.registrer_behandling': [
+            2,
             'boardet for kommentaren, som også kan være boardet i topickoblingen (#972 punkt 8)',
-          'koe_drift.registrer_prosjekt': 'skriver koblingen',
+          ],
+          'koe_drift.registrer_prosjekt': [4, 'skriver koblingen'],
         };
-        const svar = await base.pool.request().query<{ navn: string }>(
-          `SELECT OBJECT_SCHEMA_NAME(object_id) + N'.' + OBJECT_NAME(object_id) AS navn
-               FROM sys.sql_modules WHERE definition LIKE N'%topic[_]board[_]id%' ORDER BY 1`
+        const svar = await base.pool.request().query<{ navn: string; definisjon: string }>(
+          `SELECT OBJECT_SCHEMA_NAME(object_id) + N'.' + OBJECT_NAME(object_id) AS navn,
+                  definition AS definisjon
+             FROM sys.sql_modules WHERE definition LIKE N'%topic[_]board[_]id%'`
         );
-        expect(svar.recordset.map((r) => r.navn)).toEqual(Object.keys(LESER_TOPICBOARDET).sort());
+        expect(
+          Object.fromEntries(
+            svar.recordset.map((r) => [r.navn, r.definisjon.split('topic_board_id').length - 1])
+          )
+        ).toEqual(Object.fromEntries(Object.entries(LESER_TOPICBOARDET).map(([n, [a]]) => [n, a])));
       });
     });
   });
