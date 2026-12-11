@@ -44521,7 +44521,7 @@ hvem = "oppdragsgiver"
 kilde = ["#2776"]
 klasse = "beslutning"
 sporsmal = '''
-Stilt 11.12 til oppdragsgiver av orkestratoren, etter funnet i #2776 fra reviewet av PR #2775. Nedlastingen gir PDF-en som ble levert til Catenda. Det som står igjen, er visningen av et sendt brev: brevteksten er frosset, men ordene rundt den kommer fra dagens kode, som hilsenen og ledetekstene i brevhodet og i tabellene. Et brev sendt før hilsenen ble endret i #2889, vises med den nye. Spørsmålet var hva som skal fryses med et sendt brev, gjengitt i kommentaren 7630115080 i #2776.'''
+Stilt 11.12 til oppdragsgiver av orkestratoren, etter funnet i #2776 fra reviewet av PR #2775, ordrett: «Spørsmålet til dere er hva som skal stå fast i visningen av et sendt brev:» Anbefalingen, ordrett: «Jeg anbefaler B. Da kan visningen ikke vise andre ord enn brevet som ble sendt (MM-U50), uten at oppsettet må versjoneres.»'''
 valgt = "B"
 svar = '''
 Oppdragsgiver 11.12, ordrett: «B, hvis det innebærer at kun formatering ikke står fast. Alt innhold i hele brevet, inkl hode og hilsen må være fryst.»'''
@@ -44532,14 +44532,15 @@ Bygges i #2776.'''
 [[gruppe.vedtak.alternativ]]
 navn = "A"
 tekst = '''
-Bare brevteksten fryses, som i dag.'''
+Bare brevteksten, slik det er i dag. Hilsenen, ledetekstene og oppsettet følger dagens kode, og PDF-en i Catenda er det gjeldende eksemplaret.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "B"
+anbefalt = true
 tekst = '''
-Brevteksten og de faste ordene rundt den fryses.'''
+Brevteksten og de faste ordene rundt den, altså hilsenen og ledetekstene i brevhodet. De fryses med brevet, slik navnene i brevhodet alt gjør (LV-U64). Oppsettet, som innrykk og avstand, kan fortsatt følge dagens kode.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "C"
 tekst = '''
-Visningen viser den lagrede PDF-en.'''
+Hele brevet: Visningen viser den lagrede PDF-en for et levert brev.'''
