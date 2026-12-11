@@ -193,13 +193,16 @@ export function lageneISvaret(
   const krav = u.spor[svar.spor].krav.find((k) => k.id === svar.gjelder);
   const poster = svar.spor === 'vederlag' && krav ? kravposterI(krav).map((p) => p.id) : [];
   for (const l of lagene) l.innsigelsene = innsigelseneI(l, innsigelsenI, svar.spor === 'vederlag');
-  // VS-U119: innsigelsen mot varselet for hele kravet svaret ble lest med, står i laget sitt uten
-  // standpunkt, og et senere lag gjelder hvis den ikke fører frem.
+  // VS-U119, VS-U120: innsigelsen mot varselet svaret ble lest med, står i laget sitt, og et senere
+  // lag gjelder hvis den ikke fører frem. Den etter § 34.1.3 rammer postene som i `innsigelsen`.
   const { virkninger, innsigelser_lest_med: lestMed } = svar.beslutningsgrunnlag;
-  for (const { hjemmel, lag } of innsigelserLestMedILagene(virkninger, lestMed))
+  for (const { hjemmel, lag } of innsigelserLestMedILagene(virkninger, lestMed, svar.standpunkter))
     lagene[lag + grunner.length - 1]?.innsigelsene.push({
       innsigelse: { art: 'varsel', hjemmel },
-      rammer: () => true,
+      rammer:
+        hjemmel === '34.1.3'
+          ? (post) => post === undefined || rammerPosten({ innsigelse: '34.1.3' }, post)
+          : () => true,
     });
   for (const l of lagene.slice(1)) {
     l.vilkaar = lagene[l.lag - 2]!.innsigelsene.flatMap((x) =>

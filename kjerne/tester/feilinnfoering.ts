@@ -10614,6 +10614,48 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['med innsigelsen står begrensningen uten beløp prinsipalt'],
   },
+  {
+    id: 'F2825e',
+    feilklasse:
+      'innsigelsen etter § 34.1.3 et svar lagt til leses med, mangler i lagene i oversikten og utkastet (VS-U120, #2825)',
+    fil: `${K}/frosset/byggeklosser.ts`,
+    endringer: [
+      [
+        "  if (!staar.some((x) => x.hjemmel === '34.1.3')) return lest;",
+        '  if (lest) return lest;',
+      ],
+    ],
+    mal: ['alene står innsigelsen i det første laget, foran posten'],
+  },
+  {
+    id: 'F2825f',
+    feilklasse:
+      'innsigelsen etter § 34.1.3 et svar lagt til leses med, står i det første laget også når innsigelsen etter § 34.1.2 står der (VS-U119, VS-U120, #2825)',
+    fil: `${K}/frosset/byggeklosser.ts`,
+    endringer: [['  return Math.min(...lagene) - 1;', '  return 1;']],
+    mal: ['med innsigelsen etter punkt 34.1.2 står den i laget med de andre postene'],
+  },
+  {
+    id: 'F2825g',
+    feilklasse:
+      'innsigelsen etter § 34.1.3 svaret leses med, rammer kravpostene i utkastet (VS-U120, OV-U22, #2825)',
+    fil: `${K}/kommandoer/utkastlag.ts`,
+    endringer: [['x.lag < l && (!x.rammer || x.rammer(t))', 'x.lag < l']],
+    mal: ['i utkastet rammer innsigelsen ikke justeringen for kravposten'],
+  },
+  {
+    id: 'F2825h',
+    feilklasse:
+      'innsigelsen etter § 34.1.3 svaret leses med, merkes som innsigelsen etter § 34.1.2 i utkastet (VS-U120, #2825)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        '    forutsetning: { innsigelse: hjemmel } satisfies Forutsetning,',
+        "    forutsetning: { innsigelse: '34.1.2' } satisfies Forutsetning,",
+      ],
+    ],
+    mal: ['i utkastet gjelder beløpet for den særskilte posten hvis innsigelsen ikke fører frem'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

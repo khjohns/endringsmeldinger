@@ -10,6 +10,7 @@ import { minnebane } from '#kjerne/tester/bane.ts';
 import { SOM_BREV } from '#kjerne/tester/brevet.ts';
 import { sakMedKrav, tilbud } from '#kjerne/tester/brevsak.ts';
 import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
+import { vederlagssak, vederlagssvaret } from '#kjerne/tester/taustsaerskilt.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
 import { innsigelsenIVederlaget } from '#kjerne/spor/vederlag/format.ts';
@@ -88,6 +89,42 @@ describe('#2763 5: vilkåret og «heller ikke» i lagene i svaret (LV-U79, LV-U4
     const lagene = lageneISvaret(u, s, brevene(u), 2, null, innsigelsenIVederlaget);
     expect(lagene).toHaveLength(2);
     expect(lagene[1]).toMatchObject({ vilkaar: [{ hjemmel: '34.1.3' }], heller: false });
+  });
+});
+
+describe('#2825: innsigelsen etter § 34.1.3 et svar lagt til leses med, i lagene i svaret (VS-U120)', () => {
+  const SENDT = '2026-10-04';
+  const lagene = (hele: boolean, sporlag: number) => {
+    const s = vederlagssak(true, hele);
+    s.send('BH', vederlagssvaret(s, {}, SENDT));
+    const u = s.u();
+    const g = u.spor.vederlag.gjeldendeSvar!;
+    return lageneISvaret(u, g, brevene(u), sporlag, null, innsigelsenIVederlaget);
+  };
+
+  it('alene står innsigelsen i det første laget, og posten i det andre gjelder hvis den ikke fører frem', () => {
+    const l = lagene(false, 2);
+    expect(l.map((x) => x.innsigelsene.map((i) => i.innsigelse))).toEqual([
+      [{ art: 'varsel', hjemmel: '34.1.3' }],
+      [],
+    ]);
+    expect(l[1]).toMatchObject({ vilkaar: [{ hjemmel: '34.1.3' }], heller: false });
+  });
+
+  it('med innsigelsen etter § 34.1.2 i det første laget står den i det andre, og den særskilte posten i det tredje gjelder hvis den heller ikke fører frem (VS-U119)', () => {
+    const l = lagene(true, 3);
+    expect(l.map((x) => x.innsigelsene.map((i) => i.innsigelse))).toEqual([
+      [{ art: 'varsel', hjemmel: '34.1.2' }],
+      [{ art: 'varsel', hjemmel: '34.1.3' }],
+      [],
+    ]);
+    expect(l[2]).toMatchObject({ vilkaar: [{ hjemmel: '34.1.3' }], heller: true });
+  });
+
+  it('innsigelsen etter § 34.1.3 rammer den særskilte posten, ikke kravposten (OV-U22, OV-U117)', () => {
+    const [foerste] = lagene(false, 2);
+    const [i] = foerste!.innsigelsene;
+    expect([i!.rammer(null), i!.rammer('P1')]).toEqual([true, false]);
   });
 });
 
