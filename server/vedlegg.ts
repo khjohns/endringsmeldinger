@@ -237,14 +237,14 @@ export async function vedleggISaken(datalag: Pool, k: Kontekst, sakId: string): 
  * `filename` som ASCII-reserve etter RFC 6266, 4.3, for en klient som ikke leser
  * `filename*`: aksentene tas bort, og andre tegn utenfor ASCII blir `_` (#815 punkt 4).
  */
-export const asciiReserve = (navn: string) =>
+const asciiReserve = (navn: string) =>
   navn
     .normalize('NFKD')
     .replace(/\p{M}/gu, '')
     .replace(/[^\x20-\x7e]|["\\]/g, '_');
 
 /** `filename*` etter RFC 8187: `encodeURIComponent` lar `'()*` stå, men de er ikke attr-char. */
-export const attrTegn = (navn: string) =>
+const attrTegn = (navn: string) =>
   encodeURIComponent(navn).replace(
     /['()*]/g,
     (t) => `%${t.charCodeAt(0).toString(16).toUpperCase()}`
