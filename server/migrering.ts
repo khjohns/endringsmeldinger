@@ -188,11 +188,6 @@ export function vurder(
   return { funn, nye };
 }
 
-/** `funn` fra `vurder()`. */
-export function avvik(anvendt: Anvendt[], filer: Migrasjon[]): string[] {
-  return vurder(anvendt, filer).funn;
-}
-
 const HISTORIKK = `
 IF SCHEMA_ID(N'koe_migrering') IS NULL EXEC (N'CREATE SCHEMA koe_migrering');
 IF OBJECT_ID(N'koe_migrering.historikk', N'U') IS NULL

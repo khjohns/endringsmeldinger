@@ -12,7 +12,7 @@ import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import { KJERNE, type Kjerne } from '../versjon.ts';
 import { erRegistrert } from '../format/leser.ts';
 import { Uforstaatt } from '../format/skjema.ts';
-import { brevmerking } from '../frosset/brevtittel.ts';
+import { brevmerking } from '../format/brevet.ts';
 import {
   forhaandsvis,
   frysBrev,

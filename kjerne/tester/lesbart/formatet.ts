@@ -436,7 +436,7 @@ export const FORMATET: Lesbar[] = [
   ],
   // #1588: merkingen og tittelen i samme brev nevner samme sak (LV-U27, LV-U48).
   [
-    'frosset/brevtittel.ts',
+    'format/brevet.ts',
     'brevtekst',
     'ulikSakIMerkingenOgTittelen',
     ['format/leser.ts:kontrollerBrevfeltene'],

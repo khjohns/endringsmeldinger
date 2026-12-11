@@ -93,6 +93,3 @@ def feil_i(verdi, skjema, sti="$") -> list[str]:
 
 def valider(verdi, definisjon: str) -> list[str]:
     return feil_i(verdi, DEFS[definisjon])
-
-
-KOMMANDOER = sorted(n.removeprefix("kommando.") for n in DEFS if n.startswith("kommando."))

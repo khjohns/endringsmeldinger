@@ -39,7 +39,7 @@
     varsleneIBrevet,
     varsleneIVederlagskravet,
   } from '#lib/kjernesak/vederlagskrav.ts';
-  import { sakensKode } from '#kjerne/frosset/tekst.ts';
+  import { sakensKode } from '#kjerne/format/brevet.ts';
   import Brevkvittering from './Brevkvittering.svelte';
   import Brevkontroll, { type Brevrelasjon, type TilBrevkontrollen } from './Brevkontroll.svelte';
   import Brevpanel from './Brevpanel.svelte';
@@ -108,12 +108,7 @@
     type Varslenesvalg,
     type Varselbrevvalg,
   } from './kommandoer';
-  import {
-    kontraktFraProsjektet,
-    kontraktsrader,
-    settOrganisasjoner,
-    type Kontrakt,
-  } from './kontrakt';
+  import { kontraktFraProsjektet, kontraktsrader, type Kontrakt } from './kontrakt';
   import {
     betegnelsene,
     brevForLinja,
@@ -194,11 +189,6 @@
   } = $props();
   // Serveren gir partsnavnene når driften har satt dem, men ikke kontraktsformen (#1398).
   const kontrakten = $derived(kontrakt ?? kontraktFraProsjektet());
-  settOrganisasjoner(() => {
-    const k = kontrakten;
-    // Et tomt navn er ikke et navn (#1398), som i kontraktsradene.
-    return { BH: k.byggherre || undefined, TE: k.entreprenoer || undefined };
-  });
 
   type Kontroll = TilBrevkontrollen & {
     sendTekst: string;
@@ -687,10 +677,12 @@
     melding = null;
   }
 
-  async function tilForholdet() {
-    velgSpor('forhold');
+  /** Lenken til et spor flytter fokus til overskriften på siden, så tastaturet ikke mister plassen. */
+  async function aapneSporet(s: Spor) {
+    velgSpor(s);
     await fokuser(() => arbeidsflate?.querySelector<HTMLElement>('h2[tabindex="-1"]'));
   }
+  const tilForholdet = () => aapneSporet('forhold');
 
   async function proevIgjen() {
     proever = true;
@@ -1933,7 +1925,7 @@
             nySak={valgt === 'forhold' && kjernesak.handlinger.includes('krav:forhold')
               ? nySakLenke
               : undefined}
-            onspor={velgSpor}
+            onspor={aapneSporet}
             {sakslenke}
             onkorriger={(gjelder) => {
               melding = null;

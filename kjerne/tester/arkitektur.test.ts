@@ -264,6 +264,41 @@ describe('regelsettet når ikke frysingen eller teksten', () => {
   });
 });
 
+// #2844: frysingen og teksten leser formatet, så formatet når ikke dem.
+describe('formatet når ikke frysingen eller teksten', () => {
+  it.each(
+    filer.filter((f) => mappenTil(f) === 'format').map((f) => [relative(KJERNE, f), f] as const)
+  )('%s', (_navn, modul) => {
+    expect(forbudteStier(modul, new Map(), FROSSET)).toEqual([]);
+  });
+
+  it.each([
+    ["import { OVERSIKTEN } from '../frosset/tekst.ts';", 'format/leser.ts'],
+    ["import type { Svarinnhold } from '../frosset/standpunkt';", 'format/skjema.ts'],
+    ["export * from './tekst.ts';", 'spor/forhold/format.ts'],
+    ["import { kroner } from '../../frosset/ordlyd';", 'spor/vederlag/format.ts'],
+  ])('oppdager %s i %s', (linje, navn) => {
+    const fil = join(KJERNE, navn);
+    const kilde = `${linje}\n${readFileSync(fil, 'utf8')}`;
+    expect(forbudteStier(fil, new Map([[utenEndelse(fil), kilde]]), FROSSET)).not.toEqual([]);
+  });
+
+  it('oppdager frysingen gjennom en annen modul i formatet', () => {
+    const leser = join(KJERNE, 'format', 'leser.ts');
+    const brevet = join(KJERNE, 'format', 'brevet.ts');
+    const filer = new Map([
+      [utenEndelse(leser), "import { avvikITittelen } from './brevet.ts';"],
+      [
+        utenEndelse(brevet),
+        "export { lagBrevtittel as avvikITittelen } from '../frosset/brevtittel.ts';",
+      ],
+    ]);
+    expect(forbudteStier(leser, filer, FROSSET)).toEqual([
+      'kjerne/format/leser → kjerne/format/brevet → kjerne/frosset/brevtittel',
+    ]);
+  });
+});
+
 const ORDLYD = new Set(
   [join(KJERNE, 'frosset', 'ordlyd.ts'), ...rollefilene('ordlyd')].map(utenEndelse)
 );

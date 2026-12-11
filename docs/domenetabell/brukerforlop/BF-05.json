@@ -410,6 +410,11 @@
       "dato": "2026-12-08",
       "forhold": "#2801",
       "hva": "U-13: panelet ved ny sak viser saken som blir til, uten saksnummer før sendingen."
+    },
+    {
+      "dato": "2026-12-11",
+      "forhold": "#2856",
+      "hva": "F-6: kvitteringen sier «Påberopelsen er sendt.», og leveringen til Catenda står for seg under, oppdatert til den er levert eller stanset."
     }
   ],
   "steg": [
@@ -550,7 +555,7 @@
       ],
       "forstaaelse": [
         {
-          "tekst": "TE ser etter sendingen at påberopelsen er sendt, med dato, og at svar ikke er registrert. Visningen sier ikke hvem som skal handle, og kvitteringen sier at brevet sendes til Catenda.",
+          "tekst": "TE ser etter sendingen at påberopelsen er sendt, med dato, og at svar ikke er registrert. Visningen sier ikke hvem som skal handle, og kvitteringen sier om brevet er levert til Catenda.",
           "kilde": [
             "LV-U9",
             "KT-U3",

@@ -182,6 +182,10 @@
       p.kravpost?.varsel?.art === 'gitt' ? brevMedUtsagn(u, p.kravpost.varsel.varsel) : null}
     <dl class="fakta">
       <div>
+        <dt>{VEDERLAGET.post}</dt>
+        <dd>{p.navn}</dd>
+      </div>
+      <div>
         <dt>{VEDERLAGET.regning.oppgjoersform}</dt>
         <dd>
           <b>{VEDERLAGET.regning.regningsarbeid}</b>

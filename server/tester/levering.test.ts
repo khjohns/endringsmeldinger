@@ -38,7 +38,7 @@ import {
 } from '../levering.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import type { Journalrad } from '../../kjerne/typer.ts';
-import { brevmerking } from '../../kjerne/frosset/brevtittel.ts';
+import { brevmerking } from '../../kjerne/format/brevet.ts';
 import { sql } from './sqlserver.ts';
 import { avvisning } from './sqlserver_migrert.ts';
 import {
