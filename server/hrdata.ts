@@ -13,6 +13,7 @@ import { korrelasjonsId } from './logg.ts';
  */
 
 import { sql, utenKontekst, type Pool } from './datalag.ts';
+import { hemmelighetFraMiljoe } from './hemmelighet.ts';
 
 export interface GraphOppsett {
   tenant: string;
@@ -182,12 +183,9 @@ export async function synkroniserHr(datalag: Pool, kilde: HrKilde): Promise<numb
 
 /** Graph for HR-kopien fra miljøet, eller `null` når den ikke er satt opp. */
 export function graphFraMiljoe(miljoe: NodeJS.ProcessEnv): Graph | null {
-  const {
-    HR_TENANT_ID: tenant,
-    ENTRA_CLIENT_ID: klientId,
-    ENTRA_CLIENT_SECRET: klienthemmelighet,
-  } = miljoe;
+  const { HR_TENANT_ID: tenant, ENTRA_CLIENT_ID: klientId } = miljoe;
   if (!tenant) return null;
+  const klienthemmelighet = hemmelighetFraMiljoe(miljoe, 'ENTRA_CLIENT_SECRET');
   if (!klientId || !klienthemmelighet) throw new Error('HR-synkroniseringen mangler oppsett');
   return new Graph({ tenant, klientId, klienthemmelighet });
 }
