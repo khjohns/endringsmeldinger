@@ -44513,3 +44513,33 @@ navn = "A"
 tekst = '''
 Er varselet etter punkt 34.4 registrert gitt, står det «kom for sent». Er det ikke registrert gitt, står det «ikke ble gitt eller kom for sent», fordi varselet kan være gitt utenfor løsningen.'''
 anbefalt = true
+
+[[gruppe.vedtak]]
+id = "LV-U100"
+dato = 2026-12-11
+hvem = "oppdragsgiver"
+kilde = ["#2776"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt 11.12 til oppdragsgiver av orkestratoren, etter funnet i #2776 fra reviewet av PR #2775. Nedlastingen gir PDF-en som ble levert til Catenda. Det som står igjen, er visningen av et sendt brev: brevteksten er frosset, men ordene rundt den kommer fra dagens kode, som hilsenen og ledetekstene i brevhodet og i tabellene. Et brev sendt før hilsenen ble endret i #2889, vises med den nye. Spørsmålet var hva som skal fryses med et sendt brev, gjengitt i kommentaren 7630115080 i #2776.'''
+valgt = "B"
+svar = '''
+Oppdragsgiver 11.12, ordrett: «B, hvis det innebærer at kun formatering ikke står fast. Alt innhold i hele brevet, inkl hode og hilsen må være fryst.»'''
+forhold = [{ art = "presiserer", vedtak = "lv-u26" }]
+folge = '''
+Bygges i #2776.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Bare brevteksten fryses, som i dag.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Brevteksten og de faste ordene rundt den fryses.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Visningen viser den lagrede PDF-en.'''
