@@ -7612,7 +7612,7 @@ forkastet = true
 
 [[gruppe.vedtak]]
 klasse = "vedtak"
-designdel = "avsnittet «Designdel» i samlevedtaket"
+designdel = "avsnittet «Designdel» i samlevedtaket, og ordlyden i punkt 8. Hva brevet meddeler i punkt 8, er ikke designdel (#2864)"
 beslutningsdel = "avsnittet «Beslutningsdel» i samlevedtaket"
 id = "KA-U87"
 dato = 2026-11-25
@@ -27873,6 +27873,7 @@ tekst = "34.2 Generelle regler for vederlagsjustering"
 
 [[gruppe.vedtak]]
 klasse = "vedtak"
+designdel = "ordlyden i brevteksten i «». Hva brevet meddeler (at byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene i svaret, og at brevet ikke betegner tilbudet som akseptert), er ikke designdel (#2864)"
 id = "LV-U31"
 dato = 2026-10-24
 hvem = "oppdragsgiver"
@@ -27911,6 +27912,7 @@ forkastet = true
 
 [[gruppe.vedtak]]
 klasse = "vedtak"
+designdel = "ordlyden i brevteksten i «». Hva brevet meddeler (at byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene i svaret, og at brevet ikke betegner tilbudet som akseptert), er ikke designdel (#2864)"
 id = "LV-U32"
 dato = 2026-10-24
 hvem = "oppdragsgiver"
@@ -39908,7 +39910,7 @@ utdrag = true
 
 [[gruppe.vedtak]]
 klasse = "vedtak"
-designdel = "ingen egne felt for vilkår og tekstene skjemaet viser før sending"
+designdel = "ingen egne felt for vilkår og tekstene skjemaet viser før sending, og ordlyden i brevteksten i ‹› etter LV-U32. Hva brevet meddeler, er ikke designdel (#2864)"
 id = "OV-U69"
 dato = 2026-10-30
 hvem = "oppdragsgiver"
