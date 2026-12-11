@@ -10,7 +10,7 @@ const SVARET_MED_ID = [
   'utledning/predikater.ts:vurdertVedRegistreringen',
   'utledning/registreringen.ts:registreringenStrider',
   'utledning/registreringen.ts:utsagnetStrider',
-  'kommandoer/nyttelast.ts:nyttelastkontroll',
+  'kommandoer/nyttelast.ts:aksepten',
 ];
 
 const LEST = 'spor/vederlag/utledning.ts:lestPaaDagen';
@@ -290,7 +290,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       // MM-U63: datoen som gjaldt for et eldre krav på dagen saken leses (A1 og A2 i #2509).
       LEST,
       // LV-U83: datoen som gjelder for varselet i fristkravet.
-      'kommandoer/nyttelast.ts:nyttelastkontroll',
+      'kommandoer/nyttelast.ts:fristvarseletVedKravet',
     ],
   ],
   [

@@ -1794,8 +1794,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        "        return avvis('FEIL_SVARREFERANSE', 'Svaret er endret eller gjelder et tidligere krav.');\n",
-        "        return avvis('FEIL_SVARREFERANSE', 'Svaret er endret eller gjelder et tidligere krav.');\n      if (forrige?.standpunkter.some((p) => p.art === 'oppgjoersform' && p.aksepterer) && ((k.svar.vurderinger as { kravposter?: { aksepterer?: unknown }[] }).kravposter ?? []).some((p) => p.aksepterer === false))\n        return avvis('SENKER_INNROEMMELSE', 'Aksepten av fast sum tas tilbake.');\n",
+        "    return avvis('FEIL_SVARREFERANSE', 'Svaret er endret eller gjelder et tidligere krav.');\n",
+        "    return avvis('FEIL_SVARREFERANSE', 'Svaret er endret eller gjelder et tidligere krav.');\n  if (forrige?.standpunkter.some((p) => p.art === 'oppgjoersform' && p.aksepterer) && ((k.svar.vurderinger as { kravposter?: { aksepterer?: unknown }[] }).kravposter ?? []).some((p) => p.aksepterer === false))\n        return avvis('SENKER_INNROEMMELSE', 'Aksepten av fast sum tas tilbake.');\n",
       ],
     ],
     mal: ['en revisjon som tar tilbake aksepten av fast sum, godtas'],
@@ -1910,8 +1910,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        '      const registrert = kalenderdag(varseletSendt.dato);',
-        '      const registrert = varseletSendt.dato;',
+        '  const registrert = kalenderdag(varseletSendt.dato);',
+        '  const registrert = varseletSendt.dato;',
       ],
     ],
     mal: ['en lagret varseldato med klokkeslett sammenliknes som dagen i norsk tid'],
@@ -1979,7 +1979,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F274',
     feilklasse: 'SK-12 sier at en lagret varseldato som ikke kan leses, er en annen dato (#766)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['      if (registrert === null)', '      if (false)']],
+    endringer: [['  if (registrert === null)', '  if (false)']],
     mal: ['en lagret varseldato uten tidssone kan ikke leses'],
   },
   // K-1 B1 (#770): T5 om grenene i `strid` og referansekontrollen (#669), #776 p1 og #522.
@@ -5773,7 +5773,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et fristkrav godtas med typen, sendemåten eller beskrivelsen av et varsel som alt er registrert, og opplysningene forsvinner (VS-U34)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['      if (oppgitt.length)', '      if (oppgitt.length && false)']],
+    endringer: [['  if (oppgitt.length)', '  if (oppgitt.length && false)']],
     mal: ['er varselet registrert med brevet, kreves bare samme dato i kravet'],
   },
   {

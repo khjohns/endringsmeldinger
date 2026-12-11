@@ -20,14 +20,14 @@ export const KOMMANDOENE: Lesbar[] = [
     'Kommando.varsel',
     'kommando',
     'korrespondansetype sendemaate beskrivelse samme_korrespondanse',
-    ['kommandoer/nyttelast.ts:nyttelastkontroll'],
+    ['kommandoer/nyttelast.ts:fristvarseletVedKravet'],
   ],
   ['BARE_LAGT_TIL', 'kommando', 'korrespondansetype sendemaate beskrivelse samme_korrespondanse'],
   [
     'kommandoer/kommando.ts',
     'kommando',
     'BARE_LAGT_TIL',
-    ['kommandoer/nyttelast.ts:nyttelastkontroll'],
+    ['kommandoer/nyttelast.ts:fristvarseletVedKravet'],
   ],
   // GR-U22: hjemmelen i en ny påberopelsesversjon sammenliknes med gjeldende versjon.
   [
@@ -315,7 +315,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'Kommando',
     'kommando',
     'samme_korrespondanse avsender',
-    ['kommandoer/nyttelast.ts:nyttelastkontroll', 'kommandoer/skriving.ts:dokument'],
+    ['kommandoer/nyttelast.ts:fellesHindre', 'kommandoer/skriving.ts:dokument'],
   ],
   ['Registrering', 'kommando', 'samme_korrespondanse', ['kommandoer/skriving.ts:registrering']],
   [
@@ -398,7 +398,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:kunnskapsdatoEtterBrevet',
       'kommandoer/avvisning.ts:sakenForKommandoen',
       // D-13 i BF-49: en registrering kan rette dokumentasjonen fra samme side.
-      'kommandoer/nyttelast.ts:nyttelastkontroll',
+      'kommandoer/nyttelast.ts:fellesHindre',
     ],
   ],
   // OV-U102: et krav lagt til, sendt før det siste, står utenfor rekken. OV-U121, OV-U122: en
@@ -541,7 +541,11 @@ export const KOMMANDOENE: Lesbar[] = [
     'Kommando',
     'kommando',
     'retter',
-    ['kommandoer/nyttelast.ts:nyttelastkontroll', 'kommandoer/skriving.ts:dokument'],
+    [
+      'kommandoer/nyttelast.ts:nyttelastkontroll',
+      'kommandoer/nyttelast.ts:fellesHindre',
+      'kommandoer/skriving.ts:dokument',
+    ],
   ],
   // OV-U4, OV-U16: brevene registrert som dokumentasjon og rettingene av dem. Bare
   // kontrollen av rettingen leser dem; beskrivelsen og sporene går uendret til visningen.
@@ -617,7 +621,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'Endringsordren',
     'kommando',
     'endringsordre',
-    ['kommandoer/nyttelast.ts:nyttelastkontroll', 'kommandoer/skriving.ts:registrering'],
+    ['kommandoer/nyttelast.ts:fellesHindre', 'kommandoer/skriving.ts:registrering'],
   ],
   [
     'frosset/frysing.ts',
@@ -658,18 +662,13 @@ export const KOMMANDOENE: Lesbar[] = [
     [
       'kommandoer/skriving.ts:svar',
       'kommandoer/nyttelast.ts:kontrollerSvar',
-      'kommandoer/nyttelast.ts:nyttelastkontroll',
+      'kommandoer/nyttelast.ts:revisjonen',
       // #2451.
       'kommandoer/kommando.ts:svareneIBrevet',
     ],
   ],
   // VS-U96 punkt 33 og 38: kjeden svarene bare på varselet står i.
-  [
-    'utledning/kontroller.ts',
-    'relasjon',
-    'svarkjeden',
-    ['kommandoer/nyttelast.ts:nyttelastkontroll'],
-  ],
+  ['utledning/kontroller.ts', 'relasjon', 'svarkjeden', ['kommandoer/nyttelast.ts:revisjonen']],
   [
     'VarsleneIKravet',
     'relasjon',
@@ -713,7 +712,8 @@ export const KOMMANDOENE: Lesbar[] = [
     [
       'kommandoer/avvisning.ts:handlingsnoekler.paaVarselet',
       'kommandoer/nyttelast.ts:kontrollerSvar',
-      'kommandoer/nyttelast.ts:nyttelastkontroll',
+      'kommandoer/nyttelast.ts:svarbrevet',
+      'kommandoer/nyttelast.ts:revisjonen',
     ],
   ],
   ['Svaretsvarsel', 'relasjon', 'id hjemmel'],
@@ -1009,7 +1009,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'kommandoer/nyttelast.ts:medSvarPaaVarsler',
     'relasjon',
     'kontroll utenInnsigelse',
-    ['kommandoer/nyttelast.ts:nyttelastkontroll'],
+    ['kommandoer/nyttelast.ts:svarbrevet', 'kommandoer/nyttelast.ts:revisjonen'],
   ],
   ['spor/forhold/kommando.ts', 'kommando', 'SKRIVING_I_FORHOLDET', ['kommandoer/skriving.ts']],
   // Lagene i et svarutkast i sporet (#1778).
