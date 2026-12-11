@@ -113,7 +113,7 @@ describe.skipIf(!TESTBASE_URL)('forløp A–E gjennom testbasen', () => {
     expect(u.spor.vederlag.kravpostvarsler.map((v) => v.hjemmel)).toEqual(['34.4', '34.4']);
     const kravet = lest.at(-1)!.data as { brevtekst: { laast: string }[] };
     expect(kravet.brevtekst.map((a) => a.laast).join(' ')).toContain(
-      'gjøres opp som regningsarbeid etter NS 8407 punkt\u00a034.4 og punkt\u00a030.'
+      'gjøres opp som regningsarbeid etter NS 8407 punkt\u00a030 og 34.4.'
     );
     expect(kravet.brevtekst.map((a) => a.laast).join(' ')).not.toContain('Kravet er varsel');
     // VS-U87 punkt 23: kravet viser til varselet TE valgte, sendt fra løsningen.
