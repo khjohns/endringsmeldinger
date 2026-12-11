@@ -296,9 +296,11 @@ describe('svaret lagt til på vederlaget, som ikke sier noe om det særskilte va
     const varselet = utsagnet(
       s.send('TE', { type: 'varsel', varsler: [{ hjemmel: '34.1.3' }], ...lagtTil('2026-09-28') })
     );
-    const { utdypning: _, ...kravet } = vederlagskrav([fastSum('Ny fundamentering', 125000)], {
+    // Et krav lagt til har ikke begrunnelsen.
+    const kravet: Data = vederlagskrav([fastSum('Ny fundamentering', 125000)], {
       saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
     });
+    delete kravet.utdypning;
     s.send('TE', { ...kravet, ...lagtTil('2026-09-30') });
     if (innsigelse)
       s.send('BH', {
