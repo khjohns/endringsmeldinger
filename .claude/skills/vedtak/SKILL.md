@@ -70,9 +70,18 @@ oppdragsgiver.
   kritiske stien trenger dem.
   Den kritiske stien er milepælen «Første ekte sak». Unntakene er samlevedtakene: for alle
   temaene i steg 4 i #1534 (svar 21 B i [PR #1537](https://github.com/khjohns/endringsmeldinger/pull/1537)),
-  og for et vedtak som har fått sin tredje endring etter at temaet er samlet (svar 6 og 10 i
-  #1534, [6623299573](https://github.com/khjohns/endringsmeldinger/issues/1534#issuecomment-6623299573) og [6623620205](https://github.com/khjohns/endringsmeldinger/issues/1534#issuecomment-6623620205)).
-  `vedtaksregister.py` varsler om det.
+  og når et samlevedtak trengs etter
+  [punkt 3 i kriteriene i #2726](https://github.com/khjohns/endringsmeldinger/issues/2726#issuecomment-7462800128)
+  (oppdragsgiver 11.12): ved motstrid, etter størrelsen eller når oppdragsgiver ber om det.
+  Antallet endringer utløser det ikke alene.
+  - **Størrelsen** telles av `vedtaksregister.py` med den
+    [smale tellingen](https://github.com/khjohns/endringsmeldinger/issues/2726#issuecomment-7463488385),
+    og verktøyet varsler for hvert samlevedtak over grensen.
+  - **Motstrid** kan ikke telles. Den oppdages på to måter. Kommer et nytt tillegg på et
+    samlevedtak som har andre tillegg, varsler verktøyet, og vedtaks-PR-en leser tilleggene
+    mot hverandre ([vedtaks-PR-en](vedtaks-pr.md)). Finner en økt ellers motstrid mellom to
+    gjeldende tillegg, føres den i et issue med lenke til #2726, med de to postene og
+    punktet de sier ulike ting om.
 - **Prinsipp før enkeltvedtak.** Følger svaret av et vedtatt prinsipp, trengs
   ikke et eget vedtak. Valget føres da som arbeidsvalg i paragrafmatrisen,
   domenetabellen eller issuet, med henvisning til prinsippet, og står til
