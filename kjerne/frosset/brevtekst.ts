@@ -776,10 +776,11 @@ function forSentMedFoelgen(
   om: string,
   hjemmel: Hjemmel,
   jf: string,
-  iTeksten?: HjemmelenSist
+  iTeksten?: HjemmelenSist,
+  kom: string = ORD.komForSent
 ): string {
   const foelgen = sporet.foelgenAvSentVarsel?.[hjemmel]?.(ORD.derfor(iTeksten?.videre ?? false));
-  return ORD.forSent(om, jf, foelgen, iTeksten?.hjemmel, iTeksten?.videre);
+  return ORD.forSent(om, kom, jf, foelgen, iTeksten?.hjemmel, iTeksten?.videre);
 }
 
 /**
@@ -1195,8 +1196,9 @@ function varseltekstPaaVarselet(
  * Standpunktet til varselet etter § 34.3.3 første ledd eller § 34.4 (VS-U77 punkt 30 og 31), i
  * svaret på kravposten eller på varselet. `om` er varselet slik brevet nevner det. Innsigelsen
  * fra et tidligere svar på varselet eller kravposten står for posten, og svaret gjentar den
- * eller gir den opp (VS-U77 punkt 9, 10, 33 og 34). Varselet for en kravpost er registrert gitt
- * (VS-U96 punkt 22 og 23), så svaret sier at det kom for sent (VS-U121).
+ * eller gir den opp (VS-U77 punkt 9, 10, 33 og 34). Etter § 34.4 sier svaret at varselet «ikke ble
+ * gitt eller kom for sent» når saken ikke har noe registrert varsel for posten
+ * (`Saken.utenRegistrertVarsel`), ellers at det kom for sent (VS-U121).
  */
 function varseltekst(
   p: Extract<Standpunkt, { art: 'rettidighet' }>,
@@ -1209,10 +1211,14 @@ function varseltekst(
   const jf = brevet ? ORD.jfInnsigelsen(brevet) : '';
   // VS-U63: etter § 34.4 er «i tide» at byggherren gir opp innsigelsen (`kontrollerOppgivelsenEtter344`).
   const hjemmel = iTeksten?.hjemmel;
-  if (p.iTide && p.hjemmel === '34.4') return ORD.girOppOm(brevet, om, hjemmel);
+  const forSent =
+    p.hjemmel === '34.4' && saken.utenRegistrertVarsel.includes(p.gjelder)
+      ? ORD.ikkeGittEllerForSent
+      : ORD.komForSent;
+  if (p.iTide && p.hjemmel === '34.4') return ORD.girOppOm(brevet, om, forSent, hjemmel);
   if (p.iTide && brevet) return ORD.girOpp(brevet, om, hjemmel);
   if (p.iTide) return ORD.gjoerIkkeGjeldende(om, hjemmel);
-  return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, iTeksten);
+  return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, iTeksten, forSent);
 }
 
 /**

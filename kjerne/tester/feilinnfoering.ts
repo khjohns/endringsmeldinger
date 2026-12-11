@@ -6657,7 +6657,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/ordlyd.ts`,
     endringer: [
       [
-        'om at ${om} kom for sent${iParentes(hjemmel)}',
+        'om at ${om} ${forSent}${iParentes(hjemmel)}',
         'om at ${om} ikke ble gitt eller kom for sent${iParentes(hjemmel)}',
       ],
     ],
@@ -6719,8 +6719,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        "  return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, iTeksten);",
-        "  return forSentMedFoelgen(brevtekstI('vederlag'), p.hjemmel === '34.4' ? `${om} ikke ble gitt eller` : om, p.hjemmel, jf, iTeksten);",
+        "  return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, iTeksten, forSent);",
+        "  return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, iTeksten, p.hjemmel === '34.4' ? ORD.ikkeGittEllerForSent : forSent);",
       ],
     ],
     mal: [
@@ -8023,12 +8023,41 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        "  if (p.iTide && p.hjemmel === '34.4') return ORD.girOppOm(brevet, om, hjemmel);",
-        "  if (p.iTide && p.hjemmel === '34.4') return ORD.girOppOm(brevet, `${om} ikke ble gitt eller`, hjemmel);",
+        "  if (p.iTide && p.hjemmel === '34.4') return ORD.girOppOm(brevet, om, forSent, hjemmel);",
+        "  if (p.iTide && p.hjemmel === '34.4') return ORD.girOppOm(brevet, om, ORD.ikkeGittEllerForSent, hjemmel);",
       ],
     ],
     mal: [
       'VS-U63: har byggherren gjort gjeldende at varselet etter punkt 34.4 kom for sent, er «i tide»',
+    ],
+  },
+  {
+    id: 'F2863a',
+    feilklasse:
+      'svaret på kravposten sier at varselet etter § 34.4 kom for sent, enda løsningen ikke har registrert noe varsel for posten (VS-U121, OV-U120 vilkår 3, #2863)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        "    p.hjemmel === '34.4' && saken.utenRegistrertVarsel.includes(p.gjelder)",
+        '    false && saken.utenRegistrertVarsel.includes(p.gjelder)',
+      ],
+    ],
+    mal: ['uten registrert varsel for P1 sier svaret at varselet ikke ble gitt eller kom for sent'],
+  },
+  {
+    id: 'F2863b',
+    feilklasse:
+      'skrivingen fører kravpostene med et registrert varsel som poster uten varsel (VS-U121, VS-U96 punkt 22, #2863)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        '    varseletForKravposten(naa, krav, p.gjelder) === undefined',
+        '    varseletForKravposten(naa, krav, p.gjelder) !== undefined',
+      ],
+    ],
+    mal: [
+      'uten registrert varsel for P1 sier svaret at varselet ikke ble gitt eller kom for sent',
+      'viser ingen kravpost til et varsel, er det eldre kravet varselet for P1',
     ],
   },
   {
