@@ -219,8 +219,8 @@ describe('svaret bare på varslene i vederlagskravet, per kravpost (VS-U96 punkt
     await seBrevet();
     expect(sendt).toHaveLength(0);
     expect(
-      screen.getByRole('link', { name: 'Velg om du godtar justeringen av enhetsprisene.' })
-    ).toBeInTheDocument();
+      screen.queryByRole('link', { name: 'Velg om du godtar justeringen av enhetsprisene.' })
+    ).not.toBeNull();
   });
 
   it('med bare justeringen besvart for posten etter punkt 34.3.3 kan svaret sendes, og varselet for posten er valgfritt (VS-U57, #2840)', async () => {

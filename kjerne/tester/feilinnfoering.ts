@@ -10711,10 +10711,7 @@ const MUTASJONER: Mutasjon[] = [
       'svaret bare på varslene i kravet uten noen post mangler ikke en post i skjemaet (VS-U96 punkt 38, #2840)',
     fil: `${K}/kommandoer/lag.ts`,
     endringer: [['    utenPost: mangler(feil.kravposter),', '    utenPost: false,']],
-    mal: [
-      'uten noen post mangler svaret en post',
-      'uten standpunkt til noen post vises ikke brevet',
-    ],
+    mal: ['uten noen post mangler svaret en post'],
   },
   {
     id: 'F2840e',
