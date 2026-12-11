@@ -12,7 +12,7 @@
   import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
-    erSvarPaaVarsel,
+    ikkeGittIBrevet,
     iKjedenTil,
     varseletFoerBrevet,
     type VarseletAlene,
@@ -92,7 +92,8 @@
     varselet.foer && {
       iTide: varselet.foer.iTide,
       brev: brevet(u, varselet.foer.dokument),
-      ikkeGitt: spor === 'vederlag' && !erSvarPaaVarsel(u, varselet.foer.dokument),
+      // VS-U121: innsigelsen i svaret på varselet sier at det kom for sent (`varseltekst` i kjernen).
+      ikkeGitt: false,
     }
   );
   const hovedvarseletFoer = $derived(
@@ -275,13 +276,11 @@
   /** Svaret på kravposten med ordene brevet brukte om varselet, etter standpunktet før (MM-U50). */
   const leselinje = (f: NonNullable<typeof forrigeSvar>, p: Kravpost) => {
     const foer = varseletFoerBrevet(u, p, f.brev.id);
-    return leselinjene(
-      f.linjer,
-      p,
-      VEDERLAGET.lagetVilkaar,
-      foer?.iTide === false,
-      !erSvarPaaVarsel(u, foer?.dokument ?? '')
-    );
+    const svaret = ikkeGittIBrevet(u, f.brev.id, p.betegnelse);
+    return leselinjene(f.linjer, p, VEDERLAGET.lagetVilkaar, foer?.iTide === false, {
+      svaret,
+      foer: foer?.iTide === false ? ikkeGittIBrevet(u, foer.dokument, p.betegnelse) : svaret,
+    });
   };
   // VS-U77 punkt 30 og 31: svaret på varselet gir ingen enighet og ikke noe sammenfall.
   const virkninger: string[] = [];

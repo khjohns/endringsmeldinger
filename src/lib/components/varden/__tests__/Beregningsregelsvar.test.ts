@@ -156,17 +156,13 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     ).not.toBeChecked();
   });
 
-  it('punkt 34.4 er en setning, og lenken gjør gjeldende at varselet ikke ble gitt eller kom for sent (VS-U63)', async () => {
+  it('punkt 34.4 er en setning, og med kravet som varselet for P1 gjør lenken gjeldende at varselet kom for sent, som brevet (VS-U63, VS-U121)', async () => {
     const sendt = await svarskjemaet();
     await fireEvent.click(radio('Godtar regningsarbeid (punkt\u00a034.4)'));
     expect(screen.getByText('Ingen innsigelse.')).toBeInTheDocument();
     expect(kravpostvarselet('Kom i tide')).toBeUndefined();
-    await fireEvent.click(
-      screen.getByRole('button', { name: 'Varselet ble ikke gitt eller kom for sent' })
-    );
-    expect(
-      screen.getByText('Du gjør gjeldende at varselet ikke ble gitt eller kom for sent.')
-    ).toBeInTheDocument();
+    await fireEvent.click(screen.getByRole('button', { name: 'Varselet kom for sent' }));
+    expect(screen.getByText('Du gjør gjeldende at varselet kom for sent.')).toBeInTheDocument();
     await ferdig();
     await fireEvent.click(radio('Mener regningsarbeid (punkt\u00a034.4)'));
     await fireEvent.click(hovedvarselet('Kom i tide'));
@@ -177,12 +173,10 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     );
   });
 
-  it('mener BH enhetspriser for regningsarbeidet, kan BH likevel gjøre gjeldende at varselet etter punkt 34.4 ikke ble gitt eller kom for sent (oppdragsgiver 23.11 i #2171)', async () => {
+  it('mener BH enhetspriser for regningsarbeidet, kan BH likevel gjøre gjeldende at varselet etter punkt 34.4 kom for sent (oppdragsgiver 23.11 i #2171, VS-U121)', async () => {
     const sendt = await svarskjemaet();
     await fireEvent.click(radio('Mener enhetspriser (punkt\u00a034.3)'));
-    await fireEvent.click(
-      screen.getByRole('button', { name: 'Varselet ble ikke gitt eller kom for sent' })
-    );
+    await fireEvent.click(screen.getByRole('button', { name: 'Varselet kom for sent' }));
     await ferdig();
     await fireEvent.click(radio('Mener regningsarbeid (punkt\u00a034.4)'));
     await fireEvent.click(hovedvarselet('Kom i tide'));

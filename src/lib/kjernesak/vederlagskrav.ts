@@ -35,7 +35,10 @@ import { svaretsVarsel } from '#kjerne/kommandoer/standpunkter.ts';
 
 /** Om vederlagskravet sendt dagen `sendt` gir det særskilte varselet etter § 34.1.3 (#2425). */
 export { kravetErDetFoersteVarselet } from '#kjerne/spor/vederlag/kommando.ts';
-export { varseletForKravposten } from '#kjerne/spor/vederlag/utledning.ts';
+export {
+  utenRegistrertVarselForPosten,
+  varseletForKravposten,
+} from '#kjerne/spor/vederlag/utledning.ts';
 /** MM-U71: opplysningen om kunnskapsdatoen et nytt svar leses med, slik kjernen leser den. */
 export { kunnskapsdatoenPaaDagen } from '#kjerne/utledning/dagene.ts';
 import type { StandpunktTilVarselet } from '#kjerne/frosset/standpunkt.ts';
@@ -266,13 +269,8 @@ export const iKjedenTil = (varselet: Pick<VarseletAlene, 'id' | 'hjemmel' | 'kra
 export const iKjedenTilVarslene = (kravversjon: string) =>
   iKjeden({ spor: 'vederlag', gjelder: kravversjon, bareVarselet: true });
 
-/**
- * Om brevet `dokument` er et svar på et varsel som står alene. Innsigelsen etter § 34.4 der sa at
- * varselet kom for sent, ikke at det ikke ble gitt (VS-U77 punkt 31, MM-U50), som brevteksten
- * leser det.
- */
-export const erSvarPaaVarsel = (u: Utledning, dokument: string) =>
-  u.spor.vederlag.svarPaaVarsler.some((s) => s.dokument === dokument);
+/** VS-U121, MM-U50: ordene i brevet for innsigelsen etter § 34.4, slik kjernen leser dem. */
+export { ikkeGittIBrevet } from '#kjerne/utledning/visning.ts';
 
 /** Bestemmelsen for varselet `gjelder`, når byggherren kan svare på det alene, ellers `null`. */
 export const hjemmelenForVarselet = (u: Utledning, gjelder: string) =>

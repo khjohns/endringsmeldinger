@@ -67,6 +67,7 @@ import {
   varslerSendtTilOgMed,
   kravpostvarseletStrider,
   kravpostvarslene,
+  utenRegistrertVarselForPosten,
   varseletForKravposten,
   kravetVilleVaertVarselet,
   sisteKunnskapsdato,
@@ -1202,11 +1203,10 @@ function varselForKravposteneISvaret(
 function utenRegistrertVarsel(s: Svar, u: Utledning): string[] {
   const krav = s.bareVarselet ? undefined : u.spor.vederlag.krav.find((k) => k.id === s.gjelder);
   if (!krav) return [];
-  const naa = sakenNaa(u);
   return s.standpunkter.flatMap((p) =>
     p.art === 'rettidighet' &&
     p.hjemmel === '34.4' &&
-    varseletForKravposten(naa, krav, p.gjelder) === undefined
+    utenRegistrertVarselForPosten(u, krav, p.gjelder)
       ? [p.gjelder]
       : []
   );

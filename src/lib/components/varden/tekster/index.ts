@@ -26,7 +26,13 @@ export {
   SPORNAVN,
   VALG,
 } from './felles';
-export { grunntekst, leselinjene, oppgivelsestekst, standpunkttekst } from './standpunkt';
+export {
+  grunntekst,
+  leselinjene,
+  oppgivelsestekst,
+  standpunkttekst,
+  type IkkeGitt,
+} from './standpunkt';
 export * from './svaret';
 export * from './handlingene';
 export * from './tidslinjen';

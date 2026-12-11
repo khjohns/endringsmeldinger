@@ -8,7 +8,7 @@
   import { lagBrevtittel } from '#kjerne/frosset/brevtittel.ts';
   import { FORHOLDET } from '#kjerne/frosset/tekst.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { erSvarPaaVarsel, iKjedenTil, type VarseletAlene } from '#lib/kjernesak/vederlagskrav.ts';
+  import { iKjedenTil, type VarseletAlene } from '#lib/kjernesak/vederlagskrav.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { VARSELSPOR } from '#kjerne/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
@@ -128,7 +128,8 @@
     v.foer && {
       iTide: v.foer.iTide,
       brev: brevet(u, v.foer.dokument),
-      ikkeGitt: spor === 'vederlag' && !erSvarPaaVarsel(u, v.foer.dokument),
+      // VS-U121: innsigelsen i svaret på varselet sier at det kom for sent (`varseltekst` i kjernen).
+      ikkeGitt: false,
     };
   const hovedvarseletFoerI = (v: VarseletAlene) =>
     v.hovedvarseletFoer

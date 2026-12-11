@@ -1215,15 +1215,15 @@ function varseltekst(
   const jf = brevet ? ORD.jfInnsigelsen(brevet) : '';
   // VS-U63: etter § 34.4 er «i tide» at byggherren gir opp innsigelsen (`kontrollerOppgivelsenEtter344`).
   const hjemmel = iTeksten?.hjemmel;
-  const forSent =
-    p.hjemmel === '34.4' && saken.utenRegistrertVarsel.includes(p.gjelder)
-      ? ORD.ikkeGittEllerForSent
-      : ORD.komForSent;
+  const ordene = (ikkeGitt: boolean) => (ikkeGitt ? ORD.ikkeGittEllerForSent : ORD.komForSent);
+  const forSent = ordene(p.hjemmel === '34.4' && saken.utenRegistrertVarsel.includes(p.gjelder));
   if (p.iTide && p.hjemmel === '34.4')
     return ORD.girOppOm(
       brevet,
       om,
-      foer && betegnelse ? ordeneIBrevet(j, foer, betegnelse) : forSent,
+      foer && betegnelse
+        ? ordene(innsigelsenSierIkkeGitt(j.dokumentMed(foer)?.brevtekst, betegnelse))
+        : forSent,
       hjemmel
     );
   if (p.iTide && brevet) return ORD.girOpp(brevet, om, hjemmel);
@@ -1232,14 +1232,17 @@ function varseltekst(
 }
 
 /**
- * MM-U50: ordene innsigelsen mot varselet etter § 34.4 for kravposten `betegnelse` står med i den
- * frosne teksten i brevet `dokument`. Leddet med varselet slik svaret nevner det, med og uten
- * hjemmelen sist, skiller innsigelsen fra en beskrivelse TE har skrevet. Et brev uten tekst fra
- * løsningen er sendt utenfor den, og ordene der er ikke kjent (VS-U121).
+ * MM-U50: om innsigelsen mot varselet etter § 34.4 for kravposten `betegnelse` står med «ikke ble
+ * gitt eller kom for sent», og ikke «kom for sent», i `brevtekst`, den frosne teksten i brevet med
+ * innsigelsen. Leddet med varselet slik svaret nevner det, med og uten hjemmelen sist, skiller
+ * innsigelsen fra en beskrivelse TE har skrevet. Et brev uten tekst fra løsningen er sendt utenfor
+ * den, og ordene der er ikke kjent (VS-U121). Visningen leser ordene herfra.
  */
-function ordeneIBrevet(j: Journalen, dokument: string, betegnelse: string): string {
-  const tekst = j.dokumentMed(dokument)?.brevtekst;
-  if (!tekst) return ORD.ikkeGittEllerForSent;
+export function innsigelsenSierIkkeGitt(
+  brevtekst: readonly Avsnitt[] | null | undefined,
+  betegnelse: string
+): boolean {
+  if (!brevtekst) return true;
   const leddene = [
     varseletISvaret('34.4'),
     brevtekstI('vederlag').varseletOgHjemmelen?.['34.4']?.varselet,
@@ -1252,9 +1255,7 @@ function ordeneIBrevet(j: Journalen, dokument: string, betegnelse: string): stri
         ]
       : []
   );
-  return tekst.some((a) => leddene.some((l) => a.laast.includes(l)))
-    ? ORD.ikkeGittEllerForSent
-    : ORD.komForSent;
+  return brevtekst.some((a) => leddene.some((l) => a.laast.includes(l)));
 }
 
 /**
