@@ -6041,8 +6041,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/regler/vederlag.ts`,
     endringer: [
       [
-        "    ...(post.oppgjoersform !== 'tilbud' && p.aksepterer !== true",
-        "    ...(post.oppgjoersform !== 'tilbud'",
+        '    ...(etterBeregningsregel(post) && p.aksepterer !== true',
+        '    ...(etterBeregningsregel(post)',
       ],
     ],
     mal: ['et spørsmål om oppgjørsformen kjernen ikke stiller for kravposten'],
@@ -10224,8 +10224,7 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F2740b',
-    feilklasse:
-      'PDF-en setter begrunnelsen under et punkt uten ledeteksten og innrykket (V4 i brevform C)',
+    feilklasse: 'PDF-en setter begrunnelsen under et punkt uten ledeteksten (V4 i brevform C)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [['...(parten ? [parten] : a.utdypning ?', '...(false ? [parten] : a.utdypning ?']],
     mal: ['begrunnelsen for byggherrens standpunkt i et punkt har ledeteksten'],

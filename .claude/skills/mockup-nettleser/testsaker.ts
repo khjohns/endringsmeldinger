@@ -133,7 +133,7 @@ export const TESTSAKER: Record<string, Testsak> = {
   'brevform-c-ordene': {
     tittel: 'Ny fundamentering under kulverten',
     formaal:
-      '#2740: byggherrens svar med begrunnelse under to kravposter og forbehold, så brevet viser ledeteksten «Begrunnelse», innrykket, overskriften med posten og ordene i V9 (prototypen for brevform C).',
+      '#2740: byggherrens svar med begrunnelse under to kravposter og forbehold, så brevet viser ledeteksten «Begrunnelse», overskriften med posten og ordene i V9 (prototypen for brevform C).',
     spor: 'vederlag',
     steg: [
       {

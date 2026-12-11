@@ -20,13 +20,14 @@ import {
 } from '../../format/skjema.ts';
 import {
   erVederlagsvarselhjemmel,
+  etterBeregningsregel,
   KORRESPONDANSETYPER,
   SENDEMAATER,
+  type Beregningsregel,
   type Hjemmel,
   type Krav,
   type Kravpost,
   type Kravpostvarselhjemmel,
-  type Oppgjoersform,
   type Standpunkt,
   type Standpunktsart,
   type Standpunktsvirkning,
@@ -361,9 +362,8 @@ export const varselhjemmel = (
   p.oppgjoersform === 'regningsarbeid' ? '34.4' : justerteEnhetspriser(p) ? '34.3.3' : null;
 
 /** Den andre beregningsregelen, som byggherren kan mene (OV-U115 punkt 1 og 5). */
-export const denAndreRegelen = (
-  r: Exclude<Oppgjoersform, 'tilbud'>
-): Exclude<Oppgjoersform, 'tilbud'> => (r === 'enhetspriser' ? 'regningsarbeid' : 'enhetspriser');
+export const denAndreRegelen = (r: Beregningsregel): Beregningsregel =>
+  r === 'enhetspriser' ? 'regningsarbeid' : 'enhetspriser';
 
 /** Det krevde beløpet i en kravpost med fast sum, i øre, eller `null` etter en beregningsregel. */
 export const krevdIKravposten = (krav: Krav, post: Kravpost): Oere | null =>
@@ -422,7 +422,7 @@ export function fasteBeloepIKravet(krav: Krav): FasteBeloep {
   return {
     sum: samlet > 0n ? samlet : null,
     utenFastBeloep: [...kravposterI(krav), produktivitetspostI(krav)].filter(
-      (p) => p !== undefined && p.oppgjoersform !== 'tilbud'
+      (p) => p !== undefined && etterBeregningsregel(p)
     ).length,
   };
 }

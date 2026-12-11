@@ -17,7 +17,12 @@ import {
   justerteEnhetspriser,
   METODER,
 } from '../spor/vederlag/format.ts';
-import type { Oppgjoersform, Varselhjemmel, Vederlagsvarselhjemmel } from '../typer.ts';
+import {
+  etterBeregningsregel,
+  type Oppgjoersform,
+  type Varselhjemmel,
+  type Vederlagsvarselhjemmel,
+} from '../typer.ts';
 import type { Regelsett } from './regelsett.ts';
 
 type Tall = number | string;
@@ -605,9 +610,7 @@ export function stiltIKravposten(
   return [
     'aksepterer',
     ...(p.aksepterer === false ? (['oensket_oppgjoersform'] as const) : []),
-    ...(post.oppgjoersform !== 'tilbud' && p.aksepterer !== true
-      ? (['krever_tilbud'] as const)
-      : []),
+    ...(etterBeregningsregel(post) && p.aksepterer !== true ? (['krever_tilbud'] as const) : []),
     ...(post.oppgjoersform === 'regningsarbeid' || justert ? (['varslet_i_tide'] as const) : []),
     ...(justert ? (['godtar_justering'] as const) : []),
   ];
