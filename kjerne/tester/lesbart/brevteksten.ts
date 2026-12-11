@@ -261,6 +261,8 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['Dokument', 'brevtekst', 'brevnummer', ['kommandoer/skriving.ts:nesteBrevnummer']],
   // LV-U49, U-2 i BF-07: Deres ref. står i rekkefølgen etter brevnummeret.
   ['Dokument', 'brevtekst', 'brevnummer', ['frosset/brevtekst.ts:lagDeresRef']],
+  // MM-U50: oppgivelsen gjengir innsigelsen etter § 34.4 med ordene i brevet (VS-U121).
+  ['Dokument', 'brevtekst', 'brevtekst', ['frosset/brevtekst.ts:ordeneIBrevet']],
   // LV-U42: registrert korrespondanse omtales med parten, typen og datoen.
   ['Dokument', 'brevtekst', 'korrespondansetype', ['frosset/brevdeler.ts']],
   [

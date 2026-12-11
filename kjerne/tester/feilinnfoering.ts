@@ -8023,8 +8023,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        "  if (p.iTide && p.hjemmel === '34.4') return ORD.girOppOm(brevet, om, forSent, hjemmel);",
-        "  if (p.iTide && p.hjemmel === '34.4') return ORD.girOppOm(brevet, om, ORD.ikkeGittEllerForSent, hjemmel);",
+        '      (foer && betegnelse && ordeneIBrevet(j, foer, betegnelse)) || forSent,',
+        '      ORD.ikkeGittEllerForSent,',
       ],
     ],
     mal: [
@@ -8054,11 +8054,24 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        "  if (p.iTide && p.hjemmel === '34.4') return ORD.girOppOm(brevet, om, forSent, hjemmel);",
-        "  if (p.iTide && p.hjemmel === '34.4') return ORD.girOppOm(brevet, om, ORD.komForSent, hjemmel);",
+        '      (foer && betegnelse && ordeneIBrevet(j, foer, betegnelse)) || forSent,',
+        '      ORD.komForSent,',
       ],
     ],
     mal: ['uten registrert varsel for P1 gir svaret opp innsigelsen'],
+  },
+  {
+    id: 'F2863d',
+    feilklasse:
+      'oppgivelsen gjengir innsigelsen etter punkt 34.4 med ordene for saken nå, ikke ordene i brevet den ble gjort gjeldende i (MM-U50, VS-U121, #2863)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        '      (foer && betegnelse && ordeneIBrevet(j, foer, betegnelse)) || forSent,',
+        '      forSent,',
+      ],
+    ],
+    mal: ['oppgivelsen gjengir innsigelsen med ordene i brevet den ble gjort gjeldende i'],
   },
   {
     id: 'F2863b',

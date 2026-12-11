@@ -1115,16 +1115,16 @@ function rettidighetstekst(
   // V8 i brevform C: med lagene i teksten står hjemmelen sist i parentes.
   const sist = videre === null ? undefined : sporet.varseletOgHjemmelen?.[p.hjemmel];
   const iTeksten = sist && videre !== null ? { hjemmel: sist.hjemmel, videre } : undefined;
-  if (erKravpostvarselhjemmel(p.hjemmel))
+  if (erKravpostvarselhjemmel(p.hjemmel)) {
+    const { betegnelse } = kravpostenI(krav, p.gjelder);
     return varseltekst(
       p,
-      ORD.forPosten(
-        sist?.varselet ?? varseletISvaret(p.hjemmel),
-        kravpostenI(krav, p.gjelder).betegnelse
-      ),
+      ORD.forPosten(sist?.varselet ?? varseletISvaret(p.hjemmel), betegnelse),
       { j, saken, nytt },
-      iTeksten
+      iTeksten,
+      betegnelse
     );
+  }
   // Innsigelsen fra et tidligere svar i sporet, som svaret viser til (#1905 punkt 7).
   const foer = innsigelsenFoer(p, { saken, nytt });
   const brevet = foer ? j.brevet(foer) : null;
@@ -1198,13 +1198,15 @@ function varseltekstPaaVarselet(
  * fra et tidligere svar på varselet eller kravposten står for posten, og svaret gjentar den
  * eller gir den opp (VS-U77 punkt 9, 10, 33 og 34). Etter § 34.4 sier svaret at varselet «ikke ble
  * gitt eller kom for sent» når saken ikke har noe registrert varsel for posten
- * (`Saken.utenRegistrertVarsel`), ellers at det kom for sent (VS-U121).
+ * (`Saken.utenRegistrertVarsel`), ellers at det kom for sent (VS-U121). Oppgivelsen gjengir
+ * innsigelsen med ordene i brevet den ble gjort gjeldende i (MM-U50). `betegnelse` er kravposten.
  */
 function varseltekst(
   p: Extract<Standpunkt, { art: 'rettidighet' }>,
   om: string,
   { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>,
-  iTeksten?: HjemmelenSist
+  iTeksten?: HjemmelenSist,
+  betegnelse?: string
 ): string {
   const foer = innsigelsenFoer(p, { saken, nytt });
   const brevet = foer && j.brevet(foer);
@@ -1215,10 +1217,27 @@ function varseltekst(
     p.hjemmel === '34.4' && saken.utenRegistrertVarsel.includes(p.gjelder)
       ? ORD.ikkeGittEllerForSent
       : ORD.komForSent;
-  if (p.iTide && p.hjemmel === '34.4') return ORD.girOppOm(brevet, om, forSent, hjemmel);
+  if (p.iTide && p.hjemmel === '34.4')
+    return ORD.girOppOm(
+      brevet,
+      om,
+      (foer && betegnelse && ordeneIBrevet(j, foer, betegnelse)) || forSent,
+      hjemmel
+    );
   if (p.iTide && brevet) return ORD.girOpp(brevet, om, hjemmel);
   if (p.iTide) return ORD.gjoerIkkeGjeldende(om, hjemmel);
   return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, iTeksten, forSent);
+}
+
+/**
+ * MM-U50: ordene innsigelsen mot varselet etter § 34.4 for kravposten `betegnelse` står med i den
+ * frosne teksten i brevet `dokument`, eller `undefined` når brevet ikke har tekst fra løsningen.
+ */
+function ordeneIBrevet(j: Journalen, dokument: string, betegnelse: string): string | undefined {
+  const tekst = j.dokumenter.find((d) => d.id === dokument)?.brevtekst;
+  if (!tekst) return undefined;
+  const ikkeGitt = `for ${betegnelse} ${ORD.ikkeGittEllerForSent}`;
+  return tekst.some((a) => a.laast.includes(ikkeGitt)) ? ORD.ikkeGittEllerForSent : ORD.komForSent;
 }
 
 /**
