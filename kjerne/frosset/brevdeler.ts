@@ -71,6 +71,11 @@ export interface Saken {
    */
   varseletISvaret: Record<string, { betegnelse: string; krav: string }>;
   /**
+   * VS-U121: kravpostene med et standpunkt til varselet etter § 34.4 i et svar på kravet i brevet,
+   * der saken ikke har noe registrert varsel for posten (`varseletForKravposten`).
+   */
+  utenRegistrertVarsel: readonly string[];
+  /**
    * Varselet etter § 33.4, § 34.1.2 og § 34.1.3 saken har før brevet, som et registrert varsel eller et
    * tidligere krav (`varseletFoerBrevet` i utledningen). Uten det er kravet i brevet varselet.
    */

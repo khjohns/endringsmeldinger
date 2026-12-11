@@ -122,7 +122,7 @@ describe('følgen står i samme setning som påberopelsen (LV-U98 punkt 1 og 2, 
         );
         return svarbrev(s, vederlagssvar(s, { P1: { aksepterer: true, varslet_i_tide: false } }));
       },
-      'varselet om regningsarbeid for P1 ikke ble gitt eller kom for sent (NS 8407 punkt 34.4)',
+      'varselet om regningsarbeid for P1 kom for sent (NS 8407 punkt 34.4)',
     ],
   ] as const)(
     'etter punkt %s står følgen etter påberopelsen, med hjemmelen sist i parentes (V8)',

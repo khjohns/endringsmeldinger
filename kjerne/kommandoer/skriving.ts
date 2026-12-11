@@ -335,6 +335,8 @@ export interface Sporsskriving {
    * kravpost ble gitt i, til brevteksten (VS-U113). `u` er saken før dokumentet.
    */
   varseletISvaret?(s: Svar, u: Utledning): Record<string, { betegnelse: string; krav: string }>;
+  /** Kravpostene i svaret `s` uten registrert varsel, til brevteksten (VS-U121). `u` er saken før dokumentet. */
+  utenRegistrertVarsel?(s: Svar, u: Utledning): string[];
 }
 
 /**
@@ -1113,6 +1115,9 @@ function brevtekstFor(
         ny.dokument.svar.flatMap((s) =>
           Object.entries(iSporet(SKRIVING, s.spor).varseletISvaret?.(s, u) ?? {})
         )
+      ),
+      utenRegistrertVarsel: ny.dokument.svar.flatMap(
+        (s) => iSporet(SKRIVING, s.spor).utenRegistrertVarsel?.(s, u) ?? []
       ),
       // Varslene for sporene brevet har krav i, som kravteksten viser til.
       varsletFoer: Object.fromEntries(
