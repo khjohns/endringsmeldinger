@@ -1,6 +1,6 @@
 /**
- * V4 og V11 i brevform C: partens utdypning under et punkt står med innrykk, og med ledeteksten
- * «Begrunnelse» når punktet har låst tekst. Overskriften «Begrunnelse» i kravet og ledeteksten i
+ * V4 og V11 i brevform C: partens utdypning under et punkt står med ledeteksten «Begrunnelse»
+ * når punktet har låst tekst. Overskriften «Begrunnelse» i kravet og ledeteksten i
  * punktet «Forbehold» (LV-U81) er ledeteksten der. Et element uten punkter har utdypningen som et
  * vanlig avsnitt. Visningen (`Brev.svelte`) og PDF-en (`deleneTilGjengivelse`) leser samme regel.
  * Saken i minnet er `sak()` i `brevsak.ts`.
