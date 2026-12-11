@@ -79,8 +79,16 @@
     const p = poster.find((rad) => rad.id === aapen);
     if (!p || (await kanLukkes(p))) await aapne(id);
   }
+  // «Ferdig» åpner neste ubesvarte post, rundt lista (#2862).
   async function lukk(p: P) {
     if (!(await kanLukkes(p))) return;
+    const indeks = poster.findIndex((x) => x.id === p.id);
+    const rekkefoelge = [...poster.slice(indeks + 1), ...poster.slice(0, indeks)];
+    const neste = rekkefoelge.find((x) => leselinje(x).length === 0);
+    if (neste) {
+      await aapne(neste.id);
+      return;
+    }
     valgt = '';
     await fokuser(() => document.getElementById(`${prefiks}-endre-${p.id}`));
   }

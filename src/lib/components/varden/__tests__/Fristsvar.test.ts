@@ -363,9 +363,14 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
     await fireEvent.input(felt, { target: { value: '0' } });
     expect(felt).not.toHaveAttribute('aria-invalid');
     await ferdig();
+    // «Ferdig» åpner Sluttfristen, den neste ubesvarte fristen (#2862); den første står besvart.
     expect(
       screen.getByRole('button', { name: 'Endre svaret på 5 Mekanisk ferdigstillelse' })
-    ).toHaveFocus();
+    ).toBeInTheDocument();
+    await radio('Avslått');
+    await fireEvent.input(maatteForstaa(), { target: { value: '0' } });
+    await ferdig();
+    expect(screen.getByRole('button', { name: 'Endre svaret på Sluttfristen' })).toHaveFocus();
   });
 
   it('«Ferdig» holder fristen åpen når dagene byggherren måtte forstå overstiger de godkjente (#2183)', async () => {
@@ -430,6 +435,18 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
     expect(screen.getByRole('textbox', { name: 'Godkjente dager' })).not.toHaveAttribute(
       'aria-invalid'
     );
+  });
+
+  it('«Ferdig» åpner neste ubesvarte frist (#2862)', async () => {
+    await svarskjemaet(medFristkrav);
+    await ferdig();
+    expect(
+      screen.getByRole('button', { name: 'Svar på 5 Mekanisk ferdigstillelse' })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Svar på Sluttfristen' })).toBeNull();
+    expect(
+      screen.getByRole('group', { name: 'Hvor mange av dagene godkjenner du?' })
+    ).toHaveFocus();
   });
 
   it('en feil fra «Ferdig» vises ikke igjen før et nytt forsøk når spesifiseringen er byttet (review av #2204)', async () => {
