@@ -16,7 +16,7 @@ import { feilsvar } from './inngang.ts';
 import { utledJournal } from '../kjerne/kommandoer/skriving.ts';
 import { lesJournal, lesSaken, SakFinnesIkke, skrevetAvKjernen } from './lager.ts';
 import { brevdokument, dokumentnavn, filnavn, UgjengivbartBrev } from './levering.ts';
-import { asciiReserve, attrTegn } from './vedlegg.ts';
+import { innholdsdisposisjon } from './vedlegg.ts';
 
 const brevFinnesIkke = () => feilsvar(404, 'BREV_FINNES_IKKE', 'Brevet finnes ikke i saken.');
 
@@ -74,9 +74,8 @@ export async function brevSomPdf(
     Buffer.from(dokument.innhold),
     {
       'content-type': 'application/pdf',
-      'content-disposition': `attachment; filename="${asciiReserve(dokument.navn)}"; filename*=UTF-8''${attrTegn(dokument.navn)}`,
+      'content-disposition': innholdsdisposisjon(dokument.navn),
       'x-content-type-options': 'nosniff',
-      'cache-control': 'no-store',
     },
   ];
 }
