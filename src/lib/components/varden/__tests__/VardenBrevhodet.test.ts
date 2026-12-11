@@ -126,8 +126,9 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
     });
     const brev = panel.getByRole('article');
     const felt = within(brev);
-    expect(brev.querySelector('.mottaker')).toHaveTextContent(/^Til byggherren$/);
-    expect(felt.getByTestId('deres-ref').previousElementSibling).toHaveTextContent(
+    // Forventningene i Vitest, og ikke i jest-dom, så en feil er en AssertionError.
+    expect(brev.querySelector('.mottaker')?.textContent?.trim()).toBe('Til byggherren');
+    expect(felt.getByTestId('deres-ref').previousElementSibling?.textContent).toBe(
       'Deres referanse:'
     );
     expect(brev.querySelector('.dato')).toHaveTextContent(/Datert:\s*1. oktober 2026/);

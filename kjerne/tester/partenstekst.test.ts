@@ -87,15 +87,20 @@ describe('partens tekst under et punkt (V4 og V11 i brevform C)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const krav = tekst(
-      s.send('TE', {
-        type: 'krav',
-        spor: 'vederlag',
-        innhold: {
-          kravposter: [{ beskrivelse: 'Graving', oppgjoersform: 'tilbud', beloep: 100000 }],
+      s.send(
+        'TE',
+        {
+          type: 'krav',
+          spor: 'vederlag',
+          innhold: {
+            kravposter: [{ beskrivelse: 'Graving', oppgjoersform: 'tilbud', beloep: 100000 }],
+          },
+          utdypning: BEGRUNNELSE,
+          forbehold: 'Totalentreprenøren tar forbehold om å justere kravet.',
         },
-        utdypning: BEGRUNNELSE,
-        forbehold: 'Totalentreprenøren tar forbehold om å justere kravet.',
-      })
+        false,
+        KJERNE_I_FORMAT_3
+      )
     );
     const begrunnelsen = krav.find((a) => a.punkt === 'begrunnelse')!;
     const forbeholdet = krav.find((a) => a.punkt === 'forbehold')!;
