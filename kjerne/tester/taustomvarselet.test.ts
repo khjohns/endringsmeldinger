@@ -4,6 +4,8 @@
  * fra et svar før, leses svaret med den (VS-U96 punkt 9 og 12). Står ingen, er ingenting påberopt
  * (VS-U96 punkt 3 og 4). Et svar fra løsningen må fortsatt ta stilling og leses som før. Svaret lagt
  * til som leses med innsigelsen mot varselet etter punkt 33.4, prøves i `rettingogsvaret.test.ts`.
+ * VS-U120: et svar lagt til som ikke sier noe om det særskilte varselet etter punkt 34.1.3, leses med
+ * påberopelsen uten beløp etter begrensningen.
  */
 
 import { randomUUID } from 'node:crypto';
@@ -17,7 +19,16 @@ import { sakenPaaDagen } from '../utledning/rettingen.ts';
 import type { Standpunkt } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
-import { type Data, medFristen, PAABEROPELSE, sak, svar } from './brevsak.ts';
+import {
+  type Data,
+  fastSum,
+  medFristen,
+  PAABEROPELSE,
+  sak,
+  svar,
+  vederlagskrav,
+} from './brevsak.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
 
 type Sak = ReturnType<typeof sak>;
 
@@ -271,5 +282,125 @@ describe('svaret på vederlaget i regelsettet (VS-U119)', () => {
         (x) => x.felt === 'varslet_i_tide'
       )
     ).toHaveLength(2);
+  });
+});
+
+describe('svaret lagt til på vederlaget, som ikke sier noe om det særskilte varselet (VS-U120)', () => {
+  /**
+   * Varselet etter § 34.1.3 og vederlagskravet med en kravpost og den særskilte posten, lagt til,
+   * og med `innsigelse` byggherrens svar på varselet om at det kom for sent.
+   */
+  function vederlagssak(innsigelse: boolean) {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const varselet = utsagnet(
+      s.send('TE', { type: 'varsel', varsler: [{ hjemmel: '34.1.3' }], ...lagtTil('2026-09-28') })
+    );
+    // Et krav lagt til har ikke begrunnelsen.
+    const kravet: Data = vederlagskrav([fastSum('Ny fundamentering', 125000)], {
+      saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
+    });
+    delete kravet.utdypning;
+    s.send('TE', { ...kravet, ...lagtTil('2026-09-30') });
+    if (innsigelse)
+      s.send('BH', {
+        type: 'brev',
+        ...lagtTil('2026-10-02'),
+        svar: [svar('vederlag', varselet, { varslet_i_tide: false }, {}, null)],
+      });
+    return s;
+  }
+
+  /** Svaret på vederlagskravet, lagt til med `sendt`, eller fra løsningen med `null`. */
+  function vederlagssvaret(s: Sak, saerskilt: Data, sendt: string | null) {
+    const u = s.u();
+    const krav = u.spor.vederlag.gjeldendeKrav!;
+    const v = {
+      produktivitet_aksepterer: true,
+      produktivitet_vurdering: 'delvis',
+      produktivitet_godkjent_beloep: 20000,
+      ...saerskilt,
+      kravposter: kravposterI(krav).map((p) => ({
+        gjelder: p.id,
+        aksepterer: true,
+        vurdering: 'godkjent',
+      })),
+    };
+    let r: Data = {};
+    try {
+      r = regnUtSvar(
+        'vederlag',
+        v,
+        {
+          krav,
+          paaberopelse: u.spor.forhold.gjeldendeKrav,
+          staar: innsigelseneFoer(sakenPaaDagen(u, sendt), 'vederlag'),
+          lagtTil: sendt !== null,
+        },
+        KJERNE.regler
+      ) as Data;
+    } catch {
+      // Avvisningen prøves i kommandoen.
+    }
+    return {
+      type: 'brev',
+      ...(sendt === null ? {} : lagtTil(sendt)),
+      svar: [svar('vederlag', krav.id, v, r, sendt === null ? undefined : null)],
+    };
+  }
+
+  const lagene = (s: Sak) =>
+    Object.fromEntries(
+      (s.u().spor.vederlag.gjeldendeSvar!.utregning.poster as Data[]).map((p) => [
+        (p.gjelder as string | undefined) ? 'kravposten' : p.saerskilt,
+        (p.lag as Data[]).map((l) => l.beloep ?? null),
+      ])
+    );
+
+  it('med innsigelsen står begrensningen uten beløp prinsipalt, og beløpet for posten subsidiært', () => {
+    const s = vederlagssak(true);
+    s.send('BH', vederlagssvaret(s, {}, SENDT));
+    const g = s.u().spor.vederlag.gjeldendeSvar!;
+    expect(g.beslutningsgrunnlag.innsigelser_lest_med.map((x) => x.hjemmel)).toEqual(['34.1.3']);
+    expect(lagene(s)).toEqual({ kravposten: [125000, 125000], produktivitet: [null, 20000] });
+    expect(g.beslutningsgrunnlag.linje.replace(/\u00a0/g, ' ')).toBe(
+      'Byggherrens standpunkt: godkjent med 125 000 kr for justeringen ellers, prinsipalt varselet etter punkt 34.1.3 kom for sent, som gjort gjeldende i et tidligere svar, subsidiært godkjent med 20 000 kr for særskilt justering (punkt 34.1.3 annet ledd).'
+    );
+    expect(g.utregning.godkjent_beloep).toBe(125000);
+    expect(g.utregning.subsidiaert_godkjent_beloep).toBe(145000);
+  });
+
+  it('kontrollsak: et svar lagt til som sier at varselet kom for sent, står med beløpet etter begrensningen prinsipalt', () => {
+    const s = vederlagssak(true);
+    s.send(
+      'BH',
+      vederlagssvaret(
+        s,
+        { produktivitet_varslet_i_tide: false, produktivitet_begrenset_beloep: 10000 },
+        SENDT
+      )
+    );
+    expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.innsigelser_lest_med).toEqual([]);
+    expect(lagene(s)).toEqual({ kravposten: [125000, 125000], produktivitet: [10000, 20000] });
+  });
+
+  it('uten innsigelse før er ingenting påberopt, og posten har ett lag (VS-U96 punkt 3 og 4)', () => {
+    const s = vederlagssak(false);
+    s.send('BH', vederlagssvaret(s, {}, SENDT));
+    const g = s.u().spor.vederlag.gjeldendeSvar!;
+    expect(g.beslutningsgrunnlag.innsigelser_lest_med).toEqual([]);
+    expect(lagene(s)).toEqual({ kravposten: [125000], produktivitet: [20000] });
+  });
+
+  it('et svar lagt til som ikke sier noe om varselet, men oppgir beløpet etter begrensningen, avvises', () => {
+    const s = vederlagssak(true);
+    expect(
+      s.avvist('BH', vederlagssvaret(s, { produktivitet_begrenset_beloep: 10000 }, SENDT))
+    ).toBe('UGYLDIG_VURDERING');
+  });
+
+  it('et svar fra løsningen som ikke sier noe om varselet etter punkt 34.1.3, avvises som før', () => {
+    const s = vederlagssak(true);
+    expect(s.avvist('BH', vederlagssvaret(s, {}, null))).toBe('UGYLDIG_VURDERING');
   });
 });

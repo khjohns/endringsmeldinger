@@ -358,9 +358,11 @@ function lesBeslutningsgrunnlag(
     typeof p.virkning === 'number' &&
     ((PAABEROPELSER.has(p.art) && !oppfyltHindring.has(p.standpunkt)) ||
       motPosten.has(p.standpunkt));
+  // VS-U120: en innsigelse fra et svar før som svaret leses med, er også en påberopelse.
+  const lestMed = innsigelserLestMed(spor, b, sti);
   if (
     virkninger.some((p) => p.virkning === 'upaavirket') &&
-    (spor === 'forhold' || !virkninger.some(paaberoper))
+    (spor === 'forhold' || (!virkninger.some(paaberoper) && lestMed.length === 0))
   )
     throw new Uforstaatt(
       `${sti}: et standpunkt er upåvirket uten en påberopelse i vederlag eller frist (OV-U33)`
@@ -371,7 +373,7 @@ function lesBeslutningsgrunnlag(
     linje: b.linje as string,
     sammenfall: b.sammenfall as boolean,
     ...(spor === 'forhold' ? { varslingsplikt: b.varslingsplikt as boolean } : {}),
-    innsigelser_lest_med: innsigelserLestMed(spor, b, sti),
+    innsigelser_lest_med: lestMed,
   };
 }
 

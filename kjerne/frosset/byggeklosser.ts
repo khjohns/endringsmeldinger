@@ -188,8 +188,16 @@ export interface Svarsfrysing {
     forskyvning: number,
     staar: readonly VarselIKravet[]
   ): Standpunktsvirkning[];
-  /** Det svaret gir i sporet. `prekludert` er at et standpunkt i første lag avviser kravet. */
-  utfall(svar: Svarinnhold, v: Standpunktsvirkning[], prekludert: boolean): Utfall;
+  /**
+   * Det svaret gir i sporet. `prekludert` er at et standpunkt i første lag avviser kravet, og
+   * `staar` innsigelsene fra svarene før som svaret leses med (VS-U120).
+   */
+  utfall(
+    svar: Svarinnhold,
+    v: Standpunktsvirkning[],
+    prekludert: boolean,
+    staar?: readonly VarselIKravet[]
+  ): Utfall;
   /** Svaret godkjenner hele kravet, når ikke et standpunkt i første lag avviser det. */
   godkjennerHeleKravet(svar: Svarinnhold, v: Standpunktsvirkning[]): boolean;
   /**

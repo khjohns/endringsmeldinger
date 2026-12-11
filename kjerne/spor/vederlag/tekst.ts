@@ -647,6 +647,15 @@ function leddIVederlaget(
             : linjeordlyd.begrenset(kroner(begrenset.begrenset)),
         virkning: virkning(begrenset.id),
       });
+    // VS-U120: innsigelsen etter § 34.1.3 et svar lagt til leses med, uten beløp, i laget foran
+    // posten.
+    else if (b.saerskilt && staar.some((x) => x.hjemmel === '34.1.3')) {
+      const lag = virkning(b.id);
+      sine.push({
+        tekst: linjeordlyd.forSentFoer('34.1.3'),
+        virkning: typeof lag === 'number' ? lag - 1 : lag,
+      });
+    }
     // KA-U57 (d), KA-U60, KA-U54: standpunktet til oppgjørsformen gjelder posten og står i
     // sitt lag, med TEs oppgjørsform som hjemmel (OV-U106). KA-U68: justeringen som er bestridt, likeså.
     const form = svar.standpunkter.find(

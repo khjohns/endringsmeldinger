@@ -202,7 +202,7 @@ function utfall(
   v: Standpunktsvirkning[],
   staar: readonly VarselIKravet[]
 ): Utfall {
-  return frysingI(svar.spor).utfall(svar, v, avvisesPrinsipalt(svar, v, staar));
+  return frysingI(svar.spor).utfall(svar, v, avvisesPrinsipalt(svar, v, staar), staar);
 }
 
 /**
