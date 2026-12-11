@@ -116,7 +116,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -159,40 +159,7 @@
               "kopi": []
             },
             "brevnummer": 1,
-            "merking": "K201-KOE-017-01",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-01"
           }
         },
         {
@@ -205,7 +172,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -244,8 +211,7 @@
                 "punkt": "forhold",
                 "overskrift": "1. Forholdet",
                 "laast": "1. Forholdet\n\nByggherren har risikoen for forholdet (NS 8407 punkt 22).",
-                "utdypning": "Byggherren erkjenner at tegningene kom for sent.",
-                "ledetekst": "Begrunnelse"
+                "utdypning": "Byggherren erkjenner at tegningene kom for sent."
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -275,42 +241,7 @@
             "merking": "K201-KOE-017-02",
             "deres_ref": [
               "K201-KOE-017-01"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -323,7 +254,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -409,40 +340,7 @@
               "kopi": []
             },
             "brevnummer": 3,
-            "merking": "K201-KOE-017-03",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-03"
           }
         },
         {
@@ -455,7 +353,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -604,42 +502,7 @@
             "merking": "K201-KOE-017-04",
             "deres_ref": [
               "K201-KOE-017-03"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -652,7 +515,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -695,42 +558,7 @@
             "merking": "K201-KOE-017-05",
             "deres_ref": [
               "K201-KOE-017-04"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-05"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         }
       ]
@@ -806,7 +634,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -849,40 +677,7 @@
               "kopi": []
             },
             "brevnummer": 1,
-            "merking": "K201-KOE-017-01",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-01"
           }
         },
         {
@@ -895,7 +690,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -978,8 +773,7 @@
                     }
                   ]
                 },
-                "utdypning": "Varselet etter punkt 32.2 kom for sent. Subsidiært godtas at forholdet er en endring.",
-                "ledetekst": "Begrunnelse"
+                "utdypning": "Varselet etter punkt 32.2 kom for sent. Subsidiært godtas at forholdet er en endring."
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -1009,42 +803,7 @@
             "merking": "K201-KOE-017-02",
             "deres_ref": [
               "K201-KOE-017-01"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -1057,7 +816,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -1097,40 +856,7 @@
               "kopi": []
             },
             "brevnummer": 3,
-            "merking": "K201-KOE-017-03",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-03"
           }
         }
       ]
@@ -1202,7 +928,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -1245,40 +971,7 @@
               "kopi": []
             },
             "brevnummer": 1,
-            "merking": "K201-KOE-017-01",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-01"
           }
         },
         {
@@ -1291,7 +984,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -1374,8 +1067,7 @@
                     }
                   ]
                 },
-                "utdypning": "Varselet etter punkt 32.2 kom for sent. Subsidiært godtas at forholdet er en endring.",
-                "ledetekst": "Begrunnelse"
+                "utdypning": "Varselet etter punkt 32.2 kom for sent. Subsidiært godtas at forholdet er en endring."
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -1405,42 +1097,7 @@
             "merking": "K201-KOE-017-02",
             "deres_ref": [
               "K201-KOE-017-01"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -1453,7 +1110,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -1493,40 +1150,7 @@
               "kopi": []
             },
             "brevnummer": 3,
-            "merking": "K201-KOE-017-03",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-03"
           }
         }
       ]
@@ -1596,7 +1220,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -1639,40 +1263,7 @@
               "kopi": []
             },
             "brevnummer": 1,
-            "merking": "K201-KOE-017-01",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-01"
           }
         },
         {
@@ -1685,7 +1276,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -1768,8 +1359,7 @@
                     }
                   ]
                 },
-                "utdypning": "Varselet etter punkt 32.2 kom for sent. Subsidiært avslås kravet på endringsordre.",
-                "ledetekst": "Begrunnelse"
+                "utdypning": "Varselet etter punkt 32.2 kom for sent. Subsidiært avslås kravet på endringsordre."
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -1799,42 +1389,7 @@
             "merking": "K201-KOE-017-02",
             "deres_ref": [
               "K201-KOE-017-01"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -1847,7 +1402,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -1890,42 +1445,7 @@
             "merking": "K201-KOE-017-03",
             "deres_ref": [
               "K201-KOE-017-02"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -1938,7 +1458,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -1978,40 +1498,7 @@
               "kopi": []
             },
             "brevnummer": 4,
-            "merking": "K201-KOE-017-04",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-04"
           }
         }
       ]
@@ -2117,7 +1604,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -2160,40 +1647,7 @@
               "kopi": []
             },
             "brevnummer": 1,
-            "merking": "K201-KOE-017-01",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-01"
           }
         },
         {
@@ -2206,7 +1660,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -2245,8 +1699,7 @@
                 "punkt": "forhold",
                 "overskrift": "1. Forholdet",
                 "laast": "1. Forholdet\n\nByggherren har risikoen for forholdet (NS 8407 punkt 22).",
-                "utdypning": "Byggherren erkjenner at tegningene kom for sent.",
-                "ledetekst": "Begrunnelse"
+                "utdypning": "Byggherren erkjenner at tegningene kom for sent."
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -2276,42 +1729,7 @@
             "merking": "K201-KOE-017-02",
             "deres_ref": [
               "K201-KOE-017-01"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -2324,7 +1742,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -2410,40 +1828,7 @@
               "kopi": []
             },
             "brevnummer": 3,
-            "merking": "K201-KOE-017-03",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-03"
           }
         },
         {
@@ -2456,7 +1841,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -2605,42 +1990,7 @@
             "merking": "K201-KOE-017-04",
             "deres_ref": [
               "K201-KOE-017-03"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -2653,7 +2003,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -2696,42 +2046,7 @@
             "merking": "K201-KOE-017-05",
             "deres_ref": [
               "K201-KOE-017-04"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-05"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -2744,7 +2059,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -2787,42 +2102,7 @@
             "merking": "K201-KOE-017-06",
             "deres_ref": [
               "K201-KOE-017-05"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-05"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-06"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -2835,7 +2115,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -2878,42 +2158,7 @@
             "merking": "K201-KOE-017-07",
             "deres_ref": [
               "K201-KOE-017-04"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-07"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -2926,7 +2171,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -2969,42 +2214,7 @@
             "merking": "K201-KOE-017-08",
             "deres_ref": [
               "K201-KOE-017-04"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-08"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         }
       ]
@@ -3098,7 +2308,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -3141,40 +2351,7 @@
               "kopi": []
             },
             "brevnummer": 1,
-            "merking": "K201-KOE-017-01",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-01"
           }
         },
         {
@@ -3187,7 +2364,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -3226,8 +2403,7 @@
                 "punkt": "forhold",
                 "overskrift": "1. Forholdet",
                 "laast": "1. Forholdet\n\nByggherren har ikke risikoen for forholdet (NS 8407 punkt 22).",
-                "utdypning": "Tegningene ble levert til avtalt tid etter den reviderte fremdriftsplanen.",
-                "ledetekst": "Begrunnelse"
+                "utdypning": "Tegningene ble levert til avtalt tid etter den reviderte fremdriftsplanen."
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -3257,42 +2433,7 @@
             "merking": "K201-KOE-017-02",
             "deres_ref": [
               "K201-KOE-017-01"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -3305,7 +2446,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -3391,40 +2532,7 @@
               "kopi": []
             },
             "brevnummer": 3,
-            "merking": "K201-KOE-017-03",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-03"
           }
         },
         {
@@ -3437,7 +2545,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -3592,42 +2700,7 @@
             "merking": "K201-KOE-017-04",
             "deres_ref": [
               "K201-KOE-017-03"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         }
       ]
@@ -3703,7 +2776,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -3746,40 +2819,7 @@
               "kopi": []
             },
             "brevnummer": 1,
-            "merking": "K201-KOE-017-01",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-01"
           }
         }
       ]
@@ -3883,7 +2923,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -3926,40 +2966,7 @@
               "kopi": []
             },
             "brevnummer": 1,
-            "merking": "K201-KOE-017-01",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-01"
           }
         },
         {
@@ -3972,7 +2979,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -4052,40 +3059,7 @@
               "kopi": []
             },
             "brevnummer": 2,
-            "merking": "K201-KOE-017-02",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-02"
           }
         },
         {
@@ -4098,7 +3072,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -4181,8 +3155,7 @@
                     }
                   ]
                 },
-                "utdypning": "Varselet kom lenge etter pålegget i byggemøtet. Subsidiært er byggherren enig i at pålegget innebærer en endring.",
-                "ledetekst": "Begrunnelse"
+                "utdypning": "Varselet kom lenge etter pålegget i byggemøtet. Subsidiært er byggherren enig i at pålegget innebærer en endring."
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -4212,42 +3185,7 @@
             "merking": "K201-KOE-017-03",
             "deres_ref": [
               "K201-KOE-017-01"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -4260,7 +3198,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -4303,42 +3241,7 @@
             "merking": "K201-KOE-017-04",
             "deres_ref": [
               "K201-KOE-017-03"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         }
       ]
@@ -4414,7 +3317,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -4457,40 +3360,7 @@
               "kopi": []
             },
             "brevnummer": 1,
-            "merking": "K201-KOE-017-01",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-01"
           }
         },
         {
@@ -4503,7 +3373,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -4535,40 +3405,7 @@
               "kopi": []
             },
             "brevnummer": 2,
-            "merking": "K201-KOE-017-02",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-02"
           }
         },
         {
@@ -4581,7 +3418,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -4640,40 +3477,7 @@
               "kopi": []
             },
             "brevnummer": 3,
-            "merking": "K201-KOE-017-03",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-03"
           }
         }
       ]
@@ -4760,7 +3564,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -4803,40 +3607,7 @@
               "kopi": []
             },
             "brevnummer": 1,
-            "merking": "K201-KOE-017-01",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-01"
           }
         },
         {
@@ -4849,7 +3620,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -4935,40 +3706,7 @@
               "kopi": []
             },
             "brevnummer": 2,
-            "merking": "K201-KOE-017-02",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-02"
           }
         },
         {
@@ -4981,7 +3719,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -5095,40 +3833,7 @@
               "kopi": []
             },
             "brevnummer": 3,
-            "merking": "K201-KOE-017-03",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-03"
           }
         },
         {
@@ -5141,7 +3846,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -5372,43 +4077,7 @@
             "deres_ref": [
               "K201-KOE-017-02",
               "K201-KOE-017-03"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-02",
-                  "K201-KOE-017-03"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -5421,7 +4090,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "beskrivelse": "Avklaring om mengdene i akse C–F",
             "spor": [
@@ -5545,7 +4214,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -5588,40 +4257,7 @@
               "kopi": []
             },
             "brevnummer": 1,
-            "merking": "K201-KOE-017-01",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-01"
           }
         },
         {
@@ -5634,7 +4270,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -5666,40 +4302,7 @@
               "kopi": []
             },
             "brevnummer": 2,
-            "merking": "K201-KOE-017-02",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-02"
           }
         },
         {
@@ -5712,7 +4315,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -5787,40 +4390,7 @@
               "kopi": []
             },
             "brevnummer": 3,
-            "merking": "K201-KOE-017-03",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-03"
           }
         },
         {
@@ -5833,7 +4403,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -6036,8 +4606,7 @@
                     }
                   ]
                 },
-                "utdypning": "Fremdriftsplanen viser at pelingen ligger på kritisk linje for overtakelsen.",
-                "ledetekst": "Begrunnelse"
+                "utdypning": "Fremdriftsplanen viser at pelingen ligger på kritisk linje for overtakelsen."
               },
               {
                 "gjelder": "a56c0ed7-0000-4000-8000-000000000024",
@@ -6078,8 +4647,7 @@
                     }
                   ]
                 },
-                "utdypning": "Fremdriften for mekanisk ferdigstillelse er ikke hindret av forholdet.",
-                "ledetekst": "Begrunnelse"
+                "utdypning": "Fremdriften for mekanisk ferdigstillelse er ikke hindret av forholdet."
               },
               {
                 "gjelder": "a56c0ed7-0000-4000-8000-000000000024",
@@ -6161,43 +4729,7 @@
             "deres_ref": [
               "K201-KOE-017-02",
               "K201-KOE-017-03"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-02",
-                  "K201-KOE-017-03"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -6210,7 +4742,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "beskrivelse": "Revidert fremdriftsplan, revisjon 4",
             "spor": [
@@ -6312,7 +4844,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -6355,40 +4887,7 @@
               "kopi": []
             },
             "brevnummer": 1,
-            "merking": "K201-KOE-017-01",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-01"
           }
         },
         {
@@ -6401,7 +4900,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -6433,40 +4932,7 @@
               "kopi": []
             },
             "brevnummer": 2,
-            "merking": "K201-KOE-017-02",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-02"
           }
         },
         {
@@ -6479,7 +4945,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -6554,40 +5020,7 @@
               "kopi": []
             },
             "brevnummer": 3,
-            "merking": "K201-KOE-017-03",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-03"
           }
         },
         {
@@ -6600,7 +5033,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -6803,8 +5236,7 @@
                     }
                   ]
                 },
-                "utdypning": "Fremdriftsplanen viser at pelingen ligger på kritisk linje for overtakelsen.",
-                "ledetekst": "Begrunnelse"
+                "utdypning": "Fremdriftsplanen viser at pelingen ligger på kritisk linje for overtakelsen."
               },
               {
                 "gjelder": "a66c106a-0000-4000-8000-000000000024",
@@ -6845,8 +5277,7 @@
                     }
                   ]
                 },
-                "utdypning": "Fremdriften for mekanisk ferdigstillelse er ikke hindret av forholdet.",
-                "ledetekst": "Begrunnelse"
+                "utdypning": "Fremdriften for mekanisk ferdigstillelse er ikke hindret av forholdet."
               },
               {
                 "gjelder": "a66c106a-0000-4000-8000-000000000024",
@@ -6928,43 +5359,7 @@
             "deres_ref": [
               "K201-KOE-017-02",
               "K201-KOE-017-03"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-02",
-                  "K201-KOE-017-03"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -6977,7 +5372,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -7020,42 +5415,7 @@
             "merking": "K201-KOE-017-05",
             "deres_ref": [
               "K201-KOE-017-04"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-05"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "16. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         }
       ]
@@ -7149,7 +5509,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -7192,40 +5552,7 @@
               "kopi": []
             },
             "brevnummer": 1,
-            "merking": "K201-KOE-017-01",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-01"
           }
         },
         {
@@ -7238,7 +5565,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -7270,40 +5597,7 @@
               "kopi": []
             },
             "brevnummer": 2,
-            "merking": "K201-KOE-017-02",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-02"
           }
         },
         {
@@ -7316,7 +5610,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -7394,42 +5688,7 @@
             "merking": "K201-KOE-017-03",
             "deres_ref": [
               "K201-KOE-017-02"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -7442,7 +5701,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -7484,42 +5743,7 @@
             "merking": "K201-KOE-017-04",
             "deres_ref": [
               "K201-KOE-017-02"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         }
       ]
@@ -7630,7 +5854,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -7673,40 +5897,7 @@
               "kopi": []
             },
             "brevnummer": 1,
-            "merking": "K201-KOE-017-01",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-01"
           }
         },
         {
@@ -7719,7 +5910,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -7758,8 +5949,7 @@
                 "punkt": "forhold",
                 "overskrift": "1. Forholdet",
                 "laast": "1. Forholdet\n\nByggherren har risikoen for forholdet (NS 8407 punkt 24.1).",
-                "utdypning": "Byggherren er enig i at forholdet er en svikt i prosjekteringen.",
-                "ledetekst": "Begrunnelse"
+                "utdypning": "Byggherren er enig i at forholdet er en svikt i prosjekteringen."
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -7789,42 +5979,7 @@
             "merking": "K201-KOE-017-02",
             "deres_ref": [
               "K201-KOE-017-01"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -7837,7 +5992,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -7950,40 +6105,7 @@
               "kopi": []
             },
             "brevnummer": 3,
-            "merking": "K201-KOE-017-03",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-03"
           }
         },
         {
@@ -7996,7 +6118,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -8201,42 +6323,7 @@
             "merking": "K201-KOE-017-04",
             "deres_ref": [
               "K201-KOE-017-03"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -8249,7 +6336,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -8290,40 +6377,7 @@
               "kopi": []
             },
             "brevnummer": 5,
-            "merking": "K201-KOE-017-05",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-05"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-05"
           }
         },
         {
@@ -8336,7 +6390,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -8376,40 +6430,7 @@
               "kopi": []
             },
             "brevnummer": 6,
-            "merking": "K201-KOE-017-06",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-06"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-06"
           }
         }
       ]
@@ -8516,7 +6537,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -8559,40 +6580,7 @@
               "kopi": []
             },
             "brevnummer": 1,
-            "merking": "K201-KOE-017-01",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-01"
           }
         },
         {
@@ -8605,7 +6593,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -8644,8 +6632,7 @@
                 "punkt": "forhold",
                 "overskrift": "1. Forholdet",
                 "laast": "1. Forholdet\n\nByggherren har risikoen for forholdet (NS 8407 punkt 24.1).",
-                "utdypning": "Byggherren er enig i at forholdet er en svikt i prosjekteringen.",
-                "ledetekst": "Begrunnelse"
+                "utdypning": "Byggherren er enig i at forholdet er en svikt i prosjekteringen."
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -8675,42 +6662,7 @@
             "merking": "K201-KOE-017-02",
             "deres_ref": [
               "K201-KOE-017-01"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -8723,7 +6675,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -8761,7 +6713,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -8839,40 +6791,7 @@
               "kopi": []
             },
             "brevnummer": 3,
-            "merking": "K201-KOE-017-03",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-03"
           }
         },
         {
@@ -8885,7 +6804,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -8998,40 +6917,7 @@
               "kopi": []
             },
             "brevnummer": 4,
-            "merking": "K201-KOE-017-04",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-04"
           }
         },
         {
@@ -9044,7 +6930,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -9255,42 +7141,7 @@
             "merking": "K201-KOE-017-05",
             "deres_ref": [
               "K201-KOE-017-04"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-05"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         }
       ]
@@ -9360,7 +7211,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -9403,40 +7254,7 @@
               "kopi": []
             },
             "brevnummer": 1,
-            "merking": "K201-KOE-017-01",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-01"
           }
         },
         {
@@ -9449,7 +7267,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -9562,40 +7380,7 @@
               "kopi": []
             },
             "brevnummer": 2,
-            "merking": "K201-KOE-017-02",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-02"
           }
         },
         {
@@ -9608,7 +7393,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -9647,8 +7432,7 @@
                 "punkt": "forhold",
                 "overskrift": "1. Forholdet",
                 "laast": "1. Forholdet\n\nByggherren har ikke risikoen for forholdet (NS 8407 punkt 24.1).",
-                "utdypning": "Pelelengden følger av grunnundersøkelsen, som totalentreprenøren hadde før kontrakten.",
-                "ledetekst": "Begrunnelse"
+                "utdypning": "Pelelengden følger av grunnundersøkelsen, som totalentreprenøren hadde før kontrakten."
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -9678,42 +7462,7 @@
             "merking": "K201-KOE-017-03",
             "deres_ref": [
               "K201-KOE-017-01"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -9726,7 +7475,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -9769,42 +7518,7 @@
             "merking": "K201-KOE-017-04",
             "deres_ref": [
               "K201-KOE-017-03"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -9817,7 +7531,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -9858,40 +7572,7 @@
               "kopi": []
             },
             "brevnummer": 5,
-            "merking": "K201-KOE-017-05",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-05"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-05"
           }
         }
       ]
@@ -10101,7 +7782,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -10144,40 +7825,7 @@
               "kopi": []
             },
             "brevnummer": 1,
-            "merking": "K201-KOE-017-01",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-01"
           }
         },
         {
@@ -10190,7 +7838,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -10239,8 +7887,7 @@
                 "punkt": "forhold",
                 "overskrift": "1. Forholdet",
                 "laast": "1. Forholdet\n\nByggherren avslår kravet på endringsordre (NS 8407 punkt 32.3 første ledd b).",
-                "utdypning": "Fundamenteringen følger av kontrakten.",
-                "ledetekst": "Begrunnelse"
+                "utdypning": "Fundamenteringen følger av kontrakten."
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -10270,42 +7917,7 @@
             "merking": "K201-KOE-017-02",
             "deres_ref": [
               "K201-KOE-017-01"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -10318,7 +7930,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -10404,40 +8016,7 @@
               "kopi": []
             },
             "brevnummer": 3,
-            "merking": "K201-KOE-017-03",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-03"
           }
         },
         {
@@ -10450,7 +8029,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "beskrivelse": "Referat fra byggemøte 7",
             "spor": [
@@ -10484,7 +8063,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -10521,7 +8100,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -10660,40 +8239,7 @@
               "kopi": []
             },
             "brevnummer": 4,
-            "merking": "K201-KOE-017-04",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "5. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-04"
           }
         },
         {
@@ -10706,7 +8252,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -10815,40 +8361,7 @@
               "kopi": []
             },
             "brevnummer": 5,
-            "merking": "K201-KOE-017-05",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-05"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "8. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-05"
           }
         },
         {
@@ -10861,7 +8374,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -11006,7 +8519,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -11098,7 +8611,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "beskrivelse": "Krav om justerte enhetspriser for omleggingen",
             "spor": [
@@ -11133,7 +8646,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -11192,7 +8705,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -11265,7 +8778,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -11302,7 +8815,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -11347,7 +8860,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -11549,40 +9062,7 @@
               "kopi": []
             },
             "brevnummer": 6,
-            "merking": "K201-KOE-017-06",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-06"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "12. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-06"
           }
         },
         {
@@ -11595,7 +9075,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "beskrivelse": "Referat fra byggemøte 7",
             "spor": [
@@ -11846,7 +9326,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -11889,40 +9369,7 @@
               "kopi": []
             },
             "brevnummer": 1,
-            "merking": "K201-KOE-017-01",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "2. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-01"
           }
         },
         {
@@ -11935,7 +9382,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -11973,7 +9420,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -12019,7 +9466,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -12060,40 +9507,7 @@
               "kopi": []
             },
             "brevnummer": 2,
-            "merking": "K201-KOE-017-02",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "21. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-02"
           }
         },
         {
@@ -12106,7 +9520,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -12146,40 +9560,7 @@
               "kopi": []
             },
             "brevnummer": 3,
-            "merking": "K201-KOE-017-03",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "21. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-03"
           }
         },
         {
@@ -12192,7 +9573,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -12252,40 +9633,7 @@
               "kopi": []
             },
             "brevnummer": 4,
-            "merking": "K201-KOE-017-04",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "21. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-04"
           }
         },
         {
@@ -12298,7 +9646,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -12338,40 +9686,7 @@
               "kopi": []
             },
             "brevnummer": 5,
-            "merking": "K201-KOE-017-05",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-05"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "21. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-05"
           }
         },
         {
@@ -12384,7 +9699,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -12424,40 +9739,7 @@
               "kopi": []
             },
             "brevnummer": 6,
-            "merking": "K201-KOE-017-06",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-06"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "21. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-06"
           }
         },
         {
@@ -12470,7 +9752,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -12670,42 +9952,7 @@
             "merking": "K201-KOE-017-07",
             "deres_ref": [
               "K201-KOE-017-04"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-07"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "21. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -12718,7 +9965,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -12758,40 +10005,7 @@
               "kopi": []
             },
             "brevnummer": 8,
-            "merking": "K201-KOE-017-08",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-08"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "26. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-08"
           }
         },
         {
@@ -12804,7 +10018,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -12844,7 +10058,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -12884,40 +10098,7 @@
               "kopi": []
             },
             "brevnummer": 9,
-            "merking": "K201-KOE-017-09",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-09"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "26. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-09"
           }
         },
         {
@@ -12930,7 +10111,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -12974,7 +10155,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -13014,40 +10195,7 @@
               "kopi": []
             },
             "brevnummer": 10,
-            "merking": "K201-KOE-017-10",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-10"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "26. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-10"
           }
         },
         {
@@ -13060,7 +10208,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -13100,40 +10248,7 @@
               "kopi": []
             },
             "brevnummer": 11,
-            "merking": "K201-KOE-017-11",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-11"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "26. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-11"
           }
         },
         {
@@ -13146,7 +10261,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -13183,7 +10298,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -13223,40 +10338,7 @@
               "kopi": []
             },
             "brevnummer": 12,
-            "merking": "K201-KOE-017-12",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-12"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "26. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-12"
           }
         },
         {
@@ -13269,7 +10351,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -13341,7 +10423,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -13381,40 +10463,7 @@
               "kopi": []
             },
             "brevnummer": 13,
-            "merking": "K201-KOE-017-13",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-13"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "26. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-13"
           }
         },
         {
@@ -13427,7 +10476,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -13476,8 +10525,7 @@
                 "punkt": "forhold",
                 "overskrift": "1. Forholdet",
                 "laast": "1. Forholdet\n\nByggherren avslår kravet på endringsordre (NS 8407 punkt 32.3 første ledd b).",
-                "utdypning": "Endringen av peleplanen var avtalt i kontrakten.",
-                "ledetekst": "Begrunnelse"
+                "utdypning": "Endringen av peleplanen var avtalt i kontrakten."
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -13504,40 +10552,7 @@
               "kopi": []
             },
             "brevnummer": 14,
-            "merking": "K201-KOE-017-14",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-14"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "26. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-14"
           }
         },
         {
@@ -13550,7 +10565,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -13593,42 +10608,7 @@
             "merking": "K201-KOE-017-15",
             "deres_ref": [
               "K201-KOE-017-14"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-14"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-15"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "26. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -13641,7 +10621,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -13681,40 +10661,7 @@
               "kopi": []
             },
             "brevnummer": 16,
-            "merking": "K201-KOE-017-16",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-16"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "26. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-16"
           }
         }
       ]
@@ -13788,7 +10735,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -13831,40 +10778,7 @@
               "kopi": []
             },
             "brevnummer": 1,
-            "merking": "K201-KOE-017-01",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-01"
           }
         },
         {
@@ -13877,7 +10791,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -13916,8 +10830,7 @@
                 "punkt": "forhold",
                 "overskrift": "1. Forholdet",
                 "laast": "1. Forholdet\n\nByggherren har risikoen for forholdet (NS 8407 punkt 22).",
-                "utdypning": "Byggherren erkjenner at tegningene kom for sent.",
-                "ledetekst": "Begrunnelse"
+                "utdypning": "Byggherren erkjenner at tegningene kom for sent."
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -13947,42 +10860,7 @@
             "merking": "K201-KOE-017-02",
             "deres_ref": [
               "K201-KOE-017-01"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -13995,7 +10873,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -14081,40 +10959,7 @@
               "kopi": []
             },
             "brevnummer": 3,
-            "merking": "K201-KOE-017-03",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-03"
           }
         },
         {
@@ -14127,7 +10972,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -14256,42 +11101,7 @@
             "merking": "K201-KOE-017-04",
             "deres_ref": [
               "K201-KOE-017-03"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         }
       ]
@@ -14377,7 +11187,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -14420,40 +11230,7 @@
               "kopi": []
             },
             "brevnummer": 1,
-            "merking": "K201-KOE-017-01",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-01"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-01"
           }
         },
         {
@@ -14466,7 +11243,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -14552,40 +11329,7 @@
               "kopi": []
             },
             "brevnummer": 2,
-            "merking": "K201-KOE-017-02",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-02"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-02"
           }
         },
         {
@@ -14598,7 +11342,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "krav": [
               {
@@ -14712,40 +11456,7 @@
               "kopi": []
             },
             "brevnummer": 3,
-            "merking": "K201-KOE-017-03",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-03"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-03"
           }
         },
         {
@@ -14758,7 +11469,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "svar": [
               {
@@ -14989,43 +11700,7 @@
             "deres_ref": [
               "K201-KOE-017-02",
               "K201-KOE-017-03"
-            ],
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Byggherren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Totalentreprenøren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": [
-                  "K201-KOE-017-02",
-                  "K201-KOE-017-03"
-                ]
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-04"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            ]
           }
         },
         {
@@ -15038,7 +11713,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 2,
           "data": {
             "utsagn": [
               {
@@ -15071,40 +11746,7 @@
               "kopi": []
             },
             "brevnummer": 5,
-            "merking": "K201-KOE-017-05",
-            "rammetekst": {
-              "avsender": [
-                {
-                  "tekst": "Totalentreprenøren"
-                }
-              ],
-              "mottaker": [
-                {
-                  "tekst": "Byggherren",
-                  "dempet": true
-                }
-              ],
-              "deres": {
-                "etikett": "Deres ref.:",
-                "verdier": []
-              },
-              "vaar": {
-                "etikett": "Vår ref.:",
-                "verdier": [
-                  "K201-KOE-017-05"
-                ]
-              },
-              "dato": {
-                "etikett": "Dato:",
-                "verdier": [
-                  "1. oktober 2026"
-                ]
-              },
-              "prosjekt": null,
-              "hilsen": null,
-              "underskrift": [],
-              "kopi": null
-            }
+            "merking": "K201-KOE-017-05"
           }
         }
       ]

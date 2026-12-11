@@ -20,6 +20,7 @@ it('bruker den frosne trådtittelen med en annen ordlyd i brevtittelen (MM-U57)'
   const rad = medVederlag.at(-1)!;
   const ny = {
     ...rad,
+    format: 2,
     data: {
       ...rad.data,
       brevtittel: 'Vederlaget for pelingen · KOE-17',

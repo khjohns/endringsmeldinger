@@ -341,7 +341,7 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     expect(tekst(gammel)[0]).not.toHaveProperty('oppbygning');
     expect(les(gammel, 1)).toMatchObject({ art: 'dokument' });
     expect(les(gammel)).toMatchObject({ art: 'dokument' });
-    expect(les(ny, 1)).toMatchObject({ art: 'ukjent', grunn: 'format 3' });
+    expect(les(ny, 1)).toMatchObject({ art: 'ukjent', grunn: 'format 2' });
     expect(les(ny)).toMatchObject({ art: 'dokument' });
     expect(les({ ...ny, format: 1 })).toMatchObject({
       art: 'ukjent',

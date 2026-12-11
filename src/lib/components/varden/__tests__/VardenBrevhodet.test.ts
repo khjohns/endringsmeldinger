@@ -75,7 +75,7 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
 
   it('viser avsender, mottaker, prosjekt, navn og kopi slik de ble frosset (LV-U88 punkt 5 og LV-U90)', async () => {
     const panel = await visSendtBrev((rad) => {
-      rad.data = { ...rad.data, brevhode: frossetHode, rammetekst: frossetRamme(rad, frossetHode) };
+      rad.data = { ...rad.data, brevhode: frossetHode };
     });
     const brev = panel.getByRole('article');
     const felt = within(brev);
@@ -107,6 +107,8 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
 
   it('viser ordene rundt brevteksten slik de ble frosset, ikke ordene i dag (LV-U100)', async () => {
     const panel = await visSendtBrev((rad) => {
+      // Et brev i format 3, som kjernen skriver fra neste utgivelse (B-10).
+      rad.format = 3;
       const ramme = frossetRamme(rad, frossetHode);
       rad.data = {
         ...rad.data,

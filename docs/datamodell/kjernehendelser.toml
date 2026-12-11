@@ -1,5 +1,5 @@
 # Hendelsestypene TS-kjernen skriver i `hendelse` (#320, B-10, B-17).
-# Kjernen skriver format 3 og leser format 1, 2 og 3.
+# Kjernen skriver format 2 og leser format 1, 2 og 3. Format 3 skrives fra neste utgivelse (B-10).
 #
 # Rett her, ikke i kjernehendelser.md. Den lages av
 #   /tmp/venv/bin/python docs/verktoy/datamodell.py
@@ -12,7 +12,7 @@
 #
 # `grunnlag` viser til vedtak i hovedplanen (3.1) eller avsnitt i designnotatet.
 
-format = 3
+format = 2
 
 # ---------------------------------------------------------------------------
 # Typene. Kolonnen `format` er satt på hver rad TS-kjernen skriver.

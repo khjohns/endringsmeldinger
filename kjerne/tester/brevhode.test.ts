@@ -3,7 +3,7 @@ import { forhaandsvistBrev, vurder } from '../kommandoer/skriving.ts';
 import { lesJournal } from '../format/leser.ts';
 import type { Brevhode, Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
-import { PAABEROPELSE, sak } from './brevsak.ts';
+import { KJERNE_I_FORMAT_3, PAABEROPELSE, sak } from './brevsak.ts';
 
 const OPPLYSNINGER: Brevhode = {
   prosjektnavn: 'Skolegården',
@@ -116,7 +116,13 @@ it.each<[string, (hode: Brevhode) => void]>([
 );
 
 it('fryser ordene rundt brevteksten med brevet, med ledetekstene og datoen det ble skrevet (LV-U100)', () => {
-  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE);
+  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send(
+    'TE',
+    PAABEROPELSE,
+    false,
+    KJERNE_I_FORMAT_3
+  );
+  expect(rad.format).toBe(3);
   // LV-U100, med LV-U88 punkt 5 og LV-U91: hele hodet og hilsenen står i brevet slik det ble sendt.
   const forventet = {
     avsender: [{ tekst: 'Bygg AS' }, { tekst: 'Totalentreprenøren', dempet: true }],
@@ -138,7 +144,12 @@ it('fryser ordene rundt brevteksten med brevet, med ledetekstene og datoen det b
 });
 
 it('et sendt brev i format 3 uten ordene rundt brevteksten gjør saken ikke forstått (LV-U100, MM-U2)', () => {
-  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE);
+  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send(
+    'TE',
+    PAABEROPELSE,
+    false,
+    KJERNE_I_FORMAT_3
+  );
   expect(lestBrev(rad).rammetekst).not.toBeNull();
   const uten = structuredClone(rad);
   delete uten.data.rammetekst;

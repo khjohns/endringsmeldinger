@@ -32,7 +32,6 @@ import { kravposterI } from '../spor/vederlag/format.ts';
 import { sammenfallStemmer, ulikeVirkninger, virkninger } from '../frosset/standpunkt.ts';
 import { regnUtSvar, utenforOmfanget } from '../frosset/utregning.ts';
 import { iLagene } from '../frosset/tekst.ts';
-import { rammetekst } from '../frosset/brevhode.ts';
 import { harIkkeVurdertBrev, visning } from '../utledning/visning.ts';
 import { minnebane } from './bane.ts';
 import { bygg } from './baner.ts';
@@ -454,7 +453,6 @@ describe('lesereglene for referansene (4.2)', () => {
         { gjelder: u.id, laast: 'Byggherren viser til brevet:', utdypning: 'Teksten.' },
       ];
       rad.data.brevhode = brevhode;
-      rad.data.rammetekst = rammetekst(brevhode, 'BH', null, [], '30. september 2026');
       return rad;
     };
     const kontroll = structuredClone(rader);
