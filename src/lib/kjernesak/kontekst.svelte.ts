@@ -236,7 +236,8 @@ export function avvisningFoerBrevet(brev: Brev | Programfeil): Error | null {
 
 /**
  * Pausene før leveringen hentes på nytt mens et brev i saken venter på leveringen til Catenda,
- * om lag to minutter i alt (#2856). Etter siste pause hentes den først når saken lastes igjen.
+ * om lag to minutter i alt (#2856). En ny lasting av saken, også etter et sendt brev, begynner
+ * pausene på nytt.
  */
 export const LEVERINGSPAUSENE_MS: readonly number[] = [
   2_000, 3_000, 5_000, 10_000, 10_000, 15_000, 15_000, 20_000, 20_000, 30_000,
@@ -364,6 +365,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
       utdatert = null;
       // Et usikkert utfall står til «Prøv igjen» har fått svar (#816).
       feil = staaende();
+      leveringsforsoek = 0;
       foelgLeveringen();
       return true;
     } catch (e) {
@@ -556,7 +558,6 @@ export function lagKjernesak(valg: Kjernesakvalg) {
       if (utfall.lagret || erKvittertBrevMangler(utfall.feil)) {
         ventende = null;
         sistSendteHendelse = utfall.lagret ? utfall.svar.event_id : null;
-        leveringsforsoek = 0;
         // Et nyere kall som feilet, gir utfallet uten å vite om lagringen.
         if (!(await last(true))) {
           utdatert = { fordi: IKKE_LASTET, aarsak: lastefeil };

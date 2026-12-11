@@ -144,6 +144,18 @@ describe('leveringen til Catenda etter sending (#2856)', () => {
     stopp();
   });
 
+  it('henter leveringen på nytt når saken lastes etter at taket er nådd', async () => {
+    const hent = vi.fn().mockResolvedValue(svar([oppdrag()]));
+    const { kjernesak, stopp } = await lesSaken(hent);
+    await vent(60 * 60_000);
+    const foer = hent.mock.calls.length;
+
+    await kjernesak.last();
+    await vent(LEVERINGSPAUSENE_MS[0]);
+    expect(hent.mock.calls.length).toBe(foer + 2);
+    stopp();
+  });
+
   it('henter leveringen etter et nytt brev, også når taket er nådd for det forrige', async () => {
     const hent = vi.fn().mockResolvedValue(svar([oppdrag()]));
     const send = vi
