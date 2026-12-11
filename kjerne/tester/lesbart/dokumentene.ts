@@ -119,6 +119,21 @@ export const DOKUMENTENE: Lesbar[] = [
       'spor/vederlag/kommando.ts:varselvalgetMangler',
     ],
   ],
+  // OV-U115 punkt 5: om kravposten følger en beregningsregel, og ikke en fast sum (#2844).
+  ['typer.ts:etterBeregningsregel', 'utsagn', 'oppgjoersform'],
+  [
+    'typer.ts',
+    'predikat',
+    'etterBeregningsregel',
+    [
+      'regler/vederlag.ts',
+      'spor/vederlag/format.ts',
+      'spor/vederlag/frysing.ts',
+      'spor/vederlag/kommando.ts',
+      'spor/vederlag/tekst.ts',
+      'spor/vederlag/utledning.ts',
+    ],
+  ],
   // KA-U54, KA-U64, KA-U68, OV-U115 punkt 5: svaret på en kravpost etter en beregningsregel.
   [
     'Kravpost',

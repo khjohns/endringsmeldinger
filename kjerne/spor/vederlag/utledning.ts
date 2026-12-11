@@ -51,6 +51,7 @@ import {
 } from '../poster/utledning.ts';
 import {
   erKravpostvarselhjemmel,
+  etterBeregningsregel,
   type Krav,
   type Kravpost,
   type Kravpostvarselet,
@@ -543,7 +544,7 @@ function kravpoststandpunktetStrider(
   // OV-U115 punkt 5, OV-U106: en post etter en beregningsregel har ikke et beløp i svaret.
   if (p.art === 'beloep' && p.godkjent !== undefined) {
     const post = p.saerskilt ? saerskilt : poster.get(p.gjelder!);
-    return post && post.oppgjoersform !== 'tilbud'
+    return post && etterBeregningsregel(post)
       ? 'standpunktet til beløpet har et beløp for en kravpost etter en beregningsregel'
       : null;
   }
