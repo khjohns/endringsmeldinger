@@ -229,6 +229,27 @@ describe('det som mangler, er det kjernen sier er påkrevd og ubesvart (#2025)',
     expect(felt.value).toBe('12345678901234567');
   });
 
+  it('«Ferdig» på en besvart kravpost åpner neste ubesvarte kravpost (#2862)', async () => {
+    const journal = skrevet(svikt.slice(0, -1), 'TE', {
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: {
+        kravposter: [
+          { beskrivelse: 'Pumping', oppgjoersform: 'tilbud', beloep: 250000 },
+          { beskrivelse: 'Peling', oppgjoersform: 'tilbud', beloep: 100000 },
+        ],
+      },
+      utdypning: 'Tilbud om pumping og peling.',
+    });
+    await svarskjemaet(journal);
+    await radio('Godkjenner fast sum (punkt\u00a034.2.1)');
+    await radio('Hele beløpet');
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    const formen = screen.getAllByRole('group', { name: /oppgjørsform/i }).at(-1)!;
+    expect(formen.closest('li')?.textContent).toMatch(/P2\s+Peling/);
+    expect(document.activeElement).toBe(formen);
+  });
+
   it('lenken til en lukket kravpost åpner den og fokuserer valggruppen (#2183)', async () => {
     const journal = skrevet(svikt.slice(0, -1), 'TE', {
       type: 'krav',
