@@ -7808,8 +7808,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/kommando.ts`,
     endringer: [
       [
-        "    if (!tittel.trim()) feil.push('$.tittel: innlegget har ingen tittel');",
-        "    if (!tittel) feil.push('$.tittel: innlegget har ingen tittel');",
+        "  if (!tittel.trim()) feil.push('$.tittel: innlegget har ingen tittel');",
+        "  if (!tittel) feil.push('$.tittel: innlegget har ingen tittel');",
       ],
     ],
     mal: ['innlegget må ha en tittel og en tekst'],
@@ -7844,7 +7844,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F1377j',
     feilklasse: 'tittelen på innlegget kan ha linjeskift og tabulator (LV-U23)',
     fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [['    else if (/[\\t\\n\\v\\f\\r]/.test(tittel))', '    else if (false)']],
+    endringer: [['  else if (/[\\t\\n\\v\\f\\r]/.test(tittel))', '  else if (false)']],
     mal: ['tittelen står på én linje'],
   },
   {
@@ -8047,8 +8047,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/kommando.ts`,
     endringer: [
       [
-        '    else if (new Set(iSammeSpor.map((s) => s.gjelder)).size !== iSammeSpor.length)',
-        '    else if (false)',
+        '  else if (new Set(iSammeSpor.map((s) => s.gjelder)).size !== iSammeSpor.length)',
+        '  else if (false)',
       ],
     ],
     mal: ['to svar på samme varsel i ett brev avvises'],
@@ -8058,7 +8058,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et svar bare på varselet i et krav står ved siden av et annet svar i samme spor i ett brev (#2451)',
     fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [['    if (iSammeSpor.some((s) => s.bare_varselet))', '    if (false)']],
+    endringer: [['  if (iSammeSpor.some((s) => s.bare_varselet))', '  if (false)']],
     mal: ['et svar bare på varselet i et krav ved siden av et annet svar i sporet også'],
   },
   {
@@ -8257,9 +8257,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F807m',
     feilklasse: 'endringsordren godtas i et brev uten svar på forholdet (D-11 i BF-49)',
     fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [
-      ["    else if (![svar].flat().some((s) => s.spor === 'forhold'))", '    else if (false)'],
-    ],
+    endringer: [["  if (![svar].flat().some((s) => s.spor === 'forhold'))", '  if (false)']],
     mal: ['avvises som form'],
   },
   {

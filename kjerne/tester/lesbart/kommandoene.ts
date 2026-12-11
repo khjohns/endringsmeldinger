@@ -69,7 +69,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/skriving.ts:dokument',
     ],
   ],
-  ['kommandoer/kommando.ts:formfeil(kommando)', 'kommando', 'dato'],
+  ['kommandoer/kommando.ts:datoenIRettingen(kommando)', 'kommando', 'dato'],
   ['Utledning', 'utsagn', 'journal', ['kommandoer/rettingen.ts:lagtTil']],
   ['format/leser.ts', 'rad', 'dokumenterI', ['kommandoer/rettingen.ts:lagtTil']],
   ['Dokument', 'relasjon', 'id', ['kommandoer/rettingen.ts:lagtTil']],
@@ -204,11 +204,17 @@ export const KOMMANDOENE: Lesbar[] = [
       'spor/vederlag/kommando.ts:medVarslene',
     ],
   ],
-  ['kommandoer/kommando.ts:formfeil', 'kommando', 'type spor innhold svar dokumentasjon'],
+  ['kommandoer/kommando.ts:formfeil', 'kommando', 'type'],
+  ['kommandoer/kommando.ts:formenIKravet', 'kommando', 'spor innhold dokumentasjon'],
+  ['kommandoer/kommando.ts:svareneIBrevet', 'kommando', 'svar'],
+  ['kommandoer/kommando.ts:sporeneIRegistreringen', 'kommando', 'spor'],
+  ['kommandoer/kommando.ts:svaretLagtTil', 'kommando', 'svar'],
+  ['kommandoer/kommando.ts:endringsordren', 'kommando', 'svar'],
   // OV-U79: bare et brev har sendemåten, også i varselet i fristkravet.
-  ['kommandoer/kommando.ts:formfeil(kommando)', 'kommando', 'varsel'],
+  ['kommandoer/kommando.ts:beskrivelsen(kommando)', 'kommando', 'varsel'],
+  ['kommandoer/kommando.ts:sendemaatenForVarselet(kommando)', 'kommando', 'varsel'],
   // MM-U47 punkt 2 og designdelen: innlegget har en tittel og en tekst.
-  ['kommandoer/kommando.ts:formfeil(kommando)', 'kommando', 'tittel utdypning'],
+  ['kommandoer/kommando.ts:formenIInnlegget(kommando)', 'kommando', 'tittel utdypning'],
   // MM-U47, designdelen: tittelen parten skrev, fryses i brevet, og ingen regel leser den.
   ['Kommando', 'kommando', 'tittel', ['kommandoer/skriving.ts:skriv']],
   // MM-U47 punkt 2: innlegget viser til et brev i saken, ikke rettingen etter OV-U18. OV-U18 og
@@ -341,7 +347,7 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['Utledning', 'relasjon', 'sammeKorrespondanse', ['utledning/utled.ts:utled']],
   // OV-U16, OV-U79: en beskrivelse med bare mellomrom er ingen beskrivelse.
-  ['kommandoer/kommando.ts:formfeil(k)', 'kommando', 'beskrivelse'],
+  ['kommandoer/kommando.ts:beskrivelsen(k)', 'kommando', 'beskrivelse'],
   ['kommandoer/kommando.ts:sendemaatefeil(k)', 'kommando', 'korrespondansetype'],
   // OV-U79, arbeidsvalget 2 A i #807: sendemåten for et brev lagt til.
   ['kommandoer/kommando.ts:korrespondansefeil(k)', 'kommando', 'korrespondansetype'],
@@ -523,7 +529,7 @@ export const KOMMANDOENE: Lesbar[] = [
   // OV-U104: sammenlikningene samme dag.
   ['Utledning.sendtSammeDag', 'relasjon', 'element med'],
   // OV-U80: et registrert svar har ingen tekst fra løsningen.
-  ['Svarutkast', 'kommando', 'utdypning utdypninger', ['kommandoer/kommando.ts:formfeil']],
+  ['Svarutkast', 'kommando', 'utdypning utdypninger', ['kommandoer/kommando.ts:svaretLagtTil']],
   // OV-U98: en registrering godtas bare når utledningen gir den virkning.
   ['Utledning', 'relasjon', 'utenVirkning', ['kommandoer/skriving.ts:skriv']],
   ['Dokument', 'relasjon', 'id', ['utledning/registreringen.ts:registreringenStrider.dag']],
@@ -654,7 +660,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:kontrollerSvar',
       'kommandoer/nyttelast.ts:nyttelastkontroll',
       // #2451.
-      'kommandoer/kommando.ts:formfeil',
+      'kommandoer/kommando.ts:svareneIBrevet',
     ],
   ],
   // VS-U96 punkt 33 og 38: kjeden svarene bare på varselet står i.
