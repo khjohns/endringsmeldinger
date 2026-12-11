@@ -27,14 +27,7 @@ import Vederlagskrav from '#lib/components/varden/Vederlagskrav.svelte';
 import Lagttilmerknader from '#lib/components/varden/Lagttilmerknader.svelte';
 import type { Korrespondansevalg } from '#lib/components/varden/korrespondansen.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
-import {
-  FORHOLDET,
-  HOVEDLINJER,
-  KRAVSKJEMA,
-  LEGG_TIL,
-  SAKEN,
-} from '#lib/components/varden/tekster/index.ts';
-import { kalenderdager } from '#lib/components/varden/tekster/format.ts';
+import { FORHOLDET, HOVEDLINJER, LEGG_TIL, SAKEN } from '#lib/components/varden/tekster/index.ts';
 import {
   brevene,
   klarOverForholdet,
@@ -424,7 +417,7 @@ describe('kravet lagt til (OV-U80, OV-U98)', () => {
     expect(within(rad).queryByText('Gis i dette brevet.')).toBeNull();
     expect(
       within(rad).getByText(
-        KRAVSKJEMA.dagerEtterKlarOver(kalenderdager(klarOver.dato, '2026-10-16'), klarOver.dato)
+        '15 kalenderdager etter at totalentreprenøren ble klar over forholdet 1. oktober 2026'
       )
     ).toBeTruthy();
     expect(screen.queryByText('I dag når du sender')).toBeNull();

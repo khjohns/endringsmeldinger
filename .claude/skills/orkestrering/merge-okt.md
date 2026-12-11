@@ -18,7 +18,7 @@ kostet om lag 1 dollar i merge-økta (#1065).
   (`… | tail`) er exit-koden den til `tail` (#2661, #2672): les sluttlinja, eller kjør uten
   pipe når exit-koden brukes. Feilinnføringene, som ikke er påkrevde, med én bakgrunnskommando
   som poller `check-runs` på committen, ikke med `sleep` i forgrunnen;
-- merger med hele SHA-en (`expectedHeadSha`) og skriver merge-kommentaren, med det
+- merger med hele SHA-en (`-f sha=<SHA>`) og skriver merge-kommentaren, med det
   kontrollen i punkt 4 ga for unntaket for tekst og feilinnføringene.
 
 Gjennomgangen av PR-en, funnene, godkjenningen fra oppdragsgiver og spørsmålene er

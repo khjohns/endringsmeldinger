@@ -321,7 +321,7 @@ function saerskiltsvaret(s: Saerskiltvalg, post: Produktivitetspost) {
 }
 
 /** Om BH tar stilling til varselet etter § 34.1.2 (OV-U15), med kjernens predikat. */
-export const spoerOmHovedvarselet = (
+const spoerOmHovedvarselet = (
   u: Utledning,
   regler: Regelsett,
   paaberopelse = u.spor.forhold.gjeldendeKrav
@@ -687,7 +687,7 @@ const justeringIPosten = (v: Varslenesvalg, p: VarseletIPosten): boolean | null 
   p.hjemmel === '34.3.3' ? postvarselvalget(v, p.post.id).godtarJustering : null;
 
 /** Kravpostene svaret har et standpunkt til, i rekkefølgen i kravet. */
-export const besvartePoster = (v: Varslenesvalg, poster: readonly VarseletIPosten[]) =>
+const besvartePoster = (v: Varslenesvalg, poster: readonly VarseletIPosten[]) =>
   poster.filter((p) => varseletIPosten(v, p) !== null || justeringIPosten(v, p) !== null);
 
 /**
