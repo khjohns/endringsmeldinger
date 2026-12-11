@@ -508,15 +508,15 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
         (c) => !c.closest('tr')?.classList.contains('sum')
       );
 
-    // Før byggherren har svart: tabellen med P2 står rett over lista for P1.
+    // Før byggherren har svart: lista har P1, og tabellen har bare P2 (U-13).
     await vis([PAABEROPELSE, krav]);
     let kort = within(screen.getByRole('region', { name: 'Kravet og svaret' }));
     expect(kort.getByText('Post', { selector: 'dt' }).nextElementSibling?.textContent).toBe(p1);
     expect(rader(kort).map((c) => c.textContent)).toEqual([expect.stringContaining(p2)]);
     expect(kort.getByRole('table', { name: 'Per post' }).textContent).not.toContain(p1);
 
-    // Etter svaret: tabellen slik brevet har den, med begge radene, og oppgjørsformen «Regningsarbeid»
-    // i cellen for P1. Bare lista for regningsarbeid navngir posten før oppgjørsformen (U-4, U-13).
+    // Etter svaret: tabellen slik brevet har den, med begge radene og «Regningsarbeid» i raden for P1
+    // (U-14). Lista har fortsatt P1.
     cleanup();
     await vis([
       PAABEROPELSE,
