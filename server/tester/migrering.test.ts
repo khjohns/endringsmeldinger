@@ -16,7 +16,6 @@ import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { opprettPool } from '../datalag.ts';
 import {
-  avvik,
   delPaaGo,
   egenKonfig,
   lesMigrasjoner,
@@ -24,6 +23,7 @@ import {
   migrer,
   MigreringAvvist,
   somSetning,
+  vurder,
   type Migrasjon,
 } from '../migrering.ts';
 import { katalog, opprettMigrertTestbase } from './sqlserver_migrert.ts';
@@ -175,23 +175,23 @@ describe('kontrollen mot historikken', () => {
 
   it('godtar uendrede anvendte filer og nye filer etter dem', () => {
     const [a, b] = [fil('20260101000000'), fil('20260102000000')];
-    expect(avvik([anvendt(a)], [a, b])).toEqual([]);
+    expect(vurder([anvendt(a)], [a, b]).funn).toEqual([]);
   });
 
   it('avviser en anvendt fil med en annen sum', () => {
     const a = fil('20260101000000');
-    expect(avvik([anvendt(a)], [{ ...a, sha256: 'y' }])).toEqual([
+    expect(vurder([anvendt(a)], [{ ...a, sha256: 'y' }]).funn).toEqual([
       `${a.filnavn} er endret etter at den ble anvendt.`,
     ]);
   });
 
   it('avviser en anvendt fil som ikke finnes', () => {
-    expect(avvik([anvendt(fil('20260101000000'))], [])).toHaveLength(1);
+    expect(vurder([anvendt(fil('20260101000000'))], []).funn).toHaveLength(1);
   });
 
   it('avviser en ny fil foran en anvendt', () => {
     const [a, b] = [fil('20260101000000'), fil('20260102000000')];
-    expect(avvik([anvendt(b)], [a, b])).toEqual([
+    expect(vurder([anvendt(b)], [a, b]).funn).toEqual([
       `${a.filnavn} er ikke anvendt og kommer foran ${b.versjon}, som er anvendt.`,
     ]);
   });

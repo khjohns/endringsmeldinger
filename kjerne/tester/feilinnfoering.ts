@@ -6653,9 +6653,14 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2177k',
     feilklasse:
-      'oppgivelsen i svaret på kravposten gjengir innsigelsen i svaret på varselet med andre ord enn brevet brukte (MM-U50, VS-U77 punkt 31, #2177)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['iSvaretPaaVarselet ? ORD.komForSent : forSent', 'forSent']],
+      'oppgivelsen i svaret på kravposten gjengir innsigelsen i svaret på varselet med andre ord enn brevet brukte (MM-U50, VS-U121, #2177, #2863)',
+    fil: `${K}/frosset/ordlyd.ts`,
+    endringer: [
+      [
+        'om at ${om} ${forSent}${iParentes(hjemmel)}',
+        'om at ${om} ikke ble gitt eller kom for sent${iParentes(hjemmel)}',
+      ],
+    ],
     mal: ['svaret på kravposten etter punkt 34.4 kan gi opp innsigelsen'],
   },
   {
@@ -6710,15 +6715,17 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2177g',
     feilklasse:
-      'svaret på varselet etter § 34.4 sier at varselet «ikke ble gitt», som bare svaret på kravposten sier (VS-U77 punkt 31, #2177)',
+      'svaret på kravposten sier at varselet etter § 34.4 «ikke ble gitt eller kom for sent», enda kravet er varselet for posten (VS-U96 punkt 22, VS-U121, #2863)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        "    p.hjemmel === '34.4' && !bareVarselet && poster.some((x) => x.id === p.gjelder)",
-        "    p.hjemmel === '34.4' && !bareVarselet",
+        "  return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, forSent, iTeksten);",
+        "  return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, p.hjemmel === '34.4' ? ORD.ikkeGittEllerForSent : forSent, iTeksten);",
       ],
     ],
-    mal: ['etter punkt 34.4 sier brevet at varselet kom for sent'],
+    mal: [
+      'når kravet er varselet for posten, sier svaret på kravposten at varselet etter punkt 34.4 kom for sent',
+    ],
   },
   {
     id: 'F2177h',
@@ -8012,15 +8019,98 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2456m',
     feilklasse:
-      'svaret bare på varselet etter punkt 34.4 sier at varselet «ikke ble gitt», som bare svaret på kravposten sier (VS-U96 punkt 31 og 38, #2456)',
+      'oppgivelsen av innsigelsen etter punkt 34.4 sier at varselet «ikke ble gitt eller kom for sent», enda kravet er varselet for posten (VS-U96 punkt 22, VS-U121, #2863)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        "    p.hjemmel === '34.4' && !bareVarselet && poster.some((x) => x.id === p.gjelder)",
-        "    p.hjemmel === '34.4' && poster.some((x) => x.id === p.gjelder)",
+        '      foer && betegnelse ? ordeneIBrevet(j, foer, betegnelse) : forSent,',
+        '      ORD.ikkeGittEllerForSent,',
       ],
     ],
-    mal: ['byggherren svarer bare på varselet for postene'],
+    mal: [
+      'VS-U63: har byggherren gjort gjeldende at varselet etter punkt 34.4 kom for sent, er «i tide»',
+    ],
+  },
+  {
+    id: 'F2863a',
+    feilklasse:
+      'svaret på kravposten sier at varselet etter § 34.4 kom for sent, enda løsningen ikke har registrert noe varsel for posten (VS-U121, OV-U120 vilkår 3, #2863)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        "    p.hjemmel === '34.4' && saken.utenRegistrertVarsel.includes(p.gjelder)",
+        '    false && saken.utenRegistrertVarsel.includes(p.gjelder)',
+      ],
+    ],
+    mal: [
+      'uten registrert varsel for P1 sier svaret at varselet ikke ble gitt eller kom for sent',
+      'uten registrert varsel for P1 gir svaret opp innsigelsen',
+    ],
+  },
+  {
+    id: 'F2863c',
+    feilklasse:
+      'oppgivelsen av innsigelsen etter punkt 34.4 sier at varselet kom for sent, enda løsningen ikke har registrert noe varsel for posten (VS-U121, VS-U63, #2863)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        '      foer && betegnelse ? ordeneIBrevet(j, foer, betegnelse) : forSent,',
+        '      ORD.komForSent,',
+      ],
+    ],
+    mal: ['uten registrert varsel for P1 gir svaret opp innsigelsen'],
+  },
+  {
+    id: 'F2863d',
+    feilklasse:
+      'oppgivelsen gjengir innsigelsen etter punkt 34.4 med ordene for saken nå, ikke ordene i brevet den ble gjort gjeldende i (MM-U50, VS-U121, #2863)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        '      foer && betegnelse ? ordeneIBrevet(j, foer, betegnelse) : forSent,',
+        '      forSent,',
+      ],
+    ],
+    mal: ['oppgivelsen gjengir innsigelsen med ordene i brevet den ble gjort gjeldende i'],
+  },
+  {
+    id: 'F2863e',
+    feilklasse:
+      'oppgivelsen av en innsigelse i et svar sendt utenfor løsningen sier bare «kom for sent», enda ordene i svaret ikke er kjent (MM-U50, VS-U121, #2863)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      ['  if (!tekst) return ORD.ikkeGittEllerForSent;', '  if (!tekst) return ORD.komForSent;'],
+    ],
+    mal: ['oppgivelsen av en innsigelse i et svar sendt utenfor løsningen'],
+  },
+  {
+    id: 'F2863f',
+    feilklasse:
+      'en beskrivelse TE har skrevet, styrer ordene oppgivelsen gjengir innsigelsen med (MM-U50, VS-U121, #2863)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        '`gjeldende at ${ORD.forPosten(v, betegnelse)} ${ORD.ikkeGittEllerForSent}`',
+        '`for ${betegnelse} ${ORD.ikkeGittEllerForSent}`',
+      ],
+    ],
+    mal: ['også når beskrivelsen av kravposten har ordene'],
+  },
+  {
+    id: 'F2863b',
+    feilklasse:
+      'skrivingen fører kravpostene med et registrert varsel som poster uten varsel (VS-U121, VS-U96 punkt 22, #2863)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        '    varseletForKravposten(naa, krav, p.gjelder) === undefined',
+        '    varseletForKravposten(naa, krav, p.gjelder) !== undefined',
+      ],
+    ],
+    mal: [
+      'uten registrert varsel for P1 sier svaret at varselet ikke ble gitt eller kom for sent',
+      'viser ingen kravpost til et varsel, er det eldre kravet varselet for P1',
+    ],
   },
   {
     id: 'F2456n',
@@ -9050,10 +9140,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'flervarselskjemaet etterspør ikke standpunktet til selve varselet (VS-U100)',
     fil: 'src/lib/components/varden/Varselbrevsvar.svelte',
     endringer: [
-      [
-        "omJustering ||\n          ((v.hjemmel === '34.1.3' || v.hjemmel === '34.4') && x.hovedvarseletITide != null)",
-        'omJustering',
-      ],
+      ["tekst: ubesvart(lag, 'varslet_i_tide') ? SKJEMA.manglerITide : null,", 'tekst: null,'],
     ],
     mal: [
       'bare standpunkt etter punkt 34.1.2 i svaret på punkt 34.4 gir beskjed om at varselet må besvares',
@@ -10666,6 +10753,69 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['i utkastet gjelder beløpet for den særskilte posten hvis innsigelsen ikke fører frem'],
   },
+  {
+    id: 'F2840a',
+    feilklasse:
+      'varselet for posten etter § 34.3.3 er påkrevd i skjemaet for svaret bare på varslene i kravet, der kjernen bare krever justeringen (VS-U57, #2840)',
+    fil: `${K}/kommandoer/lag.ts`,
+    endringer: [
+      [
+        '      (x) => (x.gjelder !== undefined && !iSvaret.has(x.gjelder)) || !mangler(grunn(tommeFeil, x))',
+        '      (x) => x.gjelder !== undefined && !iSvaret.has(x.gjelder)',
+      ],
+    ],
+    mal: ['for posten etter punkt 34.3.3 er varselet valgfritt og justeringen påkrevd'],
+  },
+  {
+    id: 'F2840b',
+    feilklasse:
+      'kontrollen av svaret bare på varslene i kravet stopper ved den første posten, så skjemaet viser ikke det som mangler i de andre (#2840)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        '  for (const { post, svar } of svarene) {',
+        '  for (const { post, svar } of svarene.slice(0, 1)) {',
+      ],
+    ],
+    mal: ['det som mangler i to poster, står for begge'],
+  },
+  {
+    id: 'F2840c',
+    feilklasse:
+      'skjemaet for svaret bare på varslene i kravet leser ikke feilene for kravposten, så ingenting mangler (#2840)',
+    fil: `${K}/kommandoer/lag.ts`,
+    endringer: [
+      [
+        '      : feil[`${betegnelsen.get(x.gjelder)}.${x.spoersmaal}`];',
+        '      : feil[x.spoersmaal];',
+      ],
+    ],
+    mal: [
+      'kontrollsak: svaret på posten etter punkt 34.3.3 med bare varselet mangler justeringen',
+      'det som mangler i to poster, står for begge',
+    ],
+  },
+  {
+    id: 'F2840d',
+    feilklasse:
+      'svaret bare på varslene i kravet uten noen post mangler ikke en post i skjemaet (VS-U96 punkt 38, #2840)',
+    fil: `${K}/kommandoer/lag.ts`,
+    endringer: [['    utenPost: mangler(feil.kravposter),', '    utenPost: false,']],
+    mal: ['uten noen post mangler svaret en post'],
+  },
+  {
+    id: 'F2840e',
+    feilklasse:
+      'skjemaet for svaret bare på varslene i kravet krever ikke justeringen for posten etter § 34.3.3 (VS-U96 punkt 30, #2840)',
+    fil: 'src/lib/components/varden/Varslenesvar.svelte',
+    endringer: [
+      [
+        "tekst: ubesvart(lag, 'godtar_justering', p.post.id) ? SKJEMA.manglerJustering : null,",
+        'tekst: null,',
+      ],
+    ],
+    mal: ['må justeringen også besvares (VS-U96 punkt 30)'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
@@ -10702,6 +10852,7 @@ function testnavn(): Test[] {
         'sprakprove/kjernelagring/',
         'src/lib/kjernesak/__tests__/eldrekravvarsel.test.ts',
         'src/lib/components/varden/__tests__/Varselbrevsvar.test.ts',
+        'src/lib/components/varden/__tests__/Varslenesvar.test.ts',
         // vitest 5 leser filene statisk og ser ikke testene hjelpefunksjonene registrerer.
         '--staticParse=false',
         `--json=${ut}`,

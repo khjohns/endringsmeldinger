@@ -83,9 +83,9 @@ const RESTTID_FOER_ENDRING_MS = 20_000;
  * gjerne i sekunder, og leasen holder lenge nok (#877 p15, #926).
  */
 export const PAUSE_FOER_NY_REGISTRERING_MS = 5_000;
-export const POLLEINTERVALL_MS = 10_000;
+const POLLEINTERVALL_MS = 10_000;
 /** Hvor ofte løkka sletter utløpte sesjoner og innloggingsforsøk (#1059). */
-export const RYDDEINTERVALL_MS = 15 * 60_000;
+const RYDDEINTERVALL_MS = 15 * 60_000;
 
 interface Jobbrad {
   korrelasjons_id: string | null;

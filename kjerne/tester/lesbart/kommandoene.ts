@@ -665,6 +665,8 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:revisjonen',
       // #2451.
       'kommandoer/kommando.ts:svareneIBrevet',
+      // #2840.
+      'kommandoer/lag.ts:lagForSvaretBarePaaVarslene',
     ],
   ],
   // VS-U96 punkt 33 og 38: kjeden svarene bare på varselet står i.
@@ -676,6 +678,7 @@ export const KOMMANDOENE: Lesbar[] = [
     [
       'kommandoer/standpunkter.ts:standpunkter',
       'kommandoer/nyttelast.ts:kontrollerSvaretPaaVarselet',
+      'kommandoer/lag.ts:lagForSvaretBarePaaVarslene',
     ],
   ],
   [
@@ -710,6 +713,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'relasjon',
     'svaretsVarsel',
     [
+      'kommandoer/lag.ts:lagForSvaretBarePaaVarslene',
       'kommandoer/avvisning.ts:handlingsnoekler.paaVarselet',
       'kommandoer/nyttelast.ts:kontrollerSvar',
       'kommandoer/nyttelast.ts:svarbrevet',
@@ -859,7 +863,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'Sporsskriving',
     'kommando',
-    'kravinnhold handlingen postvarsler varseletISvaret kontekstsperre saksperre',
+    'kravinnhold handlingen postvarsler varseletISvaret utenRegistrertVarsel kontekstsperre saksperre',
     ['kommandoer/skriving.ts'],
   ],
   // VS-U51, VS-U53: skrivingen gir sporet stegene for en handling med flere rader.
@@ -964,7 +968,7 @@ export const KOMMANDOENE: Lesbar[] = [
     [
       // Leserne i kommandoen før flyttingen til utledningen (VS-U81).
       'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
-      'spor/vederlag/kommando.ts:vurderingeneISvaretBarePaaVarselet',
+      'spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet',
       'spor/vederlag/kommando.ts:innsigelseneEtter344',
       'spor/vederlag/kommando.ts:oppgivelseUtenInnsigelse',
       'spor/vederlag/kommando.ts:lagIVederlaget',
@@ -1023,6 +1027,15 @@ export const KOMMANDOENE: Lesbar[] = [
     'regelsett',
     'varselet.varslet_i_tide varselet.godtar_justering varselet.hovedkrav_varslet_i_tide',
   ],
+  // #2840: utkastflaten for svaret bare på varslene i kravet leser feltene i `feil` som
+  // `feilIVurderingeneBarePaaVarselet` fører, og kravpostene i utkastet.
+  [
+    'kommandoer/lag.ts:lagForSvaretBarePaaVarslene.grunn(feil)',
+    'regelsett',
+    'varselet.varslet_i_tide varselet.godtar_justering varselet.hovedkrav_varslet_i_tide varslet_i_tide godtar_justering hovedkrav_varslet_i_tide *',
+  ],
+  ['kommandoer/lag.ts:lagForSvaretBarePaaVarslene(feil)', 'regelsett', 'kravposter'],
+  ['kommandoer/lag.ts:lagForSvaretBarePaaVarslene', 'kommando', 'kravposter gjelder'],
   // #1925: et ubesvart spørsmål i svarutkastet regnes som besvart uten innsigelse (S1-A).
   [
     'spor/frist/kommando.ts:utfylt',
@@ -1079,7 +1092,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'spor/vederlag/kommando.ts:ugyldigIVederlaget',
       'spor/vederlag/kommando.ts:feilIOppgjoersformen',
       'spor/vederlag/kommando.ts:oppgivelseUtenInnsigelse',
-      'spor/vederlag/kommando.ts:vurderingeneISvaretBarePaaVarselet',
+      'spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet',
       'spor/forhold/kommando.ts:lagIForholdet',
       'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
       'spor/frist/kommando.ts:feilIVurderingenePaaFristvarselet',

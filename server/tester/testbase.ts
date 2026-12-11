@@ -392,19 +392,6 @@ export const PAABEROPELSE = {
   utdypning: 'Byggherren har pålagt en annen fundamentering.',
 };
 
-/**
- * Koden og løpenummeret saken har, eller dem sakens første brev fra løsningen vil få, for
- * siden, slik brevkontrollen leser dem (LV-U46). Uten sak: det neste for en ny sak.
- */
-export async function sakskodeFor(
-  o: Oppsett,
-  sakId: string = randomUUID(),
-  side: 'TE' | 'BH' = 'TE'
-): Promise<{ kode: 'koe' | 'eo'; loepenummer: number }> {
-  const { kode, loepenummer } = await brevgrunnlagFor(o, sakId, side);
-  return { kode, loepenummer };
-}
-
 export async function brevgrunnlagFor(o: Oppsett, sakId: string, side: 'TE' | 'BH' = 'TE') {
   const [bruker, team] = side === 'TE' ? [o.te, o.prosjekt.teTeam] : [o.bh, o.prosjekt.bhTeam];
   return lesNesteSakskode(

@@ -139,8 +139,9 @@ export const UTLEDNINGEN: Lesbar[] = [
     'varseletGjelderOgsaa3412',
     [
       'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
-      'spor/vederlag/kommando.ts:vurderingeneISvaretBarePaaVarselet',
+      'spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet',
       'kommandoer/lag.ts:stiltePaaVarselet',
+      'kommandoer/lag.ts:lagForSvaretBarePaaVarslene',
     ],
   ],
   // VS-U96 punkt 33: svarene på kravene sendt til og med dagen, som sperrer svaret på varselet.
@@ -270,6 +271,8 @@ export const UTLEDNINGEN: Lesbar[] = [
       'spor/vederlag/kommando.ts:kravpostvarslerIBrevet',
       // VS-U113: svaret bare på varselet sendes fra løsningen.
       'spor/vederlag/kommando.ts:varselForKravposteneISvaret',
+      // VS-U121: svaret på kravet sendes fra løsningen.
+      'spor/vederlag/kommando.ts:utenRegistrertVarsel',
       'spor/vederlag/kommando.ts:kravetErDetFoersteVarselet',
       'spor/vederlag/kommando.ts:kunnskapsdatoen',
       // MM-U70: datoen for varselet et krav viser til, etter TEs rettinger.
@@ -314,7 +317,11 @@ export const UTLEDNINGEN: Lesbar[] = [
     'spor/vederlag/utledning.ts',
     'relasjon',
     'varseletForKravposten',
-    ['utledning/utled.ts:utledSporene', 'spor/vederlag/kommando.ts:varselForKravposteneISvaret'],
+    [
+      'utledning/utled.ts:utledSporene',
+      'spor/vederlag/kommando.ts:varselForKravposteneISvaret',
+      'spor/vederlag/kommando.ts:utenRegistrertVarsel',
+    ],
   ],
   ['utledning/kontroller.ts:kontrollerRettingene(elementer)', 'relasjon', '*'],
   [

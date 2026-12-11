@@ -782,7 +782,7 @@ export function kontrollerInnsigelsenSomStaar(
 
 /**
  * VS-U63 (VS-U77 punkt 31): for varselet etter § 34.4 tilbys ikke «i tide». Byggherren kan bare
- * gi opp innsigelsen om at varselet for kravposten ikke ble gitt eller kom for sent, og
+ * gi opp innsigelsen mot varselet for kravposten (VS-U121), og
  * `varslet_i_tide: true` er da oppgivelsen. `innsigelsenStaar` er at byggherrens siste
  * standpunkt til varselet for posten før svaret gjorde den gjeldende. Kontrollen leser saken og
  * gjøres av kommandoen, ikke av utregningen (`kontrollerOppgjoersformen`). Feilen står på
@@ -797,6 +797,6 @@ export function kontrollerOppgivelsenEtter344(
   if (post.oppgjoersform === 'regningsarbeid' && p.varslet_i_tide === true && !innsigelsenStaar)
     throw new UgyldigVurdering({
       [`${navn}.varslet_i_tide`]:
-        'byggherren har ikke gjort gjeldende at varselet etter punkt 34.4 for kravposten ikke ble gitt eller kom for sent, så det er ingen innsigelse å gi opp',
+        'byggherren har ikke gjort gjeldende noen innsigelse mot varselet etter punkt 34.4 for kravposten, så det er ingen innsigelse å gi opp',
     });
 }
