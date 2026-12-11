@@ -363,7 +363,7 @@ export const BEGRUNNELSE = 'Byggherrens begrunnelse.';
 /** «Ja» på § 34.2.2 og § 33.6.1 står i brevet uten å ordnes, som byggherren sa det (#341, LV-U3). */
 // LV-U31 og LV-U32: setningen når byggherren godkjenner oppgjør som fast sum.
 export const METODE_JA =
-  'Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.';
+  'Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som ellers fremgår av svaret i dette brevet.';
 /** LV-U34 og LV-U41: innledningen i svaret på vederlagskravet i brev 2. */
 export const INNLEDNING_VEDERLAG =
   'Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-02 av 3. oktober 2026. Beløpene i brevet er eks. mva.';

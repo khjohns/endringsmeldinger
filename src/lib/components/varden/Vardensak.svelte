@@ -687,10 +687,12 @@
     melding = null;
   }
 
-  async function tilForholdet() {
-    velgSpor('forhold');
+  /** Lenken til et spor flytter fokus til overskriften på siden, så tastaturet ikke mister plassen. */
+  async function aapneSporet(s: Spor) {
+    velgSpor(s);
     await fokuser(() => arbeidsflate?.querySelector<HTMLElement>('h2[tabindex="-1"]'));
   }
+  const tilForholdet = () => aapneSporet('forhold');
 
   async function proevIgjen() {
     proever = true;
@@ -1933,7 +1935,7 @@
             nySak={valgt === 'forhold' && kjernesak.handlinger.includes('krav:forhold')
               ? nySakLenke
               : undefined}
-            onspor={velgSpor}
+            onspor={aapneSporet}
             {sakslenke}
             onkorriger={(gjelder) => {
               melding = null;
