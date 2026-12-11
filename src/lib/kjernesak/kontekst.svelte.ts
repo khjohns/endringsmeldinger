@@ -285,6 +285,12 @@ export function lagKjernesak(valg: Kjernesakvalg) {
   let leveringenFoelges = false;
   let leveringsforsoek = 0;
   let leveringstidtaker: ReturnType<typeof setTimeout> | undefined;
+  let lagredeLastinger = 0;
+
+  function stoppLeveringen() {
+    clearTimeout(leveringstidtaker);
+    leveringstidtaker = undefined;
+  }
 
   function foelgLeveringen() {
     if (!leveringenFoelges || leveringstidtaker !== undefined || !venterPaaLevering(sak)) return;
@@ -293,16 +299,18 @@ export function lagKjernesak(valg: Kjernesakvalg) {
   }
 
   async function hentLeveringen() {
+    leveringstidtaker = undefined;
     leveringsforsoek++;
     const nr = lastinger;
+    const lagret = lagredeLastinger;
     try {
       const hentet = await hentLeveringsoppdrag(sakId, valg.prosjektId);
-      // En lasting som startet etter denne, har nyere opplysninger.
-      if (nr === lastinger && sak) sak.leveringsoppdrag = hentet.leveringsoppdrag;
+      // En lasting som startet eller ble lagret mens denne ventet, kan ha nyere opplysninger.
+      if (nr === lastinger && lagret === lagredeLastinger && sak)
+        sak.leveringsoppdrag = hentet.leveringsoppdrag;
     } catch {
       // Et forsøk som feiler, teller mot taket.
     }
-    leveringstidtaker = undefined;
     foelgLeveringen();
   }
 
@@ -312,8 +320,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     foelgLeveringen();
     return () => {
       leveringenFoelges = false;
-      clearTimeout(leveringstidtaker);
-      leveringstidtaker = undefined;
+      stoppLeveringen();
     };
   });
 
@@ -365,7 +372,9 @@ export function lagKjernesak(valg: Kjernesakvalg) {
       utdatert = null;
       // Et usikkert utfall står til «Prøv igjen» har fått svar (#816).
       feil = staaende();
+      lagredeLastinger++;
       leveringsforsoek = 0;
+      stoppLeveringen();
       foelgLeveringen();
       return true;
     } catch (e) {

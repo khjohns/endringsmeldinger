@@ -156,6 +156,39 @@ describe('leveringen til Catenda etter sending (#2856)', () => {
     stopp();
   });
 
+  it('lar ikke et sent svar fra hentingen overskrive en lasting som ble lagret mens den ventet (review av #2868)', async () => {
+    const ventende: ((s: LastetKjernesak) => void)[] = [];
+    const hent = vi
+      .fn()
+      .mockResolvedValueOnce(svar([oppdrag()]))
+      .mockImplementation(() => new Promise((ok) => ventende.push(ok)));
+    const { kjernesak, stopp } = await lesSaken(hent);
+
+    const lastingen = kjernesak.last();
+    await vent(LEVERINGSPAUSENE_MS[0]);
+    expect(ventende).toHaveLength(2);
+    const [svarPaaLastingen, svarPaaHentingen] = ventende;
+    svarPaaLastingen(svar([oppdrag({ levert: LEVERT })]));
+    await lastingen;
+    svarPaaHentingen(svar([oppdrag()]));
+    await vent(0);
+    expect(kjernesak.sak?.leveringsoppdrag[0].levert).toBe(LEVERT);
+    stopp();
+  });
+
+  it('begynner med den første pausen når saken lastes mens en lang pause går (review av #2868)', async () => {
+    const hent = vi.fn().mockResolvedValue(svar([oppdrag()]));
+    const { kjernesak, stopp } = await lesSaken(hent);
+    const foerSiste = LEVERINGSPAUSENE_MS.slice(0, -1);
+    await vent(foerSiste.reduce((a, b) => a + b, 0));
+    expect(hent).toHaveBeenCalledTimes(1 + foerSiste.length);
+
+    await kjernesak.last();
+    await vent(LEVERINGSPAUSENE_MS[0]);
+    expect(hent).toHaveBeenCalledTimes(1 + foerSiste.length + 2);
+    stopp();
+  });
+
   it('henter leveringen etter et nytt brev, også når taket er nådd for det forrige', async () => {
     const hent = vi.fn().mockResolvedValue(svar([oppdrag()]));
     const send = vi
