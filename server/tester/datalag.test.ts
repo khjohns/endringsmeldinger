@@ -925,17 +925,32 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('transaksjonshjelperen mot SQL Server (#4
       expect(feil).toBe(vranglaas);
     });
 
-    it('fristen utløper før arbeidet kaster 1205: FristUtloept, og arbeidet kjøres én gang', async () => {
+    // Arbeidet utløser fristen selv, så testen ikke avhenger av hvor lang tid lånet,
+    // BEGIN og konteksten tar mot testbasen (#2799).
+    it('fristen utløper mens arbeidet pågår, før det kaster 1205: FristUtloept, og arbeidet kjøres én gang', async () => {
+      const frist = 29_999;
+      const ekte = globalThis.setTimeout;
+      let utloes: (() => void) | undefined;
+      vi.spyOn(globalThis, 'setTimeout').mockImplementation(((
+        fn: () => void,
+        ms?: number,
+        ...rest: unknown[]
+      ) => {
+        if (ms !== frist) return ekte(fn, ms, ...rest);
+        utloes = fn;
+        return ekte(() => undefined, 0);
+      }) as typeof setTimeout);
       let kall = 0;
       const feil = await transaksjon(
         pool,
         KONTEKST,
         async () => {
           kall++;
-          await new Promise((ok) => setTimeout(ok, 150));
+          if (!utloes) throw new Error('tidtakeren for fristen er ikke satt');
+          utloes();
           throw feilFraBasen(VRANGLAAS);
         },
-        { frist: 100 }
+        { frist }
       ).catch((e: unknown) => e);
       expect(feil).toBeInstanceOf(FristUtloept);
       expect(kall).toBe(1);
