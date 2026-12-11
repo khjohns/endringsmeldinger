@@ -316,8 +316,11 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   med prisnummer har det i parentes i raden. En post med bare et tilbud har bare raden. En post
   etter en beregningsregel har sitt punkt under tabellen, med varselet og anslaget eller
   overslaget. Setningen om tilbudet etter punkt 34.2.1 står sist. Tabellen har navnet fra overskriften over den.
-- **Partens tekst under et punkt** i brevet og PDF-en står i margen som resten av punktet, uten
-  innrykk (#2857). Har punktet låst tekst, står ledeteksten «Begrunnelse» over den, dempet og i halvfet (V4 i
+- **Ingen innrykk på forklaringer.** En forklaring eller begrunnelse står aldri med innrykk eller
+  venstrelinje, i noe brev, verken i visningen eller i PDF-en: partens tekst under et punkt,
+  beskrivelsen av en kravpost og byggherrens begrunnelse står i margen som resten av punktet
+  (oppdragsgiver 11.12 i [#2857](https://github.com/khjohns/endringsmeldinger/issues/2857)).
+- **Partens tekst under et punkt** står i margen. Har punktet låst tekst, står ledeteksten «Begrunnelse» over den, dempet og i halvfet (V4 i
   [prototypen for brevform C](../docs/design/prototyper/brevform-c.html)). Under overskriften
   «Begrunnelse» i kravet og i punktet «Forbehold» er overskriften og løsningens tekst ledeteksten
   (V11, [LV-U81](../docs/plans/vedtak.md#lv-u81)). Et brev uten punkter, som påberopelsen, har

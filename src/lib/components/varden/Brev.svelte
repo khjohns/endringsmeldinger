@@ -412,11 +412,6 @@
   .tekst .lagslinje + p {
     margin-top: var(--spacing-1);
   }
-  /* Kravposten med betegnelsen og en venstrelinje, som i prototype v4 i BF-14 (#1849). */
-  .tekst .postlinje {
-    padding-left: var(--spacing-3);
-    border-left: 2px solid var(--rule-strong-color);
-  }
   .tekst .postlinje b {
     font-weight: 600;
   }
