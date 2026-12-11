@@ -44544,3 +44544,28 @@ Brevteksten og de faste ordene rundt den, altså hilsenen og ledetekstene i brev
 navn = "C"
 tekst = '''
 Hele brevet: Visningen viser den lagrede PDF-en for et levert brev.'''
+
+[[gruppe.vedtak]]
+id = "OV-U139"
+dato = 2026-12-11
+hvem = "oppdragsgiver"
+kilde = ["#1293"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst 11.12 i økta som kartla de gamle issuene. Oppdragsgiver spurte først, ordrett: «1293: hmm ja hvilke andre mekanismer, bortsett fra isolert "retting" slik vi har for noen datoer». Bakgrunnen ordrett: «Punkt 16 i samlevedtaket for vederlagsmetoden, versjon 3 (OV-U115), sier at partene kan endre en beregningsregel de er enige om, «ved uttrykkelig enighet mellom dem, uten trekk og uten avkall». Fram til endringsordren kan totalentreprenøren også sende en ny kravversjon, og byggherren et nytt svar, og visningen viser at det nye avviker fra enigheten. Hvordan den uttrykkelige enigheten oppstår, sier punktet ikke. Beslutningsdelen i OV-U115 lar formen på et forslag stå åpen.» Spørsmålet ordrett: «Skal endringen av en beregningsregel partene er enige om, skje bare gjennom ny kravversjon eller nytt svar, eller ved enighet utenfor løsningen som legges til som brev sendt utenfor løsningen?» Hva valget styrer, ordrett: «A lukker #1293. B gjør #1293 til et designspørsmål med egen bestilling.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 11.12, ordrett: «A».'''
+forhold = [{ art = "presiserer", vedtak = "ov-u115" }]
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Ja. Den uttrykkelige enigheten i punkt 16 registreres når motparten godtar den nye kravversjonen eller det nye svaret, eller når enigheten er gjort utenfor løsningen og lagt til som brev sendt utenfor løsningen. Løsningen har ingen egen handling for forslag og samtykke. Forhold: presiserer OV-U115 punkt 16.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Løsningen får en egen handling der en part foreslår å endre regelen og motparten samtykker, uten ny kravversjon. Akseptfristen, om forslaget binder, flere forslag samtidig, utført arbeid, rigg og drift og brevtekstene avgjøres før handlingen bygges.'''
+forkastet = true
