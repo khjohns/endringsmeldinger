@@ -44513,3 +44513,34 @@ navn = "A"
 tekst = '''
 Er varselet etter punkt 34.4 registrert gitt, står det «kom for sent». Er det ikke registrert gitt, står det «ikke ble gitt eller kom for sent», fordi varselet kan være gitt utenfor løsningen.'''
 anbefalt = true
+
+[[gruppe.vedtak]]
+id = "LV-U100"
+dato = 2026-12-11
+hvem = "oppdragsgiver"
+kilde = ["#2776"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt 11.12 til oppdragsgiver av orkestratoren, etter funnet i #2776 fra reviewet av PR #2775, ordrett: «Spørsmålet til dere er hva som skal stå fast i visningen av et sendt brev:» Anbefalingen, ordrett: «Jeg anbefaler B. Da kan visningen ikke vise andre ord enn brevet som ble sendt (MM-U50), uten at oppsettet må versjoneres.» Oppfølgingsspørsmålene om grensen mellom innhold og formatering ble stilt 11.12 av økta som bygger #2776, gjennom orkestratoren, ordrett: «1. Datoen i brevhodet. Tidspunktet er frosset, men skrivemåten er det ikke. A (anbefalt): Datoen fryses slik brevet skrev den, med ordene, som annet innhold. B: Datoen er formatering. Bare tidspunktet fryses, og skrivemåten følger koden. Anbefaling A: datoen står som ord («11. desember 2026»), og en annen skrivemåte er en annen tekst i brevet.» «2. Logoen og skriften når et sendt brev vises i løsningen. LV-U26 fryser dem for PDF-en, men visningen bruker logoen i dagens pakkeversjon. A (anbefalt): Skriften og logoen er avsenderens profil etter LV-U26, ikke innhold etter dette valget. PDF-en lages med profilen brevet ble sendt med, og visningen viser profilen i dagens versjon. B: Logoen er innhold. Også visningen viser logoen brevet ble sendt med. Anbefaling A: logoen bærer ingen ord brevet sier, og organisasjonen står frosset i hodet.»'''
+valgt = "B"
+svar = '''
+Oppdragsgiver 11.12, ordrett: «B, hvis det innebærer at kun formatering ikke står fast. Alt innhold i hele brevet, inkl hode og hilsen må være fryst.»'''
+forhold = [{ art = "presiserer", vedtak = "lv-u26" }]
+folge = '''
+Etter svaret fryses alt innhold i hele brevet, også hodet og hilsenen, og bare formateringen følger dagens kode. Oppdragsgiver svarte 11.12 på oppfølgingsspørsmålene 1 og 2, ordrett: «A». Etter oppfølgingsspørsmål 1 A fryses datoen slik brevet skrev den. Etter oppfølgingsspørsmål 2 A er skriften og logoen avsenderens profil etter LV-U26, ikke innhold, og visningen viser profilen i dagens versjon. I tråd med [LV-U88](#samlevedtak-brevhodet) punkt 5 og [MM-U60](#samlevedtak-sendte-brev-2) punkt 1. Bygges i #2776.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Bare brevteksten, slik det er i dag. Hilsenen, ledetekstene og oppsettet følger dagens kode, og PDF-en i Catenda er det gjeldende eksemplaret.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+anbefalt = true
+tekst = '''
+Brevteksten og de faste ordene rundt den, altså hilsenen og ledetekstene i brevhodet. De fryses med brevet, slik navnene i brevhodet alt gjør (LV-U64). Oppsettet, som innrykk og avstand, kan fortsatt følge dagens kode.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Hele brevet: Visningen viser den lagrede PDF-en for et levert brev.'''
