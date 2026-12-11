@@ -954,6 +954,49 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     );
   });
 
+  it('oppgivelsen gjengir innsigelsen med ordene i brevet, også når beskrivelsen av kravposten har ordene «ikke ble gitt eller kom for sent» (MM-U50, VS-U121)', () => {
+    const s = sakMed({
+      ...regning,
+      beskrivelse: 'Avklaring av om varselet for P2 ikke ble gitt eller kom for sent',
+    });
+    s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }));
+    const rad = s.send('BH', {
+      type: 'revisjon',
+      erstatter: gjeldende(s).id,
+      svar: svaret(s, { P2: { aksepterer: true, varslet_i_tide: true } }).svar[0],
+    });
+    expect(laast(rad).join(' ')).toMatch(
+      /gir opp innsigelsen i brev .+? om at varselet om regningsarbeid for P2 kom for sent/
+    );
+  });
+
+  it('oppgivelsen av en innsigelse i et svar sendt utenfor løsningen sier «ikke ble gitt eller kom for sent», fordi ordene i svaret ikke er kjent (MM-U50, VS-U121)', () => {
+    const s = sakMed(regning);
+    s.send('BH', {
+      ...svaret(s, {}),
+      svar: [
+        utenFelt(
+          utenFelt(
+            svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }).svar[0]!,
+            'utdypning'
+          ),
+          'utdypninger'
+        ),
+      ],
+      sendt: s.journal.at(-1)!.tidsstempel.slice(0, 10),
+      ...SOM_BREV,
+      dokumentasjon: [randomUUID()],
+    });
+    const rad = s.send('BH', {
+      type: 'revisjon',
+      erstatter: gjeldende(s).id,
+      svar: svaret(s, { P2: { aksepterer: true, varslet_i_tide: true } }).svar[0],
+    });
+    expect(laast(rad).join(' ')).toMatch(
+      /gir opp innsigelsen i .+? om at varselet om regningsarbeid for P2 ikke ble gitt eller kom for sent/
+    );
+  });
+
   it('VS-U63: et svar lagt til som ikke sier noe om varselet etter punkt 34.4, gir ikke opp innsigelsen (VS-U77 punkt 9 og 12)', () => {
     const s = sakMed(regning);
     s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }));

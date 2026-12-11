@@ -8023,7 +8023,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        '      (foer && betegnelse && ordeneIBrevet(j, foer, betegnelse)) || forSent,',
+        '      foer && betegnelse ? ordeneIBrevet(j, foer, betegnelse) : forSent,',
         '      ORD.ikkeGittEllerForSent,',
       ],
     ],
@@ -8054,7 +8054,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        '      (foer && betegnelse && ordeneIBrevet(j, foer, betegnelse)) || forSent,',
+        '      foer && betegnelse ? ordeneIBrevet(j, foer, betegnelse) : forSent,',
         '      ORD.komForSent,',
       ],
     ],
@@ -8067,11 +8067,34 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        '      (foer && betegnelse && ordeneIBrevet(j, foer, betegnelse)) || forSent,',
+        '      foer && betegnelse ? ordeneIBrevet(j, foer, betegnelse) : forSent,',
         '      forSent,',
       ],
     ],
     mal: ['oppgivelsen gjengir innsigelsen med ordene i brevet den ble gjort gjeldende i'],
+  },
+  {
+    id: 'F2863e',
+    feilklasse:
+      'oppgivelsen av en innsigelse i et svar sendt utenfor løsningen sier bare «kom for sent», enda ordene i svaret ikke er kjent (MM-U50, VS-U121, #2863)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      ['  if (!tekst) return ORD.ikkeGittEllerForSent;', '  if (!tekst) return ORD.komForSent;'],
+    ],
+    mal: ['oppgivelsen av en innsigelse i et svar sendt utenfor løsningen'],
+  },
+  {
+    id: 'F2863f',
+    feilklasse:
+      'en beskrivelse TE har skrevet, styrer ordene oppgivelsen gjengir innsigelsen med (MM-U50, VS-U121, #2863)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        '`gjeldende at ${ORD.forPosten(v, betegnelse)} ${ORD.ikkeGittEllerForSent}`',
+        '`for ${betegnelse} ${ORD.ikkeGittEllerForSent}`',
+      ],
+    ],
+    mal: ['også når beskrivelsen av kravposten har ordene'],
   },
   {
     id: 'F2863b',

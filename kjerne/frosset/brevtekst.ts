@@ -1223,7 +1223,7 @@ function varseltekst(
     return ORD.girOppOm(
       brevet,
       om,
-      (foer && betegnelse && ordeneIBrevet(j, foer, betegnelse)) || forSent,
+      foer && betegnelse ? ordeneIBrevet(j, foer, betegnelse) : forSent,
       hjemmel
     );
   if (p.iTide && brevet) return ORD.girOpp(brevet, om, hjemmel);
@@ -1233,13 +1233,28 @@ function varseltekst(
 
 /**
  * MM-U50: ordene innsigelsen mot varselet etter § 34.4 for kravposten `betegnelse` står med i den
- * frosne teksten i brevet `dokument`, eller `undefined` når brevet ikke har tekst fra løsningen.
+ * frosne teksten i brevet `dokument`. Leddet med varselet slik svaret nevner det, med og uten
+ * hjemmelen sist, skiller innsigelsen fra en beskrivelse TE har skrevet. Et brev uten tekst fra
+ * løsningen er sendt utenfor den, og ordene der er ikke kjent (VS-U121).
  */
-function ordeneIBrevet(j: Journalen, dokument: string, betegnelse: string): string | undefined {
+function ordeneIBrevet(j: Journalen, dokument: string, betegnelse: string): string {
   const tekst = j.dokumentMed(dokument)?.brevtekst;
-  if (!tekst) return undefined;
-  const ikkeGitt = `for ${betegnelse} ${ORD.ikkeGittEllerForSent}`;
-  return tekst.some((a) => a.laast.includes(ikkeGitt)) ? ORD.ikkeGittEllerForSent : ORD.komForSent;
+  if (!tekst) return ORD.ikkeGittEllerForSent;
+  const leddene = [
+    varseletISvaret('34.4'),
+    brevtekstI('vederlag').varseletOgHjemmelen?.['34.4']?.varselet,
+  ].flatMap((v) =>
+    v
+      ? [
+          medHardeMellomrom(
+            `gjeldende at ${ORD.forPosten(v, betegnelse)} ${ORD.ikkeGittEllerForSent}`
+          ),
+        ]
+      : []
+  );
+  return tekst.some((a) => leddene.some((l) => a.laast.includes(l)))
+    ? ORD.ikkeGittEllerForSent
+    : ORD.komForSent;
 }
 
 /**
