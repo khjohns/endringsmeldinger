@@ -11,7 +11,13 @@
   import { untrack, type Component, type Snippet } from 'svelte';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import { forseringKanVelges, nesteKravErDetFoerste } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { erVederlagsvarselhjemmel, type Part, type Spor } from '#kjerne/typer.ts';
+  import {
+    erVederlagsvarselhjemmel,
+    KRAVSPOR,
+    type Kravspor,
+    type Part,
+    type Spor,
+  } from '#kjerne/typer.ts';
   import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
   import {
     hjemmelenForVarselet,
@@ -65,6 +71,7 @@
     TIDLIGERE_SVAR,
     TREKKET,
     VARSELSVARET,
+    VARSLENE,
     ukjentHandling,
     varselet,
   } from './tekster';
@@ -469,6 +476,24 @@
     for (const p of plassert) if (p.ved !== null) ved[p.ved] = [...(ved[p.ved] ?? []), p.n];
     return ved;
   });
+  // #2860: tråden på siden for forholdet viser hele saken. Et krav, varsel eller en forespørsel i
+  // vederlaget eller fristen som parten skal svare på, får lenken til siden der svaret sendes, ved
+  // det samme brevet som svaret står ved på den siden.
+  const svaresPaaSiden = $derived.by(() => {
+    const ved: Record<string, Kravspor[]> = {};
+    if (spor !== 'forhold' || !onspor) return ved;
+    for (const s of KRAVSPOR)
+      for (const h of handlingerISporet(kjernesak.tilbudte, s)) {
+        if (h.type !== 'svare' && h.type !== 'svare_paa_foresporsel') continue;
+        const b = h.gjelder
+          ? brevMedUtsagn(u, h.gjelder)?.id
+          : h.type === 'svare'
+            ? u.spor[s].gjeldendeKrav?.dokument
+            : null;
+        if (b && iTraaden.has(b) && !ved[b]?.includes(s)) ved[b] = [...(ved[b] ?? []), s];
+      }
+    return ved;
+  });
   let ikkeByggetVed = $state<string | null>(null);
   const handlingerVed = $derived([
     ...new Set([
@@ -476,6 +501,7 @@
       ...Object.keys(varselVed),
       ...Object.keys(andreVed),
       ...paaNyttVed.keys(),
+      ...Object.keys(svaresPaaSiden),
     ]),
   ]);
   const avslag = $derived(
@@ -770,6 +796,15 @@
         aria-label={LEGG_TIL.leggTilPaaNyttNavn(paaNytt.beskrivelse ?? '')}
         onclick={() => onpaanytt?.(paaNytt)}>{LEGG_TIL.leggTilPaaNytt}</Knapp
       >
+    </div>
+  {/if}
+  {#if svaresPaaSiden[id]}
+    <div class="knapper lenker">
+      {#each svaresPaaSiden[id] as s (s)}
+        <Knapp variant="lenke" kompakt data-spor={s} onclick={() => onspor?.(s)}
+          >{VARSLENE.iKravskjemaet.lenke(s)}</Knapp
+        >
+      {/each}
     </div>
   {/if}
 {/snippet}

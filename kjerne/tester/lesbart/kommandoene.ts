@@ -1339,17 +1339,17 @@ export const KOMMANDOENE: Lesbar[] = [
   // GFK-U23, KA-U79: fristtabellen for prosjektet, som serveren leser i skrivetransaksjonen.
   ['Registrertfrist', 'kontekst', 'fristId nummer navn', ['spor/frist/kommando.ts']],
   // LV-U27, LV-U44: sakens kode i tittelen.
-  ['Sakskode', 'kontekst', 'kode loepenummer', ['frosset/brevtittel.ts', 'frosset/tekst.ts']],
+  ['Sakskode', 'kontekst', 'kode loepenummer', ['format/brevet.ts']],
   // LV-U44, S3 i #1497: brevteksten omtaler saken og tidligere brev med koden.
   [
-    'frosset/tekst.ts',
+    'format/brevet.ts',
     'brevtekst',
     'sakensKode',
     ['frosset/brevtekst.ts', 'frosset/brevtittel.ts', 'spor/forhold/tekst.ts'],
   ],
   // LV-U53, LV-U24: merkingen fryses i brevet når det skrives, og leseren prøver den (#1570).
   [
-    'frosset/brevtittel.ts',
+    'format/brevet.ts',
     'brevtekst',
     'brevmerking avvikIMerkingen',
     ['kommandoer/skriving.ts:skriv', 'format/leser.ts:kontrollerBrevfeltene'],

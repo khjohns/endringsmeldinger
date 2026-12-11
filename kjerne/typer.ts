@@ -292,11 +292,6 @@ export type Utsagnsart = Utsagn['art'];
  * `enhetspriser` og `regningsarbeid` er kontraktens beregningsregler (§ 34.3, § 34.4).
  */
 export type Oppgjoersform = 'tilbud' | 'enhetspriser' | 'regningsarbeid';
-export const OPPGJOERSFORMER: readonly Oppgjoersform[] = [
-  'tilbud',
-  'enhetspriser',
-  'regningsarbeid',
-];
 
 /**
  * En kravpost i vederlagskravet, slik den er lagret (OV-U115 punkt 19–22; arbeidsvalget 07.11 i
