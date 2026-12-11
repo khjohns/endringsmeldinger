@@ -201,9 +201,11 @@ Klassene for postene som fantes 03.11, kommer fra tabellen i
     registeret. Henvisningene og lenkene forholdet ga i Følge, kan falle bort. I en importert
     post kan forholdet fortsatt stå med ord i Følge.
 - **Varslene.** `vedtaksregister.py` varsler, uten å feile, om «app» utenfor sitattegn i det
-  valgte alternativet i en post som ikke står på `main`, og om et samlevedtak som har fått
-  tre endringer (svar 6 og 10 i #1534). Når steg 4 er avsluttet, settes `STEG_4_AVSLUTTET`,
-  og da telles også vedtakene som kom etter.
+  valgte alternativet i en post som ikke står på `main`, og om et samlevedtak etter punkt 3
+  i kriteriene i #2726: når svaret fra `--gjeldende` er over grensen for størrelse, og når et
+  tillegg som ikke står på `main`, kommer på et samlevedtak med andre tillegg og skal leses
+  for motstrid. Reglene står under «Vedtak ved behov» i
+  [vedtaksskillen](../../.claude/skills/vedtak/SKILL.md#hva-som-er-et-vedtak).
 - **En rad uten anker** kan få et anker, så et forhold kan vise til den. Vedtaket og
   vedtaksdatoen står. Rad 76 i registeret, «B-13 «frafalt» …», har fått ankeret
   `b-13-frafalt`, så GR-U18 kan oppheve den. Kontrollen av vedtaks-ID-ene regner da

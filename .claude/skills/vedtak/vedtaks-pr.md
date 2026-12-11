@@ -20,6 +20,12 @@ Del av [vedtaksskillen](SKILL.md). Leses når orkestratoren fører en vedtaks-PR
   Det som krever skjønn, er kontrollert én gang, da spørsmålet ble stilt
   ([«Kontrollene før spørsmålene stilles»](kontroller.md)). Kommer et svar som ikke
   passer på et alternativ, stilles et oppfølgingsspørsmål.
+- **Et nytt tillegg på et samlevedtak.** Varsler `vedtaksregister.py` at et tillegg som ikke
+  står på `main`, kommer på et samlevedtak med andre tillegg, leser subagenten i kontrollen
+  under tilleggene mot hverandre: sier to av dem ulike ting om det samme, eller endrer det nye
+  et punkt et annet tillegg alt har endret? Utfallet står i vedtaks-PR-en. Er det motstrid,
+  trengs et nytt samlevedtak etter
+  [punkt 3 i #2726](https://github.com/khjohns/endringsmeldinger/issues/2726#issuecomment-7462800128).
 - **Samlevedtakene er unntaket** fra regelen over, i de samme tilfellene som under «Vedtak ved behov» i [«Hva som er et vedtak»](SKILL.md#hva-som-er-et-vedtak). Et samlevedtak skriver regelen for et tema med nye ord og føres med forholdet
   `samler` til vedtakene det samler. Formen, med kilden for hver setning og lista «Endret
   innhold», står i svar 7 A i #1534 ([6623423185](https://github.com/khjohns/endringsmeldinger/issues/1534#issuecomment-6623423185)).
