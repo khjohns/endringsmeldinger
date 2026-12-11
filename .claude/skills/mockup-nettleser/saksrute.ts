@@ -433,7 +433,6 @@ async function rydd() {
 // Barneprosessene har egne prosessgrupper og får ikke Ctrl+C. Signalet stopper dem og
 // uten handleSIGINT, som ellers avslutter med 130 før oppryddingen. Et andre signal
 // avslutter straks.
-// uten handleSIGINT, som ellers avslutter med 130 før oppryddingen.
 let avbrutt = false;
 let avbryt!: () => void;
 const avbrudd = new Promise<void>((ok) => (avbryt = ok));

@@ -387,7 +387,7 @@ def _oppdater_i_worktree(
         print(f"Ikke pushet. Ny tupp {ny}. Kjør med --push for å pushe, og med --behold for å se worktreen.")
         return 0
     git(mappe, "push", "-q", remote, f"HEAD:refs/heads/{gren}")
-    print(f"Pushet {gren}: {tupp[:9]} -> {ny}. Bruk {ny} som expectedHeadSha.")
+    print(f"Pushet {gren}: {tupp[:9]} -> {ny}. Bruk {ny} som sha i mergen.")
     return 0
 
 
