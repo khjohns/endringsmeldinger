@@ -5,34 +5,18 @@
  * levert eller stanset, eller når ingen lenger leser saken. Forventningene er fra issuet.
  */
 
-import { MERKING, linje } from './provejournal';
+import { MERKING, SAK, linje, opprettet } from './provejournal';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync } from 'svelte';
 import type { LastetKjernesak, Leveringsoppdrag } from '#lib/api/kjerne.ts';
 import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import type { Visning } from '#kjerne/utledning/visning.ts';
-import type { Journalrad } from '#kjerne/typer.ts';
 import { LEVERINGSPAUSENE_MS, lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
-
-const SAK = 'sak-1';
-
-const opprettet: Journalrad = {
-  event_id: 'e-1',
-  sak_id: SAK,
-  event_type: 'sak_opprettet',
-  versjon: 1,
-  tidsstempel: '2026-10-16T08:00:00.000Z',
-  aktor_id: 'te',
-  aktor_rolle: 'TE',
-  aktor_team_id: null,
-  refererer_til_event_id: null,
-  format: 1,
-  data: { sakstittel: 'Ny peling', sakstype: 'standard' },
-};
 
 const oppdrag = (o: Partial<Leveringsoppdrag> = {}): Leveringsoppdrag =>
   ({
     id: 'l-1',
+    filnavn: 'K201-KOE-017-01.pdf',
     event_id: 'e-1',
     opprettet: '2026-10-16T08:00:00.000Z',
     levert: null,
@@ -56,8 +40,11 @@ const svar = (leveringsoppdrag: Leveringsoppdrag[]): LastetKjernesak => ({
 const LEVERT = '2026-10-16T08:00:05.000Z';
 
 /** Konteksten, lest av en effekt slik visningen leser den. `stopp` lukker visningen. */
-async function lesSaken(hent: () => Promise<LastetKjernesak>) {
-  const kjernesak = lagKjernesak({ sakId: SAK, prosjektId: 'p-1', part: 'TE', hent });
+async function lesSaken(
+  hent: () => Promise<LastetKjernesak>,
+  send?: Parameters<typeof lagKjernesak>[0]['send']
+) {
+  const kjernesak = lagKjernesak({ sakId: SAK, prosjektId: 'p-1', part: 'TE', hent, send });
   await kjernesak.last();
   const stopp = $effect.root(() => {
     $effect(() => {
@@ -136,6 +123,14 @@ describe('leveringen til Catenda etter sending (#2856)', () => {
     stopp();
   });
 
+  it('henter ikke for et registrert brev, som aldri får levert (#2026)', async () => {
+    const hent = vi.fn().mockResolvedValue(svar([oppdrag({ filnavn: null })]));
+    const { stopp } = await lesSaken(hent);
+    await vent(10 * 60_000);
+    expect(hent).toHaveBeenCalledTimes(1);
+    stopp();
+  });
+
   it('bytter bare leveringen, så journalen i saken er den samme', async () => {
     const hent = vi
       .fn()
@@ -154,14 +149,7 @@ describe('leveringen til Catenda etter sending (#2856)', () => {
     const send = vi
       .fn()
       .mockResolvedValue({ event_id: 'e-2', leveringsoppdrag: 'l-2', versjon: 2 });
-    const kjernesak = lagKjernesak({ sakId: SAK, prosjektId: 'p-1', part: 'TE', hent, send });
-    await kjernesak.last();
-    const stopp = $effect.root(() => {
-      $effect(() => {
-        void kjernesak.sak?.leveringsoppdrag.length;
-      });
-    });
-    flushSync();
+    const { kjernesak, stopp } = await lesSaken(hent, send);
     await vent(60 * 60_000);
     const foer = hent.mock.calls.length;
 

@@ -24,6 +24,7 @@ import { sendForsoek, usikkertUtfall } from './forsoek';
 import { grunnlagetForSvaret } from './vederlagssvar';
 import {
   erUsikkertUtfall,
+  hentKjernesak,
   hentKjernesakMedMerking,
   lastOppKjernevedlegg,
   nyKommandoId,
@@ -241,12 +242,15 @@ export const LEVERINGSPAUSENE_MS: readonly number[] = [
   2_000, 3_000, 5_000, 10_000, 10_000, 15_000, 15_000, 20_000, 20_000, 30_000,
 ];
 
+// Et registrert brev har ikke noe dokument og får aldri `levert` (#2026), som i `leveringene`.
 const venterPaaLevering = (s: LastetKjernesak | null) =>
-  !!s?.leveringsoppdrag.some((o) => o.levert === null && !o.stanset);
+  !!s?.leveringsoppdrag.some((o) => o.filnavn !== null && o.levert === null && !o.stanset);
 
 export function lagKjernesak(valg: Kjernesakvalg) {
   const { sakId } = valg;
   const hent = valg.hent ?? hentKjernesakMedMerking;
+  // Leveringen trenger ikke merkingen og fristtabellen.
+  const hentLeveringsoppdrag = valg.hent ?? hentKjernesak;
   const send = valg.send ?? sendKommando;
   const kjerne = valg.kjerne ?? KJERNE;
 
@@ -291,7 +295,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     leveringsforsoek++;
     const nr = lastinger;
     try {
-      const hentet = await hent(sakId, valg.prosjektId);
+      const hentet = await hentLeveringsoppdrag(sakId, valg.prosjektId);
       // En lasting som startet etter denne, har nyere opplysninger.
       if (nr === lastinger && sak) sak.leveringsoppdrag = hentet.leveringsoppdrag;
     } catch {
