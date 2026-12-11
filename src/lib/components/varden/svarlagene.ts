@@ -204,9 +204,22 @@ export function lageneISvaret(
           ? (post) => post === undefined || rammerPosten({ innsigelse: '34.1.3' }, post)
           : () => true,
     });
+  // OV-U117: heller ikke en innsigelse som ikke rammer en post med standpunkt i laget, som
+  // innsigelsen etter § 34.1.3 når laget også har en kravpost (lagslinjen i brevet).
+  const posteneI = (lag: number) =>
+    svar.spor === 'vederlag'
+      ? svar.standpunkter.flatMap((x) =>
+          plass.standpunkt(x.id).lag === lag ? [BREVTEKSTEN_I_VEDERLAGET.posten(x)] : []
+        )
+      : [];
   for (const l of lagene.slice(1)) {
+    const iLaget = posteneI(l.lag);
     l.vilkaar = lagene[l.lag - 2]!.innsigelsene.flatMap((x) =>
-      x.innsigelse.art !== 'beregningsregel' && !bareNoenAv(poster, x) ? [x.innsigelse] : []
+      x.innsigelse.art !== 'beregningsregel' &&
+      !bareNoenAv(poster, x) &&
+      iLaget.every((p) => x.rammer(p))
+        ? [x.innsigelse]
+        : []
     );
     l.heller = lagene.slice(1, l.lag - 1).some((x) => x.vilkaar.length > 0);
   }

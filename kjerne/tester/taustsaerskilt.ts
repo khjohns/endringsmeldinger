@@ -71,7 +71,12 @@ export function vederlagssak(
 }
 
 /** Svaret på vederlagskravet, lagt til med `sendt`, eller fra løsningen med `null`. */
-export function vederlagssvaret(s: Sak, saerskilt: Data, sendt: string | null) {
+export function vederlagssvaret(
+  s: Sak,
+  saerskilt: Data,
+  sendt: string | null,
+  kravposten: Data = { aksepterer: true, vurdering: 'godkjent' }
+) {
   const u = s.u();
   const krav = u.spor.vederlag.gjeldendeKrav!;
   const v = {
@@ -79,11 +84,7 @@ export function vederlagssvaret(s: Sak, saerskilt: Data, sendt: string | null) {
     produktivitet_vurdering: 'delvis',
     produktivitet_godkjent_beloep: 20000,
     ...saerskilt,
-    kravposter: kravposterI(krav).map((p) => ({
-      gjelder: p.id,
-      aksepterer: true,
-      vurdering: 'godkjent',
-    })),
+    kravposter: kravposterI(krav).map((p) => ({ gjelder: p.id, ...kravposten })),
   };
   let r: Data = {};
   try {

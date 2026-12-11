@@ -10,6 +10,7 @@ import { minnebane } from '#kjerne/tester/bane.ts';
 import { SOM_BREV } from '#kjerne/tester/brevet.ts';
 import { sakMedKrav, tilbud } from '#kjerne/tester/brevsak.ts';
 import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
+import { justert } from '#kjerne/tester/brevsak.ts';
 import { vederlagssak, vederlagssvaret } from '#kjerne/tester/taustsaerskilt.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
@@ -119,6 +120,37 @@ describe('#2825: innsigelsen etter § 34.1.3 et svar lagt til leses med, i lagen
       [],
     ]);
     expect(l[2]).toMatchObject({ vilkaar: [{ hjemmel: '34.1.3' }], heller: true });
+  });
+
+  it('i et lag med en kravpost er innsigelsen etter § 34.1.3 vilkår bare for den særskilte posten, ikke for hele laget (OV-U117, LV-U85 punkt 2)', () => {
+    const s = vederlagssak(true, false, justert('Ny fundamentering'));
+    s.send(
+      'BH',
+      vederlagssvaret(s, {}, SENDT, {
+        aksepterer: true,
+        varslet_i_tide: false,
+        godtar_justering: true,
+      })
+    );
+    const u = s.u();
+    const l = lageneISvaret(
+      u,
+      u.spor.vederlag.gjeldendeSvar!,
+      brevene(u),
+      2,
+      null,
+      innsigelsenIVederlaget
+    );
+    const andre = l[1]!;
+    expect(
+      andre.standpunkter.map((x) => x.standpunkt.art),
+      'forutsetning: justeringen for kravposten og den særskilte posten står i det andre laget'
+    ).toEqual(expect.arrayContaining(['justering', 'beloep']));
+    expect(andre.vilkaar).not.toContainEqual({ art: 'varsel', hjemmel: '34.1.3' });
+    const saerskilt = andre.standpunkter.find(
+      (x) => x.standpunkt.art === 'beloep' && 'saerskilt' in x.standpunkt && x.standpunkt.saerskilt
+    );
+    expect(saerskilt?.vilkaar?.vilkaar).toContainEqual({ art: 'varsel', hjemmel: '34.1.3' });
   });
 
   it('innsigelsen etter § 34.1.3 rammer den særskilte posten, ikke kravposten (OV-U22, OV-U117)', () => {
