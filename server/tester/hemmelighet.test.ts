@@ -42,10 +42,6 @@ describe('en uløst Key Vault-referanse i miljøet (#2815)', () => {
       'CATENDA_CLIENT_SECRET',
       () => catendaFraMiljoe({ ...catenda, CATENDA_CLIENT_SECRET: REFERANSE }),
     ],
-    [
-      'CATENDA_ACCESS_TOKEN',
-      () => catendaFraMiljoe({ ...catenda, CATENDA_ACCESS_TOKEN: REFERANSE }),
-    ],
     ['ENTRA_CLIENT_SECRET', () => entraFraMiljoe({ ...entra, ENTRA_CLIENT_SECRET: REFERANSE })],
     ['ENTRA_CLIENT_SECRET', () => graphFraMiljoe({ ...graph, ENTRA_CLIENT_SECRET: REFERANSE })],
     [

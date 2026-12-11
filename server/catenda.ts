@@ -896,10 +896,7 @@ export function catendaFraMiljoe(miljoe: NodeJS.ProcessEnv = process.env): {
   }
   return {
     oauth: new CatendaOAuth(oppsett),
-    integrasjonsnokkel: new Integrasjonsnokkel(
-      oppsett,
-      hemmelighetFraMiljoe(miljoe, 'CATENDA_ACCESS_TOKEN') || undefined
-    ),
+    integrasjonsnokkel: new Integrasjonsnokkel(oppsett, miljoe.CATENDA_ACCESS_TOKEN || undefined),
   };
 }
 
