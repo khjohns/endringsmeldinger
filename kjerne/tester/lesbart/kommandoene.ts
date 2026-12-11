@@ -1346,7 +1346,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'frosset/brevtittel.ts',
     'brevtekst',
     'brevmerking avvikIMerkingen',
-    ['kommandoer/skriving.ts:skriv', 'format/leser.ts:lesDokument'],
+    ['kommandoer/skriving.ts:skriv', 'format/leser.ts:kontrollerBrevfeltene'],
   ],
   // LV-U53: henvisningen til et tidligere brev bruker merkingen som er frosset på det.
   ['Dokument', 'brevtekst', 'merking', ['frosset/brevtekst.ts', 'frosset/brevdeler.ts']],

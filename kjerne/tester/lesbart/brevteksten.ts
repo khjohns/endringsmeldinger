@@ -8,10 +8,15 @@ import type { Lesbar } from './klasse.ts';
 export const BREVTEKSTEN: Lesbar[] = [
   // Brevteksten (frosset/brevtekst.ts, LV-U2, LV-U3, #369). Leses bare når brevet skrives.
   [
-    'format/leser.ts:lesDokument',
+    'Dokumentdata',
     'rad',
     'brevtekst brevtittel brevnummer merking deres_ref korrespondansetype sendemaate tittelopplysninger traadtittel',
-    ['format/leser.ts'],
+    [
+      'format/leser.ts:lesDokument',
+      'format/leser.ts:kontrollerTittelopplysningene',
+      'format/leser.ts:lesInnholdet',
+      'format/leser.ts:kontrollerBrevfeltene',
+    ],
   ],
   ['Avsnitt', 'brevtekst', 'gjelder', ['format/leser.ts', 'frosset/brevdeler.ts']],
   ['Avsnitt', 'brevtekst', 'laast utdypning', ['frosset/brevtekst.ts', 'frosset/brevdeler.ts']],
@@ -19,7 +24,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   // overskriften står først i den låste delen. Teksten lager punktene.
   ['Avsnitt', 'brevtekst', 'laast punkt overskrift poster', ['format/leser.ts']],
   // MM-U57: den frosne inndelingen av tittelen og avsnittene.
-  ['Tittelopplysninger', 'brevtekst', 'sak', ['format/leser.ts:lesDokument']],
+  ['Tittelopplysninger', 'brevtekst', 'sak', ['format/leser.ts:kontrollerBrevfeltene']],
   [
     'Tittelopplysninger',
     'brevtekst',
@@ -160,7 +165,12 @@ export const BREVTEKSTEN: Lesbar[] = [
     'brevhode',
     ['format/leser.ts:brevhodeI', 'format/leser.ts:manglerBrevhode'],
   ],
-  ['format/leser.ts:lesDokument', 'rad', 'brevhode', ['format/leser.ts:lesDokument']],
+  [
+    'Dokumentdata',
+    'rad',
+    'brevhode',
+    ['format/leser.ts:lesInnholdet', 'format/leser.ts:kontrollerBrevfeltene'],
+  ],
   ['format/leser.ts', 'rad', 'brevhodeI', ['kommandoer/skriving.ts:forhaandsvistBrev']],
   ['Kontekst', 'kontekst', 'brevhode', ['kommandoer/skriving.ts:skriv']],
   [
@@ -214,7 +224,12 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['kommandoer/skriving.ts:brevtekstFor'],
   ],
   // MM-U57, #1533: leseren kontrollerer tittelopplysningene mot innholdet i brevet.
-  ['frosset/brevtittel.ts', 'brevtekst', 'avvikITittelen', ['format/leser.ts:lesDokument']],
+  [
+    'frosset/brevtittel.ts',
+    'brevtekst',
+    'avvikITittelen',
+    ['format/leser.ts:kontrollerBrevfeltene'],
+  ],
   ['frosset/brevtittel.ts', 'brevtekst', 'lagBrevetsTitler', ['kommandoer/skriving.ts']],
   [
     'frosset/brevtittel.ts:lagBrevetsTitler',
@@ -225,7 +240,12 @@ export const BREVTEKSTEN: Lesbar[] = [
   // #1635, U-3 i BF-50: hva rettingen retter, og sporet til kravet trekket gjelder.
   ['Tittelsoppslag', 'relasjon', 'rettes trukket', ['frosset/brevtittel.ts']],
   // MM-U47, designdelen: innlegget har tittelen parten skrev (`leser.ts`).
-  ['frosset/brevtittel.ts', 'brevtekst', 'erInnlegg', ['format/leser.ts:lesDokument']],
+  [
+    'frosset/brevtittel.ts',
+    'brevtekst',
+    'erInnlegg',
+    ['format/leser.ts:kontrollerUtsagnene', 'format/leser.ts:kontrollerBrevfeltene'],
+  ],
   [
     'UTSAGNSTITTEL',
     'brevtekst',
