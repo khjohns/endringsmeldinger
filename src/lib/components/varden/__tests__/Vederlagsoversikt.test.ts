@@ -493,6 +493,57 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     );
   });
 
+  it('posten med regningsarbeid står med navnet sitt i lista, også når kravet har en post med fast sum (U-4, U-13)', async () => {
+    const krav: Handling = {
+      handling: 'krav',
+      spor: 'vederlag',
+      kravposter: [{ oppgjoersform: 'regningsarbeid' }, { oppgjoersform: 'tilbud', belop: 50_000 }],
+    };
+    // Begge postene heter «Kravposten i bevis-saken» i klienten, så bare betegnelsen skiller dem.
+    const p1 = 'P1 Kravposten i bevis-saken';
+    const p2 = 'P2 Kravposten i bevis-saken';
+    // Tabellen «Per post» har én rad per post i tabellen, uten sumraden.
+    const rader = (kort: ReturnType<typeof within>) =>
+      [...kort.getByRole('table', { name: 'Per post' }).querySelectorAll('tbody th')].filter(
+        (c) => !c.closest('tr')?.classList.contains('sum')
+      );
+
+    // Før byggherren har svart: lista har P1, og tabellen har bare P2 (U-13).
+    await vis([PAABEROPELSE, krav]);
+    let kort = within(screen.getByRole('region', { name: 'Kravet og svaret' }));
+    expect(kort.getByText('Post', { selector: 'dt' }).nextElementSibling?.textContent).toBe(p1);
+    expect(rader(kort).map((c) => c.textContent)).toEqual([expect.stringContaining(p2)]);
+    expect(kort.getByRole('table', { name: 'Per post' }).textContent).not.toContain(p1);
+
+    // Etter svaret: tabellen slik brevet har den, med begge radene og «Regningsarbeid» i raden for P1
+    // (U-14). Lista har fortsatt P1.
+    cleanup();
+    await vis([
+      PAABEROPELSE,
+      krav,
+      {
+        handling: 'brev',
+        svar: [
+          {
+            spor: 'vederlag',
+            varslet_i_tide: true,
+            kravposter: [
+              { post: 'P1', metode_akseptert: true },
+              { post: 'P2', vurdering: 'godkjent', godkjent_belop: 50_000 },
+            ],
+          },
+        ],
+      },
+    ]);
+    kort = within(screen.getByRole('region', { name: 'Kravet og svaret' }));
+    expect(kort.getByText('Post', { selector: 'dt' }).nextElementSibling?.textContent).toBe(p1);
+    expect(rader(kort).map((c) => c.textContent)).toEqual([
+      expect.stringContaining(p1),
+      expect.stringContaining(p2),
+    ]);
+    expect(rader(kort)[0]!.textContent).toContain('Regningsarbeid');
+  });
+
   it('«Delvis godkjent» står ved posten byggherren godkjenner delvis, ikke ved posten som er godkjent fullt (MM-U50)', async () => {
     await vis([
       PAABEROPELSE,

@@ -7,7 +7,7 @@
 
 import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
 import { etikett, plassene } from '#kjerne/frosset/byggeklosser.ts';
-import { FORBEHOLDET } from '#kjerne/frosset/tekst.ts';
+import { FORBEHOLDET } from '#kjerne/format/brevet.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { ForutsetningIForholdet } from '#kjerne/spor/forhold/format.ts';
 import type { InnsigelseIFristen } from '#kjerne/spor/frist/format.ts';

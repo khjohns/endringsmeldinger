@@ -287,7 +287,7 @@ FEILINNFOERINGER = [
     ("S72", "prosjektet gir ikke kontraktsforkortelsen videre (N1, #1497)", "server/prosjekter.ts",
      "          kontraktsforkortelse: parter.kontraktsforkortelse,\n", "",
      "kontraktsforkortelsen i settings.contract"),
-    ("S73", "løpenummeret i merkingen får ikke tre sifre (LV-U48, #1497)", "kjerne/frosset/brevtittel.ts",
+    ("S73", "løpenummeret i merkingen får ikke tre sifre (LV-U48, #1497)", "kjerne/format/brevet.ts",
      "    utfylt(s.loepenummer, 3),", "    utfylt(s.loepenummer, 2),",
      "blir K201-KOE-005-03"),
     ("S74", "et prosjekt uten kontraktsforkortelse merker brevet uten den (S2 A, #1497)", "server/levering.ts",
