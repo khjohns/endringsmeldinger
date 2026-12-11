@@ -62,7 +62,7 @@ import {
   VEDERLAGSLINJENS_ORDLYD as linjeordlyd,
   VEDERLAGSSVARETS_ORDLYD as svarordlyd,
 } from './ordlyd.ts';
-import { erKravpostvarselhjemmel, utenGren } from '../../typer.ts';
+import { erKravpostvarselhjemmel, etterBeregningsregel, utenGren } from '../../typer.ts';
 import type {
   Avsnittsdel,
   Krav,
@@ -182,7 +182,7 @@ function vederlagstekst(k: Krav, t: Tekst, regler: Regelsett): Brevpunkt[] {
   // under posten (#1823 punkt 1). Punktet er betegnelsen, som avsenderen ser før serveren gir en
   // ny post `id` (KA-U53). En post med tilbud har bare raden i tabellen (svar 2 A 07.12 i #2739).
   for (const p of poster)
-    if (p.oppgjoersform !== 'tilbud')
+    if (etterBeregningsregel(p))
       punkter.push({
         punkt: p.betegnelse,
         overskrift: null,
@@ -237,7 +237,7 @@ function vederlagstekst(k: Krav, t: Tekst, regler: Regelsett): Brevpunkt[] {
   const tilbud = poster.filter((p) => p.oppgjoersform === 'tilbud').map((p) => p.betegnelse);
   if (post !== null) tilbud.push(kravordlyd.saerskiltPost);
   if (tilbud.length) slutt.push(kravordlyd.tilbudtePoster(tilbud));
-  const regel = poster.filter((p) => p.oppgjoersform !== 'tilbud').map((p) => p.betegnelse);
+  const regel = poster.filter(etterBeregningsregel).map((p) => p.betegnelse);
   if (saerskilt && post === null) regel.push(kravordlyd.saerskiltPost);
   if (regel.length) slutt.push(kravordlyd.posterEtterBeregningsregel(regel));
   if (slutt.length) punkter.push({ punkt: 'tilbud', overskrift: null, avsnitt: [slutt.join(' ')] });
