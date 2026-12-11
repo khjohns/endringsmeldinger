@@ -105,7 +105,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     // innsigelsen, også med én kravpost. LV-U80 og LV-U81: brevet svarer på to krav.
     expect(vederlagssvar(false)).toEqual([
       iDelen('vederlag', INNLEDNING_VEDERLAG),
-      `2. Varselet om vederlagsjustering (punkt\u00a034.1.2)\n\nByggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (NS 8407 punkt\u00a034.1.2), og ${FOELGEN['34.1.2']()}. ${LAGENE.derfor()}`,
+      `2. Varselet om vederlagsjustering (punkt\u00a034.1.2)\n\nByggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (punkt\u00a034.1.2), og ${FOELGEN['34.1.2']()}. ${LAGENE.derfor()}`,
       `3. P1 Ny fundamentering (punkt\u00a034.1.2)\n\n${METODE_JA}`,
       beloepene(4, ['Godkjent subsidiært'], ['P1 Ny fundamentering', kr('125 000'), kr('100 000')]),
       `5. Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
@@ -133,7 +133,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     // punkt 1 og 4: tabellen står også uten godkjent beløp, med oppgjørsformen i cellen (V10).
     expect(laast(rad).slice(2)).toEqual([
       iDelen('vederlag', INNLEDNING_VEDERLAG),
-      `2. Varselet om vederlagsjustering (punkt\u00a034.1.2)\n\nByggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (NS 8407 punkt\u00a034.1.2), og ${FOELGEN['34.1.2']()}. ${LAGENE.derfor()}`,
+      `2. Varselet om vederlagsjustering (punkt\u00a034.1.2)\n\nByggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (punkt\u00a034.1.2), og ${FOELGEN['34.1.2']()}. ${LAGENE.derfor()}`,
       `3. P1 Ny fundamentering (punkt\u00a034.1.2)\n\nByggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal gjøres opp som regningsarbeid (punkt\u00a034.4).`,
       beloepene(
         4,

@@ -4205,8 +4205,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        '  if (k.erstatter)\n    punkter.push({\n      punkt: INNLEDNINGEN,',
-        '  if (false)\n    punkter.push({\n      punkt: INNLEDNINGEN,',
+        '          ...(k.erstatter ? [kravetErstatter(k.erstatter, j)] : []),',
+        '          ...([] as string[]),',
       ],
     ],
     mal: ['en ny versjon sier først hvilket krav den erstatter'],
@@ -9360,8 +9360,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/ordlyd.ts`,
     endringer: [
       [
-        'påberoper ${navn.toLowerCase()} (NS 8407 ${henvisning})',
-        "påberoper ${navn.toLowerCase()} (NS 8407 ${henvisning.replace(' og 34.1.2', '')})",
+        'i ${sak} etter NS 8407 ${henvisning}.`',
+        "i ${sak} etter NS 8407 ${henvisning.replace(' og 34.1.2', '')}.`",
       ],
     ],
     mal: ['svikt viser til § 33.1 b og § 34.1.2'],
@@ -9890,7 +9890,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'innledningen i en ny kravversjon tar standpunktet til svaret som begrunnelse (LV-U95, #2720)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['      INNLEDNINGEN,\n      OVERSIKTEN,\n    ]);', '      OVERSIKTEN,\n    ]);']],
+    endringer: [['[INNLEDNINGEN, OVERSIKTEN]);', '[OVERSIKTEN]);']],
     mal: [
       'en ny vederlagsversjon med en begrunnelse i innledningen avvises',
       'en ny fristversjon med en begrunnelse i innledningen avvises',
@@ -10174,8 +10174,8 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2739c',
     feilklasse: 'vederlagskravet sier ikke at beløpene er eks. mva. (V12 i brevform C)',
-    fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['      avsnitt: [kravordlyd.beloepene],', "      avsnitt: [''],"]],
+    fil: `${K}/spor/vederlag/ordlyd.ts`,
+    endringer: [['i ${sak}. ${BELOEPENE_EKS_MVA}`', 'i ${sak}.`']],
     mal: ['med én post med tilbud står beløpet i tabellen'],
   },
   {

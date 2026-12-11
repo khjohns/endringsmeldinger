@@ -222,18 +222,22 @@ export function lagBrevtekst(
       );
   };
 
+  // LV-U34: «NS 8407» står bare første gang i brevet, også i kravene (#2857).
+  const ns = { nevnt: false };
   for (const k of nytt.krav) {
     // LV-U4 punkt 2–3 og GR-U16. Kravet i sporet står i `BREVTEKST`. Innledningen tar ingen
     // begrunnelse (LV-U95), og heller ikke tabellen over beløpene (LV-U97 punkt 6).
     const tekst = brevtekstI(k.spor);
-    leggPunkter(k.id, tekst.krav(k, t, regler), tekst.utdypningensPunkt, [
-      INNLEDNINGEN,
-      OVERSIKTEN,
-    ]);
+    const punktene = tekst.krav(k, t, regler).map((p) => ({
+      ...p,
+      avsnitt: p.beholdNs
+        ? p.avsnitt
+        : p.avsnitt.map((a) => (typeof a === 'string' ? utenGjentattNs(a, ns) : a)),
+    }));
+    leggPunkter(k.id, punktene, tekst.utdypningensPunkt, [INNLEDNINGEN, OVERSIKTEN]);
   }
   // LV-U34, LV-U72: svaret på forholdet står først, så lagene i de andre svarene bygger på det.
   const svarene = iBrevetsRekkefoelge(nytt.svar);
-  const ns = { nevnt: false };
   const flere = svarene.length > 1;
   // LV-U82, OV-U32, OV-U33: avslaget av forholdet får «Prinsipalt» når et standpunkt i brevet står subsidiært til det.
   const forholdssvaret = svarene.find((s) => s.spor === 'forhold');
@@ -809,17 +813,25 @@ const akseptfristpunktet = (s: Svar): Brevpunkt[] =>
       ];
 
 /**
- * LV-U34: «NS 8407» står bare første gang i brevet. En henvisning til et punkt med bare ett
- * nummer har alltid «NS 8407» foran (LV-U40).
+ * LV-U34: «NS 8407» står bare første gang i brevet, i svarene og i kravene (#2857). En henvisning
+ * til et punkt med bare ett nummer har alltid «NS 8407» foran (LV-U40).
  */
 function utenGjentattNs(tekst: string, ns: { nevnt: boolean }): string {
-  return tekst.replace(/NS 8407 punkt (\d+(?:\.\d+)+)/g, (hele, punkt: string) => {
-    if (!ns.nevnt) {
-      ns.nevnt = true;
-      return hele;
-    }
-    return `punkt ${punkt}`;
-  });
+  // Et navn i «» er partens eget og står som det er (#2857).
+  return tekst
+    .split(/(«[^»]*»)/)
+    .map((del) =>
+      del.startsWith('«')
+        ? del
+        : del.replace(/NS 8407 punkt (\d+(?:\.\d+)*)/g, (hele, punkt: string) => {
+            if (!ns.nevnt || !punkt.includes('.')) {
+              ns.nevnt = true;
+              return hele;
+            }
+            return `punkt ${punkt}`;
+          })
+    )
+    .join('');
 }
 
 /** Innledningen i svaret (LV-U34, LV-U41), med setningene om byggherrens forrige svar (LV-U73). */

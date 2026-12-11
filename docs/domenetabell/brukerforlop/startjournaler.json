@@ -130,7 +130,7 @@
             "brevtekst": [
               {
                 "gjelder": "1975bfcf-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper manglende medvirkning eller leveranser fra byggherren (NS 8407 punkt 22, jf. punkt 33.1 b og 34.1.2) for «BH påberoper at vederlagsvarselet kom for sent, og TE godtar svaret» i sak KOE-17. Totalentreprenøren ble klar over forholdet 15. september 2026.",
+                "laast": "Totalentreprenøren påberoper manglende medvirkning eller leveranser fra byggherren i sak KOE-17 («BH påberoper at vederlagsvarselet kom for sent, og TE godtar svaret») etter NS 8407 punkt 22, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
                 "utdypning": "Byggherren leverte tegningene for fundamentene tre uker etter avtalt tid."
               }
             ],
@@ -274,6 +274,11 @@
             "brevtekst": [
               {
                 "gjelder": "1975bfcf-0000-4000-8000-000000000011",
+                "punkt": "innledning",
+                "laast": "Totalentreprenøren krever justering av vederlaget i sak KOE-17 («BH påberoper at vederlagsvarselet kom for sent, og TE godtar svaret»). Beløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "1975bfcf-0000-4000-8000-000000000011",
                 "punkt": "34.1.2",
                 "overskrift": "1. Varselet om vederlagsjustering",
                 "laast": "1. Varselet om vederlagsjustering\n\nTotalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt 34.1.2."
@@ -282,7 +287,7 @@
                 "gjelder": "1975bfcf-0000-4000-8000-000000000011",
                 "punkt": "beloepene",
                 "overskrift": "2. Vederlagsjustering",
-                "laast": "2. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+                "laast": "2. Vederlagsjustering"
               },
               {
                 "gjelder": "1975bfcf-0000-4000-8000-000000000011",
@@ -308,7 +313,7 @@
               {
                 "gjelder": "1975bfcf-0000-4000-8000-000000000011",
                 "punkt": "tilbud",
-                "laast": "Kravet for P1 er et tilbud etter NS 8407 punkt 34.2.1."
+                "laast": "Kravet for P1 er et tilbud etter punkt 34.2.1."
               }
             ],
             "brevtittel": "Krav om vederlagsjustering i sak KOE-17",
@@ -643,7 +648,7 @@
             "brevtekst": [
               {
                 "gjelder": "ca5f0a19-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren krever endringsordre for «TE korrigerer datoen pålegget ble mottatt» i sak KOE-17 som irregulær endring (NS 8407 punkt 32.1). Totalentreprenøren varsler etter NS 8407 punkt 32.2 at totalentreprenøren påberoper seg at pålegget innebærer en endring. Pålegget ble mottatt 15. september 2026.",
+                "laast": "Totalentreprenøren påberoper seg at pålegget i sak KOE-17 («TE korrigerer datoen pålegget ble mottatt») innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter punkt 32.2. Pålegget ble mottatt 15. september 2026.",
                 "utdypning": "Byggherren ga pålegg om å flytte ventilasjonssjakten i plan 3."
               }
             ],
@@ -937,7 +942,7 @@
             "brevtekst": [
               {
                 "gjelder": "c85f06f3-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren krever endringsordre for «TE vil rette datoen i en ny versjon av påberopelsen og blir vist til korrigeringen» i sak KOE-17 som irregulær endring (NS 8407 punkt 32.1). Totalentreprenøren varsler etter NS 8407 punkt 32.2 at totalentreprenøren påberoper seg at pålegget innebærer en endring. Pålegget ble mottatt 15. september 2026.",
+                "laast": "Totalentreprenøren påberoper seg at pålegget i sak KOE-17 («TE vil rette datoen i en ny versjon av påberopelsen og blir vist til korrigeringen») innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter punkt 32.2. Pålegget ble mottatt 15. september 2026.",
                 "utdypning": "Byggherren ga pålegg om å flytte ventilasjonssjakten i plan 3."
               }
             ],
@@ -1229,7 +1234,7 @@
             "brevtekst": [
               {
                 "gjelder": "cd5f0ed2-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren krever endringsordre for «TE korrigerer datoen pålegget ble mottatt i en lukket sak» i sak KOE-17 som irregulær endring (NS 8407 punkt 32.1). Totalentreprenøren varsler etter NS 8407 punkt 32.2 at totalentreprenøren påberoper seg at pålegget innebærer en endring. Pålegget ble mottatt 15. september 2026.",
+                "laast": "Totalentreprenøren påberoper seg at pålegget i sak KOE-17 («TE korrigerer datoen pålegget ble mottatt i en lukket sak») innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter punkt 32.2. Pålegget ble mottatt 15. september 2026.",
                 "utdypning": "Byggherren ga pålegg om å flytte ventilasjonssjakten i plan 3."
               }
             ],
@@ -1613,7 +1618,7 @@
             "brevtekst": [
               {
                 "gjelder": "1b75c2f5-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper manglende medvirkning eller leveranser fra byggherren (NS 8407 punkt 22, jf. punkt 33.1 b og 34.1.2) for «TE er uenig i svaret og sender et innlegg, og byggherren svarer med et innlegg» i sak KOE-17. Totalentreprenøren ble klar over forholdet 15. september 2026.",
+                "laast": "Totalentreprenøren påberoper manglende medvirkning eller leveranser fra byggherren i sak KOE-17 («TE er uenig i svaret og sender et innlegg, og byggherren svarer med et innlegg») etter NS 8407 punkt 22, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
                 "utdypning": "Byggherren leverte tegningene for fundamentene tre uker etter avtalt tid."
               }
             ],
@@ -1757,6 +1762,11 @@
             "brevtekst": [
               {
                 "gjelder": "1b75c2f5-0000-4000-8000-000000000011",
+                "punkt": "innledning",
+                "laast": "Totalentreprenøren krever justering av vederlaget i sak KOE-17 («TE er uenig i svaret og sender et innlegg, og byggherren svarer med et innlegg»). Beløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "1b75c2f5-0000-4000-8000-000000000011",
                 "punkt": "34.1.2",
                 "overskrift": "1. Varselet om vederlagsjustering",
                 "laast": "1. Varselet om vederlagsjustering\n\nTotalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt 34.1.2."
@@ -1765,7 +1775,7 @@
                 "gjelder": "1b75c2f5-0000-4000-8000-000000000011",
                 "punkt": "beloepene",
                 "overskrift": "2. Vederlagsjustering",
-                "laast": "2. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+                "laast": "2. Vederlagsjustering"
               },
               {
                 "gjelder": "1b75c2f5-0000-4000-8000-000000000011",
@@ -1791,7 +1801,7 @@
               {
                 "gjelder": "1b75c2f5-0000-4000-8000-000000000011",
                 "punkt": "tilbud",
-                "laast": "Kravet for P1 er et tilbud etter NS 8407 punkt 34.2.1."
+                "laast": "Kravet for P1 er et tilbud etter punkt 34.2.1."
               }
             ],
             "brevtittel": "Krav om vederlagsjustering i sak KOE-17",
@@ -2312,7 +2322,7 @@
             "brevtekst": [
               {
                 "gjelder": "1475b7f0-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper manglende medvirkning eller leveranser fra byggherren (NS 8407 punkt 22, jf. punkt 33.1 b og 34.1.2) for «BH avslår forholdet og påberoper at vederlagsvarselet kom for sent» i sak KOE-17. Totalentreprenøren ble klar over forholdet 15. september 2026.",
+                "laast": "Totalentreprenøren påberoper manglende medvirkning eller leveranser fra byggherren i sak KOE-17 («BH avslår forholdet og påberoper at vederlagsvarselet kom for sent») etter NS 8407 punkt 22, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
                 "utdypning": "Byggherren leverte tegningene for fundamentene tre uker etter avtalt tid."
               }
             ],
@@ -2456,6 +2466,11 @@
             "brevtekst": [
               {
                 "gjelder": "1475b7f0-0000-4000-8000-000000000011",
+                "punkt": "innledning",
+                "laast": "Totalentreprenøren krever justering av vederlaget i sak KOE-17 («BH avslår forholdet og påberoper at vederlagsvarselet kom for sent»). Beløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "1475b7f0-0000-4000-8000-000000000011",
                 "punkt": "34.1.2",
                 "overskrift": "1. Varselet om vederlagsjustering",
                 "laast": "1. Varselet om vederlagsjustering\n\nTotalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt 34.1.2."
@@ -2464,7 +2479,7 @@
                 "gjelder": "1475b7f0-0000-4000-8000-000000000011",
                 "punkt": "beloepene",
                 "overskrift": "2. Vederlagsjustering",
-                "laast": "2. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+                "laast": "2. Vederlagsjustering"
               },
               {
                 "gjelder": "1475b7f0-0000-4000-8000-000000000011",
@@ -2490,7 +2505,7 @@
               {
                 "gjelder": "1475b7f0-0000-4000-8000-000000000011",
                 "punkt": "tilbud",
-                "laast": "Kravet for P1 er et tilbud etter NS 8407 punkt 34.2.1."
+                "laast": "Kravet for P1 er et tilbud etter punkt 34.2.1."
               }
             ],
             "brevtittel": "Krav om vederlagsjustering i sak KOE-17",
@@ -2775,7 +2790,7 @@
             "brevtekst": [
               {
                 "gjelder": "1575b983-0000-4000-8000-000000000008",
-                "laast": "Totalentreprenøren krever endringsordre for «TE oppretter saken og påberoper forholdet» i sak KOE-17 som irregulær endring (NS 8407 punkt 32.1). Totalentreprenøren varsler etter NS 8407 punkt 32.2 at totalentreprenøren påberoper seg at pålegget innebærer en endring. Pålegget ble mottatt 15. september 2026.",
+                "laast": "Totalentreprenøren påberoper seg at pålegget i sak KOE-17 («TE oppretter saken og påberoper forholdet») innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter punkt 32.2. Pålegget ble mottatt 15. september 2026.",
                 "utdypning": "Byggherren påla i byggemøtet 15. september 2026 at fasaden skal ha teglforblending i stedet for platekledning, som beskrevet i kontrakten."
               }
             ],
@@ -2922,7 +2937,7 @@
             "brevtekst": [
               {
                 "gjelder": "2075cad4-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren krever endringsordre for «Byggherren svarer på påberopelsen av forholdet, og totalentreprenøren tar stilling til svaret» i sak KOE-17 som irregulær endring (NS 8407 punkt 32.1). Totalentreprenøren varsler etter NS 8407 punkt 32.2 at totalentreprenøren påberoper seg at pålegget innebærer en endring. Pålegget ble mottatt 15. september 2026.",
+                "laast": "Totalentreprenøren påberoper seg at pålegget i sak KOE-17 («Byggherren svarer på påberopelsen av forholdet, og totalentreprenøren tar stilling til svaret») innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter punkt 32.2. Pålegget ble mottatt 15. september 2026.",
                 "utdypning": "Byggherren påla i byggemøtet 15. september 2026 at fasaden skal ha teglforblending i stedet for platekledning, som beskrevet i kontrakten."
               }
             ],
@@ -2984,9 +2999,14 @@
             "brevtekst": [
               {
                 "gjelder": "2075cad4-0000-4000-8000-00000000000b",
+                "punkt": "innledning",
+                "laast": "Totalentreprenøren krever justering av vederlaget i sak KOE-17 («Byggherren svarer på påberopelsen av forholdet, og totalentreprenøren tar stilling til svaret»). Beløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "2075cad4-0000-4000-8000-00000000000b",
                 "punkt": "beloepene",
                 "overskrift": "1. Vederlagsjustering",
-                "laast": "1. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+                "laast": "1. Vederlagsjustering"
               },
               {
                 "gjelder": "2075cad4-0000-4000-8000-00000000000b",
@@ -3311,7 +3331,7 @@
             "brevtekst": [
               {
                 "gjelder": "a77d5b1e-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering (NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2) for «TE sender flere varsler i ett brev, med arbeidet hvert varsel gjelder» i sak KOE-17. Totalentreprenøren ble klar over forholdet 15. september 2026.",
+                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering i sak KOE-17 («TE sender flere varsler i ett brev, med arbeidet hvert varsel gjelder») etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
                 "utdypning": "Tegningene for grøftene viser en trasé som krysser eksisterende kum og fjernvarmerør."
               }
             ],
@@ -3558,7 +3578,7 @@
             "brevtekst": [
               {
                 "gjelder": "a46c0d44-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering (NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2) for «Partene ser stillingen i vederlaget» i sak KOE-17. Totalentreprenøren ble klar over forholdet 15. september 2026.",
+                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering i sak KOE-17 («Partene ser stillingen i vederlaget») etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
                 "utdypning": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
               }
             ],
@@ -3620,6 +3640,11 @@
             "brevtekst": [
               {
                 "gjelder": "a46c0d44-0000-4000-8000-00000000000b",
+                "punkt": "innledning",
+                "laast": "Totalentreprenøren krever justering av vederlaget i sak KOE-17 («Partene ser stillingen i vederlaget»). Beløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "a46c0d44-0000-4000-8000-00000000000b",
                 "punkt": "34.1.2",
                 "overskrift": "1. Varselet om vederlagsjustering",
                 "laast": "1. Varselet om vederlagsjustering\n\nTotalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt 34.1.2."
@@ -3628,7 +3653,7 @@
                 "gjelder": "a46c0d44-0000-4000-8000-00000000000b",
                 "punkt": "beloepene",
                 "overskrift": "2. Vederlagsjustering",
-                "laast": "2. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+                "laast": "2. Vederlagsjustering"
               },
               {
                 "gjelder": "a46c0d44-0000-4000-8000-00000000000b",
@@ -3654,7 +3679,7 @@
               {
                 "gjelder": "a46c0d44-0000-4000-8000-00000000000b",
                 "punkt": "tilbud",
-                "laast": "Kravet for P1 er et tilbud etter NS 8407 punkt 34.2.1."
+                "laast": "Kravet for P1 er et tilbud etter punkt 34.2.1."
               }
             ],
             "brevtittel": "Krav om vederlagsjustering i sak KOE-17",
@@ -3722,7 +3747,7 @@
               {
                 "gjelder": "a46c0d44-0000-4000-8000-000000000010",
                 "punkt": "innledning",
-                "laast": "Kravet erstatter totalentreprenørens krav i brev K201-KOE-017-02 av 1. oktober 2026."
+                "laast": "Totalentreprenøren krever justering av vederlaget i sak KOE-17 («Partene ser stillingen i vederlaget»). Beløpene i brevet er eks. mva. Kravet erstatter totalentreprenørens krav i brev K201-KOE-017-02 av 1. oktober 2026."
               },
               {
                 "gjelder": "a46c0d44-0000-4000-8000-000000000010",
@@ -3734,13 +3759,13 @@
                 "gjelder": "a46c0d44-0000-4000-8000-000000000010",
                 "punkt": "34.1.3",
                 "overskrift": "2. Varselet om særskilt vederlagsjustering",
-                "laast": "2. Varselet om særskilt vederlagsjustering\n\nTotalentreprenøren varsler særskilt etter NS 8407 punkt 34.1.3 tredje ledd."
+                "laast": "2. Varselet om særskilt vederlagsjustering\n\nTotalentreprenøren varsler særskilt etter punkt 34.1.3 tredje ledd."
               },
               {
                 "gjelder": "a46c0d44-0000-4000-8000-000000000010",
                 "punkt": "beloepene",
                 "overskrift": "3. Vederlagsjustering",
-                "laast": "3. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+                "laast": "3. Vederlagsjustering"
               },
               {
                 "gjelder": "a46c0d44-0000-4000-8000-000000000010",
@@ -3774,14 +3799,14 @@
               },
               {
                 "gjelder": "a46c0d44-0000-4000-8000-000000000010",
-                "punkt": "produktivitet",
-                "overskrift": "4. Særskilt vederlagsjustering",
-                "laast": "4. Særskilt vederlagsjustering\n\nTotalentreprenøren krever i tillegg særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid."
+                "punkt": "tilbud",
+                "laast": "Kravet for P1 og den særskilte vederlagsjusteringen er et tilbud etter punkt 34.2.1."
               },
               {
                 "gjelder": "a46c0d44-0000-4000-8000-000000000010",
-                "punkt": "tilbud",
-                "laast": "Kravet for P1 og den særskilte vederlagsjusteringen er et tilbud etter NS 8407 punkt 34.2.1."
+                "punkt": "produktivitet",
+                "overskrift": "4. Særskilt vederlagsjustering",
+                "laast": "4. Særskilt vederlagsjustering\n\nTotalentreprenøren krever i tillegg særskilt justering av vederlaget etter punkt 34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid."
               }
             ],
             "brevtittel": "Krav om vederlagsjustering i sak KOE-17",
@@ -4203,7 +4228,7 @@
             "brevtekst": [
               {
                 "gjelder": "a56c0ed7-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering (NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2) for «Partene ser stillingen i fristforlengelsen» i sak KOE-17. Totalentreprenøren ble klar over forholdet 15. september 2026.",
+                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering i sak KOE-17 («Partene ser stillingen i fristforlengelsen») etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
                 "utdypning": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
               }
             ],
@@ -4331,7 +4356,7 @@
                 "gjelder": "a56c0ed7-0000-4000-8000-000000000011",
                 "punkt": "frister",
                 "overskrift": "2. Fristforlengelse",
-                "laast": "2. Fristforlengelse\n\nTotalentreprenøren krever fristforlengelse for fristene i kontrakten under, med antall dager etter NS 8407 punkt 33.6.1. Dagene gjelder hver frist for seg.\n\nFrist 3 Mekanisk ferdigstillelse: 25 dager.\n\nFrist 2 Overtakelse: 20 dager.\n\nFrist 8 Overtakelse av utomhusarbeider: 20 dager."
+                "laast": "2. Fristforlengelse\n\nTotalentreprenøren krever fristforlengelse etter punkt 33.6.1 for fristene under. Antall dager gjelder hver frist for seg.\n\nFrist 3 Mekanisk ferdigstillelse: 25 dager.\n\nFrist 2 Overtakelse: 20 dager.\n\nFrist 8 Overtakelse av utomhusarbeider: 20 dager."
               },
               {
                 "gjelder": "a56c0ed7-0000-4000-8000-000000000011",
@@ -4833,7 +4858,7 @@
             "brevtekst": [
               {
                 "gjelder": "a66c106a-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering (NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2) for «TE godtar byggherrens svar etter akseptfristen» i sak KOE-17. Totalentreprenøren ble klar over forholdet 15. september 2026.",
+                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering i sak KOE-17 («TE godtar byggherrens svar etter akseptfristen») etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
                 "utdypning": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
               }
             ],
@@ -4961,7 +4986,7 @@
                 "gjelder": "a66c106a-0000-4000-8000-000000000011",
                 "punkt": "frister",
                 "overskrift": "2. Fristforlengelse",
-                "laast": "2. Fristforlengelse\n\nTotalentreprenøren krever fristforlengelse for fristene i kontrakten under, med antall dager etter NS 8407 punkt 33.6.1. Dagene gjelder hver frist for seg.\n\nFrist 3 Mekanisk ferdigstillelse: 25 dager.\n\nFrist 2 Overtakelse: 20 dager.\n\nFrist 8 Overtakelse av utomhusarbeider: 20 dager."
+                "laast": "2. Fristforlengelse\n\nTotalentreprenøren krever fristforlengelse etter punkt 33.6.1 for fristene under. Antall dager gjelder hver frist for seg.\n\nFrist 3 Mekanisk ferdigstillelse: 25 dager.\n\nFrist 2 Overtakelse: 20 dager.\n\nFrist 8 Overtakelse av utomhusarbeider: 20 dager."
               },
               {
                 "gjelder": "a66c106a-0000-4000-8000-000000000011",
@@ -5498,7 +5523,7 @@
             "brevtekst": [
               {
                 "gjelder": "a76c11fd-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering (NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2) for «Byggherren ber om antall dager i fristforlengelsen» i sak KOE-17. Totalentreprenøren ble klar over forholdet 15. september 2026.",
+                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering i sak KOE-17 («Byggherren ber om antall dager i fristforlengelsen») etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
                 "utdypning": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
               }
             ],
@@ -5843,7 +5868,7 @@
             "brevtekst": [
               {
                 "gjelder": "986bfa60-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering (NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2) for «Totalentreprenøren oppgir når utgiftene etter punkt 34.1.3 ble kjent, og endrer datoen» i sak KOE-17. Totalentreprenøren ble klar over forholdet 15. september 2026.",
+                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering i sak KOE-17 («Totalentreprenøren oppgir når utgiftene etter punkt 34.1.3 ble kjent, og endrer datoen») etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
                 "utdypning": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
               }
             ],
@@ -5993,6 +6018,11 @@
             "brevtekst": [
               {
                 "gjelder": "986bfa60-0000-4000-8000-000000000011",
+                "punkt": "innledning",
+                "laast": "Totalentreprenøren krever justering av vederlaget i sak KOE-17 («Totalentreprenøren oppgir når utgiftene etter punkt 34.1.3 ble kjent, og endrer datoen»). Beløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "986bfa60-0000-4000-8000-000000000011",
                 "punkt": "34.1.2",
                 "overskrift": "1. Varselet om vederlagsjustering",
                 "laast": "1. Varselet om vederlagsjustering\n\nTotalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt 34.1.2."
@@ -6001,13 +6031,13 @@
                 "gjelder": "986bfa60-0000-4000-8000-000000000011",
                 "punkt": "34.1.3",
                 "overskrift": "2. Varselet om særskilt vederlagsjustering",
-                "laast": "2. Varselet om særskilt vederlagsjustering\n\nTotalentreprenøren varsler særskilt etter NS 8407 punkt 34.1.3 tredje ledd."
+                "laast": "2. Varselet om særskilt vederlagsjustering\n\nTotalentreprenøren varsler særskilt etter punkt 34.1.3 tredje ledd."
               },
               {
                 "gjelder": "986bfa60-0000-4000-8000-000000000011",
                 "punkt": "beloepene",
                 "overskrift": "3. Vederlagsjustering",
-                "laast": "3. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+                "laast": "3. Vederlagsjustering"
               },
               {
                 "gjelder": "986bfa60-0000-4000-8000-000000000011",
@@ -6041,14 +6071,14 @@
               },
               {
                 "gjelder": "986bfa60-0000-4000-8000-000000000011",
-                "punkt": "produktivitet",
-                "overskrift": "4. Særskilt vederlagsjustering",
-                "laast": "4. Særskilt vederlagsjustering\n\nTotalentreprenøren krever i tillegg særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid."
+                "punkt": "tilbud",
+                "laast": "Kravet for P1 og den særskilte vederlagsjusteringen er et tilbud etter punkt 34.2.1."
               },
               {
                 "gjelder": "986bfa60-0000-4000-8000-000000000011",
-                "punkt": "tilbud",
-                "laast": "Kravet for P1 og den særskilte vederlagsjusteringen er et tilbud etter NS 8407 punkt 34.2.1."
+                "punkt": "produktivitet",
+                "overskrift": "4. Særskilt vederlagsjustering",
+                "laast": "4. Særskilt vederlagsjustering\n\nTotalentreprenøren krever i tillegg særskilt justering av vederlaget etter punkt 34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid."
               }
             ],
             "brevtittel": "Krav om vederlagsjustering i sak KOE-17",
@@ -6521,7 +6551,7 @@
             "brevtekst": [
               {
                 "gjelder": "14fac519-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering (NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2) for «Totalentreprenøren legger til det særskilte varselet etter punkt 34.1.3 som korrespondanse, med datoen utgiftene ble kjent» i sak KOE-17. Totalentreprenøren ble klar over forholdet 15. september 2026.",
+                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering i sak KOE-17 («Totalentreprenøren legger til det særskilte varselet etter punkt 34.1.3 som korrespondanse, med datoen utgiftene ble kjent») etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
                 "utdypning": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
               }
             ],
@@ -6800,6 +6830,11 @@
             "brevtekst": [
               {
                 "gjelder": "14fac519-0000-4000-8000-000000000021",
+                "punkt": "innledning",
+                "laast": "Totalentreprenøren krever justering av vederlaget i sak KOE-17 («Totalentreprenøren legger til det særskilte varselet etter punkt 34.1.3 som korrespondanse, med datoen utgiftene ble kjent»). Beløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "14fac519-0000-4000-8000-000000000021",
                 "punkt": "34.1.2",
                 "overskrift": "1. Varselet om vederlagsjustering",
                 "laast": "1. Varselet om vederlagsjustering\n\nVarsel om vederlagsjustering etter NS 8407 punkt 34.1.2 ble gitt i totalentreprenørens e-post av 30. september 2026."
@@ -6808,13 +6843,13 @@
                 "gjelder": "14fac519-0000-4000-8000-000000000021",
                 "punkt": "34.1.3",
                 "overskrift": "2. Varselet om særskilt vederlagsjustering",
-                "laast": "2. Varselet om særskilt vederlagsjustering\n\nVarsel om særskilt vederlagsjustering etter NS 8407 punkt 34.1.3 tredje ledd ble gitt i totalentreprenørens e-post av 30. september 2026."
+                "laast": "2. Varselet om særskilt vederlagsjustering\n\nVarsel om særskilt vederlagsjustering etter punkt 34.1.3 tredje ledd ble gitt i totalentreprenørens e-post av 30. september 2026."
               },
               {
                 "gjelder": "14fac519-0000-4000-8000-000000000021",
                 "punkt": "beloepene",
                 "overskrift": "3. Vederlagsjustering",
-                "laast": "3. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+                "laast": "3. Vederlagsjustering"
               },
               {
                 "gjelder": "14fac519-0000-4000-8000-000000000021",
@@ -6848,14 +6883,14 @@
               },
               {
                 "gjelder": "14fac519-0000-4000-8000-000000000021",
-                "punkt": "produktivitet",
-                "overskrift": "4. Særskilt vederlagsjustering",
-                "laast": "4. Særskilt vederlagsjustering\n\nTotalentreprenøren krever i tillegg særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid."
+                "punkt": "tilbud",
+                "laast": "Kravet for P1 og den særskilte vederlagsjusteringen er et tilbud etter punkt 34.2.1."
               },
               {
                 "gjelder": "14fac519-0000-4000-8000-000000000021",
-                "punkt": "tilbud",
-                "laast": "Kravet for P1 og den særskilte vederlagsjusteringen er et tilbud etter NS 8407 punkt 34.2.1."
+                "punkt": "produktivitet",
+                "overskrift": "4. Særskilt vederlagsjustering",
+                "laast": "4. Særskilt vederlagsjustering\n\nTotalentreprenøren krever i tillegg særskilt justering av vederlaget etter punkt 34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid."
               }
             ],
             "brevtittel": "Krav om vederlagsjustering i sak KOE-17",
@@ -7190,7 +7225,7 @@
             "brevtekst": [
               {
                 "gjelder": "16fac83f-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering (NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2) for «Totalentreprenøren oppgir datoen utgiftene etter punkt 34.1.3 ble kjent, i en lukket sak» i sak KOE-17. Totalentreprenøren ble klar over forholdet 15. september 2026.",
+                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering i sak KOE-17 («Totalentreprenøren oppgir datoen utgiftene etter punkt 34.1.3 ble kjent, i en lukket sak») etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
                 "utdypning": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
               }
             ],
@@ -7258,6 +7293,11 @@
             "brevtekst": [
               {
                 "gjelder": "16fac83f-0000-4000-8000-00000000000b",
+                "punkt": "innledning",
+                "laast": "Totalentreprenøren krever justering av vederlaget i sak KOE-17 («Totalentreprenøren oppgir datoen utgiftene etter punkt 34.1.3 ble kjent, i en lukket sak»). Beløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "16fac83f-0000-4000-8000-00000000000b",
                 "punkt": "34.1.2",
                 "overskrift": "1. Varselet om vederlagsjustering",
                 "laast": "1. Varselet om vederlagsjustering\n\nTotalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt 34.1.2."
@@ -7266,13 +7306,13 @@
                 "gjelder": "16fac83f-0000-4000-8000-00000000000b",
                 "punkt": "34.1.3",
                 "overskrift": "2. Varselet om særskilt vederlagsjustering",
-                "laast": "2. Varselet om særskilt vederlagsjustering\n\nTotalentreprenøren varsler særskilt etter NS 8407 punkt 34.1.3 tredje ledd."
+                "laast": "2. Varselet om særskilt vederlagsjustering\n\nTotalentreprenøren varsler særskilt etter punkt 34.1.3 tredje ledd."
               },
               {
                 "gjelder": "16fac83f-0000-4000-8000-00000000000b",
                 "punkt": "beloepene",
                 "overskrift": "3. Vederlagsjustering",
-                "laast": "3. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+                "laast": "3. Vederlagsjustering"
               },
               {
                 "gjelder": "16fac83f-0000-4000-8000-00000000000b",
@@ -7306,14 +7346,14 @@
               },
               {
                 "gjelder": "16fac83f-0000-4000-8000-00000000000b",
-                "punkt": "produktivitet",
-                "overskrift": "4. Særskilt vederlagsjustering",
-                "laast": "4. Særskilt vederlagsjustering\n\nTotalentreprenøren krever i tillegg særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid."
+                "punkt": "tilbud",
+                "laast": "Kravet for P1 og den særskilte vederlagsjusteringen er et tilbud etter punkt 34.2.1."
               },
               {
                 "gjelder": "16fac83f-0000-4000-8000-00000000000b",
-                "punkt": "tilbud",
-                "laast": "Kravet for P1 og den særskilte vederlagsjusteringen er et tilbud etter NS 8407 punkt 34.2.1."
+                "punkt": "produktivitet",
+                "overskrift": "4. Særskilt vederlagsjustering",
+                "laast": "4. Særskilt vederlagsjustering\n\nTotalentreprenøren krever i tillegg særskilt justering av vederlaget etter punkt 34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid."
               }
             ],
             "brevtittel": "Krav om vederlagsjustering i sak KOE-17",
@@ -7756,7 +7796,7 @@
             "brevtekst": [
               {
                 "gjelder": "996bfbf3-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren krever endringsordre for «Partene legger til korrespondanse sendt utenfor løsningen» i sak KOE-17 som irregulær endring (NS 8407 punkt 32.1). Totalentreprenøren varsler etter NS 8407 punkt 32.2 at totalentreprenøren påberoper seg at pålegget innebærer en endring. Pålegget ble mottatt 15. september 2026.",
+                "laast": "Totalentreprenøren påberoper seg at pålegget i sak KOE-17 («Partene legger til korrespondanse sendt utenfor løsningen») innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter punkt 32.2. Pålegget ble mottatt 15. september 2026.",
                 "utdypning": "Byggherren har pålagt en annen fundamentering i akse C–F."
               }
             ],
@@ -7910,9 +7950,14 @@
             "brevtekst": [
               {
                 "gjelder": "996bfbf3-0000-4000-8000-000000000013",
+                "punkt": "innledning",
+                "laast": "Totalentreprenøren krever justering av vederlaget i sak KOE-17 («Partene legger til korrespondanse sendt utenfor løsningen»). Beløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "996bfbf3-0000-4000-8000-000000000013",
                 "punkt": "beloepene",
                 "overskrift": "1. Vederlagsjustering",
-                "laast": "1. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+                "laast": "1. Vederlagsjustering"
               },
               {
                 "gjelder": "996bfbf3-0000-4000-8000-000000000013",
@@ -7937,23 +7982,14 @@
               },
               {
                 "gjelder": "996bfbf3-0000-4000-8000-000000000013",
-                "punkt": "P1",
-                "laast": "P1 Kravposten i bevis-saken. Totalentreprenøren krever at P1 gjøres opp etter kontraktens enhetspriser, justert etter NS 8407 punkt 34.3.2. Kravet er varsel om justering av enhetsprisene etter NS 8407 punkt 34.3.3.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "kravpost",
-                      "betegnelse": "P1",
-                      "fortsettelse": " Kravposten i bevis-saken. Totalentreprenøren krever at P1 gjøres opp etter kontraktens enhetspriser, justert etter NS 8407 punkt 34.3.2. Kravet er varsel om justering av enhetsprisene etter NS 8407 punkt 34.3.3."
-                    }
-                  ]
-                }
+                "punkt": "tilbud",
+                "laast": "Kravet for P1 er ikke et tilbud, fordi P1 gjøres opp etter en beregningsregel."
               },
               {
                 "gjelder": "996bfbf3-0000-4000-8000-000000000013",
-                "punkt": "tilbud",
-                "laast": "P1 gjøres opp etter en beregningsregel, og kravet for den er ikke et tilbud."
+                "punkt": "P1",
+                "overskrift": "2. P1 Kravposten i bevis-saken (justerte enhetspriser)",
+                "laast": "2. P1 Kravposten i bevis-saken (justerte enhetspriser)\n\nTotalentreprenøren krever at P1 gjøres opp etter kontraktens enhetspriser, justert etter NS 8407 punkt 34.3.2. Kravet er også varsel om justering av enhetsprisene etter punkt 34.3.3."
               }
             ],
             "brevtittel": "Krav om vederlagsjustering i sak KOE-17",
@@ -8249,13 +8285,13 @@
               {
                 "gjelder": "996bfbf3-0000-4000-8000-00000000002e",
                 "punkt": "innledning",
-                "laast": "Kravet erstatter totalentreprenørens krav i brev K201-KOE-017-03 av 1. oktober 2026."
+                "laast": "Totalentreprenøren krever justering av vederlaget i sak KOE-17 («Partene legger til korrespondanse sendt utenfor løsningen»). Beløpene i brevet er eks. mva. Kravet erstatter totalentreprenørens krav i brev K201-KOE-017-03 av 1. oktober 2026."
               },
               {
                 "gjelder": "996bfbf3-0000-4000-8000-00000000002e",
                 "punkt": "beloepene",
                 "overskrift": "1. Vederlagsjustering",
-                "laast": "1. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+                "laast": "1. Vederlagsjustering"
               },
               {
                 "gjelder": "996bfbf3-0000-4000-8000-00000000002e",
@@ -8285,38 +8321,20 @@
               },
               {
                 "gjelder": "996bfbf3-0000-4000-8000-00000000002e",
+                "punkt": "tilbud",
+                "laast": "Kravet for P1 og P2 er ikke et tilbud, fordi postene gjøres opp etter en beregningsregel."
+              },
+              {
+                "gjelder": "996bfbf3-0000-4000-8000-00000000002e",
                 "punkt": "P1",
-                "laast": "P1 Kravposten i bevis-saken. Totalentreprenøren krever at P1 gjøres opp etter kontraktens enhetspriser, justert etter NS 8407 punkt 34.3.2.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "kravpost",
-                      "betegnelse": "P1",
-                      "fortsettelse": " Kravposten i bevis-saken. Totalentreprenøren krever at P1 gjøres opp etter kontraktens enhetspriser, justert etter NS 8407 punkt 34.3.2."
-                    }
-                  ]
-                }
+                "overskrift": "2. P1 Kravposten i bevis-saken (justerte enhetspriser)",
+                "laast": "2. P1 Kravposten i bevis-saken (justerte enhetspriser)\n\nTotalentreprenøren krever at P1 gjøres opp etter kontraktens enhetspriser, justert etter NS 8407 punkt 34.3.2."
               },
               {
                 "gjelder": "996bfbf3-0000-4000-8000-00000000002e",
                 "punkt": "P2",
-                "laast": "P2 Kravposten i bevis-saken. Totalentreprenøren krever at P2 gjøres opp etter kontraktens enhetspriser, justert etter NS 8407 punkt 34.3.2. Varselet om justering av enhetsprisene etter NS 8407 punkt 34.3.3 ble gitt i totalentreprenørens e-post av 25. september 2026.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "kravpost",
-                      "betegnelse": "P2",
-                      "fortsettelse": " Kravposten i bevis-saken. Totalentreprenøren krever at P2 gjøres opp etter kontraktens enhetspriser, justert etter NS 8407 punkt 34.3.2. Varselet om justering av enhetsprisene etter NS 8407 punkt 34.3.3 ble gitt i totalentreprenørens e-post av 25. september 2026."
-                    }
-                  ]
-                }
-              },
-              {
-                "gjelder": "996bfbf3-0000-4000-8000-00000000002e",
-                "punkt": "tilbud",
-                "laast": "P1 og P2 gjøres opp etter en beregningsregel, og kravet for dem er ikke et tilbud."
+                "overskrift": "3. P2 Kravposten i bevis-saken (justerte enhetspriser)",
+                "laast": "3. P2 Kravposten i bevis-saken (justerte enhetspriser)\n\nTotalentreprenøren krever at P2 gjøres opp etter kontraktens enhetspriser, justert etter punkt 34.3.2. Varselet om justering av enhetsprisene etter punkt 34.3.3 ble gitt i totalentreprenørens e-post av 25. september 2026."
               }
             ],
             "brevtittel": "Krav om vederlagsjustering i sak KOE-17",
@@ -9322,7 +9340,7 @@
             "brevtekst": [
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren krever endringsordre for «Totalentreprenøren retter datoen for et varsel eller et krav sendt utenfor løsningen» i sak KOE-17 som irregulær endring (NS 8407 punkt 32.1). Totalentreprenøren varsler etter NS 8407 punkt 32.2 at totalentreprenøren påberoper seg at pålegget innebærer en endring. Pålegget ble mottatt 1. oktober 2026.",
+                "laast": "Totalentreprenøren påberoper seg at pålegget i sak KOE-17 («Totalentreprenøren retter datoen for et varsel eller et krav sendt utenfor løsningen») innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter punkt 32.2. Pålegget ble mottatt 1. oktober 2026.",
                 "utdypning": "Byggherren påla oss å endre peleplanen i byggemøtet."
               }
             ],
@@ -9581,7 +9599,7 @@
                 "gjelder": "a66e4f01-0000-4000-8000-000000000023",
                 "punkt": "frister",
                 "overskrift": "2. Fristforlengelse",
-                "laast": "2. Fristforlengelse\n\nTotalentreprenøren krever fristforlengelse for fristene i kontrakten under, med antall dager etter NS 8407 punkt 33.6.1. Dagene gjelder hver frist for seg.\n\nFrist Sluttfristen: 20 dager."
+                "laast": "2. Fristforlengelse\n\nTotalentreprenøren krever fristforlengelse etter punkt 33.6.1 for fristene under. Antall dager gjelder hver frist for seg.\n\nSluttfristen: 20 dager."
               },
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000023",
@@ -10731,7 +10749,7 @@
             "brevtekst": [
               {
                 "gjelder": "a56e4d6e-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper manglende medvirkning eller leveranser fra byggherren (NS 8407 punkt 22, jf. punkt 33.1 b og 34.1.2) for «Vederlag og frist uten varsel eller krav fra totalentreprenøren» i sak KOE-17. Totalentreprenøren ble klar over forholdet 15. september 2026.",
+                "laast": "Totalentreprenøren påberoper manglende medvirkning eller leveranser fra byggherren i sak KOE-17 («Vederlag og frist uten varsel eller krav fra totalentreprenøren») etter NS 8407 punkt 22, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
                 "utdypning": "Byggherren leverte tegningene for fundamentene tre uker etter avtalt tid."
               }
             ],
@@ -10875,6 +10893,11 @@
             "brevtekst": [
               {
                 "gjelder": "a56e4d6e-0000-4000-8000-000000000011",
+                "punkt": "innledning",
+                "laast": "Totalentreprenøren krever justering av vederlaget i sak KOE-17 («Vederlag og frist uten varsel eller krav fra totalentreprenøren»). Beløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "a56e4d6e-0000-4000-8000-000000000011",
                 "punkt": "34.1.2",
                 "overskrift": "1. Varselet om vederlagsjustering",
                 "laast": "1. Varselet om vederlagsjustering\n\nTotalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt 34.1.2."
@@ -10883,7 +10906,7 @@
                 "gjelder": "a56e4d6e-0000-4000-8000-000000000011",
                 "punkt": "beloepene",
                 "overskrift": "2. Vederlagsjustering",
-                "laast": "2. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+                "laast": "2. Vederlagsjustering"
               },
               {
                 "gjelder": "a56e4d6e-0000-4000-8000-000000000011",
@@ -10909,7 +10932,7 @@
               {
                 "gjelder": "a56e4d6e-0000-4000-8000-000000000011",
                 "punkt": "tilbud",
-                "laast": "Kravet for P1 er et tilbud etter NS 8407 punkt 34.2.1."
+                "laast": "Kravet for P1 er et tilbud etter punkt 34.2.1."
               }
             ],
             "brevtittel": "Krav om vederlagsjustering i sak KOE-17",
@@ -11178,7 +11201,7 @@
             "brevtekst": [
               {
                 "gjelder": "a46e4bdb-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering (NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2) for «Varslene og datoene i saken» i sak KOE-17. Totalentreprenøren ble klar over forholdet 15. september 2026.",
+                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering i sak KOE-17 («Varslene og datoene i saken») etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
                 "utdypning": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
               }
             ],
@@ -11240,6 +11263,11 @@
             "brevtekst": [
               {
                 "gjelder": "a46e4bdb-0000-4000-8000-00000000000b",
+                "punkt": "innledning",
+                "laast": "Totalentreprenøren krever justering av vederlaget i sak KOE-17 («Varslene og datoene i saken»). Beløpene i brevet er eks. mva."
+              },
+              {
+                "gjelder": "a46e4bdb-0000-4000-8000-00000000000b",
                 "punkt": "34.1.2",
                 "overskrift": "1. Varselet om vederlagsjustering",
                 "laast": "1. Varselet om vederlagsjustering\n\nTotalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt 34.1.2."
@@ -11248,7 +11276,7 @@
                 "gjelder": "a46e4bdb-0000-4000-8000-00000000000b",
                 "punkt": "beloepene",
                 "overskrift": "2. Vederlagsjustering",
-                "laast": "2. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+                "laast": "2. Vederlagsjustering"
               },
               {
                 "gjelder": "a46e4bdb-0000-4000-8000-00000000000b",
@@ -11274,7 +11302,7 @@
               {
                 "gjelder": "a46e4bdb-0000-4000-8000-00000000000b",
                 "punkt": "tilbud",
-                "laast": "Kravet for P1 er et tilbud etter NS 8407 punkt 34.2.1."
+                "laast": "Kravet for P1 er et tilbud etter punkt 34.2.1."
               }
             ],
             "brevtittel": "Krav om vederlagsjustering i sak KOE-17",
@@ -11342,7 +11370,7 @@
               {
                 "gjelder": "a46e4bdb-0000-4000-8000-000000000010",
                 "punkt": "innledning",
-                "laast": "Kravet erstatter totalentreprenørens krav i brev K201-KOE-017-02 av 1. oktober 2026."
+                "laast": "Totalentreprenøren krever justering av vederlaget i sak KOE-17 («Varslene og datoene i saken»). Beløpene i brevet er eks. mva. Kravet erstatter totalentreprenørens krav i brev K201-KOE-017-02 av 1. oktober 2026."
               },
               {
                 "gjelder": "a46e4bdb-0000-4000-8000-000000000010",
@@ -11354,13 +11382,13 @@
                 "gjelder": "a46e4bdb-0000-4000-8000-000000000010",
                 "punkt": "34.1.3",
                 "overskrift": "2. Varselet om særskilt vederlagsjustering",
-                "laast": "2. Varselet om særskilt vederlagsjustering\n\nTotalentreprenøren varsler særskilt etter NS 8407 punkt 34.1.3 tredje ledd."
+                "laast": "2. Varselet om særskilt vederlagsjustering\n\nTotalentreprenøren varsler særskilt etter punkt 34.1.3 tredje ledd."
               },
               {
                 "gjelder": "a46e4bdb-0000-4000-8000-000000000010",
                 "punkt": "beloepene",
                 "overskrift": "3. Vederlagsjustering",
-                "laast": "3. Vederlagsjustering\n\nBeløpene i brevet er eks. mva."
+                "laast": "3. Vederlagsjustering"
               },
               {
                 "gjelder": "a46e4bdb-0000-4000-8000-000000000010",
@@ -11394,14 +11422,14 @@
               },
               {
                 "gjelder": "a46e4bdb-0000-4000-8000-000000000010",
-                "punkt": "produktivitet",
-                "overskrift": "4. Særskilt vederlagsjustering",
-                "laast": "4. Særskilt vederlagsjustering\n\nTotalentreprenøren krever i tillegg særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid."
+                "punkt": "tilbud",
+                "laast": "Kravet for P1 og den særskilte vederlagsjusteringen er et tilbud etter punkt 34.2.1."
               },
               {
                 "gjelder": "a46e4bdb-0000-4000-8000-000000000010",
-                "punkt": "tilbud",
-                "laast": "Kravet for P1 og den særskilte vederlagsjusteringen er et tilbud etter NS 8407 punkt 34.2.1."
+                "punkt": "produktivitet",
+                "overskrift": "4. Særskilt vederlagsjustering",
+                "laast": "4. Særskilt vederlagsjustering\n\nTotalentreprenøren krever i tillegg særskilt justering av vederlaget etter punkt 34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid."
               }
             ],
             "brevtittel": "Krav om vederlagsjustering i sak KOE-17",

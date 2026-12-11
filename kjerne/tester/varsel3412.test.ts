@@ -154,7 +154,7 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
   };
   // V8 i brevform C: hjemmelen for varselet etter punkt 34.1.2 står sist, så «NS 8407» står første
   // gang ved det andre varselet (LV-U34).
-  const omVarselet = `varselet om regningsarbeid etter NS 8407 punkt\u00a034.4 for arbeidet «${ARBEIDET}»`;
+  const omVarselet = `varselet om regningsarbeid etter punkt\u00a034.4 for arbeidet «${ARBEIDET}»`;
 
   it('svaret på kravet om at varselet kom for sent, viser til varselet', () => {
     expect(svaretPaaKravetOmVarselet(false)).toContain(omVarselet);

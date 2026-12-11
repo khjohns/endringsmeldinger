@@ -321,12 +321,14 @@ export const FRISTKRAV = {
   varsel: { sendt: '2026-09-28', ...SOM_BREV, dokumentasjon: [VARSELBREVET] },
   utdypning: 'Pelingen tar fire uker lenger.',
 };
+/** V12 i brevform C og #2857: innledningen i vederlagskravet, med «eks. mva.» én gang i brevet. */
+export const VEDERLAGSKRAVET = `Totalentreprenøren krever justering av vederlaget ${I_SAKEN}. Beløpene i brevet er eks. mva.`;
 /** KA-U74, KA-U79: den faste innledningen i fristkravet. */
 export const FRISTKRAVET =
-  'Totalentreprenøren krever fristforlengelse for fristene i kontrakten under, med antall dager etter NS 8407 punkt\u00a033.6.1. Dagene gjelder hver frist for seg.';
+  'Totalentreprenøren krever fristforlengelse etter punkt\u00a033.6.1 for fristene under. Antall dager gjelder hver frist for seg.';
 /** LV-U72: punktet med fristene i kravet, nummer `n`. */
 export const fristforlengelse = (n: number, dager = 20) =>
-  `${n}. Fristforlengelse\n\n${FRISTKRAVET}\n\nFrist Sluttfristen: ${dager} dager.`;
+  `${n}. Fristforlengelse\n\n${FRISTKRAVET}\n\nSluttfristen: ${dager} dager.`;
 /** VS-U15: uten varsel før kravet er kravet varselet etter § 33.4 (prototypen `fristkrav-te.html`). */
 export const VARSLER_NAA =
   '1. Varselet om fristforlengelse\n\nTotalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt\u00a033.4.';

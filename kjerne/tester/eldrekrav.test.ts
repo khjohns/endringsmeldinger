@@ -339,8 +339,8 @@ const brevteksten = (utfall: Utfall | null): string => {
   return utfall!.godtatt ? laast(utfall!.hendelser[0]!).join(' ') : '';
 };
 
-const VARSEL_344 = 'Kravet er varsel før regningsarbeidet settes i gang';
-const GITT_344 = 'Varselet før regningsarbeidet settes i gang (NS 8407 punkt 34.4) ble gitt i';
+const VARSEL_344 = 'Kravet er også varsel før regningsarbeidet settes i gang';
+const GITT_344 = 'Varselet før regningsarbeidet settes i gang (punkt 34.4) ble gitt i';
 
 describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
   // Kravet fra løsningen 22.09 har P1 med fast sum. Brevet 21.09 legges til før den neste versjonen.
@@ -372,7 +372,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
       medP1('enhetspriser', { justert: true }),
     ]);
     const tekst = brevteksten(etter[0]!);
-    expect(tekst).toContain('Kravet er varsel om justering av enhetsprisene');
+    expect(tekst).toContain('Kravet er også varsel om justering av enhetsprisene');
     expect(tekst).not.toContain('ble gitt i');
   });
 

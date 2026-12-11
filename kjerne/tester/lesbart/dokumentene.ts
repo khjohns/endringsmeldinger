@@ -52,6 +52,8 @@ export const DOKUMENTENE: Lesbar[] = [
   ['FristIKravet', 'relasjon', 'id frist_id'],
   ['FristIKravet', 'utsagn', 'dager'],
   ['spor/frist/format.ts:betegnelsen', 'utsagn', 'nummer navn'],
+  // #2857: en frist med nummer heter «frist 3 Tett bygg» i kravet, en uten bare navnet.
+  ['FristIKravet', 'utsagn', 'nummer', ['spor/frist/tekst.ts']],
   // OV-U115 punkt 19–22 og arbeidsvalget 07.11 i domenetabellen: kravpostene i vederlagskravet, og kravpostene
   // fra forrige versjon TE trekker (KA-U56).
   [

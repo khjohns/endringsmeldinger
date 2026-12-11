@@ -198,8 +198,9 @@ export const VARSELET_GITT = {
   gittI: (rettetI: string | undefined) => (rettetI ? `ble ifølge ${rettetI} gitt i` : 'ble gitt i'),
   rettet: (brevet: string, dato: string) =>
     ` Totalentreprenøren har i ${brevet} opplyst at varselet ble sendt ${dato}.`,
+  /** VS-U51: kravet sier at det er totalentreprenøren som opplyser det. */
   vedlagt: (hva: string, gitt: string, brevet: string, etter: string) =>
-    `Totalentreprenøren opplyser at ${hva.charAt(0).toLowerCase()}${hva.slice(1)} ${gitt} ${brevet}, som er vedlagt.${etter}`,
+    `Totalentreprenøren opplyser at ${hva.charAt(0).toLowerCase()}${hva.slice(1)} ${gitt} ${brevet}. Brevet er vedlagt.${etter}`,
   iBrevet: (hva: string, gitt: string, brevet: string, etter: string) =>
     `${hva} ${gitt} ${brevet}.${etter}`,
 };

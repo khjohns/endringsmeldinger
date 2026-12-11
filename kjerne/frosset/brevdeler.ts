@@ -288,6 +288,8 @@ export interface Brevpunkt {
   oversikt?: Oversikten;
   /** Overskriften har ikke nummer, som overskriften på svaret på hvert krav (LV-U80, LV-U34). */
   unummerert?: true;
+  /** Punktet har navn parten har gitt, så «NS 8407» tas ikke bort der (#2857, KA-U79). */
+  beholdNs?: true;
 }
 
 /**
@@ -508,7 +510,7 @@ export class UtdypningUtenPunkt extends Error {}
 
 /**
  * Varselet gitt før kravet: «… ble gitt i» brevet det står i (VS-U55). Ligger dokumentet ved
- * kravet, er det lagt til i kravskjemaet, og totalentreprenøren opplyser det (VS-U51, VS-U53).
+ * kravet, er det lagt til i kravskjemaet, og brevet sier at det er vedlagt (VS-U51, VS-U53, #2857).
  * Ordlyden er design (U-14 i BF-14), og partene skrives fullt ut (`docs/sprak.md`, #1532).
  */
 export function gitt(

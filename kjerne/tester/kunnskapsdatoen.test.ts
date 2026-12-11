@@ -124,7 +124,7 @@ describe('datoen i brevet med varselet (VS-U86 punkt 12 og 13, VS-U82)', () => {
         },
       },
     });
-    expect(laast(rad)[0]).toContain(
+    expect(laast(rad)[1]).toContain(
       `Totalentreprenøren varsler særskilt etter NS 8407 punkt\u00a034.1.3 tredje ledd. ${OPPGIR('28. september 2026')}`
     );
     expect(sisteKunnskapsdato(s.u())).toMatchObject({ id: krav.id, dato: '2026-09-28' });
