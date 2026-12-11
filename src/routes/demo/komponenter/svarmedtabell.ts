@@ -3,12 +3,8 @@
  * i `kjerne/tester/saerskilt.test.ts` («det særskilte kravet etter § 34.1.3 annet ledd»): ett punkt
  * per post og lagslinjen med navnet på innsigelsen (LV-U78, LV-U79). Begrunnelsene er eksempler.
  */
-import {
-  FORBEHOLDET,
-  INNLEDNINGEN,
-  INNSIGELSEN_MOT,
-  laastMedOppbygning,
-} from '#kjerne/frosset/tekst.ts';
+import { INNLEDNINGEN, INNSIGELSEN_MOT } from '#kjerne/frosset/tekst.ts';
+import { FORBEHOLDET, laastMedOppbygning } from '#kjerne/format/brevet.ts';
 import type { Avsnitt, Avsnittsdel, Avsnittsoppbygning } from '#kjerne/typer.ts';
 
 const kr = (n: string) => `${n.replace(/ /g, '\u00a0')}\u00a0kr`;

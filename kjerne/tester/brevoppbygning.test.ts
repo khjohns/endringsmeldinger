@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { brevtekstI, lesJournal } from '../format/leser.ts';
 import { punkteneMedBegrunnelse } from '../frosset/tekst.ts';
+import { UNDERKATEGORIER } from '../format/koder.ts';
+import { paaberoptForholdskode } from '../spor/forhold/format.ts';
+import { paaberoptForhold } from '../spor/forhold/tekst.ts';
 import { utledJournal } from '../utledning/utled.ts';
-import type { Avsnitt, Journalrad, Tittelopplysninger } from '../typer.ts';
+import type { Avsnitt, Journalrad, Krav, Tittelopplysninger } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { KOE_17, PAABEROPELSE, VEDERLAG_DELVIS, sak, sakMedKrav, svar, tekst } from './brevsak.ts';
 
@@ -67,6 +70,18 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
       )
     ).toMatchObject({ art: 'ukjent', grunn: expect.stringContaining('GR-U31') });
   });
+
+  // #2844: leseren prøver koden fra formatet, og tittelen nevner forholdet med den koden. De
+  // gir samme påberopte forhold så lenge hver underkategori har et forhold (GR-U31).
+  it.each(UNDERKATEGORIER)(
+    'leseren og tittelen gir samme påberopte forhold for underkategorien %s (GR-U31)',
+    (underkategori) => {
+      const krav = { spor: 'forhold', innhold: { underkategori } } as unknown as Krav;
+      const brev = { krav: [krav], svar: [] };
+      expect(paaberoptForholdskode(brev)).toBe(underkategori);
+      expect(paaberoptForhold(brev)?.kode).toBe(underkategori);
+    }
+  );
 
   /**
    * Et vederlagskrav med en kravpost etter regningsarbeid, som har sitt eget punkt. En post med

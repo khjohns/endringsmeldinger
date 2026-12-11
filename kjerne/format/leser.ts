@@ -32,10 +32,13 @@ import { LESING_I_VEDERLAGET } from '../spor/vederlag/format.ts';
 import {
   avvikIMerkingen,
   avvikITittelen,
-  ulikSakIMerkingenOgTittelen,
   erInnlegg,
-} from '../frosset/brevtittel.ts';
-import { FORBEHOLDET, laastMedOppbygning, OVERSIKTEN, VARSELPUNKTET } from '../frosset/tekst.ts';
+  FORBEHOLDET,
+  laastMedOppbygning,
+  OVERSIKTEN,
+  ulikSakIMerkingenOgTittelen,
+  VARSELPUNKTET,
+} from './brevet.ts';
 import {
   erKalenderdato,
   erObjekt,

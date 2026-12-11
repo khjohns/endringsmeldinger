@@ -365,9 +365,6 @@ export const denAndreRegelen = (
   r: Exclude<Oppgjoersform, 'tilbud'>
 ): Exclude<Oppgjoersform, 'tilbud'> => (r === 'enhetspriser' ? 'regningsarbeid' : 'enhetspriser');
 
-/** OV-U115 punkt 19: kravet har kravposter i vederlagsjusteringen, i tillegg til eller uten postene utenfor. */
-export const harHovedbeloep = (krav: Krav): boolean => kravposterI(krav).length > 0;
-
 /** Det krevde beløpet i en kravpost med fast sum, i øre, eller `null` etter en beregningsregel. */
 export const krevdIKravposten = (krav: Krav, post: Kravpost): Oere | null =>
   post.oppgjoersform === 'tilbud' ? lesKrevd(krav, post.beloep) : null;

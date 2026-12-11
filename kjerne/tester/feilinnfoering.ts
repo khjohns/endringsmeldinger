@@ -3439,15 +3439,17 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F438',
     feilklasse: 'leseren godtar tittelopplysninger for et annet forhold (GR-U31, #1533)',
-    fil: `${K}/frosset/brevtittel.ts`,
-    endringer: [['opplysninger.paaberopt_forhold === paaberoptForhold(d)?.kode', 'true']],
+    fil: `${K}/format/brevet.ts`,
+    endringer: [
+      ['opplysninger.paaberopt_forhold === (paaberoptForholdskode(d) ?? undefined)', 'true'],
+    ],
     mal: ['avviser tittelopplysninger for et annet forhold'],
   },
   {
     id: 'F439',
     feilklasse:
       'leseren godtar en tittel i et brev løsningen ikke gir en tittel (MM-U3, MM-U50, #1533)',
-    fil: `${K}/frosset/brevtittel.ts`,
+    fil: `${K}/format/brevet.ts`,
     endringer: [
       [
         "!d.utsagn.some(\n      (x) =>\n        harUtsagnstittel(x.art) ||\n        x.art === 'korrigering' ||\n        x.art === 'retting' ||\n        x.art === 'innlegg'\n    )",
@@ -3735,7 +3737,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F446',
     feilklasse: 'merkingen i henvisningen har to sifre i løpenummeret (LV-U53, LV-U48)',
-    fil: `${K}/frosset/brevtittel.ts`,
+    fil: `${K}/format/brevet.ts`,
     // Skrivingen og leseren endres sammen; ellers stopper selvkontrollen i skrivingen brevet (MM-U2).
     endringer: [
       ['utfylt(s.loepenummer, 3)', 'utfylt(s.loepenummer, 2)'],
@@ -3762,7 +3764,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F448',
     feilklasse: 'leseren godtar en merking som ikke slutter med brevnummeret (LV-U48, MM-U2)',
-    fil: `${K}/frosset/brevtittel.ts`,
+    fil: `${K}/format/brevet.ts`,
     endringer: [
       ["    return 'merkingen slutter ikke med brevnummeret (LV-U48)';", '    return null;'],
     ],
@@ -4324,7 +4326,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F553',
     feilklasse:
       'leseren forstår en merking som slutter med brevnummeret, men ikke har formen fra brevmerkingen (LV-U44, LV-U48, #1588)',
-    fil: `${K}/frosset/brevtittel.ts`,
+    fil: `${K}/format/brevet.ts`,
     endringer: [
       ["  if (!MERKINGEN.test(merking.slice(0, merking.lastIndexOf('-'))))", '  if (false)'],
     ],
@@ -5508,7 +5510,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F619',
     feilklasse: 'merkingen og brevtittelen kan nevne ulike saker (LV-U27, LV-U48, #1588)',
-    fil: `${K}/frosset/brevtittel.ts`,
+    fil: `${K}/format/brevet.ts`,
     endringer: [
       [
         '  return treff !== null && `${treff[1]}-${Number(treff[2])}` !== sakensKode(sak);',
@@ -9637,7 +9639,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2379a',
     feilklasse: 'forespørselen etter punkt 33.6.2 får ingen brevtittel (#2379, LV-U25)',
-    fil: `${K}/frosset/brevtittel.ts`,
+    fil: `${K}/format/brevet.ts`,
     endringer: [
       [
         "  'foresporsel',\n  'foresporselssvar',\n] as const;",
