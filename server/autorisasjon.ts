@@ -478,7 +478,6 @@ export async function krevProsjekttilgang(
     const rolle = medlemskap ? (medlemskap.leserolle ? 'viewer' : medlemskap.rolle) : null;
     if (rolle === null || !(rolle in PROSJEKTROLLER)) throw ingenTilgang();
     if (PROSJEKTROLLER[rolle] < PROSJEKTROLLER[minsteRolle]) throw ingenTilgang();
-    // En kropp som ikke er et objekt, er en feil i forespørselen (SV-1 i #2848).
     if (typeof nyttelast !== 'object' || nyttelast === null || Array.isArray(nyttelast))
       throw new Nektet(400, 'UGYLDIG_FORESPOERSEL', 'Kroppen må være et objekt.');
     const kropp = nyttelast as Record<string, unknown>;
