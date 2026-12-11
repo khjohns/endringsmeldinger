@@ -1426,7 +1426,7 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         // LV-U78: med flere kravposter har hver kravpost sitt punkt, og overskriften nevner kravposten.
         // LV-U97 punkt 3: beløpet står i tabellen, ikke i en setning.
         expect(laast(rad)[1]).toBe(
-          `1. P1 Graving (punkt\u00a034.1.1)\n\nByggherren godkjenner oppgjør som fast sum for P1 med beløpet og forbeholdene som fremgår av svaret.`
+          `1. P1 Graving (punkt\u00a034.1.1)\n\nByggherren godkjenner oppgjør som fast sum for P1 med beløpet og forbeholdene som ellers fremgår av dette brevet.`
         );
         expect(tekst).toContain('aksepterer ikke tilbudet for P2');
         expect(tekst).not.toMatch(/beløpet for P2|av de krevde/);
