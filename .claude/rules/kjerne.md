@@ -123,6 +123,8 @@ for det det krever; oppskriften gjengir ikke innholdet.
    - om brevet får tittel av utsagnet: `UTSAGN_MED_TITTEL` (`format/brevet.ts`) og
      `tittelen` (`frosset/brevtittel.ts`);
    - om utsagnet kan endre utfallet: `ENDRER_UTFALLET` (`utledning/registreringen.ts`);
+   - om utsagnet får virkning når brevet sendt utenfor løsningen legges til:
+     `REGISTRERT_MED_VIRKNING` (`utledning/registreringen.ts`);
    - om et annet brev kan vise til det: `beskriv` (`frosset/brevtekst.ts`);
    - om handlingen tilbys: typene `handlinger` går gjennom (`kommandoer/handlinger.ts`);
    - om utledningen sender den nye lista videre, som `trekk` til `kontroller.ts` og
@@ -131,7 +133,10 @@ for det det krever; oppskriften gjengir ikke innholdet.
 6. **Testene**: kommandoen i `kjerne/tester/klient.ts` (`PART` og kommandoen fra handlingen),
    bevis-sakene og en feilinnføring etter «ID-en til en ny feilinnføring».
 7. **Utenfor kjernen**: kommandoen og teksten på handlingen i Varden
-   (`src/lib/components/varden/kommandoer.ts` og `tekster/handlingene.ts`).
+   (`src/lib/components/varden/kommandoer.ts` og `tekster/handlingene.ts`), og stedet nøkkelen
+   åpnes fra: skjemaet i `skjema` i raden i handlingsregisteret, eller `Sporlesing.svelte` for en
+   handling uten felt, som går rett til brevkontrollen. Uten det svarer knappen at handlingen
+   ikke er tilgjengelig.
 8. **Versjonene og følgefilene**, etter avsnittene om dem.
 
 Vi legger ikke en `utenGren` i `default` på disse switchene. Med `strict` og en returtype uten
