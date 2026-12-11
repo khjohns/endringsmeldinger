@@ -44,14 +44,17 @@
     sendt={brev.registrert}
   />
   <p role="status">{tekst}</p>
-  {#if levering?.stanset}
-    <Stansetlevering />
-  {:else if levering}
-    <div class="levering">
-      <p><strong>{LEVERINGEN.overskrift}</strong></p>
-      <p>{levering.levert ? LEVERINGEN.levert(levering.levert) : LEVERINGEN.ikkeBekreftet}</p>
-    </div>
-  {/if}
+  <!-- Sakskonteksten henter leveringen mens brevet venter på den, og endringen leses opp (#2856). -->
+  <div aria-live="polite" data-leveringen>
+    {#if levering?.stanset}
+      <Stansetlevering />
+    {:else if levering}
+      <div class="levering">
+        <p><strong>{LEVERINGEN.overskrift}</strong></p>
+        <p>{levering.levert ? LEVERINGEN.levert(levering.levert) : LEVERINGEN.ikkeBekreftet}</p>
+      </div>
+    {/if}
+  </div>
 </div>
 
 <style>
