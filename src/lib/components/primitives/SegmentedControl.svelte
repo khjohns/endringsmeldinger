@@ -12,20 +12,11 @@
     options: SegmentOption[];
     onchange: (value: T) => void;
     disabled?: boolean;
-    variant?: 'default' | 'mockup';
     label?: string;
     onclear?: () => void;
   }
 
-  let {
-    value,
-    options,
-    onchange,
-    disabled = false,
-    variant = 'default',
-    label,
-    onclear,
-  }: Props = $props();
+  let { value, options, onchange, disabled = false, label, onclear }: Props = $props();
 
   function handleKeydown(event: KeyboardEvent, index: number) {
     if (disabled) return;
@@ -46,7 +37,6 @@
 
 <div
   class="segment-container"
-  class:segment-mockup={variant === 'mockup'}
   class:segment-disabled={disabled}
   role="radiogroup"
   aria-label={label}
@@ -126,59 +116,5 @@
   .segment-disabled {
     opacity: 0.5;
     cursor: not-allowed;
-  }
-
-  .segment-mockup {
-    flex-wrap: wrap;
-    flex: none;
-    gap: 3px;
-    width: fit-content;
-    background: var(--surface-inset);
-    border: var(--rule-strong);
-    border-radius: 999px;
-  }
-  .segment-mockup .segment-option {
-    min-height: 34px;
-    padding: 7px 14px;
-    font-family: var(--font-sans);
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1;
-    white-space: nowrap;
-    color: var(--ink-3);
-    border-radius: 999px;
-  }
-  .segment-mockup .segment-option:hover:not(.segment-active):not(:disabled) {
-    color: var(--ink);
-    background: var(--surface);
-  }
-  .segment-mockup .segment-active {
-    color: white;
-    background: var(--brand-2);
-    box-shadow: 0 1px 2px rgba(27, 42, 34, 0.12);
-  }
-  .segment-mockup .segment-active[data-tone] {
-    color: var(--on-status);
-  }
-  .segment-mockup .segment-active[data-tone='success'] {
-    background: var(--success);
-  }
-  .segment-mockup .segment-active[data-tone='danger'] {
-    background: var(--danger);
-  }
-  .segment-mockup .segment-active[data-tone='warning'] {
-    background: var(--warning);
-  }
-  .segment-mockup .segment-active[data-tone='neutral'] {
-    background: var(--ink-3);
-  }
-  .segment-mockup .segment-option:focus-visible {
-    outline: 2px solid var(--brand-2);
-    outline-offset: 2px;
-  }
-  @media (max-width: 768px) {
-    .segment-mockup {
-      border-radius: 12px;
-    }
   }
 </style>
