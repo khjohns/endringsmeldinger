@@ -3355,7 +3355,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "    return i.innsigelse === '34.1.2' ||\n      ((t.art === 'beloep' || t.art === 'oppgjoersform') && t.saerskilt)\n      ? f\n      : null;",
+        "    return i.innsigelse === '34.1.2' || iDenSaerskiltePosten(t) ? f : null;",
         '    return f;',
       ],
     ],
@@ -9792,8 +9792,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "      ((t.art === 'beloep' || t.art === 'oppgjoersform') && t.saerskilt)",
-        "      (t.art === 'beloep' && t.saerskilt)",
+        "  (t.art === 'beloep' || t.art === 'oppgjoersform') && !!t.saerskilt;",
+        "  t.art === 'beloep' && !!t.saerskilt;",
       ],
     ],
     mal: ['varselet etter § 34.1.3 for sent uten fast sum: oppgjørsformen og beløpet for posten'],
