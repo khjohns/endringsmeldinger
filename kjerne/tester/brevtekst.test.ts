@@ -19,7 +19,7 @@ import { describe, expect, it } from 'vitest';
 import { KanIkkeUttrykkes, norskDato } from '../frosset/brevdeler.ts';
 import { KATEGORIER, type Underkategori } from '../format/koder.ts';
 import { gjengi, gjengirTro, lagBrevtekst } from '../frosset/brevtekst.ts';
-import { brevmerking } from '../frosset/brevtittel.ts';
+import { brevmerking } from '../format/brevet.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { kroner, medHardeMellomrom } from '../frosset/tekst.ts';
 import { kalenderdag, lesJournal } from '../format/leser.ts';

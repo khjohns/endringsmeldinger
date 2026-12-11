@@ -39,7 +39,8 @@ import {
   type Saken,
   type Utdypning,
 } from '../frosset/brevdeler.ts';
-import { brevmerking, lagBrevetsTitler } from '../frosset/brevtittel.ts';
+import { lagBrevetsTitler } from '../frosset/brevtittel.ts';
+import { brevmerking } from '../format/brevet.ts';
 import { FORMAT_MED_BREVHODE, FORMAT_MED_BREVOPPBYGNING } from '../format/format.ts';
 import { detSomRettes } from './rettingen.ts';
 import { sakenNaa, sakenPaaDagen, type SakenPaaDagen } from '../utledning/rettingen.ts';

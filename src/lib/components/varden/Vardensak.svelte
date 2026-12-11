@@ -39,7 +39,7 @@
     varsleneIBrevet,
     varsleneIVederlagskravet,
   } from '#lib/kjernesak/vederlagskrav.ts';
-  import { sakensKode } from '#kjerne/frosset/tekst.ts';
+  import { sakensKode } from '#kjerne/format/brevet.ts';
   import Brevkvittering from './Brevkvittering.svelte';
   import Brevkontroll, { type Brevrelasjon, type TilBrevkontrollen } from './Brevkontroll.svelte';
   import Brevpanel from './Brevpanel.svelte';

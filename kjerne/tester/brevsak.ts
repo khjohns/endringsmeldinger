@@ -7,7 +7,7 @@
 import { AssertionError } from 'node:assert';
 import { randomUUID } from 'node:crypto';
 import { expect } from 'vitest';
-import { brevmerking } from '../frosset/brevtittel.ts';
+import { brevmerking } from '../format/brevet.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';

@@ -14,7 +14,7 @@ import { kravetOgSvaret } from './vederlagsoversikt';
 
 import { omtalen } from '#kjerne/frosset/brevdeler.ts';
 import { svaretGjelder } from '#kjerne/frosset/brevtittel.ts';
-import { tekstenIDelen } from '#kjerne/frosset/tekst.ts';
+import { tekstenIDelen } from '#kjerne/format/brevet.ts';
 import {
   innholdIForholdet,
   innsigelsenIForholdet,
