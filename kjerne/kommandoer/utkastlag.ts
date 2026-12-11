@@ -68,8 +68,8 @@ export function lageneIUtkastet(
     lag,
     etikett: lag.map((l) => (l !== null && flereLag ? etikett(l) : null)),
     iBrevet: iBrevet(svar, p),
-    // VS-U119: innsigelsene mot varselet for hele kravet svaret leses med, i laget de står i.
-    lestMed: innsigelserLestMedILagene(virket, staar).map((x) => ({
+    // VS-U119, VS-U120: innsigelsene mot varslene svaret leses med, i laget de står i.
+    lestMed: innsigelserLestMedILagene(virket, staar, svar.standpunkter).map((x) => ({
       hjemmel: x.hjemmel,
       lag: x.lag + grunner.length,
     })),
@@ -109,7 +109,8 @@ export function kravetUtkastetGjelder(
 
 /**
  * Forutsetningene for hvert standpunkt i skjemaets form (OV-U32): grunnene fra forholdet, det
- * innsigelsene svaret leses med i et tidligere lag rammer det med (`lestMed`, VS-U119), og det
+ * innsigelsene svaret leses med i et tidligere lag rammer det med (`lestMed`, VS-U119), alle
+ * standpunktene eller de `rammer` gir (VS-U120), og det
  * hvert standpunkt i et tidligere lag rammer standpunktet med, etter sporets `rammer`. Brevet har
  * bare laget rett foran (`svarlagene.ts` i visningen). Et standpunkt uten lag har ingen.
  */
@@ -118,14 +119,18 @@ export function forutsetningene<F>(
   lag: readonly (number | null)[],
   grunner: readonly F[],
   rammer: (s: Standpunkt, t: Standpunkt) => F | null,
-  lestMed: readonly { lag: number; forutsetning: F }[] = []
+  lestMed: readonly {
+    lag: number;
+    forutsetning: F;
+    rammer?: (t: Standpunkt) => boolean;
+  }[] = []
 ): F[][] {
   return standpunkter.map((t, i) => {
     const l = lag[i]!;
     if (l === null) return [];
     return [
       ...grunner,
-      ...lestMed.flatMap((x) => (x.lag < l ? [x.forutsetning] : [])),
+      ...lestMed.flatMap((x) => (x.lag < l && (!x.rammer || x.rammer(t)) ? [x.forutsetning] : [])),
       ...standpunkter.flatMap((s, j) => {
         const lj = lag[j]!;
         const f = lj !== null && lj < l ? rammer(s, t) : null;

@@ -1146,6 +1146,13 @@ export const KOMMANDOENE: Lesbar[] = [
     'lag forutsetning',
     ['kommandoer/utkastlag.ts:forutsetningene'],
   ],
+  // VS-U120: innsigelsen etter § 34.1.3 svaret leses med, rammer bare den særskilte posten.
+  [
+    'kommandoer/utkastlag.ts:forutsetningene',
+    'predikat',
+    'rammer',
+    ['kommandoer/utkastlag.ts:forutsetningene'],
+  ],
   // Nyttelastkontrollen i sporet (#1783).
   [
     'Sporsnyttelast',
