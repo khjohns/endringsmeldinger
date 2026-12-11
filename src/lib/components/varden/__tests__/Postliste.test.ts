@@ -59,6 +59,12 @@ async function svarskjemaet() {
 
 const formen = () => screen.queryByRole('group', { name: /oppgjørsform/i });
 const overskrift = () => formen()!.closest('li')!.querySelector('h4')!.textContent;
+const besvar = async () => {
+  await fireEvent.click(
+    screen.getByRole('radio', { name: 'Godkjenner fast sum (punkt\u00a034.2.1)' })
+  );
+  await fireEvent.click(screen.getByRole('radio', { name: 'Hele beløpet' }));
+};
 
 afterEach(cleanup);
 
@@ -71,44 +77,43 @@ describe('lista over kravpostene i svaret (#1739, #1778)', () => {
     expect(within(p2.closest('li')!).getByText('Ikke besvart')).toBeInTheDocument();
   });
 
-  it('«Svar på P2» åpner P2 og flytter fokus til oppgjørsformen', async () => {
+  it('«Svar på P2» åpner P2 og flytter fokus til oppgjørsformen; «Ferdig» på den ubesvarte P2 lukker den og gir fokus til knappen igjen', async () => {
     await svarskjemaet();
     await fireEvent.click(screen.getByRole('button', { name: 'Svar på P2' }));
     expect(overskrift()).toMatch(/P2\s+Rigging av borerigg/);
     expect(document.activeElement).toBe(formen());
     expect(screen.getByRole('button', { name: 'Svar på P1' })).toBeInTheDocument();
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    expect(formen()).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Svar på P2' }));
   });
 
-  it('«Ferdig» på P1 åpner P2 og flytter fokus til første felt i P2 når P2 er ubesvart (#2862)', async () => {
+  it('«Ferdig» på en besvart P1 åpner den ubesvarte P2 og flytter fokus til oppgjørsformen (#2862)', async () => {
     await svarskjemaet();
+    await besvar();
     await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
     expect(overskrift()).toMatch(/P2\s+Rigging av borerigg/);
+    expect(document.activeElement).toBe(formen());
+  });
+
+  it('«Ferdig» på en besvart P2 åpner den ubesvarte P1 rundt lista (#2862)', async () => {
+    await svarskjemaet();
+    await fireEvent.click(screen.getByRole('button', { name: 'Svar på P2' }));
+    await besvar();
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    expect(overskrift()).toMatch(/P1\s+Peling/);
     expect(document.activeElement).toBe(formen());
   });
 
   it('«Ferdig» lukker posten og gir fokus til raden når ingen annen post er ubesvart (#2862)', async () => {
     await svarskjemaet();
-    await fireEvent.click(
-      screen.getByRole('radio', { name: 'Godkjenner fast sum (punkt\u00a034.2.1)' })
-    );
-    await fireEvent.click(screen.getByRole('radio', { name: 'Hele beløpet' }));
+    await besvar();
     await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
-    expect(overskrift()).toMatch(/P2\s+Rigging av borerigg/);
-    await fireEvent.click(
-      screen.getByRole('radio', { name: 'Godkjenner fast sum (punkt\u00a034.2.1)' })
-    );
-    await fireEvent.click(screen.getByRole('radio', { name: 'Hele beløpet' }));
+    await besvar();
     await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
     expect(formen()).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Endre svaret på P2' }));
-  });
-
-  it('«Ferdig» på P2 åpner P1 rundt lista når P1 er ubesvart (#2862)', async () => {
-    await svarskjemaet();
-    await fireEvent.click(screen.getByRole('button', { name: 'Svar på P2' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
-    expect(overskrift()).toMatch(/P1\s+Peling/);
-    expect(document.activeElement).toBe(formen());
   });
 
   it('en besvart kravpost viser svaret i leselinjen og tilbyr «Endre svaret på P1»', async () => {
@@ -124,10 +129,7 @@ describe('lista over kravpostene i svaret (#1739, #1778)', () => {
 
   it('MM-U32: lenken i oppsummeringen til et felt i en lukket kravpost åpner posten', async () => {
     await svarskjemaet();
-    // «Ferdig» på P1 åpner P2 (#2862); «Ferdig» på P2 åpner P1 igjen, og P2 er da lukket.
     await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
-    expect(screen.getByRole('button', { name: 'Svar på P2' })).toBeInTheDocument();
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     const mangler = screen.getByRole('group', { name: 'Dette mangler før brevet kan lages:' });
     const lenke = within(mangler)

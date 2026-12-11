@@ -437,16 +437,16 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
     );
   });
 
-  it('«Ferdig» åpner neste ubesvarte frist (#2862)', async () => {
+  it('«Ferdig» på en besvart frist åpner neste ubesvarte frist (#2862)', async () => {
     await svarskjemaet(medFristkrav);
+    await radio('Alle 25 dagene');
     await ferdig();
     expect(
-      screen.getByRole('button', { name: 'Svar på 5 Mekanisk ferdigstillelse' })
+      screen.getByRole('button', { name: 'Endre svaret på 5 Mekanisk ferdigstillelse' })
     ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Svar på Sluttfristen' })).toBeNull();
-    expect(
-      screen.getByRole('group', { name: 'Hvor mange av dagene godkjenner du?' })
-    ).toHaveFocus();
+    const dager = screen.getByRole('group', { name: 'Hvor mange av dagene godkjenner du?' });
+    expect(dager.closest('li')!.querySelector('h4')).toHaveTextContent('Sluttfristen');
+    expect(dager).toHaveFocus();
   });
 
   it('en feil fra «Ferdig» vises ikke igjen før et nytt forsøk når spesifiseringen er byttet (review av #2204)', async () => {
