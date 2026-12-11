@@ -167,6 +167,8 @@ const FLERREFERANSER = new Set([
   'relaterte_koe_saker',
 ]);
 
+const ugyldigSaksreferanse = (melding: string) => new Nektet(400, 'UGYLDIG_FORESPOERSEL', melding);
+
 /** `referenced_case_ids`: sakene en nyttelast viser til, på alle nivåer. */
 export function sakerDetVisesTil(verdi: unknown): Set<string> {
   const saker = new Set<string>();
@@ -179,11 +181,11 @@ export function sakerDetVisesTil(verdi: unknown): Set<string> {
     } else if (typeof v === 'object' && v !== null) {
       for (const [nokkel, del] of Object.entries(v)) {
         if (ENKELTREFERANSER.has(nokkel) && del !== null && del !== undefined) {
-          if (typeof del !== 'string') throw new Error('Ugyldig saksreferanse');
+          if (typeof del !== 'string') throw ugyldigSaksreferanse(`${nokkel} må være en streng.`);
           saker.add(del);
         } else if (FLERREFERANSER.has(nokkel)) {
           if (!Array.isArray(del) || del.some((s) => typeof s !== 'string'))
-            throw new Error('Ugyldige saksreferanser');
+            throw ugyldigSaksreferanse(`${nokkel} må være en liste med strenger.`);
           for (const s of del) saker.add(s);
         } else if (typeof del === 'object' && del !== null) {
           igjen.push(del);
@@ -477,7 +479,7 @@ export async function krevProsjekttilgang(
     if (rolle === null || !(rolle in PROSJEKTROLLER)) throw ingenTilgang();
     if (PROSJEKTROLLER[rolle] < PROSJEKTROLLER[minsteRolle]) throw ingenTilgang();
     if (typeof nyttelast !== 'object' || nyttelast === null || Array.isArray(nyttelast))
-      throw ingenTilgang();
+      throw new Nektet(400, 'UGYLDIG_FORESPOERSEL', 'Kroppen må være et objekt.');
     const kropp = nyttelast as Record<string, unknown>;
     if (
       kropp.prosjekt_id !== undefined &&

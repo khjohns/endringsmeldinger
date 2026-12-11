@@ -151,11 +151,11 @@ export const UTREGNINGEN: Lesbar[] = [
     'utsagn',
     'kravposterI',
     [
+      // #2840: betegnelsen feilene i svaret bare på varslene står på.
+      'kommandoer/lag.ts:lagForSvaretBarePaaVarslene',
       // KA-U57 (c) og (d): linjen navngir kravposten når kravet har flere.
       'spor/vederlag/tekst.ts',
       'frosset/brevdeler.ts',
-      // VS-U77 punkt 34: kravpostene som viser til varselet byggherren har svart på.
-      'frosset/brevtekst.ts:rettidighetstekst',
       'spor/vederlag/utledning.ts',
       // KA-U54, KA-U64, KA-U68: TEs oppgjørsform for standpunktene til kravposten.
       'spor/vederlag/kommando.ts',
@@ -430,7 +430,7 @@ export const UTREGNINGEN: Lesbar[] = [
     [
       'spor/vederlag/kommando.ts:oppgivelseUtenInnsigelse',
       'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
-      'spor/vederlag/kommando.ts:vurderingeneISvaretBarePaaVarselet',
+      'spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet',
     ],
   ],
   [
@@ -539,12 +539,18 @@ export const UTREGNINGEN: Lesbar[] = [
     ['kommandoer/lag.ts:lagForVarselsvaret'],
   ],
   [
+    'spor/vederlag/kommando.ts',
+    'relasjon',
+    'feilIVurderingeneBarePaaVarselet',
+    ['kommandoer/lag.ts:lagForSvaretBarePaaVarslene'],
+  ],
+  [
     'regler/vederlag.ts',
     'regelsett',
     'kontrollerSvaretPaaVarselet',
     [
       'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
-      'spor/vederlag/kommando.ts:vurderingeneISvaretBarePaaVarselet',
+      'spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet',
     ],
   ],
   [
@@ -557,7 +563,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'regler/vederlag.ts',
     'regelsett',
     'kontrollerHovedvarseletISvaret',
-    ['spor/vederlag/kommando.ts:vurderingeneISvaretBarePaaVarselet'],
+    ['spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet'],
   ],
   ['regler/vederlag.ts:kontrollerHovedvarseletISvaret', 'utsagn', 'hovedkrav_varslet_i_tide'],
   [

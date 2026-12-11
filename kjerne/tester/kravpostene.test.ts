@@ -891,11 +891,20 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     expect(gjeldende(s).beslutningsgrunnlag.sammenfall).toBe(false);
     // OV-U32: standpunktet uten virkning står uten etikett, foran lagene i punktet.
     expect(laast(rad).join(' ')).toContain(
-      `1. P2 Pumping (punkt\u00a034.1.1)\n\nByggherren gjør gjeldende at varselet om regningsarbeid for P2 ikke ble gitt eller kom for sent (NS 8407 punkt\u00a034.4), og ${FOELGEN['34.4']()}.`
+      `1. P2 Pumping (punkt\u00a034.1.1)\n\nByggherren gjør gjeldende at varselet om regningsarbeid for P2 kom for sent (NS 8407 punkt\u00a034.4), og ${FOELGEN['34.4']()}.`
     );
   });
 
-  it('VS-U63: «i tide» etter punkt 34.4 avvises når byggherren ikke har gjort gjeldende at varselet for posten ikke ble gitt eller kom for sent', () => {
+  it('når kravet er varselet for posten, sier svaret på kravposten at varselet etter punkt 34.4 kom for sent, ikke at det ikke ble gitt (VS-U96 punkt 22, VS-U121, #2863)', () => {
+    const s = sakMed(regning);
+    const tekst = laast(
+      s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }))
+    ).join(' ');
+    expect(tekst).toContain('varselet om regningsarbeid for P2 kom for sent');
+    expect(tekst).not.toContain('ikke ble gitt');
+  });
+
+  it('VS-U63: «i tide» etter punkt 34.4 avvises når byggherren ikke har gjort gjeldende at varselet for posten kom for sent', () => {
     const s = sakMed(regning, { ...regning, beskrivelse: 'Lensing' });
     expect(
       s.avvisning(
@@ -904,7 +913,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       )?.melding,
       'første svar'
     ).toContain(
-      'P2.varslet_i_tide: byggherren har ikke gjort gjeldende at varselet etter punkt 34.4 for kravposten ikke ble gitt eller kom for sent'
+      'P2.varslet_i_tide: byggherren har ikke gjort gjeldende noen innsigelse mot varselet etter punkt 34.4 for kravposten'
     );
     s.send(
       'BH',
@@ -926,7 +935,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     ).toContain('P3.varslet_i_tide: byggherren har ikke gjort gjeldende');
   });
 
-  it('VS-U63: har byggherren gjort gjeldende at varselet etter punkt 34.4 ikke ble gitt eller kom for sent, er «i tide» at innsigelsen gis opp, og brevet sier det', () => {
+  it('VS-U63: har byggherren gjort gjeldende at varselet etter punkt 34.4 kom for sent, er «i tide» at innsigelsen gis opp, og brevet sier det', () => {
     const s = sakMed(regning);
     s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }));
     const oppgivelse = () => ({
@@ -937,11 +946,54 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     const rad = s.send('BH', oppgivelse());
     // VS-U77 punkt 10: brevet sier hvilken innsigelse som gis opp.
     expect(laast(rad).join(' ')).toMatch(
-      /Byggherren gir opp innsigelsen i brev .+? om at varselet om regningsarbeid for P2 ikke ble gitt eller kom for sent \(NS 8407 punkt\u00a034\.4\)\./
+      /Byggherren gir opp innsigelsen i brev .+? om at varselet om regningsarbeid for P2 kom for sent \(NS 8407 punkt\u00a034\.4\)\./
     );
     // VS-U77 punkt 31: innsigelsen er gitt opp, så det er ingen å gi opp igjen.
     expect(s.avvisning('BH', oppgivelse())?.melding ?? '', 'etter oppgivelsen').toContain(
       'P2.varslet_i_tide: byggherren har ikke gjort gjeldende'
+    );
+  });
+
+  it('oppgivelsen gjengir innsigelsen med ordene i brevet, også når beskrivelsen av kravposten har ordene «ikke ble gitt eller kom for sent» (MM-U50, VS-U121)', () => {
+    const s = sakMed({
+      ...regning,
+      beskrivelse: 'Avklaring av om varselet for P2 ikke ble gitt eller kom for sent',
+    });
+    s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }));
+    const rad = s.send('BH', {
+      type: 'revisjon',
+      erstatter: gjeldende(s).id,
+      svar: svaret(s, { P2: { aksepterer: true, varslet_i_tide: true } }).svar[0],
+    });
+    expect(laast(rad).join(' ')).toMatch(
+      /gir opp innsigelsen i brev .+? om at varselet om regningsarbeid for P2 kom for sent/
+    );
+  });
+
+  it('oppgivelsen av en innsigelse i et svar sendt utenfor løsningen sier «ikke ble gitt eller kom for sent», fordi ordene i svaret ikke er kjent (MM-U50, VS-U121)', () => {
+    const s = sakMed(regning);
+    s.send('BH', {
+      ...svaret(s, {}),
+      svar: [
+        utenFelt(
+          utenFelt(
+            svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }).svar[0]!,
+            'utdypning'
+          ),
+          'utdypninger'
+        ),
+      ],
+      sendt: s.journal.at(-1)!.tidsstempel.slice(0, 10),
+      ...SOM_BREV,
+      dokumentasjon: [randomUUID()],
+    });
+    const rad = s.send('BH', {
+      type: 'revisjon',
+      erstatter: gjeldende(s).id,
+      svar: svaret(s, { P2: { aksepterer: true, varslet_i_tide: true } }).svar[0],
+    });
+    expect(laast(rad).join(' ')).toMatch(
+      /gir opp innsigelsen i .+? om at varselet om regningsarbeid for P2 ikke ble gitt eller kom for sent/
     );
   });
 
@@ -1542,12 +1594,10 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
         /for P2 kom for sent \((?:NS 8407 )?punkt\u00a034\.3\.3 første ledd\), jf\. innsigelsen i brev .+?, og at totalentreprenøren derfor bare har krav/
       );
       expect(andre).toMatch(
-        /for P3 ikke ble gitt eller kom for sent \((?:NS 8407 )?punkt\u00a034\.4\), jf\. innsigelsen i brev .+?, og at/
+        /for P3 kom for sent \((?:NS 8407 )?punkt\u00a034\.4\), jf\. innsigelsen i brev .+?, og at/
       );
       const henvisning = (tekst: string) =>
-        /for P3 ikke ble gitt eller kom for sent \([^)]*\), jf\. innsigelsen i (brev .+?), og at/.exec(
-          tekst
-        )![1];
+        /for P3 kom for sent \([^)]*\), jf\. innsigelsen i (brev .+?), og at/.exec(tekst)![1];
       const tredje = laast(s.send('BH', revisjon(s, svarene))).join(' ');
       expect(henvisning(tredje), 'den første innsigelsen, ikke gjentakelsen').toBe(
         henvisning(andre)

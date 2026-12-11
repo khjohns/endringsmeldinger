@@ -76,7 +76,6 @@ import {
 } from '../spor/forhold/tekst.ts';
 import { BREVTEKSTEN_I_VEDERLAGET, STANDPUNKTENE_I_VEDERLAGET } from '../spor/vederlag/tekst.ts';
 import { justeringstekst } from '../spor/vederlag/ordlyd.ts';
-import { kravposterI } from '../spor/vederlag/format.ts';
 import { BREVTEKSTEN_I_FRISTEN, STANDPUNKTENE_I_FRISTEN } from '../spor/frist/tekst.ts';
 import { FORHOLDET, INNLEDNINGEN, UTEN_BEGRUNNELSE_I_SVARET, AKSEPTFRISTEN } from './tekst.ts';
 import {
@@ -94,7 +93,6 @@ import type {
   Hjemmel,
   Kravspor,
   Krav,
-  Kravpost,
   Opplysning,
   Part,
   Spor,
@@ -465,7 +463,7 @@ function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevp
     const videre = iTeksten ? plass !== null && plass > 1 : null;
     const tekst =
       p.art === 'rettidighet'
-        ? rettidighetstekst(p, krav, j, sporet, t, s.bareVarselet, videre)
+        ? rettidighetstekst(p, krav, j, sporet, t, videre)
         : standpunkttekst(p, s, krav, j);
     if (tekst === null) continue;
     const punkt = punktetFor(p, sporet, krav);
@@ -1111,25 +1109,22 @@ function rettidighetstekst(
   j: Journalen,
   sporet: Sporsbrevtekst,
   { saken, nytt }: Pick<Tekst, 'saken' | 'nytt'>,
-  bareVarselet: boolean,
   videre: boolean | null = null
 ): string | null {
   if (utelates(p, { saken, nytt })) return null;
   // V8 i brevform C: med lagene i teksten står hjemmelen sist i parentes.
   const sist = videre === null ? undefined : sporet.varseletOgHjemmelen?.[p.hjemmel];
   const iTeksten = sist && videre !== null ? { hjemmel: sist.hjemmel, videre } : undefined;
-  if (erKravpostvarselhjemmel(p.hjemmel))
+  if (erKravpostvarselhjemmel(p.hjemmel)) {
+    const { betegnelse } = kravpostenI(krav, p.gjelder);
     return varseltekst(
       p,
-      ORD.forPosten(
-        sist?.varselet ?? varseletISvaret(p.hjemmel),
-        kravpostenI(krav, p.gjelder).betegnelse
-      ),
-      kravposterI(krav),
+      ORD.forPosten(sist?.varselet ?? varseletISvaret(p.hjemmel), betegnelse),
+      betegnelse,
       { j, saken, nytt },
-      bareVarselet,
       iTeksten
     );
+  }
   // Innsigelsen fra et tidligere svar i sporet, som svaret viser til (#1905 punkt 7).
   const foer = innsigelsenFoer(p, { saken, nytt });
   const brevet = foer ? j.brevet(foer) : null;
@@ -1195,45 +1190,71 @@ function varseltekstPaaVarselet(
   t: Pick<Tekst, 'j' | 'saken' | 'nytt'>
 ): string | null {
   if (p.iTide && p.hjemmel !== '34.4' && !innsigelsenFoer(p, t)) return null;
-  return varseltekst(p, ORD.varselet, [], t);
+  return varseltekst(p, ORD.varselet, undefined, t);
 }
 
 /**
  * Standpunktet til varselet etter § 34.3.3 første ledd eller § 34.4 (VS-U77 punkt 30 og 31), i
  * svaret på kravposten eller på varselet. `om` er varselet slik brevet nevner det. Innsigelsen
  * fra et tidligere svar på varselet eller kravposten står for posten, og svaret gjentar den
- * eller gir den opp (VS-U77 punkt 9, 10, 33 og 34). Etter § 34.4 sier svaret på kravposten
- * «ikke ble gitt eller kom for sent», og svaret på varselet «kom for sent» (punkt 31), også svaret
- * bare på varselet i kravet (`bareVarselet`, VS-U96 punkt 38).
+ * eller gir den opp (VS-U77 punkt 9, 10, 33 og 34). Etter § 34.4 sier svaret at varselet «ikke ble
+ * gitt eller kom for sent» når saken ikke har noe registrert varsel for posten
+ * (`Saken.utenRegistrertVarsel`), ellers at det kom for sent (VS-U121). Oppgivelsen gjengir
+ * innsigelsen med ordene i brevet den ble gjort gjeldende i (MM-U50). `betegnelse` er kravposten, og
+ * `undefined` i svaret på varselet.
  */
 function varseltekst(
   p: Extract<Standpunkt, { art: 'rettidighet' }>,
   om: string,
-  poster: readonly Kravpost[],
+  betegnelse: string | undefined,
   { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>,
-  bareVarselet = false,
   iTeksten?: HjemmelenSist
 ): string {
   const foer = innsigelsenFoer(p, { saken, nytt });
   const brevet = foer && j.brevet(foer);
   const jf = brevet ? ORD.jfInnsigelsen(brevet) : '';
-  const forSent =
-    p.hjemmel === '34.4' && !bareVarselet && poster.some((x) => x.id === p.gjelder)
-      ? ORD.ikkeGittEllerForSent
-      : ORD.komForSent;
-  // MM-U50: innsigelsen i svaret på varselet sa «kom for sent» (punkt 31).
-  const iSvaretPaaVarselet =
-    foer !== undefined &&
-    j.dokumenter.some(
-      (d) => d.id === foer && d.svar.some((x) => x.spor === 'vederlag' && erSvarPaaVarselet(x, j))
-    );
   // VS-U63: etter § 34.4 er «i tide» at byggherren gir opp innsigelsen (`kontrollerOppgivelsenEtter344`).
   const hjemmel = iTeksten?.hjemmel;
+  const forSent =
+    p.hjemmel === '34.4' && saken.utenRegistrertVarsel.includes(p.gjelder)
+      ? ORD.ikkeGittEllerForSent
+      : ORD.komForSent;
   if (p.iTide && p.hjemmel === '34.4')
-    return ORD.girOppOm(brevet, om, iSvaretPaaVarselet ? ORD.komForSent : forSent, hjemmel);
+    return ORD.girOppOm(
+      brevet,
+      om,
+      foer && betegnelse ? ordeneIBrevet(j, foer, betegnelse) : forSent,
+      hjemmel
+    );
   if (p.iTide && brevet) return ORD.girOpp(brevet, om, hjemmel);
   if (p.iTide) return ORD.gjoerIkkeGjeldende(om, hjemmel);
   return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, forSent, iTeksten);
+}
+
+/**
+ * MM-U50: ordene innsigelsen mot varselet etter § 34.4 for kravposten `betegnelse` står med i den
+ * frosne teksten i brevet `dokument`. Leddet med varselet slik svaret nevner det, med og uten
+ * hjemmelen sist, skiller innsigelsen fra en beskrivelse TE har skrevet. Et brev uten tekst fra
+ * løsningen er sendt utenfor den, og ordene der er ikke kjent (VS-U121).
+ */
+function ordeneIBrevet(j: Journalen, dokument: string, betegnelse: string): string {
+  const tekst = j.dokumentMed(dokument)?.brevtekst;
+  if (!tekst) return ORD.ikkeGittEllerForSent;
+  const leddene = [
+    varseletISvaret('34.4'),
+    brevtekstI('vederlag').varseletOgHjemmelen?.['34.4']?.varselet,
+  ].flatMap((v) =>
+    v
+      ? [
+          medHardeMellomrom(
+            `gjeldende at ${ORD.forPosten(v, betegnelse)} ${ORD.ikkeGittEllerForSent}`
+          ),
+        ]
+      : []
+  );
+  return tekst.some((a) => leddene.some((l) => a.laast.includes(l)))
+    ? ORD.ikkeGittEllerForSent
+    : ORD.komForSent;
 }
 
 /**

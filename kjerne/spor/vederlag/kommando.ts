@@ -520,37 +520,63 @@ export function vurderingeneISvaretBarePaaVarselet(
   krav: Krav,
   p: SakenPaaDagen
 ): Avvisning | null {
+  return avvisteVurderinger(feilIVurderingeneBarePaaVarselet(s, poster, krav, p));
+}
+
+/**
+ * Feltfeilene i vurderingene i svaret bare på varselet i vederlagskravet, for hovedvarselet og
+ * for hver kravpost for seg, lest av de samme kontrollene som sendingen. Felles for sendingen
+ * (`vurderingeneISvaretBarePaaVarselet`) og utkastflaten (`lagForSvaretBarePaaVarslene`, #2840).
+ * Feilene for en kravpost står på `<betegnelse>.<felt>`, og for hovedvarselet på
+ * `hovedkrav_varslet_i_tide` og `varselet.hovedkrav_varslet_i_tide`. Er postene i svaret ikke
+ * postene i `poster`, står feilen på `kravposter`, og postene kontrolleres ikke.
+ */
+export function feilIVurderingeneBarePaaVarselet(
+  s: Svarutkast,
+  poster: readonly VarseletIKravposten[],
+  krav: Krav,
+  p: SakenPaaDagen
+): Record<string, string> {
   const sendt = p.dag;
   const staar = innsigelseneFoer(p, 'vederlag');
-  const feil = avvisteFelt(() => {
-    const v = s.vurderinger as Data;
-    const ukjent = Object.keys(v).filter(
-      (f) => f !== 'kravposter' && f !== 'hovedkrav_varslet_i_tide'
+  const v = s.vurderinger as Data;
+  const ukjent = Object.keys(v).filter(
+    (f) => f !== 'kravposter' && f !== 'hovedkrav_varslet_i_tide'
+  );
+  if (ukjent.length)
+    return Object.fromEntries(
+      ukjent.map((f) => [f, 'kjernen leser ikke feltet i svaret bare på varselet'])
     );
-    if (ukjent.length)
-      throw new UgyldigVurdering(
-        Object.fromEntries(
-          ukjent.map((f) => [f, 'kjernen leser ikke feltet i svaret bare på varselet'])
+  const gjelderOgsaa3412 = varseletGjelderOgsaa3412(p, krav.id, null);
+  const feil: Record<string, string> = {
+    ...avvisteFelt(() => kontrollerHovedvarseletISvaret(v, gjelderOgsaa3412)),
+    ...(sendt === null && gjelderOgsaa3412
+      ? avvisteFelt(() =>
+          kontrollerInnsigelsenSomStaar(
+            'varselet',
+            v,
+            staar.some((x) => x.gjelder === krav.id && x.hjemmel === '34.1.2'),
+            'hovedkrav_varslet_i_tide'
+          )
         )
-      );
-    const gjelderOgsaa3412 = varseletGjelderOgsaa3412(p, krav.id, null);
-    kontrollerHovedvarseletISvaret(v, gjelderOgsaa3412);
-    if (sendt === null && gjelderOgsaa3412)
-      kontrollerInnsigelsenSomStaar(
-        'varselet',
-        v,
-        staar.some((x) => x.gjelder === krav.id && x.hjemmel === '34.1.2'),
-        'hovedkrav_varslet_i_tide'
-      );
-    for (const { post, svar } of postsvarene(v, poster, krav)) {
-      const innsigelsenStaar = staar.some(
-        (x) => x.gjelder === post.id && x.hjemmel === post.hjemmel
-      );
-      kontrollerSvaretPaaVarselet(post.hjemmel, svar, innsigelsenStaar, post.betegnelse);
-      if (sendt === null) kontrollerInnsigelsenSomStaar(post.betegnelse, svar, innsigelsenStaar);
-    }
-  });
-  return avvisteVurderinger(feil);
+      : {}),
+  };
+  let svarene: ReturnType<typeof postsvarene> = [];
+  const iPostene = avvisteFelt(() => (svarene = postsvarene(v, poster, krav)));
+  if (Object.keys(iPostene).length) return { ...feil, ...iPostene };
+  for (const { post, svar } of svarene) {
+    const innsigelsenStaar = staar.some((x) => x.gjelder === post.id && x.hjemmel === post.hjemmel);
+    Object.assign(
+      feil,
+      avvisteFelt(() =>
+        kontrollerSvaretPaaVarselet(post.hjemmel, svar, innsigelsenStaar, post.betegnelse)
+      ),
+      sendt === null
+        ? avvisteFelt(() => kontrollerInnsigelsenSomStaar(post.betegnelse, svar, innsigelsenStaar))
+        : {}
+    );
+  }
+  return feil;
 }
 
 /**
@@ -1168,12 +1194,31 @@ function varselForKravposteneISvaret(
   );
 }
 
+/**
+ * VS-U121: kravpostene med et standpunkt til varselet etter § 34.4 i svaret på kravet `s`, der
+ * saken nå ikke har noe registrert varsel for posten (`varseletForKravposten`). Svaret bare på
+ * varselet svarer på et varsel som er gitt.
+ */
+function utenRegistrertVarsel(s: Svar, u: Utledning): string[] {
+  const krav = s.bareVarselet ? undefined : u.spor.vederlag.krav.find((k) => k.id === s.gjelder);
+  if (!krav) return [];
+  const naa = sakenNaa(u);
+  return s.standpunkter.flatMap((p) =>
+    p.art === 'rettidighet' &&
+    p.hjemmel === '34.4' &&
+    varseletForKravposten(naa, krav, p.gjelder) === undefined
+      ? [p.gjelder]
+      : []
+  );
+}
+
 export const SKRIVING_I_VEDERLAGET = {
   kravinnhold: (innhold, u, { nyId }) => medKravposter(innhold, u, nyId),
   saksperre: (k, sak) => vedleggetErEtVarsel(k, sak) ?? varselvalgetMangler(k, sak),
   handlingen: medDokumentvarslene,
   postvarsler: kravpostvarslerIBrevet,
   varseletISvaret: varselForKravposteneISvaret,
+  utenRegistrertVarsel,
 } satisfies Sporsskriving;
 
 /**

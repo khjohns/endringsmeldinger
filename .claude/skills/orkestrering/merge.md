@@ -7,8 +7,8 @@ der, i [«Orkestratorens tid og kontekst»](SKILL.md#orkestratorens-tid-og-konte
 
 Mange PR-er i kø kan gis til en [merge-økt](merge-okt.md), som gjør dette punktet for PR-ene orkestratoren bestiller.
 
-Merge bare når oppdragsgiver har godkjent det og CI er grønn på siste commit. Bruk
-`expectedHeadSha`, så en push etter gjennomgangen stopper mergen. CI-jobbene
+Merge bare når oppdragsgiver har godkjent det og CI er grønn på siste commit. Bruk hele
+SHA-en (`-f sha=<SHA>`), så en push etter gjennomgangen stopper mergen. CI-jobbene
 regelsettet på `main` krever, står i
 `gh api repos/khjohns/endringsmeldinger/rules/branches/main`. Kommandoene for
 oppdatering og merge står i [miljø-skillen](../miljo/skyokta.md#orkestreringen-i-skyøkta).
@@ -58,7 +58,7 @@ under unntaket for tekst, kan merges først uten at de andre må oppdateres på 
   ```
 
   Skriptet fjerner worktreen selv. Med `--behold` blir den stående for inspeksjon (#2833).
-  Siste linje etter `--push` gir ny `expectedHeadSha`. Stopper skriptet på en annen konflikt eller en rød vakt, er ingenting
+  Siste linje etter `--push` gir ny SHA for mergen. Stopper skriptet på en annen konflikt eller en rød vakt, er ingenting
   pushet, og økta som eier PR-en fletter selv.
 - **En stablet PR** oppdateres etter
   [arbeidsøkt-skillen, «Neste PR i en rekke …»](../arbeidsokt/SKILL.md) når PR-en under er
