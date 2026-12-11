@@ -672,9 +672,10 @@ describe.skipIf(!TESTBASE_URL)('hver inngang i registeret mot testbasene', () =>
   );
 
   // `krevProsjekttilgang` avviser en kropp som ikke er et objekt før ruteren prøver feltene, så
-  // den når aldri behandleren (#2765).
+  // den når aldri behandleren (#2765). Svaret er 400, som på godkjenner- og sesjonsrutene
+  // (SV-1, oppdragsgiver 11.12 i #2848: https://github.com/khjohns/endringsmeldinger/issues/2848#issuecomment-7621213511).
   it.each(hver.filter(([, r]) => ruterenProeverFeltene(r)))(
-    '%s: en kropp som ikke er et objekt, avvises med 403 og når ikke behandleren',
+    '%s: en kropp som ikke er et objekt, avvises med 400 og når ikke behandleren',
     async (_n, r) => {
       for (const kropp of [['x'], 'x', 1]) {
         const svar = await kall(server.url, r.eksempel(sak), {
@@ -683,7 +684,10 @@ describe.skipIf(!TESTBASE_URL)('hver inngang i registeret mot testbasene', () =>
           kropp,
           metode: r.metode,
         });
-        expect([svar.status, svar.kropp.error], JSON.stringify(kropp)).toEqual([403, 'FORBIDDEN']);
+        expect([svar.status, svar.kropp.error], JSON.stringify(kropp)).toEqual([
+          400,
+          'UGYLDIG_FORESPOERSEL',
+        ]);
       }
     }
   );

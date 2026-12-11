@@ -426,6 +426,22 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsoppslagene i SQL Server', () => 
       }
     });
 
+    it('en kropp som ikke er et objekt, gir 400 for et medlem og 403 for en utenfor prosjektet (SV-1 i #2848)', async () => {
+      const p = await prosjekt();
+      const m = await medlem(p);
+      const utenfor = await medlem(await prosjekt());
+      for (const nyttelast of [['x'], 'x', 1, null]) {
+        expect(await nektet(tilgang(m, p.id, { nyttelast })), JSON.stringify(nyttelast)).toEqual({
+          status: 400,
+          error: 'UGYLDIG_FORESPOERSEL',
+        });
+        expect(
+          await nektet(tilgang(utenfor, p.id, { nyttelast })),
+          JSON.stringify(nyttelast)
+        ).toEqual({ status: 403, error: 'FORBIDDEN' });
+      }
+    });
+
     it('en gammel eller manglende liste hentes fra Catenda-prosjektet i koblingen, en fersk ikke', async () => {
       for (const [liste, forventet] of [
         ['fersk', 0],
