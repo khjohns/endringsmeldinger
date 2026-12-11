@@ -1697,14 +1697,22 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.getByRole('textbox', { name: /Kort beskrivelse/ }).fill('Svar på vederlagskravet');
       await bh.getByRole('radio', { name: 'Et svar' }).check();
       await bh.getByRole('button', { name: 'Gå videre' }).click();
-      const saerskilt = bh.locator('[id$="-sp-saerskilt"]');
-      await saerskilt.waitFor({ timeout: 30_000 });
+      const varselet = bh.locator('fieldset[id$="saerskilt-itide"]');
+      await varselet.waitFor({ timeout: 30_000 });
       await bh.screenshot({ path: `${ut}/svar-tier-saerskilt-tomt-bh.png`, fullPage: true });
-      await saerskilt.getByRole('radio', { name: 'Svaret sier ikke noe om varselet' }).check();
+      // P1 og den særskilte posten godkjennes med fast sum og hele beløpet.
+      for (const i of [0, 1]) {
+        await bh.getByRole('radio', { name: /^Godkjenner fast sum/ }).nth(i).check();
+        await bh.getByRole('radio', { name: 'Hele beløpet' }).nth(i).check();
+      }
+      await varselet.getByRole('radio', { name: 'Svaret sier ikke noe om varselet' }).check();
       await bh.screenshot({ path: `${ut}/svar-tier-saerskilt-bh.png`, fullPage: true });
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/svar-tier-saerskilt-bh-390.png`, fullPage: true });
       await bh.setViewportSize({ width: 1440, height: 900 });
+      await bh.getByRole('button', { name: 'Legg til svaret' }).first().click();
+      await bh.getByText('Svaret er lagt til.').waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/svar-tier-saerskilt-lagt-til-bh.png`, fullPage: true });
     },
   },
   'varselsvar-33-4': {
