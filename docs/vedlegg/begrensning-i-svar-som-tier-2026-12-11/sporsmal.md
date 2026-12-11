@@ -72,4 +72,4 @@ beløpet etter begrensningen da vises.
 
 ## Svaret
 
-Ikke svart ennå.
+Oppdragsgiver 11.12, ordrett: «A». Ført som [VS-U120](../../plans/vedtak.md#vs-u120).
