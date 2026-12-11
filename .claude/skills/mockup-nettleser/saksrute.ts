@@ -914,7 +914,7 @@ try {
         await te.waitForURL(new RegExp(`/${katalog.prosjekt}/[0-9a-f-]{36}$`), { timeout: 30_000 });
         sak = new URL(te.url()).pathname.split('/').at(-1)!;
         kode = await sakskodeFor(sak);
-        await te.getByText('Brevet sendes til Catenda.').waitFor({ timeout: 30_000 });
+        await te.getByText('Påberopelsen er sendt.').waitFor({ timeout: 30_000 });
         await te.getByRole('heading', { name: tittel, level: 1 }).waitFor();
         await te.screenshot({ path: join(UT, 'ny-sak-sendt.png'), fullPage: true });
         const nye = (await lesJournal(sak)).filter((r) => r.versjon > forventet);
