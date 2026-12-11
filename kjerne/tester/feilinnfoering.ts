@@ -1794,8 +1794,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        "        return avvis('FEIL_SVARREFERANSE', 'Svaret er endret eller gjelder et tidligere krav.');\n",
-        "        return avvis('FEIL_SVARREFERANSE', 'Svaret er endret eller gjelder et tidligere krav.');\n      if (forrige?.standpunkter.some((p) => p.art === 'oppgjoersform' && p.aksepterer) && ((k.svar.vurderinger as { kravposter?: { aksepterer?: unknown }[] }).kravposter ?? []).some((p) => p.aksepterer === false))\n        return avvis('SENKER_INNROEMMELSE', 'Aksepten av fast sum tas tilbake.');\n",
+        "    return avvis('FEIL_SVARREFERANSE', 'Svaret er endret eller gjelder et tidligere krav.');\n",
+        "    return avvis('FEIL_SVARREFERANSE', 'Svaret er endret eller gjelder et tidligere krav.');\n  if (forrige?.standpunkter.some((p) => p.art === 'oppgjoersform' && p.aksepterer) && ((k.svar.vurderinger as { kravposter?: { aksepterer?: unknown }[] }).kravposter ?? []).some((p) => p.aksepterer === false))\n        return avvis('SENKER_INNROEMMELSE', 'Aksepten av fast sum tas tilbake.');\n",
       ],
     ],
     mal: ['en revisjon som tar tilbake aksepten av fast sum, godtas'],
@@ -1910,8 +1910,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        '      const registrert = kalenderdag(varseletSendt.dato);',
-        '      const registrert = varseletSendt.dato;',
+        '  const registrert = kalenderdag(varseletSendt.dato);',
+        '  const registrert = varseletSendt.dato;',
       ],
     ],
     mal: ['en lagret varseldato med klokkeslett sammenliknes som dagen i norsk tid'],
@@ -1979,7 +1979,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F274',
     feilklasse: 'SK-12 sier at en lagret varseldato som ikke kan leses, er en annen dato (#766)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['      if (registrert === null)', '      if (false)']],
+    endringer: [['  if (registrert === null)', '  if (false)']],
     mal: ['en lagret varseldato uten tidssone kan ikke leses'],
   },
   // K-1 B1 (#770): T5 om grenene i `strid` og referansekontrollen (#669), #776 p1 og #522.
@@ -5773,7 +5773,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et fristkrav godtas med typen, sendemåten eller beskrivelsen av et varsel som alt er registrert, og opplysningene forsvinner (VS-U34)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['      if (oppgitt.length)', '      if (oppgitt.length && false)']],
+    endringer: [['  if (oppgitt.length)', '  if (oppgitt.length && false)']],
     mal: ['er varselet registrert med brevet, kreves bare samme dato i kravet'],
   },
   {
@@ -7808,8 +7808,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/kommando.ts`,
     endringer: [
       [
-        "    if (!tittel.trim()) feil.push('$.tittel: innlegget har ingen tittel');",
-        "    if (!tittel) feil.push('$.tittel: innlegget har ingen tittel');",
+        "  if (!tittel.trim()) feil.push('$.tittel: innlegget har ingen tittel');",
+        "  if (!tittel) feil.push('$.tittel: innlegget har ingen tittel');",
       ],
     ],
     mal: ['innlegget må ha en tittel og en tekst'],
@@ -7844,7 +7844,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F1377j',
     feilklasse: 'tittelen på innlegget kan ha linjeskift og tabulator (LV-U23)',
     fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [['    else if (/[\\t\\n\\v\\f\\r]/.test(tittel))', '    else if (false)']],
+    endringer: [['  else if (/[\\t\\n\\v\\f\\r]/.test(tittel))', '  else if (false)']],
     mal: ['tittelen står på én linje'],
   },
   {
@@ -8047,8 +8047,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/kommando.ts`,
     endringer: [
       [
-        '    else if (new Set(iSammeSpor.map((s) => s.gjelder)).size !== iSammeSpor.length)',
-        '    else if (false)',
+        '  else if (new Set(iSammeSpor.map((s) => s.gjelder)).size !== iSammeSpor.length)',
+        '  else if (false)',
       ],
     ],
     mal: ['to svar på samme varsel i ett brev avvises'],
@@ -8058,7 +8058,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et svar bare på varselet i et krav står ved siden av et annet svar i samme spor i ett brev (#2451)',
     fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [['    if (iSammeSpor.some((s) => s.bare_varselet))', '    if (false)']],
+    endringer: [['  if (iSammeSpor.some((s) => s.bare_varselet))', '  if (false)']],
     mal: ['et svar bare på varselet i et krav ved siden av et annet svar i sporet også'],
   },
   {
@@ -8257,9 +8257,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F807m',
     feilklasse: 'endringsordren godtas i et brev uten svar på forholdet (D-11 i BF-49)',
     fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [
-      ["    else if (![svar].flat().some((s) => s.spor === 'forhold'))", '    else if (false)'],
-    ],
+    endringer: [["  if (![svar].flat().some((s) => s.spor === 'forhold'))", '  if (false)']],
     mal: ['avvises som form'],
   },
   {

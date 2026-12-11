@@ -131,7 +131,7 @@ export const FORMATET: Lesbar[] = [
       'spor/vederlag/tekst.ts:vederlagstekst',
     ],
   ],
-  ['kommandoer/kommando.ts:formfeil(kommando)', 'kommando', 'klar_over_utgiftene'],
+  ['kommandoer/kommando.ts:kunnskapsdatoen(kommando)', 'kommando', 'klar_over_utgiftene'],
   [
     'kommandoer/kommando.ts',
     'kommando',
@@ -189,7 +189,7 @@ export const FORMATET: Lesbar[] = [
     [
       'kommandoer/nyttelast.ts',
       'kommandoer/skriving.ts:dokument',
-      'kommandoer/kommando.ts:formfeil',
+      'kommandoer/kommando.ts:datoenIKorrigeringen',
     ],
   ],
   [

@@ -686,140 +686,210 @@ export function formfeil(kommando: unknown): string[] {
   if (typeof type !== 'string' || !Object.hasOwn(SKJEMA, type))
     return [`Ukjent kommando: ${String(type)}`];
   const feil = feilI(kommando, SKJEMA[type as Kommando['type']]);
-  if (type === 'krav' && !feil.length) {
-    const k = kommando as { spor: Spor; innhold: unknown; dokumentasjon?: string[] };
-    const form = iSporet(KRAVFORM, k.spor);
-    const innholdsfeil = form.feil(k.innhold);
-    feil.push(...innholdsfeil);
-    if (!form.varselVedKravet && 'varsel' in k)
-      feil.push('$.varsel: bare et fristkrav har varsel etter punkt 33.4');
-    // VS-U51: dokumentet med varselet for en kravpost ligger alt ved kravet.
-    const iInnholdet = new Set(
-      innholdsfeil.length || !k.dokumentasjon?.length
-        ? []
-        : form.vedleggIInnholdet(k.innhold as Innhold).map(vedleggsnoekkel)
-    );
-    if (k.dokumentasjon?.some((v) => iInnholdet.has(vedleggsnoekkel(v))))
-      feil.push(
-        '$.dokumentasjon: vedlegget ved kravet er også dokumentet med varselet for en kravpost'
-      );
-    // KA-U82: forbeholdet gjelder ikke påberopelsen av forholdet.
-    if (k.spor === 'forhold' && 'forbehold' in k)
-      feil.push('$.forbehold: påberopelsen av forholdet har ikke noe forbehold');
+  for (const kontroll of FORMKONTROLLENE) {
+    if (feil.length) break;
+    feil.push(...kontroll(kommando, type as Kommando['type']));
   }
-  if ((type === 'varsel' || type === 'send_varsel') && !feil.length)
+  return feil;
+}
+
+/**
+ * En kontroll av formen etter skjemaet. `formfeil` kjører den neste bare når de foregående
+ * ikke fant noen feil, i rekkefølgen i `FORMKONTROLLENE`.
+ */
+type Formkontroll = (kommando: Record<string, unknown>, type: Kommando['type']) => string[];
+
+const formenIKravet: Formkontroll = (kommando, type) => {
+  if (type !== 'krav') return [];
+  const feil: string[] = [];
+  const k = kommando as { spor: Spor; innhold: unknown; dokumentasjon?: string[] };
+  const form = iSporet(KRAVFORM, k.spor);
+  const innholdsfeil = form.feil(k.innhold);
+  feil.push(...innholdsfeil);
+  if (!form.varselVedKravet && 'varsel' in k)
+    feil.push('$.varsel: bare et fristkrav har varsel etter punkt 33.4');
+  // VS-U51: dokumentet med varselet for en kravpost ligger alt ved kravet.
+  const iInnholdet = new Set(
+    innholdsfeil.length || !k.dokumentasjon?.length
+      ? []
+      : form.vedleggIInnholdet(k.innhold as Innhold).map(vedleggsnoekkel)
+  );
+  if (k.dokumentasjon?.some((v) => iInnholdet.has(vedleggsnoekkel(v))))
     feil.push(
-      ...varselfeil(kommando as unknown as Extract<Kommando, { type: 'varsel' | 'send_varsel' }>)
+      '$.dokumentasjon: vedlegget ved kravet er også dokumentet med varselet for en kravpost'
     );
+  // KA-U82: forbeholdet gjelder ikke påberopelsen av forholdet.
+  if (k.spor === 'forhold' && 'forbehold' in k)
+    feil.push('$.forbehold: påberopelsen av forholdet har ikke noe forbehold');
+  return feil;
+};
+
+const formenIVarselet: Formkontroll = (kommando, type) =>
+  type === 'varsel' || type === 'send_varsel'
+    ? varselfeil(kommando as unknown as Extract<Kommando, { type: 'varsel' | 'send_varsel' }>)
+    : [];
+
+const kunnskapsdatoen: Formkontroll = (kommando) => {
   // VS-U86 punkt 12 og 14: datoen er en kalenderdag. I vederlagskravet kontrollerer sporet den.
   const kunnskapsdato = kommando.klar_over_utgiftene;
-  if (!feil.length && typeof kunnskapsdato === 'string' && !erKalenderdato(kunnskapsdato))
-    feil.push(
-      `$.klar_over_utgiftene: ${JSON.stringify(kunnskapsdato)} er ikke en dato på formen ÅÅÅÅ-MM-DD`
-    );
-  const {
-    sti,
-    sendt,
-    dokumentasjon = [],
-  } = feil.length ? { sti: '$.' } : brevfelt(kommando as unknown as Kommando);
+  return typeof kunnskapsdato === 'string' && !erKalenderdato(kunnskapsdato)
+    ? [
+        `$.klar_over_utgiftene: ${JSON.stringify(kunnskapsdato)} er ikke en dato på formen ÅÅÅÅ-MM-DD`,
+      ]
+    : [];
+};
+
+const sendtdatoen: Formkontroll = (kommando) => {
+  const { sti, sendt } = brevfelt(kommando as unknown as Kommando);
   // Datoen står i brevteksten og må være en dato (LV-U4 punkt 3).
-  if (!feil.length && sendt !== undefined && !erKalenderdato(sendt))
-    feil.push(`${sti}sendt: ${JSON.stringify(sendt)} er ikke en dato på formen ÅÅÅÅ-MM-DD`);
-  if (type === 'brev' && !feil.length) {
-    const svar = (kommando as { svar: Svarutkast[] }).svar;
-    if (!svar.length) feil.push('$.svar: brevet har ingen svar');
-    // #2451. Nyttelasten prøver at hvert varsel står alene.
-    const iSammeSpor = svar.filter((s) => svar.filter((x) => x.spor === s.spor).length > 1);
-    if (iSammeSpor.some((s) => s.bare_varselet))
-      feil.push('$.svar: et svar bare på varselet i et krav står ikke ved et annet svar i sporet');
-    else if (new Set(iSammeSpor.map((s) => s.gjelder)).size !== iSammeSpor.length)
-      feil.push('$.svar: to svar i samme spor gjelder det samme');
-  }
-  const vedlegg = feil.length ? [] : dokumentasjon;
-  if (new Set(vedlegg.map(vedleggsnoekkel)).size !== vedlegg.length)
-    feil.push(`${sti}dokumentasjon: samme vedlegg står to ganger`);
+  return sendt !== undefined && !erKalenderdato(sendt)
+    ? [`${sti}sendt: ${JSON.stringify(sendt)} er ikke en dato på formen ÅÅÅÅ-MM-DD`]
+    : [];
+};
+
+const svareneIBrevet: Formkontroll = (kommando, type) => {
+  if (type !== 'brev') return [];
+  const feil: string[] = [];
+  const svar = (kommando as { svar: Svarutkast[] }).svar;
+  if (!svar.length) feil.push('$.svar: brevet har ingen svar');
+  // #2451. Nyttelasten prøver at hvert varsel står alene.
+  const iSammeSpor = svar.filter((s) => svar.filter((x) => x.spor === s.spor).length > 1);
+  if (iSammeSpor.some((s) => s.bare_varselet))
+    feil.push('$.svar: et svar bare på varselet i et krav står ikke ved et annet svar i sporet');
+  else if (new Set(iSammeSpor.map((s) => s.gjelder)).size !== iSammeSpor.length)
+    feil.push('$.svar: to svar i samme spor gjelder det samme');
+  return feil;
+};
+
+const vedleggene: Formkontroll = (kommando) => {
+  const { sti, dokumentasjon: vedlegg = [] } = brevfelt(kommando as unknown as Kommando);
+  return new Set(vedlegg.map(vedleggsnoekkel)).size !== vedlegg.length
+    ? [`${sti}dokumentasjon: samme vedlegg står to ganger`]
+    : [];
+};
+
+const beskrivelsen: Formkontroll = (kommando) => {
   // OV-U16, OV-U79: en beskrivelse med bare mellomrom er ingen beskrivelse.
   for (const [sti, k] of [
     ['$.', kommando],
     ['$.varsel.', kommando.varsel],
   ] as const)
-    if (!feil.length && erObjekt(k) && typeof k.beskrivelse === 'string' && !k.beskrivelse.trim())
-      feil.push(`${sti}beskrivelse: brevet har ingen beskrivelse`);
-  if (type === 'registrert_brev' && !feil.length) {
-    const k = kommando as { spor?: Spor[] };
-    if (k.spor && new Set(k.spor).size !== k.spor.length)
-      feil.push('$.spor: samme spor står to ganger');
-  }
-  // MM-U47 punkt 2 og designdelen: innlegget har en tittel og en tekst.
-  if (type === 'innlegg' && !feil.length) {
-    const tittel = kommando.tittel as string;
-    if (!tittel.trim()) feil.push('$.tittel: innlegget har ingen tittel');
-    // Tittelen står på én linje i brevhodet, over referansene (LV-U23).
-    else if (/[\t\n\v\f\r]/.test(tittel)) feil.push('$.tittel: tittelen må stå på én linje');
-    if (!(kommando.utdypning as string).trim()) feil.push('$.utdypning: innlegget har ingen tekst');
-  }
+    if (erObjekt(k) && typeof k.beskrivelse === 'string' && !k.beskrivelse.trim())
+      return [`${sti}beskrivelse: brevet har ingen beskrivelse`];
+  return [];
+};
 
+const sporeneIRegistreringen: Formkontroll = (kommando, type) => {
+  if (type !== 'registrert_brev') return [];
+  const k = kommando as { spor?: Spor[] };
+  return k.spor && new Set(k.spor).size !== k.spor.length
+    ? ['$.spor: samme spor står to ganger']
+    : [];
+};
+
+const formenIInnlegget: Formkontroll = (kommando, type) => {
+  if (type !== 'innlegg') return [];
+  const feil: string[] = [];
+  // MM-U47 punkt 2 og designdelen: innlegget har en tittel og en tekst.
+  const tittel = kommando.tittel as string;
+  if (!tittel.trim()) feil.push('$.tittel: innlegget har ingen tittel');
+  // Tittelen står på én linje i brevhodet, over referansene (LV-U23).
+  else if (/[\t\n\v\f\r]/.test(tittel)) feil.push('$.tittel: tittelen må stå på én linje');
+  if (!(kommando.utdypning as string).trim()) feil.push('$.utdypning: innlegget har ingen tekst');
+  return feil;
+};
+
+const kravetLagtTil: Formkontroll = (kommando, type) => {
   // OV-U80: et krav fra løsningen kan ha vedlegg (VS-U38), men bare et krav lagt til har typen.
   if (
     type === 'krav' &&
-    !feil.length &&
     ['sendt', 'korrespondansetype', 'sendemaate', 'beskrivelse', 'retter'].some(
       (felt) => felt in kommando
     )
   )
-    feil.push(
-      ...registreringensForm(
-        kommando,
-        () =>
-          KRAVTEKSTENE.filter((felt) => felt in kommando).map(
-            (felt) => `$.${felt}: et krav lagt til har ikke feltet`
-          ),
-        true
-      )
-    );
-  // OV-U131: et krav fra løsningen har ikke henvisningen til samme korrespondanse.
-  if (type === 'krav' && !feil.length && 'samme_korrespondanse' in kommando)
-    feil.push(...registreringensForm(kommando, () => [], true));
-  if ((type === 'brev' || type === 'revisjon' || type === 'aksept') && !feil.length) {
-    const svar = (kommando as { svar?: unknown }).svar;
-    const utkast = (type === 'brev' ? svar : type === 'revisjon' ? [svar] : []) as Svarutkast[];
-    // OV-U80: registreringen har ingen tekst fra løsningen.
-    feil.push(
-      ...registreringensForm(kommando, () => [
-        ...BREVFELTENE.filter((felt) => felt in kommando).map(
-          (felt) => `$.${felt}: en registrering har ikke feltet`
+    return registreringensForm(
+      kommando,
+      () =>
+        KRAVTEKSTENE.filter((felt) => felt in kommando).map(
+          (felt) => `$.${felt}: et krav lagt til har ikke feltet`
         ),
-        ...(utkast.some((s) => SVARTEKSTENE.some((felt) => s[felt] !== undefined))
-          ? ['$.svar: et registrert svar har ingen utdypning']
-          : []),
-        // GR-U34 punkt 1: forbeholdet og henvisningen står i brevteksten.
-        ...('svart_utenfor_loesningen' in kommando
-          ? ['$.svart_utenfor_loesningen: en registrering har ikke feltet']
-          : []),
-      ])
+      true
     );
-  }
+  return [];
+};
+
+const kravetISammeKorrespondanse: Formkontroll = (kommando, type) =>
+  // OV-U131: et krav fra løsningen har ikke henvisningen til samme korrespondanse.
+  type === 'krav' && 'samme_korrespondanse' in kommando
+    ? registreringensForm(kommando, () => [], true)
+    : [];
+
+const svaretLagtTil: Formkontroll = (kommando, type) => {
+  if (type !== 'brev' && type !== 'revisjon' && type !== 'aksept') return [];
+  const svar = (kommando as { svar?: unknown }).svar;
+  const utkast = (type === 'brev' ? svar : type === 'revisjon' ? [svar] : []) as Svarutkast[];
+  // OV-U80: registreringen har ingen tekst fra løsningen.
+  return registreringensForm(kommando, () => [
+    ...BREVFELTENE.filter((felt) => felt in kommando).map(
+      (felt) => `$.${felt}: en registrering har ikke feltet`
+    ),
+    ...(utkast.some((s) => SVARTEKSTENE.some((felt) => s[felt] !== undefined))
+      ? ['$.svar: et registrert svar har ingen utdypning']
+      : []),
+    // GR-U34 punkt 1: forbeholdet og henvisningen står i brevteksten.
+    ...('svart_utenfor_loesningen' in kommando
+      ? ['$.svart_utenfor_loesningen: en registrering har ikke feltet']
+      : []),
+  ]);
+};
+
+const endringsordren: Formkontroll = (kommando, type) => {
   // OV-U6, D-11 i BF-49: endringsordren er et svar på forholdet lagt til.
-  if ((type === 'brev' || type === 'revisjon') && !feil.length && 'endringsordre' in kommando) {
-    const svar = (kommando as { svar: Svarutkast | Svarutkast[] }).svar;
-    if (!('sendt' in kommando))
-      feil.push(
-        '$.endringsordre: bare et svar lagt til med datoen det ble sendt (`sendt`), kan være byggherrens endringsordre'
-      );
-    else if (![svar].flat().some((s) => s.spor === 'forhold'))
-      feil.push('$.endringsordre: brevet har ikke noe svar på forholdet');
-  }
-  if (!feil.length) feil.push(...korrespondansefeil(kommando));
-  if (type === 'krav' && !feil.length && erObjekt(kommando.varsel))
-    feil.push(...sendemaatefeil('$.varsel.', kommando.varsel));
-  if (type === 'retting' && !feil.length && !erKalenderdato(kommando.dato))
-    feil.push(`$.dato: ${JSON.stringify(kommando.dato)} er ikke en dato på formen ÅÅÅÅ-MM-DD`);
-  if (type === 'korrigering' && !feil.length) {
-    const { felt, dato } = korrigertDato(
-      kommando as unknown as Extract<Kommando, { type: 'korrigering' }>
-    );
-    if (!erKalenderdato(dato))
-      feil.push(`$.${felt}: ${JSON.stringify(dato)} er ikke en dato på formen ÅÅÅÅ-MM-DD`);
-  }
-  return feil;
-}
+  if ((type !== 'brev' && type !== 'revisjon') || !('endringsordre' in kommando)) return [];
+  const svar = (kommando as { svar: Svarutkast | Svarutkast[] }).svar;
+  if (!('sendt' in kommando))
+    return [
+      '$.endringsordre: bare et svar lagt til med datoen det ble sendt (`sendt`), kan være byggherrens endringsordre',
+    ];
+  if (![svar].flat().some((s) => s.spor === 'forhold'))
+    return ['$.endringsordre: brevet har ikke noe svar på forholdet'];
+  return [];
+};
+
+const sendemaatenForVarselet: Formkontroll = (kommando, type) =>
+  type === 'krav' && erObjekt(kommando.varsel) ? sendemaatefeil('$.varsel.', kommando.varsel) : [];
+
+const datoenIRettingen: Formkontroll = (kommando, type) =>
+  type === 'retting' && !erKalenderdato(kommando.dato)
+    ? [`$.dato: ${JSON.stringify(kommando.dato)} er ikke en dato på formen ÅÅÅÅ-MM-DD`]
+    : [];
+
+const datoenIKorrigeringen: Formkontroll = (kommando, type) => {
+  if (type !== 'korrigering') return [];
+  const { felt, dato } = korrigertDato(
+    kommando as unknown as Extract<Kommando, { type: 'korrigering' }>
+  );
+  return erKalenderdato(dato)
+    ? []
+    : [`$.${felt}: ${JSON.stringify(dato)} er ikke en dato på formen ÅÅÅÅ-MM-DD`];
+};
+
+const FORMKONTROLLENE: readonly Formkontroll[] = [
+  formenIKravet,
+  formenIVarselet,
+  kunnskapsdatoen,
+  sendtdatoen,
+  svareneIBrevet,
+  vedleggene,
+  beskrivelsen,
+  sporeneIRegistreringen,
+  formenIInnlegget,
+  kravetLagtTil,
+  kravetISammeKorrespondanse,
+  svaretLagtTil,
+  endringsordren,
+  (kommando) => korrespondansefeil(kommando),
+  sendemaatenForVarselet,
+  datoenIRettingen,
+  datoenIKorrigeringen,
+];

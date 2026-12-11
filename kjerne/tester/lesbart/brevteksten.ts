@@ -731,7 +731,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'brevtekst',
     'opplistet',
     [
-      'kommandoer/nyttelast.ts:nyttelastkontroll',
+      'kommandoer/nyttelast.ts:fristvarseletVedKravet',
       'spor/vederlag/ordlyd.ts',
       'spor/frist/ordlyd.ts',
       'spor/forhold/ordlyd.ts',
