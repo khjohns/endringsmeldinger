@@ -34,7 +34,13 @@ import {
 } from '#lib/api/kjerne.ts';
 import { utledJournal, type Vedleggsoppslag } from '#kjerne/kommandoer/skriving.ts';
 import { tilbudte, tilbudteLagtTil } from '#kjerne/kommandoer/handlinger.ts';
-import { lagForUtkastet, lagForVarselsvaret, type LagPaaVarselet } from '#kjerne/kommandoer/lag.ts';
+import {
+  lagForSvaretBarePaaVarslene,
+  lagForUtkastet,
+  lagForVarselsvaret,
+  type LagPaaVarselet,
+  type LagPaaVarsleneIKravet,
+} from '#kjerne/kommandoer/lag.ts';
 import { kunnskapsdatoEtterBrevet as kunnskapsdatoEtterBrevetIKjernen } from '#kjerne/kommandoer/nyttelast.ts';
 import type { Kommando, Svarutkast } from '#kjerne/kommandoer/kommando.ts';
 import type { LagIForholdet } from '#kjerne/spor/forhold/kommando.ts';
@@ -462,6 +468,20 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     }
   }
 
+  /** VS-U96 punkt 38, #2840: `lagForSvaretBarePaaVarslene` i kjernen. */
+  function lagPaaVarsleneIKravet(
+    utkast: Svarutkast,
+    sendt: string | null = null
+  ): LagPaaVarsleneIKravet | null {
+    if (!utledning) return null;
+    try {
+      return lagForSvaretBarePaaVarslene(utkast, sakenPaaDagen(utledning, sendt));
+    } catch (e) {
+      console.error(e);
+      return null;
+    }
+  }
+
   /** VS-U83, #2821: `kunnskapsdatoEtterBrevet` i kjernen. */
   function kunnskapsdatoEtterBrevet(k: Kommando, brevetsDato: string): boolean {
     try {
@@ -693,6 +713,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     },
     lagForUtkastet: lagene,
     lagPaaVarsel: lagPaaVarselet,
+    lagPaaVarsleneIKravet,
     kunnskapsdatoEtterBrevet,
     get lasteutfall() {
       return lasteutfall;
