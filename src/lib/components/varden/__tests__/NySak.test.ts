@@ -609,7 +609,11 @@ describe('skjemaet for ny sak (BF-05)', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Prøv å sende igjen' }));
     await vi.waitFor(() => expect(andre.onsendt).toHaveBeenCalledWith('ny-sak'));
     expect(andre.send.mock.calls[0][0]).toEqual(forsok);
-    expect(hentMerking).not.toHaveBeenCalled();
+    // Merkingen leses bare til panelet (#2813), og brevet og kroppen er forsøkets.
+    expect(hentMerking).toHaveBeenCalledTimes(1);
+    expect(andre.onpanel).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kontraktsforkortelse: 'K201' })
+    );
   });
 
   it('LV-U46: tok en annen sak nummeret, vises brevet med det nye nummeret og sendes med det', async () => {

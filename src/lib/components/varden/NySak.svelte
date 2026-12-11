@@ -188,10 +188,10 @@
   $effect(() => {
     if (forhold) onendret?.($state.snapshot(utfylling()));
   });
-  // Panelet viser forkortelsen før sendingen (#2813), og et gjenopptatt forsøk henter ingenting
-  // (#2188 punkt 3).
+  // Panelet viser forkortelsen før sendingen (#2813), også i et gjenopptatt forsøk. Brevet i
+  // forsøket er det avsenderen så, og lesingen endrer det ikke (#2188 punkt 3).
   let lestForkortelse = $state<string | null>(null);
-  untrack(() => (startForsok ? undefined : hentMerking?.()))?.then(
+  untrack(() => hentMerking?.())?.then(
     (m) => (lestForkortelse = m.kontraktsforkortelse),
     (e) => console.error(e)
   );
