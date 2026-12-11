@@ -75,8 +75,6 @@ import {
   type Varselhjemmel,
 } from '../typer.ts';
 
-export { HILSENEN } from '../frosset/brevhode.ts';
-
 export type Statuskode =
   | 'kan_ikke_utledes'
   | 'avsluttet_avslaatt'

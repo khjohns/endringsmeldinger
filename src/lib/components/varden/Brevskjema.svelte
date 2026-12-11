@@ -12,7 +12,7 @@
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Korrespondansevalg } from './korrespondansen';
-  import { HILSENEN } from '#kjerne/utledning/visning.ts';
+  import { HILSENEN } from './Brev.svelte';
   import { sendtBrevhode, type Brevet } from './lesing';
   import type { Mangel } from './mangler';
   import type { sendeflyt } from './sendeflyt.svelte';

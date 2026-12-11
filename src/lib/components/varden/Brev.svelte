@@ -1,6 +1,13 @@
 <!--
   Brevet som lesespalte (Varden, skjerm C og D). Hodet følger LV-U90.
 -->
+<script lang="ts" module>
+  import { HILSENEN } from '#kjerne/frosset/brevhode.ts';
+
+  /** Hilsenen over navnet, som skjemaet viser på plassen til underskriften (LV-U25, #2857). */
+  export { HILSENEN };
+</script>
+
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { Avsnitt, Avsnittsdel, Brevhode, Part } from '#kjerne/typer.ts';
@@ -8,7 +15,7 @@
   import { erSumraden, underOverskriften, utenNummeret } from './lesing';
   import Utkaststempel from './Utkaststempel.svelte';
   import { MOTTATT } from './tekster';
-  import { brevhodefeltene, HILSENEN } from '#kjerne/frosset/brevhode.ts';
+  import { brevhodefeltene } from '#kjerne/frosset/brevhode.ts';
   import { partensTekst } from '#kjerne/frosset/tekst.ts';
 
   let {
