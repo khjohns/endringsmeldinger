@@ -7,6 +7,9 @@
 import { PARTEN, stor } from './ordlyd.ts';
 import type { Brevhode, Part } from '../typer.ts';
 
+/** Hilsenen over underskriften, når brevhodet har avsenderens navn (LV-U25, #2857). */
+export const HILSENEN = 'Med vennlig hilsen';
+
 export interface Hodelinje {
   tekst: string;
   dempet?: boolean;

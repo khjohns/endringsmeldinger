@@ -1,6 +1,13 @@
 <!--
   Brevet som lesespalte (Varden, skjerm C og D). Hodet følger LV-U90.
 -->
+<script lang="ts" module>
+  import { HILSENEN as hilsenen } from '#kjerne/frosset/brevhode.ts';
+
+  /** Hilsenen over navnet, som skjemaet viser på plassen til underskriften (LV-U25, #2857). */
+  export const HILSENEN = hilsenen;
+</script>
+
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { Avsnitt, Avsnittsdel, Brevhode, Part } from '#kjerne/typer.ts';
@@ -189,7 +196,10 @@
         {/if}
       {/each}
     </div>
-    {#if brevhode?.avsender.navn}<p class="avsendernavn">{brevhode.avsender.navn}</p>{/if}
+    {#if brevhode?.avsender.navn}
+      <p class="hilsen">{HILSENEN}</p>
+      <p class="avsendernavn">{brevhode.avsender.navn}</p>
+    {/if}
     {#if brevhode?.kopi.length}
       <p class="kopi">Kopi:</p>
       <ul aria-label="Kopi">
@@ -356,9 +366,13 @@
   .tekst p + p {
     margin-top: var(--spacing-3);
   }
-  .avsendernavn,
+  .hilsen,
   .kopi {
     margin-top: var(--spacing-5);
+  }
+  /* Plass til underskriften mellom hilsenen og navnet (#818), som i PDF-en. */
+  .avsendernavn {
+    margin-top: var(--spacing-10);
   }
   /* Overskriften i et punkt har brødtekstens størrelse; vekten bærer den, som tittelen i et dempet brev. */
   .tekst h3 {
@@ -378,10 +392,9 @@
   .tekst .utdypning {
     white-space: pre-wrap;
   }
-  /* V4 og V11 i brevform C: partens tekst under et punkt har innrykk, under ledeteksten. */
+  /* V4 og V11 i brevform C: partens tekst under et punkt står i margen, under ledeteksten (#2857). */
   .tekst .partstekst {
     margin-top: var(--spacing-3);
-    padding-left: var(--spacing-4);
   }
   .tekst .partstekst + p {
     margin-top: var(--spacing-3);
@@ -405,11 +418,6 @@
   }
   .tekst .lagslinje + p {
     margin-top: var(--spacing-1);
-  }
-  /* Kravposten med betegnelsen og en venstrelinje, som i prototype v4 i BF-14 (#1849). */
-  .tekst .postlinje {
-    padding-left: var(--spacing-3);
-    border-left: 2px solid var(--rule-strong-color);
   }
   .tekst .postlinje b {
     font-weight: 600;

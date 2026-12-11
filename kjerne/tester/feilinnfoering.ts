@@ -10226,8 +10226,7 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F2740b',
-    feilklasse:
-      'PDF-en setter begrunnelsen under et punkt uten ledeteksten og innrykket (V4 i brevform C)',
+    feilklasse: 'PDF-en setter begrunnelsen under et punkt uten ledeteksten (V4 i brevform C)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [['...(parten ? [parten] : a.utdypning ?', '...(false ? [parten] : a.utdypning ?']],
     mal: ['begrunnelsen for byggherrens standpunkt i et punkt har ledeteksten'],
