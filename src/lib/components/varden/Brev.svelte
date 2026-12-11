@@ -2,10 +2,10 @@
   Brevet som lesespalte (Varden, skjerm C og D). Hodet følger LV-U90.
 -->
 <script lang="ts" module>
-  import { HILSENEN } from '#kjerne/frosset/brevhode.ts';
+  import { HILSENEN as hilsenen } from '#kjerne/frosset/brevhode.ts';
 
   /** Hilsenen over navnet, som skjemaet viser på plassen til underskriften (LV-U25, #2857). */
-  export { HILSENEN };
+  export const HILSENEN = hilsenen;
 </script>
 
 <script lang="ts">
