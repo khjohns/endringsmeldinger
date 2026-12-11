@@ -11,6 +11,7 @@ Hvert verktøy har sin egen fil. Les bare den oppgaven trenger:
 | --- | --- |
 | Kjøre et brukerforløp eller en testsak mot TS-serveren og testbasen, med innlogging | [`saksruta.md`](saksruta.md) |
 | Drive brukerforløpene i Varden mot en journal i minnet | [`demoruta.md`](demoruta.md) |
+| Kjøre lokal prøve ende til ende mot ekte Catenda med `catenda-ui.mjs` | [`catenda-ui.md`](catenda-ui.md) |
 | Forprøve en HTML-skisse av et nytt mønster | [`prototype.md`](prototype.md) |
 | Legge skjermbilder i en PR | [`skjermbilder.md`](skjermbilder.md) |
 | Kjøre axe for WCAG 2.1 A og AA | [`uu.md`](uu.md) |
