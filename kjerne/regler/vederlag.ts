@@ -56,6 +56,11 @@ export interface Produktivitetssvar extends Postbeloep {
   saerskilt: 'produktivitet';
   varslet_i_tide?: boolean | null;
   begrenset_beloep?: Tall | null;
+  /**
+   * Et svar lagt til som ikke sier noe om varselet etter § 34.1.3, leses med påberopelsen fra et
+   * svar før. Begrensningen står da uten beløp (VS-U120).
+   */
+  paaberopt_foer?: boolean;
   aksepterer?: boolean | null;
   /** Som for en kravpost, uten varselet etter § 34.3.3 og justeringen, som ikke er bygget (#1294). */
   beregningsregel?: { varselForSent: false; justering: null };
@@ -135,12 +140,16 @@ const erProduktivitet = (p: Postsvar): p is Produktivitetssvar =>
 const produktivitetsposten = (svar: Vederlagssvar): Produktivitetssvar | undefined =>
   svar.poster.find(erProduktivitet);
 
+/** Begrensningen etter § 34.1.3 er påberopt i svaret, eller i et svar før (VS-U120). */
+const begrensningPaaberopt = (p: Produktivitetssvar | undefined): boolean =>
+  p?.varslet_i_tide === false || (!!p?.paaberopt_foer && mangler(p.varslet_i_tide));
+
 export function beregnPreklusjon(svar: Vederlagssvar, regler: Varslingsplikt): Preklusjon {
   return {
     hovedkrav:
       regler.gjelderVarslingspliktenForVederlag(svar.hovedkategori) &&
       svar.varslet_i_tide === false,
-    produktivitet: produktivitetsposten(svar)?.varslet_i_tide === false,
+    produktivitet: begrensningPaaberopt(produktivitetsposten(svar)),
   };
 }
 
@@ -336,10 +345,16 @@ function postresultater(svar: Vederlagssvar, p: Preklusjon): Postresultat[] {
       ikkeAkseptert(post) || regelen(post)
         ? null
         : beregnGodkjentBeloep(post.vurdering, krevd, beloep(post.godkjent_beloep));
-    // OV-U106: uten fast sum er begrensningen uten beløp.
+    // OV-U106: uten fast sum er begrensningen uten beløp. VS-U120: også når svaret leses med
+    // påberopelsen fra et svar før.
     const begrenset =
       erProduktivitet(post) && p.produktivitet
-        ? { begrenset: fastSum(post) ? (beloep(post.begrenset_beloep) ?? NULL_OERE) : null }
+        ? {
+            begrenset:
+              fastSum(post) && post.varslet_i_tide === false
+                ? (beloep(post.begrenset_beloep) ?? NULL_OERE)
+                : null,
+          }
         : {};
     const lag: Postlag[] = Array.from({ length: antall }, (_, i) => ({
       lag: i + 1,
@@ -446,7 +461,9 @@ export function kontroller(svar: Vederlagssvar, regler: Varslingsplikt): void {
     if (ubesvart(p, 'varslet_i_tide')) feil[`${navn}.varslet_i_tide`] = 'mangler (punkt 34.1.3)';
     if (p.varslet_i_tide !== false) {
       if (begrenset !== null && begrenset !== undefined)
-        feil[felt] = 'gjelder bare en påberopt begrensning (punkt 34.1.3)';
+        feil[felt] = begrensningPaaberopt(p)
+          ? 'svaret sier ikke noe om varselet etter punkt 34.1.3, så begrensningen står uten beløp'
+          : 'gjelder bare en påberopt begrensning (punkt 34.1.3)';
       return;
     }
     // OV-U106: uten fast sum er begrensningen uten beløp.

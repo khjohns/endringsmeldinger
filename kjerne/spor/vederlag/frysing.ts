@@ -92,7 +92,8 @@ function vederlagsvirkninger(
     );
   // VS-U119: innsigelsen etter § 34.1.2 et svar lagt til leses med.
   const hele = sent('34.1.2') || staar.some((x) => x.hjemmel === '34.1.2');
-  const posten = sent('34.1.3');
+  // VS-U120: innsigelsen etter § 34.1.3 et svar lagt til leses med, uten beløp etter begrensningen.
+  const posten = sent('34.1.3') || staar.some((x) => x.hjemmel === '34.1.3');
   const foerste = hele ? 2 : 1;
   // OV-U106, OV-U115 spørsmål 3: standpunktene til den særskilte posten står subsidiært til
   // begrensningen etter § 34.1.3, i laget etter den.
@@ -335,9 +336,12 @@ export function postlisten(
 function prinsipaltIVederlaget(
   svar: Svarinnhold,
   v: Standpunktsvirkning[],
-  foerste: number
+  foerste: number,
+  staar: readonly VarselIKravet[]
 ): Utfall {
   const begrenset = begrensningen(svar, v);
+  // VS-U120: begrensningen fra et svar før står uten beløp.
+  const lestMed = staar.some((x) => x.hjemmel === '34.1.3');
   let beloepet = 0n;
   const uten: string[] = [];
   for (const s of svar.standpunkter) {
@@ -346,6 +350,7 @@ function prinsipaltIVederlaget(
       {
         godkjent: beloep(s.godkjent),
         ...(s.saerskilt && begrenset ? { begrenset: beloep(begrenset.begrenset) } : {}),
+        ...(s.saerskilt && !begrenset && lestMed ? { begrenset: null } : {}),
       },
       foerste,
       1
@@ -393,7 +398,8 @@ function godkjennerHeleKravet(svar: Svarinnhold, v: Standpunktsvirkning[]): bool
  * Kravpostene i `krav` med et varsel etter § 34.3.3 eller § 34.4 som svaret ikke sier noe om, eller
  * varslene etter § 34.3.3 og § 34.1.2 et varselsvar ikke sier noe om. Svaret leses med
  * byggherrens tidligere innsigelse (VS-U77 punkt 9 og 12, VS-U80, VS-U104). Et svar lagt til på
- * kravet kan også la være å si noe om varselet etter § 34.1.2 (VS-U119).
+ * kravet kan også la være å si noe om varselet etter § 34.1.2 og, når kravet har den særskilte
+ * posten, § 34.1.3 (VS-U119, VS-U120).
  */
 function tausOmVarselet(
   svar: Svarinnhold,
@@ -421,10 +427,13 @@ function tausOmVarselet(
   if (!krav) return [];
   const sier = (hjemmel: Hjemmel) =>
     svar.standpunkter.some((s) => s.art === 'rettidighet' && s.hjemmel === hjemmel);
-  // Varselet etter § 34.1.3 kan et svar lagt til tie om bare når ingen innsigelse står
-  // (`svaretFraVurderingene`), så det leses ikke med noen.
-  const forHeleKravet: TaustVarsel[] =
-    lagtTil && !sier('34.1.2') ? [{ gjelder: null, hjemmel: '34.1.2' }] : [];
+  const forHeleKravet: TaustVarsel[] = lagtTil
+    ? (['34.1.2', '34.1.3'] as const).flatMap((hjemmel): TaustVarsel[] =>
+        !sier(hjemmel) && (hjemmel === '34.1.2' || produktivitetspostI(krav))
+          ? [{ gjelder: null, hjemmel }]
+          : []
+      )
+    : [];
   return forHeleKravet.concat(
     kravposterI(krav).flatMap((p) => {
       const hjemmel = varselhjemmel(p);
@@ -441,7 +450,8 @@ function tausOmVarselet(
 export const FRYSING_I_VEDERLAGET = {
   virkninger: vederlagsvirkninger,
   // Påberopelsen etter § 34.1.2 er den eneste som avviser hele vederlagskravet (`avvisesPrinsipalt`).
-  utfall: (svar, v, prekludert) => prinsipaltIVederlaget(svar, v, prekludert ? 2 : 1),
+  utfall: (svar, v, prekludert, staar = []) =>
+    prinsipaltIVederlaget(svar, v, prekludert ? 2 : 1, staar),
   godkjennerHeleKravet,
   tausOmVarselet,
   vilkaar: 'forhold_avklart',
@@ -576,10 +586,9 @@ export const produktivitetsvurdering = (v: Svarvurdering): Kravpostvurdering => 
 
 /**
  * Svaret i kommandoen som postene regelen regner over, og feltet i kommandoen for hver feil. Et svar
- * lagt til (`lagtTil`) som ikke sier noe om varselet etter § 34.1.2, leses med innsigelsen i
- * `staar` (VS-U119, VS-U96 punkt 12). Det kan la være å si noe om varselet etter § 34.1.3 bare når
- * ingen innsigelse mot det står: begrensningen etter § 34.1.3 kan ikke leses med en innsigelse fra
- * et svar før ennå (#2825).
+ * lagt til (`lagtTil`) som ikke sier noe om varselet etter § 34.1.2 eller § 34.1.3, leses med
+ * innsigelsen i `staar` (VS-U119, VS-U96 punkt 12), etter § 34.1.3 uten beløp etter begrensningen
+ * (VS-U120).
  */
 export function svaretFraVurderingene(
   v: Svarvurdering,
@@ -624,6 +633,7 @@ export function svaretFraVurderingene(
       godkjent_beloep: v.produktivitet_godkjent_beloep as number | undefined,
       varslet_i_tide: v.produktivitet_varslet_i_tide as boolean | undefined,
       begrenset_beloep: v.produktivitet_begrenset_beloep as number | undefined,
+      ...(lagtTil && staarMot('34.1.3') ? { paaberopt_foer: true } : {}),
       aksepterer: v.produktivitet_aksepterer as boolean | undefined,
       // OV-U106: posten etter en beregningsregel har ikke et beløp i svaret.
       ...(produktivitet.oppgjoersform === 'tilbud'
@@ -648,7 +658,7 @@ export function svaretFraVurderingene(
       hovedkategori,
       varslet_i_tide: hovedvarselet as boolean | undefined,
       poster,
-      ...(lagtTil ? { kan_tie_om: staarMot('34.1.3') ? ['34.1.2'] : ['34.1.2', '34.1.3'] } : {}),
+      ...(lagtTil ? { kan_tie_om: ['34.1.2', '34.1.3'] } : {}),
     },
     felt,
   };

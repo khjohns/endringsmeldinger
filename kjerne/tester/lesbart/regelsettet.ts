@@ -80,6 +80,8 @@ export const REGELSETTET: Lesbar[] = [
   ['Kravpostsvar.beregningsregel', 'utsagn', 'varselForSent justering'],
   ['Produktivitetssvar', 'regelsett', 'saerskilt'],
   ['Produktivitetssvar', 'utsagn', 'varslet_i_tide begrenset_beloep aksepterer'],
+  // VS-U120: påberopelsen etter § 34.1.3 i et svar før, som et svar lagt til leses med.
+  ['Produktivitetssvar', 'utsagn', 'paaberopt_foer'],
   ['RiggOgDriftsvar', 'utsagn', 'varslet_i_tide'],
   ['Postresultat', 'regelsett', 'post krevd lag'],
   // Arbeidsvalg 1 i spørsmålsfila 09.11 for #1663: lagene i sporet og beløpet i hvert.

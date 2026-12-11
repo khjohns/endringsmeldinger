@@ -1278,7 +1278,10 @@ const MUTASJONER: Mutasjon[] = [
       'aksept av et svar med preklusjon etter § 34.1.2 gir det subsidiære beløpet (VS-U3)',
     fil: `${K}/spor/vederlag/frysing.ts`,
     endringer: [
-      ['prinsipaltIVederlaget(svar, v, prekludert ? 2 : 1)', 'prinsipaltIVederlaget(svar, v, 1)'],
+      [
+        'prinsipaltIVederlaget(svar, v, prekludert ? 2 : 1, staar)',
+        'prinsipaltIVederlaget(svar, v, 1, staar)',
+      ],
     ],
     mal: ['en aksept av svaret med § 34.1.2 og § 34.1.3 påberopt gir 0'],
   },
@@ -3055,7 +3058,10 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'leseren godtar upåvirket uten en påberopelse i sporet (OV-U33)',
     fil: `${K}/format/leser.ts`,
     endringer: [
-      ["(spor === 'forhold' || !virkninger.some(paaberoper))", "(spor === 'forhold' || false)"],
+      [
+        "(spor === 'forhold' || (!virkninger.some(paaberoper) && lestMed.length === 0))",
+        "(spor === 'forhold' || false)",
+      ],
     ],
     mal: ['upåvirket uten en påberopelse i sporet er ikke forstått'],
   },
@@ -4560,7 +4566,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'leseren godtar et lag uten beløp for en kravpost der tilbudet er akseptert (KA-U72)',
     fil: `${K}/spor/vederlag/format.ts`,
-    endringer: [["if (r.lag.some((l) => !('beloep' in l)))", 'if (false)']],
+    endringer: [
+      [
+        "if (r.lag.some((l, n) => !('beloep' in l) !== (lestMed && n === prekludert)))",
+        'if (false)',
+      ],
+    ],
     mal: ['et lag mangler beløpet når tilbudet er akseptert'],
   },
   {
@@ -10496,8 +10507,7 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F2812d',
-    feilklasse:
-      'et svar lagt til kan tie om varselet etter § 34.1.3 også når innsigelsen står, som kjernen ikke kan lese ennå (VS-U119, #2825)',
+    feilklasse: 'et svar lagt til må ta stilling til varselet etter § 34.1.3 (VS-U119, VS-U120)',
     fil: `${K}/regler/vederlag.ts`,
     endringer: [
       [
@@ -10557,8 +10567,54 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['et svar regnet mot en påberopelse utenfor rekken gjør saken ikke forstått'],
   },
+  {
+    id: 'F2825a',
+    feilklasse:
+      'et svar lagt til som ikke sier noe om det særskilte varselet, leses ikke med innsigelsen etter § 34.1.3 (VS-U120, #2825)',
+    fil: `${K}/spor/vederlag/frysing.ts`,
+    endringer: [
+      [
+        "!sier(hjemmel) && (hjemmel === '34.1.2' || produktivitetspostI(krav))",
+        "!sier(hjemmel) && hjemmel === '34.1.2'",
+      ],
+    ],
+    mal: ['med innsigelsen står begrensningen uten beløp prinsipalt'],
+  },
+  {
+    id: 'F2825b',
+    feilklasse:
+      'begrensningen et svar lagt til leses med, får 0 kr i stedet for å stå uten beløp (VS-U120, #2825)',
+    fil: `${K}/regler/vederlag.ts`,
+    endringer: [['fastSum(post) && post.varslet_i_tide === false\n', 'fastSum(post)\n']],
+    mal: ['med innsigelsen står begrensningen uten beløp prinsipalt'],
+  },
+  {
+    id: 'F2825c',
+    feilklasse:
+      'et svar lagt til som ikke sier noe om varselet, kan oppgi beløpet etter begrensningen (VS-U120, #2825)',
+    fil: `${K}/regler/vederlag.ts`,
+    endringer: [
+      [
+        '    if (p.varslet_i_tide !== false) {\n      if (begrenset !== null && begrenset !== undefined)',
+        '    if (p.varslet_i_tide !== false) {\n      if (begrenset !== null && begrenset !== undefined && !p.paaberopt_foer)',
+      ],
+    ],
+    mal: ['men oppgir beløpet etter begrensningen, avvises'],
+  },
+  {
+    id: 'F2825d',
+    feilklasse:
+      'innsigelsen etter § 34.1.3 et svar lagt til leses med, åpner ikke laget for begrensningen (VS-U120, #2825)',
+    fil: `${K}/spor/vederlag/frysing.ts`,
+    endringer: [
+      [
+        "  const posten = sent('34.1.3') || staar.some((x) => x.hjemmel === '34.1.3');",
+        "  const posten = sent('34.1.3');",
+      ],
+    ],
+    mal: ['med innsigelsen står begrensningen uten beløp prinsipalt'],
+  },
 ];
-
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
   rot: string;
