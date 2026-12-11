@@ -47,7 +47,7 @@ prosjekt gir `FORBIDDEN` uten at Catenda spørres om teamet (#1106).
   Lesefilteret i basen (`koe_sikkerhet.medlem`) krever det samme: siden i konteksten,
   med et av prosjektets kontraktsteam på den siden, eller leserollen (#1056). Ellers
   slipper bare godkjenneren i en åpen pakke i saken gjennom (GFK-U9). Hver lesing
-  får siden i konteksten med `lesekontekst` i `server/autorisasjon.ts`. Skrivingen og
+  får siden i konteksten med `sesjonskontekst` i `server/autorisasjon.ts`. Skrivingen og
   vedleggene krever siden uten leserollen (`koe_sikkerhet.kontraktsmedlem`).
 - **Godkjenneren** (GFK-U9, del 4 av #831) når pakken gjennom `GODKJENNERRUTER` i
   `server/godkjenner.ts`, som står i registeret med `utenMedlemskap` og begrunnelsen.
