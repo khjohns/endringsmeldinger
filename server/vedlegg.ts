@@ -25,7 +25,7 @@ import {
   type Svar,
 } from './rutetyper.ts';
 import { Nektet, sesjonskontekst, type Kontraktstilgang } from './autorisasjon.ts';
-import { lagret, lesInntil } from './inngang.ts';
+import { feilsvar, lagret, lesInntil } from './inngang.ts';
 import {
   BLOKKERT,
   feilnummer,
@@ -143,10 +143,6 @@ export function innholdsfeil(filnavn: string, innhold: Buffer): string | null {
   return null;
 }
 
-const feilsvar = (status: number, error: string, message: string): Svar => [
-  status,
-  { success: false, error, message },
-];
 const finnesIkke = () => feilsvar(404, 'VEDLEGG_FINNES_IKKE', 'Vedlegget finnes ikke i saken.');
 const UTEN_TEAM_MELDING =
   'Du må være med i nøyaktig ett team på din side i prosjektet for å bruke vedlegg.';
@@ -254,6 +250,10 @@ export const attrTegn = (navn: string) =>
     (t) => `%${t.charCodeAt(0).toString(16).toUpperCase()}`
   );
 
+/** Hodet `Content-Disposition` for nedlasting av en fil med navnet, med reserve etter RFC 6266. */
+export const innholdsdisposisjon = (navn: string) =>
+  `attachment; filename="${asciiReserve(navn)}"; filename*=UTF-8''${attrTegn(navn)}`;
+
 /** Vedlegg-ID-en fra stien med små bokstaver, eller `null` når den ikke er en UUID (#815 punkt 3). */
 const vedleggId = (f: { ressurs: string | null }): string | null => {
   const id = f.ressurs?.toLowerCase();
@@ -291,9 +291,8 @@ export async function vedleggsfil(
     rad.innhold,
     {
       'content-type': 'application/octet-stream',
-      'content-disposition': `attachment; filename="${asciiReserve(rad.filnavn)}"; filename*=UTF-8''${attrTegn(rad.filnavn)}`,
+      'content-disposition': innholdsdisposisjon(rad.filnavn),
       'x-content-type-options': 'nosniff',
-      'cache-control': 'no-store',
     },
   ];
 }
