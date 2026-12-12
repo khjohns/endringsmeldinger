@@ -38,4 +38,9 @@
     font-size: 14px;
     color: var(--ink-2);
   }
+  :global(.vederlagskrav) .veien {
+    padding-inline: 0;
+    border-top: var(--rule-subtle);
+    border-bottom: var(--rule-subtle);
+  }
 </style>

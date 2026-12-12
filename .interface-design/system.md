@@ -38,7 +38,7 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
     `--surface-selected`. I panelet til venstre markeres valgt spor med en strek i `--brand` og
     flaten `--sidebar-active`.
   - `--draft` er utkast: det som ikke er sendt. Utkastet har
-    stiplet kant rundt hele arket og stempelet «Utkast · ikke sendt» med `--draft-bg`, så det
+    stiplet kant rundt arket eller oppsummeringen i vederlagskravet og stempelet «Utkast · ikke sendt» med `--draft-bg`, så det
     aldri ser ut som et sendt brev. Når utkastet vises til på oversikten, kan kortet ha
     `--draft-bg` i hodet (oppdragsgiver 17.11, #2163). Ingenting annet er gult.
   - `--control-focus` er fokus og ingenting annet.
@@ -565,6 +565,18 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   panelet. Panelet med hovedlinjene heter «Punktene i brevet», og tidslinja står under det som
   før, selv om prototypen ikke viser den. Det erstatter det gule hodet på utkastkortet og arbeidsraden (`Utkastrad`) når det
   bygges.
+- **Krav om vederlagsjustering.** Følg [formstudien](../docs/design/prototyper/varden-form/kravskjema-vederlag.html)
+  og [den åpne posten](../docs/design/prototyper/varden-form/rediger.html). På stor skjerm
+  står skjemaet på hvit flate. «Punktene i brevet» med stegene og utkaststempelet har stiplet
+  kant på den grågrønne flaten. Under 1181 px står stempelet ved tittelen og oppsummeringen
+  etter feltene. Stempelet følger også tittelen når et tidligere brev står ved siden av.
+  - Den åpne posten har betegnelse og beskrivelse som overskrift. Beløp og PNS står ved siden
+    av hverandre når det er plass. Lukkede poster viser beløpet med «Overslag» eller «Anslag»
+    under når det er en opplysning. Bare tilbud inngår i summen av faste beløp.
+  - I oppsummeringen følger virkningen rett under den summen den gjelder. Beløpene er
+    høyrestilt. Lenker til postene går direkte til riktig rad.
+  - «Varslene» åpnes blant annet ved første krav og når det er varsler til en post.
+    Et tomt forbehold er lagt sammen. Lenker til seksjonene åpner dem.
 - **Brevkontrollen er lik for alle brevene** (oppdragsgiver 17.11, #2163, versjon 4 av prototypen).
   - Brevet står til venstre, med brevhodet og stempelet på samme sted som i skjemaet.
   - Panelet har stegviseren øverst, med «Kontroller og send» markert. Det har ingen egen

@@ -19,7 +19,8 @@
     anslag = 0,
     pns = [],
     pnsOver = [],
-    hvaKravetEr = [],
+    forklaringer,
+    onpunkt,
     merknad,
     handling,
     aktiv = null,
@@ -53,7 +54,8 @@
     anslag?: number;
     pns?: { pns: string; faste: number; anslag: number }[];
     pnsOver?: string[];
-    hvaKravetEr?: string[];
+    forklaringer?: { tilbud: string | null; regel: string | null; trekk: string | null };
+    onpunkt?: (id: string) => void;
     /** En dempet linje under punktene, i den levende regionen når panelet er `levende`. */
     merknad?: string;
     handling?: Snippet;
@@ -69,7 +71,7 @@
   const uid = $props.id();
 </script>
 
-<section class="kort" aria-labelledby={`${uid}-tittel`}>
+<section class="kort" class:vederlag={summer} aria-labelledby={`${uid}-tittel`}>
   <div class="hode">
     <h2 id={`${uid}-tittel`}>{KRAVSKJEMA.punktene}</h2>
     {#if hjelp}<p class="dempet">{hjelp}</p>{/if}
@@ -85,8 +87,10 @@
           {#if p.lenke === false}
             <span class="tittel">{p.tittel}</span>
           {:else}
-            <a href={`#${p.id}`} aria-current={aktiv === p.id ? 'location' : undefined}
-              >{p.tittel}</a
+            <a
+              href={`#${p.id}`}
+              onclick={() => onpunkt?.(p.id)}
+              aria-current={aktiv === p.id ? 'location' : undefined}>{p.tittel}</a
             >
           {/if}
           {#if p.linjer}
@@ -123,13 +127,16 @@
   </div>
   <!-- Lista står også uten rader, så den leses opp når den første summen kommer. -->
   {#if summer}
-    <dl class="summer" class:tom={faste === null && !anslag} aria-live="polite">
+    <dl class="summer" class:tom={faste === null} aria-live="polite">
       {#if faste !== null}
         <div class="faste">
           <dt>{KRAVSKJEMA.fasteBeloep}</dt>
           <dd>{kroner(faste)}</dd>
         </div>
       {/if}
+    </dl>
+    {#if forklaringer?.tilbud}<p class="virkning">{forklaringer.tilbud}</p>{/if}
+    <dl class="summer anslag" class:tom={!anslag} aria-live="polite">
       {#if anslag}
         <div>
           <dt>{KRAVSKJEMA.anslagIkkeKrevd}</dt>
@@ -137,6 +144,8 @@
         </div>
       {/if}
     </dl>
+    {#if forklaringer?.regel}<p class="virkning">{forklaringer.regel}</p>{/if}
+    {#if forklaringer?.trekk}<p class="virkning">{forklaringer.trekk}</p>{/if}
   {/if}
   {#if pns.length}
     <div class="pns">
@@ -144,17 +153,12 @@
       <dl>
         {#each pns as r (r.pns)}
           <div>
-            <dt>{r.pns}</dt>
+            <dt>PNS {r.pns}</dt>
             <dd>{KRAVSKJEMA.pnsRad(r.faste, r.anslag)}</dd>
           </div>
         {/each}
       </dl>
       {#if pnsOver.length}<p class="dempet">{KRAVSKJEMA.pnsOver(pnsOver, PNS_GRENSE)}</p>{/if}
-    </div>
-  {/if}
-  {#if hvaKravetEr.length}
-    <div class="kravet">
-      {#each hvaKravetEr as t, i (i)}<p>{t}</p>{/each}
     </div>
   {/if}
   {#if handling}
@@ -176,7 +180,6 @@
   .punkter,
   .summer,
   .pns,
-  .kravet,
   .bunn {
     padding: var(--spacing-4) var(--spacing-5);
   }
@@ -295,7 +298,6 @@
   }
   .summer,
   .pns,
-  .kravet,
   .bunn {
     border-top: var(--rule);
   }
@@ -336,16 +338,134 @@
     gap: var(--spacing-1);
     margin: 0 0 var(--spacing-2);
   }
-  .kravet {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-2);
-    font-size: 14px;
-    color: var(--ink-2);
-  }
   .bunn {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-3);
+  }
+
+  .vederlag {
+    border: 0;
+    border-radius: 0;
+    overflow-wrap: anywhere;
+  }
+  .vederlag :is(.hode, .punkter, .summer, .pns, .bunn) {
+    padding-inline: 0;
+  }
+  .vederlag .hode {
+    padding-top: 0;
+    border-bottom: var(--rule);
+  }
+  .vederlag h2 {
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .vederlag h3 {
+    font-size: 16px;
+  }
+  .vederlag .dempet {
+    font-size: 13px;
+  }
+  .vederlag .punkter {
+    gap: 0;
+    padding-top: var(--spacing-2);
+    padding-bottom: var(--spacing-2);
+  }
+  .vederlag .punkter > li {
+    border-radius: 0;
+    padding-inline: var(--spacing-3);
+    border-left-color: transparent;
+  }
+  .vederlag .punkter > li:is(.aktiv, .venter) {
+    border-left-color: var(--brand);
+  }
+  .vederlag .innhold {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    align-items: baseline;
+    column-gap: var(--spacing-2);
+  }
+  .vederlag .innhold > a {
+    font-weight: 600;
+  }
+  .vederlag .status {
+    text-align: right;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .vederlag .poster {
+    grid-column: 1/-1;
+    margin-top: 0;
+    font-size: 13px;
+  }
+  .vederlag .poster a {
+    grid-template-columns: auto minmax(0, 1fr) fit-content(52%);
+    align-items: baseline;
+    min-height: 32px;
+  }
+  .vederlag .poster .beskrivelse {
+    white-space: normal;
+  }
+  .vederlag .betegnelse {
+    font-weight: 600;
+    color: var(--brand);
+  }
+  .vederlag .verdi {
+    text-align: right;
+    font-weight: 500;
+  }
+  .vederlag .summer:not(.tom) {
+    padding: var(--spacing-4) 0 var(--spacing-2);
+  }
+  .vederlag .summer div,
+  .vederlag .pns dl div {
+    align-items: baseline;
+    flex-wrap: wrap;
+    row-gap: var(--spacing-1);
+  }
+  .vederlag dd {
+    margin-left: auto;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-weight: 600;
+  }
+  .vederlag .faste {
+    font-size: 16px;
+  }
+  .vederlag .faste dd {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: var(--sperring-24);
+  }
+  .vederlag .anslag dt {
+    font-weight: 600;
+  }
+  .vederlag .anslag dd {
+    font-size: 16px;
+  }
+  .virkning {
+    font-size: 14px;
+    color: var(--ink-2);
+    margin: 0 0 var(--spacing-4);
+  }
+  .vederlag .bunn {
+    padding-bottom: 0;
+  }
+  @media (max-width: 520px) {
+    .vederlag .innhold {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .vederlag .status {
+      text-align: left;
+    }
+    .vederlag .poster a {
+      grid-template-columns: auto minmax(0, 1fr);
+      row-gap: 0;
+    }
+    .vederlag .verdi {
+      grid-column: 2;
+      text-align: left;
+    }
   }
 </style>

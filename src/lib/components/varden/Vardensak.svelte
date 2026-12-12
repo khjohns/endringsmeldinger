@@ -2414,4 +2414,28 @@
       padding: var(--spacing-4);
     }
   }
+
+  .arbeid:has(:global(.vederlagskrav)) {
+    background: var(--surface);
+    --kravkant: max(
+      clamp(28px, 4vw, 64px),
+      calc((100% - var(--varden-ark) - var(--varden-skjemapanel) - var(--sporrom)) / 2)
+    );
+    --kravpanel: min(var(--varden-skjemapanel), 35vw);
+  }
+  @media (min-width: 1181px) {
+    .arbeid:has(:global(.vederlagskrav)):has(:global(.kravpanel)) {
+      padding-inline: var(--kravkant);
+      background: linear-gradient(
+        to left,
+        var(--canvas) calc(var(--kravkant) + var(--kravpanel) + var(--sporrom) / 2),
+        var(--surface) 0
+      );
+    }
+  }
+  @media (max-width: 640px) {
+    .arbeid:has(:global(.vederlagskrav)) {
+      padding: var(--spacing-4);
+    }
+  }
 </style>

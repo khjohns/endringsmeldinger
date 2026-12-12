@@ -122,4 +122,17 @@
       grid-template-columns: minmax(0, 1fr);
     }
   }
+
+  .flate:has(:global(.kravpanel)) > .hoeyre > :global(.kort) {
+    border: 0;
+    background: transparent;
+    border-top: var(--rule);
+    border-radius: 0;
+  }
+  @media (min-width: 1181px) {
+    .flate:has(:global(.kravpanel)) {
+      grid-template-columns: minmax(0, 1fr) var(--kravpanel);
+      column-gap: var(--sporrom);
+    }
+  }
 </style>
