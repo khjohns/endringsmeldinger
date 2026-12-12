@@ -20,5 +20,5 @@ node .claude/skills/mockup-nettleser/saksrute.ts --forlop BF-03 --til te-har-mot
 - Begynn med byggherrens svar på vederlagskravet i BF-44. Bruk oversikten over lagene i [svarskissen](svarskjema-vederlag.html). Kontroller hvilke vilkår hvert beløp gjelder under, og hvordan det leses på mobil.
 - Gå gjennom fristkrav, svar, ny sak og brevkontroll. De deler tema og komponenter med referansen. De har ikke fått en egen gjennomgang. Se særlig på vedlegg, feilmeldinger og lange beløp.
 - Prøv sidepanelet ved 1900 px og større, tastaturnavigasjon, forstørring og skjermleser. Prøv en betinget enighet og flere spor i samme brev. Behold kjernens tilstand via `flaten` i brevtråden.
-- Bruk `theme.css` og `Arbeidsflate.svelte` for felles mål. Behold Inter i grensesnittet og de eksisterende brevskriftene. Det nye symbolet i formstudien er bare en skisse.
+- Bruk `theme.css` og `Arbeidsflate.svelte` for felles mål. Behold Oslo Sans i grensesnittet og de eksisterende brevskriftene. Det nye symbolet i formstudien er bare en skisse.
 - Ta før- og etterbilder i saksruta. Kjør komponenttestene, kontrastprøvene i `src/lib/fargetokens.test.ts` og axe på den aktuelle visningen.

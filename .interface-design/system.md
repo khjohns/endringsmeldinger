@@ -26,7 +26,7 @@ noe et vedtak sier, krever nytt vedtak ([vedtaksskillen](../.claude/skills/vedta
 **Varden er visningen** (#1338, runde 6).
 
 **Skoggrønt** erstatter Lyng (#2575) i Varden og på demoruta. Se
-[formstudiene](../docs/design/prototyper/varden-form/README.md). Grensesnittet står i Inter.
+[formstudiene](../docs/design/prototyper/varden-form/README.md). Grensesnittet står i Oslo Sans.
 Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
 
 - **Arbeidsflaten og brevet.** I lys modus ligger arbeidet på hvitt og brevet på en
@@ -48,7 +48,7 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   med en kantlinje til venstre, og spørsmålet selv står kort (#1391).
   Hver linje lenker til feltet sitt. Lagene skal komme fra kjernen (#1400).
 - **Demomerket** «Varden · eksperimentell visning» er nøytralt og bruker ikke utkastfargen.
-- **Skriften er Inter** (`--font-sans`), som før. Grunnskalaen er 12, 14, 16, 20 og 24 px.
+- **Skriften er Oslo Sans** (`--font-sans`). Grunnskalaen er 12, 14, 16, 20 og 24 px.
   Fra 1181 px har sporsiden 27 px overskrift med balansert linjedeling og høyst 535 px
   linjebredde. Overskriften over brevtråden er 18 px. Begge har vekt 700. 12 px er etiketter og metadata, 14 px er
   brødtekst og hjelpetekst, og 20 px er overskriftene. I skjemaene er labelen over et felt og
@@ -115,16 +115,16 @@ feltkanten fra #1258.
 
 Skriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevskrifter.
 
-- `--font-sans` (Inter) for grensesnittet, 14 px med linjehøyde 1,5 som grunnlag. Inter
-  lastes med optisk størrelse, så overskriftene strammes av seg selv. Overskriftene på 20 og
+- `--font-sans` (Oslo Sans) for Oslo kommunes grensesnitt, 14 px med linjehøyde 1,5
+  som grunnlag. Inter er reserveskrift. Overskriftene på 20 og
   24 px har i tillegg `--sperring-20` og `--sperring-24`, og vekten 600.
-- **Tall i Inter med `tabular-nums`**: beløp, dager, datoer og ID-er i grensesnittet står
+- **Tall i Oslo Sans med `tabular-nums`**: beløp, dager, datoer og ID-er i grensesnittet står
   under hverandre og flytter seg ikke. I brevet står de i brevskriften, også med
   `tabular-nums`. Varden bruker ikke en egen tallskrift.
-- **Brevskriften følger avsenderen**, så partenes brev skiller seg fra appen og fra hverandre.
+- **Brevskriften følger avsenderen.**
   Hele brevet står i avsenderens skrift: avsender, mottaker, referanser, tittel og tekst, med
   samme oppsett og vekter for begge parter. Stempelet «Sendt …» og linja under brevet er appens
-  og står i Inter ([LV-U26](../docs/plans/vedtak.md#lv-u26), [LV-U58](../docs/plans/vedtak.md#lv-u58) og
+  og står i Oslo Sans ([LV-U26](../docs/plans/vedtak.md#lv-u26), [LV-U58](../docs/plans/vedtak.md#lv-u58) og
   [LV-U59](../docs/plans/vedtak.md#lv-u59)).
   - Byggherrens brev står i Oslo Sans (`--font-brev-bh`) i 11 pt. Det er
     Oslo kommunes skrift, og lisensen gjelder bare Oslo kommunes egen kommunikasjon. Den
@@ -137,8 +137,7 @@ Skriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevsk
     siden av et utkast, har brødtekstens størrelse og vekt 600 (#1659).
   - Et sitat fra et brev utenfor brevet, som utdraget i tråden, står i avsenderens brevskrift
     og størrelse (#1659).
-  - Begge har linjehøyde 1,6. Oslo Sans i 11 pt, Source Serif 4 i 16 px og Inter i 14 px
-    har nesten samme x-høyde (7,6–7,8 px), så brevene og grensesnittet ser like store ut.
+  - Begge brevskriftene har linjehøyde 1,6.
   - PDF-en som sendes, skal ha samme skrift og størrelse som forhåndsvisningen (#1652).
 - **Referansene i brevhodet står på faste plasser i én linje**, som i Oslo kommunes brevmal:
   Deres ref., Vår ref. og Dato i hver sin kolonne, med ledeteksten over verdien, også på smal
@@ -644,7 +643,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   (#1646).
 - **Brevtråden, versjon 2** (oppdragsgiver 30.11, skissen
   [brevtraaden-v2.html](../docs/design/prototyper/brevtraaden-v2.html)). Formen over står: ringen,
-  tidslinja, brevets egen tittel i Inter, linjer mellom radene og streken ved brevet som vises.
+  tidslinja, brevets egen tittel i Oslo Sans, linjer mellom radene og streken ved brevet som vises.
   Dette kommer i tillegg, og erstatter de tre første linjene i hver rad:
   - **Kompakte rader.** Bare brevet som vises til høyre, er åpent, og når siden lastes, er det
     brevet som venter på parten. En lukket rad har datolinja, tittelen, inntil to vedlegg («+ 1

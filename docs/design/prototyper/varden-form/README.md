@@ -6,4 +6,4 @@
 - BF-14 v4 viser tre kravposter og en særskilt vederlagsjustering. P2 har et overslag som holdes utenfor summen av faste beløp. Velg Endre på P2.
 - BF-44 gir beløp og innsigelser i skissen av byggherrens svar. Hvert alternativ har sitt eget vilkår.
 
-Bruk Inter i grensesnittet. Skissene bruker lokal reserveskrift når Inter mangler. Arbeidsflaten er hvit, dokumentflaten grågrønn. Skill seksjoner med luft og linjer. Gi valgte felt en grønn kant og åpne poster en strek til venstre. Bare utkast får gul merking og stiplet ramme. Ved smal bredde følger oppsummeringen etter feltene. Prøv 390 og 1440 px.
+Bruk Oslo Sans i grensesnittet. Skissene bruker Inter eller lokal reserveskrift når Oslo Sans mangler. Arbeidsflaten er hvit, dokumentflaten grågrønn. Skill seksjoner med luft og linjer. Gi valgte felt en grønn kant og åpne poster en strek til venstre. Bare utkast får gul merking og stiplet ramme. Ved smal bredde følger oppsummeringen etter feltene. Prøv 390 og 1440 px.

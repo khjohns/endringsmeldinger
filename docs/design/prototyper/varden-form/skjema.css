@@ -207,7 +207,8 @@ button.link {
 input,
 textarea {
   font:
-    14px Inter,
+    14px 'Oslo Sans',
+    Inter,
     Arial;
   width: 100%;
   padding: 10px 12px;
