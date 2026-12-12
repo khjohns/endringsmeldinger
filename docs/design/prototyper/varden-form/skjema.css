@@ -43,6 +43,15 @@ button:first-child {
   font-size: 14px;
   padding: 10px 16px;
 }
+a.solid {
+  display: inline-block;
+  text-align: center;
+  text-decoration: none;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+a.solid,
 button.solid {
   background: var(--a);
   color: white;
@@ -318,7 +327,7 @@ label,
     grid-row: 2/4;
     align-self: center;
   }
-  .grid button.link {
+  .grid .link {
     grid-column: 3;
     grid-row: 1;
     padding: 0;
@@ -403,7 +412,7 @@ label,
     grid-row: 2/4;
     font-weight: bold;
   }
-  .part .grid button.link {
+  .part .grid .link {
     grid-column: 2;
     grid-row: 1;
   }
