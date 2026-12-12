@@ -271,16 +271,14 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:sammeKorrespondansen',
     ],
   ],
-  // OV-U130, OV-U131: henvisningen til korrespondansen motparten har lagt til, med samme
-  // avsender. Bare visningen og merknaden etter OV-U86 leser gruppene (OV-U132).
-  ['Dokument', 'relasjon', 'lagtTilAv avsender', ['kommandoer/nyttelast.ts:sammeKorrespondansen']],
-  // GR-U34 punkt 6: henvisningen viser til korrespondanse fra byggherren som ikke er rettet.
-  ['Dokument', 'relasjon', 'avsender', ['kommandoer/nyttelast.ts:korrespondansenFraByggherren']],
+  // OV-U130, OV-U131: henvisningen til korrespondansen motparten har lagt til.
+  // Bare visningen og merknaden etter OV-U86 leser gruppene (OV-U132).
+  ['Dokument', 'relasjon', 'lagtTilAv', ['kommandoer/nyttelast.ts:sammeKorrespondansen']],
   // OV-U17, OV-U18, #2764: registreringen som gjelder og kan vises til, avgjøres ett sted.
   [
     'Dokument',
     'relasjon',
-    'id opplysninger ikkeISaken',
+    'id ikkeISaken',
     [
       'utledning/registreringen.ts:erRegistreringISaken',
       'utledning/registreringen.ts:erGjeldendeRegistrering',
@@ -321,14 +319,14 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'Dokument',
     'relasjon',
-    'id opplysninger ikkeISaken lagtTilAv avsender sammeKorrespondanse',
+    'id ikkeISaken lagtTilAv sammeKorrespondanse',
     [
       'utledning/registreringen.ts:registreringer',
       'utledning/registreringen.ts:sammeKorrespondanseFeil',
       'utledning/registreringen.ts:sammeKorrespondanse',
     ],
   ],
-  ['Dokument', 'relasjon', 'lagtTilAv avsender', ['utledning/registreringen.ts:ikkeVurderte']],
+  ['Dokument', 'relasjon', 'lagtTilAv', ['utledning/registreringen.ts:ikkeVurderte']],
   // OV-U132: avsenderens registrering har virkning når kjernen ikke har satt den uten virkning.
   ['Utledning', 'relasjon', 'utenVirkning', ['utledning/utled.ts:utled']],
   ['Utledning.utenVirkning', 'relasjon', 'hendelse', ['utledning/registreringen.ts:ikkeVurderte']],

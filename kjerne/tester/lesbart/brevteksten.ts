@@ -900,12 +900,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['Fastholdt', 'brevtekst', 'hva varslene', ['frosset/brevtekst.ts']],
   // Teksten sier det brevet sier: § 32.2 for kravet og endringsordren etter GR-U12.
   ['spor/forhold/frysing.ts', 'brevtekst', 'blirEndringsordre', ['spor/forhold/tekst.ts']],
-  [
-    'frosset/byggeklosser.ts',
-    'brevtekst',
-    'gjelderVarslingsplikten standpunktet',
-    ['spor/forhold/tekst.ts'],
-  ],
+  ['frosset/byggeklosser.ts', 'brevtekst', 'gjelderVarslingsplikten', ['spor/forhold/tekst.ts']],
   // Den felles ordlyden i tekstlaget (#2297, MM-U58): ordene brevteksten, titlene og linjen
   // for byggherrens standpunkt settes sammen av.
   [
@@ -1021,7 +1016,12 @@ export const BREVTEKSTEN: Lesbar[] = [
   // #2750: innsigelsen fra et svar før brevet, som skrivingen har samlet.
   ['frosset/brevdeler.ts', 'relasjon', 'innsigelsenFoer', ['frosset/brevtekst.ts']],
   ['Saken', 'relasjon', 'innsigelseneFoer', ['frosset/brevdeler.ts:innsigelsenFoer']],
-  ['InnsigelseFoer', 'relasjon', 'gjelder hjemmel dokument'],
+  [
+    'InnsigelseFoer',
+    'relasjon',
+    'gjelder hjemmel dokument',
+    ['frosset/brevdeler.ts:innsigelsenFoer'],
+  ],
   ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet erVarselet', ['frosset/brevtekst.ts']],
   [
     'frosset/brevdeler.ts:Element',
