@@ -222,7 +222,6 @@ export const UTLEDNINGEN: Lesbar[] = [
   // retting av datoen for et varsel eller et krav lagt til, og datoen som gjelder, som premiss
   // for nye svar og for det første varselet (VS-U86). Hva som var gjeldende, leser den oppgitte
   // datoen (punkt 18).
-  ['Utsagn', 'utsagn', 'dato', ['utledning/utled.ts:utledSporene']],
   ['Utledning', 'utsagn', 'rettinger'],
   ['Retting', 'relasjon', 'id gjelder'],
   // D-9 i BF-50 og LV-U83: brevet med den siste rettingen, som brevteksten viser til.

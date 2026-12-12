@@ -915,6 +915,16 @@ export function lesinger(p: ts.Program, moduler: string[]): Lesing[] {
   return ut;
 }
 
+function feltMedOpphevetBegrensning(rader: Lesbar[]): string[] {
+  const aapne = new Set<string>();
+  const avgrensede = new Set<string>();
+  for (const [eier, , felt, steder] of rader) {
+    const maal = steder === undefined ? aapne : avgrensede;
+    for (const navn of felt.split(/\s+/)) maal.add(`${eier}.${navn}`);
+  }
+  return [...avgrensede].filter((noekkel) => aapne.has(noekkel));
+}
+
 /** Lesingene `LESBART` ikke tillater, utenom de kjente avvikene. */
 export function ikkeTillatt(l: Lesing[]): Lesing[] {
   return l.filter(
@@ -943,6 +953,22 @@ describe('reglene leser bare det LESBART tillater (#308, #329)', () => {
     expect(eiere).toContain('utledning/typer.ts:Element');
     expect(eiere).toContain('frosset/brevdeler.ts:Element');
     expect(eiere).not.toContain('Element');
+  });
+
+  it('ingen åpen rad i LESBART opphever en begrensning (#2907)', () => {
+    expect(feltMedOpphevetBegrensning(LESBART)).toEqual([]);
+  });
+
+  it('en åpen rad opphever begrensningen bare for samme eier og felt (#2907)', () => {
+    const rader: Lesbar[] = [
+      ['Brev', 'relasjon', 'id avsender', ['a.ts']],
+      ['Brev', 'brevtekst', 'id', ['b.ts']],
+      ['Svar', 'relasjon', 'avsender'],
+    ];
+    expect(feltMedOpphevetBegrensning(rader)).toEqual([]);
+    expect(feltMedOpphevetBegrensning([...rader, ['Brev', 'relasjon', 'avsender']])).toEqual([
+      'Brev.avsender',
+    ]);
   });
 
   it('LESBART har ingen felt som ikke leses', () => {
