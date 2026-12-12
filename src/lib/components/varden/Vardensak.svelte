@@ -26,7 +26,7 @@
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Betegnelse } from '#kjerne/utledning/visning.ts';
   import { page } from '$app/state';
-  import { ChevronLeft } from 'lucide-svelte';
+  import { ChevronLeft, Plus } from 'lucide-svelte';
   import { arbeidshistorikk } from './arbeidshistorikk.svelte';
   import { tick, untrack, type Snippet } from 'svelte';
   import { medietreff } from './medie.svelte';
@@ -1776,7 +1776,9 @@
   {#snippet topplinje()}
     {#if partensLenke && !nySak}
       <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
-      <a class="topplenke" href={partensLenke}>{SAKEN.nyttKrav}</a>
+      <a class="topplenke" href={partensLenke}
+        ><Plus size={16} aria-hidden="true" />{SAKEN.nyttKrav}</a
+      >
     {/if}
     {#if kjernesak.sak?.catenda_lenke && !nySak}
       <!-- Saken i Catenda, uten kommentarene fra Catenda til #1627 er avgjort (U-15 i BF-44). -->
@@ -2189,6 +2191,13 @@
   .valg[aria-current='page'] .brevet {
     color: var(--ink-2);
   }
+  .topplenke:has(:global(svg)) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    min-height: 36px;
+    text-decoration: none;
+  }
   .topplenke {
     color: var(--ink);
     font-weight: 500;
@@ -2196,6 +2205,7 @@
     text-underline-offset: 3px;
   }
   .topplenke:hover {
+    text-decoration: underline;
     text-decoration-thickness: 2px;
   }
   .topplenke:focus-visible,
@@ -2273,6 +2283,12 @@
   .arbeid {
     min-width: 0;
     padding: 28px var(--kant) 64px;
+  }
+  @media (max-width: 1180px) {
+    .arbeid:has(:global(.sporlesing)) {
+      padding: var(--spacing-5) var(--spacing-4) 48px;
+      background: var(--surface);
+    }
   }
   /* Skillet følger midten av de to like arkene i Arbeidsflate. */
   @media (min-width: 1181px) {

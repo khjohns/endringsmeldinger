@@ -65,9 +65,16 @@ it('viser det nyeste brevet i vederlagstråden til høyre (BF-08, #2242)', async
   render(Vardensak, { kjernesak, spor: 'vederlag' });
 
   const brev = await screen.findByRole('region', { name: 'Brevet' });
-  expect(within(brev).getByText(/\bbrev 2$/)).toBeVisible();
+  expect(within(brev).getByText(/^Brev 2 (av|·)/)).toBeVisible();
   const raden = screen.getByText('Vises til høyre').closest('li')!;
   expect(within(raden).getByText(/\bbrev 2$/)).toBeVisible();
+  expect(within(brev).getByRole('button', { name: 'Neste brev' })).toHaveAttribute(
+    'aria-disabled',
+    'true'
+  );
+  expect(within(brev).getByRole('button', { name: 'Last ned brevet som PDF' })).toBeDisabled();
+  expect(within(brev).getByRole('article')).not.toHaveTextContent('Sendt herfra');
+  expect(brev).toHaveTextContent('Sendt herfra');
 });
 
 it('viser det nyeste brevet med tekst i fristtråden til høyre også når et senere brev i et annet spor har tekst (BF-45, #2242)', async () => {
@@ -105,7 +112,7 @@ it('viser det nyeste brevet med tekst i fristtråden til høyre også når et se
   render(Vardensak, { kjernesak, spor: 'frist' });
 
   const brev = await screen.findByRole('region', { name: 'Brevet' });
-  expect(within(brev).getByText(/\bbrev 4$/)).toBeVisible();
+  expect(within(brev).getByText(/^Brev 4 (av|·)/)).toBeVisible();
   const raden = screen.getByText('Vises til høyre').closest('li')!;
   expect(within(raden).getByText(/\bbrev 4$/)).toBeVisible();
 });
@@ -169,4 +176,34 @@ it('leser registrert korrespondanse og beholder brevet som vises (#2561)', async
   expect(registrerLesing).toHaveBeenCalledWith(demosak.sakId, registrert.id, 'demo');
   expect(valgt).toHaveAttribute('aria-current', 'true');
   expect(screen.getByRole('region', { name: 'Brevet' })).toBeVisible();
+});
+
+it('BF-04 har kort påberopelse i tråden, full tittel i brevet og piler som følger valgt rad', async () => {
+  const demo = lagDemosak(finnForloep('BF-04')!, 'forholdet-er-avslaatt', 'TE');
+  const kjernesak = lagKjernesak({
+    sakId: demo.sakId,
+    prosjektId: 'demo',
+    part: 'TE',
+    hent: demo.hent,
+    send: demo.send,
+  });
+  await kjernesak.last();
+  render(Vardensak, { kjernesak, spor: 'forhold' });
+  const panel = within(await screen.findByRole('region', { name: 'Brevet' }));
+  const rad = screen.getByText('Totalentreprenørens påberopelse').closest('li')!;
+  expect(within(rad).queryByText('Beskrivelse av forholdet')).toBeNull();
+  expect(panel.getByText('Brev 2 av 2')).toBeVisible();
+  await fireEvent.click(panel.getByRole('button', { name: 'Forrige brev' }));
+  expect(rad).toHaveAttribute('aria-current', 'true');
+  expect(panel.getByText('Brev 1 av 2')).toBeVisible();
+  expect(panel.getByRole('article')).toHaveAccessibleName(/^Påberopelse av manglende/);
+  await fireEvent.click(panel.getByRole('button', { name: 'Neste brev' }));
+  expect(rad).not.toHaveAttribute('aria-current');
+  expect(panel.getByText('Brev 2 av 2')).toBeVisible();
+  for (const name of ['Varsler og datoer', 'Tilknyttede krav']) {
+    const details = screen.getByRole('region', { name }).querySelector('details')!;
+    expect(details.open).toBe(false);
+    await fireEvent.click(details.querySelector('summary')!);
+    expect(details.open).toBe(true);
+  }
 });

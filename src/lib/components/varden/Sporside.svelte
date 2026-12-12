@@ -39,18 +39,8 @@
   .kort {
     min-width: 0;
     background: var(--surface);
-    border: var(--rule);
-    border-radius: var(--r-kort);
   }
   @media (min-width: 1181px) {
-    .kort {
-      border: 0;
-      border-radius: 0;
-    }
-    .kort .sporhode {
-      padding: var(--spacing-2) 0;
-      border-bottom: 0;
-    }
     .sporhode h2 {
       max-width: 535px;
       font-size: 27px;
@@ -59,8 +49,7 @@
     }
   }
   .sporhode {
-    padding: var(--spacing-5) var(--spacing-5) 18px;
-    border-bottom: var(--rule-subtle);
+    padding: var(--spacing-2) 0;
   }
   h2 {
     font-size: 24px;

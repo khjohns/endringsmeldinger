@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, apiFetch } from '../client';
-import { hentKjernesakMedMerking, hentSaksmerkingForNySak } from '../kjerne';
+import { hentBrevPdf, hentKjernesakMedMerking, hentSaksmerkingForNySak } from '../kjerne';
 
 vi.mock('../client', async (original) => ({
   ...(await original<typeof import('../client')>()),
@@ -68,4 +68,25 @@ describe('saken med merkingen (review av #2202)', () => {
     const feil = await hentKjernesakMedMerking('s-1', 'p-1').catch((e: unknown) => e);
     expect((feil as ApiError).status).toBe(403);
   });
+});
+
+it('henter det sendte brevet som PDF i prosjektet fra ruta og avviser andre svar', async () => {
+  const hent = vi.spyOn(globalThis, 'fetch');
+  try {
+    hent.mockResolvedValueOnce(
+      new Response('brev', { headers: { 'content-type': 'application/pdf' } })
+    );
+    const pdf = await hentBrevPdf('sak', 'brev-2', 'p-1');
+    expect(pdf.type).toBe('application/pdf');
+    expect(hent).toHaveBeenCalledWith('/api/kjerne/saker/sak/brev/brev-2', {
+      credentials: 'include',
+      headers: { 'X-Project-ID': 'p-1' },
+    });
+    hent.mockResolvedValueOnce(
+      new Response('logg inn', { headers: { 'content-type': 'text/html' } })
+    );
+    await expect(hentBrevPdf('sak', 'brev-2', 'p-1')).rejects.toThrow();
+  } finally {
+    hent.mockRestore();
+  }
 });

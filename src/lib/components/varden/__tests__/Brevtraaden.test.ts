@@ -269,11 +269,12 @@ describe('raden i tråden (#2560)', () => {
     expect(tilSvaret()).toHaveLength(0);
   });
 
-  it('måneden skiller brevene som en egen rad uten for skjermleseren', async () => {
+  it('viser årstallet ved hvert brev uten egne månedsrader', async () => {
     await traaden(() => null);
-    const maaned = document.querySelector('.maaned')!;
-    expect(maaned.textContent).toMatch(/^\p{Lu}\p{L}+ \d{4}$/u);
-    expect(maaned).toHaveAttribute('aria-hidden', 'true');
+    expect(document.querySelector('.maaned')).toBeNull();
+    const datoer = document.querySelectorAll('.dato .linja');
+    expect(datoer.length).toBeGreaterThan(0);
+    for (const dato of datoer) expect(dato.textContent).toMatch(/^\d{1,2}\. \p{L}+\.? \d{4}/u);
   });
 });
 

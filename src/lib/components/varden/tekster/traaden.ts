@@ -24,8 +24,8 @@ const sendemaaten = (s: Sendemaate) => {
  * BF-44, prototypen `vederlagsoversikt.html` i oppsett B).
  */
 const TEKSTENE = haerdet({
-  tittel: (spor: Spor) =>
-    spor === 'forhold' ? 'Brevene i saken, nyeste først' : 'Brevene, nyeste først',
+  tittel: (spor: Spor) => (spor === 'forhold' ? 'Brevene i saken' : 'Brevene'),
+  rekkefolge: ', nyeste først',
   nummer: (n: number) => `brev ${n}`,
   /** Korrespondanse uten nummer begynner datolinja slik (system.md, «Brevtråden, versjon 2»). */
   lagtTil: 'Lagt til',
@@ -130,6 +130,18 @@ const TEKSTENE = haerdet({
     b.nummer === null ? 'Vedlegg' : `Vedlegg til brev ${b.nummer}`,
   /** Brevet slik det ble sendt, i høyre kolonne og i raden under 1181 px (U-16). */
   brevet: 'Brevet',
+  paaberopelsen: 'Totalentreprenørens påberopelse',
+  plass: (n: number, antall: number) => `Brev ${n} av ${antall}`,
+  forrigeBrev: 'Forrige brev',
+  nesteBrev: 'Neste brev',
+  lastNed: 'Last ned brevet som PDF',
+  utenPdf: 'PDF er ikke tilgjengelig i demonstrasjonen.',
+  feilPdf: 'Kunne ikke laste ned brevet. Prøv igjen.',
+  fullskjerm: 'Vis i fullskjerm',
+  avslutt: 'Avslutt fullskjerm',
+  feilSkjerm: 'Kunne ikke endre fullskjermvisningen.',
+  plassISporet: (nr: number, n: number, antall: number) =>
+    `Brev ${nr} · ${n} av ${antall} i sporet`,
   brevetSomSendt: (b: Pick<Brevet, 'nummer'>) =>
     b.nummer === null ? 'Brevet slik det ble sendt' : `Brev ${b.nummer} slik det ble sendt`,
 });

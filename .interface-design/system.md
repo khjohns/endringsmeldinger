@@ -50,7 +50,8 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
 - **Demomerket** «Varden · eksperimentell visning» er nøytralt og bruker ikke utkastfargen.
 - **Skriften er Oslo Sans** (`--font-sans`). Grunnskalaen er 12, 14, 16, 20 og 24 px.
   Fra 1181 px har sporsiden 27 px overskrift med balansert linjedeling og høyst 535 px
-  linjebredde. Overskriften over brevtråden er 18 px. Begge har vekt 700. 12 px er etiketter og metadata, 14 px er
+  linjebredde. Overskriftene over brevtråden, «Varsler og datoer» og «Tilknyttede krav»
+  er 18 px. Alle har vekt 700. 12 px er etiketter og metadata, 14 px er
   brødtekst og hjelpetekst, og 20 px er overskriftene. I skjemaene er labelen over et felt og
   spørsmålet over en gruppe valg 16 px, også i en tabellrad som er åpnet (oppdragsgiver 05.12,
   #2705). Vekt og farge gjør resten av
@@ -75,7 +76,7 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   og handlingene som gjelder hele saken. Arbeidet i sporet begynner rett under.
 - **Panelet står fra 1900 px** på sidene for saken, også i skjemaene og når brevet leses ved siden
   av, så det ikke hopper når parten bytter mellom oversikten og et skjema. Fra 1181 til 1899 px
-  er det felt inn: sakens tittel står i stien, og sporene i en rad under den, med merket «Utkast» (U-16 i
+  er det felt inn: stien viser Varden med symbolet, prosjektet og saksnummeret, og sporene i en rad under den, med merket «Utkast» (U-16 i
   [BF-44](../docs/domenetabell/brukerforlop/BF-44.md#u-16), #1899). Under 860 px står panelet over
   arbeidet, og sporene står som tre like faner uten rulling, med bare navnet, de uleste og
   merket «Utkast». Under 560 px har fanene de korte navnene fra brevtråden: «Forholdet»,
@@ -87,7 +88,12 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   Begge kolonnene er høyst `--varden-ark` brede. Mellomrommet på sporsiden følger
   vindusbredden (7 prosent, minst 48 og høyst 112 px). Ytterkanten på hver side er
   minst halvparten av dette. Ved 1440 px blir brevet omtrent 619 px bredt, med
-  43 px marger og 531 px tekstbredde. Brevnummeret står over arket.
+  43 px marger og 531 px tekstbredde. Over arket står «Brev 2 av 2», piler for å bla i lesbare brev,
+  PDF-nedlasting og fullskjerm. Når numrene har sprang, vises brevets nummer og plass
+  i sporet hver for seg. «Sendt herfra» står under arket.
+- **På smal skjerm** fortsetter den hvite arbeidsflaten helt ut til kantene.
+  «Varsler og datoer» og «Tilknyttede krav» er lagt sammen i alle bredder.
+  Akseptfristene står alltid synlig under «Varsler og datoer».
 - **Skjema og brevkontroll.** Her er mellomrommet 48 px. Skjemapanelet i
   `Arbeidsflate` kan bruke inntil 500 px (`--varden-skjemapanel`), mens brevkontrollen
   bruker 360 px (`--varden-stoette`). Brevet som leses ved siden av skjemaet, beholder
@@ -135,8 +141,8 @@ Skriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevsk
     ([LV-U26](../docs/plans/vedtak.md#lv-u26)).
   - Tittelen i brevet er 20 px for begge parter. Den dempede tittelen, når brevet leses ved
     siden av et utkast, har brødtekstens størrelse og vekt 600 (#1659).
-  - Et sitat fra et brev utenfor brevet, som utdraget i tråden, står i avsenderens brevskrift
-    og størrelse (#1659).
+  - Utdrag i brevtråden står i Oslo Sans 14 px. Andre sitater fra et brev står i
+    avsenderens brevskrift og størrelse (#1659).
   - Begge brevskriftene har linjehøyde 1,6.
   - PDF-en som sendes, skal ha samme skrift og størrelse som forhåndsvisningen (#1652).
 - **Referansene i brevhodet står på faste plasser i én linje**, som i Oslo kommunes brevmal:
@@ -644,9 +650,13 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   prøven (`Melding`), ikke formen for metadata. Form og tekst prøves før en ny farge
   (#1646).
 - **Brevtråden, versjon 2** (oppdragsgiver 30.11, skissen
-  [brevtraaden-v2.html](../docs/design/prototyper/brevtraaden-v2.html)). Formen over står: ringen,
-  tidslinja, brevets egen tittel i Oslo Sans, linjer mellom radene og streken ved brevet som vises.
-  Dette kommer i tillegg, og erstatter de tre første linjene i hver rad:
+  [brevtraaden-v2.html](../docs/design/prototyper/brevtraaden-v2.html)). Formen over står med ringene uten
+  forbindelseslinje, brevets egen tittel i Oslo Sans, linjer mellom radene og streken ved brevet som vises.
+  Overskriften er «Brevene i saken» for forholdet og «Brevene» for et krav.
+  Skjermlesere får også rekkefølgen «nyeste først».
+  - Når overskriften allerede navngir forholdet, heter den gjeldende påberopelsen
+    «Totalentreprenørens påberopelse». Sitatet trenger da ingen egen etikett.
+    Pålegg og brev med flere spor beholder den fulle tittelen. Brevet har alltid sin egen tittel.
   - **Kompakte rader.** Bare brevet som vises til høyre, er åpent, og når siden lastes, er det
     brevet som venter på parten. En lukket rad har datolinja, tittelen, inntil to vedlegg («+ 1
     vedlegg» for resten), og akseptfristen med handlingene, som alltid står ved brevet de
@@ -657,8 +667,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     plassen. Eldre brev og andre spor beholder kompakte rader. Bare det åpne brevet
     får markeringen for valgt brev.
   - **Datolinja** begynner med brevnummeret i fast bredde, så numrene står under hverandre.
-    Korrespondanse uten nummer begynner med «Lagt til». Datoen står uten årstall, fordi måneden
-    står som skille i tråden: en hvit rad med hårlinje, som «Oktober 2026». Linja sier hvordan
+    Korrespondanse uten nummer begynner med «Lagt til». Hvert brev har kort dato med årstall,
+    som «12. des. 2026». Det er ingen egne månedsrader. Linja sier hvordan
     brevet henger sammen med de andre: «svar på brev 5», «besvart i brev 6» og «oppdatert i brev
     5». Ved sammenfall sier den hva svaret gjør: «godkjenner kravet i brev 5» og «godkjent i brev
     6», og for forholdet «enig i påberopelsen i brev 1» og «byggherren er enig i brev 3». Ved en

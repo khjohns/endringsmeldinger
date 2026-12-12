@@ -53,7 +53,7 @@ const demopanel = () =>
 const traaden = async () => within(await screen.findByRole('list', { name: /^Brevene/ }));
 /**
  * Teksten i raden for brevet med nummeret `n` i tråden, med mellomrommene samlet. Brevet åpnes
- * først, fordi bare brevet som vises, står med innholdet (system.md, «Brevtråden, versjon 2»).
+ * først, fordi bare det åpne brevet viser datoopplysningen (system.md, «Brevtråden, versjon 2»).
  */
 const innlegget = async (n: number) => {
   const raden = async () =>
@@ -61,7 +61,7 @@ const innlegget = async (n: number) => {
       (x) => x.querySelector(':scope > .rad .nr')?.textContent === `brev ${n}`
     )!;
   const les = (await raden()).querySelector<HTMLElement>('[data-les]');
-  if (les && (await raden()).classList.contains('lukket')) await fireEvent.click(les);
+  if (les && !les.closest('[aria-current="true"]')) await fireEvent.click(les);
   const li = await raden();
   return { li: within(li), tekst: li.textContent!.replace(/\s+/g, ' ') };
 };

@@ -98,11 +98,13 @@
     .sporlesing .hoved {
       padding-inline-start: min(0.5vw, 8px);
     }
-    .sporlesing .hoved > :global(.kort:not(:first-child)) {
-      border: 0;
-      border-top: var(--rule);
-      border-radius: 0;
-    }
+  }
+  .sporlesing .hoved > :global(.kort:not(:first-child)) {
+    border: 0;
+    border-top: var(--rule);
+    border-radius: 0;
+  }
+  @media (min-width: 1181px) {
     .flate:not(.leser) > .hoeyre {
       justify-self: start;
       width: min(100%, var(--varden-skjemapanel));
