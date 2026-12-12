@@ -499,4 +499,22 @@
       padding: var(--spacing-5) var(--spacing-4) calc(var(--spacing-6) + var(--spacing-1));
     }
   }
+  /* Bare arket ved siden av tråden. Brevkontrollen og brevet i raden har egne mål. */
+  @media (min-width: 1181px) {
+    :global(.sporlesing) .brev.rullende {
+      --innfelt-luft: clamp(28px, 3vw, 48px);
+      border: var(--rule);
+      box-shadow: var(--overlay-shadow-sm);
+    }
+    :global(.sporlesing) .rullende .logo {
+      width: 72px;
+    }
+    :global(.sporlesing) .rullende .stempel {
+      color: var(--ink-3);
+      padding: 0;
+      border: 0;
+      font-weight: 400;
+      letter-spacing: normal;
+    }
+  }
 </style>

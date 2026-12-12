@@ -99,4 +99,14 @@
     border: 0;
     border-radius: var(--r-innfelt);
   }
+  @media (min-width: 1181px) {
+    :global(.sporlesing) .brevpanel:not(.iRaden) {
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    :global(.sporlesing) .hode {
+      padding: 0 0 18px;
+    }
+  }
 </style>

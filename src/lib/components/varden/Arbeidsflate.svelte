@@ -12,12 +12,15 @@
 
   let {
     leser = false,
+    sporlesing = false,
     rad,
     hoved,
     hoeyre,
   }: {
     /** Et brev leses i høyre kolonne. */
     leser?: boolean;
+    /** Egen luft rundt brevtråden og arket ved lesing av et spor. */
+    sporlesing?: boolean;
     /** Arbeidsraden over begge kolonnene, med status og primærhandling. */
     rad?: Snippet;
     hoved: Snippet;
@@ -41,6 +44,7 @@
 <div
   class="flate"
   class:tospaltet={!!hoeyre}
+  class:sporlesing
   class:leser
   style:--radhoeyde={rad ? `${radhoeyde}px` : undefined}
 >
@@ -87,6 +91,17 @@
   @media (min-width: 1181px) {
     .tospaltet {
       column-gap: var(--spacing-12);
+    }
+    .sporlesing {
+      column-gap: var(--sporrom);
+    }
+    .sporlesing .hoved {
+      padding-inline-start: min(0.5vw, 8px);
+    }
+    .sporlesing .hoved > :global(.kort:not(:first-child)) {
+      border: 0;
+      border-top: var(--rule);
+      border-radius: 0;
     }
     .flate:not(.leser) > .hoeyre {
       justify-self: start;

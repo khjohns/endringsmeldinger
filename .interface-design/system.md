@@ -48,8 +48,9 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   med en kantlinje til venstre, og spørsmålet selv står kort (#1391).
   Hver linje lenker til feltet sitt. Lagene skal komme fra kjernen (#1400).
 - **Demomerket** «Varden · eksperimentell visning» er nøytralt og bruker ikke utkastfargen.
-- **Skriften er Inter** (`--font-sans`), som før. Varden bruker fem størrelser: 12, 14, 16,
-  20 og 24 px, omtrent forholdet 1,2 fra 14 px. 12 px er etiketter og metadata, 14 px er
+- **Skriften er Inter** (`--font-sans`), som før. Grunnskalaen er 12, 14, 16, 20 og 24 px.
+  Fra 1181 px har sporsiden 27 px overskrift med balansert linjedeling og høyst 535 px
+  linjebredde. Overskriften over brevtråden er 18 px. Begge har vekt 700. 12 px er etiketter og metadata, 14 px er
   brødtekst og hjelpetekst, og 20 px er overskriftene. I skjemaene er labelen over et felt og
   spørsmålet over en gruppe valg 16 px, også i en tabellrad som er åpnet (oppdragsgiver 05.12,
   #2705). Vekt og farge gjør resten av
@@ -81,17 +82,16 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   «Vederlaget» og «Fristen».
 - **Overskriftene i saken**: sakens tittel er `h1`, i omslaget eller skjult for øyet når panelet er
   felt inn. Siden for sporet er `h2`, tråden `h3` og radene i tråden `h4` (#1908).
-- **Sidene i saken har én ramme: to ark og mellomrommet**, midtstilt i flaten, i oversikten over
-  sporet, skjemaene og brevkontrollen (#2690, oppdragsgiver 05.12). Hovedkolonnen er alltid det
-  venstre arket, høyst `--varden-ark`, så den har samme plass og samme bredde når parten går fra
-  oversikten til skjemaet og brevkontrollen. Det høyre arket har brevet i full bredde, eller
-  et panel øverst til venstre i arket. Mellomrommet er 48 px. Skjemapanelet i
+- **To kolonner i saken.** Over 1180 px står brevet til høyre for brevtråden.
+  Den første fanen i topplinjen heter «Forholdet». Hele betegnelsen står over tråden.
+  Begge kolonnene er høyst `--varden-ark` brede. Mellomrommet på sporsiden følger
+  vindusbredden (7 prosent, minst 48 og høyst 112 px). Ytterkanten på hver side er
+  minst halvparten av dette. Ved 1440 px blir brevet omtrent 619 px bredt, med
+  43 px marger og 531 px tekstbredde. Brevnummeret står over arket.
+- **Skjema og brevkontroll.** Her er mellomrommet 48 px. Skjemapanelet i
   `Arbeidsflate` kan bruke inntil 500 px (`--varden-skjemapanel`), mens brevkontrollen
-  bruker 360 px (`--varden-stoette`).
-  Er det ikke plass til rammen, blir begge arkene like mye smalere. Topplinja og meldingene følger
-  kantene til rammen.
-- **Et brev har samme bredde der det vises**: det er like bredt som et ark i rammen, ved siden av
-  skjemaet, på oversikten og i brevkontrollen.
+  bruker 360 px (`--varden-stoette`). Brevet som leses ved siden av skjemaet, beholder
+  arkbredden i skjemaet. Skriften i selve brevet følger fortsatt avsenderen.
 
 Verdiene står i `.tema-varden` i `theme.css`, som Varden, showcasen og demoruta bruker.
 [`fargetokens.test.ts`](../src/lib/fargetokens.test.ts) prøver dem, også utkastfargen og
@@ -109,7 +109,7 @@ feltkanten fra #1258.
   [`fargetokens.test.ts`](../src/lib/fargetokens.test.ts) feiler under kravet for
   flatene den lister i `FLATER`, ikke for andre flater eller lokale overstyringer.
 - **Kanter, ikke skygger.** Strukturen tegnes med `--rule`, `--rule-subtle` og
-  `--rule-strong`. Skygger (`--overlay-shadow-sm`) brukes bare på overlegg.
+  `--rule-strong`. Overlegg og arket ved siden av brevtråden har en svak skygge (`--overlay-shadow-sm`).
 
 ## Typografi
 
@@ -649,7 +649,12 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   - **Kompakte rader.** Bare brevet som vises til høyre, er åpent, og når siden lastes, er det
     brevet som venter på parten. En lukket rad har datolinja, tittelen, inntil to vedlegg («+ 1
     vedlegg» for resten), og akseptfristen med handlingene, som alltid står ved brevet de
-    gjelder. Standpunktene, sitatene og linjene med «ifølge …» står bare når brevet er åpent.
+    gjelder. Datoopplysningen med «ifølge …» står bare i det åpne brevet.
+  - **Sammenligning av forholdet.** Når påberopelsen og svaret begge finnes, viser tråden
+    standpunkt og utdrag fra begge mens ett av dem er åpent. På smal skjerm vises
+    utdragene også før et brev åpnes. Ved søketreff i et lukket brev får søkeutdraget
+    plassen. Eldre brev og andre spor beholder kompakte rader. Bare det åpne brevet
+    får markeringen for valgt brev.
   - **Datolinja** begynner med brevnummeret i fast bredde, så numrene står under hverandre.
     Korrespondanse uten nummer begynner med «Lagt til». Datoen står uten årstall, fordi måneden
     står som skille i tråden: en hvit rad med hårlinje, som «Oktober 2026». Linja sier hvordan

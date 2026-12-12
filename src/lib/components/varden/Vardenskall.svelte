@@ -362,6 +362,11 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .toArk .flate {
+    --sporrom: clamp(48px, 7vw, 112px);
+    --sporkant: max(
+      calc(var(--sporrom) / 2),
+      calc((100% - 2 * var(--varden-ark) - var(--sporrom)) / 2)
+    );
     --kant: max(var(--spacing-6), calc((100% - var(--varden-ramme)) / 2));
   }
   .topplinje {
@@ -507,6 +512,30 @@
     .topplinje {
       flex-wrap: wrap;
       padding: var(--spacing-2) var(--spacing-4);
+    }
+  }
+  @media (min-width: 1181px) {
+    .toArk .flate:has(:global(.sporlesing)) .topplinje {
+      padding-inline: var(--sporkant);
+    }
+    /* Gi sakstittelen plass til å brytes før brukeren skyves til en egen rad. */
+    .innfelt .sti {
+      flex: 1 1 25rem;
+    }
+    .innfelt .sti ol {
+      flex-wrap: nowrap;
+      overflow-wrap: anywhere;
+    }
+    .innfelt .sti li:not(:last-child) {
+      flex-shrink: 0;
+      max-width: 30%;
+    }
+    .innfelt .topplinje {
+      min-height: 114px;
+      row-gap: var(--spacing-3);
+    }
+    .innfelt .sporrad {
+      border-top: var(--rule-subtle);
     }
   }
 </style>

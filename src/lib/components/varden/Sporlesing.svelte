@@ -880,7 +880,7 @@
   {/if}
 {/snippet}
 
-<Arbeidsflate leser>
+<Arbeidsflate leser sporlesing>
   {#snippet hoved()}
     {@render utkast?.()}
     {#if lesefeil}

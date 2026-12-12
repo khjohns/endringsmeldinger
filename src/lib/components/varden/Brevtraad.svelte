@@ -42,6 +42,8 @@
     spor,
     deler = new Map(),
     innhold = new Map(),
+    paaberopelse,
+    svarPaaForholdet,
     fulgtOpp = new Map(),
     eldreKrav = new Set(),
     dokumentasjon,
@@ -78,6 +80,9 @@
     deler?: ReadonlyMap<string, readonly BrevetISporet[]>;
     /** Innholdet i brevene med krav eller svar om forholdet (`brevinnholdene`). */
     innhold?: Map<string, Brevinnholdet>;
+    /** Brevparet som kan sammenlignes på siden for forholdet. */
+    paaberopelse?: string;
+    svarPaaForholdet?: string;
     /** Brevet som følger opp et eldre krav, etter brevet med det eldre (`oppfoelgingene`). */
     fulgtOpp?: Map<string, Brevref>;
     /**
@@ -364,6 +369,14 @@
     <!-- Bare brevet som vises, er åpent. Korrespondanse uten brevtekst kan ikke vises og står
          alltid med det som er lagt til. -->
     {@const aapen = valgt || b.avsnitt === null}
+    {@const sammenlign =
+      !aapen &&
+      !!i &&
+      !utdrag &&
+      !!svarPaaForholdet &&
+      !!paaberopelse &&
+      (vist === svarPaaForholdet || vist === paaberopelse || (smal && !vist)) &&
+      (b.id === paaberopelse || b.id === svarPaaForholdet)}
     {@const delene = deler.get(b.id) ?? []}
     {@const flate = flaten(delene, spor)}
     {@const ledd = TRAADEN.datolinja(delene, spor, (id) => brevMedId.get(id))}
@@ -374,7 +387,7 @@
     <li
       class="brevrad"
       class:kompakt={registrert}
-      class:lukket={!aapen}
+      class:lukket={!aapen && !sammenlign}
       class:eldre={!!fulgt}
       class:valgt
       class:treff={treff.has(b.id)}
@@ -496,7 +509,7 @@
           {#if samme.length}
             <Melding art="info" levende={false}>{LEGG_TIL.sammeDag(samme)}</Melding>
           {/if}
-          {#if i && aapen}
+          {#if i && (aapen || sammenlign)}
             {#if i.standpunkter.some((l) => l.lag)}
               <ul class="lagene" aria-label={FORHOLDET.lagene}>
                 {#each i.standpunkter as l, j (l.standpunkt.id)}
@@ -513,7 +526,7 @@
                 <p class="standpunkt">{FORHOLDET.standpunkt(l.standpunkt, l.brev, l.ordene)}</p>
               {/each}
             {/if}
-            {#if i.utdypning || i.oppgitt}
+            {#if i.utdypning || (aapen && i.oppgitt)}
               <Sitat
                 etikett={i.utdypning
                   ? b.art === 'svar'
@@ -528,11 +541,13 @@
                      (oppdragsgiver 06.11, #1646). -->
                   <p class="utdrag" class:bh={b.avsender === 'BH'}>«{i.utdypning}»</p>
                 {/if}
-                {#if i.oppgitt}
+                {#if aapen && i.oppgitt}
                   {@render oppgittDato(i, b.avsender)}
                 {/if}
               </Sitat>
             {/if}
+          {/if}
+          {#if i && aapen}
             {#if i.sisteOpplysningVedSvaret}
               <Melding art="info" levende={false}
                 >{FORHOLDET.sisteOpplysningVedSvaret(i.sisteOpplysningVedSvaret)}</Melding
@@ -1128,5 +1143,23 @@
   /* Lenkene ved datoen og ved brevet står tett, så treffflatene deles der de møtes (#2591). */
   .datolinje :global(.knapp.kompakt::after) {
     inset: -2px -4px;
+  }
+  @media (min-width: 1181px) {
+    :global(.sporlesing) .traadhode {
+      padding: 28px 0 0;
+    }
+    :global(.sporlesing) .traadhode h3 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    :global(.sporlesing) .brevrad:not(.lukket, .kompakt) {
+      padding-block: var(--spacing-5);
+    }
+    :global(.sporlesing) .brevrad:not(.lukket, .kompakt) .part {
+      top: var(--spacing-5);
+    }
+    :global(.sporlesing) .handling :global(.knapp) {
+      font-size: 14px;
+    }
   }
 </style>

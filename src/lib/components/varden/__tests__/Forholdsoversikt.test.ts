@@ -325,6 +325,29 @@ describe('Siden for forholdet', () => {
     expect(kravet).not.toHaveAttribute('aria-current');
   });
 
+  it('viser begge forklaringene uten å åpne påberopelsen eller gjenta datoen', async () => {
+    await vis([PAABEROPELSE, AVSLAG], (u) => ({ vist: u.spor.forhold.gjeldendeSvar!.dokument }));
+    const [svar, krav] = traad().getAllByRole('listitem');
+    expect(svar).toHaveTextContent('«Ingen endring.»');
+    expect(krav).toHaveTextContent('«Pålegg om tegl på østfasaden.»');
+    expect(krav).not.toHaveTextContent('Pålegget mottatt');
+    expect(krav).not.toHaveAttribute('aria-current');
+  });
+
+  it('viser forklaringene før brev åpnes på smal skjerm', async () => {
+    await vis([PAABEROPELSE, AVSLAG], { smal: true });
+    expect(traad().getByText('«Ingen endring.»')).toBeTruthy();
+    expect(traad().getByText('«Pålegg om tegl på østfasaden.»')).toBeTruthy();
+  });
+
+  it('holder forholdet kompakt mens en leser vederlagskravet', async () => {
+    await vis([PAABEROPELSE, AVSLAG, VEDERLAG], (u) => ({
+      vist: u.spor.vederlag.gjeldendeKrav!.dokument,
+    }));
+    expect(traad().queryByText('«Ingen endring.»')).toBeNull();
+    expect(traad().queryByText('«Pålegg om tegl på østfasaden.»')).toBeNull();
+  });
+
   it('under 1181 px står brevet i raden, og knappen lukker det igjen (U-16 i BF-44)', async () => {
     const u = await utledning([PAABEROPELSE]);
     const id = u.spor.forhold.gjeldendeKrav!.dokument;

@@ -1794,8 +1794,10 @@
             type="button"
             aria-current={valgt === s ? 'page' : undefined}
             onclick={() => velgSpor(s)}
-            >{s === 'forhold' ? forholdsnavn : SPORNAVN[s]}{#if harUtkast(s) && valgt !== s}<span
-                class="merke-utkast">{SAKEN.utkast}</span
+            >{s === 'forhold'
+              ? TRAADEN.sporet.forhold
+              : SPORNAVN[s]}{#if harUtkast(s) && valgt !== s}<span class="merke-utkast"
+                >{SAKEN.utkast}</span
               >{/if}</button
           >
         {/each}
@@ -2210,9 +2212,9 @@
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-2);
-    padding: 9px 0;
+    padding: 13px 0;
     border: 0;
-    border-bottom: 2px solid transparent;
+    border-bottom: 3px solid transparent;
     background: none;
     font: inherit;
     color: var(--ink-2);
@@ -2274,6 +2276,9 @@
   }
   /* Skillet følger midten av de to like arkene i Arbeidsflate. */
   @media (min-width: 1181px) {
+    .arbeid:has(:global(.sporlesing)) {
+      padding-inline: var(--sporkant);
+    }
     .arbeid:has(:global(.tospaltet)) {
       background: linear-gradient(to right, var(--surface) 50%, var(--canvas) 50%);
     }

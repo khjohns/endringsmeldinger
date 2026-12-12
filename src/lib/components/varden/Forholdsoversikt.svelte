@@ -64,6 +64,8 @@
     {levering}
     deler={brevtraaden(u)}
     {innhold}
+    paaberopelse={u.spor.forhold.gjeldendeKrav?.dokument}
+    svarPaaForholdet={u.spor.forhold.gjeldendeSvar?.dokument}
     {fulgtOpp}
     dokumentasjon={u.ikkeVurderteBrev}
     sammeDag={sendtSammeDag(u)}

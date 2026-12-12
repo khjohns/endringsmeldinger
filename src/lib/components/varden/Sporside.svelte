@@ -48,7 +48,14 @@
       border-radius: 0;
     }
     .kort .sporhode {
-      padding-top: var(--spacing-2);
+      padding: var(--spacing-2) 0;
+      border-bottom: 0;
+    }
+    .sporhode h2 {
+      max-width: 535px;
+      font-size: 27px;
+      font-weight: 700;
+      text-wrap: balance;
     }
   }
   .sporhode {
