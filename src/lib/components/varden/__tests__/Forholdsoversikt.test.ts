@@ -108,6 +108,23 @@ const kravet = (navn: string) =>
     .closest('li')!;
 
 describe('Siden for forholdet', () => {
+  it('markerer begge brevene med hake ved enighet om forholdet', async () => {
+    await vis([
+      PAABEROPELSE,
+      {
+        handling: 'brev',
+        navn: 'D2',
+        svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'godkjent', varslet_i_tide: true }],
+      },
+    ]);
+    const radene = traad().getAllByRole('listitem');
+    expect(radene).toHaveLength(2);
+    for (const rad of radene) {
+      expect(rad.querySelector('.enighetsmerke')).toHaveAttribute('aria-hidden', 'true');
+      expect(rad.textContent).toContain('enig');
+    }
+  });
+
   it('hodet viser forholdet og hvem som sendte siste brev (#2180)', async () => {
     await vis([PAABEROPELSE, AVSLAG]);
     const tittel = screen.getByRole('heading', { level: 2, name: 'Irregulær endring' });
@@ -150,6 +167,7 @@ describe('Siden for forholdet', () => {
       /^brev 1 \d+\. \p{L}+\.? \d{4} · gjeldende påberopelse, venter på svar$/u
     );
     expect(rad).toHaveClass('gjeldende');
+    expect(rad.querySelector('.enighetsmerke')).toBeNull();
     expect(within(rad).getByRole('heading', { level: 4 }).textContent?.trim()).toBe(
       'Påberopelse av irregulær endring fra totalentreprenøren'
     );

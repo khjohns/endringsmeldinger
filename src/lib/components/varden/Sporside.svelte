@@ -42,6 +42,15 @@
     border: var(--rule);
     border-radius: var(--r-kort);
   }
+  @media (min-width: 1181px) {
+    .kort {
+      border: 0;
+      border-radius: 0;
+    }
+    .kort .sporhode {
+      padding-top: var(--spacing-2);
+    }
+  }
   .sporhode {
     padding: var(--spacing-5) var(--spacing-5) 18px;
     border-bottom: var(--rule-subtle);

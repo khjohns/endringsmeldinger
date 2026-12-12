@@ -407,7 +407,24 @@
             onclick={() => {
               if (b.avsnitt) forrigeId = null;
               if (!tilHoeyre) onles(b.id, !smal);
-            }}>{hva}</button
+            }}
+            >{#if flate === 'enige'}
+              <svg
+                class="enighetsmerke"
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                width="18"
+                height="18"
+              >
+                <circle cx="10" cy="10" r="10" fill="currentColor" />
+                <path
+                  d="m5 10 3.5 3.5L15 6.5"
+                  fill="none"
+                  stroke="var(--surface)"
+                  stroke-width="2"
+                />
+              </svg>
+            {/if}{hva}</button
           ><span id={`${uid}-${b.id}-avsender`} class="visually-hidden"
             >{TRAADEN.fra(b.avsender)}</span
           >
@@ -730,9 +747,9 @@
   .brevrad:only-child::before {
     display: none;
   }
-  /* Brevet som vises til høyre, har en strek i blekk og sier det i tekst (U-16). */
+  /* Brevet som vises til høyre, har en strek i primærfargen og sier det i tekst (U-16). */
   .brevrad.valgt {
-    box-shadow: inset 3px 0 0 var(--ink);
+    box-shadow: inset 3px 0 0 var(--brand);
   }
   .part {
     position: absolute;
@@ -744,7 +761,7 @@
     height: 32px;
     border-radius: 50%;
     background: var(--surface);
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--brand);
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.02em;
@@ -752,8 +769,8 @@
     z-index: 1;
   }
   .part.bh {
-    background: var(--ink);
-    color: var(--surface);
+    background: var(--brand);
+    color: var(--on-brand);
   }
   .rad,
   .innhold,
@@ -872,6 +889,16 @@
   }
   /* Flaten sier hvor brevet står, og datolinja sier det samme i tekst (system.md, «Farge som betyr
      noe», WCAG 1.4.1). Den åpne ringen for TE får flaten den står på. */
+  .enige .tittel {
+    display: flex;
+    align-items: flex-start;
+  }
+  .enighetsmerke {
+    flex: none;
+    margin-top: 3px;
+    margin-right: var(--spacing-1);
+    color: var(--enighetsmerke);
+  }
   .brevrad.enige,
   .brevrad.enige .part:not(.bh) {
     background: var(--flate-enige);
