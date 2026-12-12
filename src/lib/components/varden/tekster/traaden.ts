@@ -44,7 +44,6 @@ const TEKSTENE = haerdet({
   // Samme tekst som ved brevet i skjemaene, med én kilde (#1909).
   les: SKJEMA.lesBrevetHer,
   lukk: SKJEMA.lukkBrevet,
-  vises: 'Vises til høyre',
   ulest: 'ulest',
   antallUleste: (n: number) => `${n} ulest`,
   finn: 'Finn i brevene',

@@ -351,13 +351,7 @@
     {@const valgt = vist === b.id}
     {@const tilHoeyre = valgt && !smal && !!b.avsnitt}
     {@const utdrag = !valgt ? treff.get(b.id) : null}
-    {@const brevbetjening = b.avsnitt
-      ? tilHoeyre
-        ? TRAADEN.vises
-        : valgt
-          ? TRAADEN.lukk
-          : TRAADEN.les
-      : null}
+    {@const brevbetjening = b.avsnitt && !tilHoeyre ? (valgt ? TRAADEN.lukk : TRAADEN.les) : null}
     <!-- Bare brevet som vises, er åpent. Korrespondanse uten brevtekst kan ikke vises og står
          alltid med det som er lagt til. -->
     {@const aapen = valgt || b.avsnitt === null}
@@ -385,7 +379,6 @@
       class:treff={treff.has(b.id)}
       class:aktivt-treff={treffIdene[aktivIndeks] === b.id}
       data-brev-id={b.id}
-      class:enige={flate === 'enige'}
       class:gjeldende={flate === 'gjeldende'}
       aria-current={valgt ? 'true' : undefined}
       onfocusin={() => (fokusertRad = b.id)}
@@ -402,9 +395,7 @@
             type="button"
             class="tittel"
             tabindex={valgt || (!vist && radnummer === 0) ? 0 : -1}
-            aria-label={brevbetjening && !tilHoeyre
-              ? TRAADEN.knappenavn(brevbetjening, b, hva)
-              : undefined}
+            aria-label={brevbetjening ? TRAADEN.knappenavn(brevbetjening, b, hva) : undefined}
             aria-describedby={`${uid}-${b.id}-avsender`}
             aria-expanded={smal && b.avsnitt ? valgt : undefined}
             data-les={b.avsnitt && !tilHoeyre ? b.id : undefined}
@@ -412,24 +403,7 @@
             onclick={() => {
               if (b.avsnitt) forrigeId = null;
               if (!tilHoeyre) onles(b.id, !smal);
-            }}
-            >{#if flate === 'enige'}
-              <svg
-                class="enighetsmerke"
-                aria-hidden="true"
-                viewBox="0 0 20 20"
-                width="18"
-                height="18"
-              >
-                <circle cx="10" cy="10" r="10" fill="currentColor" />
-                <path
-                  d="m5 10 3.5 3.5L15 6.5"
-                  fill="none"
-                  stroke="var(--surface)"
-                  stroke-width="2"
-                />
-              </svg>
-            {/if}{hva}</button
+            }}>{hva}</button
           ><span id={`${uid}-${b.id}-avsender`} class="visually-hidden"
             >{TRAADEN.fra(b.avsender)}</span
           >
@@ -466,10 +440,20 @@
             {#if b.ikkeFyltUt && !b.rettetAv}<span class="merke">{LEGG_TIL.ikkeFyltUt}</span>{/if}
           {/if}
           {#if b.art === 'innlegg'}<span>{INNLEGGET.merke}</span>{/if}
-          {#if tilHoeyre}
-            <span class="vises">{TRAADEN.vises}</span>
-          {:else if brevbetjening}
+          {#if brevbetjening}
             <span class="les" class:alltid={valgt} aria-hidden="true">{brevbetjening}</span>
+          {/if}
+          {#if flate === 'enige'}
+            <svg
+              class="enighetsmerke"
+              aria-hidden="true"
+              viewBox="0 0 20 20"
+              width="18"
+              height="18"
+            >
+              <circle cx="10" cy="10" r="10" fill="currentColor" />
+              <path d="m5 10 3.5 3.5L15 6.5" fill="none" stroke="var(--surface)" stroke-width="2" />
+            </svg>
           {/if}
         </span>
       </div>
@@ -868,21 +852,11 @@
   .brevrad.gjeldende + .brevrad {
     border-top: 1px solid var(--brevskille);
   }
-  /* Flaten sier hvor brevet står, og datolinja sier det samme i tekst (system.md, «Farge som betyr
-     noe», WCAG 1.4.1). Den åpne ringen for TE får flaten den står på. */
-  .enige .tittel {
-    display: flex;
-    align-items: flex-start;
-  }
+  /* Haken og flaten sier hvor brevet står, og datolinja sier det samme i tekst (system.md,
+     «Farge som betyr noe», WCAG 1.4.1). Den åpne ringen for TE får flaten den står på. */
   .enighetsmerke {
     flex: none;
-    margin-top: 3px;
-    margin-right: var(--spacing-1);
     color: var(--enighetsmerke);
-  }
-  .brevrad.enige,
-  .brevrad.enige .part:not(.bh) {
-    background: var(--flate-enige);
   }
   .gjeldende .nr {
     color: var(--brand);
@@ -935,11 +909,6 @@
     padding: 1px var(--spacing-2);
     border: 1px solid var(--rule-strong-color);
     border-radius: var(--r-merke);
-  }
-  /* Lenkeknappen står i flukt med teksten over; luften til siden er treffflate. */
-  .vises {
-    font-size: 12px;
-    color: var(--ink-3);
   }
   .innhold {
     display: flex;
@@ -1102,16 +1071,6 @@
     inset: -2px -4px;
   }
   @media (min-width: 1181px) {
-    :global(.sporlesing) .rad:has(.meta > .vises:only-child) .dato {
-      grid-column: 1;
-    }
-    :global(.sporlesing) .rad:has(.meta > .vises:only-child) h4 {
-      grid-column: 1 / -1;
-    }
-    :global(.sporlesing) .meta:has(> .vises:only-child) {
-      grid-row: 1;
-      min-height: 20px;
-    }
     :global(.sporlesing) .traadhode {
       padding: 28px 0 0;
     }

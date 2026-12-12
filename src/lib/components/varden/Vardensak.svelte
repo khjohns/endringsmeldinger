@@ -1796,10 +1796,11 @@
             type="button"
             aria-current={valgt === s ? 'page' : undefined}
             onclick={() => velgSpor(s)}
-            >{s === 'forhold'
-              ? TRAADEN.sporet.forhold
-              : SPORNAVN[s]}{#if harUtkast(s) && valgt !== s}<span class="merke-utkast"
-                >{SAKEN.utkast}</span
+            ><span
+              class="fanenavn"
+              data-navn={s === 'forhold' ? TRAADEN.sporet.forhold : SPORNAVN[s]}
+              >{s === 'forhold' ? TRAADEN.sporet.forhold : SPORNAVN[s]}</span
+            >{#if harUtkast(s) && valgt !== s}<span class="merke-utkast">{SAKEN.utkast}</span
               >{/if}</button
           >
         {/each}
@@ -2239,6 +2240,19 @@
     font-weight: 600;
     border-bottom-color: var(--brand);
   }
+  /* Navnet setter av bredden til den fete skriften, så fanene står stille når valget flyttes. */
+  .fanenavn {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .fanenavn::after {
+    content: attr(data-navn);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: 600;
+  }
   .merke-utkast {
     padding: 0 var(--spacing-2);
     border-radius: var(--r-merke);
@@ -2286,15 +2300,12 @@
   }
   @media (max-width: 1180px) {
     .arbeid:has(:global(.sporlesing)) {
-      padding: var(--spacing-5) var(--spacing-4) 48px;
+      padding-block: var(--spacing-5) 48px;
       background: var(--surface);
     }
   }
   /* Skillet følger midten av de to like arkene i Arbeidsflate. */
   @media (min-width: 1181px) {
-    .arbeid:has(:global(.sporlesing)) {
-      padding-inline: var(--sporkant);
-    }
     .arbeid:has(:global(.tospaltet)) {
       background: linear-gradient(to right, var(--surface) 50%, var(--canvas) 50%);
     }
@@ -2417,18 +2428,13 @@
 
   .arbeid:has(:global(.vederlagskrav)) {
     background: var(--surface);
-    --kravkant: max(
-      clamp(28px, 4vw, 64px),
-      calc((100% - var(--varden-ark) - var(--varden-skjemapanel) - var(--sporrom)) / 2)
-    );
     --kravpanel: min(var(--varden-skjemapanel), 35vw);
   }
   @media (min-width: 1181px) {
     .arbeid:has(:global(.vederlagskrav)):has(:global(.kravpanel)) {
-      padding-inline: var(--kravkant);
       background: linear-gradient(
         to left,
-        var(--canvas) calc(var(--kravkant) + var(--kravpanel) + var(--sporrom) / 2),
+        var(--canvas) calc(var(--kant) + var(--kravpanel) + var(--sporrom) / 2),
         var(--surface) 0
       );
     }

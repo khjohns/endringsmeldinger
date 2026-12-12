@@ -867,12 +867,12 @@
   {#if innlegg || korrespondanse}
     <span class="traadlenker">
       {#if innlegg}
-        <Knapp variant="lenke" kompakt onclick={() => onvelg('sende_innlegg')}>
+        <Knapp variant="lenke" kompakt dempet onclick={() => onvelg('sende_innlegg')}>
           {INNLEGGET.send}
         </Knapp>
       {/if}
       {#if korrespondanse}
-        <Knapp variant="lenke" kompakt onclick={() => onvelg('registrere_brev')}>
+        <Knapp variant="lenke" kompakt dempet onclick={() => onvelg('registrere_brev')}>
           {LEGG_TIL.tittel}
         </Knapp>
       {/if}
@@ -954,15 +954,11 @@
     color: var(--brand);
     border: 1px solid color-mix(in srgb, var(--brand) 74%, var(--surface));
   }
-  .traadlenker :global(.knapp-lenke:not(:hover, :focus-visible)) {
-    text-decoration: none;
-    font-weight: 400;
-  }
   .andre {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2);
-    padding: var(--spacing-4) var(--spacing-5) var(--spacing-5);
+    padding: var(--spacing-4) 0 var(--spacing-5);
   }
   .andre .annen {
     padding: var(--spacing-2) 0 0;
@@ -971,7 +967,7 @@
     display: grid;
     justify-items: start;
     gap: var(--spacing-1);
-    padding: var(--spacing-2) var(--spacing-5) var(--spacing-2);
+    padding: var(--spacing-2) 0;
     font-size: 14px;
     color: var(--ink-3);
   }

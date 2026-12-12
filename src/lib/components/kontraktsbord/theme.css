@@ -162,9 +162,8 @@
   --danger-bg: #fceded;
   --danger-border: #e8b7b2;
   --success-bg: #e6f0ea;
-  /* Brevtråden (system.md, «Farge som betyr noe»): gulgrønt for sammenfall, og den aktive tonen,
-     en lys tone av --brand, for det som gjelder (oppdragsgiver 30.11, #2560). */
-  --flate-enige: #eaf3e2;
+  /* Brevtråden (system.md, «Farge som betyr noe»): den aktive tonen, en lys tone av --brand,
+     for det som gjelder (oppdragsgiver 30.11, #2560). */
   --flate-gjeldende: #eff6f2;
   --brevskille: #cbdcd4;
   --overlay-shadow-sm: 0 1px 3px rgba(30, 23, 36, 0.07), 0 1px 2px rgba(30, 23, 36, 0.04);
@@ -225,7 +224,6 @@
   --danger-bg: #2c1a19;
   --danger-border: #7a3d37;
   --success-bg: #17271e;
-  --flate-enige: #293823;
   --flate-gjeldende: #2a413b;
   --brevskille: #52645e;
   --overlay-shadow-sm: 0 1px 3px rgba(9, 9, 13, 0.4), 0 1px 2px rgba(9, 9, 13, 0.3);

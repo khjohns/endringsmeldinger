@@ -95,14 +95,15 @@
     .sporlesing {
       column-gap: var(--sporrom);
     }
-    .sporlesing .hoved {
-      padding-inline-start: min(0.5vw, 8px);
-    }
   }
   .sporlesing .hoved > :global(.kort:not(:first-child)) {
     border: 0;
     border-top: var(--rule);
     border-radius: 0;
+  }
+  /* Uten ramme følger innholdet i seksjonen samme akse som overskriften over den. */
+  .sporlesing .hoved > :global(.kort:not(:first-child) > *) {
+    padding-inline: 0;
   }
   @media (min-width: 1181px) {
     .flate:not(.leser) > .hoeyre {

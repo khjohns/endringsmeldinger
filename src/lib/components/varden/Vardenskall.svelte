@@ -375,11 +375,32 @@
   }
   .toArk .flate {
     --sporrom: clamp(48px, 7vw, 112px);
-    --sporkant: max(
-      calc(var(--sporrom) / 2),
-      calc((100% - 2 * var(--varden-ark) - var(--sporrom)) / 2)
-    );
     --kant: max(var(--spacing-6), calc((100% - var(--varden-ramme)) / 2));
+  }
+  /* Topplinja og arbeidet deler `--kant` i alle visningene av saken, så logoen står stille
+     når parten går mellom sporsiden, skjemaet og brevkontrollen. */
+  @media (min-width: 1181px) {
+    .toArk .flate {
+      --kant: max(calc(var(--sporrom) / 2), calc((100% - var(--varden-ramme)) / 2));
+    }
+    .toArk .flate:has(:global(.sporlesing)) {
+      --kant: max(
+        calc(var(--sporrom) / 2),
+        calc((100% - 2 * var(--varden-ark) - var(--sporrom)) / 2)
+      );
+    }
+    .toArk .flate:has(:global(.vederlagskrav)):has(:global(.kravpanel)) {
+      --kant: max(
+        calc(var(--sporrom) / 2),
+        calc((100% - var(--varden-ark) - var(--varden-skjemapanel) - var(--sporrom)) / 2)
+      );
+    }
+  }
+  @media (max-width: 860px) {
+    .flate,
+    .toArk .flate {
+      --kant: var(--spacing-4);
+    }
   }
   .topplinje {
     display: flex;
@@ -544,13 +565,14 @@
     }
     .topplinje {
       flex-wrap: wrap;
-      padding: var(--spacing-2) var(--spacing-4);
+      padding-block: var(--spacing-2);
+    }
+    /* Omslaget over har saksnummeret, så stien gjentar det ikke. */
+    .varden:has(> .panelkolonne:not([hidden]) :global(.omslag)) .sti li:last-child {
+      display: none;
     }
   }
   @media (min-width: 1181px) {
-    .toArk .flate:has(:global(.sporlesing)) .topplinje {
-      padding-inline: var(--sporkant);
-    }
     /* Gi prosjektet plass før brukeren skyves til en egen rad. */
     .innfelt .sti {
       flex: 1 1 25rem;

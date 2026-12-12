@@ -858,6 +858,7 @@
       <Knapp
         variant="lenke"
         kompakt
+        dempet
         id={id(`endre-${p.noekkel}`)}
         aria-label={KRAVSKJEMA.angreTrekk(navnet(p))}
         onclick={() => (p.trukket = false)}>{KRAVSKJEMA.angre}</Knapp
@@ -866,6 +867,7 @@
       <Knapp
         variant="lenke"
         kompakt
+        dempet
         id={id(`endre-${p.noekkel}`)}
         aria-label={KRAVSKJEMA.endrePost(navnet(p))}
         onclick={() => aapne(p)}>{KRAVSKJEMA.endre}</Knapp
@@ -1161,6 +1163,7 @@
           <Knapp
             variant="lenke"
             kompakt
+            dempet
             id={id('endre-saerskilt')}
             aria-label={KRAVSKJEMA.endrePost(KRAVSKJEMA.saerskilt.toLowerCase())}
             onclick={aapneSaerskilt}>{KRAVSKJEMA.endre}</Knapp
@@ -1331,6 +1334,7 @@
               {:else if vs.art === 'kravet' && aapentVarsel !== p.noekkel}
                 <Knapp
                   variant="lenke"
+                  dempet
                   aria-label={KRAVSKJEMA.endreVarselet(navnet(p))}
                   onclick={async () => {
                     aapentVarsel = p.noekkel;
@@ -1411,9 +1415,20 @@
     padding: var(--spacing-6) 0;
     border-bottom: var(--rule);
   }
+  /* Streken står i margen, så seksjonen ikke flytter seg når den kommer. */
   .seksjon.venter {
-    padding-inline-start: var(--spacing-3);
-    box-shadow: inset 3px 0 0 var(--ink);
+    position: relative;
+  }
+  .seksjon.venter::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: calc(-1 * var(--spacing-3));
+    width: 3px;
+    background: var(--ink);
+  }
+  .seksjon.venter :is(.post.er-aapen, .saerskilt-aapen) {
+    border-left: 0;
   }
   .seksjon.kompakt {
     padding-block: var(--spacing-2);
@@ -1533,7 +1548,7 @@
     border-top: var(--rule);
     border-bottom: var(--rule);
   }
-  /* Grønn kant for posten som redigeres. Seksjonen som venter har en egen blekkstrek. */
+  /* Grønn kant for posten som redigeres, når seksjonen ikke alt har streken. */
   .post.er-aapen,
   .saerskilt-aapen {
     margin-block: var(--spacing-2);

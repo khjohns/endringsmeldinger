@@ -332,11 +332,14 @@ footer {
   }
 }
 
-.enig {
-  background: #eaf3e2;
+.enig h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
-.enig h3::before {
+.enig h3::after {
   content: '✓';
+  flex: none;
   background: #386641;
   color: white;
   display: inline-grid;
@@ -344,7 +347,6 @@ footer {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  margin-right: 8px;
 }
 a {
   color: var(--a);

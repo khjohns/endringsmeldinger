@@ -294,6 +294,9 @@
     outline: 2px solid var(--control-focus);
     outline-offset: 2px;
   }
+  :global(.sporlesing) .liste {
+    padding-inline: 0;
+  }
   :global(.sporlesing) .hode {
     padding-inline: 0;
     min-height: 60px;

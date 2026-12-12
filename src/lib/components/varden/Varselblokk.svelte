@@ -41,6 +41,7 @@
             <Knapp
               variant="lenke"
               kompakt
+              dempet
               aria-label={VARSLENE.sendNavn(navn)}
               onclick={() =>
                 bygget.includes(v.noekkel) ? onvelg(v.noekkel) : (ikkeBygget = v.noekkel)}

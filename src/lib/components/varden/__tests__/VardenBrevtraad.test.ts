@@ -66,7 +66,7 @@ it('viser det nyeste brevet i vederlagstråden til høyre (BF-08, #2242)', async
 
   const brev = await screen.findByRole('region', { name: 'Brevet' });
   expect(within(brev).getByText(/^Brev 2 (av|·)/)).toBeVisible();
-  const raden = screen.getByText('Vises til høyre').closest('li')!;
+  const raden = document.querySelector<HTMLElement>('li[aria-current="true"]')!;
   expect(within(raden).getByText(/\bbrev 2$/)).toBeVisible();
   expect(within(brev).getByRole('button', { name: 'Neste brev' })).toHaveAttribute(
     'aria-disabled',
@@ -113,7 +113,7 @@ it('viser det nyeste brevet med tekst i fristtråden til høyre også når et se
 
   const brev = await screen.findByRole('region', { name: 'Brevet' });
   expect(within(brev).getByText(/^Brev 4 (av|·)/)).toBeVisible();
-  const raden = screen.getByText('Vises til høyre').closest('li')!;
+  const raden = document.querySelector<HTMLElement>('li[aria-current="true"]')!;
   expect(within(raden).getByText(/\bbrev 4$/)).toBeVisible();
 });
 
@@ -141,7 +141,7 @@ it('merker brevet som åpnes ved lasting, og oppdaterer ulest i tråden og panel
   render(Vardensak, { kjernesak, spor: 'forhold' });
 
   const breveneISaken = brevene(kjernesak.utledning!);
-  const valgtRad = screen.getByText('Vises til høyre').closest('li')!;
+  const valgtRad = document.querySelector<HTMLElement>('li[aria-current="true"]')!;
   const valgtId = valgtRad.dataset.brevId!;
   const ulestBrev = breveneISaken.find((b) => b.avsender === 'TE' && b.id !== valgtId)!;
   await waitFor(() => expect(registrerLesing).toHaveBeenCalledWith('prove', valgtId, 'prosjekt'));
@@ -167,7 +167,7 @@ it('leser registrert korrespondanse og beholder brevet som vises (#2561)', async
   await kjernesak.last();
   render(Vardensak, { kjernesak, spor: 'forhold' });
 
-  const valgt = screen.getByText('Vises til høyre').closest('li')!;
+  const valgt = document.querySelector<HTMLElement>('li[aria-current="true"]')!;
   const registrert = brevene(kjernesak.utledning!).find((b) => b.avsender === 'BH' && !b.avsnitt)!;
   const rad = document.querySelector<HTMLElement>(`[data-brev-id="${registrert.id}"]`)!;
   expect(within(rad).getByText('ulest')).toBeVisible();

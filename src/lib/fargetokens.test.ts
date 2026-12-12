@@ -142,8 +142,8 @@ export function kontrast(a: Rgba, b: Rgba): number {
 const BLEKK = ['--ink', '--ink-2', '--ink-3', '--ink-4'];
 const FLATER = ['--canvas', '--surface', '--surface-warm', '--surface-inset', '--surface-selected'];
 const STATUS = ['--danger', '--success'];
-/** Grønt for sammenfall og den aktive tonen for det som gjelder, bare i brevtråden i Varden. */
-const BREVFLATER = ['--flate-enige', '--flate-gjeldende'];
+/** Den aktive tonen for det som gjelder, bare i brevtråden i Varden. */
+const BREVFLATER = ['--flate-gjeldende'];
 
 /** Parene under kravet, som «modus: forgrunn på bakgrunn (forholdstall)». */
 export function brudd(verdier: Record<Modus, Record<string, string>>): string[] {
@@ -266,16 +266,16 @@ describe('Varden-tokenene i theme.css i skoggrønt', () => {
     });
   });
 
-  it('flatene i brevtråden settes i Varden selv i lys og mørk modus, og skiller seg fra hverandre og fra den nøytrale raden (#2560)', () => {
+  it('flaten for gjeldende brev settes i Varden selv i lys og mørk modus og skiller seg fra den nøytrale raden, og haken synes på begge (#2560)', () => {
     for (const modus of ['varden', 'varden-mørk'] as const) {
       for (const token of BREVFLATER) expect(blokker[modus], modus).toHaveProperty(token);
-      for (const bakgrunn of ['--surface', '--flate-enige']) {
+      for (const bakgrunn of ['--surface', '--flate-gjeldende']) {
         expect(
           kontrast(farge(verdier[modus], '--enighetsmerke'), farge(verdier[modus], bakgrunn))
         ).toBeGreaterThanOrEqual(3);
       }
       const flater = [...BREVFLATER, '--surface'].map((t) => verdier[modus][t]!.toLowerCase());
-      expect(new Set(flater).size, modus).toBe(3);
+      expect(new Set(flater).size, modus).toBe(2);
     }
   });
 
@@ -401,7 +401,7 @@ describe('kontrollene i vaktene', () => {
         '  --sidebar-bg: #000000; --sidebar-active: #000000; --sidebar-hover: #111111; --sidebar-text: #ffffff;',
         '  --sidebar-muted: #444444; --sidebar-focus: #ffffff;',
         '  --brand: #000000; --brand-hover: #ffffff; --brand-active: #eeeeee; --on-brand: #ffffff;',
-        '  --flate-enige: #ffffff; --flate-gjeldende: #ffffff;\n}',
+        '  --flate-gjeldende: #ffffff;\n}',
         ':root.dark .tema-varden {\n  --on-brand: #111111; --flate-gjeldende: #000000;\n}',
       ].join('\n')
     );

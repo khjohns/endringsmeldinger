@@ -310,7 +310,7 @@ describe('Siden for forholdet', () => {
     expect(lest).toEqual([u.spor.forhold.gjeldendeKrav!.dokument]);
   });
 
-  it('brevet som vises til høyre, har streken og teksten «Vises til høyre» i stedet for knappen (U-16 i BF-44)', async () => {
+  it('brevet som vises til høyre, er merket som det valgte og har ikke knappen «Les brevet» (U-16 i BF-44)', async () => {
     const u = await utledning([PAABEROPELSE, AVSLAG]);
     render(Forholdsoversikt, {
       u,
@@ -320,7 +320,6 @@ describe('Siden for forholdet', () => {
     });
     const [svaret, kravet] = traad().getAllByRole('listitem');
     expect(svaret).toHaveAttribute('aria-current', 'true');
-    expect(within(svaret).getByText('Vises til høyre')).toBeTruthy();
     expect(within(svaret).queryByRole('button', { name: /Les brevet/ })).toBeNull();
     expect(kravet).not.toHaveAttribute('aria-current');
   });

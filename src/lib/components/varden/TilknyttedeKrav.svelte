@@ -421,6 +421,9 @@
     font-size: 14px;
     color: var(--ink-2);
   }
+  :global(.sporlesing) .tre {
+    padding-inline: 0;
+  }
   :global(.sporlesing) .hode {
     padding-inline: 0;
     min-height: 60px;
