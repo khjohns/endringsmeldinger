@@ -899,8 +899,11 @@
   .maaned:first-child::before {
     top: 50%;
   }
-  .maaned + .brevrad {
-    border-top: var(--rule-subtle);
+  .maaned + .brevrad,
+  .brevrad + .brevrad.gjeldende,
+  .brevrad.gjeldende + .brevrad,
+  .brevrad.gjeldende + .maaned {
+    border-top: 1px solid var(--brevskille);
   }
   /* Flaten sier hvor brevet står, og datolinja sier det samme i tekst (system.md, «Farge som betyr
      noe», WCAG 1.4.1). Den åpne ringen for TE får flaten den står på. */
@@ -917,6 +920,10 @@
   .brevrad.enige,
   .brevrad.enige .part:not(.bh) {
     background: var(--flate-enige);
+  }
+  .gjeldende .nr {
+    color: var(--brand);
+    font-weight: 700;
   }
   .brevrad.gjeldende,
   .brevrad.gjeldende .part:not(.bh) {
@@ -968,8 +975,8 @@
   }
   /* Lenkeknappen står i flukt med teksten over; luften til siden er treffflate. */
   .vises {
-    font-size: 14px;
-    color: var(--ink-2);
+    font-size: 12px;
+    color: var(--ink-3);
   }
   .innhold {
     display: flex;

@@ -187,8 +187,10 @@ sier, og står aldri alene. Før en ny farge prøves form og tekst (#1646).
   den aktive tonen, og vilkåret står i brevet (oppdragsgiver 30.11).
 - **En lys tone av primærfargen er det som gjelder**, bare i brevtråden: gjeldende krav eller
   påberopelse, gjeldende svar og et varsel som står alene. Datolinja sier «gjeldende …».
-  `--flate-gjeldende` skiller seg fra valgtflaten, hoverflatene og månedsraden
-  (oppdragsgiver 30.11 og #2575).
+  Brevnummeret står i fet skrift i primærfargen. I lys modus har gjeldende brev
+  den lyse grønntonen fra formstudien. Skillet på 1,15 måles mellom linjen
+  (`--brevskille`) og flatene på begge sider av den. Tekst og fokus prøves fortsatt
+  mot selve brevflaten. Streken til venstre viser hvilket brev som er åpnet.
 
 - **Utkast og interne ting** har `--draft`, `--draft-bg` og `--draft-border`, med
   stiplet kant. Det som ikke er sendt, skal aldri se sendt ut.

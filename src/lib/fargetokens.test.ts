@@ -279,21 +279,28 @@ describe('Varden-tokenene i theme.css i skoggrønt', () => {
     }
   });
 
+  it('bruker den lyse grønntonen fra formstudien for gjeldende brev', () => {
+    expect(verdier.varden['--flate-gjeldende']).toBe('#eff6f2');
+  });
+
   it.each(['varden', 'varden-mørk'] as const)(
-    '%s skiller gjeldende fra valgt, hover og månedsraden (#2575)',
+    '%s skiller brev med en synlig linje mot begge naboflatene',
     (modus) => {
       const palett = verdier[modus];
-      const gjeldende = farge(palett, '--flate-gjeldende');
-      for (const flate of [
-        '--surface-selected',
-        '--surface-warm',
-        '--surface-inset',
-        '--surface',
-      ]) {
-        expect(kontrast(gjeldende, farge(palett, flate)), flate).toBeGreaterThanOrEqual(1.15);
+      const skille = farge(palett, '--brevskille');
+      for (const flate of [...BREVFLATER, '--surface']) {
+        expect(kontrast(skille, farge(palett, flate)), flate).toBeGreaterThanOrEqual(1.15);
       }
     }
   );
+
+  it('mørk modus skiller fortsatt gjeldende brev fra valgte felt, hover og månedsraden', () => {
+    const palett = verdier['varden-mørk'];
+    const gjeldende = farge(palett, '--flate-gjeldende');
+    for (const flate of ['--surface-selected', '--surface-warm', '--surface-inset', '--surface']) {
+      expect(kontrast(gjeldende, farge(palett, flate)), flate).toBeGreaterThanOrEqual(1.15);
+    }
+  });
 
   it('Varden setter fargene den leser fra temaet, i både lys og mørk modus (#2575)', () => {
     // Typografi og mål er felles for begge modi (system.md, «Typografi» og «Avstand, mål og radius»).
