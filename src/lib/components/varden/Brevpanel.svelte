@@ -66,7 +66,7 @@
     overflow: auto;
     background: var(--surface);
     border: var(--rule);
-    border-radius: var(--r-kort);
+    box-shadow: var(--overlay-shadow-sm);
   }
   .brevpanel:focus-visible {
     outline: 2px solid var(--control-focus);

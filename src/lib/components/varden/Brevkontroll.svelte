@@ -369,7 +369,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, var(--varden-ark)));
     justify-content: center;
-    gap: var(--spacing-3) var(--spacing-6);
+    gap: var(--spacing-3) var(--spacing-12);
     align-items: start;
   }
   .tilbake {

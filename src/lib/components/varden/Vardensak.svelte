@@ -2223,9 +2223,9 @@
     border-bottom-color: var(--rule-strong-color);
   }
   .sporrad button[aria-current='page'] {
-    color: var(--ink);
+    color: var(--brand);
     font-weight: 600;
-    border-bottom-color: var(--ink);
+    border-bottom-color: var(--brand);
   }
   .merke-utkast {
     padding: 0 var(--spacing-2);
@@ -2271,6 +2271,12 @@
   .arbeid {
     min-width: 0;
     padding: 28px var(--kant) 64px;
+  }
+  /* Skillet følger midten av de to like arkene i Arbeidsflate. */
+  @media (min-width: 1181px) {
+    .arbeid:has(:global(.tospaltet)) {
+      background: linear-gradient(to right, var(--surface) 50%, var(--canvas) 50%);
+    }
   }
   .laster {
     padding: var(--spacing-6) var(--kant) var(--spacing-12);

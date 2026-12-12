@@ -38,7 +38,12 @@
   });
 </script>
 
-<div class="flate" class:leser style:--radhoeyde={rad ? `${radhoeyde}px` : undefined}>
+<div
+  class="flate"
+  class:tospaltet={!!hoeyre}
+  class:leser
+  style:--radhoeyde={rad ? `${radhoeyde}px` : undefined}
+>
   {#if rad}<div class="rad" bind:this={radEl}>{@render rad()}</div>{/if}
   <div class="hoved">{@render hoved()}</div>
   {#if hoeyre}
@@ -80,9 +85,12 @@
   }
   /* Kortet står øverst til venstre i det høyre arket, og plassen til høyre for det står tom. */
   @media (min-width: 1181px) {
+    .tospaltet {
+      column-gap: var(--spacing-12);
+    }
     .flate:not(.leser) > .hoeyre {
       justify-self: start;
-      width: min(100%, var(--varden-stoette));
+      width: min(100%, var(--varden-skjemapanel));
     }
   }
   /* På smal skjerm ville raden dekket nesten en tredjedel av skjermen, så den ligger fast

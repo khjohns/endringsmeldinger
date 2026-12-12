@@ -410,13 +410,14 @@
     font-weight: 500;
   }
   .sti .merkenavn :is(a, span) {
-    color: var(--ink);
-    font-size: 16px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    color: var(--brand);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
   }
   .innfelt .topplinje {
-    padding-top: var(--spacing-3);
+    padding-top: var(--spacing-4);
+    row-gap: var(--spacing-2);
   }
   .sporrad {
     display: flex;
