@@ -317,7 +317,13 @@
     border-top: 0;
   }
   .summer .faste {
+    align-items: baseline;
+    flex-wrap: wrap;
     font-weight: 600;
+  }
+  .faste dd {
+    font-size: 20px;
+    letter-spacing: var(--sperring-20);
   }
   .summer dd,
   .pns dd {

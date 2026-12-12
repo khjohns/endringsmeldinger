@@ -64,13 +64,7 @@
 >
   <header class="utkasthode">
     <div class="tittelrad">
-      <svelte:element
-        this={`h${nivaa}`}
-        class="tittel"
-        class:bh={avsender === 'BH'}
-        {id}
-        tabindex="-1"
-      >
+      <svelte:element this={`h${nivaa}`} class="tittel" {id} tabindex="-1">
         {#each tittelen as t, i (i)}{#if t.saksnummer}<span class="saksnummer">{t.del}</span
             >{:else}{t.del}{/if}{/each}
       </svelte:element>
@@ -111,15 +105,13 @@
   }
   .tittel {
     margin: 0;
-    font: 600 20px / 1.3 var(--font-brev);
+    font: 600 20px / 1.3 var(--font-sans);
     overflow-wrap: anywhere;
   }
   .saksnummer {
     white-space: nowrap;
   }
-  .tittel.bh {
-    font-family: var(--font-brev-bh);
-  }
+
   .tittel:focus-visible {
     outline: 2px solid var(--control-focus);
     outline-offset: 2px;

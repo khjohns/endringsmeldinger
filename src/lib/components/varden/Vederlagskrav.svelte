@@ -1346,11 +1346,12 @@
   }
   .seksjonshode {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     gap: var(--spacing-3);
   }
   h3 {
-    font-size: 16px;
+    font-size: 20px;
     font-weight: 600;
     color: var(--ink);
   }
@@ -1362,8 +1363,8 @@
   .linje,
   .sum {
     display: grid;
-    grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.3fr) 56px minmax(0, 1fr) 56px;
-    column-gap: var(--spacing-4);
+    grid-template-columns: minmax(0, 2.4fr) minmax(115px, 1.3fr) 42px minmax(96px, 1fr) 56px;
+    column-gap: var(--spacing-3);
   }
   .kolonner {
     padding-bottom: var(--spacing-2);
@@ -1404,8 +1405,12 @@
     color: var(--ink);
   }
   .navn {
+    overflow-wrap: anywhere;
     display: flex;
     gap: var(--spacing-3);
+  }
+  .betegnelse {
+    color: var(--brand);
   }
   .betegnelse,
   .num,
@@ -1416,8 +1421,8 @@
   }
   .beloep-celle {
     text-align: right;
-    font-weight: 500;
-    white-space: nowrap;
+    font-weight: 600;
+    overflow-wrap: anywhere;
   }
   .beloep-celle.uten-beloep {
     color: var(--ink-2);
@@ -1451,14 +1456,14 @@
     border-top: var(--rule);
     border-bottom: var(--rule);
   }
-  /* Den åpne posten er innfelt, uten strek: streken står ved seksjonen som venter (#2696). */
+  /* Grønn kant for posten som redigeres. Seksjonen som venter har en egen blekkstrek. */
   .post.er-aapen,
   .saerskilt-aapen {
     margin-block: var(--spacing-2);
     padding: var(--spacing-4);
     border-bottom: 0;
-    background: var(--surface-inset);
-    border-radius: var(--r-innfelt);
+    background: var(--surface-warm);
+    border-left: 3px solid var(--brand);
   }
   .aapen,
   .varselvalg {
@@ -1520,7 +1525,7 @@
     display: grid;
     align-items: first baseline;
     grid-template-columns: 56px minmax(0, 1.4fr) minmax(0, 1.6fr) 56px;
-    column-gap: var(--spacing-4);
+    column-gap: var(--spacing-3);
     row-gap: var(--spacing-3);
     align-items: start;
     padding: var(--spacing-3) 0;
