@@ -25,14 +25,14 @@ noe et vedtak sier, krever nytt vedtak ([vedtaksskillen](../.claude/skills/vedta
 
 **Varden er visningen** (#1338, runde 6).
 
-**Lyng** (#2575). Oppdragsgiver 02.12 sa «La oss også endre til fargepalett "Lyng" - tror du finner det i prototype i commit for to dager siden.» og «Erstatter blekk helt.»
-Oppdragsgiver presiserte 02.12 «Tror vi bør være nærmere blekk på mørk modus. Ble litt vel mye Lilla i mørk modus»
-Demoruta (`/demo`) følger Lyng fra 04.12, med samme tokens, skala og kanter som Varden. Den viser Varden, så samme visuelle profil gjelder der.
-Oslo-logoen er fast.
+**Skoggrønt** erstatter Lyng (#2575) i Varden og på demoruta. Se
+[formstudiene](../docs/design/prototyper/varden-form/README.md). Grensesnittet står i Inter.
+Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
 
-- **Lys modus bruker Lyng. Mørk modus ligger nær Blekk med et svakt lynghint.**
-  Form, struktur, vekt og blekknivå bygger hierarkiet. Primærhandlingen bruker
-  `--brand`, mørk lyng i lys modus og nesten hvit med et svakt lynghint i mørk modus.
+- **Arbeidsflaten og brevet.** I lys modus ligger arbeidet på hvitt og brevet på en
+  grågrønn bakgrunn. I mørk modus beholdes de mørke flatene og lys grønn markerer
+  handlinger. Den grønne streken ved brevet viser hvilket brev leseren har åpnet.
+  Haken følger enigheten uavhengig av hvilket brev leseren åpner.
 - **Hver farge betyr én ting:**
   - `--brand` er handling: primærknappen og valgt svar. Valgt svar har også flaten
     `--surface-selected`. I panelet til venstre markeres valgt spor med en strek i `--brand` og
@@ -56,7 +56,7 @@ Oslo-logoen er fast.
   hierarkiet (#198). Brevene har egne skrifter, under «Typografi».
 - **Skallet** har et lyst panel til venstre (`--sidebar-bg`, 280 px) over hele høyden, med en
   kantlinje mot arbeidsflaten. En strek på 3 px i `--brand` løper ubrutt øverst over panelet og
-  topplinja, også der panelet er felt inn. Lilla står ellers bare ved aktivt spor
+  topplinja, også der panelet er felt inn. En strek i primærfargen viser aktivt spor
   (oppdragsgiver 02.12: «Lyst panel er fint!», #2575, i stedet for det mørke panelet). Panelet er
   et saksomslag: sakens kode, tittelen og partene øverst,
   sporene i midten og avsenderen nederst, med organisasjonen, prosjektet, kontraktens forkortelse
@@ -85,7 +85,9 @@ Oslo-logoen er fast.
   sporet, skjemaene og brevkontrollen (#2690, oppdragsgiver 05.12). Hovedkolonnen er alltid det
   venstre arket, høyst `--varden-ark`, så den har samme plass og samme bredde når parten går fra
   oversikten til skjemaet og brevkontrollen. Det høyre arket har brevet i full bredde, eller
-  kortet på `--varden-stoette` øverst til venstre i arket. Plassen til høyre for kortet står tom.
+  et panel øverst til venstre i arket. Mellomrommet er 48 px. Skjemapanelet i
+  `Arbeidsflate` kan bruke inntil 500 px (`--varden-skjemapanel`), mens brevkontrollen
+  bruker 360 px (`--varden-stoette`).
   Er det ikke plass til rammen, blir begge arkene like mye smalere. Topplinja og meldingene følger
   kantene til rammen.
 - **Et brev har samme bredde der det vises**: det er like bredt som et ark i rammen, ved siden av
@@ -159,9 +161,8 @@ Skriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevsk
 - **Radius betyr noe** (#1402). Knappene har 6 px (`--r-knapp`), som bokser inne i et kort,
   og en handling skilles med fyllet: `--brand` for primærhandlingen og ramme for den sekundære
   (oppdragsgiver 17.11, #2163, skissen
-  [brevtraaden.html](../docs/design/prototyper/brevtraaden.html)). Kort og brev har
-  samme radius, 12 px (`--r-kort`): det gir ro på store flater, og brevet ser ikke
-  annerledes ut enn kortene ved siden av. Merker og stempler, som «Registrert»,
+  [brevtraaden.html](../docs/design/prototyper/brevtraaden.html)). Kort har 6 px radius (`--r-kort`). Brevpanelet til høyre
+  har rette hjørner og en svak skygge. Merker og stempler, som «Registrert»,
   «Inngår i EO-012» og «Sendt …», har 2 px (`--r-merke`), så de leses som merker på et
   dokument og ikke som knapper. Felt, valg og vedlegg har 4 px (`--r-felt`), og bokser
   inne i et kort 6 px (`--r-innfelt`). Tokenene står i `theme.css`.
@@ -177,14 +178,14 @@ Varden har ingen statusfarger utenom `--danger` for feil og de to flatene i brev
 En ny farge brukes bare der en regel her eller et vedtak sier det. Den gjentar det teksten
 sier, og står aldri alene. Før en ny farge prøves form og tekst (#1646).
 
-- **Grønt er enighet** mellom partene, slik kjernen utleder den, og bare i brevtråden: sammenfall
+- **Haken viser virksom enighet** mellom partene, slik kjernen utleder den, og bare i brevtråden: sammenfall
   mellom et krav og et svar, og et svar totalentreprenøren har godtatt. Begge radene i paret får
-  den grågrønne salvietonen (`--flate-enige`), og datolinja sier det i tekst: «godkjenner kravet
+  en hake i en sirkel (`--enighetsmerke`) og en gulgrønn flate (`--flate-enige`), og datolinja sier det i tekst: «godkjenner kravet
   i brev 5» og «godkjent i brev 6» ved sammenfall (oppdragsgiver 30.11, se «Brevene»), og
   «godtatt i brev 5» og «godtar svaret i brev 4» ved aksept. Ved aksept er paret svaret og
   aksepten, de samme brevene panelet viser, og kravet svaret gjaldt, er hvitt (oppdragsgiver
-  02.12, #2582). Bare en enighet som er virksom, er grønn. Er den betinget, får kravet og svaret
-  den aktive tonen, og vilkåret står i brevet (oppdragsgiver 30.11). Ingen annen grønn i Varden.
+  02.12, #2582). Bare en virksom enighet får hake. Er den betinget, får kravet og svaret
+  den aktive tonen, og vilkåret står i brevet (oppdragsgiver 30.11).
 - **En lys tone av primærfargen er det som gjelder**, bare i brevtråden: gjeldende krav eller
   påberopelse, gjeldende svar og et varsel som står alene. Datolinja sier «gjeldende …».
   `--flate-gjeldende` skiller seg fra valgtflaten, hoverflatene og månedsraden
@@ -550,8 +551,9 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   oppdragsgiver 06.12 for svarskjemaene, svar A i #2719). Svaret på flere varsler i ett brev
   har fortsatt nummeret per varsel (U-8 i BF-37).
   Punktet som venter på svar, har blekkstreken til venstre, og
-  spørsmålet har brødtekstens størrelse (oppdragsgiver 05.12, #2696). En åpen post eller frist
-  i punktet er innfelt i `--surface-inset`, uten egen strek. Skjemaet slutter med «Med vennlig hilsen» og navnet brevet har på plassen til underskriften, som brevet og PDF-en, eller med ingenting når brevhodet ikke har et navn (LV-U90, svar A i [#2701](https://github.com/khjohns/endringsmeldinger/issues/2701), LV-U25, svar A 11.12 i [#2857](https://github.com/khjohns/endringsmeldinger/issues/2857#issuecomment-7625639884)). Hilsenen er `HILSENEN` i `kjerne/frosset/brevhode.ts`. «Tilbake» står over arket, på samme sted i
+  spørsmålet har brødtekstens størrelse (oppdragsgiver 05.12, #2696). I vederlagskravet har en åpen
+  post en 3 px strek i `--brand` og flaten `--surface-warm`. De andre skjemaene
+  bruker `--surface-inset` uten egen strek. Skjemaet slutter med «Med vennlig hilsen» og navnet brevet har på plassen til underskriften, som brevet og PDF-en, eller med ingenting når brevhodet ikke har et navn (LV-U90, svar A i [#2701](https://github.com/khjohns/endringsmeldinger/issues/2701), LV-U25, svar A 11.12 i [#2857](https://github.com/khjohns/endringsmeldinger/issues/2857#issuecomment-7625639884)). Hilsenen er `HILSENEN` i `kjerne/frosset/brevhode.ts`. «Tilbake» står over arket, på samme sted i
   skjemaet og brevkontrollen, og stegviseren («Skriv brevet», «Kontroller og send») øverst i
   panelet. Panelet med hovedlinjene heter «Punktene i brevet», og tidslinja står under det som
   før, selv om prototypen ikke viser den. Det erstatter det gule hodet på utkastkortet og arbeidsraden (`Utkastrad`) når det
@@ -656,7 +658,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     6», og for forholdet «enig i påberopelsen i brev 1» og «byggherren er enig i brev 3». Ved en
     aksept sier den «godtatt i brev 5» ved svaret og «godtar svaret i brev 4» ved aksepten.
     Brevnummeret er en lenke til brevet.
-  - **Flaten sier hvor brevet står** (se «Farge som betyr noe»): grønt for en virksom enighet, det
+  - **Flaten sier hvor brevet står** (se «Farge som betyr noe»): gulgrønt med hake for en virksom enighet, det
     vil si et krav og et svar som faller sammen, eller et svar og aksepten av det, en lys tone av
     primærfargen for det som gjelder, og hvit for resten. Det som gjelder, er gjeldende kravversjon
     og gjeldende svar ([domenetabellen](../docs/domenetabell/README.md#begreper)), og et varsel som
@@ -667,7 +669,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     ikke står åpent lenger. Et varsel som er fulgt av et krav, har fortsatt virkning.
   - **Et brev som gjelder flere spor** ([MM-U10](../docs/plans/vedtak.md#mm-u10)): på siden for et
     spor får raden flaten for sporets del av brevet. I tråden for hele saken får raden den aktive
-    tonen hvis noe i brevet gjelder, grønt bare hvis alt i brevet som har en tilstand, faller
+    tonen hvis noe i brevet gjelder, hake bare hvis alt i brevet som har en tilstand, faller
     sammen og enigheten er virksom, og ellers hvit. Datolinja sier det per spor, uten navnet på
     sporet, så linja ikke brytes: «enig i påberopelsen i brev 1 · gjeldende svar på brev 2».
     Kjernen gir tilstanden per spor, og visningen velger flaten etter denne rekkefølgen
