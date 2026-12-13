@@ -174,7 +174,7 @@ export const FORMATET: Lesbar[] = [
     ['kommandoer/nyttelast.ts:nyttelastkontroll'],
   ],
   // VS-U58: datoen i grunnlagskravet, som varselet om forholdet kontrolleres mot.
-  ['kommandoer/nyttelast.ts:grunnlagsdatoen', 'utsagn', 'felt dag'],
+  ['kommandoer/nyttelast.ts:grunnlagsdatoen', 'utsagn', 'dag'],
   [
     'Kommando',
     'kommando',

@@ -318,6 +318,7 @@ export const JOURNALRADEN: Lesbar[] = [
     [
       'kommandoer/nyttelast.ts',
       'spor/forhold/kommando.ts:varseletEtter322',
+      'spor/forhold/kommando.ts:sendtFoerEgenDato',
       'frosset/brevdeler.ts',
       'utledning/utled.ts:utledSporene.sendt',
     ],
