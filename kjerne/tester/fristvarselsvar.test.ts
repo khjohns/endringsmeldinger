@@ -120,7 +120,7 @@ describe('svaret på varselet etter punkt 33.4 som står alene (VS-U96 punkt 32 
       type: 'krav',
       spor: 'frist',
       innhold: FRISTKRAV.innhold,
-      sendt: '2026-09-15',
+      sendt: '2026-09-26',
       ...SOM_BREV,
       dokumentasjon: [VARSELBREVET],
     });

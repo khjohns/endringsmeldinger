@@ -303,8 +303,8 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['frosset/brevtittel.ts'],
   ],
   // LV-U80, LV-U81: det svaret gjelder, i tittelen, overskriften på svaret og forbeholdet.
-  ['SVARET_GJELDER', 'brevtekst', 'tittel', ['frosset/brevtittel.ts']],
-  ['SVARET_GJELDER', 'brevtekst', 'del', ['frosset/brevtekst.ts']],
+  ['DetSvaretGjelder', 'brevtekst', 'tittel', ['frosset/brevtittel.ts']],
+  ['DetSvaretGjelder', 'brevtekst', 'del overskrift', ['frosset/brevtekst.ts']],
   [
     'frosset/brevtittel.ts',
     'brevtekst',
@@ -811,6 +811,7 @@ export const BREVTEKSTEN: Lesbar[] = [
       'spor/forhold/kommando.ts:datosperre',
       'spor/forhold/kommando.ts:kontrollerKorrigering',
       'kommandoer/nyttelast.ts:varseletFoerGrunnlagsdatoen',
+      'kommandoer/nyttelast.ts:kravetsDato',
       'kommandoer/nyttelast.ts:korrigeringEtterVarslene',
       'kommandoer/nyttelast.ts:kunnskapsdatoEtterBrevet',
     ],

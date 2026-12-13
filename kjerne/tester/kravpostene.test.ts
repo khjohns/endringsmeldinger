@@ -403,7 +403,7 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
       'Totalentreprenøren krever at P2 gjøres opp som regningsarbeid etter NS 8407 punkt\u00a030 og 34.4. Kravet er også varsel før regningsarbeidet settes i gang.'
     );
     expect(foerste).toContain(
-      'Totalentreprenøren krever at P3 gjøres opp etter kontraktens enhetspriser, justert etter punkt\u00a034.3.2. Kravet er også varsel om justering av enhetsprisene etter punkt\u00a034.3.3.'
+      'Totalentreprenøren krever at P3 gjøres opp etter kontraktens enhetspriser, justert etter punkt\u00a034.3.2. Kravet er også varsel om justering av enhetsprisene etter punkt\u00a034.3.3 første ledd.'
     );
     // KA-U61: brevet sier hvilke poster som er tilbud, og at de andre ikke er det.
     expect(foerste).toContain(
@@ -483,7 +483,7 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
       )
     ).join(' ');
     expect(sjette).toContain(
-      'Totalentreprenøren krever at P3 gjøres opp etter kontraktens enhetspriser, justert etter punkt\u00a034.3.2. Kravet er også varsel om justering av enhetsprisene etter punkt\u00a034.3.3.'
+      'Totalentreprenøren krever at P3 gjøres opp etter kontraktens enhetspriser, justert etter punkt\u00a034.3.2. Kravet er også varsel om justering av enhetsprisene etter punkt\u00a034.3.3 første ledd.'
     );
     expect(sjette).not.toContain('Kravet er også varsel før regningsarbeidet');
   });

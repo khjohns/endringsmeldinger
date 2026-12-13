@@ -119,6 +119,13 @@ export const KOMMANDOENE: Lesbar[] = [
     'varseletsDato',
     ['kommandoer/handlinger.ts:tilbudteLagtTil'],
   ],
+  // VS-U122: tilbudet av kravet lagt til leser datokontrollen i avvisningen.
+  [
+    'kommandoer/nyttelast.ts',
+    'predikat',
+    'kravetsDato',
+    ['kommandoer/handlinger.ts:tilbudteLagtTil'],
+  ],
   [
     'utledning/gjeldende.ts',
     'relasjon',
@@ -394,6 +401,8 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/skriving.ts:dokument',
       'kommandoer/nyttelast.ts:oppgittDatoI',
       'kommandoer/nyttelast.ts:kunnskapsdatoEtterBrevet',
+      // VS-U122: et krav lagt til er ikke sendt før datoen i påberopelsen.
+      'kommandoer/nyttelast.ts:kravetsNyttelast',
       'kommandoer/avvisning.ts:sakenForKommandoen',
       // D-13 i BF-49: en registrering kan rette dokumentasjonen fra samme side.
       'kommandoer/nyttelast.ts:fellesHindre',

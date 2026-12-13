@@ -15,7 +15,7 @@ import { akseptenStrider } from '../utledning/aksepten.ts';
 import { kravversjonenPaaDagen, svaretGjaldt } from '../utledning/gjeldende.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { varseletFoerBrevet } from '../utledning/varslene.ts';
-import { varseletsDato } from './nyttelast.ts';
+import { kravetsDato, varseletsDato } from './nyttelast.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { KRAVSPOR, SPOR, type Part, type Spor, type Varselhjemmel } from '../typer.ts';
 import { varsleneOgKraveneI } from './rettingen.ts';
@@ -165,8 +165,8 @@ const LAGT_TIL: ReadonlySet<Handlingsnoekkel['type']> = new Set([
 /**
  * G-1 i BF-49: kategoriene parten får tilbud om for korrespondanse sendt `sendt` av `avsender`, én
  * handling per kategori og varsel, også varselet etter § 32.2 (D-6). Tilbudet leser de samme
- * forutsetningene og datokontrollene for varselet som avvisningen (D-3, INV-MM-1). Korrespondanse
- * motparten sendte, legges bare til som dokumentasjon (D-1).
+ * forutsetningene og datokontrollene for varselet og kravet som avvisningen (D-3, INV-MM-1,
+ * VS-U122). Korrespondanse motparten sendte, legges bare til som dokumentasjon (D-1).
  */
 export function tilbudteLagtTil(
   u: Utledning,
@@ -190,6 +190,7 @@ export function tilbudteLagtTil(
       (h, i) =>
         forutsetninger(kandidatene[i]!, part, paaDagen) === null &&
         (h.type !== 'varsle' || varseletsDato(h.hjemmel!, sendt, u, regler) === null) &&
+        (h.type !== 'krav' || kravetsDato(h.spor!, sendt, u) === null) &&
         (h.type !== 'godta' || svarSomKanGodtas(u, h.spor!, sendt)) &&
         ((h.type !== 'svare' && h.type !== 'revidere') || kravversjonGjaldt(paaDagen, h.spor!))
     );

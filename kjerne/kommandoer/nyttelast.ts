@@ -386,6 +386,23 @@ function varseletFoerGrunnlagsdatoen(
   );
 }
 
+const KRAVET_HETER: Record<Exclude<Spor, 'forhold'>, string> = {
+  frist: 'Kravet om fristforlengelse',
+  vederlag: 'Kravet om vederlagsjustering',
+};
+
+/** VS-U122: et krav i fristen eller vederlaget lagt til er ikke oppgitt sendt før datoen i påberopelsen. */
+export function kravetsDato(spor: Spor, sendt: string, u: Utledning): Avvisning | null {
+  if (spor === 'forhold') return null;
+  const grunnlag = grunnlagsdatoen(u);
+  const dag = kalenderdag(sendt);
+  if (grunnlag === null || dag === null || grunnlag.dag <= dag) return null;
+  return avvis(
+    'KRAV_FOER_GRUNNLAGSDATOEN',
+    `${KRAVET_HETER[spor]} er oppgitt sendt ${norskDato(dag)}, før datoen ${DATOEN_GJELDER[grunnlag.felt]}, ${norskDato(grunnlag.dag)}, slik totalentreprenøren har oppgitt den i påberopelsen. Er datoen i påberopelsen feil, korrigerer du den før du legger til kravet.`
+  );
+}
+
 /**
  * VS-U60 og VS-U66: det egne varselet etter hjemmelen og kravene som kan være det første varselet
  * løsningen kjenner (VS-U86 punkt 6–9, OV-U102). Etter § 34.1.2 er varslene etter VS-U98 med, som
@@ -935,6 +952,8 @@ function kravetsNyttelast(
   const { saken: u, dag: sendt } = p;
   const sperre = nyttelastI(k.spor).kravsperre(k, p, sendt ?? brevetsDato);
   if (sperre) return sperre;
+  const foerGrunnlaget = erRegistrering(k) ? kravetsDato(k.spor, k.sendt, u) : null;
+  if (foerGrunnlaget) return foerGrunnlaget;
   const utdypning = utdypningKreves ? kravetsUtdypning(k, regler) : null;
   if (utdypning) return utdypning;
   if (k.spor !== 'frist' || !k.varsel) return null;

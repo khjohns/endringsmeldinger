@@ -277,7 +277,7 @@ export function lagBrevtekst(
     }
     const punktene = svarpunkter(s, t, regler, {
       ns,
-      del: flere ? ORD.svardelen(svaretGjelder(s).del) : null,
+      del: flere ? ORD.svardelen(svaretGjelder(s).overskrift ?? svaretGjelder(s).del) : null,
       subsidiaertTilForholdet,
       forholdetStaar,
       nummeretIForholdet: (punkt) =>

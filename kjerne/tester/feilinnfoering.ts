@@ -10900,6 +10900,32 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['avviser avvik i ledetekstene i punktene med ANNEN_BREVTEKST'],
   },
+  {
+    id: 'F2764i',
+    feilklasse:
+      'et krav i fristen eller vederlaget lagt til godtas med en dato før datoen i påberopelsen (VS-U122, #2764)',
+    fil: 'kjerne/kommandoer/nyttelast.ts',
+    endringer: [
+      [
+        'const foerGrunnlaget = erRegistrering(k) ? kravetsDato(k.spor, k.sendt, u) : null;',
+        'const foerGrunnlaget = null as Avvisning | null;',
+      ],
+    ],
+    mal: [
+      'oppgitt sendt dagen før pålegget ble mottatt, avvises med begge datoene',
+      'utenfor rekken avvises også når kravet ikke blir det første varselet',
+    ],
+  },
+  {
+    id: 'F2764j',
+    feilklasse:
+      'tilbudet av et krav lagt til leser ikke datokontrollen i avvisningen (VS-U122, G-1 i BF-49, #2764)',
+    fil: 'kjerne/kommandoer/handlinger.ts',
+    endringer: [
+      ["        (h.type !== 'krav' || kravetsDato(h.spor!, sendt, u) === null) &&\n", ''],
+    ],
+    mal: ['tilbys ikke før datoen i påberopelsen'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
