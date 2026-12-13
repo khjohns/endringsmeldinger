@@ -294,7 +294,7 @@ describe('Varden-tokenene i theme.css i skoggrønt', () => {
     }
   );
 
-  it('mørk modus skiller fortsatt gjeldende brev fra valgte felt, hover og månedsraden', () => {
+  it('mørk modus skiller gjeldende brev fra valgt flate, hover og innfelte flater', () => {
     const palett = verdier['varden-mørk'];
     const gjeldende = farge(palett, '--flate-gjeldende');
     for (const flate of ['--surface-selected', '--surface-warm', '--surface-inset', '--surface']) {
@@ -316,6 +316,8 @@ describe('Varden-tokenene i theme.css i skoggrønt', () => {
       '--varden-skjemapanel',
       '--varden-arbeid',
       '--varden-ramme',
+      '--varden-sporrom',
+      '--varden-kravpanel',
       '--r-knapp',
       '--r-kort',
       '--r-merke',

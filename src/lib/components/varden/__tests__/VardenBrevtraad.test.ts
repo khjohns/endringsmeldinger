@@ -8,6 +8,7 @@ import { KJERNE } from '#kjerne/versjon.ts';
 import type { Avsnitt } from '#kjerne/typer.ts';
 import { brevene } from '#lib/components/varden/lesing.ts';
 import { TRAADEN } from '#lib/components/varden/tekster/traaden.ts';
+import Brevpanel from '#lib/components/varden/Brevpanel.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { registrerOppsett } from './vardenOppsett.ts';
 
@@ -200,10 +201,45 @@ it('BF-04 har kort påberopelse i tråden, full tittel i brevet og piler som fø
   await fireEvent.click(panel.getByRole('button', { name: 'Neste brev' }));
   expect(rad).not.toHaveAttribute('aria-current');
   expect(panel.getByText('Brev 2 av 2')).toBeVisible();
-  for (const name of ['Varsler og datoer', 'Tilknyttede krav']) {
-    const details = screen.getByRole('region', { name }).querySelector('details')!;
-    expect(details.open).toBe(false);
-    await fireEvent.click(details.querySelector('summary')!);
-    expect(details.open).toBe(true);
-  }
+  const varslene = screen
+    .getByRole('region', { name: 'Varsler og datoer' })
+    .querySelector('details')!;
+  expect(varslene.open).toBe(false);
+  await fireEvent.click(varslene.querySelector('summary')!);
+  expect(varslene.open).toBe(true);
+  const tilknyttede = screen.getByRole('button', { name: 'Tilknyttede krav' });
+  expect(tilknyttede).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.getByRole('heading', { level: 2, name: 'Tilknyttede krav' })).toContainElement(
+    tilknyttede
+  );
+  await fireEvent.click(tilknyttede);
+  expect(tilknyttede).toHaveAttribute('aria-expanded', 'true');
+});
+
+it('feilen ved nedlasting står bare under brevet den gjaldt, også når et annet brev velges i tråden', async () => {
+  const demo = lagDemosak(finnForloep('BF-04')!, 'forholdet-er-avslaatt', 'TE');
+  const kjernesak = lagKjernesak({
+    sakId: demo.sakId,
+    prosjektId: 'demo',
+    part: 'TE',
+    hent: demo.hent,
+    send: demo.send,
+  });
+  await kjernesak.last();
+  const [foerste, andre] = brevene(kjernesak.utledning!).filter((b) => b.avsnitt);
+  const hentPdf = vi.fn().mockRejectedValue(new Error('nede'));
+  const { rerender } = render(Brevpanel, {
+    brev: andre!,
+    journal: kjernesak.journal,
+    lesbare: [foerste!, andre!],
+    hentPdf,
+  });
+  await fireEvent.click(screen.getByRole('button', { name: TRAADEN.lastNed }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(TRAADEN.feilPdf);
+
+  // Som når leseren åpner et annet brev fra tråden, uten pilene i panelet.
+  await rerender({ brev: foerste! });
+  expect(screen.queryByRole('alert')).toBeNull();
+  await rerender({ brev: andre! });
+  expect(screen.getByRole('alert')).toHaveTextContent(TRAADEN.feilPdf);
 });

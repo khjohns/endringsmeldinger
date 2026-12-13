@@ -12,7 +12,7 @@
 -->
 <script lang="ts">
   import { KRAVTITTEL } from '#kjerne/frosset/brevtittel.ts';
-  import { ChevronDown, Plus } from 'lucide-svelte';
+  import { Plus } from 'lucide-svelte';
   import { untrack } from 'svelte';
   import { kroner } from '#kjerne/frosset/tekst.ts';
   import {
@@ -62,8 +62,8 @@
     lagtTil as kommandoenLagtTil,
     type Korrespondansevalg,
   } from './korrespondansen';
-  import Tekstomraade from './Tekstomraade.svelte';
-  import Valgfri from './Valgfri.svelte';
+  import Fold from './Fold.svelte';
+  import Forbehold from './Forbehold.svelte';
   import Lagttilmerknader from './Lagttilmerknader.svelte';
   import { eldreKrav, utgangspunktet } from '#lib/kjernesak/eldrekrav.ts';
   import {
@@ -371,7 +371,7 @@
   let oppsummering = $state<HTMLElement | null>(null);
 
   async function gaaTil(m: Mangel, e: Event) {
-    if (iVarselseksjonen(m)) varseldetaljer.open = true;
+    if (iVarselseksjonen(m)) aapneVarslene();
     if (iSaerskilt(m)) {
       e.preventDefault();
       await aapneSaerskilt(m.felt);
@@ -556,11 +556,14 @@
       iBrevet > 0 ||
       (flyt.forsoekt && mangler.some(iVarselseksjonen))
   );
-  let varseldetaljer: HTMLDetailsElement;
-  let forbeholdDetaljer = $state<HTMLDetailsElement>();
+  // Varslene er åpne når skjemaet har noe å vise der, til TE selv åpner eller lukker dem.
+  let varsleneValgt = $state<boolean | null>(null);
+  const varsleneAapne = $derived(varsleneValgt ?? visVarsler);
+  const aapneVarslene = () => (varsleneValgt = true);
+  let forbeholdAapent = $state(untrack(() => !!v.forbehold.trim()));
   function visPunkt(anker: string) {
-    if (anker === id('varslene')) varseldetaljer.open = true;
-    if (anker === id('forbehold') && forbeholdDetaljer) forbeholdDetaljer.open = true;
+    if (anker === id('varslene')) aapneVarslene();
+    if (anker === id('forbehold')) forbeholdAapent = true;
   }
   const punkter = $derived([
     {
@@ -798,9 +801,7 @@
     {#if vs}
       <p class="varsellinje">
         {KRAVSKJEMA.varsellinje(vs.hjemmel, smaa(postvarseltekst(p, vs)))}
-        <a onclick={() => (varseldetaljer.open = true)} href={`#${id(`varselrad-${n}`)}`}
-          >{KRAVSKJEMA.tilVarslene}</a
-        >
+        <a onclick={aapneVarslene} href={`#${id(`varselrad-${n}`)}`}>{KRAVSKJEMA.tilVarslene}</a>
       </p>
     {/if}
     <div class="postfot">
@@ -881,9 +882,8 @@
         {#if vs && vs.art === 'kravet' && utenKravpost.some((x) => x.hjemmel === vs.hjemmel) && gjeldendeVarselvalg(v, p, vs).art === 'kravet'}
           <p>
             {KRAVSKJEMA.utenKravpost(vs.hjemmel)}
-            <a
-              onclick={() => (varseldetaljer.open = true)}
-              href={`#${id(`varselrad-${p.noekkel}`)}`}>{KRAVSKJEMA.seVarselet(navnet(p))}</a
+            <a onclick={aapneVarslene} href={`#${id(`varselrad-${p.noekkel}`)}`}
+              >{KRAVSKJEMA.seVarselet(navnet(p))}</a
             >
           </p>
         {/if}
@@ -1055,6 +1055,7 @@
 >
   {#snippet panel(sendeknapp)}
     <Kravpunkter
+      vederlagskrav
       {punkter}
       onpunkt={visPunkt}
       hjelp={KRAVSKJEMA.punkteneHjelp}
@@ -1214,11 +1215,12 @@
     class:venter={ventendePunkt === id('varslene')}
     aria-labelledby={id('varslene-tittel')}
   >
-    <details class="fold" bind:this={varseldetaljer} open={visVarsler}>
-      <summary
-        ><h3 id={id('varslene-tittel')}>{KRAVSKJEMA.varslene}</h3>
-        <span>{varselstatus}</span><ChevronDown aria-hidden="true" size={16} /></summary
-      >
+    <Fold
+      id={id('varslene-tittel')}
+      status={varselstatus}
+      bind:aapen={() => varsleneAapne, (x) => (varsleneValgt = x)}
+    >
+      {#snippet tittel()}{KRAVSKJEMA.varslene}{/snippet}
       <div class="varselinnhold">
         <p class="intro">
           {lagtTil ? KRAVSKJEMA.varsleneIntroLagtTil : KRAVSKJEMA.varsleneIntro}
@@ -1369,7 +1371,7 @@
           {/each}
         </ul>
       </div>
-    </details>
+    </Fold>
   </section>
 
   {#if kommandoLagtTil}
@@ -1382,28 +1384,16 @@
       innfelt
     />
   {:else}
-    <details
-      class="seksjon fold"
+    <Forbehold
+      foldet
       id={id('forbehold')}
-      bind:this={forbeholdDetaljer}
-      open={untrack(() => !!v.forbehold.trim())}
-    >
-      <summary
-        ><h3 id={id('forbehold-tittel')}><Valgfri>{KRAVSKJEMA.forbeholdPunkt}</Valgfri></h3>
-        <span>{v.forbehold.trim() ? KRAVSKJEMA.skrevet : KRAVSKJEMA.ikkeSkrevet}</span><ChevronDown
-          aria-hidden="true"
-          size={16}
-        /></summary
-      >
-      <Tekstomraade
-        id={id('forbehold-felt')}
-        merketAv={id('forbehold-tittel')}
-        rader={2}
-        vokser
-        hjelp={KRAVSKJEMA.forbeholdHjelp}
-        bind:verdi={v.forbehold}
-      />
-    </details>
+      tittel={KRAVSKJEMA.forbeholdPunkt}
+      hjelp={KRAVSKJEMA.forbeholdHjelp}
+      skrevet={KRAVSKJEMA.skrevet}
+      ikkeSkrevet={KRAVSKJEMA.ikkeSkrevet}
+      bind:aapen={forbeholdAapent}
+      bind:verdi={v.forbehold}
+    />
   {/if}
 </Brevskjema>
 
@@ -1618,37 +1608,11 @@
   .seksjon.fold {
     padding-block: 0;
   }
-  .fold summary {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--spacing-2);
-    list-style: none;
-    cursor: pointer;
+  .fold > :global(.foldhode) {
     padding: var(--spacing-4) 0;
   }
-  .fold summary::-webkit-details-marker {
-    display: none;
-  }
-  .fold summary:focus-visible {
-    outline: 2px solid var(--control-focus);
-  }
-  .fold summary:hover {
-    color: var(--brand);
-  }
-  .fold summary h3 {
-    margin-right: auto;
-    font-size: 16px;
-  }
-  details.seksjon[open] {
-    padding-bottom: var(--spacing-4);
-  }
-  .fold summary span {
-    font-size: 13px;
-    color: var(--ink-3);
-  }
-  .fold[open] summary :global(svg) {
-    transform: rotate(180deg);
+  .fold :global(.foldtittel) {
+    font-weight: 700;
   }
   .varselinnhold {
     display: grid;

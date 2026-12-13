@@ -25,7 +25,9 @@
   let full = $state(false);
   const visning = $derived(full ? TRAADEN.avslutt : TRAADEN.fullskjerm);
   let henter = $state(false);
-  let feil = $state('');
+  /** Feilen gjelder brevet den kom for, og står ikke under et annet brev leseren går til. */
+  let feilen = $state<{ id: string; tekst: string } | null>(null);
+  const feil = $derived(feilen?.id === brev.id ? feilen.tekst : '');
   const indeks = $derived(lesbare.findIndex((b) => b.id === brev.id));
   const forrige = $derived(indeks > 0 ? lesbare[indeks - 1] : undefined);
   const neste = $derived(indeks >= 0 ? lesbare[indeks + 1] : undefined);
@@ -37,13 +39,18 @@
     return TRAADEN.plass(indeks + 1, lesbare.length);
   });
 
+  function gaaTil(b: Brevet | undefined) {
+    if (b) onles?.(b.id);
+  }
+
   async function fullskjerm() {
-    feil = '';
+    const valgt = brev.id;
+    feilen = null;
     try {
       if (full) await document.exitFullscreen();
       else await panel?.requestFullscreen();
     } catch {
-      feil = TRAADEN.feilSkjerm;
+      feilen = { id: valgt, tekst: TRAADEN.feilSkjerm };
     }
   }
 
@@ -51,7 +58,7 @@
     if (!hentPdf || henter) return;
     const valgt = brev;
     henter = true;
-    feil = '';
+    feilen = null;
     try {
       const fil = await hentPdf(valgt.id);
       const lenke = document.createElement('a');
@@ -60,7 +67,7 @@
       lenke.click();
       setTimeout(() => URL.revokeObjectURL(lenke.href), 30000);
     } catch {
-      if (valgt.id === brev.id) feil = TRAADEN.feilPdf;
+      feilen = { id: valgt.id, tekst: TRAADEN.feilPdf };
     } finally {
       henter = false;
     }
@@ -84,24 +91,14 @@
           aria-label={TRAADEN.forrigeBrev}
           title={TRAADEN.forrigeBrev}
           aria-disabled={!forrige}
-          onclick={() => {
-            if (forrige) {
-              feil = '';
-              onles?.(forrige.id);
-            }
-          }}><ChevronLeft /></button
+          onclick={() => gaaTil(forrige)}><ChevronLeft /></button
         >
         <button
           type="button"
           aria-label={TRAADEN.nesteBrev}
           title={TRAADEN.nesteBrev}
           aria-disabled={!neste}
-          onclick={() => {
-            if (neste) {
-              feil = '';
-              onles?.(neste.id);
-            }
-          }}><ChevronRight /></button
+          onclick={() => gaaTil(neste)}><ChevronRight /></button
         >
         {@render nedlasting()}
         <button type="button" aria-label={visning} title={visning} onclick={fullskjerm}>
@@ -110,8 +107,15 @@
       </div>
     {/if}
     {#key brev.id}
+      <!-- Arket ruller, så det kan få fokus med tastaturet og har et navn (WCAG 2.1.1, 4.1.2). -->
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-      <div class="ark" tabindex={iRaden ? undefined : 0} data-brevpanel={brev.id}>
+      <div
+        class="ark"
+        role={iRaden ? undefined : 'region'}
+        aria-label={iRaden ? undefined : TRAADEN.brevetSomSendt(brev)}
+        tabindex={iRaden ? undefined : 0}
+        data-brevpanel={brev.id}
+      >
         <Brev
           avsender={brev.avsender}
           brevhode={hode}
@@ -155,8 +159,11 @@
   .brevpanel:fullscreen {
     background: var(--canvas);
     max-height: none;
-    padding: var(--spacing-4) max(var(--spacing-4), calc((100vw - 790px) / 2));
-    --varden-ark: 790px;
+    --fullskjerm-ark: calc(var(--varden-ark) + var(--spacing-8));
+    padding: var(--spacing-4) max(var(--spacing-4), calc((100vw - var(--fullskjerm-ark)) / 2));
+  }
+  .brevpanel:fullscreen .ark {
+    --varden-ark: var(--fullskjerm-ark);
   }
   .ark {
     overflow: auto;
@@ -175,7 +182,7 @@
     gap: var(--spacing-1);
   }
   .hode {
-    margin: -8px 0 10px;
+    margin: calc(-1 * var(--spacing-2)) 0 var(--spacing-2);
   }
   h2 {
     margin-right: auto;

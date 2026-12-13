@@ -85,6 +85,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** Forbeholdet i vederlagskravet er foldet sammen til TE åpner det (#2910). */
+const aapneForbeholdet = async () => {
+  const knappen = screen.queryByRole('button', { name: /^Forbehold/ });
+  if (knappen?.getAttribute('aria-expanded') === 'false') await fireEvent.click(knappen);
+};
+
 describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
   it('variant D: TE oppgir datoen ved varselet gjennom brevkontrollen, og kontrollene etter brevet holder (VS-U86 punkt 14, VS-U82, U-4, U-5, U-7)', async () => {
     const BF = finn('BF-48');
@@ -296,6 +302,7 @@ describe('datoen i vederlagskravet (BF-48 variant B)', () => {
         'Klar over utgiftene ved produktivitetstap 25. september 2026, oppgitt i brev 6.'
       )
     ).toBeTruthy();
+    await aapneForbeholdet();
     await fireEvent.input(screen.getByRole('textbox', { name: /Forbehold/ }), {
       target: { value: 'Forbeholdet står.' },
     });
@@ -303,6 +310,7 @@ describe('datoen i vederlagskravet (BF-48 variant B)', () => {
     expect(await screen.findByText('25. september 2026, i brev 6')).toBeTruthy();
     await fireEvent.click(screen.getByRole('link', { name: 'Tilbake til vederlagsjusteringen' }));
     await fireEvent.click(await screen.findByRole('button', { name: /^Oppdater kravet/ }));
+    await aapneForbeholdet();
     expect(screen.getByRole('textbox', { name: /Forbehold/ })).toHaveValue('Forbeholdet står.');
   });
 });

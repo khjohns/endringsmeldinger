@@ -144,6 +144,14 @@
     (b.avsnitt ?? []).flatMap((a) => a.utdypning?.trim() || []).join('\n\n');
 
   const nyestFoerst = $derived(brev.map((b, n) => ({ b, n })).reverse());
+  /** Påberopelsen og svaret viser forklaringene side om side mens ett av dem leses. */
+  const sammenlignes = $derived(
+    paaberopelse &&
+      svarPaaForholdet &&
+      (vist === paaberopelse || vist === svarPaaForholdet || (smal && !vist))
+      ? new Set([paaberopelse, svarPaaForholdet])
+      : new Set<string>()
+  );
   /** Skilletegnet i datolinja, med et ombrudd foran og fast mellomrom etter, så det følger leddet. */
   const SKILLE = ' ·\u00a0';
   const brevMedId = $derived(new Map(brev.map((b) => [b.id, b])));
@@ -355,14 +363,7 @@
     <!-- Bare brevet som vises, er åpent. Korrespondanse uten brevtekst kan ikke vises og står
          alltid med det som er lagt til. -->
     {@const aapen = valgt || b.avsnitt === null}
-    {@const sammenlign =
-      !aapen &&
-      !!i &&
-      !utdrag &&
-      !!svarPaaForholdet &&
-      !!paaberopelse &&
-      (vist === svarPaaForholdet || vist === paaberopelse || (smal && !vist)) &&
-      (b.id === paaberopelse || b.id === svarPaaForholdet)}
+    {@const sammenlign = !aapen && !!i && !utdrag && sammenlignes.has(b.id)}
     {@const delene = deler.get(b.id) ?? []}
     {@const flate = flaten(delene, spor)}
     {@const ledd = TRAADEN.datolinja(delene, spor, (id) => brevMedId.get(id))}

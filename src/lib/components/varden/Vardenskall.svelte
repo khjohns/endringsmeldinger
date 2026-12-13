@@ -374,25 +374,24 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .toArk .flate {
-    --sporrom: clamp(48px, 7vw, 112px);
     --kant: max(var(--spacing-6), calc((100% - var(--varden-ramme)) / 2));
   }
   /* Topplinja og arbeidet deler `--kant` i alle visningene av saken, så logoen står stille
      når parten går mellom sporsiden, skjemaet og brevkontrollen. */
   @media (min-width: 1181px) {
     .toArk .flate {
-      --kant: max(calc(var(--sporrom) / 2), calc((100% - var(--varden-ramme)) / 2));
+      --kant: max(calc(var(--varden-sporrom) / 2), calc((100% - var(--varden-ramme)) / 2));
     }
     .toArk .flate:has(:global(.sporlesing)) {
       --kant: max(
-        calc(var(--sporrom) / 2),
-        calc((100% - 2 * var(--varden-ark) - var(--sporrom)) / 2)
+        calc(var(--varden-sporrom) / 2),
+        calc((100% - 2 * var(--varden-ark) - var(--varden-sporrom)) / 2)
       );
     }
     .toArk .flate:has(:global(.vederlagskrav)):has(:global(.kravpanel)) {
       --kant: max(
-        calc(var(--sporrom) / 2),
-        calc((100% - var(--varden-ark) - var(--varden-skjemapanel) - var(--sporrom)) / 2)
+        calc(var(--varden-sporrom) / 2),
+        calc((100% - var(--varden-ark) - var(--varden-skjemapanel) - var(--varden-sporrom)) / 2)
       );
     }
   }

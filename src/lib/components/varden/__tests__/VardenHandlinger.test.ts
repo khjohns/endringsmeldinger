@@ -9,6 +9,12 @@ import { registrerOppsett, BF, START, demopanel } from './vardenOppsett.ts';
 
 registrerOppsett();
 
+/** Forbeholdet i vederlagskravet er foldet sammen til TE åpner det (#2910). */
+const aapneForbeholdet = async () => {
+  const knappen = screen.queryByRole('button', { name: /^Forbehold/ });
+  if (knappen?.getAttribute('aria-expanded') === 'false') await fireEvent.click(knappen);
+};
+
 describe('Varden med brukerforløpet BF-01', () => {
   it.each([
     ['bh-har-mottatt-vederlagskravet', 'BH'],
@@ -102,6 +108,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(primaer).not.toHaveAttribute('aria-describedby');
     expect(kortet.getByRole('button', { name: /^Godta svaret/ })).toBeTruthy();
     await fireEvent.click(primaer);
+    await aapneForbeholdet();
     expect(screen.getByRole('textbox', { name: /^Forbehold/ })).toHaveAccessibleDescription(
       'Skriv forbehold som ikke står andre steder i skjemaet.'
     );
