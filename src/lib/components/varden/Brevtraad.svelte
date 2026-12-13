@@ -1118,6 +1118,10 @@
       margin-left: calc(-1 * var(--spacing-4));
       margin-right: calc(-1 * var(--spacing-4));
     }
+    /* Streken for valgt rad følger hele den åpne oppføringen, også forbi brevet i raden. */
+    .valgt > .brevplass {
+      margin-left: calc(3px - var(--spacing-4));
+    }
   }
   /* Lenkene ved datoen og ved brevet står tett, så treffflatene deles der de møtes (#2591). */
   .datolinje :global(.knapp.kompakt::after) {
