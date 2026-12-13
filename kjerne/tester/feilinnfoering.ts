@@ -3884,8 +3884,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/kommando.ts`,
     endringer: [
       [
-        '  if (k.innhold[felt] === siste.dato) return null;',
-        '  if (k.innhold[felt] !== null) return null;',
+        'if (k.innhold[felt] === siste.dato) return sendtFoerEgenDato',
+        'if (k.innhold[felt] !== null) return sendtFoerEgenDato',
       ],
     ],
     mal: ['en ny grunnlagsversjon kan ikke endre datoen', 'F-MM-KORR3'],
@@ -10922,9 +10922,32 @@ const MUTASJONER: Mutasjon[] = [
       'tilbudet av et krav lagt til leser ikke datokontrollen i avvisningen (VS-U122, G-1 i BF-49, #2764)',
     fil: 'kjerne/kommandoer/handlinger.ts',
     endringer: [
-      ["        (h.type !== 'krav' || kravetsDato(h.spor!, sendt, u) === null) &&\n", ''],
+      ["        (h.type !== 'krav' || foerDatoenIPaaberopelsen(sendt, u) === null) &&\n", ''],
     ],
     mal: ['tilbys ikke før datoen i påberopelsen'],
+  },
+  {
+    id: 'F2926a',
+    feilklasse:
+      'den første påberopelsen lagt til godtas med en sendedato før datoen den selv oppgir (#2926, VS-U58, VS-U117)',
+    fil: 'kjerne/spor/forhold/kommando.ts',
+    endringer: [
+      [
+        'if (siste === null) return sendtFoerEgenDato(k, felt, sendt);',
+        'if (siste === null) return null;',
+      ],
+    ],
+    mal: ['den første påberopelsen oppgitt sendt dagen før pålegget ble mottatt'],
+  },
+  {
+    id: 'F2926b',
+    feilklasse:
+      'en nyere versjon av påberopelsen lagt til godtas med en sendedato før datoen den oppgir (#2926)',
+    fil: 'kjerne/spor/forhold/kommando.ts',
+    endringer: [
+      ['siste.dato) return sendtFoerEgenDato(k, felt, sendt);', 'siste.dato) return null;'],
+    ],
+    mal: ['en nyere versjon av påberopelsen lagt til avvises før datoen'],
   },
 ];
 /** En kopi av arbeidstreet. */

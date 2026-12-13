@@ -809,6 +809,7 @@ export const BREVTEKSTEN: Lesbar[] = [
       'kommandoer/nyttelast.ts:ugyldigFrist',
       'spor/forhold/kommando.ts:varseletEtter322',
       'spor/forhold/kommando.ts:datosperre',
+      'spor/forhold/kommando.ts:sendtFoerEgenDato',
       'spor/forhold/kommando.ts:kontrollerKorrigering',
       'kommandoer/nyttelast.ts:varseletFoerGrunnlagsdatoen',
       'kommandoer/nyttelast.ts:kravetsDato',

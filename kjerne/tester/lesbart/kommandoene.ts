@@ -36,6 +36,20 @@ export const KOMMANDOENE: Lesbar[] = [
     'hovedkategori underkategori',
     ['spor/forhold/kommando.ts:kategorisperre'],
   ],
+  // #2926: datoen påberopelsen lagt til oppgir, mot dagen den ble sendt.
+  [
+    'Kommando.innhold',
+    'utsagn',
+    'paalegg_mottatt klar_over_forholdet',
+    ['spor/forhold/kommando.ts:sendtFoerEgenDato'],
+  ],
+  // VS-U122: datoen i påberopelsen og dagen kravet lagt til ble sendt, i meldingen.
+  [
+    'kommandoer/nyttelast.ts:foerDatoenIPaaberopelsen',
+    'utsagn',
+    'felt dag sendt',
+    ['kommandoer/nyttelast.ts:kravetsDato'],
+  ],
   // GR-U40 punkt 7: endringsordren i underkategorien endringsordre står.
   ['Kommando.innhold', 'utsagn', 'endringsordre', ['spor/forhold/kommando.ts:kategorisperre']],
   // KA-U79, GFK-U23: fristene i fristkravet kontrolleres mot fristtabellen.
@@ -119,11 +133,11 @@ export const KOMMANDOENE: Lesbar[] = [
     'varseletsDato',
     ['kommandoer/handlinger.ts:tilbudteLagtTil'],
   ],
-  // VS-U122: tilbudet av kravet lagt til leser datokontrollen i avvisningen.
+  // VS-U122, #2926: tilbudet av kravet lagt til leser datokontrollen i avvisningen.
   [
     'kommandoer/nyttelast.ts',
     'predikat',
-    'kravetsDato',
+    'foerDatoenIPaaberopelsen',
     ['kommandoer/handlinger.ts:tilbudteLagtTil'],
   ],
   [
