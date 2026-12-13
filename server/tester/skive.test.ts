@@ -19,7 +19,14 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { lesSaken } from '../lager.ts';
 import { gjengirTro } from '../../kjerne/frosset/brevtekst.ts';
 import { forhaandsvis, forhaandsvistBrev } from '../../kjerne/kommandoer/skriving.ts';
-import { brevhodeI, lesJournal, rammetekstI } from '../../kjerne/format/leser.ts';
+import {
+  brevhodeI,
+  kalenderdag,
+  lesJournal,
+  rammetekstI,
+  registrertDato,
+} from '../../kjerne/format/leser.ts';
+import { norskDato } from '../../kjerne/frosset/brevdeler.ts';
 import type { Avsnitt } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { brevdokument, gjengiOppdrag, OPPDRAGSFORMAT } from '../levering.ts';
@@ -253,6 +260,31 @@ describe.skipIf(!TESTBASE_URL)(
               totalentreprenor_representant_navn = NULL, totalentreprenor_representant_stilling = NULL
           WHERE prosjekt_id = @prosjekt;
         `);
+      }
+    });
+
+    // #2902, LV-U86 punkt 1 og DL-U3: brevets dato er dagen for sendingen, og sendingen er
+    // tidsstempelet basen gir. Appserverens klokke viser her dagen før.
+    it('brevets dato er dagen i basens klokke, også når appserverens klokke viser en annen dag (#2902)', async () => {
+      const appklokka = () => new Date(Date.now() - 86_400_000);
+      const annen = await startServer(o, { tidspunkt: appklokka });
+      try {
+        const sakId = await opprettKjernesak(o);
+        const sendt = await kall(annen.url, `/api/kjerne/saker/${sakId}/kommandoer`, {
+          bruker: o.te,
+          prosjektId: o.prosjekt.id,
+          kropp: await laas(sakId, { expected_version: 1, kommando: PAABEROPELSE }),
+        });
+        expect(sendt.status, JSON.stringify(sendt.kropp)).toBe(201);
+        const [, rad] = await journalen(sakId);
+        const dagen = kalenderdag(rad.tidsstempel)!;
+        expect(dagen).not.toBe(kalenderdag(appklokka().toISOString()));
+        expect(rammetekstI(rad)?.dato.verdier).toEqual([norskDato(rad.tidsstempel)]);
+        const dokument = lesJournal([rad], KJERNE.leserformat)[0];
+        if (dokument.art !== 'dokument') expect.fail('Forutsetning: raden er et dokument');
+        expect(registrertDato(dokument.dokument)).toBe(dagen);
+      } finally {
+        await annen.stopp();
       }
     });
 

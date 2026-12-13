@@ -907,6 +907,11 @@ FEILINNFOERINGER = [
      "      a.ledetekst && a.utdypning ? { ...a, utdypning:",
      "      false ? { ...a, utdypning:",
      "ledeteksten over partens tekst mangler"),
+    ("S2902a", "kjernen regner brevets dato av appserverens klokke og ikke av basens klokke for skrivingen (#2902, DL-U3)",
+     "server/saker.ts",
+     "          tidspunkt: () => t,\n          nyId: avh.nyId,\n          sakskode: tilKjernen(kode),",
+     "          tidspunkt: () => avh.tidspunkt(),\n          nyId: avh.nyId,\n          sakskode: tilKjernen(kode),",
+     "brevets dato er dagen i basens klokke"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.
