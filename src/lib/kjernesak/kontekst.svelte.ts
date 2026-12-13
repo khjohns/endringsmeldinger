@@ -250,9 +250,13 @@ export const LEVERINGSPAUSENE_MS: readonly number[] = [
   2_000, 3_000, 5_000, 10_000, 10_000, 15_000, 15_000, 20_000, 20_000, 30_000,
 ];
 
-// Et registrert brev har ikke noe dokument og får aldri `levert` (#2026), som i `leveringene`.
+// Et registrert brev har ikke noe dokument å levere (LV-U87 punkt 9), men vedleggene leveres (#2028).
 const venterPaaLevering = (s: LastetKjernesak | null) =>
-  !!s?.leveringsoppdrag.some((o) => o.filnavn !== null && o.levert === null && !o.stanset);
+  !!s?.leveringsoppdrag.some(
+    (o) =>
+      !o.stanset &&
+      ((o.filnavn !== null && o.levert === null) || o.vedlegg.some((v) => v.levert === null))
+  );
 
 export function lagKjernesak(valg: Kjernesakvalg) {
   const { sakId } = valg;

@@ -20,6 +20,7 @@ const oppdrag = (o: Partial<Leveringsoppdrag> = {}): Leveringsoppdrag =>
     event_id: 'e-1',
     opprettet: '2026-10-16T08:00:00.000Z',
     levert: null,
+    vedlegg: [],
     stanset: false,
     ...o,
   }) as Leveringsoppdrag;
@@ -76,6 +77,33 @@ describe('leveringen til Catenda etter sending (#2856)', () => {
 
     await vent(10 * 60_000);
     expect(hent).toHaveBeenCalledTimes(3);
+    stopp();
+  });
+
+  // Kilde: arbeidsvalget 16.11 i #2026: et registrert brev har ikke noe dokument (LV-U87 punkt 9),
+  // men vedleggene leveres, og leveringen vises per vedlegg (#2028).
+  it('henter leveringen på nytt til vedlegget i et registrert brev er levert, og slutter da (#2026)', async () => {
+    const registrert = (levert: string | null) =>
+      oppdrag({ filnavn: null, vedlegg: [{ vedlegg_id: 'v-1', levert }] });
+    const hent = vi
+      .fn()
+      .mockResolvedValueOnce(svar([registrert(null)]))
+      .mockResolvedValue(svar([registrert(LEVERT)]));
+    const { kjernesak, stopp } = await lesSaken(hent);
+
+    await vent(LEVERINGSPAUSENE_MS[0]);
+    expect(kjernesak.sak?.leveringsoppdrag[0].vedlegg[0].levert).toBe(LEVERT);
+    await vent(10 * 60_000);
+    expect(hent).toHaveBeenCalledTimes(2);
+    stopp();
+  });
+
+  it('henter ikke leveringen på nytt for et registrert brev uten vedlegg', async () => {
+    const hent = vi.fn().mockResolvedValue(svar([oppdrag({ filnavn: null })]));
+    const { stopp } = await lesSaken(hent);
+
+    await vent(10 * 60_000);
+    expect(hent).toHaveBeenCalledTimes(1);
     stopp();
   });
 

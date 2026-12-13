@@ -45,6 +45,7 @@
     traadlenkene,
     sporvisning = null,
     levering,
+    vedleggslevering,
   }: Sideprops = $props();
 
   const alle = $derived(brevene(u));
@@ -62,6 +63,7 @@
     brev={traad}
     spor="forhold"
     {levering}
+    {vedleggslevering}
     deler={brevtraaden(u)}
     {innhold}
     paaberopelse={u.spor.forhold.gjeldendeKrav?.dokument}

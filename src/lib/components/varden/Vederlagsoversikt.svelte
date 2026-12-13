@@ -51,6 +51,7 @@
     handling,
     brevet,
     levering = new Map(),
+    vedleggslevering,
     traadlenkene,
     merknad,
     kunnskapsdatoVarselet = null,
@@ -148,6 +149,7 @@
     {oeverst}
     nederst={fristen}
     {levering}
+    {vedleggslevering}
     {vist}
     {smal}
     {uleste}

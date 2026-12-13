@@ -66,6 +66,7 @@
     oeverst,
     nederst,
     levering = new Map(),
+    vedleggslevering = new Map(),
     traadlenkene,
   }: {
     /** Brevene i tråden i rekkefølgen i journalen (`brevITraaden`). Tråden viser dem nyest først. */
@@ -135,6 +136,11 @@
     nederst?: Snippet<[Brevet, boolean]>;
     /** Leveringen av brevene sendt herfra (`leveringene`). Et stanset brev sier det, også lukket (LV-U94). */
     levering?: ReadonlyMap<string, Leveringen>;
+    /**
+     * Leveringen av vedleggene (`vedleggsleveringene`). Et vedlegg som ikke er levert, sier det ved
+     * filen (U-5 i BF-44), også i et registrert brev.
+     */
+    vedleggslevering?: ReadonlyMap<string, Leveringen>;
     traadlenkene?: Snippet;
   } = $props();
   const uid = $props.id();
@@ -575,7 +581,13 @@
           {#if b.vedlegg.length}
             <ul class="filer" aria-label={TRAADEN.vedlegg(b)}>
               {#each vedlegg as fil, k (k)}
-                <li class="fil"><File size={14} aria-hidden="true" /><span>{fil}</span></li>
+                {@const l = vedleggslevering.get(fil.vedlegg_id)}
+                {@const venter = l?.levert === null}
+                <li class="fil" class:venter>
+                  <File size={14} aria-hidden="true" /><span class="navn">{fil.filnavn}</span>
+                  {#if venter}<span class="levering">{TRAADEN.vedleggetIkkeLevert(l.stanset)}</span
+                    >{/if}
+                </li>
               {/each}
               {#if vedlegg.length < b.vedlegg.length}
                 <li class="flere">{TRAADEN.flereVedlegg(b.vedlegg.length - vedlegg.length)}</li>
@@ -1027,6 +1039,14 @@
   }
   .fil :global(svg) {
     flex: none;
+    color: var(--ink-3);
+  }
+  .fil.venter {
+    flex-wrap: wrap;
+    border-style: dashed;
+  }
+  .fil .levering {
+    font-weight: 400;
     color: var(--ink-3);
   }
   .brevplass {
