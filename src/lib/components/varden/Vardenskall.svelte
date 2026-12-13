@@ -2,7 +2,7 @@
   Skallet i Varden: panelet til venstre som et saksomslag, med innholdet kalleren gir øverst og
   avsenderen nederst (panel B i `vederlagsoversikt.html`, #1899), og arbeidsflaten med topplinja.
   Saken og sakslisten bruker det samme skallet (#1450). Der panelet er felt inn, står sakens
-  tittel i stien og sporene i en rad under den (U-16 i BF-44).
+  nummer i stien og sporene i en rad under den (U-16 i BF-44).
 -->
 <script lang="ts" module>
   /** Et ledd i stien i topplinja. Det siste leddet er siden brukeren står på. */
@@ -49,7 +49,7 @@
      * (system.md, «Sidene i saken har én ramme»). Ellers følger kantene `--varden-arbeid`.
      */
     toArk?: boolean;
-    /** Sakens tittel, som står i stien der panelet er felt inn. */
+    /** Sakens tittel, som er skjult visuelt der panelet er felt inn. */
     sakstittel?: string | null;
     /** Kontraktens forkortelse i brevmerkingen, som «K201» (LV-U44). */
     kontraktsforkortelse?: string | null;
@@ -73,7 +73,7 @@
     ])
   );
   // Panelet felles inn fra 1181 px opp til 1900 px på en side med `bred` (U-16 i BF-44). Sporene og
-  // sakens tittel står da i topplinja, og bare da, så sporene står ett sted om gangen.
+  // sakens nummer står da i topplinja.
   const mellombred = medietreff('(min-width: 1181px) and (max-width: 1899px)', () => bred);
   const panelInne = $derived(bred && mellombred.treff);
 
@@ -125,36 +125,45 @@
   </aside>
 
   <div class="flate">
-    <!-- Der panelet er felt inn, er sakens tittel overskriften for siden, som i omslaget. -->
-    {#if panelInne && sakstittel}<h1 class="visually-hidden">{sakstittel}</h1>{/if}
-    <div class="topplinje">
-      {#if sti.length}
-        <nav class="sti" aria-label={SAKEN.stien}>
-          <ol>
-            {#each sti as smule, i (i)}
-              <li class:merkenavn={i === 0}>
-                {#if i > 0}<span class="skille" aria-hidden="true">›</span>{/if}
-                <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
-                {#if smule.href}<a href={smule.href}>{smule.tekst}</a>{:else}<span
-                    aria-current={i === sti.length - 1 ? 'page' : undefined}
-                    >{smule.tekst}{#if panelInne && sakstittel && i === sti.length - 1}<span
-                        class="sakstittel">{` · ${sakstittel}`}</span
-                      >{/if}</span
-                  >{/if}
-              </li>
-            {/each}
-          </ol>
-        </nav>
-      {/if}
-      {@render topplinje?.()}
-      {#if bruker?.name}
-        <p class="bruker">
-          <span class="initialer" aria-hidden="true">{initialer(bruker.name)}</span>
-          <span class="navn">{bruker.name}</span>
-        </p>
-      {/if}
-      {#if panelInne && sporrad}<div class="sporrad">{@render sporrad()}</div>{/if}
-    </div>
+    <header>
+      <!-- Der panelet er felt inn, er sakens tittel overskriften for siden, som i omslaget. -->
+      {#if panelInne && sakstittel}<h1 class="visually-hidden">{sakstittel}</h1>{/if}
+      <div class="topplinje">
+        {#if sti.length}
+          <nav class="sti" aria-label={SAKEN.stien}>
+            <ol>
+              {#each sti as smule, i (i)}
+                <li class:merkenavn={i === 0}>
+                  {#if i === 0}
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 32 32"
+                      width="26"
+                      height="26"
+                      fill="var(--brand)"
+                    >
+                      <path d="M2 26h28l-3-6H5zm5-10h19l-4-6H10zm5-10h9l-2-4h-5z" />
+                    </svg>
+                  {:else}<span class="skille" aria-hidden="true">/</span>{/if}
+                  <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
+                  {#if smule.href}<a href={smule.href}>{smule.tekst}</a>{:else}<span
+                      aria-current={i === sti.length - 1 ? 'page' : undefined}>{smule.tekst}</span
+                    >{/if}
+                </li>
+              {/each}
+            </ol>
+          </nav>
+        {/if}
+        {@render topplinje?.()}
+        {#if bruker?.name}
+          <p class="bruker">
+            <span class="initialer" aria-hidden="true">{initialer(bruker.name)}</span>
+            <span class="navn">{bruker.name}</span>
+          </p>
+        {/if}
+        {#if panelInne && sporrad}<div class="sporrad">{@render sporrad()}</div>{/if}
+      </div>
+    </header>
     {@render children()}
   </div>
 </div>
@@ -358,11 +367,39 @@
     --kant: max(var(--spacing-6), calc((100% - var(--varden-arbeid)) / 2));
     min-width: 0;
   }
+  .varden:has(:global(.sporlesing)) {
+    background: var(--surface);
+  }
   .varden.innfelt {
     grid-template-columns: minmax(0, 1fr);
   }
   .toArk .flate {
     --kant: max(var(--spacing-6), calc((100% - var(--varden-ramme)) / 2));
+  }
+  /* Topplinja og arbeidet deler `--kant` i alle visningene av saken, så logoen står stille
+     når parten går mellom sporsiden, skjemaet og brevkontrollen. */
+  @media (min-width: 1181px) {
+    .toArk .flate {
+      --kant: max(calc(var(--varden-sporrom) / 2), calc((100% - var(--varden-ramme)) / 2));
+    }
+    .toArk .flate:has(:global(.sporlesing)) {
+      --kant: max(
+        calc(var(--varden-sporrom) / 2),
+        calc((100% - 2 * var(--varden-ark) - var(--varden-sporrom)) / 2)
+      );
+    }
+    .toArk .flate:has(:global(.vederlagskrav)):has(:global(.kravpanel)) {
+      --kant: max(
+        calc(var(--varden-sporrom) / 2),
+        calc((100% - var(--varden-ark) - var(--varden-skjemapanel) - var(--varden-sporrom)) / 2)
+      );
+    }
+  }
+  @media (max-width: 860px) {
+    .flate,
+    .toArk .flate {
+      --kant: var(--spacing-4);
+    }
   }
   .topplinje {
     display: flex;
@@ -410,13 +447,14 @@
     font-weight: 500;
   }
   .sti .merkenavn :is(a, span) {
-    color: var(--ink);
-    font-size: 16px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    color: var(--brand);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
   }
   .innfelt .topplinje {
     padding-top: var(--spacing-3);
+    row-gap: var(--spacing-2);
   }
   .sporrad {
     display: flex;
@@ -445,6 +483,27 @@
     font-weight: 600;
   }
   @media (max-width: 560px) {
+    .sti {
+      width: 100%;
+    }
+    .sti ol {
+      flex-wrap: nowrap;
+      gap: var(--spacing-1);
+    }
+    .sti li {
+      gap: var(--spacing-1);
+      overflow-wrap: anywhere;
+    }
+    .sti li:not(:first-child, :last-child) {
+      min-width: 0;
+    }
+    .sti li:is(:first-child, :last-child) {
+      flex: none;
+      max-width: 40%;
+    }
+    .sti .merkenavn :is(a, span) {
+      font-size: 18px;
+    }
     .bruker .navn {
       position: absolute;
       width: 1px;
@@ -505,7 +564,32 @@
     }
     .topplinje {
       flex-wrap: wrap;
-      padding: var(--spacing-2) var(--spacing-4);
+      padding-block: var(--spacing-2);
+    }
+    /* Omslaget over har saksnummeret, så stien gjentar det ikke. */
+    .varden:has(> .panelkolonne:not([hidden]) :global(.omslag)) .sti li:last-child {
+      display: none;
+    }
+  }
+  @media (min-width: 1181px) {
+    /* Gi prosjektet plass før brukeren skyves til en egen rad. */
+    .innfelt .sti {
+      flex: 1 1 25rem;
+    }
+    .innfelt .sti ol {
+      flex-wrap: nowrap;
+      overflow-wrap: anywhere;
+    }
+    .innfelt .sti li:not(:last-child) {
+      flex-shrink: 0;
+      max-width: 30%;
+    }
+    .innfelt .topplinje {
+      min-height: 100px;
+      row-gap: var(--spacing-3);
+    }
+    .innfelt .sporrad {
+      border-top: var(--rule-subtle);
     }
   }
 </style>

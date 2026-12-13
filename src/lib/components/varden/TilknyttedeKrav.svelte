@@ -10,6 +10,7 @@
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { dager, kroner } from '#kjerne/frosset/tekst.ts';
   import { ChevronRight } from 'lucide-svelte';
+  import Fold from './Fold.svelte';
   import Knapp from './Knapp.svelte';
   import {
     brevForLinja,
@@ -155,87 +156,93 @@
 {/snippet}
 
 <section class="kort" aria-labelledby={`${uid}-tittel`}>
-  <header class="hode">
-    <h2 id={`${uid}-tittel`}>{FORHOLDET.tilknyttede}</h2>
-    <p class="kilde">{FORHOLDET.tilknyttedeKilde}</p>
-  </header>
-  {#if kravene.length}
-    <div class="tre">
-      <p class="rot"><span class="ring" aria-hidden="true"></span>{rot}</p>
-      <ul>
-        {#each kravene as k (k.spor)}
-          <li>
-            <div class="kravhode">
-              <div class="tittel">
-                <h3 class="navn">{SPORNAVN[k.spor]}</h3>
-                <span class="merke">{k.betegnelse}</span>
-                <!-- Trekket, og et brev lagt til som dokumentasjon i et spor uten varsel eller krav
+  <Fold
+    id={`${uid}-tittel`}
+    nivaa={2}
+    retning="hoeyre"
+    status={FORHOLDET.tilknyttedeKilde(kravene.filter((k) => !k.tomt).length)}
+  >
+    {#snippet tittel()}{FORHOLDET.tilknyttede}{/snippet}
+    {#if kravene.length}
+      <div class="tre">
+        <p class="rot"><span class="ring" aria-hidden="true"></span>{rot}</p>
+        <ul>
+          {#each kravene as k (k.spor)}
+            <li>
+              <div class="kravhode">
+                <div class="tittel">
+                  <h3 class="navn">{SPORNAVN[k.spor]}</h3>
+                  <span class="merke">{k.betegnelse}</span>
+                  <!-- Trekket, og et brev lagt til som dokumentasjon i et spor uten varsel eller krav
                      (OV-U125, OV-U4). -->
-                {#if (k.trukket || k.tomt) && k.siste}<span class="brev"
-                    >{brevrefFra(k.siste, k.siste.avsender)}</span
+                  {#if (k.trukket || k.tomt) && k.siste}<span class="brev"
+                      >{brevrefFra(k.siste, k.siste.avsender)}</span
+                    >{/if}
+                </div>
+                {#if onspor}<Knapp
+                    variant="lenke"
+                    aria-label={FORHOLDET.aapneNavn(k.spor)}
+                    onclick={() => onspor(k.spor)}
+                    >{FORHOLDET.aapne}<ChevronRight size={16} aria-hidden="true" /></Knapp
                   >{/if}
               </div>
-              {#if onspor}<Knapp
-                  variant="lenke"
-                  aria-label={FORHOLDET.aapneNavn(k.spor)}
-                  onclick={() => onspor(k.spor)}
-                  >{FORHOLDET.aapne}<ChevronRight size={16} aria-hidden="true" /></Knapp
-                >{/if}
-            </div>
-            {#if k.krevd}
-              <div class="del">
-                <p class="delhode">
-                  <span class="part">{FORHOLDET.krevd}</span>
-                  <span class="brev">{brevref(k.krevd.brev)}</span>
-                  {#if !k.frister.length}<span class="verdi"
-                      >{#if k.krevd.tall !== null}<span class="num"
-                          >{tall(k.spor, k.krevd.tall)}</span
-                        >{#if k.krevd.utenFast}{@render utenFast(
-                            k.krevd.utenFast
-                          )}{/if}{:else if k.spor === 'vederlag'}{FORHOLDET.ingenFastBeloep}{/if}</span
-                    >{/if}
-                </p>
-                <!-- KA-U74: dagene står per frist og legges ikke sammen. -->
-                {@render radene(
-                  k.frister.map((f) => ({
-                    navn: FRISTEN.fristnavn(f),
-                    verdi: dager(f.krevd),
-                    under: false,
-                  }))
-                )}
-              </div>
-            {/if}
-            {#if !k.tomt}<div class="del">
-                {#if k.svaret}
-                  {@const s = svarradene(k)}
+              {#if k.krevd}
+                <div class="del">
                   <p class="delhode">
-                    <span class="part">{FORHOLDET.byggherren}</span>
-                    <span class="brev">{brevref(k.svaret.brev)}</span>
-                    {#if s.hode || (!k.frister.length && !k.svaret.lagene.length && k.svaret.utenFast)}<span
-                        class="verdi"
-                        >{#if s.hode}<span class="num">{s.hode}</span
-                          >{#if k.svaret.utenFast}{@render utenFast(
-                              k.svaret.utenFast
-                            )}{/if}{:else}{FORHOLDET.ingenFastBeloep}{/if}</span
+                    <span class="part">{FORHOLDET.krevd}</span>
+                    <span class="brev">{brevref(k.krevd.brev)}</span>
+                    {#if !k.frister.length}<span class="verdi"
+                        >{#if k.krevd.tall !== null}<span class="num"
+                            >{tall(k.spor, k.krevd.tall)}</span
+                          >{#if k.krevd.utenFast}{@render utenFast(
+                              k.krevd.utenFast
+                            )}{/if}{:else if k.spor === 'vederlag'}{FORHOLDET.ingenFastBeloep}{/if}</span
                       >{/if}
                   </p>
-                  {@render radene(s.rader)}
-                {:else}
-                  <p class="delhode">
-                    <span class="part">{FORHOLDET.byggherren}</span>
-                    <span class="verdi dempet">{FORHOLDET.ikkeSvart}</span>
-                  </p>
-                {/if}
-              </div>{/if}
-            {#if vilkaaret(k)}<p class="vilkaar">{vilkaaret(k)}</p>{/if}
-          </li>
-        {/each}
-      </ul>
-    </div>
-  {:else}
-    <!-- KA-U51 punkt 4. -->
-    <p class="tomt">{u.spor.forhold.trukket ? FORHOLDET.ingenKravTrukket : FORHOLDET.ingenKrav}</p>
-  {/if}
+                  <!-- KA-U74: dagene står per frist og legges ikke sammen. -->
+                  {@render radene(
+                    k.frister.map((f) => ({
+                      navn: FRISTEN.fristnavn(f),
+                      verdi: dager(f.krevd),
+                      under: false,
+                    }))
+                  )}
+                </div>
+              {/if}
+              {#if !k.tomt}<div class="del">
+                  {#if k.svaret}
+                    {@const s = svarradene(k)}
+                    <p class="delhode">
+                      <span class="part">{FORHOLDET.byggherren}</span>
+                      <span class="brev">{brevref(k.svaret.brev)}</span>
+                      {#if s.hode || (!k.frister.length && !k.svaret.lagene.length && k.svaret.utenFast)}<span
+                          class="verdi"
+                          >{#if s.hode}<span class="num">{s.hode}</span
+                            >{#if k.svaret.utenFast}{@render utenFast(
+                                k.svaret.utenFast
+                              )}{/if}{:else}{FORHOLDET.ingenFastBeloep}{/if}</span
+                        >{/if}
+                    </p>
+                    {@render radene(s.rader)}
+                  {:else}
+                    <p class="delhode">
+                      <span class="part">{FORHOLDET.byggherren}</span>
+                      <span class="verdi dempet">{FORHOLDET.ikkeSvart}</span>
+                    </p>
+                  {/if}
+                </div>{/if}
+              {#if vilkaaret(k)}<p class="vilkaar">{vilkaaret(k)}</p>{/if}
+            </li>
+          {/each}
+        </ul>
+      </div>
+    {:else}
+      <!-- KA-U51 punkt 4. -->
+      <p class="tomt">
+        {u.spor.forhold.trukket ? FORHOLDET.ingenKravTrukket : FORHOLDET.ingenKrav}
+      </p>
+    {/if}
+  </Fold>
 </section>
 
 <style>
@@ -244,21 +251,8 @@
     border: var(--rule);
     border-radius: var(--r-kort);
   }
-  .hode {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--spacing-1) var(--spacing-3);
+  .kort > :global(.foldhode) {
     padding: var(--spacing-4) var(--spacing-5) var(--spacing-3);
-  }
-  h2 {
-    font-size: 16px;
-    font-weight: 600;
-  }
-  .kilde {
-    font-size: 12px;
-    color: var(--ink-3);
   }
   .tre {
     padding: 0 var(--spacing-5) var(--spacing-5);
@@ -397,5 +391,18 @@
     padding: var(--spacing-3) var(--spacing-5) var(--spacing-5);
     font-size: 14px;
     color: var(--ink-2);
+  }
+  :global(.sporlesing) .tre {
+    padding-inline: 0;
+  }
+  :global(.sporlesing) .kort > :global(.foldhode) {
+    padding-inline: 0;
+    min-height: 60px;
+  }
+  @media (min-width: 1181px) {
+    :global(.sporlesing) .kort :global(.foldtittel) {
+      font-size: 18px;
+      font-weight: 700;
+    }
   }
 </style>

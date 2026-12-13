@@ -81,6 +81,12 @@ async function utledning(steg: Handling[]) {
   return k.utledning();
 }
 
+/** Kortet «Tilknyttede krav» er foldet sammen til leseren åpner det (BF-04 i #2910). */
+async function aapneTilknyttede() {
+  const knappen = await screen.findByRole('button', { name: 'Tilknyttede krav' });
+  if (knappen.getAttribute('aria-expanded') === 'false') await fireEvent.click(knappen);
+}
+
 /** `ekstra` kan lese utledningen, som når brevet som vises (`vist`), er et brev i saken. */
 async function vis(
   steg: Handling[],
@@ -96,6 +102,7 @@ async function vis(
     onspor: (s: string) => valgt.push(s),
     ...(typeof ekstra === 'function' ? ekstra(u) : ekstra),
   });
+  if (screen.queryByRole('button', { name: 'Tilknyttede krav' })) await aapneTilknyttede();
   return { u, lest, valgt };
 }
 
@@ -108,6 +115,23 @@ const kravet = (navn: string) =>
     .closest('li')!;
 
 describe('Siden for forholdet', () => {
+  it('markerer begge brevene med hake ved enighet om forholdet', async () => {
+    await vis([
+      PAABEROPELSE,
+      {
+        handling: 'brev',
+        navn: 'D2',
+        svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'godkjent', varslet_i_tide: true }],
+      },
+    ]);
+    const radene = traad().getAllByRole('listitem');
+    expect(radene).toHaveLength(2);
+    for (const rad of radene) {
+      expect(rad.querySelector('.enighetsmerke')).toHaveAttribute('aria-hidden', 'true');
+      expect(rad.textContent).toContain('enig');
+    }
+  });
+
   it('hodet viser forholdet og hvem som sendte siste brev (#2180)', async () => {
     await vis([PAABEROPELSE, AVSLAG]);
     const tittel = screen.getByRole('heading', { level: 2, name: 'Irregulær endring' });
@@ -150,6 +174,7 @@ describe('Siden for forholdet', () => {
       /^brev 1 \d+\. \p{L}+\.? \d{4} · gjeldende påberopelse, venter på svar$/u
     );
     expect(rad).toHaveClass('gjeldende');
+    expect(rad.querySelector('.enighetsmerke')).toBeNull();
     expect(within(rad).getByRole('heading', { level: 4 }).textContent?.trim()).toBe(
       'Påberopelse av irregulær endring fra totalentreprenøren'
     );
@@ -292,7 +317,7 @@ describe('Siden for forholdet', () => {
     expect(lest).toEqual([u.spor.forhold.gjeldendeKrav!.dokument]);
   });
 
-  it('brevet som vises til høyre, har streken og teksten «Vises til høyre» i stedet for knappen (U-16 i BF-44)', async () => {
+  it('brevet som vises til høyre, er merket som det valgte og har ikke knappen «Les brevet» (U-16 i BF-44)', async () => {
     const u = await utledning([PAABEROPELSE, AVSLAG]);
     render(Forholdsoversikt, {
       u,
@@ -302,9 +327,31 @@ describe('Siden for forholdet', () => {
     });
     const [svaret, kravet] = traad().getAllByRole('listitem');
     expect(svaret).toHaveAttribute('aria-current', 'true');
-    expect(within(svaret).getByText('Vises til høyre')).toBeTruthy();
     expect(within(svaret).queryByRole('button', { name: /Les brevet/ })).toBeNull();
     expect(kravet).not.toHaveAttribute('aria-current');
+  });
+
+  it('viser begge forklaringene uten å åpne påberopelsen eller gjenta datoen', async () => {
+    await vis([PAABEROPELSE, AVSLAG], (u) => ({ vist: u.spor.forhold.gjeldendeSvar!.dokument }));
+    const [svar, krav] = traad().getAllByRole('listitem');
+    expect(svar).toHaveTextContent('«Ingen endring.»');
+    expect(krav).toHaveTextContent('«Pålegg om tegl på østfasaden.»');
+    expect(krav).not.toHaveTextContent('Pålegget mottatt');
+    expect(krav).not.toHaveAttribute('aria-current');
+  });
+
+  it('viser forklaringene før brev åpnes på smal skjerm', async () => {
+    await vis([PAABEROPELSE, AVSLAG], { smal: true });
+    expect(traad().getByText('«Ingen endring.»')).toBeTruthy();
+    expect(traad().getByText('«Pålegg om tegl på østfasaden.»')).toBeTruthy();
+  });
+
+  it('holder forholdet kompakt mens en leser vederlagskravet', async () => {
+    await vis([PAABEROPELSE, AVSLAG, VEDERLAG], (u) => ({
+      vist: u.spor.vederlag.gjeldendeKrav!.dokument,
+    }));
+    expect(traad().queryByText('«Ingen endring.»')).toBeNull();
+    expect(traad().queryByText('«Pålegg om tegl på østfasaden.»')).toBeNull();
   });
 
   it('under 1181 px står brevet i raden, og knappen lukker det igjen (U-16 i BF-44)', async () => {
@@ -750,6 +797,7 @@ describe('«Tilknyttede krav» med lagene i svaret (D1 A 24.11 i #2248)', () => 
     });
     await kjernesak.last();
     render(Vardensak, { kjernesak, spor: 'forhold' });
+    await aapneTilknyttede();
     const kortet = await screen.findByRole('region', { name: 'Tilknyttede krav' });
     return (spor: string) =>
       within(kortet)

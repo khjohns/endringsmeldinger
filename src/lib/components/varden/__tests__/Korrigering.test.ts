@@ -55,10 +55,10 @@ const raden = async (n: number) =>
     // Datolinja begynner med brevnummeret (system.md, «Brevtråden, versjon 2»).
     (li) => li.querySelector(':scope > .rad .nr')?.textContent === `brev ${n}`
   )!;
-/** Raden for brevet med nummeret `n`, åpnet: bare brevet som vises, står med innholdet. */
+/** Raden for brevet med nummeret `n`, åpnet: bare det åpne brevet viser datoopplysningen. */
 const innlegget = async (n: number) => {
   const les = (await raden(n)).querySelector<HTMLElement>('[data-les]');
-  if (les && (await raden(n)).classList.contains('lukket')) await fireEvent.click(les);
+  if (les && !les.closest('[aria-current="true"]')) await fireEvent.click(les);
   return within(await raden(n));
 };
 

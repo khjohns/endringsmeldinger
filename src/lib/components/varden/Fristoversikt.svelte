@@ -116,12 +116,7 @@
   {@render merknad?.()}
 {/snippet}
 
-<Sporside
-  tittel={FRISTEN.tittel}
-  hjemmel={FRISTEN.hjemmel}
-  siste={traad.at(-1)}
-  merknad={hodemerknad}
->
+<Sporside tittel={FRISTEN.tittel} siste={traad.at(-1)} merknad={hodemerknad}>
   <Brevtraad
     brev={traad}
     {traadlenkene}
