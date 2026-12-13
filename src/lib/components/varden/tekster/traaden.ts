@@ -133,6 +133,9 @@ const TEKSTENE = haerdet({
   sammeOppgittAv: (p: Part) => `${stor(PARTEN[p])} har oppgitt at det er samme korrespondanse.`,
   vedlegg: (b: Pick<Brevet, 'nummer'>) =>
     b.nummer === null ? 'Vedlegg' : `Vedlegg til brev ${b.nummer}`,
+  /** Over vedleggene hver side la til, i en rad begge sider har lagt til (OV-U132, #2922). */
+  vedleggLagtTilAv: (p: Part) => `Lagt til av ${PARTEN[p]}`,
+  vedleggeneLagtTilAv: (p: Part) => `Vedlegg lagt til av ${PARTEN[p]}`,
   /** Brevet slik det ble sendt, i høyre kolonne og i raden under 1181 px (U-16). */
   brevet: 'Brevet',
   paaberopelsen: 'Totalentreprenørens påberopelse',

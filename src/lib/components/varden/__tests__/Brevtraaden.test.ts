@@ -203,7 +203,8 @@ describe('datolinja og flaten (#2560)', () => {
 describe('raden i tråden (#2560)', () => {
   async function traaden(
     vist: (u: Utledning, alle: Brevet[]) => string | null,
-    vedleggslevering?: ReadonlyMap<string, Leveringen>
+    vedleggslevering?: ReadonlyMap<string, Leveringen>,
+    ogsaaLagtTil: Brevet['ogsaaLagtTil'] = []
   ) {
     const u = await utledning([PAABEROPELSE, FRISTKRAVET]);
     const alle = brevene(u);
@@ -213,6 +214,7 @@ describe('raden i tråden (#2560)', () => {
         ? {
             ...b,
             vedlegg: ['a', 'b', 'c', 'd'].map((x) => ({ vedlegg_id: x, filnavn: `${x}.pdf` })),
+            ogsaaLagtTil,
           }
         : b
     );
@@ -252,6 +254,57 @@ describe('raden i tråden (#2560)', () => {
       'c.pdf Leveringen til Catenda er stanset.',
       'd.pdf',
     ]);
+  });
+
+  // Kilde: designvalget i #2922 («Alle, gruppert»), OV-U132 og U-5 i BF-44: vedleggene fra begge
+  // registreringene, i én gruppe per side, med leveringsteksten ved hver fil.
+  it('en rad begge sider har lagt til, viser motpartens vedlegg i en egen gruppe, med leveringsteksten ved filen (#2922)', async () => {
+    const traad = await traaden(
+      (u) => u.spor.frist.gjeldendeKrav!.dokument,
+      new Map([['e', { levert: null, stanset: true }]]),
+      [
+        {
+          id: 'bh',
+          lagtTilAv: 'BH',
+          registrert: '2026-10-09T08:00:00Z',
+          sendt: null,
+          vedlegg: [{ vedlegg_id: 'e', filnavn: 'e.pdf' }],
+        },
+      ]
+    );
+    const filer = (navn: string) =>
+      within(traad.getByRole('list', { name: navn }))
+        .getAllByRole('listitem')
+        .map((li) => li.textContent?.replace(/\s+/g, ' ').trim());
+    expect(filer('Vedlegg lagt til av totalentreprenøren')).toEqual([
+      'a.pdf',
+      'b.pdf',
+      'c.pdf',
+      'd.pdf',
+    ]);
+    expect(filer('Vedlegg lagt til av byggherren')).toEqual([
+      'e.pdf Leveringen til Catenda er stanset.',
+    ]);
+    expect(traad.getByText('Lagt til av byggherren')).toBeInTheDocument();
+  });
+
+  it('kontrollsak: en lukket rad begge sider har lagt til, viser høyst to vedlegg og «+ N vedlegg» for resten av begge gruppene (#2922)', async () => {
+    const lukket = await traaden(() => null, undefined, [
+      {
+        id: 'bh',
+        lagtTilAv: 'BH',
+        registrert: '2026-10-09T08:00:00Z',
+        sendt: null,
+        vedlegg: [{ vedlegg_id: 'e', filnavn: 'e.pdf' }],
+      },
+    ]);
+    const filer = lukket.getByRole('list', { name: 'Vedlegg lagt til av totalentreprenøren' });
+    expect(
+      within(filer)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent?.trim())
+    ).toEqual(['a.pdf', 'b.pdf', '+ 3 vedlegg']);
+    expect(lukket.queryByRole('list', { name: 'Vedlegg lagt til av byggherren' })).toBeNull();
   });
 
   it('resultat 6: en lukket rad viser høyst to vedlegg og «+ N vedlegg» for resten, og det åpne brevet viser alle', async () => {

@@ -697,7 +697,13 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     const r2: Brevet = {
       ...brev('r2', 2, 'registrert', ['vederlag']),
       ogsaaLagtTil: [
-        { id: 'r1', lagtTilAv: 'BH', registrert: '2026-10-01T10:00:00Z', sendt: '2026-09-30' },
+        {
+          id: 'r1',
+          lagtTilAv: 'BH',
+          registrert: '2026-10-01T10:00:00Z',
+          sendt: '2026-09-30',
+          vedlegg: [],
+        },
       ],
     };
     render(Brevtraad, {
@@ -716,7 +722,13 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       korrespondansetype: 'e_post',
       sendt: '2026-09-29T22:30:00Z',
       ogsaaLagtTil: [
-        { id: 'r2', lagtTilAv: 'BH', registrert: '2026-10-01T10:00:00Z', sendt: '2026-09-30' },
+        {
+          id: 'r2',
+          lagtTilAv: 'BH',
+          registrert: '2026-10-01T10:00:00Z',
+          sendt: '2026-09-30',
+          vedlegg: [],
+        },
       ],
     };
     render(Brevtraad, {
@@ -739,8 +751,20 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       ...brev('r1', 1, 'registrert', ['forhold']),
       korrespondansetype: 'e_post',
       ogsaaLagtTil: [
-        { id: 'r2', lagtTilAv: 'BH', registrert: '2026-10-01T10:00:00Z', sendt: '2026-09-29' },
-        { id: 'r3', lagtTilAv: 'TE', registrert: '2026-10-01T10:00:00Z', sendt: '2026-09-30' },
+        {
+          id: 'r2',
+          lagtTilAv: 'BH',
+          registrert: '2026-10-01T10:00:00Z',
+          sendt: '2026-09-29',
+          vedlegg: [],
+        },
+        {
+          id: 'r3',
+          lagtTilAv: 'TE',
+          registrert: '2026-10-01T10:00:00Z',
+          sendt: '2026-09-30',
+          vedlegg: [],
+        },
       ],
     };
     render(Brevtraad, {

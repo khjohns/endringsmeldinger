@@ -155,6 +155,40 @@ export interface OgsaaLagtTil {
   registrert: string;
   /** Kalenderdagen, eller `null` når datoen ikke kan leses. */
   sendt: string | null;
+  /** Vedleggene motparten la til med registreringen (#2922). */
+  vedlegg: Brevet['vedlegg'];
+}
+
+/** Vedleggene én side la til, i en rad begge sider har lagt til (#2922). */
+export interface Vedleggsgruppen {
+  /** Siden som la til vedleggene, og `null` i en rad med bare én registrering. */
+  lagtTilAv: Part | null;
+  vedlegg: Brevet['vedlegg'];
+}
+
+/**
+ * Vedleggene raden viser (U-5 i BF-44), i én gruppe per side når begge sider har lagt til
+ * korrespondansen (OV-U132, designvalget i #2922). En side uten vedlegg har ingen gruppe. `maks`
+ * kutter vedleggene i en lukket rad, og `flere` er resten.
+ */
+export function vedleggsgruppene(
+  b: Pick<Brevet, 'lagtTilAv' | 'vedlegg' | 'ogsaaLagtTil'>,
+  maks = Infinity
+): { grupper: Vedleggsgruppen[]; flere: number } {
+  const sidene = new Map<Part | null, Brevet['vedlegg']>();
+  for (const r of [b, ...b.ogsaaLagtTil]) {
+    const side = b.ogsaaLagtTil.length ? r.lagtTilAv : null;
+    sidene.set(side, [...(sidene.get(side) ?? []), ...r.vedlegg]);
+  }
+  let igjen = maks;
+  let flere = 0;
+  const grupper = [...sidene].flatMap(([lagtTilAv, alle]) => {
+    const vedlegg = alle.slice(0, Math.max(igjen, 0));
+    igjen -= vedlegg.length;
+    flere += alle.length - vedlegg.length;
+    return vedlegg.length ? [{ lagtTilAv, vedlegg }] : [];
+  });
+  return { grupper, flere };
 }
 
 /** Den andre registreringen i en retting, også når den står i et annet spor (U-11 og U-12 i BF-49). */
@@ -274,7 +308,18 @@ function lesBrevene(u: Utledning): Brevet[] {
         ogsaaLagtTil: (g?.datoer ?? []).flatMap((x) => {
           const o = x.dokument === d.id ? undefined : dokumentene.get(x.dokument);
           return o
-            ? [{ id: o.id, lagtTilAv: o.lagtTilAv, registrert: o.registrert, sendt: x.sendt }]
+            ? [
+                {
+                  id: o.id,
+                  lagtTilAv: o.lagtTilAv,
+                  registrert: o.registrert,
+                  sendt: x.sendt,
+                  vedlegg: o.dokumentasjon.map(({ vedlegg_id, filnavn }) => ({
+                    vedlegg_id,
+                    filnavn,
+                  })),
+                },
+              ]
             : [];
         }),
         sammeOppgittAv: g?.henvisningFra ?? [],

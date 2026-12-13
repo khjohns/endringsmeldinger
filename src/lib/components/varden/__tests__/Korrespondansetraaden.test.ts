@@ -81,6 +81,18 @@ describe('korrespondansen lagt til i tråden (BF-49)', () => {
     ).toBeTruthy();
   });
 
+  it('møtereferatet begge sider har lagt til, viser vedleggene fra begge registreringene, i én gruppe per side (OV-U132, U-5 i BF-44, designvalget i #2922)', async () => {
+    await aapneSom('begge-har-lagt-til-referatet', 'TE');
+    const rad = within(raden('Referat fra byggemøte 7'));
+    const te = rad.getByRole('list', { name: 'Vedlegg lagt til av totalentreprenøren' });
+    const bh = rad.getByRole('list', { name: 'Vedlegg lagt til av byggherren' });
+    expect(rad.getByText('Lagt til av totalentreprenøren')).toBeInTheDocument();
+    expect(rad.getByText('Lagt til av byggherren')).toBeInTheDocument();
+    expect(within(te).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(bh).getAllByRole('listitem')).toHaveLength(1);
+    expect(te.textContent).not.toBe(bh.textContent);
+  });
+
   it('kontrollsak: før totalentreprenøren la til møtereferatet, står byggherrens registrering for seg', async () => {
     await aapneSom('bh-har-svart-paa-kravet', 'TE');
     const rad = within(raden('Referat fra byggemøte 7'));
@@ -90,6 +102,8 @@ describe('korrespondansen lagt til i tråden (BF-49)', () => {
       )
     ).toBeTruthy();
     expect(rad.queryByText(/Også lagt til av/)).toBeNull();
+    expect(rad.getByRole('list', { name: 'Vedlegg' })).toBeInTheDocument();
+    expect(rad.queryByText(/^Lagt til av byggherren$/)).toBeNull();
   });
 
   it('byggherren får «Legg til på nytt» for sin registrering, som tråden viser i totalentreprenørens (OV-U133)', async () => {
