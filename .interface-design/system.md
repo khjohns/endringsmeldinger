@@ -423,6 +423,7 @@ vedtaksregisteret (#1534).
   «Siste: brev 5 fra byggherren». Merkingen og datoen står i brevhodet og i brevet selv, der brevteksten
   viser til et tidligere brev etter [LV-U53](../docs/plans/vedtak.md#lv-u53). Registrert
   korrespondanse uten nummer omtales som i brevteksten, med parten, typen og datoen (LV-U42).
+  Datolinja i tråden har kortform («Brevtråden, versjon 3»).
   Tekstene står i `brevref` i `src/lib/components/varden/tekster/felles.ts` (#1631).
 
 ## Kravene, sporene og handlingene
@@ -697,9 +698,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     «Totalentreprenørens påberopelse». Sitatet trenger da ingen egen etikett.
     Pålegg og brev med flere spor beholder den fulle tittelen. Brevet har alltid sin egen tittel.
   - **Kompakte rader.** Bare brevet som vises til høyre, er åpent, og når siden lastes, er det
-    brevet som venter på parten. En lukket rad har datolinja, tittelen, inntil to vedlegg («+ 1
-    vedlegg» for resten), og akseptfristen med handlingene, som alltid står ved brevet de
-    gjelder. Datoopplysningen med «ifølge …» står bare i det åpne brevet.
+    brevet som venter på parten. En lukket rad har datolinja, tittelen, antall vedlegg (versjon 3
+    under) og akseptfristen med handlingene, som alltid står ved brevet de gjelder. Datoopplysningen med «ifølge …» står bare i det åpne brevet.
   - **Sammenligning av forholdet.** Når påberopelsen og svaret begge finnes, viser tråden
     standpunkt og utdrag fra begge mens ett av dem er åpent. På smal skjerm vises
     utdragene også før et brev åpnes. Ved søketreff i et lukket brev får søkeutdraget
@@ -730,8 +730,9 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     Kjernen gir tilstanden per spor, og visningen velger flaten etter denne rekkefølgen
     (oppdragsgiver 30.11). Tråden på siden for forholdet er tråden for hele saken (oppdragsgiver
     30.11 i #2560).
-  - **Tittelen åpner brevet.** «Les brevet» vises bare når raden er under pekeren eller har
-    fokus, og ikke ved brevet som vises til høyre.
+  - **Tittelen åpner brevet.** Knappen heter «Les brevet» for skjermleseren, og teksten står ikke
+    i raden. «Lukk brevet» står ved tittelen når brevet står åpent i raden under 1181 px
+    (oppdragsgiver 13.12 i [#2932](https://github.com/khjohns/endringsmeldinger/issues/2932#issuecomment-7680272403)).
   - **«ulest»** står i halvfet i datolinja til personen har åpnet brevet, uten prikk.
     Lesestatusen gjelder personen, ikke teamet, og brevet som åpnes når siden lastes, regnes som
     lest (oppdragsgiver 30.11). Brev fra egen side er aldri uleste.
@@ -757,7 +758,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
 - **Brevtråden, versjon 3** (oppdragsgiver 13.12 i
   [#2931](https://github.com/khjohns/endringsmeldinger/pull/2931#issuecomment-7679055457), prototypen
   [brevtraaden-registrert.html](../docs/design/prototyper/brevtraaden-registrert.html), bygges i #2932).
-  Versjon 2 står der punktene under ikke sier noe annet. Til #2932 er bygget, viser tråden versjon 2.
+  Versjon 2 står der punktene under ikke sier noe annet. Radformen er bygget. Registrert korrespondanse står
+  åpen i tråden til den delen av #2932 er bygget.
   - **Raden svarer på hvem og når, hva, og hvor brevet står:** ringen og datolinja, tittelen, og
     relasjonen i datolinja med haken og flaten. Innholdet står i brevet i høyre kolonne. Beløp og
     standpunkter står ikke i raden, fordi et tall uten lagene kan leses feil. «Sammenligning av
@@ -771,10 +773,9 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     oppstilling. En relasjon står i datolinja og aldri på egen linje: et innlegg har «innlegg,
     viser til brev 5» der.
   - **Kategorien står først i linja under tittelen**, i halvfet `--ink`: «Krav · e-post fra
-    totalentreprenøren, sendt 28. september 2026». Høyre side av tittelraden er plassen for haken
-    alene. Fet skrift i `--brand` er fortsatt bare nummeret på brevet som gjelder.
-  - **En lukket rad viser antall vedlegg**, med et lite filikon, ikke filnavnene. Det erstatter
-    «inntil to vedlegg» i «Kompakte rader». Navnene står i høyre kolonne, og et søketreff i et
+    totalentreprenøren, sendt 28. september 2026». Høyre side av tittelraden er plassen for haken,
+    og for «Lukk brevet» under 1181 px. Fet skrift i `--brand` er fortsatt bare nummeret på brevet som gjelder.
+  - **En lukket rad viser antall vedlegg**, med et lite filikon, ikke filnavnene. Navnene står i høyre kolonne, og et søketreff i et
     filnavn gir linja med navnet.
   - **Registrert korrespondanse er en lukket rad som de andre**, og tittelen åpner registreringene
     i høyre kolonne. Datolinja sier hvem som la den til. Arket har ikke brevhode og står i
@@ -787,9 +788,9 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     linja under tittelen. Har begge sider lagt den til, er ringen delt: halvt åpen og halvt fylt.
     Den står aldri uten «av begge sider» i datolinja.
   - **En henvisning til korrespondanse uten nummer har kortform i datolinja:** «besvart i e-post
-    10. okt.», med tittelen når to har samme type og dag. Brevteksten omtaler den som før
-    (LV-U42). Det erstatter setningen om registrert korrespondanse uten nummer under «Ordene i
-    visningen» for datolinja.
+    10. okt.», med tittelen når to har samme type og dag. Typen brev står med «av», «brev av 11. okt.»
+    (oppdragsgiver 13.12 i [#2932](https://github.com/khjohns/endringsmeldinger/issues/2932#issuecomment-7680034436)). Brevteksten omtaler den som før
+    (LV-U42).
   - **Pilene over arket** går gjennom alle oppføringene i tråden som vises, og arkhodet teller
     dem: «Brev 6 · 8 av 10» og «Lagt til korrespondanse · 7 av 10».
 - **Panelet til venstre** har sakens kode over tittelen, og sporene i to grupper:

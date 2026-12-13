@@ -8,7 +8,7 @@ import { KORRESPONDANSEN, LEGG_TIL } from './korrespondansen';
 import { brevref } from './felles';
 import { SKJEMA } from './svaret';
 import type { BrevetISporet } from '#kjerne/utledning/visning.ts';
-import { dagerIgjen, dato, kl, haerdet } from './format';
+import { dagerIgjen, dato, kl, kortDato, haerdet } from './format';
 
 /** Ett ledd i datolinja: tekst, «gjeldende …» med vekt, eller en lenke til et brev. */
 export type Ledd = { tekst: string; sterk?: boolean } | { brev: Brevref };
@@ -72,8 +72,16 @@ const TEKSTENE = haerdet({
    */
   vedleggetIkkeLevert: (stanset: boolean) =>
     stanset ? `${LEVERINGEN.stanset}.` : LEVERINGEN.ikkeBekreftet,
-  /** Resten av vedleggene i en lukket rad. */
-  flereVedlegg: (n: number) => `+ ${n} vedlegg`,
+  /** Vedleggene i en lukket rad (system.md, «Brevtråden, versjon 3»). */
+  antallVedlegg: (n: number) => `${n} vedlegg`,
+  /** Stanset levering står i den lukkede raden, der filnavnene ikke står (LV-U16). */
+  vedleggStanset: (n: number, antall: number) =>
+    `Leveringen av ${n} av ${antall} vedlegg til Catenda er stanset`,
+  /** Et vedlegg som ikke er bekreftet levert, sier det også i den lukkede raden (U-5 i BF-44). */
+  vedleggIkkeBekreftet: (n: number, antall: number) =>
+    `${n} av ${antall} vedlegg er ikke bekreftet levert til Catenda ennå`,
+  /** Foran filnavnet når søket treffer et vedlegg i en lukket rad. */
+  vedleggstreff: 'Vedlegg: ',
   /**
    * Når brevet ble sendt og levert til Catenda, under hodet på brevet (G-5 og U-11 i BF-44,
    * HF-U23 punkt 4). Datoen står i raden, så linja har klokkeslettet, og datoen bare når
@@ -210,6 +218,11 @@ function harUlikeSendedatoer(b: Pick<Brevet, 'sendt' | 'ogsaaLagtTil'>): boolean
 const sendedato = (sendt: string, sendemaate: Sendemaate | null, part?: Part) =>
   `sendt ${dato(sendt)}${sendemaate ? ` ${sendemaaten(sendemaate)}` : ''}${part ? ` ifølge ${PARTEN[part]}` : ''}`;
 
+const hva = (b: Pick<Brevet, 'art' | 'avsender' | 'beskrivelse' | 'brevtittel' | 'traadtittel'>) =>
+  b.art === 'registrert'
+    ? b.beskrivelse || FORHOLDET.registrertTittel(b.avsender)
+    : (b.traadtittel ?? b.brevtittel ?? 'Brev');
+
 export const TRAADEN = {
   ...TEKSTENE,
   /**
@@ -226,10 +239,36 @@ export const TRAADEN = {
       relasjonene(d, ref)
     ),
 
-  hva: (b: Pick<Brevet, 'art' | 'avsender' | 'beskrivelse' | 'brevtittel' | 'traadtittel'>) =>
-    b.art === 'registrert'
-      ? b.beskrivelse || FORHOLDET.registrertTittel(b.avsender)
-      : (b.traadtittel ?? b.brevtittel ?? 'Brev'),
+  /** Leddet for et innlegg, med brevet det viser til (MM-U47 punkt 2). */
+  innlegget: (til: Brevref | undefined): Ledd[] =>
+    til ? [{ tekst: 'innlegg, viser til ' }, { brev: til }] : [{ tekst: 'innlegg' }],
+
+  hva,
+
+  /**
+   * Henvisningen til et brev i datolinja. Korrespondanse uten nummer står med typen og dagen den
+   * ble sendt, og med tittelen når en annen som ikke er erstattet, har samme type og dag (system.md,
+   * «Brevtråden, versjon 3»). Brevteksten omtaler den etter LV-U42.
+   */
+  kortref: (b: Brevref, alle: readonly Brevet[]) => {
+    const r = b.nummer === null ? alle.find((x) => x.id === b.id) : undefined;
+    if (!r?.korrespondansetype) return brevref(b);
+    // «brev av 11. okt.», så dagen ikke leses som et brevnummer (oppdragsgiver 13.12 i #2932).
+    const type =
+      KORRESPONDANSETYPEN[r.korrespondansetype].ubestemt +
+      (r.korrespondansetype === 'brev' ? ' av' : '');
+    const dag = sendedagen(r.sendt);
+    if (!dag) return `${type} lagt til ${kortDato(r.registrert)}`;
+    const flere = alle.some(
+      (x) =>
+        x.id !== r.id &&
+        x.nummer === null &&
+        !x.rettetAv &&
+        x.korrespondansetype === r.korrespondansetype &&
+        kortDato(sendedagen(x.sendt) ?? x.registrert) === kortDato(dag)
+    );
+    return `${type} ${kortDato(dag)}${flere ? ` «${hva(r)}»` : ''}`;
+  },
 };
 
 /**

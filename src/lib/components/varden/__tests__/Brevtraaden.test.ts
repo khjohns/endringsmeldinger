@@ -254,18 +254,37 @@ describe('raden i tråden (#2560)', () => {
     ]);
   });
 
-  it('resultat 6: en lukket rad viser høyst to vedlegg og «+ N vedlegg» for resten, og det åpne brevet viser alle', async () => {
+  // Kilde: system.md, «Brevtråden, versjon 3», som erstatter resultat 6 i #2560 («inntil to vedlegg»).
+  it('en lukket rad viser antall vedlegg og ikke filnavnene, og det åpne brevet viser alle (#2932)', async () => {
     const lukket = await traaden(() => null);
-    const filer = lukket.getByRole('list', { name: /^Vedlegg til brev/ });
-    expect(
-      within(filer)
-        .getAllByRole('listitem')
-        .map((li) => li.textContent?.trim())
-    ).toEqual(['a.pdf', 'b.pdf', '+ 2 vedlegg']);
+    expect(lukket.queryByRole('list', { name: /^Vedlegg/ })).toBeNull();
+    expect(lukket.getByText('4 vedlegg')).toBeVisible();
+    expect(lukket.queryByText(/\.pdf/)).toBeNull();
     cleanup();
     const aapen = await traaden((u) => u.spor.frist.gjeldendeKrav!.dokument);
     const alle = aapen.getByRole('list', { name: /^Vedlegg til brev/ });
     expect(within(alle).getAllByRole('listitem')).toHaveLength(4);
+  });
+
+  // Kilde: system.md, «Brevtråden, versjon 3»: stanset levering er et avvik som står i raden, og
+  // ordene er prototypens (`#stanset` i brevtraaden-registrert.html).
+  it('en lukket rad med et vedlegg der leveringen er stanset, sier hvor mange av vedleggene det gjelder (#2932, LV-U16)', async () => {
+    const stanset = await traaden(
+      () => null,
+      new Map([
+        ['a', { levert: '2026-10-08T08:05:00Z', stanset: false }],
+        ['b', { levert: null, stanset: false }],
+        ['c', { levert: null, stanset: true }],
+      ])
+    );
+    expect(stanset.getByText('Leveringen av 1 av 4 vedlegg til Catenda er stanset')).toBeVisible();
+    // U-5 i BF-44: et vedlegg som ikke er levert, sier det, også når filnavnet ikke står i raden.
+    expect(
+      stanset.getByText('1 av 4 vedlegg er ikke bekreftet levert til Catenda ennå')
+    ).toBeVisible();
+    cleanup();
+    const levert = await traaden(() => null, new Map());
+    expect(levert.queryByText(/stanset|ikke bekreftet/)).toBeNull();
   });
 
   it('resultat 5: flaten har teksten i datolinja, og datolinja begynner med brevnummeret og datoen, med årstallet bare for skjermleseren', async () => {
@@ -428,5 +447,163 @@ describe('søk og navigasjon i brevtråden (#2561)', () => {
     await waitFor(() => expect(velger(svar.id)).toHaveFocus());
     expect(rad(svar.id)).toHaveAttribute('aria-current', 'true');
     expect(screen.queryByRole('button', { name: 'Tilbake til brev 3' })).toBeNull();
+  });
+});
+
+/**
+ * Kilde: «Brevtråden, versjon 3» i system.md (oppdragsgiver 13.12 i #2931) og punkt 1–5 i #2932.
+ * Radene er satt sammen for hånd, fordi testene gjelder formen og ikke utledningen.
+ */
+describe('én radform for alle oppføringene (#2932)', () => {
+  const rad = (id: string, nummer: number | null, art: Brevet['art'], mer: Partial<Brevet> = {}) =>
+    ({
+      id,
+      nummer,
+      art,
+      spor: ['vederlag'],
+      viserTil: null,
+      avsender: 'TE',
+      lagtTilAv: 'TE',
+      registrert: '2026-10-12T10:00:00Z',
+      sendt: null,
+      merking: null,
+      deresRef: [],
+      omtale: null,
+      brevtittel: 'Tittelen',
+      avsnitt: art === 'registrert' ? null : [],
+      forhold: null,
+      beskrivelse: null,
+      vedlegg: [],
+      varselhjemler: [],
+      svarPaaVarselet: {},
+      korrespondansetype: null,
+      sendemaate: null,
+      kategori: null,
+      ikkeFyltUt: null,
+      retter: null,
+      rettetAv: null,
+      ogsaaLagtTil: [],
+      sammeOppgittAv: [],
+      vistI: null,
+      ...mer,
+    }) as Brevet;
+  const epost = (id: string, sendt: string, beskrivelse: string) =>
+    rad(id, null, 'registrert', {
+      korrespondansetype: 'e_post',
+      sendt,
+      beskrivelse,
+      kategori: 'varsel',
+      omtale: 'totalentreprenørens e-post av 10. oktober 2026',
+    });
+  const vis = (brev: Brevet[]) =>
+    render(Brevtraad, {
+      brev,
+      spor: 'vederlag' as Spor,
+      dokumentasjon: [],
+      venterPaaSvar: false,
+      onles: () => {},
+    });
+  const datolinja = (id: string) =>
+    document
+      .querySelector(`[data-brev-id="${id}"] .dato`)
+      ?.textContent?.replace(/\s+/g, ' ')
+      .trim();
+
+  it('kategorien står først i linja under tittelen, og tittelraden har bare tittelen og datolinja', () => {
+    vis([
+      epost('r1', '2026-10-10', 'Varsel om justering av enhetsprisene'),
+      rad('i2', 2, 'innlegg'),
+    ]);
+    const registrert = document.querySelector('[data-brev-id="r1"]')!;
+    expect(registrert.querySelector('.om b')?.textContent).toBe('Varsel');
+    expect(registrert.querySelector('.om')?.textContent?.replace(/\s+/g, ' ').trim()).toMatch(
+      /^Varsel · E-post fra totalentreprenøren, sendt 10\. oktober 2026\./
+    );
+    // «Les brevet» står ikke som tekst i raden.
+    for (const tittelrad of document.querySelectorAll('.rad'))
+      expect([...tittelrad.children].map((e) => e.tagName)).toEqual(['H4', 'P']);
+  });
+
+  it('et innlegg uten brevet det viser til i tråden, står med «innlegg» i datolinja', () => {
+    vis([rad('i2', 2, 'innlegg', { viserTil: 'finnes-ikke' })]);
+    expect(datolinja('i2')).toBe('brev 2 12. okt. 2026 · innlegg');
+  });
+
+  it('en henvisning til korrespondanse uten nummer har typen og dagen den ble sendt, i kortform', () => {
+    const e = epost('r1', '2026-10-10', 'Varsel om justering av enhetsprisene');
+    vis([e, rad('i2', 2, 'innlegg', { viserTil: 'r1' })]);
+    expect(datolinja('i2')).toBe('brev 2 12. okt. 2026 · innlegg, viser til e-post 10. okt.');
+    // Brevteksten og skjemaene omtaler den som før (LV-U42).
+    expect(brevref(e)).toBe('totalentreprenørens e-post av 10. oktober 2026');
+  });
+
+  it('to uten nummer med samme type og dag får tittelen med i henvisningen', () => {
+    const alle = [
+      epost('r1', '2026-10-10', 'Varsel om justering av enhetsprisene'),
+      epost('r2', '2026-10-10T14:00:00Z', 'Svar om enhetsprisene'),
+      epost('r3', '2026-10-11', 'Purring'),
+      rad('b4', 4, 'krav'),
+    ];
+    expect(TRAADEN.kortref(alle[0]!, alle)).toBe(
+      'e-post 10. okt. «Varsel om justering av enhetsprisene»'
+    );
+    expect(TRAADEN.kortref(alle[2]!, alle)).toBe('e-post 11. okt.');
+    expect(TRAADEN.kortref(alle[3]!, alle)).toBe('brev 4');
+  });
+
+  it('en registrering som er erstattet av en ny, gir ikke tittelen i henvisningen til den nye', () => {
+    const ny = epost('r2', '2026-10-10', 'Krav om justerte enhetspriser');
+    const erstattet = {
+      ...epost('r1', '2026-10-10', 'Dokumentasjon av kravet'),
+      rettetAv: { id: 'r2', registrert: ny.registrert, beskrivelse: ny.beskrivelse },
+    };
+    expect(TRAADEN.kortref(ny, [erstattet, ny])).toBe('e-post 10. okt.');
+  });
+
+  it('samme dag og måned i ulike år gir også tittelen, fordi kortformen ikke har årstallet', () => {
+    const alle = [epost('r1', '2026-10-10', 'Første'), epost('r2', '2027-10-10', 'Andre')];
+    expect(TRAADEN.kortref(alle[0]!, alle)).toBe('e-post 10. okt. «Første»');
+  });
+
+  // Kilde: oppdragsgiver 13.12 i #2932 (#issuecomment-7680034436), alternativ A.
+  it('typen brev står med «av», så dagen ikke leses som et brevnummer', () => {
+    const b = { ...epost('r1', '2026-10-11', 'Krav'), korrespondansetype: 'brev' as const };
+    expect(TRAADEN.kortref(b, [b])).toBe('brev av 11. okt.');
+  });
+
+  // Kilde: oppdragsgiver 13.12 i #2932 (#issuecomment-7680272403), alternativ A.
+  it('«Lukk brevet» står ved tittelen når brevet står åpent i raden under 1181 px, og ikke ellers', () => {
+    const brev = [rad('b1', 1, 'krav'), rad('b2', 2, 'svar')];
+    const props = { brev, spor: 'vederlag' as Spor, dokumentasjon: [], venterPaaSvar: false };
+    const synlig = () => [...document.querySelectorAll('.meta')].map((e) => e.textContent?.trim());
+    render(Brevtraad, { ...props, onles: () => {}, vist: 'b1', smal: true });
+    expect(synlig()).toEqual(['Lukk brevet']);
+    expect(document.querySelector('[data-brev-id="b1"] .meta')).not.toBeNull();
+    cleanup();
+    render(Brevtraad, { ...props, onles: () => {}, vist: 'b1' });
+    expect(synlig()).toEqual([]);
+  });
+
+  it('korrespondanse uten sendedato står med dagen den ble lagt til', () => {
+    const e = { ...epost('r1', '2026-10-10', 'Varsel'), sendt: null };
+    expect(TRAADEN.kortref(e, [e])).toBe('e-post lagt til 12. okt.');
+  });
+
+  it('et søketreff i et filnavn i en lukket rad gir linja med navnet og ordet markert', async () => {
+    vis([
+      rad('b1', 1, 'krav', {
+        vedlegg: [
+          { vedlegg_id: 'a', filnavn: 'Deltakerliste.pdf' },
+          { vedlegg_id: 'b', filnavn: 'Referat byggemøte 7 signert.pdf' },
+        ],
+      }),
+    ]);
+    await fireEvent.click(screen.getByRole('button', { name: 'Finn i brevene' }));
+    await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'signert' } });
+    const utdrag = document.querySelector('[data-brev-id="b1"] .soekeutdrag')!;
+    expect(utdrag.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Vedlegg: Referat byggemøte 7 signert.pdf'
+    );
+    expect(utdrag.querySelector('mark')).toHaveTextContent('signert');
   });
 });
