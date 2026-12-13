@@ -10949,6 +10949,17 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['en nyere versjon av påberopelsen lagt til avvises før datoen'],
   },
+  {
+    id: 'F2925a',
+    feilklasse:
+      'en ny kravversjon viser til svaret bare på varselet under Deres ref. (LV-U88 punkt 9, VS-U96 punkt 39, #2925)',
+    fil: 'kjerne/frosset/brevtekst.ts',
+    endringer: [['s.gjelder === krav && !s.bareVarselet', 's.gjelder === krav']],
+    mal: [
+      'har byggherren bare svart på varselet, står ingen kode under Deres ref.',
+      'står bare koden til svaret på kravet',
+    ],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
