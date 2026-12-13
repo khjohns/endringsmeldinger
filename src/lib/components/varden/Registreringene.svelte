@@ -28,8 +28,11 @@
     egen,
     onpaanytt,
     sammeDag = [],
+    iRaden = false,
   }: {
     brev: Brevet;
+    /** Under 1181 px står registreringene i raden, som alt har kategorien, typen og tittelen. */
+    iRaden?: boolean;
     /** Korrespondansen står som dokumentasjon (OV-U19). */
     dokumentasjon?: boolean;
     vedleggslevering?: ReadonlyMap<string, Leveringen>;
@@ -56,17 +59,19 @@
   const flereSider = $derived(new Set(alle.map((r) => r.lagtTilAv)).size > 1);
 </script>
 
-<article class="registreringene">
-  <p class="stempel">{REGISTRERT.stempel}</p>
-  <p class="type">{kategori} · {REGISTRERT.typen(brev)}</p>
-  <h3>{TRAADEN.hva(brev)}</h3>
+<article class="registreringene" class:iRaden>
+  {#if !iRaden}
+    <p class="stempel">{REGISTRERT.stempel}</p>
+    <p class="type">{kategori} · {REGISTRERT.typen(brev)}</p>
+    <h3>{TRAADEN.hva(brev)}</h3>
+  {/if}
   <p class="lagt-til">
     {#if flereSider}<span class="begge" aria-hidden="true"></span>{/if}{REGISTRERT.lagtTil(
       alle,
       brev.sammeOppgittAv
     )}
   </p>
-  {#if brev.ikkeFyltUt && !brev.rettetAv}<p class="merke">{LEGG_TIL.ikkeFyltUt}</p>{/if}
+  {#if brev.ikkeFyltUt && !brev.rettetAv && !iRaden}<p class="merke">{LEGG_TIL.ikkeFyltUt}</p>{/if}
 
   <section>
     <h4>{REGISTRERT.sendtTittel}</h4>
@@ -112,7 +117,7 @@
         {#if r.retter}<p class="retter">{REGISTRERT.retterLang(r.retter)}</p>{/if}
         {#if r.vedlegg.length}
           <ul aria-label={REGISTRERT.vedleggeneLagtTilAv(r.lagtTilAv)}>
-            {#each r.vedlegg as fil (fil.vedlegg_id)}
+            {#each r.vedlegg as fil, k (k)}
               {@const l = vedleggslevering.get(fil.vedlegg_id)}
               <li>
                 <File size={16} aria-hidden="true" /><span class="navn">{fil.filnavn}</span>
@@ -205,6 +210,12 @@
   section {
     margin-top: var(--spacing-6);
   }
+  .iRaden .lagt-til {
+    margin-top: 0;
+  }
+  .iRaden section {
+    margin-top: var(--spacing-4);
+  }
   h4 {
     font-size: 14px;
     font-weight: 600;
@@ -218,7 +229,7 @@
   }
   .par {
     display: grid;
-    grid-template-columns: 11rem minmax(0, 1fr);
+    grid-template-columns: 14rem minmax(0, 1fr);
     gap: 0 var(--spacing-4);
     padding: var(--spacing-2) 0;
     border-top: var(--rule-subtle);

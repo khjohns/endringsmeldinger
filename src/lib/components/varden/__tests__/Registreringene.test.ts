@@ -84,6 +84,27 @@ describe('registreringene i høyre kolonne (U-16 i BF-49)', () => {
     ]);
   });
 
+  // Kilde: OV-U79: sendemåten oppgis bare for et brev, så en registrering uten er ikke et avvik.
+  it('en sendemåte bare én registrering har oppgitt, er ikke et avvik i raden eller i «Sendt»', () => {
+    const medPost = { ...TE, sendemaate: 'post' as const };
+    const uten = { ...BH, sendt: '2026-09-14' };
+    expect(REGISTRERT.sendt([medPost, uten])).toEqual({
+      felles: 'sendt 14. september 2026',
+      avvik: '',
+    });
+    render(Registreringene, { brev: referatet(medPost, uten) });
+    expect(screen.queryByText('Sidene har oppgitt ulikt.')).toBeNull();
+    expect(sendtRadene()).toEqual([
+      'Totalentreprenøren: 14. september 2026 per post',
+      'Byggherren: 14. september 2026',
+    ]);
+  });
+
+  it('uten sendedato fra noen står «Ikke oppgitt», ikke som oppgitt av en side', () => {
+    render(Registreringene, { brev: referatet({ ...TE, sendt: null }, { ...BH, sendt: null }) });
+    expect(sendtRadene()).toEqual(['Sendedato: Ikke oppgitt']);
+  });
+
   it('to registreringer fra samme side skilles med dagen de ble lagt til, og raden i tråden får spennet og antallet', () => {
     const senere = reg('t2', 'TE', '2026-09-15', '2026-12-14T10:00:00Z', ['Deltakerliste.pdf']);
     const alle = [senere, TE, BH];

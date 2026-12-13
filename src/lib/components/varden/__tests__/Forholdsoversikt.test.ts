@@ -862,6 +862,21 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       'Vedlegg: Referat byggemøte 7 signert.pdf'
     );
     expect(utdrag.querySelector('mark')).toHaveTextContent('signert');
+    // Raden har aldri filnavnene, så treffet står der også når korrespondansen er valgt.
+    cleanup();
+    render(Brevtraad, {
+      brev: [r],
+      spor: 'forhold',
+      dokumentasjon: [],
+      venterPaaSvar: false,
+      onles: () => {},
+      vist: 'r1',
+    });
+    await fireEvent.click(screen.getByRole('button', { name: 'Finn i brevene' }));
+    await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'signert' } });
+    expect(document.querySelector('[data-brev-id="r1"] .soekeutdrag mark')).toHaveTextContent(
+      'signert'
+    );
   });
 
   it('linja viser til registreringen tråden viser, ikke motpartens som står i den (OV-U132)', () => {

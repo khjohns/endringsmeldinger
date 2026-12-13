@@ -174,7 +174,7 @@ it('tittelen på registrert korrespondanse åpner registreringene til høyre og 
   await waitFor(() => expect(within(rad).queryByText('ulest')).toBeNull());
   expect(registrerLesing).toHaveBeenCalledWith(demosak.sakId, registrert.id, 'demo');
   expect(rad).toHaveAttribute('aria-current', 'true');
-  const panel = within(screen.getByRole('region', { name: 'Brevet' }));
+  const panel = within(screen.getByRole('region', { name: 'Lagt til korrespondanse' }));
   expect(
     panel.getByRole('region', { name: `Registreringene av ${TRAADEN.hva(registrert)}` })
   ).toBeVisible();

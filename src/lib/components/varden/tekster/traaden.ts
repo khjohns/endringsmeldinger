@@ -283,7 +283,9 @@ export const REGISTRERT = haerdet({
   sendt: (r: readonly Registreringen[]): { felles: string; avvik: string } => {
     const med = r.filter((x) => x.sendt);
     const dagene = unike(med.map((x) => x.sendt!));
-    const maatene = unike(med.map((x) => x.sendemaate));
+    // Sendemåten oppgis bare for et brev (OV-U79), så en registrering uten er ikke et avvik.
+    const maatene = unike(med.flatMap((x) => x.sendemaate ?? []));
+    const alleMedMaate = med.every((x) => x.sendemaate);
     if (!med.length) return { felles: '', avvik: '' };
     if (med.length < r.length || dagene.length > 1)
       return {
@@ -302,7 +304,7 @@ export const REGISTRERT = haerdet({
     if (maatene.length > 1)
       return { felles: `sendt ${dato(dagene[0]!)}`, avvik: 'Ulik sendemåte oppgitt' };
     return {
-      felles: `sendt ${dato(dagene[0]!)}${maatene[0] ? ` ${sendemaaten(maatene[0])}` : ''}`,
+      felles: `sendt ${dato(dagene[0]!)}${maatene[0] && alleMedMaate ? ` ${sendemaaten(maatene[0])}` : ''}`,
       avvik: '',
     };
   },
@@ -316,6 +318,8 @@ export const REGISTRERT = haerdet({
   forrige: 'Forrige oppføring',
   neste: 'Neste oppføring',
   arket: (tittel: string) => `Registreringene av ${tittel}`,
+  /** Navnet på høyre kolonne når den viser korrespondanse lagt til, ikke et brev. */
+  kolonnen: 'Lagt til korrespondanse',
   stempel: 'Registrert',
   /** Hvem som la til, og hvem som oppga at det er samme korrespondanse (OV-U134). */
   lagtTil: (r: readonly Registreringen[], sammeOppgittAv: readonly Part[]) =>
@@ -335,17 +339,28 @@ export const REGISTRERT = haerdet({
     if (verdiene.length === 1)
       return {
         om: '',
-        rader: [{ id: null, navn: `Oppgitt av ${hvem(r)}`, verdi: verdiene[0]! }],
+        rader: [
+          {
+            id: null,
+            navn: verdiene[0] ? `Oppgitt av ${hvem(r)}` : 'Sendedato',
+            verdi: verdiene[0]!,
+          },
+        ],
       };
+    const ulikt =
+      unike(r.map((x) => x.sendt)).length > 1 ||
+      unike(r.flatMap((x) => x.sendemaate ?? [])).length > 1;
     const flere = (side: Part) => r.filter((x) => x.lagtTilAv === side).length > 1;
     return {
-      om: r.every((x) => x.sendt)
-        ? sidene(r).length > 1
-          ? 'Sidene har oppgitt ulikt.'
-          : 'Registreringene oppgir ulikt.'
-        : r.length === 2 && sidene(r).length === 2
-          ? 'Bare én side har oppgitt datoen.'
-          : 'Ikke alle registreringene har sendedato.',
+      om: !ulikt
+        ? ''
+        : r.every((x) => x.sendt)
+          ? sidene(r).length > 1
+            ? 'Sidene har oppgitt ulikt.'
+            : 'Registreringene har oppgitt ulikt.'
+          : r.length === 2 && sidene(r).length === 2
+            ? 'Bare én side har oppgitt datoen.'
+            : 'Ikke alle registreringene har sendedato.',
       rader: r.map((x) => ({
         id: x.id,
         navn:

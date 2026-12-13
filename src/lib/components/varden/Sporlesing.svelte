@@ -855,9 +855,10 @@
 {/snippet}
 
 <!-- Registreringene av korrespondanse lagt til, med rettingene ved det de retter (U-16 i BF-49). -->
-{#snippet registreringene(b: Brevet)}
+{#snippet registreringene(b: Brevet, iRaden: boolean)}
   <Registreringene
     brev={b}
+    {iRaden}
     dokumentasjon={u.ikkeVurderteBrev.includes(b.id)}
     {vedleggslevering}
     {datoene}

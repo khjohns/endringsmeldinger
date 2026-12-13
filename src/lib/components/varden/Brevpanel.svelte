@@ -27,7 +27,7 @@
     /** Oppføringene i tråden som vises, i rekkefølgen i journalen. Pilene går gjennom dem. */
     lesbare?: readonly Brevet[];
     /** Registreringene av korrespondanse lagt til, som ikke har brevtekst. */
-    registreringene?: Snippet<[Brevet]>;
+    registreringene?: Snippet<[Brevet, boolean]>;
     onles?: (id: string) => void;
     hentPdf?: (id: string) => Promise<Blob>;
   } = $props();
@@ -96,7 +96,7 @@
     bind:this={panel}
     class="brevpanel"
     class:iRaden
-    aria-label={iRaden ? navn : TRAADEN.brevet}
+    aria-label={iRaden ? navn : brev.avsnitt ? TRAADEN.brevet : REGISTRERT.kolonnen}
   >
     {#if !iRaden}
       <div class="hode">
@@ -132,7 +132,7 @@
         data-brevpanel={brev.id}
       >
         {#if !brev.avsnitt}
-          {@render registreringene?.(brev)}
+          {@render registreringene?.(brev, iRaden)}
         {:else}
           <Brev
             avsender={brev.avsender}

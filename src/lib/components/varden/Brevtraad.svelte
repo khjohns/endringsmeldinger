@@ -148,6 +148,8 @@
   );
   /** Skilletegnet i datolinja, med et ombrudd foran og fast mellomrom etter, så det følger leddet. */
   const SKILLE = ' ·\u00a0';
+  /** Linja kan brytes foran antall vedlegg, og skilletegnet følger antallet. */
+  const MELLOMROM = ' ';
   const brevMedId = $derived(new Map(brev.map((b) => [b.id, b])));
   let soekAapent = $state(false);
   let soek = $state('');
@@ -349,7 +351,10 @@
     {@const hva = kortTittel ? TRAADEN.paaberopelsen : TRAADEN.hva(b)}
     {@const valgt = vist === b.id}
     {@const tilHoeyre = valgt && !smal}
-    {@const utdrag = !valgt ? treff.get(b.id) : null}
+    <!-- Filnavnene står aldri i raden for korrespondanse lagt til, så treffet i et filnavn står der
+         også når den er valgt (U-16 i BF-49). -->
+    {@const funnet = treff.get(b.id)}
+    {@const utdrag = !valgt || (b.art === 'registrert' && funnet?.vedlegg) ? funnet : null}
     {@const brevbetjening = b.avsnitt && !tilHoeyre ? (valgt ? TRAADEN.lukk : TRAADEN.les) : null}
     {@const aapen = valgt}
     {@const sammenlign = !aapen && !!i && !utdrag && sammenlignes.has(b.id)}
@@ -472,11 +477,11 @@
                   : LEGG_TIL.merke[b.kategori ?? 'dokumentasjon']}</b
               ><span aria-hidden="true">{SKILLE}</span>{REGISTRERT.typen(b)}{sendt.felles
                 ? `, ${sendt.felles}`
-                : ''}{#if vedleggene.length}<span aria-hidden="true">{SKILLE}</span><span
-                  class="vedleggstall"
-                  ><File size={14} aria-hidden="true" />{TRAADEN.antallVedlegg(
-                    vedleggene.length
-                  )}</span
+                : ''}{#if vedleggene.length}{MELLOMROM}<span class="vedleggstall"
+                  ><span aria-hidden="true">·&nbsp;</span><File
+                    size={14}
+                    aria-hidden="true"
+                  />{TRAADEN.antallVedlegg(vedleggene.length)}</span
                 >{/if}
               {#if b.ikkeFyltUt && !b.rettetAv}<span class="merke">{LEGG_TIL.ikkeFyltUt}</span>{/if}
             </p>
@@ -484,8 +489,8 @@
             {#each regs as r (r.id)}
               {#if r.retter}<p class="om">{REGISTRERT.retter(r.retter)}</p>{/if}
               <!-- En rettet dato står i raden, og «Rett datoen» i høyre kolonne (U-16 i BF-49, U-5 i BF-50). -->
-              {#if datoene.has(r.id)}
-                <Rettingslinjer linjene={datoene.get(r.id)!} rettbare={[]} />
+              {#if datoene.has(r.id) && !(valgt && smal)}
+                <Rettingslinjer linjene={datoene.get(r.id)!} rettbare={[]} bareRettet />
               {/if}
             {/each}
             {#if b.rettetAv}<p class="om">{REGISTRERT.erstattet(b.rettetAv)}</p>{/if}
