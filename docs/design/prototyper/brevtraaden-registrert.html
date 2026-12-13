@@ -7,13 +7,14 @@
 <!--
   Prototype av ett mønster: registrert korrespondanse som kompakt rad i brevtråden, med
   registreringene i høyre panel. Alternativ til fellesraden i #2924 og til brevtraaden-v3.html
-  (#2931). Versjon 4, 13.12.2026. Tilstandene er ankrene #ulike-datoer, #like, #ulik-sendemaate,
+  (#2931). Versjon 5, 13.12.2026. Tilstandene er ankrene #ulike-datoer, #like, #ulik-sendemaate,
   #mangler, #flere-vedlegg, #to-fra-samme-side, #stanset, #uten-vedlegg, #sok og #en-side. «?rad=2924» viser raden slik
   #2924 bygger den, til sammenligning. Versjon 2 (13.12): felles ikon for en rad begge sider har
   lagt til, og panelet i seksjoner i stedet for tabell. Versjon 3 (13.12): hele tråden med alle
   oppføringstypene i én radform, etter prinsippene i kommentaren i #2931. Versjon 4 (13.12): etter
   reviewet i #2931: rettingen og søketreffet i raden, antall registreringer i datolinja, delvis
-  stanset levering, en registrering uten vedlegg og blaing mellom alle oppføringene. Teksten er prototypetekst. Fargene er de lyse verdiene i
+  stanset levering, en registrering uten vedlegg og blaing mellom alle oppføringene. Versjon 5
+  (13.12): begge datoene med kilden i raden (OV-U132), «Rett registreringen» og «Rett datoen» i panelet. Teksten er prototypetekst. Fargene er de lyse verdiene i
   .tema-varden i src/lib/components/kontraktsbord/theme.css. Ingenting sendes eller lagres.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -287,9 +288,13 @@ function sendt(t) {
   if (med.length < t.regs.length)
     return { felles: '', avvik: `Sendt ${med[0].sendt} ifølge ${PART[med[0].av]}` };
   if (dager.length > 1) {
-    const [siste, ...foer] = dager.map((d) => d.replace(/ \w+ \d{4}$/, '')).reverse();
-    const mnd = dager[0].replace(/^\d+\. /, '');
-    return { felles: '', avvik: `Ulik sendedato oppgitt: ${foer.reverse().join(', ')} og ${siste} ${mnd}` };
+    // OV-U132: begge datoene og hvem som oppga hver, også i den lukkede raden.
+    const per = sider(t).map((av) => {
+      const mine = [...new Set(med.filter((x) => x.av === av).map((x) => x.sendt))].sort((a, b) => parseInt(a) - parseInt(b));
+      const [siste, ...foer] = mine.map((d, n) => (n < mine.length - 1 ? d.replace(/ \w+ \d{4}$/, '') : d)).reverse();
+      return `${foer.length ? foer.reverse().join(', ') + ' og ' : ''}${siste} ifølge ${PART[av]}`;
+    });
+    return { felles: '', avvik: `Sendt ${per.join(', ')}` };
   }
   if (maater.length > 1) return { felles: `, sendt ${dager[0]}`, avvik: 'Ulik sendemåte oppgitt' };
   return { felles: `, sendt ${dager[0]}${maater[0] ? ' ' + maater[0] : ''}`, avvik: '' };
@@ -318,7 +323,7 @@ const merk = (navn, ord) => (ord ? navn.replace(ord, `<mark>${ord}</mark>`) : na
         const ulike = new Set(t.regs.map(verdi)).size > 1;
         const alle = t.regs.every((x) => x.sendt);
         if (!ulike)
-          return `<section class="seksjon"><h3>Sendt</h3><dl><div class="par"><dt>${sider(t).length > 1 ? 'Oppgitt av begge sider' : 'Oppgitt av ' + PART[t.regs[0].av]}</dt><dd>${verdi(t.regs[0]) ?? 'Ikke oppgitt'}</dd></div></dl></section>`;
+          return `<section class="seksjon"><h3>Sendt</h3><dl><div class="par"><dt>${sider(t).length > 1 ? 'Oppgitt av begge sider' : 'Oppgitt av ' + PART[t.regs[0].av]}</dt><dd>${verdi(t.regs[0]) ?? 'Ikke oppgitt'}${t.rettDatoen ? ' <button class="lenke" style="margin-left:12px;text-decoration:underline;text-underline-offset:3px">Rett datoen</button>' : ''}</dd></div></dl></section>`;
         return `<section class="seksjon"><h3>Sendt</h3><p class="om">${alle ? 'Sidene har oppgitt ulikt.' : 'Bare én side har oppgitt datoen.'}</p><dl>${t.regs
           .map((x) => `<div class="par"><dt>${navn(x)}</dt>${verdi(x) ? `<dd class="${alle ? 'ulikt' : ''} tall">${verdi(x)}</dd>` : '<dd class="tom">Ikke oppgitt</dd>'}</div>`)
           .join('')}</dl></section>`;
@@ -329,7 +334,7 @@ const merk = (navn, ord) => (ord ? navn.replace(ord, `<mark>${ord}</mark>`) : na
         return `${sendtSeksjon(t)}
     <section class="seksjon"><h3>${antall ? `Vedlegg <span style="font-weight:400;color:var(--ink-3)">${antall}</span>` : 'Registreringene'}</h3>${t.regs
       .map(
-        (x, n) => `<div class="gruppe"><p class="gruppehode"><b>${stor(PART[x.av])}</b><span class="tall">Lagt til ${x.lagt}</span>${x.av === 'TE' && n === 0 ? '<button class="lenke">Legg til på nytt</button>' : ''}</p>
+        (x, n) => `<div class="gruppe"><p class="gruppehode"><b>${stor(PART[x.av])}</b><span class="tall">Lagt til ${x.lagt}</span>${x.av === 'TE' && n === 0 ? '<button class="lenke">Rett registreringen</button>' : ''}</p>
         ${t.retter && n === 0 ? `<p class="retter">Retter registreringen fra ${t.retter}</p>` : ''}
         ${x.filer.length ? `<ul class="filrader" aria-label="Vedlegg lagt til av ${PART[x.av]}">${x.filer.map((f) => filrad(f, t)).join('')}</ul>` : '<p class="retter" style="padding:6px 0">Ingen vedlegg</p>'}</div>`
       )
@@ -346,7 +351,7 @@ const merk = (navn, ord) => (ord ? navn.replace(ord, `<mark>${ord}</mark>`) : na
         { id: 'b7', part: 'TE', nr: 7, dato: '15. des. 2026', rel: '<span style="color:var(--ink)">gjeldende krav</span>, besvart i <a href="#">brev 8</a>', tittel: 'Krav om vederlagsjustering', gjeldende: true, om: vedlegg(2), tekst: 'Totalentreprenøren krever justering av vederlaget for omleggingen av overvannet i akse B.' },
         { id: 'b6', part: 'BH', nr: 6, dato: '14. des. 2026', rel: 'innlegg, viser til <a href="#">brev 5</a>', tittel: 'Avklaring om trasé', tekst: 'Vi bekrefter at skissen i referatet fra byggemøte 7 viser ny trasé.' },
         'reg',
-        { id: 'epost', registrert: true, part: 'BH', dato: '13. des. 2026', av: 'byggherren', tittel: 'Svar på varselet om justerte enhetspriser', om: `<b>Svar</b> · e-post fra byggherren, sendt 10. desember 2026 · ${vedlegg(1)}` },
+        { id: 'epost', registrert: true, part: 'TE', dato: '13. des. 2026', av: 'totalentreprenøren', tittel: 'Varsel om justering av enhetsprisene', om: `<b>Varsel</b> · e-post fra totalentreprenøren, sendt 10. desember 2026 · ${vedlegg(1)}` },
         { id: 'b5', part: 'TE', nr: 5, dato: '13. des. 2026', rel: 'godtar svaret i <a href="#">brev 4</a>', tittel: 'Aksept av svaret', hake: true, tekst: 'Totalentreprenøren godtar byggherrens svar i brev 4.' },
         { id: 'b4', part: 'BH', nr: 4, dato: '13. des. 2026', rel: 'svar på <a href="#">brev 3</a> · godtatt i <a href="#">brev 5</a>', tittel: 'Svar på krav om fristforlengelse', hake: true, tekst: 'Byggherren svarer på totalentreprenørens krav om fristforlengelse i brev 3.' },
         { id: 'b3', part: 'TE', nr: 3, dato: '13. des. 2026', rel: 'besvart i <a href="#">brev 4</a>', tittel: 'Krav om fristforlengelse', tekst: 'Totalentreprenøren krever fire dagers fristforlengelse.' },
@@ -354,6 +359,7 @@ const merk = (navn, ord) => (ord ? navn.replace(ord, `<mark>${ord}</mark>`) : na
         { id: 'b1', part: 'TE', nr: 1, dato: '13. des. 2026', rel: '<span style="color:var(--ink)">gjeldende påberopelse</span>, venter på svar', tittel: 'Påberopelse av irregulær endring', gjeldende: true, tekst: 'Totalentreprenøren påberoper seg at pålegget i sak KOE-1 («Omlegging av overvann i akse B») innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter punkt 32.2. Pålegget ble mottatt 15. september 2026.' },
       ];
 
+      const EPOSTEN = { rettDatoen: true, regs: [r('TE', '10. desember 2026', null, '13. desember 2026', ['Varsel justerte enhetspriser.pdf'])] };
       const ringen = (part) => `<span class="ring${part === 'BH' ? ' bh' : ''}">${part}</span>`;
       const tittelen = (id, tittel, hake) => `<div class="tittelrad"><h4><button aria-pressed="${valgt === id}">${tittel}</button></h4>${hake ? HAKE : ''}</div>`;
 
@@ -366,7 +372,7 @@ const merk = (navn, ord) => (ord ? navn.replace(ord, `<mark>${ord}</mark>`) : na
           <p class="dato tall">${datolinja}</p>${tittelen(b.id, b.tittel, b.hake)}
           ${b.om ? `<p class="om">${b.om}</p>` : ''}${b.handlinger ? `<div class="handlinger">${b.handlinger}</div>` : ''}
           ${b.tekst ? `<div class="irad" style="grid-column:auto;border:0;font-family:var(--font-brev);font-size:16px"><p>${b.tekst}</p></div>` : ''}</div>
-          ${b.registrert ? `<div class="irad">${detaljene({ regs: [r('BH', '10. desember 2026', 'på e-post', '13. desember 2026', ['Svar justerte enhetspriser.pdf'])] })}</div>` : ''}</li>`;
+          ${b.registrert ? `<div class="irad">${detaljene(EPOSTEN)}</div>` : ''}</li>`;
       }
 
       /** Registreringen som er rettet, står igjen i tråden og sier hva som erstattet den (U-12 i BF-49). */
@@ -422,10 +428,10 @@ const merk = (navn, ord) => (ord ? navn.replace(ord, `<mark>${ord}</mark>`) : na
         const pil = (til, navn, d) => `<button data-til="${ider[til] ?? ''}" aria-label="${navn}"${ider[til] ? '' : ' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg></button>`;
         const piler = `<span class="piler">${pil(n + 1, 'Forrige oppføring', 'M15 6l-6 6 6 6')}${pil(n - 1, 'Neste oppføring', 'M9 6l6 6-6 6')}</span>`;
         if (valgt === 'reg' || b?.registrert) {
-          const reg = b ? { regs: [r('BH', '10. desember 2026', 'på e-post', '13. desember 2026', ['Svar justerte enhetspriser.pdf'])] } : t;
+          const reg = b ? EPOSTEN : t;
           panel.innerHTML = `<div class="arkhode">Lagt til korrespondanse · ${plass}${piler}</div><div class="ark">
             <span class="stempel">Registrert</span>
-            <p class="type">${b ? 'Svar · e-post fra byggherren' : 'Dokumentasjon · møtereferat fra totalentreprenøren'}</p>
+            <p class="type">${b ? 'Varsel · e-post fra totalentreprenøren' : 'Dokumentasjon · møtereferat fra totalentreprenøren'}</p>
             <h2 class="tittel">${b ? b.tittel : 'Referat fra byggemøte 7'}</h2>
             <p class="under">${sider(reg).length > 1 ? '<span class="begge liten" aria-hidden="true"></span>' : ''}Lagt til av ${hvem(reg)}${sider(reg).length > 1 ? '. Totalentreprenøren har oppgitt at det er samme korrespondanse.' : ''}</p>${detaljene(reg)}</div>
             ${reg.regs.some((x) => x.filer.length) ? '<p class="underark">Løsningen har ikke teksten i korrespondansen. Den står i vedleggene.</p>' : ''}`;

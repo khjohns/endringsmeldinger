@@ -754,6 +754,44 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     uleste brev. Brevnummeret i «Forrige brev: … i brev 1» er en lenke som åpner brevet ved siden
     av skjemaet, med «Tilbake til utkastet». Flatene, søket og piltastene gjelder bare tråden.
   - Mobilvisningen er ikke avgjort.
+- **Brevtråden, versjon 3** (oppdragsgiver 13.12 i
+  [#2931](https://github.com/khjohns/endringsmeldinger/pull/2931#issuecomment-7679055457), prototypen
+  [brevtraaden-registrert.html](../docs/design/prototyper/brevtraaden-registrert.html), bygges i #2932).
+  Versjon 2 står der punktene under ikke sier noe annet. Til #2932 er bygget, viser tråden versjon 2.
+  - **Raden svarer på hvem og når, hva, og hvor brevet står:** ringen og datolinja, tittelen, og
+    relasjonen i datolinja med haken og flaten. Innholdet står i brevet i høyre kolonne. Beløp og
+    standpunkter står ikke i raden, fordi et tall uten lagene kan leses feil. «Sammenligning av
+    forholdet» står som før.
+  - **Tre ting står likevel i raden:** en handling parten kan gjøre nå, noe som avviker
+    (akseptfristen, «ulest», stanset levering, ulikt oppgitte datoer, en retting) og et søketreff.
+    En annen linje hører hjemme i høyre kolonne hvis leseren ikke ville valgt en annen rad eller
+    handlet annerledes på grunn av den.
+  - **Alle oppføringene har samme radform:** ring, datolinje, tittel i samme størrelse, og høyst
+    én linje under tittelen om det som følger med. Typen skilles med tekst, ikke med egen
+    oppstilling. En relasjon står i datolinja og aldri på egen linje: et innlegg har «innlegg,
+    viser til brev 5» der.
+  - **Kategorien står først i linja under tittelen**, i halvfet `--ink`: «Krav · e-post fra
+    totalentreprenøren, sendt 28. september 2026». Høyre side av tittelraden er plassen for haken
+    alene. Fet skrift i `--brand` er fortsatt bare nummeret på brevet som gjelder.
+  - **En lukket rad viser antall vedlegg**, med et lite filikon, ikke filnavnene. Det erstatter
+    «inntil to vedlegg» i «Kompakte rader». Navnene står i høyre kolonne, og et søketreff i et
+    filnavn gir linja med navnet.
+  - **Registrert korrespondanse er en lukket rad som de andre**, og tittelen åpner registreringene
+    i høyre kolonne. Datolinja sier hvem som la den til. Arket har ikke brevhode og står i
+    `--font-sans`, med merket «Registrert» der et brev har «Sendt …», så det ikke ligner et sendt
+    brev. Det har «Sendt» med én rad per registrering, og vedleggene per registrering. Rettingene
+    står der, ved det de retter, og ikke i raden. Innholdet står i
+    [U-16 i BF-49](../docs/domenetabell/brukerforlop/BF-49.md#u-16).
+  - **Ringen viser hvem som la oppføringen inn i saken.** For et brev sendt herfra er det
+    avsenderen. For registrert korrespondanse er det siden som la den til, og avsenderen står i
+    linja under tittelen. Har begge sider lagt den til, er ringen delt: halvt åpen og halvt fylt.
+    Den står aldri uten «av begge sider» i datolinja.
+  - **En henvisning til korrespondanse uten nummer har kortform i datolinja:** «besvart i e-post
+    10. okt.», med tittelen når to har samme type og dag. Brevteksten omtaler den som før
+    (LV-U42). Det erstatter setningen om registrert korrespondanse uten nummer under «Ordene i
+    visningen» for datolinja.
+  - **Pilene over arket** går gjennom alle oppføringene i tråden som vises, og arkhodet teller
+    dem: «Brev 6 · 8 av 10» og «Lagt til korrespondanse · 7 av 10».
 - **Panelet til venstre** har sakens kode over tittelen, og sporene i to grupper:
   «Kontraktsforhold» med forholdet og «Krav» med vederlagsjusteringen og fristforlengelsen.
   Under navnet står det løsningen vet om sporet: om et svar er registrert eller godtatt, og siste
