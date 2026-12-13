@@ -140,7 +140,7 @@ describe('Byggherrens forespørsel om antall dager i Varden (BF-47)', () => {
           type: 'krav',
           spor: 'frist',
           innhold: { frister: [{ navn: 'Sluttfristen', dager: 20 }] },
-          sendt: '2026-09-01',
+          sendt: '2026-09-16',
           korrespondansetype: 'brev',
           sendemaate: 'post',
           beskrivelse: 'Brevet ble sendt utenfor løsningen.',
@@ -156,7 +156,7 @@ describe('Byggherrens forespørsel om antall dager i Varden (BF-47)', () => {
       await vis(kjernesak);
       const rad = brevraden(4);
       expect(rad.textContent).toMatch(
-        /Forespørselen ble sendt etter at totalentreprenøren hadde sendt et krav om fristforlengelse i totalentreprenørens brev av 1\.\s?september\s2026\. Forespørselen gjelder da bare hvis det kravet ikke angav og begrunnet antall dager etter punkt\s33\.6\.1 \(punkt\s33\.6\.2 første ledd\)\./
+        /Forespørselen ble sendt etter at totalentreprenøren hadde sendt et krav om fristforlengelse i totalentreprenørens brev av 16\.\s?september\s2026\. Forespørselen gjelder da bare hvis det kravet ikke angav og begrunnet antall dager etter punkt\s33\.6\.1 \(punkt\s33\.6\.2 første ledd\)\./
       );
       expect(within(screen.getByRole('main')).queryByText(/^Byggherren ba om dagene/)).toBeNull();
       expect(screen.queryByRole('button', { name: /^Svar på forespørselen/ })).toBeNull();

@@ -354,27 +354,25 @@ describe('avvisningene (D-7 i BF-50)', () => {
     expect(s.avvist('TE', retting(varselet, '2026-09-25'))).toBeNull();
   });
 
-  it('arbeidsvalget i D-7: en kravdato før datoen i påberopelsen avvises når kravet er det første varselet', () => {
+  it('VS-U122: en kravdato før datoen i påberopelsen avvises og nevner begge datoene', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const krav = kravet(s.send('TE', fristkravLagtTil('2026-09-30')));
     expect(s.avvisning('TE', retting(krav, '2026-09-24'))).toEqual({
-      regel: 'VARSEL_FOER_GRUNNLAGSDATOEN',
+      regel: 'KRAV_FOER_GRUNNLAGSDATOEN',
       melding:
-        'Den nye datoen for kravet om fristforlengelse, 24. september 2026, er før datoen pålegget ble mottatt, 25. september 2026, slik totalentreprenøren har oppgitt den i påberopelsen. Kravet er det første varselet etter punkt 33.4 løsningen kjenner.',
+        'Den nye datoen for kravet om fristforlengelse, 24. september 2026, er før datoen pålegget ble mottatt, 25. september 2026, slik totalentreprenøren har oppgitt den i påberopelsen.',
     });
     expect(s.avvist('TE', retting(krav, '2026-09-25'))).toBeNull();
   });
 
-  it('VS-U117: med samme dato etter rettingen er kravet først i sporet det første varselet, ikke det eldre kravet utenfor rekken', () => {
+  it('VS-U122: en kravdato før datoen i påberopelsen avvises også når kravet ikke er det første varselet', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
-    s.send('TE', fristkravLagtTil('2026-09-24'));
-    const eldre = kravet(s.send('TE', fristkravLagtTil('2026-09-23')));
-    expect(s.avvist('TE', retting(eldre, '2026-09-24'))).toBeNull();
-    expect(s.avvist('TE', retting(eldre, '2026-09-22')), 'kontrollsak: før det første').toBe(
-      'VARSEL_FOER_GRUNNLAGSDATOEN'
-    );
+    s.send('TE', fristkravLagtTil('2026-09-26'));
+    const senere = kravet(s.send('TE', fristkravLagtTil('2026-09-30')));
+    expect(s.avvist('TE', retting(senere, '2026-09-24'))).toBe('KRAV_FOER_GRUNNLAGSDATOEN');
+    expect(s.avvist('TE', retting(senere, '2026-09-27')), 'kontrollsak').toBeNull();
   });
 
   it('arbeidsvalget i D-7: en dato etter brevets dato avvises', () => {

@@ -162,8 +162,9 @@ function datosperre(
 ): Avvisning | null {
   if (k.spor !== 'forhold') return null;
   const felt = oppgittDato(k.innhold.hovedkategori, k.innhold.underkategori);
-  const siste = felt === null ? null : sisteDatoopplysning(u, felt);
-  if (felt === null || siste === null) return null;
+  if (felt === null) return null;
+  const siste = sisteDatoopplysning(u, felt);
+  if (siste === null) return sendtFoerEgenDato(k, felt, sendt);
   if (sendtFoerSisteKrav(u, 'forhold', sendt)) {
     const opplysningen = kalenderdag(siste.dato);
     return opplysningen !== null && foerDagen(sendt, opplysningen)
@@ -173,11 +174,30 @@ function datosperre(
         )
       : null;
   }
-  if (k.innhold[felt] === siste.dato) return null;
+  if (k.innhold[felt] === siste.dato) return sendtFoerEgenDato(k, felt, sendt);
   return avvis(
     'DATOEN_KAN_IKKE_ENDRES',
     `En oppdatert påberopelse kan ikke endre datoen ${DATOEN_GJELDER[felt]}. Totalentreprenørens siste opplysning er ${norskDato(siste.dato)}. Datoen korrigeres i et eget brev.`
   );
+}
+
+/**
+ * #2926: påberopelsen lagt til er ikke oppgitt sendt før datoen den selv oppgir (VS-U58, VS-U117,
+ * VS-U86 punkt 6). Samme dag godtas.
+ */
+function sendtFoerEgenDato(
+  k: Extract<Kommando, { type: 'krav' }>,
+  felt: OppgittDatofelt,
+  sendt: string | null
+): Avvisning | null {
+  const oppgitt = k.innhold[felt];
+  const dag = typeof oppgitt === 'string' ? kalenderdag(oppgitt) : null;
+  return sendt !== null && dag !== null && foerDagen(sendt, dag)
+    ? avvis(
+        'OPPLYSNINGEN_ETTER_BREVET',
+        `Påberopelsen er oppgitt sendt ${norskDato(sendt)}, før datoen ${DATOEN_GJELDER[felt]}, ${norskDato(dag)}, slik påberopelsen selv oppgir den.`
+      )
+    : null;
 }
 
 /** Datoen varslingsplikten løper fra i påberopelsen (VS-U26). */

@@ -36,6 +36,24 @@ export const KOMMANDOENE: Lesbar[] = [
     'hovedkategori underkategori',
     ['spor/forhold/kommando.ts:kategorisperre'],
   ],
+  // #2926: datoen påberopelsen lagt til oppgir, mot dagen den ble sendt.
+  [
+    'Kommando.innhold',
+    'utsagn',
+    'paalegg_mottatt klar_over_forholdet',
+    ['spor/forhold/kommando.ts:sendtFoerEgenDato'],
+  ],
+  // VS-U122: datoen i påberopelsen og dagen kravet ble sendt, i meldingen og i rettingen.
+  [
+    'kommandoer/nyttelast.ts:foerDatoenIPaaberopelsen',
+    'utsagn',
+    'felt dag sendt',
+    [
+      'kommandoer/nyttelast.ts:kravetsDato',
+      'kommandoer/nyttelast.ts:kontrollerRettingen',
+      'kommandoer/nyttelast.ts:varseletFoerGrunnlagsdatoen',
+    ],
+  ],
   // GR-U40 punkt 7: endringsordren i underkategorien endringsordre står.
   ['Kommando.innhold', 'utsagn', 'endringsordre', ['spor/forhold/kommando.ts:kategorisperre']],
   // KA-U79, GFK-U23: fristene i fristkravet kontrolleres mot fristtabellen.
@@ -95,8 +113,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'utledning/dagene.ts',
     'utsagn',
     'datoenSomGjelder',
-    // VS-U86 punkt 6–10: om kravet blir det første varselet etter rettingen.
-    ['kommandoer/nyttelast.ts:kontrollerRettingen', 'kommandoer/nyttelast.ts:kravetErFoerst.foer'],
+    ['kommandoer/nyttelast.ts:kontrollerRettingen'],
   ],
   [
     'frosset/brevdeler.ts',
@@ -117,6 +134,13 @@ export const KOMMANDOENE: Lesbar[] = [
     'kommandoer/nyttelast.ts',
     'predikat',
     'varseletsDato',
+    ['kommandoer/handlinger.ts:tilbudteLagtTil'],
+  ],
+  // VS-U122, #2926: tilbudet av kravet lagt til leser datokontrollen i avvisningen.
+  [
+    'kommandoer/nyttelast.ts',
+    'predikat',
+    'foerDatoenIPaaberopelsen',
     ['kommandoer/handlinger.ts:tilbudteLagtTil'],
   ],
   [
@@ -394,6 +418,8 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/skriving.ts:dokument',
       'kommandoer/nyttelast.ts:oppgittDatoI',
       'kommandoer/nyttelast.ts:kunnskapsdatoEtterBrevet',
+      // VS-U122: et krav lagt til er ikke sendt før datoen i påberopelsen.
+      'kommandoer/nyttelast.ts:kravetsNyttelast',
       'kommandoer/avvisning.ts:sakenForKommandoen',
       // D-13 i BF-49: en registrering kan rette dokumentasjonen fra samme side.
       'kommandoer/nyttelast.ts:fellesHindre',

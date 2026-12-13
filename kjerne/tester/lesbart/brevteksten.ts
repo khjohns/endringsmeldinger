@@ -303,8 +303,8 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['frosset/brevtittel.ts'],
   ],
   // LV-U80, LV-U81: det svaret gjelder, i tittelen, overskriften på svaret og forbeholdet.
-  ['SVARET_GJELDER', 'brevtekst', 'tittel', ['frosset/brevtittel.ts']],
-  ['SVARET_GJELDER', 'brevtekst', 'del', ['frosset/brevtekst.ts']],
+  ['DetSvaretGjelder', 'brevtekst', 'tittel', ['frosset/brevtittel.ts']],
+  ['DetSvaretGjelder', 'brevtekst', 'del overskrift', ['frosset/brevtekst.ts']],
   [
     'frosset/brevtittel.ts',
     'brevtekst',
@@ -616,6 +616,8 @@ export const BREVTEKSTEN: Lesbar[] = [
       'frosset/brevhode.ts:brevhodefeltene',
       'spor/forhold/tekst.ts',
       'spor/frist/ordlyd.ts',
+      // VS-U122: kravet i meldingen, som i rettingen (`DET_SOM_RETTES`).
+      'kommandoer/nyttelast.ts:kravetsDato',
     ],
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'liste', ['frosset/brevtekst.ts']],
@@ -809,8 +811,10 @@ export const BREVTEKSTEN: Lesbar[] = [
       'kommandoer/nyttelast.ts:ugyldigFrist',
       'spor/forhold/kommando.ts:varseletEtter322',
       'spor/forhold/kommando.ts:datosperre',
+      'spor/forhold/kommando.ts:sendtFoerEgenDato',
       'spor/forhold/kommando.ts:kontrollerKorrigering',
       'kommandoer/nyttelast.ts:varseletFoerGrunnlagsdatoen',
+      'kommandoer/nyttelast.ts:kravetsDato',
       'kommandoer/nyttelast.ts:korrigeringEtterVarslene',
       'kommandoer/nyttelast.ts:kunnskapsdatoEtterBrevet',
     ],

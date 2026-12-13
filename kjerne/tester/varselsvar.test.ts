@@ -446,11 +446,13 @@ describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => 
     const { s, varsel } = medVarsel('34.4');
     s.send('BH', brev(varsel, { varslet_i_tide: false }));
     const rad = s.journal.at(-1)!;
-    expect(rad.data.brevtittel).toBe('Svar på varsel om regningsarbeid i sak KOE-17');
+    expect(rad.data.brevtittel).toBe(
+      'Svar på varsel før regningsarbeidet settes i gang i sak KOE-17'
+    );
     expect(laast(rad)).toEqual([
       'Byggherren svarer på totalentreprenørens varsel om regningsarbeid etter NS 8407 punkt\u00a034.4 for arbeidet «Graving ved kum 4» i brev K201-KOE-017-02 av 3. oktober 2026.',
       // LV-U98 punkt 1 og LV-U99: følgen står også i svaret på varselet.
-      `1. Varselet om regningsarbeid (punkt\u00a034.4)\n\nByggherren gjør gjeldende at varselet kom for sent, og ${FOELGEN['34.4']()}.`,
+      `1. Varselet før regningsarbeidet settes i gang (punkt\u00a034.4)\n\nByggherren gjør gjeldende at varselet kom for sent, og ${FOELGEN['34.4']()}.`,
       FORBEHOLDET_I_PUNKT(2),
     ]);
     s.send('BH', {
@@ -459,7 +461,7 @@ describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => 
       svar: svar('vederlag', varsel, { varslet_i_tide: true }, {}, null),
     });
     expect(laast(s.journal.at(-1)!)[1]).toBe(
-      '1. Varselet om regningsarbeid (punkt\u00a034.4)\n\nByggherren gir opp innsigelsen i brev K201-KOE-017-03 av 4. oktober 2026 om at varselet kom for sent.'
+      '1. Varselet før regningsarbeidet settes i gang (punkt\u00a034.4)\n\nByggherren gir opp innsigelsen i brev K201-KOE-017-03 av 4. oktober 2026 om at varselet kom for sent.'
     );
   });
 

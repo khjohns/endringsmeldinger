@@ -3884,8 +3884,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/kommando.ts`,
     endringer: [
       [
-        '  if (k.innhold[felt] === siste.dato) return null;',
-        '  if (k.innhold[felt] !== null) return null;',
+        'if (k.innhold[felt] === siste.dato) return sendtFoerEgenDato',
+        'if (k.innhold[felt] !== null) return sendtFoerEgenDato',
       ],
     ],
     mal: ['en ny grunnlagsversjon kan ikke endre datoen', 'F-MM-KORR3'],
@@ -4649,8 +4649,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        '  if (grunnlag === null || dag === null || dag >= grunnlag.dag) return null;',
-        '  if (grunnlag === null || dag === null || dag > grunnlag.dag) return null;',
+        '  if (dag === null || dag >= grunnlag.dag) return null;',
+        '  if (dag === null || dag > grunnlag.dag) return null;',
       ],
     ],
     mal: [
@@ -8519,13 +8519,12 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F1309f',
-    feilklasse:
-      'en kravdato før datoen i påberopelsen godtas når kravet er det første varselet (arbeidsvalget i D-7 i BF-50, VS-U58)',
+    feilklasse: 'en rettet kravdato før datoen i påberopelsen godtas (D-7 i BF-50, VS-U122)',
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        '  if (grunnlag === null || ny >= grunnlag.dag) return null;',
-        '  if (grunnlag === null || true) return null;',
+        '  const foer = foerDatoenIPaaberopelsen(ny, u);',
+        '  const foer = null as ReturnType<typeof foerDatoenIPaaberopelsen>;',
       ],
     ],
     mal: ['en kravdato før datoen i påberopelsen avvises'],
@@ -10547,14 +10546,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['kontrolleres ikke varselet etter § 34.4 mot datoen'],
   },
   {
-    id: 'F2764g',
-    feilklasse:
-      'med samme dato regnes et senere krav i lista som det første varselet, ikke kravet foran det som i utledningen (VS-U117, #2764)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['foer(k, i < plass)', 'foer(k, false)']],
-    mal: ['VS-U117: med samme dato etter rettingen er kravet først i sporet det første varselet'],
-  },
-  {
     id: 'F2812a',
     feilklasse:
       'et svar lagt til som ikke sier noe om varselet etter § 33.4, leses ikke med innsigelsen som står (VS-U119, #2812)',
@@ -10899,6 +10890,77 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['avviser avvik i ledetekstene i punktene med ANNEN_BREVTEKST'],
+  },
+  {
+    id: 'F2764i',
+    feilklasse:
+      'et krav i fristen eller vederlaget lagt til godtas med en dato før datoen i påberopelsen (VS-U122, #2764)',
+    fil: 'kjerne/kommandoer/nyttelast.ts',
+    endringer: [
+      [
+        'const foerGrunnlaget = erRegistrering(k) ? kravetsDato(k.spor, k.sendt, u) : null;',
+        'const foerGrunnlaget = null as Avvisning | null;',
+      ],
+    ],
+    mal: [
+      'oppgitt sendt dagen før pålegget ble mottatt, avvises med begge datoene',
+      'utenfor rekken avvises også når kravet ikke blir det første varselet',
+    ],
+  },
+  {
+    id: 'F2764j',
+    feilklasse:
+      'tilbudet av et krav lagt til leser ikke datokontrollen i avvisningen (VS-U122, G-1 i BF-49, #2764)',
+    fil: 'kjerne/kommandoer/handlinger.ts',
+    endringer: [["        (h.type !== 'krav' || !kravFoerPaaberopelsen) &&\n", '']],
+    mal: ['tilbys ikke før datoen i påberopelsen'],
+  },
+  {
+    id: 'F2926a',
+    feilklasse:
+      'den første påberopelsen lagt til godtas med en sendedato før datoen den selv oppgir (#2926, VS-U58, VS-U117)',
+    fil: 'kjerne/spor/forhold/kommando.ts',
+    endringer: [
+      [
+        'if (siste === null) return sendtFoerEgenDato(k, felt, sendt);',
+        'if (siste === null) return null;',
+      ],
+    ],
+    mal: ['den første påberopelsen oppgitt sendt dagen før pålegget ble mottatt'],
+  },
+  {
+    id: 'F2926b',
+    feilklasse:
+      'en nyere versjon av påberopelsen lagt til godtas med en sendedato før datoen den oppgir (#2926)',
+    fil: 'kjerne/spor/forhold/kommando.ts',
+    endringer: [
+      ['siste.dato) return sendtFoerEgenDato(k, felt, sendt);', 'siste.dato) return null;'],
+    ],
+    mal: ['en nyere versjon av påberopelsen lagt til avvises før datoen'],
+  },
+  {
+    id: 'F2925a',
+    feilklasse:
+      'en ny kravversjon viser til svaret bare på varselet under Deres ref. (LV-U88 punkt 9, VS-U96 punkt 39, #2925)',
+    fil: 'kjerne/frosset/brevtekst.ts',
+    endringer: [['s.gjelder === krav && !s.bareVarselet', 's.gjelder === krav']],
+    mal: [
+      'har byggherren bare svart på varselet, står ingen kode under Deres ref.',
+      'står bare koden til svaret på kravet',
+    ],
+  },
+  {
+    id: 'F2764k',
+    feilklasse:
+      'en korrigering til en dato etter et krav som ikke er et varsel, godtas (VS-U122, svaret 13.12 i #2764)',
+    fil: 'kjerne/kommandoer/nyttelast.ts',
+    endringer: [
+      [
+        "for (const spor of ['frist', 'vederlag'] as const) {\n    const { krav, kravUtenforRekken }",
+        'for (const spor of [] as const) {\n    const { krav, kravUtenforRekken }',
+      ],
+    ],
+    mal: ['en korrigering til en dato etter et krav som ikke er et varsel, avvises'],
   },
 ];
 /** En kopi av arbeidstreet. */

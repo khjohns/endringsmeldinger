@@ -275,9 +275,10 @@ export function lagBrevtekst(
         throw new KanIkkeUttrykkes('svarene i brevet har ulike forbehold om forholdet');
       omForholdet ??= { s, setninger };
     }
+    const gjelder = svaretGjelder(s);
     const punktene = svarpunkter(s, t, regler, {
       ns,
-      del: flere ? ORD.svardelen(svaretGjelder(s).del) : null,
+      del: flere ? ORD.svardelen(gjelder.overskrift ?? gjelder.del) : null,
       subsidiaertTilForholdet,
       forholdetStaar,
       nummeretIForholdet: (punkt) =>
@@ -1578,9 +1579,14 @@ function staarIBrevet(p: Standpunkt, s: Svar, t: Pick<Tekst, 'j' | 'saken' | 'ny
 const detRettidighetenGjelder = (p: Standpunkt): string[] =>
   p.art === 'rettidighet' || p.art === 'ikke_svar' ? [p.gjelder] : [];
 
-/** LV-U51: svaret på kravversjonen som ingen senere revisjon erstatter, eller ingen. */
+/**
+ * LV-U51: svaret på kravversjonen som ingen senere revisjon erstatter, eller ingen. Et svar bare på
+ * varselet er ikke et svar på kravet (VS-U96 punkt 39, LV-U88 punkt 9).
+ */
 function sisteSvarPaa(krav: string, j: Journalen): string[] {
-  const svar = j.dokumenter.flatMap((d) => d.svar.filter((s) => s.gjelder === krav));
+  const svar = j.dokumenter.flatMap((d) =>
+    d.svar.filter((s) => s.gjelder === krav && !s.bareVarselet)
+  );
   const erstattet = new Set(svar.map((s) => s.erstatter));
   return svar.filter((s) => !erstattet.has(s.id)).map((s) => s.id);
 }

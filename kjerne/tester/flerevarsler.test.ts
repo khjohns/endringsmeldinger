@@ -289,11 +289,15 @@ describe('byggherrens svar på flere varsler i ett brev (#2451, svaret 27.11, VS
     ]);
     // D-6, LV-U4 punkt 7: hvert svar sier hvilket varsel det gjelder, med arbeidet.
     const tekst = laast(rad);
-    expect(tekst.filter((t) => t.startsWith('Svar på varselet om regningsarbeid'))).toEqual([
+    expect(
+      tekst.filter((t) => t.startsWith('Svar på varselet før regningsarbeidet settes i gang'))
+    ).toEqual([
       expect.stringContaining(`for arbeidet «${GRAVING}» i brev K201-KOE-017-02`),
       expect.stringContaining(`for arbeidet «${FJERNVARME}» i brev K201-KOE-017-02`),
     ]);
-    expect(tekst.filter((t) => /^\d\. Varselet om regningsarbeid/.test(t))).toHaveLength(2);
+    expect(
+      tekst.filter((t) => /^\d\. Varselet før regningsarbeidet settes i gang/.test(t))
+    ).toHaveLength(2);
   });
 
   it('VS-U110: med en innsigelse mot det ene varselet kan brevet sendes, og «i tide» for det andre står ikke i brevet', () => {

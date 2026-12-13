@@ -5,7 +5,7 @@
  * regelversjonen; innholdet står i brevet (KA-U10 (opphevet av MM-U50)).
  */
 
-import { opplistet, PARTEN, PARTENS } from '../frosset/ordlyd.ts';
+import { opplistet, PARTEN, PARTENS, stor } from '../frosset/ordlyd.ts';
 import {
   kontrollerKunnskapsdatoen,
   NYTTELAST_I_VEDERLAGET,
@@ -377,13 +377,40 @@ function varseletFoerGrunnlagsdatoen(
   sendt: unknown,
   u: Utledning
 ): Avvisning | null {
+  const foer = foerDatoenIPaaberopelsen(sendt, u);
+  return foer === null
+    ? null
+    : avvis(
+        'VARSEL_FOER_GRUNNLAGSDATOEN',
+        `Varselet etter punkt ${hjemmel} er oppgitt sendt ${norskDato(foer.sendt)}, før datoen ${DATOEN_GJELDER[foer.felt]}, ${norskDato(foer.dag)}, slik totalentreprenøren har oppgitt den i påberopelsen.`
+      );
+}
+
+/**
+ * Datoen i påberopelsen når dagen `sendt` er før den, ellers `null`. Et krav i fristen eller
+ * vederlaget (VS-U122) og en påberopelse (#2926) lagt til kan ikke være sendt før den.
+ */
+export function foerDatoenIPaaberopelsen(
+  sendt: unknown,
+  u: Utledning
+): { felt: OppgittDatofelt; dag: string; sendt: string } | null {
   const grunnlag = grunnlagsdatoen(u);
+  if (grunnlag === null) return null;
   const dag = typeof sendt === 'string' ? kalenderdag(sendt) : null;
-  if (grunnlag === null || dag === null || dag >= grunnlag.dag) return null;
-  return avvis(
-    'VARSEL_FOER_GRUNNLAGSDATOEN',
-    `Varselet etter punkt ${hjemmel} er oppgitt sendt ${norskDato(dag)}, før datoen ${DATOEN_GJELDER[grunnlag.felt]}, ${norskDato(grunnlag.dag)}, slik totalentreprenøren har oppgitt den i påberopelsen.`
-  );
+  if (dag === null || dag >= grunnlag.dag) return null;
+  return { ...grunnlag, sendt: dag };
+}
+
+/** VS-U122: et krav i fristen eller vederlaget lagt til er ikke oppgitt sendt før datoen i påberopelsen. */
+function kravetsDato(spor: Spor, sendt: string, u: Utledning): Avvisning | null {
+  if (spor === 'forhold') return null;
+  const foer = foerDatoenIPaaberopelsen(sendt, u);
+  return foer === null
+    ? null
+    : avvis(
+        'KRAV_FOER_GRUNNLAGSDATOEN',
+        `${stor(DET_SOM_RETTES[spor])} er oppgitt sendt ${norskDato(foer.sendt)}, før datoen ${DATOEN_GJELDER[foer.felt]}, ${norskDato(foer.dag)}, slik totalentreprenøren har oppgitt den i påberopelsen. Er datoen i påberopelsen feil, korrigerer du den før du legger til kravet.`
+      );
 }
 
 /**
@@ -405,7 +432,10 @@ function varslerOmForholdet(
   return { varsler: [s.varsler[hjemmel], ...ogsaa].filter((v) => v !== undefined), krav };
 }
 
-/** VS-U59, VS-U60 og VS-U66: det tidligste varselet om forholdet etter hver hjemmel. */
+/**
+ * VS-U59, VS-U60 og VS-U66: det tidligste varselet om forholdet etter hver hjemmel, og det
+ * tidligste kravet i fristen og vederlaget (VS-U122).
+ */
 function korrigeringEtterVarslene(
   k: Extract<Kommando, { type: 'korrigering' }>,
   u: Utledning,
@@ -426,6 +456,19 @@ function korrigeringEtterVarslene(
         `Korrigeringen oppgir at ${DATOEN_GJELDER[felt]} ${norskDato(ny)}, etter at varselet etter punkt ${hjemmel} ble sendt ${norskDato(sendt)}.`
       );
   }
+  // VS-U122 og svaret 13.12 i #2764: også et krav som ikke er et varsel.
+  for (const spor of ['frist', 'vederlag'] as const) {
+    const { krav, kravUtenforRekken } = u.spor[spor];
+    const [sendt = null] = [...krav, ...kravUtenforRekken]
+      .map((x) => datoenSomGjelder(u, x))
+      .filter((d) => d !== null)
+      .sort();
+    if (sendt !== null && ny > sendt)
+      return avvis(
+        'KRAV_FOER_GRUNNLAGSDATOEN',
+        `Korrigeringen oppgir at ${DATOEN_GJELDER[felt]} ${norskDato(ny)}, etter at ${DET_SOM_RETTES[spor]} ble sendt ${norskDato(sendt)}.`
+      );
+  }
   return null;
 }
 
@@ -441,8 +484,8 @@ const detSomRettesHeter = (d: DetSomRettes): string =>
 /**
  * D-7 i BF-50: rettingen av datoen avvises når datoen er den som gjelder, når en varseldato for
  * et varsel om forholdet er før datoen i påberopelsen (MM-U63, VS-U58), og når varselet etter
- * § 32.2 da blir senere enn påberopelsen (VS-U38). Arbeidsvalget i D-7:
- * det samme gjelder en kravdato for et krav som er det første varselet løsningen kjenner (VS-U86).
+ * § 32.2 da blir senere enn påberopelsen (VS-U38). En kravdato før datoen i påberopelsen avvises
+ * som når kravet legges til (VS-U122, #2926).
  * Datoen etter brevets dato avvises i `oppgittDatoEtterBrevet`.
  */
 function kontrollerRettingen(
@@ -479,40 +522,13 @@ function kontrollerRettingen(
       'VARSEL_ETTER_PAABEROPELSEN',
       `Den nye datoen for ${hva}, ${norskDato(ny)}, er før varselet etter punkt 32.2, som er oppgitt sendt ${norskDato(varslet)}. Varselet kan ikke være sendt etter påberopelsen.`
     );
-  const grunnlag = grunnlagsdatoen(u);
-  if (grunnlag === null || ny >= grunnlag.dag) return null;
-  const varsler = VARSLER_OM_FORHOLDET.find((h) => kravetErFoerst(h, d.element, ny, u, regler));
-  return varsler
-    ? avvis(
-        'VARSEL_FOER_GRUNNLAGSDATOEN',
-        `Den nye datoen for ${hva}, ${norskDato(ny)}, er før datoen ${DATOEN_GJELDER[grunnlag.felt]}, ${norskDato(grunnlag.dag)}, slik totalentreprenøren har oppgitt den i påberopelsen. Kravet er det første varselet etter punkt ${varsler} løsningen kjenner.`
-      )
-    : null;
-}
-
-/**
- * VS-U86 punkt 6–10: kravet blir det første varselet etter hjemmelen løsningen kjenner, med datoen
- * `dag` etter rettingen. Et eget varsel med samme eller en tidligere dato går foran, og et annet krav
- * med en tidligere dato, eller med samme dato og foran i lista.
- */
-function kravetErFoerst(
-  hjemmel: VarselOmForholdet,
-  kravet: Pick<Krav, 'id' | 'dokument'>,
-  dag: string,
-  u: Utledning,
-  regler: Regelsett
-): boolean {
-  const { varsler, krav } = varslerOmForholdet(hjemmel, u, regler);
-  const plass = krav.findIndex((k) => k.id === kravet.id);
-  if (plass < 0) return false;
-  const foer = (v: Pick<Krav, 'id' | 'dokument'>, sammeDag: boolean) => {
-    const dato = datoenSomGjelder(u, v);
-    return dato !== null && (dato < dag || (sammeDag && dato === dag));
-  };
-  // Med samme dato går kravet først i lista foran, som `foerstSendt` i utledningen (VS-U117).
-  return (
-    !varsler.some((v) => foer(v, true)) && !krav.some((k, i) => i !== plass && foer(k, i < plass))
-  );
+  const foer = foerDatoenIPaaberopelsen(ny, u);
+  return foer === null
+    ? null
+    : avvis(
+        'KRAV_FOER_GRUNNLAGSDATOEN',
+        `Den nye datoen for ${hva}, ${norskDato(ny)}, er før datoen ${DATOEN_GJELDER[foer.felt]}, ${norskDato(foer.dag)}, slik totalentreprenøren har oppgitt den i påberopelsen.`
+      );
 }
 
 export type OppgittDato = {
@@ -935,6 +951,8 @@ function kravetsNyttelast(
   const { saken: u, dag: sendt } = p;
   const sperre = nyttelastI(k.spor).kravsperre(k, p, sendt ?? brevetsDato);
   if (sperre) return sperre;
+  const foerGrunnlaget = erRegistrering(k) ? kravetsDato(k.spor, k.sendt, u) : null;
+  if (foerGrunnlaget) return foerGrunnlaget;
   const utdypning = utdypningKreves ? kravetsUtdypning(k, regler) : null;
   if (utdypning) return utdypning;
   if (k.spor !== 'frist' || !k.varsel) return null;

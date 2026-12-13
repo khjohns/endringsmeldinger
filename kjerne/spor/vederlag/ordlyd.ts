@@ -43,9 +43,10 @@ export const VEDERLAGSKRAVETS_ORDLYD = {
     justert
       ? `Totalentreprenøren krever at ${post} gjøres opp etter kontraktens enhetspriser, justert etter NS 8407 punkt 34.3.2.`
       : `Totalentreprenøren krever at ${post} gjøres opp etter kontraktens enhetspriser etter NS 8407 punkt 34.3.1.`,
-  varselOmEnhetspriser: 'Varselet om justering av enhetsprisene etter NS 8407 punkt 34.3.3',
+  varselOmEnhetspriser:
+    'Varselet om justering av enhetsprisene etter NS 8407 punkt 34.3.3 første ledd',
   varslerOmEnhetspriser:
-    'Kravet er også varsel om justering av enhetsprisene etter NS 8407 punkt 34.3.3.',
+    'Kravet er også varsel om justering av enhetsprisene etter NS 8407 punkt 34.3.3 første ledd.',
   anslag: (beloep: string) => `Anslaget er ${beloep}. Anslaget er en opplysning og ikke et tilbud.`,
   regningsarbeid: (post: string) =>
     `Totalentreprenøren krever at ${post} gjøres opp som regningsarbeid etter NS 8407 punkt 30 og 34.4.`,
