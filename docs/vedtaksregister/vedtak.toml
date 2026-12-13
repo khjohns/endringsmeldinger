@@ -44569,3 +44569,52 @@ navn = "B"
 tekst = '''
 Løsningen får en egen handling der en part foreslår å endre regelen og motparten samtykker, uten ny kravversjon. Akseptfristen, om forslaget binder, flere forslag samtidig, utført arbeid, rigg og drift og brevtekstene avgjøres før handlingen bygges.'''
 forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U122"
+dato = 2026-12-13
+hvem = "oppdragsgiver"
+kilde = ["#2764"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 13.12 til oppdragsgiver av orkestratoren i tekst, etter vedtaksskillen, som spørsmål 1 i [spørsmålsfila](https://github.com/khjohns/endringsmeldinger/issues/2764#issuecomment-7674014253), med overskriften ordrett: «Et krav som legges til med en dato før datoen i påberopelsen». Bakgrunnen ordrett: «Totalentreprenøren kan legge til et krav om fristforlengelse eller vederlagsjustering som ble sendt utenfor løsningen, også et eldre krav sendt før det siste kravet i sporet. Det eldre kravet blir ikke gjeldende, men datoen regnes med når løsningen avgjør hvilket varsel som kom først (OV-U123 punkt 15, etter OV-U102). Er det ikke registrert et eget varsel med samme eller en tidligere dato, er det første fristkravet det første varselet løsningen kjenner etter punkt 33.4. Når varslingsplikten etter punkt 34.1.2 gjelder, er den første kravversjonen i vederlaget det første varselet etter punkt 34.1.2 (VS-U86 punkt 7–9). Et eget varsel kan ikke være oppgitt sendt før datoen totalentreprenøren har oppgitt i påberopelsen (VS-U58). Datokontrollene leser det samme første varselet som utledningen (VS-U117). En retting av datoen for et krav som er det første varselet, avvises etter D-7 i BF-50. Der står den som arbeidsvalg, men VS-U117 kan være belegget for den (se «Tolkningen» under).» Belegget i spørsmålet, ordrett: «VS-U58: «Et varsel om forholdet, etter punkt 32.2, 33.4, 34.1.2 eller 34.1.3, kan ikke være oppgitt sendt før datoen TE har oppgitt i grunnlagskravet: datoen pålegget ble mottatt, eller datoen TE ble klar over forholdet.»», «VS-U117: «Datokontrollene i VS-U58 og MM-U59 punkt 10 leser det samme første varselet som utledningen etter VS-U86 og VS-U98.»», «OV-U102, som punkt 15 viser til: «Løsningen regner med den når den avgjør hvilket varsel som kom først, som for det første kravet i sporet.»» og «MM-U63: «En rettet varseldato avvises når den er før datoen i påberopelsen av forholdet (VS-U58).»». OV-U123 punkt 15 i belegget, ordrett: «Et krav sendt før totalentreprenørens siste krav i sporet blir ikke gjeldende, men datoen det ble sendt, gjelder som datoen kravet i sporet først ble sendt, etter OV-U102.»'''
+valgt = "B"
+svar = '''
+Oppdragsgiver 13.12, ordrett: «1B, 2A, 3A». «1B» er alternativ B i spørsmål 1, det anbefalte. «2A» og «3A» gjelder ordlyd og står i [språkfila](../sprak.md).'''
+forhold = [{ art = "utvider", vedtak = "vs-u117" }, { art = "utvider", vedtak = "vs-u58" }]
+folge = '''
+Går lenger enn D-7 i [BF-50](../domenetabell/brukerforlop/BF-50.md). Bygges i #2764.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+anbefalt = true
+tekst = '''
+Et krav om fristforlengelse eller vederlagsjustering som legges til som sendt utenfor løsningen, i eller utenfor rekken av kravversjoner, kan ikke være oppgitt sendt før datoen totalentreprenøren har oppgitt i påberopelsen, også når kravet ikke er et varsel. Oppgir totalentreprenøren en tidligere dato, avvises kravet med en melding som nevner begge datoene. Samme dag godtas. Forhold: utvider VS-U117 og VS-U58 til hvert krav som legges til. Går lenger enn D-7 i BF-50.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Et krav om fristforlengelse eller vederlagsjustering som legges til som sendt utenfor løsningen, i eller utenfor rekken av kravversjoner, kan ikke være oppgitt sendt før datoen totalentreprenøren har oppgitt i påberopelsen, når kravet med den datoen blir det første varselet løsningen kjenner etter punkt 33.4, 34.1.2 eller 34.1.3 (VS-U86 punkt 7–9, OV-U123 punkt 15). Oppgir totalentreprenøren en tidligere dato, avvises kravet med en melding som nevner begge datoene. Samme dag godtas. Det er en kontroll av at totalentreprenørens egne datoer kan stemme, ikke en vurdering av om varselet kom i tide. Forhold: presiserer VS-U117 (ellers: utvider VS-U58). Gir D-7 i BF-50 et vedtak å vise til for en retting av kravdatoen.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Et krav som legges til, kontrolleres ikke mot datoen i påberopelsen. Datoen står som totalentreprenørens opplysning, og byggherren kan gjøre gjeldende at den er feil, i et svar eller et innlegg. D-7 i BF-50 blir stående, så en retting av kravdatoen til før datoen i påberopelsen avvises, mens et krav som legges til med den samme datoen, godtas. Forhold: snevrer inn VS-U117 til de egne varslene (ellers: presiserer VS-U58).'''
+forkastet = true
+
+[[gruppe.vedtak.sitat]]
+kilde = "hovedplanen"
+tekst = "Et varsel om forholdet, etter punkt 32.2, 33.4, 34.1.2 eller 34.1.3, kan ikke være oppgitt sendt før datoen TE har oppgitt i grunnlagskravet: datoen pålegget ble mottatt, eller datoen TE ble klar over forholdet."
+
+[[gruppe.vedtak.sitat]]
+kilde = "hovedplanen"
+tekst = "Datokontrollene i VS-U58 og MM-U59 punkt 10 leser det samme første varselet som utledningen etter VS-U86 og VS-U98."
+
+[[gruppe.vedtak.sitat]]
+kilde = "hovedplanen"
+tekst = "Løsningen regner med den når den avgjør hvilket varsel som kom først, som for det første kravet i sporet."
+
+[[gruppe.vedtak.sitat]]
+kilde = "hovedplanen"
+tekst = "En rettet varseldato avvises når den er før datoen i påberopelsen av forholdet (VS-U58)."
