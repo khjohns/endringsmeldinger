@@ -1043,6 +1043,7 @@
   }
   .fil.venter {
     flex-wrap: wrap;
+    row-gap: 2px;
     border-style: dashed;
   }
   .fil .levering {
