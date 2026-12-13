@@ -1,8 +1,6 @@
 /**
- * Påberopelsen av for sent varsel er oppgitt etter et svar byggherren har sendt utenfor løsningen
- * og lagt til som svar, når svaret uttrykkelig sier at varselet kom i tide (VS-U96 punkt 12,
- * OV-U105, #2904). Et lagt til svar som ikke sier noe om varselet, leses med påberopelsen (punkt
- * 9), og en ny påberopelse etter oppgivelsen er et nytt utsagn med sitt eget tidspunkt (punkt 6).
+ * Påberopelsen av for sent varsel etter et svar byggherren har sendt utenfor løsningen og lagt til
+ * som svar (VS-U96 punkt 6, 9 og 12, OV-U105, #2904).
  */
 
 import { randomUUID } from 'node:crypto';
