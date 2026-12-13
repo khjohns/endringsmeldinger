@@ -10949,6 +10949,19 @@ const MUTASJONER: Mutasjon[] = [
       'står bare koden til svaret på kravet',
     ],
   },
+  {
+    id: 'F2764k',
+    feilklasse:
+      'en korrigering til en dato etter et krav som ikke er et varsel, godtas (VS-U122, svaret 13.12 i #2764)',
+    fil: 'kjerne/kommandoer/nyttelast.ts',
+    endringer: [
+      [
+        "for (const spor of ['frist', 'vederlag'] as const) {\n    const { krav, kravUtenforRekken }",
+        'for (const spor of [] as const) {\n    const { krav, kravUtenforRekken }',
+      ],
+    ],
+    mal: ['en korrigering til en dato etter et krav som ikke er et varsel, avvises'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

@@ -432,7 +432,10 @@ function varslerOmForholdet(
   return { varsler: [s.varsler[hjemmel], ...ogsaa].filter((v) => v !== undefined), krav };
 }
 
-/** VS-U59, VS-U60 og VS-U66: det tidligste varselet om forholdet etter hver hjemmel. */
+/**
+ * VS-U59, VS-U60 og VS-U66: det tidligste varselet om forholdet etter hver hjemmel, og det
+ * tidligste kravet i fristen og vederlaget (VS-U122).
+ */
 function korrigeringEtterVarslene(
   k: Extract<Kommando, { type: 'korrigering' }>,
   u: Utledning,
@@ -451,6 +454,19 @@ function korrigeringEtterVarslene(
       return avvis(
         'VARSEL_FOER_GRUNNLAGSDATOEN',
         `Korrigeringen oppgir at ${DATOEN_GJELDER[felt]} ${norskDato(ny)}, etter at varselet etter punkt ${hjemmel} ble sendt ${norskDato(sendt)}.`
+      );
+  }
+  // VS-U122 og svaret 13.12 i #2764: også et krav som ikke er et varsel.
+  for (const spor of ['frist', 'vederlag'] as const) {
+    const { krav, kravUtenforRekken } = u.spor[spor];
+    const [sendt = null] = [...krav, ...kravUtenforRekken]
+      .map((x) => datoenSomGjelder(u, x))
+      .filter((d) => d !== null)
+      .sort();
+    if (sendt !== null && ny > sendt)
+      return avvis(
+        'KRAV_FOER_GRUNNLAGSDATOEN',
+        `Korrigeringen oppgir at ${DATOEN_GJELDER[felt]} ${norskDato(ny)}, etter at ${DET_SOM_RETTES[spor]} ble sendt ${norskDato(sendt)}.`
       );
   }
   return null;

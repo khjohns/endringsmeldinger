@@ -74,6 +74,27 @@ describe('kravet lagt til mot datoen i påberopelsen (VS-U122)', () => {
     expect(s.avvist('TE', KRAVET.frist('2026-09-24'))).toBeNull();
   });
 
+  it('en korrigering til en dato etter et krav som ikke er et varsel, avvises, samme dag godtas (svaret 13.12 i #2764)', () => {
+    const s = sak();
+    s.send('TE', {
+      ...PAABEROPELSE,
+      innhold: { ...PAABEROPELSE.innhold, paalegg_mottatt: '2026-09-20' },
+    });
+    s.send('TE', KRAVET.vederlag('2026-09-22'));
+    const korrigering = (dato: string) => ({
+      type: 'korrigering',
+      gjelder: s.u().datoopplysninger.at(-1)!.id,
+      paalegg_mottatt: dato,
+    });
+    expect(s.avvisning('TE', korrigering('2026-09-29'))).toMatchObject({
+      regel: 'KRAV_FOER_GRUNNLAGSDATOEN',
+      melding: expect.stringMatching(
+        /29\. september 2026.*kravet om vederlagsjustering ble sendt 22\. september 2026/
+      ),
+    });
+    expect(s.avvist('TE', korrigering('2026-09-22'))).toBeNull();
+  });
+
   it('i underkategorien endringsordre er det ingen dato, og kravet kontrolleres ikke (VS-U86)', () => {
     const s = sak();
     s.send('TE', {
