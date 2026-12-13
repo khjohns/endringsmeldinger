@@ -23,6 +23,11 @@ export const innsigelsenOmVarselet = haerdet(
 );
 
 export const SKJEMA = haerdet({
+  /** Brevdataene i hodet på utkastet (system.md, #2178). */
+  brevTil: (nummer: number | null, mottaker: string) =>
+    `${nummer === null ? 'Brev' : `Brev ${nummer}`} til ${mottaker}`,
+  vaarRef: (merking: string) => `Vår ref. ${merking}`,
+  datoVedSending: 'Datoen settes ved sending',
   overskrift: 'Svar på kravet',
   // Omtalen av registrert korrespondanse har datoen i seg (LV-U45).
   /**

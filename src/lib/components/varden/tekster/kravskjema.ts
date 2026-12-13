@@ -84,6 +84,7 @@ export const KRAVSKJEMA = haerdet({
   anslag: 'Anslag',
   anslagHjelp: 'En opplysning, ikke et tilbud.',
   overslag: 'Kostnadsoverslag',
+  overslagKort: 'Overslag',
   overslagHjelp:
     'En opplysning, ikke et tilbud (punkt 30.2). Totalentreprenøren skal varsle byggherren hvis overslaget ser ut til å bli overskredet.',
   pns: 'PNS',
@@ -244,8 +245,11 @@ export const KRAVSKJEMA = haerdet({
   fasteBeloep: 'Faste beløp',
   anslagIkkeKrevd: 'Anslag og overslag, ikke krevd',
   fordelingPns: 'Fordeling på PNS',
-  pnsRad: (faste: number, anslag: number) =>
-    anslag ? `${kroner(faste)} + ${kroner(anslag)} anslått` : kroner(faste),
+  pnsRad: (faste: number, anslag: number) => {
+    if (!anslag) return kroner(faste);
+    const anslaatt = `${kroner(anslag)} anslått`;
+    return faste ? `${kroner(faste)} + ${anslaatt}` : anslaatt;
+  },
   // U-3: veiledningen etter Del II punkt 184 stopper ikke kravet.
   pnsOver: (pns: string[], grense: number) =>
     `${pns.length === 1 ? `PNS ${pns[0]} har` : `PNS ${pns.join(' og ')} har hver`} over ${kroner(grense)}. Ved fakturering etter endringsordren skal endringen da fordeles på PNS-kodene (Del II punkt 184). Byggherren kan velge en annen PNS-kode i endringsordren.`,

@@ -7,6 +7,7 @@
   import type { Part } from '#kjerne/typer.ts';
   import { PARTEN } from '#kjerne/frosset/brevdeler.ts';
   import Utkaststempel from './Utkaststempel.svelte';
+  import { SKJEMA } from './tekster';
 
   let {
     id,
@@ -17,6 +18,8 @@
     merking = null,
     nivaa = 2,
     novalidate = false,
+    vederlagskrav = false,
+    visMerke = true,
     sendes = true,
     merke,
     onsubmit,
@@ -33,6 +36,8 @@
     merking?: string | null;
     nivaa?: 1 | 2;
     novalidate?: boolean;
+    vederlagskrav?: boolean;
+    visMerke?: boolean;
     sendes?: boolean;
     /** Stempelet når brevet ikke sendes herfra, som «Utkast · ikke lagt til». */
     merke?: string;
@@ -53,8 +58,14 @@
   );
 </script>
 
+{#snippet brevdata()}
+  {#if merking}<span>{SKJEMA.vaarRef(merking)}</span>{/if}
+  <span>{SKJEMA.datoVedSending}</span>
+{/snippet}
+
 <form
   class="utkast"
+  class:vederlagskrav
   aria-labelledby={id}
   {novalidate}
   onsubmit={(e) => {
@@ -64,31 +75,29 @@
 >
   <header class="utkasthode">
     <div class="tittelrad">
-      <svelte:element
-        this={`h${nivaa}`}
-        class="tittel"
-        class:bh={avsender === 'BH'}
-        {id}
-        tabindex="-1"
-      >
+      <svelte:element this={`h${nivaa}`} class="tittel" {id} tabindex="-1">
         {#each tittelen as t, i (i)}{#if t.saksnummer}<span class="saksnummer">{t.del}</span
             >{:else}{t.del}{/if}{/each}
       </svelte:element>
-      <Utkaststempel tekst={merke} />
+      {#if visMerke}<Utkaststempel tekst={merke} />{/if}
     </div>
+    <!-- I vederlagskravet er brevdataene foldet sammen under referansene. -->
     <div class="referanser">
       <div class="referansetekst">
-        {#if sendes}<span>{nummer === null ? 'Brev' : `Brev ${nummer}`} til {mottaker}</span>{/if}
+        {#if sendes && !vederlagskrav}<span>{SKJEMA.brevTil(nummer, mottaker)}</span>{/if}
         {@render referanse?.()}
-        {#if sendes}
-          {#if merking}<span>Vår ref. {merking}</span>{/if}
-          <span>Datoen settes ved sending</span>
-        {/if}
+        {#if sendes && !vederlagskrav}{@render brevdata()}{/if}
       </div>
       {#if leselenke}
         <div class="leselenke">{@render leselenke()}</div>
       {/if}
     </div>
+    {#if sendes && vederlagskrav}
+      <details class="brevdata">
+        <summary>{SKJEMA.brevTil(nummer, mottaker)}</summary>
+        <div class="referansetekst">{@render brevdata()}</div>
+      </details>
+    {/if}
   </header>
   {@render children()}
 </form>
@@ -111,15 +120,13 @@
   }
   .tittel {
     margin: 0;
-    font: 600 20px / 1.3 var(--font-brev);
+    font: 600 20px / 1.3 var(--font-sans);
     overflow-wrap: anywhere;
   }
   .saksnummer {
     white-space: nowrap;
   }
-  .tittel.bh {
-    font-family: var(--font-brev-bh);
-  }
+
   .tittel:focus-visible {
     outline: 2px solid var(--control-focus);
     outline-offset: 2px;
@@ -158,5 +165,47 @@
     .tittel {
       grid-row: 2;
     }
+  }
+
+  .vederlagskrav {
+    border: 0;
+    border-radius: 0;
+  }
+  .vederlagskrav .utkasthode {
+    padding: 0 0 var(--spacing-4);
+    border: 0;
+  }
+  .vederlagskrav .tittel {
+    font-size: clamp(22px, 2vw, 27px);
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  .vederlagskrav .referanser {
+    font-size: 14px;
+    flex-wrap: wrap;
+    row-gap: var(--spacing-2);
+  }
+  .vederlagskrav .referansetekst {
+    row-gap: var(--spacing-1);
+  }
+  .vederlagskrav .leselenke {
+    margin: 0;
+  }
+  .brevdata {
+    font-size: 14px;
+    color: var(--ink-3);
+    margin-top: var(--spacing-2);
+  }
+  .brevdata summary {
+    cursor: pointer;
+    width: fit-content;
+    min-height: 28px;
+    color: var(--brand);
+  }
+  .brevdata summary:hover {
+    text-decoration: underline;
+  }
+  .brevdata summary:focus-visible {
+    outline: 2px solid var(--control-focus);
   }
 </style>

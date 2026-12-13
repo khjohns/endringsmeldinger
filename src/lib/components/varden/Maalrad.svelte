@@ -4,6 +4,9 @@
   Avstanden mellom strekene i målet arves fra `--steg` hos kalleren.
 -->
 <script lang="ts" module>
+  /** Det minste mellomrommet mellom to tall under målestokken, i px. */
+  const MELLOMROM = 8;
+
   /** De runde trinnene på målestokken for verdien `stoerst`: fire trinn eller færre (U-2). */
   export function trinnene(stoerst: number): number[] {
     if (stoerst <= 0) return [0];
@@ -68,6 +71,31 @@
     /** Et lag etter det første standpunktet i raden. */
     dempet?: boolean;
   } = $props();
+
+  // Det siste tallet slutter ved kanten og det nest siste begynner ved streken sin, så de kan møtes
+  // når siste trinn ligger nær enden. Da står ikke det nest siste (#2911).
+  let tallene = $state<HTMLElement>();
+  let skjulNestSiste = $state(false);
+  $effect(() => {
+    const rad = tallene;
+    const mer = ende && trinn.length >= 3;
+    if (!rad || !mer) {
+      skjulNestSiste = false;
+      return;
+    }
+    const mal = () => {
+      const tall = rad.querySelectorAll<HTMLElement>(':scope > span > span');
+      const nest = tall[tall.length - 2]!.getBoundingClientRect();
+      const siste = tall[tall.length - 1]!.getBoundingClientRect();
+      skjulNestSiste = siste.width > 0 && nest.right + MELLOMROM > siste.left;
+    };
+    mal();
+    void document.fonts?.ready.then(mal);
+    if (typeof ResizeObserver === 'undefined') return;
+    const observator = new ResizeObserver(mal);
+    observator.observe(rad);
+    return () => observator.disconnect();
+  });
 </script>
 
 {#if navn || verdi !== null}
@@ -87,8 +115,14 @@
 {/if}
 {#if poster}<p class="poster">{poster}</p>{/if}
 {#if trinn.length}
-  <div class="trinn" class:ende aria-hidden="true">
-    {#each trinn as t (t)}<span>{t.toLocaleString('nb-NO')}</span>{/each}
+  <div
+    class="trinn"
+    class:ende
+    class:skjul-nest-siste={skjulNestSiste}
+    aria-hidden="true"
+    bind:this={tallene}
+  >
+    {#each trinn as t (t)}<span><span>{t.toLocaleString('nb-NO')}</span></span>{/each}
   </div>
 {/if}
 
@@ -165,18 +199,22 @@
     color: var(--ink-3);
     white-space: nowrap;
   }
-  .trinn span {
+  .trinn > span {
     flex: 0 0 var(--steg);
   }
-  .trinn span:last-child {
+  .trinn > span:last-child {
     flex: 1 1 0;
   }
   /* Tallet ved enden slutter ved kanten av målet. */
-  .trinn.ende span:last-child {
+  .trinn.ende > span:last-child {
     flex: 0 0 0;
     min-width: 0;
     display: flex;
     justify-content: flex-end;
+  }
+  /* Tallet står for målingen, men vises ikke. */
+  .skjul-nest-siste > span:nth-last-child(2) {
+    visibility: hidden;
   }
   /* Smal skjerm: laget står over dagene (U-5 i BF-45). */
   @media (max-width: 560px) {
@@ -185,7 +223,7 @@
       align-items: flex-start;
     }
     /* Tallene står midt under streken sin, så de ikke går over hverandre ved enden. */
-    .trinn.ende span:not(:first-child, :last-child) {
+    .trinn.ende > span:not(:first-child, :last-child) {
       transform: translateX(-50%);
     }
   }

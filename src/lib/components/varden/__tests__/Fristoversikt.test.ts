@@ -306,9 +306,7 @@ describe('Gjeldende frist og ny frist (U-5, D-9, KA-U77)', () => {
 describe('Siden for fristforlengelsen', () => {
   it('tråden har dagene for hver frist ved kravet, varselet uten dager og akseptfristen ved svaret (U-1, U-8, U-11, U-12)', async () => {
     await vis(BF45.steg, (u) => u.spor.frist.gjeldendeKrav!.dokument);
-    expect(
-      screen.getByRole('heading', { name: 'Fristforlengelse pkt.\u00a033', level: 2 })
-    ).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Fristforlengelse', level: 2 })).toBeTruthy();
     const krav = screen.getByText('Frist 3: 25 dager. Frist 2: 20 dager. Frist 8: 20 dager.');
     expect(krav.closest('li')?.textContent).toContain('Krav om fristforlengelse');
     // Akseptfristen står ved svaret også når raden er lukket (system.md, «Kompakte rader»).
