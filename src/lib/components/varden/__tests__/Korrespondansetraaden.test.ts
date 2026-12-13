@@ -61,7 +61,7 @@ describe('korrespondansen lagt til i tråden (BF-49)', () => {
     ).toBeInTheDocument();
   });
 
-  it('møtereferatet begge sider har lagt til, står én gang i tråden med datoen hver side oppga og hvem som oppga at det er samme korrespondanse (U-10, OV-U132, OV-U134, variant H)', async () => {
+  it('møtereferatet begge sider har lagt til, står én gang i tråden med datoen hver side oppga under siden og hvem som oppga at det er samme korrespondanse (U-10, OV-U132, OV-U134, variant H, designvalget i #2922)', async () => {
     await aapneSom('begge-har-lagt-til-referatet', 'TE');
     const rader = screen
       .getAllByRole('heading', { level: 4, name: /^Referat fra byggemøte 7/ })
@@ -70,24 +70,26 @@ describe('korrespondansen lagt til i tråden (BF-49)', () => {
     const rad = within(rader[0]!);
     expect(
       rad.getByText(
-        /^Møtereferat fra totalentreprenøren, sendt 29\. september 2026 ifølge totalentreprenøren\./
+        'Møtereferat fra totalentreprenøren. Lagt til av begge sider, og totalentreprenøren har oppgitt at det er samme korrespondanse.'
       )
     ).toBeTruthy();
-    expect(
-      rad.getByText(/^Sendt 30\. september 2026 ifølge byggherren\. Også lagt til av byggherren /)
-    ).toBeTruthy();
-    expect(
-      rad.getByText('Totalentreprenøren har oppgitt at det er samme korrespondanse.')
-    ).toBeTruthy();
+    const siden = (navn: string) =>
+      [
+        ...rad
+          .getByText(navn, { selector: '.sidenavn' })
+          .closest('.siden')!
+          .querySelectorAll('.sidelinje'),
+      ].map((p) => p.textContent);
+    expect(siden('Totalentreprenøren')[0]).toBe('Sendt 29. september 2026');
+    expect(siden('Byggherren')).toEqual(['Sendt 30. september 2026', 'Lagt til 1. oktober 2026']);
+    expect(rad.queryByText(/ifølge/)).toBeNull();
   });
 
-  it('møtereferatet begge sider har lagt til, viser vedleggene fra begge registreringene, i én gruppe per side (OV-U132, U-5 i BF-44, designvalget i #2922)', async () => {
+  it('møtereferatet begge sider har lagt til, viser vedleggene fra begge registreringene, under siden som la dem til (OV-U132, U-5 i BF-44, designvalget i #2922)', async () => {
     await aapneSom('begge-har-lagt-til-referatet', 'TE');
     const rad = within(raden('Referat fra byggemøte 7'));
     const te = rad.getByRole('list', { name: 'Vedlegg lagt til av totalentreprenøren' });
     const bh = rad.getByRole('list', { name: 'Vedlegg lagt til av byggherren' });
-    expect(rad.getByText('Lagt til av totalentreprenøren')).toBeInTheDocument();
-    expect(rad.getByText('Lagt til av byggherren')).toBeInTheDocument();
     expect(within(te).getAllByRole('listitem')).toHaveLength(1);
     expect(within(bh).getAllByRole('listitem')).toHaveLength(1);
     expect(te.textContent).not.toBe(bh.textContent);
@@ -101,9 +103,9 @@ describe('korrespondansen lagt til i tråden (BF-49)', () => {
         /^Møtereferat fra totalentreprenøren, sendt 30\. september 2026\. Lagt til av byggherren/
       )
     ).toBeTruthy();
-    expect(rad.queryByText(/Også lagt til av/)).toBeNull();
+    expect(rad.queryByText(/Lagt til av begge sider/)).toBeNull();
     expect(rad.getByRole('list', { name: 'Vedlegg' })).toBeInTheDocument();
-    expect(rad.queryByText(/^Lagt til av byggherren$/)).toBeNull();
+    expect(rad.queryByText('Byggherren', { selector: '.sidenavn' })).toBeNull();
   });
 
   it('byggherren får «Legg til på nytt» for sin registrering, som tråden viser i totalentreprenørens (OV-U133)', async () => {

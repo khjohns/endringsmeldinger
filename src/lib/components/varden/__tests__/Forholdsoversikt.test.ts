@@ -716,7 +716,15 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     expect(screen.getByText(/^Viser til brev 2/)).toBeTruthy();
   });
 
-  it('et tidspunkt og en dato på samme kalenderdag vises samlet uten «ifølge» (U-10 i BF-49, #2624)', () => {
+  const siden = (navn: string) =>
+    [
+      ...screen
+        .getByText(navn, { selector: '.sidenavn' })
+        .closest('.siden')!
+        .querySelectorAll('.sidelinje'),
+    ].map((p) => p.textContent);
+
+  it('et tidspunkt og en dato på samme kalenderdag gir én sendedato over sidene (U-10 i BF-49, #2624, designvalget i #2922)', () => {
     const r: Brevet = {
       ...brev('r1', 1, 'registrert', ['forhold']),
       korrespondansetype: 'e_post',
@@ -740,13 +748,14 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     });
     expect(
       screen.getByText(
-        'E-post fra totalentreprenøren, sendt 30. september 2026. Lagt til av totalentreprenøren 1. oktober 2026.'
+        'E-post fra totalentreprenøren, sendt 30. september 2026. Lagt til av begge sider.'
       )
     ).toBeInTheDocument();
-    expect(screen.getByText('Også lagt til av byggherren 1. oktober 2026.')).toBeInTheDocument();
+    expect(siden('Totalentreprenøren')).toEqual(['Lagt til 1. oktober 2026']);
+    expect(siden('Byggherren')).toEqual(['Lagt til 1. oktober 2026']);
   });
 
-  it('ulike sendedatoer får avsender av opplysningen også når hovedregistreringen mangler sendedato (U-10 i BF-49, #2624)', () => {
+  it('ulike sendedatoer står under siden som oppga dem, også når hovedregistreringen mangler sendedato (U-10 i BF-49, OV-U123 punkt 11, #2624, designvalget i #2922)', () => {
     const r: Brevet = {
       ...brev('r1', 1, 'registrert', ['forhold']),
       korrespondansetype: 'e_post',
@@ -774,10 +783,51 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       venterPaaSvar: false,
       onles: () => {},
     });
-    expect(screen.getByText(/^Sendt 29\. september 2026 ifølge byggherren\./)).toBeInTheDocument();
     expect(
-      screen.getByText(/^Sendt 30\. september 2026 ifølge totalentreprenøren\./)
+      screen.getByText('E-post fra totalentreprenøren. Lagt til av begge sider.')
     ).toBeInTheDocument();
+    expect(siden('Byggherren')).toEqual(['Sendt 29. september 2026', 'Lagt til 1. oktober 2026']);
+    expect(siden('Totalentreprenøren')).toEqual([
+      'Lagt til 1. oktober 2026',
+      'Sendt 30. september 2026',
+      'Lagt til 1. oktober 2026',
+    ]);
+    expect(screen.queryByText(/ifølge/)).toBeNull();
+  });
+
+  // Kilde: designvalget i #2922 («Alle, gruppert»), OV-U132 og U-5 i BF-44: vedleggene fra begge
+  // registreringene, under siden som la dem til, med leveringsteksten ved hver fil.
+  it('motpartens vedlegg står under motpartens side, med leveringsteksten ved filen (#2922)', () => {
+    const r: Brevet = {
+      ...brev('r1', 1, 'registrert', ['forhold']),
+      vedlegg: [{ vedlegg_id: 'a', filnavn: 'a.pdf' }],
+      ogsaaLagtTil: [
+        {
+          id: 'r2',
+          lagtTilAv: 'BH',
+          registrert: '2026-10-01T10:00:00Z',
+          sendt: null,
+          vedlegg: [{ vedlegg_id: 'e', filnavn: 'e.pdf' }],
+        },
+      ],
+    };
+    render(Brevtraad, {
+      brev: [r],
+      spor: 'forhold',
+      dokumentasjon: [],
+      venterPaaSvar: false,
+      onles: () => {},
+      vedleggslevering: new Map([['e', { levert: null, stanset: true }]]),
+    });
+    const filer = (navn: string) =>
+      within(screen.getByRole('list', { name: navn }))
+        .getAllByRole('listitem')
+        .map((li) => li.textContent?.replace(/\s+/g, ' ').trim());
+    expect(filer('Vedlegg lagt til av totalentreprenøren')).toEqual(['a.pdf']);
+    expect(filer('Vedlegg lagt til av byggherren')).toEqual([
+      'e.pdf Leveringen til Catenda er stanset.',
+    ]);
+    expect(screen.queryByRole('list', { name: 'Vedlegg' })).toBeNull();
   });
 
   it('linja viser til registreringen tråden viser, ikke motpartens som står i den (OV-U132)', () => {

@@ -20,7 +20,7 @@
   import Stansetlevering from './Stansetlevering.svelte';
   import {
     flaten,
-    vedleggsgruppene,
+    sidene,
     type Brevet,
     type Brevref,
     type Brevinnholdet,
@@ -374,7 +374,8 @@
     {@const delene = deler.get(b.id) ?? []}
     {@const flate = flaten(delene, spor)}
     {@const ledd = TRAADEN.datolinja(delene, spor, (id) => brevMedId.get(id))}
-    {@const vedlegg = vedleggsgruppene(b, aapen ? Infinity : 2)}
+    {@const vedlegg = aapen ? b.vedlegg : b.vedlegg.slice(0, 2)}
+    {@const felles = registrert ? sidene(b) : []}
     <!-- Datoen er når brevet kom i saken; sendedatoen parten oppgir for et registrert brev står
          i linja under (svar 1 A i #1999). -->
     {@const datoen = b.registrert}
@@ -468,17 +469,35 @@
       {#if utdrag}
         <p class="soekeutdrag">{utdrag.foer}<mark>{utdrag.ord}</mark>{utdrag.etter}</p>
       {/if}
-      {#if registrert || i || datoene.has(b.id) || b.art === 'innlegg' || vedlegg.grupper.length || oeverst || nederst || samme.length}
+      {#if registrert || i || datoene.has(b.id) || b.art === 'innlegg' || b.vedlegg.length || felles.length || oeverst || nederst || samme.length}
         <div class="innhold">
           {#if oeverst && aapen}
             <div class="oeverst" class:eldre-krav={eldreKrav.has(b.id)}>{@render oeverst(b)}</div>
           {/if}
-          {#if registrert}
+          {#if registrert && felles.length}
+            <!-- OV-U132, OV-U134, designvalget i #2922: det hver side oppga og la ved, side om side. -->
+            <p class="datolinje">{TRAADEN.fellesraden(b, felles)}</p>
+            <div class="sidene">
+              {#each felles as side (side.lagtTilAv)}
+                <div class="siden">
+                  <p class="sidenavn">{TRAADEN.siden(side.lagtTilAv)}</p>
+                  {#each side.registreringer as reg, k (k)}
+                    {#each TRAADEN.sidensDatoer(reg, felles) as linje, m (m)}
+                      <p class="sidelinje">{linje}</p>
+                    {/each}
+                  {/each}
+                  {#if side.vedlegg.length}
+                    <ul class="filer" aria-label={TRAADEN.vedleggeneLagtTilAv(side.lagtTilAv)}>
+                      {#each side.vedlegg as fil, k (k)}
+                        {@render filen(fil)}
+                      {/each}
+                    </ul>
+                  {/if}
+                </div>
+              {/each}
+            </div>
+          {:else if registrert}
             <p class="datolinje">{TRAADEN.registrert(b)}</p>
-            <!-- OV-U132, OV-U134, U-10 i BF-49: motpartens registrering av samme korrespondanse. -->
-            {#each b.ogsaaLagtTil as o (o.id)}
-              <p class="datolinje">{TRAADEN.ogsaaLagtTil(o, b)}</p>
-            {/each}
             {#each b.sammeOppgittAv as p (p)}
               <p class="datolinje">{TRAADEN.sammeOppgittAv(p)}</p>
             {/each}
@@ -579,35 +598,16 @@
               </Sitat>
             {/if}
           {/if}
-          {#each vedlegg.grupper as g, n (g.lagtTilAv)}
-            {@const sist = n === vedlegg.grupper.length - 1}
-            <!-- OV-U132, #2922: i en rad begge sider har lagt til, står vedleggene per side. -->
-            <div class="vedleggsgruppe">
-              {#if g.lagtTilAv}<p class="lagt-til-av">
-                  {TRAADEN.vedleggLagtTilAv(g.lagtTilAv)}
-                </p>{/if}
-              <ul
-                class="filer"
-                aria-label={g.lagtTilAv
-                  ? TRAADEN.vedleggeneLagtTilAv(g.lagtTilAv)
-                  : TRAADEN.vedlegg(b)}
-              >
-                {#each g.vedlegg as fil, k (k)}
-                  {@const l = vedleggslevering.get(fil.vedlegg_id)}
-                  {@const venter = l?.levert === null}
-                  <li class="fil" class:venter>
-                    <File size={14} aria-hidden="true" /><span class="navn">{fil.filnavn}</span>
-                    {#if venter}<span class="levering"
-                        >{TRAADEN.vedleggetIkkeLevert(l.stanset)}</span
-                      >{/if}
-                  </li>
-                {/each}
-                {#if sist && vedlegg.flere}
-                  <li class="flere">{TRAADEN.flereVedlegg(vedlegg.flere)}</li>
-                {/if}
-              </ul>
-            </div>
-          {/each}
+          {#if b.vedlegg.length && !felles.length}
+            <ul class="filer" aria-label={TRAADEN.vedlegg(b)}>
+              {#each vedlegg as fil, k (k)}
+                {@render filen(fil)}
+              {/each}
+              {#if vedlegg.length < b.vedlegg.length}
+                <li class="flere">{TRAADEN.flereVedlegg(b.vedlegg.length - vedlegg.length)}</li>
+              {/if}
+            </ul>
+          {/if}
           {@render nederst?.(b, aapen)}
         </div>
       {/if}
@@ -621,6 +621,16 @@
     </li>
   {/each}
 </ol>
+
+<!-- U-5 i BF-44: leveringen står ved filen når vedlegget ikke er levert. -->
+{#snippet filen(fil: Brevet['vedlegg'][number])}
+  {@const l = vedleggslevering.get(fil.vedlegg_id)}
+  {@const venter = l?.levert === null}
+  <li class="fil" class:venter>
+    <File size={14} aria-hidden="true" /><span class="navn">{fil.filnavn}</span>
+    {#if venter}<span class="levering">{TRAADEN.vedleggetIkkeLevert(l.stanset)}</span>{/if}
+  </li>
+{/snippet}
 
 {#snippet oppgittDato(i: Brevinnholdet, avsender: Part)}
   {@const o = i.opplysning}
@@ -1032,14 +1042,27 @@
     line-clamp: 3;
     overflow: hidden;
   }
-  .vedleggsgruppe {
+  .sidene {
     display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--spacing-4) var(--spacing-5);
+  }
+  .siden {
+    display: grid;
+    align-content: start;
     gap: var(--spacing-1);
   }
-  .lagt-til-av {
-    font-size: 12px;
-    font-weight: 500;
+  .sidenavn {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .sidelinje {
+    font-size: 14px;
     color: var(--ink-2);
+  }
+  .siden .filer {
+    margin-top: var(--spacing-1);
   }
   .filer {
     display: flex;

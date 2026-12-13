@@ -2,7 +2,7 @@ import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
 import { kalenderdag } from '#kjerne/format/leser.ts';
 import { KORRESPONDANSETYPEN } from '#kjerne/frosset/tekst.ts';
 import type { Part, Sendemaate, Spor } from '#kjerne/typer.ts';
-import type { Brevet, Brevref, OgsaaLagtTil } from '../lesing';
+import type { Brevet, Brevref, Siden } from '../lesing';
 import { FORHOLDET } from './forholdet';
 import { KORRESPONDANSEN, LEGG_TIL } from './korrespondansen';
 import { brevref } from './felles';
@@ -102,40 +102,60 @@ const TEKSTENE = haerdet({
   registrert: (
     b: Pick<
       Brevet,
-      | 'korrespondansetype'
-      | 'sendemaate'
-      | 'avsender'
-      | 'lagtTilAv'
-      | 'sendt'
-      | 'registrert'
-      | 'ogsaaLagtTil'
+      'korrespondansetype' | 'sendemaate' | 'avsender' | 'lagtTilAv' | 'sendt' | 'registrert'
     >
   ) => {
     const avsender = b.korrespondansetype
       ? `${stor(KORRESPONDANSETYPEN[b.korrespondansetype].ubestemt)} fra ${PARTEN[b.avsender]}`
       : '';
     const dagen = sendedagen(b.sendt);
-    const sendt = dagen
-      ? sendedato(dagen, b.sendemaate, harUlikeSendedatoer(b) ? b.lagtTilAv : undefined)
-      : '';
+    const sendt = dagen ? sendedato(dagen, b.sendemaate) : '';
     const omBrevet = sendt ? (avsender ? `${avsender}, ${sendt}` : stor(sendt)) : avsender;
     return `${omBrevet ? `${omBrevet}. ` : ''}Lagt til av ${PARTEN[b.lagtTilAv]} ${dato(b.registrert)}.`;
   },
-  /**
-   * OV-U132, U-10 i BF-49: motpartens registrering av samme korrespondanse, med datoen motparten
-   * oppga og når den ble lagt til (OV-U123 punkt 11).
-   */
-  ogsaaLagtTil: (o: OgsaaLagtTil, b: Pick<Brevet, 'sendt' | 'ogsaaLagtTil'>) =>
-    (o.sendt && o.sendt !== sendedagen(b.sendt)
-      ? `${stor(sendedato(o.sendt, null, harUlikeSendedatoer(b) ? o.lagtTilAv : undefined))}. `
-      : '') + `Også lagt til av ${PARTEN[o.lagtTilAv]} ${dato(o.registrert)}.`,
   /** OV-U134: hvem som oppga at det er samme korrespondanse. */
   sammeOppgittAv: (p: Part) => `${stor(PARTEN[p])} har oppgitt at det er samme korrespondanse.`,
+  /**
+   * Linja over sidene i en rad begge sider har lagt til (OV-U132, OV-U134, designvalget i #2922):
+   * typen og avsenderen, sendedatoen når sidene oppga samme dag, hvem som la den til og hvem som
+   * oppga at det er samme korrespondanse.
+   */
+  fellesraden: (
+    b: Pick<Brevet, 'korrespondansetype' | 'avsender' | 'sammeOppgittAv'>,
+    sidene: readonly Siden[]
+  ) => {
+    const dagen = sammeSendedag(sidene);
+    const avsender = b.korrespondansetype
+      ? `${stor(KORRESPONDANSETYPEN[b.korrespondansetype].ubestemt)} fra ${PARTEN[b.avsender]}`
+      : '';
+    const sendt = dagen ? sendedato(dagen.dag, dagen.sendemaate) : '';
+    const omBrevet = sendt ? (avsender ? `${avsender}, ${sendt}` : stor(sendt)) : avsender;
+    const lagtTil = sidene.length > 1 ? 'begge sider' : PARTEN[sidene[0]?.lagtTilAv ?? b.avsender];
+    const oppgitt =
+      b.sammeOppgittAv.length > 1
+        ? 'begge sider'
+        : b.sammeOppgittAv[0] && PARTEN[b.sammeOppgittAv[0]];
+    return (
+      `${omBrevet ? `${omBrevet}. ` : ''}Lagt til av ${lagtTil}` +
+      `${oppgitt ? `, og ${oppgitt} har oppgitt at det er samme korrespondanse` : ''}.`
+    );
+  },
+  /** Overskriften over det én side la til, i en rad begge sider har lagt til. */
+  siden: (p: Part) => stor(PARTEN[p]),
+  /**
+   * Det siden oppga om én registrering: sendedatoen når sidene oppga ulike dager (OV-U123 punkt 11),
+   * og når den ble lagt til. Siden står i overskriften over, så linjene sier ikke «ifølge».
+   */
+  sidensDatoer: (r: Siden['registreringer'][number], sidene: readonly Siden[]) => {
+    const dagen = sendedagen(r.sendt);
+    return [
+      ...(dagen && !sammeSendedag(sidene) ? [stor(sendedato(dagen, r.sendemaate))] : []),
+      `Lagt til ${dato(r.registrert)}`,
+    ];
+  },
+  vedleggeneLagtTilAv: (p: Part) => `Vedlegg lagt til av ${PARTEN[p]}`,
   vedlegg: (b: Pick<Brevet, 'nummer'>) =>
     b.nummer === null ? 'Vedlegg' : `Vedlegg til brev ${b.nummer}`,
-  /** Over vedleggene hver side la til, i en rad begge sider har lagt til (OV-U132, #2922). */
-  vedleggLagtTilAv: (p: Part) => `Lagt til av ${PARTEN[p]}`,
-  vedleggeneLagtTilAv: (p: Part) => `Vedlegg lagt til av ${PARTEN[p]}`,
   /** Brevet slik det ble sendt, i høyre kolonne og i raden under 1181 px (U-16). */
   brevet: 'Brevet',
   paaberopelsen: 'Totalentreprenørens påberopelse',
@@ -203,15 +223,25 @@ function relasjonene(d: BrevetISporet, ref: (id: string) => Brevref | undefined)
 
 const sendedagen = (sendt: string | null) => (sendt === null ? null : kalenderdag(sendt));
 
-function harUlikeSendedatoer(b: Pick<Brevet, 'sendt' | 'ogsaaLagtTil'>): boolean {
-  const datoene = new Set([sendedagen(b.sendt), ...b.ogsaaLagtTil.map((o) => o.sendt)]);
-  datoene.delete(null);
-  return datoene.size > 1;
+/**
+ * Sendedagen når hver registrering som har en, oppga samme dag, med sendemåten fra den første som
+ * oppga en. `null` når dagene er ulike, eller ingen oppga en.
+ */
+function sammeSendedag(
+  sidene: readonly Siden[]
+): { dag: string; sendemaate: Sendemaate | null } | null {
+  const alle = sidene.flatMap((s) => s.registreringer);
+  const dagene = new Set(alle.map((r) => sendedagen(r.sendt)));
+  dagene.delete(null);
+  if (dagene.size !== 1) return null;
+  return {
+    dag: [...dagene][0]!,
+    sendemaate: alle.find((r) => r.sendemaate)?.sendemaate ?? null,
+  };
 }
 
-/** Sendedatoen og sendemåten, med parten når datoene er ulike (U-10 i BF-49). */
-const sendedato = (sendt: string, sendemaate: Sendemaate | null, part?: Part) =>
-  `sendt ${dato(sendt)}${sendemaate ? ` ${sendemaaten(sendemaate)}` : ''}${part ? ` ifølge ${PARTEN[part]}` : ''}`;
+const sendedato = (sendt: string, sendemaate: Sendemaate | null) =>
+  `sendt ${dato(sendt)}${sendemaate ? ` ${sendemaaten(sendemaate)}` : ''}`;
 
 export const TRAADEN = {
   ...TEKSTENE,

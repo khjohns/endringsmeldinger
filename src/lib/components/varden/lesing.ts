@@ -159,36 +159,39 @@ export interface OgsaaLagtTil {
   vedlegg: Brevet['vedlegg'];
 }
 
-/** Vedleggene én side la til, i en rad begge sider har lagt til (#2922). */
-export interface Vedleggsgruppen {
-  /** Siden som la til vedleggene, og `null` i en rad med bare én registrering. */
-  lagtTilAv: Part | null;
+/** Én side i en rad begge sider har lagt til (OV-U132, designvalget i #2922). */
+export interface Siden {
+  lagtTilAv: Part;
+  /** Registreringene siden la til, med sendedatoen og sendemåten siden oppga. */
+  registreringer: { registrert: string; sendt: string | null; sendemaate: Sendemaate | null }[];
+  /** Vedleggene siden la til, med leveringen ved hver fil (U-5 i BF-44). */
   vedlegg: Brevet['vedlegg'];
 }
 
 /**
- * Vedleggene raden viser (U-5 i BF-44), i én gruppe per side når begge sider har lagt til
- * korrespondansen (OV-U132, designvalget i #2922). En side uten vedlegg har ingen gruppe. `maks`
- * kutter vedleggene i en lukket rad, og `flere` er resten.
+ * Sidene som har lagt til korrespondansen i raden, med registreringen raden står for først.
+ * Tom for en rad med én registrering.
  */
-export function vedleggsgruppene(
-  b: Pick<Brevet, 'lagtTilAv' | 'vedlegg' | 'ogsaaLagtTil'>,
-  maks = Infinity
-): { grupper: Vedleggsgruppen[]; flere: number } {
-  const sidene = new Map<Part | null, Brevet['vedlegg']>();
+export function sidene(
+  b: Pick<Brevet, 'lagtTilAv' | 'registrert' | 'sendt' | 'sendemaate' | 'vedlegg' | 'ogsaaLagtTil'>
+): Siden[] {
+  if (!b.ogsaaLagtTil.length) return [];
+  const sidene = new Map<Part, Siden>();
   for (const r of [b, ...b.ogsaaLagtTil]) {
-    const side = b.ogsaaLagtTil.length ? r.lagtTilAv : null;
-    sidene.set(side, [...(sidene.get(side) ?? []), ...r.vedlegg]);
+    const siden = sidene.get(r.lagtTilAv) ?? {
+      lagtTilAv: r.lagtTilAv,
+      registreringer: [],
+      vedlegg: [],
+    };
+    siden.registreringer.push({
+      registrert: r.registrert,
+      sendt: r.sendt,
+      sendemaate: 'sendemaate' in r ? r.sendemaate : null,
+    });
+    siden.vedlegg = [...siden.vedlegg, ...r.vedlegg];
+    sidene.set(r.lagtTilAv, siden);
   }
-  let igjen = maks;
-  let flere = 0;
-  const grupper = [...sidene].flatMap(([lagtTilAv, alle]) => {
-    const vedlegg = alle.slice(0, Math.max(igjen, 0));
-    igjen -= vedlegg.length;
-    flere += alle.length - vedlegg.length;
-    return vedlegg.length ? [{ lagtTilAv, vedlegg }] : [];
-  });
-  return { grupper, flere };
+  return [...sidene.values()];
 }
 
 /** Den andre registreringen i en retting, også når den står i et annet spor (U-11 og U-12 i BF-49). */
