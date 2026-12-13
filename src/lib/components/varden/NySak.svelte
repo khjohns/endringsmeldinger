@@ -357,6 +357,7 @@
         merking: kontroll.merking,
         deresRef: $state.snapshot(kontroll.deresRef),
         tittel: kontroll.tittel,
+        rammetekst: $state.snapshot(kontroll.rammetekst),
       };
       return sendForsok({
         sakId: sakId!,

@@ -138,7 +138,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'ForhaandsvistBrev',
     'kommando',
-    'brevtittel brevhode merking deres_ref brevtekst',
+    'brevtittel brevhode merking deres_ref brevtekst rammetekst ledetekster',
     ['kommandoer/skriving.ts:tekstavvik'],
   ],
   [
@@ -188,7 +188,28 @@ export const BREVTEKSTEN: Lesbar[] = [
   ],
   ['Kopimottaker', 'brevtekst', 'navn organisasjon', ['kommandoer/skriving.ts:avvikIBrevhodet']],
   // LV-U100: ordene rundt brevteksten fryses med brevet, og leseren kontrollerer formen.
-  ['format/format.ts', 'skjema', 'RAMMETEKST', ['format/leser.ts:rammetekstI']],
+  [
+    'format/format.ts',
+    'skjema',
+    'RAMMETEKST',
+    ['format/leser.ts:rammetekstI', 'kommandoer/kommando.ts'],
+  ],
+  // MM-U58: brevkontrollen sammenlikner ordene rundt brevteksten med det avsenderen så.
+  ['format/leser.ts', 'rad', 'rammetekstI', ['kommandoer/skriving.ts:forhaandsvistBrev']],
+  ['Avsnitt', 'brevtekst', 'ledetekst', ['kommandoer/skriving.ts:forhaandsvistBrev']],
+  [
+    'Rammetekst',
+    'brevtekst',
+    'avsender mottaker deres vaar dato prosjekt hilsen underskrift kopi',
+    ['kommandoer/skriving.ts:avvikIRammeteksten'],
+  ],
+  ['Hodelinje', 'brevtekst', 'tekst dempet', ['kommandoer/skriving.ts:likeHodelinjer']],
+  [
+    'Referansefelt',
+    'brevtekst',
+    'etikett verdier',
+    ['kommandoer/skriving.ts:likeReferansefelt', 'kommandoer/skriving.ts:avvikIRammeteksten'],
+  ],
   [
     'Journalrad.data',
     'rad',
@@ -230,7 +251,12 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['format/leser.ts:brevtekstI', 'format/leser.ts:manglerBrevhode'],
   ],
   ['format/format.ts', 'skjema', 'BREVTEKST', ['format/leser.ts:brevtekstI']],
-  ['format/leser.ts', 'rad', 'brevtekstI', ['kommandoer/skriving.ts:laastTekst']],
+  [
+    'format/leser.ts',
+    'rad',
+    'brevtekstI',
+    ['kommandoer/skriving.ts:laastTekst', 'kommandoer/skriving.ts:forhaandsvistBrev'],
+  ],
   ['Avsnitt', 'brevtekst', 'laast', ['kommandoer/skriving.ts:laastTekstIAvsnittene']],
   [
     'frosset/brevtekst.ts',

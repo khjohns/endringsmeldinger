@@ -58,6 +58,7 @@ import {
   erRegistrert,
   kalenderdag,
   lesJournal,
+  rammetekstI,
   registrertDato,
   standpunkterISvaret,
 } from '../format/leser.ts';
@@ -83,6 +84,9 @@ import {
   type Avvisning,
   type Beslutningsgrunnlag,
   type Brevhode,
+  type Hodelinje,
+  type Rammetekst,
+  type Referansefelt,
   type Journalrad,
   type Krav,
   type Domenehendelse,
@@ -697,16 +701,20 @@ export const laastTekst = (rad: Journalrad): string[] | null =>
 
 /** Feltene kommandoen bærer fra brevets forhåndsviste rad (MM-U58). */
 export function forhaandsvistBrev(rad: Journalrad): ForhaandsvistBrev | null {
-  const brevtekst = laastTekst(rad);
-  if (brevtekst === null) return null;
+  const avsnitt = brevtekstI(rad);
+  if (avsnitt === null) return null;
   const { brevtittel, merking, deres_ref: deresRef } = rad.data;
   const brevhode = brevhodeI(rad);
+  const ramme = rammetekstI(rad);
   return {
     brevtittel: typeof brevtittel === 'string' ? brevtittel : null,
     ...(brevhode === null ? {} : { brevhode }),
     merking: typeof merking === 'string' ? merking : null,
     deres_ref: Array.isArray(deresRef) ? deresRef : [],
-    brevtekst,
+    brevtekst: laastTekstIAvsnittene(avsnitt) ?? [],
+    ...(ramme === null
+      ? {}
+      : { rammetekst: ramme, ledetekster: avsnitt.map((a) => a.ledetekst ?? null) }),
   };
 }
 
@@ -1046,6 +1054,42 @@ function tekstavvik(
   const hode = avvikIBrevhodet(vist.brevhode, laget.brevhode);
   if (hode) return avvik(hode);
   if (!likeTekstlister(vist.brevtekst, laget.brevtekst)) return avvik('Brevteksten');
+  if (laget.rammetekst) {
+    const ramme = avvikIRammeteksten(vist.rammetekst, laget.rammetekst);
+    if (ramme) return avvik(ramme);
+    if (!likeLedetekster(vist.ledetekster, laget.ledetekster ?? [])) return avvik('Ledetekstene');
+  } else if (vist.rammetekst !== undefined || vist.ledetekster !== undefined)
+    return avvik('Ordene rundt brevteksten');
+  return null;
+}
+
+const likeLedetekster = (vist: (string | null)[] | undefined, laget: (string | null)[]) =>
+  vist !== undefined && vist.length === laget.length && laget.every((t, i) => t === vist[i]);
+
+const likeHodelinjer = (vist: Hodelinje[], laget: Hodelinje[]) =>
+  vist.length === laget.length &&
+  laget.every((l, i) => l.tekst === vist[i].tekst && !!l.dempet === !!vist[i].dempet);
+
+const likeReferansefelt = (vist: Referansefelt | null, laget: Referansefelt | null) =>
+  vist === null || laget === null
+    ? vist === laget
+    : vist.etikett === laget.etikett && likeTekstlister(vist.verdier, laget.verdier);
+
+/**
+ * Delen av ordene rundt brevteksten som avviker (MM-U58, LV-U100). Datoen settes når brevet
+ * sendes og sammenliknes ikke.
+ */
+function avvikIRammeteksten(vist: Rammetekst | undefined, laget: Rammetekst): string | null {
+  if (!vist) return 'Ordene rundt brevteksten';
+  if (!likeHodelinjer(vist.avsender, laget.avsender)) return 'Avsenderen i brevhodet';
+  if (!likeHodelinjer(vist.mottaker, laget.mottaker)) return 'Mottakeren i brevhodet';
+  if (!likeReferansefelt(vist.deres, laget.deres)) return 'Deres ref.';
+  if (!likeReferansefelt(vist.vaar, laget.vaar)) return 'Vår ref.';
+  if (vist.dato.etikett !== laget.dato.etikett) return 'Datofeltet';
+  if (vist.prosjekt !== laget.prosjekt) return 'Prosjektlinjen';
+  if (vist.hilsen !== laget.hilsen) return 'Hilsenen';
+  if (!likeTekstlister(vist.underskrift, laget.underskrift)) return 'Underskriften';
+  if (!likeReferansefelt(vist.kopi, laget.kopi)) return 'Kopilisten';
   return null;
 }
 

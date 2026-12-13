@@ -9,7 +9,7 @@
 
 import { KRAVFORM_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
-import { BREVHODE } from '../format/format.ts';
+import { BREVHODE, RAMMETEKST } from '../format/format.ts';
 import { vedleggsnoekkel } from './vedlegg.ts';
 import {
   DATO,
@@ -30,6 +30,7 @@ import {
   VARSELSPOR,
   erKravpostvarselhjemmel,
   type Brevhode,
+  type Rammetekst,
   type Kravspor,
   type Part,
   type Spor,
@@ -73,6 +74,10 @@ export interface ForhaandsvistBrev {
   merking: string | null;
   deres_ref: string[];
   brevtekst: string[];
+  /** Ordene rundt brevteksten i et brev i format 3 (LV-U100). Datoen settes når brevet sendes. */
+  rammetekst?: Rammetekst;
+  /** Ledeteksten i hvert avsnitt i `brevtekst`, i samme rekkefølge, i format 3 (LV-U100). */
+  ledetekster?: (string | null)[];
 }
 
 /**
@@ -367,6 +372,8 @@ const BREVFELT = {
   merking: { type: ['string', 'null'] },
   deres_ref: { type: 'array', items: TEKST },
   brevtekst: liste(TEKST),
+  rammetekst: RAMMETEKST,
+  ledetekster: { type: 'array', items: { anyOf: [TEKST, { type: 'null' }] } },
 };
 export const BREVFELTENE = Object.keys(BREVFELT);
 /** Varslene i brevet, minst ett (`Varselposten`). */

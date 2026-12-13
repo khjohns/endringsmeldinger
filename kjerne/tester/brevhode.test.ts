@@ -3,7 +3,7 @@ import { forhaandsvistBrev, vurder } from '../kommandoer/skriving.ts';
 import { lesJournal } from '../format/leser.ts';
 import type { Brevhode, Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
-import { KJERNE_I_FORMAT_3, PAABEROPELSE, sak } from './brevsak.ts';
+import { PAABEROPELSE, sak } from './brevsak.ts';
 
 const OPPLYSNINGER: Brevhode = {
   prosjektnavn: 'Skolegården',
@@ -108,7 +108,11 @@ it.each<[string, (hode: Brevhode) => void]>([
     if (!brev) expect.fail('Forutsetning: påberopelsen kan forhåndsvises');
     expect(s.avvisning('TE', { ...PAABEROPELSE, ...brev })).toBeNull();
     endre(innstillinger);
-    expect(s.avvisning('TE', { ...PAABEROPELSE, ...brev })).toMatchObject({
+    // Ordene rundt brevteksten følger det nye hodet, så bare sammenlikningen av brevhodet kan avvise.
+    const nytt = s.visRad('TE', PAABEROPELSE);
+    const rammetekst = nytt && forhaandsvistBrev(nytt)?.rammetekst;
+    if (!rammetekst) expect.fail('Forutsetning: påberopelsen har ord rundt brevteksten');
+    expect(s.avvisning('TE', { ...PAABEROPELSE, ...brev, rammetekst })).toMatchObject({
       regel: 'ANNEN_BREVTEKST',
       melding: expect.stringContaining(felt),
     });
@@ -116,12 +120,7 @@ it.each<[string, (hode: Brevhode) => void]>([
 );
 
 it('fryser ordene rundt brevteksten med brevet, med ledetekstene og datoen det ble skrevet (LV-U100)', () => {
-  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send(
-    'TE',
-    PAABEROPELSE,
-    false,
-    KJERNE_I_FORMAT_3
-  );
+  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE);
   expect(rad.format).toBe(3);
   // LV-U100, med LV-U88 punkt 5 og LV-U91: hele hodet og hilsenen står i brevet slik det ble sendt.
   const forventet = {
@@ -144,12 +143,7 @@ it('fryser ordene rundt brevteksten med brevet, med ledetekstene og datoen det b
 });
 
 it('et sendt brev i format 3 uten ordene rundt brevteksten gjør saken ikke forstått (LV-U100, MM-U2)', () => {
-  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send(
-    'TE',
-    PAABEROPELSE,
-    false,
-    KJERNE_I_FORMAT_3
-  );
+  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE);
   expect(lestBrev(rad).rammetekst).not.toBeNull();
   const uten = structuredClone(rad);
   delete uten.data.rammetekst;

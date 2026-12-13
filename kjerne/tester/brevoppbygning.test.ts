@@ -331,9 +331,13 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     });
   });
 
-  it('leser format 1 og 2, mens den gamle leseren stopper ved en format 2-rad (B-10)', () => {
+  it('leser format 1, 2 og 3, mens en eldre leser stopper ved et nyere format (B-10)', () => {
     const s = sak();
-    const ny = s.send('TE', PAABEROPELSE);
+    const nyest = s.send('TE', PAABEROPELSE);
+    expect(nyest.format).toBe(3);
+    expect(les(nyest)).toMatchObject({ art: 'dokument' });
+    expect(les(nyest, 2)).toMatchObject({ art: 'ukjent', grunn: 'format 3' });
+    const ny = medFormat2(nyest, {});
     const gammel = somFormat1(ny);
     expect(gammel.format).toBe(1);
     expect(gammel.data).not.toHaveProperty('tittelopplysninger');

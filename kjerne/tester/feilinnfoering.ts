@@ -10879,6 +10879,27 @@ const MUTASJONER: Mutasjon[] = [
       'et lagt til svar på kravet som sier at varselet kom i tide, gir opp innsigelsen',
     ],
   },
+  {
+    id: 'F2901a',
+    feilklasse:
+      'brevkontrollen godtar andre ord rundt brevteksten enn avsenderen så (MM-U58, LV-U100, #2901)',
+    fil: 'kjerne/kommandoer/skriving.ts',
+    endringer: [["  if (vist.hilsen !== laget.hilsen) return 'Hilsenen';\n", '']],
+    mal: ['avviser avvik i hilsenen med ANNEN_BREVTEKST'],
+  },
+  {
+    id: 'F2901b',
+    feilklasse:
+      'brevkontrollen godtar andre ledetekster i punktene enn avsenderen så (MM-U58, LV-U100, #2901)',
+    fil: 'kjerne/kommandoer/skriving.ts',
+    endringer: [
+      [
+        "if (!likeLedetekster(vist.ledetekster, laget.ledetekster ?? [])) return avvik('Ledetekstene');",
+        "if (vist.ledetekster === undefined) return avvik('Ledetekstene');",
+      ],
+    ],
+    mal: ['avviser avvik i ledetekstene i punktene med ANNEN_BREVTEKST'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

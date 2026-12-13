@@ -60,6 +60,7 @@
       merking: b.merking,
       deresRef: b.deresRef,
       tittel: b.brevtittel,
+      ...(b.rammetekst === undefined ? {} : { rammetekst: b.rammetekst }),
     };
   }
 </script>
@@ -88,6 +89,7 @@
     deresRef,
     brevhode,
     tittel,
+    rammetekst,
     svarerPaa,
     relasjoner = [],
     lesBrevet,
@@ -170,7 +172,7 @@
   // på nytt (LV-U46, LV-U51).
   let kontrollertTekst: string | null = null;
   $effect.pre(() => {
-    const naa = detSomKontrolleres({ avsnitt, brevhode, merking, deresRef, tittel });
+    const naa = detSomKontrolleres({ avsnitt, brevhode, merking, deresRef, tittel, rammetekst });
     if (kontrollertTekst !== null && naa !== kontrollertTekst) kontrollert = false;
     kontrollertTekst = naa;
   });
@@ -216,7 +218,9 @@
       ? proevIgjen()
       : kjernesak.send(
           kommando,
-          $state.snapshot(kontrollerteFelt({ avsnitt, brevhode, merking, deresRef, tittel }))
+          $state.snapshot(
+            kontrollerteFelt({ avsnitt, brevhode, merking, deresRef, tittel, rammetekst })
+          )
         ));
     if (sendt) onsendt();
     else if (!kjernesak.venterPaa?.(kommando)) onavvist?.();

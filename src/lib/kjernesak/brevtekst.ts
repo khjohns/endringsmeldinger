@@ -9,8 +9,16 @@ import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import { opprettelse as opprett } from '#kjerne/kommandoer/opprettelse.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Kjerne } from '#kjerne/versjon.ts';
-import { brevhodeI, brevtekstI } from '#kjerne/format/leser.ts';
-import type { Avsnitt, Avvisning, Brevhode, Journalrad, Part, Sakskode } from '#kjerne/typer.ts';
+import { brevhodeI, brevtekstI, rammetekstI } from '#kjerne/format/leser.ts';
+import type {
+  Avsnitt,
+  Avvisning,
+  Brevhode,
+  Journalrad,
+  Part,
+  Rammetekst,
+  Sakskode,
+} from '#kjerne/typer.ts';
 
 /**
  * Brevet kjernen lager for kommandoen mot journalen slik den er lastet (B-15):
@@ -32,6 +40,8 @@ export type Brev =
       /** Vår ref. og Deres ref. slik kjernen fryser dem i hodet (LV-U27, LV-U49, U-4 i BF-07). */
       merking: string | null;
       deresRef: string[];
+      /** Ordene rundt brevteksten slik kjernen fryser dem i format 3 (LV-U100). */
+      rammetekst?: Rammetekst;
     }
   | { avvisning: Avvisning };
 
@@ -44,13 +54,22 @@ export const harTekst = (b: Brev | { programfeil: string } | null | undefined): 
 
 /** Feltene som sendes fra det samme brevet som vises i brevkontrollen (MM-U58). */
 export const brevfeltene = (
-  brev: Pick<BrevMedTekst, 'avsnitt' | 'brevtittel' | 'brevhode' | 'merking' | 'deresRef'>
+  brev: Pick<
+    BrevMedTekst,
+    'avsnitt' | 'brevtittel' | 'brevhode' | 'merking' | 'deresRef' | 'rammetekst'
+  >
 ): ForhaandsvistBrev => ({
   brevtittel: brev.brevtittel,
   ...(brev.brevhode === undefined ? {} : { brevhode: brev.brevhode }),
   merking: brev.merking,
   deres_ref: brev.deresRef,
   brevtekst: brev.avsnitt.map((a) => a.laast),
+  ...(brev.rammetekst === undefined
+    ? {}
+    : {
+        rammetekst: brev.rammetekst,
+        ledetekster: brev.avsnitt.map((a) => a.ledetekst ?? null),
+      }),
 });
 
 /**
@@ -140,6 +159,7 @@ export function brevFor(
     brevtittel: typeof rad.data.brevtittel === 'string' ? rad.data.brevtittel : null,
     merking: typeof rad.data.merking === 'string' ? rad.data.merking : null,
     deresRef: Array.isArray(rad.data.deres_ref) ? (rad.data.deres_ref as string[]) : [],
+    rammetekst: rammetekstI(rad) ?? undefined,
   };
   if (!sendes) return brev;
   const medBrev = harTekst(brev) ? { ...kommando, ...brevfeltene(brev) } : kommando;
