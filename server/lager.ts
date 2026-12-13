@@ -56,14 +56,23 @@ export interface Oppdragsrad {
   innhold_sha256: string;
 }
 
+/** Et vedlegg i brevet, med tidspunktet i kvitteringen for dokumentreferansen på topicen. */
+export interface LevertVedlegg {
+  vedlegg_id: string;
+  levert: string | null;
+}
+
 /**
  * `levert` er tidspunktet i kvitteringen for dokumentreferansen på topicen, eller `null` (#764).
+ * Et brev uten dokument, som et registrert brev, har ingen slik kvittering (LV-U11).
+ * `vedlegg` er vedleggene i brevet i brevets rekkefølge, hvert med sin `levert` (#2028).
  * `stanset` er at leveringsjobben er parkert og ikke prøves igjen før driften starter den på
  * nytt (#1046). Ser ikke leseren jobben, er `stanset` `false`.
  */
 export type LagretOppdrag = Oppdragsrad & {
   opprettet: string;
   levert: string | null;
+  vedlegg: LevertVedlegg[];
   stanset: boolean;
 };
 
@@ -111,7 +120,7 @@ export async function lesJournal(
 
 interface LagretOppdragsrad extends Omit<
   LagretOppdrag,
-  'innhold' | 'opprettet' | 'levert' | 'stanset'
+  'innhold' | 'opprettet' | 'levert' | 'vedlegg' | 'stanset'
 > {
   innhold: string;
   opprettet: Date;
@@ -149,11 +158,24 @@ async function lesOppdrag(
         .execute<{ leveringsoppdrag_id: string }>('koe_api.stansede_leveringer')
     ).recordset.map((r) => r.leveringsoppdrag_id)
   );
+  const vedlegg = new Map<string, LevertVedlegg[]>();
+  for (const v of (
+    await foresp().input('sak_id', sql.NVarChar(36), sakId).execute<{
+      leveringsoppdrag_id: string;
+      vedlegg_id: string;
+      levert: Date | null;
+    }>('koe_api.leverte_vedlegg')
+  ).recordset) {
+    const liste = vedlegg.get(v.leveringsoppdrag_id) ?? [];
+    liste.push({ vedlegg_id: v.vedlegg_id, levert: v.levert?.toISOString() ?? null });
+    vedlegg.set(v.leveringsoppdrag_id, liste);
+  }
   return svar.recordset.map((o) => ({
     ...o,
     innhold: JSON.parse(o.innhold) as Record<string, unknown>,
     opprettet: o.opprettet.toISOString(),
     levert: o.levert?.toISOString() ?? null,
+    vedlegg: vedlegg.get(o.id) ?? [],
     stanset: stansede.has(o.id),
   }));
 }

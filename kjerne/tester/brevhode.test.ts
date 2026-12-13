@@ -108,7 +108,11 @@ it.each<[string, (hode: Brevhode) => void]>([
     if (!brev) expect.fail('Forutsetning: påberopelsen kan forhåndsvises');
     expect(s.avvisning('TE', { ...PAABEROPELSE, ...brev })).toBeNull();
     endre(innstillinger);
-    expect(s.avvisning('TE', { ...PAABEROPELSE, ...brev })).toMatchObject({
+    // Ordene rundt brevteksten følger det nye hodet, så bare sammenlikningen av brevhodet kan avvise.
+    const nytt = s.visRad('TE', PAABEROPELSE);
+    const rammetekst = nytt && forhaandsvistBrev(nytt)?.rammetekst;
+    if (!rammetekst) expect.fail('Forutsetning: påberopelsen har ord rundt brevteksten');
+    expect(s.avvisning('TE', { ...PAABEROPELSE, ...brev, rammetekst })).toMatchObject({
       regel: 'ANNEN_BREVTEKST',
       melding: expect.stringContaining(felt),
     });

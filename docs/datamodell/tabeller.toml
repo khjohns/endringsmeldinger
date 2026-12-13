@@ -717,14 +717,18 @@ når referansen står på topicen. Kvitteringen gjelder vedlegget, ikke oppdrage
 et vedlegg et senere brev viser til igjen, leveres ikke på nytt. Raden har leasen,
 oppdraget som leverte og ID-en Catenda ga, og endres ikke. Bare kjøreveien,
 `koe_jobbkjoerer`, kan legge inn en rad. `koe_api.kvitter_levering` kvitterer
-leveringen som fullført først når hvert vedlegg i brevet har en referanse."""
+leveringen som fullført først når hvert vedlegg i brevet har en referanse.
+Kjøretiden har ingen rett på tabellen. Lesingen av saken får vedleggene i hvert
+leveringsoppdrag fra `koe_api.leverte_vedlegg`, under samme lesefilter som
+`koe.leveringskvittering`, og API-et gir dem som `leveringsoppdrag[].vedlegg`, med
+`vedlegg_id` og `levert`, tidspunktet for `dokumentreferanse` eller `null` (#2026, #2028)."""
 lagres_fra = "`koe_api.kvitter_vedlegg`, kalt av jobbkjøreren i `server/jobber.ts`."
 fra_catenda = "Ja, ID-ene er Catendas."
 kan_gjenoppbygges = "nei"
 personopplysninger = "Nei."
 skrivere = ["database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql (`koe_api.kvitter_vedlegg`, innført i `20261020020000_vedleggslevering.sql`, kalt fra `server/jobber.ts`)"]
 funn = []
-belegg = "L 18.10: migrasjonen. K 18.10: `server/tester/levering.test.ts`."
+belegg = "L 18.10: migrasjonen. L 13.12: `database/migrasjoner/20261213100000_leverte_vedlegg.sql`. K 18.10: `server/tester/levering.test.ts`. K 13.12: `server/tester/godkjenner.test.ts`."
 
 [[tabell]]
 navn = "koe.sak_catenda_topic"
