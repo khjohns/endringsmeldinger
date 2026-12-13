@@ -602,7 +602,7 @@ Kvitteringen for hver obligatoriske operasjon i leveringen av et brev (#371 del 
 
 ### `koe.vedleggskvittering`
 
-Kvitteringen for hver operasjon i leveringen av et vedlegg (V-3, del av #790, invariant 7): `dokument` når vedlegget ligger i biblioteket, og `dokumentreferanse` når referansen står på topicen. Kvitteringen gjelder vedlegget, ikke oppdraget, så et vedlegg et senere brev viser til igjen, leveres ikke på nytt. Raden har leasen, oppdraget som leverte og ID-en Catenda ga, og endres ikke. Bare kjøreveien, `koe_jobbkjoerer`, kan legge inn en rad. `koe_api.kvitter_levering` kvitterer leveringen som fullført først når hvert vedlegg i brevet har en referanse.
+Kvitteringen for hver operasjon i leveringen av et vedlegg (V-3, del av #790, invariant 7): `dokument` når vedlegget ligger i biblioteket, og `dokumentreferanse` når referansen står på topicen. Kvitteringen gjelder vedlegget, ikke oppdraget, så et vedlegg et senere brev viser til igjen, leveres ikke på nytt. Raden har leasen, oppdraget som leverte og ID-en Catenda ga, og endres ikke. Bare kjøreveien, `koe_jobbkjoerer`, kan legge inn en rad. `koe_api.kvitter_levering` kvitterer leveringen som fullført først når hvert vedlegg i brevet har en referanse. Kjøretiden har ingen rett på tabellen. Lesingen av saken får vedleggene i hvert leveringsoppdrag fra `koe_api.leverte_vedlegg`, under samme lesefilter som `koe.leveringskvittering`, og API-et gir dem som `leveringsoppdrag[].vedlegg`, med `vedlegg_id` og `levert`, tidspunktet for `dokumentreferanse` eller `null` (#2026, #2028).
 
 | Felt | Innhold |
 | --- | --- |
@@ -615,7 +615,7 @@ Kvitteringen for hver operasjon i leveringen av et vedlegg (V-3, del av #790, in
 | Personopplysninger | Nei. |
 | Skrives av | database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql (`koe_api.kvitter_vedlegg`, innført i `20261020020000_vedleggslevering.sql`, kalt fra `server/jobber.ts`) |
 | Funn | — |
-| Belegg | L 18.10: migrasjonen. K 18.10: `server/tester/levering.test.ts`. |
+| Belegg | L 18.10: migrasjonen. L 13.12: `database/migrasjoner/20261213100000_leverte_vedlegg.sql`. K 18.10: `server/tester/levering.test.ts`. K 13.12: `server/tester/godkjenner.test.ts`. |
 
 ### `koe.sak_catenda_topic`
 

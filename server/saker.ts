@@ -197,6 +197,7 @@ export async function sakssvar(
         innhold_sha256: o.innhold_sha256,
         opprettet: o.opprettet,
         levert: o.levert,
+        vedlegg: o.vedlegg,
         stanset: o.stanset,
       })),
       catenda_lenke: avh.sakslenke
