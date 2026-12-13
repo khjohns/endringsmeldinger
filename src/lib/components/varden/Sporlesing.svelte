@@ -54,6 +54,7 @@
     datolinjene,
     kunnskapsdatoTilbudt,
     leveringene,
+    vedleggsleveringene,
     type Brevet,
     type Sideprops,
   } from './lesing';
@@ -151,6 +152,7 @@
   const tomt = $derived(spor !== 'forhold' && betegnelser[spor] === 'ingen_varsel_eller_krav');
   const fristtabell = $derived(fristtabellen(kjernesak, sakslenke));
   const levering = $derived(leveringene(kjernesak.sak?.leveringsoppdrag ?? []));
+  const vedleggslevering = $derived(vedleggsleveringene(kjernesak.sak?.leveringsoppdrag ?? []));
   // Under 1181 px står brevet i raden i tråden, og ellers i høyre kolonne (U-16 i BF-44).
   const smalt = medietreff(SMAL);
   const smal = $derived(smalt.treff);
@@ -912,6 +914,7 @@
       handling={vedBrevene}
       brevet={lestBrevet}
       {levering}
+      {vedleggslevering}
       {traadlenkene}
       merknad={tomt ? tomtHode : undefined}
       varselblokk={iBlokken.length || bareLeggeTil ? varselblokk : undefined}

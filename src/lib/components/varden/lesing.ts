@@ -49,6 +49,7 @@ import type {
   Svar,
   Utfall,
   Varselhjemmel,
+  Vedlegg,
 } from '#kjerne/typer.ts';
 import { SPOR } from '#kjerne/typer.ts';
 import type { Korrespondansekategori } from './tekster/typer';
@@ -113,8 +114,8 @@ export interface Brevet {
   avsnitt: Avsnitt[] | null;
   /** Beskrivelsen den som la brevet til, oppga (OV-U16, OV-U79), og `null` for et brev sendt herfra. */
   beskrivelse: string | null;
-  /** Filnavnene på vedleggene brevet binder, i brevets rekkefølge (LV-U14). */
-  vedlegg: string[];
+  /** Vedleggene brevet binder, med ID-en og filnavnet, i brevets rekkefølge (LV-U14). */
+  vedlegg: Pick<Vedlegg, 'vedlegg_id' | 'filnavn'>[];
   /** Bestemmelsene for varslene i brevet, tom for et brev uten varsel (OV-U25, VS-U48, VS-U52). */
   varselhjemler: Varselhjemmel[];
   /**
@@ -259,7 +260,7 @@ function lesBrevene(u: Utledning): Brevet[] {
         avsnitt: d.brevtekst,
         // OV-U79: også et varsel, krav eller svar lagt til har beskrivelsen (krav fra #2074 i #807).
         beskrivelse: d.beskrivelse,
-        vedlegg: d.dokumentasjon.map((v) => v.filnavn),
+        vedlegg: d.dokumentasjon.map(({ vedlegg_id, filnavn }) => ({ vedlegg_id, filnavn })),
         varselhjemler: d.utsagn.flatMap((x) => (x.art === 'varsel' ? [x.hjemmel] : [])),
         svarPaaVarselet: Object.fromEntries(
           d.svar.filter((s) => varselsvar.has(s.id)).map((s) => [s.spor, svaretGjelder(s).del])
@@ -962,6 +963,8 @@ export interface Sideprops {
   brevet?: Snippet<[Brevet]>;
   /** Leveringen av brevene sendt herfra til Catenda (`leveringene`). */
   levering?: ReadonlyMap<string, Leveringen>;
+  /** Leveringen av vedleggene til Catenda, etter vedleggets ID (`vedleggsleveringene`). */
+  vedleggslevering?: ReadonlyMap<string, Leveringen>;
   /** Det som står i hodet på siden under overskriften, som et spor uten varsel eller krav (U-2 i BF-51). */
   merknad?: Snippet;
   /** Blokken «Varsler du kan sende» under tidslinja på siden for vederlaget (U-1 i BF-52). */
@@ -979,8 +982,8 @@ export type Leveringen = { levert: string | null; stanset: boolean };
 /**
  * Leveringen av hvert brev sendt herfra, etter brevets ID (G-5 i BF-44). Kvitteringen kommer etter
  * at vedleggene er levert (`server/jobber.ts`). Et brev uten leveringsoppdrag, som i demoruta, står
- * ikke i lista, og heller ikke et registrert brev, som ikke har noe dokument og ikke får `levert`
- * (#2026).
+ * ikke i lista. Korrespondanse sendt utenfor løsningen blir ikke et eget dokument (LV-U87 punkt 9),
+ * så oppdraget har ikke noe filnavn og står heller ikke her; vedleggene står i `vedleggsleveringene`.
  */
 export const leveringene = (
   oppdrag: readonly {
@@ -995,6 +998,31 @@ export const leveringene = (
       .filter((o) => o.filnavn !== null)
       .map((o) => [o.event_id, { levert: o.levert, stanset: o.levert === null && o.stanset }])
   );
+
+/**
+ * Leveringen av hvert vedlegg til Catenda, etter vedleggets ID (U-5 i BF-44, #2028), også i et
+ * registrert brev. Vedlegget leveres én gang, med det første brevet som har det, så det er stanset
+ * bare når hvert oppdrag med vedlegget er stanset. Et vedlegg uten oppdrag, som i demoruta, står ikke
+ * i lista.
+ */
+export function vedleggsleveringene(
+  oppdrag: readonly {
+    stanset: boolean;
+    vedlegg: readonly { vedlegg_id: string; levert: string | null }[];
+  }[]
+): ReadonlyMap<string, Leveringen> {
+  const kart = new Map<string, Leveringen>();
+  for (const o of oppdrag)
+    for (const v of o.vedlegg) {
+      const foer = kart.get(v.vedlegg_id);
+      const levert = v.levert ?? foer?.levert ?? null;
+      kart.set(v.vedlegg_id, {
+        levert,
+        stanset: levert === null && o.stanset && (foer?.stanset ?? true),
+      });
+    }
+  return kart;
+}
 
 /**
  * Innholdet i et brev i tråden om forholdet, som i prototypen `grunnlagsoversikt.html`: TEs

@@ -23,7 +23,12 @@ import {
   varsleneIKravene,
 } from '#lib/components/varden/vederlagsoversikt.ts';
 import { trinnene } from '#lib/components/varden/Maalrad.svelte';
-import { brevene, leveringene, type Brevet } from '#lib/components/varden/lesing.ts';
+import {
+  brevene,
+  leveringene,
+  vedleggsleveringene,
+  type Brevet,
+} from '#lib/components/varden/lesing.ts';
 import { FRISTEN, VEDERLAGET } from '#lib/components/varden/tekster/index.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 
@@ -315,13 +320,55 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     );
   });
 
-  it('et registrert brev uten dokument og et brev uten oppdrag står ikke i leveringene (#2026)', () => {
-    expect([
-      ...leveringene([
-        { event_id: 'a', filnavn: 'K201-KOE-001-01.pdf', levert: null, stanset: false },
-        { event_id: 'b', filnavn: null, levert: null, stanset: false },
-      ]),
-    ]).toEqual([['a', { levert: null, stanset: false }]]);
+  // Kilde: LV-U87 punkt 9 og designdelen: korrespondanse sendt utenfor løsningen blir ikke et eget
+  // dokument, og visningen sier ikke at levering av brevet mangler. Vedleggene leveres (#2028).
+  it('et registrert brev uten dokument har ingen levering av brevet, men vedleggene står i vedleggsleveringene (#2026)', () => {
+    const oppdrag = [
+      {
+        event_id: 'a',
+        filnavn: 'K201-KOE-001-01.pdf',
+        levert: null,
+        stanset: false,
+        vedlegg: [{ vedlegg_id: 'v-1', levert: null }],
+      },
+      {
+        event_id: 'b',
+        filnavn: null,
+        levert: null,
+        stanset: false,
+        vedlegg: [{ vedlegg_id: 'v-2', levert: '2026-10-08T08:05:00Z' }],
+      },
+    ];
+    expect([...leveringene(oppdrag)]).toEqual([['a', { levert: null, stanset: false }]]);
+    expect([...vedleggsleveringene(oppdrag)]).toEqual([
+      ['v-1', { levert: null, stanset: false }],
+      ['v-2', { levert: '2026-10-08T08:05:00Z', stanset: false }],
+    ]);
+  });
+
+  // Kilde: kvitteringen gjelder vedlegget, ikke oppdraget (`20261020020000_vedleggslevering.sql`):
+  // vedlegget leveres med det første brevet som har det, og LV-U16 for stansen.
+  it('et vedlegg i to brev er levert når ett av dem leverte det, og stanset bare når begge oppdragene er stanset', () => {
+    const med = (stanset: boolean, levert: string | null = null) => ({
+      stanset,
+      vedlegg: [{ vedlegg_id: 'v', levert }],
+    });
+    expect(vedleggsleveringene([med(true), med(false)]).get('v')).toEqual({
+      levert: null,
+      stanset: false,
+    });
+    expect(vedleggsleveringene([med(false), med(true)]).get('v')).toEqual({
+      levert: null,
+      stanset: false,
+    });
+    expect(vedleggsleveringene([med(true), med(true)]).get('v')).toEqual({
+      levert: null,
+      stanset: true,
+    });
+    expect(vedleggsleveringene([med(true, '2026-10-08T08:05:00Z'), med(true)]).get('v')).toEqual({
+      levert: '2026-10-08T08:05:00Z',
+      stanset: false,
+    });
   });
 
   it('en levert levering er ikke stanset, også når jobben for topicen er parkert (LV-U16)', () => {

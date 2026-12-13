@@ -16,7 +16,7 @@ import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Spor } from '#kjerne/typer.ts';
 import { brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
 import Brevtraad from '#lib/components/varden/Brevtraad.svelte';
-import { brevene, flaten, type Brevet } from '#lib/components/varden/lesing.ts';
+import { brevene, flaten, type Brevet, type Leveringen } from '#lib/components/varden/lesing.ts';
 import { TRAADEN, brevref, dagerIgjen } from '#lib/components/varden/tekster/index.ts';
 
 afterEach(cleanup);
@@ -201,12 +201,20 @@ describe('datolinja og flaten (#2560)', () => {
 });
 
 describe('raden i tråden (#2560)', () => {
-  async function traaden(vist: (u: Utledning, alle: Brevet[]) => string | null) {
+  async function traaden(
+    vist: (u: Utledning, alle: Brevet[]) => string | null,
+    vedleggslevering?: ReadonlyMap<string, Leveringen>
+  ) {
     const u = await utledning([PAABEROPELSE, FRISTKRAVET]);
     const alle = brevene(u);
     const krav = alle.find((b) => b.id === u.spor.frist.gjeldendeKrav!.dokument)!;
     const brev = alle.map((b) =>
-      b === krav ? { ...b, vedlegg: ['a.pdf', 'b.pdf', 'c.pdf', 'd.pdf'] } : b
+      b === krav
+        ? {
+            ...b,
+            vedlegg: ['a', 'b', 'c', 'd'].map((x) => ({ vedlegg_id: x, filnavn: `${x}.pdf` })),
+          }
+        : b
     );
     render(Brevtraad, {
       brev,
@@ -216,9 +224,35 @@ describe('raden i tråden (#2560)', () => {
       venterPaaSvar: false,
       onles: () => {},
       vist: vist(u, alle),
+      ...(vedleggslevering ? { vedleggslevering } : {}),
     });
     return within(screen.getByRole('list', { name: 'Brevene, nyeste først' }));
   }
+
+  // Kilde: U-5 i BF-44 og prototypen `vederlagsoversikt.html` v3, brev 6: et vedlegg som ikke er
+  // levert, sier det ved filen; et levert vedlegg har ingen tekst. LV-U16 for stansen, og ordet
+  // «Catenda» etter språkfila.
+  it('et vedlegg som ikke er levert til Catenda, sier det ved filen, og et stanset vedlegg sier at leveringen er stanset (#2028)', async () => {
+    const traad = await traaden(
+      (u) => u.spor.frist.gjeldendeKrav!.dokument,
+      new Map([
+        ['a', { levert: '2026-10-08T08:05:00Z', stanset: false }],
+        ['b', { levert: null, stanset: false }],
+        ['c', { levert: null, stanset: true }],
+      ])
+    );
+    const filer = traad.getByRole('list', { name: /^Vedlegg til brev/ });
+    expect(
+      within(filer)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent?.replace(/\s+/g, ' ').trim())
+    ).toEqual([
+      'a.pdf',
+      'b.pdf Ikke bekreftet levert til Catenda ennå.',
+      'c.pdf Leveringen til Catenda er stanset.',
+      'd.pdf',
+    ]);
+  });
 
   it('resultat 6: en lukket rad viser høyst to vedlegg og «+ N vedlegg» for resten, og det åpne brevet viser alle', async () => {
     const lukket = await traaden(() => null);
@@ -299,7 +333,7 @@ describe('søk og navigasjon i brevtråden (#2561)', () => {
         ...krav!,
         avsnitt: [{ gjelder: 'frist', laast: 'Den frosne fristteksten nevner pelingen.' }],
       },
-      { ...svar!, vedlegg: ['Pelingsrapport.pdf'] },
+      { ...svar!, vedlegg: [{ vedlegg_id: 'p', filnavn: 'Pelingsrapport.pdf' }] },
     ];
     const props = {
       brev,
