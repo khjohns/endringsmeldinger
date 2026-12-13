@@ -1,7 +1,8 @@
 <!--
   Brevtråden, felles for sidene for forholdet, vederlaget og fristen (#1898, system.md «Brevene»):
-  brevene nyest først, med parten i ringen, datoen, hva brevet er og brevnummeret, og en kortere rad
-  for registrert korrespondanse (U-5 og U-8 i BF-44). Kalleren velger brevene med `brevITraaden`.
+  brevene nyest først, med parten i ringen, datoen, hva brevet er og brevnummeret, i én radform for
+  alle oppføringene (U-5 og U-8 i BF-44, system.md «Brevtråden, versjon 3»). Kalleren velger brevene
+  med `brevITraaden`.
   «Les brevet» viser brevet slik det ble sendt i høyre kolonne, og under 1181 px i raden (U-16).
   Handlingen står ved brevet den svarer på. Under hodet på et brev om forholdet står TEs
   beskrivelse og datoen TE oppgir, eller byggherrens standpunkter med lagene brevet ga dem (OV-U32)
@@ -26,15 +27,7 @@
     type Datolinjene,
     type Leveringen,
   } from './lesing';
-  import {
-    FORHOLDET,
-    INNLEGGET,
-    LEGG_TIL,
-    TRAADEN,
-    VEDERLAGET,
-    brevref,
-    kortDatoMedAar,
-  } from './tekster';
+  import { FORHOLDET, LEGG_TIL, TRAADEN, VEDERLAGET, kortDatoMedAar } from './tekster';
 
   let {
     brev,
@@ -144,10 +137,6 @@
     traadlenkene?: Snippet;
   } = $props();
   const uid = $props.id();
-
-  /** Teksten parten skrev i innlegget, som følger henvisningen i brevet (MM-U47 punkt 2). */
-  const partensTekst = (b: Brevet) =>
-    (b.avsnitt ?? []).flatMap((a) => a.utdypning?.trim() || []).join('\n\n');
 
   const nyestFoerst = $derived(brev.map((b, n) => ({ b, n })).reverse());
   /** Påberopelsen og svaret viser forklaringene side om side mens ett av dem leses. */
@@ -372,15 +361,26 @@
     {@const sammenlign = !aapen && !!i && !utdrag && sammenlignes.has(b.id)}
     {@const delene = deler.get(b.id) ?? []}
     {@const flate = flaten(delene, spor)}
-    {@const ledd = TRAADEN.datolinja(delene, spor, (id) => brevMedId.get(id))}
-    {@const vedlegg = aapen ? b.vedlegg : b.vedlegg.slice(0, 2)}
+    <!-- MM-U47 punkt 2: brevet innlegget viser til, også når registreringen står i motpartens. -->
+    {@const ledd = [
+      ...(b.art === 'innlegg'
+        ? [
+            TRAADEN.innlegget(
+              brev.find(
+                (x) => x.id === b.viserTil || x.ogsaaLagtTil.some((o) => o.id === b.viserTil)
+              )
+            ),
+          ]
+        : []),
+      ...TRAADEN.datolinja(delene, spor, (id) => brevMedId.get(id)),
+    ]}
+    {@const stansede = b.vedlegg.filter((v) => vedleggslevering.get(v.vedlegg_id)?.stanset).length}
     <!-- Datoen er når brevet kom i saken; sendedatoen parten oppgir for et registrert brev står
          i linja under (svar 1 A i #1999). -->
     {@const datoen = b.registrert}
     <li
       class="brevrad"
-      class:kompakt={registrert}
-      class:lukket={!aapen && !sammenlign}
+      class:lukket={(!aapen || registrert) && !sammenlign}
       class:eldre={!!fulgt}
       class:valgt
       class:treff={treff.has(b.id)}
@@ -427,53 +427,45 @@
                         type="button"
                         class="brevlenke"
                         tabindex={fokusertRad === b.id ? 0 : -1}
-                        onclick={() => hoppTilBrev(l.brev.id)}>{brevref(l.brev)}</button
-                      >{:else}{brevref(l.brev)}{/if}{:else if l.sterk}<span class="gjelder"
-                      >{l.tekst}</span
+                        onclick={() => hoppTilBrev(l.brev.id)}
+                        >{TRAADEN.kortref(l.brev, brev)}</button
+                      >{:else}{TRAADEN.kortref(l.brev, brev)}{/if}{:else if l.sterk}<span
+                      class="gjelder">{l.tekst}</span
                     >{:else}{l.tekst}{/if}{/each}</span
               >{/each}{#if uleste.has(b.id)}<span class="ulest"
                 ><span aria-hidden="true">{SKILLE}</span>{TRAADEN.ulest}</span
               >{/if}</span
           >
         </p>
-        <span class="meta">
-          {#if registrert}
-            <!-- U-10 og U-11 i BF-49: kategorien, og merket så lenge den står som dokumentasjon. -->
-            <span
-              >{dokumentasjon.includes(b.id)
-                ? TRAADEN.dokumentasjon
-                : LEGG_TIL.merke[b.kategori ?? 'dokumentasjon']}</span
-            >
-            {#if b.ikkeFyltUt && !b.rettetAv}<span class="merke">{LEGG_TIL.ikkeFyltUt}</span>{/if}
-          {/if}
-          {#if b.art === 'innlegg'}<span>{INNLEGGET.merke}</span>{/if}
-          {#if brevbetjening}
-            <span class="les" class:alltid={valgt} aria-hidden="true">{brevbetjening}</span>
-          {/if}
-          {#if flate === 'enige'}
-            <svg
-              class="enighetsmerke"
-              aria-hidden="true"
-              viewBox="0 0 20 20"
-              width="18"
-              height="18"
-            >
-              <circle cx="10" cy="10" r="10" fill="currentColor" />
-              <path d="m5 10 3.5 3.5L15 6.5" fill="none" stroke="var(--surface)" stroke-width="2" />
-            </svg>
-          {/if}
-        </span>
+        <!-- Høyre side av tittelraden er plassen for haken alene (system.md, «Brevtråden, versjon 3»). -->
+        {#if flate === 'enige'}
+          <svg class="enighetsmerke" aria-hidden="true" viewBox="0 0 20 20" width="18" height="18">
+            <circle cx="10" cy="10" r="10" fill="currentColor" />
+            <path d="m5 10 3.5 3.5L15 6.5" fill="none" stroke="var(--surface)" stroke-width="2" />
+          </svg>
+        {/if}
       </div>
-      {#if utdrag}
-        <p class="soekeutdrag">{utdrag.foer}<mark>{utdrag.ord}</mark>{utdrag.etter}</p>
+      {#if utdrag && !(utdrag.vedlegg && aapen)}
+        <p class="soekeutdrag">
+          {utdrag.vedlegg ? TRAADEN.vedleggstreff : ''}{utdrag.foer}<mark>{utdrag.ord}</mark
+          >{utdrag.etter}
+        </p>
       {/if}
-      {#if registrert || i || datoene.has(b.id) || b.art === 'innlegg' || b.vedlegg.length || oeverst || nederst || samme.length}
+      {#if registrert || i || datoene.has(b.id) || b.vedlegg.length || oeverst || nederst || samme.length}
         <div class="innhold">
           {#if oeverst && aapen}
             <div class="oeverst" class:eldre-krav={eldreKrav.has(b.id)}>{@render oeverst(b)}</div>
           {/if}
           {#if registrert}
-            <p class="datolinje">{TRAADEN.registrert(b)}</p>
+            <!-- U-10 og U-11 i BF-49: kategorien først, og merket så lenge den står som dokumentasjon. -->
+            <p class="om">
+              <b
+                >{dokumentasjon.includes(b.id)
+                  ? TRAADEN.dokumentasjon
+                  : LEGG_TIL.merke[b.kategori ?? 'dokumentasjon']}</b
+              ><span aria-hidden="true">{SKILLE}</span>{TRAADEN.registrert(b)}
+              {#if b.ikkeFyltUt && !b.rettetAv}<span class="merke">{LEGG_TIL.ikkeFyltUt}</span>{/if}
+            </p>
             <!-- OV-U132, OV-U134, U-10 i BF-49: motpartens registrering av samme korrespondanse. -->
             {#each b.ogsaaLagtTil as o (o.id)}
               <p class="datolinje">{TRAADEN.ogsaaLagtTil(o, b)}</p>
@@ -564,23 +556,16 @@
               >
             </div>
           {/if}
-          {#if b.art === 'innlegg'}
-            <!-- MM-U47 punkt 2: brevet innlegget viser til, også i en lukket rad, og teksten parten
-                 skrev når brevet er åpent. -->
-            {@const til = brev.find(
-              (x) => x.id === b.viserTil || x.ogsaaLagtTil.some((o) => o.id === b.viserTil)
-            )}
-            {@const tekst = aapen ? partensTekst(b) : ''}
-            {#if til}<p class="datolinje">{INNLEGGET.viserTilBrev(til)}</p>{/if}
-            {#if tekst}
-              <Sitat>
-                <p class="utdrag">«{tekst}»</p>
-              </Sitat>
+          {#if b.vedlegg.length && !aapen}
+            <p class="om vedleggstall">
+              <File size={14} aria-hidden="true" />{TRAADEN.antallVedlegg(b.vedlegg.length)}
+            </p>
+            {#if stansede}
+              <p class="om">{TRAADEN.vedleggStanset(stansede, b.vedlegg.length)}</p>
             {/if}
-          {/if}
-          {#if b.vedlegg.length}
+          {:else if b.vedlegg.length}
             <ul class="filer" aria-label={TRAADEN.vedlegg(b)}>
-              {#each vedlegg as fil, k (k)}
+              {#each b.vedlegg as fil, k (k)}
                 {@const l = vedleggslevering.get(fil.vedlegg_id)}
                 {@const venter = l?.levert === null}
                 <li class="fil" class:venter>
@@ -589,9 +574,6 @@
                     >{/if}
                 </li>
               {/each}
-              {#if vedlegg.length < b.vedlegg.length}
-                <li class="flere">{TRAADEN.flereVedlegg(b.vedlegg.length - vedlegg.length)}</li>
-              {/if}
             </ul>
           {/if}
           {@render nederst?.(b, aapen)}
@@ -858,27 +840,6 @@
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  /* «Les brevet» står bare ved pekeren og fokus, men kan alltid nås med tastaturet. */
-  .les:not(.alltid) {
-    opacity: 0;
-  }
-  .brevrad:hover .les,
-  .brevrad:focus-within .les {
-    opacity: 1;
-  }
-  /* Uten peker kommer «Les brevet» aldri fram, så det tar ingen plass, og tittelen får bredden
-     fram til haken eller kanten av raden (#2911). */
-  @media (max-width: 560px), (hover: none) {
-    .les:not(.alltid) {
-      display: none;
-    }
-    .rad:not(:has(.meta > :not(.les:not(.alltid)))) {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .rad:not(:has(.meta > :not(.les:not(.alltid)))) .meta {
-      display: none;
-    }
-  }
   .brevrad + .brevrad.gjeldende,
   .brevrad.gjeldende + .brevrad {
     border-top: 1px solid var(--brevskille);
@@ -886,7 +847,11 @@
   /* Haken og flaten sier hvor brevet står, og datolinja sier det samme i tekst (system.md,
      «Farge som betyr noe», WCAG 1.4.1). Den åpne ringen for TE får flaten den står på. */
   .enighetsmerke {
-    flex: none;
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    /* Midt på første linje i tittelen, som er 24 px høy. */
+    margin-top: 3px;
     color: var(--enighetsmerke);
   }
   .gjeldende .nr {
@@ -905,11 +870,6 @@
   .lukket .part {
     top: 10px;
   }
-  .flere {
-    align-self: center;
-    font-size: 12px;
-    color: var(--ink-3);
-  }
   h4 {
     grid-column: 1;
     grid-row: 2;
@@ -923,25 +883,35 @@
     color: var(--ink-2);
     font-weight: 500;
   }
-  /* Står øverst i raden, ikke på baselinjen: en tom kolonne ville flyttet tittelen ned (#2911). */
-  .meta {
-    grid-column: 2;
-    grid-row: 2;
-    align-self: start;
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-4);
-    min-height: 24px;
-    font-size: 12px;
-    color: var(--ink-3);
-    white-space: nowrap;
-  }
-  .meta .merke {
+  /* Linja under tittelen om det som følger med: kategorien først, i halvfet blekk. */
+  .om {
+    font-size: 14px;
     color: var(--ink-2);
+  }
+  .om b {
     font-weight: 600;
+    color: var(--ink);
+  }
+  .om > span[aria-hidden] {
+    color: var(--ink-3);
+  }
+  .om .merke {
+    margin-left: var(--spacing-2);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
     padding: 1px var(--spacing-2);
     border: 1px solid var(--rule-strong-color);
     border-radius: var(--r-merke);
+  }
+  .vedleggstall {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .vedleggstall :global(svg) {
+    flex: none;
+    color: var(--ink-3);
   }
   .innhold {
     display: flex;
@@ -960,22 +930,6 @@
   }
   .oeverst.eldre-krav :global(.kravtall) {
     font-weight: 400;
-    color: var(--ink-2);
-  }
-  .kompakt {
-    padding-top: var(--spacing-2);
-    padding-bottom: var(--spacing-2);
-  }
-  .kompakt .part {
-    top: 9px;
-    left: 24px;
-    width: 24px;
-    height: 24px;
-    font-size: 10px;
-  }
-  .kompakt h4 {
-    font-size: 14px;
-    font-weight: 500;
     color: var(--ink-2);
   }
   .datolinje {
@@ -1099,9 +1053,6 @@
     .part {
       left: var(--spacing-3);
     }
-    .kompakt .part {
-      left: var(--spacing-4);
-    }
     /* På smal skjerm går brevet ut til kantene av kortet (U-16). */
     .brevplass {
       margin-left: calc(-1 * var(--spacing-4));
@@ -1120,10 +1071,10 @@
       font-size: 18px;
       font-weight: 700;
     }
-    :global(.sporlesing) .brevrad:not(.lukket, .kompakt) {
+    :global(.sporlesing) .brevrad:not(.lukket) {
       padding-block: var(--spacing-5);
     }
-    :global(.sporlesing) .brevrad:not(.lukket, .kompakt) .part {
+    :global(.sporlesing) .brevrad:not(.lukket) .part {
       top: var(--spacing-5);
     }
     :global(.sporlesing) .handling :global(.knapp) {

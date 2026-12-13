@@ -196,13 +196,13 @@ describe('Siden for forholdet', () => {
     ]);
     expect(brev[1].querySelector('h4')?.textContent).toMatch(/^Krav om vederlagsjustering/);
     const registrert = brev[2];
-    expect(registrert).toHaveClass('kompakt');
     expect(registrert.querySelector('h4')?.textContent).toMatch(
       /^Foreløpig tilbakemelding om pålegget/
     );
-    // U-10 i BF-49: typen, avsenderen, datoen, sendemåten og hvem som la den til og når.
-    expect(registrert.textContent).toContain(
-      'Brev fra byggherren, sendt 20. september 2026 per post. Lagt til av byggherren 20. september 2026.'
+    // U-10 i BF-49: kategorien, typen, avsenderen, datoen, sendemåten og hvem som la den til og når.
+    // Kategorien står først i linja under tittelen (system.md, «Brevtråden, versjon 3»).
+    expect(registrert.querySelector('.om')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Dokumentasjon · Brev fra byggherren, sendt 20. september 2026 per post. Lagt til av byggherren 20. september 2026.'
     );
     expect(within(registrert).queryByRole('button', { name: /Les brevet/ })).toBeNull();
     // Vedleggene står under brevet sitt (U-5 i BF-44, LV-U14).
@@ -586,8 +586,8 @@ describe('Brevet linja for et spor viser til (#1631, code-review)', () => {
       venterPaaSvar: false,
       onles: () => {},
     });
-    expect(document.querySelector('.datolinje')?.textContent?.trim()).toBe(
-      'Lagt til av byggherren 3. november 2026.'
+    expect(document.querySelector('.om')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Dokumentasjon · Lagt til av byggherren 3. november 2026.'
     );
   });
 
@@ -611,8 +611,8 @@ describe('Brevet linja for et spor viser til (#1631, code-review)', () => {
       venterPaaSvar: false,
       onles: () => {},
     });
-    expect(document.querySelector('.datolinje')?.textContent?.trim()).toBe(
-      'E-post fra byggherren, sendt 20. oktober 2026. Lagt til av totalentreprenøren 3. november 2026.'
+    expect(document.querySelector('.om')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Dokumentasjon · E-post fra byggherren, sendt 20. oktober 2026. Lagt til av totalentreprenøren 3. november 2026.'
     );
     expect(document.querySelector('.part')?.textContent).toBe('BH');
   });
@@ -707,7 +707,10 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       venterPaaSvar: false,
       onles: () => {},
     });
-    expect(screen.getByText(/^Viser til brev 2/)).toBeTruthy();
+    // Relasjonen står i datolinja, ikke på egen linje (system.md, «Brevtråden, versjon 3»).
+    expect(
+      document.querySelector('[data-brev-id="i3"] .dato')?.textContent?.replace(/\s+/g, ' ').trim()
+    ).toBe('brev 3 1. okt. 2026 · innlegg, viser til brev 2');
   });
 
   it('et tidspunkt og en dato på samme kalenderdag vises samlet uten «ifølge» (U-10 i BF-49, #2624)', () => {

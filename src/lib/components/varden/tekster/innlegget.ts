@@ -21,8 +21,6 @@ export const INNLEGGET = haerdet({
   send: 'Send innlegg',
   /** Overskriften før parten har skrevet tittelen. */
   tittel: 'Innlegg',
-  /** Merket i raden i tråden. */
-  merke: 'Innlegg',
   viserTil: 'Brevet innlegget viser til',
   /** Det nye innlegget viser først til motpartens siste brev (U-2), som står i feltet. */
   viserTilHjelp: 'Du kan velge et annet brev i saken.',
@@ -41,8 +39,6 @@ export const INNLEGGET = haerdet({
   kanIkkeLages: 'Innlegget kan ikke lages ennå.',
   forkastTekst: 'Tittelen, teksten og vedleggene i utkastet slettes. Det kan ikke gjøres om.',
   tilbakeTil: 'utkastet',
-  /** Linja under hodet på innlegget i tråden. */
-  viserTilBrev: (b: Brevref) => `Viser til ${brevref(b)}`,
   /** «Når du sender»: innlegget er et eget brev og endrer ikke svaret (U-3, D-2, D-4). */
   sendesTil: (mottaker: Part, svaret: Brevref | null, spor: Spor) =>
     `Innlegget sendes til ${PARTEN[mottaker]} og står i saken. ` +

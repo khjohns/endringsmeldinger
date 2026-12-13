@@ -119,9 +119,12 @@ describe('innlegget fra totalentreprenøren (BF-03 steg 1–5)', () => {
       .getByRole('list', { name: 'Brevene, nyeste først' })
       .querySelectorAll(':scope > li.brevrad');
     const oeverst = within(rader[0] as HTMLElement);
-    expect(oeverst.getByText('Innlegg')).toBeVisible();
     expect(oeverst.getByRole('heading', { name: /^Varselet kom i tide/ })).toBeVisible();
-    expect(oeverst.getByText('Viser til brev 4')).toBeVisible();
+    // System.md, «Brevtråden, versjon 3»: relasjonen står i datolinja, uten egen linje og uten sitat.
+    expect(rader[0]!.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ')).toMatch(
+      / · innlegg, viser til brev 4$/
+    );
+    expect(rader[0]!.querySelector('blockquote, .utdrag')).toBeNull();
     // I hodet på siden og under betegnelsen i sporlista.
     expect(screen.getAllByText(/^Totalentreprenøren har sendt et innlegg \d/).length).toBe(2);
   });
