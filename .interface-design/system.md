@@ -103,6 +103,10 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
 - **På smal skjerm** fortsetter den hvite arbeidsflaten helt ut til kantene.
   «Varsler og datoer» og «Tilknyttede krav» er lagt sammen i alle bredder.
   Akseptfristene står alltid synlig under «Varsler og datoer».
+- **En seksjon som foldes, har overskriften utenfor knappen** (`Fold.svelte`): overskriften
+  har en knapp med `aria-expanded`, og hele hoderaden er treffflaten. VoiceOver i Safari flater ut
+  en overskrift i `<summary>` (WCAG 1.3.1). Det gjelder «Tilknyttede krav», og «Varslene» og
+  forbeholdet i vederlagskravet. «Varsler og datoer» har ingen overskrift og beholder `<details>`.
 - **Skjema og brevkontroll.** I skjemaet er mellomrommet 48 px. Skjemapanelet i
   `Arbeidsflate` kan bruke inntil 500 px (`--varden-skjemapanel`). I brevkontrollen står arket
   der skjemaet sto og panelet der oppsummeringen av utkastet sto, med samme bredde og
@@ -502,9 +506,10 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
 - **Visningen er handlingsorientert.** Det som ikke trengs for å sende et krav eller svare
   på det, står ikke der. Arbeidet har ingen overskrift med spornavnet: lesingen begynner
   med det siste brevet og menyen, og svaret med utkastkortet.
-  Regelen om overskriften gjelder siden for forholdet. For kravene er den ikke avgjort: prototypen
-  for vederlagsoversikten har overskriften med hjemmelen dempet etter (oppdragsgiver 13.11,
-  [U-16 i BF-44](../docs/domenetabell/brukerforlop/BF-44.md#u-16)).
+  Regelen om overskriften gjelder siden for forholdet. På sidene for vederlag og frist står
+  overskriften uten hjemmel (oppdragsgiver 12.12 i #2911,
+  [U-1 i BF-44](../docs/domenetabell/brukerforlop/BF-44.md#u-1) og
+  [BF-45](../docs/domenetabell/brukerforlop/BF-45.md#u-1)).
 - **Visningen sier det løsningen vet, ikke hvem som skal handle.** Den viser hvilke brev
   som er sendt eller registrert, av hvem og når, og at et svar ikke er registrert. Den sier
   aldri hvem som skal gjøre neste handling, som «Venter på byggherren» eller «Neste steg»,
@@ -634,7 +639,9 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   har tre deler: brevtråden er historikken, tidslinja «Varsler og datoer» rett under har varslene
   som er gitt, også i et krav, datoene partene har oppgitt og fristene, uten å gjenta tittelen på
   et brev, og blokken «Varsler du kan sende» har varslene totalentreprenøren kan sende. Et varsel
-  heter etter hva det gjelder, med punktet i dempet skrift. Byggherren ser tidslinja, ikke blokken.
+  heter etter hva det gjelder, med punktet i dempet skrift. Navnet står i 14 px med vanlig vekt i
+  `--ink`, ikke som en overskrift, og punktet etter i `--ink-3`. Bare tittelen på blokken er halvfet
+  (oppdragsgiver 12.12 i #2911). Byggherren ser tidslinja, ikke blokken.
   Siden for forholdet har tråden og tidslinja for hele saken, og ingen blokk (oppdragsgiver 03.12
   i #2593, [BF-52](../docs/domenetabell/brukerforlop/BF-52.md)). Et varsel sendt på annen måte legges til med «Legg til
   korrespondanse» og har ingen egen rad (oppdragsgiver 03.12 i #2591). Reglene for primærhandlingen og lista gjelder som for kortet under. Unntaket er

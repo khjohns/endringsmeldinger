@@ -21,6 +21,7 @@
     pnsOver = [],
     forklaringer,
     onpunkt,
+    vederlagskrav = false,
     merknad,
     handling,
     aktiv = null,
@@ -56,6 +57,8 @@
     pnsOver?: string[];
     forklaringer?: { tilbud: string | null; regel: string | null; trekk: string | null };
     onpunkt?: (id: string) => void;
+    /** Panelet i kravskjemaet for vederlag, i flukt med skjemaet og uten egen ramme. */
+    vederlagskrav?: boolean;
     /** En dempet linje under punktene, i den levende regionen når panelet er `levende`. */
     merknad?: string;
     handling?: Snippet;
@@ -71,7 +74,7 @@
   const uid = $props.id();
 </script>
 
-<section class="kort" class:vederlag={summer} aria-labelledby={`${uid}-tittel`}>
+<section class="kort" class:vederlag={vederlagskrav} aria-labelledby={`${uid}-tittel`}>
   <div class="hode">
     <h2 id={`${uid}-tittel`}>{KRAVSKJEMA.punktene}</h2>
     {#if hjelp}<p class="dempet">{hjelp}</p>{/if}
@@ -153,7 +156,7 @@
       <dl>
         {#each pns as r (r.pns)}
           <div>
-            <dt>PNS {r.pns}</dt>
+            <dt>{KRAVSKJEMA.pns} {r.pns}</dt>
             <dd>{KRAVSKJEMA.pnsRad(r.faste, r.anslag)}</dd>
           </div>
         {/each}

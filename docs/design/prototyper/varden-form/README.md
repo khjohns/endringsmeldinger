@@ -1,5 +1,7 @@
 # Varden i skoggrønt
 
+Skissene er eldre enn det bygde oppsettet etter designgjennomgangen 12.12. Brevkontrollen og venstreaksen følger nå appen og [systemfila](../../../../.interface-design/system.md), «Retningen». I brevkontrollen står arket der skjemaet sto, og panelet der oppsummeringen sto. Sporsiden har én venstreakse for topplinja og arbeidet. Der skissene avviker, gjelder appen og systemfila (#2911).
+
 Åpne [komponenter](komponenter.html) for å finne alle skissene. Dette er formstudier. Lenkene mellom krav, redigering og brevkontroll viser skiftet av visning. Ingen opplysninger lagres eller sendes. Brevkontrollen viser et utdrag. Bruk appens tekster og beregninger ved bygging.
 
 - BF-04 og en variant med enighet viser forskjellen mellom gjeldende brev og enighet. En mørk strek peker ut det åpne brevet. En hake i høyre kant av raden og teksten ved datoen viser enighet. Raden er hvit. Begge markeringene kan stå på samme rad.

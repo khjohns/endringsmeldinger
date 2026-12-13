@@ -8,7 +8,7 @@
 
 import { readFileSync } from 'node:fs';
 import { compile } from 'svelte/compiler';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/svelte';
 import Maalrad, { maalestokken } from '#lib/components/varden/Maalrad.svelte';
 
@@ -91,5 +91,42 @@ describe('Én regel for skalaen i begge sporene (#2180 R2-3)', () => {
 
   it('et krav på et helt trinn får neste trinn som ende', () => {
     expect(maalestokken(200000, true).trinn.at(-1)).toBe(250000);
+  });
+});
+
+describe('tallene under målestokken (#2911)', () => {
+  /** Tallene står i px fra venstre: «100 000» og «125 000» på en smal skala. */
+  function tallene(plass: Record<string, [number, number]>) {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement
+    ) {
+      const [left, width] = plass[this.textContent ?? ''] ?? [0, 0];
+      return { left, right: left + width, width } as DOMRect;
+    });
+    const { container } = render(Maalrad, {
+      navn: 'Kravet',
+      trinn: [0, 25000, 50000, 75000, 100000, 125000],
+      ende: true,
+    });
+    return container;
+  }
+  afterEach(() => vi.restoreAllMocks());
+
+  it('det nest siste tallet står ikke når det ville berørt tallet ved enden', async () => {
+    tallene({ '100\u00a0000': [250, 45], '125\u00a0000': [290, 45] });
+    await Promise.resolve();
+    const etter = [...document.querySelectorAll<HTMLElement>('.trinn > span')].map(
+      (t) => getComputedStyle(t).visibility
+    );
+    expect(etter.slice(-2)).toEqual(['hidden', 'visible']);
+  });
+
+  it('kontrollsak: med plass mellom tallene står alle', async () => {
+    tallene({ '100\u00a0000': [200, 45], '125\u00a0000': [290, 45] });
+    await Promise.resolve();
+    const etter = [...document.querySelectorAll<HTMLElement>('.trinn > span')].map(
+      (t) => getComputedStyle(t).visibility
+    );
+    expect(etter).not.toContain('hidden');
   });
 });

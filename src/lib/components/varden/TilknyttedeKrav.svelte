@@ -10,6 +10,7 @@
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { dager, kroner } from '#kjerne/frosset/tekst.ts';
   import { ChevronRight } from 'lucide-svelte';
+  import Fold from './Fold.svelte';
   import Knapp from './Knapp.svelte';
   import {
     brevForLinja,
@@ -155,12 +156,13 @@
 {/snippet}
 
 <section class="kort" aria-labelledby={`${uid}-tittel`}>
-  <details>
-    <summary class="hode">
-      <h2 id={`${uid}-tittel`}>{FORHOLDET.tilknyttede}</h2>
-      <span class="kilde">{FORHOLDET.tilknyttedeKilde(kravene.filter((k) => !k.tomt).length)}</span>
-      <ChevronRight size={16} aria-hidden="true" />
-    </summary>
+  <Fold
+    id={`${uid}-tittel`}
+    nivaa={2}
+    retning="hoeyre"
+    status={FORHOLDET.tilknyttedeKilde(kravene.filter((k) => !k.tomt).length)}
+  >
+    {#snippet tittel()}{FORHOLDET.tilknyttede}{/snippet}
     {#if kravene.length}
       <div class="tre">
         <p class="rot"><span class="ring" aria-hidden="true"></span>{rot}</p>
@@ -240,7 +242,7 @@
         {u.spor.forhold.trukket ? FORHOLDET.ingenKravTrukket : FORHOLDET.ingenKrav}
       </p>
     {/if}
-  </details>
+  </Fold>
 </section>
 
 <style>
@@ -249,38 +251,8 @@
     border: var(--rule);
     border-radius: var(--r-kort);
   }
-  .hode {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    cursor: pointer;
-    list-style: none;
-    gap: var(--spacing-1) var(--spacing-3);
+  .kort > :global(.foldhode) {
     padding: var(--spacing-4) var(--spacing-5) var(--spacing-3);
-  }
-  summary::-webkit-details-marker {
-    display: none;
-  }
-  summary:hover {
-    background: var(--surface-inset);
-  }
-  summary:focus-visible {
-    outline: 2px solid var(--control-focus);
-  }
-  summary :global(svg) {
-    color: var(--ink-3);
-  }
-  details[open] summary :global(svg) {
-    transform: rotate(90deg);
-  }
-  h2 {
-    margin-right: auto;
-    font-size: 16px;
-    font-weight: 600;
-  }
-  .kilde {
-    font-size: 12px;
-    color: var(--ink-3);
   }
   .tre {
     padding: 0 var(--spacing-5) var(--spacing-5);
@@ -329,8 +301,7 @@
   .kravhode {
     display: flex;
     align-items: center;
-    cursor: pointer;
-    list-style: none;
+    justify-content: space-between;
     gap: var(--spacing-3);
   }
   .kravhode .tittel {
@@ -424,12 +395,12 @@
   :global(.sporlesing) .tre {
     padding-inline: 0;
   }
-  :global(.sporlesing) .hode {
+  :global(.sporlesing) .kort > :global(.foldhode) {
     padding-inline: 0;
     min-height: 60px;
   }
   @media (min-width: 1181px) {
-    :global(.sporlesing) h2 {
+    :global(.sporlesing) .kort :global(.foldtittel) {
       font-size: 18px;
       font-weight: 700;
     }

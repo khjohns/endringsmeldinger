@@ -93,7 +93,7 @@
       column-gap: var(--spacing-12);
     }
     .sporlesing {
-      column-gap: var(--sporrom);
+      column-gap: var(--varden-sporrom);
     }
   }
   .sporlesing .hoved > :global(.kort:not(:first-child)) {
@@ -132,8 +132,8 @@
   }
   @media (min-width: 1181px) {
     .flate:has(:global(.kravpanel)) {
-      grid-template-columns: minmax(0, 1fr) var(--kravpanel);
-      column-gap: var(--sporrom);
+      grid-template-columns: minmax(0, 1fr) var(--varden-kravpanel);
+      column-gap: var(--varden-sporrom);
     }
   }
 </style>

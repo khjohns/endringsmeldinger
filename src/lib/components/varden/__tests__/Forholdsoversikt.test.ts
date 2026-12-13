@@ -81,6 +81,12 @@ async function utledning(steg: Handling[]) {
   return k.utledning();
 }
 
+/** Kortet «Tilknyttede krav» er foldet sammen til leseren åpner det (BF-04 i #2910). */
+async function aapneTilknyttede() {
+  const knappen = await screen.findByRole('button', { name: 'Tilknyttede krav' });
+  if (knappen.getAttribute('aria-expanded') === 'false') await fireEvent.click(knappen);
+}
+
 /** `ekstra` kan lese utledningen, som når brevet som vises (`vist`), er et brev i saken. */
 async function vis(
   steg: Handling[],
@@ -96,6 +102,7 @@ async function vis(
     onspor: (s: string) => valgt.push(s),
     ...(typeof ekstra === 'function' ? ekstra(u) : ekstra),
   });
+  if (screen.queryByRole('button', { name: 'Tilknyttede krav' })) await aapneTilknyttede();
   return { u, lest, valgt };
 }
 
@@ -790,6 +797,7 @@ describe('«Tilknyttede krav» med lagene i svaret (D1 A 24.11 i #2248)', () => 
     });
     await kjernesak.last();
     render(Vardensak, { kjernesak, spor: 'forhold' });
+    await aapneTilknyttede();
     const kortet = await screen.findByRole('region', { name: 'Tilknyttede krav' });
     return (spor: string) =>
       within(kortet)

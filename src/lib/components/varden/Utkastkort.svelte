@@ -7,6 +7,7 @@
   import type { Part } from '#kjerne/typer.ts';
   import { PARTEN } from '#kjerne/frosset/brevdeler.ts';
   import Utkaststempel from './Utkaststempel.svelte';
+  import { SKJEMA } from './tekster';
 
   let {
     id,
@@ -57,6 +58,11 @@
   );
 </script>
 
+{#snippet brevdata()}
+  {#if merking}<span>{SKJEMA.vaarRef(merking)}</span>{/if}
+  <span>{SKJEMA.datoVedSending}</span>
+{/snippet}
+
 <form
   class="utkast"
   class:vederlagskrav
@@ -75,32 +81,22 @@
       </svelte:element>
       {#if visMerke}<Utkaststempel tekst={merke} />{/if}
     </div>
-    {#if vederlagskrav && sendes}
-      <div class="referanser">
-        <div class="referansetekst">{@render referanse?.()}</div>
-        {#if leselenke}<div class="leselenke">{@render leselenke()}</div>{/if}
+    <!-- I vederlagskravet er brevdataene foldet sammen under referansene. -->
+    <div class="referanser">
+      <div class="referansetekst">
+        {#if sendes && !vederlagskrav}<span>{SKJEMA.brevTil(nummer, mottaker)}</span>{/if}
+        {@render referanse?.()}
+        {#if sendes && !vederlagskrav}{@render brevdata()}{/if}
       </div>
+      {#if leselenke}
+        <div class="leselenke">{@render leselenke()}</div>
+      {/if}
+    </div>
+    {#if sendes && vederlagskrav}
       <details class="brevdata">
-        <summary>{nummer === null ? 'Brev' : `Brev ${nummer}`} til {mottaker}</summary>
-        <div class="referansetekst">
-          {#if merking}<span>Vår ref. {merking}</span>{/if}
-          <span>Datoen settes ved sending</span>
-        </div>
+        <summary>{SKJEMA.brevTil(nummer, mottaker)}</summary>
+        <div class="referansetekst">{@render brevdata()}</div>
       </details>
-    {:else}
-      <div class="referanser">
-        <div class="referansetekst">
-          {#if sendes}<span>{nummer === null ? 'Brev' : `Brev ${nummer}`} til {mottaker}</span>{/if}
-          {@render referanse?.()}
-          {#if sendes}
-            {#if merking}<span>Vår ref. {merking}</span>{/if}
-            <span>Datoen settes ved sending</span>
-          {/if}
-        </div>
-        {#if leselenke}
-          <div class="leselenke">{@render leselenke()}</div>
-        {/if}
-      </div>
     {/if}
   </header>
   {@render children()}

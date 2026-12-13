@@ -393,9 +393,9 @@
     .kontroll {
       grid-template-columns:
         minmax(0, var(--varden-ark))
-        min(var(--varden-skjemapanel), 35vw);
+        var(--varden-kravpanel);
       justify-content: start;
-      column-gap: var(--sporrom, var(--spacing-12));
+      column-gap: var(--varden-sporrom);
     }
   }
   .fakta,

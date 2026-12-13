@@ -45,6 +45,9 @@
   --varden-skjemapanel: 500px;
   --varden-arbeid: calc(var(--varden-ark) + var(--spacing-6) + var(--varden-stoette));
   --varden-ramme: calc(2 * var(--varden-ark) + var(--spacing-12));
+  /* Rommet mellom tråden og arket på sporsiden, og mellom skjemaet og panelet. */
+  --varden-sporrom: clamp(48px, 7vw, 112px);
+  --varden-kravpanel: min(var(--varden-skjemapanel), 35vw);
 }
 
 /* ══════════════════════════════════════════════════

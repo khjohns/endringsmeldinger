@@ -52,6 +52,12 @@ async function sendBrevet() {
   await screen.findByText('Brevet er sendt til byggherren.');
 }
 
+/** Forbeholdet i vederlagskravet er foldet sammen til TE åpner det (#2910). */
+const aapneForbeholdet = async () => {
+  const knappen = screen.queryByRole('button', { name: /^Forbehold/ });
+  if (knappen?.getAttribute('aria-expanded') === 'false') await fireEvent.click(knappen);
+};
+
 describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
   it('viser postene før varslene i skjemaet uten brevets numre, og brevet har varslene først med numrene (U-15 i BF-14, svar 2 A i #2697)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
@@ -466,6 +472,7 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     await skriv('Beløpet du krever', '210 000');
     await fireEvent.click(knapp('Ferdig'));
     // Feltet og punktet har overskriften som navn, så feltet finnes på rollen (#2138).
+    await aapneForbeholdet();
     await fireEvent.input(screen.getByRole('textbox', { name: 'Forbehold, Valgfri' }), {
       target: { value: 'Forbeholdet om grunnforholdene.' },
     });
@@ -583,6 +590,7 @@ describe('totalentreprenørens standpunkt til svaret står i forbeholdet sist (L
     const demosak = await aapneSomTe('te-har-mottatt-svaret');
     await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater kravet' }));
     expect(screen.queryByRole('textbox', { name: /standpunkt/i })).toBeNull();
+    await aapneForbeholdet();
     const feltet = screen.getByRole('textbox', { name: /^Forbehold/ });
     expect(feltet).toHaveAccessibleDescription(
       'Skriv forbehold som ikke står andre steder i skjemaet.'
@@ -636,6 +644,7 @@ describe('totalentreprenørens standpunkt til svaret står i forbeholdet sist (L
   it('i et første krav nevner hjelpeteksten ikke noe svar (kontrollsak)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();
+    await aapneForbeholdet();
     expect(screen.getByRole('textbox', { name: /^Forbehold/ })).toHaveAccessibleDescription(
       'Skriv forbehold som ikke står andre steder i skjemaet.'
     );

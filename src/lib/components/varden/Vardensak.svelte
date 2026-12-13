@@ -2428,13 +2428,12 @@
 
   .arbeid:has(:global(.vederlagskrav)) {
     background: var(--surface);
-    --kravpanel: min(var(--varden-skjemapanel), 35vw);
   }
   @media (min-width: 1181px) {
     .arbeid:has(:global(.vederlagskrav)):has(:global(.kravpanel)) {
       background: linear-gradient(
         to left,
-        var(--canvas) calc(var(--kant) + var(--kravpanel) + var(--sporrom) / 2),
+        var(--canvas) calc(var(--kant) + var(--varden-kravpanel) + var(--varden-sporrom) / 2),
         var(--surface) 0
       );
     }
