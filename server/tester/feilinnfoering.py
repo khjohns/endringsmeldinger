@@ -917,10 +917,15 @@ FEILINNFOERINGER = [
      "  ADD FILTER PREDICATE koe_sikkerhet.leveringskvittering_synlig(prosjekt_id, leveringsoppdrag_id) ON koe.vedleggskvittering;",
      "  ADD FILTER PREDICATE koe_sikkerhet.jobbkjoerer_eller_medlem(prosjekt_id) ON koe.vedleggskvittering;",
      "godkjenneren i en åpen pakke ser at vedlegget"),
-    ("S2902a", "kjernen regner brevets dato av appserverens klokke og ikke av basens klokke for skrivingen (#2902, DL-U3)",
+    ("S2902a", "sendingen avvises når kjernen får appserverens klokke og den viser en annen dag enn basen (#2902, DL-U3)",
      "server/saker.ts",
      "          tidspunkt: () => t,\n          nyId: avh.nyId,\n          sakskode: tilKjernen(kode),",
      "          tidspunkt: () => avh.tidspunkt(),\n          nyId: avh.nyId,\n          sakskode: tilKjernen(kode),",
+     "brevets dato er dagen i basens klokke"),
+    ("S2902b", "datoen i brevet er en annen dag enn tidsstempelet i journalen (#2902, LV-U86, LV-U100)",
+     "kjerne/kommandoer/skriving.ts",
+     "        norskDato(tidspunkt.toISOString())",
+     "        norskDato(new Date(tidspunkt.getTime() + 86_400_000).toISOString())",
      "brevets dato er dagen i basens klokke"),
 ]
 
