@@ -609,7 +609,11 @@ export const TESTSAKER: Record<string, Testsak> = {
     async iNettleseren({ te, bh, saksrute, ut }) {
       const vederlag = `${saksrute}?spor=vederlag`;
       await te.goto(vederlag);
-      const paaNytt = te.getByRole('button', { name: /^Legg til på nytt/ });
+      // «Rett registreringen» står ved egen registrering i høyre kolonne (U-16 i BF-49).
+      await te
+        .getByRole('button', { name: 'Varsel om vederlag og frist for omleggingen' })
+        .click({ timeout: 30_000 });
+      const paaNytt = te.getByRole('button', { name: /^Rett registreringen/ });
       await paaNytt.waitFor({ timeout: 30_000 });
       await te.screenshot({ path: `${ut}/paa-nytt-traad-te.png`, fullPage: true });
       await paaNytt.click();
@@ -671,9 +675,15 @@ export const TESTSAKER: Record<string, Testsak> = {
     async iNettleseren({ te, bh, saksrute, ut }) {
       const vederlag = `${saksrute}?spor=vederlag`;
       await te.goto(vederlag);
-      await te.getByText('Totalentreprenøren har oppgitt at det er samme korrespondanse.').waitFor({
-        timeout: 30_000,
-      });
+      // Referatet er en lukket rad, og tittelen åpner registreringene (U-16 i BF-49).
+      await te.getByText('av begge sider').waitFor({ timeout: 30_000 });
+      await te.screenshot({ path: `${ut}/samme-traad-lukket-te.png`, fullPage: true });
+      await te.getByRole('button', { name: 'Referat fra byggemøte 7' }).click();
+      await te
+        .getByText('Totalentreprenøren har oppgitt at det er samme korrespondanse.', {
+          exact: false,
+        })
+        .waitFor({ timeout: 30_000 });
       await te.screenshot({ path: `${ut}/samme-traad-te.png`, fullPage: true });
       await te.setViewportSize({ width: 390, height: 844 });
       await te.screenshot({ path: `${ut}/samme-traad-te-390.png`, fullPage: true });
@@ -688,7 +698,8 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.screenshot({ path: `${ut}/samme-skjema-te-390.png`, fullPage: true });
 
       await bh.goto(vederlag);
-      await bh.getByRole('button', { name: /^Legg til på nytt/ }).waitFor({ timeout: 30_000 });
+      await bh.getByRole('button', { name: 'Referat fra byggemøte 7' }).click({ timeout: 30_000 });
+      await bh.getByRole('button', { name: /^Rett registreringen/ }).waitFor({ timeout: 30_000 });
       await bh.screenshot({ path: `${ut}/samme-traad-bh.png`, fullPage: true });
     },
   },

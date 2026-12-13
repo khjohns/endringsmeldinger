@@ -52,6 +52,11 @@
       "dato": "2026-12-03",
       "forhold": "OV-U130–OV-U134, #2506",
       "hva": "Variant H er ny: begge sider legger til samme møtereferat med ulik dato, og tråden viser det én gang med begge datoene (U-10)."
+    },
+    {
+      "dato": "2026-12-13",
+      "forhold": "#2932, U-16",
+      "hva": "Forståelsen for U-10 og U-12 følger U-16: korrespondansen er en lukket rad, registreringene står i høyre kolonne, og «Legg til på nytt» heter «Rett registreringen» og står der."
     }
   ],
   "steg": [
@@ -397,7 +402,7 @@
           ]
         },
         {
-          "tekst": "I tråden står varselet med typen, avsenderen, datoen avsenderen oppgir, hvem som la det til og når, kategorien og beskrivelsen (U-10).",
+          "tekst": "I tråden står varselet som en lukket rad med hvem som la det til og når, beskrivelsen, kategorien, typen, avsenderen og datoen avsenderen oppgir. Tittelen åpner registreringen i høyre kolonne (U-10, U-16).",
           "kilde": [
             "LV-U62",
             "LV-U45",
@@ -547,7 +552,7 @@
       ],
       "forstaaelse": [
         {
-          "tekst": "TE finner «Legg til på nytt» ved dokumentasjonen, og tråden viser hvilken registrering kravet retter (U-12).",
+          "tekst": "TE finner «Rett registreringen» ved dokumentasjonen i høyre kolonne, og raden i tråden viser hvilken registrering kravet retter (U-12, U-16).",
           "kilde": [
             "MM-U59",
             "OV-U123"
@@ -618,7 +623,7 @@
           ]
         },
         {
-          "tekst": "Ved hver korrespondanse står typen, avsenderen, datoene, sendemåten, hvem som la den til og når, og kategorien. Et brev fra løsningen omtaler korrespondansen med parten, typen og datoen (U-10, U-11).",
+          "tekst": "Ved hver korrespondanse står hvem som la den til og når, kategorien, typen, avsenderen, sendedatoen og sendemåten i den lukkede raden, og registreringene i høyre kolonne. Et brev fra løsningen omtaler korrespondansen med parten, typen og datoen (U-10, U-11, U-16).",
           "kilde": [
             "LV-U62",
             "LV-U42",
@@ -731,7 +736,7 @@
       ],
       "forstaaelse": [
         {
-          "tekst": "TE ser møtereferatet én gang i tråden, med datoen TE oppga og datoen BH oppga, hvem som oppga hver av dem, og at TE har oppgitt at det er samme korrespondanse (U-10).",
+          "tekst": "TE ser møtereferatet én gang i tråden, lagt til av begge sider, med datoen TE oppga og datoen BH oppga og hvem som oppga hver av dem. Høyre kolonne sier at TE har oppgitt at det er samme korrespondanse (U-10, U-16).",
           "kilde": [
             "OV-U132",
             "OV-U134",
@@ -746,7 +751,7 @@
           ]
         },
         {
-          "tekst": "Byggherren ser «Legg til på nytt» ved møtereferatet for sin egen registrering. Totalentreprenøren oppga at det er samme korrespondanse og fjerner opplysningen ved å legge møtereferatet til på nytt uten den. Byggherren kan ikke fjerne den (U-12, OV-U133).",
+          "tekst": "Byggherren ser «Rett registreringen» ved sin egen registrering av møtereferatet i høyre kolonne. Totalentreprenøren oppga at det er samme korrespondanse og fjerner opplysningen ved å legge møtereferatet til på nytt uten den. Byggherren kan ikke fjerne den (U-12, OV-U133).",
           "kilde": [
             "OV-U133"
           ]

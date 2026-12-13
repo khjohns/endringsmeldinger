@@ -199,14 +199,15 @@ describe('Siden for forholdet', () => {
     expect(registrert.querySelector('h4')?.textContent).toMatch(
       /^Foreløpig tilbakemelding om pålegget/
     );
-    // U-10 i BF-49: kategorien, typen, avsenderen, datoen, sendemåten og hvem som la den til og når.
-    // Kategorien står først i linja under tittelen (system.md, «Brevtråden, versjon 3»).
-    expect(registrert.querySelector('.om')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Dokumentasjon · Brev fra byggherren, sendt 20. september 2026 per post. Lagt til av byggherren 20. september 2026.'
+    // U-16 i BF-49: hvem som la den til i datolinja, og kategorien, typen, avsenderen, datoen,
+    // sendemåten og antall vedlegg i linja under tittelen.
+    expect(registrert.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ').trim()).toMatch(
+      /^Lagt til \d+\. \S+ 2026 · av byggherren$/
     );
-    expect(within(registrert).queryByRole('button', { name: /Les brevet/ })).toBeNull();
-    // Vedleggene står under brevet sitt (U-5 i BF-44, LV-U14).
-    expect(within(registrert).getByRole('list', { name: 'Vedlegg' }).textContent).toMatch(/\S/);
+    expect(registrert.querySelector('.om')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Dokumentasjon · brev fra byggherren, sendt 20. september 2026 per post · 1 vedlegg'
+    );
+    expect(within(registrert).queryByRole('list', { name: /^Vedlegg/ })).toBeNull();
     expect(
       within(registrert).getByRole('button', { name: 'Foreløpig tilbakemelding om pålegget' })
     ).toHaveAttribute('tabindex', '-1'); // #2561: raden kan velges uten at det finnes en brevtekst.
@@ -587,7 +588,10 @@ describe('Brevet linja for et spor viser til (#1631, code-review)', () => {
       onles: () => {},
     });
     expect(document.querySelector('.om')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Dokumentasjon · Lagt til av byggherren 3. november 2026.'
+      'Dokumentasjon · korrespondanse fra byggherren'
+    );
+    expect(document.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Lagt til 3. nov. 2026 · av byggherren'
     );
   });
 
@@ -612,9 +616,13 @@ describe('Brevet linja for et spor viser til (#1631, code-review)', () => {
       onles: () => {},
     });
     expect(document.querySelector('.om')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Dokumentasjon · E-post fra byggherren, sendt 20. oktober 2026. Lagt til av totalentreprenøren 3. november 2026.'
+      'Dokumentasjon · e-post fra byggherren, sendt 20. oktober 2026'
     );
-    expect(document.querySelector('.part')?.textContent).toBe('BH');
+    expect(document.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Lagt til 3. nov. 2026 · av totalentreprenøren'
+    );
+    // Ringen viser siden som la til (oppdragsgiver 13.12 i #2931).
+    expect(document.querySelector('.brevrad .part')).toHaveTextContent('TE');
   });
 });
 
@@ -688,6 +696,7 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       dokumentasjon: [],
       venterPaaSvar: false,
       onles: () => {},
+      vist: k.id,
     });
     expect(screen.getByText(/^Svaret i brev 2 står som før\./)).toBeTruthy();
     expect(screen.queryByText(/Svaret i brev 4/)).toBeNull();
@@ -696,9 +705,7 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
   it('innlegget viser til korrespondansen også når registreringen det viser til, står i motpartens i tråden (MM-U47 punkt 2, OV-U132)', () => {
     const r2: Brevet = {
       ...brev('r2', 2, 'registrert', ['vederlag']),
-      ogsaaLagtTil: [
-        { id: 'r1', lagtTilAv: 'BH', registrert: '2026-10-01T10:00:00Z', sendt: '2026-09-30' },
-      ],
+      ogsaaLagtTil: [{ ...ogsaa, id: 'r1', lagtTilAv: 'BH', sendt: '2026-09-30' }],
     };
     render(Brevtraad, {
       brev: [r2, { ...brev('i3', 3, 'innlegg', ['vederlag']), viserTil: 'r1' }],
@@ -713,14 +720,21 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     ).toBe('brev 3 1. okt. 2026 · innlegg, viser til brev 2');
   });
 
-  it('et tidspunkt og en dato på samme kalenderdag vises samlet uten «ifølge» (U-10 i BF-49, #2624)', () => {
+  const ogsaa = {
+    registrert: '2026-10-01T10:00:00Z',
+    sendemaate: null,
+    vedlegg: [],
+    retter: null,
+  };
+  const linjene = () =>
+    [...document.querySelectorAll('.om')].map((e) => e.textContent?.replace(/\s+/g, ' ').trim());
+
+  it('et tidspunkt og en dato på samme kalenderdag gir én sendedato i linja under tittelen, uten «ifølge» (U-16 i BF-49, #2624)', () => {
     const r: Brevet = {
       ...brev('r1', 1, 'registrert', ['forhold']),
       korrespondansetype: 'e_post',
       sendt: '2026-09-29T22:30:00Z',
-      ogsaaLagtTil: [
-        { id: 'r2', lagtTilAv: 'BH', registrert: '2026-10-01T10:00:00Z', sendt: '2026-09-30' },
-      ],
+      ogsaaLagtTil: [{ ...ogsaa, id: 'r2', lagtTilAv: 'BH', sendt: '2026-09-30' }],
     };
     render(Brevtraad, {
       brev: [r],
@@ -729,21 +743,19 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       venterPaaSvar: false,
       onles: () => {},
     });
-    expect(
-      screen.getByText(
-        'E-post fra totalentreprenøren, sendt 30. september 2026. Lagt til av totalentreprenøren 1. oktober 2026.'
-      )
-    ).toBeInTheDocument();
-    expect(screen.getByText('Også lagt til av byggherren 1. oktober 2026.')).toBeInTheDocument();
+    expect(linjene()).toEqual([
+      'Dokumentasjon · e-post fra totalentreprenøren, sendt 30. september 2026',
+    ]);
+    expect(document.querySelector('.dato')?.textContent).toContain('av begge sider');
   });
 
-  it('ulike sendedatoer får avsender av opplysningen også når hovedregistreringen mangler sendedato (U-10 i BF-49, #2624)', () => {
+  it('ulike sendedatoer står med siden som oppga dem, også når en registrering mangler sendedato (U-16 i BF-49, OV-U132, #2624)', () => {
     const r: Brevet = {
       ...brev('r1', 1, 'registrert', ['forhold']),
       korrespondansetype: 'e_post',
       ogsaaLagtTil: [
-        { id: 'r2', lagtTilAv: 'BH', registrert: '2026-10-01T10:00:00Z', sendt: '2026-09-29' },
-        { id: 'r3', lagtTilAv: 'TE', registrert: '2026-10-01T10:00:00Z', sendt: '2026-09-30' },
+        { ...ogsaa, id: 'r2', lagtTilAv: 'BH', sendt: '2026-09-29' },
+        { ...ogsaa, id: 'r3', lagtTilAv: 'TE', sendt: '2026-09-30' },
       ],
     };
     render(Brevtraad, {
@@ -753,10 +765,103 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       venterPaaSvar: false,
       onles: () => {},
     });
-    expect(screen.getByText(/^Sendt 29\. september 2026 ifølge byggherren\./)).toBeInTheDocument();
-    expect(
-      screen.getByText(/^Sendt 30\. september 2026 ifølge totalentreprenøren\./)
-    ).toBeInTheDocument();
+    expect(linjene()).toEqual([
+      'Dokumentasjon · e-post fra totalentreprenøren',
+      'Sendt 30. september 2026 ifølge totalentreprenøren, 29. september 2026 ifølge byggherren',
+    ]);
+    expect(document.querySelector('.dato')?.textContent).toContain(
+      '3 registreringer fra begge sider'
+    );
+  });
+
+  // Kilde: G-19 i BF-49 («én oppgitt dato regnes ikke som felles når den andre mangler») og
+  // prototypen `#mangler`.
+  it('mangler én registrering sendedato, står den andre med siden som oppga den, ikke som felles (U-16, G-19 i BF-49)', () => {
+    const r: Brevet = {
+      ...brev('r1', 1, 'registrert', ['forhold']),
+      korrespondansetype: 'moetereferat',
+      ogsaaLagtTil: [{ ...ogsaa, id: 'r2', lagtTilAv: 'BH', sendt: '2026-09-15' }],
+    };
+    render(Brevtraad, {
+      brev: [r],
+      spor: 'forhold',
+      dokumentasjon: [],
+      venterPaaSvar: false,
+      onles: () => {},
+    });
+    expect(linjene()).toEqual([
+      'Dokumentasjon · møtereferat fra totalentreprenøren',
+      'Sendt 15. september 2026 ifølge byggherren',
+    ]);
+  });
+
+  // Kilde: U-16 i BF-49 («ulik sendemåte») og prototypen `#ulik-sendemaate` og `#like`.
+  it('samme sendedag med ulik sendemåte gir dagen i linja og «Ulik sendemåte oppgitt» under, og lik sendemåte står i linja (U-16, OV-U79)', () => {
+    const med = (maate: 'post' | 'pdf_e_post'): Brevet => ({
+      ...brev('r1', 1, 'registrert', ['forhold']),
+      korrespondansetype: 'brev' as const,
+      sendt: '2026-09-14',
+      sendemaate: 'post' as const,
+      ogsaaLagtTil: [
+        { ...ogsaa, id: 'r2', lagtTilAv: 'BH' as const, sendt: '2026-09-14', sendemaate: maate },
+      ],
+    });
+    const vis = (b: Brevet) =>
+      render(Brevtraad, {
+        brev: [b],
+        spor: 'forhold',
+        dokumentasjon: [],
+        venterPaaSvar: false,
+        onles: () => {},
+      });
+    vis(med('pdf_e_post'));
+    expect(linjene()).toEqual([
+      'Dokumentasjon · brev fra totalentreprenøren, sendt 14. september 2026',
+      'Ulik sendemåte oppgitt',
+    ]);
+    cleanup();
+    vis(med('post'));
+    expect(linjene()).toEqual([
+      'Dokumentasjon · brev fra totalentreprenøren, sendt 14. september 2026 per post',
+    ]);
+  });
+
+  // Kilde: U-16 i BF-49 («stanset levering med antall filer, og et søketreff i et filnavn») og
+  // #2922: motpartens vedlegg hører til raden.
+  it('raden teller vedleggene fra begge registreringene, sier hvor mange leveringen er stanset for, og søket finner motpartens fil (U-16, #2922)', async () => {
+    const r: Brevet = {
+      ...brev('r1', 1, 'registrert', ['forhold']),
+      korrespondansetype: 'moetereferat',
+      vedlegg: [{ vedlegg_id: 'a', filnavn: 'Referat byggemøte 7.pdf' }],
+      ogsaaLagtTil: [
+        {
+          ...ogsaa,
+          id: 'r2',
+          lagtTilAv: 'BH',
+          sendt: null,
+          vedlegg: [{ vedlegg_id: 'b', filnavn: 'Referat byggemøte 7 signert.pdf' }],
+        },
+      ],
+    };
+    render(Brevtraad, {
+      brev: [r],
+      spor: 'forhold',
+      dokumentasjon: [],
+      venterPaaSvar: false,
+      onles: () => {},
+      vedleggslevering: new Map([['b', { levert: null, stanset: true }]]),
+    });
+    expect(linjene()).toEqual([
+      'Dokumentasjon · møtereferat fra totalentreprenøren · 2 vedlegg',
+      'Leveringen av 1 av 2 vedlegg til Catenda er stanset',
+    ]);
+    await fireEvent.click(screen.getByRole('button', { name: 'Finn i brevene' }));
+    await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'signert' } });
+    const utdrag = document.querySelector('[data-brev-id="r1"] .soekeutdrag')!;
+    expect(utdrag.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Vedlegg: Referat byggemøte 7 signert.pdf'
+    );
+    expect(utdrag.querySelector('mark')).toHaveTextContent('signert');
   });
 
   it('linja viser til registreringen tråden viser, ikke motpartens som står i den (OV-U132)', () => {

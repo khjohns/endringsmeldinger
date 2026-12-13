@@ -35,7 +35,9 @@ export function finnBrev(brev: readonly Brevet[], soek: string) {
       });
       continue;
     }
-    const fil = b.vedlegg.map((v) => ({ navn: v.filnavn, funnet: moenster.exec(v.filnavn) }));
+    const fil = [b, ...b.ogsaaLagtTil]
+      .flatMap((r) => r.vedlegg)
+      .map((v) => ({ navn: v.filnavn, funnet: moenster.exec(v.filnavn) }));
     const iFil = fil.find((f) => f.funnet);
     if (iFil?.funnet) {
       const start = iFil.funnet.index;

@@ -28,6 +28,7 @@
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Arbeidsflate from './Arbeidsflate.svelte';
   import Brevpanel from './Brevpanel.svelte';
+  import Registreringene from './Registreringene.svelte';
   import Brevtyper from './Brevtyper.svelte';
   import Forholdsoversikt from './Forholdsoversikt.svelte';
   import Fristoversikt from './Fristoversikt.svelte';
@@ -45,6 +46,7 @@
     brevMedUtsagn,
     brevene,
     brevITraaden,
+    sendtSammeDag,
     ulesteBrev,
     fristtabellen,
     handlingerISporet,
@@ -159,13 +161,16 @@
   // Før brukeren velger et brev, viser høyre kolonne brevet som venter på parten: det handlingen
   // står ved. Uten det viser den det nyeste brevet med tekst i tråden (system.md, «Kompakte rader»).
   let lest = $state<string | null>(null);
-  const lesbare = $derived(brevITraaden(alleBrev, spor).filter((b) => b.avsnitt !== null));
+  // Pilene over arket går gjennom alle oppføringene i tråden som vises (U-16 i BF-49).
+  const lesbare = $derived(brevITraaden(alleBrev, spor));
   const visesId = $derived.by(() => {
     if (lest !== null || smal) return lest;
-    return (lesbare.find((b) => b.id === handlingVed) ?? lesbare.at(-1))?.id ?? null;
+    const medTekst = lesbare.filter((b) => b.avsnitt !== null);
+    return (medTekst.find((b) => b.id === handlingVed) ?? medTekst.at(-1))?.id ?? null;
   });
   const valgtBrev = $derived(alleBrev.find((b) => b.id === visesId));
-  const visesBrev = $derived(valgtBrev?.avsnitt ? valgtBrev : undefined);
+  const visesBrev = $derived(valgtBrev);
+  const sammeDag = $derived(sendtSammeDag(u));
   const uleste = $derived(
     new Set(ulesteBrev(alleBrev, part, kjernesak.lesteBrev).map((b) => b.id))
   );
@@ -502,7 +507,6 @@
       ...(handlingVed === null ? [] : [handlingVed]),
       ...Object.keys(varselVed),
       ...Object.keys(andreVed),
-      ...paaNyttVed.keys(),
       ...Object.keys(svaresPaaSiden),
     ]),
   ]);
@@ -513,10 +517,6 @@
   async function lesBrevet(id: string, beholdFokus = false) {
     const brev = alleBrev.find((b) => b.id === id);
     if (!brev) return;
-    if (!brev.avsnitt) {
-      if (uleste.has(id)) await registrerLesing(id);
-      return;
-    }
     // I raden lukker knappen brevet igjen. I høyre kolonne blir knappen teksten «Vises til
     // høyre», så fokus går til brevet.
     if (smal && visesId === id && !beholdFokus) {
@@ -787,19 +787,9 @@
 
 <!-- Handlingene ved brevet `id`: primærhandlingen og svaret på varselet i brevet. -->
 {#snippet vedBrevene(id: string)}
-  {@const paaNytt = paaNyttVed.get(id)}
   {#if id === handlingVed}{@render vedBrevet(id)}
   {:else if varselVed[id]?.length}<div class="knapper">{@render varselknapper(id)}</div>{/if}
   {#if andreVed[id]}{@render andreknapper(andreVed[id])}{/if}
-  {#if paaNytt}
-    <div class="knapper">
-      <Knapp
-        variant="sekundaer"
-        aria-label={LEGG_TIL.leggTilPaaNyttNavn(paaNytt.beskrivelse ?? '')}
-        onclick={() => onpaanytt?.(paaNytt)}>{LEGG_TIL.leggTilPaaNytt}</Knapp
-      >
-    </div>
-  {/if}
   {#if svaresPaaSiden[id]}
     <div class="knapper lenker">
       {#each svaresPaaSiden[id] as s (s)}
@@ -855,7 +845,28 @@
 {/snippet}
 
 {#snippet lestBrevet(b: Brevet)}
-  <Brevpanel brev={b} journal={kjernesak.journal} hentPdf={kjernesak.hentPdf} iRaden />
+  <Brevpanel
+    brev={b}
+    journal={kjernesak.journal}
+    hentPdf={kjernesak.hentPdf}
+    {registreringene}
+    iRaden
+  />
+{/snippet}
+
+<!-- Registreringene av korrespondanse lagt til, med rettingene ved det de retter (U-16 i BF-49). -->
+{#snippet registreringene(b: Brevet)}
+  <Registreringene
+    brev={b}
+    dokumentasjon={u.ikkeVurderteBrev.includes(b.id)}
+    {vedleggslevering}
+    {datoene}
+    {rettbare}
+    {onrett}
+    egen={paaNyttVed.get(b.id)}
+    {onpaanytt}
+    sammeDag={sammeDag.get(b.id) ?? []}
+  />
 {/snippet}
 
 <!-- Lenkene i hodet til tråden (unntaket 26.11 i #1377). Innlegget viser til et brev i tråden,
@@ -941,6 +952,7 @@
         {lesbare}
         onles={(id) => lesBrevet(id, true)}
         hentPdf={kjernesak.hentPdf}
+        {registreringene}
       />
     {/if}
   {/snippet}

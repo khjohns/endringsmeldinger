@@ -68,7 +68,7 @@ it('viser det nyeste brevet i vederlagstråden til høyre (BF-08, #2242)', async
   expect(within(brev).getByText(/^Brev 2 (av|·)/)).toBeVisible();
   const raden = document.querySelector<HTMLElement>('li[aria-current="true"]')!;
   expect(within(raden).getByText(/\bbrev 2$/)).toBeVisible();
-  expect(within(brev).getByRole('button', { name: 'Neste brev' })).toHaveAttribute(
+  expect(within(brev).getByRole('button', { name: 'Neste oppføring' })).toHaveAttribute(
     'aria-disabled',
     'true'
   );
@@ -154,7 +154,7 @@ it('merker brevet som åpnes ved lasting, og oppdaterer ulest i tråden og panel
   expect(screen.queryByText('1 ulest')).toBeNull();
 });
 
-it('leser registrert korrespondanse og beholder brevet som vises (#2561)', async () => {
+it('tittelen på registrert korrespondanse åpner registreringene til høyre og merker den lest (U-16 i BF-49, #2561)', async () => {
   const demosak = lagDemosak(finnForloep('BF-45')!, 'bh-har-registrert-fremdriftsplanen', 'TE');
   const registrerLesing = vi.fn(async () => ({ success: true as const }));
   const kjernesak = lagKjernesak({
@@ -167,15 +167,22 @@ it('leser registrert korrespondanse og beholder brevet som vises (#2561)', async
   await kjernesak.last();
   render(Vardensak, { kjernesak, spor: 'forhold' });
 
-  const valgt = document.querySelector<HTMLElement>('li[aria-current="true"]')!;
   const registrert = brevene(kjernesak.utledning!).find((b) => b.avsender === 'BH' && !b.avsnitt)!;
   const rad = document.querySelector<HTMLElement>(`[data-brev-id="${registrert.id}"]`)!;
   expect(within(rad).getByText('ulest')).toBeVisible();
   await fireEvent.click(within(rad).getByRole('button', { name: TRAADEN.hva(registrert) }));
   await waitFor(() => expect(within(rad).queryByText('ulest')).toBeNull());
   expect(registrerLesing).toHaveBeenCalledWith(demosak.sakId, registrert.id, 'demo');
-  expect(valgt).toHaveAttribute('aria-current', 'true');
-  expect(screen.getByRole('region', { name: 'Brevet' })).toBeVisible();
+  expect(rad).toHaveAttribute('aria-current', 'true');
+  const panel = within(screen.getByRole('region', { name: 'Brevet' }));
+  expect(
+    panel.getByRole('region', { name: `Registreringene av ${TRAADEN.hva(registrert)}` })
+  ).toBeVisible();
+  // Arkhodet teller alle oppføringene i tråden som vises, og et registrert ark har ingen PDF.
+  expect(panel.getByRole('heading', { level: 2 })).toHaveTextContent(
+    /^Lagt til korrespondanse · \d+ av \d+$/
+  );
+  expect(panel.queryByRole('button', { name: 'Last ned brevet som PDF' })).toBeNull();
 });
 
 it('BF-04 har kort påberopelse i tråden, full tittel i brevet og piler som følger valgt rad', async () => {
@@ -192,14 +199,14 @@ it('BF-04 har kort påberopelse i tråden, full tittel i brevet og piler som fø
   const panel = within(await screen.findByRole('region', { name: 'Brevet' }));
   const rad = screen.getByText('Totalentreprenørens påberopelse').closest('li')!;
   expect(within(rad).queryByText('Beskrivelse av forholdet')).toBeNull();
-  expect(panel.getByText('Brev 2 av 2')).toBeVisible();
-  await fireEvent.click(panel.getByRole('button', { name: 'Forrige brev' }));
+  expect(panel.getByText('Brev 2 · 2 av 2')).toBeVisible();
+  await fireEvent.click(panel.getByRole('button', { name: 'Forrige oppføring' }));
   expect(rad).toHaveAttribute('aria-current', 'true');
-  expect(panel.getByText('Brev 1 av 2')).toBeVisible();
+  expect(panel.getByText('Brev 1 · 1 av 2')).toBeVisible();
   expect(panel.getByRole('article')).toHaveAccessibleName(/^Påberopelse av manglende/);
-  await fireEvent.click(panel.getByRole('button', { name: 'Neste brev' }));
+  await fireEvent.click(panel.getByRole('button', { name: 'Neste oppføring' }));
   expect(rad).not.toHaveAttribute('aria-current');
-  expect(panel.getByText('Brev 2 av 2')).toBeVisible();
+  expect(panel.getByText('Brev 2 · 2 av 2')).toBeVisible();
   const varslene = screen
     .getByRole('region', { name: 'Varsler og datoer' })
     .querySelector('details')!;

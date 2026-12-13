@@ -516,8 +516,8 @@ describe('én radform for alle oppføringene (#2932)', () => {
     ]);
     const registrert = document.querySelector('[data-brev-id="r1"]')!;
     expect(registrert.querySelector('.om b')?.textContent).toBe('Varsel');
-    expect(registrert.querySelector('.om')?.textContent?.replace(/\s+/g, ' ').trim()).toMatch(
-      /^Varsel · E-post fra totalentreprenøren, sendt 10\. oktober 2026\./
+    expect(registrert.querySelector('.om')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Varsel · e-post fra totalentreprenøren, sendt 10. oktober 2026'
     );
     for (const tittelrad of document.querySelectorAll('.rad'))
       expect([...tittelrad.children].map((e) => e.tagName)).toEqual(['H4', 'P']);

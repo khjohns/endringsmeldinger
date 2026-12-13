@@ -22,7 +22,6 @@
     oppfoelgingene,
     type Brevet,
     type Sideprops,
-    sendtSammeDag,
   } from './lesing';
   import { LEGG_TIL, TRAADEN, VEDERLAGET } from './tekster';
   import { foersteVarsel3413, varseletFoerKravet } from '#lib/kjernesak/vederlagskrav.ts';
@@ -143,7 +142,6 @@
     {fulgtOpp}
     {eldreKrav}
     dokumentasjon={u.ikkeVurderteBrev}
-    sammeDag={sendtSammeDag(u)}
     venterPaaSvar={betegnelser.vederlag === 'venter_paa_svar'}
     {forslag}
     {oeverst}

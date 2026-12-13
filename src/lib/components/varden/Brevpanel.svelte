@@ -1,14 +1,16 @@
 <!--
-  Brevet slik det ble sendt, ved siden av brevtråden (U-16 i BF-44). I høyre kolonne står arket
-  fast og ruller i vinduet, med plassen i sporet, pilene, PDF-nedlastingen og fullskjerm over og
-  «Sendt herfra …» under. Under 1181 px står brevet i raden.
+  Oppføringen som er valgt i brevtråden, ved siden av tråden (U-16 i BF-44 og BF-49): brevet slik
+  det ble sendt, eller registreringene av korrespondanse lagt til. I høyre kolonne står arket fast
+  og ruller i vinduet, med plassen blant oppføringene i tråden, pilene, PDF-nedlastingen og
+  fullskjerm over. Under 1181 px står det samme i raden.
 -->
 <script lang="ts">
   import { ChevronLeft, ChevronRight, Download, Maximize, Minimize } from 'lucide-svelte';
+  import type { Snippet } from 'svelte';
   import Brev from './Brev.svelte';
   import type { Journalrad } from '#kjerne/typer.ts';
   import { sendtBrevhode, type Brevet } from './lesing';
-  import { MOTTATT, TRAADEN, brevtittel, dato } from './tekster';
+  import { MOTTATT, REGISTRERT, TRAADEN, brevtittel, dato } from './tekster';
 
   let {
     brev,
@@ -17,11 +19,15 @@
     lesbare = [],
     onles,
     hentPdf,
+    registreringene,
   }: {
     brev: Brevet;
     journal: Journalrad[];
     iRaden?: boolean;
+    /** Oppføringene i tråden som vises, i rekkefølgen i journalen. Pilene går gjennom dem. */
     lesbare?: readonly Brevet[];
+    /** Registreringene av korrespondanse lagt til, som ikke har brevtekst. */
+    registreringene?: Snippet<[Brevet]>;
     onles?: (id: string) => void;
     hentPdf?: (id: string) => Promise<Blob>;
   } = $props();
@@ -37,12 +43,16 @@
   const forrige = $derived(indeks > 0 ? lesbare[indeks - 1] : undefined);
   const neste = $derived(indeks >= 0 ? lesbare[indeks + 1] : undefined);
   const hode = $derived(sendtBrevhode(brev, journal));
-  const plass = $derived.by(() => {
-    if (indeks < 0) return brev.nummer === null ? TRAADEN.brevet : TRAADEN.nummer(brev.nummer);
-    if (brev.nummer !== null && lesbare.some((b, i) => b.nummer !== i + 1))
-      return TRAADEN.plassISporet(brev.nummer, indeks + 1, lesbare.length);
-    return TRAADEN.plass(indeks + 1, lesbare.length);
-  });
+  const plass = $derived(
+    indeks < 0
+      ? brev.nummer === null
+        ? TRAADEN.brevet
+        : TRAADEN.nummer(brev.nummer)
+      : REGISTRERT.plass(brev, indeks + 1, lesbare.length)
+  );
+  const navn = $derived(
+    brev.avsnitt ? TRAADEN.brevetSomSendt(brev) : REGISTRERT.arket(TRAADEN.hva(brev))
+  );
 
   function gaaTil(b: Brevet | undefined) {
     if (b) onles?.(b.id);
@@ -81,31 +91,31 @@
 
 <svelte:document onfullscreenchange={() => (full = document.fullscreenElement === panel)} />
 
-{#if brev.avsnitt}
+{#if brev.avsnitt || registreringene}
   <section
     bind:this={panel}
     class="brevpanel"
     class:iRaden
-    aria-label={iRaden ? TRAADEN.brevetSomSendt(brev) : TRAADEN.brevet}
+    aria-label={iRaden ? navn : TRAADEN.brevet}
   >
     {#if !iRaden}
       <div class="hode">
         <h2 aria-live="polite">{plass}</h2>
         <button
           type="button"
-          aria-label={TRAADEN.forrigeBrev}
-          title={TRAADEN.forrigeBrev}
+          aria-label={REGISTRERT.forrige}
+          title={REGISTRERT.forrige}
           aria-disabled={!forrige}
           onclick={() => gaaTil(forrige)}><ChevronLeft /></button
         >
         <button
           type="button"
-          aria-label={TRAADEN.nesteBrev}
-          title={TRAADEN.nesteBrev}
+          aria-label={REGISTRERT.neste}
+          title={REGISTRERT.neste}
           aria-disabled={!neste}
           onclick={() => gaaTil(neste)}><ChevronRight /></button
         >
-        {@render nedlasting()}
+        {#if brev.avsnitt}{@render nedlasting()}{/if}
         <button type="button" aria-label={visning} title={visning} onclick={fullskjerm}>
           {#if full}<Minimize />{:else}<Maximize />{/if}
         </button>
@@ -117,27 +127,35 @@
       <div
         class="ark"
         role={iRaden ? undefined : 'region'}
-        aria-label={iRaden ? undefined : TRAADEN.brevetSomSendt(brev)}
+        aria-label={iRaden ? undefined : navn}
         tabindex={iRaden ? undefined : 0}
         data-brevpanel={brev.id}
       >
-        <Brev
-          avsender={brev.avsender}
-          brevhode={hode}
-          rammetekst={brev.rammetekst}
-          merking={brev.merking}
-          deresRef={brev.deresRef}
-          dato={dato(brev.registrert)}
-          tittel={brevtittel(brev)}
-          avsnitt={brev.avsnitt}
-          sendt={brev.registrert}
-          ramme={iRaden ? 'rad' : 'rullende'}
-        />
+        {#if !brev.avsnitt}
+          {@render registreringene?.(brev)}
+        {:else}
+          <Brev
+            avsender={brev.avsender}
+            brevhode={hode}
+            rammetekst={brev.rammetekst}
+            merking={brev.merking}
+            deresRef={brev.deresRef}
+            dato={dato(brev.registrert)}
+            tittel={brevtittel(brev)}
+            avsnitt={brev.avsnitt}
+            sendt={brev.registrert}
+            ramme={iRaden ? 'rad' : 'rullende'}
+          />
+        {/if}
       </div>
     {/key}
-    <footer>
-      {MOTTATT.sendt(brev.registrert)}{#if iRaden && hentPdf}{@render nedlasting()}{/if}
-    </footer>
+    {#if brev.avsnitt}
+      <footer>
+        {MOTTATT.sendt(brev.registrert)}{#if iRaden && hentPdf}{@render nedlasting()}{/if}
+      </footer>
+    {:else if brev.vedlegg.length || brev.ogsaaLagtTil.some((o) => o.vedlegg.length)}
+      <footer>{REGISTRERT.utenTekst}</footer>
+    {/if}
     {#if feil}<p role="alert">{feil}</p>{/if}
   </section>
 {/if}
