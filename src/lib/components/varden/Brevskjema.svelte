@@ -28,6 +28,7 @@
   import Leseramme from './Leseramme.svelte';
   import Manglene from './Manglene.svelte';
   import Sendeknapp from './Sendeknapp.svelte';
+  import Utkaststempel from './Utkaststempel.svelte';
   import Utkastkort from './Utkastkort.svelte';
   import { LEGG_TIL, SKJEMA, brevtittel, dato } from './tekster';
 
@@ -52,6 +53,7 @@
     forkastTekst,
     onforkast,
     skilt = false,
+    vederlagskrav = false,
     knapp,
     panel,
     tidslinje,
@@ -86,6 +88,7 @@
     onforkast: () => void;
     /** En linje over «Forkast utkast», når det over ikke slutter med en. */
     skilt?: boolean;
+    vederlagskrav?: boolean;
     /** Sendeknappen, eller `null` når skjemaet ikke kan sendes nå. */
     /** `bred` gir knappen hele bredden i panelet. */
     knapp: { tekst: string; onclick: () => void; opptatt: boolean; bred?: boolean } | null;
@@ -183,6 +186,8 @@
   {#snippet hoved()}
     {#if side.smal}{@render stegene()}{/if}
     <Utkastkort
+      {vederlagskrav}
+      visMerke={!vederlagskrav || side.smal || side.vedSiden}
       {id}
       {...hode}
       {avsender}
@@ -229,8 +234,20 @@
         {@render brevet(lesebrev, 'innfelt')}
       </Leseramme>
     {:else}
-      <div class="feste" class:fast={linja.faarPlass} bind:this={panelet}>
-        {#if !side.smal}{@render stegene()}{/if}
+      <div
+        class="feste"
+        class:kravpanel={vederlagskrav}
+        class:fast={linja.faarPlass}
+        bind:this={panelet}
+      >
+        {#if !side.smal}
+          {#if vederlagskrav}
+            <div class="panelhode">
+              <Utkaststempel tekst={lagtTil ? LEGG_TIL.utkast : undefined} />
+              {@render stegene()}
+            </div>
+          {:else}{@render stegene()}{/if}
+        {/if}
         {@render panel(knapp ? sendeknapp : undefined)}
       </div>
       {#if side.smal && !knapp}<div>{@render forkast()}</div>{/if}
@@ -313,5 +330,37 @@
     padding: var(--spacing-3) var(--spacing-6);
     background: var(--surface);
     border-top: var(--rule-strong);
+  }
+
+  .kravpanel {
+    background: var(--surface);
+    border: 1px dashed var(--draft);
+    padding: clamp(16px, 1.8vw, 28px);
+  }
+  .kravpanel.fast::before {
+    background: var(--surface);
+    inset: 0;
+  }
+  .panelhode {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+    margin-bottom: var(--spacing-4);
+  }
+  .panelhode .steg {
+    border: 0;
+    margin: 0;
+  }
+  .panelhode .steg :global(ol) {
+    padding: 0;
+    gap: var(--spacing-3);
+    font-size: 12px;
+  }
+  :global(.vederlagskrav) .underskrift,
+  :global(.vederlagskrav) .skjemafot {
+    padding-inline: 0;
+    border: 0;
   }
 </style>

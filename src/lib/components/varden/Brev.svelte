@@ -9,7 +9,6 @@
 </script>
 
 <script lang="ts">
-  import type { Snippet } from 'svelte';
   import type { Avsnitt, Avsnittsdel, Brevhode, Part, Rammetekst } from '#kjerne/typer.ts';
   import osloLogo from '@oslokommune/punkt-assets/dist/logos/oslologo.svg?inline';
   import { erSumraden, underOverskriften, utenNummeret } from './lesing';
@@ -29,7 +28,6 @@
     avsnitt,
     sendt,
     utkast = false,
-    fot,
     ramme = 'kant',
     hode = true,
     dempet = false,
@@ -66,11 +64,9 @@
     sendt?: string;
     /** Brevet i brevkontrollen før sending. */
     utkast?: boolean;
-    fot?: Snippet;
     /**
      * Rammen brevet står i. `kant` har egen kant og bakgrunn. `innfelt` står i en ramme som har
-     * kanten, som ved lesing ved siden av. `rullende` er innfelt i en ramme som ruller, med
-     * fotlinja fast nederst mens brevet ruller over den (U-16 i BF-44). `rad` er innfelt i
+     * kanten, som ved lesing ved siden av. `rullende` er innfelt i en ramme som ruller. `rad` er innfelt i
      * brevtråden, uten egen bakgrunn.
      */
     ramme?: 'kant' | 'innfelt' | 'rullende' | 'rad';
@@ -221,7 +217,6 @@
         {/each}
       </ul>
     {/if}
-    {#if fot}<footer class="fot">{@render fot()}</footer>{/if}
   </article>
 {/if}
 
@@ -478,25 +473,27 @@
     border-top: 1px solid var(--rule-strong-color);
     border-bottom: 0;
   }
-  .fot {
-    margin-top: var(--spacing-8);
-    padding-top: var(--spacing-4);
-    border-top: var(--rule);
-    color: var(--ink-3);
-    font-family: var(--font-sans);
-    font-size: 14px;
-  }
-  .rullende .fot {
-    border-top: var(--rule);
-    position: sticky;
-    bottom: 0;
-    margin: var(--spacing-8) calc(-1 * var(--innfelt-luft)) calc(-1 * var(--innfelt-luft));
-    padding: var(--spacing-3) var(--innfelt-luft) var(--spacing-4);
-    background: var(--surface);
-  }
   @media (max-width: 860px) {
     .brev {
       padding: var(--spacing-5) var(--spacing-4) calc(var(--spacing-6) + var(--spacing-1));
+    }
+  }
+  /* Bare arket ved siden av tråden. Brevkontrollen og brevet i raden har egne mål. */
+  @media (min-width: 1181px) {
+    :global(.sporlesing) .brev.rullende {
+      --innfelt-luft: clamp(28px, 3vw, 48px);
+      border: var(--rule);
+      box-shadow: var(--overlay-shadow-sm);
+    }
+    :global(.sporlesing) .rullende .logo {
+      width: 72px;
+    }
+    :global(.sporlesing) .rullende .stempel {
+      color: var(--ink-3);
+      padding: 0;
+      border: 0;
+      font-weight: 400;
+      letter-spacing: normal;
     }
   }
 </style>

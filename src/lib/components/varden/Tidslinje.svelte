@@ -22,6 +22,7 @@
     onles,
     tittel = TIDSLINJE.tittel,
     aapen = true,
+    fasteFrister = false,
   }: {
     brev: Brevet[];
     datoer: OppgittDato[];
@@ -38,6 +39,7 @@
     onles?: (id: string, beholdFokus?: boolean) => void;
     tittel?: string;
     aapen?: boolean;
+    fasteFrister?: boolean;
   } = $props();
 
   type Oppfoering = {
@@ -104,8 +106,25 @@
   const fristene = $derived([...frister].sort((a, b) => a.naar.localeCompare(b.naar)));
 </script>
 
+{#snippet fristliste()}
+  {#if fristene.length}
+    <p class="gruppe" id={`${uid}-fristene`}>{TIDSLINJE.fristene}</p>
+    <ol class="liste" aria-labelledby={`${uid}-fristene`}>
+      {#each fristene as f (f.noekkel)}
+        <li class="rad">
+          <span class="merke {f.krevd ? 'merke-sendt' : 'merke-oppgitt'}" aria-hidden="true"></span>
+          <div>
+            <p class="naar">{dato(f.naar)}</p>
+            <p class="hva">{f.hva}</p>
+            {#if f.kilde}<p class="kilde">{f.kilde}</p>{/if}
+          </div>
+        </li>
+      {/each}
+    </ol>
+  {/if}
+{/snippet}
 <section class="kort" aria-label={tittel}>
-  {#if oppfoeringer.length || fristene.length}
+  {#if oppfoeringer.length || (fristene.length && !fasteFrister)}
     <details open={aapen}>
       <summary class="hode">
         <span class="tittel">{tittel}</span>
@@ -141,29 +160,16 @@
           {/each}
         </ol>
       {/if}
-      {#if fristene.length}
-        <p class="gruppe" id={`${uid}-fristene`}>{TIDSLINJE.fristene}</p>
-        <ol class="liste" aria-labelledby={`${uid}-fristene`}>
-          {#each fristene as f (f.noekkel)}
-            <li class="rad">
-              <span class="merke {f.krevd ? 'merke-sendt' : 'merke-oppgitt'}" aria-hidden="true"
-              ></span>
-              <div>
-                <p class="naar">{dato(f.naar)}</p>
-                <p class="hva">{f.hva}</p>
-                {#if f.kilde}<p class="kilde">{f.kilde}</p>{/if}
-              </div>
-            </li>
-          {/each}
-        </ol>
-      {/if}
+      {#if !fasteFrister}{@render fristliste()}{/if}
     </details>
+    {#if fasteFrister}{@render fristliste()}{/if}
   {:else}
     <!-- Uten oppføringer er det ingenting å åpne, så hodet er ingen knapp (#1391). -->
     <div class="hode">
       <span class="tittel">{tittel}</span>
-      <span class="antall">{TIDSLINJE.tom}</span>
+      {#if !fristene.length}<span class="antall">{TIDSLINJE.tom}</span>{/if}
     </div>
+    {@render fristliste()}
   {/if}
 </section>
 
@@ -287,5 +293,20 @@
   .brevlenke:focus-visible {
     outline: 2px solid var(--control-focus);
     outline-offset: 2px;
+  }
+  /* På sporsiden og under kravpanelet står tidslinja uten ramme, på aksen til innholdet over (#2911). */
+  :global(.sporlesing) .liste,
+  :global(.flate:has(.kravpanel)) :is(.hode, .gruppe, .liste) {
+    padding-inline: 0;
+  }
+  :global(.sporlesing) .hode {
+    padding-inline: 0;
+    min-height: 60px;
+  }
+  @media (min-width: 1181px) {
+    :global(.sporlesing) .tittel {
+      font-size: 18px;
+      font-weight: 700;
+    }
   }
 </style>

@@ -369,7 +369,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, var(--varden-ark)));
     justify-content: center;
-    gap: var(--spacing-3) var(--spacing-6);
+    gap: var(--spacing-3) var(--spacing-12);
     align-items: start;
   }
   .tilbake {
@@ -387,11 +387,15 @@
     border: var(--rule);
     border-radius: var(--r-kort);
   }
-  /* Panelet står øverst til venstre i det høyre arket (system.md, «Sidene i saken har én ramme»). */
+  /* Arket står der skjemaet sto, og panelet der oppsummeringen av utkastet sto (system.md,
+     «Skjema og brevkontroll»). */
   @media (min-width: 1181px) {
-    .panel {
-      justify-self: start;
-      width: min(100%, var(--varden-stoette));
+    .kontroll {
+      grid-template-columns:
+        minmax(0, var(--varden-ark))
+        var(--varden-kravpanel);
+      justify-content: start;
+      column-gap: var(--varden-sporrom);
     }
   }
   .fakta,
@@ -432,7 +436,6 @@
   .virkninger {
     display: grid;
     gap: var(--spacing-2);
-    border-left: 3px solid var(--ink);
     padding: var(--spacing-3);
     background: var(--surface-inset);
     font-size: 14px;

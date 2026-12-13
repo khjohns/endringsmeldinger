@@ -62,7 +62,7 @@ describe('TE varsler uten krav i vederlaget (BF-37)', () => {
     const traaden = await screen.findByRole('list', { name: 'Brevene, nyeste først' });
     const [forslaget, brevet] = within(traaden)
       .getAllByRole('listitem')
-      .filter((li) => li.parentElement === traaden && !li.classList.contains('maaned'));
+      .filter((li) => li.parentElement === traaden);
     expect(forslaget!.classList.contains('tom')).toBe(true);
     expect(
       within(forslaget!).getByRole('button', { name: 'Send krav om vederlagsjustering' })

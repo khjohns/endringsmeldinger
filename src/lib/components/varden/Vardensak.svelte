@@ -26,7 +26,7 @@
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Betegnelse } from '#kjerne/utledning/visning.ts';
   import { page } from '$app/state';
-  import { ChevronLeft } from 'lucide-svelte';
+  import { ChevronLeft, Plus } from 'lucide-svelte';
   import { arbeidshistorikk } from './arbeidshistorikk.svelte';
   import { tick, untrack, type Snippet } from 'svelte';
   import { medietreff } from './medie.svelte';
@@ -1776,7 +1776,9 @@
   {#snippet topplinje()}
     {#if partensLenke && !nySak}
       <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
-      <a class="topplenke" href={partensLenke}>{SAKEN.nyttKrav}</a>
+      <a class="topplenke" href={partensLenke}
+        ><Plus size={16} aria-hidden="true" />{SAKEN.nyttKrav}</a
+      >
     {/if}
     {#if kjernesak.sak?.catenda_lenke && !nySak}
       <!-- Saken i Catenda, uten kommentarene fra Catenda til #1627 er avgjort (U-15 i BF-44). -->
@@ -1794,8 +1796,11 @@
             type="button"
             aria-current={valgt === s ? 'page' : undefined}
             onclick={() => velgSpor(s)}
-            >{s === 'forhold' ? forholdsnavn : SPORNAVN[s]}{#if harUtkast(s) && valgt !== s}<span
-                class="merke-utkast">{SAKEN.utkast}</span
+            ><span
+              class="fanenavn"
+              data-navn={s === 'forhold' ? TRAADEN.sporet.forhold : SPORNAVN[s]}
+              >{s === 'forhold' ? TRAADEN.sporet.forhold : SPORNAVN[s]}</span
+            >{#if harUtkast(s) && valgt !== s}<span class="merke-utkast">{SAKEN.utkast}</span
               >{/if}</button
           >
         {/each}
@@ -2187,6 +2192,13 @@
   .valg[aria-current='page'] .brevet {
     color: var(--ink-2);
   }
+  .topplenke:has(:global(svg)) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    min-height: 36px;
+    text-decoration: none;
+  }
   .topplenke {
     color: var(--ink);
     font-weight: 500;
@@ -2194,6 +2206,7 @@
     text-underline-offset: 3px;
   }
   .topplenke:hover {
+    text-decoration: underline;
     text-decoration-thickness: 2px;
   }
   .topplenke:focus-visible,
@@ -2210,9 +2223,9 @@
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-2);
-    padding: 9px 0;
+    padding: 13px 0;
     border: 0;
-    border-bottom: 2px solid transparent;
+    border-bottom: 3px solid transparent;
     background: none;
     font: inherit;
     color: var(--ink-2);
@@ -2223,9 +2236,22 @@
     border-bottom-color: var(--rule-strong-color);
   }
   .sporrad button[aria-current='page'] {
-    color: var(--ink);
+    color: var(--brand);
     font-weight: 600;
-    border-bottom-color: var(--ink);
+    border-bottom-color: var(--brand);
+  }
+  /* Navnet setter av bredden til den fete skriften, så fanene står stille når valget flyttes. */
+  .fanenavn {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .fanenavn::after {
+    content: attr(data-navn);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: 600;
   }
   .merke-utkast {
     padding: 0 var(--spacing-2);
@@ -2271,6 +2297,18 @@
   .arbeid {
     min-width: 0;
     padding: 28px var(--kant) 64px;
+  }
+  @media (max-width: 1180px) {
+    .arbeid:has(:global(.sporlesing)) {
+      padding-block: var(--spacing-5) 48px;
+      background: var(--surface);
+    }
+  }
+  /* Skillet følger midten av de to like arkene i Arbeidsflate. */
+  @media (min-width: 1181px) {
+    .arbeid:has(:global(.tospaltet)) {
+      background: linear-gradient(to right, var(--surface) 50%, var(--canvas) 50%);
+    }
   }
   .laster {
     padding: var(--spacing-6) var(--kant) var(--spacing-12);
@@ -2384,6 +2422,24 @@
     }
     .arbeid,
     .laster {
+      padding: var(--spacing-4);
+    }
+  }
+
+  .arbeid:has(:global(.vederlagskrav)) {
+    background: var(--surface);
+  }
+  @media (min-width: 1181px) {
+    .arbeid:has(:global(.vederlagskrav)):has(:global(.kravpanel)) {
+      background: linear-gradient(
+        to left,
+        var(--canvas) calc(var(--kant) + var(--varden-kravpanel) + var(--varden-sporrom) / 2),
+        var(--surface) 0
+      );
+    }
+  }
+  @media (max-width: 640px) {
+    .arbeid:has(:global(.vederlagskrav)) {
       padding: var(--spacing-4);
     }
   }

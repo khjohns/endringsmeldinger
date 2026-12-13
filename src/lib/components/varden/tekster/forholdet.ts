@@ -20,7 +20,8 @@ export const FORHOLDET = haerdet({
   trukket: (b: Brevref | null) =>
     b ? `Påberopelsen er trukket i ${brevref(b)}.` : 'Påberopelsen er trukket.',
   tilknyttede: 'Tilknyttede krav',
-  tilknyttedeKilde: 'Kravene som bygger på forholdet',
+  tilknyttedeKilde: (n: number) =>
+    n ? `${n} spor med varsel eller krav` : 'Ingen varsler eller krav',
   ingenKrav: 'Ingen krav om vederlagsjustering eller fristforlengelse ennå.',
   ingenKravTrukket: 'Ingen krav om vederlagsjustering eller fristforlengelse.',
   aapne: 'Åpne',

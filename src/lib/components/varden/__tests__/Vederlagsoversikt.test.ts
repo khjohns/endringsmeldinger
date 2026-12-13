@@ -226,9 +226,9 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
 });
 
 describe('Siden for vederlaget (BF-44, oppsett B)', () => {
-  it('overskriften er «Vederlagsjustering» med hjemmelen etter, og hodet sier ikke hvem som skal handle (U-1, U-16, MM-U40)', async () => {
+  it('overskriften er «Vederlagsjustering» uten hjemmel, og hodet sier ikke hvem som skal handle (U-1, U-16, MM-U40)', async () => {
     await vis(BF44.steg);
-    const h = screen.getByRole('heading', { level: 2, name: 'Vederlagsjustering pkt.\u00a034' });
+    const h = screen.getByRole('heading', { level: 2, name: 'Vederlagsjustering' });
     expect(h.nextElementSibling?.textContent).toMatch(
       /^Byggherren la til korrespondanse \d+\. \p{L}+ 2026\.$/u
     );

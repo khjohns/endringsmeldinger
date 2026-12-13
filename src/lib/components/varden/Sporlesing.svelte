@@ -157,10 +157,10 @@
   // Før brukeren velger et brev, viser høyre kolonne brevet som venter på parten: det handlingen
   // står ved. Uten det viser den det nyeste brevet med tekst i tråden (system.md, «Kompakte rader»).
   let lest = $state<string | null>(null);
+  const lesbare = $derived(brevITraaden(alleBrev, spor).filter((b) => b.avsnitt !== null));
   const visesId = $derived.by(() => {
     if (lest !== null || smal) return lest;
-    const traad = brevITraaden(alleBrev, spor).filter((b) => b.avsnitt !== null);
-    return (traad.find((b) => b.id === handlingVed) ?? traad.at(-1))?.id ?? null;
+    return (lesbare.find((b) => b.id === handlingVed) ?? lesbare.at(-1))?.id ?? null;
   });
   const valgtBrev = $derived(alleBrev.find((b) => b.id === visesId));
   const visesBrev = $derived(valgtBrev?.avsnitt ? valgtBrev : undefined);
@@ -853,7 +853,7 @@
 {/snippet}
 
 {#snippet lestBrevet(b: Brevet)}
-  <Brevpanel brev={b} journal={kjernesak.journal} iRaden />
+  <Brevpanel brev={b} journal={kjernesak.journal} hentPdf={kjernesak.hentPdf} iRaden />
 {/snippet}
 
 <!-- Lenkene i hodet til tråden (unntaket 26.11 i #1377). Innlegget viser til et brev i tråden,
@@ -867,12 +867,12 @@
   {#if innlegg || korrespondanse}
     <span class="traadlenker">
       {#if innlegg}
-        <Knapp variant="lenke" kompakt onclick={() => onvelg('sende_innlegg')}>
+        <Knapp variant="lenke" kompakt dempet onclick={() => onvelg('sende_innlegg')}>
           {INNLEGGET.send}
         </Knapp>
       {/if}
       {#if korrespondanse}
-        <Knapp variant="lenke" kompakt onclick={() => onvelg('registrere_brev')}>
+        <Knapp variant="lenke" kompakt dempet onclick={() => onvelg('registrere_brev')}>
           {LEGG_TIL.tittel}
         </Knapp>
       {/if}
@@ -880,7 +880,7 @@
   {/if}
 {/snippet}
 
-<Arbeidsflate leser>
+<Arbeidsflate leser sporlesing>
   {#snippet hoved()}
     {@render utkast?.()}
     {#if lesefeil}
@@ -932,9 +932,13 @@
   {/snippet}
   {#snippet hoeyre()}
     {#if visesBrev && !smal}
-      {#key visesBrev.id}
-        <Brevpanel brev={visesBrev} journal={kjernesak.journal} />
-      {/key}
+      <Brevpanel
+        brev={visesBrev}
+        journal={kjernesak.journal}
+        {lesbare}
+        onles={(id) => lesBrevet(id, true)}
+        hentPdf={kjernesak.hentPdf}
+      />
     {/if}
   {/snippet}
 </Arbeidsflate>
@@ -944,13 +948,17 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--spacing-2) var(--spacing-5);
+    gap: var(--spacing-2) 10px;
+  }
+  .knapper :global(.knapp-sekundaer) {
+    color: var(--brand);
+    border: 1px solid color-mix(in srgb, var(--brand) 74%, var(--surface));
   }
   .andre {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2);
-    padding: var(--spacing-4) var(--spacing-5) var(--spacing-5);
+    padding: var(--spacing-4) 0 var(--spacing-5);
   }
   .andre .annen {
     padding: var(--spacing-2) 0 0;
@@ -959,7 +967,7 @@
     display: grid;
     justify-items: start;
     gap: var(--spacing-1);
-    padding: var(--spacing-2) var(--spacing-5) var(--spacing-2);
+    padding: var(--spacing-2) 0;
     font-size: 14px;
     color: var(--ink-3);
   }

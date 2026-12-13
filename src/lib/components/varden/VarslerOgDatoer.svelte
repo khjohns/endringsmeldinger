@@ -49,5 +49,14 @@
 </script>
 
 {#if varsler.length || datoer.length || frister.length}
-  <Tidslinje tittel={VARSLENE.tittel} brev={[]} {datoer} {frister} {varsler} {onles} />
+  <Tidslinje
+    aapen={false}
+    fasteFrister
+    tittel={VARSLENE.tittel}
+    brev={[]}
+    {datoer}
+    {frister}
+    {varsler}
+    {onles}
+  />
 {/if}
