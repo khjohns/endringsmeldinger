@@ -501,6 +501,8 @@
             {#each b.sammeOppgittAv as p (p)}
               <p class="datolinje">{TRAADEN.sammeOppgittAv(p)}</p>
             {/each}
+          {/if}
+          {#if registrert}
             <!-- U-11 og U-12 i BF-49: hvilken registrering den nye retter, og at den gamle er erstattet. -->
             {#if b.retter}<p class="datolinje">{LEGG_TIL.retter(b.retter)}</p>{/if}
             {#if b.rettetAv}<p class="datolinje">{LEGG_TIL.rettet(b.rettetAv)}</p>{/if}

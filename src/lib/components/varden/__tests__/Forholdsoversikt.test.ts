@@ -858,6 +858,70 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     expect([...finnBrev([r], 'Byggemoete').keys()]).toEqual(['r1']);
   });
 
+  // Kilde: U-11 og U-12 i BF-49: registreringen som retter, sier hvilken den står i stedet for.
+  it('fellesraden for en registrering som retter en annen, sier hvilken den står i stedet for (U-11, U-12, funn fra Codex i #2924)', () => {
+    const r: Brevet = {
+      ...brev('r1', 1, 'registrert', ['forhold']),
+      retter: {
+        id: 'r0',
+        registrert: '2026-09-30T10:00:00Z',
+        beskrivelse: 'Referat fra byggemøte 7',
+      },
+      ogsaaLagtTil: [
+        {
+          id: 'r2',
+          lagtTilAv: 'BH',
+          registrert: '2026-10-01T10:00:00Z',
+          sendt: '2026-09-30',
+          sendemaate: 'post',
+          vedlegg: [],
+        },
+      ],
+    };
+    render(Brevtraad, {
+      brev: [r],
+      spor: 'forhold',
+      dokumentasjon: [],
+      venterPaaSvar: false,
+      onles: () => {},
+    });
+    expect(
+      screen.getByText(/^Lagt til på nytt i stedet for «Referat fra byggemøte 7/)
+    ).toBeInTheDocument();
+  });
+
+  // Kilde: OV-U79 (sendemåten parten oppgir) og OV-U123 punkt 11: hver side viser det den oppga.
+  it('samme sendedag med ulike sendemåter står under hver side, ikke samlet (funn fra Codex i #2924)', () => {
+    const r: Brevet = {
+      ...brev('r1', 1, 'registrert', ['forhold']),
+      korrespondansetype: 'e_post',
+      sendt: '2026-09-30',
+      sendemaate: null,
+      ogsaaLagtTil: [
+        {
+          id: 'r2',
+          lagtTilAv: 'BH',
+          registrert: '2026-10-01T10:00:00Z',
+          sendt: '2026-09-30',
+          sendemaate: 'post',
+          vedlegg: [],
+        },
+      ],
+    };
+    render(Brevtraad, {
+      brev: [r],
+      spor: 'forhold',
+      dokumentasjon: [],
+      venterPaaSvar: false,
+      onles: () => {},
+    });
+    expect(
+      screen.getByText('E-post fra totalentreprenøren. Lagt til av begge sider.')
+    ).toBeInTheDocument();
+    expect(siden('Totalentreprenøren')[0]).toBe('Sendt 30. september 2026');
+    expect(siden('Byggherren')[0]).toBe('Sendt 30. september 2026 per post');
+  });
+
   it('linja viser til registreringen tråden viser, ikke motpartens som står i den (OV-U132)', () => {
     const vist = brev('r2', 2, 'registrert', ['vederlag']);
     const iDen: Brevet = { ...brev('r3', 3, 'registrert', ['vederlag']), vistI: 'r2' };

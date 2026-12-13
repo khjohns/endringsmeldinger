@@ -224,20 +224,17 @@ function relasjonene(d: BrevetISporet, ref: (id: string) => Brevref | undefined)
 const sendedagen = (sendt: string | null) => (sendt === null ? null : kalenderdag(sendt));
 
 /**
- * Sendedagen når hver registrering som har en, oppga samme dag, med sendemåten fra den første som
- * oppga en. `null` når dagene er ulike, eller ingen oppga en.
+ * Sendedagen og sendemåten når hver registrering som har en sendedag, oppga samme dag og samme
+ * sendemåte. `null` ellers, så hver side viser det den oppga (OV-U79, OV-U123 punkt 11).
  */
 function sammeSendedag(
   sidene: readonly Siden[]
 ): { dag: string; sendemaate: Sendemaate | null } | null {
-  const alle = sidene.flatMap((s) => s.registreringer);
-  const dagene = new Set(alle.map((r) => sendedagen(r.sendt)));
-  dagene.delete(null);
-  if (dagene.size !== 1) return null;
-  return {
-    dag: [...dagene][0]!,
-    sendemaate: alle.find((r) => r.sendemaate)?.sendemaate ?? null,
-  };
+  const medDag = sidene.flatMap((s) => s.registreringer).filter((r) => sendedagen(r.sendt));
+  const dagene = new Set(medDag.map((r) => sendedagen(r.sendt)));
+  const maatene = new Set(medDag.map((r) => r.sendemaate));
+  if (dagene.size !== 1 || maatene.size !== 1) return null;
+  return { dag: [...dagene][0]!, sendemaate: [...maatene][0]! };
 }
 
 const sendedato = (sendt: string, sendemaate: Sendemaate | null) =>
