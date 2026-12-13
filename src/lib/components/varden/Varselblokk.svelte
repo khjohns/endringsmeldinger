@@ -41,6 +41,7 @@
             <Knapp
               variant="lenke"
               kompakt
+              dempet
               aria-label={VARSLENE.sendNavn(navn)}
               onclick={() =>
                 bygget.includes(v.noekkel) ? onvelg(v.noekkel) : (ikkeBygget = v.noekkel)}
@@ -85,8 +86,11 @@
     padding: var(--spacing-3) 0;
     border-top: var(--rule-subtle);
   }
+  /* Navnet er en rad, ikke en overskrift: bare tittelen på blokken er halvfet (system.md, #2911). */
   .navn {
-    font-weight: 600;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--ink);
   }
   /* Dempet skrift er --ink-3, ikke --ink-ghost, som har for lav kontrast for liten tekst (BF-52). */
   .punkt {

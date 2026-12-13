@@ -25,6 +25,7 @@ import { grunnlagetForSvaret } from './vederlagssvar';
 import {
   erUsikkertUtfall,
   hentKjernesak,
+  hentBrevPdf,
   hentKjernesakMedMerking,
   lastOppKjernevedlegg,
   nyKommandoId,
@@ -624,6 +625,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
 
   return {
     sakId,
+    hentPdf: valg.hent ? undefined : (id: string) => hentBrevPdf(sakId, id, valg.prosjektId),
     get part() {
       return part;
     },

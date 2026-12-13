@@ -162,6 +162,8 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
 
   it('siden for forholdet viser begge sporene med betegnelsen (U-6, OV-U125)', async () => {
     await vis('sporene-er-tomme', 'BH', 'forhold');
+    // Kortet er foldet sammen til leseren åpner det (#2910).
+    await fireEvent.click(screen.getByRole('button', { name: 'Tilknyttede krav' }));
     const kortet = within(screen.getByRole('region', { name: 'Tilknyttede krav' }));
     for (const navn of ['Vederlagsjustering', 'Fristforlengelse']) {
       const krav = kortet.getByRole('heading', { level: 3, name: navn }).closest('li')!;

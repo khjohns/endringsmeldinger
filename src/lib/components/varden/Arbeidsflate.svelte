@@ -12,12 +12,15 @@
 
   let {
     leser = false,
+    sporlesing = false,
     rad,
     hoved,
     hoeyre,
   }: {
     /** Et brev leses i høyre kolonne. */
     leser?: boolean;
+    /** Egen luft rundt brevtråden og arket ved lesing av et spor. */
+    sporlesing?: boolean;
     /** Arbeidsraden over begge kolonnene, med status og primærhandling. */
     rad?: Snippet;
     hoved: Snippet;
@@ -38,7 +41,13 @@
   });
 </script>
 
-<div class="flate" class:leser style:--radhoeyde={rad ? `${radhoeyde}px` : undefined}>
+<div
+  class="flate"
+  class:tospaltet={!!hoeyre}
+  class:sporlesing
+  class:leser
+  style:--radhoeyde={rad ? `${radhoeyde}px` : undefined}
+>
   {#if rad}<div class="rad" bind:this={radEl}>{@render rad()}</div>{/if}
   <div class="hoved">{@render hoved()}</div>
   {#if hoeyre}
@@ -80,9 +89,26 @@
   }
   /* Kortet står øverst til venstre i det høyre arket, og plassen til høyre for det står tom. */
   @media (min-width: 1181px) {
+    .tospaltet {
+      column-gap: var(--spacing-12);
+    }
+    .sporlesing {
+      column-gap: var(--varden-sporrom);
+    }
+  }
+  .sporlesing .hoved > :global(.kort:not(:first-child)) {
+    border: 0;
+    border-top: var(--rule);
+    border-radius: 0;
+  }
+  /* Uten ramme følger innholdet i seksjonen samme akse som overskriften over den. */
+  .sporlesing .hoved > :global(.kort:not(:first-child) > *) {
+    padding-inline: 0;
+  }
+  @media (min-width: 1181px) {
     .flate:not(.leser) > .hoeyre {
       justify-self: start;
-      width: min(100%, var(--varden-stoette));
+      width: min(100%, var(--varden-skjemapanel));
     }
   }
   /* På smal skjerm ville raden dekket nesten en tredjedel av skjermen, så den ligger fast
@@ -95,6 +121,19 @@
   @media (max-width: 1180px) {
     .flate {
       grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .flate:has(:global(.kravpanel)) > .hoeyre > :global(.kort) {
+    border: 0;
+    background: transparent;
+    border-top: var(--rule);
+    border-radius: 0;
+  }
+  @media (min-width: 1181px) {
+    .flate:has(:global(.kravpanel)) {
+      grid-template-columns: minmax(0, 1fr) var(--varden-kravpanel);
+      column-gap: var(--varden-sporrom);
     }
   }
 </style>

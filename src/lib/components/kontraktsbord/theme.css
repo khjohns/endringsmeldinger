@@ -2,8 +2,8 @@
    Kontraktsbordet — Sage & Stone (Oslobygg-profil)
    ══════════════════════════════════════════════════════════════ */
 
-/* ── Oslo Sans, fra Punkt. Lisensen gjelder bare Oslo kommune, så skriften brukes bare i
-   byggherrens brev (oppdragsgiver 07.11). Filene sjekkes ikke inn i det offentlige repoet. ── */
+/* Oslo Sans fra Punkt brukes i Oslo kommunes grensesnitt og i byggherrens brev.
+   Totalentreprenørens brev bruker fortsatt Source Serif 4. */
 @font-face {
   font-family: 'Oslo Sans';
   src: url('@oslokommune/punkt-assets/dist/fonts/OsloSans-Regular.woff2') format('woff2');
@@ -30,7 +30,7 @@
 
   /* Brevene i Varden (oppdragsgiver 07.11): byggherrens i Oslo Sans, totalentreprenørens i
      Source Serif 4. Tegn skriften mangler, står i Noto Sans og Noto Sans Math (LV-U26).
-     Sperringen strammer overskriftene i Inter, som har optisk størrelse. */
+     Sperringen strammer de store overskriftene. */
   --font-brev: 'Source Serif 4', 'Noto Sans', 'Noto Sans Math', serif;
   --font-brev-bh: 'Oslo Sans', 'Noto Sans', 'Noto Sans Math', sans-serif;
   --sperring-20: -0.01em;
@@ -42,8 +42,12 @@
   /* Varden: hovedkolonnen er like bred som brevet, omtrent et A4-ark (oppdragsgiver 30.10, #1391). */
   --varden-ark: 760px;
   --varden-stoette: 360px;
+  --varden-skjemapanel: 500px;
   --varden-arbeid: calc(var(--varden-ark) + var(--spacing-6) + var(--varden-stoette));
-  --varden-ramme: calc(2 * var(--varden-ark) + var(--spacing-6));
+  --varden-ramme: calc(2 * var(--varden-ark) + var(--spacing-12));
+  /* Rommet mellom tråden og arket på sporsiden, og mellom skjemaet og panelet. */
+  --varden-sporrom: clamp(48px, 7vw, 112px);
+  --varden-kravpanel: min(var(--varden-skjemapanel), 35vw);
 }
 
 /* ══════════════════════════════════════════════════
@@ -123,57 +127,57 @@
 }
 
 /* ══════════════════════════════════════════════════
-   Varden: Lyng (oppdragsgiver 02.12, #2575)
-   Gjelder Varden, showcasen og demoruta (/demo). Lys modus følger Lyng fra brevtraaden-v2.html.
-   Mørk modus ligger nær Blekk med et svakt lynghint.
-   Den grønne paletten over gjelder de andre sidene.
+   Varden i skoggrønt. Gjelder også demoruta og showcasen.
    ══════════════════════════════════════════════════ */
 .tema-varden {
   color-scheme: light;
+  --font-sans: 'Oslo Sans', 'Inter', sans-serif;
+  --r-kort: 6px;
+  --enighetsmerke: #386641;
 
-  --brand: #4a2a58;
-  --brand-hover: #5e3a6d;
-  --brand-active: #70497f;
-  --brand-bg: #eee6f2;
+  --brand: #174d44;
+  --brand-hover: #1d6054;
+  --brand-active: #103b34;
+  --brand-bg: #eff6f2;
   --on-brand: var(--surface);
 
-  --canvas: #f1eff3;
+  --canvas: #e9efec;
   --surface: #fff;
-  --surface-warm: #f8f7f9;
-  --surface-inset: #f3f0f5;
+  --surface-warm: #f8faf9;
+  --surface-inset: #f2f6f4;
   --surface-selected: var(--brand-bg);
   --overlay-1: var(--surface);
 
-  --ink: #1e1724;
-  --ink-2: #3d3445;
-  --ink-3: #5b5163;
-  --ink-4: #615669;
-  --ink-ghost: #918798;
+  --ink: #162925;
+  --ink-2: #314840;
+  --ink-3: #496057;
+  --ink-4: #54665f;
+  --ink-ghost: #83928c;
 
-  --rule-color: #ddd8e2;
-  --rule-subtle-color: #e9e5ed;
-  --rule-strong-color: #c6bece;
+  --rule-color: #d8e1dc;
+  --rule-subtle-color: #e5ebe8;
+  --rule-strong-color: #b6c8c0;
   --rule: 1px solid var(--rule-color);
   --rule-subtle: 1px solid var(--rule-subtle-color);
   --rule-strong: 1px solid var(--rule-strong-color);
 
-  --danger: #b33e33;
+  --danger: #a52a32;
   --danger-bg: #fceded;
   --danger-border: #e8b7b2;
   --success-bg: #e6f0ea;
-  /* Brevtråden (system.md, «Farge som betyr noe»): salvie for sammenfall, og den aktive tonen,
-     en lys tone av --brand, for det som gjelder (oppdragsgiver 30.11, #2560). */
-  --flate-enige: #e6f2ea;
-  --flate-gjeldende: #e2d4e9;
+  /* Brevtråden (system.md, «Farge som betyr noe»): den aktive tonen, en lys tone av --brand,
+     for det som gjelder (oppdragsgiver 30.11, #2560). */
+  --flate-gjeldende: #eff6f2;
+  --brevskille: #cbdcd4;
   --overlay-shadow-sm: 0 1px 3px rgba(30, 23, 36, 0.07), 0 1px 2px rgba(30, 23, 36, 0.04);
   --meny-skygge: 0 6px 20px rgba(30, 23, 36, 0.12);
 
   --draft: #5f4a00;
-  --draft-bg: #fff3c4;
+  --draft-bg: #fff1c8;
   --draft-border: #9e7f12;
 
   --control-bg: var(--surface-inset);
-  --control-border-color: #867a8d;
+  --control-border-color: #71837b;
   --control-border: 1px solid var(--control-border-color);
   --control-focus: #2656b8;
   --control-focus-ring: 0 0 0 3px rgba(38, 86, 184, 0.25);
@@ -191,11 +195,12 @@
    prefers-color-scheme. */
 :root.dark .tema-varden {
   color-scheme: dark;
+  --enighetsmerke: #b9df99;
 
-  --brand: #f0eef4;
-  --brand-hover: #d4d1dd;
-  --brand-active: #bcb8c9;
-  --brand-bg: #2d2c34;
+  --brand: #d0eee4;
+  --brand-hover: #abd8c8;
+  --brand-active: #8cbda9;
+  --brand-bg: #1c302b;
   --on-brand: #19191f;
 
   --canvas: #111217;
@@ -207,8 +212,8 @@
 
   --ink: #efedf3;
   --ink-2: #d1d1da;
-  --ink-3: #b0b1bb;
-  --ink-4: #a4a4ae;
+  --ink-3: #b8bac3;
+  --ink-4: #aaabb4;
   --ink-ghost: #72737e;
 
   --rule-color: #30313a;
@@ -222,8 +227,8 @@
   --danger-bg: #2c1a19;
   --danger-border: #7a3d37;
   --success-bg: #17271e;
-  --flate-enige: #1a2a20;
-  --flate-gjeldende: #3b3842;
+  --flate-gjeldende: #2a413b;
+  --brevskille: #52645e;
   --overlay-shadow-sm: 0 1px 3px rgba(9, 9, 13, 0.4), 0 1px 2px rgba(9, 9, 13, 0.3);
   --meny-skygge: 0 6px 20px rgba(9, 9, 13, 0.5);
 

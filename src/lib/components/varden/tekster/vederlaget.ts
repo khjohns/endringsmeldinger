@@ -5,7 +5,7 @@ import type { Brevref } from '../lesing';
 import type { Innsigelsen } from '../svarlagene';
 import { SKJEMA, innsigelsenOmVarselet } from './svaret';
 import { brevref, brevrefStor } from './felles';
-import { dato, hjemmelsmerke, punkt, haerdet } from './format';
+import { dato, punkt, haerdet } from './format';
 
 const MOT_BEREGNINGSREGELEN = 'innsigelsen mot beregningsregelen';
 
@@ -25,7 +25,6 @@ const SAERSKILT_FORM: Record<Oppgjoersform, string> = {
 /** Siden for vederlaget (BF-44, prototypen `vederlagsoversikt.html` v3, oppsett B). */
 export const VEDERLAGET = haerdet({
   tittel: 'Vederlagsjustering',
-  hjemmel: hjemmelsmerke('34'),
   kortet: 'Kravet og svaret',
   /** Brevene kortet leser kravet og svaret av (U-2). */
   kilde: (krav: Brevref, svar: Brevref | null) =>

@@ -52,6 +52,12 @@ async function sendBrevet() {
   await screen.findByText('Brevet er sendt til byggherren.');
 }
 
+/** Forbeholdet i vederlagskravet er foldet sammen til TE åpner det (#2910). */
+const aapneForbeholdet = async () => {
+  const knappen = screen.queryByRole('button', { name: /^Forbehold/ });
+  if (knappen?.getAttribute('aria-expanded') === 'false') await fireEvent.click(knappen);
+};
+
 describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
   it('viser postene før varslene i skjemaet uten brevets numre, og brevet har varslene først med numrene (U-15 i BF-14, svar 2 A i #2697)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
@@ -133,6 +139,13 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     await skriv('Kostnadsoverslag, Valgfri', '150000');
     await fireEvent.click(knapp('Ferdig'));
 
+    const panel = within(screen.getByRole('region', { name: 'Punktene i brevet' }));
+    expect(panel.getByText('Faste beløp').nextElementSibling).toHaveTextContent('210 000 kr');
+    expect(panel.getByText('Anslag og overslag, ikke krevd').nextElementSibling).toHaveTextContent(
+      '150 000 kr'
+    );
+    expect(screen.getByText('Overslag').parentElement).toHaveTextContent('150 000 kr');
+
     // U-5: panelet skiller de faste beløpene fra overslaget, og sier hva som er tilbud.
     expect(
       screen.getByText(
@@ -196,7 +209,9 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
       await screen.findByText((_, e) => e?.getAttribute('data-handling') === 'krav:vederlag')
     );
     await fireEvent.click(await screen.findByRole('button', { name: /^Ta med igjen P1/ }));
-    expect(screen.getByRole('heading', { name: 'P1', level: 4 })).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'P1 Kravposten i bevis-saken', level: 4 })
+    ).toBeTruthy();
   });
 
   it('for en ny post med justerte enhetspriser kan TE oppgi at varselet er gitt i et dokument, og dokumentet legges ved kravet (VS-U50, VS-U51, VS-U53, D-19)', async () => {
@@ -436,7 +451,7 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     expect(seksjonen.queryByLabelText('Beløpet du krever')).toBeNull();
     await fireEvent.input(seksjonen.getByLabelText(/^Anslag/), { target: { value: '30000' } });
     await fireEvent.click(seksjonen.getByRole('button', { name: 'Ferdig' }));
-    expect(seksjonen.getByText('Uten beløp')).toBeTruthy();
+    expect(seksjonen.getByText('Anslag').parentElement).toHaveTextContent('30 000 kr');
     expect(
       screen.getByText(
         /^Den særskilte vederlagsjusteringen gjøres opp etter en beregningsregel og har ikke et krevd beløp\.$/
@@ -457,6 +472,7 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     await skriv('Beløpet du krever', '210 000');
     await fireEvent.click(knapp('Ferdig'));
     // Feltet og punktet har overskriften som navn, så feltet finnes på rollen (#2138).
+    await aapneForbeholdet();
     await fireEvent.input(screen.getByRole('textbox', { name: 'Forbehold, Valgfri' }), {
       target: { value: 'Forbeholdet om grunnforholdene.' },
     });
@@ -574,6 +590,7 @@ describe('totalentreprenørens standpunkt til svaret står i forbeholdet sist (L
     const demosak = await aapneSomTe('te-har-mottatt-svaret');
     await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater kravet' }));
     expect(screen.queryByRole('textbox', { name: /standpunkt/i })).toBeNull();
+    await aapneForbeholdet();
     const feltet = screen.getByRole('textbox', { name: /^Forbehold/ });
     expect(feltet).toHaveAccessibleDescription(
       'Skriv forbehold som ikke står andre steder i skjemaet.'
@@ -627,6 +644,7 @@ describe('totalentreprenørens standpunkt til svaret står i forbeholdet sist (L
   it('i et første krav nevner hjelpeteksten ikke noe svar (kontrollsak)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();
+    await aapneForbeholdet();
     expect(screen.getByRole('textbox', { name: /^Forbehold/ })).toHaveAccessibleDescription(
       'Skriv forbehold som ikke står andre steder i skjemaet.'
     );
