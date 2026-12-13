@@ -43,12 +43,12 @@ export const KOMMANDOENE: Lesbar[] = [
     'paalegg_mottatt klar_over_forholdet',
     ['spor/forhold/kommando.ts:sendtFoerEgenDato'],
   ],
-  // VS-U122: datoen i påberopelsen og dagen kravet lagt til ble sendt, i meldingen.
+  // VS-U122: datoen i påberopelsen og dagen kravet ble sendt, i meldingen og i rettingen.
   [
     'kommandoer/nyttelast.ts:foerDatoenIPaaberopelsen',
     'utsagn',
     'felt dag sendt',
-    ['kommandoer/nyttelast.ts:kravetsDato'],
+    ['kommandoer/nyttelast.ts:kravetsDato', 'kommandoer/nyttelast.ts:kontrollerRettingen'],
   ],
   // GR-U40 punkt 7: endringsordren i underkategorien endringsordre står.
   ['Kommando.innhold', 'utsagn', 'endringsordre', ['spor/forhold/kommando.ts:kategorisperre']],
@@ -109,8 +109,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'utledning/dagene.ts',
     'utsagn',
     'datoenSomGjelder',
-    // VS-U86 punkt 6–10: om kravet blir det første varselet etter rettingen.
-    ['kommandoer/nyttelast.ts:kontrollerRettingen', 'kommandoer/nyttelast.ts:kravetErFoerst.foer'],
+    ['kommandoer/nyttelast.ts:kontrollerRettingen'],
   ],
   [
     'frosset/brevdeler.ts',

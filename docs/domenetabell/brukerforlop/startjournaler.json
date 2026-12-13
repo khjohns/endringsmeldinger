@@ -11651,7 +11651,7 @@
             "part": "TE",
             "handling": "retting"
           },
-          "klokke": "2026-10-21T08:04:00.000Z"
+          "klokke": "2026-10-21T08:05:00.000Z"
         },
         {
           "id": "varseldatoen-er-rettet-til-en-senere-dato",
@@ -11667,7 +11667,7 @@
             "part": "TE",
             "handling": "retting"
           },
-          "klokke": "2026-10-21T08:05:00.000Z"
+          "klokke": "2026-10-21T08:06:00.000Z"
         },
         {
           "id": "varseldatoen-er-rettet-til-en-tidligere-dato",
@@ -11682,7 +11682,7 @@
             "part": "TE",
             "handling": "krav"
           },
-          "klokke": "2026-10-21T08:06:00.000Z"
+          "klokke": "2026-10-21T08:07:00.000Z"
         },
         {
           "id": "kravdatoen-er-rettet",
@@ -11697,7 +11697,7 @@
             "part": "TE",
             "handling": "retting"
           },
-          "klokke": "2026-10-21T08:08:00.000Z"
+          "klokke": "2026-10-21T08:09:00.000Z"
         },
         {
           "id": "varseldatoen-er-rettet-to-ganger",
@@ -11710,7 +11710,7 @@
             "part": "BH",
             "handling": "brev"
           },
-          "klokke": "2026-10-21T08:09:00.000Z"
+          "klokke": "2026-10-21T08:10:00.000Z"
         },
         {
           "id": "saken-inngaar-i-en-endringsordre",
@@ -11724,7 +11724,7 @@
             "handling": "retting"
           },
           "endringsordre": "EO-03",
-          "klokke": "2026-10-21T08:04:00.000Z"
+          "klokke": "2026-10-21T08:05:00.000Z"
         },
         {
           "id": "fristkravet-er-besvart-foer-rettingen",
@@ -11736,7 +11736,7 @@
           "neste": {
             "handling": "tiden_gaar"
           },
-          "klokke": "2026-10-21T08:10:00.000Z"
+          "klokke": "2026-10-21T08:11:00.000Z"
         },
         {
           "id": "varseldatoen-er-rettet-etter-svaret",
@@ -12014,7 +12014,7 @@
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 5,
-          "tidsstempel": "2026-10-21T08:05:00.000Z",
+          "tidsstempel": "2026-10-21T08:06:00.000Z",
           "aktor_id": "te",
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
@@ -12101,7 +12101,7 @@
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 6,
-          "tidsstempel": "2026-10-21T08:06:00.000Z",
+          "tidsstempel": "2026-10-21T08:07:00.000Z",
           "aktor_id": "te",
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
@@ -12187,7 +12187,7 @@
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 7,
-          "tidsstempel": "2026-10-21T08:07:00.000Z",
+          "tidsstempel": "2026-10-21T08:08:00.000Z",
           "aktor_id": "te",
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
@@ -12293,7 +12293,7 @@
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 8,
-          "tidsstempel": "2026-10-21T08:08:00.000Z",
+          "tidsstempel": "2026-10-21T08:09:00.000Z",
           "aktor_id": "te",
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
@@ -12379,7 +12379,7 @@
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 9,
-          "tidsstempel": "2026-10-21T08:09:00.000Z",
+          "tidsstempel": "2026-10-21T08:10:00.000Z",
           "aktor_id": "te",
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
@@ -12465,7 +12465,7 @@
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 10,
-          "tidsstempel": "2026-10-21T08:10:00.000Z",
+          "tidsstempel": "2026-10-21T08:11:00.000Z",
           "aktor_id": "bh",
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",

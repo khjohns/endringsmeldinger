@@ -473,8 +473,8 @@ const detSomRettesHeter = (d: DetSomRettes): string =>
 /**
  * D-7 i BF-50: rettingen av datoen avvises når datoen er den som gjelder, når en varseldato for
  * et varsel om forholdet er før datoen i påberopelsen (MM-U63, VS-U58), og når varselet etter
- * § 32.2 da blir senere enn påberopelsen (VS-U38). Arbeidsvalget i D-7:
- * det samme gjelder en kravdato for et krav som er det første varselet løsningen kjenner (VS-U86).
+ * § 32.2 da blir senere enn påberopelsen (VS-U38). En kravdato før datoen i påberopelsen avvises
+ * som når kravet legges til (VS-U122, #2926).
  * Datoen etter brevets dato avvises i `oppgittDatoEtterBrevet`.
  */
 function kontrollerRettingen(
@@ -511,40 +511,13 @@ function kontrollerRettingen(
       'VARSEL_ETTER_PAABEROPELSEN',
       `Den nye datoen for ${hva}, ${norskDato(ny)}, er før varselet etter punkt 32.2, som er oppgitt sendt ${norskDato(varslet)}. Varselet kan ikke være sendt etter påberopelsen.`
     );
-  const grunnlag = grunnlagsdatoen(u);
-  if (grunnlag === null || ny >= grunnlag.dag) return null;
-  const varsler = VARSLER_OM_FORHOLDET.find((h) => kravetErFoerst(h, d.element, ny, u, regler));
-  return varsler
-    ? avvis(
-        'VARSEL_FOER_GRUNNLAGSDATOEN',
-        `Den nye datoen for ${hva}, ${norskDato(ny)}, er før datoen ${DATOEN_GJELDER[grunnlag.felt]}, ${norskDato(grunnlag.dag)}, slik totalentreprenøren har oppgitt den i påberopelsen. Kravet er det første varselet etter punkt ${varsler} løsningen kjenner.`
-      )
-    : null;
-}
-
-/**
- * VS-U86 punkt 6–10: kravet blir det første varselet etter hjemmelen løsningen kjenner, med datoen
- * `dag` etter rettingen. Et eget varsel med samme eller en tidligere dato går foran, og et annet krav
- * med en tidligere dato, eller med samme dato og foran i lista.
- */
-function kravetErFoerst(
-  hjemmel: VarselOmForholdet,
-  kravet: Pick<Krav, 'id' | 'dokument'>,
-  dag: string,
-  u: Utledning,
-  regler: Regelsett
-): boolean {
-  const { varsler, krav } = varslerOmForholdet(hjemmel, u, regler);
-  const plass = krav.findIndex((k) => k.id === kravet.id);
-  if (plass < 0) return false;
-  const foer = (v: Pick<Krav, 'id' | 'dokument'>, sammeDag: boolean) => {
-    const dato = datoenSomGjelder(u, v);
-    return dato !== null && (dato < dag || (sammeDag && dato === dag));
-  };
-  // Med samme dato går kravet først i lista foran, som `foerstSendt` i utledningen (VS-U117).
-  return (
-    !varsler.some((v) => foer(v, true)) && !krav.some((k, i) => i !== plass && foer(k, i < plass))
-  );
+  const foer = foerDatoenIPaaberopelsen(ny, u);
+  return foer === null
+    ? null
+    : avvis(
+        'KRAV_FOER_GRUNNLAGSDATOEN',
+        `Den nye datoen for ${hva}, ${norskDato(ny)}, er før datoen ${DATOEN_GJELDER[foer.felt]}, ${norskDato(foer.dag)}, slik totalentreprenøren har oppgitt den i påberopelsen.`
+      );
 }
 
 export type OppgittDato = {

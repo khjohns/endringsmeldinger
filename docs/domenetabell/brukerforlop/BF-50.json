@@ -292,6 +292,22 @@
           "rolle": "mal",
           "kilde": [
             "MM-U59",
+            "VS-U122"
+          ],
+          "prov": {
+            "handling": "retting",
+            "gjelder": "K-v1",
+            "dato": "2026-09-28"
+          },
+          "forventet": {
+            "avvist": true,
+            "regel": "KRAV_FOER_GRUNNLAGSDATOEN"
+          }
+        },
+        {
+          "rolle": "mal",
+          "kilde": [
+            "MM-U59",
             "MM-U63"
           ],
           "prov": {

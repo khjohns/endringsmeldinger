@@ -8519,13 +8519,12 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F1309f',
-    feilklasse:
-      'en kravdato før datoen i påberopelsen godtas når kravet er det første varselet (arbeidsvalget i D-7 i BF-50, VS-U58)',
+    feilklasse: 'en rettet kravdato før datoen i påberopelsen godtas (D-7 i BF-50, VS-U122)',
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        '  if (grunnlag === null || ny >= grunnlag.dag) return null;',
-        '  if (grunnlag === null || true) return null;',
+        '  const foer = foerDatoenIPaaberopelsen(ny, u);',
+        '  const foer = null as ReturnType<typeof foerDatoenIPaaberopelsen>;',
       ],
     ],
     mal: ['en kravdato før datoen i påberopelsen avvises'],
@@ -10545,14 +10544,6 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['kontrolleres ikke varselet etter § 34.4 mot datoen'],
-  },
-  {
-    id: 'F2764g',
-    feilklasse:
-      'med samme dato regnes et senere krav i lista som det første varselet, ikke kravet foran det som i utledningen (VS-U117, #2764)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['foer(k, i < plass)', 'foer(k, false)']],
-    mal: ['VS-U117: med samme dato etter rettingen er kravet først i sporet det første varselet'],
   },
   {
     id: 'F2812a',
