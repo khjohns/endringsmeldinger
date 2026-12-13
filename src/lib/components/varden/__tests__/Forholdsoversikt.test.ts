@@ -7,6 +7,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
+import { finnBrev } from '../brevsoek';
 import { minnebane } from '#kjerne/tester/bane.ts';
 import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
@@ -702,6 +703,7 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
           lagtTilAv: 'BH',
           registrert: '2026-10-01T10:00:00Z',
           sendt: '2026-09-30',
+          sendemaate: null,
           vedlegg: [],
         },
       ],
@@ -735,6 +737,7 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
           lagtTilAv: 'BH',
           registrert: '2026-10-01T10:00:00Z',
           sendt: '2026-09-30',
+          sendemaate: null,
           vedlegg: [],
         },
       ],
@@ -765,6 +768,7 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
           lagtTilAv: 'BH',
           registrert: '2026-10-01T10:00:00Z',
           sendt: '2026-09-29',
+          sendemaate: 'post',
           vedlegg: [],
         },
         {
@@ -772,6 +776,7 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
           lagtTilAv: 'TE',
           registrert: '2026-10-01T10:00:00Z',
           sendt: '2026-09-30',
+          sendemaate: null,
           vedlegg: [],
         },
       ],
@@ -786,7 +791,10 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     expect(
       screen.getByText('E-post fra totalentreprenøren. Lagt til av begge sider.')
     ).toBeInTheDocument();
-    expect(siden('Byggherren')).toEqual(['Sendt 29. september 2026', 'Lagt til 1. oktober 2026']);
+    expect(siden('Byggherren')).toEqual([
+      'Sendt 29. september 2026 per post',
+      'Lagt til 1. oktober 2026',
+    ]);
     expect(siden('Totalentreprenøren')).toEqual([
       'Lagt til 1. oktober 2026',
       'Sendt 30. september 2026',
@@ -807,6 +815,7 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
           lagtTilAv: 'BH',
           registrert: '2026-10-01T10:00:00Z',
           sendt: null,
+          sendemaate: null,
           vedlegg: [{ vedlegg_id: 'e', filnavn: 'e.pdf' }],
         },
       ],
@@ -828,6 +837,25 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       'e.pdf Leveringen til Catenda er stanset.',
     ]);
     expect(screen.queryByRole('list', { name: 'Vedlegg' })).toBeNull();
+  });
+
+  // Kilde: #2561 (søket i navnene på vedleggene) og OV-U132: motpartens vedlegg står i fellesraden.
+  it('søket finner motpartens vedlegg i fellesraden, og treffet er fellesraden (#2561, #2922, funn fra Codex)', () => {
+    const r: Brevet = {
+      ...brev('r1', 1, 'registrert', ['forhold']),
+      vedlegg: [{ vedlegg_id: 'a', filnavn: 'Referat-TE.pdf' }],
+      ogsaaLagtTil: [
+        {
+          id: 'r2',
+          lagtTilAv: 'BH',
+          registrert: '2026-10-01T10:00:00Z',
+          sendt: null,
+          sendemaate: null,
+          vedlegg: [{ vedlegg_id: 'e', filnavn: 'Byggemoete.pdf' }],
+        },
+      ],
+    };
+    expect([...finnBrev([r], 'Byggemoete').keys()]).toEqual(['r1']);
   });
 
   it('linja viser til registreringen tråden viser, ikke motpartens som står i den (OV-U132)', () => {

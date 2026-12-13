@@ -15,7 +15,7 @@ export function finnBrev(brev: readonly Brevet[], soek: string) {
       b.brevtittel ?? '',
       b.nummer === null ? '' : TRAADEN.nummer(b.nummer),
       b.merking ?? '',
-      ...b.vedlegg.map((v) => v.filnavn),
+      ...[b, ...b.ogsaaLagtTil].flatMap((r) => r.vedlegg.map((v) => v.filnavn)),
     ];
     const tekst = (b.avsnitt ?? [])
       .flatMap((a) => [a.overskrift, a.laast, a.utdypning])

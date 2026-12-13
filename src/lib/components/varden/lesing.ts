@@ -155,6 +155,8 @@ export interface OgsaaLagtTil {
   registrert: string;
   /** Kalenderdagen, eller `null` når datoen ikke kan leses. */
   sendt: string | null;
+  /** Sendemåten motparten oppga (OV-U79). */
+  sendemaate: Sendemaate | null;
   /** Vedleggene motparten la til med registreringen (#2922). */
   vedlegg: Brevet['vedlegg'];
 }
@@ -186,7 +188,7 @@ export function sidene(
     siden.registreringer.push({
       registrert: r.registrert,
       sendt: r.sendt,
-      sendemaate: 'sendemaate' in r ? r.sendemaate : null,
+      sendemaate: r.sendemaate,
     });
     siden.vedlegg = [...siden.vedlegg, ...r.vedlegg];
     sidene.set(r.lagtTilAv, siden);
@@ -317,6 +319,7 @@ function lesBrevene(u: Utledning): Brevet[] {
                   lagtTilAv: o.lagtTilAv,
                   registrert: o.registrert,
                   sendt: x.sendt,
+                  sendemaate: o.sendemaate,
                   vedlegg: o.dokumentasjon.map(({ vedlegg_id, filnavn }) => ({
                     vedlegg_id,
                     filnavn,
