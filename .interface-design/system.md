@@ -103,7 +103,7 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
 - **På smal skjerm** fortsetter den hvite arbeidsflaten helt ut til kantene.
   «Varsler og datoer» og «Tilknyttede krav» er lagt sammen i alle bredder.
   Akseptfristene står alltid synlig under «Varsler og datoer».
-- **En seksjon som foldes, har overskriften utenfor knappen** (`Fold.svelte`): overskriften
+- **En seksjon som foldes, har overskriften utenfor knappen** (`varden/Fold.svelte`): overskriften
   har en knapp med `aria-expanded`, og hele hoderaden er treffflaten. VoiceOver i Safari flater ut
   en overskrift i `<summary>` (WCAG 1.3.1). Det gjelder «Tilknyttede krav», og «Varslene» og
   forbeholdet i vederlagskravet. «Varsler og datoer» har ingen overskrift og beholder `<details>`.
