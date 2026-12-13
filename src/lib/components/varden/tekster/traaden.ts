@@ -66,6 +66,12 @@ const TEKSTENE = haerdet({
     Spor,
     string
   >,
+  /**
+   * Ved filen når vedlegget ikke er bekreftet levert til Catenda (U-5 i BF-44), eller når leveringen
+   * er stanset (LV-U16). Et levert vedlegg har ingen tekst, som i prototypen `vederlagsoversikt.html`.
+   */
+  vedleggetIkkeLevert: (stanset: boolean) =>
+    stanset ? `${LEVERINGEN.stanset}.` : LEVERINGEN.ikkeBekreftet,
   /** Resten av vedleggene i en lukket rad. */
   flereVedlegg: (n: number) => `+ ${n} vedlegg`,
   /**

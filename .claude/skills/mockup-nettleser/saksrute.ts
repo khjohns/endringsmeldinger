@@ -584,7 +584,12 @@ try {
     journal: Journalrad[];
     versjon: number;
     part: Part | null;
-    leveringsoppdrag: { levert: string | null; filnavn: string | null; stanset: boolean }[];
+    leveringsoppdrag: {
+      levert: string | null;
+      filnavn: string | null;
+      stanset: boolean;
+      vedlegg: { levert: string | null }[];
+    }[];
   }
 
   /** Et kall fra siden, med sesjonen, CSRF-tokenet og prosjektet, som skjemaene gjør. */
@@ -622,20 +627,23 @@ try {
     );
 
   /**
-   * Leveringsoppdragene for brevene med dokument, når `ferdig` gjelder dem, lest hvert sekund i
-   * opptil ett minutt. Et registrert brev har ikke noe dokument, og `levert` settes ikke for det i
-   * `GET` (#2026). `alle` er antallet oppdrag, også for de registrerte brevene.
+   * Et oppdrag er levert når brevet, hvis det har et dokument, og hvert vedlegg er levert. Et
+   * registrert brev har ikke noe dokument (LV-U87 punkt 9), men vedleggene leveres (#2028).
    */
+  const erLevert = (o: Saken['leveringsoppdrag'][number]) =>
+    (o.filnavn === null || o.levert !== null) && o.vedlegg.every((v) => v.levert !== null);
+
+  /** Leveringsoppdragene i saken, når `ferdig` gjelder dem, lest hvert sekund i opptil ett minutt. */
   async function ventPaaOppdragene(
     sak: string,
-    ferdig: (oppdrag: Saken['leveringsoppdrag'], alle: number) => boolean,
+    ferdig: (oppdrag: Saken['leveringsoppdrag']) => boolean,
     feil: string
   ): Promise<Saken['leveringsoppdrag']> {
     for (let forsoek = 0; ; forsoek++) {
       const lest = await kjerneKall<Saken>(te, 'GET', `/api/kjerne/saker/${sak}`);
       if (lest.status !== 200) throw new Error(`GET under leveringen ga ${lest.status}`);
-      const oppdrag = lest.kropp.leveringsoppdrag.filter((o) => o.filnavn !== null);
-      if (ferdig(oppdrag, lest.kropp.leveringsoppdrag.length)) return oppdrag;
+      const oppdrag = lest.kropp.leveringsoppdrag;
+      if (ferdig(oppdrag)) return oppdrag;
       if (forsoek === 60) throw new Error(`${feil} ${JSON.stringify(oppdrag)}`);
       await te.waitForTimeout(1000);
     }
@@ -979,8 +987,9 @@ try {
       const oppdrag = await ventPaaOppdragene(
         sak!,
         // Hvert brev har et oppdrag, også det registrerte, så en tom liste betyr at ingen ble laget.
-        (oppdrag, alle) =>
-          alle > 0 && (oppdrag.every((o) => o.levert) || (values.stanset && oppdrag.every((o) => o.stanset))),
+        (oppdrag) =>
+          oppdrag.length > 0 &&
+          oppdrag.every((o) => erLevert(o) || (!!values.stanset && o.stanset)),
         `Brevene ble ikke levert. Ukjente kall: ${ukjenteKall.join(', ') || 'ingen'}`
       );
       console.log(`${values.stanset ? 'Stanset' : 'Levert til falsk Catenda'}: ${oppdrag.length} brev`);
@@ -1051,7 +1060,7 @@ try {
       await te.screenshot({ path: join(UT, 'stanset-kvittering.png'), fullPage: true });
       await ventPaaOppdragene(
         sak,
-        (oppdrag) => oppdrag.length > brevFoer && oppdrag.every((o) => o.stanset),
+        (oppdrag) => oppdrag.length > brevFoer && !!oppdrag.at(-1)?.stanset,
         'Aksepten ble ikke stanset.'
       );
       await te.goto(`${FRONTEND}${saksrute}`);

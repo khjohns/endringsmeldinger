@@ -32,6 +32,8 @@ export interface Leveringsoppdrag {
   opprettet: string;
   /** Tidspunktet dokumentreferansen på topicen ble kvittert, eller `null` (#764). */
   levert: string | null;
+  /** Vedleggene i brevet, i brevets rekkefølge, hvert med sin `levert` (#2028). */
+  vedlegg: { vedlegg_id: string; levert: string | null }[];
   /** Leveringsjobben er parkert og prøves ikke igjen før driften starter den på nytt (#1046). */
   stanset: boolean;
 }
