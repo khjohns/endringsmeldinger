@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registrert korrespondanse i brevtråden</title>
+<!--
+  Prototype av ett mønster: registrert korrespondanse som kompakt rad i brevtråden, med
+  registreringene i høyre panel. Alternativ til fellesraden i #2924 og til brevtraaden-v3.html
+  (#2931). Versjon 1, 13.12.2026. Tilstandene er ankrene #ulike-datoer, #like, #ulik-sendemaate,
+  #mangler, #flere-vedlegg, #to-fra-samme-side, #stanset og #en-side. «?rad=2924» viser raden slik
+  #2924 bygger den, til sammenligning. Teksten er prototypetekst. Fargene er de lyse verdiene i
+  .tema-varden i src/lib/components/kontraktsbord/theme.css. Ingenting sendes eller lagres.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#174d44; --brand-bg:#eff6f2; --flate-gjeldende:#eff6f2; --brevskille:#cbdcd4;
+  --canvas:#e9efec; --surface:#fff; --surface-warm:#f8faf9; --surface-inset:#f2f6f4;
+  --ink:#162925; --ink-2:#314840; --ink-3:#496057; --ink-4:#54665f;
+  --rule-color:#d8e1dc; --rule-subtle-color:#e5ebe8; --rule-strong-color:#b6c8c0;
+  --control-focus:#2656b8;
+  --overlay-shadow-sm:0 1px 3px rgba(30,23,36,.07),0 1px 2px rgba(30,23,36,.04);
+  --font-sans:'Oslo Sans','Inter',sans-serif; --font-brev:'Source Serif 4',serif;
+  --r-knapp:6px; --r-merke:2px; --r-felt:4px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.5 var(--font-sans);color:var(--ink);background:var(--surface);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p,ul,ol,dl,dd,table{margin:0;padding:0}
+ul,ol{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--control-focus);outline-offset:2px}
+.tall{font-variant-numeric:tabular-nums}
+
+/* Verktøylinja er prototypens, ikke Vardens. */
+.verktoy{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px 24px;background:var(--ink);color:#fff;font-size:12px}
+.verktoy a{color:#fff;text-underline-offset:3px}
+.verktoy a[aria-current]{font-weight:700;text-decoration:none;border-bottom:2px solid #fff}
+.verktoy .skille{flex:1}
+
+.side{display:grid;grid-template-columns:minmax(0,620px) minmax(0,620px);gap:clamp(48px,7vw,112px);justify-content:center;min-height:100vh}
+.traad{padding:32px 0 64px 24px}
+.hoyre{background:var(--canvas);padding:32px 24px 64px;margin-left:calc(clamp(48px,7vw,112px) / -2)}
+.hoyre>*{margin-left:calc(clamp(48px,7vw,112px) / 2)}
+.hode{display:flex;align-items:baseline;gap:20px;margin-bottom:12px}
+.hode h3{font-size:18px;font-weight:700;margin-right:auto}
+.lenke{color:var(--brand)}
+.lenke:hover,.lenke:focus-visible{text-decoration:underline;text-underline-offset:3px}
+
+.rad{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 20px;padding:14px 20px 16px 20px;border-bottom:1px solid var(--brevskille)}
+.rad.gjeldende{background:var(--flate-gjeldende)}
+.rad.valgt::before{content:'';position:absolute;inset:0 auto 0 0;width:3px;background:var(--brand)}
+.ring{width:26px;height:26px;border:1.5px solid var(--brand);border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700;letter-spacing:.02em;margin-top:2px}
+.ring.bh{background:var(--brand);color:#fff}
+.ring.stiplet{border-style:dashed;border-color:var(--ink-3);color:var(--ink-3)}
+.venter{color:var(--ink-3);align-self:center}
+.dato{font-size:12px;color:var(--ink-3)}
+.dato b{color:var(--ink);font-weight:600;margin-right:6px}
+.dato .nr{color:var(--brand);font-weight:700}
+.tittelrad{display:flex;align-items:baseline;gap:16px}
+.tittelrad h4{font-size:14px;font-weight:600;margin-right:auto}
+.tittelrad h4 button:hover{text-decoration:underline;text-underline-offset:3px}
+.spor{font-size:12px;color:var(--ink-3);white-space:nowrap}
+.linje{margin-top:6px}
+.avvik{color:var(--ink-2)}
+.utdrag{margin-top:6px;color:var(--ink-2)}
+.filer{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.fil{display:grid;grid-template-columns:14px minmax(0,1fr);gap:0 8px;align-items:center;padding:5px 10px;border:1px solid var(--rule-color);border-radius:var(--r-felt);font-size:12px;font-weight:600;max-width:100%}
+.fil svg{width:14px;height:14px}
+.fil .navn{overflow-wrap:anywhere}
+.fil.venter-levering{border-style:dashed}
+.fil .levering{grid-column:1/-1;font-weight:400;color:var(--ink-3)}
+.flere{font-size:12px;color:var(--ink-3)}
+.knapp{display:inline-block;margin-top:12px;padding:9px 18px;border:1px solid var(--brand);border-radius:var(--r-knapp);color:var(--brand);font-weight:600}
+.knapp:hover{background:var(--brand-bg)}
+
+/* Registreringene: én rad per opplysning, én kolonne per registrering. */
+.reg{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:16px}
+.reg th,.reg td{text-align:left;vertical-align:top;padding:9px 16px 9px 0;border-top:1px solid var(--rule-subtle-color);font-weight:400}
+.reg thead th,.reg thead td{border-top:0;font-weight:600;padding-top:0}
+.reg thead td{width:6.5rem}
+.reg thead th.smal{font-size:12px}
+.reg tbody th{color:var(--ink-3);font-size:12px;padding-top:11px}
+.reg td{color:var(--ink-2)}
+.reg tr.ulikt td{color:var(--ink);font-weight:600}
+.reg .merke{display:block;color:var(--ink-2);font-weight:600}
+.reg .tom{color:var(--ink-2);font-weight:400}
+.reg .filer{margin-top:0;flex-direction:column;align-items:stretch}
+.under{margin-top:12px;color:var(--ink-2)}
+.melding{margin-top:16px;padding:12px 16px;background:var(--surface-inset);border-left:3px solid var(--ink)}
+.melding p+p{margin-top:4px}
+
+.arkhode{display:flex;align-items:center;min-height:28px;margin-bottom:12px;font-weight:700}
+.ark{background:var(--surface);box-shadow:var(--overlay-shadow-sm);padding:40px 43px}
+.ark.brev{font:16px/1.6 var(--font-brev)}
+.ark.brev h2{font-size:20px;font-weight:600;margin:20px 0 12px}
+.ark.brev p+p{margin-top:12px}
+.ark .stempel{float:right;font:12px/1.5 var(--font-sans);color:var(--ink-3);border:1px solid var(--rule-strong-color);border-radius:var(--r-merke);padding:2px 8px}
+.ark .type{color:var(--ink-3);font-size:12px}
+.ark h2.tittel{font-size:20px;font-weight:600;letter-spacing:-.01em;margin-top:2px}
+.underark{margin-top:10px;font-size:12px;color:var(--ink-3)}
+.maal{margin-top:20px;font-size:12px;color:var(--ink-3)}
+
+.irad{display:none;grid-column:2;margin-top:12px;padding-top:4px;border-top:1px solid var(--rule-color)}
+@media (max-width:1180px){
+  .side{display:block}
+  .traad{padding:24px 16px 48px}
+  .hoyre{display:none}
+  .rad.valgt .irad{display:block}
+}
+@media (max-width:560px){
+  .rad{gap:0 12px;padding-inline:12px}
+  /* Navnet på raden står over verdiene, og hver verdi sier hvem som oppga den (U-2 i BF-44). */
+  .reg thead{display:none}
+  .reg,.reg tbody,.reg tr,.reg th,.reg td{display:block;width:auto}
+  .reg tbody th{border-top:1px solid var(--rule-subtle-color);padding:10px 0 2px}
+  .reg td{border-top:0;padding:2px 0 6px}
+  .reg td::before{content:attr(data-hvem) ': ';color:var(--ink-3);font-weight:400}
+  .reg td.filcelle::before{display:block;margin-bottom:4px}
+}
+</style>
+</head>
+<body>
+<nav class="verktoy" aria-label="Prototypens tilstander"></nav>
+<div class="side">
+  <section class="traad">
+    <div class="hode">
+      <h3>Brevene i saken</h3>
+      <button class="lenke">Send innlegg</button>
+      <button class="lenke">Legg til korrespondanse</button>
+    </div>
+    <ol id="rader" aria-label="Brevene i saken, nyeste først"></ol>
+    <p class="maal" id="maal"></p>
+  </section>
+  <aside class="hoyre" id="panel" tabindex="0" aria-label="Det valgte brevet"></aside>
+</div>
+
+<script>
+const PART = { TE: 'totalentreprenøren', BH: 'byggherren' };
+const stor = (s) => s[0].toUpperCase() + s.slice(1);
+const FIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg>';
+const r = (av, sendt, maate, lagt, filer) => ({ av, sendt, maate, lagt, filer });
+
+// Hver tilstand: registreringene av samme korrespondanse, den nyeste først.
+const TILSTANDER = {
+  'ulike-datoer': { navn: 'Ulike sendedatoer', regs: [r('TE', '14. september 2026', null, '13. desember 2026', ['Referat byggemøte 7.pdf']), r('BH', '15. september 2026', null, '13. desember 2026', ['Referat byggemøte 7 signert.pdf'])] },
+  like: { navn: 'Samme dato og sendemåte', regs: [r('TE', '14. september 2026', 'med post', '13. desember 2026', ['Referat byggemøte 7.pdf']), r('BH', '14. september 2026', 'med post', '13. desember 2026', ['Referat byggemøte 7 signert.pdf'])] },
+  'ulik-sendemaate': { navn: 'Ulik sendemåte', regs: [r('TE', '14. september 2026', 'med post', '13. desember 2026', ['Referat byggemøte 7.pdf']), r('BH', '14. september 2026', 'på e-post', '13. desember 2026', ['Referat byggemøte 7 signert.pdf'])] },
+  mangler: { navn: 'Én dato mangler', regs: [r('TE', null, null, '13. desember 2026', ['Referat byggemøte 7.pdf']), r('BH', '15. september 2026', null, '13. desember 2026', ['Referat byggemøte 7 signert.pdf'])] },
+  'flere-vedlegg': { navn: 'Retting og flere vedlegg', retter: '12. desember 2026', regs: [r('TE', '14. september 2026', null, '13. desember 2026', ['Byggemøte 7 – revidert referat med merknader fra prosjekteringsleder.pdf', 'Deltakerliste.pdf', 'Skisse ny trasé akse B.pdf']), r('BH', '15. september 2026', null, '13. desember 2026', ['Referat byggemøte 7 signert.pdf'])] },
+  'to-fra-samme-side': { navn: 'To fra samme side', regs: [r('TE', '15. september 2026', null, '14. desember 2026', ['Deltakerliste.pdf']), r('TE', '14. september 2026', null, '13. desember 2026', ['Referat byggemøte 7.pdf']), r('BH', '15. september 2026', null, '13. desember 2026', ['Referat byggemøte 7 signert.pdf'])] },
+  stanset: { navn: 'Levering stanset', stanset: true, regs: [r('TE', '14. september 2026', null, '13. desember 2026', ['Referat byggemøte 7.pdf']), r('BH', '15. september 2026', null, '13. desember 2026', ['Referat byggemøte 7 signert.pdf'])] },
+  'en-side': { navn: 'Bare én side', regs: [r('BH', '15. september 2026', 'på e-post', '13. desember 2026', ['Referat byggemøte 7 signert.pdf'])] },
+};
+
+const som2924 = new URLSearchParams(location.search).get('rad') === '2924';
+let valgt = som2924 ? 'brev1' : 'reg';
+const tilstanden = () => TILSTANDER[location.hash.slice(1)] ?? TILSTANDER['ulike-datoer'];
+const kort = (d) => d.replace(/(\w{3})\w+ /, '$1. ');
+const sider = (t) => [...new Set(t.regs.map((x) => x.av))];
+const hvem = (t) => (sider(t).length > 1 ? 'begge sider' : PART[sider(t)[0]]);
+
+/** Det sidene oppga likt, står én gang. Det som er ulikt eller mangler, står med kilden. */
+function sendt(t) {
+  const med = t.regs.filter((x) => x.sendt);
+  const dager = [...new Set(med.map((x) => x.sendt))].sort((a, b) => parseInt(a) - parseInt(b));
+  const maater = [...new Set(med.map((x) => x.maate))];
+  if (!med.length) return { felles: '', avvik: '' };
+  if (med.length < t.regs.length)
+    return { felles: '', avvik: `Sendt ${med[0].sendt} ifølge ${PART[med[0].av]}` };
+  if (dager.length > 1) {
+    const [siste, ...foer] = dager.map((d) => d.replace(/ \w+ \d{4}$/, '')).reverse();
+    const mnd = dager[0].replace(/^\d+\. /, '');
+    return { felles: '', avvik: `Ulik sendedato oppgitt: ${foer.reverse().join(', ')} og ${siste} ${mnd}` };
+  }
+  if (maater.length > 1) return { felles: `, sendt ${dager[0]}`, avvik: 'Ulik sendemåte oppgitt' };
+  return { felles: `, sendt ${dager[0]}${maater[0] ? ' ' + maater[0] : ''}`, avvik: '' };
+}
+
+function fil(navn, stanset) {
+  return `<li class="fil${stanset ? ' venter-levering' : ''}">${FIL}<span class="navn">${navn}</span>${stanset ? '<span class="levering">Leveringen til Catenda er stanset.</span>' : ''}</li>`;
+}
+
+function tabellen(t) {
+  const kol = t.regs;
+  const flere = (av) => kol.filter((x) => x.av === av).length > 1;
+  const navn = (x) => stor(PART[x.av]) + (flere(x.av) ? `, ${kort(x.lagt)}` : '');
+  const ulik = (f) => new Set(kol.map(f)).size > 1;
+  const rad = (etikett, f, vis = (v) => v ?? '<span class="tom">Ikke oppgitt</span>', sammenlign = true) =>
+    `<tr class="${sammenlign && ulik(f) ? 'ulikt' : ''}"><th scope="row">${etikett}${sammenlign && ulik(f) ? '<span class="merke">ulikt oppgitt</span>' : ''}</th>${kol.map((x) => `<td data-hvem="${navn(x)}">${vis(f(x))}</td>`).join('')}</tr>`;
+  const harMaate = kol.some((x) => x.maate);
+  return `<table class="reg"><thead><tr><td></td>${kol.map((x) => `<th scope="col"${kol.length > 2 ? ' class="smal"' : ''}>${navn(x).replace(', ', ',<br>')}</th>`).join('')}</tr></thead><tbody>
+    ${rad('Sendt', (x) => x.sendt)}
+    ${harMaate ? rad('Sendemåte', (x) => x.maate, (v) => (v ? stor(v) : '<span class="tom">Ikke oppgitt</span>')) : ''}
+    ${rad('Lagt til', (x) => x.lagt, undefined, false)}
+    <tr><th scope="row">Vedlegg</th>${kol.map((x) => `<td class="filcelle" data-hvem="${navn(x)}"><ul class="filer">${x.filer.map((f) => fil(f, t.stanset)).join('')}</ul></td>`).join('')}</tr>
+  </tbody></table>`;
+}
+
+function detaljene(t) {
+  const felles = sider(t).length > 1;
+  return `${tabellen(t)}
+    ${felles ? '<p class="under">Totalentreprenøren har oppgitt at det er samme korrespondanse.</p>' : ''}
+    ${t.retter ? `<p class="under">Totalentreprenørens registrering retter registreringen fra ${t.retter}.</p>` : ''}
+    ${t.stanset ? '<div class="melding"><p><strong>Leveringen til Catenda er stanset</strong></p><p>Vedleggene er lagt til her, men ikke levert til Catenda.</p></div>' : ''}`;
+}
+
+function registrertRad(t) {
+  const s = sendt(t);
+  const alle = t.regs.flatMap((x) => x.filer);
+  if (som2924) {
+    // Raden slik #2924 bygger den: alltid åpen, én kolonne per side.
+    const kol = sider(t).map((av) => {
+      const mine = t.regs.filter((x) => x.av === av);
+      return `<div><p style="font-weight:600">${stor(PART[av])}</p>${mine.map((x) => `${x.sendt && !s.felles ? `<p class="avvik">Sendt ${x.sendt}${x.maate ? ' ' + x.maate : ''}</p>` : ''}<p class="avvik">Lagt til ${x.lagt}</p>`).join('')}<ul class="filer" style="margin-top:6px">${mine.flatMap((x) => x.filer).map((f) => fil(f, t.stanset)).join('')}</ul></div>`;
+    });
+    return `<li class="rad" data-id="reg"><span class="ring">TE</span><div>
+      <p class="dato tall"><b>Lagt til</b>${kort(t.regs[0].lagt)}</p>
+      <div class="tittelrad"><h4>Referat fra byggemøte 7</h4><span class="spor">Dokumentasjon</span></div>
+      <p class="linje avvik">Møtereferat fra totalentreprenøren${s.felles}. Lagt til av ${hvem(t)}${sider(t).length > 1 ? ', og totalentreprenøren har oppgitt at det er samme korrespondanse' : ''}.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:16px 20px;margin-top:8px">${kol.join('')}</div>
+      ${t.stanset ? '<button class="knapp">Legg til på nytt</button>' : ''}</div></li>`;
+  }
+  return `<li class="rad${valgt === 'reg' ? ' valgt' : ''}" data-id="reg"><span class="ring">TE</span><div>
+    <p class="dato tall"><b>Lagt til</b>${kort(t.regs[0].lagt)} · av ${hvem(t)}</p>
+    <div class="tittelrad"><h4><button aria-pressed="${valgt === 'reg'}">Referat fra byggemøte 7</button></h4><span class="spor">Dokumentasjon</span></div>
+    <p class="linje">Møtereferat fra totalentreprenøren${s.felles}</p>
+    ${s.avvik ? `<p class="avvik">${s.avvik}</p>` : ''}
+    <ul class="filer">${alle.slice(0, 2).map((f) => fil(f, t.stanset)).join('')}${alle.length > 2 ? `<li class="flere">+ ${alle.length - 2} vedlegg</li>` : ''}</ul>
+    ${t.stanset ? '<button class="knapp">Legg til på nytt</button>' : ''}
+    </div><div class="irad">${detaljene(t)}</div></li>`;
+}
+
+const BREV1 = `<p>Totalentreprenøren påberoper seg at pålegget i sak KOE-1 («Omlegging av overvann i akse B») innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter punkt 32.2. Pålegget ble mottatt 15. september 2026.</p><p>Byggherren har pålagt omlegging av overvannet i akse B.</p>`;
+
+function tegn() {
+  const t = tilstanden();
+  const aktiv = location.hash.slice(1) in TILSTANDER ? location.hash.slice(1) : 'ulike-datoer';
+  document.querySelector('.verktoy').innerHTML =
+    Object.entries(TILSTANDER).map(([id, x]) => `<a href="#${id}"${id === aktiv ? ' aria-current="true"' : ''}>${x.navn}</a>`).join('') +
+    `<span class="skille"></span><a href="${som2924 ? '?' : '?rad=2924'}${location.hash}">${som2924 ? 'Vis forslaget' : 'Vis raden som i #2924'}</a>`;
+  document.querySelector('#rader').innerHTML =
+    `<li class="rad"><span class="ring stiplet">BH</span><p class="venter">Svar ikke registrert.</p></li>` +
+    `<li class="rad${valgt === 'innlegg' ? ' valgt' : ''}" data-id="innlegg"><span class="ring bh">BH</span><div>
+      <p class="dato tall"><b>Innlegg</b>14. des. 2026</p>
+      <div class="tittelrad"><h4><button aria-pressed="${valgt === 'innlegg'}">Avklaring om trasé</button></h4></div>
+      <p class="utdrag">Vi bekrefter at skissen i referatet viser ny trasé.</p></div></li>` +
+    registrertRad(t) +
+    `<li class="rad gjeldende${valgt === 'brev1' ? ' valgt' : ''}" data-id="brev1"><span class="ring">TE</span><div>
+      <p class="dato tall"><span class="nr">Brev 1</span>&ensp;13. des. 2026 · <span style="color:var(--ink)">gjeldende påberopelse</span>, venter på svar</p>
+      <div class="tittelrad"><h4 style="font-size:16px"><button aria-pressed="${valgt === 'brev1'}">Påberopelse av irregulær endring</button></h4></div>
+      <p class="utdrag">«Byggherren har pålagt omlegging av overvannet i akse B.»</p>
+      <div class="irad" style="grid-column:auto;border:0;font-family:var(--font-brev);font-size:16px">${BREV1}</div></div></li>`;
+
+  const panel = document.querySelector('#panel');
+  if (valgt === 'reg') {
+    panel.innerHTML = `<div class="arkhode">Lagt til korrespondanse</div><div class="ark">
+      <span class="stempel">Lagt til av ${hvem(t)}</span>
+      <p class="type">Møtereferat fra totalentreprenøren · Dokumentasjon</p>
+      <h2 class="tittel">Referat fra byggemøte 7</h2>${detaljene(t)}</div>
+      <p class="underark">Løsningen har ikke teksten i korrespondansen. Den står i vedleggene.</p>`;
+  } else if (valgt === 'innlegg') {
+    panel.innerHTML = `<div class="arkhode">Innlegg</div><div class="ark"><p class="type">Innlegg fra byggherren · 14. desember 2026</p><h2 class="tittel">Avklaring om trasé</h2><p class="under">Vi bekrefter at skissen i referatet viser ny trasé.</p></div>`;
+  } else {
+    panel.innerHTML = `<div class="arkhode">Brev 1 av 1</div><div class="ark brev"><span class="stempel">Sendt 13. desember 2026 kl. 15.25</span><p><strong>Totalentreprenøren</strong></p><p>Byggherren</p><h2>Påberopelse av irregulær endring i sak KOE-1</h2>${BREV1}<p>Med vennlig hilsen</p></div><p class="underark">Sendt herfra 13. desember 2026 kl. 15.25.</p>`;
+  }
+  const rad = document.querySelector('[data-id="reg"]');
+  document.querySelector('#maal').textContent = `Raden for referatet er ${Math.round(rad.getBoundingClientRect().height)} px høy i denne visningen.`;
+}
+
+document.querySelector('#rader').addEventListener('click', (e) => {
+  const knapp = e.target.closest('h4 button');
+  if (!knapp) return;
+  const id = knapp.closest('.rad').dataset.id;
+  const smal = matchMedia('(max-width:1180px)').matches;
+  valgt = smal && valgt === id ? null : id;
+  tegn();
+  document.querySelector(`[data-id="${id}"] h4 button`)?.focus();
+});
+addEventListener('hashchange', tegn);
+addEventListener('resize', tegn);
+tegn();
+</script>
+</body>
+</html>
