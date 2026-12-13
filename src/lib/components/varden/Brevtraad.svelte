@@ -1,7 +1,8 @@
 <!--
   Brevtråden, felles for sidene for forholdet, vederlaget og fristen (#1898, system.md «Brevene»):
   brevene nyest først, med parten i ringen, datoen, hva brevet er og brevnummeret, i én radform for
-  alle oppføringene (U-5 og U-8 i BF-44, system.md «Brevtråden, versjon 3»). Kalleren velger brevene
+  alle oppføringene (U-5 og U-8 i BF-44, system.md «Brevtråden, versjon 3»). Registrert korrespondanse
+  har ingen brevtekst og står åpen. Kalleren velger brevene
   med `brevITraaden`.
   «Les brevet» viser brevet slik det ble sendt i høyre kolonne, og under 1181 px i raden (U-16).
   Handlingen står ved brevet den svarer på. Under hodet på et brev om forholdet står TEs
@@ -374,7 +375,11 @@
         : []),
       ...TRAADEN.datolinja(delene, spor, (id) => brevMedId.get(id)),
     ]}
-    {@const stansede = b.vedlegg.filter((v) => vedleggslevering.get(v.vedlegg_id)?.stanset).length}
+    {@const ikkeLevert = b.vedlegg.flatMap((v) => {
+      const l = vedleggslevering.get(v.vedlegg_id);
+      return l?.levert === null ? [l] : [];
+    })}
+    {@const stansede = ikkeLevert.filter((l) => l.stanset).length}
     <!-- Datoen er når brevet kom i saken; sendedatoen parten oppgir for et registrert brev står
          i linja under (svar 1 A i #1999). -->
     {@const datoen = b.registrert}
@@ -562,6 +567,11 @@
             </p>
             {#if stansede}
               <p class="om">{TRAADEN.vedleggStanset(stansede, b.vedlegg.length)}</p>
+            {/if}
+            {#if ikkeLevert.length > stansede}
+              <p class="om">
+                {TRAADEN.vedleggIkkeBekreftet(ikkeLevert.length - stansede, b.vedlegg.length)}
+              </p>
             {/if}
           {:else if b.vedlegg.length}
             <ul class="filer" aria-label={TRAADEN.vedlegg(b)}>
@@ -766,10 +776,14 @@
   }
   .rad {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0 var(--spacing-3);
     align-items: baseline;
     min-height: 32px;
+  }
+  /* Uten haken har tittelen hele bredden (#2911). */
+  .rad:has(.enighetsmerke) {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
   /* Datolinja har hele bredden, og «Les brevet» står ved tittelen, så linja ikke brytes for en
      knapp som er skjult (oppdragsgiver 30.11 i #2560). */

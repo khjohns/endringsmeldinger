@@ -77,6 +77,9 @@ const TEKSTENE = haerdet({
   /** Stanset levering står i den lukkede raden, der filnavnene ikke står (LV-U16). */
   vedleggStanset: (n: number, antall: number) =>
     `Leveringen av ${n} av ${antall} vedlegg til Catenda er stanset`,
+  /** Et vedlegg som ikke er bekreftet levert, sier det også i den lukkede raden (U-5 i BF-44). */
+  vedleggIkkeBekreftet: (n: number, antall: number) =>
+    `${n} av ${antall} vedlegg er ikke bekreftet levert til Catenda ennå`,
   /** Foran filnavnet når søket treffer et vedlegg i en lukket rad. */
   vedleggstreff: 'Vedlegg: ',
   /**
@@ -259,7 +262,7 @@ export const TRAADEN = {
         x.nummer === null &&
         !x.rettetAv &&
         x.korrespondansetype === r.korrespondansetype &&
-        sendedagen(x.sendt) === dag
+        kortDato(sendedagen(x.sendt) ?? x.registrert) === kortDato(dag)
     );
     return `${type} ${kortDato(dag)}${flere ? ` «${hva(r)}»` : ''}`;
   },

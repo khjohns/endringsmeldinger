@@ -757,8 +757,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
 - **Brevtråden, versjon 3** (oppdragsgiver 13.12 i
   [#2931](https://github.com/khjohns/endringsmeldinger/pull/2931#issuecomment-7679055457), prototypen
   [brevtraaden-registrert.html](../docs/design/prototyper/brevtraaden-registrert.html), bygges i #2932).
-  Versjon 2 står der punktene under ikke sier noe annet. Til #2932 er bygget, står registrert
-  korrespondanse åpen i tråden.
+  Versjon 2 står der punktene under ikke sier noe annet. Radformen er bygget. Registrert korrespondanse står
+  åpen i tråden til den delen av #2932 er bygget.
   - **Raden svarer på hvem og når, hva, og hvor brevet står:** ringen og datolinja, tittelen, og
     relasjonen i datolinja med haken og flaten. Innholdet står i brevet i høyre kolonne. Beløp og
     standpunkter står ikke i raden, fordi et tall uten lagene kan leses feil. «Sammenligning av

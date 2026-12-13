@@ -278,9 +278,13 @@ describe('raden i tråden (#2560)', () => {
       ])
     );
     expect(stanset.getByText('Leveringen av 1 av 4 vedlegg til Catenda er stanset')).toBeVisible();
+    // U-5 i BF-44: et vedlegg som ikke er levert, sier det, også når filnavnet ikke står i raden.
+    expect(
+      stanset.getByText('1 av 4 vedlegg er ikke bekreftet levert til Catenda ennå')
+    ).toBeVisible();
     cleanup();
     const levert = await traaden(() => null, new Map());
-    expect(levert.queryByText(/stanset/)).toBeNull();
+    expect(levert.queryByText(/stanset|ikke bekreftet/)).toBeNull();
   });
 
   it('resultat 5: flaten har teksten i datolinja, og datolinja begynner med brevnummeret og datoen, med årstallet bare for skjermleseren', async () => {
@@ -553,6 +557,11 @@ describe('én radform for alle oppføringene (#2932)', () => {
       rettetAv: { id: 'r2', registrert: ny.registrert, beskrivelse: ny.beskrivelse },
     };
     expect(TRAADEN.kortref(ny, [erstattet, ny])).toBe('e-post 10. okt.');
+  });
+
+  it('samme dag og måned i ulike år gir også tittelen, fordi kortformen ikke har årstallet', () => {
+    const alle = [epost('r1', '2026-10-10', 'Første'), epost('r2', '2027-10-10', 'Andre')];
+    expect(TRAADEN.kortref(alle[0]!, alle)).toBe('e-post 10. okt. «Første»');
   });
 
   it('korrespondanse uten sendedato står med dagen den ble lagt til', () => {
