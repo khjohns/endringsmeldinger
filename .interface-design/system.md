@@ -731,7 +731,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     (oppdragsgiver 30.11). Tråden på siden for forholdet er tråden for hele saken (oppdragsgiver
     30.11 i #2560).
   - **Tittelen åpner brevet.** Knappen heter «Les brevet» for skjermleseren, og teksten står ikke
-    i raden (versjon 3 under).
+    i raden. «Lukk brevet» står ved tittelen når brevet står åpent i raden under 1181 px
+    (oppdragsgiver 13.12 i [#2932](https://github.com/khjohns/endringsmeldinger/issues/2932#issuecomment-7680272403)).
   - **«ulest»** står i halvfet i datolinja til personen har åpnet brevet, uten prikk.
     Lesestatusen gjelder personen, ikke teamet, og brevet som åpnes når siden lastes, regnes som
     lest (oppdragsgiver 30.11). Brev fra egen side er aldri uleste.
@@ -772,8 +773,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     oppstilling. En relasjon står i datolinja og aldri på egen linje: et innlegg har «innlegg,
     viser til brev 5» der.
   - **Kategorien står først i linja under tittelen**, i halvfet `--ink`: «Krav · e-post fra
-    totalentreprenøren, sendt 28. september 2026». Høyre side av tittelraden er plassen for haken
-    alene. Fet skrift i `--brand` er fortsatt bare nummeret på brevet som gjelder.
+    totalentreprenøren, sendt 28. september 2026». Høyre side av tittelraden er plassen for haken,
+    og for «Lukk brevet» under 1181 px. Fet skrift i `--brand` er fortsatt bare nummeret på brevet som gjelder.
   - **En lukket rad viser antall vedlegg**, med et lite filikon, ikke filnavnene. Navnene står i høyre kolonne, og et søketreff i et
     filnavn gir linja med navnet.
   - **Registrert korrespondanse er en lukket rad som de andre**, og tittelen åpner registreringene
@@ -787,7 +788,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     linja under tittelen. Har begge sider lagt den til, er ringen delt: halvt åpen og halvt fylt.
     Den står aldri uten «av begge sider» i datolinja.
   - **En henvisning til korrespondanse uten nummer har kortform i datolinja:** «besvart i e-post
-    10. okt.», med tittelen når to har samme type og dag. Brevteksten omtaler den som før
+    10. okt.», med tittelen når to har samme type og dag. Typen brev står med «av», «brev av 11. okt.»
+    (oppdragsgiver 13.12 i [#2932](https://github.com/khjohns/endringsmeldinger/issues/2932#issuecomment-7680034436)). Brevteksten omtaler den som før
     (LV-U42).
   - **Pilene over arket** går gjennom alle oppføringene i tråden som vises, og arkhodet teller
     dem: «Brev 6 · 8 av 10» og «Lagt til korrespondanse · 7 av 10».

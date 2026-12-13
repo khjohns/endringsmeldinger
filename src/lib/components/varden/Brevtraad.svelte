@@ -442,12 +442,31 @@
               >{/if}</span
           >
         </p>
-        <!-- Høyre side av tittelraden er plassen for haken alene (system.md, «Brevtråden, versjon 3»). -->
-        {#if flate === 'enige'}
-          <svg class="enighetsmerke" aria-hidden="true" viewBox="0 0 20 20" width="18" height="18">
-            <circle cx="10" cy="10" r="10" fill="currentColor" />
-            <path d="m5 10 3.5 3.5L15 6.5" fill="none" stroke="var(--surface)" stroke-width="2" />
-          </svg>
+        <!-- Høyre side av tittelraden er plassen for haken, og for «Lukk brevet» når brevet står åpent
+             i raden under 1181 px (system.md, «Brevtråden, versjon 3»). -->
+        {#if flate === 'enige' || (valgt && smal && b.avsnitt)}
+          <span class="meta">
+            {#if valgt && smal && b.avsnitt}
+              <span aria-hidden="true">{TRAADEN.lukk}</span>
+            {/if}
+            {#if flate === 'enige'}
+              <svg
+                class="enighetsmerke"
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                width="18"
+                height="18"
+              >
+                <circle cx="10" cy="10" r="10" fill="currentColor" />
+                <path
+                  d="m5 10 3.5 3.5L15 6.5"
+                  fill="none"
+                  stroke="var(--surface)"
+                  stroke-width="2"
+                />
+              </svg>
+            {/if}
+          </span>
         {/if}
       </div>
       {#if utdrag && !(utdrag.vedlegg && aapen)}
@@ -782,7 +801,7 @@
     min-height: 32px;
   }
   /* Uten haken har tittelen hele bredden (#2911). */
-  .rad:has(.enighetsmerke) {
+  .rad:has(.meta) {
     grid-template-columns: minmax(0, 1fr) auto;
   }
   /* Datolinja har hele bredden, og «Les brevet» står ved tittelen, så linja ikke brytes for en
@@ -860,12 +879,21 @@
   }
   /* Haken og flaten sier hvor brevet står, og datolinja sier det samme i tekst (system.md,
      «Farge som betyr noe», WCAG 1.4.1). Den åpne ringen for TE får flaten den står på. */
-  .enighetsmerke {
+  /* Står øverst i raden, ikke på baselinjen, midt på første linje i tittelen. */
+  .meta {
     grid-column: 2;
     grid-row: 2;
     align-self: start;
-    /* Midt på første linje i tittelen, som er 24 px høy. */
-    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+    min-height: 24px;
+    font-size: 12px;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+  .enighetsmerke {
+    flex: none;
     color: var(--enighetsmerke);
   }
   .gjeldende .nr {

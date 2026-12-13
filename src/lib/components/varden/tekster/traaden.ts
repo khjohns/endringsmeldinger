@@ -253,7 +253,10 @@ export const TRAADEN = {
   kortref: (b: Brevref, alle: readonly Brevet[]) => {
     const r = b.nummer === null ? alle.find((x) => x.id === b.id) : undefined;
     if (!r?.korrespondansetype) return brevref(b);
-    const type = KORRESPONDANSETYPEN[r.korrespondansetype].ubestemt;
+    // «brev av 11. okt.», så dagen ikke leses som et brevnummer (oppdragsgiver 13.12 i #2932).
+    const type =
+      KORRESPONDANSETYPEN[r.korrespondansetype].ubestemt +
+      (r.korrespondansetype === 'brev' ? ' av' : '');
     const dag = sendedagen(r.sendt);
     if (!dag) return `${type} lagt til ${kortDato(r.registrert)}`;
     const flere = alle.some(
