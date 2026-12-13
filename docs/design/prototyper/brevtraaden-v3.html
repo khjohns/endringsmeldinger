@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="no">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Varden · Brevtråden</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #19322e;
+      font: 15px/1.5 system-ui;
+      border-top: 4px solid #174d46;
+    }
+    header,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 14px 5%;
+      border-bottom: 1px solid #dde5e2;
+    }
+    header b {
+      font-size: 21px;
+      color: #174d46;
+    }
+    small,
+    .meta,
+    aside {
+      color: #516761;
+      font-size: 13px;
+    }
+    header small {
+      margin-left: auto;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 600px) minmax(300px, 412px);
+      gap: 5vw;
+      max-width: 1200px;
+      margin: auto;
+      padding: 26px 4%;
+    }
+    aside {
+      background: #eff4f2;
+      padding: 24px;
+      align-self: start;
+      border-radius: 6px;
+    }
+    button,
+    select {
+      font: inherit;
+      color: #15574e;
+      cursor: pointer;
+    }
+    button {
+      border: 0;
+      background: none;
+      padding: 0;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-align: left;
+    }
+    button:hover {
+      color: #0c2925;
+    }
+    nav {
+      padding-block: 0;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    nav button {
+      padding: 12px 0;
+      text-decoration: none;
+      border-bottom: 3px solid transparent;
+    }
+    button[aria-pressed='true'] {
+      font-weight: bold;
+      border-color: #17554a;
+    }
+    select {
+      display: block;
+      width: 100%;
+      padding: 9px;
+      margin: 6px 0 16px;
+      background: white;
+      border: 1px solid #839893;
+      border-radius: 4px;
+    }
+    h1 {
+      font-size: 24px;
+      margin: 0 0 24px;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 10px;
+    }
+    h3 {
+      font-size: 16px;
+      margin: 2px 0 6px;
+    }
+    p {
+      margin: 5px 0 10px;
+    }
+    article,
+    .wait {
+      position: relative;
+      border-bottom: 1px solid #dce5e1;
+      padding: 16px 12px 16px 52px;
+      overflow-wrap: anywhere;
+    }
+    .ring {
+      position: absolute;
+      left: 10px;
+      border: 1px solid #41635b;
+      border-radius: 50%;
+      width: 29px;
+      line-height: 27px;
+      text-align: center;
+      font-weight: 650;
+      font-size: 11px;
+    }
+    .wait {
+      color: #546963;
+      line-height: 29px;
+    }
+    .wait .ring {
+      border-style: dashed;
+    }
+    .active {
+      background: #eef6f3;
+    }
+    .agree {
+      background: #e5f3df;
+    }
+    .selected {
+      box-shadow: inset 3px 0 #15574e;
+    }
+    .sources {
+      margin: 12px 0;
+      display: grid;
+      gap: 10px;
+    }
+    .source,
+    blockquote {
+      margin: 0;
+      border-left: 2px solid #c4d6cf;
+      padding-left: 13px;
+      font-size: 14px;
+    }
+    .cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .file {
+      display: block;
+      margin: 5px 0 1px;
+      overflow-wrap: anywhere;
+    }
+    .file:before {
+      content: '› ';
+      display: inline-block;
+      margin-right: 5px;
+    }
+    .error {
+      color: #8a421c;
+      font-size: 13px;
+    }
+    .note {
+      background: white;
+      padding: 16px;
+      margin-top: 18px;
+    }
+    summary {
+      cursor: pointer;
+      color: #16564d;
+      margin: 7px 0;
+    }
+    details p {
+      font-size: 14px;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid #cedbd6;
+      margin: 20px 0;
+    }
+    dialog {
+      max-width: min(440px, 92vw);
+      border: 1px solid #ccd8d4;
+      padding: 24px;
+      overflow-wrap: anywhere;
+    }
+    dialog::backdrop {
+      background: #112b2660;
+    }
+    @media (max-width: 850px) {
+      main {
+        display: flex;
+        flex-direction: column;
+      }
+      aside {
+        order: -1;
+        width: 100%;
+        padding: 14px;
+      }
+      .note {
+        display: none;
+      }
+      header,
+      nav {
+        font-size: 13px;
+        gap: 10px;
+      }
+      article {
+        padding-right: 4px;
+        padding-left: 43px;
+      }
+      .ring {
+        left: 5px;
+      }
+      .cols {
+        grid-template-columns: 1fr;
+      }
+      h1 {
+        font-size: 21px;
+        margin-bottom: 10px;
+      }
+    }
+    #reader {
+      background: white;
+      padding: 22px;
+      margin-bottom: 22px;
+      font:
+        16px/1.55 Georgia,
+        serif;
+      color: #19322e;
+    }
+    #reader small {
+      font-family: system-ui;
+    }
+    article[data-letter] {
+      cursor: pointer;
+    }
+    h3 button {
+      font: inherit;
+      color: inherit;
+      text-decoration: none;
+    }
+    article[data-letter]:hover h3 {
+      text-decoration: underline;
+    }
+    @media (max-width: 850px) {
+      aside {
+        order: 1;
+      }
+      #reader {
+        margin: 10px 0;
+        background: #eff4f2;
+      }
+    }
+  </style>
+  <header><b>▲ Varden</b> / KOE-1 <small>Designstudie · #2924</small></header>
+  <nav>
+    <button aria-pressed="true">Felles korrespondanse</button><button>Lengre tråd</button
+    ><button>Radkart og prinsipper</button>
+  </nav>
+  <main>
+    <section id="thread"></section>
+    <aside>
+      <section id="reader" aria-live="polite"></section>
+      <h2>Prøv fellesraden</h2>
+      <label
+        >Registreringer<select id="example">
+          <option>Ulike sendtdatoer</option>
+          <option>Samme dato og sendemåte</option>
+          <option>Samme dato, ulike sendemåter</option>
+          <option>Én dato mangler</option>
+          <option>Flere registreringer fra TE</option>
+          <option>Bare BH har lagt til</option>
+          <option>Retting og flere vedlegg</option>
+        </select></label
+      >
+      <label
+        >Visning<select id="layout">
+          <option>Under hverandre</option>
+          <option>Side om side på bred skjerm</option>
+        </select></label
+      >
+      <label><input type="checkbox" id="failed" checked /> Vis stanset levering</label>
+      <div class="note">
+        <b id="hint"></b>
+        <p id="why"></p>
+      </div>
+      <hr />
+      Eksempeldata. Åpne en fil for å se hvem som la den til. Velg en brevoppføring for å lese
+      eksempelbrevet. Ingen handlinger lagres eller sendes.
+    </aside>
+  </main>
+  <dialog>
+    <h2></h2>
+    <p></p>
+    <form method="dialog"><button>Lukk</button></form>
+  </dialog>
+  <template id="guide">
+    <h1>Hva kan stå i tråden?</h1>
+    <p>
+      Forholdet viser hele saken. Vederlag og frist viser relevante brev i hvert spor. Nyeste
+      oppføring først.
+    </p>
+    <h2>1 · Før historikken</h2>
+    <p>
+      Forslag til neste brev fra TE og «Svar ikke registrert» er egne, stiplede plasser. Ingen av
+      dem får brevnummer, sendtdato eller leveringsstatus.
+    </p>
+    <h2>2 · Sendt herfra</h2>
+    <p>
+      <b>Krav</b> omfatter påberopelse, krav om vederlag eller frist og oppdateringer.
+      <b>Svar</b> kan gjelde krav eller varsel og kan erstatte tidligere svar. Vis standpunkter,
+      vilkår og begrunnelse ved åpning.
+    </p>
+    <p>
+      <b>Varsel</b> viser hva det varsles om. <b>Aksept</b> peker på svaret som godtas.
+      <b>Trekk</b> viser hva som trekkes. <b>Innlegg</b> har fritekst og eventuell henvisning.
+      <b>Annet</b> bruker brevets egen tittel, også når brevet bare opplyser om eller korrigerer en
+      dato.
+    </p>
+    <h2>3 · Lagt til i ettertid</h2>
+    <p>
+      Brev, e-post, møtereferat eller notat. Innholdet kan være krav, svar, aksept, varsel eller
+      dokumentasjon. Et eksternt brev kan være sendt med post, som PDF på e-post, via prosjekthotell
+      eller på annen måte.
+    </p>
+    <p>
+      Én registrering, flere fra én side eller flere fra begge. Vis også «Ikke fylt ut», «Retter» og
+      «Erstattet av» der det gjelder. En kobling kan oppgis av én eller begge sider.
+    </p>
+    <h2>4 · Tilstander på tvers</h2>
+    <p>
+      Gjeldende krav, svar eller varsel, virksom enighet eller ingen aktiv status. Vis relasjoner
+      til det som besvares, oppdateres, følges opp eller godtas. Et brev kan ha ulik virkning i
+      flere spor. Vis én linje per relevant spor.
+    </p>
+    <p>
+      Ulest, søketreff, valgt brev, utdrag, vedlegg, levering, akseptfrist, oppgitte og korrigerte
+      datoer og handlinger er tillegg. Behold henvisning til andre brev sendt samme dag. Vis stanset
+      brevlevering også på lukket rad.
+    </p>
+    <hr />
+    <h2>Fem designprinsipper</h2>
+    <ol>
+      <li>Én plass i historikken per korrespondanse. Forslag står utenfor.</li>
+      <li>Fast leserekkefølge fra avsender og tittel til status, kilde og handling.</li>
+      <li>Vis felles fakta én gang. Hold ulike eller ukjente opplysninger hos kilden.</li>
+      <li>
+        Bruk bakgrunn for virkning, venstrekant for valg og tekst for status. Grønt krever enighet i
+        alle relevante deler med tilstand.
+      </li>
+      <li>
+        Behold avvik og nødvendige handlinger synlige. Legg lengre forklaringer bak ett klikk.
+      </li>
+    </ol>
+    <small
+      >Grunnlag · PR #2924, 94330f43f · Brevtraad.svelte, lesing.ts, tekster/traaden.ts og
+      kjerne/utledning/visning.ts. Eksemplene viser et utvalg av kombinasjonene.</small
+    >
+  </template>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      thread = $('#thread'),
+      example = $('#example'),
+      layout = $('#layout'),
+      failed = $('#failed');
+    let page = 0,
+      selected = 1;
+    const letters = {
+      1: 'Byggherren har pålagt omlegging av overvann i akse B. Vi mottok pålegget 15. september 2026. Vi påberoper oss at dette utgjør en endring etter NS 8407 punkt 32.1 og krever endringsordre.',
+      2: 'Vi varsler at omleggingen i akse B vil forsinke ferdigstillelsen. Vi kommer tilbake med antall dager når vi har vurdert fremdriften.',
+      4: 'Vi krever 75 000 kr for ekstra gravearbeid og fire dagers fristforlengelse. Omleggingen hindrer oppstart av neste arbeidsoperasjon.',
+      5: 'Vi godtar 60 000 kr for dokumenterte timer. De resterende 15 000 kr er ikke dokumentert. Vi godtar tre dagers fristforlengelse fordi arbeidet kunne gjenopptas den fjerde dagen.',
+      6: 'Vi godtar byggherrens svar i brev 5 om tre dagers fristforlengelse. Vi opprettholder kravet om vederlagsjustering.',
+    };
+    function readLetter(n) {
+      selected = n;
+      const reader = $('#reader');
+      $('aside').prepend(reader);
+      for (const a of thread.querySelectorAll('article[data-letter]')) {
+        const current = Number(a.dataset.letter) === n;
+        a.classList.toggle('selected', current);
+        a.querySelector('button').setAttribute('aria-pressed', current);
+        if (!current) continue;
+        const te = a.querySelector('.ring').textContent === 'TE';
+        const from = te ? 'Totalentreprenøren' : 'Byggherren';
+        const to = te ? 'Byggherren' : 'Totalentreprenøren';
+        reader.innerHTML =
+          '<small>' +
+          a.querySelector('.meta').textContent.split(' · ').slice(0, 2).join(' · ') +
+          '</small><p>Til ' +
+          to.toLowerCase() +
+          '</p><h2>' +
+          a.querySelector('h3').textContent +
+          '</h2><p>' +
+          letters[n] +
+          '</p>' +
+          from;
+        if (matchMedia('(max-width:850px)').matches) a.after(reader);
+      }
+    }
+    matchMedia('(max-width:850px)').onchange = () => {
+      if (page !== 2) readLetter(selected);
+    };
+    function row(p, m, t, body = '', style = '') {
+      return (
+        '<article class="' +
+        style +
+        '"><span class=ring>' +
+        p +
+        '</span><div class=meta>' +
+        m +
+        '</div><h3>' +
+        t +
+        '</h3>' +
+        body +
+        '</article>'
+      );
+    }
+    function file(name, party) {
+      return (
+        '<button class=file data-party="' +
+        party +
+        '">' +
+        name +
+        '</button>' +
+        (failed.checked ? '<div class=error>Levering til Catenda stanset</div>' : '')
+      );
+    }
+    function common() {
+      const i = example.selectedIndex,
+        single = i === 5,
+        multi = i === 4,
+        letter = i === 1 || i === 2;
+      $('#hint').textContent = [
+        'To datoer, én korrespondanse',
+        'Felles fakta én gang',
+        'Behold sendemåten',
+        'Ukjent er ikke en bekreftelse',
+        'Én gruppe per part',
+        'Avsender og registrant',
+        'Vis hva som ble rettet',
+      ][i];
+      $('#why').textContent = [
+        'Les datoene på samme sted under hvert navn. Ingen av dem velges som fasit.',
+        'Begge har oppgitt samme dato og kanal. Bare registreringsdato og filer gjentas.',
+        'Datoen gjentas slik at hver kanal kan leses i sammenheng.',
+        'Her foreslår jeg å beholde den kjente datoen hos kilden. PR-en kan vise den som felles.',
+        'To registreringer fra samme side er ikke en bekreftelse fra begge. Filene er gruppert per part i dagens data.',
+        'TE sendte dokumentet. BH la det inn i saken.',
+        'En retting må være sporbar selv om begge har lagt til dokumentet.',
+      ][i];
+      function source(te) {
+        let p = te ? 'Totalentreprenøren' : 'Byggherren';
+        let date =
+          i === 1
+            ? ''
+            : i === 3 && te
+              ? 'Sendtdato ikke oppgitt'
+              : i === 2
+                ? 'Sendt 14. sep. 2026 ' + (te ? 'med post' : 'som PDF på e-post')
+                : 'Sendt ' + (te ? 14 : 15) + '. sep. 2026';
+        return (
+          '<div class=source><b>' +
+          p +
+          '</b><div class=meta>' +
+          date +
+          (date ? ' · ' : '') +
+          'Lagt til 13. des. 2026' +
+          (multi ? '<br>Sendt 15. sep. 2026 · Lagt til 14. des. 2026' : '') +
+          '</div>' +
+          file(
+            i === 6 && te ? 'Byggemøte 7 – revidert referat med merknader.pdf' : 'Vedlegg 1.pdf',
+            p
+          ) +
+          (i === 6 && te ? file('Deltakerliste.pdf', p) : '') +
+          '</div>'
+        );
+      }
+      return row(
+        'TE',
+        'Lagt til ' + (multi ? '14' : '13') + '. des. 2026 · Dokumentasjon',
+        letter ? 'Omlegging av overvann' : 'Referat fra byggemøte 7',
+        '<p>' +
+          (letter ? 'Brev' : 'Møtereferat') +
+          ' fra totalentreprenøren' +
+          (i === 1 ? ' · Sendt 14. sep. 2026 med post' : '') +
+          '</p>' +
+          (i === 6
+            ? '<details><summary>Retter registreringen fra 12. des. 2026</summary>Referat fra byggemøte 6 · Erstattet 13. des. 2026</details>'
+            : '') +
+          '<div class=meta>' +
+          (single
+            ? 'Lagt til av byggherren'
+            : multi
+              ? 'To registreringer fra totalentreprenøren'
+              : 'Lagt til av begge parter') +
+          '</div><div class="sources ' +
+          (layout.selectedIndex && !single && !multi ? 'cols' : '') +
+          '">' +
+          (single ? '' : source(true)) +
+          (multi ? '' : source(false)) +
+          '</div>' +
+          (single
+            ? ''
+            : '<div class=meta>' +
+              (i === 1 ? 'Begge parter har' : 'Totalentreprenøren har') +
+              ' oppgitt at dette er samme korrespondanse.</div>') +
+          (failed.checked
+            ? '<details><summary>Hva gjør jeg med leveringen?</summary><p>Kontroller hvilke filer som mangler i Catenda før du legger dem til på nytt.</p></details>'
+            : '')
+      );
+    }
+    function render() {
+      $('aside').prepend($('#reader'));
+      $('aside').hidden = page === 2;
+      thread.innerHTML =
+        page === 2
+          ? $('#guide').innerHTML
+          : '<h1>Irregulær endring</h1><h2>Brevene i saken</h2>' +
+            (page
+              ? row(
+                  'TE',
+                  'Brev 6 · 16. des. 2026 · Enige om fristen ✓',
+                  'Godtar svaret i brev 5',
+                  'Tre dager fristforlengelse',
+                  'agree'
+                ) +
+                row(
+                  'BH',
+                  'Brev 5 · 15. des. 2026 · Ulest',
+                  'Svar på krav i brev 4',
+                  '<b>Vederlag</b> · Gjeldende svar · 60 000 kr godkjent<br><b>Frist</b> · Godtatt i brev 6',
+                  'active'
+                ) +
+                row(
+                  'TE',
+                  'Brev 4 · 14. des. 2026 · Besvart i brev 5',
+                  'Krav om vederlag og fristforlengelse',
+                  '75 000 kr · 4 dager'
+                ) +
+                row(
+                  'BH',
+                  'Innlegg · 14. des. 2026 · Viser til dokumentasjonen',
+                  'Avklaring om trasé',
+                  'Vi bekrefter at skissen i dokumentasjonen viser ny trasé.'
+                ) +
+                row('TE', 'Brev 2 · 14. des. 2026', 'Varsel om fristforlengelse')
+              : '<div class=wait><span class=ring>BH</span>Svar ikke registrert</div>') +
+            common() +
+            row(
+              'TE',
+              'Brev 1 · 13. des. 2026 · Gjeldende påberopelse',
+              'Påberopelse av irregulær endring',
+              '<blockquote>«Byggherren har pålagt omlegging av overvann i akse B.»<div class=meta>Pålegg mottatt 15. sep. 2026 ifølge totalentreprenøren.</div></blockquote>' +
+                (failed.checked
+                  ? '<div class=error>Brevet er sendt herfra, men levering til Catenda er stanset.</div>'
+                  : ''),
+              'active selected'
+            );
+      if (page !== 2) {
+        for (const a of thread.querySelectorAll('article')) {
+          const match = a.querySelector('.meta').textContent.match(/^Brev ([0-9]+)/);
+          if (!match) continue;
+          a.dataset.letter = match[1];
+          const title = a.querySelector('h3');
+          title.innerHTML = '<button>' + title.textContent + '</button>';
+          a.onclick = () => readLetter(Number(match[1]));
+        }
+        readLetter(page === 0 ? 1 : selected);
+      }
+    }
+    document.querySelectorAll('nav button').forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          page = i;
+          document
+            .querySelectorAll('nav button')
+            .forEach((x) => x.setAttribute('aria-pressed', x === b));
+          render();
+        })
+    );
+    document.onchange = render;
+    thread.onclick = (e) => {
+      if (e.target.dataset.party) {
+        $('dialog h2').textContent = e.target.textContent;
+        $('dialog p').textContent =
+          'Lagt til av ' + e.target.dataset.party.toLowerCase() + '. Eksempelfil uten PDF-innhold.';
+        $('dialog').showModal();
+      }
+    };
+    render();
+  </script>
+</html>
