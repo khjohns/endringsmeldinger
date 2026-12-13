@@ -468,7 +468,7 @@ describe.skipIf(!TESTBASE_URL)('inngangene for godkjenneren mot testbasen', () =
 
   // Kilde: arbeidsvalget 16.11 i #2026 (punkt 2) og GFK-U9: lesingen gir `levert` per vedlegg,
   // og godkjenneren i en åpen pakke i saken leser saken med de samme kvitteringene som brevet.
-  it('G1: godkjenneren i en åpen pakke ser at vedlegget i et sendt brev er levert til topicen (#2028)', async () => {
+  it('G1: godkjenneren i en åpen pakke ser at vedlegget i et registrert brev er levert til topicen (#2028)', async () => {
     const pakke = await nyPakke(TO);
     const sakId = await sakenTil(pakke);
     expect((await sendKommando(server.url, o, sakId, { versjon: 1 })).status).toBe(201);
