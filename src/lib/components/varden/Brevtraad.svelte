@@ -735,6 +735,11 @@
   .brevrad.valgt {
     box-shadow: inset 3px 0 0 var(--brand);
   }
+  /* Streken går rett ut i hjørnet, så hjørnet på den siden er rett (#2911). */
+  .brevrad.valgt {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
   .part {
     position: absolute;
     left: var(--spacing-5);
@@ -849,6 +854,19 @@
   .brevrad:focus-within .les {
     opacity: 1;
   }
+  /* Uten peker kommer «Les brevet» aldri fram, så det tar ingen plass, og tittelen får bredden
+     fram til haken eller kanten av raden (#2911). */
+  @media (max-width: 560px), (hover: none) {
+    .les:not(.alltid) {
+      display: none;
+    }
+    .rad:not(:has(.meta > :not(.les:not(.alltid)))) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .rad:not(:has(.meta > :not(.les:not(.alltid)))) .meta {
+      display: none;
+    }
+  }
   .brevrad + .brevrad.gjeldende,
   .brevrad.gjeldende + .brevrad {
     border-top: 1px solid var(--brevskille);
@@ -893,9 +911,11 @@
     color: var(--ink-2);
     font-weight: 500;
   }
+  /* Står øverst i raden, ikke på baselinjen: en tom kolonne ville flyttet tittelen ned (#2911). */
   .meta {
     grid-column: 2;
     grid-row: 2;
+    align-self: start;
     display: flex;
     align-items: center;
     gap: var(--spacing-4);
