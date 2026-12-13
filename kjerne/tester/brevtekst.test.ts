@@ -24,6 +24,7 @@ import { innholdIFristen } from '../spor/frist/format.ts';
 import { kroner, medHardeMellomrom } from '../frosset/tekst.ts';
 import { kalenderdag, lesJournal } from '../format/leser.ts';
 import { forhaandsvis, forhaandsvistBrev, vurder } from '../kommandoer/skriving.ts';
+import type { ForhaandsvistBrev } from '../kommandoer/kommando.ts';
 import { P1 } from './klient.ts';
 import type { Avsnitt, Dokument, Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
@@ -767,6 +768,60 @@ describe('brevet avsenderen godkjenner, er det som fryses (MM-U58, LV-U2)', () =
     });
   });
 
+  // Krav fra reviewet av #2900 i #2901: ordene rundt brevteksten og ledetekstene er en del av det
+  // avsenderen godkjenner (MM-U58, LV-U87 punkt 3, LV-U100).
+  it.each<[string, (k: Data & ForhaandsvistBrev) => Data, string]>([
+    [
+      'hilsenen',
+      (k) => ({ ...k, rammetekst: { ...k.rammetekst!, hilsen: 'Vennlig hilsen' } }),
+      'Hilsenen',
+    ],
+    [
+      'ledeteksten i Deres ref.',
+      (k) => ({
+        ...k,
+        rammetekst: {
+          ...k.rammetekst!,
+          deres: { ...k.rammetekst!.deres, etikett: 'Deres referanse:' },
+        },
+      }),
+      'Deres ref.',
+    ],
+    [
+      'ledetekstene i punktene',
+      (k) => ({ ...k, ledetekster: k.ledetekster!.map(() => 'Begrunnelse') }),
+      'Ledetekstene',
+    ],
+    [
+      'et brev uten ordene rundt brevteksten',
+      (k) => utenFelt(k, 'rammetekst'),
+      'Ordene rundt brevteksten',
+    ],
+    ['et brev uten ledetekstene', (k) => utenFelt(k, 'ledetekster'), 'Ledetekstene'],
+  ])('avviser avvik i %s med ANNEN_BREVTEKST (LV-U100)', (_del, endre, melding) => {
+    const { kommando, send } = oppsett();
+    expect(kommando.rammetekst).toBeDefined();
+    expect(send(endre(kommando))).toMatchObject({
+      godtatt: false,
+      feil: 'REGELBRUDD',
+      avvisning: { regel: 'ANNEN_BREVTEKST', melding: expect.stringContaining(melding) },
+    });
+  });
+
+  it('godtar en annen dato i ordene rundt brevteksten, siden datoen settes når brevet sendes (LV-U100)', () => {
+    const { kommando, send } = oppsett();
+    const rammetekst = {
+      ...kommando.rammetekst!,
+      dato: { etikett: 'Dato:', verdier: ['1. oktober 2026'] },
+    };
+    const utfall = send({ ...kommando, rammetekst });
+    expect(utfall.godtatt).toBe(true);
+    if (utfall.godtatt)
+      expect(utfall.hendelser[0].data.rammetekst).toMatchObject({
+        dato: { verdier: ['2. oktober 2026'] },
+      });
+  });
+
   it('avviser et ekstra avsnitt selv om de øvrige avsnittene er like', () => {
     const { kommando, send } = oppsett();
     expect(
@@ -786,7 +841,18 @@ describe('brevet avsenderen godkjenner, er det som fryses (MM-U58, LV-U2)', () =
       feil: 'REGELBRUDD',
       avvisning: { melding: expect.stringContaining('merkingen') },
     });
-    expect(send({ ...kommando, merking: 'K305-KOE-017-01' }, endret).godtatt).toBe(true);
+    // LV-U100: Vår ref. står også i ordene rundt brevteksten.
+    expect(send({ ...kommando, merking: 'K305-KOE-017-01' }, endret)).toMatchObject({
+      godtatt: false,
+      avvisning: { regel: 'ANNEN_BREVTEKST', melding: expect.stringContaining('Vår ref.') },
+    });
+    const rammetekst = {
+      ...kommando.rammetekst!,
+      vaar: { etikett: 'Vår ref.:', verdier: ['K305-KOE-017-01'] },
+    };
+    expect(send({ ...kommando, merking: 'K305-KOE-017-01', rammetekst }, endret).godtatt).toBe(
+      true
+    );
   });
 
   it('vurderer en påberopelse uten kontraktsforkortelse og lar merkingen stå tom', () => {

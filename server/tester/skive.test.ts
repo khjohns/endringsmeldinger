@@ -19,7 +19,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { lesSaken } from '../lager.ts';
 import { gjengirTro } from '../../kjerne/frosset/brevtekst.ts';
 import { forhaandsvis, forhaandsvistBrev } from '../../kjerne/kommandoer/skriving.ts';
-import { brevhodeI, lesJournal } from '../../kjerne/format/leser.ts';
+import { brevhodeI, lesJournal, rammetekstI } from '../../kjerne/format/leser.ts';
 import type { Avsnitt } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { brevdokument, gjengiOppdrag, OPPDRAGSFORMAT } from '../levering.ts';
@@ -221,9 +221,17 @@ describe.skipIf(!TESTBASE_URL)(
         expect(journal).toHaveLength(2);
         const rad = journal[1];
         expect(brevhodeI(rad)).toEqual(kropp.brevhode);
+        // LV-U100: ordene rundt brevteksten leses tilbake fra basen slik de ble frosset.
+        const ramme = rammetekstI(rad);
+        expect(ramme).toMatchObject({
+          mottaker: [{ tekst: 'Byggherre AS' }, { tekst: 'v/ Per Vik' }, { dempet: true }],
+          hilsen: 'Med vennlig hilsen',
+          underskrift: ['Testbruker'],
+          kopi: { verdier: ['Ada Li, Kontroll AS'] },
+        });
         expect(lesJournal(journal, KJERNE.leserformat)[1]).toMatchObject({
           art: 'dokument',
-          dokument: { brevhode: hode },
+          dokument: { brevhode: hode, rammetekst: ramme },
         });
         const { oppdrag } = await lesSaken(
           o.datalag.kjoeretid.pool,
@@ -315,9 +323,9 @@ describe.skipIf(!TESTBASE_URL)(
       // Journalen i basen: kjernens rader, med aktøren fra sesjonen.
       const journal = await journalen(sakId);
       expect(journal.map((r) => [r.versjon, r.event_type, r.format])).toEqual([
-        [1, 'sak_opprettet', 2],
-        [2, 'dokument_registrert', 2],
-        [3, 'dokument_registrert', 2],
+        [1, 'sak_opprettet', 3],
+        [2, 'dokument_registrert', 3],
+        [3, 'dokument_registrert', 3],
       ]);
       const [, g, v] = journal;
       expect(g.event_id).toBe(forhold.kropp.event_id);

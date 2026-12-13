@@ -23,7 +23,7 @@ import {
 } from '#kjerne/format/koder.ts';
 import type { Kjerne } from '#kjerne/versjon.ts';
 import { NYSAK } from './tekster/nysak';
-import type { Avsnitt, Brevhode, Part, Vedlegg } from '#kjerne/typer.ts';
+import type { Avsnitt, Brevhode, Part, Rammetekst, Vedlegg } from '#kjerne/typer.ts';
 
 /** Brevet avsenderen kontrollerer i brevkontrollen. */
 export type Kontrollbrev = {
@@ -32,6 +32,7 @@ export type Kontrollbrev = {
   merking: string | null;
   deresRef: string[];
   tittel: string | null;
+  rammetekst?: Rammetekst;
 };
 
 /** Opprettelsen og påberopelsen, med brevteksten kjernen laget i brevkontrollen. */

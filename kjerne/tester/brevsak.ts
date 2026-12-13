@@ -68,9 +68,6 @@ export function medFristrad(r: Data | undefined, krav: Krav | null): Data | unde
   return { frister: [{ gjelder: innholdIFristen(krav).frister[0]!.id, ...r }] };
 }
 
-/** Kjernen i neste utgivelse, som skriver format 3 (LV-U100, B-10, #2776). */
-export const KJERNE_I_FORMAT_3 = { ...KJERNE, format: 3 };
-
 export function sak(
   sakstittel = TITTEL,
   sakskode?: Sakskode,

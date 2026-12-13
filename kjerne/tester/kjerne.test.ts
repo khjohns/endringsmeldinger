@@ -453,6 +453,7 @@ describe('lesereglene for referansene (4.2)', () => {
         { gjelder: u.id, laast: 'Byggherren viser til brevet:', utdypning: 'Teksten.' },
       ];
       rad.data.brevhode = brevhode;
+      rad.format = 2;
       return rad;
     };
     const kontroll = structuredClone(rader);

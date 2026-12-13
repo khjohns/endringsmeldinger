@@ -171,7 +171,12 @@ describe('sakskonteksten for en TS-sak', () => {
       SAK,
       1,
       expect.stringMatching(UUID),
-      { ...grunnlagskrav, ...forventet },
+      {
+        ...grunnlagskrav,
+        ...forventet,
+        // LV-U100: datoen i ordene rundt brevteksten er dagen brevet sendes.
+        rammetekst: { ...forventet!.rammetekst, dato: expect.anything() },
+      },
       'p-1'
     );
   });
