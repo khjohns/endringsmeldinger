@@ -10863,6 +10863,23 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['viser ordene rundt brevteksten slik de ble frosset, ikke ordene i dag'],
   },
   {
+    id: 'F2904a',
+    feilklasse:
+      'et svar lagt til som sier at varselet kom i tide, gir ikke opp påberopelsen (VS-U96 punkt 12, OV-U105, #2904)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        '.filter(({ dag }) => sendt === null || !foerDagen(sendt, dag))',
+        '.filter(({ dag, lagtTil }) => !lagtTil && (sendt === null || !foerDagen(sendt, dag)))',
+      ],
+    ],
+    mal: [
+      'et lagt til svar som sier at varselet kom i tide, gir opp påberopelsen',
+      'et lagt til svar som sier at varselet kom i tide, gir opp innsigelsen',
+      'et lagt til svar på kravet som sier at varselet kom i tide, gir opp innsigelsen',
+    ],
+  },
+  {
     id: 'F2901a',
     feilklasse:
       'brevkontrollen godtar andre ord rundt brevteksten enn avsenderen så (MM-U58, LV-U100, #2901)',

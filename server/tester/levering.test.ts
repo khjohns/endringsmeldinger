@@ -738,7 +738,12 @@ describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => 
   }
 
   /** Registrerer et varsel om frist med vedleggene (OV-U4: brevet ligger ved). */
-  async function registrerVarsel(sakId: string, versjon: number, vedlegg: string[]) {
+  async function registrerVarsel(
+    sakId: string,
+    versjon: number,
+    vedlegg: string[],
+    hjemmel = '33.4'
+  ) {
     const svar = await kall(server.url, `/api/kjerne/saker/${sakId}/kommandoer`, {
       bruker: o.te,
       prosjektId: o.prosjekt.id,
@@ -747,7 +752,7 @@ describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => 
         kommando_id: randomUUID(),
         kommando: {
           type: 'varsel',
-          varsler: [{ hjemmel: '33.4' }],
+          varsler: [{ hjemmel }],
           sendt: '2026-10-01',
           korrespondansetype: 'brev' as const,
           sendemaate: 'post' as const,
@@ -822,6 +827,82 @@ describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => 
       (await kvitteringene(sakId)).map((k) => k.operasjon),
       'bare brevet med tekst fra appen har kvitteringer for et dokument'
     ).toEqual(['dokument', 'dokumentreferanse']);
+  });
+
+  // Kilde: arbeidsvalget 16.11 i #2026 (punkt 1 og 2): et registrert brev har ingen
+  // leveringstekst på selve brevet (LV-U11), og lesingen gir `levert` per vedlegg, lest av
+  // kvitteringen for vedleggets dokumentreferanse på topicen (#2028).
+  it('L9: lesingen av saken gir vedlegget i et registrert brev som levert når det står på topicen, og brevet selv uten levert (#2026, #2028)', async () => {
+    const { sakId, vedleggId } = await sakMedRegistrertVarsel();
+    const lest = async () => {
+      const svar = await kall(server.url, `/api/kjerne/saker/${sakId}`, {
+        bruker: o.bh,
+        prosjektId: o.prosjekt.id,
+      });
+      expect(svar.status).toBe(200);
+      return (
+        svar.kropp as {
+          leveringsoppdrag: {
+            levert: string | null;
+            vedlegg: { vedlegg_id: string; levert: string | null }[];
+          }[];
+        }
+      ).leveringsoppdrag;
+    };
+    const [foerst, registrert] = await lest();
+    expect(foerst.vedlegg, 'brevet sendt herfra har ingen vedlegg').toEqual([]);
+    expect(registrert).toMatchObject({
+      levert: null,
+      vedlegg: [{ vedlegg_id: vedleggId, levert: null }],
+    });
+
+    expect(await kjoer()).toBe(true);
+    const [kvittert] = await somKjoerer<{ kvittert: Date }>(
+      `SELECT kvittert FROM koe.vedleggskvittering WHERE vedlegg_id = @id AND operasjon = N'dokumentreferanse'`,
+      { id: vedleggId }
+    ).then((r) => r.recordset);
+    expect((await lest())[1]).toEqual(
+      expect.objectContaining({
+        levert: null,
+        vedlegg: [{ vedlegg_id: vedleggId, levert: kvittert.kvittert.toISOString() }],
+      })
+    );
+  });
+
+  // Kilde: kvitteringen gjelder vedlegget, ikke oppdraget (`20261020020000_vedleggslevering.sql`):
+  // et vedlegg et senere brev viser til igjen, ligger alt på topicen. Prosjektgrensen gjelder
+  // ved hvert lesepunkt (CLAUDE.md).
+  it('L9: et vedlegg et senere brev viser til igjen, leses som levert i begge brevene, og ikke i et annet prosjekt eller uten side', async () => {
+    const { sakId, vedleggId } = await sakMedRegistrertVarsel();
+    expect(await kjoer()).toBe(true);
+    await registrerVarsel(sakId, 3, [vedleggId], '34.1.2');
+    const leverte = (kontekst: Parameters<typeof transaksjon>[1]) =>
+      transaksjon(o.datalag.kjoeretid.pool, kontekst, async (foresp) =>
+        (
+          await foresp()
+            .input('sak_id', sql.NVarChar(36), sakId)
+            .execute<{ vedlegg_id: string; levert: Date | null }>('koe_api.leverte_vedlegg')
+        ).recordset.map((r) => [r.vedlegg_id, r.levert !== null])
+      );
+    const { oppdrag } = await lesSaken(
+      o.datalag.kjoeretid.pool,
+      { aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' },
+      sakId
+    );
+    expect(oppdrag.map((x) => x.vedlegg.map((v) => [v.vedlegg_id, v.levert !== null]))).toEqual([
+      [],
+      [[vedleggId, true]],
+      [[vedleggId, true]],
+    ]);
+    // Kontrollsak: i sakens prosjekt, med siden og med leserollen.
+    expect(await leverte({ aktor: o.leser.id, prosjekt: o.prosjekt.id })).toEqual([
+      [vedleggId, true],
+      [vedleggId, true],
+    ]);
+    expect(
+      await leverte({ aktor: o.utenfor.id, prosjekt: o.annetProsjekt.id, side: 'TE' })
+    ).toEqual([]);
+    expect(await leverte({ aktor: o.te.id, prosjekt: o.prosjekt.id })).toEqual([]);
   });
 
   // Kilde: #876 punkt 4: et tapt svar på et vedlegg gir et nytt forsøk med avstemming.
