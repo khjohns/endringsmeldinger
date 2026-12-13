@@ -907,6 +907,15 @@ FEILINNFOERINGER = [
      "      a.ledetekst && a.utdypning ? { ...a, utdypning:",
      "      false ? { ...a, utdypning:",
      "ledeteksten over partens tekst mangler"),
+    ("S2028a", "lesingen ser bort fra kvitteringen for vedleggets referanse på topicen (#2026, #2028)",
+     "database/migrasjoner/20261213100000_leverte_vedlegg.sql",
+     "     AND k.operasjon = N'dokumentreferanse'", "     AND 1 = 0",
+     "gir vedlegget i et registrert brev som levert"),
+    ("S2028b", "godkjenneren ser ikke at vedlegget er levert (#2028, GFK-U9)",
+     "database/migrasjoner/20261213100000_leverte_vedlegg.sql",
+     "  ADD FILTER PREDICATE koe_sikkerhet.leveringskvittering_synlig(prosjekt_id, leveringsoppdrag_id) ON koe.vedleggskvittering;",
+     "  ADD FILTER PREDICATE koe_sikkerhet.jobbkjoerer_eller_medlem(prosjekt_id) ON koe.vedleggskvittering;",
+     "godkjenneren i en åpen pakke ser at vedlegget"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.
