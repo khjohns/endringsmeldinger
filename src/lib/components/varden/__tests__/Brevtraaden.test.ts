@@ -546,6 +546,15 @@ describe('én radform for alle oppføringene (#2932)', () => {
     expect(TRAADEN.kortref(alle[3]!, alle)).toBe('brev 4');
   });
 
+  it('en registrering som er erstattet av en ny, gir ikke tittelen i henvisningen til den nye', () => {
+    const ny = epost('r2', '2026-10-10', 'Krav om justerte enhetspriser');
+    const erstattet = {
+      ...epost('r1', '2026-10-10', 'Dokumentasjon av kravet'),
+      rettetAv: { id: 'r2', registrert: ny.registrert, beskrivelse: ny.beskrivelse },
+    };
+    expect(TRAADEN.kortref(ny, [erstattet, ny])).toBe('e-post 10. okt.');
+  });
+
   it('korrespondanse uten sendedato står med dagen den ble lagt til', () => {
     const e = { ...epost('r1', '2026-10-10', 'Varsel'), sendt: null };
     expect(TRAADEN.kortref(e, [e])).toBe('e-post lagt til 12. okt.');

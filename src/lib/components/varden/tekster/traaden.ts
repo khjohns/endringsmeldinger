@@ -244,7 +244,7 @@ export const TRAADEN = {
 
   /**
    * Henvisningen til et brev i datolinja. Korrespondanse uten nummer står med typen og dagen den
-   * ble sendt, og med tittelen når en annen i tråden har samme type og dag (system.md,
+   * ble sendt, og med tittelen når en annen som ikke er erstattet, har samme type og dag (system.md,
    * «Brevtråden, versjon 3»). Brevteksten omtaler den etter LV-U42.
    */
   kortref: (b: Brevref, alle: readonly Brevet[]) => {
@@ -257,6 +257,7 @@ export const TRAADEN = {
       (x) =>
         x.id !== r.id &&
         x.nummer === null &&
+        !x.rettetAv &&
         x.korrespondansetype === r.korrespondansetype &&
         sendedagen(x.sendt) === dag
     );
