@@ -1,3 +1,8 @@
+<!--
+  Brevet slik det ble sendt, ved siden av brevtråden (U-16 i BF-44). I høyre kolonne står arket
+  fast og ruller i vinduet, med plassen i sporet, pilene, PDF-nedlastingen og fullskjerm over og
+  «Sendt herfra …» under. Under 1181 px står brevet i raden.
+-->
 <script lang="ts">
   import { ChevronLeft, ChevronRight, Download, Maximize, Minimize } from 'lucide-svelte';
   import Brev from './Brev.svelte';
