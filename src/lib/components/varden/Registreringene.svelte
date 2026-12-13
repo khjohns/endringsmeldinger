@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
   import { File } from 'lucide-svelte';
+  import type { Snippet } from 'svelte';
   import Knapp from './Knapp.svelte';
   import Melding from './Melding.svelte';
   import Rettingslinjer from './Rettingslinjer.svelte';
@@ -29,7 +30,10 @@
     onpaanytt,
     sammeDag = [],
     iRaden = false,
+    oeverst,
   }: {
+    /** Det siden viser først ved et brev, som beløpet i et krav og varselet i et eldre krav (U-15). */
+    oeverst?: Snippet<[Brevet]>;
     brev: Brevet;
     /** Under 1181 px står registreringene i raden, som alt har kategorien, typen og tittelen. */
     iRaden?: boolean;
@@ -72,6 +76,8 @@
     )}
   </p>
   {#if brev.ikkeFyltUt && !brev.rettetAv && !iRaden}<p class="merke">{LEGG_TIL.ikkeFyltUt}</p>{/if}
+
+  {#if oeverst}<div class="oeverst">{@render oeverst(brev)}</div>{/if}
 
   <section>
     <h4>{REGISTRERT.sendtTittel}</h4>
@@ -209,6 +215,10 @@
   }
   section {
     margin-top: var(--spacing-6);
+  }
+  .oeverst:not(:empty) {
+    margin-top: var(--spacing-3);
+    font-variant-numeric: tabular-nums;
   }
   .iRaden .lagt-til {
     margin-top: 0;

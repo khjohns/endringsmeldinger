@@ -229,13 +229,15 @@ describe('varselet i et eldre krav (U-15, D-15, OV-U120)', () => {
     expect(omVarselet()).toHaveLength(1);
   });
 
-  it('tråden sier ved det eldre kravet at det er varselet for posten, når kravet er valgt', async () => {
+  it('høyre kolonne sier ved det eldre kravet at det er varselet for posten, og raden sier det ikke', async () => {
     const { kjernesak } = await saken('bh-svarer-etter-det-eldre-kravet', 'BH');
     render(Vardensak, { kjernesak, spor: 'vederlag' });
-    // Innholdet står ved oppføringen som er valgt (system.md, «Brevtråden, versjon 3»).
-    await fireEvent.click(
-      await screen.findByRole('button', { name: /^Krav om justerte enhetspriser for pelingen/ })
-    );
+    // Innholdet står i høyre kolonne, ikke i raden (system.md, «Brevtråden, versjon 3», U-16 i BF-49).
+    const tittelen = await screen.findByRole('button', {
+      name: /^Krav om justerte enhetspriser for pelingen/,
+    });
+    await fireEvent.click(tittelen);
+    expect(tittelen.closest('li')).not.toHaveTextContent('Varselet for P1');
     expect(
       await screen.findByText('Varselet for P1 ble gitt med dette kravet.')
     ).toBeInTheDocument();

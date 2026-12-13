@@ -52,6 +52,7 @@
     levering = new Map(),
     vedleggslevering,
     traadlenkene,
+    onoeverst,
     merknad,
     kunnskapsdatoVarselet = null,
     onkunnskapsdato,
@@ -83,6 +84,9 @@
   const svaretI = $derived(
     new Map(u.spor.vederlag.svar.map((s) => [s.dokument, u.svar[s.id]?.kunnskapsdato ?? null]))
   );
+  $effect(() => {
+    onoeverst?.(oeverst);
+  });
 </script>
 
 <!-- Beløpet i kravet ved brevet med kravet, med hjemlene kravet også varsler etter (U-12), og

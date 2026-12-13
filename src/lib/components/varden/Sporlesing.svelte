@@ -171,6 +171,7 @@
   const valgtBrev = $derived(alleBrev.find((b) => b.id === visesId));
   const visesBrev = $derived(valgtBrev);
   const sammeDag = $derived(sendtSammeDag(u));
+  let oeverst = $state.raw<Snippet<[Brevet]>>();
   const uleste = $derived(
     new Set(ulesteBrev(alleBrev, part, kjernesak.lesteBrev).map((b) => b.id))
   );
@@ -859,6 +860,7 @@
   <Registreringene
     brev={b}
     {iRaden}
+    {oeverst}
     dokumentasjon={u.ikkeVurderteBrev.includes(b.id)}
     {vedleggslevering}
     {datoene}
@@ -928,6 +930,7 @@
       {levering}
       {vedleggslevering}
       {traadlenkene}
+      onoeverst={(s) => (oeverst = s)}
       merknad={tomt ? tomtHode : undefined}
       varselblokk={iBlokken.length || bareLeggeTil ? varselblokk : undefined}
       forslag={kravforslag ? forslaget : undefined}

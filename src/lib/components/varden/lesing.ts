@@ -988,6 +988,11 @@ export interface Sideprops {
   sporvisning?: Pick<Visning['spor'][Spor], 'senkning' | 'enigheterOmEldreSvar'> | null;
   /** Lenkene i hodet til tråden: «Send innlegg» og «Legg til korrespondanse» (BF-03, OV-U80). */
   traadlenkene?: Snippet;
+  /**
+   * Siden gir fra seg det den viser først ved et brev, så høyre kolonne kan vise det ved
+   * korrespondanse lagt til (U-16 i BF-49).
+   */
+  onoeverst?: (oeverst: Snippet<[Brevet]>) => void;
   /** Betegnelsen i MM-U30 for hvert spor, fra saksbildet (`betegnelsene`). */
   betegnelser: Record<Spor, Betegnelse | null>;
   /** Fristtabellen, til siden for fristen. */

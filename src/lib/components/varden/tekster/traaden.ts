@@ -196,7 +196,10 @@ export const TRAADEN = {
   kortref: (b: Brevref, alle: readonly Brevet[]) => {
     const r = b.nummer === null ? alle.find((x) => x.id === b.id) : undefined;
     if (!r?.korrespondansetype) return brevref(b);
-    const type = KORRESPONDANSETYPEN[r.korrespondansetype].ubestemt;
+    // «brev av 11. okt.», så dagen ikke leses som et brevnummer (oppdragsgiver 13.12 i #2932).
+    const type =
+      KORRESPONDANSETYPEN[r.korrespondansetype].ubestemt +
+      (r.korrespondansetype === 'brev' ? ' av' : '');
     const dag = sendedagen(r.sendt);
     if (!dag) return `${type} lagt til ${kortDato(r.registrert)}`;
     const flere = alle.some(
@@ -321,6 +324,8 @@ export const REGISTRERT = haerdet({
   /** Navnet på høyre kolonne når den viser korrespondanse lagt til, ikke et brev. */
   kolonnen: 'Lagt til korrespondanse',
   stempel: 'Registrert',
+  /** Ved tittelen når registreringene står åpne i raden under 1181 px, som «Lukk brevet» ved et brev. */
+  lukk: 'Lukk',
   /** Hvem som la til, og hvem som oppga at det er samme korrespondanse (OV-U134). */
   lagtTil: (r: readonly Registreringen[], sammeOppgittAv: readonly Part[]) =>
     `Lagt til av ${hvem(r)}.` +

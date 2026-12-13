@@ -48,6 +48,7 @@
     handling,
     brevet,
     traadlenkene,
+    onoeverst,
     merknad,
     varselblokk,
     forslag,
@@ -78,6 +79,9 @@
     )
   );
   const varselbrev = $derived(varsel ? (alle.find((b) => b.id === varsel.dokument) ?? null) : null);
+  $effect(() => {
+    onoeverst?.(oeverst);
+  });
 </script>
 
 <!-- Dagene for hver frist ved brevet med kravet (U-12), og varselet uten dager (U-8). -->

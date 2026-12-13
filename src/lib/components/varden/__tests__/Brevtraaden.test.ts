@@ -519,6 +519,7 @@ describe('én radform for alle oppføringene (#2932)', () => {
     expect(registrert.querySelector('.om')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'Varsel · e-post fra totalentreprenøren, sendt 10. oktober 2026'
     );
+    // «Les brevet» står ikke som tekst i raden.
     for (const tittelrad of document.querySelectorAll('.rad'))
       expect([...tittelrad.children].map((e) => e.tagName)).toEqual(['H4', 'P']);
   });
@@ -562,6 +563,25 @@ describe('én radform for alle oppføringene (#2932)', () => {
   it('samme dag og måned i ulike år gir også tittelen, fordi kortformen ikke har årstallet', () => {
     const alle = [epost('r1', '2026-10-10', 'Første'), epost('r2', '2027-10-10', 'Andre')];
     expect(TRAADEN.kortref(alle[0]!, alle)).toBe('e-post 10. okt. «Første»');
+  });
+
+  // Kilde: oppdragsgiver 13.12 i #2932 (#issuecomment-7680034436), alternativ A.
+  it('typen brev står med «av», så dagen ikke leses som et brevnummer', () => {
+    const b = { ...epost('r1', '2026-10-11', 'Krav'), korrespondansetype: 'brev' as const };
+    expect(TRAADEN.kortref(b, [b])).toBe('brev av 11. okt.');
+  });
+
+  // Kilde: oppdragsgiver 13.12 i #2932 (#issuecomment-7680272403), alternativ A.
+  it('«Lukk brevet» står ved tittelen når brevet står åpent i raden under 1181 px, og ikke ellers', () => {
+    const brev = [rad('b1', 1, 'krav'), rad('b2', 2, 'svar')];
+    const props = { brev, spor: 'vederlag' as Spor, dokumentasjon: [], venterPaaSvar: false };
+    const synlig = () => [...document.querySelectorAll('.meta')].map((e) => e.textContent?.trim());
+    render(Brevtraad, { ...props, onles: () => {}, vist: 'b1', smal: true });
+    expect(synlig()).toEqual(['Lukk brevet']);
+    expect(document.querySelector('[data-brev-id="b1"] .meta')).not.toBeNull();
+    cleanup();
+    render(Brevtraad, { ...props, onles: () => {}, vist: 'b1' });
+    expect(synlig()).toEqual([]);
   });
 
   it('korrespondanse uten sendedato står med dagen den ble lagt til', () => {
