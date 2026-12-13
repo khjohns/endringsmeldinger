@@ -275,9 +275,10 @@ export function lagBrevtekst(
         throw new KanIkkeUttrykkes('svarene i brevet har ulike forbehold om forholdet');
       omForholdet ??= { s, setninger };
     }
+    const gjelder = svaretGjelder(s);
     const punktene = svarpunkter(s, t, regler, {
       ns,
-      del: flere ? ORD.svardelen(svaretGjelder(s).overskrift ?? svaretGjelder(s).del) : null,
+      del: flere ? ORD.svardelen(gjelder.overskrift ?? gjelder.del) : null,
       subsidiaertTilForholdet,
       forholdetStaar,
       nummeretIForholdet: (punkt) =>

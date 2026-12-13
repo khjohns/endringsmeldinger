@@ -5,7 +5,7 @@
  * regelversjonen; innholdet står i brevet (KA-U10 (opphevet av MM-U50)).
  */
 
-import { opplistet, PARTEN, PARTENS } from '../frosset/ordlyd.ts';
+import { opplistet, PARTEN, PARTENS, stor } from '../frosset/ordlyd.ts';
 import {
   kontrollerKunnskapsdatoen,
   NYTTELAST_I_VEDERLAGET,
@@ -377,33 +377,28 @@ function varseletFoerGrunnlagsdatoen(
   sendt: unknown,
   u: Utledning
 ): Avvisning | null {
-  const grunnlag = grunnlagsdatoen(u);
-  const dag = typeof sendt === 'string' ? kalenderdag(sendt) : null;
-  if (grunnlag === null || dag === null || dag >= grunnlag.dag) return null;
-  return avvis(
-    'VARSEL_FOER_GRUNNLAGSDATOEN',
-    `Varselet etter punkt ${hjemmel} er oppgitt sendt ${norskDato(dag)}, før datoen ${DATOEN_GJELDER[grunnlag.felt]}, ${norskDato(grunnlag.dag)}, slik totalentreprenøren har oppgitt den i påberopelsen.`
-  );
+  const foer = foerDatoenIPaaberopelsen(sendt, u);
+  return foer === null
+    ? null
+    : avvis(
+        'VARSEL_FOER_GRUNNLAGSDATOEN',
+        `Varselet etter punkt ${hjemmel} er oppgitt sendt ${norskDato(foer.sendt)}, før datoen ${DATOEN_GJELDER[foer.felt]}, ${norskDato(foer.dag)}, slik totalentreprenøren har oppgitt den i påberopelsen.`
+      );
 }
-
-const KRAVET_HETER: Record<Exclude<Spor, 'forhold'>, string> = {
-  frist: 'Kravet om fristforlengelse',
-  vederlag: 'Kravet om vederlagsjustering',
-};
 
 /**
  * Datoen i påberopelsen når dagen `sendt` er før den, ellers `null`. Et krav i fristen eller
  * vederlaget (VS-U122) og en påberopelse (#2926) lagt til kan ikke være sendt før den.
  */
 export function foerDatoenIPaaberopelsen(
-  sendt: string,
+  sendt: unknown,
   u: Utledning
 ): { felt: OppgittDatofelt; dag: string; sendt: string } | null {
   const grunnlag = grunnlagsdatoen(u);
-  const dag = kalenderdag(sendt);
-  return grunnlag === null || dag === null || grunnlag.dag <= dag
-    ? null
-    : { ...grunnlag, sendt: dag };
+  if (grunnlag === null) return null;
+  const dag = typeof sendt === 'string' ? kalenderdag(sendt) : null;
+  if (dag === null || dag >= grunnlag.dag) return null;
+  return { ...grunnlag, sendt: dag };
 }
 
 /** VS-U122: et krav i fristen eller vederlaget lagt til er ikke oppgitt sendt før datoen i påberopelsen. */
@@ -414,7 +409,7 @@ function kravetsDato(spor: Spor, sendt: string, u: Utledning): Avvisning | null 
     ? null
     : avvis(
         'KRAV_FOER_GRUNNLAGSDATOEN',
-        `${KRAVET_HETER[spor]} er oppgitt sendt ${norskDato(foer.sendt)}, før datoen ${DATOEN_GJELDER[foer.felt]}, ${norskDato(foer.dag)}, slik totalentreprenøren har oppgitt den i påberopelsen. Er datoen i påberopelsen feil, korrigerer du den før du legger til kravet.`
+        `${stor(DET_SOM_RETTES[spor])} er oppgitt sendt ${norskDato(foer.sendt)}, før datoen ${DATOEN_GJELDER[foer.felt]}, ${norskDato(foer.dag)}, slik totalentreprenøren har oppgitt den i påberopelsen. Er datoen i påberopelsen feil, korrigerer du den før du legger til kravet.`
       );
 }
 

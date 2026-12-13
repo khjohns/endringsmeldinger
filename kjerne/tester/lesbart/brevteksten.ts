@@ -616,6 +616,8 @@ export const BREVTEKSTEN: Lesbar[] = [
       'frosset/brevhode.ts:brevhodefeltene',
       'spor/forhold/tekst.ts',
       'spor/frist/ordlyd.ts',
+      // VS-U122: kravet i meldingen, som i rettingen (`DET_SOM_RETTES`).
+      'kommandoer/nyttelast.ts:kravetsDato',
     ],
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'liste', ['frosset/brevtekst.ts']],

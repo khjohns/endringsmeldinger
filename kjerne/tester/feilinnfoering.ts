@@ -4649,8 +4649,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        '  if (grunnlag === null || dag === null || dag >= grunnlag.dag) return null;',
-        '  if (grunnlag === null || dag === null || dag > grunnlag.dag) return null;',
+        '  if (dag === null || dag >= grunnlag.dag) return null;',
+        '  if (dag === null || dag > grunnlag.dag) return null;',
       ],
     ],
     mal: [
@@ -10912,9 +10912,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'tilbudet av et krav lagt til leser ikke datokontrollen i avvisningen (VS-U122, G-1 i BF-49, #2764)',
     fil: 'kjerne/kommandoer/handlinger.ts',
-    endringer: [
-      ["        (h.type !== 'krav' || foerDatoenIPaaberopelsen(sendt, u) === null) &&\n", ''],
-    ],
+    endringer: [["        (h.type !== 'krav' || !kravFoerPaaberopelsen) &&\n", '']],
     mal: ['tilbys ikke før datoen i påberopelsen'],
   },
   {

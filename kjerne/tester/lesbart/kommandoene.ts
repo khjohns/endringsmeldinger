@@ -48,7 +48,11 @@ export const KOMMANDOENE: Lesbar[] = [
     'kommandoer/nyttelast.ts:foerDatoenIPaaberopelsen',
     'utsagn',
     'felt dag sendt',
-    ['kommandoer/nyttelast.ts:kravetsDato', 'kommandoer/nyttelast.ts:kontrollerRettingen'],
+    [
+      'kommandoer/nyttelast.ts:kravetsDato',
+      'kommandoer/nyttelast.ts:kontrollerRettingen',
+      'kommandoer/nyttelast.ts:varseletFoerGrunnlagsdatoen',
+    ],
   ],
   // GR-U40 punkt 7: endringsordren i underkategorien endringsordre står.
   ['Kommando.innhold', 'utsagn', 'endringsordre', ['spor/forhold/kommando.ts:kategorisperre']],

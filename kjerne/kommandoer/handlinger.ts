@@ -177,6 +177,7 @@ export function tilbudteLagtTil(
 ): TilbudtHandling[] {
   const sporTil = elementenesSpor(u);
   const paaDagen = sakenPaaDagen(u, sendt);
+  const kravFoerPaaberopelsen = foerDatoenIPaaberopelsen(sendt, u) !== null;
   const kandidatene: Handlingsnoekkel[] =
     avsender === part
       ? [
@@ -190,7 +191,7 @@ export function tilbudteLagtTil(
       (h, i) =>
         forutsetninger(kandidatene[i]!, part, paaDagen) === null &&
         (h.type !== 'varsle' || varseletsDato(h.hjemmel!, sendt, u, regler) === null) &&
-        (h.type !== 'krav' || foerDatoenIPaaberopelsen(sendt, u) === null) &&
+        (h.type !== 'krav' || !kravFoerPaaberopelsen) &&
         (h.type !== 'godta' || svarSomKanGodtas(u, h.spor!, sendt)) &&
         ((h.type !== 'svare' && h.type !== 'revidere') || kravversjonGjaldt(paaDagen, h.spor!))
     );
