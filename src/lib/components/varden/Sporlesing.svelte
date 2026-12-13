@@ -930,7 +930,9 @@
       {levering}
       {vedleggslevering}
       {traadlenkene}
-      onoeverst={(s) => (oeverst = s)}
+      onoeverst={(s) => {
+        oeverst = s;
+      }}
       merknad={tomt ? tomtHode : undefined}
       varselblokk={iBlokken.length || bareLeggeTil ? varselblokk : undefined}
       forslag={kravforslag ? forslaget : undefined}

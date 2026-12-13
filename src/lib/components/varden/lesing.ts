@@ -992,7 +992,7 @@ export interface Sideprops {
    * Siden gir fra seg det den viser først ved et brev, så høyre kolonne kan vise det ved
    * korrespondanse lagt til (U-16 i BF-49).
    */
-  onoeverst?: (oeverst: Snippet<[Brevet]>) => void;
+  onoeverst?: (oeverst: Snippet<[Brevet]> | undefined) => void;
   /** Betegnelsen i MM-U30 for hvert spor, fra saksbildet (`betegnelsene`). */
   betegnelser: Record<Spor, Betegnelse | null>;
   /** Fristtabellen, til siden for fristen. */

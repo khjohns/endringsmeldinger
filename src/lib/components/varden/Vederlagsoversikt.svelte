@@ -86,6 +86,7 @@
   );
   $effect(() => {
     onoeverst?.(oeverst);
+    return () => onoeverst?.(undefined);
   });
 </script>
 

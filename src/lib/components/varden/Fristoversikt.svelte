@@ -81,6 +81,7 @@
   const varselbrev = $derived(varsel ? (alle.find((b) => b.id === varsel.dokument) ?? null) : null);
   $effect(() => {
     onoeverst?.(oeverst);
+    return () => onoeverst?.(undefined);
   });
 </script>
 
