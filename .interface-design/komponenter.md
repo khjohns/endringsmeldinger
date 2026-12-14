@@ -49,6 +49,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Sendeknapp`](../src/lib/components/varden/Sendeknapp.svelte) | 6 | Primærknappen i et skjema, med sendehindringen under (system.md, «En knapp er aldri sperret», #2118). |
 | [`Sendtstempel`](../src/lib/components/varden/Sendtstempel.svelte) | 2 | «Sendt …» med dato og klokkeslett, utenfor arket: i verktøylinja over brevet i brevpanelet og over brevet i kvitteringen (LV-U102). |
 | [`Sitat`](../src/lib/components/varden/Sitat.svelte) | 2 | Et sitat fra et brev utenfor brevet, med etiketten for hva det er: utdraget i tråden og setningen om endringsordren i svarskjemaet for forholdet (#2035). |
+| [`Skjemasteg`](../src/lib/components/varden/Skjemasteg.svelte) | 2 | Stegviseren i et skjema som blir et brev: i panelet, eller over arket under 1181 px (#2696). |
 | [`Spoersmaal`](../src/lib/components/varden/Spoersmaal.svelte) | 8 | Et spørsmål i et skjema: overskriften med bestemmelsen i NS 8407 som dempet tekst (OV-U75, «Høyst tre nivåer av flater» i `system.md`), feltene under (#1925, #2035). |
 | [`Sporside`](../src/lib/components/varden/Sporside.svelte) | 3 | Kortet øverst på siden for forholdet og for et krav, med overskriften uten hjemmel (U-1 i BF-44 og BF-45), hvem som sendte siste brev, og brevtråden under (#2180). |
 | [`Standpunktlinje`](../src/lib/components/varden/Standpunktlinje.svelte) | 2 | Et standpunkt i panelet ved skjemaet, slik kjernen forhåndsviser brevet: vilkåret over standpunktet når laget har et, og beløpene i tabelltall (#1465, A4). |

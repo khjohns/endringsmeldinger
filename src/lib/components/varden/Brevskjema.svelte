@@ -21,14 +21,15 @@
   import { utkastetsHode } from './utkastetsHode';
   import Arbeidsflate from './Arbeidsflate.svelte';
   import Brev from './Brev.svelte';
-  import Brevsteg from './Brevsteg.svelte';
   import Knapp from './Knapp.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
+  import Formdrakt from './Formdrakt.svelte';
   import Lagttillinje from './Lagttillinje.svelte';
   import Leseramme from './Leseramme.svelte';
   import Manglene from './Manglene.svelte';
+  import Panelramme from './Panelramme.svelte';
   import Sendeknapp from './Sendeknapp.svelte';
-  import Utkaststempel from './Utkaststempel.svelte';
+  import Skjemasteg from './Skjemasteg.svelte';
   import Utkastkort from './Utkastkort.svelte';
   import { LEGG_TIL, SKJEMA, brevtittel, dato } from './tekster';
 
@@ -88,7 +89,7 @@
     onforkast: () => void;
     /** En linje over «Forkast utkast», når det over ikke slutter med en. */
     skilt?: boolean;
-    /** Uttrykket fra #2910: klassen `formdrakt` og egenskapene for seksjonene og den åpne posten. */
+    /** Uttrykket fra #2910 (`Formdrakt`), også i panelrammen (`Panelramme`). */
     formdrakt?: boolean;
     /** Sendeknappen, eller `null` når skjemaet ikke kan sendes nå. */
     /** `bred` gir knappen hele bredden i panelet. */
@@ -178,16 +179,13 @@
 {/snippet}
 
 <!-- #2696: under 1180 px står stegviseren over arket og «Forkast utkast» under sendeknappen. -->
-{#snippet stegene()}
-  {#if sendes && !lagtTil}<div class="steg"><Brevsteg /></div>{/if}
-{/snippet}
 {#snippet forkast()}
   <Forkastutkast tekst={forkastTekst} {onforkast} avbrudd={lagtTil ? avbrudd : null} />
 {/snippet}
-<div class="arket" class:formdrakt>
+<Formdrakt paa={formdrakt}>
   <Arbeidsflate leser={side.vedSiden}>
     {#snippet hoved()}
-      {#if side.smal}{@render stegene()}{/if}
+      {#if side.smal && sendes && !lagtTil}<Skjemasteg />{/if}
       <Utkastkort
         brevdataFoldet={formdrakt}
         visMerke={!formdrakt || side.smal || side.vedSiden}
@@ -237,17 +235,16 @@
           {@render brevet(lesebrev, 'innfelt')}
         </Leseramme>
       {:else}
-        <div class="feste" class:fast={linja.faarPlass} bind:this={panelet}>
-          {#if !side.smal}
-            {#if formdrakt}
-              <div class="panelhode">
-                <Utkaststempel tekst={merke} />
-                {@render stegene()}
-              </div>
-            {:else}{@render stegene()}{/if}
-          {/if}
+        <Panelramme
+          bind:element={panelet}
+          fast={linja.faarPlass}
+          drakt={formdrakt}
+          hode={!side.smal}
+          stegene={sendes && !lagtTil}
+          {merke}
+        >
           {@render panel(knapp ? sendeknapp : undefined)}
-        </div>
+        </Panelramme>
         {#if side.smal && !knapp}<div>{@render forkast()}</div>{/if}
         {@render stoettekort?.()}
         {@render tidslinje()}
@@ -262,7 +259,7 @@
         )}{:else}{@render knappen()}{/if}
     </div>
   {/if}
-</div>
+</Formdrakt>
 
 <style>
   .underskrift {
@@ -276,13 +273,6 @@
   .underskrift .navn {
     margin-top: var(--spacing-8);
   }
-  .steg {
-    background: var(--surface);
-    border: var(--rule);
-    border-radius: var(--r-kort);
-    margin-bottom: var(--spacing-2);
-  }
-
   .innebrev {
     padding: var(--spacing-4) var(--spacing-4) 0;
   }
@@ -301,22 +291,6 @@
   .handling.bred {
     display: contents;
   }
-  /* Over tidslinja, som ruller under: den åpne chevronen er rotert og ville ellers ligget
-     øverst og tatt klikkene i panelet. */
-  .feste.fast {
-    position: sticky;
-    top: var(--spacing-4);
-    z-index: 1;
-  }
-  /* Dekker stripa over panelet og mellomrommet under stegene, så tidslinja ikke synes der når
-     den ruller under (#2493). Nederst slutter flaten før hjørnene i panelet. */
-  .feste.fast::before {
-    content: '';
-    position: absolute;
-    inset: calc(-1 * var(--spacing-4)) 0 var(--r-kort);
-    z-index: -1;
-    background: var(--canvas);
-  }
   .kompakt {
     position: fixed;
     left: 0;
@@ -331,76 +305,8 @@
     border-top: var(--rule-strong);
   }
 
-  .arket {
-    display: contents;
-  }
-  .formdrakt {
-    --seksjon-luft: var(--spacing-6) 0;
-    --seksjon-tittel: 20px;
-    --seksjon-vekt: 700;
-    --seksjon-bryt: wrap;
-    --seksjon-strek: calc(-1 * var(--spacing-3));
-    --seksjon-kant: 0;
-    --post-luft: var(--spacing-4);
-  }
-  @media (min-width: 701px) {
-    .formdrakt {
-      --post-luft: var(--spacing-6);
-    }
-  }
-  /* Den åpne posten, foten med «Ferdig» og «Legg til» er like i kravskjemaene og svarskjemaene
-     (#2949, #2945). Hvert skjema har sin egen markup og sitt eget innhold i posten. */
-  .formdrakt :global(.aapen-post) {
-    margin-block: var(--spacing-2);
-    padding: var(--post-luft);
-    border-bottom: 0;
-    background: var(--surface-inset);
-    border-radius: var(--r-innfelt);
-  }
-  .formdrakt :global(.postfot) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-3);
-  }
-  .formdrakt :global(.postfot .knapp-primaer) {
-    min-height: 44px;
-  }
-  .formdrakt :global(.leggtil .knapp:not(:hover)) {
-    text-decoration: none;
-  }
-  .formdrakt :global(.leggtil svg) {
-    flex: none;
-  }
-  .formdrakt .feste {
-    background: var(--surface);
-    border: 1px dashed var(--draft);
-    padding: clamp(16px, 1.8vw, 28px);
-  }
-  .formdrakt .feste.fast::before {
-    background: var(--surface);
-    inset: 0;
-  }
-  .panelhode {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: var(--spacing-2);
-    margin-bottom: var(--spacing-4);
-  }
-  .panelhode .steg {
-    border: 0;
-    margin: 0;
-  }
-  .panelhode .steg :global(ol) {
-    padding: 0;
-    gap: var(--spacing-3);
-    font-size: 12px;
-  }
-  .formdrakt .underskrift,
-  .formdrakt .skjemafot {
+  :global(.formdrakt) .underskrift,
+  :global(.formdrakt) .skjemafot {
     padding-inline: 0;
     border: 0;
   }
