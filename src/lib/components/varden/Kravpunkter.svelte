@@ -66,7 +66,7 @@
 
 <section class="kort" aria-labelledby={`${uid}-tittel`}>
   <div class="hode">
-    <h2 id={`${uid}-tittel`}>{KRAVSKJEMA.punktene}</h2>
+    <h2 id={`${uid}-tittel`} tabindex="-1">{KRAVSKJEMA.punktene}</h2>
     {#if hjelp}<p class="dempet">{hjelp}</p>{/if}
   </div>
   <ol class="punkter" aria-live={levende ? 'polite' : undefined}>
@@ -151,6 +151,10 @@
   h2 {
     font-size: 16px;
     font-weight: 600;
+  }
+  h2:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
   }
   .dempet {
     color: var(--ink-3);

@@ -14,7 +14,7 @@
   import type { Korrespondansevalg } from './korrespondansen';
   import { HILSENEN } from './Brev.svelte';
   import { sendtBrevhode, type Brevet } from './lesing';
-  import type { Mangel } from './mangler';
+  import { fokuser, type Mangel } from './mangler';
   import type { sendeflyt } from './sendeflyt.svelte';
   import { fastLinje } from './fastlinje.svelte';
   import { brevetVedSiden } from './medie.svelte';
@@ -128,6 +128,13 @@
     () => panelet,
     () => kompakt === null || knapp === null || side.vedSiden
   );
+
+  // Linja med knappen forsvinner når panelet er i syne, så fokus flyttes til overskriften i
+  // panelet og ikke til `body` (#2959, WCAG 2.4.3).
+  function tilPanelet() {
+    panelet?.scrollIntoView({ block: 'start' });
+    return fokuser(() => panelet?.querySelector<HTMLElement>('h2[tabindex="-1"]'));
+  }
 </script>
 
 <!-- Hindringen står bare under knappen i panelet, så ID-en den har, finnes én gang. -->
@@ -254,8 +261,9 @@
 
   {#if kompakt && linja.visKompakt}
     <div class="kompakt" role="region" aria-label={kompakt.etikett}>
-      {#if kompakt.innhold}{@render kompakt.innhold(knappen, () =>
-          panelet?.scrollIntoView({ block: 'start' })
+      {#if kompakt.innhold}{@render kompakt.innhold(
+          knappen,
+          tilPanelet
         )}{:else}{@render knappen()}{/if}
     </div>
   {/if}

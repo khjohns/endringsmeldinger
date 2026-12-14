@@ -5,8 +5,9 @@
  */
 
 import '@testing-library/jest-dom/vitest';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
 import {
@@ -749,5 +750,42 @@ describe('innsigelsen mot varselet etter punkt 33.4 i svaret på fristkravet (VS
     expect(screen.queryByText(/^Du har gjort gjeldende i brev/)).toBeNull();
     expect(screen.getByRole('radio', { name: 'Kom i tide' })).not.toBeChecked();
     expect(screen.getByRole('radio', { name: 'Kom for sent' })).not.toBeChecked();
+  });
+});
+
+describe('den faste linja nederst når panelet er ute av syne (#2959)', () => {
+  // Panelet får ikke plass i vinduet og er ute av syne, så linja vises (`fastLinje`).
+  class Straks {
+    constructor(
+      private kall: (
+        oppfoeringer: { isIntersecting: boolean; contentRect: { width: number } }[]
+      ) => void
+    ) {}
+    observe() {
+      this.kall([{ isIntersecting: false, contentRect: { width: 0 } }]);
+    }
+    disconnect() {}
+  }
+  beforeEach(() => {
+    vi.stubGlobal('ResizeObserver', Straks);
+    vi.stubGlobal('IntersectionObserver', Straks);
+    vi.stubGlobal('innerHeight', 0);
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
+  });
+
+  it('«Se hovedlinjene» flytter fokus til overskriften i panelet, og neste Tab går til første punkt (WCAG 2.4.3)', async () => {
+    const bruker = userEvent.setup();
+    await svarskjemaet(medFristkrav);
+    const linja = screen.getByRole('region', { name: 'Hovedlinjene og brevkontrollen' });
+    await bruker.click(within(linja).getByRole('button', { name: 'Se hovedlinjene' }));
+    const overskrift = screen.getByRole('heading', { name: 'Punktene i brevet' });
+    expect(overskrift).toHaveFocus();
+    await bruker.tab();
+    const panelet = overskrift.closest('section')!;
+    expect(document.activeElement).toBe(within(panelet).getAllByRole('link')[0]);
   });
 });
