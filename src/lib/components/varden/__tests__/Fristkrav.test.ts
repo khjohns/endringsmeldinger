@@ -311,7 +311,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       screen.getByRole('radio', { name: '5 Mekanisk ferdigstillelse · 1. mars 2027' })
     );
     await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
-    expect(screen.getByText('Ikke oppgitt')).toBeInTheDocument();
+    expect(document.querySelector('li.frist .dager-celle')).toHaveTextContent('Ikke oppgitt');
     await seBrevet();
     await fireEvent.click(
       screen.getByRole('link', { name: /^5 Mekanisk ferdigstillelse: Skriv et helt antall dager/ })
@@ -973,7 +973,7 @@ describe('fristene som poster i panelet «Punktene i brevet», som åpner friste
   it('en frist uten dager sier i panelet at dagene mangler, og de nye dagene står i den levende regionen (kommentar 1 i #2944)', async () => {
     await kravskjemaet(medGrunnlag);
     await fireEvent.click(screen.getByRole('radio', { name: 'Overtakelse' }));
-    expect(iPanelet(/^Overtakelse\s*,\s*antall dager er ikke oppgitt$/)).toBeInTheDocument();
+    expect(iPanelet(/^Overtakelse\s*,\s*Ikke oppgitt$/)).toBeInTheDocument();
     await skriv(screen.getByLabelText('Antall dager du krever'), '12');
     const lenken = iPanelet(/^Overtakelse\s*,\s*12 dager$/);
     expect(lenken.closest('[aria-live]')).toHaveAttribute('aria-live', 'polite');

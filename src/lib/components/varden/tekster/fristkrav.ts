@@ -148,7 +148,6 @@ export const FRISTKRAV = haerdet({
   fremdriftsplan: 'Vis gjerne til fremdriftsplanen med kritisk linje (Del II punkt 172).',
   // Panelet.
   punktene: BREVSTEG.punktene,
-  ikkeOppgitt: 'antall dager er ikke oppgitt',
   // Det som mangler.
   manglerFrist: 'Velg fristen kravet gjelder.',
   toGanger: 'Fristen står allerede i kravet. Velg en annen frist, eller fjern denne raden.',

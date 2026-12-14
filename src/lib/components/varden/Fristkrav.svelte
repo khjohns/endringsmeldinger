@@ -293,7 +293,7 @@
 
   const dagene = (p: Fristpostvalg) => {
     const d = heleDager(p.dager);
-    return d === undefined ? FRISTKRAV.ikkeOppgitt : dager(d);
+    return d === undefined ? FRISTKRAV.dagerMangler : dager(d);
   };
   const skjemapunkter = $derived([
     // Skjemaets rekkefølge, uten brevets numre: fristene, varselet og begrunnelsen (U-6 og U-8 i
