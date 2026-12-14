@@ -13,7 +13,7 @@
   import osloLogo from '@oslokommune/punkt-assets/dist/logos/oslologo.svg?inline';
   import { erSumraden, underOverskriften, utenNummeret } from './lesing';
   import Utkaststempel from './Utkaststempel.svelte';
-  import { MOTTATT } from './tekster';
+  import { BREVET } from './tekster';
   import { rammetekst as ordeneIDag } from '#kjerne/frosset/brevhode.ts';
   import { medLedeteksten, partensTekst } from '#kjerne/frosset/tekst.ts';
 
@@ -26,7 +26,6 @@
     rammetekst,
     tittel,
     avsnitt,
-    sendt,
     utkast = false,
     ramme = 'kant',
     hode = true,
@@ -60,8 +59,6 @@
       | 'poster'
       | 'ledetekst'
     >[];
-    /** Tidspunktet brevet ble sendt. Bare et sendt brev har stempelet. */
-    sendt?: string;
     /** Brevet i brevkontrollen før sending. */
     utkast?: boolean;
     /**
@@ -84,6 +81,11 @@
   );
   /** Ledetekstene er frosset med et sendt brev i format 3, og settes ellers etter regelen i dag. */
   const punktene = $derived(rammetekst ? avsnitt : avsnitt.map(medLedeteksten));
+  /** LV-U102: mottakerens organisasjon er lett fremhevet, som i PDF-en (`server/levering.ts`). */
+  const erMottakeren = (i: number, tekst: string) =>
+    i === 0 && !!brevhode?.mottaker.organisasjon && tekst === brevhode.mottaker.organisasjon;
+  /** Bunnteksten: avsenderen, som organisasjonen eller parten, og dokumentreferansen. */
+  const fra = $derived((ord.avsender.find((l) => !l.dempet) ?? ord.avsender[0]).tekst);
   /**
    * Navnet på tabellen: overskriften i punktet, eller den nærmeste foran, når tabellen står under
    * overskriften i et annet punkt, som i vederlagskravet (LV-U97 punkt 6).
@@ -121,21 +123,23 @@
   >
     {#if hode}<header class="hode">
         <div class="topp">
-          <div class="avsender">
-            {#if avsender === 'BH'}<img class="logo" src={osloLogo} alt="Oslo kommune" />{/if}
-            <p>
-              {#each ord.avsender as l, i (i)}{#if l.dempet}<span class="part">{l.tekst}</span
-                  >{:else}<b>{l.tekst}</b>{/if}{/each}
-            </p>
-          </div>
-          {#if sendt}
-            <span class="stempel" data-testid="stempel">{MOTTATT.sendtMerke(sendt)}</span>
-          {:else if utkast}
-            <Utkaststempel />
-          {/if}
+          <p class="avsender">
+            {#each ord.avsender as l, i (i)}{#if l.dempet}<span class="part">{l.tekst}</span
+                >{:else}<b>{l.tekst}</b>{/if}{/each}
+          </p>
+          {#if utkast || avsender === 'BH'}<div class="merker">
+              {#if utkast}<Utkaststempel />{/if}
+              {#if avsender === 'BH'}<img
+                  class="logo"
+                  src={osloLogo}
+                  alt={BREVET.logoensEier}
+                />{/if}
+            </div>{/if}
         </div>
         <p class="mottaker">
-          {#each ord.mottaker as l, i (i)}<span class:part={l.dempet}>{l.tekst}</span>{/each}
+          {#each ord.mottaker as l, i (i)}{#if erMottakeren(i, l.tekst)}<b>{l.tekst}</b>{:else}<span
+                class:part={l.dempet}>{l.tekst}</span
+              >{/if}{/each}
         </p>
         <dl class="ref">
           <div class="deres">
@@ -217,6 +221,13 @@
         {/each}
       </ul>
     {/if}
+    {#if hode}<footer class="bunntekst">
+        <p>
+          <b>{fra}</b>{#if avsender === 'BH'}<span class="part">{BREVET.logoensEier}</span>{/if}
+        </p>
+        <p></p>
+        <p>{merking ?? ''}</p>
+      </footer>{/if}
   </article>
 {/if}
 
@@ -229,11 +240,11 @@
     border: var(--rule);
     border-radius: var(--r-kort);
     font-family: var(--font-brev);
-    font-size: 16px;
+    font-size: 11.5pt;
     color: var(--ink);
     line-height: 1.6;
   }
-  /* Oslo Sans i 11 pt har samme x-høyde som Source Serif 4 i 16 px (system.md, «Typografi»). */
+  /* IBM Plex Sans i 11,5 pt ser like stor ut som Oslo Sans i 11 pt (system.md, «Typografi»). */
   .brev.bh {
     font-family: var(--font-brev-bh);
     font-size: 11pt;
@@ -271,30 +282,42 @@
     justify-content: space-between;
     gap: var(--spacing-3);
   }
+  /* LV-U102: organisasjonen stor og fet, og parten dempet og liten under, som i PDF-en. */
   .avsender {
+    flex: 1 1 min-content;
+    min-width: 0;
+    line-height: 1.3;
+  }
+  .avsender b {
+    display: block;
+    font-size: calc(17em / 11);
+    font-weight: 700;
+  }
+  .avsender .part {
+    font-size: calc(10em / 11);
+  }
+  .merker {
     display: flex;
-    flex-wrap: wrap;
     align-items: flex-start;
     gap: var(--spacing-3);
-    min-width: 0;
   }
+  /* Omtrent 20 mm, som i PDF-en. */
   .logo {
-    width: 7rem;
+    width: 57pt;
     max-width: 100%;
   }
   :global(:root.dark) .logo {
     filter: brightness(0) invert(1);
   }
-  .avsender p {
-    flex: 1 1 min-content;
-    min-width: 0;
-  }
-  .avsender b {
-    font-weight: 600;
-  }
   .avsender span,
-  .mottaker span {
+  .mottaker > * {
     display: block;
+  }
+  .mottaker b {
+    font-weight: 700;
+  }
+  .mottaker .part {
+    font-size: calc(10em / 11);
   }
   .part,
   .prosjekt {
@@ -305,17 +328,6 @@
   .avsendernavn,
   li {
     overflow-wrap: anywhere;
-  }
-  .stempel {
-    font-family: var(--font-sans);
-    padding: 2px var(--spacing-2);
-    border: 1px solid var(--ink);
-    border-radius: var(--r-merke);
-    color: var(--ink);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    white-space: nowrap;
   }
   /* Faste plasser (system.md, «Typografi»). Et felt som mangler, står tomt. */
   .ref {
@@ -468,6 +480,27 @@
   .tabell th[scope='row'] {
     font-weight: 400;
   }
+  /* LV-U102: avsenderen og dokumentreferansen nederst, under en tynn linje, som i PDF-en. */
+  /* Referansen brytes ikke; på smal skjerm får den plassen den trenger. */
+  .bunntekst {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(max-content, 1fr);
+    gap: var(--spacing-3);
+    margin-top: var(--spacing-10);
+    padding-top: var(--spacing-3);
+    border-top: var(--rule);
+    color: var(--ink-3);
+    font-size: calc(9em / 11);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .bunntekst b {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .bunntekst span {
+    display: block;
+  }
   .tabell tr.sum > * {
     font-weight: 600;
     border-top: 1px solid var(--rule-strong-color);
@@ -484,16 +517,6 @@
       --innfelt-luft: clamp(28px, 3vw, 48px);
       border: var(--rule);
       box-shadow: var(--overlay-shadow-sm);
-    }
-    :global(.sporlesing) .rullende .logo {
-      width: 72px;
-    }
-    :global(.sporlesing) .rullende .stempel {
-      color: var(--ink-3);
-      padding: 0;
-      border: 0;
-      font-weight: 400;
-      letter-spacing: normal;
     }
   }
 </style>

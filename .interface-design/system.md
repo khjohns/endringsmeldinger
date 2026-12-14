@@ -101,7 +101,8 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   minst halvparten av dette. Ved 1440 px blir brevet omtrent 619 px bredt, med
   43 px marger og 531 px tekstbredde. Over arket står «Brev 2 av 2», piler for å bla i lesbare brev,
   PDF-nedlasting og fullskjerm. Når numrene har sprang, vises brevets nummer og plass
-  i sporet hver for seg. «Sendt herfra» står under arket.
+  i sporet hver for seg. «Sendt …» står ved plassen i tråden, utenfor arket
+  ([LV-U102](../docs/plans/vedtak.md#lv-u102)). I raden står «Sendt herfra» under arket.
 - **På smal skjerm** fortsetter den hvite arbeidsflaten helt ut til kantene.
   «Varsler og datoer» og «Tilknyttede krav» er lagt sammen i alle bredder.
   Akseptfristene står alltid synlig under «Varsler og datoer».
@@ -146,14 +147,19 @@ Skriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevsk
   `tabular-nums`. Varden bruker ikke en egen tallskrift.
 - **Brevskriften følger avsenderen.**
   Hele brevet står i avsenderens skrift: avsender, mottaker, referanser, tittel og tekst, med
-  samme oppsett og vekter for begge parter. Stempelet «Sendt …» og linja under brevet er appens
-  og står i Oslo Sans ([LV-U26](../docs/plans/vedtak.md#lv-u26), [LV-U58](../docs/plans/vedtak.md#lv-u58) og
-  [LV-U59](../docs/plans/vedtak.md#lv-u59)).
+  samme oppsett og vekter for begge parter. Stempelet «Sendt …» og linja under brevet er appens,
+  står i Oslo Sans og står utenfor arket ([LV-U26](../docs/plans/vedtak.md#lv-u26),
+  [LV-U59](../docs/plans/vedtak.md#lv-u59), [LV-U101](../docs/plans/vedtak.md#lv-u101) og
+  [LV-U102](../docs/plans/vedtak.md#lv-u102)).
   - Byggherrens brev står i Oslo Sans (`--font-brev-bh`) i 11 pt. Det er
     Oslo kommunes skrift, og lisensen gjelder bare Oslo kommunes egen kommunikasjon. Den
     brukes derfor aldri i totalentreprenørens brev. Filene hentes fra
     `@oslokommune/punkt-assets` og sjekkes ikke inn.
-  - Totalentreprenørens brev står i Source Serif 4 (`--font-brev`) i 16 px ([LV-U58](../docs/plans/vedtak.md#lv-u58)).
+  - Totalentreprenørens brev står i IBM Plex Sans (`--font-brev`) i 11,5 pt
+    ([LV-U101](../docs/plans/vedtak.md#lv-u101)). Plex står 5 % større enn Oslo Sans, så de
+    ser like store ut: x-høyden er 0,516 em mot 0,530, og tegnene er 7 % smalere. Filene hentes
+    fra `@ibm/plex-sans` og sjekkes ikke inn. Et brev frosset med Source Serif 4 lastes ned med
+    den ([LV-U58](../docs/plans/vedtak.md#lv-u58)).
   - Tegn brevskriften mangler, står i Noto Sans og Noto Sans Math
     ([LV-U26](../docs/plans/vedtak.md#lv-u26)).
   - Tittelen i brevet er 20 px for begge parter. Den dempede tittelen, når brevet leses ved
@@ -161,8 +167,9 @@ Skriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevsk
   - Utdrag i brevtråden står i Oslo Sans 14 px. Andre sitater fra et brev står i
     avsenderens brevskrift og størrelse (#1659).
   - Begge brevskriftene har linjehøyde 1,6.
-  - Brevskriftene står utenfor skalaen for grensesnittet: 11 pt hos byggherren, og størrelser
-    i brevet som er relative til brevteksten (`em`), så de følger avsenderens skrift.
+  - Brevskriftene står utenfor skalaen for grensesnittet: 11 pt hos byggherren og 11,5 pt hos
+    totalentreprenøren, og størrelser i brevet som er relative til brevteksten (`em`), så de
+    følger avsenderens skrift. Grensesnittet beholder 14 px (oppdragsgiver 14.12, #2928).
   - PDF-en som sendes, skal ha samme skrift og størrelse som forhåndsvisningen (#1652).
 - **Referansene i brevhodet står på faste plasser i én linje**, som i Oslo kommunes brevmal:
   Deres ref., Vår ref. og Dato i hver sin kolonne, med ledeteksten over verdien, også på smal
@@ -172,6 +179,12 @@ Skriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevsk
   «(saksnr.)». Sakens kode står i tittelen og referansene, ikke i et eget felt. Avsenderen står i
   brevhodet ved logoen, mottakeren som organisasjon, «v/ navn» og part, og prosjektet dempet over
   tittelen ([LV-U90](../docs/plans/vedtak.md#lv-u90)).
+- **Avsenderen står øverst til venstre** ([LV-U102](../docs/plans/vedtak.md#lv-u102)):
+  organisasjonen fet i 17/11 em, og parten dempet under i 10/11 em. Logoen står øverst til høyre
+  i byggherrens brev, omtrent 20 mm bred. Mottakerens organisasjon står fet. Nederst står en
+  bunntekst under en tynn linje i 9/11 em: avsenderen, hos byggherren med «Oslo kommune» dempet
+  under, postadressen og dokumentreferansen. PDF-en har bunnteksten på hver side med
+  «Side x av y», merket som artefakt, så lesingen tilbake hopper over den.
 - Hierarkiet bygges med vekt og blekknivå før størrelse.
 
 ## Avstand, mål og radius
@@ -411,8 +424,8 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   - Et usikkert utfall er ikke en feil. Kanten er i blekk, tittelen er «Vi vet ikke om brevet ble
     sendt», og knappen er «Prøv å sende igjen». Skjemaet for ny sak har egen tittel og tekst, om
     at saken kan være opprettet (U-12 i BF-05).
-  - Når brevet er sendt, byttes stempelet «Utkast · ikke sendt» med et heltrukket «Sendt <dato>
-    kl. <tid>» på samme sted, og én linje under bekrefter det.
+  - Når brevet er sendt, står «Sendt <dato> kl. <tid>» over arket, ved lenken tilbake til saken,
+    og én linje under bekrefter det ([LV-U102](../docs/plans/vedtak.md#lv-u102)).
   - En sak som ikke kan hentes, står på arket, innenfor kantene til arbeidsflaten, uten rød kant og
     uten ikon, som i skissen (oppdragsgiver 18.11). Arket er hele siden, så tittelen bærer beskjeden.
     Kan saken ikke leses fordi den ikke finnes eller parten ikke har tilgang, sier siden begge
@@ -585,8 +598,9 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   (PR 1650, #1925, #2119).
 - **Utkastet er brevet mens det skrives** (oppdragsgiver 17.11, #2163, prototypen
   [utkastet-som-brev.html](../docs/design/prototyper/utkastet-som-brev.html)). Det gule er
-  krympet til stempelet «Utkast · ikke sendt» oppe til høyre i brevhodet, der det sendte brevet
-  får «Sendt …», og arket har stiplet kant. I skjemaet står brevhodet foldet sammen til
+  krympet til stempelet «Utkast · ikke sendt» oppe til høyre i brevhodet, og arket har stiplet
+  kant. Det sendte brevet har «Sendt …» utenfor arket
+  ([LV-U102](../docs/plans/vedtak.md#lv-u102)). I skjemaet står brevhodet foldet sammen til
   tittelen i avsenderens brevskrift og én linje med referansene, og hele brevhodet står i
   brevkontrollen. Seksjonene er punktene i brevet, med samme nummer, og et punkt uten arbeid
   står som én dempet linje. Unntaket er kravskjemaene for vederlaget og fristen, der skjemaet har
