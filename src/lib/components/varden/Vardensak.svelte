@@ -2426,11 +2426,11 @@
     }
   }
 
-  .arbeid:has(:global(.vederlagskrav)) {
+  .arbeid:has(:global(.formdrakt)) {
     background: var(--surface);
   }
   @media (min-width: 1181px) {
-    .arbeid:has(:global(.vederlagskrav)):has(:global(.kravpanel)) {
+    .arbeid:has(:global(.formdrakt .flate:not(.leser))) {
       background: linear-gradient(
         to left,
         var(--canvas) calc(var(--kant) + var(--varden-kravpanel) + var(--varden-sporrom) / 2),
@@ -2439,7 +2439,7 @@
     }
   }
   @media (max-width: 640px) {
-    .arbeid:has(:global(.vederlagskrav)) {
+    .arbeid:has(:global(.formdrakt)) {
       padding: var(--spacing-4);
     }
   }

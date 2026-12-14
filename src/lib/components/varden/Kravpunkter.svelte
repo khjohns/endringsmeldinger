@@ -21,7 +21,6 @@
     pnsOver = [],
     forklaringer,
     onpunkt,
-    vederlagskrav = false,
     merknad,
     handling,
     aktiv = null,
@@ -57,8 +56,6 @@
     pnsOver?: string[];
     forklaringer?: { tilbud: string | null; regel: string | null; trekk: string | null };
     onpunkt?: (id: string) => void;
-    /** Panelet i kravskjemaet for vederlag, i flukt med skjemaet og uten egen ramme. */
-    vederlagskrav?: boolean;
     /** En dempet linje under punktene, i den levende regionen når panelet er `levende`. */
     merknad?: string;
     handling?: Snippet;
@@ -74,7 +71,7 @@
   const uid = $props.id();
 </script>
 
-<section class="kort" class:vederlag={vederlagskrav} aria-labelledby={`${uid}-tittel`}>
+<section class="kort" aria-labelledby={`${uid}-tittel`}>
   <div class="hode">
     <h2 id={`${uid}-tittel`}>{KRAVSKJEMA.punktene}</h2>
     {#if hjelp}<p class="dempet">{hjelp}</p>{/if}
@@ -347,104 +344,105 @@
     gap: var(--spacing-3);
   }
 
-  .vederlag {
+  :global(.formdrakt) .kort {
     border: 0;
     border-radius: 0;
     overflow-wrap: anywhere;
   }
-  .vederlag :is(.hode, .punkter, .summer, .pns, .bunn) {
+  :global(.formdrakt) :is(.hode, .punkter, .summer, .pns, .bunn) {
     padding-inline: 0;
   }
-  .vederlag .hode {
+  :global(.formdrakt) .hode {
     padding-top: 0;
     border-bottom: var(--rule);
   }
-  .vederlag h2 {
+  :global(.formdrakt) h2 {
     font-size: 20px;
     font-weight: 700;
   }
-  .vederlag h3 {
+  :global(.formdrakt) h3 {
     font-size: 16px;
   }
-  .vederlag .dempet {
+  :global(.formdrakt) .dempet {
     font-size: 14px;
   }
-  .vederlag .punkter {
+  :global(.formdrakt) .punkter {
     gap: 0;
     padding-top: var(--spacing-2);
     padding-bottom: var(--spacing-2);
   }
-  .vederlag .punkter > li {
+  :global(.formdrakt) .punkter > li {
     border-radius: 0;
     padding-inline: var(--spacing-3);
     border-left-color: transparent;
   }
-  .vederlag .punkter > li:is(.aktiv, .venter) {
+  :global(.formdrakt) .punkter > li:is(.aktiv, .venter) {
     border-left-color: var(--brand);
   }
-  .vederlag .innhold {
+  :global(.formdrakt) .innhold {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    grid-template-columns: minmax(0, 1fr) fit-content(60%);
     align-items: baseline;
     column-gap: var(--spacing-2);
   }
-  .vederlag .innhold > a {
+  :global(.formdrakt) .innhold > a {
     font-weight: 600;
   }
-  .vederlag .status {
+  :global(.formdrakt) .status {
+    grid-column: -2;
     text-align: right;
     font-size: 14px;
     font-variant-numeric: tabular-nums;
   }
-  .vederlag .poster {
+  :global(.formdrakt) .poster {
     grid-column: 1/-1;
     margin-top: 0;
     font-size: 14px;
   }
-  .vederlag .poster a {
+  :global(.formdrakt) .poster a {
     grid-template-columns: auto minmax(0, 1fr) fit-content(52%);
     align-items: baseline;
     min-height: 32px;
   }
-  .vederlag .poster .beskrivelse {
+  :global(.formdrakt) .poster .beskrivelse {
     white-space: normal;
   }
-  .vederlag .betegnelse {
+  :global(.formdrakt) .betegnelse {
     font-weight: 600;
     color: var(--brand);
   }
-  .vederlag .verdi {
+  :global(.formdrakt) .verdi {
     text-align: right;
     font-weight: 500;
   }
-  .vederlag .summer:not(.tom) {
+  :global(.formdrakt) .summer:not(.tom) {
     padding: var(--spacing-4) 0 var(--spacing-2);
   }
-  .vederlag .summer div,
-  .vederlag .pns dl div {
+  :global(.formdrakt) .summer div,
+  :global(.formdrakt) .pns dl div {
     align-items: baseline;
     flex-wrap: wrap;
     row-gap: var(--spacing-1);
   }
-  .vederlag dd {
+  :global(.formdrakt) dd {
     margin-left: auto;
     text-align: right;
     white-space: normal;
     overflow-wrap: anywhere;
     font-weight: 600;
   }
-  .vederlag .faste {
+  :global(.formdrakt) .faste {
     font-size: 16px;
   }
-  .vederlag .faste dd {
+  :global(.formdrakt) .faste dd {
     font-size: 24px;
     font-weight: 700;
     letter-spacing: var(--sperring-24);
   }
-  .vederlag .anslag dt {
+  :global(.formdrakt) .anslag dt {
     font-weight: 600;
   }
-  .vederlag .anslag dd {
+  :global(.formdrakt) .anslag dd {
     font-size: 16px;
   }
   .virkning {
@@ -452,21 +450,21 @@
     color: var(--ink-2);
     margin: 0 0 var(--spacing-4);
   }
-  .vederlag .bunn {
+  :global(.formdrakt) .bunn {
     padding-bottom: 0;
   }
   @media (max-width: 520px) {
-    .vederlag .innhold {
+    :global(.formdrakt) .innhold {
       grid-template-columns: minmax(0, 1fr);
     }
-    .vederlag .status {
+    :global(.formdrakt) .status {
       text-align: left;
     }
-    .vederlag .poster a {
+    :global(.formdrakt) .poster a {
       grid-template-columns: auto minmax(0, 1fr);
       row-gap: 0;
     }
-    .vederlag .verdi {
+    :global(.formdrakt) .verdi {
       grid-column: 2;
       text-align: left;
     }
