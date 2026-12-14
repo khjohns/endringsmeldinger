@@ -187,6 +187,30 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['kommandoer/skriving.ts:avvikIBrevhodet'],
   ],
   ['Kopimottaker', 'brevtekst', 'navn organisasjon', ['kommandoer/skriving.ts:avvikIBrevhodet']],
+  // LV-U101: opplysningene om avsenderen fryses med hodet, og leseren kontrollerer formatet.
+  [
+    'Brevhode',
+    'brevtekst',
+    'avsender avsender.opplysninger',
+    [
+      'format/leser.ts:kontrollerBrevfeltene',
+      'kommandoer/skriving.ts:frysBrevhode',
+      'kommandoer/skriving.ts:avvikIBrevhodet',
+    ],
+  ],
+  [
+    'Brevhode',
+    'brevtekst',
+    'avsender.navn avsender.organisasjon',
+    ['kommandoer/skriving.ts:frysBrevhode'],
+  ],
+  [
+    'Partsopplysninger',
+    'brevtekst',
+    'organisasjonsnummer organisasjonsform forretningsadresse postadresse epost telefon',
+    ['kommandoer/skriving.ts:frysOpplysningene'],
+  ],
+  ['Adresse', 'brevtekst', 'adresse postnummer poststed', ['kommandoer/skriving.ts:adressen']],
   // LV-U100: ordene rundt brevteksten fryses med brevet, og leseren kontrollerer formen.
   [
     'format/format.ts',

@@ -32,6 +32,13 @@ export const FORMATET: Lesbar[] = [
     'FORMAT_MED_BREVOPPBYGNING FORMAT_MED_BREVHODE FORMAT_MED_RAMMETEKST',
     ['format/leser.ts', 'kommandoer/skriving.ts:skriv'],
   ],
+  // LV-U101: opplysningene om avsenderen fryses med hodet fra format 4.
+  [
+    'format/format.ts',
+    'rad',
+    'FORMAT_MED_PARTSOPPLYSNINGER',
+    ['format/leser.ts:kontrollerBrevfeltene', 'kommandoer/skriving.ts:frysBrevhode'],
+  ],
   // Arbeidsvalget i #479: metodene byggherren kan oppgi etter § 34.2.2.
   [
     'spor/vederlag/format.ts',

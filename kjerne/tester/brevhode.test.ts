@@ -9,13 +9,40 @@ const OPPLYSNINGER: Brevhode = {
   prosjektnavn: 'Skolegården',
   kontraktsnavn: 'Ombygging',
   websak_saksnummer: '26/0042',
-  avsender: { navn: 'Ada Lund', organisasjon: 'Bygg AS' },
+  avsender: {
+    navn: 'Ada Lund',
+    organisasjon: 'Bygg AS',
+    opplysninger: {
+      organisasjonsnummer: '987654321',
+      organisasjonsform: 'Aksjeselskap',
+      forretningsadresse: { adresse: 'Byggveien 1', postnummer: '0150', poststed: 'OSLO' },
+      postadresse: { adresse: 'Postboks 9', postnummer: null, poststed: 'OSLO' },
+      epost: null,
+      telefon: '22 00 00 00',
+    },
+  },
   mottaker: { navn: 'Per Vik', stilling: 'Prosjektleder', organisasjon: 'Kommunen' },
   kopi: [
     { navn: 'Liv Ness', organisasjon: 'Rådgiver AS' },
     { navn: 'Mia Berg', organisasjon: 'Bygg AS' },
   ],
 };
+
+const INGEN_OPPLYSNINGER = {
+  organisasjonsnummer: null,
+  organisasjonsform: null,
+  forretningsadresse: null,
+  postadresse: null,
+  epost: null,
+  telefon: null,
+};
+
+/** Raden slik den var lagret i et eldre format, uten opplysningene om avsenderen (LV-U101). */
+function utenOpplysninger(rad: Journalrad, format: number): Journalrad {
+  const kopi = structuredClone(rad);
+  delete (kopi.data.brevhode as Brevhode).avsender.opplysninger;
+  return { ...kopi, format };
+}
 
 function lestBrev(rad: Journalrad) {
   const [lest] = lesJournal([JSON.parse(JSON.stringify(rad))], KJERNE.leserformat);
@@ -39,10 +66,63 @@ it('fryser manglende hodeopplysninger som null og en tom kopiliste (LV-U88)', ()
     prosjektnavn: null,
     kontraktsnavn: null,
     websak_saksnummer: null,
-    avsender: { navn: null, organisasjon: null },
+    avsender: { navn: null, organisasjon: null, opplysninger: INGEN_OPPLYSNINGER },
     mottaker: { navn: null, stilling: null, organisasjon: null },
     kopi: [],
   });
+});
+
+// LV-U101: alle seks opplysningene om avsenderen fryses med hodet; issuet #2937: et sendt brev
+// viser det samme etter en retting i innstillingene, og løsningen dikter ikke opp verdier.
+it('et sendt brev beholder opplysningene om avsenderen når prosjektinnstillingene rettes (LV-U101)', () => {
+  const innstillinger = structuredClone(OPPLYSNINGER);
+  const rad = sak(undefined, undefined, undefined, innstillinger).send('TE', PAABEROPELSE);
+  expect(rad.format).toBe(4);
+  const opplysninger = innstillinger.avsender.opplysninger!;
+  opplysninger.postadresse!.adresse = 'Postboks 10';
+  opplysninger.organisasjonsnummer = '123456789';
+  opplysninger.forretningsadresse = null;
+  expect(lestBrev(rad).brevhode?.avsender).toEqual(OPPLYSNINGER.avsender);
+});
+
+it('fryser bare avsenderens opplysninger, ikke mottakerens (LV-U102)', () => {
+  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE);
+  expect(Object.keys((rad.data.brevhode as Brevhode).mottaker).sort()).toEqual([
+    'navn',
+    'organisasjon',
+    'stilling',
+  ]);
+});
+
+it('fryser en opplysning konteksten ikke har, som null (LV-U101)', () => {
+  const uten = structuredClone(OPPLYSNINGER);
+  uten.avsender.opplysninger = {
+    postadresse: { adresse: 'Postboks 9' },
+  } as unknown as typeof uten.avsender.opplysninger;
+  const brev = lestBrev(sak(undefined, undefined, undefined, uten).send('TE', PAABEROPELSE));
+  expect(brev.brevhode?.avsender.opplysninger).toEqual({
+    ...INGEN_OPPLYSNINGER,
+    postadresse: { adresse: 'Postboks 9', postnummer: null, poststed: null },
+  });
+});
+
+it('opplysningene om avsenderen i et eldre format, og et hode i format 4 uten dem, gjør saken ikke forstått (LV-U101, B-10, MM-U2)', () => {
+  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE);
+  expect(lesJournal([structuredClone(rad)], KJERNE.leserformat)).toMatchObject([
+    { art: 'dokument' },
+  ]);
+  expect(lesJournal([{ ...structuredClone(rad), format: 3 }], KJERNE.leserformat)).toMatchObject([
+    {
+      art: 'ukjent',
+      grunn: expect.stringContaining('opplysningene om avsenderen i brevhodet krever format 4'),
+    },
+  ]);
+  expect(lesJournal([utenOpplysninger(rad, 4)], KJERNE.leserformat)).toMatchObject([
+    { art: 'ukjent', grunn: expect.stringContaining('mangler opplysningene om avsenderen') },
+  ]);
+  expect(lesJournal([utenOpplysninger(rad, 3)], KJERNE.leserformat)).toMatchObject([
+    { art: 'dokument' },
+  ]);
 });
 
 it('et sendt brev beholder mottakeren og kopilisten når prosjektinnstillingene endres (LV-U88, MM-U57)', () => {
@@ -61,7 +141,7 @@ it('et sendt brev i format 2 uten brevhodet gjør saken ikke forstått (LV-U88, 
   const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE);
   expect(rad.format).toBeGreaterThanOrEqual(2);
   expect(lestBrev(rad).brevhode).toEqual(OPPLYSNINGER);
-  const utenHode = structuredClone(rad);
+  const utenHode = utenOpplysninger(rad, rad.format!);
   delete utenHode.data.brevhode;
   delete utenHode.data.rammetekst;
   expect(lesJournal([utenHode], KJERNE.leserformat)).toMatchObject([
@@ -92,6 +172,11 @@ it.each<[string, (hode: Brevhode) => void]>([
   ['Saksnummeret i Websak', (hode) => (hode.websak_saksnummer = '26/0052')],
   ['Avsenderens navn', (hode) => (hode.avsender.navn = 'Ola Li')],
   ['Avsenderens organisasjon', (hode) => (hode.avsender.organisasjon = 'Ny avsender')],
+  [
+    'Opplysningene om avsenderen',
+    (hode) => (hode.avsender.opplysninger!.postadresse!.poststed = 'BERGEN'),
+  ],
+  ['Opplysningene om avsenderen', (hode) => (hode.avsender.opplysninger!.epost = 'ny@bygg.no')],
   ['Mottakerens navn', (hode) => (hode.mottaker.navn = 'Anne Li')],
   ['Mottakerens stilling', (hode) => (hode.mottaker.stilling = 'Byggeleder')],
   ['Mottakerens organisasjon', (hode) => (hode.mottaker.organisasjon = 'Ny mottaker')],
@@ -121,7 +206,7 @@ it.each<[string, (hode: Brevhode) => void]>([
 
 it('fryser ordene rundt brevteksten med brevet, med ledetekstene og datoen det ble skrevet (LV-U100)', () => {
   const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE);
-  expect(rad.format).toBe(3);
+  expect(rad.format).toBe(4);
   // LV-U100, med LV-U88 punkt 5 og LV-U91: hele hodet og hilsenen står i brevet slik det ble sendt.
   const forventet = {
     avsender: [{ tekst: 'Bygg AS' }, { tekst: 'Totalentreprenøren', dempet: true }],
@@ -150,7 +235,7 @@ it('et sendt brev i format 3 uten ordene rundt brevteksten gjør saken ikke fors
   expect(lesJournal([uten], KJERNE.leserformat)).toMatchObject([
     { art: 'ukjent', grunn: expect.stringContaining('mangler ordene rundt brevteksten') },
   ]);
-  const iFormat2 = { ...structuredClone(rad), format: 2 };
+  const iFormat2 = utenOpplysninger(rad, 2);
   expect(lesJournal([iFormat2], KJERNE.leserformat)).toMatchObject([
     { art: 'ukjent', grunn: expect.stringContaining('krever format 3') },
   ]);

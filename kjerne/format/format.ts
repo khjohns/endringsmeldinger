@@ -48,19 +48,21 @@ import {
 } from '../typer.ts';
 
 /** Formatversjonen kjernen skriver. Står i kolonnen `format`. */
-export const FORMAT = 3;
+export const FORMAT = 4;
 
 export const FORMAT_MED_BREVOPPBYGNING = 2;
 export const FORMAT_MED_BREVHODE = 2;
 /** LV-U100: ordene rundt brevteksten og ledetekstene i punktene fryses med brevet. */
 export const FORMAT_MED_RAMMETEKST = 3;
+/** LV-U101: opplysningene om avsenderen fryses med brevhodet. */
+export const FORMAT_MED_PARTSOPPLYSNINGER = 4;
 
 /**
  * Det høyeste formatet kjernen leser. Et nytt format leses i én versjon av
  * kjernen før det skrives i den neste, så en tilbakerulling ett trinn ikke
  * stopper noen sak (B-10, #316). `FORMAT` er aldri høyere.
  */
-export const LESERFORMAT = 3;
+export const LESERFORMAT = 4;
 
 export const HENDELSESTYPER = ['sak_opprettet', 'dokument_registrert'] as const;
 
@@ -417,14 +419,49 @@ export const VEDLEGG: Skjema = objekt(
 
 const HODETEKST = { type: ['string', 'null'], minLength: 1 };
 const PART_I_HODET = { navn: HODETEKST, organisasjon: HODETEKST };
+const ADRESSE: Skjema = {
+  anyOf: [
+    { type: 'null' },
+    objekt({ adresse: HODETEKST, postnummer: HODETEKST, poststed: HODETEKST }, [
+      'adresse',
+      'postnummer',
+      'poststed',
+    ]),
+  ],
+};
+/** LV-U101: opplysningene om avsenderen i format 4, med null for det som mangler. */
+const PARTSOPPLYSNINGER: Skjema = objekt(
+  {
+    organisasjonsnummer: HODETEKST,
+    organisasjonsform: HODETEKST,
+    forretningsadresse: ADRESSE,
+    postadresse: ADRESSE,
+    epost: HODETEKST,
+    telefon: HODETEKST,
+  },
+  [
+    'organisasjonsnummer',
+    'organisasjonsform',
+    'forretningsadresse',
+    'postadresse',
+    'epost',
+    'telefon',
+  ]
+);
 
-/** LV-U88: kildene til brevhodet i format 2, med tom liste og null for manglende opplysninger. */
+/**
+ * LV-U88: kildene til brevhodet i format 2, med tom liste og null for manglende opplysninger.
+ * Avsenderens `opplysninger` står i format 4 og senere, og bare der (LV-U101, kontrollert i leseren).
+ */
 export const BREVHODE: Skjema = objekt(
   {
     prosjektnavn: HODETEKST,
     kontraktsnavn: HODETEKST,
     websak_saksnummer: HODETEKST,
-    avsender: objekt(PART_I_HODET, ['navn', 'organisasjon']),
+    avsender: objekt({ ...PART_I_HODET, opplysninger: PARTSOPPLYSNINGER }, [
+      'navn',
+      'organisasjon',
+    ]),
     mottaker: objekt({ ...PART_I_HODET, stilling: HODETEKST }, [
       'navn',
       'stilling',

@@ -173,7 +173,16 @@ describe.skipIf(!TESTBASE_URL)(
       const saksti = `/api/kjerne/saker/${sakId}`;
       const teKopi = [{ navn: 'Ada Li', organisasjon: 'Kontroll AS' }];
       const bhKopi = [{ navn: 'Mia Berg', organisasjon: 'Tilsyn AS' }];
-      const sett = (representant: string, kopi: typeof teKopi) =>
+      // LV-U101: driften fører opplysningene om partene, og de om avsenderen fryses med hodet.
+      const teOpplysninger = {
+        organisasjonsnummer: '987654321',
+        postadresse: { adresse: 'Postboks 9', postnummer: '0101', poststed: 'OSLO' },
+      };
+      const sett = (
+        representant: string,
+        kopi: typeof teKopi,
+        opplysninger: object = teOpplysninger
+      ) =>
         o.datalag.base.pool
           .request()
           .input('prosjekt', o.prosjekt.id)
@@ -188,6 +197,8 @@ describe.skipIf(!TESTBASE_URL)(
           .input('totalentreprenor_representant_stilling', 'Anleggsleder')
           .input('te_kopiliste', JSON.stringify(kopi))
           .input('bh_kopiliste', JSON.stringify(bhKopi))
+          .input('te_opplysninger', JSON.stringify(opplysninger))
+          .input('bh_opplysninger', '{"telefon":"21 80 21 80"}')
           .execute('koe_drift.sett_kontraktsparter');
 
       await sett('Per Vik', teKopi);
@@ -199,7 +210,18 @@ describe.skipIf(!TESTBASE_URL)(
           prosjektnavn: 'Testmiljøet',
           kontraktsnavn: 'Ombygging',
           websak_saksnummer: '26/0042',
-          avsender: { navn: 'Testbruker', organisasjon: 'Bygg AS' },
+          avsender: {
+            navn: 'Testbruker',
+            organisasjon: 'Bygg AS',
+            opplysninger: {
+              organisasjonsnummer: '987654321',
+              organisasjonsform: null,
+              forretningsadresse: null,
+              postadresse: { adresse: 'Postboks 9', postnummer: '0101', poststed: 'OSLO' },
+              epost: null,
+              telefon: null,
+            },
+          },
           mottaker: { navn: 'Per Vik', stilling: 'Prosjektleder', organisasjon: 'Byggherre AS' },
           kopi: teKopi,
         };
@@ -219,11 +241,13 @@ describe.skipIf(!TESTBASE_URL)(
         expect(naa.kropp.brevhode).toMatchObject({ mottaker: { navn: 'Anne Mo' }, kopi: [] });
         const bh = await hent(saksti, o.bh);
         expect(bh.kropp.brevhode).toMatchObject({
-          avsender: { organisasjon: 'Byggherre AS' },
+          avsender: { organisasjon: 'Byggherre AS', opplysninger: { telefon: '21 80 21 80' } },
           mottaker: { navn: 'Ola Mo', stilling: 'Anleggsleder', organisasjon: 'Bygg AS' },
           kopi: bhKopi,
         });
 
+        // #2937: et sendt brev viser det samme etter en retting av opplysningene.
+        await sett('Anne Mo', [], { postadresse: { adresse: 'Postboks 10', poststed: 'BERGEN' } });
         const journal = await journalen(sakId);
         expect(journal).toHaveLength(2);
         const rad = journal[1];
@@ -253,6 +277,7 @@ describe.skipIf(!TESTBASE_URL)(
       } finally {
         await o.datalag.base.pool.request().input('prosjekt', o.prosjekt.id).batch(`
           DELETE FROM koe.kopimottaker WHERE prosjekt_id = @prosjekt;
+          DELETE FROM koe.partsopplysninger WHERE prosjekt_id = @prosjekt;
           UPDATE koe.kontraktsparter
           SET byggherre_navn = N'Byggherren', totalentreprenor_navn = N'Totalentreprenøren',
               kontraktsnavn = NULL, websak_saksnummer = NULL,

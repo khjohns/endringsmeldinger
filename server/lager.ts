@@ -8,7 +8,15 @@
  * (#705, #712). `skrevetAvKjernen` avgjør det for både lesingen og skrivingen.
  */
 
-import type { Brevhode, Journalrad, Kopimottaker, Part, Sakskode } from '../kjerne/typer.ts';
+import type {
+  Adresse,
+  Brevhode,
+  Journalrad,
+  Kopimottaker,
+  Part,
+  Partsopplysninger,
+  Sakskode,
+} from '../kjerne/typer.ts';
 import {
   sql,
   Tilbakerulling,
@@ -275,6 +283,34 @@ interface Brevgrunnlagsrad {
   totalentreprenor_representant_stilling: string | null;
   bh_kopiliste: string | null;
   te_kopiliste: string | null;
+  bh_opplysninger: string | null;
+  te_opplysninger: string | null;
+}
+
+/** Formen fra `koe.partsopplysninger_json`, som utelater det som mangler. */
+type LagredeOpplysninger = Partial<
+  Omit<Partsopplysninger, 'forretningsadresse' | 'postadresse'> & {
+    forretningsadresse: Partial<Adresse>;
+    postadresse: Partial<Adresse>;
+  }
+>;
+
+const adressen = (a: Partial<Adresse> | undefined): Adresse | null =>
+  a
+    ? { adresse: a.adresse ?? null, postnummer: a.postnummer ?? null, poststed: a.poststed ?? null }
+    : null;
+
+/** Opplysningene om parten, med `null` for hvert felt som mangler (LV-U101). */
+function partsopplysninger(json: string | null | undefined): Partsopplysninger {
+  const o = (json ? JSON.parse(json) : {}) as LagredeOpplysninger;
+  return {
+    organisasjonsnummer: o.organisasjonsnummer ?? null,
+    organisasjonsform: o.organisasjonsform ?? null,
+    forretningsadresse: adressen(o.forretningsadresse),
+    postadresse: adressen(o.postadresse),
+    epost: o.epost ?? null,
+    telefon: o.telefon ?? null,
+  };
 }
 
 export interface Brevgrunnlag {
@@ -295,6 +331,7 @@ export async function lesBrevgrunnlag(foresp: Foresp, kontekst: Kontekst): Promi
   const avsender = fraBh ? 'byggherre' : 'totalentreprenor';
   const mottaker = fraBh ? 'totalentreprenor' : 'byggherre';
   const kopi = fraBh ? rad?.bh_kopiliste : rad?.te_kopiliste;
+  const opplysninger = fraBh ? rad?.bh_opplysninger : rad?.te_opplysninger;
   return {
     kontraktsforkortelse: rad?.kontraktsforkortelse ?? null,
     brevhode: {
@@ -304,6 +341,7 @@ export async function lesBrevgrunnlag(foresp: Foresp, kontekst: Kontekst): Promi
       avsender: {
         navn: rad?.avsender_navn || null,
         organisasjon: rad?.[`${avsender}_navn`] ?? null,
+        opplysninger: partsopplysninger(opplysninger),
       },
       mottaker: {
         navn: rad?.[`${mottaker}_representant_navn`] ?? null,

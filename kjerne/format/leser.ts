@@ -18,6 +18,7 @@ import {
   DOKUMENT,
   FORMAT_MED_BREVHODE,
   FORMAT_MED_BREVOPPBYGNING,
+  FORMAT_MED_PARTSOPPLYSNINGER,
   FORMAT_MED_RAMMETEKST,
   RAMMETEKST,
   KRAV,
@@ -805,6 +806,14 @@ function kontrollerBrevfeltene(h: Journalrad, data: Dokumentdata, dokument: Doku
   if (data.brevhode !== undefined) {
     if ((h.format ?? 0) < FORMAT_MED_BREVHODE)
       throw new Uforstaatt('brevhodet krever format 2 (B-10)');
+    // LV-U101: fra format 4 fryses opplysningene om avsenderen med hodet, og bare da.
+    const opplysninger = data.brevhode.avsender.opplysninger !== undefined;
+    if (opplysninger !== (h.format ?? 0) >= FORMAT_MED_PARTSOPPLYSNINGER)
+      throw new Uforstaatt(
+        opplysninger
+          ? 'opplysningene om avsenderen i brevhodet krever format 4 (B-10)'
+          : 'brevhodet i format 4 mangler opplysningene om avsenderen (LV-U101)'
+      );
     if (!data.brevtekst || registrert)
       throw new Uforstaatt('brevhodet står bare i et sendt brev med tekst fra løsningen (LV-U88)');
   }

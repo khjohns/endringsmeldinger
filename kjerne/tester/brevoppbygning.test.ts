@@ -6,7 +6,7 @@ import { FORMAT } from '../format/format.ts';
 import { paaberoptForholdskode } from '../spor/forhold/format.ts';
 import { paaberoptForhold } from '../spor/forhold/tekst.ts';
 import { utledJournal } from '../utledning/utled.ts';
-import type { Avsnitt, Journalrad, Krav, Tittelopplysninger } from '../typer.ts';
+import type { Avsnitt, Brevhode, Journalrad, Krav, Tittelopplysninger } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { KOE_17, PAABEROPELSE, VEDERLAG_DELVIS, sak, sakMedKrav, svar, tekst } from './brevsak.ts';
 
@@ -15,9 +15,20 @@ const tittelopplysninger: Tittelopplysninger = {
   paaberopt_forhold: 'irregulaer_endring',
 };
 
+/** Brevet i format 3, uten opplysningene om avsenderen format 4 fryser i tillegg (LV-U101). */
+function somFormat3(brev: Journalrad): Journalrad {
+  const data = { ...brev.data };
+  if (data.brevhode) {
+    const hode = data.brevhode as Brevhode;
+    const { navn, organisasjon } = hode.avsender;
+    data.brevhode = { ...hode, avsender: { navn, organisasjon } };
+  }
+  return { ...brev, format: 3, data };
+}
+
 /** Brevet i format 2, uten det format 3 fryser i tillegg (LV-U100). */
 function medFormat2(brev: Journalrad, data: Journalrad['data']): Journalrad {
-  const medData = { ...brev.data, ...data };
+  const medData = { ...somFormat3(brev).data, ...data };
   delete medData.rammetekst;
   if (Array.isArray(medData.brevtekst))
     medData.brevtekst = (medData.brevtekst as Avsnitt[]).map((a) => {
@@ -331,12 +342,15 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     });
   });
 
-  it('leser format 1, 2 og 3, mens en eldre leser stopper ved et nyere format (B-10)', () => {
+  it('leser format 1, 2, 3 og 4, mens en eldre leser stopper ved et nyere format (B-10)', () => {
     const s = sak();
     const nyest = s.send('TE', PAABEROPELSE);
-    expect(nyest.format).toBe(3);
+    expect(nyest.format).toBe(4);
     expect(les(nyest)).toMatchObject({ art: 'dokument' });
-    expect(les(nyest, 2)).toMatchObject({ art: 'ukjent', grunn: 'format 3' });
+    expect(les(nyest, 3)).toMatchObject({ art: 'ukjent', grunn: 'format 4' });
+    const tre = somFormat3(nyest);
+    expect(les(tre)).toMatchObject({ art: 'dokument' });
+    expect(les(tre, 2)).toMatchObject({ art: 'ukjent', grunn: 'format 3' });
     const ny = medFormat2(nyest, {});
     const gammel = somFormat1(ny);
     expect(gammel.format).toBe(1);

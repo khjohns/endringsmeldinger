@@ -9213,7 +9213,12 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F1173a',
     feilklasse: 'skrivingen utelater brevhodet fra format 2 (LV-U88)',
     fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [['data.brevhode = frysBrevhode(kontekst.brevhode);', 'void kontekst.brevhode;']],
+    endringer: [
+      [
+        'data.brevhode = frysBrevhode(kontekst.brevhode, kjerne.format);',
+        'void kontekst.brevhode;',
+      ],
+    ],
     mal: ['fryser brevhodet i format 2 og leser det tilbake fra journalen'],
   },
   {
@@ -10961,6 +10966,51 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['en korrigering til en dato etter et krav som ikke er et varsel, avvises'],
+  },
+  {
+    id: 'F2937a',
+    feilklasse: 'brevhodet fryses uten opplysningene om avsenderen (LV-U101, #2937)',
+    fil: 'kjerne/kommandoer/skriving.ts',
+    endringer: [
+      ['...(format >= FORMAT_MED_PARTSOPPLYSNINGER', '...(format > FORMAT_MED_PARTSOPPLYSNINGER'],
+    ],
+    mal: ['et sendt brev beholder opplysningene om avsenderen'],
+  },
+  {
+    id: 'F2937b',
+    feilklasse: 'postadressen fryses fra forretningsadressen (LV-U101, #2937)',
+    fil: 'kjerne/kommandoer/skriving.ts',
+    endringer: [
+      [
+        'postadresse: adressen(o?.postadresse),',
+        'postadresse: adressen(o?.forretningsadresse ?? o?.postadresse),',
+      ],
+    ],
+    mal: [
+      'et sendt brev beholder opplysningene om avsenderen',
+      'fryser en opplysning konteksten ikke har, som null',
+    ],
+  },
+  {
+    id: 'F2937c',
+    feilklasse:
+      'et brevhode i format 4 uten opplysningene om avsenderen er forstått (LV-U101, MM-U2, #2937)',
+    fil: 'kjerne/format/leser.ts',
+    endringer: [
+      [
+        'if (opplysninger !== (h.format ?? 0) >= FORMAT_MED_PARTSOPPLYSNINGER)',
+        'if (opplysninger && (h.format ?? 0) < FORMAT_MED_PARTSOPPLYSNINGER)',
+      ],
+    ],
+    mal: ['et hode i format 4 uten dem, gjør saken ikke forstått'],
+  },
+  {
+    id: 'F2937d',
+    feilklasse:
+      'sendingen godtas når opplysningene om avsenderen avviker fra forhåndsvisningen (MM-U58, LV-U101, #2937)',
+    fil: 'kjerne/kommandoer/skriving.ts',
+    endringer: [["    return 'Opplysningene om avsenderen';", '    return null;']],
+    mal: ['avviser sendingen og peker på feltet når Opplysningene om avsenderen avviker'],
   },
 ];
 /** En kopi av arbeidstreet. */

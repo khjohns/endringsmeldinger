@@ -43,6 +43,7 @@ import { lagBrevetsTitler } from '../frosset/brevtittel.ts';
 import { brevmerking } from '../format/brevet.ts';
 import {
   FORMAT_MED_BREVHODE,
+  FORMAT_MED_PARTSOPPLYSNINGER,
   FORMAT_MED_BREVOPPBYGNING,
   FORMAT_MED_RAMMETEKST,
 } from '../format/format.ts';
@@ -83,7 +84,9 @@ import {
   type Avsnitt,
   type Avvisning,
   type Beslutningsgrunnlag,
+  type Adresse,
   type Brevhode,
+  type Partsopplysninger,
   type Hodelinje,
   type Rammetekst,
   type Referansefelt,
@@ -952,7 +955,8 @@ function skriv(
       });
       if (titler.brevtittel) data.brevtittel = titler.brevtittel;
     }
-    if (kjerne.format >= FORMAT_MED_BREVHODE) data.brevhode = frysBrevhode(kontekst.brevhode);
+    if (kjerne.format >= FORMAT_MED_BREVHODE)
+      data.brevhode = frysBrevhode(kontekst.brevhode, kjerne.format);
     // LV-U44: nummeret etter det høyeste i saken.
     const brevnummer = nesteBrevnummer(lest);
     data.brevnummer = brevnummer;
@@ -969,7 +973,7 @@ function skriv(
     }
     if (kjerne.format >= FORMAT_MED_RAMMETEKST)
       data.rammetekst = rammetekst(
-        frysBrevhode(kontekst.brevhode),
+        frysBrevhode(kontekst.brevhode, kjerne.format),
         kontekst.part,
         merking,
         merking ? deresRef : [],
@@ -1014,13 +1018,37 @@ function nesteBrevnummer(lest: ReturnType<typeof lesJournal>): number {
 const likeTekstlister = (vist: string[] | undefined, laget: string[]): boolean =>
   vist !== undefined && vist.length === laget.length && laget.every((t, i) => t === vist[i]);
 
-/** LV-U88: journalraden eier en kopi av opplysningene fra konteksten. */
-function frysBrevhode(hode: Brevhode | undefined): Brevhode {
+const adressen = (a: Adresse | null | undefined): Adresse | null =>
+  a
+    ? { adresse: a.adresse ?? null, postnummer: a.postnummer ?? null, poststed: a.poststed ?? null }
+    : null;
+
+/** LV-U101: opplysningene om avsenderen, med `null` for det konteksten ikke har. */
+const frysOpplysningene = (o: Partial<Partsopplysninger> | undefined): Partsopplysninger => ({
+  organisasjonsnummer: o?.organisasjonsnummer ?? null,
+  organisasjonsform: o?.organisasjonsform ?? null,
+  forretningsadresse: adressen(o?.forretningsadresse),
+  postadresse: adressen(o?.postadresse),
+  epost: o?.epost ?? null,
+  telefon: o?.telefon ?? null,
+});
+
+/**
+ * LV-U88: journalraden eier en kopi av opplysningene fra konteksten. Fra format 4 fryses
+ * opplysningene om avsenderen med hodet (LV-U101).
+ */
+function frysBrevhode(hode: Brevhode | undefined, format: number): Brevhode {
   return {
     prosjektnavn: hode?.prosjektnavn ?? null,
     kontraktsnavn: hode?.kontraktsnavn ?? null,
     websak_saksnummer: hode?.websak_saksnummer ?? null,
-    avsender: hode ? { ...hode.avsender } : { navn: null, organisasjon: null },
+    avsender: {
+      navn: hode?.avsender.navn ?? null,
+      organisasjon: hode?.avsender.organisasjon ?? null,
+      ...(format >= FORMAT_MED_PARTSOPPLYSNINGER
+        ? { opplysninger: frysOpplysningene(hode?.avsender.opplysninger) }
+        : {}),
+    },
     mottaker: hode ? { ...hode.mottaker } : { navn: null, stilling: null, organisasjon: null },
     kopi: hode?.kopi.map((mottaker) => ({ ...mottaker })) ?? [],
   };
@@ -1101,6 +1129,12 @@ function avvikIBrevhodet(vist: Brevhode | undefined, laget: Brevhode | undefined
   if (vist.websak_saksnummer !== laget.websak_saksnummer) return 'Saksnummeret i Websak';
   if (vist.avsender.navn !== laget.avsender.navn) return 'Avsenderens navn';
   if (vist.avsender.organisasjon !== laget.avsender.organisasjon) return 'Avsenderens organisasjon';
+  const [vistO, lagetO] = [vist.avsender.opplysninger, laget.avsender.opplysninger];
+  if (
+    (vistO && JSON.stringify(frysOpplysningene(vistO))) !==
+    (lagetO && JSON.stringify(frysOpplysningene(lagetO)))
+  )
+    return 'Opplysningene om avsenderen';
   if (vist.mottaker.navn !== laget.mottaker.navn) return 'Mottakerens navn';
   if (vist.mottaker.stilling !== laget.mottaker.stilling) return 'Mottakerens stilling';
   if (vist.mottaker.organisasjon !== laget.mottaker.organisasjon) return 'Mottakerens organisasjon';
