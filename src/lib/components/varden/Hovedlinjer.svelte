@@ -116,12 +116,7 @@
     gap: var(--spacing-3);
   }
 
-  /* I drakten står panelet uten egen ramme i `Panelramme`, som `Kravpunkter`. */
-  :global(.formdrakt) .kort {
-    border: 0;
-    border-radius: 0;
-    overflow-wrap: anywhere;
-  }
+  /* I drakten står kortet uten egen ramme i `Panelramme`, og innholdet på aksen til rammen. */
   :global(.formdrakt) :is(.hode, .linjer, .bunn) {
     padding-inline: 0;
   }

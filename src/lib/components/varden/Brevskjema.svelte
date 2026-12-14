@@ -14,7 +14,7 @@
   import type { Korrespondansevalg } from './korrespondansen';
   import { HILSENEN } from './Brev.svelte';
   import { sendtBrevhode, type Brevet } from './lesing';
-  import { fokuser, type Mangel } from './mangler';
+  import type { Mangel } from './mangler';
   import type { sendeflyt } from './sendeflyt.svelte';
   import { fastLinje } from './fastlinje.svelte';
   import { brevetVedSiden } from './medie.svelte';
@@ -122,19 +122,14 @@
     () => onvedsiden
   );
   let panelet = $state<HTMLElement | null>(null);
-  const merke = $derived(sendes && !lagtTil ? undefined : LEGG_TIL.utkast);
+  const sendesHerfra = $derived(sendes && !lagtTil);
+  const merke = $derived(sendesHerfra ? undefined : LEGG_TIL.utkast);
   const linja = fastLinje(
     uid,
     () => panelet,
     () => kompakt === null || knapp === null || side.vedSiden
   );
-
-  // Linja med knappen forsvinner når panelet er i syne, så fokus flyttes til overskriften i
-  // panelet og ikke til `body` (#2959, WCAG 2.4.3).
-  function tilPanelet() {
-    panelet?.scrollIntoView({ block: 'start' });
-    return fokuser(() => panelet?.querySelector<HTMLElement>('h2[tabindex="-1"]'));
-  }
+  let rammen = $state<ReturnType<typeof Panelramme> | null>(null);
 </script>
 
 <!-- Hindringen står bare under knappen i panelet, så ID-en den har, finnes én gang. -->
@@ -192,14 +187,14 @@
 <Formdrakt paa={formdrakt}>
   <Arbeidsflate leser={side.vedSiden}>
     {#snippet hoved()}
-      {#if side.smal && sendes && !lagtTil}<Skjemasteg />{/if}
+      {#if side.smal && sendesHerfra}<Skjemasteg />{/if}
       <Utkastkort
         brevdataFoldet={formdrakt}
         visMerke={!formdrakt || side.smal || side.vedSiden}
         {id}
         {...hode}
         {avsender}
-        sendes={sendes && !lagtTil}
+        sendes={sendesHerfra}
         {merke}
         leselenke={lesebrev ? leselenke : undefined}
       >
@@ -225,7 +220,7 @@
 
         {@render children()}
 
-        {#if sendes && !lagtTil && underskrift}
+        {#if sendesHerfra && underskrift}
           <div class="underskrift" class:bh={avsender === 'BH'}>
             <p>{HILSENEN}</p>
             <p class="navn">{underskrift}</p>
@@ -243,11 +238,10 @@
         </Leseramme>
       {:else}
         <Panelramme
+          bind:this={rammen}
           bind:element={panelet}
           fast={linja.faarPlass}
-          drakt={formdrakt}
-          hode={!side.smal}
-          stegene={sendes && !lagtTil}
+          stegene={sendesHerfra}
           {merke}
         >
           {@render panel(knapp ? sendeknapp : undefined)}
@@ -261,9 +255,8 @@
 
   {#if kompakt && linja.visKompakt}
     <div class="kompakt" role="region" aria-label={kompakt.etikett}>
-      {#if kompakt.innhold}{@render kompakt.innhold(
-          knappen,
-          tilPanelet
+      {#if kompakt.innhold}{@render kompakt.innhold(knappen, () =>
+          rammen?.vis()
         )}{:else}{@render knappen()}{/if}
     </div>
   {/if}

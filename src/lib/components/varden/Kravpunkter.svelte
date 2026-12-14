@@ -266,11 +266,6 @@
     gap: var(--spacing-3);
   }
 
-  :global(.formdrakt) .kort {
-    border: 0;
-    border-radius: 0;
-    overflow-wrap: anywhere;
-  }
   :global(.formdrakt) :is(.hode, .punkter, .bunn) {
     padding-inline: 0;
   }

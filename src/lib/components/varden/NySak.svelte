@@ -597,7 +597,7 @@
         </Utkastkort>
       {/snippet}
       {#snippet hoeyre()}
-        <Panelramme bind:element={panel} fast drakt hode={!smal.treff} stegene>
+        <Panelramme bind:element={panel} fast stegene>
           <Hovedlinjer
             tittel={NYSAK.panel}
             tom={NYSAK.panelTom}

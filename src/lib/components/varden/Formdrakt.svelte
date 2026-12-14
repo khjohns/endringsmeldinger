@@ -3,10 +3,20 @@
   og den åpne posten, og flaten og foten i posten. Komponentene som følger drakten, leser klassen
   (`:global(.formdrakt)`). Rammen er `display: contents`, så den ikke endrer oppsettet.
 -->
-<script lang="ts">
-  import type { Snippet } from 'svelte';
+<script lang="ts" module>
+  import { getContext, setContext, type Snippet } from 'svelte';
 
+  const NOEKKEL = Symbol('formdrakt');
+
+  /** Om komponenten står i drakten. Kalles mens komponenten initialiseres. */
+  export function iDrakten(): () => boolean {
+    return getContext<(() => boolean) | undefined>(NOEKKEL) ?? (() => false);
+  }
+</script>
+
+<script lang="ts">
   let { paa = true, children }: { paa?: boolean; children: Snippet } = $props();
+  setContext(NOEKKEL, () => paa);
 </script>
 
 <div class="arket" class:formdrakt={paa}>{@render children()}</div>

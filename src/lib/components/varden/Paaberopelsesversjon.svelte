@@ -143,7 +143,7 @@
 
     {#snippet hoeyre()}
       <div class="stoette kolonnegruppe">
-        <Panelramme fast={false} drakt hode={!side.smal} stegene>
+        <Panelramme stegene>
           <div class="handling">
             <Sendeknapp {flyt} onclick={tilForhaandsvisningen}>{HOVEDLINJER.seBrevet}</Sendeknapp>
           </div>
