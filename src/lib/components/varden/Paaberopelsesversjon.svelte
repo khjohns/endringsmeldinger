@@ -18,6 +18,9 @@
   import Utkastkort from './Utkastkort.svelte';
   import { utkastetsHode } from './utkastetsHode';
   import Forkastutkast from './Forkastutkast.svelte';
+  import Formdrakt from './Formdrakt.svelte';
+  import Panelramme from './Panelramme.svelte';
+  import Skjemasteg from './Skjemasteg.svelte';
   import Sendeknapp from './Sendeknapp.svelte';
   import Tidslinje from './Tidslinje.svelte';
   import { nyVersjonAvPaaberopelsen } from './kommandoer';
@@ -105,108 +108,117 @@
   let felt = $state<HTMLTextAreaElement | null>(null);
 </script>
 
-<Arbeidsflate leser={side.vedSiden}>
-  {#snippet hoved()}
-    <Utkastkort id={id('emne')} {...hode} avsender="TE" novalidate onsubmit={tilForhaandsvisningen}>
-      {#snippet referanse()}
-        {#if kravbrev}<span>{KRAVSKJEMA.folgerOppPaaberopelsen(kravbrev, svarbrevet)}</span>{/if}
-      {/snippet}
-      <div class="begrunnelse">
-        <Tekstomraade
-          id={id('tekst')}
-          etikett={NYVERSJON.tekst}
-          vokser
-          paakrevd
-          feil={mangler ? NYVERSJON.manglerTekst : null}
-          bind:verdi={() => tekst ?? '', (v) => (tekst = v)}
-          bind:felt
-        />
-      </div>
-      <div class="bunn">
-        <Forkastutkast tekst={NYVERSJON.forkastTekst} {onforkast} />
-      </div>
-    </Utkastkort>
-  {/snippet}
+<Formdrakt>
+  <Arbeidsflate leser={side.vedSiden}>
+    {#snippet hoved()}
+      {#if side.smal}<Skjemasteg />{/if}
+      <Utkastkort
+        id={id('emne')}
+        {...hode}
+        avsender="TE"
+        brevdataFoldet
+        visMerke={side.smal}
+        novalidate
+        onsubmit={tilForhaandsvisningen}
+      >
+        {#snippet referanse()}
+          {#if kravbrev}<span>{KRAVSKJEMA.folgerOppPaaberopelsen(kravbrev, svarbrevet)}</span>{/if}
+        {/snippet}
+        <div class="begrunnelse">
+          <Tekstomraade
+            id={id('tekst')}
+            etikett={NYVERSJON.tekst}
+            vokser
+            paakrevd
+            feil={mangler ? NYVERSJON.manglerTekst : null}
+            bind:verdi={() => tekst ?? '', (v) => (tekst = v)}
+            bind:felt
+          />
+        </div>
+        <div class="bunn">
+          <Forkastutkast tekst={NYVERSJON.forkastTekst} {onforkast} />
+        </div>
+      </Utkastkort>
+    {/snippet}
 
-  {#snippet hoeyre()}
-    <div class="stoette">
-      <div class="handling">
-        <Sendeknapp {flyt} onclick={tilForhaandsvisningen}>{HOVEDLINJER.seBrevet}</Sendeknapp>
-      </div>
-      {#if valgt}
-        <section class="tidligere" aria-labelledby={id('tidligere')}>
-          <h2 id={id('tidligere')}>{NYVERSJON.tidligere}</h2>
-          <ul class="velger">
-            {#each tidligere as b (b.id)}
-              <li>
-                <button
-                  type="button"
-                  class="rad"
-                  aria-current={b.id === valgt.id ? 'true' : undefined}
-                  aria-controls={id('brevet')}
-                  onclick={() => vis(b)}
-                >
-                  <span class="radtittel"
-                    ><span class="part" aria-hidden="true">{b.avsender}</span>{NYVERSJON.brevrad(
-                      b
-                    )}</span
-                  >
-                  <span class="raddato">{dato(b.sendt ?? b.registrert)}</span>
-                </button>
-              </li>
-            {/each}
-          </ul>
-          <!-- Brevet ruller for seg selv, så det må kunne nås med tastaturet. -->
-          <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-          <div
-            class="brevrulle"
-            id={id('brevet')}
-            tabindex="0"
-            role="region"
-            aria-label={NYVERSJON.brevrad(valgt)}
-            bind:this={rulle}
-          >
-            {#if valgt.avsnitt}
-              <Brev
-                avsender={valgt.avsender}
-                brevhode={sendtBrevhode(valgt, kjernesak.journal)}
-                rammetekst={valgt.rammetekst}
-                merking={valgt.merking}
-                deresRef={valgt.deresRef}
-                dato={dato(valgt.registrert)}
-                tittel={brevtittel(valgt)}
-                avsnitt={valgt.avsnitt}
-                ramme="innfelt"
-                dempet
-              />
-            {:else}
-              <p class="utenTekst">{NYVERSJON.utenTekst}</p>
-            {/if}
+    {#snippet hoeyre()}
+      <div class="stoette kolonnegruppe">
+        <Panelramme fast={false} drakt hode={!side.smal} stegene>
+          <div class="handling">
+            <Sendeknapp {flyt} onclick={tilForhaandsvisningen}>{HOVEDLINJER.seBrevet}</Sendeknapp>
           </div>
-        </section>
-      {/if}
+        </Panelramme>
+        {#if valgt}
+          <section class="tidligere" aria-labelledby={id('tidligere')}>
+            <h2 id={id('tidligere')}>{NYVERSJON.tidligere}</h2>
+            <ul class="velger">
+              {#each tidligere as b (b.id)}
+                <li>
+                  <button
+                    type="button"
+                    class="rad"
+                    aria-current={b.id === valgt.id ? 'true' : undefined}
+                    aria-controls={id('brevet')}
+                    onclick={() => vis(b)}
+                  >
+                    <span class="radtittel"
+                      ><span class="part" aria-hidden="true">{b.avsender}</span>{NYVERSJON.brevrad(
+                        b
+                      )}</span
+                    >
+                    <span class="raddato">{dato(b.sendt ?? b.registrert)}</span>
+                  </button>
+                </li>
+              {/each}
+            </ul>
+            <!-- Brevet ruller for seg selv, så det må kunne nås med tastaturet. -->
+            <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+            <div
+              class="brevrulle"
+              id={id('brevet')}
+              tabindex="0"
+              role="region"
+              aria-label={NYVERSJON.brevrad(valgt)}
+              bind:this={rulle}
+            >
+              {#if valgt.avsnitt}
+                <Brev
+                  avsender={valgt.avsender}
+                  brevhode={sendtBrevhode(valgt, kjernesak.journal)}
+                  rammetekst={valgt.rammetekst}
+                  merking={valgt.merking}
+                  deresRef={valgt.deresRef}
+                  dato={dato(valgt.registrert)}
+                  tittel={brevtittel(valgt)}
+                  avsnitt={valgt.avsnitt}
+                  ramme="innfelt"
+                  dempet
+                />
+              {:else}
+                <p class="utenTekst">{NYVERSJON.utenTekst}</p>
+              {/if}
+            </div>
+          </section>
+        {/if}
 
-      <Tidslinje brev={sporbrev} datoer={datoerISporet(u, 'forhold')} aapen={false} />
-    </div>
-  {/snippet}
-</Arbeidsflate>
+        <Tidslinje brev={sporbrev} datoer={datoerISporet(u, 'forhold')} aapen={false} />
+      </div>
+    {/snippet}
+  </Arbeidsflate>
+</Formdrakt>
 
 <style>
-  .begrunnelse,
-  .bunn {
-    padding: var(--spacing-5) var(--spacing-6);
+  /* Som seksjonene og foten i `Brevskjema` i drakten. */
+  .begrunnelse {
+    padding: var(--seksjon-luft);
   }
   .bunn {
-    border-top: var(--rule);
+    padding: var(--spacing-3) 0 var(--spacing-4);
   }
   .handling {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2);
-    padding: var(--spacing-5);
-    background: var(--surface);
-    border: var(--rule);
-    border-radius: var(--r-kort);
   }
   /* Et langt brev ruller i rammen. */
   .stoette {

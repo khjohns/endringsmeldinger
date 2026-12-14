@@ -551,9 +551,13 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   fjernes. Høres generelt ikke hjemme i appen»).
 - **Én primærhandling per skjerm** (`Knapp` med `variant="primaer"`). I svaret er det
   «Se brevet før sending», bare i panelet med hovedlinjene og fast i bunnen av
-  lesingen. Linjen nederst i vinduet vises bare når panelet er ute av syne.
+  lesingen. Linjen nederst i vinduet vises bare når panelet er ute av syne. «Se hovedlinjene» i
+  linja ruller panelet inn og flytter fokus til overskriften i panelet, fordi linja og knappen
+  forsvinner når panelet er i syne (#2959).
 - **Høyre kolonne i et skjema har panelet med hovedlinjene og tidslinja under.** Svarskjemaet og
-  kravskjemaene for vederlaget og fristen får rammen fra skallet `Brevskjema` (#2119). Panelet
+  kravskjemaene for vederlaget og fristen får rammen fra skallet `Brevskjema` (#2119). Skjemaene
+  for forholdet, ny sak og den nye versjonen av påberopelsen, har eget livsløp og går ikke gjennom
+  `Brevskjema`, men har samme drakt (`Formdrakt`) og panelramme (`Panelramme`) (#2946). Panelet
   sier hva brevet sier. Tidslinja har datoene, også dem parten fyller ut før brevet er
   sendt (`Tidslinje` med `utfylt`). Datoene står ikke i panelet. Panelet står fast. I
   skjemaet for ny sak står tidslinja også fast, rett under panelet, når begge får plass i
@@ -568,14 +572,17 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     brevet som skrives («Brev 3 · Oppdatert påberopelse») og mottakeren under, og
     «Forhåndsvis brevet» ytterst til høyre, så handlingen står ved brevet den gjelder. Det gule er
     raden, ikke utkastet. Raden står øverst, der «Tilbake til utkastet» står i brevkontrollen.
-  - Utkastet står til venstre (`Brevutkast`, om lag 60 prosent): et hvitt kort med emnet,
-    «Begrunnelse», som kreves og vokser med teksten, og «Forkast utkast» nederst under en linje
+  - Utkastet står til venstre, i drakten som kravskjemaene (`Formdrakt`, #2946): emnet,
+    «Begrunnelse», som kreves og vokser med teksten, og «Forkast utkast» nederst
     (`Forkastutkast`). Mangler begrunnelsen, står beskjeden rett under feltet, uten lista øverst,
     siden feltet er alene (PR 1650).
   - Brevene TE bygger på, står til høyre (om lag 40 prosent) og begynner på samme høyde som
     utkastet: «Tidligere brev om forholdet» som kompakt brevvalg med parten i en ring og ett brev
     åpent om gangen (svaret fra start), med brevhodet og tittelen ett hakk ned. Et langt brev
-    ruller i rammen, og tidslinja står lagt sammen under.
+    ruller i rammen, og tidslinja står lagt sammen under. Over brevene står panelrammen med
+    stempelet, stegviseren og «Se brevet før sending» (`Panelramme`, #2946). Fordi panelet står
+    også når brevet står ved siden av, står stempelet i panelet og ikke ved tittelen på stor
+    skjerm.
   - Brevkontrollen heter «Kontroller og send» og har bare mottakeren, siden avsenderen er TE selv.
   - Mønsteret er oversikt › arbeidsflate › bekreft, og hvert område har bare det som trengs for
     formålet sitt: å velge handling, å skrive og å kontrollere brevet før sending. Det som står
@@ -614,7 +621,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   Punktet som venter på svar, har blekkstreken til venstre, og
   spørsmålet har brødtekstens størrelse (oppdragsgiver 05.12, #2696). En åpen post har flaten
   `--surface-inset` uten egen strek, i alle skjemaene (oppdragsgiver 14.12 i #2949). Flaten, foten
-  med «Ferdig» og «Legg til» som lenke står én gang, i drakten i `Brevskjema` (klassene
+  med «Ferdig» og «Legg til» som lenke står én gang, i drakten i `Formdrakt` (klassene
   `aapen-post`, `postfot` og `leggtil`), og hvert skjema har sin egen markup for posten (#2945). Skjemaet slutter med «Med vennlig hilsen» og navnet brevet har på plassen til underskriften, som brevet og PDF-en, eller med ingenting når brevhodet ikke har et navn (LV-U90, svar A i [#2701](https://github.com/khjohns/endringsmeldinger/issues/2701), LV-U25, svar A 11.12 i [#2857](https://github.com/khjohns/endringsmeldinger/issues/2857#issuecomment-7625639884)). Hilsenen er `HILSENEN` i `kjerne/frosset/brevhode.ts`. «Tilbake» står over arket, på samme sted i
   skjemaet og brevkontrollen, og stegviseren («Skriv brevet», «Kontroller og send») øverst i
   panelet. Panelet med hovedlinjene heter «Punktene i brevet», og tidslinja står under det som
@@ -626,7 +633,9 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   kant på den grågrønne flaten. Under 1181 px står stempelet ved tittelen og oppsummeringen
   etter feltene. Stempelet følger også tittelen når et tidligere brev står ved siden av.
   Kravskjemaet for fristen og de seks svarskjemaene har samme ramme, tittel, panel og seksjoner,
-  med drakten `formdrakt` i `Brevskjema` (#2942, #2945). Svarskjemaene har ikke numrene i
+  med drakten `formdrakt` (`Formdrakt`) og panelrammen (`Panelramme`) (#2942, #2945, #2946).
+  Skjemaene for forholdet har den samme, og panelet i ny sak er `Hovedlinjer` i drakten. Tittelen
+  i ny sak er en overskrift på nivå 1 når saken ikke finnes. Svarskjemaene har ikke numrene i
   seksjonene, svaret på flere varsler i ett brev har nummeret per varsel, og én post alene i et
   svar har ingen «Ferdig». I panelet står linjene i et svar under tittelen, fordi standpunktene er
   setninger ([svarskjema-vederlag.html](../docs/design/prototyper/varden-form/svarskjema-vederlag.html)),

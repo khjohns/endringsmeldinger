@@ -115,4 +115,22 @@
     flex-direction: column;
     gap: var(--spacing-3);
   }
+
+  /* I drakten står panelet uten egen ramme i `Panelramme`, som `Kravpunkter`. */
+  :global(.formdrakt) .kort {
+    border: 0;
+    border-radius: 0;
+    overflow-wrap: anywhere;
+  }
+  :global(.formdrakt) :is(.hode, .linjer, .bunn) {
+    padding-inline: 0;
+  }
+  :global(.formdrakt) .hode {
+    padding-top: 0;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  :global(.formdrakt) .bunn {
+    padding-bottom: 0;
+  }
 </style>

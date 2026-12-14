@@ -75,11 +75,13 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     // U-1: primærhandlingen etter svaret (#1649).
     await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater påberopelse' }));
 
-    // #2178 og skissen «Utkastet som brev»: brevets tittel og stempelet står i arket.
+    // #2178 og skissen «Utkastet som brev»: brevets tittel står i arket. På bred skjerm står
+    // stempelet i panelet med sendeknappen, ikke i arket (system.md, drakten, #2946).
     const skjema = within(screen.getByRole('form'));
     expect(skjema.getByRole('heading', { name: /^Påberopelse av / })).toBeTruthy();
     expect(skjema.getByText('Brev 3 til byggherren')).toBeTruthy();
-    expect(skjema.getByText('Utkast · ikke sendt')).toBeTruthy();
+    expect(skjema.queryByText('Utkast · ikke sendt')).toBeNull();
+    expect(screen.getAllByText('Utkast · ikke sendt')).toHaveLength(1);
     expect(document.body.textContent).not.toMatch(/synlig for teamet/i);
     // Brevet oppdaterer påberopelsen, ikke et krav, og byggherrens svar er ikke et tilbud
     // (språkfila, «Brev, ikke versjon»; påminnelsen om tilbudet i MM-U34 punkt 1 gjelder kravene).
