@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { forhaandsvistBrev, vurder } from '../kommandoer/skriving.ts';
 import { lesJournal } from '../format/leser.ts';
+import { FORMAT_MED_RAMMETEKST } from '../format/format.ts';
 import { postadresselinjer } from '../frosset/brevhode.ts';
 import type { Brevhode, Journalrad, Partsopplysninger } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
@@ -243,13 +244,12 @@ it.each<[string, (hode: Brevhode) => void]>([
 );
 
 it('fryser ordene rundt brevteksten med brevet, med ledetekstene og datoen det ble skrevet (LV-U100)', () => {
-  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send(
-    'TE',
-    PAABEROPELSE,
-    false,
-    KJERNE_I_FORMAT_4
-  );
-  expect(rad.format).toBe(4);
+  // Kjernen skriver nøyaktig formatet der ordene først fryses, så grensen prøves (F2776a).
+  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE, false, {
+    ...KJERNE,
+    format: FORMAT_MED_RAMMETEKST,
+  });
+  expect(rad.format).toBe(FORMAT_MED_RAMMETEKST);
   // LV-U100, med LV-U88 punkt 5 og LV-U91: hele hodet og hilsenen står i brevet slik det ble sendt.
   const forventet = {
     avsender: [{ tekst: 'Bygg AS' }, { tekst: 'Totalentreprenøren', dempet: true }],
