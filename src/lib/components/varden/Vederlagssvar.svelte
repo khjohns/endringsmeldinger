@@ -1011,8 +1011,10 @@
       >
         <p class="dempet">{SKJEMA.ettSvarPerPost}</p>
         <div class="snarveier">
-          <Knapp variant="lenke" onclick={godkjennAlleFormer}>{godkjennAlleFormerTekst}</Knapp>
-          <Knapp variant="lenke" onclick={godkjennAlle}
+          <Knapp variant="lenke" iFlukt onclick={godkjennAlleFormer}
+            >{godkjennAlleFormerTekst}</Knapp
+          >
+          <Knapp variant="lenke" iFlukt onclick={godkjennAlle}
             >{harRegel ? SKJEMA.godkjennAlleFaste : SKJEMA.godkjennAlle}</Knapp
           >
         </div>

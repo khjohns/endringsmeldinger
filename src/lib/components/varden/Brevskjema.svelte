@@ -340,12 +340,38 @@
     --seksjon-vekt: 700;
     --seksjon-bryt: wrap;
     --seksjon-strek: calc(-1 * var(--spacing-3));
+    --seksjon-kant: 0;
     --post-luft: var(--spacing-4);
   }
   @media (min-width: 701px) {
     .formdrakt {
       --post-luft: var(--spacing-6);
     }
+  }
+  /* Den åpne posten, foten med «Ferdig» og «Legg til» er like i kravskjemaene og svarskjemaene
+     (#2949, #2945). Hvert skjema har sin egen markup og sitt eget innhold i posten. */
+  .formdrakt :global(.aapen-post) {
+    margin-block: var(--spacing-2);
+    padding: var(--post-luft);
+    border-bottom: 0;
+    background: var(--surface-inset);
+    border-radius: var(--r-innfelt);
+  }
+  .formdrakt :global(.postfot) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-3);
+  }
+  .formdrakt :global(.postfot .knapp-primaer) {
+    min-height: 44px;
+  }
+  .formdrakt :global(.leggtil .knapp:not(:hover)) {
+    text-decoration: none;
+  }
+  .formdrakt :global(.leggtil svg) {
+    flex: none;
   }
   .formdrakt .feste {
     background: var(--surface);

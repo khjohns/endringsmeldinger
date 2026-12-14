@@ -122,7 +122,7 @@
 {/if}
 <ul class="poster" class:flere>
   {#each poster as p (p.id)}
-    <li class="post" id={`${prefiks}-post-${p.id}`} class:aapen={aapen === p.id}>
+    <li class="post" id={`${prefiks}-post-${p.id}`} class:aapen-post={flere && aapen === p.id}>
       {#if aapen === p.id}
         <div class="posthode">
           {@render tittel(p, !flere)}
@@ -131,7 +131,7 @@
         {@render valgene(p)}
         {#if flere}
           <div class="postfot">
-            <Knapp onclick={() => lukk(p)}>{SKJEMA.ferdig}</Knapp>
+            <Knapp variant="primaer" onclick={() => lukk(p)}>{SKJEMA.ferdig}</Knapp>
           </div>
         {/if}
       {:else}
@@ -156,6 +156,7 @@
           <Knapp
             variant="lenke"
             kompakt
+            dempet={lest.length > 0}
             id={`${prefiks}-endre-${p.id}`}
             aria-label={lest.length ? SKJEMA.endrePost(navn(p)) : SKJEMA.svarPaaPost(navn(p))}
             onclick={() => aapneFraRad(p.id)}>{lest.length ? SKJEMA.endre : SKJEMA.svarPaa}</Knapp
@@ -174,22 +175,13 @@
     padding: 0;
     list-style: none;
   }
-  .poster.flere > .post {
+  .poster.flere > .post:not(.aapen-post) {
     border-bottom: var(--rule);
   }
   .post {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-3);
-  }
-  /* Den åpne posten er innfelt, uten strek, som i kravskjemaene: streken står ved spørsmålet som
-     venter (#2702, #2709). */
-  .poster.flere > .post.aapen {
-    margin-block: var(--spacing-2);
-    padding: var(--spacing-4);
-    border-bottom: 0;
-    background: var(--surface-inset);
-    border-radius: var(--r-innfelt);
   }
   h4 {
     font-size: 16px;
@@ -253,10 +245,6 @@
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-  /* «Ferdig» står til venstre, som i kravskjemaene (#2705). */
-  .postfot {
-    display: flex;
   }
   /* Smalt står posten og kravet over svaret, og overskriftene faller bort. */
   @media (max-width: 640px) {

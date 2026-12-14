@@ -392,6 +392,7 @@
     tekst: lagtTil ? LEGG_TIL.leggTilSvaret : HOVEDLINJER.seBrevet,
     onclick: seBrevet,
     opptatt: !!lagtTil && kjernesak.sender,
+    bred: true,
   });
 </script>
 
@@ -431,6 +432,7 @@
 {/snippet}
 
 <Brevskjema
+  formdrakt
   id={`${uid}-tittel`}
   {tittel}
   {kjernesak}
@@ -533,7 +535,7 @@
 
 <style>
   .fast-punkt {
-    padding: var(--spacing-3) var(--spacing-6);
+    padding: var(--spacing-3) var(--seksjon-kant, var(--spacing-6));
     border-bottom: var(--rule);
     display: flex;
     flex-wrap: wrap;
@@ -542,19 +544,19 @@
     font-size: 14px;
   }
   .begrunnelser {
-    padding: var(--spacing-5) var(--spacing-6);
+    padding: var(--seksjon-luft, var(--spacing-5) var(--spacing-6));
     display: flex;
     flex-direction: column;
     gap: var(--spacing-3);
   }
   h3 {
-    font-size: 16px;
-    font-weight: 600;
+    font-size: var(--seksjon-tittel, 16px);
+    font-weight: var(--seksjon-vekt, 600);
     color: var(--ink);
   }
   /* En melding om prøven, ikke en feil og ikke et utkast: blekk i kanten, ingen farge (#1391). */
   .ikke-stoettet {
-    margin: var(--spacing-5) var(--spacing-6);
+    margin: var(--spacing-5) var(--seksjon-kant, var(--spacing-6));
     padding: var(--spacing-4);
     border-left: 3px solid var(--ink);
     background: var(--surface-inset);

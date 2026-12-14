@@ -474,7 +474,7 @@
   }
   /* Med innrykket spørsmålene har (`Spoersmaal`). */
   .innledning {
-    padding: var(--spacing-5) var(--spacing-6) 0;
+    padding: var(--spacing-5) var(--seksjon-kant, var(--spacing-6)) 0;
   }
   .feilmelding {
     margin-top: var(--spacing-2);

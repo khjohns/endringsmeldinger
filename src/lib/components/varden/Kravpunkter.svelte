@@ -76,7 +76,7 @@
         class:venter={venter === p.id}
         aria-current={venter === p.id ? 'step' : undefined}
       >
-        <div class="innhold">
+        <div class="innhold" class:setninger={!!p.linjer}>
           {#if p.lenke === false}
             <span class="tittel">{p.tittel}</span>
           {:else}
@@ -308,6 +308,14 @@
     text-align: right;
     font-size: 14px;
     font-variant-numeric: tabular-nums;
+  }
+  /* Standpunktene i et svar er setninger og står under tittelen, ikke i kolonnen for verdiene. */
+  :global(.formdrakt) .setninger .status {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+  :global(.formdrakt) .merknad p {
+    padding-inline: 0;
   }
   :global(.formdrakt) .poster {
     grid-column: 1/-1;

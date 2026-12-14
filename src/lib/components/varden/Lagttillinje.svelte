@@ -38,7 +38,7 @@
   .lagt-til {
     display: flex;
     gap: var(--spacing-3);
-    padding: var(--spacing-3) var(--spacing-6);
+    padding: var(--spacing-3) var(--seksjon-kant, var(--spacing-6));
     background: var(--surface-inset);
     border-top: var(--rule);
     border-bottom: var(--rule);

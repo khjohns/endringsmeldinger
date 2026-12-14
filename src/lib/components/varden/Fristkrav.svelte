@@ -663,7 +663,7 @@
     class="frist"
     id={id(`rad-${p.noekkel}`)}
     class:trukket={p.trukket}
-    class:er-aapen={aapnet}
+    class:aapen-post={aapnet}
     aria-labelledby={`${sid}-tittel`}
   >
     {#if aapnet}
@@ -711,7 +711,7 @@
           ? `${sid}-gjeldende`
           : null
       )}
-      <div class="fot">
+      <div class="postfot">
         <Knapp variant="primaer" onclick={() => lukk(p)}>{FRISTKRAV.ferdig}</Knapp>
         {#if p.id !== null}
           <Knapp
@@ -1091,16 +1091,11 @@
   .frist {
     border-bottom: var(--rule);
   }
-  /* Den åpne fristen er innfelt, uten strek, som kravposten (#2696). */
-  .frist.er-aapen {
+  /* Flaten for den åpne fristen står i `Brevskjema` (#2945). */
+  .frist.aapen-post {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-3);
-    margin-block: var(--spacing-2);
-    padding: var(--post-luft, var(--spacing-4));
-    border-bottom: 0;
-    background: var(--surface-inset);
-    border-radius: var(--r-innfelt);
   }
   /* Som kravpostene i vederlagskravet: «Endre» med 44 px trykkflate står på linja. Den nye
      datoen har plass til «15. september 2027» på én linje, og fristen tar resten (#2700).
@@ -1177,21 +1172,6 @@
   .under.virkning {
     color: var(--ink-2);
     font-size: 14px;
-  }
-  .leggtil :global(.knapp:not(:hover)) {
-    text-decoration: none;
-  }
-  .leggtil :global(svg) {
-    flex: none;
-  }
-  .fot :global(.knapp-primaer) {
-    min-height: 44px;
-  }
-  .fot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-3);
   }
   /* Bredden på tabellen, ikke på skjermen: ved siden av støttekolonnen er den smalere enn
      kolonnene trenger (#2700). */

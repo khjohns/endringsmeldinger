@@ -115,7 +115,7 @@
 
 <style>
   .svaret-utenfor {
-    padding: var(--spacing-5) var(--spacing-6);
+    padding: var(--seksjon-luft, var(--spacing-5) var(--spacing-6));
     border-bottom: var(--rule);
     display: flex;
     flex-direction: column;
