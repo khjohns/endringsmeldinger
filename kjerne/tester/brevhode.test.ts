@@ -271,12 +271,12 @@ it('fryser ordene rundt brevteksten med brevet, med ledetekstene og datoen det b
 });
 
 it('et sendt brev i format 3 uten ordene rundt brevteksten gjør saken ikke forstått (LV-U100, MM-U2)', () => {
-  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send(
-    'TE',
-    PAABEROPELSE,
-    false,
-    KJERNE_I_FORMAT_4
-  );
+  // Nøyaktig formatet der ordene først fryses, så grensen prøves (F2776c).
+  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE, false, {
+    ...KJERNE,
+    format: FORMAT_MED_RAMMETEKST,
+  });
+  expect(rad.format).toBe(FORMAT_MED_RAMMETEKST);
   expect(lestBrev(rad).rammetekst).not.toBeNull();
   const uten = structuredClone(rad);
   delete uten.data.rammetekst;

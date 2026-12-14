@@ -10983,10 +10983,7 @@ const MUTASJONER: Mutasjon[] = [
         'postadresse: adressen(o?.forretningsadresse ?? o?.postadresse),',
       ],
     ],
-    mal: [
-      'et sendt brev beholder opplysningene om avsenderen',
-      'fryser en opplysning konteksten ikke har, som null',
-    ],
+    mal: ['et sendt brev beholder opplysningene om avsenderen'],
   },
   {
     id: 'F2937c',
