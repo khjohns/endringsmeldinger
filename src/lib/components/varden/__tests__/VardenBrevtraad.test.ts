@@ -73,8 +73,12 @@ it('viser det nyeste brevet i vederlagstråden til høyre (BF-08, #2242)', async
     'true'
   );
   expect(within(brev).getByRole('button', { name: 'Last ned brevet som PDF' })).toBeDisabled();
-  expect(within(brev).getByRole('article')).not.toHaveTextContent('Sendt herfra');
-  expect(brev).toHaveTextContent('Sendt herfra');
+  // LV-U102: «Sendt …» står i verktøylinja ved plassen i tråden, ikke på arket, og bare én gang.
+  expect(within(brev).getByRole('article')).not.toHaveTextContent('Sendt');
+  const stempel = within(brev).getByTestId('stempel');
+  expect(stempel).toHaveTextContent(/^Sendt \d/);
+  expect(stempel.parentElement).toHaveTextContent(/^Brev 2 (av|·)/);
+  expect(brev).not.toHaveTextContent('Sendt herfra');
 });
 
 it('viser det nyeste brevet med tekst i fristtråden til høyre også når et senere brev i et annet spor har tekst (BF-45, #2242)', async () => {

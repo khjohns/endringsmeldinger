@@ -8,6 +8,7 @@
   import { ChevronLeft, ChevronRight, Download, Maximize, Minimize } from 'lucide-svelte';
   import type { Snippet } from 'svelte';
   import Brev from './Brev.svelte';
+  import Sendtstempel from './Sendtstempel.svelte';
   import type { Journalrad } from '#kjerne/typer.ts';
   import { sendtBrevhode, type Brevet } from './lesing';
   import { MOTTATT, REGISTRERT, TRAADEN, brevtittel, dato } from './tekster';
@@ -100,7 +101,10 @@
   >
     {#if !iRaden}
       <div class="hode">
-        <h2 aria-live="polite">{plass}</h2>
+        <div class="plass">
+          <h2 aria-live="polite">{plass}</h2>
+          {#if brev.avsnitt}<Sendtstempel sendt={brev.registrert} dempet />{/if}
+        </div>
         <button
           type="button"
           aria-label={REGISTRERT.forrige}
@@ -143,16 +147,18 @@
             dato={dato(brev.registrert)}
             tittel={brevtittel(brev)}
             avsnitt={brev.avsnitt}
-            sendt={brev.registrert}
             ramme={iRaden ? 'rad' : 'rullende'}
           />
         {/if}
       </div>
     {/key}
+    <!-- I raden står «Sendt herfra» under arket. Ved siden av tråden står stempelet i verktøylinja. -->
     {#if brev.avsnitt}
-      <footer>
-        {MOTTATT.sendt(brev.registrert)}{#if iRaden && hentPdf}{@render nedlasting()}{/if}
-      </footer>
+      {#if iRaden}
+        <footer>
+          {MOTTATT.sendt(brev.registrert)}{#if hentPdf}{@render nedlasting()}{/if}
+        </footer>
+      {/if}
     {:else if brev.vedlegg.length || brev.ogsaaLagtTil.some((o) => o.vedlegg.length)}
       <footer>{REGISTRERT.utenTekst}</footer>
     {/if}
@@ -207,8 +213,16 @@
   .hode {
     margin: calc(-1 * var(--spacing-2)) 0 var(--spacing-2);
   }
-  h2 {
+  /* Stempelet står ved plassen i tråden, og knappene til høyre (LV-U102). */
+  .plass {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-1) var(--spacing-2);
+    min-width: 0;
     margin-right: auto;
+  }
+  h2 {
     font-size: 14px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
