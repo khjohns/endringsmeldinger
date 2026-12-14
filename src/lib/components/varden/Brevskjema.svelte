@@ -88,7 +88,7 @@
     onforkast: () => void;
     /** En linje over «Forkast utkast», når det over ikke slutter med en. */
     skilt?: boolean;
-    /** Uttrykket fra #2910: klassen `formdrakt` og egenskapene den gir `Spoersmaal` og `Forbehold`. */
+    /** Uttrykket fra #2910: klassen `formdrakt` og egenskapene for seksjonene og den åpne posten. */
     formdrakt?: boolean;
     /** Sendeknappen, eller `null` når skjemaet ikke kan sendes nå. */
     /** `bred` gir knappen hele bredden i panelet. */
@@ -340,6 +340,12 @@
     --seksjon-vekt: 700;
     --seksjon-bryt: wrap;
     --seksjon-strek: calc(-1 * var(--spacing-3));
+    --post-luft: var(--spacing-4);
+  }
+  @media (min-width: 701px) {
+    .formdrakt {
+      --post-luft: var(--spacing-6);
+    }
   }
   .formdrakt .feste {
     background: var(--surface);

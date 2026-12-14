@@ -1515,7 +1515,7 @@
   .post.er-aapen,
   .saerskilt-aapen {
     margin-block: var(--spacing-2);
-    padding: var(--spacing-4);
+    padding: var(--post-luft, var(--spacing-4));
     border-bottom: 0;
     background: var(--surface-inset);
     border-radius: var(--r-innfelt);
@@ -1569,12 +1569,6 @@
   @media (max-width: 700px) {
     .belop-og-pns {
       grid-template-columns: minmax(0, 1fr);
-    }
-  }
-  @media (min-width: 701px) {
-    .post.er-aapen,
-    .saerskilt-aapen {
-      padding: var(--spacing-6);
     }
   }
   .seksjon.fold {

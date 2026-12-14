@@ -1070,7 +1070,7 @@
     flex-direction: column;
     gap: var(--spacing-3);
     margin-block: var(--spacing-2);
-    padding: var(--spacing-4);
+    padding: var(--post-luft, var(--spacing-4));
     border-bottom: 0;
     background: var(--surface-inset);
     border-radius: var(--r-innfelt);
