@@ -113,13 +113,15 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
 
   it('begrunnelsen vises under hvert punkt når det er besvart (#2190)', async () => {
     await svarskjemaet(medGrunnlag);
-    // #2178: tittelen og brevnummeret står fra start. Stempelet står i samme hode.
+    // #2178: tittelen og brevnummeret står fra start. På bred skjerm står stempelet i panelet,
+    // ikke i hodet (system.md, drakten i `Brevskjema`, #2945).
     const overskrift = screen.getByRole('heading', {
       level: 2,
       name: 'Svar på forholdet i sak KOE-17',
     });
     const hode = within(overskrift.closest('header')!);
-    expect(hode.getByText('Utkast · ikke sendt')).toBeInTheDocument();
+    expect(hode.queryByText('Utkast · ikke sendt')).toBeNull();
+    expect(screen.getAllByText('Utkast · ikke sendt')).toHaveLength(1);
     expect(hode.getByText('Brev 2 til totalentreprenøren')).toBeInTheDocument();
     expect(hode.getByText('Vår ref. K201-KOE-017-02')).toBeInTheDocument();
     expect(hode.getByText('Datoen settes ved sending')).toBeInTheDocument();

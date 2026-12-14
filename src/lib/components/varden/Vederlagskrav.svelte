@@ -1111,7 +1111,7 @@
           <li
             class="post"
             id={id(`post-${p.noekkel}`)}
-            class:er-aapen={aapen === p.noekkel && !p.trukket}
+            class:aapen-post={aapen === p.noekkel && !p.trukket}
           >
             {#if aapen === p.noekkel && !p.trukket}
               {@render aapenPost(p)}
@@ -1152,7 +1152,7 @@
     >
       <p class="intro">{KRAVSKJEMA.saerskiltIntro}</p>
       {#if saerskiltAapen}
-        <div class="aapen saerskilt-aapen">
+        <div class="aapen aapen-post">
           <!-- OV-U106: justerte enhetspriser og varslene etter 34.3.3 og 34.4 for posten bygges i del 2 av K-2 (#1294). -->
           {@render oppgjoersfelt(saerskilt, (felt) => `saerskilt-${felt}`, null)}
           <div class="postfot saerskilt-fot">
@@ -1525,15 +1525,6 @@
     border-top: var(--rule);
     border-bottom: var(--rule);
   }
-  /* Den åpne posten har flaten uten egen strek, som i de andre skjemaene (#2949). */
-  .post.er-aapen,
-  .saerskilt-aapen {
-    margin-block: var(--spacing-2);
-    padding: var(--post-luft, var(--spacing-4));
-    border-bottom: 0;
-    background: var(--surface-inset);
-    border-radius: var(--r-innfelt);
-  }
   .aapen,
   .varselvalg {
     display: flex;
@@ -1552,14 +1543,9 @@
     flex: none;
   }
 
-  .postfot :global(.knapp-primaer) {
-    min-height: 44px;
-  }
-  .leggtil :global(.knapp:not(:hover)),
   .kompakt :global(.knapp:has(svg):not(:hover)) {
     text-decoration: none;
   }
-  .leggtil :global(svg),
   .kompakt :global(svg) {
     flex: none;
   }
@@ -1625,13 +1611,6 @@
   .varsellinje {
     font-size: 14px;
     color: var(--ink-2);
-  }
-  .postfot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-3);
   }
   /* Summen står i kolonnen for beløpene, med tomrommet for «Endre» til høyre (#2703). */
   .sum {
