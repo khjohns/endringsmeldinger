@@ -481,7 +481,9 @@ describe('Handlingene på siden for fristforlengelsen (U-6, D-12)', () => {
   it('skjemaet for det nye kravet har den samme hjelpeteksten ved forbeholdet, og sier ikke at byggherren ikke er bundet (MM-U34 punkt 1)', async () => {
     await demosaken('te-har-mottatt-svaret', 'TE');
     await fireEvent.click(screen.getByRole('button', { name: HANDLINGENE.revidertKrav }));
-    expect(await screen.findByRole('textbox', { name: /^Forbehold/ })).toHaveAccessibleDescription(
+    // Forbeholdet er foldet sammen når det ikke har tekst (arbeidsvalget 14.12 i #2944).
+    await fireEvent.click(await screen.findByRole('button', { name: /^Forbehold/ }));
+    expect(screen.getByRole('textbox', { name: /^Forbehold/ })).toHaveAccessibleDescription(
       'Skriv forbehold som ikke står andre steder i skjemaet.'
     );
     expect(screen.queryByText(/bundet/)).toBeNull();

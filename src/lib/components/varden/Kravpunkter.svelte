@@ -2,7 +2,8 @@
   Panelet «Punktene i brevet» til høyre i TEs krav om vederlagsjustering (U-5, U-15 og U-16 i
   BF-14) og fristforlengelse (#2696), og i byggherrens svar (#2709): ett punkt per avsnitt i skjemaet med status, kravpostene
   under vederlagsjusteringen, summene, fordelingen på PNS og hva kravet er. Summene står bare i
-  vederlaget (U-2 i BF-45). Et punkt lenker til avsnittet. «Se brevet før sending» står nederst.
+  vederlaget (U-2 i BF-45). Et punkt lenker til avsnittet, og en post lenker til posten, som
+  skjemaet åpner med `onpost` (#2944). «Se brevet før sending» står nederst.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -21,6 +22,7 @@
     pnsOver = [],
     forklaringer,
     onpunkt,
+    onpost,
     merknad,
     handling,
     aktiv = null,
@@ -56,6 +58,8 @@
     pnsOver?: string[];
     forklaringer?: { tilbud: string | null; regel: string | null; trekk: string | null };
     onpunkt?: (id: string) => void;
+    /** Skjemaet åpner posten og flytter fokus dit, og hindrer hoppet til ankeret. */
+    onpost?: (noekkel: string, e: MouseEvent) => void;
     /** En dempet linje under punktene, i den levende regionen når panelet er `levende`. */
     merknad?: string;
     handling?: Snippet;
@@ -106,7 +110,7 @@
             <ul class="poster">
               {#each p.poster as q (q.noekkel)}
                 <li class:trukket={q.trukket}>
-                  <a href={`#${q.anker}`}>
+                  <a href={`#${q.anker}`} onclick={(e) => onpost?.(q.noekkel, e)}>
                     <span class="betegnelse">{q.betegnelse}</span>
                     <span class="beskrivelse"
                       ><span class="visually-hidden">&nbsp;</span>{q.beskrivelse}</span

@@ -109,8 +109,8 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   Akseptfristene står alltid synlig under «Varsler og datoer».
 - **En seksjon som foldes, har overskriften utenfor knappen** (`varden/Fold.svelte`): overskriften
   har en knapp med `aria-expanded`, og hele hoderaden er treffflaten. VoiceOver i Safari flater ut
-  en overskrift i `<summary>` (WCAG 1.3.1). Det gjelder «Tilknyttede krav», og «Varslene» og
-  forbeholdet i vederlagskravet. «Varsler og datoer» har ingen overskrift og beholder `<details>`.
+  en overskrift i `<summary>` (WCAG 1.3.1). Det gjelder «Tilknyttede krav», «Varslene» i
+  vederlagskravet og forbeholdet i begge kravskjemaene. «Varsler og datoer» har ingen overskrift og beholder `<details>`.
 - **Skjema og brevkontroll.** I skjemaet er mellomrommet 48 px. Skjemapanelet i
   `Arbeidsflate` kan bruke inntil 500 px (`--varden-skjemapanel`). I brevkontrollen står arket
   der skjemaet sto og panelet der oppsummeringen av utkastet sto, med samme bredde og
@@ -625,14 +625,18 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   etter feltene. Stempelet følger også tittelen når et tidligere brev står ved siden av.
   Kravskjemaet for fristen har samme ramme, tittel, panel og seksjoner, med drakten `formdrakt` i
   `Brevskjema` (#2942). «Ferdig» i en åpen post er primærknapp, og «Legg til» er en lenke med pluss,
-  i begge kravskjemaene (oppdragsgiver 14.12 i #2942).
+  i begge kravskjemaene (oppdragsgiver 14.12 i #2942). Fristene står som poster i panelet, med
+  nummeret, navnet og dagene, som kravpostene i vederlagskravet. En post i panelet åpner posten og
+  flytter fokus til første felt, som «Endre». En trukket post åpnes ikke, og fokus går til «Angre».
+  Hvert skjema åpner sine egne poster (oppdragsgiver 14.12 i #2949 og #2944).
   - Den åpne posten har betegnelse og beskrivelse som overskrift. Beløp og PNS står ved siden
     av hverandre når det er plass. Lukkede poster viser beløpet med «Overslag» eller «Anslag»
     under når det er en opplysning. Bare tilbud inngår i summen av faste beløp.
   - I oppsummeringen følger virkningen rett under den summen den gjelder. Beløpene er
-    høyrestilt. Lenker til postene går direkte til riktig rad.
+    høyrestilt.
   - «Varslene» åpnes blant annet ved første krav og når det er varsler til en post.
-    Et tomt forbehold er lagt sammen. Lenker til seksjonene åpner dem.
+    Et tomt forbehold er lagt sammen, i begge kravskjemaene (oppdragsgiver 14.12 i #2944). Lenker
+    til seksjonene åpner dem.
 - **Brevkontrollen er lik for alle brevene** (oppdragsgiver 17.11, #2163, versjon 4 av prototypen).
   - Brevet står til venstre, med brevhodet og stempelet på samme sted som i skjemaet.
   - Panelet har stegviseren øverst, med «Kontroller og send» markert. Det har ingen egen

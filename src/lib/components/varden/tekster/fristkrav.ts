@@ -60,10 +60,9 @@ export const FRISTKRAV = haerdet({
   grunnBTittel: 'Hvorfor du ennå ikke kan beregne dagene',
   grunnBHjelp:
     'Du skal uten ugrunnet opphold angi og begrunne dagene når du kan beregne dem. Da gjelder punkt 33.6.1 for kravet (punkt 33.6.2 femte ledd).',
-  /** Linja i panelet og «Dette sender du» for varselet alene og svaret etter bokstav b. */
+  /** Linja i panelet for varselet alene. */
   dette: {
     varsel: 'Varselet etter punkt 33.4. Antall dager er ikke oppgitt.',
-    svar: 'Begrunnelse etter punkt 33.6.2 annet ledd b',
   },
   virkningB:
     'Svaret er en begrunnelse etter punkt 33.6.2 annet ledd b. For kravet du sender senere, gjelder punkt 33.6.1 (punkt 33.6.2 femte ledd).',
@@ -149,9 +148,7 @@ export const FRISTKRAV = haerdet({
   fremdriftsplan: 'Vis gjerne til fremdriftsplanen med kritisk linje (Del II punkt 172).',
   // Panelet.
   punktene: BREVSTEG.punktene,
-  linje: (navn: string, d: string) => `${navn}: ${d}`,
   ikkeOppgitt: 'antall dager er ikke oppgitt',
-  trukketLinje: (navn: string) => `${navn}: trekkes`,
   // Det som mangler.
   manglerFrist: 'Velg fristen kravet gjelder.',
   toGanger: 'Fristen står allerede i kravet. Velg en annen frist, eller fjern denne raden.',
