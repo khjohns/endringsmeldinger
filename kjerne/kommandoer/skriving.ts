@@ -1018,13 +1018,21 @@ function nesteBrevnummer(lest: ReturnType<typeof lesJournal>): number {
 const likeTekstlister = (vist: string[] | undefined, laget: string[]): boolean =>
   vist !== undefined && vist.length === laget.length && laget.every((t, i) => t === vist[i]);
 
-const adressen = (a: Adresse | null | undefined): Adresse | null =>
+const adressen = (a: Partial<Adresse> | null | undefined): Adresse | null =>
   a
     ? { adresse: a.adresse ?? null, postnummer: a.postnummer ?? null, poststed: a.poststed ?? null }
     : null;
 
-/** LV-U101: opplysningene om avsenderen, med `null` for det konteksten ikke har. */
-const frysOpplysningene = (o: Partial<Partsopplysninger> | undefined): Partsopplysninger => ({
+/** Opplysningene slik de lagres, der et felt som mangler, kan være utelatt. */
+export type UfullstendigeOpplysninger = Partial<
+  Omit<Partsopplysninger, 'forretningsadresse' | 'postadresse'> & {
+    forretningsadresse: Partial<Adresse> | null;
+    postadresse: Partial<Adresse> | null;
+  }
+>;
+
+/** LV-U101: opplysningene om avsenderen, med `null` for hvert felt som mangler. */
+export const frysOpplysningene = (o: UfullstendigeOpplysninger | undefined): Partsopplysninger => ({
   organisasjonsnummer: o?.organisasjonsnummer ?? null,
   organisasjonsform: o?.organisasjonsform ?? null,
   forretningsadresse: adressen(o?.forretningsadresse),

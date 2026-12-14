@@ -36,10 +36,10 @@ CREATE TABLE koe.partsopplysninger (
 );
 GO
 
--- Opplysningene om én part fra driftsskriptet som rader med feltet og verdien. Kaster
--- når `@opplysninger` ikke er et JSON-objekt med de kjente feltene som tekst.
+-- Opplysningene om én part fra driftsskriptet som rader med feltet og verdien, med en adresse
+-- som `postadresse_poststed` og så videre. `koe_drift.sett_kontraktsparter` kontrollerer formen først.
 CREATE FUNCTION koe.partsopplysningene(@opplysninger nvarchar(max))
-RETURNS @felt TABLE (felt nvarchar(100) PRIMARY KEY, verdi nvarchar(max))
+RETURNS @felt TABLE (felt nvarchar(100), verdi nvarchar(max))
 AS
 BEGIN
   INSERT @felt
@@ -155,6 +155,8 @@ BEGIN
       FROM (VALUES (N'BH', @bh_opplysninger), (N'TE', @te_opplysninger)) l(side, o)
       CROSS APPLY koe.partsopplysningene(l.o) f
      WHERE l.o IS NOT NULL AND DATALENGTH(f.verdi) > 0;
+  IF EXISTS (SELECT 1 FROM @parter GROUP BY side, felt HAVING COUNT(*) > 1)
+    THROW 52085, N'Opplysningene om parten har et felt to ganger', 1;
   IF EXISTS (
     SELECT 1 FROM @parter WHERE DATALENGTH(verdi) > 800 OR koe.navn_paa_en_linje(verdi) = 0
   )

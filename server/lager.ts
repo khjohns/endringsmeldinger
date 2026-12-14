@@ -8,15 +8,11 @@
  * (#705, #712). `skrevetAvKjernen` avgjør det for både lesingen og skrivingen.
  */
 
-import type {
-  Adresse,
-  Brevhode,
-  Journalrad,
-  Kopimottaker,
-  Part,
-  Partsopplysninger,
-  Sakskode,
-} from '../kjerne/typer.ts';
+import type { Brevhode, Journalrad, Kopimottaker, Part, Sakskode } from '../kjerne/typer.ts';
+import {
+  frysOpplysningene,
+  type UfullstendigeOpplysninger,
+} from '../kjerne/kommandoer/skriving.ts';
 import {
   sql,
   Tilbakerulling,
@@ -287,32 +283,6 @@ interface Brevgrunnlagsrad {
   te_opplysninger: string | null;
 }
 
-/** Formen fra `koe.partsopplysninger_json`, som utelater det som mangler. */
-type LagredeOpplysninger = Partial<
-  Omit<Partsopplysninger, 'forretningsadresse' | 'postadresse'> & {
-    forretningsadresse: Partial<Adresse>;
-    postadresse: Partial<Adresse>;
-  }
->;
-
-const adressen = (a: Partial<Adresse> | undefined): Adresse | null =>
-  a
-    ? { adresse: a.adresse ?? null, postnummer: a.postnummer ?? null, poststed: a.poststed ?? null }
-    : null;
-
-/** Opplysningene om parten, med `null` for hvert felt som mangler (LV-U101). */
-function partsopplysninger(json: string | null | undefined): Partsopplysninger {
-  const o = (json ? JSON.parse(json) : {}) as LagredeOpplysninger;
-  return {
-    organisasjonsnummer: o.organisasjonsnummer ?? null,
-    organisasjonsform: o.organisasjonsform ?? null,
-    forretningsadresse: adressen(o.forretningsadresse),
-    postadresse: adressen(o.postadresse),
-    epost: o.epost ?? null,
-    telefon: o.telefon ?? null,
-  };
-}
-
 export interface Brevgrunnlag {
   kontraktsforkortelse: string | null;
   brevhode: Brevhode;
@@ -341,7 +311,9 @@ export async function lesBrevgrunnlag(foresp: Foresp, kontekst: Kontekst): Promi
       avsender: {
         navn: rad?.avsender_navn || null,
         organisasjon: rad?.[`${avsender}_navn`] ?? null,
-        opplysninger: partsopplysninger(opplysninger),
+        opplysninger: frysOpplysningene(
+          opplysninger ? (JSON.parse(opplysninger) as UfullstendigeOpplysninger) : undefined
+        ),
       },
       mottaker: {
         navn: rad?.[`${mottaker}_representant_navn`] ?? null,

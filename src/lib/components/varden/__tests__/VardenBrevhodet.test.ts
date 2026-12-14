@@ -28,7 +28,19 @@ const frossetHode: Brevhode = {
   prosjektnavn: 'Frosset prosjekt',
   kontraktsnavn: 'Frosset kontrakt',
   websak_saksnummer: '26/12345',
-  avsender: { organisasjon: 'Frosset entreprenør', navn: 'Per Moen' },
+  avsender: {
+    organisasjon: 'Frosset entreprenør',
+    navn: 'Per Moen',
+    // LV-U101: et brev i format 4 har opplysningene om avsenderen frosset med hodet.
+    opplysninger: {
+      organisasjonsnummer: '987654321',
+      organisasjonsform: null,
+      forretningsadresse: null,
+      postadresse: { adresse: 'Postboks 9', postnummer: '0101', poststed: 'OSLO' },
+      epost: null,
+      telefon: null,
+    },
+  },
   mottaker: { organisasjon: 'Frosset byggherre', navn: 'Kari Lund', stilling: 'Prosjektleder' },
   kopi: [{ navn: 'Anne Berg', organisasjon: 'Byggherre KF' }],
 };

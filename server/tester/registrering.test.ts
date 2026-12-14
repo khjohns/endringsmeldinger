@@ -915,6 +915,7 @@ describe.skipIf(!TESTBASE_URL)('registreringen mot SQL Server', () => {
       ['{"organisasjonsnummer":"97477880"}', /ni sifre/],
       ['{"epost":"post byggherre.no"}', /E-postadressen/],
       ['{"telefon":" 21 00 00 00"}', /mellomrom i endene/],
+      ['{"telefon":"21 00 00 00","telefon":"22 00 00 00"}', /to ganger/],
     ] as const)
       await expect(skript(...parter, '--bh-opplysninger', ugyldig)).rejects.toThrow(melding);
     expect(
