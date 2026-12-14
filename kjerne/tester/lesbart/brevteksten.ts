@@ -217,6 +217,20 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['kommandoer/skriving.ts:frysOpplysningene'],
   ],
   ['Adresse', 'brevtekst', 'adresse postnummer poststed', ['kommandoer/skriving.ts:adressen']],
+  // LV-U102, LV-U103: postadressen i bunnteksten, fra det frosne hodet.
+  [
+    'Brevhode',
+    'brevtekst',
+    'avsender avsender.opplysninger',
+    ['frosset/brevhode.ts:postadresselinjer'],
+  ],
+  ['Partsopplysninger', 'brevtekst', 'postadresse', ['frosset/brevhode.ts:postadresselinjer']],
+  [
+    'Adresse',
+    'brevtekst',
+    'adresse postnummer poststed',
+    ['frosset/brevhode.ts:postadresselinjer'],
+  ],
   // LV-U100: ordene rundt brevteksten fryses med brevet, og leseren kontrollerer formen.
   [
     'format/format.ts',

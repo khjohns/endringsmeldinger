@@ -112,6 +112,10 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
     );
     expect(felt.getByTestId('deres-ref')).toHaveTextContent('26/12345');
     expect(felt.getByTestId('vaar-ref')).toHaveTextContent('K201-KOE-017-03');
+    // LV-U102 og LV-U103: bunnteksten har avsenderens frosne postadresse mellom avsenderen og
+    // referansen.
+    const [, adressen] = brev.querySelectorAll('footer > p');
+    expect(adressen).toHaveTextContent(/^Postboks 9\s*0101 OSLO$/);
     expect(brev).not.toHaveTextContent(
       /Dagens|Prosjekt for nye brev|Frosset kontrakt|Prosjektleder/
     );

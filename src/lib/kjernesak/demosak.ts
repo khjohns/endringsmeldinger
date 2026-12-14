@@ -108,6 +108,11 @@ export const DEMOKONTRAKT = {
  * og navnet på plassen til underskriften (#2701). Navnene er eksempler.
  */
 const DEMOREPRESENTANT: Record<Part, string> = { BH: 'Kari Lund', TE: 'Per Moen' };
+/** Postadressen til hver part, som driften fører den (LV-U105). Adressene er eksempler. */
+const DEMOPOSTADRESSE: Record<Part, { adresse: string; postnummer: string; poststed: string }> = {
+  BH: { adresse: 'Postboks 1', postnummer: '0101', poststed: 'OSLO' },
+  TE: { adresse: 'Postboks 2', postnummer: '0102', poststed: 'OSLO' },
+};
 export const demobrevhode = (part: Part): Brevhode => {
   const mottaker = part === 'TE' ? 'BH' : 'TE';
   const organisasjon = (p: Part) =>
@@ -116,7 +121,18 @@ export const demobrevhode = (part: Part): Brevhode => {
     prosjektnavn: DEMOKONTRAKT.prosjekt,
     kontraktsnavn: null,
     websak_saksnummer: null,
-    avsender: { navn: DEMOREPRESENTANT[part], organisasjon: organisasjon(part) },
+    avsender: {
+      navn: DEMOREPRESENTANT[part],
+      organisasjon: organisasjon(part),
+      opplysninger: {
+        organisasjonsnummer: null,
+        organisasjonsform: null,
+        forretningsadresse: null,
+        postadresse: DEMOPOSTADRESSE[part],
+        epost: null,
+        telefon: null,
+      },
+    },
     mottaker: {
       navn: DEMOREPRESENTANT[mottaker],
       stilling: null,

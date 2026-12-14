@@ -14,7 +14,7 @@
   import { erSumraden, underOverskriften, utenNummeret } from './lesing';
   import Utkaststempel from './Utkaststempel.svelte';
   import { BREVET } from './tekster';
-  import { rammetekst as ordeneIDag } from '#kjerne/frosset/brevhode.ts';
+  import { postadresselinjer, rammetekst as ordeneIDag } from '#kjerne/frosset/brevhode.ts';
   import { medLedeteksten, partensTekst } from '#kjerne/frosset/tekst.ts';
 
   let {
@@ -86,6 +86,7 @@
     i === 0 && !!brevhode?.mottaker.organisasjon && tekst === brevhode.mottaker.organisasjon;
   /** Bunnteksten: avsenderen, som organisasjonen eller parten, og dokumentreferansen. */
   const fra = $derived((ord.avsender.find((l) => !l.dempet) ?? ord.avsender[0]).tekst);
+  const postadresse = $derived(postadresselinjer(brevhode));
   /**
    * Navnet på tabellen: overskriften i punktet, eller den nærmeste foran, når tabellen står under
    * overskriften i et annet punkt, som i vederlagskravet (LV-U97 punkt 6).
@@ -224,6 +225,9 @@
     {#if hode}<footer class="bunntekst">
         <p>
           <b>{fra}</b>{#if avsender === 'BH'}<span class="part">{BREVET.logoensEier}</span>{/if}
+        </p>
+        <p>
+          {#each postadresse as linje, i (i)}<span>{linje}</span>{/each}
         </p>
         <p>{merking ?? ''}</p>
       </footer>{/if}
@@ -479,11 +483,11 @@
   .tabell th[scope='row'] {
     font-weight: 400;
   }
-  /* LV-U102: avsenderen og dokumentreferansen nederst, under en tynn linje, som i PDF-en. */
-  /* Referansen står omtrent under Dato og brytes ikke. Adressen får plass i midten med #2937. */
+  /* LV-U102: avsenderen, postadressen og dokumentreferansen nederst, under en tynn linje, som i PDF-en. */
+  /* Referansen står omtrent under Dato og brytes ikke. */
   .bunntekst {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(max-content, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(max-content, 1fr);
     gap: var(--spacing-3);
     margin-top: var(--spacing-10);
     padding-top: var(--spacing-3);

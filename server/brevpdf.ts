@@ -632,8 +632,8 @@ export interface BrevhodePdf {
   underskrift: Hodelinje[];
   kopi: string[];
   /**
-   * Bunnteksten på hver side (LV-U102): avsenderens organisasjon, postadressen, som står tom
-   * til den lagres (#2937), og dokumentreferansen.
+   * Bunnteksten på hver side (LV-U102): avsenderens organisasjon, postadressen frosset med
+   * brevhodet (LV-U103) og dokumentreferansen.
    */
   bunntekst: { avsender: string; adresse: string[]; referanse: string };
 }

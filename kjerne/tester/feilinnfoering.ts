@@ -11009,6 +11009,22 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [["    return 'Opplysningene om avsenderen';", '    return null;']],
     mal: ['avviser sendingen og peker på feltet når Opplysningene om avsenderen avviker'],
   },
+  {
+    id: 'F2937e',
+    feilklasse:
+      'bunnteksten mangler poststedet i den frosne postadressen (LV-U102, LV-U103, #2937)',
+    fil: 'kjerne/frosset/brevhode.ts',
+    endringer: [
+      [
+        'const sted = [a.postnummer, a.poststed].filter(Boolean)',
+        'const sted = [a.postnummer].filter(Boolean)',
+      ],
+    ],
+    mal: [
+      'postadressen i bunnteksten har adressen og postnummeret med poststedet',
+      'viser avsender, mottaker, prosjekt, navn og kopi slik de ble frosset',
+    ],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

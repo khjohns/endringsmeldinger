@@ -54,6 +54,18 @@ export function brevhodefeltene(
 }
 
 /**
+ * Avsenderens postadresse i bunnteksten, én linje for adressen og én for postnummeret og
+ * poststedet (LV-U102, LV-U103). Det som mangler, står ikke, og et brev eldre enn format 4 har
+ * ingen.
+ */
+export function postadresselinjer(hode: Pick<Brevhode, 'avsender'> | null | undefined): string[] {
+  const a = hode?.avsender.opplysninger?.postadresse;
+  if (!a) return [];
+  const sted = [a.postnummer, a.poststed].filter(Boolean).join(' ');
+  return [a.adresse, sted].filter((linje): linje is string => !!linje);
+}
+
+/**
  * Ordene rundt brevteksten i brevet fra `part` med brevhodet `hode`, merkingen `merking`,
  * referansene `deresRef` og datoen skrevet ut, `dato` (LV-U100). Uten Deres ref. står ledeteksten
  * med tom verdi (LV-U91). Hilsenen og underskriften står når hodet har avsenderens navn.

@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import { forhaandsvistBrev, vurder } from '../kommandoer/skriving.ts';
 import { lesJournal } from '../format/leser.ts';
-import type { Brevhode, Journalrad } from '../typer.ts';
+import { postadresselinjer } from '../frosset/brevhode.ts';
+import type { Brevhode, Journalrad, Partsopplysninger } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { PAABEROPELSE, sak } from './brevsak.ts';
 
@@ -239,4 +240,31 @@ it('et sendt brev i format 3 uten ordene rundt brevteksten gjør saken ikke fors
   expect(lesJournal([iFormat2], KJERNE.leserformat)).toMatchObject([
     { art: 'ukjent', grunn: expect.stringContaining('krever format 3') },
   ]);
+});
+
+// LV-U102: bunnteksten har avsenderens postadresse; LV-U103: den frosne; #2937: det som mangler, står tomt.
+it('postadressen i bunnteksten har adressen og postnummeret med poststedet, uten det som mangler (LV-U102, LV-U103)', () => {
+  const med = (postadresse: Partial<NonNullable<Partsopplysninger['postadresse']>> | null) => ({
+    avsender: {
+      navn: null,
+      organisasjon: null,
+      opplysninger: {
+        ...INGEN_OPPLYSNINGER,
+        postadresse: postadresse && {
+          adresse: null,
+          postnummer: null,
+          poststed: null,
+          ...postadresse,
+        },
+      },
+    },
+  });
+  expect(postadresselinjer(OPPLYSNINGER)).toEqual(['Postboks 9', 'OSLO']);
+  expect(
+    postadresselinjer(med({ adresse: 'Postboks 9', postnummer: '0101', poststed: 'OSLO' }))
+  ).toEqual(['Postboks 9', '0101 OSLO']);
+  expect(postadresselinjer(med({ postnummer: '0101' }))).toEqual(['0101']);
+  expect(postadresselinjer(med(null))).toEqual([]);
+  expect(postadresselinjer({ avsender: { navn: null, organisasjon: 'Bygg AS' } })).toEqual([]);
+  expect(postadresselinjer(undefined)).toEqual([]);
 });
