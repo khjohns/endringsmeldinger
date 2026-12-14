@@ -28,7 +28,12 @@ import {
 } from '#kjerne/spor/forhold/tekst.ts';
 import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
 import { plassene } from '#kjerne/frosset/byggeklosser.ts';
-import { datoForDokumentet, dokumenterI, manglerBrevhode } from '#kjerne/format/leser.ts';
+import {
+  datoForDokumentet,
+  dokumenterI,
+  kalenderdag,
+  manglerBrevhode,
+} from '#kjerne/format/leser.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
 import { fasteBeloepIKravet, kravposterI, utenFastBeloep } from '#kjerne/spor/vederlag/format.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
@@ -155,6 +160,44 @@ export interface OgsaaLagtTil {
   registrert: string;
   /** Kalenderdagen, eller `null` når datoen ikke kan leses. */
   sendt: string | null;
+  /** Sendemåten motparten oppga (OV-U79). */
+  sendemaate: Sendemaate | null;
+  /** Vedleggene motparten la til med registreringen (#2922). */
+  vedlegg: Brevet['vedlegg'];
+  /** Registreringen denne ble lagt til på nytt i stedet for (D-13 i BF-49). */
+  retter: Rettingen | null;
+}
+
+/** Én registrering av korrespondansen i raden, med det siden som la den til, oppga (U-16 i BF-49). */
+export type Registreringen = OgsaaLagtTil;
+
+/**
+ * Registreringene raden står for, den nyeste først: registreringen raden viser, og de tråden viser
+ * i den (OV-U132). Sendedatoen er kalenderdagen.
+ */
+export function registreringene(
+  b: Pick<
+    Brevet,
+    | 'id'
+    | 'lagtTilAv'
+    | 'registrert'
+    | 'sendt'
+    | 'sendemaate'
+    | 'vedlegg'
+    | 'retter'
+    | 'ogsaaLagtTil'
+  >
+): Registreringen[] {
+  const egen: Registreringen = {
+    id: b.id,
+    lagtTilAv: b.lagtTilAv,
+    registrert: b.registrert,
+    sendt: b.sendt === null ? null : kalenderdag(b.sendt),
+    sendemaate: b.sendemaate,
+    vedlegg: b.vedlegg,
+    retter: b.retter,
+  };
+  return [egen, ...b.ogsaaLagtTil].sort((x, y) => y.registrert.localeCompare(x.registrert));
 }
 
 /** Den andre registreringen i en retting, også når den står i et annet spor (U-11 og U-12 i BF-49). */
@@ -274,7 +317,20 @@ function lesBrevene(u: Utledning): Brevet[] {
         ogsaaLagtTil: (g?.datoer ?? []).flatMap((x) => {
           const o = x.dokument === d.id ? undefined : dokumentene.get(x.dokument);
           return o
-            ? [{ id: o.id, lagtTilAv: o.lagtTilAv, registrert: o.registrert, sendt: x.sendt }]
+            ? [
+                {
+                  id: o.id,
+                  lagtTilAv: o.lagtTilAv,
+                  registrert: o.registrert,
+                  sendt: x.sendt,
+                  sendemaate: o.sendemaate,
+                  vedlegg: o.dokumentasjon.map(({ vedlegg_id, filnavn }) => ({
+                    vedlegg_id,
+                    filnavn,
+                  })),
+                  retter: rettingen(o.retter),
+                },
+              ]
             : [];
         }),
         sammeOppgittAv: g?.henvisningFra ?? [],
@@ -932,6 +988,11 @@ export interface Sideprops {
   sporvisning?: Pick<Visning['spor'][Spor], 'senkning' | 'enigheterOmEldreSvar'> | null;
   /** Lenkene i hodet til tråden: «Send innlegg» og «Legg til korrespondanse» (BF-03, OV-U80). */
   traadlenkene?: Snippet;
+  /**
+   * Siden gir fra seg det den viser først ved et brev, så høyre kolonne kan vise det ved
+   * korrespondanse lagt til (U-16 i BF-49).
+   */
+  onoeverst?: (oeverst: Snippet<[Brevet]> | undefined) => void;
   /** Betegnelsen i MM-U30 for hvert spor, fra saksbildet (`betegnelsene`). */
   betegnelser: Record<Spor, Betegnelse | null>;
   /** Fristtabellen, til siden for fristen. */

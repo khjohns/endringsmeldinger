@@ -9933,7 +9933,7 @@
           "forstaaelse": [
             "TE ser bare kategoriene og varslene kjernen tilbyr i saken (U-4). En forespørsel etter punkt 33.6.2 sendt utenfor løsningen er dokumentasjon, og en påberopelse sendt før den siste tas imot etter vilkårene for den.",
             "TE finner varslene etter punkt 34.3.3 og 34.4 for kravpostene der de gjelder, og ser at datoen e-posten ble sendt, blir datoen for varselet og settes én gang (U-5).",
-            "I tråden står varselet med typen, avsenderen, datoen avsenderen oppgir, hvem som la det til og når, kategorien og beskrivelsen (U-10)."
+            "I tråden står varselet som en lukket rad med hvem som la det til og når, beskrivelsen, kategorien, typen, avsenderen og datoen avsenderen oppgir. Tittelen åpner registreringen i høyre kolonne (U-10, U-16)."
           ],
           "neste": {
             "handling": "tiden_gaar"
@@ -9998,7 +9998,7 @@
           "beskrivelse": "TE har lagt til det samme dokumentet på nytt som krav, med henvisning til det første (variant E).",
           "versjon": 12,
           "forstaaelse": [
-            "TE finner «Legg til på nytt» ved dokumentasjonen, og tråden viser hvilken registrering kravet retter (U-12)."
+            "TE finner «Rett registreringen» ved dokumentasjonen i høyre kolonne, og raden i tråden viser hvilken registrering kravet retter (U-12, U-16)."
           ],
           "neste": {
             "part": "BH",
@@ -10026,7 +10026,7 @@
           "versjon": 14,
           "forstaaelse": [
             "TE legger til varselet etter punkt 32.2 med en dato før påberopelsen, på de samme vilkårene som i skjemaet for ny sak, og ser opplysningen om kapittel B (U-5).",
-            "Ved hver korrespondanse står typen, avsenderen, datoene, sendemåten, hvem som la den til og når, og kategorien. Et brev fra løsningen omtaler korrespondansen med parten, typen og datoen (U-10, U-11).",
+            "Ved hver korrespondanse står hvem som la den til og når, kategorien, typen, avsenderen, sendedatoen og sendemåten i den lukkede raden, og registreringene i høyre kolonne. Et brev fra løsningen omtaler korrespondansen med parten, typen og datoen (U-10, U-11, U-16).",
             "Saken er forstått etter alt som er lagt til. En hendelse kjernen ikke forstår, ville gjort saken ikke forstått."
           ],
           "neste": {
@@ -10066,9 +10066,9 @@
           "beskrivelse": "BH la til møtereferatet TE sendte, med datoen 30.09.2026 (steg 4). TE legger til det samme møtereferatet med datoen 29.09.2026 og oppgir at det er samme korrespondanse (variant H).",
           "versjon": 17,
           "forstaaelse": [
-            "TE ser møtereferatet én gang i tråden, med datoen TE oppga og datoen BH oppga, hvem som oppga hver av dem, og at TE har oppgitt at det er samme korrespondanse (U-10).",
+            "TE ser møtereferatet én gang i tråden, lagt til av begge sider, med datoen TE oppga og datoen BH oppga og hvem som oppga hver av dem. Høyre kolonne sier at TE har oppgitt at det er samme korrespondanse (U-10, U-16).",
             "I skjemaet kan TE velge møtereferatet BH har lagt til, fordi avsenderen er den samme. Korrespondanse TE selv har lagt til, står ikke blant valgene; den legges til på nytt (U-12).",
-            "Byggherren ser «Legg til på nytt» ved møtereferatet for sin egen registrering. Totalentreprenøren oppga at det er samme korrespondanse og fjerner opplysningen ved å legge møtereferatet til på nytt uten den. Byggherren kan ikke fjerne den (U-12, OV-U133)."
+            "Byggherren ser «Rett registreringen» ved sin egen registrering av møtereferatet i høyre kolonne. Totalentreprenøren oppga at det er samme korrespondanse og fjerner opplysningen ved å legge møtereferatet til på nytt uten den. Byggherren kan ikke fjerne den (U-12, OV-U133)."
           ],
           "neste": null,
           "klokke": "2026-10-12T08:10:00.000Z"

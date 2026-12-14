@@ -348,10 +348,10 @@ describe('Siden for fristforlengelsen', () => {
     const rad = screen.getByText('Revidert fremdriftsplan, revisjon 4').closest('li')!;
     // Korrespondanse uten nummer begynner datolinja med «Lagt til», og datoen står uten årstall
     // (system.md, «Brevtråden, versjon 2»).
-    expect(rad.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Lagt til 1. okt. 2026'
+    expect(rad.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ').trim()).toMatch(
+      /^Lagt til 1\. okt\. 2026 · av (totalentreprenøren|byggherren)$/
     );
-    expect(rad.textContent).toContain('sendt 30. september 2026.');
+    expect(rad.textContent).toContain('sendt 30. september 2026');
   });
 
   it('kortet har korte vilkår og standpunktlister under «For alle fristene» (BF-45 U-3, KA-U84) og beholder radene under «Per frist» (BF-45 U-4)', async () => {

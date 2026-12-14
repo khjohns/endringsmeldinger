@@ -21,7 +21,6 @@
     brevinnholdene,
     oppfoelgingene,
     type Sideprops,
-    sendtSammeDag,
   } from './lesing';
   import { FORHOLDET } from './tekster';
 
@@ -70,7 +69,6 @@
     svarPaaForholdet={u.spor.forhold.gjeldendeSvar?.dokument}
     {fulgtOpp}
     dokumentasjon={u.ikkeVurderteBrev}
-    sammeDag={sendtSammeDag(u)}
     venterPaaSvar={merke === 'venter_paa_svar'}
     {vist}
     {smal}

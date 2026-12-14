@@ -25,7 +25,6 @@
     oppfoelgingene,
     type Brevet,
     type Sideprops,
-    sendtSammeDag,
   } from './lesing';
   import { FRISTEN, dagensDato, kalenderdager } from './tekster';
   import { kravdagene, kravetOgSvaretIFristen } from './fristoversikt';
@@ -49,6 +48,7 @@
     handling,
     brevet,
     traadlenkene,
+    onoeverst,
     merknad,
     varselblokk,
     forslag,
@@ -79,6 +79,10 @@
     )
   );
   const varselbrev = $derived(varsel ? (alle.find((b) => b.id === varsel.dokument) ?? null) : null);
+  $effect(() => {
+    onoeverst?.(oeverst);
+    return () => onoeverst?.(undefined);
+  });
 </script>
 
 <!-- Dagene for hver frist ved brevet med kravet (U-12), og varselet uten dager (U-8). -->
@@ -128,7 +132,6 @@
     fulgtOpp={oppfoelgingene(u, alle)}
     {eldreKrav}
     dokumentasjon={u.ikkeVurderteBrev}
-    sammeDag={sendtSammeDag(u)}
     venterPaaSvar={betegnelser.frist === 'venter_paa_svar'}
     {forslag}
     {oeverst}

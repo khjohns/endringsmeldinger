@@ -22,7 +22,6 @@
     oppfoelgingene,
     type Brevet,
     type Sideprops,
-    sendtSammeDag,
   } from './lesing';
   import { LEGG_TIL, TRAADEN, VEDERLAGET } from './tekster';
   import { foersteVarsel3413, varseletFoerKravet } from '#lib/kjernesak/vederlagskrav.ts';
@@ -53,6 +52,7 @@
     levering = new Map(),
     vedleggslevering,
     traadlenkene,
+    onoeverst,
     merknad,
     kunnskapsdatoVarselet = null,
     onkunnskapsdato,
@@ -84,6 +84,10 @@
   const svaretI = $derived(
     new Map(u.spor.vederlag.svar.map((s) => [s.dokument, u.svar[s.id]?.kunnskapsdato ?? null]))
   );
+  $effect(() => {
+    onoeverst?.(oeverst);
+    return () => onoeverst?.(undefined);
+  });
 </script>
 
 <!-- Beløpet i kravet ved brevet med kravet, med hjemlene kravet også varsler etter (U-12), og
@@ -143,7 +147,6 @@
     {fulgtOpp}
     {eldreKrav}
     dokumentasjon={u.ikkeVurderteBrev}
-    sammeDag={sendtSammeDag(u)}
     venterPaaSvar={betegnelser.vederlag === 'venter_paa_svar'}
     {forslag}
     {oeverst}

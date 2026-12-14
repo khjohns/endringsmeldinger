@@ -2,22 +2,16 @@ import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
 import { kalenderdag } from '#kjerne/format/leser.ts';
 import { KORRESPONDANSETYPEN } from '#kjerne/frosset/tekst.ts';
 import type { Part, Sendemaate, Spor } from '#kjerne/typer.ts';
-import type { Brevet, Brevref, OgsaaLagtTil } from '../lesing';
+import type { Brevet, Brevref, Registreringen, Rettingen } from '../lesing';
 import { FORHOLDET } from './forholdet';
 import { KORRESPONDANSEN, LEGG_TIL } from './korrespondansen';
 import { brevref } from './felles';
 import { SKJEMA } from './svaret';
 import type { BrevetISporet } from '#kjerne/utledning/visning.ts';
-import { dagerIgjen, dato, kl, kortDato, haerdet } from './format';
+import { dagerIgjen, dato, kl, kortDato, kortDatoMedAar, haerdet } from './format';
 
 /** Ett ledd i datolinja: tekst, «gjeldende …» med vekt, eller en lenke til et brev. */
 export type Ledd = { tekst: string; sterk?: boolean } | { brev: Brevref };
-
-/** Sendemåten for et brev i linja ved korrespondansen, med ordene i skjemaet (OV-U79). */
-const sendemaaten = (s: Sendemaate) => {
-  const tekst = KORRESPONDANSEN.sendemaater.find((x) => x.verdi === s)!.tekst;
-  return tekst.charAt(0).toLowerCase() + tekst.slice(1);
-};
 
 /**
  * Brevtråden, felles for sidene for forholdet, vederlaget og fristen (#1898, U-5, U-8 og U-16 i
@@ -103,58 +97,17 @@ const TEKSTENE = haerdet({
   knappenavn: (tekst: string, b: Pick<Brevet, 'nummer'>, hva: string) =>
     `${tekst}: ${b.nummer === null ? hva : `brev ${b.nummer}, ${hva}`}`,
   dokumentasjon: 'Dokumentasjon',
-  /**
-   * Linja ved korrespondansen lagt til: typen, avsenderen, datoen og sendemåten parten oppga, og
-   * hvem som la den til og når (U-10 i BF-49).
-   */
-  registrert: (
-    b: Pick<
-      Brevet,
-      | 'korrespondansetype'
-      | 'sendemaate'
-      | 'avsender'
-      | 'lagtTilAv'
-      | 'sendt'
-      | 'registrert'
-      | 'ogsaaLagtTil'
-    >
-  ) => {
-    const avsender = b.korrespondansetype
-      ? `${stor(KORRESPONDANSETYPEN[b.korrespondansetype].ubestemt)} fra ${PARTEN[b.avsender]}`
-      : '';
-    const dagen = sendedagen(b.sendt);
-    const sendt = dagen
-      ? sendedato(dagen, b.sendemaate, harUlikeSendedatoer(b) ? b.lagtTilAv : undefined)
-      : '';
-    const omBrevet = sendt ? (avsender ? `${avsender}, ${sendt}` : stor(sendt)) : avsender;
-    return `${omBrevet ? `${omBrevet}. ` : ''}Lagt til av ${PARTEN[b.lagtTilAv]} ${dato(b.registrert)}.`;
-  },
-  /**
-   * OV-U132, U-10 i BF-49: motpartens registrering av samme korrespondanse, med datoen motparten
-   * oppga og når den ble lagt til (OV-U123 punkt 11).
-   */
-  ogsaaLagtTil: (o: OgsaaLagtTil, b: Pick<Brevet, 'sendt' | 'ogsaaLagtTil'>) =>
-    (o.sendt && o.sendt !== sendedagen(b.sendt)
-      ? `${stor(sendedato(o.sendt, null, harUlikeSendedatoer(b) ? o.lagtTilAv : undefined))}. `
-      : '') + `Også lagt til av ${PARTEN[o.lagtTilAv]} ${dato(o.registrert)}.`,
-  /** OV-U134: hvem som oppga at det er samme korrespondanse. */
-  sammeOppgittAv: (p: Part) => `${stor(PARTEN[p])} har oppgitt at det er samme korrespondanse.`,
   vedlegg: (b: Pick<Brevet, 'nummer'>) =>
     b.nummer === null ? 'Vedlegg' : `Vedlegg til brev ${b.nummer}`,
   /** Brevet slik det ble sendt, i høyre kolonne og i raden under 1181 px (U-16). */
   brevet: 'Brevet',
   paaberopelsen: 'Totalentreprenørens påberopelse',
-  plass: (n: number, antall: number) => `Brev ${n} av ${antall}`,
-  forrigeBrev: 'Forrige brev',
-  nesteBrev: 'Neste brev',
   lastNed: 'Last ned brevet som PDF',
   utenPdf: 'PDF er ikke tilgjengelig i demonstrasjonen.',
   feilPdf: 'Kunne ikke laste ned brevet. Prøv igjen.',
   fullskjerm: 'Vis i fullskjerm',
   avslutt: 'Avslutt fullskjerm',
   feilSkjerm: 'Kunne ikke endre fullskjermvisningen.',
-  plassISporet: (nr: number, n: number, antall: number) =>
-    `Brev ${nr} · ${n} av ${antall} i sporet`,
   brevetSomSendt: (b: Pick<Brevet, 'nummer'>) =>
     b.nummer === null ? 'Brevet slik det ble sendt' : `Brev ${b.nummer} slik det ble sendt`,
 });
@@ -207,16 +160,6 @@ function relasjonene(d: BrevetISporet, ref: (id: string) => Brevref | undefined)
 }
 
 const sendedagen = (sendt: string | null) => (sendt === null ? null : kalenderdag(sendt));
-
-function harUlikeSendedatoer(b: Pick<Brevet, 'sendt' | 'ogsaaLagtTil'>): boolean {
-  const datoene = new Set([sendedagen(b.sendt), ...b.ogsaaLagtTil.map((o) => o.sendt)]);
-  datoene.delete(null);
-  return datoene.size > 1;
-}
-
-/** Sendedatoen og sendemåten, med parten når datoene er ulike (U-10 i BF-49). */
-const sendedato = (sendt: string, sendemaate: Sendemaate | null, part?: Part) =>
-  `sendt ${dato(sendt)}${sendemaate ? ` ${sendemaaten(sendemaate)}` : ''}${part ? ` ifølge ${PARTEN[part]}` : ''}`;
 
 const hva = (b: Pick<Brevet, 'art' | 'avsender' | 'beskrivelse' | 'brevtittel' | 'traadtittel'>) =>
   b.art === 'registrert'
@@ -288,4 +231,160 @@ export const LEVERINGEN = haerdet({
     (avsender === null
       ? `Send det derfor også på annen måte, og legg det til i saken etterpå med «${LEGG_TIL.tittel}».`
       : `${stor(PARTEN[avsender])} bør derfor også sende det på annen måte, og legge det til i saken etterpå med «${LEGG_TIL.tittel}».`),
+});
+
+const DAG = new Intl.DateTimeFormat('nb-NO', { day: 'numeric', timeZone: 'Europe/Oslo' });
+const MAANED = new Intl.DateTimeFormat('nb-NO', {
+  month: 'numeric',
+  year: 'numeric',
+  timeZone: 'Europe/Oslo',
+});
+
+/** Sendemåten med ordene i skjemaet (OV-U79), med liten forbokstav. */
+const sendemaaten = (s: Sendemaate) => {
+  const tekst = KORRESPONDANSEN.sendemaater.find((x) => x.verdi === s)!.tekst;
+  return tekst.charAt(0).toLowerCase() + tekst.slice(1);
+};
+
+/** Sidene som har lagt til, totalentreprenøren først. */
+const sidene = (r: readonly Registreringen[]) =>
+  (['TE', 'BH'] as const).filter((side) => r.some((x) => x.lagtTilAv === side));
+const hvem = (r: readonly Registreringen[]) =>
+  sidene(r).length > 1 ? 'begge sider' : PARTEN[sidene(r)[0]!];
+const unike = <T>(verdier: T[]) => [...new Set(verdier)];
+const og = (ledd: string[]) =>
+  ledd.length > 1 ? `${ledd.slice(0, -1).join(', ')} og ${ledd.at(-1)}` : (ledd[0] ?? '');
+
+/** Det registreringen oppga om sendingen: dagen og sendemåten, eller `null` uten sendedato. */
+const oppgitt = (x: Registreringen) =>
+  x.sendt ? `${dato(x.sendt)}${x.sendemaate ? ` ${sendemaaten(x.sendemaate)}` : ''}` : null;
+
+/**
+ * Registrert korrespondanse som lukket rad i tråden, og registreringene i høyre kolonne (U-16 i
+ * BF-49, prototypen `brevtraaden-registrert.html` versjon 5).
+ */
+export const REGISTRERT = haerdet({
+  /** Dagen korrespondansen ble lagt til, eller spennet når registreringene har flere dager. */
+  dagene: (r: readonly Registreringen[]) => {
+    const tidene = r.map((x) => x.registrert).sort();
+    const [foerst, sist] = [tidene[0]!, tidene.at(-1)!];
+    if (kortDatoMedAar(foerst) === kortDatoMedAar(sist)) return kortDatoMedAar(sist);
+    const sammeMaaned = MAANED.format(new Date(foerst)) === MAANED.format(new Date(sist));
+    return `${sammeMaaned ? DAG.format(new Date(foerst)) : kortDato(foerst)}–${kortDatoMedAar(sist)}`;
+  },
+  /** Hvem som la til, eller antallet når en side har flere registreringer. */
+  lagtTilAv: (r: readonly Registreringen[]) =>
+    r.length > sidene(r).length ? `${r.length} registreringer fra ${hvem(r)}` : `av ${hvem(r)}`,
+  /** Typen og avsenderen i linja under tittelen: «møtereferat fra totalentreprenøren». */
+  typen: (b: Pick<Brevet, 'korrespondansetype' | 'avsender'>) =>
+    `${b.korrespondansetype ? KORRESPONDANSETYPEN[b.korrespondansetype].ubestemt : 'korrespondanse'} fra ${PARTEN[b.avsender]}`,
+  /**
+   * Sendingen i raden: `felles` når hver registrering oppga samme dag, og `avvik` når de oppga ulikt
+   * eller ikke alle oppga datoen. Da står hver dato med siden som oppga den (OV-U132, OV-U123
+   * punkt 11).
+   */
+  sendt: (r: readonly Registreringen[]): { felles: string; avvik: string } => {
+    const med = r.filter((x) => x.sendt);
+    const dagene = unike(med.map((x) => x.sendt!));
+    // Sendemåten oppgis bare for et brev (OV-U79), så en registrering uten er ikke et avvik.
+    const maatene = unike(med.flatMap((x) => x.sendemaate ?? []));
+    const alleMedMaate = med.every((x) => x.sendemaate);
+    if (!med.length) return { felles: '', avvik: '' };
+    if (med.length < r.length || dagene.length > 1)
+      return {
+        felles: '',
+        avvik: `Sendt ${sidene(med)
+          .map(
+            (side) =>
+              `${og(
+                unike(med.filter((x) => x.lagtTilAv === side).map((x) => x.sendt!))
+                  .sort()
+                  .map(dato)
+              )} ifølge ${PARTEN[side]}`
+          )
+          .join(', ')}`,
+      };
+    if (maatene.length > 1)
+      return { felles: `sendt ${dato(dagene[0]!)}`, avvik: 'Ulik sendemåte oppgitt' };
+    return {
+      felles: `sendt ${dato(dagene[0]!)}${maatene[0] && alleMedMaate ? ` ${sendemaaten(maatene[0])}` : ''}`,
+      avvik: '',
+    };
+  },
+  retter: (r: Rettingen) => `Retter registreringen fra ${kortDatoMedAar(r.registrert)}`,
+  retterLang: (r: Rettingen) => `Retter registreringen fra ${dato(r.registrert)}`,
+  erstattet: (r: Rettingen) => `Erstattet av registreringen fra ${kortDatoMedAar(r.registrert)}`,
+
+  // Høyre kolonne.
+  plass: (b: Pick<Brevet, 'nummer'>, n: number, antall: number) =>
+    `${b.nummer === null ? 'Lagt til korrespondanse' : `Brev ${b.nummer}`} · ${n} av ${antall}`,
+  forrige: 'Forrige oppføring',
+  neste: 'Neste oppføring',
+  arket: (tittel: string) => `Registreringene av ${tittel}`,
+  /** Navnet på høyre kolonne når den viser korrespondanse lagt til, ikke et brev. */
+  kolonnen: 'Lagt til korrespondanse',
+  stempel: 'Registrert',
+  /** Ved tittelen når registreringene står åpne i raden under 1181 px, som «Lukk brevet» ved et brev. */
+  lukk: 'Lukk',
+  /** Hvem som la til, og hvem som oppga at det er samme korrespondanse (OV-U134). */
+  lagtTil: (r: readonly Registreringen[], sammeOppgittAv: readonly Part[]) =>
+    `Lagt til av ${hvem(r)}.` +
+    (sammeOppgittAv.length
+      ? ` ${sammeOppgittAv.length > 1 ? 'Begge sider' : stor(PARTEN[sammeOppgittAv[0]!])} har oppgitt at det er samme korrespondanse.`
+      : ''),
+  sendtTittel: 'Sendt',
+  /**
+   * Radene i «Sendt»: én når hver registrering oppga det samme, ellers én per registrering, med
+   * dagen den ble lagt til når siden har flere.
+   */
+  sendtRadene: (
+    r: readonly Registreringen[]
+  ): { om: string; rader: { id: string | null; navn: string; verdi: string | null }[] } => {
+    const verdiene = unike(r.map(oppgitt));
+    if (verdiene.length === 1)
+      return {
+        om: '',
+        rader: [
+          {
+            id: null,
+            navn: verdiene[0] ? `Oppgitt av ${hvem(r)}` : 'Sendedato',
+            verdi: verdiene[0]!,
+          },
+        ],
+      };
+    const ulikt =
+      unike(r.map((x) => x.sendt)).length > 1 ||
+      unike(r.flatMap((x) => x.sendemaate ?? [])).length > 1;
+    const flere = (side: Part) => r.filter((x) => x.lagtTilAv === side).length > 1;
+    return {
+      om: !ulikt
+        ? ''
+        : r.every((x) => x.sendt)
+          ? sidene(r).length > 1
+            ? 'Sidene har oppgitt ulikt.'
+            : 'Registreringene har oppgitt ulikt.'
+          : r.length === 2 && sidene(r).length === 2
+            ? 'Bare én side har oppgitt datoen.'
+            : 'Ikke alle registreringene har sendedato.',
+      rader: r.map((x) => ({
+        id: x.id,
+        navn:
+          stor(PARTEN[x.lagtTilAv]) +
+          (flere(x.lagtTilAv) ? `, lagt til ${kortDato(x.registrert)}` : ''),
+        verdi: oppgitt(x),
+      })),
+    };
+  },
+  ikkeOppgitt: 'Ikke oppgitt',
+  vedlegg: 'Vedlegg',
+  registreringene: 'Registreringene',
+  siden: (p: Part) => stor(PARTEN[p]),
+  lagtTilDag: (d: string) => `Lagt til ${dato(d)}`,
+  ingenVedlegg: 'Ingen vedlegg',
+  vedleggeneLagtTilAv: (p: Part) => `Vedlegg lagt til av ${PARTEN[p]}`,
+  rett: 'Rett registreringen',
+  rettNavn: (hva: string) => `Rett registreringen: ${hva}`,
+  stanset: (n: number, antall: number) =>
+    `${n} av ${antall} vedlegg er lagt til her, men ikke levert til Catenda.`,
+  utenTekst: 'Løsningen har ikke teksten i korrespondansen. Den står i vedleggene.',
 });
