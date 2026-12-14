@@ -101,7 +101,8 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   minst halvparten av dette. Ved 1440 px blir brevet omtrent 619 px bredt, med
   43 px marger og 531 px tekstbredde. Over arket står «Brev 2 av 2», piler for å bla i lesbare brev,
   PDF-nedlasting og fullskjerm. Når numrene har sprang, vises brevets nummer og plass
-  i sporet hver for seg. «Sendt …» står ved plassen i tråden, utenfor arket
+  i sporet hver for seg. «Sendt …» står ved plassen i tråden, utenfor arket, som dempet tekst
+  uten ramme, så det ikke leses som en knapp ved ikonene
   ([LV-U102](../docs/plans/vedtak.md#lv-u102)). I raden står «Sendt herfra» under arket.
 - **På smal skjerm** fortsetter den hvite arbeidsflaten helt ut til kantene.
   «Varsler og datoer» og «Tilknyttede krav» er lagt sammen i alle bredder.

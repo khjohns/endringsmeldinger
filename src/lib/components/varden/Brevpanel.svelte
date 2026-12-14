@@ -103,7 +103,7 @@
       <div class="hode">
         <div class="plass">
           <h2 aria-live="polite">{plass}</h2>
-          {#if brev.avsnitt}<Sendtstempel sendt={brev.registrert} />{/if}
+          {#if brev.avsnitt}<Sendtstempel sendt={brev.registrert} dempet />{/if}
         </div>
         <button
           type="button"
