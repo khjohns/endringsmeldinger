@@ -455,6 +455,16 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     expect(sendt[0]!.virkninger[0]).toMatch(/^Varselet etter punkt\u00a033\.4 sendes i dag/);
   });
 
+  it('et varsel som registreres, har stempelet «Utkast · ikke lagt til» i panelet, som ved tittelen, ikke «ikke sendt» (#2942 punkt 5)', async () => {
+    await kravskjemaet(medGrunnlag, [], [], FRISTTABELLEN, 'varsel');
+    expect(screen.getByText('Utkast · ikke sendt')).toBeInTheDocument();
+    await fireEvent.click(
+      screen.getByRole('radio', { name: 'Legg til et varsel du har sendt før' })
+    );
+    expect(screen.getAllByText('Utkast · ikke lagt til')).toHaveLength(1);
+    expect(screen.queryByText('Utkast · ikke sendt')).toBeNull();
+  });
+
   it('et varsel sendt utenfor løsningen registreres med typen, sendemåten, datoen, dokumentet og beskrivelsen, uten brevkontroll (U-13, VS-U16, LV-U45, OV-U79)', async () => {
     const sendt = await kravskjemaet(medGrunnlag, [], [], FRISTTABELLEN, 'varsel');
     await fireEvent.click(

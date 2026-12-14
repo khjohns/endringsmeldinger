@@ -296,7 +296,7 @@
   }
   /* På sporsiden og under kravpanelet står tidslinja uten ramme, på aksen til innholdet over (#2911). */
   :global(.sporlesing) .liste,
-  :global(.flate:has(.kravpanel)) :is(.hode, .gruppe, .liste) {
+  :global(.formdrakt .flate:not(.leser)) :is(.hode, .gruppe, .liste) {
     padding-inline: 0;
   }
   :global(.sporlesing) .hode {

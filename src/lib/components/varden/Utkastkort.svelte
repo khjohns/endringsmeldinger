@@ -18,7 +18,7 @@
     merking = null,
     nivaa = 2,
     novalidate = false,
-    vederlagskrav = false,
+    brevdataFoldet = false,
     visMerke = true,
     sendes = true,
     merke,
@@ -36,7 +36,7 @@
     merking?: string | null;
     nivaa?: 1 | 2;
     novalidate?: boolean;
-    vederlagskrav?: boolean;
+    brevdataFoldet?: boolean;
     visMerke?: boolean;
     sendes?: boolean;
     /** Stempelet når brevet ikke sendes herfra, som «Utkast · ikke lagt til». */
@@ -65,7 +65,6 @@
 
 <form
   class="utkast"
-  class:vederlagskrav
   aria-labelledby={id}
   {novalidate}
   onsubmit={(e) => {
@@ -81,18 +80,17 @@
       </svelte:element>
       {#if visMerke}<Utkaststempel tekst={merke} />{/if}
     </div>
-    <!-- I vederlagskravet er brevdataene foldet sammen under referansene. -->
     <div class="referanser">
       <div class="referansetekst">
-        {#if sendes && !vederlagskrav}<span>{SKJEMA.brevTil(nummer, mottaker)}</span>{/if}
+        {#if sendes && !brevdataFoldet}<span>{SKJEMA.brevTil(nummer, mottaker)}</span>{/if}
         {@render referanse?.()}
-        {#if sendes && !vederlagskrav}{@render brevdata()}{/if}
+        {#if sendes && !brevdataFoldet}{@render brevdata()}{/if}
       </div>
       {#if leselenke}
         <div class="leselenke">{@render leselenke()}</div>
       {/if}
     </div>
-    {#if sendes && vederlagskrav}
+    {#if sendes && brevdataFoldet}
       <details class="brevdata">
         <summary>{SKJEMA.brevTil(nummer, mottaker)}</summary>
         <div class="referansetekst">{@render brevdata()}</div>
@@ -167,33 +165,33 @@
     }
   }
 
-  .vederlagskrav {
+  :global(.formdrakt) .utkast {
     border: 0;
     border-radius: 0;
   }
-  .vederlagskrav .utkasthode {
+  :global(.formdrakt) .utkasthode {
     padding: 0 0 var(--spacing-4);
     border: 0;
   }
-  .vederlagskrav .tittel {
+  :global(.formdrakt) .tittel {
     font-size: 24px;
     font-weight: 700;
     text-wrap: balance;
   }
   @media (min-width: 1181px) {
-    .vederlagskrav .tittel {
+    :global(.formdrakt) .tittel {
       font-size: 27px;
     }
   }
-  .vederlagskrav .referanser {
+  :global(.formdrakt) .referanser {
     font-size: 14px;
     flex-wrap: wrap;
     row-gap: var(--spacing-2);
   }
-  .vederlagskrav .referansetekst {
+  :global(.formdrakt) .referansetekst {
     row-gap: var(--spacing-1);
   }
-  .vederlagskrav .leselenke {
+  :global(.formdrakt) .leselenke {
     margin: 0;
   }
   .brevdata {

@@ -11,6 +11,7 @@
 <script lang="ts">
   import { KRAVTITTEL } from '#kjerne/frosset/brevtittel.ts';
   import { untrack } from 'svelte';
+  import { Plus } from 'lucide-svelte';
   import { dager } from '#kjerne/frosset/tekst.ts';
   import { betegnelsen, hindringenEtter, innholdIFristen } from '#kjerne/spor/frist/format.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
@@ -692,7 +693,7 @@
           : null
       )}
       <div class="fot">
-        <Knapp onclick={() => lukk(p)}>{FRISTKRAV.ferdig}</Knapp>
+        <Knapp variant="primaer" onclick={() => lukk(p)}>{FRISTKRAV.ferdig}</Knapp>
         {#if p.id !== null}
           <Knapp
             variant="lenke"
@@ -769,6 +770,7 @@
 {/snippet}
 
 <Brevskjema
+  formdrakt
   id={id('tittel')}
   tittel={modus === 'krav' ? KRAVTITTEL.frist : FRISTKRAV.titler[modus]}
   {kjernesak}
@@ -886,8 +888,10 @@
           <Knapp variant="lenke" iFlukt onclick={brukSnarvei}>{snarvei.tekst}</Knapp>
         </div>
       {/if}
-      <div>
-        <Knapp variant="sekundaer" id={id('legg-til')} onclick={leggTil}>{FRISTKRAV.leggTil}</Knapp>
+      <div class="leggtil">
+        <Knapp variant="lenke" iFlukt id={id('legg-til')} onclick={leggTil}
+          ><Plus size={16} aria-hidden="true" />{FRISTKRAV.leggTil}</Knapp
+        >
       </div>
     </Spoersmaal>
   {/if}
@@ -1146,6 +1150,15 @@
   .under.virkning {
     color: var(--ink-2);
     font-size: 14px;
+  }
+  .leggtil :global(.knapp:not(:hover)) {
+    text-decoration: none;
+  }
+  .leggtil :global(svg) {
+    flex: none;
+  }
+  .fot :global(.knapp-primaer) {
+    min-height: 44px;
   }
   .fot {
     display: flex;

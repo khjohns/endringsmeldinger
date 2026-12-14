@@ -53,7 +53,7 @@
     forkastTekst,
     onforkast,
     skilt = false,
-    vederlagskrav = false,
+    formdrakt = false,
     knapp,
     panel,
     tidslinje,
@@ -88,7 +88,8 @@
     onforkast: () => void;
     /** En linje over «Forkast utkast», når det over ikke slutter med en. */
     skilt?: boolean;
-    vederlagskrav?: boolean;
+    /** Uttrykket fra #2910: klassen `formdrakt` og egenskapene den gir `Spoersmaal` og `Forbehold`. */
+    formdrakt?: boolean;
     /** Sendeknappen, eller `null` når skjemaet ikke kan sendes nå. */
     /** `bred` gir knappen hele bredden i panelet. */
     knapp: { tekst: string; onclick: () => void; opptatt: boolean; bred?: boolean } | null;
@@ -120,6 +121,7 @@
     () => onvedsiden
   );
   let panelet = $state<HTMLElement | null>(null);
+  const merke = $derived(sendes && !lagtTil ? undefined : LEGG_TIL.utkast);
   const linja = fastLinje(
     uid,
     () => panelet,
@@ -182,88 +184,85 @@
 {#snippet forkast()}
   <Forkastutkast tekst={forkastTekst} {onforkast} avbrudd={lagtTil ? avbrudd : null} />
 {/snippet}
-<Arbeidsflate leser={side.vedSiden}>
-  {#snippet hoved()}
-    {#if side.smal}{@render stegene()}{/if}
-    <Utkastkort
-      {vederlagskrav}
-      visMerke={!vederlagskrav || side.smal || side.vedSiden}
-      {id}
-      {...hode}
-      {avsender}
-      sendes={sendes && !lagtTil}
-      merke={sendes && !lagtTil ? undefined : LEGG_TIL.utkast}
-      leselenke={lesebrev ? leselenke : undefined}
-    >
-      {#snippet referanse()}
-        {#if oppfolging}<span>{oppfolging.tekst}</span>{/if}
-        {#if oppfolging?.forrige}<span>{oppfolging.forrige}</span>{/if}
-        {#if oppfolging?.merknad}<span>{oppfolging.merknad}</span>{/if}
-      {/snippet}
-      {#if lesebrev && leser && side.smal}
-        <div class="innebrev" id={leseId}>{@render brevet(lesebrev, 'kant')}</div>
-      {/if}
-      {#if lagtTil && part}
-        <Lagttillinje {part} valg={lagtTil} {onendre} />
-      {/if}
-      {#if knapp && flyt.forsoekt && mangler.length}
-        <Manglene
-          tittel={lagtTil ? LEGG_TIL.mangler : manglerTittel}
-          {mangler}
-          {ongaa}
-          bind:element={oppsummering}
-        />
-      {/if}
-
-      {@render children()}
-
-      {#if sendes && !lagtTil && underskrift}
-        <div class="underskrift" class:bh={avsender === 'BH'}>
-          <p>{HILSENEN}</p>
-          <p class="navn">{underskrift}</p>
-        </div>
-      {/if}
-
-      {#if !side.smal}<div class="skjemafot" class:skilt>{@render forkast()}</div>{/if}
-    </Utkastkort>
-  {/snippet}
-
-  {#snippet hoeyre()}
-    {#if lesebrev && side.vedSiden}
-      <Leseramme id={leseId} brev={lesebrev} bunn={knapp ? sendeknapp : undefined}>
-        {@render brevet(lesebrev, 'innfelt')}
-      </Leseramme>
-    {:else}
-      <div
-        class="feste"
-        class:kravpanel={vederlagskrav}
-        class:fast={linja.faarPlass}
-        bind:this={panelet}
+<div class="arket" class:formdrakt>
+  <Arbeidsflate leser={side.vedSiden}>
+    {#snippet hoved()}
+      {#if side.smal}{@render stegene()}{/if}
+      <Utkastkort
+        brevdataFoldet={formdrakt}
+        visMerke={!formdrakt || side.smal || side.vedSiden}
+        {id}
+        {...hode}
+        {avsender}
+        sendes={sendes && !lagtTil}
+        {merke}
+        leselenke={lesebrev ? leselenke : undefined}
       >
-        {#if !side.smal}
-          {#if vederlagskrav}
-            <div class="panelhode">
-              <Utkaststempel tekst={lagtTil ? LEGG_TIL.utkast : undefined} />
-              {@render stegene()}
-            </div>
-          {:else}{@render stegene()}{/if}
+        {#snippet referanse()}
+          {#if oppfolging}<span>{oppfolging.tekst}</span>{/if}
+          {#if oppfolging?.forrige}<span>{oppfolging.forrige}</span>{/if}
+          {#if oppfolging?.merknad}<span>{oppfolging.merknad}</span>{/if}
+        {/snippet}
+        {#if lesebrev && leser && side.smal}
+          <div class="innebrev" id={leseId}>{@render brevet(lesebrev, 'kant')}</div>
         {/if}
-        {@render panel(knapp ? sendeknapp : undefined)}
-      </div>
-      {#if side.smal && !knapp}<div>{@render forkast()}</div>{/if}
-      {@render stoettekort?.()}
-      {@render tidslinje()}
-    {/if}
-  {/snippet}
-</Arbeidsflate>
+        {#if lagtTil && part}
+          <Lagttillinje {part} valg={lagtTil} {onendre} />
+        {/if}
+        {#if knapp && flyt.forsoekt && mangler.length}
+          <Manglene
+            tittel={lagtTil ? LEGG_TIL.mangler : manglerTittel}
+            {mangler}
+            {ongaa}
+            bind:element={oppsummering}
+          />
+        {/if}
 
-{#if kompakt && linja.visKompakt}
-  <div class="kompakt" role="region" aria-label={kompakt.etikett}>
-    {#if kompakt.innhold}{@render kompakt.innhold(knappen, () =>
-        panelet?.scrollIntoView({ block: 'start' })
-      )}{:else}{@render knappen()}{/if}
-  </div>
-{/if}
+        {@render children()}
+
+        {#if sendes && !lagtTil && underskrift}
+          <div class="underskrift" class:bh={avsender === 'BH'}>
+            <p>{HILSENEN}</p>
+            <p class="navn">{underskrift}</p>
+          </div>
+        {/if}
+
+        {#if !side.smal}<div class="skjemafot" class:skilt>{@render forkast()}</div>{/if}
+      </Utkastkort>
+    {/snippet}
+
+    {#snippet hoeyre()}
+      {#if lesebrev && side.vedSiden}
+        <Leseramme id={leseId} brev={lesebrev} bunn={knapp ? sendeknapp : undefined}>
+          {@render brevet(lesebrev, 'innfelt')}
+        </Leseramme>
+      {:else}
+        <div class="feste" class:fast={linja.faarPlass} bind:this={panelet}>
+          {#if !side.smal}
+            {#if formdrakt}
+              <div class="panelhode">
+                <Utkaststempel tekst={merke} />
+                {@render stegene()}
+              </div>
+            {:else}{@render stegene()}{/if}
+          {/if}
+          {@render panel(knapp ? sendeknapp : undefined)}
+        </div>
+        {#if side.smal && !knapp}<div>{@render forkast()}</div>{/if}
+        {@render stoettekort?.()}
+        {@render tidslinje()}
+      {/if}
+    {/snippet}
+  </Arbeidsflate>
+
+  {#if kompakt && linja.visKompakt}
+    <div class="kompakt" role="region" aria-label={kompakt.etikett}>
+      {#if kompakt.innhold}{@render kompakt.innhold(knappen, () =>
+          panelet?.scrollIntoView({ block: 'start' })
+        )}{:else}{@render knappen()}{/if}
+    </div>
+  {/if}
+</div>
 
 <style>
   .underskrift {
@@ -332,12 +331,22 @@
     border-top: var(--rule-strong);
   }
 
-  .kravpanel {
+  .arket {
+    display: contents;
+  }
+  .formdrakt {
+    --seksjon-luft: var(--spacing-6) 0;
+    --seksjon-tittel: 20px;
+    --seksjon-vekt: 700;
+    --seksjon-bryt: wrap;
+    --seksjon-strek: calc(-1 * var(--spacing-3));
+  }
+  .formdrakt .feste {
     background: var(--surface);
     border: 1px dashed var(--draft);
     padding: clamp(16px, 1.8vw, 28px);
   }
-  .kravpanel.fast::before {
+  .formdrakt .feste.fast::before {
     background: var(--surface);
     inset: 0;
   }
@@ -358,8 +367,8 @@
     gap: var(--spacing-3);
     font-size: 12px;
   }
-  :global(.vederlagskrav) .underskrift,
-  :global(.vederlagskrav) .skjemafot {
+  .formdrakt .underskrift,
+  .formdrakt .skjemafot {
     padding-inline: 0;
     border: 0;
   }

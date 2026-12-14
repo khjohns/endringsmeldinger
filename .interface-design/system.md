@@ -612,9 +612,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   oppdragsgiver 06.12 for svarskjemaene, svar A i #2719). Svaret på flere varsler i ett brev
   har fortsatt nummeret per varsel (U-8 i BF-37).
   Punktet som venter på svar, har blekkstreken til venstre, og
-  spørsmålet har brødtekstens størrelse (oppdragsgiver 05.12, #2696). I vederlagskravet har en åpen
-  post flaten `--surface-warm`, og en 3 px strek i `--brand` når seksjonen ikke alt har streken. De andre skjemaene
-  bruker `--surface-inset` uten egen strek. Skjemaet slutter med «Med vennlig hilsen» og navnet brevet har på plassen til underskriften, som brevet og PDF-en, eller med ingenting når brevhodet ikke har et navn (LV-U90, svar A i [#2701](https://github.com/khjohns/endringsmeldinger/issues/2701), LV-U25, svar A 11.12 i [#2857](https://github.com/khjohns/endringsmeldinger/issues/2857#issuecomment-7625639884)). Hilsenen er `HILSENEN` i `kjerne/frosset/brevhode.ts`. «Tilbake» står over arket, på samme sted i
+  spørsmålet har brødtekstens størrelse (oppdragsgiver 05.12, #2696). En åpen post har flaten
+  `--surface-inset` uten egen strek, i alle skjemaene (oppdragsgiver 14.12 i #2949). Skjemaet slutter med «Med vennlig hilsen» og navnet brevet har på plassen til underskriften, som brevet og PDF-en, eller med ingenting når brevhodet ikke har et navn (LV-U90, svar A i [#2701](https://github.com/khjohns/endringsmeldinger/issues/2701), LV-U25, svar A 11.12 i [#2857](https://github.com/khjohns/endringsmeldinger/issues/2857#issuecomment-7625639884)). Hilsenen er `HILSENEN` i `kjerne/frosset/brevhode.ts`. «Tilbake» står over arket, på samme sted i
   skjemaet og brevkontrollen, og stegviseren («Skriv brevet», «Kontroller og send») øverst i
   panelet. Panelet med hovedlinjene heter «Punktene i brevet», og tidslinja står under det som
   før, selv om prototypen ikke viser den. Det erstatter det gule hodet på utkastkortet og arbeidsraden (`Utkastrad`) når det
@@ -624,6 +623,9 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   står skjemaet på hvit flate. «Punktene i brevet» med stegene og utkaststempelet har stiplet
   kant på den grågrønne flaten. Under 1181 px står stempelet ved tittelen og oppsummeringen
   etter feltene. Stempelet følger også tittelen når et tidligere brev står ved siden av.
+  Kravskjemaet for fristen har samme ramme, tittel, panel og seksjoner, med drakten `formdrakt` i
+  `Brevskjema` (#2942). «Ferdig» i en åpen post er primærknapp, og «Legg til» er en lenke med pluss,
+  i begge kravskjemaene (oppdragsgiver 14.12 i #2942).
   - Den åpne posten har betegnelse og beskrivelse som overskrift. Beløp og PNS står ved siden
     av hverandre når det er plass. Lukkede poster viser beløpet med «Overslag» eller «Anslag»
     under når det er en opplysning. Bare tilbud inngår i summen av faste beløp.

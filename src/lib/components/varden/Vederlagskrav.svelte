@@ -46,7 +46,7 @@
   import Knapp from './Knapp.svelte';
   import Datofelt from './Datofelt.svelte';
   import Kravpunkter from './Kravpunkter.svelte';
-  import Hjemmel from './Hjemmel.svelte';
+  import Spoersmaal from './Spoersmaal.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
   import Sammekorrespondanse from './Sammekorrespondanse.svelte';
   import { fokuser, type Mangel } from './mangler';
@@ -1018,7 +1018,7 @@
 {/snippet}
 
 <Brevskjema
-  vederlagskrav
+  formdrakt
   id={id('tittel')}
   tittel={KRAVTITTEL.vederlag}
   {kjernesak}
@@ -1055,7 +1055,6 @@
 >
   {#snippet panel(sendeknapp)}
     <Kravpunkter
-      vederlagskrav
       {punkter}
       onpunkt={visPunkt}
       hjelp={KRAVSKJEMA.punkteneHjelp}
@@ -1078,16 +1077,13 @@
     <Varselveien spor="vederlag" kanSende={kanSendeVarsel} ontil={ontilSporet} />
   {/if}
 
-  <section
-    class="seksjon"
-    id={id('postene')}
-    class:venter={ventendePunkt === id('postene')}
-    aria-labelledby={`${id('postene-tittel')} ${id('postene-hjemmel')}`}
+  <Spoersmaal
+    anker={id('postene')}
+    id={id('postene-tittel')}
+    tittel={KRAVSKJEMA.postene}
+    hjemmel={KRAVSKJEMA.posteneHjemmel}
+    aktiv={ventendePunkt === id('postene')}
   >
-    <div class="seksjonshode">
-      <h3 id={id('postene-tittel')}>{KRAVSKJEMA.postene}</h3>
-      <Hjemmel id={id('postene-hjemmel')} numre={KRAVSKJEMA.posteneHjemmel} />
-    </div>
     <p class="intro">{KRAVSKJEMA.posteneIntro}</p>
     {#if v.poster.length}
       {#if v.poster.some((p) => p.noekkel !== aapen || p.trukket)}
@@ -1129,20 +1125,17 @@
       {/each}
     </div>
     {#if feil('legg-til')}<p class="feilmelding">{feil('legg-til')}</p>{/if}
-  </section>
+  </Spoersmaal>
 
   {#if v.saerskilt}
     {@const saerskilt = v.saerskilt}
-    <section
-      class="seksjon"
-      id={id('saerskilt-seksjon')}
-      class:venter={ventendePunkt === id('saerskilt-seksjon')}
-      aria-labelledby={`${id('saerskilt-tittel')} ${id('saerskilt-hjemmel')}`}
+    <Spoersmaal
+      anker={id('saerskilt-seksjon')}
+      id={id('saerskilt-tittel')}
+      tittel={KRAVSKJEMA.saerskilt}
+      hjemmel={KRAVSKJEMA.saerskiltHjemmel}
+      aktiv={ventendePunkt === id('saerskilt-seksjon')}
     >
-      <div class="seksjonshode">
-        <h3 id={id('saerskilt-tittel')}>{KRAVSKJEMA.saerskilt}</h3>
-        <Hjemmel id={id('saerskilt-hjemmel')} numre={KRAVSKJEMA.saerskiltHjemmel} />
-      </div>
       <p class="intro">{KRAVSKJEMA.saerskiltIntro}</p>
       {#if saerskiltAapen}
         <div class="aapen saerskilt-aapen">
@@ -1189,7 +1182,7 @@
       {:else}
         <p class="intro">{KRAVSKJEMA.saerskiltEneste}</p>
       {/if}
-    </section>
+    </Spoersmaal>
   {:else if v.trekkerSaerskilt}
     <section class="seksjon kompakt">
       <p>{KRAVSKJEMA.trekket(KRAVSKJEMA.denSaerskilte)}</p>
@@ -1399,40 +1392,20 @@
 
 <style>
   .seksjon {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-3);
-    padding: var(--spacing-6) 0;
+    padding: var(--spacing-2) 0;
     border-bottom: var(--rule);
   }
   /* Streken står i margen, så seksjonen ikke flytter seg når den kommer. */
-  .seksjon.venter {
-    position: relative;
-  }
   .seksjon.venter::before {
     content: '';
     position: absolute;
-    inset-block: 0;
-    left: calc(-1 * var(--spacing-3));
+    inset: 0 auto 0 calc(-1 * var(--spacing-3));
     width: 3px;
     background: var(--ink);
-  }
-  .seksjon.venter :is(.post.er-aapen, .saerskilt-aapen) {
-    border-left: 0;
-  }
-  .seksjon.kompakt {
-    padding-block: var(--spacing-2);
-  }
-  .seksjonshode {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--spacing-3);
-  }
-  h3 {
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--ink);
   }
   .intro {
     color: var(--ink-3);
@@ -1538,14 +1511,13 @@
     border-top: var(--rule);
     border-bottom: var(--rule);
   }
-  /* Grønn kant for posten som redigeres, når seksjonen ikke alt har streken. */
+  /* Den åpne posten har flaten uten egen strek, som i de andre skjemaene (#2949). */
   .post.er-aapen,
   .saerskilt-aapen {
     margin-block: var(--spacing-2);
     padding: var(--spacing-4);
     border-bottom: 0;
-    background: var(--surface-warm);
-    border-left: 3px solid var(--brand);
+    background: var(--surface-inset);
   }
   .aapen,
   .varselvalg {
