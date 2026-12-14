@@ -23,7 +23,7 @@ src/lib/components/varden/Fristsvar.svelte → kjerne/spor/frist/tekst.ts
 src/lib/components/varden/Korrigering.svelte → kjerne/frosset/brevtittel.ts
 src/lib/components/varden/KravetOgSvaret.svelte → kjerne/frosset/tekst.ts
 src/lib/components/varden/KravetOgSvaretIFristen.svelte → kjerne/frosset/tekst.ts
-src/lib/components/varden/Kravpunkter.svelte → kjerne/frosset/tekst.ts
+src/lib/components/varden/Kravsummer.svelte → kjerne/frosset/tekst.ts
 src/lib/components/varden/Kunnskapsdato.svelte → kjerne/frosset/brevtittel.ts
 src/lib/components/varden/NySak.svelte → kjerne/spor/forhold/ordlyd.ts
 src/lib/components/varden/NySak.svelte → kjerne/versjon.ts
