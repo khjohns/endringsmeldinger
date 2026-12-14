@@ -71,6 +71,8 @@ const UTEN_TRIGGER: Record<string, string> = {
   kopimottaker: 'Drift fører kopilistene for nye brev (LV-U88).',
   kontraktsparter:
     'Driften setter og retter navnene på partene; et sendt brev fryser navnene det viste (#1398, LV-U1).',
+  partsopplysninger:
+    'Driften setter og retter opplysningene om partene; et sendt brev fryser avsenderens (#2937, LV-U88).',
   kontraktssum: 'Driften setter og retter kontraktssummen (GFK-U16, GFK-U22).',
   entra_tenant: 'Driften godkjenner og fjerner tenantene for innloggingen med Entra ID (#831).',
   rolle: 'Driften registrerer og endrer grensen per rolle (GFK-U6, GFK-U11).',
