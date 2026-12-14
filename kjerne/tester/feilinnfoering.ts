@@ -9214,10 +9214,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'skrivingen utelater brevhodet fra format 2 (LV-U88)',
     fil: `${K}/kommandoer/skriving.ts`,
     endringer: [
-      [
-        'data.brevhode = frysBrevhode(kontekst.brevhode, kjerne.format);',
-        'void kontekst.brevhode;',
-      ],
+      ['if (kjerne.format >= FORMAT_MED_BREVHODE) data.brevhode = brevhode;', 'void brevhode;'],
     ],
     mal: ['fryser brevhodet i format 2 og leser det tilbake fra journalen'],
   },
@@ -10998,8 +10995,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: 'kjerne/format/leser.ts',
     endringer: [
       [
-        'if (opplysninger !== (h.format ?? 0) >= FORMAT_MED_PARTSOPPLYSNINGER)',
-        'if (opplysninger && (h.format ?? 0) < FORMAT_MED_PARTSOPPLYSNINGER)',
+        'if (opplysninger === undefined && (h.format ?? 0) >= FORMAT_MED_PARTSOPPLYSNINGER)',
+        'if (opplysninger === undefined && (h.format ?? 0) > FORMAT_MED_PARTSOPPLYSNINGER)',
       ],
     ],
     mal: ['et hode i format 4 uten dem, gjør saken ikke forstått'],

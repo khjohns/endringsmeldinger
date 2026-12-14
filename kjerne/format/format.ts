@@ -419,35 +419,23 @@ export const VEDLEGG: Skjema = objekt(
 
 const HODETEKST = { type: ['string', 'null'], minLength: 1 };
 const PART_I_HODET = { navn: HODETEKST, organisasjon: HODETEKST };
+/** Et objekt der hvert felt står, med `null` for det som mangler. */
+const alleFelt = (felt: Record<string, Skjema>): Skjema => objekt(felt, Object.keys(felt));
 const ADRESSE: Skjema = {
   anyOf: [
     { type: 'null' },
-    objekt({ adresse: HODETEKST, postnummer: HODETEKST, poststed: HODETEKST }, [
-      'adresse',
-      'postnummer',
-      'poststed',
-    ]),
+    alleFelt({ adresse: HODETEKST, postnummer: HODETEKST, poststed: HODETEKST }),
   ],
 };
 /** LV-U103: opplysningene om avsenderen i format 4, med null for det som mangler. */
-const PARTSOPPLYSNINGER: Skjema = objekt(
-  {
-    organisasjonsnummer: HODETEKST,
-    organisasjonsform: HODETEKST,
-    forretningsadresse: ADRESSE,
-    postadresse: ADRESSE,
-    epost: HODETEKST,
-    telefon: HODETEKST,
-  },
-  [
-    'organisasjonsnummer',
-    'organisasjonsform',
-    'forretningsadresse',
-    'postadresse',
-    'epost',
-    'telefon',
-  ]
-);
+const PARTSOPPLYSNINGER: Skjema = alleFelt({
+  organisasjonsnummer: HODETEKST,
+  organisasjonsform: HODETEKST,
+  forretningsadresse: ADRESSE,
+  postadresse: ADRESSE,
+  epost: HODETEKST,
+  telefon: HODETEKST,
+});
 
 /**
  * LV-U88: kildene til brevhodet i format 2, med tom liste og null for manglende opplysninger.

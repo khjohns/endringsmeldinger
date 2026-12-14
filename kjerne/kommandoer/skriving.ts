@@ -955,8 +955,8 @@ function skriv(
       });
       if (titler.brevtittel) data.brevtittel = titler.brevtittel;
     }
-    if (kjerne.format >= FORMAT_MED_BREVHODE)
-      data.brevhode = frysBrevhode(kontekst.brevhode, kjerne.format);
+    const brevhode = frysBrevhode(kontekst.brevhode, kjerne.format);
+    if (kjerne.format >= FORMAT_MED_BREVHODE) data.brevhode = brevhode;
     // LV-U44: nummeret etter det høyeste i saken.
     const brevnummer = nesteBrevnummer(lest);
     data.brevnummer = brevnummer;
@@ -973,7 +973,7 @@ function skriv(
     }
     if (kjerne.format >= FORMAT_MED_RAMMETEKST)
       data.rammetekst = rammetekst(
-        frysBrevhode(kontekst.brevhode, kjerne.format),
+        brevhode,
         kontekst.part,
         merking,
         merking ? deresRef : [],
