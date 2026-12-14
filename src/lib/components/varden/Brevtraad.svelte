@@ -735,7 +735,7 @@
   }
   .soekeutdrag mark {
     color: var(--ink);
-    background: var(--surface-inset);
+    background: var(--soeketreff);
     font-weight: 600;
   }
   .traadhode h3 {
@@ -1129,7 +1129,7 @@
   }
   @media (min-width: 1181px) {
     :global(.sporlesing) .traadhode {
-      padding: 28px 0 0;
+      padding: var(--spacing-6) 0 0;
     }
     :global(.sporlesing) .traadhode h3 {
       font-size: 18px;

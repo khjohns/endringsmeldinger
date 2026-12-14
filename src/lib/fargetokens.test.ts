@@ -279,10 +279,6 @@ describe('Varden-tokenene i theme.css i skoggrønt', () => {
     }
   });
 
-  it('bruker den lyse grønntonen fra formstudien for gjeldende brev', () => {
-    expect(verdier.varden['--flate-gjeldende']).toBe('#eff6f2');
-  });
-
   it.each(['varden', 'varden-mørk'] as const)(
     '%s skiller brev med en synlig linje mot begge naboflatene',
     (modus) => {
@@ -294,13 +290,43 @@ describe('Varden-tokenene i theme.css i skoggrønt', () => {
     }
   );
 
-  it('mørk modus skiller gjeldende brev fra valgt flate, hover og innfelte flater', () => {
-    const palett = verdier['varden-mørk'];
-    const gjeldende = farge(palett, '--flate-gjeldende');
-    for (const flate of ['--surface-selected', '--surface-warm', '--surface-inset', '--surface']) {
-      expect(kontrast(gjeldende, farge(palett, flate)), flate).toBeGreaterThanOrEqual(1.15);
+  it.each(['varden', 'varden-mørk'] as const)(
+    '%s skiller gjeldende brev fra valgt flate, hover og innfelte flater (#2912)',
+    (modus) => {
+      const palett = verdier[modus];
+      const gjeldende = farge(palett, '--flate-gjeldende');
+      for (const flate of [
+        '--surface-selected',
+        '--surface-warm',
+        '--surface-inset',
+        '--surface',
+      ]) {
+        expect(kontrast(gjeldende, farge(palett, flate)), flate).toBeGreaterThanOrEqual(1.15);
+      }
     }
-  });
+  );
+
+  it.each(['varden', 'varden-mørk'] as const)(
+    '%s har en kant på sekundærknappen som holder 3:1 mot flaten (WCAG 1.4.11, #2912)',
+    (modus) => {
+      const palett = verdier[modus];
+      expect(
+        kontrast(farge(palett, '--knappekant-sekundaer'), farge(palett, '--surface'))
+      ).toBeGreaterThanOrEqual(3);
+    }
+  );
+
+  it.each(['varden', 'varden-mørk'] as const)(
+    '%s skiller treffet i søket fra hvit og gjeldende rad, og blekket holder 4,5:1 på det (#2912)',
+    (modus) => {
+      const palett = verdier[modus];
+      const treff = farge(palett, '--soeketreff');
+      for (const flate of ['--surface', '--flate-gjeldende']) {
+        expect(kontrast(treff, farge(palett, flate)), flate).toBeGreaterThanOrEqual(1.15);
+      }
+      expect(kontrast(farge(palett, '--ink'), treff)).toBeGreaterThanOrEqual(4.5);
+    }
+  );
 
   it('Varden setter fargene den leser fra temaet, i både lys og mørk modus (#2575)', () => {
     // Typografi og mål er felles for begge modi (system.md, «Typografi» og «Avstand, mål og radius»).
@@ -318,6 +344,9 @@ describe('Varden-tokenene i theme.css i skoggrønt', () => {
       '--varden-ramme',
       '--varden-sporrom',
       '--varden-kravpanel',
+      '--varden-sportittel',
+      '--varden-seksjonshode',
+      '--varden-topplinje-innfelt',
       '--r-knapp',
       '--r-kort',
       '--r-merke',

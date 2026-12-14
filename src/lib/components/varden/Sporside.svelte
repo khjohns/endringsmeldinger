@@ -37,7 +37,7 @@
   }
   @media (min-width: 1181px) {
     .sporhode h2 {
-      max-width: 535px;
+      max-width: var(--varden-sportittel);
       font-size: 27px;
       font-weight: 700;
       text-wrap: balance;

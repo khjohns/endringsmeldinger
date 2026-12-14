@@ -969,11 +969,11 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--spacing-2) 10px;
+    gap: var(--spacing-2) var(--spacing-3);
   }
   .knapper :global(.knapp-sekundaer) {
     color: var(--brand);
-    border: 1px solid color-mix(in srgb, var(--brand) 74%, var(--surface));
+    border: 1px solid var(--knappekant-sekundaer);
   }
   .andre {
     display: flex;

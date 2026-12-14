@@ -301,7 +301,7 @@
   }
   :global(.sporlesing) .hode {
     padding-inline: 0;
-    min-height: 60px;
+    min-height: var(--varden-seksjonshode);
   }
   @media (min-width: 1181px) {
     :global(.sporlesing) .tittel {

@@ -1430,7 +1430,7 @@
     gap: var(--spacing-3);
   }
   h3 {
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 700;
     color: var(--ink);
   }
@@ -1586,7 +1586,6 @@
   }
   .belop-og-pns :global(.felt > .dempet) {
     order: 1;
-    font-size: 13px;
   }
   .belop-og-pns :global(.inndata) {
     width: 100%;

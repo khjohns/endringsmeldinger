@@ -360,14 +360,14 @@
     border-bottom: var(--rule);
   }
   .vederlag h2 {
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 700;
   }
   .vederlag h3 {
     font-size: 16px;
   }
   .vederlag .dempet {
-    font-size: 13px;
+    font-size: 14px;
   }
   .vederlag .punkter {
     gap: 0;
@@ -393,13 +393,13 @@
   }
   .vederlag .status {
     text-align: right;
-    font-size: 13px;
+    font-size: 14px;
     font-variant-numeric: tabular-nums;
   }
   .vederlag .poster {
     grid-column: 1/-1;
     margin-top: 0;
-    font-size: 13px;
+    font-size: 14px;
   }
   .vederlag .poster a {
     grid-template-columns: auto minmax(0, 1fr) fit-content(52%);
