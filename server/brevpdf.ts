@@ -55,7 +55,7 @@ export const settesMedGlyfen = (kode: number): boolean => kode === MYKT_BINDESTR
 /** Parten som sender brevet. Den avgjør brevskriften (`.interface-design/system.md`, «Typografi»). */
 export type Avsender = 'TE' | 'BH';
 
-type Skrift = {
+type Skriftfil = {
   /** Filnavnet, uten mappen. */
   fil: string;
   /** sha256 av fila, for brevprofilen. */
@@ -65,6 +65,14 @@ type Skrift = {
   /** Om skriften bygges inn som delmengde. */
   delmengde: boolean;
   tegnsett: ReturnType<typeof fontkit.create>;
+};
+
+type Skrift = Skriftfil & {
+  /**
+   * Den fete varianten, som setter de samme kodepunktene med samme deling av glyfer
+   * (`brevskrift`). Reserveskriftene har ingen.
+   */
+  fet?: Skriftfil;
   /**
    * Kodepunktene skriften setter i et brev med tegnene `brukte`; resten går videre til neste
    * skrift. Uten `brukte` gjelder svaret et brev med alle tegnene.
@@ -79,9 +87,13 @@ const lokal = (fil: string) => new URL(`./skrift/${fil}`, import.meta.url);
 
 /**
  * Skriftene et brev kan settes i, med størrelsen i forhåndsvisningen i `Brev.svelte`
- * (`.interface-design/system.md`, «Typografi»). Oslo Sans hentes fra
- * `@oslokommune/punkt-assets`, med fast versjon, og brukes bare i byggherrens brev, på
- * grunn av lisensen (LV-U26). Source Serif 4 i 16 px er 12 pt.
+ * (`.interface-design/system.md`, «Typografi»), og den fete varianten til avsenderen og
+ * mottakeren i hodet (LV-U102). Oslo Sans hentes fra `@oslokommune/punkt-assets`, med fast
+ * versjon, og brukes bare i byggherrens brev, på grunn av lisensen (LV-U26). IBM Plex Sans
+ * 2.0.0 ligger i `skrift/` med lisensen, ikke som pakke, fordi pakken sender telemetri til IBM
+ * ved installasjonen (LV-U101). Plex står
+ * 5 % større enn Oslo Sans, så de ser like store ut. Source Serif 4 brukes bare for brev
+ * frosset med den (LV-U58).
  *
  * Oslo Sans bygges inn hel, fra woff: delmengden fontkit lager av en CFF-skrift, kan ikke
  * leses av poppler, og woff2 bygges inn som den er (#1670). `fsType` 8 tillater innbygging.
@@ -89,28 +101,60 @@ const lokal = (fil: string) => new URL(`./skrift/${fil}`, import.meta.url);
 const SKRIFTER = {
   osloSans: {
     fil: () => fraPakken('fonts/OsloSans-Regular.woff'),
+    fet: () => fraPakken('fonts/OsloSans-Bold.woff'),
     stoerrelse: 11,
     delmengde: false,
   },
+  plexSans: {
+    fil: () => lokal('IBMPlexSans-Regular.woff'),
+    fet: () => lokal('IBMPlexSans-Bold.woff'),
+    stoerrelse: 11.5,
+    delmengde: true,
+  },
   sourceSerif4: { fil: () => lokal('SourceSerif4-Regular.ttf'), stoerrelse: 12, delmengde: true },
-} satisfies Record<string, { fil: () => URL; stoerrelse: number; delmengde: boolean }>;
+} satisfies Record<
+  string,
+  { fil: () => URL; fet?: () => URL; stoerrelse: number; delmengde: boolean }
+>;
 
 /** Navnet på en skrift i `SKRIFTER`. */
 export type Skriftnavn = keyof typeof SKRIFTER;
 
 /**
  * Hele brevet, også hodet, står i avsenderens skrift: Oslo Sans for byggherren (LV-U26) og
- * Source Serif 4 for totalentreprenøren (LV-U58). Hodet følger brevets skrift (LV-U59).
+ * IBM Plex Sans for totalentreprenøren (LV-U101). Hodet følger brevets skrift (LV-U59).
  */
-const BREVSKRIFT: Record<Avsender, Skriftnavn> = { BH: 'osloSans', TE: 'sourceSerif4' };
+const BREVSKRIFT: Record<Avsender, Skriftnavn> = { BH: 'osloSans', TE: 'plexSans' };
+
+/**
+ * Skriftene et brev fra avsenderen kan være frosset med, den gjeldende først. Et brev frosset
+ * med en tidligere skrift settes med den (LV-U26).
+ */
+const FROSNE_SKRIFTER: Record<Avsender, readonly Skriftnavn[]> = {
+  BH: ['osloSans'],
+  TE: ['plexSans', 'sourceSerif4'],
+};
 
 const LINJEHOEYDE = 1.6;
+/** Avsenderens organisasjon øverst, 17 pt i byggherrens brev (LV-U102). */
+const NAVN = 17 / 11;
+/** Parten under avsenderen og mottakeren, ca. 10 pt (LV-U102). */
+const SMAA = 10 / 11;
+/** Bunnteksten, ca. 9 pt. */
+const FOT = 9 / 11;
+/** Linja under referansene og over bunnteksten. */
+const STREK = 0.5;
+const STREKFARGE = rgb(0.75, 0.75, 0.75);
+/** Merket for bunnteksten, som ikke er en del av brevet (ISO 32000-1, 14.8.2.2). */
+const ARTEFAKT = 'Artifact';
+/** Eieren av logoen, dempet under avsenderen i bunnteksten (LV-U102). */
+const LOGOENS_EIER = 'Oslo kommune';
 
 /** Byggherrens brev får Oslo kommunes logo, totalentreprenørens ikke (LV-U25, LV-U26). */
 const MED_LOGO: Record<Avsender, boolean> = { BH: true, TE: false };
 
-/** Bredden logoen settes i, omtrent 30 mm, øverst til venstre på første side. */
-const LOGOBREDDE = 85;
+/** Bredden logoen settes i, omtrent 20 mm, øverst til høyre på første side (LV-U102). */
+const LOGOBREDDE = 57;
 
 type Logo = {
   fil: string;
@@ -175,13 +219,16 @@ function logo(): Logo {
 /** Høyden logoen tar øverst på første side. */
 const logohoeyde = () => (LOGOBREDDE * logo().hoeydeISvg) / logo().breddeISvg;
 
-/** Logoen øverst til venstre, fylt med evenodd som i SVG-en. */
+/**
+ * Logoen øverst til høyre, fylt med evenodd som i SVG-en. Stiene når høyrekanten av
+ * `viewBox`, så den synlige høyrekanten står i høyremargen.
+ */
 function tegnLogo(side: PDFPage): void {
   const { breddeISvg, stier, farge } = logo();
   for (const sti of stier)
     side.pushOperators(
       ...drawSvgPath(sti, {
-        x: MARG,
+        x: A4[0] - MARG - LOGOBREDDE,
         y: A4[1] - MARG,
         scale: LOGOBREDDE / breddeISvg,
         color: rgb(...farge),
@@ -281,16 +328,33 @@ function reserver(): Skrift[] {
  * mellomrommene gjelder det laveste kodepunktet i skriften.
  */
 function brevskrift(navn: Skriftnavn): Skrift {
-  const s = les(SKRIFTER[navn].fil(), SKRIFTER[navn].delmengde);
+  const oppgitt: { fil: () => URL; fet?: () => URL; delmengde: boolean } = SKRIFTER[navn];
+  const s = les(oppgitt.fil(), oppgitt.delmengde);
+  const fet = oppgitt.fet && les(oppgitt.fet(), oppgitt.delmengde);
   const tillatt = skriftenesKodepunkter();
-  const medGlyf = new Map<number, number[]>();
-  for (const kode of [...s.tegnsett.characterSet].sort((a, b) => a - b)) {
-    if (!tillatt.has(kode)) continue;
-    const glyf = s.tegnsett.glyphForCodePoint(kode).id;
-    medGlyf.set(glyf, [...(medGlyf.get(glyf) ?? []), kode]);
-  }
+  const glyfene = (skrift: Skriftfil) => {
+    const medGlyf = new Map<number, number[]>();
+    for (const kode of [...skrift.tegnsett.characterSet].sort((a, b) => a - b)) {
+      if (!tillatt.has(kode)) continue;
+      const glyf = skrift.tegnsett.glyphForCodePoint(kode).id;
+      medGlyf.set(glyf, [...(medGlyf.get(glyf) ?? []), kode]);
+    }
+    return medGlyf;
+  };
+  const medGlyf = glyfene(s);
+  // Valget av skrift per tegn gjøres med den vanlige varianten, så den fete må sette de samme
+  // tegnene og dele glyfer på samme måte; ellers gir lesingen tilbake et annet tegn.
+  if (
+    fet &&
+    !isDeepStrictEqual(
+      [...medGlyf.values()].map(String).sort(),
+      [...glyfene(fet).values()].map(String).sort()
+    )
+  )
+    throw new Error(`den fete varianten av ${s.fil} setter ikke de samme tegnene`);
   return {
     ...s,
+    ...(fet ? { fet } : {}),
     setter: (kode, brukte) => {
       if (!tillatt.has(kode) || !s.tegnsett.hasGlyphForCodePoint(kode)) return false;
       const alle = medGlyf.get(s.tegnsett.glyphForCodePoint(kode).id)!;
@@ -415,7 +479,8 @@ export function kontrollerSkrifter(): void {
     if (!reserver()[0].setter(MYKT_BINDESTREK))
       throw new Error('den første reserveskriften har ikke myk bindestrek');
     for (const navn of skriftnavn)
-      for (const s of skrifter(navn)) fontkitMedBindestrek.create(s.bytes);
+      for (const s of skrifter(navn))
+        for (const b of [s.bytes, ...(s.fet ? [s.fet.bytes] : [])]) fontkitMedBindestrek.create(b);
   } catch (feil) {
     throw new Error(`Skriftene til brev-PDF-en kan ikke brukes: ${(feil as Error).message}`);
   }
@@ -521,23 +586,27 @@ function linjer(
  *
  * @throws TegnUtenforSkriften når skriftene mangler et tegn eller tegnet er usynlig (unntatt
  *   mykt bindestrek), i stedet for å sette en tom glyf eller et mellomrom
+ *
+ * Uten `setting` settes brevet slik brev fra avsenderen settes nå. Et frosset brev får
+ * settingen fra `settingForProfil`.
  */
 export async function skrivBrevPdf(
   innhold: string | Gjengivelsesdel[],
   tittel: string,
   tidspunkt: Date,
   avsender: Avsender,
-  hode?: BrevhodePdf
+  hode?: BrevhodePdf,
+  setting?: Brevsetting
 ): Promise<Uint8Array> {
-  if (!Object.hasOwn(BREVSKRIFT, avsender))
-    throw new Error(`Brevet har avsenderen ${String(avsender)}, som ikke har noen brevskrift`);
-  return settBrevPdf(innhold, tittel, tidspunkt, BREVSKRIFT[avsender], MED_LOGO[avsender], hode);
+  return settBrevPdf(innhold, tittel, tidspunkt, setting ?? gjeldendeSetting(avsender), hode);
 }
 
 /** En linje i hodet. Dempet er en ledetekst eller en opplysning under hovedlinjen. */
 export interface Hodelinje {
   tekst: string;
   dempet?: boolean;
+  /** Mottakerens organisasjon, lett fremhevet (LV-U102). */
+  fet?: boolean;
 }
 
 export interface Referansefelt {
@@ -562,7 +631,30 @@ export interface BrevhodePdf {
   /** Navnet på plassen til underskriften, til underskriverne bygges (#818). */
   underskrift: Hodelinje[];
   kopi: string[];
+  /**
+   * Bunnteksten på hver side (LV-U102): avsenderens organisasjon, postadressen, som står tom
+   * til den lagres (#2937), og dokumentreferansen.
+   */
+  bunntekst: { avsender: string; adresse: string[]; referanse: string };
 }
+
+/**
+ * Kolonnene i bunnteksten: avsenderen, med eieren av logoen under når brevet har den,
+ * postadressen og dokumentreferansen med sidetallet. Uten `sidetall` står alle sifrene, så
+ * tegnene kan velges skrift for før sidene er telt.
+ */
+const bunntekstlinjene = (
+  hode: BrevhodePdf,
+  medLogo: boolean,
+  sidetall?: { side: number; av: number }
+): string[][] => [
+  [hode.bunntekst.avsender, ...(medLogo ? [LOGOENS_EIER] : [])],
+  hode.bunntekst.adresse,
+  [
+    hode.bunntekst.referanse,
+    sidetall ? `Side ${sidetall.side} av ${sidetall.av}` : 'Side 0123456789 av',
+  ],
+];
 
 const feltlinjer = (felt: Referansefelt | null): Hodelinje[] =>
   felt ? [{ tekst: felt.etikett, dempet: true }, ...felt.verdier.map((tekst) => ({ tekst }))] : [];
@@ -593,7 +685,8 @@ export const sluttlinjene = (hode: BrevhodePdf): string[] => [
 /**
  * Skriften og filene et brev fra avsenderen settes med: brevskriften, reserveskriftene og,
  * for byggherren, logoen, hver med sha256 av bytene PDF-en lages av. Oppdraget fryser den
- * (`brevprofil` i `lagOppdrag`), og `brevdokument` lager ikke PDF-en når den ikke er lik, så
+ * (`brevprofil` i `lagOppdrag`), og `brevdokument` lager PDF-en med skriften i den, og ikke
+ * når serveren mangler en av filene (`settingForProfil`), så
  * den nedlastede PDF-en blir lik den leverte (LV-U26, oppdragsgiver 07.11 i #1177).
  */
 export interface Brevprofil {
@@ -602,40 +695,66 @@ export interface Brevprofil {
   filer: Record<string, string>;
 }
 
-const profiler = new Map<Avsender, Brevprofil>();
+/** Hvordan et brev settes: skriften, om hodet har fet skrift, og om brevet har logoen. */
+export interface Brevsetting {
+  skrift: Skriftnavn;
+  medFet: boolean;
+  medLogo: boolean;
+}
 
-export function brevprofil(avsender: Avsender): Brevprofil {
+const profilen = ({ skrift, medFet, medLogo }: Brevsetting): Brevprofil => {
+  const [brevets, ...resten] = skrifter(skrift);
+  const filer = [
+    brevets,
+    ...(medFet && brevets.fet ? [brevets.fet] : []),
+    ...resten,
+    ...(medLogo ? [logo()] : []),
+  ];
+  return { skrift, filer: Object.fromEntries(filer.map((f) => [f.fil, f.sum])) };
+};
+
+const gjeldendeSetting = (avsender: Avsender): Brevsetting => {
   if (!Object.hasOwn(BREVSKRIFT, avsender))
     throw new Error(`Brevet har avsenderen ${String(avsender)}, som ikke har noen brevskrift`);
+  const skrift = BREVSKRIFT[avsender];
+  return { skrift, medFet: 'fet' in SKRIFTER[skrift], medLogo: MED_LOGO[avsender] };
+};
+
+const profiler = new Map<Avsender, Brevprofil>();
+
+/** Profilen et brev fra avsenderen fryses med nå. */
+export function brevprofil(avsender: Avsender): Brevprofil {
   let profil = profiler.get(avsender);
-  if (!profil) {
-    const skrift = BREVSKRIFT[avsender];
-    const filer = [...skrifter(skrift), ...(MED_LOGO[avsender] ? [logo()] : [])];
-    profil = {
-      skrift,
-      filer: Object.fromEntries(filer.map((f) => [f.fil, f.sum])),
-    };
-    profiler.set(avsender, profil);
-  }
+  if (!profil) profiler.set(avsender, (profil = profilen(gjeldendeSetting(avsender))));
   return profil;
 }
 
-/** Sann når profilen er den brev fra avsenderen settes med nå. */
-export const sammeBrevprofil = (profil: unknown, avsender: Avsender): boolean =>
-  isDeepStrictEqual(profil, brevprofil(avsender));
+/**
+ * Settingen til et brev frosset med `profil`, når serveren har de samme filene: den gjeldende,
+ * eller en tidligere skrift for avsenderen, og hodet uten fet skrift når profilen er fra før den
+ * (LV-U26, LV-U101). `null` når profilen ikke er en av dem.
+ */
+export function settingForProfil(profil: unknown, avsender: Avsender): Brevsetting | null {
+  const { medLogo } = gjeldendeSetting(avsender);
+  for (const skrift of FROSNE_SKRIFTER[avsender])
+    for (const medFet of 'fet' in SKRIFTER[skrift] ? [true, false] : [false]) {
+      const setting = { skrift, medFet, medLogo };
+      if (isDeepStrictEqual(profil, profilen(setting))) return setting;
+    }
+  return null;
+}
 
 /**
- * Brevet som PDF i skriften `brevskrift`, med eller uten logoen, som `skrivBrevPdf`.
- * Tegntabellen prøver hver skrift.
+ * Brevet som PDF med settingen `setting`, som `skrivBrevPdf`. Tegntabellen prøver hver skrift.
  */
 export async function settBrevPdf(
   innhold: string | Gjengivelsesdel[],
   tittel: string,
   tidspunkt: Date,
-  brevskrift: Skriftnavn,
-  medLogo: boolean,
+  setting: Brevsetting,
   hode?: BrevhodePdf
 ): Promise<Uint8Array> {
+  const { skrift: brevskrift, medFet, medLogo } = setting;
   const { stoerrelse } = SKRIFTER[brevskrift];
   const pdf = await PDFDocument.create();
   pdf.setTitle(tittel);
@@ -652,8 +771,9 @@ export async function settBrevPdf(
         ? del.map((rad) => rad.map(normaliser))
         : { ...del, partstekst: normaliser(del.partstekst) }
   );
+  const bunn = hode ? bunntekstlinjene(hode, medLogo) : [];
   const hodelinjer = hode ? [...hodelinjene(hode), ...sluttlinjene(hode)] : [];
-  const tegn = [...hodelinjer.map(normaliser), ...deler]
+  const tegn = [...hodelinjer.map(normaliser), ...bunn.flat().map(normaliser), ...deler]
     .map((del) =>
       typeof del === 'string'
         ? del
@@ -666,16 +786,15 @@ export async function settBrevPdf(
   const brukte = new Set([...tegn].map((t) => t.codePointAt(0)!));
   const brukt = new Set(loep(tegn, brevskrift, brukte).map((l) => l.skrift));
   // En skrift som ikke brukes, bygges ikke inn, så brev uten reservetegn er uendret.
-  const innbygd = await Promise.all(
-    skrifter(brevskrift).map((s, i) =>
-      brukt.has(i)
-        ? pdf.embedFont(s.bytes, { subset: s.delmengde, features: UTEN_SUBSTITUSJON })
-        : null
-    )
-  );
-  const settes = (t: string, str = stoerrelse) =>
+  const bygg = (s: Skriftfil) =>
+    pdf.embedFont(s.bytes, { subset: s.delmengde, features: UTEN_SUBSTITUSJON });
+  const alle = skrifter(brevskrift);
+  const innbygd = await Promise.all(alle.map((s, i) => (brukt.has(i) ? bygg(s) : null)));
+  // Den fete står bare i hodet og bunnteksten.
+  const fet = hode && medFet && alle[0].fet && brukt.has(0) ? await bygg(alle[0].fet) : null;
+  const settes = (t: string, str = stoerrelse, medFetSkrift = false) =>
     loep(t, brevskrift, brukte).map((l) => {
-      const skrift = innbygd[l.skrift]!;
+      const skrift = (l.skrift === 0 && medFetSkrift && fet) || innbygd[l.skrift]!;
       return { ...l, skrift, bredde: skrift.widthOfTextAtSize(l.tekst, str) };
     });
   const bredder = new Map<string, number>();
@@ -684,27 +803,53 @@ export async function settBrevPdf(
     if (b === undefined) bredder.set(t, (b = settes(t).reduce((sum, l) => sum + l.bredde, 0)));
     return b;
   };
-  const maalIStoerrelse = (str: number) => (t: string) =>
-    str === stoerrelse ? maal(t) : settes(t, str).reduce((sum, l) => sum + l.bredde, 0);
+  const maalMed =
+    (str: number, medFetSkrift = false) =>
+    (t: string) =>
+      str === stoerrelse && !medFetSkrift
+        ? maal(t)
+        : settes(t, str, medFetSkrift).reduce((sum, l) => sum + l.bredde, 0);
   const bredde = A4[0] - 2 * MARG;
   const linjehoeyde = stoerrelse * LINJEHOEYDE;
+  // Bunnteksten står under en linje nederst på hver side, og teksten slutter en linje over den.
+  const fotstoerrelse = stoerrelse * FOT;
+  const fotlinjehoeyde = fotstoerrelse * LINJEHOEYDE;
+  const fotbredde = (bredde - 4 * stoerrelse) / 3;
+  /** Kolonnene i bunnteksten, brutt i linjer. Organisasjonen står fet, resten dempet. */
+  const fotkolonner = (sidetall?: { side: number; av: number }) =>
+    hode
+      ? bunntekstlinjene(hode, medLogo, sidetall).map((kolonne, i) =>
+          kolonne.flatMap((tekst, j) => {
+            const stil = { str: fotstoerrelse, dempet: j > 0 || i > 0, fet: i === 0 && j === 0 };
+            return linjer(normaliser(tekst), fotbredde, maalMed(fotstoerrelse, stil.fet)).map(
+              (l) => ({ ...l, stil })
+            );
+          })
+        )
+      : [];
+  // Bunnteksten er like høy som den høyeste kolonnen, og den siste linja står i bunnmargen.
+  const fotlinjer = Math.max(1, ...fotkolonner().map((k) => k.length));
+  const fotlinje = MARG + (fotlinjer - 1) * fotlinjehoeyde;
+  const fotstrek = fotlinje + fotlinjehoeyde;
+  const nederst = hode ? fotstrek + linjehoeyde : MARG;
 
   let side = pdf.addPage([...A4]);
   let y = A4[1] - MARG;
   if (medLogo) {
     tegnLogo(side);
-    y -= logohoeyde() + stoerrelse * LINJEHOEYDE * 2;
+    // Uten hodet, i et brev eldre enn det, står teksten under logoen.
+    if (!hode) y -= logohoeyde() + 2 * linjehoeyde;
   }
   const nyLinje = (antall = 1) => {
-    if (y - (antall - 1) * linjehoeyde < MARG) {
+    if (y - (antall - 1) * linjehoeyde < nederst) {
       side = pdf.addPage([...A4]);
       y = A4[1] - MARG;
     }
   };
-  type Stil = { str: number; dempet: boolean };
-  const BROED: Stil = { str: stoerrelse, dempet: false };
+  type Stil = { str: number; dempet: boolean; fet: boolean };
+  const BROED: Stil = { str: stoerrelse, dempet: false, fet: false };
   const tegnLoep = (t: string, x: number, stil = BROED) => {
-    for (const l of settes(t, stil.str)) {
+    for (const l of settes(t, stil.str, stil.fet)) {
       side.drawText(l.tekst, {
         x,
         y,
@@ -730,20 +875,28 @@ export async function settBrevPdf(
   };
   const tegnLinje = (tekst: string) => tegnLinjer(linjer(tekst, bredde, maal), MARG);
   const bryt = (l: Hodelinje, b: number, str = stoerrelse): Linje[] => {
-    const stil = { str, dempet: l.dempet === true };
+    const stil = { str, dempet: l.dempet === true, fet: l.fet === true };
     return normaliser(l.tekst)
       .split('\n')
-      .flatMap((del) => linjer(del, b, maalIStoerrelse(str)))
+      .flatMap((del) => linjer(del, b, maalMed(str, stil.fet)))
       .map((linje) => ({ ...linje, stil }));
   };
   const tegnHodelinjer = (felt: Hodelinje[], str = stoerrelse, x = MARG) => {
     for (const l of felt) tegnLinjer(bryt(l, bredde - (x - MARG), str), x);
   };
+  const tegnStrek = (hoeyde: number) =>
+    side.drawLine({
+      start: { x: MARG, y: hoeyde },
+      end: { x: A4[0] - MARG, y: hoeyde },
+      thickness: STREK,
+      color: STREKFARGE,
+    });
+  const mellomrom = 2 * stoerrelse;
+  const kolonnebredde = (antall: number) => (bredde - (antall - 1) * mellomrom) / antall;
   const tegnReferanselinjen = (felt: BrevhodePdf['referanser']) => {
-    const mellomrom = 2 * stoerrelse;
-    const kolonnebredde = (bredde - (felt.length - 1) * mellomrom) / felt.length;
-    const kolonner = felt.map((f) => feltlinjer(f).flatMap((l) => bryt(l, kolonnebredde)));
-    const plassPaaEnSide = Math.floor((A4[1] - 2 * MARG) / linjehoeyde) + 1;
+    const kb = kolonnebredde(felt.length);
+    const kolonner = felt.map((f) => feltlinjer(f).flatMap((l) => bryt(l, kb)));
+    const plassPaaEnSide = Math.floor((A4[1] - MARG - nederst) / linjehoeyde) + 1;
     nyLinje(Math.min(Math.max(...kolonner.map((k) => k.length)), plassPaaEnSide));
     const topp = y;
     const startside = side;
@@ -758,7 +911,7 @@ export async function settBrevPdf(
         side.pushOperators(
           PDFOperator.of(PDFOperatorNames.MarkedContentPoint, [PDFName.of(HODEFELT)])
         );
-      tegnLinjer(linjene, MARG + i * (kolonnebredde + mellomrom));
+      tegnLinjer(linjene, MARG + i * (kb + mellomrom));
       tegnet = true;
       if (side === startside) bunn = Math.min(bunn, y);
     }
@@ -786,21 +939,24 @@ export async function settBrevPdf(
     }
   };
   if (hode) {
-    if (medLogo) {
-      // Avsenderen står til høyre for logoen, midt på den i høyden.
-      const etterLogoen = y;
-      const topp = A4[1] - MARG;
-      y = topp - logohoeyde() / 2 + (hode.avsender.length * linjehoeyde) / 2 - stoerrelse;
-      tegnHodelinjer(hode.avsender, stoerrelse, MARG + LOGOBREDDE + 2 * stoerrelse);
-      y = etterLogoen;
-    } else {
-      tegnHodelinjer(hode.avsender);
-      y -= 2 * linjehoeyde;
-    }
-    tegnHodelinjer(hode.mottaker);
-    tegnLinje('');
+    // LV-U102: organisasjonen stor og fet øverst til venstre, og parten dempet og liten under.
+    // Linja står til venstre for logoen.
+    const navnestoerrelse = stoerrelse * NAVN;
+    y -= navnestoerrelse * 0.8;
+    const ved = medLogo ? LOGOBREDDE + mellomrom : 0;
+    for (const l of hode.avsender)
+      tegnLinjer(
+        l.dempet
+          ? bryt(l, bredde - ved, stoerrelse * SMAA)
+          : bryt({ ...l, fet: true }, bredde - ved, navnestoerrelse),
+        MARG
+      );
+    y = Math.min(y, A4[1] - MARG - (medLogo ? logohoeyde() : 0)) - linjehoeyde;
+    for (const l of hode.mottaker) tegnHodelinjer([l], l.dempet ? stoerrelse * SMAA : stoerrelse);
+    y -= linjehoeyde;
     tegnReferanselinjen(hode.referanser);
-    tegnLinje('');
+    tegnStrek(y + linjehoeyde / 4);
+    y -= linjehoeyde;
     tegnHodelinjer(hode.emne);
     if (hode.tittel) {
       const str = Math.round(stoerrelse * 1.45);
@@ -838,10 +994,34 @@ export async function settBrevPdf(
     tegnLinje('');
     tegnHodelinjer(hode.kopi.map((tekst, i) => ({ tekst, dempet: i === 0 })));
   }
+  if (hode) {
+    // LV-U102: bunnteksten er en artefakt etter ISO 32000-1, 14.8.2.2, og ikke en del av
+    // brevet, så lesingen tilbake hopper over den.
+    const sider = pdf.getPages();
+    for (const [n, s] of sider.entries()) {
+      side = s;
+      side.pushOperators(beginMarkedContent(ARTEFAKT));
+      tegnStrek(fotstrek);
+      const kolonner = fotkolonner({ side: n + 1, av: sider.length });
+      for (const [i, linjene] of kolonner.entries()) {
+        if (i > 0 && linjene.length)
+          side.pushOperators(
+            PDFOperator.of(PDFOperatorNames.MarkedContentPoint, [PDFName.of(HODEFELT)])
+          );
+        y = fotlinje;
+        for (const linje of linjene) {
+          if (linje.tekst) tegnLoep(linje.tekst, MARG + i * (fotbredde + mellomrom), linje.stil);
+          y -= fotlinjehoeyde;
+        }
+      }
+      side.pushOperators(endMarkedContent());
+    }
+  }
   await pdf.flush();
-  skrifter(brevskrift).forEach((s, i) => {
-    if (innbygd[i] && !s.delmengde && erOpenTypeMedCff(s.bytes)) somOpenTypeMedCff(pdf, innbygd[i]);
-  });
+  const hele = [...alle.map((s, i) => [s, innbygd[i]] as const), [alle[0].fet, fet] as const];
+  for (const [s, innbygget] of hele)
+    if (s && innbygget && !s.delmengde && erOpenTypeMedCff(s.bytes))
+      somOpenTypeMedCff(pdf, innbygget);
   return pdf.save({ useObjectStreams: false });
 }
 
@@ -914,8 +1094,11 @@ const referanse = (ordbok: string, navn: string) => {
   return Number(r[1]);
 };
 
-/** Teksten i PDF-en, side for side og én linje per `Tm`-høyde, med et delt ord satt sammen. */
-export function lesBrevPdf(pdf: Uint8Array): string {
+/**
+ * Teksten i PDF-en, side for side og én linje per `Tm`-høyde, med et delt ord satt sammen.
+ * Bunnteksten er merket som artefakt og er bare med når `artefakter` er sann.
+ */
+export function lesBrevPdf(pdf: Uint8Array, artefakter = false): string {
   const obj = objekter(pdf);
   const hent = (n: number) => {
     const o = obj.get(n);
@@ -939,6 +1122,7 @@ export function lesBrevPdf(pdf: Uint8Array): string {
   };
   const linjer: { tekst: string; delt: boolean }[] = [];
   let delt: 'ingen' | 'aapnet' | 'lest' = 'ingen';
+  let artefakt = false;
   for (const [, n] of barn.matchAll(/(\d+) 0 R/g)) {
     const side = hent(Number(n));
     if (!/\/Type \/Page\b/.test(side.ordbok)) throw new Error('PDF-en har sider i flere nivåer');
@@ -972,13 +1156,19 @@ export function lesBrevPdf(pdf: Uint8Array): string {
             throw new Error(`PDF-en har merket /${punkt} der det ikke hører hjemme`);
           forrige = null;
         } else if (merke !== undefined) {
-          if (merke !== DELT || delt !== 'ingen')
+          if ((merke !== DELT && merke !== ARTEFAKT) || delt !== 'ingen' || artefakt)
             throw new Error(`PDF-en har merket /${merke} der det ikke hører hjemme`);
-          delt = 'aapnet';
+          if (merke === ARTEFAKT) artefakt = true;
+          else delt = 'aapnet';
         } else if (slutt) {
-          if (delt !== 'lest') throw new Error('PDF-en har et delt ord uten tekst');
-          delt = 'ingen';
-        } else {
+          if (artefakt) {
+            artefakt = false;
+            forrige = null;
+          } else {
+            if (delt !== 'lest') throw new Error('PDF-en har et delt ord uten tekst');
+            delt = 'ingen';
+          }
+        } else if (!artefakt || artefakter) {
           if (!glyfer || hoeyde === null) throw new Error('Teksten har ingen skrift eller plass');
           if (hex.length % 4) throw new Error('Teksten har en glyf som ikke er to byte');
           let t = '';
@@ -1003,6 +1193,7 @@ export function lesBrevPdf(pdf: Uint8Array): string {
     }
   }
   if (delt !== 'ingen') throw new Error('PDF-en har et delt ord som ikke er avsluttet');
+  if (artefakt) throw new Error('PDF-en har en artefakt som ikke er avsluttet');
   return linjer
     .map((l) => (l.delt ? l.tekst : `${l.tekst}\n`))
     .join('')

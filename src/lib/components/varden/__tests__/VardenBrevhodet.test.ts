@@ -268,9 +268,10 @@ describe('brevhodet og en avvist sending (A2b i #1497)', () => {
       name: 'Svar på krav om vederlagsjustering i sak KOE-17',
     });
     const brevtittel = brev.getAttribute('aria-label');
-    expect(within(brev).getByRole('img', { name: 'Oslo kommune' }).parentElement).toHaveTextContent(
-      'Byggherre fra forhåndsvisningen'
-    );
+    // LV-U102: avsenderen står øverst til venstre og logoen øverst til høyre, i samme rad.
+    expect(
+      within(brev).getByRole('img', { name: 'Oslo kommune' }).closest('.topp')
+    ).toHaveTextContent('Byggherre fra forhåndsvisningen');
     expect(brev).toHaveTextContent('Entreprenør fra forhåndsvisningen');
     expect(brev).toHaveTextContent('v/ Jon Moen');
     expect(brev).toHaveTextContent('Prosjekt: Prosjekt fra forhåndsvisningen');

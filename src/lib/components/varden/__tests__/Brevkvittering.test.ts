@@ -42,6 +42,17 @@ async function vis(levering?: Leveringen) {
   });
 }
 
+describe('stempelet i kvitteringen', () => {
+  it('står over arket, ved lenken tilbake, og ikke på arket (LV-U102)', async () => {
+    await vis();
+    const stempel = screen.getByTestId('stempel');
+    expect(stempel).toHaveTextContent(/^Sendt \d/);
+    expect(screen.getByRole('article')).not.toContainElement(stempel);
+    expect(screen.getByRole('article')).not.toHaveTextContent('Sendt');
+    expect(screen.getAllByTestId('stempel')).toHaveLength(1);
+  });
+});
+
 describe('leveringen i kvitteringen', () => {
   it('står for seg som ikke bekreftet før leveringen er kvittert (D-3)', async () => {
     await vis({ levert: null, stanset: false });

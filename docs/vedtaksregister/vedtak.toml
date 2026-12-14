@@ -44546,6 +44546,55 @@ tekst = '''
 Hele brevet: Visningen viser den lagrede PDF-en for et levert brev.'''
 
 [[gruppe.vedtak]]
+id = "LV-U101"
+dato = 2026-12-14
+hvem = "oppdragsgiver"
+kilde = ["#2928"]
+klasse = "beslutning"
+designdel = "skriften i totalentreprenørens brev"
+sporsmal = '''
+Issuet #2928, ført etter designgjennomgangen av brevhodet 13.12, ber om Carlito i hele totalentreprenørens brev i stedet for Source Serif 4. Oppdragsgiver tok stilling da økta skulle bygge issuet, 14.12.'''
+valgt = "IBM Plex Sans"
+svar = '''
+Oppdragsgiver 14.12, ordrett: «Kan du gjennomføre #2928, men la oss velge IBM Plex Sans fremfor Carlito. Roboto er også aktuelt, men vi prøver IBM - litt mer karakter.»'''
+forhold = [{ art = "endrer", vedtak = "lv-u58" }]
+folge = '''
+Om størrelsen svarte oppdragsgiver 14.12 med spørsmålsverktøyet, ordrett: «Behold 11 pt (Anbefalt)». Alternativet sa at Oslo Sans står i 11 pt og IBM Plex Sans i 11,5 pt, så de ser like store ut, og at appens grensesnitt beholder 14 px. Bygges i #2928.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Carlito"
+forkastet = true
+tekst = '''
+Bruk Carlito i hele totalentreprenørens brev i stedet for Source Serif 4. Utelat Oslo-logoen. Kontroller lisens, innbygging i PDF og tegnstøtte.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "IBM Plex Sans"
+tekst = '''
+IBM Plex Sans i stedet for Carlito.'''
+
+[[gruppe.vedtak]]
+id = "LV-U102"
+dato = 2026-12-13
+hvem = "oppdragsgiver"
+kilde = ["#2928"]
+klasse = "design"
+bindende_i = ["lv-u88"]
+sporsmal = '''
+Designgjennomgangen av brevhodet 13.12 i Codex-samtalen om brevdesignet anbefalte alternativ 1. Alternativet står slik det ble ført i #2928.'''
+valgt = "1"
+svar = '''
+Oppdragsgiver 13.12 i Codex-samtalen, ordrett: «Ellers enig med alt 1, men selve brevteksten holder vi utenfor nå.» og «Enig i anbefalingen! Ber deg opprette issue. Inkluder også stempelet ut av selve arket, eksempelvis til verktøylinjen over brevet i appen.»'''
+forhold = [{ art = "endrer", vedtak = "lv-u90" }]
+folge = '''
+Endrer LV-U90 for plassen til avsenderen i byggherrens brev: øverst til venstre, med logoen øverst til høyre. Skriften i totalentreprenørens brev står i LV-U101. Bygges i #2928, og adressen i bunnteksten i #2937.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "1"
+anbefalt = true
+tekst = '''
+Avsenderens organisasjonsnavn står øverst til venstre på samme venstrekant som mottakeren og teksten, i 17 pt fet i PDF-en og en tilsvarende størrelse i visningen, med «Byggherren» eller «Totalentreprenøren» dempet under, ca. 10 pt. Rollen vises én gang hvis organisasjonsnavnet mangler. I byggherrens brev står Oslo-logoen øverst til høyre, med den synlige høyrekanten på linje med høyremargen, og Oslo kommune er tonet ned i bunnteksten. Totalentreprenørens brev har ingen logo. Mottakerens organisasjon er lett fremhevet, med eventuell kontaktperson og kontraktsrolle under. «Deres ref.», «Vår ref.» og «Dato» står i tre kolonner med ledetekst over verdi og en tynn linje under. En diskret bunntekst under en tynn linje har avsenderens virksomhet og postadresse, dokumentreferansen og «Side x av y» i PDF-en. «Sendt» med dato og klokkeslett står utenfor arket, i verktøylinjen over brevet i løsningen, og PDF-en er uten visningsstempelet.'''
+
+[[gruppe.vedtak]]
 id = "OV-U139"
 dato = 2026-12-11
 hvem = "oppdragsgiver"

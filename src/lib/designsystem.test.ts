@@ -89,6 +89,9 @@ const LENGDE = /(\d*\.?\d+)([a-z%]+)(?![\w-])/gi;
 const NOEKKELORD =
   /(?<![\w-])(xx-small|x-small|small|medium|large|x-large|xx-large|xxx-large|smaller|larger|math)(?![\w-])/g;
 
+/** Brevteksten hos byggherren og totalentreprenøren (system.md, «Typografi», LV-U101). */
+const BREVSTOERRELSER = ['11pt', '11.5pt'];
+
 /** Størrelsene i `font-size` og `font` som står utenfor skalaen, som «12.5px». */
 export function utenforSkalaen(css: string, skala: number[], brevfil = false): string[] {
   const funn: string[] = [];
@@ -101,7 +104,7 @@ export function utenforSkalaen(css: string, skala: number[], brevfil = false): s
     for (const [hel, tall, enhet] of egenskap === 'font' ? lengder.slice(-1) : lengder) {
       const tillatt =
         (enhet === 'px' && skala.includes(Number(tall))) ||
-        (brevfil && (hel === '11pt' || enhet === 'em'));
+        (brevfil && (BREVSTOERRELSER.includes(hel) || enhet === 'em'));
       if (!tillatt) funn.push(hel);
     }
     if (egenskap === 'font-size') funn.push(...[...del.matchAll(NOEKKELORD)].map((m) => m[1]));

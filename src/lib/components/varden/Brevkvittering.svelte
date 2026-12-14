@@ -6,6 +6,7 @@
   import { ChevronLeft } from 'lucide-svelte';
   import Brev from './Brev.svelte';
   import Knapp from './Knapp.svelte';
+  import Sendtstempel from './Sendtstempel.svelte';
   import Stansetlevering from './Stansetlevering.svelte';
   import type { Journalrad } from '#kjerne/typer.ts';
   import { sendtBrevhode, type Brevet, type Leveringen } from './lesing';
@@ -32,6 +33,7 @@
     <Knapp variant="lenke" onclick={ontilbake}>
       <ChevronLeft size={16} aria-hidden="true" />{BREVKONTROLL.tilbake(MOTTATT.saken)}
     </Knapp>
+    <Sendtstempel sendt={brev.registrert} />
   </div>
   <Brev
     avsender={brev.avsender}
@@ -42,7 +44,6 @@
     dato={dato(brev.registrert)}
     tittel={brev.brevtittel ?? ''}
     avsnitt={brev.avsnitt ?? []}
-    sendt={brev.registrert}
   />
   <p role="status">{tekst}</p>
   <!-- Sakskonteksten henter leveringen mens brevet venter på den, og endringen leses opp (#2856). -->
@@ -63,6 +64,14 @@
     max-width: var(--varden-ark);
     display: grid;
     gap: var(--spacing-3);
+  }
+
+  .tilbake {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-2);
   }
 
   p {

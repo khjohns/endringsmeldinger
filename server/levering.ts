@@ -23,8 +23,9 @@
  * (`KontraktsforkortelseMangler`, arbeidsvalget S2 A i #1497).
  *
  * `brevprofil` er skriften og summene av skrift- og logofilene brevet settes med
- * (`brevprofil` i `brevpdf.ts`). PDF-en lages bare når serveren har de samme filene, så den
- * nedlastede PDF-en blir lik den leverte (LV-U26, oppdragsgiver 07.11 i #1177). Et brev
+ * (`brevprofil` i `brevpdf.ts`). PDF-en lages med skriften i profilen, og bare når serveren har
+ * de samme filene, så den nedlastede PDF-en blir lik den leverte (LV-U26, oppdragsgiver 07.11 i
+ * #1177). Et brev
  * uten dokument har ingen profil.
  *
  * Vedleggene brevet binder, står bare i brevet, i `dokumentasjon` med ID-en, filnavnet
@@ -48,7 +49,7 @@ import {
   brevprofil,
   type Brevprofil,
   lesBrevPdf,
-  sammeBrevprofil,
+  settingForProfil,
   skrivBrevPdf,
   TegnUtenforSkriften,
 } from './brevpdf.ts';
@@ -178,15 +179,24 @@ function gjengiBrevhodet(brev: Oppdragsbrev): BrevhodePdf | string {
       'Oppdraget mangler brevhodet, eller hodet har ikke formen i formatet'
     );
   const ord = ordeneRundtTeksten(brev, rad, hode, deresRef);
+  const organisasjon = hode.mottaker.organisasjon;
   return {
     avsender: ord.avsender,
-    mottaker: ord.mottaker,
+    // LV-U102: mottakerens organisasjon er lett fremhevet.
+    mottaker: ord.mottaker.map((l, i) =>
+      i === 0 && !l.dempet && organisasjon && l.tekst === organisasjon ? { ...l, fet: true } : l
+    ),
     referanser: [ord.deres, ord.vaar, ord.dato],
     emne: ord.prosjekt ? [{ tekst: ord.prosjekt, dempet: true }] : [],
     tittel: tittel ?? null,
     hilsen: ord.hilsen,
     underskrift: ord.underskrift.map((tekst) => ({ tekst })),
     kopi: ord.kopi ? [ord.kopi.etikett, ...ord.kopi.verdier] : [],
+    bunntekst: {
+      avsender: (ord.avsender.find((l) => !l.dempet) ?? ord.avsender[0]).tekst,
+      adresse: [],
+      referanse: brev.merking,
+    },
   };
 }
 
@@ -286,7 +296,8 @@ export async function brevdokument(
   const navn = dokumentnavn(innhold, dokumentnoekkel);
   const brev = innhold.brev as Oppdragsbrev;
   if (!brev.brevtekst) throw new UgjengivbartBrev('Oppdraget har et dokument, men ingen brevtekst');
-  if (!sammeBrevprofil(brev.brevprofil, brev.avsender.part))
+  const setting = settingForProfil(brev.brevprofil, brev.avsender.part);
+  if (!setting)
     throw new UgjengivbartBrev(
       brev.brevprofil
         ? 'Skriften eller logoen er endret siden brevet ble sendt'
@@ -303,7 +314,8 @@ export async function brevdokument(
       tittel,
       new Date(brev.tidsstempel),
       brev.avsender.part,
-      typeof hode === 'string' ? undefined : hode
+      typeof hode === 'string' ? undefined : hode,
+      setting
     );
   } catch (feil) {
     if (feil instanceof TegnUtenforSkriften)

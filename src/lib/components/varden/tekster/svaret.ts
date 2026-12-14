@@ -406,6 +406,12 @@ export const USIKKERT_UTFALL = haerdet({
   proevIgjen: 'Prøv å sende igjen',
 });
 
+/** Brevet på arket (LV-U102). */
+export const BREVET = haerdet({
+  /** Eieren av logoen, under avsenderen i bunnteksten i byggherrens brev og logoens alternative tekst. */
+  logoensEier: 'Oslo kommune',
+});
+
 export const MOTTATT = haerdet({
   fra: (n: number, part: Part, d: string) => `Brev ${n} · ${part} · mottatt ${dato(d)} ${kl(d)}`,
   sendt: (d: string) => `Sendt herfra ${dato(d)} ${kl(d)}.`,
