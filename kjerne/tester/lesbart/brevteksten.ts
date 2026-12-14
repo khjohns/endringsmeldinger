@@ -207,7 +207,13 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'Partsopplysninger',
     'brevtekst',
-    'organisasjonsnummer organisasjonsform forretningsadresse postadresse epost telefon',
+    'organisasjonsnummer organisasjonsform epost telefon',
+    ['kommandoer/skriving.ts:frysOpplysningene'],
+  ],
+  [
+    'UfullstendigeOpplysninger',
+    'brevtekst',
+    'forretningsadresse postadresse',
     ['kommandoer/skriving.ts:frysOpplysningene'],
   ],
   ['Adresse', 'brevtekst', 'adresse postnummer poststed', ['kommandoer/skriving.ts:adressen']],
