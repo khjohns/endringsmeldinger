@@ -173,7 +173,7 @@ describe.skipIf(!TESTBASE_URL)(
       const saksti = `/api/kjerne/saker/${sakId}`;
       const teKopi = [{ navn: 'Ada Li', organisasjon: 'Kontroll AS' }];
       const bhKopi = [{ navn: 'Mia Berg', organisasjon: 'Tilsyn AS' }];
-      // LV-U101: driften fører opplysningene om partene, og de om avsenderen fryses med hodet.
+      // LV-U103: driften fører opplysningene om partene, og de om avsenderen fryses med hodet.
       const teOpplysninger = {
         organisasjonsnummer: '987654321',
         postadresse: { adresse: 'Postboks 9', postnummer: '0101', poststed: 'OSLO' },

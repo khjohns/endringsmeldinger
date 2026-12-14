@@ -1031,7 +1031,7 @@ export type UfullstendigeOpplysninger = Partial<
   }
 >;
 
-/** LV-U101: opplysningene om avsenderen, med `null` for hvert felt som mangler. */
+/** LV-U103: opplysningene om avsenderen, med `null` for hvert felt som mangler. */
 export const frysOpplysningene = (o: UfullstendigeOpplysninger | undefined): Partsopplysninger => ({
   organisasjonsnummer: o?.organisasjonsnummer ?? null,
   organisasjonsform: o?.organisasjonsform ?? null,
@@ -1043,7 +1043,7 @@ export const frysOpplysningene = (o: UfullstendigeOpplysninger | undefined): Par
 
 /**
  * LV-U88: journalraden eier en kopi av opplysningene fra konteksten. Fra format 4 fryses
- * opplysningene om avsenderen med hodet (LV-U101).
+ * opplysningene om avsenderen med hodet (LV-U103).
  */
 function frysBrevhode(hode: Brevhode | undefined, format: number): Brevhode {
   return {

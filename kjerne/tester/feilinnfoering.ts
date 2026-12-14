@@ -10969,7 +10969,7 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F2937a',
-    feilklasse: 'brevhodet fryses uten opplysningene om avsenderen (LV-U101, #2937)',
+    feilklasse: 'brevhodet fryses uten opplysningene om avsenderen (LV-U103, #2937)',
     fil: 'kjerne/kommandoer/skriving.ts',
     endringer: [
       ['...(format >= FORMAT_MED_PARTSOPPLYSNINGER', '...(format > FORMAT_MED_PARTSOPPLYSNINGER'],
@@ -10978,7 +10978,7 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F2937b',
-    feilklasse: 'postadressen fryses fra forretningsadressen (LV-U101, #2937)',
+    feilklasse: 'postadressen fryses fra forretningsadressen (LV-U103, #2937)',
     fil: 'kjerne/kommandoer/skriving.ts',
     endringer: [
       [
@@ -10994,7 +10994,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2937c',
     feilklasse:
-      'et brevhode i format 4 uten opplysningene om avsenderen er forstått (LV-U101, MM-U2, #2937)',
+      'et brevhode i format 4 uten opplysningene om avsenderen er forstått (LV-U103, MM-U2, #2937)',
     fil: 'kjerne/format/leser.ts',
     endringer: [
       [
@@ -11007,7 +11007,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2937d',
     feilklasse:
-      'sendingen godtas når opplysningene om avsenderen avviker fra forhåndsvisningen (MM-U58, LV-U101, #2937)',
+      'sendingen godtas når opplysningene om avsenderen avviker fra forhåndsvisningen (MM-U58, LV-U103, #2937)',
     fil: 'kjerne/kommandoer/skriving.ts',
     endringer: [["    return 'Opplysningene om avsenderen';", '    return null;']],
     mal: ['avviser sendingen og peker på feltet når Opplysningene om avsenderen avviker'],

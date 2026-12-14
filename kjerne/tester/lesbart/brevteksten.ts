@@ -187,7 +187,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['kommandoer/skriving.ts:avvikIBrevhodet'],
   ],
   ['Kopimottaker', 'brevtekst', 'navn organisasjon', ['kommandoer/skriving.ts:avvikIBrevhodet']],
-  // LV-U101: opplysningene om avsenderen fryses med hodet, og leseren kontrollerer formatet.
+  // LV-U103: opplysningene om avsenderen fryses med hodet, og leseren kontrollerer formatet.
   [
     'Brevhode',
     'brevtekst',

@@ -31,7 +31,7 @@ const frossetHode: Brevhode = {
   avsender: {
     organisasjon: 'Frosset entreprenør',
     navn: 'Per Moen',
-    // LV-U101: et brev i format 4 har opplysningene om avsenderen frosset med hodet.
+    // LV-U103: et brev i format 4 har opplysningene om avsenderen frosset med hodet.
     opplysninger: {
       organisasjonsnummer: '987654321',
       organisasjonsform: null,

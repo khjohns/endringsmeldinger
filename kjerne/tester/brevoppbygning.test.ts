@@ -15,7 +15,7 @@ const tittelopplysninger: Tittelopplysninger = {
   paaberopt_forhold: 'irregulaer_endring',
 };
 
-/** Brevet i format 3, uten opplysningene om avsenderen format 4 fryser i tillegg (LV-U101). */
+/** Brevet i format 3, uten opplysningene om avsenderen format 4 fryser i tillegg (LV-U103). */
 function somFormat3(brev: Journalrad): Journalrad {
   const data = { ...brev.data };
   if (data.brevhode) {

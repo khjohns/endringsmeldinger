@@ -37,7 +37,7 @@ const INGEN_OPPLYSNINGER = {
   telefon: null,
 };
 
-/** Raden slik den var lagret i et eldre format, uten opplysningene om avsenderen (LV-U101). */
+/** Raden slik den var lagret i et eldre format, uten opplysningene om avsenderen (LV-U103). */
 function utenOpplysninger(rad: Journalrad, format: number): Journalrad {
   const kopi = structuredClone(rad);
   delete (kopi.data.brevhode as Brevhode).avsender.opplysninger;
@@ -72,9 +72,9 @@ it('fryser manglende hodeopplysninger som null og en tom kopiliste (LV-U88)', ()
   });
 });
 
-// LV-U101: alle seks opplysningene om avsenderen fryses med hodet; issuet #2937: et sendt brev
+// LV-U103: alle seks opplysningene om avsenderen fryses med hodet; issuet #2937: et sendt brev
 // viser det samme etter en retting i innstillingene, og løsningen dikter ikke opp verdier.
-it('et sendt brev beholder opplysningene om avsenderen når prosjektinnstillingene rettes (LV-U101)', () => {
+it('et sendt brev beholder opplysningene om avsenderen når prosjektinnstillingene rettes (LV-U103)', () => {
   const innstillinger = structuredClone(OPPLYSNINGER);
   const rad = sak(undefined, undefined, undefined, innstillinger).send('TE', PAABEROPELSE);
   expect(rad.format).toBe(4);
@@ -85,7 +85,7 @@ it('et sendt brev beholder opplysningene om avsenderen når prosjektinnstillinge
   expect(lestBrev(rad).brevhode?.avsender).toEqual(OPPLYSNINGER.avsender);
 });
 
-it('fryser bare avsenderens opplysninger, ikke mottakerens (LV-U102)', () => {
+it('fryser bare avsenderens opplysninger, ikke mottakerens (LV-U104)', () => {
   const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE);
   expect(Object.keys((rad.data.brevhode as Brevhode).mottaker).sort()).toEqual([
     'navn',
@@ -94,7 +94,7 @@ it('fryser bare avsenderens opplysninger, ikke mottakerens (LV-U102)', () => {
   ]);
 });
 
-it('fryser en opplysning konteksten ikke har, som null (LV-U101)', () => {
+it('fryser en opplysning konteksten ikke har, som null (LV-U103)', () => {
   const uten = structuredClone(OPPLYSNINGER);
   uten.avsender.opplysninger = {
     postadresse: { adresse: 'Postboks 9' },
@@ -106,7 +106,7 @@ it('fryser en opplysning konteksten ikke har, som null (LV-U101)', () => {
   });
 });
 
-it('opplysningene om avsenderen i et eldre format, og et hode i format 4 uten dem, gjør saken ikke forstått (LV-U101, B-10, MM-U2)', () => {
+it('opplysningene om avsenderen i et eldre format, og et hode i format 4 uten dem, gjør saken ikke forstått (LV-U103, B-10, MM-U2)', () => {
   const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE);
   expect(lesJournal([structuredClone(rad)], KJERNE.leserformat)).toMatchObject([
     { art: 'dokument' },

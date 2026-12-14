@@ -54,7 +54,7 @@ export const FORMAT_MED_BREVOPPBYGNING = 2;
 export const FORMAT_MED_BREVHODE = 2;
 /** LV-U100: ordene rundt brevteksten og ledetekstene i punktene fryses med brevet. */
 export const FORMAT_MED_RAMMETEKST = 3;
-/** LV-U101: opplysningene om avsenderen fryses med brevhodet. */
+/** LV-U103: opplysningene om avsenderen fryses med brevhodet. */
 export const FORMAT_MED_PARTSOPPLYSNINGER = 4;
 
 /**
@@ -429,7 +429,7 @@ const ADRESSE: Skjema = {
     ]),
   ],
 };
-/** LV-U101: opplysningene om avsenderen i format 4, med null for det som mangler. */
+/** LV-U103: opplysningene om avsenderen i format 4, med null for det som mangler. */
 const PARTSOPPLYSNINGER: Skjema = objekt(
   {
     organisasjonsnummer: HODETEKST,
@@ -451,7 +451,7 @@ const PARTSOPPLYSNINGER: Skjema = objekt(
 
 /**
  * LV-U88: kildene til brevhodet i format 2, med tom liste og null for manglende opplysninger.
- * Avsenderens `opplysninger` står i format 4 og senere, og bare der (LV-U101, kontrollert i leseren).
+ * Avsenderens `opplysninger` står i format 4 og senere, og bare der (LV-U103, kontrollert i leseren).
  */
 export const BREVHODE: Skjema = objekt(
   {
