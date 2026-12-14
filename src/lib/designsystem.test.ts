@@ -89,10 +89,10 @@ const LENGDE = /(\d*\.?\d+)([a-z%]+)(?![\w-])/gi;
 const NOEKKELORD =
   /(?<![\w-])(xx-small|x-small|small|medium|large|x-large|xx-large|xxx-large|smaller|larger|math)(?![\w-])/g;
 
-/** Størrelsene i `font-size` og `font` som står utenfor skalaen, som «12.5px». */
 /** Brevteksten hos byggherren og totalentreprenøren (system.md, «Typografi», LV-U101). */
 const BREVSTOERRELSER = ['11pt', '11.5pt'];
 
+/** Størrelsene i `font-size` og `font` som står utenfor skalaen, som «12.5px». */
 export function utenforSkalaen(css: string, skala: number[], brevfil = false): string[] {
   const funn: string[] = [];
   for (const [, egenskap, verdi] of utenKommentarer(css).matchAll(

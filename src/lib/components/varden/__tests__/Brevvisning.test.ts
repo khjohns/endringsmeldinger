@@ -195,7 +195,7 @@ describe('Brevhodet', () => {
     (avsender, fra) => {
       brev({ avsender, brevhode: hodet });
       const bunn = screen.getByRole('article').querySelector('footer')!;
-      const [foerste, , siste] = bunn.querySelectorAll('p');
+      const [foerste, siste] = bunn.querySelectorAll('p');
       expect([...foerste.children].map((e) => e.textContent)).toEqual(fra);
       expect(siste).toHaveTextContent('K201-KOE-005-06');
     }

@@ -650,18 +650,8 @@ describe('PDF-en av brevet (#371 del 2)', () => {
       for (const t of tegn) {
         const fil = filer[skriftFor(t, brevskrift)];
         if (!fil) continue;
-        const skrift = Buffer.from(
-          fil.endsWith('.woff')
-            ? fraWoff(
-                readFileSync(
-                  new URL(
-                    `../../node_modules/@ibm/plex-sans/fonts/complete/woff/${fil}`,
-                    import.meta.url
-                  )
-                )
-              )
-            : readFileSync(new URL(`../skrift/${fil}`, import.meta.url))
-        );
+        const fila = readFileSync(new URL(`../skrift/${fil}`, import.meta.url));
+        const skrift = Buffer.from(fil.endsWith('.woff') ? fraWoff(fila) : fila);
         const iFila = glyfer(skrift);
         const fra = delmengder.filter((d) => d.kjennetegn === kjennetegn(skrift));
         expect(fra, `forutsetningen: brevet har én delmengde av ${fil}`).toHaveLength(1);
@@ -1120,6 +1110,27 @@ describe('brevhodet og bunnteksten (LV-U102)', () => {
       }
     }
   );
+
+  it('bryter en lang organisasjon i bunnteksten over flere linjer, over bunnmargen, i stedet for å kutte den', async () => {
+    const navn = 'Byggmester Hansen og Sønner Totalentreprise og Anleggsdrift AS';
+    const o = oppdragMedHode('TE');
+    o.brev.dokument.brevhode.avsender.organisasjon = navn;
+    const pdf = (await brevdokument({ ...o, brev: { ...o.brev, brevtekst: LANG } }, 'n')).innhold;
+    const sider = innhold(pdf);
+    const forekomster = (t: string) => t.replace(/\n/g, ' ').split(navn).length - 1;
+    expect(forekomster(lesBrevPdf(pdf)), 'forutsetningen: navnet står i hodet').toBe(1);
+    expect(forekomster(lesBrevPdf(pdf, true)), 'navnet helt i bunnteksten på hver side').toBe(
+      1 + sider.length
+    );
+    for (const stroem of sider) {
+      const bunnteksten = stroem.slice(stroem.indexOf('/Artifact BMC'));
+      const [fotlinja] = streker(bunnteksten);
+      const linjer = tekstene(bunnteksten);
+      expect(linjer.length, 'forutsetningen: navnet står på to linjer').toBeGreaterThan(3);
+      expect(linjer.every((t) => t.y >= 56 - 0.01 && t.y < fotlinja)).toBe(true);
+      expect(tekstene(utenBunnteksten(stroem)).every((t) => t.y > fotlinja)).toBe(true);
+    }
+  });
 });
 
 describe('brevprofilen fryser skriften og logoen med brevet (#1177, LV-U26)', () => {
@@ -1132,7 +1143,6 @@ describe('brevprofilen fryser skriften og logoen med brevet (#1177, LV-U26)', ()
       .update(readFileSync(new URL(sti, import.meta.url)))
       .digest('hex');
   const PAKKE = '../../node_modules/@oslokommune/punkt-assets/dist/';
-  const PLEX = '../../node_modules/@ibm/plex-sans/fonts/complete/woff/';
 
   it('byggherrens profil har Oslo Sans, også den fete, reserveskriftene og logoen fra pakken, med summen av filene', () => {
     expect(brevprofil('BH')).toEqual({
@@ -1151,8 +1161,8 @@ describe('brevprofilen fryser skriften og logoen med brevet (#1177, LV-U26)', ()
     expect(brevprofil('TE')).toEqual({
       skrift: 'plexSans',
       filer: {
-        'IBMPlexSans-Regular.woff': sum(`${PLEX}IBMPlexSans-Regular.woff`),
-        'IBMPlexSans-Bold.woff': sum(`${PLEX}IBMPlexSans-Bold.woff`),
+        'IBMPlexSans-Regular.woff': sum('../skrift/IBMPlexSans-Regular.woff'),
+        'IBMPlexSans-Bold.woff': sum('../skrift/IBMPlexSans-Bold.woff'),
         'NotoSans-Regular.ttf': sum('../skrift/NotoSans-Regular.ttf'),
         'NotoSansMath-Regular.ttf': sum('../skrift/NotoSansMath-Regular.ttf'),
       },

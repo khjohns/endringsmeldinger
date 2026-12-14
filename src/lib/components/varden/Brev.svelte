@@ -225,7 +225,6 @@
         <p>
           <b>{fra}</b>{#if avsender === 'BH'}<span class="part">{BREVET.logoensEier}</span>{/if}
         </p>
-        <p></p>
         <p>{merking ?? ''}</p>
       </footer>{/if}
   </article>
@@ -481,10 +480,10 @@
     font-weight: 400;
   }
   /* LV-U102: avsenderen og dokumentreferansen nederst, under en tynn linje, som i PDF-en. */
-  /* Referansen brytes ikke; på smal skjerm får den plassen den trenger. */
+  /* Referansen står omtrent under Dato og brytes ikke. Adressen får plass i midten med #2937. */
   .bunntekst {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(max-content, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(max-content, 1fr);
     gap: var(--spacing-3);
     margin-top: var(--spacing-10);
     padding-top: var(--spacing-3);
@@ -492,7 +491,7 @@
     color: var(--ink-3);
     font-size: calc(9em / 11);
     font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .bunntekst b {
     color: var(--ink);

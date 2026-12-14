@@ -153,10 +153,12 @@
       </div>
     {/key}
     <!-- I raden står «Sendt herfra» under arket. Ved siden av tråden står stempelet i verktøylinja. -->
-    {#if brev.avsnitt && iRaden}
-      <footer>
-        {MOTTATT.sendt(brev.registrert)}{#if hentPdf}{@render nedlasting()}{/if}
-      </footer>
+    {#if brev.avsnitt}
+      {#if iRaden}
+        <footer>
+          {MOTTATT.sendt(brev.registrert)}{#if hentPdf}{@render nedlasting()}{/if}
+        </footer>
+      {/if}
     {:else if brev.vedlegg.length || brev.ogsaaLagtTil.some((o) => o.vedlegg.length)}
       <footer>{REGISTRERT.utenTekst}</footer>
     {/if}

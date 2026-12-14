@@ -80,10 +80,8 @@ type Skrift = Skriftfil & {
   setter: (kode: number, brukte?: ReadonlySet<number>) => boolean;
 };
 
-const fraPakke = (pakke: string) => (fil: string) =>
-  pathToFileURL(createRequire(import.meta.url).resolve(`${pakke}/${fil}`));
-const fraPakken = fraPakke('@oslokommune/punkt-assets/dist');
-const fraPlex = fraPakke('@ibm/plex-sans/fonts/complete/woff');
+const fraPakken = (fil: string) =>
+  pathToFileURL(createRequire(import.meta.url).resolve(`@oslokommune/punkt-assets/dist/${fil}`));
 
 const lokal = (fil: string) => new URL(`./skrift/${fil}`, import.meta.url);
 
@@ -92,7 +90,8 @@ const lokal = (fil: string) => new URL(`./skrift/${fil}`, import.meta.url);
  * (`.interface-design/system.md`, «Typografi»), og den fete varianten til avsenderen og
  * mottakeren i hodet (LV-U102). Oslo Sans hentes fra `@oslokommune/punkt-assets`, med fast
  * versjon, og brukes bare i byggherrens brev, på grunn av lisensen (LV-U26). IBM Plex Sans
- * hentes fra `@ibm/plex-sans`, med fast versjon og lisensen i pakken (LV-U101). Plex står
+ * 2.0.0 ligger i `skrift/` med lisensen, ikke som pakke, fordi pakken sender telemetri til IBM
+ * ved installasjonen (LV-U101). Plex står
  * 5 % større enn Oslo Sans, så de ser like store ut. Source Serif 4 brukes bare for brev
  * frosset med den (LV-U58).
  *
@@ -107,8 +106,8 @@ const SKRIFTER = {
     delmengde: false,
   },
   plexSans: {
-    fil: () => fraPlex('IBMPlexSans-Regular.woff'),
-    fet: () => fraPlex('IBMPlexSans-Bold.woff'),
+    fil: () => lokal('IBMPlexSans-Regular.woff'),
+    fet: () => lokal('IBMPlexSans-Bold.woff'),
     stoerrelse: 11.5,
     delmengde: true,
   },
@@ -815,7 +814,22 @@ export async function settBrevPdf(
   // Bunnteksten står under en linje nederst på hver side, og teksten slutter en linje over den.
   const fotstoerrelse = stoerrelse * FOT;
   const fotlinjehoeyde = fotstoerrelse * LINJEHOEYDE;
-  const fotlinje = MARG + fotlinjehoeyde;
+  const fotbredde = (bredde - 4 * stoerrelse) / 3;
+  /** Kolonnene i bunnteksten, brutt i linjer. Organisasjonen står fet, resten dempet. */
+  const fotkolonner = (sidetall?: { side: number; av: number }) =>
+    hode
+      ? bunntekstlinjene(hode, medLogo, sidetall).map((kolonne, i) =>
+          kolonne.flatMap((tekst, j) => {
+            const stil = { str: fotstoerrelse, dempet: j > 0 || i > 0, fet: i === 0 && j === 0 };
+            return linjer(normaliser(tekst), fotbredde, maalMed(fotstoerrelse, stil.fet)).map(
+              (l) => ({ ...l, stil })
+            );
+          })
+        )
+      : [];
+  // Bunnteksten er like høy som den høyeste kolonnen, og den siste linja står i bunnmargen.
+  const fotlinjer = Math.max(1, ...fotkolonner().map((k) => k.length));
+  const fotlinje = MARG + (fotlinjer - 1) * fotlinjehoeyde;
   const fotstrek = fotlinje + fotlinjehoeyde;
   const nederst = hode ? fotstrek + linjehoeyde : MARG;
 
@@ -984,22 +998,19 @@ export async function settBrevPdf(
     // LV-U102: bunnteksten er en artefakt etter ISO 32000-1, 14.8.2.2, og ikke en del av
     // brevet, så lesingen tilbake hopper over den.
     const sider = pdf.getPages();
-    const kb = kolonnebredde(3);
     for (const [n, s] of sider.entries()) {
       side = s;
       side.pushOperators(beginMarkedContent(ARTEFAKT));
       tegnStrek(fotstrek);
-      const kolonner = bunntekstlinjene(hode, medLogo, { side: n + 1, av: sider.length });
+      const kolonner = fotkolonner({ side: n + 1, av: sider.length });
       for (const [i, linjene] of kolonner.entries()) {
         if (i > 0 && linjene.length)
           side.pushOperators(
             PDFOperator.of(PDFOperatorNames.MarkedContentPoint, [PDFName.of(HODEFELT)])
           );
         y = fotlinje;
-        for (const [j, tekst] of linjene.entries()) {
-          const stil = { str: fotstoerrelse, dempet: j > 0 || i > 0, fet: i === 0 && j === 0 };
-          const [linje] = linjer(normaliser(tekst), kb, maalMed(fotstoerrelse, stil.fet));
-          if (linje?.tekst) tegnLoep(linje.tekst, MARG + i * (kb + mellomrom), stil);
+        for (const linje of linjene) {
+          if (linje.tekst) tegnLoep(linje.tekst, MARG + i * (fotbredde + mellomrom), linje.stil);
           y -= fotlinjehoeyde;
         }
       }

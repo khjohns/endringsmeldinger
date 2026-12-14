@@ -157,8 +157,9 @@ Skriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevsk
     `@oslokommune/punkt-assets` og sjekkes ikke inn.
   - Totalentreprenørens brev står i IBM Plex Sans (`--font-brev`) i 11,5 pt
     ([LV-U101](../docs/plans/vedtak.md#lv-u101)). Plex står 5 % større enn Oslo Sans, så de
-    ser like store ut: x-høyden er 0,516 em mot 0,530, og tegnene er 7 % smalere. Filene hentes
-    fra `@ibm/plex-sans` og sjekkes ikke inn. Et brev frosset med Source Serif 4 lastes ned med
+    ser like store ut: x-høyden er 0,516 em mot 0,530, og tegnene er 7 % smalere. Filene er sjekket
+    inn med lisensen, i `server/skrift/` som woff og `src/lib/skrift/` som woff2, fordi pakken
+    `@ibm/plex-sans` sender telemetri til IBM ved installasjonen. Et brev frosset med Source Serif 4 lastes ned med
     den ([LV-U58](../docs/plans/vedtak.md#lv-u58)).
   - Tegn brevskriften mangler, står i Noto Sans og Noto Sans Math
     ([LV-U26](../docs/plans/vedtak.md#lv-u26)).
