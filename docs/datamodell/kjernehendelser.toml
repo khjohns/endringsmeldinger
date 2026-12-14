@@ -1,5 +1,5 @@
 # Hendelsestypene TS-kjernen skriver i `hendelse` (#320, B-10, B-17).
-# Kjernen skriver format 4 og leser format 1, 2, 3 og 4 (B-10).
+# Kjernen skriver format 3 og leser format 1, 2, 3 og 4 (B-10). Format 4 skrives fra neste utgivelse (#2937).
 #
 # Rett her, ikke i kjernehendelser.md. Den lages av
 #   /tmp/venv/bin/python docs/verktoy/datamodell.py
@@ -12,7 +12,7 @@
 #
 # `grunnlag` viser til vedtak i hovedplanen (3.1) eller avsnitt i designnotatet.
 
-format = 4
+format = 3
 
 # ---------------------------------------------------------------------------
 # Typene. Kolonnen `format` er satt på hver rad TS-kjernen skriver.
@@ -51,8 +51,8 @@ er null, og manglende kopimottakere gir en tom liste. Emnet er `brevtittel`. I f
 også ordene rundt brevteksten slik brevet viste dem (`rammetekst`, LV-U100): avsender- og
 mottakerlinjene, Deres ref., Vår ref. og datoen med ledetekstene, prosjektlinjen, hilsenen,
 underskriften og kopilisten, med null og tom liste der brevet ikke har dem. Et punkt med partens
-begrunnelse har ledeteksten over den (`ledetekst` i avsnittet). I format 4 fryses også
-opplysningene om avsenderen i `brevhode.avsender.opplysninger` (LV-U103): organisasjonsnummer,
+begrunnelse har ledeteksten over den (`ledetekst` i avsnittet). I format 4, som kjernen leser nå
+og skriver fra neste utgivelse, fryses også opplysningene om avsenderen i `brevhode.avsender.opplysninger` (LV-U103): organisasjonsnummer,
 organisasjonsform, forretningsadresse og postadresse med adresse, postnummer og poststed,
 e-post og telefon, med null for det som mangler. Mottakerens opplysninger fryses ikke (LV-U104).
 Registrert korrespondanse har typen: brev, e-post, møtereferat, eller notat

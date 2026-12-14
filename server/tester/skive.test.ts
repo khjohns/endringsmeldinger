@@ -210,18 +210,9 @@ describe.skipIf(!TESTBASE_URL)(
           prosjektnavn: 'Testmiljøet',
           kontraktsnavn: 'Ombygging',
           websak_saksnummer: '26/0042',
-          avsender: {
-            navn: 'Testbruker',
-            organisasjon: 'Bygg AS',
-            opplysninger: {
-              organisasjonsnummer: '987654321',
-              organisasjonsform: null,
-              forretningsadresse: null,
-              postadresse: { adresse: 'Postboks 9', postnummer: '0101', poststed: 'OSLO' },
-              epost: null,
-              telefon: null,
-            },
-          },
+          // B-10: kjernen skriver format 3, så serveren viser ikke opplysningene om avsenderen
+          // ennå, og kjernen fryser dem ikke (LV-U103, #2937).
+          avsender: { navn: 'Testbruker', organisasjon: 'Bygg AS' },
           mottaker: { navn: 'Per Vik', stilling: 'Prosjektleder', organisasjon: 'Byggherre AS' },
           kopi: teKopi,
         };
@@ -241,16 +232,15 @@ describe.skipIf(!TESTBASE_URL)(
         expect(naa.kropp.brevhode).toMatchObject({ mottaker: { navn: 'Anne Mo' }, kopi: [] });
         const bh = await hent(saksti, o.bh);
         expect(bh.kropp.brevhode).toMatchObject({
-          avsender: { organisasjon: 'Byggherre AS', opplysninger: { telefon: '21 80 21 80' } },
+          avsender: { organisasjon: 'Byggherre AS' },
           mottaker: { navn: 'Ola Mo', stilling: 'Anleggsleder', organisasjon: 'Bygg AS' },
           kopi: bhKopi,
         });
 
-        // #2937: et sendt brev viser det samme etter en retting av opplysningene.
-        await sett('Anne Mo', [], { postadresse: { adresse: 'Postboks 10', poststed: 'BERGEN' } });
         const journal = await journalen(sakId);
         expect(journal).toHaveLength(2);
         const rad = journal[1];
+        expect(rad.format).toBe(3);
         expect(brevhodeI(rad)).toEqual(kropp.brevhode);
         // LV-U100: ordene rundt brevteksten leses tilbake fra basen slik de ble frosset.
         const ramme = rammetekstI(rad);
@@ -380,9 +370,9 @@ describe.skipIf(!TESTBASE_URL)(
       // Journalen i basen: kjernens rader, med aktøren fra sesjonen.
       const journal = await journalen(sakId);
       expect(journal.map((r) => [r.versjon, r.event_type, r.format])).toEqual([
-        [1, 'sak_opprettet', 4],
-        [2, 'dokument_registrert', 4],
-        [3, 'dokument_registrert', 4],
+        [1, 'sak_opprettet', 3],
+        [2, 'dokument_registrert', 3],
+        [3, 'dokument_registrert', 3],
       ]);
       const [, g, v] = journal;
       expect(g.event_id).toBe(forhold.kropp.event_id);

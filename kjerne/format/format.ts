@@ -48,13 +48,16 @@ import {
 } from '../typer.ts';
 
 /** Formatversjonen kjernen skriver. Står i kolonnen `format`. */
-export const FORMAT = 4;
+export const FORMAT = 3;
 
 export const FORMAT_MED_BREVOPPBYGNING = 2;
 export const FORMAT_MED_BREVHODE = 2;
 /** LV-U100: ordene rundt brevteksten og ledetekstene i punktene fryses med brevet. */
 export const FORMAT_MED_RAMMETEKST = 3;
-/** LV-U103: opplysningene om avsenderen fryses med brevhodet. */
+/**
+ * LV-U103: opplysningene om avsenderen fryses med brevhodet. Kjernen leser format 4 i denne
+ * utgivelsen og skriver det fra den neste (B-10, #2937).
+ */
 export const FORMAT_MED_PARTSOPPLYSNINGER = 4;
 
 /**

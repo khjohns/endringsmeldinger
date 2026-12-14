@@ -1137,11 +1137,10 @@ function avvikIBrevhodet(vist: Brevhode | undefined, laget: Brevhode | undefined
   if (vist.websak_saksnummer !== laget.websak_saksnummer) return 'Saksnummeret i Websak';
   if (vist.avsender.navn !== laget.avsender.navn) return 'Avsenderens navn';
   if (vist.avsender.organisasjon !== laget.avsender.organisasjon) return 'Avsenderens organisasjon';
+  // LV-U103: opplysningene sammenliknes når kjernen fryser dem, fra format 4. I et eldre format
+  // fryses de ikke, og det serveren viste, står ikke i brevet.
   const [vistO, lagetO] = [vist.avsender.opplysninger, laget.avsender.opplysninger];
-  if (
-    (vistO && JSON.stringify(frysOpplysningene(vistO))) !==
-    (lagetO && JSON.stringify(frysOpplysningene(lagetO)))
-  )
+  if (lagetO && (!vistO || JSON.stringify(frysOpplysningene(vistO)) !== JSON.stringify(lagetO)))
     return 'Opplysningene om avsenderen';
   if (vist.mottaker.navn !== laget.mottaker.navn) return 'Mottakerens navn';
   if (vist.mottaker.stilling !== laget.mottaker.stilling) return 'Mottakerens stilling';

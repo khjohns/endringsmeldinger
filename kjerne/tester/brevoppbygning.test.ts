@@ -8,7 +8,16 @@ import { paaberoptForhold } from '../spor/forhold/tekst.ts';
 import { utledJournal } from '../utledning/utled.ts';
 import type { Avsnitt, Brevhode, Journalrad, Krav, Tittelopplysninger } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
-import { KOE_17, PAABEROPELSE, VEDERLAG_DELVIS, sak, sakMedKrav, svar, tekst } from './brevsak.ts';
+import {
+  KJERNE_I_FORMAT_4,
+  KOE_17,
+  PAABEROPELSE,
+  VEDERLAG_DELVIS,
+  sak,
+  sakMedKrav,
+  svar,
+  tekst,
+} from './brevsak.ts';
 
 const tittelopplysninger: Tittelopplysninger = {
   sak: KOE_17,
@@ -344,7 +353,7 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
 
   it('leser format 1, 2, 3 og 4, mens en eldre leser stopper ved et nyere format (B-10)', () => {
     const s = sak();
-    const nyest = s.send('TE', PAABEROPELSE);
+    const nyest = s.send('TE', PAABEROPELSE, false, KJERNE_I_FORMAT_4);
     expect(nyest.format).toBe(4);
     expect(les(nyest)).toMatchObject({ art: 'dokument' });
     expect(les(nyest, 3)).toMatchObject({ art: 'ukjent', grunn: 'format 4' });
