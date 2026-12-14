@@ -115,7 +115,7 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
     // LV-U102 og LV-U103: bunnteksten har avsenderens frosne postadresse mellom avsenderen og
     // referansen.
     const [, adressen] = brev.querySelectorAll('footer > p');
-    expect(adressen).toHaveTextContent(/^Postboks 9\s*0101 OSLO$/);
+    expect([...adressen.children].map((e) => e.textContent)).toEqual(['Postboks 9', '0101 OSLO']);
     expect(brev).not.toHaveTextContent(
       /Dagens|Prosjekt for nye brev|Frosset kontrakt|Prosjektleder/
     );
