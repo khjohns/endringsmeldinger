@@ -43,6 +43,7 @@
         noekkel: string;
         /** Id-en til kravposten i skjemaet. */
         anker: string;
+        /** Tom når posten ikke har en, som en frist uten nummer. Da står beskrivelsen i kanten. */
         betegnelse: string;
         beskrivelse: string;
         verdi: string;
@@ -110,8 +111,12 @@
             <ul class="poster">
               {#each p.poster as q (q.noekkel)}
                 <li class:trukket={q.trukket}>
-                  <a href={`#${q.anker}`} onclick={(e) => onpost?.(q.noekkel, e)}>
-                    <span class="betegnelse">{q.betegnelse}</span>
+                  <a
+                    href={`#${q.anker}`}
+                    class:uten-betegnelse={!q.betegnelse}
+                    onclick={(e) => onpost?.(q.noekkel, e)}
+                  >
+                    {#if q.betegnelse}<span class="betegnelse">{q.betegnelse}</span>{/if}
                     <span class="beskrivelse"
                       ><span class="visually-hidden">&nbsp;</span>{q.beskrivelse}</span
                     >
@@ -287,6 +292,9 @@
   .punkter > li.aktiv > .innhold > a {
     font-weight: 600;
   }
+  .poster a.uten-betegnelse {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
   .poster .beskrivelse {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -408,6 +416,9 @@
     align-items: baseline;
     min-height: 32px;
   }
+  :global(.formdrakt) .poster a.uten-betegnelse {
+    grid-template-columns: minmax(0, 1fr) fit-content(52%);
+  }
   :global(.formdrakt) .poster .beskrivelse {
     white-space: normal;
   }
@@ -471,6 +482,12 @@
     :global(.formdrakt) .verdi {
       grid-column: 2;
       text-align: left;
+    }
+    :global(.formdrakt) .poster a.uten-betegnelse {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    :global(.formdrakt) .uten-betegnelse .verdi {
+      grid-column: 1;
     }
   }
 </style>

@@ -768,6 +768,7 @@
         <Knapp
           variant="lenke"
           kompakt
+          dempet
           id={id(`endre-${p.noekkel}`)}
           aria-label={p.trukket ? FRISTKRAV.angreTrekk(navnet(p)) : FRISTKRAV.endreFrist(navnet(p))}
           onclick={() => (p.trukket ? trekk(p) : aapne(p))}
