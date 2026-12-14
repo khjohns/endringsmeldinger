@@ -381,7 +381,7 @@
   }
   :global(.formdrakt) .innhold {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    grid-template-columns: minmax(0, 1fr) fit-content(60%);
     align-items: baseline;
     column-gap: var(--spacing-2);
   }
@@ -389,6 +389,7 @@
     font-weight: 600;
   }
   :global(.formdrakt) .status {
+    grid-column: -2;
     text-align: right;
     font-size: 14px;
     font-variant-numeric: tabular-nums;

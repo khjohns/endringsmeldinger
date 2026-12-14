@@ -28,7 +28,6 @@
     /** Punktene i NS 8407, uten «pkt.». */
     hjemmel?: readonly string[];
     aktiv?: boolean;
-    /** ID-en til seksjonen, som panelet lenker til. */
     anker?: string;
     children: Snippet;
   } = $props();
