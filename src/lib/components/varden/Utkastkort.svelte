@@ -137,7 +137,7 @@
     gap: 0 var(--spacing-4);
     margin-top: var(--spacing-2);
     color: var(--ink-3);
-    font-size: 13px;
+    font-size: 12px;
   }
   .referansetekst {
     display: flex;
@@ -176,7 +176,7 @@
     border: 0;
   }
   .vederlagskrav .tittel {
-    font-size: clamp(22px, 2vw, 27px);
+    font-size: clamp(24px, 2vw, 27px);
     font-weight: 700;
     text-wrap: balance;
   }

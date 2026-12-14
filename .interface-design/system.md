@@ -57,9 +57,11 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   med en kantlinje til venstre, og spørsmålet selv står kort (#1391).
   Hver linje lenker til feltet sitt. Lagene skal komme fra kjernen (#1400).
 - **Demomerket** «Varden · eksperimentell visning» er nøytralt og bruker ikke utkastfargen.
-- **Skriften er Oslo Sans** (`--font-sans`). Grunnskalaen er 12, 14, 16, 20 og 24 px.
+- **Skriften er Oslo Sans** (`--font-sans`). Grunnskalaen er 12, 14, 16, 20 og 24 px, og overskriftstrinnene 18 og 27 px
+  (oppdragsgiver 13.12, #2913). Vakten i `designsystem.test.ts` leser skalaen fra setningen og
+  feiler for en størrelse utenfor den i `varden/`.
   Fra 1181 px har sporsiden 27 px overskrift med balansert linjedeling og høyst 535 px
-  linjebredde. Overskriftene over brevtråden, «Varsler og datoer» og «Tilknyttede krav»
+  linjebredde (`--varden-sportittel`). Overskriftene over brevtråden, «Varsler og datoer» og «Tilknyttede krav»
   er 18 px. Alle har vekt 700. 12 px er etiketter og metadata, 14 px er
   brødtekst og hjelpetekst, og 20 px er overskriftene. I skjemaene er labelen over et felt og
   spørsmålet over en gruppe valg 16 px, også i en tabellrad som er åpnet (oppdragsgiver 05.12,
@@ -159,6 +161,8 @@ Skriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevsk
   - Utdrag i brevtråden står i Oslo Sans 14 px. Andre sitater fra et brev står i
     avsenderens brevskrift og størrelse (#1659).
   - Begge brevskriftene har linjehøyde 1,6.
+  - Brevskriftene står utenfor skalaen for grensesnittet: 11 pt hos byggherren, og størrelser
+    i brevet som er relative til brevteksten (`em`), så de følger avsenderens skrift.
   - PDF-en som sendes, skal ha samme skrift og størrelse som forhåndsvisningen (#1652).
 - **Referansene i brevhodet står på faste plasser i én linje**, som i Oslo kommunes brevmal:
   Deres ref., Vår ref. og Dato i hver sin kolonne, med ledeteksten over verdien, også på smal
@@ -174,6 +178,10 @@ Skriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevsk
 
 - **4 px-rutenett** (`--spacing-1` til `--spacing-12`). Tett i sporoversikten og
   skjemaene, mer luft rundt brevteksten.
+- **Faste mål har navn i `theme.css`**: hodet over hver seksjon på sporsiden
+  (`--varden-seksjonshode`) og topplinja når panelet er felt inn, der stien og sporene står i
+  to rader (`--varden-topplinje-innfelt`). Kolonnebreddene i postlinja i vederlagskravet står
+  utenfor rutenettet, fordi de er tilpasset innholdet: oppgjørsformen, PNS og beløpet (#2913).
 - **Smal skjerm:** støttekolonnen legges under arbeidet under 1180 px, og panelet over
   arbeidet under 860 px, som i prototypene (#1461).
   En tabell ruller ikke vannrett. Under 720 px står navnet på raden over verdiene sine, så alle
@@ -210,14 +218,18 @@ sier, og står aldri alene. Før en ny farge prøves form og tekst (#1646).
   #2910, i stedet for den grønne flaten fra 30.11).
 - **En lys tone av primærfargen er det som gjelder**, bare i brevtråden: gjeldende krav eller
   påberopelse, gjeldende svar og et varsel som står alene. Datolinja sier «gjeldende …».
-  Brevnummeret står i fet skrift i primærfargen. I lys modus har gjeldende brev
-  den lyse grønntonen fra formstudien. Skillet på 1,15 måles mellom linjen
+  Brevnummeret står i fet skrift i primærfargen. Gjeldende brev har en egen tone
+  (`--flate-gjeldende`) som skiller seg fra valgt flate, hover og innfelte flater med minst 1,15,
+  i lys og mørk modus (oppdragsgiver 13.12, #2912). Skillet på 1,15 måles også mellom linjen
   (`--brevskille`) og flatene på begge sider av den. Tekst og fokus prøves fortsatt
   mot selve brevflaten. Streken til venstre viser hvilket brev som er åpnet.
 
 - **Utkast og interne ting** har `--draft`, `--draft-bg` og `--draft-border`, med
   stiplet kant. Det som ikke er sendt, skal aldri se sendt ut.
 - **Fokus** vises med `--control-focus` og `--control-focus-ring`.
+- **Treffet i søket i brevtråden** har `--soeketreff` og fet skrift, og skiller seg fra hvit og
+  gjeldende rad med minst 1,15. **Kanten på sekundærknappen** ved sporet er `--knappekant-sekundaer`
+  og holder 3:1 mot flaten (oppdragsgiver 13.12, #2912).
 - **Svak rød i brevkontrollen** (`--danger-bg` med rød kant til venstre) står bare ved virkningen av
   en handling som ikke kan gjøres om, som «Trekk saken», og ikke ellers i flaten. Teksten
   sier selv at handlingen ikke kan gjøres om (`kanIkkeGjoeresOm` i `Brevkontroll`; #1615). Trekket av påberopelsen og av hele kravet bruker den (#2013).

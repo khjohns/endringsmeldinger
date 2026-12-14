@@ -225,8 +225,8 @@
     cursor: pointer;
   }
   button :global(svg) {
-    width: 17px;
-    height: 17px;
+    width: 16px;
+    height: 16px;
     stroke-width: 1.6;
   }
   button:hover:enabled:not([aria-disabled='true']) {

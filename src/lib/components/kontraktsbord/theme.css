@@ -36,8 +36,9 @@
   --sperring-20: -0.01em;
   --sperring-24: -0.015em;
 
-  /* Høyden på topplinjen i Varden. */
+  /* Høyden på topplinjen i Varden, og med panelet felt inn, der stien og sporene står i to rader. */
   --mockup-topbar-height: 64px;
+  --varden-topplinje-innfelt: 100px;
 
   /* Varden: hovedkolonnen er like bred som brevet, omtrent et A4-ark (oppdragsgiver 30.10, #1391). */
   --varden-ark: 760px;
@@ -48,6 +49,9 @@
   /* Rommet mellom tråden og arket på sporsiden, og mellom skjemaet og panelet. */
   --varden-sporrom: clamp(48px, 7vw, 112px);
   --varden-kravpanel: min(var(--varden-skjemapanel), 35vw);
+  /* Sporsiden: linjebredden i overskriften, og høyden på hodet over hver seksjon. */
+  --varden-sportittel: 535px;
+  --varden-seksjonshode: 60px;
 }
 
 /* ══════════════════════════════════════════════════
@@ -166,9 +170,11 @@
   --danger-border: #e8b7b2;
   --success-bg: #e6f0ea;
   /* Brevtråden (system.md, «Farge som betyr noe»): den aktive tonen, en lys tone av --brand,
-     for det som gjelder (oppdragsgiver 30.11, #2560). */
-  --flate-gjeldende: #eff6f2;
-  --brevskille: #cbdcd4;
+     for det som gjelder (oppdragsgiver 30.11, #2560), ulik valgt flate (oppdragsgiver 13.12, #2912). */
+  --flate-gjeldende: #d6e8df;
+  --brevskille: #c4d7cd;
+  --soeketreff: #bfd9cc;
+  --knappekant-sekundaer: #537b75;
   --overlay-shadow-sm: 0 1px 3px rgba(30, 23, 36, 0.07), 0 1px 2px rgba(30, 23, 36, 0.04);
   --meny-skygge: 0 6px 20px rgba(30, 23, 36, 0.12);
 
@@ -229,6 +235,8 @@
   --success-bg: #17271e;
   --flate-gjeldende: #2a413b;
   --brevskille: #52645e;
+  --soeketreff: #3b5a52;
+  --knappekant-sekundaer: #a0b7b1;
   --overlay-shadow-sm: 0 1px 3px rgba(9, 9, 13, 0.4), 0 1px 2px rgba(9, 9, 13, 0.3);
   --meny-skygge: 0 6px 20px rgba(9, 9, 13, 0.5);
 

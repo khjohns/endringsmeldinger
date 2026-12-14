@@ -585,7 +585,7 @@
       max-width: 30%;
     }
     .innfelt .topplinje {
-      min-height: 100px;
+      min-height: var(--varden-topplinje-innfelt);
       row-gap: var(--spacing-3);
     }
     .innfelt .sporrad {

@@ -2099,7 +2099,7 @@
     border-radius: 9999px;
     background: var(--surface);
     color: var(--ink-2);
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: -0.02em;
     line-height: 1;
@@ -2343,7 +2343,7 @@
     padding-top: var(--spacing-3);
     border-top: var(--rule);
     color: var(--ink-3);
-    font-size: 13px;
+    font-size: 12px;
   }
   .melding.tom {
     display: none;

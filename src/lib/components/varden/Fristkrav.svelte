@@ -1215,7 +1215,7 @@
     gap: var(--spacing-1);
   }
   .klar-over dt {
-    font-size: 15px;
+    font-size: 16px;
     color: var(--ink);
   }
   .klar-over dd {

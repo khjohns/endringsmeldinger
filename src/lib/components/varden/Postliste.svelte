@@ -192,7 +192,7 @@
     border-radius: var(--r-innfelt);
   }
   h4 {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--ink);
   }

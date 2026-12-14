@@ -453,7 +453,7 @@
     font-variant-numeric: tabular-nums;
   }
   .navn {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
   }
   .merke {
