@@ -5,7 +5,7 @@ import { FORMAT_MED_RAMMETEKST } from '../format/format.ts';
 import { postadresselinjer } from '../frosset/brevhode.ts';
 import type { Brevhode, Journalrad, Partsopplysninger } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
-import { KJERNE_I_FORMAT_4, PAABEROPELSE, sak } from './brevsak.ts';
+import { PAABEROPELSE, sak } from './brevsak.ts';
 
 const OPPLYSNINGER: Brevhode = {
   prosjektnavn: 'Skolegården',
@@ -54,7 +54,7 @@ function lestBrev(rad: Journalrad) {
 
 it('fryser brevhodet i format 2 og leser det tilbake fra journalen (LV-U88)', () => {
   const s = sak(undefined, undefined, undefined, OPPLYSNINGER);
-  const rad = s.send('TE', PAABEROPELSE, false, KJERNE_I_FORMAT_4);
+  const rad = s.send('TE', PAABEROPELSE);
   expect(rad.format).toBeGreaterThanOrEqual(2);
   expect(rad.data.brevhode).toEqual(OPPLYSNINGER);
   const brev = lestBrev(rad);
@@ -63,7 +63,7 @@ it('fryser brevhodet i format 2 og leser det tilbake fra journalen (LV-U88)', ()
 });
 
 it('fryser manglende hodeopplysninger som null og en tom kopiliste (LV-U88)', () => {
-  const brev = lestBrev(sak().send('TE', PAABEROPELSE, false, KJERNE_I_FORMAT_4));
+  const brev = lestBrev(sak().send('TE', PAABEROPELSE));
   expect(brev.brevhode).toEqual({
     prosjektnavn: null,
     kontraktsnavn: null,
@@ -74,15 +74,18 @@ it('fryser manglende hodeopplysninger som null og en tom kopiliste (LV-U88)', ()
   });
 });
 
-// B-10: denne utgivelsen skriver format 3. Serveren viser opplysningene, men kjernen fryser dem
-// ikke, så sendingen godtas og brevet har hodet uten dem.
+// B-10: en kjerne som skriver format 3, fryser ikke opplysningene om avsenderen. En
+// forhåndsvisning med dem godtas, og brevet har hodet uten dem.
 it('i format 3 sendes brevet når forhåndsvisningen har opplysningene om avsenderen, og de fryses ikke (LV-U103, B-10)', () => {
+  const kjerne = { ...KJERNE, format: 3 };
   const s = sak(undefined, undefined, undefined, OPPLYSNINGER);
-  const vist = s.visRad('TE', PAABEROPELSE);
+  const vist = s.visRad('TE', PAABEROPELSE, kjerne);
   const brev = vist && forhaandsvistBrev(vist);
   if (!brev) expect.fail('Forutsetning: påberopelsen kan forhåndsvises');
-  expect(s.avvisning('TE', { ...PAABEROPELSE, ...brev, brevhode: OPPLYSNINGER })).toBeNull();
-  const rad = s.send('TE', PAABEROPELSE);
+  expect(
+    s.avvisning('TE', { ...PAABEROPELSE, ...brev, brevhode: OPPLYSNINGER }, kjerne)
+  ).toBeNull();
+  const rad = s.send('TE', PAABEROPELSE, false, kjerne);
   expect(rad.format).toBe(3);
   expect(lestBrev(rad).brevhode?.avsender).toEqual({ navn: 'Ada Lund', organisasjon: 'Bygg AS' });
 });
@@ -91,12 +94,7 @@ it('i format 3 sendes brevet når forhåndsvisningen har opplysningene om avsend
 // viser det samme etter en retting i innstillingene, og løsningen dikter ikke opp verdier.
 it('et sendt brev beholder opplysningene om avsenderen når prosjektinnstillingene rettes (LV-U103)', () => {
   const innstillinger = structuredClone(OPPLYSNINGER);
-  const rad = sak(undefined, undefined, undefined, innstillinger).send(
-    'TE',
-    PAABEROPELSE,
-    false,
-    KJERNE_I_FORMAT_4
-  );
+  const rad = sak(undefined, undefined, undefined, innstillinger).send('TE', PAABEROPELSE);
   expect(rad.format).toBe(4);
   const opplysninger = innstillinger.avsender.opplysninger!;
   opplysninger.postadresse!.adresse = 'Postboks 10';
@@ -106,12 +104,7 @@ it('et sendt brev beholder opplysningene om avsenderen når prosjektinnstillinge
 });
 
 it('fryser bare avsenderens opplysninger, ikke mottakerens (LV-U104)', () => {
-  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send(
-    'TE',
-    PAABEROPELSE,
-    false,
-    KJERNE_I_FORMAT_4
-  );
+  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE);
   expect(Object.keys((rad.data.brevhode as Brevhode).mottaker).sort()).toEqual([
     'navn',
     'organisasjon',
@@ -124,9 +117,7 @@ it('fryser en opplysning konteksten ikke har, som null (LV-U103)', () => {
   uten.avsender.opplysninger = {
     postadresse: { adresse: 'Postboks 9' },
   } as unknown as typeof uten.avsender.opplysninger;
-  const brev = lestBrev(
-    sak(undefined, undefined, undefined, uten).send('TE', PAABEROPELSE, false, KJERNE_I_FORMAT_4)
-  );
+  const brev = lestBrev(sak(undefined, undefined, undefined, uten).send('TE', PAABEROPELSE));
   expect(brev.brevhode?.avsender.opplysninger).toEqual({
     ...INGEN_OPPLYSNINGER,
     postadresse: { adresse: 'Postboks 9', postnummer: null, poststed: null },
@@ -134,12 +125,7 @@ it('fryser en opplysning konteksten ikke har, som null (LV-U103)', () => {
 });
 
 it('opplysningene om avsenderen i et eldre format, og et hode i format 4 uten dem, gjør saken ikke forstått (LV-U103, B-10, MM-U2)', () => {
-  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send(
-    'TE',
-    PAABEROPELSE,
-    false,
-    KJERNE_I_FORMAT_4
-  );
+  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE);
   expect(lesJournal([structuredClone(rad)], KJERNE.leserformat)).toMatchObject([
     { art: 'dokument' },
   ]);
@@ -160,7 +146,7 @@ it('opplysningene om avsenderen i et eldre format, og et hode i format 4 uten de
 it('et sendt brev beholder mottakeren og kopilisten når prosjektinnstillingene endres (LV-U88, MM-U57)', () => {
   const innstillinger = structuredClone(OPPLYSNINGER);
   const s = sak(undefined, undefined, undefined, innstillinger);
-  const rad = s.send('TE', PAABEROPELSE, false, KJERNE_I_FORMAT_4);
+  const rad = s.send('TE', PAABEROPELSE);
   Object.assign(innstillinger.mottaker, { navn: 'Ola Li', stilling: 'Byggeleder' });
   innstillinger.kopi[0].navn = 'Anne Li';
   innstillinger.kopi.pop();
@@ -170,12 +156,7 @@ it('et sendt brev beholder mottakeren og kopilisten når prosjektinnstillingene 
 });
 
 it('et sendt brev i format 2 uten brevhodet gjør saken ikke forstått (LV-U88, MM-U2)', () => {
-  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send(
-    'TE',
-    PAABEROPELSE,
-    false,
-    KJERNE_I_FORMAT_4
-  );
+  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE);
   expect(rad.format).toBeGreaterThanOrEqual(2);
   expect(lestBrev(rad).brevhode).toEqual(OPPLYSNINGER);
   const utenHode = utenOpplysninger(rad, rad.format!);
@@ -191,12 +172,12 @@ it('et sendt brev i format 2 uten brevhodet gjør saken ikke forstått (LV-U88, 
 
 it('avviser et brev når forhåndsvisningen mangler brevhodet (MM-U58)', () => {
   const s = sak(undefined, undefined, undefined, OPPLYSNINGER);
-  const rad = s.visRad('TE', PAABEROPELSE, KJERNE_I_FORMAT_4);
+  const rad = s.visRad('TE', PAABEROPELSE);
   const brev = rad && forhaandsvistBrev(rad);
   if (!brev?.brevhode) expect.fail('Forutsetning: påberopelsen har brevhode');
   delete brev.brevhode;
   expect(
-    vurder({ ...PAABEROPELSE, ...brev }, s.kontekst('TE'), s.journal, KJERNE_I_FORMAT_4, new Map())
+    vurder({ ...PAABEROPELSE, ...brev }, s.kontekst('TE'), s.journal, KJERNE, new Map())
   ).toMatchObject({
     godtatt: false,
     avvisning: { regel: 'ANNEN_BREVTEKST', melding: expect.stringContaining('Brevhodet') },
@@ -225,18 +206,16 @@ it.each<[string, (hode: Brevhode) => void]>([
   (felt, endre) => {
     const innstillinger = structuredClone(OPPLYSNINGER);
     const s = sak(undefined, undefined, undefined, innstillinger);
-    const vist = s.visRad('TE', PAABEROPELSE, KJERNE_I_FORMAT_4);
+    const vist = s.visRad('TE', PAABEROPELSE);
     const brev = vist && forhaandsvistBrev(vist);
     if (!brev) expect.fail('Forutsetning: påberopelsen kan forhåndsvises');
-    expect(s.avvisning('TE', { ...PAABEROPELSE, ...brev }, KJERNE_I_FORMAT_4)).toBeNull();
+    expect(s.avvisning('TE', { ...PAABEROPELSE, ...brev })).toBeNull();
     endre(innstillinger);
     // Ordene rundt brevteksten følger det nye hodet, så bare sammenlikningen av brevhodet kan avvise.
-    const nytt = s.visRad('TE', PAABEROPELSE, KJERNE_I_FORMAT_4);
+    const nytt = s.visRad('TE', PAABEROPELSE);
     const rammetekst = nytt && forhaandsvistBrev(nytt)?.rammetekst;
     if (!rammetekst) expect.fail('Forutsetning: påberopelsen har ord rundt brevteksten');
-    expect(
-      s.avvisning('TE', { ...PAABEROPELSE, ...brev, rammetekst }, KJERNE_I_FORMAT_4)
-    ).toMatchObject({
+    expect(s.avvisning('TE', { ...PAABEROPELSE, ...brev, rammetekst })).toMatchObject({
       regel: 'ANNEN_BREVTEKST',
       melding: expect.stringContaining(felt),
     });

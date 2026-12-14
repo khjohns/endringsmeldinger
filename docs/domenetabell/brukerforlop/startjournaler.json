@@ -116,7 +116,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -149,7 +149,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -205,7 +213,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -262,7 +270,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -323,7 +339,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -399,7 +415,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -455,7 +479,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -591,7 +615,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -652,7 +684,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -682,7 +714,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -806,7 +846,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -839,7 +879,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -895,7 +943,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -996,7 +1044,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -1057,7 +1113,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -1087,7 +1143,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -1202,7 +1266,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -1235,7 +1299,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -1291,7 +1363,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -1392,7 +1464,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -1453,7 +1533,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -1483,7 +1563,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -1596,7 +1684,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -1629,7 +1717,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -1685,7 +1781,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -1786,7 +1882,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -1847,7 +1951,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -1877,7 +1981,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -1938,7 +2050,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -1968,7 +2080,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -2117,7 +2237,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -2150,7 +2270,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -2206,7 +2334,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -2263,7 +2391,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -2324,7 +2460,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -2400,7 +2536,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -2456,7 +2600,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -2592,7 +2736,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -2653,7 +2805,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -2683,7 +2835,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -2744,7 +2904,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -2774,7 +2934,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -2835,7 +3003,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -2865,7 +3033,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -2926,7 +3102,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -2956,7 +3132,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -3098,7 +3282,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -3131,7 +3315,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -3187,7 +3379,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -3244,7 +3436,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -3305,7 +3505,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -3381,7 +3581,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -3437,7 +3645,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -3579,7 +3787,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -3703,7 +3919,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -3736,7 +3952,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -3883,7 +4107,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -3916,7 +4140,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -3972,7 +4204,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -4042,7 +4274,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -4098,7 +4338,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -4199,7 +4439,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -4260,7 +4508,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -4290,7 +4538,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -4414,7 +4670,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -4447,7 +4703,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -4503,7 +4767,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -4525,7 +4789,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -4581,7 +4853,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -4630,7 +4902,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -4760,7 +5040,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -4793,7 +5073,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -4849,7 +5137,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -4925,7 +5213,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -4981,7 +5277,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -5085,7 +5381,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -5141,7 +5445,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -5358,7 +5662,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -5421,7 +5733,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "beskrivelse": "Avklaring om mengdene i akse C–F",
             "spor": [
@@ -5545,7 +5857,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -5578,7 +5890,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -5634,7 +5954,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -5656,7 +5976,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -5712,7 +6040,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -5777,7 +6105,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -5833,7 +6169,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -6147,7 +6483,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -6210,7 +6554,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "beskrivelse": "Revidert fremdriftsplan, revisjon 4",
             "spor": [
@@ -6312,7 +6656,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -6345,7 +6689,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -6401,7 +6753,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -6423,7 +6775,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -6479,7 +6839,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -6544,7 +6904,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -6600,7 +6968,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -6914,7 +7282,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -6977,7 +7353,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -7007,7 +7383,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -7149,7 +7533,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -7182,7 +7566,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -7238,7 +7630,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -7260,7 +7652,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -7316,7 +7716,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -7381,7 +7781,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -7442,7 +7850,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -7471,7 +7879,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -7630,7 +8046,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -7663,7 +8079,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -7719,7 +8143,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -7776,7 +8200,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -7837,7 +8269,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -7940,7 +8372,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -7996,7 +8436,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -8188,7 +8628,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -8249,7 +8697,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -8280,7 +8728,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -8336,7 +8792,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -8366,7 +8822,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -8516,7 +8980,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -8549,7 +9013,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -8605,7 +9077,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -8662,7 +9134,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -8723,7 +9203,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -8761,7 +9241,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -8829,7 +9309,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -8885,7 +9373,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -8988,7 +9476,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -9044,7 +9540,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -9242,7 +9738,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -9360,7 +9864,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -9393,7 +9897,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -9449,7 +9961,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -9552,7 +10064,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -9608,7 +10128,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -9665,7 +10185,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -9726,7 +10254,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -9756,7 +10284,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -9817,7 +10353,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -9848,7 +10384,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -10101,7 +10645,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -10134,7 +10678,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -10190,7 +10742,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -10257,7 +10809,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -10318,7 +10878,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -10394,7 +10954,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -10450,7 +11018,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "beskrivelse": "Referat fra byggemøte 7",
             "spor": [
@@ -10484,7 +11052,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -10521,7 +11089,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -10650,7 +11218,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -10706,7 +11282,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -10805,7 +11381,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -10861,7 +11445,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -11006,7 +11590,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -11098,7 +11682,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "beskrivelse": "Krav om justerte enhetspriser for omleggingen",
             "spor": [
@@ -11133,7 +11717,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -11192,7 +11776,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -11265,7 +11849,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -11302,7 +11886,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -11347,7 +11931,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -11539,7 +12123,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -11595,7 +12187,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "beskrivelse": "Referat fra byggemøte 7",
             "spor": [
@@ -11846,7 +12438,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -11879,7 +12471,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -11935,7 +12535,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -11973,7 +12573,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -12019,7 +12619,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -12050,7 +12650,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -12106,7 +12714,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -12136,7 +12744,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -12192,7 +12808,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -12242,7 +12858,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -12298,7 +12922,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -12328,7 +12952,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -12384,7 +13016,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -12414,7 +13046,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -12470,7 +13110,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -12657,7 +13297,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -12718,7 +13366,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -12748,7 +13396,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -12804,7 +13460,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -12844,7 +13500,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -12874,7 +13530,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -12930,7 +13594,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -12974,7 +13638,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -13004,7 +13668,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -13060,7 +13732,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -13090,7 +13762,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -13146,7 +13826,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -13183,7 +13863,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -13213,7 +13893,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -13269,7 +13957,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -13341,7 +14029,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -13371,7 +14059,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -13427,7 +14123,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -13494,7 +14190,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -13550,7 +14254,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -13580,7 +14284,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -13641,7 +14353,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -13671,7 +14383,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -13788,7 +14508,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -13821,7 +14541,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -13877,7 +14605,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -13934,7 +14662,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -13995,7 +14731,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -14071,7 +14807,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -14127,7 +14871,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -14243,7 +14987,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -14377,7 +15129,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -14410,7 +15162,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -14466,7 +15226,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -14542,7 +15302,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -14598,7 +15366,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "krav": [
               {
@@ -14702,7 +15470,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -14758,7 +15534,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "svar": [
               {
@@ -14975,7 +15751,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,
@@ -15038,7 +15822,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 3,
+          "format": 4,
           "data": {
             "utsagn": [
               {
@@ -15061,7 +15845,15 @@
               "websak_saksnummer": null,
               "avsender": {
                 "navn": null,
-                "organisasjon": null
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
               },
               "mottaker": {
                 "navn": null,

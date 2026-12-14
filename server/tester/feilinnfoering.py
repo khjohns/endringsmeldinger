@@ -944,6 +944,15 @@ FEILINNFOERINGER = [
      "        norskDato(tidspunkt.toISOString())",
      "        norskDato(new Date(tidspunkt.getTime() + 86_400_000).toISOString())",
      "brevets dato er dagen i basens klokke"),
+    ("S2937a", "brevhodet bruker motpartens opplysninger (LV-U103, LV-U104)", "server/lager.ts",
+     "const opplysninger = fraBh ? rad?.bh_opplysninger : rad?.te_opplysninger;",
+     "const opplysninger = fraBh ? rad?.te_opplysninger : rad?.bh_opplysninger;",
+     "sender med forhåndsvisningens hode og beholder det i journalen"),
+    ("S2937b", "brevhodet har ikke opplysningene om avsenderen fra innstillingene (LV-U103)",
+     "server/lager.ts",
+     "opplysninger ? (JSON.parse(opplysninger) as UfullstendigeOpplysninger) : undefined",
+     "undefined",
+     "sender med forhåndsvisningens hode og beholder det i journalen"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.
