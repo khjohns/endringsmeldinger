@@ -46,6 +46,7 @@
   import Knapp from './Knapp.svelte';
   import Datofelt from './Datofelt.svelte';
   import Kravpunkter from './Kravpunkter.svelte';
+  import Kravsummer from './Kravsummer.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
   import Sammekorrespondanse from './Sammekorrespondanse.svelte';
@@ -1069,14 +1070,18 @@
       hjelp={KRAVSKJEMA.punkteneHjelp}
       aktiv={aktivt.punkt}
       venter={ventendePunkt}
-      summer
-      faste={tilbud.length ? summer.faste : null}
-      anslag={summer.anslag}
-      {pns}
-      {pnsOver}
-      {forklaringer}
       handling={sendeknapp!}
-    />
+    >
+      {#snippet etterPunktene()}
+        <Kravsummer
+          faste={tilbud.length ? summer.faste : null}
+          anslag={summer.anslag}
+          {pns}
+          {pnsOver}
+          {forklaringer}
+        />
+      {/snippet}
+    </Kravpunkter>
   {/snippet}
   {#snippet tidslinje()}
     <Tidslinje brev={sporbrev} datoer={datoerISporet(u, 'vederlag')} {utfylt} />
