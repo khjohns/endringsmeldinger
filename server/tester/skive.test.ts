@@ -210,9 +210,19 @@ describe.skipIf(!TESTBASE_URL)(
           prosjektnavn: 'Testmiljøet',
           kontraktsnavn: 'Ombygging',
           websak_saksnummer: '26/0042',
-          // B-10: kjernen skriver format 3, så serveren viser ikke opplysningene om avsenderen
-          // ennå, og kjernen fryser dem ikke (LV-U103, #2937).
-          avsender: { navn: 'Testbruker', organisasjon: 'Bygg AS' },
+          avsender: {
+            navn: 'Testbruker',
+            organisasjon: 'Bygg AS',
+            // LV-U103: serveren gir alle seks opplysningene, med null for dem som mangler.
+            opplysninger: {
+              organisasjonsnummer: '987654321',
+              organisasjonsform: null,
+              forretningsadresse: null,
+              postadresse: { adresse: 'Postboks 9', postnummer: '0101', poststed: 'OSLO' },
+              epost: null,
+              telefon: null,
+            },
+          },
           mottaker: { navn: 'Per Vik', stilling: 'Prosjektleder', organisasjon: 'Byggherre AS' },
           kopi: teKopi,
         };
@@ -228,11 +238,21 @@ describe.skipIf(!TESTBASE_URL)(
           rule: 'ANNEN_BREVTEKST',
           message: expect.stringContaining('Mottakerens navn'),
         });
+        await sett('Anne Mo', [], { postadresse: { adresse: 'Postboks 10', poststed: 'BERGEN' } });
         const naa = await hent(saksti);
-        expect(naa.kropp.brevhode).toMatchObject({ mottaker: { navn: 'Anne Mo' }, kopi: [] });
+        expect(naa.kropp.brevhode).toMatchObject({
+          avsender: {
+            opplysninger: {
+              organisasjonsnummer: null,
+              postadresse: { adresse: 'Postboks 10', postnummer: null, poststed: 'BERGEN' },
+            },
+          },
+          mottaker: { navn: 'Anne Mo' },
+          kopi: [],
+        });
         const bh = await hent(saksti, o.bh);
         expect(bh.kropp.brevhode).toMatchObject({
-          avsender: { organisasjon: 'Byggherre AS' },
+          avsender: { organisasjon: 'Byggherre AS', opplysninger: { telefon: '21 80 21 80' } },
           mottaker: { navn: 'Ola Mo', stilling: 'Anleggsleder', organisasjon: 'Bygg AS' },
           kopi: bhKopi,
         });
@@ -240,8 +260,9 @@ describe.skipIf(!TESTBASE_URL)(
         const journal = await journalen(sakId);
         expect(journal).toHaveLength(2);
         const rad = journal[1];
-        expect(rad.format).toBe(3);
-        expect(brevhodeI(rad)).toEqual(kropp.brevhode);
+        expect(rad.format).toBe(4);
+        // LV-U103: journalen har opplysningene slik de var da brevet ble sendt.
+        expect(brevhodeI(rad)).toEqual(hode);
         // LV-U100: ordene rundt brevteksten leses tilbake fra basen slik de ble frosset.
         const ramme = rammetekstI(rad);
         expect(ramme).toMatchObject({
@@ -264,6 +285,10 @@ describe.skipIf(!TESTBASE_URL)(
         const tekst = lesBrevPdf(pdf.innhold);
         expect(tekst).toContain('\nByggherre AS\nv/ Per Vik\nByggherren\n');
         expect(tekst).toMatch(/\nKopi:\nAda Li, Kontroll AS$/);
+        // LV-U103 og #2937: bunnteksten har den frosne postadressen, ikke den rettede.
+        const bunnteksten = lesBrevPdf(pdf.innhold, true);
+        expect(bunnteksten).toContain('Bygg AS\nPostboks 9\n0101 OSLO\n');
+        expect(bunnteksten).not.toContain('BERGEN');
       } finally {
         await o.datalag.base.pool.request().input('prosjekt', o.prosjekt.id).batch(`
           DELETE FROM koe.kopimottaker WHERE prosjekt_id = @prosjekt;
@@ -370,9 +395,9 @@ describe.skipIf(!TESTBASE_URL)(
       // Journalen i basen: kjernens rader, med aktøren fra sesjonen.
       const journal = await journalen(sakId);
       expect(journal.map((r) => [r.versjon, r.event_type, r.format])).toEqual([
-        [1, 'sak_opprettet', 3],
-        [2, 'dokument_registrert', 3],
-        [3, 'dokument_registrert', 3],
+        [1, 'sak_opprettet', 4],
+        [2, 'dokument_registrert', 4],
+        [3, 'dokument_registrert', 4],
       ]);
       const [, g, v] = journal;
       expect(g.event_id).toBe(forhold.kropp.event_id);

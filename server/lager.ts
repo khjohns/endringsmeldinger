@@ -13,8 +13,6 @@ import {
   frysOpplysningene,
   type UfullstendigeOpplysninger,
 } from '../kjerne/kommandoer/skriving.ts';
-import { FORMAT_MED_PARTSOPPLYSNINGER } from '../kjerne/format/format.ts';
-import { KJERNE } from '../kjerne/versjon.ts';
 import {
   sql,
   Tilbakerulling,
@@ -313,15 +311,9 @@ export async function lesBrevgrunnlag(foresp: Foresp, kontekst: Kontekst): Promi
       avsender: {
         navn: rad?.avsender_navn || null,
         organisasjon: rad?.[`${avsender}_navn`] ?? null,
-        // B-10: opplysningene står i hodet først når kjernen fryser dem, så forhåndsvisningen
-        // viser det brevet får (LV-U103). Vilkåret fjernes med format 4 i #2937.
-        ...(KJERNE.format >= FORMAT_MED_PARTSOPPLYSNINGER
-          ? {
-              opplysninger: frysOpplysningene(
-                opplysninger ? (JSON.parse(opplysninger) as UfullstendigeOpplysninger) : undefined
-              ),
-            }
-          : {}),
+        opplysninger: frysOpplysningene(
+          opplysninger ? (JSON.parse(opplysninger) as UfullstendigeOpplysninger) : undefined
+        ),
       },
       mottaker: {
         navn: rad?.[`${mottaker}_representant_navn`] ?? null,

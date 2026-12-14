@@ -32,9 +32,6 @@ import { SOM_BREV } from './brevet.ts';
 
 export type Data = Record<string, unknown>;
 
-/** Kjernen i neste utgivelse, som skriver format 4 (LV-U103, B-10, #2937). */
-export const KJERNE_I_FORMAT_4 = { ...KJERNE, format: 4 };
-
 export const SAK = 'SAK-20261002-001';
 export const TITTEL = 'Endret fundamentering';
 /** Sakens kode i brevene (LV-U44, S3 i #1497). */

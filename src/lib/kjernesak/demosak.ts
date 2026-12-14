@@ -25,7 +25,14 @@ import {
 import { brevfeltINySak, feilINySak } from '../kontroll/nysak';
 import { opprettelse } from '#kjerne/kommandoer/opprettelse.ts';
 import { vurder } from '#kjerne/kommandoer/skriving.ts';
-import type { Brevhode, Journalrad, Part, Vedlegg } from '#kjerne/typer.ts';
+import type {
+  Adresse,
+  Brevhode,
+  Journalrad,
+  Part,
+  Partsopplysninger,
+  Vedlegg,
+} from '#kjerne/typer.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Saksmerking } from './brevtekst';
 
@@ -108,6 +115,21 @@ export const DEMOKONTRAKT = {
  * og navnet på plassen til underskriften (#2701). Navnene er eksempler.
  */
 const DEMOREPRESENTANT: Record<Part, string> = { BH: 'Kari Lund', TE: 'Per Moen' };
+const INGEN_OPPLYSNINGER: Partsopplysninger = {
+  organisasjonsnummer: null,
+  organisasjonsform: null,
+  forretningsadresse: null,
+  postadresse: null,
+  epost: null,
+  telefon: null,
+};
+
+/** Eksempelpostadressene som `saksrute.ts` fører i basen (LV-U103). */
+const DEMOPOSTADRESSE: Record<Part, Adresse> = {
+  BH: { adresse: 'Postboks 1', postnummer: '0101', poststed: 'OSLO' },
+  TE: { adresse: 'Postboks 2', postnummer: '0102', poststed: 'OSLO' },
+};
+
 export const demobrevhode = (part: Part): Brevhode => {
   const mottaker = part === 'TE' ? 'BH' : 'TE';
   const organisasjon = (p: Part) =>
@@ -116,7 +138,11 @@ export const demobrevhode = (part: Part): Brevhode => {
     prosjektnavn: DEMOKONTRAKT.prosjekt,
     kontraktsnavn: null,
     websak_saksnummer: null,
-    avsender: { navn: DEMOREPRESENTANT[part], organisasjon: organisasjon(part) },
+    avsender: {
+      navn: DEMOREPRESENTANT[part],
+      organisasjon: organisasjon(part),
+      opplysninger: { ...INGEN_OPPLYSNINGER, postadresse: DEMOPOSTADRESSE[part] },
+    },
     mottaker: {
       navn: DEMOREPRESENTANT[mottaker],
       stilling: null,
