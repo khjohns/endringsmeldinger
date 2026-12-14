@@ -565,6 +565,14 @@
     if (anker === id('varslene')) aapneVarslene();
     if (anker === id('forbehold')) forbeholdAapent = true;
   }
+  // En post i panelet (#2944).
+  async function visPost(noekkel: string, e: MouseEvent) {
+    const p = v.poster.find((q) => q.noekkel === noekkel);
+    if (!p) return;
+    e.preventDefault();
+    if (p.trukket) await fokuser(() => document.getElementById(id(`endre-${p.noekkel}`)));
+    else await aapne(p);
+  }
   const punkter = $derived([
     {
       id: id('postene'),
@@ -1057,6 +1065,7 @@
     <Kravpunkter
       {punkter}
       onpunkt={visPunkt}
+      onpost={visPost}
       hjelp={KRAVSKJEMA.punkteneHjelp}
       aktiv={aktivt.punkt}
       venter={ventendePunkt}

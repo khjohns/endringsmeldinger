@@ -2,7 +2,8 @@
   Panelet «Punktene i brevet» til høyre i TEs krav om vederlagsjustering (U-5, U-15 og U-16 i
   BF-14) og fristforlengelse (#2696), og i byggherrens svar (#2709): ett punkt per avsnitt i skjemaet med status, kravpostene
   under vederlagsjusteringen, summene, fordelingen på PNS og hva kravet er. Summene står bare i
-  vederlaget (U-2 i BF-45). Et punkt lenker til avsnittet. «Se brevet før sending» står nederst.
+  vederlaget (U-2 i BF-45). Et punkt lenker til avsnittet, og en post lenker til posten, som
+  skjemaet åpner med `onpost` (#2944). «Se brevet før sending» står nederst.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -21,6 +22,7 @@
     pnsOver = [],
     forklaringer,
     onpunkt,
+    onpost,
     merknad,
     handling,
     aktiv = null,
@@ -41,6 +43,7 @@
         noekkel: string;
         /** Id-en til kravposten i skjemaet. */
         anker: string;
+        /** Tom når posten ikke har en, som en frist uten nummer. Da står beskrivelsen i kanten. */
         betegnelse: string;
         beskrivelse: string;
         verdi: string;
@@ -56,6 +59,8 @@
     pnsOver?: string[];
     forklaringer?: { tilbud: string | null; regel: string | null; trekk: string | null };
     onpunkt?: (id: string) => void;
+    /** Skjemaet åpner posten og flytter fokus dit, og hindrer hoppet til ankeret. */
+    onpost?: (noekkel: string, e: MouseEvent) => void;
     /** En dempet linje under punktene, i den levende regionen når panelet er `levende`. */
     merknad?: string;
     handling?: Snippet;
@@ -106,8 +111,12 @@
             <ul class="poster">
               {#each p.poster as q (q.noekkel)}
                 <li class:trukket={q.trukket}>
-                  <a href={`#${q.anker}`}>
-                    <span class="betegnelse">{q.betegnelse}</span>
+                  <a
+                    href={`#${q.anker}`}
+                    class:uten-betegnelse={!q.betegnelse}
+                    onclick={(e) => onpost?.(q.noekkel, e)}
+                  >
+                    {#if q.betegnelse}<span class="betegnelse">{q.betegnelse}</span>{/if}
                     <span class="beskrivelse"
                       ><span class="visually-hidden">&nbsp;</span>{q.beskrivelse}</span
                     >
@@ -283,6 +292,9 @@
   .punkter > li.aktiv > .innhold > a {
     font-weight: 600;
   }
+  .poster a.uten-betegnelse {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
   .poster .beskrivelse {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -404,6 +416,9 @@
     align-items: baseline;
     min-height: 32px;
   }
+  :global(.formdrakt) .poster a.uten-betegnelse {
+    grid-template-columns: minmax(0, 1fr) fit-content(52%);
+  }
   :global(.formdrakt) .poster .beskrivelse {
     white-space: normal;
   }
@@ -467,6 +482,12 @@
     :global(.formdrakt) .verdi {
       grid-column: 2;
       text-align: left;
+    }
+    :global(.formdrakt) .poster a.uten-betegnelse {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    :global(.formdrakt) .uten-betegnelse .verdi {
+      grid-column: 1;
     }
   }
 </style>

@@ -293,18 +293,8 @@
 
   const dagene = (p: Fristpostvalg) => {
     const d = heleDager(p.dager);
-    return d === undefined ? FRISTKRAV.ikkeOppgitt : dager(d);
+    return d === undefined ? FRISTKRAV.dagerMangler : dager(d);
   };
-  const linjer = $derived(
-    modus === 'krav'
-      ? v.frister.map((p) => ({
-          tekst: p.trukket
-            ? FRISTKRAV.trukketLinje(navnet(p))
-            : FRISTKRAV.linje(navnet(p), dagene(p)),
-          lag: null,
-        }))
-      : [{ tekst: FRISTKRAV.dette[modus], lag: null }]
-  );
   const skjemapunkter = $derived([
     // Skjemaets rekkefølge, uten brevets numre: fristene, varselet og begrunnelsen (U-6 og U-8 i
     // BF-20). Svaret etter bokstav b har varselet før grunnen.
@@ -314,7 +304,8 @@
             punkt: 'frister',
             navn: FRISTKRAV.fristerTittel,
             aktiv: ventendePunkt === 'frister',
-            linjer,
+            // Fristene står som poster i panelet (#2944).
+            linjer: [],
           },
         ]
       : []),
@@ -374,14 +365,29 @@
         ]
       : []),
   ]);
-  // Panelet er det samme som i vederlagskravet (#2696). Et punkt lenker til overskriften i skjemaet.
+  // Panelet er det samme som i vederlagskravet (#2696). Et punkt lenker til overskriften i skjemaet,
+  // og en frist til raden (#2944).
   const anker = (punkt: string) => id(punkt === '33.4' ? 'sp-varsel' : `sp-${punkt}`);
   const panelet = $derived(
     skjemapunkter.map((p) => ({
       id: anker(p.punkt),
       tittel: p.navn,
-      status: p.linjer?.map((l) => l.tekst) ?? [],
+      status: p.linjer.map((l) => l.tekst),
       venter: !!p.aktiv,
+      poster:
+        p.punkt === 'frister'
+          ? v.frister.map((q) => {
+              const d = delene(q);
+              return {
+                noekkel: q.noekkel,
+                anker: id(`rad-${q.noekkel}`),
+                betegnelse: d.nummer ?? '',
+                beskrivelse: d.navn || navnet(q),
+                verdi: q.trukket ? FRISTKRAV.trekkes : dagene(q),
+                trukket: q.trukket,
+              };
+            })
+          : undefined,
     }))
   );
   const aktivt = punktetISyne(() => panelet.map((p) => p.id));
@@ -465,13 +471,25 @@
     aapen = null;
     await fokuser(() => document.getElementById(id('legg-til')));
   }
+  async function visPost(noekkel: string, e: MouseEvent) {
+    const p = v.frister.find((q) => q.noekkel === noekkel);
+    if (!p) return;
+    e.preventDefault();
+    if (p.trukket) await fokuser(() => document.getElementById(id(`endre-${p.noekkel}`)));
+    else await aapne(p);
+  }
+  let forbeholdAapent = $state(untrack(() => !!v.forbehold.trim()));
+  function visPunkt(punkt: string) {
+    if (punkt === anker('forbehold')) forbeholdAapent = true;
+  }
   async function trekk(p: Fristpostvalg) {
     p.trukket = !p.trukket;
     if (p.trukket) await lukk(p);
   }
+  // Til feltet, også når fristen alt er åpen (#2944).
   async function gaaTil(m: Mangel, e: Event) {
     const p = m.post && v.frister.find((q) => q.noekkel === m.post);
-    if (!p || aapen === p.noekkel) return;
+    if (!p) return;
     e.preventDefault();
     aapen = p.noekkel;
     await fokuser(() => iGruppen(document.getElementById(m.felt)));
@@ -643,6 +661,7 @@
     p.frist !== null && !(velges && d && g?.art === 'kjent' && !g.forlengelser.length)}
   <li
     class="frist"
+    id={id(`rad-${p.noekkel}`)}
     class:trukket={p.trukket}
     class:er-aapen={aapnet}
     aria-labelledby={`${sid}-tittel`}
@@ -716,7 +735,8 @@
         <span class="nr">{deler.nummer ?? ''}</span>
         <h4 class="navn" id={`${sid}-tittel`}>
           <span class="visually-hidden">{navnet(p)}</span><span aria-hidden="true"
-            >{#if deler.nummer}<span class="nr-smal">{deler.nummer}</span>{/if}{deler.navn}</span
+            >{#if deler.nummer}<span class="nr-smal">{deler.nummer}</span>{/if}{deler.navn ||
+              navnet(p)}</span
           >
           {#if ny}<span class="merke">{FRISTKRAV.nyIBrevet}</span>{/if}
           {#if d?.dagmulktbelagt}<span class="merke">{FRISTKRAV.dagmulktMerke}</span>{/if}
@@ -748,6 +768,7 @@
         <Knapp
           variant="lenke"
           kompakt
+          dempet
           id={id(`endre-${p.noekkel}`)}
           aria-label={p.trukket ? FRISTKRAV.angreTrekk(navnet(p)) : FRISTKRAV.endreFrist(navnet(p))}
           onclick={() => (p.trukket ? trekk(p) : aapne(p))}
@@ -825,6 +846,8 @@
       punkter={panelet}
       aktiv={aktivt.punkt}
       venter={panelet.find((p) => p.venter)?.id ?? null}
+      onpunkt={visPunkt}
+      onpost={visPost}
       handling={sendeknapp}
       levende
     />
@@ -1029,9 +1052,13 @@
 
   {#if medForbehold}
     <Forbehold
+      foldet
       id={id('sp-forbehold')}
       tittel={KRAVSKJEMA.forbeholdPunkt}
       hjelp={KRAVSKJEMA.forbeholdHjelp}
+      skrevet={SKJEMA.skrevet}
+      ikkeSkrevet={SKJEMA.ikkeSkrevet}
+      bind:aapen={forbeholdAapent}
       bind:verdi={v.forbehold}
     />
   {/if}

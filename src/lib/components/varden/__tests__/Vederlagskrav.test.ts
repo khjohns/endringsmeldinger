@@ -489,6 +489,41 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
   });
 });
 
+describe('en post i panelet «Punktene i brevet» åpner posten og flytter fokus dit (#2944)', () => {
+  const panelet = () =>
+    within(screen.getByRole('heading', { name: 'Punktene i brevet' }).closest('section')!);
+
+  it('klikk på P2 med to lukkede poster åpner P2 med fokus i beskrivelsen, og lenken hopper ikke til ankeret', async () => {
+    await aapneSomTe('forholdet-er-godkjent');
+    await aapneKravet();
+    await skriv('Beskrivelse av posten', 'Omlegging av rør');
+    await fireEvent.click(knapp('Ferdig'));
+    await fireEvent.click(knapp('Legg til kravpost'));
+    await skriv('Beskrivelse av posten', 'Tetting av gjennomføringer');
+    await fireEvent.click(knapp('Ferdig'));
+    expect(screen.queryByLabelText('Beskrivelse av posten', { exact: true })).toBeNull();
+
+    const lenken = panelet().getByRole('link', { name: /^P2/ });
+    expect(await fireEvent.click(lenken)).toBe(false);
+    await vi.waitFor(() => expect(felt('Beskrivelse av posten')).toHaveFocus());
+    expect(felt('Beskrivelse av posten').value).toBe('Tetting av gjennomføringer');
+    expect(screen.getByRole('button', { name: 'Endre P1' })).toBeInTheDocument();
+  });
+
+  it('en trukket post åpnes ikke, og fokus står på «Angre» for posten', async () => {
+    await aapneSomTe('te-har-mottatt-svaret');
+    await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater kravet' }));
+    await fireEvent.click(await screen.findByRole('button', { name: 'Endre P1' }));
+    await fireEvent.click(knapp('Trekk P1'));
+
+    // Trekket gir fokus til «Angre»; fokus flyttes bort, så klikket i panelet må flytte det tilbake.
+    knapp('Legg til kravpost').focus();
+    await fireEvent.click(panelet().getByRole('link', { name: /^P1/ }));
+    await vi.waitFor(() => expect(knapp('Angre trekket av P1')).toHaveFocus());
+    expect(screen.queryByLabelText('Beskrivelse av posten', { exact: true })).toBeNull();
+  });
+});
+
 describe('«Forkast utkast» i kravskjemaet (system.md «Forkast utkast», #2119)', () => {
   it('spør i dialogen, og «Behold utkastet» lar kravposten stå', async () => {
     await aapneSomTe('forholdet-er-godkjent');
