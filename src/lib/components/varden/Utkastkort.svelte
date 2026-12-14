@@ -176,9 +176,14 @@
     border: 0;
   }
   .vederlagskrav .tittel {
-    font-size: clamp(24px, 2vw, 27px);
+    font-size: 24px;
     font-weight: 700;
     text-wrap: balance;
+  }
+  @media (min-width: 1181px) {
+    .vederlagskrav .tittel {
+      font-size: 27px;
+    }
   }
   .vederlagskrav .referanser {
     font-size: 14px;

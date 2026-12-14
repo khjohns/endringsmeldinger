@@ -290,9 +290,8 @@ describe('Varden-tokenene i theme.css i skoggrønt', () => {
     }
   );
 
-  // Gjeldende brev og valgt flate er ulike (oppdragsgiver 13.12, #2912).
   it.each(['varden', 'varden-mørk'] as const)(
-    '%s skiller gjeldende brev fra valgt flate, hover og innfelte flater',
+    '%s skiller gjeldende brev fra valgt flate, hover og innfelte flater (#2912)',
     (modus) => {
       const palett = verdier[modus];
       const gjeldende = farge(palett, '--flate-gjeldende');
@@ -307,9 +306,8 @@ describe('Varden-tokenene i theme.css i skoggrønt', () => {
     }
   );
 
-  // Kanten på sekundærknappen ved sporet er ikke-tekst og skal holde 3:1 (WCAG 1.4.11, #2912).
   it.each(['varden', 'varden-mørk'] as const)(
-    '%s har en kant på sekundærknappen som holder 3:1 mot flaten',
+    '%s har en kant på sekundærknappen som holder 3:1 mot flaten (WCAG 1.4.11, #2912)',
     (modus) => {
       const palett = verdier[modus];
       expect(
@@ -318,9 +316,8 @@ describe('Varden-tokenene i theme.css i skoggrønt', () => {
     }
   );
 
-  // Treffet i søket synes på hvit og gjeldende rad, og teksten i det kan leses (#2912).
   it.each(['varden', 'varden-mørk'] as const)(
-    '%s skiller treffet i søket fra hvit og gjeldende rad, og blekket holder 4,5:1 på det',
+    '%s skiller treffet i søket fra hvit og gjeldende rad, og blekket holder 4,5:1 på det (#2912)',
     (modus) => {
       const palett = verdier[modus];
       const treff = farge(palett, '--soeketreff');

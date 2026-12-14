@@ -79,13 +79,15 @@ export function manglendeKlasser(klasser: string[], css: string): string[] {
 /** Størrelsene i px systemfila tillater, fra setningen om grunnskalaen og overskriftstrinnene. */
 export function skriftskala(systemfil: string): number[] {
   const setning = systemfil.match(
-    /Grunnskalaen er ([\d, og]+) px, og overskriftstrinnene ([\d, og]+) px/
+    /Grunnskalaen er (\d[\d, og]*) px, og overskriftstrinnene (\d[\d, og]*) px/
   );
   if (!setning) return [];
-  return [setning[1], setning[2]].flatMap((del) => del.match(/\d+/g)!.map(Number));
+  return [setning[1], setning[2]].flatMap((del) => (del.match(/\d+/g) ?? []).map(Number));
 }
 
-const LENGDE = /(\d+(?:\.\d+)?)(px|pt|r?em|%)(?![\w-])/g;
+const LENGDE = /(\d*\.?\d+)([a-z%]+)(?![\w-])/gi;
+const NOEKKELORD =
+  /(?<![\w-])(xx-small|x-small|small|medium|large|x-large|xx-large|xxx-large|smaller|larger|math)(?![\w-])/g;
 
 /** Størrelsene i `font-size` og `font` som står utenfor skalaen, som «12.5px». */
 export function utenforSkalaen(css: string, skala: number[], brevfil = false): string[] {
@@ -93,8 +95,8 @@ export function utenforSkalaen(css: string, skala: number[], brevfil = false): s
   for (const [, egenskap, verdi] of utenKommentarer(css).matchAll(
     /(?<![\w-])(font-size|font)\s*:\s*([^;}]+)/g
   )) {
-    // I `font` er størrelsen den første lengden; det som står etter skråstreken, er linjehøyden.
-    const del = egenskap === 'font' ? verdi.split('/')[0] : verdi;
+    // I `font` er størrelsen den siste lengden før skråstreken; etter den står linjehøyden.
+    const del = (egenskap === 'font' ? verdi.split('/')[0] : verdi).replace(/var\([^)]*\)/g, '');
     const lengder = [...del.matchAll(LENGDE)];
     for (const [hel, tall, enhet] of egenskap === 'font' ? lengder.slice(-1) : lengder) {
       const tillatt =
@@ -102,6 +104,7 @@ export function utenforSkalaen(css: string, skala: number[], brevfil = false): s
         (brevfil && (hel === '11pt' || enhet === 'em'));
       if (!tillatt) funn.push(hel);
     }
+    if (egenskap === 'font-size') funn.push(...[...del.matchAll(NOEKKELORD)].map((m) => m[1]));
   }
   return funn;
 }
@@ -139,7 +142,7 @@ describe('skriftstørrelsene i varden/', () => {
 
   it('hver størrelse i font-size og font står i skalaen, eller er brevskriften i en fil som setter brevet', () => {
     const funn = readdirSync(VARDEN)
-      .filter((fil) => fil.endsWith('.svelte'))
+      .filter((fil) => /\.(svelte|css)$/.test(fil))
       .flatMap((fil) =>
         utenforSkalaen(
           readFileSync(join(VARDEN, fil), 'utf8'),
@@ -187,15 +190,23 @@ describe('kontrollene i vakten', () => {
     ]);
   });
 
-  it('en størrelse utenfor skalaen meldes, også i clamp() og i font, men ikke linjehøyden etter skråstreken', () => {
+  it('en størrelse utenfor skalaen, i vw eller som nøkkelord meldes, også i clamp() og i font, men ikke linjehøyden etter skråstreken', () => {
     const css = [
       '.a { font-size: 13px; }',
       '.b { font-size: clamp(22px, 2vw, 27px); }',
+      '.f { font-size: small; font-size: var(--x, 13px); }',
       '.c { font: 600 15px / 20px var(--font-sans); }',
       '.d { font: 16px/1.6 var(--font-sans); font-size: 1rem; }',
       '/* font-size: 9px; */ .e { font-size: 14px; font-family: inherit; }',
     ].join('\n');
-    expect(utenforSkalaen(css, [14, 16, 20, 27])).toEqual(['13px', '22px', '15px', '1rem']);
+    expect(utenforSkalaen(css, [14, 16, 20, 27])).toEqual([
+      '13px',
+      '22px',
+      '2vw',
+      'small',
+      '15px',
+      '1rem',
+    ]);
   });
 
   it('11 pt og em godtas bare i en fil som setter brevet', () => {
@@ -209,6 +220,7 @@ describe('kontrollene i vakten', () => {
       12, 14, 18,
     ]);
     expect(skriftskala('Skalaen er 12 px.')).toEqual([]);
+    expect(skriftskala('Grunnskalaen er og px, og overskriftstrinnene og px')).toEqual([]);
   });
 
   it('henvisningene leses bare fra backticks, også foran bindestrek, og en filtype er ikke en klasse', () => {

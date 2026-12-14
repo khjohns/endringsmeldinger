@@ -170,7 +170,7 @@
   --danger-border: #e8b7b2;
   --success-bg: #e6f0ea;
   /* Brevtråden (system.md, «Farge som betyr noe»): den aktive tonen, en lys tone av --brand,
-     for det som gjelder (oppdragsgiver 30.11, #2560), ulik valgt flate (oppdragsgiver 13.12, #2912). */
+     for det som gjelder (#2560, #2912). */
   --flate-gjeldende: #d6e8df;
   --brevskille: #c4d7cd;
   --soeketreff: #bfd9cc;
