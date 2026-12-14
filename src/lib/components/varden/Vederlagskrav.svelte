@@ -1518,6 +1518,7 @@
     padding: var(--spacing-4);
     border-bottom: 0;
     background: var(--surface-inset);
+    border-radius: var(--r-innfelt);
   }
   .aapen,
   .varselvalg {

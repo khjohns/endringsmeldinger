@@ -60,7 +60,6 @@
     flex-direction: column;
     gap: var(--spacing-3);
   }
-  /* I drakten står streken i margen, så seksjonen ikke flytter seg. */
   .spoersmaal.aktiv::before {
     content: '';
     position: absolute;
