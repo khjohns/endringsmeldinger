@@ -780,6 +780,33 @@
      }
     ]
    },
+   "koe.partsopplysninger": {
+    "kolonner": [
+     ["prosjekt_id", "nvarchar(100)", "NOT NULL"],
+     ["side", "nvarchar(2)", "NOT NULL"],
+     ["organisasjonsnummer", "nvarchar(9)", "NULL"],
+     ["organisasjonsform", "nvarchar(400)", "NULL"],
+     ["forretningsadresse_adresse", "nvarchar(400)", "NULL"],
+     ["forretningsadresse_postnummer", "nvarchar(400)", "NULL"],
+     ["forretningsadresse_poststed", "nvarchar(400)", "NULL"],
+     ["postadresse_adresse", "nvarchar(400)", "NULL"],
+     ["postadresse_postnummer", "nvarchar(400)", "NULL"],
+     ["postadresse_poststed", "nvarchar(400)", "NULL"],
+     ["epost", "nvarchar(400)", "NULL"],
+     ["telefon", "nvarchar(400)", "NULL"]
+    ],
+    "primærnøkkel": ["prosjekt_id", "side"],
+    "unike": [],
+    "unike_indekser": [],
+    "fremmednøkler": [
+     {
+      "kolonner": ["prosjekt_id"],
+      "til": "koe.kontraktsparter",
+      "til_kolonner": ["prosjekt_id"],
+      "ved_sletting": "NO ACTION"
+     }
+    ]
+   },
    "koe.projects": {
     "kolonner": [
      ["id", "nvarchar(100)", "NOT NULL"],

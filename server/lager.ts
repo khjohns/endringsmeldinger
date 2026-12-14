@@ -10,6 +10,12 @@
 
 import type { Brevhode, Journalrad, Kopimottaker, Part, Sakskode } from '../kjerne/typer.ts';
 import {
+  frysOpplysningene,
+  type UfullstendigeOpplysninger,
+} from '../kjerne/kommandoer/skriving.ts';
+import { FORMAT_MED_PARTSOPPLYSNINGER } from '../kjerne/format/format.ts';
+import { KJERNE } from '../kjerne/versjon.ts';
+import {
   sql,
   Tilbakerulling,
   UgyldigKontekst,
@@ -275,6 +281,8 @@ interface Brevgrunnlagsrad {
   totalentreprenor_representant_stilling: string | null;
   bh_kopiliste: string | null;
   te_kopiliste: string | null;
+  bh_opplysninger: string | null;
+  te_opplysninger: string | null;
 }
 
 export interface Brevgrunnlag {
@@ -295,6 +303,7 @@ export async function lesBrevgrunnlag(foresp: Foresp, kontekst: Kontekst): Promi
   const avsender = fraBh ? 'byggherre' : 'totalentreprenor';
   const mottaker = fraBh ? 'totalentreprenor' : 'byggherre';
   const kopi = fraBh ? rad?.bh_kopiliste : rad?.te_kopiliste;
+  const opplysninger = fraBh ? rad?.bh_opplysninger : rad?.te_opplysninger;
   return {
     kontraktsforkortelse: rad?.kontraktsforkortelse ?? null,
     brevhode: {
@@ -304,6 +313,15 @@ export async function lesBrevgrunnlag(foresp: Foresp, kontekst: Kontekst): Promi
       avsender: {
         navn: rad?.avsender_navn || null,
         organisasjon: rad?.[`${avsender}_navn`] ?? null,
+        // B-10: opplysningene står i hodet først når kjernen fryser dem, så forhåndsvisningen
+        // viser det brevet får (LV-U103). Vilkåret fjernes med format 4 i #2937.
+        ...(KJERNE.format >= FORMAT_MED_PARTSOPPLYSNINGER
+          ? {
+              opplysninger: frysOpplysningene(
+                opplysninger ? (JSON.parse(opplysninger) as UfullstendigeOpplysninger) : undefined
+              ),
+            }
+          : {}),
       },
       mottaker: {
         navn: rad?.[`${mottaker}_representant_navn`] ?? null,

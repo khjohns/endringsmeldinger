@@ -36,6 +36,7 @@ Hver tabell i appens databaser, og data som ligger utenfor dem. Feltene og typen
 | [`koe.kontraktssum`](#koekontraktssum) | SQL Server | grunndata | i bruk | Nei | Ja |
 | [`koe.kontraktsparter`](#koekontraktsparter) | SQL Server | grunndata | i bruk | Nei | Ja |
 | [`koe.kopimottaker`](#koekopimottaker) | SQL Server | grunndata | i bruk | Nei | Ja |
+| [`koe.partsopplysninger`](#koepartsopplysninger) | SQL Server | grunndata | i bruk | Nei | Ja |
 | [`koe.godkjenningspakke`](#koegodkjenningspakke) | SQL Server | transaksjon | i bruk | Ja | Nei |
 | [`koe.godkjenningssteg`](#koegodkjenningssteg) | SQL Server | transaksjon | i bruk | Ja | Nei |
 | [`koe.godkjenningshandling`](#koegodkjenningshandling) | SQL Server | transaksjon | i bruk | Ja | Nei |
@@ -508,10 +509,10 @@ Navnene på byggherren og totalentreprenøren i prosjektet (#1398), og kontrakts
 | Status | i bruk |
 | Hvor fra appen lagres og redigeres | Driftsskriptet `server/registrering.ts kontraktsparter`. `koe_api.kontraktsparter` leser opplysningene for prosjektinnstillingene og brevhodet. |
 | Data fra Catenda | Nei. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
-| Relasjoner | Nøkler: primærnøkkel (prosjekt_id). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.kopimottaker.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
+| Relasjoner | Nøkler: primærnøkkel (prosjekt_id). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.kopimottaker.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.partsopplysninger.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Kontrakten er kilden. |
 | Personopplysninger | Representantenes navn og stillinger. Et enkeltpersonforetak har innehaverens navn i foretaksnavnet. |
-| Skrives av | database/migrasjoner/20261129100000_brevhode.sql (`koe_drift.sett_kontraktsparter`, kalt fra `server/registrering.ts`) |
+| Skrives av | database/migrasjoner/20261214100000_partsopplysninger.sql (`koe_drift.sett_kontraktsparter`, kalt fra `server/registrering.ts`) |
 | Funn | — |
 | Belegg | L 30.10: migrasjonen. K 30.10: `server/tester/registrering.test.ts` og `server/tester/prosjekter.test.ts`. L 04.11: `20261104100000_sakskode.sql`. K 04.11: de samme testene. |
 
@@ -528,7 +529,24 @@ Navnene på byggherren og totalentreprenøren i prosjektet (#1398), og kontrakts
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id, side, plass). Viser til: prosjekt_id → koe.kontraktsparter.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Drift fører listen. |
 | Personopplysninger | Kopimottakernes navn og organisasjoner. |
-| Skrives av | database/migrasjoner/20261129100000_brevhode.sql (`koe_drift.sett_kontraktsparter`) |
+| Skrives av | database/migrasjoner/20261214100000_partsopplysninger.sql (`koe_drift.sett_kontraktsparter`, innført i `20261129100000_brevhode.sql`) |
+| Funn | — |
+| Belegg | Migrasjonen og `server/tester/registrering.test.ts`. |
+
+### `koe.partsopplysninger`
+
+Opplysningene om en kontraktspart i prosjektet, etter feltene i Enhetsregisteret uten næringskoden (#2937): organisasjonsnummer, organisasjonsform, forretningsadresse, postadresse, e-post og telefon. Én rad per side. En opplysning som mangler, er NULL. Endringer gjelder nye brev.
+
+| Felt | Innhold |
+| --- | --- |
+| Type | grunndata |
+| Status | i bruk |
+| Hvor fra appen lagres og redigeres | Driftsskriptet `server/registrering.ts kontraktsparter`, skrevet inn for hånd. `koe_api.kontraktsparter` leser opplysningene for brevhodet. |
+| Data fra Catenda | Nei. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
+| Relasjoner | Nøkler: primærnøkkel (prosjekt_id, side). Viser til: prosjekt_id → koe.kontraktsparter.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
+| Kan bygges opp igjen | nei. Drift fører opplysningene. |
+| Personopplysninger | E-post og telefon kan høre til en person. Et enkeltpersonforetak har innehaverens navn i foretaksnavnet og adressen. |
+| Skrives av | database/migrasjoner/20261214100000_partsopplysninger.sql (`koe_drift.sett_kontraktsparter`) |
 | Funn | — |
 | Belegg | Migrasjonen og `server/tester/registrering.test.ts`. |
 

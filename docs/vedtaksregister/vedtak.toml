@@ -44667,3 +44667,84 @@ tekst = "Løsningen regner med den når den avgjør hvilket varsel som kom førs
 [[gruppe.vedtak.sitat]]
 kilde = "hovedplanen"
 tekst = "En rettet varseldato avvises når den er før datoen i påberopelsen av forholdet (VS-U58)."
+
+[[gruppe.vedtak]]
+id = "LV-U103"
+dato = 2026-12-14
+hvem = "oppdragsgiver"
+kilde = ["#2937"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt 14.12 til oppdragsgiver av økta som bygger #2937, gjennom orkestratoren, som spørsmål 1 i [PR #2938](https://github.com/khjohns/endringsmeldinger/pull/2938), med bakgrunnen ordrett: «Kartlegging: kilden er `koe.kontraktsparter`, satt bare med driftsskriptet (`koe_drift.sett_kontraktsparter`, `server/registrering.ts`); visningen har ingen innstillingsside. Det frosne hodet (`BREVHODE` i `kjerne/format/format.ts`) har avsenderens navn og organisasjon; et nytt felt er format 4.» Spørsmålet ordrett: «Hvilke opplysninger om avsenderen fryses med brevet?»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 14.12, ordrett: «A, A, A». Svaret gjelder spørsmål 1–3 i rekkefølge ([#2937](https://github.com/khjohns/endringsmeldinger/issues/2937#issuecomment-7697265773)).'''
+forhold = [{ art = "presiserer", vedtak = "lv-u88" }, { art = "presiserer", vedtak = "lv-u25" }]
+folge = '''
+Etter svaret fryses de seks opplysningene om avsenderen med brevhodet når brevet sendes, og bunnteksten viser postadressen. Bygges i #2937.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Alle: organisasjonsnummer, forretningsadresse, postadresse, organisasjonsform, e-post og telefon. Bunnteksten viser bare postadressen til noe annet er avgjort. Da gjelder en senere utvidelse av bunnteksten også brev sendt fra nå, uten ny formatversjon.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Bare postadressen. En senere utvidelse krever nytt format og gjelder bare nye brev.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "LV-U104"
+dato = 2026-12-14
+hvem = "oppdragsgiver"
+kilde = ["#2937"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt 14.12 til oppdragsgiver av økta som bygger #2937, gjennom orkestratoren, som spørsmål 2 i [PR #2938](https://github.com/khjohns/endringsmeldinger/pull/2938), med samme bakgrunn som [LV-U103](#lv-u103). Spørsmålet ordrett: «Fryses mottakerens adresse?»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 14.12, ordrett: «A, A, A». Svaret gjelder spørsmål 1–3 i rekkefølge ([#2937](https://github.com/khjohns/endringsmeldinger/issues/2937#issuecomment-7697265773)).'''
+forhold = [{ art = "presiserer", vedtak = "lv-u88" }]
+folge = '''
+Bygges i #2937.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Nei. Hodet etter LV-U88 punkt 2 har mottakerens organisasjon og representant, ikke adresse. Opplysningene lagres for begge parter, men bare avsenderens fryses.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Ja, mottakerens postadresse fryses og vises i hodet.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "LV-U105"
+dato = 2026-12-14
+hvem = "oppdragsgiver"
+kilde = ["#2937"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt 14.12 til oppdragsgiver av økta som bygger #2937, gjennom orkestratoren, som spørsmål 3 i [PR #2938](https://github.com/khjohns/endringsmeldinger/pull/2938), med samme bakgrunn som [LV-U103](#lv-u103). Spørsmålet ordrett: «Hvor skrives opplysningene inn?»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 14.12, ordrett: «A, A, A». Svaret gjelder spørsmål 1–3 i rekkefølge ([#2937](https://github.com/khjohns/endringsmeldinger/issues/2937#issuecomment-7697265773)).'''
+forhold = [{ art = "presiserer", vedtak = "lv-u25" }]
+folge = '''
+Etter svaret føres opplysningene om partene med driftsskriptet. Bygges i #2937.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Med driftsskriptet, som partsnavnene, representantene og kopilisten i dag. Ingen ny inngang i appen.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Et skjema i visningen for prosjektadministratoren, med ny serverinngang. Større; eget issue.'''
+forkastet = true

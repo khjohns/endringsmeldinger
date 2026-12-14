@@ -608,7 +608,7 @@ lagres_fra = "Driftsskriptet `server/registrering.ts kontraktsparter`. `koe_api.
 fra_catenda = "Nei."
 kan_gjenoppbygges = "nei. Kontrakten er kilden."
 personopplysninger = "Representantenes navn og stillinger. Et enkeltpersonforetak har innehaverens navn i foretaksnavnet."
-skrivere = ["database/migrasjoner/20261129100000_brevhode.sql (`koe_drift.sett_kontraktsparter`, kalt fra `server/registrering.ts`)"]
+skrivere = ["database/migrasjoner/20261214100000_partsopplysninger.sql (`koe_drift.sett_kontraktsparter`, kalt fra `server/registrering.ts`)"]
 funn = []
 belegg = "L 30.10: migrasjonen. K 30.10: `server/tester/registrering.test.ts` og `server/tester/prosjekter.test.ts`. L 04.11: `20261104100000_sakskode.sql`. K 04.11: de samme testene."
 
@@ -624,7 +624,25 @@ lagres_fra = "Driftsskriptet `server/registrering.ts kontraktsparter`."
 fra_catenda = "Nei."
 kan_gjenoppbygges = "nei. Drift fører listen."
 personopplysninger = "Kopimottakernes navn og organisasjoner."
-skrivere = ["database/migrasjoner/20261129100000_brevhode.sql (`koe_drift.sett_kontraktsparter`)"]
+skrivere = ["database/migrasjoner/20261214100000_partsopplysninger.sql (`koe_drift.sett_kontraktsparter`, innført i `20261129100000_brevhode.sql`)"]
+funn = []
+belegg = "Migrasjonen og `server/tester/registrering.test.ts`."
+
+[[tabell]]
+navn = "koe.partsopplysninger"
+lagring = "SQL Server"
+type = ["grunndata"]
+status = "i bruk"
+beskrivelse = """
+Opplysningene om en kontraktspart i prosjektet, etter feltene i Enhetsregisteret uten
+næringskoden (#2937): organisasjonsnummer, organisasjonsform, forretningsadresse,
+postadresse, e-post og telefon. Én rad per side. En opplysning som mangler, er NULL.
+Endringer gjelder nye brev."""
+lagres_fra = "Driftsskriptet `server/registrering.ts kontraktsparter`, skrevet inn for hånd. `koe_api.kontraktsparter` leser opplysningene for brevhodet."
+fra_catenda = "Nei."
+kan_gjenoppbygges = "nei. Drift fører opplysningene."
+personopplysninger = "E-post og telefon kan høre til en person. Et enkeltpersonforetak har innehaverens navn i foretaksnavnet og adressen."
+skrivere = ["database/migrasjoner/20261214100000_partsopplysninger.sql (`koe_drift.sett_kontraktsparter`)"]
 funn = []
 belegg = "Migrasjonen og `server/tester/registrering.test.ts`."
 

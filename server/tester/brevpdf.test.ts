@@ -5,6 +5,7 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import { gjengirTro } from '../../kjerne/frosset/brevtekst.ts';
+import { rammetekst } from '../../kjerne/frosset/brevhode.ts';
 import type { Avsnitt, Brevhode } from '../../kjerne/typer.ts';
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
@@ -1108,6 +1109,46 @@ describe('brevhodet og bunnteksten (LV-U102)', () => {
           'teksten står over bunnteksten'
         ).toBe(true);
       }
+    }
+  );
+
+  // LV-U102 og LV-U103: bunnteksten har avsenderens postadresse slik den ble frosset med hodet.
+  it.each(['BH', 'TE'] as const)(
+    'setter avsenderens frosne postadresse mellom avsenderen og referansen i bunnteksten i brevet fra %s',
+    async (part) => {
+      const o = oppdragMedHode(part);
+      const hode: Brevhode = {
+        ...o.brev.dokument.brevhode,
+        avsender: {
+          ...o.brev.dokument.brevhode.avsender,
+          opplysninger: {
+            organisasjonsnummer: '987654321',
+            organisasjonsform: null,
+            forretningsadresse: { adresse: 'Byggveien 1', postnummer: '0150', poststed: 'OSLO' },
+            postadresse: { adresse: 'Postboks 9', postnummer: '0101', poststed: 'OSLO' },
+            epost: null,
+            telefon: null,
+          },
+        },
+      };
+      const dokument = {
+        ...o.brev.dokument,
+        brevhode: hode,
+        rammetekst: rammetekst(
+          hode,
+          part,
+          'K201-KOE-005-03',
+          o.brev.dokument.deres_ref,
+          '1. oktober 2026'
+        ),
+      };
+      const pdf = (
+        await brevdokument({ ...o, brev: { ...o.brev, hendelsesformat: 4, dokument } }, 'n')
+      ).innhold;
+      expect(lesBrevPdf(pdf, true)).toContain(
+        `Foss Anlegg\n${part === 'BH' ? 'Oslo kommune\n' : ''}Postboks 9\n0101 OSLO\nK201-KOE-005-03\nSide 1 av 1`
+      );
+      expect(lesBrevPdf(pdf, true)).not.toContain('Byggveien 1');
     }
   );
 

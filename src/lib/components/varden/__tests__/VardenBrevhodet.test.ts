@@ -28,7 +28,19 @@ const frossetHode: Brevhode = {
   prosjektnavn: 'Frosset prosjekt',
   kontraktsnavn: 'Frosset kontrakt',
   websak_saksnummer: '26/12345',
-  avsender: { organisasjon: 'Frosset entreprenør', navn: 'Per Moen' },
+  avsender: {
+    organisasjon: 'Frosset entreprenør',
+    navn: 'Per Moen',
+    // LV-U103: et brev i format 4 har opplysningene om avsenderen frosset med hodet.
+    opplysninger: {
+      organisasjonsnummer: '987654321',
+      organisasjonsform: null,
+      forretningsadresse: null,
+      postadresse: { adresse: 'Postboks 9', postnummer: '0101', poststed: 'OSLO' },
+      epost: null,
+      telefon: null,
+    },
+  },
   mottaker: { organisasjon: 'Frosset byggherre', navn: 'Kari Lund', stilling: 'Prosjektleder' },
   kopi: [{ navn: 'Anne Berg', organisasjon: 'Byggherre KF' }],
 };
@@ -75,6 +87,8 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
 
   it('viser avsender, mottaker, prosjekt, navn og kopi slik de ble frosset (LV-U88 punkt 5 og LV-U90)', async () => {
     const panel = await visSendtBrev((rad) => {
+      // LV-U103: opplysningene om avsenderen står i et brev i format 4.
+      rad.format = 4;
       rad.data = { ...rad.data, brevhode: frossetHode, rammetekst: frossetRamme(rad, frossetHode) };
     });
     const brev = panel.getByRole('article');
@@ -100,6 +114,10 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
     );
     expect(felt.getByTestId('deres-ref')).toHaveTextContent('26/12345');
     expect(felt.getByTestId('vaar-ref')).toHaveTextContent('K201-KOE-017-03');
+    // LV-U102 og LV-U103: bunnteksten har avsenderens frosne postadresse mellom avsenderen og
+    // referansen.
+    const [, adressen] = brev.querySelectorAll('footer > p');
+    expect([...adressen.children].map((e) => e.textContent)).toEqual(['Postboks 9', '0101 OSLO']);
     expect(brev).not.toHaveTextContent(
       /Dagens|Prosjekt for nye brev|Frosset kontrakt|Prosjektleder/
     );
@@ -108,6 +126,7 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
   it('viser ordene rundt brevteksten slik de ble frosset, ikke ordene i dag (LV-U100)', async () => {
     const panel = await visSendtBrev((rad) => {
       const ramme = frossetRamme(rad, frossetHode);
+      rad.format = 4;
       rad.data = {
         ...rad.data,
         brevhode: frossetHode,

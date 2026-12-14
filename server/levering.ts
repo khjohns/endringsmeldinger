@@ -40,7 +40,7 @@ import { norskDato } from '../kjerne/frosset/brevdeler.ts';
 import { deleneTilGjengivelse, gjengi, gjengirTro } from '../kjerne/frosset/brevtekst.ts';
 import { brevhodeI, brevtekstI, rammetekstI } from '../kjerne/format/leser.ts';
 import { FORMAT_MED_BREVHODE, FORMAT_MED_RAMMETEKST } from '../kjerne/format/format.ts';
-import { rammetekst } from '../kjerne/frosset/brevhode.ts';
+import { postadresselinjer, rammetekst } from '../kjerne/frosset/brevhode.ts';
 import { medLedeteksten } from '../kjerne/frosset/tekst.ts';
 import {
   type BrevhodePdf,
@@ -194,7 +194,7 @@ function gjengiBrevhodet(brev: Oppdragsbrev): BrevhodePdf | string {
     kopi: ord.kopi ? [ord.kopi.etikett, ...ord.kopi.verdier] : [],
     bunntekst: {
       avsender: (ord.avsender.find((l) => !l.dempet) ?? ord.avsender[0]).tekst,
-      adresse: [],
+      adresse: postadresselinjer(hode),
       referanse: brev.merking,
     },
   };

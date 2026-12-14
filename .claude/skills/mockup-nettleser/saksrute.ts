@@ -461,6 +461,18 @@ try {
     totalentreprenor_navn: 'Totalentreprenøren',
     kontraktsforkortelse: 'K201',
   });
+  // LV-U102, LV-U103: bunnteksten har avsenderens postadresse, som demoruta (`demosak.ts`).
+  for (const [side, adresse, postnummer] of [
+    ['BH', 'Postboks 1', '0101'],
+    ['TE', 'Postboks 2', '0102'],
+  ])
+    await settInn(r, 'partsopplysninger', {
+      prosjekt_id: katalog.prosjekt,
+      side,
+      postadresse_adresse: adresse,
+      postadresse_postnummer: postnummer,
+      postadresse_poststed: 'OSLO',
+    });
   await settInn(r, 'catenda_project_configs', {
     internal_project_id: katalog.prosjekt,
     catenda_project_id: katalog.catendaProsjekt,

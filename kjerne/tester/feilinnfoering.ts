@@ -9213,7 +9213,9 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F1173a',
     feilklasse: 'skrivingen utelater brevhodet fra format 2 (LV-U88)',
     fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [['data.brevhode = frysBrevhode(kontekst.brevhode);', 'void kontekst.brevhode;']],
+    endringer: [
+      ['if (kjerne.format >= FORMAT_MED_BREVHODE) data.brevhode = brevhode;', 'void brevhode;'],
+    ],
     mal: ['fryser brevhodet i format 2 og leser det tilbake fra journalen'],
   },
   {
@@ -10961,6 +10963,64 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['en korrigering til en dato etter et krav som ikke er et varsel, avvises'],
+  },
+  {
+    id: 'F2937a',
+    feilklasse: 'brevhodet fryses uten opplysningene om avsenderen (LV-U103, #2937)',
+    fil: 'kjerne/kommandoer/skriving.ts',
+    endringer: [
+      ['...(format >= FORMAT_MED_PARTSOPPLYSNINGER', '...(format > FORMAT_MED_PARTSOPPLYSNINGER'],
+    ],
+    mal: ['et sendt brev beholder opplysningene om avsenderen'],
+  },
+  {
+    id: 'F2937b',
+    feilklasse: 'postadressen fryses fra forretningsadressen (LV-U103, #2937)',
+    fil: 'kjerne/kommandoer/skriving.ts',
+    endringer: [
+      [
+        'postadresse: adressen(o?.postadresse),',
+        'postadresse: adressen(o?.forretningsadresse ?? o?.postadresse),',
+      ],
+    ],
+    mal: ['et sendt brev beholder opplysningene om avsenderen'],
+  },
+  {
+    id: 'F2937c',
+    feilklasse:
+      'et brevhode i format 4 uten opplysningene om avsenderen er forstått (LV-U103, MM-U2, #2937)',
+    fil: 'kjerne/format/leser.ts',
+    endringer: [
+      [
+        'if (opplysninger === undefined && (h.format ?? 0) >= FORMAT_MED_PARTSOPPLYSNINGER)',
+        'if (opplysninger === undefined && (h.format ?? 0) > FORMAT_MED_PARTSOPPLYSNINGER)',
+      ],
+    ],
+    mal: ['et hode i format 4 uten dem, gjør saken ikke forstått'],
+  },
+  {
+    id: 'F2937d',
+    feilklasse:
+      'sendingen godtas når opplysningene om avsenderen avviker fra forhåndsvisningen (MM-U58, LV-U103, #2937)',
+    fil: 'kjerne/kommandoer/skriving.ts',
+    endringer: [["    return 'Opplysningene om avsenderen';", '    return null;']],
+    mal: ['avviser sendingen og peker på feltet når Opplysningene om avsenderen avviker'],
+  },
+  {
+    id: 'F2937e',
+    feilklasse:
+      'bunnteksten mangler poststedet i den frosne postadressen (LV-U102, LV-U103, #2937)',
+    fil: 'kjerne/frosset/brevhode.ts',
+    endringer: [
+      [
+        'const sted = [a.postnummer, a.poststed].filter(Boolean)',
+        'const sted = [a.postnummer].filter(Boolean)',
+      ],
+    ],
+    mal: [
+      'postadressen i bunnteksten har adressen og postnummeret med poststedet',
+      'viser avsender, mottaker, prosjekt, navn og kopi slik de ble frosset',
+    ],
   },
 ];
 /** En kopi av arbeidstreet. */

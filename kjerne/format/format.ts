@@ -54,13 +54,18 @@ export const FORMAT_MED_BREVOPPBYGNING = 2;
 export const FORMAT_MED_BREVHODE = 2;
 /** LV-U100: ordene rundt brevteksten og ledetekstene i punktene fryses med brevet. */
 export const FORMAT_MED_RAMMETEKST = 3;
+/**
+ * LV-U103: opplysningene om avsenderen fryses med brevhodet. Kjernen leser format 4 i denne
+ * utgivelsen og skriver det fra den neste (B-10, #2937).
+ */
+export const FORMAT_MED_PARTSOPPLYSNINGER = 4;
 
 /**
  * Det høyeste formatet kjernen leser. Et nytt format leses i én versjon av
  * kjernen før det skrives i den neste, så en tilbakerulling ett trinn ikke
  * stopper noen sak (B-10, #316). `FORMAT` er aldri høyere.
  */
-export const LESERFORMAT = 3;
+export const LESERFORMAT = 4;
 
 export const HENDELSESTYPER = ['sak_opprettet', 'dokument_registrert'] as const;
 
@@ -417,14 +422,37 @@ export const VEDLEGG: Skjema = objekt(
 
 const HODETEKST = { type: ['string', 'null'], minLength: 1 };
 const PART_I_HODET = { navn: HODETEKST, organisasjon: HODETEKST };
+/** Et objekt der hvert felt står, med `null` for det som mangler. */
+const alleFelt = (felt: Record<string, Skjema>): Skjema => objekt(felt, Object.keys(felt));
+const ADRESSE: Skjema = {
+  anyOf: [
+    { type: 'null' },
+    alleFelt({ adresse: HODETEKST, postnummer: HODETEKST, poststed: HODETEKST }),
+  ],
+};
+/** LV-U103: opplysningene om avsenderen i format 4, med null for det som mangler. */
+const PARTSOPPLYSNINGER: Skjema = alleFelt({
+  organisasjonsnummer: HODETEKST,
+  organisasjonsform: HODETEKST,
+  forretningsadresse: ADRESSE,
+  postadresse: ADRESSE,
+  epost: HODETEKST,
+  telefon: HODETEKST,
+});
 
-/** LV-U88: kildene til brevhodet i format 2, med tom liste og null for manglende opplysninger. */
+/**
+ * LV-U88: kildene til brevhodet i format 2, med tom liste og null for manglende opplysninger.
+ * Avsenderens `opplysninger` står i format 4 og senere, og bare der (LV-U103, kontrollert i leseren).
+ */
 export const BREVHODE: Skjema = objekt(
   {
     prosjektnavn: HODETEKST,
     kontraktsnavn: HODETEKST,
     websak_saksnummer: HODETEKST,
-    avsender: objekt(PART_I_HODET, ['navn', 'organisasjon']),
+    avsender: objekt({ ...PART_I_HODET, opplysninger: PARTSOPPLYSNINGER }, [
+      'navn',
+      'organisasjon',
+    ]),
     mottaker: objekt({ ...PART_I_HODET, stilling: HODETEKST }, [
       'navn',
       'stilling',

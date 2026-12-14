@@ -173,7 +173,16 @@ describe.skipIf(!TESTBASE_URL)(
       const saksti = `/api/kjerne/saker/${sakId}`;
       const teKopi = [{ navn: 'Ada Li', organisasjon: 'Kontroll AS' }];
       const bhKopi = [{ navn: 'Mia Berg', organisasjon: 'Tilsyn AS' }];
-      const sett = (representant: string, kopi: typeof teKopi) =>
+      // LV-U103: driften fører opplysningene om partene, og de om avsenderen fryses med hodet.
+      const teOpplysninger = {
+        organisasjonsnummer: '987654321',
+        postadresse: { adresse: 'Postboks 9', postnummer: '0101', poststed: 'OSLO' },
+      };
+      const sett = (
+        representant: string,
+        kopi: typeof teKopi,
+        opplysninger: object = teOpplysninger
+      ) =>
         o.datalag.base.pool
           .request()
           .input('prosjekt', o.prosjekt.id)
@@ -188,6 +197,8 @@ describe.skipIf(!TESTBASE_URL)(
           .input('totalentreprenor_representant_stilling', 'Anleggsleder')
           .input('te_kopiliste', JSON.stringify(kopi))
           .input('bh_kopiliste', JSON.stringify(bhKopi))
+          .input('te_opplysninger', JSON.stringify(opplysninger))
+          .input('bh_opplysninger', '{"telefon":"21 80 21 80"}')
           .execute('koe_drift.sett_kontraktsparter');
 
       await sett('Per Vik', teKopi);
@@ -199,6 +210,8 @@ describe.skipIf(!TESTBASE_URL)(
           prosjektnavn: 'Testmiljøet',
           kontraktsnavn: 'Ombygging',
           websak_saksnummer: '26/0042',
+          // B-10: kjernen skriver format 3, så serveren viser ikke opplysningene om avsenderen
+          // ennå, og kjernen fryser dem ikke (LV-U103, #2937).
           avsender: { navn: 'Testbruker', organisasjon: 'Bygg AS' },
           mottaker: { navn: 'Per Vik', stilling: 'Prosjektleder', organisasjon: 'Byggherre AS' },
           kopi: teKopi,
@@ -227,6 +240,7 @@ describe.skipIf(!TESTBASE_URL)(
         const journal = await journalen(sakId);
         expect(journal).toHaveLength(2);
         const rad = journal[1];
+        expect(rad.format).toBe(3);
         expect(brevhodeI(rad)).toEqual(kropp.brevhode);
         // LV-U100: ordene rundt brevteksten leses tilbake fra basen slik de ble frosset.
         const ramme = rammetekstI(rad);
@@ -253,6 +267,7 @@ describe.skipIf(!TESTBASE_URL)(
       } finally {
         await o.datalag.base.pool.request().input('prosjekt', o.prosjekt.id).batch(`
           DELETE FROM koe.kopimottaker WHERE prosjekt_id = @prosjekt;
+          DELETE FROM koe.partsopplysninger WHERE prosjekt_id = @prosjekt;
           UPDATE koe.kontraktsparter
           SET byggherre_navn = N'Byggherren', totalentreprenor_navn = N'Totalentreprenøren',
               kontraktsnavn = NULL, websak_saksnummer = NULL,

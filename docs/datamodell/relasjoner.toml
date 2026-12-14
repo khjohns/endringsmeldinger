@@ -727,6 +727,15 @@ funn = []
 belegg = "Migrasjonen `20261129100000_brevhode.sql`."
 
 [[relasjon]]
+fra = "koe.partsopplysninger.prosjekt_id"
+til = "koe.kontraktsparter.prosjekt_id"
+art = "fremmednøkkel"
+antall = "mange til én"
+beskrivelse = "Kontrakten opplysningene om parten gjelder i (#2937)."
+funn = []
+belegg = "Migrasjonen `20261214100000_partsopplysninger.sql`."
+
+[[relasjon]]
 fra = ["koe.godkjenningspakke.sak_id", "koe.godkjenningspakke.prosjekt_id"]
 til = ["koe.sak_metadata.sak_id", "koe.sak_metadata.prosjekt_id"]
 art = "fremmednøkkel"

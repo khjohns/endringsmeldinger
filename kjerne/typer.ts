@@ -506,11 +506,29 @@ export interface Rammetekst {
   kopi: Referansefelt | null;
 }
 
+/** En adresse i Enhetsregisterets form. Et felt som mangler, er `null` (LV-U103). */
+export interface Adresse {
+  adresse: string | null;
+  postnummer: string | null;
+  poststed: string | null;
+}
+
+/** Opplysningene om en kontraktspart, etter Enhetsregisteret uten næringskoden (LV-U103). */
+export interface Partsopplysninger {
+  organisasjonsnummer: string | null;
+  organisasjonsform: string | null;
+  forretningsadresse: Adresse | null;
+  postadresse: Adresse | null;
+  epost: string | null;
+  telefon: string | null;
+}
+
 export interface Brevhode {
   prosjektnavn: string | null;
   kontraktsnavn: string | null;
   websak_saksnummer: string | null;
-  avsender: { navn: string | null; organisasjon: string | null };
+  /** `opplysninger` fryses fra format 4 (LV-U103). Et eldre brev har dem ikke. */
+  avsender: { navn: string | null; organisasjon: string | null; opplysninger?: Partsopplysninger };
   mottaker: { navn: string | null; stilling: string | null; organisasjon: string | null };
   kopi: Kopimottaker[];
 }
