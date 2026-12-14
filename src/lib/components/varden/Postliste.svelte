@@ -156,6 +156,7 @@
           <Knapp
             variant="lenke"
             kompakt
+            dempet={lest.length > 0}
             id={`${prefiks}-endre-${p.id}`}
             aria-label={lest.length ? SKJEMA.endrePost(navn(p)) : SKJEMA.svarPaaPost(navn(p))}
             onclick={() => aapneFraRad(p.id)}>{lest.length ? SKJEMA.endre : SKJEMA.svarPaa}</Knapp

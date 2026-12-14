@@ -392,6 +392,7 @@
     tekst: lagtTil ? LEGG_TIL.leggTilSvaret : HOVEDLINJER.seBrevet,
     onclick: seBrevet,
     opptatt: !!lagtTil && kjernesak.sender,
+    bred: true,
   });
 </script>
 

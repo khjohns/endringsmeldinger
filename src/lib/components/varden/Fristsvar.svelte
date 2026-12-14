@@ -889,7 +889,7 @@
       {#if flere}
         <p class="dempet">{FRISTSVAR.ettSvarPerFrist}</p>
         <div class="snarveier">
-          <Knapp variant="lenke" onclick={godkjennAlle}>{FRISTSVAR.godkjennAlle}</Knapp>
+          <Knapp variant="lenke" iFlukt onclick={godkjennAlle}>{FRISTSVAR.godkjennAlle}</Knapp>
         </div>
       {/if}
       <Postliste

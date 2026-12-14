@@ -74,7 +74,7 @@
   }
   /* I skjemaene med kanter på seksjonene står merknadene inne i kortet. */
   .innfelt {
-    padding: var(--spacing-4) var(--spacing-6) 0;
+    padding: var(--spacing-4) var(--seksjon-kant, var(--spacing-6)) 0;
   }
   .tom {
     display: none;
