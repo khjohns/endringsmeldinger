@@ -195,8 +195,10 @@ describe('Brevhodet', () => {
     (avsender, fra) => {
       brev({ avsender, brevhode: hodet });
       const bunn = screen.getByRole('article').querySelector('footer')!;
-      const [foerste, siste] = bunn.querySelectorAll('p');
+      const [foerste, adressen, siste] = bunn.querySelectorAll('p');
       expect([...foerste.children].map((e) => e.textContent)).toEqual(fra);
+      // Hodet har ingen opplysninger om avsenderen, så plassen til postadressen står tom (#2937).
+      expect(adressen.children).toHaveLength(0);
       expect(siste).toHaveTextContent('K201-KOE-005-06');
     }
   );

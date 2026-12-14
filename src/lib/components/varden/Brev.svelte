@@ -513,6 +513,17 @@
     .brev {
       padding: var(--spacing-5) var(--spacing-4) calc(var(--spacing-6) + var(--spacing-1));
     }
+    /* Smalt ark: postadressen under avsenderen, så avsenderen ikke brytes midt i ordet. */
+    .bunntekst {
+      grid-template-columns: minmax(0, 1fr) max-content;
+    }
+    .bunntekst > p:nth-child(2) {
+      grid-column: 1;
+    }
+    .bunntekst > p:last-child {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
   }
   /* Bare arket ved siden av tråden. Brevkontrollen og brevet i raden har egne mål. */
   @media (min-width: 1181px) {
