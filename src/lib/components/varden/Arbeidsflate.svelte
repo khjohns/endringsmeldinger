@@ -124,7 +124,10 @@
     }
   }
 
-  :global(.formdrakt) > .flate:not(.leser) > .hoeyre > :global(.kort) {
+  /* `kolonnegruppe`: et element i høyre kolonne som samler kort, som tidslinja som følger
+     rullingen i skjemaet for ny sak. Kortene i det står som kortene rett i kolonnen. */
+  :global(.formdrakt) > .flate:not(.leser) > .hoeyre > :global(.kort),
+  :global(.formdrakt) > .flate:not(.leser) > .hoeyre > :global(.kolonnegruppe) > :global(.kort) {
     border: 0;
     background: transparent;
     border-top: var(--rule);

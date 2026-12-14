@@ -130,7 +130,9 @@ describe('demoruta for brukerforløpet BF-01', () => {
       level: 1,
       name: 'Nytt krav om endringsordre',
     });
-    expect(within(overskrift.closest('header')!).getByText('Utkast · ikke sendt')).toBeTruthy();
+    // På bred skjerm står stempelet i panelet, ikke ved tittelen (system.md, drakten, #2946).
+    expect(within(overskrift.closest('header')!).queryByText('Utkast · ikke sendt')).toBeNull();
+    expect(screen.getAllByText('Utkast · ikke sendt')).toHaveLength(1);
     const sti = screen.getByRole('navigation', { name: 'Du er her' });
     expect(within(sti).getByText('Ny sak').getAttribute('aria-current')).toBe('page');
     expect(screen.queryByRole('radiogroup', { name: 'Du handler som' })).toBeNull();

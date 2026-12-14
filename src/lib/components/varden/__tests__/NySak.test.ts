@@ -275,6 +275,25 @@ describe('skjemaet for ny sak (BF-05)', () => {
     ).toBeTruthy();
   });
 
+  it('#2946: tittelen er overskriften på nivå 1 når saken ikke finnes, og stempelet står i panelet med stegviseren på bred skjerm', () => {
+    aapne();
+    const tittel = screen.getByRole('heading', { level: 1, name: 'Nytt krav om endringsordre' });
+    expect(within(tittel.closest('header')!).queryByText('Utkast · ikke sendt')).toBeNull();
+    expect(screen.getAllByText('Utkast · ikke sendt')).toHaveLength(1);
+    expect(screen.getByRole('list', { name: 'Stegene' })).toBeTruthy();
+  });
+
+  it('F-4/#2946: «Se brevet før sending» uten forhold flytter fokus til oppsummeringen, og mangelen fører til feltgruppen for forholdet', async () => {
+    aapne();
+    await seBrevet();
+    const liste = await screen.findByRole('group', { name: 'Dette mangler før brevet kan lages:' });
+    expect(document.activeElement).toBe(liste);
+    const lenken = within(liste).getByRole('link', { name: 'Velg forholdet.' });
+    const forholdet = screen.getByRole('group', { name: /^Forholdet du påberoper/ });
+    expect(lenken.getAttribute('href')).toBe(`#${forholdet.id}`);
+    expect(forholdet.getAttribute('tabindex')).toBe('-1');
+  });
+
   it('F-1: «Se brevet før sending» står i panelet ved siden av skjemaet, som viser forholdet når det er valgt', async () => {
     aapne();
     const panel = screen.getByRole('region', { name: 'Hovedlinjene i påberopelsen' });

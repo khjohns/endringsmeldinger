@@ -35,6 +35,7 @@
   import Filvalg from './Filvalg.svelte';
   import Datofelt from './Datofelt.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
+  import Formdrakt from './Formdrakt.svelte';
   import Linjefelt from './Linjefelt.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import { paaberopelsenAv } from '#kjerne/spor/forhold/ordlyd.ts';
@@ -43,6 +44,9 @@
   import { faarPlass } from './fastlinje.svelte';
   import { fokuser } from './mangler';
   import Manglene from './Manglene.svelte';
+  import { SMAL, medietreff } from './medie.svelte';
+  import Panelramme from './Panelramme.svelte';
+  import Skjemasteg from './Skjemasteg.svelte';
   import { ChevronDown } from 'lucide-svelte';
   import { untrack } from 'svelte';
   import {
@@ -147,6 +151,8 @@
   let panel = $state<HTMLElement | null>(null);
   let linja = $state<HTMLElement | null>(null);
   const plass = faarPlass(() => [panel, linja]);
+  // Under 1181 px står stegviseren over arket og stempelet ved tittelen, som i `Brevskjema`.
+  const smal = medietreff(SMAL);
 
   // Tidslinja viser datoene etter hvert som TE fyller dem ut, og dagen brevet sendes. Datoene
   // står der og ikke i panelet (oppdragsgiver 02.11, #1492).
@@ -411,201 +417,206 @@
     onsendt={() => onsendt?.(sakId!)}
   />
 {:else}
-  <Arbeidsflate>
-    {#snippet hoved()}
-      <Utkastkort
-        id={id('utkast')}
-        {...hode}
-        avsender="TE"
-        nivaa={saken ? 2 : 1}
-        novalidate
-        onsubmit={seBrevet}
-      >
-        {#if synligeFeil.length}
-          <Manglene
-            tittel={NYSAK.mangler}
-            mangler={synligeFeil.map((f) => ({ felt: id(f), tekst: feil[f], post: null }))}
-            bind:element={oppsummering}
-          />
-        {/if}
-        <div class="nysak">
-          <fieldset
-            class="felt"
-            id={id('forhold')}
-            tabindex="-1"
-            aria-describedby={`${id('forhold-hjelp')}${feil.forhold ? ` ${id('forhold-feil')}` : ''}`}
-          >
-            <legend>{NYSAK.forholdet}</legend>
-            <p class="hjelp" id={id('forhold-hjelp')}>{NYSAK.forholdetHjelp}</p>
-            {#if feil.forhold}<p class="feil" id={id('forhold-feil')}>{feil.forhold}</p>{/if}
-            <p class="visually-hidden" role="status">
-              {velgerAapen && sok.trim() ? NYSAK.antallTreff(antallTreff) : ''}
-            </p>
-            {#if valgt && !velgerAapen}
-              <div class="valgt">
-                <div>
-                  <strong>{haerdet(valgt.navn)}</strong>
-                  <span class="punkt">{punkt(valgt.punkt)}</span>
-                </div>
-                {#if valgt.regel}
-                  <p>{haerdet(valgt.regel.regel)}</p>
-                  <p>{haerdet(valgt.regel.konsekvens)}</p>
-                {:else}
-                  <p>{haerdet(valgt.beskrivelse)}</p>
-                {/if}
-                <Knapp variant="lenke" onclick={endre}>{NYSAK.endre}</Knapp>
-              </div>
-            {:else}
-              <label class="sok">
-                <span class="etikett">{NYSAK.sok}</span>
-                <input type="search" bind:value={sok} />
-              </label>
-              <div class="grupper">
-                {#each grupper as g (g.navn)}
-                  {@const aapen = aapenGruppe === g.navn || !!sokeord}
-                  {@const gid = id(`gruppe-${FORHOLDENE.findIndex((x) => x.navn === g.navn)}`)}
-                  <div class="gruppe">
-                    <button
-                      type="button"
-                      class="gruppenavn"
-                      aria-expanded={aapen}
-                      aria-controls={gid}
-                      onclick={() => (aapenGruppe = aapenGruppe === g.navn ? null : g.navn)}
-                    >
-                      <span>{haerdet(g.navn)}</span>
-                      <ChevronDown size={18} aria-hidden="true" />
-                    </button>
-                    <div
-                      class="forholdene"
-                      id={gid}
-                      role="radiogroup"
-                      aria-label={haerdet(g.navn)}
-                      hidden={!aapen}
-                    >
-                      {#each g.forhold as f (f.kode)}
-                        <label class="forhold">
-                          <input
-                            type="radio"
-                            name={id('forholdet')}
-                            checked={forhold?.kode === f.kode}
-                            onchange={() => velg(f.gruppe, f.kode)}
-                          />
-                          <span class="navn">{haerdet(f.navn)}</span>
-                          <span class="punkt">{punkt(f.punkt)}</span>
-                        </label>
-                      {/each}
-                    </div>
+  <Formdrakt>
+    <Arbeidsflate>
+      {#snippet hoved()}
+        {#if smal.treff}<Skjemasteg />{/if}
+        <Utkastkort
+          id={id('utkast')}
+          {...hode}
+          avsender="TE"
+          nivaa={saken ? 2 : 1}
+          brevdataFoldet
+          visMerke={smal.treff}
+          novalidate
+          onsubmit={seBrevet}
+        >
+          {#if synligeFeil.length}
+            <Manglene
+              tittel={NYSAK.mangler}
+              mangler={synligeFeil.map((f) => ({ felt: id(f), tekst: feil[f], post: null }))}
+              bind:element={oppsummering}
+            />
+          {/if}
+          <div class="nysak">
+            <fieldset
+              class="felt"
+              id={id('forhold')}
+              tabindex="-1"
+              aria-describedby={`${id('forhold-hjelp')}${feil.forhold ? ` ${id('forhold-feil')}` : ''}`}
+            >
+              <legend>{NYSAK.forholdet}</legend>
+              <p class="hjelp" id={id('forhold-hjelp')}>{NYSAK.forholdetHjelp}</p>
+              {#if feil.forhold}<p class="feil" id={id('forhold-feil')}>{feil.forhold}</p>{/if}
+              <p class="visually-hidden" role="status">
+                {velgerAapen && sok.trim() ? NYSAK.antallTreff(antallTreff) : ''}
+              </p>
+              {#if valgt && !velgerAapen}
+                <div class="valgt">
+                  <div>
+                    <strong>{haerdet(valgt.navn)}</strong>
+                    <span class="punkt">{punkt(valgt.punkt)}</span>
                   </div>
-                {:else}
-                  <p class="hjelp">{NYSAK.ingenTreff}</p>
-                {/each}
-              </div>
+                  {#if valgt.regel}
+                    <p>{haerdet(valgt.regel.regel)}</p>
+                    <p>{haerdet(valgt.regel.konsekvens)}</p>
+                  {:else}
+                    <p>{haerdet(valgt.beskrivelse)}</p>
+                  {/if}
+                  <Knapp variant="lenke" onclick={endre}>{NYSAK.endre}</Knapp>
+                </div>
+              {:else}
+                <label class="sok">
+                  <span class="etikett">{NYSAK.sok}</span>
+                  <input type="search" bind:value={sok} />
+                </label>
+                <div class="grupper">
+                  {#each grupper as g (g.navn)}
+                    {@const aapen = aapenGruppe === g.navn || !!sokeord}
+                    {@const gid = id(`gruppe-${FORHOLDENE.findIndex((x) => x.navn === g.navn)}`)}
+                    <div class="gruppe">
+                      <button
+                        type="button"
+                        class="gruppenavn"
+                        aria-expanded={aapen}
+                        aria-controls={gid}
+                        onclick={() => (aapenGruppe = aapenGruppe === g.navn ? null : g.navn)}
+                      >
+                        <span>{haerdet(g.navn)}</span>
+                        <ChevronDown size={18} aria-hidden="true" />
+                      </button>
+                      <div
+                        class="forholdene"
+                        id={gid}
+                        role="radiogroup"
+                        aria-label={haerdet(g.navn)}
+                        hidden={!aapen}
+                      >
+                        {#each g.forhold as f (f.kode)}
+                          <label class="forhold">
+                            <input
+                              type="radio"
+                              name={id('forholdet')}
+                              checked={forhold?.kode === f.kode}
+                              onchange={() => velg(f.gruppe, f.kode)}
+                            />
+                            <span class="navn">{haerdet(f.navn)}</span>
+                            <span class="punkt">{punkt(f.punkt)}</span>
+                          </label>
+                        {/each}
+                      </div>
+                    </div>
+                  {:else}
+                    <p class="hjelp">{NYSAK.ingenTreff}</p>
+                  {/each}
+                </div>
+              {/if}
+              <p class="staarfast">
+                <strong>{NYSAK.staarFastInnledning}</strong>
+                {NYSAK.staarFast}
+              </p>
+            </fieldset>
+
+            {#if !saken}
+              <Linjefelt
+                id={id('tittel')}
+                etikett={NYSAK.sakstittel}
+                hjelp={NYSAK.sakstittelHjelp}
+                bredde="tekst"
+                bind:verdi={tittel}
+                paakrevd
+                feil={feil.tittel ?? null}
+                oninput={() => delete feil.tittel}
+              />
             {/if}
-            <p class="staarfast">
-              <strong>{NYSAK.staarFastInnledning}</strong>
-              {NYSAK.staarFast}
-            </p>
-          </fieldset>
 
-          {#if !saken}
-            <Linjefelt
-              id={id('tittel')}
-              etikett={NYSAK.sakstittel}
-              hjelp={NYSAK.sakstittelHjelp}
-              bredde="tekst"
-              bind:verdi={tittel}
+            <Tekstomraade
+              id={id('beskrivelse')}
+              etikett={felt.beskrivelse}
+              hjelp={NYSAK.beskrivelseHjelp}
+              rader={6}
+              bind:verdi={beskrivelse}
               paakrevd
-              feil={feil.tittel ?? null}
-              oninput={() => delete feil.tittel}
+              feil={feil.beskrivelse ?? null}
+              oninput={() => delete feil.beskrivelse}
             />
-          {/if}
 
-          <Tekstomraade
-            id={id('beskrivelse')}
-            etikett={felt.beskrivelse}
-            hjelp={NYSAK.beskrivelseHjelp}
-            rader={6}
-            bind:verdi={beskrivelse}
-            paakrevd
-            feil={feil.beskrivelse ?? null}
-            oninput={() => delete feil.beskrivelse}
-          />
+            {#if felt.datotekst}
+              <Datofelt
+                id={id('dato')}
+                etikett={felt.datotekst}
+                maks={iDag}
+                bind:verdi={dato}
+                paakrevd
+                feil={feil.dato ?? null}
+                oninput={() => delete feil.dato}
+              />
+            {/if}
 
-          {#if felt.datotekst}
-            <Datofelt
-              id={id('dato')}
-              etikett={felt.datotekst}
-              maks={iDag}
-              bind:verdi={dato}
-              paakrevd
-              feil={feil.dato ?? null}
-              oninput={() => delete feil.dato}
-            />
-          {/if}
+            {#if felt.endringsordre}
+              <Linjefelt
+                id={id('endringsordre')}
+                etikett={NYSAK.endringsordre}
+                hjelp={NYSAK.endringsordreHjelp}
+                bredde="kort"
+                bind:verdi={endringsordre}
+                paakrevd
+                feil={feil.endringsordre ?? null}
+                oninput={() => delete feil.endringsordre}
+              />
+            {/if}
 
-          {#if felt.endringsordre}
-            <Linjefelt
-              id={id('endringsordre')}
-              etikett={NYSAK.endringsordre}
-              hjelp={NYSAK.endringsordreHjelp}
-              bredde="kort"
-              bind:verdi={endringsordre}
-              paakrevd
-              feil={feil.endringsordre ?? null}
-              oninput={() => delete feil.endringsordre}
-            />
-          {/if}
-
-          <Filvalg
-            id={id('vedlegg')}
-            etikett={NYSAK.vedlegg}
-            valgfri
-            hjelp={NYSAK.vedleggHjelp}
-            grense={vedleggsgrensen}
-            bind:vedlegg
-            bind:laster={
-              () => lasterOpp,
-              (v) => {
-                lasterOpp = v;
-                if (!v) delete feil.vedlegg;
+            <Filvalg
+              id={id('vedlegg')}
+              etikett={NYSAK.vedlegg}
+              valgfri
+              hjelp={NYSAK.vedleggHjelp}
+              grense={vedleggsgrensen}
+              bind:vedlegg
+              bind:laster={
+                () => lasterOpp,
+                (v) => {
+                  lasterOpp = v;
+                  if (!v) delete feil.vedlegg;
+                }
               }
-            }
-            feil={feil.vedlegg ?? null}
-          />
-
-          {#if feil.kjernen}<p class="feil" id={id('kjernen')}>{feil.kjernen}</p>{/if}
-
-          <div class="handlinger">
-            <Forkastutkast
-              knapp={NYSAK.avbryt}
-              tittel={saken ? NYSAK.iSaken.forkastTittel : NYSAK.forkastTittel}
-              tekst={saken ? NYSAK.iSaken.forkastTekst : NYSAK.forkastTekst}
-              onforkast={onavbrutt}
+              feil={feil.vedlegg ?? null}
             />
+
+            {#if feil.kjernen}<p class="feil" id={id('kjernen')}>{feil.kjernen}</p>{/if}
+
+            <div class="handlinger">
+              <Forkastutkast
+                knapp={NYSAK.avbryt}
+                tittel={saken ? NYSAK.iSaken.forkastTittel : NYSAK.forkastTittel}
+                tekst={saken ? NYSAK.iSaken.forkastTekst : NYSAK.forkastTekst}
+                onforkast={onavbrutt}
+              />
+            </div>
           </div>
+        </Utkastkort>
+      {/snippet}
+      {#snippet hoeyre()}
+        <Panelramme bind:element={panel} fast stegene>
+          <Hovedlinjer
+            tittel={NYSAK.panel}
+            tom={NYSAK.panelTom}
+            {linjer}
+            alternativer={false}
+            handling={sendeknapp}
+          />
+        </Panelramme>
+        <div
+          class="linja kolonnegruppe"
+          class:fast={plass.faarPlass}
+          style:--panelhoeyde={`${plass.hoeyder[0] ?? 0}px`}
+          bind:this={linja}
+        >
+          <Tidslinje brev={[]} datoer={[]} utfylt={tidslinja} />
         </div>
-      </Utkastkort>
-    {/snippet}
-    {#snippet hoeyre()}
-      <div class="feste" bind:this={panel}>
-        <Hovedlinjer
-          tittel={NYSAK.panel}
-          tom={NYSAK.panelTom}
-          {linjer}
-          alternativer={false}
-          handling={sendeknapp}
-        />
-      </div>
-      <div
-        class="linja"
-        class:fast={plass.faarPlass}
-        style:--panelhoeyde={`${plass.hoeyder[0] ?? 0}px`}
-        bind:this={linja}
-      >
-        <Tidslinje brev={[]} datoer={[]} utfylt={tidslinja} />
-      </div>
-    {/snippet}
-  </Arbeidsflate>
+      {/snippet}
+    </Arbeidsflate>
+  </Formdrakt>
 {/if}
 
 {#snippet sendeknapp()}
@@ -618,7 +629,7 @@
   .nysak {
     display: grid;
     gap: var(--spacing-6);
-    padding: var(--spacing-6);
+    padding: var(--spacing-6) 0 var(--spacing-4);
   }
   .felt {
     display: grid;
@@ -746,19 +757,6 @@
   }
   .staarfast strong {
     color: var(--ink);
-  }
-  .feste {
-    position: sticky;
-    top: var(--spacing-4);
-    z-index: 1;
-  }
-  /* Dekker stripa over panelet, så tidslinja ikke synes der når den ruller under det. */
-  .feste::before {
-    content: '';
-    position: absolute;
-    inset: calc(-1 * var(--spacing-4)) 0 calc(100% - var(--r-kort));
-    z-index: -1;
-    background: var(--canvas);
   }
   .linja.fast {
     position: sticky;
