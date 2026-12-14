@@ -629,7 +629,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   med drakten `formdrakt` i `Brevskjema` (#2942, #2945). Svarskjemaene har ikke numrene i
   seksjonene, svaret på flere varsler i ett brev har nummeret per varsel, og én post alene i et
   svar har ingen «Ferdig». «Ferdig» i en åpen post er primærknapp, og «Legg til» er en lenke med pluss,
-  i begge kravskjemaene (oppdragsgiver 14.12 i #2942). Fristene står som poster i panelet, med
+  i begge kravskjemaene (oppdragsgiver 14.12 i #2942). «Ferdig» er primærknapp også i svarene,
+  fordi en åpen post ser lik ut i alle skjemaene (#2949, #2945). Fristene står som poster i panelet, med
   nummeret, navnet og dagene, som kravpostene i vederlagskravet. En post i panelet åpner posten og
   flytter fokus til første felt, som «Endre». En trukket post åpnes ikke, og fokus går til «Angre».
   Hvert skjema åpner sine egne poster (oppdragsgiver 14.12 i #2949 og #2944).

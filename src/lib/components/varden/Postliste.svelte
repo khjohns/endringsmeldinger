@@ -131,7 +131,7 @@
         {@render valgene(p)}
         {#if flere}
           <div class="postfot">
-            <Knapp onclick={() => lukk(p)}>{SKJEMA.ferdig}</Knapp>
+            <Knapp variant="primaer" onclick={() => lukk(p)}>{SKJEMA.ferdig}</Knapp>
           </div>
         {/if}
       {:else}
