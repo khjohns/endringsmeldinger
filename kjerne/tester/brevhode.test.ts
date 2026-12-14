@@ -74,8 +74,8 @@ it('fryser manglende hodeopplysninger som null og en tom kopiliste (LV-U88)', ()
   });
 });
 
-// B-10: kjernen i forrige utgivelse skriver format 3. Serveren viser opplysningene, men den
-// fryser dem ikke, så sendingen godtas og brevet har hodet uten dem.
+// B-10: en kjerne som skriver format 3, fryser ikke opplysningene om avsenderen. En
+// forhåndsvisning med dem godtas, og brevet har hodet uten dem.
 it('i format 3 sendes brevet når forhåndsvisningen har opplysningene om avsenderen, og de fryses ikke (LV-U103, B-10)', () => {
   const kjerne = { ...KJERNE, format: 3 };
   const s = sak(undefined, undefined, undefined, OPPLYSNINGER);

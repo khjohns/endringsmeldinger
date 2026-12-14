@@ -238,7 +238,15 @@ describe.skipIf(!TESTBASE_URL)(
           rule: 'ANNEN_BREVTEKST',
           message: expect.stringContaining('Mottakerens navn'),
         });
+        // MM-U58, LV-U103: bare opplysningene om avsenderen avviker fra forhåndsvisningen.
+        const nyttVederlag = await laas(sakId, { expected_version: 2, kommando: VEDERLAGSKRAV });
         await sett('Anne Mo', [], { postadresse: { adresse: 'Postboks 10', poststed: 'BERGEN' } });
+        const avvistForAvsenderen = await sendSom(sakId, nyttVederlag);
+        expect(avvistForAvsenderen.status).toBe(400);
+        expect(avvistForAvsenderen.kropp).toMatchObject({
+          rule: 'ANNEN_BREVTEKST',
+          message: expect.stringContaining('Opplysningene om avsenderen'),
+        });
         const naa = await hent(saksti);
         expect(naa.kropp.brevhode).toMatchObject({
           avsender: {
