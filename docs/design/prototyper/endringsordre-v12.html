@@ -9,7 +9,8 @@
   godkjent. Den følger .interface-design/system.md slik Varden er bygget i dag, og erstatter
   uttrykket i bf-06-endringsordre.html (v11). Eksempeldataene er de samme (F-3 i BF-06).
 
-  Tilstander: #utkast (tre saker, F1 åpen), #en-sak (veien fra svaret på forholdet, F-1), #uten-sak (ingen KOE-sak, egne poster),
+  Tilstander: #utkast (tre saker, F1 åpen), #vederlagspost (V1 åpen), #enighet (V2 åpen, avviker
+  fra registrert enighet), #samling (F1 med to krav valgt), #en-sak (veien fra svaret på forholdet, F-1), #uten-sak (ingen KOE-sak, egne poster),
   #kontroll (brevkontrollen). Ingenting sendes, og ingen data lagres.
 -->
 <style>
@@ -167,6 +168,17 @@ textarea.felt { resize: vertical; }
 .naar.fare { background: var(--danger-bg); box-shadow: inset 3px 0 0 var(--danger); margin-bottom: 8px; }
 .bekreft { display: flex; gap: 12px; align-items: center; min-height: 48px; padding: 0 16px; border: var(--control-border); border-radius: var(--r-felt); font-size: 16px; margin-bottom: 12px; }
 
+.kravvalg { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 16px; }
+.kravvalg .om { color: var(--ink-3); font-size: 14px; }
+.foelge { margin: 2px 0 6px 30px; color: var(--ink-2); }
+.post.del { padding: 4px 0 4px; border-bottom: 0; }
+.post.del + .post.del, .post.hode + .post.del { padding-top: 0; }
+.post.hode { border-bottom: 0; padding-bottom: 4px; }
+.post.del.siste { border-bottom: var(--rule-subtle); padding-bottom: 14px; }
+.sendepanel h4 { margin: 14px 0 4px; font-size: 14px; font-weight: 600; }
+.sendepanel h4:first-of-type { margin-top: 0; }
+.sendepanel ul { margin: 0; padding-left: 18px; }
+[data-vis]:not(.synlig) { display: none; }
 .visning { display: none; }
 .visning.vis { display: block; }
 </style>
@@ -179,6 +191,9 @@ textarea.felt { resize: vertical; }
   <nav class="valg" aria-label="Tilstandene i prototypen">
     <span class="dempet">Prototype v12</span>
     <a href="#utkast">Tre saker</a>
+    <a href="#vederlagspost">Åpen vederlagspost</a>
+    <a href="#enighet">Registrert enighet</a>
+    <a href="#samling">Samling</a>
     <a href="#en-sak">Én sak, fra svaret på forholdet</a>
     <a href="#uten-sak">Uten sak</a>
     <a href="#kontroll">Brevkontrollen</a>
@@ -231,40 +246,77 @@ textarea.felt { resize: vertical; }
       <textarea class="felt" rows="2">Ventilasjonen må innreguleres på nytt etter omleggingen. Innreguleringen gjøres før overtakelsen av hall 1.</textarea>
     </section>
 
-    <section class="seksjon" data-spor="D-3 U-3 U-19">
+    <section class="seksjon" data-venter="V1 V2" data-spor="D-3 U-3 U-19">
       <div class="seksjonshode"><h2>3. Vederlagsjustering</h2><span class="hjemmel">punkt 34</span></div>
       <div class="poster">
         <div class="posthode"><span>Post</span><span>Kravet posten svarer på</span><span class="hoeyre">Krevd</span><span class="hoeyre">Endringsordren</span><span></span></div>
-        <div class="post"><span class="nr">V1</span><span class="hva"><b>KOE-017</b> P1 Omlegging av ventilasjon<small>Krav i brev 6 · byggherren har svart i brev 8</small></span><span class="hoeyre tall">800 000 kr<small>Fast sum</small></span><span class="hoeyre"><span class="belop tall">650 000 kr</span><small>Fast sum</small></span><button class="lenke hoeyre">Endre</button></div>
-        <div class="post"><span class="nr">V2</span><span class="hva"><b>KOE-018</b> P1 Brannisolering av stålsøyler<small>Enige · brev 10 og 11</small></span><span class="hoeyre tall">300 000 kr<small>Fast sum</small></span><span class="hoeyre"><span class="belop tall">300 000 kr</span><small>Fast sum</small></span><button class="lenke hoeyre">Endre</button></div>
+        <div class="aapen-post" data-vis="V1">
+          <h3>V1 Vederlagsjustering</h3>
+          <div class="etikett"><span>Kravene posten gjelder</span></div>
+          <p class="hjelp">Velg flere krav når beløpet ikke kan fordeles på kravene.</p>
+          <div class="kravvalg"><span class="kryss paa"></span>KOE-017 P1 Omlegging av ventilasjon <span class="om tall">· krevd 800 000 kr</span></div>
+          <div class="kravvalg"><span class="kryss"></span>KOE-018 P1 Brannisolering av stålsøyler <span class="om tall">· krevd 300 000 kr · har posten V2</span></div>
+          <div class="kravvalg"><span class="kryss"></span>KOE-021 P1 Forsterket fundament <span class="om">· krevd regningsarbeid · har posten V3</span></div>
+          <div class="etikett"><span>Oppgjørsform</span></div>
+          <div class="radvalg valgt"><span class="radio paa"></span>Fast sum <span class="dempet">punkt 34.2.1</span></div>
+          <div class="radvalg"><span class="radio"></span>Kontraktens enhetspriser <span class="dempet">punkt 34.3.1</span></div>
+          <div class="radvalg"><span class="radio"></span>Justerte enhetspriser <span class="dempet">punkt 34.3.2</span></div>
+          <div class="radvalg"><span class="radio"></span>Regningsarbeid <span class="dempet">punkt 30</span></div>
+          <div class="etikett"><span>Beløp</span></div>
+          <span class="tallfelt"><input value="650 000" aria-label="Beløp"><span>kr</span></span>
+          <div><button class="lenke leggtil">+ Legg til begrunnelse</button></div>
+          <div class="postfot"><button class="knapp">Ferdig</button><button class="lenke">Fjern posten</button></div>
+        </div>
+        <div class="post" data-skjul="V1"><span class="nr">V1</span><span class="hva"><b>KOE-017</b> P1 Omlegging av ventilasjon<small>Krav i brev 6 · byggherren har svart i brev 8</small></span><span class="hoeyre tall">800 000 kr<small>Fast sum</small></span><span class="hoeyre"><span class="belop tall">650 000 kr</span><small>Fast sum</small></span><button class="lenke hoeyre">Endre</button></div>
+        <div class="aapen-post" data-vis="V2">
+          <h3>V2 Vederlagsjustering</h3>
+          <p class="merknad">Partene er enige om 300 000 kr som fast sum for KOE-018 P1, i brev 10 og 11.</p>
+          <div class="etikett"><span>Kravene posten gjelder</span></div>
+          <div class="kravvalg"><span class="kryss"></span>KOE-017 P1 Omlegging av ventilasjon <span class="om tall">· krevd 800 000 kr · har posten V1</span></div>
+          <div class="kravvalg"><span class="kryss paa"></span>KOE-018 P1 Brannisolering av stålsøyler <span class="om tall">· krevd 300 000 kr</span></div>
+          <div class="kravvalg"><span class="kryss"></span>KOE-021 P1 Forsterket fundament <span class="om">· krevd regningsarbeid · har posten V3</span></div>
+          <div class="etikett"><span>Oppgjørsform</span></div>
+          <div class="radvalg valgt"><span class="radio paa"></span>Fast sum <span class="dempet">punkt 34.2.1</span></div>
+          <div class="radvalg"><span class="radio"></span>Kontraktens enhetspriser <span class="dempet">punkt 34.3.1</span></div>
+          <div class="radvalg"><span class="radio"></span>Justerte enhetspriser <span class="dempet">punkt 34.3.2</span></div>
+          <div class="radvalg"><span class="radio"></span>Regningsarbeid <span class="dempet">punkt 30</span></div>
+          <div class="etikett"><span>Beløp</span></div>
+          <span class="tallfelt"><input value="280 000" aria-label="Beløp"><span>kr</span></span>
+          <p class="merknad">Posten avviker fra den registrerte enigheten. <button class="lenke" style="text-decoration:underline">Bruk 300 000 kr</button></p>
+          <div><button class="lenke leggtil">+ Legg til begrunnelse</button></div>
+          <div class="postfot"><button class="knapp">Ferdig</button><button class="lenke">Fjern posten</button></div>
+        </div>
+        <div class="post" data-skjul="V2"><span class="nr">V2</span><span class="hva"><b>KOE-018</b> P1 Brannisolering av stålsøyler<small>Enige · brev 10 og 11</small></span><span class="hoeyre tall">300 000 kr<small>Fast sum</small></span><span class="hoeyre"><span class="belop tall">300 000 kr</span><small>Fast sum</small></span><button class="lenke hoeyre">Endre</button></div>
         <div class="post"><span class="nr">V3</span><span class="hva"><b>KOE-021</b> P1 Forsterket fundament<small>Krav i brev 8 · svar ikke registrert</small></span><span class="hoeyre">Regningsarbeid<small class="tall">Overslag 140 000 kr</small></span><span class="hoeyre"><span class="belop">Regningsarbeid</span><small class="tall">Overslag 120 000 kr</small></span><button class="lenke hoeyre">Endre</button></div>
-        <div class="post"><span class="nr">V4</span><span class="hva"><b>KOE-017</b> P2 og <b>KOE-021</b> P2 Rigg og drift<small>Krav i brev 6 og brev 8 · svar ikke registrert</small></span><span class="hoeyre tall">140 000 kr<br>100 000 kr</span><span class="hoeyre"><span class="belop tall">180 000 kr</span><small>Fast sum, samlet for to saker</small></span><button class="lenke hoeyre">Endre</button></div>
+        <div class="post hode"><span class="nr">V4</span><span class="hva">Rigg og drift, samlet for to krav</span><span></span><span class="hoeyre"><span class="belop tall">180 000 kr</span><small>Fast sum</small></span><button class="lenke hoeyre">Endre</button></div>
+        <div class="post del"><span></span><span class="hva"><b>KOE-017</b> P2<small>Krav i brev 6 · svar ikke registrert</small></span><span class="hoeyre tall">140 000 kr</span><span></span><span></span></div>
+        <div class="post del siste"><span></span><span class="hva"><b>KOE-021</b> P2<small>Krav i brev 8 · svar ikke registrert</small></span><span class="hoeyre tall">100 000 kr</span><span></span><span></span></div>
         <div class="post"><span class="nr"></span><span class="hva">Det som går ut av kontraktsarbeidet</span><span></span><span class="hoeyre"><span class="belop tall">−40 000 kr</span></span><button class="lenke hoeyre">Endre</button></div>
-        <div class="post sumrad"><span></span><span class="hva">Sum faste beløp</span><span class="hoeyre tall stoette">1 240 000 kr</span><span class="hoeyre"><span class="belop tall">1 090 000 kr</span></span><span></span></div>
+        <div class="post sumrad"><span></span><span class="hva">Sum faste beløp</span><span></span><span class="hoeyre"><span class="belop tall">1 090 000 kr</span></span><span></span></div>
       </div>
     </section>
 
-    <section class="seksjon venter" data-spor="D-3 U-3 U-4">
+    <section class="seksjon" data-venter="F1 F1s" data-spor="D-3 U-3 U-4">
       <div class="seksjonshode"><h2>4. Fristforlengelse</h2><span class="hjemmel">punkt 33</span></div>
       <div class="poster">
         <div class="posthode"><span>Post</span><span>Kravet posten svarer på</span><span class="hoeyre">Krevd</span><span class="hoeyre">Endringsordren</span><span></span></div>
       </div>
-      <div class="aapen-post">
+      <div class="aapen-post" data-vis="F1 F1s">
         <h3>F1 Fristforlengelse</h3>
-        <div class="etikett"><span>Sakene posten gjelder</span></div>
-        <p class="hjelp">Velg flere saker når dagene ikke kan fordeles på sakene.</p>
-        <div>
-          <span class="avkrysning"><span class="kryss paa"></span>KOE-017 <span class="dempet tall">· krevd 12 dager</span></span>
-          <span class="avkrysning"><span class="kryss"></span>KOE-018 <span class="dempet tall">· krevd 10 dager</span></span>
-          <span class="avkrysning"><span class="kryss"></span>KOE-021 <span class="dempet tall">· krevd 10 dager</span></span>
-        </div>
-        <div class="etikett"><span>Antall dager fristen forlenges</span></div>
+        <div class="etikett"><span>Kravene posten gjelder</span></div>
+        <p class="hjelp">Velg flere krav når dagene ikke kan fordeles på kravene.</p>
+        <div class="kravvalg"><span class="kryss paa"></span>KOE-017 <span class="om tall">· krevd 12 dager</span></div>
+        <div class="kravvalg" data-vis="F1"><span class="kryss"></span>KOE-018 <span class="om tall">· krevd 10 dager · har posten F2</span></div>
+        <div class="kravvalg" data-vis="F1s"><span class="kryss paa"></span>KOE-018 <span class="om tall">· krevd 10 dager · har posten F2</span></div>
+        <p class="foelge" data-vis="F1s">F2 gir 6 dager for KOE-018. F2 fjernes hvis kravene samles i F1.</p>
+        <div class="kravvalg"><span class="kryss"></span>KOE-021 <span class="om tall">· krevd 10 dager · ingen post</span></div>
+        <div class="etikett"><span data-vis="F1">Antall dager fristen forlenges</span><span data-vis="F1s">Antall dager fristen forlenges for kravene samlet</span></div>
         <span class="tallfelt"><input value="8" aria-label="Antall dager"><span>dager</span></span>
-        <div class="etikett"><span>Begrunnelse</span><span class="valgfri">Valgfri</span></div>
-        <textarea class="felt" rows="2"></textarea>
+        <div><button class="lenke leggtil">+ Legg til begrunnelse</button></div>
         <div class="postfot"><button class="knapp">Ferdig</button><button class="lenke">Fjern posten</button></div>
       </div>
       <div class="poster" style="border-top:0">
+        <div class="post" data-vis="V1 V2"><span class="nr">F1</span><span class="hva"><b>KOE-017</b> Fristforlengelse<small>Krav i brev 6 · byggherren har svart i brev 7</small></span><span class="hoeyre tall">12 dager</span><span class="hoeyre"><span class="belop tall">8 dager</span></span><button class="lenke hoeyre">Endre</button></div>
         <div class="post"><span class="nr">F2</span><span class="hva"><b>KOE-018</b> Fristforlengelse<small>Krav i brev 6 · byggherren har svart i brev 9</small></span><span class="hoeyre tall">10 dager</span><span class="hoeyre"><span class="belop tall">6 dager</span></span><button class="lenke hoeyre">Endre</button></div>
         <div class="post"><span class="nr"></span><span class="hva"><b>KOE-021</b> Fristforlengelse<small>Krav i brev 8 · svar ikke registrert</small></span><span class="hoeyre tall">10 dager</span><span class="hoeyre ingen">Ingen post</span><a class="lenke hoeyre" href="#utkast" style="text-decoration:underline">Svar</a></div>
       </div>
@@ -287,7 +339,7 @@ textarea.felt { resize: vertical; }
       <h2>Punktene i brevet</h2>
       <div class="punkt"><h3>1. Endringen</h3><p>Teknisk rom flyttes fra plan U1 til plan 2 i akse C–F …</p></div>
       <div class="punkt"><h3>2. Konsekvenser</h3><p>Annet</p></div>
-      <div class="punkt"><h3>3. Vederlagsjustering</h3>
+      <div class="punkt" data-aktiv="V1 V2"><h3>3. Vederlagsjustering</h3>
         <div class="linje"><span>V1 KOE-017 P1</span><span class="tall">650 000 kr</span></div>
         <div class="linje"><span>V2 KOE-018 P1</span><span class="tall">300 000 kr</span></div>
         <div class="linje"><span>V3 KOE-021 P1</span><span class="hoeyre">Regningsarbeid<small class="tall">Overslag 120 000 kr</small></span></div>
@@ -295,7 +347,7 @@ textarea.felt { resize: vertical; }
         <div class="linje"><span>Går ut av kontraktsarbeidet</span><span class="tall">−40 000 kr</span></div>
         <div class="linje sum"><span>Sum faste beløp</span><span class="tall">1 090 000 kr</span></div>
       </div>
-      <div class="punkt aktiv"><h3>4. Fristforlengelse</h3>
+      <div class="punkt" data-aktiv="F1 F1s"><h3>4. Fristforlengelse</h3>
         <div class="linje"><span>F1 KOE-017</span><span class="tall">8 dager</span></div>
         <div class="linje"><span>F2 KOE-018</span><span class="tall">6 dager</span></div>
         <div class="linje stoette"><span>KOE-021</span><span>Ingen post</span></div>
@@ -304,11 +356,26 @@ textarea.felt { resize: vertical; }
       <a class="knapp bred" href="#kontroll">Se brevet før sending</a>
     </div>
 
-    <div class="stoettekort" data-spor="U-3">
+    <div class="stoettekort" data-spor="U-3" data-vis="F1 F1s">
       <h2>Kravet F1 svarer på</h2>
       <dl>
         <dt>Krav om fristforlengelse i KOE-017, <a href="#utkast">brev 6</a></dt><dd class="tall">12 dager</dd>
         <dt>Byggherrens svar i <a href="#utkast">brev 7</a></dt><dd class="tall">8 dager</dd>
+      </dl>
+    </div>
+    <div class="stoettekort" data-vis="V1">
+      <h2>Kravet V1 svarer på</h2>
+      <dl>
+        <dt>KOE-017 P1 Omlegging av ventilasjon, <a href="#vederlagspost">brev 6</a></dt><dd class="tall">800 000 kr<br><span class="dempet">Fast sum</span></dd>
+        <dt>Byggherrens svar i <a href="#vederlagspost">brev 8</a></dt><dd class="tall">650 000 kr<br><span class="dempet">Fast sum</span></dd>
+      </dl>
+    </div>
+    <div class="stoettekort" data-vis="V2">
+      <h2>Kravet V2 svarer på</h2>
+      <dl>
+        <dt>KOE-018 P1 Brannisolering av stålsøyler, <a href="#enighet">brev 6</a></dt><dd class="tall">300 000 kr<br><span class="dempet">Fast sum</span></dd>
+        <dt>Byggherrens svar i <a href="#enighet">brev 10</a></dt><dd class="tall">300 000 kr</dd>
+        <dt>Totalentreprenøren godtar svaret i <a href="#enighet">brev 11</a></dt><dd></dd>
       </dl>
     </div>
   </aside>
@@ -470,26 +537,28 @@ textarea.felt { resize: vertical; }
       <h1>Endringsordre EO-014 – Flytting av teknisk rom</h1>
       <p>Endringsordren omfatter totalentreprenørens krav om endringsordre i sakene KOE-017, KOE-018 og KOE-021. Beløpene i brevet er eks. mva.</p>
       <h2>1. Endringen (punkt 31.3)</h2>
-      <p>Teknisk rom flyttes fra plan U1 til plan 2 i akse C–F etter tegning A-210 rev. D. Flyttingen medfører at ventilasjonskanalene i akse C–F legges om under bjelkelaget etter tegning V-312 rev. C …</p>
+      <p>Teknisk rom flyttes fra plan U1 til plan 2 i akse C–F etter tegning A-210 rev. D. Flyttingen medfører at ventilasjonskanalene i akse C–F legges om under bjelkelaget etter tegning V-312 rev. C, og kanalene i himlingen demonteres. Stålsøylene S1–S8 i akse A–D brannisoleres til R90 i stedet for R60, og søylene S3–S5 i akse D utgår. Fundamentet ved trapperom B forsterkes med fire nye peler og en utvidet fundamentplate etter tegning K-118 rev. B.</p>
       <h2>2. Konsekvenser</h2>
       <p>Endringen har andre konsekvenser: Ventilasjonen må innreguleres på nytt etter omleggingen. Innreguleringen gjøres før overtakelsen av hall 1.</p>
       <h2>3. Vederlagsjustering (punkt 34)</h2>
       <table>
-        <tr><th>Post</th><th class="t">Krevd</th><th class="t">Endringsordren</th></tr>
-        <tr><td>V1 Omlegging av ventilasjon<small>KOE-017 P1, brev K201-KOE-017-06</small></td><td class="t">800 000 kr</td><td class="t">650 000 kr</td></tr>
-        <tr><td>V2 Brannisolering av stålsøyler<small>KOE-018 P1, brev K201-KOE-018-06</small></td><td class="t">300 000 kr</td><td class="t">300 000 kr</td></tr>
-        <tr><td>V3 Forsterket fundament<small>KOE-021 P1, brev K201-KOE-021-08</small></td><td class="t">Regningsarbeid</td><td class="t">Regningsarbeid</td></tr>
-        <tr><td>V4 Rigg og drift, samlet<small>KOE-017 P2 og KOE-021 P2</small></td><td class="t">140 000 kr<br>100 000 kr</td><td class="t">180 000 kr</td></tr>
-        <tr><td>Går ut av kontraktsarbeidet</td><td class="t"></td><td class="t">−40 000 kr</td></tr>
-        <tr><td><b>Sum faste beløp</b></td><td class="t"><b>1 240 000 kr</b></td><td class="t"><b>1 090 000 kr</b></td></tr>
+        <tr><th>Post</th><th>Gjelder</th><th class="t">Vederlagsjustering</th></tr>
+        <tr><td>V1</td><td>Omlegging av ventilasjon<small>KOE-017 P1, brev K201-KOE-017-06</small></td><td class="t">650 000 kr</td></tr>
+        <tr><td>V2</td><td>Brannisolering av stålsøyler<small>KOE-018 P1, brev K201-KOE-018-06</small></td><td class="t">300 000 kr</td></tr>
+        <tr><td>V3</td><td>Forsterket fundament<small>KOE-021 P1, brev K201-KOE-021-08</small></td><td class="t">Regningsarbeid</td></tr>
+        <tr><td>V4</td><td>Rigg og drift<small>KOE-017 P2, brev K201-KOE-017-06, og KOE-021 P2, brev K201-KOE-021-08</small></td><td class="t">180 000 kr</td></tr>
+        <tr><td></td><td>Går ut av kontraktsarbeidet</td><td class="t">−40 000 kr</td></tr>
+        <tr><td></td><td><b>Sum faste beløp</b></td><td class="t"><b>1 090 000 kr</b></td></tr>
       </table>
       <p style="margin-top:10px">V3 gjøres opp som regningsarbeid (punkt 30). Byggherrens overslag er 120 000 kr.</p>
       <h2>4. Fristforlengelse (punkt 33)</h2>
       <table>
-        <tr><th>Post</th><th class="t">Krevd</th><th class="t">Endringsordren</th></tr>
-        <tr><td>F1 KOE-017<small>brev K201-KOE-017-06</small></td><td class="t">12 dager</td><td class="t">8 dager</td></tr>
-        <tr><td>F2 KOE-018<small>brev K201-KOE-018-06</small></td><td class="t">10 dager</td><td class="t">6 dager</td></tr>
+        <tr><th>Post</th><th>Gjelder</th><th class="t">Fristforlengelse</th></tr>
+        <tr><td>F1</td><td>KOE-017<small>brev K201-KOE-017-06</small></td><td class="t">8 dager</td></tr>
+        <tr><td>F2</td><td>KOE-018<small>brev K201-KOE-018-06</small></td><td class="t">6 dager</td></tr>
       </table>
+      <h2>Vedlegg</h2>
+      <p>1. Tegning A-210 rev. D, teknisk rom</p>
       <p style="margin-top:32px">Med vennlig hilsen</p>
       <p style="margin-top:28px">Kari Lund</p>
     </div>
@@ -497,16 +566,20 @@ textarea.felt { resize: vertical; }
   <aside class="side">
     <div class="sendepanel">
       <div><span class="steg"><span><i>1</i>Skriv brevet</span><span class="naa"><i>2</i>Kontroller og send</span></span></div>
-      <div><dl><dt>Mottaker</dt><dd>Veidekke Entreprenør AS</dd><dt>Omfatter</dt><dd>KOE-017, KOE-018 og KOE-021</dd><dt>Godkjennes av</dt><dd>Prosjektsjefen, regnet av 1 370 000 kr</dd></dl></div>
+      <div><dl><dt>Mottaker</dt><dd>Veidekke Entreprenør AS</dd><dt>Omfatter</dt><dd>KOE-017, KOE-018 og KOE-021</dd></dl></div>
       <div><h3>Punktene i brevet</h3><p>1. Endringen<br>2. Konsekvenser<br>3. Vederlagsjustering<br>4. Fristforlengelse</p></div>
       <div data-spor="U-5 U-6">
         <h3>Når du sender</h3>
-        <div class="naar fare"><p>KOE-017, KOE-018 og KOE-021 lukkes når endringsordren er godkjent og sendt. Det kan ikke gjøres om.</p></div>
+        <div class="naar fare"><h4>Saker som lukkes</h4><p>KOE-017, KOE-018 og KOE-021 lukkes når endringsordren er godkjent og sendt. Det kan ikke gjøres om.</p></div>
         <div class="naar">
-          <p>Kravet om fristforlengelse i KOE-021 har ingen post i endringsordren.</p>
-          <p>Totalentreprenøren har sendt et nytt krav om fristforlengelse i KOE-017 i brev 9. F1 svarer på kravet i brev 6.</p>
-          <p>Partene er ikke registrert enige om V1, V3, V4, F1 og F2.</p>
-          <p>Totalentreprenøren ser ingenting før endringsordren er godkjent.</p>
+          <h4>Krav uten post</h4>
+          <ul><li>KOE-021 · fristforlengelse, 10 dager</li></ul>
+          <h4>Krav som er endret</h4>
+          <ul><li>KOE-017 · nytt krav om fristforlengelse i brev 9. F1 svarer på kravet i brev 6. <a href="#kontroll">Les brev 9</a></li></ul>
+          <h4>Poster uten registrert enighet</h4>
+          <ul><li>V1, V3, V4, F1 og F2</li></ul>
+          <h4>Godkjenning</h4>
+          <ul><li>Endringsordren går gjennom hele godkjenningskjeden. V3 gjøres opp som regningsarbeid og har ikke et samlet beløp.</li><li>Totalentreprenøren mottar brevet etter den siste godkjenningen.</li></ul>
         </div>
       </div>
       <div>
@@ -519,9 +592,18 @@ textarea.felt { resize: vertical; }
 </main>
 
 <script>
+  const AAPEN = { utkast: 'F1', vederlagspost: 'V1', enighet: 'V2', samling: 'F1s' };
+  const har = (el, navn, verdi) => (el.getAttribute(navn) ?? '').split(' ').includes(verdi);
   function vis() {
-    const id = ['utkast', 'en-sak', 'uten-sak', 'kontroll'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'utkast';
+    const anker = location.hash.slice(1);
+    const kjent = anker in AAPEN || ['en-sak', 'uten-sak', 'kontroll'].includes(anker) ? anker : 'utkast';
+    const id = kjent in AAPEN ? 'utkast' : kjent;
+    const aapen = AAPEN[kjent];
     document.querySelectorAll('.visning').forEach((v) => v.classList.toggle('vis', v.id === id));
+    document.querySelectorAll('[data-vis]').forEach((el) => el.classList.toggle('synlig', har(el, 'data-vis', aapen)));
+    document.querySelectorAll('[data-skjul]').forEach((el) => (el.style.display = har(el, 'data-skjul', aapen) ? 'none' : ''));
+    document.querySelectorAll('[data-venter]').forEach((el) => el.classList.toggle('venter', har(el, 'data-venter', aapen)));
+    document.querySelectorAll('[data-aktiv]').forEach((el) => el.classList.toggle('aktiv', har(el, 'data-aktiv', aapen)));
     window.scrollTo(0, 0);
   }
   addEventListener('hashchange', vis);
