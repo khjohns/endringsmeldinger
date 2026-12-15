@@ -201,9 +201,21 @@ export function kravMotNySak(
   vedlegg?: Vedleggsoppslag,
   sakId: string = crypto.randomUUID()
 ): Brev {
+  const rad = opprettelsesrad(opprettelse, part, merking, sakId);
+  if ('avvisning' in rad) return rad;
+  return brevFor(krav, sakId, part, merking, [rad], kjerne, vedlegg ?? new Map(), true);
+}
+
+/** Første rad i en midlertidig journal til brevkontrollen. */
+export function opprettelsesrad(
+  opprettelse: Record<string, unknown>,
+  part: Part,
+  merking: Saksmerking,
+  sakId: string
+): Journalrad | { avvisning: Avvisning } {
   const opprettet = opprett(opprettelse, part);
   if (!opprettet.godtatt) return { avvisning: opprettet.avvisning };
-  const rad: Journalrad = {
+  return {
     event_id: crypto.randomUUID(),
     sak_id: sakId,
     event_type: 'sak_opprettet',
@@ -216,5 +228,4 @@ export function kravMotNySak(
     format: opprettet.format,
     data: opprettet.data,
   };
-  return brevFor(krav, sakId, part, merking, [rad], kjerne, vedlegg ?? new Map(), true);
 }

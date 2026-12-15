@@ -24,7 +24,7 @@ import {
 } from '#lib/api/kjerne.ts';
 import { brevfeltINySak, feilINySak } from '../kontroll/nysak';
 import { opprettelse } from '#kjerne/kommandoer/opprettelse.ts';
-import { vurder } from '#kjerne/kommandoer/skriving.ts';
+import { forhaandsvis, vurder } from '#kjerne/kommandoer/skriving.ts';
 import type {
   Adresse,
   Brevhode,
@@ -34,7 +34,8 @@ import type {
   Vedlegg,
 } from '#kjerne/typer.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
-import type { Saksmerking } from './brevtekst';
+import { brevFor, harTekst, opprettelsesrad, type Saksmerking } from './brevtekst';
+import type { Varselposten } from '#kjerne/kommandoer/kommando.ts';
 
 /**
  * Koden, kontraktsforkortelsen og fristtabellen i demoen, de samme som startjournalene er skrevet
@@ -154,6 +155,63 @@ export const demobrevhode = (part: Part): Brevhode => {
 
 /** Merkingen i demoruta med brevhodet for avsenderens side, som serveren gir den (#2701). */
 export const demomerking = (part: Part) => ({ ...DEMOMERKING, brevhode: demobrevhode(part) });
+
+export const kreverVederlagsvarsel = (kategori: string | null) =>
+  KJERNE.regler.gjelderVarslingspliktenForVederlag(kategori);
+
+/**
+ * BF-05 (#2807). Kjernen kan foreløpig bare vise varslene etter påberopelsen.
+ * Prøv hvert av dem mot samme midlertidige journal uten å sende eller endre demosaken.
+ */
+export function visVarslerINySak(
+  tittel: string,
+  paaberopelse: Record<string, unknown>,
+  vedlegg: Map<string, Vedlegg>,
+  varsler: Varselposten[]
+) {
+  if (!varsler.length) return [];
+  const sakId = crypto.randomUUID();
+  const merking = demomerking('TE');
+  const rad = opprettelsesrad(
+    { type: 'opprett_sak', sakstittel: tittel.trim() },
+    'TE',
+    merking,
+    sakId
+  );
+  if ('avvisning' in rad) return rad.avvisning.melding;
+  const vist = forhaandsvis(
+    paaberopelse,
+    {
+      sakId,
+      aktoerId: '',
+      part: 'TE',
+      teamId: null,
+      tidspunkt: () => new Date(),
+      nyId: () => crypto.randomUUID(),
+      ...merking,
+    },
+    [rad],
+    KJERNE,
+    vedlegg
+  );
+  if (!vist.godtatt) return vist.avvisning.melding;
+  const journal = [rad, ...vist.hendelser];
+  const tekster: string[] = [];
+  for (const varsel of varsler) {
+    const brev = brevFor(
+      { type: 'send_varsel', varsler: [varsel] },
+      sakId,
+      'TE',
+      merking,
+      journal,
+      KJERNE
+    );
+    if ('avvisning' in brev) return brev.avvisning.melding;
+    if (!harTekst(brev)) return 'Kunne ikke vise varselet.';
+    tekster.push(brev.avsnitt.map((a) => a.laast).join('\n\n'));
+  }
+  return tekster;
+}
 
 export function lagDemosak(forloep: Startjournal, punktId: string, part: Part) {
   const punkt = forloep.kontrollpunkter.find((p) => p.id === punktId);

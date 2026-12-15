@@ -13,6 +13,17 @@
     <h1>Brukerforløp</h1>
     <p class="merknad">Forløpene kjøres mot en journal i minnet i nettleseren. Ingenting sendes.</p>
     <ul class="forloep">
+      <li>
+        <a href={resolve('/demo/[forlop]', { forlop: 'BF-05' }) + '?varsler&brukertest'}>
+          <span class="id">BF-05</span>
+          <span class="tekst"
+            ><span class="tittel">Ny sak med varsler</span>
+            <span class="historie"
+              >Prøv å sende flere varsler i samme brev som påberopelsen. Sendingen er simulert.</span
+            ></span
+          >
+        </a>
+      </li>
       {#each FORLOEP as f (f.id)}
         <li>
           <a href={resolve('/demo/[forlop]', { forlop: f.id })}>
