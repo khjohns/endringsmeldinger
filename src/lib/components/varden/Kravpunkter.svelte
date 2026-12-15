@@ -141,19 +141,16 @@
     border: var(--rule);
     border-radius: var(--r-kort);
   }
-  .hode,
-  .punkter,
-  .bunn {
-    padding: var(--spacing-4) var(--spacing-5);
-  }
   .hode {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-1);
+    padding: 0 0 var(--spacing-4);
+    border-bottom: var(--rule);
   }
   h2 {
-    font-size: 16px;
-    font-weight: 600;
+    font-size: 20px;
+    font-weight: 700;
   }
   h2:focus-visible {
     outline: 2px solid var(--control-focus);
@@ -161,20 +158,20 @@
   }
   .dempet {
     color: var(--ink-3);
-    font-size: 12px;
+    font-size: 14px;
   }
   .punkter {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-3);
     margin: 0;
-    padding-top: 0;
+    padding: var(--spacing-2) 0;
     list-style: none;
   }
   .innhold {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(60%);
+    align-items: baseline;
+    gap: 2px var(--spacing-2);
     min-width: 0;
   }
   .innhold a,
@@ -183,6 +180,9 @@
     font-size: 14px;
     font-weight: 500;
     text-decoration: none;
+  }
+  .innhold > a {
+    font-weight: 600;
   }
   /* Tittelen er lenken, som en blokk over hele bredden, og fokus vises som i resten av Varden. */
   .innhold a,
@@ -203,55 +203,60 @@
   .status {
     display: flex;
     flex-direction: column;
+    grid-column: -2;
+    text-align: right;
     color: var(--ink-3);
-    font-size: 12px;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Standpunktene i et svar er setninger og står under tittelen, ikke i kolonnen for verdiene. */
+  .setninger .status {
+    grid-column: 1 / -1;
+    text-align: left;
   }
   .merknad p {
-    padding: 0 var(--spacing-5) var(--spacing-4);
+    padding: 0 0 var(--spacing-4);
   }
   .poster {
     display: flex;
     flex-direction: column;
+    grid-column: 1/-1;
     gap: 2px;
-    margin: var(--spacing-2) 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
-    font-size: 12px;
+    font-size: 14px;
     color: var(--ink-2);
   }
   .poster a {
     display: grid;
-    grid-template-columns: 24px minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) fit-content(52%);
     gap: var(--spacing-2);
     color: inherit;
     font-size: inherit;
     font-weight: 400;
-    align-items: center;
-    min-height: 40px;
+    align-items: baseline;
+    min-height: 32px;
   }
   /* Punktet du står i: flaten for valgt og blekk i kanten, som i prototype v4 (U-15). */
   .punkter > li {
-    padding: var(--spacing-1) var(--spacing-2);
+    padding: var(--spacing-1) var(--spacing-3);
     border-left: 3px solid transparent;
-    border-radius: 0 var(--r-felt) var(--r-felt) 0;
   }
   .punkter > li.aktiv {
     background: var(--surface-selected);
-    border-left-color: var(--ink);
   }
-  .punkter > li.venter {
-    border-left-color: var(--ink);
+  .punkter > li:is(.aktiv, .venter) {
+    border-left-color: var(--brand);
   }
   .punkter > li.aktiv > .innhold > a {
     font-weight: 600;
   }
   .poster a.uten-betegnelse {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) fit-content(52%);
   }
   .poster .beskrivelse {
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .poster .trukket .beskrivelse {
     text-decoration: line-through;
@@ -260,111 +265,40 @@
   .verdi {
     font-variant-numeric: tabular-nums;
   }
-  .bunn {
-    border-top: var(--rule);
+  .betegnelse {
+    font-weight: 600;
+    color: var(--brand);
+  }
+  .verdi {
+    text-align: right;
+    font-weight: 500;
   }
   .bunn {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-3);
-  }
-
-  :global(.formdrakt) :is(.hode, .punkter, .bunn) {
-    padding-inline: 0;
-  }
-  :global(.formdrakt) .hode {
-    padding-top: 0;
-    border-bottom: var(--rule);
-  }
-  :global(.formdrakt) h2 {
-    font-size: 20px;
-    font-weight: 700;
-  }
-  :global(.formdrakt) .dempet {
-    font-size: 14px;
-  }
-  :global(.formdrakt) .punkter {
-    gap: 0;
-    padding-top: var(--spacing-2);
-    padding-bottom: var(--spacing-2);
-  }
-  :global(.formdrakt) .punkter > li {
-    border-radius: 0;
-    padding-inline: var(--spacing-3);
-    border-left-color: transparent;
-  }
-  :global(.formdrakt) .punkter > li:is(.aktiv, .venter) {
-    border-left-color: var(--brand);
-  }
-  :global(.formdrakt) .innhold {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) fit-content(60%);
-    align-items: baseline;
-    column-gap: var(--spacing-2);
-  }
-  :global(.formdrakt) .innhold > a {
-    font-weight: 600;
-  }
-  :global(.formdrakt) .status {
-    grid-column: -2;
-    text-align: right;
-    font-size: 14px;
-    font-variant-numeric: tabular-nums;
-  }
-  /* Standpunktene i et svar er setninger og står under tittelen, ikke i kolonnen for verdiene. */
-  :global(.formdrakt) .setninger .status {
-    grid-column: 1 / -1;
-    text-align: left;
-  }
-  :global(.formdrakt) .merknad p {
-    padding-inline: 0;
-  }
-  :global(.formdrakt) .poster {
-    grid-column: 1/-1;
-    margin-top: 0;
-    font-size: 14px;
-  }
-  :global(.formdrakt) .poster a {
-    grid-template-columns: auto minmax(0, 1fr) fit-content(52%);
-    align-items: baseline;
-    min-height: 32px;
-  }
-  :global(.formdrakt) .poster a.uten-betegnelse {
-    grid-template-columns: minmax(0, 1fr) fit-content(52%);
-  }
-  :global(.formdrakt) .poster .beskrivelse {
-    white-space: normal;
-  }
-  :global(.formdrakt) .betegnelse {
-    font-weight: 600;
-    color: var(--brand);
-  }
-  :global(.formdrakt) .verdi {
-    text-align: right;
-    font-weight: 500;
-  }
-  :global(.formdrakt) .bunn {
-    padding-bottom: 0;
+    padding: var(--spacing-4) 0 0;
+    border-top: var(--rule);
   }
   @media (max-width: 520px) {
-    :global(.formdrakt) .innhold {
+    .innhold {
       grid-template-columns: minmax(0, 1fr);
     }
-    :global(.formdrakt) .status {
+    .status {
       text-align: left;
     }
-    :global(.formdrakt) .poster a {
+    .poster a {
       grid-template-columns: auto minmax(0, 1fr);
       row-gap: 0;
     }
-    :global(.formdrakt) .verdi {
+    .verdi {
       grid-column: 2;
       text-align: left;
     }
-    :global(.formdrakt) .poster a.uten-betegnelse {
+    .poster a.uten-betegnelse {
       grid-template-columns: minmax(0, 1fr);
     }
-    :global(.formdrakt) .uten-betegnelse .verdi {
+    .uten-betegnelse .verdi {
       grid-column: 1;
     }
   }

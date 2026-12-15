@@ -114,7 +114,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
   it('begrunnelsen vises under hvert punkt når det er besvart (#2190)', async () => {
     await svarskjemaet(medGrunnlag);
     // #2178: tittelen og brevnummeret står fra start. På bred skjerm står stempelet i panelet,
-    // ikke i hodet (system.md, drakten i `Brevskjema`, #2945).
+    // ikke i hodet (system.md, `Panelramme`, #2945).
     const overskrift = screen.getByRole('heading', {
       level: 2,
       name: 'Svar på forholdet i sak KOE-17',

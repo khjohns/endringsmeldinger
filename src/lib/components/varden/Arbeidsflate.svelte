@@ -45,6 +45,7 @@
   class="flate"
   class:tospaltet={!!hoeyre}
   class:sporlesing
+  class:skjemaflate={!sporlesing}
   class:leser
   style:--radhoeyde={rad ? `${radhoeyde}px` : undefined}
 >
@@ -126,16 +127,16 @@
 
   /* `kolonnegruppe`: et element i høyre kolonne som samler kort, som tidslinja som følger
      rullingen i skjemaet for ny sak. Kortene i det står som kortene rett i kolonnen. */
-  :global(.formdrakt) > .flate:not(.leser) > .hoeyre > :global(.kort),
-  :global(.formdrakt) > .flate:not(.leser) > .hoeyre > :global(.kolonnegruppe) > :global(.kort) {
+  .flate:not(.leser) > .hoeyre > :global(.kort),
+  .flate:not(.leser) > .hoeyre > :global(.kolonnegruppe) > :global(.kort) {
     border: 0;
     background: transparent;
     border-top: var(--rule);
     border-radius: 0;
   }
   @media (min-width: 1181px) {
-    :global(.formdrakt) > .flate:not(.leser) {
-      grid-template-columns: minmax(0, 1fr) var(--varden-kravpanel);
+    .flate:not(.leser) {
+      grid-template-columns: minmax(0, 1fr) var(--varden-panelbredde);
       column-gap: var(--varden-sporrom);
     }
   }

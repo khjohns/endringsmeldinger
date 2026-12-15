@@ -76,7 +76,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-3);
-    padding: var(--seksjon-luft, var(--spacing-5) var(--spacing-6));
+    padding: var(--spacing-6) 0;
     border-bottom: var(--rule);
   }
   .foldet {
@@ -93,8 +93,8 @@
     padding-bottom: var(--spacing-4);
   }
   h3 {
-    font-size: var(--seksjon-tittel, 16px);
-    font-weight: var(--seksjon-vekt, 600);
+    font-size: 20px;
+    font-weight: 700;
     color: var(--ink);
   }
   .hjelp {

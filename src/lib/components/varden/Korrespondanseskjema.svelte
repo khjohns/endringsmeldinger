@@ -13,7 +13,6 @@
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import Arbeidsflate from './Arbeidsflate.svelte';
   import Datofelt from './Datofelt.svelte';
-  import Formdrakt from './Formdrakt.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import Knapp from './Knapp.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
@@ -174,190 +173,177 @@
 
 <!-- Registrering er ikke sending: ingen stegviser og ingen hilsen, og stempelet sier at
      korrespondansen ikke er lagt til (#2947). -->
-<Formdrakt>
-  <Arbeidsflate>
-    {#snippet hoved()}
-      <form
-        class="kort skjema"
-        aria-labelledby={id('tittel')}
-        novalidate
-        onsubmit={(e) => {
-          e.preventDefault();
-          void send();
-        }}
-      >
-        <header>
-          <div class="tittelrad">
-            <h2 id={id('tittel')}>
-              {retter ? LEGG_TIL.tittelPaaNytt : LEGG_TIL.tittel}
-            </h2>
-            {#if smal.treff}<Utkaststempel tekst={LEGG_TIL.utkast} />{/if}
-          </div>
-          <p class="dempet">{retter ? LEGG_TIL.paaNytt(retter) : LEGG_TIL.vurderes}</p>
-        </header>
-
-        {#if flyt.forsoekt && mangler.length}
-          <Manglene
-            tittel={LEGG_TIL.mangler}
-            {mangler}
-            ongaa={gaaTil}
-            bind:element={oppsummering}
-          />
-        {/if}
-
-        <div class="innhold">
-          <Korrespondansen
-            {id}
-            bind:valg={valg.korrespondanse}
-            {feil}
-            {grense}
-            hva="korrespondanse"
-          >
-            {#snippet etterTypen()}
-              <Valg
-                navn={id('avsender')}
-                spoersmaal={LEGG_TIL.avsenderen}
-                valg={LEGG_TIL.avsendere}
-                bind:verdi={() => valg.avsender, (p: Part | null) => (valg.avsender = p)}
-                feil={feil('avsender')}
-                stablet
-                lett
-              />
-              <Sammekorrespondanse
-                navn={id('samme')}
-                {u}
-                part={kjernesak.part}
-                avsender={valg.avsender}
-                bind:valg={valg.korrespondanse}
-              />
-            {/snippet}
-            {#snippet foerBeskrivelsen()}
-              <Valg
-                navn={id('kategori')}
-                spoersmaal={LEGG_TIL.kategorien}
-                valg={kategorier.map((k) => ({ verdi: k, tekst: LEGG_TIL.kategorier[k] }))}
-                bind:verdi={() => kategori, (k) => (valg.kategori = k)}
-                feil={feil('kategori')}
-                hjelp={motparten ? LEGG_TIL.motparten : undefined}
-                stablet
-                lett
-              />
-
-              {#if kategori === 'dokumentasjon'}
-                <fieldset class="gruppe" aria-describedby={id('gjelder-hjelp')}>
-                  <legend><Valgfri>{LEGG_TIL.gjelder}</Valgfri></legend>
-                  <p class="dempet" id={id('gjelder-hjelp')}>{LEGG_TIL.gjelderHjelp}</p>
-                  {#each ['forhold', 'vederlag', 'frist'] as const as s (s)}
-                    <label class:valgt={valg.spor.includes(s)}>
-                      <input type="checkbox" value={s} bind:group={valg.spor} />
-                      {SPORNAVN[s]}
-                    </label>
-                  {/each}
-                </fieldset>
-              {:else if kategori === 'varsel'}
-                <fieldset
-                  class="gruppe"
-                  id={id('varsler')}
-                  tabindex="-1"
-                  aria-describedby={[
-                    id('varsler-hjelp'),
-                    id('kapittel-b'),
-                    ...(feil('varsler') ? [id('varsler-feil')] : []),
-                  ].join(' ')}
-                >
-                  <legend>{LEGG_TIL.varslene}</legend>
-                  <p class="dempet" id={id('varsler-hjelp')}>{LEGG_TIL.varsleneHjelp}</p>
-                  <!-- U-5: opplysningen om kapittel B, som ved varselet etter punkt 32.2 (VS-U77 punkt 29). -->
-                  <p class="dempet" id={id('kapittel-b')}>{KORRESPONDANSEN.kapittelB}</p>
-                  {#each varslene as h (h)}
-                    {@const x = valgteVarsler.find((y) => y.hjemmel === h)}
-                    <label class:valgt={!!x}>
-                      <input
-                        type="checkbox"
-                        checked={!!x}
-                        onchange={(e) => velgVarsel(h, e.currentTarget.checked)}
-                      />
-                      {LEGG_TIL.varselvalg(LEGG_TIL.varselnavn[h], h)}
-                    </label>
-                    {#if x && h === '34.1.3'}
-                      <div class="under">
-                        <Datofelt
-                          id={id('klarOver')}
-                          etikett={KUNNSKAPSDATO.etikett}
-                          hjelp={LEGG_TIL.klarOverHjelp}
-                          maks={valg.korrespondanse.dato || iDag}
-                          bind:verdi={x.klarOver}
-                          feil={feil('klarOver')}
-                          valgfri
-                        />
-                        {#if sisteKunnskapsdato}
-                          <p class="dempet">{KUNNSKAPSDATO.fast(sisteKunnskapsdato)}</p>
-                        {/if}
-                      </div>
-                    {:else if x && harArbeid(h)}
-                      <div class="under">
-                        <Tekstomraade
-                          id={id(`arbeid-${h}`)}
-                          etikett={VEDERLAGSVARSEL.beskrivelse[h].etikett}
-                          hjelp={VEDERLAGSVARSEL.beskrivelse[h].hjelpRegistrert}
-                          bind:verdi={x.arbeid}
-                          rader={2}
-                        />
-                      </div>
-                    {/if}
-                  {/each}
-                  {#if feil('varsler')}<p class="feilmelding" id={id('varsler-feil')}>
-                      {feil('varsler')}
-                    </p>{/if}
-                </fieldset>
-              {:else if kategori === 'aksept'}
-                <Valg
-                  navn={id('svar')}
-                  spoersmaal={LEGG_TIL.svaret}
-                  valg={svarene}
-                  bind:verdi={() => svaret, (x) => (valg.svar = x)}
-                  feil={feil('svar')}
-                  hjelp={LEGG_TIL.svaretHjelp}
-                  stablet
-                  lett
-                />
-              {:else if viderekategori(kategori)}
-                <p class="dempet">{LEGG_TIL.neste[kategori]}</p>
-                {#if kategori === 'krav'}
-                  <p class="dempet">{LEGG_TIL.kravetErVarselet}</p>
-                {/if}
-              {/if}
-            {/snippet}
-          </Korrespondansen>
-
-          {#if merknader}
-            <Lagttilmerknader {kjernesak} {u} {spor} kommando={merknader} {vedlegg} />
-          {/if}
+<Arbeidsflate>
+  {#snippet hoved()}
+    <form
+      class="kort skjema"
+      aria-labelledby={id('tittel')}
+      novalidate
+      onsubmit={(e) => {
+        e.preventDefault();
+        void send();
+      }}
+    >
+      <header>
+        <div class="tittelrad">
+          <h2 id={id('tittel')}>
+            {retter ? LEGG_TIL.tittelPaaNytt : LEGG_TIL.tittel}
+          </h2>
+          {#if smal.treff}<Utkaststempel tekst={LEGG_TIL.utkast} />{/if}
         </div>
-      </form>
-    {/snippet}
+        <p class="dempet">{retter ? LEGG_TIL.paaNytt(retter) : LEGG_TIL.vurderes}</p>
+      </header>
 
-    {#snippet hoeyre()}
-      <Panelramme fast stegene={false} merke={LEGG_TIL.utkast}>
-        <div>
-          {#snippet knapprad(knappen: Snippet)}
-            <div class="knapper">
-              {@render knappen()}
-              <Knapp variant="lenke" onclick={onavbryt}>{LEGG_TIL.avbryt}</Knapp>
-            </div>
+      {#if flyt.forsoekt && mangler.length}
+        <Manglene tittel={LEGG_TIL.mangler} {mangler} ongaa={gaaTil} bind:element={oppsummering} />
+      {/if}
+
+      <div class="innhold">
+        <Korrespondansen {id} bind:valg={valg.korrespondanse} {feil} {grense} hva="korrespondanse">
+          {#snippet etterTypen()}
+            <Valg
+              navn={id('avsender')}
+              spoersmaal={LEGG_TIL.avsenderen}
+              valg={LEGG_TIL.avsendere}
+              bind:verdi={() => valg.avsender, (p: Part | null) => (valg.avsender = p)}
+              feil={feil('avsender')}
+              stablet
+              lett
+            />
+            <Sammekorrespondanse
+              navn={id('samme')}
+              {u}
+              part={kjernesak.part}
+              avsender={valg.avsender}
+              bind:valg={valg.korrespondanse}
+            />
           {/snippet}
-          <Sendeknapp {flyt} onclick={send} opptatt={kjernesak.sender} ramme={knapprad}
-            >{viderekategori(kategori) ? LEGG_TIL.gaaVidere : LEGG_TIL.leggTil}</Sendeknapp
-          >
-        </div>
-      </Panelramme>
-    {/snippet}
-  </Arbeidsflate>
-</Formdrakt>
+          {#snippet foerBeskrivelsen()}
+            <Valg
+              navn={id('kategori')}
+              spoersmaal={LEGG_TIL.kategorien}
+              valg={kategorier.map((k) => ({ verdi: k, tekst: LEGG_TIL.kategorier[k] }))}
+              bind:verdi={() => kategori, (k) => (valg.kategori = k)}
+              feil={feil('kategori')}
+              hjelp={motparten ? LEGG_TIL.motparten : undefined}
+              stablet
+              lett
+            />
+
+            {#if kategori === 'dokumentasjon'}
+              <fieldset class="gruppe" aria-describedby={id('gjelder-hjelp')}>
+                <legend><Valgfri>{LEGG_TIL.gjelder}</Valgfri></legend>
+                <p class="dempet" id={id('gjelder-hjelp')}>{LEGG_TIL.gjelderHjelp}</p>
+                {#each ['forhold', 'vederlag', 'frist'] as const as s (s)}
+                  <label class:valgt={valg.spor.includes(s)}>
+                    <input type="checkbox" value={s} bind:group={valg.spor} />
+                    {SPORNAVN[s]}
+                  </label>
+                {/each}
+              </fieldset>
+            {:else if kategori === 'varsel'}
+              <fieldset
+                class="gruppe"
+                id={id('varsler')}
+                tabindex="-1"
+                aria-describedby={[
+                  id('varsler-hjelp'),
+                  id('kapittel-b'),
+                  ...(feil('varsler') ? [id('varsler-feil')] : []),
+                ].join(' ')}
+              >
+                <legend>{LEGG_TIL.varslene}</legend>
+                <p class="dempet" id={id('varsler-hjelp')}>{LEGG_TIL.varsleneHjelp}</p>
+                <!-- U-5: opplysningen om kapittel B, som ved varselet etter punkt 32.2 (VS-U77 punkt 29). -->
+                <p class="dempet" id={id('kapittel-b')}>{KORRESPONDANSEN.kapittelB}</p>
+                {#each varslene as h (h)}
+                  {@const x = valgteVarsler.find((y) => y.hjemmel === h)}
+                  <label class:valgt={!!x}>
+                    <input
+                      type="checkbox"
+                      checked={!!x}
+                      onchange={(e) => velgVarsel(h, e.currentTarget.checked)}
+                    />
+                    {LEGG_TIL.varselvalg(LEGG_TIL.varselnavn[h], h)}
+                  </label>
+                  {#if x && h === '34.1.3'}
+                    <div class="under">
+                      <Datofelt
+                        id={id('klarOver')}
+                        etikett={KUNNSKAPSDATO.etikett}
+                        hjelp={LEGG_TIL.klarOverHjelp}
+                        maks={valg.korrespondanse.dato || iDag}
+                        bind:verdi={x.klarOver}
+                        feil={feil('klarOver')}
+                        valgfri
+                      />
+                      {#if sisteKunnskapsdato}
+                        <p class="dempet">{KUNNSKAPSDATO.fast(sisteKunnskapsdato)}</p>
+                      {/if}
+                    </div>
+                  {:else if x && harArbeid(h)}
+                    <div class="under">
+                      <Tekstomraade
+                        id={id(`arbeid-${h}`)}
+                        etikett={VEDERLAGSVARSEL.beskrivelse[h].etikett}
+                        hjelp={VEDERLAGSVARSEL.beskrivelse[h].hjelpRegistrert}
+                        bind:verdi={x.arbeid}
+                        rader={2}
+                      />
+                    </div>
+                  {/if}
+                {/each}
+                {#if feil('varsler')}<p class="feilmelding" id={id('varsler-feil')}>
+                    {feil('varsler')}
+                  </p>{/if}
+              </fieldset>
+            {:else if kategori === 'aksept'}
+              <Valg
+                navn={id('svar')}
+                spoersmaal={LEGG_TIL.svaret}
+                valg={svarene}
+                bind:verdi={() => svaret, (x) => (valg.svar = x)}
+                feil={feil('svar')}
+                hjelp={LEGG_TIL.svaretHjelp}
+                stablet
+                lett
+              />
+            {:else if viderekategori(kategori)}
+              <p class="dempet">{LEGG_TIL.neste[kategori]}</p>
+              {#if kategori === 'krav'}
+                <p class="dempet">{LEGG_TIL.kravetErVarselet}</p>
+              {/if}
+            {/if}
+          {/snippet}
+        </Korrespondansen>
+
+        {#if merknader}
+          <Lagttilmerknader {kjernesak} {u} {spor} kommando={merknader} {vedlegg} />
+        {/if}
+      </div>
+    </form>
+  {/snippet}
+
+  {#snippet hoeyre()}
+    <Panelramme fast stegene={false} merke={LEGG_TIL.utkast}>
+      <div>
+        {#snippet knapprad(knappen: Snippet)}
+          <div class="knapper">
+            {@render knappen()}
+            <Knapp variant="lenke" onclick={onavbryt}>{LEGG_TIL.avbryt}</Knapp>
+          </div>
+        {/snippet}
+        <Sendeknapp {flyt} onclick={send} opptatt={kjernesak.sender} ramme={knapprad}
+          >{viderekategori(kategori) ? LEGG_TIL.gaaVidere : LEGG_TIL.leggTil}</Sendeknapp
+        >
+      </div>
+    </Panelramme>
+  {/snippet}
+</Arbeidsflate>
 
 <style>
   /* Skjemaet står uten egen ramme, med tittelen som i de andre skjemaene, og panelrammen har
-     kanten og luften (`Formdrakt`, `Panelramme`). */
+     kanten og luften (`Panelramme`). */
   header {
     display: grid;
     gap: var(--spacing-2);
@@ -385,7 +371,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-5);
-    padding: var(--seksjon-luft);
+    padding: var(--spacing-6) 0;
   }
   .gruppe {
     display: flex;

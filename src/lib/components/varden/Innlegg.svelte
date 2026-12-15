@@ -107,8 +107,6 @@
   bind:oppsummering
   forkastTekst={INNLEGGET.forkastTekst}
   {onforkast}
-  skilt
-  formdrakt
   knapp={{ tekst: INNLEGGET.seBrevet, onclick: seBrevet, opptatt: laster, bred: true }}
 >
   {#snippet panel(sendeknapp)}
@@ -165,26 +163,15 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-5);
-    padding: var(--spacing-5) var(--spacing-6);
+    padding: var(--spacing-6) 0;
+    border-bottom: var(--rule);
   }
+  /* Panelrammen har kanten og luften (`Panelramme`). */
   .panelkort {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2);
-    padding: var(--spacing-5);
     background: var(--surface);
-    border: var(--rule);
-    border-radius: var(--r-kort);
-  }
-  /* I drakten har panelrammen kanten og luften (`Panelramme`). */
-  :global(.formdrakt) .felter {
-    padding: var(--seksjon-luft);
-    border-bottom: var(--rule);
-  }
-  :global(.formdrakt) .panelkort {
-    padding: 0;
-    border: 0;
-    border-radius: 0;
   }
   .velger {
     display: flex;

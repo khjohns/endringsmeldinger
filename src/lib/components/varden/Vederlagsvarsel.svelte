@@ -341,7 +341,6 @@
   {u}
   avsender="TE"
   sendes={!registreres}
-  formdrakt
   part={kjernesak.part}
   {flyt}
   {mangler}
@@ -495,7 +494,7 @@
     gap: var(--spacing-4);
     padding: 0 0 var(--spacing-4) calc(2ch + var(--spacing-3));
   }
-  /* Flaten har luften (`Formdrakt`). */
+  /* Flaten har luften (`Brevskjema`). */
   .aapen-post .linje {
     padding-top: 0;
   }

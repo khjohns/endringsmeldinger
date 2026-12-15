@@ -397,7 +397,7 @@
     .kontroll {
       grid-template-columns:
         minmax(0, var(--varden-ark))
-        var(--varden-kravpanel);
+        var(--varden-panelbredde);
       justify-content: start;
       column-gap: var(--varden-sporrom);
     }

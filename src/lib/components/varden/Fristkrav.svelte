@@ -791,7 +791,6 @@
 {/snippet}
 
 <Brevskjema
-  formdrakt
   id={id('tittel')}
   tittel={modus === 'krav' ? KRAVTITTEL.frist : FRISTKRAV.titler[modus]}
   {kjernesak}

@@ -388,7 +388,7 @@
         calc((100% - 2 * var(--varden-ark) - var(--varden-sporrom)) / 2)
       );
     }
-    .toArk .flate:has(:global(.formdrakt .flate:not(.leser))) {
+    .toArk .flate:has(:global(.skjemaflate:not(.leser))) {
       --kant: max(
         calc(var(--varden-sporrom) / 2),
         calc((100% - var(--varden-ark) - var(--varden-skjemapanel) - var(--varden-sporrom)) / 2)
