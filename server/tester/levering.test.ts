@@ -32,14 +32,13 @@ import {
   KontraktsforkortelseMangler,
   lagOppdrag,
   merkingI,
-  pdfsum,
   UgjengivbartBrev,
   vedleggsnavn,
 } from '../levering.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import type { Journalrad } from '../../kjerne/typer.ts';
 import { brevmerking } from '../../kjerne/format/brevet.ts';
-import { sql } from './sqlserver.ts';
+import { sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { avvisning } from './sqlserver_migrert.ts';
 import {
   kall,
@@ -51,8 +50,8 @@ import {
   sendKommando,
   somJobbkjoerer,
   startServer,
-  TESTBASE_URL,
 } from './testbase.ts';
+import { sha256 } from '../sjekksum.ts';
 
 const LEASE_UGYLDIG = 54001;
 const UFORANDERLIG = 51001;
@@ -127,7 +126,7 @@ class FalskCatenda implements Dokumentleverandoer {
   }
 }
 
-describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)', () => {
   let o: Oppsett;
   let server: KjorendeServer;
   let catenda: FalskCatenda;
@@ -209,7 +208,7 @@ describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => 
         .input('leasetid_sekunder', sql.Int, LEASETID_S)
         .execute<{ lease: string }>('koe_api.hent_jobb')
     ).recordset[0].lease;
-  const lagre = (lease: string, pdf: Uint8Array, sum = pdfsum(pdf)) =>
+  const lagre = (lease: string, pdf: Uint8Array, sum = sha256(pdf)) =>
     o.datalag.kjoeretid.pool
       .request()
       .input('lease', sql.UniqueIdentifier, lease)
@@ -329,7 +328,7 @@ describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => 
       new RegExp(`\\nVår ref\\.[^\\n]*:\\n${merking}\\n`)
     );
     expect(await brevdokumentene(sakId)).toEqual([
-      { pdf_sha256: pdfsum(dokument.innhold), pdf: dokument.innhold },
+      { pdf_sha256: sha256(dokument.innhold), pdf: dokument.innhold },
     ]);
     expect(dokument.maal).toMatchObject({ catenda_project_id: o.prosjekt.catendaProsjekt });
 
@@ -659,7 +658,7 @@ describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => 
     };
     expect(await kjoer()).toBe(true);
     const [lagret] = await brevdokumentene(sakId);
-    expect(lagret.pdf_sha256).toBe(pdfsum(lagret.pdf));
+    expect(lagret.pdf_sha256).toBe(sha256(lagret.pdf));
     expect(catenda.opplastinger).toBe(0);
 
     await somKjoerer(
@@ -708,7 +707,7 @@ describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => 
     const sakId = await sakMedBrev();
     const lease = await hentLease();
     const pdf = new TextEncoder().encode('%PDF-1.7');
-    expect(await avvisning(lagre(lease, pdf, pdfsum(new Uint8Array([1]))))).toBe(BRUTT_SJEKK);
+    expect(await avvisning(lagre(lease, pdf, sha256(new Uint8Array([1]))))).toBe(BRUTT_SJEKK);
     expect(await brevdokumentene(sakId)).toEqual([]);
     await lagre(lease, pdf);
     expect(
@@ -820,7 +819,7 @@ describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => 
     expect(kvitteringer[0].catenda_id).toBe(levert.id);
     expect(await vedlegget(vedleggId)).toEqual({
       filnavn: 'varsel.pdf',
-      innhold_sha256: pdfsum(VARSELET),
+      innhold_sha256: sha256(VARSELET),
       innhold: null,
     });
     expect(
@@ -1838,7 +1837,7 @@ describe('oppdraget, brevteksten og brevprofilen (#926, #1177)', () => {
     const lest = await pdf(ny);
     expect(lesBrevPdf((await pdf(gammel)).innhold)).toContain('Godkjent beløp');
     expect(lesBrevPdf(kontroll.innhold)).toContain('Godkjent beløp');
-    expect(pdfsum(lest.innhold)).not.toBe(pdfsum(kontroll.innhold));
+    expect(sha256(lest.innhold)).not.toBe(sha256(kontroll.innhold));
     expect(gjengirTro(lesBrevPdf(lest.innhold), brevtekst)).toBe(true);
     const annenTekst = [
       { ...brevtekst[0], laast: 'Oversikt\nKravpost Godkjent beløp\nP1 10 kr\nTil sammen 10 kr' },

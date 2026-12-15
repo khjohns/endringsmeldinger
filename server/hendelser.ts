@@ -29,7 +29,6 @@
  */
 
 import { kjenteLoggfelter } from './logg.ts';
-import { createHash } from 'node:crypto';
 import { erObjekt, tegnSomIkkeKanVises } from '../kjerne/format/skjema.ts';
 import { opprettelse } from '../kjerne/kommandoer/opprettelse.ts';
 import { kontraktssideUtenSesjon, sesjonskontekst, uuidMedBindestreker } from './autorisasjon.ts';
@@ -46,6 +45,7 @@ import {
   UgyldigKommando,
 } from './kommandoer.ts';
 import { basensKlokke } from './medlemskap.ts';
+import { sha256 } from './sjekksum.ts';
 
 export type Behandlingsutfall =
   | 'sak_opprettet'
@@ -294,7 +294,7 @@ export const appensKommentar = (kommentar: Kommentar, tekst: string, epost: stri
  * etter et avbrudd får saken fra kvitteringen i stedet for en sak til.
  */
 function kommandoId(rad: Innkommende): string {
-  const hex = createHash('sha256').update(`catenda-innboks:${rad.id}`).digest('hex');
+  const hex = sha256(`catenda-innboks:${rad.id}`);
   return uuidMedBindestreker(hex.slice(0, 32))!;
 }
 

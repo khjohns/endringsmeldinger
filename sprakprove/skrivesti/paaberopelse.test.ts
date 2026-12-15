@@ -14,10 +14,10 @@ import {
   opprettKjernesak,
   rydd,
   startServer,
-  TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
 } from '../../server/tester/testbase.ts';
+import { SQLSERVER_TILKOBLING } from '../../server/tester/sqlserver.ts';
 import { kommandoene, type Utfylling } from '#lib/components/varden/nysak.ts';
 import {
   brevFor,
@@ -51,7 +51,7 @@ function osloDato(dager: number): string {
   return dato.toISOString().slice(0, 10);
 }
 
-describe.skipIf(!TESTBASE_URL)('påberopelsen fra skjemaet i Varden mot TS-serveren', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('påberopelsen fra skjemaet i Varden mot TS-serveren', () => {
   let o: Oppsett;
   let server: KjorendeServer;
 

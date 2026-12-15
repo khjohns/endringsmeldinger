@@ -26,8 +26,8 @@ import {
   sendKommando,
   somJobbkjoerer,
   startServer,
-  TESTBASE_URL,
 } from './testbase.ts';
+import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import {
   avvistUtenEndring,
   catendaFraMiljoe,
@@ -469,7 +469,7 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
     // Innpakningen setter bare `PREFIKS` foran topic-tittelen og dokumentnavnet, så
     // brokeren slipper slettingen gjennom, og fører det som lages, til oppryddingen i B5.
     // Forventningene har kilde i LV-U1, B-03 og «levert» i #764, som L2 i `levering.test.ts`.
-    describe.skipIf(!TESTBASE_URL)('C: leveringen ende til ende (#371)', () => {
+    describe.skipIf(!SQLSERVER_TILKOBLING)('C: leveringen ende til ende (#371)', () => {
       let o: Oppsett;
       let server: KjorendeServer;
       /** Det kjøreren logger, så en live-feil i jobben står i meldingen til testen. */

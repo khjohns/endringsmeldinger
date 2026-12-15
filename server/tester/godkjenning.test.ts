@@ -52,10 +52,11 @@ import {
   UgyldigPakke,
   type NyPakke,
 } from '../godkjenning.ts';
-import { lagOppsett, opprettKjernesak, rydd, TESTBASE_URL, type Oppsett } from './testbase.ts';
+import { lagOppsett, opprettKjernesak, rydd, type Oppsett } from './testbase.ts';
+import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { iTransaksjon, settInn, type Foresp } from './sqlserver_migrert.ts';
 
-describe.skipIf(!TESTBASE_URL)('kjeden og godkjenningspakkene i SQL Server', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('kjeden og godkjenningspakkene i SQL Server', () => {
   let o: Oppsett;
   let sakId: string;
   // Hierarkiet i HR-kopien: saksbehandleren `bh` har lederen `leder`, som har

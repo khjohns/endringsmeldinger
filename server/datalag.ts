@@ -189,15 +189,14 @@ export async function opprettPool(
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const TEAM = /^[0-9a-f]{32}$/;
 
+/** Prosjekt-ID-en slik basen har den: SQL Server ser bort fra mellomrom til slutt. */
+export const gyldigProsjektId = (id: unknown): id is string =>
+  typeof id === 'string' && id.trim() === id && id !== '' && id.length <= 100;
+
 function kontroller(k: Kontekst): void {
   if (typeof k?.aktor !== 'string' || !UUID.test(k.aktor))
     throw new UgyldigKontekst('Aktøren er ikke en UUID.');
-  if (
-    typeof k.prosjekt !== 'string' ||
-    k.prosjekt.trim() !== k.prosjekt ||
-    k.prosjekt === '' ||
-    k.prosjekt.length > 100
-  )
+  if (!gyldigProsjektId(k.prosjekt))
     throw new UgyldigKontekst('Prosjektet mangler, har mellomrom i endene eller er over 100 tegn.');
   if (k.side !== undefined && k.side !== 'TE' && k.side !== 'BH')
     throw new UgyldigKontekst('Siden er verken TE eller BH.');

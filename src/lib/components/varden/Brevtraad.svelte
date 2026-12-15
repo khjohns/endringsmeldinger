@@ -159,8 +159,6 @@
   let forrigeId = $state<string | null>(null);
   let fokusertRad = $state<string | null>(null);
   const forrigeBrev = $derived(forrigeId ? brevMedId.get(forrigeId) : undefined);
-  const vistBrev = $derived(vist ? brevMedId.get(vist) : undefined);
-  const hopp = $derived(!smal && nyestFoerst.findIndex(({ b }) => b.id === vist) > 1);
   const treff = $derived(
     finnBrev(
       nyestFoerst.map(({ b }) => b),
@@ -308,18 +306,11 @@
     >
   </div>
 {/if}
-{#if (forrigeBrev?.nummer != null && forrigeBrev.id !== vist) || (hopp && vistBrev?.avsnitt && vistBrev.nummer != null)}
+{#if forrigeBrev?.nummer != null && forrigeBrev.id !== vist}
   <div class="traadnav">
-    {#if forrigeBrev?.nummer != null && forrigeBrev.id !== vist}
-      <button type="button" class="brevlenke" onclick={() => aapneFraRad(forrigeBrev.id)}>
-        {TRAADEN.tilbake(forrigeBrev.nummer)}
-      </button>
-    {/if}
-    {#if hopp && vistBrev?.avsnitt && vistBrev.nummer != null}
-      <button type="button" class="brevlenke" onclick={() => tilRad(vistBrev.id, true)}>
-        {TRAADEN.hopp(vistBrev.nummer)}
-      </button>
-    {/if}
+    <button type="button" class="brevlenke" onclick={() => aapneFraRad(forrigeBrev.id)}>
+      {TRAADEN.tilbake(forrigeBrev.nummer)}
+    </button>
   </div>
 {/if}
 <ol class="traad" aria-labelledby={`${uid}-tittel`}>
@@ -765,7 +756,7 @@
   .brevrad + .brevrad {
     border-top: var(--rule-subtle);
   }
-  /* Brevet som vises til høyre, har en strek i primærfargen og sier det i tekst (U-16). */
+  /* Brevet som vises til høyre, har en strek i primærfargen og `aria-current` (U-16). */
   .brevrad.valgt {
     box-shadow: inset 3px 0 0 var(--brand);
   }

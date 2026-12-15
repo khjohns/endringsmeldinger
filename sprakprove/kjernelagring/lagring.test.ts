@@ -16,11 +16,11 @@ import { Kjoering, kjoer, MAALMODELL } from '../../kjerne/tester/kjoerer.ts';
 import { Versjonskonflikt } from '../../server/lager.ts';
 import type { Foresp } from '../../server/tester/sqlserver_migrert.ts';
 import { lagOppsett, rydd, type Oppsett } from '../../server/tester/testbase.ts';
-import { basebane, GRENSER, journalen, skrivRader, somEier, TESTBASE_URL } from './bane.ts';
+import { basebane, GRENSER, journalen, skrivRader, somEier, SQLSERVER_TILKOBLING } from './bane.ts';
 
 vi.setConfig(GRENSER);
 
-describe.skipIf(!TESTBASE_URL)('forløp A–E gjennom testbasen', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('forløp A–E gjennom testbasen', () => {
   let o: Oppsett;
   beforeAll(async () => {
     o = await lagOppsett();

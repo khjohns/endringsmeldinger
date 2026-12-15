@@ -15,10 +15,10 @@ import {
   opprettKjernesak,
   rydd,
   startServer,
-  TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
 } from '../../server/tester/testbase.ts';
+import { SQLSERVER_TILKOBLING } from '../../server/tester/sqlserver.ts';
 import { kommandoene } from '#lib/components/varden/nysak.ts';
 import {
   brevFor,
@@ -53,7 +53,7 @@ const vederlagskrav = (beloep: number, utdypning = '') => ({
   ...(utdypning ? { utdypning } : {}),
 });
 
-describe.skipIf(!TESTBASE_URL)('vederlagskravet med kravposter mot TS-serveren', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('vederlagskravet med kravposter mot TS-serveren', () => {
   let o: Oppsett;
   let server: KjorendeServer;
 

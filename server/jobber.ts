@@ -60,7 +60,8 @@ import { HR_INTERVALL_MS, synkroniserHr, type HrKilde } from './hrdata.ts';
 import { LaasFeilet, LaasIkkeGitt } from './kommandoer.ts';
 import { ryddUtloepte } from './sesjon.ts';
 import { MedlemskapetLaast } from './medlemskap.ts';
-import { brevdokument, dokumentnavn, pdfsum, UgjengivbartBrev, vedleggsnavn } from './levering.ts';
+import { brevdokument, dokumentnavn, UgjengivbartBrev, vedleggsnavn } from './levering.ts';
+import { sha256 } from './sjekksum.ts';
 
 const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
@@ -305,7 +306,7 @@ async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number)
       const brevPdf = async (pdf: Uint8Array | null) => {
         const lagret = await lease()
           .input('pdf', sql.VarBinary(sql.MAX), pdf && Buffer.from(pdf))
-          .input('pdf_sha256', sql.NVarChar(64), pdf && pdfsum(pdf))
+          .input('pdf_sha256', sql.NVarChar(64), pdf && sha256(pdf))
           .execute<{ pdf: Buffer }>('koe_api.lagre_brevdokument');
         const rad = lagret.recordset[0];
         return rad ? new Uint8Array(rad.pdf) : null;

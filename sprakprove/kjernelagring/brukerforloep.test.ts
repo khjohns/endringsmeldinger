@@ -8,11 +8,11 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { avvikFraFormatet, utenAvsnitt } from '../../kjerne/tester/formatprove.ts';
 import { kjoerBrukerforloep, kjoerbare, START } from '../../kjerne/tester/brukerforloep.ts';
 import { lagOppsett, rydd, type Oppsett } from '../../server/tester/testbase.ts';
-import { basebane, GRENSER, TESTBASE_URL } from './bane.ts';
+import { basebane, GRENSER, SQLSERVER_TILKOBLING } from './bane.ts';
 
 vi.setConfig(GRENSER);
 
-describe.skipIf(!TESTBASE_URL)('brukerforløpene gjennom testbasen', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('brukerforløpene gjennom testbasen', () => {
   let o: Oppsett;
   beforeAll(async () => {
     o = await lagOppsett();

@@ -41,20 +41,20 @@ import {
 } from '../rutetyper.ts';
 import { RUTER } from '../app.ts';
 import { BREVRUTER } from '../brev.ts';
-import { catendaId, sha256 } from '../autorisasjon.ts';
+import { catendaId } from '../autorisasjon.ts';
+import { sha256 } from '../sjekksum.ts';
 import { entraIdentitet, entraIssuer } from '../entra.ts';
 import type { EntraLeverandoer, Innloggingsleverandoer } from '../innlogging.ts';
 import { fast } from '../inngang.ts';
 import { opprettSesjon } from '../sesjon.ts';
 import { settInn } from './sqlserver_migrert.ts';
-import { sql } from './sqlserver.ts';
+import { sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import {
   kall,
   lagOppsett,
   opprettKjernesak,
   rydd,
   startServer,
-  TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
   type Testbruker,
@@ -234,7 +234,7 @@ async function entraBruker(o: Oppsett): Promise<Testbruker> {
   return { id, subjekt: '', token: ny.token, csrf: ny.csrfToken };
 }
 
-describe.skipIf(!TESTBASE_URL)('hver inngang i registeret mot testbasene', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('hver inngang i registeret mot testbasene', () => {
   let o: Oppsett;
   let server: KjorendeServer;
   // Med en innloggingsleverandør som står for Catenda, så de åpne inngangene ikke svarer 503.

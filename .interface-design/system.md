@@ -814,8 +814,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   - **Akseptfristen** sier dagene som er igjen, uten farge: «Akseptfrist 3. november 2026, om 4
     dager». Etter fristen står bare datoen.
   - **Hodet** har «Send innlegg», «Legg til korrespondanse» og en lupe for «Finn i brevene». En
-    smal linje under hodet har «Tilbake til brev 6» etter et hopp med en lenke i tråden, og «Brev
-    6 vises til høyre» når brevet som vises, står lenger ned. Lenkene står bare når de trengs.
+    smal linje under hodet har «Tilbake til brev 6» etter et hopp med en lenke i tråden. Linja
+    står bare når lenken trengs. Brevet som vises, har bare streken i raden (#2971).
   - **Søket** er et smalt felt under hodet med teller («1 av 2»), forrige, neste og lukk.
     Escape lukker, og fokus går tilbake til lupen. Det søker i titlene, brevnumrene, navnene på
     vedleggene og brevteksten. Et treff i teksten til et lukket brev gir én linje med utdraget,

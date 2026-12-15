@@ -22,8 +22,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { entraIdentitet, entraIssuer } from '../entra.ts';
 import { Graph, GraphUtilgjengelig, synkroniserHr, type HrKilde } from '../hrdata.ts';
 import { startJobbkjoerer } from '../jobber.ts';
-import { feilnummer, opprettKjoeretid, sql, SQLSERVER_TILKOBLING, type Pool } from './sqlserver.ts';
-import { settInn } from './sqlserver_migrert.ts';
+import { opprettKjoeretid, sql, SQLSERVER_TILKOBLING, type Pool } from './sqlserver.ts';
+import { avvisning, settInn } from './sqlserver_migrert.ts';
 import { lagOppsett, rydd, type Oppsett } from './testbase.ts';
 
 const KLIENT = 'hr-klient';
@@ -168,14 +168,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('rollene og HR-kopien fra Graph (S-1c del
       .input('stillingstittel', sql.NVarChar(200), tittel)
       .input('rolle', sql.NVarChar(100), rolle)
       .execute('koe_drift.sett_stillingstittel');
-  }
-  async function avvisning(p: Promise<unknown>): Promise<number | undefined> {
-    try {
-      await p;
-    } catch (feil) {
-      return feilnummer(feil);
-    }
-    return undefined;
   }
   /** `app_users.id` for Entra-identiteten, eller `null` når den ikke er registrert. */
   async function brukerFor(oid: string): Promise<string | null> {
