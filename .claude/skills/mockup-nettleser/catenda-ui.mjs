@@ -34,11 +34,11 @@ import {
   realpathSync,
   writeFileSync,
 } from 'node:fs';
-import { createRequire } from 'node:module';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, isAbsolute } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
+import { globalPlaywright } from './nettleser.mjs';
 
 // --- Velgerne i nettklienten --------------------------------------------------------
 // Alle velgerne står her. Skyøkta har ikke kunnet logge inn i Catenda, så de er ikke prøvd mot
@@ -341,17 +341,6 @@ const utenSporring = (adresse) => {
   }
 };
 
-function globalPlaywright() {
-  const rot = execFileSync('npm', ['root', '-g']).toString().trim();
-  try {
-    return createRequire(join(realpathSync(join(rot, 'playwright')), 'package.json'))('playwright');
-  } catch {
-    throw new Error(
-      `Finner ikke den globale playwright-pakken i ${rot}. Oppsettet står i «Nettleseren» i .claude/skills/mockup-nettleser/SKILL.md. Kjør ikke «npm i playwright» eller «playwright install».`
-    );
-  }
-}
-
 /** `foer` får konteksten før steget, så en prøve kan svare i stedet for Catenda (`kontekst.route`). */
 export async function kjoer(a, { foer } = {}) {
   const logg = lagLogg(a.utdata);
@@ -360,13 +349,8 @@ export async function kjoer(a, { foer } = {}) {
   mkdirSync(bilder, { recursive: true });
   let bildeNr = 0;
   const bildefil = (navn) => join(bilder, `${String(++bildeNr).padStart(2, '0')}-${navn}.png`);
-  const { chromium } = globalPlaywright();
-  // Uten PLAYWRIGHT_BROWSERS_PATH startes installert Google Chrome, som demoruta.mjs (#1410).
-  const start = a.nettleser
-    ? { executablePath: a.nettleser }
-    : process.env.PLAYWRIGHT_BROWSERS_PATH
-      ? {}
-      : { channel: 'chrome' };
+  const { chromium, start: funnet } = globalPlaywright();
+  const start = a.nettleser ? { executablePath: a.nettleser } : funnet;
   mkdirSync(a.profilsti, { recursive: true, mode: 0o700 });
   const kontekst = await chromium.launchPersistentContext(a.profilsti, {
     ...start,
