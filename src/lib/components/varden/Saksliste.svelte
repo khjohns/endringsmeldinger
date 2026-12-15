@@ -25,7 +25,6 @@
     saksmerke,
     sorter,
     treff,
-    utkastetsForhold,
     utkastetTreff,
     type Endringsordrer,
     type Fane,
