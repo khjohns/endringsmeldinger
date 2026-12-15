@@ -128,7 +128,7 @@ const RETRYABLE_STATUS_CODES = [408, 429, 500, 502, 503, 504];
  * - Not found (404)
  * - Validation errors (400, 422)
  */
-export function isRetryableError(error: unknown): boolean {
+function isRetryableError(error: unknown): boolean {
   // Network errors (fetch failed completely)
   if (error instanceof TypeError) {
     return true;

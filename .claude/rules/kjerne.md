@@ -5,8 +5,14 @@ paths:
 
 # Kjernen
 
-Reglene som gjelder hele kjernen, står i `CLAUDE.md` under «Domenekjernen». Denne fila
-har det som gjelder modulene i `kjerne/` og flyttinger mellom dem (#1695).
+Reglene som gjelder hele kjernen, og at den er ren kode, står i `CLAUDE.md` under
+«Domenekjernen». Denne fila har hvordan det håndheves, og det som gjelder modulene i
+`kjerne/` og flyttinger mellom dem (#1695).
+
+Arkitekturtesten i `kjerne/tester/` håndhever at kjernen ikke importerer noe utenfor mappa,
+og hva reglene leser. Regelversjonsvakten i CI krever nye versjoner når kjernen endres
+(«Versjonene» under). Lagringstestene mot testbasen i SQL Server står i
+`sprakprove/kjernelagring/`.
 
 ## Hva reglene leser
 
@@ -47,6 +53,10 @@ fjerner en post, eller når begge sider har endret samme post ulikt (#2342).
   en annen modul. Arkitekturtesten håndhever det. En regel som trenger noe fra kravet, tar
   verdien den trenger, som kategoriene som tekst, og ikke `Krav`
   (`regler/svarkontroll.ts`).
+- **`format/` når ikke `frosset/`**, heller ikke formatfila i et spor eller gjennom en annen
+  modul, så leseren og teksten ikke importerer hverandre (#2844). Arkitekturtesten håndhever
+  det. Det leseren prøver i brevet løsningen har frosset, som punktene, den låste teksten,
+  merkingen og tittelopplysningene, står i `format/brevet.ts`, og `frosset/` leser det derfra.
 - **Kravinnholdet og utregningen i svaret leses gjennom formatfila for sporet**
   (`spor/<spor>/format.ts`), med typen for sporet. En ny lesing av `Krav.innhold` eller
   `Svar.utregning` legges der, ikke som en ny typekonvertering hos kalleren. Det gjelder også
@@ -66,12 +76,73 @@ fjerner en post, eller når begge sider har endret samme post ulikt (#2342).
   den, og arkitekturtesten avviser en annen fil i `spor/`. Rollene står i `ROLLER` i
   arkitekturtesten, og vaktene i Python prøves mot dem. Den felles modulen slår opp i sporet
   gjennom en `Record<Spor, …>` for rollen. Regelsettet for sporet står i `regler/`.
+- **Tabellene et spor fyller** (#1877). Hver rollefil gir et innslag `<TABELL>_I_<SPORET>` til
+  en `Record<Spor, …>` i den felles modulen, og typen i tabellen er kontrakten. Les typen, ikke
+  et annet spor:
+
+  | Rollefil | Tabellen og typen |
+  | --- | --- |
+  | `format.ts` | `TILLATTE_STANDPUNKTER` (`format/format.ts`), `SVARLESING` (`Svarlesing`, `format/leser.ts`) og `UTREGNINGSSKJEMA` i kravsporene. `STANDPUNKT` i `format/format.ts` slås opp etter standpunktsart, ikke spor, og sporet gir skjemaene for sine arter |
+  | `frysing.ts` | `FRYSING` (`Svarsfrysing`, `frosset/standpunkt.ts`), `UTREGNING` (`Svarsutregning`, `frosset/utregning.ts`) og `SAMMENLIKNES` i kravsporene |
+  | `tekst.ts` | `BREVTEKST` (`Sporsbrevtekst` og `Kravsporsbrevtekst`) og standpunktene (`frosset/brevtekst.ts`), `LINJE` (`Sporslinje`, `frosset/linje.ts`) |
+  | `utledning.ts` | `KONTROLLER` (`Sporskontroller`, `utledning/kontroller.ts`) |
+  | `visning.ts` | `VISNING` (`Sporsvisning`, `utledning/visning.ts`) |
+  | `kommando.ts` | `KRAVFORM` (`Kravform`), `FORUTSETNINGER` (`Sporsforutsetninger`), `NYTTELAST` (`Sporsnyttelast`), `SKRIVING` (`Sporsskriving`), `STANDPUNKTER` (`Sporsstandpunkter`) og `LAG` (`Sporslag`, med `lagI<Sporet>`) i `kommandoer/` |
+
+  `ordlyd.ts` fyller ingen felles tabell; ordene leses av `tekst.ts` i sporet. En ny regel i ett
+  spor legges i rollefilen og i typen den fyller, ikke som en gren på sporet i den felles
+  modulen.
 - **Et navn betyr én ting i sporet** (#1783). To rollefiler i samme spor har ikke samme
   navn på toppnivå, og arkitekturtesten håndhever det. Et innslag har sporet etter `_I_`, og
   et nytt innslag heter som den felles tabellen det fyller (`KRAVFORM_I_FRISTEN` i
   `KRAVFORM`). Eldre tabeller med andre navn på innslagene, som `LINJE`, `BREVTEKST` og
   `SVARLESING`, beholder dem. Navnene som er byttet, står i
   [domenetabellen](../../docs/domenetabell/README.md#navn-i-kjernen).
+
+## En ny kommandotype eller utsagnsart
+
+Stedene står i rekkefølgen arbeidet går, med `'trekk'` som eksempel (#2844). Les hvert sted
+for det det krever; oppskriften gjengir ikke innholdet.
+
+1. **Raden i [handlingsregisteret](../../docs/datamodell/handlinger.toml)** og vedtaket
+   OV-U97 krever, før koden endres (leveranseskillen, «Før kode endres»). Raden har
+   handlingsnøkkelen og kommandotypen. Arten og feltene i journalen føres i
+   `docs/datamodell/kjernehendelser.toml`. `handlingsregister.test.ts` og `register.test.ts`
+   prøver begge mot kjernen.
+2. **Typen.** En kommandotype legges i `Kommando` (`kommandoer/kommando.ts`), en utsagnsart i
+   `Utsagn` (`typer.ts`), og en ny handlingsnøkkel i `Handlingsnoekkel`
+   (`kommandoer/forutsetninger.ts`).
+3. **Kjør `npx tsc -p kjerne/tsconfig.json`.** Hver tabell med typen som nøkkel og hver
+   `switch` som må svare, gir en typefeil til den nye verdien har sin gren: skjemaene
+   (`SKJEMA`, `UTSAGN`), hvem som sier det (`PART_FOR_UTSAGN`, `PART`), handlingsnøklene til
+   kommandoen (`handlingsnoekler`), forutsetningene for nøkkelen, nyttelasten, skrivingen, utledningen (`utled.ts`) og teksten i brevet (`utsagnstekst`).
+   En ny standpunktsart gir på samme måte `STANDPUNKT` og byggeklossene, og sporets tabeller
+   i «Hvor koden hører hjemme».
+4. **Stedene typesjekken ikke ser**, fordi en verdi som mangler, er et gyldig svar. Ta stilling
+   til hvert:
+   - om brevet får tittel av utsagnet: `UTSAGN_MED_TITTEL` (`format/brevet.ts`) og
+     `tittelen` (`frosset/brevtittel.ts`);
+   - om utsagnet kan endre utfallet: `ENDRER_UTFALLET` (`utledning/registreringen.ts`);
+   - om utsagnet får virkning når brevet sendt utenfor løsningen legges til:
+     `REGISTRERT_MED_VIRKNING` (`utledning/registreringen.ts`);
+   - om et annet brev kan vise til det: `beskriv` (`frosset/brevtekst.ts`);
+   - om handlingen tilbys: typene `handlinger` går gjennom (`kommandoer/handlinger.ts`);
+   - om utledningen sender den nye lista videre, som `trekk` til `kontroller.ts` og
+     `utfylling.ts`.
+5. **`LESBART`** for hvert nytt felt reglene leser («Hva reglene leser»).
+6. **Testene**: kommandoen i `kjerne/tester/klient.ts` (`PART` og kommandoen fra handlingen),
+   bevis-sakene og en feilinnføring etter «ID-en til en ny feilinnføring».
+7. **Utenfor kjernen**: kommandoen og teksten på handlingen i Varden
+   (`src/lib/components/varden/kommandoer.ts` og `tekster/handlingene.ts`), og stedet nøkkelen
+   åpnes fra: skjemaet i `skjema` i raden i handlingsregisteret, eller `Sporlesing.svelte` for en
+   handling uten felt, som går rett til brevkontrollen. Uten det svarer knappen at handlingen
+   ikke er tilgjengelig.
+8. **Versjonene og følgefilene**, etter avsnittene om dem.
+
+Vi legger ikke en `utenGren` i `default` på disse switchene. Med `strict` og en returtype uten
+`undefined` gir en manglende gren alt TS2366, og en `default` som samler resten, gir en typefeil
+når verdien ikke passer typen der (`utled.ts`). `utenGren` (`typer.ts`) brukes der en gren
+ellers ville falle gjennom uten å returnere.
 
 ## Når kode flyttes mellom moduler
 

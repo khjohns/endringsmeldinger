@@ -105,11 +105,12 @@ function fristkravtekst(k: Krav, t: Tekst): Brevpunkt[] {
   const avsnitt = [FRISTKRAVETS_ORDLYD.fristinnledning];
   for (const f of innholdIFristen(k).frister) {
     const siste = sisteForm.get(f.id);
-    const setninger = [FRISTKRAVETS_ORDLYD.frist(betegnelsen(f), f.dager)];
+    const setninger = [FRISTKRAVETS_ORDLYD.frist(betegnelsen(f), !!f.nummer, f.dager)];
     if (siste && fristnoekkel(siste) !== fristnoekkel(f))
       setninger.push(
         FRISTKRAVETS_ORDLYD.erstattetFrist(
           betegnelsen(siste),
+          !!siste.nummer,
           j.brevet(sisteKrav.get(f.id)!.dokument)
         )
       );
@@ -121,14 +122,16 @@ function fristkravtekst(k: Krav, t: Tekst): Brevpunkt[] {
       throw new KanIkkeUttrykkes(
         `trekket gjelder fristen ${id}, som ikke står i forrige kravversjon`
       );
-    avsnitt.push(FRISTKRAVETS_ORDLYD.trukketFrist(betegnelsen(f), j.brevet(forrige.dokument)));
+    avsnitt.push(
+      FRISTKRAVETS_ORDLYD.trukketFrist(betegnelsen(f), !!f.nummer, j.brevet(forrige.dokument))
+    );
   }
   return [
     ...(innledning.length
       ? [{ punkt: INNLEDNINGEN, overskrift: null, avsnitt: [innledning.join(' ')] }]
       : []),
     ...varselpunkt(t),
-    { punkt: 'frister', overskrift: FRISTKRAVETS_ORDLYD.fristoverskrift, avsnitt },
+    { punkt: 'frister', overskrift: FRISTKRAVETS_ORDLYD.fristoverskrift, avsnitt, beholdNs: true },
   ];
 }
 

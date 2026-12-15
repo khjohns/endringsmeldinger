@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
-import type { Avsnitt, Brevhode } from '#kjerne/typer.ts';
+import type { Avsnitt, Brevhode, Rammetekst } from '#kjerne/typer.ts';
+import { rammetekst } from '#kjerne/frosset/brevhode.ts';
 import { lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
@@ -27,10 +28,32 @@ const frossetHode: Brevhode = {
   prosjektnavn: 'Frosset prosjekt',
   kontraktsnavn: 'Frosset kontrakt',
   websak_saksnummer: '26/12345',
-  avsender: { organisasjon: 'Frosset entreprenør', navn: 'Per Moen' },
+  avsender: {
+    organisasjon: 'Frosset entreprenør',
+    navn: 'Per Moen',
+    // LV-U103: et brev i format 4 har opplysningene om avsenderen frosset med hodet.
+    opplysninger: {
+      organisasjonsnummer: '987654321',
+      organisasjonsform: null,
+      forretningsadresse: null,
+      postadresse: { adresse: 'Postboks 9', postnummer: '0101', poststed: 'OSLO' },
+      epost: null,
+      telefon: null,
+    },
+  },
   mottaker: { organisasjon: 'Frosset byggherre', navn: 'Kari Lund', stilling: 'Prosjektleder' },
   kopi: [{ navn: 'Anne Berg', organisasjon: 'Byggherre KF' }],
 };
+
+/** Ordene rundt brevteksten slik kjernen fryser dem med hodet `hode` (LV-U100). */
+const frossetRamme = (rad: Journallinje, hode: Brevhode): Rammetekst =>
+  rammetekst(
+    hode,
+    rad.aktor_rolle,
+    rad.data.merking as string,
+    (rad.data.deres_ref as string[] | undefined) ?? [],
+    '2. oktober 2026'
+  );
 
 describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
   async function visSaken(endre: (rad: Journallinje) => void) {
@@ -64,7 +87,9 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
 
   it('viser avsender, mottaker, prosjekt, navn og kopi slik de ble frosset (LV-U88 punkt 5 og LV-U90)', async () => {
     const panel = await visSendtBrev((rad) => {
-      rad.data = { ...rad.data, brevhode: frossetHode };
+      // LV-U103: opplysningene om avsenderen står i et brev i format 4.
+      rad.format = 4;
+      rad.data = { ...rad.data, brevhode: frossetHode, rammetekst: frossetRamme(rad, frossetHode) };
     });
     const brev = panel.getByRole('article');
     const felt = within(brev);
@@ -79,22 +104,65 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
     expect(felt.getByRole('heading', { level: 2 }).previousElementSibling).toHaveTextContent(
       'Prosjekt: Frosset prosjekt'
     );
-    expect(felt.getByTestId('laast-tekst').nextElementSibling).toHaveTextContent('Per Moen');
+    // LV-U25, svar A 11.12 i #2857: hilsenen står over navnet.
+    const hilsen = felt.getByTestId('laast-tekst').nextElementSibling;
+    expect(hilsen).toHaveTextContent('Med vennlig hilsen');
+    expect(hilsen?.nextElementSibling).toHaveTextContent('Per Moen');
     expect(felt.getByRole('list', { name: 'Kopi' })).toHaveTextContent('Anne Berg, Byggherre KF');
     expect(felt.getByTestId('deres-ref').previousElementSibling).toHaveTextContent(
       'Deres ref. (saksnr.):'
     );
     expect(felt.getByTestId('deres-ref')).toHaveTextContent('26/12345');
     expect(felt.getByTestId('vaar-ref')).toHaveTextContent('K201-KOE-017-03');
+    // LV-U102 og LV-U103: bunnteksten har avsenderens frosne postadresse mellom avsenderen og
+    // referansen.
+    const [, adressen] = brev.querySelectorAll('footer > p');
+    expect([...adressen.children].map((e) => e.textContent)).toEqual(['Postboks 9', '0101 OSLO']);
     expect(brev).not.toHaveTextContent(
       /Dagens|Prosjekt for nye brev|Frosset kontrakt|Prosjektleder/
     );
+  });
+
+  it('viser ordene rundt brevteksten slik de ble frosset, ikke ordene i dag (LV-U100)', async () => {
+    const panel = await visSendtBrev((rad) => {
+      const ramme = frossetRamme(rad, frossetHode);
+      rad.format = 4;
+      rad.data = {
+        ...rad.data,
+        brevhode: frossetHode,
+        rammetekst: {
+          ...ramme,
+          mottaker: [{ tekst: 'Til byggherren' }],
+          deres: { ...ramme.deres, etikett: 'Deres referanse:' },
+          dato: { etikett: 'Datert:', verdier: ['1. oktober 2026'] },
+          prosjekt: 'Gjelder prosjekt: Frosset prosjekt',
+          hilsen: 'Vennlig hilsen',
+          kopi: { etikett: 'Kopi til:', verdier: ['Anne Berg (Byggherre KF)'] },
+        },
+      };
+    });
+    const brev = panel.getByRole('article');
+    const felt = within(brev);
+    // Forventningene i Vitest, og ikke i jest-dom, så en feil er en AssertionError.
+    expect(brev.querySelector('.mottaker')?.textContent?.trim()).toBe('Til byggherren');
+    expect(felt.getByTestId('deres-ref').previousElementSibling?.textContent).toBe(
+      'Deres referanse:'
+    );
+    expect(brev.querySelector('.dato')).toHaveTextContent(/Datert:\s*1. oktober 2026/);
+    expect(brev).toHaveTextContent('Gjelder prosjekt: Frosset prosjekt');
+    expect(felt.getByTestId('laast-tekst').nextElementSibling).toHaveTextContent(
+      /^Vennlig hilsen$/
+    );
+    expect(felt.getByRole('list', { name: 'Kopi' })).toHaveTextContent('Anne Berg (Byggherre KF)');
+    expect(brev).toHaveTextContent('Kopi til:');
+    expect(brev).not.toHaveTextContent(/Med vennlig hilsen|Dato:|Deres ref\./);
   });
 
   it('et format 2-brev uten brevhodet gjør saken ikke forstått, og brevet vises ikke (LV-U88, MM-U2, #2558)', async () => {
     await visSaken((rad) => {
       rad.data = { ...rad.data };
       delete rad.data.brevhode;
+      delete rad.data.rammetekst;
     });
     expect(await screen.findByText(SAKEN.ikkeForstaatt)).toBeVisible();
     expect(screen.queryByRole('article')).toBeNull();
@@ -105,6 +173,7 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
       rad.format = 1;
       rad.data = structuredClone(rad.data);
       delete rad.data.brevhode;
+      delete rad.data.rammetekst;
       delete rad.data.tittelopplysninger;
       delete rad.data.traadtittel;
       for (const avsnitt of rad.data.brevtekst as Avsnitt[]) delete avsnitt.oppbygning;
@@ -135,13 +204,13 @@ describe('underskriften i skjemaet (LV-U90, #2701)', () => {
     return within(screen.getByRole('form'));
   }
 
-  it('slutter med navnet brevet har på plassen til underskriften, uten hilsen og organisasjon', async () => {
+  it('slutter med hilsenen og navnet brevet har på plassen til underskriften, uten organisasjon (LV-U25, #2857)', async () => {
     const skjemaet = await aapneSvaret({
       ...frossetHode,
       avsender: { organisasjon: 'Byggherre KF', navn: 'Kari Lund' },
     });
     expect(skjemaet.getByText('Kari Lund')).toBeInTheDocument();
-    expect(skjemaet.queryByText('Med vennlig hilsen')).toBeNull();
+    expect(skjemaet.getByText('Med vennlig hilsen')).toBeInTheDocument();
     expect(skjemaet.queryByText('Dagens byggherre')).toBeNull();
   });
 
@@ -206,15 +275,16 @@ describe('brevhodet og en avvist sending (A2b i #1497)', () => {
       name: 'Svar på krav om vederlagsjustering i sak KOE-17',
     });
     const brevtittel = brev.getAttribute('aria-label');
-    expect(within(brev).getByRole('img', { name: 'Oslo kommune' }).parentElement).toHaveTextContent(
-      'Byggherre fra forhåndsvisningen'
-    );
+    // LV-U102: avsenderen står øverst til venstre og logoen øverst til høyre, i samme rad.
+    expect(
+      within(brev).getByRole('img', { name: 'Oslo kommune' }).closest('.topp')
+    ).toHaveTextContent('Byggherre fra forhåndsvisningen');
     expect(brev).toHaveTextContent('Entreprenør fra forhåndsvisningen');
     expect(brev).toHaveTextContent('v/ Jon Moen');
     expect(brev).toHaveTextContent('Prosjekt: Prosjekt fra forhåndsvisningen');
-    expect(within(brev).getByTestId('laast-tekst').nextElementSibling).toHaveTextContent(
-      'Ida Lund'
-    );
+    expect(
+      within(brev).getByTestId('laast-tekst').nextElementSibling?.nextElementSibling
+    ).toHaveTextContent('Ida Lund');
     expect(brev).not.toHaveTextContent('Dagens');
     const versjon = kjernesak.versjon;
     const krav = demosak.journal().at(-1)!;

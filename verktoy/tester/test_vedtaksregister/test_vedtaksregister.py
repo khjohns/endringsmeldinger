@@ -1692,236 +1692,130 @@ def test_varselet_om_app_gjelder_bare_det_valgte_alternativet(grunnregister):
     assert vr.varsler(med(grunnregister, post), grunnregister) == []
 
 
-@pytest.mark.parametrize("antall, varsel", [(2, False), (3, True)])
-def test_den_tredje_endringen_av_et_samlevedtak_gir_et_varsel(grunnregister, antall, varsel):
-    """Svar 6 og 10 04.11 i #1534: tellingen begynner når temaet er samlet."""
-    endret = med(grunnregister, ny_post(forhold=[{"art": "samler", "vedtak": "ka-u1"}]))
-    for i, art in zip(range(antall), ("presiserer", "endrer", "snevrer inn")):
-        endret = med(
-            endret, ny_post(id=f"XX-U{i + 2}", forhold=[{"art": art, "vedtak": "xx-u1"}])
-        )
-    forventet = [
-        "xx-u1: har fått 3 endringer etter at temaet er samlet; den neste endringen skrives "
-        "som et samlevedtak (svar 6 og 10 04.11 i #1534)"
-    ]
-    assert vr.varsler(endret, endret) == (forventet if varsel else [])
+def _samlevedtak_med_tillegg(register: dict, antall: int, art: str = "presiserer") -> dict:
+    """XX-U1 samler KA-U1, og XX-U2 og videre har forholdet art til XX-U1."""
+    endret = med(register, ny_post(forhold=[{"art": "samler", "vedtak": "ka-u1"}]))
+    for i in range(antall):
+        endret = med(endret, ny_post(id=f"XX-U{i + 2}", forhold=[{"art": art, "vedtak": "xx-u1"}]))
+    return endret
 
 
-@pytest.mark.parametrize("overtatt, varsel", [(True, False), (False, True)])
-def test_en_endring_fra_en_opphevet_post_telles_ikke(grunnregister, overtatt, varsel):
-    """Svar 2 A 05.11 i #1614: en endring telles bare fra en gjeldende post. XX-U4 opphever
-    XX-U3 og overtar endringen fra den, slik et samlevedtak gjør, så den telles én gang."""
-    endret = med(grunnregister, ny_post(forhold=[{"art": "samler", "vedtak": "ka-u1"}]))
-    for i in (2, 3):
-        endret = med(endret, ny_post(id=f"XX-U{i}", forhold=[{"art": "endrer", "vedtak": "xx-u1"}]))
-    forhold = [{"art": "endrer", "vedtak": "xx-u1"}]
-    if overtatt:
-        forhold.append({"art": "opphever", "vedtak": "xx-u3"})
-    endret = med(endret, ny_post(id="XX-U4", forhold=forhold))
-    forventet = [
-        "xx-u1: har fått 3 endringer etter at temaet er samlet; den neste endringen skrives "
-        "som et samlevedtak (svar 6 og 10 04.11 i #1534)"
-    ]
-    assert vr.varsler(endret, endret) == (forventet if varsel else [])
+def _stoerrelsesvarsel(tegn: str, tillegg: int) -> str:
+    return (
+        f"XX-U1: svaret fra --gjeldende er {tegn} tegn uten «Endret innhold» og har {tillegg} "
+        "tillegg på samlevedtaket; grensen er 30 000 tegn og 8 tillegg (punkt 2 i #2726). Etter "
+        "størrelsen skrives et nytt samlevedtak først når punktforankringen er innført uten at det "
+        "hjalp (punkt 3)"
+    )
 
 
-def _samlevedtak_med_fire_endringer(grunnregister) -> dict:
-    """XX-U1 samler KA-U1. XX-U2, XX-U3, XX-U4 og XX-U7 presiserer XX-U1, og XX-U6 presiserer
-    XX-U3."""
-    endret = med(grunnregister, ny_post(forhold=[{"art": "samler", "vedtak": "ka-u1"}]))
-    for i in (2, 3, 4, 7):
-        endret = med(
-            endret, ny_post(id=f"XX-U{i}", forhold=[{"art": "presiserer", "vedtak": "xx-u1"}])
-        )
-    return med(endret, ny_post(id="XX-U6", forhold=[{"art": "presiserer", "vedtak": "xx-u3"}]))
+def _stoerrelsesvarsler(register: dict) -> list[str]:
+    return [v for v in vr.varsler(register, register) if "svaret fra --gjeldende" in v]
 
 
-def _samler(id: str, *vedtak: str) -> dict:
-    return ny_post(id=id, forhold=[{"art": "samler", "vedtak": v} for v in vedtak])
-
-
-@pytest.mark.parametrize("samlet", [True, False])
-def test_en_endring_fra_en_samlet_post_telles_fra_samlevedtaket(grunnregister, samlet):
-    """S2 A 17.11 i #2143. XX-U5 samler XX-U3 og XX-U4, slik samlevedtaket for brev sendt utenfor
-    løsningen samler OV-U98 og OV-U102. XX-U1 har da tre endringer: XX-U2, XX-U7 og XX-U5, og
-    kjeden går ikke videre gjennom XX-U3 til XX-U6."""
-    endret = _samlevedtak_med_fire_endringer(grunnregister)
-    if samlet:
-        endret = med(endret, _samler("XX-U5", "xx-u3", "xx-u4"))
-        forventet = (
-            "xx-u1: har fått 3 endringer etter at temaet er samlet; den neste endringen skrives "
-            "som et samlevedtak (svar 6 og 10 04.11 i #1534)"
-        )
+@pytest.mark.parametrize("antall, varsel", [(3, False), (8, False), (9, True)])
+def test_et_samlevedtak_med_flere_enn_aatte_tillegg_gir_et_varsel(grunnregister, antall, varsel):
+    """Punkt 3 i kriteriene i #2726 (oppdragsgiver 11.12): den tredje endringen gir ikke lenger
+    varsel alene. Størrelsen gjør det, med grensen på åtte tillegg i punkt 2."""
+    endret = _samlevedtak_med_tillegg(grunnregister, antall)
+    meldinger = _stoerrelsesvarsler(endret)
+    if varsel:
+        assert len(meldinger) == 1
+        assert meldinger[0].startswith("XX-U1: svaret fra --gjeldende er ")
+        assert " og har 9 tillegg på samlevedtaket;" in meldinger[0]
     else:
-        forventet = (
-            "xx-u1: har fått 5 endringer etter at temaet er samlet (gjennom kjeden: xx-u6 "
-            "presiserer xx-u3); den neste endringen skrives som et samlevedtak (svar 6 og 10 "
-            "04.11 i #1534)"
-        )
-    assert vr.varsler(endret, endret) == [forventet]
+        assert meldinger == []
 
 
-def test_en_post_samlet_av_to_samlevedtak_telles_en_gang(grunnregister):
-    """S2 A 17.11 i #2143 og «Hver post telles én gang» (#1726). XX-U3 og XX-U4 er samlet av både
-    XX-U5 og XX-U8, og XX-U1 har fortsatt tre endringer: XX-U2, XX-U7 og XX-U8, det nyeste."""
-    endret = _samlevedtak_med_fire_endringer(grunnregister)
-    endret = med(endret, _samler("XX-U5", "xx-u3", "xx-u4"))
-    endret = med(endret, _samler("XX-U8", "xx-u3", "xx-u4"))
-    meldinger = vr.varsler(endret, endret)
-    assert [m for m in meldinger if m.startswith("xx-u1:")] == [
-        "xx-u1: har fått 3 endringer etter at temaet er samlet; den neste endringen skrives "
-        "som et samlevedtak (svar 6 og 10 04.11 i #1534)"
-    ]
+def test_et_tillegg_paa_et_tillegg_telles_for_samlevedtaket(grunnregister):
+    """Den smale tellingen i #2726 (oppdragsgiver 06.12) tar med kjedene fra tilleggene på
+    samlevedtaket. XX-U10 presiserer XX-U9, som presiserer XX-U1."""
+    endret = _samlevedtak_med_tillegg(grunnregister, 8)
+    endret = med(endret, ny_post(id="XX-U10", forhold=[{"art": "presiserer", "vedtak": "xx-u9"}]))
+    assert [" og har 9 tillegg" in m for m in _stoerrelsesvarsler(endret)] == [True]
 
 
-@pytest.mark.parametrize("nyere", [True, False])
-def test_en_nyere_endring_av_en_samlet_post_telles_for_samlevedtaket(grunnregister, nyere):
-    """S3 A 17.11 i #2143: en endring av en samlet post som er nyere enn samlevedtaket, telles som
-    en endring av samlevedtaket, slik KA-U75 endrer KA-U56 etter at OV-U95 samlet den. XX-U1
-    samler KA-U1 og har to endringer. XX-U4 endrer KA-U1. En endring fra før samlevedtaket er tatt
-    inn i det og telles ikke."""
-    post = ny_post(id="XX-U4", forhold=[{"art": "endrer", "vedtak": "ka-u1"}])
-    post["dato"] = datetime.date(2026, 10, 13 if nyere else 11)
-    endret = med(_samlet_med_to_endringer(grunnregister), post)
-    forventet = [
-        "xx-u1: har fått 3 endringer etter at temaet er samlet; den neste endringen skrives "
-        "som et samlevedtak (svar 6 og 10 04.11 i #1534)"
-    ]
-    assert vr.varsler(endret, endret) == (forventet if nyere else [])
-
-
-def _samlet_med_to_endringer(grunnregister) -> dict:
-    """XX-U1 samler KA-U1. XX-U2 presiserer og XX-U3 utvider XX-U1, som VS-U48 og KA-U69 gjør
-    med OV-U95 i eksemplet i #1726."""
+def test_et_tillegg_paa_en_forgjenger_telles_ikke(grunnregister):
+    """Den smale tellingen i #2726 (oppdragsgiver 06.12): et tillegg på en post samlevedtaket
+    samler, teller ikke. Ni poster presiserer KA-U1, som XX-U1 samler."""
     endret = med(grunnregister, ny_post(forhold=[{"art": "samler", "vedtak": "ka-u1"}]))
-    endret = med(endret, ny_post(id="XX-U2", forhold=[{"art": "presiserer", "vedtak": "xx-u1"}]))
-    return med(endret, ny_post(id="XX-U3", forhold=[{"art": "utvider", "vedtak": "xx-u1"}]))
+    for i in range(9):
+        endret = med(
+            endret, ny_post(id=f"XX-U{i + 2}", forhold=[{"art": "presiserer", "vedtak": "ka-u1"}])
+        )
+    assert _stoerrelsesvarsler(endret) == []
 
 
-def test_to_endringer_uten_kjede_gir_ikke_varsel(grunnregister):
-    """Kontrollsaken for #1726: grensen på tre står (svar 6 og 10 04.11 i #1534)."""
-    assert vr.varsler(*[_samlet_med_to_endringer(grunnregister)] * 2) == []
+@pytest.mark.parametrize("tegn, varsel", [(27_000, False), (31_000, True)])
+def test_et_samlevedtak_over_30_000_tegn_gir_et_varsel(grunnregister, tegn, varsel):
+    """Punkt 3 i kriteriene i #2726, med grensen på 30 000 tegn i punkt 2."""
+    post = ny_post(forhold=[{"art": "samler", "vedtak": "ka-u1"}])
+    post["alternativ"][0]["tekst"] = "Løsningen viser svaret. " + "x" * tegn
+    meldinger = _stoerrelsesvarsler(med(grunnregister, post))
+    assert len(meldinger) == (1 if varsel else 0)
+    if varsel:
+        assert " og har 0 tillegg på samlevedtaket;" in meldinger[0]
 
 
-@pytest.mark.parametrize("dybde", [1, 2])
-def test_en_endring_gjennom_kjeden_telles_med(grunnregister, dybde):
-    """#1726: en endring av en post som endrer samlevedtaket, telles, gjennom hele kjeden.
-    Med dybde 2 endrer XX-U5 posten XX-U4, som presiserer XX-U2."""
-    endret = med(
-        _samlet_med_to_endringer(grunnregister),
-        ny_post(id="XX-U4", forhold=[{"art": "presiserer", "vedtak": "xx-u2"}]),
+def test_et_samlevedtak_som_er_samlet_av_et_annet_varsles_ikke(grunnregister):
+    """Bare et gjeldende samlevedtak varsles. XX-U20 samler XX-U1, som har ni tillegg."""
+    endret = _samlevedtak_med_tillegg(grunnregister, 9)
+    endret = med(endret, ny_post(id="XX-U20", forhold=[{"art": "samler", "vedtak": "xx-u1"}]))
+    assert _stoerrelsesvarsler(endret) == []
+
+
+def test_avsnittet_endret_innhold_telles_ikke():
+    """Den smale tellingen i #2726 (oppdragsgiver 06.12): «Endret innhold» sier hva som er
+    endret fra forrige versjon, ikke hva som gjelder. Avsnittet slutter ved neste overskrift på
+    samme eller høyere nivå."""
+    tekst = "\n".join(
+        [
+            "## Samlevedtaket",
+            "Punkt 1.",
+            "###### Endret innhold",
+            "E1 gammel tekst.",
+            "###### Endret innhold, fortsatt",
+            "E2 gammel tekst.",
+            "## Tillegg: XX-U2",
+            "Tillegget.",
+        ]
     )
-    kjede = "xx-u4 presiserer xx-u2"
-    if dybde == 2:
-        endret = med(endret, ny_post(id="XX-U5", forhold=[{"art": "endrer", "vedtak": "xx-u4"}]))
-        kjede += ", xx-u5 endrer xx-u4"
-    assert vr.varsler(endret, endret) == [
-        f"xx-u1: har fått {2 + dybde} endringer etter at temaet er samlet (gjennom kjeden: "
-        f"{kjede}); den neste endringen skrives som et samlevedtak (svar 6 og 10 04.11 i #1534)"
-    ]
-
-
-def test_en_post_med_to_endringer_i_kjeden_telles_en_gang(grunnregister):
-    """#1726: tellingen er postene regelen står i («regelen for temaet står da i fem poster»).
-    XX-U4 presiserer både XX-U1 og XX-U2 og er én post."""
-    endret = med(
-        _samlet_med_to_endringer(grunnregister),
-        ny_post(
-            id="XX-U4",
-            forhold=[
-                {"art": "presiserer", "vedtak": "xx-u1"},
-                {"art": "presiserer", "vedtak": "xx-u2"},
-            ],
-        ),
+    assert vr.uten_endret_innhold(tekst) == "\n".join(
+        ["## Samlevedtaket", "Punkt 1.", "## Tillegg: XX-U2", "Tillegget."]
     )
-    assert vr.varsler(endret, endret) == [
-        "xx-u1: har fått 3 endringer etter at temaet er samlet; den neste endringen skrives "
-        "som et samlevedtak (svar 6 og 10 04.11 i #1534)"
-    ]
-
-
-def test_kjeden_gaar_ikke_videre_gjennom_et_annet_samlevedtak(grunnregister):
-    """#1726: endringene av et nyere samlevedtak varsles for det, ikke også for det eldre.
-    XX-U4 samler KA-U2 og presiserer XX-U2, og har tre endringer selv."""
-    endret = med(
-        _samlet_med_to_endringer(grunnregister),
-        ny_post(
-            id="XX-U4",
-            forhold=[{"art": "samler", "vedtak": "ka-u2"}, {"art": "presiserer", "vedtak": "xx-u2"}],
-        ),
-    )
-    for i in (5, 6, 7):
-        endret = med(endret, ny_post(id=f"XX-U{i}", forhold=[{"art": "endrer", "vedtak": "xx-u4"}]))
-    assert vr.varsler(endret, endret) == [
-        "xx-u1: har fått 3 endringer etter at temaet er samlet (gjennom kjeden: xx-u4 presiserer "
-        "xx-u2); den neste endringen skrives som et samlevedtak (svar 6 og 10 04.11 i #1534)",
-        "xx-u4: har fått 3 endringer etter at temaet er samlet; den neste endringen skrives "
-        "som et samlevedtak (svar 6 og 10 04.11 i #1534)",
-    ]
-
-
-def test_en_endring_av_en_opphevet_post_i_kjeden_telles_ikke(grunnregister):
-    """#1726 og svar 2 A 05.11 i #1614: kjeden går bare gjennom gjeldende poster. XX-U5
-    opphever XX-U2, så XX-U2 og XX-U4, som presiserer den, telles ikke."""
-    endret = med(
-        _samlet_med_to_endringer(grunnregister),
-        ny_post(id="XX-U4", forhold=[{"art": "presiserer", "vedtak": "xx-u2"}]),
-    )
-    endret = med(endret, ny_post(id="XX-U5", forhold=[{"art": "opphever", "vedtak": "xx-u2"}]))
-    assert vr.varsler(endret, endret) == []
-
-
-def test_et_vedtak_som_ikke_er_samlet_telles_ikke(grunnregister):
-    """Svar 10 04.11 i #1534: til temaet er samlet, skrives en ny endring som før."""
-    endret = grunnregister
-    for i in range(4):
-        endret = med(endret, ny_post(id=f"XX-U{i + 1}", forhold=[{"art": "endrer", "vedtak": "ka-u1"}]))
-    assert vr.varsler(endret, endret) == []
 
 
 @pytest.mark.parametrize(
-    "art, varsel", [("samler", False), ("opphever", False), ("presiserer", True)]
+    "paa_main, varsel",
+    [
+        (1, True),
+        (2, False),
+        (0, True),
+    ],
 )
-def test_tellingen_begynner_paa_null_naar_en_ny_versjon_samler_samlevedtaket(
-    grunnregister, art, varsel
+def test_et_nytt_tillegg_paa_et_samlevedtak_med_andre_tillegg_skal_leses_for_motstrid(
+    grunnregister, paa_main, varsel
 ):
-    """#2397: en ny versjon som samler et samlevedtak (svar 2 A i #2356), nullstiller tellingen
-    som en versjon som opphever det (svar 10 04.11 i #1534), slik MM-U60 samler MM-U50.
-    XX-U1 samler KA-U1 og har tre endringer. XX-U5 samler KA-U1 og XX-U1, eller opphever XX-U1.
-    Kontrollsaken er at XX-U5 bare presiserer XX-U1: da har XX-U1 fire endringer."""
-    endret = _samlet_med_to_endringer(grunnregister)
-    endret = med(endret, ny_post(id="XX-U4", forhold=[{"art": "endrer", "vedtak": "xx-u1"}]))
-    ny_versjon = ny_post(
-        id="XX-U5",
-        forhold=[{"art": "samler", "vedtak": "ka-u1"}, {"art": art, "vedtak": "xx-u1"}],
-    )
-    ny_versjon["dato"] = datetime.date(2026, 10, 13)
-    endret = med(endret, ny_versjon)
+    """Punkt 3 i kriteriene i #2726: motstrid mellom to tillegg til samme samlevedtak kan ikke
+    telles. Verktøyet varsler når et tillegg som ikke står på main, kommer på et samlevedtak med
+    andre tillegg, så vedtaks-PR-en leser dem mot hverandre. paa_main er antallet av de to
+    tilleggene XX-U2 og XX-U3 som står på main."""
+    endret = _samlevedtak_med_tillegg(grunnregister, 2)
+    main = _samlevedtak_med_tillegg(grunnregister, paa_main)
+    nye = ["XX-U2", "XX-U3"][paa_main:]
     forventet = [
-        "xx-u1: har fått 4 endringer etter at temaet er samlet; den neste endringen skrives "
-        "som et samlevedtak (svar 6 og 10 04.11 i #1534)"
+        "XX-U1: tilleggene XX-U2 og XX-U3 på samlevedtaket, der "
+        f"{' og '.join(nye)} ikke står på main; les dem mot hverandre for motstrid før "
+        "vedtaks-PR-en merges (punkt 3 i #2726)"
     ]
-    assert vr.varsler(endret, endret) == (forventet if varsel else [])
+    assert vr.varsler(endret, main) == (forventet if varsel else [])
 
 
+def test_et_nytt_tillegg_alene_paa_et_samlevedtak_gir_ikke_varsel_om_motstrid(grunnregister):
+    """Motstrid i punkt 3 i #2726 krever to tillegg til samme samlevedtak."""
+    endret = _samlevedtak_med_tillegg(grunnregister, 1)
+    assert vr.varsler(endret, grunnregister) == []
 
-def test_en_nyere_endring_av_en_post_det_gamle_samlevedtaket_samlet_telles_for_det_nye(
-    grunnregister,
-):
-    """#2397 og S3 A 17.11 i #2143: XX-U5 samler bare XX-U1, som samler KA-U1. Tre poster som er
-    nyere enn XX-U5, presiserer KA-U1, og telles for XX-U5 gjennom XX-U1."""
-    endret = med(grunnregister, ny_post(forhold=[{"art": "samler", "vedtak": "ka-u1"}]))
-    ny_versjon = _samler("XX-U5", "xx-u1")
-    ny_versjon["dato"] = datetime.date(2026, 10, 13)
-    endret = med(endret, ny_versjon)
-    for i in (6, 7, 8):
-        post = ny_post(id=f"XX-U{i}", forhold=[{"art": "presiserer", "vedtak": "ka-u1"}])
-        post["dato"] = datetime.date(2026, 10, 14)
-        endret = med(endret, post)
-    assert vr.varsler(endret, endret) == [
-        "xx-u5: har fått 3 endringer etter at temaet er samlet; den neste endringen skrives "
-        "som et samlevedtak (svar 6 og 10 04.11 i #1534)"
-    ]
 
 # --------------------------------------------------------------------------
 # Oppslag: --vis og --kjede, så en økt slår opp poster ordrett uten å lese registeret

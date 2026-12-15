@@ -7,7 +7,7 @@
 import { gjelderVarslingsplikten } from '#kjerne/frosset/byggeklosser.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '#kjerne/regler/regelsett.ts';
 import type { Krav, Kravspor, Spor, Varselhjemmel } from '#kjerne/typer.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
   akseptfristen,
   datoEtterRettingene,
@@ -102,7 +102,7 @@ export function varsellinjeneIFristen(u: Utledning, alle: readonly Brevet[]): Va
  * påberopelsen sier at totalentreprenøren varsler etter punkt 32.2 (`kjerne/spor/forhold/tekst.ts`,
  * MM-U50).
  */
-export function varsellinjeneIForholdet(
+function varsellinjeneIForholdet(
   u: Utledning,
   alle: readonly Brevet[],
   regler: Regelsett = GJELDENDE_REGLER

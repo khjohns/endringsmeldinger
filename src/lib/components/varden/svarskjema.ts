@@ -8,7 +8,7 @@ import type { Innsigelsen } from './svarlagene';
 import { medHardeMellomrom, punkteneMedBegrunnelse } from '#kjerne/frosset/tekst.ts';
 import type { Tema } from '#kjerne/frosset/brevdeler.ts';
 import type { Avsnitt, Spor } from '#kjerne/typer.ts';
-import type { Enkeltvarselhjemmel, Utledning } from '#kjerne/utledning/utled.ts';
+import type { Enkeltvarselhjemmel, Utledning } from '#kjerne/utledning/typer.ts';
 import {
   medRettingenePaaDagen,
   varseletFoerBrevet,
@@ -59,6 +59,17 @@ export const stilt = <S extends string>(
   spoersmaal: S,
   gjelder?: string
 ): boolean => lag?.stilt.some((x) => x.spoersmaal === spoersmaal && x.gjelder === gjelder) ?? true;
+
+/**
+ * Om kjernen sier at spørsmålet er valgfri (`valgfri` i svaret på et varsel, #2821): stilt, men
+ * ikke påkrevd. `false` uten lag.
+ */
+export const valgfri = <S extends string>(
+  lag: { valgfri?: readonly { spoersmaal: S; gjelder?: string }[] } | null,
+  spoersmaal: S,
+  gjelder?: string
+): boolean =>
+  lag?.valgfri?.some((x) => x.spoersmaal === spoersmaal && x.gjelder === gjelder) ?? false;
 
 /**
  * Om standpunktet om rettidighet etter `hjemmel` i utkastet ikke står i brevet (`iBrevet` i

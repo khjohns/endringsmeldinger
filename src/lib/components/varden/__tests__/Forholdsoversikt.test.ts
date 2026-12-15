@@ -6,7 +6,7 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { minnebane } from '#kjerne/tester/bane.ts';
 import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
@@ -24,9 +24,10 @@ import {
   type Brevinnholdet,
 } from '#lib/components/varden/lesing.ts';
 import { createRawSnippet } from 'svelte';
+import { MERKING, linje, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
 import Brevtraad from '#lib/components/varden/Brevtraad.svelte';
 import type { Spor } from '#kjerne/typer.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { betegnelse } from '#kjerne/utledning/visning.ts';
 
 /** Betegnelsene slik saksbildet gir dem (`betegnelsene`), regnet av kjernen. */
@@ -80,6 +81,12 @@ async function utledning(steg: Handling[]) {
   return k.utledning();
 }
 
+/** Kortet «Tilknyttede krav» er foldet sammen til leseren åpner det (BF-04 i #2910). */
+async function aapneTilknyttede() {
+  const knappen = await screen.findByRole('button', { name: 'Tilknyttede krav' });
+  if (knappen.getAttribute('aria-expanded') === 'false') await fireEvent.click(knappen);
+}
+
 /** `ekstra` kan lese utledningen, som når brevet som vises (`vist`), er et brev i saken. */
 async function vis(
   steg: Handling[],
@@ -95,6 +102,7 @@ async function vis(
     onspor: (s: string) => valgt.push(s),
     ...(typeof ekstra === 'function' ? ekstra(u) : ekstra),
   });
+  if (screen.queryByRole('button', { name: 'Tilknyttede krav' })) await aapneTilknyttede();
   return { u, lest, valgt };
 }
 
@@ -107,6 +115,23 @@ const kravet = (navn: string) =>
     .closest('li')!;
 
 describe('Siden for forholdet', () => {
+  it('markerer begge brevene med hake ved enighet om forholdet', async () => {
+    await vis([
+      PAABEROPELSE,
+      {
+        handling: 'brev',
+        navn: 'D2',
+        svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'godkjent', varslet_i_tide: true }],
+      },
+    ]);
+    const radene = traad().getAllByRole('listitem');
+    expect(radene).toHaveLength(2);
+    for (const rad of radene) {
+      expect(rad.querySelector('.enighetsmerke')).toHaveAttribute('aria-hidden', 'true');
+      expect(rad.textContent).toContain('enig');
+    }
+  });
+
   it('hodet viser forholdet og hvem som sendte siste brev (#2180)', async () => {
     await vis([PAABEROPELSE, AVSLAG]);
     const tittel = screen.getByRole('heading', { level: 2, name: 'Irregulær endring' });
@@ -149,6 +174,7 @@ describe('Siden for forholdet', () => {
       /^brev 1 \d+\. \p{L}+\.? \d{4} · gjeldende påberopelse, venter på svar$/u
     );
     expect(rad).toHaveClass('gjeldende');
+    expect(rad.querySelector('.enighetsmerke')).toBeNull();
     expect(within(rad).getByRole('heading', { level: 4 }).textContent?.trim()).toBe(
       'Påberopelse av irregulær endring fra totalentreprenøren'
     );
@@ -170,17 +196,18 @@ describe('Siden for forholdet', () => {
     ]);
     expect(brev[1].querySelector('h4')?.textContent).toMatch(/^Krav om vederlagsjustering/);
     const registrert = brev[2];
-    expect(registrert).toHaveClass('kompakt');
     expect(registrert.querySelector('h4')?.textContent).toMatch(
       /^Foreløpig tilbakemelding om pålegget/
     );
-    // U-10 i BF-49: typen, avsenderen, datoen, sendemåten og hvem som la den til og når.
-    expect(registrert.textContent).toContain(
-      'Brev fra byggherren, sendt 20. september 2026 per post. Lagt til av byggherren 20. september 2026.'
+    // U-16 i BF-49: hvem som la den til i datolinja, og kategorien, typen, avsenderen, datoen,
+    // sendemåten og antall vedlegg i linja under tittelen.
+    expect(registrert.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ').trim()).toMatch(
+      /^Lagt til \d+\. \S+ 2026 · av byggherren$/
     );
-    expect(within(registrert).queryByRole('button', { name: /Les brevet/ })).toBeNull();
-    // Vedleggene står under brevet sitt (U-5 i BF-44, LV-U14).
-    expect(within(registrert).getByRole('list', { name: 'Vedlegg' }).textContent).toMatch(/\S/);
+    expect(registrert.querySelector('.om')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Dokumentasjon · brev fra byggherren, sendt 20. september 2026 per post · 1 vedlegg'
+    );
+    expect(within(registrert).queryByRole('list', { name: /^Vedlegg/ })).toBeNull();
     expect(
       within(registrert).getByRole('button', { name: 'Foreløpig tilbakemelding om pålegget' })
     ).toHaveAttribute('tabindex', '-1'); // #2561: raden kan velges uten at det finnes en brevtekst.
@@ -291,7 +318,7 @@ describe('Siden for forholdet', () => {
     expect(lest).toEqual([u.spor.forhold.gjeldendeKrav!.dokument]);
   });
 
-  it('brevet som vises til høyre, har streken og teksten «Vises til høyre» i stedet for knappen (U-16 i BF-44)', async () => {
+  it('brevet som vises til høyre, er merket som det valgte og har ikke knappen «Les brevet» (U-16 i BF-44)', async () => {
     const u = await utledning([PAABEROPELSE, AVSLAG]);
     render(Forholdsoversikt, {
       u,
@@ -301,9 +328,31 @@ describe('Siden for forholdet', () => {
     });
     const [svaret, kravet] = traad().getAllByRole('listitem');
     expect(svaret).toHaveAttribute('aria-current', 'true');
-    expect(within(svaret).getByText('Vises til høyre')).toBeTruthy();
     expect(within(svaret).queryByRole('button', { name: /Les brevet/ })).toBeNull();
     expect(kravet).not.toHaveAttribute('aria-current');
+  });
+
+  it('viser begge forklaringene uten å åpne påberopelsen eller gjenta datoen', async () => {
+    await vis([PAABEROPELSE, AVSLAG], (u) => ({ vist: u.spor.forhold.gjeldendeSvar!.dokument }));
+    const [svar, krav] = traad().getAllByRole('listitem');
+    expect(svar).toHaveTextContent('«Ingen endring.»');
+    expect(krav).toHaveTextContent('«Pålegg om tegl på østfasaden.»');
+    expect(krav).not.toHaveTextContent('Pålegget mottatt');
+    expect(krav).not.toHaveAttribute('aria-current');
+  });
+
+  it('viser forklaringene før brev åpnes på smal skjerm', async () => {
+    await vis([PAABEROPELSE, AVSLAG], { smal: true });
+    expect(traad().getByText('«Ingen endring.»')).toBeTruthy();
+    expect(traad().getByText('«Pålegg om tegl på østfasaden.»')).toBeTruthy();
+  });
+
+  it('holder forholdet kompakt mens en leser vederlagskravet', async () => {
+    await vis([PAABEROPELSE, AVSLAG, VEDERLAG], (u) => ({
+      vist: u.spor.vederlag.gjeldendeKrav!.dokument,
+    }));
+    expect(traad().queryByText('«Ingen endring.»')).toBeNull();
+    expect(traad().queryByText('«Pålegg om tegl på østfasaden.»')).toBeNull();
   });
 
   it('under 1181 px står brevet i raden, og knappen lukker det igjen (U-16 i BF-44)', async () => {
@@ -538,8 +587,11 @@ describe('Brevet linja for et spor viser til (#1631, code-review)', () => {
       venterPaaSvar: false,
       onles: () => {},
     });
-    expect(document.querySelector('.datolinje')?.textContent?.trim()).toBe(
-      'Lagt til av byggherren 3. november 2026.'
+    expect(document.querySelector('.om')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Dokumentasjon · korrespondanse fra byggherren'
+    );
+    expect(document.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Lagt til 3. nov. 2026 · av byggherren'
     );
   });
 
@@ -563,10 +615,14 @@ describe('Brevet linja for et spor viser til (#1631, code-review)', () => {
       venterPaaSvar: false,
       onles: () => {},
     });
-    expect(document.querySelector('.datolinje')?.textContent?.trim()).toBe(
-      'E-post fra byggherren, sendt 20. oktober 2026. Lagt til av totalentreprenøren 3. november 2026.'
+    expect(document.querySelector('.om')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Dokumentasjon · e-post fra byggherren, sendt 20. oktober 2026'
     );
-    expect(document.querySelector('.part')?.textContent).toBe('BH');
+    expect(document.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Lagt til 3. nov. 2026 · av totalentreprenøren'
+    );
+    // Ringen viser siden som la til (oppdragsgiver 13.12 i #2931).
+    expect(document.querySelector('.brevrad .part')).toHaveTextContent('TE');
   });
 });
 
@@ -640,6 +696,7 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       dokumentasjon: [],
       venterPaaSvar: false,
       onles: () => {},
+      vist: k.id,
     });
     expect(screen.getByText(/^Svaret i brev 2 står som før\./)).toBeTruthy();
     expect(screen.queryByText(/Svaret i brev 4/)).toBeNull();
@@ -648,9 +705,7 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
   it('innlegget viser til korrespondansen også når registreringen det viser til, står i motpartens i tråden (MM-U47 punkt 2, OV-U132)', () => {
     const r2: Brevet = {
       ...brev('r2', 2, 'registrert', ['vederlag']),
-      ogsaaLagtTil: [
-        { id: 'r1', lagtTilAv: 'BH', registrert: '2026-10-01T10:00:00Z', sendt: '2026-09-30' },
-      ],
+      ogsaaLagtTil: [{ ...ogsaa, id: 'r1', lagtTilAv: 'BH', sendt: '2026-09-30' }],
     };
     render(Brevtraad, {
       brev: [r2, { ...brev('i3', 3, 'innlegg', ['vederlag']), viserTil: 'r1' }],
@@ -659,17 +714,27 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       venterPaaSvar: false,
       onles: () => {},
     });
-    expect(screen.getByText(/^Viser til brev 2/)).toBeTruthy();
+    // Relasjonen står i datolinja, ikke på egen linje (system.md, «Brevtråden, versjon 3»).
+    expect(
+      document.querySelector('[data-brev-id="i3"] .dato')?.textContent?.replace(/\s+/g, ' ').trim()
+    ).toBe('brev 3 1. okt. 2026 · innlegg, viser til brev 2');
   });
 
-  it('et tidspunkt og en dato på samme kalenderdag vises samlet uten «ifølge» (U-10 i BF-49, #2624)', () => {
+  const ogsaa = {
+    registrert: '2026-10-01T10:00:00Z',
+    sendemaate: null,
+    vedlegg: [],
+    retter: null,
+  };
+  const linjene = () =>
+    [...document.querySelectorAll('.om')].map((e) => e.textContent?.replace(/\s+/g, ' ').trim());
+
+  it('et tidspunkt og en dato på samme kalenderdag gir én sendedato i linja under tittelen, uten «ifølge» (U-16 i BF-49, #2624)', () => {
     const r: Brevet = {
       ...brev('r1', 1, 'registrert', ['forhold']),
       korrespondansetype: 'e_post',
       sendt: '2026-09-29T22:30:00Z',
-      ogsaaLagtTil: [
-        { id: 'r2', lagtTilAv: 'BH', registrert: '2026-10-01T10:00:00Z', sendt: '2026-09-30' },
-      ],
+      ogsaaLagtTil: [{ ...ogsaa, id: 'r2', lagtTilAv: 'BH', sendt: '2026-09-30' }],
     };
     render(Brevtraad, {
       brev: [r],
@@ -678,21 +743,19 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       venterPaaSvar: false,
       onles: () => {},
     });
-    expect(
-      screen.getByText(
-        'E-post fra totalentreprenøren, sendt 30. september 2026. Lagt til av totalentreprenøren 1. oktober 2026.'
-      )
-    ).toBeInTheDocument();
-    expect(screen.getByText('Også lagt til av byggherren 1. oktober 2026.')).toBeInTheDocument();
+    expect(linjene()).toEqual([
+      'Dokumentasjon · e-post fra totalentreprenøren, sendt 30. september 2026',
+    ]);
+    expect(document.querySelector('.dato')?.textContent).toContain('av begge sider');
   });
 
-  it('ulike sendedatoer får avsender av opplysningen også når hovedregistreringen mangler sendedato (U-10 i BF-49, #2624)', () => {
+  it('ulike sendedatoer står med siden som oppga dem, også når en registrering mangler sendedato (U-16 i BF-49, OV-U132, #2624)', () => {
     const r: Brevet = {
       ...brev('r1', 1, 'registrert', ['forhold']),
       korrespondansetype: 'e_post',
       ogsaaLagtTil: [
-        { id: 'r2', lagtTilAv: 'BH', registrert: '2026-10-01T10:00:00Z', sendt: '2026-09-29' },
-        { id: 'r3', lagtTilAv: 'TE', registrert: '2026-10-01T10:00:00Z', sendt: '2026-09-30' },
+        { ...ogsaa, id: 'r2', lagtTilAv: 'BH', sendt: '2026-09-29' },
+        { ...ogsaa, id: 'r3', lagtTilAv: 'TE', sendt: '2026-09-30' },
       ],
     };
     render(Brevtraad, {
@@ -702,10 +765,118 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       venterPaaSvar: false,
       onles: () => {},
     });
-    expect(screen.getByText(/^Sendt 29\. september 2026 ifølge byggherren\./)).toBeInTheDocument();
-    expect(
-      screen.getByText(/^Sendt 30\. september 2026 ifølge totalentreprenøren\./)
-    ).toBeInTheDocument();
+    expect(linjene()).toEqual([
+      'Dokumentasjon · e-post fra totalentreprenøren',
+      'Sendt 30. september 2026 ifølge totalentreprenøren, 29. september 2026 ifølge byggherren',
+    ]);
+    expect(document.querySelector('.dato')?.textContent).toContain(
+      '3 registreringer fra begge sider'
+    );
+  });
+
+  // Kilde: G-19 i BF-49 («én oppgitt dato regnes ikke som felles når den andre mangler») og
+  // prototypen `#mangler`.
+  it('mangler én registrering sendedato, står den andre med siden som oppga den, ikke som felles (U-16, G-19 i BF-49)', () => {
+    const r: Brevet = {
+      ...brev('r1', 1, 'registrert', ['forhold']),
+      korrespondansetype: 'moetereferat',
+      ogsaaLagtTil: [{ ...ogsaa, id: 'r2', lagtTilAv: 'BH', sendt: '2026-09-15' }],
+    };
+    render(Brevtraad, {
+      brev: [r],
+      spor: 'forhold',
+      dokumentasjon: [],
+      venterPaaSvar: false,
+      onles: () => {},
+    });
+    expect(linjene()).toEqual([
+      'Dokumentasjon · møtereferat fra totalentreprenøren',
+      'Sendt 15. september 2026 ifølge byggherren',
+    ]);
+  });
+
+  // Kilde: U-16 i BF-49 («ulik sendemåte») og prototypen `#ulik-sendemaate` og `#like`.
+  it('samme sendedag med ulik sendemåte gir dagen i linja og «Ulik sendemåte oppgitt» under, og lik sendemåte står i linja (U-16, OV-U79)', () => {
+    const med = (maate: 'post' | 'pdf_e_post'): Brevet => ({
+      ...brev('r1', 1, 'registrert', ['forhold']),
+      korrespondansetype: 'brev' as const,
+      sendt: '2026-09-14',
+      sendemaate: 'post' as const,
+      ogsaaLagtTil: [
+        { ...ogsaa, id: 'r2', lagtTilAv: 'BH' as const, sendt: '2026-09-14', sendemaate: maate },
+      ],
+    });
+    const vis = (b: Brevet) =>
+      render(Brevtraad, {
+        brev: [b],
+        spor: 'forhold',
+        dokumentasjon: [],
+        venterPaaSvar: false,
+        onles: () => {},
+      });
+    vis(med('pdf_e_post'));
+    expect(linjene()).toEqual([
+      'Dokumentasjon · brev fra totalentreprenøren, sendt 14. september 2026',
+      'Ulik sendemåte oppgitt',
+    ]);
+    cleanup();
+    vis(med('post'));
+    expect(linjene()).toEqual([
+      'Dokumentasjon · brev fra totalentreprenøren, sendt 14. september 2026 per post',
+    ]);
+  });
+
+  // Kilde: U-16 i BF-49 («stanset levering med antall filer, og et søketreff i et filnavn») og
+  // #2922: motpartens vedlegg hører til raden.
+  it('raden teller vedleggene fra begge registreringene, sier hvor mange leveringen er stanset for, og søket finner motpartens fil (U-16, #2922)', async () => {
+    const r: Brevet = {
+      ...brev('r1', 1, 'registrert', ['forhold']),
+      korrespondansetype: 'moetereferat',
+      vedlegg: [{ vedlegg_id: 'a', filnavn: 'Referat byggemøte 7.pdf' }],
+      ogsaaLagtTil: [
+        {
+          ...ogsaa,
+          id: 'r2',
+          lagtTilAv: 'BH',
+          sendt: null,
+          vedlegg: [{ vedlegg_id: 'b', filnavn: 'Referat byggemøte 7 signert.pdf' }],
+        },
+      ],
+    };
+    render(Brevtraad, {
+      brev: [r],
+      spor: 'forhold',
+      dokumentasjon: [],
+      venterPaaSvar: false,
+      onles: () => {},
+      vedleggslevering: new Map([['b', { levert: null, stanset: true }]]),
+    });
+    expect(linjene()).toEqual([
+      'Dokumentasjon · møtereferat fra totalentreprenøren · 2 vedlegg',
+      'Leveringen av 1 av 2 vedlegg til Catenda er stanset',
+    ]);
+    await fireEvent.click(screen.getByRole('button', { name: 'Finn i brevene' }));
+    await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'signert' } });
+    const utdrag = document.querySelector('[data-brev-id="r1"] .soekeutdrag')!;
+    expect(utdrag.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Vedlegg: Referat byggemøte 7 signert.pdf'
+    );
+    expect(utdrag.querySelector('mark')).toHaveTextContent('signert');
+    // Raden har aldri filnavnene, så treffet står der også når korrespondansen er valgt.
+    cleanup();
+    render(Brevtraad, {
+      brev: [r],
+      spor: 'forhold',
+      dokumentasjon: [],
+      venterPaaSvar: false,
+      onles: () => {},
+      vist: 'r1',
+    });
+    await fireEvent.click(screen.getByRole('button', { name: 'Finn i brevene' }));
+    await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'signert' } });
+    expect(document.querySelector('[data-brev-id="r1"] .soekeutdrag mark')).toHaveTextContent(
+      'signert'
+    );
   });
 
   it('linja viser til registreringen tråden viser, ikke motpartens som står i den (OV-U132)', () => {
@@ -749,6 +920,7 @@ describe('«Tilknyttede krav» med lagene i svaret (D1 A 24.11 i #2248)', () => 
     });
     await kjernesak.last();
     render(Vardensak, { kjernesak, spor: 'forhold' });
+    await aapneTilknyttede();
     const kortet = await screen.findByRole('region', { name: 'Tilknyttede krav' });
     return (spor: string) =>
       within(kortet)
@@ -779,5 +951,73 @@ describe('«Tilknyttede krav» med lagene i svaret (D1 A 24.11 i #2248)', () => 
         'Hvis også varselet etter punkt 34.1.3 kom i tide 130 000 kr'
     );
     expect(tekst).not.toMatch(/subsidiært/);
+  });
+});
+
+describe('Et krav i vederlaget eller fristen i brevtråden på siden for forholdet (#2860)', () => {
+  /**
+   * BF-04 der byggherren har avslått forholdet og fått kravet om vederlagsjustering. `fristkrav`
+   * legger til et krav om fristforlengelse fra totalentreprenøren.
+   */
+  async function forholdet(part: 'TE' | 'BH', fristkrav = false) {
+    const demosak = lagDemosak(finnForloep('BF-04')!, 'bh-har-mottatt-vederlagskravet', part);
+    const journal = fristkrav
+      ? skrevet(demosak.journal(), 'TE', {
+          type: 'krav',
+          spor: 'frist',
+          innhold: { frister: [{ navn: 'Sluttfristen', dager: 10 }] },
+          utdypning: 'Tegningene forsinket arbeidet.',
+        })
+      : demosak.journal();
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part,
+      hent: async () => ({
+        versjon: journal.at(-1)!.versjon,
+        part,
+        visning: null as never,
+        journal: journal.map(linje),
+        leveringsoppdrag: [],
+        catenda_lenke: null,
+        sakskode: null,
+        kontraktsforkortelse: null,
+        kan_foreslaa_sakskode: false,
+        merking: MERKING,
+      }),
+      send: demosak.send,
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, spor: 'forhold' });
+    await screen.findByRole('list', { name: 'Brevene i saken, nyeste først' });
+  }
+  const lenken = (navn: string) => traad().queryAllByRole('button', { name: navn });
+
+  it('byggherren får lenken til siden for vederlagsjusteringen ved det ubesvarte kravet, og lenken åpner siden der svaret sendes, med fokus på overskriften (WCAG 2.4.3)', async () => {
+    await forholdet('BH');
+    const [lenke, ...flere] = lenken('Gå til siden for vederlagsjusteringen');
+    expect(flere).toHaveLength(0);
+    expect(lenke.closest('li')!.textContent).toMatch(/Krav om vederlagsjustering/);
+    await fireEvent.click(lenke);
+    expect(await screen.findByRole('button', { name: 'Svar på kravet' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Gå til siden for vederlagsjusteringen' })
+    ).toBeNull();
+    await waitFor(() => expect(document.activeElement?.tagName).toBe('H2'));
+    expect(document.activeElement).toBe(document.querySelector('h2[tabindex="-1"]'));
+  });
+
+  it('kravet om fristforlengelse får sin egen lenke ved sitt brev', async () => {
+    await forholdet('BH', true);
+    const [frist] = lenken('Gå til siden for kravet om fristforlengelse');
+    const [vederlag] = lenken('Gå til siden for vederlagsjusteringen');
+    expect(frist.closest('li')).not.toBe(vederlag.closest('li'));
+    expect(frist.closest('li')!.textContent).toMatch(/Krav om fristforlengelse/);
+  });
+
+  it('kontrollsak: totalentreprenøren, som ikke skal svare på sitt eget krav, får ingen lenke', async () => {
+    await forholdet('TE', true);
+    expect(lenken('Gå til siden for vederlagsjusteringen')).toHaveLength(0);
+    expect(lenken('Gå til siden for kravet om fristforlengelse')).toHaveLength(0);
   });
 });

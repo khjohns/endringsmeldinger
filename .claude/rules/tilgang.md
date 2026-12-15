@@ -1,14 +1,30 @@
 ---
 paths:
   - "server/**"
+  - "database/**"
   - "sprakprove/kjernelagring/**"
   - "src/lib/kontroll/**"
 ---
 
 # Tilgang: mekanismene bak sikkerhetsinvariantene
 
-Invariantene står i `CLAUDE.md` og gjelder hver serverinngang. Her står hvordan
-TS-serveren håndhever dem, og hva den mangler.
+Invariantene står i `CLAUDE.md` og gjelder hver serverinngang. Her står begrunnelsene,
+hvordan TS-serveren håndhever dem, og hva den mangler.
+
+## Begrunnelsene
+
+- **CSRF inne i autentiseringen** er bevisst, slik at en ny mutasjonsinngang ikke kan
+  glemme den.
+- **Én form for `aktor_id`.** En hendelse er append-only, så en andre verdiform kan aldri
+  rettes igjen. Veiene inn som løser en Catenda-identitet gjennom `koe.resolve_identity`,
+  er innloggingen, behandlingen av webhooken og medlemssynkroniseringen; en ny vei inn gjør
+  det samme. Fail-closed gjelder som for kontraktssiden.
+- **Notatet ligger i `koe.notat`, ikke i journalen** (MS-05): det er ikke et
+  kontraktsvarsel, det flytter ikke sakens versjon, og det kan slettes.
+- **Ikke noe defaultprosjekt.** `prosjekt_id` er `NOT NULL` uten default på
+  `koe.hendelse` og `koe.sak_metadata`, og skrivestiene stempler det fra autorisert
+  kontekst. Med en fallback blir attribusjonen uetterprøvbar igjen, og det lar seg ikke
+  rette i ettertid når ekte saker først finnes.
 
 ## TS-serveren
 
@@ -31,7 +47,7 @@ prosjekt gir `FORBIDDEN` uten at Catenda spørres om teamet (#1106).
   Lesefilteret i basen (`koe_sikkerhet.medlem`) krever det samme: siden i konteksten,
   med et av prosjektets kontraktsteam på den siden, eller leserollen (#1056). Ellers
   slipper bare godkjenneren i en åpen pakke i saken gjennom (GFK-U9). Hver lesing
-  får siden i konteksten med `lesekontekst` i `server/autorisasjon.ts`. Skrivingen og
+  får siden i konteksten med `sesjonskontekst` i `server/autorisasjon.ts`. Skrivingen og
   vedleggene krever siden uten leserollen (`koe_sikkerhet.kontraktsmedlem`).
 - **Godkjenneren** (GFK-U9, del 4 av #831) når pakken gjennom `GODKJENNERRUTER` i
   `server/godkjenner.ts`, som står i registeret med `utenMedlemskap` og begrunnelsen.

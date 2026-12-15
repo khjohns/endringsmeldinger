@@ -29,8 +29,15 @@ export const FORMATET: Lesbar[] = [
   [
     'format/format.ts',
     'rad',
-    'FORMAT_MED_BREVOPPBYGNING FORMAT_MED_BREVHODE',
+    'FORMAT_MED_BREVOPPBYGNING FORMAT_MED_BREVHODE FORMAT_MED_RAMMETEKST',
     ['format/leser.ts', 'kommandoer/skriving.ts:skriv'],
+  ],
+  // LV-U103: opplysningene om avsenderen fryses med hodet fra format 4.
+  [
+    'format/format.ts',
+    'rad',
+    'FORMAT_MED_PARTSOPPLYSNINGER',
+    ['format/leser.ts:kontrollerBrevfeltene', 'kommandoer/skriving.ts:frysBrevhode'],
   ],
   // Arbeidsvalget i #479: metodene byggherren kan oppgi etter § 34.2.2.
   [
@@ -101,10 +108,10 @@ export const FORMATET: Lesbar[] = [
   // sendt (VS-U83), at den bare endres i det egne utsagnet (VS-U85) og brevteksten leser den;
   // ingen regel vurderer rettidigheten (punkt 16).
   ['Utsagn', 'utsagn', 'klar_over_utgiftene'],
-  ['format/leser.ts:lesDokument(e)', 'rad', 'klar_over_utgiftene'],
+  ['format/leser.ts:lesUtsagnet(e)', 'rad', 'klar_over_utgiftene'],
   // VS-U87 punkt 27: arbeidet i varselet står i brevet.
   ['Utsagn', 'utsagn', 'arbeid'],
-  ['format/leser.ts:lesDokument(e)', 'rad', 'arbeid'],
+  ['format/leser.ts:lesUtsagnet(e)', 'rad', 'arbeid'],
   ['Kommando', 'kommando', 'klar_over_utgiftene'],
   [
     'Vederlagsinnhold.saerskilt',
@@ -131,7 +138,7 @@ export const FORMATET: Lesbar[] = [
       'spor/vederlag/tekst.ts:vederlagstekst',
     ],
   ],
-  ['kommandoer/kommando.ts:formfeil(kommando)', 'kommando', 'klar_over_utgiftene'],
+  ['kommandoer/kommando.ts:kunnskapsdatoen(kommando)', 'kommando', 'klar_over_utgiftene'],
   [
     'kommandoer/kommando.ts',
     'kommando',
@@ -158,7 +165,7 @@ export const FORMATET: Lesbar[] = [
       'spor/vederlag/kommando.ts:kunnskapsdatoenErOppgitt',
       'spor/vederlag/kommando.ts:kontrollerKunnskapsdatoen',
       'kommandoer/skriving.ts:brevtekstFor',
-      'utledning/utled.ts:settKunnskapsdatoene',
+      'utledning/dagene.ts:kunnskapsdatoenSendtTil',
     ],
   ],
   [
@@ -174,7 +181,7 @@ export const FORMATET: Lesbar[] = [
     ['kommandoer/nyttelast.ts:nyttelastkontroll'],
   ],
   // VS-U58: datoen i grunnlagskravet, som varselet om forholdet kontrolleres mot.
-  ['kommandoer/nyttelast.ts:grunnlagsdatoen', 'utsagn', 'felt dag'],
+  ['kommandoer/nyttelast.ts:grunnlagsdatoen', 'utsagn', 'dag'],
   [
     'Kommando',
     'kommando',
@@ -189,7 +196,7 @@ export const FORMATET: Lesbar[] = [
     [
       'kommandoer/nyttelast.ts',
       'kommandoer/skriving.ts:dokument',
-      'kommandoer/kommando.ts:formfeil',
+      'kommandoer/kommando.ts:datoenIKorrigeringen',
     ],
   ],
   [
@@ -320,7 +327,7 @@ export const FORMATET: Lesbar[] = [
     'spor/poster/utledning.ts',
     'predikat',
     'trekketStrider utelattUtenTrekk',
-    ['spor/frist/utledning.ts:fristeneStrider'],
+    ['spor/frist/utledning.ts:stridenIFristene'],
   ],
   // KA-U83: den særskilte vederlagsjusteringen mangler som en post uten trekk.
   [
@@ -404,7 +411,7 @@ export const FORMATET: Lesbar[] = [
     'kontekst',
     'dagenSendt',
     [
-      'utledning/utled.ts:datoenDetBleSendt',
+      'utledning/dagene.ts:datoenDetBleSendt',
       // D-9 i BF-50: datoen som gjaldt da rettingen ble sendt, uten en tidligere retting.
       'frosset/brevtekst.ts:utsagnstekst',
       // VS-U77 punkt 9 og 12, VS-U88 punkt 9: dagen et svar før brevet ble sendt (#2750).
@@ -436,10 +443,10 @@ export const FORMATET: Lesbar[] = [
   ],
   // #1588: merkingen og tittelen i samme brev nevner samme sak (LV-U27, LV-U48).
   [
-    'frosset/brevtittel.ts',
+    'format/brevet.ts',
     'brevtekst',
     'ulikSakIMerkingenOgTittelen',
-    ['format/leser.ts:lesDokument'],
+    ['format/leser.ts:kontrollerBrevfeltene'],
   ],
   ['format/leser.ts:lesSvar(e)', 'rad', 'akseptfrist', ['format/leser.ts']],
   // VS-U96 punkt 38: svaret bare på varselet i kravversjonen.

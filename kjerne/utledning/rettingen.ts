@@ -8,7 +8,7 @@
  */
 
 import { foerDagen } from '../format/leser.ts';
-import type { Utledning } from './utled.ts';
+import type { Utledning } from './typer.ts';
 
 /** En retting av datoen, slik den står i journalen. */
 export interface Retting {

@@ -1150,29 +1150,86 @@ def forhold_til_opphevet_feil(
     return feil
 
 
-# Varslene (svar 6 og 10 04.11 i #1534). Et samlevedtak har forholdet «samler». Når steg 4 er
-# avsluttet, settes datoen, og da telles også endringene av et vedtak fra etter den datoen.
+# Varslene. Et samlevedtak varsles etter størrelsen og når et nytt tillegg skal leses for
+# motstrid (punkt 3 i kriteriene i #2726, oppdragsgiver 11.12), ikke etter antallet endringer.
 ENDRINGER = ("endrer", "snevrer inn", "utvider", "presiserer")
-STEG_4_AVSLUTTET: datetime.date | None = None
 APP = re.compile(r"(?<![\w-])app(?:en|ens|er|ene|ers)?(?![\w-])", re.IGNORECASE)
 SITERT = re.compile(r"«[^»]*»|‹[^›]*›|\"[^\"]*\"|“[^”]*”")
+# Grensene i kriteriet «Svaret er for stort» under punkt 2 i #2726: over 30 000 tegn eller
+# mer enn åtte tillegg, talt smalt (oppdragsgiver 06.12).
+TEGNGRENSE = 30_000
+TILLEGGSGRENSE = 8
+OVERSKRIFTSNIVAA = re.compile(r"^(#{1,6}) ")
 
 
 def app_utenfor_sitat(tekst: str) -> bool:
     return bool(APP.search(SITERT.sub("", linje(tekst))))
 
 
+def uten_endret_innhold(tekst: str) -> str:
+    """Teksten uten avsnittene «Endret innhold», fram til neste overskrift på samme eller
+    høyere nivå."""
+    ut, hopper = [], None
+    for l in tekst.split("\n"):
+        if m := OVERSKRIFTSNIVAA.match(l):
+            if hopper is not None and len(m.group(1)) <= hopper:
+                hopper = None
+            if hopper is None and "Endret innhold" in l:
+                hopper = len(m.group(1))
+        if hopper is None:
+            ut.append(l)
+    return "\n".join(ut)
+
+
+def egne_tillegg(svar: "Svar") -> list[dict]:
+    """Tilleggene på selve posten i svaret, med kjedene fra dem, uten tilleggene på
+    forgjengerne (den smale tellingen i #2726)."""
+    egne, ut = {id(svar.post)}, []
+    for t, _, x in svar.tillegg:
+        if id(x) in egne:
+            egne.add(id(t))
+            ut.append(t)
+    return ut
+
+
+def samlevarsler(register: dict, gammel_register: dict | None) -> list[str]:
+    """Varslene for hvert gjeldende samlevedtak. Størrelsen: svaret fra --gjeldende er over
+    TEGNGRENSE uten «Endret innhold», eller har flere enn TILLEGGSGRENSE egne tillegg.
+    Motstrid: et tillegg som ikke står på main, kommer på et samlevedtak som har andre
+    tillegg. Om de sier ulike ting om det samme, kan bare leses."""
+    g = Graf(register)
+    ix = indeks(register)
+    ankre = set(ankre_i(markdown(register, klasse=True)))
+    paa_main = {p["id"] for p in _nye(gammel_register)} if gammel_register is not None else None
+    ut = []
+    for p in poster(register):
+        if not (er_samlevedtak(p) and g.gjelder(p)):
+            continue
+        svar = gjeldende(register, p, g)
+        tillegg = egne_tillegg(svar)
+        tegn = len(uten_endret_innhold(gjeldende_tekst(svar, g, ix, ankre)))
+        if tegn > TEGNGRENSE or len(tillegg) > TILLEGGSGRENSE:
+            ut.append(
+                f"{etikett(p)}: svaret fra --gjeldende er {_tall(tegn)} tegn uten «Endret innhold» "
+                f"og har {len(tillegg)} tillegg på samlevedtaket; grensen er {_tall(TEGNGRENSE)} tegn "
+                f"og {TILLEGGSGRENSE} tillegg (punkt 2 i #2726). Etter størrelsen skrives et nytt "
+                "samlevedtak først når punktforankringen er innført uten at det hjalp (punkt 3)"
+            )
+        if paa_main is None:
+            continue
+        nye = [t for t in tillegg if er_ny(t) and t["id"] not in paa_main]
+        if nye and len(tillegg) > 1:
+            ut.append(
+                f"{etikett(p)}: tilleggene {_liste_med_og([etikett(t) for t in tillegg])} på "
+                f"samlevedtaket, der {_liste_med_og([etikett(t) for t in nye])} ikke står på main; "
+                "les dem mot hverandre for motstrid før vedtaks-PR-en merges (punkt 3 i #2726)"
+            )
+    return ut
+
+
 def varsler(register: dict, gammel_register: dict | None) -> list[str]:
     """Varslene, som ikke gjør registeret ugyldig: «app» utenfor sitattegn i den valgte teksten
-    i en post som ikke står på main, og et samlet vedtak som har fått tre endringer eller mer fra
-    gjeldende poster (svar 2 A i #1614). En endring av en post som endrer samlevedtaket, telles
-    også, gjennom hele kjeden, men ikke videre gjennom et annet samlevedtak. En endring fra en
-    post et gjeldende samlevedtak samler, telles fra samlevedtaket (S2 A 17.11 i #2143). Er posten
-    samlet av flere, telles den fra det nyeste. En endring av posten som er nyere enn samlevedtaket,
-    telles som en endring av samlevedtaket (S3 A 17.11 i #2143). Hver post telles én gang, som i
-    eksemplet i #1726. Et samlevedtak som er samlet av et annet, varsles ikke: tellingen begynner
-    på null for det nye, som når det opphever det gamle (svar 2 A i #2356, svar 10 i #1534). En endring telles da for
-    det nyeste samlevedtaket som er eldre enn endringen."""
+    i en post som ikke står på main, og samlevarsler."""
     ut = []
     if gammel_register is not None:
         paa_main = {p["id"] for p in _nye(gammel_register)}
@@ -1181,63 +1238,7 @@ def varsler(register: dict, gammel_register: dict | None) -> list[str]:
             for p in _nye(register)
             if p["id"] not in paa_main and app_utenfor_sitat(_valgt(p)["tekst"])
         ]
-    opphevet, _ = opphevet_og_samlet(register)
-    samlevedtak = samlevedtakene(register, opphevet)
-    gjeldende = [p for p in poster(register) if (anker(p) or etikett(p)) not in opphevet]
-    telles = samlevedtak | {
-        anker(p)
-        for p in gjeldende
-        if STEG_4_AVSLUTTET and er_ny(p) and p["dato"] > STEG_4_AVSLUTTET
-    }
-    samlet_av: dict[str, tuple[datetime.date, str]] = {}
-    for p in gjeldende:
-        s = anker(p) or etikett(p)
-        if s in samlevedtak:
-            for f in p.get("forhold", []):
-                if f["art"] == "samler":
-                    nytt = (p.get("dato", datetime.date.min), s)
-                    samlet_av[f["vedtak"]] = max(samlet_av.get(f["vedtak"], nytt), nytt)
-
-    def samlet_i(vedtak: str, dato: datetime.date | None) -> str:
-        """Samlevedtaket vedtaket er samlet i, gjennom hver versjon som er nyere enn dato."""
-        sett = {vedtak}
-        while vedtak in samlet_av and (dato is None or dato > samlet_av[vedtak][0]):
-            vedtak = samlet_av[vedtak][1]
-            if vedtak in sett:
-                break
-            sett.add(vedtak)
-        return vedtak
-
-    endrer = collections.defaultdict(list)
-    for p in gjeldende:
-        fra = samlet_i(anker(p) or etikett(p), None)
-        for f in p.get("forhold", []):
-            if f["art"] in ENDRINGER:
-                til = f["vedtak"]
-                if til in samlet_av and er_ny(p):
-                    til = samlet_i(til, p["dato"])
-                if fra != til:
-                    endrer[til].append((fra, f["art"], til))
-    for a in sorted(telles - (samlevedtak & samlet_av.keys())):
-        sett = {a} | {post for post, _, _ in endrer[a]}
-        kjede, aapne = [], sorted(sett - {a} - telles)
-        while aapne:
-            mal = aapne.pop(0)
-            for post, art, vedtak in endrer[mal]:
-                if post not in sett:
-                    kjede.append(f"{post} {art} {vedtak}")
-                    sett.add(post)
-                    if post not in telles:
-                        aapne.append(post)
-        n = len(sett) - 1
-        if n < 3:
-            continue
-        gjennom = f" (gjennom kjeden: {', '.join(kjede)})" if kjede else ""
-        ut.append(
-            f"{a}: har fått {n} endringer etter at temaet er samlet{gjennom}; den neste endringen "
-            "skrives som et samlevedtak (svar 6 og 10 04.11 i #1534)"
-        )
-    return ut
+    return ut + samlevarsler(register, gammel_register)
 
 
 def _fil_i_treet(sti: str) -> bool:

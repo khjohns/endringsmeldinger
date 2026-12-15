@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import type { Part } from '#kjerne/typer.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import Valg from './Valg.svelte';
   import { brevene } from './lesing';
   import { motpartensKorrespondanse, type Korrespondansevalg } from './korrespondansen';

@@ -5,13 +5,12 @@ import type { Brevref } from '../lesing';
 import type { Innsigelsen } from '../svarlagene';
 import { VEDERLAGET } from './vederlaget';
 import { brevref } from './felles';
-import { dato, hjemmelsmerke, haerdet, punkt } from './format';
+import { dato, haerdet, punkt } from './format';
 import { standpunkttekst } from './standpunkt';
 
 /** Siden for fristforlengelsen (BF-45, prototypen `fristoversikt.html` v2, oppsett B). */
 export const FRISTEN = haerdet({
   tittel: 'Fristforlengelse',
-  hjemmel: hjemmelsmerke('33'),
   kortet: 'Kravet og svaret',
   /** Kortet før kravet, når totalentreprenøren har varslet uten dager (U-9). */
   utenKrav: 'Kravet om fristforlengelse',

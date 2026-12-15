@@ -8,6 +8,7 @@ import { KJERNE } from '#kjerne/versjon.ts';
 import type { Avsnitt } from '#kjerne/typer.ts';
 import { brevene } from '#lib/components/varden/lesing.ts';
 import { TRAADEN } from '#lib/components/varden/tekster/traaden.ts';
+import Brevpanel from '#lib/components/varden/Brevpanel.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { registrerOppsett } from './vardenOppsett.ts';
 
@@ -20,7 +21,6 @@ it('bruker den frosne trådtittelen med en annen ordlyd i brevtittelen (MM-U57)'
   const rad = medVederlag.at(-1)!;
   const ny = {
     ...rad,
-    format: 2,
     data: {
       ...rad.data,
       brevtittel: 'Vederlaget for pelingen · KOE-17',
@@ -40,6 +40,7 @@ it('viser den lagrede brevtittelen eller «Brev» når trådtittelen mangler i f
   expect(rad.data.traadtittel).toBe('Krav om vederlagsjustering');
   const gammel = structuredClone({ ...rad, format: 1 });
   delete gammel.data.brevhode;
+  delete gammel.data.rammetekst;
   delete gammel.data.traadtittel;
   delete gammel.data.tittelopplysninger;
   for (const a of gammel.data.brevtekst as Avsnitt[]) delete a.oppbygning;
@@ -64,9 +65,20 @@ it('viser det nyeste brevet i vederlagstråden til høyre (BF-08, #2242)', async
   render(Vardensak, { kjernesak, spor: 'vederlag' });
 
   const brev = await screen.findByRole('region', { name: 'Brevet' });
-  expect(within(brev).getByText(/\bbrev 2$/)).toBeVisible();
-  const raden = screen.getByText('Vises til høyre').closest('li')!;
+  expect(within(brev).getByText(/^Brev 2 (av|·)/)).toBeVisible();
+  const raden = document.querySelector<HTMLElement>('li[aria-current="true"]')!;
   expect(within(raden).getByText(/\bbrev 2$/)).toBeVisible();
+  expect(within(brev).getByRole('button', { name: 'Neste oppføring' })).toHaveAttribute(
+    'aria-disabled',
+    'true'
+  );
+  expect(within(brev).getByRole('button', { name: 'Last ned brevet som PDF' })).toBeDisabled();
+  // LV-U102: «Sendt …» står i verktøylinja ved plassen i tråden, ikke på arket, og bare én gang.
+  expect(within(brev).getByRole('article')).not.toHaveTextContent('Sendt');
+  const stempel = within(brev).getByTestId('stempel');
+  expect(stempel).toHaveTextContent(/^Sendt \d/);
+  expect(stempel.parentElement).toHaveTextContent(/^Brev 2 (av|·)/);
+  expect(brev).not.toHaveTextContent('Sendt herfra');
 });
 
 it('viser det nyeste brevet med tekst i fristtråden til høyre også når et senere brev i et annet spor har tekst (BF-45, #2242)', async () => {
@@ -104,8 +116,8 @@ it('viser det nyeste brevet med tekst i fristtråden til høyre også når et se
   render(Vardensak, { kjernesak, spor: 'frist' });
 
   const brev = await screen.findByRole('region', { name: 'Brevet' });
-  expect(within(brev).getByText(/\bbrev 4$/)).toBeVisible();
-  const raden = screen.getByText('Vises til høyre').closest('li')!;
+  expect(within(brev).getByText(/^Brev 4 (av|·)/)).toBeVisible();
+  const raden = document.querySelector<HTMLElement>('li[aria-current="true"]')!;
   expect(within(raden).getByText(/\bbrev 4$/)).toBeVisible();
 });
 
@@ -133,7 +145,7 @@ it('merker brevet som åpnes ved lasting, og oppdaterer ulest i tråden og panel
   render(Vardensak, { kjernesak, spor: 'forhold' });
 
   const breveneISaken = brevene(kjernesak.utledning!);
-  const valgtRad = screen.getByText('Vises til høyre').closest('li')!;
+  const valgtRad = document.querySelector<HTMLElement>('li[aria-current="true"]')!;
   const valgtId = valgtRad.dataset.brevId!;
   const ulestBrev = breveneISaken.find((b) => b.avsender === 'TE' && b.id !== valgtId)!;
   await waitFor(() => expect(registrerLesing).toHaveBeenCalledWith('prove', valgtId, 'prosjekt'));
@@ -146,7 +158,7 @@ it('merker brevet som åpnes ved lasting, og oppdaterer ulest i tråden og panel
   expect(screen.queryByText('1 ulest')).toBeNull();
 });
 
-it('leser registrert korrespondanse og beholder brevet som vises (#2561)', async () => {
+it('tittelen på registrert korrespondanse åpner registreringene til høyre og merker den lest (U-16 i BF-49, #2561)', async () => {
   const demosak = lagDemosak(finnForloep('BF-45')!, 'bh-har-registrert-fremdriftsplanen', 'TE');
   const registrerLesing = vi.fn(async () => ({ success: true as const }));
   const kjernesak = lagKjernesak({
@@ -159,13 +171,85 @@ it('leser registrert korrespondanse og beholder brevet som vises (#2561)', async
   await kjernesak.last();
   render(Vardensak, { kjernesak, spor: 'forhold' });
 
-  const valgt = screen.getByText('Vises til høyre').closest('li')!;
   const registrert = brevene(kjernesak.utledning!).find((b) => b.avsender === 'BH' && !b.avsnitt)!;
   const rad = document.querySelector<HTMLElement>(`[data-brev-id="${registrert.id}"]`)!;
   expect(within(rad).getByText('ulest')).toBeVisible();
   await fireEvent.click(within(rad).getByRole('button', { name: TRAADEN.hva(registrert) }));
   await waitFor(() => expect(within(rad).queryByText('ulest')).toBeNull());
   expect(registrerLesing).toHaveBeenCalledWith(demosak.sakId, registrert.id, 'demo');
-  expect(valgt).toHaveAttribute('aria-current', 'true');
-  expect(screen.getByRole('region', { name: 'Brevet' })).toBeVisible();
+  expect(rad).toHaveAttribute('aria-current', 'true');
+  const panel = within(screen.getByRole('region', { name: 'Lagt til korrespondanse' }));
+  expect(
+    panel.getByRole('region', { name: `Registreringene av ${TRAADEN.hva(registrert)}` })
+  ).toBeVisible();
+  // Arkhodet teller alle oppføringene i tråden som vises, og et registrert ark har ingen PDF.
+  expect(panel.getByRole('heading', { level: 2 })).toHaveTextContent(
+    /^Lagt til korrespondanse · \d+ av \d+$/
+  );
+  expect(panel.queryByRole('button', { name: 'Last ned brevet som PDF' })).toBeNull();
+});
+
+it('BF-04 har kort påberopelse i tråden, full tittel i brevet og piler som følger valgt rad', async () => {
+  const demo = lagDemosak(finnForloep('BF-04')!, 'forholdet-er-avslaatt', 'TE');
+  const kjernesak = lagKjernesak({
+    sakId: demo.sakId,
+    prosjektId: 'demo',
+    part: 'TE',
+    hent: demo.hent,
+    send: demo.send,
+  });
+  await kjernesak.last();
+  render(Vardensak, { kjernesak, spor: 'forhold' });
+  const panel = within(await screen.findByRole('region', { name: 'Brevet' }));
+  const rad = screen.getByText('Totalentreprenørens påberopelse').closest('li')!;
+  expect(within(rad).queryByText('Beskrivelse av forholdet')).toBeNull();
+  expect(panel.getByText('Brev 2 · 2 av 2')).toBeVisible();
+  await fireEvent.click(panel.getByRole('button', { name: 'Forrige oppføring' }));
+  expect(rad).toHaveAttribute('aria-current', 'true');
+  expect(panel.getByText('Brev 1 · 1 av 2')).toBeVisible();
+  expect(panel.getByRole('article')).toHaveAccessibleName(/^Påberopelse av manglende/);
+  await fireEvent.click(panel.getByRole('button', { name: 'Neste oppføring' }));
+  expect(rad).not.toHaveAttribute('aria-current');
+  expect(panel.getByText('Brev 2 · 2 av 2')).toBeVisible();
+  const varslene = screen
+    .getByRole('region', { name: 'Varsler og datoer' })
+    .querySelector('details')!;
+  expect(varslene.open).toBe(false);
+  await fireEvent.click(varslene.querySelector('summary')!);
+  expect(varslene.open).toBe(true);
+  const tilknyttede = screen.getByRole('button', { name: 'Tilknyttede krav' });
+  expect(tilknyttede).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.getByRole('heading', { level: 2, name: 'Tilknyttede krav' })).toContainElement(
+    tilknyttede
+  );
+  await fireEvent.click(tilknyttede);
+  expect(tilknyttede).toHaveAttribute('aria-expanded', 'true');
+});
+
+it('feilen ved nedlasting står bare under brevet den gjaldt, også når et annet brev velges i tråden', async () => {
+  const demo = lagDemosak(finnForloep('BF-04')!, 'forholdet-er-avslaatt', 'TE');
+  const kjernesak = lagKjernesak({
+    sakId: demo.sakId,
+    prosjektId: 'demo',
+    part: 'TE',
+    hent: demo.hent,
+    send: demo.send,
+  });
+  await kjernesak.last();
+  const [foerste, andre] = brevene(kjernesak.utledning!).filter((b) => b.avsnitt);
+  const hentPdf = vi.fn().mockRejectedValue(new Error('nede'));
+  const { rerender } = render(Brevpanel, {
+    brev: andre!,
+    journal: kjernesak.journal,
+    lesbare: [foerste!, andre!],
+    hentPdf,
+  });
+  await fireEvent.click(screen.getByRole('button', { name: TRAADEN.lastNed }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(TRAADEN.feilPdf);
+
+  // Som når leseren åpner et annet brev fra tråden, uten pilene i panelet.
+  await rerender({ brev: foerste! });
+  expect(screen.queryByRole('alert')).toBeNull();
+  await rerender({ brev: andre! });
+  expect(screen.getByRole('alert')).toHaveTextContent(TRAADEN.feilPdf);
 });

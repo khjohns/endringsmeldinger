@@ -1,0 +1,1809 @@
+<!doctype html>
+<html lang="nb">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Velg prosjekt – Solfar</title>
+  <link rel="icon" href="../../../../static/solfar.svg" />
+  <style>
+    @font-face {
+      font-family: Oslo;
+      font-weight: 400;
+      src: url(../../../../public/fonts/OsloSans-Regular.woff2);
+    }
+    @font-face {
+      font-family: Oslo;
+      font-weight: 500;
+      src: url(../../../../public/fonts/OsloSans-Medium.woff2);
+    }
+    @font-face {
+      font-family: Oslo;
+      font-weight: 700;
+      src: url(../../../../public/fonts/OsloSans-Bold.woff2);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      --bg: #e9efec;
+      --paper: white;
+      --ink: #162925;
+      --soft: #496159;
+      --line: #dbe5df;
+      --accent: #174d44;
+      --tint: #eff6f2;
+      --hover: #f4f9f6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #101b18;
+        --paper: #1b2b26;
+        --ink: #edf7f2;
+        --soft: #b5cbc2;
+        --line: #354c43;
+        --accent: #ade0c6;
+        --tint: #263f35;
+        --hover: #223830;
+      }
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      font:
+        15px/1.5 Oslo,
+        sans-serif;
+      color: var(--ink);
+    }
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+    }
+    button,
+    a {
+      cursor: pointer;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    :focus-visible {
+      outline: 3px solid #5186dc;
+      outline-offset: 2px;
+    }
+    nav,
+    .brand,
+    #user,
+    .row,
+    .search,
+    .lead,
+    .end {
+      display: flex;
+      align-items: center;
+    }
+    nav {
+      background: var(--paper);
+      height: 68px;
+      justify-content: space-between;
+      padding: 0 clamp(20px, 4vw, 72px);
+      border-bottom: 1px solid var(--line);
+      position: relative;
+      z-index: 2;
+    }
+    .brand {
+      gap: 9px;
+      color: var(--accent);
+      font-size: 23px;
+      letter-spacing: -0.6px;
+      font-weight: bold;
+    }
+    .brand svg {
+      width: 28px;
+      color: inherit;
+    }
+    #user {
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      min-height: 44px;
+    }
+    #user b {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      background: var(--tint);
+      color: var(--accent);
+      border-radius: 50%;
+      font-size: 13px;
+    }
+    #menu {
+      position: absolute;
+      right: 4vw;
+      top: 60px;
+      background: var(--paper);
+      padding: 16px;
+      box-shadow: 0 6px 25px #10251d25;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+    }
+    #menu button + button {
+      margin-top: 0;
+    }
+    #menu button {
+      display: block;
+      margin-top: 12px;
+      color: var(--accent);
+      text-decoration: underline;
+      padding: 8px 0;
+    }
+    main {
+      margin: clamp(28px, 5vh, 64px) auto;
+      width: min(760px, calc(100% - 40px));
+    }
+    article {
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--paper);
+      box-shadow:
+        0 5px 22px #183b300b,
+        0 1px 3px #183b301a;
+    }
+    header {
+      background: #174d44;
+      position: relative;
+      overflow: hidden;
+      color: white;
+      min-height: 130px;
+      display: grid;
+      align-content: center;
+      padding: 25px 32px;
+    }
+    header svg {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 46%;
+      height: 100%;
+      mask-image: linear-gradient(90deg, transparent, #000 44%);
+    }
+    h1 {
+      margin: 0;
+      letter-spacing: -0.8px;
+      font-size: 30px;
+      line-height: 1.25;
+      position: relative;
+      overflow-wrap: anywhere;
+    }
+    header p {
+      margin: 6px 0 0;
+      color: #d5e8df;
+      position: relative;
+      font-size: 14px;
+    }
+    section {
+      padding: 0 30px 10px;
+    }
+    .search {
+      border: 1px solid #829b92;
+      border-radius: 5px;
+      margin: 24px 0 14px;
+      gap: 12px;
+      padding: 0 14px;
+      color: var(--soft);
+    }
+    .search:focus-within {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      outline: none !important;
+      color: var(--ink);
+    }
+    input::placeholder {
+      color: var(--soft);
+      opacity: 1;
+    }
+    .row {
+      padding: 17px 4px;
+      gap: 17px;
+      min-height: 78px;
+      position: relative;
+    }
+    .row + .row {
+      border-top: 1px solid var(--line);
+    }
+    .row:hover,
+    .row:focus-visible {
+      background: var(--hover);
+    }
+    .row:hover .arrow {
+      transform: translateX(3px);
+    }
+    .row svg,
+    .arrow,
+    .tile {
+      flex: none;
+      color: var(--accent);
+    }
+    .tile {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      background: var(--tint);
+      border-radius: 6px;
+    }
+    .label {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .lead {
+      gap: 10px;
+      flex-wrap: wrap;
+      font-weight: 500;
+      font-size: 17px;
+      line-height: 1.35;
+    }
+    small {
+      display: block;
+      font-size: 14px;
+      color: var(--soft);
+      margin-top: 3px;
+    }
+    .group {
+      margin: 26px 4px 4px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--soft);
+    }
+    .group + .row {
+      border-top: 0;
+    }
+    .tag {
+      font-size: 12px;
+      color: var(--accent);
+      background: var(--tint);
+      padding: 3px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .end {
+      justify-content: center;
+      margin-top: 16px;
+    }
+    .end button,
+    #state button,
+    #back {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      font-size: 14px;
+      min-height: 44px;
+    }
+    #state {
+      text-align: center;
+      padding: 36px 0;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 0;
+    }
+    #state p {
+      margin: 8px auto;
+      max-width: 400px;
+      color: var(--soft);
+    }
+    #back {
+      text-decoration: none;
+      margin-bottom: 8px;
+    }
+    dialog {
+      color: var(--ink);
+      background: var(--paper);
+      padding: 28px;
+      border: 0;
+      border-radius: 8px;
+      width: min(92%, 420px);
+    }
+    dialog::backdrop {
+      background: #09231f80;
+    }
+    dialog button {
+      background: var(--accent);
+      color: var(--paper);
+      padding: 10px 22px;
+      border-radius: 5px;
+    }
+    @media (max-width: 600px) {
+      nav {
+        height: 58px;
+        padding: 0 16px;
+      }
+      .brand {
+        font-size: 21px;
+      }
+      .brand svg {
+        width: 24px;
+      }
+      #user span {
+        display: none;
+      }
+      main {
+        width: calc(100% - 24px);
+        margin: 20px auto;
+      }
+      header {
+        min-height: 106px;
+        padding: 18px;
+      }
+      header svg {
+        width: 53%;
+      }
+      h1 {
+        font-size: 23px;
+      }
+      header p {
+        font-size: 13px;
+      }
+      section {
+        padding: 0 15px 5px;
+      }
+      .search {
+        margin: 16px 0 8px;
+        padding: 0 10px;
+        gap: 8px;
+      }
+      input {
+        font-size: 16px;
+      }
+      .row {
+        gap: 10px;
+        padding: 15px 0;
+      }
+      .lead {
+        font-size: 16px;
+        gap: 5px;
+      }
+      small {
+        font-size: 13px;
+      }
+      .tile {
+        width: 36px;
+        height: 38px;
+      }
+      .tile svg {
+        width: 23px;
+      }
+      .arrow {
+        width: 18px;
+      }
+      .end {
+        margin-top: 8px;
+      }
+      .tag {
+        font-size: 11px;
+        padding: 2px 5px;
+      }
+    }
+    @media (max-width: 360px) {
+      .tile {
+        display: none;
+      }
+      header svg {
+        width: 48%;
+      }
+      h1 {
+        font-size: 21px;
+      }
+    }
+    #desk {
+      width: min(1120px, 92%);
+      margin: 36px auto 64px;
+      --dim: var(--soft);
+      font-variant-numeric: tabular-nums;
+    }
+    #switch {
+      margin: 0 auto 0 24px;
+      padding-left: 24px;
+      border-left: 1px solid var(--line);
+      font-size: 15px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    #switch span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .flex,
+    .tools,
+    .tabs,
+    .stats,
+    .line,
+    .metric {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .flex,
+    .tools {
+      justify-content: space-between;
+    }
+    #desk h1 {
+      font-size: 32px;
+    }
+    #desk h1:focus {
+      outline: none;
+    }
+    .cta {
+      background: var(--accent);
+      color: var(--paper);
+      border-radius: 6px;
+      padding: 11px 18px;
+      font-weight: 500;
+      display: inline-flex;
+      gap: 9px;
+      align-items: center;
+    }
+    .tabs {
+      gap: 28px;
+      margin: 15px 0 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .tabs button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 0;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--soft);
+      border-bottom: 3px solid transparent;
+    }
+    .tabs button[aria-pressed='true'] {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .tabs span {
+      font-size: 12px;
+      padding: 1px 7px;
+      background: var(--paper);
+      border-radius: 12px;
+    }
+    .stats {
+      background: var(--paper);
+      padding: 20px 24px;
+      gap: 24px;
+      border-radius: 7px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px #183b3012;
+    }
+    .metric {
+      flex: 1;
+      gap: 18px;
+    }
+    .metric + .metric {
+      border-left: 1px solid var(--line);
+      padding-left: 32px;
+    }
+    .metric b {
+      display: block;
+      font-size: 25px;
+      letter-spacing: -0.5px;
+      line-height: 1.45;
+    }
+    .metric small {
+      margin: 0;
+      font-size: 13px;
+    }
+    .metric .tile {
+      border-radius: 50%;
+      width: 46px;
+      height: 46px;
+    }
+    .metric .tile svg {
+      width: 23px;
+    }
+    .metric label {
+      display: block;
+      font-size: 13px;
+      color: var(--soft);
+    }
+    .tools {
+      padding: 18px 22px;
+      gap: 10px;
+    }
+    .tools .search {
+      width: 340px;
+      margin: 0 auto 0 0;
+      padding: 0 12px;
+      border-color: var(--line);
+    }
+    .tools input {
+      height: 39px;
+    }
+    select {
+      font: inherit;
+      font-size: 14px;
+      background: var(--paper);
+      color: var(--ink);
+      height: 41px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+    }
+    .line {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 18% 15% 17% 16px;
+      padding: 15px 24px;
+      text-align: left;
+      width: 100%;
+      border-top: 1px solid var(--line);
+      font-size: 14px;
+    }
+    .line > span:nth-child(2),
+    .line > span:nth-child(3) {
+      text-align: right;
+    }
+    .line > span:nth-child(4) {
+      padding-left: 24px;
+    }
+    .line small {
+      font-size: 13px;
+    }
+    .line b {
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .line.head {
+      font-size: 13px;
+      color: var(--soft);
+      background: var(--hover);
+      padding-block: 11px;
+      font-weight: 500;
+    }
+    button.line:hover,
+    button.line:focus-visible {
+      background: var(--hover);
+      outline-offset: -3px;
+    }
+    .line strong {
+      font-weight: 500;
+    }
+    .line em {
+      display: none;
+    }
+    .muted {
+      color: var(--soft);
+      font-weight: 400;
+    }
+    .stamp {
+      color: #745214;
+      background: #fff2cf;
+      border-radius: 4px;
+      font-size: 12px;
+      padding: 3px 7px;
+      display: inline-block;
+      font-weight: 500;
+    }
+    #draft {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-top: 1px solid var(--line);
+      padding: 14px 24px;
+      width: 100%;
+      text-align: left;
+    }
+    #draft:hover {
+      background: var(--hover);
+    }
+    #draft .continue {
+      margin-left: auto;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    #count {
+      border-top: 1px solid var(--line);
+      padding: 13px 24px;
+      color: var(--soft);
+      font-size: 13px;
+    }
+    .blank {
+      text-align: center;
+      padding: 40px 16px;
+    }
+    .blank button {
+      color: var(--accent);
+      text-decoration: underline;
+      padding: 10px;
+    }
+    #details {
+      width: min(460px, 94%);
+    }
+    #details h2 {
+      margin: 12px 0;
+    }
+    #details p {
+      font-size: 14px;
+      color: var(--soft);
+    }
+    #details div + div {
+      margin-top: 16px;
+    }
+    #details .pair {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      gap: 10px;
+      font-size: 14px;
+    }
+    #details input {
+      width: 100%;
+      border: 1px solid var(--soft);
+      border-radius: 5px;
+      padding: 8px;
+      margin: 10px 0 20px;
+    }
+    #details input:focus {
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+    #details .cancel {
+      background: none;
+      color: var(--accent);
+    }
+    #details hr {
+      border: none;
+      border-top: 1px solid var(--line);
+      margin: 22px 0;
+    }
+    @media (max-width: 950px) {
+      .line {
+        padding-inline: 16px;
+        gap: 8px;
+      }
+      .line > span:nth-child(4) {
+        padding-left: 8px;
+      }
+      .metric {
+        gap: 10px;
+      }
+      .metric + .metric {
+        padding-left: 20px;
+      }
+      .stats {
+        padding: 15px;
+        gap: 14px;
+      }
+      .tools {
+        padding: 14px;
+      }
+      .metric .tile {
+        display: none;
+      }
+    }
+    @media (max-width: 760px) {
+      #desk {
+        margin: 22px auto;
+        width: calc(100% - 24px);
+      }
+      #switch {
+        margin-left: 12px;
+        padding: 0 12px;
+        font-size: 14px;
+        gap: 5px;
+      }
+      #switch svg {
+        flex: none;
+      }
+      #user span {
+        display: none;
+      }
+      #desk h1 {
+        font-size: 26px;
+      }
+      .cta {
+        font-size: 14px;
+        padding: 9px 13px;
+      }
+      .tabs {
+        gap: 18px;
+        margin: 7px 0 14px;
+      }
+      .tabs button {
+        font-size: 14px;
+        gap: 5px;
+        text-align: left;
+        line-height: 1.3;
+      }
+      .tabs span {
+        padding: 2px 5px;
+      }
+      .stats {
+        display: grid;
+        align-items: start;
+        grid-template-columns: 1.2fr 1fr;
+        padding: 13px;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .metric + .metric {
+        padding-left: 12px;
+      }
+      .metric label {
+        line-height: 1.3;
+      }
+      .metric b {
+        font-size: 19px;
+      }
+      .metric label,
+      .metric small {
+        font-size: 12px;
+      }
+      .tools {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 13px;
+      }
+      .tools .search {
+        width: 100%;
+        grid-column: 1/-1;
+      }
+      select {
+        width: 100%;
+        min-width: 0;
+        font-size: 13px;
+        padding: 0 6px;
+      }
+      .line.head,
+      .line > svg,
+      .wide {
+        display: none;
+      }
+      .line {
+        grid-template-columns: 1.2fr 1fr;
+        gap: 10px 6px;
+        padding: 16px;
+        font-size: 14px;
+      }
+      .line > span:first-child,
+      .line > span:nth-child(4) {
+        grid-column: 1/-1;
+      }
+      .line > span:nth-child(2),
+      .line > span:nth-child(3) {
+        text-align: left;
+      }
+      .line em {
+        display: block;
+        font-style: normal;
+        font-size: 12px;
+        color: var(--soft);
+      }
+      .line > span:nth-child(4) {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        padding: 0;
+        color: var(--soft);
+      }
+      .line > span:nth-child(4) small {
+        margin: 0;
+        font-size: 12px;
+      }
+      #draft {
+        padding: 14px 16px;
+        display: grid;
+        gap: 6px;
+        grid-template-columns: 1fr auto;
+      }
+      #draft .stamp {
+        justify-self: start;
+      }
+      #draft .dt {
+        grid-row: 2;
+        grid-column: 1/-1;
+      }
+      #draft .continue {
+        grid-column: 2;
+        grid-row: 1;
+      }
+    }
+    @media (max-width: 370px) {
+      .metric b {
+        font-size: 16px;
+      }
+      .tabs {
+        gap: 10px;
+      }
+      .tabs button {
+        font-size: 12px;
+      }
+      .metric small {
+        font-size: 11px;
+      }
+      #switch {
+        font-size: 12px;
+      }
+      .stats {
+        padding: 9px;
+      }
+    }
+    @media (max-width: 430px) {
+      .metric label {
+        min-height: 32px;
+      }
+      .metric small {
+        font-size: 11px;
+      }
+      .metric + .metric {
+        padding-left: 10px;
+      }
+    }
+    @media (max-width: 365px) {
+      .tabs {
+        justify-content: space-between;
+      }
+      .tabs span {
+        display: none;
+      }
+    }
+  </style>
+  <nav>
+    <a class="brand" href="#prosjekter"
+      ><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 16 16">
+        <g fill="currentColor">
+          <path
+            d="M1.65 11.7Q3.4 6.6 7.25 5.6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+          <circle cx="12.35" cy="5.4" r="2.65" />
+        </g>
+      </svg>
+      Solfar</a
+    >
+    <a id="switch" hidden href="#prosjekter" title="Bytt prosjekt"
+      ><span></span
+      ><svg
+        width="15"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+      >
+        <path d="M4 6l4 4 4-4" /></svg></a
+    ><button
+      id="user"
+      aria-expanded="false"
+      aria-controls="menu"
+      aria-label="Brukermeny for Ingrid Berg"
+    >
+      <b>IB</b><span>Ingrid Berg</span
+      ><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" />
+      </svg>
+    </button>
+    <div id="menu" hidden>
+      Ingrid Berg<small>Logget inn med Catenda</small><button id="about">Om Solfar</button><button id="logout">Logg ut</button>
+    </div>
+  </nav>
+  <main>
+    <article>
+      <header>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 400 164"
+          preserveAspectRatio="xMaxYMax slice"
+          aria-hidden="true"
+        >
+          <rect width="400" height="310" fill="#174d44" />
+          <circle cx="309" cy="82" r="38" fill="#ffda92" />
+          <path
+            fill="#98bfa5"
+            d="M0 146C60 148 76 115 119 118C168 122 174 153 224 135C285 113 304 91 341 106C364 116 380 114 400 109V350H0Z"
+          />
+          <path
+            d="M0 157.3C60 159.5 76 126.2 119 128.7C168 132.5 174 163.9 224 146.4C285 124.5 304 102.1 341 116.6C364 126.6 380 125.0 400 120.4"
+            stroke="#bad3b0"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 168.7C60 171.0 76 137.2 119 139.2C168 143.1 174 174.9 224 157.8C285 135.9 304 113.0 341 127.1C364 137.2 380 136.1 400 131.9"
+            stroke="#bad3b0"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 180.2C60 182.4 76 148.1 119 149.7C168 153.7 174 186.0 224 169.3C285 147.2 304 123.8 341 137.6C364 147.9 380 147.3 400 143.4"
+            stroke="#bad3b0"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 191.7C60 193.7 76 158.9 119 160.2C168 164.4 174 197.3 224 180.9C285 158.5 304 134.5 341 148.1C364 158.6 380 158.7 400 155.0"
+            stroke="#bad3b0"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 203.3C60 205.0 76 169.6 119 170.6C168 175.2 174 208.6 224 192.4C285 169.7 304 145.1 341 158.5C364 169.5 380 170.1 400 166.5"
+            stroke="#bad3b0"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 214.9C60 216.2 76 180.2 119 181.1C168 186.1 174 220.1 224 204.0C285 180.7 304 155.6 341 169.0C364 180.5 380 181.6 400 178.0"
+            stroke="#bad3b0"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 226.4C60 227.2 76 190.6 119 191.5C168 197.1 174 231.7 224 215.5C285 191.6 304 166.0 341 179.5C364 191.7 380 193.2 400 189.4"
+            stroke="#bad3b0"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 238.0C60 238.1 76 201.0 119 202.0C168 208.2 174 243.3 224 227.0C285 202.4 304 176.4 341 190.1C364 202.9 380 204.9 400 200.8"
+            stroke="#bad3b0"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 249.5C60 248.9 76 211.3 119 212.5C168 219.5 174 255.0 224 238.4C285 213.1 304 186.7 341 200.8C364 214.3 380 216.6 400 212.1"
+            stroke="#bad3b0"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 260.9C60 259.6 76 221.6 119 223.2C168 230.9 174 266.8 224 249.7C285 223.6 304 196.9 341 211.5C364 225.9 380 228.3 400 223.2"
+            stroke="#bad3b0"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 272.3C60 270.1 76 231.8 119 233.9C168 242.4 174 278.6 224 260.9C285 234.0 304 207.2 341 222.4C364 237.5 380 240.1 400 234.3"
+            stroke="#bad3b0"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 283.5C60 280.5 76 242.0 119 244.8C168 254.1 174 290.3 224 271.9C285 244.3 304 217.4 341 233.4C364 249.3 380 251.8 400 245.2"
+            stroke="#bad3b0"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 294.6C60 290.8 76 252.2 119 255.7C168 265.9 174 302.1 224 282.9C285 254.5 304 227.7 341 244.6C364 261.1 380 263.4 400 255.9"
+            stroke="#bad3b0"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 305.6C60 300.9 76 262.4 119 266.9C168 277.8 174 313.8 224 293.6C285 264.6 304 238.1 341 255.9C364 273.1 380 275.0 400 266.5"
+            stroke="#bad3b0"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 316.0C60 311.1 76 273.2 119 278.5C168 289.6 174 325.0 224 304.0C285 274.8 304 249.0 341 267.6C364 284.8 380 286.0 400 276.8"
+            stroke="#bad3b0"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 326.4C60 321.3 76 284.0 119 290.1C168 301.3 174 336.0 224 314.3C285 285.1 304 260.0 341 279.4C364 296.5 380 296.9 400 287.0"
+            stroke="#bad3b0"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 336.7C60 331.5 76 295.0 119 301.9C168 313.0 174 346.9 224 324.5C285 295.4 304 271.2 341 291.2C364 308.1 380 307.6 400 297.2"
+            stroke="#bad3b0"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 347.0C60 341.8 76 306.1 119 313.6C168 324.7 174 357.8 224 334.7C285 305.8 304 282.4 341 303.0C364 319.6 380 318.3 400 307.3"
+            stroke="#bad3b0"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 357.2C60 352.2 76 317.2 119 325.5C168 336.3 174 368.5 224 344.9C285 316.3 304 293.7 341 314.8C364 331.1 380 328.9 400 317.5"
+            stroke="#bad3b0"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 367.4C60 362.6 76 328.5 119 337.3C168 347.8 174 379.2 224 355.0C285 326.8 304 305.2 341 326.7C364 342.5 380 339.4 400 327.7"
+            stroke="#bad3b0"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 377.6C60 373.1 76 339.9 119 349.1C168 359.2 174 389.8 224 365.2C285 337.5 304 316.7 341 338.5C364 353.7 380 349.9 400 337.9"
+            stroke="#bad3b0"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            fill="#568e7b"
+            d="M0 127C65 102 116 152 176 160C241 168 257 131 315 132C347 133 371 154 400 147V350H0Z"
+          />
+          <path
+            d="M0 136.3C65 111.5 116 161.2 176 168.7C241 176.5 257 139.9 315 141.4C347 142.5 371 163.1 400 155.6"
+            stroke="#85b197"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 145.7C65 121.0 116 170.2 176 177.2C241 185.1 257 148.9 315 150.8C347 151.9 371 172.0 400 164.1"
+            stroke="#85b197"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 155.2C65 130.4 116 179.1 176 185.7C241 193.7 257 158.0 315 160.3C347 161.2 371 180.8 400 172.6"
+            stroke="#85b197"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 164.7C65 139.7 116 187.9 176 194.2C241 202.4 257 167.3 315 169.9C347 170.5 371 189.5 400 181.1"
+            stroke="#85b197"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 174.3C65 149.0 116 196.6 176 202.6C241 211.2 257 176.6 315 179.4C347 179.7 371 198.1 400 189.5"
+            stroke="#85b197"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 183.9C65 158.2 116 205.2 176 211.1C241 220.1 257 186.1 315 189.0C347 188.7 371 206.6 400 198.0"
+            stroke="#85b197"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 193.4C65 167.2 116 213.6 176 219.5C241 229.1 257 195.7 315 198.5C347 197.6 371 215.0 400 206.5"
+            stroke="#85b197"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 203.0C65 176.1 116 222.0 176 228.0C241 238.2 257 205.3 315 208.0C347 206.4 371 223.4 400 215.1"
+            stroke="#85b197"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 212.5C65 184.9 116 230.3 176 236.5C241 247.5 257 215.0 315 217.4C347 215.1 371 231.7 400 223.8"
+            stroke="#85b197"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 221.9C65 193.6 116 238.6 176 245.2C241 256.9 257 224.8 315 226.7C347 223.6 371 239.9 400 232.5"
+            stroke="#85b197"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 231.3C65 202.1 116 246.8 176 253.9C241 266.4 257 234.6 315 235.9C347 232.0 371 248.2 400 241.4"
+            stroke="#85b197"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 240.5C65 210.5 116 255.0 176 262.8C241 276.1 257 244.3 315 244.9C347 240.3 371 256.4 400 250.4"
+            stroke="#85b197"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 249.6C65 218.8 116 263.2 176 271.7C241 285.9 257 254.1 315 253.9C347 248.5 371 264.7 400 259.6"
+            stroke="#85b197"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 258.6C65 226.9 116 271.4 176 280.9C241 295.8 257 263.8 315 262.6C347 256.6 371 273.1 400 268.9"
+            stroke="#85b197"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 267.0C65 235.1 116 280.2 176 290.5C241 305.6 257 273.0 315 271.0C347 264.8 371 282.0 400 278.6"
+            stroke="#85b197"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 275.4C65 243.3 116 289.0 176 300.1C241 315.3 257 282.0 315 279.3C347 273.1 371 291.0 400 288.4"
+            stroke="#85b197"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 283.7C65 251.5 116 298.0 176 309.9C241 325.0 257 290.9 315 287.5C347 281.4 371 300.2 400 298.2"
+            stroke="#85b197"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 292.0C65 259.8 116 307.1 176 319.6C241 334.7 257 299.8 315 295.7C347 289.8 371 309.4 400 308.0"
+            stroke="#85b197"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 300.2C65 268.2 116 316.2 176 329.5C241 344.3 257 308.5 315 303.9C347 298.3 371 318.7 400 317.8"
+            stroke="#85b197"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 308.4C65 276.6 116 325.5 176 339.3C241 353.8 257 317.2 315 312.0C347 306.8 371 328.2 400 327.7"
+            stroke="#85b197"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 316.6C65 285.1 116 334.9 176 349.1C241 363.2 257 325.8 315 320.2C347 315.5 371 337.7 400 337.5"
+            stroke="#85b197"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path fill="#2f7161" d="M0 183C85 143 129 202 192 185C294 158 313 184 400 135V350H0Z" />
+          <path
+            d="M0 190.3C85 150.5 129 209.2 192 191.7C294 164.5 313 190.9 400 142.4"
+            stroke="#629985"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 197.7C85 158.0 129 216.2 192 198.2C294 171.1 313 197.9 400 149.8"
+            stroke="#629985"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 205.2C85 165.4 129 223.1 192 204.7C294 177.7 313 205.0 400 157.3"
+            stroke="#629985"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 212.7C85 172.7 129 229.9 192 211.2C294 184.4 313 212.3 400 164.9"
+            stroke="#629985"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 220.3C85 180.0 129 236.6 192 217.6C294 191.2 313 219.6 400 172.4"
+            stroke="#629985"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 227.9C85 187.2 129 243.2 192 224.1C294 198.1 313 227.1 400 180.0"
+            stroke="#629985"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 235.4C85 194.2 129 249.6 192 230.5C294 205.1 313 234.7 400 187.5"
+            stroke="#629985"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 243.0C85 201.1 129 256.0 192 237.0C294 212.2 313 242.3 400 195.0"
+            stroke="#629985"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 250.5C85 207.9 129 262.3 192 243.5C294 219.5 313 250.0 400 202.4"
+            stroke="#629985"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 257.9C85 214.6 129 268.6 192 250.2C294 226.9 313 257.8 400 209.7"
+            stroke="#629985"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 265.3C85 221.1 129 274.8 192 256.9C294 234.4 313 265.6 400 216.9"
+            stroke="#629985"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 272.5C85 227.5 129 281.0 192 263.8C294 242.1 313 273.3 400 223.9"
+            stroke="#629985"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 279.6C85 233.8 129 287.2 192 270.7C294 249.9 313 281.1 400 230.9"
+            stroke="#629985"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 286.6C85 239.9 129 293.4 192 277.9C294 257.8 313 288.8 400 237.6"
+            stroke="#629985"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 293.0C85 246.1 129 300.2 192 285.5C294 265.6 313 296.0 400 244.0"
+            stroke="#629985"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 299.4C85 252.3 129 307.0 192 293.1C294 273.3 313 303.0 400 250.3"
+            stroke="#629985"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 305.7C85 258.5 129 314.0 192 300.9C294 281.0 313 309.9 400 256.5"
+            stroke="#629985"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 312.0C85 264.8 129 321.1 192 308.6C294 288.7 313 316.8 400 262.7"
+            stroke="#629985"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 318.2C85 271.2 129 328.2 192 316.5C294 296.3 313 323.5 400 268.9"
+            stroke="#629985"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 324.4C85 277.6 129 335.5 192 324.3C294 303.8 313 330.2 400 275.0"
+            stroke="#629985"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path
+            d="M0 330.6C85 284.1 129 342.9 192 332.1C294 311.2 313 336.8 400 281.2"
+            stroke="#629985"
+            stroke-width=".75"
+            fill="none"
+          />
+          <path fill="#15463f" d="M0 139Q160 230 400 152V320H0Z" />
+        </svg>
+        <h1 style="outline: none" tabindex="-1">Velg prosjekt</h1>
+        <p aria-live="polite" id="sub"></p>
+      </header>
+      <section>
+        <label class="search"
+          ><svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="7" />
+            <path d="M15 15l6 6" /></svg
+          ><input
+            type="search"
+            aria-label="Søk i prosjekter"
+            placeholder="Søk i prosjekter"
+            autocomplete="off"
+        /></label>
+        <div id="rows"></div>
+        <div id="state" role="status"></div>
+      </section>
+    </article>
+    <div class="end"><button id="help">Mangler du et prosjekt?</button></div>
+  </main>
+  <dialog aria-labelledby="heading">
+    <h2 id="heading">Mangler du et prosjekt?</h2>
+    <p>
+      Sjekk at du har logget inn med Catenda-kontoen som fikk invitasjonen. Kontakt
+      prosjektadministratoren hvis du fortsatt mangler tilgang.
+    </p>
+    <form method="dialog"><button>Lukk</button></form>
+  </dialog>
+  <div id="desk" hidden role="main">
+    <div class="flex">
+      <h1 tabindex="-1">Saker</h1>
+      <button id="create" class="cta">
+        <svg
+          viewBox="0 0 20 20"
+          width="17"
+          height="17"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M10 2v16M2 10h16" /></svg
+        ><span>Nytt krav<span class="wide"> om endringsordre</span></span>
+      </button>
+    </div>
+    <div class="tabs" aria-label="Sakstype" role="group">
+      <button id="koe">Krav om endringsordre <span></span></button
+      ><button id="eo">Endringsordrer <span></span></button>
+    </div>
+    <div class="stats" aria-label="Stående krav utenfor endringsordre" role="group"></div>
+    <article>
+      <div class="tools">
+        <label class="search"
+          ><svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <circle cx="10" cy="10" r="7" />
+            <path d="M15 15l6 6" /></svg
+          ><input type="search" id="find" placeholder="Søk i saker" aria-label="Søk i saker"
+        /></label>
+        <select id="filter" aria-label="Utvalg">
+          <option>Alle saker</option>
+          <option>Ikke i EO</option>
+          <option>Inngår i EO</option>
+          <option>Avsluttet av TE</option>
+        </select>
+        <select id="sort" aria-label="Sorter etter">
+          <option>Siste brev</option>
+          <option>Opprettet</option>
+        </select>
+      </div>
+      <div id="lines"></div>
+      <div id="count" role="status"></div>
+    </article>
+  </div>
+  <dialog id="details" aria-labelledby="dt"></dialog>
+
+  <script>
+    const $ = (s) => document.querySelector(s),
+      q = $('main input'),
+      title = $('h1'),
+      menu = $('#menu');
+    const projects = [
+      ['Fjordbyen skole', 'Ny barneskole og flerbrukshall', 'K201'],
+      ['Bjerke helsehus', 'Rehabilitering av hovedbygg', 'K102'],
+      ['Bryggekanten', 'Boliger og næringslokaler', 'B03'],
+      ['Lilleaker skole', 'Tilbygg og oppgradering av uteområder', 'K202'],
+      ['Nordenga barnehage', 'Nybygg med seks avdelinger', ''],
+      ['Økern idrettspark', 'Flerbrukshall og garderober', 'K301'],
+      ['Vestli sykehjem', 'Nybygg med 96 plasser', 'K105', 1],
+    ];
+    const antallVanlig = projects.length;
+    projects.push(
+      [
+        'Rehabilitering og utvidelse av Tøyen kulturhus og bibliotek, byggetrinn 2',
+        'Totalrehabilitering av hovedbygget med nytt tilbygg mot parken og nye uteområder',
+        'K410',
+      ],
+      ['Ammerud skole', '', 'K203'],
+      ['Stovner bad', '', ''],
+      ['Grorud flerbrukshus', 'Nybygg', 'K411', 1]
+    );
+    const bygning =
+      'M2 21h20M4 21V7l8-4v18m0-12 8 3v9M7 10h1m-1 4h1m-1 4h1m7-4h2m-2 4h2';
+    const sokFra = 8;
+    let last = 0;
+    try {
+      let i = localStorage.getItem('solfar-demo-ingrid');
+      if (i && projects[+i]) last = +i;
+    } catch {}
+    const svg = (d, size) =>
+      '<svg aria-hidden="true" width="' +
+      size +
+      '" height="' +
+      size +
+      '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="' +
+      d +
+      '"/></svg>';
+    function state(h, p = '', button = '') {
+      $('#state').hidden = !h;
+      $('#state').innerHTML = h ? '<h2>' + h + '</h2><p>' + p + '</p>' + button : '';
+    }
+    function list() {
+      const text = q.value.trim().toLocaleLowerCase('nb');
+      const antall = location.hash === '#mange' ? projects.length : antallVanlig;
+      const sist = location.hash === '#ny' ? -1 : last;
+      const rang = (i) => (i === sist ? 0 : projects[i][3] ? 2 : 1);
+      let ids = projects
+        .map((p, i) => i)
+        .filter(
+          (i) =>
+            i < antall && projects[i].slice(0, 3).join(' ').toLocaleLowerCase('nb').includes(text)
+        )
+        .sort((a, b) => rang(a) - rang(b) || projects[a][0].localeCompare(projects[b][0], 'nb'));
+      $('.search').hidden = antall < sokFra;
+      $('#sub').textContent = text
+        ? ids.length + ' av ' + antall + ' prosjekter'
+        : antall + ' prosjekter';
+      $('#rows').innerHTML = ids
+        .map((i, nr) => {
+          let [n, d, k] = projects[i];
+          const under = [k, d].filter(Boolean).join(' · ');
+          return (
+            (rang(i) === 2 && (!nr || rang(ids[nr - 1]) !== 2)
+              ? '<h2 class="group">Avsluttede</h2>'
+              : '') +
+            '<a class="row" href="#saker-' +
+            i +
+            '"><span class="tile">' +
+            svg(bygning, 26) +
+            '</span><div class="label"><div class="lead">' +
+            n +
+            (i === sist ? '<span class="tag">Sist åpnet</span>' : '') +
+            '</div>' +
+            (under ? '<small>' + under + '</small>' : '') +
+            '</div><span class="arrow">' +
+            svg('M5 12h14m-6-6 6 6-6 6', 21) +
+            '</span></a>'
+          );
+        })
+        .join('');
+      state(
+        ids.length ? '' : 'Ingen treff',
+        'Prøv et annet prosjektnavn eller en kontraktskode.',
+        '<button id="reset">Nullstill søk</button>'
+      );
+      if ($('#reset'))
+        $('#reset').onclick = () => {
+          q.value = '';
+          list();
+          q.focus();
+        };
+    }
+    function projectRender() {
+      const hash = location.hash;
+      if (hash === '#ett') {
+        location.replace('#saker-0');
+        return;
+      }
+      $('#help').hidden = false;
+      $('.search').hidden = true;
+      $('#rows').innerHTML = '';
+      title.textContent = 'Velg prosjekt';
+      $('#sub').textContent = '';
+      if (hash === '#tom')
+        state(
+          'Ingen prosjekter ennå',
+          'Du har foreløpig ingen prosjekter i Solfar med denne kontoen.'
+        );
+      else if (hash === '#feil')
+        state(
+          'Kunne ikke hente prosjektene',
+          'Kontroller tilkoblingen og prøv igjen.',
+          '<button onclick="location.hash=\'prosjekter\'">Prøv igjen</button>'
+        );
+      else if (hash === '#laster') state('Henter prosjekter …');
+      else {
+        $('.search').hidden = false;
+        list();
+      }
+      document.title = title.textContent + ' – Solfar';
+    }
+    q.oninput = list;
+    q.onkeydown = (e) => {
+      if (e.key === 'Enter' && document.querySelectorAll('#rows a').length === 1) $('#rows a').click();
+    };
+    function forklar(overskrift, tekst) {
+      $('#heading').textContent = overskrift;
+      $('dialog p').textContent = tekst;
+      $('dialog').showModal();
+    }
+    const hjelp = [$('#heading').textContent, $('dialog p').textContent];
+    $('#help').onclick = () => forklar(...hjelp);
+    $('#about').onclick = () => {
+      toggle(false);
+      forklar('Om Solfar', 'I løsningen åpner dette valget informasjonssiden om Solfar.');
+    };
+    function toggle(on) {
+      menu.hidden = !on;
+      $('#user').setAttribute('aria-expanded', String(on));
+    }
+    $('#user').onclick = () => toggle(menu.hidden);
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('nav')) toggle(false);
+    });
+    document.onkeydown = (e) => {
+      if (e.key === 'Escape' && !menu.hidden) {
+        toggle(false);
+        $('#user').focus();
+      }
+    };
+    $('#logout').onclick = () => {
+      location.href = 'innlogging.html';
+    };
+    const desk = $('#desk'),
+      find = $('#find'),
+      filter = $('#filter'),
+      order = $('#sort'),
+      detail = $('#details');
+    let pid = 0,
+      eo = false;
+    const money = (n) => n.toLocaleString('nb-NO') + ' kr',
+      safe = (t) => t.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    const seed = [
+      ['Endret fundamentering i akse C', 'Irregulær endring · pkt. 32.1', 486000, 8, 18, 'BH', 3],
+      ['Forsinket levering av arbeidstegninger', 'Byggherrens medvirkning', null, 5, 17, 'TE', 12],
+      [
+        'Ekstra lydisolering i skillevegger',
+        'Irregulær endring · pkt. 32.1',
+        128500,
+        'Varslet',
+        16,
+        'TE',
+        7,
+      ],
+      ['Omlegging av eksisterende vannledning', 'Grunnforhold', 315000, 4, 15, 'BH', 4, 'EO-02'],
+      ['Utvidet adgangskontroll', 'Irregulær endring · pkt. 32.1', 'Varslet', null, 14, 'TE', 13],
+      ['Endret fasadekledning mot sør', 'Irregulær endring · pkt. 32.1', 672000, null, 12, 'BH', 2],
+      ['Midlertidig adkomst i byggeperioden', 'Byggherrens medvirkning', 96500, null, 11, 'TE', 5],
+      ['Flytting av teknisk rom', 'Irregulær endring · pkt. 32.1', 194000, 3, 10, 'BH', 1, 'EO-01'],
+      ['Justert riggområde', 'Irregulær endring · pkt. 32.1', null, null, 8, 'TE', 6, 'Trukket'],
+    ];
+    const drafts = { 0: 'Ekstra ventilasjon i flerbrukshallen' };
+    let cases = [];
+    const txt = (v, n) =>
+      typeof v === 'number' ? (n ? money(v) : v + ' dager') : v || 'Ikke krevd';
+    function cells(c) {
+      const [name, type, sum, days, date, who, created, ref] = c;
+      return (
+        '<span><b>' +
+        name +
+        '</b><small>' +
+        type +
+        (ref ? ' · ' + (ref === 'Trukket' ? 'Påberopelsen trukket' : 'Inngår i ' + ref) : '') +
+        '</small></span>' +
+        [sum, days]
+          .map(
+            (v, i) =>
+              '<span><em>' +
+              (i ? 'Krevd frist' : 'Krevd eks. mva.') +
+              '</em><strong class="' +
+              (typeof v === 'number' ? '' : 'muted') +
+              '">' +
+              txt(v, !i) +
+              '</strong></span>'
+          )
+          .join('') +
+        '<span><em>Siste brev ·</em>Fra ' +
+        who +
+        '<small>' +
+        date +
+        '. juni 2026</small></span>' +
+        svg('M9 6l6 6-6 6', 17)
+      );
+    }
+    function draw() {
+      const term = find.value.trim().toLowerCase(),
+        f = filter.selectedIndex;
+      const rows = cases
+        .filter((c) => !eo || c[7]?.startsWith('EO'))
+        .filter(
+          (c) =>
+            !f || [true, !c[7]?.startsWith('EO'), c[7]?.startsWith('EO'), c[7] === 'Trukket'][f]
+        )
+        .filter((c) => [c[0], c[1], c[7]].join(' ').toLowerCase().includes(term))
+        .sort((a, b) => (order.selectedIndex ? b[6] - a[6] : b[4] - a[4]));
+      const draft = !eo && !f && drafts[pid]?.toLowerCase().includes(term);
+      let html = draft
+        ? '<button id="draft"><span class="stamp">Utkast · ikke sendt</span><span class="dt">' +
+          safe(drafts[pid]) +
+          '</span><span class="continue">Fortsett →</span></button>'
+        : '';
+      if (rows.length)
+        html +=
+          '<div class="line head"><span>' +
+          (eo ? 'Endringsordre' : 'Sak') +
+          '</span><span>Krevd eks. mva.</span><span>Krevd frist</span><span>Siste brev</span></div>' +
+          rows
+            .map(
+              (c) =>
+                '<button class="line" data-case="' +
+                cases.indexOf(c) +
+                '">' +
+                (eo
+                  ? cells([c[7] + ' · ' + c[0], 'Tilknyttet krav', ...c.slice(2, 7)])
+                  : cells(c)) +
+                '</button>'
+            )
+            .join('');
+      $('#lines').innerHTML =
+        html || '<div class="blank">Ingen treff<br><button id="clear">Vis alle</button></div>';
+      $('#count').textContent =
+        rows.length + (rows.length === 1 ? ' sak' : ' saker') + (draft ? ' · 1 utkast' : '');
+      if ($('#clear'))
+        $('#clear').onclick = () => {
+          find.value = '';
+          filter.selectedIndex = 0;
+          draw();
+          find.focus();
+        };
+      if ($('#draft')) $('#draft').onclick = edit;
+      document.querySelectorAll('[data-case]').forEach(
+        (b) =>
+          (b.onclick = () => {
+            const c = cases[b.dataset.case];
+            detail.innerHTML =
+              '<small>' +
+              projects[pid][0] +
+              ' · ' +
+              (eo ? c[7] : 'Krav om endringsordre') +
+              '</small><h2 id="dt">' +
+              c[0] +
+              '</h2><p>' +
+              c[1] +
+              '</p>' +
+              [
+                ['Krevd vederlag eks. mva.', txt(c[2], true)],
+                ['Krevd frist', txt(c[3])],
+                ['Siste brev', 'Fra ' + c[5] + ' · ' + c[4] + '. juni'],
+                ['Opprettet', c[6] + '. juni 2026'],
+              ]
+                .map(([k, v]) => '<div class="pair">' + k + '<b>' + v + '</b></div>')
+                .join('') +
+              '<hr><form method="dialog"><button>Tilbake til listen</button></form>';
+            detail.showModal();
+          })
+      );
+    }
+    function edit() {
+      detail.innerHTML =
+        '<h2 id="dt">' +
+        (drafts[pid] ? 'Fortsett på utkast' : 'Nytt krav om endringsordre') +
+        '</h2><p>Utkastet lagres bare i denne prototypen. Ingen brev sendes.</p><form><label>Sakstittel<input maxlength="120" required></label><button>Lagre utkast</button><button class="cancel" type="button">Avbryt</button></form>';
+      const input = detail.querySelector('input');
+      input.value = drafts[pid] || '';
+      detail.querySelector('.cancel').onclick = () => detail.close();
+      detail.querySelector('form').onsubmit = (e) => {
+        e.preventDefault();
+        if (!input.value.trim()) return;
+        drafts[pid] = input.value.trim();
+        detail.close();
+        tab(false);
+      };
+      detail.showModal();
+    }
+    function tab(value) {
+      eo = value;
+      for (let id of ['koe', 'eo'])
+        $('#' + id).setAttribute('aria-pressed', String((id === 'eo') === eo));
+      $('.stats').hidden = eo;
+      filter.hidden = eo;
+      $('#create').hidden = eo;
+      filter.selectedIndex = 0;
+      find.value = '';
+      draw();
+    }
+    $('#create').onclick = () => {
+      if (drafts[pid]) {
+        detail.innerHTML =
+          '<h2 id="dt">Du har et påbegynt krav</h2><p>' +
+          safe(drafts[pid]) +
+          '</p><p>Du kan fortsette på dette utkastet eller starte på nytt. Starter du på nytt, fjernes utkastet fra prototypen.</p><button id="keep">Fortsett</button><button class="cancel" id="replace">Start på nytt</button>';
+        detail.showModal();
+        $('#keep').onclick = () => {
+          detail.close();
+          edit();
+        };
+        $('#replace').onclick = () => {
+          detail.close();
+          delete drafts[pid];
+          draw();
+          edit();
+        };
+      } else edit();
+    };
+    $('#koe').onclick = () => tab(false);
+    $('#eo').onclick = () => tab(true);
+    find.oninput = draw;
+    filter.onchange = draw;
+    order.onchange = draw;
+    function overview(i) {
+      pid = i;
+      last = i;
+      try {
+        localStorage.setItem('solfar-demo-ingrid', i);
+      } catch {}
+      $('#switch span').textContent = projects[i][0];
+      cases = seed.slice(0, 9 - i);
+      const active = cases.filter((c) => !c[7]),
+        amounts = active.filter((c) => typeof c[2] === 'number');
+      $('#koe span').textContent = cases.length;
+      $('#eo span').textContent = cases.filter((c) => c[7]?.startsWith('EO')).length;
+      const metric = (icon, label, number, n, index) =>
+        '<div class="metric"><span class="tile">' +
+        svg(icon, 24) +
+        '</span><div><label>' +
+        label +
+        '</label><b>' +
+        number +
+        '</b><small>' +
+        (n ? n + ' · ' : '') +
+        active.filter((c) => c[index] === 'Varslet').length +
+        ' varslet</small></div></div>';
+      $('.stats').innerHTML =
+        metric(
+          'M3 6h18v12H3zM6 9h1m10 6h1M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+          'Krevd vederlag utenfor EO',
+          money(amounts.reduce((a, c) => a + c[2], 0)),
+          amounts.length + ' krav eks. mva.',
+          2
+        ) +
+        metric(
+          'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2',
+          'Fristkrav utenfor EO',
+          active.filter((c) => typeof c[3] === 'number').length + ' krav',
+          '',
+          3
+        );
+      order.selectedIndex = 0;
+      tab(false);
+      document.title = 'Saker – ' + projects[i][0] + ' – Solfar';
+    }
+    function render() {
+      const match = location.hash.match(/^#saker-([0-5])$/),
+        open = !!match;
+      desk.hidden = !open;
+      $('#switch').hidden = !open;
+      $('main').hidden = open;
+      if (open) {
+        overview(+match[1]);
+      } else projectRender();
+    }
+
+    onhashchange = () => {
+      toggle(false);
+      q.value = '';
+      render();
+      {
+        (desk.hidden ? title : desk.querySelector('h1')).focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+      }
+    };
+    render();
+  </script>
+</html>

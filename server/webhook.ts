@@ -10,11 +10,11 @@
  */
 
 import { korrelasjonsId, loggAdvarsel, loggInfo } from './logg.ts';
-import { createHash, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage } from 'node:http';
 import type { AapenRute, Svar } from './rutetyper.ts';
 import { feilnummer, sql, utenKontekst, type Pool as Datalag } from './datalag.ts';
 import { feilsvar, FOR_STOR, lesInntil, ugyldig } from './inngang.ts';
+import { likeIKonstantTid } from './sjekksum.ts';
 
 export interface Webhook {
   hemmelighet: string;
@@ -91,18 +91,13 @@ export function webhookFraMiljoe(miljoe: NodeJS.ProcessEnv = process.env): Webho
   return { hemmelighet, ...(forrige ? { forrige } : {}), grense: kallgrense(perMinutt) };
 }
 
-const sum = (tekst: string) => createHash('sha256').update(tekst, 'utf8').digest();
-
-/** Like summer har lik lengde, så sammenligningen tar like lang tid uansett hva som er sendt. */
-const lik = (mottatt: string, forventet: string) => timingSafeEqual(sum(mottatt), sum(forventet));
-
 /**
  * Grensen for hemmeligheten kallet har, eller `null` for en feil hemmelighet. Begge
  * sammenligningene gjøres, så tiden ikke sier hvilken hemmelighet som traff.
  */
 function grenseForHemmelighet(mottatt: string, webhook: Webhook): Kallgrense | null {
-  const naa = lik(mottatt, webhook.hemmelighet);
-  const foer = lik(mottatt, webhook.forrige?.hemmelighet ?? webhook.hemmelighet);
+  const naa = likeIKonstantTid(mottatt, webhook.hemmelighet);
+  const foer = likeIKonstantTid(mottatt, webhook.forrige?.hemmelighet ?? webhook.hemmelighet);
   if (naa) return webhook.grense;
   if (foer && webhook.forrige) return webhook.forrige.grense;
   return null;

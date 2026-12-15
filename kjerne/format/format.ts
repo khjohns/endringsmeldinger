@@ -4,12 +4,12 @@
  * dokument. Hvert krav, svar, utsagn og hver opplysning har en UUID fra
  * serveren, og relasjonene står som `gjelder` og `erstatter`.
  *
- * Utenom brevhodet har `data` ingen `null` eller tom liste, og ingen tom streng. Et felt som
+ * Utenom brevhodet og rammeteksten har `data` ingen `null` eller tom liste, og ingen tom streng. Et felt som
  * mangler, betyr at parten ikke har sagt det, eller at det ikke hører til arten.
  * Et ukjent felt, en ukjent art eller et felt arten krever som mangler, gjør
  * raden ikke forstått (4.4, MM-U2). Skjemaene her er formen, sammen med skjemaene for et spor
  * i `spor/<spor>/format.ts` som de slår opp i (#1783); lesereglene som går på tvers av radene,
- * står i `utled.ts`.
+ * står i `utledning/kontroller.ts`.
  *
  * Registeret over typene og artene er `docs/datamodell/kjernehendelser.toml`
  * (#320), og en vakttest holder det likt med det som eksporteres her.
@@ -48,17 +48,21 @@ import {
 } from '../typer.ts';
 
 /** Formatversjonen kjernen skriver. Står i kolonnen `format`. */
-export const FORMAT = 2;
+export const FORMAT = 4;
 
 export const FORMAT_MED_BREVOPPBYGNING = 2;
 export const FORMAT_MED_BREVHODE = 2;
+/** LV-U100: ordene rundt brevteksten og ledetekstene i punktene fryses med brevet. */
+export const FORMAT_MED_RAMMETEKST = 3;
+/** LV-U103: opplysningene om avsenderen fryses med brevhodet. */
+export const FORMAT_MED_PARTSOPPLYSNINGER = 4;
 
 /**
  * Det høyeste formatet kjernen leser. Et nytt format leses i én versjon av
  * kjernen før det skrives i den neste, så en tilbakerulling ett trinn ikke
  * stopper noen sak (B-10, #316). `FORMAT` er aldri høyere.
  */
-export const LESERFORMAT = 2;
+export const LESERFORMAT = 4;
 
 export const HENDELSESTYPER = ['sak_opprettet', 'dokument_registrert'] as const;
 
@@ -165,10 +169,14 @@ export const BESLUTNINGSGRUNNLAG: Skjema = objekt(
     innsigelser_lest_med: {
       type: 'array',
       minItems: 1,
-      items: objekt({ gjelder: ID, hjemmel: { enum: ['34.1.2', '34.3.3', '34.4'] } }, [
-        'gjelder',
-        'hjemmel',
-      ]),
+      // VS-U119: varselet for hele kravet i et svar lagt til.
+      items: objekt(
+        {
+          gjelder: ID,
+          hjemmel: { enum: ['32.2', '33.4', '33.6.2', '34.1.2', '34.1.3', '34.3.3', '34.4'] },
+        },
+        ['gjelder', 'hjemmel']
+      ),
     },
   },
   ['regelversjon', 'virkninger', 'linje', 'sammenfall']
@@ -383,6 +391,7 @@ export const BREVTEKST: Skjema = liste(
       utdypning: TEKST,
       poster: liste(ID),
       oppbygning: AVSNITTSOPPBYGNING,
+      ledetekst: TEKST,
     },
     ['gjelder', 'laast']
   )
@@ -410,14 +419,37 @@ export const VEDLEGG: Skjema = objekt(
 
 const HODETEKST = { type: ['string', 'null'], minLength: 1 };
 const PART_I_HODET = { navn: HODETEKST, organisasjon: HODETEKST };
+/** Et objekt der hvert felt står, med `null` for det som mangler. */
+const alleFelt = (felt: Record<string, Skjema>): Skjema => objekt(felt, Object.keys(felt));
+const ADRESSE: Skjema = {
+  anyOf: [
+    { type: 'null' },
+    alleFelt({ adresse: HODETEKST, postnummer: HODETEKST, poststed: HODETEKST }),
+  ],
+};
+/** LV-U103: opplysningene om avsenderen i format 4, med null for det som mangler. */
+const PARTSOPPLYSNINGER: Skjema = alleFelt({
+  organisasjonsnummer: HODETEKST,
+  organisasjonsform: HODETEKST,
+  forretningsadresse: ADRESSE,
+  postadresse: ADRESSE,
+  epost: HODETEKST,
+  telefon: HODETEKST,
+});
 
-/** LV-U88: kildene til brevhodet i format 2, med tom liste og null for manglende opplysninger. */
+/**
+ * LV-U88: kildene til brevhodet i format 2, med tom liste og null for manglende opplysninger.
+ * Avsenderens `opplysninger` står i format 4 og senere, og bare der (LV-U103, kontrollert i leseren).
+ */
 export const BREVHODE: Skjema = objekt(
   {
     prosjektnavn: HODETEKST,
     kontraktsnavn: HODETEKST,
     websak_saksnummer: HODETEKST,
-    avsender: objekt(PART_I_HODET, ['navn', 'organisasjon']),
+    avsender: objekt({ ...PART_I_HODET, opplysninger: PARTSOPPLYSNINGER }, [
+      'navn',
+      'organisasjon',
+    ]),
     mottaker: objekt({ ...PART_I_HODET, stilling: HODETEKST }, [
       'navn',
       'stilling',
@@ -429,6 +461,34 @@ export const BREVHODE: Skjema = objekt(
     },
   },
   ['prosjektnavn', 'kontraktsnavn', 'websak_saksnummer', 'avsender', 'mottaker', 'kopi']
+);
+
+const HODELINJER: Skjema = {
+  type: 'array',
+  items: objekt({ tekst: TEKST, dempet: { type: 'boolean' } }, ['tekst']),
+};
+const REFERANSEFELT: Skjema = objekt({ etikett: TEKST, verdier: { type: 'array', items: TEKST } }, [
+  'etikett',
+  'verdier',
+]);
+
+/**
+ * LV-U100: ordene rundt brevteksten i format 3, med tom liste og null der brevet ikke har dem,
+ * som brevhodet.
+ */
+export const RAMMETEKST: Skjema = objekt(
+  {
+    avsender: HODELINJER,
+    mottaker: HODELINJER,
+    deres: REFERANSEFELT,
+    vaar: REFERANSEFELT,
+    dato: REFERANSEFELT,
+    prosjekt: { type: ['string', 'null'], minLength: 1 },
+    hilsen: { type: ['string', 'null'], minLength: 1 },
+    underskrift: { type: 'array', items: TEKST },
+    kopi: { anyOf: [{ type: 'null' }, REFERANSEFELT] },
+  },
+  ['avsender', 'mottaker', 'deres', 'vaar', 'dato', 'prosjekt', 'hilsen', 'underskrift', 'kopi']
 );
 
 /**
@@ -454,6 +514,7 @@ export const DOKUMENT: Skjema = objekt(
     brevtekst: BREVTEKST,
     brevtittel: TEKST,
     brevhode: BREVHODE,
+    rammetekst: RAMMETEKST,
     tittelopplysninger: TITTEL_OPPLYSNINGER,
     traadtittel: TEKST,
     brevnummer: { type: 'integer', minimum: 1 },

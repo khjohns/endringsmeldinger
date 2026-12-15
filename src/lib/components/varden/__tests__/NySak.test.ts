@@ -54,6 +54,7 @@ function aapne(
     utkast = null as Utfylling | null,
     gjenoppta = null as Parameters<SendNySak>[0] | null,
     hentMerking = async (): Promise<Saksmerking> => DEMOMERKING,
+    onpanel = vi.fn(),
   } = {}
 ) {
   const onsendt = vi.fn();
@@ -70,8 +71,9 @@ function aapne(
     onsendt,
     onavbrutt,
     onendret,
+    onpanel,
   });
-  return { send, onsendt, onavbrutt, onendret, vedleggForNySak };
+  return { send, onsendt, onavbrutt, onendret, onpanel, vedleggForNySak };
 }
 
 const velgFiler = (...filer: File[]) =>
@@ -273,6 +275,25 @@ describe('skjemaet for ny sak (BF-05)', () => {
     ).toBeTruthy();
   });
 
+  it('#2946: tittelen er overskriften på nivå 1 når saken ikke finnes, og stempelet står i panelet med stegviseren på bred skjerm', () => {
+    aapne();
+    const tittel = screen.getByRole('heading', { level: 1, name: 'Nytt krav om endringsordre' });
+    expect(within(tittel.closest('header')!).queryByText('Utkast · ikke sendt')).toBeNull();
+    expect(screen.getAllByText('Utkast · ikke sendt')).toHaveLength(1);
+    expect(screen.getByRole('list', { name: 'Stegene' })).toBeTruthy();
+  });
+
+  it('F-4/#2946: «Se brevet før sending» uten forhold flytter fokus til oppsummeringen, og mangelen fører til feltgruppen for forholdet', async () => {
+    aapne();
+    await seBrevet();
+    const liste = await screen.findByRole('group', { name: 'Dette mangler før brevet kan lages:' });
+    expect(document.activeElement).toBe(liste);
+    const lenken = within(liste).getByRole('link', { name: 'Velg forholdet.' });
+    const forholdet = screen.getByRole('group', { name: /^Forholdet du påberoper/ });
+    expect(lenken.getAttribute('href')).toBe(`#${forholdet.id}`);
+    expect(forholdet.getAttribute('tabindex')).toBe('-1');
+  });
+
   it('F-1: «Se brevet før sending» står i panelet ved siden av skjemaet, som viser forholdet når det er valgt', async () => {
     aapne();
     const panel = screen.getByRole('region', { name: 'Hovedlinjene i påberopelsen' });
@@ -283,6 +304,19 @@ describe('skjemaet for ny sak (BF-05)', () => {
     // GR-U31: der punkt 32.2 gjelder, sier brevet at TE varsler etter bestemmelsen.
     expect(within(panel).getByText('Brevet varsler etter punkt 32.2')).toBeTruthy();
     expect(within(panel).getByText('Ingen vedlegg')).toBeTruthy();
+  });
+
+  it('#2813: panelet får kontraktsforkortelsen fra merkingen før sendingen, som i skissen for U-13 i BF-05 (LV-U46)', async () => {
+    const { onpanel } = aapne(undefined, {
+      hentMerking: async () => ({ ...DEMOMERKING, kontraktsforkortelse: 'K305' }),
+    });
+    await vi.waitFor(() =>
+      expect(onpanel).toHaveBeenLastCalledWith({
+        tittel: '',
+        forhold: null,
+        kontraktsforkortelse: 'K305',
+      })
+    );
   });
 
   it('#1533: velgeren viser punktet slik brevet skriver det, «33.1 c», og kontraktens regel står', async () => {
@@ -594,7 +628,11 @@ describe('skjemaet for ny sak (BF-05)', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Prøv å sende igjen' }));
     await vi.waitFor(() => expect(andre.onsendt).toHaveBeenCalledWith('ny-sak'));
     expect(andre.send.mock.calls[0][0]).toEqual(forsok);
-    expect(hentMerking).not.toHaveBeenCalled();
+    // Merkingen leses bare til panelet (#2813), og brevet og kroppen er forsøkets.
+    expect(hentMerking).toHaveBeenCalledTimes(1);
+    expect(andre.onpanel).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kontraktsforkortelse: 'K201' })
+    );
   });
 
   it('LV-U46: tok en annen sak nummeret, vises brevet med det nye nummeret og sendes med det', async () => {

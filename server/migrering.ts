@@ -26,13 +26,13 @@
  */
 
 import { loggFeil } from './logg.ts';
-import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sql from 'mssql';
 import { reservasjon, type Forbindelse } from './datalag.ts';
 import { skann, uavsluttet, type Tilstand } from './sqlleser.ts';
+import { sha256 } from './sjekksum.ts';
 
 export const MIGRASJONSMAPPE = fileURLToPath(new URL('../database/migrasjoner/', import.meta.url));
 
@@ -140,7 +140,7 @@ export function lesMigrasjoner(mappe = MIGRASJONSMAPPE): Migrasjon[] {
       return {
         versjon: treff[1],
         filnavn,
-        sha256: createHash('sha256').update(innhold).digest('hex'),
+        sha256: sha256(innhold),
         satser,
       };
     })
@@ -186,11 +186,6 @@ export function vurder(
     else nye.push(f);
   }
   return { funn, nye };
-}
-
-/** `funn` fra `vurder()`. */
-export function avvik(anvendt: Anvendt[], filer: Migrasjon[]): string[] {
-  return vurder(anvendt, filer).funn;
 }
 
 const HISTORIKK = `

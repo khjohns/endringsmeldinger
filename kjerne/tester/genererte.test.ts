@@ -11,7 +11,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { utledJournal } from '../kommandoer/skriving.ts';
-import type { Utledning } from '../utledning/utled.ts';
+import type { Utledning } from '../utledning/typer.ts';
 import { SPOR } from '../typer.ts';
 import { minnebane } from './bane.ts';
 import { bygg } from './baner.ts';

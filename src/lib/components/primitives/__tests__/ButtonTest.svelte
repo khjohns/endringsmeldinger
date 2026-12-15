@@ -3,7 +3,7 @@
 
   interface Props {
     text?: string;
-    variant?: 'primary' | 'secondary' | 'destructive' | 'accept';
+    variant?: 'primary' | 'secondary' | 'accept';
     disabled?: boolean;
     loading?: boolean;
     onclick?: (e: MouseEvent) => void;

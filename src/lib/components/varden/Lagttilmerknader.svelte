@@ -7,7 +7,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import type { Spor } from '#kjerne/typer.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import Melding from './Melding.svelte';
   import { sendtSammeDagSom } from './lesing';
@@ -74,7 +74,7 @@
   }
   /* I skjemaene med kanter på seksjonene står merknadene inne i kortet. */
   .innfelt {
-    padding: var(--spacing-4) var(--spacing-6) 0;
+    padding: var(--spacing-4) 0 0;
   }
   .tom {
     display: none;

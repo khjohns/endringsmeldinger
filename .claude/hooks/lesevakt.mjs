@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const LAGRET_VERKTOYSVAR = /[\\/]tool-results[\\/]/;
 
 /** Grunnen til at kallet avvises, eller null. */
-export function vurder({ tool_name: verktoy, tool_input, agent_type }) {
+function vurder({ tool_name: verktoy, tool_input, agent_type }) {
   if (agent_type || verktoy !== 'Read') return null;
   const inn = tool_input ?? {};
   if (!LAGRET_VERKTOYSVAR.test(String(inn.file_path ?? ''))) return null;

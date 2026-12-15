@@ -30,18 +30,18 @@ import {
   sendKommando,
   somJobbkjoerer,
   startServer,
-  TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
   type Testbruker,
 } from './testbase.ts';
+import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
 const EN: Brevverdi = { beloep: 300000, gulv: 300000 };
 const TO: Brevverdi = { beloep: 2000000, gulv: 2000000 };
 const sti = (pakke: string) => `/api/godkjenning/pakker/${pakke}`;
 const handlinger = (pakke: string) => `${sti(pakke)}/handlinger`;
 
-describe.skipIf(!TESTBASE_URL)('inngangene for godkjenneren mot testbasen', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbasen', () => {
   let o: Oppsett;
   let server: KjorendeServer;
   // Lederen og direktøren står i HR-kopien og har en sesjon, men er ikke medlem av prosjektet.
@@ -464,6 +464,74 @@ describe.skipIf(!TESTBASE_URL)('inngangene for godkjenneren mot testbasen', () =
     });
     expect(brev.status).toBe(200);
     expect(brev.headers.get('content-type')).toBe('application/pdf');
+  });
+
+  // Kilde: arbeidsvalget 16.11 i #2026 (punkt 2) og GFK-U9: lesingen gir `levert` per vedlegg,
+  // og godkjenneren i en åpen pakke i saken leser saken med de samme kvitteringene som brevet.
+  it('G1: godkjenneren i en åpen pakke ser at vedlegget i et registrert brev er levert til topicen (#2028)', async () => {
+    const pakke = await nyPakke(TO);
+    const sakId = await sakenTil(pakke);
+    expect((await sendKommando(server.url, o, sakId, { versjon: 1 })).status).toBe(201);
+    const opplasting = await fetch(`${server.url}/api/kjerne/saker/${sakId}/vedlegg`, {
+      method: 'POST',
+      headers: {
+        Cookie: `__Host-koe_session=${o.te.token}`,
+        'X-CSRF-Token': o.te.csrf,
+        'X-Project-ID': o.prosjekt.id,
+        'Content-Type': 'application/octet-stream',
+        'X-Filnavn': 'varsel.pdf',
+      },
+      body: Buffer.from('%PDF-1.4 varselet'),
+    });
+    expect(opplasting.status).toBe(201);
+    const vedleggId = ((await opplasting.json()) as { vedlegg: { vedlegg_id: string } }).vedlegg
+      .vedlegg_id;
+    const varsel = await kall(server.url, `/api/kjerne/saker/${sakId}/kommandoer`, {
+      bruker: o.te,
+      prosjektId: o.prosjekt.id,
+      kropp: {
+        expected_version: 2,
+        kommando_id: randomUUID(),
+        kommando: {
+          type: 'varsel',
+          varsler: [{ hjemmel: '33.4' }],
+          sendt: '2026-10-01',
+          korrespondansetype: 'brev',
+          sendemaate: 'post',
+          beskrivelse: 'Brevet ble sendt utenfor løsningen.',
+          dokumentasjon: [vedleggId],
+        },
+      },
+    });
+    expect(varsel.status, JSON.stringify(varsel.kropp)).toBe(201);
+    const vedleggene = async () =>
+      (
+        (await les(leder, `${pakke}/saken`)).kropp.leveringsoppdrag as {
+          vedlegg: { vedlegg_id: string; levert: string | null }[];
+        }[]
+      ).flatMap((x) => x.vedlegg);
+    expect(await vedleggene()).toEqual([{ vedlegg_id: vedleggId, levert: null }]);
+
+    // Kvitteringene, lagt inn som kjøreveien (`koe_jobbkjoerer`) med en rett bare testen gir.
+    const rett = (setning: string) => o.datalag.base.pool.request().query(setning);
+    await rett('GRANT INSERT ON koe.vedleggskvittering TO koe_jobbkjoerer');
+    try {
+      for (const [operasjon, forutsetning] of [
+        ['dokument', null],
+        ['dokumentreferanse', 'dokument'],
+      ])
+        await somJobbkjoerer(
+          o,
+          `INSERT koe.vedleggskvittering
+             (vedlegg_id, operasjon, prosjekt_id, leveringsoppdrag_id, catenda_id, forsoek_id, forutsetning)
+           SELECT TOP 1 @vedlegg, @operasjon, prosjekt_id, id, N'ref', NEWID(), @forutsetning
+             FROM koe.leveringsoppdrag WHERE sak_id = @sak_id ORDER BY opprettet DESC`,
+          { sak_id: sakId, vedlegg: vedleggId, operasjon, forutsetning }
+        );
+    } finally {
+      await rett('REVOKE INSERT ON koe.vedleggskvittering TO koe_jobbkjoerer');
+    }
+    expect(await vedleggene()).toEqual([{ vedlegg_id: vedleggId, levert: expect.any(String) }]);
   });
 
   // Kilde: MM-U50 og arbeidsvalget 08.12 i #2765: godkjenneren i en åpen pakke i saken får den

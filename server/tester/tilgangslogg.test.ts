@@ -6,10 +6,10 @@ import { synkroniserHr } from '../hrdata.ts';
 import { medLoggkontekst } from '../logg.ts';
 import { medRundt } from './rundt.ts';
 import { avvisning, settInn } from './sqlserver_migrert.ts';
-import { opprettKjoeretid, sql } from './sqlserver.ts';
-import { lagOppsett, rydd, startServer, TESTBASE_URL, type Oppsett } from './testbase.ts';
+import { opprettKjoeretid, sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
+import { lagOppsett, rydd, startServer, type Oppsett } from './testbase.ts';
 
-describe.skipIf(!TESTBASE_URL)('tilgangsloggen i SQL Server (OBS-01, OBS-02)', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS-02)', () => {
   let o: Oppsett;
   let drift: Awaited<ReturnType<typeof opprettKjoeretid>>;
   const tenant = randomUUID();

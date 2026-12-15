@@ -11,6 +11,7 @@
     variant = 'sekundaer',
     kompakt = false,
     iFlukt = false,
+    dempet = false,
     opptatt = false,
     onclick,
     href,
@@ -23,6 +24,9 @@
     kompakt?: boolean;
     /** En lenkeknapp uten luft på sidene, i flukt med teksten den står under. */
     iFlukt?: boolean;
+    /** En lenkeknapp som står alene på en fast plass og begynner med et verb: uten understrek til
+     * pekeren eller fokus kommer (system.md, «Knapper, skjemaer og feilmeldinger»). */
+    dempet?: boolean;
     opptatt?: boolean;
     /** Kalleren gir lenken løst. */
     href?: string;
@@ -34,8 +38,13 @@
 
 {#if href}
   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
-  <a class="knapp knapp-{variant}" class:kompakt class:i-flukt={iFlukt} {href} {...rest}
-    >{@render children()}</a
+  <a
+    class="knapp knapp-{variant}"
+    class:kompakt
+    class:i-flukt={iFlukt}
+    class:dempet
+    {href}
+    {...rest}>{@render children()}</a
   >
 {:else}
   <button
@@ -43,6 +52,7 @@
     class="knapp knapp-{variant}"
     class:kompakt
     class:i-flukt={iFlukt}
+    class:dempet
     aria-disabled={opptatt ? 'true' : undefined}
     aria-busy={opptatt ? 'true' : undefined}
     onclick={() => {
@@ -123,6 +133,10 @@
     content: '';
     position: absolute;
     inset: -10px -4px;
+  }
+  .knapp-lenke.dempet:not(:hover, :focus-visible) {
+    font-weight: 400;
+    text-decoration: none;
   }
   .knapp-lenke:hover {
     background: none;

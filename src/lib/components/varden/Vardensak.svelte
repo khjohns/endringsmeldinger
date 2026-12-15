@@ -4,6 +4,18 @@
   Arbeidet i sporet står under topplinja, med tidslinja og panelene i høyre kolonne (valget 27.10). Saken er den samme `lagKjernesak` gir dagens
   visning: brevteksten, handlingene og avvisningene kommer fra kjernen.
 -->
+<script lang="ts" module>
+  /**
+   * Det panelet viser fra skjemaet for ny sak: tittelen, navnet på forholdet TE har valgt og
+   * kontraktsforkortelsen før sendingen.
+   */
+  export type NySakIPanelet = {
+    tittel: string;
+    forhold: string | null;
+    kontraktsforkortelse: string | null;
+  };
+</script>
+
 <script lang="ts">
   import {
     akseptfristen,
@@ -11,10 +23,10 @@
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import { VARSELSPOR, type Spor, type Svar } from '#kjerne/typer.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Betegnelse } from '#kjerne/utledning/visning.ts';
   import { page } from '$app/state';
-  import { ChevronLeft } from 'lucide-svelte';
+  import { ChevronLeft, Plus } from 'lucide-svelte';
   import { arbeidshistorikk } from './arbeidshistorikk.svelte';
   import { tick, untrack, type Snippet } from 'svelte';
   import { medietreff } from './medie.svelte';
@@ -34,7 +46,7 @@
     varsleneIBrevet,
     varsleneIVederlagskravet,
   } from '#lib/kjernesak/vederlagskrav.ts';
-  import { sakensKode } from '#kjerne/frosset/tekst.ts';
+  import { sakensKode } from '#kjerne/format/brevet.ts';
   import Brevkvittering from './Brevkvittering.svelte';
   import Brevkontroll, { type Brevrelasjon, type TilBrevkontrollen } from './Brevkontroll.svelte';
   import Brevpanel from './Brevpanel.svelte';
@@ -103,12 +115,7 @@
     type Varslenesvalg,
     type Varselbrevvalg,
   } from './kommandoer';
-  import {
-    kontraktFraProsjektet,
-    kontraktsrader,
-    settOrganisasjoner,
-    type Kontrakt,
-  } from './kontrakt';
+  import { kontraktFraProsjektet, kontraktsrader, type Kontrakt } from './kontrakt';
   import {
     betegnelsene,
     brevForLinja,
@@ -175,8 +182,11 @@
     prosjekter?: string;
     /** Den innloggede, i topplinja. Demoruta har ingen. */
     bruker?: { name: string } | null;
-    /** Skjemaet for ny sak, som står i arbeidsflaten før saken finnes (BF-05, KT-U11). */
-    nySak?: Snippet;
+    /**
+     * Skjemaet for ny sak, som står i arbeidsflaten før saken finnes (BF-05, KT-U11). Det får
+     * funksjonen som gir panelet tittelen og forholdet mens TE skriver (U-13 i BF-05).
+     */
+    nySak?: Snippet<[(skjemaet: NySakIPanelet) => void]>;
     /** Lenken til skjemaet for ny sak, for en annen hjemmel eller endringsordre (BF-10 U-2). */
     nySakLenke?: string;
     /** Lenken til en annen sak i prosjektet, som en forlengelse av en frist står i (BF-45 U-5). */
@@ -186,11 +196,6 @@
   } = $props();
   // Serveren gir partsnavnene når driften har satt dem, men ikke kontraktsformen (#1398).
   const kontrakten = $derived(kontrakt ?? kontraktFraProsjektet());
-  settOrganisasjoner(() => {
-    const k = kontrakten;
-    // Et tomt navn er ikke et navn (#1398), som i kontraktsradene.
-    return { BH: k.byggherre || undefined, TE: k.entreprenoer || undefined };
-  });
 
   type Kontroll = TilBrevkontrollen & {
     sendTekst: string;
@@ -228,6 +233,10 @@
 
   type Skjemaarbeid = Exclude<Arbeid, { art: 'les' | 'kontroll' }>;
   type Visning = { spor: Spor; arbeid: Arbeid };
+
+  // Saken slik den blir etter sendingen, uten saksnummer før den finnes (U-13 i BF-05, KT-U12).
+  let iSkjemaet = $state<NySakIPanelet>({ tittel: '', forhold: null, kontraktsforkortelse: null });
+  const iPanelet = (skjemaet: NySakIPanelet) => (iSkjemaet = skjemaet);
 
   const SPORGRUPPENE: { id: string; etikett: string; spor: Spor[] }[] = [
     { id: 'forholdet', etikett: SAKEN.kontraktsforhold, spor: ['forhold'] },
@@ -675,10 +684,12 @@
     melding = null;
   }
 
-  async function tilForholdet() {
-    velgSpor('forhold');
+  /** Lenken til et spor flytter fokus til overskriften på siden, så tastaturet ikke mister plassen. */
+  async function aapneSporet(s: Spor) {
+    velgSpor(s);
     await fokuser(() => arbeidsflate?.querySelector<HTMLElement>('h2[tabindex="-1"]'));
   }
+  const tilForholdet = () => aapneSporet('forhold');
 
   async function proevIgjen() {
     proever = true;
@@ -1678,21 +1689,96 @@
   {/each}
 {/snippet}
 
+{#snippet sporgruppene(spor: Snippet<[Spor]>)}
+  {#each SPORGRUPPENE as gruppe (gruppe.id)}
+    <div class="gruppe">
+      <p class="etikett" id={`spor-${gruppe.id}`}>{gruppe.etikett}</p>
+      <ul class="valgene" aria-labelledby={`spor-${gruppe.id}`}>
+        {#each gruppe.spor as s (s)}
+          <li>{@render spor(s)}</li>
+        {/each}
+      </ul>
+    </div>
+  {/each}
+{/snippet}
+
+{#snippet sporIsaken(s: Spor)}
+  {@const l = sporlinjer[s]}
+  <button
+    type="button"
+    class="valg {sportilstand(l.kode)}"
+    aria-current={valgt === s ? 'page' : undefined}
+    onclick={() => velgSpor(s)}
+  >
+    <span class="navn">{s === 'forhold' ? forholdsnavn : SPORNAVN[s]}</span>
+    <span class="kortnavn">{TRAADEN.sporet[s]}</span>
+    {#if l.betegnelse || l.brev}<span class="st"
+        >{#if l.betegnelse}<span class="betegnelse">{l.betegnelse}</span
+          >{/if}{#if l.betegnelse && l.brev}<span class="prikk" aria-hidden="true">·</span><span
+            class="visually-hidden">{SAKEN.skilleForSkjermleseren}</span
+          >{/if}{#if l.brev}<span class="brevet">{l.brev}</span>{/if}</span
+      >{/if}
+    {#each l.tillegg as t (t)}<span class="st2">{t}</span>{/each}
+    {#if l.uleste}<span class="uleste">{TRAADEN.antallUleste(l.uleste)}</span>{/if}
+    {#if harUtkast(s) && valgt !== s}<span class="merke-utkast">{SAKEN.utkast}</span>{/if}
+  </button>
+{/snippet}
+
+<!-- Før sendingen er sporene ikke valg ennå, og kravene har ingen status (U-13 i BF-05). -->
+{#snippet sporFoerSendingen(s: Spor)}
+  {#if s === 'forhold'}
+    <div class="valg utenhandling aapent" aria-current="page">
+      <span class="navn" class:ikkevalgt={!iSkjemaet.forhold}
+        >{iSkjemaet.forhold ?? SPORNAVN.forhold}</span
+      >
+      <span class="kortnavn">{TRAADEN.sporet[s]}</span>
+      <span class="merke-utkast">{SAKEN.utkast}</span>
+    </div>
+  {:else}
+    <div class="valg utenhandling tomt">
+      <span class="navn">{SPORNAVN[s]}</span>
+      <span class="kortnavn">{TRAADEN.sporet[s]}</span>
+    </div>
+  {/if}
+{/snippet}
+
+{#snippet partene()}
+  {#if parter.length}
+    <section class="parter" aria-label={SAKEN.partene}>
+      <dl>
+        {#each parter as [part, etikett, navn] (part)}
+          <div>
+            <dt>{etikett}</dt>
+            <dd>
+              <span class="partnavn" title={navn}>{navn}</span>
+              <!-- Ringen er nøkkelen mot ringene i brevtråden (system.md, «Skallet»). -->
+              <span class="ring" class:fylt={part === 'BH'} aria-hidden="true">{part}</span>
+            </dd>
+          </div>
+        {/each}
+      </dl>
+    </section>
+  {/if}
+{/snippet}
+
 <Vardenskall
   {sti}
   {bruker}
   {kontrakt}
-  visKontrakten={!!nySak}
+  visKontrakten={false}
   bred
   toArk
-  kontraktsforkortelse={kjernesak.sak?.merking?.kontraktsforkortelse ?? null}
+  kontraktsforkortelse={kjernesak.sak?.merking?.kontraktsforkortelse ??
+    iSkjemaet.kontraktsforkortelse}
   panelnavn={sakskode ? SAKEN.saksoversikt(sakskode) : undefined}
   sakstittel={nySak ? null : (kjernesak.saksbilde?.tittel ?? null)}
 >
   {#snippet topplinje()}
     {#if partensLenke && !nySak}
       <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
-      <a class="topplenke" href={partensLenke}>{SAKEN.nyttKrav}</a>
+      <a class="topplenke" href={partensLenke}
+        ><Plus size={16} aria-hidden="true" />{SAKEN.nyttKrav}</a
+      >
     {/if}
     {#if kjernesak.sak?.catenda_lenke && !nySak}
       <!-- Saken i Catenda, uten kommentarene fra Catenda til #1627 er avgjort (U-15 i BF-44). -->
@@ -1710,8 +1796,11 @@
             type="button"
             aria-current={valgt === s ? 'page' : undefined}
             onclick={() => velgSpor(s)}
-            >{s === 'forhold' ? forholdsnavn : SPORNAVN[s]}{#if harUtkast(s) && valgt !== s}<span
-                class="merke-utkast">{SAKEN.utkast}</span
+            ><span
+              class="fanenavn"
+              data-navn={s === 'forhold' ? TRAADEN.sporet.forhold : SPORNAVN[s]}
+              >{s === 'forhold' ? TRAADEN.sporet.forhold : SPORNAVN[s]}</span
+            >{#if harUtkast(s) && valgt !== s}<span class="merke-utkast">{SAKEN.utkast}</span
               >{/if}</button
           >
         {/each}
@@ -1719,63 +1808,26 @@
     {/if}
   {/snippet}
   {#snippet panel()}
-    {#if !nySak && u && kjernesak.saksbilde}
+    {#if nySak}
+      {@const tittel = iSkjemaet.tittel.trim()}
+      <header class="omslag">
+        <p class="sakstittel" class:tom={!tittel}>{tittel || SAKSLISTE.utenTittel}</p>
+      </header>
+      {@render partene()}
+      <div class="sporene tett" role="group" aria-label={SAKEN.sporene}>
+        {@render sporgruppene(sporFoerSendingen)}
+      </div>
+    {:else if u && kjernesak.saksbilde}
       <header class="omslag">
         {#if sakskode}<p class="kode">{sakskode}</p>{/if}
-        <h1>{kjernesak.saksbilde.tittel ?? SAKSLISTE.utenTittel}</h1>
+        <h1 class="sakstittel">{kjernesak.saksbilde.tittel ?? SAKSLISTE.utenTittel}</h1>
         {#if u.ikkeVurderteBrev.length}<p class="merknad">{SAKEN.dokumentasjonIkkeSendt}</p>{/if}
       </header>
-      {#if parter.length}
-        <section class="parter" aria-label={SAKEN.partene}>
-          <dl>
-            {#each parter as [part, etikett, navn] (part)}
-              <div>
-                <dt>{etikett}</dt>
-                <dd>
-                  <span class="partnavn" title={navn}>{navn}</span>
-                  <!-- Ringen er nøkkelen mot ringene i brevtråden (system.md, «Skallet»). -->
-                  <span class="ring" class:fylt={part === 'BH'} aria-hidden="true">{part}</span>
-                </dd>
-              </div>
-            {/each}
-          </dl>
-        </section>
-      {/if}
+      {@render partene()}
 
       <!-- Forholdet og kravene som bygger på det, i hver sin gruppe (oppdragsgiver 06.11, #1631). -->
       <nav class="sporene tett" aria-label={SAKEN.sporene} bind:this={sporene}>
-        {#each SPORGRUPPENE as gruppe (gruppe.id)}
-          <div class="gruppe">
-            <p class="etikett" id={`spor-${gruppe.id}`}>{gruppe.etikett}</p>
-            <ul class="valgene" aria-labelledby={`spor-${gruppe.id}`}>
-              {#each gruppe.spor as s (s)}
-                {@const l = sporlinjer[s]}
-                <li>
-                  <button
-                    type="button"
-                    class="valg {sportilstand(l.kode)}"
-                    aria-current={valgt === s ? 'page' : undefined}
-                    onclick={() => velgSpor(s)}
-                  >
-                    <span class="navn">{s === 'forhold' ? forholdsnavn : SPORNAVN[s]}</span>
-                    <span class="kortnavn">{TRAADEN.sporet[s]}</span>
-                    {#if l.betegnelse || l.brev}<span class="st"
-                        >{#if l.betegnelse}<span class="betegnelse">{l.betegnelse}</span
-                          >{/if}{#if l.betegnelse && l.brev}<span class="prikk" aria-hidden="true"
-                            >·</span
-                          ><span class="visually-hidden">{SAKEN.skilleForSkjermleseren}</span
-                          >{/if}{#if l.brev}<span class="brevet">{l.brev}</span>{/if}</span
-                      >{/if}
-                    {#each l.tillegg as t (t)}<span class="st2">{t}</span>{/each}
-                    {#if l.uleste}<span class="uleste">{TRAADEN.antallUleste(l.uleste)}</span>{/if}
-                    {#if harUtkast(s) && valgt !== s}<span class="merke-utkast">{SAKEN.utkast}</span
-                      >{/if}
-                  </button>
-                </li>
-              {/each}
-            </ul>
-          </div>
-        {/each}
+        {@render sporgruppene(sporIsaken)}
       </nav>
     {/if}
   {/snippet}
@@ -1786,7 +1838,7 @@
       {#if melding}<div class="melding" role="status">
           <Melding art="kvittering" levende={false}>{melding.tekst}</Melding>
         </div>{/if}
-      {@render nySak()}
+      {@render nySak(iPanelet)}
     </main>
   {:else if kjernesak.lasteutfall && (!u || !kjernesak.saksbilde)}
     {@const utilgjengelig = kjernesak.lasteutfall === 'utilgjengelig'}
@@ -1886,7 +1938,7 @@
             nySak={valgt === 'forhold' && kjernesak.handlinger.includes('krav:forhold')
               ? nySakLenke
               : undefined}
-            onspor={velgSpor}
+            onspor={aapneSporet}
             {sakslenke}
             onkorriger={(gjelder) => {
               melding = null;
@@ -1973,13 +2025,26 @@
   .omslag {
     padding: var(--spacing-4) var(--spacing-5);
   }
-  .omslag h1 {
+  .kode + .sakstittel {
     margin-top: var(--spacing-1);
+  }
+  .sakstittel {
     font-size: 16px;
     font-weight: 600;
     line-height: 1.35;
     letter-spacing: -0.01em;
     text-wrap: pretty;
+  }
+  .sakstittel.tom,
+  .valg[aria-current='page'] .navn.ikkevalgt {
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+  .sporene .valg.utenhandling {
+    cursor: default;
+  }
+  .sporene .valg.utenhandling.tomt:hover {
+    background: none;
   }
   .kode {
     color: var(--ink-3);
@@ -2028,13 +2093,13 @@
     right: 0;
     display: grid;
     place-items: center;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     border: 1px solid var(--ink-3);
     border-radius: 9999px;
     background: var(--surface);
     color: var(--ink-2);
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: -0.02em;
     line-height: 1;
@@ -2127,6 +2192,13 @@
   .valg[aria-current='page'] .brevet {
     color: var(--ink-2);
   }
+  .topplenke:has(:global(svg)) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    min-height: 36px;
+    text-decoration: none;
+  }
   .topplenke {
     color: var(--ink);
     font-weight: 500;
@@ -2134,6 +2206,7 @@
     text-underline-offset: 3px;
   }
   .topplenke:hover {
+    text-decoration: underline;
     text-decoration-thickness: 2px;
   }
   .topplenke:focus-visible,
@@ -2150,9 +2223,9 @@
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-2);
-    padding: 9px 0;
+    padding: 13px 0;
     border: 0;
-    border-bottom: 2px solid transparent;
+    border-bottom: 3px solid transparent;
     background: none;
     font: inherit;
     color: var(--ink-2);
@@ -2163,9 +2236,22 @@
     border-bottom-color: var(--rule-strong-color);
   }
   .sporrad button[aria-current='page'] {
-    color: var(--ink);
+    color: var(--brand);
     font-weight: 600;
-    border-bottom-color: var(--ink);
+    border-bottom-color: var(--brand);
+  }
+  /* Navnet setter av bredden til den fete skriften, så fanene står stille når valget flyttes. */
+  .fanenavn {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .fanenavn::after {
+    content: attr(data-navn);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: 600;
   }
   .merke-utkast {
     padding: 0 var(--spacing-2);
@@ -2212,6 +2298,18 @@
     min-width: 0;
     padding: 28px var(--kant) 64px;
   }
+  @media (max-width: 1180px) {
+    .arbeid:has(:global(.sporlesing)) {
+      padding-block: var(--spacing-5) 48px;
+      background: var(--surface);
+    }
+  }
+  /* Skillet følger midten av de to like arkene i Arbeidsflate. */
+  @media (min-width: 1181px) {
+    .arbeid:has(:global(.tospaltet)) {
+      background: linear-gradient(to right, var(--surface) 50%, var(--canvas) 50%);
+    }
+  }
   .laster {
     padding: var(--spacing-6) var(--kant) var(--spacing-12);
     color: var(--ink-2);
@@ -2245,7 +2343,7 @@
     padding-top: var(--spacing-3);
     border-top: var(--rule);
     color: var(--ink-3);
-    font-size: 13px;
+    font-size: 12px;
   }
   .melding.tom {
     display: none;
@@ -2324,6 +2422,24 @@
     }
     .arbeid,
     .laster {
+      padding: var(--spacing-4);
+    }
+  }
+
+  .arbeid:has(:global(.skjemaflate)) {
+    background: var(--surface);
+  }
+  @media (min-width: 1181px) {
+    .arbeid:has(:global(.skjemaflate:not(.leser))) {
+      background: linear-gradient(
+        to left,
+        var(--canvas) calc(var(--kant) + var(--varden-panelbredde) + var(--varden-sporrom) / 2),
+        var(--surface) 0
+      );
+    }
+  }
+  @media (max-width: 640px) {
+    .arbeid:has(:global(.skjemaflate)) {
       padding: var(--spacing-4);
     }
   }

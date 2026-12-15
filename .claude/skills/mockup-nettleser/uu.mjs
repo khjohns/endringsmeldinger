@@ -3,10 +3,8 @@
 // showcasen /demo/komponenter (#1371). --varden godtas og er standard.
 // axe finner bare en del av feilene; resten står i skillen uu-sjekk.
 import { createRequire } from 'node:module';
-import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
-import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { globalPlaywright, startNettleser, startVite, stopp } from './nettleser.mjs';
 
 let arg;
 try {
@@ -36,69 +34,6 @@ const MØRK = [
   { navn: 'mørk, bred', colorScheme: 'dark', viewport: { width: 1440, height: 1000 } },
   { navn: 'mørk, smal', colorScheme: 'dark', viewport: { width: 390, height: 844 } },
 ];
-
-// Oppsettet lokalt står i skillen; uten PLAYWRIGHT_BROWSERS_PATH startes installert Google
-// Chrome (#1410).
-const NETTLESEROPPSETT = '«Nettleseren» i .claude/skills/mockup-nettleser/SKILL.md';
-
-function globalPlaywright() {
-  const rot = execFileSync('npm', ['root', '-g']).toString().trim();
-  let krev;
-  try {
-    krev = createRequire(join(realpathSync(join(rot, 'playwright')), 'package.json'));
-  } catch {
-    throw new Error(
-      `Finner ikke den globale playwright-pakken i ${rot}. Oppsettet står i ${NETTLESEROPPSETT}. Kjør ikke «npm i playwright» eller «playwright install».`
-    );
-  }
-  const mappe = process.env.PLAYWRIGHT_BROWSERS_PATH;
-  if (!mappe) return { ...krev('playwright'), start: { channel: 'chrome' } };
-  const kjerne = krev.resolve('playwright-core/package.json');
-  const nettlesere = JSON.parse(readFileSync(join(kjerne, '..', 'browsers.json'), 'utf8'));
-  const skall = nettlesere.browsers.find((b) => b.name === 'chromium-headless-shell');
-  const forventet = join(mappe, `chromium_headless_shell-${skall.revision}`);
-  if (!existsSync(forventet)) {
-    throw new Error(
-      `Global playwright ${krev('playwright/package.json').version} venter ${forventet}, som ikke finnes. Oppsettet står i ${NETTLESEROPPSETT}. Kjør ikke «playwright install».`
-    );
-  }
-  return { ...krev('playwright'), start: {} };
-}
-
-async function startNettleser(chromium, start) {
-  try {
-    return await chromium.launch(start);
-  } catch (e) {
-    throw new Error(`${e.message}\nNettleseren startet ikke. Kjør ikke «playwright install»; oppsettet står i ${NETTLESEROPPSETT}.`);
-  }
-}
-
-async function svarer(url) {
-  try {
-    return (await fetch(url)).ok;
-  } catch {
-    return false;
-  }
-}
-
-function stopp(vite) {
-  if (vite && vite.exitCode === null && vite.signalCode === null) process.kill(-vite.pid);
-}
-
-async function startVite(url) {
-  if (await svarer(url)) return null;
-  const port = new URL(url).port || '5173';
-  const vite = spawn('npx', ['vite', 'dev', '--port', port, '--strictPort'], {
-    stdio: 'ignore',
-    detached: true,
-  });
-  for (let i = 0; i < 60; i++) {
-    if (await svarer(url)) return vite;
-    await new Promise((r) => setTimeout(r, 1000));
-  }
-  stopp(vite);
-  throw new Error(`vite svarte ikke på ${url} innen 60 s`);
-}
 
 // Varden i demoruta, med BF-01 om ikke et annet forløp er gitt: hver tilstand starter ved
 // kontrollpunktet sitt. Demopanelet legges sammen først, så det ikke står over det som prøves.
@@ -162,7 +97,7 @@ const VARDEN = [
     vei: iVarden(
       'bh-har-mottatt-paaberopelsen',
       async (page) => {
-        await fane(page, /^Irregulær endring/, /^Forholdet/).click();
+        await fane(page, /^Forholdet/, /^Forholdet/).click();
         await page.getByRole('button', { name: 'Svar på påberopelsen', exact: true }).click();
         await page.getByRole('radio', { name: 'Nei', exact: true }).check();
         await page.getByRole('radio', { name: 'Enig. Svaret er en endringsordre' }).check();
@@ -175,7 +110,7 @@ const VARDEN = [
     vei: iVarden(
       'bh-har-mottatt-paaberopelsen',
       async (page) => {
-        await fane(page, /^Irregulær endring/, /^Forholdet/).click();
+        await fane(page, /^Forholdet/, /^Forholdet/).click();
         await page.getByRole('button', { name: 'Svar på påberopelsen', exact: true }).click();
         await page.getByRole('radio', { name: 'Ja, varselet kom for sent' }).check();
         await page.getByRole('radio', { name: 'Avslår kravet på endringsordre' }).check();
@@ -183,6 +118,21 @@ const VARDEN = [
         await page.getByRole('group', { name: 'Dette mangler før brevet kan lages:' }).waitFor();
       },
       'BF-08'
+    ),
+  },
+  {
+    navn: 'Varden: en ny frist i fristkravet med flere frister (BF-45, #2954)',
+    vei: iVarden(
+      'te-skal-kreve-fristen',
+      async (page) => {
+        await fane(page, /^Fristforlengelse/, /^Fristen/).click();
+        await page.getByRole('button', { name: 'Send krav om fristforlengelse' }).first().click();
+        await page.getByRole('radio').first().check();
+        await page.getByRole('button', { name: 'Ferdig', exact: true }).click();
+        await page.getByRole('button', { name: 'Legg til frist', exact: true }).click();
+        await page.getByRole('button', { name: 'Fjern fristen', exact: true }).waitFor();
+      },
+      'BF-45'
     ),
   },
   {
@@ -213,9 +163,7 @@ let brudd = 0;
 try {
   browser = await startNettleser(chromium, start);
   for (const oppsett of [...OPPSETT, ...MØRK]) {
-    const smal = oppsett.viewport.width < 768;
     for (const tilstand of arg.sti ? STIENE : VARDEN) {
-      if (tilstand.bareBred && smal) continue;
       const kontekst = await browser.newContext({
         colorScheme: oppsett.colorScheme,
         viewport: oppsett.viewport,

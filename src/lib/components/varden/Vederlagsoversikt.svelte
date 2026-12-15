@@ -22,7 +22,6 @@
     oppfoelgingene,
     type Brevet,
     type Sideprops,
-    sendtSammeDag,
   } from './lesing';
   import { LEGG_TIL, TRAADEN, VEDERLAGET } from './tekster';
   import { foersteVarsel3413, varseletFoerKravet } from '#lib/kjernesak/vederlagskrav.ts';
@@ -51,7 +50,9 @@
     handling,
     brevet,
     levering = new Map(),
+    vedleggslevering,
     traadlenkene,
+    onoeverst,
     merknad,
     kunnskapsdatoVarselet = null,
     onkunnskapsdato,
@@ -83,6 +84,10 @@
   const svaretI = $derived(
     new Map(u.spor.vederlag.svar.map((s) => [s.dokument, u.svar[s.id]?.kunnskapsdato ?? null]))
   );
+  $effect(() => {
+    onoeverst?.(oeverst);
+    return () => onoeverst?.(undefined);
+  });
 </script>
 
 <!-- Beløpet i kravet ved brevet med kravet, med hjemlene kravet også varsler etter (U-12), og
@@ -133,12 +138,7 @@
   {@render merknad?.()}
 {/snippet}
 
-<Sporside
-  tittel={VEDERLAGET.tittel}
-  hjemmel={VEDERLAGET.hjemmel}
-  siste={traad.at(-1)}
-  merknad={hodemerknad}
->
+<Sporside tittel={VEDERLAGET.tittel} siste={traad.at(-1)} merknad={hodemerknad}>
   <Brevtraad
     brev={traad}
     {traadlenkene}
@@ -147,12 +147,12 @@
     {fulgtOpp}
     {eldreKrav}
     dokumentasjon={u.ikkeVurderteBrev}
-    sammeDag={sendtSammeDag(u)}
     venterPaaSvar={betegnelser.vederlag === 'venter_paa_svar'}
     {forslag}
     {oeverst}
     nederst={fristen}
     {levering}
+    {vedleggslevering}
     {vist}
     {smal}
     {uleste}

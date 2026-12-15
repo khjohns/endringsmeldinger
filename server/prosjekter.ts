@@ -21,7 +21,7 @@ import { korrelasjonsId } from './logg.ts';
 
 import { loggFeil } from './logg.ts';
 import type { Avhengigheter, Innlogget, Prosjektforespoersel, Rute, Svar } from './rutetyper.ts';
-import { ferskeProsjekter } from './autorisasjon.ts';
+import { ferskeProsjekter, utilgjengelig } from './autorisasjon.ts';
 import { sql, utenKontekst, UUID, type Pool } from './datalag.ts';
 import { fast, lagret } from './inngang.ts';
 import { erLaast, synkroniserProsjekt } from './medlemskap.ts';
@@ -116,15 +116,7 @@ async function brukerensProsjekter(
     const etter = await lesBrukerensProsjekter(avh.datalag, sesjon.bruker.id);
     return [200, { projects: etter.filter((p) => ider.has(p.id)).map((p) => prosjektet(p)) }];
   } catch (feil) {
-    loggFeil('Prosjektene kunne ikke leses', feil);
-    return [
-      503,
-      {
-        success: false,
-        error: 'ACCESS_UNAVAILABLE',
-        message: 'Tilgang kunne ikke bekreftes. Prøv igjen senere.',
-      },
-    ];
+    utilgjengelig('Prosjektene kunne ikke leses', feil);
   }
 }
 

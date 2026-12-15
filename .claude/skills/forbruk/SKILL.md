@@ -37,7 +37,7 @@ skriptet, og transkripsjonene til øktene bare av subagenten i punkt 2.
    `~/.claude/projects/*/*/subagents/agent-*.jsonl`, også når et svar er lagret til
    fil.
 5. Kjør skriptet på transkripsjonen og alle sidene:
-   `python3 .claude/skills/forbruk/oversikt.py --fra <dato> --til <dato> --transkripsjon <agent-….jsonl> -- <fil> ...`.
+   `python3 .claude/skills/forbruk/oversikt.py --fra <dato> --til <dato> --topp 5 --transkripsjon <agent-….jsonl> -- <fil> ...`.
    Det skriver sum, dag, rolle, kontekst over grensene og de dyreste øktene.
    `total_cost_usd` begynner på nytt når en økt startes igjen, så kostnaden er
    summen av siste verdi før hvert fall. Den er et nedre anslag når result-hendelsene
@@ -83,10 +83,10 @@ subagent gjøre analysen, med denne bestillingen:
 - `bashOutputMaxChars` i `.claude/settings.json` er satt til 10 000. Kjør
   `python3 -c "print('x' * 15000)"`. Kommer svaret inline og ikke som fil med
   forhåndsvisning, virker ikke innstillingen fra prosjektoppsettet. Det er et funn.
-- Se om grensene i arbeidsøkt-skillen og «Følg øktene» og «Orkestratorens kontekst» i orkestreringsskillen holder, som tegn som skal ses
+- Se om grensene i arbeidsøkt-skillen og «Følg øktene» og «Orkestratorens tid og kontekst» i orkestreringsskillen holder, som tegn som skal ses
   nærmere på: en arbeidsøkt eller orkestrator som endte over om lag 800 000 tokens,
-  en som passerte 400 000 uten en vurdering i PR-en, eller en over 150 000 tokens som
-  ble vekket etter over en time uten kall; og, i de øktene som ble sett nærmere på,
+  en som passerte om lag 400 000 og fortsatte med mye avsluttet arbeid i konteksten, eller
+  en økt som ble vekket etter over en time uten kall; og, i de øktene som ble sett nærmere på,
   subagenter som vokste langt over grunnkonteksten eller brukte mange kall, fordi
   bestillingen var for vid eller hang tett sammen med økta («Størrelse og deling» i
   skillen [`subagenter`](../subagenter/SKILL.md)).

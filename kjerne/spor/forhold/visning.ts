@@ -4,7 +4,7 @@
  */
 
 import type { Forholdsresultat } from '../../regler/typer.ts';
-import type { Utledning } from '../../utledning/utled.ts';
+import type { Utledning } from '../../utledning/typer.ts';
 import type { Sporsvisning } from '../../utledning/visning.ts';
 
 export const VISNING_I_FORHOLDET = {

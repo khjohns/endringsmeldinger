@@ -23,11 +23,12 @@ import {
 import { gjelderVarslingsplikten, standpunktet, virkningen } from '../../frosset/byggeklosser.ts';
 import type { Sporslinje } from '../../frosset/linje.ts';
 
-import { sakensKode } from '../../frosset/tekst.ts';
+import { sakensKode } from '../../format/brevet.ts';
 import {
   DATOEN_GJELDER,
   innholdIForholdet,
   innsigelsenIForholdet,
+  paaberoptForholdskode,
   type OppgittDato,
 } from './format.ts';
 import { blirEndringsordre } from './frysing.ts';
@@ -113,10 +114,8 @@ export const forholdet = (kode: unknown): Forholdet | null =>
   (typeof kode === 'string' && FORHOLDENE.get(kode)) || null;
 
 /** Forholdet brevet påberoper (GR-U31): et krav i forholdssporet i et brev uten svar. */
-export function paaberoptForhold(d: Pick<Dokument, 'krav' | 'svar'>) {
-  if (d.svar.length) return null;
-  return forholdet(innholdIForholdet(d.krav.find((k) => k.spor === 'forhold')).underkategori);
-}
+export const paaberoptForhold = (d: Pick<Dokument, 'krav' | 'svar'>) =>
+  forholdet(paaberoptForholdskode(d));
 
 /** Bokstaven i § 33.1 for hovedkategoriene svikt og andre forhold. */
 const LEDD_I_33_1: Record<string, string> = { svikt: 'b', andre_forhold: 'c' };
@@ -126,7 +125,7 @@ const LEDD_I_33_1: Record<string, string> = { svikt: 'b', andre_forhold: 'c' };
  * med partene skrevet fullt ut (`docs/sprak.md`) og henvisningen med «punkt» (LV-U39). Sakstittelen er
  * navnet på forholdet og står én gang. Datoen står som i LV-U57 og LV-U56.
  */
-function forholdstekst(k: Krav, { saken, j }: Tekst, regler: Regelsett): string[] {
+function forholdstekst(k: Krav, { saken, j, sak }: Tekst, regler: Regelsett): string[] {
   const navnet = kravordlyd.sakstittel(saken.tittel, sakensKode(saken.sakskode));
   const innhold = innholdIForholdet(k);
   const hoved = innhold.hovedkategori;
@@ -157,8 +156,9 @@ function forholdstekst(k: Krav, { saken, j }: Tekst, regler: Regelsett): string[
     return nyVersjon
       ? [kravordlyd.oppdatertEndring(navnet, f.navn, f.hjemmel), ...dato('paalegg_mottatt')]
       : [
-          kravordlyd.kreverEndringsordre(navnet, f.navn, f.hjemmel),
-          ...(gjelderVarslingsplikten(k, regler) ? [kravordlyd.varsel] : []),
+          (gjelderVarslingsplikten(k, regler)
+            ? kravordlyd.kreverEndringsordreOgVarsler
+            : kravordlyd.kreverEndringsordre)(sak, f.navn, f.hjemmel),
           // VS-U86: etter setningen om punkt 32.2. Appen vurderer ikke rettidigheten.
           ...dato('paalegg_mottatt'),
         ];
@@ -167,9 +167,10 @@ function forholdstekst(k: Krav, { saken, j }: Tekst, regler: Regelsett): string[
     const fellesHjemmel = `punkt 33.1 ${ledd} og 34.1.2`;
     const henvisning =
       f.hjemmel === `33.1 ${ledd}` ? fellesHjemmel : `punkt ${f.hjemmel}, jf. ${fellesHjemmel}`;
-    const paaberopelse = nyVersjon ? kravordlyd.oppdatertRisiko : kravordlyd.risiko;
     return [
-      paaberopelse(navnet, f.navn, henvisning),
+      nyVersjon
+        ? kravordlyd.oppdatertRisiko(navnet, f.navn, henvisning)
+        : kravordlyd.risiko(sak, f.navn, henvisning),
       // VS-U86: etter kategorisetningen.
       ...dato('klar_over_forholdet'),
     ];

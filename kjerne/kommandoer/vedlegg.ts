@@ -4,8 +4,9 @@
  * etter samme bestemmelse (VS-U74).
  */
 
-import { erRegistrert } from '../format/leser.ts';
-import { kravSomVarsler, rettedeBrev, type Utledning } from '../utledning/utled.ts';
+import { gjeldendeRegistreringer } from '../utledning/registreringen.ts';
+import type { Utledning } from '../utledning/typer.ts';
+import { kravSomVarsler } from '../utledning/varslene.ts';
 import { avvis, VARSELSPOR, type Avvisning, type Dokument, type Domenehendelse } from '../typer.ts';
 import type { Kommando } from './kommando.ts';
 import type { Vedleggsoppslag } from './skriving.ts';
@@ -59,13 +60,10 @@ export function kravetErVarselet(
   const vedlagte = innholdetIVedleggene(k.dokumentasjon, oppslag);
   if (!vedlagte.size) return null;
   // Brevet er sendt utenfor løsningen og lagt til, og en registrering som er rettet, står ikke.
-  const rettet = rettedeBrev(u.registrerteBrev);
+  const gjeldende = new Set(gjeldendeRegistreringer(u).map((d) => d.id));
   const brevene = new Map(
     lest.flatMap((h) =>
-      h.art === 'dokument' &&
-      h.dokument.avsender === 'TE' &&
-      erRegistrert(h.dokument.opplysninger) &&
-      !rettet.has(h.id)
+      h.art === 'dokument' && h.dokument.avsender === 'TE' && gjeldende.has(h.id)
         ? [[h.id, h.dokument] as const]
         : []
     )

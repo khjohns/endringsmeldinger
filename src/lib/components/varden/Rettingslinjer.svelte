@@ -14,11 +14,14 @@
     linjene,
     rettbare,
     onrett,
+    bareRettet = false,
   }: {
     linjene: Datolinjene;
     /** Varslene og kravene kjernen tilbyr TE å rette datoen for (`rette_datoen:<id>`). */
     rettbare: readonly string[];
     onrett?: (gjelder: string) => void;
+    /** Bare datoen som gjelder etter en retting, som i den lukkede raden for korrespondanse lagt til. */
+    bareRettet?: boolean;
   } = $props();
 </script>
 
@@ -31,7 +34,9 @@
       {#if rettet}
         <p>
           {RETTING.gjelder(r.det, linjene.flereVarslerEllerKrav)}
-          <b>{dato(gjelder.dato)}</b>{RETTING.kilde(gjelder.brev)}{RETTING.historikken(r.datoene)}
+          <b>{dato(gjelder.dato)}</b>{RETTING.kilde(gjelder.brev)}{bareRettet
+            ? ''
+            : RETTING.historikken(r.datoene)}
         </p>
       {/if}
       {#if kanRette}
@@ -45,7 +50,7 @@
     </div>
   {/if}
 {/each}
-{#if linjene.retting}
+{#if linjene.retting && !bareRettet}
   {@const { rettingene: r, plass } = linjene.retting}
   {@const neste = r.datoene[plass + 1]}
   <p class="datolinje">
@@ -54,8 +59,9 @@
   </p>
 {/if}
 
-{#each linjene.vedSvaret as d, i (i)}
-  <Melding art="info" levende={false}>{RETTING.vedSvaret(d.det, d.dato, d.brev)}</Melding>
+{#each bareRettet ? [] : linjene.vedSvaret as d, i (i)}
+  <Melding art="info" levende={false}>{RETTING.vedSvaret(d.det, d.dato, d.brev, d.rettetI)}</Melding
+  >
 {/each}
 
 <style>

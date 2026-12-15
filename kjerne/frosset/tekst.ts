@@ -6,7 +6,8 @@
 
 import { kronerAvOere, LEDETEKSTEN_FOR_BEGRUNNELSEN } from './ordlyd.ts';
 import { beloep } from '../regler/beloep.ts';
-import type { Avsnitt, Avsnittsdel, Sakskode } from '../typer.ts';
+import { FORBEHOLDET, OVERSIKTEN, tekstenIDelen } from '../format/brevet.ts';
+import type { Avsnitt } from '../typer.ts';
 
 export {
   dager,
@@ -31,20 +32,8 @@ export function iLagene<T>(ledd: T[], plass: (l: T) => number | null, foerste: n
     .map(({ l }) => l);
 }
 
-/** Sakens kode slik brevene omtaler saken, uten utfylling: «KOE-17» (LV-U44, LV-U45). */
-export const sakensKode = (s: Sakskode): string => `${s.kode.toUpperCase()}-${s.loepenummer}`;
-
 /** Punktet med innledningen i svaret, først i brevet og uten overskrift. */
 export const INNLEDNINGEN = 'innledning';
-
-/** Punktet med oversiktstabellen i svaret (OV-U73). Cellene står adskilt med tabulator. */
-export const OVERSIKTEN = 'oversikt';
-
-/** Punktet med forbeholdet i svaret etter GR-U34, sist i svaret. */
-export const FORBEHOLDET = 'forbehold';
-
-/** U-6 i BF-37: punktet for hvert varsel i et brev med flere varsler. */
-export const VARSELPUNKTET = 'varsel';
 
 /**
  * Punktet med forholdet i svaret på vederlaget og fristen: det første laget når forholdet er
@@ -59,39 +48,34 @@ export interface Partstekst {
 }
 
 /**
- * Partens utdypning under et punkt står med innrykk, og med ledeteksten «Begrunnelse» når punktet
+ * Ledeteksten over partens utdypning under et punkt, når brevet sendes: «Begrunnelse» når punktet
  * har låst tekst (V4). Står punktet bare med overskriften, som «Begrunnelse» i kravet, er
  * overskriften ledeteksten. Forbeholdet har ledeteksten fra løsningen i den låste teksten (V11,
- * LV-U81, KA-U87). Et element uten punkter har utdypningen som et vanlig avsnitt, som beskrivelsen av
- * forholdet i påberopelsen.
+ * LV-U81, KA-U87). Et element uten punkter har utdypningen som et vanlig avsnitt, som beskrivelsen
+ * av forholdet i påberopelsen. Ledeteksten fryses med punktet (LV-U100).
  */
-export function partensTekst(
+export function ledeteksten(
   a: Pick<Avsnitt, 'punkt' | 'overskrift' | 'laast' | 'utdypning'>
-): Partstekst | null {
+): string | null {
   if (!a.utdypning || a.punkt === undefined) return null;
-  return {
-    partstekst: a.utdypning,
-    ledetekst:
-      a.punkt !== FORBEHOLDET && a.laast !== a.overskrift ? LEDETEKSTEN_FOR_BEGRUNNELSEN : null,
-  };
+  return a.punkt !== FORBEHOLDET && a.laast !== a.overskrift ? LEDETEKSTEN_FOR_BEGRUNNELSEN : null;
 }
 
-export const tekstenIDelen = (del: Avsnittsdel): string =>
-  del.art === 'tekst'
-    ? del.tekst
-    : (del.art === 'lagslinje' ? del.etikett : del.betegnelse) + (del.fortsettelse ?? '');
+/** Punktet med ledeteksten det skal fryses med, når det har en (LV-U100). */
+export const medLedeteksten = <A extends Avsnitt>(a: A): A => {
+  const ledetekst = ledeteksten(a);
+  return ledetekst === null ? a : { ...a, ledetekst };
+};
 
-/** Den låste teksten i den lagrede inndelingen, med skilletegnene PDF-en bruker. */
-export function laastMedOppbygning(
-  a: Pick<Avsnitt, 'overskrift' | 'oppbygning'>
-): string | undefined {
-  const oppbygning = a.oppbygning;
-  if (oppbygning === undefined) return undefined;
-  const deler =
-    oppbygning.art === 'tabell'
-      ? [oppbygning.rader.map((rad) => rad.join('\t')).join('\n')]
-      : (oppbygning.deler ?? []).map(tekstenIDelen);
-  return (a.overskrift === undefined ? deler : [a.overskrift, ...deler]).join('\n\n');
+/**
+ * Partens utdypning under et punkt, med ledeteksten punktet ble frosset med (LV-U100). Et element
+ * uten punkter har utdypningen som et vanlig avsnitt.
+ */
+export function partensTekst(
+  a: Pick<Avsnitt, 'punkt' | 'utdypning' | 'ledetekst'>
+): Partstekst | null {
+  if (!a.utdypning || a.punkt === undefined) return null;
+  return { partstekst: a.utdypning, ledetekst: a.ledetekst ?? null };
 }
 
 /** Et punkt for en kravpost har kravpostens faste betegnelse som navn (KA-U53). */
@@ -119,7 +103,10 @@ const UTEN_BEGRUNNELSE = new Set([...UTEN_BEGRUNNELSE_I_SVARET, FORBEHOLDET]);
 export interface PunktMedBegrunnelse {
   punkt: string;
   overskrift?: string;
-  /** Avsnittet som navngir kravposten, først i et punkt for en kravpost (KA-U53). */
+  /**
+   * Avsnittet som navngir kravposten, først i punktet: i et trekk, og i en kravpost i et krav sendt
+   * før posten fikk overskriften (KA-U53, #2857).
+   */
   kravpost?: string;
   /** Overskriften, eller det første avsnittet i et punkt uten overskrift. */
   foerstIPunktet: string;
@@ -144,9 +131,9 @@ const punkteneMed = (
   });
 
 /**
- * LV-U71: punktene i brevet som tar en begrunnelse, i brevets rekkefølge. Kravposten er avsnittet
- * brevteksten for vederlagskravet setter først i punktet for kravposten (`kravposttekst` i
- * `spor/vederlag/tekst.ts`). I byggherrens svar står kravposten i overskriften (LV-U78).
+ * LV-U71: punktene i brevet som tar en begrunnelse, i brevets rekkefølge. Kravposten står i
+ * overskriften, i vederlagskravet (#2857) og i byggherrens svar (LV-U78). I et trekk, og i et krav
+ * sendt før #2857, er den avsnittet først i punktet.
  */
 export const punkteneMedBegrunnelse = (avsnitt: readonly Avsnitt[]): PunktMedBegrunnelse[] =>
   punkteneMed(avsnitt, UTEN_BEGRUNNELSE);

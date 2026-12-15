@@ -29,7 +29,6 @@
  */
 
 import { kjenteLoggfelter } from './logg.ts';
-import { createHash } from 'node:crypto';
 import { erObjekt, tegnSomIkkeKanVises } from '../kjerne/format/skjema.ts';
 import { opprettelse } from '../kjerne/kommandoer/opprettelse.ts';
 import { kontraktssideUtenSesjon, sesjonskontekst, uuidMedBindestreker } from './autorisasjon.ts';
@@ -46,6 +45,7 @@ import {
   UgyldigKommando,
 } from './kommandoer.ts';
 import { basensKlokke } from './medlemskap.ts';
+import { sha256 } from './sjekksum.ts';
 
 export type Behandlingsutfall =
   | 'sak_opprettet'
@@ -56,6 +56,7 @@ export type Behandlingsutfall =
   | 'ukjent_prosjekt'
   | 'ukjent_forfatter'
   | 'ukjent_side'
+  | 'prosjekt_ikke_aktivt'
   | 'avvist'
   | 'tittel_kan_ikke_vises'
   | 'ugyldig_hendelse'
@@ -293,7 +294,7 @@ export const appensKommentar = (kommentar: Kommentar, tekst: string, epost: stri
  * etter et avbrudd får saken fra kvitteringen i stedet for en sak til.
  */
 function kommandoId(rad: Innkommende): string {
-  const hex = createHash('sha256').update(`catenda-innboks:${rad.id}`).digest('hex');
+  const hex = sha256(`catenda-innboks:${rad.id}`);
   return uuidMedBindestreker(hex.slice(0, 32))!;
 }
 
@@ -356,7 +357,11 @@ export async function behandle(
     .input('catenda_prosjekt', sql.UniqueIdentifier, catendaProsjekt)
     .input('board', sql.UniqueIdentifier, board)
     .input('topic', sql.UniqueIdentifier, topicId)
-    .execute<{ prosjekt_id: string; fra_topickoblingen: boolean }>('koe_api.topicens_prosjekt');
+    .execute<{
+      prosjekt_id: string;
+      fra_topickoblingen: boolean;
+      prosjekt_aktivt: boolean;
+    }>('koe_api.topicens_prosjekt');
   const prosjektId = oppslag.recordset[0]?.prosjekt_id;
   const sakenFinnes = oppslag.recordset[0]?.fra_topickoblingen === true;
   if (!prosjektId)
@@ -379,6 +384,9 @@ export async function behandle(
     ...(utfall === 'sak_opprettet' || !sakenFinnes ? { boardId: board } : {}),
     ...(melding ? { melding } : {}),
   });
+
+  // Før Catenda spørres og siden avgjøres (#2858, del B).
+  if (oppslag.recordset[0].prosjekt_aktivt !== true) return ut('prosjekt_ikke_aktivt');
 
   const topic = await avh.catenda.topic(board, topicId);
   if (!topic)
@@ -419,7 +427,7 @@ export async function behandle(
         if (!vurdert.godtatt) return { skriv: false as const, avvisning: vurdert.avvisning };
         return { format: vurdert.format, data: vurdert.data };
       },
-      { topic: { board, topic: topicId, nummer: topic.nummer } }
+      { topic: { catendaProsjekt, board, topic: topicId, nummer: topic.nummer } }
     );
     if ('avvisning' in utfall) return ut('avvist', utfall.avvisning.melding);
     return { ...ut('sak_opprettet'), sakId: utfall.sak_id };

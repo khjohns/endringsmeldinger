@@ -37,11 +37,11 @@ import {
   lagOppsett,
   rydd,
   startServer,
-  TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
   type Testbruker,
 } from './testbase.ts';
+import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
 /**
  * Forløpene som bare prøves i minnet, etter grunnen. Lista er lukket: et forløp med en
@@ -151,7 +151,7 @@ function stegUtenforHttp(f: Forloep): string[] {
 
 const SAKSTITTEL = 'Målmodellen';
 
-describe.skipIf(!TESTBASE_URL)('bevis-sakene i målmodellen over HTTP (#933)', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('bevis-sakene i målmodellen over HTTP (#933)', () => {
   let o: Oppsett;
   let server: KjorendeServer;
 

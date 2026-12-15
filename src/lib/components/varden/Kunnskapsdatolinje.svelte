@@ -49,9 +49,9 @@
   // U-8: bare når TE har sendt et eget brev med datoen etter svaret.
   const svaretsOpplysning = $derived.by(() => {
     if (vedSvaret === undefined) return undefined;
-    const senere = opplysningene.some((o) => o.egen && plass(o.brev.id) > plass(b.id));
+    const senere = opplysningene.find((o) => o.egen && plass(o.brev.id) > plass(b.id));
     if (!senere) return undefined;
-    return opplysningene.find((o) => o.id === vedSvaret) ?? null;
+    return { o: opplysningene.find((o) => o.id === vedSvaret) ?? null, senere: senere.brev };
   });
   // Ved det siste egne brevet, så meldingen ikke gjentas ved hvert brev.
   const staar = $derived(
@@ -92,7 +92,9 @@
 {/if}
 {#if staar}<Melding art="info" levende={false}>{staar}</Melding>{/if}
 {#if svaretsOpplysning !== undefined}
-  <Melding art="info" levende={false}>{KUNNSKAPSDATO.vedSvaret(svaretsOpplysning)}</Melding>
+  <Melding art="info" levende={false}
+    >{KUNNSKAPSDATO.vedSvaret(svaretsOpplysning.o, svaretsOpplysning.senere)}</Melding
+  >
 {/if}
 
 <style>

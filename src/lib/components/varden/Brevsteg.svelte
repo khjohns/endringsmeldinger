@@ -29,7 +29,7 @@
     gap: var(--spacing-2) var(--spacing-5);
     padding: var(--spacing-3) var(--spacing-5);
     color: var(--ink-3);
-    font-size: 13px;
+    font-size: 14px;
   }
   li {
     display: flex;

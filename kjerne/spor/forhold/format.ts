@@ -11,6 +11,7 @@ import {
   KATEGORIER,
   UNDERKATEGORIER,
   type Hovedkategori,
+  type Underkategori,
 } from '../../format/koder.ts';
 import {
   artfelt,
@@ -21,7 +22,7 @@ import {
   type Skjema,
   type Svarlesing,
 } from '../../format/skjema.ts';
-import type { Krav, OppgittDatofelt, Standpunkt, Standpunktsart } from '../../typer.ts';
+import type { Dokument, Krav, OppgittDatofelt, Standpunkt, Standpunktsart } from '../../typer.ts';
 
 /** Standpunktene i svaret på påberopelsen, etter `TILLATTE_STANDPUNKTER`. */
 export const TILLATTE_STANDPUNKTER_I_FORHOLDET: { art: Standpunktsart; paakrevd: boolean }[] = [
@@ -144,6 +145,18 @@ export function innholdIForholdet(krav: Pick<Krav, 'innhold'> | null | undefined
       klar_over_forholdet: tekst(innhold.klar_over_forholdet),
     },
   };
+}
+
+/**
+ * Koden for forholdet brevet påberoper (GR-U31): underkategorien i kravet i forholdssporet i et
+ * brev uten svar, eller `null`.
+ */
+export function paaberoptForholdskode(d: Pick<Dokument, 'krav' | 'svar'>): Underkategori | null {
+  if (d.svar.length) return null;
+  const { underkategori } = innholdIForholdet(d.krav.find((k) => k.spor === 'forhold'));
+  return (UNDERKATEGORIER as readonly (string | null)[]).includes(underkategori)
+    ? (underkategori as Underkategori)
+    : null;
 }
 
 /** Hovedkategorien og den første underkategorien i påberopelsen. */

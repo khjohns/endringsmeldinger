@@ -229,6 +229,27 @@ describe('det som mangler, er det kjernen sier er påkrevd og ubesvart (#2025)',
     expect(felt.value).toBe('12345678901234567');
   });
 
+  it('«Ferdig» på en besvart kravpost åpner neste ubesvarte kravpost (#2862)', async () => {
+    const journal = skrevet(svikt.slice(0, -1), 'TE', {
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: {
+        kravposter: [
+          { beskrivelse: 'Pumping', oppgjoersform: 'tilbud', beloep: 250000 },
+          { beskrivelse: 'Peling', oppgjoersform: 'tilbud', beloep: 100000 },
+        ],
+      },
+      utdypning: 'Tilbud om pumping og peling.',
+    });
+    await svarskjemaet(journal);
+    await radio('Godkjenner fast sum (punkt\u00a034.2.1)');
+    await radio('Hele beløpet');
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    const formen = screen.getAllByRole('group', { name: /oppgjørsform/i }).at(-1)!;
+    expect(formen.closest('li')?.textContent).toMatch(/P2\s+Peling/);
+    expect(document.activeElement).toBe(formen);
+  });
+
   it('lenken til en lukket kravpost åpner den og fokuserer valggruppen (#2183)', async () => {
     const journal = skrevet(svikt.slice(0, -1), 'TE', {
       type: 'krav',
@@ -279,7 +300,8 @@ describe('vilkåret i punktene ved skjemaet (#2182, svar B 19.11)', () => {
 describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 punkt 9, 10 og 12, #2177, #2309)', () => {
   /**
    * Byggherren har gjort gjeldende i brev 3 at varselet for kravposten kom for sent, og
-   * totalentreprenøren har sendt et nytt krav med samme kravpost.
+   * totalentreprenøren har sendt et nytt krav med samme kravpost. Kravet er varselet for posten, så
+   * brev 3 sier «kom for sent», og skjemaet gjengir de samme ordene (VS-U121, MM-U50).
    */
   const etterInnsigelsen = (post: Record<string, unknown>, svaret: Record<string, unknown>) => {
     const krav = (id?: string) => ({
@@ -326,7 +348,7 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 
       etterInnsigelsen(regning, { aksepterer: true, varslet_i_tide: false })
     );
     expect(varselet()).toContain(
-      'Du har gjort gjeldende i brev 3 at varselet ikke ble gitt eller kom for sent. Svaret gjentar innsigelsen.'
+      'Du har gjort gjeldende i brev 3 at varselet kom for sent. Svaret gjentar innsigelsen.'
     );
     expect(screen.queryByText('Ingen innsigelse.')).toBeNull();
     await radio('Godtar regningsarbeid (punkt 34.4)');
@@ -343,7 +365,7 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 
     await radio('Godtar regningsarbeid (punkt 34.4)');
     // Panelet bruker samme ord som brevet (oppdragsgiver 24.11 i #2314).
     expect(punktene()).toContain(
-      'Du gir opp innsigelsen i brev 3 om at varselet etter punkt\u00a034.4 ikke ble gitt eller kom for sent'
+      'Du gir opp innsigelsen i brev 3 om at varselet etter punkt\u00a034.4 kom for sent'
     );
     await seBrevet();
     expect(postvurderingen(sendt)).toMatchObject({ varslet_i_tide: true });

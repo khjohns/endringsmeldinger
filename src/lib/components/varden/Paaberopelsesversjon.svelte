@@ -10,7 +10,7 @@
   import { lagBrevtittel } from '#kjerne/frosset/brevtittel.ts';
   import { tick } from 'svelte';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import { sendeflyt } from './sendeflyt.svelte';
   import Arbeidsflate from './Arbeidsflate.svelte';
@@ -18,6 +18,8 @@
   import Utkastkort from './Utkastkort.svelte';
   import { utkastetsHode } from './utkastetsHode';
   import Forkastutkast from './Forkastutkast.svelte';
+  import Panelramme from './Panelramme.svelte';
+  import Skjemasteg from './Skjemasteg.svelte';
   import Sendeknapp from './Sendeknapp.svelte';
   import Tidslinje from './Tidslinje.svelte';
   import { nyVersjonAvPaaberopelsen } from './kommandoer';
@@ -107,7 +109,15 @@
 
 <Arbeidsflate leser={side.vedSiden}>
   {#snippet hoved()}
-    <Utkastkort id={id('emne')} {...hode} avsender="TE" novalidate onsubmit={tilForhaandsvisningen}>
+    {#if side.smal}<Skjemasteg />{/if}
+    <Utkastkort
+      id={id('emne')}
+      {...hode}
+      avsender="TE"
+      visMerke={side.smal}
+      novalidate
+      onsubmit={tilForhaandsvisningen}
+    >
       {#snippet referanse()}
         {#if kravbrev}<span>{KRAVSKJEMA.folgerOppPaaberopelsen(kravbrev, svarbrevet)}</span>{/if}
       {/snippet}
@@ -129,10 +139,12 @@
   {/snippet}
 
   {#snippet hoeyre()}
-    <div class="stoette">
-      <div class="handling">
-        <Sendeknapp {flyt} onclick={tilForhaandsvisningen}>{HOVEDLINJER.seBrevet}</Sendeknapp>
-      </div>
+    <div class="stoette kolonnegruppe">
+      <Panelramme stegene>
+        <div class="handling">
+          <Sendeknapp {flyt} onclick={tilForhaandsvisningen}>{HOVEDLINJER.seBrevet}</Sendeknapp>
+        </div>
+      </Panelramme>
       {#if valgt}
         <section class="tidligere" aria-labelledby={id('tidligere')}>
           <h2 id={id('tidligere')}>{NYVERSJON.tidligere}</h2>
@@ -170,6 +182,7 @@
               <Brev
                 avsender={valgt.avsender}
                 brevhode={sendtBrevhode(valgt, kjernesak.journal)}
+                rammetekst={valgt.rammetekst}
                 merking={valgt.merking}
                 deresRef={valgt.deresRef}
                 dato={dato(valgt.registrert)}
@@ -191,21 +204,17 @@
 </Arbeidsflate>
 
 <style>
-  .begrunnelse,
-  .bunn {
-    padding: var(--spacing-5) var(--spacing-6);
+  /* Som seksjonene og foten i `Brevskjema`. */
+  .begrunnelse {
+    padding: var(--spacing-6) 0;
   }
   .bunn {
-    border-top: var(--rule);
+    padding: var(--spacing-3) 0 var(--spacing-4);
   }
   .handling {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2);
-    padding: var(--spacing-5);
-    background: var(--surface);
-    border: var(--rule);
-    border-radius: var(--r-kort);
   }
   /* Et langt brev ruller i rammen. */
   .stoette {

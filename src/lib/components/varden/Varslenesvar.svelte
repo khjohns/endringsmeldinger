@@ -10,11 +10,12 @@
   import { FORHOLDET } from '#kjerne/frosset/tekst.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
+    ikkeGittIBrevet,
     iKjedenTilVarslene,
     type VarseletIPosten,
     type VarsleneIVederlagskravet,
   } from '#lib/kjernesak/vederlagskrav.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Forholdsgrunn from './Forholdsgrunn.svelte';
   import Gjelderhvis from './Gjelderhvis.svelte';
@@ -34,7 +35,7 @@
   } from './kommandoer';
   import { brevMedUtsagn, brevet, standpunktene } from './lesing';
   import type { Innsigelsen } from './svarlagene';
-  import { manglene } from './svarskjema';
+  import { manglene, stilt, ubesvart, valgfri } from './svarskjema';
   import {
     grunntekst,
     SKJEMA,
@@ -79,6 +80,13 @@
       : [];
   };
   const nyeStandpunkter = $derived(nyttSvarI(utkast));
+  // Hva som stilles, er påkrevd og valgfritt for hovedvarselet og hver kravpost, lest av kjernen
+  // med de samme kontrollene som sendingen (#2840).
+  const lag = $derived(
+    kjernesak.lagPaaVarsleneIKravet(
+      (Array.isArray(utkast.svar) ? utkast.svar[0] : utkast.svar) as never
+    ) ?? null
+  );
   // OV-U32, VS-U4: det varselet og justeringen gjelder hvis, lest av kjernen også før de er
   // besvart. Som i `Varselsvar` regnes et ubesvart varsel etter § 34.3.3 som innsigelse og en
   // ubesvart justering som bestridt.
@@ -122,6 +130,13 @@
             l.standpunkt.gjelder === p.post.id
         )?.vilkaar ?? []);
 
+  // VS-U121, MM-U50: ordene i brevet med innsigelsen etter § 34.4, som `varseltekst` i kjernen.
+  const ikkeGittFoer = (post: string): boolean => {
+    const p = varslene.poster.find((x) => x.post.id === post);
+    return p?.foer?.iTide === false
+      ? ikkeGittIBrevet(u, p.foer.dokument, p.post.betegnelse)
+      : false;
+  };
   const linjer = $derived(
     nyeStandpunkter.map((l) => {
       if ('grunn' in l)
@@ -140,7 +155,14 @@
             : 'gjelder' in s
               ? s.gjelder
               : '',
-        tekst: standpunkttekst(s, true, undefined, undefined, false, false),
+        tekst: standpunkttekst(
+          s,
+          true,
+          undefined,
+          undefined,
+          false,
+          s.art === 'rettidighet' && s.iTide && ikkeGittFoer(s.gjelder)
+        ),
         lag: l.lag,
         vilkaar: l.vilkaar,
         heller: l.heller,
@@ -196,32 +218,37 @@
       {
         felt: 'poster',
         post: null,
-        tekst: varslene.poster.some(besvart)
-          ? null
-          : VARSELSVARET.manglerPost(varslene.poster.length),
+        tekst: lag?.utenPost ? VARSELSVARET.manglerPost(varslene.poster.length) : null,
       },
-      ...varslene.poster.flatMap((p) => {
-        const v = postvarselvalget(valg, p.post.id);
-        // Har BH tatt stilling til posten etter § 34.3.3, må begge spørsmålene besvares.
-        return p.hjemmel === '34.3.3' && besvart(p)
-          ? [
-              {
-                felt: `${p.post.id}-varsel`,
-                post: null,
-                tekst: varseletIPosten(valg, p) === null ? SKJEMA.manglerITide : null,
-              },
-              {
-                felt: `${p.post.id}-justering`,
-                post: null,
-                tekst: v.godtarJustering === null ? SKJEMA.manglerJustering : null,
-              },
-            ]
-          : [];
-      }),
+      ...(hovedvarselet && stilt(lag, 'hovedkrav_varslet_i_tide')
+        ? [
+            {
+              felt: 'hovedvarsel',
+              post: null,
+              tekst: ubesvart(lag, 'hovedkrav_varslet_i_tide') ? SKJEMA.manglerITide : null,
+            },
+          ]
+        : []),
+      ...varslene.poster.flatMap((p) => [
+        {
+          felt: `${p.post.id}-varsel`,
+          post: null,
+          tekst: ubesvart(lag, 'varslet_i_tide', p.post.id) ? SKJEMA.manglerITide : null,
+        },
+        {
+          felt: `${p.post.id}-justering`,
+          post: null,
+          tekst: ubesvart(lag, 'godtar_justering', p.post.id) ? SKJEMA.manglerJustering : null,
+        },
+      ]),
     ])
   );
   const foerI = (p: VarseletIPosten) =>
-    p.foer && { iTide: p.foer.iTide, brev: brevet(u, p.foer.dokument), ikkeGitt: false };
+    p.foer && {
+      iTide: p.foer.iTide,
+      brev: brevet(u, p.foer.dokument),
+      ikkeGitt: ikkeGittFoer(p.post.id),
+    };
   const virkninger: string[] = [];
   const tittel = $derived(VARSELSVARET.tittel(postenITittelen(valg, varslene.poster)));
 </script>
@@ -261,6 +288,8 @@
           }
           godtarJustering={null}
           ikkeGitt={false}
+          varselValgfri={valgfri(lag, 'hovedkrav_varslet_i_tide')}
+          varselFeil={feil(`${uid}-hovedvarsel`)}
           justeringValgfri={true}
           vis="varselet"
           ogsaa3412
@@ -320,9 +349,9 @@
             (x) => (valg.poster = { ...valg.poster, [p.post.id]: { ...v, godtarJustering: x } })
           }
           ikkeGitt={false}
-          varselValgfri={!besvart(p)}
+          varselValgfri={valgfri(lag, 'varslet_i_tide', p.post.id)}
           varselFeil={feil(`${id}-varsel`)}
-          justeringValgfri={!besvart(p)}
+          justeringValgfri={valgfri(lag, 'godtar_justering', p.post.id)}
           justeringFeil={feil(`${id}-justering`)}
           {foranVarselet}
           {foranJusteringen}
@@ -347,7 +376,7 @@
   }
   /* Med innrykket spørsmålene har (`Spoersmaal`). */
   .innledning {
-    padding: var(--spacing-5) var(--spacing-6) 0;
+    padding: var(--spacing-5) 0 0;
   }
   .feilmelding {
     margin-top: var(--spacing-2);

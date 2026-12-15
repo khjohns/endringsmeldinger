@@ -39,8 +39,17 @@ import {
   type Saken,
   type Utdypning,
 } from '../frosset/brevdeler.ts';
-import { brevmerking, lagBrevetsTitler } from '../frosset/brevtittel.ts';
-import { FORMAT_MED_BREVHODE, FORMAT_MED_BREVOPPBYGNING } from '../format/format.ts';
+import { lagBrevetsTitler } from '../frosset/brevtittel.ts';
+import { brevmerking } from '../format/brevet.ts';
+import {
+  FORMAT_MED_BREVHODE,
+  FORMAT_MED_PARTSOPPLYSNINGER,
+  FORMAT_MED_BREVOPPBYGNING,
+  FORMAT_MED_RAMMETEKST,
+} from '../format/format.ts';
+import { rammetekst } from '../frosset/brevhode.ts';
+import { norskDato } from '../frosset/brevdeler.ts';
+import { medLedeteksten } from '../frosset/tekst.ts';
 import { detSomRettes } from './rettingen.ts';
 import { sakenNaa, sakenPaaDagen, type SakenPaaDagen } from '../utledning/rettingen.ts';
 import {
@@ -50,6 +59,7 @@ import {
   erRegistrert,
   kalenderdag,
   lesJournal,
+  rammetekstI,
   registrertDato,
   standpunkterISvaret,
 } from '../format/leser.ts';
@@ -59,23 +69,27 @@ import {
   tekstSomIkkeKanLagres,
   Uforstaatt,
 } from '../format/skjema.ts';
+import { utled, utledJournal } from '../utledning/utled.ts';
 import {
-  paaberopelseFor,
   sendtFoerGjeldendeSvar,
   sendtFoerSisteKrav,
   svaretPaaForholdetPaaDagen,
-  utled,
-  utledJournal,
-  varseletFoerBrevet,
-  type Utledning,
-} from '../utledning/utled.ts';
+} from '../utledning/gjeldende.ts';
+import { paaberopelseFor } from '../utledning/predikater.ts';
+import type { Utledning } from '../utledning/typer.ts';
+import { varseletFoerBrevet } from '../utledning/varslene.ts';
 import type { Kjerne } from '../versjon.ts';
 import {
   avvis,
   type Avsnitt,
   type Avvisning,
   type Beslutningsgrunnlag,
+  type Adresse,
   type Brevhode,
+  type Partsopplysninger,
+  type Hodelinje,
+  type Rammetekst,
+  type Referansefelt,
   type Journalrad,
   type Krav,
   type Domenehendelse,
@@ -237,33 +251,36 @@ function svar(
 /**
  * Fryser brevet i hvert svar i dokumentet (MM-U9, MM-U11 (opphevet av MM-U50)). Lagene i vederlag og frist
  * flyttes ned med lagene svaret på forholdet opptar foran dem: svaret i samme dokument,
- * ellers `gjeldende`, som i brevteksten (OV-U32, OV-U33, svaret i #1199). `kravet` gir kravet
+ * ellers svaret på påberopelsen svaret viser til, på dagen `p` (`svaretPaaForholdetPaaDagen`),
+ * som i brevteksten (OV-U32, OV-U33, svaret i #1199, K7 i #2090). `kravet` gir kravet
  * svaret gjelder, og `foer` byggherrens innsigelser mot varslene i hvert spor som står før brevet
- * (`innsigelseneFoer`, `sammenfallet`).
+ * (`innsigelseneFoer`, `sammenfallet`). `lagtTil` er et brev lagt til (VS-U119).
  */
 function frysSvarene(
   svarene: Data[],
-  gjeldende: Svar | null,
+  p: SakenPaaDagen,
   paaberopelse: (s: Data) => Krav | null | undefined,
   kravet: (s: Data) => Krav | undefined,
   foer: Readonly<Record<Spor, readonly InnsigelseFoer[]>>,
-  kjerne: Kjerne
+  kjerne: Kjerne,
+  lagtTil: boolean
 ): void {
   const g = svarene.find((s) => s.spor === 'forhold');
-  let forskyvning = gjeldende
-    ? lagFraForholdet(gjeldende, gjeldende.beslutningsgrunnlag.virkninger)
-    : 0;
+  let iBrevet: number | null = null;
   if (g) {
-    const frosset = frys(g, paaberopelse(g), kjerne.regler, 0);
+    const frosset = frys(g, paaberopelse(g), kjerne.regler, 0, kravet(g), foer.forhold, lagtTil);
     g.beslutningsgrunnlag = lagret(frosset);
     const innhold = { spor: 'forhold' as const, standpunkter: standpunkterISvaret('forhold', g) };
-    forskyvning = lagFraForholdet({ ...innhold, utregning: {} }, frosset.virkninger);
+    iBrevet = lagFraForholdet({ ...innhold, utregning: {} }, frosset);
   }
-  for (const s of svarene)
-    if (s !== g)
-      s.beslutningsgrunnlag = lagret(
-        frys(s, paaberopelse(s), kjerne.regler, forskyvning, kravet(s), foer[s.spor as Spor])
-      );
+  for (const s of svarene) {
+    if (s === g) continue;
+    const f = iBrevet === null ? svaretPaaForholdetPaaDagen(p, paaberopelse(s)) : null;
+    const forskyvning = iBrevet ?? (f ? lagFraForholdet(f, f.beslutningsgrunnlag) : 0);
+    s.beslutningsgrunnlag = lagret(
+      frys(s, paaberopelse(s), kjerne.regler, forskyvning, kravet(s), foer[s.spor as Spor], lagtTil)
+    );
+  }
 }
 
 /** Innsigelsene for et dokument uten svar. */
@@ -275,18 +292,19 @@ const INGEN_INNSIGELSER: Record<Spor, readonly InnsigelseFoer[]> = {
 
 /**
  * Svarene i et brev eller en revisjon, med brevet frosset i hvert. `foer` er innsigelsene før
- * brevet, som brevteksten får de samme av.
+ * brevet, som brevteksten får de samme av, og `lagtTil` et brev lagt til.
  */
 function frosneSvar(
   svarene: Data[],
   p: SakenPaaDagen,
   kjerne: Kjerne,
-  foer: Readonly<Record<Spor, readonly InnsigelseFoer[]>>
+  foer: Readonly<Record<Spor, readonly InnsigelseFoer[]>>,
+  lagtTil: boolean
 ): Data[] {
   const u = p.saken;
   frysSvarene(
     svarene,
-    svaretPaaForholdetPaaDagen(p),
+    p,
     (s) =>
       paaberopelseFor(
         {
@@ -298,7 +316,8 @@ function frosneSvar(
       ),
     (s) => u.spor[s.spor as Spor].krav.find((k) => k.id === s.gjelder),
     foer,
-    kjerne
+    kjerne,
+    lagtTil
   );
   return svarene;
 }
@@ -330,6 +349,8 @@ export interface Sporsskriving {
    * kravpost ble gitt i, til brevteksten (VS-U113). `u` er saken før dokumentet.
    */
   varseletISvaret?(s: Svar, u: Utledning): Record<string, { betegnelse: string; krav: string }>;
+  /** Kravpostene i svaret `s` uten registrert varsel, til brevteksten (VS-U121). `u` er saken før dokumentet. */
+  utenRegistrertVarsel?(s: Svar, u: Utledning): string[];
 }
 
 /**
@@ -496,7 +517,8 @@ function dokument(
           k.svar.map((s) => svar(s, nyId, utdypninger, bygde)),
           p,
           kjerne,
-          innsigelser
+          innsigelser,
+          erRegistrering(k)
         ),
         ...henvisningTilSvaret(k, u, nyId),
         ...registrering(k, nyId, bundne),
@@ -509,7 +531,8 @@ function dokument(
           [svar(k.svar, nyId, utdypninger, bygde, foer ? undefined : k.erstatter)],
           p,
           kjerne,
-          innsigelser
+          innsigelser,
+          erRegistrering(k)
         ),
         ...henvisningTilSvaret(k, u, nyId),
         ...registrering(k, nyId, bundne),
@@ -681,16 +704,20 @@ export const laastTekst = (rad: Journalrad): string[] | null =>
 
 /** Feltene kommandoen bærer fra brevets forhåndsviste rad (MM-U58). */
 export function forhaandsvistBrev(rad: Journalrad): ForhaandsvistBrev | null {
-  const brevtekst = laastTekst(rad);
-  if (brevtekst === null) return null;
+  const avsnitt = brevtekstI(rad);
+  if (avsnitt === null) return null;
   const { brevtittel, merking, deres_ref: deresRef } = rad.data;
   const brevhode = brevhodeI(rad);
+  const ramme = rammetekstI(rad);
   return {
     brevtittel: typeof brevtittel === 'string' ? brevtittel : null,
     ...(brevhode === null ? {} : { brevhode }),
     merking: typeof merking === 'string' ? merking : null,
     deres_ref: Array.isArray(deresRef) ? deresRef : [],
-    brevtekst,
+    brevtekst: laastTekstIAvsnittene(avsnitt) ?? [],
+    ...(ramme === null
+      ? {}
+      : { rammetekst: ramme, ledetekster: avsnitt.map((a) => a.ledetekst ?? null) }),
   };
 }
 
@@ -914,7 +941,10 @@ function skriv(
         null
       );
     if (tegn) return ugyldigForm(tegn);
-    if (kjerne.format >= FORMAT_MED_BREVOPPBYGNING) {
+    if (kjerne.format >= FORMAT_MED_RAMMETEKST) {
+      data.brevtekst = brevtekst.map(medLedeteksten);
+      Object.assign(data, titler);
+    } else if (kjerne.format >= FORMAT_MED_BREVOPPBYGNING) {
       data.brevtekst = brevtekst;
       Object.assign(data, titler);
     } else {
@@ -925,18 +955,30 @@ function skriv(
       });
       if (titler.brevtittel) data.brevtittel = titler.brevtittel;
     }
-    if (kjerne.format >= FORMAT_MED_BREVHODE) data.brevhode = frysBrevhode(kontekst.brevhode);
+    const brevhode = frysBrevhode(kontekst.brevhode, kjerne.format);
+    if (kjerne.format >= FORMAT_MED_BREVHODE) data.brevhode = brevhode;
     // LV-U44: nummeret etter det høyeste i saken.
     const brevnummer = nesteBrevnummer(lest);
     data.brevnummer = brevnummer;
     // LV-U44: merkingen fryses i brevet, så en senere henvisning viser til den som
     // står på det, også om kontraktsforkortelsen endres (oppdragsgiver 04.11 i #1570). Uten
     // forkortelsen merkes brevet ikke, og leveringen avviser sendingen (S2 A i #1497).
-    if (kontekst.kontraktsforkortelse) {
-      data.merking = brevmerking(kontekst.kontraktsforkortelse, kontekst.sakskode, brevnummer);
+    const merking = kontekst.kontraktsforkortelse
+      ? brevmerking(kontekst.kontraktsforkortelse, kontekst.sakskode, brevnummer)
+      : null;
+    if (merking) {
+      data.merking = merking;
       // LV-U23, LV-U27, A-3 A i #1497: Deres ref. fryses med hodet, slik journalen står nå.
       if (deresRef.length) data.deres_ref = deresRef;
     }
+    if (kjerne.format >= FORMAT_MED_RAMMETEKST)
+      data.rammetekst = rammetekst(
+        brevhode,
+        kontekst.part,
+        merking,
+        merking ? deresRef : [],
+        norskDato(tidspunkt.toISOString())
+      );
   }
   if (sendes) {
     const avvik = tekstavvik(k, forhaandsvistBrev(rad));
@@ -976,13 +1018,45 @@ function nesteBrevnummer(lest: ReturnType<typeof lesJournal>): number {
 const likeTekstlister = (vist: string[] | undefined, laget: string[]): boolean =>
   vist !== undefined && vist.length === laget.length && laget.every((t, i) => t === vist[i]);
 
-/** LV-U88: journalraden eier en kopi av opplysningene fra konteksten. */
-function frysBrevhode(hode: Brevhode | undefined): Brevhode {
+const adressen = (a: Partial<Adresse> | null | undefined): Adresse | null =>
+  a
+    ? { adresse: a.adresse ?? null, postnummer: a.postnummer ?? null, poststed: a.poststed ?? null }
+    : null;
+
+/** Opplysningene slik de lagres, der et felt som mangler, kan være utelatt. */
+export type UfullstendigeOpplysninger = Partial<
+  Omit<Partsopplysninger, 'forretningsadresse' | 'postadresse'> & {
+    forretningsadresse: Partial<Adresse> | null;
+    postadresse: Partial<Adresse> | null;
+  }
+>;
+
+/** LV-U103: opplysningene om avsenderen, med `null` for hvert felt som mangler. */
+export const frysOpplysningene = (o: UfullstendigeOpplysninger | undefined): Partsopplysninger => ({
+  organisasjonsnummer: o?.organisasjonsnummer ?? null,
+  organisasjonsform: o?.organisasjonsform ?? null,
+  forretningsadresse: adressen(o?.forretningsadresse),
+  postadresse: adressen(o?.postadresse),
+  epost: o?.epost ?? null,
+  telefon: o?.telefon ?? null,
+});
+
+/**
+ * LV-U88: journalraden eier en kopi av opplysningene fra konteksten. Fra format 4 fryses
+ * opplysningene om avsenderen med hodet (LV-U103).
+ */
+function frysBrevhode(hode: Brevhode | undefined, format: number): Brevhode {
   return {
     prosjektnavn: hode?.prosjektnavn ?? null,
     kontraktsnavn: hode?.kontraktsnavn ?? null,
     websak_saksnummer: hode?.websak_saksnummer ?? null,
-    avsender: hode ? { ...hode.avsender } : { navn: null, organisasjon: null },
+    avsender: {
+      navn: hode?.avsender.navn ?? null,
+      organisasjon: hode?.avsender.organisasjon ?? null,
+      ...(format >= FORMAT_MED_PARTSOPPLYSNINGER
+        ? { opplysninger: frysOpplysningene(hode?.avsender.opplysninger) }
+        : {}),
+    },
     mottaker: hode ? { ...hode.mottaker } : { navn: null, stilling: null, organisasjon: null },
     kopi: hode?.kopi.map((mottaker) => ({ ...mottaker })) ?? [],
   };
@@ -1016,6 +1090,42 @@ function tekstavvik(
   const hode = avvikIBrevhodet(vist.brevhode, laget.brevhode);
   if (hode) return avvik(hode);
   if (!likeTekstlister(vist.brevtekst, laget.brevtekst)) return avvik('Brevteksten');
+  if (laget.rammetekst) {
+    const ramme = avvikIRammeteksten(vist.rammetekst, laget.rammetekst);
+    if (ramme) return avvik(ramme);
+    if (!likeLedetekster(vist.ledetekster, laget.ledetekster ?? [])) return avvik('Ledetekstene');
+  } else if (vist.rammetekst !== undefined || vist.ledetekster !== undefined)
+    return avvik('Ordene rundt brevteksten');
+  return null;
+}
+
+const likeLedetekster = (vist: (string | null)[] | undefined, laget: (string | null)[]) =>
+  vist !== undefined && vist.length === laget.length && laget.every((t, i) => t === vist[i]);
+
+const likeHodelinjer = (vist: Hodelinje[], laget: Hodelinje[]) =>
+  vist.length === laget.length &&
+  laget.every((l, i) => l.tekst === vist[i].tekst && !!l.dempet === !!vist[i].dempet);
+
+const likeReferansefelt = (vist: Referansefelt | null, laget: Referansefelt | null) =>
+  vist === null || laget === null
+    ? vist === laget
+    : vist.etikett === laget.etikett && likeTekstlister(vist.verdier, laget.verdier);
+
+/**
+ * Delen av ordene rundt brevteksten som avviker (MM-U58, LV-U100). Datoen settes når brevet
+ * sendes og sammenliknes ikke.
+ */
+function avvikIRammeteksten(vist: Rammetekst | undefined, laget: Rammetekst): string | null {
+  if (!vist) return 'Ordene rundt brevteksten';
+  if (!likeHodelinjer(vist.avsender, laget.avsender)) return 'Avsenderen i brevhodet';
+  if (!likeHodelinjer(vist.mottaker, laget.mottaker)) return 'Mottakeren i brevhodet';
+  if (!likeReferansefelt(vist.deres, laget.deres)) return 'Deres ref.';
+  if (!likeReferansefelt(vist.vaar, laget.vaar)) return 'Vår ref.';
+  if (vist.dato.etikett !== laget.dato.etikett) return 'Datofeltet';
+  if (vist.prosjekt !== laget.prosjekt) return 'Prosjektlinjen';
+  if (vist.hilsen !== laget.hilsen) return 'Hilsenen';
+  if (!likeTekstlister(vist.underskrift, laget.underskrift)) return 'Underskriften';
+  if (!likeReferansefelt(vist.kopi, laget.kopi)) return 'Kopilisten';
   return null;
 }
 
@@ -1027,6 +1137,11 @@ function avvikIBrevhodet(vist: Brevhode | undefined, laget: Brevhode | undefined
   if (vist.websak_saksnummer !== laget.websak_saksnummer) return 'Saksnummeret i Websak';
   if (vist.avsender.navn !== laget.avsender.navn) return 'Avsenderens navn';
   if (vist.avsender.organisasjon !== laget.avsender.organisasjon) return 'Avsenderens organisasjon';
+  // LV-U103: opplysningene sammenliknes når kjernen fryser dem, fra format 4. I et eldre format
+  // fryses de ikke, og det serveren viste, står ikke i brevet.
+  const [vistO, lagetO] = [vist.avsender.opplysninger, laget.avsender.opplysninger];
+  if (lagetO && (!vistO || JSON.stringify(frysOpplysningene(vistO)) !== JSON.stringify(lagetO)))
+    return 'Opplysningene om avsenderen';
   if (vist.mottaker.navn !== laget.mottaker.navn) return 'Mottakerens navn';
   if (vist.mottaker.stilling !== laget.mottaker.stilling) return 'Mottakerens stilling';
   if (vist.mottaker.organisasjon !== laget.mottaker.organisasjon) return 'Mottakerens organisasjon';
@@ -1107,6 +1222,9 @@ function brevtekstFor(
           Object.entries(iSporet(SKRIVING, s.spor).varseletISvaret?.(s, u) ?? {})
         )
       ),
+      utenRegistrertVarsel: ny.dokument.svar.flatMap(
+        (s) => iSporet(SKRIVING, s.spor).utenRegistrertVarsel?.(s, u) ?? []
+      ),
       // Varslene for sporene brevet har krav i, som kravteksten viser til.
       varsletFoer: Object.fromEntries(
         (['33.4', '34.1.2', '34.1.3'] as const)
@@ -1160,10 +1278,11 @@ export function frysBrev(rad: Journalrad, foer: Journalrad[], kjerne: Kjerne): v
   const p = sakenPaaDagen(utledJournal(foer, kjerne), dag);
   frysSvarene(
     (rad.data.svar ?? []) as Data[],
-    svaretPaaForholdetPaaDagen(p),
+    p,
     (s) => paaberopelse.find((k) => k.id === (s.spor === 'forhold' ? s.gjelder : s.paaberopelse)),
     (s) => kravene.find((k) => k.id === s.gjelder),
     innsigelseneISporene(p),
-    kjerne
+    kjerne,
+    erRegistrert((rad.data.opplysninger ?? []) as Opplysning[])
   );
 }

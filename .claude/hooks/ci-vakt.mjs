@@ -19,7 +19,7 @@ const LOGGER_I_BASH = [
 ];
 
 /** Grunnen til at kallet avvises, eller null. */
-export function vurder({ tool_name: verktoy, tool_input: inn = {}, agent_type }) {
+function vurder({ tool_name: verktoy, tool_input: inn = {}, agent_type }) {
   if (agent_type) return null;
   if (LOGGER_OG_KJOERINGER.has(verktoy)) return 'Loggene og kjøringene i CI';
   if (verktoy === 'mcp__github__pull_request_read' && SJEKKENE_I_PR.has(inn.method))

@@ -13,7 +13,6 @@
  * virusskanning (arbeidsvalg 5 i #790).
  */
 
-import { createHash } from 'node:crypto';
 import type { IncomingMessage } from 'node:http';
 import {
   medSide,
@@ -25,7 +24,7 @@ import {
   type Svar,
 } from './rutetyper.ts';
 import { Nektet, sesjonskontekst, type Kontraktstilgang } from './autorisasjon.ts';
-import { lagret, lesInntil } from './inngang.ts';
+import { feilsvar, lagret, lesInntil } from './inngang.ts';
 import {
   BLOKKERT,
   feilnummer,
@@ -38,6 +37,7 @@ import {
   type Pool,
 } from './datalag.ts';
 import { tegnSomIkkeKanVises, ulagringsbarTekst } from '../kjerne/format/skjema.ts';
+import { sha256 } from './sjekksum.ts';
 
 /** Under grensen i Python (arbeidsvalg 5 i #790); `stoerrelse` i tabellen har samme grense. */
 export const STOERSTE_VEDLEGG = 15 * 1024 * 1024;
@@ -143,10 +143,6 @@ export function innholdsfeil(filnavn: string, innhold: Buffer): string | null {
   return null;
 }
 
-const feilsvar = (status: number, error: string, message: string): Svar => [
-  status,
-  { success: false, error, message },
-];
 const finnesIkke = () => feilsvar(404, 'VEDLEGG_FINNES_IKKE', 'Vedlegget finnes ikke i saken.');
 const UTEN_TEAM_MELDING =
   'Du må være med i nøyaktig ett team på din side i prosjektet for å bruke vedlegg.';
@@ -188,7 +184,7 @@ function kontrollertFil(fil: Fil): { filnavn: string; sum: string } | Svar {
   if (!fil.innhold.length) return feilsvar(400, 'TOM_FIL', 'Filen er tom.');
   const galt = innholdsfeil(filnavn, fil.innhold);
   if (galt) return feilsvar(400, 'UGYLDIG_INNHOLD', galt);
-  return { filnavn, sum: createHash('sha256').update(fil.innhold).digest('hex') };
+  return { filnavn, sum: sha256(fil.innhold) };
 }
 
 async function lastOpp(f: Forespoersel, avh: Required<Avhengigheter>): Promise<Svar> {
@@ -241,18 +237,22 @@ export async function vedleggISaken(datalag: Pool, k: Kontekst, sakId: string): 
  * `filename` som ASCII-reserve etter RFC 6266, 4.3, for en klient som ikke leser
  * `filename*`: aksentene tas bort, og andre tegn utenfor ASCII blir `_` (#815 punkt 4).
  */
-export const asciiReserve = (navn: string) =>
+const asciiReserve = (navn: string) =>
   navn
     .normalize('NFKD')
     .replace(/\p{M}/gu, '')
     .replace(/[^\x20-\x7e]|["\\]/g, '_');
 
 /** `filename*` etter RFC 8187: `encodeURIComponent` lar `'()*` stå, men de er ikke attr-char. */
-export const attrTegn = (navn: string) =>
+const attrTegn = (navn: string) =>
   encodeURIComponent(navn).replace(
     /['()*]/g,
     (t) => `%${t.charCodeAt(0).toString(16).toUpperCase()}`
   );
+
+/** Hodet `Content-Disposition` for nedlasting av en fil med navnet, med reserve etter RFC 6266. */
+export const innholdsdisposisjon = (navn: string) =>
+  `attachment; filename="${asciiReserve(navn)}"; filename*=UTF-8''${attrTegn(navn)}`;
 
 /** Vedlegg-ID-en fra stien med små bokstaver, eller `null` når den ikke er en UUID (#815 punkt 3). */
 const vedleggId = (f: { ressurs: string | null }): string | null => {
@@ -291,9 +291,8 @@ export async function vedleggsfil(
     rad.innhold,
     {
       'content-type': 'application/octet-stream',
-      'content-disposition': `attachment; filename="${asciiReserve(rad.filnavn)}"; filename*=UTF-8''${attrTegn(rad.filnavn)}`,
+      'content-disposition': innholdsdisposisjon(rad.filnavn),
       'x-content-type-options': 'nosniff',
-      'cache-control': 'no-store',
     },
   ];
 }

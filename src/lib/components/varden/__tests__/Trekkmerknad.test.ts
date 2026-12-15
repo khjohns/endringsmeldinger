@@ -7,7 +7,7 @@ import { cleanup, render, screen } from '@testing-library/svelte';
 import { minnebane } from '#kjerne/tester/bane.ts';
 import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { betegnelse } from '#kjerne/utledning/visning.ts';
 import Vederlagsoversikt from '#lib/components/varden/Vederlagsoversikt.svelte';
 import Fristoversikt from '#lib/components/varden/Fristoversikt.svelte';

@@ -16,7 +16,7 @@ import Forholdssvar from '#lib/components/varden/Forholdssvar.svelte';
 import Korrespondanseskjema from '#lib/components/varden/Korrespondanseskjema.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import type { Korrespondansevalg } from '#lib/components/varden/korrespondansen.ts';
-import { FORHOLDSSVAR, LEGG_TIL, SAKEN } from '#lib/components/varden/tekster/index.ts';
+import { FORHOLDSSVAR, LEGG_TIL, SAKEN, SKJEMA } from '#lib/components/varden/tekster/index.ts';
 
 async function saken(punkt: string, part: Part) {
   const demosak = lagDemosak(finnForloep('BF-49')!, punkt, part);
@@ -229,9 +229,15 @@ describe('varselet i et eldre krav (U-15, D-15, OV-U120)', () => {
     expect(omVarselet()).toHaveLength(1);
   });
 
-  it('tråden sier ved det eldre kravet at det er varselet for posten', async () => {
+  it('høyre kolonne sier ved det eldre kravet at det er varselet for posten, og raden sier det ikke', async () => {
     const { kjernesak } = await saken('bh-svarer-etter-det-eldre-kravet', 'BH');
     render(Vardensak, { kjernesak, spor: 'vederlag' });
+    // Innholdet står i høyre kolonne, ikke i raden (system.md, «Brevtråden, versjon 3», U-16 i BF-49).
+    const tittelen = await screen.findByRole('button', {
+      name: /^Krav om justerte enhetspriser for pelingen/,
+    });
+    await fireEvent.click(tittelen);
+    expect(tittelen.closest('li')).not.toHaveTextContent('Varselet for P1');
     expect(
       await screen.findByText('Varselet for P1 ble gitt med dette kravet.')
     ).toBeInTheDocument();
@@ -344,6 +350,24 @@ describe('byggherrens egen endringsordre lagt til som svar på forholdet (U-13, 
     });
     return { sendt, lagtTil: () => lagtTil };
   }
+
+  it('«Svaret sier ikke noe om varselet» sender svaret uten standpunkt til varselet etter punkt 32.2, og kjernen legger det til (VS-U119)', async () => {
+    const { sendt, lagtTil } = await forholdssvaret();
+    await radio(LEGG_TIL.tausOmVarselet);
+    await radio(FORHOLDSSVAR.avslaarEndringsordre);
+    await leggTil();
+    await vi.waitFor(() => expect(lagtTil()).toBe(true));
+    const svaret = (sendt[0] as { svar: { vurderinger: Record<string, unknown> } }).svar;
+    expect(svaret.vurderinger).not.toHaveProperty('grunnlag_varslet_i_tide');
+  });
+
+  it('punktet om varselet i oversikten over svaret er besvart med valget «Svaret sier ikke noe om varselet» (VS-U119, U-7 i BF-49)', async () => {
+    await forholdssvaret();
+    const ubesvart = () => screen.queryAllByText(SKJEMA.ikkeBesvart).length;
+    const foer = ubesvart();
+    await radio(LEGG_TIL.tausOmVarselet);
+    expect(ubesvart()).toBe(foer - 1);
+  });
 
   it('valget står bare med standpunktet «godkjent», og sendes som et nytt svar med endringsordren', async () => {
     const { sendt, lagtTil } = await forholdssvaret();

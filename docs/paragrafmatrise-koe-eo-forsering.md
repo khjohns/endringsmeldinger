@@ -200,14 +200,14 @@ endringsordre og forsering, etter [OV-U1](plans/vedtak.md#ov-u1).
 - **Kjernen i dag:** bygget. `GRUNNLAGSRESULTATER`, `gyldigeResultater` og `erByggherrensPaalegg` i
   [`regler/forhold.ts`](../kjerne/regler/forhold.ts); `sammenfall` i
   beslutningsgrunnlaget; `endringsordre` i `Utledning` i
-  [`utled.ts`](../kjerne/utledning/utled.ts) med opplysningen `endringsordre`;
+  [`utledning/typer.ts`](../kjerne/utledning/typer.ts) med opplysningen `endringsordre`;
   `FRAFALL_KAN_IKKE_GODTAS` og `GRUNNLAG_AVVIST` i
   [`forutsetninger.ts`](../kjerne/kommandoer/forutsetninger.ts). KA-U16 og KA-U20 er
   bygget med merkingen `kan_ikke_uttrykkes` (se «Kravversjon, aksept og enighet»): en
   merking sperrer ikke trekket
   ([OV-U7](plans/vedtak.md#ov-u7), #587). En hendelse som strider mot enigheten, leses etter
   [MM-U18](plans/vedtak.md#mm-u18) (`strid` i
-  [`utled.ts`](../kjerne/utledning/utled.ts), #326).
+  [`registreringen.ts`](../kjerne/utledning/registreringen.ts), #326).
 
 ### § 32.3 annet ledd — passivitet
 
@@ -733,7 +733,7 @@ visning ikke fremstiller et trekk som at utførelsesplikten er bortfalt.
   TFR-06 (23.09).
 - **Kjernen i dag:** bygget for registrering og visning. Utsagnene `innsigelse`
   og `protest` i [`typer.ts`](../kjerne/typer.ts), kommandoene, og lesereglene i
-  [`utled.ts`](../kjerne/utledning/utled.ts): en innsigelse gjelder et varsel, krav eller
+  [`kontroller.ts`](../kjerne/utledning/kontroller.ts): en innsigelse gjelder et varsel, krav eller
   svar fra motparten, og en protest gjelder motpartens innsigelse, en påberopelse i et
   svar eller et dokument (MP-U6). En egen innsigelse er en påberopelse etter én
   bestemmelse bare mot varselet etter § 33.4 og TEs varsel etter § 32.2, som er
@@ -878,8 +878,8 @@ visning ikke fremstiller et trekk som at utførelsesplikten er bortfalt.
   - [B-10](plans/vedtak.md#b-10) med [MM-U15](plans/vedtak.md#mm-u15)–[MM-U17](plans/vedtak.md#mm-u17).
 - **Kjernen i dag:** bygget for aksept, sammenfall, betinget og virksom enighet,
   «avklart», trekk, revisjon, kravene avgjort og saker som ikke er forstått
-  (`Enighet`, `enighetensVirkning`, `kraveneErAvgjort` i
-  [`utled.ts`](../kjerne/utledning/utled.ts); `lesJournal` i [`leser.ts`](../kjerne/format/leser.ts)).
+  (`Enighet` i [`utledning/typer.ts`](../kjerne/utledning/typer.ts), `enighetensVirkning` og `kraveneErAvgjort` i
+  [`predikater.ts`](../kjerne/utledning/predikater.ts); `lesJournal` i [`leser.ts`](../kjerne/format/leser.ts)).
   Kommandoen `ingen_krav` er bygget (KA-U12, KA-U15, KA-U17), uten fritekst (KA-U22).
   KA-U16 og KA-U20: opplysningen `kan_ikke_uttrykkes` med sporene den gjelder, i det
   registrerte brevet eller senere fra en av partene, og utsagnet `avklaring` fra

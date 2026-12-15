@@ -23,7 +23,6 @@ import { loggFeil } from './logg.ts';
 import type { Kontraktsteam } from './autorisasjon.ts';
 import type { Registrertfrist } from '../kjerne/spor/frist/format.ts';
 import { lesKontraktsfrister } from './kontraktsfrister.ts';
-import { createHash } from 'node:crypto';
 import type { Vedleggsoppslag } from '../kjerne/kommandoer/skriving.ts';
 import type { Journalrad, Vedlegg } from '../kjerne/typer.ts';
 import {
@@ -47,7 +46,7 @@ import {
   type Kontekst,
   type Pool,
 } from './datalag.ts';
-import { sjekksum } from './sjekksum.ts';
+import { sha256, sjekksum } from './sjekksum.ts';
 import {
   IngenLeveringsmaal,
   lesJournal,
@@ -253,11 +252,11 @@ export function kontraktsteamSomJson(kontraktsteam: Kontraktsteam): string {
 }
 
 /**
- * Topicen en sak opprettes fra (KT-U6), med ID-ene i formen 8-4-4-4-12. Saken kobles til
- * den i transaksjonen, og ingen ny topic lages.
+ * Topicen en sak opprettes fra (KT-U6), med ID-ene i formen 8-4-4-4-12, og Catenda-prosjektet
+ * fra webhooken. Saken kobles til den i transaksjonen, og ingen ny topic lages.
  */
 export interface Opprettelsesvalg {
-  topic?: { board: string; topic: string; nummer: number | null };
+  topic?: { catendaProsjekt: string; board: string; topic: string; nummer: number | null };
 }
 
 /**
@@ -318,6 +317,7 @@ export async function opprettSak<A>(
         .input('catenda_board_id', sql.NVarChar(100), topic?.board ?? null)
         .input('catenda_topic_id', sql.NVarChar(100), topic?.topic ?? null)
         .input('catenda_topic_nummer', sql.Int, topic?.nummer ?? null)
+        .input('catenda_prosjekt_id', sql.UniqueIdentifier, topic?.catendaProsjekt ?? null)
         .input('kontraktsteam', sql.NVarChar(sql.MAX), kontraktsteamSomJson(kontekst.kontraktsteam))
         .output('sak_id', sql.NVarChar(36))
         .output('event_id', sql.NVarChar(36))
@@ -766,7 +766,7 @@ async function skrivOgBind(
  * rad per kommando-ID (`kvittering_pk`), og handlingens ID har påberopelsen. ID-en er en
  * UUID av versjon 8 fra SHA-256 av handlingens ID, så et nytt forsøk får den samme.
  */
-export function varseletsKommandoId(handlingensId: string): string {
+function varseletsKommandoId(handlingensId: string): string {
   return avledetId(`varsel_32_2:${handlingensId}`);
 }
 
@@ -774,12 +774,12 @@ export function varseletsKommandoId(handlingensId: string): string {
  * Kommando-ID-en rad nummer `nr` i en handling med flere rader kvitteres under, når den ikke
  * er den siste (VS-U53). Laget som `varseletsKommandoId`, så et nytt forsøk får den samme.
  */
-export function radensKommandoId(handlingensId: string, nr: number): string {
+function radensKommandoId(handlingensId: string, nr: number): string {
   return avledetId(`rad_${nr}:${handlingensId}`);
 }
 
 function avledetId(grunnlag: string): string {
-  const h = createHash('sha256').update(grunnlag).digest('hex');
+  const h = sha256(grunnlag);
   const variant = ((parseInt(h[16], 16) & 0x3) | 0x8).toString(16);
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-8${h.slice(13, 16)}-${variant}${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }

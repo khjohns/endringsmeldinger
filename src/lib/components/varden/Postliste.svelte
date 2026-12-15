@@ -79,8 +79,19 @@
     const p = poster.find((rad) => rad.id === aapen);
     if (!p || (await kanLukkes(p))) await aapne(id);
   }
+  const ubesvart = (p: P) => leselinje(p).length === 0;
+  /** Neste ubesvarte post etter `p`, rundt lista (#2862). */
+  function nesteUbesvarte(p: P) {
+    const indeks = poster.findIndex((x) => x.id === p.id);
+    return [...poster.slice(indeks + 1), ...poster.slice(0, indeks)].find(ubesvart);
+  }
   async function lukk(p: P) {
     if (!(await kanLukkes(p))) return;
+    const neste = ubesvart(p) ? undefined : nesteUbesvarte(p);
+    if (neste) {
+      await aapne(neste.id);
+      return;
+    }
     valgt = '';
     await fokuser(() => document.getElementById(`${prefiks}-endre-${p.id}`));
   }
@@ -111,7 +122,7 @@
 {/if}
 <ul class="poster" class:flere>
   {#each poster as p (p.id)}
-    <li class="post" id={`${prefiks}-post-${p.id}`} class:aapen={aapen === p.id}>
+    <li class="post" id={`${prefiks}-post-${p.id}`} class:aapen-post={flere && aapen === p.id}>
       {#if aapen === p.id}
         <div class="posthode">
           {@render tittel(p, !flere)}
@@ -120,7 +131,7 @@
         {@render valgene(p)}
         {#if flere}
           <div class="postfot">
-            <Knapp onclick={() => lukk(p)}>{SKJEMA.ferdig}</Knapp>
+            <Knapp variant="primaer" onclick={() => lukk(p)}>{SKJEMA.ferdig}</Knapp>
           </div>
         {/if}
       {:else}
@@ -145,6 +156,7 @@
           <Knapp
             variant="lenke"
             kompakt
+            dempet={lest.length > 0}
             id={`${prefiks}-endre-${p.id}`}
             aria-label={lest.length ? SKJEMA.endrePost(navn(p)) : SKJEMA.svarPaaPost(navn(p))}
             onclick={() => aapneFraRad(p.id)}>{lest.length ? SKJEMA.endre : SKJEMA.svarPaa}</Knapp
@@ -163,7 +175,7 @@
     padding: 0;
     list-style: none;
   }
-  .poster.flere > .post {
+  .poster.flere > .post:not(.aapen-post) {
     border-bottom: var(--rule);
   }
   .post {
@@ -171,17 +183,8 @@
     flex-direction: column;
     gap: var(--spacing-3);
   }
-  /* Den åpne posten er innfelt, uten strek, som i kravskjemaene: streken står ved spørsmålet som
-     venter (#2702, #2709). */
-  .poster.flere > .post.aapen {
-    margin-block: var(--spacing-2);
-    padding: var(--spacing-4);
-    border-bottom: 0;
-    background: var(--surface-inset);
-    border-radius: var(--r-innfelt);
-  }
   h4 {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--ink);
   }
@@ -242,10 +245,6 @@
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-  /* «Ferdig» står til venstre, som i kravskjemaene (#2705). */
-  .postfot {
-    display: flex;
   }
   /* Smalt står posten og kravet over svaret, og overskriftene faller bort. */
   @media (max-width: 640px) {

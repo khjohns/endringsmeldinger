@@ -16,7 +16,9 @@ import { formfeil, vedleggI, type Kommando } from '../kommandoer/kommando.ts';
 import { lesJournal, standpunkterISvaret } from '../format/leser.ts';
 import { BESLUTNINGSGRUNNLAG } from '../format/format.ts';
 import { feilI, Uforstaatt } from '../format/skjema.ts';
-import { standpunktetErSubsidiaert, utled, type Utledning } from '../utledning/utled.ts';
+import { utled } from '../utledning/utled.ts';
+import { standpunktetErSubsidiaert } from '../utledning/predikater.ts';
+import type { Utledning } from '../utledning/typer.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import {
   beregnVederlag,
@@ -451,6 +453,7 @@ describe('lesereglene for referansene (4.2)', () => {
         { gjelder: u.id, laast: 'Byggherren viser til brevet:', utdypning: 'Teksten.' },
       ];
       rad.data.brevhode = brevhode;
+      rad.format = 2;
       return rad;
     };
     const kontroll = structuredClone(rader);
@@ -2572,7 +2575,7 @@ describe('forskyvningen fra forholdet i linjen (OV-U32, OV-U33, #1199)', () => {
     // tabellen, i kolonnen for andre lag.
     expect(brevtekst).toContain(LAGENE.etterForholdet());
     expect(brevtekst).toContain(
-      'Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.'
+      'Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som ellers fremgår av svaret i dette brevet.'
     );
     expect(brevtekst).toContain('Godkjent subsidiært');
     expect(brevtekst).not.toContain('Byggherren godkjenner 60');

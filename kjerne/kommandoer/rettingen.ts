@@ -6,7 +6,7 @@
 
 import { dokumenterI, erRegistrert } from '../format/leser.ts';
 import { avvis, SPOR, type Avvisning, type Krav, type Spor, type Varselhjemmel } from '../typer.ts';
-import type { Utledning } from '../utledning/utled.ts';
+import type { Utledning } from '../utledning/typer.ts';
 
 /** Varselet eller kravet en retting gjelder, med hjemmelen for et varsel. */
 export type DetSomRettes =

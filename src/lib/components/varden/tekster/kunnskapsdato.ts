@@ -22,7 +22,7 @@ export const KUNNSKAPSDATO = haerdet({
     'Totalentreprenøren har ikke oppgitt når utgiftene ved nedsatt produktivitet eller forstyrrelser på annet arbeid ble kjent.',
   endrer: (forrige: Opplysningen | null) =>
     forrige
-      ? `Endrer ${dato(forrige.dato)}, oppgitt i ${brevref(forrige.brev)}.`
+      ? `Endrer datoen i ${brevref(forrige.brev)}, som var ${dato(forrige.dato)}.`
       : 'Datoen var ikke oppgitt før.',
   endretI: (b: Brevref) => `Endret i ${brevref(b)}.`,
   /** Ved varselet uten datoen, når TE har oppgitt den i et eget brev senere (U-7). */
@@ -40,10 +40,10 @@ export const KUNNSKAPSDATO = haerdet({
         ? `Svaret i ${brevref(svar)} endres ikke. Byggherren kan ta stilling til datoen i et senere svar.`
         : null,
   /** U-8: TEs siste opplysning da svaret ble sendt, når TE har oppgitt en ny dato etter det. */
-  vedSvaret: (o: Opplysningen | null) =>
+  vedSvaret: (o: Opplysningen | null, senere: Brevref) =>
     o
-      ? `Da svaret ble sendt, var totalentreprenørens siste opplysning at utgiftene ble kjent ${dato(o.dato)}, oppgitt i ${brevref(o.brev)}.`
-      : 'Da svaret ble sendt, hadde totalentreprenøren ikke oppgitt når utgiftene ble kjent.',
+      ? `Da byggherren sendte svaret, hadde totalentreprenøren oppgitt ${dato(o.dato)} som datoen utgiftene ble kjent (${brevref(o.brev)}). Totalentreprenøren endret datoen i ${brevref(senere)}.`
+      : `Da byggherren sendte svaret, hadde totalentreprenøren ikke oppgitt når utgiftene ble kjent. Totalentreprenøren oppga datoen i ${brevref(senere)}.`,
 
   // Svarskjemaet (U-9).
   stoettetittel: 'Varselet etter punkt 34.1.3',

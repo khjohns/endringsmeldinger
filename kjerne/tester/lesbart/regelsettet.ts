@@ -71,6 +71,8 @@ export const REGELSETTET: Lesbar[] = [
   // Svaret per post (#1663, 2a-1b): kravposten med `gjelder`, de særskilte med `saerskilt`.
   ['Vederlagssvar', 'regelsett', 'hovedkategori poster'],
   ['Vederlagssvar', 'utsagn', 'varslet_i_tide'],
+  // VS-U119: varslene for hele kravet et svar lagt til kan la være å si noe om.
+  ['Vederlagssvar', 'utsagn', 'kan_tie_om'],
   ['Postbeloep', 'regelsett', 'krevd'],
   ['Postbeloep', 'utsagn', 'vurdering godkjent_beloep'],
   ['Kravpostsvar', 'relasjon', 'gjelder'],
@@ -78,6 +80,8 @@ export const REGELSETTET: Lesbar[] = [
   ['Kravpostsvar.beregningsregel', 'utsagn', 'varselForSent justering'],
   ['Produktivitetssvar', 'regelsett', 'saerskilt'],
   ['Produktivitetssvar', 'utsagn', 'varslet_i_tide begrenset_beloep aksepterer'],
+  // VS-U120: påberopelsen etter § 34.1.3 i et svar før, som et svar lagt til leses med.
+  ['Produktivitetssvar', 'utsagn', 'paaberopt_foer'],
   ['RiggOgDriftsvar', 'utsagn', 'varslet_i_tide'],
   ['Postresultat', 'regelsett', 'post krevd lag'],
   // Arbeidsvalg 1 i spørsmålsfila 09.11 for #1663: lagene i sporet og beløpet i hvert.

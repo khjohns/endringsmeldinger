@@ -122,7 +122,7 @@ describe('følgen står i samme setning som påberopelsen (LV-U98 punkt 1 og 2, 
         );
         return svarbrev(s, vederlagssvar(s, { P1: { aksepterer: true, varslet_i_tide: false } }));
       },
-      'varselet om regningsarbeid for P1 ikke ble gitt eller kom for sent (NS 8407 punkt 34.4)',
+      'varselet om regningsarbeid for P1 kom for sent (NS 8407 punkt 34.4)',
     ],
   ] as const)(
     'etter punkt %s står følgen etter påberopelsen, med hjemmelen sist i parentes (V8)',
@@ -168,7 +168,7 @@ describe('lagene står i teksten i svaret på kravet (LV-U98 punkt 4, LV-U85 pun
     );
     expect(tekst).toContain(`${LAGENE.ikkeGrunnlag} ${LAGENE.etterForholdet()}`);
     expect(tekst).toContain(
-      `Byggherren gjør videre gjeldende at varselet om vederlagsjustering i kravet kom for sent (NS 8407 punkt 34.1.2), og ${FOELGEN['34.1.2'](true)}.`
+      `Byggherren gjør videre gjeldende at varselet om vederlagsjustering i kravet kom for sent (punkt 34.1.2), og ${FOELGEN['34.1.2'](true)}.`
     );
     expect(tekst).toContain(LAGENE.derfor({ videre: true }));
     // V13: ingen lagslinjer i svaret på kravet.

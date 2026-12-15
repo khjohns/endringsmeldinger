@@ -219,8 +219,21 @@ describe('svaret bare på varslene i vederlagskravet, per kravpost (VS-U96 punkt
     await seBrevet();
     expect(sendt).toHaveLength(0);
     expect(
-      screen.getByRole('link', { name: 'Velg om du godtar justeringen av enhetsprisene.' })
+      screen.queryByRole('link', { name: 'Velg om du godtar justeringen av enhetsprisene.' })
+    ).not.toBeNull();
+  });
+
+  it('med bare justeringen besvart for posten etter punkt 34.3.3 kan svaret sendes, og varselet for posten er valgfritt (VS-U57, #2840)', async () => {
+    const sendt = await skjemaet(medVederlagskravet());
+    await fireEvent.click(posten('P2').getByRole('radio', { name: 'Godtar justeringen' }));
+    expect(
+      within(posten('P2').getByRole('group', { name: /Varselet om justering/ })).getByText(
+        'Valgfri'
+      )
     ).toBeInTheDocument();
+    await seBrevet();
+    expect(sendt).toHaveLength(1);
+    expect(screen.queryByRole('link', { name: 'Velg om varselet kom i tide.' })).toBeNull();
   });
 
   it('et nytt svar erstatter det forrige og gjentar innsigelsen for posten (VS-U96 punkt 33, 34 og 38)', async () => {

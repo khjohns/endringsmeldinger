@@ -401,7 +401,15 @@ async function tilbakekall(
   const navn = sesjonsnavn();
   const naa = avh.tidspunkt();
   const ryddForsoek = kapsel(`${navn}${leverandoer.kapselsuffiks}`, '', 0, naa);
-  const mislyktes = omdiriger(`${innlogging.frontend}/login?error=login_failed`, [ryddForsoek]);
+  const mislyktesTil = (retursti: string) =>
+    omdiriger(
+      `${innlogging.frontend}/login?error=login_failed${
+        retursti === '/' ? '' : `&return_to=${encodeURIComponent(retursti)}`
+      }`,
+      [ryddForsoek]
+    );
+  // Uten et gyldig forsøk er returstien ukjent; med forsøket står den med i `/login` (#2978).
+  let mislyktes = mislyktesTil('/');
   let grunn: Innloggingsavvisning = 'utilgjengelig';
   try {
     const state = url.searchParams.getAll('state');
@@ -415,13 +423,15 @@ async function tilbakekall(
       await avvis('ugyldig_forsoek');
       return mislyktes;
     }
+    // Basen gir den lagrede stien tilbake uten ny kontroll.
+    const trygg = tryggRetursti(retursti);
+    mislyktes = mislyktesTil(trygg);
     if (url.searchParams.get('error') || kode.length !== 1 || !kode[0]) {
       await avvis(url.searchParams.get('error') ? 'leverandoer_avviste' : 'kode_mangler');
       return mislyktes;
     }
-    // Basen gir den lagrede stien tilbake uten ny kontroll.
     const innlogget = (token: string) =>
-      omdiriger(`${innlogging.frontend}${tryggRetursti(retursti)}`, [
+      omdiriger(`${innlogging.frontend}${trygg}`, [
         kapsel(navn, token, sesjonsvarighet().levetid, naa),
         ryddForsoek,
       ]);

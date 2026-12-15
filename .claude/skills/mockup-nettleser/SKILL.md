@@ -11,9 +11,11 @@ Hvert verktøy har sin egen fil. Les bare den oppgaven trenger:
 | --- | --- |
 | Kjøre et brukerforløp eller en testsak mot TS-serveren og testbasen, med innlogging | [`saksruta.md`](saksruta.md) |
 | Drive brukerforløpene i Varden mot en journal i minnet | [`demoruta.md`](demoruta.md) |
+| Kjøre lokal prøve ende til ende mot ekte Catenda med `catenda-ui.mjs` | [`catenda-ui.md`](catenda-ui.md) |
 | Forprøve en HTML-skisse av et nytt mønster | [`prototype.md`](prototype.md) |
 | Legge skjermbilder i en PR | [`skjermbilder.md`](skjermbilder.md) |
 | Kjøre axe for WCAG 2.1 A og AA | [`uu.md`](uu.md) |
+| Drive Catendas nettklient under prøven ende til ende, bare lokalt (#2668) | Oppskriften øverst i `catenda-ui.mjs` |
 
 Under står det som er felles for verktøyene.
 
@@ -35,26 +37,27 @@ Bruk den globale playwright-pakken (`npm root -g`), ikke `npm i playwright`.
 Den globale er låst til nettleserne i `PLAYWRIGHT_BROWSERS_PATH`
 (`/opt/pw-browsers`); en nyere versjon leter etter en revisjon som ikke finnes,
 og `launch()` feiler med «Executable doesn't exist». Kjør aldri
-`playwright install`. Skriptet laster pakken med `createRequire` fra den
-globale mappa, fordi `import` ikke leser `NODE_PATH`, og stopper med en tydelig
-melding hvis revisjonen ikke finnes.
+`playwright install`. Skriptene laster pakken med `createRequire` fra den
+globale mappa, fordi `import` ikke leser `NODE_PATH`. Oppstarten står i `nettleser.mjs`,
+som skriptene importerer, og de stopper med en tydelig melding hvis pakken eller revisjonen
+ikke finnes.
 
-Skal du skrive et eget skript, kopier `globalPlaywright()` fra
-`uu.mjs`.
+Skal du skrive et eget skript, importer `globalPlaywright()` og `startNettleser()` fra
+`nettleser.mjs`. `globalPlaywright()` gir pakken med `start`, valgene til `launch()`, og
+`startNettleser()` setter `LANG`, som datofeltet følger. `startVite()` og `stopp()` starter
+og stopper `vite dev`.
 
-**Lokalt** (#1410) trengs den globale pakken og en nettleser. `demoruta.mjs` og `uu.mjs`
-viser hit når en av dem mangler.
+**Lokalt** (#1410) trengs den globale pakken og en nettleser. Skriptene viser hit når en
+av dem mangler.
 
 1. Installer pakken globalt, utenfor repoet: `npm i -g playwright`. Skriptene finner den med
    `npm root -g`. `npm i playwright` i repoet er ikke lov.
-2. La `PLAYWRIGHT_BROWSERS_PATH` være usatt. Da starter `demoruta.mjs` og `uu.mjs` installert
+2. La `PLAYWRIGHT_BROWSERS_PATH` være usatt. Da starter skriptene installert
    Google Chrome (`channel: 'chrome'`), og ingen `playwright install` trengs. Chrome må ligge
    der Playwright venter den, på en Mac i `/Applications/Google Chrome.app`.
 3. Er `PLAYWRIGHT_BROWSERS_PATH` satt, som i skyøkta, må mappa ha
    `chromium_headless_shell-<revisjon>` for revisjonen den globale pakken venter. Ellers
    stopper skriptet og sier hvilken mappe det lette etter.
-
-De andre skriptene i skillen krever fortsatt `PLAYWRIGHT_BROWSERS_PATH`.
 
 ## Det statiske bygget
 

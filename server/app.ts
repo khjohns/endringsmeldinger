@@ -204,7 +204,7 @@ export function lagServer(avh: Avhengigheter) {
         )
     );
     const { side, ...prosjekt } = avgjort;
-    // `krevProsjekttilgang` har avvist en kropp som ikke er et objekt (403).
+    // `krevProsjekttilgang` har avvist en kropp som ikke er et objekt (400).
     return { bruker, prosjekt, side, kropp: kropp as Record<string, unknown> };
   }
 

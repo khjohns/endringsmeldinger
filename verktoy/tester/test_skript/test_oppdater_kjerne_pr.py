@@ -107,7 +107,7 @@ def test_samme_okning_paa_begge_sider_gir_en_ny_over_basen(repo, tmp_path):
     """Git fletter to like økninger uten konflikt, og vakten ville avvist resultatet."""
     _pr(repo, {"kjerne/regler/frist.ts": "export const a = 2;\n", **_versjoner(6, 2)})
     _skriv(repo, {"kjerne/regler/ny.ts": "export const b = 1;\n", **_versjoner(6, 2)})
-    svar = _kjor(repo, tmp_path)
+    svar = _kjor(repo, tmp_path, "--behold")
     assert svar.returncode == 0, svar.stderr
     tre = tmp_path / "tre"
     assert "export const REGELVERSJON = 7;" in (tre / REGELSETT).read_text()
@@ -117,7 +117,7 @@ def test_samme_okning_paa_begge_sider_gir_en_ny_over_basen(repo, tmp_path):
 def test_ulike_okninger_i_konflikt_tar_basens_tall_pluss_en(repo, tmp_path):
     _pr(repo, {"kjerne/utled.ts": "export const a = 2;\n", **_versjoner(5, 4)})
     _skriv(repo, {"kjerne/regler/frist.ts": "export const a = 2;\n", **_versjoner(6, 3)})
-    svar = _kjor(repo, tmp_path)
+    svar = _kjor(repo, tmp_path, "--behold")
     assert svar.returncode == 0, svar.stderr + svar.stdout
     assert f"Løste konflikter i: {VERSJON}" in svar.stdout
     tre = tmp_path / "tre"
@@ -127,12 +127,50 @@ def test_ulike_okninger_i_konflikt_tar_basens_tall_pluss_en(repo, tmp_path):
     assert _vakt(repo, ny, _git(repo, "rev-parse", "main")).returncode == 0
 
 
-def test_uten_push_staar_grenen_urort(repo, tmp_path):
+def _worktreer(repo: Path) -> list[str]:
+    return [linje for linje in _git(repo, "worktree", "list", "--porcelain").splitlines() if linje.startswith("worktree ")]
+
+
+def test_uten_push_staar_grenen_urort_og_worktreen_fjernes(repo, tmp_path):
+    """#2833: tørrkjøringen rydder uten --behold."""
     _pr(repo, {"kjerne/utled.ts": "export const a = 2;\n", **_versjoner(5, 3)})
     for_ = _git(repo, "rev-parse", "pr")
     _skriv(repo, {"kjerne/ny.ts": "export const c = 1;\n", **_versjoner(5, 3)})
     assert _kjor(repo, tmp_path).returncode == 0
     assert _git(repo, "rev-parse", "pr") == for_
+    assert not (tmp_path / "tre").exists()
+    assert len(_worktreer(repo)) == 1
+
+
+def test_behold_lar_worktreen_staa_og_skriver_fjerningen(repo, tmp_path):
+    _pr(repo, {"kjerne/utled.ts": "export const a = 2;\n", **_versjoner(5, 3)})
+    _skriv(repo, {"kjerne/ny.ts": "export const c = 1;\n", **_versjoner(5, 3)})
+    svar = _kjor(repo, tmp_path, "--behold")
+    assert svar.returncode == 0, svar.stderr
+    assert (tmp_path / "tre").exists()
+    assert f"git worktree remove --force {tmp_path / 'tre'}" in svar.stderr
+
+
+def test_push_som_feiler_fjerner_worktreen(repo, tmp_path):
+    """En push som feiler, fjerner også worktreen (#2658)."""
+    _pr(repo, {"kjerne/utled.ts": "export const a = 2;\n", **_versjoner(5, 3)})
+    _skriv(repo, {"kjerne/ny.ts": "export const c = 1;\n", **_versjoner(5, 3)})
+    _git(repo, "remote", "add", "borte", str(tmp_path / "finnes-ikke"))
+    svar = _kjor(repo, tmp_path, "--push", "--remote", "borte")
+    assert svar.returncode == 1
+    assert "git push" in svar.stderr
+    assert not (tmp_path / "tre").exists()
+    assert len(_worktreer(repo)) == 1
+
+
+def test_vakt_som_feiler_stopper_og_fjerner_worktreen(repo, tmp_path):
+    _pr(repo, {"kjerne/format/format.ts": "export const FORMAT = 2;\nexport const LESERFORMAT = 2;\n", **_versjoner(5, 3)})
+    _skriv(repo, {"README.md": "b\n"})
+    svar = _kjor(repo, tmp_path, "--push")
+    assert svar.returncode == 1
+    assert "Regelversjonsvakten feiler" in svar.stderr
+    assert not (tmp_path / "tre").exists()
+    assert "--behold" in svar.stderr
 
 
 def test_push_flytter_grenen_til_det_vakten_godtar(repo, tmp_path):
@@ -150,7 +188,7 @@ def test_push_flytter_grenen_til_det_vakten_godtar(repo, tmp_path):
 def test_hoeyere_versjon_paa_grenen_endres_ikke(repo, tmp_path):
     _pr(repo, {"kjerne/utled.ts": "export const a = 2;\n", **_versjoner(5, 9)})
     _skriv(repo, {"README.md": "b\n"})
-    svar = _kjor(repo, tmp_path)
+    svar = _kjor(repo, tmp_path, "--behold")
     assert svar.returncode == 0, svar.stderr
     assert "Økte" not in svar.stdout
     tre = tmp_path / "tre"
@@ -191,7 +229,7 @@ def test_vakt_som_feiler_stopper_og_lar_worktreen_staa(repo, tmp_path):
     """Formatet økt uten leseren først (B-10): vakten feiler, og skriptet kan ikke rette det."""
     _pr(repo, {"kjerne/format/format.ts": "export const FORMAT = 2;\nexport const LESERFORMAT = 2;\n", **_versjoner(5, 3)})
     _skriv(repo, {"README.md": "b\n"})
-    svar = _kjor(repo, tmp_path, "--push")
+    svar = _kjor(repo, tmp_path, "--push", "--behold")
     assert svar.returncode == 1
     assert "Regelversjonsvakten feiler" in svar.stderr
     assert (tmp_path / "tre").exists()
@@ -201,7 +239,7 @@ def test_vakt_som_feiler_stopper_og_lar_worktreen_staa(repo, tmp_path):
 def test_konflikt_i_generert_fil_tar_basens_innhold(repo, tmp_path):
     _pr(repo, {"kjerne/utled.ts": "export const a = 2;\n", STARTJOURNALER: '{"regelversjon": 6}\n', **_versjoner(5, 3)})
     _skriv(repo, {STARTJOURNALER: '{"regelversjon": 7}\n'})
-    svar = _kjor(repo, tmp_path)
+    svar = _kjor(repo, tmp_path, "--behold")
     assert svar.returncode == 0, svar.stderr
     assert (tmp_path / "tre" / STARTJOURNALER).read_text() == '{"regelversjon": 7}\n'
 
@@ -224,7 +262,7 @@ def test_konflikt_i_tabellbeskrivelsen_skrives_paa_nytt_fra_registeret(repo, tmp
     _git(repo, "checkout", "-q", "main")
     _pr(repo, {"kjerne/utled.ts": "export const a = 2;\n", EXCEL: "gren\n", **_versjoner(5, 3)})
     _skriv(repo, {"docs/datamodell/tabeller.toml": "b\n", EXCEL: "base\n"})
-    svar = _kjor(repo, tmp_path)
+    svar = _kjor(repo, tmp_path, "--behold")
     assert svar.returncode == 0, svar.stderr
     assert (tmp_path / "tre" / EXCEL).read_text() == "generert av b\n"
 
@@ -300,7 +338,7 @@ def liste_repo(repo: Path) -> Path:
 def test_nye_poster_paa_begge_sider_gir_basens_liste_og_saa_grenens(liste_repo, tmp_path):
     _pr(liste_repo, _liste(_post("F1"), _post("F2", kommentar="  // F2 er fra #2.\n"), _post("F2342a"), _post("F2342b")))
     _skriv(liste_repo, _liste(_post("F1"), _post("F2", kommentar="  // F2 er fra #2.\n"), _post("F2280a")))
-    svar = _kjor(liste_repo, tmp_path)
+    svar = _kjor(liste_repo, tmp_path, "--behold")
     assert svar.returncode == 0, svar.stderr + svar.stdout
     assert f"Løste konflikter i: {FEILINNFOERINGER}" in svar.stdout
     assert "Omnummererte" not in svar.stdout
@@ -320,7 +358,7 @@ def test_nye_poster_paa_begge_sider_gir_basens_liste_og_saa_grenens(liste_repo, 
 def test_ny_post_med_en_id_basen_har_faar_neste_ledige_id(liste_repo, tmp_path, id_, ny):
     _pr(liste_repo, _liste(_post("F1"), _post("F2", kommentar="  // F2 er fra #2.\n"), _post(id_, kommentar="  // grenens\n")))
     _skriv(liste_repo, _liste(_post("F1"), _post("F2", kommentar="  // F2 er fra #2.\n"), _post(id_)))
-    svar = _kjor(liste_repo, tmp_path)
+    svar = _kjor(liste_repo, tmp_path, "--behold")
     assert svar.returncode == 0, svar.stderr + svar.stdout
     assert f"Omnummererte feilinnføringen {id_} -> {ny}" in svar.stdout
     tre = tmp_path / "tre"
@@ -334,7 +372,7 @@ def test_grenens_endring_av_en_post_basen_ikke_har_endret_tas_med(liste_repo, tm
     """Som i #2336, der ankrene fulgte koden grenen flyttet (arbeidsvalget i #2342)."""
     _pr(liste_repo, _liste(_post("F1"), _post("F2", kommentar="  // F2 er endret.\n"), _post("F3")))
     _skriv(liste_repo, _liste(_post("F1"), _post("F2", kommentar="  // F2 er fra #2.\n"), _post("F2280a")))
-    svar = _kjor(liste_repo, tmp_path)
+    svar = _kjor(liste_repo, tmp_path, "--behold")
     assert svar.returncode == 0, svar.stderr + svar.stdout
     tekst = (tmp_path / "tre" / FEILINNFOERINGER).read_text()
     assert _ider(tekst) == ["F1", "F2", "F2280a", "F3"]
@@ -356,7 +394,7 @@ def test_samme_post_endret_ulikt_paa_begge_sider_stopper_uten_endring(liste_repo
 def test_rode_ankre_etter_flettingen_stopper_og_lar_worktreen_staa(liste_repo, tmp_path):
     _pr(liste_repo, _liste(_post("F1"), _post("F2", kommentar="  // F2 er fra #2.\n"), _post("F2342a", anker="export const borte")))
     _skriv(liste_repo, _liste(_post("F1"), _post("F2", kommentar="  // F2 er fra #2.\n"), _post("F2280a")))
-    svar = _kjor(liste_repo, tmp_path, "--push")
+    svar = _kjor(liste_repo, tmp_path, "--push", "--behold")
     assert svar.returncode == 1, svar.stdout
     assert "--ankre feiler etter flettingen" in svar.stderr
     assert "F2342a: «export const borte» finnes ikke" in svar.stderr

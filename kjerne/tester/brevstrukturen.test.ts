@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { lesJournal } from '../format/leser.ts';
-import { tekstenIDelen, FORBEHOLDET as PUNKTET_FORBEHOLD } from '../frosset/tekst.ts';
+import { tekstenIDelen, FORBEHOLDET as PUNKTET_FORBEHOLD } from '../format/brevet.ts';
 import type { Avsnitt, Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import {

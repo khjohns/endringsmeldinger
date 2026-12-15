@@ -53,7 +53,7 @@ const demopanel = () =>
 const traaden = async () => within(await screen.findByRole('list', { name: /^Brevene/ }));
 /**
  * Teksten i raden for brevet med nummeret `n` i tråden, med mellomrommene samlet. Brevet åpnes
- * først, fordi bare brevet som vises, står med innholdet (system.md, «Brevtråden, versjon 2»).
+ * først, fordi bare det åpne brevet viser datoopplysningen (system.md, «Brevtråden, versjon 2»).
  */
 const innlegget = async (n: number) => {
   const raden = async () =>
@@ -61,7 +61,7 @@ const innlegget = async (n: number) => {
       (x) => x.querySelector(':scope > .rad .nr')?.textContent === `brev ${n}`
     )!;
   const les = (await raden()).querySelector<HTMLElement>('[data-les]');
-  if (les && (await raden()).classList.contains('lukket')) await fireEvent.click(les);
+  if (les && !les.closest('[aria-current="true"]')) await fireEvent.click(les);
   const li = await raden();
   return { li: within(li), tekst: li.textContent!.replace(/\s+/g, ' ') };
 };
@@ -84,6 +84,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
+
+/** Forbeholdet i vederlagskravet er foldet sammen til TE åpner det (#2910). */
+const aapneForbeholdet = async () => {
+  const knappen = screen.queryByRole('button', { name: /^Forbehold/ });
+  if (knappen?.getAttribute('aria-expanded') === 'false') await fireEvent.click(knappen);
+};
 
 describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
   it('variant D: TE oppgir datoen ved varselet gjennom brevkontrollen, og kontrollene etter brevet holder (VS-U86 punkt 14, VS-U82, U-4, U-5, U-7)', async () => {
@@ -159,7 +165,7 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     );
     // U-8: ved svaret står at datoen ikke var oppgitt da svaret ble sendt.
     expect((await innlegget(4)).tekst).toContain(
-      'Da svaret ble sendt, hadde totalentreprenøren ikke oppgitt når utgiftene ble kjent.'
+      'Da byggherren sendte svaret, hadde totalentreprenøren ikke oppgitt når utgiftene ble kjent. Totalentreprenøren oppga datoen i brev 5.'
     );
   });
 
@@ -169,7 +175,7 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     await tilVederlaget();
     const siste = await innlegget(6);
     expect(siste.tekst).toContain(
-      'Klar over utgiftene ved produktivitetstap 25. september 2026, ifølge totalentreprenøren. Endrer 28. september 2026, oppgitt i brev 5.'
+      'Klar over utgiftene ved produktivitetstap 25. september 2026, ifølge totalentreprenøren. Endrer datoen i brev 5, som var 28. september 2026.'
     );
     expect(siste.tekst).toContain(
       'Svaret i brev 4 endres ikke. Byggherren kan ta stilling til datoen i et senere svar.'
@@ -265,7 +271,7 @@ describe('datoen i vederlagskravet (BF-48 variant B)', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     const brevet = await screen.findByRole('article', { name: /^Krav om vederlagsjustering/ });
     expect(tekst(brevet)).toContain(
-      'Totalentreprenøren varsler særskilt etter NS 8407 punkt 34.1.3 tredje ledd. Totalentreprenøren oppgir å ha blitt klar over at utgiftene ville påløpe 28. september 2026.'
+      'Totalentreprenøren varsler særskilt etter punkt 34.1.3 tredje ledd. Totalentreprenøren oppgir å ha blitt klar over at utgiftene ville påløpe 28. september 2026.'
     );
   });
 
@@ -296,6 +302,7 @@ describe('datoen i vederlagskravet (BF-48 variant B)', () => {
         'Klar over utgiftene ved produktivitetstap 25. september 2026, oppgitt i brev 6.'
       )
     ).toBeTruthy();
+    await aapneForbeholdet();
     await fireEvent.input(screen.getByRole('textbox', { name: /Forbehold/ }), {
       target: { value: 'Forbeholdet står.' },
     });
@@ -303,6 +310,7 @@ describe('datoen i vederlagskravet (BF-48 variant B)', () => {
     expect(await screen.findByText('25. september 2026, i brev 6')).toBeTruthy();
     await fireEvent.click(screen.getByRole('link', { name: 'Tilbake til vederlagsjusteringen' }));
     await fireEvent.click(await screen.findByRole('button', { name: /^Oppdater kravet/ }));
+    await aapneForbeholdet();
     expect(screen.getByRole('textbox', { name: /Forbehold/ })).toHaveValue('Forbeholdet står.');
   });
 });

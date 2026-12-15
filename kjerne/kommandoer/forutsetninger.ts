@@ -10,7 +10,9 @@
  */
 
 import { PARTEN } from '../frosset/ordlyd.ts';
-import { kravSomVarsler, sendtFoerGjeldendeSvar, type Utledning } from '../utledning/utled.ts';
+import { sendtFoerGjeldendeSvar } from '../utledning/gjeldende.ts';
+import type { Utledning } from '../utledning/typer.ts';
+import { kravSomVarsler } from '../utledning/varslene.ts';
 import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
 import {
   FORUTSETNINGER_I_FRISTEN,

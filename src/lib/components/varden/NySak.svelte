@@ -11,9 +11,10 @@
 -->
 <script lang="ts">
   import { KJERNE } from '#kjerne/versjon.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
+  import type { NySakIPanelet } from './Vardensak.svelte';
   import {
     PROGRAMFEIL,
     erKvittertBrevMangler,
@@ -42,6 +43,9 @@
   import { faarPlass } from './fastlinje.svelte';
   import { fokuser } from './mangler';
   import Manglene from './Manglene.svelte';
+  import { SMAL, medietreff } from './medie.svelte';
+  import Panelramme from './Panelramme.svelte';
+  import Skjemasteg from './Skjemasteg.svelte';
   import { ChevronDown } from 'lucide-svelte';
   import { untrack } from 'svelte';
   import {
@@ -73,6 +77,7 @@
     onsendt,
     onavbrutt,
     onendret,
+    onpanel,
     saken = null,
   }: {
     /** ID-en saken får (`NySak.sakId`). Ikke med `saken`, og heller ikke de tre under. */
@@ -88,6 +93,11 @@
     onavbrutt: () => void;
     /** Skjemaet hver gang det endres, når forholdet er valgt (#1508). */
     onendret?: (utkast: Utfylling) => void;
+    /**
+     * Tittelen, forholdet og kontraktsforkortelsen hver gang de endres, til panelet til venstre
+     * (U-13 i BF-05). Forkortelsen er lest med `hentMerking` (LV-U46).
+     */
+    onpanel?: (skjemaet: NySakIPanelet) => void;
     /** Saken påberopelsen sendes i, og brevkontrollen i den. `onsendt` brukes ikke da. */
     saken?: {
       kjernesak: Kjernesakkontekst;
@@ -140,6 +150,8 @@
   let panel = $state<HTMLElement | null>(null);
   let linja = $state<HTMLElement | null>(null);
   const plass = faarPlass(() => [panel, linja]);
+  // Under 1181 px står stegviseren over arket og stempelet ved tittelen, som i `Brevskjema`.
+  const smal = medietreff(SMAL);
 
   // Tidslinja viser datoene etter hvert som TE fyller dem ut, og dagen brevet sendes. Datoene
   // står der og ikke i panelet (oppdragsgiver 02.11, #1492).
@@ -181,6 +193,15 @@
   $effect(() => {
     if (forhold) onendret?.($state.snapshot(utfylling()));
   });
+  // Panelet viser forkortelsen før sendingen (#2813), også i et gjenopptatt forsøk. Brevet i
+  // forsøket er det avsenderen så, og lesingen endrer det ikke (#2188 punkt 3).
+  let lestForkortelse = $state<string | null>(null);
+  untrack(() => hentMerking?.())?.then(
+    (m) => (lestForkortelse = m.kontraktsforkortelse),
+    (e) => console.error(e)
+  );
+  const kontraktsforkortelse = $derived(merking ? merking.kontraktsforkortelse : lestForkortelse);
+  $effect(() => onpanel?.({ tittel, forhold: valgt?.navn ?? null, kontraktsforkortelse }));
 
   // Velgeren fra `/mockup` (arbeidsvalg 02.11): gruppene er felt sammen til TE åpner én,
   // og et søk åpner alle gruppene med treff.
@@ -341,6 +362,7 @@
         merking: kontroll.merking,
         deresRef: $state.snapshot(kontroll.deresRef),
         tittel: kontroll.tittel,
+        rammetekst: $state.snapshot(kontroll.rammetekst),
       };
       return sendForsok({
         sakId: sakId!,
@@ -396,11 +418,13 @@
 {:else}
   <Arbeidsflate>
     {#snippet hoved()}
+      {#if smal.treff}<Skjemasteg />{/if}
       <Utkastkort
         id={id('utkast')}
         {...hode}
         avsender="TE"
         nivaa={saken ? 2 : 1}
+        visMerke={smal.treff}
         novalidate
         onsubmit={seBrevet}
       >
@@ -570,7 +594,7 @@
       </Utkastkort>
     {/snippet}
     {#snippet hoeyre()}
-      <div class="feste" bind:this={panel}>
+      <Panelramme bind:element={panel} fast stegene>
         <Hovedlinjer
           tittel={NYSAK.panel}
           tom={NYSAK.panelTom}
@@ -578,9 +602,9 @@
           alternativer={false}
           handling={sendeknapp}
         />
-      </div>
+      </Panelramme>
       <div
-        class="linja"
+        class="linja kolonnegruppe"
         class:fast={plass.faarPlass}
         style:--panelhoeyde={`${plass.hoeyder[0] ?? 0}px`}
         bind:this={linja}
@@ -601,7 +625,7 @@
   .nysak {
     display: grid;
     gap: var(--spacing-6);
-    padding: var(--spacing-6);
+    padding: var(--spacing-6) 0 var(--spacing-4);
   }
   .felt {
     display: grid;
@@ -729,19 +753,6 @@
   }
   .staarfast strong {
     color: var(--ink);
-  }
-  .feste {
-    position: sticky;
-    top: var(--spacing-4);
-    z-index: 1;
-  }
-  /* Dekker stripa over panelet, så tidslinja ikke synes der når den ruller under det. */
-  .feste::before {
-    content: '';
-    position: absolute;
-    inset: calc(-1 * var(--spacing-4)) 0 calc(100% - var(--r-kort));
-    z-index: -1;
-    background: var(--canvas);
   }
   .linja.fast {
     position: sticky;

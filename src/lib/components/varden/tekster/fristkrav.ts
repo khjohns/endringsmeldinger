@@ -60,10 +60,9 @@ export const FRISTKRAV = haerdet({
   grunnBTittel: 'Hvorfor du ennå ikke kan beregne dagene',
   grunnBHjelp:
     'Du skal uten ugrunnet opphold angi og begrunne dagene når du kan beregne dem. Da gjelder punkt 33.6.1 for kravet (punkt 33.6.2 femte ledd).',
-  /** Linja i panelet og «Dette sender du» for varselet alene og svaret etter bokstav b. */
+  /** Linja i panelet for varselet alene. */
   dette: {
     varsel: 'Varselet etter punkt 33.4. Antall dager er ikke oppgitt.',
-    svar: 'Begrunnelse etter punkt 33.6.2 annet ledd b',
   },
   virkningB:
     'Svaret er en begrunnelse etter punkt 33.6.2 annet ledd b. For kravet du sender senere, gjelder punkt 33.6.1 (punkt 33.6.2 femte ledd).',
@@ -93,7 +92,6 @@ export const FRISTKRAV = haerdet({
   nyFrist: (n: number, av: number) => (av === 1 ? 'Ny frist' : `Ny frist ${n}`),
   nyIBrevet: 'Ny i dette brevet',
   trekkes: 'Trekkes',
-  trekk: (navn: string) => `Trekk fristen ${navn}`,
   trekkTekst: 'Trekk fristen',
   // OV-U118: et krav lagt til, sendt før det siste kravet i saken.
   eldre: (forrige: Brevref | null, sendt: string) =>
@@ -103,7 +101,6 @@ export const FRISTKRAV = haerdet({
   angre: 'Angre',
   angreTrekk: (navn: string) => `Angre trekket av ${navn}`,
   fjern: 'Fjern fristen',
-  fjernFrist: (navn: string) => `Fjern ${navn}`,
   leggTil: 'Legg til frist',
   // Tabellen med fristene, én åpen rad om gangen (prototypen `#nytt-krav`).
   kolonner: ['Nr.', 'Frist', 'Dato før kravet', 'Dager', 'Ny dato'],
@@ -149,14 +146,16 @@ export const FRISTKRAV = haerdet({
   fremdriftsplan: 'Vis gjerne til fremdriftsplanen med kritisk linje (Del II punkt 172).',
   // Panelet.
   punktene: BREVSTEG.punktene,
-  linje: (navn: string, d: string) => `${navn}: ${d}`,
-  ikkeOppgitt: 'antall dager er ikke oppgitt',
-  trukketLinje: (navn: string) => `${navn}: trekkes`,
   // Det som mangler.
   manglerFrist: 'Velg fristen kravet gjelder.',
   toGanger: 'Fristen står allerede i kravet. Velg en annen frist, eller fjern denne raden.',
   sammeNavn:
     'En frist med samme nummer og navn står allerede i kravet. Endre nummeret eller navnet, eller fjern denne raden.',
+  /** KA-U79: raden fristen har stått i før, har fått et annet nummer eller navn (#2763 4b). */
+  harStaattFoer:
+    'Fristen har stått i en annen rad i kravet før. Endre nummeret eller navnet, eller fjern denne raden.',
+  /** KA-U76, KA-U79: kjernens grunn når avvisningen av fristene ikke gjelder én rad (#2763 4b). */
+  fristeneStrider: (grunn: string) => `Kravet ${grunn}. Rett fristene før du sender.`,
   ingenFristtabell:
     'Fristtabellen for prosjektet kunne ikke hentes. Last saken på nytt for å velge en frist fra den.',
   manglerNavn: 'Skriv navnet kontrakten gir fristen.',

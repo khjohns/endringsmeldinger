@@ -12,6 +12,7 @@
 -->
 <script lang="ts">
   import { KRAVTITTEL } from '#kjerne/frosset/brevtittel.ts';
+  import { Plus } from 'lucide-svelte';
   import { untrack } from 'svelte';
   import { kroner } from '#kjerne/frosset/tekst.ts';
   import {
@@ -20,7 +21,7 @@
     produktivitetspostI,
   } from '#kjerne/spor/vederlag/format.ts';
   import type { Kravpost } from '#kjerne/typer.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import {
     nesteKravErDetFoerste,
@@ -45,7 +46,8 @@
   import Knapp from './Knapp.svelte';
   import Datofelt from './Datofelt.svelte';
   import Kravpunkter from './Kravpunkter.svelte';
-  import Hjemmel from './Hjemmel.svelte';
+  import Kravsummer from './Kravsummer.svelte';
+  import Spoersmaal from './Spoersmaal.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
   import Sammekorrespondanse from './Sammekorrespondanse.svelte';
   import { fokuser, type Mangel } from './mangler';
@@ -61,6 +63,7 @@
     lagtTil as kommandoenLagtTil,
     type Korrespondansevalg,
   } from './korrespondansen';
+  import Fold from './Fold.svelte';
   import Forbehold from './Forbehold.svelte';
   import Lagttilmerknader from './Lagttilmerknader.svelte';
   import { eldreKrav, utgangspunktet } from '#lib/kjernesak/eldrekrav.ts';
@@ -369,6 +372,7 @@
   let oppsummering = $state<HTMLElement | null>(null);
 
   async function gaaTil(m: Mangel, e: Event) {
+    if (iVarselseksjonen(m)) aapneVarslene();
     if (iSaerskilt(m)) {
       e.preventDefault();
       await aapneSaerskilt(m.felt);
@@ -414,8 +418,11 @@
   // Panelet viser beløpet eller oppgjørsformen (U-15).
   const fyltUt = (p: Postvalg) =>
     p.form !== null && (p.form !== 'tilbud' || beloepTekst(p.beloep) !== null);
-  const panelverdi = (p: Postvalg) =>
-    !p.trukket && p.form && p.form !== 'tilbud' ? KRAVSKJEMA.formnavn[p.form] : beloeplinje(p);
+  function panelverdi(p: Postvalg) {
+    if (p.trukket || !p.form || p.form === 'tilbud') return beloeplinje(p);
+    const detalj = formdetalj(p);
+    return detalj ? `${KRAVSKJEMA.formnavn[p.form]} · ${detalj}` : KRAVSKJEMA.formnavn[p.form];
+  }
   // Det endringslinja sammenligner: beløpet ved fast sum, ellers oppgjørsformen med detaljen.
   const kravetIPosten = (q: Postvalg) =>
     q.form === 'tilbud'
@@ -433,7 +440,7 @@
     const post = forrige ? produktivitetspostI(forrige) : undefined;
     return post ? fraOppgjoer(post) : null;
   });
-  const saerskiltDetalj = $derived(v.saerskilt ? formdetalj(v.saerskilt) : null);
+
   const saerskiltEndret = $derived.by(() => {
     if (!kravbrevet || !v.saerskilt) return null;
     if (saerskiltFoer === null) return KRAVSKJEMA.ny;
@@ -506,11 +513,11 @@
     ...v.poster.filter((p) => p.trukket).map(navnet),
     ...(v.trekkerSaerskilt && !v.saerskilt ? [KRAVSKJEMA.denSaerskilte] : []),
   ]);
-  const hvaKravetEr = $derived([
-    ...(tilbud.length ? [KRAVSKJEMA.tilbudet(tilbud)] : []),
-    ...(regel.length ? [KRAVSKJEMA.regelen(regel)] : []),
-    ...(trekkes.length ? [KRAVSKJEMA.trekkesListe(trekkes)] : []),
-  ]);
+  const forklaringer = $derived({
+    tilbud: tilbud.length ? KRAVSKJEMA.tilbudet(tilbud) : null,
+    regel: regel.length ? KRAVSKJEMA.regelen(regel) : null,
+    trekk: trekkes.length ? KRAVSKJEMA.trekkesListe(trekkes) : null,
+  });
   const postvarsler = $derived(
     med.flatMap((p) => {
       const vs = varselFor(p);
@@ -542,6 +549,31 @@
   );
   // Postene står før varslene, som følger av dem, og brevet har varslene først. Seksjonene og
   // panelet har derfor skjemaets titler og ikke brevets numre (U-15 i BF-14).
+  const varselstatus = $derived(KRAVSKJEMA.antallVarsler(antallVarsler, iBrevet, !!lagtTil));
+  const visVarsler = $derived(
+    foerste ||
+      !!v.saerskilt ||
+      postvarsler.length > 0 ||
+      iBrevet > 0 ||
+      (flyt.forsoekt && mangler.some(iVarselseksjonen))
+  );
+  // Varslene er åpne når skjemaet har noe å vise der, til TE selv åpner eller lukker dem.
+  let varsleneValgt = $state<boolean | null>(null);
+  const varsleneAapne = $derived(varsleneValgt ?? visVarsler);
+  const aapneVarslene = () => (varsleneValgt = true);
+  let forbeholdAapent = $state(untrack(() => !!v.forbehold.trim()));
+  function visPunkt(anker: string) {
+    if (anker === id('varslene')) aapneVarslene();
+    if (anker === id('forbehold')) forbeholdAapent = true;
+  }
+  // En post i panelet (#2944).
+  async function visPost(noekkel: string, e: MouseEvent) {
+    const p = v.poster.find((q) => q.noekkel === noekkel);
+    if (!p) return;
+    e.preventDefault();
+    if (p.trukket) await fokuser(() => document.getElementById(id(`endre-${p.noekkel}`)));
+    else await aapne(p);
+  }
   const punkter = $derived([
     {
       id: id('postene'),
@@ -568,7 +600,7 @@
     {
       id: id('varslene'),
       tittel: KRAVSKJEMA.varslene,
-      status: KRAVSKJEMA.antallVarsler(antallVarsler, iBrevet, !!lagtTil),
+      status: varselstatus,
     },
     // OV-U80: et krav lagt til har ikke noe forbehold.
     ...(lagtTil
@@ -679,45 +711,57 @@
     bind:verdi={p.form}
     feil={feil(felt('form'))}
   />
-  {#if p.form === 'tilbud'}
-    {@render beloepsfelt(
-      felt('beloep'),
-      KRAVSKJEMA.beloep,
-      KRAVSKJEMA.beloepHjelp,
-      p,
-      'beloep',
-      true
-    )}
-  {:else if p.form === 'enhetspriser'}
+  <div class="belop-og-pns">
+    {#if p.form === 'tilbud'}
+      {@render beloepsfelt(
+        felt('beloep'),
+        KRAVSKJEMA.beloep,
+        KRAVSKJEMA.beloepHjelp,
+        p,
+        'beloep',
+        true
+      )}
+    {:else if p.form === 'enhetspriser'}
+      {#if post}
+        <Valg
+          navn={id(felt('justert'))}
+          spoersmaal={KRAVSKJEMA.justert}
+          valg={KRAVSKJEMA.justeringer}
+          stablet
+          lett
+          bind:verdi={post.justert}
+          feil={feil(felt('justert'))}
+        />
+      {/if}
+      {@render beloepsfelt(
+        felt('anslag'),
+        KRAVSKJEMA.anslag,
+        KRAVSKJEMA.anslagHjelp,
+        p,
+        'anslag',
+        false
+      )}
+    {:else if p.form === 'regningsarbeid'}
+      {@render beloepsfelt(
+        felt('overslag'),
+        KRAVSKJEMA.overslag,
+        KRAVSKJEMA.overslagHjelp,
+        p,
+        'overslag',
+        false
+      )}
+    {/if}
     {#if post}
-      <Valg
-        navn={id(felt('justert'))}
-        spoersmaal={KRAVSKJEMA.justert}
-        valg={KRAVSKJEMA.justeringer}
-        stablet
-        lett
-        bind:verdi={post.justert}
-        feil={feil(felt('justert'))}
+      <Linjefelt
+        id={id(felt('pns'))}
+        etikett={KRAVSKJEMA.pns}
+        hjelp={KRAVSKJEMA.pnsHjelp}
+        bredde="kort"
+        valgfri
+        bind:verdi={post.pns}
       />
     {/if}
-    {@render beloepsfelt(
-      felt('anslag'),
-      KRAVSKJEMA.anslag,
-      KRAVSKJEMA.anslagHjelp,
-      p,
-      'anslag',
-      false
-    )}
-  {:else if p.form === 'regningsarbeid'}
-    {@render beloepsfelt(
-      felt('overslag'),
-      KRAVSKJEMA.overslag,
-      KRAVSKJEMA.overslagHjelp,
-      p,
-      'overslag',
-      false
-    )}
-  {/if}
+  </div>
 {/snippet}
 
 {#snippet aapenPost(p: Kravpostvalg)}
@@ -725,7 +769,7 @@
   {@const vs = varselFor(p)}
   {@const kandidater = p.id && forrigePoster.has(p.id) ? [] : sammeSom(p)}
   <div class="aapen">
-    <h4>{navnet(p)}</h4>
+    <h4 class="postnavn"><span class="betegnelse">{navnet(p)}</span> {p.beskrivelse}</h4>
     {#if kandidater.length}
       <Valg
         navn={id(`samme-${n}`)}
@@ -766,19 +810,11 @@
     {#if vs}
       <p class="varsellinje">
         {KRAVSKJEMA.varsellinje(vs.hjemmel, smaa(postvarseltekst(p, vs)))}
-        <a href={`#${id(`varselrad-${n}`)}`}>{KRAVSKJEMA.tilVarslene}</a>
+        <a onclick={aapneVarslene} href={`#${id(`varselrad-${n}`)}`}>{KRAVSKJEMA.tilVarslene}</a>
       </p>
     {/if}
-    <Linjefelt
-      id={id(`pns-${n}`)}
-      etikett={KRAVSKJEMA.pns}
-      hjelp={KRAVSKJEMA.pnsHjelp}
-      bredde="kort"
-      valgfri
-      bind:verdi={p.pns}
-    />
     <div class="postfot">
-      <Knapp onclick={() => lukk(p)}>{KRAVSKJEMA.ferdig}</Knapp>
+      <Knapp variant="primaer" onclick={() => lukk(p)}>{KRAVSKJEMA.ferdig}</Knapp>
       {#if p.id && forrigePoster.has(p.id)}
         <Knapp variant="lenke" iFlukt onclick={() => trekk(p)}>{KRAVSKJEMA.trekk(navnet(p))}</Knapp>
       {:else}
@@ -786,6 +822,24 @@
       {/if}
     </div>
   </div>
+{/snippet}
+
+{#snippet postbeloep(p: Postvalg)}
+  {@const anslag =
+    p.form === 'enhetspriser'
+      ? beloepTekst(p.anslag)
+      : p.form === 'regningsarbeid'
+        ? beloepTekst(p.overslag)
+        : null}
+  <p class="beloep-celle" class:uten-beloep={utenBeloep(p)}>
+    {#if anslag && !p.trukket}
+      {anslag}<span class="detalj"
+        >{p.form === 'enhetspriser' ? KRAVSKJEMA.anslag : KRAVSKJEMA.overslagKort}</span
+      >
+    {:else}
+      <span class="visually-hidden">{KRAVSKJEMA.kolonner[3]}:</span>{beloeplinje(p)}
+    {/if}
+  </p>
 {/snippet}
 
 {#snippet postlinje(p: Kravpostvalg)}
@@ -799,7 +853,8 @@
     <p class="form">
       <span class="visually-hidden">{KRAVSKJEMA.kolonner[1]}:</span>
       {formlinje(p)}
-      {#if formdetalj(p)}<span class="detalj">{formdetalj(p)}</span>{/if}
+      {#if p.form === 'enhetspriser' && p.justert}<span class="detalj">{KRAVSKJEMA.justerte}</span
+        >{/if}
     </p>
     <!-- Under 640 px står PNS med etiketten, og cellen står ikke når PNS er tom (#1827). -->
     <p class="pns-celle" class:tom={!p.pns}>
@@ -808,13 +863,12 @@
         aria-hidden="true">{KRAVSKJEMA.kolonner[2]}</span
       >{p.pns || '–'}
     </p>
-    <p class="beloep-celle" class:uten-beloep={utenBeloep(p)}>
-      <span class="visually-hidden">{KRAVSKJEMA.kolonner[3]}:</span>{beloeplinje(p)}
-    </p>
+    {@render postbeloep(p)}
     {#if p.trukket}
       <Knapp
         variant="lenke"
         kompakt
+        dempet
         id={id(`endre-${p.noekkel}`)}
         aria-label={KRAVSKJEMA.angreTrekk(navnet(p))}
         onclick={() => (p.trukket = false)}>{KRAVSKJEMA.angre}</Knapp
@@ -823,6 +877,7 @@
       <Knapp
         variant="lenke"
         kompakt
+        dempet
         id={id(`endre-${p.noekkel}`)}
         aria-label={KRAVSKJEMA.endrePost(navnet(p))}
         onclick={() => aapne(p)}>{KRAVSKJEMA.endre}</Knapp
@@ -836,7 +891,9 @@
         {#if vs && vs.art === 'kravet' && utenKravpost.some((x) => x.hjemmel === vs.hjemmel) && gjeldendeVarselvalg(v, p, vs).art === 'kravet'}
           <p>
             {KRAVSKJEMA.utenKravpost(vs.hjemmel)}
-            <a href={`#${id(`varselrad-${p.noekkel}`)}`}>{KRAVSKJEMA.seVarselet(navnet(p))}</a>
+            <a onclick={aapneVarslene} href={`#${id(`varselrad-${p.noekkel}`)}`}
+              >{KRAVSKJEMA.seVarselet(navnet(p))}</a
+            >
           </p>
         {/if}
       {/if}
@@ -1007,17 +1064,23 @@
   {#snippet panel(sendeknapp)}
     <Kravpunkter
       {punkter}
+      onpunkt={visPunkt}
+      onpost={visPost}
       hjelp={KRAVSKJEMA.punkteneHjelp}
       aktiv={aktivt.punkt}
       venter={ventendePunkt}
-      summer
-      faste={tilbud.length ? summer.faste : null}
-      anslag={summer.anslag}
-      {pns}
-      {pnsOver}
-      {hvaKravetEr}
       handling={sendeknapp!}
-    />
+    >
+      {#snippet etterPunktene()}
+        <Kravsummer
+          faste={tilbud.length ? summer.faste : null}
+          anslag={summer.anslag}
+          {pns}
+          {pnsOver}
+          {forklaringer}
+        />
+      {/snippet}
+    </Kravpunkter>
   {/snippet}
   {#snippet tidslinje()}
     <Tidslinje brev={sporbrev} datoer={datoerISporet(u, 'vederlag')} {utfylt} />
@@ -1027,16 +1090,13 @@
     <Varselveien spor="vederlag" kanSende={kanSendeVarsel} ontil={ontilSporet} />
   {/if}
 
-  <section
-    class="seksjon"
-    id={id('postene')}
-    class:venter={ventendePunkt === id('postene')}
-    aria-labelledby={`${id('postene-tittel')} ${id('postene-hjemmel')}`}
+  <Spoersmaal
+    anker={id('postene')}
+    id={id('postene-tittel')}
+    tittel={KRAVSKJEMA.postene}
+    hjemmel={KRAVSKJEMA.posteneHjemmel}
+    aktiv={ventendePunkt === id('postene')}
   >
-    <div class="seksjonshode">
-      <h3 id={id('postene-tittel')}>{KRAVSKJEMA.postene}</h3>
-      <Hjemmel id={id('postene-hjemmel')} numre={KRAVSKJEMA.posteneHjemmel} />
-    </div>
     <p class="intro">{KRAVSKJEMA.posteneIntro}</p>
     {#if v.poster.length}
       {#if v.poster.some((p) => p.noekkel !== aapen || p.trukket)}
@@ -1050,7 +1110,7 @@
           <li
             class="post"
             id={id(`post-${p.noekkel}`)}
-            class:er-aapen={aapen === p.noekkel && !p.trukket}
+            class:aapen-post={aapen === p.noekkel && !p.trukket}
           >
             {#if aapen === p.noekkel && !p.trukket}
               {@render aapenPost(p)}
@@ -1068,7 +1128,9 @@
       {/if}
     {/if}
     <div class="leggtil">
-      <Knapp id={id('legg-til')} onclick={leggTil}>{KRAVSKJEMA.leggTil}</Knapp>
+      <Knapp variant="lenke" iFlukt id={id('legg-til')} onclick={leggTil}
+        ><Plus size={16} aria-hidden="true" />{KRAVSKJEMA.leggTil}</Knapp
+      >
       {#each trukne as q (q.id)}
         <Knapp variant="lenke" onclick={() => taMedIgjen(q)}
           >{KRAVSKJEMA.taMedIgjen(q.betegnelse, q.beskrivelse)}</Knapp
@@ -1076,27 +1138,24 @@
       {/each}
     </div>
     {#if feil('legg-til')}<p class="feilmelding">{feil('legg-til')}</p>{/if}
-  </section>
+  </Spoersmaal>
 
   {#if v.saerskilt}
     {@const saerskilt = v.saerskilt}
-    <section
-      class="seksjon"
-      id={id('saerskilt-seksjon')}
-      class:venter={ventendePunkt === id('saerskilt-seksjon')}
-      aria-labelledby={`${id('saerskilt-tittel')} ${id('saerskilt-hjemmel')}`}
+    <Spoersmaal
+      anker={id('saerskilt-seksjon')}
+      id={id('saerskilt-tittel')}
+      tittel={KRAVSKJEMA.saerskilt}
+      hjemmel={KRAVSKJEMA.saerskiltHjemmel}
+      aktiv={ventendePunkt === id('saerskilt-seksjon')}
     >
-      <div class="seksjonshode">
-        <h3 id={id('saerskilt-tittel')}>{KRAVSKJEMA.saerskilt}</h3>
-        <Hjemmel id={id('saerskilt-hjemmel')} numre={KRAVSKJEMA.saerskiltHjemmel} />
-      </div>
       <p class="intro">{KRAVSKJEMA.saerskiltIntro}</p>
       {#if saerskiltAapen}
-        <div class="aapen saerskilt-aapen">
+        <div class="aapen aapen-post">
           <!-- OV-U106: justerte enhetspriser og varslene etter 34.3.3 og 34.4 for posten bygges i del 2 av K-2 (#1294). -->
           {@render oppgjoersfelt(saerskilt, (felt) => `saerskilt-${felt}`, null)}
           <div class="postfot saerskilt-fot">
-            <Knapp onclick={lukkSaerskilt}>{KRAVSKJEMA.ferdig}</Knapp>
+            <Knapp variant="primaer" onclick={lukkSaerskilt}>{KRAVSKJEMA.ferdig}</Knapp>
           </div>
         </div>
       {:else}
@@ -1105,15 +1164,13 @@
           <p class="form">
             <span class="visually-hidden">{KRAVSKJEMA.kolonner[1]}:</span>
             {formlinje(saerskilt)}
-            {#if saerskiltDetalj}<span class="detalj">{saerskiltDetalj}</span>{/if}
           </p>
           <p class="pns-celle tom"></p>
-          <p class="beloep-celle" class:uten-beloep={utenBeloep(saerskilt)}>
-            <span class="visually-hidden">{KRAVSKJEMA.kolonner[3]}:</span>{beloeplinje(saerskilt)}
-          </p>
+          {@render postbeloep(saerskilt)}
           <Knapp
             variant="lenke"
             kompakt
+            dempet
             id={id('endre-saerskilt')}
             aria-label={KRAVSKJEMA.endrePost(KRAVSKJEMA.saerskilt.toLowerCase())}
             onclick={aapneSaerskilt}>{KRAVSKJEMA.endre}</Knapp
@@ -1138,7 +1195,7 @@
       {:else}
         <p class="intro">{KRAVSKJEMA.saerskiltEneste}</p>
       {/if}
-    </section>
+    </Spoersmaal>
   {:else if v.trekkerSaerskilt}
     <section class="seksjon kompakt">
       <p>{KRAVSKJEMA.trekket(KRAVSKJEMA.denSaerskilte)}</p>
@@ -1151,164 +1208,176 @@
   {:else}
     <section class="seksjon kompakt">
       <div>
-        <Knapp id={id('legg-til-saerskilt')} onclick={leggTilSaerskilt}
-          >{KRAVSKJEMA.leggTilSaerskilt}</Knapp
+        <Knapp variant="lenke" iFlukt id={id('legg-til-saerskilt')} onclick={leggTilSaerskilt}
+          ><Plus size={16} aria-hidden="true" />{KRAVSKJEMA.leggTilSaerskilt}</Knapp
         >
       </div>
     </section>
   {/if}
 
   <section
-    class="seksjon"
-    class:venter={ventendePunkt === id('varslene')}
     id={id('varslene')}
+    class="seksjon fold"
+    class:venter={ventendePunkt === id('varslene')}
     aria-labelledby={id('varslene-tittel')}
   >
-    <div class="seksjonshode">
-      <h3 id={id('varslene-tittel')}>{KRAVSKJEMA.varslene}</h3>
-    </div>
-    <p class="intro">
-      {lagtTil ? KRAVSKJEMA.varsleneIntroLagtTil : KRAVSKJEMA.varsleneIntro}
-    </p>
-    <div class="kolonner varselkolonner" aria-hidden="true">
-      {#each varselkolonner as k (k)}<span>{k}</span>{/each}
-      <span></span>
-    </div>
-    <ul class="varsler">
-      <li class="varselrad" id={id('varsel-34.1.2')}>
-        <span class="punkt">34.1.2</span>
-        <div class="hva">
-          <h4>{KRAVSKJEMA.varselnavn['34.1.2']}</h4>
-          <p class="dempet">{KRAVSKJEMA.gjelderHele}</p>
+    <Fold
+      id={id('varslene-tittel')}
+      status={varselstatus}
+      bind:aapen={() => varsleneAapne, (x) => (varsleneValgt = x)}
+    >
+      {#snippet tittel()}{KRAVSKJEMA.varslene}{/snippet}
+      <div class="varselinnhold">
+        <p class="intro">
+          {lagtTil ? KRAVSKJEMA.varsleneIntroLagtTil : KRAVSKJEMA.varsleneIntro}
+        </p>
+        <div class="kolonner varselkolonner" aria-hidden="true">
+          {#each varselkolonner as k (k)}<span>{k}</span>{/each}
+          <span></span>
         </div>
-        <div class="brevet">
-          <span class="visually-hidden">{varselkolonner[2]}:</span>
-          <p>{varselI(vederlagsvarselet, vederlagsvarselet === null)}</p>
-          {#if vederlagsvarselet !== null && sendtLinjeFor('34.1.2')}
-            <p class="dempet">{sendtLinjeFor('34.1.2')}</p>
-          {/if}
-          <!-- Et dokument datert før datoen TE ble klar over forholdet, gir ingen dager. -->
-          {#if vederlagsvarselet === null && klarOver && klarOver.dato <= sendesDato}
-            <p class="dager">
-              {KRAVSKJEMA.dagerEtterKlarOver(
-                kalenderdager(klarOver.dato, sendesDato),
-                klarOver.dato
-              )}
-            </p>
-          {/if}
-          {#if foerste && vederlagsvarselet === null && kanRegistrereVarsel && onvarsle}
-            <Knapp variant="lenke" iFlukt onclick={() => onvarsle(true, '34.1.2')}
-              >{KRAVSKJEMA.leggTilVarselet}</Knapp
-            >
-          {/if}
-        </div>
-      </li>
-      {#if saerskiltFraFoer && saerskiltvarselet}
-        <li class="varselrad" id={id('varsel-34.1.3')}>
-          <span class="punkt">34.1.3</span>
-          <div class="hva">
-            <h4>{KRAVSKJEMA.varselnavn['34.1.3']}</h4>
-            <p class="dempet">{KRAVSKJEMA.ingenPostViserTil}</p>
-          </div>
-          <div class="brevet">
-            <span class="visually-hidden">{varselkolonner[2]}:</span>
-            <p>{varselI(saerskiltvarselet)}</p>
-            {#if sendtLinjeFor('34.1.3')}<p class="dempet">{sendtLinjeFor('34.1.3')}</p>{/if}
-          </div>
-        </li>
-      {:else if v.saerskilt}
-        <li class="varselrad" id={id('varsel-34.1.3')}>
-          <span class="punkt">34.1.3</span>
-          <div class="hva">
-            <h4>{KRAVSKJEMA.varselnavn['34.1.3']}</h4>
-            <p class="dempet">{KRAVSKJEMA.gjelderSaerskilt}</p>
-          </div>
-          <div class="brevet">
-            <span class="visually-hidden">{varselkolonner[2]}:</span>
-            <p>{varselI(saerskiltI, saerskiltI === null)}</p>
-            {#if !kanOppgiDatoen}
-              <p class={sisteKunnskapsdato ? 'dempet' : 'virkning'}>
-                {KUNNSKAPSDATO.fast(sisteKunnskapsdato)}
-              </p>
-              {#if kunnskapsdatoVarselet && onkunnskapsdato}
-                <Knapp variant="lenke" iFlukt onclick={() => onkunnskapsdato(kunnskapsdatoVarselet)}
-                  >{KUNNSKAPSDATO.egetBrevLenke(sisteKunnskapsdato !== null)}</Knapp
+        <ul class="varsler">
+          <li class="varselrad" id={id('varsel-34.1.2')}>
+            <span class="punkt">34.1.2</span>
+            <div class="hva">
+              <h4>{KRAVSKJEMA.varselnavn['34.1.2']}</h4>
+              <p class="dempet">{KRAVSKJEMA.gjelderHele}</p>
+            </div>
+            <div class="brevet">
+              <span class="visually-hidden">{varselkolonner[2]}:</span>
+              <p>{varselI(vederlagsvarselet, vederlagsvarselet === null)}</p>
+              {#if vederlagsvarselet !== null && sendtLinjeFor('34.1.2')}
+                <p class="dempet">{sendtLinjeFor('34.1.2')}</p>
+              {/if}
+              <!-- Et dokument datert før datoen TE ble klar over forholdet, gir ingen dager. -->
+              {#if vederlagsvarselet === null && klarOver && klarOver.dato <= sendesDato}
+                <p class="dager">
+                  {KRAVSKJEMA.dagerEtterKlarOver(
+                    kalenderdager(klarOver.dato, sendesDato),
+                    klarOver.dato
+                  )}
+                </p>
+              {/if}
+              {#if foerste && vederlagsvarselet === null && kanRegistrereVarsel && onvarsle}
+                <Knapp variant="lenke" iFlukt onclick={() => onvarsle(true, '34.1.2')}
+                  >{KRAVSKJEMA.leggTilVarselet}</Knapp
                 >
               {/if}
-            {/if}
-          </div>
-          {#if kanOppgiDatoen && v.saerskilt}
-            <div class="varselvalgene">
-              <Datofelt
-                id={id('klar-over')}
-                etikett={KUNNSKAPSDATO.etikett}
-                hjelp={KUNNSKAPSDATO.hjelp}
-                maks={sendesDato}
-                valgfri
-                bind:verdi={
-                  () => v.saerskilt?.klarOver ?? '',
-                  (x) => {
-                    if (v.saerskilt) v.saerskilt.klarOver = x;
-                  }
-                }
-                feil={feil('klar-over')}
-              />
             </div>
+          </li>
+          {#if saerskiltFraFoer && saerskiltvarselet}
+            <li class="varselrad" id={id('varsel-34.1.3')}>
+              <span class="punkt">34.1.3</span>
+              <div class="hva">
+                <h4>{KRAVSKJEMA.varselnavn['34.1.3']}</h4>
+                <p class="dempet">{KRAVSKJEMA.ingenPostViserTil}</p>
+              </div>
+              <div class="brevet">
+                <span class="visually-hidden">{varselkolonner[2]}:</span>
+                <p>{varselI(saerskiltvarselet)}</p>
+                {#if sendtLinjeFor('34.1.3')}<p class="dempet">{sendtLinjeFor('34.1.3')}</p>{/if}
+              </div>
+            </li>
+          {:else if v.saerskilt}
+            <li class="varselrad" id={id('varsel-34.1.3')}>
+              <span class="punkt">34.1.3</span>
+              <div class="hva">
+                <h4>{KRAVSKJEMA.varselnavn['34.1.3']}</h4>
+                <p class="dempet">{KRAVSKJEMA.gjelderSaerskilt}</p>
+              </div>
+              <div class="brevet">
+                <span class="visually-hidden">{varselkolonner[2]}:</span>
+                <p>{varselI(saerskiltI, saerskiltI === null)}</p>
+                {#if !kanOppgiDatoen}
+                  <p class={sisteKunnskapsdato ? 'dempet' : 'virkning'}>
+                    {KUNNSKAPSDATO.fast(sisteKunnskapsdato)}
+                  </p>
+                  {#if kunnskapsdatoVarselet && onkunnskapsdato}
+                    <Knapp
+                      variant="lenke"
+                      iFlukt
+                      onclick={() => onkunnskapsdato(kunnskapsdatoVarselet)}
+                      >{KUNNSKAPSDATO.egetBrevLenke(sisteKunnskapsdato !== null)}</Knapp
+                    >
+                  {/if}
+                {/if}
+              </div>
+              {#if kanOppgiDatoen && v.saerskilt}
+                <div class="varselvalgene">
+                  <Datofelt
+                    id={id('klar-over')}
+                    etikett={KUNNSKAPSDATO.etikett}
+                    hjelp={KUNNSKAPSDATO.hjelp}
+                    maks={sendesDato}
+                    valgfri
+                    bind:verdi={
+                      () => v.saerskilt?.klarOver ?? '',
+                      (x) => {
+                        if (v.saerskilt) v.saerskilt.klarOver = x;
+                      }
+                    }
+                    feil={feil('klar-over')}
+                  />
+                </div>
+              {/if}
+            </li>
           {/if}
-        </li>
-      {/if}
-      {#each postvarsler as { p, vs } (p.noekkel)}
-        <li class="varselrad" id={id(`varselrad-${p.noekkel}`)}>
-          <span class="punkt">{vs.hjemmel}</span>
-          <div class="hva">
-            <h4>{KRAVSKJEMA.varselnavn[vs.hjemmel]}</h4>
-            <p class="dempet">{KRAVSKJEMA.gjelderPost(navnet(p))}</p>
-          </div>
-          <div class="brevet">
-            <span class="visually-hidden">{varselkolonner[2]}:</span>
-            <p>{postvarseltekst(p, vs)}</p>
-            {#if vs.art === 'kravet' && gjeldendeVarselvalg(v, p, vs).art === 'kravet' && utenKravpost.some((x) => x.hjemmel === vs.hjemmel)}
-              <p class="dempet">{KRAVSKJEMA.utenKravpost(vs.hjemmel)}</p>
-            {/if}
-          </div>
-          {#if vs.art === 'kravet' && vs.velges?.length}
-            <div class="varselvalgene">{@render hvilketAvVarslene(p, vs.hjemmel, vs.velges)}</div>
-          {:else if vs.art === 'kravet' && aapentVarsel !== p.noekkel}
-            <Knapp
-              variant="lenke"
-              aria-label={KRAVSKJEMA.endreVarselet(navnet(p))}
-              onclick={async () => {
-                aapentVarsel = p.noekkel;
-                await fokuser(() =>
-                  document.querySelector<HTMLInputElement>(
-                    `#${CSS.escape(id(`varsel-${p.noekkel}`))} input`
-                  )
-                );
-              }}>{KRAVSKJEMA.endre}</Knapp
-            >
-          {/if}
-          {#if vs.art === 'kravet' && !vs.velges?.length && aapentVarsel === p.noekkel}
-            <div class="varselvalgene">{@render varselvalgene(p, vs.hjemmel)}</div>
-          {/if}
-        </li>
-      {/each}
-      {#each utenKravpost as x (x.id)}
-        <li class="varselrad">
-          <span class="punkt">{x.hjemmel}</span>
-          <div class="hva">
-            <h4>{KRAVSKJEMA.varselnavn[x.hjemmel]}</h4>
-            {#if arbeidetI(u, x.id)}<p class="dempet">{arbeidetI(u, x.id)}</p>{/if}
-            <p class="dempet">{KRAVSKJEMA.ingenPostViserTil}</p>
-          </div>
-          <div class="brevet">
-            <p>{varselI(x.dokument)}</p>
-            {#if sendtLinje(sporvarslene.find((y) => y.id === x.id))}
-              <p class="dempet">{sendtLinje(sporvarslene.find((y) => y.id === x.id))}</p>
-            {/if}
-          </div>
-        </li>
-      {/each}
-    </ul>
+          {#each postvarsler as { p, vs } (p.noekkel)}
+            <li class="varselrad" id={id(`varselrad-${p.noekkel}`)}>
+              <span class="punkt">{vs.hjemmel}</span>
+              <div class="hva">
+                <h4>{KRAVSKJEMA.varselnavn[vs.hjemmel]}</h4>
+                <p class="dempet">{KRAVSKJEMA.gjelderPost(navnet(p))}</p>
+              </div>
+              <div class="brevet">
+                <span class="visually-hidden">{varselkolonner[2]}:</span>
+                <p>{postvarseltekst(p, vs)}</p>
+                {#if vs.art === 'kravet' && gjeldendeVarselvalg(v, p, vs).art === 'kravet' && utenKravpost.some((x) => x.hjemmel === vs.hjemmel)}
+                  <p class="dempet">{KRAVSKJEMA.utenKravpost(vs.hjemmel)}</p>
+                {/if}
+              </div>
+              {#if vs.art === 'kravet' && vs.velges?.length}
+                <div class="varselvalgene">
+                  {@render hvilketAvVarslene(p, vs.hjemmel, vs.velges)}
+                </div>
+              {:else if vs.art === 'kravet' && aapentVarsel !== p.noekkel}
+                <Knapp
+                  variant="lenke"
+                  dempet
+                  aria-label={KRAVSKJEMA.endreVarselet(navnet(p))}
+                  onclick={async () => {
+                    aapentVarsel = p.noekkel;
+                    await fokuser(() =>
+                      document.querySelector<HTMLInputElement>(
+                        `#${CSS.escape(id(`varsel-${p.noekkel}`))} input`
+                      )
+                    );
+                  }}>{KRAVSKJEMA.endre}</Knapp
+                >
+              {/if}
+              {#if vs.art === 'kravet' && !vs.velges?.length && aapentVarsel === p.noekkel}
+                <div class="varselvalgene">{@render varselvalgene(p, vs.hjemmel)}</div>
+              {/if}
+            </li>
+          {/each}
+          {#each utenKravpost as x (x.id)}
+            <li class="varselrad">
+              <span class="punkt">{x.hjemmel}</span>
+              <div class="hva">
+                <h4>{KRAVSKJEMA.varselnavn[x.hjemmel]}</h4>
+                {#if arbeidetI(u, x.id)}<p class="dempet">{arbeidetI(u, x.id)}</p>{/if}
+                <p class="dempet">{KRAVSKJEMA.ingenPostViserTil}</p>
+              </div>
+              <div class="brevet">
+                <p>{varselI(x.dokument)}</p>
+                {#if sendtLinje(sporvarslene.find((y) => y.id === x.id))}
+                  <p class="dempet">{sendtLinje(sporvarslene.find((y) => y.id === x.id))}</p>
+                {/if}
+              </div>
+            </li>
+          {/each}
+        </ul>
+      </div>
+    </Fold>
   </section>
 
   {#if kommandoLagtTil}
@@ -1322,9 +1391,13 @@
     />
   {:else}
     <Forbehold
+      foldet
       id={id('forbehold')}
       tittel={KRAVSKJEMA.forbeholdPunkt}
       hjelp={KRAVSKJEMA.forbeholdHjelp}
+      skrevet={KRAVSKJEMA.skrevet}
+      ikkeSkrevet={KRAVSKJEMA.ikkeSkrevet}
+      bind:aapen={forbeholdAapent}
       bind:verdi={v.forbehold}
     />
   {/if}
@@ -1332,27 +1405,20 @@
 
 <style>
   .seksjon {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-3);
-    padding: var(--spacing-5) var(--spacing-6);
+    padding: var(--spacing-2) 0;
     border-bottom: var(--rule);
   }
-  .seksjon.venter {
-    box-shadow: inset 3px 0 0 var(--ink);
-  }
-  .seksjon.kompakt {
-    padding-block: var(--spacing-4);
-  }
-  .seksjonshode {
-    display: flex;
-    align-items: baseline;
-    gap: var(--spacing-3);
-  }
-  h3 {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--ink);
+  /* Streken står i margen, så seksjonen ikke flytter seg når den kommer. */
+  .seksjon.venter::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 calc(-1 * var(--spacing-3));
+    width: 3px;
+    background: var(--ink);
   }
   .intro {
     color: var(--ink-3);
@@ -1362,14 +1428,17 @@
   .linje,
   .sum {
     display: grid;
-    grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.3fr) 56px minmax(0, 1fr) 56px;
-    column-gap: var(--spacing-4);
+    grid-template-columns: minmax(0, 2.4fr) minmax(115px, 1.3fr) 42px minmax(96px, 1fr) 56px;
+    column-gap: var(--spacing-3);
   }
   .kolonner {
     padding-bottom: var(--spacing-2);
     border-bottom: var(--rule-strong);
     color: var(--ink-3);
     font-size: 12px;
+  }
+  .pns-celle {
+    overflow-wrap: anywhere;
   }
   .kolonner span:nth-child(4) {
     text-align: right;
@@ -1393,7 +1462,7 @@
   .linje {
     align-items: center;
     row-gap: var(--spacing-1);
-    padding: var(--spacing-3) 0;
+    padding: var(--spacing-4) 0;
   }
   .linje > p {
     font-size: 14px;
@@ -1404,8 +1473,12 @@
     color: var(--ink);
   }
   .navn {
+    overflow-wrap: anywhere;
     display: flex;
     gap: var(--spacing-3);
+  }
+  .betegnelse {
+    color: var(--brand);
   }
   .betegnelse,
   .num,
@@ -1416,8 +1489,8 @@
   }
   .beloep-celle {
     text-align: right;
-    font-weight: 500;
-    white-space: nowrap;
+    font-weight: 600;
+    overflow-wrap: anywhere;
   }
   .beloep-celle.uten-beloep {
     color: var(--ink-2);
@@ -1451,15 +1524,6 @@
     border-top: var(--rule);
     border-bottom: var(--rule);
   }
-  /* Den åpne posten er innfelt, uten strek: streken står ved seksjonen som venter (#2696). */
-  .post.er-aapen,
-  .saerskilt-aapen {
-    margin-block: var(--spacing-2);
-    padding: var(--spacing-4);
-    border-bottom: 0;
-    background: var(--surface-inset);
-    border-radius: var(--r-innfelt);
-  }
   .aapen,
   .varselvalg {
     display: flex;
@@ -1468,6 +1532,60 @@
   }
   .aapen h4 {
     font-size: 16px;
+  }
+  .postnavn {
+    display: flex;
+    gap: var(--spacing-3);
+    overflow-wrap: anywhere;
+  }
+  .postnavn .betegnelse {
+    flex: none;
+  }
+
+  .kompakt :global(.knapp:has(svg):not(:hover)) {
+    text-decoration: none;
+  }
+  .kompakt :global(svg) {
+    flex: none;
+  }
+  .belop-og-pns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: var(--spacing-4);
+  }
+  .belop-og-pns :global(.felt) {
+    min-width: 0;
+  }
+  .belop-og-pns :global(.felt > .dempet) {
+    order: 1;
+  }
+  .belop-og-pns :global(.inndata) {
+    width: 100%;
+  }
+  .belop-og-pns :global(fieldset) {
+    grid-column: 1/-1;
+  }
+  @media (max-width: 700px) {
+    .belop-og-pns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .seksjon.fold {
+    padding-block: 0;
+  }
+  .fold > :global(.foldhode) {
+    padding: var(--spacing-4) 0;
+  }
+  .fold :global(.foldtittel) {
+    font-weight: 700;
+  }
+  .varselinnhold {
+    display: grid;
+    gap: var(--spacing-3);
+    padding-bottom: var(--spacing-4);
+  }
+  .varselinnhold .varselrad:last-child {
+    border-bottom: 0;
   }
   /* U-7 i BF-37: det brevet vil si, innfelt som i skissen `#kravpost`. */
   .brevet-sier {
@@ -1493,12 +1611,6 @@
     font-size: 14px;
     color: var(--ink-2);
   }
-  .postfot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-3);
-  }
   /* Summen står i kolonnen for beløpene, med tomrommet for «Endre» til høyre (#2703). */
   .sum {
     font-size: 14px;
@@ -1509,6 +1621,7 @@
   }
   .sum > .num {
     text-align: right;
+    overflow-wrap: anywhere;
   }
   .leggtil {
     display: flex;
@@ -1520,7 +1633,7 @@
     display: grid;
     align-items: first baseline;
     grid-template-columns: 56px minmax(0, 1.4fr) minmax(0, 1.6fr) 56px;
-    column-gap: var(--spacing-4);
+    column-gap: var(--spacing-3);
     row-gap: var(--spacing-3);
     align-items: start;
     padding: var(--spacing-3) 0;

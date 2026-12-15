@@ -4,11 +4,12 @@
  * punkt 31–34.
  */
 
+import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { elementenesSpor, handlinger } from '../kommandoer/handlinger.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { KJERNE } from '../versjon.ts';
-import { lagForUtkastet } from '../kommandoer/lag.ts';
+import { lagForUtkastet, lagForVarselsvaret } from '../kommandoer/lag.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { innsigelsenMotFristvarselet } from '../spor/frist/kommando.ts';
 import { standpunkterISvaret } from '../format/leser.ts';
@@ -25,6 +26,7 @@ import {
 } from './brevsak.ts';
 import { SOM_BREV } from './brevet.ts';
 import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
+import { standpunktetTilFristvarselet } from '../utledning/innsigelser.ts';
 
 const brev2 = 'brev K201-KOE-017-02 av 3. oktober 2026';
 const brev3 = 'brev K201-KOE-017-03 av 4. oktober 2026';
@@ -118,7 +120,7 @@ describe('svaret på varselet etter punkt 33.4 som står alene (VS-U96 punkt 32 
       type: 'krav',
       spor: 'frist',
       innhold: FRISTKRAV.innhold,
-      sendt: '2026-09-15',
+      sendt: '2026-09-26',
       ...SOM_BREV,
       dokumentasjon: [VARSELBREVET],
     });
@@ -387,5 +389,122 @@ describe('forespørselen etter punkt 33.6.2 fastholder innsigelsen i svaret på 
     });
     s.send('BH', foresporsel);
     expect(brevet(s)).not.toContain('fastholder');
+  });
+});
+
+describe('byggherrens standpunkt til varselet etter punkt 33.4 før et nytt svar på det (VS-U96 punkt 33 og 34, OV-U123)', () => {
+  /** Et svar på varselet, lagt til og oppgitt sendt `sendt`, som revisjon av det siste svaret når det finnes. */
+  function lagtTil(s: ReturnType<typeof sak>, varsel: string, iTide: boolean, sendt: string) {
+    const forrige = s.u().spor.frist.svarPaaVarsler.at(-1);
+    const paa = svar('frist', varsel, { varslet_i_tide: iTide }, {}, null);
+    return s.send('BH', {
+      ...(forrige
+        ? { type: 'revisjon', erstatter: forrige.id, svar: paa }
+        : { type: 'brev', svar: [paa] }),
+      ...SOM_BREV,
+      sendt,
+      dokumentasjon: [randomUUID()],
+    }).event_id;
+  }
+
+  it('#2763 1: innsigelsen gjentatt i en revisjon oppgitt sendt før svaret den erstatter, står med revisjonen, som ble sendt først', () => {
+    const { s, varsel } = medVarselet();
+    lagtTil(s, varsel, false, '2026-10-04');
+    const s2 = lagtTil(s, varsel, false, '2026-10-03');
+    expect(standpunktetTilFristvarselet(sakenNaa(s.u()), varsel)).toEqual({
+      iTide: false,
+      dokument: s2,
+    });
+  });
+
+  it('#2763 1: innsigelsen gitt opp i S2 og gjentatt i en revisjon oppgitt sendt før S2, er gitt opp, og «i tide» står med S2', () => {
+    const { s, varsel } = medVarselet();
+    lagtTil(s, varsel, false, '2026-10-03');
+    const s2 = lagtTil(s, varsel, true, '2026-10-05');
+    lagtTil(s, varsel, false, '2026-10-04');
+    expect(standpunktetTilFristvarselet(sakenNaa(s.u()), varsel)).toEqual({
+      iTide: true,
+      dokument: s2,
+    });
+  });
+
+  it('kontrollsak: med revisjonen oppgitt sendt etter S2 står innsigelsen igjen, med revisjonen', () => {
+    const { s, varsel } = medVarselet();
+    lagtTil(s, varsel, false, '2026-10-03');
+    lagtTil(s, varsel, true, '2026-10-05');
+    const s3 = lagtTil(s, varsel, false, '2026-10-06');
+    expect(standpunktetTilFristvarselet(sakenNaa(s.u()), varsel)).toEqual({
+      iTide: false,
+      dokument: s3,
+    });
+  });
+
+  it('uten svar på varselet er det ikke noe standpunkt', () => {
+    const { s, varsel } = medVarselet();
+    expect(standpunktetTilFristvarselet(sakenNaa(s.u()), varsel)).toBeNull();
+  });
+});
+
+describe('utkastflaten for svaret på varselet etter punkt 33.4 leser det kjernen krever (#2821)', () => {
+  const utkast = (gjelder: string, vurderinger: Data): Svarutkast =>
+    ({
+      spor: 'frist',
+      gjelder,
+      regelversjon: KJERNE.regler.versjon,
+      vurderinger,
+      resultat: {},
+    }) as Svarutkast;
+
+  const felt = (x: { spoersmaal: string }[]) => x.map((y) => y.spoersmaal);
+
+  it('projeksjonen og avvisningen gir samme felt, også INGEN_INNSIGELSE (VS-U110, #2821)', () => {
+    const { s, varsel } = medVarselet();
+    const valg: Data[] = [
+      {},
+      { varslet_i_tide: true },
+      { varslet_i_tide: false },
+      { varslet_i_tide: false, godtar_justering: true },
+    ];
+    for (const v of valg) {
+      const lag = lagForVarselsvaret(
+        utkast(varsel, v),
+        { id: varsel, hjemmel: '33.4' },
+        sakenNaa(s.u())
+      );
+      const avvist = s.avvisning('BH', paaVarselet(varsel, v));
+      const projeksjon = [...felt(lag.ubesvart), ...felt(lag.ugyldig)];
+      if (avvist === null) {
+        expect(projeksjon, `${JSON.stringify(v)} godtas`).toEqual([]);
+      } else if (avvist.regel === 'INGEN_INNSIGELSE') {
+        expect(projeksjon, `${JSON.stringify(v)} INGEN_INNSIGELSE`).toEqual(['varslet_i_tide']);
+      } else {
+        expect(avvist.regel, JSON.stringify(v)).toBe('UGYLDIG_VURDERING');
+        for (const f of projeksjon) expect(avvist.melding).toContain(`varselet.${f}`);
+        expect(projeksjon.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('kontrollsak: et tomt svar krever rettidigheten (VS-U96 punkt 32)', () => {
+    const { s, varsel } = medVarselet();
+    const lag = lagForVarselsvaret(
+      utkast(varsel, {}),
+      { id: varsel, hjemmel: '33.4' },
+      sakenNaa(s.u())
+    );
+    expect(felt(lag.stilt)).toEqual(['varslet_i_tide']);
+    expect(felt(lag.ubesvart)).toEqual(['varslet_i_tide']);
+    expect(felt(lag.ugyldig)).toEqual([]);
+  });
+
+  it('fastholder dagens skille: en rettidighet som verken er true eller false, er ugyldig og ikke ubesvart (#2821, KE-16 i #2867)', () => {
+    const { s, varsel } = medVarselet();
+    const lag = lagForVarselsvaret(
+      utkast(varsel, { varslet_i_tide: 'ja' }),
+      { id: varsel, hjemmel: '33.4' },
+      sakenNaa(s.u())
+    );
+    expect(felt(lag.ugyldig)).toEqual(['varslet_i_tide']);
+    expect(felt(lag.ubesvart)).toEqual([]);
   });
 });

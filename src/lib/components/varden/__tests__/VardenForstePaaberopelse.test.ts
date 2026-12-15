@@ -53,7 +53,7 @@ describe('den første påberopelsen i en sak uten påberopelse (#2680)', () => {
     });
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     await sendBrevet('Send til byggherren');
-    await screen.findByText('Påberopelsen er sendt. Brevet sendes til Catenda.');
+    await screen.findByText('Påberopelsen er sendt.');
 
     const paaberopelsen = kjernesak.utledning!.spor.forhold.gjeldendeKrav;
     expect(paaberopelsen?.innhold).toMatchObject({

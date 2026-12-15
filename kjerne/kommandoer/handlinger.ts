@@ -11,14 +11,11 @@ import {
   VARSEL_I_SPORET,
   type Handlingsnoekkel,
 } from './forutsetninger.ts';
-import {
-  akseptenStrider,
-  kravversjonenPaaDagen,
-  svaretGjaldt,
-  varseletFoerBrevet,
-  type Utledning,
-} from '../utledning/utled.ts';
-import { varseletsDato } from './nyttelast.ts';
+import { akseptenStrider } from '../utledning/aksepten.ts';
+import { kravversjonenPaaDagen, svaretGjaldt } from '../utledning/gjeldende.ts';
+import type { Utledning } from '../utledning/typer.ts';
+import { varseletFoerBrevet } from '../utledning/varslene.ts';
+import { foerDatoenIPaaberopelsen, varseletsDato } from './nyttelast.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { KRAVSPOR, SPOR, type Part, type Spor, type Varselhjemmel } from '../typer.ts';
 import { varsleneOgKraveneI } from './rettingen.ts';
@@ -168,8 +165,8 @@ const LAGT_TIL: ReadonlySet<Handlingsnoekkel['type']> = new Set([
 /**
  * G-1 i BF-49: kategoriene parten får tilbud om for korrespondanse sendt `sendt` av `avsender`, én
  * handling per kategori og varsel, også varselet etter § 32.2 (D-6). Tilbudet leser de samme
- * forutsetningene og datokontrollene for varselet som avvisningen (D-3, INV-MM-1). Korrespondanse
- * motparten sendte, legges bare til som dokumentasjon (D-1).
+ * forutsetningene og datokontrollene for varselet og kravet som avvisningen (D-3, INV-MM-1,
+ * VS-U122, #2926). Korrespondanse motparten sendte, legges bare til som dokumentasjon (D-1).
  */
 export function tilbudteLagtTil(
   u: Utledning,
@@ -180,6 +177,7 @@ export function tilbudteLagtTil(
 ): TilbudtHandling[] {
   const sporTil = elementenesSpor(u);
   const paaDagen = sakenPaaDagen(u, sendt);
+  const kravFoerPaaberopelsen = foerDatoenIPaaberopelsen(sendt, u) !== null;
   const kandidatene: Handlingsnoekkel[] =
     avsender === part
       ? [
@@ -193,6 +191,7 @@ export function tilbudteLagtTil(
       (h, i) =>
         forutsetninger(kandidatene[i]!, part, paaDagen) === null &&
         (h.type !== 'varsle' || varseletsDato(h.hjemmel!, sendt, u, regler) === null) &&
+        (h.type !== 'krav' || !kravFoerPaaberopelsen) &&
         (h.type !== 'godta' || svarSomKanGodtas(u, h.spor!, sendt)) &&
         ((h.type !== 'svare' && h.type !== 'revidere') || kravversjonGjaldt(paaDagen, h.spor!))
     );

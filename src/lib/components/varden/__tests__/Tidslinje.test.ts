@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import Tidslinje from '#lib/components/varden/Tidslinje.svelte';
 import { brevene, type Brevet } from '#lib/components/varden/lesing.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 
 afterEach(cleanup);
 
@@ -51,6 +51,28 @@ describe('Tidslinje', () => {
         art: 'registrert',
         avsnitt,
       } as unknown as Brevet,
+    });
+
+    it('akseptfristen står utenfor de sammenlagte varslene på sporsiden', () => {
+      const { container } = render(Tidslinje, {
+        brev: [],
+        datoer: [],
+        aapen: false,
+        fasteFrister: true,
+        varsler: [varsel(null)],
+        frister: [
+          {
+            noekkel: 'frist',
+            naar: '2026-11-01',
+            hva: 'Akseptfrist',
+            kilde: 'Brev 2',
+            krevd: true,
+          },
+        ],
+      });
+      expect(container.querySelector('details')?.open).toBe(false);
+      expect(screen.getByText('Akseptfrist')).toBeVisible();
+      expect(screen.getByText('1. november 2026').closest('details')).toBeNull();
     });
 
     it('viser brevet uten å lukke det, også når det alt vises på smal skjerm (som lenken i datolinja i tråden)', async () => {

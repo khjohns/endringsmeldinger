@@ -5,6 +5,7 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import { gjengirTro } from '../../kjerne/frosset/brevtekst.ts';
+import { rammetekst } from '../../kjerne/frosset/brevhode.ts';
 import type { Avsnitt, Brevhode } from '../../kjerne/typer.ts';
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
@@ -23,7 +24,7 @@ import {
   TegnUtenforSkriften,
 } from '../brevpdf.ts';
 import { TEGNSETTFIL, tegnsettfil, utelatteTegn } from '../tegnsett.ts';
-import { brevdokument, gjengiOppdrag, UgjengivbartBrev } from '../levering.ts';
+import { brevdokument, gjengiOppdrag, gjengirLedetekstene, UgjengivbartBrev } from '../levering.ts';
 
 const TIDSSTEMPEL = '2026-10-01T10:00:00.000Z';
 
@@ -94,6 +95,7 @@ describe('det frosne brevhodet (#1173)', () => {
     'gjengir hodet for %s med Websak under riktig referanse',
     async (part, parter, ref) => {
       // LV-U88, LV-U2, #1173 kommentaren 6349599039, og referanselinjen fra oppdragsgiver 29.11.
+      // Hilsenen over navnet: LV-U25, svar A 11.12 i #2857.
       const o = oppdragMedHode(part);
       const pdf = (await brevdokument(o, 'n')).innhold;
       const lest = lesBrevPdf(pdf);
@@ -108,7 +110,7 @@ describe('det frosne brevhodet (#1173)', () => {
       expect(lest).not.toContain(FROSSET_HODE.kontraktsnavn!);
       expect(lest).not.toContain('Prosjektleder');
       expect(lest).toMatch(
-        /Svar på kravet i sak KOE-5\nFørste avsnitt i brevet\.\nFrida Foss\nKopi:\nKim Moen, Kontraktsoppfølging\nSiv Lund, Prosjektarkivet$/
+        /Svar på kravet i sak KOE-5\nFørste avsnitt i brevet\.\nMed vennlig hilsen\nFrida Foss\nKopi:\nKim Moen, Kontraktsoppfølging\nSiv Lund, Prosjektarkivet$/
       );
       expect(normaliser(lest)).toBe(normaliser(gjengiOppdrag(o)!));
     }
@@ -182,6 +184,74 @@ describe('det frosne brevhodet (#1173)', () => {
     }
   );
 
+  it('gjengir ordene rundt brevteksten og ledeteksten slik de ble frosset i format 3, ikke ordene i dag (LV-U100)', async () => {
+    const o = oppdragMedHode('TE');
+    const brevtekst: Avsnitt[] = [
+      { gjelder: 'a', punkt: 'P1', laast: 'Første avsnitt i brevet.' },
+      {
+        gjelder: 'b',
+        punkt: 'P2',
+        laast: 'Andre avsnitt i brevet.',
+        utdypning: 'Påslaget er regnet to ganger.',
+        ledetekst: 'Grunnlaget',
+      },
+    ];
+    const rammetekst = {
+      avsender: [{ tekst: 'Røed Utbygging AS' }, { tekst: 'Entreprenøren', dempet: true }],
+      mottaker: [{ tekst: 'Til byggherren' }],
+      deres: { etikett: 'Deres referanse:', verdier: ['K201-KOE-005-01'] },
+      vaar: { etikett: 'Vår referanse:', verdier: ['K201-KOE-005-03'] },
+      dato: { etikett: 'Datert:', verdier: ['1. oktober 2026'] },
+      prosjekt: 'Gjelder prosjekt: Nordmarka',
+      hilsen: 'Vennlig hilsen',
+      underskrift: ['Frida Foss'],
+      kopi: { etikett: 'Kopi til:', verdier: ['Kim Moen (Kontraktsoppfølging)'] },
+    };
+    const brev = {
+      ...o.brev,
+      brevtekst,
+      hendelsesformat: 3,
+      dokument: { ...o.brev.dokument, rammetekst },
+    };
+    const lest = lesBrevPdf((await brevdokument({ ...o, brev }, 'n')).innhold);
+    expect(
+      lest.startsWith(
+        'Røed Utbygging AS\nEntreprenøren\nTil byggherren\nDeres referanse:\nK201-KOE-005-01\n' +
+          'Vår referanse:\nK201-KOE-005-03\nDatert:\n1. oktober 2026\nGjelder prosjekt: Nordmarka\n'
+      )
+    ).toBe(true);
+    expect(lest).toContain('Grunnlaget\nPåslaget er regnet to ganger.');
+    expect(lest).toMatch(
+      /Vennlig hilsen\nFrida Foss\nKopi til:\nKim Moen \(Kontraktsoppfølging\)$/
+    );
+    expect(lest).not.toMatch(/Med vennlig hilsen|Begrunnelse|Dato:|Deres ref\.|Kopi:/);
+    expect(normaliser(lest)).toBe(normaliser(gjengiOppdrag({ ...o, brev })!));
+  });
+
+  it('lesekontrollen avviser en tekst der ledeteksten over partens tekst mangler (LV-U100, LV-U87 punkt 4)', () => {
+    const brevtekst: Avsnitt[] = [
+      {
+        gjelder: 'b',
+        punkt: 'P2',
+        laast: 'Andre avsnitt i brevet.',
+        utdypning: 'Påslaget er regnet to ganger.',
+        ledetekst: 'Grunnlaget',
+      },
+    ];
+    const med = 'Andre avsnitt i brevet. Grunnlaget Påslaget er regnet to ganger.';
+    const uten = 'Andre avsnitt i brevet. Påslaget er regnet to ganger.';
+    expect(gjengirLedetekstene(med, brevtekst)).toBe(true);
+    expect(gjengirTro(uten, brevtekst)).toBe(true);
+    expect(gjengirLedetekstene(uten, brevtekst)).toBe(false);
+  });
+
+  it('avviser et brev i format 3 uten ordene rundt brevteksten, og gir det ikke ordene i dag (LV-U100, MM-U2)', async () => {
+    const o = oppdragMedHode('TE');
+    const brev = { ...o.brev, hendelsesformat: 3 };
+    expect(() => gjengiOppdrag({ ...o, brev })).toThrow(UgjengivbartBrev);
+    await expect(brevdokument({ ...o, brev }, 'n')).rejects.toBeInstanceOf(UgjengivbartBrev);
+  });
+
   it('avviser et lagret brevhode med ugyldig form (MM-U2)', async () => {
     const o = oppdragMedHode('TE');
     const brev = {
@@ -195,6 +265,7 @@ describe('det frosne brevhodet (#1173)', () => {
     const o = oppdragMedHode('BH');
     const utenHode: Record<string, unknown> = { ...o.brev.dokument };
     delete utenHode.brevhode;
+    delete utenHode.rammetekst;
     const brev = { ...o.brev, dokument: utenHode };
     expect(() => gjengiOppdrag({ ...o, brev })).toThrow(UgjengivbartBrev);
     await expect(brevdokument({ ...o, brev }, 'n')).rejects.toBeInstanceOf(UgjengivbartBrev);
@@ -272,7 +343,7 @@ describe('PDF-en av brevet (#371 del 2)', () => {
     expect(gjengirTro(lest, tekst)).toBe(true);
   });
 
-  it('setter partens tekst under et punkt med innrykk, under ledeteksten «Begrunnelse» når punktet har låst tekst (V4 og V11 i brevform C)', async () => {
+  it('setter partens tekst under et punkt i margen som den låste teksten, under ledeteksten «Begrunnelse» når punktet har låst tekst (V4 og V11 i brevform C, #2857)', async () => {
     const tekst: Avsnitt[] = [
       {
         gjelder: 's',
@@ -306,11 +377,10 @@ describe('PDF-en av brevet (#371 del 2)', () => {
     const x = [...stroem.matchAll(/(-?[\d.]+) (-?[\d.]+) Tm/g)].map(([, x]) => Number(x));
     const linjer = lest.split('\n');
     const plass = (linje: string) => x[linjer.indexOf(linje)];
-    // Kontrollsak: den låste teksten står i margen.
     expect(plass('Byggherren godkjenner oppgjør som fast sum.')).toBe(56);
-    expect(plass('Begrunnelse')).toBe(72);
-    expect(plass('Påslaget er regnet to ganger.')).toBe(72);
-    expect(plass('Forbeholdet.')).toBe(72);
+    expect(plass('Begrunnelse')).toBe(56);
+    expect(plass('Påslaget er regnet to ganger.')).toBe(56);
+    expect(plass('Forbeholdet.')).toBe(56);
   });
 
   it('setter oversiktstabellen i byggherrens svar i kolonner, og lesingen gir cellene tilbake med mellomrom (OV-U73)', async () => {
@@ -494,7 +564,7 @@ describe('PDF-en av brevet (#371 del 2)', () => {
   // sammen av.
   it.each([
     ['BH', ['', 'NotoSans-Regular.ttf', 'NotoSansMath-Regular.ttf']],
-    ['TE', ['SourceSerif4-Regular.ttf', 'NotoSans-Regular.ttf', 'NotoSansMath-Regular.ttf']],
+    ['TE', ['IBMPlexSans-Regular.woff', 'NotoSans-Regular.ttf', 'NotoSansMath-Regular.ttf']],
   ] as const)(
     'tar med hver glyf fra en TrueType-delmengde i brevet fra %s hel (#1672)',
     async (part, filer) => {
@@ -576,12 +646,13 @@ describe('PDF-en av brevet (#371 del 2)', () => {
       expect(delmengder.length, 'forutsetningen: brevet har en TrueType-delmengde').toBeGreaterThan(
         0
       );
-      const brevskrift = part === 'BH' ? 'osloSans' : 'sourceSerif4';
+      const brevskrift = part === 'BH' ? 'osloSans' : 'plexSans';
       let proevd = 0;
       for (const t of tegn) {
         const fil = filer[skriftFor(t, brevskrift)];
         if (!fil) continue;
-        const skrift = readFileSync(new URL(`../skrift/${fil}`, import.meta.url));
+        const fila = readFileSync(new URL(`../skrift/${fil}`, import.meta.url));
+        const skrift = Buffer.from(fil.endsWith('.woff') ? fraWoff(fila) : fila);
         const iFila = glyfer(skrift);
         const fra = delmengder.filter((d) => d.kjennetegn === kjennetegn(skrift));
         expect(fra, `forutsetningen: brevet har én delmengde av ${fil}`).toHaveLength(1);
@@ -596,7 +667,10 @@ describe('PDF-en av brevet (#371 del 2)', () => {
           ).toBe(true);
           for (const del of deler(glyf)) kontroller(del.id, `en del av ${hva}`);
         };
-        kontroller(glyfIdFor(skrift, t.codePointAt(0)!), t);
+        const id = glyfIdFor(skrift, t.codePointAt(0)!);
+        // IBM Plex Sans setter myk bindestrek uten omriss, så det er ingenting å sammenligne.
+        if (t === '\u00ad' && iFila[id].length === 0) continue;
+        kontroller(id, t);
         proevd++;
       }
       expect(proevd, 'forutsetningen: tegn fra reserveskriftene er prøvd').toBeGreaterThan(3);
@@ -720,7 +794,11 @@ describe('tegnene kjernen godtar, er tegnene PDF-en kan sette (#801)', () => {
         expect(tegnSomIkkeKanVises(linje, 'x'), linje).toBeNull();
       const tekst = linjer.join('\n');
       const tilbake = lesBrevPdf(
-        await settBrevPdf(tekst, 'x', new Date(TIDSSTEMPEL), brevskrift, false)
+        await settBrevPdf(tekst, 'x', new Date(TIDSSTEMPEL), {
+          skrift: brevskrift,
+          medFet: false,
+          medLogo: false,
+        })
       ).split('\n');
       expect(tilbake.length, 'like mange linjer tilbake').toBe(linjer.length);
       expect(tilbake.filter((l, i) => l !== linjer[i])).toEqual([]);
@@ -753,7 +831,11 @@ describe('tegnene kjernen godtar, er tegnene PDF-en kan sette (#801)', () => {
       for (const linje of linjer) expect(tegnSomIkkeKanVises(linje, 'x'), linje).toBeNull();
       const tekst = linjer.join('\n');
       const tilbake = lesBrevPdf(
-        await settBrevPdf(tekst, 'x', new Date(TIDSSTEMPEL), brevskrift, false)
+        await settBrevPdf(tekst, 'x', new Date(TIDSSTEMPEL), {
+          skrift: brevskrift,
+          medFet: false,
+          medLogo: false,
+        })
       ).split('\n');
       expect(tilbake).toEqual(linjer);
     }
@@ -803,11 +885,11 @@ describe('brevskriften følger avsenderen (#1658, LV-U58, LV-U59)', () => {
     expect(gjengirTro(lesBrevPdf(pdf), tekst)).toBe(true);
   });
 
-  it('setter totalentreprenørens brev i Source Serif 4 i 12 pt med linjehøyde 1,6, uten Oslo Sans', async () => {
+  it('setter totalentreprenørens brev i IBM Plex Sans i 11,5 pt med linjehøyde 1,6, uten Oslo Sans (LV-U101)', async () => {
     const pdf = (await brevdokument(oppdrag(tekst, 'TE'), 'n')).innhold;
-    expect(latin1(pdf)).toMatch(/\/BaseFont \/SourceSerif4-Regular-/);
-    expect(sideinnhold(pdf)).toMatch(/ 12 Tf/);
-    expect(linjeavstand(pdf)).toBe(19.2);
+    expect(latin1(pdf)).toMatch(/\/BaseFont \/IBMPlexSans-/);
+    expect(sideinnhold(pdf)).toMatch(/ 11\.5 Tf/);
+    expect(linjeavstand(pdf)).toBe(18.4);
     expect(latin1(pdf)).not.toContain('OsloSans');
     expect(gjengirTro(lesBrevPdf(pdf), tekst)).toBe(true);
   });
@@ -820,14 +902,22 @@ describe('brevskriften følger avsenderen (#1658, LV-U58, LV-U59)', () => {
       const pdf = (await brevdokument(oppdrag([{ gjelder: 'a', laast: linje }], part), 'n'))
         .innhold;
       expect(lesBrevPdf(pdf)).toContain(linje);
-      expect(latin1(pdf), 'myk bindestrek med Noto Sans').toMatch(/\/BaseFont \/NotoSans-Regular-/);
+      // Oslo Sans har ikke myk bindestrek. IBM Plex Sans har den, og trenger ikke Noto Sans.
+      if (part === 'BH')
+        expect(latin1(pdf), 'myk bindestrek med Noto Sans').toMatch(
+          /\/BaseFont \/NotoSans-Regular-/
+        );
     }
   );
 
   it.each(skriftnavn)(
     'gjengir myk bindestrek, bindestrek, hardt mellomrom og → ≥ ≤ № tro med brevskriften %s',
     async (brevskrift) => {
-      const pdf = await settBrevPdf(linje, 'x', new Date(TIDSSTEMPEL), brevskrift, false);
+      const pdf = await settBrevPdf(linje, 'x', new Date(TIDSSTEMPEL), {
+        skrift: brevskrift,
+        medFet: false,
+        medLogo: false,
+      });
       expect(lesBrevPdf(pdf)).toBe(linje);
     }
   );
@@ -835,7 +925,11 @@ describe('brevskriften følger avsenderen (#1658, LV-U58, LV-U59)', () => {
   it('setter apostrofen og enkle anførselstegn med Source Serif 4 når brevet ikke har tegnet som deler glyfen (#1661)', async () => {
     // Source Serif 4 har samme glyf for U+2019 og U+02BC, og for U+2018 og U+02BB.
     const tekst = 'TE\u2019s krav om \u2018tillegg\u2019.';
-    const pdf = await settBrevPdf(tekst, 'x', new Date(TIDSSTEMPEL), 'sourceSerif4', false);
+    const pdf = await settBrevPdf(tekst, 'x', new Date(TIDSSTEMPEL), {
+      skrift: 'sourceSerif4',
+      medFet: false,
+      medLogo: false,
+    });
     expect(lesBrevPdf(pdf)).toBe(tekst);
     expect(latin1(pdf)).not.toMatch(/\/BaseFont \/NotoSans/);
   });
@@ -849,14 +943,22 @@ describe('brevskriften følger avsenderen (#1658, LV-U58, LV-U59)', () => {
     ];
     for (const kode of delte) {
       const tekst = `a${String.fromCodePoint(kode)}b`;
-      const pdf = await settBrevPdf(tekst, 'x', new Date(TIDSSTEMPEL), 'sourceSerif4', false);
+      const pdf = await settBrevPdf(tekst, 'x', new Date(TIDSSTEMPEL), {
+        skrift: 'sourceSerif4',
+        medFet: false,
+        medLogo: false,
+      });
       expect(lesBrevPdf(pdf), `U+${kode.toString(16)}`).toBe(tekst);
     }
   });
 
   it('gjengir apostrofen tro når brevet også har tegnet som deler glyfen (#1661)', async () => {
     const tekst = 'TE\u2019s og \u02bcokina\u02bc, \u2018a\u2019 og \u02bbb.';
-    const pdf = await settBrevPdf(tekst, 'x', new Date(TIDSSTEMPEL), 'sourceSerif4', false);
+    const pdf = await settBrevPdf(tekst, 'x', new Date(TIDSSTEMPEL), {
+      skrift: 'sourceSerif4',
+      medFet: false,
+      medLogo: false,
+    });
     expect(lesBrevPdf(pdf)).toBe(tekst);
     expect(latin1(pdf), 'forutsetningen: Source Serif 4 deler glyfen').toMatch(
       /\/BaseFont \/NotoSans-Regular-/
@@ -892,7 +994,7 @@ describe('logoen følger avsenderen (#1177, LV-U25, LV-U26)', () => {
   );
   const elementer = (svg.match(/<(path|rect)\b/g) ?? []).length;
 
-  it('setter Oslo kommunes logo fra pakken i byggherrens brev, i fargen fra SVG-en, over teksten', async () => {
+  it('setter Oslo kommunes logo fra pakken i byggherrens brev, i fargen fra SVG-en, over teksten og med høyrekanten i høyremargen (LV-U102)', async () => {
     const pdf = (await brevdokument(oppdrag(tekst, 'BH'), 'n')).innhold;
     const innhold = sideinnhold(pdf);
     expect(elementer, 'forutsetningen: SVG-en har stier').toBeGreaterThan(1);
@@ -900,16 +1002,175 @@ describe('logoen følger avsenderen (#1177, LV-U25, LV-U26)', () => {
     const [r, g, b] = /([\d.]+) ([\d.]+) ([\d.]+) rg/.exec(innhold)!.slice(1).map(Number);
     expect([r * 255, g * 255, b * 255].map(Math.round)).toEqual([0x2a, 0x28, 0x59]);
     const foersteLinje = Number(/(-?[\d.]+) Tm/.exec(innhold)![1]);
-    const logoensTopp = Number(/^1 0 0 1 [\d.]+ ([\d.]+) cm$/m.exec(innhold)![1]);
+    const [logoensVenstre, logoensTopp] = /^1 0 0 1 ([\d.]+) ([\d.]+) cm$/m
+      .exec(innhold)!
+      .slice(1)
+      .map(Number);
     const skala = Number(/^([\d.]+) 0 0 -[\d.]+ 0 0 cm$/m.exec(innhold)![1]);
-    const hoeydeISvg = Number(/viewBox="0 0 [\d.]+ ([\d.]+)"/.exec(svg)![1]);
+    const [breddeISvg, hoeydeISvg] = /viewBox="0 0 ([\d.]+) ([\d.]+)"/
+      .exec(svg)!
+      .slice(1)
+      .map(Number);
     expect(foersteLinje).toBeLessThan(logoensTopp - skala * hoeydeISvg);
+    expect(logoensVenstre + skala * breddeISvg, 'høyremargen er 56 pt').toBeCloseTo(595.28 - 56, 1);
     expect(gjengirTro(lesBrevPdf(pdf), tekst)).toBe(true);
   });
 
   it('setter ingen logo i totalentreprenørens brev', async () => {
     const pdf = (await brevdokument(oppdrag(tekst, 'TE'), 'n')).innhold;
     expect(sideinnhold(pdf)).not.toMatch(/^f\*?$/m);
+  });
+});
+
+describe('brevhodet og bunnteksten (LV-U102)', () => {
+  const BROED = { BH: 11, TE: 11.5 } as const;
+  const PARTEN = { BH: 'Byggherren', TE: 'Totalentreprenøren' } as const;
+  const innhold = (pdf: Uint8Array) =>
+    [...latin1(pdf).matchAll(/\/FlateDecode[^]*?stream\r?\n([^]*?)endstream/g)]
+      .map((m) => {
+        try {
+          return inflateSync(Buffer.from(m[1], 'latin1')).toString('latin1');
+        } catch {
+          return '';
+        }
+      })
+      .filter((t) => / Tf\n/.test(t));
+  /** Skriften, størrelsen og plassen til hver tekst, i rekkefølgen den er satt. */
+  const tekstene = (stroem: string) =>
+    [
+      ...stroem.matchAll(/\/([\w-]+) ([\d.]+) Tf\n(?:[\d.]+ TL\n)?1 0 0 1 ([\d.]+) ([\d.]+) Tm/g),
+    ].map((m) => ({
+      fet: /-Bold-/.test(m[1]),
+      str: Number(m[2]),
+      x: Number(m[3]),
+      y: Number(m[4]),
+    }));
+  const utenBunnteksten = (stroem: string) => stroem.replace(/\/Artifact BMC[^]*?EMC/g, '');
+  const streker = (stroem: string) =>
+    [...stroem.matchAll(/[\d.]+ ([\d.]+) m\n[\d.]+ [\d.]+ l\nS/g)].map((m) => Number(m[1]));
+
+  it.each(['BH', 'TE'] as const)(
+    'setter avsenderens organisasjon fet og stor øverst til venstre, parten dempet og liten under, og mottakerens organisasjon fet, i brevet fra %s',
+    async (part) => {
+      const pdf = (await brevdokument(oppdragMedHode(part), 'n')).innhold;
+      const motpart = PARTEN[part === 'BH' ? 'TE' : 'BH'];
+      expect(lesBrevPdf(pdf)).toMatch(
+        new RegExp(`^Foss Anlegg\n${PARTEN[part]}\nRøed Utbygging\nv/ Rita Røed\n${motpart}\n`)
+      );
+      const [avsender, parten, mottaker, navnet] = tekstene(innhold(pdf)[0]);
+      const b = BROED[part];
+      expect(avsender).toMatchObject({ fet: true, x: 56 });
+      expect(avsender.str, '17 pt hos byggherren').toBeCloseTo((b * 17) / 11, 5);
+      expect(parten).toMatchObject({ fet: false, x: 56 });
+      expect(parten.str, 'ca. 10 pt').toBeCloseTo((b * 10) / 11, 5);
+      expect(mottaker).toMatchObject({ fet: true, str: b, x: 56 });
+      expect(navnet).toMatchObject({ fet: false, str: b });
+    }
+  );
+
+  it('setter parten én gang, fet og stor, når avsenderen ikke har en organisasjon', async () => {
+    const o = oppdragMedHode('BH');
+    o.brev.dokument.brevhode.avsender.organisasjon = null;
+    const pdf = (await brevdokument(o, 'n')).innhold;
+    expect(lesBrevPdf(pdf)).toMatch(/^Byggherren\nRøed Utbygging\n/);
+    expect(tekstene(innhold(pdf)[0])[0]).toMatchObject({ fet: true, str: 17 });
+  });
+
+  it('setter en tynn linje mellom referansene og prosjektet', async () => {
+    const pdf = (await brevdokument(oppdragMedHode('TE'), 'n')).innhold;
+    const stroem = utenBunnteksten(innhold(pdf)[0]);
+    const [strek] = streker(stroem);
+    expect(streker(stroem), 'én linje i hodet').toHaveLength(1);
+    const foer = stroem.slice(0, stroem.search(/[\d.]+ [\d.]+ l\nS/));
+    const etter = stroem.slice(foer.length);
+    expect(tekstene(foer).every((t) => t.y > strek)).toBe(true);
+    expect(tekstene(etter)[0].y).toBeLessThan(strek);
+    expect(lesBrevPdf(pdf)).toMatch(/K201-KOE-005-03\n[^]*\nProsjekt: Fornyelse/);
+  });
+
+  it.each(['BH', 'TE'] as const)(
+    'setter bunnteksten med avsenderen, referansen og «Side x av y» på hver side i brevet fra %s, utenfor teksten som leses tilbake',
+    async (part) => {
+      const o = oppdragMedHode(part);
+      const pdf = (await brevdokument({ ...o, brev: { ...o.brev, brevtekst: LANG } }, 'n')).innhold;
+      const sider = innhold(pdf);
+      expect(sider.length, 'forutsetningen: brevet har flere sider').toBeGreaterThan(1);
+      const medBunnteksten = lesBrevPdf(pdf, true);
+      for (let i = 1; i <= sider.length; i++)
+        expect(medBunnteksten).toContain(
+          `Foss Anlegg\n${part === 'BH' ? 'Oslo kommune\n' : ''}K201-KOE-005-03\nSide ${i} av ${sider.length}`
+        );
+      expect(part === 'TE' && medBunnteksten.includes('Oslo kommune')).toBe(false);
+      expect(lesBrevPdf(pdf)).not.toContain('Side 1 av');
+      for (const stroem of sider) {
+        const [fotlinja] = streker(stroem.slice(stroem.indexOf('/Artifact BMC')));
+        expect(
+          tekstene(utenBunnteksten(stroem)).every((t) => t.y > fotlinja),
+          'teksten står over bunnteksten'
+        ).toBe(true);
+      }
+    }
+  );
+
+  // LV-U102 og LV-U103: bunnteksten har avsenderens postadresse slik den ble frosset med hodet.
+  it.each(['BH', 'TE'] as const)(
+    'setter avsenderens frosne postadresse mellom avsenderen og referansen i bunnteksten i brevet fra %s',
+    async (part) => {
+      const o = oppdragMedHode(part);
+      const hode: Brevhode = {
+        ...o.brev.dokument.brevhode,
+        avsender: {
+          ...o.brev.dokument.brevhode.avsender,
+          opplysninger: {
+            organisasjonsnummer: '987654321',
+            organisasjonsform: null,
+            forretningsadresse: { adresse: 'Byggveien 1', postnummer: '0150', poststed: 'OSLO' },
+            postadresse: { adresse: 'Postboks 9', postnummer: '0101', poststed: 'OSLO' },
+            epost: null,
+            telefon: null,
+          },
+        },
+      };
+      const dokument = {
+        ...o.brev.dokument,
+        brevhode: hode,
+        rammetekst: rammetekst(
+          hode,
+          part,
+          'K201-KOE-005-03',
+          o.brev.dokument.deres_ref,
+          '1. oktober 2026'
+        ),
+      };
+      const pdf = (
+        await brevdokument({ ...o, brev: { ...o.brev, hendelsesformat: 4, dokument } }, 'n')
+      ).innhold;
+      expect(lesBrevPdf(pdf, true)).toContain(
+        `Foss Anlegg\n${part === 'BH' ? 'Oslo kommune\n' : ''}Postboks 9\n0101 OSLO\nK201-KOE-005-03\nSide 1 av 1`
+      );
+      expect(lesBrevPdf(pdf, true)).not.toContain('Byggveien 1');
+    }
+  );
+
+  it('bryter en lang organisasjon i bunnteksten over flere linjer, over bunnmargen, i stedet for å kutte den', async () => {
+    const navn = 'Byggmester Hansen og Sønner Totalentreprise og Anleggsdrift AS';
+    const o = oppdragMedHode('TE');
+    o.brev.dokument.brevhode.avsender.organisasjon = navn;
+    const pdf = (await brevdokument({ ...o, brev: { ...o.brev, brevtekst: LANG } }, 'n')).innhold;
+    const sider = innhold(pdf);
+    const forekomster = (t: string) => t.replace(/\n/g, ' ').split(navn).length - 1;
+    expect(forekomster(lesBrevPdf(pdf)), 'forutsetningen: navnet står i hodet').toBe(1);
+    expect(forekomster(lesBrevPdf(pdf, true)), 'navnet helt i bunnteksten på hver side').toBe(
+      1 + sider.length
+    );
+    for (const stroem of sider) {
+      const bunnteksten = stroem.slice(stroem.indexOf('/Artifact BMC'));
+      const [fotlinja] = streker(bunnteksten);
+      const linjer = tekstene(bunnteksten);
+      expect(linjer.length, 'forutsetningen: navnet står på to linjer').toBeGreaterThan(3);
+      expect(linjer.every((t) => t.y >= 56 - 0.01 && t.y < fotlinja)).toBe(true);
+      expect(tekstene(utenBunnteksten(stroem)).every((t) => t.y > fotlinja)).toBe(true);
+    }
   });
 });
 
@@ -924,11 +1185,12 @@ describe('brevprofilen fryser skriften og logoen med brevet (#1177, LV-U26)', ()
       .digest('hex');
   const PAKKE = '../../node_modules/@oslokommune/punkt-assets/dist/';
 
-  it('byggherrens profil har Oslo Sans, reserveskriftene og logoen fra pakken, med summen av filene', () => {
+  it('byggherrens profil har Oslo Sans, også den fete, reserveskriftene og logoen fra pakken, med summen av filene', () => {
     expect(brevprofil('BH')).toEqual({
       skrift: 'osloSans',
       filer: {
         'OsloSans-Regular.woff': sum(`${PAKKE}fonts/OsloSans-Regular.woff`),
+        'OsloSans-Bold.woff': sum(`${PAKKE}fonts/OsloSans-Bold.woff`),
         'NotoSans-Regular.ttf': sum('../skrift/NotoSans-Regular.ttf'),
         'NotoSansMath-Regular.ttf': sum('../skrift/NotoSansMath-Regular.ttf'),
         'oslologo.svg': sum(`${PAKKE}logos/oslologo.svg`),
@@ -936,15 +1198,64 @@ describe('brevprofilen fryser skriften og logoen med brevet (#1177, LV-U26)', ()
     });
   });
 
-  it('totalentreprenørens profil har Source Serif 4 og reserveskriftene, uten logo', () => {
+  it('totalentreprenørens profil har IBM Plex Sans, også den fete, og reserveskriftene, uten logo (LV-U101)', () => {
     expect(brevprofil('TE')).toEqual({
+      skrift: 'plexSans',
+      filer: {
+        'IBMPlexSans-Regular.woff': sum('../skrift/IBMPlexSans-Regular.woff'),
+        'IBMPlexSans-Bold.woff': sum('../skrift/IBMPlexSans-Bold.woff'),
+        'NotoSans-Regular.ttf': sum('../skrift/NotoSans-Regular.ttf'),
+        'NotoSansMath-Regular.ttf': sum('../skrift/NotoSansMath-Regular.ttf'),
+      },
+    });
+  });
+
+  // Profilene brevene ble frosset med før LV-U101 og LV-U102, slik `brevprofil` ga dem.
+  const TIDLIGERE = {
+    TE: {
       skrift: 'sourceSerif4',
       filer: {
         'SourceSerif4-Regular.ttf': sum('../skrift/SourceSerif4-Regular.ttf'),
         'NotoSans-Regular.ttf': sum('../skrift/NotoSans-Regular.ttf'),
         'NotoSansMath-Regular.ttf': sum('../skrift/NotoSansMath-Regular.ttf'),
       },
-    });
+    },
+    BH: {
+      skrift: 'osloSans',
+      filer: {
+        'OsloSans-Regular.woff': sum(`${PAKKE}fonts/OsloSans-Regular.woff`),
+        'NotoSans-Regular.ttf': sum('../skrift/NotoSans-Regular.ttf'),
+        'NotoSansMath-Regular.ttf': sum('../skrift/NotoSansMath-Regular.ttf'),
+        'oslologo.svg': sum(`${PAKKE}logos/oslologo.svg`),
+      },
+    },
+  } as const;
+
+  it('lager PDF-en av et brev fra totalentreprenøren frosset med Source Serif 4 i Source Serif 4, uten IBM Plex Sans', async () => {
+    const o = oppdragMedHode('TE');
+    const pdf = (await brevdokument({ ...o, brev: { ...o.brev, brevprofil: TIDLIGERE.TE } }, 'n'))
+      .innhold;
+    expect(latin1(pdf)).toMatch(/\/BaseFont \/SourceSerif4-Regular-/);
+    expect(latin1(pdf)).not.toContain('IBMPlexSans');
+  });
+
+  it('lager PDF-en av et brev fra byggherren frosset uten den fete Oslo Sans uten den', async () => {
+    const o = oppdragMedHode('BH');
+    const pdf = (await brevdokument({ ...o, brev: { ...o.brev, brevprofil: TIDLIGERE.BH } }, 'n'))
+      .innhold;
+    expect(latin1(pdf)).toMatch(/\/BaseFont \/OsloSans-Regular-/);
+    expect(latin1(pdf)).not.toContain('OsloSans-Bold');
+    const naa = (await brevdokument(oppdragMedHode('BH'), 'n')).innhold;
+    expect(latin1(naa), 'kontrollsaken: med profilen i dag').toContain('OsloSans-Bold');
+  });
+
+  it('lager ikke PDF-en av et brev fra totalentreprenøren frosset med Oslo Sans', async () => {
+    const o = oppdragMedHode('TE');
+    const feil = await brevdokument(
+      { ...o, brev: { ...o.brev, brevprofil: TIDLIGERE.BH } },
+      'n'
+    ).catch((f: unknown) => f);
+    expect(feil).toBeInstanceOf(UgjengivbartBrev);
   });
 
   it('lager ikke PDF-en når en fil har en annen sum enn den brevet ble sendt med', async () => {
@@ -1096,9 +1407,11 @@ describe('skriftobjektene har typen skriftprogrammet har (#1689)', () => {
   });
 
   it('totalentreprenørens brev har bare TrueType-skrifter, i FontFile2 under CIDFontType2', async () => {
-    const pdf = (await brevdokument(oppdrag(MED_RESERVETEGN, 'TE'), 'n')).innhold;
+    // IBM Plex Sans har myk bindestrek og →, men ikke ⇒.
+    const medPil: Avsnitt[] = [{ gjelder: 'a', laast: 'Fundamentering tar 3 uker ⇒ 21 dager.' }];
+    const pdf = (await brevdokument(oppdrag(medPil, 'TE'), 'n')).innhold;
     const skrifter = cidSkrifter(pdf);
-    expect(skrifter.map((s) => s.navn)).toContain('SourceSerif4');
+    expect(skrifter.map((s) => s.navn)).toContain('IBMPlexSans');
     expect(skrifter.length, 'forutsetningen: brevet har en reserveskrift').toBeGreaterThan(1);
     for (const s of skrifter)
       expect(s).toMatchObject({

@@ -13,7 +13,9 @@ import { minnebane } from './bane.ts';
 import { kjoer, type Forloep, type Kontroll } from './kjoerer.ts';
 import type { Handling } from './klient.ts';
 import { dagklokke } from './testmiljoe.ts';
-import { svaretGjaldt, varseletFoerSvaret, type Utledning } from '../utledning/utled.ts';
+import { svaretGjaldt } from '../utledning/gjeldende.ts';
+import type { Utledning } from '../utledning/typer.ts';
+import { varseletFoerSvaret } from '../utledning/varslene.ts';
 import { lagForUtkastet } from '../kommandoer/lag.ts';
 import { KJERNE } from '../versjon.ts';
 import { elementenesSpor } from '../kommandoer/handlinger.ts';
@@ -22,6 +24,7 @@ import { SOM_BREV } from './brevet.ts';
 import { dagenEtterSisteRad, PAABEROPELSE, sak, svar } from './brevsak.ts';
 import { formfeil, KRAVTEKSTENE, SVARTEKSTENE } from '../kommandoer/kommando.ts';
 import { sakenPaaDagen } from '../utledning/rettingen.ts';
+import { paaberopelseFor } from '../utledning/predikater.ts';
 
 async function prov(id: string, steg: Handling[], kontroller: Kontroll[]): Promise<void> {
   const forloep: Forloep = { id, rader: [], start: 'krav_irreg', steg, kontroller };
@@ -461,6 +464,58 @@ describe('et krav sendt før totalentreprenørens siste krav står utenfor rekke
         },
       ]
     ));
+});
+
+describe('leseren godtar bare et svar regnet mot en påberopelse i rekken (#2764 rad 8)', () => {
+  /**
+   * Saken med svaret på vederlaget i en rad uten kommando, regnet mot `paaberopelse`, og
+   * påberopelsen `paaberopelseFor` leser for svaret når saken er forstått.
+   */
+  const saken = async (paaberopelse?: string) => {
+    const forloep: Forloep = {
+      id: 'paaberopelse-utenfor-rekken',
+      rader: [],
+      start: 'krav_irreg',
+      steg: [
+        registrertGrunnlagskrav('K-g0', '2026-09-19'),
+        {
+          handling: 'rad',
+          part: 'BH',
+          spor: 'vederlag',
+          vurdering: 'delvis',
+          godkjent_belop: 60000,
+          gjelder: 'K-v1',
+          navn: 'S-v',
+          sendt: '2026-09-24',
+          ...(paaberopelse ? { paaberopelse } : {}),
+        },
+      ],
+      kontroller: [],
+    };
+    const k = await kjoer(forloep, minnebane(), { valg: { klokke: dagklokke() } });
+    const u = await k.utledning();
+    if (!u.forstaatt) return { forstaatt: false, grunner: u.begrensninger.map((b) => b.grunn) };
+    const svaret = u.svar[k.navn.id('S-v')]!.svar;
+    return {
+      forstaatt: true,
+      lagret: k.navn.navngi(svaret.paaberopelse!),
+      lest: k.navn.navngi(paaberopelseFor(svaret, u)?.id ?? null),
+    };
+  };
+
+  // `frysBrev` slår opp påberopelsen i radene og `paaberopelseFor` i rekken. At de gir samme
+  // påberopelse for et svar med virkning, hviler på at leseren avviser en versjon utenfor rekken
+  // (#342, OV-U102). Testen prøver den kontrollen, ikke hvilken versjon `frysBrev` velger.
+  it('et svar regnet mot en påberopelse utenfor rekken gjør saken ikke forstått (#342, OV-U102)', async () => {
+    expect(await saken('K-g0')).toEqual({
+      forstaatt: false,
+      grunner: ['svaret viser ikke til en grunnlagsversjon før det'],
+    });
+  });
+
+  it('kontrollsak: et svar regnet mot den gjeldende påberopelsen leses mot den samme (#342)', async () => {
+    expect(await saken()).toEqual({ forstaatt: true, lagret: 'K-g1', lest: 'K-g1' });
+  });
 });
 
 describe('kommandoen for et krav sendt utenfor løsningen (OV-U80, OV-U98, OV-U102)', () => {
@@ -1330,6 +1385,127 @@ describe('et svar lagt til fryses med svaret på forholdet utenfor rekken som va
       await fristsvaret([godkjent, registrertSvar('K-g1', '2026-09-22')], '2026-09-25')
     ).toEqual({
       linje: expect.not.stringMatching(/subsidiært/),
+      forholdssvaret: 'S-1',
+      samme: [],
+    });
+  });
+
+  // K7 i #2090: frysingen, visningen og merkingen samme dag regner svaret mot påberopelsen det
+  // viser til (#342), også når en rad fra en annen skriver viser til en annen enn den som gjaldt.
+  it('#342: et vederlagssvar lagt til fryses, vises og merkes med svaret på påberopelsen det viser til', async () => {
+    expect(
+      await svaretLagtTil(
+        [
+          avslag('S-1'),
+          { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring', navn: 'K-g2' },
+        ],
+        {
+          handling: 'rad',
+          part: 'BH',
+          spor: 'vederlag',
+          vurdering: 'delvis',
+          godkjent_belop: 60000,
+          gjelder: 'K-v1',
+          paaberopelse: 'K-g2',
+          navn: 'S-v',
+          dokument: 'D-v',
+          sendt: '2026-09-24',
+        }
+      )
+    ).toEqual({
+      linje: expect.stringMatching(/^Byggherrens standpunkt: godkjent med 60\s000\skr\.$/),
+      forholdssvaret: null,
+      samme: [],
+    });
+  });
+
+  it('kontrollsak: et vederlagssvar lagt til mot påberopelsen som gjaldt, fryses med avslaget på den', async () => {
+    expect(
+      await svaretLagtTil(
+        [
+          avslag('S-1'),
+          { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring', navn: 'K-g2' },
+        ],
+        {
+          handling: 'rad',
+          part: 'BH',
+          spor: 'vederlag',
+          vurdering: 'delvis',
+          godkjent_belop: 60000,
+          gjelder: 'K-v1',
+          paaberopelse: 'K-g1',
+          navn: 'S-v',
+          dokument: 'D-v',
+          sendt: '2026-09-24',
+        }
+      )
+    ).toEqual({
+      linje: expect.stringMatching(
+        /^Byggherrens standpunkt: subsidiært godkjent med 60\s000\skr\.$/
+      ),
+      forholdssvaret: 'S-1',
+      samme: ['S-1'],
+    });
+  });
+
+  // Punktet om `frysBrev` 16.11 i #2090: frysingen leser brevets dag, og visningen dagen for hvert
+  // svar (`dagenSendt`). De er samme dag fordi en dag med `gjelder` bare kan gjelde et varsel (HF-U1).
+  it('HF-U1: et vederlagssvar med egen dag i et brev lagt til uten kommandoen gjør saken ikke forstått', async () => {
+    const k = await kjoer(
+      {
+        id: 'svar-med-egen-dag',
+        rader: [],
+        start: 'krav_irreg',
+        steg: [
+          godkjent,
+          {
+            handling: 'rad',
+            part: 'BH',
+            dokument: 'D-v',
+            sendt: '2026-09-25',
+            svar: [
+              {
+                spor: 'vederlag',
+                vurdering: 'delvis',
+                godkjent_belop: 60000,
+                gjelder: 'K-v1',
+                navn: 'S-v',
+                sendt: '2026-09-23',
+              },
+            ],
+          },
+        ],
+        kontroller: [],
+      },
+      minnebane(),
+      { valg: { klokke: dagklokke() } }
+    );
+    const u = await k.utledning();
+    expect(u.forstaatt).toBe(false);
+    expect(u.begrensninger.map((b) => b.grunn)).toEqual([
+      'opplysningen gjelder ikke et varsel i dokumentet',
+    ]);
+  });
+
+  it('kontrollsak: et vederlagssvar uten egen dag i samme brev fryses med svaret på forholdet på brevets dag', async () => {
+    expect(
+      await svaretLagtTil([godkjent, registrertSvar('K-g1', '2026-09-22')], {
+        handling: 'rad',
+        part: 'BH',
+        dokument: 'D-v',
+        sendt: '2026-09-25',
+        svar: [
+          {
+            spor: 'vederlag',
+            vurdering: 'delvis',
+            godkjent_belop: 60000,
+            gjelder: 'K-v1',
+            navn: 'S-v',
+          },
+        ],
+      })
+    ).toEqual({
+      linje: expect.stringMatching(/^Byggherrens standpunkt: godkjent med 60\s000\skr\.$/),
       forholdssvaret: 'S-1',
       samme: [],
     });

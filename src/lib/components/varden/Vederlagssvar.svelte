@@ -27,15 +27,16 @@
   import { grupperKroner, lesKroner } from '#lib/utils/belop.ts';
   import type { Forutsetning, Vederlagsspoersmaal } from '#kjerne/spor/vederlag/kommando.ts';
   import {
-    erSvarPaaVarsel,
+    ikkeGittIBrevet,
     innsigelseneSomStaar,
     standpunktTilHovedvarseletFoer,
     varseleneIEldreKrav,
     varseletFoer as varseletFoerIdag,
+    utenRegistrertVarselForPosten,
     varseletForKravposten,
     varselhjemmelFor,
   } from '#lib/kjernesak/vederlagskrav.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Kravpost, Oppgjoersform, Standpunkt } from '#kjerne/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Forholdsgrunn from './Forholdsgrunn.svelte';
@@ -73,7 +74,7 @@
     brevet,
     brevMedElement,
     nyttSvarIUtkastet,
-    sisteKunnskapsdatoen,
+    kunnskapsdatoenSvaretLesesMed,
     standpunktene,
   } from './lesing';
   import { forhaandsvistSvar, type Korrespondansevalg } from './korrespondansen';
@@ -102,6 +103,7 @@
     LEGG_TIL,
     VEDERLAGET,
     standpunkttekst,
+    type IkkeGitt,
   } from './tekster';
 
   let {
@@ -142,6 +144,15 @@
   const paaDagen = $derived(sakenPaaDagen(u, sendt));
   const varseletForPosten = (p: Kravpost) => varseletForKravposten(paaDagen, krav, p.id) ?? krav.id;
   const varseletFoer = (u: Utledning, post: Kravpost) => varseletFoerIdag(u, post, sendt);
+  // VS-U121, MM-U50: ordene for innsigelsen etter § 34.4 i svaret og i brevet en oppgivelse gjengir.
+  const ikkeGittFor = (p: Kravpost): IkkeGitt => {
+    const svaret = utenRegistrertVarselForPosten(u, krav, p.id);
+    const foer = varseletFoer(u, p);
+    return {
+      svaret,
+      foer: foer?.iTide === false ? ikkeGittIBrevet(u, foer.dokument, p.betegnelse) : svaret,
+    };
+  };
   // U-15 i BF-49, OV-U120: kravpostene der et eldre krav er varselet, med brevet.
   const iEldreKrav = $derived(
     new Map(
@@ -159,6 +170,11 @@
   };
   // Innsigelsene svaret leses med, for valget etter U-7 i BF-49.
   const innsigelsene = $derived(innsigelseneSomStaar(u, sendt));
+  // VS-U119: et svar lagt til kan la være å si noe om varselet for hele kravet, men skjemaet krever
+  // et av de tre valgene.
+  const tausValget = $derived(
+    lagtTil ? [{ verdi: 'taus' as const, tekst: LEGG_TIL.tausOmVarselet }] : []
+  );
   // U-7: svaret lagt til som ikke sier noe om varselet, leses med innsigelsen fra brevet den sto i.
   const tausMedInnsigelsen = (p: Kravpost): string | null => {
     if (!lagtTil || !postvalget(valg, p.betegnelse).tausOmVarselet) return null;
@@ -170,10 +186,6 @@
   const flere = $derived(poster.length > 1);
   const navnet = (p: Kravpost) => (flere ? p.betegnelse : undefined);
   const krevdI = (p: Kravpost) => p.beloep ?? 0;
-  // I øre, så summen ikke får avrundingsfeil.
-  const krevdTotalt = $derived(
-    poster.reduce((sum, p) => sum + Math.round(krevdI(p) * 100), 0) / 100
-  );
   // OV-U106: den særskilte posten har fast sum eller følger en beregningsregel uten beløp.
   const saerskiltpost = $derived(produktivitetspostI(krav));
   const harPost = $derived(saerskiltpost !== undefined);
@@ -189,8 +201,8 @@
         : SKJEMA.godkjennAlleFormerBlandet
   );
   const stoppet = $derived(hinder !== null);
-  // U-9 i BF-48: TEs siste opplysning om datoen etter § 34.1.3 ved svaret på kravet med posten.
-  const sisteKunnskapsdato = $derived(sisteKunnskapsdatoen(u));
+  // U-9 i BF-48, MM-U71: TEs opplysning om datoen etter § 34.1.3 som svaret leses med.
+  const kunnskapsdato = $derived(kunnskapsdatoenSvaretLesesMed(u, sendt));
 
   // Brevet ved siden av skjemaet tar plassen til støttekortet (`Brevskjema`).
   let vedSiden = $state(false);
@@ -322,7 +334,7 @@
                   brevet(u, oppgittI(l.standpunkt, post)!.dokument)!,
                   true,
                   flere ? post.betegnelse : undefined,
-                  !erSvarPaaVarsel(u, oppgittI(l.standpunkt, post)!.dokument)
+                  ikkeGittFor(post).foer
                 )
               : standpunkttekst(
                   l.standpunkt,
@@ -330,7 +342,9 @@
                   l.standpunkt.art === 'beloep' && !l.standpunkt.saerskilt && post
                     ? krevdI(post)
                     : undefined,
-                  post && flere ? post.betegnelse : undefined
+                  post && flere ? post.betegnelse : undefined,
+                  false,
+                  !post || ikkeGittFor(post).svaret
                 ),
         lag: l.lag,
         vilkaar: l.vilkaar,
@@ -346,7 +360,7 @@
       p,
       VEDERLAGET.lagetVilkaar,
       varseletFoer(u, p)?.iTide === false,
-      !erSvarPaaVarsel(u, varseletFoer(u, p)?.dokument ?? '')
+      ikkeGittFor(p)
     );
     if (fra.length) return fra;
     const v = postvalget(valg, p.betegnelse);
@@ -383,15 +397,20 @@
         ? `${SKJEMA.deler}: ${somKroner(delbeloep)} kr`
         : SKJEMA[beloep];
   // Valgene for posten etter § 34.1.3 annet ledd til kjernen har standpunktene. Med innsigelsen
-  // mot varselet står beløpet under vilkåret, som i brevet (VS-U5).
+  // mot varselet står beløpet under vilkåret, som i brevet (VS-U5), også når svaret lagt til leses
+  // med innsigelsen fra svaret før (VS-U120).
   const saerskiltlinje = (): Skjemalinje[] => {
     const s = valg.saerskilt ?? tomtSaerskilt();
     const form = saerskiltpost
       ? formlinje(s, saerskiltpost.oppgjoersform, stilt(lagene, 'produktivitet_krever_tilbud'))
       : null;
+    const lestMed =
+      !!lagtTil && s.tausOmVarselet && innsigelsene.some((x) => x.hjemmel === '34.1.3');
     const varselet =
       s.varsletITide === null
-        ? null
+        ? lagtTil && s.tausOmVarselet
+          ? LEGG_TIL.tausOmVarselet
+          : null
         : s.varsletITide
           ? SKJEMA.komITide
           : fastSumISaerskilt
@@ -406,7 +425,7 @@
             {
               tekst: beloep,
               lag: null,
-              ...(s.varsletITide === false
+              ...(s.varsletITide === false || lestMed
                 ? { vilkaar: [{ art: 'varsel' as const, hjemmel: '34.1.3' }] }
                 : {}),
             },
@@ -536,9 +555,11 @@
                 p.punkt === SAERSKILT
                   ? saerskiltlinje()
                   : (p.punkt === '34.1.2'
-                      ? hovedvarseletITide === null
-                        ? []
-                        : [hovedvarseletITide ? SKJEMA.komITide : SKJEMA.komForSent]
+                      ? valg.tausOmHovedvarselet
+                        ? [LEGG_TIL.tausOmVarselet]
+                        : hovedvarseletITide === null
+                          ? []
+                          : [hovedvarseletITide ? SKJEMA.komITide : SKJEMA.komForSent]
                       : post
                         ? leselinje(post)
                         : []
@@ -581,7 +602,13 @@
       {
         felt: 'itide',
         post: null,
-        tekst: ubesvart(lagene, 'hovedkrav_varslet_i_tide') ? SKJEMA.manglerITide : null,
+        tekst:
+          ubesvart(lagene, 'hovedkrav_varslet_i_tide') ||
+          (!!lagtTil && hovedvarselet && valg.iTide === null && !valg.tausOmHovedvarselet)
+            ? lagtTil
+              ? LEGG_TIL.svaretOmVarseletMangler
+              : SKJEMA.manglerITide
+            : null,
       },
       ...poster.flatMap((p) => {
         const i = (tekst: string | null) =>
@@ -635,7 +662,13 @@
             ),
             iSaerskiltPosten(
               'itide',
-              ubesvart(lagene, 'produktivitet_varslet_i_tide') ? SKJEMA.manglerSaerskiltITide : null
+              ubesvart(lagene, 'produktivitet_varslet_i_tide') ||
+                (!!lagtTil &&
+                  stilt(lagene, 'produktivitet_varslet_i_tide') &&
+                  valg.saerskilt?.varsletITide == null &&
+                  !valg.saerskilt?.tausOmVarselet)
+                ? SKJEMA.manglerSaerskiltITide
+                : null
             ),
             iSaerskiltPosten('begrenset', begrensetFeil),
             iSaerskiltPosten(
@@ -686,7 +719,7 @@
 
 {#snippet kunnskapsdatokortet()}
   <Stoettekort id={`${uid}-kunnskapsdato`} tittel={KUNNSKAPSDATO.stoettetittel}>
-    <p class="kunnskapsdato">{KUNNSKAPSDATO.iSvaret(sisteKunnskapsdato)}</p>
+    <p class="kunnskapsdato">{KUNNSKAPSDATO.iSvaret(kunnskapsdato)}</p>
   </Stoettekort>
 {/snippet}
 
@@ -868,14 +901,14 @@
           foer={foer && {
             iTide: foer.iTide,
             brev: brevet(u, foer.dokument),
-            ikkeGitt: !erSvarPaaVarsel(u, foer.dokument),
+            ikkeGitt: ikkeGittFor(p).foer,
           }}
           bind:varsletITide={v.varsletITide}
           bind:taus={v.tausOmVarselet}
           lagtTil={!!lagtTil}
           varselFeil={feil(`${uid}-varsel-${p.betegnelse}`)}
           bind:godtarJustering={v.godtarJustering}
-          ikkeGitt
+          ikkeGitt={ikkeGittFor(p).svaret}
           justeringValgfri={v.form !== 'godtar'}
           justeringFeil={feil(`${uid}-justering-${p.betegnelse}`)}
           {foranVarselet}
@@ -908,13 +941,15 @@
           liste={iPosten(grunnene)}
           punkt={forutsetning}
         />
-        {#if !lagtTil && hovedvarseletFoer?.iTide === false}
+        {#if hovedvarseletFoer?.iTide === false}
           <Varselstandpunkt
             varselId={`${uid}-itide`}
             justeringId={`${uid}-itide-justering`}
             hjemmel="34.1.2"
             foer={{ iTide: false, brev: brevet(u, hovedvarseletFoer.dokument), ikkeGitt: false }}
             bind:varsletITide={valg.iTide}
+            bind:taus={valg.tausOmHovedvarselet}
+            lagtTil={!!lagtTil}
             godtarJustering={null}
             ikkeGitt={false}
             justeringValgfri={true}
@@ -928,9 +963,17 @@
             valg={[
               { verdi: true, tekst: SKJEMA.komITide },
               { verdi: false, tekst: SKJEMA.komForSent },
+              ...tausValget,
             ]}
-            bind:verdi={valg.iTide}
+            bind:verdi={
+              () => (valg.tausOmHovedvarselet ? 'taus' : valg.iTide),
+              (x) => {
+                valg.tausOmHovedvarselet = x === 'taus';
+                valg.iTide = x === 'taus' ? null : x;
+              }
+            }
             feil={feil(`${uid}-itide`)}
+            stablet={!!lagtTil}
           />
         {/if}
         {@render begrunnelse('34.1.2')}
@@ -968,8 +1011,10 @@
       >
         <p class="dempet">{SKJEMA.ettSvarPerPost}</p>
         <div class="snarveier">
-          <Knapp variant="lenke" onclick={godkjennAlleFormer}>{godkjennAlleFormerTekst}</Knapp>
-          <Knapp variant="lenke" onclick={godkjennAlle}
+          <Knapp variant="lenke" iFlukt onclick={godkjennAlleFormer}
+            >{godkjennAlleFormerTekst}</Knapp
+          >
+          <Knapp variant="lenke" iFlukt onclick={godkjennAlle}
             >{harRegel ? SKJEMA.godkjennAlleFaste : SKJEMA.godkjennAlle}</Knapp
           >
         </div>
@@ -997,7 +1042,7 @@
         tittel={overskrift(p.betegnelse) ?? temanavn(svartemaene, p.betegnelse)}
       >
         <p class="dempet">
-          {etterRegel(p) ? SKJEMA.teKreverRegel(p) : SKJEMA.teTilbyr(krevdTotalt, p.pns)}
+          {etterRegel(p) ? SKJEMA.teKreverRegel(p) : SKJEMA.teTilbyr(krevdI(p), p.pns)}
         </p>
         {@render postvalgene(p)}
       </Spoersmaal>
@@ -1034,7 +1079,7 @@
         <!-- U-9 i BF-48: datoen står ved valget når kortet står under skjemaet (smal skjerm) eller
            ikke vises (brevet ved siden av). Valget viser til den også når den er skjult. -->
         <p class="kunnskapsdato" class:smal={!vedSiden} id={`${uid}-kunnskapsdato-ved-valget`}>
-          {KUNNSKAPSDATO.iSvaret(sisteKunnskapsdato)}
+          {KUNNSKAPSDATO.iSvaret(kunnskapsdato)}
         </p>
         <Varseldatoer {u} gjelder={varseletFoerBrevet(paaDagen, '34.1.3')} svaretSendt={sendt} />
         <Gjelderhvis
@@ -1052,9 +1097,17 @@
           valg={[
             { verdi: true, tekst: SKJEMA.komITide },
             { verdi: false, tekst: SKJEMA.komForSent },
+            ...tausValget,
           ]}
-          bind:verdi={s.varsletITide}
+          bind:verdi={
+            () => (s.tausOmVarselet ? 'taus' : s.varsletITide),
+            (x) => {
+              s.tausOmVarselet = x === 'taus';
+              s.varsletITide = x === 'taus' ? null : x;
+            }
+          }
           feil={feil(`${uid}-saerskilt-itide`)}
+          stablet={!!lagtTil}
           lett
         />
         {#if fastSumISaerskilt && s.varsletITide === false}

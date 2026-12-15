@@ -36,9 +36,10 @@ import {
   rydd,
   startServer,
   type Svar,
-  TESTBASE_URL,
   type Testbruker,
+  lastOppVedlegg,
 } from './testbase.ts';
+import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { iTransaksjon, settInn } from './sqlserver_migrert.ts';
 
 const PDF = Buffer.from('%PDF-1.7\nInnhold\n');
@@ -103,7 +104,7 @@ describe('filnavnet og innholdet', () => {
   });
 });
 
-describe.skipIf(!TESTBASE_URL)('vedleggene mot testbasen', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('vedleggene mot testbasen', () => {
   let o: Oppsett;
   let server: KjorendeServer;
   let sak: string;
@@ -119,22 +120,16 @@ describe.skipIf(!TESTBASE_URL)('vedleggene mot testbasen', () => {
   });
 
   async function lastOpp(bruker: Testbruker, innhold: Buffer, filnavn?: string, sakId = sak) {
-    const svar = await fetch(`${server.url}/api/kjerne/saker/${sakId}/vedlegg`, {
-      method: 'POST',
-      headers: {
-        Cookie: `__Host-koe_session=${bruker.token}`,
-        'X-CSRF-Token': bruker.csrf,
-        'X-Project-ID': o.prosjekt.id,
-        'Content-Type': 'application/octet-stream',
-        ...(filnavn === undefined ? {} : { 'X-Filnavn': encodeURIComponent(filnavn) }),
-      },
-      body: new Uint8Array(innhold),
+    const svar = await lastOppVedlegg(server.url, {
+      bruker,
+      prosjektId: o.prosjekt.id,
+      sakId,
+      innhold,
+      filnavn,
     });
-    return {
-      status: svar.status,
-      kropp: (await svar.json()) as Svar['kropp'] & {
-        vedlegg: { vedlegg_id: string; stoerrelse: number };
-      },
+    return svar as {
+      status: number;
+      kropp: Svar['kropp'] & { vedlegg: { vedlegg_id: string; stoerrelse: number } };
     };
   }
 

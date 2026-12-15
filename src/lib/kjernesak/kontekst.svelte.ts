@@ -5,7 +5,7 @@
  */
 
 import { getContext, setContext } from 'svelte';
-import { SvelteSet } from 'svelte/reactivity';
+import { createSubscriber, SvelteSet } from 'svelte/reactivity';
 import { ApiError } from '#lib/api/client.ts';
 import { BREVFELTENE, type ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import {
@@ -24,6 +24,8 @@ import { sendForsoek, usikkertUtfall } from './forsoek';
 import { grunnlagetForSvaret } from './vederlagssvar';
 import {
   erUsikkertUtfall,
+  hentKjernesak,
+  hentBrevPdf,
   hentKjernesakMedMerking,
   lastOppKjernevedlegg,
   nyKommandoId,
@@ -33,14 +35,21 @@ import {
 } from '#lib/api/kjerne.ts';
 import { utledJournal, type Vedleggsoppslag } from '#kjerne/kommandoer/skriving.ts';
 import { tilbudte, tilbudteLagtTil } from '#kjerne/kommandoer/handlinger.ts';
-import { lagForUtkastet } from '#kjerne/kommandoer/lag.ts';
-import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
+import {
+  lagForSvaretBarePaaVarslene,
+  lagForUtkastet,
+  lagForVarselsvaret,
+  type LagPaaVarselet,
+  type LagPaaVarsleneIKravet,
+} from '#kjerne/kommandoer/lag.ts';
+import { kunnskapsdatoEtterBrevet as kunnskapsdatoEtterBrevetIKjernen } from '#kjerne/kommandoer/nyttelast.ts';
+import type { Kommando, Svarutkast } from '#kjerne/kommandoer/kommando.ts';
 import type { LagIForholdet } from '#kjerne/spor/forhold/kommando.ts';
 import type { LagIFristen } from '#kjerne/spor/frist/kommando.ts';
 import type { LagIVederlaget } from '#kjerne/spor/vederlag/kommando.ts';
 import { visning } from '#kjerne/utledning/visning.ts';
 import { KJERNE, type Kjerne } from '#kjerne/versjon.ts';
-import type { Part, Spor } from '#kjerne/typer.ts';
+import type { Part, Spor, SvarbarVarselhjemmel } from '#kjerne/typer.ts';
 
 /** Sporet kjernen gir hvert element i saken, for brevene i Varden (#1663). */
 export { elementenesSpor } from '#kjerne/kommandoer/handlinger.ts';
@@ -51,17 +60,14 @@ export { elementenesSpor } from '#kjerne/kommandoer/handlinger.ts';
 export { detSomRettes } from '#kjerne/kommandoer/rettingen.ts';
 // GR-U34 punkt 6: dokumentene byggherren kan vise til i henvisningen (`svaretutenfor.ts`).
 export { korrespondansenFraByggherren } from '#kjerne/kommandoer/nyttelast.ts';
-export {
-  datoenDetBleSendt,
-  datoenSomGjelder,
-  varseletFoerBrevet,
-} from '#kjerne/utledning/utled.ts';
+export { datoenDetBleSendt, datoenSomGjelder } from '#kjerne/utledning/dagene.ts';
+export { varseletFoerBrevet } from '#kjerne/utledning/varslene.ts';
 /**
  * Saken slik den var dagen et svar lagt til oppgir (OV-U98), for svarskjemaet i Varden, og datoen
  * etter rettingene for et varsel i tidslinja (U-8 i BF-52).
  */
 import { sakenPaaDagen, type SakenPaaDagen } from '#kjerne/utledning/rettingen.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 export { datoEtterRettingene, sakenNaa } from '#kjerne/utledning/rettingen.ts';
 export { sakenPaaDagen, type SakenPaaDagen };
 /** Utledningen med rettingene sendt til og med dagen, for `rettetDato` i visningen. */
@@ -76,17 +82,17 @@ export { KRAVTEKSTENE, SVARTEKSTENE } from '#kjerne/kommandoer/kommando.ts';
  * Kravversjonen som var gjeldende på dagen et svar lagt til ble sendt, som svaret gjelder (OV-U98),
  * for svarskjemaet i Varden.
  */
-export { kravversjonenPaaDagen } from '#kjerne/utledning/utled.ts';
+export { kravversjonenPaaDagen } from '#kjerne/utledning/gjeldende.ts';
 
 /**
  * D-9 i BF-49, OV-U98: svaret var byggherrens gjeldende svar på dagen, så en aksept lagt til kan
  * gjelde det (G-7).
  */
-export { svaretGjaldt } from '#kjerne/utledning/utled.ts';
+export { svaretGjaldt } from '#kjerne/utledning/gjeldende.ts';
 
 /** Akseptfristen i byggherrens gjeldende svar så lenge TE kan godta det (HF-U23), for Varden (#2120). */
 export { akseptfristen } from '#kjerne/utledning/visning.ts';
-export { erRegistrertEndringsordre } from '#kjerne/spor/forhold/utledning.ts';
+export { erRegistrertEndringsordre, sisteDatoopplysning } from '#kjerne/spor/forhold/utledning.ts';
 /** Lagene svaret på forholdet opptar foran sporet i brevet med et svar (OV-U32). */
 export { forskyvningIBrevet } from '#kjerne/spor/vederlag/visning.ts';
 /** Brevenes del i hvert spor i brevtråden, med tilstanden og relasjonene, for Varden (#2560). */
@@ -235,9 +241,28 @@ export function avvisningFoerBrevet(brev: Brev | Programfeil): Error | null {
     : new Error(aarsak);
 }
 
+/**
+ * Pausene før leveringen hentes på nytt mens et brev i saken venter på leveringen til Catenda,
+ * om lag to minutter i alt (#2856). En ny lasting av saken, også etter et sendt brev, begynner
+ * pausene på nytt.
+ */
+export const LEVERINGSPAUSENE_MS: readonly number[] = [
+  2_000, 3_000, 5_000, 10_000, 10_000, 15_000, 15_000, 20_000, 20_000, 30_000,
+];
+
+// Et registrert brev har ikke noe dokument å levere (LV-U87 punkt 9), men vedleggene leveres (#2028).
+const venterPaaLevering = (s: LastetKjernesak | null) =>
+  !!s?.leveringsoppdrag.some(
+    (o) =>
+      !o.stanset &&
+      ((o.filnavn !== null && o.levert === null) || o.vedlegg.some((v) => v.levert === null))
+  );
+
 export function lagKjernesak(valg: Kjernesakvalg) {
   const { sakId } = valg;
   const hent = valg.hent ?? hentKjernesakMedMerking;
+  // Leveringen trenger ikke merkingen og fristtabellen.
+  const hentLeveringsoppdrag = valg.hent ?? hentKjernesak;
   const send = valg.send ?? sendKommando;
   const kjerne = valg.kjerne ?? KJERNE;
 
@@ -265,6 +290,50 @@ export function lagKjernesak(valg: Kjernesakvalg) {
   let lastinger = 0;
   let gjeldende: Promise<boolean> = Promise.resolve(false);
   let lastefeil: string | null = null;
+
+  // Leveringen følges bare mens noe i visningen leser saken, og bare leveringsoppdragene byttes,
+  // så journalen, feilen og skjemaene står urørt (#2856).
+  let leveringenFoelges = false;
+  let leveringsforsoek = 0;
+  let leveringstidtaker: ReturnType<typeof setTimeout> | undefined;
+  let lagredeLastinger = 0;
+
+  function stoppLeveringen() {
+    clearTimeout(leveringstidtaker);
+    leveringstidtaker = undefined;
+  }
+
+  function foelgLeveringen() {
+    if (!leveringenFoelges || leveringstidtaker !== undefined || !venterPaaLevering(sak)) return;
+    const pause = LEVERINGSPAUSENE_MS[leveringsforsoek];
+    if (pause !== undefined) leveringstidtaker = setTimeout(hentLeveringen, pause);
+  }
+
+  async function hentLeveringen() {
+    leveringstidtaker = undefined;
+    leveringsforsoek++;
+    const nr = lastinger;
+    const lagret = lagredeLastinger;
+    try {
+      const hentet = await hentLeveringsoppdrag(sakId, valg.prosjektId);
+      // En lasting som startet eller ble lagret mens denne ventet, kan ha nyere opplysninger.
+      if (nr === lastinger && lagret === lagredeLastinger && sak)
+        sak.leveringsoppdrag = hentet.leveringsoppdrag;
+    } catch {
+      // Et forsøk som feiler, teller mot taket.
+    }
+    foelgLeveringen();
+  }
+
+  const lesSaken = createSubscriber(() => {
+    leveringenFoelges = true;
+    leveringsforsoek = 0;
+    foelgLeveringen();
+    return () => {
+      leveringenFoelges = false;
+      stoppLeveringen();
+    };
+  });
 
   const bekreftetLest = new SvelteSet<string>();
   const paagaaendeLesinger = new SvelteSet<string>();
@@ -314,6 +383,10 @@ export function lagKjernesak(valg: Kjernesakvalg) {
       utdatert = null;
       // Et usikkert utfall står til «Prøv igjen» har fått svar (#816).
       feil = staaende();
+      lagredeLastinger++;
+      leveringsforsoek = 0;
+      stoppLeveringen();
+      foelgLeveringen();
       return true;
     } catch (e) {
       if (nr !== lastinger) return gjeldende;
@@ -379,6 +452,48 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     } catch (e) {
       console.error(e);
       return null;
+    }
+  }
+
+  /**
+   * Spørsmålene i svaret på et varsel som står alene, lest av kjernen med de samme kontrollene
+   * som sendingen (#2821). `null` før saken er lastet og ved en programfeil i kjernen.
+   */
+  function lagPaaVarselet(
+    utkast: Svarutkast,
+    varselet: { id: string; hjemmel: SvarbarVarselhjemmel },
+    sendt: string | null = null
+  ): LagPaaVarselet | null {
+    if (!utledning) return null;
+    try {
+      return lagForVarselsvaret(utkast, varselet, sakenPaaDagen(utledning, sendt));
+    } catch (e) {
+      console.error(e);
+      return null;
+    }
+  }
+
+  /** VS-U96 punkt 38, #2840: `lagForSvaretBarePaaVarslene` i kjernen. */
+  function lagPaaVarsleneIKravet(
+    utkast: Svarutkast,
+    sendt: string | null = null
+  ): LagPaaVarsleneIKravet | null {
+    if (!utledning) return null;
+    try {
+      return lagForSvaretBarePaaVarslene(utkast, sakenPaaDagen(utledning, sendt));
+    } catch (e) {
+      console.error(e);
+      return null;
+    }
+  }
+
+  /** VS-U83, #2821: `kunnskapsdatoEtterBrevet` i kjernen. */
+  function kunnskapsdatoEtterBrevet(k: Kommando, brevetsDato: string): boolean {
+    try {
+      return kunnskapsdatoEtterBrevetIKjernen(k, brevetsDato) !== null;
+    } catch (e) {
+      console.error(e);
+      return false;
     }
   }
 
@@ -514,10 +629,16 @@ export function lagKjernesak(valg: Kjernesakvalg) {
 
   return {
     sakId,
+    hentPdf: valg.hent ? undefined : (id: string) => hentBrevPdf(sakId, id, valg.prosjektId),
     get part() {
       return part;
     },
+    /**
+     * Saken slik den sist ble hentet. Mens en effekt leser den og et brev venter på leveringen
+     * til Catenda, hentes leveringen på nytt etter `LEVERINGSPAUSENE_MS` (#2856).
+     */
     get sak() {
+      lesSaken();
       return sak;
     },
     /**
@@ -597,6 +718,9 @@ export function lagKjernesak(valg: Kjernesakvalg) {
       return utledning ? grunnlagetForSvaret(utledning).forbehold : false;
     },
     lagForUtkastet: lagene,
+    lagPaaVarsel: lagPaaVarselet,
+    lagPaaVarsleneIKravet,
+    kunnskapsdatoEtterBrevet,
     get lasteutfall() {
       return lasteutfall;
     },

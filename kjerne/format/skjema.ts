@@ -73,7 +73,9 @@ export interface Svarlesing {
     ut: Standpunkt[],
     utregning: Data,
     virkninger: Standpunktsvirkning[],
-    sti: string
+    sti: string,
+    /** Innsigelsene svaret ble lest med (MM-U69, VS-U119). */
+    lestMed: readonly { hjemmel: Hjemmel }[]
   ) => void;
   innsigelserMotPosten?: (standpunkter: Standpunkt[]) => Set<string>;
 }

@@ -99,7 +99,8 @@ kommando per kall og om skript i en fil. Lesing gjennom symlenken til `node_modu
 Fortsett samtalen med `--conversation <id>` og en utvidet liste, så går ikke arbeidet tapt.
 `--dangerously-skip-permissions` stoppes av auto-modus i Claude Code.
 
-Svaret fra `agy` er en JSON-streng i feltet `response`. Pakk den ut med `json.loads` før
+Svaret fra `agy` er en JSON-streng i feltet `response`. Med `--json-schema` står det samme
+svaret også ferdig tolket i `structured_output` (#2836). Pakk den ut med `json.loads` før
 funnene telles (#2667). Svaret kan ha tekst foran JSON-en. Les fra første `{"` etter teksten. Argon kan gi to
 JSON-objekter etter hverandre, med ulike nøkler, som varianter av samme svar. Les begge som
 ett svar, og nevn det i kontrollen (#2274).
@@ -113,14 +114,33 @@ tre er hentet fra pluginen
 [antigravity-for-claude-code](https://github.com/yuting0624/antigravity-for-claude-code) og er
 ikke prøvd her.
 
-**Kartlegging og review uten skriving:** `--mode plan` avviser alle skallkommandoer, også
-`git show` og `grep`, og en kartlegging får da tomt svar. Kartlegg med en liste over
-lesekommandoer i stedet, i en klon, og kontroller `git status` etterpå. For review: be om
-`git diff <base-commit>...<sha>` og lesing i klonen, ikke diffen inline, og om funnene etter et
-skjema med `--json-schema`. Med `--mode accept-edits` og `git`, `cat`, `sed`, `rg`, `ls`, `wc`,
-`head`, `tail` og `grep` i den tillatte lista tok reviewet av en diff på 197 KB om lag 10
-minutter (#2667). Funnene
-kontrolleres etter stoppregelen i leveranseskillen.
+**Review og kartlegging uten skriving:** bruk `--mode accept-edits` med en liste over
+lesekommandoer i `--settings` (#2836). `--mode plan` avviser alle skallkommandoer, og
+forsøker Gemini en likevel, kan kjøringen stoppe uten å avslutte: i #2836 ble ingenting
+skrevet på om lag 20 minutter, mens prosessen gikk og `svar.json` og stderr var tomme.
+Planmodus er derfor ikke anbefalt for review. Brukes den likevel, stopp kjøringen når
+`transcript_full.jsonl` ikke er endret på fem minutter, og be om bare innebygde verktøy.
+
+Legg ferdig `diff.patch` i klonens rot. Bestillingen sier «én kommando per kall uten `&&`,
+`;`, `|` eller `python`». Lista:
+
+```json
+{"permissions":{"allow":["command(grep)","command(rg)","command(cat)","command(sed)","command(head)","command(tail)","command(wc)","command(ls)","command(git)"]}}
+```
+
+```bash
+cd "$KLON" && env -i HOME="$HOME" PATH="$PATH" TERM=xterm \
+  HTTPS_PROXY="$HTTPS_PROXY" https_proxy="$https_proxy" NO_PROXY="$NO_PROXY" no_proxy="$no_proxy" \
+  SSL_CERT_FILE="$SSL_CERT_FILE" GIT_SSL_CAINFO="$GIT_SSL_CAINFO" NODE_EXTRA_CA_CERTS="$NODE_EXTRA_CA_CERTS" \
+  ~/.local/bin/agy -p "$(cat "$BESTILLING")" --mode accept-edits --settings "$INNSTILLINGER" \
+  --json-schema "$SKJEMA" --model "$MODELL" --output-format json \
+  --print-timeout 30m > svar.json
+```
+
+Prøvd i #2836: diff på om lag 2 900 linjer, om lag 15 minutter, 806 000 tokens og seks funn i
+`structured_output`. Kontroller `git status` i klonen og i hovedkopien etterpå, og fjern
+`diff.patch` før de sammenlignes. Funnene kontrolleres etter
+stoppregelen i [leveranseskillen](../leveranse/klar.md#review-og-funn).
 
 ## Sparring
 
@@ -134,12 +154,13 @@ Sparringen står i [sparring.md](sparring.md), som leses før en sparring med Ar
 - Svaret har stier relative til repoet og ingen lenker til lokale filer, som `file:///tmp/…`.
   Slike lenker virker ikke på GitHub (#2337).
 - Be den lese filene oppgaven trenger, ved sti, så de har ett hjem og ikke gjengis i
-  bestillingen. Det gjelder alltid `CLAUDE.md`, [leveranseskillen](../leveranse/SKILL.md) og
+  bestillingen. Det gjelder alltid `CLAUDE.md`, [leveranseskillen](../leveranse/SKILL.md)
+  (og [klar.md](../leveranse/klar.md) for «Review og funn») og
   [miljø-skillen](../miljo/SKILL.md) for testkommandoene, og i tillegg reglene i
   `.claude/rules/` for treet den endrer. Den skal også lese
   `.claude/rules/tester.md` når den skriver tester, og språkfila når den endrer synlig tekst.
   Når et spørsmål til oppdragsgiver kan oppstå, skal den lese [vedtaksskillen](../vedtak/SKILL.md).
-  Skriv hvilke avsnitt som gjelder, for eksempel «Review og funn».
+  Skriv hvilke avsnitt som gjelder.
 - Ikke [arbeidsøkt-skillen](../arbeidsokt/SKILL.md). Den styrer Claude-økta: hurtigbufferen,
   push, PR-en, CI og orkestratoren. Reglene der strider mot reglene for Gemini.
 - Reglene: arbeid bare i mappa, ikke push, ikke endre remote eller git config, og commit med

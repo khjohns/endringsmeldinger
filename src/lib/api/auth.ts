@@ -16,6 +16,11 @@ export function loginUrl(returnTo = '/'): string {
   return `${API_BASE_URL}/api/auth/catenda/login?return_to=${encodeURIComponent(returnTo)}`;
 }
 
+/** Sender nettleseren til innloggingen hos Catenda, som kommer tilbake til `returnTo`. */
+export function gaaTilInnlogging(returnTo = '/'): void {
+  window.location.assign(loginUrl(returnTo));
+}
+
 export async function logout(): Promise<void> {
   await apiFetch('/api/auth/logout', { method: 'POST' });
   clearCsrfToken();

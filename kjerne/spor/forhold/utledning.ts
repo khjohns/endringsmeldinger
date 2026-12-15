@@ -1,7 +1,7 @@
 /**
  * Utledningen i forholdssporet: virkningen av svaret på forholdet, endringsordren etter § 31.3,
  * TEs opplysninger om datoen og lesereglene i 4.2 som er forholdets egne
- * (`KONTROLLER_I_FORHOLDET`, som `utledning/utled.ts` slår opp gjennom `KONTROLLER`, #1783).
+ * (`KONTROLLER_I_FORHOLDET`, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`, #1783).
  */
 
 import { erRegistrert } from '../../format/leser.ts';
@@ -16,7 +16,7 @@ import type {
   Ugyldig,
   Utledning,
   Utsagn,
-} from '../../utledning/utled.ts';
+} from '../../utledning/typer.ts';
 import type {
   Dokument,
   Domenehendelse,
@@ -29,7 +29,7 @@ import type {
 import { innholdIForholdet, oppgittDato } from './format.ts';
 import { blirEndringsordre, forholdetErAvklart, preklusjonPaaberopt } from './frysing.ts';
 
-/** Kontrollene i forholdet, som `utledning/utled.ts` slår opp gjennom `KONTROLLER`. */
+/** Kontrollene i forholdet, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`. */
 export const KONTROLLER_I_FORHOLDET = {
   kravet: () => null,
   kravene: () => {},
@@ -182,13 +182,15 @@ export function forholdssvaretsVirkning(
     // enighet om det (KA-U10, MM-U11, MM-U50).
     forholdAvklart:
       venterEtterFrafall ||
-      (!spor.forhold.trukket && gBrev !== null && forholdetErAvklart(gBrev.svar, gBrev.virkninger)),
+      (!spor.forhold.trukket &&
+        gBrev !== null &&
+        forholdetErAvklart(gBrev.svar, gBrev.svar.beslutningsgrunnlag)),
     // HF-U35 punkt 9, HF-U37: TE har godtatt et svar som avslår forholdet, også subsidiært til
     // en påberopt preklusjon.
     forholdAvvist: godtatt && standpunktet(gBrev.svar, 'forhold')?.resultat === 'avslaatt',
     // HF-U35 punkt 10 (svar 6 B), MM-U13: TE har godtatt et svar som prinsipalt påberoper
     // preklusjon etter § 32.2.
-    preklusjonGodtatt: godtatt && preklusjonPaaberopt(gBrev.svar, gBrev.virkninger),
+    preklusjonGodtatt: godtatt && preklusjonPaaberopt(gBrev.svar, gBrev.svar.beslutningsgrunnlag),
     // GR-U12: om § 32.2 gjaldt, er frosset i brevet. Dagens regelsett vurderer det
     // ikke på nytt (MM-U9), og det avhenger ikke av om brevet sier noe om varslingen.
     // § 31.3: et brev sendt i appen oppfyller den, fordi appen lager brevet (#310). En

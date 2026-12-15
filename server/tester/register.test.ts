@@ -41,20 +41,20 @@ import {
 } from '../rutetyper.ts';
 import { RUTER } from '../app.ts';
 import { BREVRUTER } from '../brev.ts';
-import { catendaId, sha256 } from '../autorisasjon.ts';
+import { catendaId } from '../autorisasjon.ts';
+import { sha256 } from '../sjekksum.ts';
 import { entraIdentitet, entraIssuer } from '../entra.ts';
 import type { EntraLeverandoer, Innloggingsleverandoer } from '../innlogging.ts';
 import { fast } from '../inngang.ts';
 import { opprettSesjon } from '../sesjon.ts';
 import { settInn } from './sqlserver_migrert.ts';
-import { sql } from './sqlserver.ts';
+import { sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import {
   kall,
   lagOppsett,
   opprettKjernesak,
   rydd,
   startServer,
-  TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
   type Testbruker,
@@ -234,7 +234,7 @@ async function entraBruker(o: Oppsett): Promise<Testbruker> {
   return { id, subjekt: '', token: ny.token, csrf: ny.csrfToken };
 }
 
-describe.skipIf(!TESTBASE_URL)('hver inngang i registeret mot testbasene', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('hver inngang i registeret mot testbasene', () => {
   let o: Oppsett;
   let server: KjorendeServer;
   // Med en innloggingsleverandør som står for Catenda, så de åpne inngangene ikke svarer 503.
@@ -672,18 +672,22 @@ describe.skipIf(!TESTBASE_URL)('hver inngang i registeret mot testbasene', () =>
   );
 
   // `krevProsjekttilgang` avviser en kropp som ikke er et objekt før ruteren prøver feltene, så
-  // den når aldri behandleren (#2765).
+  // den når aldri behandleren (#2765). Svaret er 400 etter SV-1 i #2848
+  // (https://github.com/khjohns/endringsmeldinger/issues/2848#issuecomment-7621213511).
   it.each(hver.filter(([, r]) => ruterenProeverFeltene(r)))(
-    '%s: en kropp som ikke er et objekt, avvises med 403 og når ikke behandleren',
+    '%s: en kropp som ikke er et objekt, avvises med 400 og når ikke behandleren',
     async (_n, r) => {
-      for (const kropp of [['x'], 'x', 1]) {
+      for (const kropp of [['x'], 'x', 1, null]) {
         const svar = await kall(server.url, r.eksempel(sak), {
           bruker: o.te,
           prosjektId: o.prosjekt.id,
           kropp,
           metode: r.metode,
         });
-        expect([svar.status, svar.kropp.error], JSON.stringify(kropp)).toEqual([403, 'FORBIDDEN']);
+        expect([svar.status, svar.kropp.error], JSON.stringify(kropp)).toEqual([
+          400,
+          'UGYLDIG_FORESPOERSEL',
+        ]);
       }
     }
   );

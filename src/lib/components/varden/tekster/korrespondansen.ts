@@ -203,15 +203,13 @@ export const LEGG_TIL = haerdet({
   } satisfies Record<Korrespondansekategori, string>,
   ikkeFyltUt: 'Skjemaet er ikke fylt ut',
   /** U-12 i BF-49. */
-  leggTilPaaNytt: 'Legg til på nytt',
-  leggTilPaaNyttNavn: (hva: string) => `Legg til på nytt: ${hva}`,
-  retter: (r: Rettingen) => `Lagt til på nytt i stedet for ${rettingen(r)}.`,
-  rettet: (r: Rettingen) =>
-    `Lagt til på nytt ${dato(r.registrert)}. Den nye står i stedet for denne.`,
   /** U-7 i BF-49: svaret lagt til der byggherrens innsigelse mot varselet står. */
   svaretOmVarselet: 'Hva sier svaret om varselet?',
   somI: (b: Brevref) => `Som i ${brevref(b)}`,
   tausOmVarselet: 'Svaret sier ikke noe om varselet',
+  /** VS-U119: svaret lagt til sier ikke noe om spesifiseringen eller svaret på forespørselen. */
+  tausOmSpesifiseringen: 'Svaret sier ikke noe om spesifiseringen',
+  tausOmForesporselen: 'Svaret sier ikke noe om forespørselen',
   svaretOmVarseletMangler: 'Velg hva svaret sier om varselet.',
   forSentSomFoer: (b: Brevref, post?: string) =>
     `Byggherren har gjort gjeldende at varselet${post ? ` for ${post}` : ''} kom for sent (${brevref(b)}).`,

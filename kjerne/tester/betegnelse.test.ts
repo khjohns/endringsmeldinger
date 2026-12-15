@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 import { forhaandsvis, forhaandsvistBrev, utledJournal, vurder } from '../kommandoer/skriving.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { type Svarvurdering } from '../frosset/byggeklosser.ts';
-import { enighetensVirkning } from '../utledning/utled.ts';
+import { enighetensVirkning } from '../utledning/predikater.ts';
 import {
   avsluttetAvTe,
   BETEGNELSER,

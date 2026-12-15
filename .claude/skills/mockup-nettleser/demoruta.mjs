@@ -8,15 +8,11 @@
 // og en annen verdi avvises.
 //
 //   node .claude/skills/mockup-nettleser/demoruta.mjs [--forlop BF-04] [--url http://localhost:5173] [--utdata <mappe>]
-//
-// Den globale playwright-pakken er den som passer med nettleserne i
-// PLAYWRIGHT_BROWSERS_PATH; en lokal `npm i playwright` henter en nyere som ikke gjør det.
-import { createRequire } from 'node:module';
-import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { globalPlaywright, startNettleser, startVite, stopp } from './nettleser.mjs';
 
 const { values: arg } = parseArgs({
   options: {
@@ -28,70 +24,6 @@ const { values: arg } = parseArgs({
 });
 if (arg.visning !== 'varden') {
   throw new Error(`Demoruta har bare Varden (#1516), ikke visningen «${arg.visning}».`);
-}
-
-// Oppsettet lokalt står i skillen; uten PLAYWRIGHT_BROWSERS_PATH startes installert Google
-// Chrome (#1410).
-const NETTLESEROPPSETT = '«Nettleseren» i .claude/skills/mockup-nettleser/SKILL.md';
-
-function globalPlaywright() {
-  const rot = execFileSync('npm', ['root', '-g']).toString().trim();
-  let krev;
-  try {
-    krev = createRequire(join(realpathSync(join(rot, 'playwright')), 'package.json'));
-  } catch {
-    throw new Error(
-      `Finner ikke den globale playwright-pakken i ${rot}. Oppsettet står i ${NETTLESEROPPSETT}. Kjør ikke «npm i playwright» eller «playwright install».`
-    );
-  }
-  const mappe = process.env.PLAYWRIGHT_BROWSERS_PATH;
-  if (!mappe) return { ...krev('playwright'), start: { channel: 'chrome' } };
-  const kjerne = krev.resolve('playwright-core/package.json');
-  const nettlesere = JSON.parse(readFileSync(join(kjerne, '..', 'browsers.json'), 'utf8'));
-  const skall = nettlesere.browsers.find((b) => b.name === 'chromium-headless-shell');
-  const forventet = join(mappe, `chromium_headless_shell-${skall.revision}`);
-  if (!existsSync(forventet)) {
-    throw new Error(
-      `Global playwright ${krev('playwright/package.json').version} venter ${forventet}, som ikke finnes. Oppsettet står i ${NETTLESEROPPSETT}. Kjør ikke «playwright install».`
-    );
-  }
-  return { ...krev('playwright'), start: {} };
-}
-
-async function startNettleser(chromium, start) {
-  try {
-    // Datofeltet følger `LANG` i prosessen, ikke `locale` i konteksten eller `--lang`.
-    return await chromium.launch({ ...start, env: { ...process.env, LANG: 'nb_NO.UTF-8' } });
-  } catch (e) {
-    throw new Error(`${e.message}\nNettleseren startet ikke. Kjør ikke «playwright install»; oppsettet står i ${NETTLESEROPPSETT}.`);
-  }
-}
-
-async function svarer(url) {
-  try {
-    return (await fetch(url)).ok;
-  } catch {
-    return false;
-  }
-}
-
-function stopp(vite) {
-  if (vite && vite.exitCode === null && vite.signalCode === null) process.kill(-vite.pid);
-}
-
-async function startVite(url) {
-  if (await svarer(url)) return null;
-  const port = new URL(url).port || '5173';
-  const vite = spawn('npx', ['vite', 'dev', '--port', port, '--strictPort'], {
-    stdio: 'ignore',
-    detached: true,
-  });
-  for (let i = 0; i < 60; i++) {
-    if (await svarer(url)) return vite;
-    await new Promise((r) => setTimeout(r, 1000));
-  }
-  stopp(vite);
-  throw new Error(`vite svarte ikke på ${url} innen 60 s`);
 }
 
 const FORLOEP = JSON.parse(
@@ -197,9 +129,9 @@ try {
   await page.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
   await knapp('Send til byggherren').click();
 
-  // Steg 6: saken står med påberopelsen sendt, og kvitteringen sier at brevet sendes til Catenda (F-6).
+  // Steg 6: saken står med påberopelsen sendt, og kvitteringen sier det (F-6).
   await page.getByRole('heading', { name: SAKSTITTEL, level: 1 }).waitFor();
-  await page.getByText('Brevet sendes til Catenda.').waitFor();
+  await page.getByText('Påberopelsen er sendt.').waitFor();
   await steg('sendt', true);
 
   // Steg 5a: avbryter TE, finnes ingen sak.

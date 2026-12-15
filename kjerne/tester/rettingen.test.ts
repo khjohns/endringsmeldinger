@@ -10,12 +10,9 @@
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import {
-  datoenDetBleSendt,
-  datoenSomGjelder,
-  varseletForNyttSvar,
-  type Utledning,
-} from '../utledning/utled.ts';
+import { datoenDetBleSendt, datoenSomGjelder } from '../utledning/dagene.ts';
+import type { Utledning } from '../utledning/typer.ts';
+import { varseletForNyttSvar } from '../utledning/varslene.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { laastTekst } from '../kommandoer/skriving.ts';
 import { tilbudte } from '../kommandoer/handlinger.ts';
@@ -26,6 +23,7 @@ import {
   FRISTKRAV,
   FRIST_FULLT,
   fristforlengelse,
+  KLAR_OVER,
   medFristen,
   PAABEROPELSE,
   sak,
@@ -340,21 +338,41 @@ describe('avvisningene (D-7 i BF-50)', () => {
     });
   });
 
+  it('VS-U58, VS-U98: en retting av datoen for et varsel etter § 34.4 til før datoen i påberopelsen avvises når varselet regnes som varsel etter § 34.1.2 (VS-U117)', () => {
+    const s = sak();
+    s.send('TE', {
+      ...PAABEROPELSE,
+      innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+    });
+    const varselet = utsagnet(s.send('TE', registrer('34.4', '2026-09-28')));
+    expect(s.avvist('TE', retting(varselet, '2026-09-24'))).toBe('VARSEL_FOER_GRUNNLAGSDATOEN');
+    expect(s.avvist('TE', retting(varselet, '2026-09-25'))).toBeNull();
+  });
+
   it('VS-U58, kontrollsak: samme dag som datoen i påberopelsen godtas', () => {
     const { s, varselet } = medVarselet();
     expect(s.avvist('TE', retting(varselet, '2026-09-25'))).toBeNull();
   });
 
-  it('arbeidsvalget i D-7: en kravdato før datoen i påberopelsen avvises når kravet er det første varselet', () => {
+  it('VS-U122: en kravdato før datoen i påberopelsen avvises og nevner begge datoene', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const krav = kravet(s.send('TE', fristkravLagtTil('2026-09-30')));
     expect(s.avvisning('TE', retting(krav, '2026-09-24'))).toEqual({
-      regel: 'VARSEL_FOER_GRUNNLAGSDATOEN',
+      regel: 'KRAV_FOER_GRUNNLAGSDATOEN',
       melding:
-        'Den nye datoen for kravet om fristforlengelse, 24. september 2026, er før datoen pålegget ble mottatt, 25. september 2026, slik totalentreprenøren har oppgitt den i påberopelsen. Kravet er det første varselet etter punkt 33.4 løsningen kjenner.',
+        'Den nye datoen for kravet om fristforlengelse, 24. september 2026, er før datoen pålegget ble mottatt, 25. september 2026, slik totalentreprenøren har oppgitt den i påberopelsen.',
     });
     expect(s.avvist('TE', retting(krav, '2026-09-25'))).toBeNull();
+  });
+
+  it('VS-U122: en kravdato før datoen i påberopelsen avvises også når kravet ikke er det første varselet', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', fristkravLagtTil('2026-09-26'));
+    const senere = kravet(s.send('TE', fristkravLagtTil('2026-09-30')));
+    expect(s.avvist('TE', retting(senere, '2026-09-24'))).toBe('KRAV_FOER_GRUNNLAGSDATOEN');
+    expect(s.avvist('TE', retting(senere, '2026-09-27')), 'kontrollsak').toBeNull();
   });
 
   it('arbeidsvalget i D-7: en dato etter brevets dato avvises', () => {

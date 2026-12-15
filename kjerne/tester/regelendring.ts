@@ -16,10 +16,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Journalrad, Standpunktsvirkning } from '../typer.ts';
 import { virkninger } from '../frosset/standpunkt.ts';
-import { paaberopelseFor } from '../utledning/utled.ts';
+import { paaberopelseFor } from '../utledning/predikater.ts';
 import { KJERNE } from '../versjon.ts';
 import { utledJournal } from '../kommandoer/skriving.ts';
-import type { Utledning } from '../utledning/utled.ts';
+import type { Utledning } from '../utledning/typer.ts';
 import { visning } from '../utledning/visning.ts';
 import { endredeSaker, lesSak } from '../utledning/buffer.ts';
 import type { Bane } from './bane.ts';

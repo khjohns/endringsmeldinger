@@ -15,6 +15,10 @@ import { opprettPool } from '../datalag.ts';
 
 export { feilnummer } from '../datalag.ts';
 
+/**
+ * Tilkoblingen til SQL Server-serveren testbasene lages på, eller tom. Testene
+ * mot serveren hoppes over uten den.
+ */
 export const SQLSERVER_TILKOBLING = process.env.KOE_SQLSERVER_TILKOBLING ?? '';
 
 /** Standardinnstillingene i Azure SQL Database (#78, svaret på A3). */

@@ -46,11 +46,10 @@
  * `bruker=te|bh` på den falske Catenda-adressen.
  */
 
-import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
+import { spawn, type ChildProcess } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { createRequire } from 'node:module';
 import type { AddressInfo } from 'node:net';
 import { basename, join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -58,6 +57,8 @@ import { iTransaksjon, kopierMigrertTestbase, settInn } from '../../../server/te
 import { opprettKjoeretid, slettAlle, sql } from '../../../server/tester/sqlserver.ts';
 import { opprettelse } from '../../../kjerne/kommandoer/opprettelse.ts';
 import type { Brevhode, Journalrad, Part, Sakskode } from '../../../kjerne/typer.ts';
+import { sakensKode } from '../../../kjerne/format/brevet.ts';
+import { BREVTEKSTENS_ORDLYD } from '../../../kjerne/frosset/ordlyd.ts';
 import type { Bane } from '../../../kjerne/tester/bane.ts';
 import { finn, kontrollpunkt, somForloep } from '../../../kjerne/tester/brukerforloep.ts';
 import { FRISTTABELLEN, kjoer } from '../../../kjerne/tester/kjoerer.ts';
@@ -65,6 +66,7 @@ import { vedleggI, type Kommando } from '../../../kjerne/kommandoer/kommando.ts'
 import { veggklokke, type Klokke } from '../../../kjerne/tester/testmiljoe.ts';
 import { erHverdag, erLoerdag } from '../../../kjerne/regler/hverdager.ts';
 import { TESTSAKER, testsakSomForloep } from './testsaker.ts';
+import { globalPlaywright, startNettleser } from './nettleser.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -382,12 +384,6 @@ interface PwRute {
   abort(feil: string): Promise<void>;
 }
 
-function globalPlaywright() {
-  const rot = execFileSync('npm', ['root', '-g']).toString().trim();
-  const krev = createRequire(join(realpathSync(join(rot, 'playwright')), 'package.json'));
-  return krev('playwright');
-}
-
 /**
  * Beholderne som klipper innhold på siden: `overflow-y` er `hidden` eller `clip`, og de har mer
  * innhold enn de viser (#1630). Grensen på 100 px holder skjult tekst for skjermlesere utenfor.
@@ -431,9 +427,8 @@ async function rydd() {
 }
 
 // Barneprosessene har egne prosessgrupper og får ikke Ctrl+C. Signalet stopper dem og
-// uten handleSIGINT, som ellers avslutter med 130 før oppryddingen. Et andre signal
-// avslutter straks.
-// uten handleSIGINT, som ellers avslutter med 130 før oppryddingen.
+// nettleseren, som startes uten handleSIGINT, som ellers avslutter med 130 før
+// oppryddingen. Et andre signal avslutter straks.
 let avbrutt = false;
 let avbryt!: () => void;
 const avbrudd = new Promise<void>((ok) => (avbryt = ok));
@@ -462,6 +457,18 @@ try {
     totalentreprenor_navn: 'Totalentreprenøren',
     kontraktsforkortelse: 'K201',
   });
+  // LV-U102, LV-U103: bunnteksten har avsenderens postadresse, som demoruta (`demosak.ts`).
+  for (const [side, adresse, postnummer] of [
+    ['BH', 'Postboks 1', '0101'],
+    ['TE', 'Postboks 2', '0102'],
+  ])
+    await settInn(r, 'partsopplysninger', {
+      prosjekt_id: katalog.prosjekt,
+      side,
+      postadresse_adresse: adresse,
+      postadresse_postnummer: postnummer,
+      postadresse_poststed: 'OSLO',
+    });
   await settInn(r, 'catenda_project_configs', {
     internal_project_id: katalog.prosjekt,
     catenda_project_id: katalog.catendaProsjekt,
@@ -537,8 +544,8 @@ try {
     /Local:/
   );
 
-  const { chromium } = globalPlaywright();
-  const b = await chromium.launch({ handleSIGINT: false, handleSIGTERM: false });
+  const { chromium, start } = globalPlaywright();
+  const b = await startNettleser(chromium, start, { handleSIGINT: false, handleSIGTERM: false });
   nettleser = b;
   const jsFeil: string[] = [];
 
@@ -585,7 +592,12 @@ try {
     journal: Journalrad[];
     versjon: number;
     part: Part | null;
-    leveringsoppdrag: { levert: string | null; filnavn: string | null; stanset: boolean }[];
+    leveringsoppdrag: {
+      levert: string | null;
+      filnavn: string | null;
+      stanset: boolean;
+      vedlegg: { levert: string | null }[];
+    }[];
   }
 
   /** Et kall fra siden, med sesjonen, CSRF-tokenet og prosjektet, som skjemaene gjør. */
@@ -623,20 +635,23 @@ try {
     );
 
   /**
-   * Leveringsoppdragene for brevene med dokument, når `ferdig` gjelder dem, lest hvert sekund i
-   * opptil ett minutt. Et registrert brev har ikke noe dokument, og `levert` settes ikke for det i
-   * `GET` (#2026). `alle` er antallet oppdrag, også for de registrerte brevene.
+   * Et oppdrag er levert når brevet, hvis det har et dokument, og hvert vedlegg er levert. Et
+   * registrert brev har ikke noe dokument (LV-U87 punkt 9), men vedleggene leveres (#2028).
    */
+  const erLevert = (o: Saken['leveringsoppdrag'][number]) =>
+    (o.filnavn === null || o.levert !== null) && o.vedlegg.every((v) => v.levert !== null);
+
+  /** Leveringsoppdragene i saken, når `ferdig` gjelder dem, lest hvert sekund i opptil ett minutt. */
   async function ventPaaOppdragene(
     sak: string,
-    ferdig: (oppdrag: Saken['leveringsoppdrag'], alle: number) => boolean,
+    ferdig: (oppdrag: Saken['leveringsoppdrag']) => boolean,
     feil: string
   ): Promise<Saken['leveringsoppdrag']> {
     for (let forsoek = 0; ; forsoek++) {
       const lest = await kjerneKall<Saken>(te, 'GET', `/api/kjerne/saker/${sak}`);
       if (lest.status !== 200) throw new Error(`GET under leveringen ga ${lest.status}`);
-      const oppdrag = lest.kropp.leveringsoppdrag.filter((o) => o.filnavn !== null);
-      if (ferdig(oppdrag, lest.kropp.leveringsoppdrag.length)) return oppdrag;
+      const oppdrag = lest.kropp.leveringsoppdrag;
+      if (ferdig(oppdrag)) return oppdrag;
       if (forsoek === 60) throw new Error(`${feil} ${JSON.stringify(oppdrag)}`);
       await te.waitForTimeout(1000);
     }
@@ -914,7 +929,7 @@ try {
         await te.waitForURL(new RegExp(`/${katalog.prosjekt}/[0-9a-f-]{36}$`), { timeout: 30_000 });
         sak = new URL(te.url()).pathname.split('/').at(-1)!;
         kode = await sakskodeFor(sak);
-        await te.getByText('Brevet sendes til Catenda.').waitFor({ timeout: 30_000 });
+        await te.getByText('Påberopelsen er sendt.').waitFor({ timeout: 30_000 });
         await te.getByRole('heading', { name: tittel, level: 1 }).waitFor();
         await te.screenshot({ path: join(UT, 'ny-sak-sendt.png'), fullPage: true });
         const nye = (await lesJournal(sak)).filter((r) => r.versjon > forventet);
@@ -929,7 +944,7 @@ try {
           !krav ||
           krav.underkategori !== k.innhold.underkategori ||
           (dato && !Object.values(krav).includes(dato)) ||
-          !dokument?.brevtekst?.some((a) => a.laast.includes(`«${tittel.trim()}» i sak`))
+          !dokument?.brevtekst?.some((a) => a.laast.includes(BREVTEKSTENS_ORDLYD.sak(sakensKode(kode), tittel.trim())))
         )
           throw new Error(`Journalen har ikke påberopelsen TE fylte ut: ${JSON.stringify(nye)}`);
         return nye;
@@ -980,8 +995,9 @@ try {
       const oppdrag = await ventPaaOppdragene(
         sak!,
         // Hvert brev har et oppdrag, også det registrerte, så en tom liste betyr at ingen ble laget.
-        (oppdrag, alle) =>
-          alle > 0 && (oppdrag.every((o) => o.levert) || (values.stanset && oppdrag.every((o) => o.stanset))),
+        (oppdrag) =>
+          oppdrag.length > 0 &&
+          oppdrag.every((o) => erLevert(o) || (!!values.stanset && o.stanset)),
         `Brevene ble ikke levert. Ukjente kall: ${ukjenteKall.join(', ') || 'ingen'}`
       );
       console.log(`${values.stanset ? 'Stanset' : 'Levert til falsk Catenda'}: ${oppdrag.length} brev`);
@@ -1052,7 +1068,7 @@ try {
       await te.screenshot({ path: join(UT, 'stanset-kvittering.png'), fullPage: true });
       await ventPaaOppdragene(
         sak,
-        (oppdrag) => oppdrag.length > brevFoer && oppdrag.every((o) => o.stanset),
+        (oppdrag) => oppdrag.length > brevFoer && !!oppdrag.at(-1)?.stanset,
         'Aksepten ble ikke stanset.'
       );
       await te.goto(`${FRONTEND}${saksrute}`);

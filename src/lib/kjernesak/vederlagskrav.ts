@@ -20,23 +20,27 @@ import {
   VARSELSPOR,
 } from '#kjerne/typer.ts';
 import { kalenderdag, registrertDato } from '#kjerne/format/leser.ts';
-import {
-  varseletFoerBrevet as foersteVarselFoerBrevet,
-  type Utledning,
-} from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
+import { varseletFoerBrevet as foersteVarselFoerBrevet } from '#kjerne/utledning/varslene.ts';
 import {
   standpunkteneTilVarslene,
+  standpunktetTilFristvarselet,
   varseletGjelderOgsaa3412,
 } from '#kjerne/utledning/innsigelser.ts';
 import { sakenNaa, sakenPaaDagen } from '#kjerne/utledning/rettingen.ts';
 import { varseletSvaretGjelder } from '#kjerne/spor/vederlag/kommando.ts';
 import { fristvarseletIKravet, fristvarseletSvaretGjelder } from '#kjerne/spor/frist/kommando.ts';
-import { svarkjeden } from '#kjerne/utledning/utled.ts';
+import { svarkjeden } from '#kjerne/utledning/kontroller.ts';
 import { svaretsVarsel } from '#kjerne/kommandoer/standpunkter.ts';
 
 /** Om vederlagskravet sendt dagen `sendt` gir det særskilte varselet etter § 34.1.3 (#2425). */
 export { kravetErDetFoersteVarselet } from '#kjerne/spor/vederlag/kommando.ts';
-export { varseletForKravposten } from '#kjerne/spor/vederlag/utledning.ts';
+export {
+  utenRegistrertVarselForPosten,
+  varseletForKravposten,
+} from '#kjerne/spor/vederlag/utledning.ts';
+/** MM-U71: opplysningen om kunnskapsdatoen et nytt svar leses med, slik kjernen leser den. */
+export { kunnskapsdatoenPaaDagen } from '#kjerne/utledning/dagene.ts';
 import type { StandpunktTilVarselet } from '#kjerne/frosset/standpunkt.ts';
 import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
 
@@ -265,13 +269,8 @@ export const iKjedenTil = (varselet: Pick<VarseletAlene, 'id' | 'hjemmel' | 'kra
 export const iKjedenTilVarslene = (kravversjon: string) =>
   iKjeden({ spor: 'vederlag', gjelder: kravversjon, bareVarselet: true });
 
-/**
- * Om brevet `dokument` er et svar på et varsel som står alene. Innsigelsen etter § 34.4 der sa at
- * varselet kom for sent, ikke at det ikke ble gitt (VS-U77 punkt 31, MM-U50), som brevteksten
- * leser det.
- */
-export const erSvarPaaVarsel = (u: Utledning, dokument: string) =>
-  u.spor.vederlag.svarPaaVarsler.some((s) => s.dokument === dokument);
+/** VS-U121, MM-U50: ordene i brevet for innsigelsen etter § 34.4, slik kjernen leser dem. */
+export { ikkeGittIBrevet } from '#kjerne/utledning/visning.ts';
 
 /** Bestemmelsen for varselet `gjelder`, når byggherren kan svare på det alene, ellers `null`. */
 export const hjemmelenForVarselet = (u: Utledning, gjelder: string) =>
@@ -334,32 +333,22 @@ export function varsleneIBrevet(
 }
 
 /**
- * Varselet etter § 33.4 i fristen, med standpunktet i det siste svaret på det, som revisjonen
- * erstatter (`kontrollerSvarkjedene`, VS-U96 punkt 33): varselet som står alene (punkt 32), eller
- * varselet i kravversjonen `gjelder` når kravet selv er varselet (punkt 38). En innsigelse som er
- * gjentatt, står med brevet den først ble gjort gjeldende i, som `rettidighetIVarselet` i
- * brevteksten leser det (VS-U96 punkt 33 og 34).
+ * Varselet etter § 33.4 i fristen, med byggherrens standpunkt til det før et nytt svar, som kjernen
+ * leser det (`standpunktetTilFristvarselet`, VS-U96 punkt 33 og 34, OV-U123): varselet som står
+ * alene (punkt 32), eller varselet i kravversjonen `gjelder` når kravet selv er varselet (punkt 38).
+ * `forrigeSvar` er det siste svaret i kjeden, som revisjonen erstatter (`kontrollerSvarkjedene`).
  */
 function fristvarseletSvaretPaa(u: Utledning, gjelder: string): VarseletAlene | null {
   const alene = fristvarseletSvaretGjelder(u, gjelder);
-  const v = alene ?? fristvarseletIKravet(sakenNaa(u), gjelder);
+  const p = sakenNaa(u);
+  const v = alene ?? fristvarseletIKravet(p, gjelder);
   if (!v) return null;
-  const svarene = u.spor.frist.svarPaaVarsler.filter(
-    iKjeden({ spor: 'frist', gjelder, bareVarselet: !alene })
-  );
-  const iTide = (s: (typeof svarene)[number]) => {
-    const p = s.standpunkter.find((x) => x.art === 'rettidighet' && x.hjemmel === '33.4');
-    return p?.art === 'rettidighet' ? p.iTide : null;
-  };
-  const forrige = svarene.at(-1);
-  const standpunkt = forrige ? iTide(forrige) : null;
-  let foerst = forrige;
-  if (standpunkt === false)
-    for (let s = forrige; s && iTide(s) === false; s = svarene.find((x) => x.id === s!.erstatter))
-      foerst = s;
+  const forrige = u.spor.frist.svarPaaVarsler
+    .filter(iKjeden({ spor: 'frist', gjelder, bareVarselet: !alene }))
+    .at(-1);
   return {
     ...v,
-    foer: foerst && standpunkt !== null ? { iTide: standpunkt, dokument: foerst.dokument } : null,
+    foer: standpunktetTilFristvarselet(p, v.id),
     forrigeSvar: forrige?.id ?? null,
     arbeid: undefined,
     kravversjon: alene ? null : gjelder,

@@ -17,7 +17,9 @@
  *       --kontraktsnavn "…" --websak-saksnummer "…"
  *       --bh-representant "…" --bh-representant-stilling "…"
  *       --te-representant "…" --te-representant-stilling "…"
- *       --bh-kopiliste '[{"navn":"…","organisasjon":"…"}]' --te-kopiliste '[]']
+ *       --bh-kopiliste '[{"navn":"…","organisasjon":"…"}]' --te-kopiliste '[]'
+ *       --bh-opplysninger '{"organisasjonsnummer":"…","postadresse":{"adresse":"…",
+ *         "postnummer":"…","poststed":"…"}}' --te-opplysninger '{}']
  *   KOE_DRIFT_TILKOBLING=… node server/registrering.ts kontraktsfrister oslobygg \
  *     [kontraktssum <kroner> | ny | rett <frist-id> | fjern <frist-id>] \
  *     [--nummer E.1.2 | --uten-nummer] [--frist "Sluttfrist"] [--dato 2027-06-30] \
@@ -34,7 +36,10 @@
  * `kontraktsparter` setter navnene på byggherren og totalentreprenøren og
  * kontraktsforkortelsen samlet ved skriving. Brevhodeflagg som utelates, lar verdien stå.
  * En tom streng fjerner en opplysning. En kopiliste erstattes i oppgitt rekkefølge, og
- * `[]` tømmer den. Uten flagg vises innstillingene (LV-U88).
+ * `[]` tømmer den. Opplysningene om en part erstattes: et felt som utelates, fjernes, og
+ * `{}` fjerner alle. Feltene er `organisasjonsnummer`, `organisasjonsform`,
+ * `forretningsadresse` og `postadresse` med `adresse`, `postnummer` og `poststed`, `epost`
+ * og `telefon` (#2937). Uten flagg vises innstillingene (LV-U88).
  * `kontraktsfrister` viser kontraktssummen og fristtabellen med satsen, setter
  * kontraktssummen, registrerer en ny frist, retter det som oppgis for en frist og
  * lar resten stå, eller fjerner en frist så lenge prosjektet ikke har saker (GFK-U16, GFK-U18, GFK-U22).
@@ -188,6 +193,9 @@ export interface Kontraktsparter {
   totalentreprenor_representant_stilling: string | null;
   bh_kopiliste: string | null;
   te_kopiliste: string | null;
+  /** Opplysningene om parten som JSON, i formen `--bh-opplysninger` tar (#2937). */
+  bh_opplysninger: string | null;
+  te_opplysninger: string | null;
 }
 
 /** Navnene på partene, eller `null` når de ikke er satt. */
@@ -232,8 +240,10 @@ async function settKontraktsparter(
       )
       .input('bh_kopiliste', sql.NVarChar(sql.MAX), parter.bh_kopiliste)
       .input('te_kopiliste', sql.NVarChar(sql.MAX), parter.te_kopiliste)
+      .input('bh_opplysninger', sql.NVarChar(sql.MAX), parter.bh_opplysninger)
+      .input('te_opplysninger', sql.NVarChar(sql.MAX), parter.te_opplysninger)
       .execute('koe_drift.sett_kontraktsparter'),
-    [52043, 52065, 52073, 52074]
+    [52043, 52065, 52073, 52074, 52085]
   );
 }
 
@@ -390,6 +400,8 @@ const VALG = {
   'te-representant-stilling': { type: 'string' },
   'bh-kopiliste': { type: 'string' },
   'te-kopiliste': { type: 'string' },
+  'bh-opplysninger': { type: 'string' },
+  'te-opplysninger': { type: 'string' },
   frist: { type: 'string' },
   dato: { type: 'string' },
   nummer: { type: 'string' },
@@ -417,6 +429,8 @@ const PARTER: Valg[] = [
   'te-representant-stilling',
   'bh-kopiliste',
   'te-kopiliste',
+  'bh-opplysninger',
+  'te-opplysninger',
 ];
 const FRISTER: Valg[] = [
   'nummer',
@@ -591,6 +605,8 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
       );
       a.skriv(`Byggherrens kopiliste: ${parter?.bh_kopiliste ?? '[]'}`);
       a.skriv(`Totalentreprenørens kopiliste: ${parter?.te_kopiliste ?? '[]'}`);
+      a.skriv(`Opplysningene om byggherren: ${parter?.bh_opplysninger ?? '{}'}`);
+      a.skriv(`Opplysningene om totalentreprenøren: ${parter?.te_opplysninger ?? '{}'}`);
       return;
     }
     const parter = {
@@ -605,6 +621,8 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
       totalentreprenor_representant_stilling: v['te-representant-stilling'] ?? null,
       bh_kopiliste: v['bh-kopiliste'] ?? null,
       te_kopiliste: v['te-kopiliste'] ?? null,
+      bh_opplysninger: v['bh-opplysninger'] ?? null,
+      te_opplysninger: v['te-opplysninger'] ?? null,
     };
     await settKontraktsparter(await a.pool(), prosjekt, parter);
     a.skriv(`Kontraktsopplysningene i ${prosjekt} er lagret.`);

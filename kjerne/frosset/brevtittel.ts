@@ -28,68 +28,14 @@ import {
 } from './ordlyd.ts';
 import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
 import { svaretGjelderFristvarselet } from '../spor/frist/format.ts';
-import { sakensKode } from './tekst.ts';
+import { harUtsagnstittel, sakensKode } from '../format/brevet.ts';
 import { paaberopelsenAv } from '../spor/forhold/ordlyd.ts';
 import { paaberoptForhold } from '../spor/forhold/tekst.ts';
 import { DATOEN_GJELDER } from '../spor/forhold/format.ts';
 
-const utfylt = (tall: number, sifre: number) => String(tall).padStart(sifre, '0');
-
-/** Kodene i `Sakskode`, slik merkingen og tittelen skriver dem (LV-U27, LV-U44). */
-const SAKSKODENE = Object.keys({ koe: true, eo: true } satisfies Record<Sakskode['kode'], true>)
-  .map((k) => k.toUpperCase())
-  .join('|');
-
-/**
- * Merkingen på et brev fra løsningen, `K201-KOE-005-03`: kontraktsforkortelsen, sakens kode,
- * minst tre sifre i løpenummeret og minst to i brevnummeret (LV-U44, LV-U48). Den står i
- * hodet og i dokumentnavnet, og et senere brev viser til brevet med den (LV-U44).
- */
-export const brevmerking = (
-  kontraktsforkortelse: string,
-  s: Sakskode,
-  brevnummer: number
-): string =>
-  [
-    kontraktsforkortelse,
-    s.kode.toUpperCase(),
-    utfylt(s.loepenummer, 3),
-    utfylt(brevnummer, 2),
-  ].join('-');
-
-/**
- * Hvorfor leseren ikke forstår merkingen i et brev, eller `null`. Merkingen fryses bare i et
- * brev fra løsningen, med nummeret, og slutter med det (LV-U44, LV-U48, MM-U2).
- */
-export function avvikIMerkingen(
-  merking: string,
-  brevnummer: number | undefined,
-  registrert: boolean
-): string | null {
-  if (registrert || brevnummer === undefined)
-    return 'merkingen står bare i et brev fra løsningen, med nummeret (LV-U44)';
-  if (!merking.endsWith(`-${utfylt(brevnummer, 2)}`))
-    return 'merkingen slutter ikke med brevnummeret (LV-U48)';
-  if (!MERKINGEN.test(merking.slice(0, merking.lastIndexOf('-'))))
-    return 'merkingen har ikke formen fra brevmerking (LV-U44, LV-U48)';
-  return null;
-}
-
-/**
- * Det `brevmerking` lager foran brevnummeret: kontraktsforkortelsen, som har store bokstaver
- * og sifre i katalogen, sakens kode og løpenummeret med minst tre sifre (LV-U44, LV-U48).
- */
-const MERKINGEN = new RegExp(`^[A-Z0-9]+-(${SAKSKODENE})-(00[1-9]|0[1-9]\\d|[1-9]\\d{2,})$`);
-
 /** Tittelen med sakens kode, slik skrivingen fryser den: «Krav om endring i sak KOE-17» (LV-U27). */
 export const medSakskode = (tittel: string, s: Sakskode): string =>
   TITLENES_ORDLYD.medSakskode(tittel, sakensKode(s));
-
-/** LV-U27, LV-U48: merkingen og tittelopplysningene gjelder samme sak. */
-export function ulikSakIMerkingenOgTittelen(merking: string, sak: Sakskode): boolean {
-  const treff = MERKINGEN.exec(merking.slice(0, merking.lastIndexOf('-')));
-  return treff !== null && `${treff[1]}-${Number(treff[2])}` !== sakensKode(sak);
-}
 
 export { KRAVTITTEL, RETTINGSTITTEL, UTSAGNSTITTEL, VEDERLAGSVARSLENES_NAVN } from './ordlyd.ts';
 
@@ -138,18 +84,6 @@ const varseletsHjemmel = (s: Pick<Svar, 'standpunkter'>): Vederlagsvarselhjemmel
   return p?.art === 'rettidighet' && erVederlagsvarselhjemmel(p.hjemmel) ? p.hjemmel : '34.3.3';
 };
 
-/** Utsagnene som gir brevet en tittel, når brevet ikke har krav eller svar. */
-const UTSAGN_MED_TITTEL = [
-  'aksept',
-  'trekk',
-  'kunnskapsdato',
-  'foresporsel',
-  'foresporselssvar',
-] as const;
-
-const harUtsagnstittel = (art: string): art is (typeof UTSAGN_MED_TITTEL)[number] =>
-  (UTSAGN_MED_TITTEL as readonly string[]).includes(art);
-
 /** LV-U93: tittelen på brevet med korrigeringen etter punkt 10 i MM-U59. */
 export const korrigeringstittel = (felt: OppgittDatofelt): string =>
   TITLENES_ORDLYD.korrigering(DATOEN_GJELDER[felt]);
@@ -162,10 +96,6 @@ export interface Tittelsoppslag {
   rettes: RettingenGjelder;
   trukket: (gjelder: string) => Spor;
 }
-
-/** Brevet er et innlegg (MM-U47 punkt 1–2), som står alene i brevet (`leser.ts`). */
-export const erInnlegg = (d: Pick<Dokument, 'utsagn'>): boolean =>
-  d.utsagn.some((x) => x.art === 'innlegg');
 
 /**
  * Tittelen etter det brevet inneholder: «Påberopelse av <forholdet>» (GR-U31), ellers etter
@@ -248,26 +178,4 @@ function tittelen(
     }
   }
   return null;
-}
-
-/** LV-U25, MM-U2: tittelopplysningene må svare til innholdet i brevet. */
-export function avvikITittelen(
-  d: Pick<Dokument, 'krav' | 'svar' | 'utsagn'>,
-  opplysninger: Tittelopplysninger
-): string | null {
-  if (
-    !d.krav.length &&
-    !d.svar.length &&
-    !d.utsagn.some(
-      (x) =>
-        harUtsagnstittel(x.art) ||
-        x.art === 'korrigering' ||
-        x.art === 'retting' ||
-        x.art === 'innlegg'
-    )
-  )
-    return 'brevet har en tittel, men har verken krav, svar eller et utsagn med tittel (MM-U50)';
-  return opplysninger.paaberopt_forhold === paaberoptForhold(d)?.kode
-    ? null
-    : 'brevtittelen nevner ikke forholdet kravet påberoper (GR-U31)';
 }

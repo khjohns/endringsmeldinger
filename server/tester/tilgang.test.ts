@@ -283,6 +283,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'koe_api.hent_jobb': 'jobbene følger koblingen (#1210)',
         'koe_api.leveringsmaal': 'jobbene følger koblingen (#1210)',
         'koe_api.topicens_prosjekt': 'webhooken følger koblingen (#1210)',
+        'koe_sikkerhet.prosjekt_med_topicboard':
+          'webhooken og jobbene følger koblingen med topicboardet (#1210, #2858)',
         'koe_drift.kontraktsteam': 'driften leser og setter koblingen',
         'koe_drift.registrer_prosjekt': 'driften leser og setter koblingen',
         'koe_drift.sett_kontraktsteam': 'driften leser og setter koblingen',
@@ -757,6 +759,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'GRANT EXECUTE koe_api.les_sesjon',
         'GRANT EXECUTE koe_api.les_tildelt_sakskode',
         'GRANT EXECUTE koe_api.leveringsmaal',
+        'GRANT EXECUTE koe_api.leverte_vedlegg',
         'GRANT EXECUTE koe_api.logg_tilgang',
         'GRANT EXECUTE koe_api.medlemmer',
         'GRANT EXECUTE koe_api.medlemsliste_alder',

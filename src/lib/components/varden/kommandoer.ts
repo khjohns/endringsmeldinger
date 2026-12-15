@@ -29,8 +29,12 @@ import {
 } from '#kjerne/typer.ts';
 import { KRAVINNHOLD } from '#kjerne/format/format.ts';
 import { oppgittDato } from '#kjerne/spor/forhold/format.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
-import { kravversjonenPaaDagen, sakenPaaDagen } from '#lib/kjernesak/kontekst.svelte.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
+import {
+  kravversjonenPaaDagen,
+  sakenPaaDagen,
+  sisteDatoopplysning,
+} from '#lib/kjernesak/kontekst.svelte.ts';
 import { lesKroner, visKroner } from '#lib/utils/belop.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
 import { KRAVSKJEMA } from './tekster';
@@ -91,6 +95,8 @@ export interface Saerskiltvalg {
   form: Formvalg | null;
   kreverTilbud: boolean;
   varsletITide: boolean | null;
+  /** VS-U119: et svar lagt til sier ikke noe om varselet etter § 34.1.3 (#2825). */
+  tausOmVarselet?: boolean;
   /** Teksten BH skrev i feltet for beløpet etter begrensningen, lest med `lesKroner`. */
   begrenset: string;
   beloep: Beloepsvalg | null;
@@ -103,6 +109,8 @@ export interface Saerskiltvalg {
  */
 export interface Svarvalg {
   iTide: boolean | null;
+  /** VS-U119: et svar lagt til sier ikke noe om varselet etter § 34.1.2. `iTide` er da `null`. */
+  tausOmHovedvarselet?: boolean;
   poster: Record<string, Postvalg>;
   /** Svaret på posten etter § 34.1.3 annet ledd. Sendes bare når kravet har posten. */
   saerskilt?: Saerskiltvalg;
@@ -313,7 +321,7 @@ function saerskiltsvaret(s: Saerskiltvalg, post: Produktivitetspost) {
 }
 
 /** Om BH tar stilling til varselet etter § 34.1.2 (OV-U15), med kjernens predikat. */
-export const spoerOmHovedvarselet = (
+const spoerOmHovedvarselet = (
   u: Utledning,
   regler: Regelsett,
   paaberopelse = u.spor.forhold.gjeldendeKrav
@@ -507,7 +515,8 @@ export function vederlagssvaret(
     'vederlag',
     krav,
     vurderingene(v, krav, spoerOmHovedvarselet(u, regler, paaberopelse), u, sendt, staar),
-    { paaberopelse, staar },
+    // VS-U119: et svar lagt til leses også med innsigelsen mot varselet etter § 34.1.2.
+    { paaberopelse, staar, lagtTil: sendt !== null },
     v,
     regler,
     punktene
@@ -678,7 +687,7 @@ const justeringIPosten = (v: Varslenesvalg, p: VarseletIPosten): boolean | null 
   p.hjemmel === '34.3.3' ? postvarselvalget(v, p.post.id).godtarJustering : null;
 
 /** Kravpostene svaret har et standpunkt til, i rekkefølgen i kravet. */
-export const besvartePoster = (v: Varslenesvalg, poster: readonly VarseletIPosten[]) =>
+const besvartePoster = (v: Varslenesvalg, poster: readonly VarseletIPosten[]) =>
   poster.filter((p) => varseletIPosten(v, p) !== null || justeringIPosten(v, p) !== null);
 
 /**
@@ -817,8 +826,7 @@ export function nyVersjonAvPaaberopelsen(u: Utledning, tekst: string) {
     )
   );
   const felt = oppgittDato(gjeldende.hovedkategori, gjeldende.underkategori);
-  // TEs siste opplysning i feltet, som `sisteDatoopplysning` i kjernen (lesepunktet er `#lib/kjernesak/`).
-  const siste = felt === null ? null : u.datoopplysninger.findLast((o) => o.felt === felt);
+  const siste = felt === null ? null : sisteDatoopplysning(u, felt);
   if (felt !== null && siste) innhold[felt] = siste.dato;
   const utdypning = tekst.trim();
   return {

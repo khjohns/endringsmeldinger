@@ -72,7 +72,7 @@
   const kjernesak = $derived(lagKjernesak({ sakId, prosjektId, part: 'TE' }));
 </script>
 
-<svelte:head><title>Ny sak — Kontraktsbordet</title></svelte:head>
+<svelte:head><title>Ny sak — Solfar</title></svelte:head>
 
 {#key prosjektId}
   <Vardensak
@@ -81,8 +81,9 @@
     prosjekter={resolve('/')}
     bruker={page.data.user}
   >
-    {#snippet nySak()}
+    {#snippet nySak(onpanel)}
       <NySak
+        {onpanel}
         {sakId}
         {send}
         hentMerking={() => hentSaksmerkingForNySak(prosjektId)}

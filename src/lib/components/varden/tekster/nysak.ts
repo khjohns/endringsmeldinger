@@ -79,7 +79,7 @@ export const NYSAK = haerdet({
     forklaring:
       'Saken kan være opprettet og brevet sendt. Det blir bare én sak og ett brev hvis du sender igjen.',
   },
-  kvittering: 'Påberopelsen er sendt. Brevet sendes til Catenda.',
+  kvittering: 'Påberopelsen er sendt.',
   avbrutt: 'Brevet er ikke sendt, og ingen sak er opprettet.',
   /** Den første påberopelsen i en sak som finnes, som en sak fra en topic (#2680). */
   iSaken: {

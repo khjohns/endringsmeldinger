@@ -16,9 +16,10 @@
 <script lang="ts">
   import { untrack, type Snippet } from 'svelte';
   import { SVARTITTEL } from '#kjerne/frosset/brevtittel.ts';
-  import { FORBEHOLDET, FORHOLDET } from '#kjerne/frosset/tekst.ts';
+  import { FORHOLDET } from '#kjerne/frosset/tekst.ts';
+  import { FORBEHOLDET } from '#kjerne/format/brevet.ts';
   import type { Spor } from '#kjerne/typer.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { brevaarsak, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import { harTekst } from '#lib/kjernesak/brevtekst.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
@@ -27,7 +28,7 @@
   import { punktetISyne } from './punktetisyne.svelte';
   import Melding from './Melding.svelte';
   import Knapp from './Knapp.svelte';
-  import type { Mangel } from './mangler';
+  import { fraLista, type Mangel } from './mangler';
   import { sendeflyt } from './sendeflyt.svelte';
   import Tidslinje from './Tidslinje.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
@@ -323,9 +324,7 @@
 
     const gruppe = document.getElementById(m.felt);
     if (!(gruppe instanceof HTMLFieldSetElement)) return;
-    // Ringen vises når fokus kommer fra lista, ikke ved et klikk i gruppen (review av #2205).
-    gruppe.dataset.fraLista = '';
-    gruppe.addEventListener('blur', () => delete gruppe.dataset.fraLista, { once: true });
+    fraLista(gruppe);
     const seksjon = gruppe.closest('section[aria-labelledby]');
     if (!seksjon) return;
     const foersteValg = gruppe.querySelector('label') ?? gruppe;
@@ -391,6 +390,7 @@
     tekst: lagtTil ? LEGG_TIL.leggTilSvaret : HOVEDLINJER.seBrevet,
     onclick: seBrevet,
     opptatt: !!lagtTil && kjernesak.sender,
+    bred: true,
   });
 </script>
 
@@ -452,7 +452,6 @@
   bind:oppsummering
   forkastTekst={SVARSKJEMA.forkastTekst}
   {onforkast}
-  skilt
   knapp={stopp === null ? knapp : null}
   kompakt={{ etikett: SVARSKJEMA.kompaktLinje, innhold: kompaktLinje }}
   {stoettekort}
@@ -532,7 +531,7 @@
 
 <style>
   .fast-punkt {
-    padding: var(--spacing-3) var(--spacing-6);
+    padding: var(--spacing-3) 0;
     border-bottom: var(--rule);
     display: flex;
     flex-wrap: wrap;
@@ -541,19 +540,19 @@
     font-size: 14px;
   }
   .begrunnelser {
-    padding: var(--spacing-5) var(--spacing-6);
+    padding: var(--spacing-6) 0;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-3);
   }
   h3 {
-    font-size: 16px;
-    font-weight: 600;
+    font-size: 20px;
+    font-weight: 700;
     color: var(--ink);
   }
   /* En melding om prøven, ikke en feil og ikke et utkast: blekk i kanten, ingen farge (#1391). */
   .ikke-stoettet {
-    margin: var(--spacing-5) var(--spacing-6);
+    margin: var(--spacing-5) 0;
     padding: var(--spacing-4);
     border-left: 3px solid var(--ink);
     background: var(--surface-inset);

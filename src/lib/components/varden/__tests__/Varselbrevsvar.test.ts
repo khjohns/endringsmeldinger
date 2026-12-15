@@ -200,6 +200,18 @@ describe('svaret på varselet om justering av enhetsprisene i et brev med flere 
       { vurderinger: { varslet_i_tide: true, godtar_justering: true } },
     ]);
   });
+
+  it('med bare justeringen besvart kan svaret sendes, fordi kjernen ikke krever standpunktet til varselet (VS-U57, #2840)', async () => {
+    const sendt = await svarskjemaet(
+      iEttBrev({ hjemmel: '34.3.3', arbeid: GRAVING }, { hjemmel: '34.4', arbeid: FJERNVARME })
+    );
+    await fireEvent.click(raden(1).getByRole('radio', { name: 'Godtar justeringen' }));
+    await seBrevet();
+    expect(screen.queryByRole('link', { name: 'Velg om varselet kom i tide.' })).toBeNull();
+    expect(kommandoen(sendt[0]!).svar).toEqual([
+      expect.objectContaining({ vurderinger: { godtar_justering: true } }),
+    ]);
+  });
 });
 
 describe('svaret på varslene i Varden (M-5 i BF-37)', () => {

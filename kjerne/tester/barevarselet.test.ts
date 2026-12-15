@@ -435,3 +435,27 @@ describe('svaret bare på varselet etter punkt 34.3.3 og 34.4 per kravpost (VS-U
     ).toBe('ALLEREDE_SVART');
   });
 });
+
+describe('Deres ref. i en ny kravversjon etter et svar bare på varselet (#2925, LV-U88 punkt 9, VS-U96 punkt 39)', () => {
+  const nyKravversjon = {
+    ...FRISTKRAVET,
+    innhold: { frister: [{ navn: 'Sluttfristen', dager: 25 }] },
+  };
+  const deresRef = (s: ReturnType<typeof sak>) => s.journal.at(-1)!.data.deres_ref;
+
+  it('har byggherren bare svart på varselet, står ingen kode under Deres ref.', () => {
+    const { s, krav } = medFristkravet();
+    s.send('BH', brev('frist', krav, { varslet_i_tide: false }));
+    s.send('TE', nyKravversjon);
+    expect(deresRef(s)).toBeUndefined();
+  });
+
+  it('har byggherren svart både på varselet og på kravet, står bare koden til svaret på kravet', () => {
+    const { s, krav } = medFristkravet();
+    s.send('BH', brev('frist', krav, { varslet_i_tide: false }));
+    s.send('BH', svarPaaFristkravet(s, false));
+    const svaretPaaKravet = s.journal.at(-1)!.data.merking;
+    s.send('TE', nyKravversjon);
+    expect(deresRef(s)).toEqual([svaretPaaKravet]);
+  });
+});

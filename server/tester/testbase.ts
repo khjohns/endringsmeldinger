@@ -11,7 +11,8 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { lagServer } from '../app.ts';
 import type { Avhengigheter } from '../rutetyper.ts';
-import { catendaId, sha256, type Catenda, type Kontraktsteam } from '../autorisasjon.ts';
+import { catendaId, type Catenda, type Kontraktsteam } from '../autorisasjon.ts';
+import { sha256 } from '../sjekksum.ts';
 import { forkast, reservasjon, sql, type Utlaan } from '../datalag.ts';
 import { opprettelse } from '../../kjerne/kommandoer/opprettelse.ts';
 import {
@@ -22,14 +23,9 @@ import {
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { kommandosum, lesNesteSakskode, opprettSak } from '../kommandoer.ts';
 import { lesSaken } from '../lager.ts';
-import { opprettKjoeretid, SQLSERVER_TILKOBLING, type Pool, type Testbase } from './sqlserver.ts';
+import { opprettKjoeretid, type Pool, type Testbase } from './sqlserver.ts';
 import { iTransaksjon, kopierMigrertTestbase, settInn } from './sqlserver_migrert.ts';
 
-/**
- * Tilkoblingen til SQL Server-serveren testbasene lages på, eller tom. Testene
- * mot serveren hoppes over uten den.
- */
-export const TESTBASE_URL = SQLSERVER_TILKOBLING;
 export interface Testbruker {
   id: string;
   subjekt: string;
@@ -392,19 +388,6 @@ export const PAABEROPELSE = {
   utdypning: 'Byggherren har pålagt en annen fundamentering.',
 };
 
-/**
- * Koden og løpenummeret saken har, eller dem sakens første brev fra løsningen vil få, for
- * siden, slik brevkontrollen leser dem (LV-U46). Uten sak: det neste for en ny sak.
- */
-export async function sakskodeFor(
-  o: Oppsett,
-  sakId: string = randomUUID(),
-  side: 'TE' | 'BH' = 'TE'
-): Promise<{ kode: 'koe' | 'eo'; loepenummer: number }> {
-  const { kode, loepenummer } = await brevgrunnlagFor(o, sakId, side);
-  return { kode, loepenummer };
-}
-
 export async function brevgrunnlagFor(o: Oppsett, sakId: string, side: 'TE' | 'BH' = 'TE') {
   const [bruker, team] = side === 'TE' ? [o.te, o.prosjekt.teTeam] : [o.bh, o.prosjekt.bhTeam];
   return lesNesteSakskode(
@@ -528,6 +511,37 @@ export async function kall(
     method: metode,
     headers: hoder,
     body: kropp === undefined ? undefined : JSON.stringify(kropp),
+  });
+  return { status: svar.status, kropp: (await svar.json()) as Svar['kropp'] };
+}
+
+/** `POST …/vedlegg` med bytene som kropp. Uten `filnavn` sendes ikke `X-Filnavn`. */
+export async function lastOppVedlegg(
+  url: string,
+  {
+    bruker,
+    prosjektId,
+    sakId,
+    innhold,
+    filnavn,
+  }: {
+    bruker: Testbruker;
+    prosjektId: string;
+    sakId: string;
+    innhold: Uint8Array;
+    filnavn?: string;
+  }
+): Promise<Svar> {
+  const svar = await fetch(`${url}/api/kjerne/saker/${sakId}/vedlegg`, {
+    method: 'POST',
+    headers: {
+      Cookie: `__Host-koe_session=${bruker.token}`,
+      'X-CSRF-Token': bruker.csrf,
+      'X-Project-ID': prosjektId,
+      'Content-Type': 'application/octet-stream',
+      ...(filnavn === undefined ? {} : { 'X-Filnavn': encodeURIComponent(filnavn) }),
+    },
+    body: new Uint8Array(innhold),
   });
   return { status: svar.status, kropp: (await svar.json()) as Svar['kropp'] };
 }

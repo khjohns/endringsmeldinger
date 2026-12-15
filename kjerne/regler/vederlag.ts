@@ -17,7 +17,12 @@ import {
   justerteEnhetspriser,
   METODER,
 } from '../spor/vederlag/format.ts';
-import type { Oppgjoersform, Varselhjemmel, Vederlagsvarselhjemmel } from '../typer.ts';
+import {
+  etterBeregningsregel,
+  type Oppgjoersform,
+  type Varselhjemmel,
+  type Vederlagsvarselhjemmel,
+} from '../typer.ts';
 import type { Regelsett } from './regelsett.ts';
 
 type Tall = number | string;
@@ -56,6 +61,11 @@ export interface Produktivitetssvar extends Postbeloep {
   saerskilt: 'produktivitet';
   varslet_i_tide?: boolean | null;
   begrenset_beloep?: Tall | null;
+  /**
+   * Et svar lagt til som ikke sier noe om varselet etter § 34.1.3, leses med påberopelsen fra et
+   * svar før. Begrensningen står da uten beløp (VS-U120).
+   */
+  paaberopt_foer?: boolean;
   aksepterer?: boolean | null;
   /** Som for en kravpost, uten varselet etter § 34.3.3 og justeringen, som ikke er bygget (#1294). */
   beregningsregel?: { varselForSent: false; justering: null };
@@ -78,6 +88,8 @@ export interface Vederlagssvar {
   hovedkategori: string | null;
   varslet_i_tide?: boolean | null;
   poster: Postsvar[];
+  /** Varslene for hele kravet et svar lagt til kan la være å si noe om (`paakrevd`, VS-U119). */
+  kan_tie_om?: readonly ('34.1.2' | '34.1.3')[];
 }
 
 /** Feltene i en feil: `<post>.<felt>`, der posten er `gjelder` eller `saerskilt`. */
@@ -133,12 +145,16 @@ const erProduktivitet = (p: Postsvar): p is Produktivitetssvar =>
 const produktivitetsposten = (svar: Vederlagssvar): Produktivitetssvar | undefined =>
   svar.poster.find(erProduktivitet);
 
+/** Begrensningen etter § 34.1.3 er påberopt i svaret, eller i et svar før (VS-U120). */
+const begrensningPaaberopt = (p: Produktivitetssvar | undefined): boolean =>
+  p?.varslet_i_tide === false || (!!p?.paaberopt_foer && mangler(p.varslet_i_tide));
+
 export function beregnPreklusjon(svar: Vederlagssvar, regler: Varslingsplikt): Preklusjon {
   return {
     hovedkrav:
       regler.gjelderVarslingspliktenForVederlag(svar.hovedkategori) &&
       svar.varslet_i_tide === false,
-    produktivitet: produktivitetsposten(svar)?.varslet_i_tide === false,
+    produktivitet: begrensningPaaberopt(produktivitetsposten(svar)),
   };
 }
 
@@ -235,12 +251,24 @@ export function stilteSpoersmaal(svar: Vederlagssvar, regler: Varslingsplikt): S
   return ut;
 }
 
-/** Spørsmålene regelen stiller i svaret som er ubesvart (`stilteSpoersmaal`). */
+/**
+ * Spørsmålet regelen stiller, må besvares, unntatt varselet for hele kravet svaret kan la være å
+ * si noe om (`kan_tie_om`, VS-U119).
+ */
+export const paakrevd = (
+  svar: Vederlagssvar,
+  x: Pick<StiltIVederlaget, 'felt' | 'post'>
+): boolean =>
+  !(
+    x.felt === 'varslet_i_tide' && svar.kan_tie_om?.includes(x.post === null ? '34.1.2' : '34.1.3')
+  );
+
+/** Spørsmålene regelen stiller i svaret som er påkrevd og ubesvart (`stilteSpoersmaal`). */
 export function ubesvarteSpoersmaal(
   svar: Vederlagssvar,
   regler: Varslingsplikt
 ): UbesvartIVederlaget[] {
-  return stilteSpoersmaal(svar, regler).filter((x) => !x.besvart);
+  return stilteSpoersmaal(svar, regler).filter((x) => !x.besvart && paakrevd(svar, x));
 }
 
 /** Standpunktene for en kravpost etter en beregningsregel som kan åpne et lag (KA-U64, KA-U68). */
@@ -322,10 +350,16 @@ function postresultater(svar: Vederlagssvar, p: Preklusjon): Postresultat[] {
       ikkeAkseptert(post) || regelen(post)
         ? null
         : beregnGodkjentBeloep(post.vurdering, krevd, beloep(post.godkjent_beloep));
-    // OV-U106: uten fast sum er begrensningen uten beløp.
+    // OV-U106: uten fast sum er begrensningen uten beløp. VS-U120: også når svaret leses med
+    // påberopelsen fra et svar før.
     const begrenset =
       erProduktivitet(post) && p.produktivitet
-        ? { begrenset: fastSum(post) ? (beloep(post.begrenset_beloep) ?? NULL_OERE) : null }
+        ? {
+            begrenset:
+              fastSum(post) && post.varslet_i_tide === false
+                ? (beloep(post.begrenset_beloep) ?? NULL_OERE)
+                : null,
+          }
         : {};
     const lag: Postlag[] = Array.from({ length: antall }, (_, i) => ({
       lag: i + 1,
@@ -432,7 +466,9 @@ export function kontroller(svar: Vederlagssvar, regler: Varslingsplikt): void {
     if (ubesvart(p, 'varslet_i_tide')) feil[`${navn}.varslet_i_tide`] = 'mangler (punkt 34.1.3)';
     if (p.varslet_i_tide !== false) {
       if (begrenset !== null && begrenset !== undefined)
-        feil[felt] = 'gjelder bare en påberopt begrensning (punkt 34.1.3)';
+        feil[felt] = begrensningPaaberopt(p)
+          ? 'svaret sier ikke noe om varselet etter punkt 34.1.3, så begrensningen står uten beløp'
+          : 'gjelder bare en påberopt begrensning (punkt 34.1.3)';
       return;
     }
     // OV-U106: uten fast sum er begrensningen uten beløp.
@@ -574,9 +610,7 @@ export function stiltIKravposten(
   return [
     'aksepterer',
     ...(p.aksepterer === false ? (['oensket_oppgjoersform'] as const) : []),
-    ...(post.oppgjoersform !== 'tilbud' && p.aksepterer !== true
-      ? (['krever_tilbud'] as const)
-      : []),
+    ...(etterBeregningsregel(post) && p.aksepterer !== true ? (['krever_tilbud'] as const) : []),
     ...(post.oppgjoersform === 'regningsarbeid' || justert ? (['varslet_i_tide'] as const) : []),
     ...(justert ? (['godtar_justering'] as const) : []),
   ];
@@ -665,55 +699,68 @@ export function kontrollerSvaretPaaVarselet(
   const ukjent = Object.keys(v).filter(
     (f) => f !== 'varslet_i_tide' && f !== 'godtar_justering' && f !== 'hovedkrav_varslet_i_tide'
   );
-  if (ukjent.length)
-    throw new UgyldigVurdering(
-      Object.fromEntries(
-        ukjent.map((f) => [`${navn}.${f}`, 'kjernen leser ikke feltet i svaret på varselet'])
-      )
-    );
-  kontrollerHovedvarseletISvaret(v, gjelderOgsaa3412);
+  const feil: Record<string, string> = Object.fromEntries(
+    ukjent.map((f) => [`${navn}.${f}`, 'kjernen leser ikke feltet i svaret på varselet'])
+  );
+  try {
+    kontrollerHovedvarseletISvaret(v, gjelderOgsaa3412, navn);
+  } catch (e) {
+    if (!(e instanceof UgyldigVurdering)) throw e;
+    Object.assign(feil, e.feil);
+  }
   // VS-U87 punkt 32.
   if (hjemmel === '34.1.2' || hjemmel === '34.1.3') {
     if (v.godtar_justering != null)
-      throw new UgyldigVurdering({
-        [`${navn}.godtar_justering`]: `gjelder ikke varselet etter punkt ${hjemmel}`,
-      });
+      feil[`${navn}.godtar_justering`] = `gjelder ikke varselet etter punkt ${hjemmel}`;
     if (typeof v.varslet_i_tide !== 'boolean')
-      throw new UgyldigVurdering({
-        [`${navn}.varslet_i_tide`]:
-          v.varslet_i_tide == null
-            ? `mangler: svaret på varselet etter punkt ${hjemmel} har bare standpunktet til varselet`
-            : 'er verken true eller false',
-      });
+      feil[`${navn}.varslet_i_tide`] =
+        v.varslet_i_tide == null
+          ? `mangler: svaret på varselet etter punkt ${hjemmel} har bare standpunktet til varselet`
+          : 'er verken true eller false';
+    if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
     return;
   }
   const post =
     hjemmel === '34.4'
       ? ({ oppgjoersform: 'regningsarbeid' } as const)
       : ({ oppgjoersform: 'enhetspriser', justert: true } as const);
-  kontrollerOppgjoersformen(navn, { ...v, aksepterer: true }, post);
-  if (hjemmel === '34.4' && v.varslet_i_tide == null)
-    throw new UgyldigVurdering({
-      [`${navn}.varslet_i_tide`]:
-        'mangler: svaret på varselet etter punkt 34.4 har bare standpunktet til varselet',
-    });
-  kontrollerOppgivelsenEtter344(navn, v, post, innsigelsenStaar);
+  try {
+    kontrollerOppgjoersformen(navn, { ...v, aksepterer: true }, post);
+  } catch (e) {
+    if (!(e instanceof UgyldigVurdering)) throw e;
+    Object.assign(feil, e.feil);
+  }
+  if (hjemmel === '34.4' && v.varslet_i_tide == null && !feil[`${navn}.varslet_i_tide`])
+    feil[`${navn}.varslet_i_tide`] =
+      'mangler: svaret på varselet etter punkt 34.4 har bare standpunktet til varselet';
+  try {
+    kontrollerOppgivelsenEtter344(navn, v, post, innsigelsenStaar);
+  } catch (e) {
+    if (!(e instanceof UgyldigVurdering)) throw e;
+    Object.assign(feil, e.feil);
+  }
+  if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
 }
 
-/** VS-U100: standpunktet etter § 34.1.2 gjelder hele vederlagskravet. */
+/**
+ * VS-U100: standpunktet etter § 34.1.2 gjelder hele vederlagskravet. Feilen står på
+ * `<navn>.hovedkrav_varslet_i_tide` når `navn` er gitt (`varselet` eller kravposten), så samme
+ * felt ikke står to ganger når feilene samles.
+ */
 export function kontrollerHovedvarseletISvaret(
   v: { hovedkrav_varslet_i_tide?: unknown },
-  gjelderOgsaa3412: boolean
+  gjelderOgsaa3412: boolean,
+  navn?: string
 ): void {
   const standpunkt = v.hovedkrav_varslet_i_tide;
   if (standpunkt === undefined) return;
+  const felt = navn ? `${navn}.hovedkrav_varslet_i_tide` : 'hovedkrav_varslet_i_tide';
   if (!gjelderOgsaa3412)
     throw new UgyldigVurdering({
-      hovedkrav_varslet_i_tide:
-        'standpunktet etter punkt 34.1.2 kan ikke gis i dette svaret på varselet',
+      [felt]: 'standpunktet etter punkt 34.1.2 kan ikke gis i dette svaret på varselet',
     });
   if (typeof standpunkt !== 'boolean')
-    throw new UgyldigVurdering({ hovedkrav_varslet_i_tide: 'er verken true eller false' });
+    throw new UgyldigVurdering({ [felt]: 'er verken true eller false' });
 }
 
 /**
@@ -738,7 +785,7 @@ export function kontrollerInnsigelsenSomStaar(
 
 /**
  * VS-U63 (VS-U77 punkt 31): for varselet etter § 34.4 tilbys ikke «i tide». Byggherren kan bare
- * gi opp innsigelsen om at varselet for kravposten ikke ble gitt eller kom for sent, og
+ * gi opp innsigelsen mot varselet for kravposten (VS-U121), og
  * `varslet_i_tide: true` er da oppgivelsen. `innsigelsenStaar` er at byggherrens siste
  * standpunkt til varselet for posten før svaret gjorde den gjeldende. Kontrollen leser saken og
  * gjøres av kommandoen, ikke av utregningen (`kontrollerOppgjoersformen`). Feilen står på
@@ -753,6 +800,6 @@ export function kontrollerOppgivelsenEtter344(
   if (post.oppgjoersform === 'regningsarbeid' && p.varslet_i_tide === true && !innsigelsenStaar)
     throw new UgyldigVurdering({
       [`${navn}.varslet_i_tide`]:
-        'byggherren har ikke gjort gjeldende at varselet etter punkt 34.4 for kravposten ikke ble gitt eller kom for sent, så det er ingen innsigelse å gi opp',
+        'byggherren har ikke gjort gjeldende noen innsigelse mot varselet etter punkt 34.4 for kravposten, så det er ingen innsigelse å gi opp',
     });
 }

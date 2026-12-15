@@ -20,15 +20,9 @@
 import { randomUUID } from 'node:crypto';
 import { catendaId } from '../../server/autorisasjon.ts';
 import { lesJournal, Versjonskonflikt } from '../../server/lager.ts';
-import { feilnummer, sql } from '../../server/tester/sqlserver.ts';
+import { feilnummer, sql, SQLSERVER_TILKOBLING } from '../../server/tester/sqlserver.ts';
 import { iTransaksjon, type Foresp } from '../../server/tester/sqlserver_migrert.ts';
-import {
-  lagOppsett,
-  rydd,
-  TESTBASE_URL,
-  type Oppsett,
-  type Testprosjekt,
-} from '../../server/tester/testbase.ts';
+import { lagOppsett, rydd, type Oppsett, type Testprosjekt } from '../../server/tester/testbase.ts';
 import {
   bufferversjon,
   type Buffer,
@@ -40,7 +34,7 @@ import type { Journalrad } from '../../kjerne/typer.ts';
 import type { Bane } from '../../kjerne/tester/bane.ts';
 import type { Baner } from '../../kjerne/tester/baner.ts';
 
-export { TESTBASE_URL };
+export { SQLSERVER_TILKOBLING };
 
 /**
  * Grensene for testene mot SQL Server. Oppsettet lager en base og en innlogging,

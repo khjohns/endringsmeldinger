@@ -6,7 +6,8 @@ Del av [arbeidsøkt-skillen](SKILL.md). Den leses når økta åpner PR-en.
 
 - **Utkast.** Byggeøkta åpner PR-en som utkast og markerer den klar
   (`ready_for_review`) når reviewet er gjort og de lokale sjekkene er grønne. CI og
-  regelversjonsvakten kjører ikke på utkast og ikke ved push til `main` (#390).
+  regelversjonsvakten kjører ikke på utkast (#390). CI kjører heller ikke ved push til `main`,
+  men regelversjonsvakten gjør det, mot tuppen før pushen.
   Feilinnføringene kjører også på et utkast når etiketten `feilinnfoering` er satt, og
   et nytt push avbryter kjøringen som pågår. Rører PR-en kjernen, setter økta etiketten
   ved første push, så feilinnføringene (om lag 10 minutter i CI) går mens økta kjører
@@ -15,7 +16,7 @@ Del av [arbeidsøkt-skillen](SKILL.md). Den leses når økta åpner PR-en.
   kontrollerer `head_sha` på kjøringen; en kjøring på en eldre commit er ikke beviset.
   Hva økta kjører lokalt av
   feilinnføringene, står i [miljø-skillen](../miljo/feilinnforinger.md#feilinnføringer).
-  Før PR-en markeres klar, kjører økta `python3 docs/verktoy/funnkontroll.py --tekst <fil med beskrivelsen> --uten-oppslag --uten-git` på PR-beskrivelsen, fordi en rød funnkontroll stopper merge-køen (#1065, 03.12: #2622 og #2617). En kort SHA av bare sifre godtas ikke; skriv den så lang at den har en bokstav (#1294).
+  Før PR-en markeres klar, kjører økta `python3 docs/verktoy/funnkontroll.py --tekst <fil med beskrivelsen> --uten-oppslag --uten-git` på PR-beskrivelsen, fordi en rød funnkontroll stopper merge-køen (#1065, 03.12: #2622 og #2617). En kort SHA av bare sifre skrives i backticks (#2833).
 - **Feilinnføringene i en orkestrert runde.** Økta venter ikke på feilinnføringene i CI
   før den melder PR-en klar. Den melder fra når den vanlige CI-en er grønn og de nye
   feilinnføringene er prøvd lokalt. Orkestratoren venter på kjøringen på committen som

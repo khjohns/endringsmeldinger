@@ -27,6 +27,7 @@ import {
   LAGENE,
   PAABEROPELSE,
   VEDERLAG_DELVIS,
+  VEDERLAGSKRAVET,
   kr,
   laast,
   p1I,
@@ -399,14 +400,14 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
       s.send('TE', krav([{ ...post1, beloep: 125000 }, regning, justert]))
     ).join(' ');
     expect(foerste).toContain(
-      'Totalentreprenøren krever at P2 gjøres opp som regningsarbeid etter NS 8407 punkt\u00a034.4 og punkt\u00a030. Kravet er varsel før regningsarbeidet settes i gang (NS 8407 punkt\u00a034.4).'
+      'Totalentreprenøren krever at P2 gjøres opp som regningsarbeid etter NS 8407 punkt\u00a030 og 34.4. Kravet er også varsel før regningsarbeidet settes i gang.'
     );
     expect(foerste).toContain(
-      'Totalentreprenøren krever at P3 gjøres opp etter kontraktens enhetspriser, justert etter NS 8407 punkt\u00a034.3.2. Kravet er varsel om justering av enhetsprisene etter NS 8407 punkt\u00a034.3.3.'
+      'Totalentreprenøren krever at P3 gjøres opp etter kontraktens enhetspriser, justert etter punkt\u00a034.3.2. Kravet er også varsel om justering av enhetsprisene etter punkt\u00a034.3.3 første ledd.'
     );
     // KA-U61: brevet sier hvilke poster som er tilbud, og at de andre ikke er det.
     expect(foerste).toContain(
-      'Kravet for P1 er et tilbud etter NS 8407 punkt\u00a034.2.1. P2 og P3 gjøres opp etter en beregningsregel, og kravet for dem er ikke et tilbud.'
+      'Kravet for P1 er et tilbud etter NS 8407 punkt\u00a034.2.1. Kravet for P2 og P3 er ikke et tilbud, fordi postene gjøres opp etter en beregningsregel.'
     );
     const neste = laast(
       s.send(
@@ -418,7 +419,7 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
         ])
       )
     ).join(' ');
-    expect(neste).not.toContain('Kravet er varsel');
+    expect(neste).not.toContain('Kravet er også varsel');
     expect(neste).toContain(
       `Kostnadsoverslaget er ${kr('20 000')}. Overslaget er en opplysning og ikke et tilbud.`
     );
@@ -427,9 +428,9 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
   it('en kravpost som skifter til regningsarbeid eller justerte enhetspriser, er varselet i versjonen hun skifter i, men ikke når hun har hatt oppgjørsformen før (VS-U49)', () => {
     const s = sakMedKrav();
     const varselP1 =
-      'P1 Ny fundamentering. Totalentreprenøren krever at P1 gjøres opp som regningsarbeid etter NS 8407 punkt\u00a034.4 og punkt\u00a030. Kravet er varsel før regningsarbeidet settes i gang';
+      'P1 Ny fundamentering (regningsarbeid)\n\nTotalentreprenøren krever at P1 gjøres opp som regningsarbeid etter NS 8407 punkt\u00a030 og 34.4. Kravet er også varsel før regningsarbeidet settes i gang';
     const varselP2 =
-      'Totalentreprenøren krever at P2 gjøres opp som regningsarbeid etter NS 8407 punkt\u00a034.4 og punkt\u00a030. Kravet er varsel før regningsarbeidet settes i gang';
+      'Totalentreprenøren krever at P2 gjøres opp som regningsarbeid etter NS 8407 punkt\u00a030 og 34.4. Kravet er også varsel før regningsarbeidet settes i gang';
     // P1 hadde fast sum i første versjon og skifter til regningsarbeid; P2 er ny.
     const andre = laast(
       s.send(
@@ -458,9 +459,9 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
       )
     ).join(' ');
     expect(fjerde).toContain(
-      'P1 Ny fundamentering. Totalentreprenøren krever at P1 gjøres opp som regningsarbeid'
+      'P1 Ny fundamentering (regningsarbeid)\n\nTotalentreprenøren krever at P1 gjøres opp som regningsarbeid'
     );
-    expect(fjerde).not.toContain('Kravet er varsel');
+    expect(fjerde).not.toContain('Kravet er også varsel');
     // Enhetspriser uten justering i én versjon og med justering i den neste: varselet etter
     // punkt 34.3.3 står i versjonen der justeringen kreves.
     s.send(
@@ -482,9 +483,9 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
       )
     ).join(' ');
     expect(sjette).toContain(
-      'Totalentreprenøren krever at P3 gjøres opp etter kontraktens enhetspriser, justert etter NS 8407 punkt\u00a034.3.2. Kravet er varsel om justering av enhetsprisene etter NS 8407 punkt\u00a034.3.3.'
+      'Totalentreprenøren krever at P3 gjøres opp etter kontraktens enhetspriser, justert etter punkt\u00a034.3.2. Kravet er også varsel om justering av enhetsprisene etter punkt\u00a034.3.3 første ledd.'
     );
-    expect(sjette).not.toContain('Kravet er varsel før regningsarbeidet');
+    expect(sjette).not.toContain('Kravet er også varsel før regningsarbeidet');
   });
 
   it('enhetspriser uten justering er ikke et varsel etter punkt 34.3.3', () => {
@@ -499,9 +500,9 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
       )
     ).join(' ');
     expect(tekst).toContain(
-      'Totalentreprenøren krever at P2 gjøres opp etter kontraktens enhetspriser etter NS 8407 punkt\u00a034.3.1.'
+      'Totalentreprenøren krever at P2 gjøres opp etter kontraktens enhetspriser etter punkt\u00a034.3.1.'
     );
-    expect(tekst).not.toContain('Kravet er varsel');
+    expect(tekst).not.toContain('Kravet er også varsel');
   });
 
   it('trekket av en kravpost står i brevet uten at det kalles avkall (KA-U56, KA-U75)', () => {
@@ -574,7 +575,7 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
     // oppgjørsformen byggherren mener, og med én post med beløp har tabellen ingen sum.
     expect(laast(rad)).toEqual([
       'Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026. Beløpene i brevet er eks. mva.',
-      '1. P1 Ny fundamentering (punkt\u00a034.1.1)\n\nByggherren godkjenner oppgjør som fast sum for P1 med beløpet og forbeholdene som fremgår av svaret.',
+      '1. P1 Ny fundamentering (punkt\u00a034.1.1)\n\nByggherren godkjenner oppgjør som fast sum for P1 med beløpet og forbeholdene som ellers fremgår av svaret i dette brevet.',
       '2. P2 Pumping (punkt\u00a034.1.1)\n\nByggherren aksepterer ikke tilbudet for P2 (NS 8407 punkt\u00a034.2.2 første ledd). Byggherren mener P2 skal gjøres opp som regningsarbeid (punkt\u00a034.4).',
       beloepene(
         3,
@@ -891,11 +892,20 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     expect(gjeldende(s).beslutningsgrunnlag.sammenfall).toBe(false);
     // OV-U32: standpunktet uten virkning står uten etikett, foran lagene i punktet.
     expect(laast(rad).join(' ')).toContain(
-      `1. P2 Pumping (punkt\u00a034.1.1)\n\nByggherren gjør gjeldende at varselet om regningsarbeid for P2 ikke ble gitt eller kom for sent (NS 8407 punkt\u00a034.4), og ${FOELGEN['34.4']()}.`
+      `1. P2 Pumping (punkt\u00a034.1.1)\n\nByggherren gjør gjeldende at varselet om regningsarbeid for P2 kom for sent (NS 8407 punkt\u00a034.4), og ${FOELGEN['34.4']()}.`
     );
   });
 
-  it('VS-U63: «i tide» etter punkt 34.4 avvises når byggherren ikke har gjort gjeldende at varselet for posten ikke ble gitt eller kom for sent', () => {
+  it('når kravet er varselet for posten, sier svaret på kravposten at varselet etter punkt 34.4 kom for sent, ikke at det ikke ble gitt (VS-U96 punkt 22, VS-U121, #2863)', () => {
+    const s = sakMed(regning);
+    const tekst = laast(
+      s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }))
+    ).join(' ');
+    expect(tekst).toContain('varselet om regningsarbeid for P2 kom for sent');
+    expect(tekst).not.toContain('ikke ble gitt');
+  });
+
+  it('VS-U63: «i tide» etter punkt 34.4 avvises når byggherren ikke har gjort gjeldende at varselet for posten kom for sent', () => {
     const s = sakMed(regning, { ...regning, beskrivelse: 'Lensing' });
     expect(
       s.avvisning(
@@ -904,7 +914,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       )?.melding,
       'første svar'
     ).toContain(
-      'P2.varslet_i_tide: byggherren har ikke gjort gjeldende at varselet etter punkt 34.4 for kravposten ikke ble gitt eller kom for sent'
+      'P2.varslet_i_tide: byggherren har ikke gjort gjeldende noen innsigelse mot varselet etter punkt 34.4 for kravposten'
     );
     s.send(
       'BH',
@@ -926,7 +936,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     ).toContain('P3.varslet_i_tide: byggherren har ikke gjort gjeldende');
   });
 
-  it('VS-U63: har byggherren gjort gjeldende at varselet etter punkt 34.4 ikke ble gitt eller kom for sent, er «i tide» at innsigelsen gis opp, og brevet sier det', () => {
+  it('VS-U63: har byggherren gjort gjeldende at varselet etter punkt 34.4 kom for sent, er «i tide» at innsigelsen gis opp, og brevet sier det', () => {
     const s = sakMed(regning);
     s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }));
     const oppgivelse = () => ({
@@ -937,11 +947,54 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     const rad = s.send('BH', oppgivelse());
     // VS-U77 punkt 10: brevet sier hvilken innsigelse som gis opp.
     expect(laast(rad).join(' ')).toMatch(
-      /Byggherren gir opp innsigelsen i brev .+? om at varselet om regningsarbeid for P2 ikke ble gitt eller kom for sent \(NS 8407 punkt\u00a034\.4\)\./
+      /Byggherren gir opp innsigelsen i brev .+? om at varselet om regningsarbeid for P2 kom for sent \(NS 8407 punkt\u00a034\.4\)\./
     );
     // VS-U77 punkt 31: innsigelsen er gitt opp, så det er ingen å gi opp igjen.
     expect(s.avvisning('BH', oppgivelse())?.melding ?? '', 'etter oppgivelsen').toContain(
       'P2.varslet_i_tide: byggherren har ikke gjort gjeldende'
+    );
+  });
+
+  it('oppgivelsen gjengir innsigelsen med ordene i brevet, også når beskrivelsen av kravposten har ordene «ikke ble gitt eller kom for sent» (MM-U50, VS-U121)', () => {
+    const s = sakMed({
+      ...regning,
+      beskrivelse: 'Avklaring av om varselet for P2 ikke ble gitt eller kom for sent',
+    });
+    s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }));
+    const rad = s.send('BH', {
+      type: 'revisjon',
+      erstatter: gjeldende(s).id,
+      svar: svaret(s, { P2: { aksepterer: true, varslet_i_tide: true } }).svar[0],
+    });
+    expect(laast(rad).join(' ')).toMatch(
+      /gir opp innsigelsen i brev .+? om at varselet om regningsarbeid for P2 kom for sent/
+    );
+  });
+
+  it('oppgivelsen av en innsigelse i et svar sendt utenfor løsningen sier «ikke ble gitt eller kom for sent», fordi ordene i svaret ikke er kjent (MM-U50, VS-U121)', () => {
+    const s = sakMed(regning);
+    s.send('BH', {
+      ...svaret(s, {}),
+      svar: [
+        utenFelt(
+          utenFelt(
+            svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }).svar[0]!,
+            'utdypning'
+          ),
+          'utdypninger'
+        ),
+      ],
+      sendt: s.journal.at(-1)!.tidsstempel.slice(0, 10),
+      ...SOM_BREV,
+      dokumentasjon: [randomUUID()],
+    });
+    const rad = s.send('BH', {
+      type: 'revisjon',
+      erstatter: gjeldende(s).id,
+      svar: svaret(s, { P2: { aksepterer: true, varslet_i_tide: true } }).svar[0],
+    });
+    expect(laast(rad).join(' ')).toMatch(
+      /gir opp innsigelsen i .+? om at varselet om regningsarbeid for P2 ikke ble gitt eller kom for sent/
     );
   });
 
@@ -1542,12 +1595,10 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
         /for P2 kom for sent \((?:NS 8407 )?punkt\u00a034\.3\.3 første ledd\), jf\. innsigelsen i brev .+?, og at totalentreprenøren derfor bare har krav/
       );
       expect(andre).toMatch(
-        /for P3 ikke ble gitt eller kom for sent \((?:NS 8407 )?punkt\u00a034\.4\), jf\. innsigelsen i brev .+?, og at/
+        /for P3 kom for sent \((?:NS 8407 )?punkt\u00a034\.4\), jf\. innsigelsen i brev .+?, og at/
       );
       const henvisning = (tekst: string) =>
-        /for P3 ikke ble gitt eller kom for sent \([^)]*\), jf\. innsigelsen i (brev .+?), og at/.exec(
-          tekst
-        )![1];
+        /for P3 kom for sent \([^)]*\), jf\. innsigelsen i (brev .+?), og at/.exec(tekst)![1];
       const tredje = laast(s.send('BH', revisjon(s, svarene))).join(' ');
       expect(henvisning(tredje), 'den første innsigelsen, ikke gjentakelsen').toBe(
         henvisning(andre)
@@ -1616,7 +1667,7 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
     const s = sak();
     s.send('TE', svikt);
     s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
-    const [punkt] = tekst(s.send('TE', vederlagskrav(tilbud(125000))));
+    const [, punkt] = tekst(s.send('TE', vederlagskrav(tilbud(125000))));
     // Varselet er brev 2; brevet viser til det med merkingen og datoen (LV-U53).
     expect(punkt).toMatchObject({
       punkt: '34.1.2',
@@ -1630,8 +1681,8 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
     const s = sak();
     s.send('TE', svikt);
     const avsnitt = tekst(s.send('TE', vederlagskrav(tilbud(125000))));
-    expect(avsnitt[0]).toEqual({
-      gjelder: avsnitt[0].gjelder,
+    expect(avsnitt[1]).toEqual({
+      gjelder: avsnitt[1].gjelder,
       punkt: '34.1.2',
       overskrift: '1. Varselet om vederlagsjustering',
       laast:
@@ -1644,21 +1695,26 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const avsnitt = tekst(s.send('TE', vederlagskrav(tilbud(125000))));
-    expect(avsnitt[0]).toMatchObject({ punkt: 'beloepene', overskrift: '1. Vederlagsjustering' });
+    expect(avsnitt[1]).toMatchObject({ punkt: 'beloepene', overskrift: '1. Vederlagsjustering' });
     expect(avsnitt.map((a) => a.laast).join(' ')).not.toContain('34.1.2');
   });
 
-  it('tabellen står under overskriften, og en kravpost etter en beregningsregel er et eget avsnitt under den, mens en post med tilbud bare har raden (LV-U70, LV-U97 punkt 6)', () => {
+  it('tabellen står under overskriften, og en kravpost etter en beregningsregel er et eget punkt etter tabellen, mens en post med tilbud bare har raden (LV-U70, LV-U97 punkt 6, #2857)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const avsnitt = tekst(s.send('TE', vederlagskrav(medRegning)));
     expect(avsnitt.map((a) => [a.punkt, a.overskrift])).toEqual([
+      ['innledning', undefined],
       ['beloepene', '1. Vederlagsjustering'],
       ['oversikt', undefined],
-      ['P2', undefined],
       ['tilbud', undefined],
+      ['P2', '2. P2 Pumping (regningsarbeid)'],
     ]);
-    expect(avsnitt[2].laast.startsWith('P2 Pumping.')).toBe(true);
+    expect(
+      avsnitt[4].laast.startsWith(
+        '2. P2 Pumping (regningsarbeid)\n\nTotalentreprenøren krever at P2'
+      )
+    ).toBe(true);
   });
 
   it('forbeholdet står sist under sin egen overskrift, og teksten er partens utdypning, ikke den låste delen (KA-U82, LV-U74)', () => {
@@ -1688,12 +1744,13 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
       })
     );
     expect(avsnitt.map((a) => [a.punkt, a.overskrift, a.utdypning])).toEqual([
+      ['innledning', undefined, undefined],
       ['beloepene', '1. Vederlagsjustering', undefined],
       ['oversikt', undefined, undefined],
-      ['P2', undefined, 'Pumpingen er prosjektert på nytt.'],
       ['tilbud', undefined, undefined],
-      ['begrunnelse', '2. Begrunnelse', 'Kalkylen er vedlagt.'],
-      ['forbehold', '3. Forbehold', 'Forbeholdet.'],
+      ['P2', '2. P2 Pumping (regningsarbeid)', 'Pumpingen er prosjektert på nytt.'],
+      ['begrunnelse', '3. Begrunnelse', 'Kalkylen er vedlagt.'],
+      ['forbehold', '4. Forbehold', 'Forbeholdet.'],
     ]);
   });
 
@@ -1722,7 +1779,7 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
     const [innledning] = tekst(s.send('TE', vederlagskrav(tilbud(130000))));
     expect(innledning).toMatchObject({
       punkt: 'innledning',
-      laast: 'Kravet erstatter totalentreprenørens krav i brev K201-KOE-017-02 av 3. oktober 2026.',
+      laast: `${VEDERLAGSKRAVET} Kravet erstatter totalentreprenørens krav i brev K201-KOE-017-02 av 3. oktober 2026.`,
     });
     expect(innledning.overskrift).toBeUndefined();
   });
@@ -1786,7 +1843,7 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
         overskrift: expect.stringMatching(/^\d+\. Særskilt vederlagsjustering$/),
       });
       expect(punktet.laast).toBe(
-        `${punktet.overskrift}\n\nTotalentreprenøren trekker kravet om særskilt justering av vederlaget etter NS 8407 punkt\u00a034.1.3 annet ledd, fremsatt i brev K201-KOE-017-02 av 3. oktober 2026.`
+        `${punktet.overskrift}\n\nTotalentreprenøren trekker kravet om særskilt justering av vederlaget etter punkt\u00a034.1.3 annet ledd, fremsatt i brev K201-KOE-017-02 av 3. oktober 2026.`
       );
       expect(laast(rad).join(' ')).not.toContain('avkall');
       expect(laast(rad).join(' '), 'posten er ikke et tilbud lenger').not.toContain(
@@ -1890,7 +1947,7 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
     const rad = s.send('TE', vederlagskrav(to(125000)));
     const lagret = rad.data.brevtekst as Avsnitt[];
     const original = lagret.map((a) => ({ ...a }));
-    delete original[0].oppbygning;
+    delete original[1].oppbygning;
     const proev = (endre: (a: Avsnitt[]) => void) => {
       rad.data.brevtekst = original.map((a) => ({ ...a }));
       endre(rad.data.brevtekst as Avsnitt[]);
@@ -1901,12 +1958,12 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
       'kontrollsak'
     ).toBe(true);
     expect(
-      proev((a) => (a[0].laast = `Totalentreprenøren krever noe annet.\n\n${a[0].laast}`))
+      proev((a) => (a[1].laast = `Totalentreprenøren krever noe annet.\n\n${a[1].laast}`))
     ).toBe(false);
-    // Kravet med to tilbud er innledningen, tabellen og setningen om tilbudet (LV-U97 punkt 6).
-    expect(lagret.map((a) => a.punkt)).toEqual(['beloepene', 'oversikt', 'tilbud']);
-    expect(proev((a) => (a[2].punkt = a[0].punkt))).toBe(false);
+    // Kravet med to tilbud er innledningen, overskriften, tabellen og setningen om tilbudet (LV-U97 punkt 6, #2857).
+    expect(lagret.map((a) => a.punkt)).toEqual(['innledning', 'beloepene', 'oversikt', 'tilbud']);
+    expect(proev((a) => (a[3].punkt = a[1].punkt))).toBe(false);
+    expect(proev((a) => delete a[2].punkt)).toBe(false);
     expect(proev((a) => delete a[1].punkt)).toBe(false);
-    expect(proev((a) => delete a[0].punkt)).toBe(false);
   });
 });

@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
 
   interface Props {
-    variant?: 'primary' | 'secondary' | 'destructive' | 'accept';
+    variant?: 'primary' | 'secondary' | 'accept';
     disabled?: boolean;
     loading?: boolean;
     onclick?: (e: MouseEvent) => void;
@@ -100,17 +100,6 @@
 
   .btn-secondary:hover:not(:disabled) {
     background: var(--color-felt-hover);
-  }
-
-  /* Destructive — score-low */
-  .btn-destructive {
-    background: var(--color-score-low-bg);
-    color: var(--color-score-low);
-    border-color: transparent;
-  }
-
-  .btn-destructive:hover:not(:disabled) {
-    background: rgba(196, 88, 88, 0.18);
   }
 
   /* Accept — score-high */

@@ -7,11 +7,18 @@
  * og FO-U1 og OV-U2 for forseringen.
  */
 
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { minnebane } from '#kjerne/tester/bane.ts';
+import { SOM_BREV } from '#kjerne/tester/brevet.ts';
+import { PAABEROPELSE, sak, svar } from '#kjerne/tester/brevsak.ts';
+import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
+import { innsigelseneFoer } from '#kjerne/utledning/innsigelser.ts';
+import { sakenPaaDagen } from '#kjerne/utledning/rettingen.ts';
+import { KJERNE } from '#kjerne/versjon.ts';
 import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
 import { START } from '#kjerne/tester/brukerforloep.ts';
@@ -192,6 +199,76 @@ describe('Kravet og svaret i fristen, lest av kjernen (BF-45)', () => {
   });
 });
 
+describe('Svaret lagt til som ikke sier noe om varselet (VS-U119)', () => {
+  const lagtTil = (sendt: string) => ({ ...SOM_BREV, sendt, dokumentasjon: [randomUUID()] });
+  const FRISTENE = [
+    { navn: 'Sluttfristen', dager: 20 },
+    { navn: 'Delfristen', dager: 10 },
+  ];
+  /** Byggherrens svar på kravet lagt til 04.10, mens innsigelsen etter § 33.4 fra svaret på varselet står. */
+  function kravetOgSvaret(varselet: Record<string, unknown>) {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const v = s.send('TE', {
+      type: 'varsel',
+      varsler: [{ hjemmel: '33.4' }],
+      ...lagtTil('2026-09-28'),
+    });
+    const varsel = ((v.data as Record<string, unknown>).utsagn as { id: string }[])[0]!.id;
+    s.send('TE', {
+      type: 'krav',
+      spor: 'frist',
+      innhold: { frister: FRISTENE },
+      ...lagtTil('2026-09-30'),
+    });
+    s.send('BH', {
+      type: 'brev',
+      ...lagtTil('2026-10-02'),
+      svar: [svar('frist', varsel, { varslet_i_tide: false }, {}, null)],
+    });
+    const u = s.u();
+    const krav = u.spor.frist.gjeldendeKrav!;
+    const vurderinger = {
+      ...varselet,
+      spesifisert_krav_ok: true,
+      vilkar_oppfylt: true,
+      frister: FRISTENE.map((f) => ({ dager: f.dager })),
+    };
+    const resultat = regnUtSvar(
+      'frist',
+      vurderinger,
+      {
+        krav,
+        paaberopelse: u.spor.forhold.gjeldendeKrav,
+        staar: innsigelseneFoer(sakenPaaDagen(u, '2026-10-04'), 'frist'),
+        lagtTil: true,
+      },
+      KJERNE.regler
+    );
+    s.send('BH', {
+      type: 'brev',
+      ...lagtTil('2026-10-04'),
+      svar: [svar('frist', krav.id, vurderinger, resultat, null)],
+    });
+    const etter = s.u();
+    return kravetOgSvaretIFristen(etter, brevene(etter))!;
+  }
+
+  it('laget med innsigelsen svaret ble lest med, står felles for fristene, som når svaret sier at varselet kom for sent (VS-U119, VS-U96 punkt 9, VS-U20)', () => {
+    const lagene = (k: ReturnType<typeof kravetOgSvaret>) => ({
+      felles: k.felles.map((l) => [l.etikett, l.dager]),
+      perFrist: k.perFrist.map((l) => l.etikett),
+    });
+    const taus = lagene(kravetOgSvaret({}));
+    expect(taus.felles, 'det tause svaret').toEqual([
+      ['prinsipalt', 0],
+      ['subsidiært', null],
+    ]);
+    expect(taus.perFrist, 'det tause svaret').toEqual(['subsidiært']);
+    expect(lagene(kravetOgSvaret({ frist_varsel_ok: false })), 'kontrollsak').toEqual(taus);
+  });
+});
+
 describe('Målestokken for dagene (U-2)', () => {
   it('skalaen slutter på neste runde trinn, så det største kravet ikke fyller målet, og trinnet ved enden står, som i prototypen', () => {
     const m = maalestokken(25, true);
@@ -229,9 +306,7 @@ describe('Gjeldende frist og ny frist (U-5, D-9, KA-U77)', () => {
 describe('Siden for fristforlengelsen', () => {
   it('tråden har dagene for hver frist ved kravet, varselet uten dager og akseptfristen ved svaret (U-1, U-8, U-11, U-12)', async () => {
     await vis(BF45.steg, (u) => u.spor.frist.gjeldendeKrav!.dokument);
-    expect(
-      screen.getByRole('heading', { name: 'Fristforlengelse pkt.\u00a033', level: 2 })
-    ).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Fristforlengelse', level: 2 })).toBeTruthy();
     const krav = screen.getByText('Frist 3: 25 dager. Frist 2: 20 dager. Frist 8: 20 dager.');
     expect(krav.closest('li')?.textContent).toContain('Krav om fristforlengelse');
     // Akseptfristen står ved svaret også når raden er lukket (system.md, «Kompakte rader»).
@@ -273,10 +348,10 @@ describe('Siden for fristforlengelsen', () => {
     const rad = screen.getByText('Revidert fremdriftsplan, revisjon 4').closest('li')!;
     // Korrespondanse uten nummer begynner datolinja med «Lagt til», og datoen står uten årstall
     // (system.md, «Brevtråden, versjon 2»).
-    expect(rad.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Lagt til 1. okt. 2026'
+    expect(rad.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ').trim()).toMatch(
+      /^Lagt til 1\. okt\. 2026 · av (totalentreprenøren|byggherren)$/
     );
-    expect(rad.textContent).toContain('sendt 30. september 2026.');
+    expect(rad.textContent).toContain('sendt 30. september 2026');
   });
 
   it('kortet har korte vilkår og standpunktlister under «For alle fristene» (BF-45 U-3, KA-U84) og beholder radene under «Per frist» (BF-45 U-4)', async () => {
@@ -406,7 +481,9 @@ describe('Handlingene på siden for fristforlengelsen (U-6, D-12)', () => {
   it('skjemaet for det nye kravet har den samme hjelpeteksten ved forbeholdet, og sier ikke at byggherren ikke er bundet (MM-U34 punkt 1)', async () => {
     await demosaken('te-har-mottatt-svaret', 'TE');
     await fireEvent.click(screen.getByRole('button', { name: HANDLINGENE.revidertKrav }));
-    expect(await screen.findByRole('textbox', { name: /^Forbehold/ })).toHaveAccessibleDescription(
+    // Forbeholdet er foldet sammen når det ikke har tekst (arbeidsvalget 14.12 i #2944).
+    await fireEvent.click(await screen.findByRole('button', { name: /^Forbehold/ }));
+    expect(screen.getByRole('textbox', { name: /^Forbehold/ })).toHaveAccessibleDescription(
       'Skriv forbehold som ikke står andre steder i skjemaet.'
     );
     expect(screen.queryByText(/bundet/)).toBeNull();

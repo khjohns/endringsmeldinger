@@ -7612,7 +7612,7 @@ forkastet = true
 
 [[gruppe.vedtak]]
 klasse = "vedtak"
-designdel = "avsnittet «Designdel» i samlevedtaket"
+designdel = "avsnittet «Designdel» i samlevedtaket, og ordlyden i punkt 8. Hva brevet meddeler i punkt 8, er ikke designdel (#2864)"
 beslutningsdel = "avsnittet «Beslutningsdel» i samlevedtaket"
 id = "KA-U87"
 dato = 2026-11-25
@@ -27873,6 +27873,7 @@ tekst = "34.2 Generelle regler for vederlagsjustering"
 
 [[gruppe.vedtak]]
 klasse = "vedtak"
+designdel = "ordlyden i brevteksten i «». Hva brevet meddeler (at byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene i svaret, og at brevet ikke betegner tilbudet som akseptert), er ikke designdel (#2864)"
 id = "LV-U31"
 dato = 2026-10-24
 hvem = "oppdragsgiver"
@@ -27911,6 +27912,7 @@ forkastet = true
 
 [[gruppe.vedtak]]
 klasse = "vedtak"
+designdel = "ordlyden i brevteksten i «». Hva brevet meddeler (at byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene i svaret, og at brevet ikke betegner tilbudet som akseptert), er ikke designdel (#2864)"
 id = "LV-U32"
 dato = 2026-10-24
 hvem = "oppdragsgiver"
@@ -39908,7 +39910,7 @@ utdrag = true
 
 [[gruppe.vedtak]]
 klasse = "vedtak"
-designdel = "ingen egne felt for vilkår og tekstene skjemaet viser før sending"
+designdel = "ingen egne felt for vilkår og tekstene skjemaet viser før sending, og ordlyden i brevteksten i ‹› etter LV-U32. Hva brevet meddeler, er ikke designdel (#2864)"
 id = "OV-U69"
 dato = 2026-10-30
 hvem = "oppdragsgiver"
@@ -44358,4 +44360,391 @@ anbefalt = true
 navn = "B"
 tekst = '''
 Bare VS-U115 nå. Presiseringen av de tre tas inn i neste samlevedtak for temaene (#1534 og #2541).'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U117"
+dato = 2026-12-08
+hvem = "oppdragsgiver"
+kilde = ["#2764", "#2810"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, etter reproduksjonen i #2810 og kartleggingen i #2764 ([kommentaren](https://github.com/khjohns/endringsmeldinger/issues/2764#issuecomment-7528342484)). Det første spørsmålet var om datokontrollen i VS-U58 og VS-U59 også gjelder et varsel etter punkt 34.3.3 første ledd eller 34.4 som etter VS-U98 regnes som varsel etter punkt 34.1.2. Oppdragsgiver svarte ordrett: «A virker i prinsippet riktig. Spørsmålet er hvor mange kombinasjoner av slike utfall som eksisterer og om vi må håndtere alle.» Etter kartleggingen ble spørsmålet stilt slik, ordrett: «Skal datokontrollene i VS-U58 og MM-U59 punkt 10 lese det samme første varselet som utledningen etter VS-U86 og VS-U98? Da kontrolleres et varsel etter 34.3.3 eller 34.4 som varsel etter 34.1.2 når varslingsplikten etter 34.1.2 gjelder. Anbefaling: ja.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 08.12, ordrett: «1. Ja, men bør omfatte varsel etter 34.1.3 også.» «Ja» er alternativ A. Tillegget om punkt 34.1.3 er en del av svaret.'''
+forhold = [{ art = "presiserer", vedtak = "vs-u58" }, { art = "presiserer", vedtak = "mm-u59" }, { art = "presiserer", vedtak = "vs-u86" }, { art = "presiserer", vedtak = "vs-u98" }]
+folge = '''
+Presiserer VS-U58, MM-U59 punkt 10, VS-U86 og VS-U98. Etter svaret gjelder det også varsel etter punkt 34.1.3. Bygges i #2764.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Ja. Datokontrollene i VS-U58 og MM-U59 punkt 10 leser det samme første varselet som utledningen etter VS-U86 og VS-U98. Et varsel etter punkt 34.3.3 første ledd eller 34.4 kontrolleres som varsel etter punkt 34.1.2 når varslingsplikten etter punkt 34.1.2 gjelder.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Nei. VS-U58 og VS-U59 gjelder bare varslene med egen hjemmel i lista. Avviket blir stående som villet.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U118"
+dato = 2026-12-08
+hvem = "oppdragsgiver"
+kilde = ["#2764", "#2810"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, sammen med spørsmålet i VS-U117, ordrett: «Et varsel etter 34.3.3 eller 34.4 kan komme etter at totalentreprenøren alt har sendt et eget varsel etter 34.1.2. Skal datogrensen gjelde det også, eller bare når det er det første varselet? Anbefaling: det også. Grensen gjelder hvert eget varsel etter 34.1.2 som legges til, ikke bare det første, så det samme bør gjelde her.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 08.12, ordrett: «2. ok.» «ok» er alternativ A, det anbefalte.'''
+forhold = [{ art = "presiserer", vedtak = "vs-u117" }]
+folge = '''
+Presiserer VS-U117. Bygges i #2764.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Datogrensen gjelder også et varsel etter punkt 34.3.3 eller 34.4 som ikke er det første varselet etter punkt 34.1.2, fordi et eget varsel etter punkt 34.1.2 er sendt før.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Datogrensen gjelder bare når varselet etter punkt 34.3.3 eller 34.4 er det første varselet etter punkt 34.1.2.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U119"
+dato = 2026-12-08
+hvem = "oppdragsgiver"
+kilde = ["#2763", "#2809"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 08.12 i tekst til oppdragsgiver av orkestratoren, etter kartleggingen av punkt 6 i #2763 ([kommentaren](https://github.com/khjohns/endringsmeldinger/issues/2763#issuecomment-7528612923)). Oppdragsgiver hadde spurt ordrett: «hva skjer i dag? BH må velge om det ble varslet i tide eller ikke - og spørsmålet er om BH kan velge "ikke vurdert"? I så fall vil ikke "ikke vurdert" egentlig da måtte være aktuelt for samtlige felter i skjema?» Spørsmålet ble stilt slik, ordrett: «Hva skal byggherren kunne registrere når et svar sendt utenfor løsningen ikke sier noe om et varsel?»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 08.12, ordrett: «A»'''
+forhold = [{ art = "presiserer", vedtak = "vs-u96" }]
+folge = '''
+Presiserer VS-U96 punkt 4 og 12. Bygges i #2812.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+I et svar som legges til, får hvert standpunkt til et varsel valget «Svaret sier ikke noe om varselet», slik kravposten har i dag. Det gjelder 32.2, 33.4, 33.6.1, 33.6.2, 34.1.2 og 34.1.3. Beløpet, dagene, oppgjørsformen og hindringen er fortsatt påkrevd. Dette følger VS-U96 punkt 4 og 12, og krever en endring i kjernen.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Som i dag: byggherren må velge «i tide» eller «for sent» for varslene. Et brev som tidde, kan da bli registrert med et standpunkt som binder.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+«Ikke vurdert» for alle feltene, også beløpet og dagene. Anbefales ikke. Uten standpunkt til kravet kan løsningen ikke regne ut enigheten eller lagene.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U120"
+dato = 2026-12-11
+hvem = "oppdragsgiver"
+kilde = ["#2825"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 11.12 i tekst til oppdragsgiver av byggeøkta for #2825, som spørsmål 1 i [spørsmålsfila](../vedlegg/begrensning-i-svar-som-tier-2026-12-11/sporsmal.md), ordrett: «Beløpet etter begrensningen i et svar lagt til som ikke sier noe om det særskilte varselet». Byggherren legger til et svar på vederlagskravet. Svaret sier ikke noe om det særskilte varselet etter punkt 34.1.3, og byggherrens påberopelse av at varselet kom for sent, står fra et svar før. Byggherren godkjenner fast sum for den særskilte vederlagsjusteringen. Uten fast sum gir alle alternativene samme resultat (OV-U115 punkt 23), så spørsmålet gjelder bare fast sum.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 11.12, ordrett: «A»'''
+forhold = [
+  { art = "presiserer", vedtak = "vs-u119" },
+  { art = "presiserer", vedtak = "vs-u96" },
+  { art = "snevrer inn", vedtak = "ov-u89" },
+]
+folge = '''
+Presiserer VS-U119 og VS-U96 punkt 9 og 12, og snevrer inn OV-U89 punkt 8 for et svar lagt til som ikke sier noe om varselet. Bygges i #2825.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Et svar lagt til som ikke sier noe om det særskilte varselet etter punkt 34.1.3, leses med påberopelsen fra svaret før uten beløp etter begrensningen, også når byggherren godkjenner fast sum for posten: prinsipalt har totalentreprenøren tapt retten til å påberope seg påløpte utgifter, og løsningen regner ikke ut hva begrensningen gir. Subsidiært står beløpet byggherren godkjenner for posten. Vil byggherren oppgi beløpet etter begrensningen, svarer byggherren at varselet kom for sent, som gjentar påberopelsen uten ny frist (VS-U96 punkt 6).'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Et svar lagt til som ikke sier noe om det særskilte varselet etter punkt 34.1.3, oppgir likevel beløpet etter begrensningen når byggherren godkjenner fast sum for posten, som i OV-U89 punkt 8. Forhold: utvider VS-U119 til beløpet etter begrensningen, og presiserer VS-U96 punkt 9 og 12 for OV-U89 punkt 8.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Et svar lagt til må ta stilling til det særskilte varselet etter punkt 34.1.3 når byggherrens påberopelse står fra et svar før. Valget «Svaret sier ikke noe om varselet» gis da ikke. Forhold: snevrer inn VS-U119, og VS-U96 punkt 12 for et svar lagt til.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "D"
+tekst = '''
+Et svar lagt til som ikke sier noe om det særskilte varselet etter punkt 34.1.3, leses med beløpet etter begrensningen i det siste svaret som oppga det. Er det beløpet høyere enn beløpet byggherren nå godkjenner for posten, eller oppga intet svar før et beløp, leses svaret som i A. Forhold: presiserer VS-U96 punkt 9 og OV-U89 punkt 8.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U121"
+dato = 2026-12-11
+hvem = "oppdragsgiver"
+kilde = ["#2863"]
+klasse = "vedtak"
+designdel = "ordene «kom for sent» og «ikke ble gitt eller kom for sent»"
+sporsmal = '''
+Stilt 11.12 til oppdragsgiver av orkestratoren for issuet, slik «Avklaring før bygging» i #2863 sier, ordrett: «Vurder og legg fram for oppdragsgiver om ordlyden skal skille på om varselet etter § 34.4 er registrert gitt (da «kom for sent») vs. ikke registrert gitt (f.eks. «ikke ble gitt» eller «ikke ble gitt eller kom for sent», hensyntatt mulige varsler gitt utenfor appen).» Bakgrunnen er prøven ende til ende 11.12 (#1027): svaret på kravposten sa at varselet om regningsarbeid «ikke ble gitt eller kom for sent», enda varselet var gitt i kravet.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 11.12, ordrett: «OK på alle spørsmål - som anbefalt». A er det anbefalte (#2863). Oppdragsgiver 11.12, ordrett: «Merk at ordlyd alltid er design; vedtak er kun buskapet».'''
+forhold = [{ art = "endrer", vedtak = "vs-u96" }]
+folge = '''
+Endrer VS-U96 punkt 31 for budskapet: i svaret på kravposten skiller brevet mellom et varsel etter punkt 34.4 som er registrert gitt, og et som ikke er det, og sier ikke at varselet mangler når løsningen ikke vet. Ordene er design og står i [språkfila](../sprak.md). Bygges i #2863.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Er varselet etter punkt 34.4 registrert gitt, står det «kom for sent». Er det ikke registrert gitt, står det «ikke ble gitt eller kom for sent», fordi varselet kan være gitt utenfor løsningen.'''
+anbefalt = true
+
+[[gruppe.vedtak]]
+id = "LV-U100"
+dato = 2026-12-11
+hvem = "oppdragsgiver"
+kilde = ["#2776"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt 11.12 til oppdragsgiver av orkestratoren, etter funnet i #2776 fra reviewet av PR #2775, ordrett: «Spørsmålet til dere er hva som skal stå fast i visningen av et sendt brev:» Anbefalingen, ordrett: «Jeg anbefaler B. Da kan visningen ikke vise andre ord enn brevet som ble sendt (MM-U50), uten at oppsettet må versjoneres.» Oppfølgingsspørsmålene om grensen mellom innhold og formatering ble stilt 11.12 av økta som bygger #2776, gjennom orkestratoren, ordrett: «1. Datoen i brevhodet. Tidspunktet er frosset, men skrivemåten er det ikke. A (anbefalt): Datoen fryses slik brevet skrev den, med ordene, som annet innhold. B: Datoen er formatering. Bare tidspunktet fryses, og skrivemåten følger koden. Anbefaling A: datoen står som ord («11. desember 2026»), og en annen skrivemåte er en annen tekst i brevet.» «2. Logoen og skriften når et sendt brev vises i løsningen. LV-U26 fryser dem for PDF-en, men visningen bruker logoen i dagens pakkeversjon. A (anbefalt): Skriften og logoen er avsenderens profil etter LV-U26, ikke innhold etter dette valget. PDF-en lages med profilen brevet ble sendt med, og visningen viser profilen i dagens versjon. B: Logoen er innhold. Også visningen viser logoen brevet ble sendt med. Anbefaling A: logoen bærer ingen ord brevet sier, og organisasjonen står frosset i hodet.»'''
+valgt = "B"
+svar = '''
+Oppdragsgiver 11.12, ordrett: «B, hvis det innebærer at kun formatering ikke står fast. Alt innhold i hele brevet, inkl hode og hilsen må være fryst.»'''
+forhold = [{ art = "presiserer", vedtak = "lv-u26" }]
+folge = '''
+Etter svaret fryses alt innhold i hele brevet, også hodet og hilsenen, og bare formateringen følger dagens kode. Oppdragsgiver svarte 11.12 på oppfølgingsspørsmålene 1 og 2, ordrett: «A». Etter oppfølgingsspørsmål 1 A fryses datoen slik brevet skrev den. Etter oppfølgingsspørsmål 2 A er skriften og logoen avsenderens profil etter LV-U26, ikke innhold, og visningen viser profilen i dagens versjon. I tråd med [LV-U88](#samlevedtak-brevhodet) punkt 5 og [MM-U60](#samlevedtak-sendte-brev-2) punkt 1. Bygges i #2776.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Bare brevteksten, slik det er i dag. Hilsenen, ledetekstene og oppsettet følger dagens kode, og PDF-en i Catenda er det gjeldende eksemplaret.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+anbefalt = true
+tekst = '''
+Brevteksten og de faste ordene rundt den, altså hilsenen og ledetekstene i brevhodet. De fryses med brevet, slik navnene i brevhodet alt gjør (LV-U64). Oppsettet, som innrykk og avstand, kan fortsatt følge dagens kode.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Hele brevet: Visningen viser den lagrede PDF-en for et levert brev.'''
+
+[[gruppe.vedtak]]
+id = "LV-U101"
+dato = 2026-12-14
+hvem = "oppdragsgiver"
+kilde = ["#2928"]
+klasse = "beslutning"
+designdel = "skriften i totalentreprenørens brev"
+sporsmal = '''
+Issuet #2928, ført etter designgjennomgangen av brevhodet 13.12, ber om Carlito i hele totalentreprenørens brev i stedet for Source Serif 4. Oppdragsgiver tok stilling da økta skulle bygge issuet, 14.12.'''
+valgt = "IBM Plex Sans"
+svar = '''
+Oppdragsgiver 14.12, ordrett: «Kan du gjennomføre #2928, men la oss velge IBM Plex Sans fremfor Carlito. Roboto er også aktuelt, men vi prøver IBM - litt mer karakter.»'''
+forhold = [{ art = "endrer", vedtak = "lv-u58" }]
+folge = '''
+Om størrelsen svarte oppdragsgiver 14.12 med spørsmålsverktøyet, ordrett: «Behold 11 pt (Anbefalt)». Alternativet sa at Oslo Sans står i 11 pt og IBM Plex Sans i 11,5 pt, så de ser like store ut, og at appens grensesnitt beholder 14 px. Bygges i #2928.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Carlito"
+forkastet = true
+tekst = '''
+Bruk Carlito i hele totalentreprenørens brev i stedet for Source Serif 4. Utelat Oslo-logoen. Kontroller lisens, innbygging i PDF og tegnstøtte.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "IBM Plex Sans"
+tekst = '''
+IBM Plex Sans i stedet for Carlito.'''
+
+[[gruppe.vedtak]]
+id = "LV-U102"
+dato = 2026-12-13
+hvem = "oppdragsgiver"
+kilde = ["#2928"]
+klasse = "design"
+bindende_i = ["lv-u88"]
+sporsmal = '''
+Designgjennomgangen av brevhodet 13.12 i Codex-samtalen om brevdesignet anbefalte alternativ 1. Alternativet står slik det ble ført i #2928.'''
+valgt = "1"
+svar = '''
+Oppdragsgiver 13.12 i Codex-samtalen, ordrett: «Ellers enig med alt 1, men selve brevteksten holder vi utenfor nå.» og «Enig i anbefalingen! Ber deg opprette issue. Inkluder også stempelet ut av selve arket, eksempelvis til verktøylinjen over brevet i appen.»'''
+forhold = [{ art = "endrer", vedtak = "lv-u90" }]
+folge = '''
+Endrer LV-U90 for plassen til avsenderen i byggherrens brev: øverst til venstre, med logoen øverst til høyre. Skriften i totalentreprenørens brev står i LV-U101. Bygges i #2928, og adressen i bunnteksten i #2937.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "1"
+anbefalt = true
+tekst = '''
+Avsenderens organisasjonsnavn står øverst til venstre på samme venstrekant som mottakeren og teksten, i 17 pt fet i PDF-en og en tilsvarende størrelse i visningen, med «Byggherren» eller «Totalentreprenøren» dempet under, ca. 10 pt. Rollen vises én gang hvis organisasjonsnavnet mangler. I byggherrens brev står Oslo-logoen øverst til høyre, med den synlige høyrekanten på linje med høyremargen, og Oslo kommune er tonet ned i bunnteksten. Totalentreprenørens brev har ingen logo. Mottakerens organisasjon er lett fremhevet, med eventuell kontaktperson og kontraktsrolle under. «Deres ref.», «Vår ref.» og «Dato» står i tre kolonner med ledetekst over verdi og en tynn linje under. En diskret bunntekst under en tynn linje har avsenderens virksomhet og postadresse, dokumentreferansen og «Side x av y» i PDF-en. «Sendt» med dato og klokkeslett står utenfor arket, i verktøylinjen over brevet i løsningen, og PDF-en er uten visningsstempelet.'''
+
+[[gruppe.vedtak]]
+id = "OV-U139"
+dato = 2026-12-11
+hvem = "oppdragsgiver"
+kilde = ["#1293"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst 11.12. Oppdragsgiver spurte først, ordrett: «1293: hmm ja hvilke andre mekanismer, bortsett fra isolert "retting" slik vi har for noen datoer». Bakgrunnen ordrett: «Punkt 16 i samlevedtaket for vederlagsmetoden, versjon 3 (OV-U115), sier at partene kan endre en beregningsregel de er enige om, «ved uttrykkelig enighet mellom dem, uten trekk og uten avkall». Fram til endringsordren kan totalentreprenøren også sende en ny kravversjon, og byggherren et nytt svar, og visningen viser at det nye avviker fra enigheten. Hvordan den uttrykkelige enigheten oppstår, sier punktet ikke. Beslutningsdelen i OV-U115 lar formen på et forslag stå åpen.» Spørsmålet ordrett: «Skal endringen av en beregningsregel partene er enige om, skje bare gjennom ny kravversjon eller nytt svar, eller ved enighet utenfor løsningen som legges til som brev sendt utenfor løsningen?» Hva valget styrer, ordrett: «A lukker #1293. B gjør #1293 til et designspørsmål med egen bestilling.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 11.12, ordrett: «A».'''
+forhold = [{ art = "presiserer", vedtak = "ov-u115" }]
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Ja. Den uttrykkelige enigheten i punkt 16 registreres når motparten godtar den nye kravversjonen eller det nye svaret, eller når enigheten er gjort utenfor løsningen og lagt til som brev sendt utenfor løsningen. Løsningen har ingen egen handling for forslag og samtykke. Forhold: presiserer OV-U115 punkt 16.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Løsningen får en egen handling der en part foreslår å endre regelen og motparten samtykker, uten ny kravversjon. Akseptfristen, om forslaget binder, flere forslag samtidig, utført arbeid, rigg og drift og brevtekstene avgjøres før handlingen bygges.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U122"
+dato = 2026-12-13
+hvem = "oppdragsgiver"
+kilde = ["#2764"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 13.12 til oppdragsgiver av orkestratoren i tekst, etter vedtaksskillen, som spørsmål 1 i [spørsmålsfila](https://github.com/khjohns/endringsmeldinger/issues/2764#issuecomment-7674014253), med overskriften ordrett: «Et krav som legges til med en dato før datoen i påberopelsen». Bakgrunnen ordrett: «Totalentreprenøren kan legge til et krav om fristforlengelse eller vederlagsjustering som ble sendt utenfor løsningen, også et eldre krav sendt før det siste kravet i sporet. Det eldre kravet blir ikke gjeldende, men datoen regnes med når løsningen avgjør hvilket varsel som kom først (OV-U123 punkt 15, etter OV-U102). Er det ikke registrert et eget varsel med samme eller en tidligere dato, er det første fristkravet det første varselet løsningen kjenner etter punkt 33.4. Når varslingsplikten etter punkt 34.1.2 gjelder, er den første kravversjonen i vederlaget det første varselet etter punkt 34.1.2 (VS-U86 punkt 7–9). Et eget varsel kan ikke være oppgitt sendt før datoen totalentreprenøren har oppgitt i påberopelsen (VS-U58). Datokontrollene leser det samme første varselet som utledningen (VS-U117). En retting av datoen for et krav som er det første varselet, avvises etter D-7 i BF-50. Der står den som arbeidsvalg, men VS-U117 kan være belegget for den (se «Tolkningen» under).» Belegget i spørsmålet, ordrett: «VS-U58: «Et varsel om forholdet, etter punkt 32.2, 33.4, 34.1.2 eller 34.1.3, kan ikke være oppgitt sendt før datoen TE har oppgitt i grunnlagskravet: datoen pålegget ble mottatt, eller datoen TE ble klar over forholdet.»», «VS-U117: «Datokontrollene i VS-U58 og MM-U59 punkt 10 leser det samme første varselet som utledningen etter VS-U86 og VS-U98.»», «OV-U102, som punkt 15 viser til: «Løsningen regner med den når den avgjør hvilket varsel som kom først, som for det første kravet i sporet.»» og «MM-U63: «En rettet varseldato avvises når den er før datoen i påberopelsen av forholdet (VS-U58).»». OV-U123 punkt 15 i belegget, ordrett: «Et krav sendt før totalentreprenørens siste krav i sporet blir ikke gjeldende, men datoen det ble sendt, gjelder som datoen kravet i sporet først ble sendt, etter OV-U102.»'''
+valgt = "B"
+svar = '''
+Oppdragsgiver 13.12, ordrett: «1B, 2A, 3A». «1B» er alternativ B i spørsmål 1, det anbefalte. «2A» og «3A» gjelder ordlyd og står i [språkfila](../sprak.md).'''
+forhold = [{ art = "utvider", vedtak = "vs-u117" }, { art = "utvider", vedtak = "vs-u58" }]
+folge = '''
+Går lenger enn D-7 i [BF-50](../domenetabell/brukerforlop/BF-50.md). Bygges i #2764.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+anbefalt = true
+tekst = '''
+Et krav om fristforlengelse eller vederlagsjustering som legges til som sendt utenfor løsningen, i eller utenfor rekken av kravversjoner, kan ikke være oppgitt sendt før datoen totalentreprenøren har oppgitt i påberopelsen, også når kravet ikke er et varsel. Oppgir totalentreprenøren en tidligere dato, avvises kravet med en melding som nevner begge datoene. Samme dag godtas. Forhold: utvider VS-U117 og VS-U58 til hvert krav som legges til. Går lenger enn D-7 i BF-50.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Et krav om fristforlengelse eller vederlagsjustering som legges til som sendt utenfor løsningen, i eller utenfor rekken av kravversjoner, kan ikke være oppgitt sendt før datoen totalentreprenøren har oppgitt i påberopelsen, når kravet med den datoen blir det første varselet løsningen kjenner etter punkt 33.4, 34.1.2 eller 34.1.3 (VS-U86 punkt 7–9, OV-U123 punkt 15). Oppgir totalentreprenøren en tidligere dato, avvises kravet med en melding som nevner begge datoene. Samme dag godtas. Det er en kontroll av at totalentreprenørens egne datoer kan stemme, ikke en vurdering av om varselet kom i tide. Forhold: presiserer VS-U117 (ellers: utvider VS-U58). Gir D-7 i BF-50 et vedtak å vise til for en retting av kravdatoen.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Et krav som legges til, kontrolleres ikke mot datoen i påberopelsen. Datoen står som totalentreprenørens opplysning, og byggherren kan gjøre gjeldende at den er feil, i et svar eller et innlegg. D-7 i BF-50 blir stående, så en retting av kravdatoen til før datoen i påberopelsen avvises, mens et krav som legges til med den samme datoen, godtas. Forhold: snevrer inn VS-U117 til de egne varslene (ellers: presiserer VS-U58).'''
+forkastet = true
+
+[[gruppe.vedtak.sitat]]
+kilde = "hovedplanen"
+tekst = "Et varsel om forholdet, etter punkt 32.2, 33.4, 34.1.2 eller 34.1.3, kan ikke være oppgitt sendt før datoen TE har oppgitt i grunnlagskravet: datoen pålegget ble mottatt, eller datoen TE ble klar over forholdet."
+
+[[gruppe.vedtak.sitat]]
+kilde = "hovedplanen"
+tekst = "Datokontrollene i VS-U58 og MM-U59 punkt 10 leser det samme første varselet som utledningen etter VS-U86 og VS-U98."
+
+[[gruppe.vedtak.sitat]]
+kilde = "hovedplanen"
+tekst = "Løsningen regner med den når den avgjør hvilket varsel som kom først, som for det første kravet i sporet."
+
+[[gruppe.vedtak.sitat]]
+kilde = "hovedplanen"
+tekst = "En rettet varseldato avvises når den er før datoen i påberopelsen av forholdet (VS-U58)."
+
+[[gruppe.vedtak]]
+id = "LV-U103"
+dato = 2026-12-14
+hvem = "oppdragsgiver"
+kilde = ["#2937"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt 14.12 til oppdragsgiver av økta som bygger #2937, gjennom orkestratoren, som spørsmål 1 i [PR #2938](https://github.com/khjohns/endringsmeldinger/pull/2938), med bakgrunnen ordrett: «Kartlegging: kilden er `koe.kontraktsparter`, satt bare med driftsskriptet (`koe_drift.sett_kontraktsparter`, `server/registrering.ts`); visningen har ingen innstillingsside. Det frosne hodet (`BREVHODE` i `kjerne/format/format.ts`) har avsenderens navn og organisasjon; et nytt felt er format 4.» Spørsmålet ordrett: «Hvilke opplysninger om avsenderen fryses med brevet?»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 14.12, ordrett: «A, A, A». Svaret gjelder spørsmål 1–3 i rekkefølge ([#2937](https://github.com/khjohns/endringsmeldinger/issues/2937#issuecomment-7697265773)).'''
+forhold = [{ art = "presiserer", vedtak = "lv-u88" }, { art = "presiserer", vedtak = "lv-u25" }]
+folge = '''
+Etter svaret fryses de seks opplysningene om avsenderen med brevhodet når brevet sendes, og bunnteksten viser postadressen. Bygges i #2937.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Alle: organisasjonsnummer, forretningsadresse, postadresse, organisasjonsform, e-post og telefon. Bunnteksten viser bare postadressen til noe annet er avgjort. Da gjelder en senere utvidelse av bunnteksten også brev sendt fra nå, uten ny formatversjon.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Bare postadressen. En senere utvidelse krever nytt format og gjelder bare nye brev.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "LV-U104"
+dato = 2026-12-14
+hvem = "oppdragsgiver"
+kilde = ["#2937"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt 14.12 til oppdragsgiver av økta som bygger #2937, gjennom orkestratoren, som spørsmål 2 i [PR #2938](https://github.com/khjohns/endringsmeldinger/pull/2938), med samme bakgrunn som [LV-U103](#lv-u103). Spørsmålet ordrett: «Fryses mottakerens adresse?»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 14.12, ordrett: «A, A, A». Svaret gjelder spørsmål 1–3 i rekkefølge ([#2937](https://github.com/khjohns/endringsmeldinger/issues/2937#issuecomment-7697265773)).'''
+forhold = [{ art = "presiserer", vedtak = "lv-u88" }]
+folge = '''
+Bygges i #2937.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Nei. Hodet etter LV-U88 punkt 2 har mottakerens organisasjon og representant, ikke adresse. Opplysningene lagres for begge parter, men bare avsenderens fryses.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Ja, mottakerens postadresse fryses og vises i hodet.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "LV-U105"
+dato = 2026-12-14
+hvem = "oppdragsgiver"
+kilde = ["#2937"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt 14.12 til oppdragsgiver av økta som bygger #2937, gjennom orkestratoren, som spørsmål 3 i [PR #2938](https://github.com/khjohns/endringsmeldinger/pull/2938), med samme bakgrunn som [LV-U103](#lv-u103). Spørsmålet ordrett: «Hvor skrives opplysningene inn?»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 14.12, ordrett: «A, A, A». Svaret gjelder spørsmål 1–3 i rekkefølge ([#2937](https://github.com/khjohns/endringsmeldinger/issues/2937#issuecomment-7697265773)).'''
+forhold = [{ art = "presiserer", vedtak = "lv-u25" }]
+folge = '''
+Etter svaret føres opplysningene om partene med driftsskriptet. Bygges i #2937.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Med driftsskriptet, som partsnavnene, representantene og kopilisten i dag. Ingen ny inngang i appen.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Et skjema i visningen for prosjektadministratoren, med ny serverinngang. Større; eget issue.'''
 forkastet = true

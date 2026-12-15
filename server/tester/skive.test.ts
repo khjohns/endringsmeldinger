@@ -19,13 +19,20 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { lesSaken } from '../lager.ts';
 import { gjengirTro } from '../../kjerne/frosset/brevtekst.ts';
 import { forhaandsvis, forhaandsvistBrev } from '../../kjerne/kommandoer/skriving.ts';
-import { brevhodeI, lesJournal } from '../../kjerne/format/leser.ts';
+import {
+  brevhodeI,
+  kalenderdag,
+  lesJournal,
+  rammetekstI,
+  registrertDato,
+} from '../../kjerne/format/leser.ts';
+import { norskDato } from '../../kjerne/frosset/brevdeler.ts';
 import type { Avsnitt } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { brevdokument, gjengiOppdrag, OPPDRAGSFORMAT } from '../levering.ts';
 import { lesBrevPdf } from '../brevpdf.ts';
 import { kanonisk, sjekksum } from '../sjekksum.ts';
-import { sql } from './sqlserver.ts';
+import { sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { iTransaksjon } from './sqlserver_migrert.ts';
 import {
   catendaFra,
@@ -35,24 +42,13 @@ import {
   rydd,
   somJobbkjoerer,
   startServer,
-  TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
   brevgrunnlagFor,
+  PAABEROPELSE,
 } from './testbase.ts';
 
 const ENDRINGSORDRE = { hovedkategori: 'endring', underkategori: 'endringsordre' };
-const PAABEROPELSE = {
-  type: 'krav',
-  spor: 'forhold',
-  innhold: {
-    hovedkategori: 'endring',
-    underkategori: 'irregulaer_endring',
-    paalegg_mottatt: '2026-10-01',
-  },
-  // GR-U15: TEs varsel etter § 32.2 beskriver pålegget.
-  utdypning: 'Byggherren har pålagt en annen fundamentering.',
-};
 const VEDERLAGSKRAV = {
   type: 'krav',
   spor: 'vederlag',
@@ -73,7 +69,7 @@ interface Oppdragsrad {
   innhold_sha256: string;
 }
 
-describe.skipIf(!TESTBASE_URL)(
+describe.skipIf(!SQLSERVER_TILKOBLING)(
   'skiva: krav fra skjemaet til journalen og leveringsoppdraget',
   () => {
     let o: Oppsett;
@@ -166,7 +162,16 @@ describe.skipIf(!TESTBASE_URL)(
       const saksti = `/api/kjerne/saker/${sakId}`;
       const teKopi = [{ navn: 'Ada Li', organisasjon: 'Kontroll AS' }];
       const bhKopi = [{ navn: 'Mia Berg', organisasjon: 'Tilsyn AS' }];
-      const sett = (representant: string, kopi: typeof teKopi) =>
+      // LV-U103: driften fører opplysningene om partene, og de om avsenderen fryses med hodet.
+      const teOpplysninger = {
+        organisasjonsnummer: '987654321',
+        postadresse: { adresse: 'Postboks 9', postnummer: '0101', poststed: 'OSLO' },
+      };
+      const sett = (
+        representant: string,
+        kopi: typeof teKopi,
+        opplysninger: object = teOpplysninger
+      ) =>
         o.datalag.base.pool
           .request()
           .input('prosjekt', o.prosjekt.id)
@@ -181,6 +186,8 @@ describe.skipIf(!TESTBASE_URL)(
           .input('totalentreprenor_representant_stilling', 'Anleggsleder')
           .input('te_kopiliste', JSON.stringify(kopi))
           .input('bh_kopiliste', JSON.stringify(bhKopi))
+          .input('te_opplysninger', JSON.stringify(opplysninger))
+          .input('bh_opplysninger', '{"telefon":"21 80 21 80"}')
           .execute('koe_drift.sett_kontraktsparter');
 
       await sett('Per Vik', teKopi);
@@ -192,7 +199,19 @@ describe.skipIf(!TESTBASE_URL)(
           prosjektnavn: 'Testmiljøet',
           kontraktsnavn: 'Ombygging',
           websak_saksnummer: '26/0042',
-          avsender: { navn: 'Testbruker', organisasjon: 'Bygg AS' },
+          avsender: {
+            navn: 'Testbruker',
+            organisasjon: 'Bygg AS',
+            // LV-U103: serveren gir alle seks opplysningene, med null for dem som mangler.
+            opplysninger: {
+              organisasjonsnummer: '987654321',
+              organisasjonsform: null,
+              forretningsadresse: null,
+              postadresse: { adresse: 'Postboks 9', postnummer: '0101', poststed: 'OSLO' },
+              epost: null,
+              telefon: null,
+            },
+          },
           mottaker: { navn: 'Per Vik', stilling: 'Prosjektleder', organisasjon: 'Byggherre AS' },
           kopi: teKopi,
         };
@@ -208,11 +227,29 @@ describe.skipIf(!TESTBASE_URL)(
           rule: 'ANNEN_BREVTEKST',
           message: expect.stringContaining('Mottakerens navn'),
         });
+        // MM-U58, LV-U103: bare opplysningene om avsenderen avviker fra forhåndsvisningen.
+        const nyttVederlag = await laas(sakId, { expected_version: 2, kommando: VEDERLAGSKRAV });
+        await sett('Anne Mo', [], { postadresse: { adresse: 'Postboks 10', poststed: 'BERGEN' } });
+        const avvistForAvsenderen = await sendSom(sakId, nyttVederlag);
+        expect(avvistForAvsenderen.status).toBe(400);
+        expect(avvistForAvsenderen.kropp).toMatchObject({
+          rule: 'ANNEN_BREVTEKST',
+          message: expect.stringContaining('Opplysningene om avsenderen'),
+        });
         const naa = await hent(saksti);
-        expect(naa.kropp.brevhode).toMatchObject({ mottaker: { navn: 'Anne Mo' }, kopi: [] });
+        expect(naa.kropp.brevhode).toMatchObject({
+          avsender: {
+            opplysninger: {
+              organisasjonsnummer: null,
+              postadresse: { adresse: 'Postboks 10', postnummer: null, poststed: 'BERGEN' },
+            },
+          },
+          mottaker: { navn: 'Anne Mo' },
+          kopi: [],
+        });
         const bh = await hent(saksti, o.bh);
         expect(bh.kropp.brevhode).toMatchObject({
-          avsender: { organisasjon: 'Byggherre AS' },
+          avsender: { organisasjon: 'Byggherre AS', opplysninger: { telefon: '21 80 21 80' } },
           mottaker: { navn: 'Ola Mo', stilling: 'Anleggsleder', organisasjon: 'Bygg AS' },
           kopi: bhKopi,
         });
@@ -220,10 +257,20 @@ describe.skipIf(!TESTBASE_URL)(
         const journal = await journalen(sakId);
         expect(journal).toHaveLength(2);
         const rad = journal[1];
-        expect(brevhodeI(rad)).toEqual(kropp.brevhode);
+        expect(rad.format).toBe(4);
+        // LV-U103: journalen har opplysningene slik de var da brevet ble sendt.
+        expect(brevhodeI(rad)).toEqual(hode);
+        // LV-U100: ordene rundt brevteksten leses tilbake fra basen slik de ble frosset.
+        const ramme = rammetekstI(rad);
+        expect(ramme).toMatchObject({
+          mottaker: [{ tekst: 'Byggherre AS' }, { tekst: 'v/ Per Vik' }, { dempet: true }],
+          hilsen: 'Med vennlig hilsen',
+          underskrift: ['Testbruker'],
+          kopi: { verdier: ['Ada Li, Kontroll AS'] },
+        });
         expect(lesJournal(journal, KJERNE.leserformat)[1]).toMatchObject({
           art: 'dokument',
-          dokument: { brevhode: hode },
+          dokument: { brevhode: hode, rammetekst: ramme },
         });
         const { oppdrag } = await lesSaken(
           o.datalag.kjoeretid.pool,
@@ -235,9 +282,14 @@ describe.skipIf(!TESTBASE_URL)(
         const tekst = lesBrevPdf(pdf.innhold);
         expect(tekst).toContain('\nByggherre AS\nv/ Per Vik\nByggherren\n');
         expect(tekst).toMatch(/\nKopi:\nAda Li, Kontroll AS$/);
+        // LV-U103 og #2937: bunnteksten har den frosne postadressen, ikke den rettede.
+        const bunnteksten = lesBrevPdf(pdf.innhold, true);
+        expect(bunnteksten).toContain('Bygg AS\nPostboks 9\n0101 OSLO\n');
+        expect(bunnteksten).not.toContain('BERGEN');
       } finally {
         await o.datalag.base.pool.request().input('prosjekt', o.prosjekt.id).batch(`
           DELETE FROM koe.kopimottaker WHERE prosjekt_id = @prosjekt;
+          DELETE FROM koe.partsopplysninger WHERE prosjekt_id = @prosjekt;
           UPDATE koe.kontraktsparter
           SET byggherre_navn = N'Byggherren', totalentreprenor_navn = N'Totalentreprenøren',
               kontraktsnavn = NULL, websak_saksnummer = NULL,
@@ -245,6 +297,31 @@ describe.skipIf(!TESTBASE_URL)(
               totalentreprenor_representant_navn = NULL, totalentreprenor_representant_stilling = NULL
           WHERE prosjekt_id = @prosjekt;
         `);
+      }
+    });
+
+    // #2902, LV-U86 punkt 1 og DL-U3: brevets dato er dagen for sendingen, og sendingen er
+    // tidsstempelet basen gir. Appserverens klokke viser her dagen før.
+    it('brevets dato er dagen i basens klokke, også når appserverens klokke viser en annen dag (#2902)', async () => {
+      const appklokka = () => new Date(Date.now() - 86_400_000);
+      const annen = await startServer(o, { tidspunkt: appklokka });
+      try {
+        const sakId = await opprettKjernesak(o);
+        const sendt = await kall(annen.url, `/api/kjerne/saker/${sakId}/kommandoer`, {
+          bruker: o.te,
+          prosjektId: o.prosjekt.id,
+          kropp: await laas(sakId, { expected_version: 1, kommando: PAABEROPELSE }),
+        });
+        expect(sendt.status, JSON.stringify(sendt.kropp)).toBe(201);
+        const [, rad] = await journalen(sakId);
+        const dagen = kalenderdag(rad.tidsstempel)!;
+        expect(dagen).not.toBe(kalenderdag(appklokka().toISOString()));
+        expect(rammetekstI(rad)?.dato.verdier).toEqual([norskDato(rad.tidsstempel)]);
+        const dokument = lesJournal([rad], KJERNE.leserformat)[0];
+        if (dokument.art !== 'dokument') expect.fail('Forutsetning: raden er et dokument');
+        expect(registrertDato(dokument.dokument)).toBe(dagen);
+      } finally {
+        await annen.stopp();
       }
     });
 
@@ -315,9 +392,9 @@ describe.skipIf(!TESTBASE_URL)(
       // Journalen i basen: kjernens rader, med aktøren fra sesjonen.
       const journal = await journalen(sakId);
       expect(journal.map((r) => [r.versjon, r.event_type, r.format])).toEqual([
-        [1, 'sak_opprettet', 2],
-        [2, 'dokument_registrert', 2],
-        [3, 'dokument_registrert', 2],
+        [1, 'sak_opprettet', 4],
+        [2, 'dokument_registrert', 4],
+        [3, 'dokument_registrert', 4],
       ]);
       const [, g, v] = journal;
       expect(g.event_id).toBe(forhold.kropp.event_id);
@@ -439,7 +516,7 @@ describe.skipIf(!TESTBASE_URL)(
       expect(v).toMatch(/^Deres ref\.:\nVår ref\./m);
       // LV-U43: sakstittelen er navnet på forholdet i påberopelsen.
       // S3 i #1497: saken omtales med koden, ikke med saks-ID-en.
-      expect(g).toContain(`«Skiva» i sak KOE-${Number(loepenummer)}`);
+      expect(g).toContain(`sak KOE-${Number(loepenummer)} («Skiva»)`);
       expect(g).not.toContain(sakId);
       expect(g).toContain(PAABEROPELSE.utdypning);
       expect(v).toContain('125\u00a0000\u00a0kr');
@@ -587,7 +664,7 @@ describe.skipIf(!TESTBASE_URL)(
   }
 );
 
-describe.skipIf(!TESTBASE_URL)('koblingen slås av under skrivingen (#739 punkt 1)', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('koblingen slås av under skrivingen (#739 punkt 1)', () => {
   let o: Oppsett;
   beforeAll(async () => {
     o = await lagOppsett();

@@ -5,7 +5,7 @@
  * regelversjonen; innholdet står i brevet (KA-U10 (opphevet av MM-U50)).
  */
 
-import { opplistet, PARTEN, PARTENS } from '../frosset/ordlyd.ts';
+import { opplistet, PARTEN, PARTENS, stor } from '../frosset/ordlyd.ts';
 import {
   kontrollerKunnskapsdatoen,
   NYTTELAST_I_VEDERLAGET,
@@ -20,7 +20,7 @@ import { ELDRE_SVAR } from './forutsetninger.ts';
 import { datoEtterRettingene } from '../utledning/rettingen.ts';
 import { detSomRettes, type DetSomRettes } from './rettingen.ts';
 import { klarOverUtgiftene, norskDato } from '../frosset/brevdeler.ts';
-import { datoFor, dokumenterI, erRegistrert, kalenderdag } from '../format/leser.ts';
+import { datoFor, dokumenterI, kalenderdag } from '../format/leser.ts';
 import { erKalenderdato } from '../format/skjema.ts';
 import {
   BARE_LAGT_TIL,
@@ -41,15 +41,23 @@ import { avvikIResultatet, regnUtSvar, utenforOmfanget } from '../frosset/utregn
 
 import { svaretBlirEndringsordre } from '../frosset/frysing.ts';
 
+import { datoenSomGjelder } from '../utledning/dagene.ts';
 import {
-  datoenSomGjelder,
-  kravSomVarsler,
   kravversjonenPaaDagen,
-  rettedeBrev,
   sendtFoerGjeldendeSvar,
-  svarkjeden,
-  type Utledning,
-} from '../utledning/utled.ts';
+  varselEtter3412KrevesIkke,
+} from '../utledning/gjeldende.ts';
+import { svarkjeden } from '../utledning/kontroller.ts';
+import {
+  erGjeldendeRegistrering,
+  erRegistreringISaken,
+  gjeldendeRegistreringer,
+  rettedeBrev,
+} from '../utledning/registreringen.ts';
+import type { Utledning } from '../utledning/typer.ts';
+import { kravSomVarsler, varsleneOgsaaEtter3412 } from '../utledning/varslene.ts';
+import { sakenNaa } from '../utledning/rettingen.ts';
+import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import {
@@ -188,8 +196,9 @@ function kontrollerSvar(
         krav,
         paaberopelse,
         foresporsel: foresporselForFristsvar(u),
-        // VS-U80, VS-U81: innsigelsene fra svarene før, som i frysingen (OV-U104).
-        staar: s.spor === 'vederlag' ? innsigelseneFoer(p, 'vederlag') : [],
+        // VS-U80, VS-U81, VS-U119: innsigelsene fra svarene før, som i frysingen (OV-U104).
+        staar: innsigelseneFoer(p, s.spor),
+        lagtTil: sendt !== null,
       },
       regler
     );
@@ -249,6 +258,24 @@ function kontrollerSvaretPaaVarselet(
 }
 
 /**
+ * VS-U110: avvisningen når ingen av standpunktene i svarene på varselet sier noe om varselet.
+ * Felles for sendingen (`medSvarPaaVarsler`) og utkastflaten (`lagForVarselsvaret`), så
+ * predikatet, terskelen og teksten har ett hjem (#2821).
+ */
+export function utenInnsigelseAvvisning(
+  svarene: readonly { spor: Spor; standpunkter: Standpunkt[] }[],
+  p: SakenPaaDagen
+): Avvisning | null {
+  return svarene.length &&
+    !svarene.some((x) => x.standpunkter.some((st) => sierNoeOmVarselet(st, x.spor, p)))
+    ? avvis(
+        'INGEN_INNSIGELSE',
+        'Svaret på varselet sier ikke noe ut over at varselet kom i tide. Har byggherren ingen innsigelse mot varselet, trenger byggherren ikke svare.'
+      )
+    : null;
+}
+
+/**
  * VS-U110: standpunktene i svarene på et varsel i kommandoen, slik `svarstandpunkter` lagrer dem.
  * `utenInnsigelse` avviser kommandoen når ingen av dem sier noe om varselet. Det avgjøres for
  * svarene i brevet samlet.
@@ -261,13 +288,7 @@ function medSvarPaaVarsler(svarstandpunkter: Svarstandpunkter) {
     return standpunkter;
   };
   const utenInnsigelse = (p: SakenPaaDagen): Avvisning | null =>
-    svarene.length &&
-    !svarene.some((x) => x.standpunkter.some((st) => sierNoeOmVarselet(st, x.spor, p)))
-      ? avvis(
-          'INGEN_INNSIGELSE',
-          'Svaret på varselet sier ikke noe ut over at varselet kom i tide. Har byggherren ingen innsigelse mot varselet, trenger byggherren ikke svare.'
-        )
-      : null;
+    utenInnsigelseAvvisning(svarene, p);
   return { kontroll, utenInnsigelse };
 }
 
@@ -275,8 +296,9 @@ function medSvarPaaVarsler(svarstandpunkter: Svarstandpunkter) {
  * VS-U110: standpunktet i svaret på varselet som gjør at svaret kan sendes. Det er en påberopelse av
  * at varselet kom for sent, en oppgivelse av en påberopelse fra før, eller standpunktet til
  * justeringen etter § 34.3.3. «I tide» uten påberopelse før står ikke i brevet (VS-U108).
+ * Eksportert for utkastflaten (`lag.ts`): den leser VS-U110-avvisningen før brevet lages.
  */
-function sierNoeOmVarselet(st: Standpunkt, spor: Spor, p: SakenPaaDagen): boolean {
+export function sierNoeOmVarselet(st: Standpunkt, spor: Spor, p: SakenPaaDagen): boolean {
   if (st.art === 'justering') return true;
   if (st.art !== 'rettidighet') return false;
   if (!st.iTide) return true;
@@ -307,6 +329,15 @@ const erVarselOmForholdet = (hjemmel: string): hjemmel is VarselOmForholdet =>
   (VARSLER_OM_FORHOLDET as readonly string[]).includes(hjemmel);
 
 /**
+ * VS-U58 og VS-U98: varselet kontrolleres mot datoen i påberopelsen. Det gjelder varslene om
+ * forholdet, og et varsel etter § 34.3.3 første ledd eller § 34.4 når det også regnes som varsel
+ * etter § 34.1.2, også når det ikke er det første (VS-U117, VS-U118).
+ */
+const kontrolleresMotPaaberopelsen = (hjemmel: Varselhjemmel, u: Utledning): boolean =>
+  erVarselOmForholdet(hjemmel) ||
+  (varslerOgsaaEtter3412(hjemmel) && !varselEtter3412KrevesIkke(sakenNaa(u)));
+
+/**
  * Det som hindrer et varsel etter `hjemmel` lagt til med datoen `sendt`, eller `null`: varselet
  * etter § 32.2 før påberopelsen (VS-U38–VS-U40), og et varsel om forholdet ikke før datoen i
  * påberopelsen (VS-U58). Tilbudet av varselet leser det samme (G-1 i BF-49, INV-MM-1).
@@ -319,7 +350,9 @@ export function varseletsDato(
 ): Avvisning | null {
   return (
     (hjemmel === '32.2' ? varseletEtter322(sendt, u, regler) : null) ??
-    (erVarselOmForholdet(hjemmel) ? varseletFoerGrunnlagsdatoen(hjemmel, sendt, u) : null)
+    (kontrolleresMotPaaberopelsen(hjemmel, u)
+      ? varseletFoerGrunnlagsdatoen(hjemmel, sendt, u)
+      : null)
   );
 }
 
@@ -340,37 +373,69 @@ function grunnlagsdatoen(u: Utledning): { felt: OppgittDatofelt; dag: string } |
  * godtas. Mangler en av datoene, eller kan den ikke leses, kontrolleres ingenting.
  */
 function varseletFoerGrunnlagsdatoen(
-  hjemmel: VarselOmForholdet,
+  hjemmel: Varselhjemmel,
   sendt: unknown,
   u: Utledning
 ): Avvisning | null {
+  const foer = foerDatoenIPaaberopelsen(sendt, u);
+  return foer === null
+    ? null
+    : avvis(
+        'VARSEL_FOER_GRUNNLAGSDATOEN',
+        `Varselet etter punkt ${hjemmel} er oppgitt sendt ${norskDato(foer.sendt)}, før datoen ${DATOEN_GJELDER[foer.felt]}, ${norskDato(foer.dag)}, slik totalentreprenøren har oppgitt den i påberopelsen.`
+      );
+}
+
+/**
+ * Datoen i påberopelsen når dagen `sendt` er før den, ellers `null`. Et krav i fristen eller
+ * vederlaget (VS-U122) og en påberopelse (#2926) lagt til kan ikke være sendt før den.
+ */
+export function foerDatoenIPaaberopelsen(
+  sendt: unknown,
+  u: Utledning
+): { felt: OppgittDatofelt; dag: string; sendt: string } | null {
   const grunnlag = grunnlagsdatoen(u);
+  if (grunnlag === null) return null;
   const dag = typeof sendt === 'string' ? kalenderdag(sendt) : null;
-  if (grunnlag === null || dag === null || dag >= grunnlag.dag) return null;
-  return avvis(
-    'VARSEL_FOER_GRUNNLAGSDATOEN',
-    `Varselet etter punkt ${hjemmel} er oppgitt sendt ${norskDato(dag)}, før datoen ${DATOEN_GJELDER[grunnlag.felt]}, ${norskDato(grunnlag.dag)}, slik totalentreprenøren har oppgitt den i påberopelsen.`
-  );
+  if (dag === null || dag >= grunnlag.dag) return null;
+  return { ...grunnlag, sendt: dag };
+}
+
+/** VS-U122: et krav i fristen eller vederlaget lagt til er ikke oppgitt sendt før datoen i påberopelsen. */
+function kravetsDato(spor: Spor, sendt: string, u: Utledning): Avvisning | null {
+  if (spor === 'forhold') return null;
+  const foer = foerDatoenIPaaberopelsen(sendt, u);
+  return foer === null
+    ? null
+    : avvis(
+        'KRAV_FOER_GRUNNLAGSDATOEN',
+        `${stor(DET_SOM_RETTES[spor])} er oppgitt sendt ${norskDato(foer.sendt)}, før datoen ${DATOEN_GJELDER[foer.felt]}, ${norskDato(foer.dag)}, slik totalentreprenøren har oppgitt den i påberopelsen. Er datoen i påberopelsen feil, korrigerer du den før du legger til kravet.`
+      );
 }
 
 /**
  * VS-U60 og VS-U66: det egne varselet etter hjemmelen og kravene som kan være det første varselet
- * løsningen kjenner (VS-U86 punkt 6–9, OV-U102). Ulikt `varseletForNyttSvar` gir den begge, og kalleren
- * bruker det tidligste.
+ * løsningen kjenner (VS-U86 punkt 6–9, OV-U102). Etter § 34.1.2 er varslene etter VS-U98 med, som
+ * i utledningen (`varsleneOgsaaEtter3412`, VS-U117). Ulikt `varseletForNyttSvar` gir
+ * den alle, og kalleren bruker det tidligste.
  */
 function varslerOmForholdet(
   hjemmel: VarselOmForholdet,
   u: Utledning,
   regler: Regelsett
-): Pick<Krav, 'id' | 'dokument'>[] {
+): { varsler: Pick<Krav, 'id' | 'dokument'>[]; krav: readonly Krav[] } {
   const s = u.spor[VARSELSPOR[hjemmel]];
   const krav = hjemmelenGjelder(hjemmel, u.spor.forhold.gjeldendeKrav, regler)
     ? kravSomVarsler(hjemmel, s, () => true)
     : [];
-  return [s.varsler[hjemmel], ...krav].filter((v) => v !== undefined);
+  const ogsaa = hjemmel === '34.1.2' ? varsleneOgsaaEtter3412(sakenNaa(u)) : [];
+  return { varsler: [s.varsler[hjemmel], ...ogsaa].filter((v) => v !== undefined), krav };
 }
 
-/** VS-U59, VS-U60 og VS-U66: det tidligste varselet om forholdet etter hver hjemmel. */
+/**
+ * VS-U59, VS-U60 og VS-U66: det tidligste varselet om forholdet etter hver hjemmel, og det
+ * tidligste kravet i fristen og vederlaget (VS-U122).
+ */
 function korrigeringEtterVarslene(
   k: Extract<Kommando, { type: 'korrigering' }>,
   u: Utledning,
@@ -380,7 +445,8 @@ function korrigeringEtterVarslene(
   const ny = kalenderdag(dato);
   if (ny === null) return null;
   for (const hjemmel of VARSLER_OM_FORHOLDET) {
-    const [sendt = null] = varslerOmForholdet(hjemmel, u, regler)
+    const { varsler, krav } = varslerOmForholdet(hjemmel, u, regler);
+    const [sendt = null] = [...varsler, ...krav]
       .map((v) => datoenSomGjelder(u, v))
       .filter((d) => d !== null)
       .sort();
@@ -388,6 +454,19 @@ function korrigeringEtterVarslene(
       return avvis(
         'VARSEL_FOER_GRUNNLAGSDATOEN',
         `Korrigeringen oppgir at ${DATOEN_GJELDER[felt]} ${norskDato(ny)}, etter at varselet etter punkt ${hjemmel} ble sendt ${norskDato(sendt)}.`
+      );
+  }
+  // VS-U122 og svaret 13.12 i #2764: også et krav som ikke er et varsel.
+  for (const spor of ['frist', 'vederlag'] as const) {
+    const { krav, kravUtenforRekken } = u.spor[spor];
+    const [sendt = null] = [...krav, ...kravUtenforRekken]
+      .map((x) => datoenSomGjelder(u, x))
+      .filter((d) => d !== null)
+      .sort();
+    if (sendt !== null && ny > sendt)
+      return avvis(
+        'KRAV_FOER_GRUNNLAGSDATOEN',
+        `Korrigeringen oppgir at ${DATOEN_GJELDER[felt]} ${norskDato(ny)}, etter at ${DET_SOM_RETTES[spor]} ble sendt ${norskDato(sendt)}.`
       );
   }
   return null;
@@ -405,8 +484,8 @@ const detSomRettesHeter = (d: DetSomRettes): string =>
 /**
  * D-7 i BF-50: rettingen av datoen avvises når datoen er den som gjelder, når en varseldato for
  * et varsel om forholdet er før datoen i påberopelsen (MM-U63, VS-U58), og når varselet etter
- * § 32.2 da blir senere enn påberopelsen (VS-U38). Arbeidsvalget i D-7:
- * det samme gjelder en kravdato for et krav som er det første varselet løsningen kjenner (VS-U86).
+ * § 32.2 da blir senere enn påberopelsen (VS-U38). En kravdato før datoen i påberopelsen avvises
+ * som når kravet legges til (VS-U122, #2926).
  * Datoen etter brevets dato avvises i `oppgittDatoEtterBrevet`.
  */
 function kontrollerRettingen(
@@ -431,7 +510,7 @@ function kontrollerRettingen(
       `Datoen som gjelder for ${hva}, er alt ${norskDato(ny)}. Rettingen må oppgi en annen dato.`
     );
   if (d.art === 'varsel')
-    return erVarselOmForholdet(d.hjemmel)
+    return kontrolleresMotPaaberopelsen(d.hjemmel, u)
       ? (varseletFoerGrunnlagsdatoen(d.hjemmel, ny, u) ??
           (d.hjemmel === '32.2' ? varseletEtter322(ny, u, regler) : null))
       : null;
@@ -443,17 +522,13 @@ function kontrollerRettingen(
       'VARSEL_ETTER_PAABEROPELSEN',
       `Den nye datoen for ${hva}, ${norskDato(ny)}, er før varselet etter punkt 32.2, som er oppgitt sendt ${norskDato(varslet)}. Varselet kan ikke være sendt etter påberopelsen.`
     );
-  const grunnlag = grunnlagsdatoen(u);
-  if (grunnlag === null || ny >= grunnlag.dag) return null;
-  const varsler = VARSLER_OM_FORHOLDET.find((h) =>
-    varslerOmForholdet(h, u, regler).some((v) => v.id === d.element.id)
-  );
-  return varsler
-    ? avvis(
-        'VARSEL_FOER_GRUNNLAGSDATOEN',
-        `Den nye datoen for ${hva}, ${norskDato(ny)}, er før datoen ${DATOEN_GJELDER[grunnlag.felt]}, ${norskDato(grunnlag.dag)}, slik totalentreprenøren har oppgitt den i påberopelsen. Kravet er det første varselet etter punkt ${varsler} løsningen kjenner.`
-      )
-    : null;
+  const foer = foerDatoenIPaaberopelsen(ny, u);
+  return foer === null
+    ? null
+    : avvis(
+        'KRAV_FOER_GRUNNLAGSDATOEN',
+        `Den nye datoen for ${hva}, ${norskDato(ny)}, er før datoen ${DATOEN_GJELDER[foer.felt]}, ${norskDato(foer.dag)}, slik totalentreprenøren har oppgitt den i påberopelsen.`
+      );
 }
 
 export type OppgittDato = {
@@ -508,8 +583,8 @@ export function oppgittDatoEtterBrevet(k: Kommando, brevetsDato: string): Avvisn
   // Kartleggingen i #1045: datoen et brev registrert som dokumentasjon ble sendt, er ikke
   // etter dagen det registreres, etter mønsteret i VS-U26.
   if (k.type === 'registrert_brev') {
-    const dag = kalenderdag(k.sendt);
-    return dag !== null && dag > brevetsDato
+    const dag = dagenEtter(k.sendt, brevetsDato);
+    return dag !== null
       ? avvis(
           'DATO_ETTER_BREVET',
           `Brevet er oppgitt sendt ${norskDato(dag)}, etter dagen det registreres, ${norskDato(brevetsDato)}.`
@@ -519,9 +594,8 @@ export function oppgittDatoEtterBrevet(k: Kommando, brevetsDato: string): Avvisn
   const kunnskapsdato = kunnskapsdatoEtterBrevet(k, brevetsDato);
   if (kunnskapsdato) return kunnskapsdato;
   for (const oppgitt of oppgittDatoI(k)) {
-    // #766: en dato som ikke kan tolkes, kontrolleres ikke her, som når den mangler (KA-U38).
-    const dag = typeof oppgitt.dato === 'string' ? kalenderdag(oppgitt.dato) : null;
-    if (dag !== null && dag > brevetsDato)
+    const dag = dagenEtter(oppgitt.dato, brevetsDato);
+    if (dag !== null)
       return avvis(
         'DATO_ETTER_BREVET',
         `${oppgitt.av} har oppgitt at ${oppgitt.gjelder} ${norskDato(dag)}, etter brevets dato ${norskDato(brevetsDato)}.`
@@ -531,16 +605,26 @@ export function oppgittDatoEtterBrevet(k: Kommando, brevetsDato: string): Avvisn
 }
 
 /**
+ * Dagen `dato` gjelder, når den er etter `dag`, ellers `null`. Dagene sammenliknes som
+ * kalenderdager, og en dato som ikke kan leses, sperrer ikke, som når den mangler (KA-U38, #766).
+ */
+function dagenEtter(dato: unknown, dag: string): string | null {
+  const dagen = typeof dato === 'string' ? kalenderdag(dato) : null;
+  return dagen !== null && dagen > dag ? dagen : null;
+}
+
+/**
  * VS-U83 (VS-U86 punkt 12a): kunnskapsdatoen etter § 34.1.3 er ikke senere enn datoen brevet med
  * opplysningen er sendt: for et brev fra løsningen brevets dato, og for korrespondanse datoen den
  * som legger den til, oppgir at den ble sendt. Andre datoer i saken sperrer ikke.
+ * Eksportert slik at varslingsskjemaet leser samme predikat med datoen det sender (#2821).
  */
-function kunnskapsdatoEtterBrevet(k: Kommando, brevetsDato: string): Avvisning | null {
-  const oppgitt = kunnskapsdatoIKommandoen(k);
-  const dag = oppgitt === undefined ? null : kalenderdag(oppgitt);
+export function kunnskapsdatoEtterBrevet(k: Kommando, brevetsDato: string): Avvisning | null {
   const lagtTil = k.type === 'varsel' || erRegistrering(k);
   const sendt = lagtTil ? kalenderdag(k.sendt) : brevetsDato;
-  if (dag === null || sendt === null || dag <= sendt) return null;
+  if (sendt === null) return null;
+  const dag = dagenEtter(kunnskapsdatoIKommandoen(k), sendt);
+  if (dag === null) return null;
   return avvis(
     'DATO_ETTER_BREVET',
     `Totalentreprenøren har oppgitt ${klarOverUtgiftene(dag)}, etter datoen brevet ${lagtTil ? 'ble sendt' : 'sendes'}, ${norskDato(sendt)}.`
@@ -639,9 +723,7 @@ function sammeKorrespondansen(
   avsender: Part,
   u: Utledning
 ): Avvisning | null {
-  const d = [...dokumenterI(u.journal)].find(
-    (x) => x.id === motpartens && erRegistrert(x.opplysninger) && !x.ikkeISaken
-  );
+  const d = [...dokumenterI(u.journal)].find((x) => x.id === motpartens && erRegistreringISaken(x));
   if (!d)
     return avvis(
       'INGEN_KORRESPONDANSE',
@@ -652,7 +734,7 @@ function sammeKorrespondansen(
       'FEIL_PART',
       `Korrespondansen er lagt til av ${PARTEN[part]}. Er registreringen feil, legges korrespondansen til på nytt med henvisning til den som skal rettes.`
     );
-  if (u.registrerteBrev.find((b) => b.dokument === d.id)?.rettetAv)
+  if (!erGjeldendeRegistrering(d, rettedeBrev(u.registrerteBrev)))
     return avvis(
       'REGISTRERINGEN_ER_RETTET',
       'Registreringen er rettet. Vis til den siste registreringen av korrespondansen.'
@@ -670,13 +752,7 @@ function sammeKorrespondansen(
  * Skjemaet tilbyr de samme.
  */
 export function korrespondansenFraByggherren(u: Utledning): Dokument[] {
-  return [...dokumenterI(u.journal)].filter(
-    (d) =>
-      erRegistrert(d.opplysninger) &&
-      !d.ikkeISaken &&
-      d.avsender === 'BH' &&
-      !u.registrerteBrev.find((b) => b.dokument === d.id)?.rettetAv
-  );
+  return gjeldendeRegistreringer(u).filter((d) => d.avsender === 'BH');
 }
 
 /**
@@ -714,7 +790,7 @@ function svaretUtenforLoesningen(
   if ('dato' in svaret && !svaret.identifikasjon.trim())
     return avvis('UGYLDIG_FORM', 'Identifikasjonen av dokumentet med svaret er tom.');
   if ('dato' in svaret)
-    return erKalenderdato(svaret.dato) && svaret.dato <= brevetsDato
+    return erKalenderdato(svaret.dato) && dagenEtter(svaret.dato, brevetsDato) === null
       ? null
       : avvis(
           'UGYLDIG_DATO',
@@ -750,9 +826,10 @@ function henvisningenIInnlegget(gjelder: string, u: Utledning): Avvisning | null
  */
 function endringsordren(
   svar: readonly Svarutkast[],
-  u: Utledning,
+  p: SakenPaaDagen,
   regler: Regelsett
 ): Avvisning | null {
+  const u = p.saken;
   const s = svar.find((x) => x.spor === 'forhold');
   if (!s) return null;
   if (u.registrerteBrev.some((b) => b.dokument === s.gjelder))
@@ -761,10 +838,11 @@ function endringsordren(
       'Endringsordren kan ikke legges til som svar på et krav som står som dokumentasjon. Totalentreprenøren må ha sendt kravet fra løsningen eller lagt det til som krav. Brevet kan legges til som dokumentasjon.'
     );
   const krav = u.spor.forhold.krav.find((x) => x.id === s.gjelder);
-  if (krav && !svaretBlirEndringsordre(s.vurderinger, kategori(krav), regler))
+  const foer = innsigelseneFoer(p, 'forhold');
+  if (krav && !svaretBlirEndringsordre(s.vurderinger, kategori(krav), regler, foer, p.dag !== null))
     return avvis(
       'UGYLDIG_VURDERING',
-      'Svaret er ikke en endringsordre etter punkt 31.3: byggherren må godkjenne forholdet uten å påberope preklusjon, og forholdet må være i en underkategori der punkt 32.2 gjelder.'
+      'Svaret er ikke en endringsordre etter punkt 31.3: byggherren må godkjenne forholdet uten å påberope preklusjon, heller ikke med en innsigelse fra et svar før som svaret leses med, og forholdet må være i en underkategori der punkt 32.2 gjelder.'
     );
   return null;
 }
@@ -783,136 +861,18 @@ export function nyttelastkontroll(
   brevetsDato: string,
   utdypningKreves = true
 ): Avvisning | null {
-  const { saken: u, dag: sendt } = p;
-  // D-13 i BF-49, OV-U123 punkt 23: et krav, svar, aksept eller varsel lagt til retter
-  // dokumentasjonen fra samme side, som en ny registrering som dokumentasjon (OV-U17).
-  if ((erRegistrering(k) || k.type === 'varsel') && k.retter !== undefined) {
-    const hinder = retting(k.retter, part, u);
-    if (hinder) return hinder;
-  }
-  if (
-    (erRegistrering(k) || k.type === 'varsel' || k.type === 'registrert_brev') &&
-    k.samme_korrespondanse !== undefined
-  ) {
-    const avsender = k.type === 'registrert_brev' ? (k.avsender ?? part) : part;
-    const hinder = sammeKorrespondansen(k.samme_korrespondanse, part, avsender, u);
-    if (hinder) return hinder;
-  }
-  if (k.type === 'brev' || k.type === 'revisjon') {
-    const hinder = svaretUtenforLoesningen(k, u, sendt, brevetsDato, utdypningKreves);
-    if (hinder) return hinder;
-  }
-  if ((k.type === 'brev' || k.type === 'revisjon') && k.endringsordre) {
-    const hinder = endringsordren([k.svar].flat(), u, regler);
-    if (hinder) return hinder;
-  }
+  const felles = fellesHindre(k, part, p, regler, brevetsDato, utdypningKreves);
+  if (felles) return felles;
+  const u = p.saken;
   switch (k.type) {
-    case 'krav': {
-      const sperre = nyttelastI(k.spor).kravsperre(k, p, sendt ?? brevetsDato);
-      if (sperre) return sperre;
-      const utdypning = utdypningKreves ? kravetsUtdypning(k, regler) : null;
-      if (utdypning) return utdypning;
-      if (k.spor !== 'frist' || !k.varsel) return null;
-      // VS-U58.
-      const foer = varseletFoerGrunnlagsdatoen('33.4', k.varsel.sendt, u);
-      if (foer) return foer;
-      const varsel = u.spor.frist.varsler['33.4'];
-      // VS-U34: uten varselet i saken skrives det som et eget brev før kravet (`medVarselet` i
-      // fristen). Er varselet registrert, kreves bare samme dato (SK-12; arbeidsvalget i #909),
-      // og typen, sendemåten, beskrivelsen og henvisningen etter OV-U131 står i det registrerte
-      // brevet.
-      if (!varsel) return null;
-      const oppgitt = (
-        ['korrespondansetype', 'sendemaate', 'beskrivelse', 'samme_korrespondanse'] as const
-      ).filter((felt) => k.varsel![felt] !== undefined);
-      if (oppgitt.length)
-        return avvis(
-          'VARSEL_REGISTRERT',
-          `Varselet etter punkt 33.4 står alt i saken, så kravet kan bare oppgi datoen for det. Fjern ${opplistet(oppgitt.map((f) => BARE_LAGT_TIL[f]))}.`
-        );
-      const varseletSendt = datoFor(
-        varsel,
-        'sendt',
-        u.opplysninger.map((o) => o.opplysning)
-      );
-      // SK-12, VS-U15: et varsel uten sendedato, som et varsel sendt fra appen med serverens
-      // dato, får ingen dato fra kravet.
-      if (varseletSendt === undefined)
-        return avvis(
-          'VARSEL_REGISTRERT',
-          'Varselet er sendt herfra eller registrert uten dato for sendingen, og kravet kan ikke oppgi en.'
-        );
-      const registrert = kalenderdag(varseletSendt.dato);
-      if (registrert === null)
-        return avvis(
-          'VARSEL_REGISTRERT',
-          'Datoen varselet er registrert med, kan ikke leses som en dato, så kravet kan ikke kontrolleres mot den.'
-        );
-      // SK-12: et registrert varsel beholder datoen det fikk første gang (rad KA-19). LV-U83: «en
-      // annen dato» er en annen enn datoen som gjelder etter en retting (MM-U59 punkt 19).
-      return datoEtterRettingene(u.rettinger, varsel.id, registrert) === kalenderdag(k.varsel.sendt)
-        ? null
-        : avvis(
-            'VARSEL_REGISTRERT',
-            'Varselet er registrert med en annen dato og kan ikke flyttes.'
-          );
-    }
-    case 'brev': {
-      // #2451, VS-U96 punkt 33.
-      if (
-        k.svar.some((s) => k.svar.some((x) => x !== s && x.spor === s.spor) && !svaretsVarsel(p, s))
-      )
-        return avvis(
-          'FEIL_KRAVREFERANSE',
-          'To svar i samme spor i ett brev må gjelde hvert sitt varsel som står alene.'
-        );
-      const paaVarsler = medSvarPaaVarsler(svarstandpunkter);
-      for (const s of k.svar) {
-        const a = kontrollerSvar(s, p, regler, paaVarsler.kontroll, utdypningKreves);
-        if (a) return a;
-      }
-      return paaVarsler.utenInnsigelse(p);
-    }
-    case 'revisjon': {
-      const sporet = u.spor[k.svar.spor];
-      // VS-U77 punkt 33: det nye svaret på et varsel erstatter det forrige på samme varsel.
-      // VS-U96 punkt 33 og 38: svarene bare på varselet er én kjede på tvers av kravversjonene.
-      const kjeden = svarkjeden({ ...k.svar, bareVarselet: k.svar.bare_varselet === true });
-      const forrige = svaretsVarsel(p, k.svar)
-        ? sporet.svarPaaVarsler.filter((x) => svarkjeden(x) === kjeden).at(-1)
-        : sporet.gjeldendeSvar;
-      if (k.erstatter !== forrige?.id)
-        return avvis('FEIL_SVARREFERANSE', 'Svaret er endret eller gjelder et tidligere krav.');
-      if (!k.svar.bare_varselet && k.svar.gjelder !== forrige.gjelder)
-        return avvis(
-          'FEIL_SVARREFERANSE',
-          'Revisjonen gjelder en annen versjon av kravet enn svaret den erstatter.'
-        );
-      const paaVarsler = medSvarPaaVarsler(svarstandpunkter);
-      return (
-        kontrollerSvar(k.svar, p, regler, paaVarsler.kontroll, utdypningKreves) ??
-        paaVarsler.utenInnsigelse(p)
-      );
-    }
-    case 'aksept': {
-      // KA-U1, KT-U1: aksepten gjelder sporets gjeldende svar. En aksept som legges til, gjelder
-      // svaret som var gjeldende da den ble sendt, og det prøver utledningen (OV-U98).
-      // OV-U103: også et svar sendt før byggherrens gjeldende svar.
-      const svaretFinnes = u.svar[k.svar]?.svar.spor === k.spor;
-      if (k.sendt !== undefined ? !svaretFinnes : k.svar !== u.spor[k.spor].gjeldendeSvar?.id)
-        return avvis(
-          'IKKE_GJELDENDE_SVAR',
-          svaretFinnes
-            ? ELDRE_SVAR
-            : 'Aksepten gjelder ikke et svar byggherren har sendt på kravet.'
-        );
-      if (k.regelversjon !== regler.versjon)
-        return avvis(
-          'ANNEN_REGELVERSJON',
-          `Aksepten er forhåndsvist med regelversjon ${k.regelversjon}, serveren bruker ${regler.versjon}. Last inn saken på nytt.`
-        );
-      return null;
-    }
+    case 'krav':
+      return kravetsNyttelast(k, p, regler, brevetsDato, utdypningKreves);
+    case 'brev':
+      return svarbrevet(k, p, regler, svarstandpunkter, utdypningKreves);
+    case 'revisjon':
+      return revisjonen(k, p, regler, svarstandpunkter, utdypningKreves);
+    case 'aksept':
+      return aksepten(k, u, regler);
     case 'registrert_brev':
       // D-12 i BF-49, svaret 27.11 i #807: det var ikke noe skjema å avbryte for motpartens brev.
       if (k.ikke_fylt_ut !== undefined && k.avsender !== undefined && k.avsender !== part)
@@ -944,4 +904,176 @@ export function nyttelastkontroll(
     case 'retting':
       return kontrollerRettingen(k, u, regler);
   }
+}
+
+/** Hindrene som gjelder flere kommandotyper, i rekkefølgen `nyttelastkontroll` prøver dem. */
+function fellesHindre(
+  k: Kommando,
+  part: Part,
+  p: SakenPaaDagen,
+  regler: Regelsett,
+  brevetsDato: string,
+  utdypningKreves: boolean
+): Avvisning | null {
+  const { saken: u, dag: sendt } = p;
+  // D-13 i BF-49, OV-U123 punkt 23: et krav, svar, aksept eller varsel lagt til retter
+  // dokumentasjonen fra samme side, som en ny registrering som dokumentasjon (OV-U17).
+  if ((erRegistrering(k) || k.type === 'varsel') && k.retter !== undefined) {
+    const hinder = retting(k.retter, part, u);
+    if (hinder) return hinder;
+  }
+  if (
+    (erRegistrering(k) || k.type === 'varsel' || k.type === 'registrert_brev') &&
+    k.samme_korrespondanse !== undefined
+  ) {
+    const avsender = k.type === 'registrert_brev' ? (k.avsender ?? part) : part;
+    const hinder = sammeKorrespondansen(k.samme_korrespondanse, part, avsender, u);
+    if (hinder) return hinder;
+  }
+  if (k.type === 'brev' || k.type === 'revisjon') {
+    const hinder = svaretUtenforLoesningen(k, u, sendt, brevetsDato, utdypningKreves);
+    if (hinder) return hinder;
+  }
+  if ((k.type === 'brev' || k.type === 'revisjon') && k.endringsordre) {
+    const hinder = endringsordren([k.svar].flat(), p, regler);
+    if (hinder) return hinder;
+  }
+  return null;
+}
+
+function kravetsNyttelast(
+  k: Extract<Kommando, { type: 'krav' }>,
+  p: SakenPaaDagen,
+  regler: Regelsett,
+  brevetsDato: string,
+  utdypningKreves: boolean
+): Avvisning | null {
+  const { saken: u, dag: sendt } = p;
+  const sperre = nyttelastI(k.spor).kravsperre(k, p, sendt ?? brevetsDato);
+  if (sperre) return sperre;
+  const foerGrunnlaget = erRegistrering(k) ? kravetsDato(k.spor, k.sendt, u) : null;
+  if (foerGrunnlaget) return foerGrunnlaget;
+  const utdypning = utdypningKreves ? kravetsUtdypning(k, regler) : null;
+  if (utdypning) return utdypning;
+  if (k.spor !== 'frist' || !k.varsel) return null;
+  // VS-U58.
+  const foer = varseletFoerGrunnlagsdatoen('33.4', k.varsel.sendt, u);
+  if (foer) return foer;
+  return fristvarseletVedKravet(k, u);
+}
+
+/**
+ * VS-U34: uten varselet i saken skrives det som et eget brev før kravet (`medVarselet` i
+ * fristen). Er varselet registrert, kreves bare samme dato (SK-12; arbeidsvalget i #909),
+ * og typen, sendemåten, beskrivelsen og henvisningen etter OV-U131 står i det registrerte
+ * brevet.
+ */
+function fristvarseletVedKravet(
+  k: Extract<Kommando, { type: 'krav' }>,
+  u: SakenPaaDagen['saken']
+): Avvisning | null {
+  const varsel = u.spor.frist.varsler['33.4'];
+  if (!varsel || !k.varsel) return null;
+  const oppgitt = (
+    ['korrespondansetype', 'sendemaate', 'beskrivelse', 'samme_korrespondanse'] as const
+  ).filter((felt) => k.varsel![felt] !== undefined);
+  if (oppgitt.length)
+    return avvis(
+      'VARSEL_REGISTRERT',
+      `Varselet etter punkt 33.4 står alt i saken, så kravet kan bare oppgi datoen for det. Fjern ${opplistet(oppgitt.map((f) => BARE_LAGT_TIL[f]))}.`
+    );
+  const varseletSendt = datoFor(
+    varsel,
+    'sendt',
+    u.opplysninger.map((o) => o.opplysning)
+  );
+  // SK-12, VS-U15: et varsel uten sendedato, som et varsel sendt fra appen med serverens
+  // dato, får ingen dato fra kravet.
+  if (varseletSendt === undefined)
+    return avvis(
+      'VARSEL_REGISTRERT',
+      'Varselet er sendt herfra eller registrert uten dato for sendingen, og kravet kan ikke oppgi en.'
+    );
+  const registrert = kalenderdag(varseletSendt.dato);
+  if (registrert === null)
+    return avvis(
+      'VARSEL_REGISTRERT',
+      'Datoen varselet er registrert med, kan ikke leses som en dato, så kravet kan ikke kontrolleres mot den.'
+    );
+  // SK-12: et registrert varsel beholder datoen det fikk første gang (rad KA-19). LV-U83: «en
+  // annen dato» er en annen enn datoen som gjelder etter en retting (MM-U59 punkt 19).
+  return datoEtterRettingene(u.rettinger, varsel.id, registrert) === kalenderdag(k.varsel.sendt)
+    ? null
+    : avvis('VARSEL_REGISTRERT', 'Varselet er registrert med en annen dato og kan ikke flyttes.');
+}
+
+function svarbrevet(
+  k: Extract<Kommando, { type: 'brev' }>,
+  p: SakenPaaDagen,
+  regler: Regelsett,
+  svarstandpunkter: Svarstandpunkter,
+  utdypningKreves: boolean
+): Avvisning | null {
+  // #2451, VS-U96 punkt 33.
+  if (k.svar.some((s) => k.svar.some((x) => x !== s && x.spor === s.spor) && !svaretsVarsel(p, s)))
+    return avvis(
+      'FEIL_KRAVREFERANSE',
+      'To svar i samme spor i ett brev må gjelde hvert sitt varsel som står alene.'
+    );
+  const paaVarsler = medSvarPaaVarsler(svarstandpunkter);
+  for (const s of k.svar) {
+    const a = kontrollerSvar(s, p, regler, paaVarsler.kontroll, utdypningKreves);
+    if (a) return a;
+  }
+  return paaVarsler.utenInnsigelse(p);
+}
+
+function revisjonen(
+  k: Extract<Kommando, { type: 'revisjon' }>,
+  p: SakenPaaDagen,
+  regler: Regelsett,
+  svarstandpunkter: Svarstandpunkter,
+  utdypningKreves: boolean
+): Avvisning | null {
+  const sporet = p.saken.spor[k.svar.spor];
+  // VS-U77 punkt 33: det nye svaret på et varsel erstatter det forrige på samme varsel.
+  // VS-U96 punkt 33 og 38: svarene bare på varselet er én kjede på tvers av kravversjonene.
+  const kjeden = svarkjeden({ ...k.svar, bareVarselet: k.svar.bare_varselet === true });
+  const forrige = svaretsVarsel(p, k.svar)
+    ? sporet.svarPaaVarsler.filter((x) => svarkjeden(x) === kjeden).at(-1)
+    : sporet.gjeldendeSvar;
+  if (k.erstatter !== forrige?.id)
+    return avvis('FEIL_SVARREFERANSE', 'Svaret er endret eller gjelder et tidligere krav.');
+  if (!k.svar.bare_varselet && k.svar.gjelder !== forrige.gjelder)
+    return avvis(
+      'FEIL_SVARREFERANSE',
+      'Revisjonen gjelder en annen versjon av kravet enn svaret den erstatter.'
+    );
+  const paaVarsler = medSvarPaaVarsler(svarstandpunkter);
+  return (
+    kontrollerSvar(k.svar, p, regler, paaVarsler.kontroll, utdypningKreves) ??
+    paaVarsler.utenInnsigelse(p)
+  );
+}
+
+function aksepten(
+  k: Extract<Kommando, { type: 'aksept' }>,
+  u: SakenPaaDagen['saken'],
+  regler: Regelsett
+): Avvisning | null {
+  // KA-U1, KT-U1: aksepten gjelder sporets gjeldende svar. En aksept som legges til, gjelder
+  // svaret som var gjeldende da den ble sendt, og det prøver utledningen (OV-U98).
+  // OV-U103: også et svar sendt før byggherrens gjeldende svar.
+  const svaretFinnes = u.svar[k.svar]?.svar.spor === k.spor;
+  if (k.sendt !== undefined ? !svaretFinnes : k.svar !== u.spor[k.spor].gjeldendeSvar?.id)
+    return avvis(
+      'IKKE_GJELDENDE_SVAR',
+      svaretFinnes ? ELDRE_SVAR : 'Aksepten gjelder ikke et svar byggherren har sendt på kravet.'
+    );
+  if (k.regelversjon !== regler.versjon)
+    return avvis(
+      'ANNEN_REGELVERSJON',
+      `Aksepten er forhåndsvist med regelversjon ${k.regelversjon}, serveren bruker ${regler.versjon}. Last inn saken på nytt.`
+    );
+  return null;
 }

@@ -26,7 +26,8 @@ import { type Kommando, formfeil } from '../kommandoer/kommando.ts';
 import { oppgittDatoEtterBrevet } from '../kommandoer/nyttelast.ts';
 import type { Dokument, Journalrad } from '../typer.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
-import { varseletForNyttSvar, venterPaaSvar } from '../utledning/utled.ts';
+import { venterPaaSvar } from '../utledning/predikater.ts';
+import { varseletFoerBrevet, varseletForNyttSvar } from '../utledning/varslene.ts';
 import { varsleneIVederlaget, visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { utenAvsnitt } from './formatprove.ts';
@@ -219,6 +220,7 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
     const uten = { ...rad, format: 1, data: { ...rad.data } };
     delete uten.data.brevtittel;
     delete uten.data.brevhode;
+    delete uten.data.rammetekst;
     delete uten.data.tittelopplysninger;
     delete uten.data.traadtittel;
     expect(lesJournal([...s.journal.slice(0, -1), uten], KJERNE.leserformat).at(-1)!.art).toBe(
@@ -1041,6 +1043,7 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
       brevtekst: null,
       brevtittel: null,
       brevhode: null,
+      rammetekst: null,
       brevnummer: null,
       merking: null,
       deresRef: [],
@@ -1065,6 +1068,7 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
       innsigelseneFoer: { forhold: [], vederlag: [], frist: [] },
       kravpostvarsler: {},
       varseletISvaret: {},
+      utenRegistrertVarsel: [],
       utenVirkning: [],
       varsletFoer: {},
       paaberopelse: null,
@@ -1244,7 +1248,7 @@ describe('varselet etter § 34.1.2 (OV-U5, #1096)', () => {
     expect(standpunkt?.gjelder).toBe(id);
     // V8 i brevform C: hjemmelen står sist i parentes.
     expect(laast(rad)[3]).toContain(
-      'Byggherren gjør gjeldende at varselet om vederlagsjustering i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent (NS 8407 punkt\u00a034.1.2)'
+      'Byggherren gjør gjeldende at varselet om vederlagsjustering i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent (punkt\u00a034.1.2)'
     );
   });
 
@@ -1258,7 +1262,7 @@ describe('varselet etter § 34.1.2 (OV-U5, #1096)', () => {
     expect(standpunkt?.gjelder).toBe(s.krav('vederlag'));
     // V2 i brevform C: varselet står i kravet innledningen viser til, så brevet nevnes ikke der.
     expect(laast(rad)[3]).toContain(
-      'Byggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (NS 8407 punkt\u00a034.1.2)'
+      'Byggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (punkt\u00a034.1.2)'
     );
   });
 });
@@ -1463,6 +1467,58 @@ describe('varselet om forholdet og datoen i grunnlagskravet (VS-U58, VS-U59)', (
       melding: expect.stringMatching(/29\. september 2026.*28\. september 2026/),
     });
     expect(s.avvist('TE', korrigering(s, 'paalegg_mottatt', '2026-09-28'))).toBeNull();
+  });
+
+  // VS-U117: datokontrollene leser det samme første varselet etter § 34.1.2 som
+  // utledningen, også varslene etter VS-U98 (`varsleneOgsaaEtter3412`).
+  it('VS-U98, MM-U59 punkt 10: en korrigering til en dato etter et varsel etter § 34.4 avvises når varselet regnes som varsel etter § 34.1.2', () => {
+    const s = medForhold(svikt);
+    const rad = s.send('TE', registrering('vederlag', '34.4', '2026-09-28'));
+    expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2'), 'forutsetning: VS-U98').toBe(
+      (rad.data.utsagn as { id: string }[])[0].id
+    );
+    expect(s.avvisning('TE', korrigering(s, 'klar_over_forholdet', '2026-09-29'))).toMatchObject({
+      regel: 'VARSEL_FOER_GRUNNLAGSDATOEN',
+      melding: expect.stringMatching(/29\. september 2026.*punkt 34\.1\.2.*28\. september 2026/),
+    });
+    expect(s.avvist('TE', korrigering(s, 'klar_over_forholdet', '2026-09-28'))).toBeNull();
+  });
+
+  it.each(['34.4', '34.3.3'])(
+    'VS-U58, VS-U98: et varsel etter § %s oppgitt sendt før datoen TE ble klar over forholdet, avvises, samme dag godtas',
+    (hjemmel) => {
+      const s = medForhold(svikt);
+      expect(s.avvist('TE', registrering('vederlag', hjemmel, '2026-09-24'))).toBe(
+        'VARSEL_FOER_GRUNNLAGSDATOEN'
+      );
+      expect(s.avvist('TE', registrering('vederlag', hjemmel, '2026-09-25'))).toBeNull();
+    }
+  );
+
+  it('VS-U118: et varsel etter § 34.4 kontrolleres også når et eget varsel etter § 34.1.2 er sendt før det', () => {
+    const s = medForhold(svikt);
+    s.send('TE', registrering('vederlag', '34.1.2', '2026-09-25'));
+    expect(s.avvist('TE', registrering('vederlag', '34.4', '2026-09-24'))).toBe(
+      'VARSEL_FOER_GRUNNLAGSDATOEN'
+    );
+  });
+
+  it('kontrollsak: når saken gjelder en endring der § 34.1.2 ikke krever varsel, kontrolleres ikke varselet etter § 34.4 mot datoen (VS-U98)', () => {
+    const s = medForhold();
+    const rad = s.send('TE', registrering('vederlag', '34.4', '2026-09-24'));
+    expect(rad.data.utsagn, 'forutsetning: godtatt').toBeDefined();
+    expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBeUndefined();
+  });
+
+  it('kontrollsak: en korrigering til en dato etter et eget varsel etter § 34.1.2 avvises (VS-U59)', () => {
+    const s = medForhold(svikt);
+    const rad = s.send('TE', registrering('vederlag', '34.1.2', '2026-09-28'));
+    expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBe(
+      (rad.data.utsagn as { id: string }[])[0].id
+    );
+    expect(s.avvist('TE', korrigering(s, 'klar_over_forholdet', '2026-09-29'))).toBe(
+      'VARSEL_FOER_GRUNNLAGSDATOEN'
+    );
   });
 
   it('en korrigering til en dato etter et varsel sendt fra løsningen avvises (VS-U59)', () => {
@@ -1752,8 +1808,8 @@ describe('varselet etter punkt 34.3.3 og 34.4 som står alene (VS-U48, VS-U52, V
     sendt: '2026-09-28',
     dokumentasjon: [randomUUID()],
   });
-  const varselRegning = 'Kravet er varsel før regningsarbeidet settes i gang';
-  const varselEnhetspriser = 'Kravet er varsel om justering av enhetsprisene';
+  const varselRegning = 'Kravet er også varsel før regningsarbeidet settes i gang';
+  const varselEnhetspriser = 'Kravet er også varsel om justering av enhetsprisene';
   const paaberopt = () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
@@ -1819,7 +1875,7 @@ describe('varselet etter punkt 34.3.3 og 34.4 som står alene (VS-U48, VS-U52, V
     ).join(' ');
     expect(tekst).not.toContain(varselRegning);
     expect(tekst).toContain(
-      `Varselet før regningsarbeidet settes i gang (NS 8407 punkt\u00a034.4) for arbeidet «${ARBEIDET}» ble gitt i brev K201-KOE-017-02 av 3. oktober 2026.`
+      `Varselet før regningsarbeidet settes i gang (punkt\u00a034.4) for arbeidet «${ARBEIDET}» ble gitt i brev K201-KOE-017-02 av 3. oktober 2026.`
     );
     // Kontrollsak: varselet etter punkt 34.4 krever ikke valget for justeringen av enhetsprisene.
     expect(tekst).toContain(varselEnhetspriser);
@@ -1869,7 +1925,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
     sendt,
     dokumentasjon: [randomUUID()],
   });
-  const varselRegning = 'Kravet er varsel før regningsarbeidet settes i gang';
+  const varselRegning = 'Kravet er også varsel før regningsarbeidet settes i gang';
   const paaberopt = () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
@@ -1894,7 +1950,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
     ).join(' ');
     expect(tekst).not.toContain(varselRegning);
     expect(tekst).toContain(
-      `Varselet før regningsarbeidet settes i gang (NS 8407 punkt\u00a034.4) for arbeidet «${ARBEIDET}» ble gitt i brev K201-KOE-017-03 av 4. oktober 2026.`
+      `Varselet før regningsarbeidet settes i gang (punkt\u00a034.4) for arbeidet «${ARBEIDET}» ble gitt i brev K201-KOE-017-03 av 4. oktober 2026.`
     );
     const post = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[1]!;
     expect(post.varsel, 'kravposten viser til varselet, ikke omvendt (VS-U54)').toEqual({
@@ -2165,7 +2221,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
       nyId: randomUUID,
     });
 
-    it('dokumentet står som et eget registrert varsel før kravet, kravposten viser til det, og kravet legger det ved og sier at TE opplyser det (VS-U51, VS-U53, VS-U54)', () => {
+    it('dokumentet står som et eget registrert varsel før kravet, kravposten viser til det, og kravet legger det ved og sier hvor varselet ble gitt (VS-U51, VS-U53, VS-U54)', () => {
       const s = paaberopt();
       const varsel = dokument();
       const foer = s.journal.length;
@@ -2193,7 +2249,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
       expect(laast(krav)).toEqual(
         expect.arrayContaining([
           expect.stringContaining(
-            'Totalentreprenøren opplyser at varselet før regningsarbeidet settes i gang (NS 8407 punkt\u00a034.4) ble gitt i totalentreprenørens brev av 25. september 2026, som er vedlagt.'
+            'Totalentreprenøren opplyser at varselet før regningsarbeidet settes i gang (punkt\u00a034.4) ble gitt i totalentreprenørens brev av 25. september 2026. Brevet er vedlagt.'
           ),
           `Brevet har vedlegg: «${vedlegg}.pdf».`,
         ])
@@ -2213,7 +2269,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
         ])
       );
       const tekst = laast(krav).join(' ');
-      expect(tekst.match(/Totalentreprenøren opplyser at/g)).toHaveLength(2);
+      expect(tekst.match(/Brevet er vedlagt\./g)).toHaveLength(2);
       expect(tekst.match(new RegExp(varselRegning, 'g')), 'P2 er varsel for seg').toHaveLength(1);
       expect((krav.data.dokumentasjon ?? []) as Data[]).toHaveLength(2);
     });
@@ -2290,7 +2346,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
       expect(
         laast(krav)
           .join(' ')
-          .match(/Totalentreprenøren opplyser at/g)
+          .match(/Brevet er vedlagt\./g)
       ).toHaveLength(3);
       expect(s.u().forstaatt, JSON.stringify(s.u().begrensninger)).toBe(true);
       // G-1 i BF-52: lesningen av varslene har arbeidet fra kravposten som viser til hvert.

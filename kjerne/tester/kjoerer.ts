@@ -12,7 +12,7 @@ import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import { KJERNE, type Kjerne } from '../versjon.ts';
 import { erRegistrert } from '../format/leser.ts';
 import { Uforstaatt } from '../format/skjema.ts';
-import { brevmerking } from '../frosset/brevtittel.ts';
+import { brevmerking } from '../format/brevet.ts';
 import {
   forhaandsvis,
   frysBrev,
@@ -23,12 +23,9 @@ import {
   type Kontekst,
   type Utfall,
 } from '../kommandoer/skriving.ts';
-import {
-  datoenSomGjelder,
-  enighetensVirkning,
-  kraveneErAvgjort,
-  type Utledning,
-} from '../utledning/utled.ts';
+import { datoenSomGjelder } from '../utledning/dagene.ts';
+import { enighetensVirkning, kraveneErAvgjort } from '../utledning/predikater.ts';
+import type { Utledning } from '../utledning/typer.ts';
 import { kanInngaaIEo } from '../spor/forhold/utledning.ts';
 import { visning } from '../utledning/visning.ts';
 import type { Bane } from './bane.ts';
@@ -266,8 +263,13 @@ export class Kjoering {
       await this.bane.skriv([rad], versjon);
       const etikett = typeof h.dokument === 'string' ? h.dokument : h.navn;
       if (typeof etikett === 'string') {
-        for (const o of (rad.data.opplysninger ?? []) as { id: string; hva: string }[])
-          this.navn.sett(`${etikett}#${o.hva}`, o.id);
+        // En dag for ett svar i brevet (`gjelder`) har ingen etikett; brevets dag har den.
+        for (const o of (rad.data.opplysninger ?? []) as {
+          id: string;
+          hva: string;
+          gjelder?: string;
+        }[])
+          if (o.gjelder === undefined) this.navn.sett(`${etikett}#${o.hva}`, o.id);
         for (const x of (rad.data.utsagn ?? []) as { id: string; art: string }[])
           this.navn.sett(`${etikett}#${x.art}`, x.id);
       }

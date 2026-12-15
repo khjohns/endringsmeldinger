@@ -20,6 +20,7 @@ import {
   MOT,
   PAABEROPELSE,
   SLUTTFRISTEN_20,
+  fristforlengelse,
   laast,
   sak,
   svar,
@@ -174,7 +175,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
   };
 
   it('OV-U109: et fristkrav lagt til, sendt før forespørselen, godtas uten å svare på den, og forespørselen er ikke ubesvart', () => {
-    const { s, f, krav, dag } = kravetLagtTil(() => '2026-09-01');
+    const { s, f, krav, dag } = kravetLagtTil(() => '2026-09-26');
     expect(krav.gjelder, 'HF-U1').toBeUndefined();
     const u = s.u();
     expect(u.forstaatt).toBe(true);
@@ -217,7 +218,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       art: 'svar',
       gjelder: besvarte.id,
     });
-    const eldre = (s.send('TE', fristkravMedDato('2026-09-01')).data.krav as Data[])[0];
+    const eldre = (s.send('TE', fristkravMedDato('2026-09-26')).data.krav as Data[])[0];
     const u = s.u();
     expect(u.forstaatt).toBe(true);
     expect(u.spor.frist.kravUtenforRekken.map((k) => k.id)).toEqual([eldre.id]);
@@ -253,7 +254,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       s.avvist('BH', brev(s, { ...paaberopt, foresporsel_svar_ok: true })),
       'kontrollsak: fjerde ledd før det eldre kravet er lagt til'
     ).toBe('UGYLDIG_VURDERING');
-    s.send('TE', fristkravMedDato('2026-09-01'));
+    s.send('TE', fristkravMedDato('2026-09-26'));
     expect(s.avvist('BH', brev(s, paaberopt))).toBeNull();
   });
 
@@ -399,7 +400,10 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     const krav = s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
     expect(laast(krav)).toEqual([
       'Kravet er svar på byggherrens forespørsel etter NS 8407 punkt\u00a033.6.2 i brev K201-KOE-017-02 av 3. oktober 2026.',
-      ...SLUTTFRISTEN_20,
+      // #2857: «NS 8407» står bare første gang i brevet.
+      '1. Varselet om fristforlengelse\n\nTotalentreprenøren varsler krav om fristforlengelse etter punkt\u00a033.4.',
+      fristforlengelse(2),
+      '3. Begrunnelse',
     ]);
     const kravId = s.krav('frist');
     expect(

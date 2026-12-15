@@ -13,7 +13,7 @@ import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { ApiError } from '#lib/api/client.ts';
 import type { Sakslinje } from '#kjerne/utledning/visning.ts';
-import { sorter } from '#lib/components/varden/saksliste.ts';
+import { noekkeltall, sorter } from '#lib/components/varden/saksliste.ts';
 
 afterEach(cleanup);
 
@@ -367,6 +367,25 @@ describe('Sakslisten i Varden', () => {
     expect(vederlag.querySelector('.hm')!.textContent).toBe('3 krav · 1 varslet · 1 uten beløp');
     expect(frist.querySelector('.hv')!.textContent).toBe('2 krav');
     expect(frist.textContent).not.toContain('35');
+  });
+
+  it('nøkkeltallene summerer beløpene i hele øre, som summen i kjernen (`krevdSamlet`, #2763)', () => {
+    const krav = (beloep: number) =>
+      lagSakslinje({
+        sak_id: String(beloep),
+        vederlag: {
+          ...ingenting,
+          kravet_staar: true,
+          varselet_staar: false,
+          har_varsel: false,
+          krav: { beloep, antall_uten_fast_beloep: 0 },
+          svar: null,
+          enighet: null,
+        },
+      });
+    // Forutsetning: summen i flyttall gir avrundingsfeil for de samme beløpene.
+    expect(0.1 + 0.2).not.toBe(0.3);
+    expect(noekkeltall([krav(0.1), krav(0.2)], {}).vederlag.sum).toBe(0.3);
   });
 
   it('«Varslet» står og telles når betegnelsen er en annen: etter en forespørsel etter punkt 33.6.2, og dempet og ikke telt når sporet er trukket (MM-U37, MM-U38)', () => {

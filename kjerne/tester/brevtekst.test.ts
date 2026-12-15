@@ -19,11 +19,12 @@ import { describe, expect, it } from 'vitest';
 import { KanIkkeUttrykkes, norskDato } from '../frosset/brevdeler.ts';
 import { KATEGORIER, type Underkategori } from '../format/koder.ts';
 import { gjengi, gjengirTro, lagBrevtekst } from '../frosset/brevtekst.ts';
-import { brevmerking } from '../frosset/brevtittel.ts';
+import { brevmerking } from '../format/brevet.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { kroner, medHardeMellomrom } from '../frosset/tekst.ts';
 import { kalenderdag, lesJournal } from '../format/leser.ts';
 import { forhaandsvis, forhaandsvistBrev, vurder } from '../kommandoer/skriving.ts';
+import type { ForhaandsvistBrev } from '../kommandoer/kommando.ts';
 import { P1 } from './klient.ts';
 import type { Avsnitt, Dokument, Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
@@ -45,6 +46,7 @@ import {
   MOTTATT,
   MOTTATT_TEKST,
   NAVNET,
+  VEDERLAGSKRAVET,
   PAABEROPELSE,
   SAK,
   TITTEL,
@@ -112,7 +114,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
     expect(tekst(rad)).toEqual([
       {
         gjelder: (rad.data.krav as Data[])[0].id,
-        laast: `Totalentreprenøren krever endringsordre for ${NAVNET} som irregulær endring (NS 8407 punkt\u00a032.1). Totalentreprenøren varsler etter NS 8407 punkt\u00a032.2 at totalentreprenøren påberoper seg at pålegget innebærer en endring. ${MOTTATT_TEKST}`,
+        laast: `Totalentreprenøren påberoper seg at pålegget ${I_SAKEN} innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt\u00a032.1. Brevet er varsel etter punkt\u00a032.2. ${MOTTATT_TEKST}`,
         // A8: TEs beskrivelse er kravets utdypning og står bare der, ikke i kravet.
         utdypning: BESKRIVELSE,
       },
@@ -120,10 +122,10 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
     expect((rad.data.krav as Data[])[0]).not.toHaveProperty('beskrivelse');
   });
 
-  it('sakstittelen står én gang, uten parentes (LV-U43)', () => {
+  it('sakstittelen står én gang, i parentes etter saken (LV-U43, #2857)', () => {
     const t = laast(forhold(PAABEROPELSE.innhold, BESKRIVELSE))[0];
     expect(t.split(`«${TITTEL}»`)).toHaveLength(2);
-    expect(t).not.toContain(I_SAKEN);
+    expect(t).toContain(I_SAKEN);
   });
 
   // #1501: punkt 15.2 gjelder «de avtalte krav til prosessen», med navnet fra velgeren.
@@ -134,7 +136,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
     );
     expect(laast(rad)[0]).toMatch(
       new RegExp(
-        `^Totalentreprenøren krever endringsordre for ${esc(NAVNET)} som endringer i lover og vedtak for prosessen \\(NS 8407 punkt\u00a015\\.2\\)\\.`
+        `^Totalentreprenøren påberoper seg at pålegget ${esc(I_SAKEN)} innebærer en endring, og krever endringsordre for endringer i lover og vedtak for prosessen etter NS 8407 punkt\u00a015\\.2\\.`
       )
     );
   });
@@ -181,7 +183,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
       ...KLAR_OVER,
     });
     expect(laast(rad)).toEqual([
-      `Totalentreprenøren påberoper uforutsette forhold ved grunnen (NS 8407 punkt\u00a023.1, jf. punkt\u00a033.1 b og 34.1.2) for ${NAVNET}. ${KLAR_OVER_TEKST}`,
+      `Totalentreprenøren påberoper uforutsette forhold ved grunnen ${I_SAKEN} etter NS 8407 punkt\u00a023.1, jf. punkt\u00a033.1 b og 34.1.2. ${KLAR_OVER_TEKST}`,
     ]);
   });
 
@@ -192,7 +194,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
       ...KLAR_OVER,
     });
     expect(laast(rad)).toEqual([
-      `Totalentreprenøren påberoper annet forhold byggherren har risikoen for (NS 8407 punkt\u00a033.1 c og 34.1.2) for ${NAVNET}. ${KLAR_OVER_TEKST}`,
+      `Totalentreprenøren påberoper annet forhold byggherren har risikoen for ${I_SAKEN} etter NS 8407 punkt\u00a033.1 c og 34.1.2. ${KLAR_OVER_TEKST}`,
     ]);
   });
 
@@ -229,7 +231,9 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
             ? forhold({ hovedkategori, underkategori, ...MOTTATT }, BESKRIVELSE)
             : forhold({ hovedkategori, underkategori, ...KLAR_OVER });
       expect(laast(rad)[0]).toMatch(
-        new RegExp(`\\(NS 8407 punkt\u00a0${esc(hjemmelenForForholdet[underkategori])}\\b`)
+        new RegExp(
+          `(?:etter |\\()NS 8407 punkt\u00a0${esc(hjemmelenForForholdet[underkategori])}\\b`
+        )
       );
     }
   );
@@ -238,16 +242,21 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
     const s = sakMedKrav();
     const [, , v, varselet, f] = s.journal;
     // Punktene i prototype v4 i BF-14 (#1824), og brevet sier hvilke poster som er tilbud
-    // (KA-U61, BF-14 U-6). Det krevde beløpet står i tabellen, med «eks. mva.» én gang over den
-    // (LV-U97 punkt 6, V12 i brevform C). Partene skrives fullt ut (LV-U35).
+    // (KA-U61, BF-14 U-6). Det krevde beløpet står i tabellen, og «eks. mva.» står én gang, i
+    // innledningen (LV-U97 punkt 6, V12 i brevform C, #2857). Partene skrives fullt ut (LV-U35).
     // Ett avsnitt per punkt (LV-U70). Forholdet er en endring, så varselet etter
     // § 34.1.2 nevnes ikke (VS-U3, OV-U15).
     expect(tekst(v)).toEqual([
       {
         gjelder: s.krav('vederlag'),
+        punkt: 'innledning',
+        laast: VEDERLAGSKRAVET,
+      },
+      {
+        gjelder: s.krav('vederlag'),
         punkt: 'beloepene',
         overskrift: '1. Vederlagsjustering',
-        laast: '1. Vederlagsjustering\n\nBeløpene i brevet er eks. mva.',
+        laast: '1. Vederlagsjustering',
       },
       {
         gjelder: s.krav('vederlag'),
@@ -270,8 +279,8 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
     ]);
     // VS-U34, C1 i #2056: varselet fra kravskjemaet står i saken som et eget brev, og kravet viser
     // til det med parten, typen og datoen (LV-U42) og legger det ved, som i vederlaget (VS-U53).
-    // Budskapet er LV-U4 punkt 3 (TE opplyser når varselet ble sendt); ordlyden «ble gitt i …,
-    // som er vedlagt» er teksten for et varsel gitt før (`gitt` i brevdelene), og står som åpent
+    // Budskapet er LV-U4 punkt 3 (TE opplyser når varselet ble sendt); ordlyden «ble gitt i ….
+    // Brevet er vedlagt.» er teksten for et varsel gitt før (`gitt` i brevdelene), og står som åpent
     // spørsmål i PR #2074.
     expect(varselet.data).toMatchObject({
       ...SOM_BREV,
@@ -285,7 +294,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
         punkt: '33.4',
         overskrift: '1. Varselet om fristforlengelse',
         laast:
-          '1. Varselet om fristforlengelse\n\nTotalentreprenøren opplyser at varsel om fristforlengelse etter NS 8407 punkt\u00a033.4 ble gitt i totalentreprenørens brev av 28. september 2026, som er vedlagt.',
+          '1. Varselet om fristforlengelse\n\nTotalentreprenøren opplyser at varsel om fristforlengelse etter NS 8407 punkt\u00a033.4 ble gitt i totalentreprenørens brev av 28. september 2026. Brevet er vedlagt.',
       },
       {
         gjelder: s.krav('frist'),
@@ -456,7 +465,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
       },
     });
     expect(laast(rad).join('\n\n')).toContain(
-      'Frist Sluttfrist: 30 dager. Fristen erstatter frist Sluttfristen i brev K201-KOE-017-03 av 4. oktober 2026.'
+      'Sluttfrist: 30 dager. Fristen erstatter sluttfristen i brev K201-KOE-017-03 av 4. oktober 2026.'
     );
   });
 });
@@ -759,6 +768,60 @@ describe('brevet avsenderen godkjenner, er det som fryses (MM-U58, LV-U2)', () =
     });
   });
 
+  // Krav fra reviewet av #2900 i #2901: ordene rundt brevteksten og ledetekstene er en del av det
+  // avsenderen godkjenner (MM-U58, LV-U87 punkt 3, LV-U100).
+  it.each<[string, (k: Data & ForhaandsvistBrev) => Data, string]>([
+    [
+      'hilsenen',
+      (k) => ({ ...k, rammetekst: { ...k.rammetekst!, hilsen: 'Vennlig hilsen' } }),
+      'Hilsenen',
+    ],
+    [
+      'ledeteksten i Deres ref.',
+      (k) => ({
+        ...k,
+        rammetekst: {
+          ...k.rammetekst!,
+          deres: { ...k.rammetekst!.deres, etikett: 'Deres referanse:' },
+        },
+      }),
+      'Deres ref.',
+    ],
+    [
+      'ledetekstene i punktene',
+      (k) => ({ ...k, ledetekster: k.ledetekster!.map(() => 'Begrunnelse') }),
+      'Ledetekstene',
+    ],
+    [
+      'et brev uten ordene rundt brevteksten',
+      (k) => utenFelt(k, 'rammetekst'),
+      'Ordene rundt brevteksten',
+    ],
+    ['et brev uten ledetekstene', (k) => utenFelt(k, 'ledetekster'), 'Ledetekstene'],
+  ])('avviser avvik i %s med ANNEN_BREVTEKST (LV-U100)', (_del, endre, melding) => {
+    const { kommando, send } = oppsett();
+    expect(kommando.rammetekst).toBeDefined();
+    expect(send(endre(kommando))).toMatchObject({
+      godtatt: false,
+      feil: 'REGELBRUDD',
+      avvisning: { regel: 'ANNEN_BREVTEKST', melding: expect.stringContaining(melding) },
+    });
+  });
+
+  it('godtar en annen dato i ordene rundt brevteksten, siden datoen settes når brevet sendes (LV-U100)', () => {
+    const { kommando, send } = oppsett();
+    const rammetekst = {
+      ...kommando.rammetekst!,
+      dato: { etikett: 'Dato:', verdier: ['1. oktober 2026'] },
+    };
+    const utfall = send({ ...kommando, rammetekst });
+    expect(utfall.godtatt).toBe(true);
+    if (utfall.godtatt)
+      expect(utfall.hendelser[0].data.rammetekst).toMatchObject({
+        dato: { verdier: ['2. oktober 2026'] },
+      });
+  });
+
   it('avviser et ekstra avsnitt selv om de øvrige avsnittene er like', () => {
     const { kommando, send } = oppsett();
     expect(
@@ -778,7 +841,18 @@ describe('brevet avsenderen godkjenner, er det som fryses (MM-U58, LV-U2)', () =
       feil: 'REGELBRUDD',
       avvisning: { melding: expect.stringContaining('merkingen') },
     });
-    expect(send({ ...kommando, merking: 'K305-KOE-017-01' }, endret).godtatt).toBe(true);
+    // LV-U100: Vår ref. står også i ordene rundt brevteksten.
+    expect(send({ ...kommando, merking: 'K305-KOE-017-01' }, endret)).toMatchObject({
+      godtatt: false,
+      avvisning: { regel: 'ANNEN_BREVTEKST', melding: expect.stringContaining('Vår ref.') },
+    });
+    const rammetekst = {
+      ...kommando.rammetekst!,
+      vaar: { etikett: 'Vår ref.:', verdier: ['K305-KOE-017-01'] },
+    };
+    expect(send({ ...kommando, merking: 'K305-KOE-017-01', rammetekst }, endret).godtatt).toBe(
+      true
+    );
   });
 
   it('vurderer en påberopelse uten kontraktsforkortelse og lar merkingen stå tom', () => {
@@ -843,6 +917,7 @@ describe('vedleggene står i teksten (A4)', () => {
     brevtekst: null,
     brevtittel: null,
     brevhode: null,
+    rammetekst: null,
     brevnummer: null,
     merking: null,
     deresRef: [],
@@ -867,6 +942,7 @@ describe('vedleggene står i teksten (A4)', () => {
     innsigelseneFoer: { forhold: [], vederlag: [], frist: [] },
     kravpostvarsler: {},
     varseletISvaret: {},
+    utenRegistrertVarsel: [],
     utenVirkning: [],
     varsletFoer: {},
     paaberopelse: null,
@@ -952,6 +1028,7 @@ describe('leseren kontrollerer brevteksten (HF-U1, MM-U17 (opphevet av MM-U50))'
         delete d.merking;
         delete d.brevnummer;
         delete d.brevhode;
+        delete d.rammetekst;
         delete d.brevtittel;
         delete d.tittelopplysninger;
         delete d.traadtittel;

@@ -8,12 +8,12 @@
 //
 // Avslutter med 1 når noe annet enn bredden har avvik.
 
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { globalPlaywright, startNettleser } from './nettleser.mjs';
 
 const ROT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const FORLOEP = join(ROT, 'docs/domenetabell/brukerforlop');
@@ -26,22 +26,6 @@ if (!id || id.startsWith('--')) {
 }
 const i = resten.indexOf('--utdata');
 const utdata = resolve(i >= 0 ? resten[i + 1] : join(tmpdir(), `prototype-${id}`));
-
-function globalPlaywright() {
-  const rot = execFileSync('npm', ['root', '-g']).toString().trim();
-  const krev = createRequire(join(realpathSync(join(rot, 'playwright')), 'package.json'));
-  const kjerne = krev.resolve('playwright-core/package.json');
-  const nettlesere = JSON.parse(readFileSync(join(kjerne, '..', 'browsers.json'), 'utf8'));
-  const skall = nettlesere.browsers.find((b) => b.name === 'chromium-headless-shell');
-  const mappe = process.env.PLAYWRIGHT_BROWSERS_PATH;
-  const forventet = mappe && join(mappe, `chromium_headless_shell-${skall.revision}`);
-  if (!forventet || !existsSync(forventet)) {
-    throw new Error(
-      `Global playwright ${krev('playwright/package.json').version} venter ${forventet ?? 'PLAYWRIGHT_BROWSERS_PATH'}, som ikke finnes. Kjør ikke «playwright install».`
-    );
-  }
-  return krev('playwright');
-}
 
 const forloep = JSON.parse(readFileSync(join(FORLOEP, `${id}.json`), 'utf8'));
 if (!forloep.prototype) throw new Error(`${id}.json har ikke feltet prototype`);
@@ -75,10 +59,10 @@ const tilstander = new Set();
 const naadd = new Map();
 const forloepet = [];
 
-const { chromium } = globalPlaywright();
+const { chromium, start } = globalPlaywright();
 const axeSti = createRequire(join(ROT, 'package.json')).resolve('axe-core/axe.min.js');
 mkdirSync(utdata, { recursive: true });
-const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] });
+const browser = await startNettleser(chromium, start, { args: ['--allow-file-access-from-files'] });
 let blokkert = 0;
 
 async function nySide(width) {

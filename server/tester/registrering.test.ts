@@ -22,8 +22,8 @@ import {
   Registreringsfeil,
   type Kontraktsteam,
 } from '../registrering.ts';
-import { opprettKjoeretid } from './sqlserver.ts';
-import { lagOppsett, opprettKjernesak, rydd, TESTBASE_URL, type Oppsett } from './testbase.ts';
+import { opprettKjoeretid, SQLSERVER_TILKOBLING } from './sqlserver.ts';
+import { lagOppsett, opprettKjernesak, rydd, type Oppsett } from './testbase.ts';
 
 const team = () => catendaId(randomUUID())!;
 
@@ -112,7 +112,7 @@ describe('argumentene til kontraktsteam, før basen og Catenda brukes', () => {
   });
 });
 
-describe.skipIf(!TESTBASE_URL)('registreringen mot SQL Server', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
   let o: Oppsett;
   let drift: { pool: Pool; slett(): Promise<void> };
   let iCatenda: Map<string, string>;
@@ -734,6 +734,8 @@ describe.skipIf(!TESTBASE_URL)('registreringen mot SQL Server', () => {
       'Totalentreprenørens representants stilling: (ikke satt)',
       'Byggherrens kopiliste: []',
       'Totalentreprenørens kopiliste: []',
+      'Opplysningene om byggherren: {}',
+      'Opplysningene om totalentreprenøren: {}',
     ]);
     await skript(
       'kontraktsparter',
@@ -769,6 +771,8 @@ describe.skipIf(!TESTBASE_URL)('registreringen mot SQL Server', () => {
       'Totalentreprenørens representants stilling: (ikke satt)',
       'Byggherrens kopiliste: []',
       'Totalentreprenørens kopiliste: []',
+      'Opplysningene om byggherren: {}',
+      'Opplysningene om totalentreprenøren: {}',
     ]);
   });
 
@@ -817,6 +821,8 @@ describe.skipIf(!TESTBASE_URL)('registreringen mot SQL Server', () => {
       'Totalentreprenørens representants stilling: Anleggsleder',
       `Byggherrens kopiliste: ${bhKopi}`,
       `Totalentreprenørens kopiliste: ${teKopi}`,
+      'Opplysningene om byggherren: {}',
+      'Opplysningene om totalentreprenøren: {}',
     ]);
     await expect(
       skript(
@@ -852,6 +858,72 @@ describe.skipIf(!TESTBASE_URL)('registreringen mot SQL Server', () => {
     linjer.length = 0;
     await skript('kontraktsparter', prosjekt);
     expect(linjer).toContain('Totalentreprenørens kopiliste: []');
+  });
+
+  // #2937: opplysningene om partene skrives inn for hånd, etter feltene i Enhetsregisteret
+  // uten næringskoden. Et objekt erstatter opplysningene om parten, og NULL lar dem stå.
+  it('drift fører, erstatter og fjerner opplysningene om hver part, og avviser ukjente felt (#2937)', async () => {
+    const { prosjekt } = await nyttProsjekt([]);
+    const parter = [
+      'kontraktsparter',
+      prosjekt,
+      '--byggherre',
+      'B',
+      '--totalentreprenoer',
+      'T',
+      '--kontraktsforkortelse',
+      'K201',
+    ];
+    const bh = {
+      organisasjonsnummer: '974778807',
+      organisasjonsform: 'Kommunalt foretak',
+      forretningsadresse: { adresse: 'Gateveien 1', postnummer: '0150', poststed: 'OSLO' },
+      postadresse: { adresse: 'Postboks 1', postnummer: '0101', poststed: 'OSLO' },
+      epost: 'post@byggherre.no',
+      telefon: '+47 21 00 00 00',
+    };
+    const te = { postadresse: { adresse: 'Postboks 9', postnummer: '5001', poststed: 'BERGEN' } };
+    await skript(
+      ...parter,
+      '--bh-opplysninger',
+      JSON.stringify(bh),
+      '--te-opplysninger',
+      JSON.stringify(te)
+    );
+    const lest = await lesKontraktsparter(drift.pool, prosjekt);
+    expect(JSON.parse(lest?.bh_opplysninger ?? 'null')).toEqual(bh);
+    expect(JSON.parse(lest?.te_opplysninger ?? 'null')).toEqual(te);
+
+    // Uten flagg står opplysningene; et objekt erstatter dem, så postnummeret som utelates, fjernes.
+    await skript(...parter);
+    await skript(
+      ...parter,
+      '--te-opplysninger',
+      '{"postadresse":{"adresse":"Postboks 10","poststed":"BERGEN"}}'
+    );
+    const rettet = await lesKontraktsparter(drift.pool, prosjekt);
+    expect(JSON.parse(rettet?.bh_opplysninger ?? 'null')).toEqual(bh);
+    expect(JSON.parse(rettet?.te_opplysninger ?? 'null')).toEqual({
+      postadresse: { adresse: 'Postboks 10', poststed: 'BERGEN' },
+    });
+
+    for (const [ugyldig, melding] of [
+      ['[]', /JSON-objekt/],
+      ['{"naeringskode":"41.200"}', /ukjent felt/],
+      ['{"telefon":42}', /ukjent felt/],
+      ['{"postadresse":{"land":"Norge"}}', /adresse, postnummer og poststed/],
+      ['{"organisasjonsnummer":"97477880"}', /ni sifre/],
+      ['{"epost":"post byggherre.no"}', /E-postadressen/],
+      ['{"telefon":" 21 00 00 00"}', /mellomrom i endene/],
+      ['{"telefon":"21 00 00 00","telefon":"22 00 00 00"}', /to ganger/],
+    ] as const)
+      await expect(skript(...parter, '--bh-opplysninger', ugyldig)).rejects.toThrow(melding);
+    expect(
+      JSON.parse((await lesKontraktsparter(drift.pool, prosjekt))?.bh_opplysninger ?? 'null')
+    ).toEqual(bh);
+
+    await skript(...parter, '--bh-opplysninger', '{}');
+    expect((await lesKontraktsparter(drift.pool, prosjekt))?.bh_opplysninger).toBeNull();
   });
 
   it('kontraktsparter avviser ett navn alene, et tomt navn, et prosjekt som ikke er registrert og en prosjekt-ID med mellomrom til slutt (#1398)', async () => {

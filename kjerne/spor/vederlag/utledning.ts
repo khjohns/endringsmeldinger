@@ -1,7 +1,7 @@
 /**
  * Utledningen i vederlagssporet: versjonsreglene for kravpostene, varselet hver kravpost
  * trenger, og lesereglene i 4.2 som er vederlagets egne (`KONTROLLER_I_VEDERLAGET`, som
- * `utledning/utled.ts` slår opp gjennom `KONTROLLER`, #1783).
+ * `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`, #1783).
  *
  * Versjonsreglene for kravpostene er versjonsregelen for postene i `spor/poster/utledning.ts`
  * (KA-U53, KA-U56, KA-U75, #1778), og betegnelsen er P1, P2 og så videre (KA-U53).
@@ -28,7 +28,7 @@ import type {
   Ugyldig,
   Utledning,
   Utsagn,
-} from '../../utledning/utled.ts';
+} from '../../utledning/typer.ts';
 import { dagenSendt, dokumenterI, foerDagen } from '../../format/leser.ts';
 import {
   datoEtterRettingene,
@@ -51,6 +51,7 @@ import {
 } from '../poster/utledning.ts';
 import {
   erKravpostvarselhjemmel,
+  etterBeregningsregel,
   type Krav,
   type Kravpost,
   type Kravpostvarselet,
@@ -242,6 +243,16 @@ export function varseletPostenGjelder(
   }
   return undefined;
 }
+
+/**
+ * VS-U121: om saken nå ikke har noe registrert varsel for kravposten `post` i kravet `k`
+ * (`varseletForKravposten`). Skrivingen og visningen leser det herfra.
+ */
+export const utenRegistrertVarselForPosten = (
+  u: UtledningForVarslene,
+  k: Krav,
+  post: string
+): boolean => varseletForKravposten(sakenNaa(u), k, post) === undefined;
 
 /**
  * VS-U87 punkt 22 og OV-U120: varselet for kravposten `post` i kravet `k`, slik saken på dagen `p`
@@ -543,14 +554,14 @@ function kravpoststandpunktetStrider(
   // OV-U115 punkt 5, OV-U106: en post etter en beregningsregel har ikke et beløp i svaret.
   if (p.art === 'beloep' && p.godkjent !== undefined) {
     const post = p.saerskilt ? saerskilt : poster.get(p.gjelder!);
-    return post && post.oppgjoersform !== 'tilbud'
+    return post && etterBeregningsregel(post)
       ? 'standpunktet til beløpet har et beløp for en kravpost etter en beregningsregel'
       : null;
   }
   return null;
 }
 
-/** Kontrollene i vederlaget, som `utledning/utled.ts` slår opp gjennom `KONTROLLER`. */
+/** Kontrollene i vederlaget, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`. */
 export const KONTROLLER_I_VEDERLAGET = {
   kravet: (k, tidligere, andre) =>
     kravposteneStrider(innholdIVederlaget(k), tidligere, true, andre) ??

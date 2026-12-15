@@ -10,7 +10,7 @@
   import type { ComponentProps, Snippet } from 'svelte';
   import type { Part } from '#kjerne/typer.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Korrespondansevalg } from './korrespondansen';
   import { sendtBrevhode, type Brevet } from './lesing';
   import type { Mangel } from './mangler';
@@ -20,13 +20,15 @@
   import { utkastetsHode } from './utkastetsHode';
   import Arbeidsflate from './Arbeidsflate.svelte';
   import Brev from './Brev.svelte';
-  import Brevsteg from './Brevsteg.svelte';
   import Knapp from './Knapp.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
   import Lagttillinje from './Lagttillinje.svelte';
   import Leseramme from './Leseramme.svelte';
   import Manglene from './Manglene.svelte';
+  import Panelramme from './Panelramme.svelte';
   import Sendeknapp from './Sendeknapp.svelte';
+  import Skjemasteg from './Skjemasteg.svelte';
+  import Underskrift from './Underskrift.svelte';
   import Utkastkort from './Utkastkort.svelte';
   import { LEGG_TIL, SKJEMA, brevtittel, dato } from './tekster';
 
@@ -50,7 +52,6 @@
     oppsummering = $bindable(null),
     forkastTekst,
     onforkast,
-    skilt = false,
     knapp,
     panel,
     tidslinje,
@@ -83,8 +84,6 @@
     oppsummering?: HTMLElement | null;
     forkastTekst: string;
     onforkast: () => void;
-    /** En linje over «Forkast utkast», når det over ikke slutter med en. */
-    skilt?: boolean;
     /** Sendeknappen, eller `null` når skjemaet ikke kan sendes nå. */
     /** `bred` gir knappen hele bredden i panelet. */
     knapp: { tekst: string; onclick: () => void; opptatt: boolean; bred?: boolean } | null;
@@ -116,11 +115,14 @@
     () => onvedsiden
   );
   let panelet = $state<HTMLElement | null>(null);
+  const sendesHerfra = $derived(sendes && !lagtTil);
+  const merke = $derived(sendesHerfra ? undefined : LEGG_TIL.utkast);
   const linja = fastLinje(
     uid,
     () => panelet,
     () => kompakt === null || knapp === null || side.vedSiden
   );
+  let rammen = $state<ReturnType<typeof Panelramme> | null>(null);
 </script>
 
 <!-- Hindringen står bare under knappen i panelet, så ID-en den har, finnes én gang. -->
@@ -149,6 +151,7 @@
   <Brev
     avsender={b.avsender}
     brevhode={sendtBrevhode(b, kjernesak.journal)}
+    rammetekst={b.rammetekst}
     merking={b.merking}
     deresRef={b.deresRef}
     dato={dato(b.registrert)}
@@ -171,102 +174,90 @@
 {/snippet}
 
 <!-- #2696: under 1180 px står stegviseren over arket og «Forkast utkast» under sendeknappen. -->
-{#snippet stegene()}
-  {#if sendes && !lagtTil}<div class="steg"><Brevsteg /></div>{/if}
-{/snippet}
 {#snippet forkast()}
   <Forkastutkast tekst={forkastTekst} {onforkast} avbrudd={lagtTil ? avbrudd : null} />
 {/snippet}
-<Arbeidsflate leser={side.vedSiden}>
-  {#snippet hoved()}
-    {#if side.smal}{@render stegene()}{/if}
-    <Utkastkort
-      {id}
-      {...hode}
-      {avsender}
-      sendes={sendes && !lagtTil}
-      merke={sendes && !lagtTil ? undefined : LEGG_TIL.utkast}
-      leselenke={lesebrev ? leselenke : undefined}
-    >
-      {#snippet referanse()}
-        {#if oppfolging}<span>{oppfolging.tekst}</span>{/if}
-        {#if oppfolging?.forrige}<span>{oppfolging.forrige}</span>{/if}
-        {#if oppfolging?.merknad}<span>{oppfolging.merknad}</span>{/if}
-      {/snippet}
-      {#if lesebrev && leser && side.smal}
-        <div class="innebrev" id={leseId}>{@render brevet(lesebrev, 'kant')}</div>
+<div class="brevskjema">
+  <Arbeidsflate leser={side.vedSiden}>
+    {#snippet hoved()}
+      {#if side.smal && sendesHerfra}<Skjemasteg />{/if}
+      <Utkastkort
+        visMerke={side.smal || side.vedSiden}
+        {id}
+        {...hode}
+        {avsender}
+        sendes={sendesHerfra}
+        {merke}
+        leselenke={lesebrev ? leselenke : undefined}
+      >
+        {#snippet referanse()}
+          {#if oppfolging}<span>{oppfolging.tekst}</span>{/if}
+          {#if oppfolging?.forrige}<span>{oppfolging.forrige}</span>{/if}
+          {#if oppfolging?.merknad}<span>{oppfolging.merknad}</span>{/if}
+        {/snippet}
+        {#if lesebrev && leser && side.smal}
+          <div class="innebrev" id={leseId}>{@render brevet(lesebrev, 'kant')}</div>
+        {/if}
+        {#if lagtTil && part}
+          <Lagttillinje {part} valg={lagtTil} {onendre} />
+        {/if}
+        {#if knapp && flyt.forsoekt && mangler.length}
+          <Manglene
+            tittel={lagtTil ? LEGG_TIL.mangler : manglerTittel}
+            {mangler}
+            {ongaa}
+            bind:element={oppsummering}
+          />
+        {/if}
+
+        {@render children()}
+
+        {#if sendesHerfra}<Underskrift navn={underskrift} {avsender} />{/if}
+
+        {#if !side.smal}<div class="skjemafot">{@render forkast()}</div>{/if}
+      </Utkastkort>
+    {/snippet}
+
+    {#snippet hoeyre()}
+      {#if lesebrev && side.vedSiden}
+        <Leseramme id={leseId} brev={lesebrev} bunn={knapp ? sendeknapp : undefined}>
+          {@render brevet(lesebrev, 'innfelt')}
+        </Leseramme>
+      {:else}
+        <Panelramme
+          bind:this={rammen}
+          bind:element={panelet}
+          fast={linja.faarPlass}
+          stegene={sendesHerfra}
+          {merke}
+        >
+          {@render panel(knapp ? sendeknapp : undefined)}
+        </Panelramme>
+        {#if side.smal && !knapp}<div>{@render forkast()}</div>{/if}
+        {@render stoettekort?.()}
+        {@render tidslinje()}
       {/if}
-      {#if lagtTil && part}
-        <Lagttillinje {part} valg={lagtTil} {onendre} />
-      {/if}
-      {#if knapp && flyt.forsoekt && mangler.length}
-        <Manglene
-          tittel={lagtTil ? LEGG_TIL.mangler : manglerTittel}
-          {mangler}
-          {ongaa}
-          bind:element={oppsummering}
-        />
-      {/if}
+    {/snippet}
+  </Arbeidsflate>
 
-      {@render children()}
-
-      {#if sendes && !lagtTil && underskrift}
-        <p class="underskrift" class:bh={avsender === 'BH'}>{underskrift}</p>
-      {/if}
-
-      {#if !side.smal}<div class="skjemafot" class:skilt>{@render forkast()}</div>{/if}
-    </Utkastkort>
-  {/snippet}
-
-  {#snippet hoeyre()}
-    {#if lesebrev && side.vedSiden}
-      <Leseramme id={leseId} brev={lesebrev} bunn={knapp ? sendeknapp : undefined}>
-        {@render brevet(lesebrev, 'innfelt')}
-      </Leseramme>
-    {:else}
-      <div class="feste" class:fast={linja.faarPlass} bind:this={panelet}>
-        {#if !side.smal}{@render stegene()}{/if}
-        {@render panel(knapp ? sendeknapp : undefined)}
-      </div>
-      {#if side.smal && !knapp}<div>{@render forkast()}</div>{/if}
-      {@render stoettekort?.()}
-      {@render tidslinje()}
-    {/if}
-  {/snippet}
-</Arbeidsflate>
-
-{#if kompakt && linja.visKompakt}
-  <div class="kompakt" role="region" aria-label={kompakt.etikett}>
-    {#if kompakt.innhold}{@render kompakt.innhold(knappen, () =>
-        panelet?.scrollIntoView({ block: 'start' })
-      )}{:else}{@render knappen()}{/if}
-  </div>
-{/if}
+  {#if kompakt && linja.visKompakt}
+    <div class="kompakt" role="region" aria-label={kompakt.etikett}>
+      {#if kompakt.innhold}{@render kompakt.innhold(knappen, () =>
+          rammen?.vis()
+        )}{:else}{@render knappen()}{/if}
+    </div>
+  {/if}
+</div>
 
 <style>
-  .underskrift {
-    padding: var(--spacing-5) var(--spacing-6);
-    border-top: var(--rule);
-    font-family: var(--font-brev);
-  }
-  .underskrift.bh {
-    font-family: var(--font-brev-bh);
-  }
-  .steg {
-    background: var(--surface);
-    border: var(--rule);
-    border-radius: var(--r-kort);
-    margin-bottom: var(--spacing-2);
-  }
-
   .innebrev {
     padding: var(--spacing-4) var(--spacing-4) 0;
   }
-  .skjemafot {
-    padding: var(--spacing-3) var(--spacing-6) var(--spacing-4);
+  .brevskjema {
+    display: contents;
   }
-  .skjemafot.skilt {
-    border-top: var(--rule);
+  .skjemafot {
+    padding: var(--spacing-3) 0 var(--spacing-4);
   }
   .handling {
     display: flex;
@@ -276,22 +267,6 @@
   /* `display: contents`: knappen er da et barn i panelets kolonne og fyller bredden. */
   .handling.bred {
     display: contents;
-  }
-  /* Over tidslinja, som ruller under: den åpne chevronen er rotert og ville ellers ligget
-     øverst og tatt klikkene i panelet. */
-  .feste.fast {
-    position: sticky;
-    top: var(--spacing-4);
-    z-index: 1;
-  }
-  /* Dekker stripa over panelet og mellomrommet under stegene, så tidslinja ikke synes der når
-     den ruller under (#2493). Nederst slutter flaten før hjørnene i panelet. */
-  .feste.fast::before {
-    content: '';
-    position: absolute;
-    inset: calc(-1 * var(--spacing-4)) 0 var(--r-kort);
-    z-index: -1;
-    background: var(--canvas);
   }
   .kompakt {
     position: fixed;
@@ -305,5 +280,35 @@
     padding: var(--spacing-3) var(--spacing-6);
     background: var(--surface);
     border-top: var(--rule-strong);
+  }
+  /* Den åpne posten, foten med «Ferdig» og «Legg til» er like i kravskjemaene og svarskjemaene
+     (#2949, #2945). Hvert skjema har sin egen markup og sitt eget innhold i posten. */
+  .brevskjema :global(.aapen-post) {
+    margin-block: var(--spacing-2);
+    padding: var(--spacing-4);
+    border-bottom: 0;
+    background: var(--surface-inset);
+    border-radius: var(--r-innfelt);
+  }
+  @media (min-width: 701px) {
+    .brevskjema :global(.aapen-post) {
+      padding: var(--spacing-6);
+    }
+  }
+  .brevskjema :global(.postfot) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-3);
+  }
+  .brevskjema :global(.postfot .knapp-primaer) {
+    min-height: 44px;
+  }
+  .brevskjema :global(.leggtil .knapp:not(:hover)) {
+    text-decoration: none;
+  }
+  .brevskjema :global(.leggtil svg) {
+    flex: none;
   }
 </style>

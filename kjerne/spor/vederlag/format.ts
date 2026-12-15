@@ -20,12 +20,14 @@ import {
 } from '../../format/skjema.ts';
 import {
   erVederlagsvarselhjemmel,
+  etterBeregningsregel,
   KORRESPONDANSETYPER,
   SENDEMAATER,
+  type Beregningsregel,
+  type Hjemmel,
   type Krav,
   type Kravpost,
   type Kravpostvarselhjemmel,
-  type Oppgjoersform,
   type Standpunkt,
   type Standpunktsart,
   type Standpunktsvirkning,
@@ -50,7 +52,7 @@ export const TILLATTE_STANDPUNKTER_I_VEDERLAGET: { art: Standpunktsart; paakrevd
 /**
  * Svaret gjelder et varsel i vederlaget som står alene, ikke en kravversjon: det har ikke
  * standpunktet til beløpet (VS-U79, VS-U87 punkt 30–32). Formatet kontrollerer formen, og
- * utledningen at svaret gjelder et varsel (`kontrollerSvarPaaVarselet` i `utledning/utled.ts`).
+ * utledningen at svaret gjelder et varsel (`kontrollerSvarPaaVarselet` i `utledning/kontroller.ts`).
  */
 export const svaretGjelderEtVarsel = (svar: Pick<Svar, 'standpunkter'>): boolean =>
   svar.standpunkter.length > 0 &&
@@ -360,12 +362,8 @@ export const varselhjemmel = (
   p.oppgjoersform === 'regningsarbeid' ? '34.4' : justerteEnhetspriser(p) ? '34.3.3' : null;
 
 /** Den andre beregningsregelen, som byggherren kan mene (OV-U115 punkt 1 og 5). */
-export const denAndreRegelen = (
-  r: Exclude<Oppgjoersform, 'tilbud'>
-): Exclude<Oppgjoersform, 'tilbud'> => (r === 'enhetspriser' ? 'regningsarbeid' : 'enhetspriser');
-
-/** OV-U115 punkt 19: kravet har kravposter i vederlagsjusteringen, i tillegg til eller uten postene utenfor. */
-export const harHovedbeloep = (krav: Krav): boolean => kravposterI(krav).length > 0;
+export const denAndreRegelen = (r: Beregningsregel): Beregningsregel =>
+  r === 'enhetspriser' ? 'regningsarbeid' : 'enhetspriser';
 
 /** Det krevde beløpet i en kravpost med fast sum, i øre, eller `null` etter en beregningsregel. */
 export const krevdIKravposten = (krav: Krav, post: Kravpost): Oere | null =>
@@ -424,7 +422,7 @@ export function fasteBeloepIKravet(krav: Krav): FasteBeloep {
   return {
     sum: samlet > 0n ? samlet : null,
     utenFastBeloep: [...kravposterI(krav), produktivitetspostI(krav)].filter(
-      (p) => p !== undefined && p.oppgjoersform !== 'tilbud'
+      (p) => p !== undefined && etterBeregningsregel(p)
     ).length,
   };
 }
@@ -763,24 +761,33 @@ function kontrollerUtregningenPerPost(
   ut: Standpunkt[],
   utregning: Vederlagsutregning,
   virkninger: Standpunktsvirkning[],
-  sti: string
+  sti: string,
+  lestMed: readonly { hjemmel: Hjemmel }[]
 ): void {
   const rader = utregning.poster;
   const beloepene = ut.filter((s) => s.art === 'beloep');
   const utenAksept = utenFastBeloep(ut);
   const hele = ut.find((s) => s.art === 'rettidighet' && s.hjemmel === '34.1.2');
+  // VS-U119: innsigelsen etter § 34.1.2 et svar lagt til ble lest med, står i det første laget.
   const prekludert = Number(
-    hele !== undefined &&
-      typeof virkninger.find((v) => v.standpunkt === hele.id)?.virkning === 'number'
+    (hele !== undefined &&
+      typeof virkninger.find((v) => v.standpunkt === hele.id)?.virkning === 'number') ||
+      lestMed.some((x) => x.hjemmel === '34.1.2')
   );
+  // VS-U120: begrensningen etter § 34.1.3 et svar lagt til ble lest med, står uten beløp i laget
+  // etter § 34.1.2.
+  const begrensetUtenBeloep = lestMed.some((x) => x.hjemmel === '34.1.3');
   const feil = (hva: string) => new Uforstaatt(`${sti}.utregning.poster: ${hva}`);
   const antall = kontrollerRadene(rader, beloepene, virkninger, 'beløpet', feil, (r, b, i) => {
     if (beloep(r.lag.at(-1)!.beloep) !== beloep(b.godkjent))
       throw feil(`rad ${i + 1} har ikke beløpet byggherren godkjenner i det siste laget`);
     if (!utenAksept.has(r.gjelder ?? r.saerskilt!)) {
-      if (r.lag.some((l) => !('beloep' in l)))
+      const lestMed = begrensetUtenBeloep && r.saerskilt === 'produktivitet';
+      if (r.lag.some((l, n) => !('beloep' in l) !== (lestMed && n === prekludert)))
         throw feil(
-          `rad ${i + 1} mangler beløpet i et lag, men byggherren aksepterer tilbudet for posten (KA-U72)`
+          lestMed
+            ? `rad ${i + 1} har ikke begrensningen uten beløp og ellers beløpet, men svaret er lest med innsigelsen etter § 34.1.3 (VS-U120)`
+            : `rad ${i + 1} mangler beløpet i et lag, men byggherren aksepterer tilbudet for posten (KA-U72)`
         );
     } else if (r.lag.some((l, n) => (n < prekludert ? beloep(l.beloep) !== 0n : 'beloep' in l)))
       throw feil(
@@ -891,11 +898,12 @@ export const LESING_I_VEDERLAGET = {
     ut: Standpunkt[],
     utregning: Record<string, unknown>,
     virkninger: Standpunktsvirkning[],
-    sti: string
+    sti: string,
+    lestMed: readonly { hjemmel: Hjemmel }[]
   ) =>
     svaretGjelderEtVarsel({ standpunkter: ut })
       ? undefined
-      : kontrollerUtregningenPerPost(ut, utregningIVederlaget(utregning), virkninger, sti),
+      : kontrollerUtregningenPerPost(ut, utregningIVederlaget(utregning), virkninger, sti, lestMed),
   // OV-U32, OV-U33: en beregningsregel byggherren ikke godtar og et tilbud byggherren ikke
   // aksepterer, er innsigelser som rammer bare posten (arbeidsvalg 1 punkt 2 i spørsmålsfila
   // 09.11 for #1663, #1760).

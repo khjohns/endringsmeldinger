@@ -11,10 +11,16 @@
 <script lang="ts">
   import { KRAVTITTEL } from '#kjerne/frosset/brevtittel.ts';
   import { untrack } from 'svelte';
+  import { Plus } from 'lucide-svelte';
   import { dager } from '#kjerne/frosset/tekst.ts';
   import { betegnelsen, hindringenEtter, innholdIFristen } from '#kjerne/spor/frist/format.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
-  import { nesteKravErDetFoerste, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
+  import { fristeneIKravetStrider } from '#lib/kjernesak/fristsvar.ts';
+  import {
+    nesteKravErDetFoerste,
+    sakenPaaDagen,
+    type Kjernesakkontekst,
+  } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Brevskjema from './Brevskjema.svelte';
   import Gjeldendefrist from './Gjeldendefrist.svelte';
@@ -244,9 +250,19 @@
 
   /** Valgene slik kommandoen leser dem: et varsel utenfor bare der skjemaet viser det. */
   const gjeldende = $derived({ ...v, utenfor });
+  // #2763 4b: kjernens avvisning av fristene mot de tidligere kravversjonene, med fristen den gjelder.
+  const strid = $derived.by(() => {
+    const k = fristkravet(gjeldende, foresporsel);
+    return k.type === 'krav' && k.innhold
+      ? fristeneIKravetStrider(
+          k as { innhold: Record<string, unknown> },
+          sakenPaaDagen(u, lagtTil?.dato || null)
+        )
+      : null;
+  });
   // OV-U80: et krav lagt til har ingen begrunnelse.
   const mangler = $derived(
-    manglerIFristkravet(gjeldende, uid, navnet, foresporsel).filter(
+    manglerIFristkravet(gjeldende, uid, navnet, foresporsel, strid).filter(
       (m) => !lagtTil || m.felt !== id('begrunnelse')
     )
   );
@@ -277,18 +293,8 @@
 
   const dagene = (p: Fristpostvalg) => {
     const d = heleDager(p.dager);
-    return d === undefined ? FRISTKRAV.ikkeOppgitt : dager(d);
+    return d === undefined ? FRISTKRAV.dagerMangler : dager(d);
   };
-  const linjer = $derived(
-    modus === 'krav'
-      ? v.frister.map((p) => ({
-          tekst: p.trukket
-            ? FRISTKRAV.trukketLinje(navnet(p))
-            : FRISTKRAV.linje(navnet(p), dagene(p)),
-          lag: null,
-        }))
-      : [{ tekst: FRISTKRAV.dette[modus], lag: null }]
-  );
   const skjemapunkter = $derived([
     // Skjemaets rekkefølge, uten brevets numre: fristene, varselet og begrunnelsen (U-6 og U-8 i
     // BF-20). Svaret etter bokstav b har varselet før grunnen.
@@ -298,7 +304,8 @@
             punkt: 'frister',
             navn: FRISTKRAV.fristerTittel,
             aktiv: ventendePunkt === 'frister',
-            linjer,
+            // Fristene står som poster i panelet (#2944).
+            linjer: [],
           },
         ]
       : []),
@@ -358,14 +365,29 @@
         ]
       : []),
   ]);
-  // Panelet er det samme som i vederlagskravet (#2696). Et punkt lenker til overskriften i skjemaet.
+  // Panelet er det samme som i vederlagskravet (#2696). Et punkt lenker til overskriften i skjemaet,
+  // og en frist til raden (#2944).
   const anker = (punkt: string) => id(punkt === '33.4' ? 'sp-varsel' : `sp-${punkt}`);
   const panelet = $derived(
     skjemapunkter.map((p) => ({
       id: anker(p.punkt),
       tittel: p.navn,
-      status: p.linjer?.map((l) => l.tekst) ?? [],
+      status: p.linjer.map((l) => l.tekst),
       venter: !!p.aktiv,
+      poster:
+        p.punkt === 'frister'
+          ? v.frister.map((q) => {
+              const d = delene(q);
+              return {
+                noekkel: q.noekkel,
+                anker: id(`rad-${q.noekkel}`),
+                betegnelse: d.nummer ?? '',
+                beskrivelse: d.navn || navnet(q),
+                verdi: q.trukket ? FRISTKRAV.trekkes : dagene(q),
+                trukket: q.trukket,
+              };
+            })
+          : undefined,
     }))
   );
   const aktivt = punktetISyne(() => panelet.map((p) => p.id));
@@ -449,13 +471,25 @@
     aapen = null;
     await fokuser(() => document.getElementById(id('legg-til')));
   }
+  async function visPost(noekkel: string, e: MouseEvent) {
+    const p = v.frister.find((q) => q.noekkel === noekkel);
+    if (!p) return;
+    e.preventDefault();
+    if (p.trukket) await fokuser(() => document.getElementById(id(`endre-${p.noekkel}`)));
+    else await aapne(p);
+  }
+  let forbeholdAapent = $state(untrack(() => !!v.forbehold.trim()));
+  function visPunkt(punkt: string) {
+    if (punkt === anker('forbehold')) forbeholdAapent = true;
+  }
   async function trekk(p: Fristpostvalg) {
     p.trukket = !p.trukket;
     if (p.trukket) await lukk(p);
   }
+  // Til feltet, også når fristen alt er åpen (#2944).
   async function gaaTil(m: Mangel, e: Event) {
     const p = m.post && v.frister.find((q) => q.noekkel === m.post);
-    if (!p || aapen === p.noekkel) return;
+    if (!p) return;
     e.preventDefault();
     aapen = p.noekkel;
     await fokuser(() => iGruppen(document.getElementById(m.felt)));
@@ -627,8 +661,9 @@
     p.frist !== null && !(velges && d && g?.art === 'kjent' && !g.forlengelser.length)}
   <li
     class="frist"
+    id={id(`rad-${p.noekkel}`)}
     class:trukket={p.trukket}
-    class:er-aapen={aapnet}
+    class:aapen-post={aapnet}
     aria-labelledby={`${sid}-tittel`}
   >
     {#if aapnet}
@@ -676,22 +711,12 @@
           ? `${sid}-gjeldende`
           : null
       )}
-      <div class="fot">
-        <Knapp onclick={() => lukk(p)}>{FRISTKRAV.ferdig}</Knapp>
+      <div class="postfot">
+        <Knapp variant="primaer" onclick={() => lukk(p)}>{FRISTKRAV.ferdig}</Knapp>
         {#if p.id !== null}
-          <Knapp
-            variant="lenke"
-            iFlukt
-            aria-label={FRISTKRAV.trekk(navnet(p))}
-            onclick={() => trekk(p)}>{FRISTKRAV.trekkTekst}</Knapp
-          >
+          <Knapp variant="lenke" iFlukt onclick={() => trekk(p)}>{FRISTKRAV.trekkTekst}</Knapp>
         {:else if v.frister.length > 1}
-          <Knapp
-            variant="lenke"
-            iFlukt
-            aria-label={FRISTKRAV.fjernFrist(navnet(p))}
-            onclick={() => fjern(p)}>{FRISTKRAV.fjern}</Knapp
-          >
+          <Knapp variant="lenke" iFlukt onclick={() => fjern(p)}>{FRISTKRAV.fjern}</Knapp>
         {/if}
       </div>
     {:else}
@@ -700,7 +725,8 @@
         <span class="nr">{deler.nummer ?? ''}</span>
         <h4 class="navn" id={`${sid}-tittel`}>
           <span class="visually-hidden">{navnet(p)}</span><span aria-hidden="true"
-            >{#if deler.nummer}<span class="nr-smal">{deler.nummer}</span>{/if}{deler.navn}</span
+            >{#if deler.nummer}<span class="nr-smal">{deler.nummer}</span>{/if}{deler.navn ||
+              navnet(p)}</span
           >
           {#if ny}<span class="merke">{FRISTKRAV.nyIBrevet}</span>{/if}
           {#if d?.dagmulktbelagt}<span class="merke">{FRISTKRAV.dagmulktMerke}</span>{/if}
@@ -732,6 +758,7 @@
         <Knapp
           variant="lenke"
           kompakt
+          dempet
           id={id(`endre-${p.noekkel}`)}
           aria-label={p.trukket ? FRISTKRAV.angreTrekk(navnet(p)) : FRISTKRAV.endreFrist(navnet(p))}
           onclick={() => (p.trukket ? trekk(p) : aapne(p))}
@@ -808,6 +835,8 @@
       punkter={panelet}
       aktiv={aktivt.punkt}
       venter={panelet.find((p) => p.venter)?.id ?? null}
+      onpunkt={visPunkt}
+      onpost={visPost}
       handling={sendeknapp}
       levende
     />
@@ -871,8 +900,10 @@
           <Knapp variant="lenke" iFlukt onclick={brukSnarvei}>{snarvei.tekst}</Knapp>
         </div>
       {/if}
-      <div>
-        <Knapp variant="sekundaer" id={id('legg-til')} onclick={leggTil}>{FRISTKRAV.leggTil}</Knapp>
+      <div class="leggtil">
+        <Knapp variant="lenke" iFlukt id={id('legg-til')} onclick={leggTil}
+          ><Plus size={16} aria-hidden="true" />{FRISTKRAV.leggTil}</Knapp
+        >
       </div>
     </Spoersmaal>
   {/if}
@@ -1010,9 +1041,13 @@
 
   {#if medForbehold}
     <Forbehold
+      foldet
       id={id('sp-forbehold')}
       tittel={KRAVSKJEMA.forbeholdPunkt}
       hjelp={KRAVSKJEMA.forbeholdHjelp}
+      skrevet={SKJEMA.skrevet}
+      ikkeSkrevet={SKJEMA.ikkeSkrevet}
+      bind:aapen={forbeholdAapent}
       bind:verdi={v.forbehold}
     />
   {/if}
@@ -1045,16 +1080,11 @@
   .frist {
     border-bottom: var(--rule);
   }
-  /* Den åpne fristen er innfelt, uten strek, som kravposten (#2696). */
-  .frist.er-aapen {
+  /* Flaten for den åpne fristen står i `Brevskjema` (#2945). */
+  .frist.aapen-post {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-3);
-    margin-block: var(--spacing-2);
-    padding: var(--spacing-4);
-    border-bottom: 0;
-    background: var(--surface-inset);
-    border-radius: var(--r-innfelt);
   }
   /* Som kravpostene i vederlagskravet: «Endre» med 44 px trykkflate står på linja. Den nye
      datoen har plass til «15. september 2027» på én linje, og fristen tar resten (#2700).
@@ -1132,12 +1162,6 @@
     color: var(--ink-2);
     font-size: 14px;
   }
-  .fot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-3);
-  }
   /* Bredden på tabellen, ikke på skjermen: ved siden av støttekolonnen er den smalere enn
      kolonnene trenger (#2700). */
   .tabell {
@@ -1200,7 +1224,7 @@
     gap: var(--spacing-1);
   }
   .klar-over dt {
-    font-size: 15px;
+    font-size: 16px;
     color: var(--ink);
   }
   .klar-over dd {

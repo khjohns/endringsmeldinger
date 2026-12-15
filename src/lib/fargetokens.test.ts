@@ -142,8 +142,8 @@ export function kontrast(a: Rgba, b: Rgba): number {
 const BLEKK = ['--ink', '--ink-2', '--ink-3', '--ink-4'];
 const FLATER = ['--canvas', '--surface', '--surface-warm', '--surface-inset', '--surface-selected'];
 const STATUS = ['--danger', '--success'];
-/** Grønt for sammenfall og den aktive tonen for det som gjelder, bare i brevtråden i Varden. */
-const BREVFLATER = ['--flate-enige', '--flate-gjeldende'];
+/** Den aktive tonen for det som gjelder, bare i brevtråden i Varden. */
+const BREVFLATER = ['--flate-gjeldende'];
 
 /** Parene under kravet, som «modus: forgrunn på bakgrunn (forholdstall)». */
 export function brudd(verdier: Record<Modus, Record<string, string>>): string[] {
@@ -207,27 +207,27 @@ describe('fargetokenene i src/', () => {
   });
 });
 
-/** De ti lysverdiene for Lyng i brevtraaden-v2.html (#2575). */
-const LYNG_LYS = {
-  '--brand': '#4a2a58',
-  '--canvas': '#f1eff3',
-  '--surface-warm': '#f8f7f9',
+/** De ti lysverdiene for Varden i skoggrønt. */
+const SKOG_LYS = {
+  '--brand': '#174d44',
+  '--canvas': '#e9efec',
+  '--surface-warm': '#f8faf9',
   '--surface': '#fff',
-  '--ink': '#1e1724',
-  '--ink-2': '#3d3445',
-  '--ink-3': '#5b5163',
-  '--rule-color': '#ddd8e2',
-  '--rule-subtle-color': '#e9e5ed',
-  '--rule-strong-color': '#c6bece',
+  '--ink': '#162925',
+  '--ink-2': '#314840',
+  '--ink-3': '#496057',
+  '--rule-color': '#d8e1dc',
+  '--rule-subtle-color': '#e5ebe8',
+  '--rule-strong-color': '#b6c8c0',
 };
 
-describe('Varden-tokenene i theme.css med Lyng (#2575)', () => {
+describe('Varden-tokenene i theme.css i skoggrønt', () => {
   const css = readFileSync(TEMA, 'utf8');
   const blokker = temablokker(css);
   const verdier = tokenverdier(css);
 
-  it('lys modus bruker de ti verdiene for Lyng fra prototypen', () => {
-    expect(verdier.varden).toMatchObject(LYNG_LYS);
+  it('lys modus bruker de ti verdiene for skoggrønt', () => {
+    expect(verdier.varden).toMatchObject(SKOG_LYS);
   });
 
   it.each(['varden', 'varden-mørk'] as const)('%s har egen fokusfarge', (modus) => {
@@ -259,21 +259,39 @@ describe('Varden-tokenene i theme.css med Lyng (#2575)', () => {
     expect(verdier[modus]).toMatchObject({
       '--varden-ark': '760px',
       '--varden-stoette': '360px',
+      '--varden-skjemapanel': '500px',
+      '--r-kort': '6px',
       '--r-knapp': '6px',
       '--r-felt': '4px',
     });
   });
 
-  it('flatene i brevtråden settes i Varden selv i lys og mørk modus, og skiller seg fra hverandre og fra den nøytrale raden (#2560)', () => {
+  it('flaten for gjeldende brev settes i Varden selv i lys og mørk modus og skiller seg fra den nøytrale raden, og haken synes på begge (#2560)', () => {
     for (const modus of ['varden', 'varden-mørk'] as const) {
       for (const token of BREVFLATER) expect(blokker[modus], modus).toHaveProperty(token);
+      for (const bakgrunn of ['--surface', '--flate-gjeldende']) {
+        expect(
+          kontrast(farge(verdier[modus], '--enighetsmerke'), farge(verdier[modus], bakgrunn))
+        ).toBeGreaterThanOrEqual(3);
+      }
       const flater = [...BREVFLATER, '--surface'].map((t) => verdier[modus][t]!.toLowerCase());
-      expect(new Set(flater).size, modus).toBe(3);
+      expect(new Set(flater).size, modus).toBe(2);
     }
   });
 
   it.each(['varden', 'varden-mørk'] as const)(
-    '%s skiller gjeldende fra valgt, hover og månedsraden (#2575)',
+    '%s skiller brev med en synlig linje mot begge naboflatene',
+    (modus) => {
+      const palett = verdier[modus];
+      const skille = farge(palett, '--brevskille');
+      for (const flate of [...BREVFLATER, '--surface']) {
+        expect(kontrast(skille, farge(palett, flate)), flate).toBeGreaterThanOrEqual(1.15);
+      }
+    }
+  );
+
+  it.each(['varden', 'varden-mørk'] as const)(
+    '%s skiller gjeldende brev fra valgt flate, hover og innfelte flater (#2912)',
     (modus) => {
       const palett = verdier[modus];
       const gjeldende = farge(palett, '--flate-gjeldende');
@@ -288,6 +306,28 @@ describe('Varden-tokenene i theme.css med Lyng (#2575)', () => {
     }
   );
 
+  it.each(['varden', 'varden-mørk'] as const)(
+    '%s har en kant på sekundærknappen som holder 3:1 mot flaten (WCAG 1.4.11, #2912)',
+    (modus) => {
+      const palett = verdier[modus];
+      expect(
+        kontrast(farge(palett, '--knappekant-sekundaer'), farge(palett, '--surface'))
+      ).toBeGreaterThanOrEqual(3);
+    }
+  );
+
+  it.each(['varden', 'varden-mørk'] as const)(
+    '%s skiller treffet i søket fra hvit og gjeldende rad, og blekket holder 4,5:1 på det (#2912)',
+    (modus) => {
+      const palett = verdier[modus];
+      const treff = farge(palett, '--soeketreff');
+      for (const flate of ['--surface', '--flate-gjeldende']) {
+        expect(kontrast(treff, farge(palett, flate)), flate).toBeGreaterThanOrEqual(1.15);
+      }
+      expect(kontrast(farge(palett, '--ink'), treff)).toBeGreaterThanOrEqual(4.5);
+    }
+  );
+
   it('Varden setter fargene den leser fra temaet, i både lys og mørk modus (#2575)', () => {
     // Typografi og mål er felles for begge modi (system.md, «Typografi» og «Avstand, mål og radius»).
     const felles = new Set([
@@ -299,8 +339,14 @@ describe('Varden-tokenene i theme.css med Lyng (#2575)', () => {
       '--mockup-topbar-height',
       '--varden-ark',
       '--varden-stoette',
+      '--varden-skjemapanel',
       '--varden-arbeid',
       '--varden-ramme',
+      '--varden-sporrom',
+      '--varden-panelbredde',
+      '--varden-sportittel',
+      '--varden-seksjonshode',
+      '--varden-topplinje-innfelt',
       '--r-knapp',
       '--r-kort',
       '--r-merke',
@@ -386,7 +432,7 @@ describe('kontrollene i vaktene', () => {
         '  --sidebar-bg: #000000; --sidebar-active: #000000; --sidebar-hover: #111111; --sidebar-text: #ffffff;',
         '  --sidebar-muted: #444444; --sidebar-focus: #ffffff;',
         '  --brand: #000000; --brand-hover: #ffffff; --brand-active: #eeeeee; --on-brand: #ffffff;',
-        '  --flate-enige: #ffffff; --flate-gjeldende: #ffffff;\n}',
+        '  --flate-gjeldende: #ffffff;\n}',
         ':root.dark .tema-varden {\n  --on-brand: #111111; --flate-gjeldende: #000000;\n}',
       ].join('\n')
     );

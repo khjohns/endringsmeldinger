@@ -29,14 +29,13 @@ import { sesjonsnavn } from '../autorisasjon.ts';
 import { catendaFraMiljoe } from '../catenda.ts';
 import { EntraOIDC, entraIdentitet, entraIssuer, UgyldigIdToken } from '../entra.ts';
 import { innloggingFraMiljoe, type Innloggingsleverandoer } from '../innlogging.ts';
-import { feilnummer, opprettKjoeretid, sql, type Pool } from './sqlserver.ts';
+import { feilnummer, opprettKjoeretid, sql, type Pool, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { settInn } from './sqlserver_migrert.ts';
 import {
   kall,
   lagOppsett,
   rydd,
   startServer,
-  TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
 } from './testbase.ts';
@@ -45,6 +44,8 @@ const KLIENT = 'klient-id';
 const HEMMELIGHET = 'svært-hemmelig';
 const FRONTEND = 'https://app.example.no';
 const MISLYKTES = `${FRONTEND}/login?error=login_failed`;
+/** Forsøket kan slås opp, så returstien står med (#2978). */
+const MED_STIEN = `${MISLYKTES}&return_to=${encodeURIComponent('/saker/1')}`;
 
 interface Utsteder {
   url: string;
@@ -145,7 +146,7 @@ describe('Entra-innloggingen fra miljøet', () => {
   });
 });
 
-describe.skipIf(!TESTBASE_URL)('innloggingen med Entra ID mot testbasen', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingen med Entra ID mot testbasen', () => {
   const SESJON = sesjonsnavn();
   const FORSOEK = `${SESJON}_entra_login`;
   let o: Oppsett;
@@ -335,7 +336,7 @@ describe.skipIf(!TESTBASE_URL)('innloggingen med Entra ID mot testbasen', () => 
     const { svar, sesjon } = await loggInn((n) =>
       signer(gyldig(n, randomUUID()), utsteder.noekkel)
     );
-    expect(svar.headers.get('location')).toBe(MISLYKTES);
+    expect(svar.headers.get('location')).toBe(MED_STIEN);
     expect(sesjon).toBeUndefined();
     expect(await antall()).toEqual(foer);
   });
@@ -388,7 +389,7 @@ describe.skipIf(!TESTBASE_URL)('innloggingen med Entra ID mot testbasen', () => 
     const foer = await antall();
     const { svar, sesjon } = await loggInn((n) => lagToken(n, oid));
     expect(svar.status).toBe(302);
-    expect(svar.headers.get('location')).toBe(MISLYKTES);
+    expect(svar.headers.get('location')).toBe(MED_STIEN);
     expect(sesjon).toBeUndefined();
     expect(await antall()).toEqual(foer);
   });
@@ -401,20 +402,24 @@ describe.skipIf(!TESTBASE_URL)('innloggingen med Entra ID mot testbasen', () => 
     const gjenbrukt = await loggInn(() =>
       signer(gyldig(foerste.forsoek.nonce, oid), utsteder.noekkel)
     );
-    expect(gjenbrukt.svar.headers.get('location')).toBe(MISLYKTES);
+    expect(gjenbrukt.svar.headers.get('location')).toBe(MED_STIEN);
     expect(gjenbrukt.sesjon).toBeUndefined();
     expect(await antall()).toEqual(foer);
   });
 
   it.each([
-    ['ukjent state', { state: 'ukjent' }],
-    ['en annen nettleser', { kapsel: randomBytes(32).toString('base64url') }],
-    ['en kode utstedt for et annet forsøks PKCE-utfordring', { utfordring: 'annen-utfordring' }],
-  ])('%s: ingen sesjon (kriterium 2)', async (_n, endre) => {
+    ['ukjent state', { state: 'ukjent' }, MISLYKTES],
+    ['en annen nettleser', { kapsel: randomBytes(32).toString('base64url') }, MISLYKTES],
+    [
+      'en kode utstedt for et annet forsøks PKCE-utfordring',
+      { utfordring: 'annen-utfordring' },
+      MED_STIEN,
+    ],
+  ])('%s: ingen sesjon (kriterium 2)', async (_n, endre, til) => {
     const oid = await registrert();
     const foer = await antall();
     const { svar, sesjon } = await loggInn((n) => signer(gyldig(n, oid), utsteder.noekkel), endre);
-    expect(svar.headers.get('location')).toBe(MISLYKTES);
+    expect(svar.headers.get('location')).toBe(til);
     expect(sesjon).toBeUndefined();
     expect(await antall()).toEqual(foer);
   });

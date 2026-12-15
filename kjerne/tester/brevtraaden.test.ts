@@ -16,7 +16,7 @@ import { sakMedKrav, svar, VEDERLAG_DELVIS } from './brevsak.ts';
 import { finn, kjoerBrukerforloep } from './brukerforloep.ts';
 import { kjoer, type Forloep } from './kjoerer.ts';
 import type { Handling } from './klient.ts';
-import type { Utledning } from '../utledning/utled.ts';
+import type { Utledning } from '../utledning/typer.ts';
 import { brevtraaden, type BrevetISporet } from '../utledning/visning.ts';
 
 async function utledningen(steg: Handling[]): Promise<Utledning> {

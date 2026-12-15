@@ -1,30 +1,28 @@
 <!--
   Panelet «Punktene i brevet» til høyre i TEs krav om vederlagsjustering (U-5, U-15 og U-16 i
-  BF-14) og fristforlengelse (#2696), og i byggherrens svar (#2709): ett punkt per avsnitt i skjemaet med status, kravpostene
-  under vederlagsjusteringen, summene, fordelingen på PNS og hva kravet er. Summene står bare i
-  vederlaget (U-2 i BF-45). Et punkt lenker til avsnittet. «Se brevet før sending» står nederst.
+  BF-14) og fristforlengelse (#2696), og i byggherrens svar (#2709): ett punkt per avsnitt i
+  skjemaet med status, og kravpostene under punktet. Det skjemaet legger under punktene, som
+  summene i vederlaget (`Kravsummer`), kommer i `etterPunktene`. Et punkt lenker til avsnittet,
+  og en post lenker til posten, som skjemaet åpner med `onpost` (#2944). «Se brevet før
+  sending» står nederst.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { kroner } from '#kjerne/frosset/tekst.ts';
   import { KRAVSKJEMA } from './tekster';
-  import { PNS_GRENSE } from './vederlagskrav';
   import Standpunktlinje from './Standpunktlinje.svelte';
   import type { Skjemalinje } from './svarskjema';
 
   let {
     punkter,
+    tittel = KRAVSKJEMA.punktene,
     hjelp,
-    faste = null,
-    anslag = 0,
-    pns = [],
-    pnsOver = [],
-    hvaKravetEr = [],
+    onpunkt,
+    onpost,
     merknad,
     handling,
+    etterPunktene,
     aktiv = null,
     venter = null,
-    summer = false,
     levende = false,
   }: {
     punkter: {
@@ -40,29 +38,29 @@
         noekkel: string;
         /** Id-en til kravposten i skjemaet. */
         anker: string;
+        /** Tom når posten ikke har en, som en frist uten nummer. Da står beskrivelsen i kanten. */
         betegnelse: string;
         beskrivelse: string;
         verdi: string;
         trukket: boolean;
       }[];
     }[];
+    /** Varslene i ett brev har sin egen tittel (U-9 i BF-37). */
+    tittel?: string;
     /** Linja under tittelen. */
     hjelp?: string;
-    /** Summen av de faste beløpene, eller `null` når ingen post har fast sum (#2698). */
-    faste?: number | null;
-    anslag?: number;
-    pns?: { pns: string; faste: number; anslag: number }[];
-    pnsOver?: string[];
-    hvaKravetEr?: string[];
+    onpunkt?: (id: string) => void;
+    /** Skjemaet åpner posten og flytter fokus dit, og hindrer hoppet til ankeret. */
+    onpost?: (noekkel: string, e: MouseEvent) => void;
     /** En dempet linje under punktene, i den levende regionen når panelet er `levende`. */
     merknad?: string;
     handling?: Snippet;
+    /** Under punktene og merknaden, over handlingen. */
+    etterPunktene?: Snippet;
     /** Punktet for avsnittet som er i syne. */
     aktiv?: string | null;
     /** Det første punktet som trenger et svar. */
     venter?: string | null;
-    /** Panelet har summene (U-2 i BF-45: bare vederlaget). */
-    summer?: boolean;
     /** Punktene leses opp når de endres, som dagene i fristkravet. */
     levende?: boolean;
   } = $props();
@@ -71,7 +69,7 @@
 
 <section class="kort" aria-labelledby={`${uid}-tittel`}>
   <div class="hode">
-    <h2 id={`${uid}-tittel`}>{KRAVSKJEMA.punktene}</h2>
+    <h2 id={`${uid}-tittel`} tabindex="-1">{tittel}</h2>
     {#if hjelp}<p class="dempet">{hjelp}</p>{/if}
   </div>
   <ol class="punkter" aria-live={levende ? 'polite' : undefined}>
@@ -81,12 +79,14 @@
         class:venter={venter === p.id}
         aria-current={venter === p.id ? 'step' : undefined}
       >
-        <div class="innhold">
+        <div class="innhold" class:setninger={!!p.linjer}>
           {#if p.lenke === false}
             <span class="tittel">{p.tittel}</span>
           {:else}
-            <a href={`#${p.id}`} aria-current={aktiv === p.id ? 'location' : undefined}
-              >{p.tittel}</a
+            <a
+              href={`#${p.id}`}
+              onclick={() => onpunkt?.(p.id)}
+              aria-current={aktiv === p.id ? 'location' : undefined}>{p.tittel}</a
             >
           {/if}
           {#if p.linjer}
@@ -102,8 +102,12 @@
             <ul class="poster">
               {#each p.poster as q (q.noekkel)}
                 <li class:trukket={q.trukket}>
-                  <a href={`#${q.anker}`}>
-                    <span class="betegnelse">{q.betegnelse}</span>
+                  <a
+                    href={`#${q.anker}`}
+                    class:uten-betegnelse={!q.betegnelse}
+                    onclick={(e) => onpost?.(q.noekkel, e)}
+                  >
+                    {#if q.betegnelse}<span class="betegnelse">{q.betegnelse}</span>{/if}
                     <span class="beskrivelse"
                       ><span class="visually-hidden">&nbsp;</span>{q.beskrivelse}</span
                     >
@@ -121,42 +125,7 @@
   <div class="merknad" aria-live={levende ? 'polite' : undefined}>
     {#if merknad}<p class="dempet">{merknad}</p>{/if}
   </div>
-  <!-- Lista står også uten rader, så den leses opp når den første summen kommer. -->
-  {#if summer}
-    <dl class="summer" class:tom={faste === null && !anslag} aria-live="polite">
-      {#if faste !== null}
-        <div class="faste">
-          <dt>{KRAVSKJEMA.fasteBeloep}</dt>
-          <dd>{kroner(faste)}</dd>
-        </div>
-      {/if}
-      {#if anslag}
-        <div>
-          <dt>{KRAVSKJEMA.anslagIkkeKrevd}</dt>
-          <dd>{kroner(anslag)}</dd>
-        </div>
-      {/if}
-    </dl>
-  {/if}
-  {#if pns.length}
-    <div class="pns">
-      <h3>{KRAVSKJEMA.fordelingPns}</h3>
-      <dl>
-        {#each pns as r (r.pns)}
-          <div>
-            <dt>{r.pns}</dt>
-            <dd>{KRAVSKJEMA.pnsRad(r.faste, r.anslag)}</dd>
-          </div>
-        {/each}
-      </dl>
-      {#if pnsOver.length}<p class="dempet">{KRAVSKJEMA.pnsOver(pnsOver, PNS_GRENSE)}</p>{/if}
-    </div>
-  {/if}
-  {#if hvaKravetEr.length}
-    <div class="kravet">
-      {#each hvaKravetEr as t, i (i)}<p>{t}</p>{/each}
-    </div>
-  {/if}
+  {@render etterPunktene?.()}
   {#if handling}
     <div class="bunn">
       {@render handling()}
@@ -172,44 +141,37 @@
     border: var(--rule);
     border-radius: var(--r-kort);
   }
-  .hode,
-  .punkter,
-  .summer,
-  .pns,
-  .kravet,
-  .bunn {
-    padding: var(--spacing-4) var(--spacing-5);
-  }
   .hode {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-1);
+    padding: 0 0 var(--spacing-4);
+    border-bottom: var(--rule);
   }
   h2 {
-    font-size: 16px;
-    font-weight: 600;
+    font-size: 20px;
+    font-weight: 700;
   }
-  h3 {
-    font-size: 14px;
-    font-weight: 600;
-    margin-bottom: var(--spacing-2);
+  h2:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
   }
   .dempet {
     color: var(--ink-3);
-    font-size: 12px;
+    font-size: 14px;
   }
   .punkter {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-3);
     margin: 0;
-    padding-top: 0;
+    padding: var(--spacing-2) 0;
     list-style: none;
   }
   .innhold {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(60%);
+    align-items: baseline;
+    gap: 2px var(--spacing-2);
     min-width: 0;
   }
   .innhold a,
@@ -218,6 +180,9 @@
     font-size: 14px;
     font-weight: 500;
     text-decoration: none;
+  }
+  .innhold > a {
+    font-weight: 600;
   }
   /* Tittelen er lenken, som en blokk over hele bredden, og fokus vises som i resten av Varden. */
   .innhold a,
@@ -238,108 +203,103 @@
   .status {
     display: flex;
     flex-direction: column;
+    grid-column: -2;
+    text-align: right;
     color: var(--ink-3);
-    font-size: 12px;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Standpunktene i et svar er setninger og står under tittelen, ikke i kolonnen for verdiene. */
+  .setninger .status {
+    grid-column: 1 / -1;
+    text-align: left;
   }
   .merknad p {
-    padding: 0 var(--spacing-5) var(--spacing-4);
+    padding: 0 0 var(--spacing-4);
   }
   .poster {
     display: flex;
     flex-direction: column;
+    grid-column: 1/-1;
     gap: 2px;
-    margin: var(--spacing-2) 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
-    font-size: 12px;
+    font-size: 14px;
     color: var(--ink-2);
   }
   .poster a {
     display: grid;
-    grid-template-columns: 24px minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) fit-content(52%);
     gap: var(--spacing-2);
     color: inherit;
     font-size: inherit;
     font-weight: 400;
-    align-items: center;
-    min-height: 40px;
+    align-items: baseline;
+    min-height: 32px;
   }
   /* Punktet du står i: flaten for valgt og blekk i kanten, som i prototype v4 (U-15). */
   .punkter > li {
-    padding: var(--spacing-1) var(--spacing-2);
+    padding: var(--spacing-1) var(--spacing-3);
     border-left: 3px solid transparent;
-    border-radius: 0 var(--r-felt) var(--r-felt) 0;
   }
   .punkter > li.aktiv {
     background: var(--surface-selected);
-    border-left-color: var(--ink);
   }
-  .punkter > li.venter {
-    border-left-color: var(--ink);
+  .punkter > li:is(.aktiv, .venter) {
+    border-left-color: var(--brand);
   }
   .punkter > li.aktiv > .innhold > a {
     font-weight: 600;
   }
+  .poster a.uten-betegnelse {
+    grid-template-columns: minmax(0, 1fr) fit-content(52%);
+  }
   .poster .beskrivelse {
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .poster .trukket .beskrivelse {
     text-decoration: line-through;
   }
   .betegnelse,
-  .verdi,
-  dd {
+  .verdi {
     font-variant-numeric: tabular-nums;
   }
-  .summer,
-  .pns,
-  .kravet,
+  .betegnelse {
+    font-weight: 600;
+    color: var(--brand);
+  }
+  .verdi {
+    text-align: right;
+    font-weight: 500;
+  }
   .bunn {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+    padding: var(--spacing-4) 0 0;
     border-top: var(--rule);
   }
-  .summer {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-1);
-    margin: 0;
-  }
-  .summer div,
-  .pns dl div {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--spacing-3);
-    font-size: 14px;
-  }
-  .summer.tom {
-    padding: 0;
-    border-top: 0;
-  }
-  .summer .faste {
-    font-weight: 600;
-  }
-  .summer dd,
-  .pns dd {
-    margin: 0;
-    white-space: nowrap;
-  }
-  .pns dl {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-1);
-    margin: 0 0 var(--spacing-2);
-  }
-  .kravet {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-2);
-    font-size: 14px;
-    color: var(--ink-2);
-  }
-  .bunn {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-3);
+  @media (max-width: 520px) {
+    .innhold {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .status {
+      text-align: left;
+    }
+    .poster a {
+      grid-template-columns: auto minmax(0, 1fr);
+      row-gap: 0;
+    }
+    .verdi {
+      grid-column: 2;
+      text-align: left;
+    }
+    .poster a.uten-betegnelse {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .uten-betegnelse .verdi {
+      grid-column: 1;
+    }
   }
 </style>

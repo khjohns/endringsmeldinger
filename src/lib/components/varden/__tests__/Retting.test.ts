@@ -64,8 +64,21 @@ const raden = async (inneholder: string) => {
   )!;
   return { li: within(li), tekst: tekst(li) };
 };
-const VARSELET =
-  'Brev fra totalentreprenøren, sendt 14. oktober 2026 per post. Lagt til av totalentreprenøren 21. oktober 2026.';
+/**
+ * Registreringene i høyre kolonne for korrespondansen med teksten i raden, åpnet med tittelen
+ * (U-16 i BF-49): «Rett datoen» står ved datoen i «Sendt», ikke i raden.
+ */
+const registrert = async (inneholder: string) => {
+  const liste = await screen.findByRole('list', { name: /^Brevene/ });
+  const li = [...within(liste).getAllByRole('listitem')].find((x) =>
+    tekst(x).includes(inneholder)
+  )!;
+  expect(within(li).queryByRole('button', { name: /^Rett datoen/ })).toBeNull();
+  await fireEvent.click(li.querySelector('button.tittel')!);
+  const ark = await screen.findByRole('region', { name: /^Registreringene av / });
+  return { li: within(ark), tekst: tekst(ark), raden: tekst(li) };
+};
+const VARSELET = 'brev fra totalentreprenøren, sendt 14. oktober 2026 per post';
 const tilFristen = async () =>
   fireEvent.click(await screen.findByRole('button', { name: /^Fristforlengelse/ }));
 const lesBrevet = (navn: RegExp) =>
@@ -96,7 +109,7 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
 
     // U-1: handlingen står ved datoen for varselet lagt til, i tråden.
     await fireEvent.click(
-      (await raden(VARSELET)).li.getByRole('button', {
+      (await registrert(VARSELET)).li.getByRole('button', {
         name: /^Rett datoen for varselet etter punkt\s33\.4$/,
       })
     );
@@ -145,7 +158,7 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
     );
     await fireEvent.click(screen.getByRole('button', { name: 'Tilbake til saken' }));
     // U-5: datoen står uthevet ved varselet og rettingen står som eget brev.
-    const varselet = await raden(VARSELET);
+    const varselet = await registrert(VARSELET);
     expect(varselet.tekst).toContain('Datoen for varselet er 16. oktober 2026, rettet i brev 2.');
     expect(varselet.li.getByText('16. oktober 2026').tagName).toBe('B');
     expect(varselet.tekst.match(/14\. oktober 2026/g)).toHaveLength(1);
@@ -158,7 +171,7 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
   it('etter to rettinger ser BH den siste først og den tidligere med dato og brev (U-1, U-5, U-11)', async () => {
     aapne('varseldatoen-er-rettet-til-en-tidligere-dato', 'BH');
     await tilFristen();
-    const varselet = (await raden(VARSELET)).tekst;
+    const varselet = (await registrert(VARSELET)).tekst;
     expect(varselet).toContain(
       'Datoen for varselet er 10. oktober 2026, rettet i brev 3. Tidligere rettet til 16. oktober 2026 i brev 2.'
     );
@@ -174,7 +187,9 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
     const punkt = 'te-har-lagt-til-varselet-og-kravet';
     const demosak = aapne(punkt, 'TE');
     await tilFristen();
-    await fireEvent.click((await raden(VARSELET)).li.getByRole('button', { name: /^Rett datoen/ }));
+    await fireEvent.click(
+      (await registrert(VARSELET)).li.getByRole('button', { name: /^Rett datoen/ })
+    );
     const felt = () => screen.getByLabelText(/^Ny dato/);
     await seBrevet();
     expect(felt()).toHaveAccessibleDescription(/Skriv den nye datoen\./);
@@ -271,7 +286,9 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
   it('variant E: i en lukket sak sier «Når du sender» at utfallet ikke endres (U-4, D-8)', async () => {
     aapne('datoen-er-rettet-i-en-lukket-sak', 'TE');
     await tilFristen();
-    await fireEvent.click((await raden(VARSELET)).li.getByRole('button', { name: /^Rett datoen/ }));
+    await fireEvent.click(
+      (await registrert(VARSELET)).li.getByRole('button', { name: /^Rett datoen/ })
+    );
     await skriv('2026-10-07');
     await seBrevet();
     await screen.findByRole('article', { name: TITTEL });
@@ -309,7 +326,7 @@ describe('datoene i svartråden og svarskjemaene (BF-50)', () => {
         venterPaaSvar: false,
         onles: () => {},
       });
-      const rad = await raden('E-post fra totalentreprenøren, sendt 14. oktober 2026.');
+      const rad = await raden('e-post fra totalentreprenøren, sendt 14. oktober 2026');
       expect(rad.tekst).toContain(
         'Datoen for varselet om fristforlengelse er 16. oktober 2026, rettet i brev 2.'
       );
@@ -323,9 +340,9 @@ describe('datoene i svartråden og svarskjemaene (BF-50)', () => {
     await tilFristen();
     const svar = await raden('Svar på krav om fristforlengelse');
     expect(svar.tekst).toContain(
-      'Varselet etter punkt 33.4 var oppgitt som sendt 8. oktober 2026 i brev 6 da svaret ble sendt.'
+      'Da byggherren sendte svaret, var varselet etter punkt 33.4 oppgitt som sendt 8. oktober 2026 (brev 6). Totalentreprenøren rettet datoen i brev 8.'
     );
-    expect((await raden(VARSELET)).tekst).toContain(
+    expect((await registrert(VARSELET)).tekst).toContain(
       'Datoen for varselet er 7. oktober 2026, rettet i brev'
     );
   });
@@ -367,11 +384,11 @@ describe('datoene i svartråden og svarskjemaene (BF-50)', () => {
       aapne(punkt, 'BH');
       await fireEvent.click(await screen.findByRole('button', { name: spor }));
       if (punkt === 'byggherren-kan-svare-paa-forholdet') {
-        const { tekst } = await raden('E-post fra totalentreprenøren, sendt 22. oktober 2026.');
+        const { tekst } = await registrert('e-post fra totalentreprenøren, sendt 22. oktober 2026');
         expect(tekst).toMatch(/Datoen for påberopelsen er 23\. oktober 2026, rettet i brev \d+\./);
       }
       if (punkt === 'byggherren-kan-svare-paa-varslene-i-brevet') {
-        const { tekst } = await raden('E-post fra totalentreprenøren, sendt 18. oktober 2026.');
+        const { tekst } = await registrert('e-post fra totalentreprenøren, sendt 18. oktober 2026');
         expect(tekst).toMatch(
           /Datoen for varselet om justering av enhetsprisene er 16\. oktober 2026, rettet i brev \d+\./
         );
@@ -401,7 +418,9 @@ describe('datoene i svartråden og svarskjemaene (BF-50)', () => {
   it('brevkontrollen og kvitteringen viser endringsordren som omfatter saken (U-4, EO-U39 punkt 68)', async () => {
     aapne('saken-inngaar-i-en-endringsordre', 'TE');
     await tilFristen();
-    await fireEvent.click((await raden(VARSELET)).li.getByRole('button', { name: /^Rett datoen/ }));
+    await fireEvent.click(
+      (await registrert(VARSELET)).li.getByRole('button', { name: /^Rett datoen/ })
+    );
     await skriv('2026-10-16');
     await seBrevet();
     await screen.findByRole('article', { name: TITTEL });

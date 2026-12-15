@@ -21,7 +21,6 @@
     brevinnholdene,
     oppfoelgingene,
     type Sideprops,
-    sendtSammeDag,
   } from './lesing';
   import { FORHOLDET } from './tekster';
 
@@ -45,6 +44,7 @@
     traadlenkene,
     sporvisning = null,
     levering,
+    vedleggslevering,
   }: Sideprops = $props();
 
   const alle = $derived(brevene(u));
@@ -62,11 +62,13 @@
     brev={traad}
     spor="forhold"
     {levering}
+    {vedleggslevering}
     deler={brevtraaden(u)}
     {innhold}
+    paaberopelse={u.spor.forhold.gjeldendeKrav?.dokument}
+    svarPaaForholdet={u.spor.forhold.gjeldendeSvar?.dokument}
     {fulgtOpp}
     dokumentasjon={u.ikkeVurderteBrev}
-    sammeDag={sendtSammeDag(u)}
     venterPaaSvar={merke === 'venter_paa_svar'}
     {vist}
     {smal}

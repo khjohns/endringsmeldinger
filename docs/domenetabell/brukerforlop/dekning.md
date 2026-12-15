@@ -192,6 +192,7 @@ på kilden, men har ingen kontroller ennå.
 | [KT-U7](../../plans/vedtak.md#kt-u7) | — | BF-05 start | — |
 | [KT-U10](../../plans/vedtak.md#kt-u10) | — | BF-05 start | — |
 | [KT-U11](../../plans/vedtak.md#kt-u11) | BF-05 start, BF-05 paaberopelsen-er-sendt | BF-05 start | — |
+| [KT-U12](../../plans/vedtak.md#kt-u12) | — | BF-05 start | — |
 | [LV-U1](../../plans/vedtak.md#lv-u1) | — | — | BF-01V, BF-07 |
 | [LV-U2](../../plans/vedtak.md#lv-u2) | — | BF-46 te-etter-akseptfristen, BF-47 te-har-mottatt-foresporselen | BF-01V, BF-07 |
 | [LV-U3](../../plans/vedtak.md#lv-u3) | — | BF-37 te-skal-varsle | BF-01V |
@@ -425,3 +426,5 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U108](../../plans/vedtak.md#vs-u108) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [VS-U109](../../plans/vedtak.md#vs-u109) | — | BF-37 te-har-varslet | BF-14, BF-20 |
 | [VS-U110](../../plans/vedtak.md#vs-u110) | — | BF-37 te-har-varslet | BF-14, BF-20 |
+| [VS-U121](../../plans/vedtak.md#vs-u121) | — | — | BF-14 |
+| [VS-U122](../../plans/vedtak.md#vs-u122) | BF-50 te-har-lagt-til-varselet-og-kravet | — | — |

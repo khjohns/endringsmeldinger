@@ -55,12 +55,18 @@ og beholdes; tabellen bestiller ingen omdøping.
 
 | Begrep | Betydning | I API og kode | Grunnlag |
 | --- | --- | --- | --- |
-| **Krav** | TEs formelle krav om vederlag eller frist. I sporet for forholdet heter det påberopelse, som ikke er et krav (oppdragsgiver 30.11, #2566). Koden og hendelsene bruker fortsatt «krav» for alle tre sporene (`gjeldendeKrav`, `grunnlag_*`) | Hendelsene `grunnlag_*`, `vederlag_krav_*`, `frist_krav_*` | CLAUDE.md |
+| **TE** / **BH** | Totalentreprenøren / byggherren. Kontraktens to sider. En side kan ha flere team, og skjerming går på team, ikke på side (`CLAUDE.md`, «Domenet») | `Part` i `kjerne/typer.ts` (`'TE' \| 'BH'`), `aktor_rolle` | Flyttet fra CLAUDE.md (#2827) |
+| **Sak** | Én endringssak, med en egen hendelsesstrøm | `sak_id`, `sakstype`, `koe.sak_metadata` | Flyttet fra CLAUDE.md (#2827) |
+| **Spor** | Forholdet TE påberoper, vederlag (penger) og frist (tid). Går parallelt i én sak. «Spor» er et ord i koden og vedtakene, ikke i visningen | `Spor` i `kjerne/typer.ts` (`'forhold' \| 'vederlag' \| 'frist'`); hendelsene `grunnlag_*`, `vederlag_*`, `frist_*` | Flyttet fra CLAUDE.md (#2827), [OV-U83](../plans/vedtak.md#ov-u83) |
+| **Varsel** | Formell melding med frist. For sent varsel kan prekludere kravet | Handlingen `varsle` i `kjerne/kommandoer/` | Flyttet fra CLAUDE.md (#2827) |
+| **Forsering** | Punkt 33.8. TE fremskynder arbeid etter avslått fristforlengelse | Sakstypen `forsering` | NS 8407 punkt 33.8; flyttet fra CLAUDE.md (#2827) |
+| **Internt notat** | Kun synlig for forfatterens eget team. Ikke et kontraktsvarsel og ikke en del av journalen | Tabellen `koe.notat` | MS-05, CLAUDE.md, «Sikkerhetsinvarianter»; flyttet fra CLAUDE.md (#2827) |
+| **Krav** | TEs formelle krav om vederlag eller frist. I sporet for forholdet heter det påberopelse, som ikke er et krav (oppdragsgiver 30.11, #2566). Koden og hendelsene bruker fortsatt «krav» for alle tre sporene (`gjeldendeKrav`, `grunnlag_*`) | Hendelsene `grunnlag_*`, `vederlag_krav_*`, `frist_krav_*` | Flyttet fra CLAUDE.md (#2827), oppdragsgiver 30.11 (#2566) |
 | **Kravversjon** | Én innsending av kravet. Hver innsending er en ny versjon, også med uendrede verdier. Et frittstående konsekvensvarsel, et trekk og byggherrens innsigelse eller forespørsel er ikke kravversjoner | `antall_versjoner` (antallet), `versjon` på hendelsen | Vedtaket om kravversjon 05.10, [KA-U2](../plans/vedtak.md#ka-u2) |
 | **Gjeldende krav** | Sporets siste kravversjon | `krav_event_id` i projeksjonen, `claimId` fra `submissionRefs` i frontenden, `claims()` i godkjenningsflyten (avviker: DT-02) | KA-U2 |
 | **Svar** | Byggherrens hendelse og brev om én kravversjon. En revisjon erstatter svaret på samme versjon | `respons_*`, `respons_*_oppdatert`, `respons_event_id`, `bh_respondert_versjon` (0-indeksert) | B-13, B-03 |
 | **Gjeldende svar** | Svaret på gjeldende kravversjon. Finnes ikke når sporet venter på svar | `gjeldende_respons_event_id` i tilstanden, `null` når sporet venter på svar. `respons_event_id` og `bh_resultat` står igjen etter en ny kravversjon | KA-U1, [KT-U1](../plans/vedtak.md#kt-u1) |
-| **Standpunkt** | Byggherrens stilling til ett spørsmål i svaret: rettidighet, vilkår, beløp eller dager, subsidiært standpunkt. Ett svar har flere standpunkter | Felt i `GrunnlagResponsData`, `VederlagResponsData` og `FristResponsData` | B-13, [metodeprøven](../vedlegg/metodeprove-frist-2026-10-08/README.md) |
+| **Standpunkt** | Byggherrens stilling til ett spørsmål i svaret: rettidighet, vilkår, beløp eller dager, subsidiært standpunkt. Ett svar har flere standpunkter | Feltet `standpunkter` i `Svar` i `kjerne/typer.ts`, med typen `Standpunkt` | B-13, [metodeprøven](../vedlegg/metodeprove-frist-2026-10-08/README.md) |
 | **Subsidiært utfall** | `subsidiaer_*` angir utfallet dersom ingen av de aktuelle påberopelsene fører frem. Feltet angir ikke lagnummer. Ved både § 34.1.2 og § 34.1.3 tilsvarer utfallet brevets videre subsidiære lag. | `subsidiaer_resultat` og `subsidiaer_godkjent_beloep` i kjernen (`kjerne/regler/vederlag.ts`, og `subsidiaer_resultat` i `kjerne/regler/frist.ts`), `subsidiaert_resultat`, `subsidiaert_godkjent_beloep` og `subsidiaert_godkjent_dager` i lagringsformatet (`kjerne/format/format.ts`, `kjerne/format/leser.ts` og formatfila for sporet i `kjerne/spor/`) | [OV-U27](../plans/vedtak.md#ov-u27), [OV-U28](../plans/vedtak.md#ov-u28), oppdragsgiver 23.10, #1232 |
 | **Innsigelse** | Et standpunkt som bestrider kravet eller rettidigheten, i et svar eller som egen handling | `frist_innsigelse_sendt`, `*_ok: false` | Vedtaket om nøytralt fristvarsel 23.09 |
 | **Aksept** | TEs godtakelse av hele det gjeldende svaret, med alle standpunktene. Delvis enighet er ikke aksept | `te_aksepterer_respons` med svaret i `refererer_til_event_id`, `te_akseptert` | [KA-U1](../plans/vedtak.md#ka-u1) |
@@ -68,7 +74,7 @@ og beholdes; tabellen bestiller ingen omdøping.
 | **Beslutningsgrunnlag** | Appens vurdering av brevet da det ble sendt, atskilt fra det byggherren sa, og ikke en rettslig avgjørelse: virkningen hvert standpunkt i svaret hadde etter reglene da, om svaret godkjenner hele kravet (sammenfall), linjen i brevet og, i grunnlaget, om § 32.2 gjaldt (GR-U12). Virkningen leses herfra; dagens regler vises bare som merknad. Utfallet og vilkåret lagres ikke, men utledes av standpunktene (MM-U11) | `beslutningsgrunnlag` i hvert svar i `dokument_registrert` (kjernen, [`kjernehendelser.md`](../datamodell/kjernehendelser.md)) | [MM-U9](../plans/vedtak.md#mm-u9) |
 | **Enighetsgrunnlag** | Innholdet i en enighet: brevets standpunkter og regelversjon, med utfallet og vilkåret utledet av dem. Lagres ikke; aksepten viser til svaret og lagrer regelversjonen TE fikk se (KA-U10) | `Enighetsgrunnlag` i utledningen (kjernen) | [MM-U3](../plans/vedtak.md#mm-u3) |
 | **Uavklart standpunkt** | En preklusjon etter § 33.4 som gjaldt et annet varsel enn det som er registrert nå. Ikke en virkning i brevet, men en relasjon mellom brevet og varselet | `uavklart` i svaret (kjernen) | [MM-U1](../plans/vedtak.md#mm-u1), [MM-U8](../plans/vedtak.md#mm-u8) |
-| **Avklart grunnlag** | Byggherren har godkjent grunnlaget uten preklusjon etter § 32.2, eller frafalt pålegget | `grunnlag.avklart` i tilstanden (#274), `grunnlagAvklart` i kjernen | GR-U7 |
+| **Avklart grunnlag** | Byggherren har godkjent grunnlaget uten preklusjon etter § 32.2, eller frafalt pålegget | `forholdAvklart` i kjernen | GR-U7 |
 | **Oppgjort** | Enighet i sporet, og avklart grunnlag. Erstatter at statusen `godkjent` betydde begge deler | `oppgjort` på vederlag og frist i tilstanden (#274). I kjernen: enigheten er virksom (`enighetensVirkning`, et predikat av enigheten, grunnlaget og trekkene), og `oppgjort` er bare en etikett i visningen | GR-U7, [KA-U5](../plans/vedtak.md#ka-u5) |
 | **Rettidighetsvurdering** | Byggherrens vurdering i svaret: i tide (`true`), for sent (`false`) eller ikke vurdert (utelatt i hendelsen, `null` i tilstanden). Om spørsmålet gjelder kravet, utledes av kravet | `frist_varsel_ok`, `spesifisert_krav_ok`, `foresporsel_svar_ok`, `grunnlag_varslet_i_tide` | [KA-U4](../plans/vedtak.md#ka-u4) |
 | **Subsidiært til nytt svar** | Et svar på vederlag eller frist som var subsidiært fordi grunnlaget var avslått eller prekludert, og som forblir det mens grunnlaget venter på nytt svar. Et nytt svar på sporet eller grunnlaget avslutter det. Et svar gitt mens grunnlaget venter, har i stedet forbeholdet for ubesvart grunnlag | `subsidiaert_til_nytt_svar` | Vedtaket om endret underkategori 05.10, [GR-U1](../plans/vedtak.md#gr-u1), [GR-U26](../plans/vedtak.md#gr-u26) |
@@ -83,7 +89,7 @@ og beholdes; tabellen bestiller ingen omdøping.
 | **KOE-tilknytning** | At en KOE-sak inngår i en endringsordre. Står i EO-saken, høyst én per KOE-sak | `relaterte_koe_saker`, `eo_koe_lagt_til`, `eo_koe_fjernet`, `sak_relations` | [EO-U3](../plans/vedtak.md#eo-u3) |
 | **Klar for endringsordre** | KOE-saken kan inngå i en endringsordre | `kan_utstede_eo`, kandidatene i `EndringsordreService` (avviker: DT-06) | [EO-U2](../plans/vedtak.md#eo-u2) |
 | **Sporstatus**, **samlet status** | Oppsummering for visning. Ikke en rettslig konklusjon og ikke et vilkår i et vedtak: et vedtak som bruker et statusnavn, gjelder innholdet statusen oppsummerer | `SporStatus`, `overordnet_status` | [Hovedplanen, 3.1](../plans/2026-09-16-godkjenning-og-varig-levering.md#31-vedtatte-premisser-og-beslutninger), merknaden 09.10 |
-| **Forholdet** | Bestemmelsen i kontrakten totalentreprenøren påberoper. Ordet i visningen, brevene og vedtakene ([språkfila](../sprak.md#ordene-i-brevene-og-skjemaene)). Gamle navn: «grunnlaget», «ansvarsgrunnlaget», «hovedkategori» og «underkategori» i visningen, og «grunnlaget» i vedtakene og brevtekstene. Navnene i domenet byttes samlet etter OV-U83; til da står de gamle | Sporet `grunnlag` (`Spor` i `kjerne/typer.ts`), utsagnet `art: 'grunnlag'`, hendelsene `grunnlag_*`, `GrunnlagResponsData` | [OV-U76](../plans/vedtak.md#ov-u76), [OV-U77](../plans/vedtak.md#ov-u77), [OV-U78](../plans/vedtak.md#ov-u78), [OV-U82](../plans/vedtak.md#ov-u82), [OV-U83](../plans/vedtak.md#ov-u83) |
+| **Forholdet** | Bestemmelsen i kontrakten totalentreprenøren påberoper. Ordet i visningen, brevene og vedtakene ([språkfila](../sprak.md#ordene-i-brevene-og-skjemaene)). Gamle navn: «grunnlaget», «ansvarsgrunnlaget», «hovedkategori» og «underkategori» i visningen, og «grunnlaget» i vedtakene og brevtekstene. Navnene i domenet byttes samlet etter OV-U83; til da står de gamle | Sporet `forhold` (`Spor` i `kjerne/typer.ts`), utsagnet `art: 'forhold'`, hendelsene `grunnlag_*`, svaret på forholdet (`Svar` med `spor: 'forhold'`) | [OV-U76](../plans/vedtak.md#ov-u76), [OV-U77](../plans/vedtak.md#ov-u77), [OV-U78](../plans/vedtak.md#ov-u78), [OV-U82](../plans/vedtak.md#ov-u82), [OV-U83](../plans/vedtak.md#ov-u83) |
 | **Påberopelse av forholdet** | Totalentreprenørens første brev i saken, byggherrens svar på det og trekket av det. Gamle navn: «varsel om grunnlag» og «grunnlagskrav» for brevet, «trekk av grunnlaget» for trekket | Grunnlagskravet (hendelsene `grunnlag_*`), utsagnet `art: 'trekk'` | [GR-U31](../plans/vedtak.md#gr-u31), [GR-U30](../plans/vedtak.md#gr-u30), [OV-U82](../plans/vedtak.md#ov-u82), [LV-U41](../plans/vedtak.md#lv-u41) |
 | **Korrespondanse** | Det partene har sendt hverandre utenfor løsningen og legger til i saken, med kategorien etter «Hva er det etter kontrakten?». Gamle navn: «registrert brev», «brev sendt utenfor appen» | Kommandoen `registrert_brev`, handlingen `registrere_brev`, merknaden `brev_utenfor_appen` | [OV-U79](../plans/vedtak.md#ov-u79), [OV-U80](../plans/vedtak.md#ov-u80), [OV-U86](../plans/vedtak.md#ov-u86) |
 | **Merket «Inngår i EO-<nummer>»** | Merket på en KOE-sak som en sendt endringsordre omfatter, med dokumentkoden til endringsordren. Gamle navn: «Avsluttet med EO» | Finnes ikke i koden | [EO-U13](../plans/vedtak.md#eo-u13), [EO-U14](../plans/vedtak.md#eo-u14) |
@@ -541,6 +547,7 @@ kontrollen leter etter, står under [Formatet](#formatet).
 | `KRAVPOSTENE` | KA-55, KA-58, KA-60 | — |
 | `KRAVPOSTVARSELET` | VS-08, VS-09 | — |
 | `KRAV_FOER_FORESPORSELEN` | — | Kontrollen av kommandoen: et svar på forespørselen etter § 33.6.2 avvises når totalentreprenøren hadde sendt et krav om dager før den, lagt til etterpå (OV-U109). Ingen rad sier avvisningen; den prøves i `kjerne/tester/foresporselen.test.ts`. |
+| `KRAV_FOER_GRUNNLAGSDATOEN` | — | Kontrollen av et krav i fristen eller vederlaget lagt til mot datoen i påberopelsen i `nyttelast.ts` (`kravetsDato`, VS-U122, #2764), i kommandoen, i tilbudet av kategorien (G-1 i BF-49), i rettingen av kravdatoen (D-7 i BF-50) og i korrigeringen av datoen i påberopelsen (`korrigeringEtterVarslene`, svaret 13.12 i #2764). Ingen rad sier avvisningen ennå; den prøves i `kjerne/tester/kravdatoen.test.ts` og `kjerne/tester/rettingen.test.ts`. |
 | `KRAV_TRUKKET` | GR-09, GR-10, GR-11, GR-12, KA-39 | — |
 | `MANGLER_SVAR_UTENFOR_LOESNINGEN` | GR-39 | — |
 | `OPPLYSNINGEN_ETTER_BREVET` | KA-60 | — |
@@ -560,7 +567,7 @@ kontrollen leter etter, står under [Formatet](#formatet).
 | `ULIK_AVSENDER` | — | Kontrollen av kommandoen: to registreringer som oppgir ulik avsender, er ikke samme korrespondanse (OV-U131). Ingen rad sier avvisningen; den prøves i `kjerne/tester/sammekorrespondanse.test.ts`. |
 | `VARSELVALGET_MANGLER` | — | Kontrollen av kommandoen: har saken et varsel etter punkt 34.3.3 eller 34.4 som ingen kravpost viser til, tas et vederlagskrav ikke imot før hver kravpost kravet ellers ville vært varselet for, sier hvilket varsel den gjelder eller at kravet er varselet (VS-U87 punkt 23). Ingen rad sier avvisningen; den prøves i `kjerne/tester/varslene.test.ts`. |
 | `VARSEL_ETTER_PAABEROPELSEN` | — | Kontrollen av varselet etter § 32.2 sendt utenfor løsningen i `nyttelast.ts` (VS-U38): datoen kan ikke være senere enn påberopelsen. Ingen rad sier avvisningen ennå (#807); den prøves i `kjerne/tester/varslene.test.ts`. |
-| `VARSEL_FOER_GRUNNLAGSDATOEN` | — | Kontrollen av varselet om forholdet mot datoen i grunnlagskravet i `nyttelast.ts` (VS-U58, VS-U59, #1730): et registrert varsel, varselet i et fristkrav, en korrigering av datoen og en retting av varseldatoen (MM-U63). Arbeidsvalget i D-7 i BF-50 avviser også en rettet kravdato før datoen i påberopelsen når kravet er det første varselet. Ingen rad sier avvisningen ennå; den prøves i `kjerne/tester/varslene.test.ts` og `kjerne/tester/rettingen.test.ts`, og for rettingen i bevis-saken F-MM-RETT1 for GR-38. |
+| `VARSEL_FOER_GRUNNLAGSDATOEN` | — | Kontrollen av varselet om forholdet mot datoen i grunnlagskravet i `nyttelast.ts` (VS-U58, VS-U59, #1730): et registrert varsel, varselet i et fristkrav, en korrigering av datoen og en retting av varseldatoen (MM-U63). Ingen rad sier avvisningen ennå; den prøves i `kjerne/tester/varslene.test.ts` og `kjerne/tester/rettingen.test.ts`, og for rettingen i bevis-saken F-MM-RETT1 for GR-38. |
 | `VARSEL_REGISTRERT` | VS-06, VS-07 | — |
 | `VARSLINGSPLIKT_GJELDER_IKKE` | — | Avvisningen der varslingsplikten ikke gjelder forholdet som er påberopt: varselet etter § 32.2 som registreres (GR-U11) og svaret på varselet etter § 34.1.2 der saken gjelder en endring (VS-U87 punkt 32, OV-U89 punkt 13). For svaret er den en forutsetning i `hindrerSvaretPaaVarselet`, så svaret heller ikke tilbys (#2464). Ingen rad sier avvisningen; den prøves i `kjerne/tester/varslene.test.ts` og `kjerne/tester/varselsvar.test.ts`. |
 | `VEDERLAGSKRAV_SENDT` | VS-07 | — |
@@ -580,53 +587,53 @@ kontrollen leter etter, står under [Formatet](#formatet).
 | GR-08 | [`utledSporene`](../../kjerne/utledning/utled.ts), [`grunnerFraForholdet`](../../kjerne/spor/forhold/frysing.ts) |
 | GR-09 | [`utledSporene`](../../kjerne/utledning/utled.ts), [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts) |
 | GR-10 | [`utledSporene`](../../kjerne/utledning/utled.ts), [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts) |
-| GR-11 | [`utledSporene`](../../kjerne/utledning/utled.ts), [`enighetensVirkning`](../../kjerne/utledning/utled.ts) |
+| GR-11 | [`utledSporene`](../../kjerne/utledning/utled.ts), [`enighetensVirkning`](../../kjerne/utledning/predikater.ts) |
 | GR-12 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts) |
 | GR-13 | [`utledSporene`](../../kjerne/utledning/utled.ts) |
-| GR-14 | [`kanInngaaIEo`](../../kjerne/spor/forhold/utledning.ts), [`kraveneErAvgjort`](../../kjerne/utledning/utled.ts), [`forholdetErAvklart`](../../kjerne/spor/forhold/frysing.ts) |
-| GR-15 | [`kraveneErAvgjort`](../../kjerne/utledning/utled.ts), [`kanInngaaIEo`](../../kjerne/spor/forhold/utledning.ts) |
-| GR-16 | [`forholdetErAvklart`](../../kjerne/spor/forhold/frysing.ts), [`kraveneErAvgjort`](../../kjerne/utledning/utled.ts) |
+| GR-14 | [`kanInngaaIEo`](../../kjerne/spor/forhold/utledning.ts), [`kraveneErAvgjort`](../../kjerne/utledning/predikater.ts), [`forholdetErAvklart`](../../kjerne/spor/forhold/frysing.ts) |
+| GR-15 | [`kraveneErAvgjort`](../../kjerne/utledning/predikater.ts), [`kanInngaaIEo`](../../kjerne/spor/forhold/utledning.ts) |
+| GR-16 | [`forholdetErAvklart`](../../kjerne/spor/forhold/frysing.ts), [`kraveneErAvgjort`](../../kjerne/utledning/predikater.ts) |
 | GR-17 | [`regnUtSvar`](../../kjerne/frosset/utregning.ts), [`kontrollerSvar`](../../kjerne/kommandoer/nyttelast.ts) |
 | GR-18 | [`kategorisperre`](../../kjerne/spor/forhold/kommando.ts), [`regnUtSvar`](../../kjerne/frosset/utregning.ts), [`gyldigeResultater`](../../kjerne/regler/forhold.ts), [`erByggherrensPaalegg`](../../kjerne/regler/forhold.ts) |
-| GR-19 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts), [`enighetensVirkning`](../../kjerne/utledning/utled.ts), [`kanInngaaIEo`](../../kjerne/spor/forhold/utledning.ts) |
+| GR-19 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts), [`enighetensVirkning`](../../kjerne/utledning/predikater.ts), [`kanInngaaIEo`](../../kjerne/spor/forhold/utledning.ts) |
 | GR-20 | [`utledSporene`](../../kjerne/utledning/utled.ts), [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts) |
-| GR-21 | [`enighetensVirkning`](../../kjerne/utledning/utled.ts), [`forholdetErAvklart`](../../kjerne/spor/forhold/frysing.ts), [`kraveneErAvgjort`](../../kjerne/utledning/utled.ts) |
-| GR-22 | [`enighetensVirkning`](../../kjerne/utledning/utled.ts), [`kraveneErAvgjort`](../../kjerne/utledning/utled.ts) |
+| GR-21 | [`enighetensVirkning`](../../kjerne/utledning/predikater.ts), [`forholdetErAvklart`](../../kjerne/spor/forhold/frysing.ts), [`kraveneErAvgjort`](../../kjerne/utledning/predikater.ts) |
+| GR-22 | [`enighetensVirkning`](../../kjerne/utledning/predikater.ts), [`kraveneErAvgjort`](../../kjerne/utledning/predikater.ts) |
 | GR-23 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts) |
-| GR-24 | [`godkjennerHeleKravet`](../../kjerne/frosset/standpunkt.ts), [`enighetensVirkning`](../../kjerne/utledning/utled.ts) |
+| GR-24 | [`godkjennerHeleKravet`](../../kjerne/frosset/standpunkt.ts), [`enighetensVirkning`](../../kjerne/utledning/predikater.ts) |
 | GR-25 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts), [`godkjennerHeleKravet`](../../kjerne/frosset/standpunkt.ts) |
 | GR-26 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts), [`godkjennerHeleKravet`](../../kjerne/frosset/standpunkt.ts) |
 | GR-27 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts), [`godkjennerHeleKravet`](../../kjerne/frosset/standpunkt.ts) |
 | GR-28 | [`trekkAvPaaberopelsenErSperret`](../../kjerne/spor/forhold/utledning.ts), [`blirEndringsordre`](../../kjerne/spor/forhold/frysing.ts), [`trekkAvPaaberopelsen`](../../kjerne/spor/forhold/kommando.ts) |
 | GR-29 | [`utledSporene`](../../kjerne/utledning/utled.ts), [`trekkAvPaaberopelsenErSperret`](../../kjerne/spor/forhold/utledning.ts), [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts) |
-| GR-30 | [`utledSporene`](../../kjerne/utledning/utled.ts), [`ikkeErstattet`](../../kjerne/utledning/utled.ts), [`grunnerFraForholdet`](../../kjerne/spor/forhold/frysing.ts) |
-| GR-31 | [`kontrollerSvar`](../../kjerne/kommandoer/nyttelast.ts), [`strid`](../../kjerne/utledning/utled.ts) |
-| GR-32 | [`kontrollerSvar`](../../kjerne/kommandoer/nyttelast.ts), [`strid`](../../kjerne/utledning/utled.ts) |
-| GR-33 | [`utled`](../../kjerne/utledning/utled.ts), [`kraveneErAvgjort`](../../kjerne/utledning/utled.ts) |
+| GR-30 | [`utledSporene`](../../kjerne/utledning/utled.ts), [`ikkeErstattet`](../../kjerne/utledning/gjeldende.ts), [`grunnerFraForholdet`](../../kjerne/spor/forhold/frysing.ts) |
+| GR-31 | [`kontrollerSvar`](../../kjerne/kommandoer/nyttelast.ts), [`strid`](../../kjerne/utledning/registreringen.ts) |
+| GR-32 | [`kontrollerSvar`](../../kjerne/kommandoer/nyttelast.ts), [`strid`](../../kjerne/utledning/registreringen.ts) |
+| GR-33 | [`utled`](../../kjerne/utledning/utled.ts), [`kraveneErAvgjort`](../../kjerne/utledning/predikater.ts) |
 | GR-34 | [`utdypningIForholdet`](../../kjerne/spor/forhold/kommando.ts) |
 | GR-35 | [`endringsordretekst`](../../kjerne/spor/forhold/tekst.ts) |
 | GR-36 | [`korrigering`](../../kjerne/spor/forhold/kommando.ts), [`kontrollerKorrigering`](../../kjerne/spor/forhold/kommando.ts), [`opplysningerOmDatoen`](../../kjerne/spor/forhold/utledning.ts) |
 | GR-37 | [`datosperre`](../../kjerne/spor/forhold/kommando.ts), [`forholdstekst`](../../kjerne/spor/forhold/tekst.ts) |
-| GR-38 | [`rettingen`](../../kjerne/kommandoer/rettingen.ts), [`kontrollerRettingen`](../../kjerne/kommandoer/nyttelast.ts), [`datoEtterRettingene`](../../kjerne/utledning/rettingen.ts), [`datoenSomGjelder`](../../kjerne/utledning/utled.ts), [`utsagnstekst`](../../kjerne/frosset/brevtekst.ts), [`gitt`](../../kjerne/frosset/brevdeler.ts) |
-| KA-35 | [`strid`](../../kjerne/utledning/utled.ts) |
-| KA-36 | [`strid`](../../kjerne/utledning/utled.ts) |
-| KA-37 | [`strid`](../../kjerne/utledning/utled.ts) |
-| KA-39 | [`strid`](../../kjerne/utledning/utled.ts), [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts) |
-| KA-40 | [`strid`](../../kjerne/utledning/utled.ts) |
-| KA-41 | [`strid`](../../kjerne/utledning/utled.ts) |
+| GR-38 | [`rettingen`](../../kjerne/kommandoer/rettingen.ts), [`kontrollerRettingen`](../../kjerne/kommandoer/nyttelast.ts), [`datoEtterRettingene`](../../kjerne/utledning/rettingen.ts), [`datoenSomGjelder`](../../kjerne/utledning/dagene.ts), [`utsagnstekst`](../../kjerne/frosset/brevtekst.ts), [`gitt`](../../kjerne/frosset/brevdeler.ts) |
+| KA-35 | [`strid`](../../kjerne/utledning/registreringen.ts) |
+| KA-36 | [`strid`](../../kjerne/utledning/registreringen.ts) |
+| KA-37 | [`strid`](../../kjerne/utledning/registreringen.ts) |
+| KA-39 | [`strid`](../../kjerne/utledning/registreringen.ts), [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts) |
+| KA-40 | [`strid`](../../kjerne/utledning/registreringen.ts) |
+| KA-41 | [`strid`](../../kjerne/utledning/registreringen.ts) |
 | VS-01 | [`formfeil`](../../kjerne/kommandoer/kommando.ts), [`lesDokument`](../../kjerne/format/leser.ts) |
 | VS-05 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts), [`henvisning`](../../kjerne/kommandoer/forutsetninger.ts) |
 | VS-06 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts), [`nyttelastkontroll`](../../kjerne/kommandoer/nyttelast.ts) |
 | VS-07 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts), [`nyttelastkontroll`](../../kjerne/kommandoer/nyttelast.ts) |
 | VS-08 | [`kravpostvarslene`](../../kjerne/spor/vederlag/utledning.ts), [`kravpostvarseletStrider`](../../kjerne/spor/vederlag/utledning.ts) |
 | VS-09 | [`medVarslene`](../../kjerne/spor/vederlag/kommando.ts), [`vedleggetErEtVarsel`](../../kjerne/spor/vederlag/kommando.ts) |
-| KA-50 | [`dokumentasjonIBrevet`](../../kjerne/utledning/utled.ts), [`registreringenStrider`](../../kjerne/utledning/utled.ts), [`kravSomVarsler`](../../kjerne/utledning/utled.ts), [`merknader`](../../kjerne/utledning/visning.ts) |
+| KA-50 | [`dokumentasjonIBrevet`](../../kjerne/utledning/registreringen.ts), [`registreringenStrider`](../../kjerne/utledning/registreringen.ts), [`kravSomVarsler`](../../kjerne/utledning/varslene.ts), [`merknader`](../../kjerne/utledning/visning.ts) |
 | KA-51 | [`tekstavvik`](../../kjerne/kommandoer/skriving.ts) |
 | KA-55 | [`kravposteneStrider`](../../kjerne/spor/vederlag/utledning.ts) |
 | KA-56 | [`hindrerSvarPaaKravet`](../../kjerne/spor/vederlag/kommando.ts), [`kravpostvurderinger`](../../kjerne/spor/vederlag/frysing.ts) |
 | KA-57 | [`fristeneStrider`](../../kjerne/spor/frist/utledning.ts), [`fristIkkeRegistrert`](../../kjerne/spor/frist/kommando.ts) |
 | KA-58 | [`saerskiltStrider`](../../kjerne/spor/vederlag/utledning.ts) |
-| KA-60 | [`kravversjoneneKravetProevesMot`](../../kjerne/utledning/utled.ts), [`kravpostsperre`](../../kjerne/spor/vederlag/kommando.ts), [`kravpostvarslene`](../../kjerne/spor/vederlag/utledning.ts), [`varslerIEldreKrav`](../../kjerne/spor/vederlag/utledning.ts), [`fristsperre`](../../kjerne/spor/frist/kommando.ts), [`kategorisperre`](../../kjerne/spor/forhold/kommando.ts), [`datosperre`](../../kjerne/spor/forhold/kommando.ts) |
+| KA-60 | [`kravversjoneneKravetProevesMot`](../../kjerne/utledning/gjeldende.ts), [`kravpostsperre`](../../kjerne/spor/vederlag/kommando.ts), [`kravpostvarslene`](../../kjerne/spor/vederlag/utledning.ts), [`varslerIEldreKrav`](../../kjerne/spor/vederlag/utledning.ts), [`fristsperre`](../../kjerne/spor/frist/kommando.ts), [`kategorisperre`](../../kjerne/spor/forhold/kommando.ts), [`datosperre`](../../kjerne/spor/forhold/kommando.ts) |
 | KA-61 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts), [`henvisningenIInnlegget`](../../kjerne/kommandoer/nyttelast.ts) |
 <!-- sporbarhet:slutt -->
 

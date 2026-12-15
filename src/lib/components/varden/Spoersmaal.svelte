@@ -13,6 +13,7 @@
     tillegg,
     hjemmel,
     aktiv = false,
+    anker,
     children,
   }: (
     | {
@@ -27,11 +28,13 @@
     /** Punktene i NS 8407, uten «pkt.». */
     hjemmel?: readonly string[];
     aktiv?: boolean;
+    anker?: string;
     children: Snippet;
   } = $props();
 </script>
 
 <section
+  id={anker}
   class="spoersmaal"
   class:aktiv
   aria-labelledby={tittel ? (hjemmel ? `${id} ${id}-hjemmel` : id) : undefined}
@@ -49,23 +52,29 @@
 
 <style>
   .spoersmaal {
-    padding: var(--spacing-5) var(--spacing-6);
+    position: relative;
+    padding: var(--spacing-6) 0;
     border-bottom: var(--rule);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-3);
   }
-  .spoersmaal.aktiv {
-    box-shadow: inset 3px 0 0 var(--ink);
+  .spoersmaal.aktiv::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 calc(-1 * var(--spacing-3));
+    width: 3px;
+    background: var(--ink);
   }
   .sp-hode {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     gap: var(--spacing-3);
   }
   h3 {
-    font-size: 16px;
-    font-weight: 600;
+    font-size: 20px;
+    font-weight: 700;
     color: var(--ink);
   }
   .num {

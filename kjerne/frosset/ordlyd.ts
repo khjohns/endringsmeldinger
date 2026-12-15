@@ -198,16 +198,21 @@ export const VARSELET_GITT = {
   gittI: (rettetI: string | undefined) => (rettetI ? `ble ifølge ${rettetI} gitt i` : 'ble gitt i'),
   rettet: (brevet: string, dato: string) =>
     ` Totalentreprenøren har i ${brevet} opplyst at varselet ble sendt ${dato}.`,
+  /** VS-U51: kravet sier at det er totalentreprenøren som opplyser det. */
   vedlagt: (hva: string, gitt: string, brevet: string, etter: string) =>
-    `Totalentreprenøren opplyser at ${hva.charAt(0).toLowerCase()}${hva.slice(1)} ${gitt} ${brevet}, som er vedlagt.${etter}`,
+    `Totalentreprenøren opplyser at ${hva.charAt(0).toLowerCase()}${hva.slice(1)} ${gitt} ${brevet}. Brevet er vedlagt.${etter}`,
   iBrevet: (hva: string, gitt: string, brevet: string, etter: string) =>
     `${hva} ${gitt} ${brevet}.${etter}`,
 };
 
 // ---------- Linjen for byggherrens standpunkt (`linje.ts`) ----------
 
+/** VS-U81, VS-U119: innsigelsen svaret leses med, står i et tidligere svar. */
+export const SOM_FOER = ', som gjort gjeldende i et tidligere svar';
+
 export const LINJENS_ORDLYD = {
   sent: (hjemmel: Hjemmel) => `${SENT_I_LINJEN[hjemmel]} kom for sent`,
+  sentFoer: (hjemmel: Hjemmel) => `${SENT_I_LINJEN[hjemmel]} kom for sent${SOM_FOER}`,
   etikettert: (lag: number, tekst: string) => `${etikett(lag)} ${tekst}`,
   linje: (ledd: string[]) => `Byggherrens standpunkt: ${ledd.join(', ')}.`,
 };
@@ -225,29 +230,35 @@ export const KRAVTITTEL: Record<Spor, string> = {
  * brevet svarer på flere krav, «kravet om …» (LV-U80, LV-U81). Svaret på et varsel som står alene,
  * nevner varselet (VS-U87 punkt 30–32, VS-U79).
  */
-export const SVARET_GJELDER: Record<Spor | SvarbarVarselhjemmel, { tittel: string; del: string }> =
-  {
-    forhold: { tittel: 'forholdet', del: 'forholdet' },
-    vederlag: { tittel: 'krav om vederlagsjustering', del: 'kravet om vederlagsjustering' },
-    frist: { tittel: 'krav om fristforlengelse', del: 'kravet om fristforlengelse' },
-    '34.1.2': { tittel: 'varsel om vederlagsjustering', del: 'varselet om vederlagsjustering' },
-    '34.1.3': {
-      tittel: 'varsel om særskilt vederlagsjustering',
-      del: 'varselet om særskilt vederlagsjustering',
-    },
-    '34.3.3': {
-      tittel: 'varsel om justering av enhetsprisene',
-      del: 'varselet om justering av enhetsprisene',
-    },
-    '34.4': { tittel: 'varsel om regningsarbeid', del: 'varselet om regningsarbeid' },
-    '33.4': { tittel: 'varsel om fristforlengelse', del: 'varselet om fristforlengelse' },
-  };
+type DetSvaretGjelder = { tittel: string; del: string; overskrift?: string };
+
+export const SVARET_GJELDER: Record<Spor | SvarbarVarselhjemmel, DetSvaretGjelder> = {
+  forhold: { tittel: 'forholdet', del: 'forholdet' },
+  vederlag: { tittel: 'krav om vederlagsjustering', del: 'kravet om vederlagsjustering' },
+  frist: { tittel: 'krav om fristforlengelse', del: 'kravet om fristforlengelse' },
+  '34.1.2': { tittel: 'varsel om vederlagsjustering', del: 'varselet om vederlagsjustering' },
+  '34.1.3': {
+    tittel: 'varsel om særskilt vederlagsjustering',
+    del: 'varselet om særskilt vederlagsjustering',
+  },
+  '34.3.3': {
+    tittel: 'varsel om justering av enhetsprisene',
+    del: 'varselet om justering av enhetsprisene',
+  },
+  // Svar 3 A 13.12 i #2764 (`docs/sprak.md`).
+  '34.4': {
+    tittel: 'varsel før regningsarbeidet settes i gang',
+    del: 'varselet om regningsarbeid',
+    overskrift: 'varselet før regningsarbeidet settes i gang',
+  },
+  '33.4': { tittel: 'varsel om fristforlengelse', del: 'varselet om fristforlengelse' },
+};
 
 /**
  * VS-U96 punkt 38: svaret bare på varslene etter § 34.3.3 og § 34.4 for flere kravposter i
  * vederlagskravet. Ordlyden er design.
  */
-export const VARSLENE_I_VEDERLAGSKRAVET = {
+export const VARSLENE_I_VEDERLAGSKRAVET: DetSvaretGjelder = {
   tittel: 'varslene i krav om vederlagsjustering',
   del: 'varslene i kravet om vederlagsjustering',
 };
@@ -361,7 +372,7 @@ export const BREVTEKSTENS_ORDLYD = {
     '34.1.2': 'Varselet om vederlagsjustering (punkt 34.1.2)',
     '34.1.3': 'Varselet om særskilt vederlagsjustering (punkt 34.1.3)',
     '34.3.3': 'Varselet om justering av enhetsprisene (punkt 34.3.3)',
-    '34.4': 'Varselet om regningsarbeid (punkt 34.4)',
+    '34.4': 'Varselet før regningsarbeidet settes i gang (punkt 34.4)',
     '33.4': 'Varselet om fristforlengelse (punkt 33.4)',
     justering: 'Justering av enhetsprisene (punkt 34.3.2)',
   },

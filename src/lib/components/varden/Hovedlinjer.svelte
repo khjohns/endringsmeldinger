@@ -1,12 +1,13 @@
 <!--
   Hovedlinjene i brevet (Varden, skjerm B): standpunktene og beløpene slik kjernen
   forhåndsviser brevet, i brevets rekkefølge og med laget. Alternative beløp summeres ikke.
-  Lista er en `aria-live`-region, så en endret linje leses opp. Skjemaet for ny sak bruker
-  panelet med egen tittel (BF-05, F-1).
+  Lista er en `aria-live`-region, så en endret linje leses opp. Skjemaet for ny sak og datobrevene
+  bruker panelet med egen tittel (BF-05, F-1). Et panel med punkter som lenker til skjemaet, er
+  `Kravpunkter` (#2947).
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import type { Skjemalinje, Skjemapunkt } from './svarskjema';
+  import type { Skjemalinje } from './svarskjema';
   import Standpunktlinje from './Standpunktlinje.svelte';
   import { HOVEDLINJER } from './tekster';
 
@@ -16,7 +17,6 @@
     handling,
     tittel = HOVEDLINJER.tittel,
     tom = HOVEDLINJER.tom,
-    punkter,
   }: {
     linjer: readonly Skjemalinje[];
     /** Svaret har beløp i mer enn ett lag. */
@@ -26,7 +26,6 @@
     tittel?: string;
     /** Teksten før det finnes en linje. */
     tom?: string;
-    punkter?: readonly Skjemapunkt[];
   } = $props();
   const uid = $props.id();
 </script>
@@ -34,21 +33,7 @@
 <section class="kort" aria-labelledby={`${uid}-hovedlinjer-tittel`}>
   <h2 class="hode" id={`${uid}-hovedlinjer-tittel`}>{tittel}</h2>
   <div class="linjer" aria-live="polite">
-    {#if punkter?.length}
-      <ul class="punkter">
-        {#each punkter as p (p.punkt)}
-          <li class:aktiv={p.aktiv} aria-current={p.aktiv ? 'step' : undefined}>
-            <strong>{p.navn}</strong>
-            {#each p.linjer ?? [] as l, i (i)}
-              <span class="punktstatus"
-                ><Standpunktlinje linje={l} forrige={p.linjer?.[i - 1]} /></span
-              >
-            {/each}
-          </li>
-        {/each}
-      </ul>
-      {#if alternativer}<p class="merknad">{HOVEDLINJER.alternativer}</p>{/if}
-    {:else if linjer.length}
+    {#if linjer.length}
       <ul>
         {#each linjer as l, i (i)}
           <li>
@@ -71,13 +56,13 @@
     border-radius: var(--r-kort);
   }
   .hode {
-    padding: var(--spacing-4) var(--spacing-5);
+    padding: 0 0 var(--spacing-4);
     border-bottom: var(--rule);
-    font-size: 16px;
-    font-weight: 600;
+    font-size: 20px;
+    font-weight: 700;
   }
   .linjer {
-    padding: var(--spacing-4) var(--spacing-5);
+    padding: var(--spacing-4) 0;
   }
   ul {
     display: flex;
@@ -93,23 +78,13 @@
   li:last-child {
     border-bottom: 0;
   }
-  .punkter .aktiv {
-    box-shadow: inset 3px 0 0 var(--ink);
-    padding-inline-start: var(--spacing-3);
-  }
-  /* Vilkåret står på sin egen linje over standpunktet (system.md, «Leselinja for et svar med lag»). */
-  .punktstatus {
-    display: flex;
-    flex-direction: column;
-    color: var(--ink-2);
-  }
   .merknad {
     color: var(--ink-3);
     font-size: 14px;
     margin-top: var(--spacing-2);
   }
   .bunn {
-    padding: var(--spacing-4) var(--spacing-5) var(--spacing-5);
+    padding: var(--spacing-4) 0 0;
     border-top: var(--rule);
     display: flex;
     flex-direction: column;

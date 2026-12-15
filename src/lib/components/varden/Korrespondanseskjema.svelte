@@ -9,7 +9,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { Part, Spor } from '#kjerne/typer.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import Arbeidsflate from './Arbeidsflate.svelte';
   import Datofelt from './Datofelt.svelte';
@@ -17,8 +17,11 @@
   import Knapp from './Knapp.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
   import Manglene from './Manglene.svelte';
+  import { SMAL, medietreff } from './medie.svelte';
+  import Panelramme from './Panelramme.svelte';
   import Sammekorrespondanse from './Sammekorrespondanse.svelte';
   import Sendeknapp from './Sendeknapp.svelte';
+  import Utkaststempel from './Utkaststempel.svelte';
   import Valg from './Valg.svelte';
   import { sendeflyt } from './sendeflyt.svelte';
   import Valgfri from './Valgfri.svelte';
@@ -38,7 +41,7 @@
   } from './korrespondansen';
   import Lagttilmerknader from './Lagttilmerknader.svelte';
   import { brevet, sisteKunnskapsdatoen } from './lesing';
-  import type { Mangel } from './mangler';
+  import { fraLista, type Mangel } from './mangler';
   import { vedleggsgrense, vedleggskart } from './nysak';
   import {
     dagensDato,
@@ -158,12 +161,18 @@
     if (await flyt.leggTil(kommando, vedlegg, LEGG_TIL.ikkeLagtTilFeil)) onlagttil(k);
   }
 
+  const smal = medietreff(SMAL);
+
   function gaaTil(m: Mangel, e: MouseEvent) {
     e.preventDefault();
-    document.getElementById(m.felt)?.focus();
+    const felt = document.getElementById(m.felt);
+    if (felt instanceof HTMLFieldSetElement) fraLista(felt);
+    felt?.focus();
   }
 </script>
 
+<!-- Registrering er ikke sending: ingen stegviser og ingen hilsen, og stempelet sier at
+     korrespondansen ikke er lagt til (#2947). -->
 <Arbeidsflate>
   {#snippet hoved()}
     <form
@@ -176,9 +185,12 @@
       }}
     >
       <header>
-        <h2 id={id('tittel')}>
-          {retter ? LEGG_TIL.tittelPaaNytt : LEGG_TIL.tittel}
-        </h2>
+        <div class="tittelrad">
+          <h2 id={id('tittel')}>
+            {retter ? LEGG_TIL.tittelPaaNytt : LEGG_TIL.tittel}
+          </h2>
+          {#if smal.treff}<Utkaststempel tekst={LEGG_TIL.utkast} />{/if}
+        </div>
         <p class="dempet">{retter ? LEGG_TIL.paaNytt(retter) : LEGG_TIL.vurderes}</p>
       </header>
 
@@ -308,7 +320,13 @@
         {#if merknader}
           <Lagttilmerknader {kjernesak} {u} {spor} kommando={merknader} {vedlegg} />
         {/if}
+      </div>
+    </form>
+  {/snippet}
 
+  {#snippet hoeyre()}
+    <Panelramme fast stegene={false} merke={LEGG_TIL.utkast}>
+      <div>
         {#snippet knapprad(knappen: Snippet)}
           <div class="knapper">
             {@render knappen()}
@@ -319,32 +337,41 @@
           >{viderekategori(kategori) ? LEGG_TIL.gaaVidere : LEGG_TIL.leggTil}</Sendeknapp
         >
       </div>
-    </form>
+    </Panelramme>
   {/snippet}
 </Arbeidsflate>
 
 <style>
-  .kort {
-    background: var(--surface);
-    border: var(--rule);
-    border-radius: var(--r-kort);
-  }
+  /* Skjemaet står uten egen ramme, med tittelen som i de andre skjemaene, og panelrammen har
+     kanten og luften (`Panelramme`). */
   header {
-    padding: var(--spacing-5) var(--spacing-6) 0;
+    display: grid;
+    gap: var(--spacing-2);
+  }
+  .tittelrad {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: var(--spacing-4);
   }
   h2 {
     display: flex;
     align-items: center;
     gap: var(--spacing-2);
-    font-size: 20px;
-    font-weight: 600;
+    font-size: 24px;
+    font-weight: 700;
     line-height: 1.3;
+  }
+  @media (min-width: 1181px) {
+    h2 {
+      font-size: 27px;
+    }
   }
   .innhold {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-5);
-    padding: var(--spacing-5) var(--spacing-6) var(--spacing-6);
+    padding: var(--spacing-6) 0;
   }
   .gruppe {
     display: flex;

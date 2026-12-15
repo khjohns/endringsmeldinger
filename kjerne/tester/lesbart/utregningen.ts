@@ -30,8 +30,10 @@ export const UTREGNINGEN: Lesbar[] = [
       'spor/forhold/kommando.ts:varseletEtter322',
       // OV-U89 punkt 13: påberopelsesversjonene der § 34.1.2 ikke krever varsel.
       'utledning/utled.ts:utledSporene',
-      'utledning/utled.ts:kontrollerStandpunktet',
+      'utledning/kontroller.ts:kontrollerStandpunktet',
       'frosset/frysing.ts:beslutningsgrunnlag',
+      // VS-U119: innsigelsen mot varselet for hele kravet et svar lagt til leses med.
+      'frosset/standpunkt.ts:innsigelserSvaretLesesMed',
       'frosset/brevtekst.ts:utsagnstekst',
       'spor/vederlag/frysing.ts',
       // #1824: varselet etter § 34.1.2 står i vederlagskravet der det gjelder.
@@ -57,7 +59,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'predikat',
     'grunnerFraForholdet',
     [
-      'utledning/utled.ts:settSubsidiaer',
+      'utledning/utfylling.ts:settSubsidiaer',
       'frosset/brevtekst.ts:forholdetsLag',
       // LV-U82: «Prinsipalt» på avslaget når et standpunkt i brevet står subsidiært til det.
       'frosset/brevtekst.ts:lagBrevtekst',
@@ -100,14 +102,17 @@ export const UTREGNINGEN: Lesbar[] = [
     'spor/frist/frysing.ts',
     'relasjon',
     'paaberopelsenSomStaar',
-    ['utledning/innsigelser.ts:innsigelseneFoer'],
+    [
+      'utledning/innsigelser.ts:innsigelseneFoer',
+      'utledning/innsigelser.ts:standpunktetTilFristvarselet',
+    ],
   ],
   // MM-U43 punkt 8: sammenfallet stemmer med standpunktene i samme frosne brev.
   [
     'frosset/standpunkt.ts',
     'frosset',
     'sammenfallStemmer',
-    ['utledning/utled.ts:kontrollerSvarene'],
+    ['utledning/kontroller.ts:kontrollerSvarene'],
   ],
   ['frosset/utregning.ts:regnUtSvar', 'utsagn', 'krav paaberopelse'],
   [
@@ -122,6 +127,8 @@ export const UTREGNINGEN: Lesbar[] = [
   ['Utregningsgrunnlag', 'relasjon', 'foresporsel'],
   // VS-U80, VS-U81: innsigelsene fra svarene før.
   ['Utregningsgrunnlag', 'relasjon', 'staar'],
+  // VS-U119: et svar lagt til kan la være å si noe om varselet for hele kravet.
+  ['Utregningsgrunnlag', 'utsagn', 'lagtTil'],
   [
     'spor/vederlag/frysing.ts',
     'regelsett',
@@ -136,6 +143,7 @@ export const UTREGNINGEN: Lesbar[] = [
     ['frosset/utregning.ts'],
   ],
   ['frosset/utregning.ts:regnUtSvar', 'relasjon', 'foresporsel staar'],
+  ['frosset/utregning.ts:regnUtSvar', 'utsagn', 'lagtTil'],
   // OV-U115 punkt 19–22: kravpostene og beløpene i dem, som brevet og versjonsreglene leser,
   // og utledningen, som prøver postene i svaret mot dem (OV-U23).
   [
@@ -143,11 +151,11 @@ export const UTREGNINGEN: Lesbar[] = [
     'utsagn',
     'kravposterI',
     [
+      // #2840: betegnelsen feilene i svaret bare på varslene står på.
+      'kommandoer/lag.ts:lagForSvaretBarePaaVarslene',
       // KA-U57 (c) og (d): linjen navngir kravposten når kravet har flere.
       'spor/vederlag/tekst.ts',
       'frosset/brevdeler.ts',
-      // VS-U77 punkt 34: kravpostene som viser til varselet byggherren har svart på.
-      'frosset/brevtekst.ts:rettidighetstekst',
       'spor/vederlag/utledning.ts',
       // KA-U54, KA-U64, KA-U68: TEs oppgjørsform for standpunktene til kravposten.
       'spor/vederlag/kommando.ts',
@@ -280,13 +288,13 @@ export const UTREGNINGEN: Lesbar[] = [
     'regelsett',
     'krevdProduktivitet harProduktivitetspost',
     [
-      'utledning/utled.ts',
       'spor/vederlag/utledning.ts',
       'spor/vederlag/frysing.ts',
       'spor/vederlag/tekst.ts',
       // VS-U96 punkt 33: svaret på varselet etter § 34.1.3 sperres av byggherrens svar på en
       // kravversjon med posten.
       'spor/vederlag/kommando.ts:hindrerSvaretPaaVarselet',
+      'utledning/varslene.ts',
     ],
   ],
   // #814: standpunktene og utregningen nyttelastkontrollen leste, er de brevet lagrer.
@@ -346,6 +354,13 @@ export const UTREGNINGEN: Lesbar[] = [
       'spor/vederlag/kommando.ts:besvart',
     ],
   ],
+  // VS-U119: varselet for hele kravet et svar lagt til kan la være å si noe om.
+  [
+    'regler/vederlag.ts',
+    'regelsett',
+    'paakrevd',
+    ['spor/vederlag/kommando.ts:spoersmaaleneIVederlaget'],
+  ],
   ['UbesvartIVederlaget', 'regelsett', 'post felt'],
   // #2279: spørsmålene regelen stiller i utkastet, besvart eller ikke.
   ['StiltIVederlaget', 'regelsett', 'besvart'],
@@ -359,7 +374,12 @@ export const UTREGNINGEN: Lesbar[] = [
     'UgyldigVurdering',
     'regelsett',
     'feil',
-    ['spor/vederlag/frysing.ts', 'kommandoer/utkastlag.ts:avvisteFelt'],
+    [
+      'spor/vederlag/frysing.ts',
+      'kommandoer/utkastlag.ts:avvisteFelt',
+      'regler/vederlag.ts',
+      'regler/vederlag.ts:kontrollerSvaretPaaVarselet',
+    ],
   ],
   // Kontrollene av vurderingene i svaret, med feltene fra `Svarvurdering` (#1695).
   ['regler/svarkontroll.ts', 'regelsett', 'kontrollerSpesifiseringen', ['spor/frist/frysing.ts']],
@@ -409,8 +429,8 @@ export const UTREGNINGEN: Lesbar[] = [
     'kontrollerInnsigelsenSomStaar',
     [
       'spor/vederlag/kommando.ts:oppgivelseUtenInnsigelse',
-      'spor/vederlag/kommando.ts:vurderingeneISvaretPaaVarselet',
-      'spor/vederlag/kommando.ts:vurderingeneISvaretBarePaaVarselet',
+      'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
+      'spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet',
     ],
   ],
   [
@@ -466,7 +486,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'spor/frist/kommando.ts',
     'relasjon',
     'standpunkterPaaFristvarselet',
-    ['kommandoer/standpunkter.ts:standpunkter'],
+    ['kommandoer/standpunkter.ts:standpunkter', 'kommandoer/lag.ts:lagForVarselsvaret'],
   ],
   [
     'spor/frist/kommando.ts',
@@ -475,10 +495,16 @@ export const UTREGNINGEN: Lesbar[] = [
     ['kommandoer/nyttelast.ts:kontrollerSvaretPaaVarselet'],
   ],
   [
+    'spor/frist/kommando.ts',
+    'relasjon',
+    'feilIVurderingenePaaFristvarselet',
+    ['kommandoer/lag.ts:lagForVarselsvaret'],
+  ],
+  [
     'regler/frist.ts',
     'regelsett',
     'kontrollerSvaretPaaFristvarselet',
-    ['spor/frist/kommando.ts:vurderingeneISvaretPaaFristvarselet'],
+    ['spor/frist/kommando.ts:feilIVurderingenePaaFristvarselet'],
   ],
   ['regler/frist.ts:kontrollerSvaretPaaFristvarselet(v)', 'utsagn', 'varslet_i_tide'],
   [
@@ -498,7 +524,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'spor/vederlag/kommando.ts',
     'relasjon',
     'standpunkterPaaVarselet',
-    ['kommandoer/standpunkter.ts:standpunkter'],
+    ['kommandoer/standpunkter.ts:standpunkter', 'kommandoer/lag.ts:lagForVarselsvaret'],
   ],
   [
     'spor/vederlag/kommando.ts',
@@ -507,12 +533,24 @@ export const UTREGNINGEN: Lesbar[] = [
     ['kommandoer/nyttelast.ts:kontrollerSvaretPaaVarselet'],
   ],
   [
+    'spor/vederlag/kommando.ts',
+    'relasjon',
+    'feilIVurderingenePaaVarselet',
+    ['kommandoer/lag.ts:lagForVarselsvaret'],
+  ],
+  [
+    'spor/vederlag/kommando.ts',
+    'relasjon',
+    'feilIVurderingeneBarePaaVarselet',
+    ['kommandoer/lag.ts:lagForSvaretBarePaaVarslene'],
+  ],
+  [
     'regler/vederlag.ts',
     'regelsett',
     'kontrollerSvaretPaaVarselet',
     [
-      'spor/vederlag/kommando.ts:vurderingeneISvaretPaaVarselet',
-      'spor/vederlag/kommando.ts:vurderingeneISvaretBarePaaVarselet',
+      'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
+      'spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet',
     ],
   ],
   [
@@ -520,11 +558,12 @@ export const UTREGNINGEN: Lesbar[] = [
     'utsagn',
     'varslet_i_tide godtar_justering',
   ],
+  ['regler/vederlag.ts:kontrollerSvaretPaaVarselet(feil)', 'regelsett', '*'],
   [
     'regler/vederlag.ts',
     'regelsett',
     'kontrollerHovedvarseletISvaret',
-    ['spor/vederlag/kommando.ts:vurderingeneISvaretBarePaaVarselet'],
+    ['spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet'],
   ],
   ['regler/vederlag.ts:kontrollerHovedvarseletISvaret', 'utsagn', 'hovedkrav_varslet_i_tide'],
   [

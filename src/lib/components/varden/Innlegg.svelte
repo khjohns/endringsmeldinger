@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
   import type { Part, Spor } from '#kjerne/typer.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Brevskjema from './Brevskjema.svelte';
@@ -107,7 +107,6 @@
   bind:oppsummering
   forkastTekst={INNLEGGET.forkastTekst}
   {onforkast}
-  skilt
   knapp={{ tekst: INNLEGGET.seBrevet, onclick: seBrevet, opptatt: laster, bred: true }}
 >
   {#snippet panel(sendeknapp)}
@@ -164,16 +163,15 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-5);
-    padding: var(--spacing-5) var(--spacing-6);
+    padding: var(--spacing-6) 0;
+    border-bottom: var(--rule);
   }
+  /* Panelrammen har kanten og luften (`Panelramme`). */
   .panelkort {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2);
-    padding: var(--spacing-5);
     background: var(--surface);
-    border: var(--rule);
-    border-radius: var(--r-kort);
   }
   .velger {
     display: flex;

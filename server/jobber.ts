@@ -60,7 +60,8 @@ import { HR_INTERVALL_MS, synkroniserHr, type HrKilde } from './hrdata.ts';
 import { LaasFeilet, LaasIkkeGitt } from './kommandoer.ts';
 import { ryddUtloepte } from './sesjon.ts';
 import { MedlemskapetLaast } from './medlemskap.ts';
-import { brevdokument, dokumentnavn, pdfsum, UgjengivbartBrev, vedleggsnavn } from './levering.ts';
+import { brevdokument, dokumentnavn, UgjengivbartBrev, vedleggsnavn } from './levering.ts';
+import { sha256 } from './sjekksum.ts';
 
 const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
@@ -83,9 +84,9 @@ const RESTTID_FOER_ENDRING_MS = 20_000;
  * gjerne i sekunder, og leasen holder lenge nok (#877 p15, #926).
  */
 export const PAUSE_FOER_NY_REGISTRERING_MS = 5_000;
-export const POLLEINTERVALL_MS = 10_000;
+const POLLEINTERVALL_MS = 10_000;
 /** Hvor ofte løkka sletter utløpte sesjoner og innloggingsforsøk (#1059). */
-export const RYDDEINTERVALL_MS = 15 * 60_000;
+const RYDDEINTERVALL_MS = 15 * 60_000;
 
 interface Jobbrad {
   korrelasjons_id: string | null;
@@ -305,7 +306,7 @@ async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number)
       const brevPdf = async (pdf: Uint8Array | null) => {
         const lagret = await lease()
           .input('pdf', sql.VarBinary(sql.MAX), pdf && Buffer.from(pdf))
-          .input('pdf_sha256', sql.NVarChar(64), pdf && pdfsum(pdf))
+          .input('pdf_sha256', sql.NVarChar(64), pdf && sha256(pdf))
           .execute<{ pdf: Buffer }>('koe_api.lagre_brevdokument');
         const rad = lagret.recordset[0];
         return rad ? new Uint8Array(rad.pdf) : null;

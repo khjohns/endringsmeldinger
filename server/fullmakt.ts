@@ -19,7 +19,7 @@ import type { Svarutkast } from '../kjerne/kommandoer/kommando.ts';
 import { beloep, tilTall } from '../kjerne/regler/beloep.ts';
 import type { Regelsett } from '../kjerne/regler/regelsett.ts';
 import { KRAVSPOR, type Fristrad, type Krav } from '../kjerne/typer.ts';
-import type { Sporutledning, Utledning } from '../kjerne/utledning/utled.ts';
+import type { Sporutledning, Utledning } from '../kjerne/utledning/typer.ts';
 
 /**
  * Verdien brevet gir byggherren ansvar for, i kroner. `beloep` er `null` når noe i

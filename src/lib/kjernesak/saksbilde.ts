@@ -5,7 +5,7 @@
  */
 
 import { sakstittelen } from '#kjerne/format/leser.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Betegnelse, Visning } from '#kjerne/utledning/visning.ts';
 import { SPOR, type Spor } from '#kjerne/typer.ts';
 

@@ -6,7 +6,7 @@
 <script lang="ts">
   import type { Regelsett } from '#kjerne/regler/regelsett.ts';
   import type { Spor } from '#kjerne/typer.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import Tidslinje from './Tidslinje.svelte';
   import type { Brevet } from './lesing';
   import { VARSLENE } from './tekster';
@@ -49,5 +49,14 @@
 </script>
 
 {#if varsler.length || datoer.length || frister.length}
-  <Tidslinje tittel={VARSLENE.tittel} brev={[]} {datoer} {frister} {varsler} {onles} />
+  <Tidslinje
+    aapen={false}
+    fasteFrister
+    tittel={VARSLENE.tittel}
+    brev={[]}
+    {datoer}
+    {frister}
+    {varsler}
+    {onles}
+  />
 {/if}

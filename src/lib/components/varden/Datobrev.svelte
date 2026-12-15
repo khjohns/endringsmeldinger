@@ -11,6 +11,10 @@
   import Datofelt from './Datofelt.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
   import Hovedlinjer from './Hovedlinjer.svelte';
+  import { SMAL, medietreff } from './medie.svelte';
+  import Panelramme from './Panelramme.svelte';
+  import Skjemasteg from './Skjemasteg.svelte';
+  import Underskrift from './Underskrift.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import Utkastkort from './Utkastkort.svelte';
   import type { utkastetsHode } from './utkastetsHode';
@@ -30,6 +34,7 @@
     tidslinje,
     forkastTekst,
     onforkast,
+    underskrift,
   }: {
     /** Prefikset for ID-ene; datofeltet har `${id}-dato`. */
     id: string;
@@ -49,12 +54,21 @@
     tidslinje: Snippet;
     forkastTekst: string;
     onforkast: () => void;
+    /** Navnet brevet har på plassen til underskriften (LV-U90), eller `null`. */
+    underskrift: string | null;
   } = $props();
+  const smal = medietreff(SMAL);
 </script>
+
+{#snippet handlingen()}
+  {@render sendeknapp()}
+  {#if smal.treff}<div><Forkastutkast tekst={forkastTekst} {onforkast} /></div>{/if}
+{/snippet}
 
 <Arbeidsflate>
   {#snippet hoved()}
-    <Utkastkort id={`${id}-tittel`} {...hode} avsender="TE" {onsubmit}>
+    {#if smal.treff}<Skjemasteg />{/if}
+    <Utkastkort id={`${id}-tittel`} {...hode} avsender="TE" visMerke={smal.treff} {onsubmit}>
       <div class="gjelder">
         <FileText size={16} aria-hidden="true" />
         <dl>
@@ -90,24 +104,29 @@
           rader={4}
           bind:verdi={forklaringen}
         />
+      </div>
 
+      <Underskrift navn={underskrift} avsender="TE" />
+
+      <!-- Under 1181 px står «Forkast utkast» under sendeknappen, som i `Brevskjema` (#2696). -->
+      {#if !smal.treff}
         <div class="skjemafot">
           <Forkastutkast tekst={forkastTekst} {onforkast} />
         </div>
-      </div>
+      {/if}
     </Utkastkort>
   {/snippet}
 
   {#snippet hoeyre()}
-    <div class="feste">
+    <Panelramme fast stegene>
       <Hovedlinjer
         tittel={panel.tittel}
         tom={panel.tom}
         linjer={panel.linjer}
         alternativer={false}
-        handling={sendeknapp}
+        handling={handlingen}
       />
-    </div>
+    </Panelramme>
     {@render tidslinje()}
   {/snippet}
 </Arbeidsflate>
@@ -116,10 +135,9 @@
   .gjelder {
     display: flex;
     gap: var(--spacing-3);
-    padding: var(--spacing-3) var(--spacing-6);
+    padding: var(--spacing-3) var(--spacing-4);
     background: var(--surface-inset);
-    border-top: var(--rule);
-    border-bottom: var(--rule);
+    border-radius: var(--r-innfelt);
     font-size: 14px;
   }
   .gjelder :global(svg) {
@@ -146,7 +164,8 @@
   .innhold {
     display: grid;
     gap: var(--spacing-6);
-    padding: var(--spacing-5) var(--spacing-6) var(--spacing-6);
+    padding: var(--spacing-6) 0;
+    border-bottom: var(--rule);
   }
   .virkning {
     display: grid;
@@ -154,12 +173,7 @@
     color: var(--ink-2);
   }
   .skjemafot {
-    padding-top: var(--spacing-4);
-    border-top: var(--rule);
-  }
-  .feste {
-    position: sticky;
-    top: var(--spacing-6);
+    padding: var(--spacing-3) 0 var(--spacing-4);
   }
   @media (max-width: 560px) {
     .gjelder dl > div {

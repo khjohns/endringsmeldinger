@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
   import { DOKUMENTTYPER } from '#kjerne/typer.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import Datofelt from './Datofelt.svelte';
   import Linjefelt from './Linjefelt.svelte';
   import Valg from './Valg.svelte';
@@ -115,7 +115,7 @@
 
 <style>
   .svaret-utenfor {
-    padding: var(--spacing-5) var(--spacing-6);
+    padding: var(--spacing-6) 0;
     border-bottom: var(--rule);
     display: flex;
     flex-direction: column;

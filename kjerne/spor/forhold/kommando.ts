@@ -6,9 +6,9 @@
 
 import { etikett } from '../../frosset/ordlyd.ts';
 import { standpunkterISvaret } from '../../format/leser.ts';
-import { virkninger } from '../../frosset/standpunkt.ts';
+import { innsigelserSvaretLesesMed, virkninger } from '../../frosset/standpunkt.ts';
 
-import { laget } from '../../frosset/byggeklosser.ts';
+import { innsigelserLestMedILagene, laget } from '../../frosset/byggeklosser.ts';
 import { kontrollerForholdet } from '../../regler/svarkontroll.ts';
 import { mangler } from '../../regler/typer.ts';
 import { avvisteFelt, forutsetningene, iBrevet } from '../../kommandoer/utkastlag.ts';
@@ -19,16 +19,17 @@ import { foerDagen, kalenderdag } from '../../format/leser.ts';
 import { norskDato } from '../../frosset/brevdeler.ts';
 import { gjelderVarslingsplikten } from '../../frosset/byggeklosser.ts';
 import { BEGRUNNELSESPUNKTENE, begrunnelseskravet } from '../../regler/forhold.ts';
+import { datoenSomGjelder } from '../../utledning/dagene.ts';
+import { sendtFoerSisteKrav } from '../../utledning/gjeldende.ts';
+import { paaberopelseFor } from '../../utledning/predikater.ts';
+import type { Utledning } from '../../utledning/typer.ts';
 import {
-  datoenSomGjelder,
-  paaberopelseFor,
   kravSomVarsler,
-  sendtFoerSisteKrav,
   varseletFoerSvaret,
   varseletForNyttSvar,
-  type Utledning,
-} from '../../utledning/utled.ts';
+} from '../../utledning/varslene.ts';
 import type { SakenPaaDagen } from '../../utledning/rettingen.ts';
+import { innsigelseneFoer } from '../../utledning/innsigelser.ts';
 import { avvis, type Avvisning, type Krav, type OppgittDatofelt } from '../../typer.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
 import type { Innhold, Kommando, Kravform, Svarutkast } from '../../kommandoer/kommando.ts';
@@ -161,8 +162,9 @@ function datosperre(
 ): Avvisning | null {
   if (k.spor !== 'forhold') return null;
   const felt = oppgittDato(k.innhold.hovedkategori, k.innhold.underkategori);
-  const siste = felt === null ? null : sisteDatoopplysning(u, felt);
-  if (felt === null || siste === null) return null;
+  if (felt === null) return null;
+  const siste = sisteDatoopplysning(u, felt);
+  if (siste === null) return sendtFoerEgenDato(k, felt, sendt);
   if (sendtFoerSisteKrav(u, 'forhold', sendt)) {
     const opplysningen = kalenderdag(siste.dato);
     return opplysningen !== null && foerDagen(sendt, opplysningen)
@@ -172,11 +174,30 @@ function datosperre(
         )
       : null;
   }
-  if (k.innhold[felt] === siste.dato) return null;
+  if (k.innhold[felt] === siste.dato) return sendtFoerEgenDato(k, felt, sendt);
   return avvis(
     'DATOEN_KAN_IKKE_ENDRES',
     `En oppdatert påberopelse kan ikke endre datoen ${DATOEN_GJELDER[felt]}. Totalentreprenørens siste opplysning er ${norskDato(siste.dato)}. Datoen korrigeres i et eget brev.`
   );
+}
+
+/**
+ * #2926: påberopelsen lagt til er ikke oppgitt sendt før datoen den selv oppgir (VS-U58, VS-U117,
+ * VS-U86 punkt 6). Samme dag godtas.
+ */
+function sendtFoerEgenDato(
+  k: Extract<Kommando, { type: 'krav' }>,
+  felt: OppgittDatofelt,
+  sendt: string | null
+): Avvisning | null {
+  const oppgitt = k.innhold[felt];
+  const dag = typeof oppgitt === 'string' ? kalenderdag(oppgitt) : null;
+  return sendt !== null && dag !== null && foerDagen(sendt, dag)
+    ? avvis(
+        'OPPLYSNINGEN_ETTER_BREVET',
+        `Påberopelsen er oppgitt sendt ${norskDato(sendt)}, før datoen ${DATOEN_GJELDER[felt]}, ${norskDato(dag)}, slik påberopelsen selv oppgir den.`
+      )
+    : null;
 }
 
 /** Datoen varslingsplikten løper fra i påberopelsen (VS-U26). */
@@ -365,7 +386,11 @@ export function lagIForholdet(
   const v = utkast.vurderinger;
   const { hovedkategori, underkategori } = kategori(krav);
   const varslingsplikt = gjelderVarslingsplikten(krav, regler);
-  const feil = avvisteFelt(() => kontrollerForholdet(v, hovedkategori, underkategori, regler));
+  // VS-U119: et svar lagt til (`p.dag`) kan la være å si noe om varselet etter § 32.2.
+  const innsigelsenStaar = innsigelseneFoer(p, 'forhold').length > 0;
+  const feil = avvisteFelt(() =>
+    kontrollerForholdet(v, hovedkategori, underkategori, regler, p.dag !== null, innsigelsenStaar)
+  );
   const feltene = ['grunnlag_varslet_i_tide', 'resultat'] as const;
   // GR-U12, #2279.
   const stilles = (felt: Forholdsfelt) => felt === 'resultat' || varslingsplikt;
@@ -390,19 +415,30 @@ export function lagIForholdet(
       ),
     }),
   };
-  const virket = virkninger(svar, krav, regler, 0, []);
+  // VS-U119: et svar lagt til leses med innsigelsen mot varselet det ikke sier noe om.
+  const staar = innsigelserSvaretLesesMed(
+    svar,
+    krav,
+    innsigelseneFoer(p, 'forhold'),
+    p.dag === null ? null : { paaberopelse: krav, regler }
+  );
+  const virket = virkninger(svar, krav, regler, 0, staar);
   const flereLag = virket.some((x) => (laget(x.virkning) ?? 0) > 1);
   const forutsetninger = forutsetningene(
     svar.standpunkter,
     virket.map((x) => laget(x.virkning)),
     [],
-    innsigelsenIForholdet
+    innsigelsenIForholdet,
+    innsigelserLestMedILagene(virket, staar).flatMap(({ lag }) =>
+      staar.map((x) => ({ lag, forutsetning: { innsigelse: '32.2' as const, gjelder: x.gjelder } }))
+    )
   );
   const iSvaret = iBrevet(svar, p);
   return {
     stilt: feltene.filter(stilles).map((spoersmaal) => ({ spoersmaal })),
     ubesvart,
     ugyldig,
+    valgfri: [],
     standpunkter: svar.standpunkter.map((s, i) => {
       const virkning = virket[i]!.virkning;
       const lag = laget(virkning);

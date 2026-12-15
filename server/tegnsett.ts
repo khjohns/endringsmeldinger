@@ -37,7 +37,14 @@ async function ikkeTro(koder: number[]): Promise<number[]> {
   try {
     let tro = true;
     for (const navn of skriftnavn)
-      tro &&= lesBrevPdf(await settBrevPdf(tekst, 'tegnsett', new Date(0), navn, false)) === tekst;
+      tro &&=
+        lesBrevPdf(
+          await settBrevPdf(tekst, 'tegnsett', new Date(0), {
+            skrift: navn,
+            medFet: false,
+            medLogo: false,
+          })
+        ) === tekst;
     if (tro) return [];
   } catch {
     // `lesBrevPdf` kaster for en glyf uten `ToUnicode`; tegnet finnes ved delingen under.

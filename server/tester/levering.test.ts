@@ -32,14 +32,13 @@ import {
   KontraktsforkortelseMangler,
   lagOppdrag,
   merkingI,
-  pdfsum,
   UgjengivbartBrev,
   vedleggsnavn,
 } from '../levering.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import type { Journalrad } from '../../kjerne/typer.ts';
-import { brevmerking } from '../../kjerne/frosset/brevtittel.ts';
-import { sql } from './sqlserver.ts';
+import { brevmerking } from '../../kjerne/format/brevet.ts';
+import { sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { avvisning } from './sqlserver_migrert.ts';
 import {
   kall,
@@ -51,8 +50,8 @@ import {
   sendKommando,
   somJobbkjoerer,
   startServer,
-  TESTBASE_URL,
 } from './testbase.ts';
+import { sha256 } from '../sjekksum.ts';
 
 const LEASE_UGYLDIG = 54001;
 const UFORANDERLIG = 51001;
@@ -127,7 +126,7 @@ class FalskCatenda implements Dokumentleverandoer {
   }
 }
 
-describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)', () => {
   let o: Oppsett;
   let server: KjorendeServer;
   let catenda: FalskCatenda;
@@ -209,7 +208,7 @@ describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => 
         .input('leasetid_sekunder', sql.Int, LEASETID_S)
         .execute<{ lease: string }>('koe_api.hent_jobb')
     ).recordset[0].lease;
-  const lagre = (lease: string, pdf: Uint8Array, sum = pdfsum(pdf)) =>
+  const lagre = (lease: string, pdf: Uint8Array, sum = sha256(pdf)) =>
     o.datalag.kjoeretid.pool
       .request()
       .input('lease', sql.UniqueIdentifier, lease)
@@ -329,7 +328,7 @@ describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => 
       new RegExp(`\\nVår ref\\.[^\\n]*:\\n${merking}\\n`)
     );
     expect(await brevdokumentene(sakId)).toEqual([
-      { pdf_sha256: pdfsum(dokument.innhold), pdf: dokument.innhold },
+      { pdf_sha256: sha256(dokument.innhold), pdf: dokument.innhold },
     ]);
     expect(dokument.maal).toMatchObject({ catenda_project_id: o.prosjekt.catendaProsjekt });
 
@@ -659,7 +658,7 @@ describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => 
     };
     expect(await kjoer()).toBe(true);
     const [lagret] = await brevdokumentene(sakId);
-    expect(lagret.pdf_sha256).toBe(pdfsum(lagret.pdf));
+    expect(lagret.pdf_sha256).toBe(sha256(lagret.pdf));
     expect(catenda.opplastinger).toBe(0);
 
     await somKjoerer(
@@ -708,7 +707,7 @@ describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => 
     const sakId = await sakMedBrev();
     const lease = await hentLease();
     const pdf = new TextEncoder().encode('%PDF-1.7');
-    expect(await avvisning(lagre(lease, pdf, pdfsum(new Uint8Array([1]))))).toBe(BRUTT_SJEKK);
+    expect(await avvisning(lagre(lease, pdf, sha256(new Uint8Array([1]))))).toBe(BRUTT_SJEKK);
     expect(await brevdokumentene(sakId)).toEqual([]);
     await lagre(lease, pdf);
     expect(
@@ -738,7 +737,12 @@ describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => 
   }
 
   /** Registrerer et varsel om frist med vedleggene (OV-U4: brevet ligger ved). */
-  async function registrerVarsel(sakId: string, versjon: number, vedlegg: string[]) {
+  async function registrerVarsel(
+    sakId: string,
+    versjon: number,
+    vedlegg: string[],
+    hjemmel = '33.4'
+  ) {
     const svar = await kall(server.url, `/api/kjerne/saker/${sakId}/kommandoer`, {
       bruker: o.te,
       prosjektId: o.prosjekt.id,
@@ -747,7 +751,7 @@ describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => 
         kommando_id: randomUUID(),
         kommando: {
           type: 'varsel',
-          varsler: [{ hjemmel: '33.4' }],
+          varsler: [{ hjemmel }],
           sendt: '2026-10-01',
           korrespondansetype: 'brev' as const,
           sendemaate: 'post' as const,
@@ -815,13 +819,89 @@ describe.skipIf(!TESTBASE_URL)('leveringen av brevet til Catenda (#371)', () => 
     expect(kvitteringer[0].catenda_id).toBe(levert.id);
     expect(await vedlegget(vedleggId)).toEqual({
       filnavn: 'varsel.pdf',
-      innhold_sha256: pdfsum(VARSELET),
+      innhold_sha256: sha256(VARSELET),
       innhold: null,
     });
     expect(
       (await kvitteringene(sakId)).map((k) => k.operasjon),
       'bare brevet med tekst fra appen har kvitteringer for et dokument'
     ).toEqual(['dokument', 'dokumentreferanse']);
+  });
+
+  // Kilde: arbeidsvalget 16.11 i #2026 (punkt 1 og 2): et registrert brev har ingen
+  // leveringstekst på selve brevet (LV-U11), og lesingen gir `levert` per vedlegg, lest av
+  // kvitteringen for vedleggets dokumentreferanse på topicen (#2028).
+  it('L9: lesingen av saken gir vedlegget i et registrert brev som levert når det står på topicen, og brevet selv uten levert (#2026, #2028)', async () => {
+    const { sakId, vedleggId } = await sakMedRegistrertVarsel();
+    const lest = async () => {
+      const svar = await kall(server.url, `/api/kjerne/saker/${sakId}`, {
+        bruker: o.bh,
+        prosjektId: o.prosjekt.id,
+      });
+      expect(svar.status).toBe(200);
+      return (
+        svar.kropp as {
+          leveringsoppdrag: {
+            levert: string | null;
+            vedlegg: { vedlegg_id: string; levert: string | null }[];
+          }[];
+        }
+      ).leveringsoppdrag;
+    };
+    const [foerst, registrert] = await lest();
+    expect(foerst.vedlegg, 'brevet sendt herfra har ingen vedlegg').toEqual([]);
+    expect(registrert).toMatchObject({
+      levert: null,
+      vedlegg: [{ vedlegg_id: vedleggId, levert: null }],
+    });
+
+    expect(await kjoer()).toBe(true);
+    const [kvittert] = await somKjoerer<{ kvittert: Date }>(
+      `SELECT kvittert FROM koe.vedleggskvittering WHERE vedlegg_id = @id AND operasjon = N'dokumentreferanse'`,
+      { id: vedleggId }
+    ).then((r) => r.recordset);
+    expect((await lest())[1]).toEqual(
+      expect.objectContaining({
+        levert: null,
+        vedlegg: [{ vedlegg_id: vedleggId, levert: kvittert.kvittert.toISOString() }],
+      })
+    );
+  });
+
+  // Kilde: kvitteringen gjelder vedlegget, ikke oppdraget (`20261020020000_vedleggslevering.sql`):
+  // et vedlegg et senere brev viser til igjen, ligger alt på topicen. Prosjektgrensen gjelder
+  // ved hvert lesepunkt (CLAUDE.md).
+  it('L9: et vedlegg et senere brev viser til igjen, leses som levert i begge brevene, og ikke i et annet prosjekt eller uten side', async () => {
+    const { sakId, vedleggId } = await sakMedRegistrertVarsel();
+    expect(await kjoer()).toBe(true);
+    await registrerVarsel(sakId, 3, [vedleggId], '34.1.2');
+    const leverte = (kontekst: Parameters<typeof transaksjon>[1]) =>
+      transaksjon(o.datalag.kjoeretid.pool, kontekst, async (foresp) =>
+        (
+          await foresp()
+            .input('sak_id', sql.NVarChar(36), sakId)
+            .execute<{ vedlegg_id: string; levert: Date | null }>('koe_api.leverte_vedlegg')
+        ).recordset.map((r) => [r.vedlegg_id, r.levert !== null])
+      );
+    const { oppdrag } = await lesSaken(
+      o.datalag.kjoeretid.pool,
+      { aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' },
+      sakId
+    );
+    expect(oppdrag.map((x) => x.vedlegg.map((v) => [v.vedlegg_id, v.levert !== null]))).toEqual([
+      [],
+      [[vedleggId, true]],
+      [[vedleggId, true]],
+    ]);
+    // Kontrollsak: i sakens prosjekt, med siden og med leserollen.
+    expect(await leverte({ aktor: o.leser.id, prosjekt: o.prosjekt.id })).toEqual([
+      [vedleggId, true],
+      [vedleggId, true],
+    ]);
+    expect(
+      await leverte({ aktor: o.utenfor.id, prosjekt: o.annetProsjekt.id, side: 'TE' })
+    ).toEqual([]);
+    expect(await leverte({ aktor: o.te.id, prosjekt: o.prosjekt.id })).toEqual([]);
   });
 
   // Kilde: #876 punkt 4: et tapt svar på et vedlegg gir et nytt forsøk med avstemming.
@@ -1757,7 +1837,7 @@ describe('oppdraget, brevteksten og brevprofilen (#926, #1177)', () => {
     const lest = await pdf(ny);
     expect(lesBrevPdf((await pdf(gammel)).innhold)).toContain('Godkjent beløp');
     expect(lesBrevPdf(kontroll.innhold)).toContain('Godkjent beløp');
-    expect(pdfsum(lest.innhold)).not.toBe(pdfsum(kontroll.innhold));
+    expect(sha256(lest.innhold)).not.toBe(sha256(kontroll.innhold));
     expect(gjengirTro(lesBrevPdf(lest.innhold), brevtekst)).toBe(true);
     const annenTekst = [
       { ...brevtekst[0], laast: 'Oversikt\nKravpost Godkjent beløp\nP1 10 kr\nTil sammen 10 kr' },

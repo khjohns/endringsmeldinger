@@ -23,8 +23,9 @@
  * (`KontraktsforkortelseMangler`, arbeidsvalget S2 A i #1497).
  *
  * `brevprofil` er skriften og summene av skrift- og logofilene brevet settes med
- * (`brevprofil` i `brevpdf.ts`). PDF-en lages bare når serveren har de samme filene, så den
- * nedlastede PDF-en blir lik den leverte (LV-U26, oppdragsgiver 07.11 i #1177). Et brev
+ * (`brevprofil` i `brevpdf.ts`). PDF-en lages med skriften i profilen, og bare når serveren har
+ * de samme filene, så den nedlastede PDF-en blir lik den leverte (LV-U26, oppdragsgiver 07.11 i
+ * #1177). Et brev
  * uten dokument har ingen profil.
  *
  * Vedleggene brevet binder, står bare i brevet, i `dokumentasjon` med ID-en, filnavnet
@@ -33,26 +34,26 @@
  * `koe.leveringsoppdrag_levering`).
  */
 
-import { createHash } from 'node:crypto';
 import type { Brevdokument } from './catenda.ts';
 import { norskDato } from '../kjerne/frosset/brevdeler.ts';
 import { deleneTilGjengivelse, gjengi, gjengirTro } from '../kjerne/frosset/brevtekst.ts';
-import { brevhodeI, brevtekstI } from '../kjerne/format/leser.ts';
-import { FORMAT_MED_BREVHODE } from '../kjerne/format/format.ts';
+import { brevhodeI, brevtekstI, rammetekstI } from '../kjerne/format/leser.ts';
+import { FORMAT_MED_BREVHODE, FORMAT_MED_RAMMETEKST } from '../kjerne/format/format.ts';
+import { postadresselinjer, rammetekst } from '../kjerne/frosset/brevhode.ts';
+import { medLedeteksten } from '../kjerne/frosset/tekst.ts';
 import {
   type BrevhodePdf,
   hodelinjene,
   sluttlinjene,
-  type Referansefelt,
   brevprofil,
   type Brevprofil,
   lesBrevPdf,
-  sammeBrevprofil,
+  settingForProfil,
   skrivBrevPdf,
   TegnUtenforSkriften,
 } from './brevpdf.ts';
 import { sjekksum } from './sjekksum.ts';
-import type { Avsnitt, Journalrad } from '../kjerne/typer.ts';
+import type { Avsnitt, Brevhode, Journalrad, Rammetekst } from '../kjerne/typer.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
 import type { Visning } from '../kjerne/utledning/visning.ts';
 import type { Leveringsmaal, Oppdragsrad } from './lager.ts';
@@ -140,7 +141,11 @@ export function gjengiOppdrag(innhold: Record<string, unknown>): string | null {
   const brev = innhold.brev as Oppdragsbrev;
   if (!brev.brevtekst) return null;
   const hode = gjengiBrevhodet(brev);
-  return [hodelinjer(hode).join('\n'), gjengi(brev.brevtekst), sluttlinjer(hode).join('\n')]
+  return [
+    hodelinjer(hode).join('\n'),
+    gjengi(brevteksten({ ...brev, brevtekst: brev.brevtekst })),
+    sluttlinjer(hode).join('\n'),
+  ]
     .filter(Boolean)
     .join('\n\n');
 }
@@ -166,45 +171,77 @@ function gjengiBrevhodet(brev: Oppdragsbrev): BrevhodePdf | string {
       dato,
     ].join('\n');
   }
-  const hode = brevhodeI({ data: dokument, format: brev.hendelsesformat } as Journalrad);
+  const rad = { data: dokument, format: brev.hendelsesformat } as Journalrad;
+  const hode = brevhodeI(rad);
   if (!hode)
     throw new UgjengivbartBrev(
       'Oppdraget mangler brevhodet, eller hodet har ikke formen i formatet'
     );
-  const websak = hode.websak_saksnummer ? [hode.websak_saksnummer] : [];
-  const tilParten = byggherren ? 'Totalentreprenøren' : 'Byggherren';
-  const { navn, organisasjon } = hode.mottaker;
-  const vaar: Referansefelt = {
-    etikett: byggherren && websak.length ? 'Vår ref. (saksnr.):' : 'Vår ref.:',
-    verdier: [brev.merking, ...(byggherren ? websak : [])],
-  };
-  const deresVerdier = [...deresRef, ...(byggherren ? [] : websak)];
-  // LV-U91: uten Deres ref. står ledeteksten med tom verdi.
-  const deres: Referansefelt = {
-    etikett: !byggherren && websak.length ? 'Deres ref. (saksnr.):' : 'Deres ref.:',
-    verdier: deresVerdier,
-  };
+  const ord = ordeneRundtTeksten(brev, rad, hode, deresRef);
+  const organisasjon = hode.mottaker.organisasjon;
   return {
-    avsender: [
-      { tekst: hode.avsender.organisasjon ?? fra },
-      ...(hode.avsender.organisasjon ? [{ tekst: fra, dempet: true }] : []),
-    ],
-    mottaker: [
-      ...(organisasjon ? [{ tekst: organisasjon }] : []),
-      ...(navn ? [{ tekst: `v/ ${navn}` }] : []),
-      { tekst: tilParten, dempet: true },
-    ],
-    referanser: [deres, vaar, { etikett: 'Dato:', verdier: [norskDato(brev.tidsstempel)] }],
-    emne: [
-      ...(hode.prosjektnavn ? [{ tekst: `Prosjekt: ${hode.prosjektnavn}`, dempet: true }] : []),
-    ],
+    avsender: ord.avsender,
+    // LV-U102: mottakerens organisasjon er lett fremhevet.
+    mottaker: ord.mottaker.map((l, i) =>
+      i === 0 && !l.dempet && organisasjon && l.tekst === organisasjon ? { ...l, fet: true } : l
+    ),
+    referanser: [ord.deres, ord.vaar, ord.dato],
+    emne: ord.prosjekt ? [{ tekst: ord.prosjekt, dempet: true }] : [],
     tittel: tittel ?? null,
-    underskrift: hode.avsender.navn ? [{ tekst: hode.avsender.navn }] : [],
-    kopi: hode.kopi.length
-      ? ['Kopi:', ...hode.kopi.map(({ navn, organisasjon }) => `${navn}, ${organisasjon}`)]
-      : [],
+    hilsen: ord.hilsen,
+    underskrift: ord.underskrift.map((tekst) => ({ tekst })),
+    kopi: ord.kopi ? [ord.kopi.etikett, ...ord.kopi.verdier] : [],
+    bunntekst: {
+      avsender: (ord.avsender.find((l) => !l.dempet) ?? ord.avsender[0]).tekst,
+      adresse: postadresselinjer(hode),
+      referanse: brev.merking,
+    },
   };
 }
+
+/**
+ * Ordene rundt brevteksten slik de ble frosset med brevet (LV-U100). Et brev i format 2 har dem
+ * ikke, og de settes sammen av det frosne hodet med ordene i dag.
+ */
+function ordeneRundtTeksten(
+  brev: Oppdragsbrev,
+  rad: Journalrad,
+  hode: Brevhode,
+  deresRef: string[]
+): Rammetekst {
+  if ((brev.hendelsesformat ?? 0) < FORMAT_MED_RAMMETEKST)
+    return rammetekst(
+      hode,
+      brev.avsender.part,
+      brev.merking,
+      deresRef,
+      norskDato(brev.tidsstempel)
+    );
+  const frosset = rammetekstI(rad);
+  if (!frosset)
+    throw new UgjengivbartBrev(
+      'Oppdraget mangler ordene rundt brevteksten, eller de har ikke formen i formatet'
+    );
+  return frosset;
+}
+
+/**
+ * Om den gjengitte teksten har ledeteksten foran partens tekst i hvert punkt, i rekkefølgen i
+ * brevet (LV-U100, LV-U87 punkt 4). `gjengirTro` prøver bare den låste teksten og partens tekst.
+ */
+export const gjengirLedetekstene = (gjengitt: string, brevtekst: Avsnitt[]): boolean =>
+  gjengirTro(
+    gjengitt,
+    brevtekst.map((a) =>
+      a.ledetekst && a.utdypning ? { ...a, utdypning: `${a.ledetekst}\n${a.utdypning}` } : a
+    )
+  );
+
+/** Brevteksten med ledetekstene: frosset i format 3, og etter regelen i dag i et eldre brev. */
+const brevteksten = (brev: Oppdragsbrev & { brevtekst: Avsnitt[] }): Avsnitt[] =>
+  (brev.hendelsesformat ?? 0) < FORMAT_MED_RAMMETEKST
+    ? brev.brevtekst.map(medLedeteksten)
+    : brev.brevtekst;
 
 function hodelinjer(hode: BrevhodePdf | string): string[] {
   return typeof hode === 'string' ? hode.split('\n') : hodelinjene(hode);
@@ -258,7 +295,8 @@ export async function brevdokument(
   const navn = dokumentnavn(innhold, dokumentnoekkel);
   const brev = innhold.brev as Oppdragsbrev;
   if (!brev.brevtekst) throw new UgjengivbartBrev('Oppdraget har et dokument, men ingen brevtekst');
-  if (!sammeBrevprofil(brev.brevprofil, brev.avsender.part))
+  const setting = settingForProfil(brev.brevprofil, brev.avsender.part);
+  if (!setting)
     throw new UgjengivbartBrev(
       brev.brevprofil
         ? 'Skriften eller logoen er endret siden brevet ble sendt'
@@ -266,7 +304,8 @@ export async function brevdokument(
     );
   const tittel = `${grunnnavn(innhold)}.pdf`;
   const hode = gjengiBrevhodet(brev);
-  const deler = deleneTilGjengivelse(brev.brevtekst);
+  const frosne = brevteksten({ ...brev, brevtekst: brev.brevtekst });
+  const deler = deleneTilGjengivelse(frosne);
   let pdf: Uint8Array;
   try {
     pdf = await skrivBrevPdf(
@@ -274,7 +313,8 @@ export async function brevdokument(
       tittel,
       new Date(brev.tidsstempel),
       brev.avsender.part,
-      typeof hode === 'string' ? undefined : hode
+      typeof hode === 'string' ? undefined : hode,
+      setting
     );
   } catch (feil) {
     if (feil instanceof TegnUtenforSkriften)
@@ -298,6 +338,8 @@ export async function brevdokument(
     throw new UgjengivbartBrev('PDF-en gjengir ikke brevhodet og kopilisten tro');
   if (!gjengirTro(tekst.slice(start.length, tekst.length - slutt.length), brev.brevtekst))
     throw new UgjengivbartBrev('PDF-en gjengir ikke brevteksten tro');
+  if (!gjengirLedetekstene(tekst.slice(start.length, tekst.length - slutt.length), frosne))
+    throw new UgjengivbartBrev('PDF-en gjengir ikke ledetekstene over partens tekst tro');
   return { navn, innhold: pdf };
 }
 
@@ -314,4 +356,3 @@ export function vedleggsnavn(filnavn: string, vedleggId: string): string {
 }
 
 /** SHA-256 av PDF-en, som basen kontrollerer mot det den lagrer. */
-export const pdfsum = (pdf: Uint8Array): string => createHash('sha256').update(pdf).digest('hex');

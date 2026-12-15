@@ -12,7 +12,8 @@
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { utledJournal, type Utledning } from '../utledning/utled.ts';
+import { utledJournal } from '../utledning/utled.ts';
+import type { Utledning } from '../utledning/typer.ts';
 import { varslerIEldreKrav } from '../spor/vederlag/utledning.ts';
 import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
@@ -316,7 +317,8 @@ describe('påberopelsen står også mot det eldre kravet som er varselet etter r
 
   it('kontrollsak: det nye svaret viser ikke til en påberopelse før K2 ble lagt til (VS-U96 punkt 37)', async () => {
     await saken([regningsarbeid(), forSent(), k2, k3, retting('K2', '2026-09-22'), nyttSvar]);
-    expect(sisteTekst).toContain('ikke ble gitt eller kom for sent');
+    expect(sisteTekst).toContain('kom for sent');
+    expect(sisteTekst).not.toContain('ikke ble gitt');
     expect(sisteTekst).not.toContain('jf. innsigelsen');
   });
 
@@ -427,7 +429,7 @@ describe('et krav fra løsningen samme dag som rettingen av et eldre krav til de
 
   it('er K2 rettet til dagen kravet sendes, er kravet selv varselet i brevet og i saken', () => {
     const { tekst, u } = kravetSammeDag('2026-10-05');
-    expect(tekst).toContain('Kravet er varsel før regningsarbeidet settes i gang');
+    expect(tekst).toContain('Kravet er også varsel før regningsarbeidet settes i gang');
     expect(varseleneIEldreKrav(sakenNaa(u))).toEqual([]);
   });
 

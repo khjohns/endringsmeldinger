@@ -11,17 +11,24 @@
   import { untrack, type Component, type Snippet } from 'svelte';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import { forseringKanVelges, nesteKravErDetFoerste } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { erVederlagsvarselhjemmel, type Part, type Spor } from '#kjerne/typer.ts';
+  import {
+    erVederlagsvarselhjemmel,
+    KRAVSPOR,
+    type Kravspor,
+    type Part,
+    type Spor,
+  } from '#kjerne/typer.ts';
   import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
   import {
     hjemmelenForVarselet,
     varsleneIBrevet,
     varsleneIVederlagskravet,
   } from '#lib/kjernesak/vederlagskrav.ts';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Arbeidsflate from './Arbeidsflate.svelte';
   import Brevpanel from './Brevpanel.svelte';
+  import Registreringene from './Registreringene.svelte';
   import Brevtyper from './Brevtyper.svelte';
   import Forholdsoversikt from './Forholdsoversikt.svelte';
   import Fristoversikt from './Fristoversikt.svelte';
@@ -39,6 +46,7 @@
     brevMedUtsagn,
     brevene,
     brevITraaden,
+    sendtSammeDag,
     ulesteBrev,
     fristtabellen,
     handlingerISporet,
@@ -48,6 +56,7 @@
     datolinjene,
     kunnskapsdatoTilbudt,
     leveringene,
+    vedleggsleveringene,
     type Brevet,
     type Sideprops,
   } from './lesing';
@@ -65,6 +74,7 @@
     TIDLIGERE_SVAR,
     TREKKET,
     VARSELSVARET,
+    VARSLENE,
     ukjentHandling,
     varselet,
   } from './tekster';
@@ -144,19 +154,24 @@
   const tomt = $derived(spor !== 'forhold' && betegnelser[spor] === 'ingen_varsel_eller_krav');
   const fristtabell = $derived(fristtabellen(kjernesak, sakslenke));
   const levering = $derived(leveringene(kjernesak.sak?.leveringsoppdrag ?? []));
+  const vedleggslevering = $derived(vedleggsleveringene(kjernesak.sak?.leveringsoppdrag ?? []));
   // Under 1181 px står brevet i raden i tråden, og ellers i høyre kolonne (U-16 i BF-44).
   const smalt = medietreff(SMAL);
   const smal = $derived(smalt.treff);
   // Før brukeren velger et brev, viser høyre kolonne brevet som venter på parten: det handlingen
   // står ved. Uten det viser den det nyeste brevet med tekst i tråden (system.md, «Kompakte rader»).
   let lest = $state<string | null>(null);
+  // Pilene over arket går gjennom alle oppføringene i tråden som vises (U-16 i BF-49).
+  const lesbare = $derived(brevITraaden(alleBrev, spor));
   const visesId = $derived.by(() => {
     if (lest !== null || smal) return lest;
-    const traad = brevITraaden(alleBrev, spor).filter((b) => b.avsnitt !== null);
-    return (traad.find((b) => b.id === handlingVed) ?? traad.at(-1))?.id ?? null;
+    const medTekst = lesbare.filter((b) => b.avsnitt !== null);
+    return (medTekst.find((b) => b.id === handlingVed) ?? medTekst.at(-1))?.id ?? null;
   });
   const valgtBrev = $derived(alleBrev.find((b) => b.id === visesId));
-  const visesBrev = $derived(valgtBrev?.avsnitt ? valgtBrev : undefined);
+  const visesBrev = $derived(valgtBrev);
+  const sammeDag = $derived(sendtSammeDag(u));
+  let oeverst = $state.raw<Snippet<[Brevet]>>();
   const uleste = $derived(
     new Set(ulesteBrev(alleBrev, part, kjernesak.lesteBrev).map((b) => b.id))
   );
@@ -469,13 +484,31 @@
     for (const p of plassert) if (p.ved !== null) ved[p.ved] = [...(ved[p.ved] ?? []), p.n];
     return ved;
   });
+  // #2860: tråden på siden for forholdet viser hele saken. Et krav, varsel eller en forespørsel i
+  // vederlaget eller fristen som parten skal svare på, får lenken til siden der svaret sendes, ved
+  // det samme brevet som svaret står ved på den siden.
+  const svaresPaaSiden = $derived.by(() => {
+    const ved: Record<string, Kravspor[]> = {};
+    if (spor !== 'forhold' || !onspor) return ved;
+    for (const s of KRAVSPOR)
+      for (const h of handlingerISporet(kjernesak.tilbudte, s)) {
+        if (h.type !== 'svare' && h.type !== 'svare_paa_foresporsel') continue;
+        const b = h.gjelder
+          ? brevMedUtsagn(u, h.gjelder)?.id
+          : h.type === 'svare'
+            ? u.spor[s].gjeldendeKrav?.dokument
+            : null;
+        if (b && iTraaden.has(b) && !ved[b]?.includes(s)) ved[b] = [...(ved[b] ?? []), s];
+      }
+    return ved;
+  });
   let ikkeByggetVed = $state<string | null>(null);
   const handlingerVed = $derived([
     ...new Set([
       ...(handlingVed === null ? [] : [handlingVed]),
       ...Object.keys(varselVed),
       ...Object.keys(andreVed),
-      ...paaNyttVed.keys(),
+      ...Object.keys(svaresPaaSiden),
     ]),
   ]);
   const avslag = $derived(
@@ -485,10 +518,6 @@
   async function lesBrevet(id: string, beholdFokus = false) {
     const brev = alleBrev.find((b) => b.id === id);
     if (!brev) return;
-    if (!brev.avsnitt) {
-      if (uleste.has(id)) await registrerLesing(id);
-      return;
-    }
     // I raden lukker knappen brevet igjen. I høyre kolonne blir knappen teksten «Vises til
     // høyre», så fokus går til brevet.
     if (smal && visesId === id && !beholdFokus) {
@@ -507,7 +536,7 @@
   const akseptkommando = $derived(
     kanGodta && svaret ? aksepten(spor, svaret.id, kjernesak.regelversjon) : null
   );
-  const paaberopt = $derived(paaberopteVarsler(svaret?.standpunkter ?? [], u.spor[spor].krav));
+  const paaberopt = $derived(svaret ? paaberopteVarsler(svaret, u.spor[spor].krav, u) : []);
   // Virkningen av aksepten slik kjernen regner den, av svaret slik det ble sendt (KA-U10, MM-U50).
   const enighet = $derived(
     akseptkommando ? (kjernesak.forhaandsvist(akseptkommando)?.spor[spor].enighet ?? null) : null
@@ -759,17 +788,16 @@
 
 <!-- Handlingene ved brevet `id`: primærhandlingen og svaret på varselet i brevet. -->
 {#snippet vedBrevene(id: string)}
-  {@const paaNytt = paaNyttVed.get(id)}
   {#if id === handlingVed}{@render vedBrevet(id)}
   {:else if varselVed[id]?.length}<div class="knapper">{@render varselknapper(id)}</div>{/if}
   {#if andreVed[id]}{@render andreknapper(andreVed[id])}{/if}
-  {#if paaNytt}
-    <div class="knapper">
-      <Knapp
-        variant="sekundaer"
-        aria-label={LEGG_TIL.leggTilPaaNyttNavn(paaNytt.beskrivelse ?? '')}
-        onclick={() => onpaanytt?.(paaNytt)}>{LEGG_TIL.leggTilPaaNytt}</Knapp
-      >
+  {#if svaresPaaSiden[id]}
+    <div class="knapper lenker">
+      {#each svaresPaaSiden[id] as s (s)}
+        <Knapp variant="lenke" kompakt data-spor={s} onclick={() => onspor?.(s)}
+          >{VARSLENE.iKravskjemaet.lenke(s)}</Knapp
+        >
+      {/each}
     </div>
   {/if}
 {/snippet}
@@ -818,7 +846,30 @@
 {/snippet}
 
 {#snippet lestBrevet(b: Brevet)}
-  <Brevpanel brev={b} journal={kjernesak.journal} iRaden />
+  <Brevpanel
+    brev={b}
+    journal={kjernesak.journal}
+    hentPdf={kjernesak.hentPdf}
+    {registreringene}
+    iRaden
+  />
+{/snippet}
+
+<!-- Registreringene av korrespondanse lagt til, med rettingene ved det de retter (U-16 i BF-49). -->
+{#snippet registreringene(b: Brevet, iRaden: boolean)}
+  <Registreringene
+    brev={b}
+    {iRaden}
+    {oeverst}
+    dokumentasjon={u.ikkeVurderteBrev.includes(b.id)}
+    {vedleggslevering}
+    {datoene}
+    {rettbare}
+    {onrett}
+    egen={paaNyttVed.get(b.id)}
+    {onpaanytt}
+    sammeDag={sammeDag.get(b.id) ?? []}
+  />
 {/snippet}
 
 <!-- Lenkene i hodet til tråden (unntaket 26.11 i #1377). Innlegget viser til et brev i tråden,
@@ -832,12 +883,12 @@
   {#if innlegg || korrespondanse}
     <span class="traadlenker">
       {#if innlegg}
-        <Knapp variant="lenke" kompakt onclick={() => onvelg('sende_innlegg')}>
+        <Knapp variant="lenke" kompakt dempet onclick={() => onvelg('sende_innlegg')}>
           {INNLEGGET.send}
         </Knapp>
       {/if}
       {#if korrespondanse}
-        <Knapp variant="lenke" kompakt onclick={() => onvelg('registrere_brev')}>
+        <Knapp variant="lenke" kompakt dempet onclick={() => onvelg('registrere_brev')}>
           {LEGG_TIL.tittel}
         </Knapp>
       {/if}
@@ -845,7 +896,7 @@
   {/if}
 {/snippet}
 
-<Arbeidsflate leser>
+<Arbeidsflate leser sporlesing>
   {#snippet hoved()}
     {@render utkast?.()}
     {#if lesefeil}
@@ -877,7 +928,11 @@
       handling={vedBrevene}
       brevet={lestBrevet}
       {levering}
+      {vedleggslevering}
       {traadlenkene}
+      onoeverst={(s) => {
+        oeverst = s;
+      }}
       merknad={tomt ? tomtHode : undefined}
       varselblokk={iBlokken.length || bareLeggeTil ? varselblokk : undefined}
       forslag={kravforslag ? forslaget : undefined}
@@ -897,9 +952,14 @@
   {/snippet}
   {#snippet hoeyre()}
     {#if visesBrev && !smal}
-      {#key visesBrev.id}
-        <Brevpanel brev={visesBrev} journal={kjernesak.journal} />
-      {/key}
+      <Brevpanel
+        brev={visesBrev}
+        journal={kjernesak.journal}
+        {lesbare}
+        onles={(id) => lesBrevet(id, true)}
+        hentPdf={kjernesak.hentPdf}
+        {registreringene}
+      />
     {/if}
   {/snippet}
 </Arbeidsflate>
@@ -909,13 +969,17 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--spacing-2) var(--spacing-5);
+    gap: var(--spacing-2) var(--spacing-3);
+  }
+  .knapper :global(.knapp-sekundaer) {
+    color: var(--brand);
+    border: 1px solid var(--knappekant-sekundaer);
   }
   .andre {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2);
-    padding: var(--spacing-4) var(--spacing-5) var(--spacing-5);
+    padding: var(--spacing-4) 0 var(--spacing-5);
   }
   .andre .annen {
     padding: var(--spacing-2) 0 0;
@@ -924,7 +988,7 @@
     display: grid;
     justify-items: start;
     gap: var(--spacing-1);
-    padding: var(--spacing-2) var(--spacing-5) var(--spacing-2);
+    padding: var(--spacing-2) 0;
     font-size: 14px;
     color: var(--ink-3);
   }

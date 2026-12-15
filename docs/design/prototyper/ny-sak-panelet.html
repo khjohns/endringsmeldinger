@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panelet ved ny sak</title>
+<!--
+  Prototypen for panelet til venstre når totalentreprenøren oppretter en ny sak (#2801).
+  Bestillingen er U-13 i docs/domenetabell/brukerforlop/BF-05.md. Bare panelet er nytt.
+  Skjemaet er forenklet og står her for å vise at panelet følger det.
+-->
+<style>
+:root{
+  --font-sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --brand:#4a2a58;--brand-bg:#eee6f2;--on-brand:#fff;
+  --canvas:#f1eff3;--surface:#fff;--surface-warm:#f8f7f9;--surface-inset:#f3f0f5;
+  --ink:#1e1724;--ink-2:#3d3445;--ink-3:#5b5163;--ink-4:#615669;
+  --rule:1px solid #ddd8e2;--rule-strong:1px solid #c6bece;
+  --draft:#5f4a00;--draft-bg:#fff3c4;--draft-border:#9e7f12;
+  --control-bg:#f3f0f5;--control-border:1px solid #867a8d;--control-focus:#2656b8;
+  --r-felt:4px;--r-kort:8px;
+}
+:root[data-tema="moerk"]{
+  --brand:#f0eef4;--brand-bg:#2d2c34;--on-brand:#19191f;
+  --canvas:#111217;--surface:#191b21;--surface-warm:#202128;--surface-inset:#1c1e24;
+  --ink:#efedf3;--ink-2:#d1d1da;--ink-3:#b0b1bb;--ink-4:#a4a4ae;
+  --rule:1px solid #30313a;--rule-strong:1px solid #40414b;
+  --draft:#f3d675;--draft-bg:#2f2810;--draft-border:#a88a2a;
+  --control-bg:#14151b;--control-border:1px solid #74747f;--control-focus:#8fb0ff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.5 var(--font-sans);font-variant-numeric:tabular-nums}
+h1,h2,h3,p,dl,dd,ul{margin:0}
+ul{padding:0;list-style:none}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--control-focus);outline-offset:2px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.demolinje{background:var(--surface-inset);border-bottom:var(--rule);font-size:12px;color:var(--ink-2);padding:6px 20px;display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between}
+.demolinje nav{display:flex;gap:12px;flex-wrap:wrap}
+
+.varden{display:grid;grid-template-columns:280px minmax(0,1fr);grid-template-rows:3px 1fr;min-height:calc(100dvh - 30px)}
+.toppstrek{grid-column:1/-1;height:3px;background:var(--brand)}
+.panelkolonne{background:var(--surface);border-inline-end:var(--rule);display:flex;flex-direction:column}
+.innhold{flex:1 0 auto}
+.omslag{padding:20px 20px 16px;border-bottom:var(--rule)}
+.kode{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--ink-3);margin-bottom:4px}
+.omslag h2{font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.omslag h2.tom{color:var(--ink-3);font-weight:500}
+.parter{padding:16px 20px;border-bottom:var(--rule)}
+.parter dl{display:flex;flex-direction:column;gap:12px}
+.parter dt{font-size:12px;color:var(--ink-3)}
+.parter dd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:500}
+.ring{flex:0 0 22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:9px;font-weight:700}
+.ring.fylt{background:var(--ink);color:var(--surface)}
+.gruppe{padding:16px 0 8px;border-bottom:var(--rule)}
+.gruppe:last-child{border-bottom:0}
+.gruppe .etikett{padding:0 20px;margin-bottom:8px;font-size:12px;color:var(--ink-3)}
+.spor{display:flex;flex-direction:column;align-items:flex-start;min-height:48px;padding:8px 20px 8px 17px;border-left:3px solid transparent}
+.spor.aktivt{border-left-color:var(--brand);background:var(--brand-bg)}
+.spor .navn{font-size:14px;font-weight:500}
+.spor .navn.tom{color:var(--ink-3)}
+.spor.senere .navn{color:var(--ink-3);font-weight:400}
+.merke-utkast{margin-top:4px;font-size:12px;font-weight:600;color:var(--draft);background:var(--draft-bg);border:1px dashed var(--draft-border);border-radius:var(--r-felt);padding:0 6px}
+.st{font-size:12px;color:var(--ink-2)}
+.st b{font-weight:600}
+.bunn{border-top:var(--rule);background:var(--surface-inset);padding:16px 20px;display:flex;gap:12px;font-size:12px;line-height:1.4}
+.logo{flex:0 0 28px;height:28px;border-radius:50%;border:1.5px solid var(--ink-2);display:grid;place-items:center;font-size:7px;color:var(--ink-3)}
+.bunn p{display:flex;flex-direction:column}
+.bunn .kommune{font-weight:600}
+.bunn .foretak{color:var(--ink-2)}
+.bunn .prosjekt{margin-top:4px;color:var(--ink-3)}
+.bunn .kontraktsform{color:var(--ink-4)}
+
+.flate{display:flex;flex-direction:column;min-width:0}
+.topplinje{background:var(--surface);border-bottom:var(--rule);padding:16px 48px;font-size:14px}
+.sti ol{display:flex;gap:8px;list-style:none;margin:0;padding:0;color:var(--ink-3)}
+.sti li:first-child{color:var(--ink);font-weight:600}
+.sti [aria-current]{color:var(--ink);font-weight:500}
+.plass{padding:28px 48px;font-size:14px;color:var(--ink-3)}
+[data-tilstand]{display:none}
+body[data-vis="ny"] [data-tilstand~="ny"],body[data-vis="sendt"] [data-tilstand~="sendt"]{display:revert}
+
+[data-spor]{position:relative}
+body.spor [data-spor]{outline:1px dashed var(--draft-border);outline-offset:-2px}
+body.spor [data-spor]::after{content:attr(data-spor);position:absolute;top:2px;right:4px;font:600 11px/1.6 var(--font-sans);padding:0 6px;border-radius:999px;background:var(--draft-bg);border:1px solid var(--draft-border);color:var(--draft);white-space:nowrap;z-index:3}
+</style>
+</head>
+<body data-vis="ny">
+<div class="demolinje">
+  <span><b>Prototype · panelet ved ny sak · versjon 1 · 08.12.2026</b> · Ingenting sendes eller lagres.</span>
+  <nav aria-label="Tilstandene i prototypen">
+    <a href="#tom">Før tittel og forhold</a>
+    <a href="#utfylt">Utfylt</a>
+    <a href="#sendt">Etter sendingen</a>
+    <label><input type="checkbox" id="vis-spor"> Vis sporbarhet</label>
+    <label><input type="checkbox" id="moerk"> Mørk modus</label>
+  </nav>
+</div>
+<div class="varden">
+  <div class="toppstrek" aria-hidden="true"></div>
+  <aside class="panelkolonne" aria-label="Saken">
+    <div class="innhold">
+      <header class="omslag" data-spor="U-13">
+        <p class="kode" data-tilstand="sendt">KOE-17</p>
+        <h2 id="paneltittel" class="tom">Uten tittel</h2>
+      </header>
+      <section class="parter" aria-label="Partene">
+        <dl>
+          <div><dt>Totalentreprenør</dt><dd><span>Veidekke Entreprenør AS</span><span class="ring" aria-hidden="true">TE</span></dd></div>
+          <div><dt>Byggherre</dt><dd><span>Oslobygg KF</span><span class="ring fylt" aria-hidden="true">BH</span></dd></div>
+        </dl>
+      </section>
+      <div aria-label="Sporene i saken" role="group">
+        <div class="gruppe">
+          <p class="etikett" id="g-forhold">Kontraktsforhold</p>
+          <ul aria-labelledby="g-forhold">
+            <li class="spor aktivt" data-spor="U-13">
+              <span id="panelforhold" class="navn tom">Ikke valgt</span>
+              <span class="merke-utkast" data-tilstand="ny">Utkast</span>
+              <span class="st" data-tilstand="sendt"><b>Svar ikke registrert</b> · brev 1</span>
+            </li>
+          </ul>
+        </div>
+        <div class="gruppe">
+          <p class="etikett" id="g-krav">Krav</p>
+          <ul aria-labelledby="g-krav">
+            <li class="spor senere" data-spor="U-13"><span class="navn">Vederlagsjustering</span><span class="st" data-tilstand="sendt">Ingen varsel eller krav i saken</span></li>
+            <li class="spor senere"><span class="navn">Fristforlengelse</span><span class="st" data-tilstand="sendt">Ingen varsel eller krav i saken</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <footer class="bunn" data-spor="U-13">
+      <div class="logo" aria-hidden="true">OSLO</div>
+      <p><span class="kommune">Oslo kommune</span><span class="foretak">Oslobygg KF</span><span class="prosjekt">Operatunnelen — Parsell 3</span><span class="kontraktsform">K201 · Totalentreprise NS 8407</span></p>
+    </footer>
+  </aside>
+
+  <div class="flate">
+    <div class="topplinje">
+      <nav class="sti" aria-label="Stien">
+        <ol><li>Varden</li><li aria-hidden="true">›</li><li>Operatunnelen — Parsell 3</li><li aria-hidden="true">›</li>
+          <li aria-current="page"><span data-tilstand="ny">Ny sak</span><span data-tilstand="sendt">KOE-17</span></li></ol>
+      </nav>
+    </div>
+    <main class="plass">
+      <p>Skjemaet for ny sak er uendret og står ikke i prototypen.</p>
+    </main>
+  </div>
+</div>
+<script>
+const pt = document.getElementById('paneltittel');
+const pf = document.getElementById('panelforhold');
+function vis(){
+  const h = location.hash.slice(1) || 'tom';
+  const utfylt = h !== 'tom';
+  pt.textContent = utfylt ? 'Teglforblending på fasaden' : 'Uten tittel';
+  pt.classList.toggle('tom', !utfylt);
+  pf.textContent = utfylt ? 'Irregulær endring' : 'Ikke valgt';
+  pf.classList.toggle('tom', !utfylt);
+  document.body.dataset.vis = h === 'sendt' ? 'sendt' : 'ny';
+}
+addEventListener('hashchange', vis); vis();
+document.getElementById('vis-spor').addEventListener('change', e => document.body.classList.toggle('spor', e.target.checked));
+document.getElementById('moerk').addEventListener('change', e => { if (e.target.checked) document.documentElement.dataset.tema = 'moerk'; else delete document.documentElement.dataset.tema; });
+</script>
+</body>
+</html>

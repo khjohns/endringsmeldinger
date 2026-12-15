@@ -3,12 +3,8 @@
  * i `kjerne/tester/saerskilt.test.ts` («det særskilte kravet etter § 34.1.3 annet ledd»): ett punkt
  * per post og lagslinjen med navnet på innsigelsen (LV-U78, LV-U79). Begrunnelsene er eksempler.
  */
-import {
-  FORBEHOLDET,
-  INNLEDNINGEN,
-  INNSIGELSEN_MOT,
-  laastMedOppbygning,
-} from '#kjerne/frosset/tekst.ts';
+import { INNLEDNINGEN, INNSIGELSEN_MOT } from '#kjerne/frosset/tekst.ts';
+import { FORBEHOLDET, laastMedOppbygning } from '#kjerne/format/brevet.ts';
 import type { Avsnitt, Avsnittsdel, Avsnittsoppbygning } from '#kjerne/typer.ts';
 
 const kr = (n: string) => `${n.replace(/ /g, '\u00a0')}\u00a0kr`;
@@ -57,7 +53,7 @@ export const SVAR_MED_TABELL: Avsnitt[] = [
         subsidiaert,
         {
           art: 'tekst',
-          tekst: `Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret. Byggherren godkjenner ${kr('100 000')} av de krevde ${kr('150 000')}.`,
+          tekst: `Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som ellers fremgår av svaret i dette brevet. Byggherren godkjenner ${kr('100 000')} av de krevde ${kr('150 000')}.`,
         },
       ],
     },

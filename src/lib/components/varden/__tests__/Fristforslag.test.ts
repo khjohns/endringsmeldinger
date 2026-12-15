@@ -32,7 +32,7 @@ describe('kravet om fristforlengelse etter varselet (U-15 i BF-45)', () => {
     const traaden = await screen.findByRole('list', { name: 'Brevene, nyeste først' });
     const [forslaget, brevet] = within(traaden)
       .getAllByRole('listitem')
-      .filter((li) => li.parentElement === traaden && !li.classList.contains('maaned'));
+      .filter((li) => li.parentElement === traaden);
     expect(forslaget!.classList.contains('tom')).toBe(true);
     expect(
       within(forslaget!).getByRole('button', { name: 'Send krav om fristforlengelse' })

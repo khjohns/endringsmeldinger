@@ -27,14 +27,7 @@ import Vederlagskrav from '#lib/components/varden/Vederlagskrav.svelte';
 import Lagttilmerknader from '#lib/components/varden/Lagttilmerknader.svelte';
 import type { Korrespondansevalg } from '#lib/components/varden/korrespondansen.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
-import {
-  FORHOLDET,
-  HOVEDLINJER,
-  KRAVSKJEMA,
-  LEGG_TIL,
-  SAKEN,
-} from '#lib/components/varden/tekster/index.ts';
-import { kalenderdager } from '#lib/components/varden/tekster/format.ts';
+import { FORHOLDET, HOVEDLINJER, LEGG_TIL, SAKEN } from '#lib/components/varden/tekster/index.ts';
 import {
   brevene,
   klarOverForholdet,
@@ -172,6 +165,25 @@ describe('korrespondanse lagt til i saken (OV-U79, OV-U80)', () => {
     await fireEvent.click(screen.getByRole('button', { name: LEGG_TIL.leggTil }));
     expect(tilServeren).toEqual([]);
     expect(screen.getByText(LEGG_TIL.kategorienMangler, { selector: 'a' })).toBeInTheDocument();
+  });
+
+  it('registreringen har stempelet «Utkast · ikke lagt til», men ingen stegviser og ingen hilsen, fordi ingenting sendes (#2947)', async () => {
+    await skjemaet(medVederlag, 'TE', 'vederlag');
+    expect(screen.getByText('Utkast · ikke lagt til')).toBeInTheDocument();
+    expect(screen.queryByText('Skriv brevet')).toBeNull();
+    expect(screen.queryByText('Med vennlig hilsen')).toBeNull();
+  });
+
+  it('uten kategorien får oppsummeringen fokus, og mangelen fører til feltet (#2947)', async () => {
+    await skjemaet(medVederlag, 'TE', 'vederlag');
+    await fireEvent.click(screen.getByRole('button', { name: LEGG_TIL.leggTil }));
+    const oppsummering = await screen.findByRole('group', { name: LEGG_TIL.mangler });
+    await vi.waitFor(() => expect(oppsummering.contains(document.activeElement)).toBe(true));
+    const lenke = screen.getByText(LEGG_TIL.kategorienMangler, { selector: 'a' });
+    await fireEvent.click(lenke);
+    expect(document.activeElement?.id).toBe(lenke.getAttribute('href')!.slice(1));
+    // Gruppen er merket, så fokusringen synes (`Valg`, WCAG 2.4.7).
+    expect(document.activeElement).toHaveAttribute('data-fra-lista');
   });
 
   it('dokumentasjonen sendes som et registrert brev ved sporet, med typen, sendemåten, datoen, beskrivelsen og dokumentet (OV-U4, OV-U79)', async () => {
@@ -424,7 +436,7 @@ describe('kravet lagt til (OV-U80, OV-U98)', () => {
     expect(within(rad).queryByText('Gis i dette brevet.')).toBeNull();
     expect(
       within(rad).getByText(
-        KRAVSKJEMA.dagerEtterKlarOver(kalenderdager(klarOver.dato, '2026-10-16'), klarOver.dato)
+        '15 kalenderdager etter at totalentreprenøren ble klar over forholdet 1. oktober 2026'
       )
     ).toBeTruthy();
     expect(screen.queryByText('I dag når du sender')).toBeNull();

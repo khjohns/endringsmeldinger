@@ -1,6 +1,12 @@
 /** Fristens ordlyd i brev og i linjen for byggherrens standpunkt. */
 
-import { dager, opplistet, VARSELET_ETTER_33_4, varselinnsigelse } from '../../frosset/ordlyd.ts';
+import {
+  dager,
+  opplistet,
+  stor,
+  VARSELET_ETTER_33_4,
+  varselinnsigelse,
+} from '../../frosset/ordlyd.ts';
 import type { InnsigelseIFristen } from './format.ts';
 
 const KRAVET_OM_FRIST = 'fristforlengelse';
@@ -17,6 +23,9 @@ export const INNSIGELSENE_I_FRISTEN: Record<InnsigelseIFristen['innsigelse'], st
 export const fristMedDager = (navn: string, antall: number): string =>
   `${dager(antall)} for frist ${navn}`;
 
+/** En frist med nummer heter «frist 3 Tett bygg», en uten nummer bare navnet: «Sluttfristen» (#2857). */
+const fristen = (navn: string, medNummer: boolean) => (medNummer ? `frist ${navn}` : navn);
+
 export const FRISTKRAVETS_ORDLYD = {
   svarPaaForesporsel: (brev: string) =>
     `Kravet er svar på byggherrens forespørsel etter NS 8407 punkt 33.6.2 i ${brev}.`,
@@ -25,11 +34,13 @@ export const FRISTKRAVETS_ORDLYD = {
   varselGittFoer: 'Varsel om fristforlengelse etter NS 8407 punkt 33.4',
   fristoverskrift: 'Fristforlengelse',
   fristinnledning:
-    'Totalentreprenøren krever fristforlengelse for fristene i kontrakten under, med antall dager etter NS 8407 punkt 33.6.1. Dagene gjelder hver frist for seg.',
-  frist: (navn: string, antall: number) => `Frist ${navn}: ${dager(antall)}.`,
-  erstattetFrist: (navn: string, brev: string) => `Fristen erstatter frist ${navn} i ${brev}.`,
-  trukketFrist: (navn: string, brev: string) =>
-    `Frist ${navn}: Totalentreprenøren trekker kravet om forlengelse av fristen, fremsatt i ${brev}.`,
+    'Totalentreprenøren krever fristforlengelse etter punkt 33.6.1 for fristene under. Antall dager gjelder hver frist for seg.',
+  frist: (navn: string, medNummer: boolean, antall: number) =>
+    `${stor(fristen(navn, medNummer))}: ${dager(antall)}.`,
+  erstattetFrist: (navn: string, medNummer: boolean, brev: string) =>
+    `Fristen erstatter ${medNummer ? fristen(navn, true) : navn.charAt(0).toLowerCase() + navn.slice(1)} i ${brev}.`,
+  trukketFrist: (navn: string, medNummer: boolean, brev: string) =>
+    `${stor(fristen(navn, medNummer))}: Totalentreprenøren trekker kravet om forlengelse av fristen, fremsatt i ${brev}.`,
   begrunnelse: 'Begrunnelse',
   kravetOm: KRAVET_OM_FRIST,
   fristene: opplistet,

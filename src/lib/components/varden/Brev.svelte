@@ -1,15 +1,21 @@
 <!--
   Brevet som lesespalte (Varden, skjerm C og D). Hodet følger LV-U90.
 -->
+<script lang="ts" module>
+  import { HILSENEN as hilsenen } from '#kjerne/frosset/brevhode.ts';
+
+  /** Hilsenen over navnet, som skjemaet viser på plassen til underskriften (LV-U25, #2857). */
+  export const HILSENEN = hilsenen;
+</script>
+
 <script lang="ts">
-  import type { Snippet } from 'svelte';
-  import type { Avsnitt, Avsnittsdel, Brevhode, Part } from '#kjerne/typer.ts';
+  import type { Avsnitt, Avsnittsdel, Brevhode, Part, Rammetekst } from '#kjerne/typer.ts';
   import osloLogo from '@oslokommune/punkt-assets/dist/logos/oslologo.svg?inline';
   import { erSumraden, underOverskriften, utenNummeret } from './lesing';
   import Utkaststempel from './Utkaststempel.svelte';
-  import { MOTTATT } from './tekster';
-  import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
-  import { partensTekst } from '#kjerne/frosset/tekst.ts';
+  import { BREVET } from './tekster';
+  import { postadresselinjer, rammetekst as ordeneIDag } from '#kjerne/frosset/brevhode.ts';
+  import { medLedeteksten, partensTekst } from '#kjerne/frosset/tekst.ts';
 
   let {
     avsender,
@@ -17,11 +23,10 @@
     merking,
     deresRef = [],
     dato,
+    rammetekst,
     tittel,
     avsnitt,
-    sendt,
     utkast = false,
-    fot,
     ramme = 'kant',
     hode = true,
     dempet = false,
@@ -36,21 +41,29 @@
      */
     deresRef?: string[];
     dato: string;
+    /**
+     * Ordene rundt brevteksten slik de ble frosset med et sendt brev (LV-U100). Uten dem, i et brev
+     * som ikke er sendt eller er eldre enn format 3, settes de sammen med ordene i dag.
+     */
+    rammetekst?: Rammetekst;
     tittel: string;
     /** Avsnittene kjernen lager. Et punkt med overskrift har den først i `laast` (#1824). */
     avsnitt: Pick<
       Avsnitt,
-      'gjelder' | 'laast' | 'punkt' | 'overskrift' | 'utdypning' | 'oppbygning' | 'poster'
+      | 'gjelder'
+      | 'laast'
+      | 'punkt'
+      | 'overskrift'
+      | 'utdypning'
+      | 'oppbygning'
+      | 'poster'
+      | 'ledetekst'
     >[];
-    /** Tidspunktet brevet ble sendt. Bare et sendt brev har stempelet. */
-    sendt?: string;
     /** Brevet i brevkontrollen før sending. */
     utkast?: boolean;
-    fot?: Snippet;
     /**
      * Rammen brevet står i. `kant` har egen kant og bakgrunn. `innfelt` står i en ramme som har
-     * kanten, som ved lesing ved siden av. `rullende` er innfelt i en ramme som ruller, med
-     * fotlinja fast nederst mens brevet ruller over den (U-16 i BF-44). `rad` er innfelt i
+     * kanten, som ved lesing ved siden av. `rullende` er innfelt i en ramme som ruller. `rad` er innfelt i
      * brevtråden, uten egen bakgrunn.
      */
     ramme?: 'kant' | 'innfelt' | 'rullende' | 'rad';
@@ -63,11 +76,17 @@
     dempet?: boolean;
   } = $props();
 
-  const avsenderpart = $derived(stor(PARTEN[avsender]));
-  const mottakerpart = $derived(stor(PARTEN[avsender === 'TE' ? 'BH' : 'TE']));
-  const websak = $derived(brevhode?.websak_saksnummer);
-  const deresWebsak = $derived(avsender === 'TE' ? websak : null);
-  const vaarWebsak = $derived(avsender === 'BH' ? websak : null);
+  const ord = $derived(
+    rammetekst ?? ordeneIDag(brevhode ?? undefined, avsender, merking, deresRef, dato)
+  );
+  /** Ledetekstene er frosset med et sendt brev i format 3, og settes ellers etter regelen i dag. */
+  const punktene = $derived(rammetekst ? avsnitt : avsnitt.map(medLedeteksten));
+  /** LV-U102: mottakerens organisasjon er lett fremhevet, som i PDF-en (`server/levering.ts`). */
+  const erMottakeren = (i: number, tekst: string) =>
+    i === 0 && !!brevhode?.mottaker.organisasjon && tekst === brevhode.mottaker.organisasjon;
+  /** Bunnteksten: avsenderen, som organisasjonen eller parten, og dokumentreferansen. */
+  const fra = $derived((ord.avsender.find((l) => !l.dempet) ?? ord.avsender[0]).tekst);
+  const postadresse = $derived(postadresselinjer(brevhode));
   /**
    * Navnet på tabellen: overskriften i punktet, eller den nærmeste foran, når tabellen står under
    * overskriften i et annet punkt, som i vederlagskravet (LV-U97 punkt 6).
@@ -76,7 +95,6 @@
     const o = avsnitt.findLast((a, j) => j <= i && a.overskrift)?.overskrift;
     return o && utenNummeret(o);
   };
-  const deresVerdier = $derived(deresWebsak ? [...deresRef, deresWebsak] : deresRef);
 </script>
 
 {#snippet delene(deler: Avsnittsdel[])}
@@ -106,49 +124,47 @@
   >
     {#if hode}<header class="hode">
         <div class="topp">
-          <div class="avsender">
-            {#if avsender === 'BH'}<img class="logo" src={osloLogo} alt="Oslo kommune" />{/if}
-            <p>
-              <b>{brevhode?.avsender.organisasjon ?? avsenderpart}</b>
-              {#if brevhode?.avsender.organisasjon}<span class="part">{avsenderpart}</span>{/if}
-            </p>
-          </div>
-          {#if sendt}
-            <span class="stempel" data-testid="stempel">{MOTTATT.sendtMerke(sendt)}</span>
-          {:else if utkast}
-            <Utkaststempel />
-          {/if}
+          <p class="avsender">
+            {#each ord.avsender as l, i (i)}{#if l.dempet}<span class="part">{l.tekst}</span
+                >{:else}<b>{l.tekst}</b>{/if}{/each}
+          </p>
+          {#if utkast || avsender === 'BH'}<div class="merker">
+              {#if utkast}<Utkaststempel />{/if}
+              {#if avsender === 'BH'}<img
+                  class="logo"
+                  src={osloLogo}
+                  alt={BREVET.logoensEier}
+                />{/if}
+            </div>{/if}
         </div>
         <p class="mottaker">
-          {#if brevhode?.mottaker.organisasjon}<span>{brevhode.mottaker.organisasjon}</span>{/if}
-          {#if brevhode?.mottaker.navn}<span>v/ {brevhode.mottaker.navn}</span>{/if}
-          <span class="part">{mottakerpart}</span>
+          {#each ord.mottaker as l, i (i)}{#if erMottakeren(i, l.tekst)}<b>{l.tekst}</b>{:else}<span
+                class:part={l.dempet}>{l.tekst}</span
+              >{/if}{/each}
         </p>
         <dl class="ref">
           <div class="deres">
-            <dt>{deresWebsak ? 'Deres ref. (saksnr.):' : 'Deres ref.:'}</dt>
+            <dt>{ord.deres.etikett}</dt>
             <dd data-testid="deres-ref">
-              {#each deresVerdier as kode, i (i)}{#if i}<br />{/if}{kode}{/each}
+              {#each ord.deres.verdier as kode, i (i)}{#if i}<br />{/if}{kode}{/each}
             </dd>
           </div>
-          {#if merking !== null || vaarWebsak}<div class="vaar">
-              <dt>{vaarWebsak ? 'Vår ref. (saksnr.):' : 'Vår ref.:'}</dt>
+          {#if ord.vaar.verdier.length}<div class="vaar">
+              <dt>{ord.vaar.etikett}</dt>
               <dd data-testid="vaar-ref">
-                {merking}{#if vaarWebsak}{#if merking}<br />{/if}{vaarWebsak}{/if}
+                {#each ord.vaar.verdier as kode, i (i)}{#if i}<br />{/if}{kode}{/each}
               </dd>
             </div>{/if}
           <div class="dato">
-            <dt>Dato:</dt>
-            <dd>{dato}</dd>
+            <dt>{ord.dato.etikett}</dt>
+            <dd>{ord.dato.verdier.join(' ')}</dd>
           </div>
         </dl>
       </header>{/if}
-    {#if hode && brevhode?.prosjektnavn}<p class="prosjekt">
-        Prosjekt: {brevhode.prosjektnavn}
-      </p>{/if}
+    {#if hode && ord.prosjekt}<p class="prosjekt">{ord.prosjekt}</p>{/if}
     <h2>{tittel}</h2>
     <div class="tekst" data-testid="laast-tekst">
-      {#each avsnitt as a, i (i)}
+      {#each punktene as a, i (i)}
         {#if a.punkt !== undefined}
           {#if a.overskrift}<h3>{a.overskrift}</h3>{/if}
           {#if a.oppbygning?.art === 'tabell'}
@@ -196,16 +212,25 @@
         {/if}
       {/each}
     </div>
-    {#if brevhode?.avsender.navn}<p class="avsendernavn">{brevhode.avsender.navn}</p>{/if}
-    {#if brevhode?.kopi.length}
-      <p class="kopi">Kopi:</p>
+    {#if ord.hilsen}<p class="hilsen">{ord.hilsen}</p>{/if}
+    {#each ord.underskrift as navn, i (i)}<p class="avsendernavn">{navn}</p>{/each}
+    {#if ord.kopi}
+      <p class="kopi">{ord.kopi.etikett}</p>
       <ul aria-label="Kopi">
-        {#each brevhode.kopi as { navn, organisasjon }, i (i)}
-          <li>{navn}, {organisasjon}</li>
+        {#each ord.kopi.verdier as linje, i (i)}
+          <li>{linje}</li>
         {/each}
       </ul>
     {/if}
-    {#if fot}<footer class="fot">{@render fot()}</footer>{/if}
+    {#if hode}<footer class="bunntekst">
+        <p>
+          <b>{fra}</b>{#if avsender === 'BH'}<span class="part">{BREVET.logoensEier}</span>{/if}
+        </p>
+        <p>
+          {#each postadresse as linje, i (i)}<span>{linje}</span>{/each}
+        </p>
+        <p>{merking ?? ''}</p>
+      </footer>{/if}
   </article>
 {/if}
 
@@ -218,11 +243,11 @@
     border: var(--rule);
     border-radius: var(--r-kort);
     font-family: var(--font-brev);
-    font-size: 16px;
+    font-size: 11.5pt;
     color: var(--ink);
     line-height: 1.6;
   }
-  /* Oslo Sans i 11 pt har samme x-høyde som Source Serif 4 i 16 px (system.md, «Typografi»). */
+  /* IBM Plex Sans i 11,5 pt ser like stor ut som Oslo Sans i 11 pt (system.md, «Typografi»). */
   .brev.bh {
     font-family: var(--font-brev-bh);
     font-size: 11pt;
@@ -260,30 +285,42 @@
     justify-content: space-between;
     gap: var(--spacing-3);
   }
+  /* LV-U102: organisasjonen stor og fet, og parten dempet og liten under, som i PDF-en. */
   .avsender {
+    flex: 1 1 min-content;
+    min-width: 0;
+    line-height: 1.3;
+  }
+  .avsender b {
+    display: block;
+    font-size: calc(17em / 11);
+    font-weight: 700;
+  }
+  .avsender .part {
+    font-size: calc(10em / 11);
+  }
+  .merker {
     display: flex;
-    flex-wrap: wrap;
     align-items: flex-start;
     gap: var(--spacing-3);
-    min-width: 0;
   }
+  /* Omtrent 20 mm, som i PDF-en. */
   .logo {
-    width: 7rem;
+    width: 57pt;
     max-width: 100%;
   }
   :global(:root.dark) .logo {
     filter: brightness(0) invert(1);
   }
-  .avsender p {
-    flex: 1 1 min-content;
-    min-width: 0;
-  }
-  .avsender b {
-    font-weight: 600;
-  }
   .avsender span,
-  .mottaker span {
+  .mottaker > * {
     display: block;
+  }
+  .mottaker b {
+    font-weight: 700;
+  }
+  .mottaker .part {
+    font-size: calc(10em / 11);
   }
   .part,
   .prosjekt {
@@ -294,17 +331,6 @@
   .avsendernavn,
   li {
     overflow-wrap: anywhere;
-  }
-  .stempel {
-    font-family: var(--font-sans);
-    padding: 2px var(--spacing-2);
-    border: 1px solid var(--ink);
-    border-radius: var(--r-merke);
-    color: var(--ink);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    white-space: nowrap;
   }
   /* Faste plasser (system.md, «Typografi»). Et felt som mangler, står tomt. */
   .ref {
@@ -363,9 +389,13 @@
   .tekst p + p {
     margin-top: var(--spacing-3);
   }
-  .avsendernavn,
+  .hilsen,
   .kopi {
     margin-top: var(--spacing-5);
+  }
+  /* Plass til underskriften mellom hilsenen og navnet (#818), som i PDF-en. */
+  .avsendernavn {
+    margin-top: var(--spacing-10);
   }
   /* Overskriften i et punkt har brødtekstens størrelse; vekten bærer den, som tittelen i et dempet brev. */
   .tekst h3 {
@@ -385,10 +415,9 @@
   .tekst .utdypning {
     white-space: pre-wrap;
   }
-  /* V4 og V11 i brevform C: partens tekst under et punkt har innrykk, under ledeteksten. */
+  /* V4 og V11 i brevform C: partens tekst under et punkt står i margen, under ledeteksten (#2857). */
   .tekst .partstekst {
     margin-top: var(--spacing-3);
-    padding-left: var(--spacing-4);
   }
   .tekst .partstekst + p {
     margin-top: var(--spacing-3);
@@ -412,11 +441,6 @@
   }
   .tekst .lagslinje + p {
     margin-top: var(--spacing-1);
-  }
-  /* Kravposten med betegnelsen og en venstrelinje, som i prototype v4 i BF-14 (#1849). */
-  .tekst .postlinje {
-    padding-left: var(--spacing-3);
-    border-left: 2px solid var(--rule-strong-color);
   }
   .tekst .postlinje b {
     font-weight: 600;
@@ -459,30 +483,54 @@
   .tabell th[scope='row'] {
     font-weight: 400;
   }
+  /* LV-U102: avsenderen, postadressen og dokumentreferansen nederst, under en tynn linje, som i PDF-en. */
+  /* Referansen står omtrent under Dato og brytes ikke. */
+  .bunntekst {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(max-content, 1fr);
+    gap: var(--spacing-3);
+    margin-top: var(--spacing-10);
+    padding-top: var(--spacing-3);
+    border-top: var(--rule);
+    color: var(--ink-3);
+    font-size: calc(9em / 11);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word;
+  }
+  .bunntekst b {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .bunntekst span {
+    display: block;
+  }
   .tabell tr.sum > * {
     font-weight: 600;
     border-top: 1px solid var(--rule-strong-color);
     border-bottom: 0;
   }
-  .fot {
-    margin-top: var(--spacing-8);
-    padding-top: var(--spacing-4);
-    border-top: var(--rule);
-    color: var(--ink-3);
-    font-family: var(--font-sans);
-    font-size: 14px;
-  }
-  .rullende .fot {
-    border-top: var(--rule);
-    position: sticky;
-    bottom: 0;
-    margin: var(--spacing-8) calc(-1 * var(--innfelt-luft)) calc(-1 * var(--innfelt-luft));
-    padding: var(--spacing-3) var(--innfelt-luft) var(--spacing-4);
-    background: var(--surface);
-  }
   @media (max-width: 860px) {
     .brev {
       padding: var(--spacing-5) var(--spacing-4) calc(var(--spacing-6) + var(--spacing-1));
+    }
+    /* Smalt ark: postadressen under avsenderen, så avsenderen ikke brytes midt i ordet. */
+    .bunntekst {
+      grid-template-columns: minmax(0, 1fr) max-content;
+    }
+    .bunntekst > p:nth-child(2) {
+      grid-column: 1;
+    }
+    .bunntekst > p:last-child {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+  }
+  /* Bare arket ved siden av tråden. Brevkontrollen og brevet i raden har egne mål. */
+  @media (min-width: 1181px) {
+    :global(.sporlesing) .brev.rullende {
+      --innfelt-luft: clamp(28px, 3vw, 48px);
+      border: var(--rule);
+      box-shadow: var(--overlay-shadow-sm);
     }
   }
 </style>

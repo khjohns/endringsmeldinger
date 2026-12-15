@@ -25,7 +25,7 @@ const brev = (ekstra: Record<string, unknown> = {}) =>
   });
 
 describe('et sendt brev med frosset oppbygning (MM-U57)', () => {
-  const vis = (avsnitt: Avsnitt) => brev({ sendt: '2026-10-20T08:12:00Z', avsnitt: [avsnitt] });
+  const vis = (avsnitt: Avsnitt) => brev({ avsnitt: [avsnitt] });
 
   it('fremhever lagslinjen fra avsnittsdelen også med en annen ordlyd (LV-U34)', () => {
     const fetLagslinje = () => screen.getByTestId('laast-tekst').querySelector('.lagslinje b');
@@ -140,13 +140,68 @@ describe('Brevhodet', () => {
     expect(dd.textContent!.trim()).toBe('');
   });
 
-  it('et sendt brev har stempelet «Sendt …», og et utkast har det ikke (system.md, raden Stempel)', () => {
-    brev({ sendt: '2026-10-20T08:12:00Z' });
-    expect(screen.getByTestId('stempel').textContent).toBe('Sendt 20. oktober 2026 kl.\u00a010.12');
-    cleanup();
-    brev({ dato: 'Settes ved sending' });
+  it('arket har ikke stempelet «Sendt …», som står utenfor arket (LV-U102)', () => {
+    brev();
     expect(screen.queryByTestId('stempel')).toBeNull();
+    expect(screen.getByRole('article')).not.toHaveTextContent('Sendt');
   });
+
+  const hodet = {
+    prosjektnavn: null,
+    kontraktsnavn: null,
+    websak_saksnummer: null,
+    avsender: { navn: 'Kari Lund', organisasjon: 'Oslobygg KF' },
+    mottaker: { navn: 'Per Moen', stilling: null, organisasjon: 'Eksempelbygg AS' },
+    kopi: [],
+  };
+
+  it.each(['BH', 'TE'] as const)(
+    'avsenderens organisasjon står fet over parten, og mottakerens organisasjon står fet, i brevet fra %s (LV-U102)',
+    (avsender) => {
+      brev({ avsender, brevhode: hodet });
+      const hode = screen.getByRole('article').querySelector('header')!;
+      expect(hode.querySelector('.avsender b')).toHaveTextContent('Oslobygg KF');
+      expect(hode.querySelector('.avsender .part')).toHaveTextContent(
+        avsender === 'BH' ? 'Byggherren' : 'Totalentreprenøren'
+      );
+      expect(hode.querySelector('.mottaker b')).toHaveTextContent('Eksempelbygg AS');
+      expect(hode.querySelector('.mottaker b')?.nextElementSibling).toHaveTextContent(
+        'v/ Per Moen'
+      );
+      expect(hode.querySelector('img') !== null, 'logoen bare hos byggherren').toBe(
+        avsender === 'BH'
+      );
+    }
+  );
+
+  it('uten organisasjon står parten én gang, og mottakeren uten organisasjon har ingen fet linje (LV-U102)', () => {
+    brev({
+      brevhode: {
+        ...hodet,
+        avsender: { navn: 'Kari Lund', organisasjon: null },
+        mottaker: { navn: 'Per Moen', stilling: null, organisasjon: null },
+      },
+    });
+    const hode = screen.getByRole('article').querySelector('header')!;
+    expect(hode.querySelector('.avsender')!.textContent).toBe('Byggherren');
+    expect(hode.querySelector('.mottaker b')).toBeNull();
+  });
+
+  it.each([
+    ['BH', ['Oslobygg KF', 'Oslo kommune']],
+    ['TE', ['Oslobygg KF']],
+  ] as const)(
+    'bunnteksten i brevet fra %s har avsenderen og dokumentreferansen (LV-U102)',
+    (avsender, fra) => {
+      brev({ avsender, brevhode: hodet });
+      const bunn = screen.getByRole('article').querySelector('footer')!;
+      const [foerste, adressen, siste] = bunn.querySelectorAll('p');
+      expect([...foerste.children].map((e) => e.textContent)).toEqual(fra);
+      // Hodet har ingen opplysninger om avsenderen, så plassen til postadressen står tom (#2937).
+      expect(adressen.children).toHaveLength(0);
+      expect(siste).toHaveTextContent('K201-KOE-005-06');
+    }
+  );
 });
 
 describe('Henvisningen til kravbrevet i svarskjemaet', () => {
@@ -235,8 +290,8 @@ describe('Punktene i brevet (#1824, prototype v4 i BF-14)', () => {
       'P2 Rør.',
       'Forbeholdet.',
     ]);
-    // V4 og V11 i brevform C: partens tekst under et punkt har innrykk, og ledeteksten
-    // «Begrunnelse» bare der punktet har låst tekst. I punktet «Forbehold» er overskriften den.
+    // V4 og V11 i brevform C: ledeteksten «Begrunnelse» bare der punktet har låst tekst. I
+    // punktet «Forbehold» er overskriften den.
     const parten = [...tekst.querySelectorAll('.partstekst')];
     expect(parten.map((d) => d.querySelector('.ledetekst')?.textContent ?? null)).toEqual([
       'Begrunnelse',

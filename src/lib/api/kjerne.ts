@@ -3,7 +3,7 @@
  * vert under `/api/kjerne/`, med samme sesjon og CSRF-token som resten av appen.
  */
 
-import { ApiError, apiFetch } from '#lib/api/client.ts';
+import { API_BASE_URL, ApiError, apiFetch } from '#lib/api/client.ts';
 import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
 import type {
@@ -32,6 +32,8 @@ export interface Leveringsoppdrag {
   opprettet: string;
   /** Tidspunktet dokumentreferansen på topicen ble kvittert, eller `null` (#764). */
   levert: string | null;
+  /** Vedleggene i brevet, i brevets rekkefølge, hvert med sin `levert` (#2028). */
+  vedlegg: { vedlegg_id: string; levert: string | null }[];
   /** Leveringsjobben er parkert og prøves ikke igjen før driften starter den på nytt (#1046). */
   stanset: boolean;
 }
@@ -86,6 +88,20 @@ const sti = (sakId: string) => `${SAKER}/${encodeURIComponent(sakId)}`;
  * saken ikke leses eller skrives i et annet prosjekt. En tom streng avvises av serveren.
  */
 const prosjekthode = (prosjektId: string) => ({ 'X-Project-ID': prosjektId });
+
+export async function hentBrevPdf(
+  sakId: string,
+  brevId: string,
+  prosjektId: string
+): Promise<Blob> {
+  const svar = await fetch(`${API_BASE_URL}${sti(sakId)}/brev/${encodeURIComponent(brevId)}`, {
+    credentials: 'include',
+    headers: prosjekthode(prosjektId),
+  });
+  if (!svar.ok || svar.headers.get('content-type')?.split(';')[0] !== 'application/pdf')
+    throw new Error('Kunne ikke hente brevet som PDF.');
+  return svar.blob();
+}
 
 export const hentKjernesak = (sakId: string, prosjektId: string) =>
   apiFetch<Kjernesak>(sti(sakId), { headers: prosjekthode(prosjektId) });

@@ -7,7 +7,7 @@
 import { AssertionError } from 'node:assert';
 import { randomUUID } from 'node:crypto';
 import { expect } from 'vitest';
-import { brevmerking } from '../frosset/brevtittel.ts';
+import { brevmerking } from '../format/brevet.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
@@ -26,7 +26,7 @@ import {
 } from '../kommandoer/skriving.ts';
 import { P1, medKravpostIder, medSvaretUtenforLoesningen, mellomlager } from './klient.ts';
 import type { Avsnitt, Brevhode, Journalrad, Krav, Opplysning, Part, Sakskode } from '../typer.ts';
-import type { Utledning } from '../utledning/utled.ts';
+import type { Utledning } from '../utledning/typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 
@@ -157,8 +157,8 @@ export function sak(
     }
   };
   /** `sammeDag`: det neste brevet sendes samme dag (OV-U104). */
-  const send = (part: Part, kommando: Data, sammeDag = false): Journalrad => {
-    const utfall = prov(part, kommando);
+  const send = (part: Part, kommando: Data, sammeDag = false, kjerne = KJERNE): Journalrad => {
+    const utfall = prov(part, kommando, kjerne);
     if (!utfall.godtatt)
       expect.fail(`Forutsetning: kommandoen ble avvist: ${JSON.stringify(utfall.avvisning)}`);
     if (!sammeDag) dag++;
@@ -321,12 +321,14 @@ export const FRISTKRAV = {
   varsel: { sendt: '2026-09-28', ...SOM_BREV, dokumentasjon: [VARSELBREVET] },
   utdypning: 'Pelingen tar fire uker lenger.',
 };
+/** V12 i brevform C og #2857: innledningen i vederlagskravet, med «eks. mva.» én gang i brevet. */
+export const VEDERLAGSKRAVET = `Totalentreprenøren krever justering av vederlaget ${I_SAKEN}. Beløpene i brevet er eks. mva.`;
 /** KA-U74, KA-U79: den faste innledningen i fristkravet. */
 export const FRISTKRAVET =
-  'Totalentreprenøren krever fristforlengelse for fristene i kontrakten under, med antall dager etter NS 8407 punkt\u00a033.6.1. Dagene gjelder hver frist for seg.';
+  'Totalentreprenøren krever fristforlengelse etter punkt\u00a033.6.1 for fristene under. Antall dager gjelder hver frist for seg.';
 /** LV-U72: punktet med fristene i kravet, nummer `n`. */
 export const fristforlengelse = (n: number, dager = 20) =>
-  `${n}. Fristforlengelse\n\n${FRISTKRAVET}\n\nFrist Sluttfristen: ${dager} dager.`;
+  `${n}. Fristforlengelse\n\n${FRISTKRAVET}\n\nSluttfristen: ${dager} dager.`;
 /** VS-U15: uten varsel før kravet er kravet varselet etter § 33.4 (prototypen `fristkrav-te.html`). */
 export const VARSLER_NAA =
   '1. Varselet om fristforlengelse\n\nTotalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt\u00a033.4.';
@@ -363,7 +365,7 @@ export const BEGRUNNELSE = 'Byggherrens begrunnelse.';
 /** «Ja» på § 34.2.2 og § 33.6.1 står i brevet uten å ordnes, som byggherren sa det (#341, LV-U3). */
 // LV-U31 og LV-U32: setningen når byggherren godkjenner oppgjør som fast sum.
 export const METODE_JA =
-  'Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.';
+  'Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som ellers fremgår av svaret i dette brevet.';
 /** LV-U34 og LV-U41: innledningen i svaret på vederlagskravet i brev 2. */
 export const INNLEDNING_VEDERLAG =
   'Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-02 av 3. oktober 2026. Beløpene i brevet er eks. mva.';

@@ -55,10 +55,10 @@ const raden = async (n: number) =>
     // Datolinja begynner med brevnummeret (system.md, «Brevtråden, versjon 2»).
     (li) => li.querySelector(':scope > .rad .nr')?.textContent === `brev ${n}`
   )!;
-/** Raden for brevet med nummeret `n`, åpnet: bare brevet som vises, står med innholdet. */
+/** Raden for brevet med nummeret `n`, åpnet: bare det åpne brevet viser datoopplysningen. */
 const innlegget = async (n: number) => {
   const les = (await raden(n)).querySelector<HTMLElement>('[data-les]');
-  if (les && (await raden(n)).classList.contains('lukket')) await fireEvent.click(les);
+  if (les && !les.closest('[aria-current="true"]')) await fireEvent.click(les);
   return within(await raden(n));
 };
 
@@ -156,7 +156,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     // (designdelen i MM-U59; oppdragsgiver 16.11 i #2093: «A: linje etter korrigering»).
     const svaret = (await innlegget(2)).getByRole('heading').closest('li')!.textContent!;
     expect(svaret.replace(/\s+/g, ' ')).toContain(
-      'Svaret ble sendt etter at totalentreprenøren hadde oppgitt at pålegget ble mottatt 15. september 2026 (brev 1).'
+      'Da byggherren sendte svaret, hadde totalentreprenøren oppgitt 15. september 2026 som datoen pålegget ble mottatt (brev 1). Totalentreprenøren korrigerte datoen i brev 3.'
     );
     expect(svaret).not.toMatch(/gjaldt|20\. september 2026/);
   });
@@ -165,7 +165,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     aapne('BF-02A', 'te-har-mottatt-svaret');
     await tilForholdet();
     expect((await innlegget(2)).getByRole('heading').closest('li')!.textContent).not.toMatch(
-      /opplysning|Da svaret ble sendt/
+      /opplysning|Da byggherren sendte svaret/
     );
   });
 
@@ -176,7 +176,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     const korrigeringen = await innlegget(3);
     expect(
       korrigeringen.getByText(
-        /20\. september 2026 ifølge totalentreprenøren\. Korrigerer datoen 15\. september 2026 i brev 1\./
+        /20\. september 2026 ifølge totalentreprenøren\. Korrigerer datoen i brev 1, som var 15\. september 2026\./
       )
     ).toBeTruthy();
     expect(
@@ -253,7 +253,8 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     );
     const skjema = within(screen.getByRole('form'));
     expect(skjema.getByRole('heading', { level: 2 }).textContent).toMatch(/^Korrigering av datoen/);
-    expect(skjema.getByText('Utkast · ikke sendt')).toBeTruthy();
+    // Stempelet står i panelet på stor skjerm og ved tittelen på smal (#2947).
+    expect(screen.getByText('Utkast · ikke sendt')).toBeTruthy();
     expect(skjema.getByText(/^Brev \d+ til byggherren$/)).toBeTruthy();
     expect(
       skjema.getByText('15. september 2026, oppgitt som datoen pålegget ble mottatt')
@@ -263,6 +264,15 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     ).toBeTruthy();
     // Brevet står ikke ved siden av mens TE skriver (S-4b A).
     expect(screen.queryByRole('article')).toBeNull();
+  });
+
+  it('korrigeringen slutter med hilsenen, som de andre brevene som sendes herfra (LV-U90, #2947)', async () => {
+    aapne('BF-02A', 'te-har-mottatt-svaret');
+    await tilForholdet();
+    await fireEvent.click(
+      (await traaden()).getByRole('button', { name: 'Korriger datoen pålegget ble mottatt' })
+    );
+    expect(within(screen.getByRole('form')).getByText('Med vennlig hilsen')).toBeInTheDocument();
   });
 
   it('«Korriger datoen» står ved datoen, ikke i en liste med handlinger (U-1, #1615)', async () => {
@@ -317,7 +327,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     expect((await innlegget(4)).getAllByText(/^Saken står lukket\. Korrigeringen/)).toHaveLength(1);
   });
 
-  it('før byggherren har svart, sier verken tråden, brevkontrollen eller kvitteringen at et svar står (U-2, U-4)', () => {
+  it('i en åpen sak uten svar fra byggherren har korrigeringen ingen tekst om svaret, og kvitteringen nevner ikke et svar (U-2, U-4)', () => {
     expect(FORHOLDET.korrigeringenStaar(false, null)).toBeNull();
     expect(KORRIGERING.kvittering('2026-09-20', 'paalegg_mottatt', false)).toBe(
       'Korrigeringen er sendt til byggherren. Det står nå i saken at pålegget ble mottatt 20. september 2026.'

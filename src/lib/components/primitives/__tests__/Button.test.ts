@@ -10,8 +10,8 @@ describe('Button', () => {
   });
 
   it('applies variant class', () => {
-    render(ButtonTest, { props: { text: 'Slett', variant: 'destructive' } });
-    expect(screen.getByRole('button')).toHaveClass('btn-destructive');
+    render(ButtonTest, { props: { text: 'Godta', variant: 'accept' } });
+    expect(screen.getByRole('button')).toHaveClass('btn-accept');
   });
 
   it('disables when disabled prop is true', () => {

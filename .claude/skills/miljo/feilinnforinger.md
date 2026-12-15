@@ -9,8 +9,8 @@ parallelle kopier av treet med hver sin testbase. Én kjøring tar lang tid; sta
 den i bakgrunnen. Med `--ankre` kontrollerer den bare at teksten hver
 feilinnføring bytter ut, finnes nøyaktig én gang, og at hvert mål er en del av
 navnet på en test, lest med `vitest list`. Det tar sekunder, og
-leveranseskillen sier når det kjøres. I CI fordeler workflowen `feilinnfoering.yml` dem på tolv
-jobber og kjører dem om natta når kjernen, lagringstestene eller
+leveranseskillen sier når det kjøres. I CI fordeler workflowen `feilinnfoering.yml` dem på
+jobbene i `matrix.del` og kjører dem om natta når kjernen, lagringstestene eller
 verktøykjeden er endret, ved manuell start og på PR-er med etiketten
 `feilinnfoering`.
 
@@ -29,25 +29,11 @@ Med `FEILINNFOERING_UTVALG=1` kjører hver mutasjon bare filene med målene sine
 Slutten av loggen er SQL Server-loggen fra containeren, så den siste delen av loggen viser
 ikke feilen. Oppsummeringen står lenger opp. Hent hele loggen som ren tekst med
 `gh api repos/khjohns/endringsmeldinger/actions/jobs/<id>/logs > <fil>`.
-Skriptet skriver bare ut hver feilinnføring som ikke ble oppdaget, med endringen og
-grunnen:
+`scripts/feilinnforingslogg.py` skriver bare ut hver feilinnføring som ikke ble oppdaget,
+med endringen og grunnen:
 
 ```bash
-python3 -I - <lagret fil> <<'EOF'
-import re, sys
-GRUNN = ('  målet feilet ikke', '  ikke en assertion', '  suitefeil', '  tidsavbrudd')
-for sti in sys.argv[1:]:
-    blokk = False
-    for l in open(sti, encoding='utf-8').read().split('\n'):
-        l = re.sub(r'^\S+Z ', '', l)
-        if re.match(r'F\d+\w* .*: IKKE', l) or 'mutasjonene ble oppdaget' in l:
-            blokk = True
-            print(l)
-        elif blokk and (l.startswith(GRUNN) or re.match(r'  \S+\.ts: ', l)):
-            print(l[:200])
-        elif not l.startswith('  '):
-            blokk = False
-EOF
+python3 scripts/feilinnforingslogg.py <lagret fil>
 ```
 
 Grunnen sier hva som skal rettes:

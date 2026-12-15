@@ -22,9 +22,10 @@ import { catendaId } from '../autorisasjon.ts';
 import { feilnummer } from '../datalag.ts';
 import { kommandosum, kontraktsteamSomJson, opprettSak, SkrivingAvvist } from '../kommandoer.ts';
 import { iTransaksjon, type Foresp, type Kontekst } from './sqlserver_migrert.ts';
-import { kontraktsteamI, lagOppsett, rydd, TESTBASE_URL, type Oppsett } from './testbase.ts';
+import { kontraktsteamI, lagOppsett, rydd, type Oppsett } from './testbase.ts';
+import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
-describe.skipIf(!TESTBASE_URL)('en ny sak og registreringen av prosjektet samtidig', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('en ny sak og registreringen av prosjektet samtidig', () => {
   let o: Oppsett;
   beforeEach(async () => {
     o = await lagOppsett();

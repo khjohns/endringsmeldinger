@@ -6,31 +6,20 @@
  * først»). Feltnavnene er kontrakter (B-17); betydningen står i domenetabellen.
  */
 
-import type { Journalrad, Part } from '../kjerne/typer.ts';
+import type { Journalrad } from '../kjerne/typer.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
 import { utledJournal } from '../kjerne/kommandoer/skriving.ts';
 import { sakslinjen, type Sakslinje } from '../kjerne/utledning/visning.ts';
 import type { Avhengigheter, Prosjektforespoersel, Rute, Svar } from './rutetyper.ts';
 import { sesjonskontekst } from './autorisasjon.ts';
 import { transaksjon, type Foresp, type Kontekst, type Pool } from './datalag.ts';
-import { skrevetAvKjernen } from './lager.ts';
+import { journalrad, skrevetAvKjernen, type LagretRad } from './lager.ts';
 
-interface Listerad {
-  sak_id: string;
+interface Listerad extends LagretRad {
   sakstype: string;
   opprettet: Date;
   kode: 'koe' | 'eo' | null;
   loepenummer: number | null;
-  event_id: string;
-  event_type: string;
-  versjon: number;
-  tidsstempel: Date;
-  aktor_id: string;
-  aktor_rolle: Part;
-  aktor_team_id: string | null;
-  refererer_til_event_id: string | null;
-  format: number | null;
-  data: string;
 }
 
 export interface LestSak {
@@ -52,7 +41,7 @@ export async function lesSakslisten(pool: Pool, kontekst: Kontekst): Promise<Les
 }
 
 /** Det samme som `lesSakslisten`, i en transaksjon som alt har konteksten. */
-export async function lesSakene(foresp: Foresp): Promise<LestSak[]> {
+async function lesSakene(foresp: Foresp): Promise<LestSak[]> {
   return (await lesAlleSakene(foresp)).filter((s) => skrevetAvKjernen(s.journal));
 }
 
@@ -75,19 +64,7 @@ export async function lesAlleSakene(foresp: Foresp): Promise<LestSak[]> {
       };
       saker.set(r.sak_id, sak);
     }
-    sak.journal.push({
-      event_id: r.event_id,
-      sak_id: r.sak_id,
-      event_type: r.event_type,
-      versjon: r.versjon,
-      tidsstempel: r.tidsstempel.toISOString(),
-      aktor_id: r.aktor_id.toLowerCase(),
-      aktor_rolle: r.aktor_rolle,
-      aktor_team_id: r.aktor_team_id,
-      refererer_til_event_id: r.refererer_til_event_id,
-      format: r.format,
-      data: JSON.parse(r.data) as Record<string, unknown>,
-    });
+    sak.journal.push(journalrad(r));
   }
   return [...saker.values()];
 }

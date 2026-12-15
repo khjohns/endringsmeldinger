@@ -9,7 +9,7 @@ import { betegnelsen, dageneILagene, innholdIFristen } from '#kjerne/spor/frist/
 import { beloepeneILagene } from '#kjerne/spor/vederlag/format.ts';
 import { posteneIOversikten } from '#kjerne/spor/vederlag/tekst.ts';
 import type { Krav, Spor, Svar } from '#kjerne/typer.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { EnighetOmEldreSvar, Senkning } from '#kjerne/utledning/visning.ts';
 import { forskyvningIBrevet } from '#lib/kjernesak/kontekst.svelte.ts';
 import { brevet, brevMedElement, type Brevet } from './lesing';

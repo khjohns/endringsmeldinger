@@ -292,11 +292,12 @@ export type Utsagnsart = Utsagn['art'];
  * `enhetspriser` og `regningsarbeid` er kontraktens beregningsregler (§ 34.3, § 34.4).
  */
 export type Oppgjoersform = 'tilbud' | 'enhetspriser' | 'regningsarbeid';
-export const OPPGJOERSFORMER: readonly Oppgjoersform[] = [
-  'tilbud',
-  'enhetspriser',
-  'regningsarbeid',
-];
+export type Beregningsregel = Exclude<Oppgjoersform, 'tilbud'>;
+
+/** Posten følger en beregningsregel: enhetspriser eller regningsarbeid, ikke en fast sum (OV-U115 punkt 5). */
+export const etterBeregningsregel = <P extends { oppgjoersform: Oppgjoersform }>(
+  post: P
+): post is P & { oppgjoersform: Beregningsregel } => post.oppgjoersform !== 'tilbud';
 
 /**
  * En kravpost i vederlagskravet, slik den er lagret (OV-U115 punkt 19–22; arbeidsvalget 07.11 i
@@ -442,6 +443,8 @@ export interface Avsnitt {
   poster?: string[];
   /** Inndelingen av den låste teksten (MM-U57). */
   oppbygning?: Avsnittsoppbygning;
+  /** Ledeteksten over partens begrunnelse, frosset med punktet i format 3 (LV-U100). */
+  ledetekst?: string;
 }
 
 export type Avsnittsdel =
@@ -475,11 +478,57 @@ export interface Kopimottaker {
 }
 
 /** Opplysningene fra prosjektet og avsenderen, frosset med brevet (LV-U88). */
+/** En linje i brevhodet. Partens betegnelse er dempet. */
+export interface Hodelinje {
+  tekst: string;
+  dempet?: boolean;
+}
+
+/** Et felt i brevhodet med ledeteksten og verdiene under den. */
+export interface Referansefelt {
+  etikett: string;
+  verdier: string[];
+}
+
+/**
+ * Ordene rundt brevteksten slik brevet viste dem da det ble sendt: hodet med ledetekstene, datoen
+ * og prosjektet, og hilsenen, underskriften og kopilisten (LV-U100, LV-U88 punkt 5).
+ */
+export interface Rammetekst {
+  avsender: Hodelinje[];
+  mottaker: Hodelinje[];
+  deres: Referansefelt;
+  vaar: Referansefelt;
+  dato: Referansefelt;
+  prosjekt: string | null;
+  hilsen: string | null;
+  underskrift: string[];
+  kopi: Referansefelt | null;
+}
+
+/** En adresse i Enhetsregisterets form. Et felt som mangler, er `null` (LV-U103). */
+export interface Adresse {
+  adresse: string | null;
+  postnummer: string | null;
+  poststed: string | null;
+}
+
+/** Opplysningene om en kontraktspart, etter Enhetsregisteret uten næringskoden (LV-U103). */
+export interface Partsopplysninger {
+  organisasjonsnummer: string | null;
+  organisasjonsform: string | null;
+  forretningsadresse: Adresse | null;
+  postadresse: Adresse | null;
+  epost: string | null;
+  telefon: string | null;
+}
+
 export interface Brevhode {
   prosjektnavn: string | null;
   kontraktsnavn: string | null;
   websak_saksnummer: string | null;
-  avsender: { navn: string | null; organisasjon: string | null };
+  /** `opplysninger` fryses fra format 4 (LV-U103). Et eldre brev har dem ikke. */
+  avsender: { navn: string | null; organisasjon: string | null; opplysninger?: Partsopplysninger };
   mottaker: { navn: string | null; stilling: string | null; organisasjon: string | null };
   kopi: Kopimottaker[];
 }
@@ -502,6 +551,8 @@ export interface Dokument {
   /** Tittelen på et brev løsningen sendte, frosset med teksten (LV-U2, LV-U25, MM-U9, MM-U50, #1536). `null` ellers. */
   brevtittel: string | null;
   brevhode: Brevhode | null;
+  /** Ordene rundt brevteksten, frosset med brevet i format 3 (LV-U100). `null` ellers. */
+  rammetekst: Rammetekst | null;
   /** Brevets frosne betegnelse i tråden (MM-U57). */
   traadtittel?: string;
   /**
@@ -619,7 +670,8 @@ export interface Beslutningsgrunnlag {
   varslingsplikt?: boolean;
   /**
    * MM-U69: byggherrens innsigelser fra svarene før som svaret ble lest med, fordi svaret ikke sier
-   * noe om varselet (VS-U81). Bare i et svar på vederlaget, og tom når det ikke ble lest med noen.
+   * noe om varselet (VS-U81). Varselet for hele kravet bare i et svar lagt til (VS-U119). Tom når
+   * svaret ikke ble lest med noen.
    */
   innsigelser_lest_med: { gjelder: string; hjemmel: Hjemmel }[];
 }

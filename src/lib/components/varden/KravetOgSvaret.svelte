@@ -14,7 +14,7 @@
   import Standpunktliste from './Standpunktliste.svelte';
   import { utenKr, VEDERLAGET } from './tekster';
   import { postIRaden, type KravetOgSvaret } from './vederlagsoversikt';
-  import type { Utledning } from '#kjerne/utledning/utled.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
 
   let {
     k,
@@ -181,6 +181,10 @@
     {@const varsel =
       p.kravpost?.varsel?.art === 'gitt' ? brevMedUtsagn(u, p.kravpost.varsel.varsel) : null}
     <dl class="fakta">
+      <div>
+        <dt>{VEDERLAGET.post}</dt>
+        <dd>{p.navn}</dd>
+      </div>
       <div>
         <dt>{VEDERLAGET.regning.oppgjoersform}</dt>
         <dd>

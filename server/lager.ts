@@ -10,6 +10,10 @@
 
 import type { Brevhode, Journalrad, Kopimottaker, Part, Sakskode } from '../kjerne/typer.ts';
 import {
+  frysOpplysningene,
+  type UfullstendigeOpplysninger,
+} from '../kjerne/kommandoer/skriving.ts';
+import {
   sql,
   Tilbakerulling,
   UgyldigKontekst,
@@ -56,14 +60,23 @@ export interface Oppdragsrad {
   innhold_sha256: string;
 }
 
+/** Et vedlegg i brevet, med tidspunktet i kvitteringen for dokumentreferansen på topicen. */
+export interface LevertVedlegg {
+  vedlegg_id: string;
+  levert: string | null;
+}
+
 /**
  * `levert` er tidspunktet i kvitteringen for dokumentreferansen på topicen, eller `null` (#764).
+ * Et brev uten dokument, som et registrert brev, har ingen slik kvittering (LV-U11).
+ * `vedlegg` er vedleggene i brevet i brevets rekkefølge, hvert med sin `levert` (#2028).
  * `stanset` er at leveringsjobben er parkert og ikke prøves igjen før driften starter den på
  * nytt (#1046). Ser ikke leseren jobben, er `stanset` `false`.
  */
 export type LagretOppdrag = Oppdragsrad & {
   opprettet: string;
   levert: string | null;
+  vedlegg: LevertVedlegg[];
   stanset: boolean;
 };
 
@@ -73,7 +86,8 @@ export function skrevetAvKjernen(journal: readonly Journalrad[]): boolean {
   return Number.isInteger(format) && (format as number) >= 1;
 }
 
-interface LagretRad {
+/** En rad i `koe.hendelse` slik basen gir den. */
+export interface LagretRad {
   event_id: string;
   sak_id: string;
   event_type: string;
@@ -101,17 +115,29 @@ export async function lesJournal(
          FROM koe.hendelse ${laas ? 'WITH (UPDLOCK, HOLDLOCK)' : ''}
         WHERE sak_id = @sak_id ORDER BY versjon`
     );
-  return svar.recordset.map((r) => ({
-    ...r,
+  return svar.recordset.map(journalrad);
+}
+
+/** Raden som kjernen leser den: tidspunktet i ISO, aktøren med små bokstaver og dataene tolket. */
+export function journalrad(r: LagretRad): Journalrad {
+  return {
+    event_id: r.event_id,
+    sak_id: r.sak_id,
+    event_type: r.event_type,
+    versjon: r.versjon,
     tidsstempel: r.tidsstempel.toISOString(),
     aktor_id: r.aktor_id.toLowerCase(),
+    aktor_rolle: r.aktor_rolle,
+    aktor_team_id: r.aktor_team_id,
+    refererer_til_event_id: r.refererer_til_event_id,
+    format: r.format,
     data: JSON.parse(r.data) as Record<string, unknown>,
-  }));
+  };
 }
 
 interface LagretOppdragsrad extends Omit<
   LagretOppdrag,
-  'innhold' | 'opprettet' | 'levert' | 'stanset'
+  'innhold' | 'opprettet' | 'levert' | 'vedlegg' | 'stanset'
 > {
   innhold: string;
   opprettet: Date;
@@ -149,11 +175,24 @@ async function lesOppdrag(
         .execute<{ leveringsoppdrag_id: string }>('koe_api.stansede_leveringer')
     ).recordset.map((r) => r.leveringsoppdrag_id)
   );
+  const vedlegg = new Map<string, LevertVedlegg[]>();
+  for (const v of (
+    await foresp().input('sak_id', sql.NVarChar(36), sakId).execute<{
+      leveringsoppdrag_id: string;
+      vedlegg_id: string;
+      levert: Date | null;
+    }>('koe_api.leverte_vedlegg')
+  ).recordset) {
+    const liste = vedlegg.get(v.leveringsoppdrag_id) ?? [];
+    liste.push({ vedlegg_id: v.vedlegg_id, levert: v.levert?.toISOString() ?? null });
+    vedlegg.set(v.leveringsoppdrag_id, liste);
+  }
   return svar.recordset.map((o) => ({
     ...o,
     innhold: JSON.parse(o.innhold) as Record<string, unknown>,
     opprettet: o.opprettet.toISOString(),
     levert: o.levert?.toISOString() ?? null,
+    vedlegg: vedlegg.get(o.id) ?? [],
     stanset: stansede.has(o.id),
   }));
 }
@@ -253,6 +292,8 @@ interface Brevgrunnlagsrad {
   totalentreprenor_representant_stilling: string | null;
   bh_kopiliste: string | null;
   te_kopiliste: string | null;
+  bh_opplysninger: string | null;
+  te_opplysninger: string | null;
 }
 
 export interface Brevgrunnlag {
@@ -273,6 +314,7 @@ export async function lesBrevgrunnlag(foresp: Foresp, kontekst: Kontekst): Promi
   const avsender = fraBh ? 'byggherre' : 'totalentreprenor';
   const mottaker = fraBh ? 'totalentreprenor' : 'byggherre';
   const kopi = fraBh ? rad?.bh_kopiliste : rad?.te_kopiliste;
+  const opplysninger = fraBh ? rad?.bh_opplysninger : rad?.te_opplysninger;
   return {
     kontraktsforkortelse: rad?.kontraktsforkortelse ?? null,
     brevhode: {
@@ -282,6 +324,9 @@ export async function lesBrevgrunnlag(foresp: Foresp, kontekst: Kontekst): Promi
       avsender: {
         navn: rad?.avsender_navn || null,
         organisasjon: rad?.[`${avsender}_navn`] ?? null,
+        opplysninger: frysOpplysningene(
+          opplysninger ? (JSON.parse(opplysninger) as UfullstendigeOpplysninger) : undefined
+        ),
       },
       mottaker: {
         navn: rad?.[`${mottaker}_representant_navn`] ?? null,

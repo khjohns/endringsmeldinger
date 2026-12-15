@@ -12,14 +12,14 @@ export const DOKUMENTENE: Lesbar[] = [
   // Dokumentene og utsagnene i dem (typer.ts).
   ['Dokument', 'relasjon', 'avsender'],
   // D-12 i BF-49: skjemaet parten avbrøt, for merket i visningen. Ingen regel leser det.
-  ['Dokument', 'utsagn', 'ikkeFyltUt', ['utledning/utled.ts:registreringer']],
+  ['Dokument', 'utsagn', 'ikkeFyltUt', ['utledning/registreringen.ts:registreringer']],
   // OV-U17, OV-U79: parten som la til brevet, eier registreringen og opplysningen om datoen.
   [
     'Dokument',
     'relasjon',
     'lagtTilAv',
     [
-      'utledning/utled.ts:registreringer',
+      'utledning/registreringen.ts:registreringer',
       'utledning/utled.ts:utledSporene.lesDokumentet',
       'spor/frist/kommando.ts:varseldokumentetISaken',
     ],
@@ -52,6 +52,8 @@ export const DOKUMENTENE: Lesbar[] = [
   ['FristIKravet', 'relasjon', 'id frist_id'],
   ['FristIKravet', 'utsagn', 'dager'],
   ['spor/frist/format.ts:betegnelsen', 'utsagn', 'nummer navn'],
+  // #2857: en frist med nummer heter «frist 3 Tett bygg» i kravet, en uten bare navnet.
+  ['FristIKravet', 'utsagn', 'nummer', ['spor/frist/tekst.ts']],
   // OV-U115 punkt 19–22 og arbeidsvalget 07.11 i domenetabellen: kravpostene i vederlagskravet, og kravpostene
   // fra forrige versjon TE trekker (KA-U56).
   [
@@ -117,6 +119,21 @@ export const DOKUMENTENE: Lesbar[] = [
       'spor/vederlag/utledning.ts:varseletPostenGjelder',
       'spor/vederlag/kommando.ts:vedleggetErEtVarsel',
       'spor/vederlag/kommando.ts:varselvalgetMangler',
+    ],
+  ],
+  // OV-U115 punkt 5: om kravposten følger en beregningsregel, og ikke en fast sum (#2844).
+  ['typer.ts:etterBeregningsregel', 'utsagn', 'oppgjoersform'],
+  [
+    'typer.ts',
+    'predikat',
+    'etterBeregningsregel',
+    [
+      'regler/vederlag.ts',
+      'spor/vederlag/format.ts',
+      'spor/vederlag/frysing.ts',
+      'spor/vederlag/kommando.ts',
+      'spor/vederlag/tekst.ts',
+      'spor/vederlag/utledning.ts',
     ],
   ],
   // KA-U54, KA-U64, KA-U68, OV-U115 punkt 5: svaret på en kravpost etter en beregningsregel.

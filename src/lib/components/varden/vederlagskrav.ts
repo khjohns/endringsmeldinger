@@ -7,7 +7,7 @@
 
 import { innholdIVederlaget, kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import type { Krav, Kravpost, Oppgjoersform } from '#kjerne/typer.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Varselet } from '#lib/kjernesak/vederlagskrav.ts';
 import { lesKroner, visKroner } from '#lib/utils/belop.ts';
 import { vedleggskart } from './nysak';

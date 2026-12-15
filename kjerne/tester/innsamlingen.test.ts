@@ -33,7 +33,8 @@ import { kravposterI } from '../spor/vederlag/format.ts';
 import { varslerIEldreKrav, varslerIEldreKravVedSvarene } from '../spor/vederlag/utledning.ts';
 import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
-import { varseletFoerBrevet, type Utledning } from '../utledning/utled.ts';
+import type { Utledning } from '../utledning/typer.ts';
+import { varseletFoerBrevet } from '../utledning/varslene.ts';
 import {
   erKravpostvarselhjemmel,
   type Dokument,

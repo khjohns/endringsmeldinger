@@ -59,6 +59,12 @@ async function svarskjemaet() {
 
 const formen = () => screen.queryByRole('group', { name: /oppgjørsform/i });
 const overskrift = () => formen()!.closest('li')!.querySelector('h4')!.textContent;
+const besvar = async () => {
+  await fireEvent.click(
+    screen.getByRole('radio', { name: 'Godkjenner fast sum (punkt\u00a034.2.1)' })
+  );
+  await fireEvent.click(screen.getByRole('radio', { name: 'Hele beløpet' }));
+};
 
 afterEach(cleanup);
 
@@ -71,7 +77,7 @@ describe('lista over kravpostene i svaret (#1739, #1778)', () => {
     expect(within(p2.closest('li')!).getByText('Ikke besvart')).toBeInTheDocument();
   });
 
-  it('«Svar på P2» åpner P2 og flytter fokus til oppgjørsformen; «Ferdig» lukker den og gir fokus til knappen igjen', async () => {
+  it('«Svar på P2» åpner P2 og flytter fokus til oppgjørsformen; «Ferdig» på den ubesvarte P2 lukker den og gir fokus til knappen igjen', async () => {
     await svarskjemaet();
     await fireEvent.click(screen.getByRole('button', { name: 'Svar på P2' }));
     expect(overskrift()).toMatch(/P2\s+Rigging av borerigg/);
@@ -81,6 +87,33 @@ describe('lista over kravpostene i svaret (#1739, #1778)', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
     expect(formen()).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Svar på P2' }));
+  });
+
+  it('«Ferdig» på en besvart P1 åpner den ubesvarte P2 og flytter fokus til oppgjørsformen (#2862)', async () => {
+    await svarskjemaet();
+    await besvar();
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    expect(overskrift()).toMatch(/P2\s+Rigging av borerigg/);
+    expect(document.activeElement).toBe(formen());
+  });
+
+  it('«Ferdig» på en besvart P2 åpner den ubesvarte P1 rundt lista (#2862)', async () => {
+    await svarskjemaet();
+    await fireEvent.click(screen.getByRole('button', { name: 'Svar på P2' }));
+    await besvar();
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    expect(overskrift()).toMatch(/P1\s+Peling/);
+    expect(document.activeElement).toBe(formen());
+  });
+
+  it('«Ferdig» lukker posten og gir fokus til raden når ingen annen post er ubesvart (#2862)', async () => {
+    await svarskjemaet();
+    await besvar();
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    await besvar();
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    expect(formen()).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Endre svaret på P2' }));
   });
 
   it('en besvart kravpost viser svaret i leselinjen og tilbyr «Endre svaret på P1»', async () => {

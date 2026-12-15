@@ -6,6 +6,15 @@ export async function fokuser(element: () => HTMLElement | null | undefined) {
   element()?.focus();
 }
 
+/**
+ * Merker en gruppe som får fokus fra oppsummeringen, så ringen vises, men ikke ved et klikk i
+ * gruppen (review av #2205). Merket forsvinner når fokus går videre.
+ */
+export function fraLista(gruppe: HTMLFieldSetElement) {
+  gruppe.dataset.fraLista = '';
+  gruppe.addEventListener('blur', () => delete gruppe.dataset.fraLista, { once: true });
+}
+
 /** Det som mangler før brevet kan lages, i et krav- eller svarskjema (MM-U32). */
 export interface Mangel {
   /** ID-en til feltet, med starten skjemaet gir ID-ene sine. */

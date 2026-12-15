@@ -32,12 +32,12 @@ import {
   sendKommando,
   sendMedTekst,
   startServer,
-  TESTBASE_URL,
 } from './testbase.ts';
+import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
 const heks = () => randomBytes(32).toString('hex');
 
-describe.skipIf(!TESTBASE_URL)('sakens kode og løpenummer (#1497)', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('sakens kode og løpenummer (#1497)', () => {
   let o: Oppsett;
   let server: KjorendeServer;
 

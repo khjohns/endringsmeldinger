@@ -4,7 +4,7 @@
 
 import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
-import type { Utledning } from '#kjerne/utledning/utled.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 
 /**
  * Grunnene i gjeldende svar på grunnlaget, som hver er ett lag foran sporet (A2, OV-U32,
@@ -17,7 +17,7 @@ export function grunnlagetForSvaret(u: Utledning): {
 } {
   const g = u.spor.forhold.gjeldendeSvar;
   return {
-    grunner: g ? grunnerFraForholdet(g, g.beslutningsgrunnlag.virkninger) : [],
+    grunner: g ? grunnerFraForholdet(g, g.beslutningsgrunnlag) : [],
     forbehold: !g && !u.frafalt,
   };
 }

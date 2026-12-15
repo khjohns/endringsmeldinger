@@ -832,7 +832,7 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
     });
     const u = s.u();
     const g = u.spor.forhold.gjeldendeSvar!;
-    const forskyvning = lagFraForholdet(g, g.beslutningsgrunnlag.virkninger);
+    const forskyvning = lagFraForholdet(g, g.beslutningsgrunnlag);
     const frosset = u.spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.virkninger;
     expect(foer.map((l) => l.virkning)).toEqual(
       frosset.map((v) => (typeof v.virkning === 'number' ? v.virkning + forskyvning : v.virkning))

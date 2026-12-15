@@ -7,10 +7,14 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { elementenesSpor, handlinger } from '../kommandoer/handlinger.ts';
+import { lagForVarselsvaret } from '../kommandoer/lag.ts';
+import type { Svarutkast } from '../kommandoer/kommando.ts';
+import { sakenNaa } from '../utledning/rettingen.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { KJERNE } from '../versjon.ts';
+import { erSvarPaaVarselet, Journalen } from '../frosset/brevdeler.ts';
 import {
   FOELGEN,
   KLAR_OVER,
@@ -442,11 +446,13 @@ describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => 
     const { s, varsel } = medVarsel('34.4');
     s.send('BH', brev(varsel, { varslet_i_tide: false }));
     const rad = s.journal.at(-1)!;
-    expect(rad.data.brevtittel).toBe('Svar på varsel om regningsarbeid i sak KOE-17');
+    expect(rad.data.brevtittel).toBe(
+      'Svar på varsel før regningsarbeidet settes i gang i sak KOE-17'
+    );
     expect(laast(rad)).toEqual([
       'Byggherren svarer på totalentreprenørens varsel om regningsarbeid etter NS 8407 punkt\u00a034.4 for arbeidet «Graving ved kum 4» i brev K201-KOE-017-02 av 3. oktober 2026.',
       // LV-U98 punkt 1 og LV-U99: følgen står også i svaret på varselet.
-      `1. Varselet om regningsarbeid (punkt\u00a034.4)\n\nByggherren gjør gjeldende at varselet kom for sent, og ${FOELGEN['34.4']()}.`,
+      `1. Varselet før regningsarbeidet settes i gang (punkt\u00a034.4)\n\nByggherren gjør gjeldende at varselet kom for sent, og ${FOELGEN['34.4']()}.`,
       FORBEHOLDET_I_PUNKT(2),
     ]);
     s.send('BH', {
@@ -455,7 +461,7 @@ describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => 
       svar: svar('vederlag', varsel, { varslet_i_tide: true }, {}, null),
     });
     expect(laast(s.journal.at(-1)!)[1]).toBe(
-      '1. Varselet om regningsarbeid (punkt\u00a034.4)\n\nByggherren gir opp innsigelsen i brev K201-KOE-017-03 av 4. oktober 2026 om at varselet kom for sent.'
+      '1. Varselet før regningsarbeidet settes i gang (punkt\u00a034.4)\n\nByggherren gir opp innsigelsen i brev K201-KOE-017-03 av 4. oktober 2026 om at varselet kom for sent.'
     );
   });
 
@@ -586,6 +592,28 @@ describe('leseren kontrollerer svaret på varselet (MM-U2, VS-U79)', () => {
     s.send('BH', nytt({ varslet_i_tide: false }));
     if (endret) svarIRaden(s.journal.at(-1)!).erstatter = foerste;
     expect(s.u().forstaatt).toBe(!endret);
+  });
+
+  // #2764, rad 7: utledningen og tekstlaget leser «svar på varselet» likt, og bare et varsel er det.
+  it.each([
+    [
+      'et svar på byggherrens forespørsel er ikke et svar på et varsel, og gjør saken ikke forstått',
+      true,
+    ],
+    ['kontrollsak: svaret gjelder varselet', false],
+  ])('%s', (_, endret) => {
+    const { s, varsel } = medVarsel('34.4');
+    s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
+    const foresporsel = s.u().spor.frist.foresporsler.at(-1)!.foresporsel;
+    s.send('BH', brev(varsel, { varslet_i_tide: false }));
+    const besvart = svarIRaden(s.journal.at(-1)!);
+    if (endret) besvart.gjelder = foresporsel;
+    expect(s.u().forstaatt).toBe(!endret);
+    const dokumenter = s.u().journal.flatMap((h) => (h.art === 'dokument' ? [h] : []));
+    const j = new Journalen(dokumenter.slice(0, -1), dokumenter.at(-1)!.dokument);
+    expect(erSvarPaaVarselet({ gjelder: besvart.gjelder as string, bareVarselet: false }, j)).toBe(
+      !endret
+    );
   });
 });
 
@@ -854,5 +882,147 @@ describe('innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 stå
     s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(130000) });
     s.send('BH', svarPaaKravet(s, vurderingene('34.1.2', true)));
     expect(brevet(s)).not.toContain('gir opp innsigelsen');
+  });
+});
+
+describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)', () => {
+  const utkast = (spor: string, gjelder: string, vurderinger: Data): Svarutkast =>
+    ({
+      spor,
+      gjelder,
+      regelversjon: KJERNE.regler.versjon,
+      vurderinger,
+      resultat: {},
+    }) as Svarutkast;
+
+  const felt = (x: { spoersmaal: string }[]) => x.map((y) => y.spoersmaal);
+
+  it('et tomt svar på varselet etter punkt 34.3.3 krever justeringen og ikke rettidigheten (VS-U77 punkt 30, VS-U87 punkt 32)', () => {
+    const { s, varsel } = medVarsel('34.3.3');
+    const lag = lagForVarselsvaret(
+      utkast('vederlag', varsel, {}),
+      { id: varsel, hjemmel: '34.3.3' },
+      sakenNaa(s.u())
+    );
+    expect(felt(lag.stilt)).toEqual(['varslet_i_tide', 'godtar_justering']);
+    expect(felt(lag.ubesvart)).toEqual(['godtar_justering']);
+    expect(felt(lag.ugyldig)).toEqual([]);
+    // Kontrollsak: med justeringen besvart godtas svaret, også uten standpunktet til varselet.
+    const besvart = utkast('vederlag', varsel, { godtar_justering: true });
+    expect(
+      felt(lagForVarselsvaret(besvart, { id: varsel, hjemmel: '34.3.3' }, sakenNaa(s.u())).ubesvart)
+    ).toEqual([]);
+    expect(s.avvisning('BH', brev(varsel, { godtar_justering: true }))).toBeNull();
+  });
+
+  it('kontrollsak: et tomt svar på varselet etter punkt 34.1.2 krever rettidigheten (VS-U87 punkt 32)', () => {
+    const s = sak();
+    s.send('TE', {
+      ...PAABEROPELSE,
+      innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+    });
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
+    const varsel = s.u().spor.vederlag.varsler['34.1.2']!.id;
+    const lag = lagForVarselsvaret(
+      utkast('vederlag', varsel, {}),
+      { id: varsel, hjemmel: '34.1.2' },
+      sakenNaa(s.u())
+    );
+    expect(felt(lag.ubesvart)).toEqual(['varslet_i_tide']);
+    expect(felt(lag.ugyldig)).toEqual([]);
+  });
+
+  it('et svar etter punkt 34.1.2 med justeringen og uten rettidigheten gir begge feltene (VS-U87 punkt 32, #2821)', () => {
+    const s = sak();
+    s.send('TE', {
+      ...PAABEROPELSE,
+      innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+    });
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
+    const varsel = s.u().spor.vederlag.varsler['34.1.2']!.id;
+    const lag = lagForVarselsvaret(
+      utkast('vederlag', varsel, { godtar_justering: true }),
+      { id: varsel, hjemmel: '34.1.2' },
+      sakenNaa(s.u())
+    );
+    expect(felt(lag.ubesvart)).toEqual(['varslet_i_tide']);
+    expect(felt(lag.ugyldig)).toEqual(['godtar_justering']);
+  });
+
+  it('en rettidighet som verken er true eller false, er ugyldig uten å være avvist etter VS-U110 (#2821)', () => {
+    const s = sak();
+    s.send('TE', {
+      ...PAABEROPELSE,
+      innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+    });
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
+    const varsel = s.u().spor.vederlag.varsler['34.1.2']!.id;
+    const lag = lagForVarselsvaret(
+      utkast('vederlag', varsel, { varslet_i_tide: 'ja' }),
+      { id: varsel, hjemmel: '34.1.2' },
+      sakenNaa(s.u())
+    );
+    expect(felt(lag.ugyldig)).toEqual(['varslet_i_tide']);
+    expect(felt(lag.ubesvart), 'fastholder dagens skille, KE-16 i #2867').toEqual([]);
+    expect(lag.utenInnsigelse).toBe(false);
+  });
+
+  it('projeksjonen og avvisningen gir samme felt for hjemlene og valgene, også INGEN_INNSIGELSE (VS-U110, #2821)', () => {
+    const saker = [
+      ...(['34.1.2', '34.1.3'] as const).map((hjemmel) => {
+        const s = sak();
+        s.send('TE', {
+          ...PAABEROPELSE,
+          innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+        });
+        s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel }] });
+        return {
+          s,
+          varsel: s.u().spor.vederlag.varsler[hjemmel]!.id,
+          hjemmel,
+          spor: 'vederlag' as const,
+        };
+      }),
+      ...(['34.3.3', '34.4'] as const).map((hjemmel) => {
+        const { s, varsel } = medVarsel(hjemmel);
+        return { s, varsel, hjemmel, spor: 'vederlag' as const };
+      }),
+    ];
+    const valg: Data[] = [
+      {},
+      { varslet_i_tide: true },
+      { varslet_i_tide: false },
+      { varslet_i_tide: false, godtar_justering: true },
+      { godtar_justering: true },
+      { godtar_justering: false },
+    ];
+    for (const { s, varsel, hjemmel, spor } of saker) {
+      for (const v of valg) {
+        const lag = lagForVarselsvaret(
+          utkast(spor, varsel, v),
+          { id: varsel, hjemmel },
+          sakenNaa(s.u())
+        );
+        const avvist = s.avvisning('BH', brev(varsel, v));
+        const projeksjon = [...felt(lag.ubesvart), ...felt(lag.ugyldig)];
+        expect(lag.utenInnsigelse, `${hjemmel} ${JSON.stringify(v)} VS-U110`).toBe(
+          avvist?.regel === 'INGEN_INNSIGELSE'
+        );
+        if (avvist === null) {
+          expect(projeksjon, `${hjemmel} ${JSON.stringify(v)} godtas`).toEqual([]);
+        } else if (avvist.regel === 'INGEN_INNSIGELSE') {
+          expect(projeksjon, `${hjemmel} ${JSON.stringify(v)} INGEN_INNSIGELSE`).toEqual([
+            'varslet_i_tide',
+          ]);
+        } else {
+          expect(avvist.regel, `${hjemmel} ${JSON.stringify(v)}`).toBe('UGYLDIG_VURDERING');
+          for (const f of projeksjon)
+            expect(avvist.melding, `${hjemmel} ${JSON.stringify(v)} felt ${f}`).toContain(
+              `varselet.${f}`
+            );
+          expect(projeksjon.length, `${hjemmel} ${JSON.stringify(v)}`).toBeGreaterThan(0);
+        }
+      }
+    }
   });
 });

@@ -71,6 +71,11 @@ export interface Saken {
    */
   varseletISvaret: Record<string, { betegnelse: string; krav: string }>;
   /**
+   * VS-U121: kravpostene med et standpunkt til varselet etter § 34.4 i et svar på kravet i brevet,
+   * der saken ikke har noe registrert varsel for posten (`varseletForKravposten`).
+   */
+  utenRegistrertVarsel: readonly string[];
+  /**
    * Varselet etter § 33.4, § 34.1.2 og § 34.1.3 saken har før brevet, som et registrert varsel eller et
    * tidligere krav (`varseletFoerBrevet` i utledningen). Uten det er kravet i brevet varselet.
    */
@@ -283,6 +288,8 @@ export interface Brevpunkt {
   oversikt?: Oversikten;
   /** Overskriften har ikke nummer, som overskriften på svaret på hvert krav (LV-U80, LV-U34). */
   unummerert?: true;
+  /** Punktet har navn parten har gitt, så «NS 8407» tas ikke bort der (#2857, KA-U79). */
+  beholdNs?: true;
 }
 
 /**
@@ -417,11 +424,20 @@ export interface Vilkaar {
 /** En innsigelse som rammer hele kravet, som innsigelsene i fristen (KA-U78). */
 export const helt = (navn: string): Vilkaar => ({ navn, rammer: () => true });
 
+/**
+ * Elementet er et varsel som står alene (VS-U79), slik utledningen leser det
+ * (`erSvarPaaVarselet` i `utledning/utled.ts`). Et svar på et annet utsagn gjør saken ikke forstått.
+ */
+export function erVarselet(id: string, j: Journalen): boolean {
+  const e = j.element(id);
+  return e.art === 'utsagn' && e.utsagn.art === 'varsel';
+}
+
 /** Svaret gjelder et varsel som står alene (VS-U79), eller bare varselet i kravet (VS-U96 punkt 38). */
 export const erSvarPaaVarselet = (
   s: Pick<Svar, 'gjelder' | 'bareVarselet'>,
   j: Journalen
-): boolean => s.bareVarselet || j.element(s.gjelder).art === 'utsagn';
+): boolean => s.bareVarselet || erVarselet(s.gjelder, j);
 
 /**
  * Brevet med byggherrens innsigelse mot varselet standpunktet `p` i det nye brevet gjelder, fra et
@@ -494,7 +510,7 @@ export class UtdypningUtenPunkt extends Error {}
 
 /**
  * Varselet gitt før kravet: «… ble gitt i» brevet det står i (VS-U55). Ligger dokumentet ved
- * kravet, er det lagt til i kravskjemaet, og totalentreprenøren opplyser det (VS-U51, VS-U53).
+ * kravet, er det lagt til i kravskjemaet, og brevet sier at det er vedlagt (VS-U51, VS-U53, #2857).
  * Ordlyden er design (U-14 i BF-14), og partene skrives fullt ut (`docs/sprak.md`, #1532).
  */
 export function gitt(

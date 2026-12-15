@@ -16,7 +16,7 @@ import { erRegistrering, type Kommando } from './kommando.ts';
 import { kalenderdag } from '../format/leser.ts';
 import { nyttelastkontroll, oppgittDatoEtterBrevet, type Svarstandpunkter } from './nyttelast.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
-import type { Utledning } from '../utledning/utled.ts';
+import type { Utledning } from '../utledning/typer.ts';
 import { sakenPaaDagen, type SakenPaaDagen } from '../utledning/rettingen.ts';
 import type { Avvisning, Part } from '../typer.ts';
 
