@@ -36,6 +36,7 @@
   let menyknapp = $state<HTMLButtonElement>();
   let meny = $state<HTMLElement>();
   let hjelp = $state<HTMLDialogElement>();
+  let overskrift = $state<HTMLHeadingElement>();
 
   const brukernavn = $derived(data.user?.name?.trim() || data.user?.email || '');
   const visSok = $derived(prosjekter.length >= SOK_FRA);
@@ -88,6 +89,18 @@
   function klikkUtenfor(e: MouseEvent) {
     const maal = e.target as Node;
     if (!meny?.contains(maal) && !menyknapp?.contains(maal)) lukkMeny();
+  }
+
+  // Tab ut av menyen lukker den, så den ikke dekker elementet som får fokus.
+  function fokusUt(e: FocusEvent) {
+    const til = e.relatedTarget as Node | null;
+    if (til && !meny?.contains(til) && !menyknapp?.contains(til)) lukkMeny();
+  }
+
+  // Knappen forsvinner mens listen hentes, så fokus går til overskriften.
+  async function provIgjen() {
+    await hent();
+    overskrift?.focus();
   }
 
   function escape(e: KeyboardEvent) {
@@ -155,7 +168,7 @@
 {/snippet}
 
 <div class="tema-varden side">
-  <nav aria-label="Solfar">
+  <nav aria-label="Solfar" onfocusout={fokusUt}>
     <a class="merkenavn" href={resolve('/')}><Solfarsymbol storrelse={26} />Solfar</a>
     {#if data.user}
       <button
@@ -166,7 +179,7 @@
         aria-controls="brukermeny"
         onclick={() => (menyAapen = !menyAapen)}
       >
-        <span class="initialer" aria-hidden="true">{initialer(brukernavn)}</span>
+        <span class="initialer">{initialer(brukernavn)}</span>
         <span class="visually-hidden">Brukermeny for</span>
         <span class="brukernavn">{brukernavn}</span>
         <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16">
@@ -189,7 +202,7 @@
     <article>
       <header>
         <Landskapsbaand />
-        <h1>Velg prosjekt</h1>
+        <h1 bind:this={overskrift} tabindex="-1">Velg prosjekt</h1>
         <p aria-live="polite">
           {tilstand === 'klar'
             ? antallTekst(grupper.treff, prosjekter.length, sokSomGjelder.trim() !== '')
@@ -242,7 +255,7 @@
           {:else if tilstand === 'feil'}
             <h2>Kunne ikke hente prosjektene</h2>
             <p>Kontroller tilkoblingen og prøv igjen.</p>
-            <Knapp variant="lenke" iFlukt onclick={hent}>Prøv igjen</Knapp>
+            <Knapp variant="lenke" iFlukt onclick={provIgjen}>Prøv igjen</Knapp>
           {:else if prosjekter.length === 0}
             <h2>Ingen prosjekter ennå</h2>
             <p>Du har foreløpig ingen prosjekter i Solfar med denne kontoen.</p>
@@ -403,6 +416,7 @@
   }
   h1 {
     position: relative;
+    outline: none;
     font-size: 30px;
     font-weight: 700;
     letter-spacing: -0.8px;

@@ -181,7 +181,7 @@ describe('prosjektvelgeren', () => {
     expect(radnavn(screen.getAllByRole('list')[0])[0]).toBe('Aker brygge');
   });
 
-  it('#2966: feil ved henting kan prøves igjen', async () => {
+  it('#2966: feil ved henting kan prøves igjen, og fokus går til overskriften', async () => {
     await aapne(new Error('nett'));
     expect(
       screen.getByRole('heading', { name: 'Kunne ikke hente prosjektene' })
@@ -190,11 +190,12 @@ describe('prosjektvelgeren', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Prøv igjen' }));
     await waitFor(() => expect(screen.getByText('7 prosjekter')).toBeInTheDocument());
     expect(listProjects).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
   });
 
-  it('#2966 valg 6: brukermenyen har navnet i det tilgjengelige navnet, «Om Solfar» og «Logg ut»', async () => {
+  it('#2966 valg 6: brukermenyen har initialene og navnet i det tilgjengelige navnet, og lukkes når fokus går ut av den', async () => {
     await aapne(SJU);
-    const knapp = screen.getByRole('button', { name: 'Brukermeny for Ingrid Berg' });
+    const knapp = screen.getByRole('button', { name: 'IB Brukermeny for Ingrid Berg' });
     expect(knapp).toHaveAttribute('aria-expanded', 'false');
     await fireEvent.click(knapp);
     expect(knapp).toHaveAttribute('aria-expanded', 'true');
@@ -203,6 +204,11 @@ describe('prosjektvelgeren', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Logg ut' }));
     expect(logout).toHaveBeenCalledOnce();
 
+    await fireEvent.focusOut(screen.getByRole('button', { name: 'Logg ut' }), {
+      relatedTarget: screen.getAllByRole('link', { name: /Fjordbyen/ })[0],
+    });
+    expect(knapp).toHaveAttribute('aria-expanded', 'false');
+    await fireEvent.click(knapp);
     await fireEvent.keyDown(document, { key: 'Escape' });
     expect(knapp).toHaveAttribute('aria-expanded', 'false');
     expect(knapp).toHaveFocus();
@@ -211,7 +217,7 @@ describe('prosjektvelgeren', () => {
   it('#2966: utloggingen som feiler, sier fra i menyen', async () => {
     logout.mockRejectedValueOnce(new Error('nett'));
     await aapne(SJU);
-    await fireEvent.click(screen.getByRole('button', { name: 'Brukermeny for Ingrid Berg' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'IB Brukermeny for Ingrid Berg' }));
     await fireEvent.click(screen.getByRole('button', { name: 'Logg ut' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Kunne ikke logge ut. Prøv igjen.');
   });
