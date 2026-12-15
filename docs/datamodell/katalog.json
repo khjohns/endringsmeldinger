@@ -119,7 +119,8 @@
      ["user_id", "uniqueidentifier", "NOT NULL"],
      ["csrf_token", "varchar(128)", "NOT NULL"],
      ["expires_at", "datetime2(3)", "NOT NULL"],
-     ["created_at", "datetime2(3)", "NOT NULL"]
+     ["created_at", "datetime2(3)", "NOT NULL"],
+     ["sist_brukt", "datetime2(3)", "NOT NULL"]
     ],
     "primærnøkkel": ["token_hash"],
     "unike": [],
