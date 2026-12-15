@@ -14,9 +14,19 @@ hooks:
       run: ./infra/bygg-bilder.sh foer
       continueOnError: false
       interactive: false
+    windows:
+      shell: pwsh
+      run: ./infra/bygg-bilder.ps1 foer
+      continueOnError: false
+      interactive: false
   postprovision:
     posix:
       shell: sh
       run: ./infra/bygg-bilder.sh etter
+      continueOnError: false
+      interactive: false
+    windows:
+      shell: pwsh
+      run: ./infra/bygg-bilder.ps1 etter
       continueOnError: false
       interactive: false

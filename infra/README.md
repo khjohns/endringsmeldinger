@@ -67,8 +67,8 @@ Hooken før provisjoneringen bygger bildene i ACR med den nye taggen, og Bicep r
 en ny revisjon av Container App-en. `azd deploy` brukes ikke, fordi bildene og taggen
 står i `main.bicep`. `azd provision --preview` viser hva som endres.
 
-På Windows kjøres ikke `posix`-hooks i `azure.yaml` automatisk; bygg da bildene manuelt
-med `az acr build` før `azd provision`:
+På Windows kjøres `infra/bygg-bilder.ps1` automatisk via `pwsh` (PowerShell 7). Uten `pwsh`
+kan bildene bygges manuelt med `az acr build` før `azd provision`:
 
 ```powershell
 az acr build --registry <ACR_NAVN> --image "koe-web:<TAG>" --file Dockerfile .
