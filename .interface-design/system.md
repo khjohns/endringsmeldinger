@@ -42,8 +42,8 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   under hverandre, og logoen står stille mellom sporsiden, skjemaet og brevkontrollen. En
   seksjon uten ramme har ikke innrykk. En fane setter av bredden til den fete skriften, så
   fanene står stille når valget flyttes (oppdragsgiver 12.12, #2910).
-- **Merket er Solfar** (#2688). Navnet skrives med stor S og uten punktum, og
-  [prototypene](../docs/design/prototyper/solfar/README.md) er referansen.
+- **Merket er Solfar** (#2688). Navnet står i [språkfila](../docs/sprak.md#hva-løsningen-kalles),
+  og [prototypene](../docs/design/prototyper/solfar/README.md) er referansen.
   - **Symbolet** er buen og solskiven i `varden/Solfarsymbol.svelte`. Samme geometri står i
     `static/solfar.svg` og prototypens `merke.svg`, og `Solfarsymbol.test.ts` feiler når de
     skilles. Bare farge og størrelse varierer. Symbolet er alltid dekorativt (`aria-hidden`).
@@ -51,7 +51,8 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   - **Kombinasjonsmerket** er symbolet til venstre for ordmerket, i `--brand`, 20 px med symbolet på
     26 px. I stien under 560 px er det 18 og 24 px. Det står først i stien og øverst på «Om Solfar»,
     som én lenke til forsiden med det tilgjengelige navnet «Solfar».
-  - **Innloggingen** har ordmerket alene, fordi symbolet står på steinen i illustrasjonen.
+  - **Innloggingen** har ordmerket alene, fordi symbolet står på steinen i illustrasjonen
+    (#2965).
   - **Faviconet** er symbolet i gyllent på mørkegrønt.
   - **Stien** begynner med kombinasjonsmerket og fortsetter med prosjektet og saken, skilt med
     «/».

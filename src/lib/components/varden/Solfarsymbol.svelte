@@ -1,8 +1,4 @@
-<!--
-  Symbolet i Solfar: buen og solskiven (#2688). Samme geometri i stien, på «Om Solfar», på steinen
-  i innloggingen og i `static/solfar.svg`; bare farge og størrelse varierer. Symbolet er alltid
-  dekorativt, så lenken eller teksten ved siden av bærer navnet.
--->
+<!-- Symbolet i Solfar (#2688, «Merket er Solfar» i `.interface-design/system.md`). -->
 <script lang="ts">
   let { storrelse }: { storrelse: number } = $props();
 </script>
