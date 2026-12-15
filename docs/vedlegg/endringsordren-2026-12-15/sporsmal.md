@@ -20,24 +20,32 @@ som et tilbud (HF-U6).» Totalentreprenøren godtar ikke et utsagn i endringsord
 uenighet går gjennom en ny KOE ([EO-U40](../../plans/vedtak.md#eo-u40)).
 
 - **A:** Regelen står. Byggherren gir utsagn om vederlag og frist uten krav bare i en
-  endringsordre som ikke omfatter noen KOE-sak.
+  endringsordre som ikke omfatter noen KOE-sak. Det som ikke følger av et krav, sendes da i
+  en egen endringsordre, selv om endringen er den samme.
 - **B (anbefalt):** Byggherren kan gi et utsagn om vederlag eller frist som ikke svarer på
   et krav totalentreprenøren har sendt, også i en endringsordre som omfatter KOE-saker.
   Utsagnet viser ikke til en kravpost og binder byggherren som et tilbud etter punkt 27.
-  Fullmakten regner utsagnet med verdien det har. Er totalentreprenøren uenig, sender
-  totalentreprenøren en ny KOE, som for andre utsagn. Endrer punkt 22 i EO-U39.
-- **C:** Som B, men bare når utsagnet gjelder noe annet enn det totalentreprenøren har
-  krevd i sakene endringsordren omfatter. Gjelder det det samme som et sendt krav, svarer
-  utsagnet på kravet. Endrer punkt 22 i EO-U39.
+  Fullmakten regner utsagnet med verdien det har, i tillegg til utsagnene som svarer på
+  krav, og til kravene endringsordren ikke svarer på. Er totalentreprenøren uenig i
+  utsagnet, sender totalentreprenøren en ny KOE som viser til endringsordren og utsagnet,
+  som når endringsordren ikke omfatter noen KOE-sak. Endrer punkt 22 i EO-U39. Presiserer
+  punkt 23 og 35 i EO-U39, KA-U67 og «Fullmakt og verdi» i beslutningsdelen. Andre setning i
+  punkt 54 blir uten innhold.
+- **C:** Som B, men bare når byggherren erklærer at utsagnet gjelder noe annet enn det
+  totalentreprenøren har krevd i sakene endringsordren omfatter. Løsningen kontrollerer
+  ikke erklæringen. Samme forhold til vedtakene som B.
 
-**Anbefaling.** B. C krever at løsningen eller byggherren avgjør om to ting er «det samme»,
-og det kan løsningen ikke kontrollere. At byggherren bruker en post uten krav der et krav
-finnes, fanges av kontrollen før sending, som viser kravet uten post. Anbefalingen bygger på
-en antakelse om at byggherren i praksis utsteder endringsordrer som går lenger enn kravene.
-Den er ikke prøvd på brukere.
+**Anbefaling.** B. Med A må byggherren dele én endring på to endringsordrer, mot regelen om
+én beskrivelse i punkt 20. C legger inn et kontrollspørsmål løsningen ikke kan prøve, og som
+byggherren alltid kan svare «noe annet» på. Svakheten ved B er at byggherren kan bruke en
+post uten krav i stedet for å svare på et krav. Saken lukkes da med kravet ubesvart, og
+totalentreprenøren må sende det i en ny KOE. Kontrollen før sending viser hvert krav uten
+post, og byggherren bekrefter den. Anbefalingen bygger på en antakelse om at byggherren i
+praksis utsteder endringsordrer som går lenger enn kravene. Den er ikke prøvd på brukere.
 
-**Valget styrer** om skjemaet har «Legg til post» når endringsordren omfatter saker, og om
-brevet og fullmakten må skille poster med og uten krav.
+**Valget styrer** om skjemaet har «Legg til post» når endringsordren omfatter saker, om
+brevet og fullmakten må skille poster med og uten krav, og hva en ny KOE etter
+endringsordren kan vise til.
 
 Svar:
 
@@ -48,36 +56,49 @@ Svar:
 ikke er et overslag hentet fra KOE. Anslag er nødvendig for å beregne fullmakt til å
 godkjenne EO.» Spørsmålet ble utsatt til endringsordren bygges. Den bygges nå (#2999, #3000).
 
-**Belegg.** Designdelen i EO-U39, «Fullmakt og verdi»: «Et krav som er sendt, men ikke er
-tallfestet, og et utsagn uten samlet beløp, krever hele kjeden.» E2 i samlevedtaket for
+**Belegg.** Beslutningsdelen i EO-U39, «Fullmakt og verdi»: «Et krav som er sendt, men ikke
+er tallfestet, og et utsagn uten samlet beløp, krever hele kjeden.» E2 i samlevedtaket for
 fullmakten og godkjenningen ([GFK-U34](../../plans/vedtak.md#gfk-u34)): «Der GFK-U29 punkt 2
 og 9 og beslutningsdelen i EO-U39 sier «krever hele kjeden», gjelder punkt 1 her med
 ubegrenset fullmakt.» Punkt 4 i GFK-U34: «Godkjenneren bekrefter i løsningen at den har
 fullmakten etter punkt 1. Løsningen kontrollerer ikke bekreftelsen, og uten den kan svaret
-ikke sendes.» GFK-U3, samlet i [GFK-U29](../../plans/vedtak.md#gfk-u29), forkastet å regne
-fullmakten av en verdi den som utarbeider svaret, oppgir selv.
+ikke sendes.» For fristen forkastet GFK-U3, som er samlet i punkt 9 i
+[GFK-U29](../../plans/vedtak.md#gfk-u29), dette alternativet: «Mangler dagmulktssatsen,
+oppgir den som utarbeider svaret en verdi per dag, og fullmakten regnes av den. Verdien står
+i godkjenningen.» Et overslag fra byggherren i endringsordren er en opplysning og ikke et
+tilbud (punkt 24 i EO-U39). Utsagn uten samlet beløp telles for seg i summen etter MM-U38.
 
 - **A:** Regelen står. Et utsagn som gjøres opp etter enhetspriser eller som regningsarbeid,
   har ikke et samlet beløp, og godkjenneren må ha ubegrenset fullmakt.
-- **B (anbefalt):** Byggherren oppgir et anslag for hvert utsagn som gjøres opp etter
-  enhetspriser eller som regningsarbeid. Fullmakten regnes av anslaget. Anslaget står ikke i
-  brevet og vises ikke for totalentreprenøren. Godkjenneren ser anslaget før godkjenningen.
-  Har byggherren gitt et overslag i brevet, er overslaget anslaget. Uten anslag må
-  godkjenneren ha ubegrenset fullmakt. Endrer designdelen i EO-U39, «Fullmakt og verdi», og
-  gjør et unntak fra GFK-U3 for utsagn uten samlet beløp i en endringsordre.
-- **C:** Fullmakten regnes av overslaget når byggherren har gitt et overslag i brevet.
-  Ellers må godkjenneren ha ubegrenset fullmakt. Byggherren oppgir ikke et anslag som bare
-  brukes til fullmakten. Endrer designdelen i EO-U39, «Fullmakt og verdi».
+- **B (anbefalt):** Byggherren oppgir et anslag over 0 kr for hvert utsagn i en
+  endringsordre som gjøres opp etter enhetspriser eller som regningsarbeid. Fullmakten
+  regnes av anslaget. Godkjenneren ser anslaget og bekrefter at den har fullmakt til det.
+  Anslaget står ikke i brevet, vises ikke for totalentreprenøren og teller ikke i summen
+  etter MM-U38. Gir byggherren et overslag i brevet, er overslaget anslaget. Uten anslag må
+  godkjenneren ha ubegrenset fullmakt. Løsningen gjør ingenting når avregningen senere går
+  over anslaget. Endrer «Fullmakt og verdi» i beslutningsdelen i EO-U39. Presiserer punkt 1
+  og E2 i GFK-U34. Fraviker for vederlaget i en endringsordre det GFK-U3 forkastet for
+  fristen.
+- **C:** Fullmakten regnes av overslaget når byggherren gir et overslag i brevet. Ellers må
+  godkjenneren ha ubegrenset fullmakt. Byggherren oppgir ikke et anslag som bare brukes til
+  fullmakten, og må derfor gi totalentreprenøren et overslag for å unngå ubegrenset
+  fullmakt. Endrer «Fullmakt og verdi» i beslutningsdelen i EO-U39. Presiserer punkt 1 og E2
+  i GFK-U34.
 
-**Anbefaling.** B. Med A må en endringsordre med regningsarbeid alltid til en godkjenner med
-ubegrenset fullmakt, uansett hvor lite arbeidet er. GFK-U3 forkastet en egenoppgitt verdi
-fordi den som utarbeider svaret, da styrer hvem som godkjenner. Med B ser godkjenneren
-anslaget og bekrefter selv fullmakten etter punkt 4 i GFK-U34, så anslaget kontrolleres av
-en annen enn den som oppga det. At endringsordrer med regningsarbeid ofte er små, er en
-antakelse.
+**Anbefaling.** B, med en svakhet du bør vite om. Med A må en endringsordre med
+regningsarbeid alltid til en godkjenner med ubegrenset fullmakt, uansett hvor lite arbeidet
+er. Med B kan den som utarbeider endringsordren, sette anslaget lavt for å nå en godkjenner
+med lavere fullmakt. Det er grunnen til at den tilsvarende regelen ble forkastet for
+fristen. Godkjenneren ser anslaget, men bekrefter bare sin egen fullmakt, og ingenting
+skjer når avregningen går over. C har samme insentiv og tvinger i tillegg fram et overslag
+til totalentreprenøren. At endringsordrer med regningsarbeid ofte er små, er en antakelse.
 
-**Valget styrer** om posten har feltet «Anslag for fullmakten», hva brevkontrollen sier om
-godkjenningen, og om regelen også skal gjelde byggherrens svar i KOE-saken, som ikke er
-spurt om her.
+**Ikke spurt om her:** om totalentreprenørens kostnadsoverslag i kravet skal kunne brukes
+som anslag uten at byggherren oppgir det selv, og om regelen også skal gjelde byggherrens
+svar i KOE-saken. Skjemaet kan foreslå totalentreprenørens overslag som utgangspunkt. Det
+er design.
+
+**Valget styrer** om posten har feltet «Anslag for fullmakten», og hva brevkontrollen sier
+om godkjenningen.
 
 Svar:
