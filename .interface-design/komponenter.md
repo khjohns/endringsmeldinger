@@ -33,7 +33,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Gjeldendefrist`](../src/lib/components/varden/Gjeldendefrist.svelte) | 2 | Gjeldende frist for én frist i fristtabellen (D-9, KA-U77): datoen i kontrakten med forlengelsene partene er enige om i andre saker, med lenker til sakene, eller hvorfor den ikke kan regnes (MM-U2, KA-U79). |
 | [`Gjelderhvis`](../src/lib/components/varden/Gjelderhvis.svelte) | 6 | «Gjelder hvis» over et spørsmål i svaret: det i et foregående lag som rammer standpunktet, én forutsetning per linje i brevets rekkefølge (oppdragsgiver 30.10, #1391, #1400). |
 | [`Hovedlinjer`](../src/lib/components/varden/Hovedlinjer.svelte) | 2 | Hovedlinjene i brevet (Varden, skjerm B): standpunktene og beløpene slik kjernen forhåndsviser brevet, i brevets rekkefølge og med laget. |
-| [`Knapp`](../src/lib/components/varden/Knapp.svelte) | 32 | Knappen i Varden: 6 px radius, minst 44 px høy. |
+| [`Knapp`](../src/lib/components/varden/Knapp.svelte) | 33 | Knappen i Varden: 6 px radius, minst 44 px høy. |
 | [`Korrespondansen`](../src/lib/components/varden/Korrespondansen.svelte) | 4 | Korrespondansen sendt utenfor løsningen: varselet i skjemaet for ny sak, fristkravet og vederlagskravet, og kravet, svaret eller aksepten som legges til (OV-U98). |
 | [`Kravkort`](../src/lib/components/varden/Kravkort.svelte) | 4 | Kortet under tråden på siden for et krav: overskriften, brevene kortet leser av, og innholdet (U-2 i BF-44 og BF-45). |
 | [`Kravpunkter`](../src/lib/components/varden/Kravpunkter.svelte) | 4 | Panelet «Punktene i brevet» til høyre i TEs krav om vederlagsjustering (U-5, U-15 og U-16 i BF-14) og fristforlengelse (#2696), og i byggherrens svar (#2709): ett punkt per avsnitt i skjemaet med status, og kravpostene under punktet. |
@@ -51,7 +51,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Sendtstempel`](../src/lib/components/varden/Sendtstempel.svelte) | 2 | «Sendt …» med dato og klokkeslett, utenfor arket: i verktøylinja over brevet i brevpanelet og over brevet i kvitteringen (LV-U102). |
 | [`Sitat`](../src/lib/components/varden/Sitat.svelte) | 2 | Et sitat fra et brev utenfor brevet, med etiketten for hva det er: utdraget i tråden og setningen om endringsordren i svarskjemaet for forholdet (#2035). |
 | [`Skjemasteg`](../src/lib/components/varden/Skjemasteg.svelte) | 5 | Stegviseren i et skjema som blir et brev: i panelet, eller over arket under 1181 px (#2696). |
-| [`Solfarsymbol`](../src/lib/components/varden/Solfarsymbol.svelte) | 2 | Symbolet i Solfar (#2688, «Merket er Solfar» i `.interface-design/system.md`). |
+| [`Solfarsymbol`](../src/lib/components/varden/Solfarsymbol.svelte) | 3 | Symbolet i Solfar (#2688, «Merket er Solfar» i `.interface-design/system.md`). |
 | [`Spoersmaal`](../src/lib/components/varden/Spoersmaal.svelte) | 9 | Et spørsmål i et skjema: overskriften med bestemmelsen i NS 8407 som dempet tekst (OV-U75, «Høyst tre nivåer av flater» i `system.md`), feltene under (#1925, #2035). |
 | [`Sporside`](../src/lib/components/varden/Sporside.svelte) | 3 | Kortet øverst på siden for forholdet og for et krav, med overskriften uten hjemmel (U-1 i BF-44 og BF-45), hvem som sendte siste brev, og brevtråden under (#2180). |
 | [`Standpunktlinje`](../src/lib/components/varden/Standpunktlinje.svelte) | 2 | Et standpunkt i panelet ved skjemaet, slik kjernen forhåndsviser brevet: vilkåret over standpunktet når laget har et, og beløpene i tabelltall (#1465, A4). |
