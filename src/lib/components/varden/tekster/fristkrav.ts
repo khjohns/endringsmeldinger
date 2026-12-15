@@ -92,7 +92,6 @@ export const FRISTKRAV = haerdet({
   nyFrist: (n: number, av: number) => (av === 1 ? 'Ny frist' : `Ny frist ${n}`),
   nyIBrevet: 'Ny i dette brevet',
   trekkes: 'Trekkes',
-  trekk: (navn: string) => `Trekk fristen ${navn}`,
   trekkTekst: 'Trekk fristen',
   // OV-U118: et krav lagt til, sendt før det siste kravet i saken.
   eldre: (forrige: Brevref | null, sendt: string) =>
@@ -102,7 +101,6 @@ export const FRISTKRAV = haerdet({
   angre: 'Angre',
   angreTrekk: (navn: string) => `Angre trekket av ${navn}`,
   fjern: 'Fjern fristen',
-  fjernFrist: (navn: string) => `Fjern ${navn}`,
   leggTil: 'Legg til frist',
   // Tabellen med fristene, én åpen rad om gangen (prototypen `#nytt-krav`).
   kolonner: ['Nr.', 'Frist', 'Dato før kravet', 'Dager', 'Ny dato'],
