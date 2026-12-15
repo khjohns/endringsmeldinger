@@ -12,6 +12,7 @@ import OmVarden from '#lib/components/om-varden/OmVarden.svelte';
 import Login from '../../../../routes/login/+page.svelte';
 import { load } from '../../../../routes/+layout';
 import { OM_SOLFAR_STI } from '#lib/components/om-varden/sti.ts';
+import { ApiError } from '#lib/api/client.ts';
 
 const getSession = vi.hoisted(() =>
   vi.fn(() => Promise.resolve({ id: 'u1', email: 'e', name: 'n' }))
@@ -55,7 +56,7 @@ describe('siden «Om Solfar»', () => {
   });
 
   it('#2965: uten sesjon lenker toppen til innloggingen med returstien siden ble åpnet med (oppdragsgiver 15.12)', async () => {
-    getSession.mockRejectedValue(new Error('401'));
+    getSession.mockRejectedValue(new ApiError(401, 'Kunne ikke bekrefte innlogging.'));
     adresse.url = new URL('http://localhost/om-solfar?return_to=%2Fp1%2Fsak-1');
     render(OmVarden);
     expect(await screen.findByRole('link', { name: 'Til innloggingen' })).toHaveAttribute(
@@ -65,13 +66,21 @@ describe('siden «Om Solfar»', () => {
   });
 
   it('#2965: uten sesjon og uten retursti lenker toppen til innloggingen alene', async () => {
-    getSession.mockRejectedValue(new Error('401'));
+    getSession.mockRejectedValue(new ApiError(401, 'Kunne ikke bekrefte innlogging.'));
     adresse.url = new URL('http://localhost/om-solfar');
     render(OmVarden);
     expect(await screen.findByRole('link', { name: 'Til innloggingen' })).toHaveAttribute(
       'href',
       '/login'
     );
+  });
+
+  it('#2965: når sesjonen ikke kan avgjøres (503), står ingen lenke til innloggingen', async () => {
+    getSession.mockRejectedValue(new ApiError(503, 'Kunne ikke bekrefte innlogging.'));
+    render(OmVarden);
+    await vi.waitFor(() => expect(getSession).toHaveBeenCalled());
+    await Promise.resolve();
+    expect(screen.queryByRole('link', { name: 'Til innloggingen' })).toBeNull();
   });
 
   it('#2965: med sesjon har toppen ingen lenke til innloggingen', async () => {

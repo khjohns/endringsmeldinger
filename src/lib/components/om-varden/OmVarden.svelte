@@ -1,6 +1,6 @@
 <!--
   Forklaringene av hvordan løsningen virker, som ikke står ved feltene (OV-U81, #1443).
-  Siden leses uten innlogging og henter ingen data (#1452). Uten sesjon lenker toppen til
+  Siden leses uten innlogging (#1452). Den spør bare etter sesjonen: uten sesjon lenker toppen til
   innloggingen, med returstien siden ble åpnet med (#2965, oppdragsgiver 15.12).
 -->
 <script lang="ts">
@@ -8,19 +8,22 @@
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
   import { getSession } from '#lib/api/auth.ts';
+  import { ApiError } from '#lib/api/client.ts';
   import Solfarsymbol from '#lib/components/varden/Solfarsymbol.svelte';
 
   let utenSesjon = $state(false);
   const tilInnloggingen = $derived.by(() => {
     const retursti = page.url.searchParams.get('return_to');
     const innlogging = resolve('/login');
-    return retursti ? `${innlogging}?return_to=${encodeURIComponent(retursti)}` : innlogging;
+    return retursti && retursti !== '/'
+      ? `${innlogging}?return_to=${encodeURIComponent(retursti)}`
+      : innlogging;
   });
 
   onMount(() => {
     getSession().then(
       () => (utenSesjon = false),
-      () => (utenSesjon = true)
+      (feil) => (utenSesjon = feil instanceof ApiError && feil.status === 401)
     );
   });
 </script>
