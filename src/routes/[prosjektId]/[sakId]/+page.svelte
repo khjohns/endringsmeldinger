@@ -33,7 +33,7 @@
   });
 </script>
 
-<svelte:head><title>{kjernesak.saksbilde?.tittel ?? 'Sak'} — Kontraktsbordet</title></svelte:head>
+<svelte:head><title>{kjernesak.saksbilde?.tittel ?? 'Sak'} — Solfar</title></svelte:head>
 
 {#key prosjektId + ':' + sakId}
   <Vardensak

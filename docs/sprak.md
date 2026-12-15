@@ -97,6 +97,12 @@ beste er ofte å beskrive hva som er gjort.
 | Skjema og hjelpetekst | Handlingen: «registrert her», «sendt herfra», «tidligere svar» |
 | Partenes brev | Partene, handlingene og dokumentene; normalt ingen omtale av løsningen |
 
+**Produktnavnet er Solfar** (#2688), med stor S. Det står i sidetitlene, i merket og der en
+tekst for brukeren må nevne løsningen ved navn, som «Om Solfar» og «Til Solfar». Navnet
+erstatter ikke betegnelsene over: et vedtak sier fortsatt «løsningen», og et brev nevner ikke
+Solfar. «Varden» er navnet på konseptet for visningen og står i mappe- og komponentnavn, i
+`.tema-varden` og i historiske vedtak, ikke i tekst for brukeren.
+
 Eksempler fra sparringen om spørsmål 2 i
 [vurderingen av vedtakene 25.10](https://github.com/khjohns/endringsmeldinger/pull/1282):
 
