@@ -43,16 +43,14 @@
   const visSok = $derived(prosjekter.length >= SOK_FRA);
   const grupper = $derived(grupperProsjekter(prosjekter, sistAapnetId, visSok ? sok : ''));
 
-  const lenke = (p: Project) => resolve('/[prosjektId]', { prosjektId: p.id });
+  const lenke = (p: Project) => resolve('/[prosjektId]', { prosjektId: encodeURIComponent(p.id) });
 
   async function hent() {
     tilstand = 'laster';
     try {
       const liste = await listProjects();
       if (liste.length === 1) {
-        await goto(resolve('/[prosjektId]', { prosjektId: encodeURIComponent(liste[0].id) }), {
-          replace: true,
-        });
+        await goto(lenke(liste[0]), { replace: true });
         return;
       }
       prosjekter = liste;

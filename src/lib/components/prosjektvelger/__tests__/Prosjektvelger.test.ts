@@ -114,6 +114,19 @@ describe('prosjektvelgeren', () => {
     expect(screen.getByRole('link', { name: 'Aker brygge' }).querySelector('.under')).toBeNull();
   });
 
+  it('#2966: en prosjekt-ID med tegn som må kodes, gir samme lenke i listen og ved Enter', async () => {
+    const spesiell = prosjekt('p #1?', 'Spesielt prosjekt');
+    await aapne([...ATTE.slice(0, 7), spesiell]);
+    expect(screen.getByRole('link', { name: 'Spesielt prosjekt' })).toHaveAttribute(
+      'href',
+      '/p%20%231%3F'
+    );
+    const sok = screen.getByRole('searchbox', { name: 'Søk i prosjekter' });
+    await fireEvent.input(sok, { target: { value: 'spesielt' } });
+    await fireEvent.keyDown(sok, { key: 'Enter' });
+    expect(goto).toHaveBeenCalledWith('/p%20%231%3F');
+  });
+
   it('#2966 valg 8: uten avsluttede prosjekter står ingen overskrift for dem', async () => {
     await aapne(SJU.filter((p) => p.is_active));
     expect(screen.queryByRole('heading', { name: 'Avsluttede' })).toBeNull();
