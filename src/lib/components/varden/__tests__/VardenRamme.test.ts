@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
@@ -256,6 +257,33 @@ describe('Varden med brukerforløpet BF-01', () => {
       })
     ).toBeNull();
     vi.unstubAllGlobals();
+  });
+
+  it('#2994: i de vannrette fanene under 861 px heter den første fanen «Forholdet», og navnet, prikken og pennen står på én linje fra 375 px', async () => {
+    aapne('bh-har-mottatt-vederlagskravet');
+    const panelet = within(
+      await screen.findByRole('navigation', { name: 'Forholdet og kravene i saken' })
+    );
+    const forholdet = within(panelet.getByRole('list', { name: 'Kontraktsforhold' })).getByRole(
+      'button'
+    );
+    expect(forholdet).toHaveClass('forholdet');
+    expect(forholdet.querySelector('.navn')?.textContent).toBe(
+      'Manglende medvirkning eller leveranser fra byggherren'
+    );
+    expect(forholdet.querySelector('.kortnavn')?.textContent).toBe('Forholdet');
+    // Media-spørringene leses av stilen, fordi jsdom ikke regner ut dem.
+    const stil = readFileSync('src/lib/components/varden/Vardensak.svelte', 'utf8');
+    const blokk = (start: string) => {
+      const fra = stil.indexOf(start);
+      return stil.slice(fra, stil.indexOf('\n  }\n', fra));
+    };
+    expect(blokk('@media (max-width: 860px) {\n    /* «Saker»')).toMatch(
+      /\.forholdet \.navn \{\s*display: none;\s*\}\s*\.forholdet \.kortnavn \{\s*display: block;/
+    );
+    expect(blokk('@media (min-width: 375px) and (max-width: 860px) {')).toMatch(
+      /\.sporene \.valg \{\s*flex-wrap: nowrap;/
+    );
   });
 
   const aapneSaken = async (prosjekter: string | null) => {

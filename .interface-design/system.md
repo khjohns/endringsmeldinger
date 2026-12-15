@@ -168,8 +168,11 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   navnet. Plassen står også uten uleste, så navnet og streken under står stille når siste
   uleste brev leses. Antallet («1 ulest») står for skjermleseren. Merket «Utkast» står usynlig i
   den valgte fanen, med plassen holdt av. Under 861 px er merket en penn i `--draft` med navnet
-  «Utkast». Ved forstørret tekst kan innholdet i fanen brytes. Under 560 px har fanene de korte navnene fra brevtråden: «Forholdet»,
-  «Vederlaget» og «Fristen».
+  «Utkast». Den første fanen heter «Forholdet» i alle bredder med vannrette faner, og det konkrete
+  forholdet står i panelet som står (#2994). Fra 375 til 860 px står navnet, prikken og pennen alltid
+  på én linje, så prikken og pennen aldri står alene under navnet; pennen kan gå inn i polstringen
+  til høyre. Under 375 px og ved forstørret tekst kan innholdet i fanen brytes. Under 561 px har
+  fanene de korte navnene fra brevtråden: «Forholdet», «Vederlaget» og «Fristen».
 - **Overskriftene i saken**: sakens tittel er `h1`, i omslaget eller i raden under topplinja når
   panelet er felt inn. Siden for sporet er `h2`, tråden `h3` og radene i tråden `h4` (#1908).
 - **To kolonner i saken.** Over 1180 px står brevet til høyre for brevtråden.

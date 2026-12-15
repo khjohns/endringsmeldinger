@@ -1707,6 +1707,7 @@
   <button
     type="button"
     class="valg {sportilstand(l.kode)}"
+    class:forholdet={s === 'forhold'}
     aria-current={valgt === s ? 'page' : undefined}
     onclick={() => velgSpor(s)}
   >
@@ -1732,7 +1733,7 @@
 <!-- Før sendingen er sporene ikke valg ennå, og kravene har ingen status (U-13 i BF-05). -->
 {#snippet sporFoerSendingen(s: Spor)}
   {#if s === 'forhold'}
-    <div class="valg utenhandling aapent" aria-current="page">
+    <div class="valg utenhandling aapent forholdet" aria-current="page">
       <span class="navn" class:ikkevalgt={!iSkjemaet.forhold}
         >{iSkjemaet.forhold ?? SPORNAVN.forhold}</span
       >
@@ -2522,13 +2523,15 @@
     .gruppe + .gruppe {
       border-left: var(--rule-subtle);
     }
-  }
-  @media (max-width: 560px) {
-    .navn {
+    /* Den første fanen heter «Forholdet» i alle bredder med vannrette faner, som i raden der
+       panelet er felt inn. Det konkrete forholdet står i panelet som står (#2994). */
+    .forholdet .navn {
       display: none;
     }
-    .kortnavn {
+    .forholdet .kortnavn {
       display: block;
+    }
+    .kortnavn {
       font-size: 14px;
       line-height: 1.35;
     }
@@ -2547,6 +2550,24 @@
     .valg[aria-current='page'] .kortnavn {
       color: var(--ink);
       font-weight: 600;
+    }
+  }
+  /* Navnet, prikken og pennen står på én linje, så prikken og pennen aldri står alene under
+     navnet. Pennen kan gå inn i polstringen til høyre. Under 375 px får fanen bryte (#2994). */
+  @media (min-width: 375px) and (max-width: 860px) {
+    .sporene .valg {
+      flex-wrap: nowrap;
+    }
+    .sporene :is(.navn, .kortnavn) {
+      flex-shrink: 0;
+    }
+  }
+  @media (max-width: 560px) {
+    .navn {
+      display: none;
+    }
+    .kortnavn {
+      display: block;
     }
     .arbeid,
     .laster {
