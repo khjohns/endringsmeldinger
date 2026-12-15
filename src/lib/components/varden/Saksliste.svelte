@@ -350,7 +350,7 @@
     background: var(--canvas);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.5;
     font-variant-numeric: tabular-nums;
   }
@@ -368,7 +368,7 @@
     gap: var(--spacing-3) var(--spacing-6);
   }
   h1 {
-    font-size: 32px;
+    font-size: 27px;
     font-weight: 700;
     letter-spacing: var(--sperring-24);
     line-height: 1.25;
@@ -476,18 +476,18 @@
   }
   .spor-kort h2 {
     color: var(--ink-3);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 400;
   }
   .spor-kort .hv {
-    font-size: 25px;
+    font-size: 24px;
     font-weight: 700;
     letter-spacing: -0.5px;
     line-height: 1.45;
   }
   .spor-kort .hm {
     color: var(--ink-3);
-    font-size: 13px;
+    font-size: 12px;
   }
   .kort {
     overflow: hidden;
@@ -537,7 +537,7 @@
     align-items: center;
     gap: var(--spacing-2);
     color: var(--ink-3);
-    font-size: 13px;
+    font-size: 12px;
     white-space: nowrap;
   }
   select {
@@ -602,7 +602,7 @@
     padding-block: 11px;
     background: var(--surface-inset);
     color: var(--ink-3);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 500;
   }
   .rad > :nth-child(2),
@@ -619,7 +619,7 @@
   .tittel {
     display: block;
     color: var(--ink);
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 500;
     text-decoration: none;
   }
@@ -640,7 +640,7 @@
   .dato {
     display: block;
     color: var(--ink-3);
-    font-size: 13px;
+    font-size: 12px;
   }
   .merker {
     display: flex;
@@ -671,10 +671,11 @@
   .merknad {
     display: block;
   }
+  /* En virkning og en opplysning som mangler står i 14 px i `--ink-2` (system.md, #2703). */
   .uten,
   .merknad {
-    color: var(--ink-3);
-    font-size: 13px;
+    color: var(--ink-2);
+    font-size: 14px;
   }
   .kolonnenavn {
     position: absolute;
@@ -694,7 +695,7 @@
     padding: 13px 24px;
     border-top: var(--rule);
     color: var(--ink-3);
-    font-size: 13px;
+    font-size: 12px;
   }
   .tilstand {
     display: flex;
@@ -707,7 +708,7 @@
   }
   .tilstand h2 {
     color: var(--ink);
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 700;
   }
   .tomtittel {
@@ -717,7 +718,7 @@
     font-weight: 500;
   }
   .tilstand .detaljer {
-    font-size: 13px;
+    font-size: 12px;
   }
   .ny:focus-visible,
   .faner button:focus-visible {
@@ -757,7 +758,7 @@
       margin: 22px auto;
     }
     h1 {
-      font-size: 26px;
+      font-size: 24px;
     }
     .ny {
       padding: 0 13px;
@@ -795,7 +796,7 @@
       line-height: 1.3;
     }
     .spor-kort .hv {
-      font-size: 19px;
+      font-size: 18px;
     }
     .verktoy {
       display: grid;
@@ -902,7 +903,7 @@
       font-size: 16px;
     }
     .spor-kort .hm {
-      font-size: 11px;
+      font-size: 12px;
     }
     .noekkel {
       padding: 9px;
