@@ -63,15 +63,15 @@ describe('Sakslisten i Varden', () => {
     expect(
       within(fanene()).getByRole('button', { name: /Krav om endringsordre/ }).textContent
     ).toContain('1');
-    expect(screen.getByText('2 saker har en sakstype sakslisten ikke viser.')).toBeTruthy();
+    expect(screen.getByText('2 saker til har en sakstype ingen av fanene viser.')).toBeTruthy();
     cleanup();
     vis({
       saker: [lagSakslinje({ sak_id: 'A' }), lagSakslinje({ sak_id: 'B', sakstype: 'standard' })],
     });
-    expect(screen.getByText('1 sak har en sakstype sakslisten ikke viser.')).toBeTruthy();
+    expect(screen.getByText('1 sak til har en sakstype ingen av fanene viser.')).toBeTruthy();
     cleanup();
     vis();
-    expect(screen.queryByText(/sakstype sakslisten ikke viser/)).toBeNull();
+    expect(screen.queryByText(/ingen av fanene viser/)).toBeNull();
   });
 
   it('valget av EO avgrenser lista og viser den tomme tilstanden til EO-saken er bygget (#1423)', async () => {

@@ -333,10 +333,10 @@
         {/if}
         {#if !ingenTreff}<p class="telling">{telling}</p>{/if}
       {/if}
+      {#if !laster && !feil && utenFane > 0}
+        <p class="utenfor">{SAKSLISTE.utenFane(utenFane)}</p>
+      {/if}
     </section>
-    {#if !laster && !feil && utenFane > 0}
-      <p class="utenfor">{SAKSLISTE.utenFane(utenFane)}</p>
-    {/if}
   </main>
 </div>
 
@@ -693,7 +693,8 @@
     color: var(--ink-2);
   }
   .utenfor {
-    margin-top: var(--spacing-3);
+    padding: 13px 24px;
+    border-top: var(--rule);
     color: var(--ink-2);
     font-size: 14px;
   }
@@ -894,7 +895,8 @@
     .dato {
       font-size: 12px;
     }
-    .telling {
+    .telling,
+    .utenfor {
       padding-inline: 16px;
     }
   }
