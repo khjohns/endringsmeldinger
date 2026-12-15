@@ -27,7 +27,7 @@
 
 <div class="page">
   <div class="container">
-    <h1 class="title">Endringsmeldinger</h1>
+    <h1 class="title">Solfar</h1>
     <p class="subtitle">Velg prosjekt</p>
 
     {#if loading}

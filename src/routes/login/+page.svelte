@@ -3,7 +3,7 @@
   import { resolve } from '$app/paths';
   import { loginUrl } from '#lib/api/auth.ts';
   import Button from '#lib/components/primitives/Button.svelte';
-  import { OM_VARDEN_STI } from '#lib/components/om-varden/sti.ts';
+  import { OM_SOLFAR_STI } from '#lib/components/om-varden/sti.ts';
 
   let leaving = $state(false);
   function login() {
@@ -12,18 +12,18 @@
   }
 </script>
 
-<svelte:head><title>Logg inn – Endringsmeldinger</title></svelte:head>
+<svelte:head><title>Logg inn – Solfar</title></svelte:head>
 
 <main class="login-page">
   <section aria-labelledby="login-title">
-    <p class="eyebrow">ENDRINGSMELDINGER</p>
+    <p class="ordmerke">Solfar</p>
     <h1 id="login-title">Logg inn</h1>
     <p>Bruk Catenda-kontoen din for å åpne prosjektene du er medlem av.</p>
     {#if page.url.searchParams.has('error')}
       <p class="error" role="alert">Innloggingen kunne ikke fullføres. Prøv igjen.</p>
     {/if}
     <Button onclick={login} loading={leaving}>Logg inn med Catenda</Button>
-    <p class="fot"><a href={resolve(OM_VARDEN_STI)}>Om Varden</a></p>
+    <p class="fot"><a href={resolve(OM_SOLFAR_STI)}>Om Solfar</a></p>
   </section>
 </main>
 
@@ -44,10 +44,11 @@
     border-radius: var(--radius-md);
     background: var(--color-felt);
   }
-  .eyebrow {
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    color: var(--color-ink-muted);
+  .ordmerke {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--color-ink);
   }
   h1 {
     font-size: 24px;

@@ -71,6 +71,17 @@ describe('spørsmålene i svaret bare på varslene i vederlagskravet, lest av kj
     );
   });
 
+  it('fastholder dagens skille: en rettidighet som verken er true eller false, er ugyldig og ikke ubesvart, i laget og i avvisningen (#2821, KE-16 i #2867)', () => {
+    const { s, krav, p1 } = medVederlagskravet();
+    const ugyldig = [{ gjelder: p1, varslet_i_tide: 'ja' }];
+    const lag = laget(s, krav, ugyldig);
+    expect(lag.ugyldig).toEqual([{ spoersmaal: 'varslet_i_tide', gjelder: p1 }]);
+    expect(lag.ubesvart).toEqual([]);
+    expect(s.avvisning('BH', { type: 'brev', svar: [utkastet(krav, ugyldig)] })?.regel).toBe(
+      'UGYLDIG_VURDERING'
+    );
+  });
+
   it('det som mangler i to poster, står for begge, i laget og i avvisningen', () => {
     const { s, krav, p1, p2 } = medVederlagskravet();
     const begge = [{ gjelder: p1 }, { gjelder: p2, varslet_i_tide: false }];
