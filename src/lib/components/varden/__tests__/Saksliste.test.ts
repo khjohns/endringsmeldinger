@@ -546,11 +546,12 @@ describe('Sakslisten i Varden', () => {
     expect(within(rad('Uten')).queryByText(/Inngår i/)).toBeNull();
   });
 
-  it('TE ser «Nytt krav om endringsordre» til skjemaet, BH ser den ikke, og «Ny endringsordre» står ikke (KT-U10, #1450 punkt 7–8)', () => {
+  it('TE ser «Nytt krav om endringsordre» til skjemaet ved overskriften «Saker» og ikke i topplinja, BH ser den ikke, og «Ny endringsordre» står ikke (KT-U10, #1450 punkt 7–8, #2992)', () => {
     vis({ part: 'TE' });
-    expect(
-      screen.getByRole('link', { name: 'Nytt krav om endringsordre' }).getAttribute('href')
-    ).toBe('/p1/ny');
+    const lenke = screen.getByRole('link', { name: 'Nytt krav om endringsordre' });
+    expect(lenke.getAttribute('href')).toBe('/p1/ny');
+    expect(lenke.closest('.hode')?.querySelector('h1')?.textContent).toBe('Saker');
+    expect(lenke.closest('nav[aria-label="Solfar"]')).toBeNull();
     cleanup();
 
     for (const part of ['BH', null] as const) {

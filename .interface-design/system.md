@@ -58,12 +58,28 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   - **Faviconet** er symbolet i gyllent på mørkegrønt.
   - **Topplinja er lik på alle sidene med innlogging** (`toppen/Topplinje.svelte`): prosjektvelgeren,
     sakslisten, saken, «Ny sak» og skjemaene. Den har kombinasjonsmerket, en loddrett skillelinje og
-    prosjektnavnet med en pil som går til prosjektvelgeren, og brukermenyen til høyre (#2966,
-    #2967 valg 2, #2987). Prosjektvelgeren har ikke prosjektnavn. Har brukeren ett prosjekt, står
-    navnet uten pil og er ikke en lenke. I saken står topplinja over arbeidsflaten, og under
+    prosjektnavnet med `ArrowLeftRight` som går til prosjektvelgeren, og brukermenyen til høyre
+    (#2966, #2967 valg 2, #2987, #2992). Den er 60 px høy, med en nedre kant på 1 px. Prosjektvelgeren
+    har ikke prosjektnavn. Har brukeren ett prosjekt, står navnet uten pil og er ikke en lenke. I saken står topplinja over arbeidsflaten, og under
     861 px over panelet, og kanten følger arbeidet («Én venstreakse i arbeidet»).
-  - **Lenken «Saker»** med pil mot venstre står over sakstittelen i saken og i «Ny sak», og går
-    til sakslisten (#2987 valg 3, oppdragsgiver 15.12).
+  - **Lenken «Saker»** med `ArrowLeft` står foran sakstittelen i saken og i «Ny sak», og går
+    til sakslisten (#2987 valg 3, oppdragsgiver 15.12, #2992).
+  - **Navigasjonsikonene** følger funksjonen (#2992), i 16 px fra `lucide-svelte`:
+
+    | Funksjon | Ikon |
+    | --- | --- |
+    | Tilbake til en annen visning | `ArrowLeft` |
+    | Videre til neste steg | `ArrowRight` |
+    | Bla mellom elementer, som brevene | `ChevronLeft` / `ChevronRight` |
+    | Åpne meny eller utvide innhold | `ChevronDown` |
+    | Bytte prosjekt via egen side | `ArrowLeftRight` |
+
+    En rad som åpner en sak eller et skjema, som i sakslisten og «Brevtyper», og «Åpne» og
+    «Fortsett», har `ArrowRight`. Et utvidbart innhold (`Fold`, «Varsler og datoer») viser `ChevronRight` mens det er lukket og
+    `ChevronDown` når det er åpent. Søketreffene i brevtråden blas med `ChevronUp` og `ChevronDown`.
+    Lenkene tilbake, som «Saker», «Tilbake til saken» og «Tilbake til utkastet», er
+    `Tilbakelenke`: ikonet 6 px foran teksten i `--ink-2`, `--ink` og understrek ved pekeren, og
+    fokusringen i `--control-focus`.
 - **Hver farge betyr én ting:**
   - `--brand` er handling: primærknappen og valgt svar. Valgt svar har også flaten
     `--surface-selected`. I panelet til venstre markeres valgt spor med en strek i `--brand` og
@@ -106,14 +122,19 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   og under det akseptfristen, et innlegg etter siste brev, de uleste og merket «Utkast». Ved
   partene står en ring som nøkkel mot ringene i brevtråden: åpen for totalentreprenøren og fylt
   for byggherren. Forkortelsene står bare i ringene. Topplinja står over arbeidsflaten, med
-  handlingene som gjelder hele saken foran brukermenyen. Arbeidet i sporet begynner rett under.
+  lenken til saken i Catenda foran brukermenyen når saken har den. Arbeidet i sporet begynner
+  rett under.
 - **Panelet står fra 1900 px** på sidene for saken, også i skjemaene og når brevet leses ved siden
   av, så det ikke hopper når parten bytter mellom oversikten og et skjema. Fra 1181 til 1899 px
   er det felt inn: under topplinja står en rad med lenken «Saker», saksnummeret og sakens tittel på
   én linje, og sporene i en rad under den, med merket «Utkast» (U-16 i
-  [BF-44](../docs/domenetabell/brukerforlop/BF-44.md#u-16), #1899). Under 860 px står panelet over
-  arbeidet, og sporene står som tre like faner uten rulling, med bare navnet, de uleste og
-  merket «Utkast». Under 560 px har fanene de korte navnene fra brevtråden: «Forholdet»,
+  [BF-44](../docs/domenetabell/brukerforlop/BF-44.md#u-16), #1899). De to radene er én flate i
+  `--surface` uten strek mellom seg, og streken under den valgte fanen ligger på skillelinja under
+  dem (#2992). Saksnummeret står 24 px etter «Saker» i 14 px medium i `--ink-3`, og tittelen 8 px
+  etter det i 16 px halvfet. En lang tittel brytes. Med én tittellinje er topplinja, raden for
+  saken og fanene 60 + 48 + 44 px. Under 860 px står panelet over
+  arbeidet, med «Saker» og saksnummeret på én linje og tittelen under, og sporene står som tre
+  like faner uten rulling, med bare navnet, de uleste og merket «Utkast». Under 560 px har fanene de korte navnene fra brevtråden: «Forholdet»,
   «Vederlaget» og «Fristen».
 - **Overskriftene i saken**: sakens tittel er `h1`, i omslaget eller i raden under topplinja når
   panelet er felt inn. Siden for sporet er `h2`, tråden `h3` og radene i tråden `h4` (#1908).
@@ -878,9 +899,9 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   Under navnet står det løsningen vet om sporet: om et svar er registrert eller godtatt, og siste
   brev eller akseptfristen, som i panel B. Betegnelsen står på siden for sporet (#1631).
 - **Topplinja** er den fra sakslisten (#2987), med brukermenyen med initialene og navnet. Rollen
-  står ikke der (#1631). Lenkene som gjelder hele prosjektet,
-  «Nytt krav om endringsordre» for TE og «Ny endringsordre» for BH, står i topplinja ved
-  «Åpne saken i Catenda», ikke i panelet (oppdragsgiver 13.11: «topplinja»).
+  står ikke der (#1631). «Nytt krav om endringsordre» står bare ved overskriften «Saker» i
+  sakslisten, for TE, og ikke i topplinja, heller ikke i saken, skjemaene og brevkontrollen
+  (#2992, i stedet for oppdragsgiver 13.11: «topplinja»).
 - **En melding om prøven**, som at et svar ikke kan gis i Varden, har en kant i
   blekk (`--ink`) på `--surface-inset`, uten ikon («En feil har én form»). Den er ikke gul, fordi gult betyr utkast, og
   ikke rød, fordi den ikke er en feil.

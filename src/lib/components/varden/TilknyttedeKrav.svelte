@@ -9,7 +9,7 @@
   import type { Spor } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { dager, kroner } from '#kjerne/frosset/tekst.ts';
-  import { ChevronRight } from 'lucide-svelte';
+  import { ArrowRight } from 'lucide-svelte';
   import Fold from './Fold.svelte';
   import Knapp from './Knapp.svelte';
   import {
@@ -183,7 +183,7 @@
                     variant="lenke"
                     aria-label={FORHOLDET.aapneNavn(k.spor)}
                     onclick={() => onspor(k.spor)}
-                    >{FORHOLDET.aapne}<ChevronRight size={16} aria-hidden="true" /></Knapp
+                    >{FORHOLDET.aapne}<ArrowRight size={16} aria-hidden="true" /></Knapp
                   >{/if}
               </div>
               {#if k.krevd}

@@ -26,7 +26,6 @@
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Betegnelse } from '#kjerne/utledning/visning.ts';
   import { page } from '$app/state';
-  import { ChevronLeft, Plus } from 'lucide-svelte';
   import { arbeidshistorikk } from './arbeidshistorikk.svelte';
   import { tick, untrack, type Snippet } from 'svelte';
   import { medietreff } from './medie.svelte';
@@ -56,6 +55,7 @@
   import Sporlesing from './Sporlesing.svelte';
   import Vardenskall from './Vardenskall.svelte';
   import TilSakslisten from './TilSakslisten.svelte';
+  import Tilbakelenke from './Tilbakelenke.svelte';
   import Vederlagssvar from './Vederlagssvar.svelte';
   import Varselsvar from './Varselsvar.svelte';
   import Varslenesvar from './Varslenesvar.svelte';
@@ -585,6 +585,7 @@
       : kode === 'enige' || kode === 'trukket' || kode === 'paalegg_frafalt'
         ? 'avklart'
         : 'aapent';
+  const catendalenke = $derived(nySak ? null : (kjernesak.sak?.catenda_lenke ?? null));
   const parter = $derived(
     (['TE', 'BH'] as const).flatMap((part) =>
       kontraktsrader(kontrakten, [part === 'TE' ? 'entreprenoer' : 'byggherre']).map(
@@ -592,7 +593,6 @@
       )
     )
   );
-  const partensLenke = $derived(kjernesak.part === 'TE' ? (nySakLenke ?? null) : null);
 
   // Svarutkastet i sporet er sendt eller forkastet.
   function tomtUtkast(s: Spor) {
@@ -1775,8 +1775,18 @@
   </nav>
 {/snippet}
 
+<!-- Saken i Catenda, uten kommentarene fra Catenda til #1627 er avgjort (U-15 i BF-44). Uten
+     lenken får topplinja ingen rad for den (#2992). -->
+{#snippet iCatenda()}
+  <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- lenken går ut av appen -->
+  <a class="topplenke" href={catendalenke} target="_blank" rel="noopener"
+    >{SAKEN.iCatenda}<span class="visually-hidden">{FORHOLDET.nyFane}</span></a
+  >
+{/snippet}
+
 <Vardenskall
   prosjekt={prosjektet}
+  topplinje={catendalenke ? iCatenda : undefined}
   {saksliste}
   {sakskode}
   {bruker}
@@ -1790,21 +1800,6 @@
   panelnavn={sakskode ? SAKEN.saksoversikt(sakskode) : undefined}
   sakstittel={nySak ? null : (kjernesak.saksbilde?.tittel ?? null)}
 >
-  {#snippet topplinje()}
-    {#if partensLenke && !nySak}
-      <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
-      <a class="topplenke" href={partensLenke}
-        ><Plus size={16} aria-hidden="true" />{SAKEN.nyttKrav}</a
-      >
-    {/if}
-    {#if kjernesak.sak?.catenda_lenke && !nySak}
-      <!-- Saken i Catenda, uten kommentarene fra Catenda til #1627 er avgjort (U-15 i BF-44). -->
-      <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- lenken går ut av appen -->
-      <a class="topplenke" href={kjernesak.sak.catenda_lenke} target="_blank" rel="noopener"
-        >{SAKEN.iCatenda}<span class="visually-hidden">{FORHOLDET.nyFane}</span></a
-      >
-    {/if}
-  {/snippet}
   {#snippet panel()}
     {#if nySak}
       {@const tittel = iSkjemaet.tittel.trim()}
@@ -1896,14 +1891,13 @@
         {@const neste = kontroll?.tilbake ?? { art: 'les' }}
         {@const maal = kontroll ? kontroll.tilbakeTil : SAKSDELEN[valgt]}
         <p class="tilbake">
-          <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- samme rute, nytt arbeidstrinn -->
-          <a
+          <Tilbakelenke
             href={page.url?.href ?? '#'}
             onclick={(e) => {
               e.preventDefault();
               kjernesak.fjernFeil();
               tilbakeTil(neste);
-            }}><ChevronLeft size={16} aria-hidden="true" />{BREVKONTROLL.tilbake(maal)}</a
+            }}>{BREVKONTROLL.tilbake(maal)}</Tilbakelenke
           >
         </p>
       {/if}
@@ -2048,10 +2042,9 @@
   }
   .kode {
     color: var(--ink-3);
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 14px;
+    font-weight: 500;
     line-height: 1.3;
-    letter-spacing: 0.04em;
     font-variant-numeric: tabular-nums;
   }
   .merknad {
@@ -2192,13 +2185,6 @@
   .valg[aria-current='page'] .brevet {
     color: var(--ink-2);
   }
-  .topplenke:has(:global(svg)) {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-2);
-    min-height: 36px;
-    text-decoration: none;
-  }
   .topplenke {
     color: var(--ink);
     font-weight: 500;
@@ -2224,7 +2210,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-2);
-    padding: 13px 0;
+    padding: 10px 0;
     border: 0;
     border-bottom: 3px solid transparent;
     background: none;
@@ -2282,18 +2268,6 @@
   }
   .tilbake {
     margin-bottom: var(--spacing-3);
-  }
-  .tilbake a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    gap: var(--spacing-1);
-    color: var(--ink);
-    text-underline-offset: 3px;
-  }
-  .tilbake a:focus-visible {
-    outline: 2px solid var(--control-focus);
-    outline-offset: 2px;
   }
   .arbeid {
     min-width: 0;
@@ -2375,8 +2349,20 @@
      uleste og merket «Utkast» står, som i topplinja der panelet er felt inn. Partene og
      betegnelsen står i saken og i sporet. */
   @media (max-width: 860px) {
+    /* «Saker» og saksnummeret på én linje, med tittelen under (#2992). */
     .omslag {
-      padding: var(--spacing-3) var(--spacing-4);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: var(--spacing-6);
+      padding: var(--spacing-1) var(--spacing-4) var(--spacing-3);
+    }
+    .omslag .sakstittel,
+    .omslag .merknad {
+      flex-basis: 100%;
+    }
+    .kode + .sakstittel {
+      margin-top: 0;
     }
     .parter,
     .merknad,
