@@ -3869,6 +3869,9 @@
           "beskrivelse": "Ingen sak finnes. TE fyller ut skjemaet for ny sak.",
           "versjon": 0,
           "forstaaelse": [
+            "TE kan sende påberopelsen alene eller velge varsler om vederlagsjustering og fristforlengelse i samme brev. TE finner veien til kravene i saken etter opprettelsen.",
+            "TE ser når et valgt varsel også teller som varsel om vederlagsjustering, og kan velge et uttrykkelig varsel selv ved endring.",
+            "TE ser hvert valgt varsel i brevet. Avvises ett, forstår TE at ingenting er sendt og kan rette feilen uten å fylle ut skjemaet på nytt.",
             "TE velger forholdet blant kontraktens forhold, gruppert med kontraktens henvisning, uten ordene «grunnlag», «hovedkategori» eller «underkategori».",
             "TE forstår før sending at forholdet står fast etter sendingen, og at et annet forhold betyr en ny sak.",
             "TE forstår hvilken dato skjemaet spør etter: datoen pålegget ble mottatt, eller datoen TE ble klar over forholdet.",

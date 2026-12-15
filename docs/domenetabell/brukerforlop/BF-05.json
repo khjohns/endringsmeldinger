@@ -468,6 +468,26 @@
       ],
       "forstaaelse": [
         {
+          "tekst": "TE kan sende påberopelsen alene eller velge varsler om vederlagsjustering og fristforlengelse i samme brev. TE finner veien til kravene i saken etter opprettelsen.",
+          "kilde": [
+            "VS-U123"
+          ]
+        },
+        {
+          "tekst": "TE ser når et valgt varsel også teller som varsel om vederlagsjustering, og kan velge et uttrykkelig varsel selv ved endring.",
+          "kilde": [
+            "VS-U98",
+            "VS-U123"
+          ]
+        },
+        {
+          "tekst": "TE ser hvert valgt varsel i brevet. Avvises ett, forstår TE at ingenting er sendt og kan rette feilen uten å fylle ut skjemaet på nytt.",
+          "kilde": [
+            "VS-U123",
+            "VS-U124"
+          ]
+        },
+        {
           "tekst": "TE velger forholdet blant kontraktens forhold, gruppert med kontraktens henvisning, uten ordene «grunnlag», «hovedkategori» eller «underkategori».",
           "kilde": [
             "KT-U10",
