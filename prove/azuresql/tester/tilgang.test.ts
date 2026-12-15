@@ -302,7 +302,7 @@ describe.skipIf(!AKTIV)('tilgang i T-SQL', () => {
             'opprett_sak',
             (r) =>
               r()
-                .input('sakstype', sql.NVarChar(40), 'standard')
+                .input('sakstype', sql.NVarChar(40), 'krav_om_endringsordre')
                 .output('sak_id', sql.NVarChar(36))
                 .execute('koe_api.opprett_sak'),
           ],
@@ -421,7 +421,7 @@ describe.skipIf(!AKTIV)('tilgang i T-SQL', () => {
                 .input('oppretter', sql.NVarChar(36), oppretter)
                 .query(
                   `INSERT koe.sak_metadata (sak_id, prosjekt_id, sakstype, created_by)
-                   VALUES (@sak, @prosjekt, N'standard', @oppretter)`
+                   VALUES (@sak, @prosjekt, N'krav_om_endringsordre', @oppretter)`
                 ),
             { foerCommit: async () => Promise.reject(new Tilbakerull()) }
           )
@@ -435,7 +435,7 @@ describe.skipIf(!AKTIV)('tilgang i T-SQL', () => {
       const n = await feilFra(
         o.runtime
           .request()
-          .input('sakstype', sql.NVarChar(40), 'standard')
+          .input('sakstype', sql.NVarChar(40), 'krav_om_endringsordre')
           .output('sak_id', sql.NVarChar(36))
           .execute('koe_api.opprett_sak')
       );

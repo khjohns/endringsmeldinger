@@ -335,7 +335,7 @@ export async function opprettKjernesak(
     side: 'TE' as const,
     team: catendaId(prosjekt.teTeam)!,
   };
-  const data = { sakstittel: 'Skiva', sakstype: 'standard' };
+  const data = { sakstittel: 'Skiva', sakstype: 'krav_om_endringsordre' };
   if (format !== null) {
     const vurdert = opprettelse({ type: 'opprett_sak', sakstittel: data.sakstittel }, 'TE');
     if (!vurdert.godtatt) throw new Error(vurdert.avvisning.melding);
@@ -354,7 +354,7 @@ export async function opprettKjernesak(
     await settInn(r, 'sak_metadata', {
       sak_id: sakId,
       prosjekt_id: prosjekt.id,
-      sakstype: 'standard',
+      sakstype: 'krav_om_endringsordre',
       created_by: te.id,
     });
     await settInn(r, 'hendelse', {

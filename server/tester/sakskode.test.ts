@@ -120,7 +120,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sakens kode og løpenummer (#1497)', () 
         .input(
           'data',
           sql.NVarChar(sql.MAX),
-          JSON.stringify({ sakstittel: 'EO', sakstype: 'standard' })
+          JSON.stringify({ sakstittel: 'EO', sakstype: 'krav_om_endringsordre' })
         )
         .input('kommando_id', sql.NVarChar(4000), randomUUID())
         .input('kommando_sha256', sql.NVarChar(4000), heks())

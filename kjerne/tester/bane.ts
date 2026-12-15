@@ -56,7 +56,7 @@ export function minnebane({
       aktor_team_id: null,
       refererer_til_event_id: null,
       format: 1,
-      data: { sakstittel, sakstype: 'standard' },
+      data: { sakstittel, sakstype: 'krav_om_endringsordre' },
     },
   ];
   return {

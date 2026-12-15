@@ -15,7 +15,7 @@ import {
   TEKST,
   tekstSomIkkeKanLagres,
 } from '../format/skjema.ts';
-import { avvis, type Avvisning, type Part } from '../typer.ts';
+import { avvis, KRAV_OM_ENDRINGSORDRE, type Avvisning, type Part } from '../typer.ts';
 
 export interface Opprettelse {
   type: 'opprett_sak';
@@ -23,7 +23,11 @@ export interface Opprettelse {
 }
 
 export type Opprettelsesutfall =
-  | { godtatt: true; format: number; data: { sakstittel: string; sakstype: 'standard' } }
+  | {
+      godtatt: true;
+      format: number;
+      data: { sakstittel: string; sakstype: typeof KRAV_OM_ENDRINGSORDRE };
+    }
   | { godtatt: false; feil: 'UGYLDIG_FORM' | 'REGELBRUDD'; avvisning: Avvisning };
 
 const SKJEMA = objekt({ type: { const: 'opprett_sak' }, sakstittel: TEKST }, [
@@ -55,7 +59,7 @@ export function opprettelse(kommando: unknown, part: Part): Opprettelsesutfall {
       feil: 'REGELBRUDD',
       avvisning: avvis('FEIL_PART', 'Bare totalentreprenøren kan opprette en KOE-sak.'),
     };
-  const data = { sakstittel: k.sakstittel.trim(), sakstype: 'standard' as const };
+  const data = { sakstittel: k.sakstittel.trim(), sakstype: KRAV_OM_ENDRINGSORDRE };
   // Kjernen må forstå det den selv skriver (MM-U2).
   const ikkeForstaatt = feilI(data, SAK_OPPRETTET);
   if (ikkeForstaatt.length)

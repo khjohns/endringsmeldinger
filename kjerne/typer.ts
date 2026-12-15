@@ -10,6 +10,9 @@ import type { Fristresultat, Forholdsresultat, Vederlagsresultat } from './regle
 export type Spor = 'forhold' | 'vederlag' | 'frist';
 export type Part = 'TE' | 'BH';
 
+/** Sakstypen for en KOE-sak, den eneste kjernen kan (KT-U12, arbeidsvalget 15.12 i #2996). */
+export const KRAV_OM_ENDRINGSORDRE = 'krav_om_endringsordre' as const;
+
 /**
  * Sakens kode i kontrakten og løpenummeret for koden i prosjektet (LV-U44, LV-U46): koden
  * saken har, eller den sakens første brev fra løsningen gir den. Lagret i sakens metadata.

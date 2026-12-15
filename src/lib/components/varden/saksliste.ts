@@ -11,6 +11,7 @@ import {
 } from '#kjerne/format/koder.ts';
 import { dager, kroner } from '#kjerne/frosset/tekst.ts';
 import { kalenderdag } from '#kjerne/format/leser.ts';
+import { KRAV_OM_ENDRINGSORDRE } from '#kjerne/typer.ts';
 import { beloep, NULL_OERE, tilTall } from '#kjerne/regler/beloep.ts';
 import { getKontraktsforholdLabel } from '#lib/constants/categories.ts';
 import { FORHOLDENE, type Utfylling } from './nysak';
@@ -21,10 +22,9 @@ export type Fane = 'koe' | 'eo';
 export const FANENE: Fane[] = ['koe', 'eo'];
 
 /**
- * Sakstypen i `sak_metadata`. KOE-saken opprettes som `standard` (`kjerne/kommandoer/opprettelse.ts`).
- * EO-saken finnes ikke ennå (#1423); navnet `endringsordre` er en antakelse til den er bygget.
+ * Sakstypen i `sak_metadata` (`koe.sakstyper`). EO-saken finnes ikke ennå (#1423).
  */
-const SAKSTYPE: Record<string, Fane> = { standard: 'koe', endringsordre: 'eo' };
+const SAKSTYPE: Record<string, Fane> = { [KRAV_OM_ENDRINGSORDRE]: 'koe', endringsordre: 'eo' };
 
 export const fanen = (linje: Sakslinje): Fane | null => SAKSTYPE[linje.sakstype] ?? null;
 

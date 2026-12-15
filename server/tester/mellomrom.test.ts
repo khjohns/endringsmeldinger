@@ -20,6 +20,7 @@ import {
   type Rad,
   settInn,
 } from './sqlserver_migrert.ts';
+import { KRAV_OM_ENDRINGSORDRE } from '../../kjerne/typer.ts';
 import { sql, SQLSERVER_TILKOBLING, type Testbase } from './sqlserver.ts';
 
 const CHECK_BRUDD = 547;
@@ -653,9 +654,7 @@ function hendelsesnavn(sti: string): string[] {
  */
 const KJENTE_VERDIER: Record<string, string[]> = {
   'koe.hendelse.event_type': hendelsesnavn('docs/datamodell/kjernehendelser.toml'),
-  'koe.sak_metadata.sakstype': [
-    /sakstype: \{ const: '([^']*)' \}/.exec(lesFil('kjerne/format/format.ts'))?.[1] ?? 'mangler',
-  ],
+  'koe.sak_metadata.sakstype': [KRAV_OM_ENDRINGSORDRE],
 };
 
 describe.skipIf(!SQLSERVER_TILKOBLING)('mellomrom til slutt i SQL Server', () => {
@@ -1140,7 +1139,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('mellomrom til slutt i SQL Server', () =>
       'sak_opprettet',
       'dokument_registrert',
     ]);
-    expect(KJENTE_VERDIER['koe.sak_metadata.sakstype']).toEqual(['standard']);
+    expect(KJENTE_VERDIER['koe.sak_metadata.sakstype']).toEqual(['krav_om_endringsordre']);
     const kontroller = (await base.pool.request().query(KONTROLLER)).recordset;
     for (const [kolonne, verdier] of Object.entries(KJENTE_VERDIER)) {
       const [tabell, navn] = del(kolonne);

@@ -35,6 +35,7 @@ import {
   vederlagsinnhold,
 } from '../spor/vederlag/format.ts';
 import {
+  KRAV_OM_ENDRINGSORDRE,
   SPOR,
   type Hjemmel,
   type Opplysningsslag,
@@ -535,6 +536,6 @@ export const DOKUMENT: Skjema = objekt(
 
 /** `data` i `sak_opprettet`. Andre sakstyper hører til #309. */
 export const SAK_OPPRETTET: Skjema = objekt(
-  { sakstittel: TEKST, sakstype: { const: 'standard' } },
+  { sakstittel: TEKST, sakstype: { const: KRAV_OM_ENDRINGSORDRE } },
   ['sakstittel', 'sakstype']
 );
