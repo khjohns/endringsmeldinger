@@ -65,7 +65,10 @@ Rådene under er med egne ord.
 - Feilmeldingene ved feltene har samme form: «<Verb> <feltet>.», for eksempel «Skriv tittelen.»,
   «Beskriv pålegget.» og «Velg forholdet.» (#1482).
 - Bestemmelsene i NS 8407 forklares med egne ord. De gjengis ikke ordrett i visningen.
-- Lenketekster sier hvor lenken fører. «Les mer» står ikke alene.
+- Lenketekster sier hvor lenken fører. «Les mer» står ikke alene. Et kort navn på målet er nok
+  når sammenhengen viser hva lenken gjelder, som «Saker» og «Catenda» på raden over sakens
+  tittel. Navnet for skjermleseren sier da hele målet: «Saker, til sakslisten i prosjektet» og
+  «Åpne saken i Catenda» (oppdragsgiver 15.12, #2994).
 - Klarspråk gjelder hvordan det sies, ikke hva. Domenebegrepene (EO, KOE, varsel,
   forsering), henvisningene til NS 8407 som «punkt 33.8» ([OV-U75](plans/vedtak.md#ov-u75), [LV-U39](plans/vedtak.md#lv-u39)) og
   ordlyd som står i en post i vedtaksregisteret, står som de er. I brevene og visningen

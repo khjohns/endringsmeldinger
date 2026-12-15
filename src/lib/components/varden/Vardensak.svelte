@@ -26,7 +26,7 @@
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Betegnelse } from '#kjerne/utledning/visning.ts';
   import { page } from '$app/state';
-  import { ExternalLink, Pencil } from 'lucide-svelte';
+  import { Pencil } from 'lucide-svelte';
   import { arbeidshistorikk } from './arbeidshistorikk.svelte';
   import { tick, untrack, type Snippet } from 'svelte';
   import { medietreff } from './medie.svelte';
@@ -55,6 +55,7 @@
   import Melding from './Melding.svelte';
   import Sporlesing from './Sporlesing.svelte';
   import Vardenskall from './Vardenskall.svelte';
+  import Catendalenke from './Catendalenke.svelte';
   import TilSakslisten from './TilSakslisten.svelte';
   import Tilbakelenke from './Tilbakelenke.svelte';
   import Vederlagssvar from './Vederlagssvar.svelte';
@@ -1706,6 +1707,7 @@
   <button
     type="button"
     class="valg {sportilstand(l.kode)}"
+    class:forholdet={s === 'forhold'}
     aria-current={valgt === s ? 'page' : undefined}
     onclick={() => velgSpor(s)}
   >
@@ -1731,7 +1733,7 @@
 <!-- Før sendingen er sporene ikke valg ennå, og kravene har ingen status (U-13 i BF-05). -->
 {#snippet sporFoerSendingen(s: Spor)}
   {#if s === 'forhold'}
-    <div class="valg utenhandling aapent" aria-current="page">
+    <div class="valg utenhandling aapent forholdet" aria-current="page">
       <span class="navn" class:ikkevalgt={!iSkjemaet.forhold}
         >{iSkjemaet.forhold ?? SPORNAVN.forhold}</span
       >
@@ -1754,7 +1756,7 @@
           <div>
             <dt>{etikett}</dt>
             <dd>
-              <span class="partnavn" title={navn}>{navn}</span>
+              <span class="partnavn">{navn}</span>
               <!-- Ringen er nøkkelen mot ringene i brevtråden (system.md, «Skallet»). -->
               <span class="ring" class:fylt={part === 'BH'} aria-hidden="true">{part}</span>
             </dd>
@@ -1803,20 +1805,9 @@
   </nav>
 {/snippet}
 
-<!-- Saken i Catenda, uten kommentarene fra Catenda til #1627 er avgjort (U-15 i BF-44). Uten
-     lenken får topplinja ingen rad for den (#2992). -->
-{#snippet iCatenda()}
-  <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- lenken går ut av appen -->
-  <a class="topplenke" href={catendalenke} target="_blank" rel="noopener"
-    >{SAKEN.iCatenda}<ExternalLink size={16} aria-hidden="true" /><span class="visually-hidden"
-      >{FORHOLDET.nyFane}</span
-    ></a
-  >
-{/snippet}
-
 <Vardenskall
   prosjekt={prosjektet}
-  topplinje={catendalenke ? iCatenda : undefined}
+  catenda={catendalenke}
   {saksliste}
   {sakskode}
   {bruker}
@@ -1834,26 +1825,31 @@
     {#if nySak}
       {@const tittel = iSkjemaet.tittel.trim()}
       <header class="omslag">
-        {#if saksliste}<TilSakslisten href={saksliste} />{/if}
+        {#if saksliste}<div class="navrad"><TilSakslisten href={saksliste} /></div>{/if}
         <p class="sakstittel" class:tom={!tittel}>{tittel || SAKSLISTE.utenTittel}</p>
       </header>
-      {@render partene()}
       <div class="sporene tett" role="group" aria-label={SAKEN.sporene}>
         {@render sporgruppene(sporFoerSendingen)}
       </div>
+      {@render partene()}
     {:else if u && kjernesak.saksbilde}
+      <!-- «Saker» og Catenda på én rad, midt på merket i topplinja (#2994). -->
       <header class="omslag">
-        {#if saksliste}<TilSakslisten href={saksliste} />{/if}
+        {#if saksliste || catendalenke}<div class="navrad">
+            {#if saksliste}<TilSakslisten href={saksliste} />{/if}
+            {#if catendalenke}<span class="catenda"><Catendalenke href={catendalenke} /></span>{/if}
+          </div>{/if}
         {#if sakskode}<p class="kode">{sakskode}</p>{/if}
         <h1 class="sakstittel">{kjernesak.saksbilde.tittel ?? SAKSLISTE.utenTittel}</h1>
         {#if u.ikkeVurderteBrev.length}<p class="merknad">{SAKEN.dokumentasjonIkkeSendt}</p>{/if}
       </header>
-      {@render partene()}
 
-      <!-- Forholdet og kravene som bygger på det, i hver sin gruppe (oppdragsgiver 06.11, #1631). -->
+      <!-- Forholdet og kravene som bygger på det, i hver sin gruppe, rett under saken, og partene
+           under sporene (oppdragsgiver 06.11, #1631, #2994). -->
       <nav class="sporene tett" aria-label={SAKEN.sporene} bind:this={sporene}>
         {@render sporgruppene(sporIsaken)}
       </nav>
+      {@render partene()}
     {/if}
   {/snippet}
 
@@ -2045,9 +2041,26 @@
     letter-spacing: var(--sperring-24);
     text-wrap: balance;
   }
-  /* Saksomslaget: saken, partene og sporene, med teksten på samme akse (system.md, «Skallet»). */
+  /* Saksomslaget: saken, sporene og partene, med teksten på samme akse og et inntrukket skille
+     under saken og før partene (system.md, «Skallet», #2994). */
   .omslag {
-    padding: var(--spacing-4) var(--spacing-5);
+    margin: 0 var(--spacing-5);
+    padding-bottom: var(--spacing-4);
+    border-bottom: var(--rule-subtle);
+  }
+  .omslag:not(:has(.navrad)) {
+    padding-top: var(--spacing-4);
+  }
+  /* Raden er like høy som topplinja, så «Saker» står midt på merket (#2994). */
+  .navrad {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    min-height: 60px;
+  }
+  .navrad .catenda {
+    display: flex;
+    margin-left: auto;
   }
   .kode + .sakstittel {
     margin-top: var(--spacing-1);
@@ -2072,8 +2085,8 @@
   }
   .kode {
     color: var(--ink-3);
-    font-size: 14px;
-    font-weight: 500;
+    font-size: 12px;
+    font-weight: 600;
     line-height: 1.3;
     font-variant-numeric: tabular-nums;
   }
@@ -2082,8 +2095,11 @@
     color: var(--ink-3);
     font-size: 12px;
   }
+  /* Partene står nederst, over avsenderen, og ledig høyde står mellom sporene og partene. På en
+     lav skjerm følger de sporene, og panelet ruller (#2994). */
   .parter {
-    padding: var(--spacing-3) var(--spacing-5);
+    margin: auto var(--spacing-5) 0;
+    padding: var(--spacing-4) 0;
     border-top: var(--rule-subtle);
   }
   .parter dl {
@@ -2107,8 +2123,7 @@
     font-size: 14px;
     font-weight: 500;
     line-height: 1.35;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
   .ring {
     position: absolute;
@@ -2133,29 +2148,23 @@
     background: var(--ink);
     color: var(--surface);
   }
+  /* Gruppene skilles med luft, ikke linjer (#2994). */
   .sporene {
     display: flex;
     flex-direction: column;
-    flex: 1;
-    border-top: var(--rule);
-  }
-  .gruppe:first-child {
-    padding: var(--spacing-4) 0 var(--spacing-2);
+    padding: var(--spacing-4) 0 var(--spacing-6);
   }
   .gruppe + .gruppe {
-    padding: var(--spacing-3) 0 var(--spacing-4);
-    border-top: var(--rule-subtle);
+    margin-top: var(--spacing-5);
   }
+  /* 8 px fra overskriften til første rad, så flaten til valgt spor ikke når overskriften. */
   .sporene .etikett {
     margin: 0;
-    padding: 0 var(--spacing-5) var(--spacing-1);
+    padding: 0 var(--spacing-5) var(--spacing-2);
     color: var(--ink-3);
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.3;
-  }
-  .gruppe + .gruppe .etikett {
-    padding-bottom: var(--spacing-2);
   }
   .navn {
     font-size: 14px;
@@ -2179,10 +2188,22 @@
     color: var(--ink-3);
     font-weight: 400;
   }
+  /* «● 1 ulest», med prikken fra fanene. Prikken er tom for skjermleseren (#2994). */
   .uleste {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     color: var(--ink);
     font-weight: 600;
     line-height: 1.3;
+  }
+  .uleste::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--brand);
   }
   .valg .utkast {
     margin-top: var(--spacing-1);
@@ -2215,12 +2236,17 @@
     color: var(--ink);
     font-weight: 600;
   }
+  /* Statuslinja er sekundær, også i det valgte sporet (#2994). */
   .aapent .betegnelse {
-    color: var(--ink);
+    color: var(--ink-2);
     font-weight: 500;
   }
-  .avklart :is(.navn, .betegnelse) {
+  .avklart .navn {
     color: var(--ink-2);
+    font-weight: 500;
+  }
+  .avklart .betegnelse {
+    color: var(--ink-3);
     font-weight: 500;
   }
   .tomt .navn {
@@ -2231,29 +2257,14 @@
     color: var(--ink-4);
     font-weight: 400;
   }
-  .valg[aria-current='page'] :is(.navn, .betegnelse) {
+  .valg[aria-current='page'] .navn {
     color: var(--ink);
     font-weight: 600;
   }
-  .valg[aria-current='page'] .brevet {
+  .valg[aria-current='page'] .betegnelse {
     color: var(--ink-2);
-  }
-  .topplenke {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    color: var(--ink);
     font-weight: 500;
-    white-space: nowrap;
-    text-decoration: underline;
-    text-underline-offset: 3px;
   }
-  .topplenke:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-  }
-  .topplenke:focus-visible,
   .sporrad button:focus-visible {
     outline: 2px solid var(--control-focus);
     outline-offset: 2px;
@@ -2421,19 +2432,35 @@
      betegnelsen står i saken og i sporet. */
   @media (max-width: 860px) {
     /* «Saker» og saksnummeret på én linje, med tittelen under (#2992). */
-    .omslag {
+    /* Catenda står til høyre på raden med «Saker» og nummeret, over tittelen (#2994). */
+    .omslag,
+    .omslag:not(:has(.navrad)) {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       column-gap: var(--spacing-6);
+      margin: 0;
       padding: var(--spacing-1) var(--spacing-4) var(--spacing-3);
+      border-bottom: 0;
+    }
+    .navrad {
+      display: contents;
+    }
+    .navrad .catenda {
+      order: 1;
     }
     .omslag .sakstittel,
     .omslag .merknad {
+      order: 2;
       flex-basis: 100%;
     }
     .kode + .sakstittel {
       margin-top: 0;
+    }
+    /* På raden med «Saker» har nummeret samme størrelse som i raden for saken (#2992). */
+    .kode {
+      font-size: 14px;
+      font-weight: 500;
     }
     .parter,
     .merknad,
@@ -2444,10 +2471,10 @@
     .sporene {
       display: grid;
       grid-template-columns: 1fr 2fr;
+      padding: 0;
     }
     .sporene .gruppe {
-      padding: 0;
-      border-top: 0;
+      margin: 0;
     }
     /* Fanene har navnet, prikken for uleste og pennen for utkast på én linje, så høyden er den
        samme i alle tilstander. Antallet uleste står for skjermleseren (#2992). */
@@ -2496,13 +2523,15 @@
     .gruppe + .gruppe {
       border-left: var(--rule-subtle);
     }
-  }
-  @media (max-width: 560px) {
-    .navn {
+    /* Den første fanen heter «Forholdet» i alle bredder med vannrette faner, som i raden der
+       panelet er felt inn. Det konkrete forholdet står i panelet som står (#2994). */
+    .forholdet .navn {
       display: none;
     }
-    .kortnavn {
+    .forholdet .kortnavn {
       display: block;
+    }
+    .kortnavn {
       font-size: 14px;
       line-height: 1.35;
     }
@@ -2521,6 +2550,24 @@
     .valg[aria-current='page'] .kortnavn {
       color: var(--ink);
       font-weight: 600;
+    }
+  }
+  /* Navnet, prikken og pennen står på én linje, så prikken og pennen aldri står alene under
+     navnet. Pennen kan gå inn i polstringen til høyre. Under 375 px får fanen bryte (#2994). */
+  @media (min-width: 375px) and (max-width: 860px) {
+    .sporene .valg {
+      flex-wrap: nowrap;
+    }
+    .sporene :is(.navn, .kortnavn) {
+      flex-shrink: 0;
+    }
+  }
+  @media (max-width: 560px) {
+    .navn {
+      display: none;
+    }
+    .kortnavn {
+      display: block;
     }
     .arbeid,
     .laster {

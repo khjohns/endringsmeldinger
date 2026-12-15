@@ -157,6 +157,8 @@ it('merker brevet som åpnes ved lasting, og oppdaterer ulest i tråden og panel
   const panelet = within(screen.getByRole('navigation', { name: 'Forholdet og kravene i saken' }));
   const fanen = panelet.getByRole('button', { name: /1 ulest$/ });
   expect(fanen.querySelector('.ulestprikk.synlig')).not.toBeNull();
+  // #2994: antallet står én gang i navnet på sporet, og prikken er skjult for skjermleseren.
+  expect(fanen.textContent!.match(/ulest/g)).toHaveLength(1);
   await fireEvent.click(within(ulestRad).getByRole('button', { name: /^Les brevet/ }));
   await waitFor(() => expect(within(ulestRad).queryByText('ulest')).toBeNull());
   expect(screen.queryByText('1 ulest')).toBeNull();

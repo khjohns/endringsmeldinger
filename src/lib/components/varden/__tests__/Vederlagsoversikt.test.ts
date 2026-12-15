@@ -754,7 +754,7 @@ describe('Saken med vederlaget i Varden (BF-44)', () => {
     await screen.findByRole('list', { name: 'Brevene, nyeste først' });
   }
 
-  it('topplinja har «Åpne saken i Catenda» når serveren gir lenken, i en ny fane (U-15, #1985)', async () => {
+  it('omslaget har lenken «Åpne saken i Catenda» når serveren gir lenken, i en ny fane (U-15, #1985, #2994)', async () => {
     await saken('https://catenda.example/topic/1');
     const lenke = screen.getByRole('link', { name: /^Åpne saken i Catenda/ });
     expect(lenke.getAttribute('href')).toBe('https://catenda.example/topic/1');
