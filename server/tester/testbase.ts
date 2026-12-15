@@ -20,6 +20,7 @@ import {
   forhaandsvistBrev,
   type Vedleggsoppslag,
 } from '../../kjerne/kommandoer/skriving.ts';
+import { KRAV_OM_ENDRINGSORDRE } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { kommandosum, lesNesteSakskode, opprettSak } from '../kommandoer.ts';
 import { lesSaken } from '../lager.ts';
@@ -394,7 +395,8 @@ export async function brevgrunnlagFor(o: Oppsett, sakId: string, side: 'TE' | 'B
   return lesNesteSakskode(
     o.datalag.kjoeretid.pool,
     { aktor: bruker.id, prosjekt: o.prosjekt.id, side, team: catendaId(team)! },
-    sakId
+    sakId,
+    KRAV_OM_ENDRINGSORDRE
   );
 }
 

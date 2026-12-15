@@ -69,6 +69,26 @@ describe('opprettelsen av en KOE-sak (#664)', () => {
     expect(!utfall.godtatt && utfall.avvisning.regel).toBe('TEKST_KAN_IKKE_LAGRES');
   });
 
+  it.each(['endringsordre', 'standard', 'forsering'])(
+    'en `sak_opprettet` med sakstypen %s leses ikke som saken, selv om basen har en kode for den (MM-U2, #2996)',
+    (sakstype) => {
+      const rad: Journalrad = {
+        event_id: 'e1',
+        sak_id: SAK,
+        event_type: 'sak_opprettet',
+        versjon: 1,
+        tidsstempel: '2026-10-01T08:00:00.000Z',
+        aktor_id: 'te',
+        aktor_rolle: 'TE',
+        aktor_team_id: null,
+        refererer_til_event_id: null,
+        format: KJERNE.format,
+        data: { sakstittel: 'Ny peling', sakstype },
+      };
+      expect(lesJournal([rad], KJERNE.leserformat)[0]).toMatchObject({ art: 'ukjent' });
+    }
+  );
+
   it('raden leses som saken, og påberopelsen etter den har saksnummeret og tittelen (LV-U2)', () => {
     const utfall = opprettelse({ type: 'opprett_sak', sakstittel: 'Ny peling' }, 'TE');
     if (!utfall.godtatt) expect.fail('Forutsetning: saken ble ikke opprettet');

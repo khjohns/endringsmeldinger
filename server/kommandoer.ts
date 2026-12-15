@@ -24,7 +24,7 @@ import type { Kontraktsteam } from './autorisasjon.ts';
 import type { Registrertfrist } from '../kjerne/spor/frist/format.ts';
 import { lesKontraktsfrister } from './kontraktsfrister.ts';
 import type { Vedleggsoppslag } from '../kjerne/kommandoer/skriving.ts';
-import type { Journalrad, Vedlegg } from '../kjerne/typer.ts';
+import { KRAV_OM_ENDRINGSORDRE, type Journalrad, type Vedlegg } from '../kjerne/typer.ts';
 import {
   BLOKKERT,
   feilnummer,
@@ -378,10 +378,17 @@ export interface Sakskode {
 /**
  * Leser `koe_api.sakskode`. Uten tildelt kode holder transaksjonen låsen på løpenumrene
  * for koden i prosjektet til den er ferdig, så ingen annen sak får nummeret imens.
+ * `sakstype` er den kjernens opprettelse gir, for en sak som ikke er lagret; en lagret sak
+ * har sin egen i basen, og en annen avvises.
  */
-async function lesSakskode(foresp: Foresp, sakId: string): Promise<Sakskode> {
+async function lesSakskode(
+  foresp: Foresp,
+  sakId: string,
+  sakstype: typeof KRAV_OM_ENDRINGSORDRE | null
+): Promise<Sakskode> {
   const svar = await foresp()
     .input('sak_id', sql.NVarChar(36), sakId)
+    .input('sakstype', sql.NVarChar(40), sakstype)
     .execute<Sakskode>('koe_api.sakskode');
   const [rad] = svar.recordset;
   if (!rad) throw new Error('koe_api.sakskode ga ingen rad.');
@@ -399,12 +406,13 @@ async function lesSakskode(foresp: Foresp, sakId: string): Promise<Sakskode> {
 export async function lesNesteSakskode(
   pool: Pool,
   kontekst: Kontekst,
-  sakId: string
+  sakId: string,
+  sakstype: typeof KRAV_OM_ENDRINGSORDRE | null
 ): Promise<Sakskode & Brevgrunnlag & { klokkaIBasen: string }> {
   try {
     return await transaksjon(pool, kontekst, async (foresp) => {
       if (!kontekst.side) throw new SkrivingAvvist('Konteksten har ingen kontraktsside.');
-      const sakskode = await lesSakskode(foresp, sakId);
+      const sakskode = await lesSakskode(foresp, sakId, sakstype);
       return {
         ...sakskode,
         ...(await lesBrevgrunnlag(foresp, kontekst)),
@@ -508,7 +516,7 @@ export async function skrivHendelse<A>(
       const kvittering = await lesKvittering(foresp, kommando);
       // Løpenumrene låses før saken, som i opprettelsen. Ellers kan to saker uten kode
       // låse hver sin journal og vente på hverandre (vranglås, 1205).
-      const sakskode = await lesSakskode(foresp, sakId);
+      const sakskode = await lesSakskode(foresp, sakId, null);
       // En sak uten journal er ikke skrevet av kjernen (#739, #597). Et gjentak skriver
       // ingenting, så journalen låses ikke (#792 punkt 3).
       const journal = await lesJournal(foresp, sakId, !kvittering);
@@ -558,7 +566,7 @@ export async function skrivHendelse<A>(
         if (!neste) return utfall;
         skrevet.push(rad);
         tid = await skrivetidspunkt(foresp);
-        kode = await lesSakskode(foresp, sakId);
+        kode = await lesSakskode(foresp, sakId, null);
         utfall = neste({ tidspunkt: tid, journal: [...skrevet], sakskode: kode });
       }
     });
@@ -639,8 +647,8 @@ export async function opprettSakMedPaaberopelse<A>(
         // Før tidspunktet, så ventingen på låsen på vedleggene ikke eldes det (#880-1).
         const vedlegg = await lesVedleggUtenSak(foresp, kontekst, vedleggider);
         // Bare TE oppretter en sak; for en annen side avvises kommandoen etter `lag`. Kjernen
-        // trenger koden for teksten også da (S3 i #1497), og `koe_api.sakskode` gir EO for BH.
-        const sakskode = await lesSakskode(foresp, sakId);
+        // trenger koden for teksten også da (S3 i #1497).
+        const sakskode = await lesSakskode(foresp, sakId, KRAV_OM_ENDRINGSORDRE);
         const brevgrunnlag = await lesBrevgrunnlag(foresp, kontekst);
         const kontraktsfrister = await registrerteFrister(foresp);
         const tidspunkt = await skrivetidspunkt(foresp);
@@ -698,7 +706,7 @@ export async function opprettSakMedPaaberopelse<A>(
             varsel,
             maal,
             { id: varseletsKommandoId(kommando.id), sha256: kommando.sha256 },
-            await lesSakskode(foresp, sakId)
+            await lesSakskode(foresp, sakId, null)
           );
         }
         return { skriv: true, rad };

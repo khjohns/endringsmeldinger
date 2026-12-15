@@ -182,6 +182,21 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('opprettelsen av en sak over HTTP (#370)'
     expect(await antall()).toEqual(for_);
   });
 
+  it.each([
+    ['TE', () => o.te],
+    ['BH', () => o.bh],
+  ])(
+    'en EO-sak avvises av kjernen for %s selv om koe.sakstype har koden for den, og ingenting skrives (MM-U2, #2996)',
+    async (_, bruker) => {
+      const for_ = await antall();
+      const svar = await opprett({ kommando: { ...OPPRETT, sakstype: 'endringsordre' } }, bruker());
+      expect(svar.status).toBe(400);
+      expect(svar.kropp).toMatchObject({ error: 'UGYLDIG_FORM', rule: 'UGYLDIG_FORM' });
+      expect(svar.kropp.message).toContain('sakstype');
+      expect(await antall()).toEqual(for_);
+    }
+  );
+
   it('et medlem uten kontraktsteam, et annet prosjekt og manglende X-Project-ID avvises, og ingenting skrives', async () => {
     const for_ = await antall();
     for (const [bruker, prosjektId, feil] of [

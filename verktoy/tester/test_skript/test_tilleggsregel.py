@@ -55,6 +55,10 @@ ALTER TABLE koe.toemmingsvern ADD nytt_vern int NULL;
 GO
 ALTER TABLE koe.toemmingsvern ADD CONSTRAINT vern_ny FOREIGN KEY (nytt_vern) REFERENCES koe.nytt_vern (id);
 """,
+    "en ny sakskode og sakstype som rader (#2996, #1782)": """
+INSERT koe.kodeliste (kode) VALUES (N'pf');
+INSERT koe.sakstype (sakstype, kode) VALUES (N'ny_sakstype', N'pf');
+""",
     "tekst med forbudte ord": "INSERT INTO koe.ny (id) VALUES (N'DROP TABLE koe.hendelse');\n",
     "kolonner med navn som er nøkkelord": "CREATE TABLE koe.ny (a int, [close] int, [state] int);\n",
     "navn i [] og \"\" er samme tabell som uten (#1093)": """

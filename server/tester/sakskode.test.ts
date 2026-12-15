@@ -4,13 +4,16 @@
  * Kildene:
  * - LV-U88 punkt 7: saken får koden fra sitt første brev, KOE-nn når totalentreprenøren
  *   oppretter saken og EO-nn når byggherren gjør det, med løpenummer per kode (#2730);
- * - KT-U12 punkt 2: bare totalentreprenøren oppretter en KOE-sak;
+ * - KT-U12 punkt 2: bare totalentreprenøren oppretter en KOE-sak, og bare byggherren en EO-sak;
+ * - arbeidsvalgene 15.12 i #1423 og #2996: koden følger sakstypen gjennom `koe.sakstype`,
+ *   `krav_om_endringsordre` gir `koe` og `endringsordre` gir `eo`, og kodesettet er
+ *   oppslagstabellen `koe.kodeliste`;
  * - LV-U46: saken får koden og løpenummeret når det første brevet sendes, nummeret er
  *   det neste ubrukte for koden i prosjektet, et brev med et nummer en annen sak har
  *   fått, sendes ikke, og nummerrekken har ingen hull;
  * - LV-U47: registrert korrespondanse gir ikke saken en kode, og til det første brevet
  *   er sendt fra løsningen, har saken ingen kode;
- * - arbeidsvalget N2 04.11 i #1497: tabellen skrives én gang, og koden er `koe` eller `eo`.
+ * - arbeidsvalget N2 04.11 i #1497: tabellen skrives én gang.
  */
 
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -19,7 +22,7 @@ import { catendaId } from '../autorisasjon.ts';
 import { sql, transaksjon, type Kontekst } from '../datalag.ts';
 import { kontraktsteamSomJson } from '../kommandoer.ts';
 import type { Sakslinje } from '../../kjerne/utledning/visning.ts';
-import { avvisning } from './sqlserver_migrert.ts';
+import { avvisning, avvisningMedMelding } from './sqlserver_migrert.ts';
 import {
   kall,
   type KjorendeServer,
@@ -107,21 +110,17 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sakens kode og løpenummer (#1497)', () 
     });
 
   /**
-   * En sak byggherren oppretter, skrevet med `koe_api.opprett_sak` som kjøretiden. Serveren
-   * avviser byggherren før prosedyren (KT-U12 punkt 2) til EO-saken er bygget, så saken
-   * lages i basen.
+   * En sak med sakstypen, skrevet med `koe_api.opprett_sak` som kjøretiden. Kjernen oppretter
+   * bare en KOE-sak, og bare for totalentreprenøren (KT-U12 punkt 2), så en annen sak lages i
+   * basen.
    */
-  const opprettSomBH = async () => {
+  const opprettIBasen = async (side: 'TE' | 'BH', sakstype: string) => {
     const kontraktsteam = kontraktsteamSomJson(await lesKontraktsteam(o, o.prosjekt));
-    return transaksjon(o.datalag.kjoeretid.pool, kontekst('BH'), async (f) => {
+    return transaksjon(o.datalag.kjoeretid.pool, kontekst(side), async (f) => {
       await f().output('tidspunkt', sql.DateTime2(3)).execute('koe_api.skrivetidspunkt');
       const svar = await f()
         .input('format', sql.Int, 1)
-        .input(
-          'data',
-          sql.NVarChar(sql.MAX),
-          JSON.stringify({ sakstittel: 'EO', sakstype: 'krav_om_endringsordre' })
-        )
+        .input('data', sql.NVarChar(sql.MAX), JSON.stringify({ sakstittel: 'Sakstypen', sakstype }))
         .input('kommando_id', sql.NVarChar(4000), randomUUID())
         .input('kommando_sha256', sql.NVarChar(4000), heks())
         .input('catenda_board_id', sql.NVarChar(100), null)
@@ -301,8 +300,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sakens kode og løpenummer (#1497)', () 
     expect(await nesteFor('eo')).toBe(nesteEo);
   });
 
-  it('en sak byggherren opprettet, får EO med egen rekke, også når totalentreprenøren sender det første brevet (LV-U88 punkt 7, #2730)', async () => {
-    const sak = await opprettSomBH();
+  it('en EO-sak byggherren opprettet, får EO med egen rekke, også når totalentreprenøren sender det første brevet (LV-U88 punkt 7, #2730, #2996)', async () => {
+    const sak = await opprettIBasen('BH', 'endringsordre');
     const nesteKoe = await nesteFor('koe');
     const nesteEo = await nesteFor('eo');
     for (const side of ['TE', 'BH'] as const) {
@@ -350,6 +349,120 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sakens kode og løpenummer (#1497)', () 
           )
         )
       ).toBe(51001);
+  });
+
+  /** Koden `koe_api.sakskode` foreslår for saken, lest som kjøretiden. */
+  const forslaget = (side: 'TE' | 'BH', sakId: string, sakstype: string | null = null) =>
+    transaksjon(
+      o.datalag.kjoeretid.pool,
+      kontekst(side),
+      async (f) =>
+        (
+          await f()
+            .input('sak_id', sql.NVarChar(36), sakId)
+            .input('sakstype', sql.NVarChar(40), sakstype)
+            .execute<{ kode: string; loepenummer: number }>('koe_api.sakskode')
+        ).recordset[0]
+    );
+  /** Setninger kjørt av eieren, med konteksten satt. */
+  const someier = (setning: string, sakId: string | null = null) =>
+    transaksjon(o.datalag.base.pool, kontekst('TE'), (f) =>
+      f().input('sak_id', sql.NVarChar(36), sakId).query(setning)
+    );
+
+  it('koden leses av sakstypen, ikke av siden som opprettet saken: en KOE-sak byggherren har opprettet i basen, får KOE (#2996)', async () => {
+    // Kjernen avviser at byggherren oppretter en KOE-sak (KT-U12 punkt 2); basen avgjør det ikke.
+    const sak = await opprettIBasen('BH', 'krav_om_endringsordre');
+    const neste = await nesteFor('koe');
+    expect(await forslaget('BH', sak)).toMatchObject({ kode: 'koe', loepenummer: neste });
+    await skriv('BH', sak, 1, { brev: true, loepenummer: neste });
+    expect(await kodenTil(sak)).toEqual({ kode: 'koe', loepenummer: neste });
+  });
+
+  it('en sak med en sakstype som ikke står i koe.sakstype, får ingen kode: forslaget og det første brevet avvises, og ingenting skrives (#2996)', async () => {
+    const sak = await opprettIBasen('TE', 'ukjent_sakstype');
+    expect(await avvisning(forslaget('TE', sak))).toBe(51422);
+    for (const loepenummer of [await nesteFor('koe'), await nesteFor('eo')])
+      expect(await avvisning(skriv('TE', sak, 1, { brev: true, loepenummer }))).toBe(51422);
+    expect(await kodenTil(sak)).toBeNull();
+    // Et registrert brev gir ingen kode, og skrives som før (LV-U47).
+    await skriv('TE', sak, 1, { brev: false, loepenummer: null });
+  });
+
+  it('for en sak som ikke er lagret, gir sakstypen koden, og uten sakstype eller med en annen enn sakens avvises forslaget (#2996)', async () => {
+    expect(await forslaget('TE', randomUUID(), 'krav_om_endringsordre')).toMatchObject({
+      kode: 'koe',
+      loepenummer: await nesteFor('koe'),
+    });
+    expect(await forslaget('TE', randomUUID(), 'endringsordre')).toMatchObject({
+      kode: 'eo',
+      loepenummer: await nesteFor('eo'),
+    });
+    expect(await avvisning(forslaget('TE', randomUUID()))).toBe(51403);
+    const sak = await opprettKjernesak(o);
+    expect(await forslaget('TE', sak, 'krav_om_endringsordre')).toMatchObject({ kode: 'koe' });
+    expect(await avvisning(forslaget('TE', sak, 'endringsordre'))).toBe(51422);
+  });
+
+  it('en ny kode og sakstype lagt til som rader gir sakene sin egen rekke fra 1, og rekkene for KOE og EO er uendret (#2996, #1782)', async () => {
+    const [nesteKoe, nesteEo] = [await nesteFor('koe'), await nesteFor('eo')];
+    await someier(
+      "INSERT koe.kodeliste (kode) VALUES (N'zz'); INSERT koe.sakstype (sakstype, kode) VALUES (N'proevesak', N'zz')"
+    );
+    const [en, to] = [
+      await opprettIBasen('TE', 'proevesak'),
+      await opprettIBasen('TE', 'proevesak'),
+    ];
+    await skriv('TE', en, 1, { brev: true, loepenummer: 1 });
+    await skriv('TE', to, 1, { brev: true, loepenummer: 2 });
+    expect([await kodenTil(en), await kodenTil(to)]).toEqual([
+      { kode: 'zz', loepenummer: 1 },
+      { kode: 'zz', loepenummer: 2 },
+    ]);
+    expect([await nesteFor('koe'), await nesteFor('eo')]).toEqual([nesteKoe, nesteEo]);
+  });
+
+  it('basen avviser en kode som ikke står i kodelisten, også fra eieren (#2996)', async () => {
+    const sak = await opprettKjernesak(o);
+    const feil = await avvisningMedMelding(
+      someier(
+        "INSERT koe.sak_kode (sak_id, prosjekt_id, kode, loepenummer) SELECT sak_id, prosjekt_id, N'xx', 1 FROM koe.sak_metadata WHERE sak_id = @sak_id",
+        sak
+      )
+    );
+    expect(feil?.nummer).toBe(547);
+    expect(feil?.melding).toMatch(/sak_kode_kodeliste/);
+    expect(
+      (
+        await avvisningMedMelding(
+          someier("INSERT koe.sakstype (sakstype, kode) VALUES (N'ny', N'xx')")
+        )
+      )?.melding
+    ).toMatch(/sakstype_kodeliste/);
+  });
+
+  it('ingen prosedyre, funksjon eller trigger i katalogen har en sakskode som literal, så koden har bare kilden koe.sakstype (#2996)', async () => {
+    const moduler = await transaksjon(o.datalag.base.pool, kontekst('TE'), async (f) =>
+      (
+        await f().query<{ navn: string }>(
+          `SELECT CONCAT(OBJECT_SCHEMA_NAME(object_id), N'.', OBJECT_NAME(object_id)) AS navn
+             FROM sys.sql_modules
+            WHERE definition LIKE N'%N''koe''%' OR definition LIKE N'%N''eo''%'
+               OR definition LIKE N'%@oppretter%'`
+        )
+      ).recordset.map((r) => r.navn)
+    );
+    expect(moduler).toEqual([]);
+  });
+
+  it('kodelisten og sakstypene endres og slettes ikke, heller ikke av eieren (#2996)', async () => {
+    for (const setning of [
+      "UPDATE koe.kodeliste SET kode = N'kx' WHERE kode = N'koe'",
+      "DELETE koe.kodeliste WHERE kode = N'eo'",
+      "UPDATE koe.sakstype SET kode = N'eo' WHERE sakstype = N'krav_om_endringsordre'",
+      "DELETE koe.sakstype WHERE sakstype = N'endringsordre'",
+    ])
+      expect(await avvisning(someier(setning))).toBe(51001);
   });
 
   it('første brev i to saker samtidig med samme nummer i teksten: det ene sendes, det andre sendes først med det nye nummeret, uten hull og uten dobbelt nummer (LV-U46)', async () => {
