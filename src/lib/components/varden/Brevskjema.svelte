@@ -22,7 +22,6 @@
   import Brev from './Brev.svelte';
   import Knapp from './Knapp.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
-  import Formdrakt from './Formdrakt.svelte';
   import Lagttillinje from './Lagttillinje.svelte';
   import Leseramme from './Leseramme.svelte';
   import Manglene from './Manglene.svelte';
@@ -53,8 +52,6 @@
     oppsummering = $bindable(null),
     forkastTekst,
     onforkast,
-    skilt = false,
-    formdrakt = false,
     knapp,
     panel,
     tidslinje,
@@ -87,10 +84,6 @@
     oppsummering?: HTMLElement | null;
     forkastTekst: string;
     onforkast: () => void;
-    /** En linje over «Forkast utkast», når det over ikke slutter med en. */
-    skilt?: boolean;
-    /** Uttrykket fra #2910 (`Formdrakt`), også i panelrammen (`Panelramme`). */
-    formdrakt?: boolean;
     /** Sendeknappen, eller `null` når skjemaet ikke kan sendes nå. */
     /** `bred` gir knappen hele bredden i panelet. */
     knapp: { tekst: string; onclick: () => void; opptatt: boolean; bred?: boolean } | null;
@@ -184,13 +177,12 @@
 {#snippet forkast()}
   <Forkastutkast tekst={forkastTekst} {onforkast} avbrudd={lagtTil ? avbrudd : null} />
 {/snippet}
-<Formdrakt paa={formdrakt}>
+<div class="brevskjema">
   <Arbeidsflate leser={side.vedSiden}>
     {#snippet hoved()}
       {#if side.smal && sendesHerfra}<Skjemasteg />{/if}
       <Utkastkort
-        brevdataFoldet={formdrakt}
-        visMerke={!formdrakt || side.smal || side.vedSiden}
+        visMerke={side.smal || side.vedSiden}
         {id}
         {...hode}
         {avsender}
@@ -222,7 +214,7 @@
 
         {#if sendesHerfra}<Underskrift navn={underskrift} {avsender} />{/if}
 
-        {#if !side.smal}<div class="skjemafot" class:skilt>{@render forkast()}</div>{/if}
+        {#if !side.smal}<div class="skjemafot">{@render forkast()}</div>{/if}
       </Utkastkort>
     {/snippet}
 
@@ -255,17 +247,17 @@
         )}{:else}{@render knappen()}{/if}
     </div>
   {/if}
-</Formdrakt>
+</div>
 
 <style>
   .innebrev {
     padding: var(--spacing-4) var(--spacing-4) 0;
   }
-  .skjemafot {
-    padding: var(--spacing-3) var(--spacing-6) var(--spacing-4);
+  .brevskjema {
+    display: contents;
   }
-  .skjemafot.skilt {
-    border-top: var(--rule);
+  .skjemafot {
+    padding: var(--spacing-3) 0 var(--spacing-4);
   }
   .handling {
     display: flex;
@@ -289,9 +281,34 @@
     background: var(--surface);
     border-top: var(--rule-strong);
   }
-
-  :global(.formdrakt) .skjemafot {
-    padding-inline: 0;
-    border: 0;
+  /* Den åpne posten, foten med «Ferdig» og «Legg til» er like i kravskjemaene og svarskjemaene
+     (#2949, #2945). Hvert skjema har sin egen markup og sitt eget innhold i posten. */
+  .brevskjema :global(.aapen-post) {
+    margin-block: var(--spacing-2);
+    padding: var(--spacing-4);
+    border-bottom: 0;
+    background: var(--surface-inset);
+    border-radius: var(--r-innfelt);
+  }
+  @media (min-width: 701px) {
+    .brevskjema :global(.aapen-post) {
+      padding: var(--spacing-6);
+    }
+  }
+  .brevskjema :global(.postfot) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-3);
+  }
+  .brevskjema :global(.postfot .knapp-primaer) {
+    min-height: 44px;
+  }
+  .brevskjema :global(.leggtil .knapp:not(:hover)) {
+    text-decoration: none;
+  }
+  .brevskjema :global(.leggtil svg) {
+    flex: none;
   }
 </style>

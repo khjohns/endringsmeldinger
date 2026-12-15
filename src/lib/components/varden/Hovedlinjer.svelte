@@ -56,13 +56,13 @@
     border-radius: var(--r-kort);
   }
   .hode {
-    padding: var(--spacing-4) var(--spacing-5);
+    padding: 0 0 var(--spacing-4);
     border-bottom: var(--rule);
-    font-size: 16px;
-    font-weight: 600;
+    font-size: 20px;
+    font-weight: 700;
   }
   .linjer {
-    padding: var(--spacing-4) var(--spacing-5);
+    padding: var(--spacing-4) 0;
   }
   ul {
     display: flex;
@@ -84,23 +84,10 @@
     margin-top: var(--spacing-2);
   }
   .bunn {
-    padding: var(--spacing-4) var(--spacing-5) var(--spacing-5);
+    padding: var(--spacing-4) 0 0;
     border-top: var(--rule);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-3);
-  }
-
-  /* I drakten står kortet uten egen ramme i `Panelramme`, og innholdet på aksen til rammen. */
-  :global(.formdrakt) :is(.hode, .linjer, .bunn) {
-    padding-inline: 0;
-  }
-  :global(.formdrakt) .hode {
-    padding-top: 0;
-    font-size: 20px;
-    font-weight: 700;
-  }
-  :global(.formdrakt) .bunn {
-    padding-bottom: 0;
   }
 </style>

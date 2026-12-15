@@ -2426,20 +2426,20 @@
     }
   }
 
-  .arbeid:has(:global(.formdrakt)) {
+  .arbeid:has(:global(.skjemaflate)) {
     background: var(--surface);
   }
   @media (min-width: 1181px) {
-    .arbeid:has(:global(.formdrakt .flate:not(.leser))) {
+    .arbeid:has(:global(.skjemaflate:not(.leser))) {
       background: linear-gradient(
         to left,
-        var(--canvas) calc(var(--kant) + var(--varden-kravpanel) + var(--varden-sporrom) / 2),
+        var(--canvas) calc(var(--kant) + var(--varden-panelbredde) + var(--varden-sporrom) / 2),
         var(--surface) 0
       );
     }
   }
   @media (max-width: 640px) {
-    .arbeid:has(:global(.formdrakt)) {
+    .arbeid:has(:global(.skjemaflate)) {
       padding: var(--spacing-4);
     }
   }

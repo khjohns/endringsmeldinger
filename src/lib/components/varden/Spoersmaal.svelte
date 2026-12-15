@@ -53,7 +53,7 @@
 <style>
   .spoersmaal {
     position: relative;
-    padding: var(--seksjon-luft, var(--spacing-5) var(--spacing-6));
+    padding: var(--spacing-6) 0;
     border-bottom: var(--rule);
     display: flex;
     flex-direction: column;
@@ -62,19 +62,19 @@
   .spoersmaal.aktiv::before {
     content: '';
     position: absolute;
-    inset: 0 auto 0 var(--seksjon-strek, 0);
+    inset: 0 auto 0 calc(-1 * var(--spacing-3));
     width: 3px;
     background: var(--ink);
   }
   .sp-hode {
     display: flex;
-    flex-wrap: var(--seksjon-bryt, nowrap);
+    flex-wrap: wrap;
     align-items: baseline;
     gap: var(--spacing-3);
   }
   h3 {
-    font-size: var(--seksjon-tittel, 16px);
-    font-weight: var(--seksjon-vekt, 600);
+    font-size: 20px;
+    font-weight: 700;
     color: var(--ink);
   }
   .num {

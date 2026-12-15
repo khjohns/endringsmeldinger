@@ -18,8 +18,7 @@
 
 <style>
   .underskrift {
-    padding: var(--spacing-5) var(--spacing-6);
-    border-top: var(--rule);
+    padding: var(--spacing-5) 0;
     font-family: var(--font-brev);
   }
   .underskrift.bh {
@@ -27,9 +26,5 @@
   }
   .navn {
     margin-top: var(--spacing-8);
-  }
-  :global(.formdrakt) .underskrift {
-    padding-inline: 0;
-    border: 0;
   }
 </style>
