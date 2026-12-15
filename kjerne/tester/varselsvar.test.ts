@@ -963,6 +963,7 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
       sakenNaa(s.u())
     );
     expect(felt(lag.ugyldig)).toEqual(['varslet_i_tide']);
+    expect(felt(lag.ubesvart), 'KE-16 i #2867').toEqual([]);
     expect(lag.utenInnsigelse).toBe(false);
   });
 
