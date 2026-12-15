@@ -349,7 +349,8 @@ export async function kjoer(a, { foer } = {}) {
   mkdirSync(bilder, { recursive: true });
   let bildeNr = 0;
   const bildefil = (navn) => join(bilder, `${String(++bildeNr).padStart(2, '0')}-${navn}.png`);
-  const { chromium, start: funnet } = globalPlaywright();
+  // Skriptet viser vinduet som standard, og `--nettleser` velger en annen nettleser.
+  const { chromium, start: funnet } = globalPlaywright({ kontrollerSkallet: false });
   const start = a.nettleser ? { executablePath: a.nettleser } : funnet;
   mkdirSync(a.profilsti, { recursive: true, mode: 0o700 });
   const kontekst = await chromium.launchPersistentContext(a.profilsti, {

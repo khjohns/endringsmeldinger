@@ -11,8 +11,12 @@ import { join } from 'node:path';
 
 export const NETTLESEROPPSETT = '«Nettleseren» i .claude/skills/mockup-nettleser/SKILL.md';
 
-/** Playwright-pakken med `start`, valgene `chromium.launch` trenger for nettleseren som finnes. */
-export function globalPlaywright() {
+/**
+ * Playwright-pakken med `start`, valgene `chromium.launch` trenger for nettleseren som finnes.
+ * `kontrollerSkallet` kontrollerer at revisjonen av `chromium-headless-shell` finnes, som bare
+ * en nettleser uten vindu bruker.
+ */
+export function globalPlaywright({ kontrollerSkallet = true } = {}) {
   const rot = execFileSync('npm', ['root', '-g']).toString().trim();
   let krev;
   try {
@@ -24,6 +28,7 @@ export function globalPlaywright() {
   }
   const mappe = process.env.PLAYWRIGHT_BROWSERS_PATH;
   if (!mappe) return { ...krev('playwright'), start: { channel: 'chrome' } };
+  if (!kontrollerSkallet) return { ...krev('playwright'), start: {} };
   const kjerne = krev.resolve('playwright-core/package.json');
   const nettlesere = JSON.parse(readFileSync(join(kjerne, '..', 'browsers.json'), 'utf8'));
   const skall = nettlesere.browsers.find((b) => b.name === 'chromium-headless-shell');
