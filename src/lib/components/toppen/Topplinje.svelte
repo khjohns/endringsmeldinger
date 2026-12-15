@@ -1,11 +1,10 @@
 <!--
   Topplinja i Solfar, etter prototypen `docs/design/prototyper/solfar/index.html`: kombinasjonsmerket,
   prosjektet med `ArrowLeftRight` til prosjektvelgeren når siden hører til et prosjekt, og
-  brukermenyen (#2966 valg 6, #2967 valg 2). Den er lik på alle sidene med innlogging (#2987,
-  #2992).
+  brukermenyen (#2966 valg 6, #2967 valg 2). Den er lik på alle sidene med innlogging, uten lenker
+  som hører til én sak (#2987, #2992, #2994).
 -->
 <script lang="ts">
-  import type { Snippet } from 'svelte';
   import { ArrowLeftRight, ChevronDown } from 'lucide-svelte';
   import { resolve } from '$app/paths';
   import { logout } from '#lib/api/auth.ts';
@@ -18,7 +17,6 @@
   let {
     bruker = null,
     prosjekt = null,
-    handlinger,
     toppkant = true,
   }: {
     bruker?: { name?: string; email?: string } | null;
@@ -27,8 +25,6 @@
      * ett prosjekt, står navnet uten pil (#2987 valg 2).
      */
     prosjekt?: { navn: string; href?: string | null } | null;
-    /** Lenkene som gjelder hele siden, foran brukermenyen. */
-    handlinger?: Snippet;
     /** Den grønne kanten øverst. Skallet i saken har sin egen, over panelet og topplinja. */
     toppkant?: boolean;
   } = $props();
@@ -96,7 +92,6 @@
     {:else if prosjekt}
       <span class="prosjekt"><span class="prosjektnavn">{prosjekt.navn}</span></span>
     {/if}
-    {#if handlinger}<div class="handlinger">{@render handlinger()}</div>{/if}
     {#if bruker}
       <button
         bind:this={menyknapp}
@@ -134,7 +129,6 @@
   nav {
     position: relative;
     z-index: 2;
-    container: topplinja / inline-size;
     /* I saken følger kanten arbeidet under, så merket står over overskriftene (system.md, «Én
        venstreakse i arbeidet»). */
     padding: 0 var(--topplinje-kant, clamp(20px, 4vw, 72px));
@@ -194,13 +188,6 @@
   a.prosjekt:hover .prosjektnavn {
     text-decoration: underline;
     text-underline-offset: 4px;
-  }
-  .handlinger {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 var(--spacing-6);
-    font-size: 14px;
   }
   .bruker {
     display: flex;
@@ -268,22 +255,6 @@
     font-size: 14px;
   }
 
-  /* Handlingene får en egen rad når de ikke får plass ved prosjektet og brukermenyen. */
-  @container topplinja (max-width: 960px) {
-    .rad:has(.handlinger) {
-      flex-wrap: wrap;
-      padding-block: var(--spacing-2);
-    }
-    .handlinger {
-      order: 1;
-      flex-basis: 100%;
-    }
-    /* Et langt prosjektnavn krymper med ellipse i stedet for å bryte raden (#2992). */
-    .rad:has(.handlinger) .prosjekt {
-      flex: 1 1 0;
-      max-width: max-content;
-    }
-  }
   @media (max-width: 760px) {
     .prosjekt {
       gap: 5px;

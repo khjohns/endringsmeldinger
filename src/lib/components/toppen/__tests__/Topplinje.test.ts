@@ -45,13 +45,14 @@ describe('prosjektet i topplinja', () => {
     expect(topplinja.queryByText(/bytt prosjekt/)).toBeNull();
   });
 
-  it('#2987: lenkene kalleren gir, står i topplinja foran brukermenyen', () => {
-    const handlinger = createRawSnippet(() => ({ render: () => '<a href="/ny">Nytt krav</a>' }));
-    render(Topplinje, { bruker: BRUKER, prosjekt: { navn: 'Fjordbyen skole' }, handlinger });
+  it('#2994: topplinja har bare merket, prosjektet og brukermenyen, og ingen lenke som hører til én sak', () => {
+    render(Topplinje, { bruker: BRUKER, prosjekt: { navn: 'Fjordbyen skole', href: '/' } });
     const topplinja = within(screen.getByRole('navigation', { name: 'Solfar' }));
-    const lenke = topplinja.getByRole('link', { name: 'Nytt krav' });
-    const meny = topplinja.getByRole('button', { name: /Brukermeny for Ingrid Berg/ });
-    expect(lenke.compareDocumentPosition(meny) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(topplinja.getAllByRole('link').map((l) => l.textContent?.trim())).toEqual([
+      'Solfar',
+      'Fjordbyen skole, bytt prosjekt',
+    ]);
+    expect(topplinja.getAllByRole('button')).toHaveLength(1);
   });
 });
 

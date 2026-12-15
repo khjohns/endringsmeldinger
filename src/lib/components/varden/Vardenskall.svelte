@@ -1,9 +1,9 @@
 <!--
   Skallet i Varden: panelet til venstre som et saksomslag, med innholdet kalleren gir øverst og
-  avsenderen nederst (panel B i `vederlagsoversikt.html`, #1899), og arbeidsflaten med topplinja.
-  Topplinja er den samme som i sakslisten (#2987). Der panelet er felt inn, står lenken til
-  sakslisten, sakens nummer og tittelen i en rad under topplinja, og sporene i en rad under den, på
-  samme flate (U-16 i BF-44, #2992).
+  avsenderen nederst (panel B i `vederlagsoversikt.html`, #1899, #2994), og arbeidsflaten med
+  topplinja. Topplinja er den samme som i sakslisten (#2987). Der panelet er felt inn, står lenken
+  til sakslisten, sakens nummer, tittelen og lenken til Catenda i en rad under topplinja, og sporene
+  i en rad under den, på samme flate (U-16 i BF-44, #2992, #2994).
 -->
 
 <script lang="ts">
@@ -13,6 +13,7 @@
   import { kontraktFraProsjektet, kontraktsrader, type Kontrakt } from './kontrakt';
   import { medietreff } from './medie.svelte';
   import { SAKEN } from './tekster';
+  import Catendalenke from './Catendalenke.svelte';
   import TilSakslisten from './TilSakslisten.svelte';
   import Topplinje from '#lib/components/toppen/Topplinje.svelte';
 
@@ -29,7 +30,7 @@
     kontraktsforkortelse = null,
     panelnavn,
     panel,
-    topplinje,
+    catenda = null,
     sporrad,
     children,
   }: {
@@ -61,8 +62,8 @@
     /** Navnet på panelet for skjermleseren, som «Saksoversikt KOE-17». */
     panelnavn?: string;
     panel?: Snippet;
-    /** Lenkene i topplinja, som gjelder hele saken eller prosjektet. */
-    topplinje?: Snippet;
+    /** Lenken til saken i Catenda, i raden for saken der panelet er felt inn (#2994). */
+    catenda?: string | null;
     /** Sporene i topplinja der panelet er felt inn. */
     sporrad?: Snippet;
     children: Snippet;
@@ -82,7 +83,8 @@
   const mellombred = medietreff('(min-width: 1181px) and (max-width: 1899px)', () => bred);
   const panelInne = $derived(bred && mellombred.treff);
 
-  // Avsenderen nederst har prosjektet og kontraktsformen når kontrakten ikke står over (panel B).
+  // Avsenderen nederst har kontraktsformen når kontrakten ikke står over (panel B). Prosjektet står
+  // i topplinja, ikke her (#2994).
   const fotlinjer = $derived(kontrakt ?? kontraktFraProsjektet());
 </script>
 
@@ -92,10 +94,10 @@
 
   <!-- Topplinja og arbeidet deler kanten (system.md, «Én venstreakse i arbeidet»). -->
   <header class="topp">
-    <Topplinje {bruker} {prosjekt} handlinger={topplinje} toppkant={false} />
-    {#if panelInne && (sakstittel || saksliste || sporrad)}
+    <Topplinje {bruker} {prosjekt} toppkant={false} />
+    {#if panelInne && (sakstittel || saksliste || catenda || sporrad)}
       <div class="saksrader">
-        {#if sakstittel || saksliste}
+        {#if sakstittel || saksliste || catenda}
           <div class="sakslinje">
             {#if saksliste}<TilSakslisten href={saksliste} />{/if}
             <!-- Der panelet er felt inn, er sakens tittel overskriften for siden, som i omslaget. -->
@@ -103,6 +105,7 @@
               {#if sakskode}<span class="kode">{sakskode}</span>{/if}
               <h1>{sakstittel}</h1>
             {/if}
+            {#if catenda}<span class="catenda"><Catendalenke href={catenda} /></span>{/if}
           </div>
         {/if}
         {#if sporrad}<div class="sporrad">{@render sporrad()}</div>{/if}
@@ -131,9 +134,6 @@
           <div class="logo" style:background-image={`url("${osloLogo}")`} aria-hidden="true"></div>
           <p>
             <span class="kommune">{SAKEN.kommune}</span><span class="foretak">{SAKEN.foretak}</span>
-            {#if !visKontrakten && fotlinjer.prosjekt}<span class="prosjekt"
-                >{fotlinjer.prosjekt}</span
-              >{/if}
             {#if !visKontrakten && (kontraktsforkortelse || fotlinjer.kontraktsform)}<span
                 class="kontraktsform"
                 >{#if kontraktsforkortelse}{kontraktsforkortelse}{/if}{#if kontraktsforkortelse && fotlinjer.kontraktsform}<span
@@ -241,10 +241,6 @@
   .foretak {
     color: var(--ink-2);
   }
-  .prosjekt {
-    margin-top: var(--spacing-1);
-    color: var(--ink-3);
-  }
   .kontraktsform {
     color: var(--ink-4);
   }
@@ -325,15 +321,12 @@
   .panel :global(.tett .valgene) {
     gap: 0;
   }
+  /* Valgt spor har flaten og streken, uten kantlinjer over og under (#2994). */
   .panel :global(.tett .valg) {
     min-height: 44px;
     padding: var(--spacing-3) var(--spacing-5);
-    border-block: 1px solid transparent;
-    border-left: 0;
+    border: 0;
     border-radius: 0;
-  }
-  .panel :global(.tett .valg[aria-current='page']) {
-    border-block-color: var(--rule-color);
   }
   .panel :global(.tett .valg[aria-current='page'])::before {
     content: '';
@@ -346,9 +339,9 @@
   .panel :global(.tett .valg[aria-current='page']:hover) {
     background: var(--sidebar-active);
   }
+  /* Merknaden står på den tonede flaten under avsenderen, uten egen skillelinje (#2994). */
   .prototype {
-    padding: var(--spacing-2) var(--spacing-5);
-    border-top: var(--rule);
+    padding: 0 var(--spacing-5) var(--spacing-3);
     color: var(--ink-3);
     font-size: 12px;
     line-height: 1.3;
@@ -430,6 +423,13 @@
   }
   .sakslinje .kode + h1 {
     margin-left: var(--spacing-2);
+  }
+  /* Catenda står til høyre på raden, og en lang tittel brytes før den (#2994). */
+  .sakslinje .catenda {
+    display: flex;
+    flex: none;
+    margin-left: auto;
+    padding-left: var(--spacing-6);
   }
   .sakslinje .kode {
     flex: none;
