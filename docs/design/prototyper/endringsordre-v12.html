@@ -9,7 +9,7 @@
   godkjent. Den følger .interface-design/system.md slik Varden er bygget i dag, og erstatter
   uttrykket i bf-06-endringsordre.html (v11). Eksempeldataene er de samme (F-3 i BF-06).
 
-  Tilstander: #utkast (tre saker, F1 åpen), #en-sak (veien fra svaret på forholdet, F-1),
+  Tilstander: #utkast (tre saker, F1 åpen), #en-sak (veien fra svaret på forholdet, F-1), #uten-sak (ingen KOE-sak, egne poster),
   #kontroll (brevkontrollen). Ingenting sendes, og ingen data lagres.
 -->
 <style>
@@ -105,6 +105,7 @@ textarea.felt { resize: vertical; }
 .hoeyre { text-align: right; }
 .post .belop { font-size: 16px; font-weight: 600; }
 .post .ingen { color: var(--ink-2); }
+.posthode.egen, .post.egen { grid-template-columns: 34px minmax(0, 1fr) 170px 50px; }
 .post.sumrad { border-bottom: 0; }
 .post.sumrad .hva { font-weight: 600; }
 .aapen-post { background: var(--surface-inset); border-radius: var(--r-kort); padding: 20px; margin: 8px 0; }
@@ -179,6 +180,7 @@ textarea.felt { resize: vertical; }
     <span class="dempet">Prototype v12</span>
     <a href="#utkast">Tre saker</a>
     <a href="#en-sak">Én sak, fra svaret på forholdet</a>
+    <a href="#uten-sak">Uten sak</a>
     <a href="#kontroll">Brevkontrollen</a>
   </nav>
 </header>
@@ -266,6 +268,7 @@ textarea.felt { resize: vertical; }
         <div class="post"><span class="nr">F2</span><span class="hva"><b>KOE-018</b> Fristforlengelse<small>Krav i brev 6 · byggherren har svart i brev 9</small></span><span class="hoeyre tall">10 dager</span><span class="hoeyre"><span class="belop tall">6 dager</span></span><button class="lenke hoeyre">Endre</button></div>
         <div class="post"><span class="nr"></span><span class="hva"><b>KOE-021</b> Fristforlengelse<small>Krav i brev 8 · svar ikke registrert</small></span><span class="hoeyre tall">10 dager</span><span class="hoeyre ingen">Ingen post</span><a class="lenke hoeyre" href="#utkast" style="text-decoration:underline">Svar</a></div>
       </div>
+      <button class="lenke leggtil">+ Legg til post uten krav</button>
     </section>
 
     <section class="seksjon">
@@ -370,6 +373,89 @@ textarea.felt { resize: vertical; }
 </div>
 </main>
 
+<!-- ===================== #uten-sak: endringsordre uten KOE-sak ===================== -->
+<main class="visning uten-sak" id="uten-sak">
+<div class="flate">
+  <div class="arbeid">
+    <a class="tilbake" href="#uten-sak">‹ Tilbake til sakslisten</a>
+    <h1>Endringsordre EO-016</h1>
+    <p class="under-h1">Til totalentreprenøren, Veidekke Entreprenør AS</p>
+    <p class="brevhode-foldet">▸ Brev 1 til totalentreprenøren</p>
+
+    <section class="seksjon" data-spor="D-2 D-3">
+      <div class="seksjonshode"><h2>Sakene endringsordren omfatter</h2><span class="hjemmel">Valgfri</span></div>
+      <p class="stoette">Ingen saker. Endringsordren står alene.</p>
+      <button class="lenke leggtil">+ Legg til sak</button>
+      <div class="etikett"><span>Tittel</span></div>
+      <input class="felt" value="Ekstra ladepunkter i parkeringskjeller">
+    </section>
+
+    <section class="seksjon">
+      <div class="seksjonshode"><h2>1. Endringen</h2><span class="hjemmel">punkt 31.3</span></div>
+      <div class="etikett" style="margin-top:0"><span>Beskrivelse av endringen</span></div>
+      <p class="hjelp">Beskriv hele endringen. Beskrivelsen er byggherrens pålegg.</p>
+      <textarea class="felt" rows="3">Parkeringskjelleren får 24 ladepunkter i stedet for 12. De tolv nye plasseres i felt P13–P24 etter tegning E-401 rev. B, med ny fordeling i teknisk rom T2.</textarea>
+    </section>
+
+    <section class="seksjon">
+      <div class="seksjonshode"><h2>2. Konsekvenser</h2></div>
+      <div class="etikett" style="margin-top:0"><span>Har endringen konsekvenser for SHA, kvalitet eller annet?</span></div>
+      <span class="valgkort"><span class="radio"></span>Ja</span><span class="valgkort valgt"><span class="radio"></span>Nei</span>
+    </section>
+
+    <section class="seksjon venter" data-spor="D-3">
+      <div class="seksjonshode"><h2>3. Vederlagsjustering</h2><span class="hjemmel">punkt 34</span></div>
+      <div class="poster">
+        <div class="posthode egen"><span>Post</span><span>Hva posten gjelder</span><span class="hoeyre">Endringsordren</span><span></span></div>
+        <div class="post egen"><span class="nr">V1</span><span class="hva">Tolv ladepunkter med fordeling</span><span class="hoeyre"><span class="belop tall">420 000 kr</span><small>Fast sum</small></span><button class="lenke hoeyre">Endre</button></div>
+      </div>
+      <div class="aapen-post">
+        <h3>V2 Ny post</h3>
+        <div class="etikett"><span>Hva posten gjelder</span></div>
+        <input class="felt" value="Graving og kabelføring til felt P13–P24">
+        <div class="etikett"><span>Oppgjørsform</span></div>
+        <div class="radvalg"><span class="radio"></span>Fast sum <span class="dempet">punkt 34.2.1</span></div>
+        <div class="radvalg"><span class="radio"></span>Kontraktens enhetspriser <span class="dempet">punkt 34.3.1</span></div>
+        <div class="radvalg"><span class="radio"></span>Justerte enhetspriser <span class="dempet">punkt 34.3.2</span></div>
+        <div class="radvalg valgt"><span class="radio paa"></span>Regningsarbeid <span class="dempet">punkt 30</span></div>
+        <div class="etikett"><span>Overslag</span><span class="valgfri">Valgfri</span></div>
+        <span class="tallfelt"><input value="90 000" aria-label="Overslag"><span>kr</span></span>
+        <div class="postfot"><button class="knapp">Ferdig</button><button class="lenke">Fjern posten</button></div>
+      </div>
+      <button class="lenke leggtil">+ Legg til post</button>
+    </section>
+
+    <section class="seksjon">
+      <div class="seksjonshode"><h2>4. Fristforlengelse</h2><span class="hjemmel">punkt 33</span></div>
+      <p class="stoette">Ingen poster. Endringsordren sier ingenting om fristforlengelse.</p>
+      <button class="lenke leggtil">+ Legg til post</button>
+    </section>
+
+    <section class="seksjon">
+      <div class="seksjonshode"><h2>Vedlegg</h2><span class="hjemmel">Valgfri</span></div>
+      <button class="lenke leggtil" style="margin-top:0">+ Legg til vedlegg</button>
+    </section>
+    <div class="hilsen"><p>Med vennlig hilsen</p><p>Kari Lund</p></div>
+    <button class="lenke" style="text-decoration:underline">Forkast utkast</button>
+  </div>
+  <aside class="side">
+    <div class="panel">
+      <div class="panelhode"><span class="stempel">Utkast · ikke sendt</span><span class="steg"><span class="naa"><i>1</i>Skriv brevet</span><span><i>2</i>Kontroller og send</span></span></div>
+      <h2>Punktene i brevet</h2>
+      <div class="punkt"><h3>1. Endringen</h3><p>Parkeringskjelleren får 24 ladepunkter i stedet for 12 …</p></div>
+      <div class="punkt"><h3>2. Konsekvenser</h3><p>Ingen</p></div>
+      <div class="punkt aktiv"><h3>3. Vederlagsjustering</h3>
+        <div class="linje"><span>V1 Tolv ladepunkter med fordeling</span><span class="tall">420 000 kr</span></div>
+        <div class="linje"><span>V2 Graving og kabelføring</span><span class="hoeyre">Regningsarbeid<small class="tall">Overslag 90 000 kr</small></span></div>
+        <div class="linje sum"><span>Sum faste beløp</span><span class="tall">420 000 kr</span></div>
+      </div>
+      <div class="punkt"><h3>4. Fristforlengelse</h3><p>Ingen poster</p></div>
+      <a class="knapp bred" href="#kontroll">Se brevet før sending</a>
+    </div>
+  </aside>
+</div>
+</main>
+
 <!-- ===================== #kontroll ===================== -->
 <main class="visning kontroll" id="kontroll">
 <div class="flate">
@@ -434,7 +520,7 @@ textarea.felt { resize: vertical; }
 
 <script>
   function vis() {
-    const id = ['utkast', 'en-sak', 'kontroll'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'utkast';
+    const id = ['utkast', 'en-sak', 'uten-sak', 'kontroll'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'utkast';
     document.querySelectorAll('.visning').forEach((v) => v.classList.toggle('vis', v.id === id));
     window.scrollTo(0, 0);
   }
