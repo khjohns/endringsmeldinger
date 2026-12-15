@@ -10,7 +10,11 @@
   import Arbeidsflate from './Arbeidsflate.svelte';
   import Datofelt from './Datofelt.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
+  import Formdrakt from './Formdrakt.svelte';
   import Hovedlinjer from './Hovedlinjer.svelte';
+  import { SMAL, medietreff } from './medie.svelte';
+  import Panelramme from './Panelramme.svelte';
+  import Skjemasteg from './Skjemasteg.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import Utkastkort from './Utkastkort.svelte';
   import type { utkastetsHode } from './utkastetsHode';
@@ -50,67 +54,78 @@
     forkastTekst: string;
     onforkast: () => void;
   } = $props();
+  const smal = medietreff(SMAL);
 </script>
 
-<Arbeidsflate>
-  {#snippet hoved()}
-    <Utkastkort id={`${id}-tittel`} {...hode} avsender="TE" {onsubmit}>
-      <div class="gjelder">
-        <FileText size={16} aria-hidden="true" />
-        <dl>
-          {#each rader as r (r.dt)}
-            <div>
-              <dt>{r.dt}</dt>
-              <dd>{r.dd}</dd>
-            </div>
-          {/each}
-        </dl>
-      </div>
-
-      <div class="innhold">
-        <div class="virkning">
-          {#each virkninger as v (v)}<p>{v}</p>{/each}
+<Formdrakt>
+  <Arbeidsflate>
+    {#snippet hoved()}
+      {#if smal.treff}<Skjemasteg />{/if}
+      <Utkastkort
+        id={`${id}-tittel`}
+        {...hode}
+        avsender="TE"
+        brevdataFoldet
+        visMerke={smal.treff}
+        {onsubmit}
+      >
+        <div class="gjelder">
+          <FileText size={16} aria-hidden="true" />
+          <dl>
+            {#each rader as r (r.dt)}
+              <div>
+                <dt>{r.dt}</dt>
+                <dd>{r.dd}</dd>
+              </div>
+            {/each}
+          </dl>
         </div>
 
-        <Datofelt
-          id={`${id}-dato`}
-          etikett={dato.etikett}
-          hjelp={dato.hjelp}
-          maks={dato.maks}
-          bind:verdi={datoen}
-          paakrevd
-          feil={dato.feil}
-        />
+        <div class="innhold">
+          <div class="virkning">
+            {#each virkninger as v (v)}<p>{v}</p>{/each}
+          </div>
 
-        <Tekstomraade
-          id={`${id}-forklaring`}
-          etikett={forklaring.etikett}
-          valgfri
-          hjelp={forklaring.hjelp}
-          rader={4}
-          bind:verdi={forklaringen}
-        />
+          <Datofelt
+            id={`${id}-dato`}
+            etikett={dato.etikett}
+            hjelp={dato.hjelp}
+            maks={dato.maks}
+            bind:verdi={datoen}
+            paakrevd
+            feil={dato.feil}
+          />
 
-        <div class="skjemafot">
-          <Forkastutkast tekst={forkastTekst} {onforkast} />
+          <Tekstomraade
+            id={`${id}-forklaring`}
+            etikett={forklaring.etikett}
+            valgfri
+            hjelp={forklaring.hjelp}
+            rader={4}
+            bind:verdi={forklaringen}
+          />
+
+          <div class="skjemafot">
+            <Forkastutkast tekst={forkastTekst} {onforkast} />
+          </div>
         </div>
-      </div>
-    </Utkastkort>
-  {/snippet}
+      </Utkastkort>
+    {/snippet}
 
-  {#snippet hoeyre()}
-    <div class="feste">
-      <Hovedlinjer
-        tittel={panel.tittel}
-        tom={panel.tom}
-        linjer={panel.linjer}
-        alternativer={false}
-        handling={sendeknapp}
-      />
-    </div>
-    {@render tidslinje()}
-  {/snippet}
-</Arbeidsflate>
+    {#snippet hoeyre()}
+      <Panelramme fast stegene>
+        <Hovedlinjer
+          tittel={panel.tittel}
+          tom={panel.tom}
+          linjer={panel.linjer}
+          alternativer={false}
+          handling={sendeknapp}
+        />
+      </Panelramme>
+      {@render tidslinje()}
+    {/snippet}
+  </Arbeidsflate>
+</Formdrakt>
 
 <style>
   .gjelder {
@@ -157,9 +172,14 @@
     padding-top: var(--spacing-4);
     border-top: var(--rule);
   }
-  .feste {
-    position: sticky;
-    top: var(--spacing-6);
+  /* I drakten står seksjonene uten innrykk, som i de andre skjemaene (`Formdrakt`). */
+  :global(.formdrakt) .gjelder {
+    padding: var(--spacing-3) var(--spacing-4);
+    border: 0;
+    border-radius: var(--r-innfelt);
+  }
+  :global(.formdrakt) .innhold {
+    padding: var(--seksjon-luft);
   }
   @media (max-width: 560px) {
     .gjelder dl > div {

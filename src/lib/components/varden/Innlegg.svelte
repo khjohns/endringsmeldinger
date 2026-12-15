@@ -108,6 +108,7 @@
   forkastTekst={INNLEGGET.forkastTekst}
   {onforkast}
   skilt
+  formdrakt
   knapp={{ tekst: INNLEGGET.seBrevet, onclick: seBrevet, opptatt: laster, bred: true }}
 >
   {#snippet panel(sendeknapp)}
@@ -174,6 +175,16 @@
     background: var(--surface);
     border: var(--rule);
     border-radius: var(--r-kort);
+  }
+  /* I drakten har panelrammen kanten og luften (`Panelramme`). */
+  :global(.formdrakt) .felter {
+    padding: var(--seksjon-luft);
+    border-bottom: var(--rule);
+  }
+  :global(.formdrakt) .panelkort {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
   }
   .velger {
     display: flex;
