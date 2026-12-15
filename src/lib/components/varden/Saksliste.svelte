@@ -70,6 +70,10 @@
     onproevIgjen?: () => void;
   } = $props();
 
+  const KOLONNE = {
+    vederlag: `${SAKSLISTE.krevdVederlag} ${SAKSLISTE.eksMva}`,
+    frist: SAKSLISTE.krevdFrist,
+  };
   const FANENAVN: Record<Fane, string> = { koe: SAKSLISTE.koe, eo: SAKSLISTE.eo };
 
   let fane = $state<Fane>('koe');
@@ -92,11 +96,9 @@
   let utvalg = $state<Utvalg>('alle');
   let sortering = $state<Sortering>('siste-brev');
   let soek = $state('');
+  const sortert = $derived(sorter(iFanen, sortering));
   const synlige = $derived(
-    sorter(
-      iFanen.filter((s) => iUtvalg(s, utvalg, endringsordrer) && treff(s, soek, endringsordrer)),
-      sortering
-    )
+    sortert.filter((s) => iUtvalg(s, utvalg, endringsordrer) && treff(s, soek, endringsordrer))
   );
   // Utkastet er ingen sak og har ingen krav, så det står bare i hele lista og ved et søk som treffer det.
   // Utkastet er TEs, som knappen for et nytt krav (KT-U10).
@@ -116,6 +118,35 @@
     soek = '';
   }
 </script>
+
+{#snippet sporkort(
+  id: string,
+  ikon: string,
+  tittel: string,
+  verdi: string,
+  merknader: (string | null)[]
+)}
+  {@const under = merknader.filter(Boolean).join(' · ')}
+  <section class="spor-kort" aria-labelledby={id}>
+    <span class="flis" aria-hidden="true">
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linejoin="round"
+        stroke-linecap="round"><path d={ikon} /></svg
+      >
+    </span>
+    <div>
+      <h2 {id}>{tittel}</h2>
+      <p class="hv">{verdi}</p>
+      {#if under}<p class="hm">{under}</p>{/if}
+    </div>
+  </section>
+{/snippet}
 
 <div class="tema-varden side">
   <Topplinje {bruker} prosjekt={{ navn: prosjektNavn, href: prosjekter }} />
@@ -144,56 +175,24 @@
 
     {#if fane === 'koe' && !laster && !feil && (iFanen.length > 0 || utkastIFanen)}
       <div class="noekkel" role="group" aria-label={SAKSLISTE.tallene}>
-        <section class="spor-kort" aria-labelledby="nk-vederlag">
-          <span class="flis" aria-hidden="true">
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linejoin="round"
-              stroke-linecap="round"
-              ><path d="M3 6h18v12H3zM6 9h1m10 6h1M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0" /></svg
-            >
-          </span>
-          <div>
-            <h2 id="nk-vederlag">{SAKSLISTE.vederlagUtenforEo}</h2>
-            <p class="hv">{utenKr(kroner(tall.vederlag.sum))} kr</p>
-            <p class="hm">
-              {[
-                SAKSLISTE.kravEksMva(tall.vederlag.krav),
-                tall.vederlag.varslet ? SAKSLISTE.varsletAntall(tall.vederlag.varslet) : null,
-                tall.vederlag.utenBeloep ? SAKSLISTE.utenBeloep(tall.vederlag.utenBeloep) : null,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </p>
-          </div>
-        </section>
-        <section class="spor-kort" aria-labelledby="nk-frist">
-          <span class="flis" aria-hidden="true">
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linejoin="round"
-              stroke-linecap="round"
-              ><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2" /></svg
-            >
-          </span>
-          <div>
-            <h2 id="nk-frist">{SAKSLISTE.fristkravUtenforEo}</h2>
-            <p class="hv">{SAKSLISTE.krav(tall.frist.krav)}</p>
-            {#if tall.frist.varslet}
-              <p class="hm">{SAKSLISTE.varsletAntall(tall.frist.varslet)}</p>
-            {/if}
-          </div>
-        </section>
+        {@render sporkort(
+          'nk-vederlag',
+          'M3 6h18v12H3zM6 9h1m10 6h1M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+          SAKSLISTE.vederlagUtenforEo,
+          `${utenKr(kroner(tall.vederlag.sum))} kr`,
+          [
+            SAKSLISTE.kravEksMva(tall.vederlag.krav),
+            tall.vederlag.varslet ? SAKSLISTE.varsletAntall(tall.vederlag.varslet) : null,
+            tall.vederlag.utenBeloep ? SAKSLISTE.utenBeloep(tall.vederlag.utenBeloep) : null,
+          ]
+        )}
+        {@render sporkort(
+          'nk-frist',
+          'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2',
+          SAKSLISTE.fristkravUtenforEo,
+          SAKSLISTE.krav(tall.frist.krav),
+          [tall.frist.varslet ? SAKSLISTE.varsletAntall(tall.frist.varslet) : null]
+        )}
       </div>
     {/if}
 
@@ -208,7 +207,7 @@
       {:else if laster}
         <p class="tilstand" role="status">{SAKSLISTE.laster}</p>
       {:else if iFanen.length === 0 && !utkastIFanen}
-        <div class="tilstand tom">
+        <div class="tilstand">
           {#if fane === 'eo'}
             <p class="tomtittel">{SAKSLISTE.tomEo}</p>
             <p>{SAKSLISTE.tomEoForklaring}</p>
@@ -274,8 +273,8 @@
         {#if synlige.length > 0}
           <div class="rad radhode" aria-hidden="true">
             <span>{SAKSLISTE.sak}</span>
-            <span class="h">{SAKSLISTE.krevdVederlag} {SAKSLISTE.eksMva}</span>
-            <span class="h">{SAKSLISTE.krevdFrist}</span>
+            <span>{KOLONNE.vederlag}</span>
+            <span>{KOLONNE.frist}</span>
             <span>{SAKSLISTE.sisteBrev}</span>
           </div>
           <ul class="rader" aria-labelledby="liste-tittel">
@@ -301,11 +300,7 @@
                   {@const k = krevd(s, spor, Boolean(eo))}
                   <div class="krevd" class:tall={k?.tall} class:dempet={k?.dempet}>
                     {#if k}
-                      <span class="kolonnenavn"
-                        >{spor === 'vederlag'
-                          ? `${SAKSLISTE.krevdVederlag} ${SAKSLISTE.eksMva}`
-                          : SAKSLISTE.krevdFrist}</span
-                      >
+                      <span class="kolonnenavn">{KOLONNE[spor]}</span>
                       <span class="celle">
                         <span class="verdi">{k.tekst}</span>
                         {#if k.utenFast}<span class="uten">{k.utenFast}</span>{/if}
@@ -666,13 +661,9 @@
   .krevd .verdi {
     color: var(--ink-3);
   }
-  .krevd.tall .verdi {
+  .krevd.tall:not(.dempet) .verdi {
     color: var(--ink);
     font-weight: 500;
-  }
-  .krevd.tall.dempet .verdi {
-    color: var(--ink-3);
-    font-weight: 400;
   }
   .celle,
   .verdi,
@@ -729,12 +720,12 @@
     font-size: 13px;
   }
   .ny:focus-visible,
-  .faner button:focus-visible,
-  .utkast:focus-visible {
+  .faner button:focus-visible {
     outline: 2px solid var(--control-focus);
     outline-offset: 2px;
   }
   .utkast:focus-visible {
+    outline: 2px solid var(--control-focus);
     outline-offset: -2px;
   }
 
@@ -749,9 +740,6 @@
     .noekkel {
       gap: 14px;
       padding: 15px;
-    }
-    .spor-kort {
-      gap: 10px;
     }
     .spor-kort + .spor-kort {
       padding-left: 20px;
@@ -789,7 +777,6 @@
       gap: 5px;
       font-size: 14px;
       line-height: 1.3;
-      text-align: left;
     }
     .noekkel {
       display: grid;
@@ -832,7 +819,6 @@
       width: 100%;
       min-width: 0;
       padding: 0 6px;
-      font-size: 14px;
     }
     .utkast {
       display: grid;
@@ -871,12 +857,14 @@
     .rad > :nth-child(4) {
       padding-left: 0;
     }
-    .krevd .kolonnenavn {
+    .kolonnenavn {
       position: static;
-      display: block;
       width: auto;
       height: auto;
       clip-path: none;
+    }
+    .krevd .kolonnenavn {
+      display: block;
       color: var(--ink-3);
       font-size: 12px;
     }
@@ -886,15 +874,8 @@
       flex-wrap: wrap;
       align-items: baseline;
       gap: 0 6px;
-      padding: 0;
       color: var(--ink-3);
       font-size: 12px;
-    }
-    .siste-brev .kolonnenavn {
-      position: static;
-      width: auto;
-      height: auto;
-      clip-path: none;
     }
     .siste-brev .kolonnenavn::after {
       content: ' ·';
@@ -902,6 +883,8 @@
     .fra,
     .dato {
       display: inline;
+    }
+    .dato {
       font-size: 12px;
     }
     .telling {
