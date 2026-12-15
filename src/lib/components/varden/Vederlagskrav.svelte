@@ -1027,7 +1027,6 @@
 {/snippet}
 
 <Brevskjema
-  formdrakt
   id={id('tittel')}
   tittel={KRAVTITTEL.vederlag}
   {kjernesak}
