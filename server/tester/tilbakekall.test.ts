@@ -171,7 +171,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
           redirect: 'manual',
         }
       );
-      expect(svar.headers.get('location')).toBe('https://app.example.no/login?error=login_failed');
+      // #2978: returstien fra forsøket står med, så en ny prøve ender på saken.
+      expect(svar.headers.get('location')).toBe(
+        'https://app.example.no/login?error=login_failed&return_to=%2Fsaker%2F1'
+      );
       expect(svar.headers.getSetCookie().some((k) => k.startsWith(`${SESJON}=`))).toBe(false);
       expect(opprettelser).toBe(1);
       expect(await antallSesjoner()).toBe(foer);

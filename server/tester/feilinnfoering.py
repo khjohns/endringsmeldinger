@@ -953,6 +953,12 @@ FEILINNFOERINGER = [
      "opplysninger ? (JSON.parse(opplysninger) as UfullstendigeOpplysninger) : undefined",
      "undefined",
      "sender med forhåndsvisningens hode og beholder det i journalen"),
+    ("S2978a", "login_failed får den lagrede returstien uten ny kontroll (#2978)", "server/innlogging.ts",
+     "    mislyktes = mislyktesTil(trygg);", "    mislyktes = mislyktesTil(retursti);",
+     "en lagret retursti som ikke er trygg, står ikke med"),
+    ("S2978b", "login_failed mister returstien fra forsøket (#2978)", "server/innlogging.ts",
+     "    mislyktes = mislyktesTil(trygg);", "",
+     "tilbakekallet med feil fra Catenda gir login_failed"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.

@@ -407,31 +407,57 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
     expect(await telling()).toBe(foer);
   });
 
+  // #2978: med et forsøk som kan slås opp, står returstien med, så en ny prøve fra `/login`
+  // ender der brukeren var på vei. Uten forsøket er stien ukjent.
+  const MED_STIEN = `${MISLYKTES}&return_to=${encodeURIComponent('/p/sak?tab=historikk')}`;
   it.each<
-    [string, (s: string, n: string) => [string, Record<string, string>], (CatendaBruker | Error)?]
+    [
+      string,
+      (s: string, n: string) => [string, Record<string, string>],
+      string,
+      (CatendaBruker | Error)?,
+    ]
   >([
-    ['uten state', (_s, n) => ['code=god-kode', { [FORSOEK]: n }]],
-    ['med to state', (s, n) => [`state=${s}&state=${s}&code=god-kode`, { [FORSOEK]: n }]],
-    ['uten innloggingskapsel', (s) => [`state=${s}&code=god-kode`, {}]],
-    ['med en annen nettlesers kapsel', (s) => [`state=${s}&code=god-kode`, { [FORSOEK]: 'annen' }]],
+    ['uten state', (_s, n) => ['code=god-kode', { [FORSOEK]: n }], MISLYKTES],
+    [
+      'med to state',
+      (s, n) => [`state=${s}&state=${s}&code=god-kode`, { [FORSOEK]: n }],
+      MISLYKTES,
+    ],
+    ['uten innloggingskapsel', (s) => [`state=${s}&code=god-kode`, {}], MISLYKTES],
+    [
+      'med en annen nettlesers kapsel',
+      (s) => [`state=${s}&code=god-kode`, { [FORSOEK]: 'annen' }],
+      MISLYKTES,
+    ],
     [
       'med feil fra Catenda',
       (s, n) => [`state=${s}&code=god-kode&error=access_denied`, { [FORSOEK]: n }],
+      MED_STIEN,
     ],
-    ['uten kode', (s, n) => [`state=${s}`, { [FORSOEK]: n }]],
-    ['med to koder', (s, n) => [`state=${s}&code=god-kode&code=god-kode`, { [FORSOEK]: n }]],
-    ['når koden ikke kan byttes', (s, n) => [`state=${s}&code=feil-kode`, { [FORSOEK]: n }]],
+    ['uten kode', (s, n) => [`state=${s}`, { [FORSOEK]: n }], MED_STIEN],
+    [
+      'med to koder',
+      (s, n) => [`state=${s}&code=god-kode&code=god-kode`, { [FORSOEK]: n }],
+      MED_STIEN,
+    ],
+    [
+      'når koden ikke kan byttes',
+      (s, n) => [`state=${s}&code=feil-kode`, { [FORSOEK]: n }],
+      MED_STIEN,
+    ],
     [
       'når brukeren ikke kan hentes',
       (s, n) => [`state=${s}&code=god-kode`, { [FORSOEK]: n }],
+      MED_STIEN,
       new CatendaUtilgjengelig('Forventet en brukeridentitet'),
     ],
-  ])('tilbakekallet %s gir login_failed uten sesjon', async (_navn, lag, feil) => {
+  ])('tilbakekallet %s gir login_failed uten sesjon', async (_navn, lag, til, feil) => {
     if (feil) catenda = feil;
-    const { state, nettleser } = await startInnlogging();
+    const { state, nettleser } = await startInnlogging('/p/sak?tab=historikk');
     const svar = await tilbakekall(...lag(state, nettleser));
     expect(svar.status).toBe(302);
-    expect(svar.hoder.get('location')).toBe(MISLYKTES);
+    expect(svar.hoder.get('location')).toBe(til);
     expect(svar.kapsler.has(SESJON)).toBe(false);
     expect(svar.kapsler.get(FORSOEK)).toContain('Max-Age=0');
   });
@@ -583,6 +609,14 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
       [FORSOEK]: forsoek.nettleser,
     });
     expect(svar.hoder.get('location')).toBe(`${FRONTEND}/`);
+  });
+
+  it('en lagret retursti som ikke er trygg, står ikke med når tilbakekallet feiler (#2978)', async () => {
+    const forsoek = await opprettInnloggingsforsoek(o.datalag.kjoeretid.pool, '/api/auth/session');
+    const svar = await tilbakekall(`state=${forsoek.state}&error=access_denied`, {
+      [FORSOEK]: forsoek.nettleser,
+    });
+    expect(svar.hoder.get('location')).toBe(MISLYKTES);
   });
 
   it('en for lang retursti gir / uten at innloggingen feiler', async () => {
