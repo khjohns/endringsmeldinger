@@ -165,7 +165,7 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     );
     // U-8: ved svaret står at datoen ikke var oppgitt da svaret ble sendt.
     expect((await innlegget(4)).tekst).toContain(
-      'Da svaret ble sendt, hadde totalentreprenøren ikke oppgitt når utgiftene ble kjent.'
+      'Da byggherren sendte svaret, hadde totalentreprenøren ikke oppgitt når utgiftene ble kjent. Totalentreprenøren oppga datoen i brev 5.'
     );
   });
 
@@ -175,7 +175,7 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     await tilVederlaget();
     const siste = await innlegget(6);
     expect(siste.tekst).toContain(
-      'Klar over utgiftene ved produktivitetstap 25. september 2026, ifølge totalentreprenøren. Endrer 28. september 2026, oppgitt i brev 5.'
+      'Klar over utgiftene ved produktivitetstap 25. september 2026, ifølge totalentreprenøren. Endrer datoen i brev 5, som var 28. september 2026.'
     );
     expect(siste.tekst).toContain(
       'Svaret i brev 4 endres ikke. Byggherren kan ta stilling til datoen i et senere svar.'

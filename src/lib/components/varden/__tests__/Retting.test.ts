@@ -340,7 +340,7 @@ describe('datoene i svartråden og svarskjemaene (BF-50)', () => {
     await tilFristen();
     const svar = await raden('Svar på krav om fristforlengelse');
     expect(svar.tekst).toContain(
-      'Varselet etter punkt 33.4 var oppgitt som sendt 8. oktober 2026 i brev 6 da svaret ble sendt.'
+      'Da byggherren sendte svaret, var varselet etter punkt 33.4 oppgitt som sendt 8. oktober 2026 (brev 6). Totalentreprenøren rettet datoen i brev 8.'
     );
     expect((await registrert(VARSELET)).tekst).toContain(
       'Datoen for varselet er 7. oktober 2026, rettet i brev'

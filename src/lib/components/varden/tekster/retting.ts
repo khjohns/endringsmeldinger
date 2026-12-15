@@ -47,8 +47,8 @@ export const RETTING = haerdet({
     `${stor(hva(d))} i ${brevref(brev)} ble sendt ${dato(til)}, ikke ${dato(fra)}.`,
   rettetIgjen: (b: Brevref) => `Rettet på nytt i ${brevref(b)}.`,
 
-  vedSvaret: (d: Det, dag: string, b: Brevref) =>
-    `${stor(hva(d))} var oppgitt som sendt ${dato(dag)} i ${brevref(b)} da svaret ble sendt.`,
+  vedSvaret: (d: Det, dag: string, b: Brevref, rettetI: Brevref | null) =>
+    `Da byggherren sendte svaret, var ${hva(d)} oppgitt som sendt ${dato(dag)} (${brevref(b)}).${rettetI ? ` Totalentreprenøren rettet datoen i ${brevref(rettetI)}.` : ''}`,
 
   // Svarskjemaet (U-6).
   iSvaret,

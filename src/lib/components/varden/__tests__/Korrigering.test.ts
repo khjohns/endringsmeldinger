@@ -176,7 +176,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     const korrigeringen = await innlegget(3);
     expect(
       korrigeringen.getByText(
-        /20\. september 2026 ifølge totalentreprenøren\. Korrigerer datoen 15\. september 2026 i brev 1\./
+        /20\. september 2026 ifølge totalentreprenøren\. Korrigerer datoen i brev 1, som var 15\. september 2026\./
       )
     ).toBeTruthy();
     expect(
