@@ -28,7 +28,7 @@
   prosjektNavn={projectMeta.name}
   sakslenke={(sakId) => resolve('/[prosjektId]/[sakId]', { prosjektId, sakId })}
   nyttKrav={resolve('/[prosjektId]/ny', { prosjektId })}
-  prosjekter={resolve('/')}
+  prosjekter={page.data.flereProsjekter ? resolve('/') : null}
   bruker={page.data.user}
   utkast={utkast?.utfylling ?? null}
 />

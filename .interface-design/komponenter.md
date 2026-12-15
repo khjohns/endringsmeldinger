@@ -51,7 +51,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Sendtstempel`](../src/lib/components/varden/Sendtstempel.svelte) | 2 | «Sendt …» med dato og klokkeslett, utenfor arket: i verktøylinja over brevet i brevpanelet og over brevet i kvitteringen (LV-U102). |
 | [`Sitat`](../src/lib/components/varden/Sitat.svelte) | 2 | Et sitat fra et brev utenfor brevet, med etiketten for hva det er: utdraget i tråden og setningen om endringsordren i svarskjemaet for forholdet (#2035). |
 | [`Skjemasteg`](../src/lib/components/varden/Skjemasteg.svelte) | 5 | Stegviseren i et skjema som blir et brev: i panelet, eller over arket under 1181 px (#2696). |
-| [`Solfarsymbol`](../src/lib/components/varden/Solfarsymbol.svelte) | 3 | Symbolet i Solfar (#2688, «Merket er Solfar» i `.interface-design/system.md`). |
+| [`Solfarsymbol`](../src/lib/components/varden/Solfarsymbol.svelte) | 2 | Symbolet i Solfar (#2688, «Merket er Solfar» i `.interface-design/system.md`). |
 | [`Spoersmaal`](../src/lib/components/varden/Spoersmaal.svelte) | 9 | Et spørsmål i et skjema: overskriften med bestemmelsen i NS 8407 som dempet tekst (OV-U75, «Høyst tre nivåer av flater» i `system.md`), feltene under (#1925, #2035). |
 | [`Sporside`](../src/lib/components/varden/Sporside.svelte) | 3 | Kortet øverst på siden for forholdet og for et krav, med overskriften uten hjemmel (U-1 i BF-44 og BF-45), hvem som sendte siste brev, og brevtråden under (#2180). |
 | [`Standpunktlinje`](../src/lib/components/varden/Standpunktlinje.svelte) | 2 | Et standpunkt i panelet ved skjemaet, slik kjernen forhåndsviser brevet: vilkåret over standpunktet når laget har et, og beløpene i tabelltall (#1465, A4). |
@@ -62,6 +62,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Tekstomraade`](../src/lib/components/varden/Tekstomraade.svelte) | 10 | Et tekstfelt over flere linjer i skjemaene, i rammen `Felt` (system.md, «Feltene står under hverandre», #2119). |
 | [`Tidligeresvar`](../src/lib/components/varden/Tidligeresvar.svelte) | 3 | Det tidligere svaret i kortet «Kravet og svaret», under byggherrens standpunkt, og som eget kort på siden for forholdet, som ikke har det kortet (`kort`): det byggherrens gjeldende svar senker (S-1 i #2014, HF-U29 punkt 8, HF-U33), og enighetene om eldre svar med om det gjeldende svaret stemmer med dem (S-2 i #2014, OV-U110). |
 | [`Tidslinje`](../src/lib/components/varden/Tidslinje.svelte) | 11 | Tidslinja i sporet (Varden, valget 27.10 i #1331): datoene partene har oppgitt (ring), brev som er sendt (fylt prikk) og brev som er registrert (firkant), med kilden for hver. |
+| [`TilSakslisten`](../src/lib/components/varden/TilSakslisten.svelte) | 2 | Lenken «Saker» over sakstittelen, til sakslisten i prosjektet (#2987 valg 3). |
 | [`Trekkmerknad`](../src/lib/components/varden/Trekkmerknad.svelte) | 3 | Merknaden i sporhodet når sporet er trukket, med brevet trekket står i (#2642). |
 | [`Underskrift`](../src/lib/components/varden/Underskrift.svelte) | 2 | «Med vennlig hilsen» og navnet brevet har på plassen til underskriften, nederst i et skjema som sendes herfra (LV-U90, #2701). |
 | [`Utkastkort`](../src/lib/components/varden/Utkastkort.svelte) | 4 | Arket mens brevet skrives, med sammenfoldet brevhode og utkaststempel (system.md, #2178). |

@@ -38,7 +38,7 @@ const MODULER = new Set(
     // Prosjektet frontenden alt henter, med partsnavnene (#1398). Ingen regel.
     'stores/project.svelte',
     'components/kontraktsbord/theme.css',
-    // Topplinja med merket, prosjektet og brukermenyen i sakslisten (#2967). Ingen regel.
+    // Topplinja med merket, prosjektet og brukermenyen i sakslisten og saken (#2967, #2987). Ingen regel.
     'components/toppen/Topplinje.svelte',
     // Katalogen over kontraktens forhold og regelteksten ved det valgte forholdet
     // (arbeidsvalg 02.11 i #1481). Ingen regel.

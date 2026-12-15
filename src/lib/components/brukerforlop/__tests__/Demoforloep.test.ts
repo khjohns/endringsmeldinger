@@ -133,8 +133,9 @@ describe('demoruta for brukerforløpet BF-01', () => {
     // På bred skjerm står stempelet i panelet, ikke ved tittelen (system.md, `Panelramme`, #2946).
     expect(within(overskrift.closest('header')!).queryByText('Utkast · ikke sendt')).toBeNull();
     expect(screen.getAllByText('Utkast · ikke sendt')).toHaveLength(1);
-    const sti = screen.getByRole('navigation', { name: 'Du er her' });
-    expect(within(sti).getByText('Ny sak').getAttribute('aria-current')).toBe('page');
+    // «Ny sak» har topplinja fra sakslisten, uten stien (#2987, resultat 1).
+    expect(screen.getByRole('navigation', { name: 'Solfar' })).toBeTruthy();
+    expect(screen.queryByRole('navigation', { name: 'Du er her' })).toBeNull();
     expect(screen.queryByRole('radiogroup', { name: 'Du handler som' })).toBeNull();
     expect(screen.queryByText('Du handler som')).toBeNull();
   });

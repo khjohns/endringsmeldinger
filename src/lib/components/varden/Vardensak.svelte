@@ -54,7 +54,8 @@
   import Forkastutkast from './Forkastutkast.svelte';
   import Melding from './Melding.svelte';
   import Sporlesing from './Sporlesing.svelte';
-  import Vardenskall, { type Smule } from './Vardenskall.svelte';
+  import Vardenskall from './Vardenskall.svelte';
+  import TilSakslisten from './TilSakslisten.svelte';
   import Vederlagssvar from './Vederlagssvar.svelte';
   import Varselsvar from './Varselsvar.svelte';
   import Varslenesvar from './Varslenesvar.svelte';
@@ -176,12 +177,15 @@
     spor?: Spor;
     /** Kvitteringen for brevet som opprettet saken (BF-05 steg 6, F-6). */
     kvittering?: string;
-    /** Lenken til sakslisten, i stien og der saken ikke finnes (#1473). */
+    /** Lenken til sakslisten, over sakstittelen og der saken ikke finnes (#1473, #2987). */
     saksliste?: string;
-    /** Lenken til prosjektene, «Varden» først i stien. */
-    prosjekter?: string;
+    /**
+     * Lenken til prosjektvelgeren fra prosjektnavnet i topplinja. Uten den, når brukeren har ett
+     * prosjekt, står navnet uten pil (#2987 valg 2).
+     */
+    prosjekter?: string | null;
     /** Den innloggede, i topplinja. Demoruta har ingen. */
-    bruker?: { name: string } | null;
+    bruker?: { name?: string; email?: string } | null;
     /**
      * Skjemaet for ny sak, som står i arbeidsflaten før saken finnes (BF-05, KT-U11). Det får
      * funksjonen som gir panelet tittelen og forholdet mens TE skriver (U-13 i BF-05).
@@ -505,15 +509,9 @@
     const kode = kjernesak.sak?.merking?.sakskode;
     return kode ? sakensKode(kode) : null;
   });
-  // Stien som i prototypen: Varden › prosjektet › saken, med sakens kode (LV-U46).
-  const sti = $derived.by((): Smule[] => {
-    const prosjekt = kontrakten.prosjekt;
-    return [
-      { tekst: SAKEN.merkenavn, href: prosjekter },
-      ...(prosjekt ? [{ tekst: prosjekt, href: saksliste }] : []),
-      { tekst: nySak ? NYSAK.over : (sakskode ?? SAKEN.nav) },
-    ];
-  });
+  const prosjektet = $derived(
+    kontrakten.prosjekt ? { navn: kontrakten.prosjekt, href: prosjekter } : null
+  );
 
   // Det løsningen vet om hvert spor, under navnet i panelet: betegnelsen og brevet den gjelder
   // (panel B, #1899). Ikke hvem som skal handle (system.md, «Visningen sier det løsningen vet»).
@@ -1761,9 +1759,28 @@
   {/if}
 {/snippet}
 
+{#snippet sporraden()}
+  <nav class="sporrad" aria-label={SAKEN.sporene}>
+    {#each SPORGRUPPENE.flatMap((g) => g.spor) as s (s)}
+      <button
+        type="button"
+        aria-current={valgt === s ? 'page' : undefined}
+        onclick={() => velgSpor(s)}
+        ><span class="fanenavn" data-navn={s === 'forhold' ? TRAADEN.sporet.forhold : SPORNAVN[s]}
+          >{s === 'forhold' ? TRAADEN.sporet.forhold : SPORNAVN[s]}</span
+        >{#if harUtkast(s) && valgt !== s}<span class="merke-utkast">{SAKEN.utkast}</span
+          >{/if}</button
+      >
+    {/each}
+  </nav>
+{/snippet}
+
 <Vardenskall
-  {sti}
+  prosjekt={prosjektet}
+  {saksliste}
+  {sakskode}
   {bruker}
+  sporrad={!nySak && u && kjernesak.saksbilde ? sporraden : undefined}
   {kontrakt}
   visKontrakten={false}
   bred
@@ -1788,29 +1805,11 @@
       >
     {/if}
   {/snippet}
-  {#snippet sporrad()}
-    {#if !nySak && u && kjernesak.saksbilde}
-      <nav class="sporrad" aria-label={SAKEN.sporene}>
-        {#each SPORGRUPPENE.flatMap((g) => g.spor) as s (s)}
-          <button
-            type="button"
-            aria-current={valgt === s ? 'page' : undefined}
-            onclick={() => velgSpor(s)}
-            ><span
-              class="fanenavn"
-              data-navn={s === 'forhold' ? TRAADEN.sporet.forhold : SPORNAVN[s]}
-              >{s === 'forhold' ? TRAADEN.sporet.forhold : SPORNAVN[s]}</span
-            >{#if harUtkast(s) && valgt !== s}<span class="merke-utkast">{SAKEN.utkast}</span
-              >{/if}</button
-          >
-        {/each}
-      </nav>
-    {/if}
-  {/snippet}
   {#snippet panel()}
     {#if nySak}
       {@const tittel = iSkjemaet.tittel.trim()}
       <header class="omslag">
+        {#if saksliste}<TilSakslisten href={saksliste} />{/if}
         <p class="sakstittel" class:tom={!tittel}>{tittel || SAKSLISTE.utenTittel}</p>
       </header>
       {@render partene()}
@@ -1819,6 +1818,7 @@
       </div>
     {:else if u && kjernesak.saksbilde}
       <header class="omslag">
+        {#if saksliste}<TilSakslisten href={saksliste} />{/if}
         {#if sakskode}<p class="kode">{sakskode}</p>{/if}
         <h1 class="sakstittel">{kjernesak.saksbilde.tittel ?? SAKSLISTE.utenTittel}</h1>
         {#if u.ikkeVurderteBrev.length}<p class="merknad">{SAKEN.dokumentasjonIkkeSendt}</p>{/if}
@@ -2202,6 +2202,7 @@
   .topplenke {
     color: var(--ink);
     font-weight: 500;
+    white-space: nowrap;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
