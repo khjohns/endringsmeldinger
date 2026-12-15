@@ -1,6 +1,7 @@
 <!--
-  Sakslisten i prosjektet (#1450): prototypen `docs/design/prototyper/saksliste-v2.html` og
-  MM-U37–MM-U39. Panelet har sakstypene KOE og EO (KT-U9, M4). Lista viser det TE har
+  Sakslisten i prosjektet (#1450, MM-U37–MM-U39), i formen fra prototypen
+  `docs/design/prototyper/solfar/index.html#saker-0` og designvalgene i #2967: topplinja, fanene for
+  sakstypene KOE og EO (KT-U9, M4) og ingen panel. Lista viser det TE har
   krevd, og merket for endringsordren (EO-U13). Byggherrens svar og enigheten står i saken.
   Halvdelen for endringsordrene i nøkkeltallene kommer med EO-saken (#1423): til da finnes
   ingen tall å vise, og ukjent er ikke 0.
@@ -12,8 +13,7 @@
   import { kroner } from '#kjerne/frosset/tekst.ts';
   import Knapp from './Knapp.svelte';
   import Utkaststempel from './Utkaststempel.svelte';
-  import Vardenskall from './Vardenskall.svelte';
-  import type { Kontrakt } from './kontrakt';
+  import Topplinje from '#lib/components/toppen/Topplinje.svelte';
   import type { Utfylling } from './nysak';
   import {
     FANENE,
@@ -25,7 +25,6 @@
     saksmerke,
     sorter,
     treff,
-    utkastetsForhold,
     utkastetTreff,
     type Endringsordrer,
     type Fane,
@@ -40,7 +39,6 @@
     laster = false,
     feil = null,
     prosjektNavn,
-    kontrakt,
     sakslenke,
     nyttKrav,
     prosjekter,
@@ -55,14 +53,13 @@
     laster?: boolean;
     feil?: string | null;
     prosjektNavn: string;
-    kontrakt?: Kontrakt;
     sakslenke: (sakId: string) => string;
     /** Lenken til skjemaet for ny sak (#1481). */
     nyttKrav: string;
-    /** Lenken til prosjektene, «Varden» først i stien. */
-    prosjekter?: string;
-    /** Den innloggede, i topplinja. */
-    bruker?: { name: string } | null;
+    /** Lenken til prosjektvelgeren, fra prosjektnavnet i topplinja (#2967 valg 2). */
+    prosjekter: string;
+    /** Den innloggede, i brukermenyen. */
+    bruker?: { name?: string; email?: string } | null;
     /**
      * Dokumentkoden til den sendte endringsordren som omfatter KOE-saken (EO-U13, EO-U14).
      * Serveren gir den ikke før EO-saken og brevkoden er bygget (#1423, #1174).
@@ -73,8 +70,10 @@
     onproevIgjen?: () => void;
   } = $props();
 
-  const sti = $derived([{ tekst: SAKEN.merkenavn, href: prosjekter }, { tekst: prosjektNavn }]);
-
+  const KOLONNE = {
+    vederlag: `${SAKSLISTE.krevdVederlag} ${SAKSLISTE.eksMva}`,
+    frist: SAKSLISTE.krevdFrist,
+  };
   const FANENAVN: Record<Fane, string> = { koe: SAKSLISTE.koe, eo: SAKSLISTE.eo };
 
   let fane = $state<Fane>('koe');
@@ -97,66 +96,107 @@
   let utvalg = $state<Utvalg>('alle');
   let sortering = $state<Sortering>('siste-brev');
   let soek = $state('');
+  const sortert = $derived(sorter(iFanen, sortering));
   const synlige = $derived(
-    sorter(
-      iFanen.filter((s) => iUtvalg(s, utvalg, endringsordrer) && treff(s, soek, endringsordrer)),
-      sortering
-    )
+    sortert.filter((s) => iUtvalg(s, utvalg, endringsordrer) && treff(s, soek, endringsordrer))
   );
   // Utkastet er ingen sak og har ingen krav, så det står bare i hele lista og ved et søk som treffer det.
   // Utkastet er TEs, som knappen for et nytt krav (KT-U10).
   const egetUtkast = $derived(part === 'TE' ? utkast : null);
   const utkastIFanen = $derived(fane === 'koe' ? egetUtkast : null);
-  const undertekst = (f: Fane) =>
-    [SAKSLISTE.antall(antall[f]), f === 'koe' && egetUtkast && SAKSLISTE.ettUtkast]
-      .filter(Boolean)
-      .join(' · ');
   const utkastetsRad = $derived(
     utkastIFanen && utvalg === 'alle' && utkastetTreff(utkastIFanen, soek) ? utkastIFanen : null
   );
   const ingenTreff = $derived(synlige.length === 0 && !utkastetsRad);
+  const telling = $derived(
+    [SAKSLISTE.antall(synlige.length), utkastetsRad && SAKSLISTE.ettUtkast]
+      .filter(Boolean)
+      .join(' · ')
+  );
   function visAlle() {
     utvalg = 'alle';
     soek = '';
   }
 </script>
 
-<Vardenskall {sti} {bruker} {kontrakt} panelnavn={SAKSLISTE.saker}>
-  {#snippet panel()}
-    <nav class="sakene" aria-labelledby="saker-etikett">
-      <p class="etikett" id="saker-etikett">{SAKSLISTE.saker}</p>
-      <ul class="valgene">
-        {#each FANENE as f (f)}
-          <li>
-            <button
-              type="button"
-              class="valg"
-              aria-current={fane === f ? 'page' : undefined}
-              onclick={() => (fane = f)}
-            >
-              <span>{FANENAVN[f]}</span>
-              <span class="under">{laster || feil ? '' : undertekst(f)}</span>
-            </button>
-          </li>
-        {/each}
-      </ul>
-    </nav>
-  {/snippet}
+{#snippet sporkort(
+  id: string,
+  ikon: string,
+  tittel: string,
+  verdi: string,
+  merknader: (string | null)[]
+)}
+  {@const under = merknader.filter(Boolean).join(' · ')}
+  <section class="spor-kort" aria-labelledby={id}>
+    <span class="flis" aria-hidden="true">
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linejoin="round"
+        stroke-linecap="round"><path d={ikon} /></svg
+      >
+    </span>
+    <div>
+      <h2 {id}>{tittel}</h2>
+      <p class="hv">{verdi}</p>
+      {#if under}<p class="hm">{under}</p>{/if}
+    </div>
+  </section>
+{/snippet}
+
+<div class="tema-varden side">
+  <Topplinje {bruker} prosjekt={{ navn: prosjektNavn, href: prosjekter }} />
 
   <main class="arbeid">
-    <section class="kort" aria-labelledby="liste-tittel">
-      <div class="liste-hode">
-        <div>
-          <p class="over">{prosjektNavn}</p>
-          <h1 id="liste-tittel">{FANENAVN[fane]}</h1>
-        </div>
-        <!-- Bare TE kan kreve endringsordre, og «Ny endringsordre» venter på EO-saken (KT-U10, #1423). -->
-        {#if part === 'TE' && fane === 'koe'}
-          <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
-          <a class="ny" href={nyttKrav}><Plus size={16} aria-hidden="true" />{SAKSLISTE.nyKoe}</a>
-        {/if}
-      </div>
+    <div class="hode">
+      <h1 id="liste-tittel">{SAKSLISTE.saker}</h1>
+      <!-- Bare TE kan kreve endringsordre, og «Ny endringsordre» venter på EO-saken (KT-U10, #1423). -->
+      {#if part === 'TE' && fane === 'koe'}
+        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
+        <a class="ny" href={nyttKrav} aria-label={SAKSLISTE.nyKoe}
+          ><Plus size={17} aria-hidden="true" /><span class="langtekst">{SAKSLISTE.nyKoe}</span
+          ><span class="korttekst">{SAKSLISTE.nyttKravKort}</span></a
+        >
+      {/if}
+    </div>
 
+    <div class="faner" role="group" aria-label={SAKSLISTE.sakstype}>
+      {#each FANENE as f (f)}
+        <button type="button" aria-pressed={fane === f} onclick={() => (fane = f)}>
+          <span class="fanenavn" data-tekst={FANENAVN[f]}>{FANENAVN[f]}</span>
+          {#if !laster && !feil}<span class="antall">{antall[f]}</span>{/if}
+        </button>
+      {/each}
+    </div>
+
+    {#if fane === 'koe' && !laster && !feil && (iFanen.length > 0 || utkastIFanen)}
+      <div class="noekkel" role="group" aria-label={SAKSLISTE.tallene}>
+        {@render sporkort(
+          'nk-vederlag',
+          'M3 6h18v12H3zM6 9h1m10 6h1M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+          SAKSLISTE.vederlagUtenforEo,
+          `${utenKr(kroner(tall.vederlag.sum))} kr`,
+          [
+            SAKSLISTE.kravEksMva(tall.vederlag.krav),
+            tall.vederlag.varslet ? SAKSLISTE.varsletAntall(tall.vederlag.varslet) : null,
+            tall.vederlag.utenBeloep ? SAKSLISTE.utenBeloep(tall.vederlag.utenBeloep) : null,
+          ]
+        )}
+        {@render sporkort(
+          'nk-frist',
+          'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2',
+          SAKSLISTE.fristkravUtenforEo,
+          SAKSLISTE.krav(tall.frist.krav),
+          [tall.frist.varslet ? SAKSLISTE.varsletAntall(tall.frist.varslet) : null]
+        )}
+      </div>
+    {/if}
+
+    <section class="kort" aria-labelledby="liste-tittel">
       {#if feil}
         <div class="tilstand" role="alert">
           <h2>{SAKSLISTE.lastefeil}</h2>
@@ -167,85 +207,57 @@
       {:else if laster}
         <p class="tilstand" role="status">{SAKSLISTE.laster}</p>
       {:else if iFanen.length === 0 && !utkastIFanen}
-        <div class="tilstand tom">
+        <div class="tilstand">
           {#if fane === 'eo'}
-            <p>{SAKSLISTE.tomEo}</p>
-            <p class="detaljer">{SAKSLISTE.tomEoForklaring}</p>
+            <p class="tomtittel">{SAKSLISTE.tomEo}</p>
+            <p>{SAKSLISTE.tomEoForklaring}</p>
           {:else}
-            <p>{part === 'TE' ? SAKSLISTE.tomKoeTe : SAKSLISTE.tomKoe}</p>
+            <p class="tomtittel">{part === 'TE' ? SAKSLISTE.tomKoeTe : SAKSLISTE.tomKoe}</p>
           {/if}
         </div>
       {:else}
-        <div class="noekkel" role="group" aria-label={SAKSLISTE.tallene}>
-          <section class="spor-kort" aria-labelledby="nk-vederlag">
-            <div class="spor-tittel">
-              <h2 id="nk-vederlag">
-                {SAKSLISTE.vederlag} <span class="enhet">{SAKSLISTE.eksMva}</span>
-              </h2>
-            </div>
-            <div class="halv">
-              <span class="hl">{SAKSLISTE.krevdUtenforEo}</span>
-              <span class="hv">{utenKr(kroner(tall.vederlag.sum))} <small>kr</small></span>
-              <span class="hm"
-                >{[
-                  SAKSLISTE.krav(tall.vederlag.krav),
-                  tall.vederlag.varslet ? SAKSLISTE.varsletAntall(tall.vederlag.varslet) : null,
-                  tall.vederlag.utenBeloep ? SAKSLISTE.utenBeloep(tall.vederlag.utenBeloep) : null,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}</span
-              >
-            </div>
-          </section>
-          <section class="spor-kort" aria-labelledby="nk-frist">
-            <div class="spor-tittel">
-              <h2 id="nk-frist">
-                {SAKSLISTE.fristforlengelse}
-              </h2>
-            </div>
-            <div class="halv">
-              <span class="hl">{SAKSLISTE.krevdUtenforEo}</span>
-              <span class="hv">{tall.frist.krav} <small>krav</small></span>
-              <span class="hm"
-                >{tall.frist.varslet ? SAKSLISTE.varsletAntall(tall.frist.varslet) : ''}</span
-              >
-            </div>
-          </section>
-        </div>
-
         <div class="verktoy">
-          <div class="utvalg" role="group" aria-label={SAKSLISTE.utvalg}>
-            {#each UTVALGENE as [u, navn] (u)}
-              <button type="button" aria-pressed={utvalg === u} onclick={() => (utvalg = u)}
-                >{navn}</button
-              >
-            {/each}
-          </div>
-          <div class="sortering" role="group" aria-label={SAKSLISTE.sorterEtter}>
-            <span class="sort-etikett" aria-hidden="true">{SAKSLISTE.sorterEtter}</span>
-            {#each SORTERINGENE as [n, navn] (n)}
-              <button type="button" aria-pressed={sortering === n} onclick={() => (sortering = n)}
-                >{navn}</button
-              >
-            {/each}
-          </div>
-          <input
-            class="sok"
-            type="search"
-            placeholder={SAKSLISTE.soek}
-            aria-label={SAKSLISTE.soek}
-            bind:value={soek}
-          />
+          <label class="sok">
+            <svg
+              aria-hidden="true"
+              focusable="false"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"><circle cx="10" cy="10" r="7" /><path d="M15 15l6 6" /></svg
+            >
+            <input
+              type="search"
+              placeholder={SAKSLISTE.soek}
+              aria-label={SAKSLISTE.soek}
+              bind:value={soek}
+            />
+          </label>
+          <label class="velg">
+            {SAKSLISTE.vis}
+            <select bind:value={utvalg}>
+              {#each UTVALGENE as [u, navn] (u)}<option value={u}>{navn}</option>{/each}
+            </select>
+          </label>
+          <label class="velg">
+            {SAKSLISTE.sorterEtter}
+            <select bind:value={sortering}>
+              {#each SORTERINGENE as [n, navn] (n)}<option value={n}>{navn}</option>{/each}
+            </select>
+          </label>
         </div>
 
-        <div class="radhode" aria-hidden="true">
-          <span>{SAKSLISTE.sak}</span>
-          <span class="h"
-            >{SAKSLISTE.krevdVederlag} <span class="enhet">{SAKSLISTE.eksMva}</span></span
-          >
-          <span class="h">{SAKSLISTE.krevdFrist}</span>
-          <span>{SAKSLISTE.sisteBrev}</span>
-        </div>
+        {#if utkastetsRad}
+          <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
+          <a class="utkast" href={nyttKrav}>
+            <span class="stempel"><Utkaststempel tekst={SAKSLISTE.utkastIkkeSendt} /></span>
+            <span class="utkasttittel">{utkastetsRad.tittel.trim() || SAKSLISTE.utenTittel}</span>
+            <span class="fortsett">{SAKSLISTE.fortsett} <span aria-hidden="true">→</span></span>
+          </a>
+        {/if}
+
         <!-- Statusområdet står fast, så skjermleseren melder at utvalget ikke gir treff (WCAG 4.1.3). -->
         <div class="ingen-treff" class:aapen={ingenTreff}>
           <p role="status">
@@ -254,38 +266,18 @@
             {/if}
           </p>
           {#if ingenTreff}
-            <button type="button" class="lenkeknapp" onclick={visAlle}>{SAKSLISTE.visAlle}</button>
+            <Knapp variant="lenke" iFlukt onclick={visAlle}>{SAKSLISTE.visAlle}</Knapp>
           {/if}
         </div>
-        {#if synlige.length > 0 || utkastetsRad}
+
+        {#if synlige.length > 0}
+          <div class="rad radhode" aria-hidden="true">
+            <span>{SAKSLISTE.sak}</span>
+            <span>{KOLONNE.vederlag}</span>
+            <span>{KOLONNE.frist}</span>
+            <span>{SAKSLISTE.sisteBrev}</span>
+          </div>
           <ul class="rader" aria-labelledby="liste-tittel">
-            {#if utkastetsRad}
-              {@const f = utkastetsForhold(utkastetsRad)}
-              <li class="rad">
-                <div class="saken">
-                  <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
-                  <a class="tittel" href={nyttKrav}
-                    >{utkastetsRad.tittel.trim() || SAKSLISTE.utenTittel}</a
-                  >
-                  {#if f}<span class="forhold">{f}</span>{/if}
-                  <div class="merker">
-                    <Utkaststempel tekst={SAKSLISTE.utkastIkkeSendt} />
-                  </div>
-                </div>
-                {#each ['vederlag', 'frist'] as const as spor (spor)}
-                  <div class="krevd">
-                    <span class="kolonnenavn"
-                      >{spor === 'vederlag' ? SAKSLISTE.krevdVederlag : SAKSLISTE.krevdFrist}</span
-                    >
-                    <span class="celle"><span class="verdi">{SAKSLISTE.ikkeKrevd}</span></span>
-                  </div>
-                {/each}
-                <div class="siste-brev">
-                  <span class="kolonnenavn">{SAKSLISTE.sisteBrev}</span>
-                  <span class="brevet">{SAKSLISTE.ingenBrev}</span>
-                </div>
-              </li>
-            {/if}
             {#each synlige as s (s.sak_id)}
               {@const f = forholdet(s)}
               {@const merke = saksmerke(s)}
@@ -298,19 +290,17 @@
                   >
                   {#if f}<span class="forhold">{f}</span>{/if}
                   {#if merke || eo}
-                    <div class="merker">
+                    <span class="merker">
                       {#if eo}<span class="merke">{SAKSLISTE.inngaarIEo(eo)}</span>{/if}
                       {#if merke}<span class="merke">{merke}</span>{/if}
-                    </div>
+                    </span>
                   {/if}
                 </div>
                 {#each ['vederlag', 'frist'] as const as spor (spor)}
                   {@const k = krevd(s, spor, Boolean(eo))}
                   <div class="krevd" class:tall={k?.tall} class:dempet={k?.dempet}>
-                    <span class="kolonnenavn"
-                      >{spor === 'vederlag' ? SAKSLISTE.krevdVederlag : SAKSLISTE.krevdFrist}</span
-                    >
                     {#if k}
+                      <span class="kolonnenavn">{KOLONNE[spor]}</span>
                       <span class="celle">
                         <span class="verdi">{k.tekst}</span>
                         {#if k.utenFast}<span class="uten">{k.utenFast}</span>{/if}
@@ -323,67 +313,77 @@
                   <span class="kolonnenavn">{SAKSLISTE.sisteBrev}</span>
                   <span class="brevet">
                     {#if s.siste_brev}
-                      <b>{SAKSLISTE.brevFra(s.siste_brev.avsender)}</b>
-                      {dato(s.siste_brev.dato)}
+                      <span class="fra">{SAKSLISTE.brevFra(s.siste_brev.avsender)}</span>
+                      <span class="dato">{dato(s.siste_brev.dato)}</span>
                     {:else}
-                      {SAKSLISTE.ingenBrev}
+                      <span class="fra">{SAKSLISTE.ingenBrev}</span>
                     {/if}
                   </span>
                 </div>
+                <svg
+                  class="pil"
+                  aria-hidden="true"
+                  focusable="false"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"><path d="M9 6l6 6-6 6" /></svg
+                >
               </li>
             {/each}
           </ul>
         {/if}
+        {#if !ingenTreff}<p class="telling">{telling}</p>{/if}
       {/if}
     </section>
   </main>
-</Vardenskall>
+</div>
 
 <style>
-  .sakene {
-    padding: var(--spacing-5);
+  .side {
+    display: flow-root;
+    min-height: 100dvh;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
   }
   .arbeid {
-    min-width: 0;
-    padding: 28px var(--kant) 64px;
+    width: min(1120px, 92%);
+    margin: 36px auto 64px;
   }
-  .kort {
-    max-width: var(--varden-arbeid);
-    margin: 0 auto;
-    border: 1px solid var(--rule-color);
-    border-radius: var(--r-kort);
-    background: var(--surface);
-  }
-  .liste-hode {
+  /* Like høy uten knappen, så fanene står stille ved bytte (system.md, #2910). */
+  .hode {
+    min-height: 44px;
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     gap: var(--spacing-3) var(--spacing-6);
-    padding: var(--spacing-5) var(--spacing-5) var(--spacing-4);
-  }
-  .over {
-    color: var(--ink-3);
-    font-size: 12px;
   }
   h1 {
-    font-size: 24px;
-    font-weight: 600;
-    line-height: 1.25;
+    font-size: 27px;
+    font-weight: 700;
     letter-spacing: var(--sperring-24);
+    line-height: 1.25;
   }
-  /* Primærknappen i Varden (`Knapp.svelte`), som lenke fordi den åpner skjemaet. */
+  /* Primærhandlingen som lenke, fordi den åpner skjemaet (`Knapp.svelte`, system.md). */
   .ny {
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-2);
-    min-height: 48px;
-    padding: 0 var(--spacing-5);
-    border: 1px solid var(--brand);
+    min-height: 44px;
+    padding: 0 18px;
     border-radius: var(--r-knapp);
     background: var(--brand);
     color: var(--on-brand);
-    font-weight: 600;
+    font-weight: 500;
     text-decoration: none;
     transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
   }
@@ -393,150 +393,290 @@
   .ny:active {
     background: var(--brand-active);
   }
-  .ny:focus-visible {
-    outline: 2px solid var(--control-focus);
-    outline-offset: 2px;
+  .ny .korttekst {
+    display: none;
   }
-  .tilstand {
+  .faner {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    gap: 28px;
+    margin: 15px 0 20px;
+    border-bottom: var(--rule);
+  }
+  .faner button {
+    display: flex;
+    align-items: center;
     gap: var(--spacing-2);
-    padding: var(--spacing-6) var(--spacing-5) var(--spacing-8);
-    border-top: 1px solid var(--rule-color);
-    color: var(--ink-2);
+    min-height: 44px;
+    padding: 13px 0;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--ink-3);
+    font: inherit;
+    font-weight: 500;
+    text-align: start;
+    cursor: pointer;
   }
-  .tilstand h2 {
-    color: var(--ink);
-    font-size: 20px;
+  /* Fanen setter av bredden til den fete skriften, så den ikke flytter seg (system.md). */
+  .fanenavn {
+    display: inline-grid;
+    justify-items: start;
+  }
+  .fanenavn::after {
+    content: attr(data-tekst);
+    height: 0;
+    visibility: hidden;
+    overflow: hidden;
     font-weight: 600;
-    letter-spacing: var(--sperring-20);
   }
-  .tilstand .detaljer {
-    color: var(--ink-3);
-    font-size: 14px;
+  .faner button:hover {
+    color: var(--ink);
   }
-  .radhode,
-  .rad {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 200px 112px 136px;
-    gap: var(--spacing-1) var(--spacing-4);
-    padding: var(--spacing-3) var(--spacing-5);
-  }
-  .radhode {
-    padding-block: var(--spacing-2);
-    border-block: 1px solid var(--rule-color);
-    background: var(--surface-warm);
-    color: var(--ink-3);
-    font-size: 12px;
+  .faner button[aria-pressed='true'] {
+    border-bottom-color: var(--brand);
+    color: var(--brand);
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
   }
-  /* Cellene står på grunnlinjen til tittelen, selv om skriften er ulik. */
-  .rad {
-    position: relative;
-    align-items: baseline;
-    border-bottom: 1px solid var(--rule-subtle-color);
-  }
-  .rad:last-child {
-    border-bottom: 0;
-    border-radius: 0 0 var(--r-kort) var(--r-kort);
-  }
-  .rad:hover {
-    background: var(--surface-warm);
-  }
-  .radhode .h {
-    text-align: right;
-  }
-  .radhode .enhet {
-    font-weight: 400;
-    letter-spacing: 0;
-    text-transform: none;
-  }
-  .saken,
-  .krevd {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-  /* Tallene står i mono og høyrestilt, så de kan leses nedover kolonnen. */
-  .krevd {
-    align-items: flex-end;
-    color: var(--ink-3);
+  .antall {
+    padding: 1px 7px;
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink-2);
     font-size: 12px;
-    text-align: right;
-  }
-  .krevd.tall .verdi {
-    color: var(--ink);
-    font-size: 14px;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  /* Antallet kravposter uten fast beløp står under summen, så kolonnen holder bredden. */
-  .celle {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-  }
-  .uten {
-    color: var(--ink-2);
-  }
-  /* Dempet: ikke med i summene (MM-U38). */
-  .krevd.dempet .verdi,
-  .krevd.dempet .uten {
-    color: var(--ink-3);
-  }
-  .siste-brev {
-    color: var(--ink-2);
-    font-size: 14px;
-  }
-  .siste-brev b {
-    display: block;
-    color: var(--ink);
     font-weight: 500;
   }
-  .tittel {
+  .noekkel {
+    display: flex;
+    gap: var(--spacing-6);
+    margin-bottom: 20px;
+    padding: 20px 24px;
+    border-radius: var(--r-kort);
+    background: var(--surface);
+    box-shadow: 0 1px 3px rgb(24 59 48 / 7%);
+  }
+  .spor-kort {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 18px;
+  }
+  .spor-kort + .spor-kort {
+    padding-left: 32px;
+    border-left: var(--rule);
+  }
+  .flis {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--brand-bg);
+    color: var(--brand);
+  }
+  .spor-kort h2 {
+    color: var(--ink-3);
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .spor-kort .hv {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    line-height: 1.45;
+  }
+  .spor-kort .hm {
+    color: var(--ink-3);
+    font-size: 12px;
+  }
+  .kort {
+    overflow: hidden;
+    border-radius: var(--r-kort);
+    background: var(--surface);
+    box-shadow:
+      0 5px 22px rgb(24 59 48 / 4%),
+      0 1px 3px rgb(24 59 48 / 10%);
+  }
+  .verktoy {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 22px;
+  }
+  .sok {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 340px;
+    margin-right: auto;
+    padding: 0 12px;
+    border: var(--control-border);
+    border-radius: var(--r-felt);
+    color: var(--ink-3);
+  }
+  .sok:focus-within {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 1px;
+  }
+  .sok input {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    border: 0;
+    background: none;
     color: var(--ink);
-    font-weight: 600;
+    font: inherit;
+    outline: none;
+  }
+  .sok input::placeholder {
+    color: var(--ink-3);
+    opacity: 1;
+  }
+  .velg {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    color: var(--ink-3);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  select {
+    height: 44px;
+    padding: 0 11px;
+    border: var(--control-border);
+    border-radius: var(--r-felt);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+  }
+  select:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 1px;
+  }
+  .utkast {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 24px;
+    border-top: var(--rule);
+    color: var(--ink);
     text-decoration: none;
   }
-  /* Hele raden kan klikkes, men lenken er tittelen. */
+  .utkast:hover {
+    background: var(--surface-inset);
+  }
+  .fortsett {
+    margin-left: auto;
+    color: var(--brand);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .ingen-treff {
+    display: none;
+  }
+  .ingen-treff.aapen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-2);
+    padding: 40px 16px;
+    border-top: var(--rule);
+    text-align: center;
+  }
+  .rader {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .rad {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18% 15% 17% 16px;
+    align-items: center;
+    padding: 15px 24px;
+    border-top: var(--rule);
+    font-size: 14px;
+  }
+  .radhode {
+    padding-block: 11px;
+    background: var(--surface-inset);
+    color: var(--ink-3);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .rad > :nth-child(2),
+  .rad > :nth-child(3) {
+    text-align: right;
+  }
+  .rad > :nth-child(4) {
+    padding-left: 24px;
+  }
+  .rader .rad:hover,
+  .rader .rad:focus-within {
+    background: var(--surface-inset);
+  }
+  .tittel {
+    display: block;
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  /* Hele raden er lenken til saken (#2967 valg 8). */
   .tittel::after {
     content: '';
     position: absolute;
     inset: 0;
   }
-  .tittel:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
   .tittel:focus-visible {
-    outline: 2px solid var(--control-focus);
-    outline-offset: 2px;
+    outline: none;
   }
-  .forhold {
+  .rad:has(.tittel:focus-visible) {
+    outline: 2px solid var(--control-focus);
+    outline-offset: -2px;
+  }
+  .forhold,
+  .dato {
+    display: block;
+    color: var(--ink-3);
+    font-size: 12px;
+  }
+  .merker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 7px;
+  }
+  /* Samme merke som «Sist åpnet» i prosjektvelgeren (#2967 valg 5). */
+  .merke {
+    padding: 3px 8px;
+    border-radius: var(--r-merke);
+    background: var(--brand-bg);
+    color: var(--brand);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .krevd .verdi {
+    color: var(--ink-3);
+  }
+  .krevd.tall:not(.dempet) .verdi {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .celle,
+  .verdi,
+  .uten,
+  .merknad {
+    display: block;
+  }
+  /* En virkning og en opplysning som mangler står i 14 px i `--ink-2` (system.md, #2703). */
+  .uten,
+  .merknad {
     color: var(--ink-2);
     font-size: 14px;
   }
-  .merker {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-1);
-    margin-top: var(--spacing-2);
-  }
-  .merke {
-    padding: 0 var(--spacing-2);
-    border: 1px solid var(--rule-strong-color);
-    border-radius: var(--r-merke);
-    color: var(--ink);
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  /* Kolonnenavnet leses opp i hver celle, fordi radhodet er skjult for skjermleseren. */
   .kolonnenavn {
     position: absolute;
     width: 1px;
@@ -545,215 +685,228 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  /* Nøkkeltallene: ett kort per spor. Halvdelen for endringsordrene kommer med #1423. */
-  .noekkel {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--spacing-3);
-    padding: 0 var(--spacing-5) var(--spacing-4);
+  .fra {
+    display: block;
   }
-  .spor-kort {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-3);
-    min-width: 0;
-    padding: var(--spacing-3) var(--spacing-4);
-    border: 1px solid var(--rule-color);
-    border-radius: var(--r-innfelt);
-  }
-  .spor-tittel {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-2);
-    color: var(--ink);
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .spor-tittel h2 {
-    margin: 0;
-    font: inherit;
-  }
-  .spor-tittel .enhet {
-    color: var(--ink-3);
-    font-size: 12px;
-    font-weight: 400;
-  }
-  .halv {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .hl,
-  .hm {
-    color: var(--ink-3);
-    font-size: 12px;
-  }
-  .hl {
+  .pil {
     color: var(--ink-2);
   }
-  .hv {
+  .telling {
+    padding: 13px 24px;
+    border-top: var(--rule);
+    color: var(--ink-3);
+    font-size: 12px;
+  }
+  .tilstand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-2);
+    padding: 40px 16px;
+    color: var(--ink-3);
+    text-align: center;
+  }
+  .tilstand h2 {
     color: var(--ink);
     font-size: 20px;
-    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+  .tomtittel {
+    max-width: 420px;
+    color: var(--ink);
+    font-size: 16px;
     font-weight: 500;
-    letter-spacing: var(--sperring-20);
   }
-  .hv small {
-    color: var(--ink-3);
-    font-family: var(--font-sans);
-    font-size: 12px;
-    font-weight: 400;
-  }
-  .verktoy {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-3) var(--spacing-5);
-    padding: 0 var(--spacing-5) var(--spacing-4);
-  }
-  .utvalg,
-  .sortering {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-2);
-  }
-  .utvalg button {
-    min-height: 40px;
-    padding: 0 var(--spacing-3);
-    border: 1px solid var(--rule-strong-color);
-    border-radius: var(--r-knapp);
-    background: var(--surface);
-    color: var(--ink);
-    font-size: 14px;
-    cursor: pointer;
-  }
-  .utvalg button:hover {
-    background: var(--surface-inset);
-  }
-  .utvalg button[aria-pressed='true'] {
-    border-color: var(--brand);
-    background: var(--brand);
-    color: var(--on-brand);
-  }
-  .sort-etikett {
-    color: var(--ink-3);
+  .tilstand .detaljer {
     font-size: 12px;
   }
-  .sortering button {
-    min-height: 40px;
-    padding: 0 var(--spacing-3);
-    border: 0;
-    border-radius: var(--r-felt);
-    background: none;
-    color: var(--ink-2);
-    font-size: 14px;
-    cursor: pointer;
-  }
-  .sortering button:hover {
-    background: var(--surface-inset);
-  }
-  .sortering button[aria-pressed='true'] {
-    background: var(--surface-selected);
-    color: var(--ink);
-    font-weight: 600;
-  }
-  .utvalg button:focus-visible,
-  .sortering button:focus-visible,
-  .lenkeknapp:focus-visible {
+  .ny:focus-visible,
+  .faner button:focus-visible {
     outline: 2px solid var(--control-focus);
     outline-offset: 2px;
   }
-  .sok {
-    min-height: 40px;
-    margin-left: auto;
-    padding: 0 var(--spacing-3);
-    border: 1px solid var(--rule-strong-color);
-    border-radius: var(--r-felt);
-    background: var(--surface-inset);
-    color: var(--ink);
-    font: inherit;
-    font-size: 14px;
+  .utkast:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: -2px;
   }
-  .sok:focus-visible {
-    outline: none;
-    border-color: var(--control-focus);
-    box-shadow: var(--control-focus-ring);
-  }
-  .ingen-treff:not(.aapen) {
-    display: contents;
-  }
-  .ingen-treff.aapen {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--spacing-2);
-    padding: var(--spacing-6) var(--spacing-5) var(--spacing-8);
-    color: var(--ink-2);
-  }
-  .lenkeknapp {
-    min-height: 32px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--ink);
-    font: inherit;
-    font-weight: 500;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    cursor: pointer;
-  }
-  @media (max-width: 900px) {
-    .radhode {
-      display: none;
+
+  @media (max-width: 950px) {
+    .rad {
+      gap: 8px;
+      padding-inline: 16px;
+    }
+    .rad > :nth-child(4) {
+      padding-left: 8px;
     }
     .noekkel {
-      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      padding: 15px;
+    }
+    .spor-kort + .spor-kort {
+      padding-left: 20px;
+    }
+    .flis {
+      display: none;
+    }
+    .verktoy {
+      padding: 14px;
+    }
+  }
+  @media (max-width: 760px) {
+    .arbeid {
+      width: calc(100% - 24px);
+      margin: 22px auto;
+    }
+    h1 {
+      font-size: 24px;
+    }
+    .ny {
+      padding: 0 13px;
+      font-size: 14px;
+    }
+    .ny .langtekst {
+      display: none;
+    }
+    .ny .korttekst {
+      display: inline;
+    }
+    .faner {
+      gap: 18px;
+      margin: 7px 0 14px;
+    }
+    .faner button {
+      gap: 5px;
+      font-size: 14px;
+      line-height: 1.3;
+    }
+    .noekkel {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      align-items: start;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 13px;
+    }
+    .spor-kort + .spor-kort {
+      padding-left: 12px;
+    }
+    .spor-kort h2,
+    .spor-kort .hm {
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    .spor-kort .hv {
+      font-size: 18px;
+    }
+    .verktoy {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 13px;
     }
     .sok {
+      grid-column: 1 / -1;
       width: 100%;
-      margin-left: 0;
+    }
+    .sok input {
+      font-size: 16px;
+    }
+    .velg {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+    }
+    select {
+      width: 100%;
+      min-width: 0;
+      padding: 0 6px;
+    }
+    .utkast {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      padding: 14px 16px;
+    }
+    .stempel {
+      justify-self: start;
+    }
+    .utkasttittel {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .fortsett {
+      grid-row: 1;
+      grid-column: 2;
+    }
+    .radhode,
+    .pil {
+      display: none;
     }
     .rad {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--spacing-2);
+      grid-template-columns: 1.2fr 1fr;
+      gap: 10px 6px;
+      padding: 16px;
     }
-    .krevd,
-    .siste-brev {
-      display: flex;
-      flex-direction: row;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: var(--spacing-3);
+    .rad > :first-child,
+    .rad > :nth-child(4) {
+      grid-column: 1 / -1;
     }
-    .brevet {
-      text-align: right;
+    .rad > :nth-child(2),
+    .rad > :nth-child(3) {
+      text-align: left;
+    }
+    .rad > :nth-child(4) {
+      padding-left: 0;
     }
     .kolonnenavn {
       position: static;
       width: auto;
       height: auto;
-      overflow: visible;
       clip-path: none;
+    }
+    .krevd .kolonnenavn {
+      display: block;
       color: var(--ink-3);
       font-size: 12px;
-      font-weight: 600;
+    }
+    .siste-brev,
+    .brevet {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 6px;
+      color: var(--ink-3);
+      font-size: 12px;
+    }
+    .siste-brev .kolonnenavn::after {
+      content: ' ·';
+    }
+    .fra,
+    .dato {
+      display: inline;
+    }
+    .dato {
+      font-size: 12px;
+    }
+    .telling {
+      padding-inline: 16px;
     }
   }
-  @media (max-width: 860px) {
-    .arbeid {
-      padding: var(--spacing-4);
+  @media (max-width: 370px) {
+    .faner {
+      gap: 10px;
     }
-    .liste-hode {
-      padding: var(--spacing-4);
+    .faner button {
+      font-size: 12px;
     }
-    .rad {
-      padding-inline: var(--spacing-4);
+    .spor-kort .hv {
+      font-size: 16px;
     }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ny {
-      transition: none;
+    .spor-kort .hm {
+      font-size: 12px;
+    }
+    .noekkel {
+      padding: 9px;
     }
   }
 </style>
