@@ -1,0 +1,267 @@
+<!--
+  Topplinja i Solfar, etter prototypen `docs/design/prototyper/solfar/index.html`: kombinasjonsmerket,
+  prosjektet med pilen til prosjektvelgeren når siden hører til et prosjekt, og brukermenyen
+  (#2966 valg 6, #2967 valg 2).
+-->
+<script lang="ts">
+  import { resolve } from '$app/paths';
+  import { logout } from '#lib/api/auth.ts';
+  import Knapp from '#lib/components/varden/Knapp.svelte';
+  import Solfarsymbol from '#lib/components/varden/Solfarsymbol.svelte';
+  import { OM_SOLFAR_STI } from '#lib/components/om-varden/sti.ts';
+  import { initialer } from '#lib/components/varden/tekster/index.ts';
+
+  let {
+    bruker = null,
+    prosjekt = null,
+  }: {
+    bruker?: { name?: string; email?: string } | null;
+    /** Prosjektet siden hører til. Lenken går til prosjektvelgeren. */
+    prosjekt?: { navn: string; href: string } | null;
+  } = $props();
+
+  let menyAapen = $state(false);
+  let loggerUt = $state(false);
+  let utloggingsfeil = $state('');
+  let menyknapp = $state<HTMLButtonElement>();
+  let meny = $state<HTMLElement>();
+
+  const brukernavn = $derived(bruker?.name?.trim() || bruker?.email || '');
+
+  function lukkMeny(tilKnappen = false) {
+    if (!menyAapen) return;
+    menyAapen = false;
+    if (tilKnappen) menyknapp?.focus();
+  }
+
+  function klikkUtenfor(e: MouseEvent) {
+    const maal = e.target as Node;
+    if (!meny?.contains(maal) && !menyknapp?.contains(maal)) lukkMeny();
+  }
+
+  // Tab ut av menyen lukker den, så den ikke dekker elementet som får fokus.
+  function fokusUt(e: FocusEvent) {
+    const til = e.relatedTarget as Node | null;
+    if (til && !meny?.contains(til) && !menyknapp?.contains(til)) lukkMeny();
+  }
+
+  function escapeTast(e: KeyboardEvent) {
+    if (e.key === 'Escape' && menyAapen) lukkMeny(true);
+  }
+
+  async function loggUt() {
+    loggerUt = true;
+    utloggingsfeil = '';
+    try {
+      await logout();
+    } catch {
+      utloggingsfeil = 'Kunne ikke logge ut. Prøv igjen.';
+      loggerUt = false;
+    }
+  }
+</script>
+
+<svelte:document onclick={klikkUtenfor} onkeydown={escapeTast} />
+
+<nav aria-label="Solfar" onfocusout={fokusUt}>
+  <a class="merkenavn" href={resolve('/')}><Solfarsymbol storrelse={26} />Solfar</a>
+  {#if prosjekt}
+    <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
+    <a class="prosjekt" href={prosjekt.href}>
+      <span class="prosjektnavn">{prosjekt.navn}</span><span class="visually-hidden"
+        >, bytt prosjekt</span
+      >
+      <svg aria-hidden="true" focusable="false" width="15" height="16" viewBox="0 0 16 16">
+        <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" />
+      </svg>
+    </a>
+  {/if}
+  {#if bruker}
+    <button
+      bind:this={menyknapp}
+      class="bruker"
+      type="button"
+      aria-expanded={menyAapen}
+      aria-controls="brukermeny"
+      onclick={() => (menyAapen = !menyAapen)}
+    >
+      <span class="initialer">{initialer(brukernavn)}</span>
+      <span class="visually-hidden">Brukermeny for</span>
+      <span class="brukernavn">{brukernavn}</span>
+      <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16">
+        <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" />
+      </svg>
+    </button>
+    <div bind:this={meny} id="brukermeny" class="meny" hidden={!menyAapen}>
+      <p class="menynavn">{brukernavn}</p>
+      <p class="kilde">Logget inn med Catenda</p>
+      <div class="menyvalg">
+        <Knapp variant="lenke" iFlukt href={resolve(OM_SOLFAR_STI)}>Om Solfar</Knapp>
+        <Knapp variant="lenke" iFlukt opptatt={loggerUt} onclick={loggUt}>Logg ut</Knapp>
+      </div>
+      {#if utloggingsfeil}<p class="feil" role="alert">{utloggingsfeil}</p>{/if}
+    </div>
+  {/if}
+</nav>
+
+<style>
+  nav {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    height: 68px;
+    padding: 0 clamp(20px, 4vw, 72px);
+    background: var(--surface);
+    border-bottom: var(--rule);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  /* Kombinasjonsmerket (system.md, «Merket er Solfar»). */
+  .merkenavn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--spacing-2);
+    margin-right: auto;
+    color: var(--brand);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    text-decoration: none;
+  }
+  /* Prosjektet står etter en loddrett skillelinje, ikke «/» (#2967 valg 2). */
+  .merkenavn:has(+ .prosjekt) {
+    margin-right: 0;
+  }
+  .prosjekt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0 auto 0 var(--spacing-2);
+    padding-left: var(--spacing-6);
+    border-left: var(--rule);
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .prosjekt svg {
+    flex: none;
+  }
+  .prosjektnavn {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .prosjekt:hover .prosjektnavn {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .bruker {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .initialer {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--brand-bg);
+    color: var(--brand);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .meny {
+    position: absolute;
+    top: 60px;
+    right: clamp(20px, 4vw, 72px);
+    min-width: 220px;
+    padding: var(--spacing-4);
+    background: var(--surface);
+    border: var(--rule);
+    border-radius: var(--r-kort);
+    box-shadow: var(--meny-skygge);
+  }
+  .menynavn {
+    font-weight: 500;
+  }
+  .kilde {
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+  .menyvalg {
+    display: grid;
+    justify-items: start;
+    gap: var(--spacing-1);
+    margin-top: var(--spacing-3);
+  }
+  .menyvalg :global(.knapp) {
+    font-weight: 400;
+  }
+  .merkenavn:focus-visible,
+  .prosjekt:focus-visible,
+  .bruker:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
+    border-radius: var(--r-felt);
+  }
+  .meny .feil {
+    margin-top: var(--spacing-2);
+    color: var(--danger);
+    font-size: 14px;
+  }
+
+  @media (max-width: 760px) {
+    .prosjekt {
+      gap: 5px;
+      margin-left: 0;
+      padding-left: var(--spacing-3);
+      font-size: 14px;
+    }
+    .brukernavn {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  @media (max-width: 600px) {
+    nav {
+      gap: var(--spacing-3);
+      height: 58px;
+      padding: 0 var(--spacing-4);
+    }
+    .merkenavn {
+      font-size: 18px;
+    }
+    .merkenavn :global(svg) {
+      width: 24px;
+      height: 24px;
+    }
+    .meny {
+      right: var(--spacing-4);
+    }
+  }
+  @media (max-width: 370px) {
+    .prosjekt {
+      font-size: 12px;
+    }
+  }
+</style>
