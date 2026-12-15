@@ -70,7 +70,6 @@
 		"pg-connection-string": "2.14.0",
 		"pg-protocol": "1.16.0",
 		"joi": "17.13.9",
-		"runed": "0.38.0",
-		"tedious": "20.4.4"
+		"runed": "0.38.0"
 	}
 }
