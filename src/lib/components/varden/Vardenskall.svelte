@@ -32,7 +32,7 @@
     sporrad,
     children,
   }: {
-    /** Stien til siden, fra «Varden» til saken (prototypen `grunnlagsoversikt.html`). */
+    /** Stien til siden, fra «Solfar» til saken (prototypen `grunnlagsoversikt.html`). */
     sti?: Smule[];
     /**
      * Den innloggede, med navnet fra sesjonen. Firmanavnet venter på at serveren leser teamet i
@@ -137,12 +137,19 @@
                   {#if i === 0}
                     <svg
                       aria-hidden="true"
-                      viewBox="0 0 32 32"
+                      viewBox="0 0 16 16"
                       width="26"
                       height="26"
                       fill="var(--brand)"
                     >
-                      <path d="M2 26h28l-3-6H5zm5-10h19l-4-6H10zm5-10h9l-2-4h-5z" />
+                      <path
+                        d="M1.65 11.7Q3.4 6.6 7.25 5.6"
+                        fill="none"
+                        stroke="var(--brand)"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                      />
+                      <circle cx="12.35" cy="5.4" r="2.65" />
                     </svg>
                   {:else}<span class="skille" aria-hidden="true">/</span>{/if}
                   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
