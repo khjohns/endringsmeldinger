@@ -7,14 +7,10 @@
   import Linjefelt from '#lib/components/varden/Linjefelt.svelte';
   import Knapp from '#lib/components/varden/Knapp.svelte';
   import { dagensDato, NYSAK } from '#lib/components/varden/tekster/index.ts';
-  import type { Forholdsvalg } from '#lib/components/varden/nysak.ts';
-  import { DEMOMERKING } from '#lib/kjernesak/demosak.ts';
-  import { sakensKode } from '#kjerne/format/brevet.ts';
-  import { kategoriFraKatalogen } from '#kjerne/format/koder.ts';
-  import { BREVTEKSTENS_ORDLYD as ord, VEDERLAGSVARSLENES_NAVN } from '#kjerne/frosset/ordlyd.ts';
-  import { kunnskapsdatoTekst } from '#kjerne/frosset/brevdeler.ts';
-  import { varslerOgsaaEtter3412 } from '#kjerne/regler/vederlag.ts';
-  import { KJERNE } from '#kjerne/versjon.ts';
+  import { kategoriFor, vedleggskart, type Forholdsvalg } from '#lib/components/varden/nysak.ts';
+  import { VARSELNAVN } from '#lib/components/varden/tekster/felles.ts';
+  import { varselposten } from '#lib/components/varden/korrespondansen.ts';
+  import { kreverVederlagsvarsel, visVarslerINySak } from '#lib/kjernesak/demosak.ts';
 
   let props: ComponentProps<typeof NySak> = $props();
   const typer = ['33.4', '34.1.2', '34.1.3', '34.3.3', '34.4'] as const;
@@ -75,17 +71,13 @@
     await tick();
     document.getElementById(feltId(id))?.focus();
   }
-  function kategori(f: Forholdsvalg | null) {
-    return kategoriFraKatalogen({ hovedkategori: f?.gruppe, underkategori: f?.kode }).hovedkategori;
-  }
-  function plikt(f: Forholdsvalg | null) {
-    return KJERNE.regler.gjelderVarslingspliktenForVederlag(kategori(f));
-  }
   function hjelp(f: Forholdsvalg | null) {
-    if (kategori(f) === 'endring')
+    if (!f) return '';
+    const { hovedkategori } = kategoriFor(f);
+    if (hovedkategori === 'endring')
       return 'Ved endringer er varsel om vederlagsjustering valgfritt.';
-    if (!plikt(f) || valgt.includes('34.1.2')) return '';
-    const andre = varsler.filter((v) => varslerOgsaaEtter3412(v.h));
+    if (!kreverVederlagsvarsel(hovedkategori) || valgt.includes('34.1.2')) return '';
+    const andre = varsler.filter(({ h }) => h !== '33.4' && h !== '34.1.2');
     if (!andre.length) return '';
     if (andre.length > 1)
       return 'Du har valgt varsler som også teller som varsel om vederlagsjustering.';
@@ -95,18 +87,14 @@
       ' teller også som varsel om vederlagsjustering.'
     );
   }
-  function tillegg(f: Forholdsvalg, tittel: string) {
-    const sak = ord.sak(sakensKode(DEMOMERKING.sakskode), tittel.trim());
-    return varsler.map(({ h, tekst }, i) => {
-      const overskrift = h === '33.4' ? 'Varsel om fristforlengelse' : VEDERLAGSVARSLENES_NAVN[h];
-      const setninger = [ord.varsel(h, tekst || undefined, sak)];
-      if (plikt(f) && varslerOgsaaEtter3412(h)) setninger.push(ord.ogsaaEtter3412);
-      if (h === '34.1.3' && dato) setninger.push(kunnskapsdatoTekst(dato));
+  function tillegg(tekster: string[]) {
+    return varsler.map(({ h }, i) => {
+      const overskrift = VARSELNAVN[h];
       return {
         gjelder: 'demo-' + i,
         punkt: 'varsel-' + i,
         overskrift,
-        laast: overskrift + '\n\n' + setninger.join(' '),
+        laast: overskrift + '\n\n' + tekster[i],
       };
     });
   }
@@ -176,7 +164,18 @@
   {@const tittel =
     (brev.tittel ?? '') +
     (varsler.length === 0 ? '' : varsler.length === 1 ? ' med varsel' : ' med varsler')}
-  {#if ferdig}
+  {@const tekster = visVarslerINySak(
+    u.tittel,
+    brev.kommando,
+    vedleggskart(u.vedlegg),
+    varsler.map(({ h, tekst }) => varselposten({ hjemmel: h, arbeid: tekst, klarOver: dato }))
+  )}
+  {#if typeof tekster === 'string'}
+    <section class="ferdig">
+      <p role="alert">{tekster}</p>
+      <Knapp variant="lenke" onclick={tilbake}>Tilbake til skjemaet</Knapp>
+    </section>
+  {:else if ferdig}
     <section class="ferdig" role="status">
       <h2>Sendingen er simulert</h2>
       <p>{tittel}</p>
@@ -197,7 +196,7 @@
     <Brevkontroll
       {...brev}
       {tittel}
-      avsnitt={[...brev.avsnitt, ...tillegg(u.forhold, u.tittel)]}
+      avsnitt={[...brev.avsnitt, ...tillegg(tekster)]}
       kjernesak={{
         part: 'TE',
         saksbilde: { tittel: u.tittel },
