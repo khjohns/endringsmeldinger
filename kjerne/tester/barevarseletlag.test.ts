@@ -71,7 +71,7 @@ describe('spørsmålene i svaret bare på varslene i vederlagskravet, lest av kj
     );
   });
 
-  it('en rettidighet som verken er true eller false, er ugyldig og ikke ubesvart, i laget og i avvisningen (#2821, KE-16 i #2867)', () => {
+  it('fastholder dagens skille: en rettidighet som verken er true eller false, er ugyldig og ikke ubesvart, i laget og i avvisningen (#2821, KE-16 i #2867)', () => {
     const { s, krav, p1 } = medVederlagskravet();
     const ugyldig = [{ gjelder: p1, varslet_i_tide: 'ja' }];
     const lag = laget(s, krav, ugyldig);

@@ -497,7 +497,7 @@ describe('utkastflaten for svaret på varselet etter punkt 33.4 leser det kjerne
     expect(felt(lag.ugyldig)).toEqual([]);
   });
 
-  it('en rettidighet som verken er true eller false, er ugyldig og ikke ubesvart (#2821, KE-16 i #2867)', () => {
+  it('fastholder dagens skille: en rettidighet som verken er true eller false, er ugyldig og ikke ubesvart (#2821, KE-16 i #2867)', () => {
     const { s, varsel } = medVarselet();
     const lag = lagForVarselsvaret(
       utkast(varsel, { varslet_i_tide: 'ja' }),
