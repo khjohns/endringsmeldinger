@@ -438,6 +438,11 @@
     display: flex;
     border-top: var(--rule-subtle);
   }
+  /* «Ny sak» har ingen spor å velge før saken finnes. */
+  .sporrad:empty,
+  .saksrader:not(:has(.sakslinje)):has(> .sporrad:empty) {
+    display: none;
+  }
   @media (max-width: 860px) {
     .varden {
       grid-template-columns: minmax(0, 1fr);
