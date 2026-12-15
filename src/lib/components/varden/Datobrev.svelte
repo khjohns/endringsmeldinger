@@ -10,7 +10,12 @@
   import Arbeidsflate from './Arbeidsflate.svelte';
   import Datofelt from './Datofelt.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
+  import Formdrakt from './Formdrakt.svelte';
   import Hovedlinjer from './Hovedlinjer.svelte';
+  import { SMAL, medietreff } from './medie.svelte';
+  import Panelramme from './Panelramme.svelte';
+  import Skjemasteg from './Skjemasteg.svelte';
+  import Underskrift from './Underskrift.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import Utkastkort from './Utkastkort.svelte';
   import type { utkastetsHode } from './utkastetsHode';
@@ -30,6 +35,7 @@
     tidslinje,
     forkastTekst,
     onforkast,
+    underskrift,
   }: {
     /** Prefikset for ID-ene; datofeltet har `${id}-dato`. */
     id: string;
@@ -49,68 +55,91 @@
     tidslinje: Snippet;
     forkastTekst: string;
     onforkast: () => void;
+    /** Navnet brevet har på plassen til underskriften (LV-U90), eller `null`. */
+    underskrift: string | null;
   } = $props();
+  const smal = medietreff(SMAL);
 </script>
 
-<Arbeidsflate>
-  {#snippet hoved()}
-    <Utkastkort id={`${id}-tittel`} {...hode} avsender="TE" {onsubmit}>
-      <div class="gjelder">
-        <FileText size={16} aria-hidden="true" />
-        <dl>
-          {#each rader as r (r.dt)}
-            <div>
-              <dt>{r.dt}</dt>
-              <dd>{r.dd}</dd>
-            </div>
-          {/each}
-        </dl>
-      </div>
+{#snippet handlingen()}
+  {@render sendeknapp()}
+  {#if smal.treff}<div><Forkastutkast tekst={forkastTekst} {onforkast} /></div>{/if}
+{/snippet}
 
-      <div class="innhold">
-        <div class="virkning">
-          {#each virkninger as v (v)}<p>{v}</p>{/each}
+<Formdrakt>
+  <Arbeidsflate>
+    {#snippet hoved()}
+      {#if smal.treff}<Skjemasteg />{/if}
+      <Utkastkort
+        id={`${id}-tittel`}
+        {...hode}
+        avsender="TE"
+        brevdataFoldet
+        visMerke={smal.treff}
+        {onsubmit}
+      >
+        <div class="gjelder">
+          <FileText size={16} aria-hidden="true" />
+          <dl>
+            {#each rader as r (r.dt)}
+              <div>
+                <dt>{r.dt}</dt>
+                <dd>{r.dd}</dd>
+              </div>
+            {/each}
+          </dl>
         </div>
 
-        <Datofelt
-          id={`${id}-dato`}
-          etikett={dato.etikett}
-          hjelp={dato.hjelp}
-          maks={dato.maks}
-          bind:verdi={datoen}
-          paakrevd
-          feil={dato.feil}
-        />
+        <div class="innhold">
+          <div class="virkning">
+            {#each virkninger as v (v)}<p>{v}</p>{/each}
+          </div>
 
-        <Tekstomraade
-          id={`${id}-forklaring`}
-          etikett={forklaring.etikett}
-          valgfri
-          hjelp={forklaring.hjelp}
-          rader={4}
-          bind:verdi={forklaringen}
-        />
+          <Datofelt
+            id={`${id}-dato`}
+            etikett={dato.etikett}
+            hjelp={dato.hjelp}
+            maks={dato.maks}
+            bind:verdi={datoen}
+            paakrevd
+            feil={dato.feil}
+          />
 
-        <div class="skjemafot">
-          <Forkastutkast tekst={forkastTekst} {onforkast} />
+          <Tekstomraade
+            id={`${id}-forklaring`}
+            etikett={forklaring.etikett}
+            valgfri
+            hjelp={forklaring.hjelp}
+            rader={4}
+            bind:verdi={forklaringen}
+          />
         </div>
-      </div>
-    </Utkastkort>
-  {/snippet}
 
-  {#snippet hoeyre()}
-    <div class="feste">
-      <Hovedlinjer
-        tittel={panel.tittel}
-        tom={panel.tom}
-        linjer={panel.linjer}
-        alternativer={false}
-        handling={sendeknapp}
-      />
-    </div>
-    {@render tidslinje()}
-  {/snippet}
-</Arbeidsflate>
+        <Underskrift navn={underskrift} avsender="TE" />
+
+        <!-- Under 1181 px står «Forkast utkast» under sendeknappen, som i `Brevskjema` (#2696). -->
+        {#if !smal.treff}
+          <div class="skjemafot">
+            <Forkastutkast tekst={forkastTekst} {onforkast} />
+          </div>
+        {/if}
+      </Utkastkort>
+    {/snippet}
+
+    {#snippet hoeyre()}
+      <Panelramme fast stegene>
+        <Hovedlinjer
+          tittel={panel.tittel}
+          tom={panel.tom}
+          linjer={panel.linjer}
+          alternativer={false}
+          handling={handlingen}
+        />
+      </Panelramme>
+      {@render tidslinje()}
+    {/snippet}
+  </Arbeidsflate>
+</Formdrakt>
 
 <style>
   .gjelder {
@@ -154,12 +183,17 @@
     color: var(--ink-2);
   }
   .skjemafot {
-    padding-top: var(--spacing-4);
-    border-top: var(--rule);
+    padding: var(--spacing-3) 0 var(--spacing-4);
   }
-  .feste {
-    position: sticky;
-    top: var(--spacing-6);
+  /* I drakten står seksjonene uten innrykk, som i de andre skjemaene (`Formdrakt`). */
+  :global(.formdrakt) .gjelder {
+    padding: var(--spacing-3) var(--spacing-4);
+    border: 0;
+    border-radius: var(--r-innfelt);
+  }
+  :global(.formdrakt) .innhold {
+    padding: var(--seksjon-luft);
+    border-bottom: var(--rule);
   }
   @media (max-width: 560px) {
     .gjelder dl > div {

@@ -12,7 +12,6 @@
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Korrespondansevalg } from './korrespondansen';
-  import { HILSENEN } from './Brev.svelte';
   import { sendtBrevhode, type Brevet } from './lesing';
   import type { Mangel } from './mangler';
   import type { sendeflyt } from './sendeflyt.svelte';
@@ -30,6 +29,7 @@
   import Panelramme from './Panelramme.svelte';
   import Sendeknapp from './Sendeknapp.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
+  import Underskrift from './Underskrift.svelte';
   import Utkastkort from './Utkastkort.svelte';
   import { LEGG_TIL, SKJEMA, brevtittel, dato } from './tekster';
 
@@ -220,12 +220,7 @@
 
         {@render children()}
 
-        {#if sendesHerfra && underskrift}
-          <div class="underskrift" class:bh={avsender === 'BH'}>
-            <p>{HILSENEN}</p>
-            <p class="navn">{underskrift}</p>
-          </div>
-        {/if}
+        {#if sendesHerfra}<Underskrift navn={underskrift} {avsender} />{/if}
 
         {#if !side.smal}<div class="skjemafot" class:skilt>{@render forkast()}</div>{/if}
       </Utkastkort>
@@ -263,17 +258,6 @@
 </Formdrakt>
 
 <style>
-  .underskrift {
-    padding: var(--spacing-5) var(--spacing-6);
-    border-top: var(--rule);
-    font-family: var(--font-brev);
-  }
-  .underskrift.bh {
-    font-family: var(--font-brev-bh);
-  }
-  .underskrift .navn {
-    margin-top: var(--spacing-8);
-  }
   .innebrev {
     padding: var(--spacing-4) var(--spacing-4) 0;
   }
@@ -306,7 +290,6 @@
     border-top: var(--rule-strong);
   }
 
-  :global(.formdrakt) .underskrift,
   :global(.formdrakt) .skjemafot {
     padding-inline: 0;
     border: 0;

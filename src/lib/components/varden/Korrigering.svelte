@@ -104,6 +104,7 @@
 <Datobrev
   id={uid}
   {hode}
+  underskrift={kjernesak.sak?.merking?.brevhode?.avsender.navn ?? null}
   onsubmit={seBrevet}
   rader={[
     { dt: KORRIGERING.duKorrigerer, dd: KORRIGERING.opplysningen(opplysningen) },

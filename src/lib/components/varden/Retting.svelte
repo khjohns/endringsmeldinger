@@ -114,6 +114,7 @@
 <Datobrev
   id={uid}
   {hode}
+  underskrift={kjernesak.sak?.merking?.brevhode?.avsender.navn ?? null}
   onsubmit={seBrevet}
   rader={[
     { dt: RETTING.detRad(r.det), dd: RETTING.brevet(r.brev) },

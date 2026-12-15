@@ -253,7 +253,8 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     );
     const skjema = within(screen.getByRole('form'));
     expect(skjema.getByRole('heading', { level: 2 }).textContent).toMatch(/^Korrigering av datoen/);
-    expect(skjema.getByText('Utkast · ikke sendt')).toBeTruthy();
+    // Stempelet står i panelet på stor skjerm og ved tittelen på smal (#2947).
+    expect(screen.getByText('Utkast · ikke sendt')).toBeTruthy();
     expect(skjema.getByText(/^Brev \d+ til byggherren$/)).toBeTruthy();
     expect(
       skjema.getByText('15. september 2026, oppgitt som datoen pålegget ble mottatt')
@@ -263,6 +264,15 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     ).toBeTruthy();
     // Brevet står ikke ved siden av mens TE skriver (S-4b A).
     expect(screen.queryByRole('article')).toBeNull();
+  });
+
+  it('korrigeringen slutter med hilsenen, som de andre brevene som sendes herfra (LV-U90, #2947)', async () => {
+    aapne('BF-02A', 'te-har-mottatt-svaret');
+    await tilForholdet();
+    await fireEvent.click(
+      (await traaden()).getByRole('button', { name: 'Korriger datoen pålegget ble mottatt' })
+    );
+    expect(within(screen.getByRole('form')).getByText('Med vennlig hilsen')).toBeInTheDocument();
   });
 
   it('«Korriger datoen» står ved datoen, ikke i en liste med handlinger (U-1, #1615)', async () => {

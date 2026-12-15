@@ -634,7 +634,15 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   etter feltene. Stempelet følger også tittelen når et tidligere brev står ved siden av.
   Kravskjemaet for fristen og de seks svarskjemaene har samme ramme, tittel, panel og seksjoner,
   med drakten `formdrakt` (`Formdrakt`) og panelrammen (`Panelramme`) (#2942, #2945, #2946).
-  Skjemaene for forholdet har den samme, og panelet i ny sak er `Hovedlinjer` i drakten. Tittelen
+  Skjemaene for forholdet har den samme, og panelet i ny sak er `Hovedlinjer` i drakten.
+  Varslene i ett brev, innlegget og brevene med én dato har også drakten (#2947). Panelet i
+  varslene er `Kravpunkter` med tittelen «Varslene» (U-9 i BF-37), med ett punkt per varsel, og et
+  punkt i panelet åpner raden. `Hovedlinjer` er panelet med linjene brevet får, i ny sak og brevene
+  med én dato. Brevene med én dato slutter med hilsenen og har «Forkast utkast» under
+  sendeknappen på smal skjerm, som skjemaene i `Brevskjema`.
+  «Legg til korrespondanse» har drakten og panelrammen med «Legg til» og «Avbryt», uten
+  stegviseren og hilsenen, og stempelet sier «Utkast · ikke lagt til», fordi registrering ikke
+  er sending. Tittelen
   i ny sak er en overskrift på nivå 1 når saken ikke finnes. Svarskjemaene har ikke numrene i
   seksjonene, svaret på flere varsler i ett brev har nummeret per varsel, og én post alene i et
   svar har ingen «Ferdig». I panelet står linjene i et svar under tittelen, fordi standpunktene er

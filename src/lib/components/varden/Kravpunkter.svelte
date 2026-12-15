@@ -14,6 +14,7 @@
 
   let {
     punkter,
+    tittel = KRAVSKJEMA.punktene,
     hjelp,
     onpunkt,
     onpost,
@@ -44,6 +45,8 @@
         trukket: boolean;
       }[];
     }[];
+    /** Varslene i ett brev har sin egen tittel (U-9 i BF-37). */
+    tittel?: string;
     /** Linja under tittelen. */
     hjelp?: string;
     onpunkt?: (id: string) => void;
@@ -66,7 +69,7 @@
 
 <section class="kort" aria-labelledby={`${uid}-tittel`}>
   <div class="hode">
-    <h2 id={`${uid}-tittel`} tabindex="-1">{KRAVSKJEMA.punktene}</h2>
+    <h2 id={`${uid}-tittel`} tabindex="-1">{tittel}</h2>
     {#if hjelp}<p class="dempet">{hjelp}</p>{/if}
   </div>
   <ol class="punkter" aria-live={levende ? 'polite' : undefined}>
