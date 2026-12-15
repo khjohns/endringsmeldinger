@@ -5,14 +5,14 @@ import { redirect, error } from '@sveltejs/kit';
 import { getSession } from '#lib/api/auth.ts';
 import { ApiError } from '#lib/api/client.ts';
 import { fjernAndresVentende } from '#lib/components/varden/ventende.ts';
-import { OM_VARDEN_STI } from '#lib/components/om-varden/sti.ts';
+import { OM_SOLFAR_STI } from '#lib/components/om-varden/sti.ts';
 import type { LayoutLoad } from './$types';
 
 export const load: LayoutLoad = async ({ url }) => {
   // Demoruta for brukerforløpene (#1330) bruker lokale data og trenger ingen sesjon.
-  // «Om Varden» leses før innloggingen og henter ingen data (#1452).
+  // «Om Solfar» leses før innloggingen og henter ingen data (#1452).
   const demo = url.pathname === '/demo' || url.pathname.startsWith('/demo/');
-  if (url.pathname === '/login' || url.pathname === OM_VARDEN_STI || demo) {
+  if (url.pathname === '/login' || url.pathname === OM_SOLFAR_STI || demo) {
     return { user: null };
   }
   try {

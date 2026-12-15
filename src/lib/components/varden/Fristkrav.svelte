@@ -714,19 +714,9 @@
       <div class="postfot">
         <Knapp variant="primaer" onclick={() => lukk(p)}>{FRISTKRAV.ferdig}</Knapp>
         {#if p.id !== null}
-          <Knapp
-            variant="lenke"
-            iFlukt
-            aria-label={FRISTKRAV.trekk(navnet(p))}
-            onclick={() => trekk(p)}>{FRISTKRAV.trekkTekst}</Knapp
-          >
+          <Knapp variant="lenke" iFlukt onclick={() => trekk(p)}>{FRISTKRAV.trekkTekst}</Knapp>
         {:else if v.frister.length > 1}
-          <Knapp
-            variant="lenke"
-            iFlukt
-            aria-label={FRISTKRAV.fjernFrist(navnet(p))}
-            onclick={() => fjern(p)}>{FRISTKRAV.fjern}</Knapp
-          >
+          <Knapp variant="lenke" iFlukt onclick={() => fjern(p)}>{FRISTKRAV.fjern}</Knapp>
         {/if}
       </div>
     {:else}

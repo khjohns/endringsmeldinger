@@ -2,6 +2,6 @@
   import OmVarden from '#lib/components/om-varden/OmVarden.svelte';
 </script>
 
-<svelte:head><title>Om Varden</title></svelte:head>
+<svelte:head><title>Om Solfar</title></svelte:head>
 
 <OmVarden />

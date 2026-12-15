@@ -16,6 +16,7 @@
   import { kontraktFraProsjektet, kontraktsrader, type Kontrakt } from './kontrakt';
   import { medietreff } from './medie.svelte';
   import { SAKEN, initialer } from './tekster';
+  import Solfarsymbol from './Solfarsymbol.svelte';
 
   let {
     sti = [],
@@ -32,7 +33,7 @@
     sporrad,
     children,
   }: {
-    /** Stien til siden, fra «Varden» til saken (prototypen `grunnlagsoversikt.html`). */
+    /** Stien til siden, fra «Solfar» til saken (prototypen `grunnlagsoversikt.html`). */
     sti?: Smule[];
     /**
      * Den innloggede, med navnet fra sesjonen. Firmanavnet venter på at serveren leser teamet i
@@ -134,20 +135,12 @@
             <ol>
               {#each sti as smule, i (i)}
                 <li class:merkenavn={i === 0}>
-                  {#if i === 0}
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 32 32"
-                      width="26"
-                      height="26"
-                      fill="var(--brand)"
-                    >
-                      <path d="M2 26h28l-3-6H5zm5-10h19l-4-6H10zm5-10h9l-2-4h-5z" />
-                    </svg>
-                  {:else}<span class="skille" aria-hidden="true">/</span>{/if}
+                  {#if i > 0}<span class="skille" aria-hidden="true">/</span>{/if}
                   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
-                  {#if smule.href}<a href={smule.href}>{smule.tekst}</a>{:else}<span
-                      aria-current={i === sti.length - 1 ? 'page' : undefined}>{smule.tekst}</span
+                  {#if smule.href}<a href={smule.href}
+                      >{#if i === 0}<Solfarsymbol storrelse={26} />{/if}{smule.tekst}</a
+                    >{:else}<span aria-current={i === sti.length - 1 ? 'page' : undefined}
+                      >{#if i === 0}<Solfarsymbol storrelse={26} />{/if}{smule.tekst}</span
                     >{/if}
                 </li>
               {/each}
@@ -447,6 +440,9 @@
     font-weight: 500;
   }
   .sti .merkenavn :is(a, span) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
     color: var(--brand);
     font-size: 20px;
     font-weight: 700;
@@ -503,6 +499,10 @@
     }
     .sti .merkenavn :is(a, span) {
       font-size: 18px;
+    }
+    .sti .merkenavn :global(svg) {
+      width: 24px;
+      height: 24px;
     }
     .bruker .navn {
       position: absolute;
