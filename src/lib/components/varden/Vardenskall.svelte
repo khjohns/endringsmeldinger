@@ -99,8 +99,10 @@
           <div class="sakslinje">
             {#if saksliste}<TilSakslisten href={saksliste} />{/if}
             <!-- Der panelet er felt inn, er sakens tittel overskriften for siden, som i omslaget. -->
-            {#if sakstittel && sakskode}<span class="kode">{sakskode}</span>{/if}
-            {#if sakstittel}<h1>{sakstittel}</h1>{/if}
+            {#if sakstittel}
+              {#if sakskode}<span class="kode">{sakskode}</span>{/if}
+              <h1>{sakstittel}</h1>
+            {/if}
           </div>
         {/if}
         {#if sporrad}<div class="sporrad">{@render sporrad()}</div>{/if}
@@ -438,11 +440,6 @@
   .sporrad {
     display: flex;
     border-top: var(--rule-subtle);
-  }
-  /* «Ny sak» har ingen spor å velge før saken finnes. */
-  .sporrad:empty,
-  .saksrader:not(:has(.sakslinje)):has(> .sporrad:empty) {
-    display: none;
   }
   @media (max-width: 860px) {
     .varden {

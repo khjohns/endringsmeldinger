@@ -1759,11 +1759,28 @@
   {/if}
 {/snippet}
 
+{#snippet sporraden()}
+  <nav class="sporrad" aria-label={SAKEN.sporene}>
+    {#each SPORGRUPPENE.flatMap((g) => g.spor) as s (s)}
+      <button
+        type="button"
+        aria-current={valgt === s ? 'page' : undefined}
+        onclick={() => velgSpor(s)}
+        ><span class="fanenavn" data-navn={s === 'forhold' ? TRAADEN.sporet.forhold : SPORNAVN[s]}
+          >{s === 'forhold' ? TRAADEN.sporet.forhold : SPORNAVN[s]}</span
+        >{#if harUtkast(s) && valgt !== s}<span class="merke-utkast">{SAKEN.utkast}</span
+          >{/if}</button
+      >
+    {/each}
+  </nav>
+{/snippet}
+
 <Vardenskall
   prosjekt={prosjektet}
   saksliste={nySak ? undefined : saksliste}
   {sakskode}
   {bruker}
+  sporrad={!nySak && u && kjernesak.saksbilde ? sporraden : undefined}
   {kontrakt}
   visKontrakten={false}
   bred
@@ -1786,25 +1803,6 @@
       <a class="topplenke" href={kjernesak.sak.catenda_lenke} target="_blank" rel="noopener"
         >{SAKEN.iCatenda}<span class="visually-hidden">{FORHOLDET.nyFane}</span></a
       >
-    {/if}
-  {/snippet}
-  {#snippet sporrad()}
-    {#if !nySak && u && kjernesak.saksbilde}
-      <nav class="sporrad" aria-label={SAKEN.sporene}>
-        {#each SPORGRUPPENE.flatMap((g) => g.spor) as s (s)}
-          <button
-            type="button"
-            aria-current={valgt === s ? 'page' : undefined}
-            onclick={() => velgSpor(s)}
-            ><span
-              class="fanenavn"
-              data-navn={s === 'forhold' ? TRAADEN.sporet.forhold : SPORNAVN[s]}
-              >{s === 'forhold' ? TRAADEN.sporet.forhold : SPORNAVN[s]}</span
-            >{#if harUtkast(s) && valgt !== s}<span class="merke-utkast">{SAKEN.utkast}</span
-              >{/if}</button
-          >
-        {/each}
-      </nav>
     {/if}
   {/snippet}
   {#snippet panel()}
