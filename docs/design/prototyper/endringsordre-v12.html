@@ -11,7 +11,8 @@
 
   Tilstander: #utkast (tre saker, F1 åpen), #vederlagspost (V1 åpen), #enighet (V2 åpen, avviker
   fra registrert enighet), #samling (F1 med to krav valgt), #opplosning (et krav tas ut av V4), #begrunnelse (F1 med
-  begrunnelse), #en-sak (veien fra svaret på forholdet, F-1), #uten-sak (ingen KOE-sak, egne poster),
+  begrunnelse), #regningsarbeid (V3 åpen med overslag), #post-uten-krav (ny post der et krav står
+  uten post), #en-sak (veien fra svaret på forholdet, F-1), #uten-sak (ingen KOE-sak, egne poster),
   #kontroll (brevkontrollen). Ingenting sendes, og ingen data lagres.
 -->
 <style>
@@ -169,6 +170,10 @@ textarea.felt { resize: vertical; }
 .naar.fare { background: var(--danger-bg); box-shadow: inset 3px 0 0 var(--danger); margin-bottom: 8px; }
 .bekreft { display: flex; gap: 12px; align-items: center; min-height: 48px; padding: 0 16px; border: var(--control-border); border-radius: var(--r-felt); font-size: 16px; margin-bottom: 12px; }
 
+.topar { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-end; }
+.melding { background: var(--surface-inset); box-shadow: inset 3px 0 0 var(--ink); padding: 16px 20px; margin-top: 14px; }
+.melding h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.knapp.sek { background: var(--surface); color: var(--brand); border-color: #537b75; }
 .kravvalg { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 16px; }
 .kravvalg .om { color: var(--ink-3); font-size: 14px; }
 .foelge { margin: 2px 0 6px 30px; color: var(--ink-2); }
@@ -224,6 +229,8 @@ textarea.felt { resize: vertical; }
     <a href="#samling">Samling</a>
     <a href="#opplosning">Oppløsning</a>
     <a href="#begrunnelse">Begrunnelse</a>
+    <a href="#regningsarbeid">Regningsarbeid</a>
+    <a href="#post-uten-krav">Post uten krav</a>
     <a href="#en-sak">Én sak, fra svaret på forholdet</a>
     <a href="#uten-sak">Uten sak</a>
     <a href="#kontroll">Brevkontrollen</a>
@@ -276,7 +283,7 @@ textarea.felt { resize: vertical; }
       <textarea class="felt" rows="2">Ventilasjonen må innreguleres på nytt etter omleggingen. Innreguleringen gjøres før overtakelsen av hall 1.</textarea>
     </section>
 
-    <section class="seksjon" data-venter="V1 V2 V4o" data-spor="D-3 U-3 U-19">
+    <section class="seksjon" data-venter="V1 V2 V4o V3o" data-spor="D-3 U-3 U-19">
       <div class="seksjonshode"><h2>3. Vederlagsjustering</h2><span class="hjemmel">punkt 34</span></div>
       <div class="poster">
         <div class="posthode"><span>Post</span><span>Kravet posten svarer på</span><span class="hoeyre">Krevd</span><span class="hoeyre">Endringsordren</span><span></span></div>
@@ -291,8 +298,12 @@ textarea.felt { resize: vertical; }
           <div class="radvalg"><span class="radio"></span>Kontraktens enhetspriser <span class="dempet">punkt 34.3.1</span></div>
           <div class="radvalg"><span class="radio"></span>Justerte enhetspriser <span class="dempet">punkt 34.3.2</span></div>
           <div class="radvalg"><span class="radio"></span>Regningsarbeid <span class="dempet">punkt 30</span></div>
-          <div class="etikett"><span>Beløp</span></div>
-          <span class="tallfelt"><input value="650 000" aria-label="Beløp"><span>kr</span></span>
+          <div class="topar">
+            <div><div class="etikett"><span>Beløp</span></div>
+            <span class="tallfelt"><input value="650 000" aria-label="Beløp"><span>kr</span></span></div>
+            <div><div class="etikett"><span>PNS</span><span class="valgfri">Valgfri</span></div>
+            <input class="felt" style="width:140px" value="36.2" aria-label="PNS"></div>
+          </div>
           <div><button class="lenke leggtil">+ Legg til begrunnelse</button></div>
           <div class="postfot"><button class="knapp">Ferdig</button><button class="lenke">Fjern posten</button></div>
         </div>
@@ -315,7 +326,23 @@ textarea.felt { resize: vertical; }
           <div class="postfot"><button class="knapp">Ferdig</button><button class="lenke">Fjern posten</button></div>
         </div>
         <div class="post" data-skjul="V2"><span class="nr">V2</span><span class="hva"><b>KOE-018</b> P1 Brannisolering av stålsøyler<small>Enige · brev 10 og 11</small></span><span class="hoeyre tall">300 000 kr<small>Fast sum</small></span><span class="hoeyre"><span class="belop tall">300 000 kr</span><small>Fast sum</small></span><button class="lenke hoeyre">Endre</button></div>
-        <div class="post"><span class="nr">V3</span><span class="hva"><b>KOE-021</b> P1 Forsterket fundament<small>Krav i brev 8 · svar ikke registrert</small></span><span class="hoeyre">Regningsarbeid<small class="tall">Overslag 140 000 kr</small></span><span class="hoeyre"><span class="belop">Regningsarbeid</span><small class="tall">Overslag 120 000 kr</small></span><button class="lenke hoeyre">Endre</button></div>
+        <div class="aapen-post" data-vis="V3o">
+          <h3>V3 Vederlagsjustering</h3>
+          <div class="etikett"><span>Kravene posten gjelder</span></div>
+          <div class="kravvalg"><span class="kryss paa"></span>KOE-021 P1 Forsterket fundament <span class="om">· krevd regningsarbeid</span></div>
+          <div class="etikett"><span>Oppgjørsform</span></div>
+          <div class="radvalg"><span class="radio"></span>Fast sum <span class="dempet">punkt 34.2.1</span></div>
+          <div class="radvalg"><span class="radio"></span>Kontraktens enhetspriser <span class="dempet">punkt 34.3.1</span></div>
+          <div class="radvalg"><span class="radio"></span>Justerte enhetspriser <span class="dempet">punkt 34.3.2</span></div>
+          <div class="radvalg valgt"><span class="radio paa"></span>Regningsarbeid <span class="dempet">punkt 30</span></div>
+          <div class="etikett"><span>Overslag</span><span class="valgfri">Valgfri</span></div>
+          <p class="hjelp">Overslaget står i brevet og brukes til å beregne fullmakten.</p>
+          <span class="tallfelt"><input value="120 000" aria-label="Overslag"><span>kr</span></span>
+          <div><button class="lenke leggtil" style="text-decoration:underline">Bruk totalentreprenørens overslag på 140 000 kr</button></div>
+          <div><button class="lenke leggtil">+ Legg til begrunnelse</button></div>
+          <div class="postfot"><button class="knapp">Ferdig</button><button class="lenke">Fjern posten</button></div>
+        </div>
+        <div class="post" data-skjul="V3o"><span class="nr">V3</span><span class="hva"><b>KOE-021</b> P1 Forsterket fundament<small>Krav i brev 8 · svar ikke registrert</small></span><span class="hoeyre">Regningsarbeid<small class="tall">Overslag 140 000 kr</small></span><span class="hoeyre"><span class="belop">Regningsarbeid</span><small class="tall">Overslag 120 000 kr</small></span><button class="lenke hoeyre">Endre</button></div>
         <div class="aapen-post" data-vis="V4o">
           <h3>V4 Rigg og drift</h3>
           <div class="etikett"><span>Kravene posten gjelder</span></div>
@@ -341,7 +368,7 @@ textarea.felt { resize: vertical; }
       </div>
     </section>
 
-    <section class="seksjon" data-venter="F1 F1s F1b" data-spor="D-3 U-3 U-4">
+    <section class="seksjon" data-venter="F1 F1s F1b Fny" data-spor="D-3 U-3 U-4">
       <div class="seksjonshode"><h2>4. Fristforlengelse</h2><span class="hjemmel">punkt 33</span></div>
       <div class="poster">
         <div class="posthode"><span>Post</span><span>Kravet posten svarer på</span><span class="hoeyre">Krevd</span><span class="hoeyre">Endringsordren</span><span></span></div>
@@ -365,11 +392,16 @@ textarea.felt { resize: vertical; }
         <div class="postfot"><button class="knapp">Ferdig</button><button class="lenke">Fjern posten</button></div>
       </div>
       <div class="poster" style="border-top:0">
-        <div class="post" data-vis="V1 V2 V4o"><span class="nr">F1</span><span class="hva"><b>KOE-017</b> Fristforlengelse<small>Krav i brev 6 · byggherren har svart i brev 7</small></span><span class="hoeyre tall">12 dager</span><span class="hoeyre"><span class="belop tall">8 dager</span></span><button class="lenke hoeyre">Endre</button></div>
+        <div class="post" data-vis="V1 V2 V4o V3o Fny"><span class="nr">F1</span><span class="hva"><b>KOE-017</b> Fristforlengelse<small>Krav i brev 6 · byggherren har svart i brev 7</small></span><span class="hoeyre tall">12 dager</span><span class="hoeyre"><span class="belop tall">8 dager</span></span><button class="lenke hoeyre">Endre</button></div>
         <div class="post"><span class="nr">F2</span><span class="hva"><b>KOE-018</b> Fristforlengelse<small>Krav i brev 6 · byggherren har svart i brev 9</small></span><span class="hoeyre tall">10 dager</span><span class="hoeyre"><span class="belop tall">6 dager</span></span><button class="lenke hoeyre">Endre</button></div>
         <div class="post"><span class="nr"></span><span class="hva"><b>KOE-021</b> Fristforlengelse<small>Krav i brev 8 · svar ikke registrert</small></span><span class="hoeyre tall">10 dager</span><span class="hoeyre ingen">Ingen post</span><a class="lenke hoeyre" href="#utkast" style="text-decoration:underline">Svar</a></div>
       </div>
-      <button class="lenke leggtil">+ Legg til post uten krav</button>
+      <div class="melding" data-vis="Fny">
+        <h3>Et krav om fristforlengelse har ingen post</h3>
+        <p>KOE-021 gjelder 10 dager. En ny post uten krav svarer ikke på kravet.</p>
+        <div class="postfot"><button class="knapp sek">Svar på kravet</button><button class="knapp sek">Lag post uten krav</button></div>
+      </div>
+      <button class="lenke leggtil" data-skjul="Fny">+ Legg til post</button>
     </section>
 
     <section class="seksjon">
@@ -388,7 +420,7 @@ textarea.felt { resize: vertical; }
       <h2>Punktene i brevet</h2>
       <div class="punkt"><h3>1. Endringen</h3><p>Teknisk rom flyttes fra plan U1 til plan 2 i akse C–F …</p></div>
       <div class="punkt"><h3>2. Konsekvenser</h3><p>Annet</p></div>
-      <div class="punkt" data-aktiv="V1 V2 V4o"><h3>3. Vederlagsjustering</h3>
+      <div class="punkt" data-aktiv="V1 V2 V4o V3o"><h3>3. Vederlagsjustering</h3>
         <div class="linje"><span>V1 KOE-017 P1</span><span class="tall">650 000 kr</span></div>
         <div class="linje"><span>V2 KOE-018 P1</span><span class="tall"><span data-skjul="V2">300 000 kr</span><span data-vis="V2">280 000 kr</span></span></div>
         <div class="linje"><span>V3 KOE-021 P1</span><span class="hoeyre">Regningsarbeid<small class="tall">Overslag 120 000 kr</small></span></div>
@@ -396,7 +428,7 @@ textarea.felt { resize: vertical; }
         <div class="linje"><span>Går ut av kontraktsarbeidet</span><span class="tall">−40 000 kr</span></div>
         <div class="linje sum"><span>Sum faste beløp</span><span class="tall"><span data-skjul="V2">1 090 000 kr</span><span data-vis="V2">1 070 000 kr</span></span></div>
       </div>
-      <div class="punkt" data-aktiv="F1 F1s F1b"><h3>4. Fristforlengelse</h3>
+      <div class="punkt" data-aktiv="F1 F1s F1b Fny"><h3>4. Fristforlengelse</h3>
         <div class="linje"><span>F1 KOE-017</span><span class="tall">8 dager</span></div>
         <div class="linje"><span>F2 KOE-018</span><span class="tall">6 dager</span></div>
         <div class="linje stoette"><span>KOE-021</span><span>Ingen post</span></div>
@@ -535,11 +567,12 @@ textarea.felt { resize: vertical; }
         <div class="radvalg"><span class="radio"></span>Justerte enhetspriser <span class="dempet">punkt 34.3.2</span></div>
         <div class="radvalg valgt"><span class="radio paa"></span>Regningsarbeid <span class="dempet">punkt 30</span></div>
         <div class="etikett"><span>Overslag</span><span class="valgfri">Valgfri</span></div>
-        <p class="hjelp">Står i brevet.</p>
+        <p class="hjelp">Overslaget står i brevet og brukes til å beregne fullmakten.</p>
         <span class="tallfelt"><input value="" aria-label="Overslag"><span>kr</span></span>
         <div class="etikett"><span>Anslag for fullmakten</span></div>
-        <p class="hjelp">Står ikke i brevet. Godkjenneren ser anslaget.</p>
+        <p class="hjelp">Anslaget vises bare for byggherren og brukes til å beregne fullmakten.</p>
         <span class="tallfelt"><input value="90 000" aria-label="Anslag for fullmakten"><span>kr</span></span>
+        <div><span class="avkrysning"><span class="kryss"></span>Kostnaden kan ikke anslås</span></div>
         <div class="postfot"><button class="knapp">Ferdig</button><button class="lenke">Fjern posten</button></div>
       </div>
       <button class="lenke leggtil">+ Legg til post</button>
@@ -634,8 +667,8 @@ textarea.felt { resize: vertical; }
           <ul><li>KOE-017 · nytt krav om fristforlengelse i brev 9. F1 svarer på kravet i brev 6. <a href="#kontroll">Les brev 9</a></li></ul>
           <h4>Poster uten registrert enighet</h4>
           <ul><li>V1, V3, V4, F1 og F2</li></ul>
-          <h4>Godkjenning</h4>
-          <ul><li>V3 gjøres opp som regningsarbeid uten et samlet beløp. Godkjenneren må ha ubegrenset fullmakt.</li><li>Totalentreprenøren mottar brevet når godkjenneren har godkjent det.</li></ul>
+          <h4>Fullmakten regnes av</h4>
+          <ul><li>Vederlag: 1 250 000 kr. Faste beløp 1 130 000 kr og overslaget for V3 120 000 kr.</li><li>Frist: 14 dager i F1 og F2, og 10 dager i kravet uten post.</li><li>Totalentreprenøren mottar brevet når godkjenneren har godkjent det.</li></ul>
         </div>
       </div>
       <div>
@@ -650,7 +683,7 @@ textarea.felt { resize: vertical; }
 </main>
 
 <script>
-  const AAPEN = { utkast: 'F1', vederlagspost: 'V1', enighet: 'V2', samling: 'F1s', opplosning: 'V4o', begrunnelse: 'F1b' };
+  const AAPEN = { utkast: 'F1', vederlagspost: 'V1', enighet: 'V2', samling: 'F1s', opplosning: 'V4o', begrunnelse: 'F1b', regningsarbeid: 'V3o', 'post-uten-krav': 'Fny' };
   const har = (el, navn, verdi) => (el.getAttribute(navn) ?? '').split(' ').includes(verdi);
   function vis() {
     const anker = location.hash.slice(1);

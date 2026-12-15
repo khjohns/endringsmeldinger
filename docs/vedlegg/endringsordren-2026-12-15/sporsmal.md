@@ -47,7 +47,11 @@ praksis utsteder endringsordrer som går lenger enn kravene. Den er ikke prøvd 
 brevet og fullmakten må skille poster med og uten krav, og hva en ny KOE etter
 endringsordren kan vise til.
 
-Svar:
+Svar: Oppdragsgiver 15.12, ordrett: «Legger ved hele Astras svar, da jeg er enig i det den
+skriver». Svaret oppdragsgiver sluttet seg til, ordrett: «**1: B.**» Om svakheten ved B:
+«Svakheten Claude identifiserer ved B, ville jeg håndtert gjennom designet. Når byggherren
+legger til en selvstendig post i et spor med ubesvarte krav, kan skjemaet opplyse om det.»
+Det siste er design og føres som U-punkt i BF-06.
 
 ## 2. Anslag for regningsarbeid og enhetspriser som grunnlag for fullmakten
 
@@ -100,5 +104,86 @@ er design.
 
 **Valget styrer** om posten har feltet «Anslag for fullmakten», og hva brevkontrollen sier
 om godkjenningen.
+
+Svar: Oppdragsgiver 15.12, ordrett: «Legger ved hele Astras svar, da jeg er enig i det den
+skriver». Svaret oppdragsgiver sluttet seg til, ordrett: «**2: B, med presisering.**
+Godkjenneren skal også bekrefte at anslaget er et forsvarlig grunnlag for beregningen av
+fullmakten. Anslaget bevares i godkjenningshistorikken. Kan kostnaden ikke anslås, kreves
+ubegrenset fullmakt. Byggherren kan aktivt hente totalentreprenørens overslag som
+utgangspunkt. Legg også frem om den samme regelen skal gjelde svar i KOE-saken.»
+
+Presiseringene i svaret oppdragsgiver sluttet seg til, ordrett:
+
+- «Anslaget gjelder det enkelte utsagnet.»
+- «Godkjenneren ser anslaget og bekrefter at det er et forsvarlig grunnlag for
+  fullmaktsberegningen.»
+- «Anslaget som ble godkjent, bevares i godkjenningshistorikken.»
+- «Et endret anslag etter at brevet er lagt fram, krever ny godkjenning.»
+- «Anslaget påvirker verken oppgjørsformen, den avtalte betalingen eller summen i
+  endringsordreoversikten.»
+- «En senere overskridelse får ingen automatisk virkning i løsningen.»
+
+At byggherren henter totalentreprenørens overslag med en lenke, og at posten ikke har to
+beløpsfelt samtidig, er design og føres som U-punkt i BF-06.
+
+## 3. Anslaget i byggherrens svar i KOE-saken
+
+**Bakgrunn.** Svar 2 gjelder utsagn i en endringsordre. Byggherren kan også godkjenne
+oppgjør etter enhetspriser eller som regningsarbeid i svaret på et krav i KOE-saken. Uten
+samme regel krever et slikt svar ubegrenset fullmakt i KOE-saken, mens det samme oppgjøret
+kan godkjennes innenfor vanlig fullmakt i en endringsordre.
+
+**Belegg.** Punkt 2 i samlevedtaket for verdien
+([GFK-U29](../../plans/vedtak.md#gfk-u29)): «Et spor som besvares i samme brev, har verdien
+i svaret; ellers gjelder totalentreprenørens krav.» og «Et krav som ikke er sendt eller ikke
+er tallfestet, krever hele kjeden, og et trukket krav er 0.» E2 i
+[GFK-U34](../../plans/vedtak.md#gfk-u34): «Der GFK-U29 punkt 2 og 9 og beslutningsdelen i
+EO-U39 sier «krever hele kjeden», gjelder punkt 1 her med ubegrenset fullmakt.»
+
+- **A (anbefalt):** Regelen i svar 2 gjelder også byggherrens svar på et krav om
+  vederlagsjustering i KOE-saken. Byggherren oppgir et anslag over 0 kr for hver kravpost
+  byggherren godkjenner oppgjør for etter enhetspriser eller som regningsarbeid, og
+  fullmakten regnes av anslaget. Godkjenneren ser anslaget og bekrefter at det er et
+  forsvarlig grunnlag for beregningen av fullmakten. Anslaget står ikke i brevet og vises
+  ikke for totalentreprenøren. Kan kostnaden ikke anslås, må godkjenneren ha ubegrenset
+  fullmakt. Presiserer punkt 2 i GFK-U29 og punkt 1 i GFK-U34.
+- **B:** Regelen i svar 2 gjelder bare endringsordren. Et svar i KOE-saken som godkjenner
+  oppgjør etter enhetspriser eller som regningsarbeid, regnes som før.
+
+**Anbefaling.** A. Det samme oppgjøret bør kreve den samme fullmakten, uansett hvilket brev
+det står i. Hvordan verdien av et slikt svar regnes i dag, er ikke kontrollert mot koden.
+
+**Valget styrer** om svarskjemaet for vederlagskravet får det samme feltet, og om
+godkjenningen i KOE-saken (#818) må bygges om.
+
+Svar:
+
+## 4. Samling av kravposter med ulik krevd oppgjørsform
+
+**Bakgrunn.** Totalentreprenøren har krevd fast sum i én sak og regningsarbeid i en annen.
+Partene har forhandlet fram én samlet fast sum for begge arbeidene. Spørsmålet er om
+byggherren kan gi ett utsagn for de to kravpostene.
+
+**Belegg.** [KA-U67](../../plans/vedtak.md#ka-u67): «Et utsagn i endringsordren kan gjelde
+én eller flere kravposter med samme oppgjørsform, i én eller flere saker, og vederlaget
+samles per post av de tre: vederlagsjustering, særskilt vederlagsjustering og rigg og
+drift.» Punkt 23 i [EO-U39](../../plans/vedtak.md#eo-u39): «Et samlet utsagn har én
+oppgjørsform, og vederlaget samles per post.» Ordlyden i KA-U67 kan leses slik at
+kravpostene må ha samme krevde oppgjørsform, eller slik at utsagnet har én oppgjørsform.
+
+- **A (anbefalt):** Et utsagn i endringsordren kan gjelde kravposter med ulik krevd
+  oppgjørsform. Utsagnet har én oppgjørsform, og den gjelder alle kravpostene utsagnet viser
+  til. Vederlaget samles fortsatt per post av de tre: vederlagsjustering, særskilt
+  vederlagsjustering og rigg og drift. Presiserer KA-U67 og punkt 23 i EO-U39.
+- **B:** Et utsagn i endringsordren kan bare gjelde kravposter med samme krevde
+  oppgjørsform. Har kravpostene ulik oppgjørsform, gir byggherren ett utsagn for hver.
+  Presiserer KA-U67.
+
+**Anbefaling.** A. Vederlag og frist i endringsordren er byggherrens tilbud (punkt 21 i
+EO-U39), og byggherren kan alt tilby en annen oppgjørsform enn den krevde for én kravpost.
+Med B kan byggherren ikke gjengi et oppgjør partene har forhandlet samlet, uten å fordele et
+beløp byggherren ikke kan fordele. At slike samlede oppgjør forekommer, er en antakelse.
+
+**Valget styrer** hvilke kravposter «Kravene posten gjelder» tilbyr i skjemaet.
 
 Svar:
