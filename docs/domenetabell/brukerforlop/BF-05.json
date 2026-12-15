@@ -415,6 +415,11 @@
       "dato": "2026-12-11",
       "forhold": "#2856",
       "hva": "F-6: kvitteringen sier «Påberopelsen er sendt.», og leveringen til Catenda står for seg under, oppdatert til den er levert eller stanset."
+    },
+    {
+      "dato": "2026-12-15",
+      "forhold": "#2807, #1886",
+      "hva": "Bestillingen omfatter varsler i samme brev (VS-U123 og VS-U124). Varianten ?varsler er en brukerprøve. Stegene her prøver fortsatt påberopelsen alene."
     }
   ],
   "steg": [
