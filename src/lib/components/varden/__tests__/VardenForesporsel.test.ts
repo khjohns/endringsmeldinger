@@ -50,6 +50,12 @@ const brevraden = (n: number) =>
     .getAllByRole('listitem')
     .find((li) => li.querySelector('.nr')?.textContent?.trim() === `brev ${n}`)!;
 
+/** Linjene i «Punktene i brevet» i brevkontrollen, med overskriftene kjernen skriver (U-3). */
+const punktlinjene = () =>
+  within(screen.getByRole('list', { name: 'Punktene i brevet' }))
+    .getAllByRole('listitem')
+    .map((li) => li.textContent?.trim());
+
 describe('Byggherrens forespørsel om antall dager i Varden (BF-47)', () => {
   it('U-1, U-2, U-4: «Be om antall dager» står under varselet i brev 2 og går rett til brevkontrollen, som sier hva totalentreprenøren skal svare, uten «Svarer på»', async () => {
     const { kjernesak } = await aapneFristen('bh-skal-be-om-dagene', 'BH');
@@ -67,6 +73,8 @@ describe('Byggherrens forespørsel om antall dager i Varden (BF-47)', () => {
     expect(document.body.textContent).toMatch(/Forespørsel om spesifisert krav/);
     expect(document.body.textContent).toMatch(/angi og begrunne det antall dager/);
     expect(document.body.textContent).not.toMatch(/fastholder/);
+    // U-3: uten innsigelser har brevet bare punktet med forespørselen (oppdragsgiver 15.12, #2654).
+    expect(punktlinjene()).toEqual(['1. Forespørselen']);
     expect(screen.getByRole('button', { name: 'Send til totalentreprenøren' })).toBeTruthy();
   });
 
@@ -93,11 +101,13 @@ describe('Byggherrens forespørsel om antall dager i Varden (BF-47)', () => {
     expect(siden.getByText(/^Byggherren ba om dagene .*punkt 33\.6\.2 tredje ledd/)).toBeTruthy();
   });
 
-  it('variant B: etter innsigelsen mot varselet står handlingen fortsatt under varselet, og brevet har forbeholdet (D-3, LV-U76, LV-U77)', async () => {
+  it('variant B: etter innsigelsen mot varselet står handlingen fortsatt under varselet, og brevet har forbeholdet i punktet «2. Forbehold» (D-3, U-3, LV-U76, LV-U77)', async () => {
     const { kjernesak } = await aapneFristen('bh-skal-be-om-dagene-etter-innsigelsen', 'BH');
     await vis(kjernesak);
     await fireEvent.click(within(brevraden(2)).getByRole('button', { name: BE_OM }));
     expect(document.body.textContent).toMatch(/fastholder/);
+    // U-3: én linje for forespørselen og én for forbeholdet (oppdragsgiver 15.12, #2654).
+    expect(punktlinjene()).toEqual(['1. Forespørselen', '2. Forbehold']);
   });
 
   it('U-6: når kjernen ikke lager forespørselen, står hindringen ved «Be om antall dager», og knappen viser til den (MM-U32)', async () => {

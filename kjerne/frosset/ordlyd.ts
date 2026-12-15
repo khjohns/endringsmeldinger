@@ -462,6 +462,8 @@ export const BREVTEKSTENS_ORDLYD = {
 
   /** LV-U76, LV-U77 og LV-U49: forbeholdet i forespørselen etter § 33.6.2. */
   foresporselen: {
+    /** U-3 i BF-47: overskriften på punktet med forespørselen (oppdragsgiver 15.12, #2654). */
+    punkt: 'Forespørselen',
     sentVarsel: (varselet: string, brevetMedVarselet: string, brevetMedInnsigelsen: string) =>
       `at ${varselet} i ${brevetMedVarselet} kom for sent, jf. innsigelsen i ${brevetMedInnsigelsen}`,
     avslaget: {

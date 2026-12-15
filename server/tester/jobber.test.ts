@@ -675,8 +675,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
         .input('bruker', sql.UniqueIdentifier, o.te.id)
         .input('sekunder', sql.Int, sekunder)
         .query(
-          `INSERT koe.app_sessions (token_hash, user_id, csrf_token, expires_at)
-           VALUES (@h, @bruker, REPLICATE('a', 64), DATEADD(second, @sekunder, SYSUTCDATETIME()))`
+          `INSERT koe.app_sessions (token_hash, user_id, csrf_token, expires_at, sist_brukt)
+           VALUES (@h, @bruker, REPLICATE('a', 64), DATEADD(second, @sekunder, SYSUTCDATETIME()), SYSUTCDATETIME())`
         );
     let ferdig!: () => void;
     let feilet!: (feil: Error) => void;
