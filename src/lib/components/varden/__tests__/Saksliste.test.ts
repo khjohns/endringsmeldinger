@@ -26,15 +26,16 @@ function vis(over: Partial<Parameters<typeof render<typeof Saksliste>>[1]> = {})
     prosjektNavn: 'Skolebygg Nord',
     sakslenke: (sakId: string) => `/p1/${sakId}`,
     nyttKrav: '/p1/ny',
+    prosjekter: '/',
     ...over,
   });
 }
 
-const panelet = () => screen.getByRole('navigation', { name: 'Saker' });
+const fanene = () => screen.getByRole('group', { name: 'Sakstype' });
 const rad = (tittel: string) => screen.getByRole('link', { name: tittel }).closest('li')!;
 
 describe('Sakslisten i Varden', () => {
-  it('panelet har KOE og EO med antallet lest av sakstypen, og ikke forsering (KT-U9, svaret på M4)', () => {
+  it('fanene har KOE og EO med antallet lest av sakstypen, og ikke forsering (KT-U9, svaret på M4, #2967 valg 1)', () => {
     vis({
       saker: [
         lagSakslinje({ sak_id: 'A' }),
@@ -42,19 +43,23 @@ describe('Sakslisten i Varden', () => {
         lagSakslinje({ sak_id: 'C', sakstype: 'forsering' }),
       ],
     });
-    const valg = within(panelet()).getAllByRole('button');
+    const valg = within(fanene()).getAllByRole('button');
     expect(valg.map((v) => v.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
-      'Krav om endringsordre 2 saker',
-      'Endringsordrer 0 saker',
+      'Krav om endringsordre 2',
+      'Endringsordrer 0',
     ]);
-    expect(valg[0].getAttribute('aria-current')).toBe('page');
-    expect(within(panelet()).queryByText(/Forsering/)).toBeNull();
+    expect(valg[0].getAttribute('aria-pressed')).toBe('true');
+    expect(within(fanene()).queryByText(/Forsering/)).toBeNull();
   });
 
   it('valget av EO avgrenser lista og viser den tomme tilstanden til EO-saken er bygget (#1423)', async () => {
     vis();
-    await fireEvent.click(within(panelet()).getByRole('button', { name: /Endringsordrer/ }));
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Endringsordrer');
+    await fireEvent.click(within(fanene()).getByRole('button', { name: /Endringsordrer/ }));
+    expect(
+      within(fanene())
+        .getByRole('button', { name: /Endringsordrer/ })
+        .getAttribute('aria-pressed')
+    ).toBe('true');
     expect(screen.getByText('Ingen endringsordrer ennå.')).toBeTruthy();
     // Knappen for KOE hører til KOE-fanen, og «Ny endringsordre» venter på #1423 (KT-U10).
     expect(screen.queryByRole('link', { name: 'Nytt krav om endringsordre' })).toBeNull();
@@ -300,10 +305,10 @@ describe('Sakslisten i Varden', () => {
     expect(within(rad('Påberopelse trukket')).getByText('Påberopelsen trukket')).toBeTruthy();
   });
 
-  it('kortene navngis av overskriftene (#1511, #2187)', () => {
+  it('halvdelene i nøkkeltallene navngis av overskriftene (#1511, #2187, #2967 valg 3)', () => {
     vis();
-    expect(screen.getByRole('region', { name: 'Vederlag eks. mva.' })).toBeTruthy();
-    expect(screen.getByRole('region', { name: 'Fristforlengelse' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Krevd vederlag utenfor EO' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Fristkrav utenfor EO' })).toBeTruthy();
   });
 
   it('nøkkeltallene summerer kravene med beløp utenfor endringsordrene, teller varsler og krav uten beløp for seg og summerer ikke dagene (MM-U38)', () => {
@@ -364,7 +369,9 @@ describe('Sakslisten i Varden', () => {
     });
     const [vederlag, frist] = [...document.querySelectorAll('.spor-kort')] as HTMLElement[];
     expect(vederlag.querySelector('.hv')!.textContent?.replace(/\s+/g, ' ')).toBe('640 000 kr');
-    expect(vederlag.querySelector('.hm')!.textContent).toBe('3 krav · 1 varslet · 1 uten beløp');
+    expect(vederlag.querySelector('.hm')!.textContent?.trim()).toBe(
+      '3 krav eks. mva. · 1 varslet · 1 uten beløp'
+    );
     expect(frist.querySelector('.hv')!.textContent).toBe('2 krav');
     expect(frist.textContent).not.toContain('35');
   });
@@ -433,7 +440,7 @@ describe('Sakslisten i Varden', () => {
     expect(within(rad('Påberopelse trukket')).getByText('Påberopelsen trukket')).toBeTruthy();
     expect(tekst('Uten varsel')).toBe('Ikke krevd');
     const frist = document.querySelectorAll('.spor-kort')[1] as HTMLElement;
-    expect(frist.querySelector('.hm')!.textContent).toBe('1 varslet');
+    expect(frist.querySelector('.hm')!.textContent?.trim()).toBe('1 varslet');
   });
 
   it('utvalget, søket og sorteringen avgrenser og ordner lista, og uten treff kan alle sakene vises igjen (prototypen v2)', async () => {
@@ -466,20 +473,23 @@ describe('Sakslisten i Varden', () => {
       ],
       endringsordrer: { A: 'EO-07' },
     });
-    const titler = () =>
-      screen
-        .queryAllByRole('link')
-        .map((l) => l.textContent)
-        .filter((t) => t !== 'Nytt krav om endringsordre');
+    const titler = () => [...document.querySelectorAll('.rader .tittel')].map((l) => l.textContent);
+    const vis_ = screen.getByRole('combobox', { name: 'Vis' });
+    const velg = (felt: HTMLElement, verdi: string) =>
+      fireEvent.change(felt, { target: { value: verdi } });
     expect(titler()).toEqual(['Ny', 'Trukket', 'Gammel']);
-    await fireEvent.click(screen.getByRole('button', { name: 'Opprettet' }));
+    await velg(screen.getByRole('combobox', { name: 'Sorter etter' }), 'opprettet');
     expect(titler()).toEqual(['Trukket', 'Gammel', 'Ny']);
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Inngår i EO' }));
+    expect(
+      [...vis_.querySelectorAll('option')].map((o) => o.textContent),
+      'valgene er de samme som før (#2967 valg 6)'
+    ).toEqual(['Alle', 'Inngår i EO', 'Ikke i EO', 'Avsluttet av totalentreprenøren']);
+    await velg(vis_, 'eo');
     expect(titler()).toEqual(['Gammel']);
-    await fireEvent.click(screen.getByRole('button', { name: 'Avsluttet av totalentreprenøren' }));
+    await velg(vis_, 'avsluttet');
     expect(titler()).toEqual(['Trukket']);
-    await fireEvent.click(screen.getByRole('button', { name: 'Alle' }));
+    await velg(vis_, 'alle');
 
     await fireEvent.input(screen.getByRole('searchbox', { name: 'Søk i sakene' }), {
       target: { value: 'eo-07' },
@@ -611,20 +621,22 @@ describe('utkastet til påberopelsen i sakslisten (svaret 2A i #1450, #1508)', (
     vedlegg: [],
   };
 
-  it('står i lista som «Utkast · ikke sendt» med forholdet, og åpner skjemaet for ny sak', () => {
+  const baandet = () => screen.getByRole('link', { name: /Utkast · ikke sendt/ });
+
+  it('står i et eget bånd med stempelet, tittelen og «Fortsett», åpner skjemaet for ny sak og telles for seg (#2967 valg 4)', () => {
     vis({ utkast });
-    const r = rad('Teglforblending på fasaden');
-    expect(within(r).getByText('Utkast · ikke sendt')).toBeTruthy();
-    expect(within(r).getByText(/^Irregulær endring · pkt\./)).toBeTruthy();
-    expect(within(r).getByRole('link').getAttribute('href')).toBe('/p1/ny');
-    // Kolonnene for kravene sier «Ikke krevd», som for en sak uten krav (prototypen `saksliste.html`).
-    expect(within(r).getAllByText('Ikke krevd')).toHaveLength(2);
-    expect(within(panelet()).getAllByRole('button')[0].textContent).toMatch(/1 sak · 1 utkast/);
+    expect(baandet().textContent).toContain('Teglforblending på fasaden');
+    expect(baandet().textContent).toContain('Fortsett');
+    expect(baandet().getAttribute('href')).toBe('/p1/ny');
+    // Utkastet har ingen celler for krav, og er ingen rad i lista.
+    expect(baandet().closest('li')).toBeNull();
+    expect(screen.getByText('1 sak · 1 utkast')).toBeTruthy();
+    expect(within(fanene()).getAllByRole('button')[0].textContent).not.toMatch(/utkast/);
   });
 
   it('står også når prosjektet ikke har noen saker ennå, og uten tittel', () => {
     vis({ saker: [], utkast: { ...utkast, tittel: ' ' } });
-    expect(within(rad('Uten tittel')).getByText('Utkast · ikke sendt')).toBeTruthy();
+    expect(baandet().textContent).toContain('Uten tittel');
   });
 
   it('står ikke under endringsordrene eller i et utvalg av saker, og følger søket', async () => {
@@ -638,25 +650,29 @@ describe('utkastet til påberopelsen i sakslisten (svaret 2A i #1450, #1508)', (
     await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'sprengning' } });
     expect(screen.queryByText('Utkast · ikke sendt')).toBeNull();
     await fireEvent.input(screen.getByRole('searchbox'), { target: { value: '' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Inngår i EO' }));
+    await fireEvent.change(screen.getByRole('combobox', { name: 'Vis' }), {
+      target: { value: 'eo' },
+    });
     expect(screen.queryByText('Utkast · ikke sendt')).toBeNull();
-    await fireEvent.click(within(panelet()).getByRole('button', { name: /Endringsordrer/ }));
+    await fireEvent.click(within(fanene()).getByRole('button', { name: /Endringsordrer/ }));
     expect(screen.queryByText('Utkast · ikke sendt')).toBeNull();
   });
 
   it('står ikke for byggherren, som knappen for et nytt krav (KT-U10)', () => {
     vis({ part: 'BH', utkast });
     expect(screen.queryByText('Utkast · ikke sendt')).toBeNull();
-    expect(within(panelet()).getAllByRole('button')[0].textContent).not.toMatch(/utkast/);
+    expect(within(fanene()).getAllByRole('button')[0].textContent).not.toMatch(/utkast/);
   });
 
-  it('mens lista lastes, står ingen del av antallet i panelet', () => {
+  it('mens lista lastes, står ikke antallet i fanene', () => {
     vis({ laster: true, utkast });
-    expect(within(panelet()).getAllByRole('button')[0].textContent).not.toMatch(/·|utkast/);
+    expect(within(fanene()).getAllByRole('button')[0].textContent?.trim()).toBe(
+      'Krav om endringsordre'
+    );
   });
 
-  it('uten utkast har panelet bare antallet saker', () => {
+  it('uten utkast har tellingen nederst bare antallet saker', () => {
     vis();
-    expect(within(panelet()).getAllByRole('button')[0].textContent).not.toMatch(/utkast/);
+    expect(screen.getByText('1 sak')).toBeTruthy();
   });
 });

@@ -21,8 +21,8 @@
 
 <Tooltip.Provider delayDuration={300}>
   {@render children()}
-  <!-- Prosjektvelgeren har utloggingen i brukermenyen (#2966). -->
-  {#if data.user && page.url.pathname !== '/'}
+  <!-- Prosjektvelgeren og sakslisten har utloggingen i brukermenyen i topplinja (#2966, #2967). -->
+  {#if data.user && page.route.id !== '/' && page.route.id !== '/[prosjektId]'}
     <div class="session-control">
       {#if logoutError}<span role="alert">{logoutError}</span>{/if}
       <button onclick={signOut} disabled={loggingOut}>Logg ut</button>
