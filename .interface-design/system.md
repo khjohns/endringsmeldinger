@@ -637,7 +637,10 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   Skjemaene for forholdet har den samme, og panelet i ny sak er `Hovedlinjer` i drakten.
   Varslene i ett brev, innlegget og brevene med én dato har også drakten (#2947). Panelet i
   varslene er «Punktene i brevet» (`Kravpunkter`), med ett punkt per varsel, og en rad i panelet
-  åpner raden. `Hovedlinjer` er panelet med linjene brevet får, i ny sak og brevene med én dato. Tittelen
+  åpner raden. `Hovedlinjer` er panelet med linjene brevet får, i ny sak og brevene med én dato.
+  «Legg til korrespondanse» har drakten og panelrammen med «Legg til» og «Avbryt», uten
+  stegviseren og hilsenen, og stempelet sier «Utkast · ikke lagt til», fordi registrering ikke
+  er sending. Tittelen
   i ny sak er en overskrift på nivå 1 når saken ikke finnes. Svarskjemaene har ikke numrene i
   seksjonene, svaret på flere varsler i ett brev har nummeret per varsel, og én post alene i et
   svar har ingen «Ferdig». I panelet står linjene i et svar under tittelen, fordi standpunktene er
