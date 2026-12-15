@@ -6,6 +6,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
+import { createRawSnippet } from 'svelte';
 import type { Project } from '#lib/types/project.ts';
 
 const listProjects = vi.hoisted(() => vi.fn());
@@ -18,6 +19,7 @@ vi.mock('$app/navigation', () => ({ goto }));
 
 const { default: Velger } = await import('../../../../routes/+page.svelte');
 const { load: prosjektLoad } = await import('../../../../routes/[prosjektId]/+layout.ts');
+const { default: Prosjektlayout } = await import('../../../../routes/[prosjektId]/+layout.svelte');
 
 const INGRID = { id: 'bruker-a', email: 'a@example.no', name: 'Ingrid Berg' };
 const ANDRE = { id: 'bruker-b', email: 'b@example.no', name: 'Ola Nordmann' };
@@ -224,22 +226,34 @@ describe('prosjektvelgeren', () => {
 });
 
 describe('sist åpnet fra prosjektet', () => {
-  const kjor = (bruker: typeof INGRID | null, prosjektId = 'p-fjord') =>
+  const kjorLoad = (prosjektId: string) =>
     prosjektLoad({
       params: { prosjektId },
-      parent: async () => ({ user: bruker }),
+      parent: async () => ({ user: INGRID }),
     } as unknown as Parameters<typeof prosjektLoad>[0]);
 
-  it('#2966 valg 4: et prosjekt serveren ga, lagres under brukerens ID', async () => {
-    getProject.mockResolvedValueOnce(SJU[0]);
-    await kjor(INGRID);
+  const vis = (bruker: typeof INGRID | null, prosjekt: Project | null) =>
+    render(Prosjektlayout, {
+      props: {
+        data: { user: bruker, project: prosjekt },
+        children: createRawSnippet(() => ({ render: () => '<p></p>' })),
+      },
+    });
+
+  it('#2966 valg 4: et prosjekt som vises, lagres under brukerens ID', () => {
+    vis(INGRID, SJU[0]);
     expect(localStorage.getItem('solfar:sist-aapnet:bruker-a')).toBe('p-fjord');
     expect(localStorage.getItem('solfar:sist-aapnet:bruker-b')).toBeNull();
   });
 
-  it('#2966 valg 4: et prosjekt serveren avviste, lagres ikke', async () => {
-    getProject.mockRejectedValueOnce(new Error('403'));
-    await expect(kjor(INGRID, 'p-uten-tilgang')).rejects.toThrow();
+  it('#2966 valg 4: uten innlogget bruker lagres ingenting', () => {
+    vis(null, SJU[0]);
+    expect(localStorage.length).toBe(0);
+  });
+
+  it('#2966 valg 4: forhåndslasting ved hover lagrer ikke prosjektet', async () => {
+    getProject.mockResolvedValueOnce(SJU[1]);
+    await kjorLoad('p-okern');
     expect(localStorage.length).toBe(0);
   });
 });

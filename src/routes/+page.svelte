@@ -101,7 +101,7 @@
     overskrift?.focus();
   }
 
-  function escape(e: KeyboardEvent) {
+  function escapeTast(e: KeyboardEvent) {
     if (e.key === 'Escape' && menyAapen) lukkMeny(true);
   }
 
@@ -118,7 +118,7 @@
 </script>
 
 <svelte:head><title>Velg prosjekt – Solfar</title></svelte:head>
-<svelte:document onclick={klikkUtenfor} onkeydown={escape} />
+<svelte:document onclick={klikkUtenfor} onkeydown={escapeTast} />
 
 {#snippet rad({ prosjekt, underlinje, sistAapnet }: Prosjektrad)}
   <li>
