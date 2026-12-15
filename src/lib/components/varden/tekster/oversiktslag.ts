@@ -53,14 +53,7 @@ const standpunktrad = haerdet(
             : `Varselet etter ${hjemmel}${forPosten}`;
         return {
           tema: brev ? `${tema}, ${brevref(brev)}` : tema,
-          standpunkt:
-            s.hjemmel === '34.4'
-              ? s.iTide
-                ? 'Gir opp innsigelsen'
-                : 'Ikke gitt eller for sent'
-              : s.iTide
-                ? 'I tide'
-                : 'For sent',
+          standpunkt: s.iTide ? 'I tide' : 'For sent',
           merknad:
             s.begrenset === undefined
               ? undefined
