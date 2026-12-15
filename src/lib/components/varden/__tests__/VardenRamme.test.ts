@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
+import { createRawSnippet } from 'svelte';
 import { lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import Demoforloep from '#lib/components/brukerforlop/Demoforloep.svelte';
@@ -220,6 +221,26 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(topplinja.getByText('Skolebygg Nord').closest('a')).toBeNull();
     expect(topplinja.queryByRole('link', { name: /bytt prosjekt/ })).toBeNull();
     expect(topplinja.getAllByRole('link').map((l) => l.textContent?.trim())).toEqual(['Solfar']);
+  });
+
+  it('#2987: «Ny sak» har lenken «Saker» til sakslisten, som saken (oppdragsgiver 15.12 i issuet)', async () => {
+    const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'TE');
+    const kjernesak = lagKjernesak({
+      sakId: 'ny',
+      prosjektId: 'demo',
+      part: 'TE',
+      hent: demosak.hent,
+      send: demosak.send,
+    });
+    render(Vardensak, {
+      kjernesak,
+      kontrakt: { prosjekt: 'Skolebygg Nord' },
+      saksliste: '/demo',
+      nySak: createRawSnippet(() => ({ render: () => '<h1>Nytt krav om endringsordre</h1>' })),
+    });
+    expect(
+      screen.getByRole('link', { name: 'Saker, til sakslisten i prosjektet' })
+    ).toHaveAttribute('href', '/demo');
   });
 
   it('#2987: lenken «Saker» står over sakstittelen og går til sakslisten, med et navn som sier det (issuet, valg 3 og resultat 3)', async () => {

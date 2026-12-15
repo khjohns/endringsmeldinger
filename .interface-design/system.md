@@ -62,8 +62,8 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
     #2967 valg 2, #2987). Prosjektvelgeren har ikke prosjektnavn. Har brukeren ett prosjekt, står
     navnet uten pil og er ikke en lenke. I saken står topplinja over arbeidsflaten, og under
     861 px over panelet, og kanten følger arbeidet («Én venstreakse i arbeidet»).
-  - **Lenken «Saker»** med pil mot venstre står over sakstittelen i saken og går til sakslisten
-    (#2987 valg 3).
+  - **Lenken «Saker»** med pil mot venstre står over sakstittelen i saken og i «Ny sak», og går
+    til sakslisten (#2987 valg 3, oppdragsgiver 15.12).
 - **Hver farge betyr én ting:**
   - `--brand` er handling: primærknappen og valgt svar. Valgt svar har også flaten
     `--surface-selected`. I panelet til venstre markeres valgt spor med en strek i `--brand` og

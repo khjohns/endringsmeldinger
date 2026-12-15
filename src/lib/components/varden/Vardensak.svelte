@@ -1777,7 +1777,7 @@
 
 <Vardenskall
   prosjekt={prosjektet}
-  saksliste={nySak ? undefined : saksliste}
+  {saksliste}
   {sakskode}
   {bruker}
   sporrad={!nySak && u && kjernesak.saksbilde ? sporraden : undefined}
@@ -1809,6 +1809,7 @@
     {#if nySak}
       {@const tittel = iSkjemaet.tittel.trim()}
       <header class="omslag">
+        {#if saksliste}<TilSakslisten href={saksliste} />{/if}
         <p class="sakstittel" class:tom={!tittel}>{tittel || SAKSLISTE.utenTittel}</p>
       </header>
       {@render partene()}
