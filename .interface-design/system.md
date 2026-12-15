@@ -65,22 +65,23 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
     861 px over panelet, og kanten følger arbeidet («Én venstreakse i arbeidet»).
   - **Lenken «Saker»** med `ArrowLeft` står foran sakstittelen i saken og i «Ny sak», og går
     til sakslisten (#2987 valg 3, oppdragsgiver 15.12, #2992).
-  - **Navigasjonsikonene** følger funksjonen (#2992), i 16 px fra `lucide-svelte`:
+  - **Navigasjonsikonene** følger funksjonen (#2992, oppdragsgiver 15.12), i 16 px fra
+    `lucide-svelte`:
 
     | Funksjon | Ikon |
     | --- | --- |
-    | Tilbake til en annen visning | `ArrowLeft` |
-    | Videre til neste steg | `ArrowRight` |
-    | Bla mellom elementer, som brevene | `ChevronLeft` / `ChevronRight` |
-    | Åpne meny eller utvide innhold | `ChevronDown` |
-    | Bytte prosjekt via egen side | `ArrowLeftRight` |
+    | Navigasjon tilbake | `ArrowLeft` |
+    | Videreføring av en arbeidsflyt, som «Fortsett» og «Opprett ny sak» | `ArrowRight` |
+    | Åpning av et element i en liste, som raden i sakslisten, «Brevtyper» og «Åpne» | `ChevronRight` |
+    | Blaing mellom elementer, som brevene | `ChevronLeft` / `ChevronRight` |
+    | Sammenfolding og utvidelse | `ChevronRight` lukket, `ChevronDown` åpen |
+    | Navigasjon til et eksternt system, som «Åpne saken i Catenda» | `ExternalLink` |
+    | Prosjektbytte | `ArrowLeftRight` |
 
-    En rad som åpner en sak eller et skjema, som i sakslisten og «Brevtyper», og «Åpne» og
-    «Fortsett», har `ArrowRight`. Et utvidbart innhold (`Fold`, «Varsler og datoer») viser `ChevronRight` mens det er lukket og
-    `ChevronDown` når det er åpent. Søketreffene i brevtråden blas med `ChevronUp` og `ChevronDown`.
-    Lenkene tilbake, som «Saker», «Tilbake til saken» og «Tilbake til utkastet», er
-    `Tilbakelenke`: ikonet 6 px foran teksten i `--ink-2`, `--ink` og understrek ved pekeren, og
-    fokusringen i `--control-focus`.
+    Brukermenyen åpnes med `ChevronDown`, og søketreffene i brevtråden blas med `ChevronUp` og
+    `ChevronDown`. Lenkene tilbake, som «Saker», «Tilbake til saken» og «Tilbake til utkastet»,
+    er `Tilbakelenke`: ikonet 6 px foran teksten i `--ink-2`, `--ink` og understrek ved pekeren,
+    og fokusringen i `--control-focus`.
 - **Hver farge betyr én ting:**
   - `--brand` er handling: primærknappen og valgt svar. Valgt svar har også flaten
     `--surface-selected`. I panelet til venstre markeres valgt spor med en strek i `--brand` og
@@ -135,7 +136,14 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   etter det i 16 px halvfet. En lang tittel brytes. Med én tittellinje er topplinja, raden for
   saken og fanene 60 + 48 + 44 px. Under 860 px står panelet over
   arbeidet, med «Saker» og saksnummeret på én linje og tittelen under, og sporene står som tre
-  like faner uten rulling, med bare navnet, de uleste og merket «Utkast». Under 560 px har fanene de korte navnene fra brevtråden: «Forholdet»,
+  like faner uten rulling, med bare navnet, prikken for uleste og pennen for utkast.
+- **Fanene som står vannrett** (der panelet er felt inn, og under 861 px) har navnet, prikken for
+  uleste og merket for utkast på én linje, så faneraden har samme høyde i alle tilstander
+  (#2992, oppdragsgiver 15.12). Prikken er en fylt sirkel på 6 px i `--brand`, 6 px til høyre for
+  navnet. Plassen står også uten uleste, så navnet og streken under står stille når siste
+  uleste brev leses. Antallet («1 ulest») står for skjermleseren. Merket «Utkast» står usynlig i
+  den valgte fanen, med plassen holdt av. Under 861 px er merket en penn i `--draft` med navnet
+  «Utkast». Ved forstørret tekst kan innholdet i fanen brytes. Under 560 px har fanene de korte navnene fra brevtråden: «Forholdet»,
   «Vederlaget» og «Fristen».
 - **Overskriftene i saken**: sakens tittel er `h1`, i omslaget eller i raden under topplinja når
   panelet er felt inn. Siden for sporet er `h2`, tråden `h3` og radene i tråden `h4` (#1908).
@@ -721,7 +729,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   brevet bare er synlig for teamet, fordi det er åpenbart for et utkast (oppdragsgiver 12.11 i
   #1663). Panelet med punktene og sendepanelet i brevkontrollen har ikke merket «Utkast» ved
   knappen (oppdragsgiver 17.11, #2163). Merket «Utkast» i panelet til venstre, og i sporraden der panelet er felt inn,
-  vises bare når et annet spor er valgt, så statusen aldri står to steder samtidig.
+  vises bare når et annet spor er valgt, så statusen aldri står to steder samtidig. I fanene står
+  det usynlig i den valgte fanen, så bredden ikke endres (#2992).
 - **Lesing ved siden av** er én lenkeknapp som veksler mellom «Les brevet ved siden av»
   og «Lukk brevet». Rammen følger brevet og er høyst like høy som vinduet, så et
   lengre brev ruller i den. Brevet står i det høyre arket i stedet for kortet. Kolonnene og
@@ -855,7 +864,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     på: «gjeldende krav i brev 5», og for forholdet «gjeldende påberopelse i brev 1». Skjemaet som oppdaterer kravet, viser «gjeldende svar på brev 5»
     i «Kravet og svaret». Akseptfristen sier dagene som er igjen overalt der den står: i skjemaet,
     ved «Godta svaret» og i panelet til venstre. Panelet viser «1 ulest» under sporet som har
-    uleste brev. Brevnummeret i «Forrige brev: … i brev 1» er en lenke som åpner brevet ved siden
+    uleste brev, og de vannrette fanene viser prikken («Fanene som står vannrett»). Brevnummeret i «Forrige brev: … i brev 1» er en lenke som åpner brevet ved siden
     av skjemaet, med «Tilbake til utkastet». Flatene, søket og piltastene gjelder bare tråden.
   - Mobilvisningen er ikke avgjort.
 - **Brevtråden, versjon 3** (oppdragsgiver 13.12 i

@@ -498,9 +498,11 @@
     .panel :global(.tett .valgene li) {
       display: flex;
     }
+    /* Til høyre er det 6 px, så navnet, prikken for uleste og pennen for utkast står på én linje
+       i en fane på 130 px (#2992). */
     .panel :global(.tett .valg) {
       justify-content: flex-start;
-      padding: var(--spacing-3) var(--spacing-4);
+      padding: var(--spacing-3) 6px var(--spacing-3) var(--spacing-4);
       border-block: 0;
       overflow-wrap: anywhere;
     }

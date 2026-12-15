@@ -9,7 +9,7 @@
 <script lang="ts">
   import type { Part } from '#kjerne/typer.ts';
   import type { Sakslinje } from '#kjerne/utledning/visning.ts';
-  import { ArrowRight, Plus } from 'lucide-svelte';
+  import { ArrowRight, ChevronRight, Plus } from 'lucide-svelte';
   import { kroner } from '#kjerne/frosset/tekst.ts';
   import Knapp from './Knapp.svelte';
   import Utkaststempel from './Utkaststempel.svelte';
@@ -325,7 +325,7 @@
                     {/if}
                   </span>
                 </div>
-                <ArrowRight class="pil" size={16} aria-hidden="true" />
+                <ChevronRight class="pil" size={16} aria-hidden="true" />
               </li>
             {/each}
           </ul>

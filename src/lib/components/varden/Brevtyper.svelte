@@ -6,7 +6,7 @@
   tilbyr, faller bort. Tilbyr kjernen ingenting, vises ikke lista (MM-U25).
 -->
 <script lang="ts">
-  import { ArrowRight } from 'lucide-svelte';
+  import { ChevronRight } from 'lucide-svelte';
   import { BREVTYPER, HANDLINGENE, ukjentHandling } from './tekster';
 
   let {
@@ -54,7 +54,7 @@
 {#snippet innhold(r: (typeof rader)[number])}
   <span class="h">{r.tekst}</span>
   {#if r.virkning}<span class="b">{r.virkning}</span>{/if}
-  <ArrowRight size={16} aria-hidden="true" />
+  <ChevronRight size={16} aria-hidden="true" />
 {/snippet}
 
 {#if rader.length}

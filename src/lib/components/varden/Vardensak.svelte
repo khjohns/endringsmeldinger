@@ -26,6 +26,7 @@
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Betegnelse } from '#kjerne/utledning/visning.ts';
   import { page } from '$app/state';
+  import { ExternalLink, Pencil } from 'lucide-svelte';
   import { arbeidshistorikk } from './arbeidshistorikk.svelte';
   import { tick, untrack, type Snippet } from 'svelte';
   import { medietreff } from './medie.svelte';
@@ -1710,6 +1711,7 @@
   >
     <span class="navn">{s === 'forhold' ? forholdsnavn : SPORNAVN[s]}</span>
     <span class="kortnavn">{TRAADEN.sporet[s]}</span>
+    <span class="ulestprikk" class:synlig={l.uleste > 0} aria-hidden="true"></span>
     {#if l.betegnelse || l.brev}<span class="st"
         >{#if l.betegnelse}<span class="betegnelse">{l.betegnelse}</span
           >{/if}{#if l.betegnelse && l.brev}<span class="prikk" aria-hidden="true">·</span><span
@@ -1717,8 +1719,19 @@
           >{/if}{#if l.brev}<span class="brevet">{l.brev}</span>{/if}</span
       >{/if}
     {#each l.tillegg as t (t)}<span class="st2">{t}</span>{/each}
-    {#if l.uleste}<span class="uleste">{TRAADEN.antallUleste(l.uleste)}</span>{/if}
-    {#if harUtkast(s) && valgt !== s}<span class="merke-utkast">{SAKEN.utkast}</span>{/if}
+    {#if l.uleste}<span class="uleste"
+        ><span class="visually-hidden">{SAKEN.skilleForSkjermleseren}</span>{TRAADEN.antallUleste(
+          l.uleste
+        )}</span
+      >{/if}
+    {#if harUtkast(s)}
+      <span class="utkast" class:skjult={valgt === s}
+        ><span class="merke-utkast">{SAKEN.utkast}</span><span class="utkastikon"
+          ><Pencil size={12} aria-hidden="true" /><span class="visually-hidden">{SAKEN.utkast}</span
+          ></span
+        ></span
+      >
+    {/if}
   </button>
 {/snippet}
 
@@ -1759,6 +1772,14 @@
   {/if}
 {/snippet}
 
+<!-- Prikken for uleste i fanene. Plassen står også uten uleste, så fanenavnet og streken under
+     står stille når brevet leses (#2992, oppdragsgiver 15.12). -->
+{#snippet ulestprikk(antall: number)}
+  <span class="ulestprikk" class:synlig={antall > 0} aria-hidden="true"></span>{#if antall}<span
+      class="visually-hidden">{SAKEN.skilleForSkjermleseren}{TRAADEN.antallUleste(antall)}</span
+    >{/if}
+{/snippet}
+
 {#snippet sporraden()}
   <nav class="sporrad" aria-label={SAKEN.sporene}>
     {#each SPORGRUPPENE.flatMap((g) => g.spor) as s (s)}
@@ -1766,9 +1787,13 @@
         type="button"
         aria-current={valgt === s ? 'page' : undefined}
         onclick={() => velgSpor(s)}
-        ><span class="fanenavn" data-navn={s === 'forhold' ? TRAADEN.sporet.forhold : SPORNAVN[s]}
-          >{s === 'forhold' ? TRAADEN.sporet.forhold : SPORNAVN[s]}</span
-        >{#if harUtkast(s) && valgt !== s}<span class="merke-utkast">{SAKEN.utkast}</span
+        ><span class="fanehode"
+          ><span class="fanenavn" data-navn={s === 'forhold' ? TRAADEN.sporet.forhold : SPORNAVN[s]}
+            >{s === 'forhold' ? TRAADEN.sporet.forhold : SPORNAVN[s]}</span
+          >
+          {@render ulestprikk(sporlinjer[s].uleste)}</span
+        >
+        {#if harUtkast(s)}<span class="merke-utkast" class:skjult={valgt === s}>{SAKEN.utkast}</span
           >{/if}</button
       >
     {/each}
@@ -1780,7 +1805,9 @@
 {#snippet iCatenda()}
   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- lenken går ut av appen -->
   <a class="topplenke" href={catendalenke} target="_blank" rel="noopener"
-    >{SAKEN.iCatenda}<span class="visually-hidden">{FORHOLDET.nyFane}</span></a
+    >{SAKEN.iCatenda}<ExternalLink size={16} aria-hidden="true" /><span class="visually-hidden"
+      >{FORHOLDET.nyFane}</span
+    ></a
   >
 {/snippet}
 
@@ -2154,8 +2181,31 @@
     font-weight: 600;
     line-height: 1.3;
   }
-  .valg .merke-utkast {
+  .valg .utkast {
     margin-top: var(--spacing-1);
+  }
+  /* Panelet til venstre viser merket bare når et annet spor er valgt («Utkastet»). */
+  .valg .utkast.skjult,
+  .ulestprikk,
+  .utkastikon {
+    display: none;
+  }
+  /* I fanene står merket som usynlig i den valgte fanen, så bredden ikke endres (#2992). */
+  .sporrad .merke-utkast.skjult {
+    visibility: hidden;
+  }
+  /* Prikken for uleste i de vannrette fanene: 6 px i --brand, med plassen holdt av (#2992). */
+  .sporrad .ulestprikk {
+    display: block;
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--brand);
+    visibility: hidden;
+  }
+  .ulestprikk.synlig {
+    visibility: visible;
   }
   /* Blekket etter tilstanden, uten farge (system.md, «Skallet»). */
   .aapent .navn {
@@ -2186,6 +2236,10 @@
     color: var(--ink-2);
   }
   .topplenke {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
     color: var(--ink);
     font-weight: 500;
     white-space: nowrap;
@@ -2206,25 +2260,38 @@
     flex-wrap: wrap;
     gap: var(--spacing-1) var(--spacing-6);
   }
+  /* Streken under fanen står under navnet og prikken, ikke under plassen til merket (#2992). */
   .sporrad button {
     display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-2);
-    padding: 10px 0;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 0 var(--spacing-2);
+    padding: 0;
     border: 0;
-    border-bottom: 3px solid transparent;
     background: none;
     font: inherit;
     color: var(--ink-2);
     cursor: pointer;
   }
-  .sporrad button:hover {
+  .fanehode {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 0;
+    border-bottom: 3px solid transparent;
+  }
+  .sporrad .merke-utkast {
+    align-self: center;
+  }
+  .sporrad button:hover .fanehode {
     color: var(--ink);
     border-bottom-color: var(--rule-strong-color);
   }
   .sporrad button[aria-current='page'] {
     color: var(--brand);
     font-weight: 600;
+  }
+  .sporrad button[aria-current='page'] .fanehode {
     border-bottom-color: var(--brand);
   }
   /* Navnet setter av bredden til den fete skriften, så fanene står stille når valget flyttes. */
@@ -2377,6 +2444,50 @@
     .sporene .gruppe {
       padding: 0;
       border-top: 0;
+    }
+    /* Fanene har navnet, prikken for uleste og pennen for utkast på én linje, så høyden er den
+       samme i alle tilstander. Antallet uleste står for skjermleseren (#2992). */
+    .sporene .valg {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 6px;
+    }
+    .sporene .uleste {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .sporene .ulestprikk {
+      display: block;
+      flex: none;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brand);
+      visibility: hidden;
+    }
+    .sporene .ulestprikk.synlig {
+      visibility: visible;
+    }
+    .sporene .utkast {
+      display: inline-flex;
+      margin: 0 0 0 -2px;
+    }
+    .sporene .utkast.skjult {
+      display: inline-flex;
+      visibility: hidden;
+    }
+    .sporene .merke-utkast {
+      display: none;
+    }
+    .sporene .utkastikon {
+      display: inline-flex;
+      color: var(--draft);
     }
     .gruppe + .gruppe {
       border-left: var(--rule-subtle);

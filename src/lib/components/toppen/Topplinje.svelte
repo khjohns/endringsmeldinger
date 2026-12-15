@@ -278,6 +278,10 @@
       order: 1;
       flex-basis: 100%;
     }
+    /* Et langt prosjektnavn krymper med ellipse i stedet for å bryte raden (#2992). */
+    .rad:has(.handlinger) .prosjekt {
+      flex: 1 1 0;
+    }
   }
   @media (max-width: 760px) {
     .prosjekt {
