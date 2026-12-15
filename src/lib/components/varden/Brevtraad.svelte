@@ -756,7 +756,7 @@
   .brevrad + .brevrad {
     border-top: var(--rule-subtle);
   }
-  /* Brevet som vises til høyre, har en strek i primærfargen og sier det i tekst (U-16). */
+  /* Brevet som vises til høyre, har en strek i primærfargen og `aria-current` (U-16). */
   .brevrad.valgt {
     box-shadow: inset 3px 0 0 var(--brand);
   }
