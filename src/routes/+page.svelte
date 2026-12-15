@@ -19,10 +19,10 @@
     SOK_FRA,
     antallTekst,
     grupperProsjekter,
-    initialer,
     type Prosjektrad,
   } from '#lib/components/prosjektvelger/prosjektliste.ts';
   import { lesSistAapnet } from '#lib/components/prosjektvelger/sistAapnet.ts';
+  import { initialer } from '#lib/components/varden/tekster/index.ts';
 
   let { data }: { data: { user: AuthUser | null } } = $props();
 
@@ -39,12 +39,9 @@
   let overskrift = $state<HTMLHeadingElement>();
 
   const brukernavn = $derived(data.user?.name?.trim() || data.user?.email || '');
+  const sistAapnetId = $derived(lesSistAapnet(data.user?.id));
   const visSok = $derived(prosjekter.length >= SOK_FRA);
-  const sokSomGjelder = $derived(visSok ? sok : '');
-  const grupper = $derived(
-    grupperProsjekter(prosjekter, lesSistAapnet(data.user?.id), sokSomGjelder)
-  );
-  const forsteTreff = $derived(grupper.aktive[0] ?? grupper.avsluttede[0]);
+  const grupper = $derived(grupperProsjekter(prosjekter, sistAapnetId, visSok ? sok : ''));
 
   const lenke = (p: Project) => resolve('/[prosjektId]', { prosjektId: p.id });
 
@@ -68,9 +65,10 @@
   onMount(hent);
 
   function sokTast(e: KeyboardEvent) {
-    if (e.key === 'Enter' && grupper.treff === 1 && forsteTreff) {
+    const treff = grupper.aktive[0] ?? grupper.avsluttede[0];
+    if (e.key === 'Enter' && grupper.treff === 1) {
       e.preventDefault();
-      void goto(lenke(forsteTreff.prosjekt));
+      void goto(lenke(treff.prosjekt));
     }
   }
 
@@ -204,49 +202,48 @@
         <Landskapsbaand />
         <h1 bind:this={overskrift} tabindex="-1">Velg prosjekt</h1>
         <p aria-live="polite">
-          {tilstand === 'klar'
-            ? antallTekst(grupper.treff, prosjekter.length, sokSomGjelder.trim() !== '')
-            : ''}
+          {tilstand === 'klar' ? antallTekst(grupper.treff, prosjekter.length, grupper.soker) : ''}
         </p>
       </header>
       <section>
-        {#if tilstand === 'klar' && visSok}
-          <label class="sok">
-            <svg
-              aria-hidden="true"
-              focusable="false"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-            >
-              <circle cx="10" cy="10" r="7" />
-              <path d="M15 15l6 6" />
-            </svg>
-            <input
-              bind:this={sokefelt}
-              bind:value={sok}
-              type="search"
-              aria-label="Søk i prosjekter"
-              placeholder="Søk i prosjekter"
-              autocomplete="off"
-              onkeydown={sokTast}
-            />
-          </label>
-        {/if}
-
-        {#if tilstand === 'klar' && grupper.aktive.length > 0}
-          <ul class="rader">
-            {#each grupper.aktive as r (r.prosjekt.id)}{@render rad(r)}{/each}
-          </ul>
-        {/if}
-        {#if tilstand === 'klar' && grupper.avsluttede.length > 0}
-          <h2 class="gruppe">Avsluttede</h2>
-          <ul class="rader">
-            {#each grupper.avsluttede as r (r.prosjekt.id)}{@render rad(r)}{/each}
-          </ul>
+        {#if tilstand === 'klar'}
+          {#if visSok}
+            <label class="sok">
+              <svg
+                aria-hidden="true"
+                focusable="false"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <circle cx="10" cy="10" r="7" />
+                <path d="M15 15l6 6" />
+              </svg>
+              <input
+                bind:this={sokefelt}
+                bind:value={sok}
+                type="search"
+                aria-label="Søk i prosjekter"
+                placeholder="Søk i prosjekter"
+                autocomplete="off"
+                onkeydown={sokTast}
+              />
+            </label>
+          {/if}
+          {#if grupper.aktive.length > 0}
+            <ul class="rader">
+              {#each grupper.aktive as r (r.prosjekt.id)}{@render rad(r)}{/each}
+            </ul>
+          {/if}
+          {#if grupper.avsluttede.length > 0}
+            <h2 class="gruppe">Avsluttede</h2>
+            <ul class="rader">
+              {#each grupper.avsluttede as r (r.prosjekt.id)}{@render rad(r)}{/each}
+            </ul>
+          {/if}
         {/if}
 
         <div class="tilstand" role="status">
@@ -382,10 +379,6 @@
     outline-offset: 2px;
     border-radius: var(--r-felt);
   }
-  .rad:focus-visible {
-    outline: 2px solid var(--control-focus);
-    outline-offset: -2px;
-  }
   .meny .feil {
     margin-top: var(--spacing-2);
     color: var(--danger);
@@ -481,6 +474,10 @@
   .rad:hover,
   .rad:focus-visible {
     background: var(--surface-inset);
+  }
+  .rad:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: -2px;
   }
   .rad:hover .pil {
     transform: translateX(3px);
