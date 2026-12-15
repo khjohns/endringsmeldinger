@@ -134,6 +134,9 @@
       border-radius: 6px;
       border: 1px solid var(--line);
     }
+    #menu button + button {
+      margin-top: 0;
+    }
     #menu button {
       display: block;
       margin-top: 12px;
@@ -258,6 +261,15 @@
       font-size: 14px;
       color: var(--soft);
       margin-top: 3px;
+    }
+    .group {
+      margin: 26px 4px 4px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--soft);
+    }
+    .group + .row {
+      border-top: 0;
     }
     .tag {
       font-size: 12px;
@@ -895,7 +907,7 @@
       </svg>
     </button>
     <div id="menu" hidden>
-      Ingrid Berg<small>Logget inn med Catenda</small><button id="logout">Logg ut</button>
+      Ingrid Berg<small>Logget inn med Catenda</small><button id="about">Om Solfar</button><button id="logout">Logg ut</button>
     </div>
   </nav>
   <main>
@@ -1399,15 +1411,22 @@
       ['Lilleaker skole', 'Tilbygg og oppgradering av uteområder', 'K202'],
       ['Nordenga barnehage', 'Nybygg med seks avdelinger', ''],
       ['Økern idrettspark', 'Flerbrukshall og garderober', 'K301'],
+      ['Vestli sykehjem', 'Nybygg med 96 plasser', 'K105', 1],
     ];
-    const drawings = [
-      'M2 21h20M4 21V9l8-5 8 5v12M9 21v-6h6v6M12 4V1h4v2h-4M7 11h1m3 0h2m3 0h1',
-      'M2 21h20M4 21V5h16v16M12 8v5m-2.5-2.5h5M9 21v-5h6v5',
-      'M2 21h20M4 21V7l8-4v18m0-12 8 3v9M7 10h1m-1 4h1m-1 4h1m7-4h2m-2 4h2',
-      'M2 21h20M3 21V8h12v13m0-9h6v9M6 11h1m4 0h1m-6 4h1m4 0h1M8 21v-3h2v3',
-      'M2 21h20M4 21V10l5-5 5 5v11M7 21v-6h4v6M19 21v-6M19 6q-6 10 0 10t0-10Z',
-      'M2 21h20M3 21v-9a9 9 0 0 1 18 0v9M3 13h18M7 21v-5h10v5',
-    ];
+    const antallVanlig = projects.length;
+    projects.push(
+      [
+        'Rehabilitering og utvidelse av Tøyen kulturhus og bibliotek, byggetrinn 2',
+        'Totalrehabilitering av hovedbygget med nytt tilbygg mot parken og nye uteområder',
+        'K410',
+      ],
+      ['Ammerud skole', '', 'K203'],
+      ['Stovner bad', '', ''],
+      ['Grorud flerbrukshus', 'Nybygg', 'K411', 1]
+    );
+    const bygning =
+      'M2 21h20M4 21V7l8-4v18m0-12 8 3v9M7 10h1m-1 4h1m-1 4h1m7-4h2m-2 4h2';
+    const sokFra = 8;
     let last = 0;
     try {
       let i = localStorage.getItem('solfar-demo-ingrid');
@@ -1427,30 +1446,38 @@
     }
     function list() {
       const text = q.value.trim().toLocaleLowerCase('nb');
+      const antall = location.hash === '#mange' ? projects.length : antallVanlig;
+      const sist = location.hash === '#ny' ? -1 : last;
+      const rang = (i) => (i === sist ? 0 : projects[i][3] ? 2 : 1);
       let ids = projects
         .map((p, i) => i)
-        .filter((i) => projects[i].join(' ').toLocaleLowerCase('nb').includes(text));
-      if (!text && location.hash !== '#ny') ids.sort((a, b) => (b === last) - (a === last));
+        .filter(
+          (i) =>
+            i < antall && projects[i].slice(0, 3).join(' ').toLocaleLowerCase('nb').includes(text)
+        )
+        .sort((a, b) => rang(a) - rang(b) || projects[a][0].localeCompare(projects[b][0], 'nb'));
+      $('.search').hidden = antall < sokFra;
       $('#sub').textContent = text
-        ? ids.length + ' av ' + projects.length + ' prosjekter'
-        : projects.length + ' prosjekter';
+        ? ids.length + ' av ' + antall + ' prosjekter'
+        : antall + ' prosjekter';
       $('#rows').innerHTML = ids
-        .map((i) => {
+        .map((i, nr) => {
           let [n, d, k] = projects[i];
+          const under = [k, d].filter(Boolean).join(' · ');
           return (
+            (rang(i) === 2 && (!nr || rang(ids[nr - 1]) !== 2)
+              ? '<h2 class="group">Avsluttede</h2>'
+              : '') +
             '<a class="row" href="#saker-' +
             i +
             '"><span class="tile">' +
-            svg(drawings[i], 26) +
+            svg(bygning, 26) +
             '</span><div class="label"><div class="lead">' +
             n +
-            (i === last && !text && location.hash !== '#ny'
-              ? '<span class="tag">Sist åpnet</span>'
-              : '') +
-            '</div><small>' +
-            (k ? k + ' · ' : '') +
-            d +
-            '</small></div><span class="arrow">' +
+            (i === sist ? '<span class="tag">Sist åpnet</span>' : '') +
+            '</div>' +
+            (under ? '<small>' + under + '</small>' : '') +
+            '</div><span class="arrow">' +
             svg('M5 12h14m-6-6 6 6-6 6', 21) +
             '</span></a>'
           );
@@ -1499,9 +1526,19 @@
     }
     q.oninput = list;
     q.onkeydown = (e) => {
-      if (e.key === 'Enter' && $('#rows').children.length === 1) $('#rows a').click();
+      if (e.key === 'Enter' && document.querySelectorAll('#rows a').length === 1) $('#rows a').click();
     };
-    $('#help').onclick = () => $('dialog').showModal();
+    function forklar(overskrift, tekst) {
+      $('#heading').textContent = overskrift;
+      $('dialog p').textContent = tekst;
+      $('dialog').showModal();
+    }
+    const hjelp = [$('#heading').textContent, $('dialog p').textContent];
+    $('#help').onclick = () => forklar(...hjelp);
+    $('#about').onclick = () => {
+      toggle(false);
+      forklar('Om Solfar', 'I løsningen åpner dette valget informasjonssiden om Solfar.');
+    };
     function toggle(on) {
       menu.hidden = !on;
       $('#user').setAttribute('aria-expanded', String(on));
