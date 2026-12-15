@@ -82,6 +82,16 @@ describe('innloggingen', () => {
     expect(knapp).not.toHaveAttribute('aria-disabled');
   });
 
+  it('#2965: kommer brukeren tilbake fra Catenda etter en ny prøve, står ikke det gamle feilvarselet igjen', async () => {
+    aapne('/login?error=login_failed');
+    await fireEvent.click(screen.getByRole('button', { name: 'Logg inn med Catenda' }));
+    const tilbake = new Event('pageshow') as PageTransitionEvent;
+    Object.defineProperty(tilbake, 'persisted', { value: true });
+    window.dispatchEvent(tilbake);
+    await Promise.resolve();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('#2965: hjelpen om kontotilgang åpnes i en dialog, og «Om Solfar» lenker til informasjonssiden', async () => {
     aapne('/login');
     await fireEvent.click(screen.getByRole('button', { name: 'Trenger du hjelp?' }));

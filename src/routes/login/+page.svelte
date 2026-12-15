@@ -12,13 +12,15 @@
   import Landskap from './Landskap.svelte';
 
   const retursti = $derived(page.url.searchParams.get('return_to') || '/');
-  const mislyktes = $derived(page.url.searchParams.has('error'));
 
   let aapner = $state(false);
+  // Varselet gjelder bare forsøket som sendte brukeren hit, ikke et senere forsøk.
+  let visFeil = $state(page.url.searchParams.has('error'));
   let hjelp = $state<HTMLDialogElement>();
 
   function loggInn() {
     aapner = true;
+    visFeil = false;
     gaaTilInnlogging(retursti);
   }
 
@@ -50,14 +52,14 @@
           ? 'Bruk Catenda-kontoen din for å åpne prosjektene du er medlem av.'
           : 'Logg inn med Catenda for å gå tilbake til prosjektet.'}
       </p>
-      {#if mislyktes && !aapner}
+      {#if visFeil}
         <p class="feil" role="alert">
           Vi kunne ikke fullføre innloggingen. Prøv igjen med Catenda.
         </p>
       {/if}
       <div class="handling">
         <Knapp variant="primaer" opptatt={aapner} onclick={loggInn}>
-          <span aria-live="polite">{aapner ? 'Åpner Catenda …' : 'Logg inn med Catenda'}</span>
+          <span>{aapner ? 'Åpner Catenda …' : 'Logg inn med Catenda'}</span>
           <svg
             aria-hidden="true"
             focusable="false"
@@ -72,6 +74,7 @@
           </svg>
         </Knapp>
       </div>
+      <p class="visually-hidden" aria-live="polite">{aapner ? 'Åpner Catenda …' : ''}</p>
       <footer>
         <Knapp variant="lenke" iFlukt onclick={() => hjelp?.showModal()}>Trenger du hjelp?</Knapp>
         <Knapp variant="lenke" iFlukt href={resolve(OM_SOLFAR_STI)}>Om Solfar</Knapp>
@@ -126,7 +129,7 @@
   .landskap :global(svg) {
     margin-top: auto;
   }
-  /* Ordmerket er en logo og står utenfor skalaen, i størrelsen fra prototypen. */
+  /* Ordmerket er en logo utenfor skalaen (system.md, «Merket er Solfar»). */
   .ordmerke {
     margin-left: var(--spacing-10);
     font-size: 42px;

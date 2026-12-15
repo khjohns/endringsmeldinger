@@ -744,7 +744,6 @@
     display: block;
     width: 100%;
   }
-  /* Overgangen fra landskapet til kortet står bare i mørkt tema. */
   .overgang {
     display: none;
   }
