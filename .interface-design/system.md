@@ -42,6 +42,20 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   under hverandre, og logoen står stille mellom sporsiden, skjemaet og brevkontrollen. En
   seksjon uten ramme har ikke innrykk. En fane setter av bredden til den fete skriften, så
   fanene står stille når valget flyttes (oppdragsgiver 12.12, #2910).
+- **Merket er Solfar** (#2688). Navnet står i [språkfila](../docs/sprak.md#hva-løsningen-kalles),
+  og [prototypene](../docs/design/prototyper/solfar/README.md) er referansen.
+  - **Symbolet** er buen og solskiven i `varden/Solfarsymbol.svelte`. Samme geometri står i
+    `static/solfar.svg` og prototypens `merke.svg`, og `Solfarsymbol.test.ts` feiler når de
+    skilles. Bare farge og størrelse varierer. Symbolet er alltid dekorativt (`aria-hidden`).
+  - **Ordmerket** er «Solfar» i Oslo Sans, fet, med sperringen -0,025 em.
+  - **Kombinasjonsmerket** er symbolet til venstre for ordmerket, i `--brand`, 20 px med symbolet på
+    26 px. I stien under 560 px er det 18 og 24 px. Det står først i stien og øverst på «Om Solfar»,
+    som én lenke til forsiden med det tilgjengelige navnet «Solfar».
+  - **Innloggingen** har ordmerket alene, fordi symbolet står på steinen i illustrasjonen
+    (#2965).
+  - **Faviconet** er symbolet i gyllent på mørkegrønt.
+  - **Stien** begynner med kombinasjonsmerket og fortsetter med prosjektet og saken, skilt med
+    «/».
 - **Hver farge betyr én ting:**
   - `--brand` er handling: primærknappen og valgt svar. Valgt svar har også flaten
     `--surface-selected`. I panelet til venstre markeres valgt spor med en strek i `--brand` og
@@ -56,7 +70,7 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   Over et subsidiært spørsmål står «Gjelder hvis» med én linje per innsigelse det bygger på,
   med en kantlinje til venstre, og spørsmålet selv står kort (#1391).
   Hver linje lenker til feltet sitt. Lagene skal komme fra kjernen (#1400).
-- **Demomerket** «Varden · eksperimentell visning» er nøytralt og bruker ikke utkastfargen.
+- **Demomerket** «Solfar · eksperimentell visning» er nøytralt og bruker ikke utkastfargen.
 - **Skriften er Oslo Sans** (`--font-sans`). Grunnskalaen er 12, 14, 16, 20 og 24 px, og overskriftstrinnene 18 og 27 px
   (oppdragsgiver 13.12, #2913). Vakten i `designsystem.test.ts` leser skalaen fra setningen og
   feiler for en størrelse utenfor den i `varden/`.
@@ -87,7 +101,7 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   og handlingene som gjelder hele saken. Arbeidet i sporet begynner rett under.
 - **Panelet står fra 1900 px** på sidene for saken, også i skjemaene og når brevet leses ved siden
   av, så det ikke hopper når parten bytter mellom oversikten og et skjema. Fra 1181 til 1899 px
-  er det felt inn: stien viser Varden med symbolet, prosjektet og saksnummeret, og sporene i en rad under den, med merket «Utkast» (U-16 i
+  er det felt inn: stien viser kombinasjonsmerket, prosjektet og saksnummeret, og sporene i en rad under den, med merket «Utkast» (U-16 i
   [BF-44](../docs/domenetabell/brukerforlop/BF-44.md#u-16), #1899). Under 860 px står panelet over
   arbeidet, og sporene står som tre like faner uten rulling, med bare navnet, de uleste og
   merket «Utkast». Under 560 px har fanene de korte navnene fra brevtråden: «Forholdet»,

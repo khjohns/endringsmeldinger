@@ -1,17 +1,17 @@
 /**
- * Siden «Om Varden» (#1452). Forklaringene av hvordan løsningen virker, står her og ikke ved
+ * Siden «Om Solfar» (#1452, #2688). Forklaringene av hvordan løsningen virker, står her og ikke ved
  * feltene (OV-U81, regelen fra #1443 i `.interface-design/system.md`). Siden nås fra innloggingen
  * og leses uten sesjon.
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/svelte';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import OmVarden from '#lib/components/om-varden/OmVarden.svelte';
 import Login from '../../../../routes/login/+page.svelte';
 import { load } from '../../../../routes/+layout';
-import { OM_VARDEN_STI } from '#lib/components/om-varden/sti.ts';
+import { OM_SOLFAR_STI } from '#lib/components/om-varden/sti.ts';
 
 const getSession = vi.hoisted(() => vi.fn());
 vi.mock('#lib/api/auth.ts', () => ({ getSession, loginUrl: (r: string) => r }));
@@ -22,21 +22,31 @@ afterEach(() => {
   getSession.mockReset();
 });
 
-describe('siden «Om Varden»', () => {
-  it('innloggingen lenker til siden', () => {
+describe('siden «Om Solfar»', () => {
+  it('#2688: innloggingen lenker til siden på /om-solfar', () => {
     render(Login);
-    expect(screen.getByRole('link', { name: 'Om Varden' })).toHaveAttribute('href', OM_VARDEN_STI);
+    expect(OM_SOLFAR_STI).toBe('/om-solfar');
+    expect(screen.getByRole('link', { name: 'Om Solfar' })).toHaveAttribute('href', '/om-solfar');
+    expect(existsSync(join(process.cwd(), 'src/routes/om-solfar/+page.svelte'))).toBe(true);
+  });
+
+  it('#2688: toppen har kombinasjonsmerket, med symbolet skjult og lenken til forsiden med navnet «Solfar»', () => {
+    render(OmVarden);
+    const merket = screen.getByRole('link', { name: 'Solfar' });
+    expect(merket).toHaveAttribute('href', '/');
+    expect(merket.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('link', { name: 'Til Solfar' })).toHaveAttribute('href', '/');
   });
 
   it('siden lastes uten sesjon og uten kall til serveren', async () => {
-    const data = await load({ url: new URL(`http://localhost${OM_VARDEN_STI}`) } as never);
+    const data = await load({ url: new URL(`http://localhost${OM_SOLFAR_STI}`) } as never);
     expect(data).toEqual({ user: null });
     expect(getSession).not.toHaveBeenCalled();
   });
 
   it('OV-U81: siden sier at innholdet ikke vurderes og hva løsningen viser ved korrespondansen', () => {
     render(OmVarden);
-    expect(screen.getByRole('heading', { level: 1, name: 'Om Varden' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Om Solfar' })).toBeInTheDocument();
     const tekst = (document.body.textContent ?? '').replace(/\s+/g, ' ');
     expect(tekst).toMatch(/vurderer ikke innholdet i dokumentene som legges til/);
     expect(tekst).toMatch(

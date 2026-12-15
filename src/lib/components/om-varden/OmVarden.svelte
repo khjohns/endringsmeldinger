@@ -4,18 +4,19 @@
 -->
 <script lang="ts">
   import { resolve } from '$app/paths';
+  import Solfarsymbol from '#lib/components/varden/Solfarsymbol.svelte';
 </script>
 
 <div class="tema-varden side">
   <header class="topp">
-    <a class="merkenavn" href={resolve('/')}>Varden</a>
+    <a class="merkenavn" href={resolve('/')}><Solfarsymbol storrelse={26} />Solfar</a>
   </header>
 
   <main class="ark" aria-labelledby="om-varden-tittel">
     <div class="hode">
-      <h1 id="om-varden-tittel">Om Varden</h1>
+      <h1 id="om-varden-tittel">Om Solfar</h1>
       <p class="ingress">
-        I Varden sender totalentreprenøren og byggherren varsler, krav og svar om endringer etter NS
+        I Solfar sender totalentreprenøren og byggherren varsler, krav og svar om endringer etter NS
         8407. Her står det løsningen gjør med det dere sender og legger til.
       </p>
     </div>
@@ -61,7 +62,7 @@
       </p>
     </section>
 
-    <p class="fot"><a href={resolve('/')}>Til Varden</a></p>
+    <p class="fot"><a href={resolve('/')}>Til Solfar</a></p>
   </main>
 </div>
 
@@ -78,9 +79,11 @@
     padding: 0 var(--spacing-6);
   }
   .merkenavn {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--ink);
+    gap: var(--spacing-2);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--brand);
     text-decoration: none;
   }
   .merkenavn:hover {
