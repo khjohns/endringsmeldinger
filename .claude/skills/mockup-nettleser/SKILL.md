@@ -38,27 +38,26 @@ Den globale er låst til nettleserne i `PLAYWRIGHT_BROWSERS_PATH`
 (`/opt/pw-browsers`); en nyere versjon leter etter en revisjon som ikke finnes,
 og `launch()` feiler med «Executable doesn't exist». Kjør aldri
 `playwright install`. Skriptene laster pakken med `createRequire` fra den
-globale mappa, fordi `import` ikke leser `NODE_PATH`. `demoruta.mjs`, `uu.mjs` og
-`prototype.mjs` stopper med en tydelig melding hvis revisjonen ikke finnes.
-`saksrute.ts` stopper med feilen fra `launch()`.
+globale mappa, fordi `import` ikke leser `NODE_PATH`. Oppstarten står i `nettleser.mjs`,
+som skriptene importerer, og de stopper med en tydelig melding hvis pakken eller revisjonen
+ikke finnes.
 
-Skal du skrive et eget skript, kopier `globalPlaywright()` og `startNettleser()` fra
-`uu.mjs`. `globalPlaywright()` gir pakken med `start`, valgene til `launch()`.
+Skal du skrive et eget skript, importer `globalPlaywright()` og `startNettleser()` fra
+`nettleser.mjs`. `globalPlaywright()` gir pakken med `start`, valgene til `launch()`, og
+`startNettleser()` setter `LANG`, som datofeltet følger. `startVite()` og `stopp()` starter
+og stopper `vite dev`.
 
-**Lokalt** (#1410) trengs den globale pakken og en nettleser. `demoruta.mjs` og `uu.mjs`
-viser hit når en av dem mangler.
+**Lokalt** (#1410) trengs den globale pakken og en nettleser. Skriptene viser hit når en
+av dem mangler.
 
 1. Installer pakken globalt, utenfor repoet: `npm i -g playwright`. Skriptene finner den med
    `npm root -g`. `npm i playwright` i repoet er ikke lov.
-2. La `PLAYWRIGHT_BROWSERS_PATH` være usatt. Da starter `demoruta.mjs` og `uu.mjs` installert
+2. La `PLAYWRIGHT_BROWSERS_PATH` være usatt. Da starter skriptene installert
    Google Chrome (`channel: 'chrome'`), og ingen `playwright install` trengs. Chrome må ligge
    der Playwright venter den, på en Mac i `/Applications/Google Chrome.app`.
 3. Er `PLAYWRIGHT_BROWSERS_PATH` satt, som i skyøkta, må mappa ha
    `chromium_headless_shell-<revisjon>` for revisjonen den globale pakken venter. Ellers
    stopper skriptet og sier hvilken mappe det lette etter.
-
-`catenda-ui.mjs` starter også installert Chrome. De andre skriptene i skillen krever
-fortsatt `PLAYWRIGHT_BROWSERS_PATH`.
 
 ## Det statiske bygget
 

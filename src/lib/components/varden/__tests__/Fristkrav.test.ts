@@ -348,7 +348,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     // Fristene fra forrige versjon står som linjer i tabellen, og én åpnes om gangen.
     expect(screen.queryByLabelText('Antall dager du krever')).not.toBeInTheDocument();
     await fireEvent.click(screen.getByRole('button', { name: 'Endre Sluttfristen' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Trekk fristen Sluttfristen' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Trekk fristen' }));
     expect(iPanelet(/^Sluttfristen\s*,\s*Trekkes$/).closest('li')).toHaveClass('trukket');
     expect(screen.getByText(/^Kravet om forlengelse av sluttfristen trekkes/)).toBeInTheDocument();
     expect(
@@ -959,7 +959,7 @@ describe('fristene som poster i panelet «Punktene i brevet», som åpner friste
   it('en trukket frist åpnes ikke, og fokus står på «Angre» for fristen (tabellen i #2944)', async () => {
     await kravskjemaet(MED_TO_FRISTER);
     await fireEvent.click(screen.getByRole('button', { name: 'Endre Sluttfristen' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Trekk fristen Sluttfristen' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Trekk fristen' }));
 
     // Trekket gir fokus til «Angre»; fokus flyttes bort, så klikket i panelet må flytte det tilbake.
     screen.getByRole('textbox', { name: 'Begrunnelse' }).focus();
@@ -1007,6 +1007,33 @@ describe('navnet på en lukket frist uten valgt frist (#2952)', () => {
       screen.getByRole('heading', { level: 4, name: `Ny frist ${n}` })
     );
     expect(radene.map(synlig)).toEqual(['Ny frist 1', 'Ny frist 2']);
+  });
+});
+
+describe('«Fjern fristen» og «Trekk fristen» heter det de viser (WCAG 2.5.3, #2954)', () => {
+  it('en ny, åpen frist med flere frister i kravet har knappen «Fjern fristen» uten et annet navn, og knappen fjerner den', async () => {
+    await kravskjemaet(medGrunnlag);
+    await fireEvent.click(screen.getByRole('radio', { name: '5 Mekanisk ferdigstillelse' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    await fireEvent.click(screen.getByRole('button', { name: FRISTKRAV.leggTil }));
+    const knappen = screen.getByRole('button', { name: 'Fjern fristen' });
+    expect(knappen).not.toHaveAttribute('aria-label');
+    await fireEvent.click(knappen);
+    expect(screen.queryByRole('button', { name: 'Fjern fristen' })).toBeNull();
+    expect(screen.queryByRole('heading', { level: 4, name: /^Ny frist/ })).toBeNull();
+  });
+
+  it('en åpen frist fra forrige versjon har knappen «Trekk fristen» uten et annet navn', async () => {
+    await kravskjemaet(
+      skrevet(medGrunnlag, 'TE', {
+        type: 'krav',
+        spor: 'frist',
+        innhold: { frister: [{ navn: 'Sluttfristen', dager: 10 }] },
+        utdypning: 'Pelingen tar fire uker lenger.',
+      })
+    );
+    await fireEvent.click(screen.getByRole('button', { name: 'Endre Sluttfristen' }));
+    expect(screen.getByRole('button', { name: 'Trekk fristen' })).not.toHaveAttribute('aria-label');
   });
 });
 

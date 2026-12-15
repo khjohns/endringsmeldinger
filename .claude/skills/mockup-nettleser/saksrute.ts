@@ -46,11 +46,10 @@
  * `bruker=te|bh` på den falske Catenda-adressen.
  */
 
-import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
+import { spawn, type ChildProcess } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { createRequire } from 'node:module';
 import type { AddressInfo } from 'node:net';
 import { basename, join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -58,6 +57,8 @@ import { iTransaksjon, kopierMigrertTestbase, settInn } from '../../../server/te
 import { opprettKjoeretid, slettAlle, sql } from '../../../server/tester/sqlserver.ts';
 import { opprettelse } from '../../../kjerne/kommandoer/opprettelse.ts';
 import type { Brevhode, Journalrad, Part, Sakskode } from '../../../kjerne/typer.ts';
+import { sakensKode } from '../../../kjerne/format/brevet.ts';
+import { BREVTEKSTENS_ORDLYD } from '../../../kjerne/frosset/ordlyd.ts';
 import type { Bane } from '../../../kjerne/tester/bane.ts';
 import { finn, kontrollpunkt, somForloep } from '../../../kjerne/tester/brukerforloep.ts';
 import { FRISTTABELLEN, kjoer } from '../../../kjerne/tester/kjoerer.ts';
@@ -65,6 +66,7 @@ import { vedleggI, type Kommando } from '../../../kjerne/kommandoer/kommando.ts'
 import { veggklokke, type Klokke } from '../../../kjerne/tester/testmiljoe.ts';
 import { erHverdag, erLoerdag } from '../../../kjerne/regler/hverdager.ts';
 import { TESTSAKER, testsakSomForloep } from './testsaker.ts';
+import { globalPlaywright, startNettleser } from './nettleser.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -382,12 +384,6 @@ interface PwRute {
   abort(feil: string): Promise<void>;
 }
 
-function globalPlaywright() {
-  const rot = execFileSync('npm', ['root', '-g']).toString().trim();
-  const krev = createRequire(join(realpathSync(join(rot, 'playwright')), 'package.json'));
-  return krev('playwright');
-}
-
 /**
  * Beholderne som klipper innhold på siden: `overflow-y` er `hidden` eller `clip`, og de har mer
  * innhold enn de viser (#1630). Grensen på 100 px holder skjult tekst for skjermlesere utenfor.
@@ -548,8 +544,8 @@ try {
     /Local:/
   );
 
-  const { chromium } = globalPlaywright();
-  const b = await chromium.launch({ handleSIGINT: false, handleSIGTERM: false });
+  const { chromium, start } = globalPlaywright();
+  const b = await startNettleser(chromium, start, { handleSIGINT: false, handleSIGTERM: false });
   nettleser = b;
   const jsFeil: string[] = [];
 
@@ -948,7 +944,7 @@ try {
           !krav ||
           krav.underkategori !== k.innhold.underkategori ||
           (dato && !Object.values(krav).includes(dato)) ||
-          !dokument?.brevtekst?.some((a) => a.laast.includes(`«${tittel.trim()}» i sak`))
+          !dokument?.brevtekst?.some((a) => a.laast.includes(BREVTEKSTENS_ORDLYD.sak(sakensKode(kode), tittel.trim())))
         )
           throw new Error(`Journalen har ikke påberopelsen TE fylte ut: ${JSON.stringify(nye)}`);
         return nye;
