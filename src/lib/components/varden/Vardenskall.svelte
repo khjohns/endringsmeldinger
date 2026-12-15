@@ -2,8 +2,8 @@
   Skallet i Varden: panelet til venstre som et saksomslag, med innholdet kalleren gir øverst og
   avsenderen nederst (panel B i `vederlagsoversikt.html`, #1899), og arbeidsflaten med topplinja.
   Topplinja er den samme som i sakslisten (#2987). Der panelet er felt inn, står lenken til
-  sakslisten, sakens nummer og tittelen i en rad under topplinja, og sporene i en rad under den
-  (U-16 i BF-44).
+  sakslisten, sakens nummer og tittelen i en rad under topplinja, og sporene i en rad under den, på
+  samme flate (U-16 i BF-44, #2992).
 -->
 
 <script lang="ts">
@@ -92,7 +92,7 @@
 
   <!-- Topplinja og arbeidet deler kanten (system.md, «Én venstreakse i arbeidet»). -->
   <header class="topp">
-    <Topplinje {bruker} {prosjekt} handlinger={topplinje} />
+    <Topplinje {bruker} {prosjekt} handlinger={topplinje} toppkant={false} />
     {#if panelInne && (sakstittel || saksliste || sporrad)}
       <div class="saksrader">
         {#if sakstittel || saksliste}
@@ -404,42 +404,55 @@
       --kant: var(--spacing-4);
     }
   }
-  /* Der panelet er felt inn: lenken til sakslisten, saken og sporene under topplinja (U-16 i
-     BF-44). */
+  /* Der panelet er felt inn: lenken til sakslisten, saken og sporene under topplinja, på én
+     flate uten strek mellom radene (U-16 i BF-44, #2992). Raden for saken er 48 px og fanene 44 px
+     med én tittellinje; en lang tittel brytes. */
   .saksrader {
     padding: 0 var(--kant);
     border-bottom: var(--rule);
     background: var(--surface);
     font-size: 14px;
   }
+  /* Første linje i nummeret og tittelen står midt på lenken «Saker», som er 44 px høy. */
   .sakslinje {
     display: flex;
-    align-items: center;
-    gap: var(--spacing-3);
+    align-items: flex-start;
     min-width: 0;
+    padding-block: 2px;
+  }
+  .sakslinje .kode,
+  .sakslinje h1 {
+    align-self: baseline;
+  }
+  .sakslinje :global(.tilsakslisten + .kode),
+  .sakslinje :global(.tilsakslisten + h1) {
+    margin-left: var(--spacing-6);
+  }
+  .sakslinje .kode + h1 {
+    margin-left: var(--spacing-2);
   }
   .sakslinje .kode {
     flex: none;
+    padding-top: 11px;
     color: var(--ink-3);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
+    font-size: 14px;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
-    padding-left: var(--spacing-3);
-    border-left: var(--rule);
   }
   .sakslinje h1 {
     min-width: 0;
-    overflow: hidden;
+    padding-block: 11px var(--spacing-2);
     color: var(--ink);
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
   }
+  /* Streken under den valgte fanen ligger på skillelinja under radene. */
   .sporrad {
     display: flex;
-    border-top: var(--rule-subtle);
+    margin-bottom: -1px;
   }
   @media (max-width: 860px) {
     .varden {
@@ -485,9 +498,11 @@
     .panel :global(.tett .valgene li) {
       display: flex;
     }
+    /* Til høyre er det 6 px, så navnet, prikken for uleste og pennen for utkast står på én linje
+       i en fane på 130 px (#2992). */
     .panel :global(.tett .valg) {
       justify-content: flex-start;
-      padding: var(--spacing-3) var(--spacing-4);
+      padding: var(--spacing-3) 6px var(--spacing-3) var(--spacing-4);
       border-block: 0;
       overflow-wrap: anywhere;
     }

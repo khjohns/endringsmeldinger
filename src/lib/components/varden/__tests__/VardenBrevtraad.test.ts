@@ -153,9 +153,54 @@ it('merker brevet som åpnes ved lasting, og oppdaterer ulest i tråden og panel
   const ulestRad = document.querySelector<HTMLElement>(`[data-brev-id="${ulestBrev.id}"]`)!;
   expect(within(ulestRad).getByText('ulest')).toBeVisible();
   expect(screen.getAllByText('1 ulest').length).toBeGreaterThan(0);
+  // #2992: fanen har prikken og antallet for skjermleseren; prikken holder plassen når den er lest.
+  const panelet = within(screen.getByRole('navigation', { name: 'Forholdet og kravene i saken' }));
+  const fanen = panelet.getByRole('button', { name: /1 ulest$/ });
+  expect(fanen.querySelector('.ulestprikk.synlig')).not.toBeNull();
   await fireEvent.click(within(ulestRad).getByRole('button', { name: /^Les brevet/ }));
   await waitFor(() => expect(within(ulestRad).queryByText('ulest')).toBeNull());
   expect(screen.queryByText('1 ulest')).toBeNull();
+  expect(fanen.querySelector('.ulestprikk')).not.toBeNull();
+  expect(fanen.querySelector('.ulestprikk.synlig')).toBeNull();
+});
+
+it('der panelet er felt inn, har fanen med uleste prikken og «1 ulest» for skjermleseren, og alle fanene holder av plassen til prikken (#2992)', async () => {
+  vi.stubGlobal('matchMedia', (q: string) => ({
+    matches: q === '(min-width: 1181px) and (max-width: 1899px)',
+    media: q,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+  const kjernesak = lagKjernesak({
+    sakId: 'prove',
+    prosjektId: 'prosjekt',
+    hent: async () => ({
+      versjon: medVederlag.at(-1)!.versjon,
+      part: 'BH',
+      visning: null as never,
+      journal: medVederlag.map(linje),
+      leveringsoppdrag: [],
+      leste_brev: [],
+      catenda_lenke: null,
+      sakskode: null,
+      kontraktsforkortelse: null,
+      kan_foreslaa_sakskode: false,
+      merking: MERKING,
+    }),
+    registrerLesing: vi.fn(async () => ({ success: true as const })),
+  });
+  await kjernesak.last();
+  render(Vardensak, { kjernesak, spor: 'vederlag' });
+  const fanene = within(
+    await screen.findByRole('navigation', { name: 'Forholdet og kravene i saken' })
+  );
+  const knapper = fanene.getAllByRole('button');
+  expect(knapper).toHaveLength(3);
+  for (const k of knapper) expect(k.querySelectorAll('.ulestprikk')).toHaveLength(1);
+  const medUleste = knapper.filter((k) => k.querySelector('.ulestprikk.synlig'));
+  expect(medUleste.length).toBeGreaterThan(0);
+  for (const k of medUleste) expect(k).toHaveAccessibleName(/, \d+ ulest$/);
+  expect(document.querySelector('.saksrader')).not.toBeNull();
 });
 
 it('tittelen på registrert korrespondanse åpner registreringene til høyre og merker den lest (U-16 i BF-49, #2561)', async () => {

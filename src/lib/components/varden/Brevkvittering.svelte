@@ -3,9 +3,8 @@
   til Catenda står for seg, som på skjerm E i prototypen `bf-01-svar.html` (U-4 og D-3 i BF-01).
 -->
 <script lang="ts">
-  import { ChevronLeft } from 'lucide-svelte';
   import Brev from './Brev.svelte';
-  import Knapp from './Knapp.svelte';
+  import Tilbakelenke from './Tilbakelenke.svelte';
   import Sendtstempel from './Sendtstempel.svelte';
   import Stansetlevering from './Stansetlevering.svelte';
   import type { Journalrad } from '#kjerne/typer.ts';
@@ -30,9 +29,7 @@
 
 <div class="kvittering">
   <div class="tilbake">
-    <Knapp variant="lenke" onclick={ontilbake}>
-      <ChevronLeft size={16} aria-hidden="true" />{BREVKONTROLL.tilbake(MOTTATT.saken)}
-    </Knapp>
+    <Tilbakelenke onclick={ontilbake}>{BREVKONTROLL.tilbake(MOTTATT.saken)}</Tilbakelenke>
     <Sendtstempel sendt={brev.registrert} />
   </div>
   <Brev
