@@ -65,6 +65,11 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
     861 px over panelet, og kanten følger arbeidet («Én venstreakse i arbeidet»).
   - **Lenken «Saker»** med `ArrowLeft` står foran sakstittelen i saken og i «Ny sak», og går
     til sakslisten (#2987 valg 3, oppdragsgiver 15.12, #2992).
+  - **Lenken til saken i Catenda** hører til saken og står til høyre på raden med «Saker», ikke i
+    topplinja (#2994, som erstatter plassen i topplinja fra 13.11). Topplinja har ingen lenker som
+    hører til én sak. Lenken har teksten «Catenda» med `ExternalLink` 6 px etter, navnet «Åpne saken
+    i Catenda (åpnes i ny fane)», og samme skrift, farge, peker og fokus som «Saker»
+    (`varden/Catendalenke.svelte`). Uten lenken fra serveren står det ingen lenke og ingen tom plass.
   - **Navigasjonsikonene** følger funksjonen (#2992, oppdragsgiver 15.12), i 16 px fra
     `lucide-svelte`:
 
@@ -111,31 +116,51 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   kantlinje mot arbeidsflaten. En strek på 3 px i `--brand` løper ubrutt øverst over panelet og
   topplinja, også der panelet er felt inn. En strek i primærfargen viser aktivt spor
   (oppdragsgiver 02.12: «Lyst panel er fint!», #2575, i stedet for det mørke panelet). Panelet er
-  et saksomslag: sakens kode, tittelen og partene øverst,
-  sporene i midten og avsenderen nederst, med organisasjonen, prosjektet, kontraktens forkortelse
-  fra brevmerkingen og kontraktsformen («K201 · Totalentreprise NS 8407»)
-  (panel B i `vederlagsoversikt.html`, oppdragsgiver 13.11: «Ja, panel B», [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-6861711203)). Et navn som
+  et saksomslag: saken øverst, sporene rett under, og partene og avsenderen samlet nederst
+  (panel B i `vederlagsoversikt.html`, oppdragsgiver 13.11: «Ja, panel B», [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-6861711203);
+  plassen til sporene og partene er revidert i #2994).
+  - **Saken:** øverst en rad på 60 px, like høy som topplinja, med «Saker» til venstre og
+    Catenda til høyre, uten strek under. Under den saksnummeret i 12 px halvfet i `--ink-3`, og
+    4 px under det sakstittelen som `h1` i 16 px halvfet, hele tittelen med vanlig linjebryting.
+  - **Sporene** står i gruppene «Kontraktsforhold» og «Krav». Overskriften er 12 px halvfet i
+    `--ink-3`, 8 px over navnet på første spor, og gruppene har 20 px mellom seg. Hver rad er en
+    knapp over hele bredden, med samme polstring, flaten `--surface-warm` ved pekeren og
+    fokusringen innenfor kanten. Valgt spor har `--sidebar-active` og streken på 3 px, uten
+    kantlinjer over og under. Navnet er 14 px: halvfet når sporet er åpent eller valgt, ellers
+    medium. Statuslinja er 12 px og sekundær, også i valgt spor.
+  - **Partene** står over avsenderen, og ledig høyde står mellom sporene og partene. På en lav
+    skjerm følger partene sporene, og panelet ruller. Rollen står over navnet, 12 px i `--ink-3`
+    over 14 px medium. Et langt navn brytes før ringen.
+  - **Avsenderen** står nederst på den tonede flaten `--surface-inset`, med organisasjonen,
+    kontraktens forkortelse fra brevmerkingen og kontraktsformen («K201 · Totalentreprise NS
+    8407»), og «Solfar · eksperimentell visning» under på samme flate uten strek. Prosjektet står
+    bare der når topplinja ikke har det (#2994).
+  - **Skillelinjene** er bare disse: inntrukket (`--rule-subtle`, 20 px inn) under saken og før
+    partene, over hele bredden før avsenderen, og loddrett mot arbeidsflaten. Ellers skiller luft.
+
+  Et navn som
   mangler, står ikke der (#1398). All tekst i panelet står på samme akse, 20 px fra kanten, og
   streken ved valgt spor flytter den ikke. Panelet har bare blekknivåene, ingen tilstandsfarger:
   et avklart spor står i `--ink-2` og et tomt i `--ink-3`. Under navnet på sporet står
   betegnelsen etter MM-U30 og brevet den gjelder, uten parten («Svar ikke registrert · brev 3»).
   Ved «Enige» står de to brevene enigheten i kjernen bygger på: kravet og svaret ved sammenfall,
   svaret og aksepten ved aksept («Enige · brev 4 og 5»),
-  og under det akseptfristen, et innlegg etter siste brev, de uleste og merket «Utkast». Ved
+  og under det akseptfristen, et innlegg etter siste brev, de uleste og merket «Utkast». De
+  uleste står som «● 1 ulest» i 12 px halvfet, med samme prikk som i fanene 6 px foran antallet.
+  Prikken er skjult for skjermleseren, og antallet leses én gang (#2994). Ved
   partene står en ring som nøkkel mot ringene i brevtråden: åpen for totalentreprenøren og fylt
-  for byggherren. Forkortelsene står bare i ringene. Topplinja står over arbeidsflaten, med
-  lenken til saken i Catenda foran brukermenyen når saken har den. Arbeidet i sporet begynner
-  rett under.
+  for byggherren. Forkortelsene står bare i ringene. Topplinja står over arbeidsflaten.
+  Arbeidet i sporet begynner rett under.
 - **Panelet står fra 1900 px** på sidene for saken, også i skjemaene og når brevet leses ved siden
   av, så det ikke hopper når parten bytter mellom oversikten og et skjema. Fra 1181 til 1899 px
-  er det felt inn: under topplinja står en rad med lenken «Saker», saksnummeret og sakens tittel på
-  én linje, og sporene i en rad under den, med merket «Utkast» (U-16 i
+  er det felt inn: under topplinja står en rad med lenken «Saker», saksnummeret og sakens tittel,
+  med Catenda til høyre, og sporene i en rad under den, med merket «Utkast» (U-16 i
   [BF-44](../docs/domenetabell/brukerforlop/BF-44.md#u-16), #1899). De to radene er én flate i
   `--surface` uten strek mellom seg, og streken under den valgte fanen ligger på skillelinja under
   dem (#2992). Saksnummeret står 24 px etter «Saker» i 14 px medium i `--ink-3`, og tittelen 8 px
-  etter det i 16 px halvfet. En lang tittel brytes. Med én tittellinje er topplinja, raden for
-  saken og fanene 60 + 48 + 44 px. Under 860 px står panelet over
-  arbeidet, med «Saker» og saksnummeret på én linje og tittelen under, og sporene står som tre
+  etter det i 16 px halvfet. En lang tittel brytes før Catenda. Med én tittellinje er topplinja,
+  raden for saken og fanene 60 + 48 + 44 px. Under 860 px står panelet over
+  arbeidet, med «Saker», saksnummeret og Catenda til høyre på én linje og tittelen under, og sporene står som tre
   like faner uten rulling, med bare navnet, prikken for uleste og pennen for utkast.
 - **Fanene som står vannrett** (der panelet er felt inn, og under 861 px) har navnet, prikken for
   uleste og merket for utkast på én linje, så faneraden har samme høyde i alle tilstander
