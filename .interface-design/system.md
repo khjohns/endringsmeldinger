@@ -123,7 +123,7 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
     Catenda til høyre, uten strek under. Under den saksnummeret i 12 px halvfet i `--ink-3`, og
     4 px under det sakstittelen som `h1` i 16 px halvfet, hele tittelen med vanlig linjebryting.
   - **Sporene** står i gruppene «Kontraktsforhold» og «Krav». Overskriften er 12 px halvfet i
-    `--ink-3`, 8 px over navnet på første spor, og gruppene har 20 px mellom seg. Hver rad er en
+    `--ink-3`, 8 px over første rad, og gruppene har 20 px mellom seg. Hver rad er en
     knapp over hele bredden, med samme polstring, flaten `--surface-warm` ved pekeren og
     fokusringen innenfor kanten. Valgt spor har `--sidebar-active` og streken på 3 px, uten
     kantlinjer over og under. Navnet er 14 px: halvfet når sporet er åpent eller valgt, ellers

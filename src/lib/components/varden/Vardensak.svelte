@@ -2156,10 +2156,10 @@
   .gruppe + .gruppe {
     margin-top: var(--spacing-5);
   }
-  /* Polstringen i raden gir 8 px fra overskriften til navnet på første spor. */
+  /* 8 px fra overskriften til første rad, så flaten til valgt spor ikke når overskriften. */
   .sporene .etikett {
-    margin: 0 0 calc(-1 * var(--spacing-1));
-    padding: 0 var(--spacing-5);
+    margin: 0;
+    padding: 0 var(--spacing-5) var(--spacing-2);
     color: var(--ink-3);
     font-size: 12px;
     font-weight: 600;
