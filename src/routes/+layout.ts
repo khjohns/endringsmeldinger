@@ -10,7 +10,7 @@ import type { LayoutLoad } from './$types';
 
 export const load: LayoutLoad = async ({ url }) => {
   // Demoruta for brukerforløpene (#1330) bruker lokale data og trenger ingen sesjon.
-  // «Om Solfar» leses før innloggingen og henter ingen data (#1452).
+  // «Om Solfar» leses før innloggingen uten sesjon (#1452).
   const demo = url.pathname === '/demo' || url.pathname.startsWith('/demo/');
   if (url.pathname === '/login' || url.pathname === OM_SOLFAR_STI || demo) {
     return { user: null };

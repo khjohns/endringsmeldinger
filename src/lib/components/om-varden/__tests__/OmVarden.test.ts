@@ -12,14 +12,25 @@ import OmVarden from '#lib/components/om-varden/OmVarden.svelte';
 import Login from '../../../../routes/login/+page.svelte';
 import { load } from '../../../../routes/+layout';
 import { OM_SOLFAR_STI } from '#lib/components/om-varden/sti.ts';
+import { ApiError } from '#lib/api/client.ts';
 
-const getSession = vi.hoisted(() => vi.fn());
-vi.mock('#lib/api/auth.ts', () => ({ getSession, loginUrl: (r: string) => r }));
-vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/login') } }));
+const getSession = vi.hoisted(() =>
+  vi.fn(() => Promise.resolve({ id: 'u1', email: 'e', name: 'n' }))
+);
+vi.mock('#lib/api/auth.ts', () => ({ getSession, gaaTilInnlogging: vi.fn() }));
+const adresse = vi.hoisted(() => ({ url: new URL('http://localhost/login') }));
+vi.mock('$app/state', () => ({
+  page: {
+    get url() {
+      return adresse.url;
+    },
+  },
+}));
 
 afterEach(() => {
   cleanup();
   getSession.mockReset();
+  adresse.url = new URL('http://localhost/login');
 });
 
 describe('siden «Om Solfar»', () => {
@@ -42,6 +53,42 @@ describe('siden «Om Solfar»', () => {
     const data = await load({ url: new URL(`http://localhost${OM_SOLFAR_STI}`) } as never);
     expect(data).toEqual({ user: null });
     expect(getSession).not.toHaveBeenCalled();
+  });
+
+  it('#2965: uten sesjon lenker toppen til innloggingen med returstien siden ble åpnet med (oppdragsgiver 15.12)', async () => {
+    getSession.mockRejectedValue(new ApiError(401, 'Kunne ikke bekrefte innlogging.'));
+    adresse.url = new URL('http://localhost/om-solfar?return_to=%2Fp1%2Fsak-1');
+    render(OmVarden);
+    expect(await screen.findByRole('link', { name: 'Til innloggingen' })).toHaveAttribute(
+      'href',
+      '/login?return_to=%2Fp1%2Fsak-1'
+    );
+  });
+
+  it('#2965: uten sesjon og uten retursti lenker toppen til innloggingen alene', async () => {
+    getSession.mockRejectedValue(new ApiError(401, 'Kunne ikke bekrefte innlogging.'));
+    adresse.url = new URL('http://localhost/om-solfar');
+    render(OmVarden);
+    expect(await screen.findByRole('link', { name: 'Til innloggingen' })).toHaveAttribute(
+      'href',
+      '/login'
+    );
+  });
+
+  it('#2965: når sesjonen ikke kan avgjøres (503), står ingen lenke til innloggingen', async () => {
+    getSession.mockRejectedValue(new ApiError(503, 'Kunne ikke bekrefte innlogging.'));
+    render(OmVarden);
+    await vi.waitFor(() => expect(getSession).toHaveBeenCalled());
+    await Promise.resolve();
+    expect(screen.queryByRole('link', { name: 'Til innloggingen' })).toBeNull();
+  });
+
+  it('#2965: med sesjon har toppen ingen lenke til innloggingen', async () => {
+    getSession.mockResolvedValue({ id: 'u1', email: 'e', name: 'n' });
+    render(OmVarden);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(screen.queryByRole('link', { name: 'Til innloggingen' })).toBeNull();
   });
 
   it('OV-U81: siden sier at innholdet ikke vurderes og hva løsningen viser ved korrespondansen', () => {

@@ -51,8 +51,10 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   - **Kombinasjonsmerket** er symbolet til venstre for ordmerket, i `--brand`, 20 px med symbolet på
     26 px. I stien under 560 px er det 18 og 24 px. Det står først i stien og øverst på «Om Solfar»,
     som én lenke til forsiden med det tilgjengelige navnet «Solfar».
-  - **Innloggingen** har ordmerket alene, fordi symbolet står på steinen i illustrasjonen
-    (#2965).
+  - **Innloggingen** har ordmerket alene, fordi symbolet står på steinen i landskapet
+    (#2965). Kortet er delt fra 721 px og stablet under. Ordmerket
+    er 42 px og 32 px, utenfor skalaen fordi det er en logo. Himmelen og landskapet har egne
+    farger, og i mørkt tema går landskapet over i `--surface`.
   - **Faviconet** er symbolet i gyllent på mørkegrønt.
   - **Stien** begynner med kombinasjonsmerket og fortsetter med prosjektet og saken, skilt med
     «/».
