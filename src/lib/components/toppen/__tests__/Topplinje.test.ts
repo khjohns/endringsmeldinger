@@ -18,6 +18,16 @@ const BRUKER = { id: 'bruker-a', name: 'Ingrid Berg', email: 'a@example.no' };
 
 afterEach(cleanup);
 
+describe('toppkanten', () => {
+  it('#2992: topplinja har den grønne kanten øverst, også i sakslisten og prosjektvelgeren, og skallet i saken kan ta den bort', () => {
+    const { container } = render(Topplinje, { bruker: BRUKER });
+    expect(container.querySelector('.toppkant')).not.toBeNull();
+    cleanup();
+    const skallet = render(Topplinje, { bruker: BRUKER, toppkant: false });
+    expect(skallet.container.querySelector('.toppkant')).toBeNull();
+  });
+});
+
 describe('prosjektet i topplinja', () => {
   it('#2987 valg 2, #2992: med flere prosjekter går prosjektnavnet med ArrowLeftRight til prosjektvelgeren', () => {
     render(Topplinje, { bruker: BRUKER, prosjekt: { navn: 'Fjordbyen skole', href: '/' } });

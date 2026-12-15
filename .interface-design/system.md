@@ -59,7 +59,8 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   - **Topplinja er lik på alle sidene med innlogging** (`toppen/Topplinje.svelte`): prosjektvelgeren,
     sakslisten, saken, «Ny sak» og skjemaene. Den har kombinasjonsmerket, en loddrett skillelinje og
     prosjektnavnet med `ArrowLeftRight` som går til prosjektvelgeren, og brukermenyen til høyre
-    (#2966, #2967 valg 2, #2987, #2992). Den er 60 px høy, med en nedre kant på 1 px. Prosjektvelgeren
+    (#2966, #2967 valg 2, #2987, #2992). Den er 60 px høy, med en grønn kant på 3 px over og en
+    nedre kant på 1 px. I saken løper den grønne kanten også over panelet. Prosjektvelgeren
     har ikke prosjektnavn. Har brukeren ett prosjekt, står navnet uten pil og er ikke en lenke. I saken står topplinja over arbeidsflaten, og under
     861 px over panelet, og kanten følger arbeidet («Én venstreakse i arbeidet»).
   - **Lenken «Saker»** med `ArrowLeft` står foran sakstittelen i saken og i «Ny sak», og går

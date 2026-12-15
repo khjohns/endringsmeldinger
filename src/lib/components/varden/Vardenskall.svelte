@@ -92,7 +92,7 @@
 
   <!-- Topplinja og arbeidet deler kanten (system.md, «Én venstreakse i arbeidet»). -->
   <header class="topp">
-    <Topplinje {bruker} {prosjekt} handlinger={topplinje} />
+    <Topplinje {bruker} {prosjekt} handlinger={topplinje} toppkant={false} />
     {#if panelInne && (sakstittel || saksliste || sporrad)}
       <div class="saksrader">
         {#if sakstittel || saksliste}
@@ -420,9 +420,19 @@
     min-width: 0;
     padding-block: 2px;
   }
+  .sakslinje .kode,
+  .sakslinje h1 {
+    align-self: baseline;
+  }
+  .sakslinje :global(.tilsakslisten + .kode),
+  .sakslinje :global(.tilsakslisten + h1) {
+    margin-left: var(--spacing-6);
+  }
+  .sakslinje .kode + h1 {
+    margin-left: var(--spacing-2);
+  }
   .sakslinje .kode {
     flex: none;
-    margin-left: var(--spacing-6);
     padding-top: 11px;
     color: var(--ink-3);
     font-size: 14px;
@@ -431,7 +441,6 @@
   }
   .sakslinje h1 {
     min-width: 0;
-    margin-left: var(--spacing-2);
     padding-block: 11px var(--spacing-2);
     color: var(--ink);
     font-size: 16px;

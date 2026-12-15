@@ -19,6 +19,7 @@
     bruker = null,
     prosjekt = null,
     handlinger,
+    toppkant = true,
   }: {
     bruker?: { name?: string; email?: string } | null;
     /**
@@ -28,6 +29,8 @@
     prosjekt?: { navn: string; href?: string | null } | null;
     /** Lenkene som gjelder hele siden, foran brukermenyen. */
     handlinger?: Snippet;
+    /** Den grønne kanten øverst. Skallet i saken har sin egen, over panelet og topplinja. */
+    toppkant?: boolean;
   } = $props();
 
   $effect(() => {
@@ -77,6 +80,7 @@
 
 <svelte:document onclick={klikkUtenfor} onkeydown={escapeTast} />
 
+{#if toppkant}<div class="toppkant" aria-hidden="true"></div>{/if}
 <nav aria-label={TOPPLINJA.merkenavn} onfocusout={fokusUt}>
   <div class="rad">
     <a class="merkenavn" href={resolve('/')}><Solfarsymbol storrelse={26} />{TOPPLINJA.merkenavn}</a
@@ -123,6 +127,10 @@
 </nav>
 
 <style>
+  .toppkant {
+    height: 3px;
+    background: var(--brand);
+  }
   nav {
     position: relative;
     z-index: 2;
@@ -222,7 +230,7 @@
   }
   .meny {
     position: absolute;
-    top: 56px;
+    top: calc(100% - 4px);
     right: clamp(20px, 4vw, 72px);
     min-width: 220px;
     padding: var(--spacing-4);

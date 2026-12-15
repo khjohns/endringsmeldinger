@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -162,6 +162,34 @@ describe('Varden med brukerforløpet BF-01', () => {
       expect(container.querySelector('nav[aria-label="Solfar"] .handlinger')).toBeNull();
     }
   );
+
+  it('#2992: med lenken til saken i Catenda står den i topplinja, åpnet i en ny fane, og ikke i «Ny sak»', async () => {
+    const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'TE');
+    const medLenke: typeof demosak.hent = async (...a) => ({
+      ...(await demosak.hent(...a)),
+      catenda_lenke: 'https://catenda.example/saken',
+    });
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part: 'TE',
+      hent: medLenke,
+      send: demosak.send,
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak });
+    const topplinja = within(await screen.findByRole('navigation', { name: 'Solfar' }));
+    const lenke = topplinja.getByRole('link', { name: /Åpne saken i Catenda/ });
+    expect(lenke).toHaveAttribute('href', 'https://catenda.example/saken');
+    expect(lenke).toHaveAttribute('target', '_blank');
+    cleanup();
+
+    render(Vardensak, {
+      kjernesak,
+      nySak: createRawSnippet(() => ({ render: () => '<h1>Nytt krav om endringsordre</h1>' })),
+    });
+    expect(screen.queryByRole('link', { name: /Åpne saken i Catenda/ })).toBeNull();
+  });
 
   const aapneSaken = async (prosjekter: string | null) => {
     const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
