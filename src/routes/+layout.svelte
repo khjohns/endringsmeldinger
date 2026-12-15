@@ -3,6 +3,7 @@
   import '#lib/components/kontraktsbord/theme.css';
   import '../app.css';
   import '#lib/components/varden/skjemaelementer.css';
+  import { page } from '$app/state';
   import { logout } from '#lib/api/auth.ts';
   let { children, data } = $props();
   let logoutError = $state('');
@@ -20,7 +21,8 @@
 
 <Tooltip.Provider delayDuration={300}>
   {@render children()}
-  {#if data.user}
+  <!-- Prosjektvelgeren har utloggingen i brukermenyen (#2966). -->
+  {#if data.user && page.url.pathname !== '/'}
     <div class="session-control">
       {#if logoutError}<span role="alert">{logoutError}</span>{/if}
       <button onclick={signOut} disabled={loggingOut}>Logg ut</button>
