@@ -363,7 +363,9 @@
     width: min(1120px, 92%);
     margin: 36px auto 64px;
   }
+  /* Like høy uten knappen, så fanene står stille ved bytte (system.md, #2910). */
   .hode {
+    min-height: 44px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -417,11 +419,13 @@
     color: var(--ink-3);
     font: inherit;
     font-weight: 500;
+    text-align: start;
     cursor: pointer;
   }
   /* Fanen setter av bredden til den fete skriften, så den ikke flytter seg (system.md). */
   .fanenavn {
     display: inline-grid;
+    justify-items: start;
   }
   .fanenavn::after {
     content: attr(data-tekst);
