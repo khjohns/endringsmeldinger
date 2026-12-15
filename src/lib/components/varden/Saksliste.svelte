@@ -189,9 +189,9 @@
           <div>
             <h2 id="nk-frist">{SAKSLISTE.fristkravUtenforEo}</h2>
             <p class="hv">{SAKSLISTE.krav(tall.frist.krav)}</p>
-            <p class="hm">
-              {tall.frist.varslet ? SAKSLISTE.varsletAntall(tall.frist.varslet) : ''}
-            </p>
+            {#if tall.frist.varslet}
+              <p class="hm">{SAKSLISTE.varsletAntall(tall.frist.varslet)}</p>
+            {/if}
           </div>
         </section>
       </div>
@@ -429,6 +429,9 @@
     visibility: hidden;
     overflow: hidden;
     font-weight: 600;
+  }
+  .faner button:hover {
+    color: var(--ink);
   }
   .faner button[aria-pressed='true'] {
     border-bottom-color: var(--brand);
