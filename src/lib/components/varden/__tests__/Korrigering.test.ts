@@ -156,7 +156,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     // (designdelen i MM-U59; oppdragsgiver 16.11 i #2093: «A: linje etter korrigering»).
     const svaret = (await innlegget(2)).getByRole('heading').closest('li')!.textContent!;
     expect(svaret.replace(/\s+/g, ' ')).toContain(
-      'Svaret ble sendt etter at totalentreprenøren hadde oppgitt at pålegget ble mottatt 15. september 2026 (brev 1).'
+      'Da byggherren sendte svaret, hadde totalentreprenøren oppgitt 15. september 2026 som datoen pålegget ble mottatt (brev 1). Totalentreprenøren korrigerte datoen i brev 3.'
     );
     expect(svaret).not.toMatch(/gjaldt|20\. september 2026/);
   });
@@ -165,7 +165,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     aapne('BF-02A', 'te-har-mottatt-svaret');
     await tilForholdet();
     expect((await innlegget(2)).getByRole('heading').closest('li')!.textContent).not.toMatch(
-      /opplysning|Da svaret ble sendt/
+      /opplysning|Da byggherren sendte svaret/
     );
   });
 
