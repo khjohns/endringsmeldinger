@@ -23,13 +23,14 @@ import {
   rydd,
   sendKommando,
   startServer,
-  TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
   type Testbruker,
+  lastOppVedlegg,
 } from './testbase.ts';
+import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
-describe.skipIf(!TESTBASE_URL)('nedlasting av et sendt brev som PDF', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('nedlasting av et sendt brev som PDF', () => {
   let o: Oppsett;
   let server: KjorendeServer;
   let sak: string;
@@ -42,20 +43,15 @@ describe.skipIf(!TESTBASE_URL)('nedlasting av et sendt brev som PDF', () => {
     const krav = await sendKommando(server.url, o, sak, { versjon: 1 });
     if (krav.status !== 201) throw new Error(`Kravet ble avvist: ${JSON.stringify(krav.kropp)}`);
     // Et registrert varsel må vise til dokumentasjonen av brevet som ble sendt utenfor appen.
-    const opplastet = await fetch(`${server.url}/api/kjerne/saker/${sak}/vedlegg`, {
-      method: 'POST',
-      headers: {
-        Cookie: `__Host-koe_session=${o.te.token}`,
-        'X-CSRF-Token': o.te.csrf,
-        'X-Project-ID': o.prosjekt.id,
-        'Content-Type': 'application/octet-stream',
-        'X-Filnavn': 'varsel.pdf',
-      },
-      body: new Uint8Array(Buffer.from('%PDF-1.7\nVarselet\n')),
+    const opplastet = await lastOppVedlegg(server.url, {
+      bruker: o.te,
+      prosjektId: o.prosjekt.id,
+      sakId: sak,
+      innhold: Buffer.from('%PDF-1.7\nVarselet\n'),
+      filnavn: 'varsel.pdf',
     });
     if (opplastet.status !== 201) throw new Error(`Vedlegget ble avvist: ${opplastet.status}`);
-    const vedleggId = ((await opplastet.json()) as { vedlegg: { vedlegg_id: string } }).vedlegg
-      .vedlegg_id;
+    const vedleggId = (opplastet.kropp as { vedlegg: { vedlegg_id: string } }).vedlegg.vedlegg_id;
     const varsel = await kall(server.url, `/api/kjerne/saker/${sak}/kommandoer`, {
       bruker: o.te,
       prosjektId: o.prosjekt.id,

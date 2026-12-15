@@ -17,7 +17,8 @@ import type { Innloggingshendelse } from './tilgangslogg.ts';
 
 import { randomBytes } from 'node:crypto';
 
-import { sha256, type Bruker } from './bruker.ts';
+import type { Bruker } from './bruker.ts';
+import { sha256 } from './sjekksum.ts';
 import { feilnummer, sql, utenKontekst, type Pool } from './datalag.ts';
 
 /** Basen avviste en hash, et CSRF-token eller en returadresse med feil form. */

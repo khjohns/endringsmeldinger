@@ -20,7 +20,7 @@ import { transaksjon } from '../datalag.ts';
 import { kjoerEnJobb, LEASETID_S, startJobbkjoerer } from '../jobber.ts';
 import { lesSakensMaal } from '../lager.ts';
 import { kontraktsteamSomJson } from '../kommandoer.ts';
-import { opprettKjoeretid, sql } from './sqlserver.ts';
+import { opprettKjoeretid, sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { avvisning } from './sqlserver_migrert.ts';
 import {
   kall,
@@ -30,7 +30,6 @@ import {
   rydd,
   somJobbkjoerer,
   startServer,
-  TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
 } from './testbase.ts';
@@ -62,7 +61,7 @@ interface Forsoek {
   avsluttet: Date;
 }
 
-describe.skipIf(!TESTBASE_URL)('jobbkjøreren og topicen i Catenda (#741)', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741)', () => {
   let o: Oppsett;
   let server: KjorendeServer;
   let board: string;

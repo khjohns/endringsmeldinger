@@ -34,7 +34,6 @@
  * `koe.leveringsoppdrag_levering`).
  */
 
-import { createHash } from 'node:crypto';
 import type { Brevdokument } from './catenda.ts';
 import { norskDato } from '../kjerne/frosset/brevdeler.ts';
 import { deleneTilGjengivelse, gjengi, gjengirTro } from '../kjerne/frosset/brevtekst.ts';
@@ -357,4 +356,3 @@ export function vedleggsnavn(filnavn: string, vedleggId: string): string {
 }
 
 /** SHA-256 av PDF-en, som basen kontrollerer mot det den lagrer. */
-export const pdfsum = (pdf: Uint8Array): string => createHash('sha256').update(pdf).digest('hex');

@@ -22,26 +22,17 @@ import {
   opprettKjernesak,
   rydd,
   startServer,
-  TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
   type Testbruker,
   brevgrunnlagFor,
+  PAABEROPELSE,
+  lastOppVedlegg,
 } from './testbase.ts';
+import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { iTransaksjon } from './sqlserver_migrert.ts';
 
 const PDF = Buffer.from('%PDF-1.7\nInnhold\n');
-
-const PAABEROPELSE = {
-  type: 'krav',
-  spor: 'forhold',
-  innhold: {
-    hovedkategori: 'endring',
-    underkategori: 'irregulaer_endring',
-    paalegg_mottatt: '2026-10-01',
-  },
-  utdypning: 'Byggherren har pålagt en annen fundamentering.',
-};
 
 const varsel = (dokumentasjon: string[]) => ({
   type: 'varsel',
@@ -53,7 +44,7 @@ const varsel = (dokumentasjon: string[]) => ({
   dokumentasjon,
 });
 
-describe.skipIf(!TESTBASE_URL)('lesingen av vedleggene i skrivingen', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('lesingen av vedleggene i skrivingen', () => {
   let o: Oppsett;
   let server: KjorendeServer;
 
@@ -84,19 +75,15 @@ describe.skipIf(!TESTBASE_URL)('lesingen av vedleggene i skrivingen', () => {
     ).journal;
 
   async function lastOpp(bruker: Testbruker, sakId: string, filnavn: string): Promise<string> {
-    const svar = await fetch(`${server.url}/api/kjerne/saker/${sakId}/vedlegg`, {
-      method: 'POST',
-      headers: {
-        Cookie: `__Host-koe_session=${bruker.token}`,
-        'X-CSRF-Token': bruker.csrf,
-        'X-Project-ID': o.prosjekt.id,
-        'Content-Type': 'application/octet-stream',
-        'X-Filnavn': encodeURIComponent(filnavn),
-      },
-      body: new Uint8Array(PDF),
+    const svar = await lastOppVedlegg(server.url, {
+      bruker,
+      prosjektId: o.prosjekt.id,
+      sakId,
+      innhold: PDF,
+      filnavn,
     });
     if (svar.status !== 201) throw new Error(`Opplastingen ble avvist: ${svar.status}`);
-    return ((await svar.json()) as { vedlegg: { vedlegg_id: string } }).vedlegg.vedlegg_id;
+    return (svar.kropp as { vedlegg: { vedlegg_id: string } }).vedlegg.vedlegg_id;
   }
 
   const send = (sakId: string, versjon: number, kommando: unknown) =>

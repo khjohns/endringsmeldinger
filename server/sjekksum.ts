@@ -4,7 +4,7 @@
  * avhengigheter, så kommandolaget ikke trekker inn PDF-stakken (#805).
  */
 
-import { createHash } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 
 /** JSON med nøklene sortert, så summen kan regnes på nytt av det basen gir tilbake. */
 export function kanonisk(verdi: unknown): string {
@@ -19,5 +19,17 @@ export function kanonisk(verdi: unknown): string {
   return JSON.stringify(verdi);
 }
 
-export const sjekksum = (innhold: unknown): string =>
-  createHash('sha256').update(kanonisk(innhold)).digest('hex');
+/** sha256 i heksadesimal av bytene, eller av teksten som UTF-8. */
+export const sha256 = (innhold: string | Uint8Array): string =>
+  createHash('sha256').update(innhold).digest('hex');
+
+export const sjekksum = (innhold: unknown): string => sha256(kanonisk(innhold));
+
+const bytesum = (tekst: string) => createHash('sha256').update(tekst, 'utf8').digest();
+
+/**
+ * Om tekstene er like, i konstant tid: like summer har lik lengde, så sammenligningen tar
+ * like lang tid uansett hva som er sendt.
+ */
+export const likeIKonstantTid = (mottatt: string, forventet: string): boolean =>
+  timingSafeEqual(bytesum(mottatt), bytesum(forventet));

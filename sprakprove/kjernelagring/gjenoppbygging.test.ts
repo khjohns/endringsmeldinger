@@ -34,7 +34,7 @@ import {
   somEier,
   sqlBuffer,
   GRENSER,
-  TESTBASE_URL,
+  SQLSERVER_TILKOBLING,
   utdaterteSaker,
 } from './bane.ts';
 
@@ -64,7 +64,7 @@ async function avtrykk(o: Oppsett): Promise<Record<string, string>> {
   });
 }
 
-describe.skipIf(!TESTBASE_URL)('gjenoppbyggingen mot testbasen', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('gjenoppbyggingen mot testbasen', () => {
   let o: Oppsett;
   let lager: Bufferlager;
   const saker: Record<string, string> = {};

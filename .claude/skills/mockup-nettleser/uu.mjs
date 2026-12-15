@@ -121,6 +121,21 @@ const VARDEN = [
     ),
   },
   {
+    navn: 'Varden: en ny frist i fristkravet med flere frister (BF-45, #2954)',
+    vei: iVarden(
+      'te-skal-kreve-fristen',
+      async (page) => {
+        await fane(page, /^Fristforlengelse/, /^Fristen/).click();
+        await page.getByRole('button', { name: 'Send krav om fristforlengelse' }).first().click();
+        await page.getByRole('radio').first().check();
+        await page.getByRole('button', { name: 'Ferdig', exact: true }).click();
+        await page.getByRole('button', { name: 'Legg til frist', exact: true }).click();
+        await page.getByRole('button', { name: 'Fjern fristen', exact: true }).waitFor();
+      },
+      'BF-45'
+    ),
+  },
+  {
     navn: 'Varden: akseptbrevet før sending',
     vei: iVarden('te-har-mottatt-svaret', (page) =>
       page.getByRole('button', { name: /^Godta svaret/ }).click()

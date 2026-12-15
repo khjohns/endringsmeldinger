@@ -21,10 +21,10 @@ import {
   lagOppsett,
   rydd,
   startServer,
-  TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
 } from './testbase.ts';
+import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
 const ROT = new URL('../../', import.meta.url);
 const DOCKER = spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0;
@@ -269,7 +269,7 @@ describe.skipIf(!DOCKER)('ruteren med et navn for TS-serveren (#1082)', () => {
   }, 30_000);
 });
 
-describe.skipIf(!DOCKER || !TESTBASE_URL)('sesjonskapselen gjennom ruteren (#376)', () => {
+describe.skipIf(!DOCKER || !SQLSERVER_TILKOBLING)('sesjonskapselen gjennom ruteren (#376)', () => {
   let o: Oppsett;
   let server: KjorendeServer;
   let ruter: Ruter;

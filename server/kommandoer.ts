@@ -23,7 +23,6 @@ import { loggFeil } from './logg.ts';
 import type { Kontraktsteam } from './autorisasjon.ts';
 import type { Registrertfrist } from '../kjerne/spor/frist/format.ts';
 import { lesKontraktsfrister } from './kontraktsfrister.ts';
-import { createHash } from 'node:crypto';
 import type { Vedleggsoppslag } from '../kjerne/kommandoer/skriving.ts';
 import type { Journalrad, Vedlegg } from '../kjerne/typer.ts';
 import {
@@ -47,7 +46,7 @@ import {
   type Kontekst,
   type Pool,
 } from './datalag.ts';
-import { sjekksum } from './sjekksum.ts';
+import { sha256, sjekksum } from './sjekksum.ts';
 import {
   IngenLeveringsmaal,
   lesJournal,
@@ -780,7 +779,7 @@ function radensKommandoId(handlingensId: string, nr: number): string {
 }
 
 function avledetId(grunnlag: string): string {
-  const h = createHash('sha256').update(grunnlag).digest('hex');
+  const h = sha256(grunnlag);
   const variant = ((parseInt(h[16], 16) & 0x3) | 0x8).toString(16);
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-8${h.slice(13, 16)}-${variant}${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }

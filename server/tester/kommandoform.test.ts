@@ -8,12 +8,14 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { catendaId } from '../autorisasjon.ts';
-import { feilnummer, sql, transaksjon, type Kontekst } from '../datalag.ts';
-import { lagOppsett, rydd, TESTBASE_URL, type Oppsett } from './testbase.ts';
+import { sql, transaksjon, type Kontekst } from '../datalag.ts';
+import { avvisningMedMelding } from './sqlserver_migrert.ts';
+import { lagOppsett, rydd, type Oppsett } from './testbase.ts';
+import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
 const SUM = 'a'.repeat(64);
 
-describe.skipIf(!TESTBASE_URL)('formen på kommandoen i SQL Server', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('formen på kommandoen i SQL Server', () => {
   let o: Oppsett;
   let te: Kontekst;
 
@@ -40,14 +42,6 @@ describe.skipIf(!TESTBASE_URL)('formen på kommandoen i SQL Server', () => {
         .output('versjon', sql.Int)
         .execute('koe_api.kvittering')
     );
-  const avvisning = (arbeid: Promise<unknown>) =>
-    arbeid.then(
-      () => undefined,
-      (feil: unknown) => ({
-        nummer: feilnummer(feil),
-        melding: feil instanceof Error ? feil.message : String(feil),
-      })
-    );
 
   it('en kommando-ID i formen, uten kvittering, gir ingen kvittering og ingen feil', async () => {
     const r = (await kvittering(randomUUID(), SUM)) as sql.IProcedureResult<unknown>;
@@ -61,7 +55,7 @@ describe.skipIf(!TESTBASE_URL)('formen på kommandoen i SQL Server', () => {
     ['med et tegn etter', `${randomUUID()}0`],
     ['som ikke er en UUID', 'k-1'],
   ])('en kommando %s avvises (51422)', async (_, id) => {
-    const svar = await avvisning(kvittering(id, SUM));
+    const svar = await avvisningMedMelding(kvittering(id, SUM));
     expect(svar?.nummer).toBe(51422);
     expect(svar?.melding).toMatch(/Kommando-ID-en/);
   });
@@ -72,7 +66,7 @@ describe.skipIf(!TESTBASE_URL)('formen på kommandoen i SQL Server', () => {
     ['på 63 tegn', 'a'.repeat(63)],
     ['med et mellomrom etter', `${'a'.repeat(63)} `],
   ])('en sum %s avvises (51422)', async (_, sum) => {
-    const svar = await avvisning(kvittering(randomUUID(), sum));
+    const svar = await avvisningMedMelding(kvittering(randomUUID(), sum));
     expect(svar?.nummer).toBe(51422);
     expect(svar?.melding).toMatch(/Summen for kommandoen/);
   });
@@ -84,7 +78,7 @@ describe.skipIf(!TESTBASE_URL)('formen på kommandoen i SQL Server', () => {
     ['en sum med et mellomrom etter', randomUUID(), `${SUM} `],
     ['en sum med et tegn etter', randomUUID(), `${SUM}0`],
   ])('oppslaget fra innboksen avviser %s (51422)', async (_, id, sum) => {
-    const svar = await avvisning(
+    const svar = await avvisningMedMelding(
       o.datalag.kjoeretid.pool
         .request()
         .input('catenda_prosjekt', sql.UniqueIdentifier, randomUUID())

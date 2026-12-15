@@ -32,7 +32,7 @@ import { KJERNE } from '../../kjerne/versjon.ts';
 import { brevdokument, gjengiOppdrag, OPPDRAGSFORMAT } from '../levering.ts';
 import { lesBrevPdf } from '../brevpdf.ts';
 import { kanonisk, sjekksum } from '../sjekksum.ts';
-import { sql } from './sqlserver.ts';
+import { sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { iTransaksjon } from './sqlserver_migrert.ts';
 import {
   catendaFra,
@@ -42,24 +42,13 @@ import {
   rydd,
   somJobbkjoerer,
   startServer,
-  TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
   brevgrunnlagFor,
+  PAABEROPELSE,
 } from './testbase.ts';
 
 const ENDRINGSORDRE = { hovedkategori: 'endring', underkategori: 'endringsordre' };
-const PAABEROPELSE = {
-  type: 'krav',
-  spor: 'forhold',
-  innhold: {
-    hovedkategori: 'endring',
-    underkategori: 'irregulaer_endring',
-    paalegg_mottatt: '2026-10-01',
-  },
-  // GR-U15: TEs varsel etter § 32.2 beskriver pålegget.
-  utdypning: 'Byggherren har pålagt en annen fundamentering.',
-};
 const VEDERLAGSKRAV = {
   type: 'krav',
   spor: 'vederlag',
@@ -80,7 +69,7 @@ interface Oppdragsrad {
   innhold_sha256: string;
 }
 
-describe.skipIf(!TESTBASE_URL)(
+describe.skipIf(!SQLSERVER_TILKOBLING)(
   'skiva: krav fra skjemaet til journalen og leveringsoppdraget',
   () => {
     let o: Oppsett;
@@ -675,7 +664,7 @@ describe.skipIf(!TESTBASE_URL)(
   }
 );
 
-describe.skipIf(!TESTBASE_URL)('koblingen slås av under skrivingen (#739 punkt 1)', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('koblingen slås av under skrivingen (#739 punkt 1)', () => {
   let o: Oppsett;
   beforeAll(async () => {
     o = await lagOppsett();

@@ -51,8 +51,10 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   - **Kombinasjonsmerket** er symbolet til venstre for ordmerket, i `--brand`, 20 px med symbolet på
     26 px. I stien under 560 px er det 18 og 24 px. Det står først i stien og øverst på «Om Solfar»,
     som én lenke til forsiden med det tilgjengelige navnet «Solfar».
-  - **Innloggingen** har ordmerket alene, fordi symbolet står på steinen i illustrasjonen
-    (#2965).
+  - **Innloggingen** har ordmerket alene, fordi symbolet står på steinen i landskapet
+    (#2965). Kortet er delt fra 721 px og stablet under. Ordmerket
+    er 42 px og 32 px, utenfor skalaen fordi det er en logo. Himmelen og landskapet har egne
+    farger, og i mørkt tema går landskapet over i `--surface`.
   - **Faviconet** er symbolet i gyllent på mørkegrønt.
   - **Stien** begynner med kombinasjonsmerket og fortsetter med prosjektet og saken, skilt med
     «/».
@@ -812,8 +814,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   - **Akseptfristen** sier dagene som er igjen, uten farge: «Akseptfrist 3. november 2026, om 4
     dager». Etter fristen står bare datoen.
   - **Hodet** har «Send innlegg», «Legg til korrespondanse» og en lupe for «Finn i brevene». En
-    smal linje under hodet har «Tilbake til brev 6» etter et hopp med en lenke i tråden, og «Brev
-    6 vises til høyre» når brevet som vises, står lenger ned. Lenkene står bare når de trengs.
+    smal linje under hodet har «Tilbake til brev 6» etter et hopp med en lenke i tråden. Linja
+    står bare når lenken trengs. Brevet som vises, har bare streken i raden (#2971).
   - **Søket** er et smalt felt under hodet med teller («1 av 2»), forrige, neste og lukk.
     Escape lukker, og fokus går tilbake til lupen. Det søker i titlene, brevnumrene, navnene på
     vedleggene og brevteksten. Et treff i teksten til et lukket brev gir én linje med utdraget,

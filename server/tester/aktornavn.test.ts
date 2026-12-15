@@ -18,13 +18,13 @@ import {
   opprettKjernesak,
   rydd,
   startServer,
-  TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
   type Testbruker,
 } from './testbase.ts';
+import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
-describe.skipIf(!TESTBASE_URL)('navnet bak hendelsen i visningen av saken (#104)', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('navnet bak hendelsen i visningen av saken (#104)', () => {
   let o: Oppsett;
   let server: KjorendeServer;
   let sakId: string;
