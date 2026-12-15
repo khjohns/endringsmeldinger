@@ -33,14 +33,10 @@
     align-items: baseline;
     gap: var(--spacing-1) var(--spacing-2);
     margin: 0;
-    padding: var(--spacing-3) var(--spacing-6);
-    border-bottom: var(--rule);
-    font-size: 14px;
-    color: var(--ink-2);
-  }
-  :global(.formdrakt) .veien {
-    padding-inline: 0;
+    padding: var(--spacing-3) 0;
     border-top: var(--rule-subtle);
     border-bottom: var(--rule-subtle);
+    font-size: 14px;
+    color: var(--ink-2);
   }
 </style>

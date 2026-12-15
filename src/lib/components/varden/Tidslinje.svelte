@@ -294,9 +294,9 @@
     outline: 2px solid var(--control-focus);
     outline-offset: 2px;
   }
-  /* På sporsiden og under kravpanelet står tidslinja uten ramme, på aksen til innholdet over (#2911). */
+  /* På sporsiden og under panelet i skjemaet står tidslinja uten ramme, på aksen til innholdet over (#2911). */
   :global(.sporlesing) .liste,
-  :global(.formdrakt .flate:not(.leser)) :is(.hode, .gruppe, .liste) {
+  :global(.skjemaflate:not(.leser)) :is(.hode, .gruppe, .liste) {
     padding-inline: 0;
   }
   :global(.sporlesing) .hode {

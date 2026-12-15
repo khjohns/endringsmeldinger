@@ -61,19 +61,23 @@
 <style>
   .summer,
   .pns {
-    padding: var(--spacing-4) var(--spacing-5);
+    padding: var(--spacing-4) 0;
     border-top: var(--rule);
   }
   h3 {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     margin-bottom: var(--spacing-2);
   }
   .dempet {
     color: var(--ink-3);
-    font-size: 12px;
+    font-size: 14px;
   }
   dd {
+    margin: 0 0 0 auto;
+    text-align: right;
+    overflow-wrap: anywhere;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
   .summer {
@@ -81,12 +85,15 @@
     flex-direction: column;
     gap: var(--spacing-1);
     margin: 0;
+    padding-bottom: var(--spacing-2);
   }
   .summer div,
   .pns dl div {
     display: flex;
     justify-content: space-between;
-    gap: var(--spacing-3);
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--spacing-1) var(--spacing-3);
     font-size: 14px;
   }
   .summer.tom {
@@ -94,18 +101,13 @@
     border-top: 0;
   }
   .summer .faste {
-    align-items: baseline;
-    flex-wrap: wrap;
+    font-size: 16px;
     font-weight: 600;
   }
   .faste dd {
-    font-size: 20px;
-    letter-spacing: var(--sperring-20);
-  }
-  .summer dd,
-  .pns dd {
-    margin: 0;
-    white-space: nowrap;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: var(--sperring-24);
   }
   .pns dl {
     display: flex;
@@ -113,44 +115,10 @@
     gap: var(--spacing-1);
     margin: 0 0 var(--spacing-2);
   }
-
-  :global(.formdrakt) :is(.summer, .pns) {
-    padding-inline: 0;
-  }
-  :global(.formdrakt) h3 {
-    font-size: 16px;
-  }
-  :global(.formdrakt) .dempet {
-    font-size: 14px;
-  }
-  :global(.formdrakt) .summer:not(.tom) {
-    padding: var(--spacing-4) 0 var(--spacing-2);
-  }
-  :global(.formdrakt) .summer div,
-  :global(.formdrakt) .pns dl div {
-    align-items: baseline;
-    flex-wrap: wrap;
-    row-gap: var(--spacing-1);
-  }
-  :global(.formdrakt) dd {
-    margin-left: auto;
-    text-align: right;
-    white-space: normal;
-    overflow-wrap: anywhere;
+  .anslag dt {
     font-weight: 600;
   }
-  :global(.formdrakt) .faste {
-    font-size: 16px;
-  }
-  :global(.formdrakt) .faste dd {
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: var(--sperring-24);
-  }
-  :global(.formdrakt) .anslag dt {
-    font-weight: 600;
-  }
-  :global(.formdrakt) .anslag dd {
+  .anslag dd {
     font-size: 16px;
   }
   .virkning {

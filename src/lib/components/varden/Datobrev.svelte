@@ -10,7 +10,6 @@
   import Arbeidsflate from './Arbeidsflate.svelte';
   import Datofelt from './Datofelt.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
-  import Formdrakt from './Formdrakt.svelte';
   import Hovedlinjer from './Hovedlinjer.svelte';
   import { SMAL, medietreff } from './medie.svelte';
   import Panelramme from './Panelramme.svelte';
@@ -66,89 +65,79 @@
   {#if smal.treff}<div><Forkastutkast tekst={forkastTekst} {onforkast} /></div>{/if}
 {/snippet}
 
-<Formdrakt>
-  <Arbeidsflate>
-    {#snippet hoved()}
-      {#if smal.treff}<Skjemasteg />{/if}
-      <Utkastkort
-        id={`${id}-tittel`}
-        {...hode}
-        avsender="TE"
-        brevdataFoldet
-        visMerke={smal.treff}
-        {onsubmit}
-      >
-        <div class="gjelder">
-          <FileText size={16} aria-hidden="true" />
-          <dl>
-            {#each rader as r (r.dt)}
-              <div>
-                <dt>{r.dt}</dt>
-                <dd>{r.dd}</dd>
-              </div>
-            {/each}
-          </dl>
+<Arbeidsflate>
+  {#snippet hoved()}
+    {#if smal.treff}<Skjemasteg />{/if}
+    <Utkastkort id={`${id}-tittel`} {...hode} avsender="TE" visMerke={smal.treff} {onsubmit}>
+      <div class="gjelder">
+        <FileText size={16} aria-hidden="true" />
+        <dl>
+          {#each rader as r (r.dt)}
+            <div>
+              <dt>{r.dt}</dt>
+              <dd>{r.dd}</dd>
+            </div>
+          {/each}
+        </dl>
+      </div>
+
+      <div class="innhold">
+        <div class="virkning">
+          {#each virkninger as v (v)}<p>{v}</p>{/each}
         </div>
 
-        <div class="innhold">
-          <div class="virkning">
-            {#each virkninger as v (v)}<p>{v}</p>{/each}
-          </div>
-
-          <Datofelt
-            id={`${id}-dato`}
-            etikett={dato.etikett}
-            hjelp={dato.hjelp}
-            maks={dato.maks}
-            bind:verdi={datoen}
-            paakrevd
-            feil={dato.feil}
-          />
-
-          <Tekstomraade
-            id={`${id}-forklaring`}
-            etikett={forklaring.etikett}
-            valgfri
-            hjelp={forklaring.hjelp}
-            rader={4}
-            bind:verdi={forklaringen}
-          />
-        </div>
-
-        <Underskrift navn={underskrift} avsender="TE" />
-
-        <!-- Under 1181 px står «Forkast utkast» under sendeknappen, som i `Brevskjema` (#2696). -->
-        {#if !smal.treff}
-          <div class="skjemafot">
-            <Forkastutkast tekst={forkastTekst} {onforkast} />
-          </div>
-        {/if}
-      </Utkastkort>
-    {/snippet}
-
-    {#snippet hoeyre()}
-      <Panelramme fast stegene>
-        <Hovedlinjer
-          tittel={panel.tittel}
-          tom={panel.tom}
-          linjer={panel.linjer}
-          alternativer={false}
-          handling={handlingen}
+        <Datofelt
+          id={`${id}-dato`}
+          etikett={dato.etikett}
+          hjelp={dato.hjelp}
+          maks={dato.maks}
+          bind:verdi={datoen}
+          paakrevd
+          feil={dato.feil}
         />
-      </Panelramme>
-      {@render tidslinje()}
-    {/snippet}
-  </Arbeidsflate>
-</Formdrakt>
+
+        <Tekstomraade
+          id={`${id}-forklaring`}
+          etikett={forklaring.etikett}
+          valgfri
+          hjelp={forklaring.hjelp}
+          rader={4}
+          bind:verdi={forklaringen}
+        />
+      </div>
+
+      <Underskrift navn={underskrift} avsender="TE" />
+
+      <!-- Under 1181 px står «Forkast utkast» under sendeknappen, som i `Brevskjema` (#2696). -->
+      {#if !smal.treff}
+        <div class="skjemafot">
+          <Forkastutkast tekst={forkastTekst} {onforkast} />
+        </div>
+      {/if}
+    </Utkastkort>
+  {/snippet}
+
+  {#snippet hoeyre()}
+    <Panelramme fast stegene>
+      <Hovedlinjer
+        tittel={panel.tittel}
+        tom={panel.tom}
+        linjer={panel.linjer}
+        alternativer={false}
+        handling={handlingen}
+      />
+    </Panelramme>
+    {@render tidslinje()}
+  {/snippet}
+</Arbeidsflate>
 
 <style>
   .gjelder {
     display: flex;
     gap: var(--spacing-3);
-    padding: var(--spacing-3) var(--spacing-6);
+    padding: var(--spacing-3) var(--spacing-4);
     background: var(--surface-inset);
-    border-top: var(--rule);
-    border-bottom: var(--rule);
+    border-radius: var(--r-innfelt);
     font-size: 14px;
   }
   .gjelder :global(svg) {
@@ -175,7 +164,8 @@
   .innhold {
     display: grid;
     gap: var(--spacing-6);
-    padding: var(--spacing-5) var(--spacing-6) var(--spacing-6);
+    padding: var(--spacing-6) 0;
+    border-bottom: var(--rule);
   }
   .virkning {
     display: grid;
@@ -184,16 +174,6 @@
   }
   .skjemafot {
     padding: var(--spacing-3) 0 var(--spacing-4);
-  }
-  /* I drakten står seksjonene uten innrykk, som i de andre skjemaene (`Formdrakt`). */
-  :global(.formdrakt) .gjelder {
-    padding: var(--spacing-3) var(--spacing-4);
-    border: 0;
-    border-radius: var(--r-innfelt);
-  }
-  :global(.formdrakt) .innhold {
-    padding: var(--seksjon-luft);
-    border-bottom: var(--rule);
   }
   @media (max-width: 560px) {
     .gjelder dl > div {
