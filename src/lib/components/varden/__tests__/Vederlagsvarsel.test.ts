@@ -103,18 +103,22 @@ describe('TE varsler uten krav i vederlaget (BF-37)', () => {
     expect(screen.queryByRole('group', { name: 'Hva sender du?' })).toBeNull();
   });
 
-  it('en rad i panelet «Punktene i brevet» åpner raden og flytter fokus inn i den, som «Endre» (arbeidsvalget 14.12 i #2949)', async () => {
+  it('en rad i panelet «Varslene» åpner raden og flytter fokus inn i den, som «Endre» (arbeidsvalget 14.12 i #2949)', async () => {
     await aapneSom('te-skal-varsle');
     await bareVarsle();
-    const panel = within(
-      screen.getByRole('heading', { name: 'Punktene i brevet' }).closest('section')!
-    );
+    const panel = within(screen.getByRole('heading', { name: 'Varslene' }).closest('section')!);
     const lenke = panel.getByRole('link', { name: /^1\. Varsel før regningsarbeidet/ });
     const raden = document.getElementById(lenke.getAttribute('href')!.slice(1))!;
     expect(within(raden).queryByRole('button', { name: 'Ferdig' })).toBeNull();
     await fireEvent.click(lenke);
     await vi.waitFor(() => expect(raden.contains(document.activeElement)).toBe(true));
-    expect(within(raden).getByRole('button', { name: 'Ferdig' })).toBeTruthy();
+    await fireEvent.click(within(raden).getByRole('button', { name: 'Ferdig' }));
+    // Fokus går tilbake til «Endre» på raden, som i kravskjemaene (WCAG 2.4.3).
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(
+        within(raden).getByRole('button', { name: /^Endre varsel før regningsarbeidet/ })
+      )
+    );
   });
 
   it('TE sender to varsler etter punkt 34.4 og ett etter punkt 34.3.3, hvert med arbeidet, og brevet har ett avsnitt per varsel (U-2, U-6, VS-U87 punkt 27)', async () => {
@@ -141,7 +145,7 @@ describe('TE varsler uten krav i vederlaget (BF-37)', () => {
         'Varsel om justering av enhetsprisene: Mangler hva justeringen gjelder'
       )
     ).toBeTruthy();
-    const panel = screen.getByRole('heading', { name: 'Punktene i brevet' }).closest('section')!;
+    const panel = screen.getByRole('heading', { name: 'Varslene' }).closest('section')!;
     expect(within(panel).getByText('Oppgi hva justeringen gjelder')).toBeTruthy();
 
     await skriv('Hva gjelder justeringen?', 'Sprengstein, post 03.21');

@@ -28,7 +28,7 @@
   import { punktetISyne } from './punktetisyne.svelte';
   import Melding from './Melding.svelte';
   import Knapp from './Knapp.svelte';
-  import type { Mangel } from './mangler';
+  import { fraLista, type Mangel } from './mangler';
   import { sendeflyt } from './sendeflyt.svelte';
   import Tidslinje from './Tidslinje.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
@@ -324,9 +324,7 @@
 
     const gruppe = document.getElementById(m.felt);
     if (!(gruppe instanceof HTMLFieldSetElement)) return;
-    // Ringen vises når fokus kommer fra lista, ikke ved et klikk i gruppen (review av #2205).
-    gruppe.dataset.fraLista = '';
-    gruppe.addEventListener('blur', () => delete gruppe.dataset.fraLista, { once: true });
+    fraLista(gruppe);
     const seksjon = gruppe.closest('section[aria-labelledby]');
     if (!seksjon) return;
     const foersteValg = gruppe.querySelector('label') ?? gruppe;

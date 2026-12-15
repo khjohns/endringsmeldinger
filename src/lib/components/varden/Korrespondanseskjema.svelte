@@ -42,7 +42,7 @@
   } from './korrespondansen';
   import Lagttilmerknader from './Lagttilmerknader.svelte';
   import { brevet, sisteKunnskapsdatoen } from './lesing';
-  import type { Mangel } from './mangler';
+  import { fraLista, type Mangel } from './mangler';
   import { vedleggsgrense, vedleggskart } from './nysak';
   import {
     dagensDato,
@@ -166,7 +166,9 @@
 
   function gaaTil(m: Mangel, e: MouseEvent) {
     e.preventDefault();
-    document.getElementById(m.felt)?.focus();
+    const felt = document.getElementById(m.felt);
+    if (felt instanceof HTMLFieldSetElement) fraLista(felt);
+    felt?.focus();
   }
 </script>
 

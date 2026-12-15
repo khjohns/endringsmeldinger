@@ -266,6 +266,15 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     expect(screen.queryByRole('article')).toBeNull();
   });
 
+  it('korrigeringen slutter med hilsenen, som de andre brevene som sendes herfra (LV-U90, #2947)', async () => {
+    aapne('BF-02A', 'te-har-mottatt-svaret');
+    await tilForholdet();
+    await fireEvent.click(
+      (await traaden()).getByRole('button', { name: 'Korriger datoen pålegget ble mottatt' })
+    );
+    expect(within(screen.getByRole('form')).getByText('Med vennlig hilsen')).toBeInTheDocument();
+  });
+
   it('«Korriger datoen» står ved datoen, ikke i en liste med handlinger (U-1, #1615)', async () => {
     aapne('BF-02A', 'te-har-mottatt-svaret');
     await tilForholdet();

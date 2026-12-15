@@ -144,6 +144,11 @@
       document.querySelector<HTMLElement>(`#${CSS.escape(id(`rad-${r.noekkel}`))} input`)
     );
   }
+  // Fokus går tilbake til «Endre» på raden, som i kravskjemaene.
+  async function lukk(r: Varselrad) {
+    aapen = null;
+    await fokuser(() => document.getElementById(id(`endre-${r.noekkel}`)));
+  }
   async function gaaTil(m: Mangel, e: Event) {
     if (m.post === null || aapen === m.post) return;
     e.preventDefault();
@@ -227,6 +232,7 @@
           variant="lenke"
           kompakt
           dempet
+          id={id(`endre-${n}`)}
           aria-label={VEDERLAGSVARSEL.endreRaden(navnet(r))}
           onclick={() => endre(r)}>{VEDERLAGSVARSEL.endre}</Knapp
         >
@@ -289,7 +295,7 @@
         {/if}
       {/if}
       <div class="postfot">
-        <Knapp variant="primaer" onclick={() => (aapen = null)}>{VEDERLAGSVARSEL.ferdig}</Knapp>
+        <Knapp variant="primaer" onclick={() => lukk(r)}>{VEDERLAGSVARSEL.ferdig}</Knapp>
         <Knapp
           variant="lenke"
           iFlukt
@@ -350,7 +356,7 @@
     opptatt: registreres && kjernesak.sender,
     bred: true,
   }}
-  kompakt={{ etikett: KRAVSKJEMA.punktene }}
+  kompakt={{ etikett: VEDERLAGSVARSEL.panel }}
 >
   {#snippet panel(sendeknapp)}
     <!-- U-5: ved registrering sier panelet at løsningen ikke lager brevtekst, over knappen. -->
@@ -360,6 +366,8 @@
     {/snippet}
     <Kravpunkter
       {punkter}
+      tittel={VEDERLAGSVARSEL.panel}
+      levende
       hjelp={punkter.length ? undefined : VEDERLAGSVARSEL.tomt}
       onpunkt={visRaden}
       aktiv={aapen ? id(`rad-${aapen}`) : null}

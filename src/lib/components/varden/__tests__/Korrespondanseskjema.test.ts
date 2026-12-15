@@ -182,6 +182,8 @@ describe('korrespondanse lagt til i saken (OV-U79, OV-U80)', () => {
     const lenke = screen.getByText(LEGG_TIL.kategorienMangler, { selector: 'a' });
     await fireEvent.click(lenke);
     expect(document.activeElement?.id).toBe(lenke.getAttribute('href')!.slice(1));
+    // Gruppen er merket, så fokusringen synes (`Valg`, WCAG 2.4.7).
+    expect(document.activeElement).toHaveAttribute('data-fra-lista');
   });
 
   it('dokumentasjonen sendes som et registrert brev ved sporet, med typen, sendemåten, datoen, beskrivelsen og dokumentet (OV-U4, OV-U79)', async () => {

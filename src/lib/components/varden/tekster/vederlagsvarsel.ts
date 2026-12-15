@@ -61,6 +61,7 @@ export const VEDERLAGSVARSEL = haerdet({
   ingenBrevtekst:
     'Det lages ingen brevtekst for et registrert dokument. Dokumentet er det du meddelte.',
   // Panelet (U-9).
+  panel: 'Varslene',
   tomt: 'Ingen varsler ennå.',
   ingenVarsler: 'Legg til minst ett varsel.',
   kanIkkeSendes: 'Varselet kan ikke sendes nå. Velg et annet varsel, eller registrer det.',

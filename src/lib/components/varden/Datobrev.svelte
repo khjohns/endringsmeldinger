@@ -15,6 +15,7 @@
   import { SMAL, medietreff } from './medie.svelte';
   import Panelramme from './Panelramme.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
+  import Underskrift from './Underskrift.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import Utkastkort from './Utkastkort.svelte';
   import type { utkastetsHode } from './utkastetsHode';
@@ -34,6 +35,7 @@
     tidslinje,
     forkastTekst,
     onforkast,
+    underskrift,
   }: {
     /** Prefikset for ID-ene; datofeltet har `${id}-dato`. */
     id: string;
@@ -53,9 +55,16 @@
     tidslinje: Snippet;
     forkastTekst: string;
     onforkast: () => void;
+    /** Navnet brevet har på plassen til underskriften (LV-U90), eller `null`. */
+    underskrift: string | null;
   } = $props();
   const smal = medietreff(SMAL);
 </script>
+
+{#snippet handlingen()}
+  {@render sendeknapp()}
+  {#if smal.treff}<div><Forkastutkast tekst={forkastTekst} {onforkast} /></div>{/if}
+{/snippet}
 
 <Formdrakt>
   <Arbeidsflate>
@@ -104,11 +113,16 @@
             rader={4}
             bind:verdi={forklaringen}
           />
+        </div>
 
+        <Underskrift navn={underskrift} avsender="TE" />
+
+        <!-- Under 1181 px står «Forkast utkast» under sendeknappen, som i `Brevskjema` (#2696). -->
+        {#if !smal.treff}
           <div class="skjemafot">
             <Forkastutkast tekst={forkastTekst} {onforkast} />
           </div>
-        </div>
+        {/if}
       </Utkastkort>
     {/snippet}
 
@@ -119,7 +133,7 @@
           tom={panel.tom}
           linjer={panel.linjer}
           alternativer={false}
-          handling={sendeknapp}
+          handling={handlingen}
         />
       </Panelramme>
       {@render tidslinje()}
@@ -169,8 +183,7 @@
     color: var(--ink-2);
   }
   .skjemafot {
-    padding-top: var(--spacing-4);
-    border-top: var(--rule);
+    padding: var(--spacing-3) 0 var(--spacing-4);
   }
   /* I drakten står seksjonene uten innrykk, som i de andre skjemaene (`Formdrakt`). */
   :global(.formdrakt) .gjelder {
@@ -180,6 +193,7 @@
   }
   :global(.formdrakt) .innhold {
     padding: var(--seksjon-luft);
+    border-bottom: var(--rule);
   }
   @media (max-width: 560px) {
     .gjelder dl > div {
