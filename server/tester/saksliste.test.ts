@@ -20,11 +20,11 @@ import {
   rydd,
   sendKommando,
   startServer,
-  TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
   type Testbruker,
 } from './testbase.ts';
+import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
 const UTDYPNING = 'Kravet gjelder den endrede fundamenteringen.';
 const KRAV_VEDERLAG = {
@@ -40,7 +40,7 @@ const KRAV_FRIST = {
   utdypning: UTDYPNING,
 };
 
-describe.skipIf(!TESTBASE_URL)('sakslisten i prosjektet (#1022)', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('sakslisten i prosjektet (#1022)', () => {
   let o: Oppsett;
   let server: KjorendeServer;
   let medKrav: string;

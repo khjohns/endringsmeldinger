@@ -22,7 +22,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { catendaId, sesjonsnavn } from '../autorisasjon.ts';
-import { sha256 } from '../bruker.ts';
+import { sha256 } from '../sjekksum.ts';
 import { CatendaUtilgjengelig, catendaFraMiljoe, type CatendaBruker } from '../catenda.ts';
 import {
   innloggingFraMiljoe,
@@ -33,14 +33,8 @@ import {
 import { synkroniserMedlemskap, type Medlem } from '../medlemskap.ts';
 import { opprettInnloggingsforsoek, opprettSesjon } from '../sesjon.ts';
 import { basensKlokkeEtter, settInn } from './sqlserver_migrert.ts';
-import {
-  lagOppsett,
-  rydd,
-  startServer,
-  TESTBASE_URL,
-  type KjorendeServer,
-  type Oppsett,
-} from './testbase.ts';
+import { lagOppsett, rydd, startServer, type KjorendeServer, type Oppsett } from './testbase.ts';
+import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
 describe('returstien kontrolleres som safe_return_path', () => {
   it.each([
@@ -180,7 +174,7 @@ async function hent(
 const verdi = (kapsel: string | undefined) =>
   kapsel?.split(';', 1)[0].split('=').slice(1).join('=');
 
-describe.skipIf(!TESTBASE_URL)('innloggingsinngangene mot testbasene', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', () => {
   const FRONTEND = 'https://app.example.no';
   const SESJON = sesjonsnavn();
   const FORSOEK = `${SESJON}_login`;

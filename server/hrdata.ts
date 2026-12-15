@@ -13,6 +13,7 @@ import { korrelasjonsId } from './logg.ts';
  */
 
 import { sql, utenKontekst, type Pool } from './datalag.ts';
+import { forkastKropp, hentEksternt, tekst } from './eksternkall.ts';
 import { hemmelighetFraMiljoe } from './hemmelighet.ts';
 
 export interface GraphOppsett {
@@ -50,8 +51,6 @@ const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** Så ofte jobbkjøreren synkroniserer HR-kopien. */
 export const HR_INTERVALL_MS = 60 * 60 * 1000;
 
-const tekst = (verdi: unknown) => (typeof verdi === 'string' ? verdi : '');
-
 /** OData-strengen for en tittel: `'` dobles. */
 const odataStreng = (verdi: string) => `'${verdi.replaceAll("'", "''")}'`;
 
@@ -72,16 +71,12 @@ export class Graph implements HrKilde {
   async #hent(adresse: string, init: RequestInit): Promise<unknown> {
     let svar: Response;
     try {
-      svar = await fetch(adresse, {
-        ...init,
-        redirect: 'manual',
-        signal: AbortSignal.timeout(this.#oppsett.tidsavbruddMs ?? 15_000),
-      });
+      svar = await hentEksternt(adresse, init, this.#oppsett.tidsavbruddMs);
     } catch {
       throw new GraphUtilgjengelig('Graph svarte ikke');
     }
     if (svar.status !== 200) {
-      await svar.body?.cancel().catch(() => {});
+      await forkastKropp(svar);
       throw new GraphUtilgjengelig(`Graph svarte med status ${svar.status}`);
     }
     const data: unknown = await svar.json().catch(() => null);

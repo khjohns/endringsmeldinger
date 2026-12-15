@@ -8,7 +8,8 @@
 
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { catendaId, sha256, type Catenda } from '../autorisasjon.ts';
+import { catendaId, type Catenda } from '../autorisasjon.ts';
+import { sha256 } from '../sjekksum.ts';
 import {
   catendaFra,
   kall,
@@ -16,15 +17,15 @@ import {
   lagOppsett,
   rydd,
   startServer,
-  TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
   type Testbruker,
 } from './testbase.ts';
+import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { settInn } from './sqlserver_migrert.ts';
 import { sql } from '../datalag.ts';
 
-describe.skipIf(!TESTBASE_URL)('prosjektinngangene mot testbasene', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('prosjektinngangene mot testbasene', () => {
   let o: Oppsett;
   let server: KjorendeServer;
   const eier = () => o.datalag.base.pool.request();
@@ -338,7 +339,7 @@ describe.skipIf(!TESTBASE_URL)('prosjektinngangene mot testbasene', () => {
  * `AuthService.sync` for tellingen. Tilgangen til hver inngang prøves i
  * `register.test.ts`; her prøves rollen admin og hva inngangene skriver.
  */
-describe.skipIf(!TESTBASE_URL)('medlemsinngangene mot testbasene', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('medlemsinngangene mot testbasene', () => {
   let o: Oppsett;
   let server: KjorendeServer;
   const eier = () => o.datalag.base.pool.request();

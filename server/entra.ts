@@ -20,6 +20,7 @@ import { createHash } from 'node:crypto';
 import { createRemoteJWKSet, jwtVerify, type JWTPayload, type JWTVerifyGetKey } from 'jose';
 
 import { sql, utenKontekst, type Pool } from './datalag.ts';
+import { forkastKropp, hentEksternt, tekst } from './eksternkall.ts';
 import { hemmelighetFraMiljoe } from './hemmelighet.ts';
 
 export interface EntraOppsett {
@@ -58,8 +59,6 @@ const avled = (formaal: string, nettleser: string) =>
 export const pkceVerifier = (nettleser: string) => avled('entra-pkce', nettleser);
 export const entraNonce = (nettleser: string) => avled('entra-nonce', nettleser);
 
-const tekst = (verdi: unknown) => (typeof verdi === 'string' ? verdi : '');
-
 export class EntraOIDC {
   readonly #oppsett: EntraOppsett;
   readonly #noekler: JWTVerifyGetKey;
@@ -94,25 +93,27 @@ export class EntraOIDC {
   async byttKode(kode: string, nettleser: string): Promise<string> {
     let svar: Response;
     try {
-      svar = await fetch(`${this.#oppsett.autoritet}/oauth2/v2.0/token`, {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
-        body: new URLSearchParams({
-          client_id: this.#oppsett.klientId,
-          client_secret: this.#oppsett.klienthemmelighet,
-          redirect_uri: this.#oppsett.tilbakekallsadresse,
-          grant_type: 'authorization_code',
-          code: kode,
-          code_verifier: pkceVerifier(nettleser),
-        }),
-        redirect: 'manual',
-        signal: AbortSignal.timeout(this.#oppsett.tidsavbruddMs ?? 15_000),
-      });
+      svar = await hentEksternt(
+        `${this.#oppsett.autoritet}/oauth2/v2.0/token`,
+        {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new URLSearchParams({
+            client_id: this.#oppsett.klientId,
+            client_secret: this.#oppsett.klienthemmelighet,
+            redirect_uri: this.#oppsett.tilbakekallsadresse,
+            grant_type: 'authorization_code',
+            code: kode,
+            code_verifier: pkceVerifier(nettleser),
+          }),
+        },
+        this.#oppsett.tidsavbruddMs
+      );
     } catch {
       throw new EntraUtilgjengelig('Entra svarte ikke');
     }
     if (svar.status !== 200) {
-      await svar.body?.cancel().catch(() => {});
+      await forkastKropp(svar);
       throw new EntraUtilgjengelig(`Entra svarte med status ${svar.status}`);
     }
     const data: unknown = await svar.json().catch(() => null);

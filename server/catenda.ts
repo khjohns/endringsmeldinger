@@ -17,6 +17,7 @@ import { erObjekt } from '../kjerne/format/skjema.ts';
 import { catendaId, uuidMedBindestreker, type Catenda } from './autorisasjon.ts';
 import type { Medlem } from './medlemskap.ts';
 import { UUID } from './datalag.ts';
+import { forkastKropp, hentEksternt, tekst } from './eksternkall.ts';
 import { hemmelighetFraMiljoe } from './hemmelighet.ts';
 
 export const CATENDA = 'https://api.catenda.com';
@@ -199,13 +200,11 @@ async function forespoersel(
   if (endring) merkEndring();
   let svar: Response;
   try {
-    svar = await fetch(adresse, {
-      method: metode,
-      headers: hoder,
-      body: kropp,
-      redirect: 'manual',
-      signal: AbortSignal.timeout(oppsett.tidsavbruddMs ?? 15_000),
-    });
+    svar = await hentEksternt(
+      adresse,
+      { method: metode, headers: hoder, body: kropp },
+      oppsett.tidsavbruddMs
+    );
   } catch (feil) {
     const kode = ((feil as Error)?.cause as { code?: unknown } | undefined)?.code;
     if (endring && !IKKE_SENDT.has(String(kode)))
@@ -213,7 +212,7 @@ async function forespoersel(
     throw new CatendaUtilgjengelig('Catenda svarte ikke');
   }
   if (svar.status !== 200 && !(endring && svar.status === 201)) {
-    await svar.body?.cancel().catch(() => {});
+    await forkastKropp(svar);
     const melding = `Catenda svarte med status ${svar.status}`;
     if (endring && !avvistUtenEndring(svar.status)) throw new UsikkertCatendautfall(melding);
     if (endring && flagg) flagg.endringBedt = endretFoer;
@@ -697,10 +696,6 @@ export interface EgenBruker {
 export interface NyTopic {
   tittel: string;
   beskrivelse: string;
-}
-
-function tekst(verdi: unknown): string {
-  return typeof verdi === 'string' ? verdi : '';
 }
 
 const ROLLER: Record<string, Medlem['rolle']> = {

@@ -8,23 +8,22 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { catendaId, sesjonsnavn } from '../autorisasjon.ts';
-import { sha256 } from '../bruker.ts';
+import { sha256 } from '../sjekksum.ts';
 import { synkroniserHr } from '../hrdata.ts';
 import { synkroniserMedlemskap, type Medlem } from '../medlemskap.ts';
 import { opprettSesjon } from '../sesjon.ts';
 import { basensKlokkeEtter, catendaBruker, settInn } from './sqlserver_migrert.ts';
-import { sql } from './sqlserver.ts';
+import { sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import {
   lagOppsett,
   rydd,
   startServer,
-  TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
   type Testbruker,
 } from './testbase.ts';
 
-describe.skipIf(!TESTBASE_URL)('sesjonens tidsavbrudd og tilbakekalling (#1806)', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('sesjonens tidsavbrudd og tilbakekalling (#1806)', () => {
   let o: Oppsett;
   let server: KjorendeServer;
   const eier = () => o.datalag.base.pool;

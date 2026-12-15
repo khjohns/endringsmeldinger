@@ -18,11 +18,17 @@
  */
 
 import { kjenteLoggfelter, loggAdvarsel, loggFeil } from './logg.ts';
-import { timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage } from 'node:http';
 import type { Part as Rolle } from '../kjerne/typer.ts';
 import type { Bruker } from './bruker.ts';
-import { sql, transaksjon, utenKontekst, type Kontekst, type Pool } from './datalag.ts';
+import {
+  gyldigProsjektId,
+  sql,
+  transaksjon,
+  utenKontekst,
+  type Kontekst,
+  type Pool,
+} from './datalag.ts';
 import {
   FeilCatendaProsjekt,
   oversett,
@@ -33,8 +39,9 @@ import {
   type Synkronisering,
 } from './medlemskap.ts';
 import { lesSesjon, type Sesjon } from './sesjon.ts';
+import { likeIKonstantTid } from './sjekksum.ts';
 
-export { sha256, type Bruker } from './bruker.ts';
+export { type Bruker } from './bruker.ts';
 
 export interface Catenda {
   /** Medlemmene i Catenda-prosjektet, hentet med integrasjonens eget token (`AuthService.sync`). */
@@ -90,12 +97,6 @@ export function informasjonskapsel(foresporsel: IncomingMessage, navn: string): 
 export const sesjonsnavn = () =>
   process.env.APP_ENV === 'development' ? 'koe_session' : '__Host-koe_session';
 
-function like(a: string, b: string): boolean {
-  const x = Buffer.from(a);
-  const y = Buffer.from(b);
-  return x.length === y.length && timingSafeEqual(x, y);
-}
-
 /** `require_auth`, med sesjonen og kapselverdien for inngangene som trenger dem. */
 export async function krevSesjon(
   db: Pool,
@@ -115,7 +116,7 @@ export async function krevSesjon(
   const csrf = foresporsel.headers['x-csrf-token'];
   if (
     !['GET', 'HEAD', 'OPTIONS'].includes(metode) &&
-    !(typeof csrf === 'string' && csrf && like(csrf, sesjon.csrfToken))
+    !(typeof csrf === 'string' && csrf && likeIKonstantTid(csrf, sesjon.csrfToken))
   ) {
     throw new Nektet(403, 'CSRF validation failed', 'Prøv igjen.');
   }
@@ -361,9 +362,6 @@ export async function ferskeProsjekter(
   await Promise.all(prosjekter.map((p) => ferskeMedlemmer(db, catenda, p)));
 }
 
-/** Prosjekt-ID-en slik basen har den: SQL Server ser bort fra mellomrom til slutt. */
-const gyldigProsjektId = (id: string) => id.trim() === id && id.length <= 100;
-
 /**
  * Konteksten for radsikkerheten i en lesing eller skriving: aktøren, prosjektet og siden med
  * teamet når det er entydig (DL-U4). Uten side leser bare leserollen (DL-U15); lesefilteret i
@@ -430,9 +428,8 @@ const ingenTilgang = () => new Nektet(403, 'FORBIDDEN', 'Du har ikke tilgang.');
 /** Prosjektet i `X-Project-ID`. Uten et gyldig hode er prosjektet ukjent, og svaret er 403 (CLAUDE.md). */
 function prosjektFraHodet(foresporsel: IncomingMessage): string {
   const hode = foresporsel.headers['x-project-id'];
-  const prosjektId = typeof hode === 'string' && hode ? hode : null;
-  if (!prosjektId || !gyldigProsjektId(prosjektId)) throw ingenTilgang();
-  return prosjektId;
+  if (!gyldigProsjektId(hode)) throw ingenTilgang();
+  return hode;
 }
 
 /**

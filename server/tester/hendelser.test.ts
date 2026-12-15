@@ -45,14 +45,8 @@ import {
 } from '../hendelser.ts';
 import { lesJournal } from '../lager.ts';
 import { mottaHendelse } from '../webhook.ts';
-import {
-  catendaFra,
-  lagOppsett,
-  rydd,
-  somJobbkjoerer,
-  TESTBASE_URL,
-  type Oppsett,
-} from './testbase.ts';
+import { catendaFra, lagOppsett, rydd, somJobbkjoerer, type Oppsett } from './testbase.ts';
+import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
 const INTEGRASJONEN = randomUUID().replaceAll('-', '');
 const INTEGRASJONENS_EPOST = 'integrasjonen@test.example';
@@ -65,7 +59,7 @@ interface Utfall {
   melding?: string | null;
 }
 
-describe.skipIf(!TESTBASE_URL)('behandlingen av innboksen fra webhooken (#819)', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken (#819)', () => {
   let o: Oppsett;
   let board: string;
   let annetBoard: string;

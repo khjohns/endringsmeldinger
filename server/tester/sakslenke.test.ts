@@ -15,11 +15,11 @@ import {
   rydd,
   somJobbkjoerer,
   startServer,
-  TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
   type Testbruker,
 } from './testbase.ts';
+import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
 // Kilde for formen: lenken til en topic i Catenda fra oppdragsgiver 14.11 i #1906.
 const NETTADRESSE = 'https://hub.catenda.com';
@@ -63,7 +63,7 @@ describe('lenken til saken i Catenda fra verten', () => {
   });
 });
 
-describe.skipIf(!TESTBASE_URL)('lenken til saken i Catenda i lesingen av saken', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('lenken til saken i Catenda i lesingen av saken', () => {
   let o: Oppsett;
   let medVert: KjorendeServer;
   let utenVert: KjorendeServer;

@@ -30,18 +30,18 @@ import {
   sendKommando,
   somJobbkjoerer,
   startServer,
-  TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
   type Testbruker,
 } from './testbase.ts';
+import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
 const EN: Brevverdi = { beloep: 300000, gulv: 300000 };
 const TO: Brevverdi = { beloep: 2000000, gulv: 2000000 };
 const sti = (pakke: string) => `/api/godkjenning/pakker/${pakke}`;
 const handlinger = (pakke: string) => `${sti(pakke)}/handlinger`;
 
-describe.skipIf(!TESTBASE_URL)('inngangene for godkjenneren mot testbasen', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbasen', () => {
   let o: Oppsett;
   let server: KjorendeServer;
   // Lederen og direktøren står i HR-kopien og har en sesjon, men er ikke medlem av prosjektet.
