@@ -712,7 +712,10 @@ FEILINNFOERINGER = [
      "bruken flytter utløpet til tidsavbruddet fra nå"),
     ("S177", "lesingen skriver først når utløpet flytter seg et helt minutt, også med et kortere tidsavbrudd (#1806)",
      "database/migrasjoner/20261215100000_sesjonens_siste_bruk.sql",
-     "LEAST(60, @inaktivitet / 10)", "60",
+     "LEAST(60, @inaktivitet / 10), s.expires_at) OR v.ny < s.expires_at\n"
+     "          OR @klokke > DATEADD(second, LEAST(60, @inaktivitet / 10), s.sist_brukt)",
+     "60, s.expires_at) OR v.ny < s.expires_at\n"
+     "          OR @klokke > DATEADD(second, 60, s.sist_brukt)",
      "med et tidsavbrudd på ett minutt holder jevn bruk sesjonen i live"),
     ("S217", "lesingen gir en sesjon som var ubrukt lenger enn tidsavbruddet, når utløpet er senere (#2499)",
      "database/migrasjoner/20261215100000_sesjonens_siste_bruk.sql",
@@ -727,6 +730,10 @@ FEILINNFOERINGER = [
      "database/migrasjoner/20261215100000_sesjonens_siste_bruk.sql",
      "SET expires_at = v.ny, sist_brukt = @naa", "SET expires_at = v.ny",
      "bruken som flytter utløpet, lagrer siste bruk"),
+    ("S220", "bruken lagrer ikke siste bruk når utløpet står fast ved levetiden (#2499)",
+     "database/migrasjoner/20261215100000_sesjonens_siste_bruk.sql",
+     "\n          OR @klokke > DATEADD(second, LEAST(60, @inaktivitet / 10), s.sist_brukt))", ")",
+     "bruken lagrer siste bruk også når utløpet står fast ved levetiden"),
     ("S174", "oppstarten kontrollerer ikke sesjonens levetid og tidsavbrudd (#1806)",
      "server/start.ts",
      "  try {\n    sesjonsvarighet();\n  }",

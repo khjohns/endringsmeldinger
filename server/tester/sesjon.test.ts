@@ -231,6 +231,20 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sesjonen og innloggingsforsøket i SQL S
       expect(brukt).toBeLessThanOrEqual(etter.getTime());
     });
 
+    it('bruken lagrer siste bruk også når utløpet står fast ved levetiden, så et kortere tidsavbrudd ikke avviser en sesjon i bruk (#2499)', async () => {
+      const ny = await opprettSesjon(kjoeretid.pool, bruker);
+      await settTider(ny.token, -(LEVETID - 10 * 60_000), 10 * 60_000, -2 * TIME);
+      const foer = await klokke();
+      expect(await lesSesjon(kjoeretid.pool, ny.token)).not.toBeNull();
+      vi.stubEnv('KOE_SESJON_INAKTIVITET_MINUTTER', '15');
+      expect(await lesSesjon(kjoeretid.pool, ny.token)).not.toBeNull();
+      const lagret = await base.pool
+        .request()
+        .input('h', sql.Char(64), hash(ny.token))
+        .query<{ t: Date }>('SELECT sist_brukt AS t FROM koe.app_sessions WHERE token_hash = @h');
+      expect(lagret.recordset[0].t.getTime()).toBeGreaterThanOrEqual(foer.getTime());
+    });
+
     it('med et tidsavbrudd på ett minutt holder jevn bruk sesjonen i live', async () => {
       vi.stubEnv('KOE_SESJON_INAKTIVITET_MINUTTER', '1');
       const ny = await opprettSesjon(kjoeretid.pool, bruker);

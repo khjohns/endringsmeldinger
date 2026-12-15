@@ -50,7 +50,8 @@ GO
 
 -- Som i `20261127100000_sesjonens_varighet.sql`, og en sesjon som ikke er brukt på mer
 -- enn tidsavbruddet som gjelder nå, avvises også når `expires_at` er satt med et lengre.
--- `sist_brukt` skrives sammen med utløpet, så den ligger høyst like langt bak som det.
+-- `sist_brukt` skrives med samme terskel som utløpet, også når utløpet står fast ved
+-- levetiden, så den ligger høyst ett minutt bak bruken.
 CREATE OR ALTER PROCEDURE koe_api.les_sesjon
   @token_hash nvarchar(4000), @levetid int, @inaktivitet int
 AS
@@ -72,7 +73,8 @@ BEGIN
    WHERE s.token_hash = @token AND s.expires_at > @klokke
      AND DATEADD(second, @levetid, s.created_at) > @klokke
      AND DATEADD(second, @inaktivitet, s.sist_brukt) > @klokke
-     AND (v.ny > DATEADD(second, LEAST(60, @inaktivitet / 10), s.expires_at) OR v.ny < s.expires_at);
+     AND (v.ny > DATEADD(second, LEAST(60, @inaktivitet / 10), s.expires_at) OR v.ny < s.expires_at
+          OR @klokke > DATEADD(second, LEAST(60, @inaktivitet / 10), s.sist_brukt));
 
   SELECT u.id AS bruker, u.email, u.name, s.csrf_token, s.expires_at AS utloeper,
          DATEDIFF_BIG(millisecond, @klokke, s.expires_at) / 1000 AS sekunder_igjen
