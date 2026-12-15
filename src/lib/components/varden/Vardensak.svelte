@@ -2353,7 +2353,7 @@
     .omslag {
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
+      align-items: center;
       column-gap: var(--spacing-6);
       padding: var(--spacing-1) var(--spacing-4) var(--spacing-3);
     }

@@ -413,15 +413,17 @@
     background: var(--surface);
     font-size: 14px;
   }
+  /* Første linje i nummeret og tittelen står midt på lenken «Saker», som er 44 px høy. */
   .sakslinje {
     display: flex;
-    align-items: baseline;
+    align-items: flex-start;
     min-width: 0;
     padding-block: 2px;
   }
   .sakslinje .kode {
     flex: none;
     margin-left: var(--spacing-6);
+    padding-top: 11px;
     color: var(--ink-3);
     font-size: 14px;
     font-weight: 500;
@@ -430,7 +432,7 @@
   .sakslinje h1 {
     min-width: 0;
     margin-left: var(--spacing-2);
-    padding-bottom: 10px;
+    padding-block: 11px var(--spacing-2);
     color: var(--ink);
     font-size: 16px;
     font-weight: 600;
