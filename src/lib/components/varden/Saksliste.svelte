@@ -84,6 +84,7 @@
     Object.fromEntries(FANENE.map((f) => [f, saker.filter((s) => fanen(s) === f).length]))
   );
   const iFanen = $derived(saker.filter((s) => fanen(s) === fane));
+  const utenFane = $derived(saker.filter((s) => fanen(s) === null).length);
   const tall = $derived(noekkeltall(iFanen, endringsordrer));
 
   const UTVALGENE: [Utvalg, string][] = [
@@ -333,6 +334,9 @@
         {#if !ingenTreff}<p class="telling">{telling}</p>{/if}
       {/if}
     </section>
+    {#if !laster && !feil && utenFane > 0}
+      <p class="utenfor">{SAKSLISTE.utenFane(utenFane)}</p>
+    {/if}
   </main>
 </div>
 
@@ -687,6 +691,11 @@
   .rad :global(.pil) {
     flex: none;
     color: var(--ink-2);
+  }
+  .utenfor {
+    margin-top: var(--spacing-3);
+    color: var(--ink-2);
+    font-size: 14px;
   }
   .telling {
     padding: 13px 24px;

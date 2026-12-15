@@ -5,6 +5,9 @@ export const SAKSLISTE = haerdet({
   koe: 'Krav om endringsordre',
   eo: 'Endringsordrer',
   antall: (n: number) => `${n} ${n === 1 ? 'sak' : 'saker'}`,
+  /** Sakene med en sakstype ingen fane viser, så de ikke forsvinner uten spor (kravet 02.11 i #1423). */
+  utenFane: (n: number) =>
+    `${n} ${n === 1 ? 'sak har en sakstype' : 'saker har en sakstype'} sakslisten ikke viser.`,
   /** TEs påbegynte påberopelse, som bare den som skrev den, ser (svaret 2A i #1450, #1508). */
   ettUtkast: '1 utkast',
   utkastIkkeSendt: 'Utkast · ikke sendt',
