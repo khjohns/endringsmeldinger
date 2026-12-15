@@ -248,6 +248,11 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(
       screen.getByRole('link', { name: 'Saker, til sakslisten i prosjektet' })
     ).toHaveAttribute('href', '/demo');
+    // #2992: forholdet har merket og pennen for fanene under 861 px, med navnet «Utkast».
+    const merket = document.querySelector('.sporene .utkast')!;
+    expect(merket.querySelector('.merke-utkast')?.textContent).toBe('Utkast');
+    expect(merket.querySelector('.utkastikon svg')).not.toBeNull();
+    expect(merket.querySelector('.utkastikon')?.textContent).toBe('Utkast');
   });
 
   it('#2992: i brevkontrollen går «Saker» til sakslisten og «Tilbake til saken» til saken, begge med ArrowLeft', async () => {

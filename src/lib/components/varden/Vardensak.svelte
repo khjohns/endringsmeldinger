@@ -1724,14 +1724,7 @@
           l.uleste
         )}</span
       >{/if}
-    {#if harUtkast(s)}
-      <span class="utkast" class:skjult={valgt === s}
-        ><span class="merke-utkast">{SAKEN.utkast}</span><span class="utkastikon"
-          ><Pencil size={12} aria-hidden="true" /><span class="visually-hidden">{SAKEN.utkast}</span
-          ></span
-        ></span
-      >
-    {/if}
+    {#if harUtkast(s)}{@render utkastmerket(valgt === s)}{/if}
   </button>
 {/snippet}
 
@@ -1743,7 +1736,7 @@
         >{iSkjemaet.forhold ?? SPORNAVN.forhold}</span
       >
       <span class="kortnavn">{TRAADEN.sporet[s]}</span>
-      <span class="merke-utkast">{SAKEN.utkast}</span>
+      {@render utkastmerket(false)}
     </div>
   {:else}
     <div class="valg utenhandling tomt">
@@ -1778,6 +1771,16 @@
   <span class="ulestprikk" class:synlig={antall > 0} aria-hidden="true"></span>{#if antall}<span
       class="visually-hidden">{SAKEN.skilleForSkjermleseren}{TRAADEN.antallUleste(antall)}</span
     >{/if}
+{/snippet}
+
+<!-- Merket «Utkast» i panelet, og under 861 px pennen med samme navn (#2992). -->
+{#snippet utkastmerket(skjult: boolean)}
+  <span class="utkast" class:skjult
+    ><span class="merke-utkast">{SAKEN.utkast}</span><span class="utkastikon"
+      ><Pencil size={12} aria-hidden="true" /><span class="visually-hidden">{SAKEN.utkast}</span
+      ></span
+    ></span
+  >
 {/snippet}
 
 {#snippet sporraden()}
@@ -2263,7 +2266,6 @@
   /* Streken under fanen står under navnet og prikken, ikke under plassen til merket (#2992). */
   .sporrad button {
     display: inline-flex;
-    flex-wrap: wrap;
     align-items: stretch;
     gap: 0 var(--spacing-2);
     padding: 0;
@@ -2283,8 +2285,10 @@
   .sporrad .merke-utkast {
     align-self: center;
   }
-  .sporrad button:hover .fanehode {
+  .sporrad button:hover {
     color: var(--ink);
+  }
+  .sporrad button:hover .fanehode {
     border-bottom-color: var(--rule-strong-color);
   }
   .sporrad button[aria-current='page'] {
@@ -2482,7 +2486,7 @@
       display: inline-flex;
       visibility: hidden;
     }
-    .sporene .merke-utkast {
+    .sporene .utkast .merke-utkast {
       display: none;
     }
     .sporene .utkastikon {
