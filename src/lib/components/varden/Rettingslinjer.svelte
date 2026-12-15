@@ -60,7 +60,8 @@
 {/if}
 
 {#each bareRettet ? [] : linjene.vedSvaret as d, i (i)}
-  <Melding art="info" levende={false}>{RETTING.vedSvaret(d.det, d.dato, d.brev)}</Melding>
+  <Melding art="info" levende={false}>{RETTING.vedSvaret(d.det, d.dato, d.brev, d.rettetI)}</Melding
+  >
 {/each}
 
 <style>

@@ -785,7 +785,13 @@ export const rettetDato = (u: Utledning, gjelder: string): Rettetdato | null => 
 export interface Datolinjene {
   lagtTil: Datorettingene[];
   flereVarslerEllerKrav: boolean;
-  vedSvaret: { det: Datorettingene['det']; dato: string; brev: Brevref }[];
+  /** Datoen da svaret ble sendt, og brevet som rettet den etterpå. */
+  vedSvaret: {
+    det: Datorettingene['det'];
+    dato: string;
+    brev: Brevref;
+    rettetI: Brevref | null;
+  }[];
   retting: { rettingene: Datorettingene; plass: number } | null;
 }
 
@@ -819,7 +825,14 @@ export function datolinjene(u: Utledning, rettbare: readonly string[]): Map<stri
     for (const d of datoer) {
       const r = datorettingene(u, d.gjelder);
       const b = brevet(u, d.dokument);
-      if (r && b) linjene(svarbrev).vedSvaret.push({ det: r.det, dato: d.dato, brev: ref(b) });
+      if (!r || !b) continue;
+      const neste = r.datoene[r.datoene.findIndex((x) => x.brev.id === b.id) + 1];
+      linjene(svarbrev).vedSvaret.push({
+        det: r.det,
+        dato: d.dato,
+        brev: ref(b),
+        rettetI: neste?.brev ?? null,
+      });
     }
   }
   return ut;

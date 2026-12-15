@@ -79,11 +79,11 @@ export const FORHOLDET = haerdet({
   korrigerNavn: (hva: 'paalegg_mottatt' | 'klar_over_forholdet') =>
     `Korriger datoen ${hva === 'paalegg_mottatt' ? 'pålegget ble mottatt' : 'totalentreprenøren ble klar over forholdet'}`,
   korrigerer: (forrige: { dato: string; brev: Brevref }) =>
-    `Korrigerer datoen ${dato(forrige.dato)} i ${brevref(forrige.brev)}.`,
+    `Korrigerer datoen i ${brevref(forrige.brev)}, som var ${dato(forrige.dato)}.`,
   korrigertI: (b: Brevref) => `Korrigert i ${brevref(b)}.`,
   /** Ved et svar når TE har korrigert datoen etter svaret (designdelen i MM-U59, U-5 i BF-02A). */
-  sisteOpplysningVedSvaret: (o: Pick<Datoopplysningen, 'hva' | 'dato' | 'brev'>) =>
-    `Svaret ble sendt etter at totalentreprenøren hadde oppgitt at ${o.hva === 'paalegg_mottatt' ? 'pålegget ble mottatt' : 'totalentreprenøren ble klar over forholdet'} ${dato(o.dato)} (${brevref(o.brev)}).`,
+  sisteOpplysningVedSvaret: (o: Pick<Datoopplysningen, 'hva' | 'dato' | 'brev' | 'korrigertI'>) =>
+    `Da byggherren sendte svaret, hadde totalentreprenøren oppgitt ${dato(o.dato)} som datoen ${o.hva === 'paalegg_mottatt' ? 'pålegget ble mottatt' : 'totalentreprenøren ble klar over forholdet'} (${brevref(o.brev)}).${o.korrigertI ? ` Totalentreprenøren korrigerte datoen i ${brevref(o.korrigertI)}.` : ''}`,
   korrigerILukket: KORRIGERT_I_LUKKET,
   /**
    * Hva korrigeringen gjør med saken (D-2, D-6 og U-6 i BF-02A; oppdragsgiver 06.11, #1646),
