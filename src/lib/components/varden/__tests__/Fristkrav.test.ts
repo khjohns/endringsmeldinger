@@ -1010,6 +1010,20 @@ describe('navnet på en lukket frist uten valgt frist (#2952)', () => {
   });
 });
 
+describe('navnet på «Fjern fristen» begynner med den synlige teksten (WCAG 2.5.3, #2954)', () => {
+  it('en ny, åpen frist med flere frister i kravet har knappen «Fjern fristen» med navnet på fristen, og knappen fjerner den', async () => {
+    await kravskjemaet(medGrunnlag);
+    await fireEvent.click(screen.getByRole('radio', { name: '5 Mekanisk ferdigstillelse' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    await fireEvent.click(screen.getByRole('button', { name: FRISTKRAV.leggTil }));
+    const knappen = screen.getByRole('button', { name: 'Fjern fristen Ny frist' });
+    expect(knappen).toHaveTextContent('Fjern fristen');
+    await fireEvent.click(knappen);
+    expect(screen.queryByRole('button', { name: /^Fjern fristen/ })).toBeNull();
+    expect(screen.queryByRole('heading', { level: 4, name: /^Ny frist/ })).toBeNull();
+  });
+});
+
 describe('forbeholdet i fristkravet er foldet sammen, som i vederlagskravet (kommentar 2 i #2944)', () => {
   const knappen = () => screen.getByRole('button', { name: /^Forbehold/ });
 

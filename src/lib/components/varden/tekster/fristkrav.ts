@@ -102,7 +102,7 @@ export const FRISTKRAV = haerdet({
   angre: 'Angre',
   angreTrekk: (navn: string) => `Angre trekket av ${navn}`,
   fjern: 'Fjern fristen',
-  fjernFrist: (navn: string) => `Fjern ${navn}`,
+  fjernFrist: (navn: string) => `Fjern fristen ${navn}`,
   leggTil: 'Legg til frist',
   // Tabellen med fristene, én åpen rad om gangen (prototypen `#nytt-krav`).
   kolonner: ['Nr.', 'Frist', 'Dato før kravet', 'Dager', 'Ny dato'],
