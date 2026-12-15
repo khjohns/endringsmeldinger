@@ -57,8 +57,7 @@ export const SAKEN = haerdet({
   dokumentasjonIkkeSendt: 'Saken har dokumentasjon som er registrert, men ikke sendt herfra.',
   /** MM-U44, OV-U4. */
   ikkeForstaatt: `Saken har en hendelse som ikke kan leses. Kravene, svarene og fristene i saken vises derfor ikke. Brev kan ikke sendes herfra. Et varsel med frist sender du på annen måte, og legger til i saken etterpå med «${LEGG_TIL.tittel}».`,
-  /** Lenkene som gjelder hele prosjektet, i topplinja (oppdragsgiver 13.11, #1899). */
-  nyttKrav: 'Nytt krav om endringsordre',
+  /** Lenken til saken i Catenda, i topplinja (oppdragsgiver 13.11, #1899). */
   iCatenda: 'Åpne saken i Catenda',
   /** Som i tråden, med dagene som er igjen (system.md, «Det samme utenfor tråden»). */
   akseptfrist: TRAADEN.akseptfrist,

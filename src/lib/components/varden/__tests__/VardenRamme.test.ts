@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
-import Demoforloep from '#lib/components/brukerforlop/Demoforloep.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { projectStore } from '#lib/stores/project.svelte.ts';
-import { registrerOppsett, BF, START, aapne, demopanel } from './vardenOppsett.ts';
+import { registrerOppsett, BF, START, aapne } from './vardenOppsett.ts';
 
 registrerOppsett();
 
@@ -145,12 +144,9 @@ describe('Varden med brukerforløpet BF-01', () => {
     projectStore.set(null);
   });
 
-  it.each([
-    ['TE', 1],
-    ['BH', 0],
-  ] as const)(
-    '%s ser lenken «Nytt krav om endringsordre» %i gang(er), i topplinja og ikke i panelet (#1899 punkt 3, oppdragsgiver 13.11: «topplinja»)',
-    async (part, antall) => {
+  it.each(['TE', 'BH'] as const)(
+    '%s ser ikke «Nytt krav om endringsordre» i saken, og topplinja har ingen rad for handlinger uten lenken til Catenda (#2992)',
+    async (part) => {
       const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', part);
       const kjernesak = lagKjernesak({
         sakId: demosak.sakId,
@@ -160,28 +156,39 @@ describe('Varden med brukerforløpet BF-01', () => {
         send: demosak.send,
       });
       await kjernesak.last();
-      render(Vardensak, { kjernesak, nySakLenke: '/demo/ny' });
+      const { container } = render(Vardensak, { kjernesak, nySakLenke: '/demo/ny' });
       await screen.findByRole('heading', { level: 1, name: BF.tittel });
-      const lenker = screen.queryAllByRole('link', { name: 'Nytt krav om endringsordre' });
-      expect(lenker).toHaveLength(antall);
-      for (const l of lenker) {
-        expect(l.getAttribute('href')).toBe('/demo/ny');
-        expect(l.closest('nav[aria-label="Solfar"]')).not.toBeNull();
-      }
+      expect(screen.queryByRole('link', { name: 'Nytt krav om endringsordre' })).toBeNull();
+      expect(container.querySelector('nav[aria-label="Solfar"] .handlinger')).toBeNull();
     }
   );
 
-  it('i demoruta fører «Nytt krav om endringsordre» til skjemaet for ny sak i BF-05 (oppdragsgiver 13.11 i #1908: «Ja, til BF-05»)', async () => {
-    render(Demoforloep, {
-      forloep: START,
-      punkt: 'te-har-mottatt-svaret',
-      onpunkt: () => {},
-      nySakLenke: '/demo/BF-05',
+  it('#2992: med lenken til saken i Catenda står den i topplinja, åpnet i en ny fane, og ikke i «Ny sak»', async () => {
+    const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'TE');
+    const medLenke: typeof demosak.hent = async (...a) => ({
+      ...(await demosak.hent(...a)),
+      catenda_lenke: 'https://catenda.example/saken',
     });
-    const radio = demopanel().getByRole('radio', { name: 'TE' });
-    if (radio.getAttribute('aria-checked') !== 'true') await fireEvent.click(radio);
-    const lenke = await screen.findByRole('link', { name: 'Nytt krav om endringsordre' });
-    expect(lenke.getAttribute('href')).toBe('/demo/BF-05');
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part: 'TE',
+      hent: medLenke,
+      send: demosak.send,
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak });
+    const topplinja = within(await screen.findByRole('navigation', { name: 'Solfar' }));
+    const lenke = topplinja.getByRole('link', { name: /Åpne saken i Catenda/ });
+    expect(lenke).toHaveAttribute('href', 'https://catenda.example/saken');
+    expect(lenke).toHaveAttribute('target', '_blank');
+    cleanup();
+
+    render(Vardensak, {
+      kjernesak,
+      nySak: createRawSnippet(() => ({ render: () => '<h1>Nytt krav om endringsordre</h1>' })),
+    });
+    expect(screen.queryByRole('link', { name: /Åpne saken i Catenda/ })).toBeNull();
   });
 
   const aapneSaken = async (prosjekter: string | null) => {
@@ -241,6 +248,37 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(
       screen.getByRole('link', { name: 'Saker, til sakslisten i prosjektet' })
     ).toHaveAttribute('href', '/demo');
+    // #2992: forholdet har merket og pennen for fanene under 861 px, med navnet «Utkast».
+    const merket = document.querySelector('.sporene .utkast')!;
+    expect(merket.querySelector('.merke-utkast')?.textContent).toBe('Utkast');
+    expect(merket.querySelector('.utkastikon svg')).not.toBeNull();
+    expect(merket.querySelector('.utkastikon')?.textContent).toBe('Utkast');
+  });
+
+  it('#2992: i brevkontrollen går «Saker» til sakslisten og «Tilbake til saken» til saken, begge med ArrowLeft', async () => {
+    const demosak = lagDemosak(START, 'te-har-mottatt-svaret', 'TE');
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part: 'TE',
+      hent: demosak.hent,
+      send: demosak.send,
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, saksliste: '/demo' });
+    await fireEvent.click(await screen.findByRole('button', { name: 'Godta svaret' }));
+    await screen.findByRole('button', { name: /^Send til byggherren/ });
+
+    const saker = screen.getByRole('link', { name: 'Saker, til sakslisten i prosjektet' });
+    expect(saker).toHaveAttribute('href', '/demo');
+    const tilbake = screen.getByRole('link', { name: 'Tilbake til saken' });
+    for (const lenke of [saker, tilbake]) {
+      expect(lenke.querySelector('svg.lucide-arrow-left')).not.toBeNull();
+    }
+
+    await fireEvent.click(tilbake);
+    expect(await screen.findByRole('button', { name: 'Godta svaret' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Tilbake til saken' })).toBeNull();
   });
 
   it('#2987: lenken «Saker» står over sakstittelen og går til sakslisten, med et navn som sier det (issuet, valg 3 og resultat 3)', async () => {

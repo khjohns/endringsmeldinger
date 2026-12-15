@@ -9,7 +9,7 @@
 <script lang="ts">
   import type { Part } from '#kjerne/typer.ts';
   import type { Sakslinje } from '#kjerne/utledning/visning.ts';
-  import { Plus } from 'lucide-svelte';
+  import { ArrowRight, ChevronRight, Plus } from 'lucide-svelte';
   import { kroner } from '#kjerne/frosset/tekst.ts';
   import Knapp from './Knapp.svelte';
   import Utkaststempel from './Utkaststempel.svelte';
@@ -257,7 +257,9 @@
           <a class="utkast" href={nyttKrav}>
             <span class="stempel"><Utkaststempel tekst={SAKSLISTE.utkastIkkeSendt} /></span>
             <span class="utkasttittel">{utkastetsRad.tittel.trim() || SAKSLISTE.utenTittel}</span>
-            <span class="fortsett">{SAKSLISTE.fortsett} <span aria-hidden="true">→</span></span>
+            <span class="fortsett"
+              >{SAKSLISTE.fortsett}<ArrowRight size={16} aria-hidden="true" /></span
+            >
           </a>
         {/if}
 
@@ -323,19 +325,7 @@
                     {/if}
                   </span>
                 </div>
-                <svg
-                  class="pil"
-                  aria-hidden="true"
-                  focusable="false"
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"><path d="M9 6l6 6-6 6" /></svg
-                >
+                <ChevronRight class="pil" size={16} aria-hidden="true" />
               </li>
             {/each}
           </ul>
@@ -570,6 +560,9 @@
     background: var(--surface-inset);
   }
   .fortsett {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     margin-left: auto;
     color: var(--brand);
     font-size: 14px;
@@ -691,7 +684,8 @@
   .fra {
     display: block;
   }
-  .pil {
+  .rad :global(.pil) {
+    flex: none;
     color: var(--ink-2);
   }
   .telling {
@@ -842,7 +836,7 @@
       grid-column: 2;
     }
     .radhode,
-    .pil {
+    .rad :global(.pil) {
       display: none;
     }
     .rad {

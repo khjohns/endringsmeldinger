@@ -149,7 +149,7 @@ describe('demoruta for brukerforløpet BF-01', () => {
     const forholdet = within(panelet.getByRole('list', { name: 'Kontraktsforhold' }));
     const navn = (l: HTMLElement) => l.querySelector('.navn')?.textContent?.trim();
     expect(forholdet.getAllByRole('listitem').map(navn)).toEqual(['Forholdet']);
-    expect(forholdet.getByText('Utkast')).toBeTruthy();
+    expect(forholdet.getByText('Utkast', { selector: '.merke-utkast' })).toBeTruthy();
     const kravene = within(panelet.getByRole('list', { name: 'Krav' }));
     expect(kravene.getAllByRole('listitem').map(navn)).toEqual([
       'Vederlagsjustering',

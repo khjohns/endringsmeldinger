@@ -1,10 +1,12 @@
 <!--
   Topplinja i Solfar, etter prototypen `docs/design/prototyper/solfar/index.html`: kombinasjonsmerket,
-  prosjektet med pilen til prosjektvelgeren når siden hører til et prosjekt, og brukermenyen
-  (#2966 valg 6, #2967 valg 2). Den er lik på alle sidene med innlogging (#2987).
+  prosjektet med `ArrowLeftRight` til prosjektvelgeren når siden hører til et prosjekt, og
+  brukermenyen (#2966 valg 6, #2967 valg 2). Den er lik på alle sidene med innlogging (#2987,
+  #2992).
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { ArrowLeftRight, ChevronDown } from 'lucide-svelte';
   import { resolve } from '$app/paths';
   import { logout } from '#lib/api/auth.ts';
   import Knapp from '#lib/components/varden/Knapp.svelte';
@@ -17,6 +19,7 @@
     bruker = null,
     prosjekt = null,
     handlinger,
+    toppkant = true,
   }: {
     bruker?: { name?: string; email?: string } | null;
     /**
@@ -26,6 +29,8 @@
     prosjekt?: { navn: string; href?: string | null } | null;
     /** Lenkene som gjelder hele siden, foran brukermenyen. */
     handlinger?: Snippet;
+    /** Den grønne kanten øverst. Skallet i saken har sin egen, over panelet og topplinja. */
+    toppkant?: boolean;
   } = $props();
 
   $effect(() => {
@@ -75,6 +80,7 @@
 
 <svelte:document onclick={klikkUtenfor} onkeydown={escapeTast} />
 
+{#if toppkant}<div class="toppkant" aria-hidden="true"></div>{/if}
 <nav aria-label={TOPPLINJA.merkenavn} onfocusout={fokusUt}>
   <div class="rad">
     <a class="merkenavn" href={resolve('/')}><Solfarsymbol storrelse={26} />{TOPPLINJA.merkenavn}</a
@@ -85,9 +91,7 @@
         <span class="prosjektnavn">{prosjekt.navn}</span><span class="visually-hidden"
           >{TOPPLINJA.byttProsjekt}</span
         >
-        <svg aria-hidden="true" focusable="false" width="15" height="16" viewBox="0 0 16 16">
-          <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" />
-        </svg>
+        <ArrowLeftRight size={16} aria-hidden="true" />
       </a>
     {:else if prosjekt}
       <span class="prosjekt"><span class="prosjektnavn">{prosjekt.navn}</span></span>
@@ -105,9 +109,7 @@
         <span class="initialer">{initialer(brukernavn)}</span>
         <span class="visually-hidden">{TOPPLINJA.brukermenyFor}</span>
         <span class="brukernavn">{brukernavn}</span>
-        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16">
-          <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" />
-        </svg>
+        <ChevronDown size={16} aria-hidden="true" />
       </button>
       <div bind:this={meny} id="brukermeny" class="meny" hidden={!menyAapen}>
         <p class="menynavn">{brukernavn}</p>
@@ -125,6 +127,10 @@
 </nav>
 
 <style>
+  .toppkant {
+    height: 3px;
+    background: var(--brand);
+  }
   nav {
     position: relative;
     z-index: 2;
@@ -141,7 +147,7 @@
     display: flex;
     align-items: center;
     gap: var(--spacing-4);
-    min-height: 68px;
+    min-height: 60px;
   }
   /* Kombinasjonsmerket (system.md, «Merket er Solfar»). */
   .merkenavn {
@@ -173,8 +179,12 @@
     font-weight: 500;
     text-decoration: none;
   }
-  .prosjekt svg {
+  .prosjekt :global(svg),
+  .bruker :global(svg) {
     flex: none;
+  }
+  .prosjekt :global(svg) {
+    color: var(--ink-2);
   }
   .prosjektnavn {
     overflow: hidden;
@@ -220,7 +230,7 @@
   }
   .meny {
     position: absolute;
-    top: 60px;
+    top: calc(100% - 4px);
     right: clamp(20px, 4vw, 72px);
     min-width: 220px;
     padding: var(--spacing-4);
@@ -267,6 +277,11 @@
     .handlinger {
       order: 1;
       flex-basis: 100%;
+    }
+    /* Et langt prosjektnavn krymper med ellipse i stedet for å bryte raden (#2992). */
+    .rad:has(.handlinger) .prosjekt {
+      flex: 1 1 0;
+      max-width: max-content;
     }
   }
   @media (max-width: 760px) {

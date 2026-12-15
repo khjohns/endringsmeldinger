@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { ChevronRight } from 'lucide-svelte';
   import type { Part } from '#kjerne/typer.ts';
   import { PARTEN } from '#kjerne/frosset/brevdeler.ts';
   import Utkaststempel from './Utkaststempel.svelte';
@@ -88,7 +89,9 @@
     </div>
     {#if sendes}
       <details class="brevdata">
-        <summary>{SKJEMA.brevTil(nummer, mottaker)}</summary>
+        <summary
+          ><ChevronRight size={16} aria-hidden="true" />{SKJEMA.brevTil(nummer, mottaker)}</summary
+        >
         <div class="referansetekst">{@render brevdata()}</div>
       </details>
     {/if}
@@ -165,11 +168,33 @@
     color: var(--ink-3);
     margin-top: var(--spacing-2);
   }
+  /* Utvidbart innhold har pila fra ikontabellen, ikke nettleserens merke (system.md,
+     «Navigasjonsikonene», #2992). */
   .brevdata summary {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
     cursor: pointer;
     width: fit-content;
     min-height: 28px;
     color: var(--brand);
+    list-style: none;
+  }
+  .brevdata summary::-webkit-details-marker {
+    display: none;
+  }
+  .brevdata summary :global(svg) {
+    flex: none;
+    margin-left: -3px;
+    transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .brevdata[open] summary :global(svg) {
+    transform: rotate(90deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .brevdata summary :global(svg) {
+      transition: none;
+    }
   }
   .brevdata summary:hover {
     text-decoration: underline;
