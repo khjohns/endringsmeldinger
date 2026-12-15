@@ -76,7 +76,7 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater påberopelse' }));
 
     // #2178 og skissen «Utkastet som brev»: brevets tittel står i arket. På bred skjerm står
-    // stempelet i panelet med sendeknappen, ikke i arket (system.md, drakten, #2946).
+    // stempelet i panelet med sendeknappen, ikke i arket (system.md, `Panelramme`, #2946).
     const skjema = within(screen.getByRole('form'));
     expect(skjema.getByRole('heading', { name: /^Påberopelse av / })).toBeTruthy();
     expect(skjema.getByText('Brev 3 til byggherren')).toBeTruthy();

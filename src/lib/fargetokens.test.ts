@@ -343,7 +343,7 @@ describe('Varden-tokenene i theme.css i skoggrønt', () => {
       '--varden-arbeid',
       '--varden-ramme',
       '--varden-sporrom',
-      '--varden-kravpanel',
+      '--varden-panelbredde',
       '--varden-sportittel',
       '--varden-seksjonshode',
       '--varden-topplinje-innfelt',

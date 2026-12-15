@@ -35,7 +35,7 @@
 
 <style>
   .mangler {
-    margin: var(--spacing-5) var(--seksjon-kant, var(--spacing-6)) 0;
+    margin: var(--spacing-5) 0 0;
   }
   p {
     font-weight: 600;

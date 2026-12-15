@@ -18,7 +18,6 @@
     merking = null,
     nivaa = 2,
     novalidate = false,
-    brevdataFoldet = false,
     visMerke = true,
     sendes = true,
     merke,
@@ -36,7 +35,6 @@
     merking?: string | null;
     nivaa?: 1 | 2;
     novalidate?: boolean;
-    brevdataFoldet?: boolean;
     visMerke?: boolean;
     sendes?: boolean;
     /** Stempelet når brevet ikke sendes herfra, som «Utkast · ikke lagt til». */
@@ -82,15 +80,13 @@
     </div>
     <div class="referanser">
       <div class="referansetekst">
-        {#if sendes && !brevdataFoldet}<span>{SKJEMA.brevTil(nummer, mottaker)}</span>{/if}
         {@render referanse?.()}
-        {#if sendes && !brevdataFoldet}{@render brevdata()}{/if}
       </div>
       {#if leselenke}
         <div class="leselenke">{@render leselenke()}</div>
       {/if}
     </div>
-    {#if sendes && brevdataFoldet}
+    {#if sendes}
       <details class="brevdata">
         <summary>{SKJEMA.brevTil(nummer, mottaker)}</summary>
         <div class="referansetekst">{@render brevdata()}</div>
@@ -103,12 +99,9 @@
 <style>
   .utkast {
     background: var(--surface);
-    border: 1px dashed var(--draft);
-    border-radius: var(--r-kort);
   }
   .utkasthode {
-    padding: var(--spacing-5) var(--spacing-6);
-    border-bottom: var(--rule);
+    padding: 0 0 var(--spacing-4);
   }
   .tittelrad {
     display: grid;
@@ -118,8 +111,14 @@
   }
   .tittel {
     margin: 0;
-    font: 600 20px / 1.3 var(--font-sans);
+    font: 700 24px / 1.3 var(--font-sans);
     overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  @media (min-width: 1181px) {
+    .tittel {
+      font-size: 27px;
+    }
   }
   .saksnummer {
     white-space: nowrap;
@@ -131,28 +130,25 @@
   }
   .referanser {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 0 var(--spacing-4);
+    gap: var(--spacing-2) var(--spacing-4);
     margin-top: var(--spacing-2);
     color: var(--ink-3);
-    font-size: 12px;
+    font-size: 14px;
   }
   .referansetekst {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0 var(--spacing-4);
+    gap: var(--spacing-1) var(--spacing-4);
     min-width: 0;
     overflow-wrap: anywhere;
   }
   .leselenke {
     flex: none;
-    margin-inline-start: auto;
   }
   @media (max-width: 640px) {
-    .referanser {
-      flex-wrap: wrap;
-    }
     .referansetekst {
       width: 100%;
     }
@@ -163,36 +159,6 @@
     .tittel {
       grid-row: 2;
     }
-  }
-
-  :global(.formdrakt) .utkast {
-    border: 0;
-    border-radius: 0;
-  }
-  :global(.formdrakt) .utkasthode {
-    padding: 0 0 var(--spacing-4);
-    border: 0;
-  }
-  :global(.formdrakt) .tittel {
-    font-size: 24px;
-    font-weight: 700;
-    text-wrap: balance;
-  }
-  @media (min-width: 1181px) {
-    :global(.formdrakt) .tittel {
-      font-size: 27px;
-    }
-  }
-  :global(.formdrakt) .referanser {
-    font-size: 14px;
-    flex-wrap: wrap;
-    row-gap: var(--spacing-2);
-  }
-  :global(.formdrakt) .referansetekst {
-    row-gap: var(--spacing-1);
-  }
-  :global(.formdrakt) .leselenke {
-    margin: 0;
   }
   .brevdata {
     font-size: 14px;

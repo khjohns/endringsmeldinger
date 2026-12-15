@@ -60,7 +60,7 @@
   --varden-ramme: calc(2 * var(--varden-ark) + var(--spacing-12));
   /* Rommet mellom tråden og arket på sporsiden, og mellom skjemaet og panelet. */
   --varden-sporrom: clamp(48px, 7vw, 112px);
-  --varden-kravpanel: min(var(--varden-skjemapanel), 35vw);
+  --varden-panelbredde: min(var(--varden-skjemapanel), 35vw);
   /* Sporsiden: linjebredden i overskriften, og høyden på hodet over hver seksjon. */
   --varden-sportittel: 535px;
   --varden-seksjonshode: 60px;

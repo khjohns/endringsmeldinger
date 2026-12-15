@@ -1,13 +1,11 @@
 <!--
-  Rammen om panelet i høyre kolonne i et skjema som blir et brev: stegviseren øverst og, i drakten,
-  utkaststempelet ved den og stiplet kant (system.md, «Utkastet er brevet mens det skrives», og
-  «Krav om vederlagsjustering»). Under 1181 px står stegviseren over arket og stempelet ved
-  tittelen, så panelet har ikke hodet. I drakten (`Formdrakt`) har panelet stempelet i hodet og
-  stiplet kant, og kortet i det står uten egen ramme.
+  Rammen om panelet i høyre kolonne i et skjema som blir et brev: stegviseren og utkaststempelet
+  i hodet, og stiplet kant (system.md, «Utkastet er brevet mens det skrives», og «Krav om
+  vederlagsjustering»). Kortet i panelet står uten egen ramme. Under 1181 px står stegviseren over
+  arket og stempelet ved tittelen, så panelet har ikke hodet.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { iDrakten } from './Formdrakt.svelte';
   import { fokuser } from './mangler';
   import { SMAL, medietreff } from './medie.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
@@ -29,8 +27,6 @@
     merke?: string;
     children: Snippet;
   } = $props();
-  const paaDrakten = iDrakten();
-  const drakt = $derived(paaDrakten());
   const smal = medietreff(SMAL);
 
   /**
@@ -43,14 +39,12 @@
   }
 </script>
 
-<div class="feste" class:fast class:drakt bind:this={element}>
+<div class="feste" class:fast bind:this={element}>
   {#if !smal.treff}
-    {#if drakt}
-      <div class="panelhode">
-        <Utkaststempel tekst={merke} />
-        {#if stegene}<Skjemasteg iHodet />{/if}
-      </div>
-    {:else if stegene}<Skjemasteg />{/if}
+    <div class="panelhode">
+      <Utkaststempel tekst={merke} />
+      {#if stegene}<Skjemasteg iHodet />{/if}
+    </div>
   {/if}
   {@render children()}
 </div>
@@ -63,21 +57,12 @@
     top: var(--spacing-4);
     z-index: 1;
   }
-  /* Dekker stripa over panelet og mellomrommet under stegene, så tidslinja ikke synes der når
-     den ruller under (#2493). Nederst slutter flaten før hjørnene i panelet. */
-  .feste.fast:not(.drakt)::before {
-    content: '';
-    position: absolute;
-    inset: calc(-1 * var(--spacing-4)) 0 var(--r-kort);
-    z-index: -1;
-    background: var(--canvas);
-  }
-  .feste.drakt {
+  .feste {
     background: var(--surface);
     border: 1px dashed var(--draft);
     padding: clamp(16px, 1.8vw, 28px);
   }
-  .feste.drakt > :global(.kort) {
+  .feste > :global(.kort) {
     border: 0;
     border-radius: 0;
     overflow-wrap: anywhere;

@@ -1,6 +1,6 @@
 <!--
   Stegviseren i et skjema som blir et brev: i panelet, eller over arket under 1181 px (#2696). I
-  hodet på panelet i drakten står den uten egen ramme, ved stempelet (`Panelramme`).
+  hodet på panelet står den uten egen ramme, ved stempelet (`Panelramme`).
 -->
 <script lang="ts">
   import Brevsteg from './Brevsteg.svelte';
