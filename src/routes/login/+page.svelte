@@ -13,6 +13,12 @@
 
   const retursti = $derived(page.url.searchParams.get('return_to') || '/');
 
+  const omSolfar = $derived(
+    retursti === '/'
+      ? resolve(OM_SOLFAR_STI)
+      : `${resolve(OM_SOLFAR_STI)}?return_to=${encodeURIComponent(retursti)}`
+  );
+
   let aapner = $state(false);
   // Varselet gjelder bare forsøket som sendte brukeren hit, ikke et senere forsøk.
   let visFeil = $state(page.url.searchParams.has('error'));
@@ -77,7 +83,7 @@
       <p class="visually-hidden" aria-live="polite">{aapner ? 'Åpner Catenda …' : ''}</p>
       <footer>
         <Knapp variant="lenke" iFlukt onclick={() => hjelp?.showModal()}>Trenger du hjelp?</Knapp>
-        <Knapp variant="lenke" iFlukt href={resolve(OM_SOLFAR_STI)}>Om Solfar</Knapp>
+        <Knapp variant="lenke" iFlukt href={omSolfar}>Om Solfar</Knapp>
       </footer>
     </section>
   </main>

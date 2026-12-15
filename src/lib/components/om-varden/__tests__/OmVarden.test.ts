@@ -13,13 +13,23 @@ import Login from '../../../../routes/login/+page.svelte';
 import { load } from '../../../../routes/+layout';
 import { OM_SOLFAR_STI } from '#lib/components/om-varden/sti.ts';
 
-const getSession = vi.hoisted(() => vi.fn());
+const getSession = vi.hoisted(() =>
+  vi.fn(() => Promise.resolve({ id: 'u1', email: 'e', name: 'n' }))
+);
 vi.mock('#lib/api/auth.ts', () => ({ getSession, gaaTilInnlogging: vi.fn() }));
-vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/login') } }));
+const adresse = vi.hoisted(() => ({ url: new URL('http://localhost/login') }));
+vi.mock('$app/state', () => ({
+  page: {
+    get url() {
+      return adresse.url;
+    },
+  },
+}));
 
 afterEach(() => {
   cleanup();
   getSession.mockReset();
+  adresse.url = new URL('http://localhost/login');
 });
 
 describe('siden «Om Solfar»', () => {
@@ -42,6 +52,34 @@ describe('siden «Om Solfar»', () => {
     const data = await load({ url: new URL(`http://localhost${OM_SOLFAR_STI}`) } as never);
     expect(data).toEqual({ user: null });
     expect(getSession).not.toHaveBeenCalled();
+  });
+
+  it('#2965: uten sesjon lenker toppen til innloggingen med returstien siden ble åpnet med (oppdragsgiver 15.12)', async () => {
+    getSession.mockRejectedValue(new Error('401'));
+    adresse.url = new URL('http://localhost/om-solfar?return_to=%2Fp1%2Fsak-1');
+    render(OmVarden);
+    expect(await screen.findByRole('link', { name: 'Til innloggingen' })).toHaveAttribute(
+      'href',
+      '/login?return_to=%2Fp1%2Fsak-1'
+    );
+  });
+
+  it('#2965: uten sesjon og uten retursti lenker toppen til innloggingen alene', async () => {
+    getSession.mockRejectedValue(new Error('401'));
+    adresse.url = new URL('http://localhost/om-solfar');
+    render(OmVarden);
+    expect(await screen.findByRole('link', { name: 'Til innloggingen' })).toHaveAttribute(
+      'href',
+      '/login'
+    );
+  });
+
+  it('#2965: med sesjon har toppen ingen lenke til innloggingen', async () => {
+    getSession.mockResolvedValue({ id: 'u1', email: 'e', name: 'n' });
+    render(OmVarden);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(screen.queryByRole('link', { name: 'Til innloggingen' })).toBeNull();
   });
 
   it('OV-U81: siden sier at innholdet ikke vurderes og hva løsningen viser ved korrespondansen', () => {

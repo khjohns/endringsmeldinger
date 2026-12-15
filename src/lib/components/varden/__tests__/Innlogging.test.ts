@@ -48,6 +48,10 @@ describe('innloggingen', () => {
     ).toBeInTheDocument();
     await fireEvent.click(screen.getByRole('button', { name: 'Logg inn med Catenda' }));
     expect(gaaTilInnlogging).toHaveBeenCalledWith('/p1/sak-1?spor=frist');
+    expect(screen.getByRole('link', { name: 'Om Solfar' })).toHaveAttribute(
+      'href',
+      '/om-solfar?return_to=%2Fp1%2Fsak-1%3Fspor%3Dfrist'
+    );
   });
 
   it('#2965: etter avbrutt innlogging står feilen som varsel, og en ny prøve skjuler den og venter', async () => {

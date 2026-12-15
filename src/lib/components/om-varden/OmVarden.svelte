@@ -1,15 +1,35 @@
 <!--
   Forklaringene av hvordan løsningen virker, som ikke står ved feltene (OV-U81, #1443).
-  Siden leses uten innlogging og henter ingen data (#1452).
+  Siden leses uten innlogging og henter ingen data (#1452). Uten sesjon lenker toppen til
+  innloggingen, med returstien siden ble åpnet med (#2965, oppdragsgiver 15.12).
 -->
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import { page } from '$app/state';
   import { resolve } from '$app/paths';
+  import { getSession } from '#lib/api/auth.ts';
   import Solfarsymbol from '#lib/components/varden/Solfarsymbol.svelte';
+
+  let utenSesjon = $state(false);
+  const tilInnloggingen = $derived.by(() => {
+    const retursti = page.url.searchParams.get('return_to');
+    const innlogging = resolve('/login');
+    return retursti ? `${innlogging}?return_to=${encodeURIComponent(retursti)}` : innlogging;
+  });
+
+  onMount(() => {
+    getSession().then(
+      () => (utenSesjon = false),
+      () => (utenSesjon = true)
+    );
+  });
 </script>
 
 <div class="tema-varden side">
   <header class="topp">
     <a class="merkenavn" href={resolve('/')}><Solfarsymbol storrelse={26} />Solfar</a>
+    <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- stien er løst over -->
+    {#if utenSesjon}<a class="innlogging" href={tilInnloggingen}>Til innloggingen</a>{/if}
   </header>
 
   <main class="ark" aria-labelledby="om-varden-tittel">
@@ -74,6 +94,11 @@
     font-family: var(--font-sans);
   }
   .topp {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    column-gap: var(--spacing-4);
     border-bottom: 1px solid var(--rule-color);
     background: var(--surface);
     padding: 0 var(--spacing-6);
@@ -85,6 +110,15 @@
     letter-spacing: -0.025em;
     color: var(--brand);
     text-decoration: none;
+  }
+  .innlogging {
+    font-size: 14px;
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .innlogging:hover {
+    text-decoration-thickness: 2px;
   }
   .merkenavn:hover {
     text-decoration: underline;
