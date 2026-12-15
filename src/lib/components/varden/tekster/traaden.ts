@@ -46,7 +46,6 @@ const TEKSTENE = haerdet({
   lukkSoek: 'Lukk søket',
   treff: (n: number, totalt: number) => (totalt ? `${n} av ${totalt}` : 'Ingen treff'),
   tilbake: (n: number) => `Tilbake til brev ${n}`,
-  hopp: (n: number) => `Brev ${n} vises til høyre`,
   lesefeil: 'Lesestatusen kunne ikke lagres.',
   proevIgjen: 'Prøv igjen',
   /**

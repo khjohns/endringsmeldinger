@@ -448,6 +448,13 @@ describe('søk og navigasjon i brevtråden (#2561)', () => {
     expect(rad(svar.id)).toHaveAttribute('aria-current', 'true');
     expect(screen.queryByRole('button', { name: 'Tilbake til brev 3' })).toBeNull();
   });
+
+  it('brevet som vises, står som tredje rad uten lenken «Brev 1 vises til høyre», og raden er merket som den som vises (#2971, U-16)', async () => {
+    const { foerste, rad, velger } = await visTraaden();
+    await fireEvent.click(velger(foerste.id));
+    await waitFor(() => expect(rad(foerste.id)).toHaveAttribute('aria-current', 'true'));
+    expect(screen.queryByRole('button', { name: /vises til høyre/ })).toBeNull();
+  });
 });
 
 /**
