@@ -167,7 +167,8 @@ tar tid. Totalentreprenøren taper ingenting, siden anslaget ikke vises.
 **Valget styrer** om svarskjemaet for vederlagskravet får det samme feltet, og om
 godkjenningen i KOE-saken (#818) må bygges om.
 
-Svar:
+Svar: Oppdragsgiver 15.12, ordrett, til spørsmål 3, 4 og 5: «A, A, 5: ja - se issue om dette
+også som gjelder mer generelt». Svaret er A.
 
 ## 4. Samling av kravposter med ulik krevd oppgjørsform
 
@@ -202,4 +203,26 @@ beløp byggherren ikke kan fordele. At slike samlede oppgjør forekommer, er en 
 
 **Valget styrer** hvilke kravposter «Kravene posten gjelder» tilbyr i skjemaet.
 
-Svar:
+Svar: Oppdragsgiver 15.12, ordrett, til spørsmål 3, 4 og 5: «A, A, 5: ja - se issue om dette
+også som gjelder mer generelt». Svaret er A.
+
+## 5. Justerte enhetspriser som oppgjørsform i endringsordren
+
+Stilt 15.12 slik, ordrett: «Skal justerte enhetspriser være en egen oppgjørsform byggherren
+kan velge i endringsordren?» Spørsmålet ble stilt som en mindre avgjørelse uten
+alternativer, etter at kontrollen av kartleggingen av BF-06 fant at ingen post forbyr det,
+og at ingen post gjør det til en fjerde oppgjørsform (punkt 18 og 19 i
+[OV-U115](../../plans/vedtak.md#ov-u115)).
+
+Svar: Oppdragsgiver 15.12, ordrett: «5: ja - se issue om dette også som gjelder mer
+generelt». Issuet er #2714, om byggherrens varsel og krav om justering av enhetsprisene
+etter punkt 34.3.2 og 34.3.3, som avvises i første versjon. Hvordan en endringsordre med
+justerte enhetspriser står til byggherrens varsel etter punkt 34.3.3, er ikke spurt om og
+hører til #2714.
+
+## 6. Første versjon og EO-saken
+
+Stilt 15.12 slik, ordrett: «Skal OV-U127 presiseres slik at EO-saken hører til første versjon
+når den er bygget?»
+
+Svar: ikke besvart.
