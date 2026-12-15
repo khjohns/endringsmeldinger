@@ -113,16 +113,27 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sesjonen og innloggingsforsøket i SQL S
   const varighet = (r: sql.Request, levetid = 8 * TIME, inaktivitet = TIME) =>
     r.input('levetid', sql.Int, levetid / 1000).input('inaktivitet', sql.Int, inaktivitet / 1000);
 
-  /** Flytter opprettelsen og utløpet bakover eller fram, regnet fra basens klokke nå. */
-  async function settTider(token: string, opprettet: number, utloeper: number) {
+  /**
+   * Flytter opprettelsen, utløpet og siste bruk bakover eller fram, regnet fra basens klokke
+   * nå. Siste bruk er som standard den utløpet er regnet fra med standardverdien for
+   * tidsavbruddet, men ikke før opprettelsen.
+   */
+  async function settTider(
+    token: string,
+    opprettet: number,
+    utloeper: number,
+    sistBrukt = Math.max(opprettet, utloeper - INAKTIVITET)
+  ) {
     await base.pool
       .request()
       .input('h', sql.Char(64), hash(token))
       .input('opprettet', sql.Int, opprettet / 1000)
       .input('utloeper', sql.Int, utloeper / 1000)
+      .input('sist_brukt', sql.Int, sistBrukt / 1000)
       .query(
         `UPDATE koe.app_sessions SET created_at = DATEADD(second, @opprettet, SYSUTCDATETIME()),
-                expires_at = DATEADD(second, @utloeper, SYSUTCDATETIME()) WHERE token_hash = @h`
+                expires_at = DATEADD(second, @utloeper, SYSUTCDATETIME()),
+                sist_brukt = DATEADD(second, @sist_brukt, SYSUTCDATETIME()) WHERE token_hash = @h`
       );
   }
 
@@ -178,10 +189,46 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sesjonen og innloggingsforsøket i SQL S
       const foer = await klokke();
       const sesjon = await lesSesjon(kjoeretid.pool, ny.token);
       expect(sesjon?.utloeper.getTime()).toBeLessThanOrEqual(foer.getTime() + 15 * 60_000 + 1000);
-      await settTider(ny.token, -16 * 60_000, 50 * 60_000);
+      await settTider(ny.token, -16 * 60_000, 50 * 60_000, 0);
       expect(await lesSesjon(kjoeretid.pool, ny.token)).not.toBeNull();
-      await settTider(ny.token, -16 * 60_000, -1000);
+      await settTider(ny.token, -16 * 60_000, -1000, 0);
       expect(await lesSesjon(kjoeretid.pool, ny.token)).toBeNull();
+    });
+
+    // Forventet resultat 2 i #1806, tilfellet i #2499: tidsavbruddet settes ned fra 60 til
+    // 15 minutter mens `expires_at` ennå er regnet med 60.
+    it('et kortere tidsavbrudd avviser en sesjon som var ubrukt lenger enn det, selv om utløpet er senere (#2499)', async () => {
+      const ubrukt = await opprettSesjon(kjoeretid.pool, bruker);
+      const brukt = await opprettSesjon(kjoeretid.pool, bruker);
+      await settTider(ubrukt.token, -50 * 60_000, 10 * 60_000, -50 * 60_000);
+      await settTider(brukt.token, -50 * 60_000, 10 * 60_000, -10 * 60_000);
+      vi.stubEnv('KOE_SESJON_INAKTIVITET_MINUTTER', '15');
+      expect(await lesSesjon(kjoeretid.pool, ubrukt.token)).toBeNull();
+      const foer = await klokke();
+      const sesjon = await lesSesjon(kjoeretid.pool, brukt.token);
+      const etter = await klokke();
+      expect(sesjon?.utloeper.getTime()).toBeGreaterThanOrEqual(foer.getTime() + 15 * 60_000);
+      expect(sesjon?.utloeper.getTime()).toBeLessThanOrEqual(etter.getTime() + 15 * 60_000);
+    });
+
+    it('bruken som flytter utløpet, lagrer siste bruk, og opprettelsen setter den (#2499)', async () => {
+      const sistBrukt = async (token: string) =>
+        (
+          await base.pool.request().input('h', sql.Char(64), hash(token)).query<{
+            t: Date;
+            opprettet: Date;
+          }>('SELECT sist_brukt AS t, created_at AS opprettet FROM koe.app_sessions WHERE token_hash = @h')
+        ).recordset[0];
+      const ny = await opprettSesjon(kjoeretid.pool, bruker);
+      const lagret = await sistBrukt(ny.token);
+      expect(lagret.t).toEqual(lagret.opprettet);
+      await settTider(ny.token, -50 * 60_000, 10 * 60_000);
+      const foer = await klokke();
+      await lesSesjon(kjoeretid.pool, ny.token);
+      const etter = await klokke();
+      const brukt = (await sistBrukt(ny.token)).t.getTime();
+      expect(brukt).toBeGreaterThanOrEqual(foer.getTime());
+      expect(brukt).toBeLessThanOrEqual(etter.getTime());
     });
 
     it('med et tidsavbrudd på ett minutt holder jevn bruk sesjonen i live', async () => {

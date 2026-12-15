@@ -278,6 +278,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
     // medlemskap ble gjort inaktivt, som er tomt for et aktivt medlemskap (DL-U8),
     // når innloggingens liste ble hentet, som kalleren oppgir (DL-U9), og når en
     // sesjon eller et innloggingsforsøk utløper, som prosedyren regner ut (#656),
+    // når sesjonen sist ble brukt, som prosedyrene setter (#2499),
     // og når HR-bildet ble hentet, som `koe_api.synkroniser_hr` setter for hele bildet (#831).
     // En kalenderdato fra kontrakten er ikke et tidspunkt (DL-U3 gjelder tidspunktene).
     const DATOER = ['koe.kontraktsfrist.dato'];
@@ -287,6 +288,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
       'koe.app_oauth_attempts.expires_at',
       'koe.app_project_memberships.deactivated_at',
       'koe.app_sessions.expires_at',
+      'koe.app_sessions.sist_brukt',
       'koe.hendelse.tidsstempel',
       'koe.hr_kopi.hentet',
       'koe.jobb.lease_startet',

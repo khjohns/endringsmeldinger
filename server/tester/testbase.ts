@@ -189,6 +189,7 @@ export async function lagOppsett(
           user_id: b.id,
           csrf_token: b.csrf,
           expires_at: { sql: 'DATEADD(hour, 1, SYSUTCDATETIME())' },
+          sist_brukt: { sql: 'SYSUTCDATETIME()' },
         });
       }
     }
