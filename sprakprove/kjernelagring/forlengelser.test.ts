@@ -25,7 +25,7 @@ import {
   type Oppsett,
   type Testbruker,
 } from '../../server/tester/testbase.ts';
-import { basebane, GRENSER, TESTBASE_URL } from './bane.ts';
+import { basebane, GRENSER, SQLSERVER_TILKOBLING } from './bane.ts';
 
 vi.setConfig(GRENSER);
 
@@ -56,7 +56,7 @@ const fristsaken = (dager: number, aksept: boolean, forholdet = 'godkjent'): Han
   ...(aksept ? [{ handling: 'aksept', spor: 'frist', navn: 'A1' }] : []),
 ];
 
-describe.skipIf(!TESTBASE_URL)('fristgrunnlaget for fullmakten i SQL Server', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('fristgrunnlaget for fullmakten i SQL Server', () => {
   let o: Oppsett;
   let avtalt: string;
   let godkjent: string;

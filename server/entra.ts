@@ -20,7 +20,7 @@ import { createHash } from 'node:crypto';
 import { createRemoteJWKSet, jwtVerify, type JWTPayload, type JWTVerifyGetKey } from 'jose';
 
 import { sql, utenKontekst, type Pool } from './datalag.ts';
-import { forkastKropp, hentEksternt, tekst } from './eksternkall.ts';
+import { forkastKropp, tekst } from './eksternkall.ts';
 import { hemmelighetFraMiljoe } from './hemmelighet.ts';
 
 export interface EntraOppsett {
@@ -93,22 +93,20 @@ export class EntraOIDC {
   async byttKode(kode: string, nettleser: string): Promise<string> {
     let svar: Response;
     try {
-      svar = await hentEksternt(
-        `${this.#oppsett.autoritet}/oauth2/v2.0/token`,
-        {
-          method: 'POST',
-          headers: { Accept: 'application/json' },
-          body: new URLSearchParams({
-            client_id: this.#oppsett.klientId,
-            client_secret: this.#oppsett.klienthemmelighet,
-            redirect_uri: this.#oppsett.tilbakekallsadresse,
-            grant_type: 'authorization_code',
-            code: kode,
-            code_verifier: pkceVerifier(nettleser),
-          }),
-        },
-        this.#oppsett.tidsavbruddMs
-      );
+      svar = await fetch(`${this.#oppsett.autoritet}/oauth2/v2.0/token`, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: new URLSearchParams({
+          client_id: this.#oppsett.klientId,
+          client_secret: this.#oppsett.klienthemmelighet,
+          redirect_uri: this.#oppsett.tilbakekallsadresse,
+          grant_type: 'authorization_code',
+          code: kode,
+          code_verifier: pkceVerifier(nettleser),
+        }),
+        redirect: 'manual',
+        signal: AbortSignal.timeout(this.#oppsett.tidsavbruddMs ?? 15_000),
+      });
     } catch {
       throw new EntraUtilgjengelig('Entra svarte ikke');
     }

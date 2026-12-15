@@ -13,7 +13,7 @@ import { korrelasjonsId } from './logg.ts';
  */
 
 import { sql, utenKontekst, type Pool } from './datalag.ts';
-import { forkastKropp, hentEksternt, tekst } from './eksternkall.ts';
+import { forkastKropp, tekst } from './eksternkall.ts';
 import { hemmelighetFraMiljoe } from './hemmelighet.ts';
 
 export interface GraphOppsett {
@@ -71,7 +71,11 @@ export class Graph implements HrKilde {
   async #hent(adresse: string, init: RequestInit): Promise<unknown> {
     let svar: Response;
     try {
-      svar = await hentEksternt(adresse, init, this.#oppsett.tidsavbruddMs);
+      svar = await fetch(adresse, {
+        ...init,
+        redirect: 'manual',
+        signal: AbortSignal.timeout(this.#oppsett.tidsavbruddMs ?? 15_000),
+      });
     } catch {
       throw new GraphUtilgjengelig('Graph svarte ikke');
     }

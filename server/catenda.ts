@@ -17,7 +17,7 @@ import { erObjekt } from '../kjerne/format/skjema.ts';
 import { catendaId, uuidMedBindestreker, type Catenda } from './autorisasjon.ts';
 import type { Medlem } from './medlemskap.ts';
 import { UUID } from './datalag.ts';
-import { forkastKropp, hentEksternt, tekst } from './eksternkall.ts';
+import { forkastKropp, tekst } from './eksternkall.ts';
 import { hemmelighetFraMiljoe } from './hemmelighet.ts';
 
 export const CATENDA = 'https://api.catenda.com';
@@ -200,11 +200,13 @@ async function forespoersel(
   if (endring) merkEndring();
   let svar: Response;
   try {
-    svar = await hentEksternt(
-      adresse,
-      { method: metode, headers: hoder, body: kropp },
-      oppsett.tidsavbruddMs
-    );
+    svar = await fetch(adresse, {
+      method: metode,
+      headers: hoder,
+      body: kropp,
+      redirect: 'manual',
+      signal: AbortSignal.timeout(oppsett.tidsavbruddMs ?? 15_000),
+    });
   } catch (feil) {
     const kode = ((feil as Error)?.cause as { code?: unknown } | undefined)?.code;
     if (endring && !IKKE_SENDT.has(String(kode)))
