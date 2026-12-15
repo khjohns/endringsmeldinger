@@ -37,6 +37,7 @@ import {
   avvikITittelen,
   erInnlegg,
   FORBEHOLDET,
+  FORESPOERSELEN,
   laastMedOppbygning,
   OVERSIKTEN,
   ulikSakIMerkingenOgTittelen,
@@ -902,8 +903,9 @@ function kontrollerBrevteksten(h: Journalrad, brevtekst: Avsnitt[], dokument: Do
 }
 
 function kontrollerPunktet(a: Avsnitt, dokument: Dokument, sett: Set<string>): void {
-  // Bare et krav, et svar og et varsel i et brev med flere varsler (U-6 i BF-37) har punkter;
-  // kjernen skriver ikke punkter for andre elementer (MM-U2, LV-U72).
+  // Bare et krav, et svar, et varsel i et brev med flere varsler (U-6 i BF-37), henvisningen og
+  // forespørselen etter punkt 33.6.2 har punkter; kjernen skriver ikke punkter for andre
+  // elementer (MM-U2, LV-U72).
   if (
     a.punkt !== undefined &&
     !dokument.krav.some((k) => k.id === a.gjelder) &&
@@ -920,10 +922,15 @@ function kontrollerPunktet(a: Avsnitt, dokument: Dokument, sett: Set<string>): v
     !(
       a.punkt === FORBEHOLDET &&
       dokument.utsagn.some((u) => u.id === a.gjelder && u.art === 'henvisning_til_svar')
+    ) &&
+    // U-3 i BF-47: forespørselen etter punkt 33.6.2 og forbeholdet i den.
+    !(
+      (a.punkt === FORESPOERSELEN || a.punkt === FORBEHOLDET) &&
+      dokument.utsagn.some((u) => u.id === a.gjelder && u.art === 'foresporsel')
     )
   )
     throw new Uforstaatt(
-      'et avsnitt i brevteksten har et punkt, men gjelder ikke et krav, et svar, et varsel eller henvisningen'
+      'et avsnitt i brevteksten har et punkt, men gjelder ikke et krav, et svar, et varsel, henvisningen eller forespørselen'
     );
   if (a.punkt !== undefined) {
     if (sett.has(`${a.gjelder}\u0000${a.punkt}`))

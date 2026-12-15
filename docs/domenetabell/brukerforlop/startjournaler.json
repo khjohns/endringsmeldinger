@@ -7862,7 +7862,15 @@
             "brevtekst": [
               {
                 "gjelder": "a76c11fd-0000-4000-8000-000000000014",
-                "laast": "Byggherren ber etter NS 8407 punkt 33.6.2 totalentreprenøren angi og begrunne det antall dager totalentreprenøren krever som fristforlengelse som følge av forholdet i sak KOE-17 («Byggherren ber om antall dager i fristforlengelsen»). Svarer ikke totalentreprenøren, tapes kravet på fristforlengelse. Har totalentreprenøren ikke grunnlag for å beregne kravet, skal totalentreprenøren i stedet begrunne hvorfor grunnlaget ikke foreligger. Byggherren fastholder prinsipalt at varselet om fristforlengelse etter NS 8407 punkt 33.4 i brev K201-KOE-017-02 av 1. oktober 2026 kom for sent, jf. innsigelsen i brev K201-KOE-017-03 av 1. oktober 2026. Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem."
+                "punkt": "foresporsel",
+                "overskrift": "1. Forespørselen",
+                "laast": "1. Forespørselen\n\nByggherren ber etter NS 8407 punkt 33.6.2 totalentreprenøren angi og begrunne det antall dager totalentreprenøren krever som fristforlengelse som følge av forholdet i sak KOE-17 («Byggherren ber om antall dager i fristforlengelsen»). Svarer ikke totalentreprenøren, tapes kravet på fristforlengelse. Har totalentreprenøren ikke grunnlag for å beregne kravet, skal totalentreprenøren i stedet begrunne hvorfor grunnlaget ikke foreligger."
+              },
+              {
+                "gjelder": "a76c11fd-0000-4000-8000-000000000014",
+                "punkt": "forbehold",
+                "overskrift": "2. Forbehold",
+                "laast": "2. Forbehold\n\nByggherren fastholder prinsipalt at varselet om fristforlengelse etter NS 8407 punkt 33.4 i brev K201-KOE-017-02 av 1. oktober 2026 kom for sent, jf. innsigelsen i brev K201-KOE-017-03 av 1. oktober 2026. Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem."
               }
             ],
             "brevtittel": "Forespørsel om spesifisert krav i sak KOE-17",
