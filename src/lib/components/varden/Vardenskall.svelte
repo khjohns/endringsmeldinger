@@ -422,6 +422,7 @@
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
     padding-left: var(--spacing-3);
     border-left: var(--rule);
   }
