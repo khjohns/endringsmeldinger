@@ -183,7 +183,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(lenke.getAttribute('href')).toBe('/demo/BF-05');
   });
 
-  it('topplinja har stien Varden › prosjektet › saken og den innloggede med initialene, ikke rollen (prototypen grunnlagsoversikt.html, oppdragsgiver 06.11)', async () => {
+  it('topplinja har stien Solfar › prosjektet › saken og den innloggede med initialene, ikke rollen (prototypen grunnlagsoversikt.html, oppdragsgiver 06.11)', async () => {
     const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
     const kjernesak = lagKjernesak({
       sakId: demosak.sakId,
@@ -202,7 +202,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     });
 
     const sti = await screen.findByRole('navigation', { name: 'Du er her' });
-    expect(within(sti).getByRole('link', { name: 'Varden' }).getAttribute('href')).toBe('/');
+    expect(within(sti).getByRole('link', { name: 'Solfar' }).getAttribute('href')).toBe('/');
     expect(within(sti).getByRole('link', { name: 'Skolebygg Nord' }).getAttribute('href')).toBe(
       '/demo'
     );
