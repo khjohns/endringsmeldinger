@@ -134,7 +134,7 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   - **Avsenderen** står nederst på den tonede flaten `--surface-inset`, med organisasjonen,
     kontraktens forkortelse fra brevmerkingen og kontraktsformen («K201 · Totalentreprise NS
     8407»), og «Solfar · eksperimentell visning» under på samme flate uten strek. Prosjektet står
-    bare der når topplinja ikke har det (#2994).
+    i topplinja og ikke i avsenderen (#2994).
   - **Skillelinjene** er bare disse: inntrukket (`--rule-subtle`, 20 px inn) under saken og før
     partene, over hele bredden før avsenderen, og loddrett mot arbeidsflaten. Ellers skiller luft.
 

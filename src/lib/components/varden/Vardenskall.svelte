@@ -83,8 +83,8 @@
   const mellombred = medietreff('(min-width: 1181px) and (max-width: 1899px)', () => bred);
   const panelInne = $derived(bred && mellombred.treff);
 
-  // Avsenderen nederst har kontraktsformen når kontrakten ikke står over (panel B), og prosjektet
-  // bare når topplinja ikke har det (#2994).
+  // Avsenderen nederst har kontraktsformen når kontrakten ikke står over (panel B). Prosjektet står
+  // i topplinja, ikke her (#2994).
   const fotlinjer = $derived(kontrakt ?? kontraktFraProsjektet());
 </script>
 
@@ -95,9 +95,9 @@
   <!-- Topplinja og arbeidet deler kanten (system.md, «Én venstreakse i arbeidet»). -->
   <header class="topp">
     <Topplinje {bruker} {prosjekt} toppkant={false} />
-    {#if panelInne && (sakstittel || saksliste || sporrad)}
+    {#if panelInne && (sakstittel || saksliste || catenda || sporrad)}
       <div class="saksrader">
-        {#if sakstittel || saksliste}
+        {#if sakstittel || saksliste || catenda}
           <div class="sakslinje">
             {#if saksliste}<TilSakslisten href={saksliste} />{/if}
             <!-- Der panelet er felt inn, er sakens tittel overskriften for siden, som i omslaget. -->
@@ -134,9 +134,6 @@
           <div class="logo" style:background-image={`url("${osloLogo}")`} aria-hidden="true"></div>
           <p>
             <span class="kommune">{SAKEN.kommune}</span><span class="foretak">{SAKEN.foretak}</span>
-            {#if !visKontrakten && !prosjekt && fotlinjer.prosjekt}<span class="prosjekt"
-                >{fotlinjer.prosjekt}</span
-              >{/if}
             {#if !visKontrakten && (kontraktsforkortelse || fotlinjer.kontraktsform)}<span
                 class="kontraktsform"
                 >{#if kontraktsforkortelse}{kontraktsforkortelse}{/if}{#if kontraktsforkortelse && fotlinjer.kontraktsform}<span
@@ -243,10 +240,6 @@
   }
   .foretak {
     color: var(--ink-2);
-  }
-  .prosjekt {
-    margin-top: var(--spacing-1);
-    color: var(--ink-3);
   }
   .kontraktsform {
     color: var(--ink-4);

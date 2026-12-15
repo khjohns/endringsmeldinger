@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { lagDemosak } from '#lib/kjernesak/demosak.ts';
@@ -220,6 +220,42 @@ describe('Varden med brukerforløpet BF-01', () => {
       nySak: createRawSnippet(() => ({ render: () => '<h1>Nytt krav om endringsordre</h1>' })),
     });
     expect(screen.queryByRole('link', { name: /Catenda/ })).toBeNull();
+  });
+
+  it('#2994: der panelet er felt inn (1181–1899 px), står Catenda én gang, til høyre i raden med sakens nummer og tittel, og ikke i topplinja', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q === '(min-width: 1181px) and (max-width: 1899px)',
+      media: q,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'TE');
+    const medLenke: typeof demosak.hent = async (...a) => ({
+      ...(await demosak.hent(...a)),
+      catenda_lenke: 'https://catenda.example/saken',
+    });
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part: 'TE',
+      hent: medLenke,
+      send: demosak.send,
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, saksliste: '/demo' });
+    const tittel = await screen.findByRole('heading', { level: 1, name: BF.tittel });
+    const lenker = screen.getAllByRole('link', { name: /Catenda/ });
+    expect(lenker).toHaveLength(1);
+    expect(lenker[0].closest('.sakslinje')).toBe(tittel.closest('.sakslinje'));
+    expect(
+      tittel.compareDocumentPosition(lenker[0]) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      within(screen.getByRole('navigation', { name: 'Solfar' })).queryByRole('link', {
+        name: /Catenda/,
+      })
+    ).toBeNull();
+    vi.unstubAllGlobals();
   });
 
   const aapneSaken = async (prosjekter: string | null) => {
