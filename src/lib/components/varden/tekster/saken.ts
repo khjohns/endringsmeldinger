@@ -10,7 +10,6 @@ export const BREVUTKAST = haerdet({
 });
 
 export const SAKEN = haerdet({
-  nav: 'Saken',
   kontraktsforhold: 'Kontraktsforhold',
   krav: 'Krav',
   utkast: 'Utkast',
@@ -24,8 +23,9 @@ export const SAKEN = haerdet({
   byggherre: 'Byggherre',
   entreprenoer: 'Totalentreprenør',
   opprettet: 'Opprettet',
-  merkenavn: 'Solfar',
-  stien: 'Du er her',
+  /** Lenken over sakstittelen til sakslisten i prosjektet (#2987 valg 3). */
+  saker: 'Saker',
+  sakerForSkjermleseren: ', til sakslisten i prosjektet',
   laster: 'Laster saken …',
   lastefeil: 'Saken kunne ikke hentes',
   lastefeilUgyldig: (medSakslisten: boolean) =>

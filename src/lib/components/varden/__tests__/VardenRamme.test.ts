@@ -165,7 +165,7 @@ describe('Varden med brukerforløpet BF-01', () => {
       expect(lenker).toHaveLength(antall);
       for (const l of lenker) {
         expect(l.getAttribute('href')).toBe('/demo/ny');
-        expect(l.closest('.topplinje')).not.toBeNull();
+        expect(l.closest('nav[aria-label="Solfar"]')).not.toBeNull();
       }
     }
   );
@@ -183,7 +183,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(lenke.getAttribute('href')).toBe('/demo/BF-05');
   });
 
-  it('topplinja har stien Solfar › prosjektet › saken og den innloggede med initialene, ikke rollen (prototypen grunnlagsoversikt.html, oppdragsgiver 06.11)', async () => {
+  const aapneSaken = async (prosjekter: string | null) => {
     const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
     const kjernesak = lagKjernesak({
       sakId: demosak.sakId,
@@ -196,24 +196,37 @@ describe('Varden med brukerforløpet BF-01', () => {
     render(Vardensak, {
       kjernesak,
       kontrakt: { prosjekt: 'Skolebygg Nord' },
-      prosjekter: '/',
+      prosjekter,
       saksliste: '/demo',
       bruker: { name: 'Kari Nordmann' },
     });
+    return within(await screen.findByRole('navigation', { name: 'Solfar' }));
+  };
 
-    const sti = await screen.findByRole('navigation', { name: 'Du er her' });
-    expect(within(sti).getByRole('link', { name: 'Solfar' }).getAttribute('href')).toBe('/');
-    expect(within(sti).getByRole('link', { name: 'Skolebygg Nord' }).getAttribute('href')).toBe(
-      '/demo'
-    );
+  it('#2987: topplinja i saken er den fra sakslisten, med merket, prosjektet til prosjektvelgeren og brukermenyen, uten stien med «/» (issuet, resultat 1 og 2)', async () => {
+    const topplinja = await aapneSaken('/');
+    expect(topplinja.getByRole('link', { name: 'Solfar' }).getAttribute('href')).toBe('/');
     expect(
-      within(sti)
-        .getByText(/^KOE-\d+$/)
-        .getAttribute('aria-current')
-    ).toBe('page');
-    expect(screen.getByText('KN')).toBeTruthy();
-    expect(screen.getByText('Kari Nordmann')).toBeTruthy();
+      topplinja.getByRole('link', { name: 'Skolebygg Nord, bytt prosjekt' }).getAttribute('href')
+    ).toBe('/');
+    expect(topplinja.getByRole('button', { name: /Brukermeny for Kari Nordmann/ })).toBeTruthy();
+    expect(screen.queryByRole('navigation', { name: 'Du er her' })).toBeNull();
+    expect(document.body.textContent).not.toMatch(/ \/ /);
     expect(screen.queryByText(/^Du er /)).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Kopier lenke' })).toBeNull();
+  });
+
+  it('#2987: med ett prosjekt står prosjektnavnet i saken uten lenke og uten pil (issuet, valg 2)', async () => {
+    const topplinja = await aapneSaken(null);
+    expect(topplinja.getByText('Skolebygg Nord').closest('a')).toBeNull();
+    expect(topplinja.queryByRole('link', { name: /bytt prosjekt/ })).toBeNull();
+    expect(topplinja.getAllByRole('link').map((l) => l.textContent?.trim())).toEqual(['Solfar']);
+  });
+
+  it('#2987: lenken «Saker» står over sakstittelen og går til sakslisten, med et navn som sier det (issuet, valg 3 og resultat 3)', async () => {
+    await aapneSaken('/');
+    const saker = screen.getByRole('link', { name: 'Saker, til sakslisten i prosjektet' });
+    expect(saker.getAttribute('href')).toBe('/demo');
+    const tittel = screen.getByRole('heading', { level: 1 });
+    expect(saker.compareDocumentPosition(tittel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

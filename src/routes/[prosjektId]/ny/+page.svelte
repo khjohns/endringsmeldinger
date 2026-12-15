@@ -78,7 +78,7 @@
   <Vardensak
     {kjernesak}
     saksliste={resolve('/[prosjektId]', { prosjektId })}
-    prosjekter={resolve('/')}
+    prosjekter={page.data.flereProsjekter ? resolve('/') : null}
     bruker={page.data.user}
   >
     {#snippet nySak(onpanel)}

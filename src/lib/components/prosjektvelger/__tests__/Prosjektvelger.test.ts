@@ -270,3 +270,29 @@ describe('sist åpnet fra prosjektet', () => {
     expect(localStorage.length).toBe(0);
   });
 });
+
+describe('prosjektnavnet i topplinja etter antallet prosjekter (#2987 valg 2)', () => {
+  const kjorLoad = () =>
+    prosjektLoad({
+      params: { prosjektId: 'p-fjord' },
+      parent: async () => ({ user: INGRID }),
+    } as unknown as Parameters<typeof prosjektLoad>[0]) as Promise<{ flereProsjekter: boolean }>;
+
+  it('#2987: med ett prosjekt er det ikke flere prosjekter å bytte til', async () => {
+    getProject.mockResolvedValueOnce(SJU[0]);
+    listProjects.mockResolvedValueOnce([SJU[0]]);
+    expect((await kjorLoad()).flereProsjekter).toBe(false);
+  });
+
+  it('#2987: med to prosjekter er det et prosjekt å bytte til', async () => {
+    getProject.mockResolvedValueOnce(SJU[0]);
+    listProjects.mockResolvedValueOnce(SJU.slice(0, 2));
+    expect((await kjorLoad()).flereProsjekter).toBe(true);
+  });
+
+  it('#2987: når listen ikke kan hentes, står lenken til prosjektvelgeren', async () => {
+    getProject.mockResolvedValueOnce(SJU[0]);
+    listProjects.mockRejectedValueOnce(new Error('nett'));
+    expect((await kjorLoad()).flereProsjekter).toBe(true);
+  });
+});

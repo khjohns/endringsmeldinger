@@ -48,6 +48,7 @@ export * from './saken';
 export * from './korrespondansen';
 export * from './nysak';
 export * from './saksliste';
+export * from './topplinja';
 export * from './kravskjema';
 export { VEDERLAGSVARSEL } from './vederlagsvarsel';
 export { FRISTKRAV } from './fristkrav';

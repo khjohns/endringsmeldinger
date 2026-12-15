@@ -1,24 +1,36 @@
 <!--
   Topplinja i Solfar, etter prototypen `docs/design/prototyper/solfar/index.html`: kombinasjonsmerket,
   prosjektet med pilen til prosjektvelgeren når siden hører til et prosjekt, og brukermenyen
-  (#2966 valg 6, #2967 valg 2).
+  (#2966 valg 6, #2967 valg 2). Den er lik på alle sidene med innlogging (#2987).
 -->
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import { resolve } from '$app/paths';
   import { logout } from '#lib/api/auth.ts';
   import Knapp from '#lib/components/varden/Knapp.svelte';
   import Solfarsymbol from '#lib/components/varden/Solfarsymbol.svelte';
   import { OM_SOLFAR_STI } from '#lib/components/om-varden/sti.ts';
-  import { initialer } from '#lib/components/varden/tekster/index.ts';
+  import { initialer, TOPPLINJA } from '#lib/components/varden/tekster/index.ts';
+  import { meldInnBrukermenyen } from './brukermenyen.svelte.ts';
 
   let {
     bruker = null,
     prosjekt = null,
+    handlinger,
   }: {
     bruker?: { name?: string; email?: string } | null;
-    /** Prosjektet siden hører til. Lenken går til prosjektvelgeren. */
-    prosjekt?: { navn: string; href: string } | null;
+    /**
+     * Prosjektet siden hører til. Lenken går til prosjektvelgeren. Uten lenke, når brukeren har
+     * ett prosjekt, står navnet uten pil (#2987 valg 2).
+     */
+    prosjekt?: { navn: string; href?: string | null } | null;
+    /** Lenkene som gjelder hele siden, foran brukermenyen. */
+    handlinger?: Snippet;
   } = $props();
+
+  $effect(() => {
+    if (bruker) return meldInnBrukermenyen();
+  });
 
   let menyAapen = $state(false);
   let loggerUt = $state(false);
@@ -55,7 +67,7 @@
     try {
       await logout();
     } catch {
-      utloggingsfeil = 'Kunne ikke logge ut. Prøv igjen.';
+      utloggingsfeil = TOPPLINJA.utloggingsfeil;
       loggerUt = false;
     }
   }
@@ -63,19 +75,22 @@
 
 <svelte:document onclick={klikkUtenfor} onkeydown={escapeTast} />
 
-<nav aria-label="Solfar" onfocusout={fokusUt}>
-  <a class="merkenavn" href={resolve('/')}><Solfarsymbol storrelse={26} />Solfar</a>
-  {#if prosjekt}
+<nav aria-label={TOPPLINJA.merkenavn} onfocusout={fokusUt}>
+  <a class="merkenavn" href={resolve('/')}><Solfarsymbol storrelse={26} />{TOPPLINJA.merkenavn}</a>
+  {#if prosjekt?.href}
     <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
     <a class="prosjekt" href={prosjekt.href}>
       <span class="prosjektnavn">{prosjekt.navn}</span><span class="visually-hidden"
-        >, bytt prosjekt</span
+        >{TOPPLINJA.byttProsjekt}</span
       >
       <svg aria-hidden="true" focusable="false" width="15" height="16" viewBox="0 0 16 16">
         <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" />
       </svg>
     </a>
+  {:else if prosjekt}
+    <span class="prosjekt"><span class="prosjektnavn">{prosjekt.navn}</span></span>
   {/if}
+  {#if handlinger}<div class="handlinger">{@render handlinger()}</div>{/if}
   {#if bruker}
     <button
       bind:this={menyknapp}
@@ -86,7 +101,7 @@
       onclick={() => (menyAapen = !menyAapen)}
     >
       <span class="initialer">{initialer(brukernavn)}</span>
-      <span class="visually-hidden">Brukermeny for</span>
+      <span class="visually-hidden">{TOPPLINJA.brukermenyFor}</span>
       <span class="brukernavn">{brukernavn}</span>
       <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16">
         <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" />
@@ -94,10 +109,10 @@
     </button>
     <div bind:this={meny} id="brukermeny" class="meny" hidden={!menyAapen}>
       <p class="menynavn">{brukernavn}</p>
-      <p class="kilde">Logget inn med Catenda</p>
+      <p class="kilde">{TOPPLINJA.kilde}</p>
       <div class="menyvalg">
-        <Knapp variant="lenke" iFlukt href={resolve(OM_SOLFAR_STI)}>Om Solfar</Knapp>
-        <Knapp variant="lenke" iFlukt opptatt={loggerUt} onclick={loggUt}>Logg ut</Knapp>
+        <Knapp variant="lenke" iFlukt href={resolve(OM_SOLFAR_STI)}>{TOPPLINJA.omSolfar}</Knapp>
+        <Knapp variant="lenke" iFlukt opptatt={loggerUt} onclick={loggUt}>{TOPPLINJA.loggUt}</Knapp>
       </div>
       {#if utloggingsfeil}<p class="feil" role="alert">{utloggingsfeil}</p>{/if}
     </div>
@@ -111,8 +126,10 @@
     display: flex;
     align-items: center;
     gap: var(--spacing-4);
-    height: 68px;
-    padding: 0 clamp(20px, 4vw, 72px);
+    min-height: 68px;
+    /* I saken følger kanten arbeidet under, så merket står over overskriftene (system.md, «Én
+       venstreakse i arbeidet»). */
+    padding: 0 var(--topplinje-kant, clamp(20px, 4vw, 72px));
     background: var(--surface);
     border-bottom: var(--rule);
     font-size: 15px;
@@ -156,9 +173,16 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .prosjekt:hover .prosjektnavn {
+  a.prosjekt:hover .prosjektnavn {
     text-decoration: underline;
     text-underline-offset: 4px;
+  }
+  .handlinger {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--spacing-6);
+    font-size: 14px;
   }
   .bruker {
     display: flex;
@@ -233,6 +257,14 @@
       padding-left: var(--spacing-3);
       font-size: 14px;
     }
+    nav:has(.handlinger) {
+      flex-wrap: wrap;
+      padding-block: var(--spacing-2);
+    }
+    .handlinger {
+      order: 1;
+      flex-basis: 100%;
+    }
     .brukernavn {
       position: absolute;
       width: 1px;
@@ -245,8 +277,8 @@
   @media (max-width: 600px) {
     nav {
       gap: var(--spacing-3);
-      height: 58px;
-      padding: 0 var(--spacing-4);
+      min-height: 58px;
+      padding: 0 var(--topplinje-kant, var(--spacing-4));
     }
     .merkenavn {
       font-size: 18px;

@@ -56,8 +56,11 @@
     sakslenke: (sakId: string) => string;
     /** Lenken til skjemaet for ny sak (#1481). */
     nyttKrav: string;
-    /** Lenken til prosjektvelgeren, fra prosjektnavnet i topplinja (#2967 valg 2). */
-    prosjekter: string;
+    /**
+     * Lenken til prosjektvelgeren, fra prosjektnavnet i topplinja (#2967 valg 2). Uten den, når
+     * brukeren har ett prosjekt, står navnet uten pil (#2987 valg 2).
+     */
+    prosjekter?: string | null;
     /** Den innloggede, i brukermenyen. */
     bruker?: { name?: string; email?: string } | null;
     /**

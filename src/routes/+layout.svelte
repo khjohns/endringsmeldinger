@@ -3,8 +3,8 @@
   import '#lib/components/kontraktsbord/theme.css';
   import '../app.css';
   import '#lib/components/varden/skjemaelementer.css';
-  import { page } from '$app/state';
   import { logout } from '#lib/api/auth.ts';
+  import { brukermenyen } from '#lib/components/toppen/brukermenyen.svelte.ts';
   let { children, data } = $props();
   let logoutError = $state('');
   let loggingOut = $state(false);
@@ -21,9 +21,8 @@
 
 <Tooltip.Provider delayDuration={300}>
   {@render children()}
-  <!-- Prosjektvelgeren og sakslisten har utloggingen i brukermenyen i topplinja (#2966, #2967),
-       men feilsiden har ikke topplinja. -->
-  {#if data.user && (page.error || (page.route.id !== '/' && page.route.id !== '/[prosjektId]'))}
+  <!-- Utloggingen står i brukermenyen i topplinja (#2966), og her bare på sidene uten den. -->
+  {#if data.user && !brukermenyen.vises}
     <div class="session-control">
       {#if logoutError}<span role="alert">{logoutError}</span>{/if}
       <button onclick={signOut} disabled={loggingOut}>Logg ut</button>
