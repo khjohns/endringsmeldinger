@@ -3,6 +3,7 @@
    * Et brukerforløp i Varden (#1330, #1331), fra kontrollpunktet i `?punkt=`, ellers fra
    * det første. Ingenting sendes; journalen ligger i minnet.
    */
+  import Varseldemo from './Varseldemo.svelte';
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
@@ -27,6 +28,9 @@
 {#if forloep && punkt}
   {#key forloep.id + ':' + punkt}
     <Demoforloep
+      Skjema={forloep.id === 'BF-05' && page.url.searchParams.has('varsler')
+        ? Varseldemo
+        : undefined}
       {forloep}
       {punkt}
       panel={!brukertest}

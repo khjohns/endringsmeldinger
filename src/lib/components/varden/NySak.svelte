@@ -78,10 +78,20 @@
     onavbrutt,
     onendret,
     onpanel,
+    tillegg,
     saken = null,
   }: {
     /** ID-en saken får (`NySak.sakId`). Ikke med `saken`, og heller ikke de tre under. */
     sakId?: string;
+    /** Utprøving i demoruta. Tillegget har egen brevkontroll og lokal sending. */
+    tillegg?: {
+      felt: import('svelte').Snippet<[Forholdsvalg | null]>;
+      linjer: { lag: string; tekst: string }[];
+      gyldig: () => boolean;
+      kontroll: import('svelte').Snippet<
+        [Omit<TilBrevkontrollen, 'virkninger'>, Utfylling, () => void]
+      >;
+    };
     send?: SendNySak;
     /** Koden saken vil få og kontraktsforkortelsen, lest før brevet vises (LV-U46). */
     hentMerking?: () => Promise<Saksmerking>;
@@ -232,6 +242,7 @@
   }
 
   async function seBrevet() {
+    if (tillegg && !tillegg.gyldig()) return;
     const ny: Record<string, string> = {};
     if (!forhold) ny.forhold = NYSAK.velgForholdet;
     if (!saken && !tittel.trim()) ny.tittel = NYSAK.skrivTittelen;
@@ -402,7 +413,9 @@
   const synligeFeil = $derived(FELTENE.filter((f) => feil[f] && vises(f)));
 </script>
 
-{#if kontroll && valgt}
+{#if kontroll && valgt && tillegg}
+  {@render tillegg.kontroll(kontroll, utfylling(), () => (kontroll = null))}
+{:else if kontroll && valgt}
   <Brevkontroll
     kjernesak={sending}
     gjenopptar={!!startForsok}
@@ -580,6 +593,7 @@
             feil={feil.vedlegg ?? null}
           />
 
+          {@render tillegg?.felt(forhold)}
           {#if feil.kjernen}<p class="feil" id={id('kjernen')}>{feil.kjernen}</p>{/if}
 
           <div class="handlinger">
@@ -598,7 +612,7 @@
         <Hovedlinjer
           tittel={NYSAK.panel}
           tom={NYSAK.panelTom}
-          {linjer}
+          linjer={tillegg ? [...linjer, ...tillegg.linjer] : linjer}
           alternativer={false}
           handling={sendeknapp}
         />
@@ -617,7 +631,13 @@
 
 {#snippet sendeknapp()}
   <Knapp variant="primaer" onclick={seBrevet}>{NYSAK.seBrevet}</Knapp>
-  <p class="sendes-til">{saken ? NYSAK.iSaken.sendesTil : NYSAK.sendesTil}</p>
+  <p class="sendes-til">
+    {tillegg
+      ? 'Brukerprøve · Ingenting sendes eller lagres.'
+      : saken
+        ? NYSAK.iSaken.sendesTil
+        : NYSAK.sendesTil}
+  </p>
 {/snippet}
 
 <style>
