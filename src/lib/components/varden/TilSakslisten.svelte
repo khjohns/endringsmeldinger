@@ -19,7 +19,8 @@
     flex: none;
     align-items: center;
     gap: var(--spacing-1);
-    min-height: 32px;
+    min-height: 44px;
+    /* Pila har luft i ikonet, så streken står på aksen med teksten under. */
     margin-left: -4px;
     color: var(--ink-2);
     font-size: 14px;

@@ -2203,6 +2203,7 @@
   .topplenke {
     color: var(--ink);
     font-weight: 500;
+    white-space: nowrap;
     text-decoration: underline;
     text-underline-offset: 3px;
   }

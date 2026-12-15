@@ -415,7 +415,6 @@
     align-items: center;
     gap: var(--spacing-3);
     min-width: 0;
-    padding-block: var(--spacing-2);
   }
   .sakslinje .kode {
     flex: none;

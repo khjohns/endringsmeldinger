@@ -76,57 +76,59 @@
 <svelte:document onclick={klikkUtenfor} onkeydown={escapeTast} />
 
 <nav aria-label={TOPPLINJA.merkenavn} onfocusout={fokusUt}>
-  <a class="merkenavn" href={resolve('/')}><Solfarsymbol storrelse={26} />{TOPPLINJA.merkenavn}</a>
-  {#if prosjekt?.href}
-    <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
-    <a class="prosjekt" href={prosjekt.href}>
-      <span class="prosjektnavn">{prosjekt.navn}</span><span class="visually-hidden"
-        >{TOPPLINJA.byttProsjekt}</span
-      >
-      <svg aria-hidden="true" focusable="false" width="15" height="16" viewBox="0 0 16 16">
-        <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" />
-      </svg>
-    </a>
-  {:else if prosjekt}
-    <span class="prosjekt"><span class="prosjektnavn">{prosjekt.navn}</span></span>
-  {/if}
-  {#if handlinger}<div class="handlinger">{@render handlinger()}</div>{/if}
-  {#if bruker}
-    <button
-      bind:this={menyknapp}
-      class="bruker"
-      type="button"
-      aria-expanded={menyAapen}
-      aria-controls="brukermeny"
-      onclick={() => (menyAapen = !menyAapen)}
+  <div class="rad">
+    <a class="merkenavn" href={resolve('/')}><Solfarsymbol storrelse={26} />{TOPPLINJA.merkenavn}</a
     >
-      <span class="initialer">{initialer(brukernavn)}</span>
-      <span class="visually-hidden">{TOPPLINJA.brukermenyFor}</span>
-      <span class="brukernavn">{brukernavn}</span>
-      <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16">
-        <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" />
-      </svg>
-    </button>
-    <div bind:this={meny} id="brukermeny" class="meny" hidden={!menyAapen}>
-      <p class="menynavn">{brukernavn}</p>
-      <p class="kilde">{TOPPLINJA.kilde}</p>
-      <div class="menyvalg">
-        <Knapp variant="lenke" iFlukt href={resolve(OM_SOLFAR_STI)}>{TOPPLINJA.omSolfar}</Knapp>
-        <Knapp variant="lenke" iFlukt opptatt={loggerUt} onclick={loggUt}>{TOPPLINJA.loggUt}</Knapp>
+    {#if prosjekt?.href}
+      <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
+      <a class="prosjekt" href={prosjekt.href}>
+        <span class="prosjektnavn">{prosjekt.navn}</span><span class="visually-hidden"
+          >{TOPPLINJA.byttProsjekt}</span
+        >
+        <svg aria-hidden="true" focusable="false" width="15" height="16" viewBox="0 0 16 16">
+          <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+      </a>
+    {:else if prosjekt}
+      <span class="prosjekt"><span class="prosjektnavn">{prosjekt.navn}</span></span>
+    {/if}
+    {#if handlinger}<div class="handlinger">{@render handlinger()}</div>{/if}
+    {#if bruker}
+      <button
+        bind:this={menyknapp}
+        class="bruker"
+        type="button"
+        aria-expanded={menyAapen}
+        aria-controls="brukermeny"
+        onclick={() => (menyAapen = !menyAapen)}
+      >
+        <span class="initialer">{initialer(brukernavn)}</span>
+        <span class="visually-hidden">{TOPPLINJA.brukermenyFor}</span>
+        <span class="brukernavn">{brukernavn}</span>
+        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16">
+          <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+      </button>
+      <div bind:this={meny} id="brukermeny" class="meny" hidden={!menyAapen}>
+        <p class="menynavn">{brukernavn}</p>
+        <p class="kilde">{TOPPLINJA.kilde}</p>
+        <div class="menyvalg">
+          <Knapp variant="lenke" iFlukt href={resolve(OM_SOLFAR_STI)}>{TOPPLINJA.omSolfar}</Knapp>
+          <Knapp variant="lenke" iFlukt opptatt={loggerUt} onclick={loggUt}
+            >{TOPPLINJA.loggUt}</Knapp
+          >
+        </div>
+        {#if utloggingsfeil}<p class="feil" role="alert">{utloggingsfeil}</p>{/if}
       </div>
-      {#if utloggingsfeil}<p class="feil" role="alert">{utloggingsfeil}</p>{/if}
-    </div>
-  {/if}
+    {/if}
+  </div>
 </nav>
 
 <style>
   nav {
     position: relative;
     z-index: 2;
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-4);
-    min-height: 68px;
+    container: topplinja / inline-size;
     /* I saken følger kanten arbeidet under, så merket står over overskriftene (system.md, «Én
        venstreakse i arbeidet»). */
     padding: 0 var(--topplinje-kant, clamp(20px, 4vw, 72px));
@@ -134,6 +136,12 @@
     border-bottom: var(--rule);
     font-size: 15px;
     line-height: 1.5;
+  }
+  .rad {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    min-height: 68px;
   }
   /* Kombinasjonsmerket (system.md, «Merket er Solfar»). */
   .merkenavn {
@@ -250,20 +258,23 @@
     font-size: 14px;
   }
 
-  @media (max-width: 760px) {
-    .prosjekt {
-      gap: 5px;
-      margin-left: 0;
-      padding-left: var(--spacing-3);
-      font-size: 14px;
-    }
-    nav:has(.handlinger) {
+  /* Handlingene får en egen rad når de ikke får plass ved prosjektet og brukermenyen. */
+  @container topplinja (max-width: 960px) {
+    .rad:has(.handlinger) {
       flex-wrap: wrap;
       padding-block: var(--spacing-2);
     }
     .handlinger {
       order: 1;
       flex-basis: 100%;
+    }
+  }
+  @media (max-width: 760px) {
+    .prosjekt {
+      gap: 5px;
+      margin-left: 0;
+      padding-left: var(--spacing-3);
+      font-size: 14px;
     }
     .brukernavn {
       position: absolute;
@@ -276,9 +287,11 @@
   }
   @media (max-width: 600px) {
     nav {
+      padding: 0 var(--topplinje-kant, var(--spacing-4));
+    }
+    .rad {
       gap: var(--spacing-3);
       min-height: 58px;
-      padding: 0 var(--topplinje-kant, var(--spacing-4));
     }
     .merkenavn {
       font-size: 18px;
