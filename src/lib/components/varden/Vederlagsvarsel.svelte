@@ -213,15 +213,6 @@
   {/if}
 {/snippet}
 
-{#snippet fjernknapp(r: Varselrad)}
-  <Knapp
-    variant="lenke"
-    iFlukt
-    aria-label={VEDERLAGSVARSEL.fjernRaden(navnet(r))}
-    onclick={() => fjern(r)}>{VEDERLAGSVARSEL.fjern}</Knapp
-  >
-{/snippet}
-
 {#snippet raden(r: Varselrad)}
   {@const n = r.noekkel}
   <div class="linje">
@@ -234,10 +225,11 @@
       <span class="handlinger">
         <Knapp
           variant="lenke"
+          kompakt
+          dempet
           aria-label={VEDERLAGSVARSEL.endreRaden(navnet(r))}
           onclick={() => endre(r)}>{VEDERLAGSVARSEL.endre}</Knapp
         >
-        {@render fjernknapp(r)}
       </span>
     {/if}
     {#if aapen !== n}<p
@@ -298,7 +290,12 @@
       {/if}
       <div class="postfot">
         <Knapp variant="primaer" onclick={() => (aapen = null)}>{VEDERLAGSVARSEL.ferdig}</Knapp>
-        {@render fjernknapp(r)}
+        <Knapp
+          variant="lenke"
+          iFlukt
+          aria-label={VEDERLAGSVARSEL.fjernRaden(navnet(r))}
+          onclick={() => fjern(r)}>{VEDERLAGSVARSEL.fjern}</Knapp
+        >
       </div>
     </div>
   {/if}
