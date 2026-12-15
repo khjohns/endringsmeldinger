@@ -331,7 +331,7 @@ describe('fristkravet sendt før det siste kravet i sporet (OV-U118)', () => {
       )
     ).toBeInTheDocument();
     await fireEvent.click(screen.getByRole('button', { name: /^Endre 5/ }));
-    await fireEvent.click(screen.getByRole('button', { name: /^Trekk fristen 5/ }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Trekk fristen' }));
     await leggTil();
     expect(tilServeren).toHaveLength(1);
     expect(tilServeren[0]).toMatchObject({

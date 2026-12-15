@@ -130,7 +130,7 @@ const VARDEN = [
         await page.getByRole('radio').first().check();
         await page.getByRole('button', { name: 'Ferdig', exact: true }).click();
         await page.getByRole('button', { name: 'Legg til frist', exact: true }).click();
-        await page.getByRole('button', { name: /^Fjern fristen/ }).waitFor();
+        await page.getByRole('button', { name: 'Fjern fristen', exact: true }).waitFor();
       },
       'BF-45'
     ),
