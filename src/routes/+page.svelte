@@ -176,8 +176,10 @@
       <div bind:this={meny} id="brukermeny" class="meny" hidden={!menyAapen}>
         <p class="menynavn">{brukernavn}</p>
         <p class="kilde">Logget inn med Catenda</p>
-        <a href={resolve(OM_SOLFAR_STI)}>Om Solfar</a>
-        <button type="button" onclick={loggUt} disabled={loggerUt}>Logg ut</button>
+        <div class="menyvalg">
+          <Knapp variant="lenke" iFlukt href={resolve(OM_SOLFAR_STI)}>Om Solfar</Knapp>
+          <Knapp variant="lenke" iFlukt opptatt={loggerUt} onclick={loggUt}>Logg ut</Knapp>
+        </div>
         {#if utloggingsfeil}<p class="feil" role="alert">{utloggingsfeil}</p>{/if}
       </div>
     {/if}
@@ -352,19 +354,24 @@
     font-size: 14px;
     color: var(--ink-3);
   }
-  .meny :is(a, button) {
-    display: block;
-    padding: var(--spacing-2) 0;
-    border: 0;
-    background: none;
-    color: var(--brand);
-    font: inherit;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    cursor: pointer;
-  }
-  .meny a {
+  .menyvalg {
+    display: grid;
+    justify-items: start;
+    gap: var(--spacing-1);
     margin-top: var(--spacing-3);
+  }
+  .menyvalg :global(.knapp) {
+    font-weight: 400;
+  }
+  .merkenavn:focus-visible,
+  .bruker:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
+    border-radius: var(--r-felt);
+  }
+  .rad:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: -2px;
   }
   .meny .feil {
     margin-top: var(--spacing-2);
@@ -423,7 +430,7 @@
     color: var(--ink-3);
   }
   .sok:focus-within {
-    outline: 3px solid var(--control-focus);
+    outline: 2px solid var(--control-focus);
     outline-offset: 1px;
   }
   .sok input {
