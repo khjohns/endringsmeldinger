@@ -23,8 +23,7 @@ export const SAKEN = haerdet({
   byggherre: 'Byggherre',
   entreprenoer: 'Totalentreprenør',
   opprettet: 'Opprettet',
-  /** Lenken over sakstittelen til sakslisten i prosjektet (#2987 valg 3). */
-  saker: 'Saker',
+  /** Etter «Saker» i lenken over sakstittelen til sakslisten (#2987 valg 3). */
   sakerForSkjermleseren: ', til sakslisten i prosjektet',
   laster: 'Laster saken …',
   lastefeil: 'Saken kunne ikke hentes',
