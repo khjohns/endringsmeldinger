@@ -14,7 +14,7 @@ import { load } from '../../../../routes/+layout';
 import { OM_SOLFAR_STI } from '#lib/components/om-varden/sti.ts';
 
 const getSession = vi.hoisted(() => vi.fn());
-vi.mock('#lib/api/auth.ts', () => ({ getSession, loginUrl: (r: string) => r }));
+vi.mock('#lib/api/auth.ts', () => ({ getSession, gaaTilInnlogging: vi.fn() }));
 vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/login') } }));
 
 afterEach(() => {

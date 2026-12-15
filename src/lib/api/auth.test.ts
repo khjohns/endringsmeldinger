@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getSession, loginUrl, logout } from './auth';
+import { gaaTilInnlogging, getSession, loginUrl, logout } from './auth';
 import { apiFetch, clearCsrfToken } from './client';
 
 afterEach(() => {
@@ -66,5 +66,11 @@ describe('cookie authentication', () => {
       '/api/auth/catenda/login?return_to=%2Fp%2Fc%3Ftab%3Dhistory'
     );
     expect(loginUrl()).not.toContain('client_secret');
+  });
+
+  it('#2965: innloggingen sender nettleseren til serverens innlogging med returstien', () => {
+    vi.stubGlobal('window', { location: { assign: vi.fn() } });
+    gaaTilInnlogging('/p1/sak-1');
+    expect(window.location.assign).toHaveBeenCalledWith(loginUrl('/p1/sak-1'));
   });
 });
