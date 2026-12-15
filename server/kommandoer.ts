@@ -24,7 +24,12 @@ import type { Kontraktsteam } from './autorisasjon.ts';
 import type { Registrertfrist } from '../kjerne/spor/frist/format.ts';
 import { lesKontraktsfrister } from './kontraktsfrister.ts';
 import type { Vedleggsoppslag } from '../kjerne/kommandoer/skriving.ts';
-import { KRAV_OM_ENDRINGSORDRE, type Journalrad, type Vedlegg } from '../kjerne/typer.ts';
+import {
+  KRAV_OM_ENDRINGSORDRE,
+  type Journalrad,
+  type Sakstype,
+  type Vedlegg,
+} from '../kjerne/typer.ts';
 import {
   BLOKKERT,
   feilnummer,
@@ -384,7 +389,7 @@ export interface Sakskode {
 async function lesSakskode(
   foresp: Foresp,
   sakId: string,
-  sakstype: typeof KRAV_OM_ENDRINGSORDRE | null
+  sakstype: Sakstype | null
 ): Promise<Sakskode> {
   const svar = await foresp()
     .input('sak_id', sql.NVarChar(36), sakId)
@@ -407,7 +412,7 @@ export async function lesNesteSakskode(
   pool: Pool,
   kontekst: Kontekst,
   sakId: string,
-  sakstype: typeof KRAV_OM_ENDRINGSORDRE | null
+  sakstype: Sakstype | null
 ): Promise<Sakskode & Brevgrunnlag & { klokkaIBasen: string }> {
   try {
     return await transaksjon(pool, kontekst, async (foresp) => {

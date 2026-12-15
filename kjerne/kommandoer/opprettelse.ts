@@ -15,7 +15,13 @@ import {
   TEKST,
   tekstSomIkkeKanLagres,
 } from '../format/skjema.ts';
-import { avvis, KRAV_OM_ENDRINGSORDRE, type Avvisning, type Part } from '../typer.ts';
+import {
+  avvis,
+  KRAV_OM_ENDRINGSORDRE,
+  type Avvisning,
+  type Part,
+  type Sakstype,
+} from '../typer.ts';
 
 export interface Opprettelse {
   type: 'opprett_sak';
@@ -26,7 +32,7 @@ export type Opprettelsesutfall =
   | {
       godtatt: true;
       format: number;
-      data: { sakstittel: string; sakstype: typeof KRAV_OM_ENDRINGSORDRE };
+      data: { sakstittel: string; sakstype: Sakstype };
     }
   | { godtatt: false; feil: 'UGYLDIG_FORM' | 'REGELBRUDD'; avvisning: Avvisning };
 

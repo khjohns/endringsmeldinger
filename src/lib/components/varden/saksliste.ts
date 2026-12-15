@@ -22,7 +22,7 @@ export type Fane = 'koe' | 'eo';
 export const FANENE: Fane[] = ['koe', 'eo'];
 
 /**
- * Sakstypen i `sak_metadata` (`koe.sakstyper`). EO-saken finnes ikke ennå (#1423).
+ * Sakstypen i `sak_metadata` (`koe.sakstype`). EO-saken finnes ikke ennå (#1423).
  */
 const SAKSTYPE: Record<string, Fane> = { [KRAV_OM_ENDRINGSORDRE]: 'koe', endringsordre: 'eo' };
 

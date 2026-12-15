@@ -12,6 +12,7 @@ export type Part = 'TE' | 'BH';
 
 /** Sakstypen for en KOE-sak, den eneste kjernen kan (KT-U12, arbeidsvalget 15.12 i #2996). */
 export const KRAV_OM_ENDRINGSORDRE = 'krav_om_endringsordre' as const;
+export type Sakstype = typeof KRAV_OM_ENDRINGSORDRE;
 
 /**
  * Sakens kode i kontrakten og løpenummeret for koden i prosjektet (LV-U44, LV-U46): koden

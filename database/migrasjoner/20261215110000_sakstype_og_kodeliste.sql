@@ -180,9 +180,7 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM koe.hendelse
                   WHERE sak_id = @sak_id AND prosjekt_id = @prosjekt AND event_type = N'sak_opprettet')
     THROW 51403, N'Ukjent sak', 1;
-  DECLARE @kode nvarchar(3) =
-    (SELECT t.kode FROM koe.sak_metadata m JOIN koe.sakstype t ON t.sakstype = m.sakstype
-      WHERE m.sak_id = @sak_id AND m.prosjekt_id = @prosjekt);
+  DECLARE @kode nvarchar(3);
   DECLARE @foerste_brev bit = CASE
     WHEN @event_type = N'dokument_registrert' AND JSON_PATH_EXISTS(@data, N'$.brevtekst') = 1
          AND NOT EXISTS (SELECT 1 FROM koe.sak_kode WITH (UPDLOCK, HOLDLOCK) WHERE sak_id = @sak_id)
@@ -191,6 +189,9 @@ BEGIN
     THROW 51422, N'Løpenummeret gis bare for sakens første brev fra løsningen', 1;
   IF @foerste_brev = 1
   BEGIN
+    SET @kode =
+      (SELECT t.kode FROM koe.sak_metadata m JOIN koe.sakstype t ON t.sakstype = m.sakstype
+        WHERE m.sak_id = @sak_id AND m.prosjekt_id = @prosjekt);
     IF @kode IS NULL
       THROW 51422, N'Sakstypen har ingen kode i koe.sakstype', 1;
     IF @loepenummer IS NULL
