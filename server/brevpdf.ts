@@ -14,7 +14,6 @@
  * formen `skrivBrevPdf` lager.
  */
 
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { isDeepStrictEqual } from 'node:util';
@@ -37,6 +36,7 @@ import {
   rgb,
 } from 'pdf-lib';
 import type { Gjengivelsesdel } from '../kjerne/frosset/brevtekst.ts';
+import { sha256 } from './sjekksum.ts';
 
 const A4 = [595.28, 841.89] as const;
 const MARG = 56;
@@ -251,8 +251,6 @@ function tegnLogo(side: PDFPage): void {
 const RESERVEFILER = ['NotoSans-Regular.ttf', 'NotoSansMath-Regular.ttf'] as const;
 
 const filnavnI = (fil: URL) => fil.pathname.split('/').at(-1)!;
-
-const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
 /**
  * Skriftprogrammet i en woff-fil (WOFF 1.0): tabellene pakket ut med zlib og satt sammen

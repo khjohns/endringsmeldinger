@@ -14,7 +14,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { catendaId } from '../autorisasjon.ts';
 import { UgyldigKontekst } from '../datalag.ts';
-import { sql } from './sqlserver.ts';
+import { sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { avvisning, iTransaksjon, settInn } from './sqlserver_migrert.ts';
 import {
   PAABEROPELSE,
@@ -26,7 +26,6 @@ import {
   rydd,
   sendKommando,
   startServer,
-  TESTBASE_URL,
   type Testbruker,
 } from './testbase.ts';
 
@@ -39,7 +38,7 @@ const VEDERLAGSKRAV = {
   innhold: { kravposter: [{ beskrivelse: 'Kravposten', oppgjoersform: 'tilbud', beloep: 1000 }] },
 };
 
-describe.skipIf(!TESTBASE_URL)('opprettelsen av en sak over HTTP (#370)', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('opprettelsen av en sak over HTTP (#370)', () => {
   let o: Oppsett;
   let server: KjorendeServer;
 

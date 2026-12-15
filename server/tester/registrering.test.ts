@@ -22,8 +22,8 @@ import {
   Registreringsfeil,
   type Kontraktsteam,
 } from '../registrering.ts';
-import { opprettKjoeretid } from './sqlserver.ts';
-import { lagOppsett, opprettKjernesak, rydd, TESTBASE_URL, type Oppsett } from './testbase.ts';
+import { opprettKjoeretid, SQLSERVER_TILKOBLING } from './sqlserver.ts';
+import { lagOppsett, opprettKjernesak, rydd, type Oppsett } from './testbase.ts';
 
 const team = () => catendaId(randomUUID())!;
 
@@ -112,7 +112,7 @@ describe('argumentene til kontraktsteam, før basen og Catenda brukes', () => {
   });
 });
 
-describe.skipIf(!TESTBASE_URL)('registreringen mot SQL Server', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
   let o: Oppsett;
   let drift: { pool: Pool; slett(): Promise<void> };
   let iCatenda: Map<string, string>;

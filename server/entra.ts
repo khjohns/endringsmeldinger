@@ -20,6 +20,7 @@ import { createHash } from 'node:crypto';
 import { createRemoteJWKSet, jwtVerify, type JWTPayload, type JWTVerifyGetKey } from 'jose';
 
 import { sql, utenKontekst, type Pool } from './datalag.ts';
+import { forkastKropp, tekst } from './eksternkall.ts';
 import { hemmelighetFraMiljoe } from './hemmelighet.ts';
 
 export interface EntraOppsett {
@@ -57,8 +58,6 @@ const avled = (formaal: string, nettleser: string) =>
 
 export const pkceVerifier = (nettleser: string) => avled('entra-pkce', nettleser);
 export const entraNonce = (nettleser: string) => avled('entra-nonce', nettleser);
-
-const tekst = (verdi: unknown) => (typeof verdi === 'string' ? verdi : '');
 
 export class EntraOIDC {
   readonly #oppsett: EntraOppsett;
@@ -112,7 +111,7 @@ export class EntraOIDC {
       throw new EntraUtilgjengelig('Entra svarte ikke');
     }
     if (svar.status !== 200) {
-      await svar.body?.cancel().catch(() => {});
+      await forkastKropp(svar);
       throw new EntraUtilgjengelig(`Entra svarte med status ${svar.status}`);
     }
     const data: unknown = await svar.json().catch(() => null);

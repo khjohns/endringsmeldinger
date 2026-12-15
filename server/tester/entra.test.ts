@@ -29,14 +29,13 @@ import { sesjonsnavn } from '../autorisasjon.ts';
 import { catendaFraMiljoe } from '../catenda.ts';
 import { EntraOIDC, entraIdentitet, entraIssuer, UgyldigIdToken } from '../entra.ts';
 import { innloggingFraMiljoe, type Innloggingsleverandoer } from '../innlogging.ts';
-import { feilnummer, opprettKjoeretid, sql, type Pool } from './sqlserver.ts';
+import { feilnummer, opprettKjoeretid, sql, type Pool, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { settInn } from './sqlserver_migrert.ts';
 import {
   kall,
   lagOppsett,
   rydd,
   startServer,
-  TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
 } from './testbase.ts';
@@ -145,7 +144,7 @@ describe('Entra-innloggingen fra miljøet', () => {
   });
 });
 
-describe.skipIf(!TESTBASE_URL)('innloggingen med Entra ID mot testbasen', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingen med Entra ID mot testbasen', () => {
   const SESJON = sesjonsnavn();
   const FORSOEK = `${SESJON}_entra_login`;
   let o: Oppsett;

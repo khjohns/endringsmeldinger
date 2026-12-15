@@ -86,7 +86,8 @@ export function skrevetAvKjernen(journal: readonly Journalrad[]): boolean {
   return Number.isInteger(format) && (format as number) >= 1;
 }
 
-interface LagretRad {
+/** En rad i `koe.hendelse` slik basen gir den. */
+export interface LagretRad {
   event_id: string;
   sak_id: string;
   event_type: string;
@@ -114,12 +115,24 @@ export async function lesJournal(
          FROM koe.hendelse ${laas ? 'WITH (UPDLOCK, HOLDLOCK)' : ''}
         WHERE sak_id = @sak_id ORDER BY versjon`
     );
-  return svar.recordset.map((r) => ({
-    ...r,
+  return svar.recordset.map(journalrad);
+}
+
+/** Raden som kjernen leser den: tidspunktet i ISO, aktøren med små bokstaver og dataene tolket. */
+export function journalrad(r: LagretRad): Journalrad {
+  return {
+    event_id: r.event_id,
+    sak_id: r.sak_id,
+    event_type: r.event_type,
+    versjon: r.versjon,
     tidsstempel: r.tidsstempel.toISOString(),
     aktor_id: r.aktor_id.toLowerCase(),
+    aktor_rolle: r.aktor_rolle,
+    aktor_team_id: r.aktor_team_id,
+    refererer_til_event_id: r.refererer_til_event_id,
+    format: r.format,
     data: JSON.parse(r.data) as Record<string, unknown>,
-  }));
+  };
 }
 
 interface LagretOppdragsrad extends Omit<

@@ -33,11 +33,11 @@ import {
   opprettKjernesak,
   rydd,
   startServer,
-  TESTBASE_URL,
   type KjorendeServer,
   type Oppsett,
   type Testbruker,
 } from './testbase.ts';
+import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
 describe('regnSats', () => {
   const a = (promille: number, minstebeloep: number) =>
@@ -98,7 +98,7 @@ describe('betegnelse', () => {
   });
 });
 
-describe.skipIf(!TESTBASE_URL)('fristtabellen i SQL Server', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('fristtabellen i SQL Server', () => {
   let o: Oppsett;
 
   const les = (k: Kontekst): Promise<Fristtabell> =>

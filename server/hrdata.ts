@@ -13,6 +13,7 @@ import { korrelasjonsId } from './logg.ts';
  */
 
 import { sql, utenKontekst, type Pool } from './datalag.ts';
+import { forkastKropp, tekst } from './eksternkall.ts';
 import { hemmelighetFraMiljoe } from './hemmelighet.ts';
 
 export interface GraphOppsett {
@@ -50,8 +51,6 @@ const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** Så ofte jobbkjøreren synkroniserer HR-kopien. */
 export const HR_INTERVALL_MS = 60 * 60 * 1000;
 
-const tekst = (verdi: unknown) => (typeof verdi === 'string' ? verdi : '');
-
 /** OData-strengen for en tittel: `'` dobles. */
 const odataStreng = (verdi: string) => `'${verdi.replaceAll("'", "''")}'`;
 
@@ -81,7 +80,7 @@ export class Graph implements HrKilde {
       throw new GraphUtilgjengelig('Graph svarte ikke');
     }
     if (svar.status !== 200) {
-      await svar.body?.cancel().catch(() => {});
+      await forkastKropp(svar);
       throw new GraphUtilgjengelig(`Graph svarte med status ${svar.status}`);
     }
     const data: unknown = await svar.json().catch(() => null);

@@ -13,7 +13,6 @@
  * virusskanning (arbeidsvalg 5 i #790).
  */
 
-import { createHash } from 'node:crypto';
 import type { IncomingMessage } from 'node:http';
 import {
   medSide,
@@ -38,6 +37,7 @@ import {
   type Pool,
 } from './datalag.ts';
 import { tegnSomIkkeKanVises, ulagringsbarTekst } from '../kjerne/format/skjema.ts';
+import { sha256 } from './sjekksum.ts';
 
 /** Under grensen i Python (arbeidsvalg 5 i #790); `stoerrelse` i tabellen har samme grense. */
 export const STOERSTE_VEDLEGG = 15 * 1024 * 1024;
@@ -184,7 +184,7 @@ function kontrollertFil(fil: Fil): { filnavn: string; sum: string } | Svar {
   if (!fil.innhold.length) return feilsvar(400, 'TOM_FIL', 'Filen er tom.');
   const galt = innholdsfeil(filnavn, fil.innhold);
   if (galt) return feilsvar(400, 'UGYLDIG_INNHOLD', galt);
-  return { filnavn, sum: createHash('sha256').update(fil.innhold).digest('hex') };
+  return { filnavn, sum: sha256(fil.innhold) };
 }
 
 async function lastOpp(f: Forespoersel, avh: Required<Avhengigheter>): Promise<Svar> {
