@@ -46,19 +46,24 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
   const fristsvar = (s: ReturnType<typeof sak>, vurderinger: Data, resultat: Data) =>
     s.send('BH', { type: 'brev', svar: [svar('frist', s.krav('frist'), vurderinger, resultat)] });
 
-  it('forespørselen har setning 1 i LV-U18, uten dager og uten oppgitt dato', () => {
+  it('forespørselen har setning 1 i LV-U18 i punktet «1. Forespørselen», uten dager og uten oppgitt dato (U-3 i BF-47)', () => {
     const { rad } = medForesporsel();
+    expect(tekst(rad).map((a) => a.overskrift)).toEqual(['1. Forespørselen']);
     expect(laast(rad)).toEqual([
-      `Byggherren ber etter NS 8407 punkt\u00a033.6.2 totalentreprenøren angi og begrunne det antall dager totalentreprenøren krever som fristforlengelse som følge av forholdet ${I_SAKEN}. Svarer ikke totalentreprenøren, tapes kravet på fristforlengelse. Har totalentreprenøren ikke grunnlag for å beregne kravet, skal totalentreprenøren i stedet begrunne hvorfor grunnlaget ikke foreligger.`,
+      `1. Forespørselen\n\nByggherren ber etter NS 8407 punkt\u00a033.6.2 totalentreprenøren angi og begrunne det antall dager totalentreprenøren krever som fristforlengelse som følge av forholdet ${I_SAKEN}. Svarer ikke totalentreprenøren, tapes kravet på fristforlengelse. Har totalentreprenøren ikke grunnlag for å beregne kravet, skal totalentreprenøren i stedet begrunne hvorfor grunnlaget ikke foreligger.`,
     ]);
     expect(rad.data.opplysninger).toBeUndefined();
   });
 
   describe('forbeholdet når byggherren har innsigelser (LV-U76, LV-U77)', () => {
-    const setningenEtterLvU18 = (rad: Journalrad) =>
-      laast(rad)[0].split(' Byggherren fastholder')[0];
-    const forbeholdet = (rad: Journalrad) =>
-      laast(rad)[0].slice(setningenEtterLvU18(rad).length + 1);
+    const utenOverskrift = (a: { laast: string; overskrift?: string }) =>
+      a.laast.slice(`${a.overskrift}\n\n`.length);
+    const setningenEtterLvU18 = (rad: Journalrad) => utenOverskrift(tekst(rad)[0]);
+    const forbeholdet = (rad: Journalrad) => {
+      const punkt = tekst(rad)[1];
+      expect(punkt?.overskrift, 'U-3 i BF-47: forbeholdet står i punkt 2').toBe('2. Forbehold');
+      return utenOverskrift(punkt);
+    };
     const forholdssvar = (s: ReturnType<typeof sak>, vurderinger: Data) =>
       s.send('BH', { type: 'brev', svar: [svar('forhold', s.krav('forhold'), vurderinger)] });
     it('LV-U77: preklusjonen etter § 32.2 og avslaget står i rekkefølgen etter OV-U32', () => {
@@ -122,8 +127,11 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
         }),
       });
       const rad = s.send('BH', foresporsel);
-      expect(laast(rad)[0], 'bare setningen etter LV-U18').toBe(setningenEtterLvU18(rad));
-      expect(laast(rad)[0]).not.toContain('fastholder');
+      expect(
+        tekst(rad).map((a) => a.overskrift),
+        'U-3 i BF-47: uten innsigelser har brevet bare punktet med forespørselen'
+      ).toEqual(['1. Forespørselen']);
+      expect(setningenEtterLvU18(rad)).not.toContain('fastholder');
     });
   });
 

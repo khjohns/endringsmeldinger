@@ -375,6 +375,8 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['format/brevet.ts', 'brevtekst', 'FORBEHOLDET', ['format/leser.ts']],
   // U-6 i BF-37: punktet for hvert varsel i et brev med flere varsler, som leseren godtar.
   ['format/brevet.ts', 'brevtekst', 'VARSELPUNKTET', ['frosset/brevtekst.ts', 'format/leser.ts']],
+  // U-3 i BF-47: punktet med forespørselen etter punkt 33.6.2, som leseren godtar.
+  ['format/brevet.ts', 'brevtekst', 'FORESPOERSELEN', ['frosset/brevtekst.ts', 'format/leser.ts']],
   // LV-U79: navnet på innsigelsen og vilkåret i lagslinjen.
   [
     'frosset/ordlyd.ts',
@@ -1025,7 +1027,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'BREVTEKSTENS_ORDLYD.foresporselen',
     'brevtekst',
-    'sentVarsel jfSvaret avslaget fastholder sendesForTilfellet',
+    'punkt sentVarsel jfSvaret avslaget fastholder sendesForTilfellet',
     ['frosset/brevtekst.ts'],
   ],
   [

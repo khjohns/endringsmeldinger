@@ -17,6 +17,7 @@
 import { partensTekst, type Partstekst } from './tekst.ts';
 import {
   FORBEHOLDET,
+  FORESPOERSELEN,
   laastMedOppbygning,
   OVERSIKTEN,
   sakensKode,
@@ -304,7 +305,20 @@ export function lagBrevtekst(
           avsnitt: [utsagnstekst(u, t, regler)],
         },
       ]);
-    else legg(u.id, utsagnstekst(u, t, regler));
+    else if (u.art === 'foresporsel') {
+      // U-3 i BF-47: forespørselen og forbeholdet etter LV-U76 og LV-U77 i hvert sitt punkt.
+      const forbeholdet = forbeholdetIForesporselen(t);
+      leggPunkter(u.id, [
+        {
+          punkt: FORESPOERSELEN,
+          overskrift: ORD.foresporselen.punkt,
+          avsnitt: [utsagnstekst(u, t, regler)],
+        },
+        ...(forbeholdet.length
+          ? [{ punkt: FORBEHOLDET, overskrift: ORD.forbehold, avsnitt: [forbeholdet.join(' ')] }]
+          : []),
+      ]);
+    } else legg(u.id, utsagnstekst(u, t, regler));
   for (const o of nytt.opplysninger) legg(o.id, opplysningstekst(o, nytt.avsender, j));
   // LV-U81, GR-U34, 4 A i #2337. Linjen med vedleggene står etter, som i hvert brev (A4).
   // GR-U34 punkt 6 og LV-U3: henvisningen er et eget utsagn med sitt eget avsnitt i punktet.
@@ -1405,8 +1419,8 @@ function utsagnstekst(u: Utsagn, t: Tekst, regler: Regelsett): string {
       return ORD.trekk.kravet(sporet.kravetOm, sak, j.brevet(krav.dokument), verdi);
     }
     case 'foresporsel':
-      // LV-U18 setning 1, ordrett med saken satt inn, og forbeholdet etter LV-U76 og LV-U77.
-      return [ORD.foresporsel(sak), ...forbeholdetIForesporselen(t)].join(' ');
+      // LV-U18 setning 1, ordrett med saken satt inn. Forbeholdet står i eget punkt.
+      return ORD.foresporsel(sak);
     case 'foresporselssvar':
       // LV-U18 setning 2. TEs begrunnelse følger som utdypningen.
       return ORD.foresporselssvar(j.brevet(j.dokumentetTil(u.gjelder)));
