@@ -79,7 +79,7 @@ function utledning(krav: object[]): Utledning {
       aktor_team_id: null,
       refererer_til_event_id: null,
       format: 1,
-      data: { sakstittel: 'Fullmakten', sakstype: 'standard' },
+      data: { sakstittel: 'Fullmakten', sakstype: 'krav_om_endringsordre' },
     },
   ];
   for (const k of krav) {

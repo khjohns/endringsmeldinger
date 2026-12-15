@@ -25,7 +25,7 @@ const opprettet: Journalrad = {
   aktor_team_id: null,
   refererer_til_event_id: null,
   format: 1,
-  data: { sakstittel: 'Ny peling', sakstype: 'standard' },
+  data: { sakstittel: 'Ny peling', sakstype: 'krav_om_endringsordre' },
 };
 
 const grunnlagskrav = {

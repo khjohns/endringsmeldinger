@@ -96,7 +96,8 @@ MAALMODELL_HANDLINGER = {
 }
 # Kilder en kontroll i målmodellen kan ha utenom regler.json: akseptkriteriet i issuet.
 MAALMODELL_KILDER = {"#304"}
-SAKSTYPER = {"standard", "endringsordre"}
+KRAV_OM_ENDRINGSORDRE = "krav_om_endringsordre"
+SAKSTYPER = {KRAV_OM_ENDRINGSORDRE, "endringsordre"}
 HOVED = "hoved"
 # Felt `korpus.py` leser uten standardverdi.
 PAKREVD = {"eo_tilknytning": {"koe"}, "eo_frakobling": {"koe"}, "eo_revisjon": {"revisjon"}}
@@ -283,11 +284,11 @@ def _sakreferanser(verdi) -> list[str]:
 def _valider_saker(navn: str, forlop: dict) -> list[str]:
     """Hovedsaken heter `hoved`; de andre står i `saker` med sakstype."""
     feil = []
-    saker = {HOVED: forlop.get("sakstype", "standard"), **forlop.get("saker", {})}
+    saker = {HOVED: forlop.get("sakstype", KRAV_OM_ENDRINGSORDRE), **forlop.get("saker", {})}
     if forlop.get("saker", {}).get(HOVED):
         feil.append(f"{navn}: `hoved` er hovedsaken og står ikke i `saker`")
     feil += [f"{navn}: ukjent sakstype {t!r}" for t in saker.values() if t not in SAKSTYPER]
-    if forlop["start"] is not None and saker["hoved"] != "standard":
+    if forlop["start"] is not None and saker["hoved"] != KRAV_OM_ENDRINGSORDRE:
         feil.append(f"{navn}: prefikset gjelder bare en KOE-sak")
     for del_ in forlop["steg"] + forlop["kontroller"]:
         brukt = [del_.get("sak", HOVED)] + _sakreferanser({k: v for k, v in del_.items() if k != "sak"})
@@ -305,7 +306,7 @@ def _valider_saker(navn: str, forlop: dict) -> list[str]:
         feil += [f"{navn}: {del_['handling']} mangler {f!r}" for f in sorted(mangler)]
         koe = del_.get("koe", [])
         for s in _sakreferanser(koe):
-            if saker.get(s) != "standard":
+            if saker.get(s) != KRAV_OM_ENDRINGSORDRE:
                 feil.append(f"{navn}: `koe` viser til {s!r}, som ikke er en KOE-sak")
         if koe and not _sakreferanser(koe):
             feil.append(f"{navn}: `koe` må vise til en sak med `$navn`")

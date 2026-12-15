@@ -1407,6 +1407,13 @@ export const KOMMANDOENE: Lesbar[] = [
     'KORRESPONDANSETYPER',
     ['format/format.ts', 'kommandoer/kommando.ts', 'spor/vederlag/format.ts'],
   ],
+  // KT-U12, arbeidsvalget 15.12 i #2996: sakstypen kjernen oppretter og forstår.
+  [
+    'typer.ts',
+    'skjema',
+    'KRAV_OM_ENDRINGSORDRE',
+    ['format/format.ts', 'kommandoer/opprettelse.ts'],
+  ],
   // GR-U34 punkt 6: dokumenttypene i henvisningen, i skjemaene.
   ['typer.ts', 'skjema', 'DOKUMENTTYPER', ['format/format.ts', 'kommandoer/kommando.ts']],
   // D-12 i BF-49: skjemaet parten avbrøt, i skjemaene.

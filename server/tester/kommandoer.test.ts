@@ -58,7 +58,7 @@ const BH1 = heks();
 const TE_P2 = heks();
 /** En ny kommando: en ID og en sum som ingen annen kommando har. */
 const ny = (): Kommando => ({ id: randomUUID(), sha256: heks() + heks() });
-const SAK_OPPRETTET = { sakstittel: 'Kommandoene', sakstype: 'standard' };
+const SAK_OPPRETTET = { sakstittel: 'Kommandoene', sakstype: 'krav_om_endringsordre' };
 
 /** Økta som fikk tidspunktet, og økta som skrev. */
 type Oektene = { annen: number; skriving: number };
@@ -227,7 +227,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
         {
           sak_id: rad.sak_id,
           prosjekt_id: P1,
-          sakstype: 'standard',
+          sakstype: 'krav_om_endringsordre',
           created_by: b.te.toUpperCase(),
         },
       ]);
@@ -269,12 +269,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
       ['uten sakstype i data', { sakstittel: 'x' }, /Sakstypen mangler/],
       [
         'med en sakstype med mellomrom til slutt',
-        { sakstype: 'standard ' },
+        { sakstype: 'krav_om_endringsordre ' },
         /andre tegn enn a–z og _/,
       ],
       [
         'med en sakstype med tabulator til slutt',
-        { sakstype: 'standard\t' },
+        { sakstype: 'krav_om_endringsordre\t' },
         /andre tegn enn a–z og _/,
       ],
       ['med en sakstype med NBSP', { sakstype: 'stan\u00a0dard' }, /andre tegn enn a–z og _/],
@@ -284,8 +284,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
       ['med en sakstype over 40 tegn', { sakstype: 'x'.repeat(41) }, /over 40 tegn/],
       ['med en sakstype over 4000 tegn', { sakstype: 'x'.repeat(4001) }, /over 40 tegn/],
       ['med en sakstype som er et tall (#631)', { sakstype: 123 }, /ikke en tekst/],
-      ['med en sakstype som er et objekt (#631)', { sakstype: { a: 'standard' } }, /ikke en tekst/],
-      ['med en sakstype som er en liste (#631)', { sakstype: ['standard'] }, /ikke en tekst/],
+      [
+        'med en sakstype som er et objekt (#631)',
+        { sakstype: { a: 'krav_om_endringsordre' } },
+        /ikke en tekst/,
+      ],
+      [
+        'med en sakstype som er en liste (#631)',
+        { sakstype: ['krav_om_endringsordre'] },
+        /ikke en tekst/,
+      ],
       ['med en sakstype som er null (#631)', { sakstype: null }, /ikke en tekst/],
     ])(
       'avvises %s med UgyldigKommando og en melding som sier hva (#596, #607)',
@@ -304,7 +312,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
         transaksjon(kjoeretid.pool, te, (f) =>
           f()
             .input('format', sql.Int, 1)
-            .input('data', sql.NVarChar(sql.MAX), '{"sakstype":"standard","sakstype":"forsering"}')
+            .input(
+              'data',
+              sql.NVarChar(sql.MAX),
+              '{"sakstype":"krav_om_endringsordre","sakstype":"forsering"}'
+            )
             .input('kommando_id', sql.NVarChar(4000), randomUUID())
             .input('kommando_sha256', sql.NVarChar(4000), heks() + heks())
             .input('catenda_board_id', sql.NVarChar(100), null)
@@ -358,7 +370,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
         transaksjon(kjoeretid.pool, te, (f) =>
           f()
             .input('format', sql.Int, 1)
-            .input('data', sql.NVarChar(sql.MAX), '{"sakstype":"standard","sakstittel":"Skiva"}')
+            .input(
+              'data',
+              sql.NVarChar(sql.MAX),
+              '{"sakstype":"krav_om_endringsordre","sakstittel":"Skiva"}'
+            )
             .input('kommando_id', sql.NVarChar(4000), randomUUID())
             .input('kommando_sha256', sql.NVarChar(4000), heks() + heks())
             .input('catenda_board_id', sql.NVarChar(100), null)

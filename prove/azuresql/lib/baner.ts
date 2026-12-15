@@ -324,7 +324,7 @@ export async function sqlBane(o: Oppsett, form: Form): Promise<SqlBane> {
         aktor_team_id: null,
         refererer_til_event_id: null,
         format: 1,
-        data: { sakstittel: 'Prøven mot SQL Server', sakstype: 'standard' },
+        data: { sakstittel: 'Prøven mot SQL Server', sakstype: 'krav_om_endringsordre' },
       },
     ],
     0

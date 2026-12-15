@@ -27,7 +27,7 @@ Saken er opprettet. Første rad i saken, i versjon 1, før grunnlagskravet.
 `format` og `data`, og så `opprettSak` i `server/kommandoer.ts`, som skriver
 raden og også avviser en annen side enn TE (#370, #696)."""
 felt = ["sakstittel", "sakstype"]
-grunnlag = "B-17, LV-U2, DL-U6. Andre sakstyper enn `standard` hører til #309"
+grunnlag = "B-17, LV-U2, DL-U6. Andre sakstyper enn `krav_om_endringsordre` hører til #309"
 
 [[hendelse]]
 navn = "dokument_registrert"

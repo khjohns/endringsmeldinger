@@ -48,7 +48,7 @@ class Sak {
       aktor_team_id: null,
       refererer_til_event_id: null,
       format: 1,
-      data: { sakstittel: 'Skiva', sakstype: 'standard' },
+      data: { sakstittel: 'Skiva', sakstype: 'krav_om_endringsordre' },
     },
   ];
 
@@ -142,7 +142,7 @@ class Sak {
     return sakslinje(
       {
         sakId: this.sakId,
-        sakstype: 'standard',
+        sakstype: 'krav_om_endringsordre',
         opprettet: this.journal[0]!.tidsstempel,
         sakskode: null,
         journal: this.journal,

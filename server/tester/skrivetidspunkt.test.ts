@@ -59,7 +59,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('skrivetidspunktet i SQL Server', () => {
       ny(),
       {
         format: 1,
-        data: { sakstittel: 'Skrivetidspunktet', sakstype: 'standard' },
+        data: { sakstittel: 'Skrivetidspunktet', sakstype: 'krav_om_endringsordre' },
       }
     );
 
@@ -136,7 +136,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('skrivetidspunktet i SQL Server', () => {
       .input(
         'data',
         sql.NVarChar(sql.MAX),
-        JSON.stringify({ sakstittel: 'Klientens ID', sakstype: 'standard' })
+        JSON.stringify({ sakstittel: 'Klientens ID', sakstype: 'krav_om_endringsordre' })
       )
       .input('kommando_id', sql.NVarChar(4000), randomUUID())
       .input('kommando_sha256', sql.NVarChar(4000), heks() + heks())

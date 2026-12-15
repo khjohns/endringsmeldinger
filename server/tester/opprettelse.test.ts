@@ -106,11 +106,14 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('opprettelsen av en sak over HTTP (#370)'
       aktor_team_id: catendaId(o.prosjekt.teTeam),
       format: 4,
       prosjekt_id: o.prosjekt.id,
-      sakstype: 'standard',
+      sakstype: 'krav_om_endringsordre',
     });
     expect(String(rad.aktor_id).toLowerCase()).toBe(o.te.id);
     expect(String(rad.created_by).toLowerCase()).toBe(o.te.id);
-    expect(JSON.parse(rad.data)).toEqual({ sakstittel: OPPRETT.sakstittel, sakstype: 'standard' });
+    expect(JSON.parse(rad.data)).toEqual({
+      sakstittel: OPPRETT.sakstittel,
+      sakstype: 'krav_om_endringsordre',
+    });
 
     // Saken leses og tar imot et påberopelse med versjonen svaret ga, med den
     // låste teksten skjemaet viser (LV-U2).
@@ -178,6 +181,21 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('opprettelsen av en sak over HTTP (#370)'
     expect(svar.kropp.message).toBe('Bare totalentreprenøren kan opprette en KOE-sak.');
     expect(await antall()).toEqual(for_);
   });
+
+  it.each([
+    ['TE', () => o.te],
+    ['BH', () => o.bh],
+  ])(
+    'en EO-sak avvises av kjernen for %s selv om koe.sakstype har koden for den, og ingenting skrives (MM-U2, #2996)',
+    async (_, bruker) => {
+      const for_ = await antall();
+      const svar = await opprett({ kommando: { ...OPPRETT, sakstype: 'endringsordre' } }, bruker());
+      expect(svar.status).toBe(400);
+      expect(svar.kropp).toMatchObject({ error: 'UGYLDIG_FORM', rule: 'UGYLDIG_FORM' });
+      expect(svar.kropp.message).toContain('sakstype');
+      expect(await antall()).toEqual(for_);
+    }
+  );
 
   it('et medlem uten kontraktsteam, et annet prosjekt og manglende X-Project-ID avvises, og ingenting skrives', async () => {
     const for_ = await antall();
@@ -515,7 +533,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('opprettelsen av en sak over HTTP (#370)'
             settInn(r, 'sak_metadata', {
               sak_id: randomUUID(),
               prosjekt_id: o.prosjekt.id,
-              sakstype: 'standard',
+              sakstype: 'krav_om_endringsordre',
               created_by: o.te.id,
             })
           )
@@ -533,7 +551,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('opprettelsen av en sak over HTTP (#370)'
           settInn(r, 'sak_metadata', {
             sak_id: sakId,
             prosjekt_id: o.prosjekt.id,
-            sakstype: 'standard',
+            sakstype: 'krav_om_endringsordre',
             created_by: o.te.id,
           })
       );
