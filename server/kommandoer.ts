@@ -383,8 +383,8 @@ export interface Sakskode {
 /**
  * Leser `koe_api.sakskode`. Uten tildelt kode holder transaksjonen låsen på løpenumrene
  * for koden i prosjektet til den er ferdig, så ingen annen sak får nummeret imens.
- * `sakstype` er den kjernens opprettelse gir, for en sak som ikke er lagret; en lagret sak
- * har sin egen i basen, og en annen avvises.
+ * `sakstype` er den kjernens opprettelse gir, for en sak som ikke er lagret; for en lagret
+ * sak gjelder sakstypen i basen.
  */
 async function lesSakskode(
   foresp: Foresp,
@@ -403,7 +403,8 @@ async function lesSakskode(
 /**
  * Koden og løpenummeret saken har, eller dem sakens første brev fra løsningen vil få, lest
  * i en kort transaksjon med siden i konteksten, så brevkontrollen kan vise nummeret
- * (LV-U46). En sak uten journal gir det neste nummeret, som for en ny sak. Nummeret er
+ * (LV-U46). En sak uten journal gir det neste nummeret for `sakstype`, og uten den avvises
+ * lesingen som en ukjent sak. Nummeret er
  * ikke holdt av når transaksjonen er ferdig; skrivingen leser det på nytt.
  *
  * @throws SkrivingAvvist, UgyldigKontekst

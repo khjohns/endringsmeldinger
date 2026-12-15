@@ -52,10 +52,13 @@ GO
 
 ALTER TABLE koe.sak_kode DROP CONSTRAINT sak_kode_kode;
 ALTER TABLE koe.sak_kode ADD CONSTRAINT sak_kode_kodeliste FOREIGN KEY (kode) REFERENCES koe.kodeliste (kode);
+ALTER TABLE koe.sak_kode ADD CONSTRAINT sak_kode_kode_form
+  CHECK (NOT kode COLLATE Latin1_General_100_BIN2_UTF8 LIKE N'%[^a-z_]%');
 GO
 
 -- Som i `20261207100000_sakskode_etter_oppretteren.sql`, med koden etter sakstypen. En sak som
--- ikke er lagret ennå, får koden for sakstypen serveren oppgir, den kjernens opprettelse gir.
+-- ikke er lagret ennå, får koden for sakstypen serveren oppgir, den kjernens opprettelse gir;
+-- en lagret sak får koden for sin egen.
 CREATE OR ALTER PROCEDURE koe_api.sakskode @sak_id nvarchar(36), @sakstype nvarchar(40) = NULL
 AS
 BEGIN
@@ -77,8 +80,6 @@ BEGIN
   BEGIN
     DECLARE @lagret nvarchar(40) =
       (SELECT sakstype FROM koe.sak_metadata WHERE sak_id = @sak_id AND prosjekt_id = @prosjekt);
-    IF @lagret <> @sakstype
-      THROW 51422, N'Sakstypen er ikke den saken har', 1;
     IF @lagret IS NULL AND @sakstype IS NULL
       THROW 51403, N'Ukjent sak', 1;
     DECLARE @kode nvarchar(3) = (SELECT kode FROM koe.sakstype WHERE sakstype = ISNULL(@lagret, @sakstype));

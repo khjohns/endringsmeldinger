@@ -70,7 +70,7 @@ describe('opprettelsen av en KOE-sak (#664)', () => {
   });
 
   it.each(['endringsordre', 'standard', 'forsering'])(
-    'en `sak_opprettet` med sakstypen %s leses ikke som saken, selv om basen har en kode for den (MM-U2, #2996)',
+    'en `sak_opprettet` med sakstypen %s, som kjernen ikke kan, leses ikke som saken (MM-U2, #2996)',
     (sakstype) => {
       const rad: Journalrad = {
         event_id: 'e1',

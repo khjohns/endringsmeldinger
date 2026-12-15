@@ -389,7 +389,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sakens kode og løpenummer (#1497)', () 
     await skriv('TE', sak, 1, { brev: false, loepenummer: null });
   });
 
-  it('for en sak som ikke er lagret, gir sakstypen koden, og uten sakstype eller med en annen enn sakens avvises forslaget (#2996)', async () => {
+  it('for en sak som ikke er lagret, gir sakstypen koden, uten sakstype avvises forslaget, og for en lagret sak gjelder sakens egen (#2996)', async () => {
     expect(await forslaget('TE', randomUUID(), 'krav_om_endringsordre')).toMatchObject({
       kode: 'koe',
       loepenummer: await nesteFor('koe'),
@@ -401,7 +401,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sakens kode og løpenummer (#1497)', () 
     expect(await avvisning(forslaget('TE', randomUUID()))).toBe(51403);
     const sak = await opprettKjernesak(o);
     expect(await forslaget('TE', sak, 'krav_om_endringsordre')).toMatchObject({ kode: 'koe' });
-    expect(await avvisning(forslaget('TE', sak, 'endringsordre'))).toBe(51422);
+    expect(await forslaget('TE', sak, 'endringsordre')).toMatchObject({ kode: 'koe' });
   });
 
   it('en ny kode og sakstype lagt til som rader gir sakene sin egen rekke fra 1, og rekkene for KOE og EO er uendret (#2996, #1782)', async () => {
@@ -422,7 +422,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sakens kode og løpenummer (#1497)', () 
     expect([await nesteFor('koe'), await nesteFor('eo')]).toEqual([nesteKoe, nesteEo]);
   });
 
-  it('basen avviser en kode som ikke står i kodelisten, også fra eieren (#2996)', async () => {
+  it('basen avviser en kode som ikke står i kodelisten, også med store bokstaver og fra eieren (#2996)', async () => {
     const sak = await opprettKjernesak(o);
     const feil = await avvisningMedMelding(
       someier(
@@ -432,6 +432,14 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sakens kode og løpenummer (#1497)', () 
     );
     expect(feil?.nummer).toBe(547);
     expect(feil?.melding).toMatch(/sak_kode_kodeliste/);
+    // Fremmednøkkelen sammenlikner med kolonnens sortering; formen holder koden med små bokstaver.
+    const storeBokstaver = await avvisningMedMelding(
+      someier(
+        "INSERT koe.sak_kode (sak_id, prosjekt_id, kode, loepenummer) SELECT sak_id, prosjekt_id, N'KOE', 1 FROM koe.sak_metadata WHERE sak_id = @sak_id",
+        sak
+      )
+    );
+    expect(storeBokstaver?.melding).toMatch(/sak_kode_kode_form/);
     expect(
       (
         await avvisningMedMelding(
