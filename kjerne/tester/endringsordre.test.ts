@@ -126,6 +126,15 @@ describe('EO-U39 punkt 1, 5 og 20: byggherren utsteder endringsordren i en ny EO
     );
   });
 
+  it('omtaler en KOE-sak uten kode med tittelen, og finner ikke på et nummer (LV-U47)', () => {
+    const omfattet = new Map([['koe-17', { journal: paaberopt().journal, sakskode: null }]]);
+    const u = utstedelse(sett(kommando(['koe-17']), omfattet), kontekst(), omfattet, KJERNE);
+    if (!u.godtatt) throw new Error(u.avvisning.melding);
+    expect((u.brev.data.brevtekst as { laast: string }[])[1].laast).toContain(
+      'Endringsordren omfatter saken «Endret fundamentering», påberopt i brev K201-KOE-017-01 av 2. oktober 2026.'
+    );
+  });
+
   it('godtar en endringsordre som ikke omfatter noen KOE-sak, uten punktet om sakene', () => {
     const u = utstedelse(sett(kommando([]), new Map()), kontekst(), new Map(), KJERNE);
     if (!u.godtatt) throw new Error(u.avvisning.melding);

@@ -1030,8 +1030,8 @@ FEILINNFOERINGER = [
      "A3: en KOE-sak i et annet prosjekt"),
     ("S2999b", "utstedelsen prøver ikke versjonen klienten leste av KOE-sakene (EO-U25, #2999)",
      "server/kommandoer.ts",
-     "          if (v !== b.forventet) throw new Versjonskonflikt(b.forventet, v);\n        }\n        const omfattet",
-     "          void v;\n        }\n        const omfattet",
+     "          if (v !== b.forventet) throw new Versjonskonflikt(b.forventet, v);\n        }\n        // Bare koden",
+     "          void v;\n        }\n        // Bare koden",
      "A5: en sak endret etter versjonen"),
 ]
 

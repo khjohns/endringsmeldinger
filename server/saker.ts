@@ -236,7 +236,13 @@ async function catendaLenke(
 }
 
 /** Sakens kode til kjernen, som setter den i tittelen (LV-U27, LV-U44). */
-const tilKjernen = ({ kode, loepenummer }: Sakskode): Kjernesakskode => ({ kode, loepenummer });
+const tilKjernen = ({
+  kode,
+  loepenummer,
+}: Pick<Sakskode, 'kode' | 'loepenummer'>): Kjernesakskode => ({
+  kode,
+  loepenummer,
+});
 
 const KOMMANDOKROPP = new Set(['expected_version', 'kommando', 'kommando_id']);
 const OPPRETTELSESKROPP = new Set(['kommando', 'kommando_id']);
@@ -610,12 +616,12 @@ async function sakenSomAltInngaar(
 ): Promise<string> {
   try {
     for (const { sakId } of berorte) {
-      const { journal } = await lesSaken(avh.datalag, kontekst, sakId);
-      const eo = utledJournal(journal, avh.kjerne).inngaarIEndringsordre?.sak;
+      const saken = await lesSaken(avh.datalag, kontekst, sakId, { merking: true });
+      const eo = utledJournal(saken.journal, avh.kjerne).inngaarIEndringsordre?.sak;
       if (!eo) continue;
-      const koe = await lesNesteSakskode(avh.datalag, kontekst, sakId, null);
-      const kode = await lesNesteSakskode(avh.datalag, kontekst, eo, null);
-      return `Sak ${sakensKode(tilKjernen(koe))} inngår alt i endringsordre ${sakensKode(tilKjernen(kode))}, som ble sendt samtidig.`;
+      const { sakskode } = await lesSaken(avh.datalag, kontekst, eo, { merking: true });
+      if (!saken.sakskode || !sakskode) break;
+      return `Sak ${sakensKode(saken.sakskode)} inngår alt i endringsordre ${sakensKode(sakskode)}, som ble sendt samtidig.`;
     }
   } catch (feil) {
     loggFeil('Endringsordren saken alt inngår i, ble ikke lest', feil, 'warn');
@@ -688,7 +694,7 @@ async function utstedEndringsordren(
           new Map(
             [...omfattet].map(([sak, o]) => [
               sak,
-              { journal: o.journal, sakskode: tilKjernen(o.sakskode) },
+              { journal: o.journal, sakskode: o.sakskode && tilKjernen(o.sakskode) },
             ])
           ),
           avh.kjerne,

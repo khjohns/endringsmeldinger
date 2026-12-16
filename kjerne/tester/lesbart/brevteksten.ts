@@ -1132,7 +1132,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['frosset/brevtekst.ts', 'frosset/tekst.ts:ledeteksten'],
   ],
   ['ENDRINGSORDRENS_ORD.endringen', 'brevtekst', 'overskrift paalegg ledetekst'],
-  ['ENDRINGSORDRENS_ORD.sakene', 'brevtekst', 'overskrift omfatter enigIForholdet'],
+  ['ENDRINGSORDRENS_ORD.sakene', 'brevtekst', 'overskrift omfatter enigIForholdet utenKode'],
   ['ENDRINGSORDRENS_ORD.konsekvenser', 'brevtekst', 'overskrift har ingen ledetekst'],
   ['KONSEKVENSENE', 'brevtekst', 'sha kvalitet annet', ['frosset/ordlyd.ts']],
   [

@@ -1491,6 +1491,8 @@ export const KOMMANDOENE: Lesbar[] = [
   ['Utledning', 'predikat', 'begrensninger', ['kommandoer/endringsordre.ts:utstedelse']],
   ['Utledning.begrensninger', 'predikat', 'grunn', ['kommandoer/endringsordre.ts:utstedelse']],
   ['Domenehendelse', 'utsagn', 'sakstype tittel', ['kommandoer/endringsordre.ts:hindrer']],
+  // LV-U47: en KOE-sak uten kode omtales med tittelen i avvisningen.
+  ['Domenehendelse', 'utsagn', 'tittel', ['kommandoer/endringsordre.ts:utstedelse']],
   ['Krav', 'relasjon', 'dokument', ['kommandoer/endringsordre.ts:hindrer']],
   ['Dokument', 'relasjon', 'id', ['kommandoer/endringsordre.ts:hindrer']],
   ['Journalrad', 'rad', 'data', ['kommandoer/endringsordre.ts:utstedelse']],

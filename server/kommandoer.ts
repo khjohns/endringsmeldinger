@@ -800,10 +800,13 @@ export interface Utstedelsesgrunnlag extends Brevgrunnlag {
   tidspunkt: Date;
   /** Koden og løpenummeret EO-saken får med brevet (LV-U44, LV-U46). */
   sakskode: Sakskode;
-  /** Journalen og koden til hver KOE-sak endringsordren omfatter, lest etter at sakene er låst. */
-  omfattet: ReadonlyMap<string, { journal: Journalrad[]; sakskode: Sakskode }>;
+  /**
+   * Journalen og den tildelte koden til hver KOE-sak endringsordren omfatter, lest etter at sakene
+   * er låst. Koden er `null` når saken ikke har fått en (LV-U47).
+   */
+  omfattet: ReadonlyMap<string, { journal: Journalrad[]; sakskode: TildeltSakskode | null }>;
   /** Koden til EO-sakene en av KOE-sakene alt inngår i, til meldingen i avvisningen. */
-  inngaarI: ReadonlyMap<string, Sakskode>;
+  inngaarI: ReadonlyMap<string, TildeltSakskode>;
 }
 
 /**
@@ -852,12 +855,18 @@ export async function utstedEndringsordre<A>(
           const v = journaler.get(b.sakId)!.at(-1)?.versjon ?? 0;
           if (v !== b.forventet) throw new Versjonskonflikt(b.forventet, v);
         }
-        const omfattet = new Map<string, { journal: Journalrad[]; sakskode: Sakskode }>();
-        const inngaarI = new Map<string, Sakskode>();
+        // Bare koden saken har fått. `lesSakskode` ville gitt det neste nummeret for en sak uten
+        // kode, og låst løpenumrene etter sakene (LV-U47, vranglås mot `skrivHendelse`).
+        const omfattet = new Map<
+          string,
+          { journal: Journalrad[]; sakskode: TildeltSakskode | null }
+        >();
+        const inngaarI = new Map<string, TildeltSakskode>();
         for (const [id, journal] of journaler) {
-          omfattet.set(id, { journal, sakskode: await lesSakskode(foresp, id, null) });
+          omfattet.set(id, { journal, sakskode: await lesTildeltSakskode(foresp, id) });
           const eo = utledJournal(journal, KJERNE).inngaarIEndringsordre?.sak;
-          if (eo && !inngaarI.has(eo)) inngaarI.set(eo, await lesSakskode(foresp, eo, null));
+          const kode = eo && !inngaarI.has(eo) ? await lesTildeltSakskode(foresp, eo) : null;
+          if (eo && kode) inngaarI.set(eo, kode);
         }
         const brevgrunnlag = await lesBrevgrunnlag(foresp, kontekst);
         const tidspunkt = await skrivetidspunkt(foresp);
@@ -908,6 +917,18 @@ export async function utstedEndringsordre<A>(
   } catch (feil) {
     throw oversett(feil, null);
   }
+}
+
+/** Koden og løpenummeret saken har fått (LV-U44). */
+export type TildeltSakskode = Pick<Sakskode, 'kode' | 'loepenummer'>;
+
+/** Den tildelte koden, uten lås, eller `null` når saken ikke har fått en (LV-U47, #2210). */
+async function lesTildeltSakskode(foresp: Foresp, sakId: string): Promise<TildeltSakskode | null> {
+  const svar = await foresp()
+    .input('sak_id', sql.NVarChar(36), sakId)
+    .execute<TildeltSakskode>('koe_api.les_tildelt_sakskode');
+  const [rad] = svar.recordset;
+  return rad ? { kode: rad.kode, loepenummer: rad.loepenummer } : null;
 }
 
 /** De berørte sakene foran og etter saken, hver i stigende `sak_id` (#2998). */

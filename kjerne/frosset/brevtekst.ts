@@ -1713,7 +1713,8 @@ function standpunktetISporet<A extends ArtISporene>(
 
 /** En KOE-sak endringsordren omfatter, slik utstedelsen har lest den. */
 export interface OmfattetSak {
-  sakskode: Sakskode;
+  /** `null` når saken ikke har fått en kode, fordi den ikke har brev fra løsningen (LV-U47). */
+  sakskode: Sakskode | null;
   tittel: string;
   /** Brevet med den gjeldende påberopelsen, som brevet viser til (LV-U44, LV-U53). */
   paaberopelsen: Dokument;
@@ -1749,7 +1750,9 @@ export function endringsordretekst(
     punkt(endringen, ord.endringen.overskrift, [ord.endringen.paalegg], e.beskrivelse),
   ];
   if (sakene.length) {
-    const omtalt = sakene.map((s) => ORD.sak(sakensKode(s.sakskode), s.tittel));
+    const omtalt = sakene.map((s) =>
+      s.sakskode ? ORD.sak(sakensKode(s.sakskode), s.tittel) : ord.sakene.utenKode(s.tittel)
+    );
     const referanser = sakene.map((s, i) => {
       const brevet = omtalen(
         s.paaberopelsen,

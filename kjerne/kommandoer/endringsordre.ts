@@ -6,7 +6,7 @@
  * (`henvisningsrad`). Postene om vederlag og frist kommer i del 2.
  */
 
-import { FORMAT, SAK_OPPRETTET } from '../format/format.ts';
+import { SAK_OPPRETTET } from '../format/format.ts';
 import { lesJournal } from '../format/leser.ts';
 import {
   erObjekt,
@@ -61,7 +61,8 @@ export interface Utstedelse {
 /** En KOE-sak kommandoen omfatter, lest av serveren etter at saken er låst. */
 export interface LestKoeSak {
   journal: Journalrad[];
-  sakskode: Sakskode;
+  /** Koden saken har fått, eller `null` når den ikke har brev fra løsningen ennå (LV-U47). */
+  sakskode: Sakskode | null;
 }
 
 export type Utstedelsesutfall =
@@ -227,8 +228,11 @@ export function utstedelse(
   for (const id of k.omfatter) {
     const lest = omfattet.get(id);
     if (!lest) throw new Error(`Serveren har ikke lest saken ${id} endringsordren omfatter.`);
-    const kode = sakensKode(lest.sakskode);
-    const funnet = hindrer(lest.journal, `Sak ${kode}`, kjerne, inngaarI);
+    const sak = lesJournal(lest.journal, kjerne.leserformat).find((h) => h.art === 'sak');
+    const omtalt = lest.sakskode
+      ? `Sak ${sakensKode(lest.sakskode)}`
+      : `Saken «${sak?.art === 'sak' ? sak.tittel : id}»`;
+    const funnet = hindrer(lest.journal, omtalt, kjerne, inngaarI);
     if ('avvisning' in funnet) return regelbrudd(funnet.avvisning);
     sakene.push({ ...funnet.sak, sakskode: lest.sakskode });
   }
@@ -244,7 +248,7 @@ export function utstedelse(
     aktor_rolle: kontekst.part,
     aktor_team_id: kontekst.teamId,
     refererer_til_event_id: null,
-    format: FORMAT,
+    format: kjerne.format,
     data: { sakstittel: k.sakstittel.trim(), sakstype: ENDRINGSORDRE },
   };
   const ikkeForstaatt = feilI(opprettet.data, SAK_OPPRETTET);

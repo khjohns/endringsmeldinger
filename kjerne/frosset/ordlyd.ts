@@ -585,6 +585,8 @@ export const ENDRINGSORDRENS_ORD = {
   },
   sakene: {
     overskrift: 'Sakene endringsordren omfatter',
+    /** En KOE-sak uten kode, fordi den ikke har brev fra løsningen (LV-U47). */
+    utenKode: (tittel: string) => `saken «${tittel}»`,
     /** Én setning per sak, med brevet med påberopelsen (LV-U44, LV-U53). */
     omfatter: (sak: string, paaberopelsen: string) =>
       `Endringsordren omfatter ${sak}, påberopt i ${paaberopelsen}.`,
