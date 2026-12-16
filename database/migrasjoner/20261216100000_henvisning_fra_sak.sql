@@ -22,6 +22,9 @@ CREATE TABLE koe.sakrelasjon (
   art nvarchar(40) NOT NULL CONSTRAINT sakrelasjon_relasjonsart FOREIGN KEY REFERENCES koe.relasjonsart (art),
   fra_sak_id nvarchar(36) NOT NULL,
   CONSTRAINT sakrelasjon_annen_sak CHECK (fra_sak_id <> sak_id),
+  CONSTRAINT sakrelasjon_art_tegnklasse CHECK (NOT art COLLATE Latin1_General_100_BIN2_UTF8 LIKE N'%[^!-~]%'),
+  CONSTRAINT sakrelasjon_prosjekt_id_tegnklasse
+    CHECK (NOT prosjekt_id COLLATE Latin1_General_100_BIN2_UTF8 LIKE N'%[^!-~]%'),
   CONSTRAINT sakrelasjon_henvisning FOREIGN KEY (event_id, sak_id, prosjekt_id)
     REFERENCES koe.hendelse (event_id, sak_id, prosjekt_id),
   CONSTRAINT sakrelasjon_fra_sak FOREIGN KEY (fra_sak_id, prosjekt_id)
