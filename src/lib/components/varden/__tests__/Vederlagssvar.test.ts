@@ -797,6 +797,23 @@ describe('knapperaden, den dempede henvisningen og datoene som rader (#3016)', (
     expect(rader.at(-1)).toMatch(/^Tid brukt \d+ kalenderdager$/);
   });
 
+  it('med samme vilkår for oppgjørsformen og beløpet i den særskilte justeringen står «Gjelder hvis» én gang, og beløpet viser til det (KA-U72)', async () => {
+    await svarskjemaet(medSaerskilt);
+    const saerskilt = seksjonen('-sp-saerskilt');
+    await fireEvent.click(
+      within(saerskilt).getByRole('radio', { name: 'Nei, påløpte utgifter er tapt' })
+    );
+    const form = within(saerskilt).getByRole('group', { name: 'Oppgjørsform' });
+    const vilkaaret = form.getAttribute('aria-describedby')!.split(' ')[0]!;
+    expect(document.getElementById(vilkaaret)?.textContent).toMatch(/punkt\s34\.1\.3 kom for sent/);
+    expect(saerskilt.querySelectorAll('[id$="-saerskilt-forutsetninger"]')).toHaveLength(0);
+    expect(
+      within(saerskilt)
+        .getByRole('group', { name: 'Hvor mye av beløpet godkjenner du?' })
+        .getAttribute('aria-describedby')
+    ).toContain(vilkaaret);
+  });
+
   it('i den særskilte vederlagsjusteringen står varselet før oppgjørsformen og beløpet, og «nei» begrenser kravet', async () => {
     await svarskjemaet(medSaerskilt);
     const saerskilt = seksjonen('-sp-saerskilt');

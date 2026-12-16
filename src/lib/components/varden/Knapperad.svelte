@@ -287,9 +287,9 @@
     }
     label {
       min-width: 0;
-      padding: 4px;
+      padding: 4px 2px;
       font-size: 14px;
-      hyphens: auto;
+      /* Ordet brytes bare når det ellers går utenfor knappen, som under 390 px. */
       overflow-wrap: anywhere;
     }
   }

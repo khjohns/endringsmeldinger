@@ -314,6 +314,9 @@
         ?.forutsetninger ?? []
     )
   );
+  const sammeVilkaarISaerskilt = $derived(
+    JSON.stringify(forutsetningeneISaerskilt) === JSON.stringify(formforutsetningeneISaerskilt)
+  );
   // KA-U72, OV-U106: kjernen spør om beløpet for posten bare med fast sum som ikke er avvist, og
   // da gjelder også beløpet etter begrensningen.
   const fastSumISaerskilt = $derived(stilt(lagene, 'produktivitet_vurdering'));
@@ -1200,18 +1203,26 @@
             ? { navn: `${uid}-saerskilt-tilbud`, posten: SKJEMA.denSaerskiltePosten }
             : null
         )}
-        <Gjelderhvis
-          id={`${uid}-saerskilt-forutsetninger`}
-          liste={forutsetningeneISaerskilt}
-          punkt={forutsetning}
-        />
+        <!-- Har beløpet samme vilkår som oppgjørsformen, står de én gang, og beløpet viser til dem,
+           som for kravpostene (KA-U72, #3016). -->
+        {#if !sammeVilkaarISaerskilt}
+          <Gjelderhvis
+            id={`${uid}-saerskilt-forutsetninger`}
+            liste={forutsetningeneISaerskilt}
+            punkt={forutsetning}
+          />
+        {/if}
         {@render beloepsvalgene(
           { beloep: `${uid}-saerskilt-beloep`, delbeloep: `${uid}-saerskilt-delbeloep` },
           s,
           krevdISaerskilt,
           fastSumISaerskilt,
           fastSumISaerskilt && s.beloep === 'deler',
-          forutsetningeneISaerskilt.length ? `${uid}-saerskilt-forutsetninger` : undefined
+          !forutsetningeneISaerskilt.length
+            ? undefined
+            : sammeVilkaarISaerskilt
+              ? `${uid}-saerskilt-form-forutsetninger`
+              : `${uid}-saerskilt-forutsetninger`
         )}
         {@render begrunnelse(SAERSKILT)}
       </Spoersmaal>
