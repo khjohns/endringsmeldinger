@@ -72,6 +72,7 @@ export const KRAVSKJEMA = haerdet({
   anslagHjelp: 'En opplysning, ikke et tilbud.',
   overslag: 'Kostnadsoverslag',
   overslagKort: 'Overslag',
+  regningsarbeidVarsles: 'Regningsarbeid skal varsles før arbeidet settes i gang.',
   overslagHjelp:
     'En opplysning, ikke et tilbud. Varsle byggherren hvis overslaget ser ut til å bli overskredet.',
   pns: 'PNS',

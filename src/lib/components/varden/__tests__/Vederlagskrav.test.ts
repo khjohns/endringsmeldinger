@@ -171,6 +171,21 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     ).toBeTruthy();
   });
 
+  it('#3017: den særskilte posten med regningsarbeid sier at arbeidet skal varsles før det settes i gang, fordi skjemaet ikke har varselet etter punkt 34.4 for posten (OV-U106)', async () => {
+    await aapneSomTe('forholdet-er-godkjent');
+    await aapneKravet();
+    await fireEvent.click(knapp('Legg til særskilt vederlagsjustering'));
+    const seksjonen = within(
+      screen.getByRole('region', {
+        name: /^Særskilt vederlagsjustering pkt\.\s34\.1\.3\sannet\sledd$/,
+      })
+    );
+    await fireEvent.click(seksjonen.getByRole('radio', { name: 'Regningsarbeid' }));
+    expect(
+      seksjonen.getByText('Regningsarbeid skal varsles før arbeidet settes i gang.')
+    ).toBeTruthy();
+  });
+
   it('det første kravet begynner med én åpen kravpost, og det som mangler, står øverst og ved feltet (MM-U32, D-1)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();

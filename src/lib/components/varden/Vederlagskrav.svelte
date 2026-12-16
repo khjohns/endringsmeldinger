@@ -750,6 +750,10 @@
       />
     {/if}
   </div>
+  <!-- Den særskilte posten har ikke varselet etter punkt 34.4 i skjemaet ennå (OV-U106). -->
+  {#if !post && p.form === 'regningsarbeid'}
+    <p class="varsellinje">{KRAVSKJEMA.regningsarbeidVarsles}</p>
+  {/if}
 {/snippet}
 
 {#snippet aapenPost(p: Kravpostvalg)}
@@ -1249,7 +1253,9 @@
                     },
                   ]}
                 />
-                {#if !lagtTil}<p class="virkning">{KRAVSKJEMA.virkningVarselet}</p>{/if}
+              {/if}
+              {#if vederlagsvarselet === null && !lagtTil}
+                <p class="virkning">{KRAVSKJEMA.virkningVarselet}</p>
               {/if}
               {#if foerste && vederlagsvarselet === null && kanRegistrereVarsel && onvarsle}
                 <Knapp

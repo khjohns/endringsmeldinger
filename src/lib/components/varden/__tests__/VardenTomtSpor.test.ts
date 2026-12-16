@@ -93,6 +93,8 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
     ).toBeNull();
     const raden = within(skjema.getByRole('region', { name: 'Varslene' }).querySelector('li')!);
     expect(raden.getByText('Gis i dette brevet.')).toBeTruthy();
+    // #3017: virkningen står når varselet gis i brevet, også uten datoen for klar over forholdet.
+    expect(raden.getByText('Kravet tapes hvis varselet kommer for sent.')).toBeTruthy();
     // Lenken åpner skjemaet for varselet etter punkt 34.1.2, som registrering (#2010, #2430).
     await fireEvent.click(
       raden.getByRole('button', {
