@@ -627,13 +627,8 @@ describe('Standpunktet til varselet etter punkt 34.4 (VS-U63, #2278)', () => {
 });
 
 describe('Meldingen om oppgjørsformen (#1848)', () => {
-  it('nevner oppgjørsformen med navnet og punktet i NS 8407, ikke koden (punkt 34.2.1 og 34.4, #1848)', () => {
-    expect(SKJEMA.manglerForm('regningsarbeid')).toBe(
-      'Velg om du godtar regningsarbeid (punkt\u00a034.4).'
-    );
-    expect(SKJEMA.manglerForm('tilbud')).toBe(
-      'Velg om du godkjenner fast sum (punkt\u00a034.2.1).'
-    );
+  it('ber om oppgjørsformen med ordet i skjemaet, ikke koden (#1848, #3016)', () => {
+    expect(SKJEMA.manglerForm).toBe('Velg oppgjørsformen.');
   });
 });
 

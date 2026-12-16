@@ -90,9 +90,12 @@
     <span class="brikke" aria-hidden="true"></span>
     {#each valg as v, i (String(v.verdi))}
       <label class:valgt={i === plass} class:etter-valgt={plass >= 0 && i === plass + 1}>
+        <!-- svelte-ignore a11y_role_supports_aria_props_implicit -->
+        <!-- Som i valgkortene leser skjermleseren svaret som ugyldig når det mangler (`Valg`). -->
         <input
           type="radio"
           name={navn}
+          aria-invalid={feil ? 'true' : undefined}
           aria-label={v.lest}
           value={String(v.verdi)}
           checked={i === plass}

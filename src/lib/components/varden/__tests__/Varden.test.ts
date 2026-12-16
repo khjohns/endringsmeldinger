@@ -246,15 +246,17 @@ describe('Varden med brukerforløpet BF-01', () => {
         .getAllByRole('listitem')
         .map((l) => l.textContent)
     ).toEqual([
-      'Velg om varselet kom i tide.',
-      'Velg om du godkjenner fast sum (punkt\u00a034.2.1).',
+      'Velg om varselet ble gitt uten ugrunnet opphold.',
+      'Velg oppgjørsformen.',
       'Velg hvor mye av beløpet du godkjenner.',
     ]);
     const ved = (spoersmaal: string) =>
       screen.getByRole('group', { name: spoersmaal }).getAttribute('aria-describedby');
     const tekstVed = (spoersmaal: string) =>
       document.getElementById(ved(spoersmaal) ?? '')?.textContent ?? null;
-    expect(tekstVed('Ble det varslet uten ugrunnet opphold?')).toBe('Velg om varselet kom i tide.');
+    expect(tekstVed('Ble det varslet uten ugrunnet opphold?')).toBe(
+      'Velg om varselet ble gitt uten ugrunnet opphold.'
+    );
     expect(tekstVed('Hvor mye av beløpet godkjenner du?')).toBe(
       'Velg hvor mye av beløpet du godkjenner.'
     );

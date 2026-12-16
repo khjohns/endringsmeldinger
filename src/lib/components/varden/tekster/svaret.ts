@@ -73,6 +73,7 @@ export const SKJEMA = haerdet({
   ja: 'Ja',
   neiKravetTapt: 'Nei, kravet er tapt',
   neiKravetBegrenses: 'Nei, kravet begrenses',
+  manglerUtenOpphold: 'Velg om varselet ble gitt uten ugrunnet opphold.',
   // Datoene ved varselet som rader med navn, dato og kilde (#3016).
   datorader: {
     klarOverForholdet: 'Klar over forholdet',
@@ -80,6 +81,7 @@ export const SKJEMA = haerdet({
     varslet: 'Varslet',
     kravetSendt: 'Kravet sendt',
     tidBrukt: 'Tid brukt',
+    tidTilKravet: 'Tid til kravet',
     ikkeOppgitt: 'Ikke oppgitt',
     oppgittI: (b: Brevref) => `oppgitt av totalentreprenøren i ${brevref(b)}`,
     rettetI: (b: Brevref) => `rettet i ${brevref(b)}`,
@@ -171,7 +173,8 @@ export const SKJEMA = haerdet({
   begrensetEtikett: 'Beløpet du godkjenner etter begrensningen',
   begrensetHjelp: 'Kan være 0 kr. Det kan ikke være høyere enn beløpet du godkjenner under.',
   godkjennerEtterBegrensningen: (beloep: string) => `godkjenner ${beloep} kr etter begrensningen`,
-  manglerSaerskiltITide: 'Velg om varselet om særskilt vederlagsjustering kom i tide.',
+  manglerSaerskiltITide:
+    'Velg om varselet om særskilt vederlagsjustering ble gitt uten ugrunnet opphold.',
   manglerBegrenset: 'Skriv beløpet du godkjenner etter begrensningen.',
   begrensetOver:
     'Beløpet etter begrensningen er høyere enn beløpet du godkjenner under. Endre ett av beløpene.',
@@ -206,8 +209,7 @@ export const SKJEMA = haerdet({
   mangler: 'Dette mangler før brevet kan lages:',
   lagfeil: 'Vi kunne ikke beregne vilkårene for svaret. Prøv å laste saken på nytt.',
   manglerITide: 'Velg om varselet kom i tide.',
-  manglerForm: (m: Oppgjoersform) =>
-    `Velg om du ${m === 'tilbud' ? 'godkjenner' : 'godtar'} ${metodenavn(m)}.`,
+  manglerForm: 'Velg oppgjørsformen.',
   manglerJustering: 'Velg om du godtar justeringen av enhetsprisene.',
   manglerBeloep: 'Velg hvor mye av beløpet du godkjenner.',
   manglerDelbeloep: 'Skriv beløpet du godkjenner.',

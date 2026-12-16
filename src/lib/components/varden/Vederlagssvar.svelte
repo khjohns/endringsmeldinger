@@ -190,14 +190,14 @@
   const flere = $derived(poster.length > 1);
   const navnet = (p: Kravpost) => (flere ? p.betegnelse : undefined);
   const krevdI = (p: Kravpost) => p.beloep ?? 0;
-  // Linjen om kravet står bare når den sier mer enn knappen for oppgjørsformen: PNS, anslaget
-  // eller kostnadsoverslaget (#3016).
+  // Linjen om kravet står bare når den sier mer enn knappen for oppgjørsformen: justerte
+  // enhetspriser, PNS, anslaget eller kostnadsoverslaget (#3016).
   const kravetUtoverKnappen = (
     p: Pick<Kravpost, 'oppgjoersform' | 'justert' | 'anslag' | 'kostnadsoverslag' | 'pns'>,
     krevd: number
   ): string | null => {
     if (etterRegel(p))
-      return p.anslag !== undefined || p.kostnadsoverslag !== undefined || p.pns
+      return p.justert || p.anslag !== undefined || p.kostnadsoverslag !== undefined || p.pns
         ? SKJEMA.teKreverRegel(p)
         : null;
     return p.pns ? SKJEMA.teTilbyr(krevd, p.pns) : null;
@@ -628,7 +628,7 @@
           (!!lagtTil && hovedvarselet && valg.iTide === null && !valg.tausOmHovedvarselet)
             ? lagtTil
               ? LEGG_TIL.svaretOmVarseletMangler
-              : SKJEMA.manglerITide
+              : SKJEMA.manglerUtenOpphold
             : null,
       },
       ...poster.flatMap((p) => {
@@ -641,7 +641,7 @@
             tekst: i(
               ubesvart(lagene, 'aksepterer', p.id) ||
                 ubesvart(lagene, 'oensket_oppgjoersform', p.id)
-                ? SKJEMA.manglerForm(p.oppgjoersform)
+                ? SKJEMA.manglerForm
                 : null
             ),
           },
@@ -675,13 +675,6 @@
       ...(saerskiltpost
         ? [
             iSaerskiltPosten(
-              'form',
-              ubesvart(lagene, 'produktivitet_aksepterer') ||
-                ubesvart(lagene, 'produktivitet_oensket_oppgjoersform')
-                ? SKJEMA.manglerForm(saerskiltpost.oppgjoersform)
-                : null
-            ),
-            iSaerskiltPosten(
               'itide',
               ubesvart(lagene, 'produktivitet_varslet_i_tide') ||
                 (!!lagtTil &&
@@ -692,6 +685,14 @@
                 : null
             ),
             iSaerskiltPosten('begrenset', begrensetFeil),
+            // #3016: varselet står før oppgjørsformen i skjemaet, og det som mangler, i samme rekkefølge.
+            iSaerskiltPosten(
+              'form',
+              ubesvart(lagene, 'produktivitet_aksepterer') ||
+                ubesvart(lagene, 'produktivitet_oensket_oppgjoersform')
+                ? SKJEMA.manglerForm
+                : null
+            ),
             iSaerskiltPosten(
               'beloep',
               ubesvart(lagene, 'produktivitet_vurdering') ? SKJEMA.manglerBeloep : null

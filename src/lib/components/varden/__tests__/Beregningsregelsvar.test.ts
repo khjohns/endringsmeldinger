@@ -116,6 +116,13 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     expect(screen.queryByRole('group', { name: 'Hvor mye av beløpet godkjenner du?' })).toBeNull();
   });
 
+  it('en kravpost med justerte enhetspriser har linjen om kravet, fordi knappen bare sier «Enhetspriser» (#3016)', async () => {
+    await svarskjemaet();
+    await aapne('P2');
+    expect(screen.getByText('Totalentreprenøren krever justerte enhetspriser')).toBeInTheDocument();
+    expect(radio(/^Enhetspriser, krevd/)).toBeInTheDocument();
+  });
+
   it('kravet om tilbud står bare når BH ikke godkjenner regelen, og alene er det svaret på oppgjørsformen (KA-U71, svar 3 A 10.11)', async () => {
     const sendt = await svarskjemaet();
     const tilbud = () =>

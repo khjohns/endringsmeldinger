@@ -129,7 +129,7 @@ describe('varselet etter punkt 34.1.2 i byggherrens svar (#1842)', () => {
     expect(spoersmaalet()).toBeNull();
     await godkjennHele();
     await seBrevet();
-    expect(screen.queryByText('Velg om varselet kom i tide.')).toBeNull();
+    expect(screen.queryByText('Velg om varselet ble gitt uten ugrunnet opphold.')).toBeNull();
     expect(sendt).toHaveLength(1);
     expect(vurderingen(sendt)).not.toHaveProperty('hovedkrav_varslet_i_tide');
   });
@@ -140,7 +140,9 @@ describe('varselet etter punkt 34.1.2 i byggherrens svar (#1842)', () => {
     await godkjennHele();
     await seBrevet();
     expect(sendt).toHaveLength(0);
-    expect(screen.getByRole('link', { name: 'Velg om varselet kom i tide.' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Velg om varselet ble gitt uten ugrunnet opphold.' })
+    ).toBeInTheDocument();
     await radio('Ja');
     await seBrevet();
     expect(sendt).toHaveLength(1);
@@ -179,8 +181,8 @@ describe('det som mangler, er det kjernen sier er påkrevd og ubesvart (#2025)',
     await svarskjemaet(svikt);
     await seBrevet();
     expect(manglene()).toEqual([
-      'Velg om varselet kom i tide.',
-      'Velg om du godkjenner fast sum (punkt\u00a034.2.1).',
+      'Velg om varselet ble gitt uten ugrunnet opphold.',
+      'Velg oppgjørsformen.',
       'Velg hvor mye av beløpet du godkjenner.',
     ]);
   });
@@ -266,7 +268,7 @@ describe('det som mangler, er det kjernen sier er påkrevd og ubesvart (#2025)',
     });
     await svarskjemaet(journal);
     await seBrevet();
-    const lenke = screen.getByRole('link', { name: /^P2: Velg om du godkjenner fast sum/ });
+    const lenke = screen.getByRole('link', { name: /^P2: Velg oppgjørsformen/ });
     const id = lenke.getAttribute('href')!.slice(1);
     expect(document.getElementById(id)).toBeNull();
     await fireEvent.click(lenke);
@@ -706,8 +708,8 @@ describe('svaret på posten etter punkt 34.1.3 annet ledd (#2422, VS-U5)', () =>
     await seBrevet();
     expect(sendt).toHaveLength(0);
     expect(manglene()).toEqual([
-      'Særskilt vederlagsjustering: Velg om du godkjenner fast sum (punkt\u00a034.2.1).',
-      'Særskilt vederlagsjustering: Velg om varselet om særskilt vederlagsjustering kom i tide.',
+      'Særskilt vederlagsjustering: Velg om varselet om særskilt vederlagsjustering ble gitt uten ugrunnet opphold.',
+      'Særskilt vederlagsjustering: Velg oppgjørsformen.',
       'Særskilt vederlagsjustering: Velg hvor mye av beløpet du godkjenner.',
     ]);
   });

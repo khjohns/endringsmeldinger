@@ -133,7 +133,8 @@
       ...(klarOver && kravSendt
         ? [
             {
-              navn: R.tidBrukt,
+              // Med en egen rettet dato for varselet måles tiden til kravet, ikke til varselet.
+              navn: varseletRettet ? R.tidTilKravet : R.tidBrukt,
               verdi: R.kalenderdager(kalenderdager(klarOver.dato, kravSendt)),
               sum: true,
             },
