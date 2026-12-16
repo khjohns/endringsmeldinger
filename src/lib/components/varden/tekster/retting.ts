@@ -54,8 +54,6 @@ export const RETTING = haerdet({
   iSvaret,
 
   // Kravskjemaet (U-10).
-  fast: (d: Rettetdato, etter: number | null) =>
-    `${iSvaret(d, 'varselet')}${etter === null ? '' : ` Det var ${etter} kalenderdager etter at totalentreprenøren ble klar over forholdet.`}`,
   egetBrevLenke: 'Rett datoen i et eget brev',
 
   // Skjemaet (U-2, U-4, U-9).

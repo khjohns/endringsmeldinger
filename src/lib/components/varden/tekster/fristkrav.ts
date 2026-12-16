@@ -20,12 +20,7 @@ export const FRISTKRAV = haerdet({
   nyVersjon: (krav: Brevref) => `Oppdaterer kravet i ${brevref(krav)}`,
   // 1. Varselet.
   varselTittel: 'Varselet om fristforlengelse',
-  varselHjelp:
-    'Varselet skal gis uten ugrunnet opphold etter at totalentreprenøren ble eller burde ha blitt klar over forholdet. Det gjelder også før antall dager er kjent. Kravet tapes hvis varselet kommer for sent. Varselet gjelder hele kravet, med alle fristene.',
   kravetErVarselet: 'Gis i dette brevet.',
-  /** Med kalenderdagene etter datoen TE oppgir at TE ble klar over forholdet, som i prototypen. */
-  varseletSendt: (b: Brevref & { sendt: string | null }, etter: number | null) =>
-    `Varselet ble sendt ${dato(b.sendt ?? b.registrert)} i ${brevref(b)}.${etter === null ? '' : ` Det var ${etter} kalenderdager etter at totalentreprenøren ble klar over forholdet.`}`,
   // U-13: varselet alene, uten dager (VS-U15).
   varselAleneHjelp:
     'Kravet på fristforlengelse tapes hvis varselet kommer for sent. Totalentreprenøren skal angi og begrunne antall dager uten ugrunnet opphold etter å ha fått grunnlag for å beregne omfanget (punkt 33.6.1).',
@@ -40,13 +35,8 @@ export const FRISTKRAV = haerdet({
   gittFoer: 'Varselet er gitt før',
   gittFoerHjelp: 'Brevet sier når varselet ble gitt. Dokumentet du varslet i, legges ved.',
   likevel: 'Gi varselet i dette brevet',
-  // Datoen TE ble klar over forholdet, fra påberopelsen eller korrigeringen (`klarOverForholdet`).
-  klarOver: 'Når ble totalentreprenøren klar over forholdet?',
-  oppgittI: (b: Brevref) => `Oppgitt i ${brevref(b)}.`,
-  dagerTilIDag: (d: string, n: number) =>
-    `Du oppgir at totalentreprenøren ble klar over forholdet ${dato(d)}. Det er ${n} kalenderdager fra da til i dag.`,
-  dagerTilVarselet: (d: string, varslet: string, n: number) =>
-    `Du oppgir at totalentreprenøren ble klar over forholdet ${dato(d)}. Varselet ble gitt ${dato(varslet)}. Det var ${n} kalenderdager etter.`,
+  /** Kilden i raden for datoen TE ble klar over forholdet (`klarOverForholdet`). */
+  oppgittI: (b: Brevref) => `oppgitt i ${brevref(b)}`,
   // U-11: svaret på forespørselen etter punkt 33.6.2 (VS-U17, VS-U19).
   // #2485: dagene regnes fra datoen brevet ble sendt, og et brev lagt til har også datoen det ble
   // lagt til (designdelen i VS-U97). Løsningen sier ikke når brevet kom fram (LV-U86 punkt 1).
@@ -72,10 +62,9 @@ export const FRISTKRAV = haerdet({
       : `Varselet etter punkt 33.4 sendes i dag. Det er ${n} kalenderdager etter at totalentreprenøren ble klar over forholdet. Kravet tapes hvis varselet kommer for sent.`,
   // 2. Fristene.
   fristerTittel: 'Fristforlengelse',
-  fristerHjelp:
-    'Angi antall dager for hver frist kravet gjelder. Fristene står i kontrakten (Del II punkt E.1). Dagene gjelder hver frist for seg og legges ikke sammen. Dagene er kalenderdager (punkt 1.2).',
+  fristerHjelp: 'Oppgi kalenderdager for hver frist. Dagene legges ikke sammen.',
   delAvArbeidene:
-    'Skriv i begrunnelsen hvilke deler av arbeidene forlengelsen gjelder, hvis den ikke gjelder alle. Andelen av rigg og drift oppgis i posten for rigg og drift i vederlagskravet (Del II, tillegget til punkt 34.1.3).',
+    'Skriv i begrunnelsen hvilke deler av arbeidene forlengelsen gjelder, hvis den ikke gjelder alle.',
   fristEtikett: 'Fristen',
   ikkeRegistrert: 'En frist som ikke er registrert',
   // Hvorfor fristen ikke har ny dato, står ved den (`FRISTEN.ikkeRegistrert`, KA-U79).
@@ -87,7 +76,6 @@ export const FRISTKRAV = haerdet({
   nummerEtikett: 'Nummeret i kontrakten',
   navnEtikett: 'Navnet i kontrakten',
   dagerEtikett: 'Antall dager du krever',
-  kalenderdager: 'Kalenderdager.',
   /** Raden før fristen er valgt, uten et tall som kan leses som nummeret i E.1 (U-1). */
   nyFrist: (n: number, av: number) => (av === 1 ? 'Ny frist' : `Ny frist ${n}`),
   nyIBrevet: 'Ny i dette brevet',
@@ -137,13 +125,7 @@ export const FRISTKRAV = haerdet({
   // 3. Begrunnelsen.
   begrunnelseTittel: 'Begrunnelse',
   begrunnelseHjelp:
-    'Kravet skal begrunnes. Fristforlengelsen skal svare til virkningen forholdet har hatt på fremdriften. Det tas blant annet hensyn til',
-  hensyn: [
-    'nødvendig avbrudd',
-    'forskyvning av arbeidet til en ugunstigere eller gunstigere årstid',
-    'den samlede virkningen av tidligere varslede forhold.',
-  ],
-  fremdriftsplan: 'Vis gjerne til fremdriftsplanen med kritisk linje (Del II punkt 172).',
+    'Vis virkningen forholdet har hatt på fremdriften, gjerne med fremdriftsplanen.',
   // Panelet.
   punktene: BREVSTEG.punktene,
   // Det som mangler.
