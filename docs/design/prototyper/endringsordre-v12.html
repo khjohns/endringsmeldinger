@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endringsordren, v12</title>
 <!--
-  Prototype v12 for BF-06, byggherrens skjema for endringsordren. Forslag til diskusjon, ikke
+  Prototype v12 for BF-06, byggherrens skjema for endringsordren og totalentreprenørens del. Forslag til diskusjon, ikke
   godkjent. Den følger .interface-design/system.md slik Varden er bygget i dag, og erstatter
   uttrykket i bf-06-endringsordre.html (v11). Eksempeldataene er de samme (F-3 i BF-06).
 
@@ -16,7 +16,11 @@
   forholdet, F-1), #uten-sak (ingen KOE-sak, egne poster, anslag for fullmakten), #uten-anslag
   (kostnaden kan ikke anslås), #kontroll (brevkontrollen), #kontroll-uten-krav (brevet med F3),
   #kontroll-ubegrenset (V3 uten overslag og anslag), #mangler (det som mangler når byggherren
-  sender) og #godkjenning (godkjennerens visning). Ingenting sendes, og ingen data lagres.
+  sender) og #godkjenning (godkjennerens visning). Totalentreprenørens del etter EO-U40 (#3009):
+  #te-mottatt (endringsordren slik totalentreprenøren leser den), #te-innlegg (innlegg i
+  EO-saken), #te-sak (den lukkede KOE-saken), #te-ny-koe (ny KOE fra den lukkede saken),
+  #te-sperret (en post en annen KOE alt bestrider) og #te-aapen (en KOE som står åpen under en
+  registrert endringsordre). Ingenting sendes, og ingen data lagres.
   Tallene under «Fullmakten regnes av» er regnet etter GFK-U29 punkt 1–3 med en oppdiktet sats på
   180 000 kr per hverdag, og fradraget er holdt utenfor (oppdragsgiver 16.12).
 -->
@@ -217,6 +221,21 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
 .post.hode { border-bottom: 0; padding-bottom: 4px; }
 .post.del.siste { border-bottom: var(--rule-subtle); padding-bottom: 14px; }
 .sendepanel h4 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+
+/* Totalentreprenørens del: det sendte brevet, den lukkede saken og den nye KOE-en */
+.ark.sendt { border: var(--rule); }
+.sakshode { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.saksmerke { padding: 2px 8px; border: var(--control-border); border-radius: var(--r-merke); font-size: 12px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.posthode.les, .post.les { grid-template-columns: 34px minmax(0, 1fr) 170px 190px; }
+.valg-gruppe { border: 0; padding: 0; margin: 24px 0 0; min-width: 0; }
+.valg-gruppe legend { padding: 0; font-size: 16px; font-weight: 600; }
+.valgrad { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: var(--rule-subtle); font-size: 16px; }
+.valgrad input, .kryssplass { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--ink); }
+.valgrad small { display: block; font-size: 14px; color: var(--ink-2); }
+.valgrad.sperret { color: var(--ink-2); }
+.knapperad { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+.sendepanel .sak { grid-template-columns: 70px 1fr auto; }
+.sendepanel .linje .hoeyre { white-space: nowrap; }
 [data-vis]:not(.synlig) { display: none !important; }
 @media (max-width: 900px) {
   .topp, .saksrad { padding-left: 20px; padding-right: 20px; flex-wrap: wrap; gap: 8px 16px; }
@@ -279,6 +298,13 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
     <a href="#kontroll-ubegrenset">Ubegrenset fullmakt</a>
     <a href="#mangler">Det som mangler</a>
     <a href="#godkjenning">Godkjenneren</a>
+    <span class="dempet">Totalentreprenøren</span>
+    <a href="#te-mottatt">Mottatt endringsordre</a>
+    <a href="#te-innlegg">Innlegg i EO-saken</a>
+    <a href="#te-sak">Lukket sak</a>
+    <a href="#te-ny-koe">Skjemaet for ny KOE</a>
+    <a href="#te-sperret">Post som alt er bestridt</a>
+    <a href="#te-aapen">Åpen sak under registrert endringsordre</a>
     <label class="sporbryter"><input type="checkbox"> Vis sporbarhet</label>
   </nav>
 </header>
@@ -801,6 +827,202 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
 </div>
 </main>
 
+<!-- ===================== Totalentreprenørens del (EO-U40) ===================== -->
+<!-- I prototypen kan bare KOE-021 åpnes fra endringsordren. -->
+<main class="visning kontroll" id="te-mottatt" data-kode="EO-014" data-tittel="Flytting av teknisk rom">
+<div class="flate">
+  <div class="arbeid">
+    <div class="ark sendt">
+      <p class="avsender">Oslobygg KF</p><p class="part">Byggherren</p>
+      <p class="mottaker"><b>Veidekke Entreprenør AS</b><br>v/ Per Moen<br><span class="dempet">Totalentreprenøren</span></p>
+      <dl class="refs"><div><dt>Deres ref.:</dt><dd></dd></div><div><dt>Vår ref.:</dt><dd>K201-EO-014-01</dd></div><div><dt>Dato:</dt><dd>17. desember 2026</dd></div></dl>
+      <p class="dempet">Prosjekt: Ny flerbrukshall (oppdiktet)</p>
+      <h1>Endringsordre EO-014 – Flytting av teknisk rom</h1>
+      <p>Endringsordren omfatter totalentreprenørens krav om endringsordre i sakene KOE-017, KOE-018 og KOE-021. Beløpene i brevet er eks. mva.</p>
+      <h2>1. Endringen (punkt 31.3)</h2>
+      <p>Teknisk rom flyttes fra plan U1 til plan 2 i akse C–F etter tegning A-210 rev. D. Flyttingen medfører at ventilasjonskanalene i akse C–F legges om under bjelkelaget etter tegning V-312 rev. C, og kanalene i himlingen demonteres. Stålsøylene S1–S8 i akse A–D brannisoleres til R90 i stedet for R60, og søylene S3–S5 i akse D utgår. Fundamentet ved trapperom B forsterkes med fire nye peler og en utvidet fundamentplate etter tegning K-118 rev. B.</p>
+      <h2>2. Konsekvenser</h2>
+      <p>Endringen har konsekvenser for annet enn SHA og kvalitet.</p>
+      <p>Ventilasjonen må innreguleres på nytt etter omleggingen. Innreguleringen gjøres før overtakelsen av hall 1.</p>
+      <h2>3. Vederlagsjustering (punkt 34)</h2>
+      <table>
+        <tr><th>Post</th><th>Gjelder</th><th class="t">Vederlagsjustering</th></tr>
+        <tr><td>V1</td><td>Omlegging av ventilasjon<small>KOE-017 P1, brev K201-KOE-017-06</small></td><td class="t">650 000 kr</td></tr>
+        <tr><td>V2</td><td>Brannisolering av stålsøyler<small>KOE-018 P1, brev K201-KOE-018-06</small></td><td class="t">300 000 kr</td></tr>
+        <tr><td>V3</td><td>Forsterket fundament<small>KOE-021 P1, brev K201-KOE-021-08</small></td><td class="t">Regningsarbeid</td></tr>
+        <tr><td>V4</td><td>Rigg og drift<small>KOE-017 P2, brev K201-KOE-017-06, og KOE-021 P2, brev K201-KOE-021-08</small></td><td class="t">180 000 kr</td></tr>
+        <tr><td></td><td>Går ut av kontraktsarbeidet</td><td class="t">−40 000 kr</td></tr>
+        <tr><td></td><td><b>Sum faste beløp</b></td><td class="t"><b>1 090 000 kr</b></td></tr>
+      </table>
+      <p style="margin-top:10px">V3 gjøres opp som regningsarbeid (punkt 34.4). Byggherrens overslag er 120 000 kr.</p>
+      <h2>4. Fristforlengelse (punkt 33)</h2>
+      <table>
+        <tr><th>Post</th><th>Gjelder</th><th class="t">Fristforlengelse</th></tr>
+        <tr><td>F1</td><td>KOE-017<small>brev K201-KOE-017-06</small></td><td class="t">8 dager</td></tr>
+        <tr><td>F2</td><td>KOE-018<small>brev K201-KOE-018-06</small></td><td class="t">6 dager</td></tr>
+      </table>
+      <p style="margin-top:14px"><b>F1 KOE-017</b></p>
+      <p class="ledetekst">Begrunnelse</p>
+      <p>Omleggingen av ventilasjonen ligger ikke på kritisk linje før uke 14. Framdriftsplanen rev. 7 viser fire dagers slakk i akse C–F, og byggherren forlenger derfor fristen med 8 dager.</p>
+      <h2>Vedlegg</h2>
+      <p>1. Tegning A-210 rev. D, teknisk rom</p>
+      <p style="margin-top:32px">Med vennlig hilsen</p>
+      <div class="underskrift"><p>Kari Lund<br><span class="dempet">Prosjektleder</span></p><p>Ola Berg<br><span class="dempet">Prosjektsjef</span></p></div>
+      <p class="bunntekst">Oslobygg KF<br>Oslo kommune<br>Postboks 1 (oppdiktet), 0001 Oslo · K201-EO-014-01</p>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="sendepanel">
+      <div><dl><dt>Fra</dt><dd>Oslobygg KF, byggherren</dd><dt>Mottatt</dt><dd>17. desember 2026</dd><dt>Omfatter</dt><dd>KOE-017, KOE-018 og KOE-021</dd></dl></div>
+      <div data-spor="U-7">
+        <h3>Postene og kravene</h3>
+        <p class="stoette" style="margin-bottom:8px">Kravene står slik totalentreprenøren sendte dem.</p>
+        <div class="linje"><span>V1 Omlegging av ventilasjon<small>KOE-017 P1 · krevd 800 000 kr</small></span><span class="tall">650 000 kr</span></div>
+        <div class="linje"><span>V2 Brannisolering av stålsøyler<small>KOE-018 P1 · krevd 300 000 kr · registrert enighet i brev 10 og 11</small></span><span class="tall">300 000 kr</span></div>
+        <div class="linje"><span>V3 Forsterket fundament<small>KOE-021 P1 · krevd regningsarbeid, overslag 140 000 kr</small></span><span class="hoeyre">Regningsarbeid<small>overslag 120 000 kr</small></span></div>
+        <div class="linje"><span>V4 Rigg og drift<small>KOE-017 P2 og KOE-021 P2 · krevd 240 000 kr til sammen</small></span><span class="tall">180 000 kr</span></div>
+        <div class="linje"><span>F1 Fristforlengelse<small>KOE-017 · krevd 12 dager i brev 6 · totalentreprenøren sendte et nytt krav i brev 9</small></span><span class="tall">8 dager</span></div>
+        <div class="linje"><span>F2 Fristforlengelse<small>KOE-018 · krevd 10 dager</small></span><span class="tall">6 dager</span></div>
+      </div>
+      <div data-spor="U-37">
+        <h3>Krav uten post</h3>
+        <div class="naar"><p>Endringsordren har ingen post for kravet om fristforlengelse i KOE-021 (10 dager).</p></div>
+      </div>
+      <div data-spor="U-9 · D-6">
+        <h3>Hvis totalentreprenøren er uenig</h3>
+        <p>Løsningen ber ikke om svar på endringsordren og registrerer ikke om totalentreprenøren er enig i en post.</p>
+        <p style="margin-top:8px">Uenighet om en post føres i en ny KOE fra saken kravet står i. Det samme gjelder et krav uten post.</p>
+        <div class="saker" style="margin-top:12px">
+          <div class="sak"><span class="kode">KOE-017</span><span>Omlegging av ventilasjon i akse C–F</span><span></span></div>
+          <div class="sak"><span class="kode">KOE-018</span><span>Brannisolering av stålsøyler</span><span></span></div>
+          <div class="sak"><span class="kode">KOE-021</span><span>Forsterket fundament ved trapperom B</span><a href="#te-sak" aria-label="Åpne KOE-021">Åpne</a></div>
+        </div>
+      </div>
+      <div data-spor="U-14">
+        <h3>Regningsarbeid</h3>
+        <p>V3 gjøres opp som regningsarbeid. Overslag og varsel etter punkt 30.2 for V3 sendes som innlegg i EO-014.</p>
+        <p style="margin-top:12px" data-skjul="Ti"><a class="knapp sek" href="#te-innlegg">Skriv innlegg</a></p>
+        <div id="te-innlegg" data-vis="Ti">
+          <label class="etikett" for="te-innleggstekst"><span>Innlegg</span></label>
+          <p class="hjelp">Skriv hvilken post innlegget gjelder. Løsningen tolker ikke teksten.</p>
+          <textarea class="felt" id="te-innleggstekst" rows="5">Gjelder post V3 i endringsordre EO-014. Totalentreprenøren varsler om at overslaget på 120 000 kr vil bli overskredet.</textarea>
+          <div class="postfot" style="justify-content:flex-start"><a class="knapp" href="#te-innlegg">Se innlegget før sending</a><a class="knapp sek" href="#te-mottatt">Avbryt</a></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+</main>
+
+<main class="visning" id="te-sak" data-kode="KOE-021" data-tittel="Forsterket fundament ved trapperom B">
+<div class="flate">
+  <div class="arbeid">
+    <div class="sakshode"><h1>Forsterket fundament ved trapperom B</h1><span class="saksmerke" data-spor="U-10 · U-22">Inngår i EO-014</span></div>
+    <p class="under-h1">Krav om endringsordre KOE-021 fra totalentreprenøren, Veidekke Entreprenør AS</p>
+    <section class="seksjon" data-spor="U-8">
+      <div class="seksjonshode"><h2>Endringsordre EO-014</h2><a class="lenke" href="#te-mottatt">Les endringsordren</a></div>
+      <p>Byggherren sendte endringsordre EO-014 17. desember 2026. Den omfatter KOE-017, KOE-018 og KOE-021.</p>
+      <div class="poster" style="margin-top:16px">
+        <div class="posthode les"><span>Post</span><span>Kravet</span><span class="hoeyre">Krevd</span><span class="hoeyre">Endringsordren</span></div>
+        <div class="post les"><span class="nr">V3</span><span class="hva"><b>KOE-021 P1</b> Forsterket fundament<small>Krav i brev 8</small></span><span class="hoeyre">Regningsarbeid<small>Overslag 140 000 kr</small></span><span class="hoeyre"><span class="belop">Regningsarbeid</span><small>Overslag 120 000 kr</small></span></div>
+        <div class="post les"><span class="nr">V4</span><span class="hva"><b>KOE-021 P2</b> Rigg og drift<small>Krav i brev 8 · posten gjelder også KOE-017 P2</small></span><span class="hoeyre"><span class="tall">100 000 kr</span><small>240 000 kr for de to kravpostene</small></span><span class="hoeyre"><span class="belop tall">180 000 kr</span><small>Fast sum, samlet for de to kravpostene</small></span></div>
+        <div class="post les" data-spor="U-37"><span class="nr"></span><span class="hva"><b>Fristforlengelse</b><small>Krav i brev 8</small></span><span class="hoeyre tall">10 dager</span><span class="hoeyre ingen">Ingen post</span></div>
+      </div>
+    </section>
+    <section class="seksjon" data-spor="U-9 · D-6">
+      <div class="seksjonshode"><h2>Saken er lukket</h2></div>
+      <p>Løsningen tar imot innlegg, dokumentasjon og retting av datoen for et varsel i saken. Den tar ikke imot nye krav, svar, aksept eller trekk i saken.</p>
+      <p style="margin-top:8px">At saken inngår i endringsordren, sier ikke at kravene er gjort opp, eller at totalentreprenøren har godtatt endringsordren.</p>
+      <p style="margin-top:8px">Uenighet om en post føres i en ny KOE fra saken. Det samme gjelder kravet uten post.</p>
+      <div class="knapperad"><a class="knapp" href="#te-ny-koe">Ny KOE fra saken</a><a class="knapp sek" href="#te-sak">Skriv innlegg</a></div>
+    </section>
+  </div>
+  <aside class="side">
+    <div class="sendepanel">
+      <div><dl><dt>Byggherre</dt><dd>Oslobygg KF</dd><dt>Lukket</dt><dd>17. desember 2026, av endringsordre EO-014</dd></dl></div>
+      <div><h3>KOE-er fra saken</h3><p>Ingen.</p></div>
+    </div>
+  </aside>
+</div>
+</main>
+
+<main class="visning" id="te-ny-koe" data-kode="Ny KOE" data-tittel="Fra KOE-021">
+<div class="flate">
+  <div class="arbeid">
+    <a class="tilbake" href="#te-sak">‹ Tilbake til KOE-021</a>
+    <h1>Ny KOE fra KOE-021</h1>
+    <p class="under-h1">Til byggherren, Oslobygg KF</p>
+    <section class="seksjon venter" data-spor="U-17 · D-6">
+      <div class="seksjonshode"><h2>1. Hva KOE-en gjelder</h2></div>
+      <p>KOE-en viser til endringsordre EO-014 og KOE-021. Kryss av for det den gjelder.</p>
+      <fieldset class="valg-gruppe">
+        <legend>Postene i EO-014 for KOE-021</legend>
+        <label class="valgrad"><input type="checkbox"><span>Bestrider V3 Forsterket fundament<small>Endringsordren: regningsarbeid, overslag 120 000 kr · krevd: regningsarbeid, overslag 140 000 kr</small></span></label>
+        <label class="valgrad" data-skjul="Ts"><input type="checkbox" data-foelge="te-foelge-v4"><span>Bestrider V4 Rigg og drift<small>Endringsordren: 180 000 kr som fast sum, samlet for KOE-017 P2 og KOE-021 P2 · krevd: 240 000 kr</small></span></label>
+        <p class="foelge" id="te-foelge-v4" hidden>V4 gjelder også KOE-017 P2. Kravet i den nye KOE-en er det samlede kravet for de to kravpostene.</p>
+        <div class="valgrad sperret" id="te-sperret" data-vis="Ts" data-spor="U-38"><span class="kryssplass" aria-hidden="true"></span><span>V4 Rigg og drift<small>KOE-024 bestrider posten, også for KOE-021 P2. En post kan bestrides av én KOE om gangen. <a href="#te-aapen">Åpne KOE-024</a></small></span></div>
+      </fieldset>
+      <fieldset class="valg-gruppe">
+        <legend>Krav endringsordren ikke har en post for</legend>
+        <label class="valgrad"><input type="checkbox"><span>Fristforlengelse<small>Krevd: 10 dager i brev 8</small></span></label>
+      </fieldset>
+      <fieldset class="valg-gruppe">
+        <legend>Annet</legend>
+        <label class="valgrad"><input type="checkbox"><span>Noe annet enn postene og kravet over</span></label>
+      </fieldset>
+    </section>
+    <section class="seksjon" data-spor="D-6">
+      <div class="seksjonshode"><h2>2. Forholdet</h2></div>
+      <p>Forholdet i den nye KOE-en er endringsordre EO-014. Løsningen setter det.</p>
+    </section>
+    <section class="seksjon" data-spor="U-17">
+      <div class="seksjonshode"><h2>3. Kravet</h2></div>
+      <p>Den nye KOE-en viser ikke varslene fra KOE-021. Vis til dem i teksten når kravet bygger på dem.</p>
+      <div class="knapperad"><a class="knapp" href="#te-ny-koe">Fortsett til kravet</a></div>
+    </section>
+  </div>
+  <aside class="side">
+    <div class="panel">
+      <div class="panelhode"><span class="stempel">Utkast · ikke sendt</span></div>
+      <h2>Punktene i brevet</h2>
+      <div class="punkt aktiv"><h3>1. Hva KOE-en gjelder</h3><p>Viser til endringsordre EO-014 (K201-EO-014-01) og KOE-021. Postene du krysser av, står her.</p></div>
+      <div class="punkt"><h3>2. Forholdet</h3><p>Endringsordre EO-014</p></div>
+      <div class="punkt"><h3>3. Kravet</h3><p>Ikke skrevet</p></div>
+    </div>
+  </aside>
+</div>
+</main>
+
+<main class="visning" id="te-aapen" data-kode="KOE-024" data-tittel="Rigg og drift etter EO-014">
+<div class="flate">
+  <div class="arbeid">
+    <div class="sakshode"><h1>Rigg og drift etter EO-014</h1></div>
+    <p class="under-h1">Krav om endringsordre KOE-024 fra totalentreprenøren, Veidekke Entreprenør AS · bestrider V4 i EO-014</p>
+    <section class="seksjon" data-spor="U-21">
+      <div class="seksjonshode"><h2>Endringsordre EO-019 omfatter saken</h2></div>
+      <p>Byggherren har registrert endringsordre EO-019, som byggherren sendte utenfor løsningen 12. januar 2027.</p>
+      <div class="naar" style="margin-top:12px">
+        <p>EO-019 har ingen post som erstatter V4 i EO-014. Saken står derfor åpen.</p>
+        <p>Saken står åpen til en endringsordre med en post som erstatter V4, omfatter den, eller til totalentreprenøren trekker saken.</p>
+      </div>
+      <div class="knapperad"><a class="knapp sek" href="#te-aapen">Trekk saken</a></div>
+    </section>
+    <section class="seksjon">
+      <div class="seksjonshode"><h2>Posten saken bestrider</h2></div>
+      <div class="poster">
+        <div class="posthode les"><span>Post</span><span>Gjelder</span><span class="hoeyre">Krevd</span><span class="hoeyre">Endringsordren</span></div>
+        <div class="post les"><span class="nr">V4</span><span class="hva"><b>EO-014</b> Rigg og drift<small>KOE-017 P2 og KOE-021 P2</small></span><span class="hoeyre tall">240 000 kr</span><span class="hoeyre"><span class="belop tall">180 000 kr</span><small>Fast sum</small></span></div>
+      </div>
+    </section>
+  </div>
+  <aside class="side">
+    <div class="sendepanel">
+      <div><dl><dt>Byggherre</dt><dd>Oslobygg KF</dd><dt>Fra saken</dt><dd>KOE-017</dd><dt>Viser til</dt><dd>Endringsordre EO-014</dd></dl></div>
+    </div>
+  </aside>
+</div>
+</main>
+
 <script>
   // Ankeret gir visningen og hva som står åpent i den.
   const TILSTAND = {
@@ -809,7 +1031,9 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
     'post-uten-krav': ['utkast', 'Fny'], 'post-ferdig': ['utkast', 'Pf'], 'en-sak': ['en-sak', ''],
     'uten-sak': ['uten-sak', 'Ua'], 'uten-anslag': ['uten-sak', 'Ub'], kontroll: ['kontroll', 'K'],
     'kontroll-uten-krav': ['kontroll', 'Kp'], 'kontroll-ubegrenset': ['kontroll', 'Ku'], mangler: ['kontroll', 'Km'],
-    godkjenning: ['kontroll', 'G']
+    godkjenning: ['kontroll', 'G'],
+    'te-mottatt': ['te-mottatt', ''], 'te-innlegg': ['te-mottatt', 'Ti'], 'te-sak': ['te-sak', ''],
+    'te-ny-koe': ['te-ny-koe', ''], 'te-sperret': ['te-ny-koe', 'Ts'], 'te-aapen': ['te-aapen', '']
   };
   const har = (el, navn, verdi) => (el.getAttribute(navn) ?? '').split(' ').includes(verdi);
   function vis() {
@@ -828,6 +1052,9 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
   vis();
   const bryter = document.querySelector('.sporbryter input');
   bryter.addEventListener('change', () => document.body.classList.toggle('spor', bryter.checked));
+  document.querySelectorAll('[data-foelge]').forEach((valg) =>
+    valg.addEventListener('change', () => (document.getElementById(valg.dataset.foelge).hidden = !valg.checked))
+  );
 </script>
 </body>
 </html>
