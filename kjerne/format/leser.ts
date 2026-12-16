@@ -38,6 +38,7 @@ import {
   avvikITittelen,
   erInnlegg,
   FORBEHOLDET,
+  ENDRINGSORDREPUNKTENE,
   FORESPOERSELEN,
   laastMedOppbygning,
   OVERSIKTEN,
@@ -440,6 +441,8 @@ const PART_FOR_UTSAGN: Record<Utsagnsart, Part | null> = {
   // MM-U47 punkt 1, MM-U56: begge parter sender innlegg.
   innlegg: null,
   henvisning_til_svar: 'BH',
+  // EO-U39 punkt 1: byggherren utsteder endringsordren.
+  endringsordre: 'BH',
 };
 
 /**
@@ -740,6 +743,16 @@ function kontrollerUtsagnene(dokument: Dokument): void {
     throw new Uforstaatt(
       'henvisningen til et svar utenfor løsningen står ikke alene i et brev fra løsningen med svar på vederlag eller frist'
     );
+  // EO-U39 punkt 1 og 20: endringsordren står alene i et brev fra løsningen. Registreringen av en
+  // endringsordre sendt utenfor løsningen er del 3 av #2999.
+  if (
+    dokument.utsagn.some((u) => u.art === 'endringsordre') &&
+    (dokument.utsagn.length > 1 ||
+      dokument.krav.length ||
+      dokument.svar.length ||
+      erRegistrert(dokument.opplysninger))
+  )
+    throw new Uforstaatt('endringsordren står ikke alene i et brev fra løsningen');
   const innlegg = erInnlegg(dokument);
   // D-6 i BF-03: et innlegg sendt utenfor løsningen legges til som korrespondanse (OV-U4).
   if (innlegg && erRegistrert(dokument.opplysninger))
@@ -926,6 +939,11 @@ function kontrollerPunktet(a: Avsnitt, dokument: Dokument, sett: Set<string>): v
     !(
       a.punkt === FORBEHOLDET &&
       dokument.utsagn.some((u) => u.id === a.gjelder && u.art === 'henvisning_til_svar')
+    ) &&
+    // EO-U39 punkt 20: punktene i brevet med endringsordren.
+    !(
+      (ENDRINGSORDREPUNKTENE as readonly string[]).includes(a.punkt) &&
+      dokument.utsagn.some((u) => u.id === a.gjelder && u.art === 'endringsordre')
     ) &&
     // U-3 i BF-47: forespørselen etter punkt 33.6.2 og forbeholdet i den.
     !(

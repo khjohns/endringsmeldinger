@@ -16,6 +16,7 @@
 
 import { partensTekst, type Partstekst } from './tekst.ts';
 import {
+  ENDRINGSORDREPUNKTENE,
   FORBEHOLDET,
   FORESPOERSELEN,
   laastMedOppbygning,
@@ -26,6 +27,7 @@ import {
 } from '../format/brevet.ts';
 import {
   BREVTEKSTENS_ORDLYD as ORD,
+  ENDRINGSORDRENS_ORD,
   etikett,
   INNSIGELSEN_MOT,
   liste,
@@ -68,6 +70,8 @@ import {
   klarOverUtgiftene,
   kunnskapsdatoTekst,
   UtdypningUtenPunkt,
+  omtalen,
+  rettedeSendedatoer,
 } from './brevdeler.ts';
 import {
   BREVTEKSTEN_I_FORHOLDET,
@@ -85,6 +89,7 @@ import {
   erVarselhjemmel,
   VARSELSPOR,
   erKravspor,
+  type Sakskode,
 } from '../typer.ts';
 import type {
   Avsnitt,
@@ -1488,6 +1493,9 @@ function utsagnstekst(u: Utsagn, t: Tekst, regler: Regelsett): string {
         );
       return ORD.retting.oppgitt(omtale, j.brevet(dokument), norskDato(sendt), riktig);
     }
+    case 'endringsordre':
+      // EO-U39 punkt 20: brevet med endringsordren har sin egen tekst (`endringsordretekst`).
+      throw new KanIkkeUttrykkes('endringsordren står i sitt eget brev i EO-saken');
     case 'innlegg':
       // MM-U47 punkt 2 og LV-U53: henvisningen, og partens tekst følger som utdypningen.
       return ORD.innlegg(nytt.avsender, j.brevet(u.gjelder));
@@ -1699,4 +1707,76 @@ function standpunktetISporet<A extends ArtISporene>(
   j: Journalen
 ): string {
   return I_SPORENE[art](p, krav, s, j);
+}
+
+// ---------- Endringsordren i en EO-sak (EO-U39 punkt 19 og 20) ----------
+
+/** En KOE-sak endringsordren omfatter, slik utstedelsen har lest den. */
+export interface OmfattetSak {
+  sakskode: Sakskode;
+  tittel: string;
+  /** Brevet med den gjeldende påberopelsen, som brevet viser til (LV-U53). */
+  paaberopelsen: Dokument;
+  /** Dokumentene i saken, for datoen brevet med påberopelsen ble sendt (MM-U50, LV-U92). */
+  dokumentene: readonly Dokument[];
+  /** EO-U39 punkt 19: forholdet er ikke besvart eller er avslått. */
+  enigIForholdet: boolean;
+}
+
+/** Tittelen på brevet med endringsordren, med sakens kode (EO-U39 punkt 1). */
+export const endringsordretittel = (sakskode: Sakskode): string =>
+  ENDRINGSORDRENS_ORD.tittel(sakensKode(sakskode));
+
+/**
+ * Brevteksten i endringsordren: pålegget med beskrivelsen, sakene som referanser og
+ * konsekvensene (EO-U39 punkt 17, 19 og 20, BF-06). Kaster `KanIkkeUttrykkes` når brevet med
+ * påberopelsen i en sak ikke kan omtales.
+ */
+export function endringsordretekst(
+  e: Extract<Utsagn, { art: 'endringsordre' }>,
+  sakene: readonly OmfattetSak[]
+): Avsnitt[] {
+  const [endringen, sakpunktet, konsekvensene] = ENDRINGSORDREPUNKTENE;
+  const O = ENDRINGSORDRENS_ORD;
+  const punkt = (p: string, overskrift: string, tekst: string[], utdypning?: string): Avsnitt => ({
+    gjelder: e.id,
+    punkt: p,
+    overskrift,
+    laast: [overskrift, ...tekst].join('\n\n'),
+    ...(utdypning === undefined ? {} : { utdypning }),
+  });
+  const avsnitt = [punkt(endringen, O.endringen.overskrift, [O.endringen.paalegg], e.beskrivelse)];
+  if (sakene.length) {
+    const omtalt = sakene.map((s) => ORD.sak(sakensKode(s.sakskode), s.tittel));
+    const referanser = sakene.map((s, i) => {
+      const brevet = omtalen(
+        s.paaberopelsen,
+        rettedeSendedatoer(s.dokumentene).get(s.paaberopelsen.id)
+      );
+      if (brevet === null)
+        throw new KanIkkeUttrykkes(
+          `påberopelsen i ${omtalt[i]} har ingen merking, fordi prosjektet hadde ingen kontraktsforkortelse`
+        );
+      return O.sakene.omfatter(omtalt[i], brevet);
+    });
+    avsnitt.push(
+      punkt(sakpunktet, O.sakene.overskrift, [
+        ...referanser,
+        ...sakene.flatMap((s, i) => (s.enigIForholdet ? [O.sakene.enigIForholdet(omtalt[i])] : [])),
+      ])
+    );
+  }
+  const k = e.konsekvenser;
+  if (k) {
+    const hva = (['sha', 'kvalitet', 'annet'] as const).filter((x) => k[x]);
+    avsnitt.push(
+      punkt(
+        konsekvensene,
+        O.konsekvenser.overskrift,
+        [hva.length ? O.konsekvenser.har(hva) : O.konsekvenser.ingen],
+        k.beskrivelse
+      )
+    );
+  }
+  return avsnitt;
 }

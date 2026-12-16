@@ -314,6 +314,24 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
     'gjelder',
     'dato',
   ]),
+  // EO-U39 punkt 5 og 20: ingen, én eller flere KOE-saker, og én beskrivelse.
+  endringsordre: objekt(
+    {
+      ...artfelt('endringsordre'),
+      omfatter: { type: 'array', items: ID },
+      beskrivelse: TEKST,
+      konsekvenser: objekt(
+        {
+          sha: { type: 'boolean' },
+          kvalitet: { type: 'boolean' },
+          annet: { type: 'boolean' },
+          beskrivelse: TEKST,
+        },
+        ['sha', 'kvalitet', 'annet']
+      ),
+    },
+    ['id', 'art', 'omfatter', 'beskrivelse']
+  ),
 };
 
 export const STANDPUNKTSARTER = Object.keys(STANDPUNKT) as Standpunktsart[];

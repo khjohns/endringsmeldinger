@@ -366,7 +366,7 @@ const SVART_UTENFOR_LOESNINGEN: Skjema = {
   ],
 };
 
-const BREVFELT = {
+export const BREVFELT = {
   brevtittel: { type: ['string', 'null'] },
   brevhode: BREVHODE,
   merking: { type: ['string', 'null'] },

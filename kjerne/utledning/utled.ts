@@ -264,6 +264,9 @@ function utledSporene(
         return rettinger.push(u);
       case 'henvisning_til_svar':
         return henvisningerTilSvar.push(u);
+      // Gjør saken ikke forstått i `lesDokumentet`.
+      case 'endringsordre':
+        return;
       default:
         return henvisninger.push(u);
     }
@@ -299,6 +302,10 @@ function utledSporene(
         ).push(s);
     }
     for (const u of d.utsagn) {
+      // EO-U39 punkt 1: endringsordren utstedes i en EO-sak, og en KOE-sak med den er ikke forstått
+      // (MM-U2).
+      if (u.art === 'endringsordre')
+        begrensninger.push({ hendelse: h.id, grunn: 'endringsordren står bare i en EO-sak' });
       plasser(u.id, h);
       registrer(u.id, h, d.avsender, u.art);
       if (harVirkning(u.id)) sorter(u);

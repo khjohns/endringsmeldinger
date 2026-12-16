@@ -36,7 +36,7 @@ export const BREVTEKSTEN: Lesbar[] = [
       'format/brevet.ts',
       'frosset/tekst.ts',
       'frosset/brevtekst.ts:deleneTilGjengivelse',
-      'kommandoer/skriving.ts:skriv',
+      'kommandoer/skriving.ts:frysBrevdelene',
     ],
   ],
   [
@@ -173,7 +173,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['format/leser.ts:lesInnholdet', 'format/leser.ts:kontrollerBrevfeltene'],
   ],
   ['format/leser.ts', 'rad', 'brevhodeI', ['kommandoer/skriving.ts:forhaandsvistBrev']],
-  ['Kontekst', 'kontekst', 'brevhode', ['kommandoer/skriving.ts:skriv']],
+  ['Kontekst', 'kontekst', 'brevhode', ['kommandoer/skriving.ts:frysBrevdelene']],
   [
     'Brevhode',
     'brevtekst',
@@ -266,7 +266,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'rammetekst',
     ['format/leser.ts:lesInnholdet', 'format/leser.ts:kontrollerBrevfeltene'],
   ],
-  ['frosset/brevhode.ts', 'brevtekst', 'rammetekst', ['kommandoer/skriving.ts:skriv']],
+  ['frosset/brevhode.ts', 'brevtekst', 'rammetekst', ['kommandoer/skriving.ts:frysBrevdelene']],
   [
     'Brevhodefeltene',
     'brevtekst',
@@ -325,12 +325,6 @@ export const BREVTEKSTEN: Lesbar[] = [
   // MM-U57, #1533: leseren kontrollerer tittelopplysningene mot innholdet i brevet.
   ['format/brevet.ts', 'brevtekst', 'avvikITittelen', ['format/leser.ts:kontrollerBrevfeltene']],
   ['frosset/brevtittel.ts', 'brevtekst', 'lagBrevetsTitler', ['kommandoer/skriving.ts']],
-  [
-    'frosset/brevtittel.ts:lagBrevetsTitler',
-    'brevtekst',
-    'brevtittel',
-    ['kommandoer/skriving.ts:skriv'],
-  ],
   // #1635, U-3 i BF-50: hva rettingen retter, og sporet til kravet trekket gjelder.
   ['Tittelsoppslag', 'relasjon', 'rettes trukket', ['frosset/brevtittel.ts']],
   // MM-U47, designdelen: innlegget har tittelen parten skrev (`leser.ts`).
@@ -451,7 +445,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'LEDETEKSTEN_FOR_BEGRUNNELSEN',
     ['frosset/tekst.ts:ledeteksten'],
   ],
-  ['frosset/tekst.ts', 'brevtekst', 'medLedeteksten', ['kommandoer/skriving.ts:skriv']],
+  ['frosset/tekst.ts', 'brevtekst', 'medLedeteksten', ['kommandoer/skriving.ts:frysBrevdelene']],
   ['frosset/tekst.ts', 'brevtekst', 'partensTekst', ['frosset/brevtekst.ts:deleneTilGjengivelse']],
   ['Partstekst', 'brevtekst', 'partstekst ledetekst', ['frosset/brevtekst.ts:gjengi']],
   [
@@ -1104,5 +1098,47 @@ export const BREVTEKSTEN: Lesbar[] = [
     'brevtekst',
     'art utsagn',
     ['spor/vederlag/tekst.ts:annetVarsel'],
+  ],
+  // EO-U39 punkt 17, 19 og 20, BF-06: brevet med endringsordren i EO-saken.
+  ['Utsagn', 'utsagn', 'beskrivelse konsekvenser', ['frosset/brevtekst.ts:endringsordretekst']],
+  [
+    'Konsekvenser',
+    'utsagn',
+    'sha kvalitet annet beskrivelse',
+    ['frosset/brevtekst.ts:endringsordretekst'],
+  ],
+  [
+    'OmfattetSak',
+    'relasjon',
+    'sakskode tittel paaberopelsen dokumentene enigIForholdet',
+    ['frosset/brevtekst.ts:endringsordretekst'],
+  ],
+  [
+    'frosset/brevdeler.ts',
+    'brevtekst',
+    'omtalen rettedeSendedatoer',
+    ['frosset/brevtekst.ts:endringsordretekst'],
+  ],
+  [
+    'frosset/ordlyd.ts',
+    'brevtekst',
+    'ENDRINGSORDRENS_ORD',
+    ['frosset/brevtekst.ts', 'frosset/tekst.ts'],
+  ],
+  [
+    'ENDRINGSORDRENS_ORD',
+    'brevtekst',
+    'tittel endringen sakene konsekvenser',
+    ['frosset/brevtekst.ts', 'frosset/tekst.ts:ledeteksten'],
+  ],
+  ['ENDRINGSORDRENS_ORD.endringen', 'brevtekst', 'overskrift paalegg ledetekst'],
+  ['ENDRINGSORDRENS_ORD.sakene', 'brevtekst', 'overskrift omfatter enigIForholdet'],
+  ['ENDRINGSORDRENS_ORD.konsekvenser', 'brevtekst', 'overskrift har ingen ledetekst'],
+  ['KONSEKVENSENE', 'brevtekst', 'sha kvalitet annet', ['frosset/ordlyd.ts']],
+  [
+    'format/brevet.ts',
+    'brevtekst',
+    'ENDRINGSORDREPUNKTENE',
+    ['frosset/brevtekst.ts:endringsordretekst', 'frosset/tekst.ts:ledeteksten', 'format/leser.ts'],
   ],
 ];

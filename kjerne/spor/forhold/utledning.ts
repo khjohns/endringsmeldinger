@@ -241,3 +241,22 @@ export function kanInngaaIEo(u: Utledning): boolean {
     u.inngaarIEndringsordre === null
   );
 }
+
+/**
+ * EO-U39 punkt 19: forholdet i saken er ikke besvart, eller det gjeldende svaret avslår det. Da
+ * sier endringsordren uttrykkelig at byggherren er enig i forholdet.
+ */
+export function forholdetErIkkeBesvartEllerAvslaatt(u: Utledning): boolean {
+  const g = u.spor.forhold.gjeldendeSvar;
+  return g === null || standpunktet(u.svar[g.id].svar, 'forhold')?.resultat === 'avslaatt';
+}
+
+/**
+ * EO-U39 punkt 19, EO-U22: forholdet totalentreprenøren påberoper, er en endring. En sak om svikt
+ * eller et annet forhold som ikke er en endring, får den faste teksten i EO-U22, som nevner
+ * sporene endringsordren har poster for (OV-U127 punkt 4).
+ */
+export function forholdetErEnEndring(u: Utledning): boolean {
+  const krav = u.spor.forhold.gjeldendeKrav;
+  return krav !== null && innholdIForholdet(krav).hovedkategori === 'endring';
+}

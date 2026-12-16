@@ -11,6 +11,7 @@ const SVARET_MED_ID = [
   'utledning/registreringen.ts:registreringenStrider',
   'utledning/registreringen.ts:utsagnetStrider',
   'kommandoer/nyttelast.ts:aksepten',
+  'spor/forhold/utledning.ts:forholdetErIkkeBesvartEllerAvslaatt',
 ];
 
 const LEST = 'spor/vederlag/utledning.ts:lestPaaDagen';
@@ -551,4 +552,16 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['utledning/utfylling.ts', 'predikat', 'svarberegninger', ['utledning/utled.ts']],
   ['utledning/varslene.ts', 'relasjon', 'egneVarsler', ['utledning/registreringen.ts']],
   ['utledning/varslene.ts', 'predikat', 'sammenliknesMedVarselet', ['utledning/registreringen.ts']],
+  // #2999 del 1b: utledningen av EO-saken bak registeret.
+  ['utledning/endringsordre.ts', 'predikat', 'utledEndringsordre', ['sakstyper/register.ts']],
+  ['utledning/utled.ts', 'predikat', 'ikkeForstaatt', ['utledning/endringsordre.ts']],
+  ['Domenehendelse', 'utsagn', 'sakstype', ['utledning/endringsordre.ts:grunnen']],
+  ['typer.ts', 'skjema', 'ENDRINGSORDRE', ['utledning/endringsordre.ts']],
+  // EO-U39 punkt 19, EO-U22 og OV-U127 punkt 4: forholdet er en endring etter kategorien i påberopelsen.
+  [
+    'spor/forhold/format.ts',
+    'utsagn',
+    'innholdIForholdet',
+    ['spor/forhold/utledning.ts:forholdetErEnEndring'],
+  ],
 ];
