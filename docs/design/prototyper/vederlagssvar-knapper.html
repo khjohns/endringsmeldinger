@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vederlagssvaret med vannrette valg</title>
 <!--
-  Skisse av tre punkter i byggherrens svar på vederlagskravet, versjon 2: dagens form til venstre
+  Skisse av tre punkter i byggherrens svar på vederlagskravet, versjon 3: dagens form til venstre
   og forslaget til høyre. Forslaget har henvisningen dempet ved overskriften, datoene som rader,
   vilkåret i spørsmålet og virkningen i svaret, og korte valg som vannrette knapper. Valgene er
   ekte radioknapper, så tastaturet og skjermleseren er nettleserens. Teksten er prototypetekst.
@@ -81,19 +81,34 @@ legend{padding:0;margin-bottom:8px;font-weight:600;font-size:16px}
 .knapper label:hover::before,.knapper label:hover + label::before{background:transparent}
 .knapper input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .knapper label:hover{background:color-mix(in srgb,var(--surface) 65%,transparent);color:var(--ink)}
-.knapper label:has(:checked){background:var(--surface);border-color:var(--ink);color:var(--ink);box-shadow:0 1px 2px rgba(22,41,37,.14)}
-.knapper label:has(:focus-visible),.knapper label.er-fokus{outline:2px solid var(--control-focus);outline-offset:2px;z-index:1}
+.knapper label:has(:checked){color:var(--ink)}
+.knapper label:has(:checked):hover{background:transparent}
+/* Brikken er ett element som glir til det valgte svaret. Kolonnene er like brede, så plassen er
+   nummeret på svaret ganger bredden. Første valg toner brikken inn; glidningen kommer først når
+   raden har et valg fra før (.har-valg settes etter første valg). */
+.knapper{position:relative;--n:2}
+.knapper:has(label:nth-of-type(3)){--n:3}
+.brikke{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n));pointer-events:none;
+  background:var(--surface);border:1.5px solid var(--ink);border-radius:6px;box-shadow:0 1px 2px rgba(22,41,37,.14);
+  opacity:0;scale:.97;transition:opacity 120ms cubic-bezier(.23,1,.32,1),scale 120ms cubic-bezier(.23,1,.32,1)}
+.knapper:has(:checked) .brikke{opacity:1;scale:1}
+.knapper:has(label:nth-of-type(2) :checked) .brikke{translate:100% 0}
+.knapper:has(label:nth-of-type(3) :checked) .brikke{translate:200% 0}
+.knapper.har-valg .brikke{transition:translate 200ms cubic-bezier(.23,1,.32,1),opacity 120ms cubic-bezier(.23,1,.32,1),scale 120ms cubic-bezier(.23,1,.32,1)}
+.knapper:has(:disabled:checked) .brikke{border-color:var(--ink-4);box-shadow:none}
+.knapper label{z-index:1}
+.knapper label:has(:focus-visible),.knapper label.er-fokus{outline:2px solid var(--control-focus);outline-offset:2px;z-index:2}
 .knapper label:has(:disabled){color:var(--ink-4);cursor:default;background:transparent}
-.knapper label:has(:disabled:checked){border-color:var(--ink-4);background:var(--surface);box-shadow:none}
 .knapper :disabled{cursor:default}
 .knapper small{white-space:nowrap;font-size:12px;color:var(--ink-4)}
-@media (prefers-reduced-motion:reduce){.knapper label{transition:none}}
+@media (prefers-reduced-motion:reduce){.knapper label,.knapper .brikke,.knapper.har-valg .brikke{transition:none}}
 @media (max-width:480px){.knapper{display:grid}.knapper label{min-width:0;padding:4px 4px;font-size:14px}.side{padding:8px 16px 20px}}
 
 /* Alternativet: sammenføyde kort, som valgkortet i dag. Valgt har --surface-selected og kant i blekk. */
 .knapper.kort{padding:0;background:var(--surface);overflow:hidden;border-radius:var(--r-kort)}
 .knapper.kort label{border:0;border-radius:0;border-left:1px solid var(--control-border-color)}
-.knapper.kort label:first-child{border-left:0}
+.knapper.kort label:first-of-type{border-left:0}
+.knapper.kort .brikke{display:none}
 .knapper.kort label::before{display:none}
 .knapper.kort label:hover{background:var(--surface-inset)}
 .knapper.kort label:has(:checked){background:var(--brand-bg);box-shadow:inset 0 0 0 2px var(--ink)}
@@ -114,24 +129,24 @@ legend{padding:0;margin-bottom:8px;font-weight:600;font-size:16px}
 <body>
 <div class="ark">
   <h1>Vederlagssvaret med vannrette valg</h1>
-  <p>Versjon 2. Tre punkter i byggherrens svar på vederlagskravet i BF-48: varselet, kravposten og den særskilte vederlagsjusteringen. Valgene kan klikkes. Ingenting sendes.</p>
+  <p>Versjon 3. Tre punkter i byggherrens svar på vederlagskravet i BF-48: varselet, kravposten og den særskilte vederlagsjusteringen. Valgene kan klikkes. Ingenting sendes.</p>
   <section class="komponent" aria-labelledby="komp">
     <h2 id="komp">Knapperaden</h2>
     <p>For to eller tre korte svar som utelukker hverandre. A er brukt i forslaget under. Begge er radioknapper med piltaster, og teksten beholder vekten når svaret velges.</p>
     <div class="tilstander">
       <div class="rad">A · Spor med brikke<span>Anbefalt</span></div>
       <div class="eks">
-      <div class="ett"><span class="kol">Ikke valgt</span><div class="knapper" role="radiogroup" aria-label="Ikke valgt"><label><input type="radio" name="a1"> Ja</label><label><input type="radio" name="a1"> Nei, kravet er tapt</label></div></div>
-      <div class="ett"><span class="kol">Valgt, med tilbudet</span><div class="knapper" role="radiogroup" aria-label="Valgt"><label><input type="radio" name="a2" checked> Fast sum<small>150 000 kr</small></label><label><input type="radio" name="a2"> Enhetspriser</label><label><input type="radio" name="a2"> Regningsarbeid</label></div></div>
-      <div class="ett"><span class="kol">Valgt, med fokus</span><div class="knapper" role="radiogroup" aria-label="Fokus"><label><input type="radio" name="a3"> Hele</label><label class="er-fokus"><input type="radio" name="a3" checked> Deler</label><label><input type="radio" name="a3"> Ingenting</label></div></div>
-      <div class="ett"><span class="kol">Inaktiv</span><div class="knapper" role="radiogroup" aria-label="Inaktiv"><label><input type="radio" name="a4" checked disabled> Hele</label><label><input type="radio" name="a4" disabled> Deler</label><label><input type="radio" name="a4" disabled> Ingenting</label></div></div>
+      <div class="ett"><span class="kol">Ikke valgt</span><div class="knapper" role="radiogroup" aria-label="Ikke valgt"><span class="brikke" aria-hidden="true"></span><label><input type="radio" name="a1"> Ja</label><label><input type="radio" name="a1"> Nei, kravet er tapt</label></div></div>
+      <div class="ett"><span class="kol">Valgt, med tilbudet</span><div class="knapper" role="radiogroup" aria-label="Valgt"><span class="brikke" aria-hidden="true"></span><label><input type="radio" name="a2" checked> Fast sum<small>150 000 kr</small></label><label><input type="radio" name="a2"> Enhetspriser</label><label><input type="radio" name="a2"> Regningsarbeid</label></div></div>
+      <div class="ett"><span class="kol">Valgt, med fokus</span><div class="knapper" role="radiogroup" aria-label="Fokus"><span class="brikke" aria-hidden="true"></span><label><input type="radio" name="a3"> Hele</label><label class="er-fokus"><input type="radio" name="a3" checked> Deler</label><label><input type="radio" name="a3"> Ingenting</label></div></div>
+      <div class="ett"><span class="kol">Inaktiv</span><div class="knapper" role="radiogroup" aria-label="Inaktiv"><span class="brikke" aria-hidden="true"></span><label><input type="radio" name="a4" checked disabled> Hele</label><label><input type="radio" name="a4" disabled> Deler</label><label><input type="radio" name="a4" disabled> Ingenting</label></div></div>
       </div>
       <div class="rad">B · Sammenføyde kort<span>Som valgkortet i dag</span></div>
       <div class="eks">
-      <div class="ett"><span class="kol">Ikke valgt</span><div class="knapper kort" role="radiogroup" aria-label="Ikke valgt"><label><input type="radio" name="b1"> Ja</label><label><input type="radio" name="b1"> Nei, kravet er tapt</label></div></div>
-      <div class="ett"><span class="kol">Valgt, med tilbudet</span><div class="knapper kort" role="radiogroup" aria-label="Valgt"><label><input type="radio" name="b2" checked> Fast sum<small>150 000 kr</small></label><label><input type="radio" name="b2"> Enhetspriser</label><label><input type="radio" name="b2"> Regningsarbeid</label></div></div>
-      <div class="ett"><span class="kol">Valgt, med fokus</span><div class="knapper kort" role="radiogroup" aria-label="Fokus"><label><input type="radio" name="b3"> Hele</label><label class="er-fokus"><input type="radio" name="b3" checked> Deler</label><label><input type="radio" name="b3"> Ingenting</label></div></div>
-      <div class="ett"><span class="kol">Inaktiv</span><div class="knapper kort" role="radiogroup" aria-label="Inaktiv"><label><input type="radio" name="b4" checked disabled> Hele</label><label><input type="radio" name="b4" disabled> Deler</label><label><input type="radio" name="b4" disabled> Ingenting</label></div></div>
+      <div class="ett"><span class="kol">Ikke valgt</span><div class="knapper kort" role="radiogroup" aria-label="Ikke valgt"><span class="brikke" aria-hidden="true"></span><label><input type="radio" name="b1"> Ja</label><label><input type="radio" name="b1"> Nei, kravet er tapt</label></div></div>
+      <div class="ett"><span class="kol">Valgt, med tilbudet</span><div class="knapper kort" role="radiogroup" aria-label="Valgt"><span class="brikke" aria-hidden="true"></span><label><input type="radio" name="b2" checked> Fast sum<small>150 000 kr</small></label><label><input type="radio" name="b2"> Enhetspriser</label><label><input type="radio" name="b2"> Regningsarbeid</label></div></div>
+      <div class="ett"><span class="kol">Valgt, med fokus</span><div class="knapper kort" role="radiogroup" aria-label="Fokus"><span class="brikke" aria-hidden="true"></span><label><input type="radio" name="b3"> Hele</label><label class="er-fokus"><input type="radio" name="b3" checked> Deler</label><label><input type="radio" name="b3"> Ingenting</label></div></div>
+      <div class="ett"><span class="kol">Inaktiv</span><div class="knapper kort" role="radiogroup" aria-label="Inaktiv"><span class="brikke" aria-hidden="true"></span><label><input type="radio" name="b4" checked disabled> Hele</label><label><input type="radio" name="b4" disabled> Deler</label><label><input type="radio" name="b4" disabled> Ingenting</label></div></div>
       </div>
     </div>
   </section>
@@ -213,7 +228,7 @@ legend{padding:0;margin-bottom:8px;font-weight:600;font-size:16px}
           <dt>Tid brukt</dt><dd class="sum">16 kalenderdager</dd><dd class="kilde"></dd>
         </dl>
         <fieldset><legend>Ble det varslet uten ugrunnet opphold?</legend>
-          <div class="knapper">
+          <div class="knapper"><span class="brikke" aria-hidden="true"></span>
             <label><input type="radio" name="b-tide" value="ja"> Ja</label>
             <label><input type="radio" name="b-tide" value="nei"> Nei, kravet er tapt</label>
           </div>
@@ -223,14 +238,14 @@ legend{padding:0;margin-bottom:8px;font-weight:600;font-size:16px}
       <div class="punkt">
         <div class="hode"><h2>P1 Omprosjektering av peler</h2><span class="hjemmel">pkt. 34.1.2</span></div>
         <fieldset><legend>Oppgjørsform</legend>
-          <div class="knapper">
+          <div class="knapper"><span class="brikke" aria-hidden="true"></span>
             <label><input type="radio" name="b-form1" aria-label="Fast sum, totalentreprenørens tilbud, 150 000 kr"> Fast sum<small>150 000 kr</small></label>
             <label><input type="radio" name="b-form1"> Enhetspriser</label>
             <label><input type="radio" name="b-form1"> Regningsarbeid</label>
           </div>
         </fieldset>
         <fieldset><legend>Hvor mye av beløpet godkjenner du?</legend>
-          <div class="knapper">
+          <div class="knapper"><span class="brikke" aria-hidden="true"></span>
             <label><input type="radio" name="b-bel1" value="hele"> Hele</label>
             <label><input type="radio" name="b-bel1" value="deler" data-aapner="b-del1"> Deler</label>
             <label><input type="radio" name="b-bel1" value="ingen"> Ingenting</label>
@@ -246,21 +261,21 @@ legend{padding:0;margin-bottom:8px;font-weight:600;font-size:16px}
           <dt>Varslet</dt><dd>1. oktober 2026</dd><dd class="kilde">brev 3</dd>
         </dl>
         <fieldset><legend>Ble det varslet uten ugrunnet opphold?</legend>
-          <div class="knapper">
+          <div class="knapper"><span class="brikke" aria-hidden="true"></span>
             <label><input type="radio" name="b-tide2" value="ja"> Ja</label>
             <label><input type="radio" name="b-tide2" value="nei" data-aapner="b-begr2"> Nei, kravet begrenses</label>
           </div>
           <div class="felt" id="b-begr2" hidden><label for="b-begr2-felt">Beløpet du godkjenner etter begrensningen</label><input id="b-begr2-felt" inputmode="numeric" autocomplete="off"></div>
         </fieldset>
         <fieldset><legend>Oppgjørsform</legend>
-          <div class="knapper">
+          <div class="knapper"><span class="brikke" aria-hidden="true"></span>
             <label><input type="radio" name="b-form2" aria-label="Fast sum, totalentreprenørens tilbud, 40 000 kr"> Fast sum<small>40 000 kr</small></label>
             <label><input type="radio" name="b-form2"> Enhetspriser</label>
             <label><input type="radio" name="b-form2"> Regningsarbeid</label>
           </div>
         </fieldset>
         <fieldset><legend>Hvor mye av beløpet godkjenner du?</legend>
-          <div class="knapper">
+          <div class="knapper"><span class="brikke" aria-hidden="true"></span>
             <label><input type="radio" name="b-bel2" value="hele"> Hele</label>
             <label><input type="radio" name="b-bel2" value="deler" data-aapner="b-del2"> Deler</label>
             <label><input type="radio" name="b-bel2" value="ingen"> Ingenting</label>
@@ -273,7 +288,12 @@ legend{padding:0;margin-bottom:8px;font-weight:600;font-size:16px}
 </div>
 <script>
 // Et valg med `data-aapner` viser feltet under seg når det er valgt.
+// Raden får .har-valg etter første valg, så brikken glir bare mellom to svar.
+for (const k of document.querySelectorAll('.knapper'))
+  if (k.querySelector(':checked')) k.classList.add('har-valg');
 document.addEventListener('change', (e) => {
+  const rad = e.target.closest?.('.knapper');
+  if (rad) requestAnimationFrame(() => requestAnimationFrame(() => rad.classList.add('har-valg')));
   if (e.target.type !== 'radio') return;
   for (const r of document.querySelectorAll(`input[name="${e.target.name}"]`))
     if (r.dataset.aapner) document.getElementById(r.dataset.aapner).hidden = !r.checked;
