@@ -2,6 +2,7 @@
 
 import { erKalenderdato } from '../format/skjema.ts';
 import { erHverdag, erLoerdag } from './hverdager.ts';
+import { erKravspor } from '../typer.ts';
 import type { Spor } from '../typer.ts';
 
 /** Det i svaret som avgjør om det kan ha en akseptfrist (HF-U23 punkt 1). */
@@ -15,7 +16,7 @@ export interface Svaretsomfang {
 
 /** Hvorfor svaret ikke kan ha en akseptfrist etter HF-U23 punkt 1, eller `null` når det kan. */
 export function utenAkseptfrist(s: Svaretsomfang): 'forholdet' | 'avslag' | 'hele_kravet' | null {
-  if (s.spor === 'forhold') return 'forholdet';
+  if (!erKravspor(s.spor)) return 'forholdet';
   if (!s.godkjennerNoe) return 'avslag';
   return s.sammenfall ? 'hele_kravet' : null;
 }

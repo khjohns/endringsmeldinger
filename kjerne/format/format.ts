@@ -46,6 +46,7 @@ import {
   KORRESPONDANSETYPER,
   SENDEMAATER,
   IKKE_FYLT_UT,
+  erKravspor,
 } from '../typer.ts';
 
 /** Formatversjonen kjernen skriver. Står i kolonnen `format`. */
@@ -194,9 +195,9 @@ export const SVAR: Record<Spor, Skjema> = Object.fromEntries(
           gjelder: ID,
           erstatter: ID,
           // HF-U23 punkt 1 og 2: akseptfristen, bare i et svar på vederlag eller frist.
-          ...(s === 'forhold' ? {} : { paaberopelse: ID, akseptfrist: KALENDERDAG }),
+          ...(erKravspor(s) ? { paaberopelse: ID, akseptfrist: KALENDERDAG } : {}),
           // VS-U96 punkt 38: svaret bare på varselet i kravversjonen.
-          ...(s === 'forhold' ? {} : { bare_varselet: { const: true } }),
+          ...(erKravspor(s) ? { bare_varselet: { const: true } } : {}),
           standpunkter: { type: 'array', minItems: 1 },
           ...(utregning ? { utregning } : {}),
           beslutningsgrunnlag: BESLUTNINGSGRUNNLAG,

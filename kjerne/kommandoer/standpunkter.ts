@@ -22,6 +22,7 @@ import {
   STANDPUNKTER_I_FRISTEN,
   standpunkterPaaFristvarselet,
 } from '../spor/frist/kommando.ts';
+import { utenGren } from '../typer.ts';
 import type { Krav, Spor, SvarbarVarselhjemmel } from '../typer.ts';
 import { STANDPUNKTER_I_FORHOLDET } from '../spor/forhold/kommando.ts';
 
@@ -60,14 +61,19 @@ export function svaretsVarsel(
   { spor, gjelder, bare_varselet: bare }: { spor: Spor; gjelder: string; bare_varselet?: true }
 ): Svaretsvarsel | VarsleneIKravet | null {
   const u = p.saken;
-  if (bare) {
-    if (spor === 'frist') return fristvarseletIKravet(p, gjelder);
-    const poster = spor === 'vederlag' ? ubesvartePoster(p, kravposteneSomVarsler(u, gjelder)) : [];
-    return poster.length ? { krav: gjelder, poster } : null;
+  switch (spor) {
+    case 'forhold':
+      return null;
+    case 'vederlag': {
+      if (!bare) return varseletSvaretGjelder(u, gjelder);
+      const poster = ubesvartePoster(p, kravposteneSomVarsler(u, gjelder));
+      return poster.length ? { krav: gjelder, poster } : null;
+    }
+    case 'frist':
+      return bare ? fristvarseletIKravet(p, gjelder) : fristvarseletSvaretGjelder(u, gjelder);
+    default:
+      return utenGren(spor);
   }
-  if (spor === 'vederlag') return varseletSvaretGjelder(u, gjelder);
-  if (spor === 'frist') return fristvarseletSvaretGjelder(u, gjelder);
-  return null;
 }
 
 /**

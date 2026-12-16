@@ -749,7 +749,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'typer.ts',
     'relasjon',
-    'SPOR KRAVSPOR VARSELSPOR erVarselhjemmel erKravpostvarselhjemmel erVederlagsvarselhjemmel erSvarbarVarselhjemmel utenGren',
+    'SPOR KRAVSPOR VARSELSPOR erKravspor erVarselhjemmel erKravpostvarselhjemmel erVederlagsvarselhjemmel erSvarbarVarselhjemmel utenGren',
   ],
   // Avvisningen med regelkoden og meldingen, felles for forutsetningene, nyttelasten og skrivingen.
   ['typer.ts', 'predikat', 'avvis'],

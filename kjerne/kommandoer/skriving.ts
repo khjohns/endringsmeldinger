@@ -102,6 +102,7 @@ import {
   type Vedlegg,
   SPOR,
   VARSELSPOR,
+  erKravspor,
 } from '../typer.ts';
 import { lagFraForholdet } from '../spor/forhold/frysing.ts';
 import { kravetErVarselet, vedleggsnoekkel } from './vedlegg.ts';
@@ -244,7 +245,7 @@ function svar(
     standpunkter: bygd.standpunkter,
   };
   // B-13: serverens utregning lagres, ikke klientens. Svaret på påberopelsen har ingen.
-  if (s.spor !== 'forhold') e.utregning = bygd.utregning;
+  if (erKravspor(s.spor)) e.utregning = bygd.utregning;
   return e;
 }
 
@@ -1279,7 +1280,8 @@ export function frysBrev(rad: Journalrad, foer: Journalrad[], kjerne: Kjerne): v
   frysSvarene(
     (rad.data.svar ?? []) as Data[],
     p,
-    (s) => paaberopelse.find((k) => k.id === (s.spor === 'forhold' ? s.gjelder : s.paaberopelse)),
+    (s) =>
+      paaberopelse.find((k) => k.id === (erKravspor(s.spor as Spor) ? s.paaberopelse : s.gjelder)),
     (s) => kravene.find((k) => k.id === s.gjelder),
     innsigelseneISporene(p),
     kjerne,

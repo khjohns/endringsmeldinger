@@ -955,7 +955,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'svaret på vederlag og frist sier ikke at forholdet er avslått eller prekludert (A2, B-13 05.10)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [["  if (s.spor === 'forhold') return ingen;", '  return ingen;']],
+    endringer: [['  if (!erKravspor(s.spor)) return ingen;', '  return ingen;']],
     mal: [
       'forholdet avslått i samme brev',
       'forholdet prekludert og avslått subsidiært i et tidligere brev',
@@ -974,7 +974,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'aksepten av et subsidiært svar sier ikke at TE er uenig i forholdet (LV-U4 punkt 6, GR-U7)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [["svar.spor === 'forhold' || !saken.subsidiaer[svar.spor].length", 'true']],
+    endringer: [['!erKravspor(svar.spor) || !saken.subsidiaer[svar.spor].length', 'true']],
     mal: ['sier aksepten at TE ikke er enig'],
   },
   {
@@ -3050,7 +3050,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F388',
     feilklasse: 'leseren godtar upåvirket i svaret på forholdet (OV-U32)',
     fil: `${K}/format/leser.ts`,
-    endringer: [["    (spor === 'forhold' ||", '    (false ||']],
+    endringer: [['    (!erKravspor(spor) ||', '    (false ||']],
     mal: ['upåvirket i svaret på forholdet er ikke forstått'],
   },
   {
@@ -3059,8 +3059,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/format/leser.ts`,
     endringer: [
       [
-        "(spor === 'forhold' || (!virkninger.some(paaberoper) && lestMed.length === 0))",
-        "(spor === 'forhold' || false)",
+        '(!erKravspor(spor) || (!virkninger.some(paaberoper) && lestMed.length === 0))',
+        '(!erKravspor(spor) || false)',
       ],
     ],
     mal: ['upåvirket uten en påberopelse i sporet er ikke forstått'],
@@ -3228,8 +3228,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        "    s.spor !== 'forhold' &&\n    forbeholdetGjelder(nytt.svar,",
-        "    s.spor !== 'forhold' &&\n    !s.erstatter &&\n    forbeholdetGjelder(nytt.svar,",
+        '    erKravspor(s.spor) &&\n    forbeholdetGjelder(nytt.svar,',
+        '    erKravspor(s.spor) &&\n    !s.erstatter &&\n    forbeholdetGjelder(nytt.svar,',
       ],
     ],
     mal: ['GR-08: en revisjon av vederlagssvaret mens en ny påberopelsesversjon venter'],
@@ -5644,8 +5644,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        "s.spor === 'forhold' ? null : kravversjonenPaaDagen(p, 'forhold')",
-        "s.spor === 'forhold' ? null : u.spor.forhold.gjeldendeKrav",
+        "erKravspor(s.spor) ? kravversjonenPaaDagen(p, 'forhold') : null",
+        'erKravspor(s.spor) ? u.spor.forhold.gjeldendeKrav : null',
       ],
     ],
     mal: ['regnes mot påberopelsen slik den var da svaret ble sendt'],
@@ -7350,8 +7350,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/visning.ts`,
     endringer: [
       [
-        "  spor !== 'forhold' && !sendt(u, spor);",
-        "  spor !== 'forhold' && u.spor[spor].krav.length === 0;",
+        '  erKravspor(spor) && !sendt(u, spor);',
+        '  erKravspor(spor) && u.spor[spor].krav.length === 0;',
       ],
     ],
     mal: ['et varsel sendt herfra, et varsel lagt til med datoen og et krav gir sporet et utsagn'],
@@ -7360,7 +7360,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2410b',
     feilklasse: 'forholdet får betegnelsen for et spor uten varsel eller krav (OV-U125, #2410)',
     fil: `${K}/utledning/visning.ts`,
-    endringer: [["  spor !== 'forhold' && !sendt(u, spor);", '  !sendt(u, spor);']],
+    endringer: [['  erKravspor(spor) && !sendt(u, spor);', '  !sendt(u, spor);']],
     mal: [
       'vederlaget og fristen uten varsel eller krav har betegnelsen, og forholdet uten påberopelse har ingen',
     ],
@@ -8964,8 +8964,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/registreringen.ts`,
     endringer: [
       [
-        "  VARSELSPOR,\n} from '../typer.ts';",
-        "  VARSELSPOR,\n  erKravpostvarselhjemmel,\n} from '../typer.ts';",
+        "  VARSELSPOR,\n  erKravspor,\n} from '../typer.ts';",
+        "  VARSELSPOR,\n  erKravspor,\n  erKravpostvarselhjemmel,\n} from '../typer.ts';",
       ],
       [
         '      if (sammenliknesMedVarselet(v.hjemmel, k, u))',
@@ -9719,7 +9719,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'trekket av forholdet får tittelen for trekket av et krav om vederlag eller frist (#1635)',
     fil: `${K}/frosset/brevtittel.ts`,
-    endringer: [['? UTSAGNSTITTEL.trekkAvForholdet', '? UTSAGNSTITTEL.trekk']],
+    endringer: [[': UTSAGNSTITTEL.trekkAvForholdet;', ': UTSAGNSTITTEL.trekk;']],
     mal: ['trekket av forholdet heter «Trekk av krav om endringsordre» med sakens kode'],
   },
   {
@@ -9963,10 +9963,7 @@ const MUTASJONER: Mutasjon[] = [
       '«i tide» som gir opp påberopelsen før i svaret på varselet, avvises (VS-U110, #2733)',
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
-      [
-        "  if (spor === 'frist') return innsigelsenMotFristvarselet(p, st.gjelder) !== null;",
-        "  if (spor === 'frist') return false;",
-      ],
+      ['      return innsigelsenMotFristvarselet(p, st.gjelder) !== null;', '      return false;'],
     ],
     mal: [
       'VS-U110, kontrollsak: «i tide» som gir opp påberopelsen før',

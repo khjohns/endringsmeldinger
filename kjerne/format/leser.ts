@@ -51,6 +51,7 @@ import {
   type Skjema,
   type Svarlesing,
 } from './skjema.ts';
+import { erKravspor } from '../typer.ts';
 import type {
   Avsnitt,
   Beslutningsgrunnlag,
@@ -371,7 +372,7 @@ function lesBeslutningsgrunnlag(
   const lestMed = innsigelserLestMed(spor, b, sti);
   if (
     virkninger.some((p) => p.virkning === 'upaavirket') &&
-    (spor === 'forhold' || (!virkninger.some(paaberoper) && lestMed.length === 0))
+    (!erKravspor(spor) || (!virkninger.some(paaberoper) && lestMed.length === 0))
   )
     throw new Uforstaatt(
       `${sti}: et standpunkt er upåvirket uten en påberopelse i vederlag eller frist (OV-U33)`
@@ -731,7 +732,7 @@ function kontrollerUtsagnene(dokument: Dokument): void {
     henvisninger.length &&
     (henvisninger.length > 1 ||
       erRegistrert(dokument.opplysninger) ||
-      !dokument.svar.some((s) => s.spor !== 'forhold') ||
+      !dokument.svar.some((s) => erKravspor(s.spor)) ||
       dokument.svar.some((s) => s.spor === 'forhold'))
   )
     throw new Uforstaatt(
