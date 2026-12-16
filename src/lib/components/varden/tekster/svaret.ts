@@ -72,7 +72,7 @@ export const SKJEMA = haerdet({
   varsletUtenOpphold: 'Ble det varslet uten ugrunnet opphold?',
   ja: 'Ja',
   neiKravetTapt: 'Nei, kravet er tapt',
-  neiKravetBegrenses: 'Nei, kravet begrenses',
+  neiUtgifteneTapt: 'Nei, påløpte utgifter er tapt',
   manglerUtenOpphold: 'Velg om varselet ble gitt uten ugrunnet opphold.',
   // Datoene ved varselet som rader med navn, dato og kilde (#3016).
   datorader: {
@@ -95,6 +95,10 @@ export const SKJEMA = haerdet({
   tilbudtLest: (beloep: number) => `Fast sum, totalentreprenørens tilbud, ${kroner(beloep)}`,
   krevdLest: (m: Oppgjoersform) => `${FORMKNAPP[m]}, krevd av totalentreprenøren`,
   heleKnapp: 'Hele',
+  // Kravet om spesifisert tilbud under oppgjørsformen; posten står for skjermleseren (#3016).
+  krevTilbud: 'Krev spesifisert tilbud',
+  tilbudFor: (post: string) => `for ${post}`,
+  kravposten: 'kravposten',
   delerKnapp: 'Deler',
   // Svaret på oppgjørsformen, for fast sum og for en beregningsregel (#1756, prototype v3 `#svar`).
   formSpoersmaal: 'Oppgjørsformen (punkt 34.2.2)',
@@ -103,9 +107,6 @@ export const SKJEMA = haerdet({
   menerForm: (m: Regel) => `Mener ${metodenavn(m)}`,
   godkjennerIkkeRegel: (m: Regel) => `Godtar ikke ${metodenavn(m)}`,
   kreverTilbudKort: 'krever spesifisert tilbud',
-  tilbudSpoersmaal: 'Spesifisert tilbud (punkt 34.2.1)',
-  kreverTilbud: (post: string | null) =>
-    `Krev at totalentreprenøren gir et spesifisert tilbud for ${post ?? 'kravposten'}`,
   varselJusteringSpoersmaal: 'Varselet om justering av enhetsprisene (punkt 34.3.3)',
   // Punkt 34.4: normalsvaret er en setning, unntaket en lenke (prototype v4, VS-U63).
   varselRegning: 'Varselet før regningsarbeidet settes i gang (punkt 34.4).',
@@ -168,7 +169,7 @@ export const SKJEMA = haerdet({
   },
   // Posten etter punkt 34.1.3 annet ledd (VS-U5, #2422).
   saerskiltPosten: 'Særskilt vederlagsjustering',
-  /** I kravet om tilbud for posten (`kreverTilbud`, OV-U106). */
+  /** I kravet om tilbud for posten (`tilbudFor`, OV-U106). */
   denSaerskiltePosten: 'den særskilte vederlagsjusteringen',
   begrensetEtikett: 'Beløpet du godkjenner etter begrensningen',
   begrensetHjelp: 'Kan være 0 kr. Det kan ikke være høyere enn beløpet du godkjenner under.',

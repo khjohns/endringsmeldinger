@@ -106,6 +106,7 @@
     VEDERLAGET,
     standpunkttekst,
     dato,
+    hjemmelsmerke,
     type IkkeGitt,
   } from './tekster';
   import { kroner } from '#kjerne/frosset/tekst.ts';
@@ -805,8 +806,9 @@
       navn: string,
       oppgjoersform: Oppgjoersform,
       krevd: number,
-      v: { form: Formvalg | null },
-      beskrevetAv: string | undefined
+      v: { form: Formvalg | null; kreverTilbud?: boolean },
+      beskrevetAv: string | undefined,
+      tilbud: { navn: string; posten: string } | null = null
     )}
       {@const regel = regelen({ oppgjoersform })}
       {@const annen = regel && denAndreRegelen(regel)}
@@ -837,20 +839,23 @@
             ]}
         bind:verdi={v.form}
         feil={feil(navn)}
-      />
-    {/snippet}
-
-    <!-- Kravet om spesifisert tilbud for en beregningsregel som ikke er godtatt (KA-U69, KA-U71). -->
-    {#snippet tilbudsvalget(navn: string, v: { kreverTilbud: boolean }, posten: string | null)}
-      <Valg
-        {navn}
-        spoersmaal={SKJEMA.tilbudSpoersmaal}
-        valg={[{ verdi: true, tekst: SKJEMA.kreverTilbud(posten) }]}
-        bind:verdi={() => v.kreverTilbud || null, (x) => (v.kreverTilbud = x === true)}
-        avkrysning
-        valgfri
-        lett
-      />
+      >
+        <!-- Kravet om spesifisert tilbud (KA-U69, KA-U71) står rett under raden, uten egen
+           overskrift, og skjermleseren får vite hvilken post det gjelder (#3016 punkt 5). -->
+        {#if tilbud}
+          <label class="tilbud">
+            <input
+              type="checkbox"
+              id={tilbud.navn}
+              checked={!!v.kreverTilbud}
+              onchange={(e) => (v.kreverTilbud = e.currentTarget.checked)}
+            />
+            <!-- prettier-ignore -->
+            <span>{SKJEMA.krevTilbud}&#32;<span class="visually-hidden">{SKJEMA.tilbudFor(tilbud.posten)}</span></span>
+            <span class="hjemmel">{hjemmelsmerke('34.2.1')}</span>
+          </label>
+        {/if}
+      </Knapperad>
     {/snippet}
 
     <!-- Beløpet for en post: kravposten med fast sum (KA-U72) eller posten etter punkt 34.1.3 annet
@@ -900,11 +905,11 @@
         regel,
         krevdI(p),
         v,
-        forutsatt ? `${uid}-form-${p.betegnelse}-forutsetninger` : undefined
+        forutsatt ? `${uid}-form-${p.betegnelse}-forutsetninger` : undefined,
+        stilt(lagene, 'krever_tilbud', p.id)
+          ? { navn: `${uid}-tilbud-${p.betegnelse}`, posten: navnet(p) ?? SKJEMA.kravposten }
+          : null
       )}
-      {#if stilt(lagene, 'krever_tilbud', p.id)}
-        {@render tilbudsvalget(`${uid}-tilbud-${p.betegnelse}`, v, navnet(p) ?? null)}
-      {/if}
       {#if stilt(lagene, 'varslet_i_tide', p.id)}
         {@const foer = varseletFoer(u, p)}
         {@const varselet = forutsetningene(p, 'rettidighet')}
@@ -1146,7 +1151,7 @@
             beskrevetAv={varselBeskrevetAv}
             valg={[
               { verdi: true, tekst: SKJEMA.ja },
-              { verdi: false, tekst: SKJEMA.neiKravetBegrenses },
+              { verdi: false, tekst: SKJEMA.neiUtgifteneTapt },
               ...tausValget,
             ]}
             bind:verdi={
@@ -1167,7 +1172,7 @@
             beskrevetAv={varselBeskrevetAv}
             valg={[
               { verdi: true, tekst: SKJEMA.ja },
-              { verdi: false, tekst: SKJEMA.neiKravetBegrenses },
+              { verdi: false, tekst: SKJEMA.neiUtgifteneTapt },
             ]}
             bind:verdi={s.varsletITide}
             feil={feil(`${uid}-saerskilt-itide`)}
@@ -1195,11 +1200,11 @@
           saerskiltpost.oppgjoersform,
           krevdISaerskilt,
           s,
-          formforutsetningeneISaerskilt.length ? `${uid}-saerskilt-form-forutsetninger` : undefined
+          formforutsetningeneISaerskilt.length ? `${uid}-saerskilt-form-forutsetninger` : undefined,
+          stilt(lagene, 'produktivitet_krever_tilbud')
+            ? { navn: `${uid}-saerskilt-tilbud`, posten: SKJEMA.denSaerskiltePosten }
+            : null
         )}
-        {#if stilt(lagene, 'produktivitet_krever_tilbud')}
-          {@render tilbudsvalget(`${uid}-saerskilt-tilbud`, s, SKJEMA.denSaerskiltePosten)}
-        {/if}
         <Gjelderhvis
           id={`${uid}-saerskilt-forutsetninger`}
           liste={forutsetningeneISaerskilt}
@@ -1227,6 +1232,19 @@
   .dempet {
     color: var(--ink-3);
     font-size: 14px;
+  }
+  .tilbud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-1) var(--spacing-3);
+    min-height: 44px;
+    margin-top: var(--spacing-1);
+    cursor: pointer;
+  }
+  .tilbud .hjemmel {
+    font-size: 14px;
+    color: var(--ink-3);
   }
   .snarveier {
     display: flex;

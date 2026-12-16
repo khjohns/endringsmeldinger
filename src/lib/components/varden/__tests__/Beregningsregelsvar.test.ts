@@ -127,7 +127,7 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     const sendt = await svarskjemaet();
     const tilbud = () =>
       screen.queryByRole('checkbox', {
-        name: 'Krev at totalentreprenøren gir et spesifisert tilbud for P1',
+        name: /^Krev spesifisert tilbud for P1/,
       });
     expect(tilbud()).toBeInTheDocument();
     await fireEvent.click(radio(/^Regningsarbeid, krevd/));
@@ -153,16 +153,19 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     );
   });
 
-  it('spørsmålet om spesifisert tilbud er merket «Valgfri», som de andre valgfrie spørsmålene (KA-U69, KA-U71, #2511)', async () => {
+  it('kravet om spesifisert tilbud står rett under oppgjørsformen uten egen overskrift, og navnet har posten og punktet (KA-U69, KA-U71, #3016)', async () => {
     await svarskjemaet();
-    const gruppen = screen.getByRole('group', {
-      name: 'Spesifisert tilbud (punkt\u00a034.2.1), Valgfri',
+    const formen = screen.getAllByRole('group', { name: 'Oppgjørsform' })[0]!;
+    const tilbud = within(formen).getByRole('checkbox', {
+      name: /^Krev spesifisert tilbud for P1 pkt\.\s34\.2\.1$/,
     });
-    expect(
-      within(gruppen).getByRole('checkbox', {
-        name: 'Krev at totalentreprenøren gir et spesifisert tilbud for P1',
-      })
-    ).not.toBeChecked();
+    expect(tilbud).not.toBeChecked();
+    // Punktet står dempet ved teksten; posten står bare for skjermleseren.
+    expect(tilbud.closest('label')!.querySelector('.hjemmel')).toHaveTextContent(
+      /^pkt\.\s34\.2\.1$/
+    );
+    expect(tilbud.closest('label')!.querySelector('.visually-hidden')).toHaveTextContent('for P1');
+    expect(screen.queryByRole('group', { name: /^Spesifisert tilbud/ })).toBeNull();
   });
 
   it('punkt 34.4 er en setning, og med kravet som varselet for P1 gjør lenken gjeldende at varselet kom for sent, som brevet (VS-U63, VS-U121)', async () => {

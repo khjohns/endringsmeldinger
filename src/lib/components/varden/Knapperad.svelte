@@ -6,6 +6,7 @@
   og mangler svaret, står feilmeldingen under raden og raden står nøytral (MM-U32).
 -->
 <script lang="ts" generics="T extends string | boolean">
+  import type { Snippet } from 'svelte';
   import Knapp from './Knapp.svelte';
   import Valgfri from './Valgfri.svelte';
   import { fokuser } from './mangler';
@@ -21,6 +22,7 @@
     valgfri = false,
     inaktiv = false,
     hjelp,
+    children,
   }: {
     navn: string;
     spoersmaal: string;
@@ -37,6 +39,8 @@
     valgfri?: boolean;
     inaktiv?: boolean;
     hjelp?: string;
+    /** Det som hører til spørsmålet og står rett under raden, som kravet om spesifisert tilbud. */
+    children?: Snippet;
   } = $props();
   const uid = $props.id();
   let gruppe: HTMLFieldSetElement | undefined;
@@ -114,6 +118,7 @@
     </div>
   {/if}
   {#if feil}<p class="feilmelding" id={`${uid}-feil`}>{feil}</p>{/if}
+  {@render children?.()}
 </fieldset>
 
 <style>

@@ -145,7 +145,7 @@ const VARDEN = [
         await page.getByRole('radio', { name: 'Ja', exact: true }).first().check();
         await page.getByRole('radio', { name: /^Fast sum/ }).first().check();
         await page.getByRole('radio', { name: 'Deler', exact: true }).first().check();
-        await page.getByRole('radio', { name: 'Nei, kravet begrenses', exact: true }).check();
+        await page.getByRole('radio', { name: 'Nei, påløpte utgifter er tapt', exact: true }).check();
       },
       'BF-48'
     ),

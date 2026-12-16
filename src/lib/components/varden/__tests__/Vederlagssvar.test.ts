@@ -598,7 +598,9 @@ describe('svaret på posten etter punkt 34.1.3 annet ledd (#2422, VS-U5)', () =>
     const sendt = await svarskjemaet(medSaerskilt);
     await svarPaaKravposten();
     await formen(/^Fast sum/);
-    await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Nei, kravet begrenses' }));
+    await fireEvent.click(
+      iSaerskilt().getByRole('radio', { name: 'Nei, påløpte utgifter er tapt' })
+    );
     await skriv('Beløpet du godkjenner etter begrensningen', '10 000');
     await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Deler' }));
     await skriv('Beløpet du godkjenner(?! etter)', '30 000');
@@ -617,7 +619,9 @@ describe('svaret på posten etter punkt 34.1.3 annet ledd (#2422, VS-U5)', () =>
     const sendt = await svarskjemaet(medSaerskilt);
     await svarPaaKravposten();
     await formen('Regningsarbeid');
-    await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Nei, kravet begrenses' }));
+    await fireEvent.click(
+      iSaerskilt().getByRole('radio', { name: 'Nei, påløpte utgifter er tapt' })
+    );
     expect(iSaerskilt().queryByRole('textbox', { name: /^Beløpet du godkjenner/ })).toBeNull();
     expect(iSaerskilt().queryByRole('radio', { name: 'Deler' })).toBeNull();
     await seBrevet();
@@ -655,7 +659,7 @@ describe('svaret på posten etter punkt 34.1.3 annet ledd (#2422, VS-U5)', () =>
     await svarPaaKravposten();
     await fireEvent.click(
       iSaerskilt().getByRole('checkbox', {
-        name: /^Krev at totalentreprenøren gir et spesifisert tilbud for den særskilte vederlagsjusteringen/,
+        name: /^Krev spesifisert tilbud for den særskilte vederlagsjusteringen/,
       })
     );
     await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Ja' }));
@@ -695,7 +699,9 @@ describe('svaret på posten etter punkt 34.1.3 annet ledd (#2422, VS-U5)', () =>
     await fireEvent.click(
       punktet('-sp-varsel').getByRole('radio', { name: 'Nei, kravet er tapt' })
     );
-    await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Nei, kravet begrenses' }));
+    await fireEvent.click(
+      iSaerskilt().getByRole('radio', { name: 'Nei, påløpte utgifter er tapt' })
+    );
     expect(gjelderHvis()).toMatch(/innsigelsen om at varselet etter punkt\s34\.1\.2 kom for sent/);
     // Kontrollsak: uten innsigelsen etter § 34.1.2 er varselet ikke betinget.
     await fireEvent.click(punktet('-sp-varsel').getByRole('radio', { name: 'Ja' }));
@@ -718,7 +724,9 @@ describe('svaret på posten etter punkt 34.1.3 annet ledd (#2422, VS-U5)', () =>
     const sendt = await svarskjemaet(medSaerskilt);
     await svarPaaKravposten();
     await formen(/^Fast sum/);
-    await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Nei, kravet begrenses' }));
+    await fireEvent.click(
+      iSaerskilt().getByRole('radio', { name: 'Nei, påløpte utgifter er tapt' })
+    );
     await skriv('Beløpet du godkjenner etter begrensningen', '35 000');
     await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Deler' }));
     await skriv('Beløpet du godkjenner(?! etter)', '30 000');
@@ -804,7 +812,7 @@ describe('knapperaden, den dempede henvisningen og datoene som rader (#3016)', (
       )
         .getAllByRole('radio')
         .map((r) => r.closest('label')!.textContent!.trim())
-    ).toEqual(['Ja', 'Nei, kravet begrenses']);
+    ).toEqual(['Ja', 'Nei, påløpte utgifter er tapt']);
   });
 });
 
