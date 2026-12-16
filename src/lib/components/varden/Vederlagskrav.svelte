@@ -495,11 +495,10 @@
   );
   const pns = $derived(fordelingenPaaPns(v));
   const pnsOver = $derived(pns.filter((r) => r.faste + r.anslag > PNS_GRENSE).map((r) => r.pns));
-  const formene = $derived([
-    ...med.map((p) => ({ form: p.form, navn: navnet(p) })),
-    ...(v.saerskilt ? [{ form: v.saerskilt.form, navn: KRAVSKJEMA.denSaerskilte }] : []),
+  const tilbud = $derived([
+    ...med.filter((p) => p.form === 'tilbud').map(navnet),
+    ...(v.saerskilt?.form === 'tilbud' ? [KRAVSKJEMA.denSaerskilte] : []),
   ]);
-  const tilbud = $derived(formene.filter((x) => x.form === 'tilbud').map((x) => x.navn));
   const trekkes = $derived([
     ...v.poster.filter((p) => p.trukket).map(navnet),
     ...(v.trekkerSaerskilt && !v.saerskilt ? [KRAVSKJEMA.denSaerskilte] : []),
@@ -1234,7 +1233,7 @@
                 <Datorader
                   rader={[
                     {
-                      navn: KRAVSKJEMA.datorader.klarOver,
+                      navn: KRAVSKJEMA.datorader.klarOverForholdet,
                       verdi: dato(klarOver.dato),
                     },
                     {

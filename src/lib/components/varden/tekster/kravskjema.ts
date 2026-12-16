@@ -6,6 +6,8 @@ import type { Brevref } from '../lesing';
 import { BREVSTEG, brevref, brevrefStor } from './felles';
 import { dato, kortDato, punkt, haerdet } from './format';
 import { BREVTYPER } from './handlingene';
+import { FRISTKRAV } from './fristkrav';
+import { SKJEMA } from './svaret';
 
 const GODTA = BREVTYPER.find((b) => b.type === 'godta')!.tekst;
 const IKKE_VALGT = 'Ikke valgt ennå.';
@@ -150,14 +152,11 @@ export const KRAVSKJEMA = haerdet({
   /** U-3 i BF-51: datoen varselet ble sendt, og om totalentreprenøren har oppgitt den (OV-U5). */
   sendtDato: (sendt: string, oppgitt: boolean) =>
     `Sendt ${dato(sendt)}${oppgitt ? ' (datoen er oppgitt)' : ''}.`,
-  /** Datoene ved varselet etter punkt 34.1.2 når det gis i brevet (#3017). */
+  /** Datoene ved varselet etter punkt 34.1.2 når det gis i brevet: radene fra svaret (#3016, #3017). */
   datorader: {
-    klarOver: 'Klar over forholdet',
-    varslet: 'Varslet',
+    ...SKJEMA.datorader,
     // Datoen heter etter det som skjer: varselet er ikke sendt før brevet sendes (språkfila).
     varsles: 'Varsles',
-    tidBrukt: 'Tid brukt',
-    kalenderdager: (n: number) => `${n} kalenderdager`,
   },
   virkningVarselet: 'Kravet tapes hvis varselet kommer for sent.',
   utenKravpost: (hjemmel: string) =>
@@ -195,8 +194,8 @@ export const KRAVSKJEMA = haerdet({
   /** U-7 i BF-37: varselet i saken med brevet, datoen og arbeidet (VS-U87 punkt 27). */
   varseletMedArbeid: (b: Brevref & { sendt: string | null }, arbeid: string | undefined) =>
     `${b.nummer === null && b.omtale ? b.omtale : brevrefStor(b)}, ${dato(b.sendt ?? b.registrert)}${arbeid ? `: ${arbeid}` : ''}`,
-  /** Lenken under «Varslene» i det første kravet, som «Varselet er gitt før» i fristkravet (#3017). */
-  leggTilVarselet: 'Varselet er gitt før',
+  /** Lenken under «Varslene» i det første kravet (#3017). */
+  leggTilVarselet: FRISTKRAV.gittFoer,
   ingenVarslerISaken: (hjemmel: string) =>
     `Saken har ikke noe varsel etter ${punkt(hjemmel)}. Legg til dokumentet i stedet.`,
   /** LV-U74. Forbeholdet er for det skjemaet ellers ikke fanger opp (oppdragsgiver 06.12, #1901). */
