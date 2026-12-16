@@ -63,8 +63,9 @@ export interface Rollesvar {
   /**
    * Rettighetene gitt rett til forbindelsens bruker, en gruppe den er med i eller
    * `public`, på et objekt, et skjema eller en annen bruker, utenom systemobjektene
-   * `public` kan lese. Rettighetene på hele basen og `IMPERSONATE` på `dbo` står i
-   * `rettigheter` og `utgir`.
+   * `public` kan lese (både `major_id < 0` og Microsoft-leverte `sys`-objekter med
+   * positiv `major_id`, som `sys.database_firewall_rules` i Azure SQL Database).
+   * Rettighetene på hele basen og `IMPERSONATE` på `dbo` står i `rettigheter` og `utgir`.
    */
   direkte: string | null;
   sysadmin: number | null;
@@ -95,7 +96,24 @@ async function rollesvar(pool: Pool): Promise<Rollesvar> {
                          JOIN sys.user_token AS t ON t.principal_id = p.grantee_principal_id
                         WHERE (t.type <> N'ROLE' OR t.name = N'public') AND p.state IN ('G', 'W')
                           AND p.class <> 0
-                          AND NOT (p.class = 1 AND p.major_id < 0)
+                          AND NOT (
+                            p.class = 1
+                            AND (
+                              p.major_id < 0
+                              OR (
+                                t.name = N'public'
+                                AND p.permission_name = N'SELECT'
+                                AND p.minor_id = 0
+                                AND EXISTS (
+                                  SELECT 1
+                                    FROM sys.all_objects AS o
+                                   WHERE o.object_id = p.major_id
+                                     AND o.schema_id = SCHEMA_ID(N'sys')
+                                     AND o.is_ms_shipped = 1
+                                )
+                              )
+                            )
+                          )
                           AND NOT (p.class = 4 AND p.major_id = USER_ID(N'dbo') AND p.permission_name = N'IMPERSONATE')) AS r) AS direkte,
               IS_SRVROLEMEMBER(N'sysadmin') AS sysadmin`
     )
