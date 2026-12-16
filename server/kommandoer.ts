@@ -27,7 +27,9 @@ import { lesKontraktsfrister } from './kontraktsfrister.ts';
 import type { Vedleggsoppslag } from '../kjerne/kommandoer/skriving.ts';
 import { henvisningsrad } from '../kjerne/kommandoer/henvisning.ts';
 import { KJERNE } from '../kjerne/versjon.ts';
+import { utledJournal } from '../kjerne/sakstyper/register.ts';
 import {
+  ENDRINGSORDRE,
   KRAV_OM_ENDRINGSORDRE,
   type Journalrad,
   type Relasjonsart,
@@ -778,6 +780,125 @@ export async function opprettSakMedPaaberopelse<A>(
             await lesSakskode(foresp, sakId, null)
           );
         }
+        return { skriv: true, rad };
+      }
+    );
+  try {
+    try {
+      return await forsoek();
+    } catch (feil) {
+      if (feilnummer(feil) !== FOR_GAMMELT) throw feil;
+      return await forsoek();
+    }
+  } catch (feil) {
+    throw oversett(feil, null);
+  }
+}
+
+/** Det utstedelsen av en endringsordre ser i transaksjonen, før radene lages (#2999). */
+export interface Utstedelsesgrunnlag extends Brevgrunnlag {
+  tidspunkt: Date;
+  /** Koden og løpenummeret EO-saken får med brevet (LV-U44, LV-U46). */
+  sakskode: Sakskode;
+  /** Journalen og koden til hver KOE-sak endringsordren omfatter, lest etter at sakene er låst. */
+  omfattet: ReadonlyMap<string, { journal: Journalrad[]; sakskode: Sakskode }>;
+  /** Koden til EO-sakene en av KOE-sakene alt inngår i, til meldingen i avvisningen. */
+  inngaarI: ReadonlyMap<string, Sakskode>;
+}
+
+/**
+ * Byggherren utsteder en endringsordre i en ny EO-sak (EO-U39 punkt 1, 5–8 og 20, #2999 del 1):
+ * `sak_opprettet` med ID-en fra klienten, brevet med endringsordren som versjon 2 og en
+ * henvisningsrad i hver KOE-sak den omfatter, i én transaksjon. KOE-sakene låses i stigende
+ * `sak_id`, og versjonen prøves i hver, som med `berorte` i `skrivHendelse`. En sak utenfor
+ * prosjektet finnes ikke (RV-07). `lag` får journalene og basens klokke og avgjør radene før noe
+ * skrives; avviser kjernen, rulles transaksjonen tilbake. Kvitteringen gjelder brevet. Inngår en
+ * av sakene alt i en endringsordre som ble sendt samtidig, avviser skranken
+ * `sakrelasjon_hoeyst_en_endringsordre` henvisningen, og ingenting er skrevet (EO-U39 punkt 7).
+ *
+ * @throws InngaarAlleredeIEndringsordre, Versjonskonflikt, SakFinnesIkke, SakIdBrukt, LoepenummerTatt, SkrivingAvvist, UgyldigKommando, IngenTopicBoard, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, UgyldigKontekst, UsikkertUtfall
+ */
+export async function utstedEndringsordre<A>(
+  pool: Pool,
+  kontekst: Opprettelseskontekst,
+  sakId: string,
+  kommando: Kommando,
+  berorte: readonly Beroert[],
+  lag: (
+    grunnlag: Utstedelsesgrunnlag
+  ) => (Godtatt & { opprettet: Journalrad; henvisninger: readonly Henvisningen[] }) | Avvist<A>
+): Promise<{ skriv: true; rad: Journalrad } | Gjentatt | Avvist<A>> {
+  const forsoek = () =>
+    transaksjon<{ skriv: true; rad: Journalrad } | Gjentatt | Avvist<A>>(
+      pool,
+      kontekst,
+      async (foresp) => {
+        if (typeof sakId !== 'string' || !UUID.test(sakId))
+          throw new UgyldigKommando('Saks-ID-en er ikke en UUID med små bokstaver.');
+        for (const b of berorte)
+          if (typeof b.sakId !== 'string' || !UUID.test(b.sakId))
+            throw new SakFinnesIkke(`Saken ${b.sakId} finnes ikke i prosjektet.`);
+        if (new Set(berorte.map((b) => b.sakId)).size !== berorte.length)
+          throw new UgyldigKommando('Samme sak er berørt to ganger.');
+        const kvittering = kontekst.side === 'BH' ? await lesKvittering(foresp, kommando) : null;
+        if (kvittering)
+          return {
+            skriv: 'gjentatt',
+            rad: kvittertRad(
+              await lesJournal(foresp, kvittering.sak_id, false),
+              kvittering.event_id
+            ),
+          };
+        // Løpenumrene låses før sakene, som i `skrivHendelse` (vranglås, 1205).
+        const sakskode = await lesSakskode(foresp, sakId, ENDRINGSORDRE);
+        const journaler = await lesJournalene(foresp, berorte.map((b) => b.sakId).sort());
+        for (const b of berorte) {
+          const v = journaler.get(b.sakId)!.at(-1)?.versjon ?? 0;
+          if (v !== b.forventet) throw new Versjonskonflikt(b.forventet, v);
+        }
+        const omfattet = new Map<string, { journal: Journalrad[]; sakskode: Sakskode }>();
+        const inngaarI = new Map<string, Sakskode>();
+        for (const [id, journal] of journaler) {
+          omfattet.set(id, { journal, sakskode: await lesSakskode(foresp, id, null) });
+          const eo = utledJournal(journal, KJERNE).inngaarIEndringsordre?.sak;
+          if (eo && !inngaarI.has(eo)) inngaarI.set(eo, await lesSakskode(foresp, eo, null));
+        }
+        const brevgrunnlag = await lesBrevgrunnlag(foresp, kontekst);
+        const tidspunkt = await skrivetidspunkt(foresp);
+        const utfall = lag({ tidspunkt, sakskode, omfattet, inngaarI, ...brevgrunnlag });
+        if (!utfall.skriv) return new Tilbakerulling(utfall);
+        // Etter `lag`, så kjernens avvisning går foran avslaget her, som i `opprettSak`.
+        if (kontekst.side !== 'BH')
+          throw new SkrivingAvvist('Bare byggherren utsteder en endringsordre.');
+        const { opprettet, rad, henvisninger } = utfall;
+        kontrollerRad(opprettet, null, kontekst, sakId, 0, tidspunkt);
+        if (opprettet.event_type !== 'sak_opprettet' || opprettet.data.sakstype !== ENDRINGSORDRE)
+          throw new Error('Den første raden er ikke sak_opprettet for en endringsordre.');
+        if (
+          henvisninger.length !== berorte.length ||
+          henvisninger.some((h) => !journaler.has(h.sakId))
+        )
+          throw new Error('Henvisningene gjelder ikke de berørte sakene.');
+        await foresp()
+          .input('format', sql.Int, opprettet.format)
+          .input('data', sql.NVarChar(sql.MAX), JSON.stringify(opprettet.data))
+          .input('kommando_id', sql.NVarChar(4000), kommando.id)
+          .input('kommando_sha256', sql.NVarChar(4000), kommando.sha256)
+          .input('catenda_board_id', sql.NVarChar(100), null)
+          .input('catenda_topic_id', sql.NVarChar(100), null)
+          .input('catenda_topic_nummer', sql.Int, null)
+          .input(
+            'kontraktsteam',
+            sql.NVarChar(sql.MAX),
+            kontraktsteamSomJson(kontekst.kontraktsteam)
+          )
+          .output('sak_id', sql.NVarChar(36), sakId)
+          .output('event_id', sql.NVarChar(36), opprettet.event_id)
+          .output('tidsstempel', sql.DateTime2(3))
+          .execute('koe_api.opprett_sak');
+        const maal = await lesLeveringsmaal(foresp, sakId);
+        await skrivOgBind(foresp, kontekst, sakId, 1, tidspunkt, utfall, maal, kommando, sakskode);
+        await skrivHenvisningene(foresp, kontekst, kommando, rad, henvisninger, journaler);
         return { skriv: true, rad };
       }
     );

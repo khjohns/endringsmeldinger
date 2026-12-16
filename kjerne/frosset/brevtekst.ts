@@ -1715,7 +1715,7 @@ function standpunktetISporet<A extends ArtISporene>(
 export interface OmfattetSak {
   sakskode: Sakskode;
   tittel: string;
-  /** Brevet med den gjeldende påberopelsen, som brevet viser til (LV-U53). */
+  /** Brevet med den gjeldende påberopelsen, som brevet viser til (LV-U44, LV-U53). */
   paaberopelsen: Dokument;
   /** Dokumentene i saken, for datoen brevet med påberopelsen ble sendt (MM-U50, LV-U92). */
   dokumentene: readonly Dokument[];

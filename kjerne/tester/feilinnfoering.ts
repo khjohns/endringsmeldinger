@@ -3456,7 +3456,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/format/brevet.ts`,
     endringer: [
       [
-        "!d.utsagn.some(\n      (x) =>\n        harUtsagnstittel(x.art) ||\n        x.art === 'korrigering' ||\n        x.art === 'retting' ||\n        x.art === 'innlegg'\n    )",
+        "!d.utsagn.some(\n      (x) =>\n        harUtsagnstittel(x.art) ||\n        x.art === 'korrigering' ||\n        x.art === 'retting' ||\n        x.art === 'innlegg' ||\n        x.art === 'endringsordre'\n    )",
         'false',
       ],
     ],
@@ -10813,8 +10813,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: 'kjerne/kommandoer/skriving.ts',
     endringer: [
       [
-        '    if (kjerne.format >= FORMAT_MED_RAMMETEKST)\n      data.rammetekst = rammetekst(',
-        '    if (kjerne.format > FORMAT_MED_RAMMETEKST)\n      data.rammetekst = rammetekst(',
+        '  if (kjerne.format >= FORMAT_MED_RAMMETEKST)\n    data.rammetekst = rammetekst(',
+        '  if (kjerne.format > FORMAT_MED_RAMMETEKST)\n    data.rammetekst = rammetekst(',
       ],
     ],
     mal: ['fryser ordene rundt brevteksten med brevet'],
@@ -11147,6 +11147,31 @@ const MUTASJONER: Mutasjon[] = [
     fil: 'kjerne/utledning/registreringen.ts',
     endringer: [['    : u.inngaarIEndringsordre\n', '    : false && u.inngaarIEndringsordre\n']],
     mal: ['en aksept lagt til etter endringsordren står uten virkning'],
+  },
+  {
+    id: 'F2999g',
+    feilklasse:
+      'en endringsordre kan omfatte en KOE-sak som alt inngår i en sendt endringsordre (EO-U39 punkt 7 og 8, #2999)',
+    fil: 'kjerne/kommandoer/endringsordre.ts',
+    endringer: [
+      ['  if (u.inngaarIEndringsordre) {\n', '  if (false && u.inngaarIEndringsordre) {\n'],
+    ],
+    mal: [
+      'EO-U39 punkt 7 og 8: en sak som alt inngår i en endringsordre, avvises og nevner den',
+      'F-EO-27',
+    ],
+  },
+  {
+    id: 'F2999h',
+    feilklasse: 'handlingene i en KOE-sak godtas i en EO-sak (EO-U39 punkt 1, #2999)',
+    fil: 'kjerne/kommandoer/forutsetninger.ts',
+    endringer: [
+      [
+        "  if (u.journal.some((h) => h.art === 'sak' && h.sakstype === ENDRINGSORDRE))\n",
+        "  if (false && u.journal.some((h) => h.art === 'sak' && h.sakstype === ENDRINGSORDRE))\n",
+      ],
+    ],
+    mal: ['avviser handlingene i en KOE-sak i en EO-sak med FEIL_SAKSTYPE'],
   },
 ];
 /** En kopi av arbeidstreet. */

@@ -585,7 +585,7 @@ export const ENDRINGSORDRENS_ORD = {
   },
   sakene: {
     overskrift: 'Sakene endringsordren omfatter',
-    /** Én setning per sak, med brevet med påberopelsen (LV-U53). */
+    /** Én setning per sak, med brevet med påberopelsen (LV-U44, LV-U53). */
     omfatter: (sak: string, paaberopelsen: string) =>
       `Endringsordren omfatter ${sak}, påberopt i ${paaberopelsen}.`,
     /** EO-U39 punkt 19. */

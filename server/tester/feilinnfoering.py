@@ -1023,6 +1023,16 @@ FEILINNFOERINGER = [
      "                         AND transaksjon = CURRENT_TRANSACTION_ID())\n",
      "                         )\n",
      "avvises med en rad fra en tidligere transaksjon"),
+    ("S2999a", "KOE-sakene endringsordren omfatter, prøves ikke mot prosjektgrensen (RV-07, #2999)",
+     "server/autorisasjon.ts",
+     "  // EO-U39 punkt 5: KOE-sakene endringsordren omfatter (`utstede_endringsordre`).\n  'omfatter',\n",
+     "",
+     "A3: en KOE-sak i et annet prosjekt"),
+    ("S2999b", "utstedelsen prøver ikke versjonen klienten leste av KOE-sakene (EO-U25, #2999)",
+     "server/kommandoer.ts",
+     "          if (v !== b.forventet) throw new Versjonskonflikt(b.forventet, v);\n        }\n        const omfattet",
+     "          void v;\n        }\n        const omfattet",
+     "A5: en sak endret etter versjonen"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.
