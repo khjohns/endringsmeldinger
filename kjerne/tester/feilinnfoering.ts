@@ -11048,6 +11048,19 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['sakstype: { enum: [...SAKSTYPENE] }', 'sakstype: TEKST']],
     mal: ['som kjernen ikke kan, leses ikke som saken'],
   },
+  {
+    id: 'F2997b',
+    feilklasse:
+      'uten en lest sak mister utledningen begrensningene og brevene som ikke er vurdert (MM-U2, #2997)',
+    fil: 'kjerne/sakstyper/register.ts',
+    endringer: [
+      [
+        'const u = utledKravOmEndringsordre(journal, regler);',
+        'const u = ikkeForstaatt(journal, regler, []);',
+      ],
+    ],
+    mal: ['gir samme utledning som før registeret'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

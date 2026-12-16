@@ -4,7 +4,11 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { PAABEROPELSE, sak } from './brevsak.ts';
+import { lesJournal } from '../format/leser.ts';
+import { utled } from '../sakstyper/register.ts';
+import { utledKravOmEndringsordre } from '../utledning/utled.ts';
+import { KJERNE } from '../versjon.ts';
+import { FRISTKRAV, PAABEROPELSE, sak } from './brevsak.ts';
 
 describe('sakstypen i journalen velger reglene (#2997)', () => {
   it('en KOE-sak er forstått, og påberopelsen godtas', () => {
@@ -26,4 +30,22 @@ describe('sakstypen i journalen velger reglene (#2997)', () => {
       expect(s.avvist('TE', PAABEROPELSE)).toBe('SAK_IKKE_FORSTAATT');
     }
   );
+
+  it('en sak_opprettet i et format kjernen ikke leser, gir samme utledning som før registeret, ikke forstått (MM-U2, B-10)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', FRISTKRAV);
+    s.journal[0]!.format = KJERNE.leserformat + 1;
+    const lest = lesJournal(s.journal, KJERNE.leserformat);
+    const u = utled(lest, KJERNE.regler);
+    expect(u.forstaatt).toBe(false);
+    // Karakteriserer atferden før #2997: utledningen av KOE-saken gjorde det samme.
+    expect(u).toEqual(utledKravOmEndringsordre(lest, KJERNE.regler));
+  });
+
+  it('en journal uten sak_opprettet er ikke forstått, med grunnen (MM-U2)', () => {
+    const u = utled([], KJERNE.regler);
+    expect(u.forstaatt).toBe(false);
+    expect(u.begrensninger).toEqual([{ hendelse: '', grunn: 'journalen har ingen sak_opprettet' }]);
+  });
 });
