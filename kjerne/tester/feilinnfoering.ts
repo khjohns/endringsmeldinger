@@ -11072,11 +11072,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: 'kjerne/utledning/utled.ts',
     endringer: [
       [
-        `    if (h.art === 'henvisning') {
-      if (inngaarIEndringsordre)`,
-        `    if (h.art === 'henvisning') {
-      if (h.art) continue;
-      if (inngaarIEndringsordre)`,
+        "    if (h.art === 'henvisning') {\n      // MM-U2",
+        "    if (h.art === 'henvisning') {\n      if (h.art) continue;\n      // MM-U2",
       ],
     ],
     mal: ['leses av KOE-saken, som er forstått og inngår i endringsordren'],
@@ -11127,12 +11124,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en andre henvisning til en endringsordre gir ingen begrensning, så saken inngår i to (EO-U39 punkt 7, MM-U2, #2999)',
     fil: 'kjerne/utledning/utled.ts',
-    endringer: [
-      [
-        '      if (inngaarIEndringsordre)\n        begrensninger.push',
-        '      if (false)\n        begrensninger.push',
-      ],
-    ],
+    endringer: [['      else if (inngaarIEndringsordre)\n', '      else if (false)\n']],
     mal: ['en andre henvisning til en endringsordre gjør saken ikke forstått'],
   },
   {

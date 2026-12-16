@@ -318,7 +318,13 @@ function utledSporene(
     // EO-U39 punkt 7: saken inngår i høyst én endringsordre, og en andre henvisning er en sak
     // kjernen ikke forstår (MM-U2). Basen avviser den med `sakrelasjon_hoeyst_en_endringsordre`.
     if (h.art === 'henvisning') {
-      if (inngaarIEndringsordre)
+      // MM-U2: en relasjonsart kjernen ikke har en virkning for, gjør saken ikke forstått.
+      if (h.henvisning.art !== 'inngaar_i_endringsordre')
+        begrensninger.push({
+          hendelse: h.id,
+          grunn: `kjernen kjenner ikke virkningen av henvisningen ${String(h.henvisning.art)}`,
+        });
+      else if (inngaarIEndringsordre)
         begrensninger.push({
           hendelse: h.id,
           grunn: `saken inngår alt i endringsordren i saken ${inngaarIEndringsordre.sak}`,
