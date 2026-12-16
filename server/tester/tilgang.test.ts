@@ -809,6 +809,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'GRANT SELECT koe.leveringsoppdrag',
         'GRANT SELECT koe.notat',
         'GRANT SELECT koe.sak_metadata',
+        // #2998: relasjonene, lest med `lesRelasjoner` i `server/lager.ts`.
+        'GRANT SELECT koe.sakrelasjon',
         'GRANT SELECT koe.vedlegg',
         'GRANT SELECT koe.vedlegg_uten_sak',
       ]);
@@ -955,9 +957,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
       expect(kjoeretid.recordset.map((r) => r.tabell).sort()).toEqual(
         // Kvitteringen har ingen `sak_id`; den leses for «levert» (#764), og L7 i
         // `levering.test.ts` viser at kjøretiden ikke kan skrive den. Vedleggene prøves
-        // i `vedlegg.test.ts`, og godkjenningspakkene i `godkjenning.test.ts`.
+        // i `vedlegg.test.ts`, godkjenningspakkene i `godkjenning.test.ts` og relasjonene
+        // mellom sakene i `henvisning.test.ts`.
         [
           ...SAKSTABELLER,
+          'sakrelasjon',
           'brevlesing',
           'leveringskvittering',
           'vedlegg',
