@@ -42,7 +42,8 @@ const VARSELVALGET: Record<
   '34.4': {
     spoersmaal: 'Ble det varslet før regningsarbeidet ble satt i gang?',
     nei: 'Nei, kostnadene begrenses',
-    mangler: 'Velg om varselet ble gitt før regningsarbeidet ble satt i gang.',
+    // Normalsvaret er en setning med en lenke, ikke et spørsmål (system.md).
+    mangler: 'Ta stilling til varselet.',
   },
 };
 

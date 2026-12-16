@@ -111,7 +111,7 @@ it.each(['34.1.3', '34.4'] as const)(
     const feil = screen.queryByRole('link', {
       name:
         hjemmel === '34.4'
-          ? 'Velg om varselet ble gitt før regningsarbeidet ble satt i gang.'
+          ? 'Ta stilling til varselet.'
           : 'Velg om varselet ble gitt uten ugrunnet opphold.',
     });
     expect(feil).not.toBeNull();
