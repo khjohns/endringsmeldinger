@@ -1737,7 +1737,7 @@ export function endringsordretekst(
   sakene: readonly OmfattetSak[]
 ): Avsnitt[] {
   const [endringen, sakpunktet, konsekvensene] = ENDRINGSORDREPUNKTENE;
-  const O = ENDRINGSORDRENS_ORD;
+  const ord = ENDRINGSORDRENS_ORD;
   const punkt = (p: string, overskrift: string, tekst: string[], utdypning?: string): Avsnitt => ({
     gjelder: e.id,
     punkt: p,
@@ -1745,7 +1745,9 @@ export function endringsordretekst(
     laast: [overskrift, ...tekst].join('\n\n'),
     ...(utdypning === undefined ? {} : { utdypning }),
   });
-  const avsnitt = [punkt(endringen, O.endringen.overskrift, [O.endringen.paalegg], e.beskrivelse)];
+  const avsnitt = [
+    punkt(endringen, ord.endringen.overskrift, [ord.endringen.paalegg], e.beskrivelse),
+  ];
   if (sakene.length) {
     const omtalt = sakene.map((s) => ORD.sak(sakensKode(s.sakskode), s.tittel));
     const referanser = sakene.map((s, i) => {
@@ -1757,12 +1759,14 @@ export function endringsordretekst(
         throw new KanIkkeUttrykkes(
           `påberopelsen i ${omtalt[i]} har ingen merking, fordi prosjektet hadde ingen kontraktsforkortelse`
         );
-      return O.sakene.omfatter(omtalt[i], brevet);
+      return ord.sakene.omfatter(omtalt[i], brevet);
     });
     avsnitt.push(
-      punkt(sakpunktet, O.sakene.overskrift, [
+      punkt(sakpunktet, ord.sakene.overskrift, [
         ...referanser,
-        ...sakene.flatMap((s, i) => (s.enigIForholdet ? [O.sakene.enigIForholdet(omtalt[i])] : [])),
+        ...sakene.flatMap((s, i) =>
+          s.enigIForholdet ? [ord.sakene.enigIForholdet(omtalt[i])] : []
+        ),
       ])
     );
   }
@@ -1772,8 +1776,8 @@ export function endringsordretekst(
     avsnitt.push(
       punkt(
         konsekvensene,
-        O.konsekvenser.overskrift,
-        [hva.length ? O.konsekvenser.har(hva) : O.konsekvenser.ingen],
+        ord.konsekvenser.overskrift,
+        [hva.length ? ord.konsekvenser.har(hva) : ord.konsekvenser.ingen],
         k.beskrivelse
       )
     );
