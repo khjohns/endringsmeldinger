@@ -112,6 +112,65 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     ).toBeTruthy();
   });
 
+  it('#3017: oppgjørsformen er en knapperad med bare navnene, og forklaringen står ved feltet valget åpner', async () => {
+    await aapneSomTe('forholdet-er-godkjent');
+    await aapneKravet();
+    const raden = screen.getByRole('group', { name: 'Oppgjørsform' });
+    expect(raden).toHaveClass('knapperad');
+    expect(
+      within(raden)
+        .getAllByRole('radio')
+        .map((r) => r.closest('label')!.textContent!.trim())
+    ).toEqual(['Fast sum', 'Enhetspriser', 'Regningsarbeid']);
+    await fireEvent.click(screen.getByRole('radio', { name: 'Fast sum' }));
+    expect(felt('Beløpet du krever')).toHaveAccessibleDescription(
+      'Beløpet er et tilbud byggherren kan godkjenne.'
+    );
+    await fireEvent.click(screen.getByRole('radio', { name: 'Enhetspriser' }));
+    expect(screen.queryByText(/utførte mengder|krevd beløp/)).toBeNull();
+    await fireEvent.click(screen.getByRole('radio', { name: 'Regningsarbeid' }));
+    expect(screen.queryByText(/etter punkt 30|krevd beløp/)).toBeNull();
+    expect(felt('Kostnadsoverslag, Valgfri')).toHaveAccessibleDescription(
+      'En opplysning, ikke et tilbud. Varsle byggherren hvis overslaget ser ut til å bli overskredet.'
+    );
+  });
+
+  it('#3017: skjemaet har ikke setningene om kravpostene og varslene, og «eks. mva.» står bare under «Vederlagsjustering»', async () => {
+    await aapneSomTe('forholdet-er-godkjent');
+    await aapneKravet();
+    const skjema = screen.getByRole('form');
+    expect(skjema).not.toHaveTextContent('Del kravet i kravposter');
+    expect(skjema).not.toHaveTextContent('Dette er det første kravet');
+    expect(skjema).not.toHaveTextContent('Et varsel uten krav sender du');
+    expect(skjema).not.toHaveTextContent('Varslene kravet trenger');
+    expect(screen.getAllByText(/eks\. mva\./i).map((e) => e.textContent)).toEqual([
+      'Beløpene er eks. mva.',
+    ]);
+  });
+
+  it('#3017: varselet etter punkt 34.1.2 som gis i brevet, har datoene som rader med virkningen, og lenken «Varselet er gitt før» med navnet på varselet', async () => {
+    await aapneSomTe('forholdet-er-godkjent');
+    await aapneKravet();
+    const rad = screen
+      .getByRole('heading', { level: 4, name: 'Varsel om vederlagsjustering' })
+      .closest('li')!;
+    expect(within(rad).getAllByText('Gis i dette brevet.')).toHaveLength(1);
+    const datoene = within(rad.querySelector('dl')!);
+    expect(datoene.getByText('Klar over forholdet')).toBeTruthy();
+    expect(datoene.getByText('Varslet')).toBeTruthy();
+    expect(datoene.getByText('Tid brukt').nextElementSibling).toHaveTextContent(
+      /^\d+ kalenderdager$/
+    );
+    expect(within(rad).getByText('Kravet tapes hvis varselet kommer for sent.')).toBeTruthy();
+    expect(rad).not.toHaveTextContent('etter at totalentreprenøren ble klar over');
+    expect(
+      within(rad).getByRole('button', {
+        name: 'Varselet er gitt før',
+        description: 'Varsel om vederlagsjustering',
+      })
+    ).toBeTruthy();
+  });
+
   it('det første kravet begynner med én åpen kravpost, og det som mangler, står øverst og ved feltet (MM-U32, D-1)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();
@@ -433,7 +492,7 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     expect(raden().textContent).toMatch(/40\s000/);
   });
 
-  it('den særskilte vederlagsjusteringen etter en beregningsregel sendes med anslaget og uten beløp, og kravet sier at den ikke har et krevd beløp (OV-U106)', async () => {
+  it('den særskilte vederlagsjusteringen etter en beregningsregel sendes med anslaget og uten beløp, og panelet har ikke setningen om beregningsregelen (OV-U106, #3017)', async () => {
     const demosak = await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();
     await skriv('Beskrivelse av posten', 'Omlegging av rør');
@@ -452,11 +511,8 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     await fireEvent.input(seksjonen.getByLabelText(/^Anslag/), { target: { value: '30000' } });
     await fireEvent.click(seksjonen.getByRole('button', { name: 'Ferdig' }));
     expect(seksjonen.getByText('Anslag').parentElement).toHaveTextContent('30 000 kr');
-    expect(
-      screen.getByText(
-        /^Den særskilte vederlagsjusteringen gjøres opp etter en beregningsregel og har ikke et krevd beløp\.$/
-      )
-    ).toBeTruthy();
+    // #3017 punkt 3: panelet sier ikke at posten gjøres opp etter en beregningsregel.
+    expect(screen.queryByText(/beregningsregel/)).toBeNull();
 
     await sendBrevet();
     expect(sistSendt(demosak().journal()).saerskilt).toEqual({

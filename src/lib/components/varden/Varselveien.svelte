@@ -1,6 +1,6 @@
 <!--
-  Linja øverst i kravskjemaene for vederlaget og fristen som sier hvor totalentreprenøren varsler
-  uten krav (svar 1 A i #2697, U-11 i BF-14, U-13 i BF-20). Kravskjemaet sender kravet, og varselet
+  Linja øverst i kravskjemaet for fristen som sier hvor totalentreprenøren varsler uten krav
+  (svar 1 A i #2697, U-13 i BF-20). Vederlagskravet har ikke linja (#3017). Kravskjemaet sender kravet, og varselet
   sendes fra blokken «Varsler du kan sende» eller legges til med «Legg til korrespondanse» på
   siden for sporet. Lenken går dit, og utkastet til kravet står.
 -->

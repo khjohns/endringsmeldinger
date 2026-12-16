@@ -39,7 +39,8 @@
     type Kravpostvarsel,
     type Varselet,
   } from '#lib/kjernesak/vederlagskrav.ts';
-  import Varselveien from './Varselveien.svelte';
+  import Knapperad from './Knapperad.svelte';
+  import Datorader from './Datorader.svelte';
   import { kravetOgSvaret } from './vederlagsoversikt';
   import Brevskjema from './Brevskjema.svelte';
   import { kanVarsle, type Vederlagsvarselhjemmel } from './vederlagsvarsel';
@@ -80,13 +81,13 @@
   } from './lesing';
   import {
     dagensDato,
+    dato,
     kalenderdager,
     KRAVSKJEMA,
     KUNNSKAPSDATO,
     LEGG_TIL,
     OPPGITT,
     RETTING,
-    TOMT_SPOR,
   } from './tekster';
   import {
     PNS_GRENSE,
@@ -123,7 +124,6 @@
     onlagttil = () => {},
     onkunnskapsdato,
     onvarsle,
-    ontilSporet,
   }: {
     kjernesak: Kjernesakkontekst;
     u: Utledning;
@@ -149,8 +149,6 @@
      * kravet (U-3 i BF-51).
      */
     onvarsle?: (registrer: boolean, hjemmel?: Vederlagsvarselhjemmel) => void;
-    /** Til siden for vederlagsjusteringen, der varselet sendes, og utkastet står (svar 1 A i #2697). */
-    ontilSporet?: () => void;
   } = $props();
   const uid = $props.id();
   const id = (felt: string) => `${uid}-${felt}`;
@@ -164,16 +162,10 @@
   if (!eldreValg && valg === null) valg = startvalg(u);
   const v = $derived(eldreValg ?? valg!);
 
-  // Svar 1 A i #2697: kravskjemaet sier hvor varselet sendes eller legges til, når kjernen tilbyr et
-  // varsel i vederlaget. Varselet kan bare legges til når det ikke kan sendes (VS-U16).
-  const { kanSende: kanSendeVarsel, kanRegistrere: kanRegistrereVarsel } = $derived(
-    kanVarsle(kjernesak.handlinger)
-  );
+  // Varselet kan bare legges til når det ikke kan sendes (VS-U16).
+  const { kanRegistrere: kanRegistrereVarsel } = $derived(kanVarsle(kjernesak.handlinger));
   // U-3 i BF-51: det første kravet i sporet sier det i linjene under brevtittelen.
   const foerste = $derived(!lagtTil && nesteKravErDetFoerste(u, 'vederlag'));
-  const visVarselveien = $derived(
-    !!ontilSporet && !lagtTil && !eldre && (kanSendeVarsel || kanRegistrereVarsel)
-  );
 
   const forrige = $derived(utgangspunktet(u, 'vederlag', eldre));
   const forrigePoster = $derived(
@@ -508,14 +500,12 @@
     ...(v.saerskilt ? [{ form: v.saerskilt.form, navn: KRAVSKJEMA.denSaerskilte }] : []),
   ]);
   const tilbud = $derived(formene.filter((x) => x.form === 'tilbud').map((x) => x.navn));
-  const regel = $derived(formene.filter((x) => x.form && x.form !== 'tilbud').map((x) => x.navn));
   const trekkes = $derived([
     ...v.poster.filter((p) => p.trukket).map(navnet),
     ...(v.trekkerSaerskilt && !v.saerskilt ? [KRAVSKJEMA.denSaerskilte] : []),
   ]);
   const forklaringer = $derived({
     tilbud: tilbud.length ? KRAVSKJEMA.tilbudet(tilbud) : null,
-    regel: regel.length ? KRAVSKJEMA.regelen(regel) : null,
     trekk: trekkes.length ? KRAVSKJEMA.trekkesListe(trekkes) : null,
   });
   const postvarsler = $derived(
@@ -703,11 +693,10 @@
   felt: (navn: string) => string,
   post: Kravpostvalg | null
 )}
-  <Valg
+  <Knapperad
     navn={id(felt('form'))}
     spoersmaal={KRAVSKJEMA.form}
     valg={KRAVSKJEMA.former}
-    stablet
     bind:verdi={p.form}
     feil={feil(felt('form'))}
   />
@@ -1040,7 +1029,6 @@
         ? {
             tekst: KRAVSKJEMA.forholdet(forholdet.navn, paaberopelsen),
             brev: lesbart,
-            merknad: foerste ? TOMT_SPOR.foersteKrav('vederlag') : undefined,
           }
         : null}
   {lagtTil}
@@ -1085,10 +1073,6 @@
   {#snippet tidslinje()}
     <Tidslinje brev={sporbrev} datoer={datoerISporet(u, 'vederlag')} {utfylt} />
   {/snippet}
-
-  {#if visVarselveien && ontilSporet}
-    <Varselveien spor="vederlag" kanSende={kanSendeVarsel} ontil={ontilSporet} />
-  {/if}
 
   <Spoersmaal
     anker={id('postene')}
@@ -1228,9 +1212,6 @@
     >
       {#snippet tittel()}{KRAVSKJEMA.varslene}{/snippet}
       <div class="varselinnhold">
-        <p class="intro">
-          {lagtTil ? KRAVSKJEMA.varsleneIntroLagtTil : KRAVSKJEMA.varsleneIntro}
-        </p>
         <div class="kolonner varselkolonner" aria-hidden="true">
           {#each varselkolonner as k (k)}<span>{k}</span>{/each}
           <span></span>
@@ -1239,7 +1220,7 @@
           <li class="varselrad" id={id('varsel-34.1.2')}>
             <span class="punkt">34.1.2</span>
             <div class="hva">
-              <h4>{KRAVSKJEMA.varselnavn['34.1.2']}</h4>
+              <h4 id={id('varselnavn-34.1.2')}>{KRAVSKJEMA.varselnavn['34.1.2']}</h4>
               <p class="dempet">{KRAVSKJEMA.gjelderHele}</p>
             </div>
             <div class="brevet">
@@ -1250,16 +1231,33 @@
               {/if}
               <!-- Et dokument datert før datoen TE ble klar over forholdet, gir ingen dager. -->
               {#if vederlagsvarselet === null && klarOver && klarOver.dato <= sendesDato}
-                <p class="dager">
-                  {KRAVSKJEMA.dagerEtterKlarOver(
-                    kalenderdager(klarOver.dato, sendesDato),
-                    klarOver.dato
-                  )}
-                </p>
+                <Datorader
+                  rader={[
+                    {
+                      navn: KRAVSKJEMA.datorader.klarOver,
+                      verdi: dato(klarOver.dato),
+                    },
+                    {
+                      navn: KRAVSKJEMA.datorader.varslet,
+                      verdi: dato(sendesDato),
+                    },
+                    {
+                      navn: KRAVSKJEMA.datorader.tidBrukt,
+                      verdi: KRAVSKJEMA.datorader.kalenderdager(
+                        kalenderdager(klarOver.dato, sendesDato)
+                      ),
+                      sum: true,
+                    },
+                  ]}
+                />
+                {#if !lagtTil}<p class="virkning">{KRAVSKJEMA.virkningVarselet}</p>{/if}
               {/if}
               {#if foerste && vederlagsvarselet === null && kanRegistrereVarsel && onvarsle}
-                <Knapp variant="lenke" iFlukt onclick={() => onvarsle(true, '34.1.2')}
-                  >{KRAVSKJEMA.leggTilVarselet}</Knapp
+                <Knapp
+                  variant="lenke"
+                  iFlukt
+                  aria-describedby={id('varselnavn-34.1.2')}
+                  onclick={() => onvarsle(true, '34.1.2')}>{KRAVSKJEMA.leggTilVarselet}</Knapp
                 >
               {/if}
             </div>
@@ -1654,10 +1652,6 @@
   .virkning {
     color: var(--ink-2);
     font-size: 14px;
-  }
-  /* Dagene står som en opplysning, uten farge og uten vurdering (MM-U23, #2698). */
-  .brevet .dager {
-    color: var(--ink-2);
   }
   /* Lenken til det egne brevet står ved teksten, ikke strukket over kolonnen (U-10 i BF-48). */
   .brevet :global(.knapp) {
