@@ -793,15 +793,17 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('hver inngang i registeret mot testbasene
       prosjektId: o.prosjekt.id,
       kropp: kropp(r),
     });
-    // Opprettelsen avviser den tomme kroppen; vedlegget mangler filnavnet eller finnes ikke.
-    const [status, feil] =
-      r.eksempel('') === '/api/kjerne/saker'
-        ? [400, 'UGYLDIG_FORESPOERSEL']
-        : r.metode === 'GET'
-          ? [200, undefined]
-          : r.fil
-            ? [400, 'MANGLER_FILNAVN']
-            : [404, 'VEDLEGG_FINNES_IKKE'];
+    // Opprettelsen og utstedelsen avviser den tomme kroppen; vedlegget mangler filnavnet eller
+    // finnes ikke.
+    const [status, feil] = ['/api/kjerne/saker', '/api/kjerne/endringsordrer'].includes(
+      r.eksempel('')
+    )
+      ? [400, 'UGYLDIG_FORESPOERSEL']
+      : r.metode === 'GET'
+        ? [200, undefined]
+        : r.fil
+          ? [400, 'MANGLER_FILNAVN']
+          : [404, 'VEDLEGG_FINNES_IKKE'];
     expect(svar.status, JSON.stringify(svar.kropp)).toBe(status);
     expect(svar.kropp.error).toBe(feil);
   });
