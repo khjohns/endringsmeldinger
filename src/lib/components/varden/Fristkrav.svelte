@@ -948,6 +948,7 @@
     >
       {#if varsel || varselbrev}{@render datoene()}{/if}
       {#if varsel}
+        {#if !registreres}<p class="virkning">{KRAVSKJEMA.virkningVarselet}</p>{/if}
         {#if kanSende && kanRegistrere}
           <Valg
             navn={id('maate')}
@@ -964,11 +965,7 @@
             stablet
           />
         {/if}
-        {#if utenfor}
-          {@render varselUtenfor()}
-        {:else}
-          <p class="virkning">{KRAVSKJEMA.virkningVarselet}</p>
-        {/if}
+        {#if utenfor}{@render varselUtenfor()}{/if}
       {:else if varselbrev}
         {#if kanRette && varselId}
           <Knapp variant="lenke" iFlukt onclick={() => onrett?.(varselId)}
