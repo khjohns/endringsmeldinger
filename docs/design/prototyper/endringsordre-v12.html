@@ -878,7 +878,7 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
         <h3>Postene og kravene</h3>
         <p class="stoette" style="margin-bottom:8px">Kravene står slik totalentreprenøren sendte dem.</p>
         <div class="linje"><span>V1 Omlegging av ventilasjon<small>KOE-017 P1 · krevd 800 000 kr</small></span><span class="tall">650 000 kr</span></div>
-        <div class="linje"><span>V2 Brannisolering av stålsøyler<small>KOE-018 P1 · krevd 300 000 kr · partene er enige ifølge brev 10 og 11</small></span><span class="tall">300 000 kr</span></div>
+        <div class="linje"><span>V2 Brannisolering av stålsøyler<small>KOE-018 P1 · krevd 300 000 kr · registrert enighet i brev 10 og 11</small></span><span class="tall">300 000 kr</span></div>
         <div class="linje"><span>V3 Forsterket fundament<small>KOE-021 P1 · krevd regningsarbeid, overslag 140 000 kr</small></span><span class="hoeyre">Regningsarbeid<small>overslag 120 000 kr</small></span></div>
         <div class="linje"><span>V4 Rigg og drift<small>KOE-017 P2 og KOE-021 P2 · krevd 240 000 kr til sammen</small></span><span class="tall">180 000 kr</span></div>
         <div class="linje"><span>F1 Fristforlengelse<small>KOE-017 · krevd 12 dager i brev 6 · totalentreprenøren sendte et nytt krav i brev 9</small></span><span class="tall">8 dager</span></div>
@@ -900,12 +900,12 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
       </div>
       <div data-spor="U-14">
         <h3>Regningsarbeid</h3>
-        <p>V3 gjøres opp som regningsarbeid. Overslag og varsel etter punkt 30.2 sendes som innlegg i EO-014.</p>
+        <p>V3 gjøres opp som regningsarbeid. Overslag og varsel etter punkt 30.2 for V3 sendes som innlegg i EO-014.</p>
         <p style="margin-top:12px" data-skjul="Ti"><a class="knapp sek" href="#te-innlegg">Skriv innlegg</a></p>
         <div id="te-innlegg" data-vis="Ti">
           <label class="etikett" for="te-innleggstekst"><span>Innlegg</span></label>
-          <p class="hjelp">Skriv hvilken post innlegget gjelder. Løsningen leser ikke teksten.</p>
-          <textarea class="felt" id="te-innleggstekst" rows="5">Gjelder post V3 i endringsordre EO-014. Totalentreprenørens overslag for regningsarbeidet er 140 000 kr.</textarea>
+          <p class="hjelp">Skriv hvilken post innlegget gjelder. Løsningen tolker ikke teksten.</p>
+          <textarea class="felt" id="te-innleggstekst" rows="5">Gjelder post V3 i endringsordre EO-014. Totalentreprenøren varsler om at overslaget på 120 000 kr vil bli overskredet.</textarea>
           <div class="postfot" style="justify-content:flex-start"><a class="knapp" href="#te-innlegg">Se innlegget før sending</a><a class="knapp sek" href="#te-mottatt">Avbryt</a></div>
         </div>
       </div>
@@ -925,13 +925,13 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
       <div class="poster" style="margin-top:16px">
         <div class="posthode les"><span>Post</span><span>Kravet</span><span class="hoeyre">Krevd</span><span class="hoeyre">Endringsordren</span></div>
         <div class="post les"><span class="nr">V3</span><span class="hva"><b>KOE-021 P1</b> Forsterket fundament<small>Krav i brev 8</small></span><span class="hoeyre">Regningsarbeid<small>Overslag 140 000 kr</small></span><span class="hoeyre"><span class="belop">Regningsarbeid</span><small>Overslag 120 000 kr</small></span></div>
-        <div class="post les"><span class="nr">V4</span><span class="hva"><b>KOE-021 P2</b> Rigg og drift<small>Krav i brev 8 · posten gjelder også KOE-017 P2</small></span><span class="hoeyre"><span class="tall">100 000 kr</span><small>240 000 kr for de to kravene</small></span><span class="hoeyre"><span class="belop tall">180 000 kr</span><small>Fast sum, samlet for de to kravene</small></span></div>
+        <div class="post les"><span class="nr">V4</span><span class="hva"><b>KOE-021 P2</b> Rigg og drift<small>Krav i brev 8 · posten gjelder også KOE-017 P2</small></span><span class="hoeyre"><span class="tall">100 000 kr</span><small>240 000 kr for de to kravpostene</small></span><span class="hoeyre"><span class="belop tall">180 000 kr</span><small>Fast sum, samlet for de to kravpostene</small></span></div>
         <div class="post les" data-spor="U-37"><span class="nr"></span><span class="hva"><b>Fristforlengelse</b><small>Krav i brev 8</small></span><span class="hoeyre tall">10 dager</span><span class="hoeyre ingen">Ingen post</span></div>
       </div>
     </section>
     <section class="seksjon" data-spor="U-9 · D-6">
       <div class="seksjonshode"><h2>Saken er lukket</h2></div>
-      <p>Løsningen tar imot innlegg, dokumentasjon og retting av datoen for et varsel i saken. Nye krav, svar, aksept og trekk sendes ikke her.</p>
+      <p>Løsningen tar imot innlegg, dokumentasjon og retting av datoen for et varsel i saken. Den tar ikke imot nye krav, svar, aksept eller trekk i saken.</p>
       <p style="margin-top:8px">At saken inngår i endringsordren, sier ikke at kravene er gjort opp, eller at totalentreprenøren har godtatt endringsordren.</p>
       <p style="margin-top:8px">Uenighet om en post føres i en ny KOE fra saken. Det samme gjelder kravet uten post.</p>
       <div class="knapperad"><a class="knapp" href="#te-ny-koe">Ny KOE fra saken</a><a class="knapp sek" href="#te-sak">Skriv innlegg</a></div>
@@ -960,7 +960,7 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
         <label class="valgrad"><input type="checkbox"><span>Bestrider V3 Forsterket fundament<small>Endringsordren: regningsarbeid, overslag 120 000 kr · krevd: regningsarbeid, overslag 140 000 kr</small></span></label>
         <label class="valgrad" data-skjul="Ts"><input type="checkbox" data-foelge="te-foelge-v4"><span>Bestrider V4 Rigg og drift<small>Endringsordren: 180 000 kr som fast sum, samlet for KOE-017 P2 og KOE-021 P2 · krevd: 240 000 kr</small></span></label>
         <p class="foelge" id="te-foelge-v4" hidden>V4 gjelder også KOE-017 P2. Kravet i den nye KOE-en er det samlede kravet for de to kravpostene.</p>
-        <div class="valgrad sperret" id="te-sperret" data-vis="Ts" data-spor="U-38"><span class="kryssplass" aria-hidden="true"></span><span>V4 Rigg og drift<small>KOE-024 bestrider posten. En post kan bestrides av én KOE om gangen. <a href="#te-aapen">Åpne KOE-024</a></small></span></div>
+        <div class="valgrad sperret" id="te-sperret" data-vis="Ts" data-spor="U-38"><span class="kryssplass" aria-hidden="true"></span><span>V4 Rigg og drift<small>KOE-024 bestrider posten, også for KOE-021 P2. En post kan bestrides av én KOE om gangen. <a href="#te-aapen">Åpne KOE-024</a></small></span></div>
       </fieldset>
       <fieldset class="valg-gruppe">
         <legend>Krav endringsordren ikke har en post for</legend>
@@ -977,7 +977,7 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
     </section>
     <section class="seksjon" data-spor="U-17">
       <div class="seksjonshode"><h2>3. Kravet</h2></div>
-      <p>Varslene og kravene i KOE-021 følger ikke med til den nye saken. Vis til dem i teksten når kravet bygger på dem.</p>
+      <p>Den nye KOE-en viser ikke varslene fra KOE-021. Vis til dem i teksten når kravet bygger på dem.</p>
       <div class="knapperad"><a class="knapp" href="#te-ny-koe">Fortsett til kravet</a></div>
     </section>
   </div>
@@ -985,7 +985,7 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
     <div class="panel">
       <div class="panelhode"><span class="stempel">Utkast · ikke sendt</span></div>
       <h2>Punktene i brevet</h2>
-      <div class="punkt aktiv"><h3>1. Hva KOE-en gjelder</h3><p>Viser til endringsordre EO-014 (K201-EO-014-01) og KOE-021.</p></div>
+      <div class="punkt aktiv"><h3>1. Hva KOE-en gjelder</h3><p>Viser til endringsordre EO-014 (K201-EO-014-01) og KOE-021. Postene du krysser av, står her.</p></div>
       <div class="punkt"><h3>2. Forholdet</h3><p>Endringsordre EO-014</p></div>
       <div class="punkt"><h3>3. Kravet</h3><p>Ikke skrevet</p></div>
     </div>
@@ -1005,11 +1005,12 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
         <p>EO-019 har ingen post som erstatter V4 i EO-014. Saken står derfor åpen.</p>
         <p>Saken står åpen til en endringsordre med en post som erstatter V4, omfatter den, eller til totalentreprenøren trekker saken.</p>
       </div>
+      <div class="knapperad"><a class="knapp sek" href="#te-aapen">Trekk saken</a></div>
     </section>
     <section class="seksjon">
       <div class="seksjonshode"><h2>Posten saken bestrider</h2></div>
       <div class="poster">
-        <div class="posthode les"><span>Post</span><span>Kravet</span><span class="hoeyre">Krevd</span><span class="hoeyre">Endringsordren</span></div>
+        <div class="posthode les"><span>Post</span><span>Gjelder</span><span class="hoeyre">Krevd</span><span class="hoeyre">Endringsordren</span></div>
         <div class="post les"><span class="nr">V4</span><span class="hva"><b>EO-014</b> Rigg og drift<small>KOE-017 P2 og KOE-021 P2</small></span><span class="hoeyre tall">240 000 kr</span><span class="hoeyre"><span class="belop tall">180 000 kr</span><small>Fast sum</small></span></div>
       </div>
     </section>
