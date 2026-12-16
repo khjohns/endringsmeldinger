@@ -197,6 +197,9 @@ const UTEN_KONTROLL: Record<string, Grunn> = {
     kontroll: 'vedlegg_uten_sak_lastet_opp_side',
   },
   'koe.vedlegg.bundet_av_event_id': { grunn: 'fremmednoekkel', til: 'koe.hendelse.event_id' },
+  'koe.sakrelasjon.sak_id': { grunn: 'fremmednoekkel', til: 'koe.hendelse.sak_id' },
+  'koe.sakrelasjon.event_id': { grunn: 'fremmednoekkel', til: 'koe.hendelse.event_id' },
+  'koe.sakrelasjon.fra_sak_id': { grunn: 'fremmednoekkel', til: 'koe.sak_metadata.sak_id' },
 };
 
 /**
@@ -1138,6 +1141,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('mellomrom til slutt i SQL Server', () =>
     expect(KJENTE_VERDIER['koe.hendelse.event_type']).toEqual([
       'sak_opprettet',
       'dokument_registrert',
+      'henvisning_fra_sak',
     ]);
     expect(KJENTE_VERDIER['koe.sak_metadata.sakstype']).toEqual(['krav_om_endringsordre']);
     const kontroller = (await base.pool.request().query(KONTROLLER)).recordset;

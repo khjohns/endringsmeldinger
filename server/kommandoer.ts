@@ -19,14 +19,18 @@
  * (arbeidsvalg 3 og 4 i #790). Et gjentak med kvittering binder ikke på nytt (KT-U5).
  */
 
+import { randomUUID } from 'node:crypto';
 import { loggFeil } from './logg.ts';
 import type { Kontraktsteam } from './autorisasjon.ts';
 import type { Registrertfrist } from '../kjerne/spor/frist/format.ts';
 import { lesKontraktsfrister } from './kontraktsfrister.ts';
 import type { Vedleggsoppslag } from '../kjerne/kommandoer/skriving.ts';
+import { henvisningsrad } from '../kjerne/kommandoer/henvisning.ts';
+import { KJERNE } from '../kjerne/versjon.ts';
 import {
   KRAV_OM_ENDRINGSORDRE,
   type Journalrad,
+  type Relasjonsart,
   type Sakstype,
   type Vedlegg,
 } from '../kjerne/typer.ts';
@@ -45,6 +49,7 @@ import {
   Tilbakerulling,
   transaksjon,
   UGYLDIG,
+  UNIK_INDEKS,
   UNIK_NOEKKEL,
   UUID,
   type Foresp,
@@ -104,6 +109,12 @@ export class SakIdBrukt extends Error {}
 export class LoepenummerTatt extends Error {}
 
 /**
+ * Saken inngår alt i en endringsordre (EO-U39 punkt 7). Den unike skranken
+ * `sakrelasjon_hoeyst_en_endringsordre` avviste henvisningen (#2998).
+ */
+export class InngaarAlleredeIEndringsordre extends Error {}
+
+/**
  * Låsen på kommando-ID-en ble ikke gitt: tidsgrensen gikk ut, kallet ble avbrutt
  * eller valgt som vranglåsoffer (51408). Denne
  * transaksjonen er rullet tilbake, men et forsøk med samme ID holder låsen og kan
@@ -153,6 +164,10 @@ function oversett(feil: unknown, forventet: number | null): unknown {
       return new LoepenummerTatt(melding, { cause: feil });
     case INGEN_BOARD:
       return new IngenTopicBoard(melding, { cause: feil });
+    case UNIK_INDEKS:
+      return melding.includes('sakrelasjon_hoeyst_en_endringsordre')
+        ? new InngaarAlleredeIEndringsordre(melding, { cause: feil })
+        : feil;
     case UNIK_NOEKKEL:
       if (melding.includes('sak_catenda_topic_topic_unik'))
         return new TopicHarSak(melding, { cause: feil });
@@ -367,6 +382,23 @@ export interface Skrivegrunnlag extends Brevgrunnlag {
   sakskode: Sakskode;
   /** Fristtabellen for prosjektet, som et fristkrav viser til (GFK-U23, KA-U79). */
   kontraktsfrister: Registrertfrist[];
+  /**
+   * Journalene til de andre sakene handlingen berører, lest etter at alle sakene er låst
+   * (punkt 4 i anbefalingen 12.12 i #1423, #2998). Tom når handlingen bare gjelder saken.
+   */
+  berorte: ReadonlyMap<string, Journalrad[]>;
+}
+
+/** En annen sak handlingen berører, med versjonen klienten har lest (#2998). */
+export interface Beroert {
+  sakId: string;
+  forventet: number;
+}
+
+/** Henvisningsraden handlingen skriver i en berørt sak (punkt 2 i anbefalingen 12.12 i #1423). */
+export interface Henvisningen {
+  sakId: string;
+  art: Relasjonsart;
 }
 
 /**
@@ -467,6 +499,8 @@ export type Skriveutfall<A> =
       skriv: true;
       rad: Journalrad;
       oppdrag: Oppdragsrad | null;
+      /** Henvisningsradene etter den siste raden, én per berørt sak (#2998). */
+      henvisninger?: readonly Henvisningen[];
       neste?: (grunnlag: {
         tidspunkt: Date;
         journal: Journalrad[];
@@ -495,11 +529,18 @@ export type Gjentatt = { skriv: 'gjentatt'; rad: Journalrad };
  * kommandoens ID; radene før kvitteres under en ID avledet av den (`radensKommandoId`). Avviser
  * kjernen en senere rad, rulles hele transaksjonen tilbake (VS-U53).
  *
+ * Med `berorte` gjelder handlingen også andre saker (#2998). Alle sakene låses i stigende
+ * `sak_id`, så to handlinger som berører de samme sakene i motsatt rekkefølge ikke venter på
+ * hverandre (tillegget 11.11 i #1423). Versjonen prøves i hver sak, og `lag` får journalene.
+ * En sak utenfor prosjektet finnes ikke (RV-07). Henvisningsradene i utfallet skrives etter
+ * den siste raden, hver med basens klokke for sin skriving, og kvitteres under en ID avledet av
+ * kommandoens og saken (`henvisningensKommandoId`).
+ *
  * Avviser basen brevet fordi tidspunktet er eldre enn 30 sekunder (51419),
  * prøves skrivingen én gang til med et nytt tidspunkt (#599). Avvises også den,
  * kastes basens feil.
  *
- * @throws Versjonskonflikt, LoepenummerTatt, SakFinnesIkke, SkrivingAvvist, UgyldigKommando, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, UgyldigKontekst, UsikkertUtfall
+ * @throws Versjonskonflikt, LoepenummerTatt, InngaarAlleredeIEndringsordre, SakFinnesIkke, SkrivingAvvist, UgyldigKommando, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, UgyldigKontekst, UsikkertUtfall
  */
 export async function skrivHendelse<A>(
   pool: Pool,
@@ -508,7 +549,10 @@ export async function skrivHendelse<A>(
   forventet: number,
   kommando: Kommando,
   lag: (grunnlag: Skrivegrunnlag) => Skriveutfall<A>,
-  { vedlegg: vedleggider }: { vedlegg?: readonly string[] } = {}
+  {
+    vedlegg: vedleggider,
+    berorte = [],
+  }: { vedlegg?: readonly string[]; berorte?: readonly Beroert[] } = {}
 ): Promise<Skriveutfall<A> | Gjentatt> {
   const forsoek = () =>
     transaksjon<Skriveutfall<A> | Gjentatt>(pool, kontekst, async (foresp) => {
@@ -518,11 +562,22 @@ export async function skrivHendelse<A>(
       // Formen `sak_metadata_sak_id_form` krever; saksnummeret er en slik ID (DL-U6).
       if (typeof sakId !== 'string' || !UUID.test(sakId))
         throw new SakFinnesIkke(`Saken ${sakId} finnes ikke i prosjektet.`);
+      for (const b of berorte)
+        if (typeof b.sakId !== 'string' || !UUID.test(b.sakId))
+          throw new SakFinnesIkke(`Saken ${b.sakId} finnes ikke i prosjektet.`);
+      const sakene = new Set([sakId, ...berorte.map((b) => b.sakId)]);
+      if (sakene.size !== berorte.length + 1)
+        throw new UgyldigKommando('Samme sak er berørt to ganger.');
       // Kvitteringen låses før saken, i samme rekkefølge som opprettelsen.
       const kvittering = await lesKvittering(foresp, kommando);
       // Løpenumrene låses før saken, som i opprettelsen. Ellers kan to saker uten kode
       // låse hver sin journal og vente på hverandre (vranglås, 1205).
       const sakskode = await lesSakskode(foresp, sakId, null);
+      // Sakene låses i stigende `sak_id`: de berørte foran saken, saken, så de etter (#2998).
+      const [foer, etter] = iRekkefoelge(sakId, berorte);
+      const journaler = kvittering
+        ? new Map<string, Journalrad[]>()
+        : await lesJournalene(foresp, foer);
       // En sak uten journal er ikke skrevet av kjernen (#739, #597). Et gjentak skriver
       // ingenting, så journalen låses ikke (#792 punkt 3).
       const journal = await lesJournal(foresp, sakId, !kvittering);
@@ -531,10 +586,15 @@ export async function skrivHendelse<A>(
         throw new SakFinnesIkke(`Saken ${sakId} finnes ikke i prosjektet.`);
       // Summen gjelder saken, så en kvittering for en annen sak har gitt 51410.
       if (kvittering) return { skriv: 'gjentatt', rad: kvittertRad(journal, kvittering.event_id) };
+      for (const [id, j] of await lesJournalene(foresp, etter)) journaler.set(id, j);
       // Målet før versjonen, så klienten hører om det som hindrer (#763 punkt 1).
       const maal = await lesLeveringsmaal(foresp, sakId);
       const versjon = journal.at(-1)?.versjon ?? 0;
       if (versjon !== forventet) throw new Versjonskonflikt(forventet, versjon);
+      for (const b of berorte) {
+        const v = journaler.get(b.sakId)!.at(-1)?.versjon ?? 0;
+        if (v !== b.forventet) throw new Versjonskonflikt(b.forventet, v);
+      }
       // Før tidspunktet, så ventingen på låsen på vedleggene ikke eldes det (#880-1).
       const vedlegg = await lesVedlegg(foresp, kontekst, sakId, vedleggider);
       const brevgrunnlag = await lesBrevgrunnlag(foresp, kontekst);
@@ -551,6 +611,7 @@ export async function skrivHendelse<A>(
         sakskode,
         ...brevgrunnlag,
         kontraktsfrister,
+        berorte: new Map(berorte.map((b) => [b.sakId, journaler.get(b.sakId)!])),
       });
       const skrevet = [...journal];
       for (let nr = 1, tid = tidspunkt, kode = sakskode; ; nr++) {
@@ -569,6 +630,8 @@ export async function skrivHendelse<A>(
           { id, sha256: kommando.sha256 },
           kode
         );
+        if (!neste)
+          await skrivHenvisningene(foresp, kontekst, kommando, rad, utfall.henvisninger, journaler);
         if (!neste) return utfall;
         skrevet.push(rad);
         tid = await skrivetidspunkt(foresp);
@@ -730,6 +793,77 @@ export async function opprettSakMedPaaberopelse<A>(
   }
 }
 
+/** De berørte sakene foran og etter saken, hver i stigende `sak_id` (#2998). */
+function iRekkefoelge(sakId: string, berorte: readonly Beroert[]): [string[], string[]] {
+  const ider = berorte.map((b) => b.sakId).sort();
+  return [ider.filter((id) => id < sakId), ider.filter((id) => id > sakId)];
+}
+
+/**
+ * Journalene til sakene, låst i rekkefølgen de står i (#2998). En sak uten journal, eller utenfor
+ * prosjektet, finnes ikke (RV-07, #739).
+ */
+async function lesJournalene(
+  foresp: Foresp,
+  sakene: readonly string[]
+): Promise<Map<string, Journalrad[]>> {
+  const journaler = new Map<string, Journalrad[]>();
+  for (const id of sakene) {
+    const journal = await lesJournal(foresp, id, true);
+    if (!skrevetAvKjernen(journal))
+      throw new SakFinnesIkke(`Saken ${id} finnes ikke i prosjektet.`);
+    journaler.set(id, journal);
+  }
+  return journaler;
+}
+
+/**
+ * Henvisningsradene etter `fra`, raden handlingen skrev, hver i en berørt sak og med basens
+ * klokke for sin skriving (punkt 2 i anbefalingen 12.12 i #1423).
+ */
+async function skrivHenvisningene(
+  foresp: Foresp,
+  kontekst: Kontekst,
+  kommando: Kommando,
+  fra: Journalrad,
+  henvisninger: readonly Henvisningen[] = [],
+  journaler: ReadonlyMap<string, Journalrad[]>
+): Promise<void> {
+  if (new Set(henvisninger.map((h) => h.sakId)).size !== henvisninger.length)
+    throw new Error('To henvisninger gjelder samme sak.');
+  for (const h of henvisninger) {
+    const journal = h.sakId === fra.sak_id ? undefined : journaler.get(h.sakId);
+    if (!journal) throw new Error(`Saken ${h.sakId} er ikke en berørt sak.`);
+    const forventet = journal.at(-1)?.versjon ?? 0;
+    const tidspunkt = await skrivetidspunkt(foresp);
+    const rad = henvisningsrad(
+      {
+        sakId: h.sakId,
+        versjon: forventet,
+        eventId: randomUUID(),
+        tidspunkt,
+        aktoerId: kontekst.aktor.toLowerCase(),
+        part: kontekst.side!,
+        teamId: kontekst.team ?? null,
+      },
+      { art: h.art, fraSak: fra.sak_id, fraHendelse: fra.event_id },
+      KJERNE
+    );
+    kontrollerRad(rad, null, kontekst, h.sakId, forventet, tidspunkt);
+    await foresp()
+      .input('sak_id', sql.NVarChar(36), h.sakId)
+      .input('forventet_versjon', sql.Int, forventet)
+      .input('event_id', sql.NVarChar(4000), rad.event_id)
+      .input('event_type', sql.NVarChar(4000), rad.event_type)
+      .input('tidsstempel', sql.DateTime2(3), tidspunkt)
+      .input('format', sql.Int, rad.format)
+      .input('data', sql.NVarChar(sql.MAX), JSON.stringify(rad.data))
+      .input('kommando_id', sql.NVarChar(4000), henvisningensKommandoId(kommando.id, h.sakId))
+      .input('kommando_sha256', sql.NVarChar(4000), kommando.sha256)
+      .execute('koe_api.skriv_hendelse');
+  }
+}
+
 async function skrivetidspunkt(foresp: Foresp): Promise<Date> {
   const tid = await foresp()
     .output('tidspunkt', sql.DateTime2(3))
@@ -790,6 +924,14 @@ function varseletsKommandoId(handlingensId: string): string {
  */
 function radensKommandoId(handlingensId: string, nr: number): string {
   return avledetId(`rad_${nr}:${handlingensId}`);
+}
+
+/**
+ * Kommando-ID-en henvisningsraden i `sakId` kvitteres under (#2998). Laget som
+ * `varseletsKommandoId`, så et nytt forsøk får den samme.
+ */
+function henvisningensKommandoId(handlingensId: string, sakId: string): string {
+  return avledetId(`henvisning:${sakId}:${handlingensId}`);
 }
 
 function avledetId(grunnlag: string): string {

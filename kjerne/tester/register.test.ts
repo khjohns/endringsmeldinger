@@ -16,6 +16,7 @@ import {
   DOKUMENT,
   FORMAT,
   HENDELSESTYPER,
+  HENVISNING_FRA_SAK,
   KRAV,
   OPPLYSNING,
   SAK_OPPRETTET,
@@ -65,6 +66,9 @@ describe('registeret over hendelsene kjernen skriver (#320)', () => {
   it('har feltene skjemaene har', () => {
     expect(feltI(oppfoering('hendelse', 'navn', 'sak_opprettet'))).toEqual(felt(SAK_OPPRETTET));
     expect(feltI(oppfoering('hendelse', 'navn', 'dokument_registrert'))).toEqual(felt(DOKUMENT));
+    expect(feltI(oppfoering('hendelse', 'navn', 'henvisning_fra_sak'))).toEqual(
+      felt(HENVISNING_FRA_SAK)
+    );
     for (const s of SPOR) {
       expect(feltI(oppfoering('krav', 'spor', s)), `krav ${s}`).toEqual(felt(KRAV[s]));
       expect(feltI(oppfoering('svar', 'spor', s)), `svar ${s}`).toEqual(felt(SVAR[s]));

@@ -222,6 +222,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('hindringene mot en migrert base', () => 
       /den har fått SELECT \(SCHEMA\) direkte\./,
     ],
     [
+      'arver SELECT på en brukertabell fra public (#52)',
+      'GRANT SELECT ON koe.projects TO public; --',
+      /den har fått SELECT \(OBJECT_OR_COLUMN\) direkte\./,
+    ],
+    [
       'har fått IMPERSONATE på en annen bruker direkte (#885 punkt 1)',
       "IF USER_ID(N'koe_annen_bruker') IS NULL CREATE USER koe_annen_bruker WITHOUT LOGIN; GRANT IMPERSONATE ON USER::koe_annen_bruker TO",
       /den har fått IMPERSONATE \(DATABASE_PRINCIPAL\) direkte\./,
@@ -248,7 +253,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('hindringene mot en migrert base', () => 
                FROM sys.database_role_members WHERE role_principal_id = DATABASE_PRINCIPAL_ID(N'koe_egen_rolle');
              EXEC (@s);
              DROP ROLE IF EXISTS koe_egen_rolle;
-             REVOKE SELECT ON SCHEMA::koe FROM public;`
+             REVOKE SELECT ON SCHEMA::koe FROM public;
+             REVOKE SELECT ON koe.projects FROM public;`
         );
       }
     }

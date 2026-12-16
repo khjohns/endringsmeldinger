@@ -185,6 +185,9 @@ erDiagram
     koe_prosjekt_med_saker {
         nvarchar_100 prosjekt_id PK, FK
     }
+    koe_relasjonsart {
+        nvarchar_40 art PK
+    }
     koe_rolle {
         nvarchar_100 rolle PK
     }
@@ -203,6 +206,13 @@ erDiagram
         nvarchar_36 sak_id PK, UK
         nvarchar_100 prosjekt_id FK, UK
         uniqueidentifier created_by FK
+    }
+    koe_sakrelasjon {
+        nvarchar_36 event_id PK, FK
+        nvarchar_36 sak_id FK
+        nvarchar_100 prosjekt_id FK
+        nvarchar_40 art FK
+        nvarchar_36 fra_sak_id FK
     }
     koe_sakstype {
         nvarchar_40 sakstype PK
@@ -243,6 +253,7 @@ erDiagram
         nvarchar_36 sak_kode_sak_id FK
         bigint tilgangslogg_id FK
         nvarchar_40 sakstype_sakstype FK
+        nvarchar_36 sakrelasjon_event_id FK
     }
     koe_topic_kommentar {
         bigint innkommende_hendelse_id PK, FK
@@ -336,6 +347,10 @@ erDiagram
     koe_kodeliste ||--o{ koe_sak_kode : "kode"
     koe_kodeliste ||--o{ koe_sakstype : "kode"
     koe_sakstype |o--o{ koe_toemmingsvern : "sakstype_sakstype"
+    koe_hendelse ||--o| koe_sakrelasjon : "(event_id, sak_id, prosjekt_id)"
+    koe_sak_metadata ||--o{ koe_sakrelasjon : "(fra_sak_id, prosjekt_id)"
+    koe_relasjonsart ||--o{ koe_sakrelasjon : "art"
+    koe_sakrelasjon |o--o{ koe_toemmingsvern : "sakrelasjon_event_id"
     koe_projects ||--o{ koe_vedlegg_uten_sak : "prosjekt_id"
     koe_app_users ||--o{ koe_vedlegg_uten_sak : "lastet_opp_av"
     koe_catenda_contract_teams |o..o{ koe_vedlegg_uten_sak : "lastet_opp_team"
@@ -434,6 +449,10 @@ erDiagram
 | `koe.sak_kode.kode` | `koe.kodeliste.kode` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Sakens kode står i kodelisten, så basen avviser en annen kode (#2996). Erstatter begrensningen `sak_kode_kode`. | — | K 15.12: katalogen og `server/tester/sakskode.test.ts`. |
 | `koe.sakstype.kode` | `koe.kodeliste.kode` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Koden sakstypen gir, den eneste kilden for sammenhengen mellom sakstypen og koden (#2996). | — | K 15.12: katalogen og `server/tester/sakskode.test.ts`. |
 | `koe.toemmingsvern.sakstype_sakstype` | `koe.sakstype.sakstype` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad. | — | K 15.12: katalogen. |
+| `koe.sakrelasjon.(event_id, sak_id, prosjekt_id)` | `koe.hendelse.(event_id, sak_id, prosjekt_id)` | fremmednøkkel, ON DELETE NO ACTION | én til én | Henvisningsraden relasjonen er lest av (#2998). `event_id` er primærnøkkelen, så hver henvisningsrad har én relasjon, i radens sak og prosjekt. | — | K 16.12: katalogen og `server/tester/henvisning.test.ts`. |
+| `koe.sakrelasjon.(fra_sak_id, prosjekt_id)` | `koe.sak_metadata.(sak_id, prosjekt_id)` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Saken handlingen ble gjort i (#2998). Sammensatt med `prosjekt_id`, så begge sakene er i samme prosjekt (RV-07, B-01 (a)). | — | K 16.12: katalogen og `server/tester/henvisning.test.ts`. |
+| `koe.sakrelasjon.art` | `koe.relasjonsart.art` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Arten står i oppslagstabellen, så en ny art er en rad (#2998, DL-U16). | — | K 16.12: katalogen. |
+| `koe.toemmingsvern.sakrelasjon_event_id` | `koe.sakrelasjon.event_id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad. | — | K 16.12: katalogen. |
 | `koe.vedlegg_uten_sak.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Prosjektet vedlegget er lastet opp i, før saken finnes (#1037). Saken som opprettes, må være i samme prosjekt for at vedlegget flyttes. | — | K 02.11: katalogen. |
 | `koe.vedlegg_uten_sak.lastet_opp_av` | `koe.app_users.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Den som lastet opp vedlegget, `app_users.id` (CLAUDE.md). Bare den samme aktøren kan flytte det inn i en sak. | — | K 02.11: katalogen. |
 | `koe.vedlegg_uten_sak.lastet_opp_team` | `koe.catenda_contract_teams.team_id` | uten fremmednøkkel | mange til én | Teamet som ser og sletter vedlegget til saken er opprettet. Basen avviser et vedlegg uten team (CLAUDE.md). | — | L 02.11: migrasjonen. |
@@ -633,6 +652,8 @@ flowchart LR
 | `koe.sak_kode` | — | — | — |
 | `koe.kodeliste` | — | — | — |
 | `koe.sakstype` | — | — | — |
+| `koe.relasjonsart` | — | — | — |
+| `koe.sakrelasjon` | — | — | — |
 | `koe.hendelse` | C22 | — | — |
 | `koe.notat` | — | — | — |
 | `koe.brevlesing` | — | — | — |
