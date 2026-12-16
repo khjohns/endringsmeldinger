@@ -841,14 +841,10 @@ export async function utstedEndringsordre<A>(
         if (new Set(berorte.map((b) => b.sakId)).size !== berorte.length)
           throw new UgyldigKommando('Samme sak er berørt to ganger.');
         const kvittering = kontekst.side === 'BH' ? await lesKvittering(foresp, kommando) : null;
-        if (kvittering)
-          return {
-            skriv: 'gjentatt',
-            rad: kvittertRad(
-              await lesJournal(foresp, kvittering.sak_id, false),
-              kvittering.event_id
-            ),
-          };
+        if (kvittering) {
+          const kvittert = await lesJournal(foresp, kvittering.sak_id, false);
+          return { skriv: 'gjentatt', rad: kvittertRad(kvittert, kvittering.event_id) };
+        }
         // Løpenumrene låses før sakene, som i `skrivHendelse` (vranglås, 1205).
         const sakskode = await lesSakskode(foresp, sakId, ENDRINGSORDRE);
         const journaler = await lesJournalene(foresp, berorte.map((b) => b.sakId).sort());
@@ -867,7 +863,7 @@ export async function utstedEndringsordre<A>(
         const tidspunkt = await skrivetidspunkt(foresp);
         const utfall = lag({ tidspunkt, sakskode, omfattet, inngaarI, ...brevgrunnlag });
         if (!utfall.skriv) return new Tilbakerulling(utfall);
-        // Etter `lag`, så kjernens avvisning går foran avslaget her, som i `opprettSak`.
+        // Kjernens avvisning går foran avslaget her, som i `opprettSak`.
         if (kontekst.side !== 'BH')
           throw new SkrivingAvvist('Bare byggherren utsteder en endringsordre.');
         const { opprettet, rad, henvisninger } = utfall;
