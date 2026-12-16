@@ -14,10 +14,10 @@ param sqlLocation string = ''
 @description('Taggen på bildene i registeret. "start" oppretter grunnmuren med en midlertidig plassholder før bilder og hemmeligheter er på plass; ordinær utrulling setter commit-SHA-en.')
 param bildetag string
 
-@description('Minste antall replikaer for Container App-en. 0 er standard (skalerer til 0 ved stillhet); sett til 1 under aktiv testing med webhooks og i produksjon.')
+@description('Minste antall replikaer for Container App-en. 1 er standard (jobbløkka i server/jobber.ts krever en kjørende instans); sett til 0 bare for stille testmiljøer.')
 @minValue(0)
 @maxValue(10)
-param minReplicas int = 0
+param minReplicas int = 1
 
 @description('Største antall replikaer for Container App-en.')
 @minValue(1)
@@ -222,6 +222,7 @@ var appHemmeligheter = concat(
 var serverensMiljoe = concat(
   [
     { name: 'AZURE_CLIENT_ID', value: identitet.properties.clientId }
+    // Kubelet TCP-proben på port 8090 kobler mot pod-IP, ikke 127.0.0.1; ingress eksponerer bare 8080.
     { name: 'KOE_LYTTEADRESSE', value: '0.0.0.0' }
     {
       name: 'KOE_DATALAG_TILKOBLING'
@@ -296,6 +297,33 @@ var appContainere = [
       memory: '0.5Gi'
     }
     env: serverensMiljoe
+    probes: [
+      {
+        type: 'Startup'
+        tcpSocket: {
+          port: 8090
+        }
+        initialDelaySeconds: 2
+        periodSeconds: 5
+        failureThreshold: 12
+      }
+      {
+        type: 'Readiness'
+        tcpSocket: {
+          port: 8090
+        }
+        initialDelaySeconds: 2
+        periodSeconds: 10
+      }
+      {
+        type: 'Liveness'
+        tcpSocket: {
+          port: 8090
+        }
+        initialDelaySeconds: 10
+        periodSeconds: 30
+      }
+    ]
   }
 ]
 
@@ -335,7 +363,7 @@ resource containerApp 'Microsoft.App/containerApps@2024-03-01' = {
       containers: erStart ? startContainere : appContainere
       scale: {
         // Jobbløkka i serverprosessen (server/jobber.ts) krever minReplicas >= 1 for
-        // kontinuerlig polling; 0 er standard for stille testmiljøer.
+        // kontinuerlig polling; 1 er standard, og 0 velges eksplisitt for stille testmiljøer.
         minReplicas: erStart ? 0 : minReplicas
         maxReplicas: erStart ? 1 : maxReplicas
         rules: [
