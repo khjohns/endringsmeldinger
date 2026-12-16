@@ -11153,8 +11153,10 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en endringsordre kan omfatte en KOE-sak som alt inngår i en sendt endringsordre (EO-U39 punkt 7 og 8, #2999)',
     fil: 'kjerne/kommandoer/endringsordre.ts',
+    // Kontrollen etter `kanInngaaIEo` ville stoppet saken med en vanlig feil, så den fjernes også.
     endringer: [
       ['  if (u.inngaarIEndringsordre) {\n', '  if (false && u.inngaarIEndringsordre) {\n'],
+      ['  if (!kanInngaaIEo(u)) throw', '  if (false && !kanInngaaIEo(u)) throw'],
     ],
     mal: [
       'EO-U39 punkt 7 og 8: en sak som alt inngår i en endringsordre, avvises og nevner den',
