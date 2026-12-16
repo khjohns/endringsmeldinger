@@ -379,10 +379,12 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   (#1492).
 - **Valgene står under hverandre**, i kort med lik bredde, så de leses som en liste
   (#1492). Unntaket er to korte svar som speiler hverandre, som «Ja» og «Nei» eller
-  «Kom i tide» og «Kom for sent». De står ved siden av hverandre. Lange svar, og svar
+  «Ja» og «Nei, kravet er tapt». De står ved siden av hverandre. Lange svar, og svar
   med en forklaring per svar, står alltid under hverandre. «Ja» står før «Nei»
-  (oppdragsgiver 17.11, #2163). I svaret på vederlagskravet og fristkravet står to eller tre
-  korte svar i en knapperad (under), også tre svar (oppdragsgiver 16.12, #3016, #3018).
+  (oppdragsgiver 17.11, #2163). I svaret på vederlagskravet og fristkravet, og i svaret på et
+  varsel som står alene, står to eller tre korte svar i en knapperad (under), også tre svar
+  (oppdragsgiver 16.12, #3016, #3018, #3022). I et svar lagt til står valget om varselet som kort
+  under hverandre, fordi det tredje svaret er langt (`varden/Kortsvar.svelte`).
 - **Knapperaden** (`varden/Knapperad.svelte`, variant A i skissen
   [vederlagssvar-knapper.html](../docs/design/prototyper/vederlagssvar-knapper.html),
   oppdragsgiver 16.12, #3016) er for to eller tre korte svar som utelukker hverandre, uten
@@ -437,11 +439,11 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   16.12, #3016). At datoen er oppgitt av totalentreprenøren, eller rettet i et brev, står i
   kilden. De andre svarskjemaene har datoene som setninger til de er gjennomgått.
 - **To vekter på et valg** (#1663). Kortet med ramme står for et
-  standpunkt på seksjonsnivå, som «Kom i tide» og «Kom for sent». Inne i et åpent element er
+  standpunkt på seksjonsnivå, som valget om forholdet. Inne i et åpent element er
   valget radio og tekst, og bare det valgte svaret får flaten `--surface-selected`. Et valg med
   én forklaring per alternativ står som kort under hverandre. Korte svar i svaret på
-  vederlagskravet og fristkravet står i knapperaden, også i en åpen kravpost eller frist (#3016,
-  #3018).
+  vederlagskravet og fristkravet, og på et varsel, står i knapperaden, også i en åpen kravpost
+  eller frist (#3016, #3018, #3022).
 - **Normalsvaret er en setning, unntaket en lenke** (#1663). Et spørsmål
   med et klart normalsvar stilles ikke som en radiogruppe. Setningen sier normalsvaret med
   hjemmelen, og en lenke åpner unntaket. Det første tilfellet er varslene etter punkt 34.3.3 og

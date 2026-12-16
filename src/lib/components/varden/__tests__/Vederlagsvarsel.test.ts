@@ -329,7 +329,7 @@ describe('varslene med arbeidet etter brevet med tre varsler (kravene fra #2437 
     expect(
       skjema.getByRole('heading', { level: 2, name: /^Svar på varsel om vederlagsjustering/ })
     ).toBeTruthy();
-    expect(skjema.getByRole('radio', { name: 'Kom i tide' })).toBeTruthy();
+    expect(skjema.getByRole('radio', { name: 'Ja' })).toBeTruthy();
     expect(skjema.queryByRole('radio', { name: 'Godtar justeringen' })).toBeNull();
   });
 });

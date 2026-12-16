@@ -127,7 +127,7 @@ it('svaret bare på varselet i kravet kan ta stilling etter punkt 34.1.2 (VS-U10
   expect(
     screen.getByText(/Varselet gjelder også som varsel om vederlagsjustering/)
   ).toBeInTheDocument();
-  await fireEvent.click(screen.getByRole('radio', { name: /Kom for sent etter punkt\s34\.1\.2/ }));
+  await fireEvent.click(screen.getByRole('radio', { name: 'Nei, kravet er tapt' }));
   await fireEvent.click(screen.getByRole('button', { name: 'Varselet kom for sent' }));
   await seBrevet();
   expect(sendt[0]?.kommando).toMatchObject({
@@ -166,7 +166,11 @@ describe('svaret bare på varslene i vederlagskravet, per kravpost (VS-U96 punkt
     const { id, poster } = kravet(journal);
     const sendt = await skjemaet(journal);
     await fireEvent.click(posten('P1').getByRole('button', { name: 'Varselet kom for sent' }));
-    await fireEvent.click(posten('P2').getByRole('radio', { name: 'Kom for sent' }));
+    await fireEvent.click(
+      posten('P2').getByRole('radio', {
+        name: /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/,
+      })
+    );
     await fireEvent.click(posten('P2').getByRole('radio', { name: 'Godtar justeringen' }));
     await seBrevet();
     expect(sendt).toHaveLength(1);
@@ -209,13 +213,17 @@ describe('svaret bare på varslene i vederlagskravet, per kravpost (VS-U96 punkt
     await skjemaet(medVederlagskravet());
     const justeringen = () => posten('P2').getByRole('group', { name: /Justeringen/ });
     expect(within(justeringen()).getByText('Valgfri')).toBeInTheDocument();
-    await fireEvent.click(posten('P2').getByRole('radio', { name: 'Kom for sent' }));
+    await fireEvent.click(
+      posten('P2').getByRole('radio', {
+        name: /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/,
+      })
+    );
     expect(within(justeringen()).queryByText('Valgfri')).toBeNull();
   });
 
   it('har byggherren tatt stilling til varselet for posten etter punkt 34.3.3, må justeringen også besvares (VS-U96 punkt 30)', async () => {
     const sendt = await skjemaet(medVederlagskravet());
-    await fireEvent.click(posten('P2').getByRole('radio', { name: 'Kom i tide' }));
+    await fireEvent.click(posten('P2').getByRole('radio', { name: 'Ja' }));
     await seBrevet();
     expect(sendt).toHaveLength(0);
     expect(
@@ -227,13 +235,13 @@ describe('svaret bare på varslene i vederlagskravet, per kravpost (VS-U96 punkt
     const sendt = await skjemaet(medVederlagskravet());
     await fireEvent.click(posten('P2').getByRole('radio', { name: 'Godtar justeringen' }));
     expect(
-      within(posten('P2').getByRole('group', { name: /Varselet om justering/ })).getByText(
-        'Valgfri'
-      )
+      within(posten('P2').getByRole('group', { name: /^Ble det varslet/ })).getByText('Valgfri')
     ).toBeInTheDocument();
     await seBrevet();
     expect(sendt).toHaveLength(1);
-    expect(screen.queryByRole('link', { name: 'Velg om varselet kom i tide.' })).toBeNull();
+    expect(
+      screen.queryByRole('link', { name: 'Velg om varselet ble gitt uten ugrunnet opphold.' })
+    ).toBeNull();
   });
 
   it('et nytt svar erstatter det forrige og gjentar innsigelsen for posten (VS-U96 punkt 33, 34 og 38)', async () => {

@@ -7,7 +7,9 @@
   gir den opp (VS-U77 punkt 9, 10 og 12). I svaret på varselet står varselet og justeringen i
   hvert sitt punkt i brevet (`vis`), med punktet som overskrift og spørsmålet kort. I et svar lagt
   til gjentas ikke en innsigelse som står, uten et valg: svaret kan si at varselet kom for sent, at
-  det kom i tide, eller ingenting om det (`taus`, U-7 i BF-49).
+  det kom i tide, eller ingenting om det (`taus`, U-7 i BF-49). Spørsmålet har vilkåret og
+  nei-svaret virkningen etter bestemmelsen (`SKJEMA.varselvalget`), og valgene står som knapperad
+  (#3022).
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -40,7 +42,6 @@
     etterJusteringen,
     ogsaa3412 = false,
     vis = 'begge',
-    knapperad = false,
   }: {
     /** Navnet på valget om varselet; standpunktet står i `${varselId}-standpunkt`. */
     varselId: string;
@@ -76,12 +77,12 @@
     ogsaa3412?: boolean;
     /** Bare varselet eller bare justeringen, i et punkt med egen overskrift. */
     vis?: 'begge' | 'varselet' | 'justeringen';
-    /** To svar står som knapperad, i svaret på vederlagskravet (#3016). */
-    knapperad?: boolean;
   } = $props();
 
   const staar = $derived(foer?.iTide === false);
   const egetPunkt = $derived(vis !== 'begge');
+  // Vilkåret i spørsmålet og virkningen i nei-svaret, per bestemmelse (#3022).
+  const varselvalget = $derived(SKJEMA.varselvalget(hjemmel));
   const varselTittel = $derived(
     egetPunkt ? null : hjemmel === '34.4' ? SKJEMA.varselRegning : SKJEMA.varselJustering
   );
@@ -111,20 +112,20 @@
 {/snippet}
 
 {#snippet tauseValget()}
-  <!-- U-7 i BF-49: tre valg uten forhåndsvalg, og brevet innsigelsen sto i ved «for sent». -->
+  <!-- U-7 i BF-49: tre valg uten forhåndsvalg, og brevet innsigelsen sto i ved nei-svaret. -->
   <Valg
     navn={varselId}
-    spoersmaal={LEGG_TIL.svaretOmVarselet}
+    spoersmaal={varselvalget.spoersmaal}
     feil={varselFeil}
     hjelp={foer?.brev ? SKJEMA.innsigelsenStaar(foer.brev, hjemmel, foer.ikkeGitt) : undefined}
     beskrevetAv={beskrevetAvVarselet}
     valg={[
+      { verdi: 'i_tide', tekst: SKJEMA.ja },
       {
         verdi: 'for_sent',
-        tekst: SKJEMA.komForSent,
+        tekst: varselvalget.nei,
         ...(foer?.brev ? { forklaring: LEGG_TIL.somI(foer.brev) } : {}),
       },
-      { verdi: 'i_tide', tekst: SKJEMA.komITide },
       { verdi: 'taus', tekst: LEGG_TIL.tausOmVarselet },
     ]}
     stablet
@@ -177,41 +178,19 @@
       {#if staar}
         {@render innsigelsenSomStaar()}
       {:else}
-        {@const spoersmaal = ogsaa3412
-          ? VARSELSVARET.spoersmaal3412
-          : egetPunkt
-            ? SKJEMA.varselSpoersmaal
-            : SKJEMA.varselJusteringSpoersmaal}
-        {@const hjelp = foer?.brev ? SKJEMA.varseletITideFoer(foer.brev) : undefined}
-        {@const beskrevetAv = ogsaa3412 ? `${varselId}-hjelp` : beskrevetAvVarselet}
-        {@const valg = [
-          { verdi: true, tekst: ogsaa3412 ? VARSELSVARET.iTide3412 : SKJEMA.komITide },
-          { verdi: false, tekst: ogsaa3412 ? VARSELSVARET.forSent3412 : SKJEMA.komForSent },
-        ]}
-        {#if knapperad}
-          <Knapperad
-            navn={varselId}
-            {spoersmaal}
-            valgfri={varselValgfri}
-            feil={varselFeil}
-            {hjelp}
-            {beskrevetAv}
-            {valg}
-            bind:verdi={varsletITide}
-          />
-        {:else}
-          <Valg
-            navn={varselId}
-            {spoersmaal}
-            valgfri={varselValgfri}
-            feil={varselFeil}
-            {hjelp}
-            {beskrevetAv}
-            {valg}
-            bind:verdi={varsletITide}
-            lett
-          />
-        {/if}
+        <Knapperad
+          navn={varselId}
+          spoersmaal={varselvalget.spoersmaal}
+          valgfri={varselValgfri}
+          feil={varselFeil}
+          hjelp={foer?.brev ? SKJEMA.varseletITideFoer(foer.brev) : undefined}
+          beskrevetAv={ogsaa3412 ? `${varselId}-hjelp` : beskrevetAvVarselet}
+          valg={[
+            { verdi: true, tekst: SKJEMA.ja },
+            { verdi: false, tekst: varselvalget.nei },
+          ]}
+          bind:verdi={varsletITide}
+        />
       {/if}
       {@render etterVarselet?.()}
     </div>
@@ -219,28 +198,15 @@
   {#if vis !== 'varselet'}
     <div class="betinget">
       {@render foranJusteringen?.()}
-      {#if knapperad}
-        <Knapperad
-          navn={justeringId}
-          spoersmaal={justeringSpoersmaal}
-          valgfri={justeringValgfri}
-          beskrevetAv={beskrevetAvJusteringen}
-          valg={justeringValgene}
-          bind:verdi={godtarJustering}
-          feil={justeringFeil}
-        />
-      {:else}
-        <Valg
-          navn={justeringId}
-          spoersmaal={justeringSpoersmaal}
-          valgfri={justeringValgfri}
-          beskrevetAv={beskrevetAvJusteringen}
-          valg={justeringValgene}
-          bind:verdi={godtarJustering}
-          feil={justeringFeil}
-          lett
-        />
-      {/if}
+      <Knapperad
+        navn={justeringId}
+        spoersmaal={justeringSpoersmaal}
+        valgfri={justeringValgfri}
+        beskrevetAv={beskrevetAvJusteringen}
+        valg={justeringValgene}
+        bind:verdi={godtarJustering}
+        feil={justeringFeil}
+      />
       {@render etterJusteringen?.()}
     </div>
   {/if}
