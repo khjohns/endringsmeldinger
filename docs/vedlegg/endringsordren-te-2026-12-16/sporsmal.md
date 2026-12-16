@@ -48,7 +48,7 @@ ikke har avslått i et svar, og det forutsetter en tolkning av punkt 35.2 som ik
 frister. En oversikt for sluttoppgjøret (P-5 i bestillingen) ville utvide KT-U8 og er ikke
 med i noen av alternativene.
 
-**Svar.** Ikke besvart.
+**Svar.** Oppdragsgiver 16.12, ordrett, til spørsmål 1 og 2: «A, A men i praksis styrer jo ikke løsningen hva som sendes som innlegg eller vedlegg». Svaret er A. Ført som arbeidsvalg i bestillingen (U-9), fordi det følger av at kontrakten ikke har en frist som løper fra endringsordren, og av VS-U97.
 
 ## 2. Regningsoppgavene når endringsordren fastsetter regningsarbeid
 
@@ -77,4 +77,4 @@ løsningen ikke leser, er en svak vei for ukentlige oppgaver med kontrollfrist.
 **Hva valget styrer.** Om panelet ved endringsordren nevner regningsoppgavene. Skissen
 nevner dem ikke nå.
 
-**Svar.** Ikke besvart.
+**Svar.** Oppdragsgiver 16.12, ordrett, til spørsmål 1 og 2: «A, A men i praksis styrer jo ikke løsningen hva som sendes som innlegg eller vedlegg». Svaret er A. Ført som [EO-U44](../../plans/vedtak.md#eo-u44).

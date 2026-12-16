@@ -470,7 +470,8 @@
     "OV-U140",
     "VS-U89",
     "VS-U97",
-    "KT-U8"
+    "KT-U8",
+    "EO-U44"
   ],
   "venter_paa": [
     "#1525",
@@ -548,6 +549,11 @@
       "dato": "2026-12-16",
       "forhold": "#3009",
       "hva": "Totalentreprenørens del etter EO-U40 er tegnet som tilstandene #te-… i skissen versjon 12, med stegene 18–23 og nye klikkstier. Spørsmålene om fristene og regningsoppgavene er stilt og ikke besvart."
+    },
+    {
+      "dato": "2026-12-16",
+      "forhold": "#3009",
+      "hva": "Svarene 16.12 er ført: ingen frist vises som følge av endringsordren, og regningsoppgavene sendes utenfor løsningen i første versjon (EO-U44)."
     }
   ]
 }
