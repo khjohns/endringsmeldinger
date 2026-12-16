@@ -64,6 +64,7 @@
   import {
     begrunnelserForTemaene,
     medHenvisningen,
+    SVAR_OM_VARSELET,
     temanavn,
     manglene,
     stilt,
@@ -148,9 +149,9 @@
   // VS-U119: et svar lagt til kan la være å si noe om varselet, forespørselen og spesifiseringen.
   const tausValget = (tekst: string) => (lagtTil ? [{ verdi: 'taus' as const, tekst }] : []);
   // Vilkåret i spørsmålet og virkningen i nei-svaret (#3018).
-  const svarOmVarselet = [
+  const svarOmHindringen = [
     { verdi: true, tekst: SKJEMA.ja },
-    { verdi: false, tekst: SKJEMA.neiKravetTapt },
+    { verdi: false, tekst: SKJEMA.nei },
   ];
   const svarOmSpesifiseringen = [
     { verdi: true, tekst: SKJEMA.ja },
@@ -712,10 +713,12 @@
       {/if}
     {/snippet}
 
+    {@const tittelFor = (punkt: string) =>
+      medHenvisningen(overskrift(punkt) ?? temanavn(temaene, punkt))}
     <!-- Seksjonene for hele kravet står i brevets rekkefølge, med brevets nummer (LV-U89,
          arbeidsvalg 2 i #2507). -->
     {#snippet varselseksjonen()}
-      {@const h = medHenvisningen(overskrift('33.4') ?? temanavn(temaene, '33.4'))}
+      {@const h = tittelFor('33.4')}
       <Spoersmaal
         id={`${uid}-sp-varsel`}
         aktiv={foersteSporsmaal === 'frist_varsel_ok'}
@@ -751,7 +754,7 @@
             navn={`${uid}-varsel`}
             spoersmaal={SKJEMA.varsletUtenOpphold}
             beskrevetAv={grunnene.length ? `${uid}-varsel-forutsetninger` : undefined}
-            valg={[...svarOmVarselet, ...tausValget(LEGG_TIL.tausOmVarselet)]}
+            valg={[...SVAR_OM_VARSELET, ...tausValget(LEGG_TIL.tausOmVarselet)]}
             bind:verdi={
               () => medTaus(valg.varselITide, valg.taus.varsel),
               (x) => ([valg.varselITide, valg.taus.varsel] = utenTaus(x))
@@ -764,7 +767,7 @@
             navn={`${uid}-varsel`}
             spoersmaal={SKJEMA.varsletUtenOpphold}
             beskrevetAv={grunnene.length ? `${uid}-varsel-forutsetninger` : undefined}
-            valg={svarOmVarselet}
+            valg={SVAR_OM_VARSELET}
             bind:verdi={valg.varselITide}
             feil={feil(`${uid}-varsel`)}
           />
@@ -774,7 +777,7 @@
     {/snippet}
     {#snippet foresporselsseksjonen()}
       {#if foresporselen}
-        {@const h = medHenvisningen(overskrift('33.6.2') ?? temanavn(temaene, '33.6.2'))}
+        {@const h = tittelFor('33.6.2')}
         <Spoersmaal
           id={`${uid}-sp-foresporsel`}
           aktiv={foersteSporsmaal === 'foresporsel_svar_ok'}
@@ -835,10 +838,7 @@
           beskrevetAv={hindringslagene.length
             ? `${uid}-hindret-forutsetninger ${uid}-hindret-hjelp`
             : `${uid}-hindret-hjelp`}
-          valg={[
-            { verdi: true, tekst: SKJEMA.ja },
-            { verdi: false, tekst: SKJEMA.nei },
-          ]}
+          valg={svarOmHindringen}
           bind:verdi={valg.hindret}
           feil={feil(`${uid}-hindret`)}
         />
@@ -847,9 +847,7 @@
     {/snippet}
     {#snippet spesifiseringsseksjonen()}
       {#if spesifiseringen}
-        {@const h = medHenvisningen(
-          overskrift('spesifisering') ?? temanavn(temaene, 'spesifisering')
-        )}
+        {@const h = tittelFor('spesifisering')}
         <Spoersmaal
           id={`${uid}-sp-spesifisering`}
           aktiv={foersteSporsmaal === 'spesifisert_krav_ok'}

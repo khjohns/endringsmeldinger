@@ -84,6 +84,7 @@
     type Skjemalinje,
     begrunnelserForTemaene,
     medHenvisningen,
+    SVAR_OM_VARSELET,
     temanavn,
     manglene,
     stilt,
@@ -181,11 +182,7 @@
   const tausValget = $derived(
     lagtTil ? [{ verdi: 'taus' as const, tekst: LEGG_TIL.tausOmVarselet }] : []
   );
-  // Svarene på varselet etter § 34.1.2 og § 34.1.3 annet ledd, med virkningen i nei-svaret (#3016).
-  const svarOmVarselet = [
-    { verdi: true, tekst: SKJEMA.ja },
-    { verdi: false, tekst: SKJEMA.neiKravetTapt },
-  ];
+  // Svarene på varselet etter § 34.1.3 annet ledd, med virkningen i nei-svaret (#3016).
   const svarOmSaerskiltVarsel = [
     { verdi: true, tekst: SKJEMA.ja },
     { verdi: false, tekst: SKJEMA.neiUtgifteneTapt },
@@ -1012,7 +1009,7 @@
             navn={`${uid}-itide`}
             spoersmaal={SKJEMA.varsletUtenOpphold}
             beskrevetAv={grunnene.length ? `${uid}-itide-forutsetninger` : undefined}
-            valg={[...svarOmVarselet, ...tausValget]}
+            valg={[...SVAR_OM_VARSELET, ...tausValget]}
             bind:verdi={
               () => (valg.tausOmHovedvarselet ? 'taus' : valg.iTide),
               (x) => {
@@ -1028,7 +1025,7 @@
             navn={`${uid}-itide`}
             spoersmaal={SKJEMA.varsletUtenOpphold}
             beskrevetAv={grunnene.length ? `${uid}-itide-forutsetninger` : undefined}
-            valg={svarOmVarselet}
+            valg={SVAR_OM_VARSELET}
             bind:verdi={valg.iTide}
             feil={feil(`${uid}-itide`)}
           />

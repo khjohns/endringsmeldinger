@@ -16,6 +16,7 @@ import {
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import { brevet, rettetDato, utenNummeret, type Brevet } from './lesing';
 import type { Mangel } from './mangler';
+import { SKJEMA } from './tekster';
 
 /**
  * Feltene som mangler et svar, med starten `prefiks` på ID-en. `tekst` er `null` for et felt som
@@ -162,6 +163,12 @@ export function panelpunktene(
 /** #2359: før brevet kan lages, står punktet med ordene brevet gir det (temaet i kjernen), uten nummer. */
 export const temanavn = (temaene: readonly Tema[], punkt: string): string =>
   medHardeMellomrom(temaene.find((t) => t.punkt === punkt)?.overskrift ?? punkt);
+
+/** Svarene på et varsel der kravet tapes, med virkningen i nei-svaret (#3016, #3018). */
+export const SVAR_OM_VARSELET: { verdi: boolean; tekst: string }[] = [
+  { verdi: true, tekst: SKJEMA.ja },
+  { verdi: false, tekst: SKJEMA.neiKravetTapt },
+];
 
 /** Henvisningen til NS 8407 står dempet ved overskriften, ikke i den (#3016, OV-U75). */
 export const medHenvisningen = (tittel: string) => {
