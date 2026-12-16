@@ -244,11 +244,13 @@ export function kanInngaaIEo(u: Utledning): boolean {
 
 /**
  * EO-U39 punkt 19: forholdet i saken er ikke besvart, eller det gjeldende svaret avslår det. Da
- * sier endringsordren uttrykkelig at byggherren er enig i forholdet.
+ * sier endringsordren uttrykkelig at byggherren er enig i forholdet. Et frafall er et svar, også
+ * mens en ny versjon av påberopelsen venter på svar (GR-U41 punkt 3, svar A 16.12 i #2999).
  */
 export function forholdetErIkkeBesvartEllerAvslaatt(u: Utledning): boolean {
   const g = u.spor.forhold.gjeldendeSvar;
-  return g === null || standpunktet(u.svar[g.id].svar, 'forhold')?.resultat === 'avslaatt';
+  if (g === null) return !u.frafalt;
+  return standpunktet(u.svar[g.id].svar, 'forhold')?.resultat === 'avslaatt';
 }
 
 /**

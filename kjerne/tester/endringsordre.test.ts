@@ -55,7 +55,7 @@ function sett(k: Data, omfattet: Map<string, LestKoeSak>) {
   return { ...k, ...forhaandsvistBrev(vist.brev) };
 }
 
-function forholdssvar(s: Sak, resultat: 'godkjent' | 'avslaatt') {
+function forholdssvar(s: Sak, resultat: 'godkjent' | 'avslaatt' | 'paalegg_frafalt') {
   const krav = s.u().spor.forhold.gjeldendeKrav!;
   const v = medKravpostIder({ resultat, grunnlag_varslet_i_tide: true }, krav);
   s.send('BH', {
@@ -275,6 +275,15 @@ describe('A6, EO-U39 punkt 19: byggherren er enig i forholdet som ikke er besvar
     const s = paaberopt();
     forholdssvar(s, 'avslaatt');
     expect(enig(s)).toBe(true);
+  });
+
+  it('sier det ikke når byggherren har frafalt pålegget, også med en ny påberopelse som venter på svar (GR-U41 punkt 3)', () => {
+    const s = paaberopt();
+    forholdssvar(s, 'paalegg_frafalt');
+    expect(enig(s)).toBe(false);
+    s.send('TE', { ...PAABEROPELSE, utdypning: 'Ny versjon av påberopelsen.' });
+    expect(s.u().spor.forhold.gjeldendeSvar).toBeNull();
+    expect(enig(s)).toBe(false);
   });
 
   it('sier det ikke når byggherren har godkjent forholdet', () => {
