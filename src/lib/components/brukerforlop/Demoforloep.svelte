@@ -28,6 +28,7 @@
   let {
     forloep,
     punkt,
+    Skjema = NySak,
     panel = true,
     onpunkt,
     onstart,
@@ -35,6 +36,7 @@
   }: {
     forloep: Startjournal;
     punkt: string;
+    Skjema?: typeof NySak;
     panel?: boolean;
     onpunkt: (punkt: string) => void;
     /** Kalles med saken hver gang forløpet starter, så en test kan lese journalen. */
@@ -142,7 +144,7 @@
   {#if utenSak}
     <Vardensak kjernesak={aapen.kjernesak} kontrakt={DEMOKONTRAKT} {kvittering}>
       {#snippet nySak(onpanel)}
-        <NySak
+        <Skjema
           {onpanel}
           sakId={aapen.demosak.sakId}
           send={aapen.demosak.opprett}

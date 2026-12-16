@@ -18,6 +18,7 @@ import {
   type Standpunkt,
   type Svar,
   VARSELSPOR,
+  erKravspor,
 } from '../typer.ts';
 import { sakenNaa } from './rettingen.ts';
 import { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
@@ -178,7 +179,7 @@ export function settForholdssvarene(
   const iBrevet = [...forhold, ...utenforRekken];
   for (const b of Object.values(svar)) {
     const s = b.svar;
-    if (s.spor === 'forhold') continue;
+    if (!erKravspor(s.spor)) continue;
     const kilde =
       iBrevet.find((g) => g.dokument === s.dokument) ??
       (s.paaberopelse === null

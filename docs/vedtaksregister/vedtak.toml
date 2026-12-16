@@ -44669,6 +44669,48 @@ kilde = "hovedplanen"
 tekst = "En rettet varseldato avvises når den er før datoen i påberopelsen av forholdet (VS-U58)."
 
 [[gruppe.vedtak]]
+id = "VS-U123"
+dato = 2026-12-15
+hvem = "oppdragsgiver"
+kilde = ["#2807", "#1886"]
+klasse = "beslutning"
+sporsmal = '''
+Skal varslene inngå i samme brev som påberopelsen når totalentreprenøren oppretter en sak? Spørsmålet gjelder bare nye varsler ved opprettelse.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver i designøkten for BF-05, ordrett: «Enig». Svaret gjelder alternativ A, forslaget om ett samlet brev med eget utsagn og egen overskrift for hvert varsel.'''
+forhold = [{ art = "endrer", vedtak = "vs-u96" }]
+folge = '''
+Unntaket fra kravet om eget fristbrev gjelder bare ved opprettelse. Skjemaene i en eksisterende sak er uendret. Se [BF-05](../domenetabell/brukerforlop/BF-05.md#varsler-ved-opprettelse-2807-og-1886), #2807.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Når totalentreprenøren oppretter saken, kan totalentreprenøren sende varsler om vederlagsjustering og fristforlengelse i samme brev som påberopelsen. Hvert valgte varsel får egen overskrift og registreres som et eget utsagn i journalen slik at det kan følges opp separat.'''
+
+[[gruppe.vedtak]]
+id = "VS-U124"
+dato = 2026-12-15
+hvem = "oppdragsgiver"
+kilde = ["#2807"]
+klasse = "beslutning"
+sporsmal = '''
+Skal opprettelsen, påberopelsen og de valgte varslene lagres i én transaksjon?'''
+valgt = "A"
+svar = '''
+Oppdragsgiver i designøkten for BF-05, ordrett: «Enig». Svaret gjelder alternativ A, forslaget om å utvide saksopprettelsen fra #1487.'''
+forhold = [{ art = "utvider", vedtak = "kt-u12" }, { art = "bygger på", vedtak = "vs-u123" }]
+folge = '''
+Se [BF-05](../domenetabell/brukerforlop/BF-05.md#sending-og-lagring-2807-1487), #2807.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Saken, påberopelsen og de valgte varslene lagres i én transaksjon. I journalen kommer opprettelsen først, deretter påberopelsen og så varslene i samme brev. Avvises ett varsel, sendes ingenting. Totalentreprenøren beholder utfyllingen og kan rette feilen.'''
+
+[[gruppe.vedtak]]
 id = "LV-U103"
 dato = 2026-12-14
 hvem = "oppdragsgiver"

@@ -16,7 +16,7 @@ import { formfeil, vedleggI, type Kommando } from '../kommandoer/kommando.ts';
 import { lesJournal, standpunkterISvaret } from '../format/leser.ts';
 import { BESLUTNINGSGRUNNLAG } from '../format/format.ts';
 import { feilI, Uforstaatt } from '../format/skjema.ts';
-import { utled } from '../utledning/utled.ts';
+import { utled } from '../sakstyper/register.ts';
 import { standpunktetErSubsidiaert } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';

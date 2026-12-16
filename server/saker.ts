@@ -12,7 +12,12 @@ import {
   vurderTrinnvis,
   type Utfall,
 } from '../kjerne/kommandoer/skriving.ts';
-import type { Avvisning, Journalrad, Sakskode as Kjernesakskode } from '../kjerne/typer.ts';
+import {
+  KRAV_OM_ENDRINGSORDRE,
+  type Avvisning,
+  type Journalrad,
+  type Sakskode as Kjernesakskode,
+} from '../kjerne/typer.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
 import { visning } from '../kjerne/utledning/visning.ts';
 import { sesjonskontekst, type Kontraktstilgang } from './autorisasjon.ts';
@@ -588,7 +593,7 @@ const sakskodesvar = ({
 async function visSakskode(f: Forespoersel, avh: Required<Avhengigheter>): Promise<Svar> {
   const kontekst = sesjonskontekst(f.bruker.id, f.prosjekt.prosjektId, medSide(f.side));
   try {
-    return sakskodesvar(await lesNesteSakskode(avh.datalag, kontekst, f.sakId));
+    return sakskodesvar(await lesNesteSakskode(avh.datalag, kontekst, f.sakId, null));
   } catch (feil) {
     return skriveavvisning(feil);
   }
@@ -601,7 +606,9 @@ async function visSakskodeForNySak(
 ): Promise<Svar> {
   const kontekst = sesjonskontekst(f.bruker.id, f.prosjekt.prosjektId, f.side);
   try {
-    return sakskodesvar(await lesNesteSakskode(avh.datalag, kontekst, avh.nyId()));
+    return sakskodesvar(
+      await lesNesteSakskode(avh.datalag, kontekst, avh.nyId(), KRAV_OM_ENDRINGSORDRE)
+    );
   } catch (feil) {
     return skriveavvisning(feil);
   }

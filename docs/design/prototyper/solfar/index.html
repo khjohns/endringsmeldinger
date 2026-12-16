@@ -547,6 +547,14 @@
       border: 1px solid var(--line);
       border-radius: 5px;
     }
+    .pick {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--soft);
+      white-space: nowrap;
+    }
     .line {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 18% 15% 17% 16px;
@@ -588,9 +596,25 @@
     .line em {
       display: none;
     }
-    .muted {
+    .muted,
+    .line strong.dim {
       color: var(--soft);
       font-weight: 400;
+    }
+    .line i {
+      display: block;
+      font-style: normal;
+      font-size: 13px;
+      color: var(--soft);
+    }
+    .line .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .line .tags:empty {
+      display: none;
     }
     .stamp {
       color: #745214;
@@ -766,6 +790,11 @@
       .tools .search {
         width: 100%;
         grid-column: 1/-1;
+      }
+      .pick {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
       }
       select {
         width: 100%;
@@ -1382,16 +1411,22 @@
             <path d="M15 15l6 6" /></svg
           ><input type="search" id="find" placeholder="Søk i saker" aria-label="Søk i saker"
         /></label>
-        <select id="filter" aria-label="Utvalg">
-          <option>Alle saker</option>
-          <option>Ikke i EO</option>
-          <option>Inngår i EO</option>
-          <option>Avsluttet av TE</option>
-        </select>
-        <select id="sort" aria-label="Sorter etter">
-          <option>Siste brev</option>
-          <option>Opprettet</option>
-        </select>
+        <label class="pick"
+          >Vis
+          <select id="filter">
+            <option>Alle saker</option>
+            <option>Ikke i EO</option>
+            <option>Inngår i EO</option>
+            <option>Avsluttet av totalentreprenøren</option>
+          </select></label
+        >
+        <label class="pick"
+          >Sorter etter
+          <select id="sort">
+            <option>Siste brev</option>
+            <option>Opprettet</option>
+          </select></label
+        >
       </div>
       <div id="lines"></div>
       <div id="count" role="status"></div>
@@ -1583,31 +1618,81 @@
       ['Midlertidig adkomst i byggeperioden', 'Byggherrens medvirkning', 96500, null, 11, 'TE', 5],
       ['Flytting av teknisk rom', 'Irregulær endring · pkt. 32.1', 194000, 3, 10, 'BH', 1, 'EO-01'],
       ['Justert riggområde', 'Irregulær endring · pkt. 32.1', null, null, 8, 'TE', 6, 'Trukket'],
+      [
+        'Ny dreneringsløsning ved inngangen',
+        'Grunnforhold',
+        { n: 240000, sub: '2 poster uten fast beløp' },
+        '3 frister',
+        7,
+        'TE',
+        8,
+      ],
+      [
+        'Utskifting av masser under bodrekka',
+        'Grunnforhold',
+        { t: 'Ingen poster med fast beløp', uten: 1 },
+        null,
+        6,
+        'TE',
+        9,
+      ],
+      [
+        'Endret himlingsløsning i fellesareal',
+        'Irregulær endring · pkt. 32.1',
+        { n: 58000, note: 'trukket' },
+        2,
+        5,
+        'BH',
+        10,
+      ],
+      ['Tilleggsarbeid i kjeller', '', undefined, undefined, 4, 'TE', 11, 'Ukjent'],
     ];
+    const MERKER = { Trukket: 'Påberopelsen trukket', Ukjent: '' };
     const drafts = { 0: 'Ekstra ventilasjon i flerbrukshallen' };
     let cases = [];
-    const txt = (v, n) =>
-      typeof v === 'number' ? (n ? money(v) : v + ' dager') : v || 'Ikke krevd';
+    // Cellen: et tall, en tekst, eller { n | t, sub, note, uten }. `undefined` er en sak
+    // kjernen ikke forstår, som ikke har noen celle.
+    function val(v, kroner, rad) {
+      const o = v && typeof v === 'object' ? v : typeof v === 'number' ? { n: v } : { t: v };
+      const tall = typeof o.n === 'number';
+      return {
+        tall,
+        staar: tall && !o.note && !rad[7],
+        text: tall ? (kroner ? money(o.n) : o.n + ' dager') : o.t || 'Ikke krevd',
+        sub: o.sub,
+        note: o.note,
+        uten: o.uten,
+      };
+    }
+    const txt = (v, n) => (v === undefined ? '' : val(v, n, []).text);
     function cells(c) {
-      const [name, type, sum, days, date, who, created, ref] = c;
+      const [name, type, sum, days, date, who, , ref] = c;
+      const merke = ref ? (ref in MERKER ? MERKER[ref] : 'Inngår i ' + ref) : '';
       return (
         '<span><b>' +
         name +
         '</b><small>' +
         type +
-        (ref ? ' · ' + (ref === 'Trukket' ? 'Påberopelsen trukket' : 'Inngår i ' + ref) : '') +
-        '</small></span>' +
+        '</small><span class="tags">' +
+        (merke ? '<span class="tag">' + merke + '</span>' : '') +
+        '</span></span>' +
         [sum, days]
-          .map(
-            (v, i) =>
+          .map((v, i) => {
+            if (v === undefined) return '<span></span>';
+            const k = val(v, !i, c);
+            return (
               '<span><em>' +
               (i ? 'Krevd frist' : 'Krevd eks. mva.') +
               '</em><strong class="' +
-              (typeof v === 'number' ? '' : 'muted') +
+              (k.tall ? (k.staar ? '' : 'dim') : 'muted') +
               '">' +
-              txt(v, !i) +
-              '</strong></span>'
-          )
+              k.text +
+              '</strong>' +
+              (k.sub ? '<i>' + k.sub + '</i>' : '') +
+              (k.note ? '<i>' + k.note + '</i>' : '') +
+              '</span>'
+            );
+          })
           .join('') +
         '<span><em>Siste brev ·</em>Fra ' +
         who +
@@ -1620,9 +1705,13 @@
     function draw() {
       const term = find.value.trim().toLowerCase(),
         f = filter.selectedIndex;
-      const rows = cases
-        .filter((c) => !eo || c[7]?.startsWith('EO'))
-        .filter(
+      if (eo) {
+        $('#lines').innerHTML =
+          '<div class="blank"><b>Ingen endringsordrer ennå.</b><br>Endringsordrer kan ikke føres ennå.</div>';
+        $('#count').hidden = true;
+        return;
+      }
+      const rows = cases.filter(
           (c) =>
             !f || [true, !c[7]?.startsWith('EO'), c[7]?.startsWith('EO'), c[7] === 'Trukket'][f]
         )
@@ -1636,23 +1725,20 @@
         : '';
       if (rows.length)
         html +=
-          '<div class="line head"><span>' +
-          (eo ? 'Endringsordre' : 'Sak') +
-          '</span><span>Krevd eks. mva.</span><span>Krevd frist</span><span>Siste brev</span></div>' +
+          '<div class="line head"><span>Sak</span><span>Krevd eks. mva.</span><span>Krevd frist</span><span>Siste brev</span></div>' +
           rows
             .map(
               (c) =>
                 '<button class="line" data-case="' +
                 cases.indexOf(c) +
                 '">' +
-                (eo
-                  ? cells([c[7] + ' · ' + c[0], 'Tilknyttet krav', ...c.slice(2, 7)])
-                  : cells(c)) +
+                cells(c) +
                 '</button>'
             )
             .join('');
       $('#lines').innerHTML =
         html || '<div class="blank">Ingen treff<br><button id="clear">Vis alle</button></div>';
+      $('#count').hidden = false;
       $('#count').textContent =
         rows.length + (rows.length === 1 ? ' sak' : ' saker') + (draft ? ' · 1 utkast' : '');
       if ($('#clear'))
@@ -1671,7 +1757,7 @@
               '<small>' +
               projects[pid][0] +
               ' · ' +
-              (eo ? c[7] : 'Krav om endringsordre') +
+              'Krav om endringsordre' +
               '</small><h2 id="dt">' +
               c[0] +
               '</h2><p>' +
@@ -1712,7 +1798,7 @@
       for (let id of ['koe', 'eo'])
         $('#' + id).setAttribute('aria-pressed', String((id === 'eo') === eo));
       $('.stats').hidden = eo;
-      filter.hidden = eo;
+      $('.tools').hidden = eo;
       $('#create').hidden = eo;
       filter.selectedIndex = 0;
       find.value = '';
@@ -1749,11 +1835,12 @@
         localStorage.setItem('solfar-demo-ingrid', i);
       } catch {}
       $('#switch span').textContent = projects[i][0];
-      cases = seed.slice(0, 9 - i);
+      cases = seed.slice(0, seed.length - i);
       const active = cases.filter((c) => !c[7]),
-        amounts = active.filter((c) => typeof c[2] === 'number');
+        amounts = active.filter((c) => val(c[2], true, c).staar),
+        uten = active.filter((c) => val(c[2], true, c).uten).length;
       $('#koe span').textContent = cases.length;
-      $('#eo span').textContent = cases.filter((c) => c[7]?.startsWith('EO')).length;
+      $('#eo span').textContent = 0;
       const metric = (icon, label, number, n, index) =>
         '<div class="metric"><span class="tile">' +
         svg(icon, 24) +
@@ -1764,19 +1851,21 @@
         '</b><small>' +
         (n ? n + ' · ' : '') +
         active.filter((c) => c[index] === 'Varslet').length +
-        ' varslet</small></div></div>';
+        ' varslet' +
+        (index === 2 && uten ? ' · ' + uten + ' uten beløp' : '') +
+        '</small></div></div>';
       $('.stats').innerHTML =
         metric(
           'M3 6h18v12H3zM6 9h1m10 6h1M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
           'Krevd vederlag utenfor EO',
-          money(amounts.reduce((a, c) => a + c[2], 0)),
+          money(amounts.reduce((a, c) => a + (c[2].n ?? c[2]), 0)),
           amounts.length + ' krav eks. mva.',
           2
         ) +
         metric(
           'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2',
           'Fristkrav utenfor EO',
-          active.filter((c) => typeof c[3] === 'number').length + ' krav',
+          active.filter((c) => typeof c[3] === 'number' || c[3] === '3 frister').length + ' krav',
           '',
           3
         );

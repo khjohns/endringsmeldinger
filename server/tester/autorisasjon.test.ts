@@ -211,7 +211,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsoppslagene i SQL Server', () => 
       settInn(f, 'sak_metadata', {
         sak_id: sakId,
         prosjekt_id: p.id,
-        sakstype: 'standard',
+        sakstype: 'krav_om_endringsordre',
         created_by: te.bruker.id,
       })
     );

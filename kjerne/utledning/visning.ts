@@ -47,7 +47,7 @@ import {
 } from '../spor/frist/visning.ts';
 import { prinsipaltAvslaatteDager } from '../spor/frist/utledning.ts';
 import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
-import { utled } from './utled.ts';
+import { utled } from '../sakstyper/register.ts';
 import { datoenDetBleSendt, datoenSomGjelder } from './dagene.ts';
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import {
@@ -74,6 +74,7 @@ import {
   type Spor,
   type Svar,
   type Varselhjemmel,
+  erKravspor,
 } from '../typer.ts';
 
 export type Statuskode =
@@ -228,7 +229,7 @@ const sendt = (u: Utledning, spor: Spor): boolean =>
 
 /** OV-U125: vederlaget eller fristen har verken krav med virkning eller varsel (`harVarsel`). */
 export const ingenVarselEllerKrav = (u: Utledning, spor: Spor): boolean =>
-  spor !== 'forhold' && !sendt(u, spor);
+  erKravspor(spor) && !sendt(u, spor);
 
 const FORELIGGER: Record<Betegnelse, (u: Utledning, spor: Spor) => boolean> = {
   // Et trukket forhold gir «Trukket» bare der krav eller varsel er sendt (GR-U25).

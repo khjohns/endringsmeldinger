@@ -81,7 +81,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sesjonens tidsavbrudd og tilbakekalling 
         .query(
           `UPDATE koe.app_sessions
               SET created_at = DATEADD(minute, -@minutter, SYSUTCDATETIME()),
-                  expires_at = DATEADD(minute, 24 * 60 - @minutter, SYSUTCDATETIME())
+                  expires_at = DATEADD(minute, 24 * 60 - @minutter, SYSUTCDATETIME()),
+                  sist_brukt = DATEADD(minute, -@minutter, SYSUTCDATETIME())
             WHERE token_hash = @h`
         );
     expect(await sesjonen(ubrukt.token)).toBe(401);

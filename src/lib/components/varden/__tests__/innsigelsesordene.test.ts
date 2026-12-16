@@ -11,7 +11,7 @@ import { minnebane } from '#kjerne/tester/bane.ts';
 import { kjoer } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
 import { dagklokke } from '#kjerne/tester/testmiljoe.ts';
-import { utledJournal } from '#kjerne/utledning/utled.ts';
+import { utledJournal } from '#kjerne/sakstyper/register.ts';
 import { dokumenterI } from '#kjerne/format/leser.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { KJERNE } from '#kjerne/versjon.ts';

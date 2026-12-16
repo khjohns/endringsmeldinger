@@ -159,12 +159,12 @@ export const FELTENE_UTEN_FORHOLD: Feltene = {
   endringsordre: false,
 };
 
+export const kategoriFor = (valg: Forholdsvalg) =>
+  kategoriFraKatalogen({ hovedkategori: valg.gruppe, underkategori: valg.kode });
+
 /** Ledetekstene og feltene som følger forholdet (F-5, VS-U26, GR-U16). */
 export function feltene(valg: Forholdsvalg, kjerne: Kjerne): Feltene {
-  const { hovedkategori, underkategori } = kategoriFraKatalogen({
-    hovedkategori: valg.gruppe,
-    underkategori: valg.kode,
-  });
+  const { hovedkategori, underkategori } = kategoriFor(valg);
   const dato = oppgittDato(hovedkategori, underkategori);
   const paalegg = PAALEGG(valg.kode);
   return {
@@ -192,10 +192,7 @@ export interface Utfylling {
 
 /** Kommandoene for utfyllingen. Tittelen er sakstittelen (avgjørelse 2 i #666, G-3). */
 export function kommandoene(u: Utfylling, kjerne: Kjerne) {
-  const kategori = kategoriFraKatalogen({
-    hovedkategori: u.forhold.gruppe,
-    underkategori: u.forhold.kode,
-  });
+  const kategori = kategoriFor(u.forhold);
   const f = feltene(u.forhold, kjerne);
   const utdypning = u.beskrivelse.trim();
   const opprettelse = { type: 'opprett_sak' as const, sakstittel: u.tittel.trim() };

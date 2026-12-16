@@ -37,6 +37,7 @@ import {
   avvikITittelen,
   erInnlegg,
   FORBEHOLDET,
+  FORESPOERSELEN,
   laastMedOppbygning,
   OVERSIKTEN,
   ulikSakIMerkingenOgTittelen,
@@ -50,6 +51,7 @@ import {
   type Skjema,
   type Svarlesing,
 } from './skjema.ts';
+import { erKravspor } from '../typer.ts';
 import type {
   Avsnitt,
   Beslutningsgrunnlag,
@@ -63,6 +65,7 @@ import type {
   Utsagn,
   Opplysning,
   Part,
+  Sakstype,
   Spor,
   Standpunkt,
   Standpunktsart,
@@ -369,7 +372,7 @@ function lesBeslutningsgrunnlag(
   const lestMed = innsigelserLestMed(spor, b, sti);
   if (
     virkninger.some((p) => p.virkning === 'upaavirket') &&
-    (spor === 'forhold' || (!virkninger.some(paaberoper) && lestMed.length === 0))
+    (!erKravspor(spor) || (!virkninger.some(paaberoper) && lestMed.length === 0))
   )
     throw new Uforstaatt(
       `${sti}: et standpunkt er upåvirket uten en påberopelse i vederlag eller frist (OV-U33)`
@@ -729,7 +732,7 @@ function kontrollerUtsagnene(dokument: Dokument): void {
     henvisninger.length &&
     (henvisninger.length > 1 ||
       erRegistrert(dokument.opplysninger) ||
-      !dokument.svar.some((s) => s.spor !== 'forhold') ||
+      !dokument.svar.some((s) => erKravspor(s.spor)) ||
       dokument.svar.some((s) => s.spor === 'forhold'))
   )
     throw new Uforstaatt(
@@ -902,8 +905,9 @@ function kontrollerBrevteksten(h: Journalrad, brevtekst: Avsnitt[], dokument: Do
 }
 
 function kontrollerPunktet(a: Avsnitt, dokument: Dokument, sett: Set<string>): void {
-  // Bare et krav, et svar og et varsel i et brev med flere varsler (U-6 i BF-37) har punkter;
-  // kjernen skriver ikke punkter for andre elementer (MM-U2, LV-U72).
+  // Bare et krav, et svar, et varsel i et brev med flere varsler (U-6 i BF-37), henvisningen og
+  // forespørselen etter punkt 33.6.2 har punkter; kjernen skriver ikke punkter for andre
+  // elementer (MM-U2, LV-U72).
   if (
     a.punkt !== undefined &&
     !dokument.krav.some((k) => k.id === a.gjelder) &&
@@ -920,10 +924,15 @@ function kontrollerPunktet(a: Avsnitt, dokument: Dokument, sett: Set<string>): v
     !(
       a.punkt === FORBEHOLDET &&
       dokument.utsagn.some((u) => u.id === a.gjelder && u.art === 'henvisning_til_svar')
+    ) &&
+    // U-3 i BF-47: forespørselen etter punkt 33.6.2 og forbeholdet i den.
+    !(
+      (a.punkt === FORESPOERSELEN || a.punkt === FORBEHOLDET) &&
+      dokument.utsagn.some((u) => u.id === a.gjelder && u.art === 'foresporsel')
     )
   )
     throw new Uforstaatt(
-      'et avsnitt i brevteksten har et punkt, men gjelder ikke et krav, et svar, et varsel eller henvisningen'
+      'et avsnitt i brevteksten har et punkt, men gjelder ikke et krav, et svar, et varsel, henvisningen eller forespørselen'
     );
   if (a.punkt !== undefined) {
     if (sett.has(`${a.gjelder}\u0000${a.punkt}`))
@@ -1040,7 +1049,12 @@ export function lesJournal(journal: Journalrad[], format: number): Domenehendels
     try {
       if (h.event_type === 'sak_opprettet') {
         kontroller(h.data, SAK_OPPRETTET, '$');
-        return { ...felles, art: 'sak', tittel: h.data.sakstittel as string };
+        return {
+          ...felles,
+          art: 'sak',
+          tittel: h.data.sakstittel as string,
+          sakstype: h.data.sakstype as Sakstype,
+        };
       }
       if (h.event_type === 'dokument_registrert')
         return { ...felles, art: 'dokument', dokument: lesDokument(h) };

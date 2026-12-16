@@ -48,10 +48,6 @@
   --sperring-20: -0.01em;
   --sperring-24: -0.015em;
 
-  /* Høyden på topplinjen i Varden, og med panelet felt inn, der stien og sporene står i to rader. */
-  --mockup-topbar-height: 64px;
-  --varden-topplinje-innfelt: 100px;
-
   /* Varden: hovedkolonnen er like bred som brevet, omtrent et A4-ark (oppdragsgiver 30.10, #1391). */
   --varden-ark: 760px;
   --varden-stoette: 360px;

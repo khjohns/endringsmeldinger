@@ -4,6 +4,8 @@
   import '../app.css';
   import '#lib/components/varden/skjemaelementer.css';
   import { logout } from '#lib/api/auth.ts';
+  import { brukermenyen } from '#lib/components/toppen/brukermenyen.svelte.ts';
+  import { TOPPLINJA } from '#lib/components/varden/tekster/index.ts';
   let { children, data } = $props();
   let logoutError = $state('');
   let loggingOut = $state(false);
@@ -12,7 +14,7 @@
     try {
       await logout();
     } catch {
-      logoutError = 'Kunne ikke logge ut. Prøv igjen.';
+      logoutError = TOPPLINJA.utloggingsfeil;
       loggingOut = false;
     }
   }
@@ -20,10 +22,11 @@
 
 <Tooltip.Provider delayDuration={300}>
   {@render children()}
-  {#if data.user}
+  <!-- Utloggingen står i brukermenyen i topplinja (#2966), og her bare på sidene uten den. -->
+  {#if data.user && !brukermenyen.vises}
     <div class="session-control">
       {#if logoutError}<span role="alert">{logoutError}</span>{/if}
-      <button onclick={signOut} disabled={loggingOut}>Logg ut</button>
+      <button onclick={signOut} disabled={loggingOut}>{TOPPLINJA.loggUt}</button>
     </div>
   {/if}
 </Tooltip.Provider>

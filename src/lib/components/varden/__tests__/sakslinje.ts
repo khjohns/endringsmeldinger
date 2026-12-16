@@ -6,7 +6,7 @@ const ingenting = { betegnelse: null, venter_paa_svar: false, svar_ikke_godtatt:
 export function lagSakslinje(overstyr: Partial<Sakslinje> = {}): Sakslinje {
   return {
     sak_id: 'SAK-001',
-    sakstype: 'standard',
+    sakstype: 'krav_om_endringsordre',
     sakstittel: 'Endring i grunnarbeider',
     opprettet: '2025-11-01T10:00:00Z',
     kode: null,

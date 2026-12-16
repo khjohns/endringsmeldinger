@@ -85,7 +85,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sakslisten i prosjektet (#1022)', () => 
   it('linja har tittelen, kravene og kategorien fra journalen', async () => {
     const linje = (await lista()).find((s) => s.sak_id === medKrav)!;
     expect(linje).toMatchObject({
-      sakstype: 'standard',
+      sakstype: 'krav_om_endringsordre',
       sakstittel: 'Skiva',
       hovedkategori: 'endring',
       underkategori: 'irregulaer_endring',

@@ -224,7 +224,7 @@ export async function nySak(o: Oppsett): Promise<string> {
       .input('created_by', sql.UniqueIdentifier, o.te.id)
       .query(
         `INSERT koe.sak_metadata (sak_id, prosjekt_id, sakstype, created_by)
-         VALUES (@sak_id, @prosjekt_id, N'standard', @created_by)`
+         VALUES (@sak_id, @prosjekt_id, N'krav_om_endringsordre', @created_by)`
       )
   );
   return sakId;
@@ -244,7 +244,7 @@ export async function basebane(o: Oppsett, opprettet = '2026-10-09T08:00:00.000Z
     aktor_team_id: null,
     refererer_til_event_id: null,
     format: 1,
-    data: { sakstittel: 'Kjernelagringen', sakstype: 'standard' },
+    data: { sakstittel: 'Kjernelagringen', sakstype: 'krav_om_endringsordre' },
   };
   await skrivRader(o, [sak], 0);
   return {

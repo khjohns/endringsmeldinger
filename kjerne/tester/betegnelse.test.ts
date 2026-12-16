@@ -51,7 +51,7 @@ class Sak {
       aktor_team_id: null,
       refererer_til_event_id: null,
       format: 1,
-      data: { sakstittel: 'Skiva', sakstype: 'standard' },
+      data: { sakstittel: 'Skiva', sakstype: 'krav_om_endringsordre' },
     },
   ];
 

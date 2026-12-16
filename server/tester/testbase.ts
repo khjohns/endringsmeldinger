@@ -20,6 +20,7 @@ import {
   forhaandsvistBrev,
   type Vedleggsoppslag,
 } from '../../kjerne/kommandoer/skriving.ts';
+import { KRAV_OM_ENDRINGSORDRE } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { kommandosum, lesNesteSakskode, opprettSak } from '../kommandoer.ts';
 import { lesSaken } from '../lager.ts';
@@ -189,6 +190,7 @@ export async function lagOppsett(
           user_id: b.id,
           csrf_token: b.csrf,
           expires_at: { sql: 'DATEADD(hour, 1, SYSUTCDATETIME())' },
+          sist_brukt: { sql: 'SYSUTCDATETIME()' },
         });
       }
     }
@@ -334,7 +336,7 @@ export async function opprettKjernesak(
     side: 'TE' as const,
     team: catendaId(prosjekt.teTeam)!,
   };
-  const data = { sakstittel: 'Skiva', sakstype: 'standard' };
+  const data = { sakstittel: 'Skiva', sakstype: 'krav_om_endringsordre' };
   if (format !== null) {
     const vurdert = opprettelse({ type: 'opprett_sak', sakstittel: data.sakstittel }, 'TE');
     if (!vurdert.godtatt) throw new Error(vurdert.avvisning.melding);
@@ -353,7 +355,7 @@ export async function opprettKjernesak(
     await settInn(r, 'sak_metadata', {
       sak_id: sakId,
       prosjekt_id: prosjekt.id,
-      sakstype: 'standard',
+      sakstype: 'krav_om_endringsordre',
       created_by: te.id,
     });
     await settInn(r, 'hendelse', {
@@ -393,7 +395,8 @@ export async function brevgrunnlagFor(o: Oppsett, sakId: string, side: 'TE' | 'B
   return lesNesteSakskode(
     o.datalag.kjoeretid.pool,
     { aktor: bruker.id, prosjekt: o.prosjekt.id, side, team: catendaId(team)! },
-    sakId
+    sakId,
+    KRAV_OM_ENDRINGSORDRE
   );
 }
 

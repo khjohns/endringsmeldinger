@@ -4,9 +4,18 @@
   import { projectStore } from '#lib/stores/project.svelte.ts';
   import type { Snippet } from 'svelte';
   import { skalPrøveIgjen } from '#lib/api/client.ts';
-  let { children, data }: { children: Snippet; data: { project: Project | null } } = $props();
+  import type { AuthUser } from '#lib/api/auth.ts';
+  import { lagreSistAapnet } from '#lib/components/prosjektvelger/sistAapnet.ts';
+  let {
+    children,
+    data,
+  }: { children: Snippet; data: { project: Project | null; user?: AuthUser | null } } = $props();
   $effect(() => {
     projectStore.set(data.project);
+  });
+  // Her og ikke i `load`, som også kjøres når en lenke forhåndslastes ved hover (#2966).
+  $effect(() => {
+    if (data.project) lagreSistAapnet(data.user?.id, data.project.id);
   });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: skalPrøveIgjen } } });
 </script>

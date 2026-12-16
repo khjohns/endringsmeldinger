@@ -268,7 +268,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
       event_type: 'sak_opprettet',
       aktor_id: o.te.id,
       aktor_rolle: 'TE',
-      data: { sakstittel: 'Rystelser fra spuntingen', sakstype: 'standard' },
+      data: { sakstittel: 'Rystelser fra spuntingen', sakstype: 'krav_om_endringsordre' },
     });
     const jobber = await somJobbkjoerer<{ n: number }>(
       o,

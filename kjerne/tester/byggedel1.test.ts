@@ -14,7 +14,7 @@ import { forhaandsvis, forhaandsvistBrev, vurder } from '../kommandoer/skriving.
 import { mellomlager } from './klient.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import type { Journalrad } from '../typer.ts';
-import { utled } from '../utledning/utled.ts';
+import { utled } from '../sakstyper/register.ts';
 import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';
 import { bygg } from './baner.ts';

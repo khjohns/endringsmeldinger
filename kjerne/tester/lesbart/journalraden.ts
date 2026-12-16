@@ -15,6 +15,8 @@ export const JOURNALRADEN: Lesbar[] = [
     ['format/leser.ts', 'kommandoer/skriving.ts', 'spor/vederlag/kommando.ts:medVarslene'],
   ],
   ['Journalrad.data', 'rad', 'svar', ['kommandoer/skriving.ts']],
+  // #2997: sakstypen i `sak_opprettet`, som velger reglene i registeret.
+  ['Journalrad.data', 'rad', 'sakstype', ['format/leser.ts:lesJournal']],
   ['format/leser.ts:element(verdi)', 'rad', 'art hva spor', ['format/leser.ts']],
   ['format/leser.ts:element(skjemaer)', 'rad', '*', ['format/leser.ts']],
   [
@@ -247,7 +249,7 @@ export const JOURNALRADEN: Lesbar[] = [
     'format/leser.ts',
     'rad',
     'lesJournal',
-    ['kommandoer/skriving.ts', 'utledning/utled.ts:utledJournal'],
+    ['kommandoer/skriving.ts', 'sakstyper/register.ts:utledJournal'],
   ],
   [
     'format/leser.ts',

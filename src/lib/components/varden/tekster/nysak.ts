@@ -3,7 +3,6 @@ import { haerdet } from './format';
 
 /** Skjemaet for ny sak (BF-05, skissen versjon 3 med funnene F-1–F-8). */
 export const NYSAK = haerdet({
-  over: 'Ny sak',
   tittel: 'Nytt krav om endringsordre',
   forholdet: 'Forholdet du påberoper',
   forholdetHjelp: 'Velg bestemmelsen i kontrakten pålegget eller forholdet faller inn under.',
