@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/sve
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { MERKING, linje, medVederlag, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
-import { utledJournal } from '#kjerne/utledning/utled.ts';
+import { utledJournal } from '#kjerne/sakstyper/register.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Avsnitt } from '#kjerne/typer.ts';
 import { brevene } from '#lib/components/varden/lesing.ts';

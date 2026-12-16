@@ -69,7 +69,7 @@ import {
   tekstSomIkkeKanLagres,
   Uforstaatt,
 } from '../format/skjema.ts';
-import { utled, utledJournal } from '../utledning/utled.ts';
+import { utled, utledJournal } from '../sakstyper/register.ts';
 import {
   sendtFoerGjeldendeSvar,
   sendtFoerSisteKrav,

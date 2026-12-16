@@ -35,7 +35,7 @@ import {
   vederlagsinnhold,
 } from '../spor/vederlag/format.ts';
 import {
-  KRAV_OM_ENDRINGSORDRE,
+  SAKSTYPENE,
   SPOR,
   type Hjemmel,
   type Opplysningsslag,
@@ -534,8 +534,8 @@ export const DOKUMENT: Skjema = objekt(
   []
 );
 
-/** `data` i `sak_opprettet`. Andre sakstyper hører til #309. */
+/** `data` i `sak_opprettet`, med en sakstype kjernen har regler for (MM-U2, #2997). */
 export const SAK_OPPRETTET: Skjema = objekt(
-  { sakstittel: TEKST, sakstype: { const: KRAV_OM_ENDRINGSORDRE } },
+  { sakstittel: TEKST, sakstype: { enum: [...SAKSTYPENE] } },
   ['sakstittel', 'sakstype']
 );

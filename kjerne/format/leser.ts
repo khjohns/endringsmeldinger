@@ -64,6 +64,7 @@ import type {
   Utsagn,
   Opplysning,
   Part,
+  Sakstype,
   Spor,
   Standpunkt,
   Standpunktsart,
@@ -1047,7 +1048,12 @@ export function lesJournal(journal: Journalrad[], format: number): Domenehendels
     try {
       if (h.event_type === 'sak_opprettet') {
         kontroller(h.data, SAK_OPPRETTET, '$');
-        return { ...felles, art: 'sak', tittel: h.data.sakstittel as string };
+        return {
+          ...felles,
+          art: 'sak',
+          tittel: h.data.sakstittel as string,
+          sakstype: h.data.sakstype as Sakstype,
+        };
       }
       if (h.event_type === 'dokument_registrert')
         return { ...felles, art: 'dokument', dokument: lesDokument(h) };

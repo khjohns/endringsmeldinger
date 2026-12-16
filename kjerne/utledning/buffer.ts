@@ -7,7 +7,7 @@
 
 import type { Journalrad } from '../typer.ts';
 import type { Kjerne } from '../versjon.ts';
-import { utledJournal } from './utled.ts';
+import { utledJournal } from '../sakstyper/register.ts';
 import { visning, type Visning } from './visning.ts';
 
 export interface Bufferversjon {

@@ -567,7 +567,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F49',
     feilklasse:
       'kjernen leser bare formatet den skriver, så en versjon som leser et nytt format, stopper saken (B-10, #316)',
-    fil: `${K}/utledning/utled.ts`,
+    fil: `${K}/sakstyper/register.ts`,
     endringer: [
       [
         'return utled(lesJournal(journal, kjerne.leserformat), kjerne.regler);',
@@ -11042,6 +11042,14 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['LV-U77: et avslått forhold står prinsipalt også uten påberopelsen etter § 33.4'],
+  },
+  {
+    id: 'F2997a',
+    feilklasse:
+      'leseren godtar en sakstype registeret ikke har, så saken leses uten regler for sakstypen (MM-U2, #2997)',
+    fil: 'kjerne/format/format.ts',
+    endringer: [['sakstype: { enum: [...SAKSTYPENE] }', 'sakstype: TEKST']],
+    mal: ['som kjernen ikke kan, leses ikke som saken'],
   },
 ];
 /** En kopi av arbeidstreet. */

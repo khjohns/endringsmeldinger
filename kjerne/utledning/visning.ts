@@ -47,7 +47,7 @@ import {
 } from '../spor/frist/visning.ts';
 import { prinsipaltAvslaatteDager } from '../spor/frist/utledning.ts';
 import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
-import { utled } from './utled.ts';
+import { utled } from '../sakstyper/register.ts';
 import { datoenDetBleSendt, datoenSomGjelder } from './dagene.ts';
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import {

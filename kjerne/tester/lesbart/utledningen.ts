@@ -35,7 +35,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'Utledning',
     'predikat',
     'begrensninger',
-    ['kommandoer/skriving.ts:skriv', 'utledning/utled.ts:utled'],
+    ['kommandoer/skriving.ts:skriv', 'utledning/utled.ts:utledKravOmEndringsordre'],
   ],
   ['Utledning.begrensninger', 'predikat', 'grunn hendelse', ['kommandoer/skriving.ts:skriv']],
   // «Avklart» etter GR-U7 brukes bare der vedtakene sier det (MM-U13): vilkåret for
@@ -53,7 +53,12 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['utledning/kontroller.ts:kontrollerHenvisningene(elementer)', 'relasjon', '*'],
   ['spor/frist/utledning.ts:kontrollerSvaretPaaForesporselen(elementer)', 'relasjon', '*'],
   // MM-U43 punkt 6: stridene ett dokument har med journalen før det.
-  ['Strid', 'predikat', 'element grunn utenforRekken', ['utledning/utled.ts:utled']],
+  [
+    'Strid',
+    'predikat',
+    'element grunn utenforRekken',
+    ['utledning/utled.ts:utledKravOmEndringsordre'],
+  ],
   [
     'Sporutledning',
     'predikat',
@@ -343,7 +348,12 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Svarberegning', 'relasjon', 'svar'],
   ['Enighet', 'predikat', 'grunnlag'],
   ['Enighetsgrunnlag', 'predikat', 'kilde vilkaar'],
-  ['utledning/utled.ts', 'predikat', 'utled utledJournal'],
+  ['utledning/utled.ts', 'predikat', 'utledKravOmEndringsordre', ['sakstyper/register.ts']],
+  ['utledning/utled.ts', 'predikat', 'ikkeForstaatt', ['sakstyper/register.ts']],
+  // #2997: registeret velger reglene etter sakstypen i saken.
+  ['sakstyper/register.ts', 'predikat', 'utled utledJournal'],
+  ['Sakstypemodul', 'predikat', 'utled', ['sakstyper/register.ts']],
+  ['Domenehendelse', 'utsagn', 'sakstype', ['sakstyper/register.ts']],
   ['spor/forhold/utledning.ts', 'predikat', 'trekkAvPaaberopelsenErSperret'],
   // GR-U7, GR-U34 punkt 12: enigheten om vederlag og frist får ingen virkning.
   [
