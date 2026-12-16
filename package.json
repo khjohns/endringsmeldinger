@@ -21,7 +21,8 @@
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"prepare": "husky",
-		"server": "node server/start.ts"
+		"server": "node server/start.ts",
+		"migrer": "node server/migrer.ts"
 	},
 	"lint-staged": {
 		"*": "prettier --write --ignore-unknown"
