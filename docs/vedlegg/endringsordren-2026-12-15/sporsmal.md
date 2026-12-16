@@ -226,3 +226,66 @@ Stilt 15.12 slik, ordrett: «Skal OV-U127 presiseres slik at EO-saken hører til
 når den er bygget?»
 
 Svar: ikke besvart.
+
+## 7. Fradraget og fullmakten
+
+**Bakgrunn.** Endringsordren kan ha et fradrag for det som går ut av kontraktsarbeidet, ved
+siden av postene som gir totalentreprenøren tillegg. Brevkontrollen viser hva fullmakten
+regnes av, og skissen (PR #3001) måtte velge om fradraget trekkes fra.
+
+Stilt 16.12 i økta, ordrett: «Skal et fradrag for det som går ut av kontraktsarbeidet,
+redusere verdien fullmakten regnes av? A: Fullmakten regnes av tilleggene alene. B: Fradraget
+trekkes fra. Jeg anbefaler A, fordi et fradrag ellers kan flytte en stor endringsordre til en
+lavere fullmakt. GFK-U29 sier ikke noe om det.»
+
+Svar: Oppdragsgiver 16.12, ordrett: «1A».
+
+Spørsmålet ble stilt før det var lagret her, og før alternativene var prøvd mot vedtakene.
+Alternativene står derfor under i vedtaksform, med belegget. Svaret føres i vedtaksregisteret
+når alternativene er prøvd og oppdragsgiver har bekreftet teksten.
+
+**Belegg.** Punkt 2 i samlevedtaket for verdien ([GFK-U29](../../plans/vedtak.md#gfk-u29)):
+«Et spor som besvares i samme brev, har verdien i svaret; ellers gjelder totalentreprenørens
+krav.» Punkt 34.4 annet ledd i NS 8407 sier hvordan et fradrag beregnes, og ikke noe om
+byggherrens interne fullmakt.
+
+- **A (anbefalt):** Verdien fullmakten regnes av for vederlaget i en endringsordre, er summen
+  av utsagnene som gir totalentreprenøren et tillegg, med anslaget etter svar 2 for et utsagn
+  uten samlet beløp. Et fradrag for det som går ut av kontraktsarbeidet, trekkes ikke fra.
+  Presiserer punkt 2 i GFK-U29.
+- **B:** Verdien fullmakten regnes av for vederlaget i en endringsordre, er summen av
+  utsagnene som gir totalentreprenøren et tillegg, med anslaget etter svar 2 for et utsagn
+  uten samlet beløp, med fradraget for det som går ut av kontraktsarbeidet, trukket fra.
+  Presiserer punkt 2 i GFK-U29.
+
+**Anbefaling.** A. Med B kan et fradrag flytte en endringsordre med store tillegg til en
+godkjenner med lavere fullmakt. At endringsordrer med både store tillegg og store fradrag
+forekommer, er en antakelse.
+
+**Valget styrer** tallene under «Fullmakten regnes av» i brevkontrollen og hos godkjenneren.
+
+### Rettet etter prøvingen mot vedtakene 16.12
+
+En uavhengig subagent prøvde alternativene over mot vedtakene. Spørsmålet er ikke avgjort av
+noe vedtak. Alternativene over hadde fire feil: forholdet pekte på punkt 2 i GFK-U29, mens
+regelen for endringsordren står i «Fullmakt og verdi» i beslutningsdelen i
+[EO-U39](../../plans/vedtak.md#eo-u39). De definerte hele verdien på nytt, så resten av
+«Fullmakt og verdi» falt ut. Ordet «tillegg» betyr noe annet i punkt 39 og 40 i EO-U39. Og de
+sa ikke hva som gjelder for et fradrag uten samlet beløp, som
+[GFK-U35](../../plans/vedtak.md#gfk-u35) ellers krever et anslag over 0 kr for.
+Alternativene under erstatter dem og er ikke besvart.
+
+- **A (anbefalt):** Et utsagn om vederlag i en endringsordre med et beløp under 0 kr, et
+  fradrag for det som går ut av kontraktsarbeidet, teller 0 kr i verdien fullmakten regnes av.
+  Et fradrag trenger ikke anslag etter GFK-U35. Et utsagn som erstatter et bestridt utsagn,
+  verdsettes fortsatt med det samlede beløpet i tilbudet, og resten av «Fullmakt og verdi»
+  står. Summen etter MM-U38 trekker fradraget fra. Presiserer «Fullmakt og verdi» i
+  beslutningsdelen i EO-U39, EO-U42 og GFK-U35.
+- **B:** Verdien fullmakten regnes av etter «Fullmakt og verdi» i EO-U39, er summen med utsagn
+  under 0 kr, et fradrag for det som går ut av kontraktsarbeidet, trukket fra, men ikke under
+  0 kr. Et fradrag etter enhetspriser eller som regningsarbeid teller 0 kr. Presiserer
+  «Fullmakt og verdi» i beslutningsdelen i EO-U39, EO-U42 og GFK-U35.
+
+**Ikke spurt om her:** om det samme skal gjelde byggherrens svar i KOE-saken. Kjernen avviser
+i dag negative beløp, og spørsmålet oppstår først når fradraget etter KA-U9 bygges.
+
