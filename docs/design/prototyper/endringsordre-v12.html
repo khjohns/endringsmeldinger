@@ -195,7 +195,7 @@ textarea.felt { resize: vertical; }
 .feil ul { margin: 4px 0 0; padding: 0; list-style: none; }
 .feltfeil { color: var(--danger); margin: -6px 0 12px; }
 .felt.feilkant { border-color: var(--danger); }
-.sporbryter { font: inherit; font-size: 12px; background: none; border: var(--control-border); border-radius: var(--r-felt); padding: 2px 8px; color: var(--ink); cursor: pointer; }
+.sporbryter { font-size: 12px; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
 body.spor [data-spor] { outline: 1px dashed var(--control-focus); outline-offset: 4px; }
 body.spor [data-spor]::before { content: attr(data-spor); display: block; width: fit-content; margin-bottom: 4px; padding: 0 6px; background: var(--control-focus); color: #fff; font-size: 12px; font-weight: 600; }
 
@@ -279,7 +279,7 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
     <a href="#kontroll-ubegrenset">Ubegrenset fullmakt</a>
     <a href="#mangler">Det som mangler</a>
     <a href="#godkjenning">Godkjenneren</a>
-    <button class="sporbryter" type="button" aria-pressed="false">Vis sporbarhet</button>
+    <label class="sporbryter"><input type="checkbox"> Vis sporbarhet</label>
   </nav>
 </header>
 <div class="saksrad">
@@ -297,7 +297,7 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
     <p class="under-h1">Til totalentreprenøren, Veidekke Entreprenør AS</p>
     <p class="brevhode-foldet">▸ Brev 1 til totalentreprenøren</p>
 
-    <section class="seksjon" data-spor="D-2 U-4">
+    <section class="seksjon" data-spor="D-2">
       <div class="seksjonshode"><h2>Sakene endringsordren omfatter</h2></div>
       <div class="saker">
         <div class="sak"><span class="kode">KOE-017</span><span>Omlegging av ventilasjon i akse C–F <span class="om">· krav om vederlagsjustering og fristforlengelse</span></span><button class="lenke" aria-label="Fjern KOE-017 fra endringsordren">Fjern</button></div>
@@ -329,11 +329,11 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
       <textarea class="felt" rows="2" aria-label="Beskrivelse av konsekvensene">Ventilasjonen må innreguleres på nytt etter omleggingen. Innreguleringen gjøres før overtakelsen av hall 1.</textarea>
     </section>
 
-    <section class="seksjon" data-venter="V1 V2 V4o V3o" data-spor="D-3 U-3 U-19">
+    <section class="seksjon" data-venter="V1 V2 V4o V3o" data-spor="D-3 · U-19 · U-20 · U-23 · U-24 · U-33">
       <div class="seksjonshode"><h2>3. Vederlagsjustering</h2><span class="hjemmel">punkt 34</span></div>
       <div class="poster">
         <div class="posthode"><span>Post</span><span>Gjelder</span><span class="hoeyre">Krevd</span><span class="hoeyre">Endringsordren</span><span></span></div>
-        <div class="aapen-post" data-vis="V1">
+        <div class="aapen-post" id="vederlagspost" data-vis="V1" data-spor="U-24 · U-26">
           <h3>V1 KOE-017 P1 Omlegging av ventilasjon</h3>
           <div class="etikett"><span>Kravene posten gjelder</span></div>
           <p class="hjelp">Velg flere krav når beløpet ikke kan fordeles på kravene.</p>
@@ -354,8 +354,8 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
           <div><button class="lenke leggtil">+ Legg til begrunnelse</button></div>
           <div class="postfot"><button class="knapp">Ferdig</button><button class="lenke">Fjern posten</button></div>
         </div>
-        <div class="post" data-skjul="V1"><span class="nr">V1</span><span class="hva"><b>KOE-017</b> P1 Omlegging av ventilasjon<small>Krav i brev 6 · byggherren har svart i brev 8</small></span><span class="hoeyre tall">800 000 kr<small>Fast sum</small></span><span class="hoeyre"><span class="belop tall">650 000 kr</span><small>Fast sum</small></span><button class="lenke hoeyre" aria-label="Endre V1">Endre</button></div>
-        <div class="aapen-post" data-vis="V2">
+        <div class="post" data-skjul="V1"><span class="nr">V1</span><span class="hva"><b>KOE-017</b> P1 Omlegging av ventilasjon<small>Krav i brev 6 · byggherren har svart i brev 8</small></span><span class="hoeyre tall">800 000 kr<small>Fast sum</small></span><span class="hoeyre"><span class="belop tall">650 000 kr</span><small>Fast sum</small></span><a class="lenke hoeyre" href="#vederlagspost" aria-label="Endre V1">Endre</a></div>
+        <div class="aapen-post" id="enighet" data-vis="V2">
           <h3>V2 KOE-018 P1 Brannisolering av stålsøyler</h3>
           <div class="etikett"><span>Kravene posten gjelder</span></div>
           <p class="hjelp">Velg flere krav når beløpet ikke kan fordeles på kravene.</p>
@@ -374,12 +374,12 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
             <div><div class="etikett"><span>PNS</span><span class="valgfri">Valgfri</span></div>
             <input class="felt" style="width:140px" value="36.4" aria-label="PNS"></div>
           </div>
-          <p class="under-felt">Posten avviker fra den registrerte enigheten. <button class="lenke strek-under">Bruk 300 000 kr</button></p>
+          <p class="under-felt" data-spor="D-8 · U-36">Posten avviker fra den registrerte enigheten. <button class="lenke strek-under">Bruk 300 000 kr</button></p>
           <div><button class="lenke leggtil">+ Legg til begrunnelse</button></div>
           <div class="postfot"><button class="knapp">Ferdig</button><button class="lenke">Fjern posten</button></div>
         </div>
-        <div class="post" data-skjul="V2"><span class="nr">V2</span><span class="hva"><b>KOE-018</b> P1 Brannisolering av stålsøyler<small>Enige · brev 10 og 11</small></span><span class="hoeyre tall">300 000 kr<small>Fast sum</small></span><span class="hoeyre"><span class="belop tall">300 000 kr</span><small>Fast sum</small></span><button class="lenke hoeyre" aria-label="Endre V2">Endre</button></div>
-        <div class="aapen-post" data-vis="V3o">
+        <div class="post" data-skjul="V2"><span class="nr">V2</span><span class="hva"><b>KOE-018</b> P1 Brannisolering av stålsøyler<small>Enige · brev 10 og 11</small></span><span class="hoeyre tall">300 000 kr<small>Fast sum</small></span><span class="hoeyre"><span class="belop tall">300 000 kr</span><small>Fast sum</small></span><a class="lenke hoeyre" href="#enighet" aria-label="Endre V2">Endre</a></div>
+        <div class="aapen-post" id="regningsarbeid" data-vis="V3o" data-spor="D-10 · U-31">
           <h3>V3 KOE-021 P1 Forsterket fundament</h3>
           <div class="etikett"><span>Kravene posten gjelder</span></div>
           <p class="hjelp">Velg flere krav når beløpet ikke kan fordeles på kravene.</p>
@@ -403,14 +403,14 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
           <div><button class="lenke leggtil">+ Legg til begrunnelse</button></div>
           <div class="postfot"><button class="knapp">Ferdig</button><button class="lenke">Fjern posten</button></div>
         </div>
-        <div class="post" data-skjul="V3o"><span class="nr">V3</span><span class="hva"><b>KOE-021</b> P1 Forsterket fundament<small>Krav i brev 8 · svar ikke registrert</small></span><span class="hoeyre">Regningsarbeid<small class="tall">Overslag 140 000 kr</small></span><span class="hoeyre"><span class="belop">Regningsarbeid</span><small class="tall">Overslag 120 000 kr</small></span><button class="lenke hoeyre" aria-label="Endre V3">Endre</button></div>
-        <div class="aapen-post" data-vis="V4o">
+        <div class="post" data-skjul="V3o"><span class="nr">V3</span><span class="hva"><b>KOE-021</b> P1 Forsterket fundament<small>Krav i brev 8 · svar ikke registrert</small></span><span class="hoeyre">Regningsarbeid<small class="tall">Overslag 140 000 kr</small></span><span class="hoeyre"><span class="belop">Regningsarbeid</span><small class="tall">Overslag 120 000 kr</small></span><a class="lenke hoeyre" href="#regningsarbeid" aria-label="Endre V3">Endre</a></div>
+        <div class="aapen-post" id="opplosning" data-vis="V4o">
           <h3>V4 Rigg og drift, samlet for to krav</h3>
           <div class="etikett"><span>Kravene posten gjelder</span></div>
           <p class="hjelp">Velg flere krav når beløpet ikke kan fordeles på kravene.</p>
           <div class="kravvalg"><span class="kryss paa"></span><span>KOE-017 P2 Rigg og drift <span class="om tall">· krevd 140 000 kr</span></span></div>
           <div class="kravvalg"><span class="kryss"></span><span>KOE-021 P2 Rigg og drift <span class="om tall">· krevd 100 000 kr</span></span></div>
-          <p class="foelge">Kravet KOE-021 P2 står uten post når det tas ut av V4. Kontroller beløpet i V4.</p>
+          <p class="foelge" data-spor="U-26">Kravet KOE-021 P2 står uten post når det tas ut av V4. Kontroller beløpet i V4.</p>
           <div class="etikett"><span>Oppgjørsform</span></div>
           <div class="formkort valgt"><span class="radio paa"></span><span>Fast sum <span class="dempet">punkt 34.2.1</span><small>Ett fast beløp for arbeidet.</small></span></div>
           <div class="formkort"><span class="radio"></span><span>Kontraktens enhetspriser <span class="dempet">punkt 34.3.1</span><small>Arbeidet gjøres opp etter enhetsprisene i kontrakten.</small></span></div>
@@ -425,7 +425,7 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
           <div><button class="lenke leggtil">+ Legg til begrunnelse</button></div>
           <div class="postfot"><button class="knapp">Ferdig</button><button class="lenke">Fjern posten</button></div>
         </div>
-        <div class="post hode" data-skjul="V4o"><span class="nr">V4</span><span class="hva">Rigg og drift, samlet for to krav</span><span></span><span class="hoeyre"><span class="belop tall">180 000 kr</span><small>Fast sum</small></span><button class="lenke hoeyre" aria-label="Endre V4">Endre</button></div>
+        <div class="post hode" data-skjul="V4o"><span class="nr">V4</span><span class="hva">Rigg og drift, samlet for to krav</span><span></span><span class="hoeyre"><span class="belop tall">180 000 kr</span><small>Fast sum</small></span><a class="lenke hoeyre" href="#opplosning" aria-label="Endre V4">Endre</a></div>
         <div class="post del" data-skjul="V4o"><span></span><span class="hva"><b>KOE-017</b> P2<small>Krav i brev 6 · svar ikke registrert</small></span><span class="hoeyre tall">140 000 kr</span><span></span><span></span></div>
         <div class="post del siste" data-skjul="V4o"><span></span><span class="hva"><b>KOE-021</b> P2<small>Krav i brev 8 · svar ikke registrert</small></span><span class="hoeyre tall">100 000 kr</span><span></span><span></span></div>
         <div class="post"><span class="nr"></span><span class="hva">Går ut av kontraktsarbeidet</span><span></span><span class="hoeyre"><span class="belop tall">−40 000 kr</span></span><button class="lenke hoeyre" aria-label="Endre det som går ut av kontraktsarbeidet">Endre</button></div>
@@ -433,7 +433,7 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
       </div>
     </section>
 
-    <section class="seksjon" data-venter="F1 F1s F1b Fny Pf" data-spor="D-3 U-3 U-4">
+    <section class="seksjon" data-venter="F1 F1s F1b Fny Pf" data-spor="D-3 · U-4 · U-27">
       <div class="seksjonshode"><h2>4. Fristforlengelse</h2><span class="hjemmel">punkt 33</span></div>
       <div class="poster">
         <div class="posthode"><span>Post</span><span>Gjelder</span><span class="hoeyre">Krevd</span><span class="hoeyre">Endringsordren</span><span></span></div>
@@ -445,12 +445,12 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
         <div class="kravvalg"><span class="kryss paa"></span><span>KOE-017 <span class="om tall">· krevd 12 dager</span></span></div>
         <div class="kravvalg" data-vis="F1 F1b"><span class="kryss"></span><span>KOE-018 <span class="om tall">· krevd 10 dager · har posten F2</span></span></div>
         <div class="kravvalg" data-vis="F1s"><span class="kryss paa"></span><span>KOE-018 <span class="om tall">· krevd 10 dager · har posten F2</span></span></div>
-        <p class="foelge" data-vis="F1s">F2 gir 6 dager for KOE-018. F2 fjernes hvis kravene samles i F1.</p>
+        <p class="foelge" id="samling" data-vis="F1s" data-spor="U-26">F2 gir 6 dager for KOE-018. F2 fjernes hvis kravene samles i F1.</p>
         <div class="kravvalg"><span class="kryss"></span><span>KOE-021 <span class="om tall">· krevd 10 dager · ingen post</span></span></div>
         <div class="etikett"><span data-vis="F1 F1b">Antall dager fristen forlenges</span><span data-vis="F1s">Antall dager fristen forlenges for kravene samlet</span></div>
         <span class="tallfelt"><input value="8" aria-label="Antall dager"><span>dager</span></span>
-        <div data-vis="F1 F1s"><button class="lenke leggtil">+ Legg til begrunnelse</button></div>
-        <div data-vis="F1b">
+        <div data-vis="F1 F1s" data-spor="U-34"><a class="lenke leggtil" href="#begrunnelse">+ Legg til begrunnelse</a></div>
+        <div id="begrunnelse" data-vis="F1b">
           <div class="etikett"><span>Begrunnelse</span></div>
           <textarea class="felt" rows="3" aria-label="Begrunnelse">Omleggingen av ventilasjonen ligger ikke på kritisk linje før uke 14. Framdriftsplanen rev. 7 viser fire dagers slakk i akse C–F, og byggherren forlenger derfor fristen med 8 dager.</textarea>
           <p class="under-felt"><button class="lenke strek-under">Fjern begrunnelsen</button></p>
@@ -460,12 +460,12 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
       <div class="poster" style="border-top:0">
         <div class="post" data-vis="V1 V2 V4o V3o Fny Pf"><span class="nr">F1</span><span class="hva"><b>KOE-017</b> Fristforlengelse<small>Krav i brev 6 · byggherren har svart i brev 7</small></span><span class="hoeyre tall">12 dager</span><span class="hoeyre"><span class="belop tall">8 dager</span></span><button class="lenke hoeyre" aria-label="Endre F1">Endre</button></div>
         <div class="post"><span class="nr">F2</span><span class="hva"><b>KOE-018</b> Fristforlengelse<small>Krav i brev 6 · byggherren har svart i brev 9</small></span><span class="hoeyre tall">10 dager</span><span class="hoeyre"><span class="belop tall">6 dager</span></span><button class="lenke hoeyre" aria-label="Endre F2">Endre</button></div>
-        <div class="post"><span class="nr"></span><span class="hva"><b>KOE-021</b> Fristforlengelse<small>Krav i brev 8 · svar ikke registrert</small></span><span class="hoeyre tall">10 dager</span><span class="hoeyre ingen">Ingen post</span><a class="lenke hoeyre strek-under" href="#post-uten-krav" data-skjul="Fny" aria-label="Svar på kravet om fristforlengelse i KOE-021">Svar</a><span data-vis="Fny"></span></div>
+        <div class="post" data-spor="U-3 · U-25"><span class="nr"></span><span class="hva"><b>KOE-021</b> Fristforlengelse<small>Krav i brev 8 · svar ikke registrert</small></span><span class="hoeyre tall">10 dager</span><span class="hoeyre ingen">Ingen post</span><a class="lenke hoeyre strek-under" href="#post-uten-krav" data-skjul="Fny" aria-label="Svar på kravet om fristforlengelse i KOE-021">Svar</a><span data-vis="Fny"></span></div>
       </div>
-      <div class="poster" style="border-top:0" data-vis="Pf" data-spor="U-3">
+      <div class="poster" id="post-ferdig" style="border-top:0" data-vis="Pf" data-spor="D-3 · U-35">
         <div class="post"><span class="nr">F3</span><span class="hva">Flytting av hovedtavla i teknisk rom<small>Uten krav fra totalentreprenøren</small></span><span></span><span class="hoeyre"><span class="belop tall">4 dager</span></span><button class="lenke hoeyre" aria-label="Endre F3">Endre</button></div>
       </div>
-      <div class="melding" data-vis="Fny">
+      <div class="melding" id="post-uten-krav" data-vis="Fny" data-spor="U-32">
         <h3>Et krav om fristforlengelse har ingen post</h3>
         <p>Kravet i KOE-021 er på 10 dager. En ny post uten krav svarer ikke på kravet.</p>
         <div class="postfot"><button class="knapp sek">Svar på kravet</button><a class="lenke strek-under" href="#post-ferdig">Lag post uten krav</a></div>
@@ -484,7 +484,7 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
   </div>
 
   <aside class="side">
-    <div class="panel">
+    <div class="panel" data-spor="U-23">
       <div class="panelhode"><span class="stempel">Utkast · ikke sendt</span><span class="steg"><span class="naa"><i>1</i>Skriv brevet</span><span><i>2</i>Kontroller og send</span></span></div>
       <h2>Punktene i brevet</h2>
       <div class="punkt"><h3>1. Endringen</h3><p>Teknisk rom flyttes fra plan U1 til plan 2 i akse C–F …</p></div>
@@ -507,7 +507,7 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
       <a class="knapp bred" href="#kontroll">Se brevet før sending</a>
     </div>
 
-    <div class="stoettekort" data-spor="U-3" data-vis="F1 F1s F1b">
+    <div class="stoettekort" data-spor="U-24" data-vis="F1 F1s F1b">
       <h2>Kravet og svaret</h2>
       <dl>
         <dt>Krav om fristforlengelse i KOE-017, <a href="#utkast">brev 6</a></dt><dd class="tall">12 dager</dd>
@@ -586,7 +586,7 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
       <div class="punkt"><h3>4. Fristforlengelse</h3><div class="linje"><span>F1</span><span class="tall">15 dager</span></div></div>
       <a class="knapp bred" href="#kontroll">Se brevene før sending</a>
     </div>
-    <div class="stoettekort"><h2>Sendes sammen med</h2><p>Svar på påberopelsen i KOE-017: byggherren er enig i at forholdet er en endring. <a href="#en-sak">Endre svaret</a></p></div>
+    <div class="stoettekort" data-spor="D-1"><h2>Sendes sammen med</h2><p>Svar på påberopelsen i KOE-017: byggherren er enig i at forholdet er en endring. <a href="#en-sak">Endre svaret</a></p></div>
   </aside>
 </div>
 </main>
@@ -600,7 +600,7 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
     <p class="under-h1">Til totalentreprenøren, Veidekke Entreprenør AS</p>
     <p class="brevhode-foldet">▸ Brev 1 til totalentreprenøren</p>
 
-    <section class="seksjon" data-spor="D-2 D-3">
+    <section class="seksjon" data-spor="D-2">
       <div class="seksjonshode"><h2>Sakene endringsordren omfatter</h2><span class="hjemmel">Valgfri</span></div>
       <p class="stoette">Endringsordren omfatter ingen KOE-saker.</p>
       <button class="lenke leggtil">+ Legg til sak</button>
@@ -621,7 +621,7 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
       <span class="valgkort"><span class="radio"></span>Ja</span><span class="valgkort valgt"><span class="radio"></span>Nei</span>
     </section>
 
-    <section class="seksjon venter" data-spor="D-3">
+    <section class="seksjon venter" data-spor="D-3 · U-35">
       <div class="seksjonshode"><h2>3. Vederlagsjustering</h2><span class="hjemmel">punkt 34</span></div>
       <div class="poster">
         <div class="posthode egen"><span>Post</span><span>Gjelder</span><span class="hoeyre">Endringsordren</span><span></span></div>
@@ -636,7 +636,7 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
         <div class="formkort"><span class="radio"></span><span>Kontraktens enhetspriser <span class="dempet">punkt 34.3.1</span><small>Arbeidet gjøres opp etter enhetsprisene i kontrakten.</small></span></div>
         <div class="formkort"><span class="radio"></span><span>Justerte enhetspriser <span class="dempet">punkt 34.3.2</span><small>Enhetsprisene i kontrakten justeres for avviket.</small></span></div>
         <div class="formkort valgt"><span class="radio paa"></span><span>Regningsarbeid <span class="dempet">punkt 34.4</span><small>Arbeidet gjøres opp etter kostnadene, med påslag.</small></span></div>
-        <div data-vis="Ua">
+        <div data-vis="Ua" data-spor="D-10 · U-31">
           <div class="topar">
             <div><div class="etikett"><span>Anslag for fullmakten</span></div>
             <p class="hjelp">Anslaget står ikke i brevet. Godkjenneren ser det, og fullmakten regnes av det.</p>
@@ -647,7 +647,7 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
           <p class="under-felt"><button class="lenke strek-under">Gi totalentreprenøren et overslag</button></p>
           <p class="under-felt"><a class="lenke strek-under" href="#uten-anslag">Kostnaden kan ikke anslås</a></p>
         </div>
-        <div data-vis="Ub">
+        <div id="uten-anslag" data-vis="Ub">
           <div class="etikett"><span>Anslag for fullmakten</span></div>
           <p>Kostnaden er ikke anslått. Godkjenneren må ha ubegrenset fullmakt.</p>
           <p class="under-felt"><a class="lenke strek-under" href="#uten-sak">Oppgi et anslag</a></p>
@@ -709,7 +709,7 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
       <p>Endringen har konsekvenser for annet enn SHA og kvalitet.</p>
       <p>Ventilasjonen må innreguleres på nytt etter omleggingen. Innreguleringen gjøres før overtakelsen av hall 1.</p>
       <h2>3. Vederlagsjustering (punkt 34)</h2>
-      <table>
+      <table data-spor="U-33">
         <tr><th>Post</th><th>Gjelder</th><th class="t">Vederlagsjustering</th></tr>
         <tr><td>V1</td><td>Omlegging av ventilasjon<small>KOE-017 P1, brev K201-KOE-017-06</small></td><td class="t">650 000 kr</td></tr>
         <tr><td>V2</td><td>Brannisolering av stålsøyler<small>KOE-018 P1, brev K201-KOE-018-06</small></td><td class="t">300 000 kr</td></tr>
@@ -724,10 +724,10 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
         <tr><th>Post</th><th>Gjelder</th><th class="t">Fristforlengelse</th></tr>
         <tr><td>F1</td><td>KOE-017<small>brev K201-KOE-017-06</small></td><td class="t">8 dager</td></tr>
         <tr><td>F2</td><td>KOE-018<small>brev K201-KOE-018-06</small></td><td class="t">6 dager</td></tr>
-        <tr data-vis="Kp" data-spor="U-3"><td>F3</td><td>Flytting av hovedtavla i teknisk rom</td><td class="t">4 dager</td></tr>
+        <tr id="kontroll-uten-krav" data-vis="Kp" data-spor="D-3"><td>F3</td><td>Flytting av hovedtavla i teknisk rom</td><td class="t">4 dager</td></tr>
       </table>
       <p style="margin-top:14px"><b>F1 KOE-017</b></p>
-      <p class="ledetekst">Begrunnelse</p>
+      <p class="ledetekst" data-spor="U-34">Begrunnelse</p>
       <p>Omleggingen av ventilasjonen ligger ikke på kritisk linje før uke 14. Framdriftsplanen rev. 7 viser fire dagers slakk i akse C–F, og byggherren forlenger derfor fristen med 8 dager.</p>
       <h2>Vedlegg</h2>
       <p>1. Tegning A-210 rev. D, teknisk rom</p>
@@ -743,7 +743,7 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
         <p data-vis="G"><b>Til godkjenning.</b> Lagt fram av Kari Lund, prosjektleder, 16. desember 2026.</p>
       </div>
       <div><dl><dt>Mottaker</dt><dd>Veidekke Entreprenør AS</dd><dt>Omfatter</dt><dd>KOE-017, KOE-018 og KOE-021</dd></dl></div>
-      <div data-spor="U-6 D-5">
+      <div data-spor="U-6 · D-5 · D-10">
         <div data-skjul="G">
           <div class="etikett" style="margin-top:0"><span>Godkjenner</span></div>
           <div class="felt" data-vis="K Kp" style="display:flex;justify-content:space-between;align-items:center"><span>Ola Berg, prosjektsjef</span><span aria-hidden="true">⌄</span></div>
@@ -765,10 +765,10 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
           <dt>Fristforlengelse</dt><dd class="tall">4 500 000 kr</dd>
           <dd class="om">25 hverdager à 180 000 kr: F1, F2, F3 og kravet uten post i KOE-021.</dd>
         </dl></div>
-        <p data-vis="Ku" style="margin-top:8px">Kostnaden for V3 er ikke anslått. Godkjenneren må ha ubegrenset fullmakt.</p>
+        <p id="kontroll-ubegrenset" data-vis="Ku" style="margin-top:8px">Kostnaden for V3 er ikke anslått. Godkjenneren må ha ubegrenset fullmakt.</p>
       </div>
       <div><h3>Punktene i brevet</h3><p>1. Endringen<br>2. Konsekvenser<br>3. Vederlagsjustering<br>4. Fristforlengelse</p></div>
-      <div data-spor="U-5">
+      <div data-spor="U-5 · U-28 · D-4">
         <h3><span data-skjul="G">Når du sender</span><span data-vis="G">Når du godkjenner</span></h3>
         <div class="naar fare">
           <p data-skjul="G">KOE-017, KOE-018 og KOE-021 lukkes når endringsordren er godkjent og sendt. Det kan ikke gjøres om.</p>
@@ -777,20 +777,20 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
         </div>
         <div class="naar">
           <p>Totalentreprenøren har sendt et nytt krav om fristforlengelse i KOE-017 i brev 9. F1 svarer på kravet i brev 6. <a href="#kontroll">Les brev 9</a></p>
-          <p><span data-skjul="Kp">V1, V3, V4, F1 og F2</span><span data-vis="Kp">V1, V3, V4, F1, F2 og F3</span> er byggherrens tilbud. Partene har ikke registrert enighet om dem.</p>
+          <p data-spor="D-6"><span data-skjul="Kp">V1, V3, V4, F1 og F2</span><span data-vis="Kp">V1, V3, V4, F1, F2 og F3</span> er byggherrens tilbud. Partene har ikke registrert enighet om dem.</p>
           <p data-skjul="G">Totalentreprenøren mottar brevet når godkjenneren har godkjent det.</p>
         </div>
       </div>
       <div class="send">
-        <div class="feil" data-vis="Km" role="alert">
+        <div class="feil" id="mangler" data-vis="Km" role="alert" data-spor="U-29">
           <h3>Brevet ble ikke sendt til godkjenning</h3>
           <ul><li><a href="#mangler">Velg godkjenneren.</a></li><li><a href="#mangler">Bekreft at du har kontrollert brevet og sakene som lukkes.</a></li></ul>
         </div>
         <div data-skjul="G">
-          <div class="bekreft"><span class="kryss"></span>Jeg har kontrollert brevet og sakene som lukkes</div>
+          <div class="bekreft" data-spor="U-29"><span class="kryss"></span>Jeg har kontrollert brevet og sakene som lukkes</div>
           <a class="knapp bred" href="#mangler">Send til godkjenning</a>
         </div>
-        <div data-vis="G">
+        <div id="godkjenning" data-vis="G" data-spor="U-30">
           <div class="bekreft"><span class="kryss"></span>Jeg har fullmakt til å godkjenne endringsordren</div>
           <div class="bekreft"><span class="kryss"></span>Overslaget for V3 er et forsvarlig grunnlag for beregningen av fullmakten</div>
           <div class="postfot" style="margin-top:0;justify-content:flex-start"><a class="knapp" href="#godkjenning">Godkjenn og send</a><a class="knapp sek" href="#godkjenning">Send tilbake</a></div>
@@ -826,8 +826,8 @@ body.spor [data-spor]::before { content: attr(data-spor); display: block; width:
   }
   addEventListener('hashchange', vis);
   vis();
-  const bryter = document.querySelector('.sporbryter');
-  bryter.addEventListener('click', () => bryter.setAttribute('aria-pressed', String(document.body.classList.toggle('spor'))));
+  const bryter = document.querySelector('.sporbryter input');
+  bryter.addEventListener('change', () => document.body.classList.toggle('spor', bryter.checked));
 </script>
 </body>
 </html>
