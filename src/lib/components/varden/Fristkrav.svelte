@@ -622,6 +622,10 @@
   }
 </script>
 
+{#snippet datoene()}
+  {#if varselrader.length}<Datorader rader={varselrader} />{/if}
+{/snippet}
+
 {#snippet varselUtenfor()}
   <div class="innrykk">
     <Korrespondansen
@@ -648,7 +652,6 @@
   p: Fristpostvalg,
   navn: 'nummer' | 'navn' | 'dager',
   etikett: string,
-  hjelp: string | null,
   etter: string | null = null,
   nyDato: string | null | undefined = undefined,
   gjeldende: string | null = null
@@ -658,7 +661,6 @@
   <Linjefelt
     id={fid}
     {etikett}
-    {hjelp}
     enhet={navn === 'dager' ? 'dager' : undefined}
     bredde={navn === 'navn' ? 'tekst' : navn === 'nummer' ? 'kort' : 'tall'}
     inputmode={navn === 'dager' ? 'numeric' : undefined}
@@ -727,14 +729,13 @@
       {/if}
       {#if p.frist === 'annen'}
         <p class="dempet">{FRISTKRAV.ikkeRegistrertHjelp}</p>
-        {@render felt(p, 'nummer', FRISTKRAV.nummerEtikett, null)}
-        {@render felt(p, 'navn', FRISTKRAV.navnEtikett, null)}
+        {@render felt(p, 'nummer', FRISTKRAV.nummerEtikett)}
+        {@render felt(p, 'navn', FRISTKRAV.navnEtikett)}
       {/if}
       {@render felt(
         p,
         'dager',
         FRISTKRAV.dagerEtikett,
-        null,
         FRISTKRAV.delAvArbeidene,
         nyDato ? FRISTKRAV.nyDato(nyDato, d?.dagmulktbelagt ?? false) : null,
         gjeldendeLinje && ((typeof p.frist === 'number' && g) || p.frist === 'annen')
@@ -944,7 +945,7 @@
       hjemmel={['33.4']}
     >
       {#if varsel}<p class="dempet">{FRISTKRAV.varselAleneHjelp}</p>{/if}
-      {#if varselrader.length}<Datorader rader={varselrader} />{/if}
+      {#if varsel || varselbrev}{@render datoene()}{/if}
       {#if varsel}
         {#if kanSende && kanRegistrere}
           <Valg
@@ -972,6 +973,7 @@
       {:else if utenfor}
         <p class="status">{FRISTKRAV.gittFoer}.</p>
         <p class="dempet">{FRISTKRAV.gittFoerHjelp}</p>
+        {@render datoene()}
         {@render varselUtenfor()}
         <div>
           <Knapp variant="lenke" iFlukt onclick={() => (v.utenfor = null)}
@@ -980,6 +982,7 @@
         </div>
       {:else}
         <p class="status">{FRISTKRAV.kravetErVarselet}</p>
+        {@render datoene()}
         <p class="virkning">{KRAVSKJEMA.virkningVarselet}</p>
         <div>
           <Knapp variant="lenke" iFlukt onclick={() => (v.utenfor = tomKorrespondanse())}
