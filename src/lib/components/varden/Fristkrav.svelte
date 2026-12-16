@@ -946,7 +946,6 @@
       aktiv={ventendePunkt === '33.4'}
       hjemmel={['33.4']}
     >
-      {#if varsel}<p class="dempet">{FRISTKRAV.varselAleneHjelp}</p>{/if}
       {#if varsel || varselbrev}{@render datoene()}{/if}
       {#if varsel}
         {#if kanSende && kanRegistrere}
@@ -965,7 +964,11 @@
             stablet
           />
         {/if}
-        {#if utenfor}{@render varselUtenfor()}{/if}
+        {#if utenfor}
+          {@render varselUtenfor()}
+        {:else}
+          <p class="virkning">{KRAVSKJEMA.virkningVarselet}</p>
+        {/if}
       {:else if varselbrev}
         {#if kanRette && varselId}
           <Knapp variant="lenke" iFlukt onclick={() => onrett?.(varselId)}

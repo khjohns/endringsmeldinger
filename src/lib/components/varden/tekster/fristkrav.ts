@@ -21,9 +21,6 @@ export const FRISTKRAV = haerdet({
   // 1. Varselet.
   varselTittel: 'Varselet om fristforlengelse',
   kravetErVarselet: 'Gis i dette brevet.',
-  // U-13: varselet alene, uten dager (VS-U15).
-  varselAleneHjelp:
-    'Kravet på fristforlengelse tapes hvis varselet kommer for sent. Totalentreprenøren skal angi og begrunne antall dager uten ugrunnet opphold etter å ha fått grunnlag for å beregne omfanget (punkt 33.6.1).',
   hvordanVarsler: 'Hvordan varsler du?',
   varselmaate: {
     send: 'Send varselet nå',
