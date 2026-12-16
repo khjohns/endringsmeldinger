@@ -67,10 +67,11 @@ export const SKJEMA = haerdet({
       : `Kravet om vederlagsjustering ble sendt ${dato(d)} (${brevref(b)}).`,
   avstand: (dager: number) =>
     `${dager} kalenderdager fra datoen totalentreprenøren oppgir til kravet ble sendt.`,
-  // Varselet etter punkt 34.1.2 og 34.1.3 annet ledd i svaret på vederlagskravet: vilkåret i
-  // spørsmålet og virkningen i svaret (#3016).
+  // Varselet etter punkt 34.1.2 og 34.1.3 annet ledd i svaret på vederlagskravet, og etter punkt
+  // 33.4 i svaret på fristkravet: vilkåret i spørsmålet og virkningen i svaret (#3016, #3018).
   varsletUtenOpphold: 'Ble det varslet uten ugrunnet opphold?',
   ja: 'Ja',
+  nei: 'Nei',
   neiKravetTapt: 'Nei, kravet er tapt',
   neiUtgifteneTapt: 'Nei, påløpte utgifter er tapt',
   manglerUtenOpphold: 'Velg om varselet ble gitt uten ugrunnet opphold.',
@@ -318,15 +319,17 @@ export const FRISTSVAR = haerdet({
   begrunnelseIkkeSvar: 'Begrunnelsen er ikke et svar',
   begrunnelseIkkeSvarForklaring: (b: Brevref | null) =>
     `Totalentreprenørens begrunnelse${b ? ` i ${brevref(b)}` : ''} er ikke et svar på forespørselen etter punkt 33.6.2 annet ledd.`,
-  // KA-U81: spørsmålet og valgene nevner begge vilkårene.
+  // VS-U88, designdelen: «hindret av forholdet» nevner hindringen og årsaken (#3018).
   hindringTittel: 'Hindringen',
-  hindringSpoersmaal:
-    'Legger du til grunn at fremdriften er hindret, og at hindringen skyldes forholdet?',
-  hindret: 'Ja, fremdriften er hindret, og hindringen skyldes forholdet',
-  ikkeHindret: 'Nei, fremdriften er ikke hindret, eller hindringen skyldes ikke forholdet',
+  hindringSpoersmaal: 'Er fremdriften hindret av forholdet?',
   hindringHjelp:
     'Svaret gjelder hele kravet. Mener du at fremdriften ikke er hindret for én av fristene, avslår du dagene for den fristen og begrunner det.',
-  spesifiseringSpoersmaal: 'Ble kravet spesifisert i tide?',
+  // Vilkåret i spørsmålet og virkningen i svaret (#3018).
+  spesifiseringSpoersmaal: 'Ble kravet spesifisert uten ugrunnet opphold?',
+  neiDageneBegrenses: 'Nei, dagene begrenses',
+  // Svaret i panelet «Punktene i brevet» før brevet kan lages, uendret i #3018.
+  hindret: 'Ja, fremdriften er hindret, og hindringen skyldes forholdet',
+  ikkeHindret: 'Nei, fremdriften er ikke hindret, eller hindringen skyldes ikke forholdet',
   spesifisertITide: 'Spesifisert i tide',
   spesifisertForSent: 'Spesifisert for sent',
   dagerTittel: 'Fristforlengelse',
@@ -347,22 +350,21 @@ export const FRISTSVAR = haerdet({
       : `Høyst ${dager(grense)}. Det er dagene du godkjenner.`,
   dagerSpoersmaal: 'Hvor mange av dagene godkjenner du?',
   // U-14: når du gjør gjeldende at kravet ble spesifisert for sent.
-  dagerSpoersmaalITide: 'Dagene du godkjenner hvis kravet ble spesifisert i tide',
+  dagerSpoersmaalITide: 'Dagene du godkjenner hvis kravet ble spesifisert uten ugrunnet opphold',
   maatteForstaaLinje: (n: number) => `${dager(n)} du måtte forstå`,
   maatteForstaaPerFrist: (linjer: string[]) => `: ${opplistet(linjer)}`,
-  alle: (krevd: number) => (krevd === 1 ? 'Den ene dagen' : `Alle ${krevd} dagene`),
-  deler: 'Delvis',
-  avslaatt: 'Avslått',
+  // Knapperaden for dagene (#3018). Leselinja og brevet har egne ord.
+  alle: 'Alle',
+  noen: 'Noen',
+  ingen: 'Ingen',
   deldagerEtikett: 'Godkjente dager',
-  deldagerHjelp: 'Valget oppdateres når du skriver antall dager.',
   innsigelsenForesporsel:
     'innsigelsen om at svaret på forespørselen etter punkt 33.6.2 kom for sent',
   standpunktetHindring: 'standpunktet ditt om at fremdriften ikke er hindret av forholdet',
   innsigelsenSpesifisering: 'innsigelsen om at kravet ble spesifisert for sent',
-  manglerVarsel: 'Velg om varselet kom i tide.',
   manglerForesporsel: 'Velg om svaret på forespørselen kom i tide.',
-  manglerHindring: 'Velg om du legger til grunn at fremdriften er hindret av forholdet.',
-  manglerSpesifisering: 'Velg om kravet ble spesifisert i tide.',
+  manglerHindring: 'Velg om fremdriften er hindret av forholdet.',
+  manglerSpesifisering: 'Velg om kravet ble spesifisert uten ugrunnet opphold.',
   manglerDager: 'Velg hvor mange av dagene du godkjenner.',
   manglerDeldager: 'Skriv et helt antall dager.',
   ugyldigeDeldager: 'Skriv et positivt helt antall dager.',

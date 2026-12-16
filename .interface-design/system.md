@@ -381,13 +381,13 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   (#1492). Unntaket er to korte svar som speiler hverandre, som «Ja» og «Nei» eller
   «Kom i tide» og «Kom for sent». De står ved siden av hverandre. Lange svar, og svar
   med en forklaring per svar, står alltid under hverandre. «Ja» står før «Nei»
-  (oppdragsgiver 17.11, #2163). I svaret på vederlagskravet står to eller tre korte
-  svar i en knapperad (under), også tre svar (oppdragsgiver 16.12, #3016).
+  (oppdragsgiver 17.11, #2163). I svaret på vederlagskravet og fristkravet står to eller tre
+  korte svar i en knapperad (under), også tre svar (oppdragsgiver 16.12, #3016, #3018).
 - **Knapperaden** (`varden/Knapperad.svelte`, variant A i skissen
   [vederlagssvar-knapper.html](../docs/design/prototyper/vederlagssvar-knapper.html),
   oppdragsgiver 16.12, #3016) er for to eller tre korte svar som utelukker hverandre, uten
   forklaring per svar: «Ja» og «Nei, kravet er tapt», «Fast sum», «Enhetspriser» og
-  «Regningsarbeid», «Hele», «Deler» og «Ingenting». Et svar med mer enn en kort
+  «Regningsarbeid», «Hele», «Deler» og «Ingenting», og «Alle», «Noen» og «Ingen». Et svar med mer enn en kort
   tilføyelse, et svar med komma inne i en lang setning eller en forklaring per svar
   står som kort under hverandre. Raden er et spor i `--knapperad-spor` med kant i
   `--control-border-color`, og det valgte svaret er en brikke i `--surface` med kant i
@@ -402,7 +402,8 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   overskrift, og navnet skjermleseren leser har posten det gjelder.
 - **Formen på et valg følger hva svaret betyr** (oppdragsgiver 17.11, #2163):
   - Har begge svarene virkning, og skal skjemaet ikke svare for parten, er valget radioknapper
-    uten forhåndsvalg. Et eksempel er «Kom varselet i tide?» i byggherrens svar på fristkravet.
+    uten forhåndsvalg. Et eksempel er «Ble det varslet uten ugrunnet opphold?» i byggherrens svar
+    på fristkravet.
   - Finnes det et normalsvar, er valget en setning med en lenke til unntaket (se «Normalsvaret
     er en setning, unntaket en lenke»).
   - Én bekreftelse er en avkrysning, som «Jeg har kontrollert brevet».
@@ -427,11 +428,11 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   den rolige tilstanden er den som vises mest. Prototypen er
   [vederlagskrav-te-v3.html](../docs/design/prototyper/vederlagskrav-te-v3.html).
 - **Henvisningen til NS 8407 står dempet ved overskriften** til et punkt i svaret på
-  vederlagskravet, til høyre på linja som «pkt. 34.1.2», og ikke i overskriften, i
+  vederlagskravet og fristkravet (#3018), til høyre på linja som «pkt. 34.1.2», og ikke i overskriften, i
   spørsmålet om oppgjørsformen eller i svarene (`Hjemmel` i `Spoersmaal`, oppdragsgiver
   16.12, #3016). Skjermleseren leser den med overskriften. Brevet og panelet «Punktene i
   brevet» har henvisningen i overskriften som før.
-- **Datoene ved varselet står som rader** i svaret på vederlagskravet: navnet, datoen og
+- **Datoene ved varselet står som rader** i svaret på vederlagskravet og fristkravet (#3018): navnet, datoen og
   kilden, og til slutt tiden brukt i kalenderdager (`varden/Datorader.svelte`, oppdragsgiver
   16.12, #3016). At datoen er oppgitt av totalentreprenøren, eller rettet i et brev, står i
   kilden. De andre svarskjemaene har datoene som setninger til de er gjennomgått.
@@ -439,7 +440,8 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   standpunkt på seksjonsnivå, som «Kom i tide» og «Kom for sent». Inne i et åpent element er
   valget radio og tekst, og bare det valgte svaret får flaten `--surface-selected`. Et valg med
   én forklaring per alternativ står som kort under hverandre. Korte svar i svaret på
-  vederlagskravet står i knapperaden, også i en åpen kravpost (#3016).
+  vederlagskravet og fristkravet står i knapperaden, også i en åpen kravpost eller frist (#3016,
+  #3018).
 - **Normalsvaret er en setning, unntaket en lenke** (#1663). Et spørsmål
   med et klart normalsvar stilles ikke som en radiogruppe. Setningen sier normalsvaret med
   hjemmelen, og en lenke åpner unntaket. Det første tilfellet er varslene etter punkt 34.3.3 og

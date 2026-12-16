@@ -1638,9 +1638,9 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.getByRole('radio', { name: 'Et svar' }).check();
       await bh.getByRole('button', { name: 'Gå videre' }).click();
       await bh.getByRole('radio', { name: 'Svaret sier ikke noe om varselet' }).check({ timeout: 30_000 });
-      await bh.getByRole('radio', { name: /^Ja, fremdriften er hindret/ }).check();
+      await bh.getByRole('group', { name: 'Er fremdriften hindret av forholdet?' }).getByRole('radio', { name: 'Ja' }).check();
       await bh.getByRole('radio', { name: 'Svaret sier ikke noe om spesifiseringen' }).check();
-      await bh.getByRole('radio', { name: 'Alle 20 dagene' }).check();
+      await bh.getByRole('radio', { name: 'Alle', exact: true }).check();
       await bh.screenshot({ path: `${ut}/svar-tier-frist-bh.png`, fullPage: true });
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/svar-tier-frist-bh-390.png`, fullPage: true });
@@ -1930,11 +1930,18 @@ export const TESTSAKER: Record<string, Testsak> = {
       const svaret = bh.getByRole('button', { name: 'Svar på kravet' });
       await svaret.waitFor({ timeout: 30_000 });
       await svaret.click();
-      await bh.getByRole('radio', { name: 'Kom i tide', exact: true }).check();
-      await bh.getByRole('radio', { name: 'Spesifisert i tide' }).check();
-      await bh
-        .getByRole('radio', { name: 'Ja, fremdriften er hindret, og hindringen skyldes forholdet' })
-        .check();
+      // Knapperadene har «Ja» og «Nei …», så svaret finnes i spørsmålet (#3018).
+      const iSpoersmaalet = (name: string) => bh.getByRole('group', { name });
+      await iSpoersmaalet('Ble det varslet uten ugrunnet opphold?').getByRole('radio', { name: 'Ja' }).check();
+      await iSpoersmaalet('Ble kravet spesifisert uten ugrunnet opphold?').getByRole('radio', { name: 'Ja' }).check();
+      const hindringen = iSpoersmaalet('Er fremdriften hindret av forholdet?');
+      // Overskriftene i skjemaet har ikke brevets nummer (LV-U89, svar A i #2719).
+      const hindringenSomNr = (nr: number) =>
+        bh.waitForFunction(
+          (i) => document.querySelectorAll('h3[id*="-sp-"]')[i]?.textContent?.trim() === 'Hindringen',
+          nr - 1
+        );
+      await hindringen.getByRole('radio', { name: 'Ja' }).check();
       await bh.getByRole('textbox', { name: 'Godkjente dager' }).fill('20');
       const titlene = () =>
         bh
@@ -1943,12 +1950,12 @@ export const TESTSAKER: Record<string, Testsak> = {
           .then((t: string[]) => t.map((x) => x.trim().replace(/\s+/g, ' ')));
       console.log(`BH  seksjonene med hindringen uten lag: ${JSON.stringify(await titlene())}`);
       await bh.screenshot({ path: `${ut}/fristsvar-rekkefoelgen-foer.png`, fullPage: true });
-      const nei = bh.getByRole('radio', { name: /^Nei, fremdriften er ikke hindret/ });
+      const nei = hindringen.getByRole('radio', { name: 'Nei' });
       await nei.scrollIntoViewIfNeeded();
       const foer = (await nei.boundingBox())!.y;
       await nei.focus();
       await bh.keyboard.press('Space');
-      await bh.locator('h3[id*="-sp-"]').filter({ hasText: /^\s*3\.\s+Hindringen/ }).waitFor();
+      await hindringenSomNr(3);
       const etter = (await nei.boundingBox())!.y;
       const fokus = await nei.evaluate((el: Element) => el === document.activeElement);
       console.log(
@@ -1959,15 +1966,15 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.screenshot({ path: `${ut}/fristsvar-rekkefoelgen-etter.png` });
       // Med piltasten flytter seksjonen seg tilbake, og fokuset følger valget som er krysset av.
       await bh.keyboard.press('ArrowUp');
-      await bh.locator('h3[id*="-sp-"]').filter({ hasText: /^\s*2\.\s+Hindringen/ }).waitFor();
-      const ja = bh.getByRole('radio', { name: /^Ja, fremdriften er hindret/ });
+      await hindringenSomNr(2);
+      const ja = hindringen.getByRole('radio', { name: 'Ja' });
       const fokusJa = await ja.evaluate(
         (el: Element) => el === document.activeElement && (el as HTMLInputElement).checked
       );
       console.log(`BH  etter piltasten: ${JSON.stringify(await titlene())}, fokus på «Ja»: ${fokusJa}`);
       if (!fokusJa) throw new Error('Fokuset fulgte ikke valget med piltasten');
       await bh.keyboard.press('ArrowDown');
-      await bh.locator('h3[id*="-sp-"]').filter({ hasText: /^\s*3\.\s+Hindringen/ }).waitFor();
+      await hindringenSomNr(3);
       await bh.screenshot({ path: `${ut}/fristsvar-rekkefoelgen-etter-hel.png`, fullPage: true });
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/fristsvar-rekkefoelgen-390.png`, fullPage: true });

@@ -164,6 +164,28 @@ const VARDEN = [
     ),
   },
   {
+    // Knapperadene for varselet, hindringen, spesifiseringen og dagene i fristsvaret (#3018).
+    navn: 'Varden: fristsvaret med knapperadene (BF-45, #3018)',
+    vei: iVarden(
+      'bh-har-mottatt-kravet',
+      async (page) => {
+        await page.getByRole('button', { name: 'Svar på kravet', exact: true }).click();
+        const spoersmaal = (name) => page.getByRole('group', { name });
+        await spoersmaal('Ble det varslet uten ugrunnet opphold?')
+          .getByRole('radio', { name: 'Nei, kravet er tapt' })
+          .check();
+        await spoersmaal('Er fremdriften hindret av forholdet?')
+          .getByRole('radio', { name: 'Ja' })
+          .check();
+        await spoersmaal('Ble kravet spesifisert uten ugrunnet opphold?')
+          .getByRole('radio', { name: 'Nei, dagene begrenses' })
+          .check();
+        await page.getByRole('radio', { name: 'Noen', exact: true }).first().check();
+      },
+      'BF-45'
+    ),
+  },
+  {
     navn: 'Varden: akseptbrevet før sending',
     vei: iVarden('te-har-mottatt-svaret', (page) =>
       page.getByRole('button', { name: /^Godta svaret/ }).click()
