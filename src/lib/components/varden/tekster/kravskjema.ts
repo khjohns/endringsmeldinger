@@ -154,6 +154,8 @@ export const KRAVSKJEMA = haerdet({
   datorader: {
     klarOver: 'Klar over forholdet',
     varslet: 'Varslet',
+    // Datoen heter etter det som skjer: varselet er ikke sendt før brevet sendes (språkfila).
+    varsles: 'Varsles',
     tidBrukt: 'Tid brukt',
     kalenderdager: (n: number) => `${n} kalenderdager`,
   },

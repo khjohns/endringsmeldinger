@@ -157,7 +157,7 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     expect(within(rad).getAllByText('Gis i dette brevet.')).toHaveLength(1);
     const datoene = within(rad.querySelector('dl')!);
     expect(datoene.getByText('Klar over forholdet')).toBeTruthy();
-    expect(datoene.getByText('Varslet')).toBeTruthy();
+    expect(datoene.getByText('Varsles').nextElementSibling).toHaveTextContent(/^\d+\. \w+ \d{4}$/);
     expect(datoene.getByText('Tid brukt').nextElementSibling).toHaveTextContent(
       /^\d+ kalenderdager$/
     );

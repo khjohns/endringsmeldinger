@@ -1238,7 +1238,7 @@
                       verdi: dato(klarOver.dato),
                     },
                     {
-                      navn: KRAVSKJEMA.datorader.varslet,
+                      navn: lagtTil ? KRAVSKJEMA.datorader.varslet : KRAVSKJEMA.datorader.varsles,
                       verdi: dato(sendesDato),
                     },
                     {
