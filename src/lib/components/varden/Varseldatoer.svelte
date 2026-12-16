@@ -38,7 +38,7 @@
      * dagen, som kjernen leser svaret med (OV-U98, punkt 8 i MM-U59).
      */
     svaretSendt?: string | null;
-    /** Datoene som rader med navn, dato og kilde, i svaret på vederlagskravet (#3016). */
+    /** Datoene som rader med navn, dato og kilde, i svaret på vederlagskravet og fristkravet. */
     rader?: boolean;
     /** Radene over datoen for varselet, som datoen totalentreprenøren oppgir etter § 34.1.3. */
     foerst?: readonly Datorad[];
@@ -105,6 +105,9 @@
       ];
     }
     const { kravbrevet, klarOver, kravetRettet, varseletRettet, kravSendt } = kravet;
+    // Med en egen rettet dato for varselet, og i fristen, måles tiden til kravet, som i linja
+    // «… til kravet ble sendt» (#3018).
+    const tilKravet = Boolean(varseletRettet) || spor === 'frist';
     return [
       ...foerst,
       ...(klarOver
@@ -126,15 +129,14 @@
           ]
         : []),
       {
-        navn: varseletRettet ? R.kravetSendt : R.varslet,
+        navn: tilKravet ? R.kravetSendt : R.varslet,
         verdi: dato(kravSendt ?? kravbrevet.registrert),
         kilde: kravetRettet ? R.rettetI(kravetRettet.brev) : brevref(kravbrevet),
       },
       ...(klarOver && kravSendt
         ? [
             {
-              // Med en egen rettet dato for varselet måles tiden til kravet, ikke til varselet.
-              navn: varseletRettet ? R.tidTilKravet : R.tidBrukt,
+              navn: tilKravet ? R.tidTilKravet : R.tidBrukt,
               verdi: R.kalenderdager(kalenderdager(klarOver.dato, kravSendt)),
               sum: true,
             },

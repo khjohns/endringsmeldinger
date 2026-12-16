@@ -367,8 +367,13 @@ describe('demoruta for brukerforløpet BF-46', () => {
     expect(
       screen.getByText(/^Du har gjort gjeldende i brev.4 at varselet kom for sent/).textContent
     ).toMatch(/Svaret gjentar innsigelsen\.$/);
-    expect(screen.getByRole('radio', { name: 'Spesifisert for sent' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: /^Ja, fremdriften er hindret/ })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Nei, dagene begrenses' })).toBeChecked();
+    expect(
+      within(screen.getByRole('group', { name: 'Er fremdriften hindret av forholdet?' })).getByRole(
+        'radio',
+        { name: 'Ja' }
+      )
+    ).toBeChecked();
   });
 
   it('kontrollsak: BF-01 åpner i forholdet når svaret på påberopelsen er siste brev', async () => {

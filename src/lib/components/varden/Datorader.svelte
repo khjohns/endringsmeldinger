@@ -1,6 +1,7 @@
 <!--
-  Datoene ved spørsmålet om varselet i svaret på vederlagskravet, som rader med navn, dato og
-  kilde, og summen i kalenderdager (`system.md`, «Datoene ved varselet står som rader», #3016).
+  Datoene ved spørsmålet om varselet i svaret på vederlagskravet og fristkravet, som rader med
+  navn, dato og kilde, og summen i kalenderdager (`system.md`, «Datoene ved varselet står som
+  rader», #3016, #3018).
   Byggherren vurderer selv om varselet kom i tide.
 -->
 <script lang="ts" module>
