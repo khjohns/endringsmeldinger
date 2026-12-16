@@ -22411,9 +22411,9 @@ Stilt 15.12 til oppdragsgiver som spørsmål 1 i [spørsmålsfila](../vedlegg/en
 valgt = "B"
 svar = '''
 Oppdragsgiver 15.12, ordrett: «Legger ved hele Astras svar, da jeg er enig i det den skriver». Svaret oppdragsgiver sluttet seg til, ordrett: «**1: B.**» Om svakheten ved B: «Svakheten Claude identifiserer ved B, ville jeg håndtert gjennom designet. Når byggherren legger til en selvstendig post i et spor med ubesvarte krav, kan skjemaet opplyse om det.» Det siste er design og føres som U-punkt i BF-06.'''
-forhold = [{ art = "endrer", vedtak = "eo-u39" }, { art = "presiserer", vedtak = "ka-u67" }]
+forhold = [{ art = "endrer", vedtak = "eo-u39" }, { art = "presiserer", vedtak = "eo-u39" }, { art = "presiserer", vedtak = "ka-u67" }]
 folge = '''
-Endringen gjelder punkt 22 i EO-U39, og presiseringen punkt 23 og 35 og «Fullmakt og verdi» i beslutningsdelen. Opplysningen i skjemaet når byggherren legger til en post uten krav i et spor med ubesvarte krav, er design og står i BF-06. Bygges i #2999 og #3000.'''
+Endringen gjelder punkt 22 i EO-U39, og presiseringen punkt 23 og 35 og «Fullmakt og verdi» i beslutningsdelen. Andre setning i punkt 54 blir uten innhold. Opplysningen i skjemaet når byggherren legger til en post uten krav i et spor med ubesvarte krav, er design og føres i BF-06. Bygges i #2999 og #3000.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -22444,9 +22444,9 @@ Stilt 15.12 til oppdragsgiver som spørsmål 5 i [spørsmålsfila](../vedlegg/en
 valgt = "ja"
 svar = '''
 Oppdragsgiver 15.12, ordrett: «5: ja - se issue om dette også som gjelder mer generelt». Issuet er #2714, om byggherrens varsel og krav om justering av enhetsprisene etter punkt 34.3.2 og 34.3.3, som avvises i første versjon. Hvordan en endringsordre med justerte enhetspriser står til byggherrens varsel etter punkt 34.3.3, er ikke spurt om og hører til #2714.'''
-forhold = [{ art = "presiserer", vedtak = "ov-u115" }]
+forhold = [{ art = "utvider", vedtak = "ov-u115" }]
 folge = '''
-Presiseringen gjelder punkt 18 og 19 i OV-U115. Hvordan en endringsordre med justerte enhetspriser står til byggherrens varsel etter punkt 34.3.3, er ikke avgjort og hører til #2714. Bygges i #2999 og #3000.'''
+Utvidelsen gjelder punkt 18 og 19 i OV-U115. Spørsmålet ble stilt uten forhold, og forholdet er satt da posten ble ført. Hvordan en endringsordre med justerte enhetspriser står til byggherrens varsel etter punkt 34.3.3, er ikke avgjort og hører til #2714. Bygges i #2999 og #3000.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "ja"
@@ -36212,10 +36212,10 @@ sporsmal = '''
 Stilt 15.12 til oppdragsgiver som spørsmål 2 i [spørsmålsfila](../vedlegg/endringsordren-2026-12-15/sporsmal.md), under overskriften «Anslag for regningsarbeid og enhetspriser som grunnlag for fullmakten», med bakgrunnen, belegget, anbefalingen og det valget styrer der.'''
 valgt = "B, med presisering"
 svar = '''
-Oppdragsgiver 15.12, ordrett: «Legger ved hele Astras svar, da jeg er enig i det den skriver». Svaret oppdragsgiver sluttet seg til, ordrett: «**2: B, med presisering.** Godkjenneren skal også bekrefte at anslaget er et forsvarlig grunnlag for beregningen av fullmakten. Anslaget bevares i godkjenningshistorikken. Kan kostnaden ikke anslås, kreves ubegrenset fullmakt. Byggherren kan aktivt hente totalentreprenørens overslag som utgangspunkt. Legg også frem om den samme regelen skal gjelde svar i KOE-saken.»'''
+Oppdragsgiver 15.12, ordrett: «Legger ved hele Astras svar, da jeg er enig i det den skriver». Svaret oppdragsgiver sluttet seg til, ordrett: «**2: B, med presisering.** Godkjenneren skal også bekrefte at anslaget er et forsvarlig grunnlag for beregningen av fullmakten. Anslaget bevares i godkjenningshistorikken. Kan kostnaden ikke anslås, kreves ubegrenset fullmakt. Byggherren kan aktivt hente totalentreprenørens overslag som utgangspunkt. Legg også frem om den samme regelen skal gjelde svar i KOE-saken.» Presiseringene i svaret oppdragsgiver sluttet seg til, ordrett: «Anslaget gjelder det enkelte utsagnet.» «Godkjenneren ser anslaget og bekrefter at det er et forsvarlig grunnlag for fullmaktsberegningen.» «Anslaget som ble godkjent, bevares i godkjenningshistorikken.» «Et endret anslag etter at brevet er lagt fram, krever ny godkjenning.» «Anslaget påvirker verken oppgjørsformen, den avtalte betalingen eller summen i endringsordreoversikten.» «En senere overskridelse får ingen automatisk virkning i løsningen.»'''
 forhold = [{ art = "endrer", vedtak = "eo-u39" }, { art = "presiserer", vedtak = "gfk-u34" }]
 folge = '''
-Endringen gjelder «Fullmakt og verdi» i beslutningsdelen i EO-U39, og presiseringen punkt 1 og E2 i GFK-U34. Regelen fraviker for vederlaget i en endringsordre det GFK-U3 forkastet for fristen. At byggherren henter totalentreprenørens overslag med en lenke, og at posten ikke har to beløpsfelt samtidig, er design og står i BF-06. Lukker #1933. Bygges i #2999 og #3000.'''
+Endringen gjelder «Fullmakt og verdi» i beslutningsdelen i EO-U39, og presiseringen punkt 1 og E2 i GFK-U34. Regelen fraviker for vederlaget i en endringsordre det GFK-U3 forkastet for fristen. At byggherren henter totalentreprenørens overslag med en lenke, og at posten ikke har to beløpsfelt samtidig, er design og føres i BF-06. Bygges i #2999 og #3000.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
