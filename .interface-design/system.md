@@ -383,7 +383,8 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   med en forklaring per svar, står alltid under hverandre. «Ja» står før «Nei»
   (oppdragsgiver 17.11, #2163). I svaret på vederlagskravet og fristkravet, og i svaret på et
   varsel som står alene, står to eller tre korte svar i en knapperad (under), også tre svar
-  (oppdragsgiver 16.12, #3016, #3018, #3022). I et svar lagt til står valget om varselet som kort
+  (oppdragsgiver 16.12, #3016, #3018, #3022). Det gjør også oppgjørsformen i totalentreprenørens
+  vederlagskrav (#3017). I et svar lagt til står valget om varselet som kort
   under hverandre, fordi det tredje svaret er langt (`varden/Kortsvar.svelte`).
 - **Knapperaden** (`varden/Knapperad.svelte`, variant A i skissen
   [vederlagssvar-knapper.html](../docs/design/prototyper/vederlagssvar-knapper.html),
@@ -434,16 +435,22 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   spørsmålet om oppgjørsformen eller i svarene (`Hjemmel` i `Spoersmaal`, oppdragsgiver
   16.12, #3016). Skjermleseren leser den med overskriften. Brevet og panelet «Punktene i
   brevet» har henvisningen i overskriften som før.
-- **Datoene ved varselet står som rader** i svaret på vederlagskravet og fristkravet (#3018): navnet, datoen og
-  kilden, og til slutt tiden brukt i kalenderdager (`varden/Datorader.svelte`, oppdragsgiver
-  16.12, #3016). At datoen er oppgitt av totalentreprenøren, eller rettet i et brev, står i
-  kilden. De andre svarskjemaene har datoene som setninger til de er gjennomgått.
+- **Datoene ved varselet står som rader** i svaret på vederlagskravet og fristkravet, og i
+  kravskjemaene for vederlag og frist: navnet, datoen og kilden, og til slutt tiden brukt i
+  kalenderdager (`varden/Datorader.svelte`, oppdragsgiver 16.12, #3016, #3017, #3018, #3019).
+  At datoen er oppgitt av totalentreprenøren, eller rettet i et brev, står i kilden: «oppgitt i
+  brev n» i kravskjemaet og «oppgitt av totalentreprenøren i brev n» i svaret. Totalentreprenørens
+  vederlagskrav har radene ved varselet etter punkt 34.1.2 uten kilde, med «Varsles» før brevet er
+  sendt. Når varselet gis i brevet, står linja «Gis i dette brevet.» først, så radene med
+  «Varsles», så virkningen. Svaret på et varsel som står alene har datoene som setninger til det
+  er gjennomgått.
 - **To vekter på et valg** (#1663). Kortet med ramme står for et
   standpunkt på seksjonsnivå, som valget om forholdet. Inne i et åpent element er
   valget radio og tekst, og bare det valgte svaret får flaten `--surface-selected`. Et valg med
   én forklaring per alternativ står som kort under hverandre. Korte svar i svaret på
   vederlagskravet og fristkravet, og på et varsel, står i knapperaden, også i en åpen kravpost
-  eller frist (#3016, #3018, #3022).
+  eller frist (#3016, #3018, #3022). Oppgjørsformen i totalentreprenørens vederlagskrav står i
+  knapperaden, også i den særskilte posten (#3017).
 - **Normalsvaret er en setning, unntaket en lenke** (#1663). Et spørsmål
   med et klart normalsvar stilles ikke som en radiogruppe. Setningen sier normalsvaret med
   hjemmelen, og en lenke åpner unntaket. Det første tilfellet er varslene etter punkt 34.3.3 og
