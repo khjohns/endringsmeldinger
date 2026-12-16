@@ -36,8 +36,8 @@
     brevoverskrift?: (p: P) => string | undefined;
     /** Det TE kalte posten, etter navnet. Med én post står den alene. */
     beskrivelse?: (p: P) => string;
-    /** Kravet i posten, som en setning under navnet i den åpne posten. */
-    krever: (p: P) => string;
+    /** Kravet i posten, som en setning under navnet i den åpne posten, eller `null` uten setning. */
+    krever: (p: P) => string | null;
     /** Kravet i kortform, i kolonnen «Kravet» i en lukket post. */
     kravet: (p: P) => string;
     /** Svaret i en lukket post, én linje per standpunkt. Tom før posten er besvart. */
@@ -126,7 +126,7 @@
       {#if aapen === p.id}
         <div class="posthode">
           {@render tittel(p, !flere)}
-          <p class="dempet">{krever(p)}</p>
+          {#if krever(p)}<p class="dempet">{krever(p)}</p>{/if}
         </div>
         {@render valgene(p)}
         {#if flere}

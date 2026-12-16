@@ -155,9 +155,9 @@ try {
   await steg('bh-har-mottatt-kravet');
 
   await knapp('Svar på kravet').click();
-  await page.getByRole('radio', { name: 'Kom for sent', exact: true }).check();
-  await page.getByRole('radio', { name: 'Godkjenner fast sum (punkt 34.2.1)', exact: true }).check();
-  await page.getByRole('radio', { name: 'Deler av beløpet' }).check();
+  await page.getByRole('radio', { name: 'Nei, kravet er tapt', exact: true }).check();
+  await page.getByRole('radio', { name: /^Fast sum/ }).check();
+  await page.getByRole('radio', { name: 'Deler', exact: true }).check();
   await page.getByRole('textbox', { name: 'Beløpet du godkjenner' }).fill('60000');
   // Begrunnelsen står i punktet om varselet (KA-U46, #1858).
   await page
