@@ -10,7 +10,8 @@
   import { brevMedElement, klarOverForholdet, rettetDato, type Brevet } from './lesing';
   import { kravbrevetI, kravetSendt, rettedeDatoer } from './svarskjema';
   import Datoer from './Datoer.svelte';
-  import { RETTING, SKJEMA, kalenderdager } from './tekster';
+  import Datorader, { type Datorad } from './Datorader.svelte';
+  import { RETTING, SKJEMA, brevref, dato, kalenderdager } from './tekster';
 
   let {
     u,
@@ -19,6 +20,10 @@
     krav,
     sendt,
     svaretSendt = null,
+    rader = false,
+    foerst = [],
+    medDatoen = false,
+    id,
   }: {
     u: Utledning;
     spor?: 'vederlag' | 'frist';
@@ -33,7 +38,15 @@
      * dagen, som kjernen leser svaret med (OV-U98, punkt 8 i MM-U59).
      */
     svaretSendt?: string | null;
+    /** Datoene som rader med navn, dato og kilde, i svaret på vederlagskravet (#3016). */
+    rader?: boolean;
+    /** Radene over datoen for varselet, som datoen totalentreprenøren oppgir etter § 34.1.3. */
+    foerst?: readonly Datorad[];
+    /** Med `gjelder`: datoen varselet ble sendt står også når den ikke er rettet. */
+    medDatoen?: boolean;
+    id?: string;
   } = $props();
+  const R = SKJEMA.datorader;
 
   const paaDagen = $derived(sakenPaaDagen(u, svaretSendt));
   const rettet = (id: string | undefined) =>
@@ -70,6 +83,66 @@
         : []),
     ];
   });
+
+  const radene = $derived.by((): Datorad[] => {
+    if (!rader) return [];
+    if (!spor || !sendt) {
+      const d = rettet(gjelder);
+      if (d) return [...foerst, { navn: R.varslet, verdi: dato(d.dato), kilde: R.rettetI(d.brev) }];
+      const b = medDatoen && gjelder ? brevMedElement(u, gjelder) : null;
+      const sendtDato = b && kravetSendt(b);
+      return [
+        ...foerst,
+        ...(b && sendtDato ? [{ navn: R.varslet, verdi: dato(sendtDato), kilde: brevref(b) }] : []),
+      ];
+    }
+    const kravId = krav ?? u.spor[spor].gjeldendeKrav?.id;
+    const kravbrevet = (kravId ? brevMedElement(u, kravId) : null) ?? kravbrevetI(u, spor);
+    const klarOver = klarOverForholdet(u);
+    const { krav: kravetRettet, varsel: varseletRettet } = rettedeDatoer(
+      paaDagen,
+      kravId,
+      spor === 'frist' ? '33.4' : '34.1.2'
+    );
+    const kravSendt = kravetRettet?.dato ?? kravetSendt(kravbrevet);
+    return [
+      ...foerst,
+      ...(klarOver
+        ? [
+            {
+              navn: R.klarOverForholdet,
+              verdi: dato(klarOver.dato),
+              kilde: R.oppgittI(klarOver.brev),
+            },
+          ]
+        : []),
+      ...(varseletRettet
+        ? [
+            {
+              navn: R.varslet,
+              verdi: dato(varseletRettet.dato),
+              kilde: R.rettetI(varseletRettet.brev),
+            },
+          ]
+        : []),
+      {
+        navn: varseletRettet ? R.kravetSendt : R.varslet,
+        verdi: dato(kravSendt ?? kravbrevet.registrert),
+        kilde: kravetRettet ? R.rettetI(kravetRettet.brev) : brevref(kravbrevet),
+      },
+      ...(klarOver && kravSendt
+        ? [
+            {
+              navn: R.tidBrukt,
+              verdi: R.kalenderdager(kalenderdager(klarOver.dato, kravSendt)),
+              sum: true,
+            },
+          ]
+        : []),
+    ];
+  });
 </script>
 
-{#if linjer.length}<Datoer {linjer} />{/if}
+{#if rader}
+  {#if radene.length}<Datorader rader={radene} {id} />{/if}
+{:else if linjer.length}<Datoer {linjer} />{/if}

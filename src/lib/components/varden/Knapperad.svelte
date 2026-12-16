@@ -1,0 +1,287 @@
+<!--
+  To eller tre korte svar som utelukker hverandre, som vannrette knapper i et spor (`system.md`,
+  «Knapperaden», variant A i skissen `vederlagssvar-knapper.html`, #3016). Valgene er ekte
+  radioknapper i en `fieldset`, så piltastene og skjermleseren er nettleserens. Det valgte svaret
+  er en brikke som toner inn ved første valg og glir til et nytt svar. Ingenting er forhåndsvalgt,
+  og mangler svaret, står feilmeldingen under raden og raden står nøytral (MM-U32).
+-->
+<script lang="ts" generics="T extends string | boolean">
+  import Knapp from './Knapp.svelte';
+  import Valgfri from './Valgfri.svelte';
+  import { fokuser } from './mangler';
+  import { VALG } from './tekster';
+
+  let {
+    navn,
+    spoersmaal,
+    valg,
+    verdi = $bindable(null),
+    feil = null,
+    beskrevetAv,
+    valgfri = false,
+    inaktiv = false,
+    hjelp,
+  }: {
+    navn: string;
+    spoersmaal: string;
+    /**
+     * `merke` står dempet under teksten, som beløpet totalentreprenøren tilbyr. `lest` er navnet
+     * skjermleseren leser i stedet for teksten og merket.
+     */
+    valg: { verdi: T; tekst: string; merke?: string; lest?: string }[];
+    verdi: T | null;
+    /** Hva som mangler, når parten har prøvd å gå videre uten svaret. */
+    feil?: string | null;
+    beskrevetAv?: string;
+    /** Spørsmålet kan stå ubesvart, og «Valgfri» står til høyre på linja. */
+    valgfri?: boolean;
+    inaktiv?: boolean;
+    hjelp?: string;
+  } = $props();
+  const uid = $props.id();
+  let gruppe: HTMLFieldSetElement | undefined;
+
+  const plass = $derived(valg.findIndex((v) => v.verdi === verdi));
+  // Brikken glir først når raden har hatt et valg i to bilder, så første valg bare toner den inn.
+  let glir = $state(false);
+  $effect(() => {
+    if (plass < 0) {
+      glir = false;
+      return;
+    }
+    if (glir) return;
+    let bilde = requestAnimationFrame(() => {
+      bilde = requestAnimationFrame(() => (glir = true));
+    });
+    return () => cancelAnimationFrame(bilde);
+  });
+
+  async function fjern() {
+    const valgt = gruppe?.querySelector<HTMLElement>('input:checked');
+    verdi = null;
+    await fokuser(() => valgt);
+  }
+  const beskrivelse = $derived(
+    [hjelp ? `${uid}-hjelp` : undefined, beskrevetAv, feil ? `${uid}-feil` : undefined]
+      .filter(Boolean)
+      .join(' ') || undefined
+  );
+</script>
+
+<fieldset
+  disabled={inaktiv}
+  class="knapperad"
+  id={navn}
+  tabindex="-1"
+  aria-describedby={beskrivelse}
+  bind:this={gruppe}
+>
+  <legend
+    >{#if valgfri}<Valgfri>{spoersmaal}</Valgfri>{:else}{spoersmaal}{/if}</legend
+  >
+  {#if hjelp}<p class="hjelp" id={`${uid}-hjelp`}>{hjelp}</p>{/if}
+  <div
+    class="spor"
+    class:har-valg={plass >= 0}
+    class:glir
+    style:--antall={valg.length}
+    style:--plass={Math.max(plass, 0)}
+  >
+    <span class="brikke" aria-hidden="true"></span>
+    {#each valg as v, i (String(v.verdi))}
+      <label class:valgt={i === plass} class:etter-valgt={plass >= 0 && i === plass + 1}>
+        <input
+          type="radio"
+          name={navn}
+          aria-label={v.lest}
+          value={String(v.verdi)}
+          checked={i === plass}
+          onchange={() => (verdi = v.verdi)}
+        />
+        <span>{v.tekst}</span>
+        {#if v.merke}<small>{v.merke}</small>{/if}
+      </label>
+    {/each}
+  </div>
+  {#if valgfri && verdi != null}
+    <div class="fjern">
+      <Knapp variant="lenke" iFlukt aria-label={VALG.fjernNavn(spoersmaal)} onclick={fjern}
+        >{VALG.fjern}</Knapp
+      >
+    </div>
+  {/if}
+  {#if feil}<p class="feilmelding" id={`${uid}-feil`}>{feil}</p>{/if}
+</fieldset>
+
+<style>
+  .knapperad {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  .knapperad:focus {
+    outline: none;
+  }
+  .knapperad:global([data-fra-lista]):focus {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
+  }
+  legend {
+    width: 100%;
+    padding: 0;
+    margin-bottom: var(--spacing-2);
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .hjelp {
+    margin: 0 0 var(--spacing-3);
+    color: var(--ink-3);
+    font-size: 14px;
+    text-wrap: pretty;
+  }
+  /* Sporet er mørkere enn `--surface-inset`, så raden også synes i en åpen kravpost. Kolonnene
+     er like brede, så brikken flyttes med nummeret på svaret ganger bredden. */
+  .spor {
+    position: relative;
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    max-width: 100%;
+    padding: 3px;
+    background: var(--knapperad-spor);
+    border: 1px solid var(--control-border-color);
+    border-radius: 9px;
+  }
+  .brikke {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / var(--antall));
+    pointer-events: none;
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    box-shadow: var(--knapperad-skygge);
+    opacity: 0;
+    scale: 0.97;
+    translate: calc(var(--plass) * 100%) 0;
+    transition:
+      opacity 120ms cubic-bezier(0.23, 1, 0.32, 1),
+      scale 120ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .har-valg .brikke {
+    opacity: 1;
+    scale: 1;
+  }
+  .glir .brikke {
+    transition:
+      translate 200ms cubic-bezier(0.23, 1, 0.32, 1),
+      opacity 120ms cubic-bezier(0.23, 1, 0.32, 1),
+      scale 120ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .knapperad:disabled .brikke {
+    border-color: var(--ink-4);
+    box-shadow: none;
+  }
+  label {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    min-height: 44px;
+    min-width: 92px;
+    padding: 4px 18px;
+    text-align: center;
+    font-size: 16px;
+    line-height: 1.25;
+    color: var(--ink-2);
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background-color 120ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  /* Skillestreken står mellom to svar som ikke er valgt eller under pekeren. */
+  label + label::before {
+    content: '';
+    position: absolute;
+    left: -2px;
+    top: 12px;
+    bottom: 12px;
+    width: 1px;
+    background: var(--rule-strong-color);
+  }
+  label.valgt::before,
+  label.etter-valgt::before,
+  label:hover::before,
+  label:hover + label::before {
+    background: transparent;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  label:hover {
+    background: color-mix(in srgb, var(--surface) 65%, transparent);
+    color: var(--ink);
+  }
+  label.valgt {
+    color: var(--ink);
+  }
+  label.valgt:hover {
+    background: transparent;
+  }
+  label:has(input:focus-visible) {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
+    z-index: 2;
+  }
+  .knapperad:disabled label {
+    color: var(--ink-4);
+    cursor: default;
+    background: transparent;
+  }
+  .knapperad:disabled input {
+    cursor: default;
+  }
+  small {
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--ink-4);
+  }
+  .fjern {
+    margin-top: var(--spacing-2);
+  }
+  .feilmelding {
+    margin-top: var(--spacing-2);
+    color: var(--danger);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    label,
+    .brikke,
+    .glir .brikke {
+      transition: none;
+    }
+  }
+  /* På smal skjerm fyller raden bredden, og kolonnene deler den likt. */
+  @media (max-width: 480px) {
+    .spor {
+      display: grid;
+    }
+    label {
+      min-width: 0;
+      padding: 4px;
+      font-size: 14px;
+      hyphens: auto;
+      overflow-wrap: anywhere;
+    }
+  }
+</style>

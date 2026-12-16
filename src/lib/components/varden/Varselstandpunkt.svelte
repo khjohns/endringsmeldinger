@@ -13,6 +13,7 @@
   import type { Snippet } from 'svelte';
   import type { SvarbarVarselhjemmel } from '#kjerne/typer.ts';
   import Knapp from './Knapp.svelte';
+  import Knapperad from './Knapperad.svelte';
   import Valg from './Valg.svelte';
   import type { Brevref } from './lesing';
   import { LEGG_TIL, SKJEMA, VARSELSVARET } from './tekster';
@@ -39,6 +40,7 @@
     etterJusteringen,
     ogsaa3412 = false,
     vis = 'begge',
+    knapperad = false,
   }: {
     /** Navnet på valget om varselet; standpunktet står i `${varselId}-standpunkt`. */
     varselId: string;
@@ -74,6 +76,8 @@
     ogsaa3412?: boolean;
     /** Bare varselet eller bare justeringen, i et punkt med egen overskrift. */
     vis?: 'begge' | 'varselet' | 'justeringen';
+    /** To svar står som knapperad, i svaret på vederlagskravet (#3016). */
+    knapperad?: boolean;
   } = $props();
 
   const staar = $derived(foer?.iTide === false);
@@ -81,6 +85,13 @@
   const varselTittel = $derived(
     egetPunkt ? null : hjemmel === '34.4' ? SKJEMA.varselRegning : SKJEMA.varselJustering
   );
+  const justeringSpoersmaal = $derived(
+    egetPunkt ? SKJEMA.justeringSpoersmaalKort : SKJEMA.justeringSpoersmaal
+  );
+  const justeringValgene = [
+    { verdi: true, tekst: SKJEMA.godkjennerJustering },
+    { verdi: false, tekst: SKJEMA.bestriderJustering },
+  ];
 </script>
 
 {#snippet gjentarInnsigelsen()}
@@ -166,24 +177,41 @@
       {#if staar}
         {@render innsigelsenSomStaar()}
       {:else}
-        <Valg
-          navn={varselId}
-          spoersmaal={ogsaa3412
-            ? VARSELSVARET.spoersmaal3412
-            : egetPunkt
-              ? SKJEMA.varselSpoersmaal
-              : SKJEMA.varselJusteringSpoersmaal}
-          valgfri={varselValgfri}
-          feil={varselFeil}
-          hjelp={foer?.brev ? SKJEMA.varseletITideFoer(foer.brev) : undefined}
-          beskrevetAv={ogsaa3412 ? `${varselId}-hjelp` : beskrevetAvVarselet}
-          valg={[
-            { verdi: true, tekst: ogsaa3412 ? VARSELSVARET.iTide3412 : SKJEMA.komITide },
-            { verdi: false, tekst: ogsaa3412 ? VARSELSVARET.forSent3412 : SKJEMA.komForSent },
-          ]}
-          bind:verdi={varsletITide}
-          lett
-        />
+        {@const spoersmaal = ogsaa3412
+          ? VARSELSVARET.spoersmaal3412
+          : egetPunkt
+            ? SKJEMA.varselSpoersmaal
+            : SKJEMA.varselJusteringSpoersmaal}
+        {@const hjelp = foer?.brev ? SKJEMA.varseletITideFoer(foer.brev) : undefined}
+        {@const beskrevetAv = ogsaa3412 ? `${varselId}-hjelp` : beskrevetAvVarselet}
+        {@const valg = [
+          { verdi: true, tekst: ogsaa3412 ? VARSELSVARET.iTide3412 : SKJEMA.komITide },
+          { verdi: false, tekst: ogsaa3412 ? VARSELSVARET.forSent3412 : SKJEMA.komForSent },
+        ]}
+        {#if knapperad}
+          <Knapperad
+            navn={varselId}
+            {spoersmaal}
+            valgfri={varselValgfri}
+            feil={varselFeil}
+            {hjelp}
+            {beskrevetAv}
+            {valg}
+            bind:verdi={varsletITide}
+          />
+        {:else}
+          <Valg
+            navn={varselId}
+            {spoersmaal}
+            valgfri={varselValgfri}
+            feil={varselFeil}
+            {hjelp}
+            {beskrevetAv}
+            {valg}
+            bind:verdi={varsletITide}
+            lett
+          />
+        {/if}
       {/if}
       {@render etterVarselet?.()}
     </div>
@@ -191,19 +219,28 @@
   {#if vis !== 'varselet'}
     <div class="betinget">
       {@render foranJusteringen?.()}
-      <Valg
-        navn={justeringId}
-        spoersmaal={egetPunkt ? SKJEMA.justeringSpoersmaalKort : SKJEMA.justeringSpoersmaal}
-        valgfri={justeringValgfri}
-        beskrevetAv={beskrevetAvJusteringen}
-        valg={[
-          { verdi: true, tekst: SKJEMA.godkjennerJustering },
-          { verdi: false, tekst: SKJEMA.bestriderJustering },
-        ]}
-        bind:verdi={godtarJustering}
-        feil={justeringFeil}
-        lett
-      />
+      {#if knapperad}
+        <Knapperad
+          navn={justeringId}
+          spoersmaal={justeringSpoersmaal}
+          valgfri={justeringValgfri}
+          beskrevetAv={beskrevetAvJusteringen}
+          valg={justeringValgene}
+          bind:verdi={godtarJustering}
+          feil={justeringFeil}
+        />
+      {:else}
+        <Valg
+          navn={justeringId}
+          spoersmaal={justeringSpoersmaal}
+          valgfri={justeringValgfri}
+          beskrevetAv={beskrevetAvJusteringen}
+          valg={justeringValgene}
+          bind:verdi={godtarJustering}
+          feil={justeringFeil}
+          lett
+        />
+      {/if}
       {@render etterJusteringen?.()}
     </div>
   {/if}

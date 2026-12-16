@@ -193,7 +193,7 @@ describe('svaret lagt til med en tidligere dato (D-7, OV-U98)', () => {
     );
     expect(omVarselet()).toHaveLength(0);
     expect(screen.getByText(/Svarer på brev 3/)).toBeInTheDocument();
-    await radio(/^Godtar enhetspriser/);
+    await radio(/^Enhetspriser, krevd/);
     await radio('Godtar justeringen');
     await leggTil();
     await vi.waitFor(() => expect(lagtTil()).toBe(true));

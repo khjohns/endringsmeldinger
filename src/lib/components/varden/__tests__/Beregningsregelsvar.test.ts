@@ -73,7 +73,7 @@ async function svarskjemaet() {
   return sendt;
 }
 
-const radio = (navn: string) => screen.getByRole('radio', { name: navn });
+const radio = (navn: string | RegExp) => screen.getByRole('radio', { name: navn });
 // Varselet etter punkt 34.1.2 og varselet for kravposten har de samme valgene (#2443).
 const hovedvarselet = (navn: string) =>
   within(
@@ -106,12 +106,13 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
         'Totalentreprenøren krever regningsarbeid, kostnadsoverslag 150 000 kr · PNS 21'
       )
     ).toBeInTheDocument();
-    const formen = screen.getByRole('group', { name: 'Oppgjørsformen' });
-    expect(
-      within(formen)
-        .getAllByRole('radio')
-        .map((r) => r.closest('label')!.textContent?.trim())
-    ).toEqual(['Godtar regningsarbeid (punkt\u00a034.4)', 'Mener enhetspriser (punkt\u00a034.3)']);
+    // Formen totalentreprenøren krever, er merket i knappen, og navnet sier det (#3016).
+    const formen = screen.getByRole('group', { name: 'Oppgjørsform' });
+    const formene = within(formen).getAllByRole('radio');
+    expect(formene).toHaveLength(2);
+    expect(formene[0]).toHaveAccessibleName('Regningsarbeid, krevd av totalentreprenøren');
+    expect(formene[0].closest('label')).toHaveTextContent(/^Regningsarbeid\s*krevd$/);
+    expect(formene[1]).toHaveAccessibleName('Enhetspriser');
     expect(screen.queryByRole('group', { name: 'Hvor mye av beløpet godkjenner du?' })).toBeNull();
   });
 
@@ -122,21 +123,22 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
         name: 'Krev at totalentreprenøren gir et spesifisert tilbud for P1',
       });
     expect(tilbud()).toBeInTheDocument();
-    await fireEvent.click(radio('Godtar regningsarbeid (punkt\u00a034.4)'));
+    await fireEvent.click(radio(/^Regningsarbeid, krevd/));
     expect(tilbud()).toBeNull();
-    await fireEvent.click(radio('Mener enhetspriser (punkt\u00a034.3)'));
+    await fireEvent.click(radio('Enhetspriser'));
     await fireEvent.click(tilbud()!);
     await ferdig();
     // «Ferdig» åpner P2, den neste ubesvarte posten (#2862); P1 står som en besvart leselinje.
     expect(
       screen.getByRole('button', { name: 'Endre svaret på P1' }).closest('li')!.textContent
     ).toContain('Mener enhetspriser (punkt\u00a034.3), krever spesifisert tilbud');
-    await fireEvent.click(radio('Godtar enhetspriser (punkt\u00a034.3)'));
-    expect(kravpostvarselet('Kom i tide')!.closest('.kort')).not.toHaveClass('stablet');
-    expect(radio('Godtar justeringen').closest('.kort')).not.toHaveClass('stablet');
+    await fireEvent.click(radio(/^Enhetspriser, krevd/));
+    // To svar står som knapperad (#3016).
+    expect(kravpostvarselet('Kom i tide')!.closest('.spor')).not.toBeNull();
+    expect(radio('Godtar justeringen').closest('.spor')).not.toBeNull();
     await fireEvent.click(kravpostvarselet('Kom i tide')!);
     await fireEvent.click(radio('Godtar justeringen'));
-    await fireEvent.click(hovedvarselet('Kom i tide'));
+    await fireEvent.click(hovedvarselet('Ja'));
     await seBrevet();
     expect(sendt).toHaveLength(1);
     expect(sendt[0]!.avsnitt.map((a) => a.laast).join(' ')).toContain(
@@ -158,14 +160,14 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
 
   it('punkt 34.4 er en setning, og med kravet som varselet for P1 gjør lenken gjeldende at varselet kom for sent, som brevet (VS-U63, VS-U121)', async () => {
     const sendt = await svarskjemaet();
-    await fireEvent.click(radio('Godtar regningsarbeid (punkt\u00a034.4)'));
+    await fireEvent.click(radio(/^Regningsarbeid, krevd/));
     expect(screen.getByText('Ingen innsigelse.')).toBeInTheDocument();
     expect(kravpostvarselet('Kom i tide')).toBeUndefined();
     await fireEvent.click(screen.getByRole('button', { name: 'Varselet kom for sent' }));
     expect(screen.getByText('Du gjør gjeldende at varselet kom for sent.')).toBeInTheDocument();
     await ferdig();
-    await fireEvent.click(radio('Mener regningsarbeid (punkt\u00a034.4)'));
-    await fireEvent.click(hovedvarselet('Kom i tide'));
+    await fireEvent.click(radio('Regningsarbeid'));
+    await fireEvent.click(hovedvarselet('Ja'));
     await seBrevet();
     // V8 i brevform C: hjemmelen står sist. LV-U98 punkt 2 og LV-U99: følgen står i setningen.
     expect(sendt[0]!.avsnitt.map((a) => a.laast).join(' ')).toMatch(
@@ -175,11 +177,11 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
 
   it('mener BH enhetspriser for regningsarbeidet, kan BH likevel gjøre gjeldende at varselet etter punkt 34.4 kom for sent (oppdragsgiver 23.11 i #2171, VS-U121)', async () => {
     const sendt = await svarskjemaet();
-    await fireEvent.click(radio('Mener enhetspriser (punkt\u00a034.3)'));
+    await fireEvent.click(radio('Enhetspriser'));
     await fireEvent.click(screen.getByRole('button', { name: 'Varselet kom for sent' }));
     await ferdig();
-    await fireEvent.click(radio('Mener regningsarbeid (punkt\u00a034.4)'));
-    await fireEvent.click(hovedvarselet('Kom i tide'));
+    await fireEvent.click(radio('Regningsarbeid'));
+    await fireEvent.click(hovedvarselet('Ja'));
     await seBrevet();
     expect(sendt[0]!.avsnitt.map((a) => a.laast).join(' ')).toMatch(
       /Byggherren gjør gjeldende at varselet om regningsarbeid for P1 kom for sent \((NS 8407 )?punkt\u00a034\.4\), og at totalentreprenøren derfor bare har krav på dekning/
@@ -188,10 +190,10 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
 
   it('godkjenner BH justerte enhetspriser, må justeringen besvares, mens svaret på varselet er valgfritt (arbeidsvalg A i #2025)', async () => {
     const sendt = await svarskjemaet();
-    await fireEvent.click(radio('Godtar regningsarbeid (punkt\u00a034.4)'));
+    await fireEvent.click(radio(/^Regningsarbeid, krevd/));
     await ferdig();
-    await fireEvent.click(radio('Godtar enhetspriser (punkt\u00a034.3)'));
-    await fireEvent.click(hovedvarselet('Kom i tide'));
+    await fireEvent.click(radio(/^Enhetspriser, krevd/));
+    await fireEvent.click(hovedvarselet('Ja'));
     await seBrevet();
     expect(sendt).toHaveLength(0);
     const mangler = screen.getByRole('group', { name: 'Dette mangler før brevet kan lages:' });
@@ -210,7 +212,7 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
   it('mener BH en annen regel, er varselet etter punkt 34.3.3 og justeringen valgfrie og står subsidiært, med lenke til standpunktet (VS-U56, VS-U4)', async () => {
     await svarskjemaet();
     await aapne('P2');
-    await fireEvent.click(radio('Mener regningsarbeid (punkt\u00a034.4)'));
+    await fireEvent.click(radio('Regningsarbeid'));
     const varselet = 'Varselet om justering av enhetsprisene (punkt\u00a034.3.3), Valgfri';
     const justeringen = 'Justeringen av enhetsprisene (punkt\u00a034.3.2), Valgfri';
     expect(forutsetningene(varselet)).toBe(
@@ -235,9 +237,9 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
 
   it('et valgfritt svar på varselet etter punkt 34.3.3 kan fjernes med «Fjern svaret», og fokus går til valget som var gjort (oppdragsgiver 17.11 i #2137, U-19 i BF-14)', async () => {
     const sendt = await svarskjemaet();
-    await fireEvent.click(radio('Godtar regningsarbeid (punkt\u00a034.4)'));
+    await fireEvent.click(radio(/^Regningsarbeid, krevd/));
     await ferdig();
-    await fireEvent.click(radio('Mener regningsarbeid (punkt\u00a034.4)'));
+    await fireEvent.click(radio('Regningsarbeid'));
     const gruppe = screen.getByRole('group', {
       name: 'Varselet om justering av enhetsprisene (punkt\u00a034.3.3), Valgfri',
     });
@@ -245,10 +247,9 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     expect(fjern()).toBeNull();
     // Kontrollsak: spørsmålet om oppgjørsformen er ikke valgfritt og har ingen knapp.
     expect(
-      within(radio('Mener regningsarbeid (punkt\u00a034.4)').closest('fieldset')!).queryByRole(
-        'button',
-        { name: /^Fjern svaret/ }
-      )
+      within(radio('Regningsarbeid').closest('fieldset')!).queryByRole('button', {
+        name: /^Fjern svaret/,
+      })
     ).toBeNull();
     await fireEvent.click(within(gruppe).getByRole('radio', { name: 'Kom for sent' }));
     expect(fjern()).toHaveAccessibleName(
@@ -265,7 +266,7 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
       expect(within(gruppe).getByRole('radio', { name: 'Kom for sent' })).toHaveFocus()
     );
     // Brevet har ikke noe standpunkt til varselet etter punkt 34.3.3.
-    await fireEvent.click(hovedvarselet('Kom i tide'));
+    await fireEvent.click(hovedvarselet('Ja'));
     await seBrevet();
     expect(sendt).toHaveLength(1);
     expect(sendt[0]!.avsnitt.map((a) => a.laast).join(' ')).not.toMatch(

@@ -159,6 +159,9 @@
   --surface-inset: #f2f6f4;
   --surface-selected: var(--brand-bg);
   --overlay-1: var(--surface);
+  /* Knapperaden (#3016): sporet er mørkere enn --surface-inset, så raden synes i en åpen kravpost. */
+  --knapperad-spor: #e4ece8;
+  --knapperad-skygge: 0 1px 2px rgba(22, 41, 37, 0.14);
 
   --ink: #162925;
   --ink-2: #314840;
@@ -223,6 +226,8 @@
   --surface-inset: #1c1e24;
   --surface-selected: var(--brand-bg);
   --overlay-1: var(--surface-warm);
+  --knapperad-spor: #26282f;
+  --knapperad-skygge: 0 1px 2px rgba(9, 9, 13, 0.5);
 
   --ink: #efedf3;
   --ink-2: #d1d1da;

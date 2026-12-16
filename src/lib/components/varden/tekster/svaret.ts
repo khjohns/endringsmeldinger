@@ -22,6 +22,12 @@ export const innsigelsenOmVarselet = haerdet(
   (hjemmel: string) => `innsigelsen om at varselet etter punkt ${hjemmel} kom for sent`
 );
 
+const FORMKNAPP: Record<Oppgjoersform, string> = {
+  tilbud: 'Fast sum',
+  enhetspriser: 'Enhetspriser',
+  regningsarbeid: 'Regningsarbeid',
+};
+
 export const SKJEMA = haerdet({
   /** Brevdataene i hodet på utkastet (system.md, #2178). */
   brevTil: (nummer: number | null, mottaker: string) =>
@@ -61,6 +67,33 @@ export const SKJEMA = haerdet({
       : `Kravet om vederlagsjustering ble sendt ${dato(d)} (${brevref(b)}).`,
   avstand: (dager: number) =>
     `${dager} kalenderdager fra datoen totalentreprenøren oppgir til kravet ble sendt.`,
+  // Varselet etter punkt 34.1.2 og 34.1.3 annet ledd i svaret på vederlagskravet: vilkåret i
+  // spørsmålet og virkningen i svaret (#3016).
+  varsletUtenOpphold: 'Ble det varslet uten ugrunnet opphold?',
+  ja: 'Ja',
+  neiKravetTapt: 'Nei, kravet er tapt',
+  neiKravetBegrenses: 'Nei, kravet begrenses',
+  // Datoene ved varselet som rader med navn, dato og kilde (#3016).
+  datorader: {
+    klarOverForholdet: 'Klar over forholdet',
+    klarOverUtgiftene: 'Klar over utgiftene',
+    varslet: 'Varslet',
+    kravetSendt: 'Kravet sendt',
+    tidBrukt: 'Tid brukt',
+    ikkeOppgitt: 'Ikke oppgitt',
+    oppgittI: (b: Brevref) => `oppgitt av totalentreprenøren i ${brevref(b)}`,
+    rettetI: (b: Brevref) => `rettet i ${brevref(b)}`,
+    kalenderdager: (n: number) => `${n} kalenderdager`,
+  },
+  // Oppgjørsformen som knapperad med bare formen, og formen totalentreprenøren har tilbudt eller
+  // krevd merket i knappen (#3016).
+  formSpoersmaalKort: 'Oppgjørsform',
+  formKnapp: (m: Oppgjoersform) => FORMKNAPP[m],
+  krevd: 'krevd',
+  tilbudtLest: (beloep: number) => `Fast sum, totalentreprenørens tilbud, ${kroner(beloep)}`,
+  krevdLest: (m: Oppgjoersform) => `${FORMKNAPP[m]}, krevd av totalentreprenøren`,
+  heleKnapp: 'Hele',
+  delerKnapp: 'Deler',
   // Svaret på oppgjørsformen, for fast sum og for en beregningsregel (#1756, prototype v3 `#svar`).
   formSpoersmaal: 'Oppgjørsformen (punkt 34.2.2)',
   formSpoersmaalRegel: 'Oppgjørsformen',

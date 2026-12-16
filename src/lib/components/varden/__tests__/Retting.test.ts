@@ -98,6 +98,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** En rad i datoene ved varselet, med navnet, datoen og kilden (`Datorader`). */
+const datorad =
+  (tekst: RegExp) =>
+  (_: string, el: Element | null): boolean =>
+    !!el?.classList.contains('rad') &&
+    tekst.test(el.textContent?.replace(/\s+/g, ' ').trim() ?? '');
+
 describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50)', () => {
   it('variant A: TE retter varseldatoen ved varselet gjennom brevkontrollen, og kontrollene etter brevet holder (MM-U59 punkt 8, MM-U63, U-1–U-5)', async () => {
     const BF = finn('BF-50');
@@ -373,9 +380,10 @@ describe('datoene i svartråden og svarskjemaene (BF-50)', () => {
       'byggherren-kan-svare-paa-vederlagskravet',
       /^Vederlagsjustering/,
       'Svar på kravet',
+      // I svaret på vederlagskravet står datoene som rader med navn, dato og kilde (#3016).
       [
-        /Datoen for varselet er 15\. oktober 2026, rettet i brev \d+\./,
-        /Datoen for varselet er 16\. oktober 2026, rettet i brev \d+\./,
+        datorad(/^Varslet\s*15\. oktober 2026\s*rettet i brev \d+$/),
+        datorad(/^Varslet\s*16\. oktober 2026\s*rettet i brev \d+$/),
       ],
     ],
   ] as const)(
@@ -403,8 +411,11 @@ describe('datoene i svartråden og svarskjemaene (BF-50)', () => {
             name: 'Godkjenn alle kravpostene med fast sum som tilbudt',
           })
         ).toBeInTheDocument();
+        // Tilbudet står i knappen for fast sum (#3016).
         expect(
-          screen.getByText('Totalentreprenøren tilbyr fast sum, 100 000 kr')
+          screen.getByRole('radio', {
+            name: /^Fast sum, totalentreprenørens tilbud, 100\s000\skr$/,
+          })
         ).toBeInTheDocument();
       }
       for (const [i, dato] of datoer.entries()) {
