@@ -44970,13 +44970,13 @@ hvem = "oppdragsgiver"
 kilde = ["#3008"]
 klasse = "beslutning"
 sporsmal = '''
-Stilt 16.12 til oppdragsgiver som spørsmål 6 i [spørsmålsfila](../vedlegg/endringsordren-2026-12-15/sporsmal.md), under overskriften «Første versjon og EO-saken», med bakgrunnen ordrett: «OV-U127 sier at første versjon dekker KOE-saken, og at endringsordre som egen sak avvises «til de er bygget». EO-saken bygges nå i #2999 og #3000, før den første reelle hendelsen.»'''
+Stilt 16.12 til oppdragsgiver som spørsmål 6 i [spørsmålsfila](../vedlegg/endringsordren-2026-12-15/sporsmal.md), under overskriften «Første versjon og EO-saken», stilt på nytt 16.12 med alternativer, etter at spørsmålet 15.12 ikke ble besvart, og med bakgrunnen ordrett: «OV-U127 sier at første versjon dekker KOE-saken, og at endringsordre som egen sak avvises «til de er bygget». EO-saken bygges nå i #2999 og #3000, før den første reelle hendelsen.»'''
 valgt = "A"
 svar = '''
 Oppdragsgiver 16.12, ordrett, til spørsmål 7, 6 og 8 i den rekkefølgen: «1A, 2A, 3 Ja». Svaret er A.'''
 forhold = [{ art = "presiserer", vedtak = "ov-u127" }]
 folge = '''
-Presiseringen gjelder punkt 1 og 2 i OV-U127. Bygges i #2999 og #3000.'''
+Presiseringen gjelder punkt 1 og 2 i OV-U127, slik posten er lest da den ble ført. Setningen i [OV-U2](#ov-u2) om at endringsordre som egen sak føres utenfor løsningen i første versjon, gjelder etter punkt 2 i OV-U127 til EO-saken er bygget. Forsering etter punkt 33.8 avvises som før. Bygges i #2999 og #3000.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
