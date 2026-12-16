@@ -82,6 +82,8 @@ import {
   type Spor,
   type Standpunkt,
   type Varselhjemmel,
+  erKravspor,
+  utenGren,
 } from '../typer.ts';
 import { DATOEN_GJELDER, oppgittDato, kategori } from '../spor/forhold/format.ts';
 import type { SakenPaaDagen } from '../utledning/rettingen.ts';
@@ -174,8 +176,8 @@ function kontrollerSvar(
       'ALLEREDE_SVART',
       'Kravversjonen har alt et svar som ble sendt samme dag eller tidligere.'
     );
-  const paaberopelse = s.spor === 'forhold' ? null : kravversjonenPaaDagen(p, 'forhold');
-  if (s.spor !== 'forhold' && !paaberopelse)
+  const paaberopelse = erKravspor(s.spor) ? kravversjonenPaaDagen(p, 'forhold') : null;
+  if (erKravspor(s.spor) && !paaberopelse)
     return avvis('PAABEROPELSE_IKKE_SENDT', 'Påberopelsen var ikke sendt da svaret ble sendt.');
   if (s.regelversjon !== regler.versjon)
     return avvis(
@@ -302,10 +304,17 @@ export function sierNoeOmVarselet(st: Standpunkt, spor: Spor, p: SakenPaaDagen):
   if (st.art === 'justering') return true;
   if (st.art !== 'rettidighet') return false;
   if (!st.iTide) return true;
-  if (spor === 'frist') return innsigelsenMotFristvarselet(p, st.gjelder) !== null;
-  return innsigelseneFoer(p, 'vederlag').some(
-    (x) => x.gjelder === st.gjelder && x.hjemmel === st.hjemmel
-  );
+  switch (spor) {
+    case 'frist':
+      return innsigelsenMotFristvarselet(p, st.gjelder) !== null;
+    case 'forhold':
+    case 'vederlag':
+      return innsigelseneFoer(p, 'vederlag').some(
+        (x) => x.gjelder === st.gjelder && x.hjemmel === st.hjemmel
+      );
+    default:
+      return utenGren(spor);
+  }
 }
 
 /**
@@ -403,7 +412,7 @@ export function foerDatoenIPaaberopelsen(
 
 /** VS-U122: et krav i fristen eller vederlaget lagt til er ikke oppgitt sendt før datoen i påberopelsen. */
 function kravetsDato(spor: Spor, sendt: string, u: Utledning): Avvisning | null {
-  if (spor === 'forhold') return null;
+  if (!erKravspor(spor)) return null;
   const foer = foerDatoenIPaaberopelsen(sendt, u);
   return foer === null
     ? null
@@ -673,7 +682,7 @@ export function akseptfristeneIBrevet(
     const uten = utenAkseptfrist({
       spor,
       godkjennerNoe:
-        spor !== 'forhold' &&
+        erKravspor(spor) &&
         GODKJENNER_I_ET_LAG[spor]((s.utregning ?? {}) as Record<string, unknown>),
       sammenfall: (s.beslutningsgrunnlag as { sammenfall: boolean }).sammenfall,
     });

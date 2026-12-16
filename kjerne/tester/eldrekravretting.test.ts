@@ -12,7 +12,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { utledJournal } from '../utledning/utled.ts';
+import { utledJournal } from '../sakstyper/register.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { varslerIEldreKrav } from '../spor/vederlag/utledning.ts';
 import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';

@@ -14,7 +14,7 @@ import { minnebane } from './bane.ts';
 import { kjoer } from './kjoerer.ts';
 import type { Handling } from './klient.ts';
 import { dagklokke } from './testmiljoe.ts';
-import { utledJournal } from '../utledning/utled.ts';
+import { utledJournal } from '../sakstyper/register.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';

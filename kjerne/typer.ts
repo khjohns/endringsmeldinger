@@ -10,9 +10,11 @@ import type { Fristresultat, Forholdsresultat, Vederlagsresultat } from './regle
 export type Spor = 'forhold' | 'vederlag' | 'frist';
 export type Part = 'TE' | 'BH';
 
-/** Sakstypen for en KOE-sak, den eneste kjernen kan (KT-U12, arbeidsvalget 15.12 i #2996). */
+/** Sakstypen for en KOE-sak (KT-U12, arbeidsvalget 15.12 i #2996). */
 export const KRAV_OM_ENDRINGSORDRE = 'krav_om_endringsordre' as const;
-export type Sakstype = typeof KRAV_OM_ENDRINGSORDRE;
+/** Sakstypene kjernen har regler for, hver med sin modul i `sakstyper/register.ts` (#2997). */
+export const SAKSTYPENE = [KRAV_OM_ENDRINGSORDRE] as const;
+export type Sakstype = (typeof SAKSTYPENE)[number];
 
 /**
  * Sakens kode i kontrakten og løpenummeret for koden i prosjektet (LV-U44, LV-U46): koden
@@ -40,6 +42,22 @@ export type Kravspor = (typeof KRAVSPOR)[number];
  */
 export function utenGren(verdi: never): never {
   throw new Error(`Kjernen har ingen gren for ${JSON.stringify(verdi)}`);
+}
+
+/**
+ * Sporet er et kravspor (`KRAVSPOR`), ikke forholdet. En gren som skiller forholdet fra
+ * kravsporene, spør her, så et nytt spor gir en typefeil her og ikke faller i en av grenene (#2997).
+ */
+export function erKravspor(spor: Spor): spor is Kravspor {
+  switch (spor) {
+    case 'forhold':
+      return false;
+    case 'vederlag':
+    case 'frist':
+      return true;
+    default:
+      return utenGren(spor);
+  }
 }
 
 /**
@@ -634,7 +652,7 @@ export interface Journalrad {
 
 /** Én rad i journalen, lest av leseren. */
 export type Domenehendelse =
-  | { art: 'sak'; id: string; versjon: number; type: string; tittel: string }
+  | { art: 'sak'; id: string; versjon: number; type: string; tittel: string; sakstype: Sakstype }
   | { art: 'dokument'; id: string; versjon: number; type: string; dokument: Dokument }
   | { art: 'ukjent'; id: string; versjon: number; type: string; grunn: string };
 

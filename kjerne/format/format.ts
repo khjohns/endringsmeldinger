@@ -35,7 +35,7 @@ import {
   vederlagsinnhold,
 } from '../spor/vederlag/format.ts';
 import {
-  KRAV_OM_ENDRINGSORDRE,
+  SAKSTYPENE,
   SPOR,
   type Hjemmel,
   type Opplysningsslag,
@@ -46,6 +46,7 @@ import {
   KORRESPONDANSETYPER,
   SENDEMAATER,
   IKKE_FYLT_UT,
+  erKravspor,
 } from '../typer.ts';
 
 /** Formatversjonen kjernen skriver. Står i kolonnen `format`. */
@@ -194,9 +195,9 @@ export const SVAR: Record<Spor, Skjema> = Object.fromEntries(
           gjelder: ID,
           erstatter: ID,
           // HF-U23 punkt 1 og 2: akseptfristen, bare i et svar på vederlag eller frist.
-          ...(s === 'forhold' ? {} : { paaberopelse: ID, akseptfrist: KALENDERDAG }),
+          ...(erKravspor(s) ? { paaberopelse: ID, akseptfrist: KALENDERDAG } : {}),
           // VS-U96 punkt 38: svaret bare på varselet i kravversjonen.
-          ...(s === 'forhold' ? {} : { bare_varselet: { const: true } }),
+          ...(erKravspor(s) ? { bare_varselet: { const: true } } : {}),
           standpunkter: { type: 'array', minItems: 1 },
           ...(utregning ? { utregning } : {}),
           beslutningsgrunnlag: BESLUTNINGSGRUNNLAG,
@@ -534,8 +535,8 @@ export const DOKUMENT: Skjema = objekt(
   []
 );
 
-/** `data` i `sak_opprettet`. Andre sakstyper hører til #309. */
+/** `data` i `sak_opprettet`, med en sakstype kjernen har regler for (MM-U2, #2997). */
 export const SAK_OPPRETTET: Skjema = objekt(
-  { sakstittel: TEKST, sakstype: { const: KRAV_OM_ENDRINGSORDRE } },
+  { sakstittel: TEKST, sakstype: { enum: [...SAKSTYPENE] } },
   ['sakstittel', 'sakstype']
 );

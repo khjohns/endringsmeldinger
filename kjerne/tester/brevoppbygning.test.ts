@@ -5,7 +5,7 @@ import { UNDERKATEGORIER } from '../format/koder.ts';
 import { FORMAT } from '../format/format.ts';
 import { paaberoptForholdskode } from '../spor/forhold/format.ts';
 import { paaberoptForhold } from '../spor/forhold/tekst.ts';
-import { utledJournal } from '../utledning/utled.ts';
+import { utledJournal } from '../sakstyper/register.ts';
 import type { Avsnitt, Brevhode, Journalrad, Krav, Tittelopplysninger } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { KOE_17, PAABEROPELSE, VEDERLAG_DELVIS, sak, sakMedKrav, svar, tekst } from './brevsak.ts';

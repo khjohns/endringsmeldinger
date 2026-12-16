@@ -20,7 +20,7 @@ import {
   fristvarseletSvaretGjelder,
   hindrerSvaretPaaFristvarselet,
 } from '../spor/frist/kommando.ts';
-import { avvis, erKravpostvarselhjemmel, SPOR } from '../typer.ts';
+import { avvis, erKravpostvarselhjemmel, SPOR, erKravspor } from '../typer.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import {
   FORUTSETNINGER_I_VEDERLAGET,
@@ -246,7 +246,7 @@ export function forutsetninger(
       // Vedtaket om trukket krav 05.10, GR-U5.
       if (s.trukket) return avvis('KRAV_TRUKKET', 'Kravet er trukket og kan ikke tas opp igjen.');
       // MM-U34 punkt 9: også i et spor med registrert enighet, fram til endringsordren.
-      if (h.spor !== 'forhold' && !paaberopelseSendt)
+      if (erKravspor(h.spor) && !paaberopelseSendt)
         return avvis(
           'PAABEROPELSE_IKKE_SENDT',
           'Påberopelsen må være sendt før du kan sende krav.'

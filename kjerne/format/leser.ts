@@ -51,6 +51,7 @@ import {
   type Skjema,
   type Svarlesing,
 } from './skjema.ts';
+import { erKravspor } from '../typer.ts';
 import type {
   Avsnitt,
   Beslutningsgrunnlag,
@@ -64,6 +65,7 @@ import type {
   Utsagn,
   Opplysning,
   Part,
+  Sakstype,
   Spor,
   Standpunkt,
   Standpunktsart,
@@ -370,7 +372,7 @@ function lesBeslutningsgrunnlag(
   const lestMed = innsigelserLestMed(spor, b, sti);
   if (
     virkninger.some((p) => p.virkning === 'upaavirket') &&
-    (spor === 'forhold' || (!virkninger.some(paaberoper) && lestMed.length === 0))
+    (!erKravspor(spor) || (!virkninger.some(paaberoper) && lestMed.length === 0))
   )
     throw new Uforstaatt(
       `${sti}: et standpunkt er upåvirket uten en påberopelse i vederlag eller frist (OV-U33)`
@@ -730,7 +732,7 @@ function kontrollerUtsagnene(dokument: Dokument): void {
     henvisninger.length &&
     (henvisninger.length > 1 ||
       erRegistrert(dokument.opplysninger) ||
-      !dokument.svar.some((s) => s.spor !== 'forhold') ||
+      !dokument.svar.some((s) => erKravspor(s.spor)) ||
       dokument.svar.some((s) => s.spor === 'forhold'))
   )
     throw new Uforstaatt(
@@ -1047,7 +1049,12 @@ export function lesJournal(journal: Journalrad[], format: number): Domenehendels
     try {
       if (h.event_type === 'sak_opprettet') {
         kontroller(h.data, SAK_OPPRETTET, '$');
-        return { ...felles, art: 'sak', tittel: h.data.sakstittel as string };
+        return {
+          ...felles,
+          art: 'sak',
+          tittel: h.data.sakstittel as string,
+          sakstype: h.data.sakstype as Sakstype,
+        };
       }
       if (h.event_type === 'dokument_registrert')
         return { ...felles, art: 'dokument', dokument: lesDokument(h) };

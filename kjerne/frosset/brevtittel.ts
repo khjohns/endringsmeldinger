@@ -14,6 +14,7 @@ import {
   type Svar,
   type Tittelopplysninger,
   type Vederlagsvarselhjemmel,
+  erKravspor,
 } from '../typer.ts';
 import {
   KRAVTITTEL,
@@ -126,7 +127,7 @@ export function lagBrevetsTitler(
       ? TITLENES_ORDLYD.svar(
           TITLENES_ORDLYD.svarene(
             iBrevetsRekkefoelge(d.svar).map((s) =>
-              s.spor === 'forhold' ? TITLENES_ORDLYD.paaberopelsen : svaretGjelder(s).tittel
+              erKravspor(s.spor) ? svaretGjelder(s).tittel : TITLENES_ORDLYD.paaberopelsen
             )
           )
         )
@@ -165,9 +166,9 @@ function tittelen(
   for (const x of d.utsagn) {
     if (x.art === 'trekk') {
       if (!oppslag?.trukket) throw new Error('Tittelen på trekket krever kravet det gjelder.');
-      return oppslag.trukket(x.gjelder) === 'forhold'
-        ? UTSAGNSTITTEL.trekkAvForholdet
-        : UTSAGNSTITTEL.trekk;
+      return erKravspor(oppslag.trukket(x.gjelder))
+        ? UTSAGNSTITTEL.trekk
+        : UTSAGNSTITTEL.trekkAvForholdet;
     }
     if (harUtsagnstittel(x.art)) return UTSAGNSTITTEL[x.art];
     if (x.art === 'korrigering') return korrigeringstittel(x.felt);

@@ -610,7 +610,7 @@ kontrollen leter etter, står under [Formatet](#formatet).
 | GR-30 | [`utledSporene`](../../kjerne/utledning/utled.ts), [`ikkeErstattet`](../../kjerne/utledning/gjeldende.ts), [`grunnerFraForholdet`](../../kjerne/spor/forhold/frysing.ts) |
 | GR-31 | [`kontrollerSvar`](../../kjerne/kommandoer/nyttelast.ts), [`strid`](../../kjerne/utledning/registreringen.ts) |
 | GR-32 | [`kontrollerSvar`](../../kjerne/kommandoer/nyttelast.ts), [`strid`](../../kjerne/utledning/registreringen.ts) |
-| GR-33 | [`utled`](../../kjerne/utledning/utled.ts), [`kraveneErAvgjort`](../../kjerne/utledning/predikater.ts) |
+| GR-33 | [`utledKravOmEndringsordre`](../../kjerne/utledning/utled.ts), [`kraveneErAvgjort`](../../kjerne/utledning/predikater.ts) |
 | GR-34 | [`utdypningIForholdet`](../../kjerne/spor/forhold/kommando.ts) |
 | GR-35 | [`endringsordretekst`](../../kjerne/spor/forhold/tekst.ts) |
 | GR-36 | [`korrigering`](../../kjerne/spor/forhold/kommando.ts), [`kontrollerKorrigering`](../../kjerne/spor/forhold/kommando.ts), [`opplysningerOmDatoen`](../../kjerne/spor/forhold/utledning.ts) |

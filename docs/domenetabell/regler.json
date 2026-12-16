@@ -3254,7 +3254,7 @@
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/utled.ts#utled",
+        "kjerne/utledning/utled.ts#utledKravOmEndringsordre",
         "kjerne/utledning/predikater.ts#kraveneErAvgjort"
       ]
     },
