@@ -10,9 +10,10 @@
  * eksempel Entra-brukeren lokalt, en brukertilordnet Managed Identity i Azure
  * (`AZURE_CLIENT_ID`) eller den fødererte identiteten i GitHub Actions.
  *
- * Verktøyet skriver ut filene som ble anvendt som strukturert logg, og avslutter
- * med kode 1 når oppsettet mangler, en fil avvises eller tilkoblingen feiler.
- * Tilkoblingsstrengen, passord og token skrives aldri til loggen.
+ * Verktøyet skriver ut filene som ble anvendt som strukturert logg (også når
+ * kjøringen stopper på en senere fil), og avslutter med kode 1 når oppsettet
+ * mangler, en fil avvises eller tilkoblingen feiler. Tilkoblingsstrengen,
+ * passord og token skrives aldri til loggen.
  */
 
 import { resolve } from 'node:path';
@@ -22,19 +23,31 @@ import { loggAdvarsel, loggFeil, loggInfo } from './logg.ts';
 import { lesMigrasjoner, MIGRASJONSMAPPE, migrer, MigreringAvvist } from './migrering.ts';
 
 /**
- * Sann når årsakskjeden til `feil` inneholder en feil utenfra runneren (driver,
- * tilkobling, autentisering eller SQL Server). Meldingen på slike feil logges
- * ikke, så en tilkoblingsstreng, et passord eller et token aldri når loggen.
+ * Finner den første feilen i årsakskjeden som kommer utenfra runneren (driver,
+ * tilkobling, autentisering eller SQL Server), eller `undefined` når hele kjeden
+ * er egne avvisninger fra runneren. Meldingen på en ekstern feil logges ikke,
+ * men sendes direkte til `loggFeil` slik at `feilnummer` og `feilkode` beholdes.
  */
-function harEksternAarsak(feil: unknown): boolean {
+function eksternAarsak(feil: unknown): unknown {
   const sett = new Set<unknown>();
   let gjeldende: unknown = feil;
   while (gjeldende !== undefined && gjeldende !== null && !sett.has(gjeldende)) {
     sett.add(gjeldende);
-    if (!(gjeldende instanceof MigreringAvvist)) return true;
+    if (!(gjeldende instanceof MigreringAvvist)) return gjeldende;
     gjeldende = gjeldende.cause;
   }
-  return false;
+  return undefined;
+}
+
+function migreringsfelter(feil: MigreringAvvist, filnavnPerVersjon: Map<string, string>) {
+  const anvendt = feil.anvendt?.map((v) => filnavnPerVersjon.get(v) ?? v);
+  const uvisstFil =
+    feil.uvisst !== undefined ? (filnavnPerVersjon.get(feil.uvisst) ?? feil.uvisst) : undefined;
+  return {
+    ...(anvendt !== undefined ? { antall: anvendt.length, filer: anvendt } : {}),
+    ...(feil.fil !== undefined ? { feilet_fil: feil.fil } : {}),
+    ...(uvisstFil !== undefined ? { uvisst_fil: uvisstFil } : {}),
+  };
 }
 
 /**
@@ -62,10 +75,13 @@ export async function kjoerMigrering(
   try {
     filer = lesMigrasjoner(mappe);
   } catch (feil) {
-    if (feil instanceof MigreringAvvist && !harEksternAarsak(feil)) {
-      loggAdvarsel('Migrasjonsfilene ble avvist', { aarsak: feil.message });
+    if (feil instanceof MigreringAvvist && eksternAarsak(feil) === undefined) {
+      loggAdvarsel('Migrasjonsfilene ble avvist', {
+        aarsak: feil.message,
+        ...(feil.fil !== undefined ? { feilet_fil: feil.fil } : {}),
+      });
     } else {
-      loggFeil('Migrasjonsfilene kunne ikke leses', feil);
+      loggFeil('Migrasjonsfilene kunne ikke leses', eksternAarsak(feil) ?? feil);
     }
     return 1;
   }
@@ -78,18 +94,24 @@ export async function kjoerMigrering(
     return 1;
   }
 
+  const filnavnPerVersjon = new Map(filer.map((f) => [f.versjon, f.filnavn]));
   let pool: Pool | null = null;
   try {
     pool = await opprettPool(konfig, { maks: 1 });
     pool.on('error', (feil) => loggFeil('Forbindelsen til SQL Server ble brutt', feil));
     const versjoner = await migrer(pool, filer);
-    const filnavnPerVersjon = new Map(filer.map((f) => [f.versjon, f.filnavn]));
     const anvendt = versjoner.map((v) => filnavnPerVersjon.get(v) ?? v);
     loggInfo('Migreringen er fullført', { antall: anvendt.length, filer: anvendt });
     return 0;
   } catch (feil) {
-    if (feil instanceof MigreringAvvist && !harEksternAarsak(feil)) {
-      loggAdvarsel('Migreringen ble avvist', { aarsak: feil.message });
+    if (feil instanceof MigreringAvvist) {
+      const felter = migreringsfelter(feil, filnavnPerVersjon);
+      const ekstern = eksternAarsak(feil);
+      if (ekstern === undefined) {
+        loggAdvarsel('Migreringen ble avvist', { aarsak: feil.message, ...felter });
+      } else {
+        loggFeil('Migreringen feilet', ekstern, 'error', felter);
+      }
     } else {
       loggFeil('Migreringen feilet', feil);
     }

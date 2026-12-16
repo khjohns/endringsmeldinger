@@ -257,4 +257,27 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandolinjeverktøyet mot SQL Server (
     expect(passord).toBeTruthy();
     expect(p.utdata()).not.toContain(passord!);
   }, 60_000);
+
+  it('logger anvendte filer, filen som feilet og SQL-feilnummeret når en fil feiler i SQL, uten å lekke tilkoblingsstrengen', async () => {
+    base = await opprettTestbase('migrer_cli_sqlfeil');
+    const m = lagMappe({
+      [A]: 'CREATE TABLE dbo.cli_delvis_a (id int NOT NULL PRIMARY KEY);',
+      [B]: 'SELECT * FROM dbo.tabell_som_ikke_finnes;',
+    });
+    const tilkobling = adminTilkobling(base.navn);
+
+    const p = kjoer([m], rentMiljoe({ KOE_MIGRERING_TILKOBLING: tilkobling }));
+    expect((await p.avsluttet).kode).toBe(1);
+    const linje = logglinjer(p.utdata()).find((l) => l.sted === 'Migreringen feilet');
+    expect(linje).toMatchObject({
+      nivaa: 'error',
+      antall: 1,
+      filer: [A],
+      feilet_fil: B,
+      feilnummer: 208,
+    });
+    expect(p.utdata()).not.toContain(SQLSERVER_TILKOBLING);
+    const passord = SQLSERVER_TILKOBLING.match(/Password=([^;]+)/i)?.[1];
+    if (passord) expect(p.utdata()).not.toContain(passord);
+  }, 60_000);
 });
