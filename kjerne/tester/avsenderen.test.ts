@@ -11,7 +11,7 @@ import { vurder, type Kontekst } from '../kommandoer/skriving.ts';
 import { KJERNE } from '../versjon.ts';
 import { lesJournal } from '../format/leser.ts';
 import { omtalen } from '../frosset/brevdeler.ts';
-import { utled } from '../utledning/utled.ts';
+import { utled } from '../sakstyper/register.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { minnebane } from './bane.ts';
 import { bygg } from './baner.ts';

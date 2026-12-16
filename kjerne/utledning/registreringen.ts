@@ -18,6 +18,7 @@ import {
   type Svar,
   type Utsagn as Utsagnet,
   VARSELSPOR,
+  erKravspor,
 } from '../typer.ts';
 import { sakenPaaDagen } from './rettingen.ts';
 import { akseptenStrider } from './aksepten.ts';
@@ -338,7 +339,7 @@ function registreringenStrider(d: Dokument, u: Utledning, samme: SammeDag): Stri
     const medSvaret = (med: string) => samme(s.id, med);
     // OV-U32, OV-U104: dagen sammenliknes med svarene på forholdet lagene regnes fra (#2057).
     // Med svaret på forholdet i samme brev regnes lagene fra det, uten å sammenlikne dagene (OV-U32).
-    if (s.spor !== 'forhold' && !forholdIBrevet)
+    if (erKravspor(s.spor) && !forholdIBrevet)
       svaretPaaForholdetPaaDagen(
         sakenPaaDagen(u, sendt),
         s.paaberopelse === null ? null : { id: s.paaberopelse },

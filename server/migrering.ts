@@ -70,8 +70,27 @@ export interface Anvendt {
   sha256: string;
 }
 
+export interface Migreringsdetaljer {
+  /** Versjonene som ble anvendt i denne kjøringen før avvisningen (#2683). */
+  anvendt?: readonly string[];
+  /** Versjonen der historikkraden feilet og utfallet ikke kunne leses (#928, #2683). */
+  uvisst?: string;
+  /** Filnavnet som ble behandlet da avvisningen skjedde (#2683). */
+  fil?: string;
+}
+
 export class MigreringAvvist extends Error {
   override name = 'MigreringAvvist';
+  readonly anvendt?: readonly string[];
+  readonly uvisst?: string;
+  readonly fil?: string;
+
+  constructor(melding: string, valg?: ErrorOptions & Migreringsdetaljer) {
+    super(melding, valg);
+    if (valg?.anvendt !== undefined) this.anvendt = [...valg.anvendt];
+    if (valg?.uvisst !== undefined) this.uvisst = valg.uvisst;
+    if (valg?.fil !== undefined) this.fil = valg.fil;
+  }
 }
 
 /**
@@ -134,7 +153,10 @@ export function lesMigrasjoner(mappe = MIGRASJONSMAPPE): Migrasjon[] {
         satser = delPaaGo(innhold.toString('utf8'));
       } catch (feil) {
         if (feil instanceof MigreringAvvist)
-          throw new MigreringAvvist(`${filnavn}: ${somSetning(feil)}`, { cause: feil });
+          throw new MigreringAvvist(`${filnavn}: ${somSetning(feil)}`, {
+            cause: feil,
+            fil: filnavn,
+          });
         throw feil;
       }
       return {
@@ -350,6 +372,7 @@ async function iFila<T>(
   egen: sql.ConnectionPool,
   runnerens: Forbindelsestilstand,
   sted: string,
+  fil: string,
   kall: () => Promise<T>
 ): Promise<T> {
   try {
@@ -357,6 +380,7 @@ async function iFila<T>(
   } catch (feil) {
     throw new MigreringAvvist(`${sted}: ${somSetning(feil)}${await lagret(egen, runnerens)}`, {
       cause: feil,
+      fil,
     });
   }
 }
@@ -393,18 +417,20 @@ async function anvendNeste(
   }
   for (const [i, sats] of neste.satser.entries()) {
     const sted = `${neste.filnavn}, sats ${i + 1}`;
-    await iFila(egen, runnerens, sted, () => egen.request().batch(sats));
-    const etter = await iFila(egen, runnerens, sted, () => tilstand(egen));
+    await iFila(egen, runnerens, sted, neste.filnavn, () => egen.request().batch(sats));
+    const etter = await iFila(egen, runnerens, sted, neste.filnavn, () => tilstand(egen));
     if (etter.id !== runnerens.id || etter.nivaa !== runnerens.nivaa)
       throw new MigreringAvvist(
         `${sted}: satsen avsluttet eller åpnet en transaksjon (@@TRANCOUNT ${etter.nivaa}). ` +
           'Runneren anvender hver fil i sin egen transaksjon.' +
-          (await lagret(egen, runnerens))
+          (await lagret(egen, runnerens)),
+        { fil: neste.filnavn }
       );
     if (!etter.merket)
       throw new MigreringAvvist(
         `${sted}: satsen slettet #koe_migrering, som runneren ser om fila committet med.` +
-          (await lagret(egen, runnerens))
+          (await lagret(egen, runnerens)),
+        { fil: neste.filnavn }
       );
     const endret = Object.entries(SESJONSVALG)
       .filter(([, bit]) => (etter.valg & bit) !== (runnerens.valg & bit))
@@ -412,20 +438,23 @@ async function anvendNeste(
     if (endret.length)
       throw new MigreringAvvist(
         `${sted}: satsen endret ${endret.join(' og ')}, som gjelder resten av sesjonen.` +
-          (await lagret(egen, runnerens))
+          (await lagret(egen, runnerens)),
+        { fil: neste.filnavn }
       );
     // Etter `USE` ville resten av fila og historikkraden kjørt i en annen base (#928 p1).
     if (etter.base !== runnerens.base)
       throw new MigreringAvvist(
         `${sted}: satsen byttet basen fra ${runnerens.base} til ${etter.base}.` +
-          (await lagret(egen, runnerens))
+          (await lagret(egen, runnerens)),
+        { fil: neste.filnavn }
       );
     // Per sats, så verken resten av fila, historikkraden eller de neste filene
     // kjøres som en annen enn `EIER` (#866 punkt 2).
     if (etter.bruker !== EIER)
       throw new MigreringAvvist(
         `${sted}: satsen byttet identiteten fra ${EIER} til ${etter.bruker}.` +
-          (await lagret(egen, runnerens))
+          (await lagret(egen, runnerens)),
+        { fil: neste.filnavn }
       );
   }
   try {
@@ -472,6 +501,7 @@ async function anvendNeste(
           : ' Ingenting fra fila er lagret.';
     throw new MigreringAvvist(`${neste.filnavn}, historikkraden: ${somSetning(feil)}${lagret}`, {
       cause: feil,
+      fil: neste.filnavn,
     });
   }
   return neste.versjon;
@@ -548,12 +578,18 @@ export async function migrer(pool: sql.ConnectionPool, filer: Migrasjon[]): Prom
       (uvisst
         ? ` ${uvisst} kan også være anvendt; koe_migrering.historikk viser om den er det.`
         : '');
+    const detaljer: Migreringsdetaljer = {
+      anvendt: kjoert,
+      ...(uvisst !== undefined ? { uvisst } : {}),
+      ...(feil instanceof MigreringAvvist && feil.fil !== undefined ? { fil: feil.fil } : {}),
+    };
     if (feil instanceof MigreringAvvist)
-      throw new MigreringAvvist(`${somSetning(feil)}${anvendt}`, { cause: feil });
+      throw new MigreringAvvist(`${somSetning(feil)}${anvendt}`, { cause: feil, ...detaljer });
     // En feil utenfor en fil, som at forbindelsen ikke kommer i gang eller er
     // brutt før neste fil (#641, #866 punkt 3).
     throw new MigreringAvvist(`Migreringen stoppet utenfor en fil: ${somSetning(feil)}${anvendt}`, {
       cause: feil,
+      ...detaljer,
     });
   } finally {
     // Poolen lukker forbindelsen når den selv lukkes.

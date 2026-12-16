@@ -9,7 +9,7 @@
 <script lang="ts">
   import type { Part } from '#kjerne/typer.ts';
   import type { Sakslinje } from '#kjerne/utledning/visning.ts';
-  import { Plus } from 'lucide-svelte';
+  import { ArrowRight, ChevronRight, Plus } from 'lucide-svelte';
   import { kroner } from '#kjerne/frosset/tekst.ts';
   import Knapp from './Knapp.svelte';
   import Utkaststempel from './Utkaststempel.svelte';
@@ -84,6 +84,7 @@
     Object.fromEntries(FANENE.map((f) => [f, saker.filter((s) => fanen(s) === f).length]))
   );
   const iFanen = $derived(saker.filter((s) => fanen(s) === fane));
+  const utenFane = $derived(saker.filter((s) => fanen(s) === null).length);
   const tall = $derived(noekkeltall(iFanen, endringsordrer));
 
   const UTVALGENE: [Utvalg, string][] = [
@@ -257,7 +258,9 @@
           <a class="utkast" href={nyttKrav}>
             <span class="stempel"><Utkaststempel tekst={SAKSLISTE.utkastIkkeSendt} /></span>
             <span class="utkasttittel">{utkastetsRad.tittel.trim() || SAKSLISTE.utenTittel}</span>
-            <span class="fortsett">{SAKSLISTE.fortsett} <span aria-hidden="true">→</span></span>
+            <span class="fortsett"
+              >{SAKSLISTE.fortsett}<ArrowRight size={16} aria-hidden="true" /></span
+            >
           </a>
         {/if}
 
@@ -323,24 +326,15 @@
                     {/if}
                   </span>
                 </div>
-                <svg
-                  class="pil"
-                  aria-hidden="true"
-                  focusable="false"
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"><path d="M9 6l6 6-6 6" /></svg
-                >
+                <ChevronRight class="pil" size={16} aria-hidden="true" />
               </li>
             {/each}
           </ul>
         {/if}
         {#if !ingenTreff}<p class="telling">{telling}</p>{/if}
+      {/if}
+      {#if !laster && !feil && utenFane > 0}
+        <p class="utenfor">{SAKSLISTE.utenFane(utenFane)}</p>
       {/if}
     </section>
   </main>
@@ -570,6 +564,9 @@
     background: var(--surface-inset);
   }
   .fortsett {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     margin-left: auto;
     color: var(--brand);
     font-size: 14px;
@@ -691,8 +688,15 @@
   .fra {
     display: block;
   }
-  .pil {
+  .rad :global(.pil) {
+    flex: none;
     color: var(--ink-2);
+  }
+  .utenfor {
+    padding: 13px 24px;
+    border-top: var(--rule);
+    color: var(--ink-2);
+    font-size: 14px;
   }
   .telling {
     padding: 13px 24px;
@@ -842,7 +846,7 @@
       grid-column: 2;
     }
     .radhode,
-    .pil {
+    .rad :global(.pil) {
       display: none;
     }
     .rad {
@@ -891,7 +895,8 @@
     .dato {
       font-size: 12px;
     }
-    .telling {
+    .telling,
+    .utenfor {
       padding-inline: 16px;
     }
   }

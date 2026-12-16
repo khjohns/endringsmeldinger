@@ -578,6 +578,15 @@
      }
     ]
    },
+   "koe.kodeliste": {
+    "kolonner": [
+     ["kode", "nvarchar(3)", "NOT NULL"]
+    ],
+    "primærnøkkel": ["kode"],
+    "unike": [],
+    "unike_indekser": [],
+    "fremmednøkler": []
+   },
    "koe.kontraktsfrist": {
     "kolonner": [
      ["prosjekt_id", "nvarchar(100)", "NOT NULL"],
@@ -885,6 +894,12 @@
     "unike_indekser": [],
     "fremmednøkler": [
      {
+      "kolonner": ["kode"],
+      "til": "koe.kodeliste",
+      "til_kolonner": ["kode"],
+      "ved_sletting": "NO ACTION"
+     },
+     {
       "kolonner": ["prosjekt_id"],
       "til": "koe.projects",
       "til_kolonner": ["id"],
@@ -922,6 +937,23 @@
       "kolonner": ["prosjekt_id"],
       "til": "koe.projects",
       "til_kolonner": ["id"],
+      "ved_sletting": "NO ACTION"
+     }
+    ]
+   },
+   "koe.sakstype": {
+    "kolonner": [
+     ["sakstype", "nvarchar(40)", "NOT NULL"],
+     ["kode", "nvarchar(3)", "NOT NULL"]
+    ],
+    "primærnøkkel": ["sakstype"],
+    "unike": [],
+    "unike_indekser": [],
+    "fremmednøkler": [
+     {
+      "kolonner": ["kode"],
+      "til": "koe.kodeliste",
+      "til_kolonner": ["kode"],
       "ved_sletting": "NO ACTION"
      }
     ]
@@ -997,7 +1029,8 @@
      ["innkommende_forsoek_id", "bigint", "NULL"],
      ["topic_kommentar_id", "bigint", "NULL"],
      ["sak_kode_sak_id", "nvarchar(36)", "NULL"],
-     ["tilgangslogg_id", "bigint", "NULL"]
+     ["tilgangslogg_id", "bigint", "NULL"],
+     ["sakstype_sakstype", "nvarchar(40)", "NULL"]
     ],
     "primærnøkkel": [],
     "unike": [],
@@ -1067,6 +1100,12 @@
       "kolonner": ["sak_kode_sak_id"],
       "til": "koe.sak_kode",
       "til_kolonner": ["sak_id"],
+      "ved_sletting": "NO ACTION"
+     },
+     {
+      "kolonner": ["sakstype_sakstype"],
+      "til": "koe.sakstype",
+      "til_kolonner": ["sakstype"],
       "ved_sletting": "NO ACTION"
      },
      {

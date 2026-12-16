@@ -1,7 +1,7 @@
 /**
- * `utled(journal, regler)`: predikatene kjernen regner av journalen (2.6 i
- * modellforslaget). Kommandoene, handlingene og visningen leser denne
- * utledningen. Den har ingen status; statusen er en etikett i visningen.
+ * `utledKravOmEndringsordre(journal, regler)`: predikatene kjernen regner av journalen i en
+ * KOE-sak (2.6 i modellforslaget), valgt gjennom registeret i `sakstyper/register.ts`.
+ * Kommandoene, handlingene og visningen leser denne utledningen. Den har ingen status; statusen er en etikett i visningen.
  *
  * Det er én beregning per svar, som alle leser:
  * - brevet slik det ble sendt: virkningene i beslutningsgrunnlaget (MM-U9);
@@ -18,13 +18,7 @@
  * ukjent, er saken ikke forstått, og ingenting utledes (MM-U2, 2.7 regel 1).
  */
 
-import {
-  erRegistrert,
-  foerDagen,
-  kalenderdag,
-  lesJournal,
-  oppgittDagSendt,
-} from '../format/leser.ts';
+import { erRegistrert, foerDagen, kalenderdag, oppgittDagSendt } from '../format/leser.ts';
 import {
   kontrollerKunnskapsdatoene,
   opplysningerOmKunnskapsdatoen,
@@ -37,7 +31,6 @@ import {
   type Dokument,
   type Domenehendelse,
   erKravpostvarselhjemmel,
-  type Journalrad,
   type Krav,
   type Opplysning,
   type Part,
@@ -46,7 +39,6 @@ import {
   type Svar,
   type Utsagn as Utsagnet,
 } from '../typer.ts';
-import type { Kjerne } from '../versjon.ts';
 import { type Retting, sakenPaaDagen, sisteRettingFor } from './rettingen.ts';
 import {
   forholdssvaretsVirkning,
@@ -130,7 +122,8 @@ const tommeSpor = (): Record<Spor, Sporutledning> => ({
   frist: tomtSpor(),
 });
 
-function tom(
+/** Utledningen av en sak kjernen ikke forstår, med det som hindrer (MM-U2). */
+export function ikkeForstaatt(
   journal: Domenehendelse[],
   regler: Regelsett,
   begrensninger: Utledning['begrensninger']
@@ -169,7 +162,7 @@ function tom(
  * (MM-U43 punkt 6 og 9, `strid`): en strid i en hendelse som ikke er et registrert brev, gjør
  * saken ikke forstått, og i et registrert brev får elementet ingen virkning.
  */
-export function utled(journal: Domenehendelse[], regler: Regelsett): Utledning {
+export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Regelsett): Utledning {
   const uten = new Map<string, { hendelse: string; grunn: string }>();
   const utenforRekken = new Set<string>();
   const sendtSammeDag: Utledning['sendtSammeDag'] = [];
@@ -199,7 +192,9 @@ export function utled(journal: Domenehendelse[], regler: Regelsett): Utledning {
     if (konflikter.length) break;
   }
   const u = utledSporene(journal, regler, uten, utenforRekken);
-  const ut = konflikter.length ? tom(journal, regler, [...u.begrensninger, ...konflikter]) : u;
+  const ut = konflikter.length
+    ? ikkeForstaatt(journal, regler, [...u.begrensninger, ...konflikter])
+    : u;
   ut.ikkeVurderteBrev = ikkeVurderte(
     journal,
     ut.registrerteBrev,
@@ -209,11 +204,6 @@ export function utled(journal: Domenehendelse[], regler: Regelsett): Utledning {
   );
   if (ut.forstaatt) ut.sendtSammeDag = sendtSammeDag;
   return ut;
-}
-
-/** Utledningen av journalen i lagret form, lest med kjernens leserformat og regelsett. */
-export function utledJournal(journal: Journalrad[], kjerne: Kjerne): Utledning {
-  return utled(lesJournal(journal, kjerne.leserformat), kjerne.regler);
 }
 
 /**
@@ -445,7 +435,7 @@ function utledSporene(
   );
 
   begrensninger.push(...registreringer(journal).feil);
-  if (begrensninger.length) return tom(journal, regler, begrensninger);
+  if (begrensninger.length) return ikkeForstaatt(journal, regler, begrensninger);
 
   fyllSporene(spor, varsler, besvart, trekk, alleKrav);
   const datoopplysninger = opplysningerOmDatoen(journal, spor.forhold.krav, korrigeringer);
@@ -529,7 +519,7 @@ function utledSporene(
     }
   }
   const u: Utledning = {
-    ...tom(journal, regler, begrensninger),
+    ...ikkeForstaatt(journal, regler, begrensninger),
     forstaatt: true,
     svar,
     elementer,

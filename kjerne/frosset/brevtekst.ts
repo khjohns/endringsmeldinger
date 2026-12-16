@@ -84,6 +84,7 @@ import {
   erSvarbarVarselhjemmel,
   erVarselhjemmel,
   VARSELSPOR,
+  erKravspor,
 } from '../typer.ts';
 import type {
   Avsnitt,
@@ -247,7 +248,7 @@ export function lagBrevtekst(
     grunnerFraForholdet(forholdssvaret, forholdssvaret.beslutningsgrunnlag).length > 0 &&
     svarene.some(
       (s) =>
-        s.spor !== 'forhold' &&
+        erKravspor(s.spor) &&
         // V13 i brevform C: med lagene i teksten sier svaret på kravet selv at det er subsidiært.
         !lagITeksten(s, j) &&
         s.beslutningsgrunnlag.virkninger.some((v) => laget(v.virkning) !== null)
@@ -400,7 +401,7 @@ function svaretPaaForholdet({ j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nyt
  */
 function forholdetErUbesvart(s: Svar, { saken, nytt }: Pick<Tekst, 'saken' | 'nytt'>): boolean {
   return (
-    s.spor !== 'forhold' &&
+    erKravspor(s.spor) &&
     forbeholdetGjelder(nytt.svar, saken.svarPaaPaaberopelsen !== null, saken.avklartVedFrafall)
   );
 }
@@ -924,7 +925,7 @@ function forholdetsLag(
   innledning: string | null;
 } {
   const ingen = { forskyvning: 0, ledd: [], vilkaar: new Map(), innledning: null };
-  if (s.spor === 'forhold') return ingen;
+  if (!erKravspor(s.spor)) return ingen;
   const g = svaretPaaForholdet({ j, saken, nytt });
   if (!g) return ingen;
   const grunner = grunnerFraForholdet(g, g.beslutningsgrunnlag);
@@ -1402,7 +1403,7 @@ function utsagnstekst(u: Utsagn, t: Tekst, regler: Regelsett): string {
       );
       // GR-U7: enigheten gjelder beløpet eller dagene, ikke standpunktet til forholdet.
       const aksept =
-        svar.spor === 'forhold' || !saken.subsidiaer[svar.spor].length
+        !erKravspor(svar.spor) || !saken.subsidiaer[svar.spor].length
           ? godtar
           : ORD.aksept.ikkeForholdet(godtar, brevtekstI(svar.spor).enigI);
       // HF-U23 punkt 7: brevet sier bare at aksepten er sendt etter fristen (punkt 5).
@@ -1413,7 +1414,7 @@ function utsagnstekst(u: Utsagn, t: Tekst, regler: Regelsett): string {
     case 'trekk': {
       const krav = j.krav(u.gjelder);
       // KA-U22, ordrett med saken satt inn.
-      if (krav.spor === 'forhold') return ORD.trekk.forholdet(sak);
+      if (!erKravspor(krav.spor)) return ORD.trekk.forholdet(sak);
       const sporet = brevtekstI(krav.spor);
       const verdi = sporet.trukket(krav);
       return ORD.trekk.kravet(sporet.kravetOm, sak, j.brevet(krav.dokument), verdi);

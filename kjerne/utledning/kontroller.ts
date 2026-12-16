@@ -24,6 +24,7 @@ import {
   type Svar,
   type Varselhjemmel,
   VARSELSPOR,
+  erKravspor,
 } from '../typer.ts';
 import { KONTROLLER_I_FORHOLDET } from '../spor/forhold/utledning.ts';
 import type {
@@ -96,7 +97,7 @@ export function kontrollerSvarene(
     }
     // #342, HF-U1: et svar på vederlag eller frist viser til påberopelsesversjonen det ble regnet mot.
     if (
-      (s.spor === 'forhold') !== (s.paaberopelse === null) ||
+      erKravspor(s.spor) !== (s.paaberopelse !== null) ||
       (s.paaberopelse !== null &&
         (alleKrav.get(s.paaberopelse)?.spor !== 'forhold' || !bakover(s.id, s.paaberopelse)))
     )
@@ -345,7 +346,7 @@ export function kontrollerHenvisningeneTilSvar(
     if (
       krav.get(x.gjelder)?.spor !== 'forhold' ||
       !bakover(x.id, x.gjelder) ||
-      brevet?.svar.some((s) => s.spor !== 'forhold' && s.paaberopelse !== x.gjelder)
+      brevet?.svar.some((s) => erKravspor(s.spor) && s.paaberopelse !== x.gjelder)
     )
       ugyldig(x.id, 'henvisningen viser ikke til påberopelsen svaret i brevet regnes mot');
     else if (forholdssvar.some((s) => s.gjelder === x.gjelder && bakover(x.id, s.id)))

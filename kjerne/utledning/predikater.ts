@@ -3,7 +3,7 @@
  */
 
 import { erRegistrert } from '../format/leser.ts';
-import { type Krav, type Kravspor, KRAVSPOR, type Spor, type Svar } from '../typer.ts';
+import { type Krav, type Kravspor, KRAVSPOR, type Spor, type Svar, erKravspor } from '../typer.ts';
 import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
 import { kontrollerI } from './kontroller.ts';
 import type { Utledning } from './typer.ts';
@@ -19,7 +19,7 @@ export function enighetensVirkning(
 ): 'betinget' | 'virksom' | 'uten_virkning' | null {
   const e = u.spor[spor].enighet;
   if (!e) return null;
-  if (spor !== 'forhold' && (forholdetErAvvistVedEnighet(u) || u.spor[spor].trukket))
+  if (erKravspor(spor) && (forholdetErAvvistVedEnighet(u) || u.spor[spor].trukket))
     return 'uten_virkning';
   return e.grunnlag.vilkaar === null || u.forholdAvklart ? 'virksom' : 'betinget';
 }
@@ -53,7 +53,7 @@ export function paaberopelseFor(
   svar: Pick<Svar, 'spor' | 'gjelder'> & { paaberopelse?: string | null },
   u: Utledning
 ): Krav | null | undefined {
-  if (svar.spor === 'forhold') return u.spor.forhold.krav.find((k) => k.id === svar.gjelder);
+  if (!erKravspor(svar.spor)) return u.spor.forhold.krav.find((k) => k.id === svar.gjelder);
   if (svar.paaberopelse) return u.spor.forhold.krav.find((k) => k.id === svar.paaberopelse);
   return u.spor.forhold.gjeldendeKrav;
 }

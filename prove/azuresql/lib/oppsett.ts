@@ -162,7 +162,7 @@ export async function rydd(o: Oppsett): Promise<void> {
 export async function nySak(o: Oppsett, k: Kontekst): Promise<string> {
   return transaksjon(o.runtime, k, async (f) => {
     const r = await f()
-      .input('sakstype', sql.NVarChar(40), 'standard')
+      .input('sakstype', sql.NVarChar(40), 'krav_om_endringsordre')
       .output('sak_id', sql.NVarChar(36))
       .execute('koe_api.opprett_sak');
     return r.output.sak_id as string;

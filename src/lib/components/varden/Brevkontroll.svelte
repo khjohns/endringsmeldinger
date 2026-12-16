@@ -66,7 +66,7 @@
 </script>
 
 <script lang="ts">
-  import { ChevronLeft, Send } from 'lucide-svelte';
+  import { Send } from 'lucide-svelte';
   import { onMount, type Snippet } from 'svelte';
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
@@ -77,6 +77,7 @@
   import Brev from './Brev.svelte';
   import Brevsteg from './Brevsteg.svelte';
   import Knapp from './Knapp.svelte';
+  import Tilbakelenke from './Tilbakelenke.svelte';
   import Melding from './Melding.svelte';
   import { BREVKONTROLL, BREVSTEG, SENDEFEIL, USIKKERT_UTFALL } from './tekster';
   import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
@@ -230,17 +231,13 @@
 <div class="kontroll" style:--sendeknappens-hoeyde={`${sendeknappensHoeyde}px`}>
   <!-- Lenken står over begge kolonnene, så brevet og sendepanelet begynner på samme høyde. -->
   {#if visTilbake && !proevIgjen}<p class="tilbake">
-      <Knapp variant="lenke" onclick={tilbake}
-        ><ChevronLeft size={16} aria-hidden="true" />{BREVKONTROLL.tilbake(tilbakeTil)}</Knapp
-      >
+      <Tilbakelenke onclick={tilbake}>{BREVKONTROLL.tilbake(tilbakeTil)}</Tilbakelenke>
     </p>{/if}
   <div class="venstre" id={`${uid}-brevet`} tabindex="-1">
     {#if lest && lesBrevet}
       <p class="tilbake-til-utkastet">
-        <Knapp variant="lenke" onclick={() => vis(null)}
-          ><ChevronLeft size={16} aria-hidden="true" />{BREVKONTROLL.tilbake(
-            BREVKONTROLL.utkastet
-          )}</Knapp
+        <Tilbakelenke onclick={() => vis(null)}
+          >{BREVKONTROLL.tilbake(BREVKONTROLL.utkastet)}</Tilbakelenke
         >
       </p>
       {@render lesBrevet(lest)}

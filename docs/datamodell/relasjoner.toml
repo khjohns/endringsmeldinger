@@ -658,6 +658,35 @@ funn = []
 belegg = "K 04.11: katalogen."
 
 [[relasjon]]
+fra = "koe.sak_kode.kode"
+til = "koe.kodeliste.kode"
+art = "fremmednøkkel"
+antall = "mange til én"
+beskrivelse = """
+Sakens kode står i kodelisten, så basen avviser en annen kode (#2996). Erstatter begrensningen `sak_kode_kode`."""
+funn = []
+belegg = "K 15.12: katalogen og `server/tester/sakskode.test.ts`."
+
+[[relasjon]]
+fra = "koe.sakstype.kode"
+til = "koe.kodeliste.kode"
+art = "fremmednøkkel"
+antall = "mange til én"
+beskrivelse = """
+Koden sakstypen gir, den eneste kilden for sammenhengen mellom sakstypen og koden (#2996)."""
+funn = []
+belegg = "K 15.12: katalogen og `server/tester/sakskode.test.ts`."
+
+[[relasjon]]
+fra = "koe.toemmingsvern.sakstype_sakstype"
+til = "koe.sakstype.sakstype"
+art = "fremmednøkkel"
+antall = "mange til én"
+beskrivelse = "Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad."
+funn = []
+belegg = "K 15.12: katalogen."
+
+[[relasjon]]
 fra = "koe.vedlegg_uten_sak.prosjekt_id"
 til = "koe.projects.id"
 art = "fremmednøkkel"

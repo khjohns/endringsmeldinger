@@ -28,7 +28,7 @@ import { kjoer, MAALMODELL, type Forloep } from '../../kjerne/tester/kjoerer.ts'
 import { partFor } from '../../kjerne/tester/klient.ts';
 import { veggklokke } from '../../kjerne/tester/testmiljoe.ts';
 import type { Brevhode, Journalrad, Part, Sakskode } from '../../kjerne/typer.ts';
-import { utledJournal } from '../../kjerne/utledning/utled.ts';
+import { utledJournal } from '../../kjerne/sakstyper/register.ts';
 import { visning } from '../../kjerne/utledning/visning.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { iTransaksjon, settInn } from './sqlserver_migrert.ts';

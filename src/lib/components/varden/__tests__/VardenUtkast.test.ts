@@ -111,14 +111,16 @@ describe('Varden med brukerforløpet BF-01', () => {
       screen.getByRole('navigation', { name: 'Forholdet og kravene i saken' })
     );
     const vederlag = () => panelet.getByRole('button', { name: /^Vederlag/ });
+    // Merket står med plassen holdt av i den valgte fanen, så det vises bare uten `skjult` (#2992).
+    const merket = () => vederlag().querySelector('.utkast:not(.skjult)');
     // #1391: mens utkastet er åpent, står ikke kortet med handlingene.
     expect(screen.queryByRole('heading', { name: 'Det du kan gjøre nå' })).toBeNull();
-    expect(vederlag().textContent).not.toMatch(/Utkast/);
+    expect(merket()).toBeNull();
 
     // Forholdet heter det TE påberoper (OV-U78).
     await fireEvent.click(panelet.getByRole('button', { name: /^Manglende medvirkning/ }));
     expect(screen.queryByRole('form')).toBeNull();
-    expect(vederlag().textContent).toMatch(/Utkast/);
+    expect(merket()?.textContent).toMatch(/Utkast/);
 
     // #2179: fanen åpner oversikten. Fortsett og tilbake bevarer valget.
     await fireEvent.click(vederlag());
@@ -131,6 +133,6 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(screen.queryByRole('form')).toBeNull();
     await fireEvent.click(screen.getByRole('button', { name: 'Fortsett utkastet' }));
     expect(screen.getByRole('radio', { name: 'Kom for sent' })).toBeChecked();
-    expect(vederlag().textContent).not.toMatch(/Utkast/);
+    expect(merket()).toBeNull();
   });
 });

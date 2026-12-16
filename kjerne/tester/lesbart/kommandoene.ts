@@ -352,7 +352,7 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['Dokument', 'relasjon', 'lagtTilAv', ['utledning/registreringen.ts:ikkeVurderte']],
   // OV-U132: avsenderens registrering har virkning når kjernen ikke har satt den uten virkning.
-  ['Utledning', 'relasjon', 'utenVirkning', ['utledning/utled.ts:utled']],
+  ['Utledning', 'relasjon', 'utenVirkning', ['utledning/utled.ts:utledKravOmEndringsordre']],
   ['Utledning.utenVirkning', 'relasjon', 'hendelse', ['utledning/registreringen.ts:ikkeVurderte']],
   [
     'SammeKorrespondanse',
@@ -367,7 +367,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'oppgittDagSendt',
     ['utledning/registreringen.ts:sammeKorrespondanse'],
   ],
-  ['Utledning', 'relasjon', 'sammeKorrespondanse', ['utledning/utled.ts:utled']],
+  ['Utledning', 'relasjon', 'sammeKorrespondanse', ['utledning/utled.ts:utledKravOmEndringsordre']],
   // OV-U16, OV-U79: en beskrivelse med bare mellomrom er ingen beskrivelse.
   ['kommandoer/kommando.ts:beskrivelsen(k)', 'kommando', 'beskrivelse'],
   ['kommandoer/kommando.ts:sendemaatefeil(k)', 'kommando', 'korrespondansetype'],
@@ -627,7 +627,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:retting',
       'kommandoer/nyttelast.ts:sammeKorrespondansen',
       'kommandoer/nyttelast.ts:henvisningenIInnlegget',
-      'utledning/utled.ts:utled',
+      'utledning/utled.ts:utledKravOmEndringsordre',
       'kommandoer/nyttelast.ts:endringsordren',
     ],
   ],
@@ -749,7 +749,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'typer.ts',
     'relasjon',
-    'SPOR KRAVSPOR VARSELSPOR erVarselhjemmel erKravpostvarselhjemmel erVederlagsvarselhjemmel erSvarbarVarselhjemmel utenGren',
+    'SPOR KRAVSPOR VARSELSPOR erKravspor erVarselhjemmel erKravpostvarselhjemmel erVederlagsvarselhjemmel erSvarbarVarselhjemmel utenGren',
   ],
   // Avvisningen med regelkoden og meldingen, felles for forutsetningene, nyttelasten og skrivingen.
   ['typer.ts', 'predikat', 'avvis'],
@@ -1407,6 +1407,10 @@ export const KOMMANDOENE: Lesbar[] = [
     'KORRESPONDANSETYPER',
     ['format/format.ts', 'kommandoer/kommando.ts', 'spor/vederlag/format.ts'],
   ],
+  // KT-U12, arbeidsvalget 15.12 i #2996: sakstypen kjernen oppretter.
+  ['typer.ts', 'skjema', 'KRAV_OM_ENDRINGSORDRE', ['kommandoer/opprettelse.ts']],
+  // #2997: sakstypene kjernen har regler for, i skjemaet for `sak_opprettet`.
+  ['typer.ts', 'skjema', 'SAKSTYPENE', ['format/format.ts']],
   // GR-U34 punkt 6: dokumenttypene i henvisningen, i skjemaene.
   ['typer.ts', 'skjema', 'DOKUMENTTYPER', ['format/format.ts', 'kommandoer/kommando.ts']],
   // D-12 i BF-49: skjemaet parten avbrøt, i skjemaene.

@@ -23,7 +23,7 @@ import { FORHOLDSRESULTATER } from '../regler/typer.ts';
 import { gjelderVarslingspliktenForVederlag } from '../regler/vederlag.ts';
 import { svaretBlirEndringsordre } from '../frosset/frysing.ts';
 import type { Journalrad, Krav } from '../typer.ts';
-import { utled } from '../utledning/utled.ts';
+import { utled } from '../sakstyper/register.ts';
 import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';
 import { bygg } from './baner.ts';

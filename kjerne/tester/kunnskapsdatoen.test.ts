@@ -13,7 +13,7 @@ import { handlinger } from '../kommandoer/handlinger.ts';
 import { lesJournal } from '../format/leser.ts';
 import { kravetErDetFoersteVarselet } from '../spor/vederlag/kommando.ts';
 import { sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
-import { utledJournal } from '../utledning/utled.ts';
+import { utledJournal } from '../sakstyper/register.ts';
 import { kunnskapsdatoenPaaDagen } from '../utledning/dagene.ts';
 import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 import { KJERNE } from '../versjon.ts';

@@ -56,7 +56,7 @@ og beholdes; tabellen bestiller ingen omdøping.
 | Begrep | Betydning | I API og kode | Grunnlag |
 | --- | --- | --- | --- |
 | **TE** / **BH** | Totalentreprenøren / byggherren. Kontraktens to sider. En side kan ha flere team, og skjerming går på team, ikke på side (`CLAUDE.md`, «Domenet») | `Part` i `kjerne/typer.ts` (`'TE' \| 'BH'`), `aktor_rolle` | Flyttet fra CLAUDE.md (#2827) |
-| **Sak** | Én endringssak, med en egen hendelsesstrøm | `sak_id`, `sakstype`, `koe.sak_metadata` | Flyttet fra CLAUDE.md (#2827) |
+| **Sak** | Én endringssak, med en egen hendelsesstrøm | `sak_id`, `sakstype` (`krav_om_endringsordre` for KOE-saken), `koe.sak_metadata`; koden i merkingen etter `koe.sakstype` | Flyttet fra CLAUDE.md (#2827) |
 | **Spor** | Forholdet TE påberoper, vederlag (penger) og frist (tid). Går parallelt i én sak. «Spor» er et ord i koden og vedtakene, ikke i visningen | `Spor` i `kjerne/typer.ts` (`'forhold' \| 'vederlag' \| 'frist'`); hendelsene `grunnlag_*`, `vederlag_*`, `frist_*` | Flyttet fra CLAUDE.md (#2827), [OV-U83](../plans/vedtak.md#ov-u83) |
 | **Varsel** | Formell melding med frist. For sent varsel kan prekludere kravet | Handlingen `varsle` i `kjerne/kommandoer/` | Flyttet fra CLAUDE.md (#2827) |
 | **Forsering** | Punkt 33.8. TE fremskynder arbeid etter avslått fristforlengelse | Sakstypen `forsering` | NS 8407 punkt 33.8; flyttet fra CLAUDE.md (#2827) |
@@ -257,6 +257,7 @@ fra Python-epoken og målmodellen og navnene i format 1.
 | Finnes ikke | `krever_tilbud` i `oppgjoersform` (`kreverTilbud` i kjernen), bare når byggherren ikke godtar en beregningsregel. Da er `oensket_oppgjoersform` valgfri | Kravet om spesifisert tilbud etter § 34.2.1 ([KA-U69](../plans/vedtak.md#ka-u69), [KA-U71](../plans/vedtak.md#ka-u71)). Svar 3 A i [spørsmålsfila 10.11](../vedlegg/kravposter-beregningsregel-2026-11-10/sporsmal.md#svarene) (#1663, #1757) |
 | Finnes ikke | Standpunktet `justering` med `gjelder` lik kravpostens `id`, `hjemmel` `34.3.2` og `godtar`, for en kravpost med `justert` | [KA-U68](../plans/vedtak.md#ka-u68): byggherrens standpunkt til justeringen av enhetsprisene. «Justering» er ordet i § 34.3.2. Det godkjenner ingen priser, mengder eller beløp ([OV-U115](../plans/vedtak.md#ov-u115) punkt 5). Det tekniske avsnittet punkt 2 i [spørsmålsfila 09.11](../vedlegg/svar-per-kravpost-2026-11-09/sporsmal.md) (#1663, #1757) |
 | Finnes ikke | `krever_tilbud`, `varslet_i_tide` og `godtar_justering` i `Kravpostvurdering` | Kommandoens felt for standpunktene `oppgjoersform` med `krever_tilbud`, `rettidighet` etter § 34.3.3 eller § 34.4 for kravposten ([KA-U64](../plans/vedtak.md#ka-u64), [VS-U56](../plans/vedtak.md#vs-u56)) og `justering`. Kommandoen lagres ikke. `varslet_i_tide` følger navnene i vurderingene, som `hovedkrav_varslet_i_tide` (#1663, #1757) |
+| `standard` i `sakstype` på `sak_opprettet` og i `koe.sak_metadata` | `krav_om_endringsordre` (`KRAV_OM_ENDRINGSORDRE` i `kjerne/typer.ts`), og koden etter sakstypen i `koe.sakstype` | Kontraktens begrep, arbeidsvalgene 15.12 i #1423 og #2996 |
 
 **To tidsakser.** *Registrering* er rekkefølgen i journalen, med `tidsstempel`
 satt av serveren. *Sendt/mottatt* er når et varsel eller brev faktisk ble sendt
@@ -609,7 +610,7 @@ kontrollen leter etter, står under [Formatet](#formatet).
 | GR-30 | [`utledSporene`](../../kjerne/utledning/utled.ts), [`ikkeErstattet`](../../kjerne/utledning/gjeldende.ts), [`grunnerFraForholdet`](../../kjerne/spor/forhold/frysing.ts) |
 | GR-31 | [`kontrollerSvar`](../../kjerne/kommandoer/nyttelast.ts), [`strid`](../../kjerne/utledning/registreringen.ts) |
 | GR-32 | [`kontrollerSvar`](../../kjerne/kommandoer/nyttelast.ts), [`strid`](../../kjerne/utledning/registreringen.ts) |
-| GR-33 | [`utled`](../../kjerne/utledning/utled.ts), [`kraveneErAvgjort`](../../kjerne/utledning/predikater.ts) |
+| GR-33 | [`utledKravOmEndringsordre`](../../kjerne/utledning/utled.ts), [`kraveneErAvgjort`](../../kjerne/utledning/predikater.ts) |
 | GR-34 | [`utdypningIForholdet`](../../kjerne/spor/forhold/kommando.ts) |
 | GR-35 | [`endringsordretekst`](../../kjerne/spor/forhold/tekst.ts) |
 | GR-36 | [`korrigering`](../../kjerne/spor/forhold/kommando.ts), [`kontrollerKorrigering`](../../kjerne/spor/forhold/kommando.ts), [`opplysningerOmDatoen`](../../kjerne/spor/forhold/utledning.ts) |

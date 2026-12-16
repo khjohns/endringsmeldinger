@@ -52,6 +52,28 @@ describe('Sakslisten i Varden', () => {
     expect(within(fanene()).queryByText(/Forsering/)).toBeNull();
   });
 
+  it('saker med en sakstype ingen fane viser, står ikke i fanene, men lista sier hvor mange de er (kravet 02.11 i #1423, #2996)', () => {
+    vis({
+      saker: [
+        lagSakslinje({ sak_id: 'A' }),
+        lagSakslinje({ sak_id: 'B', sakstype: 'standard' }),
+        lagSakslinje({ sak_id: 'C', sakstype: 'forsering' }),
+      ],
+    });
+    expect(
+      within(fanene()).getByRole('button', { name: /Krav om endringsordre/ }).textContent
+    ).toContain('1');
+    expect(screen.getByText('2 saker til har en sakstype ingen av fanene viser.')).toBeTruthy();
+    cleanup();
+    vis({
+      saker: [lagSakslinje({ sak_id: 'A' }), lagSakslinje({ sak_id: 'B', sakstype: 'standard' })],
+    });
+    expect(screen.getByText('1 sak til har en sakstype ingen av fanene viser.')).toBeTruthy();
+    cleanup();
+    vis();
+    expect(screen.queryByText(/ingen av fanene viser/)).toBeNull();
+  });
+
   it('valget av EO avgrenser lista og viser den tomme tilstanden til EO-saken er bygget (#1423)', async () => {
     vis();
     await fireEvent.click(within(fanene()).getByRole('button', { name: /Endringsordrer/ }));
@@ -546,11 +568,12 @@ describe('Sakslisten i Varden', () => {
     expect(within(rad('Uten')).queryByText(/Inngår i/)).toBeNull();
   });
 
-  it('TE ser «Nytt krav om endringsordre» til skjemaet, BH ser den ikke, og «Ny endringsordre» står ikke (KT-U10, #1450 punkt 7–8)', () => {
+  it('TE ser «Nytt krav om endringsordre» til skjemaet ved overskriften «Saker» og ikke i topplinja, BH ser den ikke, og «Ny endringsordre» står ikke (KT-U10, #1450 punkt 7–8, #2992)', () => {
     vis({ part: 'TE' });
-    expect(
-      screen.getByRole('link', { name: 'Nytt krav om endringsordre' }).getAttribute('href')
-    ).toBe('/p1/ny');
+    const lenke = screen.getByRole('link', { name: 'Nytt krav om endringsordre' });
+    expect(lenke.getAttribute('href')).toBe('/p1/ny');
+    expect(lenke.closest('.hode')?.querySelector('h1')?.textContent).toBe('Saker');
+    expect(lenke.closest('nav[aria-label="Solfar"]')).toBeNull();
     cleanup();
 
     for (const part of ['BH', null] as const) {

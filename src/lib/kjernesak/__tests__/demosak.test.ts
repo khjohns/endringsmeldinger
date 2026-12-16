@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import startjournaler from '../../../../docs/domenetabell/brukerforlop/startjournaler.json';
 import { FRISTTABELLEN } from '#kjerne/tester/kjoerer.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
-import { utledJournal } from '#kjerne/utledning/utled.ts';
+import { utledJournal } from '#kjerne/sakstyper/register.ts';
 import { brevFor, brevfeltene, harTekst } from '../brevtekst.ts';
 import {
   DEMOMERKING,

@@ -18,12 +18,22 @@ const BRUKER = { id: 'bruker-a', name: 'Ingrid Berg', email: 'a@example.no' };
 
 afterEach(cleanup);
 
+describe('toppkanten', () => {
+  it('#2992: topplinja har den grønne kanten øverst, også i sakslisten og prosjektvelgeren, og skallet i saken kan ta den bort', () => {
+    const { container } = render(Topplinje, { bruker: BRUKER });
+    expect(container.querySelector('.toppkant')).not.toBeNull();
+    cleanup();
+    const skallet = render(Topplinje, { bruker: BRUKER, toppkant: false });
+    expect(skallet.container.querySelector('.toppkant')).toBeNull();
+  });
+});
+
 describe('prosjektet i topplinja', () => {
-  it('#2987 valg 2: med flere prosjekter går prosjektnavnet med pil til prosjektvelgeren', () => {
+  it('#2987 valg 2, #2992: med flere prosjekter går prosjektnavnet med ArrowLeftRight til prosjektvelgeren', () => {
     render(Topplinje, { bruker: BRUKER, prosjekt: { navn: 'Fjordbyen skole', href: '/' } });
     const lenke = screen.getByRole('link', { name: 'Fjordbyen skole, bytt prosjekt' });
     expect(lenke).toHaveAttribute('href', '/');
-    expect(lenke.querySelector('svg')).not.toBeNull();
+    expect(lenke.querySelector('svg.lucide-arrow-left-right')).not.toBeNull();
   });
 
   it('#2987 valg 2: med ett prosjekt står navnet uten lenke og uten pil', () => {
@@ -35,13 +45,14 @@ describe('prosjektet i topplinja', () => {
     expect(topplinja.queryByText(/bytt prosjekt/)).toBeNull();
   });
 
-  it('#2987: lenkene kalleren gir, står i topplinja foran brukermenyen', () => {
-    const handlinger = createRawSnippet(() => ({ render: () => '<a href="/ny">Nytt krav</a>' }));
-    render(Topplinje, { bruker: BRUKER, prosjekt: { navn: 'Fjordbyen skole' }, handlinger });
+  it('#2994: topplinja har bare merket, prosjektet og brukermenyen, og ingen lenke som hører til én sak', () => {
+    render(Topplinje, { bruker: BRUKER, prosjekt: { navn: 'Fjordbyen skole', href: '/' } });
     const topplinja = within(screen.getByRole('navigation', { name: 'Solfar' }));
-    const lenke = topplinja.getByRole('link', { name: 'Nytt krav' });
-    const meny = topplinja.getByRole('button', { name: /Brukermeny for Ingrid Berg/ });
-    expect(lenke.compareDocumentPosition(meny) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(topplinja.getAllByRole('link').map((l) => l.textContent?.trim())).toEqual([
+      'Solfar',
+      'Fjordbyen skole, bytt prosjekt',
+    ]);
+    expect(topplinja.getAllByRole('button')).toHaveLength(1);
   });
 });
 

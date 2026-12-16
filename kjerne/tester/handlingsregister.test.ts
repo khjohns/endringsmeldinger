@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest';
 import type { Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { lesJournal } from '../format/leser.ts';
-import { utled } from '../utledning/utled.ts';
+import { utled } from '../sakstyper/register.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { BETEGNELSER, SAKSBETEGNELSER } from '../utledning/visning.ts';
 import { kandidater, tilbudte, type TilbudtHandling } from '../kommandoer/handlinger.ts';
