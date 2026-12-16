@@ -287,7 +287,7 @@
     }
     label {
       min-width: 0;
-      padding: 4px 2px;
+      padding: 4px 0;
       font-size: 14px;
       /* Ordet brytes bare når det ellers går utenfor knappen, som under 390 px. */
       overflow-wrap: anywhere;
