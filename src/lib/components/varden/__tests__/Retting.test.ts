@@ -278,6 +278,24 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
     expect(rader).toContainEqual(expect.stringMatching(/^Kravet sendt /));
   });
 
+  it('i fristen står kravet som «Kravet sendt», og tiden måles til kravet som «Tid til kravet» (#3018)', async () => {
+    const steg = finn('BF-45').steg!.slice(0, 3) as Handling[];
+    const k = await kjoer(
+      { id: 'bf45-rader', rader: [], start: null, steg, kontroller: [] },
+      minnebane({ sakstittel: 'Operatunnelen' })
+    );
+    const u = await k.utledning();
+    render(Varseldatoer, { u, spor: 'frist', sendt: (d: string) => d, rader: true });
+    const rader = [...document.querySelectorAll('.rad')].map((r) =>
+      r.textContent!.replace(/\s+/g, ' ').trim()
+    );
+    expect(rader).toEqual([
+      expect.stringMatching(/^Klar over forholdet /),
+      expect.stringMatching(/^Kravet sendt /),
+      expect.stringMatching(/^Tid til kravet \d+ kalenderdager$/),
+    ]);
+  });
+
   it('kravskjemaet viser varseldatoen som gjelder, og lenken til rettingen beholder utkastet (U-10)', async () => {
     aapne('varseldatoen-er-rettet-til-en-tidligere-dato', 'TE');
     await tilFristen();
