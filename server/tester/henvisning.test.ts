@@ -321,6 +321,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('henvisningen fra en annen sak i SQL Serv
         51422,
       ],
       [
+        'med arten i store bokstaver, som ikke er arten i koe.relasjonsart',
+        {
+          data: (id: string) => ({ art: 'INNGAAR_I_ENDRINGSORDRE', fra_sak: '', fra_hendelse: id }),
+        },
+        51422,
+      ],
+      [
         'med en art som ikke står i koe.relasjonsart',
         { data: (id: string) => ({ art: 'omfatter', fra_sak: '', fra_hendelse: id }) },
         51422,
