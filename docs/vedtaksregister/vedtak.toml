@@ -22466,7 +22466,7 @@ svar = '''
 Oppdragsgiver 16.12, ordrett, til spørsmål 1 og 2: «A, A men i praksis styrer jo ikke løsningen hva som sendes som innlegg eller vedlegg». Svaret er A.'''
 forhold = [{ art = "presiserer", vedtak = "eo-u39" }]
 folge = '''
-Presiseringen gjelder punkt 28 i EO-U39. Løsningen styrer ikke hva totalentreprenøren sender som innlegg eller vedlegg (oppdragsgiver 16.12).'''
+Presiseringen gjelder punkt 28 i EO-U39. Oppdragsgiver 16.12, ordrett: «i praksis styrer jo ikke løsningen hva som sendes som innlegg eller vedlegg».'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
