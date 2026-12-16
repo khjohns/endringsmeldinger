@@ -15,7 +15,7 @@ Formatet og arbeidsregelen står i [README](README.md).
 | [BF-03](BF-03.json) TE er uenig i svaret og sender et innlegg, og byggherren svarer med et innlegg | TE har fått BHs svar, der BH prinsipalt gjør gjeldende at varselet kom for sent og subsidiært godkjenner et beløp. TE er uenig og sender et innlegg som viser til svaret, med tittel, tekst og vedlegg. Innlegget endrer ikke svaret, og TE kan fortsatt godta det. BH ser innlegget og sender et innlegg med den senere begrunnelsen, uten å endre svaret. | kjørbar | kjernen i minnet, testbasen, demoruta, saksruta, varden | — | — | [BF-03.md](BF-03.md) |
 | [BF-04](BF-04.json) BH avslår forholdet og påberoper at vederlagsvarselet kom for sent | BH har svart at byggherren ikke har risikoen for forholdet, og svarer på vederlagskravet. BH påberoper at varselet etter punkt 34.1.2 kom for sent og godkjenner subsidiært 60 000 kr. BH ser hvilke innsigelser beløpet bygger på før svaret er ferdig. TE leser svaret og forstår at 60 000 kr bare gjelder hvis verken svaret på forholdet eller påberopelsen av at varselet kom for sent fører fram. Byggherren kan åpne siden for forholdet fra avslaget under «Gjelder hvis» og gå tilbake til svarutkastet uten å miste valgene. | kjørbar | kjernen i minnet, testbasen, demoruta, saksruta, varden | — | — | — |
 | [BF-05](BF-05.json) TE oppretter saken og påberoper forholdet | TE har fått et pålegg som TE mener er en irregulær endring. TE velger «Nytt krav om endringsordre», velger forholdet, skriver tittelen på saken og beskrivelsen av pålegget, oppgir datoen pålegget ble mottatt og kontrollerer brevet før det sendes, så kravet ikke tapes for sent varsel etter punkt 32.2. Før sending ser TE at forholdet står fast. Etter sendingen står saken med påberopelsen sendt og venter på BHs svar. | kjørbar | kjernen i minnet, testbasen, demoruta, saksruta, varden | — | — | [BF-05.md](BF-05.md) |
-| [BF-06](BF-06.json) BH gjør opp én eller flere KOE-saker med en endringsordre, og TE tar stilling til den | BH godkjenner grunnlaget i en KOE-sak, og svaret er en endringsordre etter kontrakten. BH velger om endringsordren i EO-saken sendes samtidig, eller senere sammen med andre KOE-saker. I endringsordren gir BH vederlag og frist per sak, eller samlet for saker som henger sammen. Før sending ser BH hvilke saker endringsordren lukker, hvilke spor som ikke har registrert enighet, og hvilken verdi godkjenningen regnes av. TE ser hvert utsagn og sakene det gjelder, godtar eller bestrider det, og fører det som ikke er avklart, videre i en ny KOE. | planlagt | — | #1525, #1519 | — | [BF-06.md](BF-06.md) |
+| [BF-06](BF-06.json) BH gjør opp én eller flere KOE-saker med en endringsordre, og TE tar stilling til den | BH godkjenner forholdet i en KOE-sak, og svaret er en endringsordre etter kontrakten. BH velger om endringsordren i EO-saken sendes samtidig, eller senere sammen med andre KOE-saker. I endringsordren gir BH vederlag og frist per kravpost, samlet for krav i saker som henger sammen, eller som poster uten krav. Før sending ser BH hvilke saker endringsordren lukker, hvilke krav den ikke svarer på, hvilke poster som ikke har registrert enighet, godkjenneren og hva fullmakten regnes av. Godkjenneren bekrefter fullmakten og anslaget og sender. TE ser hvert utsagn og sakene det gjelder, og fører uenighet og det som ikke er avklart, videre i en ny KOE. | planlagt | — | #1525, #1519 | — | [BF-06.md](BF-06.md) |
 | [BF-07](BF-07.json) Brevhodet viser under Deres ref. hvilke av motpartens brev brevet tar stilling til | Samme sak som BF-01. Hver part leser et brev fra motparten og ser under Deres ref. hvilke av sine egne brev det svarer på, godtar, bestrider eller ellers gjelder, med merkingen fra hvert av dem. Før sending ser avsenderen i brevkontrollen den samme Deres ref. som fryses med brevet. Et brev som ikke tar stilling til noe brev fra motparten, har ingen koder under Deres ref. | planlagt | — | #1497 | — | [BF-07.md](BF-07.md) |
 | [BF-08](BF-08.json) Byggherren svarer på påberopelsen av forholdet, og totalentreprenøren tar stilling til svaret | BH svarer på gjeldende versjon av TEs påberopelse av forholdet med kontraktens valg for forholdet, gjør eventuelt gjeldende at varselet etter punkt 32.2 kom for sent, og ser før sending om svaret er en endringsordre, om partene blir enige om forholdet og hva det gjør med svarene på vederlag og frist. Har BH svart utenfor løsningen, legger BH svaret til som korrespondanse med kategorien svar, eller viser til det i svaret på vederlag eller frist, eller svarer på forholdet i samme brev. BH kan sende et nytt svar. TE ser hva svaret betyr og hva TE kan gjøre, og godtar svaret. Avslår BH forholdet, også subsidiært, avsluttes saken. Gjør BH gjeldende at varselet kom for sent og er subsidiært enig i forholdet, avsluttes saken ikke. | kjørbar | kjernen i minnet, testbasen, demoruta, saksruta, varden | #1306, #1433, #1380, #1449 | — | [BF-08.md](BF-08.md) |
 | [BF-10](BF-10.json) TE oppdaterer påberopelsen med en ny versjon | TE vil utdype beskrivelsen av forholdet og si sitt standpunkt til byggherrens svar. TE sender en ny versjon av påberopelsen. Forholdet, hjemmelen og datoen står fast, med veien til korrigeringen av datoen og til en ny sak. Brevet sier hvilket brev den nye versjonen erstatter og, når byggherren har svart, at TEs standpunkt til svaret fremgår av begrunnelsen. Sporet venter på nytt svar, og svaret på den tidligere versjonen kan ikke godtas i løsningen. | planlagt | — | #1615, #1379 | — | [BF-10.md](BF-10.md) |
@@ -49,9 +49,7 @@ på kilden, men har ingen kontroller ennå.
 | [EO-U3](../../plans/vedtak.md#eo-u3) | — | — | BF-06 |
 | [EO-U4](../../plans/vedtak.md#eo-u4) | — | — | BF-06 |
 | [EO-U8](../../plans/vedtak.md#eo-u8) | — | — | BF-06 |
-| [EO-U11](../../plans/vedtak.md#eo-u11) | — | — | BF-06 |
-| [EO-U12](../../plans/vedtak.md#eo-u12) | — | — | BF-06 |
-| [EO-U13](../../plans/vedtak.md#eo-u13) | — | BF-44 bh-har-registrert-eposten | BF-01V, BF-06 |
+| [EO-U13](../../plans/vedtak.md#eo-u13) | — | BF-44 bh-har-registrert-eposten | BF-01V |
 | [EO-U14](../../plans/vedtak.md#eo-u14) | — | — | BF-06 |
 | [EO-U15](../../plans/vedtak.md#eo-u15) | — | — | BF-06 |
 | [EO-U16](../../plans/vedtak.md#eo-u16) | — | — | BF-06 |
@@ -69,20 +67,19 @@ på kilden, men har ingen kontroller ennå.
 | [EO-U28](../../plans/vedtak.md#eo-u28) | — | — | BF-06 |
 | [EO-U29](../../plans/vedtak.md#eo-u29) | — | — | BF-06 |
 | [EO-U30](../../plans/vedtak.md#eo-u30) | — | — | BF-06 |
-| [EO-U31](../../plans/vedtak.md#eo-u31) | — | — | BF-06 |
-| [EO-U32](../../plans/vedtak.md#eo-u32) | — | — | BF-06 |
 | [EO-U33](../../plans/vedtak.md#eo-u33) | — | — | BF-06 |
 | [EO-U34](../../plans/vedtak.md#eo-u34) | — | — | BF-06 |
-| [EO-U35](../../plans/vedtak.md#eo-u35) | — | — | BF-06 |
 | [EO-U36](../../plans/vedtak.md#eo-u36) | — | — | BF-06 |
-| [EO-U37](../../plans/vedtak.md#eo-u37) | — | — | BF-06 |
 | [EO-U38](../../plans/vedtak.md#eo-u38) | — | — | BF-06, BF-10, BF-14 |
 | [EO-U39](../../plans/vedtak.md#eo-u39) | BF-50 saken-inngaar-i-en-endringsordre, BF-50 datoen-er-rettet-i-en-lukket-sak | BF-03 innlegg-etter-enigheten, BF-08 te-har-mottatt-svaret, BF-37 te-skal-varsle, BF-49 endringsordren-er-lagt-til, BF-50 saken-inngaar-i-en-endringsordre, BF-50 datoen-er-rettet-i-en-lukket-sak | BF-06, BF-10, BF-14 |
-| [EO-U41](../../plans/vedtak.md#eo-u41) | — | — | BF-20 |
-| [FO-U1](../../plans/vedtak.md#fo-u1) | — | BF-45 te-har-mottatt-svaret | BF-06 |
+| [EO-U40](../../plans/vedtak.md#eo-u40) | — | — | BF-06 |
+| [EO-U41](../../plans/vedtak.md#eo-u41) | — | — | BF-06, BF-20 |
+| [EO-U42](../../plans/vedtak.md#eo-u42) | — | — | BF-06 |
+| [EO-U43](../../plans/vedtak.md#eo-u43) | — | — | BF-06 |
+| [FO-U1](../../plans/vedtak.md#fo-u1) | — | BF-45 te-har-mottatt-svaret | — |
 | [FO-U5](../../plans/vedtak.md#fo-u5) | — | BF-45 te-har-mottatt-svaret, BF-46 te-etter-akseptfristen | — |
 | [FO-U6](../../plans/vedtak.md#fo-u6) | — | BF-47 bh-skal-be-om-dagene | — |
-| [FO-U8](../../plans/vedtak.md#fo-u8) | — | — | BF-06 |
+| [FO-U10](../../plans/vedtak.md#fo-u10) | — | — | BF-06 |
 | [GFK-U2](../../plans/vedtak.md#gfk-u2) | — | BF-03 bh-har-sendt-innlegg, BF-08 bh-har-mottatt-paaberopelsen, BF-49 svaret-er-lagt-til | — |
 | [GFK-U3](../../plans/vedtak.md#gfk-u3) | — | BF-45 bh-har-registrert-fremdriftsplanen | — |
 | [GFK-U4](../../plans/vedtak.md#gfk-u4) | — | BF-45 bh-har-registrert-fremdriftsplanen | — |
@@ -95,6 +92,13 @@ på kilden, men har ingen kontroller ennå.
 | [GFK-U26](../../plans/vedtak.md#gfk-u26) | — | BF-45 te-har-mottatt-svaret | — |
 | [GFK-U27](../../plans/vedtak.md#gfk-u27) | — | — | BF-20 |
 | [GFK-U28](../../plans/vedtak.md#gfk-u28) | — | — | BF-20 |
+| [GFK-U29](../../plans/vedtak.md#gfk-u29) | — | — | BF-06 |
+| [GFK-U32](../../plans/vedtak.md#gfk-u32) | — | — | BF-06 |
+| [GFK-U33](../../plans/vedtak.md#gfk-u33) | — | — | BF-06 |
+| [GFK-U34](../../plans/vedtak.md#gfk-u34) | — | — | BF-06 |
+| [GFK-U35](../../plans/vedtak.md#gfk-u35) | — | — | BF-06 |
+| [GFK-U36](../../plans/vedtak.md#gfk-u36) | — | — | BF-06 |
+| [GFK-U37](../../plans/vedtak.md#gfk-u37) | — | — | BF-06 |
 | [GR-U1](../../plans/vedtak.md#gr-u1) | — | BF-08 bh-har-mottatt-paaberopelsen, BF-08 te-har-mottatt-svaret | — |
 | [GR-U7](../../plans/vedtak.md#gr-u7) | BF-01 forholdet-er-godkjent, BF-01 bh-har-mottatt-vederlagskravet, BF-01 te-har-mottatt-svaret, BF-01 te-har-godtatt-svaret, BF-04 forholdet-er-avslaatt, BF-04 bh-har-mottatt-vederlagskravet, BF-04 te-har-mottatt-svaret, BF-08 te-har-mottatt-svaret, BF-44 bh-har-mottatt-kravet, BF-44 te-har-mottatt-svaret, BF-45 bh-har-mottatt-kravet, BF-45 te-har-mottatt-svaret, BF-46 bh-har-mottatt-aksepten | BF-01 forholdet-er-godkjent, BF-01 bh-har-mottatt-vederlagskravet, BF-04 forholdet-er-avslaatt, BF-08 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | BF-01V, BF-14 |
 | [GR-U8](../../plans/vedtak.md#gr-u8) | — | BF-44 te-har-mottatt-svaret | — |
@@ -102,8 +106,8 @@ på kilden, men har ingen kontroller ennå.
 | [GR-U10](../../plans/vedtak.md#gr-u10) | — | BF-08 te-har-mottatt-svaret | — |
 | [GR-U11](../../plans/vedtak.md#gr-u11) | — | BF-05 start, BF-08 te-har-mottatt-svaret, BF-52 te-har-mottatt-svaret | — |
 | [GR-U12](../../plans/vedtak.md#gr-u12) | BF-08 te-har-mottatt-svaret | BF-08 te-har-mottatt-svaret | — |
-| [GR-U13](../../plans/vedtak.md#gr-u13) | — | BF-08 bh-har-mottatt-paaberopelsen | BF-06 |
-| [GR-U14](../../plans/vedtak.md#gr-u14) | — | BF-08 bh-har-mottatt-paaberopelsen | BF-06 |
+| [GR-U13](../../plans/vedtak.md#gr-u13) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
+| [GR-U14](../../plans/vedtak.md#gr-u14) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [GR-U15](../../plans/vedtak.md#gr-u15) | BF-05 start | BF-05 start | — |
 | [GR-U18](../../plans/vedtak.md#gr-u18) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [GR-U22](../../plans/vedtak.md#gr-u22) | — | BF-05 start, BF-08 te-har-mottatt-svaret | BF-10 |
@@ -111,12 +115,13 @@ på kilden, men har ingen kontroller ennå.
 | [GR-U27](../../plans/vedtak.md#gr-u27) | BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak, BF-50 datoen-er-rettet-i-en-lukket-sak | BF-02A te-har-mottatt-svaret, BF-03 innlegg-etter-enigheten, BF-48 te-har-mottatt-svaret, BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak, BF-51 fristsporet-er-tomt | BF-06, BF-10 |
 | [GR-U28](../../plans/vedtak.md#gr-u28) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [GR-U31](../../plans/vedtak.md#gr-u31) | — | BF-05 start, BF-08 bh-har-mottatt-paaberopelsen, BF-08 te-har-mottatt-svaret, BF-52 te-har-mottatt-svaret | — |
-| [GR-U32](../../plans/vedtak.md#gr-u32) | — | BF-08 bh-har-mottatt-paaberopelsen | BF-06 |
+| [GR-U32](../../plans/vedtak.md#gr-u32) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [GR-U34](../../plans/vedtak.md#gr-u34) | BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | BF-08 bh-har-mottatt-paaberopelsen, BF-08 te-har-mottatt-svaret, BF-08 te-har-godtatt-svaret, BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | — |
 | [GR-U35](../../plans/vedtak.md#gr-u35) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [GR-U36](../../plans/vedtak.md#gr-u36) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [GR-U38](../../plans/vedtak.md#gr-u38) | — | — | BF-20 |
 | [GR-U39](../../plans/vedtak.md#gr-u39) | — | — | BF-20 |
+| [GR-U42](../../plans/vedtak.md#gr-u42) | — | — | BF-06 |
 | [HF-U1](../../plans/vedtak.md#hf-u1) | BF-01 te-har-mottatt-svaret, BF-04 te-har-mottatt-svaret | BF-03 te-har-sendt-innlegg, BF-08 bh-har-mottatt-paaberopelsen | BF-01V, BF-07 |
 | [HF-U2](../../plans/vedtak.md#hf-u2) | — | — | BF-01V |
 | [HF-U3](../../plans/vedtak.md#hf-u3) | — | BF-03 te-har-sendt-innlegg | — |
@@ -133,16 +138,14 @@ på kilden, men har ingen kontroller ennå.
 | [HF-U27](../../plans/vedtak.md#hf-u27) | — | BF-08 te-har-mottatt-svaret | — |
 | [HF-U28](../../plans/vedtak.md#hf-u28) | — | — | BF-14 |
 | [HF-U29](../../plans/vedtak.md#hf-u29) | — | BF-08 te-har-mottatt-svaret | — |
-| [HF-U35](../../plans/vedtak.md#hf-u35) | BF-02D saken-er-lukket, BF-08 te-har-godtatt-svaret | BF-02D saken-er-lukket, BF-08 te-har-mottatt-svaret, BF-08 te-har-godtatt-svaret | — |
+| [HF-U35](../../plans/vedtak.md#hf-u35) | BF-02D saken-er-lukket, BF-08 te-har-godtatt-svaret | BF-02D saken-er-lukket, BF-08 te-har-mottatt-svaret, BF-08 te-har-godtatt-svaret | BF-06 |
 | [HF-U37](../../plans/vedtak.md#hf-u37) | BF-02D saken-er-lukket, BF-08 te-har-godtatt-svaret | BF-08 te-har-mottatt-svaret | — |
 | KA-01 | BF-01 start, BF-01 bh-har-mottatt-vederlagskravet, BF-04 start, BF-04 bh-har-mottatt-vederlagskravet, BF-08 start, BF-08 bh-har-mottatt-paaberopelsen, BF-44 bh-har-mottatt-kravet, BF-45 bh-har-mottatt-kravet | — | — |
-| [KA-U1](../../plans/vedtak.md#ka-u1) | BF-01 te-har-godtatt-svaret, BF-46 bh-har-mottatt-aksepten | BF-01 te-har-mottatt-svaret, BF-03 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | BF-01V, BF-06, BF-20 |
+| [KA-U1](../../plans/vedtak.md#ka-u1) | BF-01 te-har-godtatt-svaret, BF-46 bh-har-mottatt-aksepten | BF-01 te-har-mottatt-svaret, BF-03 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | BF-01V, BF-20 |
 | [KA-U2](../../plans/vedtak.md#ka-u2) | BF-01 bh-har-mottatt-vederlagskravet, BF-04 bh-har-mottatt-vederlagskravet, BF-08 bh-har-mottatt-paaberopelsen, BF-44 bh-har-mottatt-kravet, BF-45 bh-har-mottatt-kravet, BF-51 sporene-er-tomme | BF-45 te-skal-kreve-fristen, BF-51 sporene-er-tomme, BF-52 te-skal-kreve-vederlaget, BF-52 te-har-mottatt-svaret | — |
 | [KA-U4](../../plans/vedtak.md#ka-u4) | BF-01 te-har-mottatt-svaret, BF-04 te-har-mottatt-svaret | — | BF-20 |
 | [KA-U8](../../plans/vedtak.md#ka-u8) | — | — | BF-20 |
 | [KA-U10](../../plans/vedtak.md#ka-u10) | BF-01 te-har-mottatt-svaret, BF-01 te-har-godtatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret | BF-01 te-har-godtatt-svaret | BF-01V, BF-07 |
-| [KA-U13](../../plans/vedtak.md#ka-u13) | — | — | BF-06 |
-| [KA-U14](../../plans/vedtak.md#ka-u14) | — | — | BF-06 |
 | [KA-U16](../../plans/vedtak.md#ka-u16) | — | BF-50 varseldatoen-er-rettet-til-en-senere-dato | BF-01V |
 | [KA-U19](../../plans/vedtak.md#ka-u19) | — | — | BF-01V, BF-10 |
 | [KA-U22](../../plans/vedtak.md#ka-u22) | — | BF-45 te-har-mottatt-svaret | BF-20 |
@@ -154,7 +157,7 @@ på kilden, men har ingen kontroller ennå.
 | [KA-U45](../../plans/vedtak.md#ka-u45) | — | BF-03 te-har-mottatt-svaret | BF-06 |
 | [KA-U46](../../plans/vedtak.md#ka-u46) | BF-03 bh-har-sendt-innlegg | BF-03 bh-har-sendt-innlegg | BF-01V |
 | [KA-U47](../../plans/vedtak.md#ka-u47) | — | — | BF-01V |
-| [KA-U51](../../plans/vedtak.md#ka-u51) | — | BF-08 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret | BF-10, BF-14 |
+| [KA-U51](../../plans/vedtak.md#ka-u51) | — | BF-08 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret | BF-06, BF-10, BF-14 |
 | [KA-U52](../../plans/vedtak.md#ka-u52) | — | BF-02C te-vil-sende-ny-versjon, BF-03 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret, BF-50 kravdatoen-er-rettet | BF-10, BF-14 |
 | [KA-U53](../../plans/vedtak.md#ka-u53) | — | — | BF-14 |
 | [KA-U54](../../plans/vedtak.md#ka-u54) | — | — | BF-14 |
@@ -169,7 +172,7 @@ på kilden, men har ingen kontroller ennå.
 | [KA-U64](../../plans/vedtak.md#ka-u64) | — | — | BF-14 |
 | [KA-U65](../../plans/vedtak.md#ka-u65) | — | — | BF-14 |
 | [KA-U66](../../plans/vedtak.md#ka-u66) | — | — | BF-14 |
-| [KA-U67](../../plans/vedtak.md#ka-u67) | — | — | BF-14 |
+| [KA-U67](../../plans/vedtak.md#ka-u67) | — | — | BF-06, BF-14 |
 | [KA-U68](../../plans/vedtak.md#ka-u68) | — | — | BF-14 |
 | [KA-U69](../../plans/vedtak.md#ka-u69) | — | — | BF-14 |
 | [KA-U70](../../plans/vedtak.md#ka-u70) | — | — | BF-14 |
@@ -185,8 +188,9 @@ på kilden, men har ingen kontroller ennå.
 | [KA-U80](../../plans/vedtak.md#ka-u80) | — | BF-45 te-har-mottatt-svaret | — |
 | [KA-U81](../../plans/vedtak.md#ka-u81) | — | BF-45 te-har-mottatt-svaret | — |
 | [KA-U84](../../plans/vedtak.md#ka-u84) | BF-45 te-har-mottatt-svaret | BF-45 te-har-mottatt-svaret | BF-20 |
-| [KA-U87](../../plans/vedtak.md#ka-u87) | — | BF-03 te-har-mottatt-svaret, BF-03 bh-har-sendt-innlegg, BF-08 te-har-mottatt-svaret, BF-08 te-har-godtatt-svaret | — |
+| [KA-U87](../../plans/vedtak.md#ka-u87) | — | BF-03 te-har-mottatt-svaret, BF-03 bh-har-sendt-innlegg, BF-08 te-har-mottatt-svaret, BF-08 te-har-godtatt-svaret | BF-06 |
 | [KA-U90](../../plans/vedtak.md#ka-u90) | — | — | BF-14 |
+| [KA-U91](../../plans/vedtak.md#ka-u91) | — | — | BF-06 |
 | [KT-U3](../../plans/vedtak.md#kt-u3) | — | BF-05 paaberopelsen-er-sendt | — |
 | [KT-U6](../../plans/vedtak.md#kt-u6) | — | BF-05 paaberopelsen-er-sendt | — |
 | [KT-U7](../../plans/vedtak.md#kt-u7) | — | BF-05 start | — |
@@ -201,11 +205,9 @@ på kilden, men har ingen kontroller ennå.
 | [LV-U8](../../plans/vedtak.md#lv-u8) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [LV-U9](../../plans/vedtak.md#lv-u9) | — | BF-05 paaberopelsen-er-sendt, BF-46 te-etter-akseptfristen | BF-01V |
 | [LV-U14](../../plans/vedtak.md#lv-u14) | — | BF-44 bh-har-registrert-eposten, BF-45 bh-har-registrert-fremdriftsplanen | — |
-| [LV-U15](../../plans/vedtak.md#lv-u15) | — | — | BF-06 |
 | [LV-U16](../../plans/vedtak.md#lv-u16) | — | — | BF-01V |
 | [LV-U18](../../plans/vedtak.md#lv-u18) | — | BF-47 te-har-mottatt-foresporselen | BF-07 |
 | [LV-U23](../../plans/vedtak.md#lv-u23) | — | — | BF-07 |
-| [LV-U24](../../plans/vedtak.md#lv-u24) | — | — | BF-06 |
 | [LV-U25](../../plans/vedtak.md#lv-u25) | — | BF-47 te-har-mottatt-foresporselen, BF-48 te-skal-kreve-vederlaget, BF-48 te-har-mottatt-svaret | BF-01V |
 | [LV-U27](../../plans/vedtak.md#lv-u27) | BF-01 forholdet-er-godkjent, BF-01 bh-har-mottatt-vederlagskravet, BF-01 te-har-mottatt-svaret, BF-01 te-har-godtatt-svaret | BF-02A te-har-mottatt-svaret, BF-03 te-har-sendt-innlegg, BF-47 te-har-mottatt-foresporselen, BF-50 varseldatoen-er-rettet-til-en-senere-dato | BF-07 |
 | [LV-U28](../../plans/vedtak.md#lv-u28) | — | — | BF-07 |
@@ -220,7 +222,7 @@ på kilden, men har ingen kontroller ennå.
 | [LV-U41](../../plans/vedtak.md#lv-u41) | — | BF-01 forholdet-er-godkjent, BF-01 bh-har-mottatt-vederlagskravet, BF-04 forholdet-er-avslaatt, BF-04 bh-har-mottatt-vederlagskravet, BF-04 te-har-mottatt-svaret, BF-05 start, BF-08 bh-har-mottatt-paaberopelsen | BF-01V, BF-10 |
 | [LV-U42](../../plans/vedtak.md#lv-u42) | — | BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 te-aapner-traaden, BF-49 bh-svarer-etter-det-eldre-kravet | BF-07, BF-14 |
 | [LV-U43](../../plans/vedtak.md#lv-u43) | — | BF-05 start | — |
-| [LV-U44](../../plans/vedtak.md#lv-u44) | — | — | BF-06, BF-07 |
+| [LV-U44](../../plans/vedtak.md#lv-u44) | — | — | BF-07 |
 | [LV-U45](../../plans/vedtak.md#lv-u45) | — | BF-49 te-har-lagt-til-varselet, BF-49 te-aapner-traaden | BF-07, BF-14 |
 | [LV-U46](../../plans/vedtak.md#lv-u46) | — | BF-46 te-etter-akseptfristen | BF-07 |
 | [LV-U47](../../plans/vedtak.md#lv-u47) | — | — | BF-07 |
@@ -236,8 +238,8 @@ på kilden, men har ingen kontroller ennå.
 | [LV-U57](../../plans/vedtak.md#lv-u57) | — | BF-02A korrigeringen-er-sendt, BF-05 start | BF-10 |
 | [LV-U62](../../plans/vedtak.md#lv-u62) | — | BF-49 bh-legger-til-fra-motparten, BF-49 te-har-lagt-til-varselet, BF-49 te-aapner-traaden | — |
 | [LV-U66](../../plans/vedtak.md#lv-u66) | — | — | BF-01V |
-| [LV-U67](../../plans/vedtak.md#lv-u67) | — | — | BF-01V, BF-06 |
-| [LV-U68](../../plans/vedtak.md#lv-u68) | — | — | BF-01V, BF-06 |
+| [LV-U67](../../plans/vedtak.md#lv-u67) | — | — | BF-01V |
+| [LV-U68](../../plans/vedtak.md#lv-u68) | — | — | BF-01V |
 | [LV-U70](../../plans/vedtak.md#lv-u70) | — | — | BF-14 |
 | [LV-U71](../../plans/vedtak.md#lv-u71) | — | — | BF-01V, BF-14 |
 | [LV-U73](../../plans/vedtak.md#lv-u73) | — | BF-08 te-har-mottatt-svaret | — |
@@ -245,7 +247,9 @@ på kilden, men har ingen kontroller ennå.
 | [LV-U76](../../plans/vedtak.md#lv-u76) | — | BF-47 te-har-mottatt-foresporselen | BF-20 |
 | [LV-U77](../../plans/vedtak.md#lv-u77) | BF-47 bh-skal-be-om-dagene-etter-innsigelsen | BF-47 bh-skal-be-om-dagene-etter-innsigelsen, BF-47 te-har-mottatt-foresporselen | BF-20 |
 | [LV-U83](../../plans/vedtak.md#lv-u83) | — | BF-50 kravdatoen-er-rettet | — |
+| [LV-U84](../../plans/vedtak.md#lv-u84) | — | — | BF-06 |
 | [LV-U85](../../plans/vedtak.md#lv-u85) | — | BF-45 te-har-mottatt-svaret | — |
+| [LV-U88](../../plans/vedtak.md#lv-u88) | — | — | BF-06 |
 | [LV-U91](../../plans/vedtak.md#lv-u91) | — | — | BF-07 |
 | [LV-U92](../../plans/vedtak.md#lv-u92) | — | BF-50 varseldatoen-er-rettet-til-en-senere-dato | — |
 | [LV-U93](../../plans/vedtak.md#lv-u93) | — | BF-02A te-har-mottatt-svaret | — |
@@ -255,8 +259,8 @@ på kilden, men har ingen kontroller ennå.
 | [MM-U2](../../plans/vedtak.md#mm-u2) | BF-49 te-aapner-traaden | BF-49 te-aapner-traaden | — |
 | [MM-U9](../../plans/vedtak.md#mm-u9) | BF-01 te-har-mottatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret | BF-08 bh-har-mottatt-paaberopelsen | BF-01V, BF-07 |
 | [MM-U10](../../plans/vedtak.md#mm-u10) | — | BF-37 te-skal-varsle | — |
-| [MM-U12](../../plans/vedtak.md#mm-u12) | — | — | BF-01V, BF-06 |
-| [MM-U21](../../plans/vedtak.md#mm-u21) | — | BF-05 start | BF-06 |
+| [MM-U12](../../plans/vedtak.md#mm-u12) | — | — | BF-01V |
+| [MM-U21](../../plans/vedtak.md#mm-u21) | — | BF-05 start | — |
 | [MM-U23](../../plans/vedtak.md#mm-u23) | — | — | BF-01V |
 | [MM-U24](../../plans/vedtak.md#mm-u24) | — | BF-46 te-etter-akseptfristen, BF-46 bh-har-mottatt-aksepten | — |
 | [MM-U25](../../plans/vedtak.md#mm-u25) | BF-52 te-skal-kreve-vederlaget | BF-45 te-skal-kreve-fristen, BF-45 te-har-mottatt-svaret, BF-52 te-har-mottatt-svaret | BF-01V |
@@ -264,33 +268,33 @@ på kilden, men har ingen kontroller ennå.
 | [MM-U30](../../plans/vedtak.md#mm-u30) | — | BF-03 te-har-sendt-innlegg, BF-46 bh-har-mottatt-aksepten, BF-51 sporene-er-tomme | — |
 | [MM-U32](../../plans/vedtak.md#mm-u32) | — | — | BF-01V |
 | [MM-U33](../../plans/vedtak.md#mm-u33) | — | — | BF-01V, BF-14 |
-| [MM-U34](../../plans/vedtak.md#mm-u34) | BF-01 te-har-mottatt-svaret, BF-01 te-har-godtatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret | BF-01 te-har-mottatt-svaret, BF-02C te-vil-sende-ny-versjon, BF-03 bh-har-sendt-innlegg, BF-08 te-har-mottatt-svaret, BF-37 te-skal-varsle, BF-44 te-har-mottatt-svaret | BF-01V, BF-02B, BF-06, BF-10, BF-14 |
-| [MM-U35](../../plans/vedtak.md#mm-u35) | — | BF-03 bh-har-sendt-innlegg, BF-04 te-har-mottatt-svaret | BF-01V, BF-06 |
+| [MM-U34](../../plans/vedtak.md#mm-u34) | BF-01 te-har-mottatt-svaret, BF-01 te-har-godtatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret | BF-01 te-har-mottatt-svaret, BF-02C te-vil-sende-ny-versjon, BF-03 bh-har-sendt-innlegg, BF-08 te-har-mottatt-svaret, BF-37 te-skal-varsle, BF-44 te-har-mottatt-svaret | BF-01V, BF-02B, BF-10, BF-14 |
+| [MM-U35](../../plans/vedtak.md#mm-u35) | — | BF-03 bh-har-sendt-innlegg, BF-04 te-har-mottatt-svaret | BF-01V |
 | [MM-U36](../../plans/vedtak.md#mm-u36) | — | BF-03 bh-har-sendt-innlegg | BF-01V |
-| [MM-U37](../../plans/vedtak.md#mm-u37) | — | — | BF-01V, BF-06 |
+| [MM-U37](../../plans/vedtak.md#mm-u37) | — | — | BF-01V |
 | [MM-U38](../../plans/vedtak.md#mm-u38) | — | — | BF-06 |
 | [MM-U40](../../plans/vedtak.md#mm-u40) | — | BF-44 bh-har-mottatt-kravet, BF-44 te-har-mottatt-svaret | — |
-| [MM-U41](../../plans/vedtak.md#mm-u41) | — | BF-05 start | BF-06 |
+| [MM-U41](../../plans/vedtak.md#mm-u41) | — | BF-05 start | — |
 | [MM-U44](../../plans/vedtak.md#mm-u44) | — | BF-03 te-har-sendt-innlegg | — |
-| [MM-U47](../../plans/vedtak.md#mm-u47) | BF-03 te-har-mottatt-svaret, BF-03 te-har-sendt-innlegg, BF-03 bh-har-sendt-innlegg, BF-03 innlegg-etter-enigheten | BF-02A te-har-mottatt-svaret, BF-02D korrigeringen-er-sendt, BF-03 te-har-mottatt-svaret, BF-03 te-har-sendt-innlegg, BF-03 innlegg-etter-enigheten | BF-10 |
+| [MM-U45](../../plans/vedtak.md#mm-u45) | — | — | BF-06 |
+| [MM-U47](../../plans/vedtak.md#mm-u47) | BF-03 te-har-mottatt-svaret, BF-03 te-har-sendt-innlegg, BF-03 bh-har-sendt-innlegg, BF-03 innlegg-etter-enigheten | BF-02A te-har-mottatt-svaret, BF-02D korrigeringen-er-sendt, BF-03 te-har-mottatt-svaret, BF-03 te-har-sendt-innlegg, BF-03 innlegg-etter-enigheten | BF-06, BF-10 |
 | [MM-U48](../../plans/vedtak.md#mm-u48) | — | BF-03 bh-har-sendt-innlegg, BF-44 te-har-mottatt-svaret | — |
-| [MM-U50](../../plans/vedtak.md#mm-u50) | BF-01 te-har-mottatt-svaret, BF-01 te-har-godtatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret, BF-46 bh-har-mottatt-aksepten, BF-50 fristkravet-er-besvart-foer-rettingen, BF-50 varseldatoen-er-rettet-etter-svaret | BF-01 te-har-godtatt-svaret, BF-02A korrigeringen-er-sendt, BF-37 te-skal-varsle, BF-44 te-har-mottatt-svaret, BF-45 bh-har-mottatt-kravet, BF-45 te-har-mottatt-svaret, BF-46 bh-har-mottatt-aksepten, BF-48 te-har-mottatt-svaret, BF-48 datoen-er-endret, BF-49 te-har-lagt-til-varselet, BF-49 svaret-er-lagt-til, BF-50 varseldatoen-er-rettet-til-en-senere-dato, BF-50 fristkravet-er-besvart-foer-rettingen, BF-50 varseldatoen-er-rettet-etter-svaret | BF-01V, BF-06, BF-07 |
+| [MM-U50](../../plans/vedtak.md#mm-u50) | BF-01 te-har-mottatt-svaret, BF-01 te-har-godtatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret, BF-46 bh-har-mottatt-aksepten, BF-50 fristkravet-er-besvart-foer-rettingen, BF-50 varseldatoen-er-rettet-etter-svaret | BF-01 te-har-godtatt-svaret, BF-02A korrigeringen-er-sendt, BF-37 te-skal-varsle, BF-44 te-har-mottatt-svaret, BF-45 bh-har-mottatt-kravet, BF-45 te-har-mottatt-svaret, BF-46 bh-har-mottatt-aksepten, BF-48 te-har-mottatt-svaret, BF-48 datoen-er-endret, BF-49 te-har-lagt-til-varselet, BF-49 svaret-er-lagt-til, BF-50 varseldatoen-er-rettet-til-en-senere-dato, BF-50 fristkravet-er-besvart-foer-rettingen, BF-50 varseldatoen-er-rettet-etter-svaret | BF-01V, BF-07 |
 | [MM-U51](../../plans/vedtak.md#mm-u51) | BF-02D korrigeringen-er-sendt | BF-02A te-har-mottatt-svaret, BF-02D saken-er-lukket, BF-02D korrigeringen-er-sendt, BF-48 te-har-mottatt-svaret | — |
-| [MM-U52](../../plans/vedtak.md#mm-u52) | BF-02A te-har-mottatt-svaret, BF-02A korrigeringen-er-sendt, BF-02C te-vil-sende-ny-versjon, BF-02C ny-versjon-etter-korrigeringen, BF-02D korrigeringen-er-sendt | BF-02A te-har-mottatt-svaret, BF-02A korrigeringen-er-sendt, BF-02C te-vil-sende-ny-versjon, BF-02C ny-versjon-etter-korrigeringen, BF-02D saken-er-lukket, BF-02D korrigeringen-er-sendt, BF-05 start | BF-06, BF-10 |
+| [MM-U52](../../plans/vedtak.md#mm-u52) | BF-02A te-har-mottatt-svaret, BF-02A korrigeringen-er-sendt, BF-02C te-vil-sende-ny-versjon, BF-02C ny-versjon-etter-korrigeringen, BF-02D korrigeringen-er-sendt | BF-02A te-har-mottatt-svaret, BF-02A korrigeringen-er-sendt, BF-02C te-vil-sende-ny-versjon, BF-02C ny-versjon-etter-korrigeringen, BF-02D saken-er-lukket, BF-02D korrigeringen-er-sendt, BF-05 start | BF-10 |
 | [MM-U53](../../plans/vedtak.md#mm-u53) | — | BF-48 te-har-mottatt-svaret | — |
 | [MM-U54](../../plans/vedtak.md#mm-u54) | — | — | BF-10 |
 | [MM-U56](../../plans/vedtak.md#mm-u56) | — | BF-03 te-har-sendt-innlegg | BF-10 |
 | [MM-U59](../../plans/vedtak.md#mm-u59) | BF-02A te-har-mottatt-svaret, BF-02A korrigeringen-er-sendt, BF-02C te-vil-sende-ny-versjon, BF-02C ny-versjon-etter-korrigeringen, BF-02D korrigeringen-er-sendt, BF-49 kravet-retter-dokumentasjonen, BF-50 te-har-lagt-til-varselet-og-kravet, BF-50 varseldatoen-er-rettet-til-en-senere-dato, BF-50 varseldatoen-er-rettet-til-en-tidligere-dato, BF-50 kravdatoen-er-rettet, BF-50 varseldatoen-er-rettet-to-ganger, BF-50 byggherren-kan-svare-paa-forholdet, BF-50 byggherren-kan-svare-paa-varslene-i-brevet, BF-50 byggherren-kan-svare-paa-vederlagskravet, BF-50 byggherren-kan-svare-bare-paa-varslene-i-kravet, BF-50 datoen-er-rettet-i-en-lukket-sak | BF-02A te-har-mottatt-svaret, BF-02A korrigeringen-er-sendt, BF-02C te-vil-sende-ny-versjon, BF-02C ny-versjon-etter-korrigeringen, BF-02D saken-er-lukket, BF-02D korrigeringen-er-sendt, BF-03 innlegg-etter-enigheten, BF-05 start, BF-48 te-har-mottatt-svaret, BF-49 kravet-retter-dokumentasjonen, BF-50 te-har-lagt-til-varselet-og-kravet, BF-50 varseldatoen-er-rettet-til-en-senere-dato, BF-50 kravdatoen-er-rettet, BF-50 varseldatoen-er-rettet-to-ganger, BF-50 byggherren-kan-svare-paa-forholdet, BF-50 byggherren-kan-svare-paa-varslene-i-brevet, BF-50 byggherren-kan-svare-paa-vederlagskravet, BF-50 byggherren-kan-svare-bare-paa-varslene-i-kravet, BF-50 datoen-er-rettet-i-en-lukket-sak | BF-06, BF-10 |
-| [MM-U60](../../plans/vedtak.md#mm-u60) | — | BF-03 te-har-mottatt-svaret, BF-37 te-skal-varsle | — |
+| [MM-U60](../../plans/vedtak.md#mm-u60) | — | BF-03 te-har-mottatt-svaret, BF-37 te-skal-varsle | BF-06 |
 | [MM-U61](../../plans/vedtak.md#mm-u61) | — | BF-50 varseldatoen-er-rettet-til-en-tidligere-dato | — |
 | [MM-U62](../../plans/vedtak.md#mm-u62) | BF-08 te-har-godtatt-svaret | BF-51 fristsporet-er-tomt | — |
 | [MM-U63](../../plans/vedtak.md#mm-u63) | BF-50 te-har-lagt-til-varselet-og-kravet, BF-50 varseldatoen-er-rettet-til-en-senere-dato, BF-50 varseldatoen-er-rettet-til-en-tidligere-dato, BF-50 kravdatoen-er-rettet, BF-50 varseldatoen-er-rettet-to-ganger, BF-50 saken-inngaar-i-en-endringsordre, BF-50 fristkravet-er-besvart-foer-rettingen, BF-50 varseldatoen-er-rettet-etter-svaret, BF-50 byggherren-kan-svare-paa-forholdet, BF-50 byggherren-kan-svare-paa-varslene-i-brevet, BF-50 byggherren-kan-svare-paa-vederlagskravet, BF-50 byggherren-kan-svare-bare-paa-varslene-i-kravet | BF-50 te-har-lagt-til-varselet-og-kravet, BF-50 varseldatoen-er-rettet-til-en-senere-dato, BF-50 varseldatoen-er-rettet-til-en-tidligere-dato, BF-50 kravdatoen-er-rettet, BF-50 varseldatoen-er-rettet-to-ganger, BF-50 saken-inngaar-i-en-endringsordre, BF-50 fristkravet-er-besvart-foer-rettingen, BF-50 varseldatoen-er-rettet-etter-svaret, BF-50 byggherren-kan-svare-paa-forholdet, BF-50 byggherren-kan-svare-paa-varslene-i-brevet, BF-50 byggherren-kan-svare-paa-vederlagskravet, BF-50 byggherren-kan-svare-bare-paa-varslene-i-kravet | — |
-| [OV-U1](../../plans/vedtak.md#ov-u1) | — | — | BF-06 |
 | [OV-U2](../../plans/vedtak.md#ov-u2) | — | BF-45 te-har-mottatt-svaret | — |
 | [OV-U3](../../plans/vedtak.md#ov-u3) | BF-51 sporene-er-tomme, BF-51 fristsporet-er-tomt | BF-44 te-har-mottatt-svaret, BF-51 sporene-er-tomme, BF-51 fristsporet-er-tomt | — |
 | [OV-U4](../../plans/vedtak.md#ov-u4) | — | BF-51 sporene-er-tomme | BF-01V, BF-07 |
 | [OV-U5](../../plans/vedtak.md#ov-u5) | BF-49 te-har-lagt-til-varselet, BF-52 te-skal-kreve-vederlaget, BF-52 te-har-sendt-varselet | BF-05 start, BF-49 te-har-lagt-til-varselet, BF-51 sporene-er-tomme, BF-51 fristsporet-er-tomt, BF-52 te-har-mottatt-svaret | BF-14 |
-| [OV-U6](../../plans/vedtak.md#ov-u6) | BF-49 endringsordren-er-lagt-til | BF-08 bh-har-mottatt-paaberopelsen, BF-49 endringsordren-er-lagt-til | BF-06 |
+| [OV-U6](../../plans/vedtak.md#ov-u6) | BF-49 endringsordren-er-lagt-til | BF-08 bh-har-mottatt-paaberopelsen, BF-49 endringsordren-er-lagt-til | — |
 | [OV-U7](../../plans/vedtak.md#ov-u7) | — | BF-03 te-har-mottatt-svaret | — |
 | [OV-U10](../../plans/vedtak.md#ov-u10) | — | BF-51 fristsporet-er-tomt | — |
 | [OV-U11](../../plans/vedtak.md#ov-u11) | — | BF-05 start | — |
@@ -309,7 +313,6 @@ på kilden, men har ingen kontroller ennå.
 | [OV-U33](../../plans/vedtak.md#ov-u33) | BF-04 te-har-mottatt-svaret | BF-04 bh-har-mottatt-vederlagskravet, BF-45 te-har-mottatt-svaret | BF-20 |
 | [OV-U39](../../plans/vedtak.md#ov-u39) | — | — | BF-20 |
 | [OV-U42](../../plans/vedtak.md#ov-u42) | — | BF-45 te-har-mottatt-svaret | — |
-| [OV-U43](../../plans/vedtak.md#ov-u43) | — | — | BF-06 |
 | [OV-U44](../../plans/vedtak.md#ov-u44) | BF-44 bh-har-registrert-eposten, BF-45 bh-har-registrert-fremdriftsplanen | BF-44 bh-har-registrert-eposten, BF-45 bh-har-registrert-fremdriftsplanen | — |
 | [OV-U46](../../plans/vedtak.md#ov-u46) | — | BF-08 bh-har-mottatt-paaberopelsen, BF-49 endringsordren-er-lagt-til | — |
 | [OV-U52](../../plans/vedtak.md#ov-u52) | — | BF-05 start | — |
@@ -329,7 +332,7 @@ på kilden, men har ingen kontroller ennå.
 | [OV-U79](../../plans/vedtak.md#ov-u79) | — | BF-03 innlegg-etter-enigheten, BF-05 start, BF-37 te-skal-varsle, BF-49 bh-legger-til-fra-motparten, BF-49 te-aapner-traaden | BF-01V, BF-02B, BF-14, BF-20 |
 | [OV-U80](../../plans/vedtak.md#ov-u80) | — | BF-05 start, BF-37 te-skal-varsle, BF-51 sporene-er-tomme, BF-52 te-skal-kreve-vederlaget | BF-02B, BF-06, BF-07, BF-14 |
 | [OV-U81](../../plans/vedtak.md#ov-u81) | — | BF-03 innlegg-etter-enigheten, BF-44 bh-har-registrert-eposten | BF-01V |
-| [OV-U82](../../plans/vedtak.md#ov-u82) | — | BF-05 start | — |
+| [OV-U82](../../plans/vedtak.md#ov-u82) | — | BF-05 start | BF-06 |
 | [OV-U83](../../plans/vedtak.md#ov-u83) | — | — | BF-01V |
 | [OV-U84](../../plans/vedtak.md#ov-u84) | BF-49 bh-legger-til-fra-motparten | BF-05 start, BF-49 bh-legger-til-fra-motparten, BF-49 skjemaet-er-ikke-fylt-ut | BF-07 |
 | [OV-U87](../../plans/vedtak.md#ov-u87) | — | BF-44 bh-har-mottatt-kravet | — |
@@ -347,14 +350,14 @@ på kilden, men har ingen kontroller ennå.
 | [OV-U109](../../plans/vedtak.md#ov-u109) | — | BF-47 te-har-mottatt-foresporselen | — |
 | [OV-U111](../../plans/vedtak.md#ov-u111) | — | BF-47 te-har-mottatt-foresporselen | — |
 | [OV-U113](../../plans/vedtak.md#ov-u113) | — | BF-49 te-har-lagt-til-varselet | — |
-| [OV-U115](../../plans/vedtak.md#ov-u115) | — | — | BF-14 |
+| [OV-U115](../../plans/vedtak.md#ov-u115) | — | — | BF-06, BF-14 |
 | [OV-U118](../../plans/vedtak.md#ov-u118) | BF-49 svaret-med-tidligere-dato | BF-49 svaret-med-tidligere-dato | — |
 | [OV-U119](../../plans/vedtak.md#ov-u119) | BF-49 bh-svarer-etter-det-eldre-kravet | BF-49 bh-svarer-etter-det-eldre-kravet | — |
 | [OV-U120](../../plans/vedtak.md#ov-u120) | BF-49 bh-har-svart-paa-kravet | BF-49 bh-svarer-etter-det-eldre-kravet, BF-49 bh-har-svart-paa-kravet | — |
 | [OV-U121](../../plans/vedtak.md#ov-u121) | — | BF-49 te-har-lagt-til-varselet | — |
 | [OV-U122](../../plans/vedtak.md#ov-u122) | — | BF-48 datoen-er-endret, BF-49 te-har-lagt-til-varselet | — |
-| [OV-U123](../../plans/vedtak.md#ov-u123) | BF-49 bh-legger-til-fra-motparten, BF-49 skjemaet-er-ikke-fylt-ut | BF-03 innlegg-etter-enigheten, BF-37 te-skal-varsle, BF-46 bh-har-mottatt-aksepten, BF-48 datoen-er-endret, BF-49 bh-legger-til-fra-motparten, BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 skjemaet-er-ikke-fylt-ut, BF-49 kravet-retter-dokumentasjonen, BF-49 begge-har-lagt-til-referatet, BF-50 te-har-lagt-til-varselet-og-kravet, BF-50 kravdatoen-er-rettet | — |
-| [OV-U124](../../plans/vedtak.md#ov-u124) | BF-49 endringsordren-er-lagt-til | BF-49 endringsordren-er-lagt-til | — |
+| [OV-U123](../../plans/vedtak.md#ov-u123) | BF-49 bh-legger-til-fra-motparten, BF-49 skjemaet-er-ikke-fylt-ut | BF-03 innlegg-etter-enigheten, BF-37 te-skal-varsle, BF-46 bh-har-mottatt-aksepten, BF-48 datoen-er-endret, BF-49 bh-legger-til-fra-motparten, BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 skjemaet-er-ikke-fylt-ut, BF-49 kravet-retter-dokumentasjonen, BF-49 begge-har-lagt-til-referatet, BF-50 te-har-lagt-til-varselet-og-kravet, BF-50 kravdatoen-er-rettet | BF-06 |
+| [OV-U124](../../plans/vedtak.md#ov-u124) | BF-49 endringsordren-er-lagt-til | BF-49 endringsordren-er-lagt-til | BF-06 |
 | [OV-U125](../../plans/vedtak.md#ov-u125) | — | BF-51 sporene-er-tomme, BF-52 te-skal-kreve-vederlaget | — |
 | [OV-U126](../../plans/vedtak.md#ov-u126) | — | BF-51 sporene-er-tomme, BF-52 te-skal-kreve-vederlaget | — |
 | [OV-U127](../../plans/vedtak.md#ov-u127) | — | BF-37 te-skal-varsle | BF-06 |
@@ -364,6 +367,7 @@ på kilden, men har ingen kontroller ennå.
 | [OV-U133](../../plans/vedtak.md#ov-u133) | — | BF-49 begge-har-lagt-til-referatet | — |
 | [OV-U134](../../plans/vedtak.md#ov-u134) | — | BF-49 begge-har-lagt-til-referatet | — |
 | [OV-U135](../../plans/vedtak.md#ov-u135) | BF-52 te-har-mottatt-svaret | BF-37 te-skal-varsle, BF-52 te-har-mottatt-svaret | — |
+| [OV-U140](../../plans/vedtak.md#ov-u140) | — | — | BF-06 |
 | [VS-U1](../../plans/vedtak.md#vs-u1) | — | — | BF-14 |
 | [VS-U2](../../plans/vedtak.md#vs-u2) | — | — | BF-14, BF-20 |
 | [VS-U3](../../plans/vedtak.md#vs-u3) | BF-01 te-har-mottatt-svaret, BF-01 te-har-godtatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret | BF-01 te-har-mottatt-svaret, BF-01 te-har-godtatt-svaret, BF-45 bh-har-mottatt-kravet, BF-47 te-har-mottatt-foresporselen | BF-14, BF-20 |
@@ -415,7 +419,7 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U86](../../plans/vedtak.md#vs-u86) | BF-02A te-har-mottatt-svaret, BF-05 paaberopelsen-er-sendt, BF-48 te-skal-kreve-vederlaget, BF-48 bh-har-mottatt-kravet, BF-48 te-har-mottatt-svaret, BF-48 datoen-er-oppgitt, BF-48 datoen-er-endret, BF-48C te-skal-legge-til-varselet, BF-48C te-har-lagt-til-varselet, BF-48C bh-har-mottatt-kravet | BF-02A te-har-mottatt-svaret, BF-48 te-skal-kreve-vederlaget, BF-48 bh-har-mottatt-kravet, BF-48 te-har-mottatt-svaret, BF-48 datoen-er-oppgitt, BF-48 datoen-er-endret, BF-48C te-skal-legge-til-varselet, BF-48C te-har-lagt-til-varselet, BF-48C bh-har-mottatt-kravet, BF-48E saken-er-lukket, BF-50 varseldatoen-er-rettet-til-en-tidligere-dato | — |
 | [VS-U87](../../plans/vedtak.md#vs-u87) | BF-37 te-skal-varsle, BF-37 te-har-varslet, BF-52 te-har-sendt-varselet | BF-03 te-har-sendt-innlegg, BF-37 te-skal-varsle, BF-37 te-har-varslet, BF-52 te-har-sendt-varselet | — |
 | [VS-U88](../../plans/vedtak.md#vs-u88) | BF-47 bh-skal-be-om-dagene, BF-47 bh-skal-be-om-dagene-etter-innsigelsen, BF-47 te-har-mottatt-foresporselen | BF-37 te-har-varslet, BF-45 bh-har-mottatt-kravet, BF-47 bh-skal-be-om-dagene, BF-47 bh-skal-be-om-dagene-etter-innsigelsen, BF-47 te-har-mottatt-foresporselen | BF-14 |
-| [VS-U89](../../plans/vedtak.md#vs-u89) | — | BF-03 te-har-mottatt-svaret | — |
+| [VS-U89](../../plans/vedtak.md#vs-u89) | — | BF-03 te-har-mottatt-svaret | BF-06 |
 | [VS-U90](../../plans/vedtak.md#vs-u90) | — | BF-03 te-har-mottatt-svaret | — |
 | [VS-U91](../../plans/vedtak.md#vs-u91) | — | BF-49 bh-svarer-etter-det-eldre-kravet | — |
 | [VS-U96](../../plans/vedtak.md#vs-u96) | BF-48C bh-har-svart-paa-varselet | — | BF-14, BF-20 |

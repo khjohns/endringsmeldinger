@@ -1,27 +1,25 @@
 {
   "id": "BF-06",
   "tittel": "BH gjør opp én eller flere KOE-saker med en endringsordre, og TE tar stilling til den",
-  "brukerhistorie": "BH godkjenner grunnlaget i en KOE-sak, og svaret er en endringsordre etter kontrakten. BH velger om endringsordren i EO-saken sendes samtidig, eller senere sammen med andre KOE-saker. I endringsordren gir BH vederlag og frist per sak, eller samlet for saker som henger sammen. Før sending ser BH hvilke saker endringsordren lukker, hvilke spor som ikke har registrert enighet, og hvilken verdi godkjenningen regnes av. TE ser hvert utsagn og sakene det gjelder, godtar eller bestrider det, og fører det som ikke er avklart, videre i en ny KOE.",
+  "brukerhistorie": "BH godkjenner forholdet i en KOE-sak, og svaret er en endringsordre etter kontrakten. BH velger om endringsordren i EO-saken sendes samtidig, eller senere sammen med andre KOE-saker. I endringsordren gir BH vederlag og frist per kravpost, samlet for krav i saker som henger sammen, eller som poster uten krav. Før sending ser BH hvilke saker endringsordren lukker, hvilke krav den ikke svarer på, hvilke poster som ikke har registrert enighet, godkjenneren og hva fullmakten regnes av. Godkjenneren bekrefter fullmakten og anslaget og sender. TE ser hvert utsagn og sakene det gjelder, og fører uenighet og det som ikke er avklart, videre i en ny KOE.",
   "status": "planlagt",
   "utgangspunkt": {
     "start": null,
-    "beskrivelse": "TE har opprettet en KOE-sak og påberopt et forhold i en underkategori der punkt 32.2 gjelder (BF-05). BH har ikke svart på grunnlaget. Prosjektet har to andre KOE-saker der grunnlaget er godkjent."
+    "beskrivelse": "TE har opprettet en KOE-sak og påberopt et forhold i en underkategori der punkt 32.2 gjelder (BF-05). BH har ikke svart på forholdet. Prosjektet har to andre KOE-saker der forholdet er godkjent."
   },
   "bestilling": "BF-06.md",
   "prototype": {
-    "fil": "../../design/prototyper/bf-06-endringsordre.html",
+    "fil": "../../design/prototyper/endringsordre-v12.html",
     "klikkstier": [
       {
-        "id": "samle-og-send",
+        "id": "poster",
         "dekker": [
           "1",
           "2",
+          "3",
           "4",
-          "5",
           "6",
-          "7",
-          "8",
-          "9"
+          "8"
         ],
         "start": "utkast",
         "handlinger": [
@@ -29,595 +27,296 @@
             "staar": "Sakene endringsordren omfatter"
           },
           {
-            "staar": "Beskriv endringen fullt ut."
+            "staar": "Beskrivelse av endringen"
           },
           {
-            "staar": "Endringsordren sier ikke noe om fristforlengelsen i KOE-021."
+            "staar": "Punktene i brevet"
           },
           {
-            "klikk": "Samle fristforlengelsen for KOE-017, KOE-018 og KOE-021",
-            "tilstand": "samlet"
+            "staar": "Ingen post"
           },
           {
-            "staar": "Krav i brev 9 (KOE-017), brev 6 (KOE-018) og brev 8 (KOE-021):"
+            "klikk": "Endre V1",
+            "tilstand": "vederlagspost"
           },
           {
-            "fyll": "Fristforlengelse for sakene samlet",
-            "tekst": "25"
+            "staar": "Kravene posten gjelder"
           },
           {
-            "staar": "Hvert krav har en post."
+            "staar": "Justerte enhetspriser"
           },
           {
-            "klikk": "Samle vederlagsjusteringen for KOE-017 og KOE-021",
-            "tilstand": "vederlag-samlet"
+            "staar": "PNS"
           },
           {
-            "staar": "KOE-018 står for seg med svaret totalentreprenøren godtok."
+            "klikk": "Endre V2",
+            "tilstand": "enighet"
           },
           {
-            "fyll": "Vederlagsjustering for sakene samlet",
-            "tekst": "760 000"
+            "staar": "Partene er enige om 300 000 kr"
           },
           {
-            "klikk": "Se endringsordren før sending",
-            "tilstand": "kontroll"
+            "staar": "Posten avviker fra den registrerte enigheten."
           },
           {
-            "staar": "Disse sakene lukkes når endringsordren er sendt"
+            "klikk": "Endre V3",
+            "tilstand": "regningsarbeid"
           },
           {
-            "staar": "Byggherren krever at endringen utføres slik den er beskrevet her:"
+            "staar": "Overslaget står i brevet, og fullmakten regnes av det."
           },
           {
-            "staar": "Endringene har konsekvenser for annet."
+            "staar": "Totalentreprenøren har oppgitt et overslag på 140 000 kr."
           },
           {
-            "staar": "Kravet om fristforlengelse er endret etter at saken ble lagt i utkastet"
+            "klikk": "Endre V4",
+            "tilstand": "opplosning"
           },
           {
-            "staar": "Totalentreprenøren kan bare godta eller bestride vederlagsjusteringen for KOE-017 og KOE-021 samlet."
-          },
-          {
-            "staar": "Totalentreprenøren kan bare godta eller bestride fristforlengelsen for KOE-017, KOE-018 og KOE-021 samlet."
-          },
-          {
-            "klikk": "Send til godkjenning",
-            "tilstand": "kontroll"
-          },
-          {
-            "staar": "Bekreft listen over sakene."
-          },
-          {
-            "kryss": "Listen over sakene er riktig"
-          },
-          {
-            "klikk": "Send til godkjenning",
-            "tilstand": "godkjenning"
-          },
-          {
-            "staar": "Ingenting er sendt til totalentreprenøren."
-          },
-          {
-            "klikk": "Vis endringsordren når den er godkjent",
-            "tilstand": "sendt"
-          },
-          {
-            "staar": "Inngår i EO-014"
+            "staar": "Kravet KOE-021 P2 står uten post når det tas ut av V4. Kontroller beløpet i V4."
           }
         ]
       },
       {
-        "id": "kravet-forst",
+        "id": "samling",
         "dekker": [
-          "3"
+          "5"
         ],
         "start": "utkast",
         "handlinger": [
           {
-            "staar": "Krav i brev 6:"
+            "klikk": "Samling",
+            "tilstand": "samling"
           },
           {
-            "klikk": "Se endringsordren før sending",
-            "tilstand": "kontroll"
+            "staar": "Antall dager fristen forlenges for kravene samlet"
           },
           {
-            "staar": "Vederlagsjusteringen: 650 000 kr mot kravet på 800 000 kr. Ikke registrert enighet."
-          },
-          {
-            "staar": "Fast sum (pkt. 34.2.1)"
+            "staar": "F2 gir 6 dager for KOE-018. F2 fjernes hvis kravene samles i F1."
           }
         ]
       },
       {
-        "id": "uten-samling",
+        "id": "begrunnelse",
         "dekker": [
-          "10"
+          "7"
         ],
         "start": "utkast",
         "handlinger": [
           {
-            "klikk": "Se endringsordren før sending",
+            "klikk": "+ Legg til begrunnelse",
+            "tilstand": "begrunnelse"
+          },
+          {
+            "staar": "Fjern begrunnelsen"
+          },
+          {
+            "klikk": "Se brevet før sending",
             "tilstand": "kontroll"
           },
           {
-            "staar": "Fristforlengelsen: endringsordren sier ikke noe om den. Kravet er 10 dager."
-          },
-          {
-            "staar": "Endringsordren går gjennom hele kjeden, fordi regningsarbeidet i KOE-021 ikke har et beløp."
-          },
-          {
-            "klikk": "Tilbake til utkastet",
-            "tilstand": "utkast"
-          },
-          {
-            "staar": "Endringsordren sier ikke noe om fristforlengelsen i KOE-021."
-          }
-        ]
-      },
-      {
-        "id": "del-opp-vederlaget",
-        "dekker": [
-          "11"
-        ],
-        "start": "utkast",
-        "handlinger": [
-          {
-            "klikk": "Samle vederlagsjusteringen for KOE-017 og KOE-021",
-            "tilstand": "vederlag-samlet"
-          },
-          {
-            "klikk": "Del opp vederlagsjusteringen per sak",
-            "tilstand": "utkast"
-          },
-          {
-            "staar": "Overslaget er en opplysning."
-          }
-        ]
-      },
-      {
-        "id": "legg-til-sak",
-        "dekker": [
-          "12"
-        ],
-        "start": "utkast",
-        "handlinger": [
-          {
-            "klikk": "Legg til en sak",
-            "tilstand": "legg-til"
-          },
-          {
-            "staar": "Inngår i EO-012"
-          },
-          {
-            "klikk": "Legg til KOE-022",
-            "tilstand": "utkast"
-          },
-          {
-            "staar": "Totalentreprenøren har ikke sendt krav om vederlagsjustering i KOE-022."
-          },
-          {
-            "staar": "4 saker"
-          },
-          {
-            "klikk": "Se endringsordren før sending",
-            "tilstand": "kontroll"
-          },
-          {
-            "staar": "Vederlagsjusteringen: totalentreprenøren har ikke sendt krav."
-          },
-          {
-            "staar": "Endringsordren går gjennom hele kjeden, fordi regningsarbeidet i KOE-021 ikke har et beløp og totalentreprenøren ikke har sendt krav i KOE-022."
-          },
-          {
-            "klikk": "Tilbake til utkastet",
-            "tilstand": "utkast"
-          },
-          {
-            "klikk": "Fjern KOE-022 fra endringsordren",
-            "tilstand": "utkast"
-          },
-          {
-            "staar": "3 saker"
-          }
-        ]
-      },
-      {
-        "id": "fjern-sak",
-        "dekker": [
-          "13"
-        ],
-        "start": "utkast",
-        "handlinger": [
-          {
-            "klikk": "Samle fristforlengelsen for KOE-017, KOE-018 og KOE-021",
-            "tilstand": "samlet"
-          },
-          {
-            "klikk": "Fjern KOE-018 fra endringsordren",
-            "tilstand": "utkast"
-          },
-          {
-            "staar": "KOE-018 er fjernet. Kontroller fristforlengelsen, som gjaldt sakene samlet."
-          },
-          {
-            "staar": "2 saker"
-          }
-        ]
-      },
-      {
-        "id": "avvik-fra-enighet",
-        "dekker": [
-          "14"
-        ],
-        "start": "utkast",
-        "handlinger": [
-          {
-            "staar": "Registrert enighet: totalentreprenøren godtok i brev 11 svaret i brev 10 på kravet i brev 6"
-          },
-          {
-            "fyll": "Beløp for KOE-018",
-            "tekst": "280 000"
-          },
-          {
-            "staar": "Beløpet avviker fra svaret totalentreprenøren godtok i brev 11."
-          },
-          {
-            "klikk": "Se endringsordren før sending",
-            "tilstand": "kontroll"
-          },
-          {
-            "staar": "Vederlagsjusteringen: 280 000 kr. Avviker fra svaret totalentreprenøren godtok i brev 11."
-          }
-        ]
-      },
-      {
-        "id": "fra-svaret",
-        "dekker": [
-          "15"
-        ],
-        "start": "fra-svaret",
-        "handlinger": [
-          {
-            "staar": "Sendes sammen med svaret ditt på påberopelsen i KOE-017."
-          },
-          {
-            "staar": "Saken du svarer på"
-          },
-          {
-            "staar": "Tilbake til svaret"
-          },
-          {
-            "staar": "1 sak"
-          },
-          {
-            "klikk": "Se endringsordren før sending",
-            "tilstand": "kontroll"
-          },
-          {
-            "staar": "De to brevene godkjennes samlet. Avvises godkjenningen, sendes ingen av dem."
-          },
-          {
-            "kryss": "Listen over sakene er riktig"
-          },
-          {
-            "klikk": "Send til godkjenning",
-            "tilstand": "godkjenning"
-          },
-          {
-            "staar": "Den siste godkjenningen sender svaret og endringsordren samtidig"
-          },
-          {
-            "klikk": "Vis endringsordren når den er godkjent",
-            "tilstand": "sendt"
-          },
-          {
-            "staar": "Svaret på påberopelsen i KOE-017 og endringsordren er sendt samtidig."
+            "staar": "Omleggingen av ventilasjonen ligger ikke på kritisk linje før uke 14."
           }
         ]
       },
       {
         "id": "krav-uten-post",
         "dekker": [
-          "16"
+          "9",
+          "10"
         ],
         "start": "utkast",
         "handlinger": [
           {
-            "klikk": "Gi fristforlengelse for KOE-021",
-            "tilstand": "utkast"
+            "klikk": "Svar på kravet om fristforlengelse i KOE-021",
+            "tilstand": "post-uten-krav"
           },
           {
-            "fyll": "Fristforlengelse for KOE-021",
-            "tekst": "7"
+            "staar": "Et krav om fristforlengelse har ingen post"
           },
           {
-            "staar": "Hvert krav har en post."
+            "staar": "En ny post uten krav svarer ikke på kravet."
           },
           {
-            "klikk": "Se endringsordren før sending",
-            "tilstand": "kontroll"
+            "klikk": "Lag post uten krav",
+            "tilstand": "post-ferdig"
           },
           {
-            "staar": "Fristforlengelsen: 7 dager mot kravet på 10 dager. Ikke registrert enighet."
+            "staar": "Uten krav fra totalentreprenøren"
+          },
+          {
+            "klikk": "Brevet med post uten krav",
+            "tilstand": "kontroll-uten-krav"
+          },
+          {
+            "staar": "Flytting av hovedtavla i teknisk rom"
+          },
+          {
+            "staar": "25 hverdager"
           }
         ]
       },
       {
-        "id": "uten-koe-sak",
+        "id": "kontroll-og-send",
         "dekker": [
-          "17"
+          "11",
+          "12"
         ],
         "start": "utkast",
         "handlinger": [
           {
-            "klikk": "Fjern KOE-017 fra endringsordren",
-            "tilstand": "utkast"
-          },
-          {
-            "klikk": "Fjern KOE-018 fra endringsordren",
-            "tilstand": "utkast"
-          },
-          {
-            "klikk": "Fjern KOE-021 fra endringsordren",
-            "tilstand": "utkast"
-          },
-          {
-            "staar": "Endringsordren omfatter ingen KOE-sak."
-          },
-          {
-            "fyll": "Vederlagsjustering, eks. mva.",
-            "tekst": "250 000"
-          },
-          {
-            "klikk": "Se endringsordren før sending",
+            "klikk": "Se brevet før sending",
             "tilstand": "kontroll"
           },
           {
-            "staar": "Ingen saker lukkes. Vederlagsjusteringen og fristforlengelsen står alene."
+            "staar": "Endringsordre EO-014 – Flytting av teknisk rom"
+          },
+          {
+            "staar": "Godkjenner"
+          },
+          {
+            "staar": "Fullmakten regnes av"
+          },
+          {
+            "staar": "KOE-017, KOE-018 og KOE-021 lukkes når endringsordren er godkjent og sendt."
+          },
+          {
+            "staar": "Saken lukkes likevel."
+          },
+          {
+            "staar": "Totalentreprenøren har sendt et nytt krav om fristforlengelse i KOE-017 i brev 9."
+          },
+          {
+            "staar": "Partene har ikke registrert enighet om dem."
+          },
+          {
+            "staar": "Jeg har kontrollert brevet og sakene som lukkes"
+          },
+          {
+            "klikk": "Send til godkjenning",
+            "tilstand": "mangler"
+          },
+          {
+            "staar": "Brevet ble ikke sendt til godkjenning"
+          },
+          {
+            "klikk": "Velg godkjenneren.",
+            "tilstand": "mangler"
           }
         ]
       },
       {
-        "id": "registrer",
+        "id": "godkjenneren",
         "dekker": [
-          "18"
+          "13"
         ],
-        "start": "registrer",
+        "start": "kontroll",
         "handlinger": [
           {
-            "staar": "Fyll ut skjemaet etter det brevet sier."
-          },
-          {
-            "fyll": "Datoen brevet ble sendt",
-            "tekst": "25.10.2026"
-          },
-          {
-            "klikk": "Se endringsordren før sending",
-            "tilstand": "kontroll"
-          },
-          {
-            "staar": "Registrering av endringsordre sendt utenfor løsningen"
-          },
-          {
-            "staar": "Kravet om fristforlengelse er sendt etter datoen på brevet (brev 9, 28. oktober)."
-          },
-          {
-            "kryss": "Listen over sakene er riktig"
-          },
-          {
-            "klikk": "Send registreringen til godkjenning",
+            "klikk": "Godkjenneren",
             "tilstand": "godkjenning"
           },
           {
-            "staar": "Registreringen er ikke lagret."
+            "staar": "Til godkjenning."
           },
           {
-            "klikk": "Vis endringsordren når den er godkjent",
-            "tilstand": "sendt"
+            "staar": "Jeg har fullmakt til å godkjenne endringsordren"
           },
           {
-            "staar": "Inngår i EO-014"
+            "staar": "Overslaget for V3 er et forsvarlig grunnlag for beregningen av fullmakten"
           },
           {
-            "staar": "brevets referanse EO-032"
+            "klikk": "Godkjenn og send",
+            "tilstand": "godkjenning"
           }
         ]
       },
       {
-        "id": "te-mottatt",
+        "id": "ubegrenset",
         "dekker": [
-          "19"
+          "14"
         ],
-        "start": "te-mottatt",
+        "start": "kontroll",
         "handlinger": [
           {
-            "staar": "Postene mot kravene dine"
+            "klikk": "Ubegrenset fullmakt",
+            "tilstand": "kontroll-ubegrenset"
           },
           {
-            "staar": "plikter du å utføre endringen"
+            "staar": "Kostnaden for V3 er ikke anslått. Godkjenneren må ha ubegrenset fullmakt."
           },
           {
-            "staar": "For KOE-017 og KOE-021 samlet"
-          },
-          {
-            "staar": "Ikke besvart"
+            "staar": "Eva Dahl"
           }
         ]
       },
       {
-        "id": "te-godta",
+        "id": "uten-sak",
         "dekker": [
-          "20"
+          "15",
+          "16"
         ],
-        "start": "te-mottatt",
+        "start": "uten-sak",
         "handlinger": [
           {
-            "klikk": "Godta poster",
-            "tilstand": "te-godta"
+            "staar": "Endringsordren omfatter ingen KOE-saker."
           },
           {
-            "klikk": "Send aksepten",
-            "tilstand": "te-godta"
+            "staar": "Hva posten gjelder"
           },
           {
-            "staar": "Velg postene du godtar."
+            "staar": "Anslaget står ikke i brevet."
           },
           {
-            "kryss": "Godta V4"
+            "klikk": "Kostnaden kan ikke anslås",
+            "tilstand": "uten-anslag"
           },
           {
-            "staar": "Aksepten gjelder hele posten"
+            "staar": "Kostnaden er ikke anslått. Godkjenneren må ha ubegrenset fullmakt."
           },
           {
-            "klikk": "Send aksepten",
-            "tilstand": "te-godtatt"
+            "klikk": "Oppgi et anslag",
+            "tilstand": "uten-sak"
           },
           {
-            "staar": "Aksepten er sendt som brev 2 i sak EO-014. Den gjelder V4."
+            "staar": "Anslag for fullmakten"
           }
         ]
       },
       {
-        "id": "te-bestrid",
+        "id": "en-sak",
         "dekker": [
-          "21",
-          "22"
+          "17"
         ],
-        "start": "te-mottatt",
+        "start": "en-sak",
         "handlinger": [
           {
-            "klikk": "Bestrid V1 i ny KOE",
-            "tilstand": "te-ny-koe"
+            "staar": "Den sendes sammen med svaret på forholdet."
           },
           {
-            "staar": "Varslene i KOE-017 står ikke i den nye saken."
+            "staar": "Sendes sammen med"
           },
           {
-            "fyll": "Samlet krav",
-            "tekst": "800 000"
+            "staar": "Ingen post"
           },
           {
-            "klikk": "Send kravet til byggherren",
-            "tilstand": "te-bestridt"
+            "klikk": "Se brevene før sending",
+            "tilstand": "kontroll"
           },
           {
-            "staar": "Bestridt i KOE-031"
-          },
-          {
-            "staar": "behandlingen av posten fortsetter der"
-          }
-        ]
-      },
-      {
-        "id": "te-lukket",
-        "dekker": [
-          "23"
-        ],
-        "start": "te-mottatt",
-        "handlinger": [
-          {
-            "klikk": "Se KOE-021",
-            "tilstand": "te-lukket-sak"
-          },
-          {
-            "staar": "Endringsordren svarer ikke på kravet ditt om 10 dager."
-          },
-          {
-            "staar": "sluttoppstillingen (punkt 39.1)"
-          },
-          {
-            "klikk": "Ny KOE om fristforlengelsen",
-            "tilstand": "te-ny-koe"
-          },
-          {
-            "staar": "som endringsordren ikke svarte på"
-          }
-        ]
-      },
-      {
-        "id": "te-regning",
-        "dekker": [
-          "24"
-        ],
-        "start": "te-mottatt",
-        "handlinger": [
-          {
-            "klikk": "Send varsel eller regningsoppgaver for V3",
-            "tilstand": "te-regning"
-          },
-          {
-            "staar": "Innlegg i sak EO-014"
-          },
-          {
-            "klikk": "Send innlegget til byggherren",
-            "tilstand": "te-mottatt"
-          },
-          {
-            "staar": "Innlegget er sendt"
-          }
-        ]
-      },
-      {
-        "id": "te-tillegg",
-        "dekker": [
-          "25"
-        ],
-        "start": "te-bestridt",
-        "handlinger": [
-          {
-            "klikk": "Vis når byggherren har gjort opp KOE-031",
-            "tilstand": "te-tillegg"
-          },
-          {
-            "staar": "Tillegg 100 000 kr til V1 i EO-014"
-          },
-          {
-            "staar": "V1 i EO-015 erstatter V1 i EO-014."
+            "staar": "Når du sender"
           }
         ]
       }
     ]
   },
   "kilder": [
-    "GR-U14",
-    "GR-U32",
-    "KA-U14",
+    "B-17",
+    "DL-U2",
+    "DL-U6",
     "EO-U3",
     "EO-U4",
     "EO-U8",
-    "EO-U11",
-    "EO-U12",
-    "EO-U13",
-    "HF-U12",
-    "MM-U12",
-    "MM-U50",
-    "MM-U34",
-    "MM-U35",
-    "OV-U6",
-    "OV-U80",
-    "B-17",
-    "DL-U2",
-    "FO-U1",
-    "FO-U8",
-    "GR-U27",
-    "MM-U38",
-    "GR-U13",
-    "KA-U13",
-    "MM-U21",
-    "MM-U41",
-    "MM-U52",
-    "MM-U59",
-    "OV-U1",
-    "OV-U127",
-    "OV-U69",
-    "KA-U45",
-    "OV-U43",
-    "LV-U15",
-    "LV-U67",
-    "LV-U68",
-    "GFK-U7",
-    "KA-U1",
     "EO-U14",
     "EO-U15",
     "EO-U16",
@@ -635,19 +334,49 @@
     "EO-U28",
     "EO-U29",
     "EO-U30",
-    "EO-U31",
-    "EO-U32",
     "EO-U33",
     "EO-U34",
+    "EO-U36",
     "EO-U38",
     "EO-U39",
-    "EO-U35",
-    "EO-U36",
-    "EO-U37",
-    "MM-U37",
-    "LV-U44",
-    "DL-U6",
-    "LV-U24"
+    "EO-U40",
+    "EO-U41",
+    "EO-U42",
+    "EO-U43",
+    "FO-U10",
+    "GFK-U7",
+    "GFK-U29",
+    "GFK-U32",
+    "GFK-U33",
+    "GFK-U34",
+    "GFK-U35",
+    "GFK-U36",
+    "GFK-U37",
+    "GR-U27",
+    "GR-U42",
+    "HF-U12",
+    "HF-U35",
+    "KA-U45",
+    "KA-U51",
+    "KA-U67",
+    "KA-U87",
+    "KA-U91",
+    "LV-U84",
+    "LV-U88",
+    "MM-U38",
+    "MM-U45",
+    "MM-U47",
+    "MM-U59",
+    "MM-U60",
+    "OV-U69",
+    "OV-U80",
+    "OV-U82",
+    "OV-U115",
+    "OV-U123",
+    "OV-U124",
+    "OV-U127",
+    "OV-U140",
+    "VS-U89"
   ],
   "venter_paa": [
     "#1525",
@@ -715,6 +444,11 @@
       "dato": "2026-11-03",
       "forhold": "#1525",
       "hva": "Prototypen versjon 11 med TEs del og rollebytte, og stegene 19–25."
+    },
+    {
+      "dato": "2026-12-16",
+      "forhold": "#3001",
+      "hva": "Bestillingen er rettet mot vedtakene som gjelder nå, også EO-U40, EO-U42, EO-U43, GFK-U35, GFK-U37, KA-U91 og OV-U140. Prototypen er versjon 12 (endringsordre-v12.html), med stegene 1–17 for BHs del og nye klikkstier. Totalentreprenørens del tegnes på nytt etter EO-U40."
     }
   ]
 }
