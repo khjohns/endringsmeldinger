@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vederlagssvaret med vannrette valg</title>
 <!--
-  Skisse av tre punkter i byggherrens svar på vederlagskravet, versjon 5: dagens form til venstre
+  Skisse av tre punkter i byggherrens svar på vederlagskravet, versjon 6: dagens form til venstre
   og forslaget til høyre. Forslaget har henvisningen dempet ved overskriften, datoene som rader,
   vilkåret i spørsmålet og virkningen i svaret, og korte valg som vannrette knapper. Valgene er
   ekte radioknapper, så tastaturet og skjermleseren er nettleserens. Teksten er prototypetekst.
@@ -120,7 +120,7 @@ legend{padding:0;margin-bottom:8px;font-weight:600;font-size:16px}
 .aapen h3 span{font-weight:400;color:var(--ink-3);margin-left:6px}
 legend:has(.valgfri){display:flex;justify-content:space-between;align-items:baseline;gap:16px;width:100%}
 legend .valgfri{font-weight:400;font-size:14px;color:var(--ink-4)}
-.kryss{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.kryss{margin-top:6px;display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
 .boks{appearance:none;-webkit-appearance:none;margin:0;flex:none;width:20px;height:20px;border-radius:2px;border:1.5px solid var(--ink-3);background:var(--surface);display:inline-grid;place-content:center;cursor:pointer}
 .boks::before{content:'';width:11px;height:6px;border:solid var(--surface);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg) scale(0)}
 .boks:checked{background:var(--ink);border-color:var(--ink)}.boks:checked::before{transform:translateY(-1px) rotate(-45deg) scale(1)}
@@ -142,7 +142,7 @@ legend .valgfri{font-weight:400;font-size:14px;color:var(--ink-4)}
 <body>
 <div class="ark">
   <h1>Vederlagssvaret med vannrette valg</h1>
-  <p>Versjon 5. Tre punkter i byggherrens svar på vederlagskravet i BF-48: varselet, kravposten og den særskilte vederlagsjusteringen. Valgene kan klikkes. Ingenting sendes.</p>
+  <p>Versjon 6. Tre punkter i byggherrens svar på vederlagskravet i BF-48: varselet, kravposten og den særskilte vederlagsjusteringen. Valgene kan klikkes. Ingenting sendes.</p>
   <section class="komponent" aria-labelledby="komp">
     <h2 id="komp">Knapperaden</h2>
     <p>For to eller tre korte svar som utelukker hverandre. A er brukt i forslaget under. Begge er radioknapper med piltaster, og teksten beholder vekten når svaret velges.</p>
@@ -279,9 +279,7 @@ legend .valgfri{font-weight:400;font-size:14px;color:var(--ink-4)}
               <label><input type="radio" name="b-form3" aria-label="Enhetspriser, krevd av totalentreprenøren"> Enhetspriser<small>krevd</small></label>
               <label><input type="radio" name="b-form3"> Regningsarbeid</label>
             </div>
-          </fieldset>
-          <fieldset><legend>Spesifisert tilbud <span class="valgfri">Valgfri</span></legend>
-            <label class="kryss"><input class="boks" type="checkbox"> Krev at totalentreprenøren gir et spesifisert tilbud for P2</label>
+            <label class="kryss"><input class="boks" type="checkbox"> Krev spesifisert tilbud <span class="hjemmel">pkt. 34.2.1</span></label>
           </fieldset>
           <fieldset><legend>Varselet om justering av enhetsprisene <span class="valgfri">Valgfri</span></legend>
             <div class="knapper">
