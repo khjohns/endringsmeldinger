@@ -8,7 +8,14 @@
  * (#705, #712). `skrevetAvKjernen` avgjør det for både lesingen og skrivingen.
  */
 
-import type { Brevhode, Journalrad, Kopimottaker, Part, Sakskode } from '../kjerne/typer.ts';
+import type {
+  Brevhode,
+  Journalrad,
+  Kopimottaker,
+  Part,
+  Relasjonsart,
+  Sakskode,
+} from '../kjerne/typer.ts';
 import {
   frysOpplysningene,
   type UfullstendigeOpplysninger,
@@ -116,6 +123,40 @@ export async function lesJournal(
         WHERE sak_id = @sak_id ORDER BY versjon`
     );
   return svar.recordset.map(journalrad);
+}
+
+/**
+ * En relasjon mellom to saker fra `koe.sakrelasjon` (#2998, B-01 (a)). Arten leses fra `sakId`,
+ * saken henvisningsraden står i, mot `fraSakId`, saken handlingen ble gjort i.
+ */
+export interface Sakrelasjon {
+  eventId: string;
+  sakId: string;
+  art: Relasjonsart;
+  fraSakId: string;
+}
+
+/**
+ * Relasjonene saken har til andre saker, i begge retninger, lest fra projeksjonen og aldri fra
+ * det klienten oppgir. Prosjektet i konteksten avgrenser lesingen i tillegg til radsikkerheten,
+ * så en sak i et annet prosjekt gir ingen rad (RV-07, kravet 12.11 i #1423).
+ */
+export async function lesRelasjoner(foresp: Foresp, sakId: string): Promise<Sakrelasjon[]> {
+  const svar = await foresp()
+    .input('sak_id', sql.NVarChar(36), sakId)
+    .query<{ event_id: string; sak_id: string; art: Relasjonsart; fra_sak_id: string }>(
+      `SELECT event_id, sak_id, art, fra_sak_id
+         FROM koe.sakrelasjon
+        WHERE (sak_id = @sak_id OR fra_sak_id = @sak_id)
+          AND prosjekt_id = CAST(SESSION_CONTEXT(N'koe_prosjekt') AS nvarchar(100))
+        ORDER BY event_id`
+    );
+  return svar.recordset.map((r) => ({
+    eventId: r.event_id,
+    sakId: r.sak_id,
+    art: r.art,
+    fraSakId: r.fra_sak_id,
+  }));
 }
 
 /** Raden som kjernen leser den: tidspunktet i ISO, aktøren med små bokstaver og dataene tolket. */

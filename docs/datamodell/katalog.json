@@ -848,6 +848,15 @@
      }
     ]
    },
+   "koe.relasjonsart": {
+    "kolonner": [
+     ["art", "nvarchar(40)", "NOT NULL"]
+    ],
+    "primærnøkkel": ["art"],
+    "unike": [],
+    "unike_indekser": [],
+    "fremmednøkler": []
+   },
    "koe.rolle": {
     "kolonner": [
      ["rolle", "nvarchar(100)", "NOT NULL"],
@@ -941,6 +950,40 @@
      }
     ]
    },
+   "koe.sakrelasjon": {
+    "kolonner": [
+     ["event_id", "nvarchar(36)", "NOT NULL"],
+     ["sak_id", "nvarchar(36)", "NOT NULL"],
+     ["prosjekt_id", "nvarchar(100)", "NOT NULL"],
+     ["art", "nvarchar(40)", "NOT NULL"],
+     ["fra_sak_id", "nvarchar(36)", "NOT NULL"]
+    ],
+    "primærnøkkel": ["event_id"],
+    "unike": [],
+    "unike_indekser": [
+     "(sak_id) WHERE ([art]=N'inngaar_i_endringsordre')"
+    ],
+    "fremmednøkler": [
+     {
+      "kolonner": ["art"],
+      "til": "koe.relasjonsart",
+      "til_kolonner": ["art"],
+      "ved_sletting": "NO ACTION"
+     },
+     {
+      "kolonner": ["event_id", "sak_id", "prosjekt_id"],
+      "til": "koe.hendelse",
+      "til_kolonner": ["event_id", "sak_id", "prosjekt_id"],
+      "ved_sletting": "NO ACTION"
+     },
+     {
+      "kolonner": ["fra_sak_id", "prosjekt_id"],
+      "til": "koe.sak_metadata",
+      "til_kolonner": ["sak_id", "prosjekt_id"],
+      "ved_sletting": "NO ACTION"
+     }
+    ]
+   },
    "koe.sakstype": {
     "kolonner": [
      ["sakstype", "nvarchar(40)", "NOT NULL"],
@@ -1030,7 +1073,8 @@
      ["topic_kommentar_id", "bigint", "NULL"],
      ["sak_kode_sak_id", "nvarchar(36)", "NULL"],
      ["tilgangslogg_id", "bigint", "NULL"],
-     ["sakstype_sakstype", "nvarchar(40)", "NULL"]
+     ["sakstype_sakstype", "nvarchar(40)", "NULL"],
+     ["sakrelasjon_event_id", "nvarchar(36)", "NULL"]
     ],
     "primærnøkkel": [],
     "unike": [],
@@ -1100,6 +1144,12 @@
       "kolonner": ["sak_kode_sak_id"],
       "til": "koe.sak_kode",
       "til_kolonner": ["sak_id"],
+      "ved_sletting": "NO ACTION"
+     },
+     {
+      "kolonner": ["sakrelasjon_event_id"],
+      "til": "koe.sakrelasjon",
+      "til_kolonner": ["event_id"],
       "ved_sletting": "NO ACTION"
      },
      {

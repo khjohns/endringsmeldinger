@@ -75,6 +75,7 @@ it('begge senderutene avviser merkingen når skriveren leser en ny kontraktsfork
     kontraktsforkortelse: 'K305',
     brevhode: brev.brevhode,
     kontraktsfrister: [],
+    berorte: new Map(),
   };
   // Bare SQL-grensen erstattes. Rutene bruker den virkelige kjernen med skriverens kontekst.
   vi.mocked(skrivHendelse).mockImplementation(

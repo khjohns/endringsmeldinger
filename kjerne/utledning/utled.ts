@@ -312,6 +312,15 @@ function utledSporene(
       begrensninger.push({ hendelse: h.id, grunn: h.grunn });
       continue;
     }
+    // MM-U2: virkningen av en henvisning fra en annen sak er ikke bygget for KOE-saken ennå
+    // (#2999), og en henvisning uten virkning ville forenklet saken.
+    if (h.art === 'henvisning') {
+      begrensninger.push({
+        hendelse: h.id,
+        grunn: `kjernen kjenner ikke virkningen av henvisningen ${h.henvisning.art} i en KOE-sak`,
+      });
+      continue;
+    }
     plasser(h.id, h);
     if (h.art !== 'sak') lesDokumentet(h);
   }

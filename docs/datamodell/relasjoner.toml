@@ -687,6 +687,46 @@ funn = []
 belegg = "K 15.12: katalogen."
 
 [[relasjon]]
+fra = ["koe.sakrelasjon.event_id", "koe.sakrelasjon.sak_id", "koe.sakrelasjon.prosjekt_id"]
+til = ["koe.hendelse.event_id", "koe.hendelse.sak_id", "koe.hendelse.prosjekt_id"]
+art = "fremmednøkkel"
+antall = "én til én"
+beskrivelse = """
+Henvisningsraden relasjonen er lest av (#2998). `event_id` er primærnøkkelen, så hver
+henvisningsrad har én relasjon, i radens sak og prosjekt."""
+funn = []
+belegg = "K 16.12: katalogen og `server/tester/henvisning.test.ts`."
+
+[[relasjon]]
+fra = ["koe.sakrelasjon.fra_sak_id", "koe.sakrelasjon.prosjekt_id"]
+til = ["koe.sak_metadata.sak_id", "koe.sak_metadata.prosjekt_id"]
+art = "fremmednøkkel"
+antall = "mange til én"
+beskrivelse = """
+Saken handlingen ble gjort i (#2998). Sammensatt med `prosjekt_id`, så begge sakene er i
+samme prosjekt (RV-07, B-01 (a))."""
+funn = []
+belegg = "K 16.12: katalogen og `server/tester/henvisning.test.ts`."
+
+[[relasjon]]
+fra = "koe.sakrelasjon.art"
+til = "koe.relasjonsart.art"
+art = "fremmednøkkel"
+antall = "mange til én"
+beskrivelse = "Arten står i oppslagstabellen, så en ny art er en rad (#2998, DL-U16)."
+funn = []
+belegg = "K 16.12: katalogen."
+
+[[relasjon]]
+fra = "koe.toemmingsvern.sakrelasjon_event_id"
+til = "koe.sakrelasjon.event_id"
+art = "fremmednøkkel"
+antall = "mange til én"
+beskrivelse = "Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad."
+funn = []
+belegg = "K 16.12: katalogen."
+
+[[relasjon]]
 fra = "koe.vedlegg_uten_sak.prosjekt_id"
 til = "koe.projects.id"
 art = "fremmednøkkel"

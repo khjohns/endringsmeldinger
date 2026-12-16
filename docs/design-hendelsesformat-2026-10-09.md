@@ -228,6 +228,15 @@ håndheves før leseren får journalen. Relasjoner mellom saker, som en EO-sak
 som viser til KOE-saken etter [KA-U12](plans/vedtak.md#ka-u12), står ikke i `data`. De går gjennom
 `sak_relations` og avgjøres i #309.
 
+*Merknad 16.12 (#2998):* `sak_relations` ble aldri laget. En handling i én sak som har
+virkning i en annen, skriver i stedet en henvisningsrad, `henvisning_fra_sak`, i journalen
+til saken den rammer, med `art`, `fra_sak` og `fra_hendelse` i `data` (punkt 2 i
+anbefalingen 12.12 og arbeidsvalget 15.12 i #1423). Referansen i raden er til en annen sak,
+og den gir heller ikke tilgang: `koe_api.skriv_hendelse` godtar den bare til en rad skrevet i
+samme transaksjon i en sak i prosjektet. Relasjonsprojeksjonen etter B-01 (a) er
+`koe.sakrelasjon`, lest av henvisningsradene. Formen står i
+[`kjernehendelser.toml`](datamodell/kjernehendelser.toml).
+
 **Alternativer:**
 - *Referansen i `referstoid`.* Kolonnen er én UUID per rad. Den kan ikke bære
   flere referanser i ett dokument eller en referanse til et utsagn inne i en
