@@ -85,16 +85,20 @@ describe('TE varsler uten krav i vederlaget (BF-37)', () => {
     expect(screen.queryByRole('button', { name: 'Send krav om vederlagsjustering' })).toBeNull();
   });
 
-  it('kravskjemaet har ikke valget, men en lenke til siden for vederlagsjusteringen, der blokken åpner varslene i brevet med varselet som alt er gitt (U-1, U-3, D-2, svar 1 A i #2697)', async () => {
+  it('kravskjemaet har ikke valget mellom krav og varsel, og heller ikke linja om hvor varselet uten krav sendes (U-1, D-2, #3017)', async () => {
     await aapneSom('te-skal-varsle');
     await fireEvent.click(
       await screen.findByRole('button', { name: 'Send krav om vederlagsjustering' })
     );
     expect(screen.queryByRole('group', { name: 'Hva sender du?' })).toBeNull();
+    expect(screen.queryByText(/^Et varsel uten krav sender du fra siden/)).toBeNull();
     expect(
-      screen.getByText(/^Et varsel uten krav sender du fra siden for vederlagsjusteringen\./)
-    ).toBeTruthy();
-    await fireEvent.click(knapp('Gå til siden for vederlagsjusteringen'));
+      screen.queryByRole('button', { name: 'Gå til siden for vederlagsjusteringen' })
+    ).toBeNull();
+  });
+
+  it('blokken på siden for vederlagsjusteringen åpner varslene i brevet med varselet som alt er gitt (U-3, svar 1 A i #2697)', async () => {
+    await aapneSom('te-skal-varsle');
     await bareVarsle();
     expect(screen.getByText('Varsel om vederlagsjustering er gitt i brev 2.')).toBeTruthy();
     // U-4: skjemaet for vederlaget har ikke varselet om fristforlengelse.
@@ -367,8 +371,8 @@ describe('utkastet til kravet og brevkontrollen etter varslene (/code-review)', 
       await screen.findByRole('button', { name: 'Send krav om vederlagsjustering' })
     );
     await skriv('Beskrivelse av posten', 'Graving ved kum 4');
-    // Lenken går til siden for vederlagsjusteringen, og utkastet til kravet står (svar 1 A i #2697).
-    await fireEvent.click(knapp('Gå til siden for vederlagsjusteringen'));
+    // Sporet i saken går til siden for vederlagsjusteringen, og utkastet til kravet står.
+    await fireEvent.click(knapp(/^Vederlagsjustering/));
     await bareVarsle();
     await fireEvent.click(knapp(/^Endre varsel før regningsarbeidet/));
     await skriv('Arbeidet varselet gjelder', 'Ekstra graving i grøften ved kum 4');

@@ -434,11 +434,14 @@ describe('kravet lagt til (OV-U80, OV-U98)', () => {
       .closest('li')!;
     expect(within(rad).getByText('Gitt i dokumentet du legger til.')).toBeTruthy();
     expect(within(rad).queryByText('Gis i dette brevet.')).toBeNull();
-    expect(
-      within(rad).getByText(
-        '15 kalenderdager etter at totalentreprenøren ble klar over forholdet 1. oktober 2026'
-      )
-    ).toBeTruthy();
+    // #3017: datoene står som rader, og virkningen står ikke for et dokument som alt er sendt.
+    const datoene = within(rad.querySelector('dl')!);
+    expect(datoene.getByText('Klar over forholdet').nextElementSibling).toHaveTextContent(
+      '1. oktober 2026'
+    );
+    expect(datoene.getByText('Varslet')).toBeTruthy();
+    expect(datoene.getByText('Tid brukt').nextElementSibling).toHaveTextContent('15 kalenderdager');
+    expect(within(rad).queryByText('Kravet tapes hvis varselet kommer for sent.')).toBeNull();
     expect(screen.queryByText('I dag når du sender')).toBeNull();
     expect(screen.getByText('Kravet ble sendt')).toBeTruthy();
   });
