@@ -8,6 +8,9 @@ param environmentName string
 
 param location string = resourceGroup().location
 
+@description('Regionen for Azure SQL-server og database. Tom verdi bruker samme region som øvrige ressurser (location).')
+param sqlLocation string = ''
+
 @description('Taggen på bildene i registeret. "start" oppretter grunnmuren med en midlertidig plassholder før bilder og hemmeligheter er på plass; ordinær utrulling setter commit-SHA-en.')
 param bildetag string
 
@@ -47,6 +50,7 @@ param hrTenantId string = ''
 param eier string = ''
 
 var token = toLower(uniqueString(subscription().id, resourceGroup().id, environmentName))
+var sqlRegion = empty(sqlLocation) ? location : sqlLocation
 var erStart = bildetag == 'start'
 var containerAppNavn = 'ca-koe-${environmentName}-${take(token, 6)}'
 var tagger = union(
@@ -102,7 +106,7 @@ resource identitet 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31'
 
 resource sqlServer 'Microsoft.Sql/servers@2023-08-01-preview' = {
   name: 'sql-koe-${environmentName}-${take(token, 6)}'
-  location: location
+  location: sqlRegion
   tags: tagger
   // Speilingen til Fabric krever serverens egen identitet.
   identity: { type: 'SystemAssigned' }
@@ -122,7 +126,7 @@ resource sqlServer 'Microsoft.Sql/servers@2023-08-01-preview' = {
 
 resource sqlBrannmur 'Microsoft.Sql/servers/firewallRules@2023-08-01-preview' = if (tillatAzureTjenester) {
   parent: sqlServer
-  name: 'AllowAllWindowsAzureIps'
+  name: 'TillatAzureTjenester'
   properties: {
     startIpAddress: '0.0.0.0'
     endIpAddress: '0.0.0.0'
@@ -133,7 +137,7 @@ resource sqlBrannmur 'Microsoft.Sql/servers/firewallRules@2023-08-01-preview' = 
 resource base 'Microsoft.Sql/servers/databases@2023-08-01-preview' = {
   parent: sqlServer
   name: 'koe'
-  location: location
+  location: sqlRegion
   tags: tagger
   sku: {
     name: sqlSku

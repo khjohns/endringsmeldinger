@@ -10,7 +10,7 @@ endelig avgjort med IKT, og spørsmålene står i #78.
 | --- | --- |
 | Container Apps Environment (Consumption) og Container App | To containere i samme pod: nginx (`Dockerfile`, port 8080) foran TS-serveren (`Dockerfile.ts-serveren`, port 8090) over `127.0.0.1:8090`. `MIN_REPLICAS=0` er standard for stille testmiljøer; sett `MIN_REPLICAS=1` under aktiv testing med webhooks og i produksjon |
 | Brukertilordnet Managed Identity | Deles mellom `AcrPull`, `Key Vault Secrets User` og Azure SQL (`AZURE_CLIENT_ID` til `DefaultAzureCredential`). Opprettes før Container App-en for å unngå sirkulær avhengighet |
-| Azure SQL, server og basen `koe` | Bare Entra-pålogging. Sorteringen `Latin1_General_100_BIN2_UTF8`. Nivået er `SQL_SKU` (`Basic` for tidlig test, `S0` standard, `S3` for Fabric-speiling) |
+| Azure SQL, server og basen `koe` | Bare Entra-pålogging. Sorteringen `Latin1_General_100_BIN2_UTF8`. Nivået er `SQL_SKU` (`Basic` for tidlig test, `S0` standard, `S3` for Fabric-speiling). Region følger `AZURE_LOCATION` som standard, men kan overstyres med `SQL_LOCATION` (f.eks. `swedencentral`) hvis abonnementet har regionbegrensning i `norwayeast` |
 | Container Registry (Basic) | Container App-en henter bildene med sin Managed Identity (`AcrPull`) |
 | Key Vault | Hemmelighetene. Container App-en leser dem direkte som Key Vault-referanser ved oppstart av ny revisjon |
 | Log Analytics | Konsoll- og systemlogger fra Container Apps Environment (ingen separat HTTP-tilgangslogg som lagrer webhook-stien, INT-01) |
@@ -27,6 +27,8 @@ azd env set AZURE_RESOURCE_GROUP <ressursgruppen fra IKT>
 azd env set SQL_ADMIN_GRUPPE <Entra-gruppen som administrerer basen>
 azd env set SQL_ADMIN_GRUPPE_ID <objekt-ID-en til gruppen>
 azd env set SQL_SKU Basic
+# Valgfritt hvis Azure SQL er sperret i norwayeast på abonnementet:
+# azd env set SQL_LOCATION swedencentral
 azd provision
 ```
 
