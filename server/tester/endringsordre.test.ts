@@ -189,6 +189,18 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('utstedelsen av en endringsordre (#2999, 
     expect((await lagret([eo])).hendelser).toEqual([]);
   });
 
+  it('A3: en KOE-sak i et annet prosjekt bare i kommando.omfatter avvises med 403 før behandleren', async () => {
+    const annen = await opprettKjernesak(o, o.annetProsjekt);
+    const k = await kropp([]);
+    const svar = await send({
+      ...k,
+      kommando: { ...k.kommando, omfatter: [annen] },
+      versjoner: [],
+    });
+    expect(svar.status).toBe(403);
+    expect((await lagret([k.ny_sak_id])).hendelser).toEqual([]);
+  });
+
   it('A4: en sak som alt inngår i en endringsordre, avvises med koden og endringsordren, og ingenting skrives', async () => {
     const a = await koeSak();
     const foerste = await kropp([a]);
