@@ -6220,7 +6220,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F769',
     feilklasse: 'et varsel står når sporet har et krav (MM-U38, #2277)',
     fil: `${K}/utledning/visning.ts`,
-    endringer: [['u.spor[spor].gjeldendeKrav === null && harVarsel', 'harVarsel']],
+    endringer: [['  u.spor[spor].gjeldendeKrav === null &&\n  harVarsel', '  harVarsel']],
     mal: ['et krav er ikke et varsel uten krav'],
   },
   {
@@ -11138,15 +11138,15 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2999e',
     feilklasse:
-      'forlengelsene leses fra KOE-saken også når den inngår i en endringsordre (EO-U41, #2999)',
-    fil: 'kjerne/spor/frist/utledning.ts',
+      'kravet i en sak som inngår i en sendt endringsordre, teller i nøkkeltallene (MM-U38, #2999)',
+    fil: 'kjerne/utledning/visning.ts',
     endringer: [
       [
-        '  if (u.inngaarIEndringsordre) return { tattMed, ikkeTattMed };',
-        '  if (u.inngaarIEndringsordre && false) return { tattMed, ikkeTattMed };',
+        '  !avsluttetAvTe(u) &&\n  u.inngaarIEndringsordre === null;\n\n/**\n * Et varsel',
+        '  !avsluttetAvTe(u);\n\n/**\n * Et varsel',
       ],
     ],
-    mal: ['EO-U41: inngår saken i en sendt endringsordre'],
+    mal: ['MM-U38: kravene i en sak som inngår i en sendt endringsordre'],
   },
   {
     id: 'F2999f',

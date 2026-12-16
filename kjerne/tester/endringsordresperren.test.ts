@@ -2,8 +2,8 @@
  * KOE-saken som inngår i en endringsordre byggherren har sendt i en EO-sak (#2999, del 1a).
  * Kjernen leser henvisningsraden fra EO-saken (#2998) og lukker saken: krav, svar, aksept og
  * trekk avvises, og innlegg og dokumentasjon tas imot (EO-U39 punkt 9 og 12). Sperren leser
- * henvisningen, ikke merket (beslutningsdelen i EO-U39, EO-U13). Forlengelsene står i
- * `forlengelser.test.ts` (EO-U41).
+ * henvisningen, ikke merket (beslutningsdelen i EO-U39, EO-U13). Kravene teller ikke i
+ * nøkkeltallene (MM-U38). Forlengelsene fra endringsordren (EO-U41) kommer med postene i del 2.
  */
 
 import { randomUUID } from 'node:crypto';
@@ -12,7 +12,7 @@ import { regnUtSvar } from '../frosset/utregning.ts';
 import { henvisningsrad } from '../kommandoer/henvisning.ts';
 import { kanInngaaIEo } from '../spor/forhold/utledning.ts';
 import { sporetErLukket, venterPaaSvar } from '../utledning/predikater.ts';
-import { avsluttetAvTe } from '../utledning/visning.ts';
+import { avsluttetAvTe, kravetStaar } from '../utledning/visning.ts';
 import type { Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -123,6 +123,14 @@ describe('KOE-saken som inngår i en sendt endringsordre (EO-U39 punkt 9 og 12, 
     expect(sporetErLukket(u)).toBe(false);
     expect(kanInngaaIEo(u)).toBe(true);
     expect(venterPaaSvar(u, 'forhold')).toBe(true);
+  });
+
+  it('MM-U38: kravene i en sak som inngår i en sendt endringsordre, står ikke og teller ikke i nøkkeltallene', () => {
+    const s = besvartSak();
+    expect(kravetStaar(s.u(), 'vederlag'), 'kontrollsak: før endringsordren').toBe(true);
+    inngaarIEndringsordre(s);
+    expect(kravetStaar(s.u(), 'vederlag')).toBe(false);
+    expect(kravetStaar(s.u(), 'frist')).toBe(false);
   });
 
   it('EO-U39 punkt 7 og 8: saken kan ikke tas med i en ny endringsordre, og forholdet venter ikke lenger på svar', () => {

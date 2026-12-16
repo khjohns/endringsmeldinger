@@ -31,8 +31,8 @@ export const UTLEDNINGEN: Lesbar[] = [
     ['spor/forhold/utledning.ts:trekkAvPaaberopelsenErSperret'],
   ],
   // EO-U39 punkt 9 og 12, #2999: saken inngår i en sendt endringsordre, lest av henvisningsraden.
-  // Sperren og lukkingen leser den, ikke merket (beslutningsdelen i EO-U39, EO-U13). EO-U41:
-  // forlengelsen telles fra endringsordren.
+  // Sperren og lukkingen leser den, ikke merket (beslutningsdelen i EO-U39, EO-U13).. Nøkkeltallene
+  // teller ikke saken (MM-U38).
   [
     'Utledning',
     'relasjon',
@@ -40,7 +40,6 @@ export const UTLEDNINGEN: Lesbar[] = [
     [
       'kommandoer/forutsetninger.ts:lukket',
       'spor/forhold/utledning.ts:kanInngaaIEo',
-      'spor/frist/utledning.ts:forlengelseneISaken',
       'utledning/predikater.ts:sporetErLukket',
       'utledning/registreringen.ts:lukket',
     ],

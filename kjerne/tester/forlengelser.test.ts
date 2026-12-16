@@ -12,8 +12,6 @@ import { minnebane } from './bane.ts';
 import { kjoer, type Forloep } from './kjoerer.ts';
 import type { Handling } from './klient.ts';
 import { forlengelseneISaken, fristenEtterForlengelsene } from '../spor/frist/utledning.ts';
-import { utled } from '../sakstyper/register.ts';
-import { KJERNE } from '../versjon.ts';
 
 async function lesingen(steg: Handling[]) {
   const forloep: Forloep = { id: 'forlengelser', rader: [], start: null, steg, kontroller: [] };
@@ -67,32 +65,6 @@ const brevet = (...svar: Record<string, unknown>[]): Handling => ({
 const AKSEPT: Handling = { handling: 'aksept', spor: 'frist', navn: 'A1' };
 
 describe('forlengelsene i saken (GFK-U26)', () => {
-  it('EO-U41: inngår saken i en sendt endringsordre, telles forlengelsen fra endringsordren, og KOE-saken tas ut', async () => {
-    const forloep: Forloep = {
-      id: 'forlengelser',
-      rader: [],
-      start: null,
-      steg: [PAABEROPELSE, FRISTKRAVET, brevet(forholdet('godkjent'), fristen({ dager: 3 }))],
-      kontroller: [],
-    };
-    const u = await (await kjoer(forloep, minnebane({ sakstittel: 'Fasaden' }))).utledning();
-    expect(forlengelseneISaken(u).tattMed, 'kontrollsak: uten endringsordren').toHaveLength(2);
-    const henvisning = {
-      art: 'henvisning' as const,
-      id: '0a7d3c2b-5e6f-4a1b-8c9d-2e3f4a5b6c70',
-      versjon: u.versjon + 1,
-      type: 'henvisning_fra_sak',
-      henvisning: {
-        art: 'inngaar_i_endringsordre' as const,
-        fraSak: '6f0c1b7e-2d4a-4c1e-9b8a-3e5f7a9c1d20',
-        fraHendelse: '0a7d3c2b-5e6f-4a1b-8c9d-2e3f4a5b6c7d',
-      },
-    };
-    const etter = utled([...u.journal, henvisning], KJERNE.regler);
-    expect(etter.forstaatt).toBe(true);
-    expect(forlengelseneISaken(etter)).toEqual({ tattMed: [], ikkeTattMed: [] });
-  });
-
   it('godkjent: dagene i første lag i byggherrens gjeldende svar, for de registrerte fristene', async () => {
     expect(
       await forlengelsene([

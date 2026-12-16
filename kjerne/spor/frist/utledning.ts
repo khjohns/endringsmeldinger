@@ -213,9 +213,6 @@ export function forlengelseneISaken(u: Utledning): {
   const tattMed: Forlengelse[] = [];
   const ikkeTattMed: Forlengelse[] = [];
   if (s.trukket || !s.gjeldendeKrav || !s.gjeldendeSvar) return { tattMed, ikkeTattMed };
-  // EO-U41: inngår saken i en endringsordre, telles forlengelsen fra endringsordren, og saken
-  // tas ut.
-  if (u.inngaarIEndringsordre) return { tattMed, ikkeTattMed };
   // GR-U7, KA-U6, GR-U34 punkt 12: er forholdet avvist ved enighet, har dagene ingen virkning,
   // med eller uten enighet i fristen (`enighetensVirkning`; et trukket krav er alt ute).
   if (forholdetErAvvistVedEnighet(u)) return { tattMed, ikkeTattMed };
