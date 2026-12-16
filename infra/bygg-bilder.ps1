@@ -1,4 +1,4 @@
-# Bygger nginx-bildet og TS-serveren i registeret med `az acr build`, med taggen
+﻿# Bygger nginx-bildet og TS-serveren i registeret med `az acr build`, med taggen
 # BILDETAG. Kalles av azd før og etter provisjoneringen (azure.yaml) på Windows.
 param(
   [Parameter(Mandatory = $true)]
@@ -7,6 +7,11 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# `az acr build` strømmer UTF-8-logg fra Linux-containeren (bl.a. `✓` fra Vite);
+# uten UTF-8 krasjer Python i Azure CLI på Windows med `UnicodeEncodeError` (cp1252).
+$env:PYTHONUTF8 = '1'
+$env:PYTHONIOENCODING = 'utf-8'
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 
 $tag = if ($env:BILDETAG) { $env:BILDETAG } else { 'start' }
 $register = $env:AZURE_CONTAINER_REGISTRY_NAME
