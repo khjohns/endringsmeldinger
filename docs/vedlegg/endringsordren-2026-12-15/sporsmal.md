@@ -225,7 +225,17 @@ hører til #2714.
 Stilt 15.12 slik, ordrett: «Skal OV-U127 presiseres slik at EO-saken hører til første versjon
 når den er bygget?»
 
-Svar: ikke besvart.
+Svar: ikke besvart 15.12.
+
+Stilt på nytt 16.12 med alternativer, ordrett: «OV-U127 sier at første versjon dekker
+KOE-saken, og at endringsordre som egen sak avvises «til de er bygget». EO-saken bygges nå i
+#2999 og #3000, før den første reelle hendelsen.»
+
+- **A (anbefalt):** OV-U127 presiseres: EO-saken hører til første versjon når den er bygget.
+- **B:** OV-U127 står som den er. EO-saken bygges, men tas ikke i bruk i første versjon.
+
+Svar: Oppdragsgiver 16.12, ordrett, til spørsmål 7, 6 og 8 i den rekkefølgen: «1A, 2A, 3 Ja».
+Svaret er A.
 
 ## 7. Fradraget og fullmakten
 
@@ -273,7 +283,7 @@ regelen for endringsordren står i «Fullmakt og verdi» i beslutningsdelen i
 «Fullmakt og verdi» falt ut. Ordet «tillegg» betyr noe annet i punkt 39 og 40 i EO-U39. Og de
 sa ikke hva som gjelder for et fradrag uten samlet beløp, som
 [GFK-U35](../../plans/vedtak.md#gfk-u35) ellers krever et anslag over 0 kr for.
-Alternativene under erstatter dem og er ikke besvart.
+Alternativene under erstatter dem.
 
 - **A (anbefalt):** Et utsagn om vederlag i en endringsordre med et beløp under 0 kr, et
   fradrag for det som går ut av kontraktsarbeidet, teller 0 kr i verdien fullmakten regnes av.
@@ -288,4 +298,17 @@ Alternativene under erstatter dem og er ikke besvart.
 
 **Ikke spurt om her:** om det samme skal gjelde byggherrens svar i KOE-saken. Kjernen avviser
 i dag negative beløp, og spørsmålet oppstår først når fradraget etter KA-U9 bygges.
+
+Svar på de rettede alternativene: Oppdragsgiver 16.12, ordrett, til spørsmål 7, 6 og 8 i den
+rekkefølgen: «1A, 2A, 3 Ja». Svaret er A.
+
+## 8. Godkjennerens bekreftelse når byggherren gir et overslag
+
+Stilt 16.12, ordrett: «Svar 2 sier at overslaget da er anslaget. Skissen lar godkjenneren
+bekrefte at overslaget er et forsvarlig grunnlag for fullmakten, på samme måte som et anslag.
+Er det riktig lest?»
+
+Svar: Oppdragsgiver 16.12, ordrett, til spørsmål 7, 6 og 8 i den rekkefølgen: «1A, 2A, 3 Ja».
+Svaret er ja. Lesningen følger av [GFK-U35](../../plans/vedtak.md#gfk-u35) og føres som
+arbeidsvalg i BF-06, ikke som en ny post.
 

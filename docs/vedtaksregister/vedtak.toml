@@ -36267,6 +36267,33 @@ tekst = '''
 Regelen i svar 2 gjelder bare endringsordren. En kravpost der byggherren godtar eller mener oppgjør etter enhetspriser eller som regningsarbeid i KOE-saken, teller 0 kr for fullmakten, som i dag.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "GFK-U37"
+dato = 2026-12-16
+hvem = "oppdragsgiver"
+kilde = ["#3008"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 16.12 til oppdragsgiver som spørsmål 7 i [spørsmålsfila](../vedlegg/endringsordren-2026-12-15/sporsmal.md), under overskriften «Fradraget og fullmakten», med alternativene slik de står under «Rettet etter prøvingen mot vedtakene 16.12», og bakgrunnen, belegget og anbefalingen der.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 16.12, ordrett, til spørsmål 7, 6 og 8 i den rekkefølgen: «1A, 2A, 3 Ja». Svaret er A.'''
+forhold = [{ art = "presiserer", vedtak = "eo-u39" }, { art = "presiserer", vedtak = "eo-u42" }, { art = "presiserer", vedtak = "gfk-u35" }]
+folge = '''
+Presiseringen gjelder «Fullmakt og verdi» i beslutningsdelen i EO-U39. Om det samme skal gjelde byggherrens svar i KOE-saken, er ikke spurt om. Bygges i #2999 og #3000.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Et utsagn om vederlag i en endringsordre med et beløp under 0 kr, et fradrag for det som går ut av kontraktsarbeidet, teller 0 kr i verdien fullmakten regnes av. Et fradrag trenger ikke anslag etter GFK-U35. Et utsagn som erstatter et bestridt utsagn, verdsettes fortsatt med det samlede beløpet i tilbudet, og resten av «Fullmakt og verdi» står. Summen etter MM-U38 trekker fradraget fra. Presiserer «Fullmakt og verdi» i beslutningsdelen i EO-U39, EO-U42 og GFK-U35.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Verdien fullmakten regnes av etter «Fullmakt og verdi» i EO-U39, er summen med utsagn under 0 kr, et fradrag for det som går ut av kontraktsarbeidet, trukket fra, men ikke under 0 kr. Et fradrag etter enhetspriser eller som regningsarbeid teller 0 kr. Presiserer «Fullmakt og verdi» i beslutningsdelen i EO-U39, EO-U42 og GFK-U35.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Kontrakt, API og saksopprettelse"
 etter = '''
@@ -44934,4 +44961,31 @@ Et utsagn i endringsordren kan gjelde kravposter med ulik krevd oppgjørsform. U
 navn = "B"
 tekst = '''
 Et utsagn i endringsordren kan bare gjelde kravposter med samme krevde oppgjørsform. Har kravpostene ulik oppgjørsform, gir byggherren ett utsagn for hver, eller lar en kravpost stå uten utsagn. Da gjelder kravet for fullmakten. Presiserer KA-U67.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "OV-U140"
+dato = 2026-12-16
+hvem = "oppdragsgiver"
+kilde = ["#3008"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt 16.12 til oppdragsgiver som spørsmål 6 i [spørsmålsfila](../vedlegg/endringsordren-2026-12-15/sporsmal.md), under overskriften «Første versjon og EO-saken», med bakgrunnen ordrett: «OV-U127 sier at første versjon dekker KOE-saken, og at endringsordre som egen sak avvises «til de er bygget». EO-saken bygges nå i #2999 og #3000, før den første reelle hendelsen.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 16.12, ordrett, til spørsmål 7, 6 og 8 i den rekkefølgen: «1A, 2A, 3 Ja». Svaret er A.'''
+forhold = [{ art = "presiserer", vedtak = "ov-u127" }]
+folge = '''
+Presiseringen gjelder punkt 1 og 2 i OV-U127. Bygges i #2999 og #3000.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+OV-U127 presiseres: EO-saken hører til første versjon når den er bygget.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+OV-U127 står som den er. EO-saken bygges, men tas ikke i bruk i første versjon.'''
 forkastet = true
