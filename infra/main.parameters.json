@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "environmentName": { "value": "${AZURE_ENV_NAME}" },
+    "location": { "value": "${AZURE_LOCATION=norwayeast}" },
+    "sqlLocation": { "value": "${SQL_LOCATION=}" },
+    "bildetag": { "value": "${BILDETAG}" },
+    "minReplicas": { "value": "${MIN_REPLICAS=1}" },
+    "maxReplicas": { "value": "${MAX_REPLICAS=2}" },
+    "sqlSku": { "value": "${SQL_SKU=S0}" },
+    "sqlAdminGruppe": { "value": "${SQL_ADMIN_GRUPPE}" },
+    "sqlAdminGruppeId": { "value": "${SQL_ADMIN_GRUPPE_ID}" },
+    "offentligAdresse": { "value": "${OFFENTLIG_ADRESSE=}" },
+    "catendaClientId": { "value": "${CATENDA_CLIENT_ID=}" },
+    "catendaNettadresse": { "value": "${CATENDA_NETTADRESSE=}" },
+    "entraClientId": { "value": "${ENTRA_CLIENT_ID=}" },
+    "entraAuthority": { "value": "${ENTRA_AUTHORITY=}" },
+    "hrTenantId": { "value": "${HR_TENANT_ID=}" },
+    "eier": { "value": "${EIER=}" }
+  }
+}
