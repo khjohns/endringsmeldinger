@@ -51,11 +51,9 @@
   const paaDagen = $derived(sakenPaaDagen(u, svaretSendt));
   const rettet = (id: string | undefined) =>
     id ? rettetDato(medRettingenePaaDagen(paaDagen), id) : null;
-  const linjer = $derived.by(() => {
-    if (!spor || !sendt) {
-      const dato = rettet(gjelder);
-      return dato ? [{ tekst: RETTING.iSvaret(dato, 'varselet') }] : [];
-    }
+  // Datoene for kravet, som linjene og radene viser hver på sin måte. `null` ved et enkelt valg.
+  const kravet = $derived.by(() => {
+    if (!spor || !sendt) return null;
     const kravId = krav ?? u.spor[spor].gjeldendeKrav?.id;
     const kravbrevet = (kravId ? brevMedElement(u, kravId) : null) ?? kravbrevetI(u, spor);
     const klarOver = klarOverForholdet(u);
@@ -65,6 +63,16 @@
       spor === 'frist' ? '33.4' : '34.1.2'
     );
     const kravSendt = kravetRettet?.dato ?? kravetSendt(kravbrevet);
+    return { kravbrevet, klarOver, kravetRettet, varseletRettet, kravSendt };
+  });
+  const varseletRettetDato = $derived(kravet ? null : rettet(gjelder));
+
+  const linjer = $derived.by(() => {
+    if (!kravet || !sendt) {
+      const dato = varseletRettetDato;
+      return dato ? [{ tekst: RETTING.iSvaret(dato, 'varselet') }] : [];
+    }
+    const { kravbrevet, klarOver, kravetRettet, varseletRettet, kravSendt } = kravet;
     return [
       ...(klarOver ? [{ tekst: SKJEMA.klarOver(klarOver.dato, klarOver.brev) }] : []),
       ...(varseletRettet ? [{ tekst: RETTING.iSvaret(varseletRettet, 'varselet') }] : []),
@@ -86,8 +94,8 @@
 
   const radene = $derived.by((): Datorad[] => {
     if (!rader) return [];
-    if (!spor || !sendt) {
-      const d = rettet(gjelder);
+    if (!kravet) {
+      const d = varseletRettetDato;
       if (d) return [...foerst, { navn: R.varslet, verdi: dato(d.dato), kilde: R.rettetI(d.brev) }];
       const b = medDatoen && gjelder ? brevMedElement(u, gjelder) : null;
       const sendtDato = b && kravetSendt(b);
@@ -96,15 +104,7 @@
         ...(b && sendtDato ? [{ navn: R.varslet, verdi: dato(sendtDato), kilde: brevref(b) }] : []),
       ];
     }
-    const kravId = krav ?? u.spor[spor].gjeldendeKrav?.id;
-    const kravbrevet = (kravId ? brevMedElement(u, kravId) : null) ?? kravbrevetI(u, spor);
-    const klarOver = klarOverForholdet(u);
-    const { krav: kravetRettet, varsel: varseletRettet } = rettedeDatoer(
-      paaDagen,
-      kravId,
-      spor === 'frist' ? '33.4' : '34.1.2'
-    );
-    const kravSendt = kravetRettet?.dato ?? kravetSendt(kravbrevet);
+    const { kravbrevet, klarOver, kravetRettet, varseletRettet, kravSendt } = kravet;
     return [
       ...foerst,
       ...(klarOver

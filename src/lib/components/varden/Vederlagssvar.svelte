@@ -180,6 +180,15 @@
   const tausValget = $derived(
     lagtTil ? [{ verdi: 'taus' as const, tekst: LEGG_TIL.tausOmVarselet }] : []
   );
+  // Svarene på varselet etter § 34.1.2 og § 34.1.3 annet ledd, med virkningen i nei-svaret (#3016).
+  const svarOmVarselet = [
+    { verdi: true, tekst: SKJEMA.ja },
+    { verdi: false, tekst: SKJEMA.neiKravetTapt },
+  ];
+  const svarOmSaerskiltVarsel = [
+    { verdi: true, tekst: SKJEMA.ja },
+    { verdi: false, tekst: SKJEMA.neiUtgifteneTapt },
+  ];
   // U-7: svaret lagt til som ikke sier noe om varselet, leses med innsigelsen fra brevet den sto i.
   const tausMedInnsigelsen = (p: Kravpost): string | null => {
     if (!lagtTil || !postvalget(valg, p.betegnelse).tausOmVarselet) return null;
@@ -1004,11 +1013,7 @@
             navn={`${uid}-itide`}
             spoersmaal={SKJEMA.varsletUtenOpphold}
             beskrevetAv={grunnene.length ? `${uid}-itide-forutsetninger` : undefined}
-            valg={[
-              { verdi: true, tekst: SKJEMA.ja },
-              { verdi: false, tekst: SKJEMA.neiKravetTapt },
-              ...tausValget,
-            ]}
+            valg={[...svarOmVarselet, ...tausValget]}
             bind:verdi={
               () => (valg.tausOmHovedvarselet ? 'taus' : valg.iTide),
               (x) => {
@@ -1024,10 +1029,7 @@
             navn={`${uid}-itide`}
             spoersmaal={SKJEMA.varsletUtenOpphold}
             beskrevetAv={grunnene.length ? `${uid}-itide-forutsetninger` : undefined}
-            valg={[
-              { verdi: true, tekst: SKJEMA.ja },
-              { verdi: false, tekst: SKJEMA.neiKravetTapt },
-            ]}
+            valg={svarOmVarselet}
             bind:verdi={valg.iTide}
             feil={feil(`${uid}-itide`)}
           />
@@ -1149,11 +1151,7 @@
             navn={`${uid}-saerskilt-itide`}
             spoersmaal={SKJEMA.varsletUtenOpphold}
             beskrevetAv={varselBeskrevetAv}
-            valg={[
-              { verdi: true, tekst: SKJEMA.ja },
-              { verdi: false, tekst: SKJEMA.neiUtgifteneTapt },
-              ...tausValget,
-            ]}
+            valg={[...svarOmSaerskiltVarsel, ...tausValget]}
             bind:verdi={
               () => (s.tausOmVarselet ? 'taus' : s.varsletITide),
               (x) => {
@@ -1170,10 +1168,7 @@
             navn={`${uid}-saerskilt-itide`}
             spoersmaal={SKJEMA.varsletUtenOpphold}
             beskrevetAv={varselBeskrevetAv}
-            valg={[
-              { verdi: true, tekst: SKJEMA.ja },
-              { verdi: false, tekst: SKJEMA.neiUtgifteneTapt },
-            ]}
+            valg={svarOmSaerskiltVarsel}
             bind:verdi={s.varsletITide}
             feil={feil(`${uid}-saerskilt-itide`)}
           />

@@ -101,8 +101,6 @@ export const SKJEMA = haerdet({
   kravposten: 'kravposten',
   delerKnapp: 'Deler',
   // Svaret på oppgjørsformen, for fast sum og for en beregningsregel (#1756, prototype v3 `#svar`).
-  formSpoersmaal: 'Oppgjørsformen (punkt 34.2.2)',
-  formSpoersmaalRegel: 'Oppgjørsformen',
   godkjenner: (m: Oppgjoersform) => `${m === 'tilbud' ? 'Godkjenner' : 'Godtar'} ${metodenavn(m)}`,
   menerForm: (m: Regel) => `Mener ${metodenavn(m)}`,
   godkjennerIkkeRegel: (m: Regel) => `Godtar ikke ${metodenavn(m)}`,
