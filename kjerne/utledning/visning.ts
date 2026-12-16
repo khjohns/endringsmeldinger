@@ -254,7 +254,7 @@ const FORELIGGER: Record<Betegnelse, (u: Utledning, spor: Spor) => boolean> = {
  * trukket (GR-U5). Leses av utsagnene, ikke av betegnelsen (MM-U22).
  */
 export const avsluttetAvTe = (u: Utledning): boolean =>
-  u.forstaatt && (sporetErLukket(u) || u.spor.forhold.trukket);
+  u.forstaatt && (u.forholdAvvist || u.spor.forhold.trukket);
 
 /** Om TE hadde avsluttet saken før dokumentet i journalen (MM-U50, GR-U27). */
 export function avsluttetAvTeFoer(

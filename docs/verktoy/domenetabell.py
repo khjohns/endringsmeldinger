@@ -88,10 +88,11 @@ HANDLINGER = {
     "eo_tilknytning",
     "eo_frakobling",
 }
-# Handlingene i bevis-sakene for målmodellen. `regelendring` bytter regelsettet, og
-# `rad` er en hendelse fra en annen skriver; ingen av dem er en kommando.
+# Handlingene i bevis-sakene for målmodellen. `regelendring` bytter regelsettet, `rad` er en
+# hendelse fra en annen skriver, og `henvisning` er henvisningsraden fra en handling i en annen
+# sak (#2998, #2999); ingen av dem er en kommando.
 MAALMODELL_HANDLINGER = {
-    "krav", "brev", "revisjon", "aksept", "trekk", "varsel", "regelendring", "rad",
+    "krav", "brev", "revisjon", "aksept", "trekk", "varsel", "regelendring", "rad", "henvisning",
     "registrert_brev", "ikke_i_saken", "korrigering", "innlegg", "retting",
 }
 # Kilder en kontroll i målmodellen kan ha utenom regler.json: akseptkriteriet i issuet.

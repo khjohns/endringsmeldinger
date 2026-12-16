@@ -122,10 +122,8 @@ function henvisning(h: Extract<Handlingsnoekkel, { gjelder: string }>, p: SakenP
           : u.spor.vederlag.krav.some((k) => k.id === h.gjelder)
             ? hindrerSvaretBarePaaVarselet
             : hindrerSvaretPaaVarselet;
-      // HF-U35 punkt 9, som for svaret på kravet.
-      return u.forholdAvvist
-        ? avvis('FORHOLD_AVVIST', AVSLAGET_GODTATT)
-        : hindrer(p, h.gjelder, h.type === 'svare' ? 'Svaret' : 'Revisjonen');
+      // HF-U35 punkt 9 og EO-U39 punkt 12, som for svaret på kravet.
+      return lukket(u) ?? hindrer(p, h.gjelder, h.type === 'svare' ? 'Svaret' : 'Revisjonen');
     }
     case 'svare_paa_foresporsel': {
       // VS-U27: en forespørsel fra appen, i sporet som har den.
@@ -135,11 +133,7 @@ function henvisning(h: Extract<Handlingsnoekkel, { gjelder: string }>, p: SakenP
         const foresporsel = forutsetningerI(spor).foresporsel;
         if (!foresporsel)
           throw new Error(`${spor} har en forespørsel, men ingen forutsetninger for den.`);
-        return foresporsel.svare(
-          u,
-          f,
-          u.forholdAvvist ? avvis('FORHOLD_AVVIST', AVSLAGET_GODTATT) : null
-        );
+        return foresporsel.svare(u, f, lukket(u));
       }
       return avvis(
         'INGEN_FORESPORSEL',
@@ -157,6 +151,20 @@ function henvisning(h: Extract<Handlingsnoekkel, { gjelder: string }>, p: SakenP
 
 const AVSLAGET_GODTATT =
   'Totalentreprenøren har godtatt svaret på påberopelsen, som avslår forholdet, og saken er lukket.';
+
+const INNGAAR_I_ENDRINGSORDRE =
+  'Saken inngår i en endringsordre byggherren har sendt, og er lukket. Innlegg og dokumentasjon tas imot, men ikke krav, svar, aksept eller trekk.';
+
+/**
+ * Avvisningen i en lukket sak: TEs aksept av et svar som avslår forholdet (HF-U35 punkt 9, HF-U37),
+ * eller en sendt endringsordre som omfatter saken (EO-U39 punkt 12; sperren leser henvisningsraden,
+ * ikke merket, etter beslutningsdelen).
+ */
+function lukket(u: Utledning): Avvisning | null {
+  if (u.forholdAvvist) return avvis('FORHOLD_AVVIST', AVSLAGET_GODTATT);
+  if (u.inngaarIEndringsordre) return avvis('INNGAAR_I_ENDRINGSORDRE', INNGAAR_I_ENDRINGSORDRE);
+  return null;
+}
 
 /** KA-U1, HF-U8: avvisningen sier ikke at det eldre svaret er avslått eller har falt bort. */
 export const ELDRE_SVAR =
@@ -181,8 +189,9 @@ export interface Foresporselsforutsetninger {
   /** Det som hindrer byggherren i å sende forespørselen. */
   sende(u: Utledning, paaberopelseSendt: boolean): Avvisning | null;
   /**
-   * Det som hindrer TEs begrunnelse på forespørselen `f`. `avslaget` er avvisningen når TE har
-   * godtatt avslaget på grunnlaget (GR-U27).
+   * Det som hindrer TEs begrunnelse på forespørselen `f`. `avslaget` er avvisningen når saken er
+   * lukket: TE har godtatt avslaget på grunnlaget (GR-U27), eller saken inngår i en sendt
+   * endringsordre (EO-U39 punkt 12).
    */
   svare(u: Utledning, f: ForesporselOgSvar, avslaget: Avvisning | null): Avvisning | null;
 }
@@ -235,9 +244,9 @@ export function forutsetninger(
       'IKKE_I_FOERSTE_VERSJON',
       '«Ingen krav» er ikke med i første versjon. Brevet kan registreres som dokumentasjon.'
     );
-  // HF-U35 punkt 9, HF-U37: TEs aksept av et svar som avslår forholdet, lukker saken. MM-U34
-  // punkt 12: at kravene er avgjort, sperrer ikke.
-  if (u.forholdAvvist) return avvis('FORHOLD_AVVIST', AVSLAGET_GODTATT);
+  // MM-U34 punkt 12: at kravene er avgjort, sperrer ikke.
+  const sperret = lukket(u);
+  if (sperret) return sperret;
 
   const s = u.spor[h.spor];
   const paaberopelseSendt = u.spor.forhold.gjeldendeKrav !== null;

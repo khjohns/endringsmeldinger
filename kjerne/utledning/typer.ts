@@ -201,6 +201,13 @@ export interface DatoVedSvar {
   dokument: string;
 }
 
+/** EO-saken og brevet med endringsordren saken inngår i, og henvisningsraden i saken. */
+export interface InngaarIEndringsordre {
+  sak: string;
+  hendelse: string;
+  henvisning: string;
+}
+
 export interface Utledning {
   versjon: number;
   regelversjon: number;
@@ -254,6 +261,12 @@ export interface Utledning {
    * subsidiært til en påberopt preklusjon. Saken er lukket.
    */
   forholdAvvist: boolean;
+  /**
+   * EO-U39 punkt 9 og 12: saken inngår i en endringsordre byggherren har sendt i en EO-sak, etter
+   * henvisningsraden i saken (#2998). Saken er lukket. Merket i visningen leses av denne, og ingen
+   * regel leser merket (EO-U13).
+   */
+  inngaarIEndringsordre: InngaarIEndringsordre | null;
   /**
    * HF-U35 punkt 10, MM-U13: TE har godtatt et svar på påberopelsen som prinsipalt påberoper
    * preklusjon etter § 32.2. Saken er ikke lukket når svaret godkjenner forholdet subsidiært.

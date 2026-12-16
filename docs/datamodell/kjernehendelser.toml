@@ -95,8 +95,9 @@ fra parten: den har ingen brevtekst, får ingen kode eller løpenummer og utløs
 levering. Arten (`art`) leses fra saken raden står i, mot `fra_sak`;
 `inngaar_i_endringsordre` er at saken inngår i endringsordren i `fra_sak`. Kjernen
 bygger raden med `henvisningsrad` i `kjerne/kommandoer/henvisning.ts`, og
-`koe_api.skriv_hendelse` skriver den og relasjonen i `koe.sakrelasjon`. KOE-saken
-kjenner ikke virkningen ennå, så raden gjør den ikke forstått til #2999 bygger den."""
+`koe_api.skriv_hendelse` skriver den og relasjonen i `koe.sakrelasjon`. I KOE-saken
+gjør `inngaar_i_endringsordre` saken lukket (EO-U39 punkt 9 og 12), og en andre slik
+rad gjør den ikke forstått (EO-U39 punkt 7)."""
 felt = ["art", "fra_sak", "fra_hendelse"]
 grunnlag = "Punkt 2 og 3 i anbefalingen 12.12 og arbeidsvalget 15.12 i #1423, B-01 (a), EO-U39 punkt 6 og 7. Navnene er godkjent av oppdragsgiver 16.12 i #2998"
 

@@ -1894,6 +1894,93 @@
       ]
     },
     {
+      "id": "F-EO-27",
+      "rader": ["EO-27"],
+      "start": "godkjent_forhold",
+      "forslag": "EO-U39 punkt 9 og 12: KOE-saken er lukket når en sendt endringsordre i en EO-sak omfatter den (#2999)",
+      "forventningsgrunnlag": "avklart_tolkning",
+      "steg": [
+        {"handling": "krav", "spor": "vederlag", "belop": 100000, "navn": "K-v1"},
+        {"handling": "krav", "spor": "frist", "dager": 20, "navn": "K-f1"},
+        {"handling": "brev", "navn": "D4", "svar": [{"spor": "frist", "navn": "S-f1", "varsel_i_tide": true, "spesifisering_i_tide": true, "hindring": true}]},
+        {"handling": "henvisning", "art": "inngaar_i_endringsordre", "fra_sak": "6f0c1b7e-2d4a-4c1e-9b8a-3e5f7a9c1d20", "fra_hendelse": "0a7d3c2b-5e6f-4a1b-8c9d-2e3f4a5b6c7d", "navn": "H1"},
+        {"handling": "innlegg", "part": "TE", "gjelder": "D4", "navn": "D6"}
+      ],
+      "kontroller": [
+        {
+          "etter": 3,
+          "rolle": "mal",
+          "kilde": ["EO-U39"],
+          "forventet": {
+            "inngaar_i_endringsordre": false,
+            "kan_inngaa_i_eo": true
+          }
+        },
+        {
+          "etter": 3,
+          "rolle": "kontroll",
+          "kilde": ["KA-U6"],
+          "prov": {"handling": "trekk", "spor": "vederlag"},
+          "forventet": {
+            "avvist": false
+          }
+        },
+        {
+          "etter": 4,
+          "rolle": "mal",
+          "kilde": ["EO-U39"],
+          "forventet": {
+            "avvist": false,
+            "forstaatt": true,
+            "inngaar_i_endringsordre": true,
+            "kan_inngaa_i_eo": false,
+            "handlinger.TE": ["registrere_brev", "sende_innlegg"],
+            "handlinger.BH": ["registrere_brev", "sende_innlegg"]
+          }
+        },
+        {
+          "etter": 4,
+          "rolle": "mal",
+          "kilde": ["EO-U39"],
+          "prov": {"handling": "trekk", "spor": "vederlag"},
+          "forventet": {
+            "avvist": true,
+            "regel": "INNGAAR_I_ENDRINGSORDRE"
+          }
+        },
+        {
+          "etter": 4,
+          "rolle": "mal",
+          "kilde": ["EO-U39"],
+          "prov": {"handling": "krav", "spor": "vederlag", "belop": 90000},
+          "forventet": {
+            "avvist": true,
+            "regel": "INNGAAR_I_ENDRINGSORDRE"
+          }
+        },
+        {
+          "etter": 4,
+          "rolle": "mal",
+          "kilde": ["EO-U39"],
+          "prov": {"handling": "aksept", "spor": "frist"},
+          "forventet": {
+            "avvist": true,
+            "regel": "INNGAAR_I_ENDRINGSORDRE"
+          }
+        },
+        {
+          "etter": 5,
+          "rolle": "mal",
+          "kilde": ["EO-U39", "MM-U47"],
+          "forventet": {
+            "avvist": false,
+            "forstaatt": true,
+            "inngaar_i_endringsordre": true
+          }
+        }
+      ]
+    },
+    {
       "id": "F-MM-D-itide",
       "rader": ["KA-27"],
       "start": "godkjent_forhold",

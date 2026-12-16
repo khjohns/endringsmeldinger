@@ -291,11 +291,16 @@ export function strid(
   ];
 }
 
-/** Hvorfor det som kan endre utfallet, avvises: saken er lukket etter HF-U35 punkt 9. */
+/**
+ * Hvorfor det som kan endre utfallet, avvises: saken er lukket etter HF-U35 punkt 9, eller den
+ * inngår i en sendt endringsordre (EO-U39 punkt 12).
+ */
 const lukket = (u: Utledning): string | null =>
   u.forholdAvvist
     ? 'totalentreprenøren har godtatt svaret på påberopelsen, som avslår forholdet (HF-U35 punkt 9)'
-    : null;
+    : u.inngaarIEndringsordre
+      ? 'saken inngår i en endringsordre byggherren har sendt (EO-U39 punkt 12)'
+      : null;
 
 /** OV-U104: elementet ble sammenliknet med `med`, sendt samme dag. */
 type SammeDag = (element: string, med: string) => void;

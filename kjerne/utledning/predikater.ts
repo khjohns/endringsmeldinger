@@ -59,11 +59,12 @@ export function paaberopelseFor(
 }
 
 /**
- * HF-U35 punkt 9, HF-U37: TE har godtatt et svar som avslår forholdet, så saken er lukket,
- * og et svar eller en aksept i sporet avvises (`strid`). Et trukket forhold lukker hvert spor
- * gjennom `trukket` (GR-U5).
+ * Saken er lukket, og et svar eller en aksept i sporet avvises (`strid`): TE har godtatt et svar
+ * som avslår forholdet (HF-U35 punkt 9, HF-U37), eller saken inngår i en endringsordre byggherren
+ * har sendt (EO-U39 punkt 9 og 12). Et trukket forhold lukker hvert spor gjennom `trukket` (GR-U5).
  */
-export const sporetErLukket = (u: Utledning): boolean => u.forholdAvvist;
+export const sporetErLukket = (u: Utledning): boolean =>
+  u.forholdAvvist || u.inngaarIEndringsordre !== null;
 
 /**
  * Svaret er registrert korrespondanse. Beslutningsgrunnlaget er da appens vurdering

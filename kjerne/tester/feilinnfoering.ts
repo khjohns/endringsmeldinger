@@ -96,9 +96,9 @@ const MUTASJONER: Mutasjon[] = [
         "import type { Utledning } from '../utledning/typer.ts';\nimport { visning } from '../utledning/visning.ts';",
       ],
       [
-        '  // punkt 12: at kravene er avgjort, sperrer ikke.\n  if (u.forholdAvvist)',
+        '  const sperret = lukket(u);',
         // Statusen leses uten å endre utfallet, så bare arkitekturtestene skal feile (#1122).
-        '  // punkt 12: at kravene er avgjort, sperrer ikke.\n  if (u.forholdAvvist && visning(u, { versjon: 0, gjelderVarslingsplikten: () => true, gjelderVarslingspliktenForVederlag: () => true }).status !== undefined)',
+        '  const sperret = visning(u, { versjon: 0, gjelderVarslingsplikten: () => true, gjelderVarslingspliktenForVederlag: () => true }).status !== undefined ? lukket(u) : null;',
       ],
     ],
     mal: [
@@ -262,7 +262,9 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'saken kan inngå i en endringsordre etter at TE har godtatt avslaget på forholdet (GR-U27, MM-U34 punkt 20)',
     fil: `${K}/spor/forhold/utledning.ts`,
-    endringer: [['!== null && !u.forholdAvvist && !u.spor', '!== null && !u.spor']],
+    endringer: [
+      ['    !u.forholdAvvist &&\n    !u.spor.forhold.trukket &&', '    !u.spor.forhold.trukket &&'],
+    ],
     mal: ['ikke når TE har godtatt avslaget på forholdet (GR-U27, MM-U34 punkt 20)'],
   },
   {
@@ -308,7 +310,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'saken kan inngå i en endringsordre etter at TE har trukket forholdet (GR-U27, MM-U34 punkt 20)',
     fil: `${K}/spor/forhold/utledning.ts`,
-    endringer: [[' && !u.spor.forhold.trukket;', ';']],
+    endringer: [['    !u.spor.forhold.trukket &&\n', '']],
     mal: ['ikke når TE har trukket forholdet (GR-U27, MM-U34 punkt 20)'],
   },
   {
@@ -2234,8 +2236,8 @@ const MUTASJONER: Mutasjon[] = [
         "import { KRAVSPOR } from '../../typer.ts';\nimport { innholdIForholdet, oppgittDato } from './format.ts';",
       ],
       [
-        'u.spor.forhold.gjeldendeKrav !== null && !u.forholdAvvist',
-        'u.spor.forhold.gjeldendeKrav !== null && KRAVSPOR.some((n) => u.spor[n].enighet !== null) && !u.forholdAvvist',
+        '    u.spor.forhold.gjeldendeKrav !== null &&\n    !u.forholdAvvist &&',
+        '    u.spor.forhold.gjeldendeKrav !== null &&\n    KRAVSPOR.some((n) => u.spor[n].enighet !== null) &&\n    !u.forholdAvvist &&',
       ],
     ],
     mal: ['også uten registrert enighet i noe spor, men ikke før forholdet er sendt'],
@@ -2245,7 +2247,9 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et frafall etter § 32.3 c hindrer at saken inngår i en endringsordre, som før GR-U28',
     fil: `${K}/spor/forhold/utledning.ts`,
-    endringer: [['!u.spor.forhold.trukket;', '!u.spor.forhold.trukket && !u.frafalt;']],
+    endringer: [
+      ['    !u.spor.forhold.trukket &&\n', '    !u.spor.forhold.trukket &&\n    !u.frafalt &&\n'],
+    ],
     mal: [
       'også når byggherren har frafalt pålegget etter § 32.3 c (GR-U28)',
       'forholdet er avklart ved frafallet',
@@ -2258,8 +2262,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/predikater.ts`,
     endringer: [
       [
-        'export const sporetErLukket = (u: Utledning): boolean => u.forholdAvvist;',
-        'export const sporetErLukket = (u: Utledning): boolean => u.forholdAvvist && false;',
+        '  u.forholdAvvist || u.inngaarIEndringsordre !== null;',
+        '  (u.forholdAvvist && false) || u.inngaarIEndringsordre !== null;',
       ],
     ],
     mal: [
@@ -5047,8 +5051,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/visning.ts`,
     endringer: [
       [
-        'u.forstaatt && (sporetErLukket(u) || u.spor.forhold.trukket)',
-        'u.forstaatt && sporetErLukket(u)',
+        'u.forstaatt && (u.forholdAvvist || u.spor.forhold.trukket)',
+        'u.forstaatt && u.forholdAvvist',
       ],
     ],
     mal: ['er saken avsluttet og ingen krav står'],
@@ -11064,18 +11068,18 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2998a',
     feilklasse:
-      'utledningen hopper over en henvisning fra en annen sak, så KOE-saken leses uten virkningen (MM-U2, #2998)',
+      'utledningen hopper over en henvisning fra en annen sak, så KOE-saken leses uten virkningen (EO-U39 punkt 12, #2998)',
     fil: 'kjerne/utledning/utled.ts',
     endringer: [
       [
         `    if (h.art === 'henvisning') {
-      begrensninger.push({`,
+      if (inngaarIEndringsordre)`,
         `    if (h.art === 'henvisning') {
       if (h.art) continue;
-      begrensninger.push({`,
+      if (inngaarIEndringsordre)`,
       ],
     ],
-    mal: ['gjør KOE-saken ikke forstått'],
+    mal: ['leses av KOE-saken, som er forstått og inngår i endringsordren'],
   },
   {
     id: 'F2998b',
@@ -11083,6 +11087,74 @@ const MUTASJONER: Mutasjon[] = [
     fil: 'kjerne/format/leser.ts',
     endringer: [['if (h.data.fra_sak === h.sak_id)', 'if (h.data.fra_sak === null)']],
     mal: ['blir ukjent med saken den står i'],
+  },
+  {
+    id: 'F2999a',
+    feilklasse:
+      'sperren i KOE-saken leser ikke at saken inngår i en sendt endringsordre, så krav, svar, aksept og trekk tas imot (EO-U39 punkt 12, #2999)',
+    fil: 'kjerne/kommandoer/forutsetninger.ts',
+    endringer: [
+      [
+        "  if (u.inngaarIEndringsordre) return avvis('INNGAAR_I_ENDRINGSORDRE', INNGAAR_I_ENDRINGSORDRE);",
+        "  if (u.inngaarIEndringsordre && false) return avvis('INNGAAR_I_ENDRINGSORDRE', INNGAAR_I_ENDRINGSORDRE);",
+      ],
+    ],
+    mal: [
+      'EO-U39 punkt 12: krav, svar, aksept og trekk avvises med INNGAAR_I_ENDRINGSORDRE',
+      'F-EO-27',
+    ],
+  },
+  {
+    id: 'F2999b',
+    feilklasse:
+      'lukkingen regner bare godtatt avslag, så forholdet venter på svar i en sak som inngår i en sendt endringsordre (EO-U39 punkt 9, #2999)',
+    fil: 'kjerne/utledning/predikater.ts',
+    endringer: [
+      ['  u.forholdAvvist || u.inngaarIEndringsordre !== null;', '  u.forholdAvvist || false;'],
+    ],
+    mal: ['forholdet venter ikke lenger på svar'],
+  },
+  {
+    id: 'F2999c',
+    feilklasse:
+      'en sak som alt inngår i en sendt endringsordre, kan tas med i en ny (EO-U39 punkt 7 og 8, #2999)',
+    fil: 'kjerne/spor/forhold/utledning.ts',
+    endringer: [['    u.inngaarIEndringsordre === null\n', '    true\n']],
+    mal: ['saken kan ikke tas med i en ny endringsordre', 'F-EO-27'],
+  },
+  {
+    id: 'F2999d',
+    feilklasse:
+      'en andre henvisning til en endringsordre gir ingen begrensning, så saken inngår i to (EO-U39 punkt 7, MM-U2, #2999)',
+    fil: 'kjerne/utledning/utled.ts',
+    endringer: [
+      [
+        '      if (inngaarIEndringsordre)\n        begrensninger.push',
+        '      if (false)\n        begrensninger.push',
+      ],
+    ],
+    mal: ['en andre henvisning til en endringsordre gjør saken ikke forstått'],
+  },
+  {
+    id: 'F2999e',
+    feilklasse:
+      'forlengelsene leses fra KOE-saken også når den inngår i en endringsordre (EO-U41, #2999)',
+    fil: 'kjerne/spor/frist/utledning.ts',
+    endringer: [
+      [
+        '  if (u.inngaarIEndringsordre) return { tattMed, ikkeTattMed };',
+        '  if (u.inngaarIEndringsordre && false) return { tattMed, ikkeTattMed };',
+      ],
+    ],
+    mal: ['EO-U41: inngår saken i en sendt endringsordre'],
+  },
+  {
+    id: 'F2999f',
+    feilklasse:
+      'en aksept lagt til etter endringsordren får virkning i den lukkede saken (EO-U39 punkt 12, MM-U43 punkt 9, #2999)',
+    fil: 'kjerne/utledning/registreringen.ts',
+    endringer: [['    : u.inngaarIEndringsordre\n', '    : false && u.inngaarIEndringsordre\n']],
+    mal: ['en aksept lagt til etter endringsordren står uten virkning'],
   },
 ];
 /** En kopi av arbeidstreet. */

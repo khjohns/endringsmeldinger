@@ -30,6 +30,23 @@ export const UTLEDNINGEN: Lesbar[] = [
     'endringsordre',
     ['spor/forhold/utledning.ts:trekkAvPaaberopelsenErSperret'],
   ],
+  // EO-U39 punkt 9 og 12, #2999: saken inngår i en sendt endringsordre, lest av henvisningsraden.
+  // Sperren og lukkingen leser den, ikke merket (beslutningsdelen i EO-U39, EO-U13). EO-U41:
+  // forlengelsen telles fra endringsordren.
+  [
+    'Utledning',
+    'relasjon',
+    'inngaarIEndringsordre',
+    [
+      'kommandoer/forutsetninger.ts:lukket',
+      'spor/forhold/utledning.ts:kanInngaaIEo',
+      'spor/frist/utledning.ts:forlengelseneISaken',
+      'utledning/predikater.ts:sporetErLukket',
+      'utledning/registreringen.ts:lukket',
+    ],
+  ],
+  // EO-U39 punkt 7: saken i begrensningen når saken har to henvisninger til en endringsordre.
+  ['InngaarIEndringsordre', 'relasjon', 'sak', ['utledning/utled.ts']],
   // Hvorfor saken ikke er forstått, i meldingen når kjernen ikke forstår det den skriver.
   [
     'Utledning',

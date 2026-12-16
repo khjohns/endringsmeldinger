@@ -28,7 +28,8 @@ export const DOKUMENTENE: Lesbar[] = [
   // OV-U16: sporene et brev registrert som dokumentasjon hører til. Ingen regel leser dem (OV-U4).
   ['Dokument', 'relasjon', 'spor', ['format/leser.ts:dokumentasjonsbrev']],
   ['Domenehendelse', 'relasjon', 'art id versjon dokument grunn'],
-  // #2998: henvisningen fra en annen sak. KOE-saken kjenner ikke virkningen ennå (#2999).
+  // #2998: henvisningen fra en annen sak. KOE-saken leser den som at saken inngår i en
+  // endringsordre (EO-U39 punkt 12, #2999).
   ['Domenehendelse', 'relasjon', 'henvisning', ['utledning/utled.ts']],
   [
     'Henvisning',
