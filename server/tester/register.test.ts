@@ -108,6 +108,7 @@ const UTEN_MEDLEMSKAP = [
 const NY_SAK = [
   'POST /api/kjerne/saker',
   'GET /api/kjerne/sakskode',
+  'POST /api/kjerne/endringsordrer',
   'POST /api/kjerne/vedlegg',
   'DELETE /api/kjerne/vedlegg/00000000-0000-4000-8000-000000000000',
 ];
