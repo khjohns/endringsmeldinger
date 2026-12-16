@@ -32,6 +32,7 @@
   import Gjelderhvis from './Gjelderhvis.svelte';
   import Knapp from './Knapp.svelte';
   import Knapperad from './Knapperad.svelte';
+  import Kortsvar from './Kortsvar.svelte';
   import Postliste from './Postliste.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
@@ -748,27 +749,16 @@
             justeringValgfri
             vis="varselet"
           />
-        {:else if lagtTil}
-          <!-- Et svar lagt til har et tredje, langt svar, så valgene står under hverandre (VS-U119). -->
-          <Valg
-            navn={`${uid}-varsel`}
-            spoersmaal={SKJEMA.varsletUtenOpphold}
-            beskrevetAv={grunnene.length ? `${uid}-varsel-forutsetninger` : undefined}
-            valg={[...SVAR_OM_VARSELET, ...tausValget(LEGG_TIL.tausOmVarselet)]}
-            bind:verdi={
-              () => medTaus(valg.varselITide, valg.taus.varsel),
-              (x) => ([valg.varselITide, valg.taus.varsel] = utenTaus(x))
-            }
-            feil={feil(`${uid}-varsel`)}
-            stablet
-          />
         {:else}
-          <Knapperad
+          <Kortsvar
             navn={`${uid}-varsel`}
             spoersmaal={SKJEMA.varsletUtenOpphold}
             beskrevetAv={grunnene.length ? `${uid}-varsel-forutsetninger` : undefined}
             valg={SVAR_OM_VARSELET}
             bind:verdi={valg.varselITide}
+            bind:taus={valg.taus.varsel}
+            lagtTil={!!lagtTil}
+            tausTekst={LEGG_TIL.tausOmVarselet}
             feil={feil(`${uid}-varsel`)}
           />
         {/if}
@@ -859,32 +849,19 @@
             liste={spesifiseringslagene}
             punkt={forutsetning}
           />
-          {@const beskrevetAv = spesifiseringslagene.length
-            ? `${uid}-spesifisert-forutsetninger`
-            : undefined}
-          {#if lagtTil}
-            <Valg
-              navn={`${uid}-spesifisert`}
-              spoersmaal={FRISTSVAR.spesifiseringSpoersmaal}
-              {beskrevetAv}
-              valg={[...svarOmSpesifiseringen, ...tausValget(LEGG_TIL.tausOmSpesifiseringen)]}
-              bind:verdi={
-                () => medTaus(valg.spesifisertITide, valg.taus.spesifisering),
-                (x) => ([valg.spesifisertITide, valg.taus.spesifisering] = utenTaus(x))
-              }
-              feil={feil(`${uid}-spesifisert`)}
-              stablet
-            />
-          {:else}
-            <Knapperad
-              navn={`${uid}-spesifisert`}
-              spoersmaal={FRISTSVAR.spesifiseringSpoersmaal}
-              {beskrevetAv}
-              valg={svarOmSpesifiseringen}
-              bind:verdi={valg.spesifisertITide}
-              feil={feil(`${uid}-spesifisert`)}
-            />
-          {/if}
+          <Kortsvar
+            navn={`${uid}-spesifisert`}
+            spoersmaal={FRISTSVAR.spesifiseringSpoersmaal}
+            beskrevetAv={spesifiseringslagene.length
+              ? `${uid}-spesifisert-forutsetninger`
+              : undefined}
+            valg={svarOmSpesifiseringen}
+            bind:verdi={valg.spesifisertITide}
+            bind:taus={valg.taus.spesifisering}
+            lagtTil={!!lagtTil}
+            tausTekst={LEGG_TIL.tausOmSpesifiseringen}
+            feil={feil(`${uid}-spesifisert`)}
+          />
           {@render begrunnelse('spesifisering')}
         </Spoersmaal>
       {/if}

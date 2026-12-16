@@ -43,11 +43,11 @@
   import Gjelderhvis from './Gjelderhvis.svelte';
   import Knapp from './Knapp.svelte';
   import Knapperad from './Knapperad.svelte';
+  import Kortsvar from './Kortsvar.svelte';
   import Postliste from './Postliste.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
   import Linjefelt from './Linjefelt.svelte';
-  import Valg from './Valg.svelte';
   import Stoettekort from './Stoettekort.svelte';
   import Datoer from './Datoer.svelte';
   import type { Datorad } from './Datorader.svelte';
@@ -177,11 +177,6 @@
   };
   // Innsigelsene svaret leses med, for valget etter U-7 i BF-49.
   const innsigelsene = $derived(innsigelseneSomStaar(u, sendt));
-  // VS-U119: et svar lagt til kan la være å si noe om varselet for hele kravet, men skjemaet krever
-  // et av de tre valgene.
-  const tausValget = $derived(
-    lagtTil ? [{ verdi: 'taus' as const, tekst: LEGG_TIL.tausOmVarselet }] : []
-  );
   // Svarene på varselet etter § 34.1.3 annet ledd, med virkningen i nei-svaret (#3016).
   const svarOmSaerskiltVarsel = [
     { verdi: true, tekst: SKJEMA.ja },
@@ -1003,30 +998,18 @@
             justeringValgfri={true}
             vis="varselet"
           />
-        {:else if lagtTil}
-          <!-- Et svar lagt til har et tredje, langt svar, så valgene står under hverandre (VS-U119). -->
-          <Valg
-            navn={`${uid}-itide`}
-            spoersmaal={SKJEMA.varsletUtenOpphold}
-            beskrevetAv={grunnene.length ? `${uid}-itide-forutsetninger` : undefined}
-            valg={[...SVAR_OM_VARSELET, ...tausValget]}
-            bind:verdi={
-              () => (valg.tausOmHovedvarselet ? 'taus' : valg.iTide),
-              (x) => {
-                valg.tausOmHovedvarselet = x === 'taus';
-                valg.iTide = x === 'taus' ? null : x;
-              }
-            }
-            feil={feil(`${uid}-itide`)}
-            stablet
-          />
         {:else}
-          <Knapperad
+          <Kortsvar
             navn={`${uid}-itide`}
             spoersmaal={SKJEMA.varsletUtenOpphold}
             beskrevetAv={grunnene.length ? `${uid}-itide-forutsetninger` : undefined}
             valg={SVAR_OM_VARSELET}
             bind:verdi={valg.iTide}
+            bind:taus={
+              () => valg.tausOmHovedvarselet ?? false, (x) => (valg.tausOmHovedvarselet = x)
+            }
+            lagtTil={!!lagtTil}
+            tausTekst={LEGG_TIL.tausOmVarselet}
             feil={feil(`${uid}-itide`)}
           />
         {/if}
@@ -1142,33 +1125,18 @@
           ...(forutsetningeneForVarselet.length ? [`${uid}-saerskilt-itide-forutsetninger`] : []),
           `${uid}-kunnskapsdato-ved-valget`,
         ].join(' ')}
-        {#if lagtTil}
-          <Valg
-            navn={`${uid}-saerskilt-itide`}
-            spoersmaal={SKJEMA.varsletUtenOpphold}
-            beskrevetAv={varselBeskrevetAv}
-            valg={[...svarOmSaerskiltVarsel, ...tausValget]}
-            bind:verdi={
-              () => (s.tausOmVarselet ? 'taus' : s.varsletITide),
-              (x) => {
-                s.tausOmVarselet = x === 'taus';
-                s.varsletITide = x === 'taus' ? null : x;
-              }
-            }
-            feil={feil(`${uid}-saerskilt-itide`)}
-            stablet
-            lett
-          />
-        {:else}
-          <Knapperad
-            navn={`${uid}-saerskilt-itide`}
-            spoersmaal={SKJEMA.varsletUtenOpphold}
-            beskrevetAv={varselBeskrevetAv}
-            valg={svarOmSaerskiltVarsel}
-            bind:verdi={s.varsletITide}
-            feil={feil(`${uid}-saerskilt-itide`)}
-          />
-        {/if}
+        <Kortsvar
+          navn={`${uid}-saerskilt-itide`}
+          spoersmaal={SKJEMA.varsletUtenOpphold}
+          beskrevetAv={varselBeskrevetAv}
+          valg={svarOmSaerskiltVarsel}
+          bind:verdi={s.varsletITide}
+          bind:taus={() => s.tausOmVarselet ?? false, (x) => (s.tausOmVarselet = x)}
+          lagtTil={!!lagtTil}
+          tausTekst={LEGG_TIL.tausOmVarselet}
+          feil={feil(`${uid}-saerskilt-itide`)}
+          lett
+        />
         {#if fastSumISaerskilt && s.varsletITide === false}
           <Linjefelt
             id={`${uid}-saerskilt-begrenset`}
