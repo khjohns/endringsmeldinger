@@ -151,7 +151,8 @@
     padding: 3px;
     background: var(--knapperad-spor);
     border: 1px solid var(--control-border-color);
-    border-radius: 9px;
+    /* Konsentrisk med brikken: radiusen til brikken pluss avstanden rundt den. */
+    border-radius: calc(var(--r-kort) + 3px);
   }
   .brikke {
     position: absolute;
@@ -162,7 +163,7 @@
     pointer-events: none;
     background: var(--surface);
     border: 1.5px solid var(--ink);
-    border-radius: 6px;
+    border-radius: var(--r-kort);
     box-shadow: var(--knapperad-skygge);
     opacity: 0;
     scale: 0.97;
@@ -199,7 +200,7 @@
     line-height: 1.25;
     color: var(--ink-2);
     cursor: pointer;
-    border-radius: 6px;
+    border-radius: var(--r-kort);
     transition: background-color 120ms cubic-bezier(0.23, 1, 0.32, 1);
   }
   /* Skillestreken står mellom to svar som ikke er valgt eller under pekeren. */
