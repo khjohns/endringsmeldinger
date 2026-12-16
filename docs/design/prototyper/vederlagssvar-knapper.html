@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vederlagssvaret med vannrette valg</title>
 <!--
-  Skisse av tre punkter i byggherrens svar på vederlagskravet, versjon 3: dagens form til venstre
+  Skisse av tre punkter i byggherrens svar på vederlagskravet, versjon 4: dagens form til venstre
   og forslaget til høyre. Forslaget har henvisningen dempet ved overskriften, datoene som rader,
   vilkåret i spørsmålet og virkningen i svaret, og korte valg som vannrette knapper. Valgene er
   ekte radioknapper, så tastaturet og skjermleseren er nettleserens. Teksten er prototypetekst.
@@ -18,7 +18,7 @@
 :root{
   --brand:#174d44;--brand-bg:#eff6f2;--canvas:#e9efec;--surface:#fff;--surface-inset:#f2f6f4;
   --ink:#162925;--ink-2:#314840;--ink-3:#496057;--ink-4:#54665f;
-  --rule-color:#d8e1dc;--rule-strong-color:#b6c8c0;--control-border-color:#71837b;--control-focus:#2656b8;
+  --spor:#e4ece8;--danger:#a52a32;--rule-color:#d8e1dc;--rule-strong-color:#b6c8c0;--control-border-color:#71837b;--control-focus:#2656b8;
   --r-kort:6px;--r-felt:4px;--font-sans:'Oslo Sans','Inter',system-ui,sans-serif;
 }
 *{box-sizing:border-box}html,body{margin:0}h1,h2,h3,p,dl,dd{margin:0}
@@ -67,11 +67,11 @@ legend{padding:0;margin-bottom:8px;font-weight:600;font-size:16px}
 .datoer .sum{font-weight:600;color:var(--ink)}
 @media (max-width:480px){.datoer{grid-template-columns:max-content 1fr}.datoer .kilde{grid-column:2;margin-top:-4px}.datoer .kilde:empty{display:none}}
 
-/* Forslaget: korte valg som en knapperad. Raden er et spor i --surface-inset, og det valgte svaret
+/* Forslaget: korte valg som en knapperad. Raden er et spor i --spor, som er mørkere enn --surface-inset så raden også synes i en åpen kravpost, og det valgte svaret
    er en brikke i flatefargen med kant i blekk. Teksten beholder vekten, så den ikke flytter seg.
    Radioknappen ligger usynlig over hele knappen. */
 .knapper{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;max-width:100%;padding:3px;
-  background:var(--surface-inset);border:1px solid var(--control-border-color);border-radius:9px}
+  background:var(--spor);border:1px solid var(--control-border-color);border-radius:9px}
 .knapper label{position:relative;display:grid;place-content:center;justify-items:center;min-height:44px;min-width:92px;padding:4px 18px;
   text-align:center;font-size:15px;line-height:1.25;color:var(--ink-2);cursor:pointer;
   border:1.5px solid transparent;border-radius:6px;
@@ -114,6 +114,14 @@ legend{padding:0;margin-bottom:8px;font-weight:600;font-size:16px}
 .knapper.kort label:has(:checked){background:var(--brand-bg);box-shadow:inset 0 0 0 2px var(--ink)}
 .knapper.kort label:has(:focus-visible),.knapper.kort label.er-fokus{outline-offset:-5px}
 
+/* En åpen kravpost står på --surface-inset. */
+.aapen{background:var(--surface-inset);border-radius:var(--r-kort);padding:16px 20px;margin-top:4px}
+.aapen h3{font-size:16px;font-weight:600;margin-bottom:12px}
+.aapen h3 span{font-weight:400;color:var(--ink-3);margin-left:6px}
+legend:has(.valgfri){display:flex;justify-content:space-between;align-items:baseline;gap:16px;width:100%}
+legend .valgfri{font-weight:400;font-size:14px;color:var(--ink-4)}
+.feil{margin-top:6px;font-size:14px;color:var(--danger)}
+.merknad{font-size:13px;color:var(--ink-3);margin-top:16px;max-width:70ch}
 .komponent{background:var(--surface);border:1px solid var(--rule-color);border-radius:var(--r-kort);padding:20px 24px;margin-bottom:24px}
 .komponent h2{font-size:16px;font-weight:600;margin-bottom:4px}
 .komponent > p{font-size:14px;color:var(--ink-3);margin-bottom:16px;max-width:80ch}
@@ -129,7 +137,7 @@ legend{padding:0;margin-bottom:8px;font-weight:600;font-size:16px}
 <body>
 <div class="ark">
   <h1>Vederlagssvaret med vannrette valg</h1>
-  <p>Versjon 3. Tre punkter i byggherrens svar på vederlagskravet i BF-48: varselet, kravposten og den særskilte vederlagsjusteringen. Valgene kan klikkes. Ingenting sendes.</p>
+  <p>Versjon 4. Tre punkter i byggherrens svar på vederlagskravet i BF-48: varselet, kravposten og den særskilte vederlagsjusteringen. Valgene kan klikkes. Ingenting sendes.</p>
   <section class="komponent" aria-labelledby="komp">
     <h2 id="komp">Knapperaden</h2>
     <p>For to eller tre korte svar som utelukker hverandre. A er brukt i forslaget under. Begge er radioknapper med piltaster, og teksten beholder vekten når svaret velges.</p>
@@ -141,6 +149,8 @@ legend{padding:0;margin-bottom:8px;font-weight:600;font-size:16px}
       <div class="ett"><span class="kol">Valgt, med fokus</span><div class="knapper" role="radiogroup" aria-label="Fokus"><span class="brikke" aria-hidden="true"></span><label><input type="radio" name="a3"> Hele</label><label class="er-fokus"><input type="radio" name="a3" checked> Deler</label><label><input type="radio" name="a3"> Ingenting</label></div></div>
       <div class="ett"><span class="kol">Inaktiv</span><div class="knapper" role="radiogroup" aria-label="Inaktiv"><span class="brikke" aria-hidden="true"></span><label><input type="radio" name="a4" checked disabled> Hele</label><label><input type="radio" name="a4" disabled> Deler</label><label><input type="radio" name="a4" disabled> Ingenting</label></div></div>
       </div>
+      <div class="rad">A · Feil<span>Raden står nøytral, meldingen under</span></div>
+      <div class="eks"><div class="ett"><span class="kol">Ikke besvart ved kontrollen</span><div class="knapper" role="radiogroup" aria-label="Feil" aria-describedby="feil-a"><span class="brikke" aria-hidden="true"></span><label><input type="radio" name="a5"> Hele</label><label><input type="radio" name="a5"> Deler</label><label><input type="radio" name="a5"> Ingenting</label></div><p class="feil" id="feil-a">Velg hvor mye av beløpet du godkjenner.</p></div></div>
       <div class="rad">B · Sammenføyde kort<span>Som valgkortet i dag</span></div>
       <div class="eks">
       <div class="ett"><span class="kol">Ikke valgt</span><div class="knapper kort" role="radiogroup" aria-label="Ikke valgt"><span class="brikke" aria-hidden="true"></span><label><input type="radio" name="b1"> Ja</label><label><input type="radio" name="b1"> Nei, kravet er tapt</label></div></div>
@@ -252,6 +262,35 @@ legend{padding:0;margin-bottom:8px;font-weight:600;font-size:16px}
           </div>
           <div class="felt" id="b-del1" hidden><label for="b-del1-felt">Beløpet du godkjenner</label><input id="b-del1-felt" inputmode="numeric" autocomplete="off"></div>
         </fieldset>
+      </div>
+
+      <div class="punkt">
+        <div class="hode"><h2>Kravpostene</h2></div>
+        <div class="aapen">
+          <h3>P2 Sprengning av fjell<span>åpen kravpost, krevd med enhetspriser</span></h3>
+          <fieldset><legend>Oppgjørsform</legend>
+            <div class="knapper">
+              <span class="brikke" aria-hidden="true"></span>
+              <label><input type="radio" name="b-form3" aria-label="Enhetspriser, krevd av totalentreprenøren"> Enhetspriser<small>krevd</small></label>
+              <label><input type="radio" name="b-form3"> Regningsarbeid</label>
+            </div>
+          </fieldset>
+          <fieldset><legend>Varselet om justering av enhetsprisene <span class="valgfri">Valgfri</span></legend>
+            <div class="knapper">
+              <span class="brikke" aria-hidden="true"></span>
+              <label><input type="radio" name="b-v3"> Kom i tide</label>
+              <label><input type="radio" name="b-v3"> Kom for sent</label>
+            </div>
+          </fieldset>
+          <fieldset><legend>Justeringen av enhetsprisene <span class="valgfri">Valgfri</span></legend>
+            <div class="knapper">
+              <span class="brikke" aria-hidden="true"></span>
+              <label><input type="radio" name="b-j3"> Godtar</label>
+              <label><input type="radio" name="b-j3"> Bestrider</label>
+            </div>
+          </fieldset>
+        </div>
+        <p class="merknad">Spørsmålene om varslene etter punkt 34.3.3 og 34.4 har dagens ordlyd til virkningen per bestemmelse er avklart. «Gjelder hvis» og begrunnelsen er ikke tegnet.</p>
       </div>
 
       <div class="punkt">
