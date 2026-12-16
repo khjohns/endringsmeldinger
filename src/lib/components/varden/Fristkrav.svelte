@@ -398,6 +398,8 @@
       : iBrevet
         ? iDag
         : utenfor?.dato || null;
+    // Kalenderdager i Oslo: `varslet` kan være et tidspunkt i UTC.
+    const tidBrukt = klarOver && varslet ? kalenderdager(klarOver.dato, varslet) : null;
     return [
       ...(klarOver
         ? [
@@ -422,11 +424,11 @@
           ]
         : []),
       // Et varsel datert før datoen TE ble klar over forholdet, gir ingen dager.
-      ...(klarOver && varslet && klarOver.dato <= varslet
+      ...(tidBrukt !== null && tidBrukt >= 0
         ? [
             {
               navn: R.tidBrukt,
-              verdi: R.kalenderdager(kalenderdager(klarOver.dato, varslet)),
+              verdi: R.kalenderdager(tidBrukt),
               sum: true,
             },
           ]

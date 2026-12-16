@@ -717,6 +717,37 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     ]);
   });
 
+  it('tiden brukt regnes i kalenderdager i Oslo, også for et varsel sendt like etter midnatt (#3019)', async () => {
+    const forholdet = skrevet([opprettet], 'TE', {
+      type: 'krav',
+      spor: 'forhold',
+      innhold: {
+        hovedkategori: 'svikt',
+        underkategori: 'grunnforhold',
+        klar_over_forholdet: '2026-10-16',
+      },
+      utdypning: 'Leire der rapporten sa fjell.',
+    });
+    // Det første kravet i sporet er varselet etter punkt 33.4 (`varselVedKravet`).
+    const varselet = skrevet(forholdet, 'TE', {
+      type: 'krav',
+      spor: 'frist',
+      innhold: { frister: [{ navn: 'Sluttfristen', dager: 10 }] },
+      utdypning: 'Pelingen tar fire uker lenger.',
+    });
+    // 00.30 16. oktober i Oslo.
+    varselet[varselet.length - 1] = {
+      ...varselet.at(-1)!,
+      tidsstempel: '2026-10-15T22:30:00.000Z',
+    };
+    await kravskjemaet(varselet);
+    expect(datorader()).toEqual([
+      'Klar over forholdet 16. oktober 2026 oppgitt i brev 1',
+      'Varslet 16. oktober 2026 brev 2',
+      'Tid brukt 0 kalenderdager',
+    ]);
+  });
+
   it('byggherrens forespørsel etter punkt 33.6.2 vises, og bokstav b sender begrunnelsen som svar på den (U-11, VS-U17)', async () => {
     const sendt = await kravskjemaet(medForesporsel);
     expect(
