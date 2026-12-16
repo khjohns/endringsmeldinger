@@ -41,7 +41,8 @@ import {
   type Handling,
 } from './klient.ts';
 import type { Kommando } from '../kommandoer/kommando.ts';
-import { SPOR, type Journalrad } from '../typer.ts';
+import { SPOR, type Journalrad, type Relasjonsart } from '../typer.ts';
+import { henvisningsrad } from '../kommandoer/henvisning.ts';
 import { varsleneOgKraveneI } from '../kommandoer/rettingen.ts';
 
 export type Kontroll = {
@@ -227,6 +228,33 @@ export class Kjoering {
     }
     const journal = await this.bane.journal();
     const versjon = journal.at(-1)!.versjon;
+    // #2999: henvisningsraden en handling i en annen sak skriver i denne (#2998), som når
+    // byggherren sender en endringsordre i en EO-sak som omfatter saken.
+    if (h.handling === 'henvisning') {
+      if (this.bane.kommando)
+        throw new Forutsetning('En henvisningsrad skrives av en handling i en annen sak');
+      const { aktoerId, teamId } = this.kontekst(h, 'BH');
+      const rad = henvisningsrad(
+        {
+          sakId: this.bane.sakId,
+          versjon,
+          eventId: this.navn.nyId(),
+          tidspunkt: this.klokke.neste(),
+          aktoerId,
+          part: 'BH',
+          teamId,
+        },
+        {
+          art: h.art as Relasjonsart,
+          fraSak: h.fra_sak as string,
+          fraHendelse: h.fra_hendelse as string,
+        },
+        this.kjerne
+      );
+      await this.bane.skriv([rad], versjon);
+      this.sist = { utfall: { godtatt: true, hendelser: [rad] }, nye: 1 };
+      return this.sist.utfall;
+    }
     if (h.handling === 'rad') {
       if (this.bane.kommando)
         throw new Forutsetning('En rad fra en annen skriver kan ikke sendes som en kommando');
@@ -458,6 +486,8 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
       return kraveneErAvgjort(u);
     case 'kan_inngaa_i_eo':
       return kanInngaaIEo(u);
+    case 'inngaar_i_endringsordre':
+      return u.inngaarIEndringsordre !== null;
     case 'trukket':
       return u.spor[hale[0] as 'forhold'].trukket;
     case 'varsel':

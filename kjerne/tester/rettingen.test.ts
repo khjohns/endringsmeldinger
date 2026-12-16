@@ -14,6 +14,7 @@ import { datoenDetBleSendt, datoenSomGjelder } from '../utledning/dagene.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { varseletForNyttSvar } from '../utledning/varslene.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
+import { henvisningsrad } from '../kommandoer/henvisning.ts';
 import { laastTekst } from '../kommandoer/skriving.ts';
 import { tilbudte } from '../kommandoer/handlinger.ts';
 import { KJERNE } from '../versjon.ts';
@@ -418,6 +419,35 @@ describe('lukket sak (MM-U59 punkt 24, EO-U39 punkt 68, D-8 i BF-50)', () => {
     expect(s.u().forholdAvvist, 'Forutsetning: saken er lukket').toBe(true);
     const varselet = varseletIFristkravet(s).id as string;
     expect(s.avvist('TE', retting(varselet, '2026-09-27'))).toBeNull();
+  });
+
+  it('variant E: rettingen godtas i en KOE-sak som inngår i en sendt endringsordre (#2999)', () => {
+    const s = sakMedKrav();
+    s.journal.push(
+      henvisningsrad(
+        {
+          sakId: s.journal[0].sak_id,
+          versjon: s.journal.at(-1)!.versjon,
+          eventId: randomUUID(),
+          tidspunkt: new Date('2026-10-20T10:00:00Z'),
+          aktoerId: 'bh',
+          part: 'BH',
+          teamId: null,
+        },
+        {
+          art: 'inngaar_i_endringsordre',
+          fraSak: '6f0c1b7e-2d4a-4c1e-9b8a-3e5f7a9c1d20',
+          fraHendelse: '0a7d3c2b-5e6f-4a1b-8c9d-2e3f4a5b6c7d',
+        },
+        KJERNE
+      )
+    );
+    expect(s.u().inngaarIEndringsordre, 'Forutsetning: saken er lukket').not.toBeNull();
+    expect(s.avvist('TE', { type: 'trekk', spor: 'frist' })).toBe('INNGAAR_I_ENDRINGSORDRE');
+    const varselet = varseletIFristkravet(s).id as string;
+    s.send('TE', retting(varselet, '2026-09-27'));
+    expect(s.u().forstaatt).toBe(true);
+    expect(s.u().rettinger.map((r) => [r.gjelder, r.dato])).toEqual([[varselet, '2026-09-27']]);
   });
 });
 

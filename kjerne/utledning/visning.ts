@@ -254,7 +254,7 @@ const FORELIGGER: Record<Betegnelse, (u: Utledning, spor: Spor) => boolean> = {
  * trukket (GR-U5). Leses av utsagnene, ikke av betegnelsen (MM-U22).
  */
 export const avsluttetAvTe = (u: Utledning): boolean =>
-  u.forstaatt && (sporetErLukket(u) || u.spor.forhold.trukket);
+  u.forstaatt && (u.forholdAvvist || u.spor.forhold.trukket);
 
 /** Om TE hadde avsluttet saken før dokumentet i journalen (MM-U50, GR-U27). */
 export function avsluttetAvTeFoer(
@@ -267,20 +267,29 @@ export function avsluttetAvTeFoer(
 }
 
 /**
- * Kravet i sporet står: saken er forstått og ikke avsluttet av TE, og kravet er ikke trukket
- * (svar 2 fra oppdragsgiver 20.10 i #1029). Nøkkeltallene i sakslisten teller bare et krav som
- * står (#1068).
+ * Kravet i sporet står: saken er forstått og ikke avsluttet av TE, kravet er ikke trukket
+ * (svar 2 fra oppdragsgiver 20.10 i #1029), og saken inngår ikke i en sendt endringsordre
+ * (MM-U38). Nøkkeltallene i sakslisten teller bare et krav som står (#1068).
  */
 export const kravetStaar = (u: Utledning, spor: Kravspor): boolean =>
-  u.forstaatt && u.spor[spor].gjeldendeKrav !== null && !u.spor[spor].trukket && !avsluttetAvTe(u);
+  u.forstaatt &&
+  u.spor[spor].gjeldendeKrav !== null &&
+  !u.spor[spor].trukket &&
+  !avsluttetAvTe(u) &&
+  u.inngaarIEndringsordre === null;
 
 /**
- * Et varsel uten krav i sporet står: saken er forstått og ikke avsluttet av TE, og sporet har et
- * varsel og ikke noe krav. Nøkkeltallene i sakslisten teller det for seg (MM-U38). Et spor uten
- * krav kan ikke være trukket: bare et krav trekkes (`trukket` i `utled.ts`).
+ * Et varsel uten krav i sporet står: saken er forstått og ikke avsluttet av TE, sporet har et
+ * varsel og ikke noe krav, og saken inngår ikke i en sendt endringsordre. Nøkkeltallene i
+ * sakslisten teller det for seg (MM-U38). Et spor uten krav kan ikke være trukket: bare et krav
+ * trekkes (`trukket` i `utled.ts`).
  */
 export const varseletStaar = (u: Utledning, spor: Kravspor): boolean =>
-  u.forstaatt && u.spor[spor].gjeldendeKrav === null && harVarsel(u, spor) && !avsluttetAvTe(u);
+  u.forstaatt &&
+  u.spor[spor].gjeldendeKrav === null &&
+  harVarsel(u, spor) &&
+  !avsluttetAvTe(u) &&
+  u.inngaarIEndringsordre === null;
 
 /** U-3 i BF-51 (OV-U3): TEs neste krav i sporet er det første, fordi sporet ikke har noe krav. */
 export const nesteKravErDetFoerste = (u: Utledning, spor: Kravspor): boolean =>

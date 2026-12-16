@@ -230,9 +230,14 @@ export const forholdetErAvvistVedEnighet = (u: Utledning): boolean =>
  * forholdet er sendt, også uten registrert enighet. Unntatt er en sak som er lukket
  * etter HF-U35 punkt 9, fordi TE har godtatt et svar som avslår forholdet (HF-U37), eller
  * har trukket forholdet. En godtatt preklusjon hindrer ikke (HF-U35 punkt 10).
- * Et frafall etter § 32.3 c hindrer ikke (GR-U28). At saken alt er omfattet av en
- * endringsordre (EO-U3 (opphevet av EO-U34, EO-U38 og EO-U39)), leses der EO-saken bygges (#1378).
+ * Et frafall etter § 32.3 c hindrer ikke (GR-U28). En sak som alt inngår i en sendt
+ * endringsordre, kan ikke tas med (EO-U39 punkt 7 og 8).
  */
 export function kanInngaaIEo(u: Utledning): boolean {
-  return u.spor.forhold.gjeldendeKrav !== null && !u.forholdAvvist && !u.spor.forhold.trukket;
+  return (
+    u.spor.forhold.gjeldendeKrav !== null &&
+    !u.forholdAvvist &&
+    !u.spor.forhold.trukket &&
+    u.inngaarIEndringsordre === null
+  );
 }

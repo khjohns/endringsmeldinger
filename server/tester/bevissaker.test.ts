@@ -45,7 +45,7 @@ import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
 /**
  * Forløpene som bare prøves i minnet, etter grunnen. Lista er lukket: et forløp med en
- * `rad` eller en `regelendring` står under den, og et forløp som står her, sendes ikke.
+ * `rad`, en `regelendring` eller en `henvisning` står under den, og et forløp som står her, sendes ikke.
  */
 const BARE_I_MINNET = {
   rad: {
@@ -136,6 +136,11 @@ const BARE_I_MINNET = {
       'F-MM-LV-U2-annen-tekst',
     ],
   },
+  henvisning: {
+    grunn:
+      'Et steg er henvisningsraden fra en handling i en annen sak. Inngangen som skriver den, utstedelsen av endringsordren, bygges i del 1b av #2999.',
+    forloep: ['F-EO-27'],
+  },
   klokka: {
     grunn:
       'Forløpet regner med testklokka fra 20. september 2026 og faste datoer, og feiler også i minnet med klokka nå. Serveren stempler tidspunktet med klokka i basen. Testen under prøver begge deler.',
@@ -146,7 +151,9 @@ const BARE_I_MINNET = {
 /** Slagene av steg som ikke kan sendes over HTTP, som forløpet har. */
 function stegUtenforHttp(f: Forloep): string[] {
   const steg = [...(f.start ? MAALMODELL.prefikser[f.start] : []), ...f.steg];
-  return (['rad', 'regelendring'] as const).filter((slag) => steg.some((h) => h.handling === slag));
+  return (['rad', 'regelendring', 'henvisning'] as const).filter((slag) =>
+    steg.some((h) => h.handling === slag)
+  );
 }
 
 const SAKSTITTEL = 'Målmodellen';
@@ -305,7 +312,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bevis-sakene i målmodellen over HTTP (#
     expect(
       Object.values(BARE_I_MINNET).flatMap((g) => g.forloep.filter((id) => !ider.includes(id)))
     ).toEqual([]);
-    for (const slag of ['rad', 'regelendring'] as const)
+    for (const slag of ['rad', 'regelendring', 'henvisning'] as const)
       expect(BARE_I_MINNET[slag].forloep, slag).toEqual(
         MAALMODELL.forlop.filter((f) => stegUtenforHttp(f)[0] === slag).map((f) => f.id)
       );

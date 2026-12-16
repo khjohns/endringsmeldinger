@@ -1,7 +1,7 @@
 /**
  * Henvisningsraden (#2998, punkt 2 i anbefalingen 12.12 i #1423): kjernen leser den i journalen
- * til saken den står i, og en rad den ikke forstår, eller en virkning den ikke kjenner, gjør
- * saken ikke forstått (MM-U2). Skrivingen mot SQL Server står i `server/tester/henvisning.test.ts`.
+ * til saken den står i, og en rad den ikke forstår, gjør saken ikke forstått (MM-U2). Virkningen
+ * i KOE-saken står i `endringsordresperren.test.ts`. Skrivingen mot SQL Server står i `server/tester/henvisning.test.ts`.
  */
 
 import { randomUUID } from 'node:crypto';
@@ -77,14 +77,15 @@ describe('henvisningsraden i kjernen (#2998)', () => {
     expect(utledJournal(medPaaberopelse().journal, KJERNE).forstaatt).toBe(true);
   });
 
-  it('gjør KOE-saken ikke forstått, fordi virkningen av at saken inngår i en endringsordre ikke er bygget (MM-U2, #2999)', () => {
+  it('leses av KOE-saken, som er forstått og inngår i endringsordren (EO-U39 punkt 12, #2999)', () => {
     const { journal } = medPaaberopelse();
     const rad = radFor(journal);
     const u = utledJournal([...journal, rad], KJERNE);
-    expect(u.forstaatt).toBe(false);
-    expect(u.begrensninger).toContainEqual({
-      hendelse: rad.event_id,
-      grunn: 'kjernen kjenner ikke virkningen av henvisningen inngaar_i_endringsordre i en KOE-sak',
+    expect(u.forstaatt).toBe(true);
+    expect(u.inngaarIEndringsordre).toEqual({
+      sak: EO_SAK,
+      hendelse: EO_RAD,
+      henvisning: rad.event_id,
     });
   });
 
@@ -95,6 +96,6 @@ describe('henvisningsraden i kjernen (#2998)', () => {
     // Kontrollsak: uten ny rad gjelder bufferen.
     expect((await lesSak(SAK, journal, lager, KJERNE)).kilde).toBe('buffer');
     const etter = await lesSak(SAK, [...journal, radFor(journal)], lager, KJERNE);
-    expect(etter.kilde).toBe('stoppet');
+    expect(etter.kilde).toBe('utledet');
   });
 });

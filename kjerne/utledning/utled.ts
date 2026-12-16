@@ -70,6 +70,7 @@ import type {
   Element,
   GjaldtVedSvaret,
   Henvisning,
+  InngaarIEndringsordre,
   LestVarsel,
   Saksutsagn,
   Sporutledning,
@@ -146,6 +147,7 @@ export function ikkeForstaatt(
     spor: tommeSpor(),
     forholdAvklart: false,
     forholdAvvist: false,
+    inngaarIEndringsordre: null,
     preklusjonGodtatt: false,
     paaberopelserUtenVarsel3412: [],
     frafalt: false,
@@ -235,6 +237,7 @@ function utledSporene(
   /** Hvert krav i saken, også de uten virkning (MM-U43 punkt 9). */
   const kravMedUten = new Map<string, Krav>();
   const dobbelt = new Set<string>();
+  let inngaarIEndringsordre: InngaarIEndringsordre | null = null;
   const plasser = (id: string, h: { id: string; versjon: number }) => {
     if (plass.has(id)) dobbelt.add(id);
     plass.set(id, { hendelse: h.id, versjon: h.versjon });
@@ -312,13 +315,26 @@ function utledSporene(
       begrensninger.push({ hendelse: h.id, grunn: h.grunn });
       continue;
     }
-    // MM-U2: virkningen av en henvisning fra en annen sak er ikke bygget for KOE-saken ennå
-    // (#2999), og en henvisning uten virkning ville forenklet saken.
+    // EO-U39 punkt 7: saken inngår i høyst én endringsordre, og en andre henvisning er en sak
+    // kjernen ikke forstår (MM-U2). Basen avviser den med `sakrelasjon_hoeyst_en_endringsordre`.
     if (h.art === 'henvisning') {
-      begrensninger.push({
-        hendelse: h.id,
-        grunn: `kjernen kjenner ikke virkningen av henvisningen ${h.henvisning.art} i en KOE-sak`,
-      });
+      // MM-U2: en relasjonsart kjernen ikke har en virkning for, gjør saken ikke forstått.
+      if (h.henvisning.art !== 'inngaar_i_endringsordre')
+        begrensninger.push({
+          hendelse: h.id,
+          grunn: `kjernen kjenner ikke virkningen av henvisningen ${String(h.henvisning.art)}`,
+        });
+      else if (inngaarIEndringsordre)
+        begrensninger.push({
+          hendelse: h.id,
+          grunn: `saken inngår alt i endringsordren i saken ${inngaarIEndringsordre.sak}`,
+        });
+      else
+        inngaarIEndringsordre = {
+          sak: h.henvisning.fraSak,
+          hendelse: h.henvisning.fraHendelse,
+          henvisning: h.id,
+        };
       continue;
     }
     plasser(h.id, h);
@@ -540,6 +556,7 @@ function utledSporene(
     opplysninger: opplysninger.map((o) => ({ opplysning: o })),
     spor,
     ...forholdssvaretsVirkning(spor, svar, dokumenter),
+    inngaarIEndringsordre,
     paaberopelserUtenVarsel3412: spor.forhold.krav
       .filter((k) => !hjemmelenGjelder('34.1.2', k, regler))
       .map((k) => k.id),

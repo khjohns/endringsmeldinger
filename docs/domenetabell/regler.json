@@ -219,6 +219,13 @@
       "radetikett": "EO-U39: Spørsmål 1: Når byggherrens tidligere svar er en endringsordre registrert som svar"
     },
     {
+      "id": "MM-U45",
+      "type": "vedtak",
+      "dato": "2026-11-04",
+      "ref": "../plans/vedtak.md#mm-u45",
+      "radetikett": "MM-U45: Samlevedtaket for sakslisten og nøkkeltallene gjelder med E2–E4"
+    },
+    {
       "id": "EO-U2",
       "type": "vedtak",
       "dato": "2026-10-08",
@@ -3155,6 +3162,29 @@
         "MM-U34"
       ],
       "tolkningsstatus": "avklart_tolkning"
+    },
+    {
+      "id": "EO-27",
+      "tilfelle": "Byggherren har sendt en endringsordre i en EO-sak som omfatter KOE-saken, og saken har henvisningsraden fra EO-saken. Totalentreprenøren sender et krav, en aksept eller et trekk, eller byggherren et svar.",
+      "forventet": "Kravet, svaret, aksepten og trekket avvises med `INNGAAR_I_ENDRINGSORDRE`. Innlegg, registrering som dokumentasjon og retting av datoen tas imot. Saken kan ikke tas med i en ny endringsordre. Kravene og varslene i saken teller ikke i nøkkeltallene (MM-U38, samlet i MM-U45).",
+      "bh_standpunkt": "—",
+      "rettslig_virkning": "Saken er lukket i løsningen (EO-U39 punkt 9 og 12). Lukkingen sier ikke at noe er rettslig avgjort (EO-U39 punkt 66). Sperren leser at endringsordren er sendt og omfatter saken, ikke merket (beslutningsdelen i EO-U39).",
+      "rettidighet": "—",
+      "tidsakse": "registrering",
+      "kilder": [
+        "EO-U39",
+        "MM-U45"
+      ],
+      "tolkningsstatus": "avklart_tolkning",
+      "funksjoner": [
+        "kjerne/utledning/utled.ts#utledSporene",
+        "kjerne/kommandoer/forutsetninger.ts#forutsetninger",
+        "kjerne/spor/forhold/utledning.ts#kanInngaaIEo",
+        "kjerne/utledning/visning.ts#kravetStaar"
+      ],
+      "regelkoder": [
+        "INNGAAR_I_ENDRINGSORDRE"
+      ]
     },
     {
       "id": "GR-30",
