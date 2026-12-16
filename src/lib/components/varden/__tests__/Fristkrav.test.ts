@@ -150,6 +150,11 @@ const medForesporsel = skrevet(medFristvarsel, 'BH', {
   hjemmel: '33.6.2',
 });
 
+/** Datoradene ved varselet, med teksten i hver rad (#3019). */
+const datorader = () =>
+  [...document.querySelectorAll('.datorader .rad')].map((r) =>
+    r.textContent!.replace(/\s+/g, ' ').trim()
+  );
 const seBrevet = () =>
   fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
 const skriv = (felt: HTMLElement, verdi: string) =>
@@ -222,7 +227,10 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
 
   it('det første kravet er varselet etter punkt 33.4, og brevet lages ikke før fristen, dagene og begrunnelsen er fylt ut (U-6, D-1)', async () => {
     const sendt = await kravskjemaet(medGrunnlag);
-    expect(within(screen.getByRole('form')).getByText('Gis i dette brevet.')).toBeInTheDocument();
+    const skjema = within(screen.getByRole('form'));
+    expect(skjema.getByText('Gis i dette brevet.')).toBeInTheDocument();
+    // #3019 punkt 3: virkningen står når varselet gis i brevet.
+    expect(skjema.getByText('Kravet tapes hvis varselet kommer for sent.')).toBeInTheDocument();
     await seBrevet();
     expect(sendt).toHaveLength(0);
     const oppsummering = screen.getByRole('group', { name: 'Dette mangler før brevet kan lages:' });
@@ -230,6 +238,27 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       within(oppsummering).getByText('Ny frist: Velg fristen kravet gjelder.')
     ).toBeInTheDocument();
     expect(within(oppsummering).getByText('Skriv begrunnelsen for kravet.')).toBeInTheDocument();
+  });
+
+  it('skjemaet har én kort hjelpetekst for dagene og én for begrunnelsen, uten henvisningene, rigg og drift og kulepunktene (#3019 punkt 1, 2, 5 og 7)', async () => {
+    await kravskjemaet(medGrunnlag);
+    const skjema = screen.getByRole('form');
+    expect(
+      within(skjema).getByText('Oppgi kalenderdager for hver frist. Dagene legges ikke sammen.')
+    ).toBeInTheDocument();
+    expect(skjema).not.toHaveTextContent(/E\.1|punkt\u00a01\.2|Kalenderdager\.|rigg og drift/);
+    expect(
+      within(skjema).getByText(
+        'Skriv i begrunnelsen hvilke deler av arbeidene forlengelsen gjelder, hvis den ikke gjelder alle.'
+      )
+    ).toBeInTheDocument();
+    expect(skjema.querySelector('ul.hensyn')).toBeNull();
+    expect(skjema).not.toHaveTextContent('nødvendig avbrudd');
+    expect(screen.getByRole('textbox', { name: /^Begrunnelse/ })).toHaveAccessibleDescription(
+      'Vis virkningen forholdet har hatt på fremdriften, gjerne med fremdriftsplanen.'
+    );
+    // Valget av frist er fortsatt en liste (punkt 7).
+    expect(within(skjema).getAllByRole('radio').length).toBeGreaterThan(1);
   });
 
   it('en frist fra fristtabellen og en som ikke er registrert gir én frist hver i kommandoen, med dagene for hver (KA-U74, KA-U79)', async () => {
@@ -344,7 +373,9 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       utdypning: 'Pelingen tar fire uker lenger.',
     });
     const sendt = await kravskjemaet(medKrav);
-    expect(screen.getByText(/Varselet ble sendt .* i brev/)).toBeInTheDocument();
+    // #3019 punkt 3: varselet i saken står som en rad med datoen og brevet, uten regelen.
+    expect(datorader()).toContainEqual(expect.stringMatching(/^Varslet \d+\. \w+ \d{4} brev \d+$/));
+    expect(screen.queryByText(/uten ugrunnet opphold/)).not.toBeInTheDocument();
     // Fristene fra forrige versjon står som linjer i tabellen, og én åpnes om gangen.
     expect(screen.queryByLabelText('Antall dager du krever')).not.toBeInTheDocument();
     await fireEvent.click(screen.getByRole('button', { name: 'Endre Sluttfristen' }));
@@ -657,7 +688,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     expect((sendt[0]!.kommando as { varsel: object }).varsel).not.toHaveProperty('sendemaate');
   });
 
-  it('et varsel gitt før sier kalenderdagene fra datoen TE ble klar over forholdet først når datoen for varselet er oppgitt (U-6)', async () => {
+  it('et varsel gitt før har raden for tiden fra datoen TE ble klar over forholdet først når datoen for varselet er oppgitt (U-6, #3019)', async () => {
     const klarOver = skrevet([opprettet], 'TE', {
       type: 'krav',
       spor: 'forhold',
@@ -669,13 +700,21 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       utdypning: 'Leire der rapporten sa fjell.',
     });
     await kravskjemaet(klarOver);
-    expect(screen.getByText(/kalenderdager fra da til i dag/)).toBeInTheDocument();
+    // #3019 punkt 4: datoen står som en rad, ikke som et spørsmål.
+    expect(screen.queryByText(/^Når ble totalentreprenøren klar over forholdet/)).toBeNull();
+    expect(datorader()).toEqual([
+      'Klar over forholdet 1. oktober 2026 oppgitt i brev 1',
+      expect.stringMatching(/^Varsles /),
+      expect.stringMatching(/^Tid brukt \d+ kalenderdager$/),
+    ]);
     await fireEvent.click(screen.getByRole('button', { name: 'Varselet er gitt før' }));
-    expect(screen.queryByText(/kalenderdager fra da til i dag/)).not.toBeInTheDocument();
+    expect(datorader()).toEqual(['Klar over forholdet 1. oktober 2026 oppgitt i brev 1']);
     await skriv(screen.getByLabelText('Datoen det ble sendt'), '2026-10-05');
-    expect(
-      screen.getByText(/Varselet ble gitt 5\. oktober 2026\. Det var 4 kalenderdager etter/)
-    ).toBeInTheDocument();
+    expect(datorader()).toEqual([
+      'Klar over forholdet 1. oktober 2026 oppgitt i brev 1',
+      'Varslet 5. oktober 2026',
+      'Tid brukt 4 kalenderdager',
+    ]);
   });
 
   it('byggherrens forespørsel etter punkt 33.6.2 vises, og bokstav b sender begrunnelsen som svar på den (U-11, VS-U17)', async () => {
@@ -689,19 +728,14 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       .closest('header')!;
     expect(hode).toHaveTextContent(/Svarer på brev/);
     expect(hode).toHaveTextContent(/Vår ref\. K201-KOE-017-/);
-    expect(
-      screen.getByText('Dette er det første kravet om fristforlengelse i saken.')
-    ).toBeTruthy();
+    // #3019 punkt 6: hodet sier ikke at kravet er det første.
+    expect(hode).not.toHaveTextContent('Dette er det første kravet');
     await fireEvent.click(
       screen.getByRole('radio', {
         name: 'Begrunne hvorfor du ennå ikke kan beregne dagene (bokstav b)',
       })
     );
     expect(screen.queryByLabelText('Antall dager du krever')).not.toBeInTheDocument();
-    // Svaret etter bokstav b er ikke et krav, så påminnelsen om det første kravet står ikke (U-3 i BF-51).
-    expect(
-      screen.queryByText('Dette er det første kravet om fristforlengelse i saken.')
-    ).toBeNull();
     await seBrevet();
     expect(sendt).toHaveLength(0);
     await skriv(

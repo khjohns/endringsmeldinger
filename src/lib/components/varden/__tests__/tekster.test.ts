@@ -25,7 +25,7 @@ describe('hardt mellomrom i tekstene i visningen (#2049)', () => {
   });
 
   it('en tekst en funksjon lager, får hardt mellomrom, også i en liste', () => {
-    expect(TEKSTER.FRISTKRAV.fristerHjelp).toContain('punkt\u00a01.2');
+    expect(TEKSTER.FRISTKRAV.grunnBHjelp).toContain('punkt\u00a033.6.1');
     expect(hjemmelsmerke('33.4')).toBe('pkt.\u00a033.4');
     expect(kl('2026-11-17T09:15:00Z')).toBe('kl.\u00a010.15');
     expect(haerdet(() => ['etter punkt 33.4', 3])()).toEqual(['etter punkt\u00a033.4', 3]);

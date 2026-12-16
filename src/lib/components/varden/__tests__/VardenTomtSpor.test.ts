@@ -114,14 +114,15 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
     ).toBeTruthy();
   });
 
-  it('i fristen står meldingen under brevtittelen, og varselet har én del etter fristene med «Varselet er gitt før» som unntak (U-3 i BF-51, U-6 i BF-20)', async () => {
+  it('i fristen sier hodet ikke at kravet er det første, og varselet har én del etter fristene med «Varselet er gitt før» som unntak (#3019, U-6 i BF-20)', async () => {
     await vis('sporene-er-tomme', 'TE', 'frist');
     await fireEvent.click(screen.getByRole('button', { name: 'Send krav om fristforlengelse' }));
     const skjema = within(await screen.findByRole('form'));
     const hodet = skjema
       .getByRole('heading', { level: 2, name: /^Krav om fristforlengelse/ })
       .closest('header')!;
-    expect(hodet).toHaveTextContent('Dette er det første kravet om fristforlengelse i saken.');
+    // #3019 punkt 6: hodet sier ikke at kravet er det første.
+    expect(hodet).not.toHaveTextContent('Dette er det første kravet');
     expect(
       skjema.queryByRole('heading', { name: 'Varsler om fristforlengelse i saken' })
     ).toBeNull();

@@ -302,11 +302,15 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
     await fireEvent.click(
       await screen.findByRole('button', { name: /^Send krav om fristforlengelse/ })
     );
-    expect(
-      await screen.findByText(/^Datoen for varselet er 10\. oktober 2026, rettet i brev 3\./)
-    ).toBeTruthy();
+    // #3019: datoen som gjelder, står som raden «Varslet» med brevet som rettet den.
+    await screen.findByRole('button', { name: 'Rett datoen i et eget brev' });
+    const rader = [...document.querySelectorAll('.datorader .rad')].map((r) =>
+      r.textContent!.replace(/\s+/g, ' ').trim()
+    );
     // Varselet står i én del i skjemaet, så datoen som gjelder, står én gang (U-6 i BF-20, #2697).
-    expect(screen.getAllByText(/Datoen for varselet er 10\. oktober 2026/)).toHaveLength(1);
+    expect(rader.filter((r) => r.startsWith('Varslet'))).toEqual([
+      'Varslet 10. oktober 2026 rettet i brev 3',
+    ]);
     expect(
       screen.queryByRole('heading', { name: 'Varsler om fristforlengelse i saken' })
     ).toBeNull();
