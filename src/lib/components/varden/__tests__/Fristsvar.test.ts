@@ -107,6 +107,13 @@ async function svarskjemaet(
 }
 
 const radio = (navn: string) => fireEvent.click(screen.getByRole('radio', { name: navn }));
+// Knapperadene for hele kravet har «Ja» og «Nei …», så svaret finnes i spørsmålet det hører til.
+const VARSELET = 'Ble det varslet uten ugrunnet opphold?';
+const HINDRINGEN = 'Er fremdriften hindret av forholdet?';
+const SPESIFISERINGEN = 'Ble kravet spesifisert uten ugrunnet opphold?';
+const svaret = (spoersmaal: string, svar: string) =>
+  within(screen.getByRole('group', { name: spoersmaal })).getByRole('radio', { name: svar });
+const velg = (spoersmaal: string, svar: string) => fireEvent.click(svaret(spoersmaal, svar));
 const maatteForstaa = () =>
   screen.getByRole('textbox', {
     name: 'Dagene du måtte forstå at totalentreprenøren hadde krav på',
@@ -119,10 +126,10 @@ const seBrevet = async () => {
 const vurderingen = (sendt: TilBrevkontrollen[]) =>
   (sendt[0]!.kommando as { svar: { vurderinger: Record<string, unknown> }[] }).svar[0]!.vurderinger;
 
-async function svarPaaHeleKravet(spesifisert: 'Spesifisert i tide' | 'Spesifisert for sent') {
-  await radio('Kom i tide');
-  await radio('Ja, fremdriften er hindret, og hindringen skyldes forholdet');
-  await radio(spesifisert);
+async function svarPaaHeleKravet(spesifisert: 'Ja' | 'Nei, dagene begrenses') {
+  await velg(VARSELET, 'Ja');
+  await velg(HINDRINGEN, 'Ja');
+  await velg(SPESIFISERINGEN, spesifisert);
 }
 
 afterEach(cleanup);
@@ -172,13 +179,11 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
       expect.stringMatching(/^Hindringen/),
       expect.stringMatching(/^Spesifiseringen/),
     ]);
-    await radio('Kom i tide');
-    await radio('Spesifisert i tide');
+    await velg(VARSELET, 'Ja');
+    await velg(SPESIFISERINGEN, 'Ja');
     await godkjennAlle();
-    await radio('Ja, fremdriften er hindret, og hindringen skyldes forholdet');
-    const hindret = screen.getByRole('radio', {
-      name: /^Nei, fremdriften er ikke hindret/,
-    });
+    await velg(HINDRINGEN, 'Ja');
+    const hindret = svaret(HINDRINGEN, 'Nei');
     hindret.focus();
     await fireEvent.click(hindret);
     expect(titlene().slice(0, 3)).toEqual([
@@ -191,9 +196,9 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
 
   it('seksjonene bytter ikke plass når byggherren tømmer «Godkjente dager» for å skrive et nytt tall (arbeidsvalg 2 i #2507)', async () => {
     await svarskjemaet(medFristkrav);
-    await radio('Kom i tide');
-    await radio('Spesifisert i tide');
-    await radio('Nei, fremdriften er ikke hindret, eller hindringen skyldes ikke forholdet');
+    await velg(VARSELET, 'Ja');
+    await velg(SPESIFISERINGEN, 'Ja');
+    await velg(HINDRINGEN, 'Nei');
     await godkjennAlle();
     const iBrevet = [/Varselet/, /Spesifiseringen/, /Hindringen/];
     expect(titlene().slice(0, 3)).toEqual(iBrevet.map((t) => expect.stringMatching(t)));
@@ -206,9 +211,9 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
 
   it('kontrollsak: med hindringen uten lag står seksjonene i skjemaets rekkefølge (LV-U89)', async () => {
     await svarskjemaet(medFristkrav);
-    await radio('Kom i tide');
-    await radio('Spesifisert i tide');
-    await radio('Ja, fremdriften er hindret, og hindringen skyldes forholdet');
+    await velg(VARSELET, 'Ja');
+    await velg(SPESIFISERINGEN, 'Ja');
+    await velg(HINDRINGEN, 'Ja');
     await godkjennAlle();
     expect(titlene().slice(0, 3)).toEqual([
       expect.stringMatching(/^Varselet/),
@@ -217,24 +222,42 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
     ]);
   });
 
-  it('spørsmålet om hindringen og valgene nevner begge vilkårene (KA-U81)', async () => {
+  it('spørsmålet om hindringen nevner hindringen og forholdet den skyldes, og svarene er «Ja» og «Nei» (VS-U88, #3018)', async () => {
     await svarskjemaet(medFristkrav);
-    expect(
-      screen.getByRole('group', {
-        name: 'Legger du til grunn at fremdriften er hindret, og at hindringen skyldes forholdet?',
-      })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('radio', {
-        name: 'Nei, fremdriften er ikke hindret, eller hindringen skyldes ikke forholdet',
-      })
-    ).toBeInTheDocument();
+    const valgene = within(screen.getByRole('group', { name: HINDRINGEN })).getAllByRole('radio');
+    expect(valgene.map((v) => v.getAttribute('value'))).toEqual(['true', 'false']);
+    expect(valgene[0]).toHaveAccessibleName('Ja');
+    expect(valgene[1]).toHaveAccessibleName('Nei');
+  });
+
+  it('varselet og spesifiseringen har vilkåret i spørsmålet og virkningen i nei-svaret, i knapperader (#3018)', async () => {
+    await svarskjemaet(medFristkrav);
+    for (const [spoersmaal, nei] of [
+      [VARSELET, 'Nei, kravet er tapt'],
+      [SPESIFISERINGEN, 'Nei, dagene begrenses'],
+    ] as const) {
+      const gruppe = screen.getByRole('group', { name: spoersmaal });
+      expect(gruppe).toHaveClass('knapperad');
+      const [ja, neiSvaret] = within(gruppe).getAllByRole('radio');
+      expect(ja).toHaveAccessibleName('Ja');
+      expect(neiSvaret).toHaveAccessibleName(nei);
+    }
+  });
+
+  it('henvisningen til NS 8407 står dempet ved overskriften, ikke i den, og datoene ved varselet står som rader (#3018)', async () => {
+    await svarskjemaet(medFristkrav);
+    const varselet = screen.getByRole('region', { name: /^Varselet om fristforlengelse/ });
+    expect(varselet).toHaveAccessibleName(/^Varselet om fristforlengelse pkt\.\s33\.4$/);
+    expect(screen.getByRole('region', { name: /^Spesifiseringen av kravet/ })).toHaveAccessibleName(
+      /^Spesifiseringen av kravet pkt\.\s33\.6\.1$/
+    );
+    expect(within(varselet).getByText('Kravet sendt')).toBeInTheDocument();
   });
 
   it('ingenting er forhåndsvalgt, og brevet lages ikke før dagene for hver frist er besvart (U-14)', async () => {
     const sendt = await svarskjemaet(medFristkrav);
     expect(screen.getAllByRole('radio').filter((r) => (r as HTMLInputElement).checked)).toEqual([]);
-    await svarPaaHeleKravet('Spesifisert i tide');
+    await svarPaaHeleKravet('Ja');
     expect(screen.queryByText('Om kravet ble spesifisert i tide, avgjør partene.')).toBeNull();
     await seBrevet();
     expect(sendt).toHaveLength(0);
@@ -247,29 +270,29 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
 
   it('et besvart fristpunkt får begrunnelse før de andre punktene er besvart (#2190)', async () => {
     await svarskjemaet(medFristkrav);
-    const varselet = screen.getByRole('radio', { name: 'Kom for sent' });
+    const varselet = svaret(VARSELET, 'Nei, kravet er tapt');
     const punkt = within(varselet.closest('section')!);
     expect(punkt.queryByRole('textbox')).toBeNull();
-    await radio('Kom for sent');
+    await velg(VARSELET, 'Nei, kravet er tapt');
     const grunn = punkt.getByRole('textbox', { name: /Varselet om fristforlengelse/ });
     await fireEvent.input(grunn, { target: { value: 'Varselet kom tre uker for sent.' } });
-    await radio('Ja, fremdriften er hindret, og hindringen skyldes forholdet');
+    await velg(HINDRINGEN, 'Ja');
     expect(punkt.getByRole('textbox')).toHaveValue('Varselet kom tre uker for sent.');
     expect(screen.queryByRole('textbox', { name: /Spesifiseringen av kravet/ })).toBeNull();
   });
 
-  it('«Kom i tide» uten påberopelse før står ikke i brevet, og punktet har ikke noe felt for begrunnelsen (VS-U108, #2736)', async () => {
+  it('«Ja» om varselet uten påberopelse før står ikke i brevet, og punktet har ikke noe felt for begrunnelsen (VS-U108, #2736)', async () => {
     await svarskjemaet(medFristkrav);
-    const punkt = within(screen.getByRole('radio', { name: 'Kom i tide' }).closest('section')!);
-    await radio('Kom i tide');
+    const punkt = within(svaret(VARSELET, 'Ja').closest('section')!);
+    await velg(VARSELET, 'Ja');
     expect(punkt.queryByRole('textbox')).toBeNull();
-    await radio('Ja, fremdriften er hindret, og hindringen skyldes forholdet');
+    await velg(HINDRINGEN, 'Ja');
     expect(punkt.queryByRole('textbox')).toBeNull();
   });
 
   it('«Godkjenn dagene som krevd for alle fristene» gir én vurdering per frist med de krevde dagene (KA-U74)', async () => {
     const sendt = await svarskjemaet(medFristkrav);
-    await svarPaaHeleKravet('Spesifisert i tide');
+    await svarPaaHeleKravet('Ja');
     await fireEvent.click(
       screen.getByRole('button', { name: 'Godkjenn dagene som krevd for alle fristene' })
     );
@@ -285,7 +308,7 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
 
   it('kravet spesifisert for sent ber om dagene byggherren måtte forstå i fristen, og de står i vurderingen (D-5)', async () => {
     const sendt = await svarskjemaet(medFristkrav);
-    await svarPaaHeleKravet('Spesifisert for sent');
+    await svarPaaHeleKravet('Nei, dagene begrenses');
     await fireEvent.click(
       screen.getByRole('button', { name: 'Godkjenn dagene som krevd for alle fristene' })
     );
@@ -311,7 +334,9 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/15 dager du måtte forstå/)).toBeInTheDocument();
     expect(
-      screen.getByRole('group', { name: 'Dagene du godkjenner hvis kravet ble spesifisert i tide' })
+      screen.getByRole('group', {
+        name: 'Dagene du godkjenner hvis kravet ble spesifisert uten ugrunnet opphold',
+      })
     ).toBeInTheDocument();
     await seBrevet();
     expect(sendt).toHaveLength(1);
@@ -321,36 +346,37 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
     ]);
   });
 
-  it('«Godkjente dager» står tomt fra start, og tallet velger «Alle <n> dagene», «Delvis» eller «Avslått» (U-14)', async () => {
+  it('«Godkjente dager» står tomt fra start, og tallet velger «Alle», «Noen» eller «Ingen» (U-14, #3018)', async () => {
     await svarskjemaet(medFristkrav);
     const felt = screen.getByLabelText('Godkjente dager');
     expect(felt).toHaveValue('');
     await fireEvent.input(felt, { target: { value: '25' } });
-    expect(screen.getByRole('radio', { name: 'Alle 25 dagene' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Alle' })).toBeChecked();
     await fireEvent.input(felt, { target: { value: '12' } });
-    expect(screen.getByRole('radio', { name: 'Delvis' })).toBeChecked();
-    await radio('Avslått');
+    expect(screen.getByRole('radio', { name: 'Noen' })).toBeChecked();
+    await radio('Ingen');
     expect(felt).toHaveValue('0');
   });
 
-  it('fristens tre valg står under hverandre med «Alle <n> dagene» først (#2183)', async () => {
+  it('fristens tre valg står i en knapperad med «Alle» først, og hjelpeteksten om valget er borte (#2183, #3018)', async () => {
     await svarskjemaet(medFristkrav);
     const dager = screen.getByRole('group', { name: 'Hvor mange av dagene godkjenner du?' });
     const valg = within(dager).getAllByRole('radio');
-    expect(valg[0]).toHaveAccessibleName('Alle 25 dagene');
-    expect(valg[1]).toHaveAccessibleName('Delvis');
-    expect(valg[2]).toHaveAccessibleName('Avslått');
-    expect(valg[0]?.closest('.kort')).toHaveClass('stablet');
+    expect(valg[0]).toHaveAccessibleName('Alle');
+    expect(valg[1]).toHaveAccessibleName('Noen');
+    expect(valg[2]).toHaveAccessibleName('Ingen');
+    expect(dager).toHaveClass('knapperad');
+    expect(screen.queryByText('Valget oppdateres når du skriver antall dager.')).toBeNull();
   });
 
   it('«Ferdig» viser feilen ved feltet når det står tomt etter avslag, og byggherren må selv skrive 0 (#2183)', async () => {
     await svarskjemaet(medFristkrav);
-    await svarPaaHeleKravet('Spesifisert for sent');
+    await svarPaaHeleKravet('Nei, dagene begrenses');
     const felt = maatteForstaa();
     expect(felt).toHaveValue('');
     expect(felt).toHaveAccessibleDescription(/Høyst like mange dager som du godkjenner\./);
 
-    await radio('Avslått');
+    await radio('Ingen');
     expect(felt).toHaveValue('');
     expect(felt).toHaveAccessibleDescription(/Høyst 0 dager\. Det er dagene du godkjenner\./);
     expect(felt).not.toHaveAttribute('aria-invalid');
@@ -368,7 +394,7 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
     expect(
       screen.getByRole('button', { name: 'Endre svaret på 5 Mekanisk ferdigstillelse' })
     ).toBeInTheDocument();
-    await radio('Avslått');
+    await radio('Ingen');
     await fireEvent.input(maatteForstaa(), { target: { value: '0' } });
     await ferdig();
     expect(screen.getByRole('button', { name: 'Endre svaret på Sluttfristen' })).toHaveFocus();
@@ -376,7 +402,7 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
 
   it('«Ferdig» holder fristen åpen når dagene byggherren måtte forstå overstiger de godkjente (#2183)', async () => {
     await svarskjemaet(medFristkrav);
-    await svarPaaHeleKravet('Spesifisert for sent');
+    await svarPaaHeleKravet('Nei, dagene begrenses');
     const felt = maatteForstaa();
     await fireEvent.input(screen.getByLabelText('Godkjente dager'), { target: { value: '10' } });
     expect(felt).toHaveAccessibleDescription(/Høyst 10 dager\. Det er dagene du godkjenner\./);
@@ -393,7 +419,7 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
 
   it('«Ferdig» avviser flere dager enn kravet mens byggherrens godkjente dager mangler (#2183, #479)', async () => {
     await svarskjemaet(medFristkrav);
-    await svarPaaHeleKravet('Spesifisert for sent');
+    await svarPaaHeleKravet('Nei, dagene begrenses');
     const felt = maatteForstaa();
     await fireEvent.input(felt, { target: { value: '26' } });
     await ferdig();
@@ -401,10 +427,10 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
     expect(felt).toHaveAccessibleDescription(/Skriv høyst 25 dager\./);
   });
 
-  it('«Delvis» uten gyldig antall dager stopper både «Ferdig» og bytte av frist (#2210)', async () => {
+  it('«Noen» uten gyldig antall dager stopper både «Ferdig» og bytte av frist (#2210)', async () => {
     await svarskjemaet(medFristkrav);
-    await svarPaaHeleKravet('Spesifisert i tide');
-    await radio('Delvis');
+    await svarPaaHeleKravet('Ja');
+    await radio('Noen');
     const dager = screen.getByRole('textbox', { name: 'Godkjente dager' });
     const neste = screen.getByRole('button', { name: 'Svar på Sluttfristen' });
 
@@ -422,17 +448,17 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
     expect(neste).not.toBeInTheDocument();
   });
 
-  it('feilen for «Delvis» fra «Ferdig» vises ikke igjen før et nytt forsøk når byggherren har valgt et annet svar imellom (review av #2229)', async () => {
+  it('feilen for «Noen» fra «Ferdig» vises ikke igjen før et nytt forsøk når byggherren har valgt et annet svar imellom (review av #2229)', async () => {
     await svarskjemaet(medFristkrav);
-    await svarPaaHeleKravet('Spesifisert i tide');
-    await radio('Delvis');
+    await svarPaaHeleKravet('Ja');
+    await radio('Noen');
     await ferdig();
     expect(screen.getByRole('textbox', { name: 'Godkjente dager' })).toHaveAttribute(
       'aria-invalid',
       'true'
     );
-    await radio('Avslått');
-    await radio('Delvis');
+    await radio('Ingen');
+    await radio('Noen');
     expect(screen.getByRole('textbox', { name: 'Godkjente dager' })).not.toHaveAttribute(
       'aria-invalid'
     );
@@ -440,7 +466,7 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
 
   it('«Ferdig» på en besvart frist åpner neste ubesvarte frist (#2862)', async () => {
     await svarskjemaet(medFristkrav);
-    await radio('Alle 25 dagene');
+    await radio('Alle');
     await ferdig();
     expect(
       screen.getByRole('button', { name: 'Endre svaret på 5 Mekanisk ferdigstillelse' })
@@ -452,19 +478,19 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
 
   it('en feil fra «Ferdig» vises ikke igjen før et nytt forsøk når spesifiseringen er byttet (review av #2204)', async () => {
     await svarskjemaet(medFristkrav);
-    await svarPaaHeleKravet('Spesifisert for sent');
+    await svarPaaHeleKravet('Nei, dagene begrenses');
     await fireEvent.input(maatteForstaa(), { target: { value: '26' } });
     await ferdig();
     expect(maatteForstaa()).toHaveAttribute('aria-invalid', 'true');
-    await radio('Spesifisert i tide');
-    await radio('Spesifisert for sent');
+    await velg(SPESIFISERINGEN, 'Ja');
+    await velg(SPESIFISERINGEN, 'Nei, dagene begrenses');
     await fireEvent.input(maatteForstaa(), { target: { value: '26' } });
     expect(maatteForstaa()).not.toHaveAttribute('aria-invalid', 'true');
   });
 
   it('innsigelsen om varselet etter punkt 33.4 står én gang over fristene (U-12)', async () => {
     await svarskjemaet(medFristkrav);
-    await radio('Kom for sent');
+    await velg(VARSELET, 'Nei, kravet er tapt');
     expect(
       screen.getByText(
         'For hele kravet. Du gjør gjeldende at varselet etter punkt 33.4 kom for sent, og at kravet er tapt for alle fristene.'
@@ -486,7 +512,7 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
 
   it('med bare varselet for sent står dagene subsidiært etter den innsigelsen alene, mens hindringen og spesifiseringen er ubesvart (OV-U33, S1-A)', async () => {
     await svarskjemaet(medFristkrav);
-    await radio('Kom for sent');
+    await velg(VARSELET, 'Nei, kravet er tapt');
     expect(gjelderHvisForDagene()).toEqual([
       'innsigelsen om at varselet etter punkt\u00a033.4 kom for sent ikke fører frem',
     ]);
@@ -494,7 +520,7 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
 
   it('kravet spesifisert for sent uten dagene byggherren måtte forstå gir dagene laget etter spesifiseringen (D-5, OV-U33)', async () => {
     await svarskjemaet(medFristkrav);
-    await radio('Spesifisert for sent');
+    await velg(SPESIFISERINGEN, 'Nei, dagene begrenses');
     expect(screen.getAllByRole('textbox', { name: /måtte forstå/i })[0]).toHaveValue('');
     expect(gjelderHvisForDagene()).toEqual([
       'innsigelsen om at kravet ble spesifisert for sent ikke fører frem',
@@ -511,9 +537,9 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
       await svarskjemaet(medFristkrav);
       await seBrevet();
       expect(manglene()).toEqual([
-        'Velg om varselet kom i tide.',
-        'Velg om du legger til grunn at fremdriften er hindret av forholdet.',
-        'Velg om kravet ble spesifisert i tide.',
+        'Velg om varselet ble gitt uten ugrunnet opphold.',
+        'Velg om fremdriften er hindret av forholdet.',
+        'Velg om kravet ble spesifisert uten ugrunnet opphold.',
         '5 Mekanisk ferdigstillelse: Velg hvor mange av dagene du godkjenner.',
         'Sluttfristen: Velg hvor mange av dagene du godkjenner.',
       ]);
@@ -523,16 +549,16 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
       await svarskjemaet(medSvarPaaForesporsel);
       await seBrevet();
       expect(manglene()).toEqual([
-        'Velg om varselet kom i tide.',
+        'Velg om varselet ble gitt uten ugrunnet opphold.',
         'Velg om svaret på forespørselen kom i tide.',
-        'Velg om du legger til grunn at fremdriften er hindret av forholdet.',
+        'Velg om fremdriften er hindret av forholdet.',
         'Velg hvor mange av dagene du godkjenner.',
       ]);
     });
   });
 
   describe('spørsmålet om spesifiseringen står bare når kjernen stiller det (#2158)', () => {
-    const spesifiseringen = () => screen.queryByRole('radio', { name: 'Spesifisert for sent' });
+    const spesifiseringen = () => screen.queryByRole('radio', { name: 'Nei, dagene begrenses' });
 
     it('når kravet svarer på forespørselen, står ikke spørsmålet om spesifiseringen og ikke dagene byggherren måtte forstå (punkt 33.6.2 fjerde ledd)', async () => {
       await svarskjemaet(
@@ -553,9 +579,9 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
     it('når kravet svarer på forespørselen, sendes ikke et svar om spesifiseringen som sto i utkastet fra før (punkt 33.6.2 fjerde ledd)', async () => {
       const valg = reaktiv({ ...tomtFristsvar(), spesifisertITide: false });
       const sendt = await svarskjemaet(medSvarPaaForesporsel, valg);
-      await radio('Kom i tide');
+      await velg(VARSELET, 'Ja');
       await radio('Svarte i tide');
-      await radio('Ja, fremdriften er hindret, og hindringen skyldes forholdet');
+      await velg(HINDRINGEN, 'Ja');
       await fireEvent.input(screen.getByLabelText('Godkjente dager'), {
         target: { value: '10' },
       });
@@ -570,9 +596,9 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
 describe('standpunktet om at begrunnelsen ikke er et svar etter punkt 33.6.2 (VS-U95, #2462)', () => {
   const ikkeSvar = () => screen.queryByRole('radio', { name: /^Begrunnelsen er ikke et svar/ });
   const svarPaaResten = async () => {
-    await radio('Kom i tide');
-    await radio('Ja, fremdriften er hindret, og hindringen skyldes forholdet');
-    await radio('Spesifisert i tide');
+    await velg(VARSELET, 'Ja');
+    await velg(HINDRINGEN, 'Ja');
+    await velg(SPESIFISERINGEN, 'Ja');
     await fireEvent.input(screen.getByLabelText('Godkjente dager'), { target: { value: '10' } });
   };
 
@@ -613,7 +639,7 @@ describe('standpunktet om at begrunnelsen ikke er et svar etter punkt 33.6.2 (VS
     'etter varselet for sent står %s under forespørselen subsidiært etter innsigelsen etter punkt 33.4 (KA-U84, VS-U88 punkt 16)',
     async (_n, valget) => {
       await svarskjemaet(medKravEtterBegrunnelsen);
-      await radio('Kom for sent');
+      await velg(VARSELET, 'Nei, kravet er tapt');
       await fireEvent.click(screen.getByRole('radio', { name: new RegExp(`^${valget}`) }));
       expect(gjelderHvisForForespoerselen()).toEqual([
         'innsigelsen om at varselet etter punkt\u00a033.4 kom for sent ikke fører frem',
@@ -696,8 +722,8 @@ describe('innsigelsen mot varselet etter punkt 33.4 i svaret på fristkravet (VS
       utdypning: 'Pelingen tar to uker lenger.',
     });
   const svarPaaResten = async () => {
-    await radio('Ja, fremdriften er hindret, og hindringen skyldes forholdet');
-    await radio('Spesifisert i tide');
+    await velg(HINDRINGEN, 'Ja');
+    await velg(SPESIFISERINGEN, 'Ja');
     await fireEvent.input(screen.getByLabelText('Godkjente dager'), { target: { value: '10' } });
   };
   const standpunktet = () => screen.getByText(/^Du har gjort gjeldende i brev.\d+ at varselet/);
@@ -707,7 +733,7 @@ describe('innsigelsen mot varselet etter punkt 33.4 i svaret på fristkravet (VS
     expect(standpunktet().textContent?.trim()).toMatch(
       /^Du har gjort gjeldende i brev.3 at varselet kom for sent\.\s*Svaret gjentar innsigelsen\.$/
     );
-    expect(screen.queryByRole('radio', { name: 'Kom i tide' })).toBeNull();
+    expect(screen.queryByRole('group', { name: VARSELET })).toBeNull();
     await svarPaaResten();
     await seBrevet();
     expect(sendt).toHaveLength(1);
@@ -742,14 +768,14 @@ describe('innsigelsen mot varselet etter punkt 33.4 i svaret på fristkravet (VS
     expect(valg.varselITide).toBeNull();
     cleanup();
     await svarskjemaet(kravEtter(paaVarselet(true)), valg);
-    expect(screen.getByRole('radio', { name: 'Kom for sent' })).not.toBeChecked();
+    expect(svaret(VARSELET, 'Nei, kravet er tapt')).not.toBeChecked();
   });
 
   it('kontrollsak: etter at svaret på varselet ga opp innsigelsen, står valget om varselet tomt (S1-A, U-14)', async () => {
     await svarskjemaet(kravEtter(paaVarselet(true)));
     expect(screen.queryByText(/^Du har gjort gjeldende i brev/)).toBeNull();
-    expect(screen.getByRole('radio', { name: 'Kom i tide' })).not.toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Kom for sent' })).not.toBeChecked();
+    expect(svaret(VARSELET, 'Ja')).not.toBeChecked();
+    expect(svaret(VARSELET, 'Nei, kravet er tapt')).not.toBeChecked();
   });
 });
 

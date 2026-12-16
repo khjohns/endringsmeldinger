@@ -88,7 +88,7 @@ export function heleDager(tekst: string): number | undefined {
 }
 
 /**
- * Dagene BH godkjenner for fristen, eller `undefined` når de ikke er besvart. Under «Delvis» blir
+ * Dagene BH godkjenner for fristen, eller `undefined` når de ikke er besvart. Under «Noen» blir
  * en tekst som ikke er et tall, `NaN`, så kjernen avviser den som ugyldig (#2234).
  */
 export function godkjenteDager(f: Fristvalg, krevd: number): number | undefined {
@@ -113,7 +113,7 @@ export function godkjenteDagerIFeltet(f: Fristvalg, krevd: number): string {
 
 /**
  * Tallet BH skriver i «Godkjente dager» styrer valget: som krevd, avslått eller delvis. Et tomt felt
- * tar bort valget, unntatt «Delvis», som BH har valgt før tallet er skrevet.
+ * tar bort valget, unntatt «Noen», som BH har valgt før tallet er skrevet.
  */
 export function skrivGodkjenteDager(f: Fristvalg, tekst: string, krevd: number): void {
   f.deldager = tekst;
@@ -122,7 +122,7 @@ export function skrivGodkjenteDager(f: Fristvalg, tekst: string, krevd: number):
   else f.dager = n === krevd ? 'alle' : n === 0 ? 'avslaatt' : 'deler';
 }
 
-/** Valget for dagene. «Delvis» tar ikke med seg tallet fra et annet valg. */
+/** Valget for dagene. «Noen» tar ikke med seg tallet fra et annet valg. */
 export function velgDagene(f: Fristvalg, d: Dagevalg | null, krevd: number): void {
   const n = heleDager(f.deldager);
   if (d === 'deler' && f.dager !== 'deler' && (n === krevd || n === 0)) f.deldager = '';

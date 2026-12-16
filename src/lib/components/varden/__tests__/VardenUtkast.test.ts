@@ -41,8 +41,8 @@ describe('Varden med brukerforløpet BF-01', () => {
       });
       await kjernesak.last();
       render(Vardensak, { kjernesak, spor });
-      // Fristsvaret har dagens ordlyd; vederlagssvaret har virkningen i svaret (#3016).
-      const forSent = spor === 'frist' ? 'Kom for sent' : 'Nei, kravet er tapt';
+      // Begge svarene har virkningen i svaret (#3016, #3018).
+      const forSent = 'Nei, kravet er tapt';
       await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
       await fireEvent.click(screen.getByRole('radio', { name: forSent }));
       const utkastversjon = kjernesak.versjon;

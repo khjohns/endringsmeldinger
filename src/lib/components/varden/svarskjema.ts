@@ -163,6 +163,12 @@ export function panelpunktene(
 export const temanavn = (temaene: readonly Tema[], punkt: string): string =>
   medHardeMellomrom(temaene.find((t) => t.punkt === punkt)?.overskrift ?? punkt);
 
+/** Henvisningen til NS 8407 står dempet ved overskriften, ikke i den (#3016, OV-U75). */
+export const medHenvisningen = (tittel: string) => {
+  const m = tittel.match(/^(.*?)\s*\(punkt\s+([^)]+)\)$/u);
+  return m ? { tittel: m[1], hjemmel: [m[2]] } : { tittel, hjemmel: undefined };
+};
+
 export const begrunnelserForTemaene = (
   temaene: readonly Tema[],
   besvart: (punkt: string) => boolean

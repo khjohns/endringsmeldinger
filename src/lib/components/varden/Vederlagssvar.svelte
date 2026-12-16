@@ -83,6 +83,7 @@
   import {
     type Skjemalinje,
     begrunnelserForTemaene,
+    medHenvisningen,
     temanavn,
     manglene,
     stilt,
@@ -211,11 +212,6 @@
         ? SKJEMA.teKreverRegel(p)
         : null;
     return p.pns ? SKJEMA.teTilbyr(krevd, p.pns) : null;
-  };
-  // Henvisningen til NS 8407 står dempet ved overskriften, ikke i den (#3016, OV-U75).
-  const medHenvisningen = (tittel: string | undefined) => {
-    const m = tittel?.match(/^(.*?)\s*\(punkt\s+([^)]+)\)$/u);
-    return m ? { tittel: m[1], hjemmel: [m[2]] } : { tittel, hjemmel: undefined };
   };
   // OV-U106: den særskilte posten har fast sum eller følger en beregningsregel uten beløp.
   const saerskiltpost = $derived(produktivitetspostI(krav));
@@ -978,7 +974,7 @@
       <Spoersmaal
         id={`${uid}-sp-varsel`}
         aktiv={foerstePunkt === '34.1.2'}
-        tittel={h.tittel!}
+        tittel={h.tittel}
         hjemmel={h.hjemmel}
       >
         <Varseldatoer
@@ -1101,7 +1097,7 @@
       <Spoersmaal
         id={`${uid}-sp-post`}
         aktiv={foerstePunkt === p.betegnelse}
-        tittel={h.tittel!}
+        tittel={h.tittel}
         hjemmel={h.hjemmel}
       >
         {#if utover}<p class="dempet">{utover}</p>{/if}
@@ -1126,7 +1122,7 @@
       <Spoersmaal
         id={`${uid}-sp-saerskilt`}
         aktiv={foerstePunkt === SAERSKILT}
-        tittel={h.tittel!}
+        tittel={h.tittel}
         hjemmel={h.hjemmel}
       >
         {#if utover}<p class="dempet">{utover}</p>{/if}

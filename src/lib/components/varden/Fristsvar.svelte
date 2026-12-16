@@ -31,6 +31,7 @@
   import Forholdsgrunn from './Forholdsgrunn.svelte';
   import Gjelderhvis from './Gjelderhvis.svelte';
   import Knapp from './Knapp.svelte';
+  import Knapperad from './Knapperad.svelte';
   import Postliste from './Postliste.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
@@ -62,6 +63,7 @@
   import { forhaandsvistSvar, type Korrespondansevalg } from './korrespondansen';
   import {
     begrunnelserForTemaene,
+    medHenvisningen,
     temanavn,
     manglene,
     stilt,
@@ -145,6 +147,20 @@
   }
   // VS-U119: et svar lagt til kan la være å si noe om varselet, forespørselen og spesifiseringen.
   const tausValget = (tekst: string) => (lagtTil ? [{ verdi: 'taus' as const, tekst }] : []);
+  // Vilkåret i spørsmålet og virkningen i nei-svaret (#3018).
+  const svarOmVarselet = [
+    { verdi: true, tekst: SKJEMA.ja },
+    { verdi: false, tekst: SKJEMA.neiKravetTapt },
+  ];
+  const svarOmSpesifiseringen = [
+    { verdi: true, tekst: SKJEMA.ja },
+    { verdi: false, tekst: FRISTSVAR.neiDageneBegrenses },
+  ];
+  const dagvalgene = [
+    { verdi: 'alle' as const, tekst: FRISTSVAR.alle },
+    { verdi: 'deler' as const, tekst: FRISTSVAR.noen },
+    { verdi: 'avslaatt' as const, tekst: FRISTSVAR.ingen },
+  ];
   const medTaus = (iTide: boolean | null, taus: boolean): boolean | 'taus' | null =>
     taus ? 'taus' : iTide;
   const utenTaus = (x: boolean | 'taus' | null): [boolean | null, boolean] =>
@@ -513,7 +529,7 @@
           utenValg(stilt(lagene, 'frist_varsel_ok'), valg.varselITide, valg.taus.varsel)
             ? lagtTil
               ? LEGG_TIL.svaretOmVarseletMangler
-              : FRISTSVAR.manglerVarsel
+              : SKJEMA.manglerUtenOpphold
             : null,
       },
       {
@@ -551,7 +567,7 @@
           {
             felt: `dager-${f.id}`,
             post: f.id,
-            // Ved «Delvis» står mangelen ved feltet for dagene som godkjennes (`deldagerFeil`).
+            // Ved «Noen» står mangelen ved feltet for dagene som godkjennes (`deldagerFeil`).
             tekst: i(
               ubesvart(lagene, 'dager', f.id) && valg.frister[f.id]?.dager !== 'deler'
                 ? FRISTSVAR.manglerDager
@@ -660,7 +676,7 @@
             liste={dagforutsetninger}
             punkt={forutsetning}
           />
-          <Valg
+          <Knapperad
             navn={`${uid}-dager-${f.id}`}
             spoersmaal={valg.spesifisertITide === false
               ? FRISTSVAR.dagerSpoersmaalITide
@@ -668,15 +684,9 @@
             beskrevetAv={dagforutsetninger.length
               ? `${uid}-dager-${f.id}-forutsetninger`
               : undefined}
-            valg={[
-              { verdi: 'alle', tekst: FRISTSVAR.alle(f.dager) },
-              { verdi: 'deler', tekst: FRISTSVAR.deler },
-              { verdi: 'avslaatt', tekst: FRISTSVAR.avslaatt },
-            ]}
+            valg={dagvalgene}
             bind:verdi={() => v.dager, (d) => velgDagene(v, d, f.dager)}
             feil={feil(`${uid}-dager-${f.id}`)}
-            lett
-            stablet
           />
         </div>
         <!-- U-14: «Godkjente dager» står alltid, tomt til byggherren har valgt, og tallet styrer
@@ -686,7 +696,6 @@
         <Linjefelt
           {id}
           etikett={FRISTSVAR.deldagerEtikett}
-          hjelp={FRISTSVAR.deldagerHjelp}
           enhet="dager"
           bredde="tall"
           inputmode="numeric"
@@ -706,10 +715,12 @@
     <!-- Seksjonene for hele kravet står i brevets rekkefølge, med brevets nummer (LV-U89,
          arbeidsvalg 2 i #2507). -->
     {#snippet varselseksjonen()}
+      {@const h = medHenvisningen(overskrift('33.4') ?? temanavn(temaene, '33.4'))}
       <Spoersmaal
         id={`${uid}-sp-varsel`}
         aktiv={foersteSporsmaal === 'frist_varsel_ok'}
-        tittel={overskrift('33.4') ?? temanavn(temaene, '33.4')}
+        tittel={h.tittel}
+        hjemmel={h.hjemmel}
       >
         <Varseldatoer
           {u}
@@ -717,6 +728,7 @@
           krav={krav.id}
           sendt={FRISTSVAR.kravSendt}
           svaretSendt={sendt}
+          rader
         />
         <Gjelderhvis id={`${uid}-varsel-forutsetninger`} liste={grunnene} punkt={forutsetning} />
         {#if innsigelsen}
@@ -733,22 +745,28 @@
             justeringValgfri
             vis="varselet"
           />
-        {:else}
+        {:else if lagtTil}
+          <!-- Et svar lagt til har et tredje, langt svar, så valgene står under hverandre (VS-U119). -->
           <Valg
             navn={`${uid}-varsel`}
-            spoersmaal={SKJEMA.varselSpoersmaal}
+            spoersmaal={SKJEMA.varsletUtenOpphold}
             beskrevetAv={grunnene.length ? `${uid}-varsel-forutsetninger` : undefined}
-            valg={[
-              { verdi: true, tekst: SKJEMA.komITide },
-              { verdi: false, tekst: SKJEMA.komForSent },
-              ...tausValget(LEGG_TIL.tausOmVarselet),
-            ]}
+            valg={[...svarOmVarselet, ...tausValget(LEGG_TIL.tausOmVarselet)]}
             bind:verdi={
               () => medTaus(valg.varselITide, valg.taus.varsel),
               (x) => ([valg.varselITide, valg.taus.varsel] = utenTaus(x))
             }
             feil={feil(`${uid}-varsel`)}
-            stablet={!!lagtTil}
+            stablet
+          />
+        {:else}
+          <Knapperad
+            navn={`${uid}-varsel`}
+            spoersmaal={SKJEMA.varsletUtenOpphold}
+            beskrevetAv={grunnene.length ? `${uid}-varsel-forutsetninger` : undefined}
+            valg={svarOmVarselet}
+            bind:verdi={valg.varselITide}
+            feil={feil(`${uid}-varsel`)}
           />
         {/if}
         {@render begrunnelse('33.4')}
@@ -756,10 +774,12 @@
     {/snippet}
     {#snippet foresporselsseksjonen()}
       {#if foresporselen}
+        {@const h = medHenvisningen(overskrift('33.6.2') ?? temanavn(temaene, '33.6.2'))}
         <Spoersmaal
           id={`${uid}-sp-foresporsel`}
           aktiv={foersteSporsmaal === 'foresporsel_svar_ok'}
-          tittel={overskrift('33.6.2') ?? temanavn(temaene, '33.6.2')}
+          tittel={h.tittel}
+          hjemmel={h.hjemmel}
         >
           <Gjelderhvis
             id={`${uid}-foresporsel-forutsetninger`}
@@ -809,53 +829,64 @@
           liste={hindringslagene}
           punkt={forutsetning}
         />
-        <Valg
+        <Knapperad
           navn={`${uid}-hindret`}
           spoersmaal={FRISTSVAR.hindringSpoersmaal}
           beskrevetAv={hindringslagene.length
             ? `${uid}-hindret-forutsetninger ${uid}-hindret-hjelp`
             : `${uid}-hindret-hjelp`}
           valg={[
-            { verdi: true, tekst: FRISTSVAR.hindret },
-            { verdi: false, tekst: FRISTSVAR.ikkeHindret },
+            { verdi: true, tekst: SKJEMA.ja },
+            { verdi: false, tekst: SKJEMA.nei },
           ]}
           bind:verdi={valg.hindret}
           feil={feil(`${uid}-hindret`)}
-          stablet
         />
         {@render begrunnelse('hindring')}
       </Spoersmaal>
     {/snippet}
     {#snippet spesifiseringsseksjonen()}
       {#if spesifiseringen}
+        {@const h = medHenvisningen(
+          overskrift('spesifisering') ?? temanavn(temaene, 'spesifisering')
+        )}
         <Spoersmaal
           id={`${uid}-sp-spesifisering`}
           aktiv={foersteSporsmaal === 'spesifisert_krav_ok'}
-          tittel={overskrift('spesifisering') ?? temanavn(temaene, 'spesifisering')}
+          tittel={h.tittel}
+          hjemmel={h.hjemmel}
         >
           <Gjelderhvis
             id={`${uid}-spesifisert-forutsetninger`}
             liste={spesifiseringslagene}
             punkt={forutsetning}
           />
-          <Valg
-            navn={`${uid}-spesifisert`}
-            spoersmaal={FRISTSVAR.spesifiseringSpoersmaal}
-            beskrevetAv={spesifiseringslagene.length
-              ? `${uid}-spesifisert-forutsetninger`
-              : undefined}
-            valg={[
-              { verdi: true, tekst: FRISTSVAR.spesifisertITide },
-              { verdi: false, tekst: FRISTSVAR.spesifisertForSent },
-              ...tausValget(LEGG_TIL.tausOmSpesifiseringen),
-            ]}
-            bind:verdi={
-              () => medTaus(valg.spesifisertITide, valg.taus.spesifisering),
-              (x) => ([valg.spesifisertITide, valg.taus.spesifisering] = utenTaus(x))
-            }
-            feil={feil(`${uid}-spesifisert`)}
-            stablet={!!lagtTil}
-          />
+          {@const beskrevetAv = spesifiseringslagene.length
+            ? `${uid}-spesifisert-forutsetninger`
+            : undefined}
+          {#if lagtTil}
+            <Valg
+              navn={`${uid}-spesifisert`}
+              spoersmaal={FRISTSVAR.spesifiseringSpoersmaal}
+              {beskrevetAv}
+              valg={[...svarOmSpesifiseringen, ...tausValget(LEGG_TIL.tausOmSpesifiseringen)]}
+              bind:verdi={
+                () => medTaus(valg.spesifisertITide, valg.taus.spesifisering),
+                (x) => ([valg.spesifisertITide, valg.taus.spesifisering] = utenTaus(x))
+              }
+              feil={feil(`${uid}-spesifisert`)}
+              stablet
+            />
+          {:else}
+            <Knapperad
+              navn={`${uid}-spesifisert`}
+              spoersmaal={FRISTSVAR.spesifiseringSpoersmaal}
+              {beskrevetAv}
+              valg={svarOmSpesifiseringen}
+              bind:verdi={valg.spesifisertITide}
+              feil={feil(`${uid}-spesifisert`)}
+            />
+          {/if}
           {@render begrunnelse('spesifisering')}
         </Spoersmaal>
       {/if}

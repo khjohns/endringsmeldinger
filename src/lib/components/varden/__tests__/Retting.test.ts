@@ -226,9 +226,10 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
     aapne('kravdatoen-er-rettet', 'BH');
     await tilFristen();
     await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
-    expect(
-      await screen.findByText('Datoen for varselet er 10. oktober 2026, rettet i brev 3.')
-    ).toBeTruthy();
+    // Datoene står som rader i svaret på fristkravet (#3018).
+    const varslet = (await screen.findByText('Varslet')).closest('.rad')!;
+    expect(within(varslet as HTMLElement).getByText('10. oktober 2026')).toBeTruthy();
+    expect(within(varslet as HTMLElement).getByText('rettet i brev 3')).toBeTruthy();
   });
 
   it('svaret på varselet alene viser datoen som gjelder for varselet, med brevet den kommer fra (U-6)', async () => {
