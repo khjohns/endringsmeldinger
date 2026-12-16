@@ -56,6 +56,12 @@ type Loggfelter = {
   /** ID-ene Catenda svarte med, når kvitteringen for dem ble avvist. */
   catenda_svar?: Record<string, unknown>;
   hindringer?: string[];
+  /** Filnavnene som ble anvendt av migreringsrunneren (#2683). */
+  filer?: string[];
+  /** Filnavnet som ble behandlet da migreringen stoppet (#2683). */
+  feilet_fil?: string;
+  /** Filnavnet der historikkraden feilet og utfallet ikke kunne leses (#2683). */
+  uvisst_fil?: string;
   /** Setningen og driftsdetaljene fra basen, med ID-er og uten navn (GFK-U10). */
   aarsak?: string;
   driftsdetaljer?: string;
