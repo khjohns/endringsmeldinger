@@ -7,9 +7,7 @@
   gir den opp (VS-U77 punkt 9, 10 og 12). I svaret på varselet står varselet og justeringen i
   hvert sitt punkt i brevet (`vis`), med punktet som overskrift og spørsmålet kort. I et svar lagt
   til gjentas ikke en innsigelse som står, uten et valg: svaret kan si at varselet kom for sent, at
-  det kom i tide, eller ingenting om det (`taus`, U-7 i BF-49). Spørsmålet har vilkåret og
-  nei-svaret virkningen etter bestemmelsen (`SKJEMA.varselvalget`), og valgene står som knapperad
-  (#3022).
+  det kom i tide, eller ingenting om det (`taus`, U-7 i BF-49). Spørsmålet og valgene: #3022.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -81,7 +79,6 @@
 
   const staar = $derived(foer?.iTide === false);
   const egetPunkt = $derived(vis !== 'begge');
-  // Vilkåret i spørsmålet og virkningen i nei-svaret, per bestemmelse (#3022).
   const varselvalget = $derived(SKJEMA.varselvalget(hjemmel));
   const varselTittel = $derived(
     egetPunkt ? null : hjemmel === '34.4' ? SKJEMA.varselRegning : SKJEMA.varselJustering

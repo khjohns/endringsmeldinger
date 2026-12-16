@@ -168,7 +168,7 @@ describe('svaret bare på varslene i vederlagskravet, per kravpost (VS-U96 punkt
     await fireEvent.click(posten('P1').getByRole('button', { name: 'Varselet kom for sent' }));
     await fireEvent.click(
       posten('P2').getByRole('radio', {
-        name: /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/,
+        name: 'Nei, justeringen begrenses',
       })
     );
     await fireEvent.click(posten('P2').getByRole('radio', { name: 'Godtar justeringen' }));
@@ -215,7 +215,7 @@ describe('svaret bare på varslene i vederlagskravet, per kravpost (VS-U96 punkt
     expect(within(justeringen()).getByText('Valgfri')).toBeInTheDocument();
     await fireEvent.click(
       posten('P2').getByRole('radio', {
-        name: /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/,
+        name: 'Nei, justeringen begrenses',
       })
     );
     expect(within(justeringen()).queryByText('Valgfri')).toBeNull();

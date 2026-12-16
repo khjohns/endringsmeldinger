@@ -237,11 +237,7 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
         name: 'standpunktet ditt til oppgjørsformen',
       })
     ).toHaveAttribute('href', expect.stringMatching(/-form-P2$/));
-    await fireEvent.click(
-      kravpostvarselet(
-        /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/
-      )!
-    );
+    await fireEvent.click(kravpostvarselet('Nei, justeringen begrenses')!);
     const liste = document.getElementById(
       screen.getByRole('group', { name: justeringen }).getAttribute('aria-describedby')!
     )!;
@@ -269,7 +265,7 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     ).toBeNull();
     await fireEvent.click(
       within(gruppe).getByRole('radio', {
-        name: /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/,
+        name: 'Nei, justeringen begrenses',
       })
     );
     expect(fjern()).toHaveAccessibleName(
@@ -285,7 +281,7 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     await vi.waitFor(() =>
       expect(
         within(gruppe).getByRole('radio', {
-          name: /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/,
+          name: 'Nei, justeringen begrenses',
         })
       ).toHaveFocus()
     );

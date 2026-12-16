@@ -422,7 +422,7 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 
     expect(screen.getByRole('radio', { name: 'Ja' })).not.toBeChecked();
     expect(
       screen.getByRole('radio', {
-        name: /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/,
+        name: 'Nei, justeringen begrenses',
       })
     ).not.toBeChecked();
   });

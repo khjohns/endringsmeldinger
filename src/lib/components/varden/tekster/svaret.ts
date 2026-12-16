@@ -26,22 +26,19 @@ export const innsigelsenOmVarselet = haerdet(
 // varselet som står alene (#3016, #3018, #3022).
 const UTEN_OPPHOLD = 'Ble det varslet uten ugrunnet opphold?';
 const MANGLER_UTEN_OPPHOLD = 'Velg om varselet ble gitt uten ugrunnet opphold.';
+const utenOpphold = (nei: string) => ({
+  spoersmaal: UTEN_OPPHOLD,
+  nei,
+  mangler: MANGLER_UTEN_OPPHOLD,
+});
 const VARSELVALGET: Record<
   SvarbarVarselhjemmel,
   { spoersmaal: string; nei: string; mangler: string }
 > = {
-  '33.4': { spoersmaal: UTEN_OPPHOLD, nei: 'Nei, kravet er tapt', mangler: MANGLER_UTEN_OPPHOLD },
-  '34.1.2': { spoersmaal: UTEN_OPPHOLD, nei: 'Nei, kravet er tapt', mangler: MANGLER_UTEN_OPPHOLD },
-  '34.1.3': {
-    spoersmaal: UTEN_OPPHOLD,
-    nei: 'Nei, påløpte utgifter er tapt',
-    mangler: MANGLER_UTEN_OPPHOLD,
-  },
-  '34.3.3': {
-    spoersmaal: UTEN_OPPHOLD,
-    nei: 'Nei, justeringen begrenses',
-    mangler: MANGLER_UTEN_OPPHOLD,
-  },
+  '33.4': utenOpphold('Nei, kravet er tapt'),
+  '34.1.2': utenOpphold('Nei, kravet er tapt'),
+  '34.1.3': utenOpphold('Nei, påløpte utgifter er tapt'),
+  '34.3.3': utenOpphold('Nei, justeringen begrenses'),
   '34.4': {
     spoersmaal: 'Ble det varslet før regningsarbeidet ble satt i gang?',
     nei: 'Nei, kostnadene begrenses',

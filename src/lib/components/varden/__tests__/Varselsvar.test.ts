@@ -199,9 +199,7 @@ describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U77 punkt 3
     expect(screen.getByText('Gjelder hvis')).toBeInTheDocument();
     await radio('Ja');
     expect(screen.queryByText('Gjelder hvis')).toBeNull();
-    await radio(
-      /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/
-    );
+    await radio('Nei, justeringen begrenses');
     expect(screen.getByText('Gjelder hvis')).toBeInTheDocument();
     expect(
       screen.getByRole('link', {
@@ -249,9 +247,7 @@ describe('svaret på varselet etter et avslag av forholdet (OV-U32, VS-U4)', () 
         varsler: [{ hjemmel: '34.3.3', arbeid: 'Graving ved kum 4' }],
       })
     );
-    await radio(
-      /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/
-    );
+    await radio('Nei, justeringen begrenses');
     await radio('Bestrider justeringen');
     const panelet = within(screen.getByRole('region', { name: 'Punktene i brevet' }));
     expect(panelet.getByText(/Forholdet/)).toBeInTheDocument();
@@ -786,9 +782,7 @@ describe('svaret på varselet etter punkt 34.1.2 eller 34.1.3 som står alene (V
 
   it('kontrollsak: gjelder saken en endring, tilbys standpunktet til varselet etter punkt 34.1.3 (OV-U89 punkt 13 gjelder bare punkt 34.1.2)', async () => {
     const sendt = await svarskjemaet(medVarselOmVederlaget('34.1.3', medGrunnlag));
-    await radio(
-      /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/
-    );
+    await radio('Nei, påløpte utgifter er tapt');
     await seBrevet();
     expect(svaret(sendt[0]!).svar).toMatchObject([{ vurderinger: { varslet_i_tide: false } }]);
   });
@@ -857,9 +851,7 @@ describe('svaret på varselet om fristforlengelse etter punkt 33.4 som står ale
     expect(
       screen.getByRole('link', { name: 'Velg om varselet ble gitt uten ugrunnet opphold.' })
     ).toBeInTheDocument();
-    await radio(
-      /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/
-    );
+    await radio('Nei, kravet er tapt');
     await seBrevet();
     expect(sendt).toHaveLength(1);
     expect(svaret(sendt[0]!)).toMatchObject({
@@ -973,9 +965,7 @@ describe('svaret på varselet om fristforlengelse etter punkt 33.4 som står ale
     expect(
       await screen.findByRole('heading', { name: /^Svar på varsel om fristforlengelse/ })
     ).toBeInTheDocument();
-    await radio(
-      /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/
-    );
+    await radio('Nei, kravet er tapt');
     await seBrevet();
     expect(
       await screen.findByRole('button', { name: 'Send til totalentreprenøren' })
@@ -1015,9 +1005,7 @@ describe('svaret bare på varselet når fristkravet selv er varselet etter punkt
     expect(
       screen.getByRole('heading', { name: /^Svar på varsel om fristforlengelse/ })
     ).toBeInTheDocument();
-    await radio(
-      /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/
-    );
+    await radio('Nei, kravet er tapt');
     await seBrevet();
     expect(svaret(sendt[0]!)).toMatchObject({
       type: 'brev',
@@ -1110,9 +1098,7 @@ describe('valgfri og mangler leses fra kjernen (#2821)', () => {
   it('et besvart påkrevd spørsmål etter punkt 34.1.2 viser ikke «Valgfri» eller «Fjern»', async () => {
     const journal = medVarselOmVederlaget('34.1.2');
     await svarskjemaet(journal);
-    await radio(
-      /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/
-    );
+    await radio('Nei, kravet er tapt');
     await seBrevet();
     // «Valgfri» kan stå ved et annet felt (f.eks. begrunnelse); det påkrevde spørsmålet
     // om rettidigheten skal ikke bære det. Sjekk at spørsmålet «Kom varselet i tide?»
