@@ -400,7 +400,9 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   hver knapp er minst 44 px høy. En opplysning om svaret, som beløpet totalentreprenøren
   tilbyr, står dempet under teksten i knappen, og navnet skjermleseren leser sier hva den er.
   Mangler svaret, står feilmeldingen under raden, og raden står nøytral. På smal skjerm
-  fyller raden bredden. Et tillegg til spørsmålet, som avkrysningen «Krev spesifisert tilbud» med
+  fyller raden bredden, og knappene har luft til sidene. Et ord deles ikke: får svarene ikke plass
+  ved siden av hverandre, også med 200 % tekst, står de under hverandre i sporet, og brikken glir
+  loddrett (#3041). Et tillegg til spørsmålet, som avkrysningen «Krev spesifisert tilbud» med
   «pkt. 34.2.1» dempet under oppgjørsformen, står rett under raden i samme gruppe, uten egen
   overskrift, og navnet skjermleseren leser har posten det gjelder.
 - **Formen på et valg følger hva svaret betyr** (oppdragsgiver 17.11, #2163):
