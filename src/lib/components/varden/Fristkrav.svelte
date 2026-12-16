@@ -16,11 +16,7 @@
   import { betegnelsen, hindringenEtter, innholdIFristen } from '#kjerne/spor/frist/format.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { fristeneIKravetStrider } from '#lib/kjernesak/fristsvar.ts';
-  import {
-    nesteKravErDetFoerste,
-    sakenPaaDagen,
-    type Kjernesakkontekst,
-  } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { sakenPaaDagen, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Brevskjema from './Brevskjema.svelte';
   import Gjeldendefrist from './Gjeldendefrist.svelte';
@@ -34,6 +30,7 @@
   import Linjefelt from './Linjefelt.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import Varselveien from './Varselveien.svelte';
+  import Datorader, { type Datorad } from './Datorader.svelte';
   import Tidslinje from './Tidslinje.svelte';
   import Valg from './Valg.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
@@ -80,11 +77,11 @@
     LEGG_TIL,
     RETTING,
     SKJEMA,
+    brevref,
     dagensDato,
     dato,
     kalenderdager,
     KRAVSKJEMA,
-    TOMT_SPOR,
   } from './tekster';
 
   let {
@@ -229,8 +226,6 @@
     !lagtTil && (varsel ? kanRegistrere : !varselbrev && !bokstavB) ? v.utenfor : null
   );
   const registreres = $derived(varsel && utenfor !== null);
-  // U-3 i BF-51: det første kravet i sporet sier det i linjene under brevtittelen.
-  const foerste = $derived(!lagtTil && modus === 'krav' && nesteKravErDetFoerste(u, 'frist'));
 
   // Radene uten et navn nummereres bare seg imellom (U-1).
   const utenNavn = $derived(v.frister.filter((p) => !delene(p).navn));
@@ -391,17 +386,54 @@
     }))
   );
   const aktivt = punktetISyne(() => panelet.map((p) => p.id));
-  // Kalenderdagene fra datoen TE oppgir, til varselet eller i dag. Løsningen vurderer dem ikke.
-  const dagerEtterKlarOver = $derived.by(() => {
-    // Står varselet i saken, sier linja om brevet dagene.
-    if (!klarOver || (!varsel && varselbrev)) return null;
-    // Varselet som registreres nå eller er gitt før, med dagene først når datoen er oppgitt.
-    const fraUtenfor = registreres || !varselbrev;
-    if (fraUtenfor && utenfor && !utenfor.dato) return null;
-    const varslet = fraUtenfor ? utenfor?.dato : (varselbrev.sendt ?? varselbrev.registrert);
-    return varslet
-      ? FRISTKRAV.dagerTilVarselet(klarOver.dato, varslet, kalenderdager(klarOver.dato, varslet))
-      : FRISTKRAV.dagerTilIDag(klarOver.dato, kalenderdager(klarOver.dato, iDag));
+  // Datoene ved varselet etter punkt 33.4 som rader (#3019). Løsningen vurderer ikke dagene.
+  const varselrader = $derived.by((): Datorad[] => {
+    const R = KRAVSKJEMA.datorader;
+    const fraSaken = !varsel && varselbrev ? varselbrev : null;
+    // Uten datoen TE ble klar over forholdet, står bare et varsel saken alt har.
+    if (!klarOver && !fraSaken) return [];
+    const iBrevet = varsel ? !registreres : !fraSaken && !utenfor;
+    const varslet = fraSaken
+      ? (varseletRettet?.dato ?? fraSaken.sendt ?? fraSaken.registrert)
+      : iBrevet
+        ? iDag
+        : utenfor?.dato || null;
+    // Kalenderdager i Oslo: `varslet` kan være et tidspunkt i UTC.
+    const tidBrukt = klarOver && varslet ? kalenderdager(klarOver.dato, varslet) : null;
+    return [
+      ...(klarOver
+        ? [
+            {
+              navn: R.klarOverForholdet,
+              verdi: dato(klarOver.dato),
+              kilde: FRISTKRAV.oppgittI(klarOver.brev),
+            },
+          ]
+        : []),
+      ...(varslet
+        ? [
+            {
+              navn: iBrevet ? R.varsles : R.varslet,
+              verdi: dato(varslet),
+              kilde: fraSaken
+                ? varseletRettet
+                  ? R.rettetI(varseletRettet.brev)
+                  : brevref(fraSaken)
+                : undefined,
+            },
+          ]
+        : []),
+      // Et varsel datert før datoen TE ble klar over forholdet, gir ingen dager.
+      ...(tidBrukt !== null && tidBrukt >= 0
+        ? [
+            {
+              navn: R.tidBrukt,
+              verdi: R.kalenderdager(tidBrukt),
+              sum: true,
+            },
+          ]
+        : []),
+    ];
   });
   const grense = vedleggsgrense((fil) => kjernesak.lastOppVedlegg(fil));
   const fristdatoer = $derived(new Map(kjernesak.fristdatoer.map((d) => [d.fristId, d])));
@@ -592,6 +624,10 @@
   }
 </script>
 
+{#snippet datoene()}
+  {#if varselrader.length}<Datorader rader={varselrader} />{/if}
+{/snippet}
+
 {#snippet varselUtenfor()}
   <div class="innrykk">
     <Korrespondansen
@@ -618,7 +654,6 @@
   p: Fristpostvalg,
   navn: 'nummer' | 'navn' | 'dager',
   etikett: string,
-  hjelp: string | null,
   etter: string | null = null,
   nyDato: string | null | undefined = undefined,
   gjeldende: string | null = null
@@ -628,7 +663,6 @@
   <Linjefelt
     id={fid}
     {etikett}
-    {hjelp}
     enhet={navn === 'dager' ? 'dager' : undefined}
     bredde={navn === 'navn' ? 'tekst' : navn === 'nummer' ? 'kort' : 'tall'}
     inputmode={navn === 'dager' ? 'numeric' : undefined}
@@ -697,14 +731,13 @@
       {/if}
       {#if p.frist === 'annen'}
         <p class="dempet">{FRISTKRAV.ikkeRegistrertHjelp}</p>
-        {@render felt(p, 'nummer', FRISTKRAV.nummerEtikett, null)}
-        {@render felt(p, 'navn', FRISTKRAV.navnEtikett, null)}
+        {@render felt(p, 'nummer', FRISTKRAV.nummerEtikett)}
+        {@render felt(p, 'navn', FRISTKRAV.navnEtikett)}
       {/if}
       {@render felt(
         p,
         'dager',
         FRISTKRAV.dagerEtikett,
-        FRISTKRAV.kalenderdager,
         FRISTKRAV.delAvArbeidene,
         nyDato ? FRISTKRAV.nyDato(nyDato, d?.dagmulktbelagt ?? false) : null,
         gjeldendeLinje && ((typeof p.frist === 'number' && g) || p.frist === 'annen')
@@ -791,7 +824,6 @@
     ? {
         tekst: SKJEMA.svarerPaa(foresporselsbrev),
         brev: foresporselsbrev,
-        merknad: foerste ? TOMT_SPOR.foersteKrav('frist') : undefined,
       }
     : eldre
       ? { tekst: FRISTKRAV.eldre(forrige, lagtTil!.dato), brev: forrige }
@@ -804,7 +836,6 @@
                 ? KRAVSKJEMA.forholdet(forholdet.navn, paaberopelsen)
                 : KRAVSKJEMA.paaberoptI(paaberopelsen),
               brev: paaberopelsen,
-              merknad: foerste ? TOMT_SPOR.foersteKrav('frist') : undefined,
             }
           : null}
   {lagtTil}
@@ -915,16 +946,8 @@
       aktiv={ventendePunkt === '33.4'}
       hjemmel={['33.4']}
     >
-      <p class="dempet">{varsel ? FRISTKRAV.varselAleneHjelp : FRISTKRAV.varselHjelp}</p>
-      {#if klarOver}
-        <dl class="klar-over">
-          <dt>{FRISTKRAV.klarOver}</dt>
-          <dd>
-            {dato(klarOver.dato)}
-            <span class="dempet">{FRISTKRAV.oppgittI(klarOver.brev)}</span>
-          </dd>
-        </dl>
-      {/if}
+      {#if varsel}<p class="dempet">{FRISTKRAV.varselAleneHjelp}</p>{/if}
+      {#if varsel || varselbrev}{@render datoene()}{/if}
       {#if varsel}
         {#if kanSende && kanRegistrere}
           <Valg
@@ -944,21 +967,6 @@
         {/if}
         {#if utenfor}{@render varselUtenfor()}{/if}
       {:else if varselbrev}
-        <p class="status">
-          {#if varseletRettet}
-            {RETTING.fast(
-              varseletRettet,
-              klarOver ? kalenderdager(klarOver.dato, varseletRettet.dato) : null
-            )}
-          {:else}
-            {FRISTKRAV.varseletSendt(
-              varselbrev,
-              klarOver
-                ? kalenderdager(klarOver.dato, varselbrev.sendt ?? varselbrev.registrert)
-                : null
-            )}
-          {/if}
-        </p>
         {#if kanRette && varselId}
           <Knapp variant="lenke" iFlukt onclick={() => onrett?.(varselId)}
             >{RETTING.egetBrevLenke}</Knapp
@@ -967,6 +975,7 @@
       {:else if utenfor}
         <p class="status">{FRISTKRAV.gittFoer}.</p>
         <p class="dempet">{FRISTKRAV.gittFoerHjelp}</p>
+        {@render datoene()}
         {@render varselUtenfor()}
         <div>
           <Knapp variant="lenke" iFlukt onclick={() => (v.utenfor = null)}
@@ -975,13 +984,14 @@
         </div>
       {:else}
         <p class="status">{FRISTKRAV.kravetErVarselet}</p>
+        {@render datoene()}
+        <p class="virkning">{KRAVSKJEMA.virkningVarselet}</p>
         <div>
           <Knapp variant="lenke" iFlukt onclick={() => (v.utenfor = tomKorrespondanse())}
             >{FRISTKRAV.gittFoer}</Knapp
           >
         </div>
       {/if}
-      {#if dagerEtterKlarOver}<p class="dempet">{dagerEtterKlarOver}</p>{/if}
     </Spoersmaal>
   {/if}
 
@@ -1020,21 +1030,14 @@
         aktiv={ventendePunkt === 'begrunnelse'}
         hjemmel={['33.5', '33.6.1']}
       >
-        <div class="dempet" id={id('begrunnelse-hjelp')}>
-          <p>{FRISTKRAV.begrunnelseHjelp}</p>
-          <ul class="hensyn">
-            {#each FRISTKRAV.hensyn as h (h)}<li>{h}</li>{/each}
-          </ul>
-          <p>{FRISTKRAV.fremdriftsplan}</p>
-        </div>
         <Tekstomraade
           id={id('begrunnelse')}
           merketAv={id('sp-begrunnelse')}
+          hjelp={FRISTKRAV.begrunnelseHjelp}
           rader={6}
           bind:verdi={v.begrunnelse}
           paakrevd
           feil={begrunnelseFeil}
-          foran={[id('begrunnelse-hjelp')]}
         />
       </Spoersmaal>{/if}
   {/if}
@@ -1159,7 +1162,6 @@
   }
   /* En virkning er ikke metadata (system.md, «Fire nivåer blekk»). */
   .under.virkning {
-    color: var(--ink-2);
     font-size: 14px;
   }
   /* Bredden på tabellen, ikke på skjermen: ved siden av støttekolonnen er den smalere enn
@@ -1218,30 +1220,13 @@
     padding-left: var(--spacing-4);
     border-left: 2px solid var(--rule-strong-color);
   }
-  .klar-over {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-1);
-  }
-  .klar-over dt {
-    font-size: 16px;
-    color: var(--ink);
-  }
-  .klar-over dd {
-    margin: 0;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-  .klar-over dd .dempet {
-    margin-left: var(--spacing-2);
-    font-weight: 400;
+  /* En virkning er ikke metadata (system.md, «Fire nivåer blekk»). */
+  .virkning {
+    color: var(--ink-2);
+    font-size: 14px;
   }
   .dempet {
     color: var(--ink-3);
     font-size: 14px;
-  }
-  .hensyn {
-    padding-left: var(--spacing-5);
-    list-style: disc;
   }
 </style>
