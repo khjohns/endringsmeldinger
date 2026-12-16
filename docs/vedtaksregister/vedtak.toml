@@ -22400,6 +22400,59 @@ tekst = '''
 Som A, med rettelsene oppdragsgiver gir per punkt.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "EO-U42"
+dato = 2026-12-15
+hvem = "oppdragsgiver"
+kilde = ["#3001"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 15.12 til oppdragsgiver som spørsmål 1 i [spørsmålsfila](../vedlegg/endringsordren-2026-12-15/sporsmal.md), under overskriften «Poster uten krav i en endringsordre som omfatter KOE-saker», med bakgrunnen, belegget, anbefalingen og det valget styrer der.'''
+valgt = "B"
+svar = '''
+Oppdragsgiver 15.12, ordrett: «Legger ved hele Astras svar, da jeg er enig i det den skriver». Svaret oppdragsgiver sluttet seg til, ordrett: «**1: B.**» Om svakheten ved B: «Svakheten Claude identifiserer ved B, ville jeg håndtert gjennom designet. Når byggherren legger til en selvstendig post i et spor med ubesvarte krav, kan skjemaet opplyse om det.» Det siste er design og føres som U-punkt i BF-06.'''
+forhold = [{ art = "endrer", vedtak = "eo-u39" }, { art = "presiserer", vedtak = "eo-u39" }, { art = "presiserer", vedtak = "ka-u67" }]
+folge = '''
+Endringen gjelder punkt 22 i EO-U39, og presiseringen punkt 23 og 35 og «Fullmakt og verdi» i beslutningsdelen. Andre setning i punkt 54 blir uten innhold. Opplysningen i skjemaet når byggherren legger til en post uten krav i et spor med ubesvarte krav, er design og føres i BF-06. Bygges i #2999 og #3000.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Regelen står. Byggherren gir utsagn om vederlag og frist uten krav bare i en endringsordre som ikke omfatter noen KOE-sak. Det som ikke følger av et krav, sendes da i en egen endringsordre, selv om endringen er den samme.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+anbefalt = true
+tekst = '''
+Byggherren kan gi et utsagn om vederlag eller frist som ikke svarer på et krav totalentreprenøren har sendt, også i en endringsordre som omfatter KOE-saker. Utsagnet viser ikke til en kravpost og binder byggherren som et tilbud etter punkt 27. Fullmakten regner utsagnet med verdien det har, i tillegg til utsagnene som svarer på krav, og til kravene endringsordren ikke svarer på. Er totalentreprenøren uenig i utsagnet, sender totalentreprenøren en ny KOE som viser til endringsordren og utsagnet, som når endringsordren ikke omfatter noen KOE-sak. Endrer punkt 22 i EO-U39. Presiserer punkt 23 og 35 i EO-U39, KA-U67 og «Fullmakt og verdi» i beslutningsdelen. Andre setning i punkt 54 blir uten innhold.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Som B, men bare når byggherren erklærer at utsagnet gjelder noe annet enn det totalentreprenøren har krevd i sakene endringsordren omfatter. Løsningen kontrollerer ikke erklæringen. Samme forhold til vedtakene som B.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U43"
+dato = 2026-12-15
+hvem = "oppdragsgiver"
+kilde = ["#3001"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 15.12 til oppdragsgiver som spørsmål 5 i [spørsmålsfila](../vedlegg/endringsordren-2026-12-15/sporsmal.md), som en mindre avgjørelse uten alternativer. Spørsmålet ordrett: «Skal justerte enhetspriser være en egen oppgjørsform byggherren kan velge i endringsordren?»'''
+valgt = "ja"
+svar = '''
+Oppdragsgiver 15.12, ordrett: «5: ja - se issue om dette også som gjelder mer generelt». Issuet er #2714, om byggherrens varsel og krav om justering av enhetsprisene etter punkt 34.3.2 og 34.3.3, som avvises i første versjon. Hvordan en endringsordre med justerte enhetspriser står til byggherrens varsel etter punkt 34.3.3, er ikke spurt om og hører til #2714.'''
+forhold = [{ art = "utvider", vedtak = "ov-u115" }]
+folge = '''
+Utvidelsen gjelder punkt 18 og 19 i OV-U115. Spørsmålet ble stilt uten forhold, og forholdet er satt da posten ble ført. Hvordan en endringsordre med justerte enhetspriser står til byggherrens varsel etter punkt 34.3.3, er ikke avgjort og hører til #2714. Bygges i #2999 og #3000.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "ja"
+tekst = '''
+Justerte enhetspriser er en egen oppgjørsform byggherren kan velge i endringsordren.'''
+
 [[gruppe]]
 tittel = "Sendte brev, regelendring og saker kjernen ikke forstår"
 etter = '''
@@ -36149,6 +36202,98 @@ tekst = '''
 «Et svar fra byggherren i en KOE-sak og endringsordren i en EO-sak …», som spørsmål 7. Svaret på vederlagskravet i forseringssaken og registreringen i en EO-sak krever da ikke to representanter.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "GFK-U35"
+dato = 2026-12-15
+hvem = "oppdragsgiver"
+kilde = ["#3001"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 15.12 til oppdragsgiver som spørsmål 2 i [spørsmålsfila](../vedlegg/endringsordren-2026-12-15/sporsmal.md), under overskriften «Anslag for regningsarbeid og enhetspriser som grunnlag for fullmakten», med bakgrunnen, belegget, anbefalingen og det valget styrer der.'''
+valgt = "B, med presisering"
+svar = '''
+Oppdragsgiver 15.12, ordrett: «Legger ved hele Astras svar, da jeg er enig i det den skriver». Svaret oppdragsgiver sluttet seg til, ordrett: «**2: B, med presisering.** Godkjenneren skal også bekrefte at anslaget er et forsvarlig grunnlag for beregningen av fullmakten. Anslaget bevares i godkjenningshistorikken. Kan kostnaden ikke anslås, kreves ubegrenset fullmakt. Byggherren kan aktivt hente totalentreprenørens overslag som utgangspunkt. Legg også frem om den samme regelen skal gjelde svar i KOE-saken.» Presiseringene i svaret oppdragsgiver sluttet seg til, ordrett: «Anslaget gjelder det enkelte utsagnet.» «Godkjenneren ser anslaget og bekrefter at det er et forsvarlig grunnlag for fullmaktsberegningen.» «Anslaget som ble godkjent, bevares i godkjenningshistorikken.» «Et endret anslag etter at brevet er lagt fram, krever ny godkjenning.» «Anslaget påvirker verken oppgjørsformen, den avtalte betalingen eller summen i endringsordreoversikten.» «En senere overskridelse får ingen automatisk virkning i løsningen.»'''
+forhold = [{ art = "endrer", vedtak = "eo-u39" }, { art = "presiserer", vedtak = "gfk-u34" }]
+folge = '''
+Endringen gjelder «Fullmakt og verdi» i beslutningsdelen i EO-U39, og presiseringen punkt 1 og E2 i GFK-U34. Regelen fraviker for vederlaget i en endringsordre det GFK-U3 forkastet for fristen. At byggherren henter totalentreprenørens overslag med en lenke, og at posten ikke har to beløpsfelt samtidig, er design og føres i BF-06. Bygges i #2999 og #3000.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Regelen står. Et utsagn som gjøres opp etter enhetspriser eller som regningsarbeid, har ikke et samlet beløp, og godkjenneren må ha ubegrenset fullmakt.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B som lagt fram"
+anbefalt = true
+tekst = '''
+Byggherren oppgir et anslag over 0 kr for hvert utsagn i en endringsordre som gjøres opp etter enhetspriser eller som regningsarbeid. Fullmakten regnes av anslaget. Godkjenneren ser anslaget og bekrefter at den har fullmakt til det. Anslaget står ikke i brevet, vises ikke for totalentreprenøren og teller ikke i summen etter MM-U38. Gir byggherren et overslag i brevet, er overslaget anslaget. Uten anslag må godkjenneren ha ubegrenset fullmakt. Løsningen gjør ingenting når avregningen senere går over anslaget. Endrer «Fullmakt og verdi» i beslutningsdelen i EO-U39. Presiserer punkt 1 og E2 i GFK-U34. Fraviker for vederlaget i en endringsordre det GFK-U3 forkastet for fristen.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B, med presisering"
+tekst = '''
+Byggherren oppgir et anslag over 0 kr for hvert utsagn i en endringsordre som gjøres opp etter enhetspriser eller som regningsarbeid. Fullmakten regnes av anslaget. Godkjenneren ser anslaget og bekrefter at den har fullmakt til det. Anslaget står ikke i brevet, vises ikke for totalentreprenøren og teller ikke i summen etter MM-U38. Gir byggherren et overslag i brevet, er overslaget anslaget. Uten anslag må godkjenneren ha ubegrenset fullmakt. Løsningen gjør ingenting når avregningen senere går over anslaget. Endrer «Fullmakt og verdi» i beslutningsdelen i EO-U39. Presiserer punkt 1 og E2 i GFK-U34. Fraviker for vederlaget i en endringsordre det GFK-U3 forkastet for fristen. Presiseringene i svaret: Godkjenneren skal også bekrefte at anslaget er et forsvarlig grunnlag for beregningen av fullmakten. Anslaget bevares i godkjenningshistorikken. Kan kostnaden ikke anslås, kreves ubegrenset fullmakt. Byggherren kan aktivt hente totalentreprenørens overslag som utgangspunkt. Anslaget gjelder det enkelte utsagnet. Godkjenneren ser anslaget og bekrefter at det er et forsvarlig grunnlag for fullmaktsberegningen. Anslaget som ble godkjent, bevares i godkjenningshistorikken. Et endret anslag etter at brevet er lagt fram, krever ny godkjenning. Anslaget påvirker verken oppgjørsformen, den avtalte betalingen eller summen i endringsordreoversikten. En senere overskridelse får ingen automatisk virkning i løsningen.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Fullmakten regnes av overslaget når byggherren gir et overslag i brevet. Ellers må godkjenneren ha ubegrenset fullmakt. Byggherren oppgir ikke et anslag som bare brukes til fullmakten, og må derfor gi totalentreprenøren et overslag for å unngå ubegrenset fullmakt. Endrer «Fullmakt og verdi» i beslutningsdelen i EO-U39. Presiserer punkt 1 og E2 i GFK-U34.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "GFK-U36"
+dato = 2026-12-15
+hvem = "oppdragsgiver"
+kilde = ["#3001"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 15.12 til oppdragsgiver som spørsmål 3 i [spørsmålsfila](../vedlegg/endringsordren-2026-12-15/sporsmal.md), under overskriften «Anslaget i byggherrens svar i KOE-saken», med bakgrunnen, belegget, anbefalingen og det valget styrer der.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 15.12, ordrett, til spørsmål 3, 4 og 5: «A, A, 5: ja - se issue om dette også som gjelder mer generelt». Svaret er A.'''
+forhold = [{ art = "utvider", vedtak = "gfk-u29" }, { art = "utvider", vedtak = "gfk-u34" }, { art = "bygger på", vedtak = "gfk-u35" }]
+folge = '''
+Utvidelsen gjelder punkt 2 i GFK-U29 og E2 i GFK-U34. Regelen i svar 2 er [GFK-U35](#gfk-u35). Berører svarskjemaet for vederlagskravet og godkjenningen i KOE-saken (#818).'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Regelen i svar 2, med presiseringene der, gjelder også byggherrens svar på et krav om vederlagsjustering i KOE-saken. Byggherren oppgir et anslag over 0 kr for hver kravpost der byggherren i første lag godtar eller selv mener oppgjør etter enhetspriser eller som regningsarbeid, og fullmakten regnes av anslaget. Godkjenneren ser anslaget og bekrefter at det er et forsvarlig grunnlag for beregningen av fullmakten. Anslaget står ikke i brevet og vises ikke for totalentreprenøren. Kan kostnaden ikke anslås, må godkjenneren ha ubegrenset fullmakt. Krever byggherren tilbud, eller godtas beregningsregelen bare subsidiært, gjelder regelen ikke. Utvider punkt 2 i GFK-U29 og E2 i GFK-U34 til svar i KOE-saken. I tråd med punkt 5 i OV-U115. Fraviker for vederlaget det GFK-U3 forkastet for fristen.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Regelen i svar 2 gjelder bare endringsordren. En kravpost der byggherren godtar eller mener oppgjør etter enhetspriser eller som regningsarbeid i KOE-saken, teller 0 kr for fullmakten, som i dag.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "GFK-U37"
+dato = 2026-12-16
+hvem = "oppdragsgiver"
+kilde = ["#3008"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 16.12 til oppdragsgiver som spørsmål 7 i [spørsmålsfila](../vedlegg/endringsordren-2026-12-15/sporsmal.md), under overskriften «Fradraget og fullmakten», med alternativene slik de står under «Rettet etter prøvingen mot vedtakene 16.12», og bakgrunnen, belegget og anbefalingen der.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 16.12, ordrett, til spørsmål 7, 6 og 8 i den rekkefølgen: «1A, 2A, 3 Ja». Svaret er A.'''
+forhold = [{ art = "presiserer", vedtak = "eo-u39" }, { art = "presiserer", vedtak = "eo-u42" }, { art = "presiserer", vedtak = "gfk-u35" }]
+folge = '''
+Presiseringen gjelder «Fullmakt og verdi» i beslutningsdelen i EO-U39. Om det samme skal gjelde byggherrens svar i KOE-saken, er ikke spurt om. Bygges i #2999 og #3000.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Et utsagn om vederlag i en endringsordre med et beløp under 0 kr, et fradrag for det som går ut av kontraktsarbeidet, teller 0 kr i verdien fullmakten regnes av. Et fradrag trenger ikke anslag etter GFK-U35. Et utsagn som erstatter et bestridt utsagn, verdsettes fortsatt med det samlede beløpet i tilbudet, og resten av «Fullmakt og verdi» står. Summen etter MM-U38 trekker fradraget fra. Presiserer «Fullmakt og verdi» i beslutningsdelen i EO-U39, EO-U42 og GFK-U35.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Verdien fullmakten regnes av etter «Fullmakt og verdi» i EO-U39, er summen med utsagn under 0 kr, et fradrag for det som går ut av kontraktsarbeidet, trukket fra, men ikke under 0 kr. Et fradrag etter enhetspriser eller som regningsarbeid teller 0 kr. Presiserer «Fullmakt og verdi» i beslutningsdelen i EO-U39, EO-U42 og GFK-U35.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Kontrakt, API og saksopprettelse"
 etter = '''
@@ -44789,4 +44934,58 @@ Med driftsskriptet, som partsnavnene, representantene og kopilisten i dag. Ingen
 navn = "B"
 tekst = '''
 Et skjema i visningen for prosjektadministratoren, med ny serverinngang. Større; eget issue.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "KA-U91"
+dato = 2026-12-15
+hvem = "oppdragsgiver"
+kilde = ["#3001"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 15.12 til oppdragsgiver som spørsmål 4 i [spørsmålsfila](../vedlegg/endringsordren-2026-12-15/sporsmal.md), under overskriften «Samling av kravposter med ulik krevd oppgjørsform», med bakgrunnen, belegget, anbefalingen og det valget styrer der.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 15.12, ordrett, til spørsmål 3, 4 og 5: «A, A, 5: ja - se issue om dette også som gjelder mer generelt». Svaret er A.'''
+forhold = [{ art = "presiserer", vedtak = "ka-u67" }, { art = "presiserer", vedtak = "eo-u39" }]
+folge = '''
+Presiseringen gjelder punkt 23 i EO-U39. Anslaget etter svar 2 er [GFK-U35](#gfk-u35). Bygges i #2999 og #3000.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Et utsagn i endringsordren kan gjelde kravposter med ulik krevd oppgjørsform. Utsagnet har én oppgjørsform, og den gjelder alle kravpostene utsagnet viser til. Vederlaget samles fortsatt per post av de tre: vederlagsjustering, særskilt vederlagsjustering og rigg og drift. Summen etter MM-U38 regner differanse bare for kravposter med samme oppgjørsform som utsagnet, og de andre telles for seg. Har utsagnet ikke et samlet beløp, gjelder anslaget etter svar 2. Presiserer KA-U67 og punkt 23 i EO-U39. I tråd med MM-U38.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Et utsagn i endringsordren kan bare gjelde kravposter med samme krevde oppgjørsform. Har kravpostene ulik oppgjørsform, gir byggherren ett utsagn for hver, eller lar en kravpost stå uten utsagn. Da gjelder kravet for fullmakten. Presiserer KA-U67.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "OV-U140"
+dato = 2026-12-16
+hvem = "oppdragsgiver"
+kilde = ["#3008"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt 16.12 til oppdragsgiver som spørsmål 6 i [spørsmålsfila](../vedlegg/endringsordren-2026-12-15/sporsmal.md), under overskriften «Første versjon og EO-saken», stilt på nytt 16.12 med alternativer, etter at spørsmålet 15.12 ikke ble besvart, og med bakgrunnen ordrett: «OV-U127 sier at første versjon dekker KOE-saken, og at endringsordre som egen sak avvises «til de er bygget». EO-saken bygges nå i #2999 og #3000, før den første reelle hendelsen.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 16.12, ordrett, til spørsmål 7, 6 og 8 i den rekkefølgen: «1A, 2A, 3 Ja». Svaret er A.'''
+forhold = [{ art = "presiserer", vedtak = "ov-u127" }]
+folge = '''
+Presiseringen gjelder punkt 1 og 2 i OV-U127, slik posten er lest da den ble ført. Setningen i [OV-U2](#ov-u2) om at endringsordre som egen sak føres utenfor løsningen i første versjon, gjelder etter punkt 2 i OV-U127 til EO-saken er bygget. Forsering etter punkt 33.8 avvises som før. Bygges i #2999 og #3000.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+OV-U127 presiseres: EO-saken hører til første versjon når den er bygget.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+OV-U127 står som den er. EO-saken bygges, men tas ikke i bruk i første versjon.'''
 forkastet = true

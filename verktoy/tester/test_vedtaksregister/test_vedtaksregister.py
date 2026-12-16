@@ -1970,13 +1970,13 @@ def test_en_importert_rad_uten_id_slaas_opp_paa_ankeret(oppslaget, register):
 
 
 def test_en_gjeldende_post_uten_tillegg_gir_bare_posten(oppslaget):
-    """Forventning 8 i #2727: KA-U67 gjelder og har ingen forhold fra andre poster."""
-    tekst, svar = _gjeldende(oppslaget, "KA-U67")
-    assert _etiketter(svar.maal) == ["KA-U67"]
+    """Forventning 8 i #2727: EO-U41 gjelder og har ingen forhold fra andre poster."""
+    tekst, svar = _gjeldende(oppslaget, "EO-U41")
+    assert _etiketter(svar.maal) == ["EO-U41"]
     assert (svar.vei, svar.tillegg, svar.nevnt, svar.falt_bort) == ([], [], [], [])
     assert [linje for linje in tekst.splitlines() if linje.startswith("#")] == [
-        "# KA-U67: gjeldende",
-        "## KA-U67",
+        "# EO-U41: gjeldende",
+        "## EO-U41",
     ]
 
 
