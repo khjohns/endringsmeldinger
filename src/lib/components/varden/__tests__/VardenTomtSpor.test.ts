@@ -86,16 +86,20 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
     const hodet = skjema
       .getByRole('heading', { level: 2, name: /^Krav om vederlagsjustering/ })
       .closest('header')!;
-    expect(hodet).toHaveTextContent('Dette er det første kravet om vederlagsjustering i saken.');
+    // #3017: hodet sier ikke at kravet er det første.
+    expect(hodet).not.toHaveTextContent('Dette er det første kravet');
     expect(
       skjema.queryByRole('heading', { name: 'Varsler om vederlagsjustering i saken' })
     ).toBeNull();
     const raden = within(skjema.getByRole('region', { name: 'Varslene' }).querySelector('li')!);
     expect(raden.getByText('Gis i dette brevet.')).toBeTruthy();
+    // #3017: virkningen står når varselet gis i brevet, også uten datoen for klar over forholdet.
+    expect(raden.getByText('Kravet tapes hvis varselet kommer for sent.')).toBeTruthy();
     // Lenken åpner skjemaet for varselet etter punkt 34.1.2, som registrering (#2010, #2430).
     await fireEvent.click(
       raden.getByRole('button', {
-        name: 'Legg til et varsel om vederlagsjustering som er sendt på annen måte',
+        name: 'Varselet er gitt før',
+        description: 'Varsel om vederlagsjustering',
       })
     );
     const varselet = within(await screen.findByRole('form'));
