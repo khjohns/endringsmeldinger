@@ -1366,6 +1366,13 @@ export const KOMMANDOENE: Lesbar[] = [
   ['Opprettelse', 'kommando', 'sakstittel', ['kommandoer/opprettelse.ts:opprettelse']],
   ['format/skjema.ts', 'skjema', 'objekt TEKST', ['kommandoer/opprettelse.ts']],
   ['format/format.ts', 'rad', 'FORMAT SAK_OPPRETTET', ['kommandoer/opprettelse.ts:opprettelse']],
+  // #2998: henvisningsraden, med det serveren stempler.
+  [
+    'Henvisningskontekst',
+    'kontekst',
+    'sakId versjon eventId tidspunkt aktoerId part teamId',
+    ['kommandoer/henvisning.ts'],
+  ],
   ['format/skjema.ts.TYPER', 'skjema', '*'],
   [
     'format/skjema.ts:feilI(s)',

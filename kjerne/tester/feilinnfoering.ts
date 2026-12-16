@@ -11061,6 +11061,29 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['gir samme utledning som før registeret'],
   },
+  {
+    id: 'F2998a',
+    feilklasse:
+      'utledningen hopper over en henvisning fra en annen sak, så KOE-saken leses uten virkningen (MM-U2, #2998)',
+    fil: 'kjerne/utledning/utled.ts',
+    endringer: [
+      [
+        `    if (h.art === 'henvisning') {
+      begrensninger.push({`,
+        `    if (h.art === 'henvisning') {
+      if (h.art) continue;
+      begrensninger.push({`,
+      ],
+    ],
+    mal: ['gjør KOE-saken ikke forstått'],
+  },
+  {
+    id: 'F2998b',
+    feilklasse: 'leseren godtar en henvisning til saken den står i (MM-U2, #2998)',
+    fil: 'kjerne/format/leser.ts',
+    endringer: [['if (h.data.fra_sak === h.sak_id)', 'if (h.data.fra_sak === null)']],
+    mal: ['blir ukjent med saken den står i'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

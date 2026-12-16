@@ -14,6 +14,9 @@ export const FORMATET: Lesbar[] = [
      SVAR UTSAGN`,
     ['format/leser.ts'],
   ],
+  // #2998: henvisningsraden og artene den kan ha.
+  ['format/format.ts', 'rad', 'HENVISNING_FRA_SAK', ['format/leser.ts:lesJournal']],
+  ['typer.ts', 'skjema', 'RELASJONSARTER', ['format/format.ts']],
   [
     'format/format.ts',
     'rad',

@@ -17,6 +17,26 @@ export const SAKSTYPENE = [KRAV_OM_ENDRINGSORDRE] as const;
 export type Sakstype = (typeof SAKSTYPENE)[number];
 
 /**
+ * Artene av relasjon en henvisningsrad kan ha (#2998). Arten leses fra saken raden står i, mot
+ * saken handlingen ble gjort i: `inngaar_i_endringsordre` er at saken inngår i endringsordren i
+ * den andre saken (EO-U39 punkt 6 og 7). Basen har samme liste i `koe.relasjonsart`.
+ */
+export const RELASJONSARTER = ['inngaar_i_endringsordre'] as const;
+export type Relasjonsart = (typeof RELASJONSARTER)[number];
+
+/**
+ * Henvisningsraden: en handling i en annen sak har virkning i denne (punkt 2 i anbefalingen
+ * 12.12 i #1423). Den er ikke et brev og ikke et utsagn fra parten.
+ */
+export interface Henvisning {
+  art: Relasjonsart;
+  /** Saken handlingen ble gjort i. */
+  fraSak: string;
+  /** Raden i den saken som ga henvisningen. */
+  fraHendelse: string;
+}
+
+/**
  * Sakens kode i kontrakten og løpenummeret for koden i prosjektet (LV-U44, LV-U46): koden
  * saken har, eller den sakens første brev fra løsningen gir den. Lagret i sakens metadata.
  */
@@ -654,6 +674,7 @@ export interface Journalrad {
 export type Domenehendelse =
   | { art: 'sak'; id: string; versjon: number; type: string; tittel: string; sakstype: Sakstype }
   | { art: 'dokument'; id: string; versjon: number; type: string; dokument: Dokument }
+  | { art: 'henvisning'; id: string; versjon: number; type: string; henvisning: Henvisning }
   | { art: 'ukjent'; id: string; versjon: number; type: string; grunn: string };
 
 /**

@@ -24,6 +24,7 @@ import {
   KRAV,
   OPPLYSNING,
   SAK_OPPRETTET,
+  HENVISNING_FRA_SAK,
   STANDPUNKT,
   TILLATTE_STANDPUNKTER,
   SVAR,
@@ -65,6 +66,7 @@ import type {
   Utsagn,
   Opplysning,
   Part,
+  Relasjonsart,
   Sakstype,
   Spor,
   Standpunkt,
@@ -1058,6 +1060,20 @@ export function lesJournal(journal: Journalrad[], format: number): Domenehendels
       }
       if (h.event_type === 'dokument_registrert')
         return { ...felles, art: 'dokument', dokument: lesDokument(h) };
+      if (h.event_type === 'henvisning_fra_sak') {
+        kontroller(h.data, HENVISNING_FRA_SAK, '$');
+        if (h.data.fra_sak === h.sak_id)
+          throw new Uforstaatt('henvisningen viser til saken den står i');
+        return {
+          ...felles,
+          art: 'henvisning',
+          henvisning: {
+            art: h.data.art as Relasjonsart,
+            fraSak: h.data.fra_sak as string,
+            fraHendelse: h.data.fra_hendelse as string,
+          },
+        };
+      }
       return ukjent(`ukjent hendelsestype ${h.event_type}`);
     } catch (feil) {
       if (feil instanceof Uforstaatt) return ukjent(feil.message);

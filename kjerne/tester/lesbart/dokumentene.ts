@@ -28,6 +28,14 @@ export const DOKUMENTENE: Lesbar[] = [
   // OV-U16: sporene et brev registrert som dokumentasjon hører til. Ingen regel leser dem (OV-U4).
   ['Dokument', 'relasjon', 'spor', ['format/leser.ts:dokumentasjonsbrev']],
   ['Domenehendelse', 'relasjon', 'art id versjon dokument grunn'],
+  // #2998: henvisningen fra en annen sak. KOE-saken kjenner ikke virkningen ennå (#2999).
+  ['Domenehendelse', 'relasjon', 'henvisning', ['utledning/utled.ts']],
+  [
+    'Henvisning',
+    'relasjon',
+    'art fraSak fraHendelse',
+    ['kommandoer/henvisning.ts', 'utledning/utled.ts'],
+  ],
   // MM-U2, #2079: tittelen fra opprettelsen, til sakslisten og saksbildet.
   ['Domenehendelse', 'utsagn', 'tittel', ['format/leser.ts:sakstittelen']],
   ['Krav', 'relasjon', 'id spor erstatter gjelder'],

@@ -35,6 +35,7 @@ import {
   vederlagsinnhold,
 } from '../spor/vederlag/format.ts';
 import {
+  RELASJONSARTER,
   SAKSTYPENE,
   SPOR,
   type Hjemmel,
@@ -66,7 +67,11 @@ export const FORMAT_MED_PARTSOPPLYSNINGER = 4;
  */
 export const LESERFORMAT = 4;
 
-export const HENDELSESTYPER = ['sak_opprettet', 'dokument_registrert'] as const;
+export const HENDELSESTYPER = [
+  'sak_opprettet',
+  'dokument_registrert',
+  'henvisning_fra_sak',
+] as const;
 
 /** Hjemmelen for rettidigheten i sporet: § 32.2 i forholdet, § 34.1.2 i vederlaget, § 33.4 i fristen. */
 export const HJEMMEL: Record<Spor, Hjemmel> = {
@@ -539,4 +544,10 @@ export const DOKUMENT: Skjema = objekt(
 export const SAK_OPPRETTET: Skjema = objekt(
   { sakstittel: TEKST, sakstype: { enum: [...SAKSTYPENE] } },
   ['sakstittel', 'sakstype']
+);
+
+/** Henvisningsraden (#2998): arten, saken handlingen ble gjort i og raden der. Ingen brevinnhold. */
+export const HENVISNING_FRA_SAK: Skjema = objekt(
+  { art: { enum: [...RELASJONSARTER] }, fra_sak: ID, fra_hendelse: ID },
+  ['art', 'fra_sak', 'fra_hendelse']
 );
