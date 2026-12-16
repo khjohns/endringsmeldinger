@@ -7,11 +7,6 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-# `az acr build` strømmer UTF-8-logg fra Linux-containeren (bl.a. `✓` fra Vite);
-# uten UTF-8 krasjer Python i Azure CLI på Windows med `UnicodeEncodeError` (cp1252).
-$env:PYTHONUTF8 = '1'
-$env:PYTHONIOENCODING = 'utf-8'
-[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 
 $tag = if ($env:BILDETAG) { $env:BILDETAG } else { 'start' }
 $register = $env:AZURE_CONTAINER_REGISTRY_NAME
@@ -33,7 +28,9 @@ function Bygg-Bilde([string]$Navn, [string]$Fil) {
     return
   }
   Write-Host "Bygger ${Navn}:${tag}."
-  az acr build --registry $register --image "${Navn}:${tag}" --file $Fil .
+  # `--no-logs` unngår at Azure CLI på Windows (`python.exe -I` + cp1252) krasjer med
+  # UnicodeEncodeError når Vite skriver ut `✓` i loggstrømmen; kommandoen venter fortsatt på bygget.
+  az acr build --registry $register --image "${Navn}:${tag}" --file $Fil --no-logs .
   if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
   }

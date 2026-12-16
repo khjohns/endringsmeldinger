@@ -43,9 +43,14 @@ Deretter gjøres disse tre stegene før første ordentlige utrulling:
    legger dem inn, trenger rollen «Key Vault Secrets Officer». Registrer også
    tilbakekallsadressen (`<APP_URL>/api/auth/catenda/callback`, og ev.
    `<APP_URL>/api/auth/entra/callback`) og sett `CATENDA_CLIENT_ID` i `azd env`.
-2. **Migrasjonene** anvendes med runneren i `server/migrering.ts`, som `dbo` (A8 og A9 i
-   #78). Det finnes ikke noe kommandolinjeverktøy for runneren ennå. Serveren starter ikke
-   mot en base som ikke er migrert.
+2. **Migrasjonene** anvendes med `server/migrer.ts` (`npm run migrer`, #2683), som `dbo`
+   (A8 og A9 i #78):
+
+   ```sh
+   KOE_MIGRERING_TILKOBLING="Server=tcp:<SQL_SERVER_FQDN>,1433;Database=koe;Authentication=Active Directory Integrated;Encrypt=true" npm run migrer
+   ```
+
+   Serveren starter ikke mot en base som ikke er migrert.
 3. **Brukeren til identiteten** i basen, som medlem av Entra-administratorgruppen
    (`MANAGED_IDENTITY_NAME` fra utdataene til `azd provision`):
 
@@ -69,22 +74,36 @@ Hooken før provisjoneringen bygger bildene i ACR med den nye taggen, og Bicep r
 en ny revisjon av Container App-en. `azd deploy` brukes ikke, fordi bildene og taggen
 står i `main.bicep`. `azd provision --preview` viser hva som endres.
 
-På Windows kjøres `infra/bygg-bilder.ps1` automatisk via `pwsh` (PowerShell 7). Uten `pwsh`
-kan bildene bygges manuelt med `az acr build` før `azd provision`:
+På Windows kjøres `infra/bygg-bilder.ps1` automatisk via `pwsh` (PowerShell 7). Skriptet
+bruker `az acr build --no-logs` fordi Azure CLI på Windows (`cp1252`) ellers krasjer når
+Vite skriver ut Unicode-tegn i loggstrømmen; kommandoen venter fortsatt til bygget er ferdig.
+Uten `pwsh` kan bildene bygges manuelt med `az acr build` før `azd provision`:
 
 ```powershell
-az acr build --registry <ACR_NAVN> --image "koe-web:<TAG>" --file Dockerfile .
-az acr build --registry <ACR_NAVN> --image "koe-server:<TAG>" --file Dockerfile.ts-serveren .
+az acr build --registry <ACR_NAVN> --image "koe-web:<TAG>" --file Dockerfile --no-logs .
+az acr build --registry <ACR_NAVN> --image "koe-server:<TAG>" --file Dockerfile.ts-serveren --no-logs .
 ```
 
-## Ikke prøvd ennå
+## Verifisert i testmiljøet og det som gjenstår
 
-`infra/main.bicep` er kontrollert mot Azure med `az bicep build` og `azd provision --preview`,
-men ressursene er ikke provisjonert og kjørt ende-til-ende ennå.
+Følgende er verifisert live mot `Endringsmeldinger_group` (`norwayeast`, med Azure SQL i
+`swedencentral`):
 
-- Verifisere `AZURE_CLIENT_ID` med `mssql` (`Authentication=Active Directory Integrated`)
-  mot brukertilordnet Managed Identity i Container Apps.
-- Verifisere om 10-sekunderspollingen i `server/jobber.ts` holder en `minReplicas: 1`-instans
-  i *idle*- eller *active*-takst i praksis.
-- Hvordan Catenda og Entra godtar standardadressen til Container App-en som
-  tilbakekallsadresse. Med eget domene settes `OFFENTLIG_ADRESSE`.
+- Full `azd provision` med `BILDETAG=start` og påfølgende utrulling med ekte commit-SHA via
+  `infra/bygg-bilder.ps1` på Windows.
+- `server/migrer.ts` med `Authentication=Active Directory Integrated` mot Azure SQL (både
+  førstegangs- og inkrementell migrering).
+- `AZURE_CLIENT_ID` + `mssql` (`Authentication=Active Directory Integrated`) fra Container
+  Apps mot Azure SQL som `id-koe-test-pjngq7` i `koe_runtime` (uten `dbo`).
+- Key Vault-referanser (`catenda-client-secret`, `webhook-secret-path`), to-container-poden
+  (`nginx` → `127.0.0.1:8090`), `/health` (`200`), `/` (`200`), `/api/auth/session` (`401`)
+  og bakgrunnsjobbløkka i `server/jobber.ts`.
+
+Gjenstår å verifisere:
+
+- Om 10-sekunderspollingen i `server/jobber.ts` holder en `minReplicas: 1`-instans i
+  *idle*- eller *active*-takst i praksis (kostnadsoppfølging).
+- Komplett Catenda OAuth-innlogging i nettleser og prosjektregistrering med
+  `server/registrering.ts` mot testbasen.
+- Eget domene og sertifikat (`OFFENTLIG_ADRESSE`, #2684) og eventuell nettverksisolering
+  (privat endepunkt / VNet, #78 C7 og #1008) før produksjon.
