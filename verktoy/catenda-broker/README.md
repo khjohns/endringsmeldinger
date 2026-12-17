@@ -53,8 +53,8 @@ Driftsskriptet `server/registrering.ts` setter opp typene og statusene i et topi
 - POST `/opencde/bcf/3.0/projects` bare når kroppen er et JSON-objekt med bare `name`, som
   begynner med prefikset, og `bimsync_project_id` lik testprosjektet i kanonisk form. Kroppen
   tolkes og sendes i kanonisk form, som ved en PUT på en topic.
-- POST og DELETE på `extensions/types`, og POST, PUT og DELETE på `extensions/statuses`, bare
-  på et annet board enn det faste. Før kallet slår brokeren opp boardet
+- GET på boardet, GET, POST og DELETE på `extensions/types` og GET, POST, PUT og DELETE på
+  `extensions/statuses` på et annet board enn det faste. Før kallet slår brokeren opp boardet
   (`GET /opencde/bcf/3.0/projects/{id}`) og sender bare når `name` begynner med prefikset og
   `bimsync_project_id` er testprosjektet. Det faste testboardet er delt, så skriving der avvises.
 
