@@ -164,7 +164,10 @@ try {
     .getByRole('textbox', { name: /Varselet om vederlagsjustering/ })
     .fill('Varselet etter § 34.1.2 kom for sent. Subsidiært godtas 60 000 kr.');
   // Beløpet viser til forutsetningene over oppgjørsformen, i samme lag (KA-U72).
-  const gjelderHvis = await page.locator('[id*="-form-"][id$="-forutsetninger"] li').allInnerTexts();
+  // Lista ligger bak ordet «Subsidiært» og leses også når den er lukket (#3024).
+  const gjelderHvis = (
+    await page.locator('[id*="-form-"][id$="-forutsetninger"] li').allTextContents()
+  ).map((t) => t.replace(/\s+/g, ' ').trim());
   console.log(`Oppgjørsformen og beløpet gjelder hvis:\n${gjelderHvis.map((t) => `- ${t}`).join('\n')}`);
   if (
     gjelderHvis.length !== FORUTSETNINGER.length ||

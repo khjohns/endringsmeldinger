@@ -209,6 +209,10 @@ export const SKJEMA = haerdet({
   svarPaaPost: (post: string) => `Svar på ${post}`,
   ferdig: 'Ferdig',
   gjelderHvis: 'Gjelder hvis',
+  subsidiaert: 'Subsidiært',
+  /** Under svaret som gjør svarene under subsidiære, med kravposten eller fristen når det bare gjelder én (#3024). */
+  svareneUnderSubsidiaere: (gjelder?: string | null) =>
+    gjelder ? `Svarene under om ${gjelder} er subsidiære.` : 'Svarene under er subsidiære.',
   standpunktetTilFormen: 'standpunktet ditt til oppgjørsformen',
   grunnen: (grunn: Subsidiaergrunn, brev: Brevref) =>
     grunn === 'avslaatt'
@@ -353,13 +357,6 @@ export const FRISTSVAR = haerdet({
   spesifisertITide: 'Spesifisert i tide',
   spesifisertForSent: 'Spesifisert for sent',
   dagerTittel: 'Fristforlengelse',
-  heleKravetTapt: (hjemmel: '33.4' | '33.6.2') =>
-    hjemmel === '33.4'
-      ? 'du gjør gjeldende at varselet etter punkt 33.4 kom for sent, og at kravet er tapt for alle fristene'
-      : 'du gjør gjeldende at svaret på forespørselen etter punkt 33.6.2 kom for sent, og at kravet er tapt for alle fristene',
-  heleKravetIkkeHindret:
-    'du legger ikke til grunn at fremdriften er hindret av forholdet, og ingen av fristene forlenges',
-  forHeleKravet: (linjer: string[]) => `For hele kravet. ${linjer.map((l) => `${l}.`).join(' ')}`,
   ettSvarPerFrist: 'Ett svar per frist. Åpne en frist for å svare på den.',
   godkjennAlle: 'Godkjenn dagene som krevd for alle fristene',
   teKrever: (n: number) => `Totalentreprenøren krever ${dager(n)}`,
