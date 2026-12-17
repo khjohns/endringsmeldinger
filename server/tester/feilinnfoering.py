@@ -998,7 +998,7 @@ FEILINNFOERINGER = [
      "for en sak som ikke er lagret, gir sakstypen koden"),
     ("S2996d", "serveren oppgir ikke sakstypen for en ny sak, så brevkontrollen får ingen kode (#2996)",
      "server/saker.ts",
-     "avh.nyId(), KRAV_OM_ENDRINGSORDRE)", "avh.nyId(), null)",
+     "avh.nyId(), sakstype)", "avh.nyId(), null)",
      "brevkontrollen leser nummeret sakens første brev vil få"),
     ("S2998a", "sakene en handling berører, låses med saken først, ikke i stigende sak_id (#2998)",
      "server/kommandoer.ts",
