@@ -6,12 +6,7 @@
   og avviser det den ikke godtar.
 -->
 <script lang="ts">
-  import {
-    DATOEN_GJELDER,
-    innholdIForholdet,
-    kategori,
-    oppgittDato,
-  } from '#kjerne/spor/forhold/format.ts';
+  import { innholdIForholdet, kategori, oppgittDato } from '#kjerne/spor/forhold/format.ts';
   import { standpunktet } from '#kjerne/frosset/byggeklosser.ts';
   import { blirEndringsordre, preklusjonPaaberopt } from '#kjerne/spor/forhold/frysing.ts';
   import { innsigelseneIForholdet } from '#lib/kjernesak/forholdssvar.ts';
