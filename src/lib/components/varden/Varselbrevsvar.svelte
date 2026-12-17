@@ -286,7 +286,7 @@
           {
             felt: `${v.id}-varsel`,
             post: null,
-            tekst: ubesvart(lag, 'varslet_i_tide') ? SKJEMA.manglerITide : null,
+            tekst: ubesvart(lag, 'varslet_i_tide') ? SKJEMA.varselvalget(v.hjemmel).mangler : null,
           },
           {
             felt: `${v.id}-justering`,
@@ -298,7 +298,9 @@
                 {
                   felt: `${v.id}-hovedvarsel`,
                   post: null,
-                  tekst: ubesvart(lag, 'hovedkrav_varslet_i_tide') ? SKJEMA.manglerITide : null,
+                  tekst: ubesvart(lag, 'hovedkrav_varslet_i_tide')
+                    ? SKJEMA.manglerUtenOpphold
+                    : null,
                 },
               ]
             : []),

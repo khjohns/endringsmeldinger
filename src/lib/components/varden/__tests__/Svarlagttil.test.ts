@@ -74,7 +74,11 @@ const radio = (navn: string | RegExp, i = 0) =>
   fireEvent.click(screen.getAllByRole('radio', { name: navn })[i]!);
 const leggTil = () =>
   fireEvent.click(screen.getAllByRole('button', { name: LEGG_TIL.leggTilSvaret })[0]!);
-const omVarselet = () => screen.queryAllByRole('group', { name: LEGG_TIL.svaretOmVarselet });
+// Valget om varselet i et svar lagt til har det tredje svaret om at svaret ikke sier noe om varselet.
+const omVarselet = () =>
+  screen
+    .queryAllByRole('group', { name: /^Ble det varslet/ })
+    .filter((g) => within(g).queryByRole('radio', { name: LEGG_TIL.tausOmVarselet }));
 
 /**
  * Godtar oppgjørsformen og justeringen i hver kravpost og åpner P2, der byggherrens innsigelse mot
@@ -119,8 +123,8 @@ describe('svaret lagt til der byggherrens innsigelse mot varselet står (U-7, D-
     expect(omVarselet()).toHaveLength(1);
     const valg = within(gruppe!).getAllByRole('radio');
     expect(valg.map((r) => r.closest('label')!.textContent)).toEqual([
-      expect.stringMatching(/Kom for sent\s*Som i brev 4/),
-      expect.stringContaining('Kom i tide'),
+      expect.stringMatching(/^\s*Ja\s*$/),
+      expect.stringMatching(/Nei, justeringen begrenses\s*Som i brev 4/),
       expect.stringContaining(LEGG_TIL.tausOmVarselet),
     ]);
     expect(valg.some((r) => (r as HTMLInputElement).checked)).toBe(false);
@@ -164,7 +168,7 @@ describe('svaret lagt til der byggherrens innsigelse mot varselet står (U-7, D-
       '2026-10-10'
     );
     await svarPaaPostene();
-    await radio(/^Kom for sent/);
+    await radio(/^Nei, /);
     await leggTil();
     await vi.waitFor(() => expect(lagtTil()).toBe(true));
     const poster = (sendt[0] as { svar: { vurderinger: { kravposter: object[] } }[] }).svar[0]!

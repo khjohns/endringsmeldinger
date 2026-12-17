@@ -9141,7 +9141,10 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'flervarselskjemaet etterspør ikke standpunktet til selve varselet (VS-U100)',
     fil: 'src/lib/components/varden/Varselbrevsvar.svelte',
     endringer: [
-      ["tekst: ubesvart(lag, 'varslet_i_tide') ? SKJEMA.manglerITide : null,", 'tekst: null,'],
+      [
+        "tekst: ubesvart(lag, 'varslet_i_tide') ? SKJEMA.varselvalget(v.hjemmel).mangler : null,",
+        'tekst: null,',
+      ],
     ],
     mal: [
       'bare standpunkt etter punkt 34.1.2 i svaret på punkt 34.4 gir beskjed om at varselet må besvares',

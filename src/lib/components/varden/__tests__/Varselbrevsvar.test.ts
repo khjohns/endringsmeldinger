@@ -105,12 +105,15 @@ it.each(['34.1.3', '34.4'] as const)(
         ],
       })
     );
-    await fireEvent.click(
-      raden(1).getByRole('radio', { name: 'Kom for sent etter punkt\u00a034.1.2' })
-    );
+    await fireEvent.click(raden(1).getByRole('radio', { name: 'Nei, kravet er tapt' }));
     await seBrevet();
     expect(sendt).toHaveLength(0);
-    const feil = screen.queryByRole('link', { name: 'Velg om varselet kom i tide.' });
+    const feil = screen.queryByRole('link', {
+      name:
+        hjemmel === '34.4'
+          ? 'Ta stilling til varselet.'
+          : 'Velg om varselet ble gitt uten ugrunnet opphold.',
+    });
     expect(feil).not.toBeNull();
     const felt = feil!.getAttribute('href')!.slice(1);
     expect(document.getElementById(felt)).toBeInTheDocument();
@@ -188,7 +191,7 @@ describe('svaret på varselet om justering av enhetsprisene i et brev med flere 
     const sendt = await svarskjemaet(
       iEttBrev({ hjemmel: '34.3.3', arbeid: GRAVING }, { hjemmel: '34.4', arbeid: FJERNVARME })
     );
-    await fireEvent.click(raden(1).getByRole('radio', { name: 'Kom i tide' }));
+    await fireEvent.click(raden(1).getByRole('radio', { name: 'Ja' }));
     await seBrevet();
     expect(sendt).toHaveLength(0);
     expect(
@@ -207,7 +210,9 @@ describe('svaret på varselet om justering av enhetsprisene i et brev med flere 
     );
     await fireEvent.click(raden(1).getByRole('radio', { name: 'Godtar justeringen' }));
     await seBrevet();
-    expect(screen.queryByRole('link', { name: 'Velg om varselet kom i tide.' })).toBeNull();
+    expect(
+      screen.queryByRole('link', { name: 'Velg om varselet ble gitt uten ugrunnet opphold.' })
+    ).toBeNull();
     expect(kommandoen(sendt[0]!).svar).toEqual([
       expect.objectContaining({ vurderinger: { godtar_justering: true } }),
     ]);

@@ -230,7 +230,7 @@
               tekst: varselUbesvart
                 ? hjemmel === '34.4'
                   ? VARSELSVARET.manglerInnsigelse
-                  : SKJEMA.manglerITide
+                  : SKJEMA.varselvalget(hjemmel).mangler
                 : lagenePaaVarselet?.utenInnsigelse
                   ? VARSELSVARET.utenInnsigelse
                   : null,
@@ -251,7 +251,7 @@
             {
               felt: 'hovedvarsel',
               post: null,
-              tekst: hovedvarselUbesvart ? SKJEMA.manglerITide : null,
+              tekst: hovedvarselUbesvart ? SKJEMA.manglerUtenOpphold : null,
             },
           ]
         : []),
