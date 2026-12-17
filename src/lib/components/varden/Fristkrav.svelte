@@ -946,9 +946,9 @@
       aktiv={ventendePunkt === '33.4'}
       hjemmel={['33.4']}
     >
-      {#if varsel}<p class="dempet">{FRISTKRAV.varselAleneHjelp}</p>{/if}
       {#if varsel || varselbrev}{@render datoene()}{/if}
       {#if varsel}
+        {#if !registreres}<p class="virkning">{KRAVSKJEMA.virkningVarselet}</p>{/if}
         {#if kanSende && kanRegistrere}
           <Valg
             navn={id('maate')}

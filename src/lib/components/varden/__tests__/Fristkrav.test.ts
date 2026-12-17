@@ -506,6 +506,34 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     expect(sendt[0]!.virkninger[0]).toMatch(/^Varselet etter punkt\u00a033\.4 sendes i dag/);
   });
 
+  it('varselet alene har radene og virkningen og ingen regeltekst, og et varsel som legges til, har ikke virkningen (#3044)', async () => {
+    const klarOver = skrevet([opprettet], 'TE', {
+      type: 'krav',
+      spor: 'forhold',
+      innhold: {
+        hovedkategori: 'svikt',
+        underkategori: 'grunnforhold',
+        klar_over_forholdet: '2026-10-01',
+      },
+      utdypning: 'Leire der rapporten sa fjell.',
+    });
+    await kravskjemaet(klarOver, [], [], FRISTTABELLEN, 'varsel');
+    const varselet = screen
+      .getByRole('heading', { name: 'Varselet om fristforlengelse' })
+      .closest('section')!;
+    expect(datorader()).toEqual([
+      'Klar over forholdet 1. oktober 2026 oppgitt i brev 1',
+      expect.stringMatching(/^Varsles /),
+      expect.stringMatching(/^Tid brukt \d+ kalenderdager$/),
+    ]);
+    expect(within(varselet).getByText('Kravet tapes hvis varselet kommer for sent.')).toBeVisible();
+    expect(varselet).not.toHaveTextContent(/punkt\s33\.6\.1|angi og begrunne/);
+    await fireEvent.click(
+      screen.getByRole('radio', { name: 'Legg til et varsel du har sendt før' })
+    );
+    expect(within(varselet).queryByText('Kravet tapes hvis varselet kommer for sent.')).toBeNull();
+  });
+
   it('et varsel som registreres, har stempelet «Utkast · ikke lagt til» i panelet, som ved tittelen, ikke «ikke sendt» (#2942 punkt 5)', async () => {
     await kravskjemaet(medGrunnlag, [], [], FRISTTABELLEN, 'varsel');
     expect(screen.getByText('Utkast · ikke sendt')).toBeInTheDocument();
