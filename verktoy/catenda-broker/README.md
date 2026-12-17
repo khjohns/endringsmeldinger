@@ -42,6 +42,22 @@ underveis sammenlignes, i den rekkefølgen brokeren dekoder: NFKC, prosentkoding
 tallentiteter, så tagger fra en «<» til neste «>». Det
 hindrer at en økt gir en annens topic prefikset og så sletter den.
 
+## Boardene, typene og statusene
+
+Driftsskriptet `server/registrering.ts` setter opp typene og statusene i et topic board
+(C18, #3050). Brokeren slipper gjennom:
+
+- GET på `extensions/types` og `extensions/statuses` på det faste testboardet
+- GET `/opencde/bcf/3.0/projects` bare med query `?bimsync_project_id=` lik testprosjektet i
+  kanonisk form, og ingen annen query eller `Bimsync-Params`
+- POST `/opencde/bcf/3.0/projects` bare når kroppen er et JSON-objekt med bare `name`, som
+  begynner med prefikset, og `bimsync_project_id` lik testprosjektet i kanonisk form. Kroppen
+  tolkes og sendes i kanonisk form, som ved en PUT på en topic.
+- POST og DELETE på `extensions/types`, og POST, PUT og DELETE på `extensions/statuses`, bare
+  på et annet board enn det faste. Før kallet slår brokeren opp boardet
+  (`GET /opencde/bcf/3.0/projects/{id}`) og sender bare når `name` begynner med prefikset og
+  `bimsync_project_id` er testprosjektet. Det faste testboardet er delt, så skriving der avvises.
+
 Mappen `CATENDA_MAPPE_ID` skal bare brukes av live-testene. En undermappe med prefiks
 rett under den kan slettes, og Catenda sletter da innholdet med.
 
@@ -61,6 +77,11 @@ rett under den kan slettes, og Catenda sletter da innholdet med.
   fanges: navngitte entiteter (`&kopf;`), ugyldige UTF-8-bytes blandet med gyldige i
   prosentkoding, en tagg med «>» i et attributt (`koe-<a title="x>y">livetest`), og former
   som bare oppstår når tagger fjernes før entiteter dekodes (`koe-&#60;live<b>test>`).
+- Catenda-API-et har ingen sletting av et board. Live-testen gjenbruker derfor ett board,
+  `koe-livetest-board`, og oppretter det bare når det mangler. En økt kan likevel opprette
+  boards med prefikset i testprosjektet, og de blir liggende.
+- Typene og statusene på et board med prefikset kontrolleres ikke mot prefiks. En økt kan
+  endre dem på en annen økts board med prefikset.
 - Oppslaget og slettingen er to kall. Flyttes et item ut av testmappen eller får en
   topic ny tittel mellom dem, slettes ressursen likevel.
 
