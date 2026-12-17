@@ -33,6 +33,9 @@ const MODULER = new Set(
     'kjernesak/kontekst.svelte',
     // NySak bruker samme transportutfall som en eksisterende sak (#2188). Ingen regel.
     'kjernesak/forsoek',
+    // Porten til kjernen for endringsordren (#3000, svar 3 17.12): forhåndsvisningen med
+    // `utstedelse`, sakskodene og andre saker i prosjektet. Ingen regel.
+    'kjernesak/endringsordre',
     // Lesingen av beløpsfeltet (OV-U58). Ingen regel.
     'utils/belop',
     // Prosjektet frontenden alt henter, med partsnavnene (#1398). Ingen regel.
