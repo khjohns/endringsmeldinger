@@ -9,7 +9,7 @@
   import { resolve } from '$app/paths';
   import { getSession } from '#lib/api/auth.ts';
   import { ApiError } from '#lib/api/client.ts';
-  import Solfarsymbol from '#lib/components/varden/Solfarsymbol.svelte';
+  import Terminomerke from '#lib/components/varden/Terminomerke.svelte';
 
   let utenSesjon = $state(false);
   const tilInnloggingen = $derived.by(() => {
@@ -30,17 +30,17 @@
 
 <div class="tema-varden side">
   <header class="topp">
-    <a class="merkenavn" href={resolve('/')}><Solfarsymbol storrelse={26} />Solfar</a>
+    <a class="merkenavn" href={resolve('/')}><Terminomerke /></a>
     <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- stien er løst over -->
     {#if utenSesjon}<a class="innlogging" href={tilInnloggingen}>Til innloggingen</a>{/if}
   </header>
 
   <main class="ark" aria-labelledby="om-varden-tittel">
     <div class="hode">
-      <h1 id="om-varden-tittel">Om Solfar</h1>
+      <h1 id="om-varden-tittel">Om Termino</h1>
       <p class="ingress">
-        I Solfar sender totalentreprenøren og byggherren varsler, krav og svar om endringer etter NS
-        8407. Her står det løsningen gjør med det dere sender og legger til.
+        I Termino sender totalentreprenøren og byggherren varsler, krav og svar om endringer etter
+        NS 8407. Her står det løsningen gjør med det dere sender og legger til.
       </p>
     </div>
 
@@ -85,7 +85,7 @@
       </p>
     </section>
 
-    <p class="fot"><a href={resolve('/')}>Til Solfar</a></p>
+    <p class="fot"><a href={resolve('/')}>Til Termino</a></p>
   </main>
 </div>
 
@@ -103,16 +103,12 @@
     align-items: center;
     column-gap: var(--spacing-4);
     border-bottom: 1px solid var(--rule-color);
+    min-height: 60px;
     background: var(--surface);
     padding: 0 var(--spacing-6);
   }
   .merkenavn {
-    gap: var(--spacing-2);
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: -0.025em;
     color: var(--brand);
-    text-decoration: none;
   }
   .innlogging {
     font-size: 14px;
@@ -122,9 +118,6 @@
   }
   .innlogging:hover {
     text-decoration-thickness: 2px;
-  }
-  .merkenavn:hover {
-    text-decoration: underline;
   }
   a {
     display: inline-flex;
@@ -185,6 +178,14 @@
   a:focus-visible {
     outline: 2px solid var(--control-focus);
     outline-offset: 2px;
+  }
+  @media (max-width: 600px) {
+    .topp {
+      min-height: 58px;
+    }
+    .merkenavn {
+      --terminomerke-hoyde: 24px;
+    }
   }
   @media (max-width: 640px) {
     .ark {

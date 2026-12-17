@@ -128,7 +128,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect([...parter.querySelectorAll('dt')].map((e) => e.textContent)).toEqual(['Byggherre']);
     expect(within(parter as HTMLElement).getByText('Byggherre AS')).toBeTruthy();
     expect(
-      within(screen.getByRole('navigation', { name: 'Solfar' })).getByText('Prosjekt A')
+      within(screen.getByRole('navigation', { name: 'Termino' })).getByText('Prosjekt A')
     ).toBeTruthy();
     expect(container.querySelector('.avsender')?.textContent).not.toContain('Prosjekt A');
     expect(screen.queryByRole('region', { name: 'Kontrakten' })).toBeNull();
@@ -213,7 +213,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     const raden = lenke.closest('.navrad')!;
     expect(within(raden as HTMLElement).getByRole('link', { name: /^Saker/ })).toBeTruthy();
     expect(
-      within(screen.getByRole('navigation', { name: 'Solfar' })).queryByRole('link', {
+      within(screen.getByRole('navigation', { name: 'Termino' })).queryByRole('link', {
         name: /Catenda/,
       })
     ).toBeNull();
@@ -255,7 +255,7 @@ describe('Varden med brukerforløpet BF-01', () => {
       tittel.compareDocumentPosition(lenker[0]) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
     expect(
-      within(screen.getByRole('navigation', { name: 'Solfar' })).queryByRole('link', {
+      within(screen.getByRole('navigation', { name: 'Termino' })).queryByRole('link', {
         name: /Catenda/,
       })
     ).toBeNull();
@@ -306,12 +306,12 @@ describe('Varden med brukerforløpet BF-01', () => {
       saksliste: '/demo',
       bruker: { name: 'Kari Nordmann' },
     });
-    return within(await screen.findByRole('navigation', { name: 'Solfar' }));
+    return within(await screen.findByRole('navigation', { name: 'Termino' }));
   };
 
   it('#2987: topplinja i saken er den fra sakslisten, med merket, prosjektet til prosjektvelgeren og brukermenyen, uten stien med «/» (issuet, resultat 1 og 2)', async () => {
     const topplinja = await aapneSaken('/');
-    expect(topplinja.getByRole('link', { name: 'Solfar' }).getAttribute('href')).toBe('/');
+    expect(topplinja.getByRole('link', { name: 'Termino' }).getAttribute('href')).toBe('/');
     expect(
       topplinja.getByRole('link', { name: 'Skolebygg Nord, bytt prosjekt' }).getAttribute('href')
     ).toBe('/');
@@ -325,7 +325,9 @@ describe('Varden med brukerforløpet BF-01', () => {
     const topplinja = await aapneSaken(null);
     expect(topplinja.getByText('Skolebygg Nord').closest('a')).toBeNull();
     expect(topplinja.queryByRole('link', { name: /bytt prosjekt/ })).toBeNull();
-    expect(topplinja.getAllByRole('link').map((l) => l.textContent?.trim())).toEqual(['Solfar']);
+    expect(topplinja.getAllByRole('link')).toEqual([
+      topplinja.getByRole('link', { name: 'Termino' }),
+    ]);
   });
 
   it('#2987: «Ny sak» har lenken «Saker» til sakslisten, som saken (oppdragsgiver 15.12 i issuet)', async () => {

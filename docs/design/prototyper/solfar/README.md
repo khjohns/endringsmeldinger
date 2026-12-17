@@ -10,4 +10,4 @@
 
 Prøv `innlogging.html#feil` for avbrutt innlogging. I `index.html` viser `#ny`, `#ett`, `#mange`, `#tom`, `#laster` og `#feil` ulike prosjektvalg. `#mange` har nok prosjekter til at søket vises, og har lange navn og rader uten beskrivelse og kontraktsforkortelse. `#saker-0` åpner sakslisten direkte. Sist åpnet prosjekt huskes lokalt. Utkast finnes bare til siden lastes på nytt. Saken og kravskjemaet er forenklede demonstrasjoner.
 
-[Merket](merke.svg) har samme geometri i navigasjonen, på steinen og i [faviconet](../../../../static/solfar.svg). Se #2688 for resten av navnebyttet.
+[Merket](merke.svg) har samme geometri i navigasjonen, på steinen og i det tidligere faviconet (`static/solfar.svg`, fjernet i #3048). Se #2688 for resten av navnebyttet.
