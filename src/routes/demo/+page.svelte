@@ -7,7 +7,7 @@
 
 <svelte:head><title>Brukerforløp — demo</title></svelte:head>
 
-<main class="tema-varden oversikt">
+<main class="termino oversikt">
   <div class="innhold">
     <p class="demomerke">{SAKEN.prototype}</p>
     <h1>Brukerforløp</h1>

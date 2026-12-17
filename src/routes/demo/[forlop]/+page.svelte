@@ -39,7 +39,7 @@
     />
   {/key}
 {:else}
-  <main class="tema-varden melding" role="alert">
+  <main class="termino melding" role="alert">
     <h1>Fant ikke forløpet</h1>
     <p>Forløpet eller kontrollpunktet finnes ikke.</p>
     <a href={resolve('/demo')}>Til brukerforløpene</a>
