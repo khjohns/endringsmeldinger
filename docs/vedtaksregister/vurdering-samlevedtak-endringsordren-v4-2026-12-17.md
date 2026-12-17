@@ -148,6 +148,14 @@ endrer i kjeden for OV-U6.
    Belegg: README-fila for registeret, «Forholdene», og OV-U92. Anbefaling: A. Postene beholder
    spørsmålet og svaret som bevis, og en henvisning til dem gjelder samlevedtaket. Styrer: vedtaks-PR-en.
 
+## Svaret
+
+Oppdragsgiver 17.12, ordrett: «1A 2A på samlevedtaket» (orkestratoren, ført i PR #3079). Spørsmålene
+over står slik de ble stilt.
+
+- **1: A.** B er forkastet.
+- **2: A.** B er forkastet. Utkastet til versjon 4 gjelder slik det står.
+
 ## Verifikasjon og grenser
 
 Lest, ikke kjørt: `--gjeldende`, `--kjede` og `--vis` for postene i tabellen, GFK-U34 med `--gjeldende`,
