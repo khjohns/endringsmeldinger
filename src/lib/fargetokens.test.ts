@@ -274,6 +274,13 @@ describe('Termino-tokenene i termino.css', () => {
     }
   });
 
+  it('gjeldende brev har Fjord i lys modus: 20 % av --fjord mot hvit flate (oppdragsgiver 17.12, #3085)', () => {
+    const [r, g, b] = farge(verdier.lys, '--fjord');
+    const blandet = over([r, g, b, 0.2], farge(verdier.lys, '--surface'));
+    const gjeldende = farge(verdier.lys, '--flate-gjeldende');
+    for (const i of [0, 1, 2]) expect(Math.abs(gjeldende[i] - blandet[i])).toBeLessThanOrEqual(1);
+  });
+
   it.each(['lys', 'mørk'] as const)(
     '%s skiller brev med en synlig linje mot begge naboflatene',
     (modus) => {

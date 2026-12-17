@@ -105,8 +105,9 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
     aldri ser ut som et sendt brev. Når utkastet vises til på oversikten, kan kortet ha
     `--draft-bg` i hodet (oppdragsgiver 17.11, #2163). Ellers er bare kjennetegnet `--gul`
     gult, og det står aldri som tekst eller eneste markør på en lys flate (profilguiden).
-  - `--symbol`, `--fjord`, `--salvie`, `--gul` og `--krem` er profilfargene uten fast rolle i
-    visningen. En rolle avtales før de tas i bruk.
+  - `--symbol`, `--salvie`, `--gul` og `--krem` er profilfargene uten fast rolle i
+    visningen. En rolle avtales før de tas i bruk. `--fjord` gir tonen for gjeldende brev i
+    brevtråden (se «Farge som betyr noe», #3085).
   - `--control-focus` er fokus og ingenting annet.
   - `--danger` er feil.
 - **Subsidiært får ingen farge.** Det skilles med tekst og form (#197).
@@ -333,7 +334,11 @@ sier, og står aldri alene. Før en ny farge prøves form og tekst (#1646).
   påberopelse, gjeldende svar og et varsel som står alene. Datolinja sier «gjeldende …».
   Brevnummeret står i fet skrift i primærfargen. Gjeldende brev har en egen tone
   (`--flate-gjeldende`) som skiller seg fra valgt flate, hover og innfelte flater med minst 1,15,
-  i lys og mørk modus (oppdragsgiver 13.12, #2912). Skillet på 1,15 måles også mellom linjen
+  i lys og mørk modus (oppdragsgiver 13.12, #2912). Tonen er Fjord: 20 % av `--fjord` mot hvit
+  i lys modus, og i mørk modus en like kjølig tone med samme lyshet som den grønne tonen hadde
+  (oppdragsgiver 17.12, #3085). Den er kjøligere enn grønnfargen ved omtrent samme kontrast, fordi flaten også ligger
+  på et avslag og ikke skal antyde et godt utfall
+  ([notatet](../docs/design/prototyper/brevtraaden-v4.md#hvorfor-fjord-ble-valgt)). Skillet på 1,15 måles også mellom linjen
   (`--brevskille`) og flatene på begge sider av den. Tekst og fokus prøves fortsatt
   mot selve brevflaten. Streken til venstre viser hvilket brev som er åpnet.
 
