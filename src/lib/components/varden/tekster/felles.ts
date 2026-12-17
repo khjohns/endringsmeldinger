@@ -93,14 +93,20 @@ export const OPPGITT: Record<OppgittDato['hva'], string> = haerdet({
   mottatt: 'Dokumentet mottatt',
 });
 
-const METODE: Record<Oppgjoersform, string> = haerdet({
-  tilbud: 'fast sum (punkt 34.2.1)',
-  enhetspriser: 'enhetspriser (punkt 34.3)',
-  regningsarbeid: 'regningsarbeid (punkt 34.4)',
+const FORMEN: Record<Oppgjoersform, readonly [navn: string, punkt: string]> = {
+  tilbud: ['fast sum', '34.2.1'],
+  enhetspriser: ['enhetspriser', '34.3'],
+  regningsarbeid: ['regningsarbeid', '34.4'],
+};
+const UKJENT_FORM = 'metoden totalentreprenøren oppgir';
+
+export const metodenavn = haerdet((m: unknown) => {
+  const f = FORMEN[m as Oppgjoersform];
+  return f ? `${f[0]} (punkt ${f[1]})` : UKJENT_FORM;
 });
 
-export const metodenavn = (m: unknown) =>
-  METODE[m as Oppgjoersform] ?? 'metoden totalentreprenøren oppgir';
+/** Oppgjørsformen uten henvisningen, i panelet og leselinjene (#3021). */
+export const formnavn = (m: unknown) => FORMEN[m as Oppgjoersform]?.[0] ?? UKJENT_FORM;
 
 /** Oppgjørsformen etter hjemmelen i standpunktet, som kjernen fører i `OPPGJOERSHJEMMEL`. */
 export const oppgjoersformEtter = (hjemmel: string): Oppgjoersform | undefined =>

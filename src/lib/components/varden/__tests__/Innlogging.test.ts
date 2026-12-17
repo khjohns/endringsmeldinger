@@ -1,11 +1,10 @@
 /**
- * Innloggingen med Catenda (#2965), med landskapet og ordmerket fra Solfar (#2688). Kildene er
+ * Innloggingen med Catenda (#2965), med landskapet og ordmerket fra Termino (#2688). Kildene er
  * issuet og prototypen `docs/design/prototyper/solfar/innlogging.html`.
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
-import { SOLFARSYMBOL } from '../solfarsymbol';
 
 const gaaTilInnlogging = vi.hoisted(() => vi.fn());
 const adresse = vi.hoisted(() => ({ url: new URL('http://localhost/login') }));
@@ -48,9 +47,9 @@ describe('innloggingen', () => {
     ).toBeInTheDocument();
     await fireEvent.click(screen.getByRole('button', { name: 'Logg inn med Catenda' }));
     expect(gaaTilInnlogging).toHaveBeenCalledWith('/p1/sak-1?spor=frist');
-    expect(screen.getByRole('link', { name: 'Om Solfar' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Om Termino' })).toHaveAttribute(
       'href',
-      '/om-solfar?return_to=%2Fp1%2Fsak-1%3Fspor%3Dfrist'
+      '/om-termino?return_to=%2Fp1%2Fsak-1%3Fspor%3Dfrist'
     );
   });
 
@@ -96,23 +95,21 @@ describe('innloggingen', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('#2965: hjelpen om kontotilgang åpnes i en dialog, og «Om Solfar» lenker til informasjonssiden', async () => {
+  it('#2965: hjelpen om kontotilgang åpnes i en dialog, og «Om Termino» lenker til informasjonssiden', async () => {
     aapne('/login');
     await fireEvent.click(screen.getByRole('button', { name: 'Trenger du hjelp?' }));
     const dialog = screen.getByRole('dialog', { name: 'Tilgang til prosjektet' });
     expect(dialog).toHaveTextContent(
       'Bruk kontoen som mottok invitasjonen til prosjektet i Catenda.'
     );
-    expect(screen.getByRole('link', { name: 'Om Solfar' })).toHaveAttribute('href', '/om-solfar');
+    expect(screen.getByRole('link', { name: 'Om Termino' })).toHaveAttribute('href', '/om-termino');
   });
 
-  it('#2688: siden har ordmerket alene, og symbolet på steinen i det dekorative landskapet har samme geometri som merket', () => {
+  it('#3048: siden har ordmerket «Termino», og landskapet er dekorativt uten det tidligere symbolet på steinen', () => {
     const { container } = aapne('/login');
-    expect(screen.getByText('Solfar')).toBeInTheDocument();
+    expect(screen.getByText('Termino')).toBeInTheDocument();
     const landskap = container.querySelector('svg[viewBox="0 0 400 310"]')!;
     expect(landskap).toHaveAttribute('aria-hidden', 'true');
-    const steinen = landskap.querySelector('g[transform="translate(86 142.2) scale(2.18)"]')!;
-    expect(steinen.querySelector('path')).toHaveAttribute('d', SOLFARSYMBOL.bue);
-    expect(steinen.querySelector('circle')).toHaveAttribute('r', String(SOLFARSYMBOL.sol.r));
+    expect(landskap.querySelector('g[transform="translate(86 142.2) scale(2.18)"]')).toBeNull();
   });
 });

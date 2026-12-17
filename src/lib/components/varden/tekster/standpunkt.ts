@@ -10,14 +10,17 @@ import {
 import type { Brevref, Brevinnholdet, Standpunktet } from '../lesing';
 import type { Innsigelsen } from '../svarlagene';
 import { innsigelsesordene, SKJEMA } from './svaret';
-import { brevref, metodenavn, oppgjoersformEtter } from './felles';
+import { brevref, formnavn, metodenavn, oppgjoersformEtter } from './felles';
 import { punkt, haerdet } from './format';
+
+/** Med «du» står utsagnet i panelet i svarskjemaet, uten henvisningen i parentes (#3021). */
+const henvisningen = (du: boolean, hjemmel: string) => (du ? '' : ` (punkt ${hjemmel})`);
 
 /** En grunn fra svaret på grunnlaget i brevet `brev`, som utsagn fra byggherren. */
 export const grunntekst = haerdet((grunn: Subsidiaergrunn, du: boolean, brev: Brevref) =>
   grunn === 'avslaatt'
     ? `${du ? 'Du' : 'Byggherren'} har avslått forholdet i ${brevref(brev)}`
-    : `${du ? 'Du' : 'Byggherren'} har gjort gjeldende i ${brevref(brev)} at varselet om forholdet kom for sent (punkt 32.2)`
+    : `${du ? 'Du' : 'Byggherren'} har gjort gjeldende i ${brevref(brev)} at varselet om forholdet kom for sent${henvisningen(du, '32.2')}`
 );
 
 /**
@@ -48,10 +51,10 @@ function kortStandpunkt(
       const verb = f === 'enhetspriser' || f === 'regningsarbeid' ? 'Godtar' : 'Godkjenner';
       return (
         (s.aksepterer
-          ? `${verb} ${metodenavn(f)}`
+          ? `${verb} ${formnavn(f)}`
           : s.oensket
-            ? `Mener ${metodenavn(s.oensket)}`
-            : `${verb} ikke ${metodenavn(f)}`) +
+            ? `Mener ${formnavn(s.oensket)}`
+            : `${verb} ikke ${formnavn(f)}`) +
         (s.kreverTilbud ? `, ${SKJEMA.kreverTilbudKort}` : '')
       );
     }
@@ -172,14 +175,18 @@ function standpunkttekstMedVanligeMellomrom(
           ? sier(verb, `${formen}${forPosten}`)
           : sier(verb, `ikke ${formen}${forPosten}`) +
             (s.oensket
-              ? `, og mener vederlaget skal justeres etter ${metodenavn(s.oensket)}`
-              : '')) + (s.kreverTilbud ? `, og krever et spesifisert tilbud (punkt 34.2.1)` : '')
+              ? `, og mener vederlaget skal justeres etter ${(du ? formnavn : metodenavn)(s.oensket)}`
+              : '')) +
+        (s.kreverTilbud ? `, og krever et spesifisert tilbud${henvisningen(du, '34.2.1')}` : '')
       );
     }
     case 'justering':
       return s.godtar
-        ? sier('godtar', `justeringen av enhetsprisene${forPosten} (punkt 34.3.2)`)
-        : sier('bestrider', `justeringen av enhetsprisene${forPosten} (punkt 34.3.2)`);
+        ? sier('godtar', `justeringen av enhetsprisene${forPosten}${henvisningen(du, '34.3.2')}`)
+        : sier(
+            'bestrider',
+            `justeringen av enhetsprisene${forPosten}${henvisningen(du, '34.3.2')}`
+          );
     case 'beloep': {
       const hva = s.saerskilt ? 'Særskilt vederlagsjustering' : `Vederlagsjustering${forPosten}`;
       const av = krevd !== undefined ? ` av ${kroner(krevd)}` : '';
@@ -198,8 +205,8 @@ function standpunkttekstMedVanligeMellomrom(
           );
     case 'spesifisering':
       return s.iTide
-        ? sier('godkjenner', `at kravet ble spesifisert i tide (punkt 33.6.1)`)
-        : sier('gjør', `gjeldende at kravet ble spesifisert for sent (punkt 33.6.1)`);
+        ? sier('godkjenner', `at kravet ble spesifisert i tide${henvisningen(du, '33.6.1')}`)
+        : sier('gjør', `gjeldende at kravet ble spesifisert for sent${henvisningen(du, '33.6.1')}`);
     case 'dager': {
       const hva = `Fristforlengelse${forPosten}`;
       if (s.resultat === 'avslaatt') return `${hva}: ${hvemLiten} avslår dagene`;

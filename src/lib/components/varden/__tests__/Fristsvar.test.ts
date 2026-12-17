@@ -329,9 +329,7 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
       { target: { value: '5' } }
     );
     // U-12, D-5: hovedlinjene og leselinjen har dagene byggherren måtte forstå per frist.
-    expect(
-      screen.getByText(/spesifisert for sent \(punkt 33\.6\.1\): 15 dager for 5 Mekanisk/)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/spesifisert for sent: 15 dager for 5 Mekanisk/)).toBeInTheDocument();
     expect(screen.getByText(/15 dager du måtte forstå/)).toBeInTheDocument();
     expect(
       screen.getByRole('group', {

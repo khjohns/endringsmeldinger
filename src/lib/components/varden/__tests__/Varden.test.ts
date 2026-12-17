@@ -77,8 +77,11 @@ describe('Varden med brukerforløpet BF-01', () => {
     // #2359 punkt 3: navnet på posten er det samme før og etter brevet, uten brevets nummer (svar A
     // i #2719). LV-U78: hver kravpost har sitt eget punkt, med betegnelsen og beskrivelsen i
     // overskriften.
-    expect(panel.getByText(/^P1 Peling \(punkt.34\.1\.\d\)$/)).toBeVisible();
-    expect(panel.getByText(/^P2 Utgraving \(punkt.34\.1\.\d\)$/)).toBeVisible();
+    // Henvisningen står dempet ved punktet, ikke i parentes i navnet (#3021).
+    for (const navn of ['P1 Peling', 'P2 Utgraving']) {
+      expect(panel.getByText(navn)).toBeVisible();
+      expect(panel.getByText(navn).nextElementSibling?.textContent).toMatch(/^pkt\.\s34\.1\.\d$/);
+    }
     // WCAG 1.3.1: postene i lista (h4) står under en overskrift for gruppen.
     expect(screen.getByRole('heading', { level: 3, name: 'Kravpostene' })).toBeVisible();
     await svarNeiUtenfor();
@@ -148,7 +151,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(vist.join(' ')).toMatch(/Byggherren gjør gjeldende at varselet om vederlagsjustering/);
     expect(vist).toContain(BEGRUNNELSE);
     // MM-U34 punkt 26: skjemaet sier ikke at BH er bundet av svaret eller at det ikke kan revideres.
-    // OV-U81 og #1443: hvordan løsningen virker, står på siden «Om Solfar», ikke ved feltene.
+    // OV-U81 og #1443: hvordan løsningen virker, står på siden «Om Termino», ikke ved feltene.
     expect(document.body.textContent).not.toMatch(/tolkes ikke|vurderes ikke/);
     expect(document.body.textContent).not.toMatch(/er bundet av svaret|kan ikke revideres/);
     expect(document.body.textContent).not.toMatch(/\bKA-U\d/);

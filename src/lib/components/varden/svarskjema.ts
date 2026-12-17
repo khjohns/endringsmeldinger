@@ -196,10 +196,14 @@ export const SVAR_OM_VARSELET: { verdi: boolean; tekst: string }[] = [
   { verdi: false, tekst: SKJEMA.neiKravetTapt },
 ];
 
-/** Henvisningen til NS 8407 står dempet ved overskriften, ikke i den (#3016, OV-U75). */
+/**
+ * Henvisningen til NS 8407 står dempet ved overskriften, ikke i den (#3016, OV-U75), også i
+ * panelet, der kravposten kan stå etter henvisningen («… (punkt 34.1.2) · P2» og
+ * «… (punkt 34.4): Regningsarbeid …», #3021).
+ */
 export const medHenvisningen = (tittel: string) => {
-  const m = tittel.match(/^(.*?)\s*\(punkt\s+([^)]+)\)$/u);
-  return m ? { tittel: m[1], hjemmel: [m[2]] } : { tittel, hjemmel: undefined };
+  const m = tittel.match(/^(.*?)\s*\(punkt\s+([^)]+)\)((?: · |: ).*)?$/u);
+  return m ? { tittel: m[1] + (m[3] ?? ''), hjemmel: [m[2]] } : { tittel, hjemmel: undefined };
 };
 
 export const begrunnelserForTemaene = (

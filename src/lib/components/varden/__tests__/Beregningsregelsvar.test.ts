@@ -140,7 +140,7 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     // «Ferdig» åpner P2, den neste ubesvarte posten (#2862); P1 står som en besvart leselinje.
     expect(
       screen.getByRole('button', { name: 'Endre svaret på P1' }).closest('li')!.textContent
-    ).toContain('Mener enhetspriser (punkt\u00a034.3), krever spesifisert tilbud');
+    ).toContain('Mener enhetspriser, krever spesifisert tilbud');
     await fireEvent.click(radio(/^Enhetspriser, krevd/));
     // To svar står som knapperad (#3016).
     expect(kravpostvarselet('Ja')!.closest('.spor')).not.toBeNull();
