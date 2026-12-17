@@ -152,7 +152,7 @@ export function brudd(verdier: Record<Modus, Record<string, string>>): string[] 
       prov(modus, '--control-focus', bg, 3);
     }
     prov(modus, '--draft', '--draft-bg', 4.5);
-    prov(modus, '--danger', '--danger-bg', 4.5);
+    prov(modus, '--danger', '--danger-bg', 4.5, '--surface');
     for (const bg of ['--brand', '--brand-hover', '--brand-active'])
       prov(modus, '--on-brand', bg, 4.5);
     for (const bg of ['--surface', '--surface-inset']) prov(modus, '--control-border-color', bg, 3);
@@ -403,5 +403,7 @@ describe('kontrollene i vaktene', () => {
     expect(funn).toContain('mørk: --brand på --flate-gjeldende (1.00)');
     expect(funn).toContain('mørk: --on-brand på --brand (1.11)');
     expect(verdier.lys['--on-brand']).toBe('#ffffff');
+    // Svart på en svart flate med 10 % alfa over hvitt holder kravet, fordi flaten legges over --surface.
+    expect(funn.filter((f) => f.includes('--danger på'))).toEqual([]);
   });
 });
