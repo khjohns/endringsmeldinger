@@ -1,5 +1,4 @@
 import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
-import { KRAVTITTEL } from '#kjerne/frosset/brevtittel.ts';
 import { kalenderdag } from '#kjerne/format/leser.ts';
 import { KORRESPONDANSETYPEN } from '#kjerne/frosset/tekst.ts';
 import type { Part, Sendemaate, Spor } from '#kjerne/typer.ts';
@@ -177,22 +176,21 @@ const hva = (b: Pick<Brevet, 'art' | 'avsender' | 'beskrivelse' | 'brevtittel' |
     : (b.traadtittel ?? b.brevtittel ?? 'Brev');
 
 /**
- * Tittelen i tråden. En ny kravversjon i vederlaget eller fristen heter «Oppdatert krav om …»,
- * etter mønsteret «Oppdatert påberopelse» i språkfila (#3088). Brevet selv beholder tittelen det
- * ble sendt med (MM-U50), og et brev med en annen tittel, som partens egen, står som det er.
+ * Tittelen i tråden. En ny kravversjon med samme tittel som kravet den følger opp, heter
+ * «Oppdatert krav om …», etter mønsteret «Oppdatert påberopelse» i språkfila (#3088). Brevet selv
+ * beholder tittelen det ble sendt med (MM-U50).
  */
 const traadtittel = (
-  b: Pick<Brevet, 'art' | 'avsender' | 'beskrivelse' | 'brevtittel' | 'traadtittel' | 'spor'>,
-  nye: ReadonlySet<Spor> | undefined
+  b: Pick<Brevet, 'art' | 'avsender' | 'beskrivelse' | 'brevtittel' | 'traadtittel'>,
+  eldre: readonly (
+    | Pick<Brevet, 'art' | 'avsender' | 'beskrivelse' | 'brevtittel' | 'traadtittel'>
+    | undefined
+  )[] = []
 ) => {
-  const [s] = b.spor;
-  return b.art === 'krav' &&
-    s &&
-    b.spor.length === 1 &&
-    nye?.has(s) &&
-    b.traadtittel === KRAVTITTEL[s]
-    ? `Oppdatert ${KRAVTITTEL[s].charAt(0).toLowerCase()}${KRAVTITTEL[s].slice(1)}`
-    : hva(b);
+  const tittel = hva(b);
+  return b.art === 'krav' && eldre.some((e) => e && hva(e) === tittel)
+    ? `Oppdatert ${tittel.charAt(0).toLowerCase()}${tittel.slice(1)}`
+    : tittel;
 };
 
 export const TRAADEN = {

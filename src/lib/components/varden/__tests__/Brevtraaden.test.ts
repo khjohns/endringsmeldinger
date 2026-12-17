@@ -849,6 +849,15 @@ describe('form og lesing (#3088)', () => {
     expect(tittel(k1)).toBe('Krav om fristforlengelse');
   });
 
+  it('kontrollsak: en ny kravversjon med en annen tittel enn kravet den følger opp, beholder tittelen', async () => {
+    const { k1, k2, props } = await toKravversjoner();
+    const brev = props.brev.map((b) =>
+      b.id === k1 ? { ...b, traadtittel: 'Krav om tillegg' } : b
+    );
+    render(Brevtraad, { ...props, brev, spor: 'frist' });
+    expect(tittel(k2)).toBe('Krav om fristforlengelse');
+  });
+
   it('et søketreff i tittelen markeres i tittelen, uten utdragslinje, og søket finner den nye tittelen', async () => {
     const { k1, k2, props } = await toKravversjoner();
     render(Brevtraad, { ...props, spor: 'frist' });

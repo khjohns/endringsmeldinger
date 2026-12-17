@@ -159,7 +159,11 @@
   const MELLOMROM = ' ';
   const brevMedId = $derived(new Map(brev.map((b) => [b.id, b])));
   const nyeKrav = $derived(nyeKravversjoner(deler));
-  const tittelen = (b: Brevet) => TRAADEN.traadtittel(b, nyeKrav.get(b.id));
+  const tittelen = (b: Brevet) =>
+    TRAADEN.traadtittel(
+      b,
+      (nyeKrav.get(b.id) ?? []).map((id) => brevMedId.get(id))
+    );
   let soekAapent = $state(false);
   let soek = $state('');
   let treffIndeks = $state(0);
@@ -786,7 +790,7 @@
     height: calc(var(--symbol-topp) - 5px);
   }
   .brevrad:not(:last-child)::after {
-    top: calc(var(--symbol-topp) + 37px);
+    top: calc(var(--symbol-topp) + 32px + 5px);
     bottom: 0;
   }
   .brevrad:first-child {

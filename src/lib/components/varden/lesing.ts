@@ -378,17 +378,17 @@ export function ulesteBrev(
 export type Flate = 'enige' | 'gjeldende' | null;
 
 /**
- * Sporene der brevet har en ny kravversjon: et eldre krav i sporet er oppdatert i brevet
- * (`oppdatertI` i kjernens `brevtraaden`).
+ * Brevene med kravversjonen en ny kravversjon i vederlaget eller fristen følger opp, per brev med
+ * den nye (`oppdatertI` i kjernens `brevtraaden`).
  */
 export function nyeKravversjoner(
   deler: ReadonlyMap<string, readonly BrevetISporet[]>
-): Map<string, Set<Spor>> {
-  const ut = new Map<string, Set<Spor>>();
-  for (const delene of deler.values())
+): Map<string, string[]> {
+  const ut = new Map<string, string[]>();
+  for (const [id, delene] of deler)
     for (const d of delene)
       if (d.art === 'krav' && d.oppdatertI && d.spor !== 'forhold')
-        ut.set(d.oppdatertI, new Set([...(ut.get(d.oppdatertI) ?? []), d.spor]));
+        ut.set(d.oppdatertI, [...(ut.get(d.oppdatertI) ?? []), id]);
   return ut;
 }
 
