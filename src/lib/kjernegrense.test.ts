@@ -148,7 +148,11 @@ export function utenforNettleseren(start: string[], les: Leser): string[] {
 }
 
 /** Kjernemodulene appen kan importere verdier fra uten å stå i lista (#2822). */
-const INNGANGER = ['kjerne/utledning/visning.ts', 'kjerne/typer.ts'].map((m) => join(ROT, m));
+const INNGANGER = [
+  'kjerne/utledning/visning.ts',
+  'kjerne/typer.ts',
+  'kjerne/innganger/endringsordre.ts',
+].map((m) => join(ROT, m));
 const UNNTAK = join(SRC, 'lib', 'kjernegrense.unntak.txt');
 
 /** Hvor mange ganger hver spesifikator står i `import type` eller `export type … from`. */
