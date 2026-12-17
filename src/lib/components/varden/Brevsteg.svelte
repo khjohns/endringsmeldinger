@@ -65,12 +65,12 @@
     background: none;
     color: inherit;
     font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
     cursor: pointer;
   }
   button:hover {
     color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: 3px;
   }
   button:focus-visible {
     outline: 2px solid var(--control-focus);
