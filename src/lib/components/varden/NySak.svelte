@@ -2,8 +2,8 @@
   Skjemaet for ny sak (BF-05, #1481): TE velger forholdet, skriver tittelen og beskrivelsen,
   oppgir datoen og kontrollerer brevet før det sendes. Saken finnes først når påberopelsen
   er sendt (KT-U11), så skjemaet sender gjennom grensen `send` og ikke gjennom en sak.
-  Feilene står ved feltet før brevkontrollen (F-4, MM-U32). «Se brevet før sending» står i
-  panelet til høyre, som i de andre skjemaene i Varden (F-1). Skjemaet tilbyr ikke varselet
+  Feilene står ved feltet før brevkontrollen (F-4, MM-U32). «Se brevet før sending» står
+  nederst i skjemaet, som i de andre skjemaene i Varden (#3065). Skjemaet tilbyr ikke varselet
   som alt er sendt (U6 i handlingsregisteret, #1488).
   Vedleggene lastes opp før saken finnes og bindes av påberopelsen (#1037).
   Med `saken` er det skjemaet for den første påberopelsen i en sak som finnes, som en sak fra en
@@ -45,6 +45,7 @@
   import Manglene from './Manglene.svelte';
   import { SMAL, medietreff } from './medie.svelte';
   import Panelramme from './Panelramme.svelte';
+  import Skjemafot from './Skjemafot.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
   import { ChevronDown } from 'lucide-svelte';
   import { untrack } from 'svelte';
@@ -427,7 +428,7 @@
 {:else}
   <Arbeidsflate>
     {#snippet hoved()}
-      {#if smal.treff}<Skjemasteg />{/if}
+      {#if smal.treff}<Skjemasteg onkontroll={seBrevet} />{/if}
       <Utkastkort
         id={id('utkast')}
         {...hode}
@@ -590,26 +591,29 @@
 
           {@render tillegg?.felt(forhold)}
           {#if feil.kjernen}<p class="feil" id={id('kjernen')}>{feil.kjernen}</p>{/if}
-
-          <div class="handlinger">
-            <Forkastutkast
-              knapp={NYSAK.avbryt}
-              tittel={saken ? NYSAK.iSaken.forkastTittel : NYSAK.forkastTittel}
-              tekst={saken ? NYSAK.iSaken.forkastTekst : NYSAK.forkastTekst}
-              onforkast={onavbrutt}
-            />
-          </div>
         </div>
+        <Skjemafot>
+          {#snippet knapp()}
+            <Knapp variant="primaer" onclick={seBrevet}>{NYSAK.seBrevet}</Knapp>
+          {/snippet}
+          {#snippet etter()}
+            {#if tillegg}<p class="sendes-til">Brukerprøve · Ingenting sendes eller lagres.</p>{/if}
+          {/snippet}
+          <Forkastutkast
+            tittel={saken ? NYSAK.iSaken.forkastTittel : NYSAK.forkastTittel}
+            tekst={saken ? NYSAK.iSaken.forkastTekst : NYSAK.forkastTekst}
+            onforkast={onavbrutt}
+          />
+        </Skjemafot>
       </Utkastkort>
     {/snippet}
     {#snippet hoeyre()}
-      <Panelramme bind:element={panel} fast stegene>
+      <Panelramme bind:element={panel} fast stegene onkontroll={seBrevet}>
         <Hovedlinjer
           tittel={NYSAK.panel}
           tom={NYSAK.panelTom}
           linjer={tillegg ? [...linjer, ...tillegg.linjer] : linjer}
           alternativer={false}
-          handling={sendeknapp}
         />
       </Panelramme>
       <div
@@ -624,23 +628,12 @@
   </Arbeidsflate>
 {/if}
 
-{#snippet sendeknapp()}
-  <Knapp variant="primaer" onclick={seBrevet}>{NYSAK.seBrevet}</Knapp>
-  <p class="sendes-til">
-    {tillegg
-      ? 'Brukerprøve · Ingenting sendes eller lagres.'
-      : saken
-        ? NYSAK.iSaken.sendesTil
-        : NYSAK.sendesTil}
-  </p>
-{/snippet}
-
 <style>
   /* Skjemaet står i utkastkortet, som i de andre skjemaene (svaret på S-4 i BF-10). */
   .nysak {
     display: grid;
     gap: var(--spacing-6);
-    padding: var(--spacing-6) 0 var(--spacing-4);
+    padding: var(--spacing-6) 0;
   }
   .felt {
     display: grid;
@@ -787,11 +780,5 @@
     display: grid;
     gap: var(--spacing-2);
     margin-top: var(--spacing-2);
-  }
-  .handlinger {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-3);
-    align-items: center;
   }
 </style>

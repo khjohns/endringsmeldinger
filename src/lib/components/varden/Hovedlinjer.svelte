@@ -6,7 +6,6 @@
   `Kravpunkter` (#2947).
 -->
 <script lang="ts">
-  import type { Snippet } from 'svelte';
   import type { Skjemalinje } from './svarskjema';
   import Standpunktlinje from './Standpunktlinje.svelte';
   import { HOVEDLINJER } from './tekster';
@@ -14,15 +13,12 @@
   let {
     linjer,
     alternativer,
-    handling,
     tittel = HOVEDLINJER.tittel,
     tom = HOVEDLINJER.tom,
   }: {
     linjer: readonly Skjemalinje[];
     /** Svaret har beløp i mer enn ett lag. */
     alternativer: boolean;
-    /** Primærhandlingen. Uten den har panelet ingen bunn. */
-    handling?: Snippet;
     tittel?: string;
     /** Teksten før det finnes en linje. */
     tom?: string;
@@ -46,7 +42,6 @@
       <p class="merknad">{tom}</p>
     {/if}
   </div>
-  {#if handling}<div class="bunn">{@render handling()}</div>{/if}
 </section>
 
 <style>
@@ -82,12 +77,5 @@
     color: var(--ink-3);
     font-size: 14px;
     margin-top: var(--spacing-2);
-  }
-  .bunn {
-    padding: var(--spacing-4) 0 0;
-    border-top: var(--rule);
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-3);
   }
 </style>

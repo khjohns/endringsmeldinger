@@ -27,6 +27,7 @@
   import Manglene from './Manglene.svelte';
   import Panelramme from './Panelramme.svelte';
   import Sendeknapp from './Sendeknapp.svelte';
+  import Skjemafot from './Skjemafot.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
   import Utkastkort from './Utkastkort.svelte';
   import { LEGG_TIL, SKJEMA, brevtittel, dato, type Gjelderlinje } from './tekster';
@@ -131,6 +132,10 @@
   />
 {/snippet}
 
+{#snippet sendeknapp()}
+  <Sendeknapp {flyt} onclick={knapp!.onclick} opptatt={knapp!.opptatt}>{knapp!.tekst}</Sendeknapp>
+{/snippet}
+
 {#snippet lukk()}
   <Knapp variant="lenke" kompakt onclick={lukkBrevet}>{SKJEMA.lukkBrevet}</Knapp>
 {/snippet}
@@ -186,16 +191,9 @@
           />
         {/if}
         {@render children()}
-        <div class="skjemafot">
-          {#if knapp}
-            <div class="handling">
-              <Sendeknapp {flyt} onclick={knapp.onclick} opptatt={knapp.opptatt}
-                >{knapp.tekst}</Sendeknapp
-              >
-            </div>
-          {/if}
+        <Skjemafot knapp={knapp ? sendeknapp : undefined}>
           <Forkastutkast tekst={forkastTekst} {onforkast} avbrudd={lagtTil ? avbrudd : null} />
-        </div>
+        </Skjemafot>
       </Utkastkort>
     {/snippet}
     {#snippet hoeyre()}
@@ -227,18 +225,9 @@
   .brevskjema {
     display: contents;
   }
-  /* Knappen til brevkontrollen og «Forkast utkast» etter det siste punktet (#3020). */
-  .skjemafot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-3) var(--spacing-4);
-    padding: var(--spacing-6) 0 var(--spacing-4);
-  }
-  .handling {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-2);
+  /* Linja over foten skiller skjemaet fra knappen, så punktet over har ingen egen (#3075). */
+  .brevskjema :global(*:has(+ .skjemafot)) {
+    border-bottom: 0;
   }
   /* Den åpne posten, foten med «Ferdig» og «Legg til» er like i kravskjemaene og svarskjemaene
      (#2949, #2945). Hvert skjema har sin egen markup og sitt eget innhold i posten. */
