@@ -954,7 +954,7 @@
             gjelder={navnet(p)}
           />
         {/snippet}
-        <Varseldatoer {u} gjelder={varseletForPosten(p)} svaretSendt={sendt} />
+        <Varseldatoer {u} gjelder={varseletForPosten(p)} svaretSendt={sendt} rader />
         <Varselstandpunkt
           varselId={`${uid}-varsel-${p.betegnelse}`}
           justeringId={`${uid}-justering-${p.betegnelse}`}
@@ -993,7 +993,14 @@
         tittel={h.tittel}
         hjemmel={h.hjemmel}
       >
-        <Varseldatoer {u} spor="vederlag" krav={krav.id} svaretSendt={sendt} />
+        <Varseldatoer
+          {u}
+          spor="vederlag"
+          krav={krav.id}
+          sendt={SKJEMA.kravSendt}
+          svaretSendt={sendt}
+          rader
+        />
         <Gjelderhvis
           id={`${uid}-itide-forutsetninger`}
           liste={iPosten(grunnene)}
@@ -1132,6 +1139,7 @@
           {u}
           gjelder={varseletFoerBrevet(paaDagen, '34.1.3')}
           svaretSendt={sendt}
+          rader
           medDatoen
           foerst={[kunnskapsraden]}
           id={`${uid}-kunnskapsdato-ved-valget`}
