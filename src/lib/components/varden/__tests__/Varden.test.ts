@@ -77,8 +77,11 @@ describe('Varden med brukerforløpet BF-01', () => {
     // #2359 punkt 3: navnet på posten er det samme før og etter brevet, uten brevets nummer (svar A
     // i #2719). LV-U78: hver kravpost har sitt eget punkt, med betegnelsen og beskrivelsen i
     // overskriften.
-    expect(panel.getByText(/^P1 Peling \(punkt.34\.1\.\d\)$/)).toBeVisible();
-    expect(panel.getByText(/^P2 Utgraving \(punkt.34\.1\.\d\)$/)).toBeVisible();
+    // Henvisningen står dempet ved punktet, ikke i parentes i navnet (#3021).
+    for (const navn of ['P1 Peling', 'P2 Utgraving']) {
+      expect(panel.getByText(navn)).toBeVisible();
+      expect(panel.getByText(navn).nextElementSibling?.textContent).toMatch(/^pkt\.\s34\.1\.\d$/);
+    }
     // WCAG 1.3.1: postene i lista (h4) står under en overskrift for gruppen.
     expect(screen.getByRole('heading', { level: 3, name: 'Kravpostene' })).toBeVisible();
     await svarNeiUtenfor();

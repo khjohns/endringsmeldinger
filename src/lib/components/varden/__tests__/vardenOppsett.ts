@@ -52,12 +52,12 @@ export async function bhSvarerIVarden(): Promise<string[]> {
   const tittel = within(varselpunktet).getByRole('heading').textContent!;
   // Svar A i #2719: seksjonene i svarskjemaet har ikke brevets nummer.
   expect(tittel).toMatch(/^Varselet om vederlagsjustering/);
-  // Panelet har brevets overskrift; skjemaet har henvisningen dempet ved siden av (#3016).
-  expect(
-    within(screen.getByRole('region', { name: 'Punktene i brevet' })).getByText((tekst) =>
-      tekst.startsWith(`${tittel.replaceAll('\u00a0', ' ')} (punkt`)
-    )
-  ).toBeVisible();
+  // Panelet har overskriften fra skjemaet, med henvisningen dempet ved siden av (#3016, #3021).
+  const punktet = within(screen.getByRole('region', { name: 'Punktene i brevet' })).getByText(
+    tittel
+  );
+  expect(punktet).toBeVisible();
+  expect(punktet.nextElementSibling?.textContent).toMatch(/^pkt\.\s34\.1\.2$/);
   await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
   return avsnittene(
     await screen.findByRole('article', { name: 'Svar på krav om vederlagsjustering i sak KOE-17' })

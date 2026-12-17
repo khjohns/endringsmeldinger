@@ -227,12 +227,10 @@ describe('leselinjene i den lukkede kravposten (prototype v3, `leselinje`; KA-U5
     const [p1, p2] = kravposterI(u.spor.vederlag.gjeldendeKrav!);
     const linjer = standpunktene(svar, u);
     expect(leselinjene(linjer, p1!, VEDERLAGET.lagetVilkaar)).toEqual([
-      'Godkjenner fast sum (punkt\u00a034.2.1)',
+      'Godkjenner fast sum',
       `Hele beløpet på ${kroner(100000)} godkjent`,
     ]);
-    expect(leselinjene(linjer, p2!, VEDERLAGET.lagetVilkaar)).toEqual([
-      'Mener regningsarbeid (punkt\u00a034.4)',
-    ]);
+    expect(leselinjene(linjer, p2!, VEDERLAGET.lagetVilkaar)).toEqual(['Mener regningsarbeid']);
   });
 });
 
@@ -584,7 +582,13 @@ it('standpunktet omtaler godkjent og avslått fast sum som et tilbud (#2624)', (
     'Byggherren godkjenner fast sum totalentreprenøren tilbyr'
   );
   expect(standpunkttekst({ ...standpunkt, aksepterer: false, oensket: 'enhetspriser' }, true)).toBe(
-    'Du godkjenner ikke fast sum totalentreprenøren tilbyr, og mener vederlaget skal justeres etter enhetspriser (punkt\u00a034.3)'
+    'Du godkjenner ikke fast sum totalentreprenøren tilbyr, og mener vederlaget skal justeres etter enhetspriser'
+  );
+  // På sporsiden står henvisningen i parentes; i panelet står den ikke (#3021).
+  expect(
+    standpunkttekst({ ...standpunkt, aksepterer: false, oensket: 'enhetspriser' }, false)
+  ).toBe(
+    'Byggherren godkjenner ikke fast sum totalentreprenøren tilbyr, og mener vederlaget skal justeres etter enhetspriser (punkt\u00a034.3)'
   );
   expect(standpunkttekst({ ...standpunkt, hjemmel: '34.3' }, true)).toBe(
     'Du godtar oppgjørsformen totalentreprenøren krever'
