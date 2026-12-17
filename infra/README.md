@@ -128,7 +128,8 @@ repoet:
 1. **Identiteten.** Lag enten en appregistrering i Entra (for eksempel `koe-utrulling-test`,
    uten klienthemmelighet), eller — dersom `allowedToCreateApps` er avslått i tenanten — en
    brukertilordnet Managed Identity i ressursgruppen (`az identity create -n id-koe-utrulling-test -g <ressursgruppe>`).
-   Noter klient-ID-en, objekt-ID-en (principal ID) og tenant-ID-en.
+   Noter klient-ID-en og tenant-ID-en (for en Managed Identity også `principalId`, som er
+   tjenesteprinsipalens objekt-ID).
 2. **Den fødererte legitimasjonen.** Knytt en føderert legitimasjon til identiteten med
    utsteder `https://token.actions.githubusercontent.com`, subjektet
    `repo:khjohns/endringsmeldinger:environment:test` og mottaker `api://AzureADTokenExchange`,
@@ -160,16 +161,26 @@ repoet:
 3. **Rollene i Azure** for tjenesteprinsipalen til identiteten, på ressursgruppen:
    «Contributor» (ressursene og `az acr build`) og «Role Based Access Control
    Administrator» (rolletildelingene i `main.bicep`). Begrens gjerne den siste til rollene
-   `AcrPull` og «Key Vault Secrets User». *(For en appregistrering må `az ad sp create --id <klient-ID>`
-   kjøres først; en Managed Identity har allerede tjenesteprinsipal.)*
+   `AcrPull` og «Key Vault Secrets User».
+
+   For en appregistrering opprettes tjenesteprinsipalen først (objekt-ID-en på
+   applikasjonssiden i Entra er applikasjonens ID, ikke tjenesteprinsipalens):
 
    ```sh
-   az role assignment create --assignee-object-id <objekt-ID> --assignee-principal-type ServicePrincipal --role Contributor --scope <ressursgruppens ID>
-   az role assignment create --assignee-object-id <objekt-ID> --assignee-principal-type ServicePrincipal --role "Role Based Access Control Administrator" --scope <ressursgruppens ID>
+   # Opprett tjenesteprinsipal og les ut objekt-ID-en dens (eller `az ad sp show --id <klient-ID> --query id -o tsv` hvis den finnes):
+   az ad sp create --id <klient-ID> --query id -o tsv
    ```
 
-4. **Basen.** Legg tjenesteprinsipalen (objekt-ID-en) inn i `SQL_ADMIN_GRUPPE`, så migreringen
-   kjører som `dbo` (A8 og A9 i #78).
+   En Managed Identity har allerede tjenesteprinsipal (`principalId` fra steg 1). Bruk
+   tjenesteprinsipalens objekt-ID i rolletildelingene:
+
+   ```sh
+   az role assignment create --assignee-object-id <tjenesteprinsipal-objekt-ID> --assignee-principal-type ServicePrincipal --role Contributor --scope <ressursgruppens ID>
+   az role assignment create --assignee-object-id <tjenesteprinsipal-objekt-ID> --assignee-principal-type ServicePrincipal --role "Role Based Access Control Administrator" --scope <ressursgruppens ID>
+   ```
+
+4. **Basen.** Legg tjenesteprinsipalen (`<tjenesteprinsipal-objekt-ID>`) inn i
+   `SQL_ADMIN_GRUPPE`, så migreringen kjører som `dbo` (A8 og A9 i #78).
 5. **GitHub-miljøet.** Under Settings, Environments, lag miljøet `test`. Sett «Required
    reviewers» til deg selv, og «Deployment branches and tags» til bare `main`. Legg inn
    disse variablene i miljøet (ingen av dem er hemmeligheter):
@@ -240,9 +251,11 @@ TLS-sertifikat (*Managed Certificate*) i Azure Container Apps.
    azd provision
    ```
 
-   Oppdater samtidig i Catenda:
+   Oppdater samtidig i Catenda (og i Entra dersom `ENTRA_CLIENT_ID` er satt):
    - Tilbakekallsadressen i Catenda-applikasjonen: `https://<domene>/api/auth/catenda/callback`
    - Webhook-adressen på prosjektet: `https://<domene>/webhook/catenda/<webhook-secret-path>`
+   - Tilbakekallsadressen i Entra-appregistreringen (bare når Entra-innloggingen er slått på):
+     `https://<domene>/api/auth/entra/callback`
 
 ## Verifisert i testmiljøet og det som gjenstår
 
@@ -268,6 +281,7 @@ Følgende er verifisert live mot `Endringsmeldinger_group` (`norwayeast`, med Az
 
 Gjenstår å verifisere:
 
+- Prosjektregistrering med `server/registrering.ts` mot testbasen.
 - Bytte av `OFFENTLIG_ADRESSE`, tilbakekallsadresse og webhook i Catenda til eget domene når
   `*.termino.no` er åpnet i Microsoft Defender SmartScreen (#2684).
 - Ende-til-ende-kjøring av arbeidsflyten «Utrulling til Azure» og migreringen i hooken når
