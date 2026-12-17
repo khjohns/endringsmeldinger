@@ -14,7 +14,7 @@ import {
   type Kommentar,
 } from '../catenda.ts';
 import { kjoerEnJobb, skrivEnBrevkommentar, type Jobbavhengigheter } from '../jobber.ts';
-import { brevkommentartekst } from '../brevkommentar.ts';
+import { brevkommentartekst, kvitterBrevkommentar } from '../brevkommentar.ts';
 import type { Loggmottaker } from '../logg.ts';
 import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import {
@@ -231,6 +231,21 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
         .map((k) => k.id)
         .sort()
     );
+
+    // To kjørere som finner samme kommentar samtidig, kan ikke kvittere den for to brev: et
+    // brev uten kvittering får ikke kvitteringen til en av registreringene.
+    const annen = await sakMedBrev();
+    const [utenKvittering] = (
+      await somJobbkjoerer<{ id: string }>(
+        o,
+        'SELECT LOWER(CONVERT(nvarchar(36), id)) AS id FROM koe.leveringsoppdrag WHERE sak_id = @sak',
+        { sak: annen.sakId }
+      )
+    ).recordset;
+    await expect(
+      kvitterBrevkommentar(o.datalag.kjoeretid.pool, utenKvittering.id, kommentarene[0].id)
+    ).rejects.toThrow(/brevkommentar_en_per_kommentar/);
+    while (await kjoerEnJobb(avh()));
   });
 
   it('et tapt svar etter at kommentaren er skrevet, gir ingen kommentar til ved neste forsøk', async () => {

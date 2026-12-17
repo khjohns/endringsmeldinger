@@ -821,7 +821,7 @@ Kvitteringen for kommentaren løkka skrev på sakens topic i Catenda for et brev
 | Status | i bruk |
 | Hvor fra appen lagres og redigeres | `koe_api.kvitter_brevkommentar`, kalt av `skrivEnBrevkommentar` i `server/jobber.ts` etter at kommentaren er funnet eller skrevet i Catenda. |
 | Data fra Catenda | Ja, ID-en til kommentaren er Catendas. Dataflyt: fra Catenda i C27 (arket Dataflyt). |
-| Relasjoner | Nøkler: primærnøkkel (leveringsoppdrag_id). Viser til: leveringsoppdrag_id → koe.leveringsoppdrag.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.brevkommentar_id (fremmednøkkel, ON DELETE NO ACTION). |
+| Relasjoner | Nøkler: primærnøkkel (leveringsoppdrag_id); unik (kommentar_id). Viser til: leveringsoppdrag_id → koe.leveringsoppdrag.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.brevkommentar_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Nei. |
 | Skrives av | database/migrasjoner/20261217100000_brevkommentar.sql (`koe_api.kvitter_brevkommentar`, kalt fra `server/jobber.ts`) |

@@ -31,7 +31,8 @@ GO
 CREATE TABLE koe.brevkommentar (
   leveringsoppdrag_id uniqueidentifier NOT NULL CONSTRAINT brevkommentar_pk PRIMARY KEY
     CONSTRAINT brevkommentar_oppdrag REFERENCES koe.leveringsoppdrag (id),
-  kommentar_id nvarchar(100) NOT NULL,
+  -- Én kommentar hører til ett brev, også når to kjørere finner samme kommentar samtidig.
+  kommentar_id nvarchar(100) NOT NULL CONSTRAINT brevkommentar_en_per_kommentar UNIQUE,
   skrevet datetime2(3) NOT NULL
     CONSTRAINT brevkommentar_skrevet DEFAULT DATETRUNC(millisecond, SYSUTCDATETIME()),
   CONSTRAINT brevkommentar_id_tom CHECK (kommentar_id <> N''),

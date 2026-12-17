@@ -174,7 +174,9 @@
      ["skrevet", "datetime2(3)", "NOT NULL"]
     ],
     "primærnøkkel": ["leveringsoppdrag_id"],
-    "unike": [],
+    "unike": [
+     ["kommentar_id"]
+    ],
     "unike_indekser": [],
     "fremmednøkler": [
      {

@@ -46,6 +46,7 @@ erDiagram
     }
     koe_brevkommentar {
         uniqueidentifier leveringsoppdrag_id PK, FK
+        nvarchar_100 kommentar_id UK
     }
     koe_brevkommentar_forsoek {
         bigint id PK
