@@ -1,0 +1,19 @@
+:root {
+  --termino-brand: #174D44;
+  --termino-symbol: #092F2A;
+  --termino-ink: #162925;
+  --termino-fjord: #498876;
+  --termino-salvie: #85B197;
+  --termino-canvas: #E9EFEC;
+  --termino-surface-warm: #F8FAF9;
+  --termino-surface: #FFFFFF;
+  --termino-gul: #FFBF30;
+  --termino-krem: #FFF0D2;
+  --termino-skrift: "Oslo Sans", sans-serif;
+  --termino-brev: "IBM Plex Sans", sans-serif;
+}
+.termino { font-family: var(--termino-skrift); }
+.termino :where(button, select, textarea, input) { font-family: inherit; }
+.termino .te-brev { font-family: var(--termino-brev); }
+.termino-banner { width: 100%; aspect-ratio: 5/1; object-fit: cover; object-position: center 62%; display: block; }
+@media (max-width: 600px) { .termino-banner { aspect-ratio: 3/1; } }
