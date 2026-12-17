@@ -693,8 +693,9 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
 - **Én primærhandling per skjerm** (`Knapp` med `variant="primaer"`). I skrivesteget i skjemaene
   i `Brevskjema` er det «Se brevet før sending», nederst i skjemaet etter forbeholdet, med
   «Forkast utkast» ved siden av. Panelet har ikke knappen, og det er ingen linje nederst i
-  vinduet. Skjemaene med eget livsløp, som ny sak, den nye påberopelsen og brevene med én dato,
-  har knappen i panelet til #3065 er avgjort. Steget
+  vinduet. Ny sak, den nye påberopelsen og brevene med én dato har knappen på samme sted (#3065).
+  Foten (`Skjemafot`) har en tynn linje over seg som skiller skjemaet fra knappen, og punktet
+  rett over foten har ingen egen linje (oppdragsgiver 17.12 i #3075). Steget
   «Kontroller og send» i stegviseren gjør det samme som knappen, så den som har rettet ett punkt
   øverst, slipper å rulle, men er ikke en primærknapp. I kontrollsteget står avkrysningen og
   sendeknappen i panelet (oppdragsgiver 16.12, #3020).
@@ -745,9 +746,9 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   sammen med gruppen når begge får plass (#2183).
 - **«Forkast utkast»** er en lenkeknapp nederst i skjemaet, adskilt fra primærhandlingen.
   Den spør i en dialog (`Forkastutkast`) med «Behold utkastet» og en rød «Forkast utkast»
-  (`Knapp` med `variant="fare"`) ved siden av hverandre, i alle skjemaene som blir et brev. Skjemaet
-  for ny sak har «Avbryt» på lenken (S2 i #1414), en egen tittel og tekst og de samme knappene
-  (designvalget 17.11 i #2119). Rødt på en knapp står bare der handlingen ikke kan gjøres om, og teksten sier det
+  (`Knapp` med `variant="fare"`) ved siden av hverandre, i alle skjemaene som blir et brev, også
+  ny sak (oppdragsgiver 17.12 i #3075). Skjemaet for ny sak har en egen tittel og tekst i
+  dialogen og de samme knappene (designvalget 17.11 i #2119). Rødt på en knapp står bare der handlingen ikke kan gjøres om, og teksten sier det
   (PR 1650, #1925, #2119).
 - **Utkastet er brevet mens det skrives** (oppdragsgiver 17.11, #2163, prototypen
   [utkastet-som-brev.html](../docs/design/prototyper/utkastet-som-brev.html)). Det gule er
