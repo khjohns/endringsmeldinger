@@ -11178,6 +11178,19 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['avviser handlingene i en KOE-sak i en EO-sak med FEIL_SAKSTYPE'],
   },
+  {
+    id: 'F3084a',
+    feilklasse:
+      'datolinja sier «venter på svar» ved et gjeldende krav i en sak som inngår i en endringsordre (MM-U30, EO-U49 punkt 8, #3084)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [
+      [
+        "      delen(s.gjeldendeKrav.dokument, spor).venterPaaSvar =\n        betegnelse(u, spor) === 'venter_paa_svar';",
+        '      delen(s.gjeldendeKrav.dokument, spor).venterPaaSvar = s.gjeldendeSvar === null;',
+      ],
+    ],
+    mal: ['EO-U49 punkt 8: i en sak som inngår i en endringsordre, er kravet gjeldende'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

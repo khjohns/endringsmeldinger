@@ -9,19 +9,19 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
-import { henvisningsrad } from '../kommandoer/henvisning.ts';
 import { kanInngaaIEo } from '../spor/forhold/utledning.ts';
 import { sporetErLukket, venterPaaSvar } from '../utledning/predikater.ts';
 import { avsluttetAvTe, kravetStaar } from '../utledning/visning.ts';
-import type { Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 import { medKravpostIder } from './klient.ts';
 import {
   type Data,
+  EO_BREV,
+  EO_SAK,
   FRIST_FULLT,
-  SAK,
   VEDERLAG_DELVIS,
+  inngaarIEndringsordre,
   medFristen,
   sak,
   sakMedKrav,
@@ -32,8 +32,6 @@ import {
 type Sak = ReturnType<typeof sak>;
 type Sporet = 'forhold' | 'vederlag' | 'frist';
 
-const EO_SAK = '6f0c1b7e-2d4a-4c1e-9b8a-3e5f7a9c1d20';
-const EO_BREV = '0a7d3c2b-5e6f-4a1b-8c9d-2e3f4a5b6c7d';
 const ANNEN_EO_SAK = '9b2e4d6f-1a3c-4e5b-8d7f-0c2e4a6b8d10';
 const GODKJENT = { resultat: 'godkjent', grunnlag_varslet_i_tide: true };
 
@@ -49,25 +47,6 @@ const utregnet = (s: Sak, spor: Sporet, v: Data) => {
     regnUtSvar(spor, medFristen(v), { krav, paaberopelse }, KJERNE.regler)
   );
 };
-
-/** Henvisningsraden EO-saken skriver i KOE-saken når endringsordren sendes (#2998). */
-function inngaarIEndringsordre(s: Sak, fraSak = EO_SAK): Journalrad {
-  const rad = henvisningsrad(
-    {
-      sakId: SAK,
-      versjon: s.journal.at(-1)!.versjon,
-      eventId: randomUUID(),
-      tidspunkt: new Date('2026-10-20T10:00:00Z'),
-      aktoerId: 'bh',
-      part: 'BH',
-      teamId: null,
-    },
-    { art: 'inngaar_i_endringsordre', fraSak, fraHendelse: EO_BREV },
-    KJERNE
-  );
-  s.journal.push(rad);
-  return rad;
-}
 
 /**
  * Saken med krav i alle tre sporene. Byggherren svarer på vederlag og frist og godkjenner fristen

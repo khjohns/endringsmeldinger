@@ -806,6 +806,8 @@ export interface BrevetISporet {
   godtar: string | null;
   /** Brevet med totalentreprenørens aksept av svaret i brevet (KA-U1). */
   godtattI: string | null;
+  /** Kravet i brevet er sporets gjeldende krav, og sporets betegnelse er `venter_paa_svar` (MM-U30). */
+  venterPaaSvar: boolean;
   /**
    * Svaret i brevet godkjenner hele kravet, eller kravet i brevet er godkjent av svaret i
    * `besvartI` (sammenfall i beslutningsgrunnlaget, GR-U10). Det brevet sa da det ble sendt
@@ -821,6 +823,8 @@ export interface BrevetISporet {
  * svaret og aksepten enige, og kravet har da ingen tilstand (#2582). En betinget enighet gir den
  * aktive tonen, og en enighet uten virkning ingen tilstand. Et nytt krav etter enigheten gjør
  * brevene med den til eldre brev (KA-U52). Delene står ved registreringen tråden viser (OV-U132).
+ * Kravet venter på svar når sporets betegnelse sier det, så datolinja og betegnelsen sier det
+ * samme (MM-U30, #3084).
  */
 export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
   const ut = new Map<string, BrevetISporet[]>();
@@ -843,6 +847,7 @@ export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
         oppdatertI: null,
         godtar: null,
         godtattI: null,
+        venterPaaSvar: false,
         sammenfall: false,
       };
       deler.push(d);
@@ -892,6 +897,9 @@ export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
     const enige = virkning === 'virksom' ? (s.enighet?.grunnlag.kilde ?? null) : null;
     if (s.gjeldendeKrav && enige !== 'aksept')
       delen(s.gjeldendeKrav.dokument, spor).tilstand = enige ? 'enige' : 'gjeldende_krav';
+    if (s.gjeldendeKrav)
+      delen(s.gjeldendeKrav.dokument, spor).venterPaaSvar =
+        betegnelse(u, spor) === 'venter_paa_svar';
     if (s.gjeldendeSvar)
       delen(s.gjeldendeSvar.dokument, spor).tilstand = enige ? 'enige' : 'gjeldende_svar';
     if (enige === 'aksept' && s.enighet) delen(s.enighet.holder, spor).tilstand = 'enige';
