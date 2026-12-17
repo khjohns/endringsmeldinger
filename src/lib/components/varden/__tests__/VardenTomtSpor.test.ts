@@ -86,16 +86,20 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
     const hodet = skjema
       .getByRole('heading', { level: 2, name: /^Krav om vederlagsjustering/ })
       .closest('header')!;
-    expect(hodet).toHaveTextContent('Dette er det første kravet om vederlagsjustering i saken.');
+    // #3017: hodet sier ikke at kravet er det første.
+    expect(hodet).not.toHaveTextContent('Dette er det første kravet');
     expect(
       skjema.queryByRole('heading', { name: 'Varsler om vederlagsjustering i saken' })
     ).toBeNull();
     const raden = within(skjema.getByRole('region', { name: 'Varslene' }).querySelector('li')!);
     expect(raden.getByText('Gis i dette brevet.')).toBeTruthy();
+    // #3017: virkningen står når varselet gis i brevet, også uten datoen for klar over forholdet.
+    expect(raden.getByText('Kravet tapes hvis varselet kommer for sent.')).toBeTruthy();
     // Lenken åpner skjemaet for varselet etter punkt 34.1.2, som registrering (#2010, #2430).
     await fireEvent.click(
       raden.getByRole('button', {
-        name: 'Legg til et varsel om vederlagsjustering som er sendt på annen måte',
+        name: 'Varselet er gitt før',
+        description: 'Varsel om vederlagsjustering',
       })
     );
     const varselet = within(await screen.findByRole('form'));
@@ -110,14 +114,15 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
     ).toBeTruthy();
   });
 
-  it('i fristen står meldingen under brevtittelen, og varselet har én del etter fristene med «Varselet er gitt før» som unntak (U-3 i BF-51, U-6 i BF-20)', async () => {
+  it('i fristen sier hodet ikke at kravet er det første, og varselet har én del etter fristene med «Varselet er gitt før» som unntak (#3019, U-6 i BF-20)', async () => {
     await vis('sporene-er-tomme', 'TE', 'frist');
     await fireEvent.click(screen.getByRole('button', { name: 'Send krav om fristforlengelse' }));
     const skjema = within(await screen.findByRole('form'));
     const hodet = skjema
       .getByRole('heading', { level: 2, name: /^Krav om fristforlengelse/ })
       .closest('header')!;
-    expect(hodet).toHaveTextContent('Dette er det første kravet om fristforlengelse i saken.');
+    // #3019 punkt 6: hodet sier ikke at kravet er det første.
+    expect(hodet).not.toHaveTextContent('Dette er det første kravet');
     expect(
       skjema.queryByRole('heading', { name: 'Varsler om fristforlengelse i saken' })
     ).toBeNull();

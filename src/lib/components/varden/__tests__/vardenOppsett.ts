@@ -33,10 +33,10 @@ export const demopanel = () =>
 /** BH svarer i Varden som i steg 4, og kommer til brevkontrollen. Gir teksten som vises. */
 export async function bhSvarerIVarden(): Promise<string[]> {
   await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
-  await fireEvent.click(screen.getByRole('radio', { name: 'Kom for sent' }));
+  await fireEvent.click(screen.getByRole('radio', { name: 'Nei, kravet er tapt' }));
   // #2190: varselet kan begrunnes under punktet før spørsmålene om vederlaget er besvart.
   const varselpunktet = screen
-    .getByRole('group', { name: 'Kom varselet i tide?' })
+    .getByRole('group', { name: 'Ble det varslet uten ugrunnet opphold?' })
     .closest('section')!;
   await fireEvent.input(
     within(varselpunktet).getByRole('textbox', { name: /Varselet om vederlagsjustering/ }),
@@ -44,19 +44,18 @@ export async function bhSvarerIVarden(): Promise<string[]> {
       target: { value: BEGRUNNELSE },
     }
   );
-  await fireEvent.click(
-    screen.getByRole('radio', { name: 'Godkjenner fast sum (punkt\u00a034.2.1)' })
-  );
-  await fireEvent.click(screen.getByRole('radio', { name: 'Deler av beløpet' }));
+  await fireEvent.click(screen.getByRole('radio', { name: /^Fast sum/ }));
+  await fireEvent.click(screen.getByRole('radio', { name: 'Deler' }));
   await fireEvent.input(await screen.findByRole('textbox', { name: 'Beløpet du godkjenner' }), {
     target: { value: '60 000' },
   });
   const tittel = within(varselpunktet).getByRole('heading').textContent!;
   // Svar A i #2719: seksjonene i svarskjemaet har ikke brevets nummer.
   expect(tittel).toMatch(/^Varselet om vederlagsjustering/);
+  // Panelet har brevets overskrift; skjemaet har henvisningen dempet ved siden av (#3016).
   expect(
-    within(screen.getByRole('region', { name: 'Punktene i brevet' })).getByText(
-      (tekst) => tekst === tittel.replaceAll('\u00a0', ' ')
+    within(screen.getByRole('region', { name: 'Punktene i brevet' })).getByText((tekst) =>
+      tekst.startsWith(`${tittel.replaceAll('\u00a0', ' ')} (punkt`)
     )
   ).toBeVisible();
   await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));

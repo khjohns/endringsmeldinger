@@ -345,8 +345,8 @@ describe('demoruta for brukerforløpet BF-46', () => {
     expect(linjer.join(' ')).not.toMatch(/beløpet|Akseptfristen i byggherrens svar/);
   });
 
-  // NS 8407 punkt 33.6.2 gjelder svaret på byggherrens forespørsel, ikke et varsel (som
-  // `heleKravetTapt` i tekster/svaret.ts). Funnet fra /code-review i PR #2382.
+  // NS 8407 punkt 33.6.2 gjelder svaret på byggherrens forespørsel, ikke et varsel. Funnet fra
+  // /code-review i PR #2382.
   it('innsigelsen mot svaret på forespørselen etter punkt 33.6.2 omtales ikke som et varsel', () => {
     expect(STILLING.omfatter('33.6.2', 'frist')).toBe(
       'Aksepten omfatter også at byggherren gjør gjeldende at svaret på forespørselen etter punkt\u00a033.6.2 kom for sent, ikke bare de subsidiære dagene.'
@@ -367,8 +367,13 @@ describe('demoruta for brukerforløpet BF-46', () => {
     expect(
       screen.getByText(/^Du har gjort gjeldende i brev.4 at varselet kom for sent/).textContent
     ).toMatch(/Svaret gjentar innsigelsen\.$/);
-    expect(screen.getByRole('radio', { name: 'Spesifisert for sent' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: /^Ja, fremdriften er hindret/ })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Nei, dagene begrenses' })).toBeChecked();
+    expect(
+      within(screen.getByRole('group', { name: 'Er fremdriften hindret av forholdet?' })).getByRole(
+        'radio',
+        { name: 'Ja' }
+      )
+    ).toBeChecked();
   });
 
   it('kontrollsak: BF-01 åpner i forholdet når svaret på påberopelsen er siste brev', async () => {

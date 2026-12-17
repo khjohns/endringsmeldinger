@@ -7,12 +7,13 @@
   gir den opp (VS-U77 punkt 9, 10 og 12). I svaret på varselet står varselet og justeringen i
   hvert sitt punkt i brevet (`vis`), med punktet som overskrift og spørsmålet kort. I et svar lagt
   til gjentas ikke en innsigelse som står, uten et valg: svaret kan si at varselet kom for sent, at
-  det kom i tide, eller ingenting om det (`taus`, U-7 i BF-49).
+  det kom i tide, eller ingenting om det (`taus`, U-7 i BF-49). Spørsmålet og valgene: #3022.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { SvarbarVarselhjemmel } from '#kjerne/typer.ts';
   import Knapp from './Knapp.svelte';
+  import Knapperad from './Knapperad.svelte';
   import Valg from './Valg.svelte';
   import type { Brevref } from './lesing';
   import { LEGG_TIL, SKJEMA, VARSELSVARET } from './tekster';
@@ -78,9 +79,17 @@
 
   const staar = $derived(foer?.iTide === false);
   const egetPunkt = $derived(vis !== 'begge');
+  const varselvalget = $derived(SKJEMA.varselvalget(hjemmel));
   const varselTittel = $derived(
     egetPunkt ? null : hjemmel === '34.4' ? SKJEMA.varselRegning : SKJEMA.varselJustering
   );
+  const justeringSpoersmaal = $derived(
+    egetPunkt ? SKJEMA.justeringSpoersmaalKort : SKJEMA.justeringSpoersmaal
+  );
+  const justeringValgene = [
+    { verdi: true, tekst: SKJEMA.godkjennerJustering },
+    { verdi: false, tekst: SKJEMA.bestriderJustering },
+  ];
 </script>
 
 {#snippet gjentarInnsigelsen()}
@@ -100,20 +109,20 @@
 {/snippet}
 
 {#snippet tauseValget()}
-  <!-- U-7 i BF-49: tre valg uten forhåndsvalg, og brevet innsigelsen sto i ved «for sent». -->
+  <!-- U-7 i BF-49: tre valg uten forhåndsvalg, og brevet innsigelsen sto i ved nei-svaret. -->
   <Valg
     navn={varselId}
-    spoersmaal={LEGG_TIL.svaretOmVarselet}
+    spoersmaal={varselvalget.spoersmaal}
     feil={varselFeil}
     hjelp={foer?.brev ? SKJEMA.innsigelsenStaar(foer.brev, hjemmel, foer.ikkeGitt) : undefined}
     beskrevetAv={beskrevetAvVarselet}
     valg={[
+      { verdi: 'i_tide', tekst: SKJEMA.ja },
       {
         verdi: 'for_sent',
-        tekst: SKJEMA.komForSent,
+        tekst: varselvalget.nei,
         ...(foer?.brev ? { forklaring: LEGG_TIL.somI(foer.brev) } : {}),
       },
-      { verdi: 'i_tide', tekst: SKJEMA.komITide },
       { verdi: 'taus', tekst: LEGG_TIL.tausOmVarselet },
     ]}
     stablet
@@ -166,23 +175,18 @@
       {#if staar}
         {@render innsigelsenSomStaar()}
       {:else}
-        <Valg
+        <Knapperad
           navn={varselId}
-          spoersmaal={ogsaa3412
-            ? VARSELSVARET.spoersmaal3412
-            : egetPunkt
-              ? SKJEMA.varselSpoersmaal
-              : SKJEMA.varselJusteringSpoersmaal}
+          spoersmaal={varselvalget.spoersmaal}
           valgfri={varselValgfri}
           feil={varselFeil}
           hjelp={foer?.brev ? SKJEMA.varseletITideFoer(foer.brev) : undefined}
           beskrevetAv={ogsaa3412 ? `${varselId}-hjelp` : beskrevetAvVarselet}
           valg={[
-            { verdi: true, tekst: ogsaa3412 ? VARSELSVARET.iTide3412 : SKJEMA.komITide },
-            { verdi: false, tekst: ogsaa3412 ? VARSELSVARET.forSent3412 : SKJEMA.komForSent },
+            { verdi: true, tekst: SKJEMA.ja },
+            { verdi: false, tekst: varselvalget.nei },
           ]}
           bind:verdi={varsletITide}
-          lett
         />
       {/if}
       {@render etterVarselet?.()}
@@ -191,18 +195,14 @@
   {#if vis !== 'varselet'}
     <div class="betinget">
       {@render foranJusteringen?.()}
-      <Valg
+      <Knapperad
         navn={justeringId}
-        spoersmaal={egetPunkt ? SKJEMA.justeringSpoersmaalKort : SKJEMA.justeringSpoersmaal}
+        spoersmaal={justeringSpoersmaal}
         valgfri={justeringValgfri}
         beskrevetAv={beskrevetAvJusteringen}
-        valg={[
-          { verdi: true, tekst: SKJEMA.godkjennerJustering },
-          { verdi: false, tekst: SKJEMA.bestriderJustering },
-        ]}
+        valg={justeringValgene}
         bind:verdi={godtarJustering}
         feil={justeringFeil}
-        lett
       />
       {@render etterJusteringen?.()}
     </div>

@@ -1504,7 +1504,6 @@
       {kjernesak}
       {u}
       lagtTil={lagtTilI('vederlag', 'krav')}
-      ontilSporet={tilSporet}
       onavbrudd={() => leggTilUtenSkjemaet('vederlag', 'krav')}
       onendre={tilKorrespondansen}
       onlagttil={() =>

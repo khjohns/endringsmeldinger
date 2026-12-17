@@ -307,6 +307,98 @@
             "staar": "Når du sender"
           }
         ]
+      },
+      {
+        "id": "te-leser",
+        "dekker": [
+          "18",
+          "19",
+          "20"
+        ],
+        "start": "te-mottatt",
+        "handlinger": [
+          {
+            "staar": "Postene og kravene"
+          },
+          {
+            "staar": "Krav uten post"
+          },
+          {
+            "staar": "Hvis totalentreprenøren er uenig"
+          },
+          {
+            "klikk": "Skriv innlegg",
+            "tilstand": "te-innlegg"
+          },
+          {
+            "staar": "Løsningen tolker ikke teksten."
+          },
+          {
+            "klikk": "Avbryt",
+            "tilstand": "te-mottatt"
+          },
+          {
+            "staar": "Postene og kravene"
+          },
+          {
+            "klikk": "Åpne KOE-021",
+            "tilstand": "te-sak"
+          },
+          {
+            "staar": "Inngår i EO-014"
+          },
+          {
+            "staar": "Ingen post"
+          },
+          {
+            "staar": "Saken er lukket"
+          }
+        ]
+      },
+      {
+        "id": "te-ny-koe",
+        "dekker": [
+          "21"
+        ],
+        "start": "te-sak",
+        "handlinger": [
+          {
+            "klikk": "Ny KOE fra saken",
+            "tilstand": "te-ny-koe"
+          },
+          {
+            "staar": "Hva KOE-en gjelder"
+          },
+          {
+            "kryss": "Bestrider V4 Rigg og drift"
+          },
+          {
+            "staar": "Kravet i den nye KOE-en er det samlede kravet for de to kravpostene."
+          },
+          {
+            "staar": "Forholdet i den nye KOE-en er endringsordre EO-014."
+          }
+        ]
+      },
+      {
+        "id": "te-sperret",
+        "dekker": [
+          "22",
+          "23"
+        ],
+        "start": "te-sperret",
+        "handlinger": [
+          {
+            "staar": "En post kan bestrides av én KOE om gangen."
+          },
+          {
+            "klikk": "Åpne KOE-024",
+            "tilstand": "te-aapen"
+          },
+          {
+            "staar": "Saken står derfor åpen."
+          }
+        ]
       }
     ]
   },
@@ -376,7 +468,10 @@
     "OV-U124",
     "OV-U127",
     "OV-U140",
-    "VS-U89"
+    "VS-U89",
+    "VS-U97",
+    "KT-U8",
+    "EO-U44"
   ],
   "venter_paa": [
     "#1525",
@@ -449,6 +544,16 @@
       "dato": "2026-12-16",
       "forhold": "#3001",
       "hva": "Bestillingen er rettet mot vedtakene som gjelder nå, også EO-U40, EO-U42, EO-U43, GFK-U35, GFK-U37, KA-U91 og OV-U140. Prototypen er versjon 12 (endringsordre-v12.html), med stegene 1–17 for BHs del og nye klikkstier. Totalentreprenørens del tegnes på nytt etter EO-U40."
+    },
+    {
+      "dato": "2026-12-16",
+      "forhold": "#3009",
+      "hva": "Totalentreprenørens del etter EO-U40 er tegnet som tilstandene #te-… i skissen versjon 12, med stegene 18–23 og nye klikkstier. Spørsmålene om fristene og regningsoppgavene er stilt og ikke besvart."
+    },
+    {
+      "dato": "2026-12-16",
+      "forhold": "#3009",
+      "hva": "Svarene 16.12 er ført: ingen frist vises som følge av endringsordren, og regningsoppgavene sendes utenfor løsningen i første versjon (EO-U44)."
     }
   ]
 }

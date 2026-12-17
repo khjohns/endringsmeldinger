@@ -98,9 +98,14 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   - `--control-focus` er fokus og ingenting annet.
   - `--danger` er feil.
 - **Subsidiært får ingen farge.** Det skilles med tekst og form (#197).
-  Over et subsidiært spørsmål står «Gjelder hvis» med én linje per innsigelse det bygger på,
-  med en kantlinje til venstre, og spørsmålet selv står kort (#1391).
-  Hver linje lenker til feltet sitt. Lagene skal komme fra kjernen (#1400).
+  Rett under svaret som gjør svarene under subsidiære, står setningen «Svarene under er
+  subsidiære.», med kravposten når innsigelsen bare rammer én av flere kravposter i lista. Over hvert
+  spørsmål som følger, står ordet «Subsidiært» som dempet tekst, i samme familie som «Valgfri» og
+  henvisningen, uten flate, ramme eller merke. Skjemaet skiller ikke lagene: ett ord også ved
+  flere lag (#3024). Ordet åpner lista «Gjelder hvis» med én linje per innsigelse spørsmålet
+  bygger på, med en kantlinje til venstre, og spørsmålet selv står kort (#1391). Hver linje
+  lenker til feltet sitt, og skjermleseren får lista med spørsmålet også når den er lukket.
+  Lagene skal komme fra kjernen (#1400).
 - **Demomerket** «Solfar · eksperimentell visning» er nøytralt og bruker ikke utkastfargen.
 - **Skriften er Oslo Sans** (`--font-sans`). Grunnskalaen er 12, 14, 16, 20 og 24 px, og overskriftstrinnene 18 og 27 px
   (oppdragsgiver 13.12, #2913). Vakten i `designsystem.test.ts` leser skalaen fra setningen og
@@ -379,12 +384,36 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   (#1492).
 - **Valgene står under hverandre**, i kort med lik bredde, så de leses som en liste
   (#1492). Unntaket er to korte svar som speiler hverandre, som «Ja» og «Nei» eller
-  «Kom i tide» og «Kom for sent». De står ved siden av hverandre. Tre valg, og
-  valg med komma i teksten, står alltid under hverandre. «Ja» står før «Nei»
-  (oppdragsgiver 17.11, #2163).
+  «Ja» og «Nei, kravet er tapt». De står ved siden av hverandre. Lange svar, og svar
+  med en forklaring per svar, står alltid under hverandre. «Ja» står før «Nei»
+  (oppdragsgiver 17.11, #2163). I svaret på vederlagskravet og fristkravet, og i svaret på et
+  varsel som står alene, står to eller tre korte svar i en knapperad (under), også tre svar
+  (oppdragsgiver 16.12, #3016, #3018, #3022). Det gjør også oppgjørsformen i totalentreprenørens
+  vederlagskrav (#3017). I et svar lagt til står valget om varselet som kort
+  under hverandre, fordi det tredje svaret er langt (`varden/Kortsvar.svelte`).
+- **Knapperaden** (`varden/Knapperad.svelte`, variant A i skissen
+  [vederlagssvar-knapper.html](../docs/design/prototyper/vederlagssvar-knapper.html),
+  oppdragsgiver 16.12, #3016) er for to eller tre korte svar som utelukker hverandre, uten
+  forklaring per svar: «Ja» og «Nei, kravet er tapt», «Fast sum», «Enhetspriser» og
+  «Regningsarbeid», «Hele», «Deler» og «Ingenting», og «Alle», «Noen» og «Ingen». Et svar med mer enn en kort
+  tilføyelse, et svar med komma inne i en lang setning eller en forklaring per svar
+  står som kort under hverandre. Raden er et spor i `--knapperad-spor` med kant i
+  `--control-border-color`, og det valgte svaret er en brikke i `--surface` med kant i
+  `--ink`, ikke en fylt knapp. Teksten beholder vekten når svaret velges. Brikken toner
+  inn ved første valg og glir til et nytt svar; med redusert bevegelse står den på plass.
+  Valgene er radioknapper, så piltastene og skjermleseren virker som for en radiogruppe, og
+  hver knapp er minst 44 px høy. En opplysning om svaret, som beløpet totalentreprenøren
+  tilbyr, står dempet under teksten i knappen, og navnet skjermleseren leser sier hva den er.
+  Mangler svaret, står feilmeldingen under raden, og raden står nøytral. På smal skjerm
+  fyller raden bredden, og knappene har luft til sidene. Et ord deles ikke: får svarene ikke plass
+  ved siden av hverandre, også med 200 % tekst, står de under hverandre i sporet, og brikken glir
+  loddrett (#3041). Et tillegg til spørsmålet, som avkrysningen «Krev spesifisert tilbud» med
+  «pkt. 34.2.1» dempet under oppgjørsformen, står rett under raden i samme gruppe, uten egen
+  overskrift, og navnet skjermleseren leser har posten det gjelder.
 - **Formen på et valg følger hva svaret betyr** (oppdragsgiver 17.11, #2163):
   - Har begge svarene virkning, og skal skjemaet ikke svare for parten, er valget radioknapper
-    uten forhåndsvalg. Et eksempel er «Kom varselet i tide?» i byggherrens svar.
+    uten forhåndsvalg. Et eksempel er «Ble det varslet uten ugrunnet opphold?» i byggherrens svar
+    på fristkravet.
   - Finnes det et normalsvar, er valget en setning med en lenke til unntaket (se «Normalsvaret
     er en setning, unntaket en lenke»).
   - Én bekreftelse er en avkrysning, som «Jeg har kontrollert brevet».
@@ -408,10 +437,27 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   et ubesvart element står åpent til det er besvart. Lesing og redigering får hver sin form, og
   den rolige tilstanden er den som vises mest. Prototypen er
   [vederlagskrav-te-v3.html](../docs/design/prototyper/vederlagskrav-te-v3.html).
+- **Henvisningen til NS 8407 står dempet ved overskriften** til et punkt i svaret på
+  vederlagskravet og fristkravet (#3018), til høyre på linja som «pkt. 34.1.2», og ikke i overskriften, i
+  spørsmålet om oppgjørsformen eller i svarene (`Hjemmel` i `Spoersmaal`, oppdragsgiver
+  16.12, #3016). Skjermleseren leser den med overskriften. Brevet og panelet «Punktene i
+  brevet» har henvisningen i overskriften som før.
+- **Datoene ved varselet står som rader** i svaret på vederlagskravet og fristkravet, og i
+  kravskjemaene for vederlag og frist: navnet, datoen og kilden, og til slutt tiden brukt i
+  kalenderdager (`varden/Datorader.svelte`, oppdragsgiver 16.12, #3016, #3017, #3018, #3019).
+  At datoen er oppgitt av totalentreprenøren, eller rettet i et brev, står i kilden: «oppgitt i
+  brev n» i kravskjemaet og «oppgitt av totalentreprenøren i brev n» i svaret. Totalentreprenørens
+  vederlagskrav har radene ved varselet etter punkt 34.1.2 uten kilde, med «Varsles» før brevet er
+  sendt. Når varselet gis i brevet, står linja «Gis i dette brevet.» først, så radene med
+  «Varsles», så virkningen. Svaret på et varsel som står alene har datoene som setninger til det
+  er gjennomgått.
 - **To vekter på et valg** (#1663). Kortet med ramme står for et
-  standpunkt på seksjonsnivå, som «Kom i tide» og «Kom for sent». Inne i et åpent element er
+  standpunkt på seksjonsnivå, som valget om forholdet. Inne i et åpent element er
   valget radio og tekst, og bare det valgte svaret får flaten `--surface-selected`. Et valg med
-  én forklaring per alternativ, som oppgjørsformen, står som kort under hverandre.
+  én forklaring per alternativ står som kort under hverandre. Korte svar i svaret på
+  vederlagskravet og fristkravet, og på et varsel, står i knapperaden, også i en åpen kravpost
+  eller frist (#3016, #3018, #3022). Oppgjørsformen i totalentreprenørens vederlagskrav står i
+  knapperaden, også i den særskilte posten (#3017).
 - **Normalsvaret er en setning, unntaket en lenke** (#1663). Et spørsmål
   med et klart normalsvar stilles ikke som en radiogruppe. Setningen sier normalsvaret med
   hjemmelen, og en lenke åpner unntaket. Det første tilfellet er varslene etter punkt 34.3.3 og

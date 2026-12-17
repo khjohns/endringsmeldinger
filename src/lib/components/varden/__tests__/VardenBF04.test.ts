@@ -30,7 +30,7 @@ describe('Varden med brukerforløpet BF-01', () => {
 
     // S1-A: et ubesvart varslingsspørsmål regnes som at innsigelsen ikke er gjort gjeldende.
     expect(forutsetningene()).toEqual([AVSLAGET]);
-    await fireEvent.click(screen.getByRole('radio', { name: 'Kom for sent' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Nei, kravet er tapt' }));
     // S2-A: grunnene fra grunnlaget først, så innsigelsen mot vederlagskravet.
     expect(forutsetningene()).toEqual([
       AVSLAGET,
@@ -38,9 +38,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     ]);
 
     // KA-U72: mener BH en annen oppgjørsform, spør skjemaet ikke om beløpet.
-    await fireEvent.click(
-      screen.getByRole('radio', { name: 'Mener regningsarbeid (punkt\u00a034.4)' })
-    );
+    await fireEvent.click(screen.getByRole('radio', { name: 'Regningsarbeid' }));
     expect(screen.queryByRole('group', { name: 'Hvor mye av beløpet godkjenner du?' })).toBeNull();
 
     // Som i brevet står avslaget prinsipalt, foran sporet (OV-U33).
@@ -71,19 +69,15 @@ describe('Varden med brukerforløpet BF-01', () => {
         .queryAllByRole('listitem')
         .map((li) => li.textContent!.replace(/\s+/g, ' ').trim());
 
-    await fireEvent.click(screen.getByRole('radio', { name: 'Kom i tide' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Ja' }));
     expect(beloepet(), 'forutsetning: uten oppgjørsform spør skjemaet om beløpet').not.toBeNull();
     await fireEvent.click(screen.getByRole('radio', { name: 'Ingenting' }));
-    await fireEvent.click(
-      screen.getByRole('radio', { name: 'Mener regningsarbeid (punkt\u00a034.4)' })
-    );
+    await fireEvent.click(screen.getByRole('radio', { name: 'Regningsarbeid' }));
     expect(beloepet()).toBeNull();
     expect(linjer().some((l) => l.includes('Vederlagsjustering:'))).toBe(false);
     expect(linjer().some((l) => l.includes('regningsarbeid'))).toBe(true);
 
-    await fireEvent.click(
-      screen.getByRole('radio', { name: 'Godkjenner fast sum (punkt\u00a034.2.1)' })
-    );
+    await fireEvent.click(screen.getByRole('radio', { name: /^Fast sum/ }));
     expect(beloepet()).not.toBeNull();
     expect(screen.getByRole('radio', { name: 'Ingenting' })).toBeChecked();
     expect(linjer().some((l) => l.includes('Vederlagsjustering:'))).toBe(true);
@@ -107,24 +101,22 @@ describe('Varden med brukerforløpet BF-01', () => {
     };
     // Nummeret i saken, ikke versjonen i journalen (oppdragsgiver 05.11 i #1631).
     const AVSLAGET = ['avslaget av forholdet i brev 2 ikke fører frem'];
-    const VARSEL = 'Kom varselet i tide?';
-    const METODE = 'Oppgjørsformen (punkt\u00a034.2.2)';
+    const VARSEL = 'Ble det varslet uten ugrunnet opphold?';
+    const METODE = 'Oppgjørsform';
 
     expect(forutsetningene(VARSEL)).toEqual(AVSLAGET);
     expect(forutsetningene(METODE)).toEqual(AVSLAGET);
-    await fireEvent.click(screen.getByRole('radio', { name: 'Kom i tide' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Ja' }));
     expect(forutsetningene(VARSEL)).toEqual(AVSLAGET);
     expect(forutsetningene(METODE)).toEqual(AVSLAGET);
-    await fireEvent.click(screen.getByRole('radio', { name: 'Kom for sent' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Nei, kravet er tapt' }));
     expect(forutsetningene(VARSEL)).toEqual(AVSLAGET);
     expect(forutsetningene(METODE)).toEqual([
       ...AVSLAGET,
       'innsigelsen om at varselet etter punkt 34.1.2 kom for sent ikke fører frem',
     ]);
     // Svaret på oppgjørsformen flytter ikke oppgjørsformen ut av laget sitt.
-    await fireEvent.click(
-      screen.getByRole('radio', { name: 'Mener regningsarbeid (punkt\u00a034.4)' })
-    );
+    await fireEvent.click(screen.getByRole('radio', { name: 'Regningsarbeid' }));
     expect(forutsetningene(METODE)).toEqual([
       ...AVSLAGET,
       'innsigelsen om at varselet etter punkt 34.1.2 kom for sent ikke fører frem',

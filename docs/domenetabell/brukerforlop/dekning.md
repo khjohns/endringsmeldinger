@@ -76,6 +76,7 @@ på kilden, men har ingen kontroller ennå.
 | [EO-U41](../../plans/vedtak.md#eo-u41) | — | — | BF-06, BF-20 |
 | [EO-U42](../../plans/vedtak.md#eo-u42) | — | — | BF-06 |
 | [EO-U43](../../plans/vedtak.md#eo-u43) | — | — | BF-06 |
+| [EO-U44](../../plans/vedtak.md#eo-u44) | — | — | BF-06 |
 | [FO-U1](../../plans/vedtak.md#fo-u1) | — | BF-45 te-har-mottatt-svaret | — |
 | [FO-U5](../../plans/vedtak.md#fo-u5) | — | BF-45 te-har-mottatt-svaret, BF-46 te-etter-akseptfristen | — |
 | [FO-U6](../../plans/vedtak.md#fo-u6) | — | BF-47 bh-skal-be-om-dagene | — |
@@ -194,6 +195,7 @@ på kilden, men har ingen kontroller ennå.
 | [KT-U3](../../plans/vedtak.md#kt-u3) | — | BF-05 paaberopelsen-er-sendt | — |
 | [KT-U6](../../plans/vedtak.md#kt-u6) | — | BF-05 paaberopelsen-er-sendt | — |
 | [KT-U7](../../plans/vedtak.md#kt-u7) | — | BF-05 start | — |
+| [KT-U8](../../plans/vedtak.md#kt-u8) | — | — | BF-06 |
 | [KT-U10](../../plans/vedtak.md#kt-u10) | — | BF-05 start | — |
 | [KT-U11](../../plans/vedtak.md#kt-u11) | BF-05 start, BF-05 paaberopelsen-er-sendt | BF-05 start | — |
 | [KT-U12](../../plans/vedtak.md#kt-u12) | — | BF-05 start | — |
@@ -423,7 +425,7 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U90](../../plans/vedtak.md#vs-u90) | — | BF-03 te-har-mottatt-svaret | — |
 | [VS-U91](../../plans/vedtak.md#vs-u91) | — | BF-49 bh-svarer-etter-det-eldre-kravet | — |
 | [VS-U96](../../plans/vedtak.md#vs-u96) | BF-48C bh-har-svart-paa-varselet | — | BF-14, BF-20 |
-| [VS-U97](../../plans/vedtak.md#vs-u97) | — | — | BF-20 |
+| [VS-U97](../../plans/vedtak.md#vs-u97) | — | — | BF-06, BF-20 |
 | [VS-U98](../../plans/vedtak.md#vs-u98) | BF-48C bh-har-svart-paa-kravet | BF-05 start, BF-48C bh-har-svart-paa-kravet | — |
 | [VS-U100](../../plans/vedtak.md#vs-u100) | BF-48C bh-har-svart-paa-varselet | BF-48C bh-har-svart-paa-varselet | — |
 | [VS-U105](../../plans/vedtak.md#vs-u105) | — | BF-37 te-skal-varsle | — |

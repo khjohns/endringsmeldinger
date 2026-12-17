@@ -19,7 +19,7 @@
     anslag: number;
     pns: { pns: string; faste: number; anslag: number }[];
     pnsOver: string[];
-    forklaringer: { tilbud: string | null; regel: string | null; trekk: string | null };
+    forklaringer: { tilbud: string | null; trekk: string | null };
   } = $props();
 </script>
 
@@ -41,7 +41,6 @@
     </div>
   {/if}
 </dl>
-{#if forklaringer.regel}<p class="virkning">{forklaringer.regel}</p>{/if}
 {#if forklaringer.trekk}<p class="virkning">{forklaringer.trekk}</p>{/if}
 {#if pns.length}
   <div class="pns">

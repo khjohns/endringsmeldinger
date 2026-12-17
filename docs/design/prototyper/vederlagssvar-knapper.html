@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vederlagssvaret med vannrette valg</title>
+<!--
+  Skisse av tre punkter i byggherrens svar på vederlagskravet, versjon 6: dagens form til venstre
+  og forslaget til høyre. Forslaget har henvisningen dempet ved overskriften, datoene som rader,
+  vilkåret i spørsmålet og virkningen i svaret, og korte valg som vannrette knapper. Valgene er
+  ekte radioknapper, så tastaturet og skjermleseren er nettleserens. Teksten er prototypetekst.
+  Fargene og målene er .tema-varden i src/lib/components/kontraktsbord/theme.css. Bare lyst tema.
+  Ingenting sendes.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#174d44;--brand-bg:#eff6f2;--canvas:#e9efec;--surface:#fff;--surface-inset:#f2f6f4;
+  --ink:#162925;--ink-2:#314840;--ink-3:#496057;--ink-4:#54665f;
+  --spor:#e4ece8;--danger:#a52a32;--rule-color:#d8e1dc;--rule-strong-color:#b6c8c0;--control-border-color:#71837b;--control-focus:#2656b8;
+  --r-kort:6px;--r-felt:4px;--font-sans:'Oslo Sans','Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box}html,body{margin:0}h1,h2,h3,p,dl,dd{margin:0}
+body{background:var(--canvas);color:var(--ink);font:16px/1.5 var(--font-sans);padding:24px 16px;-webkit-font-smoothing:antialiased}
+.ark{max-width:1320px;margin:0 auto}
+.ark > h1{font-size:22px;font-weight:600}
+.ark > p{color:var(--ink-3);font-size:14px;margin:4px 0 20px;max-width:70ch}
+.to{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+@media (max-width:1000px){.to{grid-template-columns:1fr}}
+.side{background:var(--surface);border:1px solid var(--rule-color);border-radius:var(--r-kort);padding:8px 24px 24px;min-width:0}
+.merke{display:inline-block;margin:12px 0 0;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.punkt{padding:24px 0;border-bottom:1px solid var(--rule-color)}
+.punkt:last-child{border-bottom:0;padding-bottom:0}
+.hode{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:12px}
+.punkt h2{font-size:19px;font-weight:600;line-height:1.3}
+.hjemmel{flex:none;font-size:13px;color:var(--ink-4);white-space:nowrap}
+.krevd{font-size:14px;color:var(--ink-3);margin-bottom:12px}
+fieldset{border:0;margin:0 0 20px;padding:0;min-width:0}
+fieldset:last-child{margin-bottom:0}
+legend{padding:0;margin-bottom:8px;font-weight:600;font-size:16px}
+.felt{margin-top:12px;display:grid;gap:6px;max-width:260px}
+.felt label{font-size:14px;font-weight:600}
+.felt input{font:inherit;height:44px;padding:0 12px;border:1px solid var(--control-border-color);border-radius:var(--r-felt);background:var(--surface);color:var(--ink)}
+.felt input:focus-visible{outline:2px solid var(--control-focus);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* I dag: setninger i en flate, og valgene under hverandre. */
+.prosa{background:var(--surface-inset);border-radius:var(--r-felt);padding:12px 16px;font-size:14px;margin-bottom:16px}
+.prosa strong{font-weight:600}
+.liste{display:grid}
+.liste label,.par label{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;cursor:pointer}
+.par{display:flex;gap:8px;flex-wrap:wrap}
+.par label{border:1px solid var(--control-border-color);border-radius:var(--r-felt)}
+.radio{appearance:none;-webkit-appearance:none;margin:0;flex:none;width:20px;height:20px;border-radius:50%;
+  border:1.5px solid var(--ink-3);background:var(--surface);display:inline-grid;place-content:center;cursor:pointer}
+.radio::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--ink);transform:scale(0)}
+.radio:checked{border-color:var(--ink)}.radio:checked::before{transform:scale(1)}
+.radio:focus-visible{outline:2px solid var(--control-focus);outline-offset:2px}
+
+/* Forslaget: datoene som rader. */
+.datoer{display:grid;grid-template-columns:max-content max-content 1fr;gap:4px 20px;font-size:14px;margin-bottom:20px;
+  padding:12px 16px;background:var(--surface-inset);border-radius:var(--r-felt)}
+.datoer dt{color:var(--ink-3)}
+.datoer dd{font-variant-numeric:tabular-nums}
+.datoer .kilde{color:var(--ink-4)}
+.datoer .sum{font-weight:600;color:var(--ink)}
+@media (max-width:480px){.datoer{grid-template-columns:max-content 1fr}.datoer .kilde{grid-column:2;margin-top:-4px}.datoer .kilde:empty{display:none}}
+
+/* Forslaget: korte valg som en knapperad. Raden er et spor i --spor, som er mørkere enn --surface-inset så raden også synes i en åpen kravpost, og det valgte svaret
+   er en brikke i flatefargen med kant i blekk. Teksten beholder vekten, så den ikke flytter seg.
+   Radioknappen ligger usynlig over hele knappen. */
+.knapper{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;max-width:100%;padding:3px;
+  background:var(--spor);border:1px solid var(--control-border-color);border-radius:9px}
+.knapper label{position:relative;display:grid;place-content:center;justify-items:center;min-height:44px;min-width:92px;padding:4px 18px;
+  text-align:center;font-size:15px;line-height:1.25;color:var(--ink-2);cursor:pointer;
+  border:1.5px solid transparent;border-radius:6px;
+  transition:background-color 120ms cubic-bezier(.23,1,.32,1),border-color 120ms cubic-bezier(.23,1,.32,1)}
+.knapper label + label::before{content:'';position:absolute;left:-2px;top:12px;bottom:12px;width:1px;background:var(--rule-strong-color)}
+.knapper label:has(:checked)::before,.knapper label:has(:checked) + label::before,
+.knapper label:hover::before,.knapper label:hover + label::before{background:transparent}
+.knapper input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.knapper label:hover{background:color-mix(in srgb,var(--surface) 65%,transparent);color:var(--ink)}
+.knapper label:has(:checked){color:var(--ink)}
+.knapper label:has(:checked):hover{background:transparent}
+/* Brikken er ett element som glir til det valgte svaret. Kolonnene er like brede, så plassen er
+   nummeret på svaret ganger bredden. Første valg toner brikken inn; glidningen kommer først når
+   raden har et valg fra før (.har-valg settes etter første valg). */
+.knapper{position:relative;--n:2}
+.knapper:has(label:nth-of-type(3)){--n:3}
+.brikke{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n));pointer-events:none;
+  background:var(--surface);border:1.5px solid var(--ink);border-radius:6px;box-shadow:0 1px 2px rgba(22,41,37,.14);
+  opacity:0;scale:.97;transition:opacity 120ms cubic-bezier(.23,1,.32,1),scale 120ms cubic-bezier(.23,1,.32,1)}
+.knapper:has(:checked) .brikke{opacity:1;scale:1}
+.knapper:has(label:nth-of-type(2) :checked) .brikke{translate:100% 0}
+.knapper:has(label:nth-of-type(3) :checked) .brikke{translate:200% 0}
+.knapper.har-valg .brikke{transition:translate 200ms cubic-bezier(.23,1,.32,1),opacity 120ms cubic-bezier(.23,1,.32,1),scale 120ms cubic-bezier(.23,1,.32,1)}
+.knapper:has(:disabled:checked) .brikke{border-color:var(--ink-4);box-shadow:none}
+.knapper label{z-index:1}
+.knapper label:has(:focus-visible),.knapper label.er-fokus{outline:2px solid var(--control-focus);outline-offset:2px;z-index:2}
+.knapper label:has(:disabled){color:var(--ink-4);cursor:default;background:transparent}
+.knapper :disabled{cursor:default}
+.knapper small{white-space:nowrap;font-size:12px;color:var(--ink-4)}
+@media (prefers-reduced-motion:reduce){.knapper label,.knapper .brikke,.knapper.har-valg .brikke{transition:none}}
+@media (max-width:480px){.knapper{display:grid}.knapper label{min-width:0;padding:4px 4px;font-size:14px}.side{padding:8px 16px 20px}}
+
+/* Alternativet: sammenføyde kort, som valgkortet i dag. Valgt har --surface-selected og kant i blekk. */
+.knapper.kort{padding:0;background:var(--surface);overflow:hidden;border-radius:var(--r-kort)}
+.knapper.kort label{border:0;border-radius:0;border-left:1px solid var(--control-border-color)}
+.knapper.kort label:first-of-type{border-left:0}
+.knapper.kort .brikke{display:none}
+.knapper.kort label::before{display:none}
+.knapper.kort label:hover{background:var(--surface-inset)}
+.knapper.kort label:has(:checked){background:var(--brand-bg);box-shadow:inset 0 0 0 2px var(--ink)}
+.knapper.kort label:has(:focus-visible),.knapper.kort label.er-fokus{outline-offset:-5px}
+
+/* En åpen kravpost står på --surface-inset. */
+.aapen{background:var(--surface-inset);border-radius:var(--r-kort);padding:16px 20px;margin-top:4px}
+.aapen h3{font-size:16px;font-weight:600;margin-bottom:12px}
+.aapen h3 span{font-weight:400;color:var(--ink-3);margin-left:6px}
+legend:has(.valgfri){display:flex;justify-content:space-between;align-items:baseline;gap:16px;width:100%}
+legend .valgfri{font-weight:400;font-size:14px;color:var(--ink-4)}
+.kryss{margin-top:6px;display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.boks{appearance:none;-webkit-appearance:none;margin:0;flex:none;width:20px;height:20px;border-radius:2px;border:1.5px solid var(--ink-3);background:var(--surface);display:inline-grid;place-content:center;cursor:pointer}
+.boks::before{content:'';width:11px;height:6px;border:solid var(--surface);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg) scale(0)}
+.boks:checked{background:var(--ink);border-color:var(--ink)}.boks:checked::before{transform:translateY(-1px) rotate(-45deg) scale(1)}
+.boks:focus-visible{outline:2px solid var(--control-focus);outline-offset:2px}
+.feil{margin-top:6px;font-size:14px;color:var(--danger)}
+.merknad{font-size:13px;color:var(--ink-3);margin-top:16px;max-width:70ch}
+.komponent{background:var(--surface);border:1px solid var(--rule-color);border-radius:var(--r-kort);padding:20px 24px;margin-bottom:24px}
+.komponent h2{font-size:16px;font-weight:600;margin-bottom:4px}
+.komponent > p{font-size:14px;color:var(--ink-3);margin-bottom:16px;max-width:80ch}
+.tilstander{display:grid;grid-template-columns:170px 1fr;gap:20px 28px;align-items:start}
+.eks{display:flex;flex-wrap:wrap;gap:14px 28px}
+.ett{display:grid;gap:4px}
+.tilstander .kol{font-size:12px;color:var(--ink-3)}
+.tilstander .rad{font-size:14px;font-weight:600}
+.tilstander .rad span{display:block;font-weight:400;font-size:12px;color:var(--ink-3)}
+@media (max-width:1000px){.tilstander{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="ark">
+  <h1>Vederlagssvaret med vannrette valg</h1>
+  <p>Versjon 6. Tre punkter i byggherrens svar på vederlagskravet i BF-48: varselet, kravposten og den særskilte vederlagsjusteringen. Valgene kan klikkes. Ingenting sendes.</p>
+  <section class="komponent" aria-labelledby="komp">
+    <h2 id="komp">Knapperaden</h2>
+    <p>For to eller tre korte svar som utelukker hverandre. A er brukt i forslaget under. Begge er radioknapper med piltaster, og teksten beholder vekten når svaret velges.</p>
+    <div class="tilstander">
+      <div class="rad">A · Spor med brikke<span>Anbefalt</span></div>
+      <div class="eks">
+      <div class="ett"><span class="kol">Ikke valgt</span><div class="knapper" role="radiogroup" aria-label="Ikke valgt"><span class="brikke" aria-hidden="true"></span><label><input type="radio" name="a1"> Ja</label><label><input type="radio" name="a1"> Nei, kravet er tapt</label></div></div>
+      <div class="ett"><span class="kol">Valgt, med tilbudet</span><div class="knapper" role="radiogroup" aria-label="Valgt"><span class="brikke" aria-hidden="true"></span><label><input type="radio" name="a2" checked> Fast sum<small>150 000 kr</small></label><label><input type="radio" name="a2"> Enhetspriser</label><label><input type="radio" name="a2"> Regningsarbeid</label></div></div>
+      <div class="ett"><span class="kol">Valgt, med fokus</span><div class="knapper" role="radiogroup" aria-label="Fokus"><span class="brikke" aria-hidden="true"></span><label><input type="radio" name="a3"> Hele</label><label class="er-fokus"><input type="radio" name="a3" checked> Deler</label><label><input type="radio" name="a3"> Ingenting</label></div></div>
+      <div class="ett"><span class="kol">Inaktiv</span><div class="knapper" role="radiogroup" aria-label="Inaktiv"><span class="brikke" aria-hidden="true"></span><label><input type="radio" name="a4" checked disabled> Hele</label><label><input type="radio" name="a4" disabled> Deler</label><label><input type="radio" name="a4" disabled> Ingenting</label></div></div>
+      </div>
+      <div class="rad">A · Feil<span>Raden står nøytral, meldingen under</span></div>
+      <div class="eks"><div class="ett"><span class="kol">Ikke besvart ved kontrollen</span><div class="knapper" role="radiogroup" aria-label="Feil" aria-describedby="feil-a"><span class="brikke" aria-hidden="true"></span><label><input type="radio" name="a5"> Hele</label><label><input type="radio" name="a5"> Deler</label><label><input type="radio" name="a5"> Ingenting</label></div><p class="feil" id="feil-a">Velg hvor mye av beløpet du godkjenner.</p></div></div>
+      <div class="rad">B · Sammenføyde kort<span>Som valgkortet i dag</span></div>
+      <div class="eks">
+      <div class="ett"><span class="kol">Ikke valgt</span><div class="knapper kort" role="radiogroup" aria-label="Ikke valgt"><span class="brikke" aria-hidden="true"></span><label><input type="radio" name="b1"> Ja</label><label><input type="radio" name="b1"> Nei, kravet er tapt</label></div></div>
+      <div class="ett"><span class="kol">Valgt, med tilbudet</span><div class="knapper kort" role="radiogroup" aria-label="Valgt"><span class="brikke" aria-hidden="true"></span><label><input type="radio" name="b2" checked> Fast sum<small>150 000 kr</small></label><label><input type="radio" name="b2"> Enhetspriser</label><label><input type="radio" name="b2"> Regningsarbeid</label></div></div>
+      <div class="ett"><span class="kol">Valgt, med fokus</span><div class="knapper kort" role="radiogroup" aria-label="Fokus"><span class="brikke" aria-hidden="true"></span><label><input type="radio" name="b3"> Hele</label><label class="er-fokus"><input type="radio" name="b3" checked> Deler</label><label><input type="radio" name="b3"> Ingenting</label></div></div>
+      <div class="ett"><span class="kol">Inaktiv</span><div class="knapper kort" role="radiogroup" aria-label="Inaktiv"><span class="brikke" aria-hidden="true"></span><label><input type="radio" name="b4" checked disabled> Hele</label><label><input type="radio" name="b4" disabled> Deler</label><label><input type="radio" name="b4" disabled> Ingenting</label></div></div>
+      </div>
+    </div>
+  </section>
+  <div class="to">
+
+    <!-- I dag -->
+    <section class="side" aria-labelledby="idag">
+      <span class="merke" id="idag">I dag</span>
+
+      <div class="punkt">
+        <div class="hode"><h2>Varselet om vederlagsjustering (punkt 34.1.2)</h2></div>
+        <div class="prosa">
+          <p>Totalentreprenøren oppgir at totalentreprenøren ble klar over forholdet 15. september 2026 (brev 1).</p>
+          <p>Kravet om vederlagsjustering ble sendt 1. oktober 2026 (brev 3).</p>
+          <p><strong>16 kalenderdager fra datoen totalentreprenøren oppgir til kravet ble sendt.</strong></p>
+        </div>
+        <fieldset><legend>Kom varselet i tide?</legend>
+          <div class="par">
+            <label><input class="radio" type="radio" name="a-tide"> Kom i tide</label>
+            <label><input class="radio" type="radio" name="a-tide"> Kom for sent</label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="punkt">
+        <div class="hode"><h2>P1 Omprosjektering av peler (punkt 34.1.2)</h2></div>
+        <p class="krevd">Totalentreprenøren tilbyr fast sum, 150 000 kr</p>
+        <fieldset><legend>Oppgjørsformen (punkt 34.2.2)</legend>
+          <div class="liste">
+            <label><input class="radio" type="radio" name="a-form1"> Godkjenner fast sum (punkt 34.2.1)</label>
+            <label><input class="radio" type="radio" name="a-form1"> Mener enhetspriser (punkt 34.3)</label>
+            <label><input class="radio" type="radio" name="a-form1"> Mener regningsarbeid (punkt 34.4)</label>
+          </div>
+        </fieldset>
+        <fieldset><legend>Hvor mye av beløpet godkjenner du?</legend>
+          <div class="liste">
+            <label><input class="radio" type="radio" name="a-bel1"> Hele beløpet</label>
+            <label><input class="radio" type="radio" name="a-bel1"> Deler av beløpet</label>
+            <label><input class="radio" type="radio" name="a-bel1"> Ingenting</label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="punkt">
+        <div class="hode"><h2>Særskilt vederlagsjustering (punkt 34.1.3 annet ledd)</h2></div>
+        <p class="krevd">Totalentreprenøren tilbyr fast sum, 40 000 kr</p>
+        <fieldset><legend>Oppgjørsformen (punkt 34.2.2)</legend>
+          <div class="liste">
+            <label><input class="radio" type="radio" name="a-form2"> Godkjenner fast sum (punkt 34.2.1)</label>
+            <label><input class="radio" type="radio" name="a-form2"> Mener enhetspriser (punkt 34.3)</label>
+            <label><input class="radio" type="radio" name="a-form2"> Mener regningsarbeid (punkt 34.4)</label>
+          </div>
+        </fieldset>
+        <fieldset><legend>Kom varselet i tide?</legend>
+          <div class="par">
+            <label><input class="radio" type="radio" name="a-tide2"> Kom i tide</label>
+            <label><input class="radio" type="radio" name="a-tide2"> Kom for sent</label>
+          </div>
+        </fieldset>
+        <fieldset><legend>Hvor mye av beløpet godkjenner du?</legend>
+          <div class="liste">
+            <label><input class="radio" type="radio" name="a-bel2"> Hele beløpet</label>
+            <label><input class="radio" type="radio" name="a-bel2"> Deler av beløpet</label>
+            <label><input class="radio" type="radio" name="a-bel2"> Ingenting</label>
+          </div>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Forslaget -->
+    <section class="side" aria-labelledby="forslag">
+      <span class="merke" id="forslag">Forslag</span>
+
+      <div class="punkt">
+        <div class="hode"><h2>Varselet om vederlagsjustering</h2><span class="hjemmel">pkt. 34.1.2</span></div>
+        <dl class="datoer">
+          <dt>Klar over forholdet</dt><dd>15. september 2026</dd><dd class="kilde">oppgitt i brev 1</dd>
+          <dt>Varslet</dt><dd>1. oktober 2026</dd><dd class="kilde">brev 3</dd>
+          <dt>Tid brukt</dt><dd class="sum">16 kalenderdager</dd><dd class="kilde"></dd>
+        </dl>
+        <fieldset><legend>Ble det varslet uten ugrunnet opphold?</legend>
+          <div class="knapper"><span class="brikke" aria-hidden="true"></span>
+            <label><input type="radio" name="b-tide" value="ja"> Ja</label>
+            <label><input type="radio" name="b-tide" value="nei"> Nei, kravet er tapt</label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="punkt">
+        <div class="hode"><h2>P1 Omprosjektering av peler</h2><span class="hjemmel">pkt. 34.1.2</span></div>
+        <fieldset><legend>Oppgjørsform</legend>
+          <div class="knapper"><span class="brikke" aria-hidden="true"></span>
+            <label><input type="radio" name="b-form1" aria-label="Fast sum, totalentreprenørens tilbud, 150 000 kr"> Fast sum<small>150 000 kr</small></label>
+            <label><input type="radio" name="b-form1"> Enhetspriser</label>
+            <label><input type="radio" name="b-form1"> Regningsarbeid</label>
+          </div>
+        </fieldset>
+        <fieldset><legend>Hvor mye av beløpet godkjenner du?</legend>
+          <div class="knapper"><span class="brikke" aria-hidden="true"></span>
+            <label><input type="radio" name="b-bel1" value="hele"> Hele</label>
+            <label><input type="radio" name="b-bel1" value="deler" data-aapner="b-del1"> Deler</label>
+            <label><input type="radio" name="b-bel1" value="ingen"> Ingenting</label>
+          </div>
+          <div class="felt" id="b-del1" hidden><label for="b-del1-felt">Beløpet du godkjenner</label><input id="b-del1-felt" inputmode="numeric" autocomplete="off"></div>
+        </fieldset>
+      </div>
+
+      <div class="punkt">
+        <div class="hode"><h2>Kravpostene</h2></div>
+        <div class="aapen">
+          <h3>P2 Sprengning av fjell<span>åpen kravpost, krevd med enhetspriser</span></h3>
+          <fieldset><legend>Oppgjørsform</legend>
+            <div class="knapper">
+              <span class="brikke" aria-hidden="true"></span>
+              <label><input type="radio" name="b-form3" aria-label="Enhetspriser, krevd av totalentreprenøren"> Enhetspriser<small>krevd</small></label>
+              <label><input type="radio" name="b-form3"> Regningsarbeid</label>
+            </div>
+            <label class="kryss"><input class="boks" type="checkbox"> Krev spesifisert tilbud <span class="hjemmel">pkt. 34.2.1</span></label>
+          </fieldset>
+          <fieldset><legend>Varselet om justering av enhetsprisene <span class="valgfri">Valgfri</span></legend>
+            <div class="knapper">
+              <span class="brikke" aria-hidden="true"></span>
+              <label><input type="radio" name="b-v3"> Kom i tide</label>
+              <label><input type="radio" name="b-v3"> Kom for sent</label>
+            </div>
+          </fieldset>
+          <fieldset><legend>Justeringen av enhetsprisene <span class="valgfri">Valgfri</span></legend>
+            <div class="knapper">
+              <span class="brikke" aria-hidden="true"></span>
+              <label><input type="radio" name="b-j3"> Godtar</label>
+              <label><input type="radio" name="b-j3"> Bestrider</label>
+            </div>
+          </fieldset>
+        </div>
+        <p class="merknad">Spørsmålene om varslene etter punkt 34.3.3 og 34.4 har dagens ordlyd til virkningen per bestemmelse er avklart. «Gjelder hvis» og begrunnelsen er ikke tegnet.</p>
+      </div>
+
+      <div class="punkt">
+        <div class="hode"><h2>Særskilt vederlagsjustering</h2><span class="hjemmel">pkt. 34.1.3 annet ledd</span></div>
+        <dl class="datoer">
+          <dt>Klar over utgiftene</dt><dd>Ikke oppgitt</dd><dd class="kilde"></dd>
+          <dt>Varslet</dt><dd>1. oktober 2026</dd><dd class="kilde">brev 3</dd>
+        </dl>
+        <fieldset><legend>Ble det varslet uten ugrunnet opphold?</legend>
+          <div class="knapper"><span class="brikke" aria-hidden="true"></span>
+            <label><input type="radio" name="b-tide2" value="ja"> Ja</label>
+            <label><input type="radio" name="b-tide2" value="nei" data-aapner="b-begr2"> Nei, påløpte utgifter er tapt</label>
+          </div>
+          <div class="felt" id="b-begr2" hidden><label for="b-begr2-felt">Beløpet du godkjenner etter begrensningen</label><input id="b-begr2-felt" inputmode="numeric" autocomplete="off"></div>
+        </fieldset>
+        <fieldset><legend>Oppgjørsform</legend>
+          <div class="knapper"><span class="brikke" aria-hidden="true"></span>
+            <label><input type="radio" name="b-form2" aria-label="Fast sum, totalentreprenørens tilbud, 40 000 kr"> Fast sum<small>40 000 kr</small></label>
+            <label><input type="radio" name="b-form2"> Enhetspriser</label>
+            <label><input type="radio" name="b-form2"> Regningsarbeid</label>
+          </div>
+        </fieldset>
+        <fieldset><legend>Hvor mye av beløpet godkjenner du?</legend>
+          <div class="knapper"><span class="brikke" aria-hidden="true"></span>
+            <label><input type="radio" name="b-bel2" value="hele"> Hele</label>
+            <label><input type="radio" name="b-bel2" value="deler" data-aapner="b-del2"> Deler</label>
+            <label><input type="radio" name="b-bel2" value="ingen"> Ingenting</label>
+          </div>
+          <div class="felt" id="b-del2" hidden><label for="b-del2-felt">Beløpet du godkjenner</label><input id="b-del2-felt" inputmode="numeric" autocomplete="off"></div>
+        </fieldset>
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+// Et valg med `data-aapner` viser feltet under seg når det er valgt.
+// Raden får .har-valg etter første valg, så brikken glir bare mellom to svar.
+for (const k of document.querySelectorAll('.knapper'))
+  if (k.querySelector(':checked')) k.classList.add('har-valg');
+document.addEventListener('change', (e) => {
+  const rad = e.target.closest?.('.knapper');
+  if (rad) requestAnimationFrame(() => requestAnimationFrame(() => rad.classList.add('har-valg')));
+  if (e.target.type !== 'radio') return;
+  for (const r of document.querySelectorAll(`input[name="${e.target.name}"]`))
+    if (r.dataset.aapner) document.getElementById(r.dataset.aapner).hidden = !r.checked;
+});
+</script>
+</body>
+</html>

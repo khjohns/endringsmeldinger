@@ -98,6 +98,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** En rad i datoene ved varselet, med navnet, datoen og kilden (`Datorader`). */
+const datorad =
+  (tekst: RegExp) =>
+  (_: string, el: Element | null): boolean =>
+    !!el?.classList.contains('rad') &&
+    tekst.test(el.textContent?.replace(/\s+/g, ' ').trim() ?? '');
+
 describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50)', () => {
   it('variant A: TE retter varseldatoen ved varselet gjennom brevkontrollen, og kontrollene etter brevet holder (MM-U59 punkt 8, MM-U63, U-1–U-5)', async () => {
     const BF = finn('BF-50');
@@ -219,9 +226,10 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
     aapne('kravdatoen-er-rettet', 'BH');
     await tilFristen();
     await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
-    expect(
-      await screen.findByText('Datoen for varselet er 10. oktober 2026, rettet i brev 3.')
-    ).toBeTruthy();
+    // Datoene står som rader i svaret på fristkravet (#3018).
+    const varslet = (await screen.findByText('Varslet')).closest('.rad')!;
+    expect(within(varslet as HTMLElement).getByText('10. oktober 2026')).toBeTruthy();
+    expect(within(varslet as HTMLElement).getByText('rettet i brev 3')).toBeTruthy();
   });
 
   it('svaret på varselet alene viser datoen som gjelder for varselet, med brevet den kommer fra (U-6)', async () => {
@@ -253,17 +261,56 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
     expect(screen.queryByText(/Datoen for varselet er/)).toBeNull();
   });
 
+  it('som rader har en rettet varseldato en egen rad, og kravet står som «Kravet sendt» (#3016)', async () => {
+    const steg = finn('BF-50').steg!.slice(0, 8) as Handling[];
+    const k = await kjoer(
+      { id: 'bf50-rader', rader: [], start: null, steg, kontroller: [] },
+      minnebane({ sakstittel: 'Peleplanen' })
+    );
+    const u = await k.utledning();
+    render(Varseldatoer, { u, spor: 'frist', sendt: (d: string) => d, rader: true });
+    const rader = [...document.querySelectorAll('.rad')].map((r) =>
+      r.textContent!.replace(/\s+/g, ' ').trim()
+    );
+    expect(rader).toContainEqual(
+      expect.stringMatching(/^Varslet 10\. oktober 2026 rettet i brev 3$/)
+    );
+    expect(rader).toContainEqual(expect.stringMatching(/^Kravet sendt /));
+  });
+
+  it('i fristen står kravet som «Kravet sendt», og tiden måles til kravet som «Tid til kravet» (#3018)', async () => {
+    const steg = finn('BF-45').steg!.slice(0, 3) as Handling[];
+    const k = await kjoer(
+      { id: 'bf45-rader', rader: [], start: null, steg, kontroller: [] },
+      minnebane({ sakstittel: 'Operatunnelen' })
+    );
+    const u = await k.utledning();
+    render(Varseldatoer, { u, spor: 'frist', sendt: (d: string) => d, rader: true });
+    const rader = [...document.querySelectorAll('.rad')].map((r) =>
+      r.textContent!.replace(/\s+/g, ' ').trim()
+    );
+    expect(rader).toEqual([
+      expect.stringMatching(/^Klar over forholdet /),
+      expect.stringMatching(/^Kravet sendt /),
+      expect.stringMatching(/^Tid til kravet \d+ kalenderdager$/),
+    ]);
+  });
+
   it('kravskjemaet viser varseldatoen som gjelder, og lenken til rettingen beholder utkastet (U-10)', async () => {
     aapne('varseldatoen-er-rettet-til-en-tidligere-dato', 'TE');
     await tilFristen();
     await fireEvent.click(
       await screen.findByRole('button', { name: /^Send krav om fristforlengelse/ })
     );
-    expect(
-      await screen.findByText(/^Datoen for varselet er 10\. oktober 2026, rettet i brev 3\./)
-    ).toBeTruthy();
+    // #3019: datoen som gjelder, står som raden «Varslet» med brevet som rettet den.
+    await screen.findByRole('button', { name: 'Rett datoen i et eget brev' });
+    const rader = [...document.querySelectorAll('.datorader .rad')].map((r) =>
+      r.textContent!.replace(/\s+/g, ' ').trim()
+    );
     // Varselet står i én del i skjemaet, så datoen som gjelder, står én gang (U-6 i BF-20, #2697).
-    expect(screen.getAllByText(/Datoen for varselet er 10\. oktober 2026/)).toHaveLength(1);
+    expect(rader.filter((r) => r.startsWith('Varslet'))).toEqual([
+      'Varslet 10. oktober 2026 rettet i brev 3',
+    ]);
     expect(
       screen.queryByRole('heading', { name: 'Varsler om fristforlengelse i saken' })
     ).toBeNull();
@@ -373,9 +420,10 @@ describe('datoene i svartråden og svarskjemaene (BF-50)', () => {
       'byggherren-kan-svare-paa-vederlagskravet',
       /^Vederlagsjustering/,
       'Svar på kravet',
+      // I svaret på vederlagskravet står datoene som rader med navn, dato og kilde (#3016).
       [
-        /Datoen for varselet er 15\. oktober 2026, rettet i brev \d+\./,
-        /Datoen for varselet er 16\. oktober 2026, rettet i brev \d+\./,
+        datorad(/^Varslet\s*15\. oktober 2026\s*rettet i brev \d+$/),
+        datorad(/^Varslet\s*16\. oktober 2026\s*rettet i brev \d+$/),
       ],
     ],
   ] as const)(
@@ -403,8 +451,11 @@ describe('datoene i svartråden og svarskjemaene (BF-50)', () => {
             name: 'Godkjenn alle kravpostene med fast sum som tilbudt',
           })
         ).toBeInTheDocument();
+        // Tilbudet står i knappen for fast sum (#3016).
         expect(
-          screen.getByText('Totalentreprenøren tilbyr fast sum, 100 000 kr')
+          screen.getByRole('radio', {
+            name: /^Fast sum, totalentreprenørens tilbud, 100\s000\skr$/,
+          })
         ).toBeInTheDocument();
       }
       for (const [i, dato] of datoer.entries()) {

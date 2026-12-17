@@ -60,10 +60,8 @@ async function svarskjemaet() {
 const formen = () => screen.queryByRole('group', { name: /oppgjørsform/i });
 const overskrift = () => formen()!.closest('li')!.querySelector('h4')!.textContent;
 const besvar = async () => {
-  await fireEvent.click(
-    screen.getByRole('radio', { name: 'Godkjenner fast sum (punkt\u00a034.2.1)' })
-  );
-  await fireEvent.click(screen.getByRole('radio', { name: 'Hele beløpet' }));
+  await fireEvent.click(screen.getByRole('radio', { name: /^Fast sum/ }));
+  await fireEvent.click(screen.getByRole('radio', { name: 'Hele' }));
 };
 
 afterEach(cleanup);
@@ -118,10 +116,8 @@ describe('lista over kravpostene i svaret (#1739, #1778)', () => {
 
   it('en besvart kravpost viser svaret i leselinjen og tilbyr «Endre svaret på P1»', async () => {
     await svarskjemaet();
-    await fireEvent.click(
-      screen.getByRole('radio', { name: 'Godkjenner fast sum (punkt\u00a034.2.1)' })
-    );
-    await fireEvent.click(screen.getByRole('radio', { name: 'Hele beløpet' }));
+    await fireEvent.click(screen.getByRole('radio', { name: /^Fast sum/ }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Hele' }));
     await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
     const endre = screen.getByRole('button', { name: 'Endre svaret på P1' });
     expect(within(endre.closest('li')!).queryByText('Ikke besvart')).toBeNull();

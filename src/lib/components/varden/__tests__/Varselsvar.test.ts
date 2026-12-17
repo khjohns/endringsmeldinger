@@ -90,7 +90,7 @@ async function svarskjemaet(journal: Journalrad[]) {
   return sendt;
 }
 
-const radio = (navn: string) => fireEvent.click(screen.getByRole('radio', { name: navn }));
+const radio = (navn: string | RegExp) => fireEvent.click(screen.getByRole('radio', { name: navn }));
 const seBrevet = async () => {
   await svarNeiUtenfor();
   return fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
@@ -104,13 +104,34 @@ const svaret = (k: TilBrevkontrollen) =>
 
 afterEach(cleanup);
 
+it.each([
+  ['34.1.2', () => medVarselOmVederlaget('34.1.2'), 'Nei, kravet er tapt'],
+  ['34.1.3', () => medVarselOmVederlaget('34.1.3'), 'Nei, påløpte utgifter er tapt'],
+  ['34.3.3', () => medVarsel('34.3.3'), 'Nei, justeringen begrenses'],
+] as const)(
+  'varselet etter punkt %s som står alene har vilkåret i spørsmålet og virkningen i nei-svaret, i en knapperad (#3022)',
+  async (_hjemmel, journal, nei) => {
+    await svarskjemaet(journal());
+    const gruppe = screen.getByRole('radio', { name: nei }).closest('fieldset')!;
+    expect(gruppe).toHaveAccessibleName(/^Ble det varslet uten ugrunnet opphold\?/);
+    expect(gruppe).toHaveClass('knapperad');
+    const [ja, neiSvaret] = within(gruppe).getAllByRole('radio');
+    expect(ja).toHaveAccessibleName('Ja');
+    expect(neiSvaret).toHaveAccessibleName(nei);
+  }
+);
+
 it('det første særskilte varselet kan besvares også etter punkt 34.1.2 (VS-U100)', async () => {
   const sendt = await svarskjemaet(medVarselOmVederlaget('34.1.3'));
   expect(
     screen.getByText(/Varselet gjelder også som varsel om vederlagsjustering/)
   ).toBeInTheDocument();
-  await fireEvent.click(screen.getByRole('radio', { name: /Kom for sent etter punkt\s34\.1\.2/ }));
-  await radio('Kom i tide');
+  await fireEvent.click(screen.getByRole('radio', { name: 'Nei, kravet er tapt' }));
+  // Varselet etter punkt 34.1.3 har «Nei, påløpte utgifter er tapt», og «Ja» står i samme gruppe.
+  const saerskilt = screen
+    .getByRole('radio', { name: 'Nei, påløpte utgifter er tapt' })
+    .closest('fieldset')!;
+  await fireEvent.click(within(saerskilt).getByRole('radio', { name: 'Ja' }));
   await seBrevet();
   expect(sendt).toHaveLength(1);
   expect(svaret(sendt[0]!)).toMatchObject({
@@ -134,7 +155,7 @@ it('VS-U110: et nytt svar med «Kom i tide» sendes når innsigelsen etter punkt
     ],
   });
   const sendt = await svarskjemaet(besvart);
-  await radio('Kom i tide');
+  await radio('Ja');
   await seBrevet();
   expect(screen.queryByText(/Ingenting å sende/)).toBeNull();
   expect(sendt).toHaveLength(1);
@@ -172,14 +193,20 @@ describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U77 punkt 3
     });
   });
 
-  it('med innsigelsen mot varselet står justeringen subsidiært, med «Gjelder hvis» (VS-U4, VS-U77 punkt 30)', async () => {
+  it('med innsigelsen mot varselet står justeringen subsidiært, med ordet «Subsidiært» og setningen under innsigelsen (VS-U4, VS-U77 punkt 30, #3024)', async () => {
     const sendt = await svarskjemaet(medVarsel('34.3.3'));
-    // Som i utfyllingen for kravposten regnes et ubesvart varsel som innsigelse (`lagIVederlaget`).
-    expect(screen.getByText('Gjelder hvis')).toBeInTheDocument();
-    await radio('Kom i tide');
-    expect(screen.queryByText('Gjelder hvis')).toBeNull();
-    await radio('Kom for sent');
-    expect(screen.getByText('Gjelder hvis')).toBeInTheDocument();
+    const ordet = () => screen.queryByRole('button', { name: 'Subsidiært' });
+    const setningen = () => screen.queryByText('Svarene under er subsidiære.');
+    // Som i utfyllingen for kravposten regnes et ubesvart varsel som innsigelse (`lagIVederlaget`),
+    // men setningen står bare under et svar som er gitt.
+    expect(ordet()).toBeInTheDocument();
+    expect(setningen()).toBeNull();
+    await radio('Ja');
+    expect(ordet()).toBeNull();
+    expect(setningen()).toBeNull();
+    await radio('Nei, justeringen begrenses');
+    expect(setningen()).toBeInTheDocument();
+    await fireEvent.click(ordet()!);
     expect(
       screen.getByRole('link', {
         name: /^innsigelsen om at varselet etter punkt.34\.3\.3 kom for sent$/,
@@ -195,7 +222,7 @@ describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U77 punkt 3
 
   it('«Kom i tide» sendes uttrykkelig (svar 3 A i VS-U77)', async () => {
     const sendt = await svarskjemaet(medVarsel('34.3.3'));
-    await radio('Kom i tide');
+    await radio('Ja');
     await radio('Godtar justeringen');
     await seBrevet();
     expect(svaret(sendt[0]!).svar).toMatchObject([
@@ -226,7 +253,7 @@ describe('svaret på varselet etter et avslag av forholdet (OV-U32, VS-U4)', () 
         varsler: [{ hjemmel: '34.3.3', arbeid: 'Graving ved kum 4' }],
       })
     );
-    await radio('Kom for sent');
+    await radio('Nei, justeringen begrenses');
     await radio('Bestrider justeringen');
     const panelet = within(screen.getByRole('region', { name: 'Punktene i brevet' }));
     expect(panelet.getByText(/Forholdet/)).toBeInTheDocument();
@@ -264,7 +291,7 @@ describe('svaret på varselet etter et avslag av forholdet (OV-U32, VS-U4)', () 
     // Ubesvart regnes varselet som innsigelse, og justeringen står i laget etter det.
     expect(vilkaaret('varsel')).toMatch(/avslaget av forholdet i brev.2/);
     expect(vilkaaret('justering')).toMatch(/innsigelsen om at varselet/);
-    await radio('Kom i tide');
+    await radio('Ja');
     expect(vilkaaret('justering')).toMatch(/avslaget av forholdet i brev.2/);
   });
 });
@@ -423,6 +450,7 @@ describe('lenken i «Gjelder hvis» når innsigelsen står (Codex-reviewet)', ()
         ],
       })
     );
+    await fireEvent.click(screen.getByRole('button', { name: 'Subsidiært' }));
     const lenken = screen.getByRole('link', { name: /^innsigelsen om at varselet etter punkt/ });
     const maal = document.getElementById(lenken.getAttribute('href')!.slice(1));
     expect(maal?.textContent).toMatch(/Svaret gjentar innsigelsen\./);
@@ -539,7 +567,7 @@ describe('punktene heter det samme før og etter at brevet kan lages (#2359 punk
     const etiketten = () =>
       document.getElementById(forbeholdet.getAttribute('aria-labelledby')!)!.textContent!;
     const forbeholdFoer = etiketten();
-    await radio('Kom i tide');
+    await radio('Ja');
     await radio('Godtar justeringen');
     const panelet = within(screen.getByRole('region', { name: 'Punktene i brevet' }));
     expect(panelet.getByText('Står i brevet'), 'brevet er laget').toBeVisible();
@@ -564,7 +592,7 @@ describe('svaret på et varsel lagt til mellom to krav (VS-U65, F-8 i BF-14)', (
     // Uten tilbudt handling er det ingen lenke til et nytt svar på kravet.
     expect(within(svarene).queryByRole('button', { name: 'Nytt svar på kravet' })).toBeNull();
     expect(within(svarene).queryByText(/vil endre dem/)).toBeNull();
-    await radio('Kom i tide');
+    await radio('Ja');
     await radio('Godtar justeringen');
     await seBrevet();
     expect(sendt).toHaveLength(1);
@@ -727,9 +755,9 @@ describe('svaret på varselet etter punkt 34.1.2 eller 34.1.3 som står alene (V
       await seBrevet();
       expect(sendt).toHaveLength(0);
       expect(
-        screen.getByRole('link', { name: 'Velg om varselet kom i tide.' })
+        screen.getByRole('link', { name: 'Velg om varselet ble gitt uten ugrunnet opphold.' })
       ).toBeInTheDocument();
-      await radio('Kom for sent');
+      await radio(hjemmel === '34.1.3' ? 'Nei, påløpte utgifter er tapt' : 'Nei, kravet er tapt');
       await seBrevet();
       expect(sendt).toHaveLength(1);
       expect(svaret(sendt[0]!)).toMatchObject({
@@ -751,7 +779,7 @@ describe('svaret på varselet etter punkt 34.1.2 eller 34.1.3 som står alene (V
 
   it('VS-U110: «Kom i tide» uten en påberopelse å gi opp sendes ikke, og skjemaet sier at byggherren ikke trenger å svare', async () => {
     const sendt = await svarskjemaet(medVarselOmVederlaget('34.1.2'));
-    await radio('Kom i tide');
+    await radio('Ja');
     await seBrevet();
     expect(sendt).toHaveLength(0);
     expect(
@@ -761,7 +789,7 @@ describe('svaret på varselet etter punkt 34.1.2 eller 34.1.3 som står alene (V
 
   it('kontrollsak: gjelder saken en endring, tilbys standpunktet til varselet etter punkt 34.1.3 (OV-U89 punkt 13 gjelder bare punkt 34.1.2)', async () => {
     const sendt = await svarskjemaet(medVarselOmVederlaget('34.1.3', medGrunnlag));
-    await radio('Kom for sent');
+    await radio('Nei, påløpte utgifter er tapt');
     await seBrevet();
     expect(svaret(sendt[0]!).svar).toMatchObject([{ vurderinger: { varslet_i_tide: false } }]);
   });
@@ -827,8 +855,10 @@ describe('svaret på varselet om fristforlengelse etter punkt 33.4 som står ale
     expect(screen.queryByRole('radio', { name: 'Godtar justeringen' })).toBeNull();
     await seBrevet();
     expect(sendt).toHaveLength(0);
-    expect(screen.getByRole('link', { name: 'Velg om varselet kom i tide.' })).toBeInTheDocument();
-    await radio('Kom for sent');
+    expect(
+      screen.getByRole('link', { name: 'Velg om varselet ble gitt uten ugrunnet opphold.' })
+    ).toBeInTheDocument();
+    await radio('Nei, kravet er tapt');
     await seBrevet();
     expect(sendt).toHaveLength(1);
     expect(svaret(sendt[0]!)).toMatchObject({
@@ -850,7 +880,7 @@ describe('svaret på varselet om fristforlengelse etter punkt 33.4 som står ale
 
   it('VS-U110: «Kom i tide» uten en påberopelse å gi opp sendes ikke, og skjemaet sier at byggherren ikke trenger å svare', async () => {
     const sendt = await fristskjemaet(medFristvarsel());
-    await radio('Kom i tide');
+    await radio('Ja');
     await seBrevet();
     expect(sendt).toHaveLength(0);
     expect(
@@ -942,7 +972,7 @@ describe('svaret på varselet om fristforlengelse etter punkt 33.4 som står ale
     expect(
       await screen.findByRole('heading', { name: /^Svar på varsel om fristforlengelse/ })
     ).toBeInTheDocument();
-    await radio('Kom for sent');
+    await radio('Nei, kravet er tapt');
     await seBrevet();
     expect(
       await screen.findByRole('button', { name: 'Send til totalentreprenøren' })
@@ -982,7 +1012,7 @@ describe('svaret bare på varselet når fristkravet selv er varselet etter punkt
     expect(
       screen.getByRole('heading', { name: /^Svar på varsel om fristforlengelse/ })
     ).toBeInTheDocument();
-    await radio('Kom for sent');
+    await radio('Nei, kravet er tapt');
     await seBrevet();
     expect(svaret(sendt[0]!)).toMatchObject({
       type: 'brev',
@@ -1064,8 +1094,10 @@ describe('mangler i samme svar vises ved feltet og øverst (MM-U32, #2821)', () 
     await seBrevet();
     expect(sendt).toHaveLength(0);
     // Øverst i skjemaet (oppsummeringen) og ved feltet.
-    expect(screen.getByRole('link', { name: 'Velg om varselet kom i tide.' })).toBeInTheDocument();
-    expect(screen.getAllByText('Velg om varselet kom i tide.').length).toBe(2);
+    expect(
+      screen.getByRole('link', { name: 'Velg om varselet ble gitt uten ugrunnet opphold.' })
+    ).toBeInTheDocument();
+    expect(screen.getAllByText('Velg om varselet ble gitt uten ugrunnet opphold.').length).toBe(2);
   });
 });
 
@@ -1073,12 +1105,12 @@ describe('valgfri og mangler leses fra kjernen (#2821)', () => {
   it('et besvart påkrevd spørsmål etter punkt 34.1.2 viser ikke «Valgfri» eller «Fjern»', async () => {
     const journal = medVarselOmVederlaget('34.1.2');
     await svarskjemaet(journal);
-    await radio('Kom for sent');
+    await radio('Nei, kravet er tapt');
     await seBrevet();
     // «Valgfri» kan stå ved et annet felt (f.eks. begrunnelse); det påkrevde spørsmålet
     // om rettidigheten skal ikke bære det. Sjekk at spørsmålet «Kom varselet i tide?»
     // ikke er merket valgfri.
-    const gruppe = screen.getByRole('group', { name: /Kom varselet i tide/ });
+    const gruppe = screen.getByRole('group', { name: /^Ble det varslet/ });
     expect(gruppe.textContent).not.toMatch(/Valgfri/);
     expect(screen.queryByRole('button', { name: 'Fjern' })).toBeNull();
   });
@@ -1096,7 +1128,7 @@ describe('valgfri og mangler leses fra kjernen (#2821)', () => {
     const sendt = await svarskjemaet(journal);
     await seBrevet();
     expect(sendt).toHaveLength(0);
-    expect(screen.queryByText('Velg om varselet kom i tide.')).toBeNull();
+    expect(screen.queryByText('Velg om varselet ble gitt uten ugrunnet opphold.')).toBeNull();
     expect(
       screen.getByRole('link', {
         name: 'Ingenting å sende. Varselet krever ikke svar. Gjør gjeldende at det kom for sent, eller forkast utkastet.',

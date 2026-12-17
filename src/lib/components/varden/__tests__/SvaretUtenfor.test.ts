@@ -56,8 +56,8 @@ async function svarskjemaet(journal: Journalrad[], valg?: Record<string, unknown
 
 const radio = (navn: string | RegExp) => fireEvent.click(screen.getByRole('radio', { name: navn }));
 const godkjennHele = async () => {
-  await radio('Godkjenner fast sum (punkt 34.2.1)');
-  await radio('Hele beløpet');
+  await radio(/^Fast sum/);
+  await radio('Hele');
 };
 const seBrevet = () =>
   fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));

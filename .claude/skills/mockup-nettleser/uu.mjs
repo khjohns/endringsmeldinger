@@ -54,9 +54,9 @@ const fane = (page, bred, smal) =>
   page.getByRole('button', { name: page.viewportSize().width < 768 ? smal : bred }).first();
 const bhSvarer = async (page) => {
   await page.getByRole('button', { name: 'Svar på kravet', exact: true }).click();
-  await page.getByRole('radio', { name: 'Kom for sent', exact: true }).check();
-  await page.getByRole('radio', { name: 'Godkjenner fast sum (punkt 34.2.1)', exact: true }).check();
-  await page.getByRole('radio', { name: 'Deler av beløpet' }).check();
+  await page.getByRole('radio', { name: 'Nei, kravet er tapt', exact: true }).check();
+  await page.getByRole('radio', { name: /^Fast sum/ }).check();
+  await page.getByRole('radio', { name: 'Deler', exact: true }).check();
   await page.getByRole('textbox', { name: 'Beløpet du godkjenner' }).fill('60000');
 };
 const VARDEN = [
@@ -133,6 +133,69 @@ const VARDEN = [
         await page.getByRole('button', { name: 'Fjern fristen', exact: true }).waitFor();
       },
       'BF-45'
+    ),
+  },
+  {
+    // Knapperaden med et valg, feltet for beløpet og datoene som rader (#3016).
+    navn: 'Varden: vederlagssvaret med knapperaden (BF-48, #3016)',
+    vei: iVarden(
+      'bh-har-mottatt-kravet',
+      async (page) => {
+        await page.getByRole('button', { name: 'Svar på kravet', exact: true }).click();
+        await page.getByRole('radio', { name: 'Ja', exact: true }).first().check();
+        await page.getByRole('radio', { name: /^Fast sum/ }).first().check();
+        await page.getByRole('radio', { name: 'Deler', exact: true }).first().check();
+        await page.getByRole('radio', { name: 'Nei, påløpte utgifter er tapt', exact: true }).check();
+      },
+      'BF-48'
+    ),
+  },
+  {
+    // Tre kravposter, en åpen kravpost på innfelt flate og den særskilte justeringen (#3016).
+    navn: 'Varden: vederlagssvaret med tre kravposter (BF-50, #3016)',
+    vei: iVarden(
+      'byggherren-kan-svare-paa-vederlagskravet',
+      async (page) => {
+        await page.getByRole('button', { name: 'Svar på kravet', exact: true }).click();
+        await page.getByRole('radio', { name: /^Fast sum/ }).first().check();
+        await page.getByRole('radio', { name: 'Hele', exact: true }).first().check();
+      },
+      'BF-50'
+    ),
+  },
+  {
+    // Knapperadene for varselet, hindringen, spesifiseringen og dagene i fristsvaret (#3018).
+    navn: 'Varden: fristsvaret med knapperadene (BF-45, #3018)',
+    vei: iVarden(
+      'bh-har-mottatt-kravet',
+      async (page) => {
+        await page.getByRole('button', { name: 'Svar på kravet', exact: true }).click();
+        const spoersmaal = (name) => page.getByRole('group', { name });
+        await spoersmaal('Ble det varslet uten ugrunnet opphold?')
+          .getByRole('radio', { name: 'Nei, kravet er tapt' })
+          .check();
+        await spoersmaal('Er fremdriften hindret av forholdet?')
+          .getByRole('radio', { name: 'Ja' })
+          .check();
+        await spoersmaal('Ble kravet spesifisert uten ugrunnet opphold?')
+          .getByRole('radio', { name: 'Nei, dagene begrenses' })
+          .check();
+        await page.getByRole('radio', { name: 'Noen', exact: true }).first().check();
+      },
+      'BF-45'
+    ),
+  },
+  {
+    // Svaret på varselet etter punkt 33.4 som står alene, med knapperaden (#3022).
+    navn: 'Varden: svaret på varselet om fristforlengelse (BF-50, #3022)',
+    vei: iVarden(
+      'varseldatoen-er-rettet-to-ganger',
+      async (page) => {
+        await page.getByRole('button', { name: 'Fristforlengelse' }).first().click();
+        await page.getByRole('button', { name: 'Svar på varselet om fristforlengelse' }).click();
+        await page.getByRole('radio', { name: 'Nei, kravet er tapt' }).check();
+      },
+      'BF-50'
     ),
   },
   {

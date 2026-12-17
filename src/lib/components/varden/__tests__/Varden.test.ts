@@ -221,9 +221,9 @@ describe('Varden med brukerforløpet BF-01', () => {
     aapne('bh-har-mottatt-vederlagskravet');
     await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
     const varselpunkt = screen
-      .getByRole('group', { name: 'Kom varselet i tide?' })
+      .getByRole('group', { name: 'Ble det varslet uten ugrunnet opphold?' })
       .closest('section');
-    const postpunktet = screen.getByRole('group', { name: /^Oppgjørsformen/ }).closest('section');
+    const postpunktet = screen.getByRole('group', { name: 'Oppgjørsform' }).closest('section');
     expect(varselpunkt).toHaveClass('aktiv');
     expect(postpunktet).not.toHaveClass('aktiv');
     const seBrevet = screen.getByRole('button', { name: 'Se brevet før sending' });
@@ -246,35 +246,35 @@ describe('Varden med brukerforløpet BF-01', () => {
         .getAllByRole('listitem')
         .map((l) => l.textContent)
     ).toEqual([
-      'Velg om varselet kom i tide.',
-      'Velg om du godkjenner fast sum (punkt\u00a034.2.1).',
+      'Velg om varselet ble gitt uten ugrunnet opphold.',
+      'Velg oppgjørsformen.',
       'Velg hvor mye av beløpet du godkjenner.',
     ]);
     const ved = (spoersmaal: string) =>
       screen.getByRole('group', { name: spoersmaal }).getAttribute('aria-describedby');
     const tekstVed = (spoersmaal: string) =>
       document.getElementById(ved(spoersmaal) ?? '')?.textContent ?? null;
-    expect(tekstVed('Kom varselet i tide?')).toBe('Velg om varselet kom i tide.');
+    expect(tekstVed('Ble det varslet uten ugrunnet opphold?')).toBe(
+      'Velg om varselet ble gitt uten ugrunnet opphold.'
+    );
     expect(tekstVed('Hvor mye av beløpet godkjenner du?')).toBe(
       'Velg hvor mye av beløpet du godkjenner.'
     );
 
     // Beskjeden ved feltet forsvinner når feltet er besvart.
-    await fireEvent.click(screen.getByRole('radio', { name: 'Kom for sent' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Nei, kravet er tapt' }));
     expect(varselpunkt).not.toHaveClass('aktiv');
     expect(postpunktet).toHaveClass('aktiv');
     expect(punktpanelet.getByRole('listitem', { current: 'step' })).toHaveTextContent(/P1/);
-    expect(ved('Kom varselet i tide?')).toBeNull();
+    expect(ved('Ble det varslet uten ugrunnet opphold?')).toBeNull();
     expect(
       within(
         screen.getByRole('group', { name: 'Dette mangler før brevet kan lages:' })
       ).getAllByRole('listitem')
     ).toHaveLength(2);
 
-    await fireEvent.click(
-      screen.getByRole('radio', { name: 'Godkjenner fast sum (punkt\u00a034.2.1)' })
-    );
-    await fireEvent.click(screen.getByRole('radio', { name: 'Deler av beløpet' }));
+    await fireEvent.click(screen.getByRole('radio', { name: /^Fast sum/ }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Deler' }));
     const beloep = await screen.findByRole('textbox', { name: 'Beløpet du godkjenner' });
     await fireEvent.input(beloep, { target: { value: '150 000' } });
     expect(beloep).toHaveAttribute('aria-invalid', 'true');
@@ -302,26 +302,28 @@ describe('Varden med brukerforløpet BF-01', () => {
     ).toBeInTheDocument();
   });
 
-  it('etter «Kom for sent» står beløpsspørsmålet under «Gjelder hvis» med innsigelsen det bygger på (oppdragsgiver 30.10, #1391)', async () => {
+  it('etter «Kom for sent» står beløpsspørsmålet under «Subsidiært» med innsigelsen det bygger på (oppdragsgiver 30.10, #1391, #3024)', async () => {
     aapne('bh-har-mottatt-vederlagskravet');
     await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
     const beloep = () => screen.getByRole('group', { name: 'Hvor mye av beløpet godkjenner du?' });
     expect(beloep().getAttribute('aria-describedby')).toBeNull();
     expect(screen.queryByText('Gjelder hvis')).toBeNull();
 
-    await fireEvent.click(screen.getByRole('radio', { name: 'Kom for sent' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Nei, kravet er tapt' }));
     const forutsetninger = document.getElementById(beloep().getAttribute('aria-describedby')!)!;
     expect(forutsetninger.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'Gjelder hvis innsigelsen om at varselet etter punkt 34.1.2 kom for sent ikke fører frem'
     );
+    // Lista ligger bak ordet «Subsidiært» (#3024).
+    await fireEvent.click(screen.getByRole('button', { name: 'Subsidiært' }));
     const lenke = within(forutsetninger).getByRole('link', {
       name: 'innsigelsen om at varselet etter punkt\u00a034.1.2 kom for sent',
     });
     expect(document.querySelector(lenke.getAttribute('href')!)).toBe(
-      screen.getByRole('group', { name: 'Kom varselet i tide?' })
+      screen.getByRole('group', { name: 'Ble det varslet uten ugrunnet opphold?' })
     );
 
-    await fireEvent.click(screen.getByRole('radio', { name: 'Kom i tide' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Ja' }));
     expect(screen.queryByText('Gjelder hvis')).toBeNull();
   });
 

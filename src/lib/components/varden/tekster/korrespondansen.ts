@@ -204,7 +204,6 @@ export const LEGG_TIL = haerdet({
   ikkeFyltUt: 'Skjemaet er ikke fylt ut',
   /** U-12 i BF-49. */
   /** U-7 i BF-49: svaret lagt til der byggherrens innsigelse mot varselet står. */
-  svaretOmVarselet: 'Hva sier svaret om varselet?',
   somI: (b: Brevref) => `Som i ${brevref(b)}`,
   tausOmVarselet: 'Svaret sier ikke noe om varselet',
   /** VS-U119: svaret lagt til sier ikke noe om spesifiseringen eller svaret på forespørselen. */

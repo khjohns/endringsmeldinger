@@ -16,6 +16,7 @@ import {
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import { brevet, rettetDato, utenNummeret, type Brevet } from './lesing';
 import type { Mangel } from './mangler';
+import { SKJEMA } from './tekster';
 
 /**
  * Feltene som mangler et svar, med starten `prefiks` på ID-en. `tekst` er `null` for et felt som
@@ -70,6 +71,32 @@ export const valgfri = <S extends string>(
   gjelder?: string
 ): boolean =>
   lag?.valgfri?.some((x) => x.spoersmaal === spoersmaal && x.gjelder === gjelder) ?? false;
+
+/**
+ * Om et svar i utkastet er forutsetning for et standpunkt i et senere lag (`forutsetninger` i
+ * `Utkastlag`), så svarene under er subsidiære (#3024). `blant` avgrenser til standpunktene om én
+ * kravpost. `false` uten lag.
+ */
+export const rammerSvarUnder = <S extends { forutsetninger: readonly unknown[] }>(
+  lag: { standpunkter: readonly S[] } | null,
+  er: (f: S['forutsetninger'][number]) => boolean,
+  blant: (s: S) => boolean = () => true
+): boolean => lag?.standpunkter.some((s) => blant(s) && s.forutsetninger.some(er)) ?? false;
+
+/** Forutsetningen er innsigelsen `innsigelse` (`forutsetninger` i `Utkastlag`). */
+export const erInnsigelsen =
+  (innsigelse: string) =>
+  (f: object): boolean =>
+    'innsigelse' in f && f.innsigelse === innsigelse;
+
+/**
+ * Om innsigelsen mot varselet etter `hjemmel` står i en av listene over spørsmålene under, så
+ * svarene under er subsidiære (#3024). Listene er det `Gjelderhvis.svelte` viser.
+ */
+export const varseletRammer = (
+  lister: readonly (readonly Innsigelsen[])[],
+  hjemmel: string
+): boolean => lister.some((l) => l.some((i) => i.art === 'varsel' && i.hjemmel === hjemmel));
 
 /**
  * Om standpunktet om rettidighet etter `hjemmel` i utkastet ikke står i brevet (`iBrevet` i
@@ -162,6 +189,18 @@ export function panelpunktene(
 /** #2359: før brevet kan lages, står punktet med ordene brevet gir det (temaet i kjernen), uten nummer. */
 export const temanavn = (temaene: readonly Tema[], punkt: string): string =>
   medHardeMellomrom(temaene.find((t) => t.punkt === punkt)?.overskrift ?? punkt);
+
+/** Svarene på et varsel der kravet tapes, med virkningen i nei-svaret (#3016, #3018). */
+export const SVAR_OM_VARSELET: { verdi: boolean; tekst: string }[] = [
+  { verdi: true, tekst: SKJEMA.ja },
+  { verdi: false, tekst: SKJEMA.neiKravetTapt },
+];
+
+/** Henvisningen til NS 8407 står dempet ved overskriften, ikke i den (#3016, OV-U75). */
+export const medHenvisningen = (tittel: string) => {
+  const m = tittel.match(/^(.*?)\s*\(punkt\s+([^)]+)\)$/u);
+  return m ? { tittel: m[1], hjemmel: [m[2]] } : { tittel, hjemmel: undefined };
+};
 
 export const begrunnelserForTemaene = (
   temaene: readonly Tema[],

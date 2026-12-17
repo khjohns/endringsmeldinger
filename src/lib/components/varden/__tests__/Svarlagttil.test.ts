@@ -74,7 +74,11 @@ const radio = (navn: string | RegExp, i = 0) =>
   fireEvent.click(screen.getAllByRole('radio', { name: navn })[i]!);
 const leggTil = () =>
   fireEvent.click(screen.getAllByRole('button', { name: LEGG_TIL.leggTilSvaret })[0]!);
-const omVarselet = () => screen.queryAllByRole('group', { name: LEGG_TIL.svaretOmVarselet });
+// Valget om varselet i et svar lagt til har det tredje svaret om at svaret ikke sier noe om varselet.
+const omVarselet = () =>
+  screen
+    .queryAllByRole('group', { name: /^Ble det varslet/ })
+    .filter((g) => within(g).queryByRole('radio', { name: LEGG_TIL.tausOmVarselet }));
 
 /**
  * Godtar oppgjørsformen og justeringen i hver kravpost og åpner P2, der byggherrens innsigelse mot
@@ -119,8 +123,8 @@ describe('svaret lagt til der byggherrens innsigelse mot varselet står (U-7, D-
     expect(omVarselet()).toHaveLength(1);
     const valg = within(gruppe!).getAllByRole('radio');
     expect(valg.map((r) => r.closest('label')!.textContent)).toEqual([
-      expect.stringMatching(/Kom for sent\s*Som i brev 4/),
-      expect.stringContaining('Kom i tide'),
+      expect.stringMatching(/^\s*Ja\s*$/),
+      expect.stringMatching(/Nei, justeringen begrenses\s*Som i brev 4/),
       expect.stringContaining(LEGG_TIL.tausOmVarselet),
     ]);
     expect(valg.some((r) => (r as HTMLInputElement).checked)).toBe(false);
@@ -158,13 +162,21 @@ describe('svaret lagt til der byggherrens innsigelse mot varselet står (U-7, D-
     expect(k.svar[0]!.vurderinger.kravposter.every((p) => !('varslet_i_tide' in p))).toBe(true);
   });
 
+  it('«Svaret sier ikke noe om varselet» gir setningen om at svarene under er subsidiære, som innsigelsen som står (VS-U119, #3024)', async () => {
+    await vederlagssvaret('bh-svarer-med-innsigelsen-som-staar', '2026-10-10');
+    await svarPaaPostene();
+    expect(screen.queryByText('Svarene under om P2 er subsidiære.')).toBeNull();
+    await radio(LEGG_TIL.tausOmVarselet);
+    expect(screen.getByText('Svarene under om P2 er subsidiære.')).toBeInTheDocument();
+  });
+
   it('«Kom for sent» gjentar innsigelsen i svaret (VS-U77 punkt 9)', async () => {
     const { sendt, lagtTil } = await vederlagssvaret(
       'bh-svarer-med-innsigelsen-som-staar',
       '2026-10-10'
     );
     await svarPaaPostene();
-    await radio(/^Kom for sent/);
+    await radio(/^Nei, /);
     await leggTil();
     await vi.waitFor(() => expect(lagtTil()).toBe(true));
     const poster = (sendt[0] as { svar: { vurderinger: { kravposter: object[] } }[] }).svar[0]!
@@ -193,7 +205,7 @@ describe('svaret lagt til med en tidligere dato (D-7, OV-U98)', () => {
     );
     expect(omVarselet()).toHaveLength(0);
     expect(screen.getByText(/Svarer på brev 3/)).toBeInTheDocument();
-    await radio(/^Godtar enhetspriser/);
+    await radio(/^Enhetspriser, krevd/);
     await radio('Godtar justeringen');
     await leggTil();
     await vi.waitFor(() => expect(lagtTil()).toBe(true));

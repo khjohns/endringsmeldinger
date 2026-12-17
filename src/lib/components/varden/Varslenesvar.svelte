@@ -19,6 +19,7 @@
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Forholdsgrunn from './Forholdsgrunn.svelte';
   import Gjelderhvis from './Gjelderhvis.svelte';
+  import Subsidiaersetning from './Subsidiaersetning.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
   import Varseldatoer from './Varseldatoer.svelte';
@@ -30,12 +31,13 @@
     tomtVarslenesvar,
     utenTekster,
     varseletIPosten,
+    hovedvarseletISvaret,
     varslenesvaret,
     type Varslenesvalg,
   } from './kommandoer';
   import { brevMedUtsagn, brevet, standpunktene } from './lesing';
   import type { Innsigelsen } from './svarlagene';
-  import { manglene, stilt, ubesvart, valgfri } from './svarskjema';
+  import { manglene, stilt, ubesvart, valgfri, varseletRammer } from './svarskjema';
   import {
     grunntekst,
     SKJEMA,
@@ -225,7 +227,7 @@
             {
               felt: 'hovedvarsel',
               post: null,
-              tekst: ubesvart(lag, 'hovedkrav_varslet_i_tide') ? SKJEMA.manglerITide : null,
+              tekst: ubesvart(lag, 'hovedkrav_varslet_i_tide') ? SKJEMA.manglerUtenOpphold : null,
             },
           ]
         : []),
@@ -233,7 +235,9 @@
         {
           felt: `${p.post.id}-varsel`,
           post: null,
-          tekst: ubesvart(lag, 'varslet_i_tide', p.post.id) ? SKJEMA.manglerITide : null,
+          tekst: ubesvart(lag, 'varslet_i_tide', p.post.id)
+            ? SKJEMA.varselvalget(p.hjemmel).mangler
+            : null,
         },
         {
           felt: `${p.post.id}-justering`,
@@ -294,6 +298,16 @@
           vis="varselet"
           ogsaa3412
         />
+        <Subsidiaersetning
+          vis={hovedvarseletISvaret(valg, varslene.hovedvarseletFoer) === false &&
+            varseletRammer(
+              varslene.poster.flatMap((p) => [
+                gjelderHvis(p, 'rettidighet'),
+                gjelderHvis(p, 'justering'),
+              ]),
+              '34.1.2'
+            )}
+        />
         {@render begrunnelse('34.1.2')}
       </Spoersmaal>
     {/if}
@@ -328,6 +342,13 @@
         />
       {/snippet}
       {#snippet etterJusteringen()}{@render begrunnelse(p.post.betegnelse)}{/snippet}
+      {#snippet subsidiaersetningen()}
+        <Subsidiaersetning
+          vis={varseletIPosten(valg, p) === false &&
+            varseletRammer([justeringenGjelderHvis], p.hjemmel)}
+          gjelder={varslene.poster.length > 1 ? p.post.betegnelse : null}
+        />
+      {/snippet}
       <Spoersmaal
         id={`${id}-sp`}
         aktiv={!besvart(p)}
@@ -361,7 +382,7 @@
           beskrevetAvJusteringen={justeringenGjelderHvis.length
             ? `${id}-justering-forutsetninger`
             : undefined}
-          etterVarselet={p.hjemmel === '34.4' ? etterJusteringen : undefined}
+          etterVarselet={p.hjemmel === '34.4' ? etterJusteringen : subsidiaersetningen}
           etterJusteringen={p.hjemmel === '34.4' ? undefined : etterJusteringen}
         />
       </Spoersmaal>
