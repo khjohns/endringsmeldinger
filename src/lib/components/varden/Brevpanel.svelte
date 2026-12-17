@@ -104,7 +104,9 @@
       <div class="hode">
         <div class="plass">
           <h2 aria-live="polite">
-            {plass.nummer}{#if plass.teller}{' '}<span class="teller">{plass.teller}</span>{/if}
+            {plass.nummer}{plass.teller ? ' ' : ''}{#if plass.teller}<span class="teller"
+                >{plass.teller}</span
+              >{/if}
           </h2>
           {#if brev.avsnitt}<Sendtstempel sendt={brev.registrert} dempet />{/if}
         </div>
