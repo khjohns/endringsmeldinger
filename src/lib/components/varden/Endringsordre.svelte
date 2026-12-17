@@ -103,6 +103,17 @@
   );
   $effect(() => onpanel?.({ tittel: u.tittel }));
 
+  // Streken står ved det første punktet som trenger et svar, i skjemaet og i panelet (system.md).
+  const venter = $derived(
+    !u.tittel.trim()
+      ? 'sakene'
+      : !u.beskrivelse.trim()
+        ? 'endringen'
+        : u.harKonsekvenser === null || (u.harKonsekvenser && !u.sha && !u.kvalitet && !u.annet)
+          ? 'konsekvensene'
+          : null
+  );
+
   // Panelet viser punktene i brevet i brevets rekkefølge (U-23 i BF-06).
   const punktene = $derived([
     {
@@ -282,10 +293,18 @@
             id={id('sakene-tittel')}
             tittel={ENDRINGSORDREN.sakene}
             anker={id('omfatter')}
+            aktiv={venter === 'sakene'}
           >
             <!-- Mål for lenken i oppsummeringen over feilene. -->
-            <div id={id('sakene')} tabindex="-1" class="maal">
-              {#if feil.sakene}<p class="feil">{feil.sakene}</p>{/if}
+            <div
+              id={id('sakene')}
+              tabindex="-1"
+              class="maal"
+              role="group"
+              aria-labelledby={id('sakene-tittel')}
+              aria-describedby={feil.sakene ? id('sakene-feil') : undefined}
+            >
+              {#if feil.sakene}<p class="feil" id={id('sakene-feil')}>{feil.sakene}</p>{/if}
               {#if sakene.length || henter.length}
                 <ul class="sakene">
                   {#each sakene as s (s.sakId)}
@@ -366,6 +385,7 @@
             tittel={ENDRINGSORDREN.endringen}
             hjemmel={['31.3']}
             anker={id('endringen')}
+            aktiv={venter === 'endringen'}
           >
             <Tekstomraade
               id={id('beskrivelse')}
@@ -383,6 +403,7 @@
             id={id('konsekvenser-tittel')}
             tittel={ENDRINGSORDREN.konsekvenser}
             anker={id('konsekvensene')}
+            aktiv={venter === 'konsekvensene'}
           >
             <Knapperad
               navn={id('konsekvenser')}
@@ -401,9 +422,14 @@
               feil={feil.konsekvenser ?? null}
             />
             {#if u.harKonsekvenser}
-              <fieldset class="gruppe" id={id('hvilke')} tabindex="-1">
+              <fieldset
+                class="gruppe"
+                id={id('hvilke')}
+                tabindex="-1"
+                aria-describedby={feil.hvilke ? id('hvilke-feil') : undefined}
+              >
                 <legend>{ENDRINGSORDREN.hvilke}</legend>
-                {#if feil.hvilke}<p class="feil">{feil.hvilke}</p>{/if}
+                {#if feil.hvilke}<p class="feil" id={id('hvilke-feil')}>{feil.hvilke}</p>{/if}
                 <div class="avkrysningene">
                   {#each ['sha', 'kvalitet', 'annet'] as const as k (k)}
                     <label class:valgt={u[k]}>
@@ -444,7 +470,11 @@
     {/snippet}
     {#snippet hoeyre()}
       <Panelramme fast stegene onkontroll={seBrevet}>
-        <Kravpunkter tittel={ENDRINGSORDREN.panel} punkter={punktene} />
+        <Kravpunkter
+          tittel={ENDRINGSORDREN.panel}
+          punkter={punktene}
+          venter={venter && venter !== 'sakene' ? id(venter) : null}
+        />
       </Panelramme>
     {/snippet}
   </Arbeidsflate>
@@ -503,12 +533,6 @@
     color: var(--ink-3);
     font-size: 14px;
   }
-  .leggtil :global(.knapp:not(:hover)) {
-    text-decoration: none;
-  }
-  .leggtil :global(svg) {
-    flex: none;
-  }
   .kode {
     font-variant-numeric: tabular-nums;
     color: var(--brand);
@@ -524,8 +548,8 @@
     gap: var(--spacing-2);
     justify-items: start;
     padding: var(--spacing-4);
-    border: var(--rule);
-    border-radius: var(--r-kort);
+    background: var(--surface-inset);
+    border-radius: var(--r-innfelt);
   }
   .velgertittel {
     margin: 0;
@@ -555,7 +579,7 @@
     cursor: pointer;
   }
   .kandidat:hover {
-    background: var(--canvas);
+    background: var(--surface);
   }
   .kandidat:focus-visible {
     outline: 2px solid var(--control-focus);
