@@ -715,9 +715,9 @@ describe('skjemaet for ny sak (BF-05)', () => {
     expect(screen.queryByText(SENDEFEIL.nyttNummer)).toBeNull();
   });
 
-  it('5a: «Avbryt» spør i dialogen, med de samme knappene som de andre dialogene, før det som er skrevet slettes, og sender ingenting (designvalget 17.11 i #2119)', async () => {
+  it('5a: «Forkast utkast» spør i dialogen, med de samme knappene som de andre dialogene, før det som er skrevet slettes, og sender ingenting (designvalget 17.11 i #2119, oppdragsgiver 17.12 i #3075)', async () => {
     const { send, onavbrutt } = aapne();
-    await fireEvent.click(screen.getByRole('button', { name: 'Avbryt' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Forkast utkast' }));
     const dialogen = within(screen.getByRole('dialog', { name: 'Forkaste den nye saken?' }));
     expect(dialogen.getByText(/Saken opprettes ikke/)).toBeTruthy();
     expect(dialogen.getAllByRole('button').map((b) => b.textContent?.trim())).toEqual([

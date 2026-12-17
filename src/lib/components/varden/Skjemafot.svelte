@@ -1,7 +1,7 @@
 <!--
-  Foten i et skjema som blir et brev: knappen til brevkontrollen med «Forkast utkast» eller
-  «Avbryt» ved siden av, etter det siste punktet (#3020, #3065). Sendehindringen står under
-  knappen (`Sendeknapp`). `foer` og `etter` er en linje over og under raden.
+  Foten i et skjema som blir et brev: knappen til brevkontrollen med «Forkast utkast» ved siden
+  av, under en linje etter det siste punktet (#3020, #3065). Sendehindringen står under knappen
+  (`Sendeknapp`). `foer` og `etter` er en linje over og under raden.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -16,7 +16,7 @@
     knapp?: Snippet;
     foer?: Snippet;
     etter?: Snippet;
-    /** «Forkast utkast» eller «Avbryt». */
+    /** «Forkast utkast». */
     children: Snippet;
   } = $props();
 </script>
@@ -34,7 +34,9 @@
   .skjemafot {
     display: grid;
     gap: var(--spacing-2);
+    margin-top: var(--spacing-6);
     padding: var(--spacing-6) 0 var(--spacing-4);
+    border-top: var(--rule);
   }
   .rad {
     display: flex;

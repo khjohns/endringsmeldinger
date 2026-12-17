@@ -204,7 +204,7 @@
 <style>
   /* Som seksjonene og foten i `Brevskjema`. */
   .begrunnelse {
-    padding: var(--spacing-6) 0;
+    padding-top: var(--spacing-6);
   }
   .dempet {
     margin: 0;

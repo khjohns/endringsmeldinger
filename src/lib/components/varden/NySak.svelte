@@ -597,16 +597,9 @@
             <Knapp variant="primaer" onclick={seBrevet}>{NYSAK.seBrevet}</Knapp>
           {/snippet}
           {#snippet etter()}
-            <p class="sendes-til">
-              {tillegg
-                ? 'Brukerprøve · Ingenting sendes eller lagres.'
-                : saken
-                  ? NYSAK.iSaken.sendesTil
-                  : NYSAK.sendesTil}
-            </p>
+            {#if tillegg}<p class="sendes-til">Brukerprøve · Ingenting sendes eller lagres.</p>{/if}
           {/snippet}
           <Forkastutkast
-            knapp={NYSAK.avbryt}
             tittel={saken ? NYSAK.iSaken.forkastTittel : NYSAK.forkastTittel}
             tekst={saken ? NYSAK.iSaken.forkastTekst : NYSAK.forkastTekst}
             onforkast={onavbrutt}
@@ -640,7 +633,7 @@
   .nysak {
     display: grid;
     gap: var(--spacing-6);
-    padding: var(--spacing-6) 0 var(--spacing-4);
+    padding-top: var(--spacing-6);
   }
   .felt {
     display: grid;

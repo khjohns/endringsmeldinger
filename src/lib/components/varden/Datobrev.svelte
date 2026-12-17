@@ -151,8 +151,7 @@
   .innhold {
     display: grid;
     gap: var(--spacing-6);
-    padding: var(--spacing-6) 0;
-    border-bottom: var(--rule);
+    padding-top: var(--spacing-6);
   }
   .virkning {
     display: grid;

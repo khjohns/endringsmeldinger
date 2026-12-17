@@ -1,6 +1,6 @@
 <!--
   Skjemaet for ny sak i Varden (BF-05, #1414). Saken og påberopelsen sendes i én handling
-  (KT-U11). Etter sendingen kommer TE til saken med kvitteringen (S1), og «Avbryt» fører til
+  (KT-U11). Etter sendingen kommer TE til saken med kvitteringen (S1), og «Forkast utkast» fører til
   sakslisten uten melding (S2). Serveren avgjør siden med kontraktsteamet; skjemaet er TEs.
 -->
 <script lang="ts">
