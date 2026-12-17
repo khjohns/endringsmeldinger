@@ -38,7 +38,7 @@ describe('prosjektet i topplinja', () => {
 
   it('#2987 valg 2: med ett prosjekt står navnet uten lenke og uten pil', () => {
     render(Topplinje, { bruker: BRUKER, prosjekt: { navn: 'Fjordbyen skole', href: null } });
-    const topplinja = within(screen.getByRole('navigation', { name: 'Solfar' }));
+    const topplinja = within(screen.getByRole('navigation', { name: 'Termino' }));
     const navnet = topplinja.getByText('Fjordbyen skole');
     expect(navnet.closest('a')).toBeNull();
     expect(navnet.closest('.prosjekt')?.querySelector('svg')).toBeNull();
@@ -47,10 +47,10 @@ describe('prosjektet i topplinja', () => {
 
   it('#2994: topplinja har bare merket, prosjektet og brukermenyen, og ingen lenke som hører til én sak', () => {
     render(Topplinje, { bruker: BRUKER, prosjekt: { navn: 'Fjordbyen skole', href: '/' } });
-    const topplinja = within(screen.getByRole('navigation', { name: 'Solfar' }));
-    expect(topplinja.getAllByRole('link').map((l) => l.textContent?.trim())).toEqual([
-      'Solfar',
-      'Fjordbyen skole, bytt prosjekt',
+    const topplinja = within(screen.getByRole('navigation', { name: 'Termino' }));
+    expect(topplinja.getAllByRole('link')).toEqual([
+      topplinja.getByRole('link', { name: 'Termino' }),
+      topplinja.getByRole('link', { name: 'Fjordbyen skole, bytt prosjekt' }),
     ]);
     expect(topplinja.getAllByRole('button')).toHaveLength(1);
   });
