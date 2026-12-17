@@ -1895,7 +1895,7 @@
     },
     {
       "id": "F-EO-27",
-      "rader": ["EO-27"],
+      "rader": ["EO-27", "EO-28"],
       "start": "godkjent_forhold",
       "forslag": "EO-U39 punkt 9 og 12: KOE-saken er lukket når en sendt endringsordre i en EO-sak omfatter den (#2999)",
       "forventningsgrunnlag": "avklart_tolkning",
@@ -1914,6 +1914,25 @@
           "forventet": {
             "inngaar_i_endringsordre": false,
             "kan_inngaa_i_eo": true
+          }
+        },
+        {
+          "etter": 3,
+          "rolle": "mal",
+          "kilde": ["EO-U39"],
+          "prov": {"handling": "utstedelse"},
+          "forventet": {
+            "avvist": false
+          }
+        },
+        {
+          "etter": 4,
+          "rolle": "mal",
+          "kilde": ["EO-U39"],
+          "prov": {"handling": "utstedelse"},
+          "forventet": {
+            "avvist": true,
+            "regel": "INNGAAR_ALLEREDE_I_ENDRINGSORDRE"
           }
         },
         {
