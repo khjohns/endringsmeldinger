@@ -245,6 +245,10 @@ describe('Henvisningen til kravbrevet i svarskjemaet', () => {
       etter: '',
     });
     expect(brevrefFra(epost, 'TE')).toBe('totalentreprenørens e-post av 1. oktober 2026');
+    // G-7 i BF-03: et brev i flere spor gir alle sporene, i sakens rekkefølge (#3067).
+    expect(linja(HODET.sporet(['frist', 'vederlag']))).toBe(
+      'om vederlagsjusteringen og fristforlengelsen'
+    );
     expect(brevrefFra(kravbrev, 'TE')).toBe('brev 2 fra TE');
   });
 

@@ -45,5 +45,13 @@ export const HODET = haerdet({
     lenke: brevref(b),
     etter: '',
   }),
-  sporet: (spor: Spor): Gjelderlinje => ({ foer: `om ${SPORET[spor]}`, lenke: null, etter: '' }),
+  /** «om vederlagsjusteringen og fristforlengelsen»: sporene brevet innlegget viser til, er i. */
+  sporet: (spor: readonly Spor[]): Gjelderlinje => ({
+    foer: `om ${(['forhold', 'vederlag', 'frist'] as const)
+      .filter((s) => spor.includes(s))
+      .map((s) => SPORET[s])
+      .join(' og ')}`,
+    lenke: null,
+    etter: '',
+  }),
 });
