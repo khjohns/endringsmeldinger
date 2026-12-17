@@ -761,8 +761,9 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   bygges.
 - **Krav om vederlagsjustering.** På stor skjerm
   står skjemaet på hvit flate. «Punktene i brevet» med stegene og utkaststempelet har stiplet
-  kant på den grågrønne flaten. Under 1181 px står stempelet ved tittelen og oppsummeringen
-  etter feltene. Stempelet følger også tittelen når et tidligere brev står ved siden av.
+  kant på den grågrønne flaten. Under 1181 px står stempelet og stegviseren over arket, og
+  oppsummeringen etter feltene. Det gjør de også når et tidligere brev står ved siden av i
+  stedet for panelet (#3020).
   Kravskjemaet for fristen og de seks svarskjemaene har samme ramme, tittel, panel og seksjoner,
   og panelrammen (`Panelramme`) (#2942, #2945, #2946). Skjemaene for forholdet har den samme, og
   panelet i ny sak er `Hovedlinjer`. Varslene i ett brev, innlegget og brevene med én dato har
