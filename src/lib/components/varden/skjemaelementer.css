@@ -80,3 +80,11 @@
     transition: none;
   }
 }
+
+/* «Legg til» som lenke under en liste, i kravskjemaene og endringsordren (system.md). */
+.termino .leggtil .knapp:not(:hover) {
+  text-decoration: none;
+}
+.termino .leggtil svg {
+  flex: none;
+}

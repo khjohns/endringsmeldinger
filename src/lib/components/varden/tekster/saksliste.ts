@@ -46,6 +46,8 @@ export const SAKSLISTE = haerdet({
   vis: 'Vis',
   fortsett: 'Fortsett',
   nyttKravKort: 'Nytt krav',
+  nyEo: 'Ny endringsordre',
+  nyEoKort: 'Ny',
   utvalg: 'Utvalg',
   alle: 'Alle',
   iEo: 'Inngår i EO',
@@ -68,5 +70,5 @@ export const SAKSLISTE = haerdet({
   tomKoe: 'Ingen krav om endringsordre ennå.',
   tomKoeTe: 'Ingen krav om endringsordre ennå. Et nytt krav begynner med påberopelsen.',
   tomEo: 'Ingen endringsordrer ennå.',
-  tomEoForklaring: 'Endringsordrer kan ikke føres ennå.',
+  tomEoForklaring: 'Endringsordrene sendes av byggherren.',
 });

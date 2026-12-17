@@ -253,10 +253,4 @@
   .brevskjema :global(.postfot .knapp-primaer) {
     min-height: 44px;
   }
-  .brevskjema :global(.leggtil .knapp:not(:hover)) {
-    text-decoration: none;
-  }
-  .brevskjema :global(.leggtil svg) {
-    flex: none;
-  }
 </style>

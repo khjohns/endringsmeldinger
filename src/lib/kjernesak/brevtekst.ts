@@ -123,7 +123,8 @@ const tidspunktFor = ({ klokka }: Saksmerking): Date =>
     ? new Date(Date.parse(klokka.iBasen) + Date.now() - klokka.iNettleserenVedLastingen)
     : new Date();
 
-const stemplet = (sakId: string, part: Part, merking: Saksmerking): Kontekst => ({
+/** Konteksten nettleseren lager brevteksten med; serveren stempler aktøren og ID-ene. */
+export const stemplet = (sakId: string, part: Part, merking: Saksmerking): Kontekst => ({
   // Aktøren, klokkeslettet og ID-ene settes av serveren og endrer ikke den låste teksten.
   sakskode: merking.sakskode,
   kontraktsforkortelse: merking.kontraktsforkortelse,
@@ -135,6 +136,17 @@ const stemplet = (sakId: string, part: Part, merking: Saksmerking): Kontekst => 
   tidspunkt: () => tidspunktFor(merking),
   nyId: () => crypto.randomUUID(),
   kontraktsfrister: merking.kontraktsfrister ?? [],
+});
+
+/** Brevet slik kjernen frøs det i raden. */
+export const brevFraRad = (rad: Journalrad): Extract<Brev, { avsnitt: unknown }> => ({
+  avsnitt: brevtekstI(rad),
+  brevhode: brevhodeI(rad) ?? undefined,
+  brevnummer: typeof rad.data.brevnummer === 'number' ? rad.data.brevnummer : null,
+  brevtittel: typeof rad.data.brevtittel === 'string' ? rad.data.brevtittel : null,
+  merking: typeof rad.data.merking === 'string' ? rad.data.merking : null,
+  deresRef: Array.isArray(rad.data.deres_ref) ? (rad.data.deres_ref as string[]) : [],
+  rammetekst: rammetekstI(rad) ?? undefined,
 });
 
 export function brevFor(
@@ -152,15 +164,7 @@ export function brevFor(
   if (!vist.godtatt) return { avvisning: vist.avvisning };
   // Brevet er den siste raden; et dokument fra kravskjemaet står som varsel foran (VS-U53).
   const rad = vist.hendelser.at(-1)!;
-  const brev = {
-    avsnitt: brevtekstI(rad),
-    brevhode: brevhodeI(rad) ?? undefined,
-    brevnummer: typeof rad.data.brevnummer === 'number' ? rad.data.brevnummer : null,
-    brevtittel: typeof rad.data.brevtittel === 'string' ? rad.data.brevtittel : null,
-    merking: typeof rad.data.merking === 'string' ? rad.data.merking : null,
-    deresRef: Array.isArray(rad.data.deres_ref) ? (rad.data.deres_ref as string[]) : [],
-    rammetekst: rammetekstI(rad) ?? undefined,
-  };
+  const brev = brevFraRad(rad);
   if (!sendes) return brev;
   const medBrev = harTekst(brev) ? { ...kommando, ...brevfeltene(brev) } : kommando;
   const vurdert = vurder(medBrev, kontekst, journal, kjerne, vedlegg ?? new Map());

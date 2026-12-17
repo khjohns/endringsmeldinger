@@ -168,15 +168,22 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sakens kode og løpenummer (#1497)', () 
     expect(await kodenTil(foerste)).toEqual({ kode: 'koe', loepenummer: neste });
   });
 
-  it('brevkontrollen leser nummeret sakens første brev vil få, og etter brevet koden saken fikk; BH får ikke nummeret for en ny sak (LV-U46, LV-U44)', async () => {
+  it('brevkontrollen leser nummeret sakens første brev vil få, og etter brevet koden saken fikk; for en ny sak får TE neste KOE-nummer og BH neste EO-nummer (LV-U46, LV-U44)', async () => {
     const les = (sti: string, bruker = o.te) =>
       kall(server.url, sti, { bruker, prosjektId: o.prosjekt.id });
     const neste = await nesteFor('koe');
     const forNySak = await les('/api/kjerne/sakskode');
     expect(forNySak.status, JSON.stringify(forNySak.kropp)).toBe(200);
     expect(forNySak.kropp).toMatchObject({ kode: 'koe', loepenummer: neste, tildelt: false });
-    // Kilde: KT-U10, bare TE oppretter en sak.
-    expect((await les('/api/kjerne/sakskode', o.bh)).status).toBe(403);
+    // Kilde: KT-U10 (TE oppretter KOE-saken) og EO-U39 punkt 1 (BH utsteder endringsordren i en
+    // ny EO-sak): BH får nummeret EO-saken vil få, som brevet med endringsordren har.
+    const forEo = await les('/api/kjerne/sakskode', o.bh);
+    expect(forEo.status, JSON.stringify(forEo.kropp)).toBe(200);
+    expect(forEo.kropp).toMatchObject({
+      kode: 'eo',
+      loepenummer: await nesteFor('eo'),
+      tildelt: false,
+    });
 
     const sak = await opprettKjernesak(o);
     const foer = await les(`/api/kjerne/saker/${sak}/sakskode`);

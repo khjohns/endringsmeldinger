@@ -13,6 +13,8 @@
     tittel: string;
     forhold: string | null;
     kontraktsforkortelse: string | null;
+    /** Skjemaet er endringsordren, som ikke har spor (BF-06, #3000). */
+    endringsordre?: boolean;
   };
 </script>
 
@@ -22,7 +24,7 @@
     avsluttetAvTe,
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { VARSELSPOR, type Spor, type Svar } from '#kjerne/typer.ts';
+  import { ENDRINGSORDRE, VARSELSPOR, type Spor, type Svar } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Betegnelse } from '#kjerne/utledning/visning.ts';
   import { page } from '$app/state';
@@ -49,6 +51,8 @@
   import { sakensKode } from '#kjerne/format/brevet.ts';
   import Brevkvittering from './Brevkvittering.svelte';
   import Brevkontroll, { type Brevrelasjon, type TilBrevkontrollen } from './Brevkontroll.svelte';
+  import type { Sakskortet } from '#lib/kjernesak/endringsordre.ts';
+  import Arbeidsflate from './Arbeidsflate.svelte';
   import Brevpanel from './Brevpanel.svelte';
   import Knapp from './Knapp.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
@@ -138,6 +142,7 @@
   import {
     BETEGNELSE,
     BREVKONTROLL,
+    ENDRINGSORDREN,
     FRISTKRAV,
     VEDERLAGSVARSEL,
     LEGG_TIL,
@@ -171,6 +176,7 @@
     nySakLenke,
     sakslenke,
     endringsordre,
+    oppslag,
   }: {
     kjernesak: Kjernesakkontekst;
     /** Koden til endringsordren som omfatter saken (EO-U39 punkt 68). */
@@ -199,6 +205,11 @@
     sakslenke?: (sakId: string) => string;
     /** Prosjektet og partene i demoruta. Ellers leses de av prosjektet (#1398). */
     kontrakt?: Kontrakt;
+    /**
+     * En annen sak i prosjektet, til «Knyttet til» (#3000), eller `null` når den ikke kan leses.
+     * Serveren håndhever prosjektgrensen, så en sak i et annet prosjekt gir ingen rad.
+     */
+    oppslag?: (sakId: string) => Promise<Sakskortet | null>;
   } = $props();
   // Serveren gir partsnavnene når driften har satt dem, men ikke kontraktsformen (#1398).
   const kontrakten = $derived(kontrakt ?? kontraktFraProsjektet());
@@ -489,10 +500,17 @@
 
   const u = $derived(kjernesak.utledning);
   const levering = $derived(leveringene(kjernesak.sak?.leveringsoppdrag ?? []));
+  const erEndringsordre = $derived(
+    !!u?.journal.some((h) => h.art === 'sak' && h.sakstype === ENDRINGSORDRE)
+  );
+  // Kvitteringen etter sendingen har leveringen til Catenda (LV-U16): påberopelsen i en ny KOE-sak,
+  // og endringsordren i en ny EO-sak (#3000).
   const kvittertBrev = $derived(
     kvittert ??
       (visNySakKvittering && u
-        ? (brevene(u).find((b) => b.art === 'krav' && b.spor.includes('forhold')) ?? null)
+        ? ((erEndringsordre
+            ? brevene(u)[0]
+            : brevene(u).find((b) => b.art === 'krav' && b.spor.includes('forhold'))) ?? null)
         : null)
   );
   const uid = $props.id();
@@ -514,6 +532,35 @@
   const prosjektet = $derived(
     kontrakten.prosjekt ? { navn: kontrakten.prosjekt, href: prosjekter } : null
   );
+
+  // EO-saken og KOE-sakene den omfatter (EO-U39 punkt 5 og 66, #3000). EO-saken har ingen spor.
+  const knyttedeIder = $derived.by((): string[] => {
+    if (!u) return [];
+    if (!erEndringsordre) return u.inngaarIEndringsordre ? [u.inngaarIEndringsordre.sak] : [];
+    return u.journal.flatMap((h) =>
+      h.art === 'dokument'
+        ? h.dokument.utsagn.flatMap((x) => (x.art === 'endringsordre' ? x.omfatter : []))
+        : []
+    );
+  });
+  let knyttet = $state<Sakskortet[]>([]);
+  const endringsordensKode = $derived(
+    endringsordre ?? (erEndringsordre ? undefined : (knyttet[0]?.kode ?? undefined))
+  );
+  // Nøkkelen er stabil når utledningen regnes på nytt med de samme sakene, så de hentes ikke igjen.
+  const knyttedeNoekkel = $derived(knyttedeIder.join(','));
+  $effect(() => {
+    const ider = knyttedeNoekkel ? knyttedeNoekkel.split(',') : [];
+    if (!oppslag || !ider.length) {
+      knyttet = [];
+      return;
+    }
+    let gjeldende = true;
+    void Promise.all(ider.map(oppslag)).then((rader) => {
+      if (gjeldende) knyttet = rader.filter((r): r is Sakskortet => r !== null);
+    });
+    return () => (gjeldende = false);
+  });
 
   // Det løsningen vet om hvert spor, under navnet i panelet: betegnelsen og brevet den gjelder
   // (panel B, #1899). Ikke hvem som skal handle (system.md, «Visningen sier det løsningen vet»).
@@ -1350,7 +1397,7 @@
       {kjernesak}
       {u}
       {gjelder}
-      {endringsordre}
+      endringsordre={endringsordensKode}
       bind:valg={utkastene.retting}
       onforkast={() => forkastUtkast('retting')}
       onbrevkontroll={(k) => {
@@ -1367,7 +1414,7 @@
             datorettingene(u, gjelder)!.det,
             k.kommando.dato as string,
             avsluttetAvTe(u),
-            endringsordre
+            endringsordensKode
           ),
           tilbake: { art: 'retting', gjelder },
           utkastet: null,
@@ -1747,6 +1794,39 @@
   {/if}
 {/snippet}
 
+<!-- «Knyttet til» i saksomslaget, som i `grunnlagsoversikt-v2.html` (#3000). -->
+{#snippet knytninger(
+  rader: readonly Sakskortet[],
+  overskrift: string,
+  tom: string | null,
+  relasjon: string | null
+)}
+  <section class="knyttet" aria-labelledby="knyttet-overskrift">
+    <h2 class="knyttet-overskrift" id="knyttet-overskrift">{overskrift}</h2>
+    {#if rader.length}
+      <ul>
+        {#each rader as r (r.sakId)}
+          <li>
+            {#snippet kortet()}
+              {#if r.kode}<span class="kode">{r.kode}</span>{/if}
+              <span class="knyttet-tittel">{r.tittel ?? SAKSLISTE.utenTittel}</span>
+              {#if relasjon}<span class="knyttet-relasjon">{relasjon}</span>{/if}
+            {/snippet}
+            {#if sakslenke}
+              <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
+              <a href={sakslenke(r.sakId)}>{@render kortet()}</a>
+            {:else}
+              {@render kortet()}
+            {/if}
+          </li>
+        {/each}
+      </ul>
+    {:else if tom}
+      <p class="knyttet-tom">{tom}</p>
+    {/if}
+  </section>
+{/snippet}
+
 {#snippet partene()}
   {#if parter.length}
     <section class="parter" aria-label={SAKEN.partene}>
@@ -1810,7 +1890,7 @@
   {saksliste}
   {sakskode}
   {bruker}
-  sporrad={!nySak && u && kjernesak.saksbilde ? sporraden : undefined}
+  sporrad={!nySak && u && kjernesak.saksbilde && !erEndringsordre ? sporraden : undefined}
   {kontrakt}
   visKontrakten={false}
   bred
@@ -1827,9 +1907,12 @@
         {#if saksliste}<div class="navrad"><TilSakslisten href={saksliste} /></div>{/if}
         <p class="sakstittel" class:tom={!tittel}>{tittel || SAKSLISTE.utenTittel}</p>
       </header>
-      <div class="sporene tett" role="group" aria-label={SAKEN.sporene}>
-        {@render sporgruppene(sporFoerSendingen)}
-      </div>
+      <!-- Skjemaet for endringsordren viser sakene selv, og EO-saken har ingen spor (#3000). -->
+      {#if !iSkjemaet.endringsordre}
+        <div class="sporene tett" role="group" aria-label={SAKEN.sporene}>
+          {@render sporgruppene(sporFoerSendingen)}
+        </div>
+      {/if}
       {@render partene()}
     {:else if u && kjernesak.saksbilde}
       <!-- «Saker» og Catenda på én rad, midt på merket i topplinja (#2994). -->
@@ -1845,9 +1928,11 @@
 
       <!-- Forholdet og kravene som bygger på det, i hver sin gruppe, rett under saken, og partene
            under sporene (oppdragsgiver 06.11, #1631, #2994). -->
-      <nav class="sporene tett" aria-label={SAKEN.sporene} bind:this={sporene}>
-        {@render sporgruppene(sporIsaken)}
-      </nav>
+      {#if !erEndringsordre}
+        <nav class="sporene tett" aria-label={SAKEN.sporene} bind:this={sporene}>
+          {@render sporgruppene(sporIsaken)}
+        </nav>
+      {/if}
       {@render partene()}
     {/if}
   {/snippet}
@@ -1934,6 +2019,29 @@
           tekst={melding.tekst}
           ontilbake={lukkKvittering}
         />
+      {:else if erEndringsordre}
+        <!-- EO-saken har ingen spor: sakene den omfatter til venstre og brevet til høyre, som
+             på siden for et spor (#3000). -->
+        <Arbeidsflate leser sporlesing>
+          {#snippet hoved()}
+            {@render knytninger(
+              knyttet,
+              ENDRINGSORDREN.sakene,
+              knyttedeIder.length ? null : ENDRINGSORDREN.ingenSaker,
+              null
+            )}
+          {/snippet}
+          {#snippet hoeyre()}
+            {#if brev[0]}
+              <Brevpanel
+                brev={brev[0]}
+                journal={kjernesak.journal}
+                lesbare={brev}
+                hentPdf={kjernesak.hentPdf}
+              />
+            {/if}
+          {/snippet}
+        </Arbeidsflate>
       {:else if arbeid.art === 'kontroll'}
         {@const k = arbeid}
         {@const s = valgt}
@@ -1949,6 +2057,16 @@
       {:else if aktivtSkjema}
         {@render aktivtSkjema(u)}
       {:else}
+        <!-- Resultat 4 i #3000 og U-10 i BF-06: sidene i KOE-saken viser endringsordren som
+             omfatter saken, også sidene for vederlaget og fristen. -->
+        {#if knyttet.length}
+          {@render knytninger(
+            knyttet,
+            ENDRINGSORDREN.knyttetTil,
+            null,
+            ENDRINGSORDREN.omfatterDenne
+          )}
+        {/if}
         {#key valgt}
           <Sporlesing
             {kjernesak}
@@ -2096,6 +2214,55 @@
   }
   /* Partene står nederst, over avsenderen, og ledig høyde står mellom sporene og partene. På en
      lav skjerm følger de sporene, og panelet ruller (#2994). */
+  .knyttet {
+    margin-bottom: var(--spacing-5);
+  }
+  .knyttet-overskrift {
+    margin: 0 0 var(--spacing-2);
+    color: var(--ink-3);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .knyttet ul {
+    display: grid;
+    gap: var(--spacing-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .knyttet a {
+    display: grid;
+    gap: 2px;
+    margin: 0 calc(-1 * var(--spacing-2));
+    padding: var(--spacing-2);
+    border-radius: var(--r-felt);
+    color: inherit;
+    text-decoration: none;
+  }
+  .knyttet a:hover {
+    background: var(--canvas);
+  }
+  .knyttet a:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
+  }
+  .knyttet-tittel {
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  .knyttet a:hover .knyttet-tittel {
+    text-decoration: underline;
+  }
+  .knyttet-relasjon,
+  .knyttet-tom {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: 12px;
+    line-height: 1.3;
+  }
   .parter {
     margin: auto var(--spacing-5) 0;
     padding: var(--spacing-4) 0;

@@ -15,14 +15,8 @@
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
   import type { NySakIPanelet } from './Vardensak.svelte';
-  import {
-    PROGRAMFEIL,
-    erKvittertBrevMangler,
-    sendeavvisningFra,
-    tekstenKanVaereUtdatert,
-    type Sendeavvisning,
-  } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { sendForsoek } from '#lib/kjernesak/forsoek.ts';
+  import { PROGRAMFEIL } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { Nysaksending } from './nysaksending.svelte';
   import Arbeidsflate from './Arbeidsflate.svelte';
   import Brevkontroll, {
     detSomKontrolleres,
@@ -56,7 +50,6 @@
     feltene,
     forholdet,
     kommandoene,
-    type Brevsending,
     type Forholdsvalg,
     type NySak,
     type SendNySak,
@@ -296,72 +289,27 @@
     }
   }
 
-  let sender = $state(false);
-  let sendefeil = $state<string | null>(null);
-  let sendeavvisning = $state<Sendeavvisning | null>(null);
-  let nummerEndret = $state(false);
-  let ventende = $state<NySak | null>(startForsok);
-
-  async function sendForsok(forsok: NySak): Promise<boolean> {
-    sender = true;
-    sendefeil = null;
-    sendeavvisning = null;
-    nummerEndret = false;
-    try {
-      const utfall = await sendForsoek(forsok, send!);
-      if (utfall.lagret || erKvittertBrevMangler(utfall.feil)) {
-        ventende = null;
-        return true;
-      }
-      ventende = utfall.ventende;
-      const e = utfall.feil;
-      sendeavvisning = sendeavvisningFra(e);
-      sendefeil = e instanceof Error ? e.message : String(e);
-      if (tekstenKanVaereUtdatert(e)) {
-        // Avsenderen ser brevet med det nye nummeret og godkjenner det på nytt (LV-U46).
-        const foer = merking?.sakskode;
-        const lest = kontrollbrev(await brevetMedNummer());
-        if (lest && kontroll && detSomKontrolleres(lest) !== detSomKontrolleres(kontroll)) {
-          // En ny kontraktsforkortelse endrer merkingen, men ikke saksnummeret (MM-U58).
-          const naa = merking?.sakskode;
-          const nyttNummer =
-            foer && naa
-              ? foer.kode !== naa.kode || foer.loepenummer !== naa.loepenummer
-              : lest.merking !== kontroll.merking;
-          kontroll = { ...kontroll, ...lest };
-          nummerEndret = nyttNummer;
-        }
-      }
+  /** Brevet med nummeret saken får nå. Avsenderen godkjenner det på nytt når det er endret (LV-U46). */
+  async function nyttBrev(): Promise<boolean> {
+    const foer = merking?.sakskode;
+    const lest = kontrollbrev(await brevetMedNummer());
+    if (!lest || !kontroll || detSomKontrolleres(lest) === detSomKontrolleres(kontroll))
       return false;
-    } finally {
-      sender = false;
-    }
+    // En ny kontraktsforkortelse endrer merkingen, men ikke saksnummeret (MM-U58).
+    const naa = merking?.sakskode;
+    const nyttNummer =
+      foer && naa
+        ? foer.kode !== naa.kode || foer.loepenummer !== naa.loepenummer
+        : lest.merking !== kontroll.merking;
+    kontroll = { ...kontroll, ...lest };
+    return nyttNummer;
   }
 
-  const sending: Brevsending = {
-    part: 'TE',
-    get saksbilde() {
-      return { tittel: tittel.trim() };
-    },
-    get sender() {
-      return sender;
-    },
-    get feil() {
-      return sendefeil;
-    },
-    get sendeavvisning() {
-      return sendeavvisning;
-    },
-    get nummerEndret() {
-      return nummerEndret;
-    },
-    get usikkertUtfall() {
-      return ventende !== null;
-    },
-    // Skjemaet har bare ett brev, så det ventende forsøket er alltid brevet i kontrollen.
-    venterPaa: () => ventende !== null,
-    send(_kommando, brev) {
-      if (!brev) return Promise.resolve(false);
+  const sendingen = new Nysaksending<NySak>((f) => send!(f), nyttBrev, startForsok);
+  const sending = sendingen.brevsending(
+    'TE',
+    () => tittel.trim(),
+    (brev) => {
       const utkast = utfylling();
       const { opprettelse, paaberopelse } = kommandoene(utkast, KJERNE);
       const kontrollertBrev = kontroll && {
@@ -372,7 +320,7 @@
         tittel: kontroll.tittel,
         rammetekst: $state.snapshot(kontroll.rammetekst),
       };
-      return sendForsok({
+      return sendingen.forsoek({
         sakId: sakId!,
         opprettelse,
         paaberopelse,
@@ -380,16 +328,8 @@
         utkast,
         kontrollertBrev: kontrollertBrev ?? undefined,
       });
-    },
-    async provIgjen() {
-      return ventende && !sender ? sendForsok($state.snapshot(ventende)) : false;
-    },
-    fjernFeil() {
-      sendefeil = null;
-      sendeavvisning = null;
-      nummerEndret = false;
-    },
-  };
+    }
+  );
 
   // Feil for et felt som ikke lenger vises, står ikke i oppsummeringen (F-4).
   function vises(f: string) {

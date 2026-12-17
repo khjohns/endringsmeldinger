@@ -160,6 +160,11 @@ src/lib/kjernesak/demosak.ts → kjerne/kommandoer/opprettelse.ts
 src/lib/kjernesak/demosak.ts → kjerne/kommandoer/skriving.ts
 src/lib/kjernesak/demosak.ts → kjerne/versjon.ts
 src/lib/kjernesak/eldrekrav.ts → kjerne/utledning/gjeldende.ts
+src/lib/kjernesak/endringsordre.ts → kjerne/format/brevet.ts
+src/lib/kjernesak/endringsordre.ts → kjerne/format/leser.ts
+src/lib/kjernesak/endringsordre.ts → kjerne/frosset/brevtekst.ts
+src/lib/kjernesak/endringsordre.ts → kjerne/kommandoer/endringsordre.ts
+src/lib/kjernesak/endringsordre.ts → kjerne/versjon.ts
 src/lib/kjernesak/forholdssvar.ts → kjerne/utledning/innsigelser.ts
 src/lib/kjernesak/forholdssvar.ts → kjerne/utledning/rettingen.ts
 src/lib/kjernesak/fristsvar.ts → kjerne/spor/frist/kommando.ts
