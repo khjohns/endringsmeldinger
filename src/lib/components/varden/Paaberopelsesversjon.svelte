@@ -125,14 +125,16 @@
         />
       </div>
       <div class="bunn">
-        <div class="handling">
-          <!-- MM-U34 punkt 2: virkningen av å sende står ved knappen (oppdragsgiver 17.12 i #3064). -->
-          {#if kravbrev && svarbrevet}
-            <p class="dempet">{KRAVSKJEMA.svaretPaaPaaberopelsen(svarbrevet)}</p>
-          {/if}
-          <Sendeknapp {flyt} onclick={tilForhaandsvisningen}>{HOVEDLINJER.seBrevet}</Sendeknapp>
+        <!-- MM-U34 punkt 2: virkningen av å sende står ved knappen (oppdragsgiver 17.12 i #3064). -->
+        {#if kravbrev && svarbrevet}
+          <p class="dempet">{KRAVSKJEMA.svaretPaaPaaberopelsen(svarbrevet)}</p>
+        {/if}
+        <div class="fotrad">
+          <div class="handling">
+            <Sendeknapp {flyt} onclick={tilForhaandsvisningen}>{HOVEDLINJER.seBrevet}</Sendeknapp>
+          </div>
+          <Forkastutkast tekst={NYVERSJON.forkastTekst} {onforkast} />
         </div>
-        <Forkastutkast tekst={NYVERSJON.forkastTekst} {onforkast} />
       </div>
     </Utkastkort>
   {/snippet}
@@ -204,13 +206,17 @@
   .begrunnelse {
     padding: var(--spacing-6) 0;
   }
-  /* Som foten i `Brevskjema` (#3020). */
   .bunn {
+    display: grid;
+    gap: var(--spacing-2);
+    padding: var(--spacing-6) 0 var(--spacing-4);
+  }
+  /* Som foten i `Brevskjema` (#3020). */
+  .fotrad {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-3) var(--spacing-4);
-    padding: var(--spacing-6) 0 var(--spacing-4);
   }
   .handling {
     display: flex;
@@ -218,6 +224,7 @@
     gap: var(--spacing-2);
   }
   .dempet {
+    margin: 0;
     color: var(--ink-3);
     font-size: 14px;
   }

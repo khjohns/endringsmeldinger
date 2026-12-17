@@ -591,14 +591,23 @@
           {@render tillegg?.felt(forhold)}
           {#if feil.kjernen}<p class="feil" id={id('kjernen')}>{feil.kjernen}</p>{/if}
 
-          <div class="handlinger">
-            <div class="handling">{@render sendeknapp()}</div>
-            <Forkastutkast
-              knapp={NYSAK.avbryt}
-              tittel={saken ? NYSAK.iSaken.forkastTittel : NYSAK.forkastTittel}
-              tekst={saken ? NYSAK.iSaken.forkastTekst : NYSAK.forkastTekst}
-              onforkast={onavbrutt}
-            />
+          <div class="fot">
+            <div class="handlinger">
+              <Knapp variant="primaer" onclick={seBrevet}>{NYSAK.seBrevet}</Knapp>
+              <Forkastutkast
+                knapp={NYSAK.avbryt}
+                tittel={saken ? NYSAK.iSaken.forkastTittel : NYSAK.forkastTittel}
+                tekst={saken ? NYSAK.iSaken.forkastTekst : NYSAK.forkastTekst}
+                onforkast={onavbrutt}
+              />
+            </div>
+            <p class="sendes-til">
+              {tillegg
+                ? 'Brukerprøve · Ingenting sendes eller lagres.'
+                : saken
+                  ? NYSAK.iSaken.sendesTil
+                  : NYSAK.sendesTil}
+            </p>
           </div>
         </div>
       </Utkastkort>
@@ -623,17 +632,6 @@
     {/snippet}
   </Arbeidsflate>
 {/if}
-
-{#snippet sendeknapp()}
-  <Knapp variant="primaer" onclick={seBrevet}>{NYSAK.seBrevet}</Knapp>
-  <p class="sendes-til">
-    {tillegg
-      ? 'Brukerprøve · Ingenting sendes eller lagres.'
-      : saken
-        ? NYSAK.iSaken.sendesTil
-        : NYSAK.sendesTil}
-  </p>
-{/snippet}
 
 <style>
   /* Skjemaet står i utkastkortet, som i de andre skjemaene (svaret på S-4 i BF-10). */
@@ -788,17 +786,16 @@
     gap: var(--spacing-2);
     margin-top: var(--spacing-2);
   }
+  .fot {
+    display: grid;
+    gap: var(--spacing-2);
+    padding-top: var(--spacing-2);
+  }
   /* Som foten i `Brevskjema` (#3020). */
   .handlinger {
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-3) var(--spacing-4);
     align-items: center;
-    padding-top: var(--spacing-2);
-  }
-  .handling {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-2);
   }
 </style>
