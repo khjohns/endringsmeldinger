@@ -450,7 +450,10 @@
 <style>
   .skjema {
     display: grid;
-    padding-bottom: var(--spacing-4);
+  }
+  /* Linja over foten skiller skjemaet fra knappen, som i `Brevskjema` (#3075). */
+  .skjema > :global(.spoersmaal:last-of-type) {
+    border-bottom: 0;
   }
   .maal {
     display: grid;
