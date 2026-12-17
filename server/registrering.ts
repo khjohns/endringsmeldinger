@@ -90,8 +90,8 @@ export const BOARDETS_OPPSETT: { typer: readonly string[]; statuser: readonly Bo
 };
 
 /**
- * Setter opp typene og statusene i `BOARDETS_OPPSETT` og sletter de andre. Catenda avviser
- * slettingen av en type eller status som er i bruk; den står igjen og nevnes. Det som mangler,
+ * Setter opp typene og statusene i `BOARDETS_OPPSETT` og sletter de andre. En type eller status
+ * Catenda nekter å slette fordi den er i bruk, står igjen og nevnes. Det som mangler,
  * opprettes før noe slettes, fordi boardet alltid må ha en type og en åpen status (#3050).
  */
 export async function settOppBoard(
@@ -117,29 +117,13 @@ export async function settOppBoard(
       );
     }
   }
-  const iBruk = async (slett: () => Promise<void>) => {
-    try {
-      await slett();
-      return false;
-    } catch (feil) {
-      if (feil instanceof CatendaAvvisning && (feil.status === 400 || feil.status === 409))
-        return true;
-      throw feil;
-    }
-  };
+  const utfall = (hva: string, slettet: boolean) =>
+    slettet ? `${hva} er slettet.` : `${hva} er i bruk og står igjen.`;
   for (const type of typer.filter((t) => !BOARDETS_OPPSETT.typer.includes(t)))
-    linjer.push(
-      (await iBruk(() => oauth.slettType(board, type, token)))
-        ? `Typen «${type}» er i bruk og står igjen.`
-        : `Typen «${type}» er slettet.`
-    );
+    linjer.push(utfall(`Typen «${type}»`, await oauth.slettType(board, type, token)));
   const skalHa = BOARDETS_OPPSETT.statuser.map((s) => s.navn);
   for (const { navn } of statuser.filter((s) => !skalHa.includes(s.navn)))
-    linjer.push(
-      (await iBruk(() => oauth.slettStatus(board, navn, token)))
-        ? `Statusen «${navn}» er i bruk og står igjen.`
-        : `Statusen «${navn}» er slettet.`
-    );
+    linjer.push(utfall(`Statusen «${navn}»`, await oauth.slettStatus(board, navn, token)));
   return linjer;
 }
 
@@ -665,7 +649,7 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
     if (r.team) await kontrollerTeam(r.catendaProsjekt, r.team);
     if (r.board) await kontrollerBoard(r.catendaProsjekt, r.board);
     if (nyttBoard) {
-      r.board = uuidMedBindestreker(await opprettBoard(r.catendaProsjekt, nyttBoard))!;
+      r.board = uuid(await opprettBoard(r.catendaProsjekt, nyttBoard), 'Boardet');
       a.skriv(`Boardet «${nyttBoard}» er opprettet: ${r.board}.`);
     }
     if (r.board) {

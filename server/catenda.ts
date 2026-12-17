@@ -213,8 +213,7 @@ async function forespoersel(
       throw new UsikkertCatendautfall('Catenda svarte ikke');
     throw new CatendaUtilgjengelig('Catenda svarte ikke');
   }
-  if (endring && svar.status === 204) return null;
-  if (svar.status !== 200 && !(endring && svar.status === 201)) {
+  if (svar.status !== 200 && !(endring && (svar.status === 201 || svar.status === 204))) {
     await forkastKropp(svar);
     const melding = `Catenda svarte med status ${svar.status}`;
     if (endring && !avvistUtenEndring(svar.status)) throw new UsikkertCatendautfall(melding);
@@ -223,6 +222,7 @@ async function forespoersel(
     if (svar.status === 401) throw new CatendaUautorisert(melding);
     throw new CatendaUtilgjengelig(melding);
   }
+  if (svar.status === 204) return null;
   try {
     return await svar.json();
   } catch {
@@ -386,10 +386,9 @@ export class CatendaOAuth {
     });
     if (!Array.isArray(rader)) throw new CatendaUtilgjengelig('Ugyldig liste over boardene');
     return rader.map((rad) => {
-      const id = erObjekt(rad) ? catendaId(rad.project_id) : null;
-      if (!id || !erObjekt(rad) || typeof rad.name !== 'string')
-        throw new CatendaUtilgjengelig('Ugyldig liste over boardene');
-      return { id, navn: rad.name };
+      const id = erObjekt(rad) && typeof rad.name === 'string' ? catendaId(rad.project_id) : null;
+      if (!id) throw new CatendaUtilgjengelig('Ugyldig liste over boardene');
+      return { id, navn: (rad as { name: string }).name };
     });
   }
 
@@ -416,20 +415,17 @@ export class CatendaOAuth {
     const board = boardsti(boardId);
     const typer = await this.#utvidelse(`${board}/extensions/types`, token);
     const statuser = await this.#utvidelse(`${board}/extensions/statuses`, token);
-    if (
-      !Array.isArray(typer) ||
-      !typer.every((rad) => erObjekt(rad) && typeof rad.name === 'string') ||
-      !Array.isArray(statuser) ||
-      !statuser.every(
-        (rad) => erObjekt(rad) && typeof rad.name === 'string' && erStatustype(rad.type)
-      )
-    )
-      throw new CatendaUtilgjengelig('Ugyldig liste over typer eller statuser');
+    const ugyldig = () => new CatendaUtilgjengelig('Ugyldig liste over typer eller statuser');
+    if (!Array.isArray(typer) || !Array.isArray(statuser)) throw ugyldig();
     return {
-      typer: typer.map((rad) => (rad as { name: string }).name),
+      typer: typer.map((rad) => {
+        if (!erObjekt(rad) || typeof rad.name !== 'string') throw ugyldig();
+        return rad.name;
+      }),
       statuser: statuser.map((rad) => {
-        const { name, type } = rad as { name: string; type: Boardstatus['type'] };
-        return { navn: name, type };
+        if (!erObjekt(rad) || typeof rad.name !== 'string' || !erStatustype(rad.type))
+          throw ugyldig();
+        return { navn: rad.name, type: rad.type };
       }),
     };
   }
@@ -445,12 +441,17 @@ export class CatendaOAuth {
     });
   }
 
-  /** Catenda avviser en type som er i bruk, og den siste typen (`CatendaAvvisning`). */
-  async slettType(boardId: string, navn: string, token: string): Promise<void> {
-    await forespoersel(this.#oppsett, 'DELETE', `${boardsti(boardId)}/extensions/types`, {
-      token,
-      json: { name: navn },
-    });
+  /**
+   * Gir false når Catenda nekter å slette typen fordi den er i bruk eller er den siste
+   * (400 eller 409).
+   */
+  async slettType(boardId: string, navn: string, token: string): Promise<boolean> {
+    return bleSlettet(
+      forespoersel(this.#oppsett, 'DELETE', `${boardsti(boardId)}/extensions/types`, {
+        token,
+        json: { name: navn },
+      })
+    );
   }
 
   async opprettStatus(boardId: string, status: Boardstatus, token: string): Promise<void> {
@@ -467,12 +468,17 @@ export class CatendaOAuth {
     });
   }
 
-  /** Catenda avviser en status som er i bruk, og den siste åpne (`CatendaAvvisning`). */
-  async slettStatus(boardId: string, navn: string, token: string): Promise<void> {
-    await forespoersel(this.#oppsett, 'DELETE', `${boardsti(boardId)}/extensions/statuses`, {
-      token,
-      json: { name: navn },
-    });
+  /**
+   * Gir false når Catenda nekter å slette statusen fordi den er i bruk eller er den siste
+   * åpne (400 eller 409).
+   */
+  async slettStatus(boardId: string, navn: string, token: string): Promise<boolean> {
+    return bleSlettet(
+      forespoersel(this.#oppsett, 'DELETE', `${boardsti(boardId)}/extensions/statuses`, {
+        token,
+        json: { name: navn },
+      })
+    );
   }
 
   /**
@@ -765,6 +771,17 @@ export interface Boardstatus {
 
 const erStatustype = (verdi: unknown): verdi is Boardstatus['type'] =>
   verdi === 'open' || verdi === 'closed' || verdi === 'candidate';
+
+async function bleSlettet(sletting: Promise<unknown>): Promise<boolean> {
+  try {
+    await sletting;
+    return true;
+  } catch (feil) {
+    if (feil instanceof CatendaAvvisning && (feil.status === 400 || feil.status === 409))
+      return false;
+    throw feil;
+  }
+}
 
 /** En topic lest fra Catenda. `forfatter` og `nummer` er null når topicen ikke har dem. */
 export interface Topic {

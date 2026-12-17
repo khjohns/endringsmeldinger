@@ -7,7 +7,7 @@
  * Testprosjektet deles med andre. Steg B lager bare topics og dokumenter med navn som
  * begynner med `koe-livetest-`, laster opp bare i `CATENDA_FOLDER_ID`, sletter bare
  * ID-er det har fått i svar i samme kjøring og bruker aldri PUT. Brokeren sletter bare
- * slike ressurser (README i `verktoy/catenda-broker/`). Steg C setter opp typene og statusene
+ * slike ressurser (README i `verktoy/catenda-broker/`). Steg D setter opp typene og statusene
  * på et eget board med prefikset, aldri på testboardet (#3050).
  */
 
@@ -31,7 +31,6 @@ import {
 import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import {
   avvistUtenEndring,
-  CatendaAvvisning,
   catendaFraMiljoe,
   CatendaOAuth,
   CatendaUtilgjengelig,
@@ -700,10 +699,10 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
   });
   // Testboardet er delt og endres ikke. Oppsettet prøves på et eget board med prefikset, som
   // gjenbrukes fordi Catenda-API-et ikke kan slette et board (README i verktoy/catenda-broker/).
-  describe('C: oppsettet av boardet (#3050)', () => {
+  describe('D: oppsettet av boardet (#3050)', () => {
     const NAVN = `${PREFIKS}board`;
 
-    it('C1: et board med prefikset finnes eller opprettes i testprosjektet', async () => {
+    it('D1: et board med prefikset finnes eller opprettes i testprosjektet', async () => {
       const finnes = (await oauth.boardeneIProsjektet(prosjekt, token)).find(
         (b) => b.navn === NAVN
       );
@@ -711,7 +710,7 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
       expect(await oauth.boardetsProsjekt(id, token)).toBe(prosjekt);
     });
 
-    it('C2: oppsettet gir typene og statusene i oppskriften, og en ny kjøring endrer ingenting', async () => {
+    it('D2: oppsettet gir typene og statusene i oppskriften, og en ny kjøring endrer ingenting', async () => {
       const id = (await oauth.boardeneIProsjektet(prosjekt, token)).find(
         (b) => b.navn === NAVN
       )!.id;
@@ -731,13 +730,11 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
       expect(await settOppBoard(oauth, token, id)).toEqual([]);
     });
 
-    it('C3: Catenda avviser slettingen av den siste typen med en status oppsettet leser som «i bruk»', async () => {
+    it('D3: Catenda avviser slettingen av den siste typen med en status klienten leser som «i bruk»', async () => {
       const id = (await oauth.boardeneIProsjektet(prosjekt, token)).find(
         (b) => b.navn === NAVN
       )!.id;
-      const feil = await oauth.slettType(id, TOPICTYPE, token).catch((e: unknown) => e);
-      expect(feil).toBeInstanceOf(CatendaAvvisning);
-      expect([400, 409]).toContain((feil as CatendaAvvisning).status);
+      expect(await oauth.slettType(id, TOPICTYPE, token)).toBe(false);
     });
   });
 });

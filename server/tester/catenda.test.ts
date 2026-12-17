@@ -459,11 +459,19 @@ describe('typene og statusene i et board (#3050)', () => {
     ]);
   });
 
-  it('en sletting Catenda avviser (en type i bruk), gir CatendaAvvisning med statusen', async () => {
-    svar = () => ({ status: 400 });
+  it.each([400, 409])(
+    'en sletting Catenda avviser med %i (i bruk eller den siste), gir false',
+    async (status) => {
+      svar = () => ({ status });
+      expect(await new CatendaOAuth(oppsett()).slettType(uuid(7), 'Clash', 't')).toBe(false);
+    }
+  );
+
+  it('en sletting Catenda avviser med 403, kaster', async () => {
+    svar = () => ({ status: 403 });
     await expect(
-      new CatendaOAuth(oppsett()).slettType(uuid(7), 'Clash', 't')
-    ).rejects.toMatchObject({ status: 400 });
+      new CatendaOAuth(oppsett()).slettStatus(uuid(7), 'Active', 't')
+    ).rejects.toMatchObject({ status: 403 });
   });
 });
 

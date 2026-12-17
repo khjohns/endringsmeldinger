@@ -136,14 +136,15 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
   });
   /** Statusen Catenda avviser endringene i boardet med, når den er satt. */
   let avvisEndring: number | null;
-  const endre = (endring: () => void) => {
+  const endre = <T>(endring: () => T): T => {
     if (avvisEndring) throw new CatendaAvvisning(avvisEndring);
-    endring();
+    return endring();
   };
   const slett = (liste: { navn: string }[] | string[], navn: string) => {
-    if (boardet.iBruk.has(navn)) throw new CatendaAvvisning(400);
+    if (boardet.iBruk.has(navn)) return false;
     const i = liste.findIndex((x) => (typeof x === 'string' ? x : x.navn) === navn);
     liste.splice(i, 1);
+    return true;
   };
 
   beforeAll(async () => {
