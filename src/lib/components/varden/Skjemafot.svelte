@@ -34,7 +34,6 @@
   .skjemafot {
     display: grid;
     gap: var(--spacing-2);
-    margin-top: var(--spacing-6);
     padding: var(--spacing-6) 0 var(--spacing-4);
     border-top: var(--rule);
   }

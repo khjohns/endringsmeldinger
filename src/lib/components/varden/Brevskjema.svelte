@@ -225,6 +225,10 @@
   .brevskjema {
     display: contents;
   }
+  /* Linja over foten skiller skjemaet fra knappen, så punktet over har ingen egen (#3075). */
+  .brevskjema :global(*:has(+ .skjemafot)) {
+    border-bottom: 0;
+  }
   /* Den åpne posten, foten med «Ferdig» og «Legg til» er like i kravskjemaene og svarskjemaene
      (#2949, #2945). Hvert skjema har sin egen markup og sitt eget innhold i posten. */
   .brevskjema :global(.aapen-post) {
