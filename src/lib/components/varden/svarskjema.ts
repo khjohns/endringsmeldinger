@@ -83,15 +83,11 @@ export const rammerSvarUnder = <S extends { forutsetninger: readonly unknown[] }
   blant: (s: S) => boolean = () => true
 ): boolean => lag?.standpunkter.some((s) => blant(s) && s.forutsetninger.some(er)) ?? false;
 
-/**
- * Om svaret om varselet er innsigelsen: «nei», eller ubesvart eller uten noe om varselet når
- * innsigelsen står fra et tidligere svar (VS-U77 punkt 9, U-7 i BF-49). Et ubesvart spørsmål
- * fyller kjernen ut som innsigelse i lagene, men setningen står under et svar som er gitt (#3024).
- */
-export const varseletKomForSent = (
-  iTide: boolean | null | undefined,
-  foer: { iTide: boolean } | null | undefined
-): boolean => iTide === false || (foer?.iTide === false && iTide !== true);
+/** Forutsetningen er innsigelsen `innsigelse` (`forutsetninger` i `Utkastlag`). */
+export const erInnsigelsen =
+  (innsigelse: string) =>
+  (f: object): boolean =>
+    'innsigelse' in f && f.innsigelse === innsigelse;
 
 /**
  * Om innsigelsen mot varselet etter `hjemmel` står i en av listene over spørsmålene under, så

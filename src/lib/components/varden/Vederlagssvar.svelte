@@ -66,6 +66,7 @@
     tomPost,
     tomtSaerskilt,
     tomtSvar,
+    varseletIValgene,
     vederlagssvaret,
     type Beloepsvalg,
     type Formvalg,
@@ -88,8 +89,8 @@
     SVAR_OM_VARSELET,
     temanavn,
     manglene,
+    erInnsigelsen,
     rammerSvarUnder,
-    varseletKomForSent,
     stilt,
     ubesvart,
     ugyldig,
@@ -330,7 +331,7 @@
   const innsigelsenRammer = (
     innsigelse: '34.1.2' | '34.1.3' | '34.3.3',
     blant?: (s: Lagstandpunkt) => boolean
-  ) => rammerSvarUnder(lagene, (f) => 'innsigelse' in f && f.innsigelse === innsigelse, blant);
+  ) => rammerSvarUnder(lagene, erInnsigelsen(innsigelse), blant);
   const iKravposten = (p: Kravpost) => (s: Lagstandpunkt) => !s.saerskilt && s.gjelder === p.id;
   const formenRammer = (blant: (s: Lagstandpunkt) => boolean) =>
     rammerSvarUnder(lagene, (f) => 'oppgjoersform' in f, blant);
@@ -952,7 +953,7 @@
         {/snippet}
         {#snippet etterVarselet()}
           <Subsidiaersetning
-            vis={varseletKomForSent(v.varsletITide, foer) &&
+            vis={varseletIValgene(u, p, v, sendt, innsigelsene) === false &&
               innsigelsenRammer('34.3.3', iKravposten(p))}
             gjelder={navnet(p)}
           />
@@ -1040,9 +1041,7 @@
             feil={feil(`${uid}-itide`)}
           />
         {/if}
-        <Subsidiaersetning
-          vis={varseletKomForSent(valg.iTide, hovedvarseletFoer) && innsigelsenRammer('34.1.2')}
-        />
+        <Subsidiaersetning vis={hovedvarseletITide === false && innsigelsenRammer('34.1.2')} />
         {@render begrunnelse('34.1.2')}
       </Spoersmaal>
     {/if}

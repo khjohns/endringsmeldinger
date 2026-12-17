@@ -34,19 +34,13 @@
     utenTekster,
     utfyltVarselsvalg,
     varselsvaret,
+    hovedvarseletISvaret,
     varseletISvaret,
     type Varselsvalg,
   } from './kommandoer';
   import { brevMedUtsagn, brevene, brevet, rettetDato, standpunktene } from './lesing';
   import type { Innsigelsen } from './svarlagene';
-  import {
-    manglene,
-    stilt,
-    ubesvart,
-    valgfri,
-    varseletKomForSent,
-    varseletRammer,
-  } from './svarskjema';
+  import { manglene, stilt, ubesvart, valgfri, varseletRammer } from './svarskjema';
   import {
     grunntekst,
     HANDLINGENE,
@@ -395,8 +389,7 @@
     {/snippet}
     {#snippet etterVarselet()}
       <Subsidiaersetning
-        vis={varseletKomForSent(valg.varsletITide, foer) &&
-          varseletRammer([justeringenGjelderHvis], hjemmel)}
+        vis={iTide === false && varseletRammer([justeringenGjelderHvis], hjemmel)}
       />
       {@render begrunnelse(hjemmel)}
     {/snippet}
@@ -451,7 +444,7 @@
           ogsaa3412
         />
         <Subsidiaersetning
-          vis={varseletKomForSent(valg.hovedvarseletITide, hovedvarseletFoer) &&
+          vis={hovedvarseletISvaret(valg, varselet.hovedvarseletFoer) === false &&
             varseletRammer([varseletGjelderHvis, justeringenGjelderHvis], '34.1.2')}
         />
         {@render begrunnelse('34.1.2')}

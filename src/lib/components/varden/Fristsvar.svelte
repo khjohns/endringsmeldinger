@@ -68,6 +68,7 @@
     SVAR_OM_VARSELET,
     temanavn,
     manglene,
+    erInnsigelsen,
     rammerSvarUnder,
     stilt,
     ubesvart,
@@ -297,7 +298,7 @@
   // Innsigelsene i fristen gjelder hele kravet (KA-U78), så setningen nevner ingen frist.
   const svareneUnderErSubsidiaere = (
     innsigelse: Exclude<Forutsetning, { grunn: unknown }>['innsigelse']
-  ) => rammerSvarUnder(lagene, (f) => 'innsigelse' in f && f.innsigelse === innsigelse);
+  ) => rammerSvarUnder(lagene, erInnsigelsen(innsigelse));
   const grunnlagsbrev = $derived.by(() => {
     const g = u.spor.forhold.gjeldendeSvar;
     return g ? brevet(u, g.dokument) : null;

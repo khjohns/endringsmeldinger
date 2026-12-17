@@ -25,6 +25,7 @@
     utenTekster,
     utfyltVarselsvalg,
     varselbrevsvaret,
+    hovedvarseletISvaret,
     varseletISvaret,
     varselsvaret,
     varselvalget,
@@ -38,7 +39,6 @@
     stilt,
     ubesvart,
     valgfri,
-    varseletKomForSent,
     varseletRammer,
     type Skjemapunkt,
   } from './svarskjema';
@@ -418,7 +418,7 @@
       {/snippet}
       {#snippet etterVarselet()}
         <Subsidiaersetning
-          vis={varseletKomForSent(x.varsletITide, foer) &&
+          vis={varseletISvaret(x, v) === false &&
             varseletRammer([justeringenGjelderHvis], v.hjemmel)}
         />
         {@render begrunnelsen(v.hjemmel, navnet(v))}
@@ -453,7 +453,7 @@
             ogsaa3412
           />
           <Subsidiaersetning
-            vis={varseletKomForSent(x.hovedvarseletITide, hovedvarseletFoer) &&
+            vis={hovedvarseletISvaret(x, v.hovedvarseletFoer) === false &&
               varseletRammer([varseletGjelderHvis, justeringenGjelderHvis], '34.1.2')}
           />
           {@render begrunnelsen('34.1.2', VARSELSVARET.punktet('34.1.2'))}

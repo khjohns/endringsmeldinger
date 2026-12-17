@@ -31,19 +31,13 @@
     tomtVarslenesvar,
     utenTekster,
     varseletIPosten,
+    hovedvarseletISvaret,
     varslenesvaret,
     type Varslenesvalg,
   } from './kommandoer';
   import { brevMedUtsagn, brevet, standpunktene } from './lesing';
   import type { Innsigelsen } from './svarlagene';
-  import {
-    manglene,
-    stilt,
-    ubesvart,
-    valgfri,
-    varseletKomForSent,
-    varseletRammer,
-  } from './svarskjema';
+  import { manglene, stilt, ubesvart, valgfri, varseletRammer } from './svarskjema';
   import {
     grunntekst,
     SKJEMA,
@@ -305,7 +299,7 @@
           ogsaa3412
         />
         <Subsidiaersetning
-          vis={varseletKomForSent(valg.hovedvarseletITide, hovedvarseletFoer) &&
+          vis={hovedvarseletISvaret(valg, varslene.hovedvarseletFoer) === false &&
             varseletRammer(
               varslene.poster.flatMap((p) => [
                 gjelderHvis(p, 'rettidighet'),
@@ -350,7 +344,7 @@
       {#snippet etterJusteringen()}{@render begrunnelse(p.post.betegnelse)}{/snippet}
       {#snippet subsidiaersetningen()}
         <Subsidiaersetning
-          vis={varseletKomForSent(v.varsletITide, foerI(p)) &&
+          vis={varseletIPosten(valg, p) === false &&
             varseletRammer([justeringenGjelderHvis], p.hjemmel)}
           gjelder={varslene.poster.length > 1 ? p.post.betegnelse : null}
         />
