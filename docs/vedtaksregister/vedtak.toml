@@ -22560,9 +22560,9 @@ Stilt 17.12 til oppdragsgiver som spørsmål 3 i [spørsmålsfila](../vedlegg/en
 valgt = "B med tilleggene"
 svar = '''
 Oppdragsgiver 17.12, ordrett, til spørsmål 3: «3B - slik jeg ser det kan saken være registrert som KOE, men BH og TE diskuterer saken på siden, og BH finner ut at han vil inkludere saken i en EO. Gir det mening?» Til bekreftelsen P1–P5: «P1-P5 OK.» Svaret er B med tilleggene.'''
-forhold = [{ art = "presiserer", vedtak = "eo-u22" }]
+forhold = [{ art = "presiserer", vedtak = "eo-u39" }]
 folge = '''
-I tråd med punkt 5 og 19 i EO-U39. Avvisningen av svikt i del 1 (A7, etter punkt 4 i OV-U127) oppheves. Bygges i #2999 og #3000.'''
+Presiseringen gjelder punkt 19 i EO-U39 og den faste teksten fra EO-U22, som er samlet i EO-U39. I tråd med punkt 5 i EO-U39. Avvisningen av svikt i del 1 (A7, etter punkt 4 i OV-U127) oppheves. Bygges i #2999 og #3000.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -22589,7 +22589,7 @@ klasse = "vedtak"
 designdel = '''
 At byggherren velger i skjemaet, og ordet «avslår» i brevet og skjemaet (P5).'''
 sporsmal = '''
-Stilt 17.12 til oppdragsgiver som spørsmål 4 i [spørsmålsfila](../vedlegg/endringsordren-del2-2026-12-17/sporsmal.md), under overskriften «Hva brevet sier om et krav endringsordren ikke har en post for», med bakgrunnen, belegget, anbefalingen og det valget betyr der. Svaret C ble prøvd mot vedtakene og arbeidsflyten før det ble ført, med spørsmålene S1–S4 og bekreftelsen P1–P5, under «Runde 2» i samme fil. Den valgte teksten er forslaget der, med S2 A og P1, P2, P4 og P5.'''
+Stilt 17.12 til oppdragsgiver som spørsmål 4 i [spørsmålsfila](../vedlegg/endringsordren-del2-2026-12-17/sporsmal.md), under overskriften «Hva brevet sier om et krav endringsordren ikke har en post for», med bakgrunnen, belegget, anbefalingen og det valget betyr der. Oppdragsgiver svarte med egne ord, og alternativ C ble lagt fram på nytt i samme fil med A og B, før svaret «4C. 2A». C ble prøvd mot vedtakene og arbeidsflyten før det ble ført, med spørsmålene S1–S4 og bekreftelsen P1–P5, under «Runde 2» i samme fil. Den valgte teksten er forslaget der, med S2 A og P1, P2, P4 og P5.'''
 valgt = "C etter prøvingen"
 svar = '''
 Oppdragsgiver 17.12, ordrett, til spørsmål 4: «4 - denne må diskuteres. Hva betyr det at en EO omfatter en sak? Jeg tenker en EO lukker saken. Hvis poster fra en KOE ikke er inkludert i EO betyr det 1) at BH avviser dem eller 2) at de er inkludert i andre poster.» Etter at spørsmål 4 ble lagt fram på nytt: «4C. 2A». Til spørsmålene S1–S4 og bekreftelsen P1–P5, om S2 og S3 og om bekreftelsen: «S1A, S2A - men om appen faktisk skal la TE opprette ny KOE og "plukke ut" den posten avgjør vi ikke nå. S3 rigg og drift har egne beregningsregler og er ikke regulert i løsningen ennå. ser ikke hvorfor vi skal svare på det nå.» «P1-P5 OK.» Svaret er C etter prøvingen.'''
@@ -22599,7 +22599,6 @@ Endringen i EO-U39 gjelder punkt 35, der leddet «eller er et krav ikke besvart�
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
-anbefalt = true
 tekst = '''
 Endringsordren kan la et gjeldende krav i en sak den omfatter stå uten post, eller en kravpost i kravet som ikke er trukket. Da nevner brevet saken og kravet eller kravposten, og sier at endringsordren ikke svarer på det. Brevet sier ikke hva det betyr. Utvider LV-U84 punkt 1 for endringsordren.'''
 
@@ -22611,8 +22610,9 @@ forkastet = true
 
 [[gruppe.vedtak.alternativ]]
 navn = "C som lagt fram"
+anbefalt = true
 tekst = '''
-For hvert gjeldende krav eller kravpost uten egen post velger byggherren «inngår i postene» eller «avvises», og brevet sier det for hvert krav. Et avvist krav teller 0 for fullmakten, og et krav som inngår, er dekket av postens verdi.'''
+For hvert gjeldende krav eller hver kravpost uten egen post velger byggherren i skjemaet enten «inngår i postene» eller «avvises». Brevet sier det for hvert krav. Det finnes da ikke lenger noe krav som «ikke er besvart». Det gjør synet ditt eksplisitt i stedet for at løsningen tolker taushet. For fullmakten teller et avvist krav 0. Et krav som inngår, er dekket av postens verdi. C endrer punkt 35 og setningen «Der endringsordren ikke svarer på et krav som er sendt, gjelder kravet» i EO-U39.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "C etter prøvingen"

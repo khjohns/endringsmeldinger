@@ -6,7 +6,8 @@ spørsmålene S1–S4, bekreftelsen P1–P5 og forslaget til vedtakstekst. Tekst
 kommentarene i #2999: runde 1 fra
 [7801865653](https://github.com/khjohns/endringsmeldinger/issues/2999#issuecomment-7801865653) og
 runde 2 fra [7801866015](https://github.com/khjohns/endringsmeldinger/issues/2999#issuecomment-7801866015),
-med overskriftene ett nivå ned. Svarene står i
+med overskriftene ett nivå ned. Alternativ C slik det ble lagt fram står i
+[7807022203](https://github.com/khjohns/endringsmeldinger/issues/2999#issuecomment-7807022203). Svarene står i
 [7801122754](https://github.com/khjohns/endringsmeldinger/issues/2999#issuecomment-7801122754),
 [7801375382](https://github.com/khjohns/endringsmeldinger/issues/2999#issuecomment-7801375382) og
 [7801866322](https://github.com/khjohns/endringsmeldinger/issues/2999#issuecomment-7801866322).
@@ -224,9 +225,24 @@ ordrett:
 
 > 4C. 2A
 
-Svaret på spørsmål 4 er gjengitt slik i kommentaren 7801375382, ordrett:
+Alternativ C ble lagt fram for oppdragsgiver 17.12 etter merknaden over og før svaret «4C. 2A»,
+ordrett slik det står i
+[7807022203](https://github.com/khjohns/endringsmeldinger/issues/2999#issuecomment-7807022203):
 
-> **Spørsmål 4:** C, i oppdragsgivers ord: «Jeg tenker en EO lukker saken. Hvis poster fra en KOE ikke er inkludert i EO betyr det 1) at BH avviser dem eller 2) at de er inkludert i andre poster.» For hvert gjeldende krav eller kravpost uten egen post velger byggherren «inngår i postene» eller «avvises», og brevet sier det for hvert krav. Et avvist krav teller 0 for fullmakten, og et krav som inngår, er dekket av postens verdi.
+> Synet ditt er at et krav uten egen post enten er avvist eller inngår i andre poster. Det er en rimelig lesing. Men løsningen kan ikke slutte seg til hvilken av de to det er ut fra at kravet ikke har en post, for det er nettopp det kontrakten overlater til partene. Totalentreprenøren må likevel få vite hva byggherren mener. Derfor ser jeg tre måter:
+>
+> A: Brevet nevner hvert krav uten post og sier at endringsordren ikke svarer på det. Dette var det opprinnelige forslaget. Det står i motsetning til synet ditt, fordi «ikke svart» blir en egen tilstand.
+> B: Brevet nevner bare postene. Totalentreprenøren må selv se hva som mangler.
+> C (min anbefaling etter svaret ditt): For hvert gjeldende krav eller hver kravpost uten egen post velger byggherren i skjemaet enten «inngår i postene» eller «avvises». Brevet sier det for hvert krav. Det finnes da ikke lenger noe krav som «ikke er besvart».
+> Det gjør synet ditt eksplisitt i stedet for at løsningen tolker taushet.
+> For fullmakten teller et avvist krav 0. Et krav som inngår, er dekket av postens verdi.
+> C endrer punkt 35 og setningen «Der endringsordren ikke svarer på et krav som er sendt, gjelder kravet» i EO-U39.
+> Det koster ett valg per krav uten post i skjemaet.
+> Svaret ditt på 1 (A) får da mindre betydning. Byggherren må uansett ta stilling til fristkravet: avvises det, gjelder de 10 godkjente dagene ikke lenger for fullmakten.
+>
+> Velger du C, prøver en subagent alternativet mot vedtakene og med noen konkrete forløp, før det føres som vedtak sammen med de andre svarene.
+>
+> Hva velger du på 4, og hva mente du på 2?
 
 ## Runde 2
 
