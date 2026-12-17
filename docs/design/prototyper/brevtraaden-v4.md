@@ -6,6 +6,26 @@
 Valgene øverst tilhører skissen. Bytt én innstilling om gangen med samme brev åpent.
 Start med B, Fjord, dobbel ring og venstrestrek.
 
+## Runde 2 etter gjennomgangen i PR #3083
+
+Se [vurderingen](https://github.com/khjohns/endringsmeldinger/pull/3083#issuecomment-7814777013)
+og [de seks forslagene](https://github.com/khjohns/endringsmeldinger/pull/3083#issuecomment-7814777360).
+Sammenlign én endring om gangen under «Visningsvalg». Ankerne under kan åpnes direkte eller med
+`node docs/design/prototyper/lag-bilder.mjs brevtraaden-v4.html --ankre vederlag,aksept,moerk,fokus,par,sok,dato,tid,brev5,varsel,knapper,svar`.
+
+| Prøv | Hva vi undersøker |
+| --- | --- |
+| [Aksept](brevtraaden-v4.html#aksept), [fokus](brevtraaden-v4.html#fokus) og [godkjenning](brevtraaden-v4.html#par) | Pek på ringen eller henvisningen, eller flytt tastaturfokus til en forseglet tittel eller en henvisning. Den tilhørende raden fremheves uten at det åpne brevet skifter. Sammenlign aksept av svaret i BF-01 med godkjenning av kravet i eksemplet. |
+| [Påberopelse](brevtraaden-v4.html#varsel) og [egen rad](brevtraaden-v4.html#svar) | I BF-37 står «venter på svar» i datolinja. Vi prøver derfor å utelate den stiplede raden. Behold den som alternativ til vi har avklart avviket fra systemfila. Dette gir ingen ny regel om utkast. |
+| [Manglende dato](brevtraaden-v4.html#dato) | Velg meldingen i brev 3 fra et annet brev. I B og C åpnes brevet og fokus flyttes til «Oppgi datoen». I A står selve handlingen i raden. I BF-37 er «Korriger når forholdet ble kjent» mer presist enn «Korriger datoen» ved sendetiden. |
+| [Like knapper](brevtraaden-v4.html#vederlag), [primærknapp](brevtraaden-v4.html#knapper) og [nyeste brev](brevtraaden-v4.html#brev5) | Vi endrer vekt, men beholder rekkefølgen for å isolere virkningen. Lik vekt utfordrer #1649. Fristen står ved svaret slik BF-44 D-5 og U-16 beskriver. BF-46 tillater aksept etter fristen. Vi unngår å få knappen til å se tidsbegrenset ut. «Om 14 dager» regnes fra den faste eksempeldatoen 1. oktober 2026. |
+| [Lik dato](brevtraaden-v4.html#tid) | Klokkeslett ved sammenfallende nabodatoer prøves som alternativ. Sammenlign med brevnummer alene, særlig ved 390 px. Vi utleder ingen ny status for brev 5 i BF-52. |
+| [Søk](brevtraaden-v4.html#sok) | Datolinja brytes mellom ledd uten innledende skilletegn. Utdrag hentes fra én tekstdel om gangen. Kontroller at filnavn ikke blir en del av en setning. |
+| [Mørk visning](brevtraaden-v4.html#moerk) | Den mørke prøvetonen #2B4040 gir 1,27:1 mot valgt flate #1C302B og 1,45:1 mot søketreff #3B5A52. Valg av lys tone er avstengt her. |
+
+Flytting av datohandlinger fra rad til verktøylinje, bortfall av egen svarrad, lik knappvekt,
+tittelregelen og endrede symboler må avklares før bygging. Alle er fortsatt designforslag.
+
 ## Hvorfor vi gjør dette
 
 Tenk deg at du kommer tilbake til saken etter noen dager. Det siste brevet er et varsel.
@@ -102,11 +122,9 @@ og #2582 og #2910.
 - Hvis to par er synlige samtidig, kan fire like ringer alene ikke vise hvilke brev
   som hører sammen. Nummererte henvisninger er derfor avgjørende.
 
-**En konkret svakhet i skissen** er at det fiktive paret i brev 3 og 4 bare sier
-«besvart i» og «svar på». Det beskriver en relasjon, men forteller ikke om sammenfall.
-Ved bygging må teksten for eksempel si «godkjent i brev 4» og «godkjenner kravet i brev 3»
-når det er dette kjernen viser. Prøv om betydningen fortsatt er klar uten farge og symboler.
-Det er en viktigere prøve enn om den rene ringen ser penere ut enn haken.
+I første runde sa det fiktive paret bare «besvart i» og «svar på». Nå sier
+datolinja «godkjent i brev 4» og «godkjenner kravet i brev 3». Les linjene uten
+å bruke farge eller symbol og sammenlign med aksepten i BF-01.
 
 ### Hvorfor Fjord ble valgt
 
@@ -151,7 +169,7 @@ Den sier ingenting om hvorvidt de er enige om innholdet, datoen eller hvordan de
 er åpent, må leseren fortsatt kunne oppdage «Godta svaret» og «Oppdater kravet».
 I brev 3 mangler en dato. Raden gir beskjed om mangelen, mens «Oppgi datoen» vises
 ved det åpne brevet. I BF-37 kan «Oppdater påberopelse» føre saken videre.
-«Korriger datoen» gjelder en konkret opplysning i den tidligere påberopelsen.
+«Korriger når forholdet ble kjent» gjelder en konkret opplysning i den tidligere påberopelsen.
 
 I første utgave av B gjentok et hvitt kort over dokumentet når TE ble klar over
 forholdet. Kortet skjøv brevet ned og ga en enkelt opplysning nesten like stor visuell
@@ -205,8 +223,7 @@ resten unødig luftig. Åpne et brev midt i tråden og legg merke til om raden f
    å oppdatere kravet? Vurder to likeverdige knapper.
 2. **BF-37** – Finn brevet om regningsarbeid. Korriger så datoen for når forholdet
    ble kjent. Sammenlign B med A, som legger datolenken i tråden. Kan lenken ved
-   sendetidspunktet misforstås som en endring av selve brevets dato? Prøv eventuelt
-   «Korriger når forholdet ble kjent». Vurder om «Svar ikke registrert» trenger egen rad.
+   sendetidspunktet misforstås som en endring av selve brevets dato? Vurder den nye lenketeksten. Vurder om «Svar ikke registrert» trenger egen rad.
 3. **Korrespondanse** – Åpne brev 4 og deretter brev 2. Forklar hvilke brev som hører
    sammen, hvem som har registrert referatet, og hvilken dato som ble rettet.
    Sammenlign ren ring, integrert hake og hake til høyre. Bytt mellom prikk og
@@ -228,7 +245,7 @@ Skissen prioriterer den doble ringen til sammenfall. Tidligere forslag om mer
 kravinnhold i tråden og eget kort med datotekst over brevet er lagt bort.
 
 Brevtekstene og utgangspunktet for de sju radene i BF-37 og BF-52 er hentet fra
-demoruta ved `93acff449`. Korrespondanse er et fiktivt eksempel med seks oppføringer.
+demoruta ved `93acff449`. De tre brevene i BF-01 kommer fra demoruta på samme gren som første skisse. Korrespondanse er et fiktivt eksempel med seks oppføringer.
 Alle tilstander er statiske. Skjemaer stopper ved valg av handling. Skissen viser
 bare utsnitt av saken, forenkler søk og brevoppsett og prøver ingen rettsvirkninger.
 Dette er et designforslag til vurdering. Det endrer ingen vedtak eller produktkode.
