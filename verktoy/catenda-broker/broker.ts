@@ -28,11 +28,14 @@ const SIKKERHETSMARGIN_MS = 300_000;
 const VIDERESENDTE_HODER = ['accept', 'content-type', 'bimsync-params'];
 
 /**
- * En del er `=literal`, `prosjekt`, `board`, `bibliotek` eller `id`. En regel med `foersjekk`
- * sender kallet bare når hvert oppslag fra `oppslagene` gir 200 og oppfyller sitt `krav`.
+ * En del er `=literal`, `prosjekt`, `board`, `annetboard`, `bibliotek` eller `id`. `annetboard`
+ * er en kanonisk ID som ikke er det faste testboardet. En regel med `foersjekk` sender kallet
+ * bare når kroppen oppfyller `kroppTillatt` og hvert oppslag fra `oppslagene` gir 200 og
+ * oppfyller sitt `krav`. En regel med `prosjektfilter` krever query `bimsync_project_id` lik
+ * testprosjektet og ingen annen query (`soekTillatt`).
  */
-type Foersjekk = 'item' | 'topic' | 'dokumentreferanse' | 'topicendring';
-type Regel = { metoder: string[]; deler: string[]; foersjekk: Foersjekk | null };
+type Foersjekk = 'item' | 'topic' | 'dokumentreferanse' | 'topicendring' | 'nyttboard' | 'livetestboard';
+type Regel = { metoder: string[]; deler: string[]; foersjekk: Foersjekk | null; prosjektfilter: boolean };
 
 /** Live-testene navngir alt de oppretter med prefikset, og sletter bare det. */
 export const LIVETESTPREFIKS = 'koe-livetest-';
@@ -44,7 +47,7 @@ const KANONISK_ID = /^(?:[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-
  * Kallene i `docs/datamodell/dataflyt.toml` og `server/catenda.ts` som integrasjonen gjør,
  * og slettingene live-testene rydder etter seg med. Appen sletter ingen av dem.
  */
-const REGLER: [string, string, Foersjekk?][] = [
+const REGLER: [string, string, (Foersjekk | 'prosjektfilter')?][] = [
   ['GET', 'v2/user'],
   ['GET', 'v2/projects/:prosjekt'],
   ['GET', 'v2/projects/:prosjekt/members'],
@@ -55,7 +58,13 @@ const REGLER: [string, string, Foersjekk?][] = [
   ['DELETE', 'v2/projects/:prosjekt/libraries/:bibliotek/items/:id', 'item'],
   ['GET', 'v2/projects/:prosjekt/ifc/products/ifctypes'],
   ['GET', 'v2/projects/:prosjekt/ifc/products/:id/relations'],
+  ['GET', 'opencde/bcf/3.0/projects', 'prosjektfilter'],
+  ['POST', 'opencde/bcf/3.0/projects', 'nyttboard'],
   ['GET', 'opencde/bcf/3.0/projects/:board'],
+  ['GET', 'opencde/bcf/3.0/projects/:board/extensions/types'],
+  ['GET', 'opencde/bcf/3.0/projects/:board/extensions/statuses'],
+  ['POST DELETE', 'opencde/bcf/3.0/projects/:annetboard/extensions/types', 'livetestboard'],
+  ['POST PUT DELETE', 'opencde/bcf/3.0/projects/:annetboard/extensions/statuses', 'livetestboard'],
   ['GET POST', 'opencde/bcf/3.0/projects/:board/topics'],
   ['GET', 'opencde/bcf/3.0/projects/:board/topics/:id'],
   ['PUT', 'opencde/bcf/3.0/projects/:board/topics/:id', 'topicendring'],
@@ -70,7 +79,8 @@ const REGLER: [string, string, Foersjekk?][] = [
 const TILLATT: Regel[] = REGLER.map(([metoder, sti, krav]) => ({
   metoder: metoder.split(' '),
   deler: sti.split('/').map((d) => (d.startsWith(':') ? d.slice(1) : `=${d}`)),
-  foersjekk: krav ?? null,
+  foersjekk: krav && krav !== 'prosjektfilter' ? krav : null,
+  prosjektfilter: krav === 'prosjektfilter',
 }));
 
 /** Kopi av `catendaId` i `server/autorisasjon.ts`, som drar med seg datalaget ved import. */
@@ -111,6 +121,7 @@ export function regelFor(miljoe: Miljoe, metode: string, sti: string): Regel | u
         if (del.startsWith('=')) return verdi === del.slice(1);
         if (del === 'prosjekt') return stiId(verdi) === prosjekt;
         if (del === 'board') return stiId(verdi) === board;
+        if (del === 'annetboard') return stiId(verdi) !== null && stiId(verdi) !== board;
         if (del === 'bibliotek') return bibliotek !== null && stiId(verdi) === bibliotek;
         return ID.test(verdi);
       })
@@ -275,7 +286,48 @@ function oppslagene(foersjekk: Foersjekk, sti: string, miljoe: Miljoe, kropp: ob
     }
     case 'topicendring':
       return kanGiPrefiks(kropp) ? [{ sti, krav: (r) => harPrefiks(r.title) }] : [];
+    case 'nyttboard':
+      return [];
+    case 'livetestboard': {
+      const prosjekt = catendaId(miljoe.CATENDA_PROSJEKT_ID);
+      return [
+        {
+          sti: sti.split('/').slice(0, 6).join('/'),
+          krav: (r) =>
+            harPrefiks(r.name) && typeof r.bimsync_project_id === 'string' && catendaId(r.bimsync_project_id) === prosjekt,
+        },
+      ];
+    }
   }
+}
+
+/** Foersjekkene som tolker kroppen og sender den i kanonisk form (`tolketKropp`). */
+const KANONISK_KROPP: (Foersjekk | null)[] = ['topicendring', 'nyttboard'];
+
+/**
+ * Et nytt board må ha bare `name` med prefikset og `bimsync_project_id` lik testprosjektet i
+ * kanonisk form, så økta ikke kan opprette boards i andre prosjekter eller uten prefiks.
+ */
+function kroppTillatt(foersjekk: Foersjekk, kropp: object | undefined, miljoe: Miljoe): boolean {
+  if (foersjekk !== 'nyttboard') return true;
+  const k = (kropp ?? {}) as Record<string, unknown>;
+  const prosjekt = catendaId(miljoe.CATENDA_PROSJEKT_ID);
+  return (
+    Object.keys(k).every((n) => n === 'name' || n === 'bimsync_project_id') &&
+    harPrefiks(k.name) &&
+    typeof k.bimsync_project_id === 'string' &&
+    stiId(k.bimsync_project_id) === prosjekt
+  );
+}
+
+/**
+ * En regel med `prosjektfilter` krever nøyaktig `?bimsync_project_id=<testprosjektet>` og ingen
+ * `Bimsync-Params`. En regel uten tar en query som før.
+ */
+function soekTillatt(regel: Regel, soek: string, harBimsyncParams: boolean, miljoe: Miljoe): boolean {
+  if (!regel.prosjektfilter) return true;
+  const verdi = /^\?bimsync_project_id=([0-9A-Fa-f-]+)$/.exec(soek)?.[1];
+  return !harBimsyncParams && verdi !== undefined && stiId(verdi) === catendaId(miljoe.CATENDA_PROSJEKT_ID);
 }
 
 export function tillatt(miljoe: Miljoe, metode: string, sti: string): boolean {
@@ -403,17 +455,20 @@ export function lagBroker(hent: typeof fetch = fetch, tokenlager = new Tokenlage
     if (!(await sammeNokkel(bearer, miljoe.BROKERNOKKEL))) return svar(401, { feil: 'brokernoekkel' });
     const medSoek = adresse.search !== '' || foresp.headers.has('bimsync-params');
     const regel = regelForKall(miljoe, foresp.method, adresse.pathname, medSoek);
-    if (!regel) return svar(403, { feil: 'broker_avviste' });
+    if (!regel || !soekTillatt(regel, adresse.search, foresp.headers.has('bimsync-params'), miljoe))
+      return svar(403, { feil: 'broker_avviste' });
 
     const harKropp = !['GET', 'HEAD'].includes(foresp.method);
     const raa = !harKropp
       ? undefined
-      : regel.foersjekk === 'topicendring'
+      : KANONISK_KROPP.includes(regel.foersjekk)
         ? await lesInntil(foresp, MAKS_KROPP)
         : await foresp.arrayBuffer();
     if (raa === null) return svar(403, { feil: 'broker_avviste' });
-    const kanonisk = regel.foersjekk === 'topicendring' ? tolketKropp(raa ?? new ArrayBuffer(0)) : undefined;
+    const kanonisk = KANONISK_KROPP.includes(regel.foersjekk) ? tolketKropp(raa ?? new ArrayBuffer(0)) : undefined;
     if (kanonisk === null) return svar(403, { feil: 'broker_avviste' });
+    if (regel.foersjekk && !kroppTillatt(regel.foersjekk, kanonisk?.verdi, miljoe))
+      return svar(403, { feil: 'broker_avviste' });
     const kropp = kanonisk?.tekst ?? raa;
 
     let token: string;
