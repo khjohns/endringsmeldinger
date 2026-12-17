@@ -1,6 +1,6 @@
 <!--
-  Innloggingen med Catenda, etter variant 3 i `docs/design/prototyper/solfar/innlogging.html`
-  (#2965). Ordmerket står alene, fordi symbolet står på steinen i landskapet (#2688).
+  Innloggingen med Catenda (#2965), med merket og illustrasjonen fra
+  `docs/design/termino/eksempler/Innlogging.png` (#3048). Illustrasjonen er dekorativ.
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
@@ -9,7 +9,9 @@
   import { gaaTilInnlogging } from '#lib/api/auth.ts';
   import Knapp from '#lib/components/varden/Knapp.svelte';
   import { OM_TERMINO_STI } from '#lib/components/om-varden/sti.ts';
-  import Landskap from './Landskap.svelte';
+  import Terminomerke from '#lib/components/varden/Terminomerke.svelte';
+  import illustrasjon480 from '#lib/assets/termino/innlogging-480.webp';
+  import illustrasjon960 from '#lib/assets/termino/innlogging-960.webp';
 
   const retursti = $derived(page.url.searchParams.get('return_to') || '/');
 
@@ -45,13 +47,8 @@
 
 <div class="tema-varden side">
   <main class="kort">
-    <div class="landskap">
-      <p class="ordmerke">Termino</p>
-      <p class="undertittel">Krav og endringer i totalentrepriser</p>
-      <Landskap />
-    </div>
-
     <section aria-labelledby="logg-inn-tittel">
+      <div class="merke"><Terminomerke /></div>
       <h1 id="logg-inn-tittel">Logg inn</h1>
       <p class="ingress">
         {retursti === '/'
@@ -86,6 +83,15 @@
         <Knapp variant="lenke" iFlukt href={omTermino}>Om Termino</Knapp>
       </footer>
     </section>
+    <img
+      class="illustrasjon"
+      src={illustrasjon960}
+      srcset="{illustrasjon480} 480w, {illustrasjon960} 960w"
+      sizes="(max-width: 720px) 440px, 448px"
+      width="960"
+      height="960"
+      alt=""
+    />
   </main>
 
   <dialog bind:this={hjelp} aria-labelledby="hjelp-tittel">
@@ -102,7 +108,6 @@
 
 <style>
   .side {
-    --himmel: #174d44;
     min-height: 100dvh;
     display: grid;
     place-items: center;
@@ -111,13 +116,10 @@
     color: var(--ink);
     font-family: var(--font-sans);
   }
-  :global(:root.dark) .side {
-    --himmel: #143f39;
-  }
   .kort {
     width: min(896px, 100%);
     display: grid;
-    grid-template-columns: 44% 56%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     background: var(--surface);
     border-radius: var(--r-kort);
     box-shadow:
@@ -125,30 +127,18 @@
       0 1px 3px rgb(22 61 48 / 10%);
     overflow: hidden;
   }
-  .landskap {
-    display: flex;
-    flex-direction: column;
-    padding-top: var(--spacing-10);
-    background: var(--himmel);
-    color: #fff;
+  /* Hele motivet skal synes (eksempelet i pakken), så flaten er kvadratisk. */
+  .illustrasjon {
+    display: block;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
   }
-  .landskap :global(svg) {
-    margin-top: auto;
-  }
-  /* Ordmerket er en logo utenfor skalaen (system.md, «Merket er Termino»). */
-  .ordmerke {
-    margin-left: var(--spacing-10);
-    font-size: 42px;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    line-height: 1.2;
-  }
-  .undertittel {
-    margin: var(--spacing-2) 0 0 var(--spacing-10);
-    max-width: 240px;
-    font-size: 16px;
-    line-height: 1.5;
-    color: #d6ebe2;
+  .merke {
+    margin-bottom: var(--spacing-10);
+    color: var(--brand);
+    --terminomerke-hoyde: 32px;
   }
   section {
     align-self: center;
@@ -226,20 +216,12 @@
       display: block;
       max-width: 440px;
     }
-    .landskap {
-      padding-top: var(--spacing-6);
+    .illustrasjon {
+      height: auto;
     }
-    .landskap :global(svg) {
-      margin-top: -48px;
-    }
-    .ordmerke {
-      margin-left: var(--spacing-6);
-      font-size: 32px;
-    }
-    .undertittel {
-      max-width: 160px;
-      margin: var(--spacing-1) 0 0 var(--spacing-6);
-      font-size: 14px;
+    .merke {
+      margin-bottom: var(--spacing-8);
+      --terminomerke-hoyde: 28px;
     }
     section {
       padding: var(--spacing-8) var(--spacing-6) var(--spacing-5);

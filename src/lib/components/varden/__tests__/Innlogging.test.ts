@@ -1,6 +1,6 @@
 /**
- * Innloggingen med Catenda (#2965), med landskapet og ordmerket fra Termino (#2688). Kildene er
- * issuet og prototypen `docs/design/prototyper/solfar/innlogging.html`.
+ * Innloggingen med Catenda (#2965), med merket og illustrasjonen fra Termino (#3048). Kildene er
+ * issuene og eksempelet `docs/design/termino/eksempler/Innlogging.png`.
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -105,11 +105,13 @@ describe('innloggingen', () => {
     expect(screen.getByRole('link', { name: 'Om Termino' })).toHaveAttribute('href', '/om-termino');
   });
 
-  it('#3048: siden har ordmerket «Termino», og landskapet er dekorativt uten det tidligere symbolet på steinen', () => {
+  it('#3048: siden har kombinasjonsmerket «Termino» og illustrasjonen fra pakken med tom alt-tekst', () => {
     const { container } = aapne('/login');
-    expect(screen.getByText('Termino')).toBeInTheDocument();
-    const landskap = container.querySelector('svg[viewBox="0 0 400 310"]')!;
-    expect(landskap).toHaveAttribute('aria-hidden', 'true');
-    expect(landskap.querySelector('g[transform="translate(86 142.2) scale(2.18)"]')).toBeNull();
+    expect(screen.getByRole('img', { name: 'Termino' })).toBeInTheDocument();
+    const illustrasjon = container.querySelector('img.illustrasjon')!;
+    expect(illustrasjon).toHaveAttribute('alt', '');
+    expect(illustrasjon.getAttribute('srcset')).toMatch(
+      /innlogging-480.*480w.*innlogging-960.*960w/
+    );
   });
 });
