@@ -13,7 +13,6 @@
   import { SvelteSet } from 'svelte/reactivity';
   import { UgyldigVurdering } from '#kjerne/regler/feil.ts';
   import { kontrollerSpesifiseringen } from '#kjerne/regler/svarkontroll.ts';
-  import { stor } from '#kjerne/frosset/brevdeler.ts';
   import { dager, FORHOLDET } from '#kjerne/frosset/tekst.ts';
   import { betegnelsen, hindringenEtter, innholdIFristen } from '#kjerne/spor/frist/format.ts';
   import { BREVTEKSTEN_I_FRISTEN } from '#kjerne/spor/frist/tekst.ts';
@@ -30,6 +29,7 @@
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Forholdsgrunn from './Forholdsgrunn.svelte';
   import Gjelderhvis from './Gjelderhvis.svelte';
+  import Subsidiaersetning from './Subsidiaersetning.svelte';
   import Knapp from './Knapp.svelte';
   import Knapperad from './Knapperad.svelte';
   import Kortsvar from './Kortsvar.svelte';
@@ -68,6 +68,8 @@
     SVAR_OM_VARSELET,
     temanavn,
     manglene,
+    erInnsigelsen,
+    rammerSvarUnder,
     stilt,
     ubesvart,
     ugyldig,
@@ -293,6 +295,10 @@
       (x) => x.art === 'ikke_svar' || (x.art === 'rettidighet' && x.hjemmel === '33.6.2')
     )
   );
+  // Innsigelsene i fristen gjelder hele kravet (KA-U78), så setningen nevner ingen frist.
+  const svareneUnderErSubsidiaere = (
+    innsigelse: Exclude<Forutsetning, { grunn: unknown }>['innsigelse']
+  ) => rammerSvarUnder(lagene, erInnsigelsen(innsigelse));
   const grunnlagsbrev = $derived.by(() => {
     const g = u.spor.forhold.gjeldendeSvar;
     return g ? brevet(u, g.dokument) : null;
@@ -437,25 +443,6 @@
         };
       }),
   ]);
-  // U-12: en innsigelse som rammer hele kravet, står én gang over fristene, med laget kjernen gir
-  // den i utkastet, så den står så snart den er valgt.
-  const forHeleKravet = $derived(
-    (
-      [
-        ['33.4', varselITide, FRISTSVAR.heleKravetTapt('33.4')],
-        [
-          '33.6.2',
-          foresporselen && !valg.begrunnelseIkkeSvar ? valg.foresporselITide : null,
-          FRISTSVAR.heleKravetTapt('33.6.2'),
-        ],
-        ['hindring', valg.hindret, FRISTSVAR.heleKravetIkkeHindret],
-      ] as const
-    ).flatMap(([, svar, t]) => {
-      if (svar !== false) return [];
-      return [stor(t)];
-    })
-  );
-
   // Det som mangler, med skjemaets ord: det kjernen sier er påkrevd og ubesvart (#2025), og et
   // tall som er skrevet, men ikke kan godtas.
   const deldagerFeil = (f: Fristpost): string | null => {
@@ -762,6 +749,9 @@
             feil={feil(`${uid}-varsel`)}
           />
         {/if}
+        <Subsidiaersetning
+          vis={(varselITide === false || valg.taus.varsel) && svareneUnderErSubsidiaere('33.4')}
+        />
         {@render begrunnelse('33.4')}
       </Spoersmaal>
     {/snippet}
@@ -805,6 +795,10 @@
             feil={feil(`${uid}-foresporsel`)}
             stablet={!!lagtTil}
           />
+          <Subsidiaersetning
+            vis={(valg.foresporselITide === false || valg.taus.foresporsel) &&
+              svareneUnderErSubsidiaere('33.6.2')}
+          />
           {@render begrunnelse('33.6.2')}
         </Spoersmaal>
       {/if}
@@ -832,6 +826,7 @@
           bind:verdi={valg.hindret}
           feil={feil(`${uid}-hindret`)}
         />
+        <Subsidiaersetning vis={valg.hindret === false && svareneUnderErSubsidiaere('hindring')} />
         {@render begrunnelse('hindring')}
       </Spoersmaal>
     {/snippet}
@@ -862,6 +857,10 @@
             tausTekst={LEGG_TIL.tausOmSpesifiseringen}
             feil={feil(`${uid}-spesifisert`)}
           />
+          <Subsidiaersetning
+            vis={(valg.spesifisertITide === false || valg.taus.spesifisering) &&
+              svareneUnderErSubsidiaere('33.6.1')}
+          />
           {@render begrunnelse('spesifisering')}
         </Spoersmaal>
       {/if}
@@ -889,9 +888,6 @@
       tittel={FRISTSVAR.dagerTittel}
       hjemmel={['33.5', '33.7']}
     >
-      {#if forHeleKravet.length}
-        <p class="helekravet">{FRISTSVAR.forHeleKravet(forHeleKravet)}</p>
-      {/if}
       {#if flere}
         <p class="dempet">{FRISTSVAR.ettSvarPerFrist}</p>
         <div class="snarveier">
@@ -924,11 +920,6 @@
   }
   .dempet {
     color: var(--ink-3);
-    font-size: 14px;
-  }
-  .helekravet {
-    margin: 0;
-    color: var(--ink-2);
     font-size: 14px;
   }
   /* «Gjelder hvis» hører til spørsmålet under seg, ikke til det over (U-8). */

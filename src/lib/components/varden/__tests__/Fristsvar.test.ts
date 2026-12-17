@@ -488,14 +488,13 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
     expect(maatteForstaa()).not.toHaveAttribute('aria-invalid', 'true');
   });
 
-  it('innsigelsen om varselet etter punkt 33.4 står én gang over fristene (U-12)', async () => {
+  it('innsigelsen om varselet etter punkt 33.4 får én setning om at svarene under er subsidiære, ikke en setning over fristene (#3024)', async () => {
     await svarskjemaet(medFristkrav);
     await velg(VARSELET, 'Nei, kravet er tapt');
-    expect(
-      screen.getByText(
-        'For hele kravet. Du gjør gjeldende at varselet etter punkt 33.4 kom for sent, og at kravet er tapt for alle fristene.'
-      )
-    ).toBeInTheDocument();
+    expect(screen.getAllByText('Svarene under er subsidiære.')).toHaveLength(1);
+    expect(screen.queryByText(/^For hele kravet\./)).toBeNull();
+    await velg(VARSELET, 'Ja');
+    expect(screen.queryByText('Svarene under er subsidiære.')).toBeNull();
   });
 
   // Lagene før alle spørsmålene er besvart (OV-U33): et ubesvart spørsmål regnes som at

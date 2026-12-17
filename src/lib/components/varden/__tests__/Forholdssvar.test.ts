@@ -84,6 +84,34 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     expect(gruppe).not.toHaveAttribute('aria-describedby');
   });
 
+  it('#3024: innsigelsen etter punkt 32.2 får setningen om at svarene under er subsidiære, og spørsmålet om forholdet ordet «Subsidiært» med lista bak', async () => {
+    await svarskjemaet(medGrunnlag);
+    expect(screen.queryByText('Svarene under er subsidiære.')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Subsidiært' })).toBeNull();
+    await radio('Ja, varselet kom for sent');
+    expect(screen.getByText('Svarene under er subsidiære.')).toBeInTheDocument();
+    const ordet = screen.getByRole('button', { name: 'Subsidiært' });
+    const liste = document.getElementById(ordet.getAttribute('aria-controls')!)!;
+    expect(ordet).toHaveAttribute('aria-expanded', 'false');
+    expect(liste).not.toBeVisible();
+    // Skjermleseren får forutsetningene med spørsmålet også når lista er lukket.
+    expect(
+      screen.getByRole('group', { name: 'Hva svarer du på påberopelsen?' })
+    ).toHaveAccessibleDescription(
+      'Gjelder hvis innsigelsen om at varselet etter punkt\u00a032.2 kom for sent ikke fører frem'
+    );
+    await fireEvent.click(ordet);
+    expect(ordet).toHaveAttribute('aria-expanded', 'true');
+    expect(liste).toBeVisible();
+    expect(
+      within(liste).getByRole('link', {
+        name: 'innsigelsen om at varselet etter punkt\u00a032.2 kom for sent',
+      })
+    ).toBeInTheDocument();
+    await radio('Nei');
+    expect(screen.queryByText('Svarene under er subsidiære.')).toBeNull();
+  });
+
   it('#2181: et forhold uten varslingsplikt har ingen forutsetning etter 32.2', async () => {
     await svarskjemaet(vedGrunnen);
     expect(document.querySelector('.forutsetninger')).toBeNull();
@@ -349,6 +377,7 @@ describe('ordlyden i forutsetningene (#2183 G-2)', () => {
   it('forutsetningen etter punkt 32.2 har felles ordlyd med liten forbokstav (#2183 G-2)', async () => {
     await svarskjemaet(medGrunnlag);
     await radio('Ja, varselet kom for sent');
+    await fireEvent.click(screen.getByRole('button', { name: 'Subsidiært' }));
     expect(
       screen.getByRole('link', {
         name: 'innsigelsen om at varselet etter punkt\u00a032.2 kom for sent',

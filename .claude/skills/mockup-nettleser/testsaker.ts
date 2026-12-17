@@ -960,7 +960,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.screenshot({ path: `${ut}/varselsvar-tomt.png`, fullPage: true });
       await bh.getByRole('radio', { name: /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/ }).first().check();
       await bh.getByRole('radio', { name: 'Bestrider justeringen' }).check();
-      await bh.getByText('Gjelder hvis').waitFor();
+      await bh.getByRole('button', { name: 'Subsidiært' }).first().waitFor();
       await bh.screenshot({ path: `${ut}/varselsvar-bh.png`, fullPage: true });
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/varselsvar-bh-390.png`, fullPage: true });
@@ -1830,7 +1830,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       const p2 = bh.getByRole('region', { name: /P2 / });
       await p2.getByRole('radio', { name: /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/ }).first().check();
       await p2.getByRole('radio', { name: 'Godtar justeringen' }).check();
-      await bh.getByText('Gjelder hvis').first().waitFor();
+      await bh.getByRole('button', { name: 'Subsidiært' }).first().waitFor();
       await bh.screenshot({ path: `${ut}/bare-varslene.png`, fullPage: true });
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/bare-varslene-390.png`, fullPage: true });
@@ -2028,7 +2028,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await rad(3).getByRole('radio', { name: /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/ }).first().check();
       await rad(3).getByRole('radio', { name: 'Bestrider justeringen' }).check();
       await rad(2).getByRole('textbox', { name: /^Begrunnelse/ }).fill('Graving var i gang før varselet kom.');
-      await bh.getByText('Gjelder hvis').first().waitFor();
+      await bh.getByRole('button', { name: 'Subsidiært' }).first().waitFor();
       await bh.screenshot({ path: `${ut}/varselbrev-svar.png`, fullPage: true });
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/varselbrev-svar-390.png`, fullPage: true });

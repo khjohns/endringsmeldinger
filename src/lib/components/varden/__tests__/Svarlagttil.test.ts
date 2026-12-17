@@ -162,6 +162,14 @@ describe('svaret lagt til der byggherrens innsigelse mot varselet står (U-7, D-
     expect(k.svar[0]!.vurderinger.kravposter.every((p) => !('varslet_i_tide' in p))).toBe(true);
   });
 
+  it('«Svaret sier ikke noe om varselet» gir setningen om at svarene under er subsidiære, som innsigelsen som står (VS-U119, #3024)', async () => {
+    await vederlagssvaret('bh-svarer-med-innsigelsen-som-staar', '2026-10-10');
+    await svarPaaPostene();
+    expect(screen.queryByText('Svarene under om P2 er subsidiære.')).toBeNull();
+    await radio(LEGG_TIL.tausOmVarselet);
+    expect(screen.getByText('Svarene under om P2 er subsidiære.')).toBeInTheDocument();
+  });
+
   it('«Kom for sent» gjentar innsigelsen i svaret (VS-U77 punkt 9)', async () => {
     const { sendt, lagtTil } = await vederlagssvaret(
       'bh-svarer-med-innsigelsen-som-staar',
