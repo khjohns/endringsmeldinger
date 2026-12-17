@@ -22509,7 +22509,7 @@ forkastet = true
 [[gruppe.vedtak.alternativ]]
 navn = "S1 B"
 tekst = '''
-Har endringsordren ingen post om fristen i en sak den omfatter, teller dagene byggherren har godkjent i saken, som før. Det gjelder også for fullmakten. Er partene enige om dagene, teller de etter VS-U88 punkt 15. Det gjelder også når endringsordren avslår fristkravet.'''
+Ja. De godkjente dagene teller til saken er avgjort på annen måte, fordi godkjenningen betyr det den sa (MM-U50). I tråd med 1A etter ordlyden. Behandler et avslag annerledes enn en post på 0 (2A).'''
 forkastet = true
 
 [[gruppe.vedtak.alternativ]]
@@ -22530,7 +22530,7 @@ svar = '''
 Oppdragsgiver 17.12, ordrett, til spørsmål 1 og 2: «1A, 2A - ja f.eks. regningsarbeid uten anslått beløp med mindre jeg misforstår spørsmålet.» Etter at merknaden og spørsmål 4 ble lagt fram på nytt: «4C. 2A». Til bekreftelsen P1–P5: «P1-P5 OK.» Svaret er A med P4.'''
 forhold = [{ art = "presiserer", vedtak = "eo-u39" }]
 folge = '''
-Presiseringen gjelder punkt 21 og 23 i EO-U39. Merknaden om regningsarbeid uten anslått beløp gjelder ikke en post på 0 kr, og [GFK-U35](#gfk-u35) står. Et avslag etter [EO-U48](#eo-u48) og en post på 0 har samme virkning for fullmakten og datoen. Bygges i #2999 og #3000.'''
+Presiseringen gjelder punkt 21 og 23 i EO-U39. Merknaden om regningsarbeid uten anslått beløp ble lagt fram på nytt, og svaret var «2A». Et avslag etter [EO-U48](#eo-u48) og en post på 0 har samme virkning for fullmakten og datoen. Bygges i #2999 og #3000.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A som stilt"
@@ -22595,10 +22595,11 @@ svar = '''
 Oppdragsgiver 17.12, ordrett, til spørsmål 4: «4 - denne må diskuteres. Hva betyr det at en EO omfatter en sak? Jeg tenker en EO lukker saken. Hvis poster fra en KOE ikke er inkludert i EO betyr det 1) at BH avviser dem eller 2) at de er inkludert i andre poster.» Etter at spørsmål 4 ble lagt fram på nytt: «4C. 2A». Til spørsmålene S1–S4 og bekreftelsen P1–P5, om S2 og S3 og om bekreftelsen: «S1A, S2A - men om appen faktisk skal la TE opprette ny KOE og "plukke ut" den posten avgjør vi ikke nå. S3 rigg og drift har egne beregningsregler og er ikke regulert i løsningen ennå. ser ikke hvorfor vi skal svare på det nå.» «P1-P5 OK.» Svaret er C etter prøvingen.'''
 forhold = [{ art = "endrer", vedtak = "eo-u39" }, { art = "utvider", vedtak = "eo-u39" }, { art = "presiserer", vedtak = "eo-u39" }, { art = "endrer", vedtak = "eo-u42" }, { art = "presiserer", vedtak = "eo-u42" }, { art = "presiserer", vedtak = "eo-u40" }, { art = "presiserer", vedtak = "ka-u67" }, { art = "presiserer", vedtak = "gfk-u35" }]
 folge = '''
-Endringen i EO-U39 gjelder punkt 35, der leddet «eller er et krav ikke besvart» og kategorien «gjelder et krav endringsordren ikke svarte på» gjelder bare en registrert endringsordre, og «Fullmakt og verdi» i beslutningsdelen, der «Der endringsordren ikke svarer på et krav som er sendt, gjelder kravet» og setningen om krav som ikke er tallfestet gjelder bare en registrert endringsordre. GFK-U35 har alt endret og GFK-U37 presisert «Fullmakt og verdi». Utvidelsen gjelder punkt 21 i EO-U39: avslaget er en tredje art utsagn. Presiseringen gjelder punkt 23 og 36–40 i EO-U39. Endringen i EO-U42 gjelder leddet «og til kravene endringsordren ikke svarer på», som blir uten innhold for en endringsordre sendt fra løsningen, og presiseringen at en post et krav inngår i, ikke er et utsagn etter EO-U42. Presiseringen av GFK-U35: anslaget for posten dekker kravene som inngår i den. I tråd med EO-U39 punkt 18, 25, 59, 62, 63 og 66, LV-U84 punkt 1, MM-U60 punkt 1, 6, 7 og 8, VS-U96 punkt 20, VS-U97 punkt 5 og VS-U88 punkt 15. Forbeholdet til S2, ordrett: «men om appen faktisk skal la TE opprette ny KOE og "plukke ut" den posten avgjør vi ikke nå». S3 om rigg og drift er ikke besvart, og KA-U67 står. Bygges i #2999 og #3000.'''
+Endringen i EO-U39 gjelder punkt 35, der leddet «eller er et krav ikke besvart» og kategorien «gjelder et krav endringsordren ikke svarte på» gjelder bare en registrert endringsordre, og «Fullmakt og verdi» i beslutningsdelen, der «Der endringsordren ikke svarer på et krav som er sendt, gjelder kravet» og setningen om krav som ikke er tallfestet gjelder bare en registrert endringsordre. GFK-U35 har alt endret og GFK-U37 presisert «Fullmakt og verdi». Utvidelsen gjelder punkt 21 i EO-U39: avslaget er en tredje art utsagn. Presiseringen gjelder punkt 23 og 36–40 i EO-U39. Endringen i EO-U42 gjelder leddet «og til kravene endringsordren ikke svarer på», som blir uten innhold for en endringsordre sendt fra løsningen, og presiseringen at en post et krav inngår i, ikke er et utsagn etter EO-U42. Presiseringen av GFK-U35: anslaget for posten dekker kravene som inngår i den. I tråd med EO-U39 punkt 18, 25, 59, 62, 63 og 66, LV-U84 punkt 1, MM-U60 punkt 1, 6, 7 og 8, VS-U96 punkt 20, VS-U97 punkt 5 og VS-U88 punkt 15. Forbeholdet til S2, ordrett: «men om appen faktisk skal la TE opprette ny KOE og "plukke ut" den posten avgjør vi ikke nå». S3 om rigg og drift er ikke besvart, og vedtaksteksten sier ikke noe om rigg og drift. Bygges i #2999 og #3000.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
+forkastet = true
 tekst = '''
 Endringsordren kan la et gjeldende krav i en sak den omfatter stå uten post, eller en kravpost i kravet som ikke er trukket. Da nevner brevet saken og kravet eller kravposten, og sier at endringsordren ikke svarer på det. Brevet sier ikke hva det betyr. Utvider LV-U84 punkt 1 for endringsordren.'''
 
@@ -22612,7 +22613,7 @@ forkastet = true
 navn = "C som lagt fram"
 anbefalt = true
 tekst = '''
-For hvert gjeldende krav eller hver kravpost uten egen post velger byggherren i skjemaet enten «inngår i postene» eller «avvises». Brevet sier det for hvert krav. Det finnes da ikke lenger noe krav som «ikke er besvart». Det gjør synet ditt eksplisitt i stedet for at løsningen tolker taushet. For fullmakten teller et avvist krav 0. Et krav som inngår, er dekket av postens verdi. C endrer punkt 35 og setningen «Der endringsordren ikke svarer på et krav som er sendt, gjelder kravet» i EO-U39.'''
+For hvert gjeldende krav eller hver kravpost uten egen post velger byggherren i skjemaet enten «inngår i postene» eller «avvises». Brevet sier det for hvert krav. Det finnes da ikke lenger noe krav som «ikke er besvart». Det gjør synet ditt eksplisitt i stedet for at løsningen tolker taushet. For fullmakten teller et avvist krav 0. Et krav som inngår, er dekket av postens verdi. C endrer punkt 35 og setningen «Der endringsordren ikke svarer på et krav som er sendt, gjelder kravet» i EO-U39. Det koster ett valg per krav uten post i skjemaet. Svaret ditt på 1 (A) får da mindre betydning. Byggherren må uansett ta stilling til fristkravet: avvises det, gjelder de 10 godkjente dagene ikke lenger for fullmakten.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "C etter prøvingen"
