@@ -12,5 +12,6 @@ export interface CaseListResponse {
   success: boolean;
   /** Leserens kontraktsside fra serveren. Rollevalget i klienten gjelder bare visningen. */
   part: 'TE' | 'BH' | null;
-  saker: Sakslinje[];
+  /** `inngaar_i_endringsordre` er EO-saken KOE-saken inngår i (`Listelinje` i `server/saksliste.ts`). */
+  saker: (Sakslinje & { inngaar_i_endringsordre: string | null })[];
 }

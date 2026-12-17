@@ -52,11 +52,13 @@ export const ENDRINGSORDREN = haerdet({
   ingenMerking: 'Nummeret til endringsordren kunne ikke hentes, så brevet kan ikke vises.',
   // Brevkontrollen.
   sendTekst: 'Send til totalentreprenøren',
+  /** U-29 i BF-06: byggherren bekrefter brevet og sakene som lukkes. */
+  kontrollert: 'Jeg har kontrollert brevet og sakene som lukkes',
   tilbakeTil: 'skjemaet',
   /** EO-U39 punkt 8 og 12: sakene endringsordren omfatter, lukkes når den er sendt. */
   lukkes: (sakene: string) => `${sakene} lukkes. Krav, svar og trekk i den avvises etter det.`,
   lukkesFlere: (sakene: string) => `${sakene} lukkes. Krav, svar og trekk i dem avvises etter det.`,
-  sendes: 'Endringsordren sendes til totalentreprenøren og står i en ny sak.',
+  sendes: 'Endringsordren sendes til totalentreprenøren og står i en ny sak. Ingen saker lukkes.',
   usikkert: {
     tittel: 'Vi vet ikke om endringsordren ble sendt',
     forklaring:

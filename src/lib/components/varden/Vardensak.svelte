@@ -13,8 +13,8 @@
     tittel: string;
     forhold: string | null;
     kontraktsforkortelse: string | null;
-    /** Sakene endringsordren omfatter, når skjemaet er endringsordren (BF-06, #3000). */
-    omfatter?: readonly Sakskortet[];
+    /** Skjemaet er endringsordren, som ikke har spor (BF-06, #3000). */
+    endringsordre?: boolean;
   };
 
   /** En annen sak i prosjektet, slik panelet viser den under «Knyttet til». */
@@ -54,6 +54,7 @@
   import { sakensKode } from '#kjerne/format/brevet.ts';
   import Brevkvittering from './Brevkvittering.svelte';
   import Brevkontroll, { type Brevrelasjon, type TilBrevkontrollen } from './Brevkontroll.svelte';
+  import Arbeidsflate from './Arbeidsflate.svelte';
   import Brevpanel from './Brevpanel.svelte';
   import Knapp from './Knapp.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
@@ -1903,14 +1904,8 @@
         {#if saksliste}<div class="navrad"><TilSakslisten href={saksliste} /></div>{/if}
         <p class="sakstittel" class:tom={!tittel}>{tittel || SAKSLISTE.utenTittel}</p>
       </header>
-      {#if iSkjemaet.omfatter}
-        {@render knytninger(
-          iSkjemaet.omfatter,
-          ENDRINGSORDREN.sakene,
-          ENDRINGSORDREN.ingenSaker,
-          null
-        )}
-      {:else}
+      <!-- Skjemaet for endringsordren viser sakene selv, og EO-saken har ingen spor (#3000). -->
+      {#if !iSkjemaet.endringsordre}
         <div class="sporene tett" role="group" aria-label={SAKEN.sporene}>
           {@render sporgruppene(sporFoerSendingen)}
         </div>
@@ -2022,16 +2017,29 @@
           ontilbake={lukkKvittering}
         />
       {:else if erEndringsordre}
-        {@render knytninger(
-          knyttet,
-          ENDRINGSORDREN.sakene,
-          knyttedeIder.length ? null : ENDRINGSORDREN.ingenSaker,
-          null,
-          true
-        )}
-        {#each brev as b (b.id)}
-          <Brevpanel brev={b} journal={kjernesak.journal} />
-        {/each}
+        <!-- EO-saken har ingen spor: sakene den omfatter til venstre og brevet til høyre, som
+             på siden for et spor (#3000). -->
+        <Arbeidsflate leser sporlesing>
+          {#snippet hoved()}
+            {@render knytninger(
+              knyttet,
+              ENDRINGSORDREN.sakene,
+              knyttedeIder.length ? null : ENDRINGSORDREN.ingenSaker,
+              null,
+              true
+            )}
+          {/snippet}
+          {#snippet hoeyre()}
+            {#if brev[0]}
+              <Brevpanel
+                brev={brev[0]}
+                journal={kjernesak.journal}
+                lesbare={brev}
+                hentPdf={kjernesak.hentPdf}
+              />
+            {/if}
+          {/snippet}
+        </Arbeidsflate>
       {:else if arbeid.art === 'kontroll'}
         {@const k = arbeid}
         {@const s = valgt}

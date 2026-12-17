@@ -71,8 +71,8 @@
     hentSak: (sakId: string) => Promise<KoeISkjemaet>;
     onsendt: (sakId: string) => void;
     onavbrutt: () => void;
-    /** Tittelen og sakene, til panelet til venstre. */
-    onpanel?: (p: { tittel: string; sakene: KoeISkjemaet[] }) => void;
+    /** Tittelen, til panelet til venstre. */
+    onpanel?: (p: { tittel: string }) => void;
   } = $props();
   const uid = $props.id();
   const id = (felt: string) => `${uid}-${felt}`;
@@ -112,18 +112,18 @@
         ? brevmerking(merking.kontraktsforkortelse, merking.sakskode, 1)
         : null,
   });
-  $effect(() => onpanel?.({ tittel: u.tittel, sakene: $state.snapshot(sakene) }));
+  $effect(() => onpanel?.({ tittel: u.tittel }));
 
   // Panelet viser punktene i brevet i brevets rekkefølge (U-23 i BF-06).
   const punktene = $derived([
     {
       id: id('endringen'),
-      tittel: `1. ${ENDRINGSORDREN.endringen}`,
+      tittel: ENDRINGSORDREN.endringen,
       status: u.beskrivelse.trim() ? ENDRINGSORDREN.beskrevet : ENDRINGSORDREN.ikkeBeskrevet,
     },
     {
       id: id('konsekvensene'),
-      tittel: `2. ${ENDRINGSORDREN.konsekvenser}`,
+      tittel: ENDRINGSORDREN.konsekvenser,
       status: konsekvenstekst(u),
     },
   ]);
@@ -281,12 +281,14 @@
     },
   };
 
-  // U-28 i BF-06: sakene som lukkes, står i den røde flaten (EO-U39 punkt 8 og 12).
-  const virkninger = $derived([
-    ...(sakene.length === 1 ? [ENDRINGSORDREN.lukkes(sakensNavn(sakene[0]))] : []),
-    ...(sakene.length > 1 ? [ENDRINGSORDREN.lukkesFlere(opplistet(sakene.map(sakensNavn)))] : []),
-    ENDRINGSORDREN.sendes,
-  ]);
+  // U-28 i BF-06: bare sakene som lukkes, står i den røde flaten (EO-U39 punkt 8 og 12).
+  const virkninger = $derived(
+    sakene.length === 0
+      ? [ENDRINGSORDREN.sendes]
+      : sakene.length === 1
+        ? [ENDRINGSORDREN.lukkes(sakensNavn(sakene[0]))]
+        : [ENDRINGSORDREN.lukkesFlere(opplistet(sakene.map(sakensNavn)))]
+  );
 
   const FELTENE = ['sakene', 'tittel', 'beskrivelse', 'konsekvenser', 'hvilke', 'kjernen'];
   const synligeFeil = $derived(
@@ -301,6 +303,7 @@
     svarerPaa={null}
     {virkninger}
     kanIkkeGjoeresOm={sakene.length > 0}
+    bekreftelse={sakene.length ? ENDRINGSORDREN.kontrollert : undefined}
     sendTekst={ENDRINGSORDREN.sendTekst}
     tilbakeTil={ENDRINGSORDREN.tilbakeTil}
     usikkert={ENDRINGSORDREN.usikkert}
@@ -410,7 +413,7 @@
 
           <Spoersmaal
             id={id('endringen-tittel')}
-            tittel={`1. ${ENDRINGSORDREN.endringen}`}
+            tittel={ENDRINGSORDREN.endringen}
             hjemmel={['31.3']}
             anker={id('endringen')}
           >
@@ -428,7 +431,7 @@
 
           <Spoersmaal
             id={id('konsekvenser-tittel')}
-            tittel={`2. ${ENDRINGSORDREN.konsekvenser}`}
+            tittel={ENDRINGSORDREN.konsekvenser}
             anker={id('konsekvensene')}
           >
             <div id={id('konsekvenser')} tabindex="-1">
@@ -453,16 +456,18 @@
               <fieldset class="gruppe" id={id('hvilke')} tabindex="-1">
                 <legend>{ENDRINGSORDREN.hvilke}</legend>
                 {#if feil.hvilke}<p class="feil">{feil.hvilke}</p>{/if}
-                {#each ['sha', 'kvalitet', 'annet'] as const as k (k)}
-                  <label class:valgt={u[k]}>
-                    <input
-                      type="checkbox"
-                      bind:checked={u[k]}
-                      onchange={() => delete feil.hvilke}
-                    />
-                    {ENDRINGSORDREN[k]}
-                  </label>
-                {/each}
+                <div class="avkrysningene">
+                  {#each ['sha', 'kvalitet', 'annet'] as const as k (k)}
+                    <label class:valgt={u[k]}>
+                      <input
+                        type="checkbox"
+                        bind:checked={u[k]}
+                        onchange={() => delete feil.hvilke}
+                      />
+                      {ENDRINGSORDREN[k]}
+                    </label>
+                  {/each}
+                </div>
               </fieldset>
               <Tekstomraade
                 id={id('konsekvensbeskrivelse')}
@@ -599,18 +604,35 @@
     margin-bottom: var(--spacing-1);
   }
   /* Samme høyde og flate som valgkortene i `Valg`, så målet er stort nok (WCAG 2.5.5). */
+  /* Kortene på én rad, som «Ja» og «Nei» over (`Valg`, prototypen). */
+  .avkrysningene {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+  }
   .gruppe label {
     display: flex;
     align-items: center;
     gap: var(--spacing-3);
-    width: fit-content;
     min-height: 48px;
     padding: 0 var(--spacing-4);
+    border: 1px solid var(--rule-strong-color);
     border-radius: var(--r-felt);
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 500;
     cursor: pointer;
+  }
+  .gruppe label:hover {
+    background: var(--surface-inset);
   }
   .gruppe label.valgt {
     background: var(--surface-selected);
+    border-color: var(--ink);
+  }
+  .gruppe label:has(input:focus-visible) {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
   }
   .dempet {
     margin: 0;

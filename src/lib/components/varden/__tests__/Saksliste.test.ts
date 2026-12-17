@@ -13,7 +13,7 @@ import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { ApiError } from '#lib/api/client.ts';
 import type { Sakslinje } from '#kjerne/utledning/visning.ts';
-import { noekkeltall, sorter } from '#lib/components/varden/saksliste.ts';
+import { endringsordrerI, noekkeltall, sorter } from '#lib/components/varden/saksliste.ts';
 
 afterEach(cleanup);
 
@@ -727,5 +727,19 @@ describe('utkastet til påberopelsen i sakslisten (svaret 2A i #1450, #1508)', (
   it('uten utkast har tellingen nederst bare antallet saker', () => {
     vis();
     expect(screen.getByText('1 sak')).toBeTruthy();
+  });
+
+  // Kilde: EO-U13 og svaret 17.12 i #3000: merket viser koden til EO-saken, slått opp i EO-linja.
+  it('merket for KOE-saken får koden fra EO-linja i samme liste, og en EO-sak lista ikke har, gir ikke noe merke (EO-U13, #3000)', () => {
+    const linjer = [
+      { ...lagSakslinje({ sak_id: 'koe-a' }), inngaar_i_endringsordre: 'eo-1' },
+      { ...lagSakslinje({ sak_id: 'koe-b' }), inngaar_i_endringsordre: 'eo-ukjent' },
+      { ...lagSakslinje({ sak_id: 'koe-c' }), inngaar_i_endringsordre: null },
+      {
+        ...lagSakslinje({ sak_id: 'eo-1', sakstype: 'endringsordre', kode: 'eo', loepenummer: 3 }),
+        inngaar_i_endringsordre: null,
+      },
+    ];
+    expect(endringsordrerI(linjer)).toEqual({ 'koe-a': 'EO-3' });
   });
 });

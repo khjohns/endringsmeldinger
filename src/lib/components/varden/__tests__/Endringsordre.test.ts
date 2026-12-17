@@ -91,10 +91,14 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     const { send, onsendt } = aapne(saken);
     await fyllUt();
     await seBrevet();
-    await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+    await screen.findByRole('checkbox', {
+      name: 'Jeg har kontrollert brevet og sakene som lukkes',
+    });
     expect(screen.getByText(/Byggherren er enig i forholdet i sak KOE-18/)).toBeTruthy();
     expect(screen.getByText(/KOE-18 lukkes\./)).toBeTruthy();
-    await fireEvent.click(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }));
+    await fireEvent.click(
+      screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet og sakene som lukkes' })
+    );
     await fireEvent.click(screen.getByRole('button', { name: /Send til totalentreprenøren/ }));
     await vi.waitFor(() => expect(onsendt).toHaveBeenCalledWith(EO_SAK));
 
@@ -137,7 +141,7 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     await seBrevet();
     const liste = await screen.findByRole('group', { name: 'Dette mangler før brevet kan lages:' });
     expect(within(liste).getByText(/gjelder svikt eller et annet forhold/)).toBeTruthy();
-    expect(screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: /kontrollert brevet/ })).toBeNull();
     expect(send).not.toHaveBeenCalled();
   });
 });

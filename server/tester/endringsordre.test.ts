@@ -245,6 +245,28 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('utstedelsen av en endringsordre (#2999, 
     expect((await lagret([k.ny_sak_id])).hendelser).toEqual([]);
   });
 
+  // Kilde: EO-U13 (merket «Inngår i EO-‹kode›» på KOE-saken) og svaret 17.12 i #3000 (feltet
+  // `inngaar_i_endringsordre` i linja). Kontrollsak: KOE-saken som ikke er omfattet, har `null`.
+  it('sakslisten sier hvilken EO-sak KOE-saken inngår i, og EO-linja har koden (EO-U13, #3000)', async () => {
+    const omfattet = await koeSak();
+    const utenfor = await koeSak();
+    const k = await kropp([omfattet]);
+    expect((await send(k)).status).toBe(201);
+    const liste = await kall(server.url, `/api/projects/${o.prosjekt.id}/saker`, {
+      bruker: o.te,
+      prosjektId: o.prosjekt.id,
+    });
+    const saker = (
+      liste.kropp as {
+        saker: { sak_id: string; kode: string | null; inngaar_i_endringsordre: string | null }[];
+      }
+    ).saker;
+    const linja = (id: string) => saker.find((s) => s.sak_id === id);
+    expect(linja(omfattet)?.inngaar_i_endringsordre).toBe(k.ny_sak_id);
+    expect(linja(utenfor)?.inngaar_i_endringsordre).toBeNull();
+    expect(linja(k.ny_sak_id)).toMatchObject({ kode: 'eo', inngaar_i_endringsordre: null });
+  });
+
   it('A12: saken, sakslisten og brevet som PDF for EO-saken svarer', async () => {
     const k = await kropp([await koeSak()]);
     expect((await send(k)).status).toBe(201);

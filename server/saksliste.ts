@@ -69,8 +69,16 @@ export async function lesAlleSakene(foresp: Foresp): Promise<LestSak[]> {
   return [...saker.values()];
 }
 
+/**
+ * Linja i lista: linja kjernen gir, og EO-saken KOE-saken inngår i (`inngaar_i_endringsordre`,
+ * EO-sakens `sak_id`), lest av henvisningsraden i utledningen. Lista viser merket «Inngår i EO-‹kode›»
+ * med koden til EO-linja i samme liste (EO-U13, oppdragsgiver 17.12 i #3000).
+ */
+export type Listelinje = Sakslinje & { inngaar_i_endringsordre: string | null };
+
 /** Linja for saken: feltene fra lagringen og resten fra utledningen (`sakslinjen`). */
-export function sakslinje(sak: LestSak, kjerne: Kjerne): Sakslinje {
+export function sakslinje(sak: LestSak, kjerne: Kjerne): Listelinje {
+  const u = utledJournal(sak.journal, kjerne);
   return {
     sak_id: sak.sakId,
     sakstype: sak.sakstype,
@@ -78,7 +86,8 @@ export function sakslinje(sak: LestSak, kjerne: Kjerne): Sakslinje {
     kode: sak.sakskode?.kode ?? null,
     loepenummer: sak.sakskode?.loepenummer ?? null,
     siste_hendelse: sak.journal.at(-1)!.tidsstempel,
-    ...sakslinjen(utledJournal(sak.journal, kjerne)),
+    ...sakslinjen(u),
+    inngaar_i_endringsordre: u.inngaarIEndringsordre?.sak ?? null,
   };
 }
 

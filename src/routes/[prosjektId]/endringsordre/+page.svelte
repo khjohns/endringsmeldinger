@@ -7,10 +7,8 @@
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
-  import { sakensKode } from '#kjerne/format/brevet.ts';
   import Endringsordre from '#lib/components/varden/Endringsordre.svelte';
   import Vardensak from '#lib/components/varden/Vardensak.svelte';
-  import { sakensNavn } from '#lib/components/varden/endringsordre.ts';
   import { fanen } from '#lib/components/varden/saksliste.ts';
   import { hentSaksmerkingForNySak, nyKommandoId, utstedEndringsordre } from '#lib/api/kjerne.ts';
   import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -24,10 +22,13 @@
   const kommandoId = nyKommandoId();
   const query = createCaseListQuery(() => prosjektId);
   // KOE-sakene byggherren kan legge til. Kjernen prøver hver sak når brevet lages (EO-U39 punkt 7
-  // og 8), så lista tar bare bort det den vet: sakene TE har avsluttet.
+  // og 8), så lista tar bare bort det den vet: sakene TE har avsluttet, og sakene som alt inngår
+  // i en endringsordre.
   const kandidater = $derived(
     (query.data?.saker ?? [])
-      .filter((s) => fanen(s) === 'koe' && s.forstaatt && !s.avsluttet_av_te)
+      .filter(
+        (s) => fanen(s) === 'koe' && s.forstaatt && !s.avsluttet_av_te && !s.inngaar_i_endringsordre
+      )
       .map((s) => ({
         sakId: s.sak_id,
         tittel: s.sakstittel,
@@ -57,17 +58,8 @@
         send={utstedEndringsordre(prosjektId, kommandoId)}
         hentMerking={() => hentSaksmerkingForNySak(prosjektId)}
         hentSak={(id) => lesSakIProsjektet(id, prosjektId)}
-        onpanel={({ tittel, sakene }) =>
-          onpanel({
-            tittel,
-            forhold: null,
-            kontraktsforkortelse: null,
-            omfatter: sakene.map((s) => ({
-              sakId: s.sakId,
-              kode: s.sakskode ? sakensKode(s.sakskode) : null,
-              tittel: s.tittel ?? sakensNavn(s),
-            })),
-          })}
+        onpanel={({ tittel }) =>
+          onpanel({ tittel, forhold: null, kontraktsforkortelse: null, endringsordre: true })}
         onsendt={(s) =>
           goto(resolve('/[prosjektId]/[sakId]', { prosjektId, sakId: s }), {
             state: { endringsordreSendt: true },

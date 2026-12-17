@@ -12,6 +12,7 @@ import {
 import { dager, kroner } from '#kjerne/frosset/tekst.ts';
 import { kalenderdag } from '#kjerne/format/leser.ts';
 import { KRAV_OM_ENDRINGSORDRE } from '#kjerne/typer.ts';
+import { sakensKode } from '#kjerne/format/brevet.ts';
 import { beloep, NULL_OERE, tilTall } from '#kjerne/regler/beloep.ts';
 import { getKontraktsforholdLabel } from '#lib/constants/categories.ts';
 import { FORHOLDENE, type Utfylling } from './nysak';
@@ -30,6 +31,29 @@ export const fanen = (linje: Sakslinje): Fane | null => SAKSTYPE[linje.sakstype]
 
 /** Dokumentkoden til endringsordren som omfatter saken, etter KOE-sakens ID (EO-U13, EO-U14). */
 export type Endringsordrer = Record<string, string>;
+
+/**
+ * Koden til EO-saken hver KOE-sak inngår i, slått opp i EO-linja i samme liste. Linja fra serveren
+ * har EO-sakens ID (`inngaar_i_endringsordre`). En EO-sak lista ikke har, eller som ikke har kode
+ * ennå, gir ikke noe merke.
+ */
+export function endringsordrerI(
+  saker: readonly (Sakslinje & { inngaar_i_endringsordre: string | null })[]
+): Endringsordrer {
+  const koder = new Map(
+    saker.flatMap((s) =>
+      s.kode === 'eo' && s.loepenummer !== null
+        ? [[s.sak_id, sakensKode({ kode: 'eo', loepenummer: s.loepenummer })] as const]
+        : []
+    )
+  );
+  return Object.fromEntries(
+    saker.flatMap((s) => {
+      const kode = s.inngaar_i_endringsordre && koder.get(s.inngaar_i_endringsordre);
+      return kode ? [[s.sak_id, kode]] : [];
+    })
+  );
+}
 
 /** Merket under tittelen når TE har avsluttet saken. */
 export function saksmerke(linje: Sakslinje): string | null {

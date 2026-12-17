@@ -295,7 +295,7 @@
         </div>
 
         {#if synlige.length > 0}
-          <div class="rad radhode" aria-hidden="true">
+          <div class="rad radhode" class:eo={fane === 'eo'} aria-hidden="true">
             <span>{SAKSLISTE.sak}</span>
             <!-- Postene om vederlag og frist i endringsordren kommer med del 2 av #2999. -->
             <span>{fane === 'koe' ? KOLONNE.vederlag : ''}</span>
@@ -307,7 +307,7 @@
               {@const f = forholdet(s)}
               {@const merke = saksmerke(s)}
               {@const eo = endringsordrer[s.sak_id]}
-              <li class="rad">
+              <li class="rad" class:eo={fane === 'eo'}>
                 <div class="saken">
                   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
                   <a class="tittel" href={sakslenke(s.sak_id)}
@@ -620,6 +620,12 @@
     padding: 15px 24px;
     border-top: var(--rule);
     font-size: 14px;
+  }
+  /* EO-fanen har ingen kravkolonner før postene finnes (del 2 av #2999). */
+  @media (min-width: 761px) {
+    .rad.eo {
+      grid-template-columns: minmax(0, 1fr) 0 0 17% 16px;
+    }
   }
   .radhode {
     padding-block: 11px;
