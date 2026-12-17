@@ -17,7 +17,13 @@ import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Spor } from '#kjerne/typer.ts';
 import { brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
 import Brevtraad from '#lib/components/varden/Brevtraad.svelte';
-import { brevene, flaten, type Brevet, type Leveringen } from '#lib/components/varden/lesing.ts';
+import {
+  brevene,
+  enighetsparet,
+  flaten,
+  type Brevet,
+  type Leveringen,
+} from '#lib/components/varden/lesing.ts';
 import { TRAADEN, brevref, dagerIgjen } from '#lib/components/varden/tekster/index.ts';
 
 afterEach(cleanup);
@@ -633,5 +639,128 @@ describe('én radform for alle oppføringene (#2932)', () => {
       'Vedlegg: Referat byggemøte 7 signert.pdf'
     );
     expect(utdrag.querySelector('mark')).toHaveTextContent('signert');
+  });
+});
+
+/**
+ * Den doble ringen ved virksom enighet (#3086, oppdragsgiver 17.12): de samme brevene som hadde
+ * haken, med ordet fra datolinja for skjermleseren (språkfila, «Datolinja i brevtråden»), og
+ * fremhevingen av symbolet på brevet ringen eller henvisningen hører sammen med.
+ */
+describe('den doble ringen og paret (#3086)', () => {
+  async function vis(u: Utledning, spor: Spor) {
+    const alle = brevene(u);
+    const lest: string[] = [];
+    render(Brevtraad, {
+      brev: alle,
+      spor,
+      deler: brevtraaden(u),
+      dokumentasjon: [],
+      venterPaaSvar: false,
+      onles: (id: string) => lest.push(id),
+      vist: alle.at(-1)!.id,
+    });
+    const rad = (id: string) => document.querySelector<HTMLLIElement>(`[data-brev-id="${id}"]`)!;
+    const symbol = (id: string) => rad(id).querySelector<HTMLElement>('.part')!;
+    const fremhevet = () =>
+      alle.filter((b) => symbol(b.id)?.classList.contains('peker')).map((b) => b.id);
+    return { rad, symbol, fremhevet, lest };
+  }
+
+  it('BF-01 etter aksepten: svaret og aksepten har ring og «godtatt», kravet i brev 3 har ingen, og pekeren på ringen fremhever det andre brevet uten å åpne det (KA-U1, #2582)', async () => {
+    const { k } = await kjoerBrukerforloep(finn('BF-01'), { til: 'te-har-godtatt-svaret' });
+    const u = await k.utledning();
+    const s = u.spor.vederlag;
+    const [krav, svar, aksept] = [
+      s.gjeldendeKrav!.dokument,
+      s.gjeldendeSvar!.dokument,
+      s.enighet!.holder,
+    ];
+    const deler = brevtraaden(u);
+    expect(enighetsparet(deler.get(krav)!, 'vederlag')).toBeNull();
+    expect(enighetsparet(deler.get(svar)!, 'vederlag')).toEqual({
+      med: [aksept],
+      ord: ['godtatt'],
+    });
+    expect(enighetsparet(deler.get(aksept)!, 'vederlag')).toEqual({
+      med: [svar],
+      ord: ['godtatt'],
+    });
+
+    const { rad, symbol, fremhevet, lest } = await vis(u, 'vederlag');
+    expect([krav, svar, aksept].map((id) => symbol(id).classList.contains('enig'))).toEqual([
+      false,
+      true,
+      true,
+    ]);
+    expect(rad(svar).querySelector('.enighetsmerke')).toBeNull();
+    expect(
+      within(rad(aksept)).getByRole('button', { description: /, godtatt$/ })
+    ).toBeInTheDocument();
+
+    await fireEvent.mouseEnter(symbol(svar));
+    expect(fremhevet()).toEqual([aksept]);
+    await fireEvent.mouseLeave(symbol(svar));
+    expect(fremhevet()).toEqual([]);
+
+    rad(aksept).querySelector<HTMLButtonElement>('button.tittel')!.focus();
+    await waitFor(() => expect(fremhevet()).toEqual([svar]));
+    expect(lest).toEqual([]);
+  });
+
+  it('pekeren og fokus på en henvisning i datolinja fremhever symbolet på brevet den viser til', async () => {
+    const { k } = await kjoerBrukerforloep(finn('BF-01'), { til: 'te-har-godtatt-svaret' });
+    const u = await k.utledning();
+    const [krav, svar] = [
+      u.spor.vederlag.gjeldendeKrav!.dokument,
+      u.spor.vederlag.gjeldendeSvar!.dokument,
+    ];
+    const { rad, fremhevet } = await vis(u, 'vederlag');
+    const henvisning = within(rad(krav)).getByRole('button', { name: `brev ${nummer(u, svar)}` });
+    await fireEvent.mouseEnter(henvisning);
+    expect(fremhevet()).toEqual([svar]);
+    await fireEvent.mouseLeave(henvisning);
+    await fireEvent.focus(henvisning);
+    expect(fremhevet()).toEqual([svar]);
+    await fireEvent.blur(henvisning);
+    expect(fremhevet()).toEqual([]);
+  });
+
+  it('to samtidige par i tråden for hele saken: hver ring fremhever bare brevet i sitt eget par, og ordet følger sporet', async () => {
+    const u = await utledning([
+      PAABEROPELSE,
+      { handling: 'brev', navn: 'D2', svar: [forholdet('godkjent')] },
+      FRISTKRAVET,
+      brevet(fristen()),
+    ]);
+    const p = u.spor.forhold.gjeldendeKrav!.dokument;
+    const sg = u.spor.forhold.gjeldendeSvar!.dokument;
+    const kf = u.spor.frist.gjeldendeKrav!.dokument;
+    const sf = u.spor.frist.gjeldendeSvar!.dokument;
+    expect(new Set([p, sg, kf, sf]).size).toBe(4);
+    const deler = brevtraaden(u);
+    expect(enighetsparet(deler.get(sg)!, 'forhold')).toEqual({ med: [p], ord: ['enig'] });
+    expect(enighetsparet(deler.get(sf)!, 'forhold')).toEqual({ med: [kf], ord: ['godkjent'] });
+
+    const { symbol, fremhevet } = await vis(u, 'forhold');
+    expect([p, sg, kf, sf].every((id) => symbol(id).classList.contains('enig'))).toBe(true);
+    await fireEvent.mouseEnter(symbol(sg));
+    expect(fremhevet()).toEqual([p]);
+    await fireEvent.mouseLeave(symbol(sg));
+    await fireEvent.mouseEnter(symbol(kf));
+    expect(fremhevet()).toEqual([sf]);
+  });
+
+  it('en betinget enighet gir ingen ring: paret har den aktive tonen og ingen ring (system.md, «Farge som betyr noe»)', async () => {
+    const u = await utledning([
+      PAABEROPELSE,
+      FRISTKRAVET,
+      brevet(forholdet('avslaatt'), fristen()),
+    ]);
+    const k = u.spor.frist.gjeldendeKrav!.dokument;
+    const s = u.spor.frist.gjeldendeSvar!.dokument;
+    for (const id of [k, s]) expect(enighetsparet(brevtraaden(u).get(id)!, 'frist')).toBeNull();
+    const { symbol } = await vis(u, 'frist');
+    expect([k, s].some((id) => symbol(id).classList.contains('enig'))).toBe(false);
   });
 });

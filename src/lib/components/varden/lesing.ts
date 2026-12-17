@@ -391,6 +391,36 @@ export function flaten(deler: readonly BrevetISporet[], spor: Spor): Flate {
   return tilstander.every((t) => t === 'enige') ? 'enige' : 'gjeldende';
 }
 
+/** Brevet en rad med virksom enighet hører sammen med, og ordet fra datolinja for det. */
+export interface Enighetsparet {
+  med: string[];
+  ord: string[];
+}
+
+/**
+ * Paret for et brev med dobbel ring (#3086): brevene raden med virksom enighet hører sammen med,
+ * lest fra relasjonene kjernen gir (`brevtraaden`). Ved sammenfall er det kravet og svaret
+ * (GR-U10), og ved aksept svaret og aksepten (KA-U1, #2582). Ordet er det datolinja bruker
+ * (språkfila, «Datolinja i brevtråden»). `null` når raden ikke har flaten for enighet.
+ */
+export function enighetsparet(deler: readonly BrevetISporet[], spor: Spor): Enighetsparet | null {
+  if (flaten(deler, spor) !== 'enige') return null;
+  const aktuelle = spor === 'forhold' ? deler : deler.filter((d) => d.spor === spor);
+  const par = aktuelle.flatMap((d): [string, string][] => {
+    if (d.tilstand !== 'enige') return [];
+    const godkjent = d.spor === 'forhold' ? 'enig' : 'godkjent';
+    if (d.art === 'aksept') return d.godtar ? [[d.godtar, 'godtatt']] : [];
+    if (d.art === 'svar' && d.godtattI) return [[d.godtattI, 'godtatt']];
+    if (d.art === 'svar') return d.svarPaa ? [[d.svarPaa, godkjent]] : [];
+    if (d.art === 'krav') return d.besvartI ? [[d.besvartI, godkjent]] : [];
+    return [];
+  });
+  return {
+    med: [...new Set(par.map(([id]) => id))],
+    ord: [...new Set(par.map(([, ord]) => ord))],
+  };
+}
+
 /**
  * Hvert krav i sporet som et senere krav i et annet brev følger opp, med brevet som følger opp
  * (U-5 i BF-44). Et krav står ved registreringen tråden viser det i (`vistI`, OV-U132), som

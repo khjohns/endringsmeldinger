@@ -21,6 +21,7 @@
   import Sitat from './Sitat.svelte';
   import Stansetlevering from './Stansetlevering.svelte';
   import {
+    enighetsparet,
     flaten,
     registreringene,
     type Brevet,
@@ -158,6 +159,8 @@
   let felt = $state<HTMLInputElement>();
   let forrigeId = $state<string | null>(null);
   let fokusertRad = $state<string | null>(null);
+  /** Brevene der symbolet fremheves, mens pekeren eller fokus står på ringen eller en henvisning (#3086). */
+  let pekerPaa = $state<readonly string[]>([]);
   const forrigeBrev = $derived(forrigeId ? brevMedId.get(forrigeId) : undefined);
   const treff = $derived(
     finnBrev(
@@ -351,6 +354,7 @@
     {@const sammenlign = !aapen && !!i && !utdrag && sammenlignes.has(b.id)}
     {@const delene = deler.get(b.id) ?? []}
     {@const flate = flaten(delene, spor)}
+    {@const paret = enighetsparet(delene, spor)}
     <!-- MM-U47 punkt 2: brevet innlegget viser til, også når registreringen står i motpartens. -->
     {@const ledd = [
       ...(b.art === 'innlegg'
@@ -394,7 +398,17 @@
         <span class="part begge" aria-hidden="true"></span>
       {:else}
         {@const side = registrert ? b.lagtTilAv : b.avsender}
-        <span class="part" class:bh={side === 'BH'} aria-hidden="true">{side}</span>
+        <!-- Dobbel ring ved virksom enighet, på begge brevene i paret (#3086). Pekeren på ringen
+             fremhever symbolet på brevet den hører sammen med. -->
+        <span
+          class="part"
+          class:bh={side === 'BH'}
+          class:enig={!!paret}
+          class:peker={pekerPaa.includes(b.id)}
+          aria-hidden="true"
+          onmouseenter={paret ? () => (pekerPaa = paret.med) : undefined}
+          onmouseleave={paret ? () => (pekerPaa = []) : undefined}>{side}</span
+        >
       {/if}
       <div class="rad">
         <h4 id={`${uid}-${b.id}`}>
@@ -407,12 +421,14 @@
             aria-expanded={smal ? valgt : undefined}
             data-les={!tilHoeyre ? b.id : undefined}
             onkeydown={(e) => radTast(e, radnummer)}
+            onfocus={paret ? () => (pekerPaa = paret.med) : undefined}
+            onblur={paret ? () => (pekerPaa = []) : undefined}
             onclick={() => {
               forrigeId = null;
               if (!tilHoeyre) onles(b.id, !smal);
             }}>{hva}</button
           ><span id={`${uid}-${b.id}-avsender`} class="visually-hidden"
-            >{TRAADEN.fra(b.avsender)}</span
+            >{TRAADEN.fra(b.avsender)}{paret ? TRAADEN.enighet(paret.ord) : ''}</span
           >
         </h4>
         <!-- Datoen og relasjonene flyter som tekst i kolonnen etter nummeret, og skilletegnet
@@ -429,6 +445,10 @@
                         type="button"
                         class="brevlenke"
                         tabindex={fokusertRad === b.id ? 0 : -1}
+                        onmouseenter={() => (pekerPaa = [l.brev.id])}
+                        onmouseleave={() => (pekerPaa = [])}
+                        onfocus={() => (pekerPaa = [l.brev.id])}
+                        onblur={() => (pekerPaa = [])}
                         onclick={() => hoppTilBrev(l.brev.id)}
                         >{TRAADEN.kortref(l.brev, brev)}</button
                       >{:else}{TRAADEN.kortref(l.brev, brev)}{/if}{:else if l.sterk}<span
@@ -439,30 +459,11 @@
               >{/if}</span
           >
         </p>
-        <!-- Høyre side av tittelraden er plassen for haken, og for «Lukk brevet» når brevet står åpent
-             i raden under 1181 px (system.md, «Brevtråden, versjon 3»). -->
-        {#if flate === 'enige' || (valgt && smal)}
+        <!-- Høyre side av tittelraden er plassen for «Lukk brevet» når brevet står åpent i raden
+             under 1181 px (system.md, «Brevtråden, versjon 3»). -->
+        {#if valgt && smal}
           <span class="meta">
-            {#if valgt && smal}
-              <span aria-hidden="true">{b.avsnitt ? TRAADEN.lukk : REGISTRERT.lukk}</span>
-            {/if}
-            {#if flate === 'enige'}
-              <svg
-                class="enighetsmerke"
-                aria-hidden="true"
-                viewBox="0 0 20 20"
-                width="18"
-                height="18"
-              >
-                <circle cx="10" cy="10" r="10" fill="currentColor" />
-                <path
-                  d="m5 10 3.5 3.5L15 6.5"
-                  fill="none"
-                  stroke="var(--surface)"
-                  stroke-width="2"
-                />
-              </svg>
-            {/if}
+            <span aria-hidden="true">{b.avsnitt ? TRAADEN.lukk : REGISTRERT.lukk}</span>
           </span>
         {/if}
       </div>
@@ -806,7 +807,7 @@
     align-items: baseline;
     min-height: 32px;
   }
-  /* Uten haken har tittelen hele bredden (#2911). */
+  /* Uten «Lukk brevet» har tittelen hele bredden (#2911). */
   .rad:has(.meta) {
     grid-template-columns: minmax(0, 1fr) auto;
   }
@@ -883,8 +884,17 @@
   .brevrad.gjeldende + .brevrad {
     border-top: 1px solid var(--brevskille);
   }
-  /* Haken og flaten sier hvor brevet står, og datolinja sier det samme i tekst (system.md,
-     «Farge som betyr noe», WCAG 1.4.1). Den åpne ringen for TE får flaten den står på. */
+  /* Den doble ringen og flaten sier hvor brevet står, og datolinja sier det samme i tekst
+     (system.md, «Farge som betyr noe», WCAG 1.4.1). Den åpne ringen for TE får flaten den står på. */
+  .part.enig {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+  }
+  /* Bare en lys kant rundt symbolet: flaten og streken til venstre betyr noe annet (#3086). */
+  .part.peker {
+    z-index: 1;
+    box-shadow: 0 0 0 9px var(--parfremheving);
+  }
   /* Står øverst i raden, ikke på baselinjen, midt på første linje i tittelen. */
   .meta {
     grid-column: 2;
@@ -897,10 +907,6 @@
     font-size: 12px;
     color: var(--ink-3);
     white-space: nowrap;
-  }
-  .enighetsmerke {
-    flex: none;
-    color: var(--enighetsmerke);
   }
   .gjeldende .nr {
     color: var(--brand);
