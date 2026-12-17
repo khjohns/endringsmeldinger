@@ -2,8 +2,8 @@
   Skjemaet for ny sak (BF-05, #1481): TE velger forholdet, skriver tittelen og beskrivelsen,
   oppgir datoen og kontrollerer brevet før det sendes. Saken finnes først når påberopelsen
   er sendt (KT-U11), så skjemaet sender gjennom grensen `send` og ikke gjennom en sak.
-  Feilene står ved feltet før brevkontrollen (F-4, MM-U32). «Se brevet før sending» står i
-  panelet til høyre, som i de andre skjemaene i Varden (F-1). Skjemaet tilbyr ikke varselet
+  Feilene står ved feltet før brevkontrollen (F-4, MM-U32). «Se brevet før sending» står
+  nederst i skjemaet, som i de andre skjemaene i Varden (#3065). Skjemaet tilbyr ikke varselet
   som alt er sendt (U6 i handlingsregisteret, #1488).
   Vedleggene lastes opp før saken finnes og bindes av påberopelsen (#1037).
   Med `saken` er det skjemaet for den første påberopelsen i en sak som finnes, som en sak fra en
@@ -427,7 +427,7 @@
 {:else}
   <Arbeidsflate>
     {#snippet hoved()}
-      {#if smal.treff}<Skjemasteg />{/if}
+      {#if smal.treff}<Skjemasteg onkontroll={seBrevet} />{/if}
       <Utkastkort
         id={id('utkast')}
         {...hode}
@@ -592,6 +592,7 @@
           {#if feil.kjernen}<p class="feil" id={id('kjernen')}>{feil.kjernen}</p>{/if}
 
           <div class="handlinger">
+            <div class="handling">{@render sendeknapp()}</div>
             <Forkastutkast
               knapp={NYSAK.avbryt}
               tittel={saken ? NYSAK.iSaken.forkastTittel : NYSAK.forkastTittel}
@@ -603,13 +604,12 @@
       </Utkastkort>
     {/snippet}
     {#snippet hoeyre()}
-      <Panelramme bind:element={panel} fast stegene>
+      <Panelramme bind:element={panel} fast stegene onkontroll={seBrevet}>
         <Hovedlinjer
           tittel={NYSAK.panel}
           tom={NYSAK.panelTom}
           linjer={tillegg ? [...linjer, ...tillegg.linjer] : linjer}
           alternativer={false}
-          handling={sendeknapp}
         />
       </Panelramme>
       <div
@@ -788,10 +788,17 @@
     gap: var(--spacing-2);
     margin-top: var(--spacing-2);
   }
+  /* Som foten i `Brevskjema` (#3020). */
   .handlinger {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--spacing-3);
+    gap: var(--spacing-3) var(--spacing-4);
     align-items: center;
+    padding-top: var(--spacing-2);
+  }
+  .handling {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
   }
 </style>

@@ -27,7 +27,8 @@
     merke?: string;
     /** Steget «Kontroller og send» i stegviseren gjør det samme som knappen i skjemaet (#3020). */
     onkontroll?: () => void;
-    children: Snippet;
+    /** Innholdet under hodet. Uten innhold er panelet bare hodet. */
+    children?: Snippet;
   } = $props();
   const smal = medietreff(SMAL);
 </script>
@@ -39,7 +40,7 @@
       {#if stegene}<Skjemasteg iHodet {onkontroll} />{/if}
     </div>
   {/if}
-  {@render children()}
+  {@render children?.()}
 </div>
 
 <style>
@@ -67,5 +68,8 @@
     flex-wrap: wrap;
     gap: var(--spacing-2);
     margin-bottom: var(--spacing-4);
+  }
+  .panelhode:last-child {
+    margin-bottom: 0;
   }
 </style>

@@ -1,8 +1,8 @@
 <!--
   TEs nye versjon av påberopelsen (BF-10): «Oppdater påberopelse», før og etter byggherrens svar.
   Brevet TE skriver står i det venstre arket, med teksten fra versjonen som erstattes (S-3 B),
-  og brevene TE bygger på står i det høyre sammen med «Se brevet før sending» (U-16 i BF-44,
-  endringsloggen i BF-10). Byggherrens svar er åpent fra start, og ett brev om forholdet leses om
+  og brevene TE bygger på står i det høyre (U-16 i BF-44, endringsloggen i BF-10). «Se brevet før
+  sending» står nederst i arket (#3065). Byggherrens svar er åpent fra start, og ett brev om forholdet leses om
   gangen. Tidslinja står lagt sammen under. Datoen og korrigeringen av den står på oversikten. Brevet sendes fra brevkontrollen,
   som de andre brevene (S-4b). Kjernen lager brevet og avviser det den ikke godtar.
 -->
@@ -108,7 +108,7 @@
 
 <Arbeidsflate leser={side.vedSiden}>
   {#snippet hoved()}
-    {#if side.smal}<Skjemasteg />{/if}
+    {#if side.smal}<Skjemasteg onkontroll={tilForhaandsvisningen} />{/if}
     <Utkastkort id={id('emne')} {...hode} avsender="TE" novalidate onsubmit={tilForhaandsvisningen}>
       {#snippet gjelder()}
         {#if kravbrev}{@const l = HODET.erstatter(kravbrev)}{l.foer}{l.lenke}{l.etter}{/if}
@@ -125,14 +125,6 @@
         />
       </div>
       <div class="bunn">
-        <Forkastutkast tekst={NYVERSJON.forkastTekst} {onforkast} />
-      </div>
-    </Utkastkort>
-  {/snippet}
-
-  {#snippet hoeyre()}
-    <div class="stoette kolonnegruppe">
-      <Panelramme stegene>
         <div class="handling">
           <!-- MM-U34 punkt 2: virkningen av å sende står ved knappen (oppdragsgiver 17.12 i #3064). -->
           {#if kravbrev && svarbrevet}
@@ -140,7 +132,15 @@
           {/if}
           <Sendeknapp {flyt} onclick={tilForhaandsvisningen}>{HOVEDLINJER.seBrevet}</Sendeknapp>
         </div>
-      </Panelramme>
+        <Forkastutkast tekst={NYVERSJON.forkastTekst} {onforkast} />
+      </div>
+    </Utkastkort>
+  {/snippet}
+
+  {#snippet hoeyre()}
+    <div class="stoette kolonnegruppe">
+      <!-- Panelet har bare stegviseren og stempelet, som står over arket under 1181 px. -->
+      {#if !side.smal}<Panelramme stegene onkontroll={tilForhaandsvisningen} />{/if}
       {#if valgt}
         <section class="tidligere" aria-labelledby={id('tidligere')}>
           <h2 id={id('tidligere')}>{NYVERSJON.tidligere}</h2>
@@ -204,8 +204,13 @@
   .begrunnelse {
     padding: var(--spacing-6) 0;
   }
+  /* Som foten i `Brevskjema` (#3020). */
   .bunn {
-    padding: var(--spacing-3) 0 var(--spacing-4);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-3) var(--spacing-4);
+    padding: var(--spacing-6) 0 var(--spacing-4);
   }
   .handling {
     display: flex;

@@ -294,11 +294,14 @@ describe('skjemaet for ny sak (BF-05)', () => {
     expect(forholdet.getAttribute('tabindex')).toBe('-1');
   });
 
-  it('F-1: «Se brevet før sending» står i panelet ved siden av skjemaet, som viser forholdet når det er valgt', async () => {
+  it('#3065: «Se brevet før sending» står nederst i skjemaet, og panelet ved siden av viser forholdet når det er valgt', async () => {
     aapne();
     const panel = screen.getByRole('region', { name: 'Hovedlinjene i påberopelsen' });
     expect(within(panel).getByText('Velg forholdet, så vises påberopelsen.')).toBeTruthy();
-    expect(within(panel).getByRole('button', { name: 'Se brevet før sending' })).toBeTruthy();
+    expect(within(panel).queryByRole('button', { name: 'Se brevet før sending' })).toBeNull();
+    expect(
+      within(screen.getByRole('form')).getByRole('button', { name: 'Se brevet før sending' })
+    ).toBeTruthy();
     await velgForhold(ENDRINGER, /^Irregulær endring/);
     expect(within(panel).getByText(/^Irregulær endring, punkt 32\.1$/)).toBeTruthy();
     // GR-U31: der punkt 32.2 gjelder, sier brevet at TE varsler etter bestemmelsen.
