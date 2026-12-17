@@ -675,9 +675,11 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   løsningen ikke avgjør, som «Om varselet kom i tide, avgjør partene», står ikke i appen i det
   hele tatt (#1663: «slik informasjon kan
   fjernes. Høres generelt ikke hjemme i appen»).
-- **Én primærhandling per skjerm** (`Knapp` med `variant="primaer"`). I skrivesteget er det
-  «Se brevet før sending», nederst i skjemaet etter forbeholdet, med «Forkast utkast» ved
-  siden av. Panelet har ikke knappen, og det er ingen linje nederst i vinduet. Steget
+- **Én primærhandling per skjerm** (`Knapp` med `variant="primaer"`). I skrivesteget i skjemaene
+  i `Brevskjema` er det «Se brevet før sending», nederst i skjemaet etter forbeholdet, med
+  «Forkast utkast» ved siden av. Panelet har ikke knappen, og det er ingen linje nederst i
+  vinduet. Skjemaene med eget livsløp, som ny sak, den nye påberopelsen og brevene med én dato,
+  har knappen i panelet til #3065 er avgjort. Steget
   «Kontroller og send» i stegviseren gjør det samme som knappen, så den som har rettet ett punkt
   øverst, slipper å rulle, men er ikke en primærknapp. I kontrollsteget står avkrysningen og
   sendeknappen i panelet (oppdragsgiver 16.12, #3020).
