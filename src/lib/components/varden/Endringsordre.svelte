@@ -1,6 +1,6 @@
 <!--
   Skjemaet for endringsordren (BF-06, skissen `endringsordre-v12.html`, #3000): byggherren legger
-  til hele KOE-saker (EO-U39 punkt 5), beskriver endringen (punkt 20) og svarer på om den har
+  til hele KOE-saker (EO-U49 punkt 5), beskriver endringen (punkt 20) og svarer på om den har
   konsekvenser, og kontrollerer brevet før det sendes. EO-saken finnes først når endringsordren er
   sendt, så skjemaet sender gjennom grensen `send`. Postene om vederlag og frist og godkjenningen
   kommer med del 2 av #2999 og #818, så brevet sendes direkte.
@@ -199,7 +199,7 @@
       const lest = kontrollbrev(brev);
       if (!brev) ny.kjernen = ENDRINGSORDREN.ingenMerking;
       else if ('programfeil' in brev) ny.kjernen = brev.programfeil;
-      // Avvisningen omtaler saken som hindrer, så den står ved sakene (EO-U39 punkt 7 og 8, MM-U2).
+      // Avvisningen omtaler saken som hindrer, så den står ved sakene (EO-U49 punkt 7 og 8, MM-U2).
       else if ('avvisning' in brev) ny.sakene = brev.avvisning.melding;
       else if (lest) {
         feil = {};
@@ -236,7 +236,7 @@
         : Promise.resolve(false)
   );
 
-  // U-28 i BF-06: bare sakene som lukkes, står i den røde flaten (EO-U39 punkt 8 og 12).
+  // U-28 i BF-06: bare sakene som lukkes, står i den røde flaten (EO-U49 punkt 8 og 12).
   const virkninger = $derived(
     sakene.length
       ? [

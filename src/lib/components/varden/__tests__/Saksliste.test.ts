@@ -84,15 +84,15 @@ describe('Sakslisten i Varden', () => {
     ).toBe('true');
     expect(screen.getByText('Ingen endringsordrer ennå.')).toBeTruthy();
     // Knappen for KOE hører til KOE-fanen (KT-U10), og TE utsteder ikke en endringsordre
-    // (EO-U39 punkt 1).
+    // (EO-U49 punkt 1).
     expect(screen.queryByRole('link', { name: 'Nytt krav om endringsordre' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Ny endringsordre' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Endring i grunnarbeider' })).toBeNull();
   });
 
-  // Kilde: EO-U39 punkt 1 (byggherren utsteder endringsordren) og #3000 (fanen for
+  // Kilde: EO-U49 punkt 1 (byggherren utsteder endringsordren) og #3000 (fanen for
   // endringsordrene). Postene om vederlag og frist kommer med del 2 av #2999, så raden har ingen tall.
-  it('byggherren har «Ny endringsordre» i EO-fanen, og EO-raden viser koden og ikke kravkolonnene (EO-U39 punkt 1, #3000)', async () => {
+  it('byggherren har «Ny endringsordre» i EO-fanen, og EO-raden viser koden og ikke kravkolonnene (EO-U49 punkt 1, #3000)', async () => {
     vis({
       part: 'BH',
       nyEndringsordre: '/p1/endringsordre',

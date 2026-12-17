@@ -533,7 +533,7 @@
     kontrakten.prosjekt ? { navn: kontrakten.prosjekt, href: prosjekter } : null
   );
 
-  // EO-saken og KOE-sakene den omfatter (EO-U39 punkt 5 og 66, #3000). EO-saken har ingen spor.
+  // EO-saken og KOE-sakene den omfatter (EO-U49 punkt 5 og 66, #3000). EO-saken har ingen spor.
   const knyttedeIder = $derived.by((): string[] => {
     if (!u) return [];
     if (!erEndringsordre) return u.inngaarIEndringsordre ? [u.inngaarIEndringsordre.sak] : [];

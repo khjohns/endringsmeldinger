@@ -175,7 +175,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sakens kode og løpenummer (#1497)', () 
     const forNySak = await les('/api/kjerne/sakskode');
     expect(forNySak.status, JSON.stringify(forNySak.kropp)).toBe(200);
     expect(forNySak.kropp).toMatchObject({ kode: 'koe', loepenummer: neste, tildelt: false });
-    // Kilde: KT-U10 (TE oppretter KOE-saken) og EO-U39 punkt 1 (BH utsteder endringsordren i en
+    // Kilde: KT-U10 (TE oppretter KOE-saken) og EO-U49 punkt 1 (BH utsteder endringsordren i en
     // ny EO-sak): BH får nummeret EO-saken vil få, som brevet med endringsordren har.
     const forEo = await les('/api/kjerne/sakskode', o.bh);
     expect(forEo.status, JSON.stringify(forEo.kropp)).toBe(200);

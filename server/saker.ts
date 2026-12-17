@@ -765,7 +765,7 @@ async function visSakskode(f: Forespoersel, avh: Required<Avhengigheter>): Promi
 
 /**
  * For en ny sak: en ID uten kode, så svaret er det neste nummeret for koden. Totalentreprenøren
- * oppretter en KOE-sak (KT-U10), og byggherren en EO-sak med endringsordren (EO-U39 punkt 1).
+ * oppretter en KOE-sak (KT-U10), og byggherren en EO-sak med endringsordren (EO-U49 punkt 1).
  */
 async function visSakskodeForNySak(
   f: Opprettelsesforespoersel,

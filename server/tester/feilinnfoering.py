@@ -302,7 +302,7 @@ FEILINNFOERINGER = [
      "  { success: true, kode, loepenummer, tildelt, ...brevgrunnlag, klokka_i_basen: klokkaIBasen },",
      "  { success: true, kode, loepenummer, tildelt: false, ...brevgrunnlag, klokka_i_basen: klokkaIBasen },",
      "brevkontrollen leser nummeret sakens første brev vil få"),
-    ("S77", "BH får KOE-nummeret og ikke EO-nummeret for en ny sak (KT-U10, EO-U39 punkt 1, #3000)",
+    ("S77", "BH får KOE-nummeret og ikke EO-nummeret for en ny sak (KT-U10, EO-U49 punkt 1, #3000)",
      "server/saker.ts",
      "  const sakstype = f.side.rolle === 'BH' ? ENDRINGSORDRE : KRAV_OM_ENDRINGSORDRE;",
      "  const sakstype = KRAV_OM_ENDRINGSORDRE;",
