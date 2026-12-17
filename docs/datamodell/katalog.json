@@ -167,6 +167,43 @@
      }
     ]
    },
+   "koe.brevkommentar": {
+    "kolonner": [
+     ["leveringsoppdrag_id", "uniqueidentifier", "NOT NULL"],
+     ["kommentar_id", "nvarchar(100)", "NOT NULL"],
+     ["skrevet", "datetime2(3)", "NOT NULL"]
+    ],
+    "primærnøkkel": ["leveringsoppdrag_id"],
+    "unike": [],
+    "unike_indekser": [],
+    "fremmednøkler": [
+     {
+      "kolonner": ["leveringsoppdrag_id"],
+      "til": "koe.leveringsoppdrag",
+      "til_kolonner": ["id"],
+      "ved_sletting": "NO ACTION"
+     }
+    ]
+   },
+   "koe.brevkommentar_forsoek": {
+    "kolonner": [
+     ["id", "bigint", "NOT NULL"],
+     ["leveringsoppdrag_id", "uniqueidentifier", "NOT NULL"],
+     ["melding", "nvarchar(400)", "NULL"],
+     ["forsoekt", "datetime2(3)", "NOT NULL"]
+    ],
+    "primærnøkkel": ["id"],
+    "unike": [],
+    "unike_indekser": [],
+    "fremmednøkler": [
+     {
+      "kolonner": ["leveringsoppdrag_id"],
+      "til": "koe.leveringsoppdrag",
+      "til_kolonner": ["id"],
+      "ved_sletting": "NO ACTION"
+     }
+    ]
+   },
    "koe.brevlesing": {
     "kolonner": [
      ["prosjekt_id", "nvarchar(100)", "NOT NULL"],
@@ -1074,7 +1111,9 @@
      ["sak_kode_sak_id", "nvarchar(36)", "NULL"],
      ["tilgangslogg_id", "bigint", "NULL"],
      ["sakstype_sakstype", "nvarchar(40)", "NULL"],
-     ["sakrelasjon_event_id", "nvarchar(36)", "NULL"]
+     ["sakrelasjon_event_id", "nvarchar(36)", "NULL"],
+     ["brevkommentar_forsoek_id", "bigint", "NULL"],
+     ["brevkommentar_id", "uniqueidentifier", "NULL"]
     ],
     "primærnøkkel": [],
     "unike": [],
@@ -1089,6 +1128,18 @@
      {
       "kolonner": ["brevdokument_id"],
       "til": "koe.brevdokument",
+      "til_kolonner": ["leveringsoppdrag_id"],
+      "ved_sletting": "NO ACTION"
+     },
+     {
+      "kolonner": ["brevkommentar_forsoek_id"],
+      "til": "koe.brevkommentar_forsoek",
+      "til_kolonner": ["id"],
+      "ved_sletting": "NO ACTION"
+     },
+     {
+      "kolonner": ["brevkommentar_id"],
+      "til": "koe.brevkommentar",
       "til_kolonner": ["leveringsoppdrag_id"],
       "ved_sletting": "NO ACTION"
      },

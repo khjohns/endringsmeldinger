@@ -15,7 +15,7 @@
  * andre endringer av en topic behandles ikke (arbeidsvalgene 22.10 i #1138).
  *
  * Etter at utfallet er lagret, skriver løkka en kommentar på topicen for fire av utfallene:
- * lenken og saksnummeret når saken er opprettet, og hvorfor ingen sak er opprettet for en
+ * lenken til saken når saken er opprettet, og hvorfor ingen sak er opprettet for en
  * topic fra BH (KT-U7), en type appen ikke behandler (arbeidsvalget under OV-U127 i #819) og
  * en tittel med tegn som må endres (#1138).
  * Teksten er fast for utfallet og saken, så et nytt forsøk finner kommentaren på topicen
@@ -29,6 +29,7 @@
  */
 
 import { kjenteLoggfelter } from './logg.ts';
+import { sakslenke, somTekst } from './brevkommentar.ts';
 import { erObjekt, tegnSomIkkeKanVises } from '../kjerne/format/skjema.ts';
 import { opprettelse } from '../kjerne/kommandoer/opprettelse.ts';
 import { kontraktssideUtenSesjon, sesjonskontekst, uuidMedBindestreker } from './autorisasjon.ts';
@@ -253,41 +254,45 @@ export async function kvitterKommentar(
 
 /**
  * Kommentaren for utfallet, eller null når utfallet ikke skal ha en. `saksadresse` gir
- * lenken til saken i appen.
+ * lenken til saken i Solfar. Ordene følger `docs/sprak.md` (#1444).
  */
 export function kommentartekst(
   rad: Pick<Kommentarrad, 'utfall' | 'prosjekt_id' | 'sak_id' | 'melding'>,
   saksadresse: (prosjektId: string, sakId: string) => string
 ): string | null {
+  const ikkeOpprettet = (linje: string) => `**Saken er ikke opprettet i Solfar**\n${linje}`;
   switch (rad.utfall) {
     case 'sak_opprettet':
       if (!rad.prosjekt_id || !rad.sak_id) return null;
+      // KT-U12 punkt 4.
       return (
-        `KOE-saken ${rad.sak_id} er opprettet i appen: ${saksadresse(rad.prosjekt_id, rad.sak_id)}. ` +
-        'Topicen er ikke et varsel eller krav i appen. Varsel og krav sendes fra saken i appen.'
+        '**Saken er opprettet i Solfar**\n' +
+        'Denne saken i Catenda er ikke et varsel eller krav. Varsler og krav sendes fra saken i Solfar.\n\n' +
+        sakslenke(saksadresse(rad.prosjekt_id, rad.sak_id))
       );
     case 'topic_fra_bh':
-      return 'Saken er ikke opprettet i appen. Bare totalentreprenøren kan opprette en KOE-sak der.';
+      // KT-U12.
+      return ikkeOpprettet('Bare totalentreprenøren kan opprette en KOE-sak.');
     case 'sakstype_ikke_stoettet':
-      return 'Saken er ikke opprettet i appen. Topicer av denne typen kan ikke behandles i appen ennå.';
+      return ikkeOpprettet('Solfar kan ikke behandle saker av denne typen ennå.');
     case 'tittel_kan_ikke_vises':
       if (!rad.melding) return null;
-      return `Saken er ikke opprettet i appen. ${rad.melding} Endre tittelen i topicen, så opprettes saken.`;
+      return ikkeOpprettet(`${somTekst(rad.melding)} Endre tittelen, så opprettes saken i Solfar.`);
     default:
       return null;
   }
 }
 
 /**
- * Kommentaren er skrevet av integrasjonen og har teksten, uten hensyn til mellomrom, som
- * Catenda kan endre. Forfatteren må være integrasjonens e-post, så en annen som kan
+ * Kommentaren er skrevet av integrasjonen og har teksten, uten hensyn til mellomrom og
+ * linjeskift, som Catenda kan endre. Forfatteren må være integrasjonens e-post, så en annen som kan
  * kommentere på topicen, ikke hindrer appens kommentar ved å skrive teksten først (#972).
  * Uten e-post er ingen kommentar integrasjonens.
  */
 export const appensKommentar = (kommentar: Kommentar, tekst: string, epost: string | null) =>
   epost !== null &&
   kommentar.forfatter === epost &&
-  kommentar.tekst.replace(/\s+/g, ' ').trim() === tekst.replace(/\s+/g, ' ').trim();
+  kommentar.tekst.replace(/\s+/g, '') === tekst.replace(/\s+/g, '');
 
 /**
  * Kommando-ID-en for opprettelsen er avledet av raden i innboksen, så et nytt forsøk

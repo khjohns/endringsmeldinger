@@ -828,7 +828,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
       )
     ).recordset;
   const BH_KOMMENTAR =
-    'Saken er ikke opprettet i appen. Bare totalentreprenøren kan opprette en KOE-sak der.';
+    '**Saken er ikke opprettet i Solfar**\nBare totalentreprenøren kan opprette en KOE-sak.';
+  const SAKEN_ER_OPPRETTET = /^\*\*Saken er opprettet i Solfar\*\*\n/;
 
   it('arbeidsvalget under OV-U127 i #819: når saken er lagret, får topicen én kommentar med saksnummeret og lenken (KT-U6)', async () => {
     const topic = randomUUID();
@@ -841,8 +842,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     const [kommentar, ...flere] = kommentarerPaa(topic);
     expect(flere).toEqual([]);
     expect(kommentar.tekst).toBe(
-      `KOE-saken ${sak_id} er opprettet i appen: https://app.example.no/${o.prosjekt.id}/${sak_id}/kjerne. ` +
-        'Topicen er ikke et varsel eller krav i appen. Varsel og krav sendes fra saken i appen.'
+      '**Saken er opprettet i Solfar**\n' +
+        'Denne saken i Catenda er ikke et varsel eller krav. Varsler og krav sendes fra saken i Solfar.\n\n' +
+        `[Åpne saken i Solfar](https://app.example.no/${o.prosjekt.id}/${sak_id}/kjerne)`
     );
     expect(await kvitteringFor(id)).toEqual([{ kommentar_id: kommentar.id }]);
     await skrivKommentarene(senere(1));
@@ -868,13 +870,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     );
     await skrivKommentarene();
     expect(kommentarerPaa(topic).map((k) => k.tekst)).toEqual([
-      'Saken er ikke opprettet i appen. Topicer av denne typen kan ikke behandles i appen ennå.',
+      '**Saken er ikke opprettet i Solfar**\nSolfar kan ikke behandle saker av denne typen ennå.',
     ]);
   });
 
   const TEGNKOMMENTAR =
-    'Saken er ikke opprettet i appen. Tittelen har tegn som PDF-en av brevet ikke kan vise: ' +
-    '«报» (U+62A5) og «告» (U+544A). Endre tittelen i topicen, så opprettes saken.';
+    '**Saken er ikke opprettet i Solfar**\nTittelen har tegn som PDF-en av brevet ikke kan vise: ' +
+    '«报» (U+62A5) og «告» (U+544A). Endre tittelen, så opprettes saken i Solfar.';
 
   it('arbeidsvalgene 22.10 i #1138: en tittel med tegn PDF-en ikke kan vise, gir ingen sak og én kommentar med tegnene; endringen av tittelen gir saken', async () => {
     const topic = randomUUID();
@@ -922,7 +924,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     await skrivKommentarene();
     expect(kommentarerPaa(topic).map((k) => k.tekst)).toEqual([
       TEGNKOMMENTAR,
-      expect.stringMatching(new RegExp(`^KOE-saken ${rettet.sak_id} er opprettet i appen`)),
+      expect.stringMatching(SAKEN_ER_OPPRETTET),
     ]);
   });
 
@@ -936,7 +938,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     await skrivKommentarene();
     const tekster = kommentarerPaa(topic).map((k) => k.tekst);
     expect(tekster).toHaveLength(1);
-    expect(tekster[0]).toMatch(new RegExp(`^KOE-saken ${rettet.sak_id} er opprettet i appen`));
+    expect(tekster[0]).toMatch(SAKEN_ER_OPPRETTET);
   });
 
   it('#1138: en topic fra BH med tegn i tittelen gir topic_fra_bh, så siden avgjøres før tittelen', async () => {
@@ -1208,7 +1210,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
       await skrivKommentarene(senere(1));
       const tekster = kommentarerPaa(topic).map((k) => k.tekst);
       expect(tekster).toHaveLength(1);
-      expect(tekster[0]).toMatch(new RegExp(`^KOE-saken ${foerste.sakId} er opprettet i appen`));
+      expect(tekster[0]).toMatch(SAKEN_ER_OPPRETTET);
       // Kontrollsaker: en ny hendelse for topicen med saken, og en topic uten sak, har ingen
       // kvittering, og en deaktivert kobling gir ikke noe prosjekt.
       const nyHendelse = await motta(kropp(topic));

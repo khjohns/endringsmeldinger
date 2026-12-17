@@ -56,6 +56,13 @@ import {
   TopicenFinnesIkke,
   type Behandling,
 } from './hendelser.ts';
+import {
+  brevkommentartekst,
+  kvitterBrevkommentar,
+  nesteBrevkommentar,
+  registrerBrevkommentarForsoek,
+  type Brevkommentarrad,
+} from './brevkommentar.ts';
 import { HR_INTERVALL_MS, synkroniserHr, type HrKilde } from './hrdata.ts';
 import { LaasFeilet, LaasIkkeGitt } from './kommandoer.ts';
 import { ryddUtloepte } from './sesjon.ts';
@@ -290,7 +297,7 @@ async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number)
       const topic = await medEndringsflagg(flagg, () =>
         avh.catenda.opprettTopic(jobb.catenda_board_id!, {
           tittel: jobb.tittel!,
-          beskrivelse: `Saken i endringsappen: ${avh.saksadresse(jobb.prosjekt_id, jobb.sak_id)}`,
+          beskrivelse: `Saken i Solfar: ${avh.saksadresse(jobb.prosjekt_id, jobb.sak_id)}`,
         })
       );
       // Samme form som topicene fra webhooken, så den unike begrensningen gjelder begge (#819).
@@ -520,6 +527,41 @@ async function utfoerKommentar(
   return true;
 }
 
+/**
+ * Skriver kommentaren for det eldste brevet som skal ha en, og kvitterer den (#1444, #1175), som
+ * `skrivEnKommentar`: kommentarene på topicen leses først, og har integrasjonen skrevet teksten
+ * der alt, kvitteres den kommentaren. Uten oppslagene for innboksen skrives ingen.
+ */
+export async function skrivEnBrevkommentar(avh: Jobbavhengigheter): Promise<boolean> {
+  if (!avh.innboks) return false;
+  const rad = await nesteBrevkommentar(avh.datalag, avh.klokke?.());
+  if (!rad) return false;
+  return medLoggkontekst(
+    () => utfoerBrevkommentar(avh, rad),
+    { prosjekt_id: rad.prosjekt_id },
+    avh.logg
+  );
+}
+
+async function utfoerBrevkommentar(avh: Jobbavhengigheter, rad: Brevkommentarrad) {
+  const innboks = avh.innboks!;
+  try {
+    const tekst = brevkommentartekst(rad.innhold, avh.saksadresse(rad.prosjekt_id, rad.sak_id));
+    const { catenda_board_id: board, catenda_topic_id: topic } = rad;
+    const epost = await innboks.integrasjonensEpost();
+    const funnet = (await innboks.kommentarer(board, topic)).find((k) =>
+      appensKommentar(k, tekst, epost)
+    );
+    const id = funnet?.id ?? (await innboks.opprettKommentar(board, topic, tekst));
+    await kvitterBrevkommentar(avh.datalag, rad.id, id);
+    loggInfo('Kommentaren for brevet er skrevet', undefined);
+  } catch (feil) {
+    loggFeil('Kommentaren for brevet prøves igjen senere', feil, 'warn');
+    await registrerBrevkommentarForsoek(avh.datalag, rad.id, feilmelding(feil));
+  }
+  return true;
+}
+
 type Kvitter = (
   prosedyre: string,
   parametre: Record<
@@ -668,6 +710,7 @@ export function startJobbkjoerer(
           while (!stoppet && (await kjoerEnJobb(avh)));
           while (!stoppet && (await behandleEnHendelse(avh)));
           while (!stoppet && (await skrivEnKommentar(avh)));
+          while (!stoppet && (await skrivEnBrevkommentar(avh)));
         } catch (feil) {
           loggFeil('Jobbkjøreren feilet', feil, 'error');
         }
