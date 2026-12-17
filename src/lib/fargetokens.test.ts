@@ -261,14 +261,12 @@ describe('Termino-tokenene i termino.css', () => {
     });
   });
 
-  it('flaten for gjeldende brev settes i Varden selv i lys og mørk modus og skiller seg fra den nøytrale raden, og haken synes på begge (#2560)', () => {
+  it('flaten for gjeldende brev settes i Varden selv i lys og mørk modus og skiller seg fra den nøytrale raden, og den doble ringen holder 3:1 på den hvite raden (#2560, #3086, WCAG 1.4.11)', () => {
     for (const modus of ['lys', 'mørk'] as const) {
       for (const token of BREVFLATER) expect(blokker[modus], modus).toHaveProperty(token);
-      for (const bakgrunn of ['--surface', '--flate-gjeldende']) {
-        expect(
-          kontrast(farge(verdier[modus], '--enighetsmerke'), farge(verdier[modus], bakgrunn))
-        ).toBeGreaterThanOrEqual(3);
-      }
+      expect(
+        kontrast(farge(verdier[modus], '--brand'), farge(verdier[modus], '--surface'))
+      ).toBeGreaterThanOrEqual(3);
       const flater = [...BREVFLATER, '--surface'].map((t) => verdier[modus][t]!.toLowerCase());
       expect(new Set(flater).size, modus).toBe(2);
     }

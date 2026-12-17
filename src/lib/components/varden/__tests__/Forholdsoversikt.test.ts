@@ -115,7 +115,7 @@ const kravet = (navn: string) =>
     .closest('li')!;
 
 describe('Siden for forholdet', () => {
-  it('markerer begge brevene med hake ved enighet om forholdet', async () => {
+  it('markerer begge brevene med dobbel ring ved enighet om forholdet, og skjermleseren får «enig» (#3086)', async () => {
     await vis([
       PAABEROPELSE,
       {
@@ -127,7 +127,9 @@ describe('Siden for forholdet', () => {
     const radene = traad().getAllByRole('listitem');
     expect(radene).toHaveLength(2);
     for (const rad of radene) {
-      expect(rad.querySelector('.enighetsmerke')).toHaveAttribute('aria-hidden', 'true');
+      expect(rad.querySelector('.part')).toHaveClass('enig');
+      expect(rad.querySelector('.part')).toHaveAttribute('aria-hidden', 'true');
+      expect(within(rad).getByRole('button', { description: /, enig$/ })).toBeInTheDocument();
       expect(rad.textContent).toContain('enig');
     }
   });
@@ -174,7 +176,7 @@ describe('Siden for forholdet', () => {
       /^brev 1 \d+\. \p{L}+\.? \d{4} · gjeldende påberopelse, venter på svar$/u
     );
     expect(rad).toHaveClass('gjeldende');
-    expect(rad.querySelector('.enighetsmerke')).toBeNull();
+    expect(rad.querySelector('.part')).not.toHaveClass('enig');
     expect(within(rad).getByRole('heading', { level: 4 }).textContent?.trim()).toBe(
       'Påberopelse av irregulær endring fra totalentreprenøren'
     );

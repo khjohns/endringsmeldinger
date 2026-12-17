@@ -33,7 +33,7 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
 
 - **Arbeidsflaten og brevet.** I lys modus ligger arbeidet på hvitt og brevet på en
   grågrønn bakgrunn. I mørk modus beholdes de mørke flatene og lys grønn markerer
-  handlinger. Haken følger enigheten uavhengig av hvilket brev leseren åpner.
+  handlinger. Den doble ringen følger enigheten uavhengig av hvilket brev leseren åpner.
 - **Streken til venstre betyr «her er du»**, og det står én strek om gangen i en kolonne:
   valgt spor i panelet, brevet leseren har åpnet, seksjonen i skjemaet som venter på svar, og
   punktet i «Punktene i brevet» som speiler den. En åpen kravpost inni seksjonen har bare
@@ -316,20 +316,28 @@ Skriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevsk
 
 ## Farge som betyr noe
 
-Varden har ingen statusfarger utenom `--danger` for feil, og haken og flaten i brevtråden under.
+Varden har ingen statusfarger utenom `--danger` for feil, og flaten i brevtråden under. Den
+doble ringen for enighet er form, ikke farge.
 En ny farge brukes bare der en regel her eller et vedtak sier det. Den gjentar det teksten
 sier, og står aldri alene. Før en ny farge prøves form og tekst (#1646).
 
-- **Haken viser virksom enighet** mellom partene, slik kjernen utleder den, og bare i brevtråden: sammenfall
+- **Den doble ringen viser virksom enighet** mellom partene, slik kjernen utleder den, og bare i brevtråden: sammenfall
   mellom et krav og et svar, og et svar totalentreprenøren har godtatt. Begge radene i paret får
-  en hake i en sirkel (`--enighetsmerke`) i høyre kant av raden, og datolinja sier det i tekst: «godkjenner kravet
+  en ytre ring i `--brand` rundt partssymbolet, 2 px med 3 px luft, og datolinja sier det i tekst: «godkjenner kravet
   i brev 5» og «godkjent i brev 6» ved sammenfall (oppdragsgiver 30.11, se «Brevene»), og
   «godtatt i brev 5» og «godtar svaret i brev 4» ved aksept. Ved aksept er paret svaret og
   aksepten, de samme brevene panelet viser, og kravet svaret gjaldt, er hvitt (oppdragsgiver
-  02.12, #2582). Bare en virksom enighet får hake. Er den betinget, får kravet og svaret
+  02.12, #2582). Bare en virksom enighet får ring. Er den betinget, får kravet og svaret
   den aktive tonen, og vilkåret står i brevet (oppdragsgiver 30.11). Raden er hvit: grønt er
   handling og det som gjelder, og det partene er enige om, trer tilbake (oppdragsgiver 12.12,
-  #2910, i stedet for den grønne flaten fra 30.11).
+  #2910, i stedet for den grønne flaten fra 30.11). Ringen erstatter haken til høyre i raden
+  (oppdragsgiver 17.12, #3086): en hake er generisk, mens ringen får betydning av formen, fylt
+  eller åpen, stiplet, delt eller dobbel. Skjermleseren får ordet fra datolinja etter
+  avsenderen: «godkjent», «godtatt», og «enig» for forholdet. Står pekeren på ringen, fokus på
+  tittelen i raden med ringen, eller pekeren eller fokus på en henvisning i datolinja, får
+  symbolet på brevet det hører sammen med en lys kant (`--parfremheving`). Flaten og streken
+  til venstre endres ikke, og det åpne brevet skifter ikke. Med to par i tråden er det
+  henvisningene i datolinja som sier hvilke brev som hører sammen.
 - **En lys Fjord-tone er det som gjelder**, bare i brevtråden: gjeldende krav eller
   påberopelse, gjeldende svar og et varsel som står alene. Datolinja sier «gjeldende …».
   Brevnummeret står i fet skrift i primærfargen. Gjeldende brev har en egen tone
@@ -889,7 +897,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   på samme skala med runde trinn ([U-2 i BF-44](../docs/domenetabell/brukerforlop/BF-44.md#u-2), #2182).
   Raden for brevet som vises ved siden av, har en strek til venstre, ikke bare en flate, og er merket som valgt for skjermleseren.
   Datoen og brevnummeret står i én dempet linje over tittelen i 12 px, som er størrelsen for metadata, i alle bredder. «Les brevet»
-  og haken står til høyre ved tittelen. Innholdet bruker hele bredden ved siden av
+  står til høyre ved tittelen. Innholdet bruker hele bredden ved siden av
   ringen. Handlingene ved et brev står uten hjelpetekst: knappeteksten sier hva handlingen gjør,
   og virkningen står i brevkontrollen under «Når du sender». Standpunktene i en rad følger
   leselinja: det første laget leder, og lagene under er dempet og begynner med vilkåret
@@ -926,7 +934,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     6», og for forholdet «enig i påberopelsen i brev 1» og «byggherren er enig i brev 3». Ved en
     aksept sier den «godtatt i brev 5» ved svaret og «godtar svaret i brev 4» ved aksepten.
     Brevnummeret er en lenke til brevet.
-  - **Haken og flaten sier hvor brevet står** (se «Farge som betyr noe»): hake for en virksom enighet, det
+  - **Ringen og flaten sier hvor brevet står** (se «Farge som betyr noe»): dobbel ring for en virksom enighet, det
     vil si et krav og et svar som faller sammen, eller et svar og aksepten av det, en lys Fjord-tone
     for det som gjelder, og hvit for resten. Det som gjelder, er gjeldende kravversjon
     og gjeldende svar ([domenetabellen](../docs/domenetabell/README.md#begreper)), og et varsel som
@@ -939,7 +947,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     ikke står åpent lenger. Et varsel som er fulgt av et krav, har fortsatt virkning.
   - **Et brev som gjelder flere spor** ([MM-U10](../docs/plans/vedtak.md#mm-u10)): på siden for et
     spor får raden flaten for sporets del av brevet. I tråden for hele saken får raden den aktive
-    tonen hvis noe i brevet gjelder, hake bare hvis alt i brevet som har en tilstand, faller
+    tonen hvis noe i brevet gjelder, dobbel ring bare hvis alt i brevet som har en tilstand, faller
     sammen og enigheten er virksom, og ellers hvit. Datolinja sier det per spor, uten navnet på
     sporet, så linja ikke brytes: «enig i påberopelsen i brev 1 · gjeldende svar på brev 2».
     Kjernen gir tilstanden per spor, og visningen velger flaten etter denne rekkefølgen
@@ -975,7 +983,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   [brevtraaden-registrert.html](../docs/design/prototyper/brevtraaden-registrert.html), bygget i #2932).
   Versjon 2 står der punktene under ikke sier noe annet.
   - **Raden svarer på hvem og når, hva, og hvor brevet står:** ringen og datolinja, tittelen, og
-    relasjonen i datolinja med haken og flaten. Innholdet står i brevet i høyre kolonne. Beløp og
+    relasjonen i datolinja med den doble ringen og flaten. Innholdet står i brevet i høyre kolonne. Beløp og
     standpunkter står ikke i raden, fordi et tall uten lagene kan leses feil. «Sammenligning av
     forholdet» står som før.
   - **Tre ting står likevel i raden:** en handling parten kan gjøre nå, noe som avviker
@@ -987,8 +995,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     oppstilling. En relasjon står i datolinja og aldri på egen linje: et innlegg har «innlegg,
     viser til brev 5» der.
   - **Kategorien står først i linja under tittelen**, i halvfet `--ink`: «Krav · e-post fra
-    totalentreprenøren, sendt 28. september 2026». Høyre side av tittelraden er plassen for haken,
-    og for «Lukk brevet» under 1181 px. Fet skrift i `--brand` er fortsatt bare nummeret på brevet som gjelder.
+    totalentreprenøren, sendt 28. september 2026». Høyre side av tittelraden er plassen
+    for «Lukk brevet» under 1181 px. Fet skrift i `--brand` er fortsatt bare nummeret på brevet som gjelder.
   - **En lukket rad viser antall vedlegg**, med et lite filikon, ikke filnavnene. Navnene står i høyre kolonne, og et søketreff i et
     filnavn gir linja med navnet.
   - **Registrert korrespondanse er en lukket rad som de andre**, og tittelen åpner registreringene

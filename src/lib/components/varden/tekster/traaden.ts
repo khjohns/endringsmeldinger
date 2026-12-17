@@ -35,6 +35,11 @@ const TEKSTENE = haerdet({
         : `${stor(PARTEN[b.avsender])} sendte siste brev ${dato(b.registrert)}.`,
   /** Avsenderen for skjermleseren, som ser ringen uten tekst (oppdragsgiver 13.11). */
   fra: (part: Part) => ` fra ${PARTEN[part]}`,
+  /**
+   * Etter avsenderen for skjermleseren når raden har dobbel ring, med ordene i datolinja: «godkjent»,
+   * «godtatt», og «enig» for forholdet (språkfila, «Datolinja i brevtråden», #3086).
+   */
+  enighet: (ord: readonly string[]) => `, ${ord.join(' og ')}`,
   // Samme tekst som ved brevet i skjemaene, med én kilde (#1909).
   les: SKJEMA.lesBrevetHer,
   lukk: SKJEMA.lukkBrevet,

@@ -118,6 +118,8 @@
   --flate-gjeldende: #dbe7e4;
   --brevskille: #c4d7cd;
   --soeketreff: #bfd9cc;
+  /* Symbolet på brevet ringen eller henvisningen viser til (#3086): --fjord, gjennomskinnelig. */
+  --parfremheving: rgba(73, 136, 118, 0.26);
   --knappekant-sekundaer: #537b75;
   --overlay-shadow-sm: 0 1px 3px rgba(30, 23, 36, 0.07), 0 1px 2px rgba(30, 23, 36, 0.04);
   --meny-skygge: 0 6px 20px rgba(30, 23, 36, 0.12);
@@ -193,6 +195,7 @@
   --flate-gjeldende: #2b4040;
   --brevskille: #52645e;
   --soeketreff: #3b5a52;
+  --parfremheving: rgba(133, 177, 151, 0.4);
   --knappekant-sekundaer: #a0b7b1;
   --overlay-shadow-sm: 0 1px 3px rgba(9, 9, 13, 0.4), 0 1px 2px rgba(9, 9, 13, 0.3);
   --meny-skygge: 0 6px 20px rgba(9, 9, 13, 0.5);
