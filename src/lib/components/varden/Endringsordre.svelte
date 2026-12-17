@@ -19,7 +19,7 @@
     type Sendeavvisning,
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import { sendForsoek } from '#lib/kjernesak/forsoek.ts';
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { Plus } from 'lucide-svelte';
   import Arbeidsflate from './Arbeidsflate.svelte';
   import Brevkontroll, { detSomKontrolleres, kontrollbrev } from './Brevkontroll.svelte';
@@ -30,6 +30,7 @@
   import Manglene from './Manglene.svelte';
   import Panelramme from './Panelramme.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
+  import Spoersmaal from './Spoersmaal.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import Utkastkort from './Utkastkort.svelte';
   import Valg from './Valg.svelte';
@@ -47,7 +48,7 @@
     type SendEndringsordre,
     type Utstedelsesforsoek,
   } from './endringsordre';
-  import { ENDRINGSORDREN, SAKSLISTE, punkt } from './tekster';
+  import { ENDRINGSORDREN, SAKSLISTE } from './tekster';
 
   let {
     sakId,
@@ -118,7 +119,7 @@
     {
       id: id('endringen'),
       tittel: `1. ${ENDRINGSORDREN.endringen}`,
-      status: u.beskrivelse.trim() || ENDRINGSORDREN.ikkeBeskrevet,
+      status: u.beskrivelse.trim() ? ENDRINGSORDREN.beskrevet : ENDRINGSORDREN.ikkeBeskrevet,
     },
     {
       id: id('konsekvensene'),
@@ -127,8 +128,18 @@
     },
   ]);
 
+  // Fokus står på velgeren når den åpnes, og på «Legg til sak» når den lukkes (uu-sjekk).
+  async function velger(aapen: boolean) {
+    velgerAapen = aapen;
+    await tick();
+    document
+      .getElementById(aapen ? id('velger') : id('leggtil'))
+      ?.querySelector<HTMLElement>('button')
+      ?.focus();
+  }
+
   async function leggTil(k: Pick<KoeISkjemaet, 'sakId' | 'tittel' | 'sakskode'>) {
-    velgerAapen = false;
+    void velger(false);
     hentefeil = null;
     henter = [...henter, k.sakId];
     try {
@@ -317,82 +328,92 @@
           />
         {/if}
         <div class="skjema">
-          <section
-            class="del"
-            id={id('sakene')}
-            tabindex="-1"
-            aria-labelledby={id('sakene-tittel')}
+          <Spoersmaal
+            id={id('sakene-tittel')}
+            tittel={ENDRINGSORDREN.sakene}
+            anker={id('omfatter')}
           >
-            <h2 class="deltittel" id={id('sakene-tittel')}>{ENDRINGSORDREN.sakene}</h2>
-            {#if feil.sakene}<p class="feil">{feil.sakene}</p>{/if}
-            {#if sakene.length || henter.length}
-              <ul class="sakene">
-                {#each sakene as s (s.sakId)}
-                  <li>
-                    <span class="kode">{s.sakskode ? sakensNavn(s) : ENDRINGSORDREN.utenKode}</span>
-                    <span class="sakstittel">{s.tittel ?? SAKSLISTE.utenTittel}</span>
-                    <Knapp
-                      variant="lenke"
-                      kompakt
-                      aria-label={ENDRINGSORDREN.fjernSak(sakensNavn(s))}
-                      onclick={() => fjern(s.sakId)}>{ENDRINGSORDREN.fjern}</Knapp
-                    >
-                  </li>
-                {/each}
-                {#each henter as h (h)}
-                  <li class="henter" role="status">{ENDRINGSORDREN.henterSaken}</li>
-                {/each}
-              </ul>
-            {:else}
-              <p class="dempet">{ENDRINGSORDREN.ingenSaker}</p>
-            {/if}
-            {#if hentefeil}<p class="feil" role="alert">{hentefeil}</p>{/if}
-            {#if velgerAapen}
-              <div class="velger" role="group" aria-labelledby={id('velger-tittel')}>
-                <p class="velgertittel" id={id('velger-tittel')}>{ENDRINGSORDREN.velgSak}</p>
-                {#if ledige.length}
-                  <ul class="kandidater">
-                    {#each ledige as k (k.sakId)}
-                      <li>
-                        <button type="button" class="kandidat" onclick={() => leggTil(k)}>
-                          <span class="kode"
-                            >{k.sakskode ? sakensNavn(k) : ENDRINGSORDREN.utenKode}</span
-                          >
-                          <span class="sakstittel">{k.tittel ?? SAKSLISTE.utenTittel}</span>
-                        </button>
-                      </li>
-                    {/each}
-                  </ul>
-                {:else}
-                  <p class="dempet">{ENDRINGSORDREN.ingenSakerAaLeggeTil}</p>
-                {/if}
-                <Knapp variant="lenke" iFlukt onclick={() => (velgerAapen = false)}
-                  >{ENDRINGSORDREN.lukkVelgeren}</Knapp
+            <!-- Mål for lenken i oppsummeringen over feilene. -->
+            <div id={id('sakene')} tabindex="-1" class="maal">
+              {#if feil.sakene}<p class="feil">{feil.sakene}</p>{/if}
+              {#if sakene.length || henter.length}
+                <ul class="sakene">
+                  {#each sakene as s (s.sakId)}
+                    <li>
+                      <span class="kode"
+                        >{s.sakskode ? sakensNavn(s) : ENDRINGSORDREN.utenKode}</span
+                      >
+                      <span class="sakstittel">{s.tittel ?? SAKSLISTE.utenTittel}</span>
+                      <Knapp
+                        variant="lenke"
+                        kompakt
+                        aria-label={ENDRINGSORDREN.fjernSak(sakensNavn(s))}
+                        onclick={() => fjern(s.sakId)}>{ENDRINGSORDREN.fjern}</Knapp
+                      >
+                    </li>
+                  {/each}
+                  {#each henter as h (h)}
+                    <li class="henter" role="status">{ENDRINGSORDREN.henterSaken}</li>
+                  {/each}
+                </ul>
+              {:else}
+                <p class="dempet">{ENDRINGSORDREN.ingenSaker}</p>
+              {/if}
+              {#if hentefeil}<p class="feil" role="alert">{hentefeil}</p>{/if}
+              {#if velgerAapen}
+                <div
+                  class="velger"
+                  id={id('velger')}
+                  role="group"
+                  aria-labelledby={id('velger-tittel')}
                 >
-              </div>
-            {:else}
-              <Knapp variant="lenke" iFlukt onclick={() => (velgerAapen = true)}
-                ><Plus size={16} aria-hidden="true" />{ENDRINGSORDREN.leggTilSak}</Knapp
-              >
-            {/if}
-          </section>
-
-          <Linjefelt
-            id={id('tittel')}
-            etikett={ENDRINGSORDREN.sakstittel}
-            hjelp={ENDRINGSORDREN.sakstittelHjelp}
-            bredde="tekst"
-            bind:verdi={u.tittel}
-            paakrevd
-            feil={feil.tittel ?? null}
-            oninput={() => delete feil.tittel}
-          />
-
-          <section class="del" id={id('endringen')} aria-labelledby={id('endringen-tittel')}>
-            <div class="delhode">
-              <h2 class="deltittel" id={id('endringen-tittel')}>1. {ENDRINGSORDREN.endringen}</h2>
-              <span class="punkt">{punkt('31.3')}</span>
+                  <p class="velgertittel" id={id('velger-tittel')}>{ENDRINGSORDREN.velgSak}</p>
+                  {#if ledige.length}
+                    <ul class="kandidater">
+                      {#each ledige as k (k.sakId)}
+                        <li>
+                          <button type="button" class="kandidat" onclick={() => leggTil(k)}>
+                            <span class="kode"
+                              >{k.sakskode ? sakensNavn(k) : ENDRINGSORDREN.utenKode}</span
+                            >
+                            <span class="sakstittel">{k.tittel ?? SAKSLISTE.utenTittel}</span>
+                          </button>
+                        </li>
+                      {/each}
+                    </ul>
+                  {:else}
+                    <p class="dempet">{ENDRINGSORDREN.ingenSakerAaLeggeTil}</p>
+                  {/if}
+                  <Knapp variant="lenke" iFlukt onclick={() => velger(false)}
+                    >{ENDRINGSORDREN.lukkVelgeren}</Knapp
+                  >
+                </div>
+              {:else}
+                <span id={id('leggtil')}>
+                  <Knapp variant="lenke" iFlukt onclick={() => velger(true)}
+                    ><Plus size={16} aria-hidden="true" />{ENDRINGSORDREN.leggTilSak}</Knapp
+                  >
+                </span>
+              {/if}
             </div>
+            <Linjefelt
+              id={id('tittel')}
+              etikett={ENDRINGSORDREN.sakstittel}
+              hjelp={ENDRINGSORDREN.sakstittelHjelp}
+              bredde="tekst"
+              bind:verdi={u.tittel}
+              paakrevd
+              feil={feil.tittel ?? null}
+              oninput={() => delete feil.tittel}
+            />
+          </Spoersmaal>
+
+          <Spoersmaal
+            id={id('endringen-tittel')}
+            tittel={`1. ${ENDRINGSORDREN.endringen}`}
+            hjemmel={['31.3']}
+            anker={id('endringen')}
+          >
             <Tekstomraade
               id={id('beskrivelse')}
               etikett={ENDRINGSORDREN.beskrivelse}
@@ -403,12 +424,13 @@
               feil={feil.beskrivelse ?? null}
               oninput={() => delete feil.beskrivelse}
             />
-          </section>
+          </Spoersmaal>
 
-          <section class="del" id={id('konsekvensene')} aria-labelledby={id('konsekvenser-tittel')}>
-            <h2 class="deltittel" id={id('konsekvenser-tittel')}>
-              2. {ENDRINGSORDREN.konsekvenser}
-            </h2>
+          <Spoersmaal
+            id={id('konsekvenser-tittel')}
+            tittel={`2. ${ENDRINGSORDREN.konsekvenser}`}
+            anker={id('konsekvensene')}
+          >
             <div id={id('konsekvenser')} tabindex="-1">
               <Valg
                 navn={id('har-konsekvenser')}
@@ -451,7 +473,7 @@
                 bind:verdi={u.konsekvensbeskrivelse}
               />
             {/if}
-          </section>
+          </Spoersmaal>
 
           {#if feil.kjernen}<p class="feil" id={id('kjernen')}>{feil.kjernen}</p>{/if}
           <div class="handlinger">
@@ -481,32 +503,14 @@
 <style>
   .skjema {
     display: grid;
-    gap: var(--spacing-6);
-    padding: var(--spacing-6) 0 var(--spacing-4);
+    padding-bottom: var(--spacing-4);
   }
-  .del {
+  .maal {
     display: grid;
     gap: var(--spacing-3);
   }
-  .del:focus {
+  .maal:focus {
     outline: none;
-  }
-  .delhode {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--spacing-3);
-  }
-  .deltittel {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--ink);
-  }
-  .punkt {
-    color: var(--ink-3);
-    font-size: 14px;
-    white-space: nowrap;
   }
   .sakene,
   .kandidater {
@@ -625,6 +629,7 @@
     font-size: 14px;
   }
   .handlinger {
+    padding-top: var(--spacing-6);
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-3);

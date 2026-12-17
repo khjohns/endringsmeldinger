@@ -33,6 +33,7 @@ export const ENDRINGSORDREN = haerdet({
   konsekvensbeskrivelse: 'Beskriv konsekvensene',
   // Panelet til høyre, med punktene i brevet (skissen versjon 12).
   panel: 'Punktene i brevet',
+  beskrevet: 'Beskrevet',
   ikkeBeskrevet: 'Ikke beskrevet',
   ingenKonsekvenser: 'Ingen',
   ubesvart: 'Ikke besvart',
