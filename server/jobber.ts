@@ -26,6 +26,7 @@ import {
   sammenlignbarDokumentId,
   UsikkertCatendautfall,
   VarigCatendaavvik,
+  type Dokumentlenke,
   type Dokumentleverandoer,
   type Dokumentmaal,
   type Innboksoppslag,
@@ -58,6 +59,7 @@ import {
 } from './hendelser.ts';
 import {
   brevkommentartekst,
+  PRODUKTNAVN,
   kvitterBrevkommentar,
   nesteBrevkommentar,
   registrerBrevkommentarForsoek,
@@ -120,6 +122,8 @@ export interface Jobbavhengigheter {
   innboks?: Innboksoppslag;
   /** Kilden for HR-kopien (S-1c del 2, #831). Uten den synkroniseres den ikke. */
   hr?: HrKilde;
+  /** Lenken til et brev i biblioteket i Catenda, for kommentaren (K1 i #1444). Uten den lenker ikke tittelen. */
+  dokumentlenke?: Dokumentlenke | null;
   /** Adressen til saken i appen, for beskrivelsen i topicen (#741 punkt 15). */
   saksadresse: (prosjektId: string, sakId: string) => string;
   /** Tiden ventetiden i innboksen regnes fra; basens klokke når den mangler. */
@@ -297,7 +301,7 @@ async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number)
       const topic = await medEndringsflagg(flagg, () =>
         avh.catenda.opprettTopic(jobb.catenda_board_id!, {
           tittel: jobb.tittel!,
-          beskrivelse: `Saken i Solfar: ${avh.saksadresse(jobb.prosjekt_id, jobb.sak_id)}`,
+          beskrivelse: `Saken i ${PRODUKTNAVN}: ${avh.saksadresse(jobb.prosjekt_id, jobb.sak_id)}`,
         })
       );
       // Samme form som topicene fra webhooken, så den unike begrensningen gjelder begge (#819).
@@ -546,7 +550,16 @@ export async function skrivEnBrevkommentar(avh: Jobbavhengigheter): Promise<bool
 async function utfoerBrevkommentar(avh: Jobbavhengigheter, rad: Brevkommentarrad) {
   const innboks = avh.innboks!;
   try {
-    const tekst = brevkommentartekst(rad.innhold, avh.saksadresse(rad.prosjekt_id, rad.sak_id));
+    const maal = rad.innhold.maal as { catenda_project_id: string; library_id: string };
+    const dokument =
+      rad.dokument_id && avh.dokumentlenke
+        ? avh.dokumentlenke({ ...maal, dokument_id: rad.dokument_id })
+        : null;
+    const tekst = brevkommentartekst(
+      rad.innhold,
+      avh.saksadresse(rad.prosjekt_id, rad.sak_id),
+      dokument
+    );
     const { catenda_board_id: board, catenda_topic_id: topic } = rad;
     const epost = await innboks.integrasjonensEpost();
     const funnet = (await innboks.kommentarer(board, topic)).find((k) =>

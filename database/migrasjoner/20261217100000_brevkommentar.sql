@@ -60,7 +60,7 @@ ALTER TABLE koe.toemmingsvern ADD
 GO
 
 -- Det eldste brevet som skal ha en kommentar og ikke har en kvittering, og som ikke venter etter
--- et forsøk, med topicen og innholdet i oppdraget. `@naa` er basens klokke når den mangler;
+-- et forsøk, med topicen, innholdet i oppdraget og dokumentet brevet er lastet opp som. `@naa` er basens klokke når den mangler;
 -- testene flytter den fram.
 CREATE PROCEDURE koe_api.neste_brevkommentar
   @naa datetime2(3) = NULL
@@ -73,9 +73,10 @@ BEGIN
     (SELECT anvendt FROM koe_migrering.historikk WHERE versjon = '20261217100000'),
     CAST('0001-01-01' AS datetime2(3)));
   SELECT TOP (1) LOWER(CONVERT(nvarchar(36), o.id)) AS id, o.prosjekt_id, o.sak_id, o.innhold,
-         t.catenda_board_id, t.catenda_topic_id
+         t.catenda_board_id, t.catenda_topic_id, d.catenda_id AS dokument_id
     FROM koe.leveringsoppdrag o
     JOIN koe.sak_catenda_topic t ON t.sak_id = o.sak_id AND t.prosjekt_id = o.prosjekt_id
+    LEFT JOIN koe.leveringskvittering d ON d.leveringsoppdrag_id = o.id AND d.operasjon = N'dokument'
    CROSS APPLY (SELECT COUNT(*) AS antall, MAX(forsoekt) AS siste
                   FROM koe.brevkommentar_forsoek
                  WHERE leveringsoppdrag_id = o.id) f

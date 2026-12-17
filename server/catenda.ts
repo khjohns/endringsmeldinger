@@ -867,6 +867,37 @@ export function sakslenkeFraMiljoe(miljoe: NodeJS.ProcessEnv = process.env): Sak
   };
 }
 
+/** Delene lenken til et dokument i biblioteket i Catenda settes sammen av. */
+export interface Dokumentmaalet {
+  catenda_project_id: string;
+  library_id: string;
+  dokument_id: string;
+}
+
+/** Lenken til dokumentet i Catenda, eller `null` når en del mangler. */
+export type Dokumentlenke = (maal: Dokumentmaalet) => string | null;
+
+/**
+ * Lenken til et dokument i biblioteket i Catenda (K1 i #1444):
+ * `<CATENDA_NETTADRESSE>/project/<prosjekt>/libraries/<bibliotek>/items/<dokument>`, med
+ * ID-ene i `catendaId()`-formen. Verten er den samme som for `sakslenkeFraMiljoe`.
+ */
+export function dokumentlenkeFraMiljoe(
+  miljoe: NodeJS.ProcessEnv = process.env
+): Dokumentlenke | null {
+  const verdi = miljoe.CATENDA_NETTADRESSE;
+  if (!verdi) return null;
+  const origin = originFra(verdi, false);
+  if (!origin) throw new Error('CATENDA_NETTADRESSE er ikke en https-origin');
+  return ({ catenda_project_id, library_id, dokument_id }) => {
+    const [prosjekt, bibliotek, dokument] = [catenda_project_id, library_id, dokument_id].map(
+      catendaId
+    );
+    if (!prosjekt || !bibliotek || !dokument) return null;
+    return `${origin}/project/${prosjekt}/libraries/${bibliotek}/items/${dokument}`;
+  };
+}
+
 /**
  * Klienten og integrasjonsnøkkelen fra miljøet. Mangler klient-ID, hemmelighet
  * eller tilbakekallsadresse, kastes feil. Kontrollen av adressene gjør inngangen.

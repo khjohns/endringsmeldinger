@@ -19,6 +19,8 @@ export interface Brevkommentarrad {
   sak_id: string;
   catenda_board_id: string;
   catenda_topic_id: string;
+  /** Dokumentet brevet er lastet opp som, eller `null` for et brev uten dokument. */
+  dokument_id: string | null;
   innhold: Record<string, unknown>;
 }
 
@@ -60,8 +62,16 @@ export async function registrerBrevkommentarForsoek(
 /** Tegnene som ellers gir formatering eller en lenke i markdown, står som de er. */
 export const somTekst = (t: string): string => t.replace(/[\\`*_[\]<>]/g, '\\$&');
 
-/** Lenken til saken i Solfar, som siste linje i hver kommentar. */
-export const sakslenke = (adresse: string): string => `[Åpne saken i Solfar](${adresse})`;
+/** Navnet på løsningen der en tekst i Catenda må nevne den (`docs/sprak.md`, svaret 17.12 i #1444). */
+export const PRODUKTNAVN = 'Termino';
+
+/** En lenke i markdown. Parentesene og mellomrommene i adressen kodes, så lenken ikke brytes. */
+export const lenke = (tekst: string, adresse: string): string =>
+  `[${somTekst(tekst)}](${adresse.replace(/[()\s]/g, (t) => `%${t.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`)})`;
+
+/** Omtalen av saken, som lenke til saken i løsningen (K1 i #1444). */
+export const sakenILoesningen = (adresse: string): string =>
+  lenke(`saken i ${PRODUKTNAVN}`, adresse);
 
 interface Oppdragsbrev {
   tidsstempel: string;
@@ -76,26 +86,30 @@ interface Oppdragsbrev {
 }
 
 /**
- * Kommentaren for brevet i oppdraget. Et brev fra løsningen nevnes med nummeret og tittelen,
- * og med parten som sendte det. Korrespondanse som er lagt til, nevnes med parten som la den til.
- * Datoen er når brevet ble sendt eller lagt til i løsningen.
+ * Kommentaren for brevet i oppdraget (K1 i #1444). Et brev fra løsningen nevnes med nummeret og
+ * tittelen, som lenke til dokumentet i Catenda når den finnes, og med parten som sendte det.
+ * Korrespondanse som er lagt til, nevnes med parten som la den til. Datoen er når brevet ble
+ * sendt eller lagt til i løsningen.
  */
-export function brevkommentartekst(innhold: Record<string, unknown>, saksadresse: string): string {
+export function brevkommentartekst(
+  innhold: Record<string, unknown>,
+  saksadresse: string,
+  dokumentadresse: string | null = null
+): string {
   const brev = innhold.brev as Oppdragsbrev;
   const d = brev.dokument ?? {};
   const part = PARTEN[brev.avsender.part];
   const dato = norskDato(brev.tidsstempel);
-  const [overskrift, linje] =
-    brev.brevtekst === null
-      ? [
-          d.retter ? 'Rettet registrering av korrespondanse' : 'Lagt til korrespondanse',
-          `Lagt til av ${part} ${dato}.`,
-        ]
-      : [
-          [d.brevnummer ? `Brev ${d.brevnummer}` : 'Brev', d.brevtittel ?? d.traadtittel]
-            .filter(Boolean)
-            .join(' · '),
-          `Fra ${part}, ${dato}.`,
-        ];
-  return `**${somTekst(overskrift)}**\n${linje}\n\n${sakslenke(saksadresse)}`;
+  const saken = sakenILoesningen(saksadresse);
+  if (brev.brevtekst === null) {
+    const overskrift = d.retter
+      ? 'Rettet registrering av korrespondanse'
+      : 'Lagt til korrespondanse';
+    return `**${overskrift}**\nLagt til i ${saken} av ${part} ${dato}.`;
+  }
+  const tittel = [d.brevnummer ? `Brev ${d.brevnummer}` : 'Brev', d.brevtittel ?? d.traadtittel]
+    .filter(Boolean)
+    .join(' · ');
+  const overskrift = dokumentadresse ? lenke(tittel, dokumentadresse) : somTekst(tittel);
+  return `**${overskrift}**\nSendt fra ${saken} av ${part} ${dato}.`;
 }

@@ -828,8 +828,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
       )
     ).recordset;
   const BH_KOMMENTAR =
-    '**Saken er ikke opprettet i Solfar**\nBare totalentreprenøren kan opprette en KOE-sak.';
-  const SAKEN_ER_OPPRETTET = /^\*\*Saken er opprettet i Solfar\*\*\n/;
+    '**Saken er ikke opprettet i Termino**\nBare totalentreprenøren kan opprette en KOE-sak.';
+  const SAKEN_ER_OPPRETTET = /^\*\*\[Saken i Termino\]\([^)]+\) er opprettet\*\*\n/;
 
   it('arbeidsvalget under OV-U127 i #819: når saken er lagret, får topicen én kommentar med saksnummeret og lenken (KT-U6)', async () => {
     const topic = randomUUID();
@@ -842,9 +842,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     const [kommentar, ...flere] = kommentarerPaa(topic);
     expect(flere).toEqual([]);
     expect(kommentar.tekst).toBe(
-      '**Saken er opprettet i Solfar**\n' +
-        'Denne saken i Catenda er ikke et varsel eller krav. Varsler og krav sendes fra saken i Solfar.\n\n' +
-        `[Åpne saken i Solfar](https://app.example.no/${o.prosjekt.id}/${sak_id}/kjerne)`
+      `**[Saken i Termino](https://app.example.no/${o.prosjekt.id}/${sak_id}/kjerne) er opprettet**\n` +
+        'Denne saken i Catenda er ikke et varsel eller krav. Varsler og krav sendes fra saken i Termino.'
     );
     expect(await kvitteringFor(id)).toEqual([{ kommentar_id: kommentar.id }]);
     await skrivKommentarene(senere(1));
@@ -870,13 +869,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     );
     await skrivKommentarene();
     expect(kommentarerPaa(topic).map((k) => k.tekst)).toEqual([
-      '**Saken er ikke opprettet i Solfar**\nSolfar kan ikke behandle saker av denne typen ennå.',
+      '**Saken er ikke opprettet i Termino**\nTermino kan ikke behandle saker av denne typen ennå.',
     ]);
   });
 
   const TEGNKOMMENTAR =
-    '**Saken er ikke opprettet i Solfar**\nTittelen har tegn som PDF-en av brevet ikke kan vise: ' +
-    '«报» (U+62A5) og «告» (U+544A). Endre tittelen, så opprettes saken i Solfar.';
+    '**Saken er ikke opprettet i Termino**\nTittelen har tegn som PDF-en av brevet ikke kan vise: ' +
+    '«报» (U+62A5) og «告» (U+544A). Endre tittelen, så opprettes saken i Termino.';
 
   it('arbeidsvalgene 22.10 i #1138: en tittel med tegn PDF-en ikke kan vise, gir ingen sak og én kommentar med tegnene; endringen av tittelen gir saken', async () => {
     const topic = randomUUID();

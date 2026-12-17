@@ -29,7 +29,7 @@
  */
 
 import { kjenteLoggfelter } from './logg.ts';
-import { sakslenke, somTekst } from './brevkommentar.ts';
+import { lenke, PRODUKTNAVN, somTekst } from './brevkommentar.ts';
 import { erObjekt, tegnSomIkkeKanVises } from '../kjerne/format/skjema.ts';
 import { opprettelse } from '../kjerne/kommandoer/opprettelse.ts';
 import { kontraktssideUtenSesjon, sesjonskontekst, uuidMedBindestreker } from './autorisasjon.ts';
@@ -254,30 +254,31 @@ export async function kvitterKommentar(
 
 /**
  * Kommentaren for utfallet, eller null når utfallet ikke skal ha en. `saksadresse` gir
- * lenken til saken i Solfar. Ordene følger `docs/sprak.md` (#1444).
+ * lenken til saken i løsningen. Ordene følger `docs/sprak.md` (#1444).
  */
 export function kommentartekst(
   rad: Pick<Kommentarrad, 'utfall' | 'prosjekt_id' | 'sak_id' | 'melding'>,
   saksadresse: (prosjektId: string, sakId: string) => string
 ): string | null {
-  const ikkeOpprettet = (linje: string) => `**Saken er ikke opprettet i Solfar**\n${linje}`;
+  const ikkeOpprettet = (linje: string) => `**Saken er ikke opprettet i ${PRODUKTNAVN}**\n${linje}`;
   switch (rad.utfall) {
     case 'sak_opprettet':
       if (!rad.prosjekt_id || !rad.sak_id) return null;
       // KT-U12 punkt 4.
       return (
-        '**Saken er opprettet i Solfar**\n' +
-        'Denne saken i Catenda er ikke et varsel eller krav. Varsler og krav sendes fra saken i Solfar.\n\n' +
-        sakslenke(saksadresse(rad.prosjekt_id, rad.sak_id))
+        `**${lenke(`Saken i ${PRODUKTNAVN}`, saksadresse(rad.prosjekt_id, rad.sak_id))} er opprettet**\n` +
+        `Denne saken i Catenda er ikke et varsel eller krav. Varsler og krav sendes fra saken i ${PRODUKTNAVN}.`
       );
     case 'topic_fra_bh':
       // KT-U12.
       return ikkeOpprettet('Bare totalentreprenøren kan opprette en KOE-sak.');
     case 'sakstype_ikke_stoettet':
-      return ikkeOpprettet('Solfar kan ikke behandle saker av denne typen ennå.');
+      return ikkeOpprettet(`${PRODUKTNAVN} kan ikke behandle saker av denne typen ennå.`);
     case 'tittel_kan_ikke_vises':
       if (!rad.melding) return null;
-      return ikkeOpprettet(`${somTekst(rad.melding)} Endre tittelen, så opprettes saken i Solfar.`);
+      return ikkeOpprettet(
+        `${somTekst(rad.melding)} Endre tittelen, så opprettes saken i ${PRODUKTNAVN}.`
+      );
     default:
       return null;
   }

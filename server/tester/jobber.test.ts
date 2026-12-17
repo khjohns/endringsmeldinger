@@ -355,7 +355,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
         boardId: board,
         topic: {
           tittel: 'Skiva',
-          beskrivelse: `Saken i Solfar: https://app.example.no/${o.prosjekt.id}/${sakId}/kjerne`,
+          beskrivelse: `Saken i Termino: https://app.example.no/${o.prosjekt.id}/${sakId}/kjerne`,
         },
       },
     ]);

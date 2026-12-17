@@ -792,7 +792,7 @@ Utfallet `sak_opprettet` gir en kommentar om at saken er opprettet, med lenke ti
 
 **Retning:** ut. **Utløses av:** Løkka i jobbkjøreren, etter kommentarene fra innboksen: `skrivEnBrevkommentar` i `server/jobber.ts` tar det eldste leveringsoppdraget med `koe_api.neste_brevkommentar`: saken har en topic, leveringen er utført eller brevet har ingen levering, brevet har ingen kvittering og venter ikke etter et forsøk (#1444, #1175).
 
-Kommentaren sier hvilket brev det er, hvem som sendte eller la det til, og når, og lenker til saken. Den lages av leveringsoppdraget alene. Kommentarene på topicen leses først, og har integrasjonen skrevet samme tekst der alt, skrives ingen ny. Kvitteringen står i `koe.brevkommentar`. Feiler et steg, lagres forsøket i `koe.brevkommentar_forsoek`, og brevet venter før neste forsøk.
+Kommentaren sier hvilket brev det er, hvem som sendte eller la det til, og når. Tittelen er en lenke til dokumentet i biblioteket, og omtalen av saken en lenke til saken (K1 i #1444). Den lages av leveringsoppdraget og dokumentet i `koe.leveringskvittering`. Kommentarene på topicen leses først, og har integrasjonen skrevet samme tekst der alt, skrives ingen ny. Kvitteringen står i `koe.brevkommentar`. Feiler et steg, lagres forsøket i `koe.brevkommentar_forsoek`, og brevet venter før neste forsøk.
 
 | Pil | Fra | Til | Endepunkt | Kode | Data |
 | --- | --- | --- | --- | --- | --- |

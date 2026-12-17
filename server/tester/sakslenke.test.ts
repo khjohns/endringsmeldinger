@@ -6,7 +6,7 @@
  */
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { sakslenkeFraMiljoe, type Sakslenke } from '../catenda.ts';
+import { dokumentlenkeFraMiljoe, sakslenkeFraMiljoe, type Sakslenke } from '../catenda.ts';
 import { transaksjon, type Kontekst } from '../datalag.ts';
 import {
   kall,
@@ -156,5 +156,33 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('lenken til saken i Catenda i lesingen av
       await rett('GRANT EXECUTE ON koe_api.leveringsmaal TO koe_runtime');
       advarsel.mockRestore();
     }
+  });
+});
+
+// Kilde for formen: adressen til et dokument i testprosjektet fra oppdragsgiver 17.12 (K1 i
+// #1444), `<vert>/project/<prosjekt>/libraries/<bibliotek>/items/<dokument>`. ID-ene er plassholdere.
+describe('lenken til brevet i biblioteket i Catenda fra verten', () => {
+  const dokumentmaal = {
+    catenda_project_id: '11111111-2222-3333-4444-555555555555',
+    library_id: 'AAAAAAAABBBBCCCCDDDDEEEEEEEEEEEE',
+    dokument_id: 'ffffffffeeeeddddccccbbbbbbbbbbbb',
+  };
+
+  it('uten CATENDA_NETTADRESSE har brevet ingen lenke', () => {
+    expect(dokumentlenkeFraMiljoe({})).toBeNull();
+  });
+
+  it('lenken har prosjektet, biblioteket og dokumentet i catendaId()-formen', () => {
+    expect(dokumentlenkeFraMiljoe({ CATENDA_NETTADRESSE: `${NETTADRESSE}/` })!(dokumentmaal)).toBe(
+      `${NETTADRESSE}/project/11111111222233334444555555555555/libraries/aaaaaaaabbbbccccddddeeeeeeeeeeee/items/ffffffffeeeeddddccccbbbbbbbbbbbb`
+    );
+  });
+
+  it('en ID av en annen form gir ingen lenke, og en verdi som ikke er en https-origin, kastes', () => {
+    const lenke = dokumentlenkeFraMiljoe({ CATENDA_NETTADRESSE: NETTADRESSE })!;
+    expect(lenke({ ...dokumentmaal, dokument_id: '../annet' })).toBeNull();
+    expect(() => dokumentlenkeFraMiljoe({ CATENDA_NETTADRESSE: 'http://hub.example' })).toThrow(
+      'CATENDA_NETTADRESSE er ikke en https-origin'
+    );
   });
 });

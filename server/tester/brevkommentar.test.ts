@@ -5,7 +5,9 @@
 
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { catendaId } from '../autorisasjon.ts';
 import {
+  dokumentlenkeFraMiljoe,
   UsikkertCatendautfall,
   type Dokumentleverandoer,
   type Innboksoppslag,
@@ -27,7 +29,8 @@ import {
 } from './testbase.ts';
 
 const INTEGRASJONENS_EPOST = 'integrasjonen@test.example';
-const ADRESSE = 'https://solfar.example.no';
+const ADRESSE = 'https://termino.example.no';
+const NETTADRESSE = 'https://hub.example.no';
 
 /** Biblioteket og referansene i minnet; hvert kall lykkes. */
 const bibliotek = (): Dokumentleverandoer => {
@@ -70,6 +73,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
     dokumenter: bibliotek(),
     innboks: innboks(),
     saksadresse: (p, s) => `${ADRESSE}/${p}/${s}`,
+    dokumentlenke: dokumentlenkeFraMiljoe({ CATENDA_NETTADRESSE: NETTADRESSE }),
     logg,
     ...ekstra,
   });
@@ -114,7 +118,20 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
           { sak: sakId }
         )
       ).recordset[0].innhold
-    ) as { brev: { dokument: { brevtittel: string; brevnummer: number } } };
+    ) as {
+      brev: { dokument: { brevtittel: string; brevnummer: number } };
+      maal: { catenda_project_id: string; library_id: string };
+    };
+  const dokumentet = async (sakId: string) =>
+    (
+      await somJobbkjoerer<{ catenda_id: string }>(
+        o,
+        `SELECT k.catenda_id FROM koe.leveringskvittering k
+           JOIN koe.leveringsoppdrag l ON l.id = k.leveringsoppdrag_id
+          WHERE l.sak_id = @sak AND k.operasjon = N'dokument'`,
+        { sak: sakId }
+      )
+    ).recordset[0].catenda_id;
 
   /** Saken med topicen og et sendt brev; leveringen er ikke kjørt. */
   async function sakMedBrev(): Promise<{ sakId: string; topic: string }> {
@@ -134,7 +151,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
     if (o) await rydd(o);
   });
 
-  it('brevet får én kommentar med nummeret, tittelen, avsenderen og lenken til saken først når leveringen er utført', async () => {
+  it('brevet får én kommentar med tittelen som lenke til dokumentet, avsenderen og saken som lenke, først når leveringen er utført (K1 i #1444)', async () => {
     const { sakId, topic } = await sakMedBrev();
     await skrivAlle();
     expect(kommentarerPaa(topic)).toEqual([]);
@@ -143,13 +160,19 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
     await skrivAlle();
     const [kommentar, ...flere] = kommentarerPaa(topic);
     expect(flere).toEqual([]);
-    // Formen i eksempelet i #1444.
-    const { brevtittel, brevnummer } = (await oppdraget(sakId)).brev.dokument;
-    const [overskrift, avsender, tom, lenke] = kommentar.tekst.split('\n');
-    expect(overskrift).toBe(`**Brev ${brevnummer} · ${brevtittel}**`);
-    expect(avsender).toMatch(/^Fra totalentreprenøren, \d{1,2}\. [a-zø]+ \d{4}\.$/);
-    expect(tom).toBe('');
-    expect(lenke).toBe(`[Åpne saken i Solfar](${ADRESSE}/${o.prosjekt.id}/${sakId})`);
+    // Formen i eksempelet i #1444, med lenkene etter svaret K1 17.12.
+    const { brev, maal } = await oppdraget(sakId);
+    const dokument = `${NETTADRESSE}/project/${catendaId(maal.catenda_project_id)}/libraries/${catendaId(maal.library_id)}/items/${await dokumentet(sakId)}`;
+    const [overskrift, avsender, ...resten] = kommentar.tekst.split('\n');
+    expect(overskrift).toBe(
+      `**[Brev ${brev.dokument.brevnummer} · ${brev.dokument.brevtittel}](${dokument})**`
+    );
+    expect(avsender).toMatch(
+      new RegExp(
+        `^Sendt fra \\[saken i Termino\\]\\(${ADRESSE}/${o.prosjekt.id}/${sakId}\\) av totalentreprenøren \\d{1,2}\\. [a-zø]+ \\d{4}\\.$`
+      )
+    );
+    expect(resten).toEqual([]);
     expect(await kvitteringene(sakId)).toEqual([{ kommentar_id: kommentar.id }]);
 
     await skrivAlle(avh({ klokke: senere }));
@@ -227,8 +250,8 @@ describe('teksten i kommentaren ved levering (#1444)', () => {
     expect(
       brevkommentartekst(oppdrag({ brevtekst: null, dokument: {} }), 'https://s.example/x')
     ).toBe(
-      '**Lagt til korrespondanse**\nLagt til av byggherren 28. oktober 2026.\n\n' +
-        '[Åpne saken i Solfar](https://s.example/x)'
+      '**Lagt til korrespondanse**\n' +
+        'Lagt til i [saken i Termino](https://s.example/x) av byggherren 28. oktober 2026.'
     );
   });
 
@@ -247,6 +270,20 @@ describe('teksten i kommentaren ved levering (#1444)', () => {
       'https://s.example/x'
     );
     expect(tekst.split('\n')[0]).toBe('**Brev 2 · Krav om \\*ekstra\\* \\[b\\]**');
-    expect(tekst.split('\n')[1]).toBe('Fra byggherren, 28. oktober 2026.');
+    expect(tekst.split('\n')[1]).toBe(
+      'Sendt fra [saken i Termino](https://s.example/x) av byggherren 28. oktober 2026.'
+    );
+  });
+
+  it('tittelen er en lenke til dokumentet, og parentesene i en adresse kodes', () => {
+    const tekst = brevkommentartekst(
+      oppdrag({ brevtekst: [], dokument: { brevnummer: 3, brevtittel: 'Svar' } }),
+      'https://s.example/p(1)',
+      'https://hub.example/d'
+    );
+    expect(tekst).toBe(
+      '**[Brev 3 · Svar](https://hub.example/d)**\n' +
+        'Sendt fra [saken i Termino](https://s.example/p%281%29) av byggherren 28. oktober 2026.'
+    );
   });
 });
