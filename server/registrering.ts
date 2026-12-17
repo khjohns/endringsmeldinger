@@ -694,7 +694,7 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
       );
     if (r.board)
       a.skriv(
-        'Tilgangsstyringen og varslene i boardet settes i Catenda etter oppskriften i docs/catenda-board.md.'
+        'Tilgangsstyringen i boardet settes i Catenda etter oppskriften i docs/catenda-board.md.'
       );
     return;
   }

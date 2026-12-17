@@ -1,0 +1,75 @@
+# Boardet i Catenda for et prosjekt
+
+Oppskrift for drift: slik får et prosjekt boardet for KOE-sakene i Catenda. Boardet heter
+«saksliste» i Catenda, og en topic heter «sak» der. Valgene står i arbeidsvalgene 17.12 i
+[#3050](https://github.com/khjohns/endringsmeldinger/issues/3050).
+
+Driftsskriptet [`server/registrering.ts`](../server/registrering.ts) oppretter boardet og setter
+opp typene og statusene gjennom Catendas API. Tilgangsstyringen finnes ikke i API-et og settes
+i Catenda.
+
+## Forutsetninger
+
+- Catenda-prosjektet og teamene for byggherren og totalentreprenøren finnes.
+- Integrasjonens bruker er medlem av Catenda-prosjektet. Skal skriptet sette opp et board som
+  finnes, må integrasjonen ha «Full tilgang» til det. Et board skriptet oppretter, eies av
+  integrasjonen.
+- `KOE_DRIFT_TILKOBLING` og Catenda-variablene er satt, som for resten av registreringen
+  (modulbeskrivelsen i `server/registrering.ts`).
+
+## 1. Opprett og sett opp boardet
+
+Et nytt board:
+
+```sh
+KOE_DRIFT_TILKOBLING=… node server/registrering.ts registrer \
+  --prosjekt <prosjekt> --navn "<navn>" --organisasjon <org> \
+  --catenda-prosjekt <uuid> --bibliotek <uuid> \
+  --opprett-board "Endringsmeldinger" \
+  --bh <team> --te <team> --en-totalentreprenoer
+```
+
+Et board som finnes: bruk `--board <uuid>` i stedet for `--opprett-board`. Har
+Catenda-prosjektet allerede et board med navnet i `--opprett-board`, avviser skriptet og viser
+ID-en, så en ny kjøring ikke lager et board til.
+
+Skriptet gir boardet typene og statusene i `BOARDETS_OPPSETT`:
+
+| | Navn | Type i Catenda |
+| --- | --- | --- |
+| Type | Krav om endringsordre | |
+| Status | Åpen | Åpen (`open`) |
+| Status | Lukket | Lukket (`closed`) |
+
+De andre typene og statusene slettes, også standardoppsettet Catenda gir et nytt board (Clash,
+Warning, RFI og Info, og Active, In-progress, Resolved, Approved og Rejected). Catenda avviser
+slettingen av en type eller status som er i bruk på en topic. Den står da igjen, og skriptet
+nevner den. En ny kjøring endrer ingenting når boardet er satt opp.
+
+Løsningen setter ingen status på en topic, og ingen regel leser statusen. Statusene er
+etiketter for dem som arbeider i Catenda.
+
+## 2. Sett tilgangsstyringen i Catenda
+
+Åpne boardet i Catenda, «Innstillinger», og så «Tilgangsstyring»:
+
+| Hvem | Tilgang | Lukke saker |
+| --- | --- | --- |
+| Administratorer | Full tilgang | Ja |
+| Alle brukere | Ingen tilgang | Nei |
+| Teamet for byggherren | Skrive | Nei |
+| Teamet for totalentreprenøren | Skrive | Nei |
+| Eier av sakslisten | Full tilgang | Ja |
+| Eier av en sak | | Nei |
+
+Bare administratorene og eieren av boardet kan lukke en topic. At en topic lukkes, endrer
+ingenting i saken, men kan leses av den andre parten som at kravet er trukket eller avgjort.
+
+Har prosjektet flere team på en side, får hvert av dem samme rad som teamet for den siden.
+
+## Det API-et ikke kan
+
+Topic-API-et (developers.catenda.com, lest 17.12) kan ikke sette tilgangsstyringen, varslene
+eller følgerne, standardstatusen og standardtypen eller rekkefølgen på typene og statusene. Det
+kan heller ikke slette et board. Kopien av spesifikasjonen i
+[`tredjepart-api/`](tredjepart-api/) mangler kallene for å opprette og liste boardene.

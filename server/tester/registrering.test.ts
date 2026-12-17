@@ -581,7 +581,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     expect(linjer).toContain(`Boardet har fått typen «${TOPICTYPE}».`);
     expect(linjer).toContain('Typen «Clash» er slettet.');
     expect(linjer).toContain('Statusen «Active» er slettet.');
-    expect(linjer.at(-1)).toMatch(/Tilgangsstyringen og varslene i boardet settes i Catenda/);
+    expect(linjer.at(-1)).toMatch(/Tilgangsstyringen i boardet settes i Catenda/);
   });
 
   it('en type og en status som er i bruk, står igjen og nevnes, og registreringen fullføres (#3050)', async () => {
