@@ -608,7 +608,7 @@ describe('Sakslisten i Varden', () => {
     const lenke = screen.getByRole('link', { name: 'Nytt krav om endringsordre' });
     expect(lenke.getAttribute('href')).toBe('/p1/ny');
     expect(lenke.closest('.hode')?.querySelector('h1')?.textContent).toBe('Saker');
-    expect(lenke.closest('nav[aria-label="Solfar"]')).toBeNull();
+    expect(lenke.closest('nav[aria-label="Termino"]')).toBeNull();
     cleanup();
 
     for (const part of ['BH', null] as const) {

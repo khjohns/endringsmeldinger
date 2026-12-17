@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Avsnitt } from '#kjerne/typer.ts';
-import { panelpunktene, punktoverskriftene } from '../svarskjema';
+import { medHenvisningen, panelpunktene, punktoverskriftene } from '../svarskjema';
 
 const avsnitt = (punkt: string, overskrift?: string): Avsnitt => ({
   gjelder: 'svar-1',
@@ -44,5 +44,22 @@ describe('punktene i panelet med flere kravposter (KA-U53)', () => {
     const overskriftene = punktoverskriftene(brevet);
     expect(overskriftene.get('P1')).toBe('4. Vederlagsjustering (punkt 34.1.2)');
     expect(overskriftene.get('P2')).toBeUndefined();
+  });
+});
+
+describe('henvisningen ved punktet i panelet (#3021)', () => {
+  it('står for seg, også når kravposten står etter den, og tittelen har ikke parentesen', () => {
+    expect(medHenvisningen('Varselet om vederlagsjustering (punkt 34.1.2)')).toEqual({
+      tittel: 'Varselet om vederlagsjustering',
+      hjemmel: ['34.1.2'],
+    });
+    expect(medHenvisningen('Vederlagsjustering (punkt 34.1.2) · P2')).toEqual({
+      tittel: 'Vederlagsjustering · P2',
+      hjemmel: ['34.1.2'],
+    });
+    expect(medHenvisningen('Varselet om regningsarbeid (punkt 34.4): Omlegging av grøfta')).toEqual(
+      { tittel: 'Varselet om regningsarbeid: Omlegging av grøfta', hjemmel: ['34.4'] }
+    );
+    expect(medHenvisningen('Forbehold')).toEqual({ tittel: 'Forbehold', hjemmel: undefined });
   });
 });

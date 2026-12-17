@@ -297,7 +297,7 @@ Løkka i jobbkjøreren, etter behandlingen av innboksen: `skrivEnKommentar` i
 `server/jobber.ts` tar det eldste utfallet i `koe.innkommende_behandling` som skal ha
 en kommentar, ikke har en kvittering og ikke venter etter et forsøk (W-1b.2, #819)."""
 beskrivelse = """
-Utfallet `sak_opprettet` gir en kommentar med lenke til saken og saksnummeret (KT-U6).
+Utfallet `sak_opprettet` gir en kommentar om at saken er opprettet, med lenke til saken (KT-U12).
 `topic_fra_bh` (KT-U7) og `sakstype_ikke_stoettet` (arbeidsvalget under OV-U1 i #819)
 gir en kommentar om hvorfor ingen sak er opprettet. `tittel_kan_ikke_vises` gir en
 kommentar med tegnene som må endres, men ikke når topicen har fått en sak (#1138). Kommentarene på topicen leses
@@ -364,6 +364,80 @@ kode = [
     "server/hendelser.ts:registrerForsoek",
 ]
 data = "Steget `kommentar` og feilklassen med meldingen, når Catenda eller basen ikke svarte."
+
+[[flyt]]
+id = "C27"
+navn = "Kommentaren på sakens topic for et brev, fra jobbkjøreren i TS-serveren"
+retning = "ut"
+utloses_av = """
+Løkka i jobbkjøreren, etter kommentarene fra innboksen: `skrivEnBrevkommentar` i
+`server/jobber.ts` tar det eldste leveringsoppdraget med `koe_api.neste_brevkommentar`:
+saken har en topic, leveringen er utført eller brevet har ingen levering, brevet har ingen
+kvittering og venter ikke etter et forsøk (#1444, #1175)."""
+beskrivelse = """
+Kommentaren sier hvilket brev det er, hvem som sendte eller la det til, og når. Tittelen
+er en lenke til dokumentet i biblioteket, og omtalen av saken en lenke til saken (K1 i
+#1444). Den lages av leveringsoppdraget og dokumentet i `koe.leveringskvittering`. Kommentarene på topicen leses først, og
+har integrasjonen skrevet samme tekst der alt, skrives ingen ny. Kvitteringen står i
+`koe.brevkommentar`. Feiler et steg, lagres forsøket i `koe.brevkommentar_forsoek`, og
+brevet venter før neste forsøk."""
+funn = []
+belegg = "L 17.12: `database/migrasjoner/20261217100000_brevkommentar.sql`, `server/brevkommentar.ts` og `server/jobber.ts`."
+
+[[flyt.steg]]
+fra = "catenda:bruker"
+til = ["appen"]
+endepunkt = "GET /v2/user"
+kode = [
+    "server/jobber.ts:skrivEnBrevkommentar",
+    "server/catenda.ts:innboksintegrasjon",
+    "server/catenda.ts:CatendaOAuth",
+]
+data = "Integrasjonens e-post (`email`), som er `author` på kommentarene integrasjonen skrev (#972). Lagres ikke."
+
+[[flyt.steg]]
+fra = "catenda:kommentar"
+til = ["appen"]
+endepunkt = "GET /opencde/bcf/3.0/projects/{catenda_board_id}/topics/{catenda_topic_id}/comments"
+kode = [
+    "server/jobber.ts:skrivEnBrevkommentar",
+    "server/catenda.ts:innboksintegrasjon",
+    "server/catenda.ts:CatendaOAuth",
+]
+data = """
+Kommentarene på topicen, med ID, tekst og forfatter (`author`). Har integrasjonens
+e-post skrevet samme tekst der, brukes den kommentarens ID. Lagres ikke."""
+
+[[flyt.steg]]
+fra = "koe.leveringsoppdrag"
+til = ["catenda:kommentar"]
+endepunkt = "POST /opencde/bcf/3.0/projects/{catenda_board_id}/topics/{catenda_topic_id}/comments"
+kode = [
+    "server/jobber.ts:skrivEnBrevkommentar",
+    "server/catenda.ts:innboksintegrasjon",
+    "server/catenda.ts:CatendaOAuth",
+]
+data = "Kommentaren for brevet (`comment`), bare når integrasjonen ikke har skrevet samme tekst på topicen."
+
+[[flyt.steg]]
+fra = "catenda:kommentar"
+til = ["koe.brevkommentar"]
+endepunkt = "Svaret fra Catenda"
+kode = [
+    "server/jobber.ts:skrivEnBrevkommentar",
+    "server/brevkommentar.ts:kvitterBrevkommentar",
+]
+data = "ID-en til kommentaren i Catenda, funnet eller skrevet."
+
+[[flyt.steg]]
+fra = "catenda:kommentar"
+til = ["koe.brevkommentar_forsoek"]
+endepunkt = "Svaret fra Catenda, eller at det mangler"
+kode = [
+    "server/jobber.ts:skrivEnBrevkommentar",
+    "server/brevkommentar.ts:registrerBrevkommentarForsoek",
+]
+data = "Feilklassen med meldingen, når Catenda eller basen ikke svarte."
 
 # ---------------------------------------------------------------------------
 # Jobbene i TS-serveren

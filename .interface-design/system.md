@@ -42,20 +42,18 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   under hverandre, og logoen står stille mellom sporsiden, skjemaet og brevkontrollen. En
   seksjon uten ramme har ikke innrykk. En fane setter av bredden til den fete skriften, så
   fanene står stille når valget flyttes (oppdragsgiver 12.12, #2910).
-- **Merket er Solfar** (#2688). Navnet står i [språkfila](../docs/sprak.md#hva-løsningen-kalles),
-  og [prototypene](../docs/design/prototyper/solfar/README.md) er referansen.
-  - **Symbolet** er buen og solskiven i `varden/Solfarsymbol.svelte`. Samme geometri står i
-    `static/solfar.svg` og prototypens `merke.svg`, og `Solfarsymbol.test.ts` feiler når de
-    skilles. Bare farge og størrelse varierer. Symbolet er alltid dekorativt (`aria-hidden`).
-  - **Ordmerket** er «Solfar» i Oslo Sans, fet, med sperringen -0,025 em.
-  - **Kombinasjonsmerket** er symbolet til venstre for ordmerket, i `--brand`, 20 px med symbolet på
-    26 px. Under 601 px i topplinja er det 18 og 24 px. Det står først i topplinja og øverst på
-    «Om Solfar», som én lenke til forsiden med det tilgjengelige navnet «Solfar».
-  - **Innloggingen** har ordmerket alene, fordi symbolet står på steinen i landskapet
-    (#2965). Kortet er delt fra 721 px og stablet under. Ordmerket
+- **Merket er Termino** (#3048). Navnet står i [språkfila](../docs/sprak.md#hva-løsningen-kalles),
+  og [designpakken](../docs/design/termino/README.md) med profilguiden er referansen.
+  - **Kombinasjonsmerket** er `varden/Terminomerke.svelte`: symbolet og navnet som bokstavkonturer
+    fra `logo/topplinje.svg` i pakken, og `Terminomerke.test.ts` feiler når de skilles. Flisen har
+    pakkens faste farger, og navnet følger `--brand`, som gir pakkens lyse og mørke variant. Merket
+    er 26 px høyt og 24 px under 601 px, og bredden følger høyden. Det står først i topplinja og
+    øverst på «Om Termino», som én lenke til forsiden med det tilgjengelige navnet «Termino»
+    (`role="img"`). Det har minst en halv flishøyde fri rundt seg (profilguiden).
+  - **Innloggingen** har ordmerket alene ved landskapet (#2965). Kortet er delt fra 721 px og stablet under. Ordmerket
     er 42 px og 32 px, utenfor skalaen fordi det er en logo. Himmelen og landskapet har egne
     farger, og i mørkt tema går landskapet over i `--surface`.
-  - **Faviconet** er symbolet i gyllent på mørkegrønt.
+  - **Favikonet** er symbolet fra `ikon/` i pakken, i SVG, ICO og 180 px for Apple.
   - **Topplinja er lik på alle sidene med innlogging** (`toppen/Topplinje.svelte`): prosjektvelgeren,
     sakslisten, saken, «Ny sak» og skjemaene. Den har kombinasjonsmerket, en loddrett skillelinje og
     prosjektnavnet med `ArrowLeftRight` som går til prosjektvelgeren, og brukermenyen til høyre
@@ -106,7 +104,7 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   bygger på, med en kantlinje til venstre, og spørsmålet selv står kort (#1391). Hver linje
   lenker til feltet sitt, og skjermleseren får lista med spørsmålet også når den er lukket.
   Lagene skal komme fra kjernen (#1400).
-- **Demomerket** «Solfar · eksperimentell visning» er nøytralt og bruker ikke utkastfargen.
+- **Demomerket** «Termino · eksperimentell visning» er nøytralt og bruker ikke utkastfargen.
 - **Skriften er Oslo Sans** (`--font-sans`). Grunnskalaen er 12, 14, 16, 20 og 24 px, og overskriftstrinnene 18 og 27 px
   (oppdragsgiver 13.12, #2913). Vakten i `designsystem.test.ts` leser skalaen fra setningen og
   feiler for en størrelse utenfor den i `varden/`.
@@ -138,7 +136,7 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
     over 14 px medium. Et langt navn brytes før ringen.
   - **Avsenderen** står nederst på den tonede flaten `--surface-inset`, med organisasjonen,
     kontraktens forkortelse fra brevmerkingen og kontraktsformen («K201 · Totalentreprise NS
-    8407»), og «Solfar · eksperimentell visning» under på samme flate uten strek. Prosjektet står
+    8407»), og «Termino · eksperimentell visning» under på samme flate uten strek. Prosjektet står
     i topplinja og ikke i avsenderen (#2994).
   - **Skillelinjene** er bare disse: inntrukket (`--rule-subtle`, 20 px inn) under saken og før
     partene, over hele bredden før avsenderen, og loddrett mot arbeidsflaten. Ellers skiller luft.
@@ -440,8 +438,10 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
 - **Henvisningen til NS 8407 står dempet ved overskriften** til et punkt i svaret på
   vederlagskravet og fristkravet (#3018), til høyre på linja som «pkt. 34.1.2», og ikke i overskriften, i
   spørsmålet om oppgjørsformen eller i svarene (`Hjemmel` i `Spoersmaal`, oppdragsgiver
-  16.12, #3016). Skjermleseren leser den med overskriften. Brevet og panelet «Punktene i
-  brevet» har henvisningen i overskriften som før.
+  16.12, #3016). Skjermleseren leser den med overskriften. Panelet «Punktene i brevet» har
+  henvisningen dempet ved navnet på punktet på samme måte, også på smal skjerm, og svarene i
+  panelet og leselinjene har den ikke i parentes («Mener regningsarbeid»). Verbene står
+  (#3021). Brevet har henvisningen i overskriften som før.
 - **Datoene ved varselet står som rader** i svaret på vederlagskravet og fristkravet, og i
   kravskjemaene for vederlag og frist: navnet, datoen og kilden, og til slutt tiden brukt i
   kalenderdager (`varden/Datorader.svelte`, oppdragsgiver 16.12, #3016, #3017, #3018, #3019).

@@ -134,7 +134,7 @@ describe('demoruta for brukerforløpet BF-01', () => {
     expect(within(overskrift.closest('header')!).queryByText('Utkast · ikke sendt')).toBeNull();
     expect(screen.getAllByText('Utkast · ikke sendt')).toHaveLength(1);
     // «Ny sak» har topplinja fra sakslisten, uten stien (#2987, resultat 1).
-    expect(screen.getByRole('navigation', { name: 'Solfar' })).toBeTruthy();
+    expect(screen.getByRole('navigation', { name: 'Termino' })).toBeTruthy();
     expect(screen.queryByRole('navigation', { name: 'Du er her' })).toBeNull();
     expect(screen.queryByRole('radiogroup', { name: 'Du handler som' })).toBeNull();
     expect(screen.queryByText('Du handler som')).toBeNull();

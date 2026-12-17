@@ -877,6 +877,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('migrasjonene i database/migrasjoner', ()
         'app_sessions',
         'app_users',
         'brevdokument',
+        'brevkommentar',
+        'brevkommentar_forsoek',
         'brevlesing',
         'catenda_contract_teams',
         'catenda_project_configs',

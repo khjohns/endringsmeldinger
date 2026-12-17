@@ -1,5 +1,5 @@
 /**
- * Siden «Om Solfar» (#1452, #2688). Forklaringene av hvordan løsningen virker, står her og ikke ved
+ * Siden «Om Termino» (#1452, #2688). Forklaringene av hvordan løsningen virker, står her og ikke ved
  * feltene (OV-U81, regelen fra #1443 i `.interface-design/system.md`). Siden nås fra innloggingen
  * og leses uten sesjon.
  */
@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import OmVarden from '#lib/components/om-varden/OmVarden.svelte';
 import Login from '../../../../routes/login/+page.svelte';
 import { load } from '../../../../routes/+layout';
-import { OM_SOLFAR_STI } from '#lib/components/om-varden/sti.ts';
+import { OM_TERMINO_STI } from '#lib/components/om-varden/sti.ts';
 import { ApiError } from '#lib/api/client.ts';
 
 const getSession = vi.hoisted(() =>
@@ -33,31 +33,31 @@ afterEach(() => {
   adresse.url = new URL('http://localhost/login');
 });
 
-describe('siden «Om Solfar»', () => {
-  it('#2688: innloggingen lenker til siden på /om-solfar', () => {
+describe('siden «Om Termino»', () => {
+  it('#2688: innloggingen lenker til siden på /om-termino', () => {
     render(Login);
-    expect(OM_SOLFAR_STI).toBe('/om-solfar');
-    expect(screen.getByRole('link', { name: 'Om Solfar' })).toHaveAttribute('href', '/om-solfar');
-    expect(existsSync(join(process.cwd(), 'src/routes/om-solfar/+page.svelte'))).toBe(true);
+    expect(OM_TERMINO_STI).toBe('/om-termino');
+    expect(screen.getByRole('link', { name: 'Om Termino' })).toHaveAttribute('href', '/om-termino');
+    expect(existsSync(join(process.cwd(), 'src/routes/om-termino/+page.svelte'))).toBe(true);
   });
 
-  it('#2688: toppen har kombinasjonsmerket, med symbolet skjult og lenken til forsiden med navnet «Solfar»', () => {
+  it('#3048: toppen har kombinasjonsmerket som én lenke til forsiden med navnet «Termino»', () => {
     render(OmVarden);
-    const merket = screen.getByRole('link', { name: 'Solfar' });
+    const merket = screen.getByRole('link', { name: 'Termino' });
     expect(merket).toHaveAttribute('href', '/');
-    expect(merket.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.getByRole('link', { name: 'Til Solfar' })).toHaveAttribute('href', '/');
+    expect(merket.querySelector('svg')).toHaveAttribute('aria-label', 'Termino');
+    expect(screen.getByRole('link', { name: 'Til Termino' })).toHaveAttribute('href', '/');
   });
 
   it('siden lastes uten sesjon og uten kall til serveren', async () => {
-    const data = await load({ url: new URL(`http://localhost${OM_SOLFAR_STI}`) } as never);
+    const data = await load({ url: new URL(`http://localhost${OM_TERMINO_STI}`) } as never);
     expect(data).toEqual({ user: null });
     expect(getSession).not.toHaveBeenCalled();
   });
 
   it('#2965: uten sesjon lenker toppen til innloggingen med returstien siden ble åpnet med (oppdragsgiver 15.12)', async () => {
     getSession.mockRejectedValue(new ApiError(401, 'Kunne ikke bekrefte innlogging.'));
-    adresse.url = new URL('http://localhost/om-solfar?return_to=%2Fp1%2Fsak-1');
+    adresse.url = new URL('http://localhost/om-termino?return_to=%2Fp1%2Fsak-1');
     render(OmVarden);
     expect(await screen.findByRole('link', { name: 'Til innloggingen' })).toHaveAttribute(
       'href',
@@ -67,7 +67,7 @@ describe('siden «Om Solfar»', () => {
 
   it('#2965: uten sesjon og uten retursti lenker toppen til innloggingen alene', async () => {
     getSession.mockRejectedValue(new ApiError(401, 'Kunne ikke bekrefte innlogging.'));
-    adresse.url = new URL('http://localhost/om-solfar');
+    adresse.url = new URL('http://localhost/om-termino');
     render(OmVarden);
     expect(await screen.findByRole('link', { name: 'Til innloggingen' })).toHaveAttribute(
       'href',
@@ -93,7 +93,7 @@ describe('siden «Om Solfar»', () => {
 
   it('OV-U81: siden sier at innholdet ikke vurderes og hva løsningen viser ved korrespondansen', () => {
     render(OmVarden);
-    expect(screen.getByRole('heading', { level: 1, name: 'Om Solfar' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Om Termino' })).toBeInTheDocument();
     const tekst = (document.body.textContent ?? '').replace(/\s+/g, ' ');
     expect(tekst).toMatch(/vurderer ikke innholdet i dokumentene som legges til/);
     expect(tekst).toMatch(

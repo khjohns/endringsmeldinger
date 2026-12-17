@@ -14,7 +14,7 @@
   const projectMeta = $derived(projectToMeta(projectStore.current, prosjektId));
 </script>
 
-<svelte:head><title>Saker – {projectMeta.name} – Solfar</title></svelte:head>
+<svelte:head><title>Saker – {projectMeta.name} – Termino</title></svelte:head>
 
 <Saksliste
   saker={query.data?.saker ?? []}

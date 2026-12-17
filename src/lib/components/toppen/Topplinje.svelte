@@ -1,5 +1,6 @@
 <!--
-  Topplinja i Solfar, etter prototypen `docs/design/prototyper/solfar/index.html`: kombinasjonsmerket,
+  Topplinja i Termino, etter prototypen `docs/design/prototyper/solfar/index.html` og merket i
+  `docs/design/termino/` (#3048): kombinasjonsmerket,
   prosjektet med `ArrowLeftRight` til prosjektvelgeren når siden hører til et prosjekt, og
   brukermenyen (#2966 valg 6, #2967 valg 2). Den er lik på alle sidene med innlogging, uten lenker
   som hører til én sak (#2987, #2992, #2994).
@@ -9,8 +10,8 @@
   import { resolve } from '$app/paths';
   import { logout } from '#lib/api/auth.ts';
   import Knapp from '#lib/components/varden/Knapp.svelte';
-  import Solfarsymbol from '#lib/components/varden/Solfarsymbol.svelte';
-  import { OM_SOLFAR_STI } from '#lib/components/om-varden/sti.ts';
+  import Terminomerke from '#lib/components/varden/Terminomerke.svelte';
+  import { OM_TERMINO_STI } from '#lib/components/om-varden/sti.ts';
   import { initialer, TOPPLINJA } from '#lib/components/varden/tekster/index.ts';
   import { meldInnBrukermenyen } from './brukermenyen.svelte.ts';
 
@@ -79,8 +80,7 @@
 {#if toppkant}<div class="toppkant" aria-hidden="true"></div>{/if}
 <nav aria-label={TOPPLINJA.merkenavn} onfocusout={fokusUt}>
   <div class="rad">
-    <a class="merkenavn" href={resolve('/')}><Solfarsymbol storrelse={26} />{TOPPLINJA.merkenavn}</a
-    >
+    <a class="merkenavn" href={resolve('/')}><Terminomerke /></a>
     {#if prosjekt?.href}
       <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
       <a class="prosjekt" href={prosjekt.href}>
@@ -110,7 +110,7 @@
         <p class="menynavn">{brukernavn}</p>
         <p class="kilde">{TOPPLINJA.kilde}</p>
         <div class="menyvalg">
-          <Knapp variant="lenke" iFlukt href={resolve(OM_SOLFAR_STI)}>{TOPPLINJA.omSolfar}</Knapp>
+          <Knapp variant="lenke" iFlukt href={resolve(OM_TERMINO_STI)}>{TOPPLINJA.omTermino}</Knapp>
           <Knapp variant="lenke" iFlukt opptatt={loggerUt} onclick={loggUt}
             >{TOPPLINJA.loggUt}</Knapp
           >
@@ -143,18 +143,14 @@
     gap: var(--spacing-4);
     min-height: 60px;
   }
-  /* Kombinasjonsmerket (system.md, «Merket er Solfar»). */
+  /* Kombinasjonsmerket (system.md, «Merket er Termino»). */
   .merkenavn {
     display: inline-flex;
     flex: none;
     align-items: center;
-    gap: var(--spacing-2);
+    min-height: 44px;
     margin-right: auto;
     color: var(--brand);
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    text-decoration: none;
   }
   /* Prosjektet står etter en loddrett skillelinje, ikke «/» (#2967 valg 2). */
   .merkenavn:has(+ .prosjekt) {
@@ -280,11 +276,7 @@
       min-height: 58px;
     }
     .merkenavn {
-      font-size: 18px;
-    }
-    .merkenavn :global(svg) {
-      width: 24px;
-      height: 24px;
+      --terminomerke-hoyde: 24px;
     }
     .meny {
       right: var(--spacing-4);

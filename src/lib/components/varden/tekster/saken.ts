@@ -14,7 +14,7 @@ export const SAKEN = haerdet({
   krav: 'Krav',
   utkast: 'Utkast',
   fortsettUtkastet: 'Fortsett utkastet',
-  prototype: 'Solfar · eksperimentell visning',
+  prototype: 'Termino · eksperimentell visning',
   kommune: 'Oslo kommune',
   foretak: 'Oslobygg KF',
   kontrakten: 'Kontrakten',
