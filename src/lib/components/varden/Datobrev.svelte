@@ -14,6 +14,7 @@
   import Hovedlinjer from './Hovedlinjer.svelte';
   import { SMAL, medietreff } from './medie.svelte';
   import Panelramme from './Panelramme.svelte';
+  import Skjemafot from './Skjemafot.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import Utkastkort from './Utkastkort.svelte';
@@ -98,10 +99,9 @@
         />
       </div>
 
-      <div class="skjemafot">
-        <div class="handling">{@render sendeknapp()}</div>
+      <Skjemafot knapp={sendeknapp}>
         <Forkastutkast tekst={forkastTekst} {onforkast} />
-      </div>
+      </Skjemafot>
     </Utkastkort>
   {/snippet}
 
@@ -158,19 +158,6 @@
     display: grid;
     gap: var(--spacing-2);
     color: var(--ink-2);
-  }
-  /* Som foten i `Brevskjema` (#3020). */
-  .skjemafot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-3) var(--spacing-4);
-    padding: var(--spacing-6) 0 var(--spacing-4);
-  }
-  .handling {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-2);
   }
   @media (max-width: 560px) {
     .gjelder dl > div {

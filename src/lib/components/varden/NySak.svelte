@@ -45,6 +45,7 @@
   import Manglene from './Manglene.svelte';
   import { SMAL, medietreff } from './medie.svelte';
   import Panelramme from './Panelramme.svelte';
+  import Skjemafot from './Skjemafot.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
   import { ChevronDown } from 'lucide-svelte';
   import { untrack } from 'svelte';
@@ -590,17 +591,12 @@
 
           {@render tillegg?.felt(forhold)}
           {#if feil.kjernen}<p class="feil" id={id('kjernen')}>{feil.kjernen}</p>{/if}
-
-          <div class="fot">
-            <div class="handlinger">
-              <Knapp variant="primaer" onclick={seBrevet}>{NYSAK.seBrevet}</Knapp>
-              <Forkastutkast
-                knapp={NYSAK.avbryt}
-                tittel={saken ? NYSAK.iSaken.forkastTittel : NYSAK.forkastTittel}
-                tekst={saken ? NYSAK.iSaken.forkastTekst : NYSAK.forkastTekst}
-                onforkast={onavbrutt}
-              />
-            </div>
+        </div>
+        <Skjemafot>
+          {#snippet knapp()}
+            <Knapp variant="primaer" onclick={seBrevet}>{NYSAK.seBrevet}</Knapp>
+          {/snippet}
+          {#snippet etter()}
             <p class="sendes-til">
               {tillegg
                 ? 'Brukerprøve · Ingenting sendes eller lagres.'
@@ -608,8 +604,14 @@
                   ? NYSAK.iSaken.sendesTil
                   : NYSAK.sendesTil}
             </p>
-          </div>
-        </div>
+          {/snippet}
+          <Forkastutkast
+            knapp={NYSAK.avbryt}
+            tittel={saken ? NYSAK.iSaken.forkastTittel : NYSAK.forkastTittel}
+            tekst={saken ? NYSAK.iSaken.forkastTekst : NYSAK.forkastTekst}
+            onforkast={onavbrutt}
+          />
+        </Skjemafot>
       </Utkastkort>
     {/snippet}
     {#snippet hoeyre()}
@@ -785,17 +787,5 @@
     display: grid;
     gap: var(--spacing-2);
     margin-top: var(--spacing-2);
-  }
-  .fot {
-    display: grid;
-    gap: var(--spacing-2);
-    padding-top: var(--spacing-2);
-  }
-  /* Som foten i `Brevskjema` (#3020). */
-  .handlinger {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-3) var(--spacing-4);
-    align-items: center;
   }
 </style>
