@@ -46,6 +46,8 @@ describe('Varden med brukerforløpet BF-01', () => {
       await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
       await fireEvent.click(screen.getByRole('radio', { name: forSent }));
       const utkastversjon = kjernesak.versjon;
+      // Lista med avslaget ligger bak ordet «Subsidiært» (#3024).
+      await fireEvent.click(screen.getAllByRole('button', { name: 'Subsidiært' })[0]!);
       const avslaget = screen.getAllByRole('button', { name: 'avslaget av forholdet i brev 2' })[0];
       await fireEvent.click(avslaget);
       expect(screen.queryByRole('form')).toBeNull();

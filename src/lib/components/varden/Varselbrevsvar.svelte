@@ -14,6 +14,7 @@
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Forholdsgrunn from './Forholdsgrunn.svelte';
   import Gjelderhvis from './Gjelderhvis.svelte';
+  import Subsidiaersetning from './Subsidiaersetning.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
@@ -24,6 +25,7 @@
     utenTekster,
     utfyltVarselsvalg,
     varselbrevsvaret,
+    hovedvarseletISvaret,
     varseletISvaret,
     varselsvaret,
     varselvalget,
@@ -32,7 +34,14 @@
   } from './kommandoer';
   import { brevMedUtsagn, brevet, standpunktene } from './lesing';
   import type { Innsigelsen } from './svarlagene';
-  import { manglene, stilt, ubesvart, valgfri, type Skjemapunkt } from './svarskjema';
+  import {
+    manglene,
+    stilt,
+    ubesvart,
+    valgfri,
+    varseletRammer,
+    type Skjemapunkt,
+  } from './svarskjema';
   import {
     grunntekst,
     SKJEMA,
@@ -407,7 +416,13 @@
           />
         {/if}
       {/snippet}
-      {#snippet etterVarselet()}{@render begrunnelsen(v.hjemmel, navnet(v))}{/snippet}
+      {#snippet etterVarselet()}
+        <Subsidiaersetning
+          vis={varseletISvaret(x, v) === false &&
+            varseletRammer([justeringenGjelderHvis], v.hjemmel)}
+        />
+        {@render begrunnelsen(v.hjemmel, navnet(v))}
+      {/snippet}
       {#snippet etterJusteringen()}{@render begrunnelsen(
           'justering',
           VARSELSVARET.justeringen
@@ -436,6 +451,10 @@
             justeringValgfri={true}
             vis="varselet"
             ogsaa3412
+          />
+          <Subsidiaersetning
+            vis={hovedvarseletISvaret(x, v.hovedvarseletFoer) === false &&
+              varseletRammer([varseletGjelderHvis, justeringenGjelderHvis], '34.1.2')}
           />
           {@render begrunnelsen('34.1.2', VARSELSVARET.punktet('34.1.2'))}
         {/if}

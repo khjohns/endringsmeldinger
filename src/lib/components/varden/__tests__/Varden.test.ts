@@ -302,7 +302,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     ).toBeInTheDocument();
   });
 
-  it('etter «Kom for sent» står beløpsspørsmålet under «Gjelder hvis» med innsigelsen det bygger på (oppdragsgiver 30.10, #1391)', async () => {
+  it('etter «Kom for sent» står beløpsspørsmålet under «Subsidiært» med innsigelsen det bygger på (oppdragsgiver 30.10, #1391, #3024)', async () => {
     aapne('bh-har-mottatt-vederlagskravet');
     await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
     const beloep = () => screen.getByRole('group', { name: 'Hvor mye av beløpet godkjenner du?' });
@@ -314,6 +314,8 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(forutsetninger.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'Gjelder hvis innsigelsen om at varselet etter punkt 34.1.2 kom for sent ikke fører frem'
     );
+    // Lista ligger bak ordet «Subsidiært» (#3024).
+    await fireEvent.click(screen.getByRole('button', { name: 'Subsidiært' }));
     const lenke = within(forutsetninger).getByRole('link', {
       name: 'innsigelsen om at varselet etter punkt\u00a034.1.2 kom for sent',
     });

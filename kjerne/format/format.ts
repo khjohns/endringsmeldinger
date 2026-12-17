@@ -223,6 +223,17 @@ export const OPPLYSNINGSSLAG = [
   'endringsordre',
 ] as const satisfies readonly Opplysningsslag[];
 
+/** Konsekvensene av endringen i endringsordren (BF-06), i utsagnet og i kommandoen. */
+export const KONSEKVENSER = objekt(
+  {
+    sha: { type: 'boolean' },
+    kvalitet: { type: 'boolean' },
+    annet: { type: 'boolean' },
+    beskrivelse: TEKST,
+  },
+  ['sha', 'kvalitet', 'annet']
+);
+
 export const UTSAGN: Record<Utsagnsart, Skjema> = {
   // VS-U34: varselet etter § 32.2 sendt utenfor løsningen registreres som de andre.
   // VS-U48, VS-U52: varslene etter § 34.3.3 første ledd og § 34.4, sendt eller registrert.
@@ -314,6 +325,16 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
     'gjelder',
     'dato',
   ]),
+  // EO-U39 punkt 5 og 20: ingen, én eller flere KOE-saker, og én beskrivelse.
+  endringsordre: objekt(
+    {
+      ...artfelt('endringsordre'),
+      omfatter: { type: 'array', items: ID },
+      beskrivelse: TEKST,
+      konsekvenser: KONSEKVENSER,
+    },
+    ['id', 'art', 'omfatter', 'beskrivelse']
+  ),
 };
 
 export const STANDPUNKTSARTER = Object.keys(STANDPUNKT) as Standpunktsart[];

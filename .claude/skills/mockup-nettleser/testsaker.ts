@@ -896,7 +896,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         await post(b).getByRole('button', { name: 'Ferdig' }).click();
       };
       await svar('P1', [/^Enhetspriser, krevd/, 'Nei, justeringen begrenses', 'Bestrider justeringen']);
-      await bh.getByRole('button', { name: 'Svar på P2' }).click();
+      // «Ferdig» på P1 åpner P2, som er ubesvart (#2862).
       await svar('P2', [/^Regningsarbeid$/, 'Ja', 'Bestrider justeringen']);
       const leselinjen = async (b: string) => {
         const linjer = post(b).getByRole('list').getByRole('listitem');
@@ -960,7 +960,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.screenshot({ path: `${ut}/varselsvar-tomt.png`, fullPage: true });
       await bh.getByRole('radio', { name: /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/ }).first().check();
       await bh.getByRole('radio', { name: 'Bestrider justeringen' }).check();
-      await bh.getByText('Gjelder hvis').waitFor();
+      await bh.getByRole('button', { name: 'Subsidiært' }).first().waitFor();
       await bh.screenshot({ path: `${ut}/varselsvar-bh.png`, fullPage: true });
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/varselsvar-bh-390.png`, fullPage: true });
@@ -1038,7 +1038,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         throw new Error('Svarene fra forrige brev har «Endre» i svaret på varselet (VS-U65)');
       // #2365: lenken åpner det nye svaret på kravet, fylt ut med svaret i brev 3.
       await bh.getByRole('button', { name: 'Nytt svar på kravet' }).click();
-      await bh.getByText(/^Det forrige svaret er brev 3\./).waitFor({ timeout: 10_000 });
+      await bh.getByText(/^Det forrige svaret er brev 3,/).waitFor({ timeout: 10_000 });
       await bh.screenshot({ path: `${ut}/nytt-vederlagssvar.png`, fullPage: true });
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/nytt-vederlagssvar-390.png`, fullPage: true });
@@ -1383,10 +1383,14 @@ export const TESTSAKER: Record<string, Testsak> = {
     ],
     async iNettleseren({ bh, saksrute, ut }) {
       await bh.goto(saksrute);
-      await bh.getByRole('button', { name: 'Svar på varselet om vederlagsjustering' }).click({ timeout: 30_000 });
-      await bh.getByRole('heading', { name: /^Svar på varsel om vederlagsjustering/ }).waitFor();
+      // Begge varslene står i samme brev, så én handling svarer på dem, med én rad per varsel (#2451).
+      await bh.getByRole('button', { name: 'Svar på varslene' }).click({ timeout: 30_000 });
+      await bh.getByRole('heading', { name: /^Svar på varslene i brev/ }).waitFor();
       await bh.screenshot({ path: `${ut}/varselsvar-3412-tomt.png`, fullPage: true });
-      await bh.getByRole('radio', { name: /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/ }).first().check();
+      const varselet3412 = bh
+        .getByRole('heading', { name: /^1\. Varselet/ })
+        .locator('xpath=ancestor::section[1]');
+      await varselet3412.getByRole('radio', { name: /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/ }).first().check();
       await bh.screenshot({ path: `${ut}/varselsvar-3412.png`, fullPage: true });
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/varselsvar-3412-390.png`, fullPage: true });
@@ -1815,14 +1819,17 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.getByRole('heading', { name: /^Svar på varslene i krav om vederlagsjustering/ }).waitFor();
       await bh.screenshot({ path: `${ut}/bare-varslene-tomt.png`, fullPage: true });
       // Dialogen «Forkaste utkastet?» (#2493).
-      await bh.getByRole('button', { name: 'Forkast utkast' }).click();
-      const dialogen = bh.getByRole('dialog');
-      await dialogen.waitFor();
-      await dialogen.screenshot({ path: `${ut}/forkastdialog.png` });
-      await bh.setViewportSize({ width: 390, height: 844 });
-      await dialogen.screenshot({ path: `${ut}/forkastdialog-390.png` });
+      // «Forkast utkast» står et annet sted på smal skjerm, så dialogen lukkes når bredden endres
+      // og åpnes på nytt for skjermbildet ved 390 (#3052).
+      const dialogen = bh.getByRole('dialog', { name: 'Forkaste utkastet?' });
+      for (const [bredde, hoeyde, fil] of [[1440, 900, 'forkastdialog'], [390, 844, 'forkastdialog-390']] as const) {
+        await bh.setViewportSize({ width: bredde, height: hoeyde });
+        await bh.getByRole('button', { name: 'Forkast utkast' }).click();
+        await dialogen.waitFor();
+        await dialogen.screenshot({ path: `${ut}/${fil}.png` });
+        await dialogen.getByRole('button', { name: 'Behold utkastet' }).click();
+      }
       await bh.setViewportSize({ width: 1440, height: 900 });
-      await dialogen.getByRole('button', { name: 'Behold utkastet' }).click();
       await neiUtenfor(bh);
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await bh.screenshot({ path: `${ut}/bare-varslene-mangler.png`, fullPage: true });
@@ -1830,7 +1837,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       const p2 = bh.getByRole('region', { name: /P2 / });
       await p2.getByRole('radio', { name: /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/ }).first().check();
       await p2.getByRole('radio', { name: 'Godtar justeringen' }).check();
-      await bh.getByText('Gjelder hvis').first().waitFor();
+      await bh.getByRole('button', { name: 'Subsidiært' }).first().waitFor();
       await bh.screenshot({ path: `${ut}/bare-varslene.png`, fullPage: true });
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/bare-varslene-390.png`, fullPage: true });
@@ -2028,7 +2035,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await rad(3).getByRole('radio', { name: /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/ }).first().check();
       await rad(3).getByRole('radio', { name: 'Bestrider justeringen' }).check();
       await rad(2).getByRole('textbox', { name: /^Begrunnelse/ }).fill('Graving var i gang før varselet kom.');
-      await bh.getByText('Gjelder hvis').first().waitFor();
+      await bh.getByRole('button', { name: 'Subsidiært' }).first().waitFor();
       await bh.screenshot({ path: `${ut}/varselbrev-svar.png`, fullPage: true });
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/varselbrev-svar-390.png`, fullPage: true });
