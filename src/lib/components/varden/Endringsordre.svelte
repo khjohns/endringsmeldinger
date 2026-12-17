@@ -511,8 +511,8 @@
   }
   .kode {
     font-variant-numeric: tabular-nums;
-    color: var(--ink);
-    font-weight: 500;
+    color: var(--brand);
+    font-weight: 600;
     white-space: nowrap;
   }
   .sakstittel {
@@ -540,11 +540,12 @@
   }
   .kandidat {
     display: grid;
-    grid-template-columns: 7ch 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: var(--spacing-3);
     width: 100%;
     min-height: 44px;
-    align-items: center;
+    align-content: center;
+    align-items: first baseline;
     padding: var(--spacing-1) var(--spacing-2);
     border: 0;
     border-radius: var(--r-felt);
@@ -576,13 +577,13 @@
     color: var(--ink);
     margin-bottom: var(--spacing-1);
   }
-  /* Samme høyde og flate som valgkortene i `Valg`, så målet er stort nok (WCAG 2.5.5). */
   /* Kortene på én rad, som «Ja» og «Nei» over (`Valg`, prototypen). */
   .avkrysningene {
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-2);
   }
+  /* Samme høyde og flate som valgkortene i `Valg`, så målet er stort nok (WCAG 2.5.5). */
   .gruppe label {
     display: flex;
     align-items: center;
