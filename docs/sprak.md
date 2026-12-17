@@ -104,8 +104,8 @@ beste er ofte å beskrive hva som er gjort.
 tekst for brukeren må nevne løsningen ved navn, som «Om Termino» og «Til Termino». Navnet
 erstatter ikke betegnelsene over: et vedtak sier fortsatt «løsningen», og et brev nevner ikke
 Termino. «Solfar» (#2688) er det tidligere navnet og står bare i historiske dokumenter og
-prototyper. «Varden» er navnet på konseptet for visningen og står i mappe- og komponentnavn, i
-`.tema-varden` og i historiske vedtak, ikke i tekst for brukeren.
+prototyper. «Varden» er navnet på konseptet for visningen og står i mappe- og komponentnavn og
+i historiske vedtak, ikke i tekst for brukeren.
 
 Eksempler fra sparringen om spørsmål 2 i
 [vurderingen av vedtakene 25.10](https://github.com/khjohns/endringsmeldinger/pull/1282):

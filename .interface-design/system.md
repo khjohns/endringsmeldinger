@@ -5,7 +5,7 @@ Beslutningene for Varden, og hvorfor de er tatt. Fila gjelder bare Varden
 [interface-design-skillen](../.claude/skills/interface-design/SKILL.md).
 
 **Verdiene står ikke her** (#1080). Farger, flater, kanter og skrifter er definert i
-[`theme.css`](../src/lib/components/kontraktsbord/theme.css), avstand og radius i
+[`termino.css`](../src/lib/termino.css), avstand og radius i
 `@theme` i [`app.css`](../src/app.css). Fila nevner bare tokennavnene, og
 [`designsystem.test.ts`](../src/lib/designsystem.test.ts) feiler når et token
 som nevnes her, ikke finnes der. Det som betyr noe juridisk, står i
@@ -27,6 +27,8 @@ noe et vedtak sier, krever nytt vedtak ([vedtaksskillen](../.claude/skills/vedta
 
 **Skoggrønt** erstatter Lyng (#2575) i Varden og på demoruta. Se
 [formstudiene](../docs/design/prototyper/varden-form/README.md). Grensesnittet står i Oslo Sans.
+Fargene følger profilen til Termino (#3048, `docs/design/termino/profil/`). De står på `:root`
+og `:root.dark`, så de gjelder også det som står utenfor en side, som utloggingen nederst.
 Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
 
 - **Arbeidsflaten og brevet.** I lys modus ligger arbeidet på hvitt og brevet på en
@@ -101,7 +103,10 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   - `--draft` er utkast: det som ikke er sendt. Utkastet har
     stiplet kant rundt arket eller oppsummeringen i vederlagskravet og stempelet «Utkast · ikke sendt» med `--draft-bg`, så det
     aldri ser ut som et sendt brev. Når utkastet vises til på oversikten, kan kortet ha
-    `--draft-bg` i hodet (oppdragsgiver 17.11, #2163). Ingenting annet er gult.
+    `--draft-bg` i hodet (oppdragsgiver 17.11, #2163). Ellers er bare kjennetegnet `--gul`
+    gult, og det står aldri som tekst eller eneste markør på en lys flate (profilguiden).
+  - `--symbol`, `--fjord`, `--salvie`, `--gul` og `--krem` er profilfargene uten fast rolle i
+    visningen. En rolle avtales før de tas i bruk.
   - `--control-focus` er fokus og ingenting annet.
   - `--danger` er feil.
 - **Subsidiært får ingen farge.** Det skilles med tekst og form (#197).
@@ -211,7 +216,8 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   sted (oppdragsgiver 12.12, #2910). Brevet som leses ved siden av skjemaet, beholder
   arkbredden i skjemaet. Skriften i selve brevet følger fortsatt avsenderen.
 
-Verdiene står i `.tema-varden` i `theme.css`, som Varden, showcasen og demoruta bruker.
+Verdiene står på `:root` og `:root.dark` i `termino.css`. Klassen `.termino` står på
+rotcontaineren i hver side og gir den Oslo Sans.
 [`fargetokens.test.ts`](../src/lib/fargetokens.test.ts) prøver dem, også utkastfargen og
 feltkanten fra #1258.
 
@@ -286,7 +292,7 @@ Skriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevsk
 
 - **4 px-rutenett** (`--spacing-1` til `--spacing-12`). Tett i sporoversikten og
   skjemaene, mer luft rundt brevteksten.
-- **Faste mål har navn i `theme.css`**: hodet over hver seksjon på sporsiden
+- **Faste mål har navn i `termino.css`**: hodet over hver seksjon på sporsiden
   (`--varden-seksjonshode`). Kolonnebreddene i postlinja i vederlagskravet står
   utenfor rutenettet, fordi de er tilpasset innholdet: oppgjørsformen, PNS og beløpet (#2913).
 - **Smal skjerm:** støttekolonnen legges under arbeidet under 1180 px, og panelet over
@@ -300,7 +306,7 @@ Skriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevsk
   har rette hjørner og en svak skygge. Merker og stempler, som «Registrert»,
   «Inngår i EO-012» og «Sendt …», har 2 px (`--r-merke`), så de leses som merker på et
   dokument og ikke som knapper. Felt, valg og vedlegg har 4 px (`--r-felt`), og bokser
-  inne i et kort 6 px (`--r-innfelt`). Tokenene står i `theme.css`.
+  inne i et kort 6 px (`--r-innfelt`). Tokenene står i `termino.css`.
 - **Høyst tre nivåer av flater** (#1663): seksjonen har nummer og
   overskrift uten ramme, elementet er en rad med hårlinje, og feltet har bare sin egen kant.
   Ingen kort i kort. Hjemmelen står som dempet tekst til høyre på linja med overskriften i et
