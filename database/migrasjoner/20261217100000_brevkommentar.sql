@@ -73,7 +73,9 @@ BEGIN
     (SELECT anvendt FROM koe_migrering.historikk WHERE versjon = '20261217100000'),
     CAST('0001-01-01' AS datetime2(3)));
   SELECT TOP (1) LOWER(CONVERT(nvarchar(36), o.id)) AS id, o.prosjekt_id, o.sak_id, o.innhold,
-         t.catenda_board_id, t.catenda_topic_id, d.catenda_id AS dokument_id
+         t.catenda_board_id, t.catenda_topic_id, d.catenda_id AS dokument_id,
+         JSON_VALUE(o.innhold, '$.maal.catenda_project_id') AS catenda_project_id,
+         JSON_VALUE(o.innhold, '$.maal.library_id') AS library_id
     FROM koe.leveringsoppdrag o
     JOIN koe.sak_catenda_topic t ON t.sak_id = o.sak_id AND t.prosjekt_id = o.prosjekt_id
     LEFT JOIN koe.leveringskvittering d ON d.leveringsoppdrag_id = o.id AND d.operasjon = N'dokument'

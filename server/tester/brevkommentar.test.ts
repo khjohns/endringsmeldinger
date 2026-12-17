@@ -73,7 +73,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
     dokumenter: bibliotek(),
     innboks: innboks(),
     saksadresse: (p, s) => `${ADRESSE}/${p}/${s}`,
-    dokumentlenke: dokumentlenkeFraMiljoe({ CATENDA_NETTADRESSE: NETTADRESSE }),
+    dokumentlenke: dokumentlenkeFraMiljoe({ CATENDA_NETTADRESSE: NETTADRESSE })!,
     logg,
     ...ekstra,
   });

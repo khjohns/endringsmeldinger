@@ -10,6 +10,7 @@
  */
 
 import { norskDato, PARTEN } from '../kjerne/frosset/brevdeler.ts';
+import { lenke, PRODUKTNAVN, somTekst } from './catendatekst.ts';
 import { sql, utenKontekst, type Pool } from './datalag.ts';
 
 export interface Brevkommentarrad {
@@ -19,6 +20,9 @@ export interface Brevkommentarrad {
   sak_id: string;
   catenda_board_id: string;
   catenda_topic_id: string;
+  /** Catenda-prosjektet og biblioteket i målet oppdraget fryste. */
+  catenda_project_id: string;
+  library_id: string;
   /** Dokumentet brevet er lastet opp som, eller `null` for et brev uten dokument. */
   dokument_id: string | null;
   innhold: Record<string, unknown>;
@@ -59,20 +63,6 @@ export async function registrerBrevkommentarForsoek(
     .execute('koe_api.registrer_brevkommentar_forsoek');
 }
 
-/** Tegnene som ellers gir formatering eller en lenke i markdown, står som de er. */
-export const somTekst = (t: string): string => t.replace(/[\\`*_[\]<>]/g, '\\$&');
-
-/** Navnet på løsningen der en tekst i Catenda må nevne den (`docs/sprak.md`, svaret 17.12 i #1444). */
-export const PRODUKTNAVN = 'Termino';
-
-/** En lenke i markdown. Parentesene og mellomrommene i adressen kodes, så lenken ikke brytes. */
-export const lenke = (tekst: string, adresse: string): string =>
-  `[${somTekst(tekst)}](${adresse.replace(/[()\s]/g, (t) => `%${t.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`)})`;
-
-/** Omtalen av saken, som lenke til saken i løsningen (K1 i #1444). */
-export const sakenILoesningen = (adresse: string): string =>
-  lenke(`saken i ${PRODUKTNAVN}`, adresse);
-
 interface Oppdragsbrev {
   tidsstempel: string;
   avsender: { part: 'TE' | 'BH' };
@@ -100,7 +90,7 @@ export function brevkommentartekst(
   const d = brev.dokument ?? {};
   const part = PARTEN[brev.avsender.part];
   const dato = norskDato(brev.tidsstempel);
-  const saken = sakenILoesningen(saksadresse);
+  const saken = lenke(`saken i ${PRODUKTNAVN}`, saksadresse);
   if (brev.brevtekst === null) {
     const overskrift = d.retter
       ? 'Rettet registrering av korrespondanse'

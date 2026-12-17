@@ -161,18 +161,14 @@ async function startMedDatalag(datalag: sql.ConnectionPool): Promise<void> {
   } catch (feil) {
     loggFeil('HR-synkroniseringen er ikke satt opp', feil, 'warn');
   }
-  // Uten verten har saken ingen lenke til Catenda (U-15 i BF-44).
+  // Uten verten har saken og brevet ingen lenke til Catenda (U-15 i BF-44, K1 i #1444).
   let sakslenke: Sakslenke | null = null;
-  try {
-    sakslenke = sakslenkeFraMiljoe();
-  } catch (feil) {
-    loggFeil('Lenken til saken i Catenda er ikke satt opp', feil, 'warn');
-  }
   let dokumentlenke: Dokumentlenke | null = null;
   try {
+    sakslenke = sakslenkeFraMiljoe();
     dokumentlenke = dokumentlenkeFraMiljoe();
   } catch (feil) {
-    loggFeil('Lenken til brevet i Catenda er ikke satt opp', feil, 'warn');
+    loggFeil('Lenkene til Catenda er ikke satt opp', feil, 'warn');
   }
   let jobber: Jobbkjoerer | null = null;
   const server = createServer(
@@ -202,7 +198,7 @@ async function startMedDatalag(datalag: sql.ConnectionPool): Promise<void> {
       dokumenter: dokumentleverandoer(klient),
       innboks: innboksintegrasjon(klient),
       hr: hr ?? undefined,
-      dokumentlenke,
+      dokumentlenke: dokumentlenke ?? undefined,
       saksadresse: (prosjektId, sakId) =>
         `${frontend}/${encodeURIComponent(prosjektId)}/${encodeURIComponent(sakId)}`,
     });

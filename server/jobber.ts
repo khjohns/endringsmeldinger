@@ -57,9 +57,9 @@ import {
   TopicenFinnesIkke,
   type Behandling,
 } from './hendelser.ts';
+import { PRODUKTNAVN } from './catendatekst.ts';
 import {
   brevkommentartekst,
-  PRODUKTNAVN,
   kvitterBrevkommentar,
   nesteBrevkommentar,
   registrerBrevkommentarForsoek,
@@ -123,7 +123,7 @@ export interface Jobbavhengigheter {
   /** Kilden for HR-kopien (S-1c del 2, #831). Uten den synkroniseres den ikke. */
   hr?: HrKilde;
   /** Lenken til et brev i biblioteket i Catenda, for kommentaren (K1 i #1444). Uten den lenker ikke tittelen. */
-  dokumentlenke?: Dokumentlenke | null;
+  dokumentlenke?: Dokumentlenke;
   /** Adressen til saken i appen, for beskrivelsen i topicen (#741 punkt 15). */
   saksadresse: (prosjektId: string, sakId: string) => string;
   /** Tiden ventetiden i innboksen regnes fra; basens klokke når den mangler. */
@@ -508,20 +508,26 @@ export async function skrivEnKommentar(avh: Jobbavhengigheter): Promise<boolean>
   );
 }
 
+/**
+ * ID-en til kommentaren med teksten på topicen: den integrasjonen alt har skrevet der, eller en
+ * ny (#972). Da gir et nytt forsøk etter et tapt svar én kommentar.
+ */
+async function skrivEnGang(innboks: Innboksoppslag, board: string, topic: string, tekst: string) {
+  const epost = await innboks.integrasjonensEpost();
+  const funnet = (await innboks.kommentarer(board, topic)).find((k) =>
+    appensKommentar(k, tekst, epost)
+  );
+  return funnet?.id ?? (await innboks.opprettKommentar(board, topic, tekst));
+}
+
 async function utfoerKommentar(
   avh: Jobbavhengigheter,
   rad: NonNullable<Awaited<ReturnType<typeof nesteKommentar>>>
 ): Promise<boolean> {
-  const innboks = avh.innboks!;
   const tekst = kommentartekst(rad, avh.saksadresse);
   try {
     if (!tekst) throw new Error(`Utfallet ${rad.utfall} har ingen kommentar`);
-    const { catenda_board_id: board, catenda_topic_id: topic } = rad;
-    const epost = await innboks.integrasjonensEpost();
-    const funnet = (await innboks.kommentarer(board, topic)).find((k) =>
-      appensKommentar(k, tekst, epost)
-    );
-    const id = funnet?.id ?? (await innboks.opprettKommentar(board, topic, tekst));
+    const id = await skrivEnGang(avh.innboks!, rad.catenda_board_id, rad.catenda_topic_id, tekst);
     await kvitterKommentar(avh.datalag, rad.id, id);
     loggInfo('Kommentaren for hendelsen i innboksen er skrevet', undefined);
   } catch (feil) {
@@ -548,24 +554,17 @@ export async function skrivEnBrevkommentar(avh: Jobbavhengigheter): Promise<bool
 }
 
 async function utfoerBrevkommentar(avh: Jobbavhengigheter, rad: Brevkommentarrad) {
-  const innboks = avh.innboks!;
   try {
-    const maal = rad.innhold.maal as { catenda_project_id: string; library_id: string };
     const dokument =
       rad.dokument_id && avh.dokumentlenke
-        ? avh.dokumentlenke({ ...maal, dokument_id: rad.dokument_id })
+        ? avh.dokumentlenke({ ...rad, dokument_id: rad.dokument_id })
         : null;
     const tekst = brevkommentartekst(
       rad.innhold,
       avh.saksadresse(rad.prosjekt_id, rad.sak_id),
       dokument
     );
-    const { catenda_board_id: board, catenda_topic_id: topic } = rad;
-    const epost = await innboks.integrasjonensEpost();
-    const funnet = (await innboks.kommentarer(board, topic)).find((k) =>
-      appensKommentar(k, tekst, epost)
-    );
-    const id = funnet?.id ?? (await innboks.opprettKommentar(board, topic, tekst));
+    const id = await skrivEnGang(avh.innboks!, rad.catenda_board_id, rad.catenda_topic_id, tekst);
     await kvitterBrevkommentar(avh.datalag, rad.id, id);
     loggInfo('Kommentaren for brevet er skrevet', undefined);
   } catch (feil) {

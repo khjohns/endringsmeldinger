@@ -856,10 +856,8 @@ export type Sakslenke = (maal: Topicmaal) => string | null;
  * lesingen ingen lenke. En verdi som ikke er en https-origin, kastes.
  */
 export function sakslenkeFraMiljoe(miljoe: NodeJS.ProcessEnv = process.env): Sakslenke | null {
-  const verdi = miljoe.CATENDA_NETTADRESSE;
-  if (!verdi) return null;
-  const origin = originFra(verdi, false);
-  if (!origin) throw new Error('CATENDA_NETTADRESSE er ikke en https-origin');
+  const origin = nettadresseFraMiljoe(miljoe);
+  if (!origin) return null;
   return ({ catenda_project_id, topic_nummer }) => {
     const prosjekt = catendaId(catenda_project_id);
     if (!prosjekt || !topic_nummer) return null;
@@ -867,15 +865,19 @@ export function sakslenkeFraMiljoe(miljoe: NodeJS.ProcessEnv = process.env): Sak
   };
 }
 
-/** Delene lenken til et dokument i biblioteket i Catenda settes sammen av. */
-export interface Dokumentmaalet {
-  catenda_project_id: string;
-  library_id: string;
-  dokument_id: string;
+/** Verten i `CATENDA_NETTADRESSE`, eller `null` uten. En verdi som ikke er en https-origin, kastes. */
+function nettadresseFraMiljoe(miljoe: NodeJS.ProcessEnv): string | null {
+  const verdi = miljoe.CATENDA_NETTADRESSE;
+  if (!verdi) return null;
+  const origin = originFra(verdi, false);
+  if (!origin) throw new Error('CATENDA_NETTADRESSE er ikke en https-origin');
+  return origin;
 }
 
-/** Lenken til dokumentet i Catenda, eller `null` når en del mangler. */
-export type Dokumentlenke = (maal: Dokumentmaalet) => string | null;
+/** Lenken til dokumentet i biblioteket i Catenda, eller `null` når en del mangler. */
+export type Dokumentlenke = (
+  maal: Pick<Dokumentmaal, 'catenda_project_id' | 'library_id'> & { dokument_id: string }
+) => string | null;
 
 /**
  * Lenken til et dokument i biblioteket i Catenda (K1 i #1444):
@@ -885,10 +887,8 @@ export type Dokumentlenke = (maal: Dokumentmaalet) => string | null;
 export function dokumentlenkeFraMiljoe(
   miljoe: NodeJS.ProcessEnv = process.env
 ): Dokumentlenke | null {
-  const verdi = miljoe.CATENDA_NETTADRESSE;
-  if (!verdi) return null;
-  const origin = originFra(verdi, false);
-  if (!origin) throw new Error('CATENDA_NETTADRESSE er ikke en https-origin');
+  const origin = nettadresseFraMiljoe(miljoe);
+  if (!origin) return null;
   return ({ catenda_project_id, library_id, dokument_id }) => {
     const [prosjekt, bibliotek, dokument] = [catenda_project_id, library_id, dokument_id].map(
       catendaId

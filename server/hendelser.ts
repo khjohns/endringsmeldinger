@@ -29,7 +29,7 @@
  */
 
 import { kjenteLoggfelter } from './logg.ts';
-import { lenke, PRODUKTNAVN, somTekst } from './brevkommentar.ts';
+import { lenke, PRODUKTNAVN, somTekst } from './catendatekst.ts';
 import { erObjekt, tegnSomIkkeKanVises } from '../kjerne/format/skjema.ts';
 import { opprettelse } from '../kjerne/kommandoer/opprettelse.ts';
 import { kontraktssideUtenSesjon, sesjonskontekst, uuidMedBindestreker } from './autorisasjon.ts';
